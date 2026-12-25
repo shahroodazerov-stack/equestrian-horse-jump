@@ -185,7 +185,7 @@ export function animal(g:Grazer,horse:Loose,start:{x:number,z:number,heading:num
    ...(reach?{reach}:{}),...(look?{look}:{}),...(scrape>0?{stamp:[1,scrape] as [number,number]}:{}),
    bend:[legs.bend![0]+bend[0]+(b?.neck??0)+(shook?.bend[0]??0),bend[1]+.10*r.turning*go_+(shook?.bend[1]??0),bend[2]+(shook?.bend[2]??0),(legs.bend![3]??0)+bend[3]+(b?.nod??0)+(shook?.bend[3]??0),bend[4]??0],
    ...(shook?{sway:legs.sway!.map((v,i)=>v+shook.sway[i]) as typeof legs.sway,shut:shook.shut}:{}),
-   wag:[(shook?.wag[0]??0)+.55*fly+.10*sin(t*1.1+g.id)*(1-s.tail)+(s.hope>.5&&s.doing==='drink'?.7*sin(t*13):0),.62*s.tail+(b?.tail??0)+(s.doing==='drink'?.3*s.hope:0),young?mix(.62,1,clip((k-.8)/.2)):1]}
+   wag:[(shook?.wag[0]??0)+.55*fly+.10*sin(t*1.1+g.id)*(1-s.tail)+(s.hope>.5&&s.doing==='drink'?.7*sin(t*13):0),.62*s.tail+(b?.tail??0)+(s.doing==='drink'?.3*s.hope:0),young?mix(.50,1,clip((k-.8)/.2)):1]}
   if(laid){wish.place!.y+=(w.deep??0)*(laid.press+.9*laid.over);delete wish.feet;delete wish.sway;wish.body=laid.body;wish.own=laid.own;if(on==='rest'){wish.place!.y+=.035*out_;wish.shut=out_;wish.wag=[.35*fly*laid.press*(1-out_),.10+.25*out_,wish.wag![2]??1]}else{wish.shut=.55*laid.over;wish.open=.10*laid.over;wish.wag=[.5*laid.heave,.1+1.25*laid.over,1]}}
   dusty(dt,laid,s.down);s.down=laid?laid.press:0;s.heave=laid?laid.heave:0;pose=horse.pose(t,calm(dt,wish));muzzle.copy(horse.lips).applyMatrix4(pose.face).applyMatrix4(pose.root);nose.copy(muzzle);face.set(1.20,1.80,0).applyMatrix4(pose.face).applyMatrix4(pose.root)
  }

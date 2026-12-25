@@ -21,6 +21,8 @@ import {picture as photo} from './view/textures'
 import {strandMaterial} from './people/face-strands'
 import {faceShadow,noShade} from './faces/face-shadow'
 import {faceOf,headsOf,lent} from './faces/kin'
+import {boneAll} from './faces/bone'
+import {hasFace} from './faces/meter'
 import {readMoves,shapes,still,type Moves,type Shape} from './people/face-shapes'
 import {groomed,shareIn,readGroom,type Groom} from './people/groom'
 import {drape,nearOnly,sew,suitMaterial,suitMesh,type Piece,type Stuff,type Suit} from './people/suit'
@@ -28,7 +30,8 @@ import {readHands,stateOf,SOFT,type Hands} from './people/hands'
 import {pressLeg,roomOf,type Room} from './people/ride-fit'
 import {JOINTS,layTails,type Cut,type Flying} from './people/ride-tails'
 import {kitOf,standIn} from './people/ride-rivals'
-import {raising} from './costume/raised'
+import {ownCoat,raising} from './costume/raised'
+import {bending} from './costume/elbow'
 import type {Rider} from '../content/wardrobe'
 
 type P3=[number,number,number]
@@ -67,6 +70,7 @@ export function loadRider(which:number){
   const parts=new Map<string,{geometry:T.BufferGeometry,base:number}>()
   for(const {scene} of [body,worn])scene.traverse(o=>{if(o instanceof T.Mesh)parts.set(o.geometry.userData.part,{geometry:o.geometry,base:o.geometry.userData.base})})
   const [head,{fit:cloth_,bones:model,tails:cut}]=[body,worn].map(g=>(g.parser.json as {extras:{fit:Build,bones:string[],tails?:Cut}}).extras),fit={...cloth_,...head.fit}
+  boneAll(which,name=>parts.get(name)?.geometry)
   // The irons hang on the boot in the model. In the game each has a joint of its own, so
   // that one can be lost. They are the second tone of the hardware, see hardware().
   // The skirts of the tailcoat count their joints from here on, so the two of the shoulders come after them.
@@ -155,7 +159,7 @@ export type Limb={thigh:T.Object3D,shin:T.Object3D,shoe:T.Object3D,arm:T.Object3
 const beards:{shaved:number,full?:P3}[]=[{shaved:0},{shaved:1},{shaved:0},{shaved:0,full:[.215,.180,.138]},{shaved:0},{shaved:.95}]
 const WATCH=.074 // metres from the wrist to the middle of the stopwatch
 // How deep the skin folds beside the eyes when they laugh.
-const YEARS=[.85,.72,1,1.5,.60,.60]
+const YEARS=[1.05,1,1.2,1.5,.80,.85]
 // Where the lids meet on the outside, from the middle between the eyes.
 const cornerOf=({globe,face,eye_R,lidsR:[at,half,low]}:Build):P3=>{const r=globe*1.06,a=at+half;return [eye_R[0]-face[0]+r*Math.cos(a)*Math.cos(low),eye_R[1]-face[1]+r*Math.sin(low),eye_R[2]-face[2]+r*Math.sin(a)]}
 const LIFT=[0,0,.5,0,0,0],WIDE=shapes.indexOf('wide')
@@ -196,7 +200,8 @@ export function rider(asked:number,mode:number,low:boolean,given:Dressed){
   ['shell',()=>xc?shell(silk.clone(),silk.clone(),true,'silk',which):shell(ink(kit.shell),ink(kit.panel),false,kit.helmet,which)],['hard',()=>hardware(xc||!!home,kit.buttons)]]
  const bare={value:0},empty=new T.Vector2(),sleeve={bare_:bare,empty_:{value:empty}},jaw={value:new T.Vector4()},open={value:Array<number>(10).fill(SOFT)},cloth=drape(),cut=suitMesh(suit,wears.map(w=>w[0]),suitMaterial([...wears.map(([n,f])=>[n,f()] as [Piece,Stuff]),['hair',hairFromAfar(hairTone,tip)]],bumpOf,jaw,hands,open,cloth,sleeve),plain,()=>cloth.stood.value.x>.5)
  cut.name='Rider suit';cut.userData.bare=bare;Object.assign(cut.userData,{jaw,open,hands,sleeve});jaw.value.set(...fit.face,0);cut.bind(skeleton,new T.Matrix4());cut.frustumCulled=false;cut.castShadow=cut.receiveShadow=true;root.add(cut)
- const lifted=raising(suit,wears.map(w=>w[0]),[fit.shoulderL,fit.shoulderR],bones,cut.userData.apart as ()=>T.BufferGeometry)
+ const worn_=wears.map(w=>w[0]),hisCoat=ownCoat(suit,cut.userData.apart as ()=>T.BufferGeometry),lifted=raising(suit,worn_,[fit.shoulderL,fit.shoulderR],bones,hisCoat)
+ const bent_=bending(suit,worn_,[{shoulder:fit.shoulderL,elbow:fit.elbowL,wrist:fit.wristL},{shoulder:fit.shoulderR,elbow:fit.elbowR,wrist:fit.wristR}],bones,hisCoat,()=>cut.userData.close===true,low)
  const fromSaddle=sleeves(folds,{tone:xc?silk:coat,cloth:xc?'knit':home?'silk':'wool',second:xc?hoop:undefined,pipe:!xc&&kit.piping==='piped'?ink(kit.pipe):undefined,stud:studs[kit.buttons]},low,V(fit.elbowR).distanceTo(V(fit.wristR)));fromSaddle.root.userData.saddle=true;root.add(fromSaddle.root)
  // Across country everybody rides against the clock, and has it on the left arm.
  const clock=xc?stopwatch(hoop.clone().lerp(silk,.35),low):undefined,wrist_=V(fit.wristL),fore_=V(fit.elbowL).sub(wrist_).normalize()
@@ -215,6 +220,7 @@ export function rider(asked:number,mode:number,low:boolean,given:Dressed){
   // Whichever of the two is drawn first draws the shadow on the face for both.
   if(!plain&&!single)m.onBeforeRender=(r,scene,camera)=>{(dark??=faceShadow({skin:m,suit,head:at.Head,face:V(fit.face),moves,felt,shade})).draw(r,scene,camera)}
  }
+ hasFace(at.Head,fit.face,tone)
  if(!plain)root.add(groomed(groom,at.Head,at.Thorax,{root:brunette(hairTone),tip:brunette(tip),shine:gloss}))
  // Frames of the pose in which the clothes were made.
  const q=new T.Quaternion(),e=new T.Euler(),x=new T.Vector3(),y=new T.Vector3(),z=new T.Vector3(),t=new T.Vector3()
@@ -316,7 +322,7 @@ export function rider(asked:number,mode:number,low:boolean,given:Dressed){
    if(n.lengthSq()<1e-9)n.copy(a.turn)
    basis(sh,n2,n,B).multiply(a.arm);set(at['Arm'+S],B);cap(i,sh);const rise_=n2.normalize().dot(u.setFromMatrixColumn(chest,1).normalize())
    basis(el,u.copy(wr).sub(el),n,B).multiply(a.fore);set(at['Fore'+S],B)
-   half(at['Elbow'+S].matrix,at['Arm'+S].matrix,at['Fore'+S].matrix,a.el,el);at['Elbow'+S].matrixWorldNeedsUpdate=true;if(!bare.value)lifted(i,rise_)
+   half(at['Elbow'+S].matrix,at['Arm'+S].matrix,at['Fore'+S].matrix,a.el,el);at['Elbow'+S].matrixWorldNeedsUpdate=true;if(!bare.value){lifted(i,rise_);bent_(i,sh,el,wr)}
    l.hand.updateMatrix();A.multiplyMatrices(l.hand.matrix,a.hand);set(at['Hand'+S],A)
    n.copy(a.turn).transformDirection(at['Hand'+S].matrix);basis(el,u.copy(wr).sub(el),n,B).multiply(a.fore)
    set(at['Twist'+S],B);fromSaddle.lay(i,wr,el,sh,l.hand.quaternion);if(!i&&onArm&&onSleeve){onArm.matrix.copy(B);fromSaddle.frame(onSleeve.matrix);onArm.matrixWorldNeedsUpdate=onSleeve.matrixWorldNeedsUpdate=true}

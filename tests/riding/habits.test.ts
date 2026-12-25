@@ -1,28 +1,52 @@
-// No key and no habit rides a course by itself. Whoever steers like an expert and does one and
-// the same thing with his legs and hands does not come home clear, with the help of the club
-// seldom, and somebody who rides does.
+// What a horse takes on from his riders, from riding 34 on. A horse without a habit rides as if there were none, each habit
+// makes the round worse,
+// and the one right answer to it wins back a good part.
+// More rounds, and what the answers cost an untaught horse, which is nothing: /docs/assists-off.md
 import assert from 'node:assert/strict'
-import {presets} from '../../content/ride-events'
-import {habits,tryHabit} from '../../tools/riding/habits'
+import {readFileSync} from 'node:fs'
+import {Core} from '../../web/ride/core'
+import {Run} from '../../web/run'
+import {coreFile,newest} from '../../web/riding-core'
+import {packAssists,presets,St} from '../../content/ride-events'
+import {neutral} from '../../content/horse'
 import {clear,entitled,round,rounds} from '../../tools/riding/round'
-import {skills} from '../../tools/riding/players'
-const said:string[]=[]
-for(const [help,tall,n,names] of [['expert',130,3,['legs twice a second','legs every .65 s','legs in the beat']],['club',110,30,['legs twice a second','legs every .65 s','legs every .8 s']]] as const)for(const name of names){
- const r=tryHabit(habits[name],tall,n,presets[help])
- // With the helps of the club the horse sees his own distance and, on riding 30, forgives a leg at the wrong
- // time: one in twelve came home clear at 1.10 m already on the old courses, which six rounds did not show.
- // The drawn ones open more kindly and it is one in six, where somebody who rides goes clear in nineteen of twenty.
- if(help==='expert')assert.equal(r.clear,0,`${name}, ${help}, ${tall}: somebody came home clear`)
- else assert.ok(r.clear<=.25,`${name}, ${help}, ${tall}: ${(100*r.clear).toFixed(0)} of 100 came home clear`)
- if(help==='expert')assert.ok(r.home<.5,`${name} got home without any help: ${r.home}`)
- // Since riding 30 a fence ridden past no longer ends the round of who has his turns ridden for him, so
- // rounds that were out before are home now and count here. Still more than a rail and a half.
- else if(r.home)assert.ok(r.faults>6,`${name}, ${help}: only ${r.faults} faults`)
- said.push(`${help}, ${name}: ${(100*r.clear).toFixed(0)} of 100 clear, ${r.home?r.faults.toFixed(0)+' faults':'not home'}`)
+import {Rider,skills} from '../../tools/riding/players'
+const wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(newest(0)))),many=64
+type Act=(s:Float32Array,m:number[])=>void
+// The answers. Each is what a rider on that horse is told to do, laid over what a good one does anyway.
+const answers:Record<string,()=>Act>={
+ // One short leg that means it, in his beat, three and a half to ten strides out, and otherwise none.
+ dead:()=>{let since=9,done=-1,rest=0;return (s,m)=>{
+  const left=s[St.Left]!,phase=(s[7]!%1+1)%1
+  if(left>=3.5&&left<10&&s[19]!<0&&done!==s[24]){m[8]=m[9]=0;if(phase>.39&&since>1||since<.12){if(since>1)since=0;m[8]=m[9]=1;since+=1/120;if(since>=.12){done=s[24]!;since=9;rest=.1}}}else since=9
+  if(rest>0){rest-=1/120;m[8]=m[9]=0}}},
+ sharp:()=>(_s,m)=>{for(const i of [8,9])m[i]=Math.min(m[i]??0,.6)},
+ // Taken back early, a third of a second and three to seven strides out, and let go again.
+ rushes:()=>{let since=9,done=-1;return (s,m)=>{const left=s[St.Left]!;if(left>=3&&left<7&&s[19]!<0&&done!==s[24]){done=s[24]!;since=0}since+=1/120;if(since<.25){m[3]=.6;m[2]=0}else if(since<.42)m[3]=m[2]=0}},
+ // Both reins go for a fifth of a second, every two seconds.
+ leans:()=>{let held=0;return (s,m)=>{if(s[19]!>=0)return;held+=1/120;if(held>2&&!(s[St.Left]!>=0&&s[St.Left]!<3.5)){m[3]=0;if(held>2.2)held=0}}}
 }
-// The same rounds and the same helps, ridden: far more of them are clear.
-{const m=20;let clean=0;for(const e of rounds(110,m))clean+=+clear(round(e.course,{...skills.near,help:presets.club},{seed:e.seed,traits:entitled(110)}));assert.ok(clean/m>.75,`who rides with the helps of the club: ${clean} of ${m} clear`);said.push(`club, somebody who rides: ${clean} of ${m} clear`)}
-let clean=0,faults=0;const n=10
-for(const [k,e] of rounds(110,n).entries()){const r=round(e.course,skills.near,{seed:e.seed+k,traits:entitled(110)});assert.equal(r.status,1,'who rides gets home');clean+=+clear(r);faults+=r.faults/n}
-assert.ok(clean>0&&faults<9,`somebody who rides, all helps off: ${clean} of ${n} clear, ${faults} faults`)
-console.log(said.join('\n')+`\nsomebody who rides, all helps off: ${clean} of ${n} clear, ${faults.toFixed(1)} faults`)
+const habits:Record<string,number[]>={dead:[0,-1,0,0],sharp:[0,0,0,0,1],rushes:[1,0,0,0],leans:[0,0,-1,0]}
+function count(taught:number[],answer?:()=>Act){
+ let good=0
+ for(const [k,e] of rounds(130,many).entries())good+=+clear(round(e.course,skills.good,{seed:3000+k,traits:entitled(130),help:presets.expert,taught,act:answer?.()}))
+ return 100*good/many
+}
+const plain=count([0,0,0,0])
+for(const [name,taught] of Object.entries(habits)){
+ if(process.argv[2]&&process.argv[2]!==name)continue
+ const as=count(taught),told=count(taught,answers[name])
+ console.log(`${name}: ${as.toFixed(0)} clear in 100, with the answer ${told.toFixed(0)}, untaught ${plain.toFixed(0)}`)
+ assert.ok(as<plain-8,name+' is a habit that one feels');assert.ok(told>as+3,name+' has an answer that helps')
+}
+// Whoever rides well makes a better horse: in tune with the leg, light in the hand, upright in the turns.
+if(!process.argv[2]||process.argv[2]==='well'){const well=count([0,1,1,1]);console.log(`well ridden: ${well.toFixed(0)} clear in 100`);assert.ok(well>=plain,'Good riding makes no worse horse')}
+// The ride keeps what he had learned: played again it is the same, and without a habit nothing of it is written down.
+const course=rounds(120,1)[0]!.course
+for(const taught of [undefined,[0,0,0,0],[.6,-.5,-1,.3]]){
+ const run=new Run(wasm,course,0,packAssists(presets.expert),0,3,undefined,{version:newest(0),mount:neutral,taught}),man=new Rider(course,skills.good,'3')
+ while(!run.finished&&run.s[0]!<120*90)run.step(man.ride(run.s))
+ const ride=run.finish(run.finished?0:6),again=new Core(wasm,course,{traits:{...neutral},ground:ride.ground,seed:ride.ground?.seed,start:3,built:ride.built,floor:ride.floor,nature:1,taught})
+ assert.deepEqual(ride.taught,taught?.some(v=>v)?taught:undefined);assert.ok(again.version===34)
+}
+console.log('What his riders taught him: ok')

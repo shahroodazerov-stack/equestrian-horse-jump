@@ -52,7 +52,8 @@ export const lines:Record<string,Line[]>={
   {key:'hudSize',name:tr`Size while riding`,note:'',range:[.8,1.5,.05],show:percent},
   {key:'text',name:tr`Text size in menus`,note:'',range:[.95,1.35,.05],show:percent},
   {key:'contrast',name:tr`High contrast`,note:''},
-  {key:'commentary',name:tr`Commentary`,note:tr`With captions.`},
+  {key:'commentary',name:tr`Commentary`,note:tr`Two voices from the box.`},
+  {key:'written',name:tr`Commentary in writing`,note:tr`Without sound it is always written.`},
   {key:'captions',name:tr`Captions for sounds`,note:tr`Bell, rail, refusal, applause, strides.`},
   {key:'reduced',name:tr`Reduced motion`,note:tr`Steady camera, sharp background, no opening shots.`}]
 }

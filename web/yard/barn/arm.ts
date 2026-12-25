@@ -14,8 +14,8 @@ const most=(bones.upper+bones.fore)*.965,{PI,cos,sin,max,min,sqrt,exp,acos}=Math
 let worn:Cloth='wool'
 export const wear=(c:Cloth)=>{worn=c}
 export type Arm=ReturnType<typeof arm>
-export function arm(world:T.Object3D,side:1|-1,{cloth,few=false,tone}:{cloth?:Cloth,few?:boolean,tone?:Tone}={}){
- const own=hand(side,{tone}),cover=sleeve(cloth??worn,few,side),group=new T.Group();group.name='Arm';group.add(own.root,cover.mesh);world.add(group);group.visible=false
+export function arm(world:T.Object3D,side:1|-1,{cloth,few=false,tone,up}:{cloth?:Cloth,few?:boolean,tone?:Tone,up?:number}={}){
+ const own=hand(side,{tone}),cover=sleeve(cloth??worn,few,side,up),group=new T.Group();group.name='Arm';group.add(own.root,cover.mesh);world.add(group);group.visible=false
  const wrist=V(),elbow=V(),shoulder=V(),body=V(),d=V(),mid=V(),e1=V(),e2=V(),p=V(),f=V(),to=V(),out=V(),pole=V(),side_=V(),seat=V(-.058,.024,0);let turn=0,fresh=true,was=0,known=false,cut=false,away=0,flesh:Flesh|undefined
  // The forearm that belongs to the palm at this place, if the elbow stands at `a` on its circle.
  const at_=(a:number,r:number,o:T.Vector3)=>o.copy(mid).addScaledVector(e1,r*cos(a)).addScaledVector(e2,r*sin(a))

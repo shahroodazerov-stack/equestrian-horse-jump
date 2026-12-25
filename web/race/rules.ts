@@ -31,7 +31,7 @@ export class Racer{
  constructor(core:WebAssembly.Module,readonly side:Lane,horse:number,aids:Aids,course:Course,things?:Things){
   this.help=packAssists(aids,version)
   // Both horses can do the same. Only the riders decide.
-  this.run=new Run(core,course,horse,this.help,0,0,undefined,{version,mount:{...neutral},ground:groundOf(course),things})
+  this.run=new Run(core,course,horse,this.help,0,0,undefined,{version,mount:{...neutral},ground:groundOf(course,version),things})
   this.rec=this.run.rec;this.run.follow=this.rec.follow=aids.line
   this.run.steadies=!!aids.turn&&!aids.line;this.run.starts=!aids.takeOff;this.run.gives=aids.takeOff
  }
@@ -101,5 +101,8 @@ export class Race{
 }
 // A match goes to the first with three races.
 export const champion=(wins:readonly number[]):Lane|undefined=>wins[0]>=enough?0:wins[1]>=enough?1:undefined
+// What the next race starts from: a match that somebody has won is over, and a new one begins where
+// that one did, whether they go on, start again out of the pause or take up another controller.
+export const opens=(wins:readonly number[],now:Which,first:Which):{wins:[number,number],which:Which,fresh:boolean}=>champion(wins)===undefined?{wins:[wins[0],wins[1]],which:now,fresh:false}:{wins:[0,0],which:first,fresh:true}
 export const placeOf=(site:number):number=>(places as readonly number[]).includes(site)?site:places[0]
 export const nextPlace=(site:number)=>places[((places as readonly number[]).indexOf(site)+1)%places.length]

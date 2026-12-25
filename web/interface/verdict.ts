@@ -46,7 +46,8 @@ export const whys:Record<Why,[string,string]>={
  mouth:['Pulled the reins in the air','Loosen both reins over the fence.'],
  rider:['Out of the saddle','Sit still for three strides, then ride on.'],
  heat:['Too hot','Loosen the reins before the turn.'],
- touch:['Only a touch','Change nothing.']
+ touch:['Only a touch','Change nothing.'],
+ leaning:['Over the neck at a stop','Wait until the horse leaves the ground.']
 }
 export const phrase=(w:Why)=>say(whys[w][0])
 export const instead=(w:Why)=>say(whys[w][1])
@@ -182,6 +183,8 @@ export function judge(ride:Pick<Ride,'steps'|'events'|'fatigue'|'version'>,c:Cou
   // Somebody did ask, only too late to go.
   if(out.why==='unasked'&&ride.version>=25)out.why='leg'
   if(out.why==='unasked'&&ride.steps.some(q=>q.input[5]&8&&q.tick>at.tick-90&&q.tick<=at.tick+12))out.why='late'
+  // Who fell off over it hears about that, and not why the horse stopped.
+  if(events.some(e=>e.type===Happens.RiderFall&&causeOf(e)==='leaning'&&e.tick>=at.tick&&e.tick<at.tick+120))out.why='leaning'
   if(at.approach){out.pace=at.approach[0];out.balance=at.approach[1];out.side=at.approach[3]}
   return out
  }

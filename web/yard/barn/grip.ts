@@ -241,7 +241,7 @@ export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=f
    if(other.holds){collar?.give(other.holds,0);other.holds=other.shut=0}other.hoof=1;// It comes from the left, whichever foot it is, and the fingers go round the toe to the right.
    const e=camera.matrixWorld.elements,way=(e[0]*hoof.elements[8]+e[1]*hoof.elements[9]+e[2]*hoof.elements[10])<0?-1:1
    at.set(.070,.014,-.022*way).applyMatrix4(hoof);to.set(.18,.06,way).normalize().transformDirection(hoof);out.set(1,.05,-.18*way).normalize().transformDirection(hoof)
-   left.show(true);left.lay({at,to,out,shoulder:shoulderAt(camera,other_(),at,shoulder),body:chestAt(camera,other_(),body),shapes:{under:{by:1,round:.055}},press:.8,seconds:clock});felt?.lay(1)
+   left.show(true);left.lay({at,to,out,shoulder:shoulderAt(camera,other_(),at,shoulder),body:chestAt(camera,other_(),body),shapes:{under:{by:.42,round:.055},wrap:{by:.58,round:.050}},press:.8,seconds:clock});felt?.lay(1)
   },
   dispose(){world.remove(root);for(const f of fills)f.drop();rightArm.dispose();leftArm.dispose();felt?.dispose();collar?.dispose()}
  }

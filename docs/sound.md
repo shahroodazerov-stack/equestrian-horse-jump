@@ -44,6 +44,16 @@ The stand says a low "ooh" when a combination or one of the biggest fences came 
 
 Older rides do not know the number. They keep their sound, which goes by the spot, the push and the balance at the take-off.
 
+## Under the hand
+
+One rides by the beat, so the hoof comes with as little wait as the pictures allow (`quick` in `web/impacts.ts`): 12 ms after the foot at sixty pictures a second, where it was 23. The three beats of the canter differ (`beat`): the outside hind foot is deep and has no edge, the two feet after it are one soft step, the leading foreleg is clear.
+
+A horse that pulls is heard before he does what he wants. `strain` and `tense` in `web/sound/ear.ts` read what hangs on the reins and how near he is to a no. The straps creak as his neck goes down, once in every stride, and his breath gets short and hard. A soft hand is quiet, and both are gone a stride after it gives.
+
+A doubt cannot wait for the next stride: from the first thought of it to the refusal there is less than a second. So he says it at once, with one hard breath and the bit. When the canter is dying under the rider (`fading`), the drum under the hind foot goes, the three beats get flat and alike and the toes trail, and there is still time for the leg.
+
+`node tools/tests.mjs sound/saddle`
+
 ## With closed eyes
 
 Three rides through the engine with `tools/sound/round.mjs`, whole mix without voices, in dB. Each column is the mean of eighteen jumps.
@@ -77,11 +87,23 @@ that lands with its feet in the water jump of the ring.
 `audio.wave` answers when the winner greets the stand. The ordinary welcome lay 3 dB under the hands that clap in time, so nobody heard it. This one stands 4 dB
 above them, begins in front of the rider and runs out to both ends within a second, and grows with every greeting up to the fourth.
 
+## The prize-giving
+
+Everybody who is called up has an applause of their own (`next` in `farewell`), also when the names come three seconds apart. The one before runs out under it. Your own name gets the applause of somebody the stand knows.
+
+On the lap the public claps in time with the music. `audio.claps` says how many of those claps one has heard, and the figures in the stand bring their hands together on the same ones (`web/people/crowd-mood.ts`). Without sound they go by the clock of the picture.
+
 ## The gallop across the country
 
 It lasts more than five minutes, and it used to keep the same loudness within 2 or 3 dB between one fence and the next. Now it breathes (`openness` in `web/impacts.ts`): from a second after a landing
 the hooves step back by up to 5 dB, the rider's legs with them, and the wind of his own pace comes forward. Four seconds before the next fence they
 return, so one hears that it is near before it can be read. Measured over 85 seconds of Montana: −15 to −17 dB at the fences, −22 to −23 dB far out, and a splash of −9 dB at the pond.
+
+## After the round
+
+The ring goes on behind the page of the result: `linger` in `web/audio.ts` keeps the air and, softer than in the round, the people. At home nobody watches, so it stays quiet there, and across the country only the air is left. On arrival at a show the place is heard, the sea and the masts in Cascais for one, behind the film and behind the still picture alike.
+
+`node tools/tests.mjs sound/evening`
 
 ## The balance of a whole round
 

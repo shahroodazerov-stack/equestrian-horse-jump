@@ -17,7 +17,7 @@ import {dayOf as onDay} from '../../../content/today'
 import {advance,tiredOf} from '../../competition'
 import {Ghost,keepBest,personal,splitSheet} from '../../field'
 import {saluteAt} from '../../grip'
-import {rumble} from '../../haptics'
+import {reins,rumble} from '../../haptics'
 import {Pulse,type Felt} from '../../hands/pulse'
 import {noteRound} from '../../ride/better'
 import {court,helpInTest} from '../../ride/court'
@@ -83,7 +83,7 @@ export function begin(again=false){
  const still=curtain(app.run?.course,app.course);page('riding');app.pausedSteps=[];quality();prepareRide(app.course,app.horse)
  lineLent()
  const make=()=>{
-  const run=new Run(coreOf(version),app.course,app.horse,app.lessonAt>=0?helpOf(app.lessonAt,false):helpOn(app.course,app.cfg,version),app.course.entry?app.tiredFrom:app.round?tiredOf(app.round,app.course):0,app.rideStart,undefined,{version,mount,ground:groundOf(app.course),things:app.view.things,tack:forRide(app.course,version)})
+  const run=new Run(coreOf(version),app.course,app.horse,app.lessonAt>=0?helpOf(app.lessonAt,false):helpOn(app.course,app.cfg,version),app.course.entry?app.tiredFrom:app.round?tiredOf(app.round,app.course):0,app.rideStart,undefined,{version,mount,ground:groundOf(app.course,version),things:app.view.things,tack:forRide(app.course,version),taught:day?.taught})
   if(app.lessonAt<0)steer(run,app.cfg)
   // Guided dressage follows the pattern, so the player can learn the aids.
   if(run.judge&&app.cfg.help===0)run.follow=true
@@ -302,6 +302,7 @@ export function advanceRide(live:boolean){
    if(live&&app.run.judge&&app.run.judge.index!==prev){let a=app.run.judge.marks.at(-1)!;notify(say(a.name)+' <b>'+a.mark.toFixed(1)+'</b>',1.9)}
    app.carry--
   }
+  if(live&&app.run.version>=realAids)reins(input.motor,pulse.reins(s),app.cfg.rumble)
   if(audible){app.audio.impacts.blows(s,puffOf(app.view.actor));app.audio.flush(s[0],app.course);app.ghost?.flush(app.audio,s,s[0])}
 }
 let rideTimer:number|undefined

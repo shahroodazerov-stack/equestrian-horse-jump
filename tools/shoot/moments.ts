@@ -10,6 +10,7 @@ import {neutral} from '../../content/horse'
 import {lessons} from '../../content/lessons'
 import {packAssists} from '../../content/ride-events'
 import {Rider,skills} from '../riding/players'
+import {sampleGround} from '../riding/sample'
 import {coursesAt,stops,visit} from '../../content/circuit'
 import {raised} from '../../content/classes'
 import {knock,refusal,swerve} from '../jump/refusals'
@@ -27,7 +28,7 @@ export function act(wasm:WebAssembly.Module,m:Moment,place=courseOf(m)):{run:Run
  if(m==='out')return swerve(wasm)
  if(m==='rail')return knock(wasm)
  const stop=m==='refuse'?3:m==='inside'?7:-1,skill=skills.near,version=newest(0)
- const help=packAssists(skill.help),mount=stop>0?{...neutral,courage:5,trust:15}:{...neutral,...traitsOf(0)},r=new Run(wasm,place,0,help,0,m==='pole'?0:3,undefined,{version,mount}),man=new Rider(place,skill,'1')
+ const help=packAssists(skill.help),mount=stop>0?{...neutral,courage:5,trust:15}:{...neutral,...traitsOf(0)},r=new Run(wasm,place,0,help,0,m==='pole'?0:3,undefined,{version,mount,ground:sampleGround(place)}),man=new Rider(place,skill,'1')
  let at=0,till=1e9
  while(!r.finished&&r.s[0]<Math.min(till,120*place.limit*1.8)){
   const s=r.s,k=man.ride(s),before=s[28]
@@ -50,7 +51,7 @@ export function act(wasm:WebAssembly.Module,m:Moment,place=courseOf(m)):{run:Run
 // A whole round of a class: the plan of a venue built to this height, under a good horse. The
 // same seed gives the same round, and with it the same fences that he touches.
 export function round(wasm:WebAssembly.Module,site:number,track:number,tall:number,seed=7):Run{
- const c=visit(raised(coursesAt(site)[track],tall),site,0,stops[site].sand,false,false),skill=skills.near,help=packAssists(skill.help),set={version:newest(0),mount:{...neutral,power:90,scope:90,care:85}}
+ const c=visit(raised(coursesAt(site)[track],tall),site,0,stops[site].sand,false,false),skill=skills.near,help=packAssists(skill.help),set={version:newest(0),mount:{...neutral,power:90,scope:90,care:85},ground:sampleGround(c)}
  const r=new Run(wasm,c,0,help,0,3,undefined,set),man=new Rider(c,skill,seed)
  while(!r.finished&&r.s[0]<120*c.limit*1.8)r.step(man.ride(r.s))
  const d=structuredClone(r.finish(r.finished?0:6));d.c=c

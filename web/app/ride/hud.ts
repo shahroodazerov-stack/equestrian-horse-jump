@@ -16,7 +16,7 @@ import {Notches,drawSign} from '../../interface/notch'
 import {restart,strap,strapHtml,type Line} from '../../interface/strap'
 import {clip} from '../../mesh'
 import {canterKey,helpNow} from '../../interface/aids'
-import {steerCue} from '../../interface/steer-cue'
+import {ownTurn,steerCue} from '../../interface/steer-cue'
 import {ofHorse} from '../../interface/she'
 import {testPlan} from '../../interface/test-plan'
 import {stand} from '../../interface/tell'
@@ -171,6 +171,8 @@ function above(limit:number):Line|undefined{
  if(live&&s[29]===1)return shows('gap',app.cfg)&&homeLine(app.run)||(limit&&xc?{text:tr`Time allowed`,value:allowed(app.course).replace(/ s$/,'')}:undefined)
  const gap=live&&shows('gap',app.cfg)?gapLine():undefined
  if(gap)return gap
+ const turn=live&&shows('gap',app.cfg)?ownTurn():undefined
+ if(turn)return turn
  if(limit&&limit-s[26]<10&&s[26]<limit+3&&!s[29])return {text:tr`Time allowed`,value:allowed(app.course).replace(/ s$/,'')}
  if(!live||s[26]>4)return
  const first=leader()

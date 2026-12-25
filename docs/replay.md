@@ -29,9 +29,10 @@ With little motion chosen in the settings there is no wipe, one speed (0.25), on
 | rail | A rail fell | The one with the clearest reason: the largest cause stands furthest above the next |
 | water | A foot in the water | The first |
 | stop | A refusal, and the round went on | The first |
+| lost | No faults, and the leader was quicker by 0.3 s or more on the way to a fence (`against.ts`) | Where the most time went |
 | touch | Touched, and it stayed up | The hardest |
-| bold | A stride left out, or a take-off far out | The most |
-| turn | A turn on less than 16 m, and more than 0.8 m shorter in radius than the track | The shortest against the track |
+| bold | A stride left out, or a take-off far out, and no time lost there against the leader | The most |
+| turn | A turn on less than 16 m, more than 0.8 m shorter in radius than the track, and no time lost there against the leader | The shortest against the track |
 | last | None of these | The last fence |
 
 A finished round with exactly one rail always gives that rail. The test rides over a hundred rounds to hold it to that.
@@ -100,6 +101,16 @@ At a show the fence that decided the round comes again by itself, about five sec
 
 There is none for a second try, a rehearsal, a lesson, at home, with little motion or on a computer without a graphics card. While it runs, the clock of the commentary goes on (`extra()` in `web/show/away.ts`), so that the two at the microphone can speak over it. Their words for it are in `web/show/lines/en/again.ts`, chosen by the reason that stands in the picture.
 
+## Both horses in one picture
+
+After a jump-off in which nobody touched a pole, no fence decided the round: the clock did. Then the leader's horse comes back beside yours for one stretch of the course, from the same take-off, and the picture shows where the time was won. Your line on the sand is white, the leader's is red, with a bar at every stride.
+
+`web/show/both/where.ts` looks for that stretch: two fences one after the other, between which the one who came out ahead won at least 0.22 s. Its reason is a stride less, a shorter way or a higher pace, and that is the sentence over the picture. Three cameras follow each other: from the front at the first fence, from the crane on the way, from the side at the last fence, where the second horse arrives later by exactly what the clock says.
+
+The two of them rode in different minutes, so the leader is moved sideways where they would go through each other (`web/view/beside.ts`), 2.2 m at most and never past the end of a rail. The red line moves along.
+
+The leader's ride is no recording. `web/show/both/lead.ts` finds one with the time on the scoreboard while you ride, a few ticks in every picture, the same way as the gap at the clock (`web/interface/gap.ts`). Where none was found in time, where one of you had a pole down or where the difference was too small, the deciding fence is shown as before. Everything heavy, a second horse with its rider, the two films and the cameras, is made behind the closed bars. The page after it names the same two fences and the same seconds (`toldOf` in `lead.ts`), and the report takes the leader's times at every fence from that ride.
+
 ## Files
 
 | File | What it does |
@@ -107,15 +118,21 @@ There is none for a second try, a rehearsal, a lesson, at home, with little moti
 | `web/director.ts` | The cut of a round and of a fence |
 | `web/show/replay/stock.ts` | One pass over a ride: every jump and refusal, and where body and hoofs were in each tick |
 | `web/show/replay/decisive.ts` | Which fence |
+| `web/show/replay/against.ts` | The seconds from fence to fence, yours and the leader's |
 | `web/show/replay/why.ts` | The reason and its words |
 | `web/show/replay/pace.ts` | The speed |
 | `web/show/replay/shots.ts` | The cameras and what stands in their way |
 | `web/show/replay/lines.ts`, `wipe.ts`, `replay.css` | What is drawn over the picture |
 | `web/show/replay/film.ts` | Plays it all: the only file that keeps a state |
+| `web/show/both/where.ts` | The stretch that decided a jump-off, its reason and words, how far the one is behind the other |
+| `web/show/both/lens.ts` | The three cameras for two horses |
+| `web/show/both/lead.ts` | The leader's ride, found while you ride |
+| `web/show/both/scene.ts`, `trail.ts`, `names.ts` | Plays it, the lines on the sand, the names over the horses |
 
 ## Checks
 
 ```
+npx tsx tests/show/both.test.ts                                        # both horses: the stretch, the gap, the cameras
 npx tsx tests/show/replay.test.ts                                      # the fence, words, pace, cut; SAY=1 prints the words
 CHROME=/opt/pw-browsers/chromium node tests/show/replay-ui.mjs         # buttons, key, pad, touch, little motion
 npx tsx tests/show/replay-sheet.ts OUT.jpg fence|round SITE COURSE SEED NUMBER   # pictures from the real game

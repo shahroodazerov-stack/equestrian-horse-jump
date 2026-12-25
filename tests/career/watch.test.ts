@@ -39,7 +39,7 @@ for(const version of new Set([25,measured])){
 let found=0
 const core=coreAt(version)
 for(const c of (version===25?then:leads).slice(0,12)){
- const w=wanted(c),more={core,version,ground:groundOf(c.course)},f=find(c.course,w,mountOf(c.h),undefined,c.seed,budget,more);if(!f)continue
+ const w=wanted(c),more={core,version,ground:groundOf(c.course,version)},f=find(c.course,w,mountOf(c.h),undefined,c.seed,budget,more);if(!f)continue
  found++
  assert.equal(f.ride.result.status,1);assert.equal(f.ride.result.score,w.faults,'The faults of the sheet')
  const t=timeOf(f.ride,w.from);assert.ok(Math.abs(t*f.stretch-w.time)<1e-6,'The clock ends on the time of the sheet');assert.ok(Math.abs(f.stretch-1)<=most)
@@ -57,7 +57,7 @@ said.push(`${found} of 12 on riding ${version}`)
 }
 // In small pieces it finds the same as in one go, and the same for the same question.
 {
- const c=leads[1],w=wanted(c),of=()=>[c.course,w,mountOf(c.h),undefined,c.seed,budget,{core,ground:groundOf(c.course)}] as const
+ const c=leads[1],w=wanted(c),of=()=>[c.course,w,mountOf(c.h),undefined,c.seed,budget,{core,ground:groundOf(c.course,versionFor(0))}] as const
  const s=search(...of());let n=s.next(),pieces=0;while(!n.done){pieces++;n=s.next()}
  const a=n.value,b=find(...of());assert.ok(a&&b&&pieces>20)
  assert.deepEqual([a.ride.steps,a.ride.events,a.stretch,a.tries],[b.ride.steps,b.ride.events,b.stretch,b.tries])
@@ -70,7 +70,7 @@ said.push(`${found} of 12 on riding ${version}`)
 }
 // A rail of the sheet falls in the ride.
 {
- const four=all.filter(c=>c.who==='rival'&&c.r[0]===4&&!c.r[2]&&c.kind!=='bars').slice(0,3),got=four.map(c=>find(c.course,wanted(c),mountOf(c.h),undefined,c.seed,budget,{core,ground:groundOf(c.course)})).filter(f=>f)
+ const four=all.filter(c=>c.who==='rival'&&c.r[0]===4&&!c.r[2]&&c.kind!=='bars').slice(0,3),got=four.map(c=>find(c.course,wanted(c),mountOf(c.h),undefined,c.seed,budget,{core,ground:groundOf(c.course,versionFor(0))})).filter(f=>f)
  for(const f of got)assert.equal(f!.ride.events.filter(e=>e.type===6).length,1)
 }
 // The last one after your round. The rail that puts him behind you is the picture: it is seen

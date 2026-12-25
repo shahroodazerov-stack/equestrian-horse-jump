@@ -60,7 +60,7 @@ export const ring={...arc,
  closes:[-3.5,.5,7,13], // over this stretch: a man who folds and a horse who lands are a tenth lower than in the last stride, where he stands in the irons, and are not to look smaller
  nearest:4.06,   // metres that it keeps behind him over the same stretch, however much he slows down for a high fence
  leaves:[1.5,4,7,13], // over this stretch he gallops off from the landing,
-next:20,      // where the next fence is not nearer than this, or the lens would come close in the last stride before it,
+ next:20,        // where the next fence is not nearer than this, or the lens would come close in the last stride before it,
  farthest:4.2,runs:.2, // and where he gets more than these metres ahead the lens hurries after him, by so many metres at the most
  high:[.5,1.35],  // the height of the rail between which it does that
  lands:[.1,.05], // radians that it looks down and metres that it stays back for each metre that the rail raises it, or his feet would leave the picture just when he lands

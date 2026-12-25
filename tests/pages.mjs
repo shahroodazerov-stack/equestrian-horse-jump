@@ -115,10 +115,13 @@ async function sound(p,name){
    const edge=body.getBoundingClientRect().right+1,over=[...body.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>edge).slice(0,3)
    list.push('body scrolls sideways: '+(over.map(e=>e.tagName.toLowerCase()+'.'+(e.getAttribute('class')||'')+' '+e.textContent.trim().slice(0,40)).join(', ')||body.scrollWidth-body.clientWidth))
   }
-  for(const e of document.querySelectorAll('#ui :is(h1,h2,h3,button,strong,small)')){
+  for(const e of document.querySelectorAll('#ui :is(h1,h2,h3,button,strong,small,dt,dd)')){
    const r=e.getBoundingClientRect()
    if(!r.width||e.closest('.scroll,.towns,.fencerow,.zones,.boxes,.tabs[data-main],.sr'))continue
    if(r.left<-1||r.right>innerWidth+1)list.push('cut off: '+e.textContent.slice(0,30))
+   // The box of a title or a number ends at the edge, its letters may not.
+   const q=document.createRange();q.selectNodeContents(e);const l=q.getBoundingClientRect()
+   if(l.right>innerWidth+1&&e.matches('h1,h2,h3,dt,dd'))list.push('letters cut off: '+e.textContent.slice(0,30))
    if(e.matches('.bar button')&&r.bottom>innerHeight+1)list.push('below the window: '+e.textContent)
   }
   if(document.querySelector('#ui')?.innerText.match(/undefined|NaN|\[object/))list.push('broken text')
@@ -444,6 +447,8 @@ try{
   const p=await open(undefined,{},true),note=()=>p.locator('#note').innerText(),told=async(words,name)=>{await p.waitForFunction(w=>document.querySelector('#note')?.innerText.includes(w),words,{timeout:20000}).catch(async()=>assert.fail(name+': '+await note()))}
   assert.equal(await p.locator('.home').count(),0,'A menu before the horse');assert.match(await note(),/Start riding/)
   assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('#goal,#card,#mark,.strap')].filter(e=>e.checkVisibility()).map(e=>e.id)),[],'More than one thing to look at')
+  // The other language of the row, where there is one, on the button that is written there.
+  if(await p.locator('[data-act=first-language]').count())for(const l of ['de','en']){await tap(p,4).catch(()=>{});await p.waitForFunction(l=>document.documentElement.lang===l&&document.querySelector('#first'),l,{timeout:20000});await p.waitForTimeout(300)}
   const size=()=>p.evaluate(()=>getComputedStyle(document.documentElement).fontSize),small=await size()
   await p.keyboard.press('2');await p.waitForTimeout(80);assert.notEqual(await size(),small,'The text does not grow');assert.match(await note(),/Start riding/)
   await p.keyboard.press('2');await p.keyboard.press('2');await sound(p,'First minute')
@@ -459,7 +464,8 @@ try{
   await p.reload();await p.waitForSelector('.home')
   // It comes back when it is asked for, and a controller can leave it too.
   await hub(p);await act(p,'train');await act(p,'first');await told('Start riding','The first minute again')
-  await tap(p,0);await told('walks on','A press of the controller takes the reins');await tap(p,8);await p.waitForSelector('.home')
+  const letters=await size()
+  await tap(p,0);await told('walks on','A press of the controller takes the reins');assert.equal(await size(),letters,'The press that takes the reins presses the row as well');await tap(p,8);await p.waitForSelector('.home')
   // Clear in Paris, and then the game was left before the jump-off: the menu leads into it,
   // and after it the second lesson comes.
   const evening=JSON.parse(spawnSync('node_modules/.bin/tsx',['tests/evening-save.ts'],{encoding:'utf8',maxBuffer:1e8}).stdout),main=()=>p.locator('.home .modes button').first()

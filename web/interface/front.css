@@ -20,10 +20,12 @@
  .home.home{padding:3vh var(--edge) 2vh;align-items:stretch}
  .modes{align-content:end}
  .pair{display:none}
- .modes button{height:3rem;font-size:min(1.9rem,7.4vw)}
+ .modes button{height:3rem;font-size:min(1.8rem,6.9vw)}
  .modes .less{height:2.1rem;font-size:1.05rem}
+ /* The line below keeps its two rows, whatever stands in it: with one row more or less all lines above would move
+    under the finger that presses one, and the press would be lost. */
  .home .bar{flex-wrap:wrap}
- #fact{font-size:1.2rem}
+ #fact{font-size:1.2rem;flex:1 0 100%;min-height:2.2em}
 }
 @media (max-height:590px) and (min-aspect-ratio:11/10){
  .home{padding:4vh var(--edge) 2.6vh}

@@ -15,6 +15,7 @@ import {withDetail} from '../../web/mesh'
 import {cameraman,type Take} from '../../web/view/cameras'
 import {skins} from '../../web/country-fence'
 import {Rider,skills} from '../../tools/riding/players'
+import {sampleGround} from '../../tools/riding/sample'
 import {packAssists} from '../../content/ride-events'
 import {neutral} from '../../content/horse'
 await backlot()
@@ -33,7 +34,7 @@ function guided(c:Course,steer?:(s:Float32Array)=>number,most=Infinity){
 // A good rider in the new riding, with other speeds and another flight.
 function ridden(c:Course,as?:number){
  const version=as??newest(c.mode),skill=skills.near
- const run=new Run(core(version),c,0,packAssists(skill.help),0,3,undefined,{version,mount:neutral}),rider=new Rider(c,skill,7),states:Float32Array[]=[],down:number[]=[]
+ const run=new Run(core(version),c,0,packAssists(skill.help),0,3,undefined,{version,mount:neutral,ground:sampleGround(c)}),rider=new Rider(c,skill,7),states:Float32Array[]=[],down:number[]=[]
  while(!run.finished&&run.s[0]<120*c.limit*1.8){run.step(rider.ride(run.s));states.push(run.s.slice());down.push(run.sinceTouchdown())}
  return {states,down,course:c}
 }
