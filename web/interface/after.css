@@ -149,6 +149,9 @@
  .after .note{margin-top:.3rem;font-size:1rem}
 }
 /* 640 by 360 and 568 by 320: everything on one screen, and one row of buttons. */
+.after .legend button{white-space:nowrap}
+/* In a small window five buttons need the whole line. R only says again what one of them does. */
+@media (max-width:1100px) and (min-aspect-ratio:11/10){.after .bar:has(.actions>:nth-child(5)) .legend>:not(.crumb:last-child){display:none}}
 @media (max-height:380px) and (min-aspect-ratio:11/10){
  .after.rank .large{font-size:3.4rem}
  .after .top{margin-top:.3rem}

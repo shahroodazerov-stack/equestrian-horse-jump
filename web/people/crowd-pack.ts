@@ -9,7 +9,11 @@ export const carrier=bones.map(b=>{
  return b==='pelvis'?-1:at(up[b]??up[b.slice(0,-2)])
 })
 type Row={kind:'seated'|'standing'|'rail'|'job',who:number,n:number,points:number,faces:number,full:number,lite:number,floor:number,poses:number[],far:[points:number,faces:number],at:[number,number][],eye:number[]}
-export type Shape={n:number,position:Int16Array,uv:Int16Array,skin:Uint8Array,face:Int8Array,full:Uint16Array,lite:Uint16Array,
+export type Shape={n:number,
+ point:Uint16Array,// the place of the surface each corner is at: where the picture has a seam, two share one
+ position:Int16Array,uv:Int16Array,
+ skin:Uint8Array,// three bones, the matter, three weights, and what is held plus sixteen times what is worn: 0 a shirt, 1 what keeps its colour, 2 trousers
+ face:Int8Array,full:Uint16Array,lite:Uint16Array,
  joints:Float32Array,// 26 places at rest, in metres from the hips
  turns:Float32Array,// a quaternion for each bone in each pose, against its carrier
  poses:Int16Array,// where to find a pose by its number, -1 if this person does not know it
@@ -71,14 +75,14 @@ export function shapeOf(row:Row,data:Uint8Array,names:number,far:Far):Shape{
  for(let i=0;i<row.n;i++){
   const p=own[i],s=p*6,b=S[s+3],c=S[s+4],a=63-b-c,what=S[s+5]
   for(let k=0;k<3;k++)position[i*4+k]=P[p*3+k]<<16>>16
-  uv[i*2]=U[i*2];uv[i*2+1]=U[i*2+1]
-  skin.set([S[s],S[s+1],S[s+2],what&7,Math.round(a*255/63),Math.round(b*255/63),Math.round(c*255/63),what>>4],i*8)
+  uv[i*2]=U[i*2]&1023;uv[i*2+1]=U[i*2+1]
+  skin.set([S[s],S[s+1],S[s+2],what&7,Math.round(a*255/63),Math.round(b*255/63),Math.round(c*255/63),(what>>4)+16*(U[i*2]>>10)],i*8)
   if(place[p]>=0)for(let k=0;k<3;k++){face[i*8+k]=M[place[p]*6+k];face[i*8+4+k]=M[place[p]*6+3+k]}
  }
  const view=new DataView(data.buffer,data.byteOffset),joints=new Float32Array(78);for(let i=0;i<78;i++,from+=2)joints[i]=view.getInt16(from,true)/unit
  const turns=turnsOf(view,from,row.poses.length*26)
  const poses=new Int16Array(names).fill(-1);row.poses.forEach((p,i)=>poses[p]=i)
- return {n:row.n,position,uv,skin,face,full,lite,joints,turns,poses,floor:row.floor,far}
+ return {n:row.n,point:own,position,uv,skin,face,full,lite,joints,turns,poses,floor:row.floor,far}
 }
 export async function unpack(file:ArrayBuffer){
  const view=new DataView(file),head=view.getUint32(0,true),table=JSON.parse(new TextDecoder().decode(new Uint8Array(file,4,head))) as {poses:string[],people:Row[],pairs?:{who:number,of:[number,number],quiet:number,acts:[string,string],at:[number,number]}[]},base=4+head

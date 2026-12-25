@@ -38,13 +38,15 @@ export function quartersOf(m:Mood,s:Float32Array,free:number,version:number,thro
 // From 26 on he keeps closer to it: one stride in ten went up and down by 25 cm and more, and the tail and the rider with it.
 // He comes to the top of it slowly: behind a low fence taken in haste the croup flew up by three centimetres a tick and stood still under a lid.
 const stands=1.621,bent=(x:number,free:number,most:number)=>x>free?x-free-most*Math.tanh((x-free)/most):0
-export function levelled(croup:number,s:Float32Array,landing:number,version:number){
+// air is how long he has been off the ground, below nought before that: who goes off without having got ready takes it along
+// and lets go of it there. At a gallop across country the croup fell by up to 10 cm in the tick of the take-off.
+export function levelled(croup:number,s:Float32Array,landing:number,version:number,air=-1){
  // In a hurried last stride it let go of him at the moment when the wave of the canter threw the croup up anyway, and that was one jerk: it begins earlier.
  // Who says no to it instead does not get it back at once either: the croup rose by a hand's breadth in a tenth of a second.
  const gone=(ready:number)=>smooth(version<strides?clip(ready-.35)/.5:clip(ready-.10)/.6),no=resigned(s,version),stops=version<26?undefined:changeOf(s,version).no
  // Nor before he has stopped: he sits on his hocks for it, and is let up when the canter is over.
  const sits=stops?smooth(stops.since/.18)*(1-smooth((stops.since-.6)/.5)):0
- const on=version<22?0:begun(s,version)*(1-Math.max(gone(readiness(s,version)),no?no.left*gone(no.ready):0))*(1-sits)*smooth((landing-(version<strides?0:.10))/.36);if(!on)return 0
+ const off=air<0?gone(readiness(s,version)):gone(was(s[36],air))*ebbs(s[36],air,.15),on=version<22?0:begun(s,version)*(1-Math.max(off,no?no.left*gone(no.ready):0))*(1-sits)*(air<0?1:1-smooth(air/.15))*smooth((landing-(version<strides?0:.10))/.36);if(!on)return 0
  const down=bent(stands-croup,.055,.105),up=bent(croup-stands,.045,.070);if(version<26)return on*(down-up)
  return on*(down+bent(stands-croup-down,.110,.035)-up-bent(croup-stands-up,.020,.065))
 }

@@ -31,12 +31,12 @@ export const rival:Line[]=[
   e1:['And the winner is {last}. {Time}.',{...end,fate:'takes'}],
   e2:['It’s gone. {Last} takes it.',{...end,fate:'takes'}],
   e3:['Right at the end of the class, and that takes it.',{...end,fate:'takes'},'',-1],
-  e4:['{Time}, and it isn’t enough. {Leader} wins.',{...end,fate:'holds'}],
+  e4:['{Time}, and it isn’t enough. {Leader} wins.',{...end,fate:'holds',across:true}],
   e5:['It stays where it is. {Leader} wins.',{...end,fate:'holds'}],
   e6:['Not enough. The leader has won it.',{...end,fate:'holds'},'',-1],
   e7:['Quicker. {Leader} goes down a place.',{...end,fate:'passes'}],
   e8:['That’s quicker, so everybody moves down one.',{...end,fate:'passes'},'',-1],
-  e9:['{Time}. {Leader} keeps the place.',{...end,fate:'behind'}],
+  e9:['{Time}. {Leader} keeps the place.',{...end,fate:'behind',across:true}],
   e10:['That doesn’t change anything on the board.',{...end,fate:'behind'},'',-1]
  }),
  ...expert('rival',{
@@ -46,6 +46,6 @@ export const rival:Line[]=[
   e2:['That’s so hard, to be that close and then lose it.',{...end,fate:['takes','passes'],close:true}],
   e3:['That’s a horrible few minutes when you’re in front, I can tell you.',{...end,fate:'holds'}],
   e4:['You lose that much in one turn, that’s how close it is.',{...end,fate:'holds',close:true}],
-  e5:['Good round, though. There was never a moment to breathe in that.',{...end,fate:['holds','behind'],clean:true},'',-1]
+  e5:['Good round, though. There was never a moment to breathe in that.',{...end,fate:['holds','behind'],clean:true,across:true},'',-1]
  })
 ]

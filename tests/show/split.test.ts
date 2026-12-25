@@ -45,6 +45,22 @@ for(const site of [0,4,6,8,12,14,16,20])for(const [i,r] of klass(site,site%2+1,3
   }
  }
 }
+// Against the clock: who of the two was first over the line, a rail counted as four seconds.
+const ends=new Set<string>()
+for(const site of [3,4,5,8,1,21])for(const [i,r] of klass(site,site%2+1,3,site+9).entries())for(const d of [-3.1,-.2,0,.3,2.2]){
+ const reader=read(again(r),empty),m=reader.moments.at(-1)!,one=fromSingle(r.c,0,{name:'Shahrad Test',team:'CAN',horse:'Thalia'},field(r.c,0,1),'only')!
+ if(m.kind!=='finish'||m.stops)continue
+ const time=Math.round((Math.round(m.clock*100)/100+m.faults!-d)*100)/100,said=comment(en,r.c,{...one,timed:true,beside:{name:'Ana Lane',time}},site+i,reader.moments,fresh(),9,8).said.filter(q=>q.group==='end'||q.group==='sum')
+ for(const s of said)if(/m\d+$/.test(s.id)){
+  ends.add(s.id);const line=`${s.text} [${s.id}] with ${d} and ${m.faults}`
+  if(/Home ahead|beats Lane|is beaten|Test gets|still ahead|just went|win those|nobody gives up|ride against|look across/.test(s.text))ok(d<0,line)
+  if(/had it|Lane gets|Lane was quicker|other way round|once more|never waits|hurts|straight back|other one turns|time to find/.test(s.text))ok(d>0,line)
+  if(/rail|One down|one pole/.test(s.text))ok(m.faults===4,line)
+  if(/Clear|beats/.test(s.text))ok(!m.faults,line)
+  ok(!/Nothing between/.test(s.text)||!d,line)
+ }
+}
+assert.ok(ends.size>=10,`${ends.size} words about the one beside him: ${[...ends].join(' ')}`)
 assert.ok(foes>=3,`${foes} times somebody to beat after a pole`)
 console.log([...used].sort().join(' '));assert.deepEqual(wrong,[]);assert.ok(shown>=8&&told>=shown*.9&&said>=12&&used.size>=8,`${told} of ${shown} with time for it, ${said} in all, ${used.size} different`)
 console.log(`split ok, ${told} of ${shown} gaps with time for it were said, ${said} in all`)

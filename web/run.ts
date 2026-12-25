@@ -270,7 +270,7 @@ export class Run{
      const landing=!judge&&!!(e.limb%2)&&(s[19]>.69||this.landingAt()<.16)
      // The leading forefoot of a landing is drawn a little farther on and later (web/jump/landing.ts):
      // its print, its sound and the sand it throws belong under it.
-     const second=landing&&this.rec.version>=25&&this.course.mode!==2&&(e.limb-2)*s[8]>0
+     const second=landing&&this.rec.version>=25&&(e.limb-2)*s[8]>0
      if(second){e.u+=apart*Math.sin(s[3]);e.v+=apart*Math.cos(s[3])}
      const m:Impression={x:e.u,v:e.v,dir:s[3],tick:e.tick,limb:e.limb,speed:e.value}
      if(second)m.late=LATER
@@ -327,7 +327,7 @@ export class Run{
   // The core keeps his last turn all the way over a fence. There is nothing up there to lean against: he comes upright in a third of
   // a second, lands so and goes into the next turn from there in a quarter of one. He came down with the lean of the turn before
   // the fence, and his croup went 5 cm out and back at once.
-  const flies=this.rec.version>=landings&&this.course.mode!==2&&s[19]>=0;this.stands=flies?0:Math.min(30,this.stands+1)
+  const flies=this.rec.version>=landings&&s[19]>=0;this.stands=flies?0:Math.min(30,this.stands+1)
   // From 26 on he leans over as fast as half a ton can, a fifteenth of a second behind the turn: where he runs past a fence or refuses
   // it in a turn, the turn goes the other way from one tick to the next. There it takes him a third of a second.
   const own=this.rec.version<26,rate=own?.38:.22,most=own?9:.045
