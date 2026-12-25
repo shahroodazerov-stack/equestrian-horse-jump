@@ -15,6 +15,7 @@ import {wayOf} from './progress'
 import {limb,mix3} from './place-kit'
 import {clearOf,hides,sightsOf,type Room} from './rooms'
 import {dryWall} from './rooms-build'
+import {raiseYard} from './masonry'
 import {raiseThings} from './rooms-things'
 
 // From metre to metre, on which hand, how far the first row stands from the middle of the way, how many rows, metres between two.
@@ -119,4 +120,5 @@ export function vines(root:T.Object3D,r:Relief,made:Vines|undefined,clock:T.IUni
    vec2 c=floor(q*9.);float s_=fract(sin(dot(c,vec2(12.9898,78.233)))*43758.5453);vec3 col=vec3(.36,.285,.19)*(.62+.40*n1+.34*n2);col=mix(col,vec3(.50,.455,.375)*(.7+.5*n1),step(.76,s_)*smoothstep(.44,.2,length(fract(q*9.)-.5))*(1.-smoothstep(.02,.08,px)));diffuseColor.rgb=col;}`)};soil.customProgramCacheKey=()=>'hoed earth'
  const m=new T.Mesh(b,soil);m.name='Earth under the vines';m.receiveShadow=true;m.userData.far=low?60:170;root.add(m)
  const clear=clearOf(r);for(const [i,o] of (beside[r.c.land??'']??[]).entries()){raiseThings(root,r,o,90+i,clear,clock,low);for(const [,side,off] of o.line??[])dryWall(root,r,{...o,sides:[side as -1|1]},90+i,clear,low,off)}
+ raiseYard(root,r)
 }

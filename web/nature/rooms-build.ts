@@ -6,7 +6,7 @@ import {noise,smooth,type Relief} from '../wild-relief'
 import {noiseShader,wildSheets} from '../wild-ground'
 import {layer} from '../wild-lands'
 import {rand} from '../mesh'
-import {limb,mix3,stone} from './place-kit'
+import {limb,mix3} from './place-kit'
 import {placeProp} from './props'
 import {breath,windShader} from './wind'
 import {nearRows,plainShade} from '../cells'
@@ -14,6 +14,7 @@ import {wayOf} from './progress'
 import {roots} from './roots'
 import {raiseThings} from './rooms-things'
 import {raiseSites} from './sites'
+import {raiseYard,wallPiece,yardOf} from './masonry'
 import {bankAt,clearOf,culmAt,grownOf,roomsOf,sidesOf,type Culm,type Room} from './rooms'
 
 // Per land: the soil of a bank, what lies on top of it, and its hanging grass, in linear light.
@@ -29,6 +30,7 @@ const soils:Record<string,{earth:C,deep:C,turf:C,blade:C,layer:number,over:numbe
  autumn:{earth:[.190,.135,.085],deep:[.085,.058,.036],turf:[.225,.125,.048],blade:[.185,.185,.060],layer:layer.trail,over:layer.leaves}
 }
 type Q=()=>number
+const {abs,sin}=Math
 export function buildRooms(root:T.Object3D,r:Relief,clock:T.IUniform<number>,low:boolean){
  const list=roomsOf(r.c),g=grownOf(r);if(!list.length||!g)return
  const clear=clearOf(r)
@@ -44,6 +46,7 @@ export function buildRooms(root:T.Object3D,r:Relief,clock:T.IUniform<number>,low
  })
  if(g.culms.length)bamboo(root,g.culms,clock,low)
  raiseSites(root,r,clock,low)
+ raiseYard(root,r)
 }
 // The side of a sunken way as rain, hooves and winters leave it: loose earth at the foot, a steep face with roots and
 // stones, and on top the turf that no longer has any ground under its edge.
@@ -130,16 +133,28 @@ function boulders(root:T.Object3D,r:Relief,o:Room,no:number,clear:(x:number,v:nu
 }
 // A dry stone wall on top of a bank: every yard laid stone by stone, and here and there one has come down.
 const lines=(r:Relief,o:Room,off:number,gap:number,clear:(x:number,v:number)=>number,least:number,each:(a:T.Vector3,b:T.Vector3,m:number,side:number)=>void,sides=sidesOf(o) as readonly number[])=>{const way=wayOf(r),p:[number,number,number]=[0,0,0];for(const side of sides){let last:T.Vector3|undefined;for(let m=o.from-3;m<o.to+3;m+=.25){way.point(m,side*(off+.35*(noise(m*.06,side*3+2)-.5)),p);if(clear(p[0],p[1])<least){last=undefined;continue}const e=new T.Vector3(p[0],r.height(p[0],p[1]),-p[1]);if(!last){last=e;continue}const d=last.distanceTo(e);if(d<gap)continue;if(d<gap*1.5)each(last,e,m,side);last=e}}}
-// Grey whinstone in the north, honey-coloured limestone at Burghley, tufa in the Alban hills.
-const quarry:Record<string,C>={heather:[.215,.205,.180],autumn:[.330,.275,.185],lavender:[.400,.320,.205]}
-export function dryWall(root:T.Object3D,r:Relief,o:Room,no:number,clear:(x:number,v:number)=>number,low:boolean,off=6.75){
- const at:T.Matrix4[]=[],tones:T.Color[]=[],long=1.62,up=new T.Vector3(0,1,0),q=rand(880+no)
- lines(r,o,off,long-.06,clear,Math.min(6.0,off-.75),(a,b,m,side)=>{const down=noise(m*.09+3,side*7);if(down>.76)return;const d=b.clone().sub(a),x=d.clone().normalize(),w=x.clone().cross(up).normalize(),flip=q()<.5?-1:1,u=w.clone().cross(x).multiplyScalar(.80+.30*noise(m*.17,side*4+1)-.35*smooth(.62,.76,down));at.push(new T.Matrix4().makeBasis(x.clone().multiplyScalar(flip),u,w.clone().multiplyScalar(flip)).setPosition(a.clone().add(b).multiplyScalar(.5)));tones.push(new T.Color().setScalar(.8+.4*q()))})
- const k=new Kit(),t=quarry[r.c.land!]??quarry.heather,s_=rand(77),course=(z:number,n:number)=>{let y=-.22;for(let row=0;row<6;row++){const h=.25-.014*row,lean=.29-.028*row;let x=-long/2+(row%2)*-.12;while(x<long/2-.05){const w=Math.min(long/2+.10-x,.24+.32*s_()),v=.66+.62*s_(),warm=s_();stone(k,x+w/2,y,z*(lean-.11),w*1.10,h*1.16,.33+.08*s_(),[t[0]*v*(.96+.10*warm),t[1]*v,t[2]*v*(1.02-.16*warm)],row*7.3+x*11+z,.10*(s_()-.5)+(z<0?3.14:0),0,n);x+=w}y+=h}return y}
- const y0=course(1,5);course(-1,5);for(let x=-long/2+.08;x<long/2;x+=.17){const v=.72+.55*s_(),h=.24+.12*s_();stone(k,x,y0-.05,.03*(s_()-.5),.15,h,.44+.08*s_(),[t[0]*v,t[1]*v*1.02,t[2]*v*.96],x*31,.12*(s_()-.5),.18*(s_()-.5),5)}
- // The heart of it is dark: between the stones one looks into the shade.
- k.box(0,.42,0,long,1.24,.34,L.plain,[.030,.028,.024]);const near=k.geometry(),f=new Kit(),top=y0;for(const e of [-1,1])f.face([-long/2*e,-.3,.30*e],[long/2*e,-.3,.30*e],[long/2*e,top,.20*e],[-long/2*e,top,.20*e],L.rubble,t);f.box(0,top+.12,0,long,.26,.42,L.rubble,[t[0]*.95,t[1]*.95,t[2]*.92])
- nearRows(root,houseMaterial(0),at,'Drove wall '+no,low?[{g:f.geometry(),to:160}]:[{g:near,to:34},{g:f.geometry(),from:34,to:260}],{g:new T.BoxGeometry(long,1.75,.5).translate(0,.62,0),to:low?70:110,near:40},tones)
+// What the masons of a land have laid (masonry.ts): whole lengths that no two of them alike, some that sag, and where
+// cattle or frost have broken through, a length that comes down on either side of the gap, with its stones in the grass.
+const span=2.43
+export function dryWall(_root:T.Object3D,r:Relief,o:Room,no:number,clear:(x:number,v:number)=>number,low:boolean,off=6.75){
+ const yard=yardOf(r,low),{k}=yard,q=rand(880+no),up=new T.Vector3(0,1,0),H=k.high,p:[number,number,number]=[0,0,0],way=wayOf(r)
+ const whole=(i:number)=>yard.shape('wall'+i,()=>wallPiece(k,{wide:span,seed:301+i*53,cope:true,top:x=>H+(.5-abs(x)/span)*(.10*(noise(x*1.1+i*7,3)-.5)+.05*sin(x*2+i))})),
+  sag=(i:number)=>yard.shape('sag'+i,()=>wallPiece(k,{wide:span,seed:701+i*41,cope:true,top:x=>H-(.18+.34*i)*smooth(.95,.15,abs(x-.2+.4*i))*(.75+.5*noise(x*4+i,8))})),
+  fall=(e:1|-1,i:number)=>yard.shape(`fall${e}${i}`,()=>wallPiece(k,{wide:span,seed:811+i*67+e*13,cope:true,ends:[e<0,e>0],top:x=>{const u=(e*x+span/2)/span;return H*(1-smooth(.12+.16*i,.94,u)*(.93-.05*i))+smooth(.1,.3,u)*(1-smooth(.75,1,u))*.24*(noise(x*4.3+i*5,2)-.5)}})),
+  heap=(i:number)=>yard.shape('heap'+i,()=>wallPiece(k,{wide:span,seed:911+i*29,ends:[true,true],top:x=>.10+.34*noise(x*2.1+i*9,5)*(1-smooth(.6,1.2,abs(x)))}))
+ for(const side of sidesOf(o)){
+  // The line first, then which length stands where.
+  const row:{a:T.Vector3,b:T.Vector3,m:number,up:number}[][]=[[]];let last:T.Vector3|undefined
+  lines(r,o,off,span-.04,clear,Math.min(6.0,off-.75),(a,b,m)=>{if(last&&last.distanceTo(a)>.05)row.push([]);last=b;row.at(-1)!.push({a,b,m,up:noise(m*.09+3,side*7)>.74?0:1})},[side])
+  for(const run of row)for(const [i,s] of run.entries()){
+   const {a,b,m}=s,before=run[i-1]?.up??0,after=run[i+1]?.up??0,x=b.clone().sub(a).normalize().multiplyScalar(-side),z=x.clone().cross(up).normalize(),y=z.clone().cross(x),mid=a.clone().add(b).multiplyScalar(.5),M=new T.Matrix4().makeBasis(x,y,z).setPosition(mid),tone=new T.Color().setScalar(.88+.24*q())
+   // Its own x runs against the ride on the right hand and with it on the left.
+   const lo=side<0?before:after,hi=side<0?after:before,u=q(),shape=!s.up?(u<.55?heap(u<.28?0:1):-1):lo&&hi?(u<.80?whole(Math.floor(u/.80*5)):sag(u<.92?0:1)):lo?fall(1,u<.5?0:1):hi?fall(-1,u<.5?0:1):heap(1)
+   if(shape>=0)yard.pieces.put(shape,M,tone)
+   const down=!s.up||!lo||!hi,many=down?(low?3:4+Math.floor(7*q())):q()<.45?1+Math.floor(2*q()):0
+   for(let j=0;j<many;j++){way.point(m-span*q(),side*(off+(q()<.72?-1:1)*(k.wide/2+.02+(down?1.15:.35)*q()*q())),p);const size=(.13+.26*q()*q()+(down?.06:0))*(k.round>.3?.9:1);if(clear(p[0],p[1])<4.62+size*.5)continue;yard.loose(p[0],r.height(p[0],p[1])+size*(.10*q()+.02),-p[1],size,q)}
+  }
+ }
 }
 // White boards as they stand round every paddock of the Bluegrass, older ones here: the paint has gone grey at the foot.
 function boards(root:T.Object3D,r:Relief,o:Room,no:number,clear:(x:number,v:number)=>number,low:boolean){
