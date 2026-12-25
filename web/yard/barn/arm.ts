@@ -16,14 +16,14 @@ export const wear=(c:Cloth)=>{worn=c}
 export type Arm=ReturnType<typeof arm>
 export function arm(world:T.Object3D,side:1|-1,{cloth,few=false,tone}:{cloth?:Cloth,few?:boolean,tone?:Tone}={}){
  const own=hand(side,{tone}),cover=sleeve(cloth??worn,few),group=new T.Group();group.name='Arm';group.add(own.root,cover.mesh);world.add(group);group.visible=false
- const wrist=V(),elbow=V(),shoulder=V(),body=V(),d=V(),mid=V(),e1=V(),e2=V(),p=V(),f=V(),to=V(),out=V(),pole=V(),side_=V(),seat=V(-.058,.024,0);let turn=0,fresh=true,was=0,known=false
+ const wrist=V(),elbow=V(),shoulder=V(),body=V(),d=V(),mid=V(),e1=V(),e2=V(),p=V(),f=V(),to=V(),out=V(),pole=V(),side_=V(),seat=V(-.058,.024,0);let turn=0,fresh=true,was=0,known=false,cut=false
  // The forearm that belongs to the palm at this place, if the elbow stands at `a` on its circle.
  const at_=(a:number,r:number,o:T.Vector3)=>o.copy(mid).addScaledVector(e1,r*cos(a)).addScaledVector(e2,r*sin(a))
  return {
   group,hand:own,side,elbow,wrist,shoulder,
   show(on:boolean){if(on&&!group.visible)fresh=true;group.visible=on},
   lay(o:Place){
-   const dt=clip(o.seconds-was,0,.1);was=o.seconds
+   const dt=clip(o.seconds-was,0,.1);was=o.seconds;if(!cut&&own.ready){cut=true;ends(own.root,-bones.fore*cover.bare-.018)}
    to.copy(o.to).normalize();out.copy(o.out).addScaledVector(to,-o.out.dot(to)).normalize();side_.crossVectors(to,out);wrist.copy(o.at).addScaledVector(to,seat.x).addScaledVector(out,seat.y).addScaledVector(side_,seat.z)
    // Too far away, and the shoulder comes along, as when one leans in.
    shoulder.copy(o.shoulder);d.subVectors(wrist,shoulder);let far=d.length();if(far>most){shoulder.copy(wrist).addScaledVector(d,-most/far);d.multiplyScalar(most/far);far=most}
@@ -43,6 +43,17 @@ export function arm(world:T.Object3D,side:1|-1,{cloth,few=false,tone}:{cloth?:Cl
   },
   dispose(){world.remove(group);own.drop();cover.dispose()}
  }
+}
+// The skin ends a little way inside the sleeve. Otherwise it comes out through the
+// wool where the elbow is bent hard. Every hand has a skin of its own, so this
+// touches nobody else.
+function ends(root:T.Object3D,at:number){
+ root.traverse(o=>{
+  const m=(o as T.Mesh).material as T.Material|undefined;if(!m||!/^own-hand/.test(m.customProgramCacheKey()))return
+  const before=m.onBeforeCompile.bind(m),key=m.customProgramCacheKey.bind(m)
+  m.onBeforeCompile=(s,r)=>{before(s,r);if(!s.fragmentShader.includes('varying vec3 body_'))return;s.uniforms.ends_={value:at};s.fragmentShader='uniform float ends_;\n'+s.fragmentShader.replace('void main() {','void main() {\n if(body_.x<ends_)discard;')}
+  m.customProgramCacheKey=()=>key()+'-sleeved';m.needsUpdate=true
+ })
 }
 // Your own body under the lens. Nobody stands far from what he works on: the
 // body comes along until the elbow is bent as it is at work. The shoulder stays
