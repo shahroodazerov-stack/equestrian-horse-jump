@@ -15,10 +15,10 @@ import {cue,type Moment,type Plan,type Stage} from './cue'
 const start=703,seen=[470,1345] as const
 // Seconds, x and v and height over the tide of the middle of the flock. After `ring` it goes round.
 const line:readonly (readonly [number,number,number,number])[]=[
- [0,1847,1857,0],[.5,1847,1857,0],[1,1849,1858.5,1.3],[2,1860,1865,5.5],[3,1875,1874,9],[4,1892,1882,12],[5,1908,1886,13.5],[6,1922,1883,13.5],[7,1930,1873,12],[8,1928,1859,10.4],
- [9,1923,1844,9.8],[10,1923,1829,12.5],[11,1932,1817,17],[12,1949,1811,21],[13,1969,1810,25],[15,2012,1812,29],[17,2055,1816,31],[19,2096,1822,32],[21,2133,1831,32],[23,2165,1845,33],
- [25,2202,1864,34],[27,2237,1884,35],[29,2271,1901,37],[31,2305,1912,39],[33,2338,1916,40]]
-const ring=33,round=27,pace=.25,first=ring/pace,many=first+round/pace
+ [0,1847,1857,0],[.5,1847,1857,0],[1,1849,1858.3,1.2],[2,1860,1864,4.6],[3,1875,1872,7.6],[4,1892,1879,9.8],[5,1908,1882,11],[6,1922,1880,11.4],[7,1930,1871,10.8],[8,1928,1858,10],
+ [9,1923,1844,9.8],[10,1923,1829,12.5],[11,1932,1817,16.5],[12,1949,1811,19],[13,1969,1811,20],[15,2012,1815,20],[17,2054,1821,19.5],[19,2094,1829,19],[21,2131,1840,18.5],[23,2166,1853,18.5],
+ [25,2201,1868,19],[27,2235,1883,20],[29,2266,1895,21],[31,2295,1901,22]]
+const ring=31,round=27,pace=.25,first=ring/pace,many=first+round/pace
 export function flightLine(){
  const at=new Float32Array(4*many)
  for(let i=0;i<many;i++){
@@ -27,7 +27,7 @@ export function flightLine(){
    // Through the marks without a corner.
    const a=line[Math.max(0,k-1)],b=line[k],c=line[k+1],d=line[Math.min(line.length-1,k+2)],f=(t-b[0])/(c[0]-b[0]),w=c[0]-b[0]
    p=[1,2,3].map(j=>{const m=k?(c[j]-a[j])/(c[0]-a[0])*w:0,n=d===c?(c[j]-b[j]):(d[j]-b[j])/(d[0]-b[0])*w,g=f*f,h=g*f;return (2*h-3*g+1)*b[j]+(h-2*g+f)*m+(3*g-2*h)*c[j]+(h-g)*n})}
-  else{const w=(t-ring)/round*4*Math.PI,r=1+.24*Math.sin(w/2);p=[2338+46*r*Math.sin(w),1950-34*r*Math.cos(w),40+8*Math.sin(w)+7*Math.sin(w/2)]}
+  else{const w=(t-ring)/round*4*Math.PI,r=1+.24*Math.sin(w/2);p=[2304+46*r*Math.sin(w),1935-34*r*Math.cos(w),22+4*Math.sin(w)+3*Math.sin(w/2)]}
   at.set([p[0],p[2],-p[1],0],4*i)
  }
  return at
@@ -37,8 +37,8 @@ const keyed=(k:readonly (readonly [number,number])[],u:number)=>{let i=0;while(i
 // How the sheet is formed at each second: half its size along and across, how thick, how deep it folds, how far it is
 // twisted, how narrow its necks are, how long the flock is drawn out (seconds of delay), which way it lies, how strong the waves.
 const forms={
- along:[[1.5,19],[4.5,14.5],[8,4],[11,4],[17,15],[28,20]],across:[[1.5,12],[4.5,11.5],[8,7.5],[11,8],[17,14],[28,17]],thick:[[1.5,2.2],[4.5,4],[8,1.7],[11,2],[17,3.5],[28,5]],
- fold:[[.8,.6],[4.5,5],[8,.9],[10.5,1],[16,6],[28,8]],twist:[[1.5,.2],[4.5,1.1],[8,.10],[10.5,.2],[16,1],[28,1.25]],neck:[[1.5,.1],[4.5,.35],[7.5,.45],[11,.5],[18,.55],[28,.5]],
+ along:[[1.5,18],[4.5,14.5],[8,4],[11,4],[17,17],[28,27]],across:[[1.5,12],[4.5,11.5],[8,7.5],[11,8],[17,13],[28,19]],thick:[[1.5,2],[4.5,3],[8,1.7],[11,1.8],[17,2.4],[28,3]],
+ fold:[[.8,.6],[4.5,3.4],[8,.9],[10.5,1],[16,3.6],[28,5]],twist:[[1.5,.15],[4.5,.6],[8,.10],[10.5,.2],[16,.6],[28,.75]],neck:[[1.5,.1],[4.5,.35],[7.5,.45],[11,.5],[18,.55],[28,.5]],
  late:[[.8,1.2],[4,.55],[4.6,.6],[8.6,2],[10.5,2],[17,1.1],[28,.8]],lie:[[.6,0],[4.6,1.5708],[10,1.5708],[15,3.1416]],wave:[[1,0],[2.5,1],[6.5,1],[8.3,.35],[11,.35],[14,1]]
 } satisfies Record<string,readonly (readonly [number,number])[]>
 export type Form={u:number,a:number,b:number,h:number,f:number,tw:number,nk:number,l:number,cs:number,sn:number,w:number,hole:number,part:number}
@@ -103,13 +103,13 @@ function knot(fine:boolean){
   const a=put([.29,.018,0],[.9,.3,0],0),b=put([-.30,.012,0],[-.6,.5,0],0),l=put([.03,-.004,-.066],[0,.15,-1],0),r=put([.03,-.004,.066],[0,.15,1],0),t=put([.05,.070,0],[0,1,0],0),u=put([.03,-.078,0],[0,-1,0],0);I.push(a,l,b,a,b,r,a,t,b,a,b,u)
  }
  // Pointed wings with the wrist far forward.
- const cut=fine?[[0,.085,-.075],[.20,.110,-.066],[.42,.118,-.052],[.70,.040,-.062],[1,-.115,-.130]]:[[0,.085,-.075],[.42,.118,-.052],[1,-.115,-.130]]
+ const cut=fine?[[0,.085,-.075],[.20,.110,-.066],[.42,.118,-.052],[.70,.040,-.062],[1,-.115,-.130]]:[[0,.095,-.110],[.42,.135,-.060],[1,-.115,-.130]]
  for(const s of [1,-1]){
   const from=P.length/3,m=fine?3:2
   cut.forEach(([w,f,b],j)=>{for(let k=0;k<m;k++){const c=k/(m-1),x=f+(b-f)*c;put([x,.030+(fine&&k===1?.012*(1-w):0),s*(.03+.47*w)],[0,1,0],1,w*s||s*1e-4,c,
    // Folded along the flank, tips crossed over the tail.
    fine?[.085-.33*w-.03*c,.052-.050*c*(1-.6*w)-.030*w,s*(.054*(1-.75*w)+.010-.012*(c===1?0:1)*(1-w))]:[.03-.10*w,.03-.06*c,s*.05])}
-   if(j)for(let k=0;k<m-1;k++){const a=from+(j-1)*m+k,d=a+m;if(!fine&&j===2){s>0?I.push(a,a+1,d):I.push(a,d,a+1);continue}s>0?I.push(a,a+1,d,a+1,d+1,d):I.push(a,d,a+1,a+1,d,d+1)}})
+   if(j)for(let k=0;k<m-1;k++){const a=from+(j-1)*m+k,d=a+m;if(!fine){const o=j===1?a+1:from+1;s>0?I.push(a,o,d):I.push(a,d,o);continue}s>0?I.push(a,a+1,d,a+1,d+1,d):I.push(a,d,a+1,a+1,d,d+1)}})
  }
  const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('rest',new T.Float32BufferAttribute(R,3));g.setAttribute('part',new T.Float32BufferAttribute(K,3));g.setIndex(I);return g
 }
@@ -149,7 +149,7 @@ function raise({root,r,way,sun,key,sky,clock,low}:Stage):Moment{
     vec3 c=place_(q,home,u_),fwd=vec3(cos(home.w),0.,-sin(home.w)),up=vec3(0.,1.,0.);
     if(s>0.){vec3 a=place_(q,home,u_-.15),b=place_(q,home,u_+.15),go=b-a;fwd=normalize(mix(fwd,normalize(go+fwd*.02),smoothstep(0.,.7,s)));up=normalize(vec3(0.,9.8,0.)+(a+b-2.*c)/.0225*vec3(1.,.4,1.)*smoothstep(.4,1.6,s));}
     vec3 side=normalize(cross(fwd,up));up=cross(side,fwd);float w=roll_(q,u_)*smoothstep(1.5,3.5,s),cr=cos(w),sr=sin(w);vec3 s2=side*cr+up*sr;up=up*cr-side*sr;side=s2;
-    float d=distance(c,cameraPosition),size=.56*(.93+.14*luck)*(1.+.60*smoothstep(35.,240.,d)${low?'+.12':''});
+    float d=distance(c,cameraPosition),size=.56*(.93+.14*luck)*(1.+.70*smoothstep(15.,190.,d)${low?'+.12':''});
     // Eight to ten beats a second, now and then a short glide while they come round.
     float beat=clock*(53.+8.*luck)+luck*40.,power=1.-.75*smoothstep(.80,.95,sin(u_*.9+luck*5.+q.x*2.)),flap=(.78*sin(beat)+.10)*power+.12,hand=.62*sin(beat-1.)*power;
     vec3 p=position,n=normal;if(part.x>.5&&part.x<1.5){float W=abs(part.y),z=sign(part.y),i=min(W,.42)*.47,o=max(0.,W-.42)*.47,f=flap,g=flap+hand;
@@ -160,8 +160,8 @@ function raise({root,r,way,sun,key,sky,clock,low}:Stage):Moment{
     float tilt=idle*(.40-peck*1.2)+open*.14*exp(-s);float ct=cos(tilt),st=sin(tilt);p.xy=vec2(p.x*ct-p.y*st,p.x*st+p.y*ct);n.xy=vec2(n.x*ct-n.y*st,n.x*st+n.y*ct);
     vec3 w_=c+size*(fwd*p.x+up*p.y+side*p.z);n_=normalize(fwd*n.x+up*n.y+side*n.z);own_=part.x;wing_=part.x>.5&&part.x<1.5?vec2(abs(part.y),part.z):vec2(-1.,position.x);
     // Winter dress: grey above, white below and under the wing, with a dark hand and a pale rump.
-    float below=smoothstep(.35,-.35,normal.y+(position.x>.14?.25:0.));vec3 back=vec3(.125,.120,.112)*(.82+.36*fract(luck*7.3)),belly=vec3(.70,.69,.66);
-    tone_=part.x>1.5?vec3(.040,.042,.034):part.x>.5?back*mix(1.,.34,smoothstep(.45,.95,abs(part.y))):mix(position.x<-.15?vec3(.42,.41,.40):back,belly,below);under_=part.x>.5?mix(vec3(.60,.59,.57),vec3(.22,.21,.20),smoothstep(.55,1.,abs(part.y))):tone_;if(part.x>1.5)under_=tone_;
+    float below=smoothstep(.35,-.35,normal.y+(position.x>.14?.25:0.));vec3 back=vec3(.088,.084,.079)*(.82+.36*fract(luck*7.3)),belly=vec3(.62,.61,.585);
+    tone_=part.x>1.5?vec3(.040,.042,.034):part.x>.5?back*mix(1.,.34,smoothstep(.45,.95,abs(part.y))):mix(position.x<-.15?vec3(.42,.41,.40):back,belly,below);under_=part.x>.5?mix(vec3(.48,.47,.455),vec3(.15,.145,.14),smoothstep(.55,1.,abs(part.y))):tone_;if(part.x>1.5)under_=tone_;
     vec4 mvPosition=viewMatrix*vec4(w_,1.);gl_Position=projectionMatrix*mvPosition;
     #include <fog_vertex>
    }`,
