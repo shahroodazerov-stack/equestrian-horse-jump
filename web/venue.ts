@@ -120,7 +120,7 @@ export function* venueInParts(sc:T.Scene,asked:Course,performanceMode=false,cine
  const shade=contactShadows(sc,c,!!(border||court),!!court)
  const jumping=c.mode===0||c.mode===3,guide=lane(sc,c.mode===2?(x,v)=>field(c,x,-v):undefined)
  const turfLayer=jumping&&!court?turf(sc,(x,v)=>wet(c,x,v)):undefined
- const blades=turfLayer&&grass?lawn(sc,grass.map,grass.ground,(x,z)=>wet(c,x,-z)?0:1-.55*clip(grass.wear(x,z)*1.1)-.45*(grass.torn?.(x,z)??0),turfLayer.records,performanceMode,light.sun):open?open.blades?.(light.sun):c.mode===2?meadow(sc,c,margin(c),[],performanceMode,light.sun):home?.blades
+ const blades=turfLayer&&grass?lawn(sc,grass.map,grass.ground,(x,z)=>wet(c,x,-z)?0:1-.55*clip(grass.wear(x,z)*1.1),turfLayer.records,performanceMode,light.sun):open?open.blades?.(light.sun):c.mode===2?meadow(sc,c,margin(c),[],performanceMode,light.sun):home?.blades
  const spray=c.circuit?.sand&&court?sandSpray(c.circuit.site,performanceMode,c.home,sandAt(c)):undefined
  const mow=turfLayer?clippings(grass):undefined
  if(mow)fragments.name='Loose grass'

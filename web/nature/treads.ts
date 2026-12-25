@@ -1,0 +1,104 @@
+// WHERE THE OTHERS HAVE RIDDEN. Forty horses have been round this course before the player, and
+// a lawn keeps every one of them: leaves laid down in the direction of the gallop, sods cut where
+// a shoe pushed off, bare earth in front of the fences and behind them. One map of the ring says
+// how often a place was ridden, which way, and how hard. The ground, and the blades that stand on
+// it, read the same map and set the same hoofprints (show-turf.ts).
+import * as T from 'three'
+import type {Course} from '../../content/courses'
+import {rand} from '../mesh'
+
+const {hypot,min,max,sin,exp,abs,round}=Math
+const res=4,W=90,L=120,w=W*res,h=L*res
+type Stop={x:number,z:number,a:number,b:number,bend:number,gate:number}
+// The line in steps of a quarter of a metre, with its direction, how it turns and how near a fence is.
+function walk(c:Course){
+ const at:Stop[]=[],p=c.route;let over=0
+ for(let i=1;i<p.length;i++){
+  const [x,v]=p[i-1],dx=p[i][0]-x,dz=v-p[i][1],d=hypot(dx,dz);if(d<1e-5)continue
+  for(;over<d;over+=.25)at.push({x:x+dx/d*over,z:-v+dz/d*over,a:dx/d,b:dz/d,bend:0,gate:99})
+  over-=d
+ }
+ // Nobody turns at a corner of the plan: look two metres ahead and two back.
+ const ahead=at.map((_,i)=>{const s=at[max(0,i-8)],e=at[min(at.length-1,i+8)],n=hypot(e.x-s.x,e.z-s.z)||1;return [(e.x-s.x)/n,(e.z-s.z)/n] as const})
+ at.forEach((s,i)=>{const e=ahead[max(0,i-8)],f=ahead[min(at.length-1,i+8)];[s.a,s.b]=ahead[i];s.bend=(e[0]*f[1]-e[1]*f[0])/4
+  for(const g of c.g)if(g.k){const u=s.x-g.p[0],t=s.z+g.p[1],along=u*g.d[0]-t*g.d[1],side=abs(u*g.d[1]+t*g.d[0]);if(side<3)s.gate=min(s.gate,along<0?-along:max(0,along-g.l))}})
+ return at
+}
+// R how often, G and B which way, A how hard the ground was cut up.
+export function treads(c:Course,seed:number,horses=40){
+ const r=rand(seed^70921),often=new Float32Array(w*h),dx=new Float32Array(w*h),dz=new Float32Array(w*h),hard=new Float32Array(w*h),line=walk(c)
+ const stamp=(x:number,z:number,a:number,b:number,R:number,power:number,cut:number)=>{
+  const u=(x+W/2)*res-.5,v=(z+L/2)*res-.5,q=R*res
+  for(let j=max(0,Math.ceil(v-q));j<=min(h-1,v+q);j++)for(let i=max(0,Math.ceil(u-q));i<=min(w-1,u+q);i++){
+   const f=1-((i-u)**2+(j-v)**2)/(q*q);if(f<=0)continue
+   const k=j*w+i,g=f*f;often[k]+=g*power;dx[k]+=g*power*a;dz[k]+=g*power*b;hard[k]+=g*cut
+  }
+ }
+ for(let n=0;n<horses;n++){
+  // Some keep to the line, some drift, a few cut the corner or go wide to meet the next fence straight.
+  const own=(r()+r()-1)*1.35,p1=r()*6.283,p2=r()*6.283,wide=(r()+r()-1)*2.6
+  line.forEach((s,i)=>{
+   if(i%2)return
+   const near=max(0,1-s.gate/9),turn=min(1,abs(s.bend)*7),d=i*.25
+   const off=own*(1-.45*near)+(.42*sin(d*.093+p1)+.20*sin(d*.31+p2))*(1-.6*near)+wide*turn*Math.sign(s.bend)*(1-near)
+   const x=s.x-s.b*off,z=s.z+s.a*off
+   // Over the rails nobody touches the ground.
+   if(s.gate<1.05)return
+   stamp(x,z,s.a,s.b,.44,.34,.02+.11*turn*turn)
+  })
+ }
+ // Here they push off with both hind feet, and there the whole weight comes down on one.
+ for(const g of c.g)if(g.k)for(let n=0;n<horses*1.6;n++){
+  const land=r()<.5,s=land?g.l+1.75+.75*(r()+r()-1)+(r()<.4?1.3:0):-(1.75+.65*(r()+r()-1)+(r()<.3?.9:0)),t=(r()+r()+r()-1.5)*min(1.15,g.w*.36)
+  stamp(g.p[0]+g.d[0]*s+g.d[1]*t,-g.p[1]-g.d[1]*s+g.d[0]*t,g.d[0],-g.d[1],.46,.26,.36)
+ }
+ // The course of the day before: raked over, rolled and nearly grown, but not quite.
+ for(let n=0;n<horses/3;n++){
+  const own=(r()+r()-1)*1.2,p1=r()*6.283
+  line.forEach((s,i)=>{if(i%3||s.gate<1)return;const off=own+.4*sin(i*.02+p1);stamp(-(s.x-s.b*off)*.93+2.1,-(s.z+s.a*off)*.95,-s.a,-s.b,.55,.115,0)})
+ }
+ const data=new Uint8Array(w*h*4)
+ for(let k=0;k<w*h;k++){
+  const n=often[k],m=n?1/max(n,1e-4):0
+  data[4*k]=round(255*(1-exp(-n/3.4)));data[4*k+1]=round(127.5+127*dx[k]*m);data[4*k+2]=round(127.5+127*dz[k]*m);data[4*k+3]=round(255*(1-exp(-hard[k]/2.6)))
+ }
+ const map=new T.DataTexture(data,w,h);map.minFilter=map.magFilter=T.LinearFilter;map.needsUpdate=true
+ return map
+}
+// at is x and z of the world. px is the width of a pixel on the ground, 0 for the blades.
+// hoofAt gives: x the sod is gone, y pressed flat, z the pale torn lip, w in the shade of its own edge.
+// hoofLean is the slope of that edge.
+export const treadShader=`
+ uniform sampler2D turfTread;vec2 hoofLean=vec2(0.);
+ vec4 treadAt(vec2 at){return turfHalf.x>0.?textureLod(turfTread,at/(2.*turfHalf)+.5,0.):vec4(0.);}
+ vec4 hoofHash(vec2 c){return fract(sin(vec4(dot(c,vec2(127.1,311.7)),dot(c,vec2(269.5,183.3)),dot(c,vec2(419.2,371.9)),dot(c,vec2(97.3,157.7))))*vec4(43758.5453,28001.83,31415.93,17231.17));}
+ vec4 hoofAt(vec2 at,vec4 tread,float px){
+  vec4 o=vec4(0.);hoofLean=vec2(0.);
+  float many=tread.x*.68+tread.w*.75;if(many<.03)return o;
+  vec2 way=normalize(tread.yz*2.-1.+1e-4),b=floor(at*4.-.5);float soft=.05+px*7.;
+  // Roots and leaves hang over every edge: long fibres, and lumps between them.
+  float lump=groundNoise(at*31.)-.5,hair=groundNoise(vec2(dot(at,vec2(.8,.6))*36.,dot(at,vec2(-.6,.8))*210.))-.5;
+  for(int k=0;k<4;k++){
+   vec2 c=b+vec2(k&1,k>>1);vec4 q=hoofHash(c);float there=smoothstep(0.,.05,many-q.x);if(there<=0.)continue;
+   float a=(q.w-.5)*.9,kind=fract(q.x*61.7+q.y*13.1),deep=fract(q.z*17.3+q.w*5.),big=.86+.30*fract(q.y*37.);
+   vec2 f=vec2(way.x*cos(a)-way.y*sin(a),way.y*cos(a)+way.x*sin(a)),d=at-(c+.5+(q.yz-.5)*.72)*.25;
+   // u ahead and v across, in hoofs.
+   vec2 u=vec2(dot(d,f),dot(d,vec2(-f.y,f.x)))/(.064*big);float rag=lump*.85+hair*.55,r=length(u*vec2(.90,1.08));
+   float sole=smoothstep(1.05+soft,1.02-soft,r+rag*.18),iron=exp(-pow((r-.86)/(.15+soft),2.))*smoothstep(-1.05,-.35,u.x);
+   float hole=0.;
+   // The toe cuts a crescent.
+   if(kind<.46-.30*tread.w)hole=0.;
+   else if(kind<.72-.25*tread.w)hole=smoothstep(1.10+soft,1.02-soft,r+rag*.35)*smoothstep(.62-.5*deep-soft,.80-.4*deep+soft,r+rag*.6)*smoothstep(-.35,.35,u.x+rag);
+   // It slid before it held: a gouge that gets deeper towards the front.
+   else if(kind<.92-.30*tread.w)hole=smoothstep(soft,-soft,abs(u.y)+rag*.6-(.62+.22*u.x)*smoothstep(-2.6-deep,-.2,u.x))*smoothstep(1.02+soft,.92-soft,u.x+.3*u.y*u.y+rag*.4)*smoothstep(-2.4-deep,-1.2,u.x+rag*2.);
+   // The whole sod went.
+   else hole=smoothstep(1.+soft,.94-soft,length((u+vec2(.35,0.))*vec2(.62-.15*deep,.92))+rag*.85);
+   float lip=exp(-pow((r-1.22)/(.15+soft),2.))*smoothstep(.10,.8,u.x+rag)*step(.46-.30*tread.w,kind);
+   // Behind it lies what it threw, earth upwards.
+   vec2 e=(u+vec2(2.15+.5*q.y,(q.z-.5)*1.6))*vec2(1.35,1.15+.8*q.w);float clod=smoothstep(1.+soft,.90-soft,length(e)+rag*1.1)*step(.70-.2*tread.w,kind);
+   vec2 out_=normalize(d+1e-5),toSun=turfSun.xy/max(length(turfSun.xy),1e-3);float edge=smoothstep(.02,.35,hole)*smoothstep(1.,.55,hole);
+   hoofLean+=there*(out_*(lip*.55-iron*.45-edge*.9)+normalize(e+1e-4).x*f*clod*.9);
+   o=max(o,there*vec4(max(hole,clod*.9),sole*(.55+.45*iron),lip,max(hole,iron*.5)*smoothstep(-.15,.75,dot(d,toSun)/(.064*big))*(1.-clod)));
+  }
+  return o;
+ }`
