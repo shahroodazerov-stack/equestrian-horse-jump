@@ -208,8 +208,8 @@ export const packed:Record<string,readonly [number,number,number,0|1,0|1,string]
  'trees/stone3-light':[2048,648,0,1,0,'3500471ed5164bc3'],
  'trees/treefern0':[1488,1408,0,1,1,'36d8365ef41081fd'],
  'trees/treefern0-light':[1488,704,0,1,0,'a6efe3ef8278dc4f'],
- 'wild/ground':[1024,1024,12,0,1,'2acc680953deb8c8'],
- 'wild/ground-n':[1024,1024,12,0,0,'12d5d16e14562745'],
+ 'wild/ground':[1024,1024,12,0,1,'00eeb681d0a973bd'],
+ 'wild/ground-n':[1024,1024,12,0,0,'b39114c34be39b33'],
  'wild/homes':[640,640,12,0,1,'4c530fd79c0048e1'],
  'wild/homes-n':[640,640,12,0,0,'943412c1192eb5b5']
 }
