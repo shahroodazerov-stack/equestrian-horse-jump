@@ -17,7 +17,7 @@ import {bankAt,clearOf,culmAt,grownOf,roomsOf,sidesOf,type Culm,type Room} from 
 const soils:Record<string,{earth:C,deep:C,turf:C,blade:C,layer:number,over:number}>={
  jungle:{earth:[.30,.105,.042],deep:[.135,.045,.020],turf:[.098,.062,.030],blade:[.095,.165,.032],layer:layer.trail,over:layer.litter},
  heather:{earth:[.085,.062,.044],deep:[.034,.026,.020],turf:[.115,.105,.045],blade:[.205,.180,.072],layer:layer.trail,over:layer.moss},
- bluegrass:{earth:[.205,.135,.078],deep:[.095,.062,.036],turf:[.085,.125,.036],blade:[.125,.190,.050],layer:layer.trail,over:layer.meadow},
+ bluegrass:{earth:[.150,.092,.052],deep:[.070,.045,.027],turf:[.070,.095,.030],blade:[.125,.190,.050],layer:layer.trail,over:layer.meadow},
  autumn:{earth:[.190,.135,.085],deep:[.085,.058,.036],turf:[.225,.125,.048],blade:[.185,.185,.060],layer:layer.trail,over:layer.leaves}
 }
 type Q=()=>number
@@ -38,14 +38,14 @@ export function buildRooms(root:T.Object3D,r:Relief,clock:T.IUniform<number>,low
 // stones, and on top the turf that no longer has any ground under its edge.
 const profile:readonly (readonly [off:number,up:number,turf:number])[]=[[4.72,-.10,0],[4.98,.05,0],[5.28,.15,0],[5.50,.32,0],[5.64,.50,0],[5.72,.68,0],[5.70,.83,0],[5.60,.92,.35],[5.56,.985,1],[5.72,1.035,1],[6.20,1.05,1],[7.0,1.02,1],[8.1,.985,1]]
 function face(root:T.Object3D,r:Relief,o:Room,no:number,clear:(x:number,v:number)=>number,low:boolean){
- const way=wayOf(r),q=rand(9100+no*37),p:[number,number,number]=[0,0,0],tone=soils[r.c.land!]??soils.autumn,pos:number[]=[],nor:number[]=[],lay:number[]=[],index:number[]=[],k=new Kit(),blades:number[]=[],bladeN:number[]=[],bladeC:number[]=[],dm=low?1.6:.55,rows=profile.length
+ const way=wayOf(r),q=rand(9100+no*37),p:[number,number,number]=[0,0,0],tone=soils[r.c.land!]??soils.autumn,pos:number[]=[],nor:number[]=[],lay:number[]=[],index:number[]=[],k=new Kit(),blades:number[]=[],bladeN:number[]=[],bladeC:number[]=[],dm=low?1.6:.55,rows=profile.length,least=r.c.land==='heather'?1.0:.3
  for(const side of sidesOf(o)){
   if(!(o.bank![side<0?0:1]>.2))continue
   const n=Math.ceil((o.to-o.from+14)/dm),start=pos.length/3,grid:P[][]=[],tall:number[]=[]
   for(let i=0;i<=n;i++){
    const m=o.from-7+i*dm,col:P[]=[];way.point(m,side*8.3,p);const top=r.height(p[0],p[1]),room=smooth(5.2,8.0,clear(p[0],p[1])),shift=.55*(noise(m*.13+no,side*5+2)-.5)+.35*(noise(m*.41,side*9)-.5);way.point(m,side*5.0,p);const low_=r.height(p[0],p[1]);let H=(top-low_)*room
    // Where cattle or water have broken through it lies back, and there is no face at all.
-   const fall=smooth(.64,.74,noise(m*.062+no*3,side*11+4)),none=1-smooth(.30,.60,H);tall.push(H*(1-none));void fall
+   const fall=smooth(.64,.74,noise(m*.062+no*3,side*11+4)),none=1-smooth(least,least+.3,H);tall.push(H*(1-none));void fall
    for(const [j,[off,up]] of profile.entries()){
     const lean=(1-fall*.75),e=off+shift+(1-lean)*(1.05*(1-Math.min(1,up))*-0+1.5*Math.min(1,up))+.17*(noise(m*1.7+j*.9,side*3+j*1.3)-.5)*Number(j>0&&j<9)+.09*(noise(m*4.3,j*2.1+side)-.5)*Number(j<9)
     way.point(m,side*e,p);const at=r.height(p[0],p[1]),full=low_+up*H+.10*(noise(m*.8+j,side)-.5)*Number(j>0&&j<8),last=j>=rows-2,y=j>8?full+(Math.min(full,at+.10)-full)*.62*(1-smooth(1.0,1.9,H))*smooth(5.6,6.6,off):full
@@ -86,8 +86,10 @@ function earth(r:Relief){
    vec3 col=soil*(.35+.85*la/.16)*mix(1.,.45+.9*lb/.26,.55)*(.72+.56*mid);
    // Water has run down it in threads, and there are holes where stones fell out.
    float run=noise(vec2(q.x*5.3,q.y*.7))*.65+noise(vec2(q.x*13.,q.y*1.3))*.35;col*=1.-.42*smoothstep(.55,.80,run)*(1.-mould);float hole=smoothstep(.735,.80,noise(q*3.3+40.)*.7+noise(q*8.1)*.3);col*=1.-.55*hole;
-   float moss=smoothstep(.56,.74,noise(q*vec2(1.3,1.9)+21.)*.62+fine*.24+.20*smoothstep(.5,0.,lay_.w)+.10*(1.-la))*(1.-turf_);col=mix(col,vec3(.052,.078,.018)*(.5+1.1*fine),moss*${r.c.land==='jungle'?'.80':r.c.land==='autumn'?'.62':r.c.land==='heather'?'.70':'.45'});
-   vec3 top=${v(t.turf)}*(.35+.75*lc/.12)*(.7+.6*mid);col=mix(col,top,turf_);dark_=mix(.42,1.,smoothstep(.0,.30,lay_.w))*mix(1.,.55,smoothstep(.70,.90,lay_.w)*(1.-turf_))*(1.-.5*hole);
+   float moss=smoothstep(.56,.74,noise(q*vec2(1.3,1.9)+21.)*.62+fine*.24+.10*smoothstep(.5,.2,lay_.w)+.10*(1.-la))*(1.-turf_);col=mix(col,vec3(.052,.078,.018)*(.5+1.1*fine),moss*${r.c.land==='jungle'?'.80':r.c.land==='autumn'?'.62':r.c.land==='heather'?'.70':'.45'});
+   vec3 top=${v(t.turf)}*(.35+.75*lc/.12)*(.7+.6*mid);col=mix(col,top,turf_);float foot_=smoothstep(.30,.04,lay_.w+.26*(mid-.5)+.12*(fine-.5));if(lay_.w<.07*noise(q*7.)+.05*noise(q*19.)-.02)discard;
+   // Its foot lies under what the wood has shed, so nobody sees where the bank ends and the ground begins.
+   vec4 shed=texture(sheet,vec3(at3.xz/2.1,${layer.litter}.));col=mix(col,shed.rgb*vec3(${r.c.land==='jungle'?'.62,.50,.36':r.c.land==='autumn'?'1.05,.72,.42':'.78,.70,.52'})*(.6+.6*fine),foot_);dark_=mix(.62,1.,smoothstep(.0,.30,lay_.w))*mix(1.,.55,smoothstep(.70,.90,lay_.w)*(1.-turf_))*(1.-.5*hole);
    vec3 n1=texture(slopes,vec3(q/1.7,${t.layer}.)).xyz*2.-1.,n2=texture(slopes,vec3(q/2.6+.31,${layer.cliff}.)).xyz*2.-1.;face_=vec3(n1.xy*.8+n2.xy*.9*(1.-turf_),1.);diffuseColor.rgb=col;}`)
    .replace('#include <normal_fragment_maps>',`{vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);vec2 ux=dFdx(lay_.xy),uy=dFdy(lay_.xy);float det=ux.x*uy.y-ux.y*uy.x;if(abs(det)>1e-12){vec3 t=normalize((px*uy.y-py*ux.y)*sign(det)),b=normalize((py*ux.x-px*uy.x)*sign(det));normal=normalize(normal+(t*face_.x+b*face_.y)*.85);}}`)
    .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=dark_;reflectedLight.directDiffuse*=mix(.75,1.,dark_);')}
@@ -153,40 +155,39 @@ function yews(root:T.Object3D,r:Relief,o:Room,no:number,clear:(x:number,v:number
 }
 // Giant bamboo. Three culms drawn many times; each bends on its own line, so the line is worked out in the shader.
 function bamboo(root:T.Object3D,culms:readonly Culm[],clock:T.IUniform<number>,low:boolean){
- const sway:T.IUniform[]=[clock,breath as unknown as T.IUniform]
- for(let kind=0;kind<3;kind++){
-  const mine=culms.filter(c=>c.kind===kind);if(!mine.length)continue
-  const q=rand(4400+kind),pos:number[]=[],nor:number[]=[],col:number[]=[],leaf:number[]=[],wood:number[]=[],leafs:number[]=[],sides=low?4:6,joints=low?9:15
-  // position.x and z are the distance from the axis, y runs from 0 to 1 along the culm; `leaf` moves a leaf away from it.
-  const stem:C=kind===1?[.265,.270,.075]:[.135,.205,.055],v=(x:number,y:number,z:number,n:P,c:C,a:P)=>{pos.push(x,y,z);nor.push(...n);col.push(...c);leaf.push(...a);return pos.length/3-1}
-  const rings:number[][]=[];for(let j=0;j<=joints;j++)for(const d of low?[0]:[-.0035,0,.0035]){const u=Math.min(1,Math.max(0,j/joints+d)),R=.058*(1-.80*u**1.5)*(d===0?1.13:1),shade=d===0?1.75:d>0?1.18:.72;rings.push(Array.from({length:sides+1},(_,i)=>{const a=i/sides*6.2832,c=.86+.2*Math.sin(a*2+j)+.1*(q()-.5),old=u<.15?.72:1;return v(R*Math.cos(a),u,R*Math.sin(a),[Math.cos(a),0,Math.sin(a)],[stem[0]*shade*c*old,stem[1]*shade*c*old,stem[2]*shade*c*old],[0,0,0])}))}
-  for(let j=0;j+1<rings.length;j++)for(let i=0;i<sides;i++){const [a,b,c,d]=[rings[j][i],rings[j][i+1],rings[j+1][i],rings[j+1][i+1]];wood.push(a,c,b,b,c,d)}
+ // Its x and z are the distance from the axis, y runs from 0 to 1 along it; `leaf` moves a leaf away from it. `full` is
+ // how much of it is drawn: the twigs are the same ones at every distance, further off with fewer and wider leaves.
+ const form=(kind:number,full:number)=>{
+  const pos:number[]=[],nor:number[]=[],col:number[]=[],leaf:number[]=[],wood:number[]=[],leafs:number[]=[],sides=full>.8?6:full>.3?4:3,joints=full>.3?14:7
+  const stem:C=kind?[.330,.290,.085]:[.165,.235,.062],v=(x:number,y:number,z:number,n:P,c:C,a:P)=>{pos.push(x,y,z);nor.push(...n);col.push(...c);leaf.push(...a);return pos.length/3-1},s_=rand(4400+kind)
+  const rings:number[][]=[];for(let j=0;j<=joints;j++)for(const d of full>.8?[-.0035,0,.0035]:full>.3?[0,.004]:[0]){const u=Math.min(1,Math.max(0,j/joints+d)),R=.058*(1-.80*u**1.5)*(d===0&&full>.3?1.13:1),shade=full<=.3?1:d===0?1.75:d>0?1.10:.72;rings.push(Array.from({length:sides+1},(_,i)=>{const a=i/sides*6.2832,c=.86+.2*Math.sin(a*2+j)+.1*(s_()-.5),old=u<.15?.72:1;return v(R*Math.cos(a),u,R*Math.sin(a),[Math.cos(a),0,Math.sin(a)],[stem[0]*shade*c*old,stem[1]*shade*c*old,stem[2]*shade*c*old],[0,0,0])}))}
+  for(let j=0;j+1<rings.length;j++)for(let i=0;i<sides;i++){const [a,b,c,d]=[rings[j][i],rings[j][i+1],rings[j+1][i],rings[j+1][i+1]];wood.push(a,b,c,b,d,c)}
   // Twigs at the joints, from a third of the height on, each with a fan of long leaves that hang.
-  const twigs:[number,number][]=[];for(let j=Math.ceil(joints*.34);j<joints;j++)for(let i=0,c=low?1:3+Math.floor(2*q());i<c;i++)twigs.push([j/joints,q()*6.283]);for(let i=0;i<(low?2:6);i++)twigs.push([.97+.03*q(),q()*6.283])
-  for(const [u,a] of twigs){const long=(.55+1.0*q())*(1.15-.55*u),up=.25+.35*q(),tipx=Math.cos(a)*long,tipz=Math.sin(a)*long
-   {const w=.006,e=[-Math.sin(a)*w,Math.cos(a)*w],c:C=[stem[0]*.8,stem[1]*.8,stem[2]*.8],n:P=[0,1,0],i0=v(0,u,0,n,c,[e[0],0,e[1]]),i1=v(0,u,0,n,c,[-e[0],0,-e[1]]),i2=v(0,u,0,n,c,[tipx,up*long*.5,tipz]);wood.push(i0,i1,i2)}
-   for(let i=0,c=low?4:9+Math.floor(5*q());i<c;i++){const s=.28+.78*q(),b=a+(q()-.5)*2.3,l=(low?.42:.26)+.20*q(),w=l*(low?.10:.062),X=tipx*s,Z=tipz*s,Y=up*long*s*(1-.5*s)+.10*(q()-.5),dx=Math.cos(b),dz=Math.sin(b),drop=.35+.75*q(),tone=.62+.75*q(),sun=q()<.12?1.5:1,c_:C=[.115*tone*sun,.205*tone,.045*tone],n:P=[dx*.35,.85,dz*.35]
+  const t_=rand(4500+kind),twigs:[number,number][]=[];for(let j=5;j<14;j++)for(let i=0,c=3+Math.floor(2*t_());i<c;i++)twigs.push([j/14,t_()*6.283]);for(let i=0;i<6;i++)twigs.push([.97+.03*t_(),t_()*6.283])
+  for(const [no,[u,a]] of twigs.entries()){if(full<=.3&&no%2)continue;const q=rand(9000+kind*100+no),long=(.55+1.0*q())*(1.15-.55*u),up=.25+.35*q(),tipx=Math.cos(a)*long,tipz=Math.sin(a)*long,many=9+Math.floor(5*q()),some=Math.max(2,Math.round(many*full)),grow=Math.sqrt(many/some)
+   if(full>.3){const w=.006,e=[-Math.sin(a)*w,Math.cos(a)*w],c:C=[stem[0]*.8,stem[1]*.8,stem[2]*.8],n:P=[0,1,0];wood.push(v(0,u,0,n,c,[e[0],0,e[1]]),v(0,u,0,n,c,[-e[0],0,-e[1]]),v(0,u,0,n,c,[tipx,up*long*.5,tipz]))}
+   for(let i=0;i<some;i++){const s=.28+.78*q(),b=a+(q()-.5)*2.3,l=(.26+.20*q())*(1+.35*(grow-1)),w=l*.066*grow*(1+.25*(grow-1)),X=tipx*s,Z=tipz*s,Y=up*long*s*(1-.5*s)+.10*(q()-.5),dx=Math.cos(b),dz=Math.sin(b),drop=.35+.75*q(),tone=.62+.75*q(),sun=q()<.12?1.5:1,c_:C=[.115*tone*sun,.205*tone,.045*tone],n:P=[dx*.35,.85,dz*.35]
     const i0=v(0,u,0,n,c_,[X,Y,Z]),i1=v(0,u,0,n,c_,[X+dx*l*.42-dz*w,Y-l*drop*.22,Z+dz*l*.42+dx*w]),i2=v(0,u,0,n,c_,[X+dx*l*.42+dz*w,Y-l*drop*.22,Z+dz*l*.42-dx*w]),i3=v(0,u,0,n,c_,[X+dx*l*.86,Y-l*drop,Z+dz*l*.86]);leafs.push(i0,i1,i2,i1,i3,i2)}}
-  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('normal',new T.Float32BufferAttribute(nor,3));geo.setAttribute('color',new T.Float32BufferAttribute(col,3));geo.setAttribute('leaf',new T.Float32BufferAttribute(leaf,3))
-  geo.setIndex([...wood,...leafs])
-  const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,name:'Bamboo'}),bow=`attribute vec3 leaf;uniform float clock;${windShader}
-   // instanceMatrix holds the foot and the turn; its scale is one. Height and lean lie in the free row of the matrix.
-   attribute vec2 grow;vec3 bowed(vec3 p,out vec3 axis){float u=p.y;vec2 at=vec2(instanceMatrix[3].x,instanceMatrix[3].z);float gust=gustAt(at,clock),own=fract(at.x*.37+at.y*.71)*6.28;
-    float l=grow.y+u*(.16*sin(clock*1.1+own)+.9*gust*breath.z),a=l*pow(u,2.5),h=grow.x*(u-.20*(grow.y/6.)*pow(u,3.2));axis=normalize(vec3(2.5*l*pow(max(u,.001),1.5),grow.x*(1.-.64*(grow.y/6.)*pow(max(u,.001),2.2)),0.));
-    vec3 side=vec3(axis.y,-axis.x,0.);vec3 q=vec3(a,h,0.)+side*p.x+vec3(0.,0.,p.z)+leaf;q.y+=length(leaf)*.05*sin(clock*2.7+own+u*40.+leaf.x*6.);return q;}`
-  mat.onBeforeCompile=s=>{Object.assign(s.uniforms,{clock:sway[0],breath:sway[1]});s.vertexShader=bow+s.vertexShader.replace('#include <beginnormal_vertex>','vec3 axis_;vec3 bent_=bowed(position,axis_);vec3 objectNormal=length(leaf)>0.?normal:normalize(vec3(axis_.y,-axis_.x,0.)*normal.x+vec3(0.,0.,1.)*normal.z);').replace('#include <begin_vertex>','vec3 transformed=bent_;')
-   s.vertexShader=s.vertexShader.replace('void main() {','varying float leafy_;varying float high_;void main() {leafy_=step(.0001,length(leaf));high_=position.y;');s.fragmentShader='varying float leafy_;varying float high_;\n'+s.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+  // Two corners that no face uses: the ball round it has to reach as far as it bows.
+  v(0,.5,.85,[0,1,0],stem,[0,0,0]);v(0,.5,-.85,[0,1,0],stem,[0,0,0])
+  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('normal',new T.Float32BufferAttribute(nor,3));geo.setAttribute('color',new T.Float32BufferAttribute(col,3));geo.setAttribute('leaf',new T.Float32BufferAttribute(leaf,3));geo.setIndex([...wood,...leafs]);return geo}
+ // What throws the shadow: the bow itself and a few broad sprays. No shader of its own, so it is baked and the matrix stretches it.
+ const shade=()=>{const q=rand(4700),pos:number[]=[],n=5,at=(u:number)=>[u**2.5,u-.10*u**3.2];for(let j=0;j<n;j++){const [a,b]=at(j/n),[c,d]=at((j+1)/n),w=.05;pos.push(a,b,-w,a,b,w,c,d,w,a,b,-w,c,d,w,c,d,-w)}for(let i=0;i<26;i++){const u=.38+.62*q(),[a,b]=at(u),t=q()*6.283,l=.35+.8*q(),dx=Math.cos(t)*l,dz=Math.sin(t)*l,w=.10+.10*q();pos.push(a+dx*.05,b,dz*.2,a+(dx*.6-dz*w)*.28,b-.005,dz*.6+dx*w,a+dx*.28,b-.03,dz,a+dx*.05,b,dz*.2,a+dx*.28,b-.03,dz,a+(dx*.6+dz*w)*.28,b-.005,dz*.6-dx*w)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.computeVertexNormals();return g}
+ const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,name:'Bamboo'}),bow=`attribute vec3 leaf;uniform float clock;varying float leafy_;varying float high_;${windShader}
+   // The matrix holds the foot and the turn; its first two scales are how far the culm leans and how tall it is.
+   vec3 bowed(vec3 p,out vec3 axis,out vec3 size){float u=p.y;vec2 at=vec2(instanceMatrix[3].x,instanceMatrix[3].z);size=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),1.);float gust=gustAt(at,clock),own=fract(at.x*.37+at.y*.71)*6.28;
+    float l=size.x+u*(.16*sin(clock*1.1+own)+.9*gust*breath.z),bend=min(size.x,6.)/6.,a=l*pow(u,2.5),h=size.y*(u-.20*bend*pow(u,3.2));axis=normalize(vec3(2.5*l*pow(max(u,.001),1.5),size.y*(1.-.64*bend*pow(max(u,.001),2.2)),0.));
+    vec3 side=vec3(axis.y,-axis.x,0.);vec3 q=vec3(a,h,0.)+side*p.x+vec3(0.,0.,p.z)+leaf;q.y+=length(leaf)*.05*sin(clock*2.7+own+u*40.+leaf.x*6.);return q/size;}\n`
+ mat.onBeforeCompile=s=>{Object.assign(s.uniforms,{clock,breath});s.vertexShader=bow+s.vertexShader.replace('#include <beginnormal_vertex>','leafy_=step(.0001,length(leaf));high_=position.y;vec3 axis_,size_;vec3 bent_=bowed(position,axis_,size_);vec3 objectNormal=(length(leaf)>0.?normal:normalize(vec3(axis_.y,-axis_.x,0.)*normal.x+vec3(0.,0.,1.)*normal.z))*size_;').replace('#include <begin_vertex>','vec3 transformed=bent_;')
+  s.fragmentShader='varying float leafy_;varying float high_;\n'+s.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
     #if NUM_DIR_LIGHTS>0
     // Leaves against the light glow yellow-green.
     reflectedLight.directDiffuse+=leafy_*diffuseColor.rgb*vec3(1.35,1.30,.55)*directionalLights[0].color*RECIPROCAL_PI*.55*max(0.,-dot(normal,directionalLights[0].direction));
     #endif
     reflectedLight.indirectDiffuse*=mix(.55,1.05,smoothstep(.15,.9,high_));`)}
-  mat.customProgramCacheKey=()=>'bamboo culms'
-  const m=new T.InstancedMesh(geo,mat,mine.length),e=new T.Matrix4(),grow=new Float32Array(2*mine.length),c=new T.Color();mine.forEach((o,i)=>{e.makeRotationY(o.turn);e.setPosition(o.x,o.y,-o.v);m.setMatrixAt(i,e);m.setColorAt(i,c.setScalar(o.tone));grow.set([o.h,o.lean],2*i)});geo.setAttribute('grow',new T.InstancedBufferAttribute(grow,2))
-  const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});depth.onBeforeCompile=s=>{Object.assign(s.uniforms,{clock:sway[0],breath:sway[1]});s.vertexShader=bow+s.vertexShader.replace('#include <begin_vertex>','vec3 axis_;vec3 transformed=bowed(position,axis_);')};depth.customProgramCacheKey=()=>'bamboo culms shade';m.customDepthMaterial=depth
-  m.name='Bamboo culms '+kind;m.castShadow=m.receiveShadow=true;m.computeBoundingSphere();m.boundingSphere!.radius+=14;m.userData.far=low?90:230;root.add(m)
-  // Into the shadow maps go the culms and every third leaf, which are broad enough there.
-  const few:number[]=[...wood];for(let i=0;i<leafs.length;i+=18)few.push(...leafs.slice(i,i+6));plainShade(m,new T.BufferAttribute(new Uint16Array(few),1))
- }
+ mat.customProgramCacheKey=()=>'bamboo culms'
+ const rows=(list:readonly Culm[])=>list.map(o=>new T.Matrix4().compose(new T.Vector3(o.x,o.y,-o.v),new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),o.turn),new T.Vector3(Math.max(.4,o.lean),o.h,1))),tones=(list:readonly Culm[])=>list.map(o=>new T.Color().setScalar(o.tone))
+ if(!low)for(const kind of [0,1]){const mine=culms.filter(c=>c.kind===kind);nearRows(root,mat,rows(mine),'Bamboo '+kind,[{g:form(kind,1),to:15},{g:form(kind,.36),from:15,to:46}],undefined,tones(mine))}
+ nearRows(root,mat,rows(culms),'Bamboo further off',[{g:form(0,.17),from:low?-1:46,to:low?90:180}],{g:shade(),to:low?40:90,near:34},tones(culms))
 }
 export type {Q}

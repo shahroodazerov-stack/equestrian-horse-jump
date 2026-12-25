@@ -195,7 +195,7 @@ export function growRooms(r:Relief,firm:readonly Keep[],keep:Keep[],low:boolean)
     // To him, from the way: a quarter of them lean back or along it.
     const over=q()<.72,to=side>0?Math.PI/2:-Math.PI/2,turn=t+(over?to+.9*(q()-.5):to+Math.PI+2.4*(q()-.5)),h=(9.6+3.6*q())*(over?1:.9);let lean=over?2.6+3.4*q():1+1.6*q()
     while(lean>.4&&culmHangs(r,clear,x,v,h,lean,turn))lean-=.35
-    out.culms.push({x,v,y:r.height(x,v)-.08,h,lean,turn,kind:Math.floor(3*q()),tone:.8+.4*q()})}
+    out.culms.push({x,v,y:r.height(x,v)-.08,h,lean,turn,kind:q()<.4?1:0,tone:.8+.4*q()})}
   }
   if(!wood)continue
   // Nobody else plants here.
@@ -227,7 +227,8 @@ export const inRoom=(r:Relief,x:number,v:number)=>{const m=roomMap(r).a,i=Math.r
 export function narrow(r:Relief){
  const {a,k:all,way}=roomMap(r),{chart}=r
  for(let n=0;n<a.length;n++){if(!all[n])continue;const k=all[n]/255,half=way[n]/40,d=chart[4*n]*16/255,to=d<half*.55?d*.62:half*.341+(d-half*.55)*(7.2-half*.341)/(half*.45);chart[4*n]=Math.max(0,Math.min(255,(d+(to-d)*k)*255/16))
-  if(d>half&&a[n])chart[4*n+1]=Math.max(chart[4*n+1],k*smooth(half,half+1.6,d)*165)}
+  // What the crowns shed lies on the way too, in drifts, with trodden soil and thin grass between them.
+  if(a[n]){const x=r.x0+2*(n%r.cx),z=r.z0+2*Math.floor(n/r.cx);chart[4*n+1]=Math.max(chart[4*n+1],k*(d>half?165*smooth(half-1.6,half+1.2,d):0),k*(62+88*noise(x*.11+3,z*.11)))}}
 }
 // Where the sun falls through the roof: a place on or beside the way every few metres.
 export function shaftsOf(r:Relief):{x:number,v:number}[]{const way=wayOf(r),p:[number,number,number]=[0,0,0],q=rand(5519),out:{x:number,v:number}[]=[];for(const o of roomsOf(r.c))if(o.beams)for(let m=o.from+4;m<o.to-2;m+=100/o.beams*(.6+.8*q())){way.point(m,(q()<.5?-1:1)*(1.5+8.5*q()*q()),p);out.push({x:p[0],v:p[1]})}return out}
