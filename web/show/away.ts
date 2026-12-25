@@ -29,7 +29,7 @@ import {Soft} from './soft'
 import {through} from './replay/film'
 import {seen} from './replay/lines'
 import {carriage} from '../view/tv'
-import {heaveOf,puffOf} from '../horse/reactions'
+import {heaveOf,palmOf,puffOf} from '../horse/reactions'
 import type {At} from './replay/stock'
 import {RideOut,seconds,step,type Tripod} from './way-out'
 import './away.css'
@@ -120,7 +120,7 @@ onScreen('away',{open:()=>goOn(),frame(now,dt){
   })
   app.audio.impacts.step(app.course,s,run.rails);besides(run)
  }
- app.audio.impacts.blows(s,puffOf(app.view.actor),heaveOf(app.view.actor));app.audio.flush(s[0],app.course);app.ghost?.flush(app.audio,s,s[0])
+ app.audio.impacts.blows(s,puffOf(app.view.actor),heaveOf(app.view.actor));app.audio.impacts.pats(s,palmOf(app.view.actor));app.audio.flush(s[0],app.course);app.ghost?.flush(app.audio,s,s[0])
  if(out.at>=cuts.end&&!again.coming()){stop();return}
  if(!canDraw())return
  discardDraw()

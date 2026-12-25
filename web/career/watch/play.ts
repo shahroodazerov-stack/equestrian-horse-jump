@@ -34,7 +34,7 @@ import {arrived} from '../../travel'
 import {announce,el,ui} from '../../ui'
 import {hang,lookOf,wardrobe} from '../../wardrobe'
 import {label,type Course} from '../../../content/courses'
-import {heaveOf,puffOf} from '../../horse/reactions'
+import {heaveOf,palmOf,puffOf} from '../../horse/reactions'
 import type {Found} from './find'
 import type {Mine} from './last'
 import {nameOf,teamOf} from '../../career'
@@ -201,7 +201,7 @@ onScreen('watch',{open:press,frame(now,dt){
   app.audio.impacts.step(app.course,s,run.rails)
   if(!q.out&&(run.finished||s[0]>=run.rec.ticks))finish()
  }
- app.audio.impacts.blows(s,puffOf(app.view.actor),heaveOf(app.view.actor));app.audio.flush(s[0],app.course)
+ app.audio.impacts.blows(s,puffOf(app.view.actor),heaveOf(app.view.actor));app.audio.impacts.pats(s,palmOf(app.view.actor));app.audio.flush(s[0],app.course)
  if(q.out&&q.out.at>=stands){end();return}
  if(!canDraw())return
  discardDraw();if(!q.out)read()
