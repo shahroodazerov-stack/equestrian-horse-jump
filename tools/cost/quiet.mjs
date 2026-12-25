@@ -17,10 +17,12 @@ export const ride=async([place,quality])=>{
   const site=stops.findIndex(s=>s.city.toLowerCase().includes(place.toLowerCase()));if(site<0)throw Error('No place is called '+place)
   Object.assign(app.cfg,{quality,help:0,render:1,fps:0,reduced:false,mute:false,hud:0});app.audio.set(app.cfg)
   Object.assign(app,{lessonAt:-1,round:undefined,rehearsal:true,withGhost:false,wide:false,planned:undefined,rideStart:0,horse:0,course:visit(coursesAt(site)[0],site,0,stops[site].sand,false,false)})
-  goHome();const old=app.run;begin();window.app_=app
+  goHome();const old=app.run,from=performance.now();begin();window.app_=app
   const until=performance.now()+120000,next=()=>new Promise(r=>setTimeout(r,30))
   while(app.run===old||app.screen!=='riding'||app.startWait||app.presentation||app.opening){
-   if(performance.now()>until)throw Error('The ride does not begin: '+app.screen)
+   // The first picture of the place, before anybody walks in.
+  if(app.run!==old&&!window.seen_&&window.frames_.at(-1)?.[0]>from&&app.screen==='riding')window.seen_=performance.now()-from
+  if(performance.now()>until)throw Error('The ride does not begin: '+app.screen)
    if(app.screen==='pause')(await import('/web/app/flow.ts')).action('continue')
    await next()
   }
