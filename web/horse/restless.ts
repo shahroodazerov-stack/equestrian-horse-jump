@@ -68,11 +68,11 @@ export function inTheBox(m:Mood,t:number,seed:number,fret:number,w:number,left:n
  const x=5-left,near=smooth(x/5),a=on*(.40+.60*fret)*(.30+.70*near)
  // From one hind leg to the other, quicker each time.
  const turns=.38*x+.03*x*x,over=Math.sin(2*Math.PI*turns)*a
- m.roll-=.050*over;m.aside+=.026*over;m.swing+=.016*over
+ m.roll-=.066*over;m.aside+=.030*over;m.swing+=.020*over
  // The leg that has nothing to carry comes off the ground. A cob does that once, a hot one each time, and the last one higher.
  for(const [at,limb,from] of [[2.72,0,.55],[3.61,2,-1],[4.42,0,.20]] as const)if(fret>from)tread(m,x-at+.24,limb,on*(.30+.45*fret)*(.55+.45*near)*smooth((fret-from)/.15),.50)
  // Up comes the head, the quarters under him.
- m.neck+=.13*a;m.head+=.035*a;m.nostril+=.45*a;m.lid-=.30*a;m.flag+=.40*a*fret;m.tuck+=.035*a*near;m.white+=.25*a*near*fret
+ m.neck+=.21*a;m.head+=.060*a;m.nostril+=.45*a;m.lid-=.30*a;m.flag+=.40*a*fret;m.tuck+=.035*a*near;m.white+=.25*a*near*fret
  // Both ears are with the man who counts. At each number he looks across to him, and for the last two straight ahead.
  const said=x-Math.floor(x),him=x<0||x>5?0:bell(said,.16,.34,.40)*(1-smooth((x-3)/.6)),look=on*him*(.6+.4*die(seed+41,Math.floor(x)))
  m.bend+=.13*look;m.face+=.15*look
