@@ -3,7 +3,7 @@
 const haven=name=>'https://polyhaven.com/a/'+name,cc0='CC0 1.0'
 const sounds=[['ldezem',223358],['bruno.auzet',542122],['miacx',611286],['TRP',715659],['TRP',577498]]
 const made={
- 'hands.glb':{author:'Showjumper; hand by the MakeHuman team and community',source:'tools/assets/yard/hands.py and https://github.com/makehumancommunity/makehuman',rights:'Original work, hand CC0 1.0',modification:'Base mesh posed three times, turned into a sewn work glove; peppermints modelled from numbers'},
+ 'mint.glb':{author:'Showjumper',source:'tools/assets/yard/mint.py',rights:'Original work',modification:'Peppermints, modelled from numbers'},
  'yard.mp3':{author:'ldezem, bruno.auzet, miacx and TRP on Freesound',source:sounds.map(([who,n])=>`https://freesound.org/people/${who}/sounds/${n}/`).join(' and '),rights:cc0,modification:'Bolt, brush, horse blowing, sniffing and chewing, wind in a barn: cut, filtered, levelled and laid in rings by tools/assets/yard/sounds.py'},
  'yard.glb':{author:'Showjumper; glove by the MakeHuman team and community',source:'tools/assets/yard/props.py and http://www.makehumancommunity.org',rights:'Original work, glove CC0 1.0',modification:'Box, barn door, headcollar, rope snap, brushes, buckets, manger, bench, feed and the open hand, modelled from numbers'},
  boards:{author:'Rob Tuytel',source:haven('wood_planks_dirt'),rights:cc0,modification:'Encoded as WebP, the roughness laid into the normals'},

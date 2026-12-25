@@ -37,8 +37,8 @@ export function dusk(set:Stage,light:T.Object3D,o:{horse:{look:Horse,who:Temper,
  // The lamp of the aisle behind you, weak and wide, so that legs in the shade of the belly can be seen.
  const aisle=new T.PointLight(new T.Color(1,.88,.74),5.5*Math.sqrt(meter.power),7,1.6);aisle.position.copy(b.at(.55,1.75,.55));set.world.add(aisle)
  const heading=b.heading+PI/2-stand.turn,at=b.at(stand.x,0,stand.z),root=new T.Matrix4().makeRotationY(heading).setPosition(at)
- const s={t:0,phase:'comes' as 'comes'|'legs'|'film'|'after',since:0,bent:0,goal:0,held:[0,0,0,0],press:0,led:-1,ledFor:0,side:0,grab:-1,ran:0,was:false,care:'peace' as Care,good:true,beat:9,over:-1}
- const lens:Lens={from:V(),to:V(),fov:40,open:.010,bright:1.16*meter.lens},ray=new T.Raycaster(),at_=V(),normal=V(0,0,1),spare=V();let now:Hit|undefined,stamp=0,pose:ReturnType<Loose['pose']>|undefined
+ const s={t:0,phase:'comes' as 'comes'|'legs'|'film'|'after',since:0,bent:0,goal:0,held:[0,0,0,0],press:0,led:-1,ledFor:0,side:0,low:0,grab:-1,ran:0,was:false,care:'peace' as Care,good:true,beat:9,over:-1}
+ const lens:Lens={from:V(),to:V(),fov:40,open:.010,bright:1.16*meter.lens},ray=new T.Raycaster(),at_=V(),normal=V(0,0,1),spare=V(),shin=V(),tip=V(),aside=V();let now:Hit|undefined,stamp=0,pose:ReturnType<Loose['pose']>|undefined
  hand.take('hand');b.open(1.25)
  // The middle of each cannon bone, on the side that faces the lamp.
  const then=deed(set,b,l,{spot,aisle,lamp,night,meter,stand:{at,heading},other:o.other,few:o.few})
@@ -49,6 +49,8 @@ export function dusk(set:Stage,light:T.Object3D,o:{horse:{look:Horse,who:Temper,
   // you kneel in the straw, and move over to the leg that the hand goes to.
   const x=s.side*mix(.46,.22,tall)
   lens.from.copy(b.at(mix(-.30,.10,tall),1.48,mix(.55,.95,tall))).lerp(b.at(mix(-.02,.0,tall)+x,mix(.86,1.0,tall),mix(-.44,.35,tall)),u);lens.to.copy(b.at(mix(.30,.34,tall),mix(1.13,.62,tall),-1.60)).lerp(b.at(mix(-.44,-.30,tall)+.7*x,mix(.42,.02,tall),-1.66),u);lens.fov=mix(mix(50,62,tall),mix(60,80,tall),u)
+  // Whoever takes a leg bends down to it, no further away than his own arm is long.
+  if(s.low>0){const q=ease(s.low),d=tip.subVectors(lens.from,shin).setY(0).setLength(mix(.70,.80,tall)).add(shin).setY(mix(.88,.96,tall));lens.from.lerp(d,q);lens.to.lerp(tip.copy(shin).setY(mix(.44,.36,tall)).add(aside.set(-.10,0,0).applyQuaternion(set.camera.quaternion)),q);lens.focus=undefined;lens.fov=mix(lens.fov,mix(58,70,tall),q)}
   if(home<1){lens.from.lerp(b.at(-.05,1.62,1.95),1-home);lens.to.lerp(b.at(.15,1.30,-1.4),1-home)}
     lens.focus=u<.5&&pose?lens.from.distanceTo(nose())+.12:undefined
  }
@@ -104,6 +106,9 @@ export function dusk(set:Stage,light:T.Object3D,o:{horse:{look:Horse,who:Temper,
   // You move over to the leg that you have taken, and stay there until the next.
   if(s.phase==='film'&&then.over&&s.care==='walk')rests()
   const to_=s.phase!=='legs'?0:s.led>=0?side_[[3,2,1,0][s.led]]:s.grab>=0?side_[s.grab]:s.side;s.side=still?to_:s.side+(to_-s.side)*min(1,dt*2.6)
+  const leg_=s.phase!=='legs'?-1:s.led>=0?[3,2,1,0][s.led]:s.grab
+  if(leg_>=0){body.carried(spare.copy(cannon[leg_]).setY(.40)).applyMatrix4(root);if(s.low<.02||still)shin.copy(spare);else shin.lerp(spare,min(1,dt*2.6))}
+  s.low=still?+(leg_>=0):clip(s.low+(leg_>=0?dt/1.0:-dt/(s.phase==='legs'?2.6:1.2)))
   const seen_=s.phase==='film'?then.tick(dt,w,H,still):undefined;if(seen_)Object.assign(lens,then.lens,{roll:0});else{view(w,H,still);head.see(dt,lens,{...(now?{hand:at_}:{}),mind:s.press*.7,still})}
   const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=w/H;c.filmOffset=side(w,H,c.fov,seen_?s.care==='peace'?.22:s.care==='walk'?.34:.10:mix(.15,.03,ease(s.bent)));c.lookAt(lens.to);if(lens.roll)c.rotateZ(lens.roll);c.updateProjectionMatrix();c.updateMatrixWorld()
   if(o.habit==='bang'&&s.t<1.9&&sin(s.t*7.4)<0&&sin((s.t-dt)*7.4)>=0)o.hears?.('thud')
