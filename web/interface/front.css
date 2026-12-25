@@ -7,6 +7,8 @@
 .pair span{font-weight:500}
 .modes{display:grid;justify-items:start;align-content:center;flex:1;min-height:0;margin-left:-1.2rem;padding-bottom:2vh}
 .modes button{position:relative;display:flex;align-items:center;height:min(3.75rem,8.4vh);padding:0 calc(1.2rem + var(--redge)) 0 1.2rem;font-size:min(2.6rem,5.8vh);font-weight:820;font-stretch:125%;letter-spacing:-.018em;text-transform:uppercase;line-height:1;white-space:nowrap}
+/* Five lines have the room to be large. */
+.home:not(.firsthour,.rides) .modes button:not(.less){height:min(4.6rem,10.2vh);font-size:min(3.25rem,7.2vh)}
 .modes .less{height:min(2.15rem,4.9vh);font-size:min(1.2rem,2.75vh);font-weight:700;letter-spacing:0}
 .modes hr{width:3.2rem;height:2px;border:0;background:var(--white);margin:min(1.1rem,2.2vh) 0 min(.9rem,1.8vh) 1.2rem}
 .home .bar{align-items:flex-end}
@@ -14,6 +16,7 @@
 .home .legend button{padding:.35em 0}
 .home .legend .here:after{inset:-.1em -.75em}
 @media (max-width:760px),(max-aspect-ratio:10/11){
+ .home:not(.firsthour,.rides) .modes button:not(.less){height:3.5rem;font-size:min(2.3rem,9vw)}
  .home.home{padding:3vh var(--edge) 2vh;align-items:stretch}
  .modes{align-content:end}
  .pair{display:none}
