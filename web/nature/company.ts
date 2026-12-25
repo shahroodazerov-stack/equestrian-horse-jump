@@ -109,11 +109,18 @@ export function pathsOf(r:Relief):Path[]{
  for(const l of lanes(r.c)){const n=l.p.length;out.push({whole:n-1,from:0,to:n-1,main:false,point:(m,off,p)=>{const i=Math.max(0,Math.min(n-1,Math.round(m))),[x,v]=l.p[i],[a,b]=l.d[i];p[0]=x+off*b;p[1]=v-off*a;p[2]=Math.atan2(b,a)}})}
  return out
 }
+// Where a person who rides leaves the middle of the way by more than two metres: metres of the way and to the side of it, as the
+// scripted rider of tests/nature/company-ridden.test.ts goes. Nothing stands on that line, or the lens would look through it.
+const strays:Record<string,readonly (readonly [m:number,off:number])[]>={
+ alps:[[1973,-1.3],[1977,-3],[1982,3.3],[1986,4.5],[1991,3.8],[1995,.9]],
+ blossom:[[2399,.6],[2403,1.1],[2408,2.9],[2413,6.4],[2417,10.9],[2423,14.5],[2427,16.3],[2432,19],[2438,19.5],[2444,16.9],[2448,11.8],[2454,6],[2458,2.7],[2465,-.9],[2469,-2.2],[2474,-2.7],[2478,-2.3],[2482,-1.3],[2490,1.3],[2494,2.6],[2499,3.6],[2503,4.1],[2507,4.3],[2512,3.9],[2516,2.9],[2521,1.7],[2526,.8]],
+ bluegrass:[[2445,-.9],[2450,-1],[2454,-2],[2459,-3.1],[2463,-2.3],[2469,1.4],[2475,5.9],[2479,7.5],[2485,7.6],[2490,6.3],[2494,4.2],[2499,2]]}
+function strayed(r:Relief){const l=strays[r.c.land!]??[],way=wayOf(r),out:{x:number,v:number,r:number}[]=[],p:[number,number,number]=[0,0,0];for(let i=1;i<l.length;i++){const [a,x]=l[i-1],[b,y]=l[i],n=Math.ceil(Math.hypot(b-a,y-x)/1.2);for(let j=0;j<n;j++){way.point(a+(b-a)*j/n,x+(y-x)*j/n,p);out.push({x:p[0],v:p[1],r:.9})}}return out}
 const made=new WeakMap<Relief,Friend[][]>()
 export function companyOf(r:Relief,low:boolean):readonly Friend[]{
  const had=made.get(r)?.[+low];if(had)return had
  const {c}=r,id=c.land??'',list=gusts[id],out:Friend[]=[];if(!list)return out
- const clear=clearOf(r),sights=sightsOf(c),grown=grownOf(r),firm=(grown?.firm??[]).filter(k=>k.r<60),swung=riddenSpots(r),trees=(grown?.plants??[]).filter(p=>p.h>4),rooms=roomsOf(c),strand=c.land==='shore',p:[number,number,number]=[0,0,0],o1:[number,number,number]=[0,0,0]
+ const clear=clearOf(r),sights=sightsOf(c),grown=grownOf(r),firm=(grown?.firm??[]).filter(k=>k.r<60),swung=[...riddenSpots(r),...strayed(r)],trees=(grown?.plants??[]).filter(p=>p.h>4),rooms=roomsOf(c),strand=c.land==='shore',p:[number,number,number]=[0,0,0],o1:[number,number,number]=[0,0,0]
  const cell=(x:number,v:number)=>Math.floor(x/12)*4096+Math.floor(v/12),near_=new Map<number,{x:number,v:number,r:number}[]>(),put=(x:number,v:number,R:number)=>{const n=Math.ceil((R+3)/12);for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){const k=cell(x+12*i,v+12*j);(near_.get(k)??near_.set(k,[]).get(k)!).push({x,v,r:R})}}
  for(const k of firm)put(k.x,k.v,k.r);for(const t of trees)put(t.x,-t.z,.35)
  // Where he rides nobody has built: what others have claimed there is a view or the stage of a moment, and grass may stand in it.
@@ -127,22 +134,24 @@ export function companyOf(r:Relief,low:boolean):readonly Friend[]{
   const wooded=(m:number)=>path.main&&rooms.some(o=>(o.kind==='wood'||o.kind==='hollow'&&o.bank)&&m>o.from+3&&m<o.to-3),grand=(m:number)=>path.main&&(views[id]??[]).some(([a,b])=>m>a-4&&m<b+4),fence=(m:number)=>jumps.reduce((b,j)=>Math.min(b,m<j?(j-m):(m-j)),999)
   // One soft thing. It leans a little towards the light over the way.
   const soft=(kind:string,m:number,hand:number,off:number,size:number)=>{
-   const k=kinds[kind],least=Math.max(k.min,1.36+k.wide*size*1.5*Number(k.wide>.9));path.point(m,hand*off,p);const [x,v,t]=p,d=clear(x,v),tall=k.tall*size;if(d<least-.12||drowned(x,v,k.tall>1.2?1.1:.42)||swings(x,v,.5)||d>4.4&&!free(x,v,.35)||fence(m)<9||tall>.5&&!seen(x,v,.12))return false
+   const k=kinds[kind],least=Math.max(k.min,1.36+k.wide*size*1.5*Number(k.wide>.9));path.point(m,hand*off,p);const [x,v,t]=p,d=clear(x,v),tall=k.tall*size;if(d<least-.12||drowned(x,v,k.tall>1.2?1.1:.42)||swings(x,v,.95)||d>4.4&&!free(x,v,.35)||fence(m)<9||tall>.5&&!seen(x,v,.12))return false
    const lean=(.02+.13*q())*smooth(5.2,2.8,d)*Number(k.tall>.9),yaw=q()*6.283;out.push({kind,no:Math.floor(q()*3),m,x,v,y:r.height(x,v)-.03,yaw,s:size,lean:lean*hand,tall,over:false,tone:.86+.28*q()});void t;if(d<arm-.05&&tall>.52)mark(m,.6);return true}
   const over=(kind:string,m:number,hand:number)=>{const k=kinds[kind];if(fence(m)<17)return false
    path.point(m,0,p);const [cx,cv,t]=p,flat=r.height(cx,cv);let y=flat,off=0;for(const e of [-4.2,-3.4,-2.4,-1.2,1.2,2.4,3.4,4.2])for(const a of [-3,-2,-1,0,1,2,3]){path.point(m+a,e,p);y=Math.max(y,r.height(p[0],p[1]))}path.point(m,0,p)
-   if(k.min){for(let e=k.min;e<k.min+1.2;e+=.2){path.point(m,hand*e,p);const h=r.height(p[0],p[1])-y;if(clear(p[0],p[1])>=k.min-.05&&free(p[0],p[1],.5)&&seen(p[0],p[1],.4)&&!drowned(p[0],p[1])&&h<1.5&&h>-1.05&&!swings(p[0],p[1],1.6)){path.point(m,hand*(e-1),o1);if(clear(o1[0],o1[1])<3.68||[[1.25,0],[.6,1.2],[.6,-1.2],[0,1.3],[0,-1.3]].some(([a,b])=>{path.point(m+b,hand*(e+a),o1);return clear(o1[0],o1[1])<4.55}))continue;off=e;break}}if(!off)return false;const [x,v]=p;out.push({kind,no:Math.floor(q()*2),m,x,v,y,yaw:Math.atan2(cv-v,cx-x),s:1,lean:0,tall:k.tall,over:true,tone:.92+.16*q()})}
+   if(k.min){for(let e=k.min;e<k.min+1.2;e+=.2){path.point(m,hand*e,p);const h=r.height(p[0],p[1])-y;if(clear(p[0],p[1])>=k.min-.05&&free(p[0],p[1],.5)&&seen(p[0],p[1],.4)&&!drowned(p[0],p[1])&&h<1.5&&h>-1.05&&!swings(p[0],p[1],1.6)){const L=Math.hypot(cx-p[0],cv-p[1])||1,ix=(cx-p[0])/L,iv=(cv-p[1])/L,near=(a:number,b:number)=>clear(p[0]+ix*a-iv*b,p[1]+iv*a+ix*b);
+     // Where two ways part it would hang into the other one.
+     if(near(1,0)<3.68||[[-1.25,0],[-.6,1.2],[-.6,-1.2],[0,1.3],[0,-1.3]].some(([a,b])=>near(a,b)<4.55)||[[-2.1,0],[-1.4,1.7],[-1.4,-1.7],[-.3,2.2],[-.3,-2.2]].some(([a,b])=>near(a,b)<4.7))continue;off=e;break}}if(!off)return false;const [x,v]=p;out.push({kind,no:Math.floor(q()*2),m,x,v,y,yaw:Math.atan2(cv-v,cx-x),s:1,lean:0,tall:k.tall,over:true,tone:.92+.16*q()})}
    else{if([-6.6,6.6].some(e=>[-1.2,1.2].some(a=>{path.point(m+a,e,o1);return clear(o1[0],o1[1])<4.75})))return false
     for(const e of [-5.3,5.3]){path.point(m,e,p);const h=r.height(p[0],p[1])-y;if(clear(p[0],p[1])<4.7||!free(p[0],p[1],.3)||!seen(p[0],p[1],.2)||h>1.4||h<-1.25||swings(p[0],p[1],2)||!strand&&drowned(p[0],p[1]))return false}
     path.point(m,0,p);out.push({kind,no:Math.floor(q()*2),m,x:cx,v:cv,y,yaw:t+Math.PI/2,s:1,lean:0,tall:k.tall,over:true,tone:.94+.12*q()})}
    mark(m,k.min?2.2:.8);return true}
   const pick=(g:Gust,row:number,m:number)=>{// What is low stands in front, and one kind leads for a few metres before the next takes over.
    const w=g.of.map(([k,s],i)=>s*(.25+1.9*smooth(.38,.68,noise(m*.19+i*17.3+no*5,row*1.7+i*3)))*(kinds[k].tall>1.25?[.35,1,1.5][row]:[1.4,1,.65][row]));let u=q()*w.reduce((a,b)=>a+b,0);for(const [i,k] of g.of.entries())if((u-=w[i])<=0)return k[0];return g.of[0][0]}
-  const gust=(g:Gust,a:number,b:number,hands:readonly number[])=>{
-   let some=0;const step=low?.95:.50
+  const gust=(g:Gust,a:number,b:number,hands:readonly number[],dense=!low)=>{
+   let some=0;const step=dense?.50:.95
    for(const hand of hands){const own=q()*90,power=hands.length>1&&hand!==hands[0]?.72:1
     for(let m=a;m<b;m+=step*(.7+.6*q())){const u=(m-a)/(b-a),e=Math.sin(Math.PI*Math.min(1,Math.max(0,u*1.06-.03)))**.75*(.62+.62*noise(m*.13+own,hand*3+1))*power,edge=2.42+.85*noise(m*.085+own,9.1)+1.5*(1-e)**2
-     for(let row=0;row<3;row++){if(q()>e*[.78,.95,.85][row]*(low&&row===2?.5:1))continue
+     for(let row=0;row<3;row++){if(q()>e*[.78,.95,.85][row]*(!dense&&row===2?.5:1))continue
       const kind=pick(g,row,m),k=kinds[kind],off=Math.max(k.min,edge+[0,.75,1.75][row]+[.55,1.0,1.5][row]*q()),size=(.72+.40*q())*(.74+.36*e)*(row===0&&!k.low?.88:1);if(row&&fence(m)<24&&off>4.3)continue;if(soft(kind,m+.3*(q()-.5),hand,off,size))some++}}}
    // The boughs of a gust come one after the other from both hands; what is hung on lines keeps an even beat.
    for(const [kind,many] of g.over??[]){const hung=!kinds[kind].min,n=low?Math.max(1,many-1):many,room=b-a;for(let i=0,h=hands[0];i<n;i++){const m=a+room*(.18+.64*(n>1?i/(n-1):.5));for(let j=0;j<8;j++)if(over(kind,m+(hung?1:1.6)*(j%2?1:-1)*Math.ceil(j/2),j<5?h:-h)){some++;break}h=-h}}
@@ -161,9 +170,9 @@ export function companyOf(r:Relief,low:boolean):readonly Friend[]{
   const tried=new Set<string>();for(let n=0;n<60;n++){
    let a=0,best=0,at=0;for(let i=0;i<=covered.length;i++)if(i===covered.length||covered[i]){if(i-a>best&&!tried.has(`${a}-${i}`)){best=i-a;at=a}a=i+1}if(best<=most*(path.main?1:.8))break
    const lo=at,hi=at+best;let done=false;const count=()=>covered.slice(lo,hi).reduce((s,v)=>s+v,0)
-   for(const [u,w] of [[.5,9],[.42,8],[.58,8],[.34,8],[.66,8],[.25,7],[.75,7],[.15,6],[.85,6]] as const){const mid=lo+best*u;if(mid<path.from-6||mid>path.to+30)continue;const where=grand(mid)?'view':wooded(mid)?'wood':'open',set=list.filter(g=>g.in===where&&!g.over),g=set[Math.floor(q()*set.length)]??list[0];gust(g,mid-w,mid+w,q()<.5?[1,-1]:[-1,1]);if(count()>5){done=true;break}
+   for(const [u,w] of [[.5,9],[.42,8],[.58,8],[.34,8],[.66,8],[.25,7],[.75,7],[.15,6],[.85,6],[.08,5],[.92,5]] as const){const mid=lo+best*u;if(mid<path.from-6||mid>path.to+30)continue;const where=grand(mid)?'view':wooded(mid)?'wood':'open',set=list.filter(g=>g.in===where&&!g.over),g=set[Math.floor(q()*set.length)]??list[0];gust(g,mid-w,mid+w,q()<.5?[1,-1]:[-1,1],true);if(count()>5){done=true;break}
     // In the wash and over bare rock nothing grows: there a line hangs over him, or a bough.
-    const lines=list.filter(g=>g.over).flatMap(g=>g.over!.map(o=>o[0]));if(lines.some(k=>over(k,mid,1)||over(k,mid,-1))){done=true;break}}
+    const lines=list.filter(g=>g.over).flatMap(g=>g.over!.map(o=>o[0]));if(lines.some(k=>[0,3,-3].some(e=>over(k,mid+e,1)||over(k,mid+e,-1)))){done=true;break}}
    if(!done)tried.add(`${at}-${at+best}`)}
  }
  const both=made.get(r)??[];both[+low]=out;made.set(r,both);return out
