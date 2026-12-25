@@ -44,6 +44,7 @@ export function quality(menu=false){
  // 680 pixels are for a computer without a card. A small card can draw more, and
  // Performance has always promised two thirds.
  budget.reset(!menu&&soft&&(least||app.cfg.quality===3)?Math.min(.72,680/innerWidth):Math.min(2,Math.max(.4,s)),soft)
+ app.view.card.forget()
  app.view.resize(budget.scale)
  if(!app.view.steps.open)app.view.land?.load(0)
 }
