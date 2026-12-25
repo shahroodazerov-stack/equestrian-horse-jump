@@ -35,7 +35,7 @@ export function show(q:Stays,done:()=>void){
  const title=career.after().title??''
  page('guest','results');app.audio.enter(app.course)
  now_={q,done,since:performance.now(),pad:padDown(),painted:0,seen:false,said:false}
- ui.innerHTML=`<div class="cover stage stays"><div class="how"><h1>${title}</h1><ol>${both(q)}</ol></div><div class="theirs"><b>${clean(q.f.name)}</b><p>${clean(q.f.line)}</p></div>${btn('stays-on',tr`Continue`,'all')}</div>`
+ ui.innerHTML=`<div class="cover stays panel stage"><div class="how"><h1>${title}</h1><ol>${both(q)}</ol></div><div class="theirs"><b>${clean(q.f.name)}</b><p>${clean(q.f.line)}</p></div>${btn('stays-on',tr`Continue`,'all')}</div>`
  for(const k of ['keydown','click'])addEventListener(k,press,{capture:true})
  announce(`${title}. ${q.f.name}: ${q.f.line}`)
 }

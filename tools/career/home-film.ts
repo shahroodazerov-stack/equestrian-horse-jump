@@ -5,7 +5,7 @@
 //   flock /tmp/render.lock npx tsx tools/career/home-film.ts OUT-PREFIX [seed=5] [who=near] [fast=.4] [every=2] [from=4] [line=1]
 // line=1 takes the line of the next show, which is ridden alone. save=FILE takes a career
 // that stands on the page of the week. off=1,3,8 takes the guest who gets off after it, at these
-// seconds, and `every=99` leaves the ride out. W, H, Q (quality 0 to 3), BASE.
+// seconds, and `every=99` leaves the ride out, hc=1 with high contrast. W, H, Q (quality 0 to 3), BASE.
 import {readFileSync} from 'node:fs'
 import {chromium} from 'playwright'
 import {propose} from '../../web/career/plan'
@@ -58,6 +58,7 @@ try{
  if(o.off&&await p.evaluate('s.screen')==='guest'){
   lap('on the card before '+await card())
   for(let i=0;i<600&&!await p.evaluate('off.state?.seen');i++){await p.waitForTimeout(50);await p.evaluate('s.pendingDraw=undefined;tick(1)')}
+  if(o.hc)await p.evaluate(`document.body.classList.add('hc')`)
   for(const t of o.off.split(',')){await p.evaluate(`(async()=>{s.view.resize(1);off.to(${+t});const v=fv(s.view.r);while(v.poll()==='pending')await new Promise(d=>setTimeout(d,20));v.dispose()})()`);await p.waitForTimeout(400);await p.screenshot({path:`${out}off${t}.png`});lap('off '+t+' '+JSON.stringify(await p.evaluate('off.state')).slice(0,300))}
   await p.evaluate(`s.lastView=0;tick(600);document.querySelector('[data-act=stays-on]').click()`);await p.waitForTimeout(200);for(let i=0;i<6;i++){await p.evaluate('s.pendingDraw=undefined;tick(16)');await p.waitForTimeout(300)}
   lap('on the card after '+await card())

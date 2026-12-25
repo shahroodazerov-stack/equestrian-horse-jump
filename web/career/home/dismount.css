@@ -1,11 +1,8 @@
 /* A guest has got off and stands beside their horse. The picture is the page. The result stands small
    at the upper left, and what they say low at the left, in their own size and without a box: it is
    the only thing that anybody says here. */
-.stays{position:absolute;inset:0;overflow:hidden;color:var(--white);--pad:var(--edge)}
-.stays:before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgb(var(--night)/.62) 0,rgb(var(--night)/.3) 14vh,rgb(var(--night)/0) 30vh)}
-/* The shade under the words comes with them. Until then nothing lies on the sand. */
-.stays:after{content:'';position:absolute;inset:50vh 0 0;pointer-events:none;opacity:0;transition:opacity .28s;background:radial-gradient(ellipse 60vw 42vh at 8vw 50vh,rgb(var(--night)/.86) 0,rgb(var(--night)/.6) 45%,rgb(var(--night)/0) 100%)}
-.stays:has(.theirs.on):after{opacity:1}
+/* The shade is that of the stage (interface/stage.css), as on the living pages of the yard. */
+.stays.stays{--flap:12vw;--pad:var(--edge);position:absolute;inset:0;background:none;overflow:hidden;color:var(--white)}
 .stays .how{position:absolute;left:var(--pad);top:5vh}
 .stays h1{margin:0;font-size:2.5rem}
 .stays ol{list-style:none;margin:.8rem 0 0;padding:0;font-size:1.27rem;font-stretch:80%;line-height:1.35}
@@ -18,12 +15,12 @@
 .stays .theirs p{margin:.55rem 0 0;font-size:2.2rem;font-weight:620;font-stretch:82%;line-height:1.14;letter-spacing:-.008em;color:var(--white);text-wrap:balance}
 .stays .all{position:absolute;inset:0;width:100%;height:100%;font-size:0;outline:0!important;z-index:0!important}
 .stays .all:before,.stays .all:after{content:none!important}
+/* With high contrast the stage would lie black over the whole of them. There the words have the ground. */
+body.hc .stays.panel:before{content:none}
+body.hc .stays :is(.how,.theirs){background:#000;box-shadow:0 0 0 .8rem #000}
 @keyframes theirs{from{opacity:0}to{opacity:1}}
-body.hc .stays:before{background:linear-gradient(180deg,#000d 0,#000a 20vh,#0000 34vh)}
-body.hc .stays:after{background:linear-gradient(0deg,#000e 0,#000b 30vh,#0000 46vh)}
 @media (max-width:760px),(max-aspect-ratio:11/10){
- .stays:before{background:linear-gradient(180deg,rgb(var(--night)/.7) 0,rgb(var(--night)/.44) 14vh,rgb(var(--night)/0) 28vh)}
- .stays:after{background:linear-gradient(0deg,rgb(var(--night)/.92) 0,rgb(var(--night)/.7) 16vh,rgb(var(--night)/0) 36vh)}
+ .stays.panel:before{inset:0 0 -56vh}
  .stays h1{font-size:1.9rem}.stays ol{font-size:1.1rem;margin-top:.6rem}
  .stays .theirs p{font-size:1.7rem}
 }
