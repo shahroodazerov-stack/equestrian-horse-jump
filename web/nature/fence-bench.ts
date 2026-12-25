@@ -9,7 +9,7 @@ import {Kit,L,type C,type P} from '../wild-houses'
 import {solidOf} from './crafted'
 const {sin,cos,PI,abs,hypot}=Math
 
-export type Skin='bark'|'stone'|'timber'|'slab'|'ends'|'earth'
+export type Skin='bark'|'stone'|'timber'|'birch'|'ends'|'earth'
 export class Sheet{
  pos:number[]=[];uv:number[]=[];rgb:number[]=[];index:number[]=[]
  // Paint or stain on what comes next.
@@ -54,12 +54,12 @@ export type Bench=ReturnType<typeof bench>
 type Axis='x'|'y'|'z'
 export function bench(node:T.Group,g:Gate,low:boolean,at:(x:number,z:number)=>number){
  const {h,l}=g,w=g.w/2,r=rand(33179*g.num+g.alt*1709+(g.part||0)*211),brush=g.k===5,slim=g.w<=2.7,deep=l>.8
- const parts={bark:new Sheet,stone:new Sheet,timber:new Sheet,slab:new Sheet,ends:new Sheet,earth:new Sheet},k=new Kit();k.far=low
+ const parts={bark:new Sheet,stone:new Sheet,timber:new Sheet,birch:new Sheet,ends:new Sheet,earth:new Sheet},k=new Kit(),slabs=new Sheet;k.far=low
  // The timber of a brush ends below its green.
  const top=brush?h-.30:h,low0=Math.min(at(-w,0),at(w,0),at(-w,-l),at(w,-l),0)-.10
  // A log or stake between two points, never quite round or straight.
- function log(s:Sheet,a:T.Vector3,b:T.Vector3,radius:number,taper:number,tile:number,light=1,wander=.012,cap=true,birch=false){
-  const long=a.distanceTo(b),n=low?Math.min(8,Math.max(2,Math.round(long*1.6))):Math.max(long<1.4||radius<.09?3:6,Math.round(long*(birch?8:4.4))),m=low?radius<.09?5:8:radius<.09?7:radius<.15?11:16,seed=r()*40,U=r(),V=r()
+ function log(s:Sheet,a:T.Vector3,b:T.Vector3,radius:number,taper:number,tile:number,light=1,wander=.012,cap=true){
+  const long=a.distanceTo(b),n=low?Math.min(8,Math.max(2,Math.round(long*1.6))):Math.max(long<1.4||radius<.09?3:6,Math.round(long*4.4)),m=low?radius<.09?5:8:radius<.09?7:radius<.15?11:16,seed=r()*40,U=r(),V=r()
   const t=b.clone().sub(a).normalize(),e=new T.Vector3(0,abs(t.y)>.8?0:1,abs(t.y)>.8?1:0).cross(t).normalize(),f=t.clone().cross(e)
   const turns=Math.max(1,Math.round(2*PI*radius/tile))
   const place=(q:number,c:number,k=1)=>{
@@ -69,9 +69,7 @@ export function bench(node:T.Group,g:Gate,low:boolean,at:(x:number,z:number)=>nu
   s.grid(n,m,(i,j)=>{
    const q=i/n,c=j/m*2*PI,p=place(q,c)
    // The underside of each log sits in the shadow of the next.
-   let shade=light*(.88+.2*bump(seed+4,q*long*.6,j/m*4))*soiled(p.y-at(p.x,p.z))
-   // Birch: white, with black scars and darker bands.
-   if(birch){const o=bump(seed+9,q*long*4.1,(j%m)*.8);shade*=o>.42?.22:o>.30?.62:1.12}
+   const shade=light*(.88+.2*bump(seed+4,q*long*.6,j/m*4))*soiled(p.y-at(p.x,p.z))
    return [p.x,p.y,p.z,U+turns*j/m,V+q*long/tile,shade]
   })
   if(cap)for(const [q,sign] of [[0,-1],[1,1]]){
@@ -145,8 +143,8 @@ export function bench(node:T.Group,g:Gate,low:boolean,at:(x:number,z:number)=>nu
   const [d]=frame(axis);for(const e of [-1,1])disc([0,1,2].map(i=>c[i]+d[i]*e*(s/2-.035)) as P,axis,e,belly(0)*.985,n,L.planks,head)
  }
  // Where the wood of a carving lies in its trunk. A thing that lies has its trunk along x, well above the wet foot, and
- // is cut from beside the heart: a crack of the material runs from the heart outwards and would be a black gash here.
- function carve(from:number,f:(p:P)=>P=p=>[3+p[2]*1.2,p[0]+7,.62+p[1]*.7]){const s=solidOf(k);for(let i=from;i<k.p.length;i+=3){const q=f([k.p[i],k.p[i+1],k.p[i+2]]);s[i]=q[0];s[i+1]=q[1];s[i+2]=q[2]}}
+ // is cut from beside the heart, so that the rings run along it as on a board: a crack of the material runs from the heart outwards and would be a black gash here.
+ function carve(from:number,f:(p:P)=>P=p=>[3.9+p[2]*1.5,p[0]+7,.1+p[1]*1.5]){const s=solidOf(k);for(let i=from;i<k.p.length;i+=3){const q=f([k.p[i],k.p[i+1],k.p[i+2]]);s[i]=q[0];s[i+1]=q[1];s[i+2]=q[2]}}
  // What lies on top: boards on a table, a rail on what is thin, two bearers under a brush. Returns how thick it is.
  function lid(light=1.06){
   if(brush){for(const z of [-.05,-l+.05])beam(-w-.02,w+.02,top-.085,top,z-.05,z+.05,light);return .085}
@@ -169,5 +167,5 @@ export function bench(node:T.Group,g:Gate,low:boolean,at:(x:number,z:number)=>nu
  // middle of its foot. False where only the far form is built or the scans are not there; then the bench builds it.
  const things:{name:string,at:P,turn:number,size:readonly [number,number,number]}[]=[]
  const real=(name:string,at:P,fill:readonly [number,number,number],turn=0)=>{const own=low?undefined:sizeOf(name);if(!own)return false;things.push({name,at,turn,size:[fill[0]/own[0],fill[1]/own[1],fill[2]/own[2]]});return true}
- return {things,real,node,g,h,l,w,r,low,at,parts,k,brush,slim,deep,top,low0,log,beam,skew,stained,tri,patch,turned,disc,cask,carve,lid,sill,inside,aged,stone:(s:Sheet,x:number,y:number,z:number,a:number,b:number,c:number,yaw:number,light:number,sharp=6)=>rock(at,r,low,s,x,y,z,a,b,c,yaw,light,sharp)}
+ return {things,real,node,g,h,l,w,r,low,at,parts,slabs,k,brush,slim,deep,top,low0,log,beam,skew,stained,tri,patch,turned,disc,cask,carve,lid,sill,inside,aged,stone:(s:Sheet,x:number,y:number,z:number,a:number,b:number,c:number,yaw:number,light:number,sharp=6)=>rock(at,r,low,s,x,y,z,a,b,c,yaw,light,sharp)}
 }

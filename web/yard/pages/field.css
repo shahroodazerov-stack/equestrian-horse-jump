@@ -53,3 +53,21 @@ body.meadow-live .meadow.meadow{background:none}
  .meadow .line{font-size:1.1rem;margin-top:.2rem}
  .meadow .bar{margin-top:.3rem}
 }
+/* A phone on its side is narrow enough for the rules of an upright one, and there the words stood in a pile over
+   mare and foal. The name goes back to the upper edge, and how tall she is stands in one line with what is said of her. */
+@media(max-width:760px) and (max-height:590px) and (min-aspect-ratio:11/10){
+ .meadow{display:block;padding:0}
+ .meadow header{position:absolute;top:4vh;max-width:calc(56vw - var(--edge));margin:0}
+ .meadow.stage h1{font-size:1.5rem}
+ .meadow header p{font-size:.95rem}
+ .meadow .names{top:3vh;left:auto;right:calc(var(--edge) - .6rem);max-width:42vw;justify-content:flex-end}
+ .meadow .names button{min-height:40px;font-size:1rem}
+ .meadow footer{position:absolute;bottom:2.4vh;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 1rem}
+ .meadow .tall b{font-size:1.9rem}
+ .meadow .tall,.meadow .line{font-size:1rem}
+ .meadow .tall span{margin-left:.5rem;font-size:.95rem}
+ .meadow .line{margin:0}
+ .meadow .bar{flex:1 0 100%;flex-wrap:nowrap;align-items:flex-end}
+ .meadow .actions{gap:.1rem .3rem}
+ .meadow .actions .primary.primary{font-size:1.05rem;min-height:2.5rem;padding-inline:.7rem calc(.7rem + var(--redge))}
+}

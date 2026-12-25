@@ -1,6 +1,6 @@
 // Photograph the riders' faces without the rest of the game.
 // node tools/shoot/portrait.mjs OUT.png COLS "who:light:view[:field=value]..." ...
-// who 0 to 5, from 3 on the rivals in their own clothes (web/people/ride-rivals.ts). light: low, high, cloud, night, behind. view: front, quarter, other,
+// who 0 to 5, from 3 on the rivals in their own clothes (web/people/ride-rivals.ts). light: low, high, cloud, night, behind, against (the low sun stands beyond the face), lawn. The last two stand on turf, the others on sand. view: front, quarter, other,
 // profile, near, nearother, eye, eyes, mouth, nape, chest, side (chest from the quarter). Fields: gaze, raise, close and anything of
 // the rider's kit, as in skin=5 or hair=blonde, like=1 to 5 for a face from web/faces/kin.ts, and the movements of face-shapes.ts: jaw=.3.
 // Views hand handtop handin handfront show the right hand: grip=0 to 1, flat=0 to 1. coat back backside show the coat at 2 m, rear and rearside the helmet and the knot from behind, tails and tailside the skirts.
