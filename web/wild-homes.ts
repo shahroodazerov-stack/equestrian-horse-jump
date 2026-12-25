@@ -82,7 +82,7 @@ export function settle(root:T.Object3D,r:Relief,sun:T.Vector3,low:boolean){
  const common=made.filter(m=>!m.rare).length,V3=()=>Math.floor(q()*common),mark=b.village==='hamlet'?landmark(95,175,52):b.village==='croft'?landmark(85,170,42):b.village==='shore'?landmark(48,110,14):undefined
  // The house of the place has the first choice, then temples, gates and fallen trees. Farms and walls keep clear of them.
  // In Kentucky the mares choose before the barns: theirs is the open stretch between two fences, not what is left at the end.
- const stud=c.land==='bluegrass'?laneOf(r,[...keep,...clearings(r)]):undefined,held=stud?laneKeep(r,stud):[];keep.push(...held)
+ const stud=c.land==='bluegrass'||c.land==='alps'?laneOf(r,[...keep,...clearings(r)]):undefined,held=stud?laneKeep(r,stud):[];keep.push(...held)
  park(root,r,keep,solid,trees,low)
  if(b.village==='ranch'){loose(seek(38,85,-h*.7,h*.7),3,36,i=>[0,2,1][i]);for(let i=0;i<3;i++)loose(seek(100,320,-300,300,.2),3,40,V3);garden('cypress',17,.6)}
  if(b.village==='hamlet'){
@@ -123,7 +123,7 @@ export function settle(root:T.Object3D,r:Relief,sun:T.Vector3,low:boolean){
   for(const side of [-1,1]){
    let run=0,last:T.Vector3|undefined
    for(let i=2;i<R.length-3;i++){
-    const off=way?boards(stud,side,way.metres[i]):away,dx=R[i+2][0]-R[i-2][0],dv=R[i+2][1]-R[i-2][1],n=Math.hypot(dx,dv),x=R[i][0]+dv/n*off*side,v=R[i][1]-dx/n*off*side,lay=walled(r,side,i)||!!way&&inLane(stud,side,way.metres[i])
+    const off=way?boards(stud,side,way.metres[i],away):away,dx=R[i+2][0]-R[i-2][0],dv=R[i+2][1]-R[i-2][1],n=Math.hypot(dx,dv),x=R[i][0]+dv/n*off*side,v=R[i][1]-dx/n*off*side,lay=walled(r,side,i)||!!way&&inLane(stud,side,way.metres[i])
     if(!lay||r.near(x,v)<off-.7||keep.some(k=>Math.hypot(k.x-x,k.v-v)<k.r)||r.height(x,v)<r.level[Math.round((-v-r.z0)/2.5)*r.nx+Math.round((x-r.x0)/2.5)]+.5){last=undefined;continue}
     const p=V(x,r.height(x,v),-v);if(last&&p.distanceTo(last)<gap)continue
     if(last&&p.distanceTo(last)<gap*1.6){

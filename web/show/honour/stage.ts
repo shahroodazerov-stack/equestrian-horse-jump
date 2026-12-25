@@ -21,6 +21,7 @@ import {onRide} from '../../app/ride/listen'
 import {onScreen} from '../../app/screens'
 import {app,canvas} from '../../app/state'
 import {rider} from '../../interface/names'
+import {attend,fetchGivers,giversPending} from '../../people/givers'
 import {firstView} from '../../present'
 import {honourLight} from '../../light/palace'
 import {onVenue} from '../../venue/parts'
@@ -45,7 +46,7 @@ export let anthem=(_seconds:number):(()=>void)=>()=>{}
 export const setAnthem=(play:typeof anthem)=>{anthem=play}
 
 type One={who:Honour['in'][number],s:Float32Array,run?:Marcher,friend?:Friend,ribbon?:ReturnType<typeof rosette>,rug?:ReturnType<typeof rug>,shade?:(s:Float32Array,shoes?:number[])=>void,marks?:Object3D[],seed:number}
-type Show={honour:Honour,course:Course,cuts:Cut[],at:number,cut:number,built:number,painted:number,ticks:number,carry:number,ones:One[],ground:Parade,lane:Lane,post:Post,eye:PerspectiveCamera,loose:(()=>void)[],drawn:boolean,toned:number,said:Spoken[],called:number,clapped:number,
+type Show={honour:Honour,course:Course,cuts:Cut[],at:number,cut:number,built:number,painted:number,ticks:number,carry:number,ones:One[],people?:ReturnType<typeof attend>,ground:Parade,lane:Lane,post:Post,eye:PerspectiveCamera,loose:(()=>void)[],drawn:boolean,toned:number,said:Spoken[],called:number,clapped:number,
  // The names that are not on the screen yet, with the second of this shot at which they come.
  waiting:{el:HTMLElement,at:number}[]}
 let show:Show|undefined,next:Show|undefined,sun:DirectionalLight|undefined
@@ -74,6 +75,7 @@ export const ahead=()=>next?.honour.class??(waits(app.lastResult?.id)?due()?.cla
 // While the pair still canters away: the first of the others is made and stays unseen.
 export function prepare(){
  if(next||!able||!ahead())return
+ if(!app.view.software||held)void fetchGivers()
  next=made(due()!);const k=next.ones.findIndex(o=>!o.who.you);if(k>=0&&!fetching(next.ones[k].who.name))join(next,k)
 }
 onRide({begin(){if(next)drop(next);next=undefined},leave(){queueMicrotask(()=>{if(next&&app.screen!=='honour'){drop(next);next=undefined}})}})
@@ -111,13 +113,15 @@ function close(){
  drop(w);lift();announcer.stop()
  app.view.lend();app.view.reset();app.view.land.clear();app.audio.endRide()
 }
-function drop(w:Show){for(const f of w.loose)f();for(const o of w.ones){o.ribbon?.drop();o.rug?.drop();o.friend?.drop()}}
+function drop(w:Show){w.people?.drop();for(const f of w.loose)f();for(const o of w.ones){o.ribbon?.drop();o.rug?.drop();o.friend?.drop()}}
 // One piece for each picture of the display, behind the bars: first the pairs, then
 // the lap. The place in the list decides the rank, your own pair is the one of the scene.
 function build(w:Show){
  if(w.ones.some(q=>!q.who.you&&fetching(q.who.name)))return true
  const {ones,course:c}=w,k=w.built++,rec=app.lastResult
  if(ones[k]){if(!ones[k].s.length&&(w.cuts!==still||ones[k].who.you))join(w,k);return true}
+ // The people who hand over the prize, beside your horse.
+ if(!w.people&&(!app.view.software||held)){if(giversPending())return true;const o=ones[w.honour.mine];w.people=attend(app.view.scene,{actor:o.friend?.actor??app.view.actor,ribbon:o.ribbon,place:o.who.place,s:o.s,cuts:w.cuts})}
  if(w.cuts.some(q=>lapping(q.shot)))for(const [i,q] of ones.entries())q.run??=new Marcher(coreOf(rec.version),bare(c),q.who.you?app.horse:(app.horse+1+i)%3,rec.version,rec.help,w.lane,16+(ones.length-1-i)*gap,i*23)
  return false
 }
@@ -248,6 +252,7 @@ function draw(w:Show,now:number,dt:number){
  const s=mine.s,r=moving?mine.run!.run:undefined,kept=[s[0],s[24]];s[0]=w.ticks;s[24]=last
  const aspect=innerWidth/innerHeight,e=frame(w,t/cut(w).long,aspect);through(w.eye,e,0)
  app.view.lend(w.eye,{focus:hypot(e.at[0]-e.to[0],e.at[1]-e.to[1],e.at[2]-e.to[2]),aperture:e.open*Number(app.cfg.depth),travel:undefined})
+ w.people?.pose(w.at,w.eye.position)
  app.view.draw(s,dt,clock,5,true,app.cfg.dist,app.cfg.fov,bow,0,cheer,false,false,1,r?.leanAt(s)??0,r?.lookAt(s)??{head:0,eye:0},version,r?.travelAt(s)??0,r?.shoesAt(s))
  // Yours is posed inside the picture, so its ribbon is one picture late. Nobody can see that.
  mine.ribbon?.hang(w.drawn?dt:0)

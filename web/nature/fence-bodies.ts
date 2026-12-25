@@ -190,14 +190,14 @@ export const casks=(wood:C=oak,head:C=[.33,.21,.115],hoop?:C):Body=>b=>{
  if(b.deep){
   // Heads to the rider, in a cradle, boards on top.
   const H=top-b.lid(),sill=.15,R0=(H-sill)/2,n=Math.max(1,Math.round(2*w/(2*R0+.03))),R=Math.min(R0,w/n-.012);b.sill(sill)
-  for(let i=0;i<n;i++){const x=-w+2*w*(i+.5)/n,s=Math.min(1.0,l-.04);b.cask([x,sill+R-.01,-l/2+.01],'z',R,s,dim(wood,.8+.45*r()),dim(head,.8+.4*r()),hoop);b.disc([x+.0,sill+R-.01+R*.28,.018-(l-s)/2-.03],'z',1,.035,low?5:9,L.boards,[.30,.21,.13])
+  for(let i=0;i<n;i++){const x=-w+2*w*(i+.5)/n,s=Math.min(1.0,l-.04),t0=dim(wood,.8+.45*r()),t1=dim(head,.8+.4*r());if(hoop||!b.real('cask-lying',[x,sill+R-.01,-l/2+.01],[s,2*R,2*R],PI/2*(i%2?1:-1))){b.cask([x,sill+R-.01,-l/2+.01],'z',R,s,t0,t1,hoop);b.disc([x+.0,sill+R-.01+R*.28,.018-(l-s)/2-.03],'z',1,.035,low?5:9,L.boards,[.30,.21,.13])}
    for(const e of [-1,1])if(i+(e>0?1:0)<n||e<0)for(const z of [-.09,-l+.09])b.k.beam([x+e*R*.86,sill-.02,z],[x+e*R*.52,sill+R*.24,z],.10,L.boards,old)}
   for(const x of [-w+.02,w-.02])for(const z of [.03,-l-.03])b.log(parts.timber,V(x,low0-.05,z),V(x,top-.08,z),.05,.03,1.05,1,.004)
   return
  }
  // Too narrow for that: bilge to the rider, end to end under a rail.
  const H=b.brush?top:top-b.lid(),R=Math.min(.37,(l+.16)/2,(H-low0-.06)/2),y=H-R+.005,n=Math.max(1,Math.round(2*w/1.02)),s=2*w/n,sill=y-R*.72;b.sill(sill)
- for(let i=0;i<n;i++)b.cask([-w+s*(i+.5),y,-l/2],'x',R,s-.025,dim(wood,.8+.45*r()),head,hoop)
+ for(let i=0;i<n;i++){const t0=dim(wood,.8+.45*r());if(hoop||!b.real('cask-lying',[-w+s*(i+.5),y,-l/2],[s-.025,2*R,2*R],i%2?0:PI))b.cask([-w+s*(i+.5),y,-l/2],'x',R,s-.025,t0,head,hoop)}
  for(let i=0;i<=n;i++)for(const e of [-1,1]){const x=-w+s*i+(i===0?.10:i===n?-.10:0);b.k.box(x,sill+.06,-l/2+e*R*.80,.14,.16,.10,L.boards,old,0,.9)}
 }
 // Straw-wrapped sake casks on a red stand, two rows, rope across the belly.
@@ -282,7 +282,7 @@ function under(b:Bench,what:string,room:number){
   if(what==='hampers'){if(q===3){crock(b,x-.16,y,z,room*.62,[.36,.30,.20]);loaf(b,x+.20,y,z)}else hamper(b,x,y,z,.58+.20*r(),room*(.78+.2*r()),.40,i)}
   else if(what==='tea'){if(q===0)crock(b,x,y,z,room*.95,[.075,.13,.12]);else if(q===2)crock(b,x,y,z,room*.78,[.23,.10,.05]);else if(q===1)for(let j=0;j<3;j++){const h=room*.27;k.box(x+.01*(r()-.5),y+h*(j+.5),z,.42,h-.012,.30,L.boards,[.040,.012,.010],.06*(r()-.5),1);k.box(x,y+h*(j+1)-.008,z,.44,.018,.32,L.boards,[.40,.028,.018],0,1)}else{const h=room*.86,R=.15;b.turned([x,y,z],'y',[[R*.55,0],[R*.60,.03],[R,h*.22],[R*1.04,h*.5],[R,h*.78],[R*.60,h*.97],[R*.55,h]],n,L.plain,(s,a)=>dim([.62,.53,.38],(sin(s*150)>.2?.86:1)*(.92+.1*sin(a*3))));for(const e of [0,h])b.turned([x,y+e-.012,z],'y',[[R*.62,0],[R*.62,.026]],n,L.plain,[.03,.022,.018])}}
   else if(what==='dram'){const W=.46+.12*r(),h=room*(.50+.12*r()),c=dim([.33,.23,.13],.8+.4*r());for(let j=0;j<3;j++)k.box(x,y+h*(j+.5)/3,z+.15,W,h/3-.014,.022,L.boards,c,0,.85+.3*r());for(const s of [-1,1])k.box(x+s*W/2,y+h/2,z,.022,h,.30,L.boards,c,0,.8);k.box(x,y+h*.5,z,W-.03,h*.9,.24,L.plain,[.03,.022,.014]);const m=Math.floor(W/.105);for(let j=0;j<m;j++){const X=x-W/2+W*(j+.5)/m,g=([[.10,.055,.012],[.045,.075,.030],[.16,.085,.018]] as C[])[(j+i)%3];if(r()<.15)continue;b.turned([X,y+h*.45,z+.05],'y',[[.036,0],[.036,room*.30],[.014,room*.38],[.014,room*.50],[.017,room*.505],[.017,room*.55]],low?5:9,L.plain,s=>s>room*.49?[.42,.30,.10]:s>room*.08&&s<room*.26?[.56,.50,.38]:g)}}
-  else if(q===1)hamper(b,x,y,z,.52,room*.85,.38,i);else{const h=room*(.86+.12*r()),R=.135;b.turned([x,y,z],'y',[[R,0],[R*1.02,.03],[R,.05],[R,h*.60],[R*.62,h*.80],[R*.60,h*.90],[R*.80,h*.95],[R*.80,h]],n,L.plain,s=>dim([.40,.41,.41],(s<.05?.6:1)*(.86+.2*r())));for(const e of [-1,1])k.beam([x+e*R*.6,y+h*.84,z],[x+e*R*1.05,y+h*.66,z],.018,L.plain,[.32,.33,.33])}
+  else if(q===1)hamper(b,x,y,z,.52,room*.85,.38,i);else{const h=room*(.86+.12*r()),R=.135;if(b.real('churn',[x,y,z],[h*.69,h,h*.68],r()*6))return;b.turned([x,y,z],'y',[[R,0],[R*1.02,.03],[R,.05],[R,h*.60],[R*.62,h*.80],[R*.60,h*.90],[R*.80,h*.95],[R*.80,h]],n,L.plain,s=>dim([.40,.41,.41],(s<.05?.6:1)*(.86+.2*r())));for(const e of [-1,1])k.beam([x+e*R*.6,y+h*.84,z],[x+e*R*1.05,y+h*.66,z],.018,L.plain,[.32,.33,.33])}
  },.3)
 }
 // A jar of stoneware with its glaze run down, and two loaves in a cloth.
@@ -292,6 +292,7 @@ const H_cloth=H.cloth
 // A lidded basket with straps of leather.
 function hamper(b:Bench,x:number,y:number,z:number,W:number,h:number,d:number,i:number){
  const {k,r}=b,c=dim(([[.46,.30,.145],[.40,.225,.095],[.44,.36,.225],[.30,.165,.080]] as C[])[Math.floor(r()*r()*4)],.80+.40*r()),e=[.050,.026,.016] as C,box=(y0:number,y1:number,q:number,s:number)=>{const P_=(u:number,v:number,t:number):P=>[x+u*W/2*(t?1:.94)*q,t?y1:y0,z+v*d/2*(t?1:.94)*q];for(const [p,o] of [[[-1,1],[1,1]],[[1,1],[1,-1]],[[-1,-1],[-1,1]]] as const)k.face(P_(p[0],p[1],0),P_(o[0],o[1],0),P_(o[0],o[1],1),P_(p[0],p[1],1),L.wicker,c,s);k.face(P_(-1,1,1),P_(1,1,1),P_(1,-1,1),P_(-1,-1,1),L.wicker,c,s*1.1)}
+ if(b.real('hamper-shut',[x,y,z],[W,h,d*1.04],.05*(b.r()-.5)))return
  box(y,y+h*.72,1,.95);box(y+h*.735,y+h,1.035,1.1);if(b.low)return
  for(const u of [-.28,.28]){k.box(x+u*W,y+h*.62,z+d/2+.022,.035,h*.62,.012,L.plain,e);k.box(x+u*W,y+h*.70,z+d/2+.031,.050,.045,.010,L.plain,[.42,.31,.12])}
  for(const y1 of [y+h*.735,y+h*.99])k.beam([x-W*.53,y1,z+d*.52],[x+W*.53,y1,z+d*.52],.022,L.wicker,dim(c,1.2));rope(b,[[x-.08,y+h*.86,z+d*.55],[x-.06,y+h*.80,z+d*.62],[x+.06,y+h*.80,z+d*.62],[x+.08,y+h*.86,z+d*.55]],.018,e);void i

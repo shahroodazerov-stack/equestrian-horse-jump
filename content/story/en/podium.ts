@@ -87,7 +87,7 @@ export const podium:Stand={
    ['valentin','Second is fine. That horse needs a stronger rider at the end, I say it as a friend.']],
   second:[
    ['hanneke','{Gap}. We look for that at home.'],
-   ['tomek','Second pays the diesel and the tolls, I worked it out.'],
+   ['tomek','Second. The whole yard knows, I’ve texted them already.'],
    ['hanneke','Second is okay. Now eat something, you’ve had nothing since six.'],
    ['luana','I watched from the bar. The sound was off, so I only saw your face.']],
   third:[

@@ -1,5 +1,5 @@
 // For tools/credits/music.mjs, which hands it on: who made the music.
-const parts={menu:'the menu, a circle of 132 s',opening:'the way into the ring','opening-small':'the way into the ring of a small show',prize:'prize-giving and lap of honour',sting:'three notes for the replay'}
+const parts={menu:'the menu, a circle of 132 s',opening:'the way into the ring','opening-small':'the way into the ring of a small show',prize:'prize-giving and lap of honour',arrival:'the first pictures of a show',hymn:'the hymn for the winner',lap:'the lap of honour, as long as it takes',sting:'three notes for the replay'}
 export default id=>{
  const name=id.match(/^sound\/music\/([\w-]+)\.mp3$/)?.[1]
  return name in parts?{author:'Showjumper (composition and performance), Versilian Studios: Sam Gossner, Simon Dalzell and Elan Hickler (recorded instrument notes)',
