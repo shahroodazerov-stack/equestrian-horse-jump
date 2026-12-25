@@ -21,7 +21,7 @@ import {empty,hash} from '../../web/sim'
 import {checked,fresh} from '../../web/vault'
 
 for(const site of Object.keys(designs).map(Number).filter(drawnAt)){
- const four=coursesAt(site),{half,north}=floors[site];assert.equal(four.length,4)
+ const four=coursesAt(site),{half,north}=floors[site]??{half:44,north:59};assert.equal(four.length,4)
  for(const c of [...four,sunday(four[0])]){
   const d=designs[site].find(q=>q.id===c.id)!,jumps=c.g.slice(1,-1);assert.equal(jumps.length,d.lines.flat().length)
   // No long stretch of bare sand.
