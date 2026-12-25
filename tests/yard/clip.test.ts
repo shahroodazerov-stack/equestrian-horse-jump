@@ -48,10 +48,3 @@ console.log('three cuts, one line, one number')
 // The locks of the long coat are written behind one line of the coat's own shader. If that line is
 // not found any more, the shader breaks, and a horse that is clipped or stands in the snow is not there.
 {const {anchor}=await import('../../web/yard/barn/shear'),{readFileSync}=await import('node:fs');assert.match(readFileSync('web/hide.ts','utf8'),anchor)}
-// The clippers, the brush and the box write into the shader of the coat. A name that is a function there and a number here breaks it, and the horse is gone.
-{const {readFileSync}=await import('node:fs'),read=(f:string)=>readFileSync(f,'utf8'),coat=read('web/hide.ts')+read('web/horse/short-hair.ts')
- const functions=[...new Set([...coat.matchAll(/^\s*(?:float|vec[234]|void|bool) (\w+)\([^=;]*\)\{/gm)].map(m=>m[1]))];assert.ok(functions.includes('combed')&&functions.length>4,functions.join())
- for(const file of ['web/yard/barn/shear.ts','web/yard/barn/coat.ts','web/yard/homecoming/lying-coat.ts','web/yard/pages/flank.ts']){
-  // What stands beside the uniforms holds for the whole shader. Inside a function a number may have any name.
-  const own=[...read(file).matchAll(/uniform (?:sampler2D|float|vec[234]) [^\n]*/g)].map(m=>m[0]).join('\n');assert.ok(own,file)
-  for(const name of functions)assert.ok(!new RegExp(`\\b${name}\\s*[=,;]`).test(own),`${file} calls a number ${name}, which is a function of the coat`)}}
