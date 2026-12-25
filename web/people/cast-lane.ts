@@ -92,11 +92,12 @@ export function team(world:T.Object3D,course:Course,low:boolean){
   if(!polls){polls=[];world.traverse(o=>{if(o.name==='Poll')polls!.push(o)})}
   let best:T.Object3D|undefined,d=9;for(const o of polls){const e=o.matrixWorld.elements;o.updateWorldMatrix(true,false);const q=hypot(e[12]+cos(0)*0-x,e[14]-z);if(q<d){d=q;best=o}}
   if(best&&d<4)p.applyMatrix4(best.matrixWorld);return p.applyMatrix4(M.copy(W.makeRotationY(place.turn).setPosition(place.x,0,place.z)).invert())}
- let seen:Place|undefined,plan:{of:number,at:In,way:ReturnType<typeof wayIn>}|undefined,out:{of:number,way?:ReturnType<typeof wayOf>,from:[number,number,number],side:number}|undefined,was=0,done=0
+ let seen:Place|undefined,plan:{of:number,at:In,way:ReturnType<typeof wayIn>,off?:number}|undefined,out:{of:number,way?:ReturnType<typeof wayOf>,from:[number,number,number],side:number}|undefined,was=0,done=0
  // The horse as a frame of its own, so that a place on it is a place on it.
  const onHorse=(s:Float32Array,x:number,y:number,z:number,place:Place)=>{const a=s[3],w=V(s[1]+sin(a)*x+cos(a)*z,y,-s[2]-cos(a)*x+sin(a)*z);return w.applyMatrix4(M.copy(W.makeRotationY(place.turn).setPosition(place.x,0,place.z)).invert())}
  const jog=(j:number,f:Path)=>(t:number,me:Rig):Hold=>{const w=clip(hypot(f(t+.1).x-f(t-.1).x,f(t+.1).z-f(t-.1).z)/.2/3.2),q=me.feet,s=j?1:-1,c=q.length?clip(((q[j?0:1].x-q[j?1:0].x)*cos(me.root.turn)-(q[j?0:1].z-q[j?1:0].z)*sin(me.root.turn))/1.0,-1,1):0;return {at:me.chest(.10+.20*c,1.02+.10*max(0,c),s*.235),to:V(.92,.30+.35*c,-s*.22),palm:V(0,0,-s),reach:.08,curl:mix(.35,.62,w),thumb:.7,out:V(-1,-.35,s*.30)}}
- function comes(t:number,s:Float32Array,eye?:T.Vector3){
+ // `t` is the second of the plan and `real` the one of the pictures, for a voice.
+ function comes(t:number,real:number,s:Float32Array,eye?:T.Vector3){
   const {at,way:q}=plan!,mood=feels('tomek')??'rest',h=s[2]+60,inner=at.side>0?0:1,face=()=>onHorse(s,0,2.42,0,lane),eyeOf=()=>onHorse(s,1.25,1.85,.0,lane)
   if(feels('tomek')&&packOf('tomek')){
    const rein=(_t:number,me:Rig):Hold=>({at:me.own(head(s[1],-s[2],V(1.225,1.50,at.side*.105),lane)),to:me.inward(V(.55,.45,-at.side*.55)),palm:me.inward(V(.25,-.35,-at.side)),reach:.085,off:.022,curl:.82,thumb:.9,out:V(-.5,-1,at.side*.10)})
@@ -107,8 +108,8 @@ export function team(world:T.Object3D,course:Course,low:boolean){
   }
   if(feels('hanneke')&&packOf('hanneke')){
    const long=word.long??1.25,said=word.at??q.by-long-.15,behind=(j:number)=>(_t:number,me:Rig):Hold=>({at:me.chest(-.185,.93+.02*j,j?.02:-.02),to:V(-.1,-.35,j?-1:1),palm:V(-1,.15,0),reach:.08,curl:.5,thumb:.4,out:V(-1,-.4,j?.6:-.6)}),mood=feels('hanneke')
-   draw('hanneke',t,{path:q.hanneke,steps:q.hannekes,left:[[-20,1,behind(0)]],right:[[-20,1,behind(1)]],sway:.4,chin:.03,looks:[[-20,.5,()=>onHorse(s,.3,.6,0,lane)],[said-.35,.35,face],[q.by+.55,.4,()=>onHorse(s,-.7,1.0,0,lane)]],nod:-.16*swell(t-said-long-.05,.62,.22,.3),
-    face:f=>{f[Cold]=mood==='cold'?.7:.12;f[Warm]=(mood==='warm'||mood==='joy'?.55:.18)+.3*swell(t-said-long,2.5,.4,.8);f[Worry]=mood==='worry'?.5:0;talks(f,t,said,long,4)}},lane,eye)
+   draw('hanneke',t,{path:q.hanneke,steps:q.hannekes,left:[[-20,1,behind(0)]],right:[[-20,1,behind(1)]],sway:.4,chin:.03,looks:[[-20,.5,()=>onHorse(s,.3,.6,0,lane)],[said-.35+t-real,.35,face],[q.by+.55,.4,()=>onHorse(s,-.7,1.0,0,lane)]],nod:-.16*swell(real-said-long-.05,.62,.22,.3),
+    face:f=>{f[Cold]=mood==='cold'?.7:.12;f[Warm]=(mood==='warm'||mood==='joy'?.55:.18)+.3*swell(real-said-long,2.5,.4,.8);f[Worry]=mood==='worry'?.5:0;talks(f,real,said,long,4)}},lane,eye)
   }
  }
  function meet(t:number,s:Float32Array,faults:number,eye?:T.Vector3){
@@ -131,7 +132,11 @@ export function team(world:T.Object3D,course:Course,low:boolean){
      const at=atWork(course).find(g=>g.job==='tomek'),x=at?at.x-gate:3.4,pace=clip(s[4],2.4,4.2);if(inside>-5||pace<2.5){plan=undefined;return rest()}
      const it:In={from:inside,pace,side:x>0?1:-1,place:{x:60-(at?.z??60.62),z:x,turn:near((at?.yaw??PI)-PI)},says:word.at===undefined?undefined:word.at+.75*(word.long??1.25)};plan={of:tick,at:it,way:wayIn(it)}
     }
-    seen=plan.way.tomek((tick-plan.of)/120);seen={x:gate+seen.z,z:60-seen.x,turn:seen.turn+PI/2};return comes((tick-plan.of)/120,s,eye)
+    // No horse trots as evenly as the plan. Until he lets go he is where its head is, and from
+    // there on the clock runs.
+    const {at,way:q}=plan,real=(tick-plan.of)/120,along=(inside-at.from)/at.pace;if(plan.off===undefined&&along>=q.go)plan.off=q.go-real
+    const t=plan.off===undefined?along:real+plan.off
+    seen=plan.way.tomek(t);seen={x:gate+seen.z,z:60-seen.x,turn:seen.turn+PI/2};return comes(t,real,s,eye)
    }
    plan=undefined
    // ---- After the finish. The clock of the horse runs on from it.

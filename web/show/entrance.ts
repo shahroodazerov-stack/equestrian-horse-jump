@@ -29,7 +29,10 @@ import {RivalShot,invite,lasts as looks,waits} from './opening/rival'
 import {RideIn,lasts,porch} from './ride-in'
 import {lookOf} from '../wardrobe'
 import {mountOf} from '../app/format'
+import {moment} from '../people/ride-moments'
+import {word as hers} from '../people/cast-lane'
 import {goes} from './scene'
+import {gathers} from './opening/ready'
 import {air} from './shot'
 const eye=new PerspectiveCamera(30,1,.04,1800)
 let way:RideIn|undefined,greet:Greet|undefined,lens:At,carry=0
@@ -38,6 +41,9 @@ const great=()=>{const c=app.course;return c.entry?['grandprix','jumpoff','final
 export const walksOut=()=>great()&&!!app.course.circuit&&(app.course.mode===0||app.course.mode===3)&&!placeOf(app.course).alone
 // The second round of the same evening.
 const back=()=>!!app.grandPrix||!!app.course.entry&&!!app.disk.career?.state&&!!ticket(app.disk.career)?.stage
+// He looks down at the horse, breathes and lifts his eyes to the light while his face is seen,
+// and the hand on the neck is seen from behind: the seconds by which that begins earlier.
+const looksUp=1.35
 let lane=false,hurry=false,still=false,inside=0,greeted=false,far=0,seen=''
 // Along the lane, metres of the ring: where he comes into the picture, where the hall is all
 // round the lens, and where the lens inside takes over.
@@ -71,7 +77,10 @@ export function welcome(){
  if(app.view.software&&!trial.always||c.mode!==0&&c.mode!==3||!c.circuit){callIn();return 3600}
  hurry=still=false;lane=walksOut();far=lane&&seen!==c.id&&!foe?longer:0;seen=c.id
  way=new RideIn(coreOf(r.version),c,app.horse,r.version,r.mount,far);lens=porch(c);inside=0;greeted=false
+ moment(app.view.actor)
  const word=far||foe?gate.word?.():undefined;gate.word=undefined;gate.waits=true;calls=word?(word+.8-(foe?looks:0))*120:0;if(!word)callIn()
+ // Her lips move with it, and she stands where the pair is by then.
+ hers.at=word?foe?-looks:0:undefined;hers.long=word
  const spot=lane&&!back()?mark(c):undefined;if(spot)greet=new Greet(c,app.horse,r.version,spot,r.mount)
  if(lane)air('alone');foe?.plate(true)
  return ((foe?looks:0)+(greet?4.6+greet.lasts:lasts+(lane?1.3:0))+far/3.1)*1000
@@ -92,13 +101,14 @@ export function entrance(dt:number):{s:Float32Array,run:Run,salute?:number}|unde
   app.audio.play({...e,tick},app.course,s,app.horse)
  })
  if(gate.waits&&w.ticks>=calls)callIn()
+ if(lane)moment(app.view.actor,'lane',w.ticks/120+looksUp)
  const s=w.sample(carry);foe?.stand(Math.min(dt,.1)+trial.skip/120,s)
  const open=smooth(from-far*.6,mouth,s[2])
  if(lane)app.audio.door(open)
  if(!greeted&&s[2]>mouth-1.5){greeted=true;app.audio.greet(app.course,stand.home,Math.round(app.course.limit*7)+app.horse)}
  goes(greeted?greet?'enters':'named':'lane',w.ticks/120)
  if(lane&&s[2]<cut&&!hurry){if(far&&s[2]<from-far+faces)before(s);else behind(s,open);return {s,run:w.run}}
- if(lane){leave();lane=false;inside=w.ticks;app.audio.door(1);app.view.reset();if(greet){if(gate.waits)callIn();return bow(greet,dt)}air('name')}
+ if(lane){leave();moment(app.view.actor);lane=false;inside=w.ticks;app.audio.door(1);app.view.reset();if(greet){if(gate.waits)callIn();return bow(greet,dt)}air('name')}
  const to:At=[s[1]+.35*Math.sin(s[3]),1.38,-s[2]-.35*Math.cos(s[3])],away=Math.hypot(to[0]-lens[0],to[1]-lens[1],to[2]-lens[2])
  // Wide while the gate opens, and never so near that the picture loses his head.
  const t=Math.min(1,(w.ticks-inside)/120/(inside?3.6:lasts)),half=2.35-.55*t*t*(3-2*t),slim=innerWidth<innerHeight?.8:1
@@ -112,8 +122,9 @@ function bow(g:Greet,dt:number){
  goes(g.stands?'bows':g.time>.6?'named':'enters',(way?.ticks??0)/120+g.time)
  if(g.time>.6)air('name')
  if(g.stands&&!still){still=true;app.audio.bow(Math.round(app.course.limit*7)+app.horse+1)}
+ if(g.salute>=0)moment(app.view.actor,'greet',g.salute)
  if(g.over)app.openUntil=1
- return {s,run:g.run,salute:g.salute}
+ return {s,run:g.run}
 }
 // Their two faces, the horse a little nearer, and the dark that they come from.
 function before(s:Float32Array){
@@ -143,7 +154,7 @@ export function entered(){
  // Not when somebody leaves for another page: then it comes with the start line.
  if(!app.opening)gate.bell?.();gate.bell=undefined
  if(landed())return
- if(way){way=greet=undefined;app.view.lend()}
+ if(way){way=greet=undefined;app.view.lend();moment(app.view.actor);if(!app.opening)gathers()}
 }
 // For the pictures of a test, on a machine without a graphics card.
 // `skip` ticks more go by from one picture to the next.

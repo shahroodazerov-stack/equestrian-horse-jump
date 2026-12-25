@@ -21,7 +21,7 @@ After a class in which you won a rosette, the horses come back in. The order aft
 | `post` | 4.6 | The first picture of the lap, from a tripod inside the ring |
 | `ride` | up to 44 | The lap, and the reins are yours |
 
-These are the times without voices. With them the announcer leads (`calls.ts`): he calls from the third to the first, a name comes on the screen when he says it, and the change to the next shot follows him. The time before the hymn stays 13 seconds, because the music goes over then. If you are fourth to sixth, he calls you first, in a picture of your own, and then the winner. You stand at the end of the line and ride the lap behind the three.
+These are the times without voices. With them the announcer leads (`calls.ts`): he calls from the third to the first, a name comes on the screen when he says it, and the change to the next shot follows him. The time before the lap is 13 seconds where the lap has no music of its own, because the piece goes over then. Before a hymn or a lap that you ride, your own picture gets 5.2 seconds (`slowly`), so that the rosette and the hand of the president have their time, and the last shot waits until the stand has cheered for the winner. If you are fourth to sixth, he calls you first, in a picture of your own, and then the winner. You stand at the end of the line and ride the lap behind the three.
 
 The hymn comes only where `Honour.grand` says so (`when.ts`). Its two shots are as long as the music: everybody comes in at 5.6 seconds, and that is the cut, and the last chord stands at 11.6. `web/music/feature.ts` puts the hymn and the music of the lap into `pieces` of `stage.ts`.
 
@@ -30,6 +30,10 @@ There is no black card before it. While the pair canters out (`web/show/away.ts`
 The words stand at the lower left on black boards, as on television, your own row on a white one with a red edge. The horses have the rest of the picture.
 
 The table is `cuts.ts`. A slow machine gets the two pictures that stand still, nine seconds. With reduced motion it is one picture of you, seven seconds.
+
+## Who hands it over
+
+A lady of the committee, the president of the show and a young steward with the tray have walked up to your horse when your picture begins: `web/people/givers.ts`, called from `stage.ts`. She pins on the rosette after 1.1 seconds, and the rider leans down to the hand after 2.3. The lens stands on her side. They have left the ring when the canter begins, and they come only on a machine with a graphics card.
 
 ## The lap
 
