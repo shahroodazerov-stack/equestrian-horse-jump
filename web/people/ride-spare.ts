@@ -61,6 +61,8 @@ function guardsOf({geometry:g}:SkinnedMesh):Guards{
  guards.set(g,got);return got
 }
 export type Coated=ReturnType<typeof coated>
+const smooth=(t:number)=>{t=clip(t);return t*t*(3-2*t)}
+const SPAN=9 // so many rows up and down the neck
 const LEATHER=.0055 // from the skin to the middle of the strap
 export function coated(horse:SkinnedMesh,mane?:Object3D){
  const net=netOf(horse,mane),N=ALONG*ACROSS,skin=new Float32Array(3*N),face=new Float32Array(3*N),cell=[0,0],where=[0,0],hit=new Float64Array(4),shoulder=guardsOf(horse),guard=new Float32Array(shoulder.at.length*2)
@@ -134,12 +136,14 @@ export function coated(horse:SkinnedMesh,mane?:Object3D){
  }
  // An even curve from the left hand over the crest, `drop` metres down the off side and up again to the right hand. In the
  // net it is a line, so it never leads through the horse. top is where it goes over the crest.
- const ends=[V(),V()],apart=(a:number,b:number)=>hypot(skin[3*a]-skin[3*b],skin[3*a+1]-skin[3*b+1],skin[3*a+2]-skin[3*b+2])
+ const ends=[V(),V()],leg=[V(),V(),V()],apart=(a:number,b:number)=>hypot(skin[3*a]-skin[3*b],skin[3*a+1]-skin[3*b+1],skin[3*a+2]-skin[3*b+2])
  function drape(hands:readonly Vector3[],top:Vector3,drop:number,sway:number,raw:readonly Vector3[]){
   const n=raw.length-1,[a0,a1,b1,b0]=hands,A0=at(a0,-3),A1=at(a1,-3),C=at(top,0),B1=at(b1,3),B0=at(b0,3),mid=(ACROSS-1)/2
   // Leather falls straight down: on a steep neck that is back along it, on a level one round it.
+  // How steep it is a strap learns over all of its length. Before the withers the neck folds up nearly upright for a hand's
+  // breadth, and with that piece alone the loop fell now down the shoulder and now back along the crest.
   // Read between two rows of the net: with the nearer one alone it jumped by a hand's breadth where the next row was the nearer.
-  const u0=clip(C[0],3,ALONG-4.001),i=floor(u0),part=u0-i,p=3*((i+3)*ACROSS+mid),q=3*((i-3)*ACROSS+mid),R=3*ACROSS,along=(c:number)=>mix(skin[p+c]-skin[q+c],skin[p+R+c]-skin[q+R+c],part)
+  const u0=clip(C[0],SPAN,ALONG-1.001-SPAN),i=floor(u0),part=u0-i,p=3*((i+SPAN)*ACROSS+mid),q=3*((i-SPAN)*ACROSS+mid),R=3*ACROSS,along=(c:number)=>mix(skin[p+c]-skin[q+c],skin[p+R+c]-skin[q+R+c],part)
   const steep=atan2(along(1),hypot(along(0),along(2))),back=max(0,sin(steep)),round_=cos(steep)
   const step=(j:number)=>mix(apart(i*ACROSS+j,i*ACROSS+j+1),apart((i+1)*ACROSS+j,(i+1)*ACROSS+j+1),part),fall=(d:number)=>{let v=C[1],left=d;while(v<ACROSS-2&&left>0){const s=step(floor(v));v+=min(1,left/s);left-=s}return v}
   // Out of the fist it goes a hand forward before it turns down: a strap that was laid down from there at once had a corner on the crest.
@@ -147,8 +151,16 @@ export function coated(horse:SkinnedMesh,mane?:Object3D){
   const P=[A0,A1,[C[0]+.03/STEP,C[1],.010],past(.05,.02),down(.55*drop,-.046),down(drop+.04,sway),down(.55*drop,.052),B1,B0],m=P.length-1,K=(j:number)=>P[clip(j,0,m)]
   for(let i=0;i<=n;i++){
    const a=i/n*(m+2)-1,k=floor(a),t=a-k,w=[(1-t)**3/6,(3*t**3-6*t*t+4)/6,(-3*t**3+3*t*t+3*t+1)/6,t**3/6],c=(e:number)=>w[0]*K(k-1)[e]+w[1]*K(k)[e]+w[2]*K(k+1)[e]+w[3]*K(k+2)[e]
-   const h=c(2)-LEATHER,u=c(0),v=c(1);on(u,v,LEATHER+.5*(h+sqrt(h*h+1e-6)),raw[i]);if(h<.09&&a>1.5&&a<m-.5)clear(raw[i])
+   const h=c(2)-LEATHER,u=c(0),v=c(1);on(u,v,LEATHER+.5*(h+sqrt(h*h+1e-6)),raw[i])
   }
+  // In a tight turn to the off side the neck goes away from his right hand, and between the two is the fold before the shoulder.
+  // There the strap hangs from the hand through the air: an even curve from its lowest place up to the fist.
+  const air=smooth((B1[1]-10.8)/1.8)
+  if(air){
+   const low=round(6*n/(m+2)),left=n-low;leg[0].copy(raw[low]);leg[1].copy(raw[low]).sub(raw[low-1]).multiplyScalar(left);leg[2].copy(b0).sub(b1).setLength(.12)
+   for(let i=low+1;i<=n;i++){const t=(i-low)/left,s=t*t*(3-2*t);spot.copy(leg[0]).lerp(b0,s).addScaledVector(leg[1],t*(1-t)**2).addScaledVector(leg[2],t*t*(t-1));raw[i].lerp(spot,air)}
+  }
+  for(let i=0;i<=n;i++){const a=i/n*(m+2)-1;if(a>1.5&&a<m-.5)clear(raw[i])}
   // The net knows the place of a hand above the neck only nearly. What is missing goes into the piece next to the hand.
   ends[0].copy(a0).sub(raw[0]);ends[1].copy(b0).sub(raw[n])
   for(let i=0;i<=n;i++){

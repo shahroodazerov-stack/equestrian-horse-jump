@@ -51,16 +51,17 @@ export function looksOf(who:Placed,taken:readonly string[]=[],player=-1){
 // and everything else is drawn with a fraction of its triangles over the same vertices.
 // The list is worked out once for each part and kept.
 const unseen=/^(whiskers|thread|wisps|Rider (locks|badge|hard)|Rein bight)$/
-const share:[RegExp,number][]=[[/Thalia/,.42],[/leather|metal|boot|plaits/,.2],[/Rider (hide|linen)/,.3],[/^(Tack|Rider|Tail)/,.35]]
+const share:[RegExp,number,number?][]=[[/Thalia/,.42],[/metal/,.35,.001],[/leather|boot|plaits/,.2],[/Rider (hide|linen)/,.3],[/^(Tack|Rider|Tail)/,.35]]
 const lean=new WeakMap<T.BufferGeometry,T.BufferGeometry>()
-function leaner(g:T.BufferGeometry,part:number){
+function leaner(g:T.BufferGeometry,part:number,off=.006){
  const known=lean.get(g);if(known)return known
  const p=g.getAttribute('position'),{lite,liteBase=0,base=0}=g.userData as {lite?:T.BufferAttribute,liteBase?:number,base?:number},from=lite?.isBufferAttribute?lite:g.index!
  const count=g.drawRange.count,n=Math.min(from.count,from===lite&&count===base&&base<g.index!.count?liteBase:count),list=new Uint32Array(n),at=new Float32Array(3*p.count)
  for(let i=0;i<n;i++)list[i]=from.getX(i)
  for(let i=0;i<p.count;i++){at[3*i]=p.getX(i);at[3*i+1]=p.getY(i);at[3*i+2]=p.getZ(i)}
- // No surface moves by more than about six millimetres.
- const [few]=MeshoptSimplifier.simplify(list,at,3,3*Math.floor(n*part/3),.006/MeshoptSimplifier.getScale(at,3))
+ // No surface moves by more than about six millimetres, and none of the metal by more than one: the wire of the ring at the
+ // mouth is four thick, and without it the rein ended in the air.
+ const [few]=MeshoptSimplifier.simplify(list,at,3,3*Math.floor(n*part/3),off/MeshoptSimplifier.getScale(at,3))
  const own=new T.BufferGeometry();for(const [k,a] of Object.entries(g.attributes))own.setAttribute(k,a)
  own.setIndex(new T.BufferAttribute(few,1));own.boundingSphere=g.boundingSphere;own.boundingBox=g.boundingBox;own.userData={part:g.userData.part};lean.set(g,own)
  return own
@@ -86,7 +87,7 @@ function short(root:T.Object3D,close=false){
   if(!(o instanceof T.Mesh)||close&&o.name.startsWith('Rider '))return
   if(unseen.test(o.name)){gone.push(o);return}
   if(o instanceof T.SkinnedMesh&&/^Rider (skin|strand)$/.test(o.name)){facing(o);o.castShadow=false;return}
-  const part=share.find(([r])=>r.test(o.name))?.[1];if(part&&o instanceof T.SkinnedMesh&&o.geometry.index)o.geometry=leaner(o.geometry,part)
+  const [,part,off]=share.find(([r])=>r.test(o.name))??[];if(part&&o instanceof T.SkinnedMesh&&o.geometry.index)o.geometry=leaner(o.geometry,part,off)
   // The eyes are balls of four thousand triangles.
   else if(o.geometry instanceof T.SphereGeometry)o.geometry=leaner(o.geometry,.25)
   // The shadow on the ground is made by what is large.
