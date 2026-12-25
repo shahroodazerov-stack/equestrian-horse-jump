@@ -29,6 +29,7 @@ import {hang,lookOf,wardrobe} from '../../wardrobe'
 import {label,type Course} from '../../../content/courses'
 import type {Found} from './find'
 import type {Mine} from './last'
+import {leads,wear} from '../armband'
 import {Strides,clock,meant,opening,shown} from './stretch'
 import type {Round} from './watch'
 import './play.css'
@@ -44,7 +45,7 @@ const stands=4.2
 // The clothes are those of the prize-giving, so everybody is known again by them. There the
 // horse is never of the same colour as yours, so it is not here either.
 function pairOf(r:Round):{course:Course,yard:unknown}{
- const mine=app.course.entry,l=looksOf({place:1,name:r.name,horse:r.horse,team:r.team},mine?[lookOf(mine.mount).horse.coat]:[]),horses:unknown[]=[],riders:unknown[]=[]
+ const mine=app.course.entry,l=looksOf({place:1,name:r.name,horse:r.horse,team:r.team},mine?[lookOf(mine.mount).horse.coat]:[],mine?.rider),horses:unknown[]=[],riders:unknown[]=[]
  horses[l.mount]={...l.horse,rider:l.who};riders[l.who]=l.rider
  for(const list of [horses,riders])for(let i=0;i<list.length;i++)list[i]??={}
  return {course:{...r.job.course,entry:{mount:l.mount,rider:l.who,name:r.name,team:r.team,horse:r.horse}},yard:{horses,riders}}
@@ -61,7 +62,7 @@ export function show(r:Round,f:Found,done:()=>void,mine?:Mine){
  const rec={...f.ride,c:course},make=()=>new Run(coreOf(rec.version),course,rec.horse,rec.help,rec.fatigue,rec.start,rec)
  app.course=course;app.horse=course.entry!.mount%3;app.run=make();app.cam=3
  const reel=new Stock(make() as never),list=app.cfg.reduced?plain({...rec}):cuts(reel),start=opening(reel.efforts.map(e=>e.lift),list,rec.ticks)
- quality();prepareRide(course,app.horse);app.view.reset();app.view.land.clear();motion.reset()
+ quality();prepareRide(course,app.horse);wear(app.view.actor,leads(app.disk.career,r.id));app.view.reset();app.view.land.clear();motion.reset()
  film={r,f,run:app.run,list,carry:0,done,own,held:true,age:0,strides:new Strides(course),...(mine?{mine}:{})}
  go(start);draw(r)
  app.lastView=0;app.tickTime=performance.now()
@@ -112,7 +113,7 @@ export function end(){
  film=undefined;app.view.lend();app.audio.clear();hang(yard);Object.assign(app,{course,horse,run,cam})
  // The page of the result shows your round and the prize-giving your horse. The page
  // before the start builds what it needs itself.
- if(q.mine){prepareRide(course,horse);app.view.reset();app.view.land.clear()}
+ if(q.mine){prepareRide(course,horse);wear(app.view.actor,leads(app.disk.career));app.view.reset();app.view.land.clear()}
  q.done()
 }
 function aim(pose:Float32Array){

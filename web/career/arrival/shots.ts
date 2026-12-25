@@ -1,5 +1,5 @@
 // Where the lenses of an arrival stand: one high over the ring, one at eye height inside
-// the gate, one long one on the head. Each is a pure function of the course and of where
+// the gate, one long one on the head. The one that reads the board of winners is in board.ts. Each is a pure function of the course and of where
 // the horse is, so tests/career/arrival.test.ts can judge all places without a picture.
 import {stops} from '../../../content/circuit'
 import type {Course,P} from '../../../content/courses'
@@ -12,7 +12,7 @@ import type {At} from '../../show/replay/stock'
 import type {Does} from './look'
 import type {Way} from './walk'
 const {abs,atan,hypot,max,min,sin,cos,PI}=Math
-export type Kind='place'|'ring'|'head'
+export type Kind='place'|'ring'|'wall'|'head'
 // `t` goes from 0 to 1 while the shot is on.
 export type Lens=(t:number,horse:At,aspect:number)=>Eye
 export const gap=(a:At,b:At)=>hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])

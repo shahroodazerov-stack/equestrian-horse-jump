@@ -10,10 +10,13 @@ import type {RideEvent} from '../../sim'
 import type {Eye} from '../../show/replay/shots'
 import type {At} from '../../show/replay/stock'
 import {moodOf,type Does} from './look'
+import {boardLens,boardOf,standOf,type Board,type Slat,type Stand} from './board'
 import {headLens,placeLens,ringLens,wayIn,wayTo,pace,type Kind,type Lens} from './shots'
 import {Walk,type Way} from './walk'
 export type Cut={kind:Kind,seconds:number}
-export type Scene={does:Does,fence?:number,side:1|-1,turn:number,cuts:readonly Cut[]}
+// `board` are the slats of the board of winners. With `yours` the show is over: the pair
+// stands beside the board that has its name now.
+export type Scene={does:Does,fence?:number,side:1|-1,turn:number,cuts:readonly Cut[],board?:{rows:readonly Slat[],yours?:boolean}}
 type View=Awaited<ReturnType<typeof gameView>>
 export type Pair={wasm:WebAssembly.Module,horse:number,version:number,mount?:Run['rec']['mount']}
 // What belongs to a full house. Whoever sits there is a card, and these come with them.
@@ -30,6 +33,8 @@ function through(c:PerspectiveCamera,e:Eye,aspect:number){
 // In open country he is in the first picture as well. There he comes to where the next one
 // finds him.
 const before=({from,yaw}:Way,d:number):Way=>({from:[from[0]-d*Math.sin(yaw),from[1]-d*Math.cos(yaw)],yaw})
+// The last two steps to the place beside the board.
+const beside=({pair:{x,z,yaw}}:Stand):Way=>({from:[x-1.5*Math.sin(yaw),-z-1.5*Math.cos(yaw)],yaw,halt:1.5})
 export class Stage{
  // Seconds since the first picture.
  at=0
@@ -43,16 +48,21 @@ export class Stage{
  private readonly before:Mind['follow']
  private readonly away:Object3D[]
  private readonly close:Object3D[]
+ private readonly stand?:Stand
+ private readonly board?:Board
  constructor(private readonly view:View,course:Course,pair:Pair,readonly scene:Scene){
-  const {fence,side,turn,cuts}=scene,up=fence===undefined?undefined:wayTo(course,fence)
+  // Where there is no room for the board, or no ring, he comes in as he did before.
+  const stand=this.stand=scene.board&&scene.cuts.some(q=>q.kind==='wall')?standOf(course):undefined,cuts=stand?scene.cuts:scene.cuts.map((q):Cut=>q.kind==='wall'?{...q,kind:'ring'}:q),yours=!!stand&&!!scene.board!.yours
+  if(stand){this.board=boardOf(course,stand,scene.board!.rows);view.scene.add(this.board.root)}
+  const {fence,side,turn}=scene,up=fence===undefined?undefined:wayTo(course,fence)
   // Hedges and tables are known only once the ring stands. If something is in the way to
   // the fence, the horse stops at the gate.
   const does=this.does=scene.does==='fence'&&!up?'blows':scene.does,make=(way:ReturnType<typeof wayIn>)=>new Walk(pair.wasm,course,pair.horse,pair.version,pair.mount,way)
-  const ring=cuts.find(q=>q.kind==='ring')?.seconds??0,way=wayIn(course,does,ring),walk=make(way);let from=0
+  const ring=cuts.find(q=>q.kind==='ring'||q.kind==='wall')?.seconds??0,way=yours?beside(stand!):wayIn(course,does,ring),walk=make(way);let from=0
   for(const {kind,seconds} of cuts){
    // A fence that it remembers has a walk of its own. The lens is square to that.
    const own=kind==='head'&&does==='fence'?up:undefined,end=way.halt??pace*(ring+seconds)
-   const lens=kind==='place'?placeLens(course,turn):kind==='ring'?ringLens(course,way,side,pace*ring):own?headLens(course,own,side,0,own.halt!,fence):headLens(course,way,side,pace*ring,end)
+   const lens=kind==='place'?placeLens(course,turn):kind==='wall'?boardLens(stand!,yours):kind==='ring'?ringLens(course,way,side,pace*ring):own?headLens(course,own,side,0,own.halt!,fence):headLens(course,way,side,pace*ring,end)
    this.parts.push({kind,from,to:from+=seconds,lens,walk:own?make(own):kind==='place'?make(before(way,pace*seconds)):walk})
   }
   this.seconds=from
@@ -91,13 +101,13 @@ export class Stage{
  draw(dt:number,o:{calm:boolean,depth:number,aspect:number}){
   const {view}=this,p=this.part,i=this.parts.indexOf(p),s=p.walk.sample(Math.min(1,this.carry)),{run}=p.walk
   if(i!==this.on){
-   this.on=i;view.reset();const gate=p.kind!=='head'||p.walk===this.parts.find(q=>q.kind==='ring')?.walk
+   this.on=i;view.reset();const gate=p.kind!=='head'||p.walk===this.parts.find(q=>q.kind==='ring'||q.kind==='wall')?.walk
    for(const o of this.close)o.layers.mask=gate?1:0
   }
   const horse:At=[s[1],s[33],-s[2]],e=p.lens(o.calm?.5:Math.min(1,(this.at-p.from)/(p.to-p.from)),horse,o.aspect),away=Math.hypot(e.to[0]-e.at[0],e.to[1]-e.at[1],e.to[2]-e.at[2])
   through(this.eye,e,o.aspect)
-  view.lend(this.eye,{focus:p.kind==='head'?Math.hypot(horse[0]-e.at[0],horse[2]-e.at[2]):away,aperture:o.calm?0:e.open*o.depth,travel:undefined})
+  view.lend(this.eye,{focus:p.kind==='wall'?Math.hypot(this.stand!.x-e.at[0],this.stand!.z-e.at[2]):p.kind==='head'?Math.hypot(horse[0]-e.at[0],horse[2]-e.at[2]):away,aperture:o.calm?0:e.open*o.depth,travel:undefined})
   view.draw(s,dt,s[0]/120,0,o.calm,6.1,47,0,0,Infinity,false,false,1,run.leanAt(s),{head:0,eye:0},run.rec.version,run.travelAt(s),run.shoesAt(s))
  }
- end(){for(const o of this.away)o.visible=true;for(const o of this.close)o.layers.mask=1;this.mind.follow=this.before;this.view.lend();this.view.reset()}
+ end(){this.board?.drop();for(const o of this.away)o.visible=true;for(const o of this.close)o.layers.mask=1;this.mind.follow=this.before;this.view.lend();this.view.reset()}
 }

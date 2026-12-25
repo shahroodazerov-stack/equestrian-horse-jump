@@ -12,6 +12,7 @@ import {crafted,withSolid} from './nature/crafted'
 import {bench,rock,Sheet,type Bench,type Skin} from './nature/fence-bench'
 import {reliefFrom} from './nature/fence-bodies'
 import {bodyOf,foliage} from './nature/fence-list'
+import {drawProps,placeProp} from './nature/props'
 import {corner,ditch,lipLog,revet} from './nature/fence-ground'
 const {sin,PI,abs}=Math
 
@@ -81,6 +82,8 @@ export function countryJump(node:T.Group,g:Gate,low:boolean,skin:Skins,course?:C
   for(const l of [...Object.values(b.parts).map(s=>s.pos),b.k.p])for(let i=1;i<l.length;i+=3)if(l[i]>g.h&&l[i]<g.h+.03&&abs(l[i-1])<g.w/2+.1)l[i]=g.h
   const name=['','','','Timber','Bank','Brush','Ditch','Step'][k]+' '+g.num+(g.alt?' • outside':'')+' '
   for(const [kind,s] of Object.entries(b.parts) as [Skin,Sheet][])if(s.pos.length)mesh(root as T.Group,s.geometry(kind==='earth'||kind==='ends'?undefined:b.aged(kind)),skin[kind]).name=name+kind
+  // Scans among it: one more call, near by only.
+  if(b.things.length){for(const t of b.things)placeProp(root,t.name,...t.at,t.turn,{size:t.size});drawProps(root,false,true)}
   if(b.k.p.length)mesh(root as T.Group,withSolid(b.k),dressed(skin)).name=name+'dress'
  }
  if(low)made(node,true,true);else{
