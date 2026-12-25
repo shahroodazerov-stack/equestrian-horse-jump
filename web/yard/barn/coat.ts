@@ -167,7 +167,13 @@ function dressed(material:Loose['material']):Taught{
      {vec3 h_=normalize(directionalLights[0].direction+to0_);float a_=dot(t0_,h_),b_=dot(b0_,h_),c_=max(.05,dot(n0_,h_));
       // A hard, narrow light on the ridge of the muscle, nearly the colour of the lamp, and a wide one round it that has
       // gone into the hair and comes out brown.
-      shine0_+=directLight.color*saturate(dot(n0_,directionalLights[0].direction)*1.4+.12)*(.075*exp(-(a_*a_/.0085+b_*b_/.085)/(c_*c_))*mix(vec3(1.05,1.,.90),hue0_,.45)+.011*exp(-(a_*a_/.085+b_*b_/.42)/(c_*c_))*hue0_);}
+      // At the lowest quality there are no locks to break it, and so hard a light was a stroke of white paint there.
+      #if HIDE_RICH==1
+       const vec3 hard_=vec3(.075,.0085,.085);
+      #else
+       const vec3 hard_=vec3(.022,.030,.150);
+      #endif
+      shine0_+=directLight.color*saturate(dot(n0_,directionalLights[0].direction)*1.4+.12)*(hard_.x*exp(-(a_*a_/hard_.y+b_*b_/hard_.z)/(c_*c_))*mix(vec3(1.05,1.,.90),hue0_,.45)+.011*exp(-(a_*a_/.085+b_*b_/.42)/(c_*c_))*hue0_);}
      #endif
      #if defined(USE_ENVMAP)&&defined(USE_ANISOTROPY)
       shine0_+=getIBLAnisotropyRadiance(to0_,n0_,.40,b0_,.62)*vec3(.88,1.,1.10)*(.036+.30*skim0_*skim0_*skim0_)*mix(vec3(1.),hue0_,.60)*hideAO;
