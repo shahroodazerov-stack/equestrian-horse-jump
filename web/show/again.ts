@@ -6,6 +6,7 @@ import {PerspectiveCamera} from 'three'
 import {tr} from '../../content/text'
 import {analysis,cutAt,type Cut} from '../director'
 import {atHome} from '../../content/home'
+import {shows} from '../nature/run-of'
 import {PoseBuffer} from '../pose'
 import {coreOf} from '../riding-core'
 import {Run} from '../run'
@@ -49,9 +50,9 @@ export function start(){
  const {ride:r,own,d,film}=q,run=q.run=new Run(coreOf(r.version),r.c,r.horse,r.help,r.fatigue,r.start,r)
  // What was kept of the round while it was ridden: a state every two seconds, and every pole.
  run.snaps=own.snaps.slice(0,Math.floor(r.ticks/240)+1);(run as {rails:Run['rails']}).rails=own.rails
- run.seek(q.from)
+ run.seek(q.from);shows(run,run.s,motion.display)
  // The way to the fence is over before anybody has seen it from behind.
- const list=analysis(film,d);q.list=list.filter((c,i)=>c.shot?.eye&&(list[i+1]?.from??1e9)>q!.from+60)
+ const list=analysis(film,d,true);q.list=list.filter((c,i)=>c.shot?.eye&&(list[i+1]?.from??1e9)>q!.from+60)
  q.carry=0;q.on=true;q.cut=undefined;held=-1e9;motion.reset()
  lines.begin(d,film,el('hud'),{tag:tr`Replay`,words:!app.cfg.commentary})
 }

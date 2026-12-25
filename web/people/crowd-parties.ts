@@ -25,7 +25,7 @@ export type Guest=Person&{sheet:'seated'|'standing'|'rail',cloth:number,mirror:b
  // `has`: sits on her case, keeps a cooler ready, or talks to the one beside.
  job?:string,figure?:string,rail?:number,has?:'case'|'cooler'|'talk',
  // On the way somewhere: sets the place for a time, how far through the step, and how much of a walk it is.
- walk?:(now:number)=>void,step?:number,going?:number,
+ walk?:(now:number,home?:number)=>void,step?:number,going?:number,
  // How they sit once they have settled (crowd-rest.ts): the first way, and the one they change to.
  rest?:[number,number],
  // On the way to a seat (crowd-ways.ts): how far they sit already, how much they duck past knees, and who sits with the back to them.

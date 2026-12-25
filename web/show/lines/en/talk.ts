@@ -66,7 +66,7 @@ export const talk=[
   ta1:['Is it hard, going first? | It is. You haven’t seen anybody else do it.',{opener:true,stage:'first'},'plan'],
   ta2:['{Clears} clear so far. | Yeah, so you know you can do it.',{stage:'first',clears:[3,30]},'plan clears'],
   ta3:['Nobody clear yet. | No. It’s difficult, this.',{stage:'first',clears:0,gone:[4,40]},'plan clears'],
-  ta4:['What does {she} need to do here?',{stage:'first'},'plan'],
+  ta4:['What {does} {she} need to do here?',{stage:'first'},'plan'],
   ta5:['Last one in. | Long wait, that.',{stage:'first',closer:true},'plan'],
   tj1:['Can {she} beat it? {LeadT}.',{stage:'jumpoff',leadClear:true,quick:true},'plan beat'],
   tj2:['Go for it, or just go clear? | I’d go for it.',{stage:'jumpoff',leadClear:true},'plan'],
@@ -95,7 +95,7 @@ export const talk=[
  }),
  ...caller('sum',{
   ta1:['That looked good. | It was really good.',{clean:true,rubs:0,stage:'first'}],
-  ta2:['Just the one rail. | Yeah, {railAt}. Shame.',{onlyRail:true,stage:'first'}],
+  ta2:['Just the one rail. | Yeah, {railAt}. Shame.',{onlyRail:true,stage:'first'},'onedown'],
   ta3:['{He} got away from {her} a bit, that time.',{faults:[12,70],stage:'first'}],
   ta4:['{Under} seconds inside the time. | Yeah, big stride, this horse, that’ll help in the jump-off.',{clean:true,under:[8,40],stage:'first'},'endtime'],
   ta5:['Hard to watch, that. | Yeah. Brought {him} home, though.',{time:[1,999],faults:[16,70],stage:'first'}],

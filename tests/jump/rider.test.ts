@@ -23,8 +23,12 @@ for(const rider of ['near','keyboard']){
   if(w<=-.99){counted[2]++;hold(of('trunk on the top, left behind'),trunk(top),-5,22);hold(of('trunk as the first hoof comes down, left behind'),trunk(land.tick),12,45);return}
   if(w<-.80){counted[1]++;hold(of('trunk on the top, late'),trunk(top),0,55);return}
   counted[0]++;hold(of('trunk on the top'),trunk(top),45,68);hold(of('trunk as the first hoof comes down'),trunk(land.tick),26,54)
-  // Whoever is unseated by a horse that stumbles may still lie on his neck then.
-  const flung=events.some(e=>e.type===Happens.Unseated&&e.tick===land.tick);hold(of('trunk half a second later'),trunk(land.tick+56),2,flung?80:35)
+  // Half a second later is a whole stride and not one tick of it: a horse on the forehand tugs him forward once in every one, and with a
+  // single tick it hung on the round whether the tug fell into it. In a double only up to the next take-off, where he folds again.
+  const next=events.find(e=>e.type===Happens.TakeOff&&e.tick>land.tick)?.tick??Infinity
+  const later=()=>{const ticks=[32,38,44,50,56,62,68,74].map(i=>land.tick+i).filter(t=>t<next);return ticks.reduce((sum,t)=>sum+trunk(t),0)/ticks.length}
+  // Whoever is unseated by a horse that stumbles, or thrown well ahead of his balance by a rail, may still lie on his neck then.
+  run.seek(land.tick+44);const flung=run.s[St.Weight]>.6||events.some(e=>e.type===Happens.Unseated&&e.tick===land.tick);hold(of('trunk half a second later'),later(),2,flung?80:35)
  })
  // Nobody is thrown about: no part of him goes faster than a body does, and none gets there with a jerk. A hand that
  // the rein catches may stop as short as in people/aids.test.ts, the trunk never does, and the head nods at the blow

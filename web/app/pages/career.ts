@@ -1,4 +1,4 @@
-import {say} from '../../../content/text'
+import {say,tr} from '../../../content/text'
 import {coat} from '../../../content/coats'
 import {opened} from '../../contest'
 import {careerPages} from '../../career-pages'
@@ -9,8 +9,10 @@ import {headOf} from '../../portraits'
 import {lookOf} from '../../wardrobe'
 import {persist,settings} from '../apply'
 import {page} from '../flow'
-import {colours,spoken,toast} from '../format'
+import {colours,entryName,spoken,toast} from '../format'
 import {doorFrame} from '../../interface/door'
+import {asNovice,lentAtFirst} from '../../interface/first-friday'
+import {giveBack,lend} from '../../interface/ladder-page'
 import {minutes,seconds} from '../../interface/names'
 import {previewArena} from '../preview'
 import {notify} from '../ride/hud'
@@ -28,7 +30,13 @@ export const career=careerPages({
  prime(c,h){app.lessonAt=-1;app.round=undefined;app.grandPrix=undefined;app.rehearsal=false;app.wide=false;app.planned=undefined;app.withGhost=false;app.course=known(c);app.horse=h;app.briefFrom='career'},
  arrive:(m,then)=>arrival(app.disk.career,m,then),board:then=>signed(app.disk.career,then),
  farewell:(h,then)=>farewell(app.disk.career,h,then),
- ride(c,fatigue,from){app.tiredFrom=fatigue;app.rideStart=from;begin()}
+ ride(c,fatigue,from){
+  app.tiredFrom=fatigue;app.rideStart=from
+  giveBack();if(asNovice(app.disk,app.cfg))settings()
+  const help=lentAtFirst(app.disk,app.cfg);if(help)lend(help,course=>course===app.course)
+  begin()
+  if(help)notify(spoken(tr`{jump} once in each stride. ${entryName(app.course,app.horse)} keeps to the line.`),6)
+ }
 })
 onScreen('career',{open:career.open,frame:doorFrame})
 onScreen('found',{frame:doorFrame})

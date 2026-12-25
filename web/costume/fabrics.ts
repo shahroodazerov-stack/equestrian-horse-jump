@@ -65,7 +65,7 @@ export const crook=`// Round the crook of the elbow the sleeve lies in rings: cl
 // Fine worsted. Seams, the front edge and topstitching are drawn from the
 // flat pattern, so they stay sharp at any distance.
 export function worsted(tone:T.Color,fit:Build,front:[number,number],plain=0,pipe?:T.Color,tailed=false){
- const look={rough:plain?.60:.82,sheen:plain?.24:.11,sheenRough:plain?.38:.55,sheenTone:pale(tone,.30),key:plain+(tailed?'t':'')}
+ const look={rough:plain?.60:.82,sheen:plain?.24:.11,fibres:.4,sheenRough:plain?.38:.55,sheenTone:pale(tone,.30),key:plain+(tailed?'t':'')}
  const s=new T.Vector3(...fit.shoulderR),c=Math.cos(-fit.fold),n=Math.sin(-fit.fold)
  const shoulder=new T.Vector2(s.x*n+s.y*c,s.z)
  return stuff(look,{tone0:{value:tone},pipe:{value:pipe??tone},piped:{value:pipe?1:0},joint:{value:shoulder},opening:{value:new T.Vector2(...front)},elbow:{value:fit.upper}},`
@@ -273,7 +273,7 @@ export function polished(tone:T.Color,finish:string){
 // the cloth and the dark of the folds. The rein in the hand goes with it: rubber on leather.
 export function supple(glove:T.Color,strap:T.Color,sheet:T.Texture){
  const {r,g,b}=glove,light=.3*r+.6*g+.1*b,thread=light>.16?new T.Color(r*.42,g*.42,b*.42):new T.Color(.21+r*.8,.205+g*.8,.195+b*.8)
- return stuff({rough:.62,sheen:.10,sheenRough:.5,sheenTone:pale(glove,.25)},{sheet:{value:sheet},tone0:{value:glove},tone1:{value:strap},tone2:{value:thread}},'uniform sampler2D sheet;uniform vec3 tone0,tone1,tone2;vec3 tl,cut_,sewn_;',`
+ return stuff({rough:.62,sheen:.10,fibres:.25,sheenRough:.5,sheenTone:pale(glove,.25)},{sheet:{value:sheet},tone0:{value:glove},tone1:{value:strap},tone2:{value:thread}},'uniform sampler2D sheet;uniform vec3 tone0,tone1,tone2;vec3 tl,cut_,sewn_;',`
   cut_=vec3(.5);sewn_=vec3(0.);
   if(trim.a>.5){tl=woven(${layer('leather')},at*16.).rgb;float edge=trim.r*.1,p_=max(fwidth(edge),1e-5),row_=smoothstep(.00035+p_,.0,abs(edge-.0021))*min(1.,.0008/p_),st=row_*smoothstep(.30,.42,abs(fract(at.x*330.)-.5));
    diffuseColor.rgb=tone1*(1.+.7*(tl.b-.5))*(1.-.35*row_)*(1.+.25*smoothstep(.0012,.0,edge));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.145,.125),.65*st);}

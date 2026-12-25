@@ -4,10 +4,12 @@
 // slides. Where it stops, it stops with its own last steps.
 import type {Course,P} from '../../../content/courses'
 import {St,stateSize} from '../../../content/ride-events'
+import {shows} from '../../nature/run-of'
 import {PoseBuffer} from '../../pose'
 import {Run} from '../../run'
 import {empty,type RideEvent} from '../../sim'
 import {bare} from '../../show/honour/march'
+import {led} from '../../show/way-out'
 const {sin,cos}=Math
 // The simulation knows no ground outside the boards of a ring. He walks where it has
 // some, and is seen where he belongs.
@@ -30,13 +32,13 @@ export class Walk{
   this.off=[from[0]-start[0],from[1]-start[1]]
   const run=this.run=new Run(wasm,{...bare(course),spawn:start,yaw},horse,0,0,0,undefined,{version,mount}),s=run.s,path:P[]=[]
   for(let q=-2;q<=48;q+=.5)path.push([start[0]+q*d[0],start[1]+q*d[1]])
-  run.follow=true;run.line=path
+  run.follow=true;run.line=path;shows(run,this.shown)
   // He is walking when he comes into the picture.
   for(let i=0;i<480;i++){this.ride(1,()=>{});s[1]=start[0];s[2]=start[1];s[3]=yaw}
   run.j=0;this.pose.previous.set(s)
  }
  private ride(gait:number,heard:(e:RideEvent)=>void){
-  const {run}=this,s=run.s,c=empty();c[6]=run.rec.help
+  const {run}=this,s=run.s,c=empty();c[6]=led(run.version,run.rec.help)
   if(s[0]%12===0&&s[5]!==gait)c[5]=s[5]<gait?1:gait?2:4
   this.pose.previous.set(s);run.step(c,heard)
  }

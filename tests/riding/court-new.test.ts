@@ -8,9 +8,9 @@ import {presetAids} from '../../web/interface/aids'
 import {Body,noPad} from '../../web/ride/body'
 import {Core} from '../../web/ride/core'
 import {court,helpInTest} from '../../web/ride/court'
-import {module29,rideTest} from '../../tools/riding/dressage'
+import {module31,rideTest} from '../../tools/riding/dressage'
 import {follows} from '../../tools/riding/follows'
-const wasm=module29()
+const wasm=module31()
 // One key at a time: out of the trot into a halt and on again, and from the trot into the walk.
 const ride=(set:'novice'|'club',press:(t:number,s:Float32Array)=>[string[],number])=>{
  const core=new Core(wasm,dressage('test','test'),{start:2}),s=core.state,body=new Body(),held=new Map<string,number>(),help=presetAids[set],gaits:number[]=[]
@@ -33,9 +33,10 @@ const stands=new Float32Array(200),packed=packAssists(presetAids.novice,court),r
 assert.deepEqual([rest.balance,rest.seat,rest.turn],[false,true,true]);stands[6]=2;assert.equal(helpInTest(packed,stands),packed);stands[6]=0
 assert.equal(helpInTest(packAssists(presetAids.guided,court),stands),packAssists(presetAids.guided,court))
 const got:Record<string,string>={}
-for(const [id,set,least] of [['test','novice',74],['event','novice',68],['test','club',62],['gp','novice',45]] as const){
- const all=[1,2,3].map(seed=>rideTest(wasm,id,follows(set,seed),{seed}));for(const r of all)assert.ok(r.done,`${id} with ${set}: he stands after ${r.lines.length} figures`)
- const mean=all.reduce((n,r)=>n+r.score,0)/3;got[id+' '+set]=mean.toFixed(1);assert.ok(mean>least,`${id} with ${set}: ${mean}`)
+// One ride of a short test is four points better or worse than the next, so that one is ridden ten times.
+for(const [id,set,least,times] of [['test','novice',74,10],['event','novice',68,3],['test','club',62,10],['gp','novice',45,3]] as const){
+ const all=Array.from({length:times},(_,k)=>k+1).map(seed=>rideTest(wasm,id,follows(set,seed),{seed}));for(const r of all)assert.ok(r.done,`${id} with ${set}: he stands after ${r.lines.length} figures`)
+ const mean=all.reduce((n,r)=>n+r.score,0)/times;got[id+' '+set]=mean.toFixed(1);assert.ok(mean>least,`${id} with ${set}: ${mean}`)
  if(id==='gp')for(const r of all)for(const l of r.lines.filter(l=>l.kind===8&&l.mark))assert.ok(l.metrics[2]!>.7,'All four changes: '+l.metrics[2])
 }
 console.log('Who does what the screen says:',JSON.stringify(got))

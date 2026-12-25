@@ -9,16 +9,17 @@ import type {Lane,Side} from '../plan'
 import type {Stand} from './place'
 import {circle,narrow,plain} from './round'
 const {hypot,max,abs}=Math
-// Metres from the way to the wings of a fence and to flowers that may stay, how round the
-// corners are, and the most fences that go: with fewer left it is no course any more. The
-// garden in a corner of the ring is planted and stays, whatever is smaller than it can go.
-const wings=2.1,pots=1.7,corner=12,most=6,garden=2.5
+// Metres from the way to the wings of a fence and to flowers that may stay, and how round the
+// corners are: a wider one passes a garden that the first one meets. Six fences may go, or half
+// of a long course: with fewer left it is no course any more. The garden in a corner of the ring
+// is planted and stays, whatever is smaller than it can go.
+const wings=2.1,pots=1.7,corners=[12,17],few=6,garden=2.5
 export type Emptied={course:Course,lane:Lane,gone:Gate[],stuff:Disc[]}
 const from=(g:Gate,p:P)=>{const x=p[0]-g.p[0]-g.d[0]*g.l/2,y=p[1]-g.p[1]-g.d[1]*g.l/2;return hypot(max(0,abs(x*g.d[0]+y*g.d[1])-g.l/2),max(0,abs(x*g.d[1]-y*g.d[0])-g.w/2-1.05))}
 const gap=(a:Disc,b:Disc)=>hypot(a.x-b.x,a.z-b.z)-a.r-b.r
 let kept:{c:Course,of:Map<Side,Emptied|undefined>}|undefined
-function open(c:Course,side:Side):Emptied|undefined{
- const base=plain((x,y)=>free(c,x,y),side,corner),spots=borderSpots(c),loose=things(c).filter(t=>t.r<garden)
+function open(c:Course,side:Side,corner:number):Emptied|undefined{
+ const most=max(few,c.g.filter(g=>g.k).length/2),base=plain((x,y)=>free(c,x,y),side,corner),spots=borderSpots(c),loose=things(c).filter(t=>t.r<garden)
  let way=Array.from({length:Math.ceil(base.whole)},(_,d)=>base.at(d).p),gone:Gate[]=[],stuff:Disc[]=[]
  // Whatever still pushes three horses off this track goes as well.
  for(let n=0;n<4;n++){
@@ -39,9 +40,15 @@ export function cleared(c:Course,e:Emptied,{at,yaw}:Stand):Emptied{
  const stuff=things(c).filter(t=>e.stuff.includes(t)||t.r<garden&&(on([t.x,-t.z],t.r)||spots.some(b=>hypot(t.x-b.x,t.z+b.v)<1.6)))
  return {...e,gone,stuff,course:without(c,gone,stuff)}
 }
+// And these as well: what stands before the lens on its tripod when the lap begins.
+export function also(c:Course,e:Emptied,more:readonly Gate[]):Emptied{
+ if(!more.length)return e
+ const gone=c.g.filter(g=>e.gone.includes(g)||more.includes(g)),spots=borderSpots(c).filter(b=>more.includes(b.g)),stuff=things(c).filter(t=>e.stuff.includes(t)||t.r<garden&&spots.some(b=>hypot(t.x-b.x,t.z+b.v)<1.6))
+ return {...e,gone,stuff,course:without(c,gone,stuff)}
+}
 // Asked for while the ring is loaded, and kept, as the way round between the fences is.
 export function emptied(c:Course,side:Side):Emptied|undefined{
  if(kept?.c!==c)kept={c,of:new Map()}
- if(!kept.of.has(side))kept.of.set(side,open(c,side))
+ if(!kept.of.has(side))kept.of.set(side,corners.reduce<Emptied|undefined>((had,r)=>had??open(c,side,r),undefined))
  return kept.of.get(side)
 }

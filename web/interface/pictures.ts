@@ -1,8 +1,14 @@
+import {hours} from '../../content/circuit'
+import type {Course} from '../../content/courses'
+import {conditionsOf,everFalls} from '../light/conditions'
 // Where the horse stands in the pictures of the places, as a share of their
 // width. A page takes the left of the window, so each picture is cut to what is
 // left with the horse in the middle: --hx in web/style.css.
-const at=[.72,.3,.33,.33,.32,.28,.33,.3,.28,.64,.38,.36,.38,.64,.34,.36,.36,.68,.64,.62,.66,.67,.64,.65,.36,.6,.62,.38,.66,.62,.62,.35]
+const at=[.72,.3,.33,.33,.32,.69,.33,.3,.28,.64,.38,.36,.38,.64,.34,.36,.36,.68,.64,.62,.66,.71,.64,.65,.36,.6,.62,.38,.66,.62,.62,.35]
 const others:Record<string,number>={night:.7,'../home-wide':.64,'land-autumn':.46,'land-blossom':.45,'land-jungle':.42,'land-lavender':.46}
+// Taken 2560 by 1080 with the pair in the right half. They need no closer look on the page that turns
+// from place to place.
+export const isWide=(name:string)=>['5','21'].includes(name)
 export const horseAt=(name:string)=>at[+name]??others[name]??.5
 // Where the pair stands in a picture that was taken after the finish.
 const paired=.74
@@ -10,6 +16,14 @@ const paired=.74
 // of it. What comes in behind it at the left lies under the shade: the same picture
 // once more, mirrored, so that no edge shows. It goes into black before a second horse
 // could be seen in it.
+// Every place has one photograph, and it was taken in one weather. The page of a ride in the rain, in
+// the evening or under floodlights shows the same one as it would have come out then. Doha was
+// taken at night, and Athens has a second one for it.
+export function airOf(c:Course){
+ const q=c.circuit;if(everFalls(conditionsOf(c)))return 'rainy'
+ if(!q||!hours(q.site).includes('day'))return ''
+ return q.floodlights?q.site?'floodlit':'':q.hour==='evening'?'late':''
+}
 export function groundOf(name:string,to=0,own?:string){
  if(own)return `<img class="ground" alt="" style="--hx:${paired}" src="${own}">`
  const src=`./venues/${name}.webp`,x=horseAt(name),by=Math.max(0,Math.min(.34,to-x))

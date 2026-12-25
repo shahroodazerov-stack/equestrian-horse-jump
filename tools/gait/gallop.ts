@@ -11,7 +11,7 @@ export type Row={v:number,poll:number,nose:number,carries:number,face:number,tip
 export type Where='flat'|'uphill'|'downhill'|'tired'
 const mean=(v:number[])=>v.reduce((x,y)=>x+y,0)/v.length,median=(v:number[])=>v.sort((x,y)=>x-y)[v.length>>1]
 export async function gallop({land=206,seed=1,rider='good' as const,most=8}={}){
- const run=ridden({rider,seed,land,version:27}),s=run.s,look=await seen(run,{style:0}),rows={} as Record<Where,Row[]>
+ const run=ridden({rider,seed,land,before:true,version:27}),s=run.s,look=await seen(run,{style:0}),rows={} as Record<Where,Row[]>
  const where=(t:number):Where|undefined=>{
   run.seek(t);const g=slope(run.course,s[1],s[2],s[3]);if(s[6]!==4||s[19]>=0||s[4]<9.5||s[St.Left]>=0&&s[St.Left]<3||Math.abs(s[32]*s[4]/9.81)>.25)return
   return s[St.Tank]<.50?g.up+g.down<.3?'tired':undefined:s[St.Tank]<.62?undefined:g.up>.5?'uphill':g.down>.5?'downhill':g.up+g.down<.1?'flat':undefined

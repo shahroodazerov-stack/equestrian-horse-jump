@@ -12,6 +12,7 @@ import type {Lens} from '../barn/stage'
 import {lay} from '../barn/rope'
 import {settle} from '../barn/settle'
 import {chin,thing} from '../barn/things'
+import {ring as field} from '../../arena/palais-form'
 import type {Hall} from './hall'
 import {burning,ends,glowOf,outAt,rowOf,stubborn,type Look} from './rules'
 
@@ -25,8 +26,9 @@ const feel={
  nose:1.50,                         // his middle from the thing when he touches it
  rope:1.42,eyes:1.64
 }
-export const from={x:-31.5,z:47}
-const bounds={x:[-37.2,29.5],z:[-51,54]}
+// In at the gate end, on the left, between the rails of the ring as the hall has it (web/arena/palais-form.ts).
+export const from={x:-15.6,z:49}
+const bounds={x:[1.6-field.x,field.x-1.6],z:[field.far+1.6,field.near-1.6]}
 export type Said='stops'|'pulled'|'goes'|'touch'|'seen'|'out'|'end'|'step'
 export type Walk=ReturnType<typeof walking>
 export function walking(h:Hall,o:{looks:Look[],patience:(l:Look)=>number,lively:number,collar?:string,say?:(what:Said,at:T.Vector3,look?:Look,pulled?:number)=>void}){
@@ -99,7 +101,11 @@ export function walking(h:Hall,o:{looks:Look[],patience:(l:Look)=>number,lively:
    const n=thing_,m=V(at.x+fx*1.25,1.42,at.z+fz*1.25).lerp(V(n.x,1.05,n.z),.36),far=mix(2.35,2.9,clip(hypot(n.x-m.x,n.z-m.z)/2.6))
    const f=V(m.x+lx*far+fx*.55*(1-s.close)-fx*.2*s.close,mix(1.56,1.36,s.close),m.z+lz*far+fz*.55*(1-s.close)-fz*.2*s.close);w.lerp(f,k);wt.lerp(m,k);fov=mix(58,46,k)
   }
-  lens.from.copy(w);lens.to.copy(wt);lens.fov=fov;lens.focus=mix(6,max(1.6,w.distanceTo(wt)),k);lens.open=mix(.006,.014,k)
+  // Where his nose is at the thing you bend down to it with him: you see the whiskers move and the breath on the paint.
+  const c=k*ease(s.close*1.15);if(c>.001&&s.look){
+   const n=thing_,y=clip(n.y+.22,.55,1.35);wt.lerp(p.set(mix(n.x,at.x+fx*1.5,.30),y,mix(n.z,at.z+fz*1.5,.30)),.88*c);w.lerp(q.set(n.x+lx*1.12-fx*.34,y+.30,n.z+lz*1.12-fz*.34),.86*c);fov=mix(fov,48,c)
+  }
+  lens.from.copy(w);lens.to.copy(wt);lens.fov=fov;lens.focus=mix(2.1,mix(max(1.6,w.distanceTo(wt)),w.distanceTo(wt),c),k);lens.open=mix(.0024,.014,k)
  }
  function tick(dt:number,hd:Hand,still:boolean){
   s.t+=dt;s.since+=dt;s.blew+=dt;s.sincePast+=dt
@@ -155,13 +161,13 @@ export function walking(h:Hall,o:{looks:Look[],patience:(l:Look)=>number,lively:
   const cam=(x:number,y:number,z:number)=>V(x,y,z).applyQuaternion(camera.quaternion),k=ease(s.film)
   const at0=fist(camera);palm.copy(lens.from).add(cam(mix(at0[0],.06,k),mix(at0[1],-.30,k)+.006*sin(s.sway*2),mix(at0[2],-.62,k)))
   const far=ring.distanceTo(palm),long=mix(feel.rope,2.1,k);if(far>long)palm.addScaledVector(p.subVectors(ring,palm).normalize(),min(.22,far-long))
-  const to=p.subVectors(ring,palm).normalize(),thumb=V(0,.92,0).addScaledVector(to,.50+.4*s.tight).normalize(),fingers=cam(-.13,.30,-.44).normalize().addScaledVector(thumb,.36).normalize();thumb.addScaledVector(fingers,-thumb.dot(fingers)).normalize()
-  basis.makeBasis(fingers,thumb,q.crossVectors(fingers,thumb));hand.matrix.copy(basis).setPosition(palm);const spare_=hands.lay(s.t,s.tight,0,s.sway)
+  hands.turn(ring,palm,s.tight)
+  const spare_=hands.lay(s.t,s.tight,0,s.sway)
   const at=(x:number,y:number,z:number)=>V(x,y,z).applyMatrix4(hand.matrix)
   const pull=p.subVectors(at(.004,.05,-.006),ring).normalize().multiplyScalar(.35+s.tight).add(V(0,-.8*(1-s.tight),0)).normalize();turn.setFromUnitVectors(V(0,-1,0),pull)
   snap.matrix.compose(ring.clone().addScaledVector(pull,.014),turn,V(1,1,1));snap.matrixWorldNeedsUpdate=true
   const swing=hands.swing(s.t,ring,palm)
-  const start=ring.clone().addScaledVector(pull,.014+.088),d=start.distanceTo(palm);rope.set(start,at(.004,.056,-.006),at(.004,-.030,-.006),d*mix(1.12,1.002,ease(s.tight)),swing.add(V(.05,0,.02)),spare_)
+  const start=ring.clone().addScaledVector(pull,.014+.088),d=start.distanceTo(palm);rope.set(start,at(.004,.056,-.006),at(.004,-.030,-.006),d*mix(1.06,1.002,ease(s.tight)),swing.add(V(.05,0,.02)),spare_)
  }
  return {
   state:s,lens,met,way,get tight(){return s.tight},noseAt,

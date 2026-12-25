@@ -63,7 +63,7 @@ export const biomes:Record<string,Biome>={
   water:{deep:0x1c4a48,shallow:0x679683,clear:.8,rush:.25},
   woods:{...none,olive:['cherry0','cherry1','cherry2'],pine:['pine2','spruce5'],cypress:['spruce6'],palm:['bamboo0','spruce4!'],scrub:['hazel1','azalea1','hazel0','azalea0']},wood:[.46,.36,.38],
   dense:{near:.52,inside:.22,hills:.55,clear:12,shrubs:.10,size:9.5,mix:[.62,.22,.16]},
-  herbs:[['petals',.70,1.5,.78],['green',.17,.95,0],['meadow',.15,.95,0],['fern',.16,.8,.85],['wild',.08,.9,.4]],
+  herbs:[['petals',.70,1.5,.78],['green',.17,.95,0],['meadow',.15,.95,0],['fern',.26,.92,.85],['fronds',.15,.74,.85],['wild',.08,.9,.4]],
   canvas:0x8a3346,
   blade:{tall:.95,cover:.95,base:[.105,.165,.036],ripe:[.17,.19,.07]},drift:'petals',mist:.35,village:'minka',style:'setagaya',stones:.8,span:'red',rows:{kind:'olive',gap:10.5,off:13.4,share:.66,size:9.5}},
  lavender:{...landLight('lavender'),horizon:'vivaro',murk:2.2,view:[157,60,.35],
