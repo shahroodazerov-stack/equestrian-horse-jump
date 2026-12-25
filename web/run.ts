@@ -326,7 +326,7 @@ export class Run{
   if(this.bare&&!judge)return
   // The poles and the ground answer to where the feet are now.
   this.rails.step(s);this.ground.step(s);this.water.step(s);this.brush.step(s)
-  plantStep(this.plant,mask,s[15],s[3]-heading)
+  plantStep(this.plant,mask,s[15],s[3]-heading,s)
   this.advance=(s[1]-x)*Math.sin(s[3])+(s[2]-v)*Math.cos(s[3])
   this.travel+=this.advance
   trackSight(this.sight,aim(this.course,s))

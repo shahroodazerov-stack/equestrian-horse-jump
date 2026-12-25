@@ -46,6 +46,8 @@ import {stands} from './venue/stands'
 import {landscape} from './venue/surroundings'
 import {margin} from './verge'
 import {type Parts,whole} from './view/parts'
+import {later} from './view/second'
+import {groundOf,paintGround} from './soil-paint'
 export {water,wet} from './impacts'
 export {obstacle} from './venue/fence'
 export {illumination} from './venue/illumination'
@@ -62,6 +64,9 @@ export function* venueInParts(sc:T.Scene,asked:Course,performanceMode=false,cine
  const photo=photographed(c),lit=!!photo&&!c.night
  castLight(lit)
  const home=c.home?homeland(sc,c,performanceMode,photo):undefined
+ const light=illumination(c)
+ // The ground of the ring is painted by the second core while this one builds everything else.
+ const jumped=c.mode===0||c.mode===3,ask=jumped&&(home||!c.land)?groundOf(ring,performanceMode,light.sun):undefined,ground=ask&&later('ground',ask)
  const enter=home?home.enter:c.mode===0||c.mode===3?inGate(sc,ring,performanceMode):()=>{}
  const {sky,updateGround,grove,court,wild,open,crowns}=home?{...home,wild:undefined,open:undefined}:yield* landscape(sc,ring,performanceMode,photo)
  yield
@@ -104,17 +109,17 @@ export function* venueInParts(sc:T.Scene,asked:Course,performanceMode=false,cine
  // public is seated once, and no groom may stand where the next line goes.
  if(moves)roster.length=seated
  const beds={step:(t:number)=>{steady?.step(t);planted?.step(t);colours?.step(t)},select(camera:T.PerspectiveCamera,height:number){steady?.select(camera,height);planted?.select(camera,height);wild?.select(camera);closeTrees(sc,camera,performanceMode?0:cinematic?36:24,cinematic?26:12);home?.select(camera)}}
- const light=illumination(c)
  sc.userData.punch=c.mode===2?undefined:c.night?[.3,.012]:[.5,.03]
  // Fixed casters are already in the full court projection. The light
  // travelling with the horse still handles the moving pair.
  if(c.mode===1)for(const root of sc.children)if(root.userData.gallerySeats||root.userData.courtCaster)
   root.traverse(o=>{if(o instanceof T.Mesh)o.castShadow=false})
- const bed=border||home||c.mode===1?yield* ringSoil(sc,ring,performanceMode,light.sun,moves?c:undefined):undefined,grass=bed?.turf
+ const bed=border||home||c.mode===1?yield* ringSoil(sc,ring,performanceMode,light.sun,moves?c:undefined,ground&&(()=>ground.or(()=>paintGround(ask!)))):undefined,grass=bed?.turf
  yield
  const measured=lit&&photo?lightVenue(sc,c,photo,performanceMode,cinematic):undefined
  const {main,sun}=venueLight(sc,c,{measured,light,sand:!!court,low:performanceMode,rich:cinematic,fords:obs,finish:()=>open?.finish()})
  home?.lit()
+ yield
  const waves=c.mode===2?wakes():undefined
  const fragments=new T.InstancedMesh(new T.IcosahedronGeometry(.014,0),new T.MeshLambertMaterial(),360)
  fragments.count=0;fragments.frustumCulled=false;sc.add(fragments)
@@ -141,6 +146,7 @@ export function* venueInParts(sc:T.Scene,asked:Course,performanceMode=false,cine
  const reply=home?()=>{}:answers(sc,c,{press:lenses.map(p=>({x:p.x,y:p.y+1.52,z:p.z})),crowd:seats.filter((_,i)=>i%Math.max(1,Math.round(seats.length/260))===0).map(p=>({x:p.x,y:p.y+.95,z:p.z})),night:c.night,low:performanceMode,open:!c.night&&!['hall','glass'].includes(stops[c.circuit?.site??0].scene),light:(sc.userData.white as number|undefined)??1,late:c.circuit?.hour==='evening'})
  yield
  const people=crowd(sc,roster.splice(0),c,performanceMode,c.night||light.soft?undefined:light.sun)
+ yield
  let level=0,peopleFrame=-Infinity,treeFrame=-Infinity
  function load(pressure:number){
   level=pressure
@@ -174,7 +180,7 @@ export function* venueInParts(sc:T.Scene,asked:Course,performanceMode=false,cine
   for(const o of obs){const d=camera.position.distanceTo(o.local.position);if(c.mode===2&&d<235)o.local.visible=true;o.range?.(d,focal)}
   gathered?.(camera.position)
  }
- const added=parts({scene:sc,course:c,low:performanceMode,rich:cinematic,sun:main})
+ const added=yield* parts({scene:sc,course:c,low:performanceMode,rich:cinematic,sun:main})
  // Another course in the same ring. False when it needs a place of its own.
  function change(next:Course){
   if(!moves||home?.stale()||!fitsIn(ring,next))return false

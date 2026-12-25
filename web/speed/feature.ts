@@ -14,7 +14,7 @@ import {summary,type Cell} from './sums'
 import {autoStep} from '../view/auto'
 import './speed.css'
 
-const seconds=9,warmUp=1.5
+const seconds=9,warmUp=1.5,apart=3
 const presets=[[1,'Performance'],[2,'Balanced'],[3,'Cinematic']] as const
 const ring=(site:number,name:string,night=false,evening=false):[string,Course]=>[stops[site].city+', '+name,visit(coursesAt(site)[0],site,0,stops[site].sand,night,evening)]
 // Paris first, where the Grand Prix is. Then one of each kind: open stadium, old city park, hall, floodlights, and two
@@ -54,10 +54,12 @@ async function ride(place:string,course:Course,quality:number,preset:string):Pro
  app.view.draw=(...of)=>{
   info.reset();const at=performance.now()
   try{return own(...of)}finally{
-   cell.cpu.push(performance.now()-at)
+   if(!app.view.card.apart)cell.cpu.push(performance.now()-at)
    cell.calls=Math.max(cell.calls,info.render.calls);cell.triangles=Math.max(cell.triangles,info.render.triangles)
   }
  }
+ // Whole pictures first. The last seconds take them apart, which costs a little itself.
+ const {card}=app.view,{r}=app.view;card.forget()
  try{
   let begun=await frame(),last=begun,asked=0
   for(;;){
@@ -71,11 +73,17 @@ async function ride(place:string,course:Course,quality:number,preset:string):Pro
    if(app.startWait||app.presentation||app.grace){last=now;continue}
    // Guided: the horse needs one word to set off, then it goes on its own.
    if(app.run.s[4]<2&&now-asked>700){asked=now;perform('up')}
-   if(now-begun>warmUp*1000)cell.intervals.push(now-last)
+   if(now-begun>warmUp*1000&&!card.apart)cell.intervals.push(now-last)
    last=now
-   if(now-begun>(warmUp+seconds)*1000)break
+   if(now-begun>(warmUp+seconds)*1000){
+    if(card.apart||!card.works)break
+    cell.card=card.ms;begun+=apart*1000
+    card.apart={targets:r as never,name:()=>{const t=r.getRenderTarget();return t?(t.texture.name?t.texture.name+' ':'')+t.width+' × '+t.height:'screen'}}
+   }
   }
- }finally{app.view.draw=own;info.autoReset=true}
+ }finally{app.view.draw=own;info.autoReset=true;card.apart=undefined}
+ const middle=(l:number[])=>[...l].sort((a,b)=>a-b)[l.length>>1]
+ cell.steps=[...card.steps].filter(([,l])=>l.length>2).map(([k,l])=>[k,middle(l)]);card.forget()
  cell.textures=info.memory.textures;cell.geometries=info.memory.geometries
  return cell
 }

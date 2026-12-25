@@ -12,5 +12,7 @@ onCoat(({entry:e})=>(e as typeof entry).horse==='Bilberry'?own:undefined)
 assert.equal(coatFor({entry}),own);assert.equal(coatFor({entry:{...entry,horse:'Rook'}}),undefined);assert.equal(coatFor(schooling),undefined);assert.equal(coatFor(undefined),undefined)
 const model=await mare(true)
 const room=builds.map(b=>{let skin:Mesh|undefined;model.traverse(o=>{if(o instanceof Mesh&&o.name==='Thalia')skin=o});return besideNeck(shaped(skin!.geometry,b))*1000})
-assert.equal(room[0],0,'the standard neck moves nothing');assert(room[4]>30&&room[4]<70,'the stoutest neck: '+room[4]);assert(room.every(v=>v>=0&&v<70))
+// The head of the standard horse is bent to the mean of living ones since (head-mean.ts), and his cheek stands 1.7 mm further out
+// beside the rein. The neck itself is the one it was.
+assert(room[0]<2.5,'the standard neck moves the rein by '+room[0]);assert(room[4]>30&&room[4]<70,'the stoutest neck: '+room[4]);assert(room.every(v=>v>=0&&v<70))
 console.log('Own coats reach the ring. Room for the rein: '+room.map(v=>v.toFixed(0)).join(', ')+' mm')
