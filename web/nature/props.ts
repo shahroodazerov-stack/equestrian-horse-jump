@@ -81,7 +81,7 @@ export function drawProps(root:T.Object3D,low:boolean,held=false){
  o.userData.select=(from:T.Vector3)=>{
   if(last.distanceToSquared(from)<.16)return
   last.copy(from);let left=most;for(const p of pieces){p.d=Math.hypot(p.x-from.x,p.y-from.y,p.z-from.z);const on=p.d<Math.min(low?90:170,p.r*(low?170:300)*(p.on?1.05:1));if(on!==p.on)o.setVisibleAt(p.id,p.on=on);if(on)left-=p.f.few}
-  pieces.sort((a,b)=>a.d-b.d);for(const p of pieces){const near=!low&&p.on&&p.d<Math.min(20,3+p.r*18)*(p.near?1.08:1)&&left>=p.f.more;if(near)left-=p.f.more;if(near!==p.near)o.setGeometryIdAt(p.id,(p.near=near)?p.f.near:p.f.far)}
+  pieces.sort((a,b)=>a.d-b.d);for(const p of pieces){const near=!low&&p.on&&p.d<Math.min(24,5+p.r*24)*(p.near?1.08:1)&&left>=p.f.more;if(near)left-=p.f.more;if(near!==p.near)o.setGeometryIdAt(p.id,(p.near=near)?p.f.near:p.f.far)}
  }
  root.add(o);return o
 }

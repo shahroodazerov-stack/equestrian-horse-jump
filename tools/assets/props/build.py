@@ -298,6 +298,12 @@ def pattern(cell):
  l,x,y,w=cells[cell];return (colour[l,int(y):int(y+w),int(x):int(x+w),:3]**2.2).mean((0,1))
 def mean(m):
  l,x,y=m.L.astype(int),np.clip((m.U[:,0]*S).astype(int),0,S-1),np.clip((m.U[:,1]*S).astype(int),0,S-1);return ((colour[l,y,x,:3]**2.2)*m.C).mean(0)
+def headed(m):
+ # The scan is an open cask. One that is stored has a head of boards at both ends, a thumb's breadth inside the rim.
+ P=m.P;z0,z1=P[:,2].min(),P[:,2].max();h=z1-z0;q=np.hypot(P[:,0],P[:,1]);o=m.copy();n=np.linspace(0,tau,25);wood=np.clip(mean(m)*1.2/pattern('boards'),.02,3.9)
+ for v,up in((.955,1),(.045,-1)):
+  R=float(np.quantile(q[np.abs(P[:,2]-z0-h*v)<h*.05],.96))*.975;e=skin([[(r_*math.cos(a),r_*math.sin(a)*up,z0+h*v) for a in n] for r_ in(R,R*.93,.001)],[[(.5+r_*math.cos(a),.5+r_*math.sin(a)) for a in n] for r_ in(.46,.43,.0)],'boards',tint=wood);e.N[:]=(0,0,up);e.C[:25]*=.45;o.add(e)
+ return o
 def coopered(m):
  # A cask from afar: closed staves and six hoops. Cut down as a scan it opens like a birdcage.
  P=m.P;z0,z1=P[:,2].min(),P[:,2].max();h=z1-z0;q=np.hypot(P[:,0],P[:,1]);f=lambda t:float(np.quantile(q[np.abs(P[:,2]-z0-h*t)<h*.06],.96));t=[.02,.17,.34,.5,.66,.83,.98];R=[f(v)*.985 for v in t];wood=np.clip(mean(m)*1.05/pattern('boards'),.02,3.9)
@@ -457,7 +463,7 @@ def simple(name,near,far_,cell,only=None,**k):return lambda far:scan(name,far_ i
 def goods(far):return scan('wooden_lantern_01',180 if far else 1700,lambda m:('flat',dict(cell='flat',tint=(.05,.055,.055))) if 'glass' in m else 'lantern')
 things={
  'table':lambda far:scan('wooden_picnic_table',300 if far else 2600,lambda m:'table' if m.endswith('_table_table') else 'table2'),
- 'stool':simple('folding_wooden_stool',850,150,'stool'),'cask':lambda far:(coopered if far else M.copy)(scan('wine_barrel_01',2000,'cask')),'cask-lying':lambda far:(coopered if far else M.copy)(scan('wine_barrel_01',2000,'cask')).at(z=-.4355).at(tip=math.pi/2,turn=math.pi/2),
+ 'stool':simple('folding_wooden_stool',850,150,'stool'),'cask':lambda far:(coopered if far else headed)(scan('wine_barrel_01',2000,'cask')),'cask-lying':lambda far:(coopered if far else headed)(scan('wine_barrel_01',2000,'cask')).at(z=-.4355).at(tip=math.pi/2,turn=math.pi/2),
  'churn':turned_far('metal_jug',1300,'churn',n=12,k=11,size=2.1),'pail':turned_far('wooden_bucket_01',1300,'pail',k=4,deep=.7),'tub':turned_far('wooden_bucket_02',1500,'tub',n=12,k=5,deep=.7),'chest':simple('wooden_crate_01',1300,140,'chest','_01_lid|_01_latch|wooden_crate_01'),
  'can':simple('watering_can_metal_01',1200,170,'can',size=1.5),'pannier':simple('wicker_basket_02',2200,320,'pannier',size=2.),'basket':lambda far:basket(far).at(scale=(1.25,1.25,1.75)),'lantern':goods,'steps':simple('wooden_ladder',1700,220,'ladder'),
  'stump':stump_axe,'axe':simple('wooden_axe',900,80,'axe',size=1.25),'fallen':simple('dead_tree_trunk_02',2800,320,'fallen'),'boulder':simple('boulder_01',1900,220,'boulder'),'pot':turned_far('planter_pot_clay',700,'pot',k=6,deep=.3,size=1.6),'vase':turned_far('antique_ceramic_vase_01',1100,'vase',k=9,deep=.1),
