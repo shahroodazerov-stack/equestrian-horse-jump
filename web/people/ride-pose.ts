@@ -24,6 +24,7 @@ import {early,flightBefore,fromBehind,habits,leadOf,landingWave} from './ride-be
 import type {Looking} from './ride-look'
 import {answerOf} from './ride-aids'
 import {bearingOf,bearsOf} from './ride-state'
+import {standing} from './ride-light'
 import {bell} from '../horse/reactions'
 import {blank as unmoved,endOf,faceAt} from './ride-face'
 import {patAt} from './ride-pat'
@@ -182,11 +183,14 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   const aid=dress||fall||salute||stands?undefined:look.rider?.aids
   // The same gait as the horse shows, or he posts to the trot of a horse that has struck off.
   const pace=way as Going|undefined,gait=revision<25?gaits(speed):gaitsOf(s,revision,pace?.asked,pace?.stop,pace?.ran)
-  const crouch=xc&&revision>=25?gait.gallop:0,sit=seatOf({mode,phase,gaits:gait,active,carriage:revision<25?carriage:carriage*gait.canter,race:crouch,loaded:loadBlend,pitch,rocking,bob,sway,air,arc,since,
+  // How far he stands in the irons between the fences: ride-light.ts.
+  const light=revision>=26&&!dress&&!xc&&!salute&&!fall&&!stands?standing(s,aid,bearsOf(s,1,told?.events),who,bend):undefined
+  const crouch=xc&&revision>=25?gait.gallop:0,sit=seatOf({light,mode,phase,gaits:gait,active,carriage:revision<25?carriage:carriage*gait.canter,race:crouch,loaded:loadBlend,pitch,rocking,bob,sway,air,arc,since,
    ready:air?prepared:Math.min(s[36],prepared),size:revision<22?clip((s[43]-.79)/.15):clip((s[43]-.62)/.2),deep:form.deep,long:form.long,fold:aid&&(air||since<1)?aid.fold/.83:undefined})
   // ---- Seat ---------------------------------------------------------------------
   // What the player sees of it: ride-behind.ts. Of what he looks at: ride-look.ts.
   const told_=look.rider,sight=told_??{head:0,chest:0,hips:0}
+  person.root.userData.stands=light?.up??0
   const behind=fromBehind({t:s[0]/120,who,phase,gaits:gait,active:active*(1-letGo),loaded:loadBlend,carriage,lead:s[8],changed:way?.changed,field:xc,own:!!aid})
   const wave_=landingWave(since,flightBefore(told?.events,s[0]),bend+.3*leadOf(s[8],way?.changed)*carriage,who),down=air?1-ramp(arc,0,.2):1
   for(const k in wave_)wave_[k as keyof typeof wave_]*=down*(dress?.3:1)
