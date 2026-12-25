@@ -53,6 +53,8 @@ body:not(.pad) .before i.p,body.pad .before i.k{display:none}
  .before>header{display:block}
  .before dl{margin-top:1rem;justify-content:start;font-size:1.1rem}
  .before dl div{display:flex;gap:.5em}
+ /* Three facts stand below each other, two fit beside each other. */
+ .before dl:has(div:nth-child(3)){grid-template-columns:auto;gap:.45rem}
  .before .bar{display:block}
  .before .actions{display:grid;justify-items:start}
  .before .bar .secondary{min-height:2.5rem}
