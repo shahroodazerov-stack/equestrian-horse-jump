@@ -22,8 +22,9 @@ import type {Line} from './strap'
 import {owed} from './clock'
 import {aim} from './clock-page'
 
-export type Leader={name:string,time:number,own?:boolean,faults?:number}
-type Chase={leader:Leader,posts:Post[],at:number[],mine?:Ride}
+export type Leader={name:string,time:number,faults?:number,own?:boolean}
+// `other` is the ride that the gap is taken to: your own best one, or that of whoever rides beside you.
+type Chase={leader:Leader,posts:Post[],at:number[],other?:Ride,mine?:boolean}
 let chase:Chase|undefined,gap:{by:number,until:number,clock?:boolean}|undefined,taken=-1,faults=0,next:{line:Line,until:number,who:{name:string,faults:number,level:boolean}}|undefined
 
 function leaderNow():Leader|undefined{
@@ -65,10 +66,11 @@ export function openGap(run:Run){
  if(run.replaying||run.judge||app.lessonAt>=0)return
  const leader=leaderNow()
  const guest=guestIn(run.course)
- // Against the clock the name to beat stands there first, and the gap is the one to his own best round.
- if(leader&&clocked()){
-  const mine=app.ghost?.record
-  chase={leader,posts:mine?splitsIn(mine):splitsOf(run.course,leader),at:gatesOf(run.course).slice(1).map(q=>q.gate),...(mine?{mine}:{})};return
+ // Against the clock it is the one who rides beside you.
+ if(clocked()){
+  const other=app.ghost?.record,mine=!!other&&!guest;if(!leader&&!other)return
+  const to:Leader=leader??{name:'',time:0}
+  chase={leader:to,posts:other?splitsIn(other):splitsOf(run.course,to),at:gatesOf(run.course).slice(1).map(q=>q.gate),...(other?{other,mine}:{})};return
  }
  // Against one guest at home the gap is shown at each fence after the first.
  if(leader&&guest)chase={leader,posts:guest.ride?splitsIn(guest.ride):splitsOf(run.course,leader),at:gatesOf(run.course).slice(1,-1).map(q=>q.gate)}
@@ -90,7 +92,7 @@ export function hearGap(e:RideEvent,run:Run,now=performance.now()){
  }
  if(e.type===Happens.Landing&&taken>=0&&chase.at.includes(e.index)){
   const his=chase.posts.find(q=>q.gate===e.index)
-  if(his&&clocked())gap={by:Math.round((taken+owed(run.rec.events,e.index)-his.at-(chase.mine?owed(chase.mine.events,e.index):0))*100)/100,until:now+3000}
+  if(his&&clocked())gap={by:Math.round((taken+owed(run.rec.events,e.index)-his.at-(chase.other?owed(chase.other.events,e.index):0))*100)/100,until:now+3000}
   // A rail more than the leader has, and the time decides nothing.
   else if(his&&run.s[27]===(chase.leader.faults??0))gap={by:Math.round((taken-his.at)*100)/100,until:now+3000}
   taken=-1

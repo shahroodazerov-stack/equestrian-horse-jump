@@ -50,6 +50,8 @@ export const lines:((v:View)=>Line)[]=[
   v.next===2&&v.landed<2.6?tr`Your first jump.`:
   v.strides<4?'':
   v.next===1&&v.in<2&&!v.fell?tr`Canter, three beats.`:!v.legs?'':
+  // On the way to the next fence there is time to hear what it is all for.
+  v.landed>=4&&v.landed<8.5&&v.idle<2.2&&v.next<4&&v.next>1?v.next===2?tr`In Paris they count the same three beats.`:tr`A glass roof, and the whole stand goes quiet.`:
   // From the second fence on she only speaks when nothing comes any more.
   v.next>1&&v.beats>=3?v.idle>2.2?tr`{jump} Again, once a stride.`:'':
   v.beats>=3?v.idle>1.4?tr`{jump} Again, once a stride.`:tr`That was the beat.`:v.missed?between_():tr`{jump} Legs, on every third beat.`,

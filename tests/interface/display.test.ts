@@ -14,7 +14,7 @@ const fresh=(o:Partial<Settings>={}):Settings=>({...defaults,...o})
 // A save from before has none of the new fields.
 const old=(o:object)=>{const {showStrap,showNext,showGap,showNumber,showMap,showWord,...was}=defaults;return {...defaults,...was,...o} as Settings}
 assert.ok(parts.every(k=>shows(k,old({hud:0}))));assert.ok(mapOn(0,old({hud:0}))&&mapOn(2,old({hud:0}))&&mapOn(3,old({hud:0})),'The course stands in the corner in a ring too')
-assert.ok(!mapOn(1,old({hud:0})),'A dressage test has no course')
+assert.ok(mapOn(1,old({hud:0})),'A dressage test has the plan of its ring')
 assert.ok(!mapOn(2,old({hud:0,map:false}))&&!mapOn(0,old({hud:0,showMap:0})),'Who had no plan gets no map')
 assert.deepEqual(parts.filter(k=>shows(k,old({hud:1}))),['strap','number','word'])
 assert.deepEqual(parts.filter(k=>shows(k,old({hud:2}))),[])
