@@ -106,8 +106,8 @@ export const stumble=Object.assign((events:readonly Blow[]|undefined,tick:number
  const t=b.age/trip,u=t<.3?t/.3:1-(t-.3)/.7
  return clip(.5+.5*(b.e.value??0))*u*u*(3-2*u)
 },{side:(events:readonly Blow[]|undefined,tick:number)=>{if(events)for(let i=events.length-1;i>=0;i--){const e=events[i];if(e.type===25&&e.tick<=tick)return (e.limb??-1)<0?0:e.limb!<2?-1:1}return 0}})
-// How much he doubts the fence before him, 0 to 1.
-export const doubts=(s:Float32Array)=>s[19]<0?clip(((s[told.wavers]??0)-.2)/.6):0
+// How much he doubts the fence before him, 0 to 1. Once he stands it is over.
+export const doubts=(s:Float32Array)=>s[19]<0?clip(((s[told.wavers]??0)-.2)/.6)*clip((s[4]-.8)/1.6):0
 // He stands: his breath goes in and out, and every six or seven seconds he takes his weight from one side to the other. From -1 to 1.
 const lot=(n:number)=>{const q=sin(n*127.1+3.7)*43758.5453;return q-Math.floor(q)}
 export function halted(t:number){
