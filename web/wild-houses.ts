@@ -12,7 +12,8 @@ let sheets:[T.DataArrayTexture,T.DataArrayTexture]|undefined,going:Promise<void>
 let cut:[T.Texture,T.Texture]|undefined
 export const loadHouses=()=>going??=Promise.all([twelve('wild/homes'),...(['yew','leaf'].map(n=>picture('trees/near/hedge-'+n,{up:false,repeat:true})))] as const).then(([p,a,b])=>{sheets=p as typeof sheets;cut=[a as T.Texture,b as T.Texture]}).catch(e=>{going=undefined;throw e})
 
-export const L={planks:0,boards:1,black:2,plaster:3,stone:4,stucco:5,rubble:6,thatch:7,tile:8,shingle:9,slats:10,siding:11,glass:12,paper:13,bloom:14,plain:15,hedge:16,wicker:17,cut:18,shoot:19,spray:20,hay:21,timber:22}
+// 20 to 29 belong to the carver's materials, see H in nature/crafted.ts.
+export const L={planks:0,boards:1,black:2,plaster:3,stone:4,stucco:5,rubble:6,thatch:7,tile:8,shingle:9,slats:10,siding:11,glass:12,paper:13,bloom:14,plain:15,hedge:16,wicker:17,cut:18,shoot:19,spray:30,hay:31,timber:32,plume:33}
 export type C=readonly [number,number,number]
 export type P=[number,number,number]
 const R=Math.PI/180
@@ -343,20 +344,20 @@ export function houseMaterial(warm:number){
     float kind_=plantOf(tint),n_=kind_<.5?9.:kind_<1.5?5.:3.,side=sign(u.x),x=abs(u.x),y=u.y,reach_=min(1.,.35+y*4.)*(1.-.60*y*y*y),v=(y-x*(kind_<.5?.42:.30))*n_+(side>0.?.5:0.),f=abs(fract(v)-.5),t_=clamp(x/reach_,0.,1.);
     float wide_=kind_<.5?.27*(1.-.6*t_*t_):.47*sin(3.1416*pow(t_,.8));if(x>.05*(1.-y*.6)&&(x>reach_||f>wide_||v<0.))discard;
     float r1=h2(vec2(floor(v),side+mat_.x*.01+floor(at3.x*13.)+floor(at3.z*17.)*7.));diffuseColor.rgb=tint*(.62+.75*r1)*(.70+.55*y)*(kind_>1.5?vec3(.80,.72,.62):vec3(1.35,1.22,.90));bump_=vec3(0.,0.,1.);crev_=.55+.45*y;gloss_=.97;
-   }else if(l==20){
+   }else if(l==30){
     // The end of a spruce branch: twigs in two ranks along a stem, each a brush of needles, paler where this year grew.
     float side=sign(u.x),x=abs(u.x),y=u.y,near_=1.-smoothstep(7.,16.,d),reach_=min(1.,.30+2.3*y)*pow(max(0.,1.-y),.72)*1.35,v=(y-x*.40)*8.+(side>0.?.5:0.),f=abs(fract(v)-.5),t_=clamp(x/max(reach_,.02),0.,1.);
     float brush_=abs(fract(x*31.+fract(v)*3.)-.5)*2.,wide_=mix(.40,.30+.22*brush_,near_)*(1.-.45*t_*t_)+.35*smoothstep(18.,40.,d);if(x>.075*(1.-y*.5)&&(x>reach_||f>wide_||v<0.))discard;
     float r1=h2(vec2(floor(v)+floor(at3.y*9.)*3.,side+floor(at3.x*7.)+floor(at3.z*7.)*5.)),tip_=max(smoothstep(.55,1.,t_),smoothstep(.80,1.,y));
     diffuseColor.rgb=tint*(.70+.55*r1)*(.62+.50*y+.18*brush_*near_)*mix(vec3(1.),vec3(1.55,1.38,.95),tip_*.75);bump_=vec3((fract(v)-.5)*.9*near_,0.,1.);crev_=.45+.55*smoothstep(0.,.5,y);gloss_=.97;
-   }else if(l==21){
+   }else if(l==31){
     // Loose hay: strands laid every way, heap over heap, and the dark between them.
     vec2 q=u/.95;float a=(noise(u*1.9+own*5.)-.5)*2.6;vec2 q1=mat2(cos(a),-sin(a),sin(a),cos(a))*q,q2=mat2(.42,-.91,.91,.42)*q*1.17+.37;vec2 dx=dFdx(q),dy=dFdy(q);
     vec4 c1=textureGrad(sheet,vec3(q1,7.),dx,dy),c2=textureGrad(sheet,vec3(q2,7.),dx,dy);vec3 n1=textureGrad(slopes,vec3(q1,7.),dx,dy).xyz,n2=textureGrad(slopes,vec3(q2,7.),dx,dy).xyz;
     float b1=dot(c1.rgb,vec3(.4)),b2=dot(c2.rgb,vec3(.4)),over=smoothstep(-.09,.09,b1-b2+(noise(u*5.3+7.)-.5)*.42);vec3 c=mix(c2.rgb,c1.rgb,over)/mean_[7],n=mix(n2,n1,over);
     float big=noise(u*1.3+own*9.)*.55+noise(u*4.7)*.45,fine=noise(vec2(u.x*37.+u.y*11.,u.y*6.));diffuseColor.rgb=tint*pow(max(c,vec3(.05)),vec3(1.25))*(.62+.62*big)*(.86+.28*fine)*mix(vec3(1.),vec3(.86,1.03,.80),smoothstep(.55,.8,noise(u*2.3+3.)));
     bump_=vec3((n.xy*2.-1.)*1.25,1.);crev_=mix(.45,1.,n.z);gloss_=.95;
-   }else if(l==22){
+   }else if(l==32){
     // One piece of wood, not a wall of boards: fibres and streaks along it, knots that the grain flows round, checks that
     // opened as it dried and silver where the weather has been longest.
     vec2 g=u;float fine=1.-smoothstep(9.,26.,d),mid=1.-smoothstep(30.,80.,d);g.x+=.010*(noise(vec2(u.x*5.,u.y*1.1))-.5)+.006*(noise(vec2(u.x*3.,u.y*3.7)+7.)-.5);
@@ -367,6 +368,11 @@ export function houseMaterial(warm:number){
     // Under paint only the deeper marks still show.
     float bare=smoothstep(1.25,1.6,tint.r/max(tint.b,.001))*smoothstep(.40,.50,tint.g/max(tint.r,.001))*smoothstep(1.0,.86,tint.g/max(tint.r,.001));knot*=mix(.25,1.,bare);wood=mix(tint*(.78+.22*mix(.5,streak,mid)+.12*broad),wood,mix(.35,1.,bare));wood=mix(wood,vec3(1.02,.99,.93)*lum*(.60+.46*streak),silver*.46*bare);
     wood*=mix(vec3(1.),vec3(.44,.34,.27)*(.75+.35*sin(e*9.)),knot);wood*=1.-.74*crack;diffuseColor.rgb=wood;bump_=vec3((fibre-.5)*.34*fine+(streak-.5)*.30*mid+(n_-.5)*18.*crack*fine,0.,1.);crev_=1.-.55*crack;gloss_=.92;
+   }else if(l==33){
+    // The feathery head of a reed: fine threads in two ranks that hang from one stalk, every one of its own length.
+    float side=sign(u.x),x=abs(u.x),y=u.y,near_=1.-smoothstep(6.,18.,d),v=(y+x*.34)*17.+(side>0.?.5:0.),id=floor(v),r1=h2(vec2(id,side+floor(at3.x*9.)+floor(at3.z*9.)*3.)),reach_=min(1.,.18+2.6*y)*pow(max(0.,1.-y),.62)*1.5*(.62+.48*r1),f=abs(fract(v)-.5),t_=clamp(x/max(reach_,.02),0.,1.);
+    float seed_=abs(fract(x*13.+r1*7.)-.5)*2.,wide_=mix(.46,.13+.25*seed_*(1.-t_*.6),near_);if(x>.030&&(x>reach_||f>wide_))discard;
+    diffuseColor.rgb=tint*(.66+.60*r1)*(.74+.34*seed_*near_+.16*y);bump_=vec3((fract(v)-.5)*.6*near_,0.,1.);crev_=.6+.4*smoothstep(0.,.4,y);gloss_=.97;
    }else if(l==17){
     // Split willow, woven over and under upright stakes.
     float row=floor(u.y/.036),k=u.x/.115+.5*mod(row,2.),v=fract(u.y/.036)-.5,over=.5+.5*cos(6.2832*k),fine=1.-smoothstep(14.,50.,d),q=noise(vec2(row*7.3,floor(u.x*1.7)));
