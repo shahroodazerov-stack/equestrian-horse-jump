@@ -26,6 +26,8 @@ export type Group='place'|'course'|'who'|'pair'|'task'|'board'
  |'split'
  // Who there is to beat after a pole.
  |'foe'
+ // The last two fences of a round that is still clear.
+ |'home'
  // After the third pole: three in a row are asked for, and they came.
  |'dare'|'dared'
 type Range=readonly [number,number]
@@ -150,6 +152,7 @@ export class Commentary{
  private quiet=false
  private talk=0
  private topics=new Set<string>()
+ private homed=new Set<number>()
  private groups:Partial<Record<Group,number>>={}
  private jump?:Jump
  private prior?:Jump
@@ -318,7 +321,7 @@ export class Commentary{
   if(down){this.now=t;this.open_={jump:j,own:this.jumped(j)}}
   this.owed=this.owed.filter(q=>t-q.land<7*rate)
   // While the pole still rocks nobody says that it stays.
-  this.think=t+(j.rocks&&!fell?58:8)+(fell||j.touched?0:Math.round(66*this.roll('wait',t)))
+  this.think=t+(j.rocks&&!fell?58:8)+(fell||j.touched?0:Math.round((this.sit.class.stage==='jumpoff'&&!this.rails.length&&this.all.filter(w=>w.i>j.gate).length<4?12:66)*this.roll('wait',t)))
   if(fell)this.cue=j.wet?'wet':this.owed.length>1?'recap':'rail'
   else if(this.owed.length)this.cue='recap'
   else if(j.touched)this.cue='rub'
@@ -365,6 +368,7 @@ export class Commentary{
    // A horse that looks at a fence comes to it at his own speed.
    const room=left-(cue==='look'?1.1:.65)
    if(cue==='start'){if(this.roll('start',t)<.5)this.pick({start:5},room-.4);this.think=Infinity;return}
+   if(cue==='neat'&&this.homeward(room))return
    if(cue==='neat'&&!this.wild&&!f.trot&&this.roll('hush',t)<(this.hot()?.86:.62)){this.think=left>4?t+40:Infinity;return}
    let done=cue==='split'?this.pick({split:9},room,{...f,leader:this.gap!.name}):this.pick({...(this.sit.learner&&['rail','recap','rub','stop'].includes(cue)?{cost:14}:{}),[cue]:9},room)
    if(!done&&cue==='recap'&&this.owed.includes(this.jump!))done=this.pick({rail:9},room)
@@ -387,6 +391,7 @@ export class Commentary{
   else if(foe&&!this.halted&&this.pick({foe:9},room,{...f,leader:foe.name,same:foe.level})){this.foe=undefined;this.think=this.busy+Math.round((.6+.6*this.roll('then',t))*rate);return}
   const ago=(t-Math.max(this.landed,this.halted))/rate,spent=this.talk/Math.max(8,(t-this.began)/rate)
   const goal=this.wild?.27:this.hot()?.3:this.sore()?.36:f.clean&&(f.left??9)<=(f.efforts??9)*.35?.42:.52,due=ago<9&&(f.fell||f.why!==undefined&&f.touched||this.halted)
+  if(ago>.7&&this.homeward(room))return
   // Whoever is on the way to the water hears of it, however much has been said already.
   const wet=this.wild&&!this.halted&&!!f.nford&&left<13&&!this.topics.has('nwater')
   if(!due&&!wet&&spent>goal*(.86+.3*this.roll('spent',t))){this.think=t+90;return}
@@ -399,6 +404,13 @@ export class Commentary{
   for(const k in w){const n=this.groups[k as Group]??0;w[k as Group]!-=n*(k==='next'||k==='turn'?.8:k==='rule'&&!due?1:1.5)}
   const said=this.pick(w,room);if(said&&this.said.at(-1)!.group==='dare')this.kept=0;if(said&&this.said.at(-1)!.group==='why')this.open_=undefined
   this.think=(said?this.busy:t)+Math.round((said?this.wild?2.5+5*this.roll('then',t):.5+1.3*this.roll('then',t):1)*rate)
+ }
+ // One breath before each of the last fences, if nobody has spoken for a while. It is the most
+ // exciting moment of the round, and seventeen seconds without a voice sound like a dead line.
+ private homeward(room:number){
+  const f=this.f,left=f.left??0,off=this.sit.class.stage==='jumpoff'
+  if(this.wild||this.halted||!f.clean||f.behind||f.trot||!left||left>(off?3:2)||this.homed.has(left)||this.now-this.busy<3.2*rate||!this.pick({home:9},Math.min(room,3.4)))return false
+  this.homed.add(left);this.think=this.busy+2*rate;return true
  }
  // The last line of a clear round. The picture speaks. A jump-off has eight fences and a
  // clock, so there it is only the last two.
@@ -435,6 +447,7 @@ export class Commentary{
    if(!by)f.equal=true;else if(by<0)f.up=-by;else f.down=by
    if(was!==undefined){const d=tenth(was-by);if(d>0)f.gained=d;else if(d<0)f.shed=-d;f.turned=was*by<0}
   }
+  if(gap&&f.faults===gap.faults)f.lag=Math.round(gap.by*10)/10
   const why=m.why??(m.kind==='stop'?m.cause:undefined);if(why)f.stopWhy=why;if(this.trots)f.trots=this.trots;if(m.cause)f.cause=m.cause;if(m.side)f.side=m.side<0?'left':'right';if(later.has(m.kind))f.force=m.value
   if(this.over)Object.assign(f,this.result(m))
   return f
