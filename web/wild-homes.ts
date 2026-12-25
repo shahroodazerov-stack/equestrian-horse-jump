@@ -152,13 +152,17 @@ export function settle(root:T.Object3D,r:Relief,sun:T.Vector3,low:boolean){
  if(b.span){
   const s0=h+(b.falls?64:74),c0=river.centre(s0),w=river.wide(s0)+4.5,y=river.level(s0),n=28,deck=b.span==='red'?2.3:b.span==='stone'?4.4:3,rise=b.span==='red'?2.6:b.span==='stone'?2.0:.5,foot=1.15
   const top=(u:number)=>y+foot+rise*(1-u*u),pos:number[]=[],col:number[]=[],uv:number[]=[],idx:number[]=[],at=(t:number,z:number,o:number)=>{const [x,v]=f.at(s0+o,c0+t);return [x,z,-v]}
-  const strip=(P:number[][],Q:number[][],L:number,su:number,sv:number)=>{const k=pos.length/3;P.forEach((p,i)=>{pos.push(...p,...Q[i]);col.push(L,L,L,L,L,L);const t=i/(P.length-1);uv.push(t*su,0,t*su,sv);if(i){const j=k+2*i;idx.push(j-2,j-1,j,j,j-1,j+1)}})}
+  // Without `sv` the courses of a wall lie level, as high as they are anywhere else.
+  const strip=(P:number[][],Q:number[][],L:number,su:number,sv:number)=>{const k=pos.length/3;P.forEach((p,i)=>{pos.push(...p,...Q[i]);col.push(L,L,L,L,L,L);const t=i/(P.length-1);if(sv)uv.push(t*su,0,t*su,sv);else uv.push(t*su,p[1]/1.5,t*su,Q[i][1]/1.5);if(i){const j=k+2*i;idx.push(j-2,j-1,j,j,j-1,j+1)}})}
   const line=(z:(u:number)=>number,o:number,from=-1,to=1)=>Array.from({length:n+1},(_,i)=>{const u=from+(to-from)*i/n;return at(u*w,z(u),o)})
   let material:T.Material
   if(b.span==='stone'){
    const arch=(u:number)=>{const k=Math.abs(u)<.70?Math.sqrt(1-(u/.70)**2):0;return Math.abs(u)<.70?Math.min(top(u)-.55,y-.6+(foot+rise+.05)*k):y-3}
-   for(const o of [-deck/2,deck/2]){strip(line(u=>top(u)+.95,o),line(arch,o),.72,w*.5,1.6);strip(line(u=>top(u)+.95,o),line(u=>top(u)+.95,o+(o<0?.42:-.42)),.95,w*.5,.2);strip(line(u=>top(u)+.95,o+(o<0?.42:-.42)),line(top,o+(o<0?.42:-.42)),.7,w*.5,.4)}
-   strip(line(arch,-deck/2,-.7,.7),line(arch,deck/2,-.7,.7),.42,w*.5,2);strip(line(top,-deck/2),line(top,deck/2),.9,w*.5,2);material=skin.slab.clone();(material as T.MeshStandardMaterial).side=T.DoubleSide;material.onBeforeCompile=skin.slab.onBeforeCompile;material.customProgramCacheKey=()=>'bridge-stone'
+   for(const o of [-deck/2,deck/2]){strip(line(u=>top(u)+.95,o),line(arch,o),.80,w*1.33,0);strip(line(u=>top(u)+.95,o),line(u=>top(u)+.95,o+(o<0?.42:-.42)),1.05,w*1.33,.28);strip(line(u=>top(u)+.95,o+(o<0?.42:-.42)),line(top,o+(o<0?.42:-.42)),.78,w*1.33,.6)}
+   // The arch itself: long stones set on edge that stand a little forward, turned with the curve.
+   const wideOf=.70*w,high=foot+rise+.05,ring=(o:number,far:number)=>Array.from({length:n+1},(_,i)=>{const a=Math.PI*(1-i/n),c=Math.cos(a),h=Math.sin(a),L=Math.hypot(c/wideOf,h/high);return at(c*wideOf+far*c/wideOf/L,y-.6+h*high+far*h/high/L,o)})
+   for(const e of [-1,1]){const o=e*(deck/2+.05),i0=pos.length/3;strip(ring(o,0),ring(o,.46),.98,0,1);strip(ring(o,.46),ring(o-e*.05,.46),1.06,0,1);for(let i=0;i<=2*n+1;i++){const k=2*(i0+2*i),t=(i%(n+1))/n*wideOf*2.2;uv[k]=.02;uv[k+1]=uv[k+3]=t;uv[k+2]=i>n?.05:.33}}
+   strip(line(arch,-deck/2,-.7,.7),line(arch,deck/2,-.7,.7),.46,w*1.33,3);strip(line(top,-deck/2),line(top,deck/2),1,w*1.33,3);material=skin.stone.clone();(material as T.MeshStandardMaterial).side=T.DoubleSide;material.onBeforeCompile=skin.stone.onBeforeCompile;material.customProgramCacheKey=()=>'bridge-stone'
   }else{
    const red=b.span==='red',beam=(z:(u:number)=>number,o:number,tall:number,thick:number,L:number)=>{strip(line(u=>z(u)+tall,o-thick),line(u=>z(u)+tall,o+thick),L*1.15,w,.2);strip(line(u=>z(u)+tall,o-thick),line(z,o-thick),L,w,.2);strip(line(u=>z(u)+tall,o+thick),line(z,o+thick),L,w,.2);strip(line(z,o-thick),line(z,o+thick),L*.5,w,.2)}
    strip(line(top,-deck/2),line(top,deck/2),.55,w,1);strip(line(u=>top(u)-.28,-deck/2),line(u=>top(u)-.28,deck/2),.3,w,1)
