@@ -75,12 +75,26 @@ export const facePars=`
 export const faceLines=`
  uniform vec4 faceNow;${eye}
  float seg_(vec2 p,vec2 a,vec2 b){vec2 d=b-a,q=p-a;return length(q-d*clamp(dot(q,d)/dot(d,d),0.,1.));}
+ float lidFold_=0.;
  float faceRise(vec3 R,float wave,float fine,float px){
   float up=0.;if(R.x<1.15||R.y<1.38)return 0.;
-  // Two fine wrinkles in the upper lid, nearly round it. They are always there.
-  if(R.y>1.80&&abs(R.z)>.05&&px<.0016){
-   vec2 l_=eyed(R);float r_=length(l_/vec2(29.,17.))+.02*wave,on_=smoothstep(-.1,.35,l_.y/17.)*smoothstep(.0016,.0007,px),a_=(r_-1.27)/.050,b_=(r_-1.50-.004*l_.x)/.055;
-   up-=on_*(.00042*exp(-a_*a_)+.00030*exp(-b_*b_)*smoothstep(-26.,-8.,l_.x));
+  // Round the eye the skin is loose and lies in folds that are always there: a deep one close over the lid, a softer one a
+  // finger higher that runs out towards the temple, the start of a third under the brow, a bag under the lower lid, and
+  // short wrinkles from the corner of the eye towards the nose. Between two folds it swells. Narrower than two pixels
+  // they would be a shimmer, so from farther away they are broader and flatter.
+  if(R.y>1.77&&abs(R.z)>.045&&px<.0036){
+   vec2 l_=eyed(R)+vec2(0.,1.3*wave);float r_=length(l_/vec2(29.,17.)),near_=smoothstep(.0036,.0011,px),w_=max(.050,px*62.),over_l=smoothstep(-.20,.30,l_.y/17.),under_l=smoothstep(.10,-.40,l_.y/17.);
+   vec4 at_=(vec4(r_)-vec4(1.33+.0016*l_.x,1.74+.0060*l_.x,2.20-.0030*l_.x,1.60))/(w_*vec4(1.,1.3,1.6,1.4)),in_=exp(-at_*at_)*vec4(1.,.85,.55,.50);
+   in_*=vec4(over_l*smoothstep(-36.,-20.,l_.x)*smoothstep(36.,20.,l_.x),over_l*smoothstep(-34.,-12.,l_.x)*smoothstep(44.,20.,l_.x),over_l*smoothstep(-34.,-16.,l_.x)*smoothstep(14.,-4.,l_.x),under_l*smoothstep(-28.,-10.,l_.x)*smoothstep(30.,10.,l_.x));
+   float swell_=exp(-pow(at_.x-2.6,2.)*.4)*over_l*.5+exp(-pow(at_.y-2.6,2.)*.4)*over_l*.4;
+   vec2 c_=l_-vec2(-34.,-7.);float fan_=smoothstep(3.,-4.,c_.x)*smoothstep(-20.,-9.,c_.x)*smoothstep(13.,5.,abs(c_.y+.25*c_.x)),ray_=pow(.5+.5*cos((c_.y+.35*c_.x)*(1.15+.02*c_.x)+5.*wave+.06*c_.x*c_.x),3.)*fan_*smoothstep(.0016,.0007,px)*(.35+.65*smoothstep(-.3,.3,wave));
+   lidFold_=near_*min(1.,dot(in_,vec4(1.))+.35*ray_);up+=near_*(.0007*swell_-.0012*dot(in_,vec4(1.))-.0005*ray_);
+  }
+  // The vein that comes round the edge of the jaw, climbs before the cheek to the corner of the eye and sends a branch to the
+  // nostril. The skin there is as thin as silk.
+  if(R.y<1.84&&R.y>1.56&&abs(R.z)>.022&&px<.0036){
+   vec2 v_=R.xy+.0022*wave*vec2(1.,-.6);float d_=min(min(seg_(v_,vec2(1.212,1.610),vec2(1.262,1.700)),seg_(v_,vec2(1.262,1.700),vec2(1.296,1.812))),min(seg_(v_,vec2(1.262,1.700),vec2(1.332,1.662)),seg_(v_,vec2(1.332,1.662),vec2(1.384,1.592))));
+   up+=.00095*exp(-d_*d_/.0000062)*smoothstep(.0036,.0016,px)*smoothstep(.022,.034,abs(R.z));
   }
   if(R.y>1.80&&faceNow.x>.01&&abs(R.z)>.05){
    vec2 q=eyed(R)+vec2(0.,1.6*wave);vec2 top=vec2(-10.,31.);
