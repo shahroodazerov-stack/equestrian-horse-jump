@@ -404,13 +404,17 @@ export class ArenaAudio{
   const a=this.a;if(!a||!awake(a)||placeOf(c).alone||!this.packs.count('clap'))return
   const o=new Ovation(a,this.stand!,this.packs);o.play(burst(home,placeOf(c),seed),a.currentTime+.05,(x,at)=>this.told(x,at));this.cheers=[...this.cheers.slice(-3),o]
  }
- // The whole stand claps as one, a clap every `beat` seconds from now on.
- inTime(c:Course,beat:number,count:number,seed:number){
+ // They stay quiet for so many seconds, as they do when the winner is honoured.
+ still(seconds:number){if(this.a)this.quiet=this.a.currentTime+seconds}
+ // The whole stand claps as one, a clap every `beat` seconds, from now on or from `when`
+ // on the clock of the desk. What comes back lets them stop earlier.
+ inTime(c:Course,beat:number,count:number,seed:number,when=0):(()=>void)|undefined{
   const a=this.a;if(!a||!awake(a)||placeOf(c).alone||!this.packs.count('clap'))return
-  const {claps,pulse}=together(placeOf(c),beat,count,seed),gate=a.createGain(),g=gate.gain,t=a.currentTime+.03;gate.connect(this.stand!);g.setValueAtTime(.8,a.currentTime)
+  const {claps,pulse}=together(placeOf(c),beat,count,seed),gate=a.createGain(),g=gate.gain,t=Math.max(a.currentTime+.03,when);gate.connect(this.stand!);g.setValueAtTime(.8,a.currentTime)
   for(const {at,low} of pulse){g.setTargetAtTime(1.25,t+at,.006);g.setTargetAtTime(low,t+at+.035,.045)}
   g.setTargetAtTime(0,t+beat*count,.12)
   const o=new Ovation(a,gate,this.packs);o.play(claps,t);this.cheers=[...this.cheers.slice(-3),o]
+  return ()=>{const n=a.currentTime;g.cancelScheduledValues(n);g.setTargetAtTime(.8,n,.1);o.stop(2.5)}
  }
  // Outside the gate the stand is far and dull, and it opens round him as he goes through.
  // From 0 behind the wall to 1 inside, where nothing is changed any more.

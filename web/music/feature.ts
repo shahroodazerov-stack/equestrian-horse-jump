@@ -6,7 +6,7 @@ import {showing} from '../show/again'
 import {setAnthem,trial} from '../show/honour/stage'
 import {placeOf} from '../sound/place'
 import {onLoad} from '../view/load'
-import {opening,prize} from './pieces'
+import {hymn as whole,opening,prize,round,rounds} from './pieces'
 
 const inClass=()=>(app.course.mode===0||app.course.mode===3)&&!!(app.course.entry||app.course.circuit)&&app.lessonAt<0&&!app.rehearsal
 // A small show has a clarinet and plucked strings, a big one the horns.
@@ -41,6 +41,23 @@ const ceremony=(seconds:number)=>{
  }
  requestAnimationFrame(begin)
  return ()=>{over=true;app.audio.songs?.end(.9,true)}
+}
+// Two pieces for whoever films the end of a class. The hymn honours the winner, and the
+// stand keeps quiet for it. It gives back how many seconds it takes.
+export function hymn():number{
+ const long=whole[0].long
+ app.audio.dismiss(.8);app.audio.still(long-2);void app.audio.songs?.play('hymn',whole,long-3.5);void app.audio.songs?.load('lap')
+ return long
+}
+// The lap goes round for as long as somebody rides it, and the stand claps with it for
+// the first minute. What comes back ends it with the next bar and its last chord.
+export function lapMusic():()=>void{
+ const songs=app.audio.songs,course=app.course;let over=false,hands:(()=>void)|undefined
+ void songs?.play('lap',rounds(360),Infinity,()=>!over).then(()=>{
+  if(over||songs.playing!=='lap')return
+  hands=app.audio.inTime(course,round.bar/4,Math.round(60/round.bar)*4,Math.round(course.limit),songs.began!+round.lead+round.bar)
+ })
+ return ()=>{if(over)return;over=true;hands?.();songs?.close()}
 }
 // Two bars cross the picture (web/show/replay/wipe.ts), and three notes of the harp go
 // with them. The third falls where the bars meet.
