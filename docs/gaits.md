@@ -418,7 +418,7 @@ Version 23 has the longer contact at canter, trot and gallop, the long walk, the
 4. **The strides to a fence** are counted anew by up to a whole stride in one tick (`St.Left`). The pose goes by metres because of that.
 
 5. **At the boards of the dressage court** `sim/ride29.cpp` holds his place (`s.u=clamp(s.u,-10,10)`) and lets the pace be: he trots on the spot at 2.6 m/s and all four feet slide, for up to three seconds in a corner that is ridden too deep. The pace should end where the way does, or the horse turn away from the boards by himself, as any horse does.
-6. **A slope counted twice.** Repaired in riding 30 (`groundFeet` in `sim/ride30.cpp`, `tests/physics/downhill.test.ts`). Ridings 26 to 29 keep the fault so that old rides replay as they were, and `twiceHill` in `web/horse/gait-limb.ts` takes it off the picture for them alone.
+6. **A slope counted twice.** Repaired in riding 30 (`groundFeet` in `sim/old/30/ride30.cpp`, `tests/physics/downhill.test.ts`). Ridings 26 to 29 keep the fault so that old rides replay as they were, and `twiceHill` in `web/horse/gait-limb.ts` takes it off the picture for them alone.
 7. **The pirouette** goes at the beat of a collected canter, .65 s to a stride. Real ones take .88 [HH].
 
 If you change the lift of the forefoot at the canter (`amp` .25), tell us. `swingLift` in `web/horse/gait-limb.ts` adds 60 to 72 % to it for the eye and must then go.
