@@ -42,6 +42,8 @@ export class Coach{
   if(kind===3){const to=m.lead>0?'right':'left';return speed>3.2?{aids:['back','reins'],text:tr`Shorter first`}:{aids:['legs','reins',to],text:tr`Legs, hold and look round`}}
   if(kind===4){const inn:Side=insideAt(s)>0?'R':'L';return {aids:[`leg${inn}`,`rein${other(inn)}`],text:tr`Inside leg, outside rein`}}
   if(Math.abs(kind)===5){const to:Side=kind>0?'R':'L';return {aids:[`leg${other(to)}`,to==='R'?'right':'left'],text:tr`Outside leg, and look where you go`}}
+  // In the walk a leg in every stride brings the trot. Forward and a long rein are enough there.
+  if(kind===6&&gait===1&&j.j<=m.path.length-10)return {aids:['forward','reinR'],text:tr`Long rein, and let him stride out`}
   if(kind===6)return j.j>m.path.length-10?{aids:['back','reins'],text:tr`Shorter again`}:{aids:['legs'],text:tr`Legs, and let the reins go`}
   if(kind===7)return s[St.Length]>(gait===3?2.7:2.6)?{aids:['reins'],text:tr`Take, and give`}:spring<.45?{aids:['legs','reins'],text:tr`Legs into the hand`}:undefined
  }
