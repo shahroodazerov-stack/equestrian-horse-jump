@@ -3,7 +3,7 @@
 // horse. ride-seat.ts says how he sits at this moment, ride-fit.ts how his leg lies on
 // this horse, and here a body is made of it. Everything is a function of that one
 // moment, so a replay or a step back shows the same rider.
-import type {Group,Mesh,Object3D,SkinnedMesh} from 'three'
+import type {Group,Material,Mesh,Object3D,SkinnedMesh} from 'three'
 import {Euler,Matrix4,Quaternion,Vector3} from 'three'
 import {landingFlex,landingPad,riderBack,wristTravel} from '../back'
 import {bight} from '../bight'
@@ -31,6 +31,8 @@ import {patAt} from './ride-pat'
 import {actOf,clasp,earned,type Asked} from './ride-moments'
 import {ironsAt,joltAt} from './ride-jolt'
 import {coatOf,fistsOf} from './ride-fists'
+import {bar,shade} from './ride-shade'
+import {looseIn,spareRein} from './ride-spare'
 import {flap} from './ride-tails'
 import {HIGH,LOW,fallOf,fallenAt,planOf,spineOf,type Body,type Frame,type Seated} from './ride-fall'
 import {standsAt,type Stands} from './afoot'
@@ -64,7 +66,7 @@ function link(g:Object3D,a:Vector3,b:Vector3){
  const d=b.clone().sub(a);g.position.copy(a);g.scale.y=d.length()
  g.quaternion.setFromUnitVectors(V(0,1,0),d.normalize())
 }
-export type Rein={set(start:Vector3,grip:Vector3,sag:number,bow:number,time?:number,speed?:number):void}
+export type Rein={set(start:Vector3,grip:Vector3,sag:number,bow:number,time?:number,speed?:number):void,along?(u:number,out:Vector3):Vector3}
 // What the pair knows about the horse at this moment. The names are those of pair.ts.
 export type Moment={s:Float32Array,look:{head:number,eye:number,rider?:Looking},cushionXC:ReturnType<typeof fieldLoad>,spine:Matrix4,neckM:Matrix4,headM:Matrix4,air:boolean,kind:number|undefined,form:Readonly<Form>}&
  Record<'t'|'salute'|'touchdown'|'prepared'|'revision'|'fly'|'arc'|'phase'|'speed'|'k'|'col'|'landing'|'incoming'|'resume'|'active'|'walk'|'gallop'|'carriage'|'loadBlend'|'bob'|'pitch'|'rocking'|'sway'|'bend'|'roll'|'shoulderRoll'|'shift'|'barrel'|'drift'|'sink'|'soften'|'raise'|'yieldSeat'|'releaseSeat'|'slideBack'|'roundPush'|'interval'|'age'|'committed'|'before'|'impact'|'nod'|'mouth'|'rebound',number>&{wave:{neck:number,face:number}}
@@ -76,7 +78,11 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
  const person=dressed(who,mode,low,kit) as ReturnType<typeof dressed>&{grip?:(side:number,closed:number)=>void},build=person.fit,{room}=person
  const rider=group(root),torso=group(rider),back=riderBack(group(torso)),face=group(rider)
  rider.add(person.root)
+ let lies_:ReturnType<typeof spareRein>|undefined
  const spare=dress?undefined:bight(root,horse,low,plaited,leather,person.thumbs)
+ // The coat and the plaits know where his hands are, in his own picture: ride-shade.ts.
+ const under=dress||Array.isArray(horse.material)?undefined:shade(root),p_=V(),q_=V()
+ if(under){under.cover(horse.material as Material);root.getObjectByName('Mane')?.traverse(o=>{const m=(o as Mesh).material as Material|undefined;if(m?.customProgramCacheKey?.().startsWith('hair-'))under.cover(m)})}
  const armLength=(build.upper+build.fore+.080)/.588,wristOwn=[0,1].map(j=>person.wristOf({position:V(),quaternion:new Quaternion()} as unknown as Object3D,j,V()))
  const iron=ironOf(room,build,mode,dress?-.010:IRON[0],[SEAT[0],SEAT[1]])
  const limbs=sx.map(()=>({thigh:group(rider),shin:group(rider),shoe:group(rider),arm:group(rider),sleeve:group(rider),hand:group(rider),
@@ -490,7 +496,19 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    })
   })
   if(letGo)idleHands.forEach((h,j)=>{h.position.copy(limbs[j].hand.position).lerp(restOf(j,neckM,phase,goneFor),letGo);h.quaternion.copy(limbs[j].hand.quaternion).slerp(new Quaternion().setFromRotationMatrix(neckM),letGo)})
-  const [holdL,holdR]=letGo?idleHands:limbs.map((l,j)=>pat&&j===patHand||act&&act.hands[j].off>0?idleHands[j]:l.hand);spare?.pose(holdL,holdR,t,close,active)
+  const [holdL,holdR]=letGo?idleHands:limbs.map((l,j)=>pat&&j===patHand||act&&act.hands[j].off>0?idleHands[j]:l.hand);
+  // Under his own eyes the spare rein falls onto the neck and slides to the side that lies lower: ride-spare.ts.
+  if(own_&&spare){lies_??=spareRein(horse,root.getObjectByName('Mane'));Object.assign(lies_.say,looseIn(air,arc,touchdown,phase,gait.canter*active))}
+  spare?.pose(holdL,holdR,t,close,active,own_&&spare?lies_:undefined)
+  if(under){
+   under.amount=own_?1:0
+   if(own_)limbs.forEach(({hand,wrist,sleeve},j)=>{
+    const side=sx[j],at=(q:Vector3,x:number,y:number,z:number)=>q.set(x,y,side*z).applyQuaternion(hand.quaternion).add(hand.position)
+    bar(under,2*j,at(p_,.012,.020,-.018),at(q_,-.046,.028,-.010),.034,.95);bar(under,2*j+1,wrist,sleeve.position,.040,.85)
+    for(let k=0;k<4;k++){const v=spare!.points,n=v.length-1,i=j*4+k;bar(under,4+i,v[Math.round(i*n/8)],v[Math.round((i+1)*n/8)],.0085,.62)}
+    for(let k=0;k<3;k++){const r=reins[j][0].along;if(r){r(1-.16*k,p_);r(.84-.16*k,q_);bar(under,12+3*j+k,p_,q_,.0085,.62)}}
+   })
+  }
   // A blink every few seconds, held back over a fence.
   const beatOf=t/3.4,slot=Math.floor(beatOf),since_=(beatOf-slot-.2-.6*((slot*.61803)%1))*3.4
   // His face in that moment, unless the ride already gives it to him.
