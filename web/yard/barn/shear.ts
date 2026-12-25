@@ -8,7 +8,7 @@ import type {Loose} from '../loose'
 import {toLine} from '../../horse/shorn'
 
 const left=-1.08,top=2.26,wide=2.70,fine=3e-3,W=Math.round(wide/fine),H=Math.round(top/fine)
-export const blade=.052                              // half of what it takes in one go, in metres
+export const blade=.056                              // half of what it takes in one go, in metres
 type Taught={cutMap:{value:T.Texture},winter:{value:T.Vector4},twitch:{value:T.Vector4},clock:{value:number}}
 const taught=new WeakMap<T.Material,Taught>()
 let none:T.DataTexture|undefined

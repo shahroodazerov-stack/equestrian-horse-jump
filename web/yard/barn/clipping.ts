@@ -27,11 +27,11 @@ export type ClipSay='against'|'tickle'|'itch'|'afraid'|'knows'|'offer'
 export type Clipping=ReturnType<typeof clipping>
 export function clipping(set:Stage,l:Loose,light:T.Object3D,m:Manner,o:{style:number,afraid?:boolean,seed?:number,heading?:number,place?:T.Vector3,coat?:string,say?:(k:ClipSay)=>void,hears?:(k:'blow'|'stamp'|'sniff')=>void}){
  const heading=o.heading??-256*Math.PI/180,place=o.place??V(),side=-1,wool=fleece(l,o.style),body=touch(l,light,l.limber),tone=new T.Color().setRGB(...coatOf(o.coat??'bay').coat as [number,number,number]),tool=clippers(set.world,tone),hair=fallen(set.world,tone,set.low?350:1000),r=rand((o.seed??1)*31+5),said=new Set<ClipSay>(),tell=(k:ClipSay)=>{if(!said.has(k)){said.add(k);o.say?.(k)}}
- const s={time:0,along:o.afraid?.84:.26,bent:.10,goal:undefined as undefined|[number,number],press:0,speed:0,load:0,itch:0,there:0,sore:0,cross:0,calm:0,stamp:0,fear:o.afraid?1:0,sniff:0,near:0,itched:false,all:0,wrong:0,hard:0,soft:0,done:0,clock:0,over:0,region:''}
+ const s={time:0,along:o.afraid?1.02:.26,bent:.10,goal:undefined as undefined|[number,number],press:0,speed:0,load:0,itch:0,there:0,sore:0,cross:0,calm:0,stamp:0,fear:o.afraid?1:0,sniff:0,near:0,itched:false,all:0,wrong:0,hard:0,soft:0,done:0,clock:0,over:0,region:''}
  const calm=settle(9),ticks=ticking(),ray=new T.Raycaster(),normal=V(0,0,-1),spot=V(),shoulder=V(),elbow=V(),want=V(),way=V(),face=V(),nose=V(),root=new T.Matrix4(),spare=V();let last:Hit|undefined,now:Hit|undefined,pose:ReturnType<Loose['pose']>|undefined,stamp=0,lens:Lens={from:V(),to:V(),fov:42,open:.012,bright:feel.bright}
  // The points of this side that the line asks for.
  const mine:T.Vector3[]=[];let style=o.style
- const ask=()=>{mine.length=0;for(const list of Object.values(body.samples))for(const p of list!)if(p.z*side>.02&&p.x<1.08&&toLine(style,p.x,p.y)>.012)mine.push(p)};ask()
+ const ask=()=>{mine.length=0;for(const list of Object.values(body.samples))for(const p of list!)if(p.z*side>.07&&p.x<1.08&&toLine(style,p.x,p.y)>.012)mine.push(p)};ask()
  const world=(x:number,y:number,z:number)=>V(x,y,z).applyMatrix4(root)
  function view():Lens{
   const a=s.along,front=ease((a-.35)/.4),b=ease(s.bent),e=ease(s.over/2.4)
@@ -46,7 +46,7 @@ export function clipping(set:Stage,l:Loose,light:T.Object3D,m:Manner,o:{style:nu
   lens=view();const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=width/height;c.lookAt(lens.to);c.updateProjectionMatrix();c.updateMatrixWorld()
   ray.setFromCamera(new T.Vector2(h.x,h.y),c);now=h.on&&!s.over?body.hit(ray.ray,stamp):undefined;s.region=now?.region??''
   if(h.on&&!s.over){
-   if(Math.abs(h.x)>.74){s.goal=undefined;s.along=clip(s.along+side*Math.sign(h.x)*dt*.95*(Math.abs(h.x)-.74)/.26,-.80,.90)}
+   if(Math.abs(h.x)>.74){s.goal=undefined;s.along=clip(s.along+side*Math.sign(h.x)*dt*.95*(Math.abs(h.x)-.74)/.26,-.80,s.fear>0?1.1:.90)}
    if(Math.abs(h.y)>.72){s.goal=undefined;s.bent=clip(s.bent-Math.sign(h.y)*dt*1.3*(Math.abs(h.y)-.72)/.28)}
   }
   s.press+=((h.down&&now&&s.fear<.5?1:0)-s.press)*Math.min(1,dt*14);let itching=false,ticklish=false,fell=0
@@ -78,7 +78,7 @@ export function clipping(set:Stage,l:Loose,light:T.Object3D,m:Manner,o:{style:nu
   // Afraid: the head goes up while the thing is anywhere else, and comes down to it when it waits before his nose.
   if(s.fear>0){
    const p=now?.at??ray.ray.at(1.35,spare),d=pose?p.distanceTo(nose):9,close=h.on&&d<.42;s.near+=((close?1:0)-s.near)*Math.min(1,dt*2.2);if(close&&s.near>.5){const was=s.sniff;s.sniff+=dt;if(Math.floor(was/.9)!==Math.floor(s.sniff/.9))o.hears?.('sniff')}
-   if(s.sniff>feel.sniff){s.fear=Math.max(0,s.fear-dt*1.2);if(s.fear===0){tell('knows');o.hears?.('blow');s.goal=[.40,.10]}}
+   if(s.sniff>feel.sniff){s.fear=Math.max(0,s.fear-dt*1.2);if(s.fear===0){tell('knows');o.hears?.('blow');s.goal=[.34,.10]}}
    else if(now&&h.down&&!close){s.sore=Math.min(1,s.sore+dt*1.5);tell('afraid')}
   }
   s.clock-=dt;if(s.clock<=0){s.clock=.25;s.done=share();if(s.done>feel.offer&&!s.over)tell('offer')}
@@ -94,6 +94,12 @@ export function clipping(set:Stage,l:Loose,light:T.Object3D,m:Manner,o:{style:nu
    stamp:[0,s.stamp>0?Math.sin(Math.PI*s.stamp):0]}
  }
  function share(){let n=0;for(const p of mine)n+=+(wool.cut(p)>.6);return mine.length?n/mine.length:0}
+ // Whoever goes far over the chalk has made another cut than he chose, and that is what the horse wears.
+ function made(){
+  const cut=wool,all=Object.values(body.samples).flatMap(q=>q!).filter(p=>p.z*side>.07&&p.y>.9&&p.x<1.08);let best=style,most=-1
+  for(const k of [1,2,3]){const n=all.filter(p=>(cut.cut(p)>.6)===(toLine(k,p.x,p.y)>0)).length/Math.max(1,all.length)+(k===style?.12:0);if(n>most){most=n;best=k}}
+  return best
+ }
  void r
  return {
   wool,tool,hair,get state(){return {...s,hair:hair.count}},get lens(){return lens},get live(){return s},get face(){return face},
@@ -106,7 +112,8 @@ export function clipping(set:Stage,l:Loose,light:T.Object3D,m:Manner,o:{style:nu
   share,
   get begun(){return s.all>.1&&hair.count>5},
   // The groom does what is left, and the other side. What fell lies on the floor.
-  finish(){if(s.over)return;const had=share();wool.finish(style);wool.winter.value.y=0;hair.strew(world(-.05,0,side*.30),.55,Math.round((set.low?150:430)*(1-had*.55)));s.over=1e-3},
+  finish(){if(s.over)return;const had=share();style=made();wool.finish(style);wool.winter.value.y=0;hair.strew(world(-.05,0,side*.30),.55,Math.round((set.low?150:430)*(1-had*.55)));s.over=1e-3},
+  get made(){return made()},
   // How well it went: how much you did, how even it is, how gentle over the ticklish place.
   how(){const d=share(),even=mine.length?mine.reduce((n,p)=>n+wool.even(p),0)/mine.length:0,soft=s.hard+s.soft?s.soft/(s.hard+s.soft):1;return clip(.35+.35*Math.min(1,d/feel.offer)+.15*Math.min(1,even*2)+.15*soft-.1*Math.min(1,s.wrong/3),.1,1)},
   dispose(){tool.dispose();hair.dispose();wool.dispose()}

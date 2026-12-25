@@ -16,6 +16,7 @@ export const clipWords={
  knows:()=>tr`He knows them now`,
  rest:()=>tr`Tomek does the rest`,
  done:()=>tr`Done`,
+ later:()=>tr`Back`,
  trust:(now:number,by:number)=>tr`Trust ${now}, +${by.toFixed(1)}`,
  failed:()=>tr`The picture could not be loaded.`
 }

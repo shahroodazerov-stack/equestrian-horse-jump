@@ -35,7 +35,7 @@ const id='yard-clip',later=(ms:number,f:()=>void)=>{const t=turn;timers.push(win
 const inFront=()=>{const c=app.disk?.career,q=c&&thisWeek(c);if(!q||q.done||q.kind!=='clip'||q.id!==front.horse?.id)return;const all=stalls(c),s=all.list.find(b=>b.horse===front.horse);return s&&!s.away&&all.saved?{all,s,life:lifeIn(s,all.at)}:undefined}
 
 // The three cuts until the first band is off, then only the way out.
-const row=()=>`${offered&&!over?`<button class="primary" data-act="clip-rest" data-first>${words.rest()}</button>`:over?`<button class="primary" data-act="back" data-first>${words.done()}</button>`:cutting?'':cuts.map((q,i)=>i?`<button class="secondary" data-act="clip-cut${i}" aria-pressed="${i===style}">${q()}</button>`:'').join('')}${over?'':`<button class="secondary" data-act="back">${words.done()}</button>`}`
+const row=()=>`${offered&&!over?`<button class="primary" data-act="clip-rest" data-first>${words.rest()}</button>`:over?`<button class="primary" data-act="back" data-first>${words.done()}</button>`:cutting?'':cuts.map((q,i)=>i?`<button class="${i===style?'primary':'secondary'}" data-act="clip-cut${i}" aria-pressed="${i===style}">${q()}</button>`:'').join('')}${over?'':`<button class="secondary" data-act="back">${cutting?words.done():words.later()}</button>`}`
 const relight=()=>{const q=ui.querySelector('.shearing .actions');if(q)q.innerHTML=row()}
 function open(){
  const q=inFront();if(!q)return
@@ -77,7 +77,7 @@ function tells(k:ClipSay){
 function settle(){
  if(left||!who||!life||!play||!play.begun){left=true;return 0}
  left=true;const all=stalls(app.disk?.career);if(all.at!==at)return 0
- const was=life.trust,l=did(life,'clip',at,play.how(),play.style);store(who,l,at);life=l;persist();didOnce('clip');return l.trust-was
+ const was=life.trust,l=did(life,'clip',at,play.how(),play.made);store(who,l,at);life=l;persist();didOnce('clip');return l.trust-was
 }
 const back=()=>{settle();down();screenOf('yard')!.open!()}
 // Tomek takes the clippers and does the legs of the line and the other side.

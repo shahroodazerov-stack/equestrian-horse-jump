@@ -73,9 +73,11 @@ export function caughtUp(l:Life,grade:number,at:Moment):Life{
  const gap=levelOf(grade)-jumpOf(l.skill);if(gap<=1)return l
  const top=within(l,at),by=Math.min(1.1,gap*.14);return {...l,skill:l.skill.map((v,i)=>i===0||i===2||i===4?Math.round(Math.max(v,Math.min(top[i],v+by))*100)/100:v) as Life['skill']}
 }
-export function afterWeek(y:State,season:number,away:readonly number[]):void{
+// `lived` is false for weeks that were skipped on the way to the very first class: what they
+// had in them has not been and is still to come.
+export function afterWeek(y:State,season:number,away:readonly number[],lived=true):void{
  settle(y,season);const at=moment(season,y.week),next=nextWeek(season,y.week)
- const happens=away.length?undefined:thisWeek({season,state:y} as unknown as Career)
+ const happens=away.length||!lived?undefined:thisWeek({season,state:y} as unknown as Career)
  for(const h of y.horses){
   const was=lifeOf(y,h,at),s=showed(y,h),gone=away.includes(h.id),l0:Life=s?.won.length?structuredClone(was):was
   for(const [city,tall] of s?.won??[])write(l0,at,'won',city,tall)

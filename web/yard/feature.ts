@@ -32,7 +32,7 @@ import './pages/monday'
 const seasonOf=(y:{books?:unknown[]})=>Math.max(1,y.books?.length??1)
 hooks.record=(y,h)=>{const at=moment(seasonOf(y as {books?:unknown[]}),y.week);return keep(y,{...h},lifeOf(y,h,at),at).record!}
 hooks.week=(y,season,away)=>{
- afterWeek(y as State,season,away)
+ afterWeek(y as State,season,away,!!(y as State).past)
  // Hay for those in the field. A career that is played by a script pays itself.
  const c=app.disk?.career;if(c?.state===y)settleUp(c)
 }
