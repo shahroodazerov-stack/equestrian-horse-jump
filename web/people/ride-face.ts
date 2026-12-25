@@ -58,13 +58,17 @@ export function looking(tau:number):Part{
  return {browDownL:.46*brow+.14*set,browDownR:.40*brow+.16*set,cheekL:.10*eyes+.03*set,cheekR:.12*eyes+.03*set,press:.22*set,down:.10*brow,noseL:.02*brow,noseR:.02*brow}
 }
 // t: seconds since the ground was left. fly: seconds in the air, as far as they are known. open: 0 with the lips pressed, 1 with
-// the teeth set and the lips apart. In photographs taken over a fence it is one or the other, about as often.
-export function effort(t:number,fly:number,open=0):Part{
- const hold=(l:number)=>bell(t-l,.13,max(.08,fly*.72-.13),.26),brow=hold(LATE.brow),eyes=hold(LATE.eyes*.6),mouth=hold(LATE.mouth*.4)
- return {browDownL:.42*brow,browDownR:.34*brow,cheekL:.13*eyes,cheekR:.11*eyes,wide:.28*eyes,press:.46*(1-open)*mouth,down:(.22+.10*open)*mouth,jaw:.17*open*mouth,grin:.20*open*mouth,noseL:(.18+.10*open)*mouth,noseR:(.14+.12*open)*mouth}
+// the teeth set and the lips apart. side: which corner of the mouth pulls, 1 the right one. In photographs taken over a fence
+// no mouth is even: one corner is drawn back and up, the cheek folds beside it, and the other hardly moves. With both of them
+// down everybody sulked.
+export function effort(t:number,fly:number,open=0,side=1):Part{
+ const hold=(l:number)=>bell(t-l,.13,max(.08,fly*.72-.13),.26),brow=hold(LATE.brow),eyes=hold(LATE.eyes*.6),mouth=hold(LATE.mouth*.4),r=side>0?1:.26,l=side>0?.26:1,pull=.23
+ return {browDownL:(.34+.08*l)*brow,browDownR:(.34+.08*r)*brow,cheekL:(.07+.15*l)*eyes,cheekR:(.07+.15*r)*eyes,wide:.28*eyes,press:.44*(1-open)*mouth,down:(.09+.12*open)*mouth,jaw:.17*open*mouth,grin:.27*open*mouth,
+  smileL:pull*l*mouth,smileR:pull*r*mouth,noseL:(.10+.26*l)*mouth,noseR:(.10+.26*r)*mouth}
 }
-// Which of the two it is over this fence. The same in every replay.
-export const openOver=(fence:number,who:number)=>lag(fence+7*who+2)>.52?1:0
+// Which of the two it is over this fence, and which corner. The same in every replay.
+export const openOver=(fence:number,who:number)=>lag(fence+7*who+2)>.30?1:0
+export const sideOver=(fence:number,who:number)=>lag(2*fence+3*who+1)>.5?1:-1
 export function relief(t:number,much=1):Part{
  const brow=bell(t-.10,.16,.25,.6),eyes=bell(t-.18,.2,.25,.6),mouth=bell(t-.30,.14,.16,.42)
  return {browIn:.16*much*brow,browOut:.10*much*brow,jaw:.115*much*mouth,blow:.20*much*mouth,down:.08*much*mouth,cheekL:-.06*eyes,cheekR:-.06*eyes}
@@ -181,7 +185,7 @@ export function faceAt(scene:Scene,tick:number,s:Float32Array,who:number,t=tick/
  }
  if(air)f.blinks=false
  if(jumped<.5)add(f,looking(-jumped))
- if(jumped<3)add(f,effort(jumped,air?max(.55,s[43]||.6):landed<Infinity?max(.2,jumped-landed):.6,openOver(off,who)*(1-min(1,1.25*shock))),.9)
+ if(jumped<3)add(f,effort(jumped,air?max(.55,s[43]||.6):landed<Infinity?max(.2,jumped-landed):.6,openOver(off,who)*(1-min(1,1.25*shock)),sideOver(off,who)),.9)
  if(landed<1.8&&end.last===Infinity){
   if(!touched)add(f,relief(landed,.8+.2*lag(over+3)))
  }
