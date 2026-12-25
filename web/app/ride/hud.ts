@@ -11,7 +11,6 @@ import {watch} from '../../interface/ahead'
 import {card,cardHtml,freshCard} from '../../interface/card'
 import {gapLine,homeLine,hearGap,leader,openGap} from '../../interface/gap'
 import {courseMap,mapHtml} from '../../interface/course-map'
-import {clearNext,nextHtml,nextup} from '../../interface/nextup'
 import {mapOn,shows} from '../../interface/shown'
 import {Notches,drawSign} from '../../interface/notch'
 import {restart,strap,strapHtml,type Line} from '../../interface/strap'
@@ -39,7 +38,7 @@ import {settings} from '../apply'
 import {onRide} from './listen'
 import {boardLine,clocked,colours,entrant,entryName,eventLabel,hint,spoken,titleOf,townOf} from '../format'
 import {Word} from '../../interface/legs'
-import {beatMark,beating,teaching} from '../../interface/beat-mark'
+import {beatMark,beating,running,teaching} from '../../interface/beat-mark'
 import {allowed,minutes,rider,timeOf} from '../../interface/names'
 import {owed} from '../../interface/clock'
 import {input} from '../input'
@@ -58,15 +57,14 @@ export function hudView(replay=false){
  const info=`<div class="hud" id="hud">${replay?'':`<div class="corner">${only('pause','pause',tr`Pause`)}</div>${cardHtml()}`}
  <div id="mark" hidden aria-hidden="true"></div><div class="aside"><div id="note"></div><div id="beat" hidden aria-hidden="true"></div></div>
  ${strapHtml(colours(p.team),p.team,p.name,entryName(app.course,app.horse),!!app.run.judge)}
- ${replay?'':nextHtml}
  <div id="caption" aria-hidden="true"></div>${mapHtml}</div>`
  const ticks=rec.events.filter(e=>e.type===3||e.type===7).map(e=>`<i style="left:${(100*e.tick/end).toFixed(2)}%"${rec.events.some(q=>[6,7,8,14].includes(q.type)&&q.index===e.index&&Math.abs(q.tick-e.tick)<140)?' class="bad"':''}>${app.course.g[e.index]?.part<2?app.course.g[e.index].num||'':''}</i>`).join('')
  ui.innerHTML=(replay?`<div class="ride-ui"><div class="inline"><b id="moment"></b><span class="tiny">${titleOf(app.course)}</span><span class="push" id="replayclock"></span></div>
  <div class="track">${ticks}<input id="seek" aria-label="${tr`Replay position`}" type="range" min="0" max="${rec.ticks}" value="0"></div>
  <div class="inline">${only('prev','prev',tr`Previous tick`)}${only('play','pause',tr`Play or pause`)}${only('next','next',tr`Next tick`)}
- <select id="speedplay" aria-label="${tr`Playback speed`}">${[.05,.25,.5,1,2].map(v=>'<option '+(v===1?'selected':'')+' value="'+v+'">'+v+'×</option>').join('')}</select>${btn('cam','<kbd>C</kbd><span id="camname">'+camName()+'</span>','plain')}${btn('hud',`<kbd>U</kbd>${tr`Graphics`}`,'plain')}${btn('photo',`<kbd>P</kbd>${tr`Photo`}`,'plain')}${canFilm()?btn('clip',tr`Save clip`,'plain'):''}
+ <select id="speedplay" aria-label="${tr`Playback speed`}">${[.05,.25,.5,1,2].map(v=>'<option '+(v===1?'selected':'')+' value="'+v+'">'+v+'×</option>').join('')}</select>${btn('cam','<kbd>C</kbd><span id="camname">'+camName()+'</span>','plain')}${btn('hud',`<kbd>U</kbd>${tr`Graphics|hud`}`,'plain')}${btn('photo',`<kbd>P</kbd>${tr`Photo`}`,'plain')}${canFilm()?btn('clip',tr`Save clip`,'plain'):''}
  <select class="push" aria-label="${tr`Jump to moment`}" id="bookmark"><option value="-1">${tr`Moments`}</option>${rec.id==='salute'?[tr`Gather reins`,tr`Hand over`,tr`Salute`,tr`Retake`].map((m,i)=>'<option value="'+(rec.marks[1].tick+[0,34,86,161][i])+'">'+m+'</option>').join(''):''}${rec.events.filter(e=>[2,3,5,6,7,8,9,12,15].includes(e.type)).map(e=>'<option value="'+Math.max(0,e.tick-(e.type===12?4:45))+'">'+eventLabel(e)+'</option>').join('')}${rec.marks.map(m=>'<option value="'+Math.max(0,m.tick-300)+'">'+say(m.name)+'</option>').join('')}</select>${btn('back',`<kbd>${tr`Esc`}</kbd>${tr`Back`}`,'plain')}</div></div>`:'')+info+(replay?'':`<div class="touch"><div>${buttons.slice(0,2).map(button).join('')}</div><div>${buttons.slice(2,4).map(button).join('')}</div><div>${buttons.slice(4).map(button).join('')}</div></div>`)
- replaySize.disconnect();app.bottomInset=0;app.shown='';hideMark();restart();clearNext()
+ replaySize.disconnect();app.bottomInset=0;app.shown='';hideMark();restart()
  if(replay)replaySize.observe(ui.querySelector('.ride-ui')!)
  canvas.style.cursor='grab'
  updateHud()
@@ -111,11 +109,12 @@ export function updateHud(){
  near=j?undefined:approach(app.course,s)
  if(screenHud.hidden)return
  screenHud.classList.toggle('no-strap',!shows('strap',app.cfg));screenHud.classList.toggle('no-word',!shows('word',app.cfg))
+ // Whoever reads what is said, because he does not hear it, reads all of it.
+ screenHud.classList.toggle('read',app.cfg.captions||app.cfg.mute||!app.cfg.voiceMix)
  const limit=!j&&s[31]>0&&!clocked()?s[31]:0,late=limit?courseTime-limit:0,going=s[25]>=0
- strap({seconds:courseTime+extra,running:!s[29]&&going,minutes:app.course.mode===2,fault,points:j?0:clocked()?extra:s[27],score:!!j,
+ strap({seconds:courseTime+extra,running:!s[29]&&going,minutes:app.course.mode===2,fault,points:j?0:clocked()?extra:s[27],score:!!j,brief:live&&going&&!j&&!s[29],
   late:late>0,...(j?{letter:letterAhead()}:{}),line:above(limit)})
  notches()
- nextup(app.course,next,!!app.run.rec.wide,live&&shows('next',app.cfg)&&aids()<2&&app.course.g.length>4&&app.lessonAt!==0&&!s[29])
  card()
  const call=live&&app.lessonAt>=0?coach(app.lessonAt,app.course,s).replace(/[.。]$/,''):''
  if(live&&app.lessonAt>=0)trainer.hear(call)
@@ -144,11 +143,12 @@ export function drawMarks(dt:number){
  const s=app.run.s,on=app.screen==='riding'&&app.hud&&app.cfg.cues&&aids()<2&&!app.run.judge&&!app.photo
  const wide=app.opening&&s[5]===0
  app.view.takeOff(app.course,s,on&&aids()===1?near:undefined,dt)
- if(!on||!shows('number',app.cfg)||wide||s[29]||app.cam===4){hideMark();return}
+ const number=shows('number',app.cfg),what=shows('next',app.cfg)&&app.course.g.length>4&&app.lessonAt!==0
+ if(!on||!number&&!what||wide||s[29]||app.cam===4){hideMark();return}
  const split=s[25]>=0&&app.course.g[s[24]+1]?.alt
  const i=s[25]<0?0:s[24]+(split&&(app.run.rec.wide||s[20]===s[24]+1)?1:0)
  if(s[19]>.05&&s[19]<.75&&s[24]===s[34]){hideMark();return}
- mark(app.course,i,s,app.view.camera,near&&near.index===i?near:undefined)
+ mark(app.course,i,s,app.view.camera,near&&near.index===i?near:undefined,what,number)
 }
 let shownNote=''
 // Where a dressage test goes next: the letter at the end of this movement.
@@ -217,7 +217,7 @@ function aidCue(g:Course['g'][number]):[string,string,boolean?]|undefined{
  // In a lesson that is hers to say.
  if(app.lessonAt>=0)return
  const help=unpackAssists(helpNow(run)),own=run.version>=ownBody&&!help.takeOff,ask=quiet.ask(app.course,run.s,app.course.g.indexOf(g),help,run.version>=30&&app.course.mode!==2),beside=own?word.look(run.s,run.rec.steps):undefined
- const told=nudge.look(run.s,own&&ask==='leg'&&!teaching())
+ const told=nudge.look(run.s,own&&ask==='leg'&&!teaching()&&!running())
  if(told==='well')return ['',tr`That’s it`]
  if(beside&&!beating()&&(!ask||ask==='hands'))return ['jump',better[beside]]
  switch(ask){
@@ -226,7 +226,7 @@ function aidCue(g:Course['g'][number]):[string,string,boolean?]|undefined{
   // Where he is a body: up in the stirrups with longer reins, and the leg. The help with the leg does it for who leans forward.
   case 'gallop':return own?run.s[St.Perch]<2?['seatUp',tr`Stand in the stirrups`]:run.s[St.Rein]>-1?['reinOut',tr`Longer reins`]:['jump',tr`Squeeze, and he gallops`]:run.version>=ownBody?['up',tr`Gallop`]:['',hint('up')+hint('jump')+tr`Gallop`]
   case 'check':return help.takeOff?['down',tr`Slow down`]:run.s[St.Perch]>1?['seatIn',tr`Sit down`]:run.s[St.Rein]<0?['reinIn',tr`Shorter reins`]:['collect',tr`Pull, then let go`]
-  case 'leg':return own?told&&['jump',tr`One push a stride`]:beating()?undefined:['jump',help.takeOff?tr`Squeeze`:tr`Squeeze as the shoulders lift`]
+  case 'leg':return own?told&&['jump',tr`One squeeze a stride`]:beating()?undefined:['jump',help.takeOff?tr`Squeeze`:tr`Squeeze as the shoulders lift`]
   case 'hands':return ['collect',tr`Pull, then let go`]
   case 'turn':{const right=run.s[14]>0;return ['',hint(right?'latR':'latL')+hint(right?'short':'long')+(right?tr`Right leg, left rein`:tr`Left leg, right rein`)]}
  }
