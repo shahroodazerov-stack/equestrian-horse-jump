@@ -12,7 +12,9 @@ function edge(key:string){
  const found=/float fuzz_=([^;]+);/.exec(shader.fragmentShader);assert.ok(found,key);return found[1]
 }
 for(const key of ['tack-rein','tack-leather','tack-steel'])assert.equal(Number(edge(key)),0,key)
-for(const key of ['tack-sleeve-wool','tack-fleece','tack-quilt'])assert.ok(Number(edge(key))>.5,key)
+for(const key of ['tack-fleece','tack-quilt'])assert.ok(Number(edge(key))>.5,key)
+// Fine worsted is shorn short: less than fleece, more than nothing.
+assert.ok(Number(edge('tack-sleeve-wool'))>.2&&Number(edge('tack-sleeve-wool'))<.5)
 assert.ok(Number(edge('hide-30'))>0&&Number(edge('hide-30'))<.5)
 assert.match(edge('tack-suit-wool'),/sheens_\[kind_\]\.w/)
 const plain={uniforms:{},pars:'',colour:''}
