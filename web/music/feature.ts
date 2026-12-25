@@ -4,9 +4,10 @@ import {unpackAssists} from '../../content/ride-events'
 import {onRide} from '../app/ride/listen'
 import {app,canvas} from '../app/state'
 import {showing} from '../show/again'
+import {score} from '../show/arrival/play'
+import {pieces,setAnthem,trial} from '../show/honour/stage'
 import {helpNow} from '../interface/aids'
 import {ownBody} from '../ride/core'
-import {setAnthem,trial} from '../show/honour/stage'
 import {placeOf} from '../sound/place'
 import {onLoad} from '../view/load'
 import {arrival,hymn as whole,opening,prize,round,rounds} from './pieces'
@@ -43,7 +44,7 @@ const ceremony=(seconds:number)=>{
  const {parts,last}=prize(seconds);let over=false
  const begin=()=>{
   if(over)return
-  if(trial.state?.at){void app.audio.songs?.play('prize',parts,last,()=>!over);return}
+  if(trial.state?.at){void app.audio.songs?.play('prize',parts,last,()=>!over);void app.audio.songs?.load('hymn');void app.audio.songs?.load('lap');return}
   requestAnimationFrame(begin)
  }
  requestAnimationFrame(begin)
@@ -70,7 +71,7 @@ export function lapMusic():()=>void{
 // Somebody opens a show for the first time and the arena has the picture to itself. The
 // last of the marks is the second at which the letters come, and the last chord with them.
 // What comes back stops it, for whoever presses a key.
-export function arrivalMusic(marks:number[]):()=>void{
+export function arrivalMusic(marks:readonly number[]):()=>void{
  const songs=app.audio.songs;let over=false
  void songs?.play('arrival',arrival(marks.at(-1)),marks.at(-1),()=>!over);void songs?.load('menu')
  return ()=>{if(over)return;over=true;if(songs?.playing==='arrival')songs.end(.8,true)}
@@ -81,4 +82,4 @@ const crossing=(list:MutationRecord[])=>{
  if((app.screen==='replay'||app.screen==='away'&&!showing())&&list.some(m=>[...m.addedNodes].some(n=>(n as HTMLElement).id==='wipe')))void app.audio.songs?.play('sting',[{at:0,from:0,long:1.5}],0)
 }
 // While the files load only the lists of the game may be filled, see docs/threads.md.
-onLoad(async()=>{setAnthem(ceremony);new MutationObserver(crossing).observe(canvas.parentElement!,{childList:true})})
+onLoad(async()=>{setAnthem(ceremony);pieces.hymn=hymn;pieces.lap=lapMusic;score.play=arrivalMusic;score.place=c=>app.audio.arrive(c);new MutationObserver(crossing).observe(canvas.parentElement!,{childList:true})})

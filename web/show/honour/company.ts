@@ -15,7 +15,7 @@ import {pair} from '../../pair'
 import {receiveLight} from '../../riding-light'
 import {riderOf} from '../../people/ride-rivals'
 import {loadRider,riderReady} from '../../rider'
-import {pronounOf} from '../pronouns'
+import {castFor} from '../../faces/rival'
 import type {Course} from '../../../content/courses'
 import type {Placed} from './when'
 export type Actor=ReturnType<typeof pair>
@@ -29,13 +29,14 @@ const usual=['bright','bright','darkbay','darkbay','seal','chestnut','chestnut',
 // Cloth that is really seen in a ring, and how far two colours are from each other.
 const cloth=['#1d3f86','#6e1019','#8b9097','#10382f','#a01c22','#1c4f5c','#101f3d','#4c1f3a']
 const parts=(c:string)=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),apart=(a:string,b:string)=>Math.hypot(...parts(a).map((v,i)=>v-parts(b)[i]))
-export function looksOf(who:Placed,taken:readonly string[]=[]){
- const r=dice('honour',who.name,who.horse),family=(k:string)=>coats[k as keyof typeof coats]?.group,near=taken.map(family),free=usual.filter(k=>!near.includes(family(k))),coat=pickOf(r,free.length?free:usual),shape=Math.floor(r()*6),set=pickOf(r,turnouts),sex=pronounOf(who.name)
- // Two of the three figures are women and one is a man.
- const body=sex==='he'?1:sex==='she'?(r()<.5?0:2):Math.floor(r()*3)
+// player: which rider the player rides, so that nobody here is that rider's twin.
+export function looksOf(who:Placed,taken:readonly string[]=[],player=-1){
+ const r=dice('honour',who.name,who.horse),family=(k:string)=>coats[k as keyof typeof coats]?.group,near=taken.map(family),free=usual.filter(k=>!near.includes(family(k))),coat=pickOf(r,free.length?free:usual),shape=Math.floor(r()*6),set=pickOf(r,turnouts)
+ // Body, skin, hair and jacket are the person's, whatever horse comes with them.
+ const cast=castFor(who.name,player,who.team),body=cast.who
  const white=['none','none','sock','pastern'],horse:Horse={...stock.horses[shape],...set.horse,name:who.horse,coat,face:pickOf(r,['none','star','stripe','star','snip']),legs:[0,1,2,3].map(()=>pickOf(r,white)) as Horse['legs'],mane:'plaited',bonnet:r()<.5?'plain':'none',boots:'open',breast:'plate',rider:body}
  // Halvard, Luana and Valentin come as themselves.
- const rival=riderOf(who.name),rider:Rider=rival?.kit??{...stock.riders[body],...set.rider,name:who.name,team:who.team,number:100+Math.floor(r()*250),hair:pickOf(r,['brown','dark','blonde','chestnut','black'])}
+ const rival=riderOf(who.name),{jacket,collar,vest,silk,skin,hair,number}=cast.kit,rider:Rider=rival?.kit??{...stock.riders[body],...set.rider,name:who.name,team:who.team,number,skin,hair,jacket,collar,vest,silk}
  // Side by side with somebody the two have to be told apart at a glance.
  const seen=taken.filter(c=>c[0]==='#'),clear=(c:string)=>seen.every(q=>apart(q,c)>72)
  if(seen.length){
@@ -43,7 +44,7 @@ export function looksOf(who:Placed,taken:readonly string[]=[]){
   if(!rival&&!clear(rider.jacket)&&free.length){rider.jacket=pickOf(r,free);rider.collar=rider.vest='#151313';rider.silk=rider.jacket}
   if(!clear(horse.pad)){horse.pad=clear(rider.jacket)?rider.jacket:'#f4f3ee';horse.cap=horse.pad}
  }
- return {mount:shape,horse,rider,who:rival?.who??body,build:builds[shape]}
+ return {mount:shape,horse,rider,who:body,build:builds[shape]}
 }
 // These pairs are never seen as close as yours. Hairs, stitches and buttons stay away,
 // and everything else is drawn with a fraction of its triangles over the same vertices.
@@ -63,10 +64,11 @@ function leaner(g:T.BufferGeometry,part:number){
  own.setIndex(new T.BufferAttribute(few,1));own.boundingSphere=g.boundingSphere;own.boundingBox=g.boundingBox;own.userData={part:g.userData.part};lean.set(g,own)
  return own
 }
-function short(root:T.Object3D){
+// Of somebody who is seen close up the whole person stays as it is.
+function short(root:T.Object3D,close=false){
  const gone:T.Object3D[]=[]
  root.traverse(o=>{
-  if(!(o instanceof T.Mesh))return
+  if(!(o instanceof T.Mesh)||close&&o.name.startsWith('Rider '))return
   if(unseen.test(o.name)){gone.push(o);return}
   const part=share.find(([r])=>r.test(o.name))?.[1];if(part&&o instanceof T.SkinnedMesh&&o.geometry.index)o.geometry=leaner(o.geometry,part)
   // The eyes are balls of four thousand triangles.
@@ -78,11 +80,11 @@ function short(root:T.Object3D){
 }
 export const ready=()=>MeshoptSimplifier.ready
 export type Friend={actor:Actor,drop:()=>void}
-export function friend(sc:T.Scene,model:T.Object3D,course:Course,who:Placed,taken:readonly string[],light:T.Data3DTexture|undefined):Friend{
- const look=who.pair===undefined?looksOf(who,taken):{...lookOf(who.pair),build:builds[who.pair]}
+export function friend(sc:T.Scene,model:T.Object3D,course:Course,who:Placed,taken:readonly string[],light:T.Data3DTexture|undefined,close=false):Friend{
+ const look=who.pair===undefined?looksOf(who,taken,course.entry?.rider):{...lookOf(who.pair),build:builds[who.pair]}
  // Drawn over a course of nobody, or it would wear the coat of the player's career.
  const actor=withDetail(true,()=>pair(model,look.mount,course.mode,true,{...course,entry:undefined},false,look)),root=actor.root
- separate(root);short(root);subject(root);soakPair(root);const undo=light&&receiveLight(root,light)
+ separate(root);short(root,close);subject(root);soakPair(root);const undo=light&&receiveLight(root,light)
  root.name='Placed '+who.place;sc.add(root)
  return {actor,drop(){
   sc.remove(root);undo?.()

@@ -16,7 +16,7 @@ import {rigPoints} from '../horse/rig-points'
 import {stirrupLeather} from '../costume/stirrup'
 import {V,clip,group,loft,mix} from '../mesh'
 import {rider as dressed,type Limb} from '../rider'
-import type {Rider} from '../../content/wardrobe'
+import type {Dressed} from '../costume/everyday'
 import {bendJoint,reach,turnAids} from './joints'
 import {flank,ironOf,kneeOf} from './ride-fit'
 import {seatOf} from './ride-seat'
@@ -51,6 +51,14 @@ const NECK=[.63,1.745,.092],FLAT=[-.42,.0,.16]
 // Where both hands lie on the crest: of somebody who lies on the neck, and of one who props himself.
 const CREST={up:[.88,1.850],low:[.57,1.855],wide:.056,round:.096}
 const apply=(p:Vector3,m:Matrix4)=>p.clone().applyMatrix4(m)
+// What he sees himself of his arms. The real fists lie sixty-five degrees below his horizon, where
+// no lens shows them and an eye only knows of them. So for the lens in the saddle alone they stand
+// further along the neck and higher, metres, and the shoulders come forward with them. The trunk
+// is left out of that picture (web/saddle-view.ts), and what the ride knows stays as it is.
+// Over a fence they give along the crest, `along` and `climb` metres in the frame of the neck, and
+// the arms reach them from behind and above, `arm`: folded over his hands he has his elbows out, and one
+// saw the open ends of the sleeves. `quiet` is how much less they go up and down in a stride.
+export const seen={ahead:.20,up:.075,out:.012,shoulder:.10,along:.22,climb:.09,arm:[.43,.22],quiet:.5}
 function ease(x:number){return x*x*(3-2*x)}
 // A joint of the back so high above the hip.
 const hinge=(m:Matrix4,q:Quaternion,h:number)=>m.makeRotationFromQuaternion(q).setPosition(V(0,h,0).sub(V(0,h,0).applyQuaternion(q)))
@@ -62,7 +70,7 @@ export type Rein={set(start:Vector3,grip:Vector3,sag:number,bow:number,time?:num
 // What the pair knows about the horse at this moment. The names are those of pair.ts.
 export type Moment={s:Float32Array,look:{head:number,eye:number,rider?:Looking},cushionXC:ReturnType<typeof fieldLoad>,spine:Matrix4,neckM:Matrix4,headM:Matrix4,air:boolean,kind:number|undefined,form:Readonly<Form>}&
  Record<'t'|'salute'|'touchdown'|'prepared'|'revision'|'fly'|'arc'|'phase'|'speed'|'k'|'col'|'landing'|'incoming'|'resume'|'active'|'walk'|'gallop'|'carriage'|'loadBlend'|'bob'|'pitch'|'rocking'|'sway'|'bend'|'roll'|'shoulderRoll'|'shift'|'barrel'|'drift'|'sink'|'soften'|'raise'|'yieldSeat'|'releaseSeat'|'slideBack'|'roundPush'|'interval'|'age'|'committed'|'before'|'impact'|'nod'|'mouth'|'rebound',number>&{wave:{neck:number,face:number}}
-export type Saddled={root:Group,horse:SkinnedMesh,who:number,mode:number,mount:number,low:boolean,plaited:boolean,leather:string,kit:Rider,reins:Rein[][],bit:readonly number[]}
+export type Saddled={root:Group,horse:SkinnedMesh,who:number,mode:number,mount:number,low:boolean,plaited:boolean,leather:string,kit:Dressed,reins:Rein[][],bit:readonly number[]}
 // The stirrup leather lies on the flap from the bar down and hangs free below it.
 const LINKS=11
 export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,bit:BIT}:Saddled){
@@ -166,8 +174,8 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   // What the horse has just done to him: ride-jolt.ts. Undefined when nothing is the matter.
   const way=root.userData.way as Way|undefined,told=way?.told,fall=told&&told.version>=22&&s[St.Down]>0?fallOf(told.events,s[0],s,s[St.Down],s[St.DownSide]):undefined,stands=root.userData.afoot as Stands|undefined,letGo=fall?ramp(fall.t,0,.20):stands?1:0,goneFor=fall?.t??99
   const j_=told&&!dress?joltAt(told.events,s[0],s,told.version):undefined,free=told?ironsAt(told.events,s[0],s,told.version):undefined
-  // What his face does: ride-face.ts.
-  const mien=told?faceAt(told,s[0],s,who,t):unmoved()
+  // What his face does: ride-face.ts, or what a ceremony wants of it: web/faces/prize.ts.
+  const mien=root.userData.mien as ReturnType<typeof unmoved>|undefined??(told?faceAt(told,s[0],s,who,t):unmoved())
   // A hand on the neck after the last fence: ride-pat.ts. Marcus pats with his left. From standsFrom on (ride-light.ts), and
   // whenever a film asks for it, there is more: ride-moments.ts.
   const end=told&&!dress&&!fall&&!salute&&!stands?endOf(told,s[0],s):undefined,played=root.userData.moment as Asked|undefined,asked=played??(revision>=standsFrom&&end&&told?.c?earned(told,s[0],end):undefined),act=asked&&!fall&&!stands?actOf(asked,who):undefined,pat=!asked&&end&&end.last<9?patAt(end.last,end.clean):undefined,patHand=who===1?0:1,by=sx[patHand]
@@ -370,11 +378,15 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   // At the gallop across the country the hands stand on the neck.
   fist.x+=.03*loose+(xc?.030*gallop:0)+.070*crouch+his.fist[0];fist.y=his.fist[1]+.5*(fist.y+low+Math.sqrt((fist.y-low)**2+.0004))
   const long=still.setZ(0).distanceTo(fist),follow=(1-loose*.45)*.85*(1-sit.give)*active
+  // Over a fence the hands go along the neck by themselves.
+  const eyes=!!root.userData.eyes&&!fall&&!stands&&!salute&&!pat,mine=eyes?1-.75*sit.give:0,far=eyes?sit.give*(air?ramp(arc,.2,.6):1):0
+  // His back goes up and down with every stride and the fists go along only a part of the way.
+  const heave=eyes?seen.quiet*mine*(air?1-ramp(arc,0,.15):ramp(since,.05,.45))*(apply(V(fist.x,fist.y,0),spine).y-fist.y-s[17]):0
   const targets=sx.map((side,i)=>{
    const cue=aids[i],apart=(REIN.apart+his.fist[2]-(xc?.004*gallop:0)+.026*sit.give+.75*cue.handOut)*side
-   const grip=apply(V(fist.x-.02*col+cue.handForward+.07*Math.max(0,-side*sight.chest)*(1-sit.give),fist.y+cue.handUp,apart),spine).addScaledVector(stir,follow)
+   const grip=apply(V(fist.x-.02*col+cue.handForward+.07*Math.max(0,-side*sight.chest)*(1-sit.give),fist.y+cue.handUp,apart),spine).addScaledVector(stir,follow*(1-seen.quiet*mine))
    // Over a fence the hands go along the neck.
-   if(sit.give>0)grip.lerp(apply(V(GRIP[0]+REIN.along*sit.give+.11*sit.catch,GRIP[1]-REIN.sink*sit.low+nod*.076,apart),neckM),ramp(sit.give,0,.8))
+   if(sit.give>0)grip.lerp(apply(V(GRIP[0]+REIN.along*sit.give+.11*sit.catch+seen.along*far,GRIP[1]-REIN.sink*sit.low+nod*.076+seen.climb*far,apart),neckM),ramp(sit.give,0,.8))
    if(does){
     // The hand that takes comes back to the hip, the other one goes to the mouth. Whoever is left
     // behind has his arms pulled out, and whoever lies on the neck props himself on it.
@@ -398,13 +410,15 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    grip.x+=.052*mouth+handOn+slide+.0011*catchUp
    if(wrist){grip.x+=wrist.x;grip.y+=wrist.y}
    grip.y+=.048*rebound+handUp+pad+.38*clearance
+   if(mine){grip.x+=seen.ahead*mine;grip.y+=seen.up*mine-heave;grip.z+=seen.out*mine*side}
    return grip
   })
   // Each shoulder goes a little with its own hand. Ribs, head and seat don't.
   const liftArm=air?ramp(arc,0,.14)*(1-ramp(arc,.22,.54)):0,openArm=mix(.45,1,sit.give)
   const sockets=sx.map((side,i)=>clavicle(side,at(SX,SY,SZ*side).distanceTo(targets[i])/armLength,openArm,liftArm,catchUp,shrug))
   limbs.forEach(({arm,sleeve,hand,wrist:joinHand},j)=>{
-   const side=sx[j],joint=sockets[j],shoulder=at(SX+joint.x+(does?.shoulders[0]??0)+(bears?.shoulders[0]??0),SY+joint.y+(does?.shoulders[1]??0)+(bears?.shoulders[1]??0)+(act?.shoulders??0),SZ*side+joint.z),grip=targets[j]
+   const side=sx[j],joint=sockets[j],shoulder=at(SX+joint.x+seen.shoulder*mine+(does?.shoulders[0]??0)+(bears?.shoulders[0]??0),SY+joint.y+(does?.shoulders[1]??0)+(bears?.shoulders[1]??0)+(act?.shoulders??0),SZ*side+joint.z),grip=targets[j]
+   if(far){shoulder.x=mix(shoulder.x,grip.x-seen.arm[0],far);shoulder.y=mix(shoulder.y,grip.y+seen.arm[1],far)}
    if(salute){
     // Join above the crest, exchange reins, then swing the free arm clear.
     grip.lerp(seat.clone().add(V(.394,.224,side*.034)),gatherHands)
