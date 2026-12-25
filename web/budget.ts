@@ -1,48 +1,90 @@
 // Measure intervals between actual draws, not polls of a capped loop.
 // Only the live view uses this controller. Replays and explicit presets
 // hold a fixed resolution. None of these values reach the riding model.
+//
+// A slow machine draws the scene with fewer points. The finished picture keeps
+// its size, and the gathering in web/broadcast.ts fills it from the last pictures,
+// so a step is hardly seen and can come at once. Only when fewer points do not
+// help, or there are none left to give, the crowd and the trees move less often.
+export const relief={part:1}
+// The width of the scene as a share of the width of the picture. Each step has a sixth to a
+// fifth fewer points than the one before. Under .58 the reins and the eye of the horse go.
+export const parts=[1,.92,.84,.76,.7,.64,.58] as const
+const few=9 // pictures that are measured before a step: .36 s at 40 ms, .22 s at 24
 export class FrameBudget{
  private samples:number[]=[]
+ private missed:number[]=[]
  private prior=0
  private ready=0
- private spare=0
+ private good=0      // since when every picture has come in time
+ private patience=5  // seconds in time before a step back is tried. More after each that was wrong
+ private tried=0     // when that was
  private native=1
  private soft=false
+ private before=0    // what a picture took before the last step down
+ private from=0      // and where it stood
+ private idle=0      // fewer points did not help, the processor is what is late: until then no more of them
+ private at=0
  level=0
  scale=1
+ get part(){return parts[this.at]}
  reset(scale:number,software:boolean){
   this.native=this.scale=scale
   this.soft=software
-  this.level=this.spare=0
+  this.level=this.at=this.from=this.before=this.tried=this.idle=0;this.patience=5
+  relief.part=1
   this.skip()
  }
  skip(){
-  this.prior=0;this.samples.length=0;this.ready=0;this.spare=0
+  this.prior=0;this.samples.length=this.missed.length=0;this.ready=0;this.good=0
+ }
+ private points(at:number,ms:number){
+  this.at=at;relief.part=parts[at];this.samples.length=this.missed.length=0;this.good=0
+  // The first pictures after a step are those that were under way.
+  this.ready=ms+60
  }
  frame(ms:number,capped:boolean,protect:boolean){
   const interval=ms-this.prior
   const warm=!this.prior
   this.prior=ms
-  if(warm||interval>750||interval<=0){this.samples.length=0;this.spare=0;return}
+  if(warm||interval>750||interval<=0){this.samples.length=0;this.good=0;return}
   if(ms<this.ready)return
+  // One in twenty that comes a beat late is a judder that no mean shows. One in two seconds is not.
+  while(this.missed.length&&ms-this.missed[0]>2000)this.missed.shift()
+  if(interval>(capped?48:24))this.missed.push(ms)
   this.samples.push(interval)
-  if(this.samples.length<21)return
-  if(this.samples.length>21)this.samples.shift()
+  if(this.samples.length<few)return
+  if(this.samples.length>few)this.samples.shift()
   // Collect data during a jump, defer any visible change until landing.
   if(protect)return
-  const mid=[...this.samples].sort((a,b)=>a-b)[10]
-  this.samples.length=0
-  const slow=mid>(capped?43:28)
-  this.spare=mid<(capped?35:18)?this.spare+1:0
-  const next=slow?Math.min(this.soft?2:5,this.level+1):
-   this.spare>=3?Math.max(0,this.level-1):this.level
-  if(next===this.level)return
-  this.spare=0
-  this.ready=ms+(slow?2750:5500)
-  this.level=next
-  // Drawing fewer pixels has little effect once the software preset
-  // already fits in 680 pixels. Preserve the lettering and reins there.
-  this.scale=next<=2?this.native:Math.max(Math.min(this.native,.64),this.native*.865**(next-2))
-  return {level:next,scale:this.scale}
+  // Without the two slowest, which are somebody else's hiccup, and the quickest. The mean and
+  // not the middle: a display of sixty shows a machine of 24 ms as 17 and 33 in turn.
+  const mid=[...this.samples].sort((a,b)=>a-b).slice(1,-2).reduce((a,b)=>a+b)/(few-3)
+  // Late: under fifty pictures a second, or under twenty-seven where thirty are asked for.
+  const goal=capped?33.4:16.7,often=this.missed.length>4,late=mid>(capped?37:20)||often
+  if(!late){
+   if(!this.good)this.good=ms
+   if(ms-this.good<this.patience*1000||!this.at&&!this.level)return
+   // In time for a while. On a display of sixty nobody can see how much is left,
+   // so one step is tried. If that was wrong, the next try has to wait more than twice as long.
+   this.tried=ms;this.before=0
+   if(this.level){this.good=ms;this.level--;return this.change()}
+   this.points(this.at-1,ms);return
+  }
+  this.good=0
+  if(this.tried&&ms-this.tried<3000){this.patience=Math.min(120,this.patience*2.5);this.tried=0}
+  // Did the last step help? It should have brought a third of what fewer points can bring.
+  if(this.before&&mid>this.before-.33*(this.before-3)*(1-(this.part/parts[this.from])**2)){this.idle=ms+20000;this.before=0;this.points(this.from,ms);return}
+  this.before=0
+  if(!this.soft&&ms>this.idle&&this.at<parts.length-1){
+   // As far as it needs in one go, if the time went into the points. A little of it never does.
+   const want=parts[this.at]*Math.sqrt(Math.max(.2,(goal*.94-3)/(mid-3)))
+   let to=this.at+1;while(to<parts.length-1&&parts[to]>want)to++
+   this.before=mid;this.from=this.at;this.points(to,ms);return
+  }
+  if(this.level>=2)return
+  this.level++;this.samples.length=this.missed.length=0;this.ready=ms+2750
+  return this.change()
  }
+ private change(){return {level:this.level,scale:this.scale}}
 }

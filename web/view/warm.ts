@@ -5,6 +5,8 @@
 // round a fence, a tent behind the camera. tools/cost-hitches.mjs lists what
 // still comes late.
 import * as T from 'three'
+// What it answers with is asked before each picture of the ride: a picture from a file that
+// came later goes to the card alone, one in a frame, and not all of them when the lens finds them.
 export function warm(r:T.WebGLRenderer,sc:T.Scene,camera:T.Camera){
  // Clods and blades get their colours with the first hoof, and with them another
  // shader. White from the start is the same picture.
@@ -15,12 +17,13 @@ export function warm(r:T.WebGLRenderer,sc:T.Scene,camera:T.Camera){
  // a sky when it first lights something.
  const next=sc.userData.nextEnvironment as T.Texture|undefined,now=sc.environment
  if(next&&next!==now){sc.environment=next;r.compile(sc,camera);sc.environment=now;r.compile(sc,camera)}
- const seen=new Set<T.Texture>(),show=(v:unknown)=>{
+ const seen=new Set<T.Texture>(),late=new Set<T.Texture>(),known=(t:T.Texture)=>!!(r.properties.get(t) as {__webglInit?:boolean}).__webglInit,show=(v:unknown)=>{
   if(Array.isArray(v)){if((v[0] as T.Texture|undefined)?.isTexture)v.forEach(show);return}
   const t=v as T.Texture|undefined
   if(!t?.isTexture||t.isRenderTargetTexture||seen.has(t))return
   seen.add(t)
-  if(t.version>0&&t.image&&!(r.properties.get(t) as {__webglInit?:boolean}).__webglInit)r.initTexture(t)
+  if(known(t))return
+  if(t.version>0&&t.image)r.initTexture(t);else late.add(t)
  }
  sc.traverse(o=>{
   const {material,customDepthMaterial}=o as T.Mesh
@@ -31,6 +34,7 @@ export function warm(r:T.WebGLRenderer,sc:T.Scene,camera:T.Camera){
   }
  })
  r.setRenderTarget(was);room.dispose()
+ return ()=>{for(const t of late){if(known(t)){late.delete(t);continue}if(t.version>0&&t.image){late.delete(t);r.initTexture(t);return}}}
 }
 // What a venue read from files for itself alone, its map from above, hills and
 // sky, leaves the card with it. Shared pictures carry a name and stay.

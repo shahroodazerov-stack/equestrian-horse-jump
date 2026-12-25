@@ -4,6 +4,7 @@ import {stops} from '../content/circuit'
 import {asHome} from '../content/home'
 import {Course} from '../content/courses'
 import {joinedInstances} from './batches'
+import {relief} from './budget'
 import {broadcast,subject,tagSubject,type Shot} from './broadcast'
 import {cover} from './cover'
 import {crosslight} from './crosslight'
@@ -67,10 +68,20 @@ export async function gameView(canvas:HTMLCanvasElement){
  let streams:(()=>void)[]=[]
  let mark:ReturnType<typeof spot>|undefined
  let sight:ReturnType<typeof onlySeen>|undefined
- let scale=1
+ let scale=1,trickle:(()=>void)|undefined
+ // How the player likes the picture: length of the exposure, sway of the
+ // camera, how far it opens with the pace, and the blur of near and far.
+ // side moves the subject out from behind the text of a page, as a part of the width.
+ // still takes every picture as a photograph, with the iris right at once.
+ const optics:Optics={blur:1,shake:.6,speed:1,depth:1,side:0}
  const crew=cameraman(camera,()=>optics),sweep=shutter()
+ // Few points for the scene, as Performance and a very wide window ask for, need not mean few for
+ // the picture: the gathering fills them in, and the browser no longer blows a small one up.
+ let wide=1
+ const lines=()=>canvas.height/wide
  const resize=(s=scale)=>{
-  const w=Math.round(innerWidth*s),h=Math.round(innerHeight*s)
+  wide=software||s>=.9||optics.still?1:Math.min(1/s,s<.5?1.7:1.35)
+  const w=Math.round(innerWidth*s*wide),h=Math.round(innerHeight*s*wide)
   scale=s
   if(canvas.width!==w||canvas.height!==h){
    saved=false;r.setSize(w,h,false)
@@ -112,7 +123,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   }
   rival.gone()
   groundDetail(perf);pictureSize(preset.pictures)
-  sc=new T.Scene();compactVenue=light;cinematic=rich;tier=preset;fresh=true;low=perf;course=c;horse=h;fitted=fitting()
+  trickle=undefined;sc=new T.Scene();compactVenue=light;cinematic=rich;tier=preset;fresh=true;low=perf;course=c;horse=h;fitted=fitting()
   withDetail(perf,()=>{
    // Keep the full horse and rider in close views even on software GL.
    land=withDetail(light,()=>venue(sc,c,light,cinematic))
@@ -151,6 +162,19 @@ export async function gameView(canvas:HTMLCanvasElement){
    sight=onlySeen(sc,land.key,tier.leafShade)
   })
  }
+ // The pair in the water of a fence stands in other light than in the ring, so every shader
+ // of horse and rider exists twice. The second set came with the first look at the water, two
+ // seconds into the round: 23 shaders in one picture. Look at each water once beforehand.
+ function mirrored(){
+  if(!reflection)return
+  const eye=new T.PerspectiveCamera(60,1,.1,60),middle=new T.Vector3(),{position}=actor.root,was=position.clone()
+  sc.traverse(o=>{
+   if(o.name!=='Open water'&&!o.userData.crossing||!(o as T.Mesh).isMesh)return
+   o.getWorldPosition(middle);eye.position.copy(middle).add({x:2.5,y:3,z:2.5} as T.Vector3);eye.lookAt(middle);position.copy(middle);actor.root.updateMatrixWorld()
+   reflection!.update(r,eye)
+  })
+  position.copy(was);actor.root.updateMatrixWorld();reflection.update(r,camera)
+ }
  // Keep the shadow window on the same tick as the moving geometry,
  // including replays rendered through a custom inspection camera.
  function syncInstances(tick?:number){
@@ -177,9 +201,10 @@ export async function gameView(canvas:HTMLCanvasElement){
   camera.updateProjectionMatrix()
   camera.updateMatrix()
   land.blades?.update(s,camera.position)
-  land.beds.select(camera,canvas.height*tier.plants)
-  land.selectSockets(camera,canvas.height)
+  land.beds.select(camera,lines()*tier.plants)
+  land.selectSockets(camera,lines())
   sight?.arrange(guest?.eye??camera)
+  trickle?.()
   if(!home||!saved)land.relay?.update(r,actor.root,actor.rider,s[0],h,camera,travel)
   if(!home)reflection?.update(r,guest?.eye??camera)
   land.distant?.render(r,rival.root?[actor.root,rival.root]:[actor.root],x,z)
@@ -187,7 +212,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   // It shows the same portrait, photographed beforehand at full quality.
   const still=home&&software
   backdrop.hidden=!still
-  const shot:Shot={focus:pos.distanceTo(target),aperture:comfort?0:pupil(cam)*optics.depth,...sweep(camera,home?-1:cam,s,!!course.night,cut,comfort?0:optics.blur*(1-rest)),pair:actor.root,cut,dt:optics.still||guest?0:dt}
+  const shot:Shot={focus:pos.distanceTo(target),aperture:comfort?0:pupil(cam)*optics.depth,...sweep(camera,home?-1:cam,s,!!course.night,cut,comfort?0:optics.blur*(1-rest)),pair:actor.root,cut,dt:optics.still||guest?0:dt,part:Math.max(.5,(home?1:relief.part)/wide)}
   if(still){
    if(!saved){
     r.setClearAlpha(0);r.setRenderTarget(null);r.clear()
@@ -199,19 +224,14 @@ export async function gameView(canvas:HTMLCanvasElement){
    surface.begin(sc,eye,compactVenue,false)
    // Millimetres covered by one pixel at the horse. From far away the
    // short lists of triangles give the same picture.
-   const fine=2000*view.focus/(canvas.height*eye.projectionMatrix.elements[5])
+   const fine=2000*view.focus/(lines()*eye.projectionMatrix.elements[5])
    economy(low||cam!==2&&fine>tier.brief)
    try{picture!(sc,eye,view)}finally{economy(false);surface.end()}
    // The loading screen is still up. On the processor alone every shader costs
    // a fifth of a second and nobody waits for those that may never come.
-   if(fresh&&!home){fresh=false;if(!software){warm(r,sc,camera);picture!.warm()}}
+   if(fresh&&!home){fresh=false;if(!software){trickle=warm(r,sc,camera);picture!.warm();mirrored()}}
   }
  }
- // How the player likes the picture: length of the exposure, sway of the
- // camera, how far it opens with the pace, and the blur of near and far.
- // side moves the subject out from behind the text of a page, as a part of the width.
- // still takes every picture as a photograph, with the iris right at once.
- const optics:Optics={blur:1,shake:.6,speed:1,depth:1,side:0}
  // Another camera may take over the picture, or photograph a single pose
  // from anywhere through the same optics.
  let guest:{eye:T.PerspectiveCamera,shot:Partial<Shot>}|undefined
