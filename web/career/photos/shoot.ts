@@ -70,11 +70,13 @@ export function* develop(view:View,wasm:WebAssembly.Module,ride:Ride,shot:Shot,o
  if(shot.kind==='rail'){while(!run.finished&&!sinks(run,shot.gate,shot.tick))run.step(empty(),e=>{if(e.type===1)view.land.step(e.u,e.v,run.s[3],e.tick,e.limb,e.value,e.impression)});yield}
  // The pair stands as it will be drawn, so what has to be in the frame is measured on it.
  const s=run.s,h=horseOf(s),a=view.actor,since=run.sinceTouchdown(),folk=view.scene?.userData.onGrass
- // Where somebody lies who has come off, and whom he pats, the horse and the rider know from the
- // ride itself. They hear of it only when the whole picture is drawn.
- if(shot.kind==='fall'||shot.kind==='walk'){view.draw(s,1/120,s[0]/120,3,false,6.1,47,0,0,since,false,false,run.prepared,run.leanAt(),run.lookAt(),run.rec.version,run.travelAt(),run.shoesAt(),run.rails);yield}
- a.pose(s,s[0]/120,0,since,false,run.prepared,run.leanAt(),run.lookAt(),run.rec.version,run.shoesAt());a.root.updateMatrixWorld(true)
- const down=shot.kind==='fall'?(a.way as {fallen?:{at:Vector3}}).fallen?.at:undefined,man:At|undefined=down&&[down.x,down.y,down.z];if(shot.kind==='fall'&&!man)return
+ // The horse and the rider ask the game which ride it is that they are in, for their faces, for a
+ // jolt, for a fall and for the pat on the neck. It does not know this one, so they are told.
+ const mind=a.way as {ride?:unknown,fallen?:{at:Vector3}},told=<R>(what:()=>R):R=>{const was=mind.ride;mind.ride=run.rec;try{return what()}finally{mind.ride=was}}
+ // They hear of it only when the whole picture is drawn.
+ if(shot.kind==='fall'||shot.kind==='walk'){told(()=>view.draw(s,1/120,s[0]/120,3,false,6.1,47,0,0,since,false,false,run.prepared,run.leanAt(),run.lookAt(),run.rec.version,run.travelAt(),run.shoesAt(),run.rails));yield}
+ told(()=>a.pose(s,s[0]/120,0,since,false,run.prepared,run.leanAt(),run.lookAt(),run.rec.version,run.shoesAt()));a.root.updateMatrixWorld(true)
+ const down=shot.kind==='fall'?mind.fallen?.at:undefined,man:At|undefined=down&&[down.x,down.y,down.z];if(shot.kind==='fall'&&!man)return
  const place=man?placeApart(ride.c,man,h,o.turn,o.sun,folk):placeFor(ride.c,h,shot.kind,shot.gate,o.turn,o.sun,o.not,folk)
  if(place.room<-.35)return
  const at=(o:unknown):At[]=>{const v=(o as Object3D|undefined)?.getWorldPosition?.(new Vector3());return v?[[v.x,v.y,v.z]]:[]},face=at(a.face),eyes=eyesOf(view)
@@ -90,7 +92,7 @@ export function* develop(view:View,wasm:WebAssembly.Module,ride:Ride,shot:Shot,o
  view.lend(eye,{focus:Math.min(...deep),aperture:pupilOf(fov),travel:undefined})
  const many=o.gather??gather
  for(let i=0;i<many;i++){
-  view.draw(s,1/120,s[0]/120,3,false,6.1,47,0,0,since,false,false,run.prepared,run.leanAt(),run.lookAt(),run.rec.version,run.travelAt(),run.shoesAt(),run.rails)
+  told(()=>view.draw(s,1/120,s[0]/120,3,false,6.1,47,0,0,since,false,false,run.prepared,run.leanAt(),run.lookAt(),run.rec.version,run.travelAt(),run.shoesAt(),run.rails))
   if(i<many-1)yield
  }
  // Now it is on the canvas, and only until this task ends: whoever drives this cuts it out.
