@@ -61,7 +61,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
  const others=row(set),lamp=lantern(),face=faceLight(set);let sky:Hour={at:13,wet:0},puss:Cat|undefined,called=false,over=false,man:Sweeper|undefined,asked_=false
  // How strong the sun is on the floor: long in the morning and in the evening.
  const beams=(d:ReturnType<typeof daylight>)=>puss?.light(d.sun.map(v=>v*.9),(d.aisle?.[2]??0)*(.28+.65*clip(1.05-d.from[1])))
- const palm=openHand(set.world),aid=helper(set.world),was:{x:number,y:number,aim?:Aim}={x:0,y:0},ray=new T.Raycaster(),lens:Lens={from:V(),to:V(),fov:33,open:.016,bright:1.4},hand={x:0,y:0,on:false,down:false};let speed=0,sharp=3
+ const palm=openHand(set.world),aid=helper(set.world),was:{x:number,y:number,aim?:Aim}={x:0,y:0},ray=new T.Raycaster(),lens:Lens={from:V(),to:V(),fov:33,open:.016,bright:1.4},hand={x:0,y:0,on:false,down:false};let speed=0,sharp=3,coat_=''
  // What has been heard already, so that nothing sounds twice.
  const heard={bolt:0,blew:0,itched:false,sniff:0,given:'',munch:0,free:false,came:false}
  const shine=(h:Hour)=>{
@@ -122,6 +122,19 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   const p=prizes?.newest;if(!close||!p)return
   const u=close/goes,q=closer?u**1.7:ease(u),o=stall!.out;at.from.lerp(p.clone().addScaledVector(o,1.55),q);at.to.lerp(p,q);at.fov=mix(at.fov,narrow?34:26,q);at.focus=mix(at.focus??1,1.5,q)
  }
+ // An arm is as long as an arm. Whoever holds out a hand, or puts something up on
+ // the post, takes a step up to it, and what he looks at stays where it was in the
+ // picture, so that nothing runs away from under the pointer.
+ const probe=new T.PerspectiveCamera(),goal_=V(),seen_=V(),err=V(),arms=1.18;let steps=0
+ function nearer(at:Lens,dt:number,calm:boolean){
+  const pins=helps>.02&&prizes?.middle,wants=pins||shown>.05;if(wants)goal_.lerp(pins?prizes!.middle!:meet?.nose??goal_,steps<.02?1:Math.min(1,dt*2.5));steps=calm?+!!wants:clip(steps+(wants?dt/1.25:-dt/1.5));if(steps<=0||close>0)return
+  const q=ease(steps),far=at.from.distanceTo(goal_);if(far<arms+.05)return
+  const [w,h]=size(),half=Math.tan(at.fov*PI/360),aims=()=>{probe.position.copy(at.from);probe.fov=at.fov;probe.aspect=w/h;probe.lookAt(at.to);probe.updateProjectionMatrix();probe.updateMatrixWorld();return seen_.copy(goal_).project(probe)}
+  const was_=aims().clone();tip.subVectors(at.from,goal_).setLength(arms).add(goal_);tip.y=Math.max(tip.y,1.50);at.from.lerp(tip,q);const now_=at.from.distanceTo(goal_)
+  at.fov=Math.min(Math.max(at.fov,58),2*Math.atan(half*far/(now_*mix(1,1.26,q)))*180/PI)
+  for(let i=0;i<3;i++){const n=aims(),t=Math.tan(at.fov*PI/360),D=at.from.distanceTo(at.to);err.set(-(was_.x-n.x)*t*w/h*D,-(was_.y-n.y)*t*D,0).applyQuaternion(probe.quaternion);at.to.add(err)}
+  at.focus=mix(at.focus??far,now_,q)
+ }
  function view(dt:number,calm:boolean){
   const at=stand();headroom(at,dt,'',room)
   const b=stall!,long={in:2.9,left:1.5,right:1.5,back:1.0}[way];walked=calm?long:Math.min(long,walked+dt)
@@ -144,11 +157,12 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   if(reads>0&&things){const q=ease(reads),s=things.reading(size()[0]/size()[1]);at.from.lerp(s.from,q);at.to.lerp(s.to,q);at.fov=mix(at.fov,s.fov,q);at.open=mix(at.open,s.open,q);at.bright=mix(at.bright!,s.bright,q)}
   // Sharp is the face that comes towards you, and soon after the slate.
   const plain=at.from.distanceTo(at.to),face=meet&&guest?.mood.manner.door!=='turns'?at.from.distanceTo(meet.nose)+.12:plain;sharp=cut?face:mix(sharp,face,Math.min(1,dt*3));at.focus=mix(mix(plain,sharp,.8),plain,ease(reads))
+  if(steps>0||shown>0||helps>0)nearer(at,dt,calm)
   if(close||closer)approach(at,dt,calm)
   Object.assign(lens,at)
  }
  function clear(){
-  others.root.removeFromParent();puss?.root.removeFromParent();man?.show(false);lamp.root.removeFromParent();others.show(false);work?.scene.dispose();work=undefined;meet=undefined;things?.dispose();things=undefined;rack?.dispose();rack=undefined;bolted?.dispose();bolted=undefined;close=0;closer=false;prizes?.dispose();airing?.dispose();cold?.dispose();prizes=airing=cold=undefined;helps=0;aid.hold(V(),0,set.camera);stall?.dispose();stall=undefined
+  others.root.removeFromParent();puss?.root.removeFromParent();man?.show(false);lamp.root.removeFromParent();others.show(false);work?.scene.dispose();work=undefined;meet=undefined;things?.dispose();things=undefined;rack?.dispose();rack=undefined;bolted?.dispose();bolted=undefined;close=0;closer=false;prizes?.dispose();airing?.dispose();cold?.dispose();prizes=airing=cold=undefined;helps=0;steps=0;aid.hold(V(),0,set.camera);stall?.dispose();stall=undefined
  }
  function drop(){unwrap?.();unwrap=undefined;if(horse){set.remove(horse);horse=undefined}}
  const collar=()=>horse?.head.getObjectByName('collar')
@@ -165,7 +179,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
  }
  // Somebody steps up to a box: from the yard, from the next box, or after work.
  function show(g:Guest,from:Way){
-  hear?.still();clear();wear(cold_(g.week)?'quilt':'wool');const same=guest?.look===g.look&&!!horse;guest=g;if(!same)drop()
+  hear?.still();clear();{const c=cold_(g.week)?'quilt':'wool';if(c!==coat_){coat_=c;wear(c);palm.dress();aid.dress()}}const same=guest?.look===g.look&&!!horse;guest=g;if(!same)drop()
   if(!horse&&!g.away)horse=set.add(g.look,{seed:g.mood.seed,lively:g.mood.lively},undefined,0,g.body)
   if(horse)horse.sweat(g.hot??0);unwrap?.();unwrap=horse&&g.warm!==undefined?wrapped(horse,g.warm):undefined;
   if(!horse)set.bare();stood();shine(g.hour??sky);if(!same||from!=='back')others.sit(g.beside??[],!!g.fresh||!!g.away);way=from;tilt={'':0,week:0,stud:0};walked=from==='in'?-.6:0;Object.assign(heard,{bolt:0,blew:0,itched:false,sniff:0,given:'',munch:0,free:false,came:false});reads=0;reading=false;cut=true;shown=0

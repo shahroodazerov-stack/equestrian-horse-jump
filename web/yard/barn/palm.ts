@@ -9,7 +9,7 @@ import type {Cloth} from './sleeve'
 // The hand that puts something up on the wall. It holds it by its right edge,
 // thumb up, and comes from below on the right.
 export function helper(world:T.Object3D){
- const own=arm(world,1),x=V(),y=V(),z=V(),at=V(),shoulder=V(),body=V();let clock=0,then=0
+ let own=arm(world,1);const x=V(),y=V(),z=V(),at=V(),shoulder=V(),body=V();let clock=0,then=0
  return {
   hold(p:T.Vector3,out:number,eye:T.PerspectiveCamera,calm=false){
    own.show(out>.02);if(out<=.02)return
@@ -19,11 +19,13 @@ export function helper(world:T.Object3D){
    at.copy(p).add(cam(.068+.22*k,-.040-.55*k,.040+.12*k)).addScaledVector(x,-.022).addScaledVector(z,.007)
    own.lay({at,to:x,out:z,shoulder:shoulderAt(eye,1,at,shoulder),body:chestAt(eye,1,body),shapes:{rein:{by:1,round:.004}},press:.5,seconds:clock})
   },
+  // Another season, another sleeve.
+  dress(){own.dispose();own=arm(world,1)},
   dispose(){own.dispose()}
  }
 }
 export function openHand(world:T.Object3D,cloth?:Cloth){
- const own=arm(world,1,{cloth}),side=V(),down=V(),at=V(),shoulder=V(),body=V();let clock=0,then=0
+ let own=arm(world,1,{cloth});const side=V(),down=V(),at=V(),shoulder=V(),body=V();let clock=0,then=0
  return {
   // `out` from 0 at your side to 1 in front of its nose.
   hold(p:T.Vector3,out:number,eye:T.PerspectiveCamera){
@@ -35,6 +37,8 @@ export function openHand(world:T.Object3D,cloth?:Cloth){
    up.addScaledVector(f,-up.dot(f)).normalize();side.crossVectors(f,up);at.copy(p).add(cam(.02+.16*k,-.045-.60*k,.085+.10*k)).add(V(0,-.028,0)).addScaledVector(f,-.085)
    own.lay({at,to:f,out:down.copy(up).negate(),shoulder:shoulderAt(eye,1,at,shoulder),body:chestAt(eye,1,body),shapes:{offer:1},press:0,seconds:clock})
   },
+  // Another season, another sleeve.
+  dress(){own.dispose();own=arm(world,1)},
   dispose(){own.dispose()}
  }
 }
