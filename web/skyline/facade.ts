@@ -1,0 +1,189 @@
+// The walls of the city. A storey seven hundred metres away is five points high, so
+// nothing here is drawn that would be smaller than a point: every edge of a window is
+// the exact share of the point that it covers, summed over the two storeys and two bays
+// the point can touch. Whatever is finer fades into its mean.
+import * as T from 'three'
+import type {Kit} from './kit'
+
+export type Light={sun:T.Vector3,night:boolean,evening:boolean,murk:number,sc:T.Scene,low:boolean}
+export const widthOfRow=8
+export function skins(k:Kit){
+ const n=k.rows.length,d=new Float32Array(4*widthOfRow*n);k.rows.forEach((r,i)=>d.set(r,4*widthOfRow*i))
+ const t=new T.DataTexture(d,widthOfRow,n,T.RGBAFormat,T.FloatType);t.minFilter=t.magFilter=T.NearestFilter;t.needsUpdate=true;return t
+}
+export const dice=`
+ float h1(float n){n=fract(n*.1031);n*=n+33.33;n*=n+n;return fract(n);}
+ float h2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+ float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+1.),f.x),f.y);}`
+export const heavens=`
+ vec3 heavens(vec3 d){
+  #ifdef SKY
+  float t=clamp(asin(clamp(d.y,0.,1.))/1.5707963,0.,1.),e=t/(bias*(1.-t)+1.),u=fract((atan(d.z,d.x)-azimuth)/6.2831853);
+  vec3 x=min(pow(textureLod(plate,vec2(u,max(.004,e)),0.).rgb,vec3(2.2)),.9975);return x/(1.-x)*gain;
+  #else
+  return air;
+  #endif
+ }`
+// What the city gives back to the air above it, by height over the horizon.
+export const halo=`
+ vec3 halo(float el){el=max(el,0.);return vec3(.235,.128,.066)*exp(-el*14.)+vec3(.044,.032,.043)*exp(-el*5.)+vec3(.0052,.0066,.0145)*exp(-el*1.2);}`
+export const veil=`
+ // The haze of the harbour. It is thickest over the streets and has their light in it.
+ vec3 veiled(vec3 c,vec3 p,float dist,vec3 eye){
+  float low_=exp(-max(p.y,0.)/75.),d=max(0.,dist-480.)*(.55+1.1*low_)*1e-3*damp*mix(.62,1.05,night);
+  vec3 t=exp(-d*vec3(.62,.70,.86)),day=mix(heavens(normalize(vec3(eye.x,.045,eye.z))),air,.4)*vec3(1.10,1.02,.93);
+  vec3 lit=mix(day,(halo(max(0.,eye.y)*.8+.02)*.95+vec3(.020,.012,.007)*low_),night);
+  return c*t+lit*(1.-t);
+ }`
+const vertex=`
+ attribute vec4 at_;attribute vec4 dye;attribute vec2 kind;
+ varying vec4 vAt,vDye;varying vec3 vP,vN;flat varying vec2 vKind;
+ void main(){vAt=at_;vDye=vec4(dye.rgb*dye.rgb/65025.,dye.a/51.);vKind=kind;vP=(modelMatrix*vec4(position,1.)).xyz;vN=normal;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`
+const fragment=`
+ varying vec4 vAt,vDye;varying vec3 vP,vN;flat varying vec2 vKind;
+ uniform highp sampler2D rows,shadow;uniform sampler2D plate;uniform float azimuth,bias,gain,fill,night,lamps,time,damp,casts;uniform vec3 sun,key,air,ax,ay;uniform vec4 frame;
+ ${dice}${heavens}${halo}${veil}
+ float cover(float a,float b,float lo,float hi){return max(0.,min(b,hi)-max(a,lo));}
+ vec3 warmth(float k){float t=clamp((k-2.6)/2.4,0.,1.);return mix(vec3(1.,.50,.17),vec3(.93,.97,1.),pow(t,1.05))*mix(1.05,.90,t);}
+ float shaded(vec3 p){
+  if(casts<.5)return 1.;
+  vec2 q=(vec2(dot(p,ax),dot(p,ay))-frame.xy)*frame.zw,n=vec2(textureSize(shadow,0));if(min(q.x,q.y)<.002||max(q.x,q.y)>.998)return 1.;
+  float d=dot(p,sun)+4.;q=q*n-.5;ivec2 i=ivec2(floor(q));vec2 f=fract(q);vec4 s=vec4(texelFetch(shadow,i,0).r,texelFetch(shadow,i+ivec2(1,0),0).r,texelFetch(shadow,i+ivec2(0,1),0).r,texelFetch(shadow,i+ivec2(1,1),0).r);
+  s=step(s,vec4(d));return mix(mix(s.x,s.y,f.x),mix(s.z,s.w,f.x),f.y);
+ }
+ // The light behind one window. c is its bay and its storey.
+ vec3 home_(vec2 c,float cols,vec4 use,float seed,out float drawn){
+  float a=h2(vec2(c.y+3.,seed*917.)),one=h2(c+vec2(seed*531.,7.));drawn=one;
+  if(use.x<.5){
+   // Offices. A firm has a part of a storey, or three storeys together. The cleaners are on one more.
+   float parts=1.+floor(3.4*h2(vec2(c.y,seed*77.))),part_=floor(c.x/cols*parts),firm=h2(vec2(floor(c.y/3.+3.*seed),seed*313.)),b=h2(vec2(c.y+part_*17.,seed*197.));
+   float on=max(step(b,use.y),step(firm,use.y*.55)*step(b,.8)),bright=.16+1.15*pow(h2(vec2(c.y*3.+part_,seed*411.)),2.8),k=use.z-.25+2.*(h2(vec2(c.y+part_*5.,seed*29.))-.5);
+   float room=h2(vec2(floor((c.x+floor(3.*b*9.))/(2.+floor(3.*a)))+c.y*13.,seed*271.));
+   on*=step(.07,one)*step(.24,room)*(.40+1.15*room*room)*(.72+.56*h2(c.yx+seed*61.));
+   float desk=(1.-on)*step(.945,one)*(.5+.9*room);
+   vec3 l=warmth(k)*on*bright+warmth(3.)*desk*.5;
+   if(a>.972)l=vec3(.62,.80,1.)*.42; // machines that never sleep
+   return l*use.w;
+  }
+  if(use.x<1.5){
+   // Flats. Two windows to a room, a lamp or two in each, now and then a screen.
+   float room=floor((c.x+floor(2.*a))*.5),r=h2(vec2(room+c.y*31.,seed*171.)),q=h2(vec2(room*3.+c.y,seed*63.)),late=step(r,use.y);
+   vec3 l=warmth(use.z+.9*q*q-.2)*(.16+1.1*q*q*q)*(.65+.7*one);
+   l=mix(l,vec3(.35,.52,1.)*.3,step(.93,q));
+   return l*late*use.w;
+  }
+  if(use.x<2.5){
+   // Workshops and stores: the whole floor of one tenant, big old lamps.
+   float on=step(a,use.y);return warmth(use.z+.7*a*4.)*on*(.35+.8*h2(vec2(c.y,seed*7.)))*step(.12,one)*use.w+warmth(2.8)*step(.965,one)*.5;
+  }
+  return vec3(0.);
+ }
+ void main(){
+  ivec2 r=ivec2(0,int(vKind.x+.5));int what=int(vKind.y+.5);
+  vec4 k0=texelFetch(rows,r,0),k1=texelFetch(rows,r+ivec2(1,0),0),k2=texelFetch(rows,r+ivec2(2,0),0),k3=texelFetch(rows,r+ivec2(3,0),0),k4=texelFetch(rows,r+ivec2(4,0),0),k5=texelFetch(rows,r+ivec2(5,0),0),k6=texelFetch(rows,r+ivec2(6,0),0),k7=texelFetch(rows,r+ivec2(7,0),0);
+  vec3 eye=vP-cameraPosition,n=normalize(vN);float dist=length(eye);eye/=dist;if(dot(n,eye)>0.)n=-n;
+  vec3 right=normalize(vec3(n.z,0.,-n.x)+vec3(1e-5,0.,0.));
+  float seed=k4.w,ndl=dot(n,sun),lit=ndl>0.?shaded(vP+n*1.5):0.;
+  vec3 skylight=fill*vec3(.99,1.,1.02)*.88*(.52+.48*n.y)*mix(.42,1.,max(step(dist,560.),smoothstep(0.,70.,vP.y)))+(key*max(0.,sun.y)+fill)*vec3(.060,.056,.048)*(1.-n.y);
+  // Beside the sun the sky is brighter than opposite to it.
+  skylight*=1.+.28*dot(n.xz,normalize(sun.xz+1e-4));
+  // After dark: lamps in the street, the sky over the town, and a trace of whoever lives across.
+  vec3 street=vec3(1.,.66,.36)*(.60*exp(-vP.y/15.)+.085*exp(-vP.y/62.)+.022)+vec3(.044,.045,.062)*(1.+.8*n.y);
+  float across=ns(vP.xz*.021+seed*9.)*ns(vec2(vP.y*.045,seed*40.));street+=vec3(.17,.125,.082)*across;
+  vec3 around=skylight+street*max(night,.10*lamps),col,shine=vec3(0.);
+  float up=clamp((vP.y-k6.x)/k6.y,0.,1.4),wash=vP.y<k6.x?0.:k6.z*exp(-up*2.3)*(vP.y>k6.x+k6.y*1.6?0.:1.);
+  vec3 flood=warmth(k6.w)*wash*lamps*2.6;
+  if(what==3){
+   // Trees along the shore.
+   float b=ns(vP.xy*.9+vP.z)*.6+ns(vP.xy*2.3)*.4;col=vDye.rgb*(.35+1.1*b)*.3183*(key*max(0.,ndl*.7+.25)*lit+around*1.2);
+  }else if(what!=0){
+   vec3 base=vDye.rgb*(.86+.28*ns(vP.xy*.5+vP.z*.3));col=base*.3183*(key*max(0.,ndl)*lit+around+flood);
+   if(what==2)shine=vDye.rgb*vDye.a*lamps*(.75+.5*smoothstep(0.,1.,ns(vP.xy*.4)));
+   if(what==4){vec3 q=reflect(eye,n);col=col*.5+heavens(vec3(q.x,abs(q.y)+.03,q.z))*vDye.rgb*(.35+.4*pow(1.-abs(dot(eye,n)),3.));shine=vec3(1.,.94,.84)*vDye.a*lamps*.35*(.6+.8*ns(vec2(vAt.x*.2,vAt.y*.5)));}
+  }else{
+   float u=vAt.x,v=vAt.y-k4.z,L=vAt.z,S=k3.x,pu=max(abs(dFdx(u))+abs(dFdy(u)),1e-3),pv=max(abs(dFdx(v))+abs(dFdy(v)),1e-3);
+   // In the evening one lamp after another comes on.
+   k5.y*=mix(min(1.,.5+time*.005),1.,night);
+   float form=k1.w,cols=max(1.,floor(L/k3.y+.3)),w=L/cols,wide=min(k3.z*w/k3.y,w-.12),lo=.5*(w-wide),hi=lo+wide,sill=k4.x,tall=min(k3.w,S-sill-.2),head=sill+tall,topmost=vAt.w-k4.z;
+   if(v<0.&&k4.z>0.){S=k4.z;v=vAt.y;sill=.7;tall=S*.74;head=sill+tall;float m=max(1.,floor(L/5.2+.5));cols=m;w=L/m;lo=w*.1;hi=w*.9;wide=hi-lo;topmost=S;}
+   bool shop=v>=0.&&S==k4.z&&k4.z>0.&&vAt.y<k4.z;
+   float mean=clamp(max(pu/w,pv/S)*1.1-1.1,0.,1.),Pu=min(pu,w),Pv=min(pv,S),ua=clamp(u,0.,L)-.5*Pu,va=v-.5*Pv;
+   vec3 to=vec3(dot(sun,right),sun.y,max(.05,ndl));float rv=k4.y,sx=clamp(rv*to.x/to.z,-wide,wide),sy=clamp(rv*to.y/to.z,0.,tall);
+   float x0=floor(ua/w),y0=floor(va/S),glass=0.,strip=0.,band=0.,sunny=0.,ledge=0.,blind=0.,upper=0.;vec3 inner=vec3(0.),tone=vec3(0.);
+   for(int j=0;j<2;j++){
+    float cy=y0+float(j),f0=cy*S,gv=cover(va,va+Pv,f0+sill,f0+head)/Pv,here=cover(va,va+Pv,f0,f0+S)/Pv;if(here<=0.)continue;
+    float gl=cover(va,va+Pv,f0+sill,f0+head-sy)/Pv,gs=cover(va,va+Pv,f0+sill-.22,f0+sill)/Pv,plant=k7.y>0.&&mod(cy+1.,k7.y)<1.5&&!shop?1.:0.;
+    // No row of windows is cut by the edge of the roof.
+    if(f0+head>topmost-.6||cy<0.){gv=0.;gl=0.;gs=0.;}
+    for(int i=0;i<2;i++){
+     float cx=x0+float(i),b0=cx*w,gu=cover(ua,ua+Pu,b0+lo,b0+hi)/Pu;if(cx<0.||cx>=cols)continue;
+     float su=cover(ua,ua+Pu,b0+lo+max(0.,-sx),b0+hi-max(0.,sx))/Pu,g=gu*gv*(1.-plant);
+     if(j==0)strip+=gu;glass+=g;sunny+=su*gl*(1.-plant);ledge+=gu*gs;upper+=gu*here*plant;
+     float drawn;vec3 h=home_(vec2(cx,cy),cols,k5,seed+(shop?.37:0.),drawn);
+     if(shop){float q=h2(vec2(cx,seed*91.));h=warmth(2.7+2.*q)*(q<.76?.75+2.2*q*q:.04);}
+     float bl=step(drawn,k7.x)*(.3+.7*h1(drawn*91.));blind+=g*bl;
+     // The ceiling is bright, the floor is dark, a half drawn blind glows.
+     float in_=clamp((v-f0-sill)/tall,0.,1.),far_=smoothstep(.75,.25,pv);h*=mix(1.,mix(.50,1.65,in_*in_),far_)*mix(1.,.72,bl);
+     inner+=h*g;tone+=g*(.6+.8*h1(drawn*57.));
+    }
+    band+=gv;
+   }
+   // Close enough to look in: a ceiling with its lamps, a far wall with something on it, a floor.
+   float near_=smoothstep(.62,.22,pv);
+   if(near_>0.&&glass>0.&&night>.5){
+    vec3 in_=vec3(dot(eye,right),eye.y,max(.05,-dot(eye,n))),room=vec3(w*2.,S,5.5),p=vec3(mod(u,room.x),mod(v,S),0.),t=vec3((in_.x>0.?room.x-p.x:-p.x)/(abs(in_.x)<1e-4?1e-4:in_.x),(in_.y>0.?S-p.y:-p.y)/(abs(in_.y)<1e-4?1e-4:in_.y),room.z/in_.z);
+    vec3 q=p+in_*min(t.x,min(t.y,t.z));vec2 id=vec2(floor(u/room.x),floor(v/S))+seed*37.;float far_=h2(id),c;
+    if(t.y<t.x&&t.y<t.z)c=in_.y>0.?.9+2.6*step(abs(fract(q.z*.45)-.5),.13)*step(abs(q.x-w),w*.7):.32;else c=(t.z<t.x?.95:.62)*(.55+.55*q.y/S)*mix(1.,.45,step(t.z,t.x)*step(abs(q.x-room.x*(.25+.5*far_)),.75)*step(abs(q.y-1.7),.55));
+    vec2 l=vec2(q.x-room.x*(.2+.6*h2(id+3.)),q.y-1.5);c+=2.4*exp(-dot(l,l)*5.)*step(.5,far_);inner*=mix(1.,c*1.05,near_);
+   }
+   float mg=wide*tall/(w*S);
+   if(mean>0.){vec3 q=vec3(0.);float z;for(int i=0;i<4;i++)q+=home_(vec2(floor(u/w)+float(i-2)*2.,floor(v/S)+float(i)),cols,k5,seed,z);glass=mix(glass,mg,mean);strip=mix(strip,wide/w,mean);band=mix(band,tall/S,mean);sunny=mix(sunny,mg*.7,mean);inner=mix(inner,q*.25*mg,mean);}
+   // The wall. Rain has run down it from every ledge.
+   float age=k0.w,broad=ns(vec2(u*.07,v*.05)+seed*50.),rain=ns(vec2(u*.9,v*.035)+seed*80.),patch_=ns(vec2(u*.31,v*.27)+seed*20.);
+   vec3 wall=k0.rgb*(1.+age*(.42*(broad-.5)+.30*(rain-.5)*smoothstep(1.4,.5,pu)+.22*(patch_-.5)))*(.97+.06*h2(vec2(floor(v/S),seed*70.)));
+   wall*=mix(1.,.72+.28*smoothstep(0.,5.,topmost-v),age);
+   vec3 deep=k1.rgb*(.9+.2*broad),recess=wall;float hollow=0.;
+   if(form<.5){recess=wall;hollow=0.;wall=mix(wall,deep*1.1,clamp(ledge,0.,1.)*.75);}
+   else if(form<1.5){hollow=clamp(strip-glass,0.,1.);recess=deep;}
+   else if(form<2.5){hollow=0.;wall=mix(wall,deep,clamp(band-glass,0.,1.));}
+   else if(form<3.5){hollow=clamp(strip-glass,0.,1.)*.9;recess=mix(k2.rgb*.7,deep,.45);}
+   else if(form<4.5){glass=0.;inner=vec3(0.);float e=min(abs(fract(v/S)-.5),.5);wall*=1.-.25*smoothstep(.47,.5,e)*smoothstep(1.2,.3,pv);}
+   else{glass=0.;inner=vec3(0.);float s=.5+.5*sin(v*9.)*smoothstep(.5,.15,pv);wall*=.55+.5*s;}
+   if(upper>0.){wall=mix(wall,wall*.42,upper*.85);inner*=1.-upper;}
+   glass=clamp(glass,0.,1.);
+   // Sun on the wall, less of it in the recess, and a line of shade under each head.
+   float face=max(0.,ndl)*lit,rs=clamp(1.-abs(sx)/max(wide,.1),0.,1.);
+   vec3 E=key*face,A=around;
+   col=(1.-glass-hollow)*wall*.3183*(E+A+flood)+hollow*recess*.3183*(E*mix(1.,rs,step(form,1.5))+A*.72+flood*.5);
+   // The room by day, and what its pane shows of the sky.
+   float open_=glass>0.?clamp(sunny/max(glass,1e-3),0.,1.):0.,bl=glass>0.?blind/glass:0.;tone/=max(glass,1e-3);
+   vec3 room=mix(mix(vec3(.030,.032,.034),k2.rgb*.22,step(2.5,form)),vec3(.40,.37,.31),bl*.62)*(.82+.36*tone);
+   vec2 pane=vec2(floor(u/w),floor(v/S)),tilt=(vec2(h2(pane+seed*11.),h2(pane.yx+seed*23.))-.5)*mix(.050,.011,step(2.5,form))*smoothstep(3.,.8,pu/w);
+   vec2 bent=(vec2(ns(vec2(u,v)*.045+seed*3.),ns(vec2(v,u)*.045+seed*5.))-.5)*.022*step(2.5,form);
+   vec3 m=normalize(n+right*(tilt.x+bent.x)+vec3(0.,tilt.y+bent.y,0.)),q=reflect(eye,m);float c=clamp(-dot(eye,m),0.,1.),F=k2.a+(1.-k2.a)*pow(1.-c,5.);
+   vec3 mirror=heavens(normalize(vec3(q.x,max(q.y,.0)+.02,q.z)));
+   // The neighbours stand in the glass too.
+   float a=atan(q.z,q.x)*9.+seed*30.,roof=.015+.14*h1(floor(a))*step(.35,h1(floor(a)+7.)),cut=smoothstep(roof+.01,roof-.01,q.y-.012);
+   vec3 other=vec3(.20,.18,.165)*.3183*(key*(.12+.4*max(0.,dot(sun.xz,-q.xz)))+around*.9)*(.8+.4*step(.5,fract(q.y*90.)));mirror=mix(mirror,other,cut*.85);
+   mirror+=night*halo(max(0.,q.y))*1.3;
+   float g2=max(0.,dot(q,sun));vec3 glint=key*(900.*pow(g2,2600.)+9.*pow(g2,130.))*.10*lit*step(0.,ndl)*(.6+tone.x*.4);
+   col+=glass*(room*.3183*(E*open_+A*.8+flood*.4)+F*(mirror+glint));
+   shine=inner*lamps*mix(vec3(1.30,.72,.28),vec3(1.),night);
+  }
+  gl_FragColor=vec4(veiled(col+shine,vP,dist+k7.z,eye),1.);
+  #include <colorspace_fragment>
+ }`
+// The uniforms of sky and air are those of the dome itself, so that the city follows the weather.
+export function borrowed(l:Light){
+ const of=(n:string)=>(l.sc.getObjectByName(n) as T.Mesh<T.BufferGeometry,T.ShaderMaterial>|undefined)?.material.uniforms,sky=of('Cloud layer'),hills=of('Surveyed horizon'),fog=l.sc.fog as T.FogExp2|null
+ const haze=Math.abs(fog?.density??0)%1
+ return {defines:sky?.plate?{SKY:''}:{} as Record<string,string>,uniforms:{plate:sky?.plate??{value:null},azimuth:sky?.azimuth??{value:0},bias:sky?.bias??{value:1},gain:sky?.gain??{value:1},
+  key:l.night?{value:new T.Vector3()}:hills?.key??{value:new T.Vector3(3,3,3)},fill:l.night?{value:.012}:hills?.fill??{value:1},air:{value:fog?.color??new T.Color(.6,.7,.8)},
+  night:{value:l.night?1:0},lamps:{value:l.night?1:l.evening?.6:.16},damp:{value:(1+Math.min(7,Math.max(0,haze-.0005)*2600))*(l.evening?.66:1)},time:{value:0},sun:{value:l.sun}}}
+}
+export type Shadow={map:T.Texture,ax:T.Vector3,ay:T.Vector3,frame:T.Vector4}|undefined
+export function facade(k:Kit,l:Light,shadow:Shadow){
+ const b=borrowed(l),m=new T.ShaderMaterial({name:'Skyline',side:T.DoubleSide,defines:b.defines,vertexShader:vertex,fragmentShader:fragment,
+  uniforms:{...b.uniforms,rows:{value:skins(k)},shadow:{value:shadow?.map??null},casts:{value:shadow?1:0},ax:{value:shadow?.ax??new T.Vector3()},ay:{value:shadow?.ay??new T.Vector3()},frame:{value:shadow?.frame??new T.Vector4()}}})
+ m.userData.emitter=true;m.addEventListener('dispose',()=>{m.uniforms.rows.value.dispose();shadow?.map.dispose()});return m
+}

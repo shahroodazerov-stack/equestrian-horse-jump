@@ -25,7 +25,7 @@ for(const site of stops.keys())for(const [k,plain] of [...formerly(site),...cour
   r.tick(e=>heard.push(e.type))
   const s=r.sample(1);assert.ok(s[2]>=was-.01&&s[2]-was<.05,`${where}: a jump of ${(s[2]-was).toFixed(2)} m`);was=s[2]
   // Between the posts of the gate, whose opening is 5.4 m wide.
-  if(s[2]<-58)assert.ok(Math.abs(s[1]-entryOf(c))<.8,`${where}: beside the gate`)
+  if(s[2]<-58.6)assert.ok(Math.abs(s[1]-entryOf(c))<.8,`${where}: beside the gate`)
   if(r.ticks%30===0&&s[2]>-76){const to=[s[1],1.4,-s[2]] as [number,number,number];if(Math.min(sight(c,at,to),open(c,at,to))<0)blocked++}
  }
  const s=r.sample(1),by=c.spawn[0]-entryOf(c)

@@ -4,7 +4,7 @@
 export const packed:Record<string,readonly [number,number,number,0|1,0|1,string]>={
  'arena/craft':[512,512,27,0,1,'bf78fb7534102ce4'],
  'arena/craft-n':[512,512,27,0,0,'62198fc25808f101'],
- 'arena/greens':[2048,5120,0,1,1,'7d8d2d6d637a9ee2'],
+ 'arena/greens':[2048,5120,0,1,1,'5b3adcda5b6432ba'],
  'crowd/horses':[4080,2240,0,1,1,'f5a8d6c68534c7c9'],
  'crowd/horses-n':[4080,2240,0,1,0,'8c2ead022fe73d0e'],
  'crowd/rail':[2048,4096,0,1,1,'91e4d303c0aa059d'],

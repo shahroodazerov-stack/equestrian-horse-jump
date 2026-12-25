@@ -3,11 +3,12 @@
 // and half its width. A place without a row here has its fullest stand behind him.
 import type {Course} from '../../../content/courses'
 import {stops} from '../../../content/circuit'
+import {floorAt} from '../../../content/small'
 import type {At} from '../replay/stock'
 export type Sight={at:At,tall:number,half:number}
 const sights:Record<string,Sight>={
  // The stair of the Grand Palais, with the red carpet between its two arms.
- Paris:{at:[0,5,-69],tall:13,half:15}
+ Paris:{at:[0,5,-floorAt(5).north-10],tall:13,half:15}
 }
 export const sightOf=(site:number):Sight|undefined=>sights[stops[site]?.city??'']
 // How far beside what the place is known for somebody stands in the picture of a lens, from 0,

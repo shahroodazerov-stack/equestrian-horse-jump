@@ -3,7 +3,7 @@ import * as T from 'three'
 import {roofShadow} from '../web/roof-shadow'
 import {barrelFrame,palaceLight} from '../web/glass-roof'
 import {forge,roofIron} from '../web/arena/palais-iron'
-import {cross,dome,mouth,nave} from '../web/arena/palais-form'
+import {cross,dome,groin,mouth,nave,start} from '../web/arena/palais-form'
 import {V,rand} from '../web/mesh'
 import {daylightAxis} from '../web/mast'
 import {coverMap} from '../web/cover'
@@ -20,13 +20,13 @@ panes.updateMatrixWorld(true)
  const up=new T.Raycaster(),sky=rand(9071);let through=0
  for(const o of panes.children)((o as T.Mesh).material as T.Material).side=T.DoubleSide
  for(let i=0;i<900;i++){
-  const x=124*(sky()-.5),z=164*(sky()-.5),R=Math.hypot(x,z)
+  const x=2*(nave.half*Math.cos(start)-1)*(sky()-.5),z=(nave.length-2)*(sky()-.5),R=Math.hypot(x,z)
   // The seam of a side barrel runs where its circle meets the height of the nave over x.
   const y=nave.spring+nave.rise*Math.sqrt(1-(x/nave.half)**2)
-  if(Math.abs(R-dome.radius)<.35||Math.abs(x)>30&&y<nave.spring+cross.radius+.5&&Math.abs(Math.abs(z)-mouth(Math.min(y,nave.spring+cross.radius)))<.6)continue
-  up.set(V(x,nave.spring,z),V(0,1,0))
+  if(Math.abs(R-dome.radius)<.35||Math.abs(x)>groin-1&&y<nave.spring+cross.radius+.5&&Math.abs(Math.abs(z)-mouth(Math.min(y,nave.spring+cross.radius)))<.6)continue
+  up.set(V(x,nave.spring,nave.z+z),V(0,1,0))
   const hits=up.intersectObjects(panes.children,false).map(h=>h.distance).filter((d,j,l)=>!j||d-l[j-1]>1e-6)
-  assert.equal(hits.length,1,`${hits.length} sheets of glass over ${x.toFixed(2)},${z.toFixed(2)}`)
+  assert.equal(hits.length,1,`${hits.length} sheets of glass over ${x.toFixed(2)},${(nave.z+z).toFixed(2)}`)
   through++
  }
  assert(through>800);console.log('Sheets of glass overhead',through)
