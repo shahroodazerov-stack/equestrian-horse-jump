@@ -167,13 +167,12 @@ export function distantSun(sc:T.Scene,axis:T.Vector3,size:number,reach:{x:number
  camera.updateProjectionMatrix()
  sc.add(light,light.target)
  let cx=NaN,cz=NaN
- const centre=(x:number,z:number)=>{
-  cx=x;cz=z
+ const aim=(x:number,z:number)=>{
   light.target.position.set(x,0,z)
   light.position.copy(light.target.position).addScaledVector(sun,230)
   light.updateMatrixWorld();light.target.updateMatrixWorld()
-  light.shadow.needsUpdate=true
  }
+ const centre=(x:number,z:number)=>{cx=x;cz=z;aim(x,z);light.shadow.needsUpdate=true}
  centre(0,reach.mid)
  const casts=(o:T.Object3D)=>{
   if(!(o instanceof T.Mesh)||o.userData.noShadow)return false
@@ -183,37 +182,87 @@ export function distantSun(sc:T.Scene,axis:T.Vector3,size:number,reach:{x:number
   if((o.geometry as T.InstancedBufferGeometry).isInstancedBufferGeometry&&!(o instanceof T.InstancedMesh)&&!o.customDepthMaterial)return false
   return !(m.transparent&&!m.alphaTest)&&m.depthWrite!==false&&!o.userData.groundGrid&&!(m instanceof T.ShaderMaterial)
  }
+ // One picture for the map alone. `only` leaves out what is not of this part, `onto` keeps what is drawn there already.
+ const draw_=(r:T.WebGLRenderer,moving:T.Object3D[],only?:(o:T.Object3D)=>boolean,onto=false)=>{
+  const changed:[T.Object3D,boolean][]=[],seen=moving.map(o=>o.visible)
+  const hidden:T.Object3D[]=[]
+  // This picture is for one map. The others would be drawn along with it, and once more a moment later.
+  const waiting:[T.LightShadow,boolean,boolean][]=[]
+  for(const o of moving)o.visible=false
+  sc.traverse(o=>{
+   if(o.userData.horizon&&o.visible){o.visible=false;hidden.push(o)}
+   const other=o!==light&&(o as T.DirectionalLight).isLight&&o.castShadow?(o as T.DirectionalLight).shadow:undefined;if(other&&(other.autoUpdate||other.needsUpdate)){waiting.push([other,other.autoUpdate,other.needsUpdate]);other.autoUpdate=other.needsUpdate=false}
+   if(o instanceof T.Mesh){const v=casts(o)&&(!only||only(o));if(v!==o.castShadow){changed.push([o,o.castShadow]);o.castShadow=v}}
+  })
+  sc.updateMatrixWorld()
+  // Shadow maps are filled during a frame. Aim at empty sky so that
+  // this one submits nothing else. Whatever is never culled would be drawn all the same.
+  const back=r.getRenderTarget(),draw=r.renderBufferDirect,wipe=r.clear
+  r.renderBufferDirect=(eye,...of)=>{if(eye!==away)draw.call(r,eye,...of)}
+  if(onto)r.clear=(...of)=>{if(r.getRenderTarget()!==light.shadow.map)wipe.apply(r,of)}
+  try{r.setRenderTarget(blind);r.render(sc,away)}
+  finally{
+   r.renderBufferDirect=draw;if(onto)r.clear=wipe
+   r.setRenderTarget(back)
+   for(const [o,v] of changed)o.castShadow=v
+   for(const [q,auto,needs] of waiting){q.autoUpdate=auto;q.needsUpdate=needs}
+   for(const o of hidden)o.visible=true
+   moving.forEach((o,i)=>o.visible=seen[i])
+  }
+ }
+ // ACROSS THE COUNTRY the map goes along with him: every 25 metres it is drawn anew around the place where he is. All of it in one
+ // picture was forty to seventy calls and up to a million triangles more than its neighbours had. So the next map is drawn a few
+ // things at a time over a dozen pictures, onto a second sheet that nobody reads yet, and then the two change places. A tenth of
+ // a second later he has come one metre, and the picture changes in one moment as it did before.
+ type Work={x:number,z:number,k:number,parts:number,part:Map<T.Object3D,number>}
+ let spare:T.WebGLRenderTarget|undefined,work:Work|undefined
+ // Both sheets are there before the ride. They share one depth buffer, which only the drawing needs.
+ const sheets=(r:T.WebGLRenderer)=>{
+  const depthTexture=new T.DepthTexture(light.shadow.mapSize.x,light.shadow.mapSize.y),sheet=()=>{const t=new T.WebGLRenderTarget(light.shadow.mapSize.x,light.shadow.mapSize.y,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthTexture});r.initRenderTarget(t);return t}
+  light.shadow.map=sheet();spare=sheet();light.shadow.map.texture.name=spare.texture.name='Distant shadow.shadowMap'
+ }
+ const end=light.shadow.dispose.bind(light.shadow);light.shadow.dispose=()=>{end();spare?.dispose();light.shadow.map=null;spare=work=undefined}
+ const step=reach.x*.3,old=new T.Matrix4()
+ const plan=(x:number,z:number,moving:T.Object3D[]):Work=>{
+  const part=new Map<T.Object3D,number>(),own=new Set(moving);let k=0,calls=0,faces=0
+  const walk=(o:T.Object3D,seen:boolean)=>{
+   if(own.has(o))return
+   seen&&=o.visible
+   if(casts(o)){
+    // What he does not see now may be there in a moment. It goes with its neighbours and counts for nothing.
+    const m=o as T.InstancedMesh,g=m.geometry,n=seen?Math.min((g.index??g.getAttribute('position')).count,g.drawRange.count)/3*(m.isInstancedMesh?m.count:1):0
+    if(calls&&(calls+Number(seen)>few||faces+n>heavy)){k++;calls=faces=0}
+    part.set(o,k);calls+=Number(seen);faces+=n
+   }
+   for(const q of o.children)walk(q,seen)
+  }
+  walk(sc,true);return {x,z,k:0,parts:k+1,part}
+ }
+ const goOn=(r:T.WebGLRenderer,moving:T.Object3D[])=>{
+  const w=work!,s=light.shadow,front=s.map!,back=spare!
+  old.copy(s.matrix);s.map=back;aim(w.x,w.z);s.needsUpdate=true
+  // A thing that has come into the world meanwhile is drawn last.
+  try{draw_(r,moving,o=>(w.part.get(o)??w.parts-1)===w.k,w.k>0)}finally{s.needsUpdate=false}
+  if(++w.k===w.parts){spare=front;cx=w.x;cz=w.z;work=undefined;return}
+  // Until the new one is complete everything reads the old one, from where that was drawn.
+  s.map=front;aim(cx,cz);s.matrix.copy(old)
+ }
+ // For whoever counts (tools/cost-ride.mjs): begin the next map now.
+ light.userData.renew=()=>{if(reach.moving&&!work)soon=true};let soon=false
  return {light,stale(){light.shadow.needsUpdate=true},
   // Draw everything that stands still. The pair has the closer map.
   render(r:T.WebGLRenderer,moving:T.Object3D[],x=0,z=0){
-   if(reach.moving&&!(Math.hypot(x-cx,z-cz)<reach.x*.3))centre(x,z)
-   if(!light.shadow.needsUpdate)return
-   const changed:[T.Object3D,boolean][]=[],seen=moving.map(o=>o.visible)
-   const hidden:T.Object3D[]=[]
-   // This picture is for one map. The others would be drawn along with it, and once more a moment later.
-   const waiting:[T.LightShadow,boolean,boolean][]=[]
-   for(const o of moving)o.visible=false
-   sc.traverse(o=>{
-    if(o.userData.horizon&&o.visible){o.visible=false;hidden.push(o)}
-    const other=o!==light&&(o as T.DirectionalLight).isLight&&o.castShadow?(o as T.DirectionalLight).shadow:undefined;if(other&&(other.autoUpdate||other.needsUpdate)){waiting.push([other,other.autoUpdate,other.needsUpdate]);other.autoUpdate=other.needsUpdate=false}
-    if(o instanceof T.Mesh){const v=casts(o);if(v!==o.castShadow){changed.push([o,o.castShadow]);o.castShadow=v}}
-   })
-   sc.updateMatrixWorld()
-   // Shadow maps are filled during a frame. Aim at empty sky so that
-   // this one submits nothing else. Whatever is never culled would be drawn all the same.
-   const back=r.getRenderTarget(),draw=r.renderBufferDirect
-   r.renderBufferDirect=(eye,...of)=>{if(eye!==away)draw.call(r,eye,...of)}
-   try{r.setRenderTarget(blind);r.render(sc,away)}
-   finally{
-    r.renderBufferDirect=draw
-    r.setRenderTarget(back)
-    for(const [o,v] of changed)o.castShadow=v
-    for(const [q,auto,needs] of waiting){q.autoUpdate=auto;q.needsUpdate=needs}
-    for(const o of hidden)o.visible=true
-    moving.forEach((o,i)=>o.visible=seen[i])
-   }
+   const gone=Math.hypot(x-cx,z-cz)
+   // After a cut, or where somebody asks for it, all of it at once.
+   if(reach.moving&&(!light.shadow.map||!(gone<step+9))){centre(x,z);if(!light.shadow.map)sheets(r)}
+   if(light.shadow.needsUpdate){work=undefined;draw_(r,moving);return}
+   if(!reach.moving)return
+   if(!work&&(soon||gone>=step)){work=plan(x,z,moving);soon=false}
+   if(work)goOn(r,moving)
   }}
 }
+// How many calls, and how many triangles, one part of the moving map may have.
+const few=4,heavy=140000
 
 // A window is a wide lamp. Its shadow is sharp where a hand rests on a thigh
 // and melts away over the floor. A light asks for this with a shadow radius
