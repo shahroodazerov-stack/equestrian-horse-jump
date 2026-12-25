@@ -26,7 +26,10 @@ const nights=[raised(nightAt(hall)!,low).id,raised(cut(nightAt(hall)!),low).id,'
 export const nightAids:Aids={line:true,eye:2,takeOff:false,balance:true,seat:true,turn:true,marks:2}
 // Its round and its jump-off.
 export const isFirstNight=(c:Course)=>!c.entry&&c.circuit?.site===hall&&nights.includes(c.id)
-export const others=(level:number,season=11088)=>field(firstNight(),0,season,jumpOffOf(firstNight()),level).slice(-19)
+// Three of them go clear, and they are as quick as somebody who takes a leg in every stride. So the
+// jump-off is decided by tenths, and not before it has begun.
+const keen=1.02,quick=(t:number)=>Math.round(t/keen*100)/100
+export const others=(level:number,season=11088)=>field(firstNight(),0,season,jumpOffOf(firstNight()),level).slice(-19).map(q=>({...q,time:quick(q.time),...(q.off?{off:{...q.off,time:quick(q.off.time)}}:{})}))
 // The jump-off of a Grand Prix is built to its height, over fences of the round before.
 export function jumpOffOf(c:Course):Course{
  const {site,mount,sand,floodlights,hour}=c.circuit!,tall=/h(\d{3})$/.exec(c.id),[grand,sprint]=coursesAt(site)

@@ -13,7 +13,7 @@ for(const [faults,off] of [[0,undefined],[0,{faults:0,time:20}],[0,{faults:4,tim
  const e=eveningOf([...field(),me({faults,off})],0,'Thalia',5)!,w=morningWords(e)
  assert.ok(e.rival&&e.rival.name!=='Elena Vardis');assert.ok(w.length>=1&&w.every(s=>s.length<=96),w.join(' '))
  // Who is named was ahead, or behind the winner, and nobody is told a gap of nothing.
- assert.ok(!/NaN|undefined| 0 (?:rail|fault)|^0|99/.test(w.join(' ')),w.join(' '))
+ assert.ok(!/NaN|undefined| 0 (?:rail|fault)|^0|\b99 fault/.test(w.join(' ')),w.join(' '))
  if(e.place===1)assert.match(w[0],/^You won in Paris/);else assert.match(w[0],/less\.$|quicker\.$|finished the jump-off\.$/)
  if(timeThere(e.rival!.name))named++
  console.log(e.place+' of '+e.of+': '+w.join(' '))
