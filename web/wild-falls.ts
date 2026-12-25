@@ -89,7 +89,7 @@ export function waterfall(root:T.Object3D,r:Relief,key:T.Vector3,fill:number,clo
     while(next<=rows&&lip-y>=drop*next/rows){line.push({d,y:lip-drop*next/rows,k:struck,s:run});next++}
    }
    while(line.length<rows+9)line.push({...line[line.length-1]})
-   line.forEach((e,j)=>{const k=j<9?0:(j-8)/rows,[x,v]=w.at(c0+u*half*(1+.16*k)+.35*(noise(j*.16,t0*.6)-.5)*k,e.d+.12*Math.sin(j*.9+t0*3));p.push(x,e.y,-v);uv.push(t0,e.s);hit.push(Math.min(1,e.k),k,u,share*(main?1-w.split(t0,smooth(.02,.50+.25*own,k)):1));if(i&&j){const n=base+i*(rows+9)+j,c=rows+9;index.push(n-c-1,n-c,n-1,n-1,n-c,n)}})
+   line.forEach((e,j)=>{const k=j<9?0:(j-8)/rows,[x,v]=w.at(c0+u*half*(1+.16*k)+.28*(noise(j*.07,t0*.6)-.5)*k,e.d+.16*(noise(j*.21,t0*.9+4)-.5));p.push(x,e.y,-v);uv.push(t0,e.s);hit.push(Math.min(1,e.k),k,u,share*(main?1-w.split(t0,smooth(.02,.50+.25*own,k)):1));if(i&&j){const n=base+i*(rows+9)+j,c=rows+9;index.push(n-c-1,n-c,n-1,n-1,n-c,n)}})
   }
  }
  ribbon(0,W*.80,top,low_?44:110,1);const side=H>19?5:3
@@ -173,8 +173,8 @@ function seething(root:T.Object3D,w:Wall,sun:T.Vector3,key:T.Vector3,fill:number
      // It runs out from the foot, slower the farther it has come, thins to a net and goes under.
      float d=p_.y,a=p_.x*${wide.toFixed(1)},boil=noise(vec2(a*1.9,d*1.9-clock*3.1))*.55+noise(vec2(a*4.7+clock*.9,d*4.3-clock*4.))*.45,t0=clock*.16,net=0.,body=0.;
      for(int i=0;i<2;i++){float t=fract(t0+.5*float(i)),k=1.-abs(2.*t-1.);vec2 z=vec2(a*(1.-.012*d),d-(t-.5)*mix(9.,3.5,smoothstep(3.,16.,d)))+float(i)*11.7;z+=1.3*(texture2D(lace,z*.045).ba-.5);net+=k*(texture2D(lace,z*.17).r*.55+texture2D(lace,z*.47).r*.45);body+=k*texture2D(lace,z*vec2(.050,.032)+.31).b;}
-     float near=smoothstep(8.,3.2,d+1.8*(noise(vec2(a*.6,clock*.5))-.5)),far=smoothstep(20.,5.,d)*smoothstep(1.,.5,abs(p_.x)),much=mix(.86,.34,clamp(far+.9*(body-.5),0.,1.));
-     float al=max(near*smoothstep(.20,.62,boil+.12+.25*net),.82*far*smoothstep(much,much+.26,net))*smoothstep(1.,.78,abs(p_.x));if(al<.01)discard;
+     float near=smoothstep(8.,3.2,d+1.8*(noise(vec2(a*.6,clock*.5))-.5)),far=smoothstep(20.,5.,d)*smoothstep(1.,.5,abs(p_.x)),much=mix(.50,.15,clamp(far+.9*(body-.5),0.,1.));
+     float al=max(near*smoothstep(.20,.62,boil+.12+.25*net),.82*far*smoothstep(much,much+.24,net))*smoothstep(1.,.78,abs(p_.x));if(al<.01)discard;
      vec3 c=vec3(.80,.85,.86)*.3183*(key*.42+fill*1.15)*(.72+.42*boil);gl_FragColor=vec4(c,al*mix(.62,.95,near));
      #include <colorspace_fragment>
     }`})
@@ -187,19 +187,19 @@ function seething(root:T.Object3D,w:Wall,sun:T.Vector3,key:T.Vector3,fill:number
  }
  const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([-.5,-.5,0,.5,-.5,0,-.5,.5,0,.5,.5,0],3));g.setIndex([0,1,2,1,3,2]);g.setAttribute('spot',new T.InstancedBufferAttribute(spot,4));g.setAttribute('way',new T.InstancedBufferAttribute(way,4));g.instanceCount=n;const heart=w.at(0,5),mid=new T.Vector3(heart[0],level+4,-heart[1])
  const m=new T.ShaderMaterial({name:'Spray of the fall',transparent:true,depthWrite:false,uniforms,
-  vertexShader:`attribute vec4 spot,way;uniform float clock;uniform vec3 sun;varying vec2 p_;varying vec4 k_;
+  vertexShader:`attribute vec4 spot,way;uniform float clock;uniform vec3 sun;varying vec2 p_;varying vec4 k_;varying float up_;
    void main(){
     float u,T_;vec3 at=spot.xyz,out_=vec3(way.x,0.,way.y),cr=vec3(-way.y,0.,way.x);vec4 v;float drop=spot.w,al,glow;
     if(drop<.5){T_=5.+4.5*way.z;u=fract(clock/T_+way.w*7.3);float e=1.-(1.-u)*(1.-u);
      // Up with the air that the water drives before it, then out over the pool.
-     at+=out_*(1.+(8.+13.*way.w)*u*(.45+.55*u))+cr*(way.z-.5)*7.*u;at.y+=(2.2+7.5*way.w*way.w)*e;float size=2.6+(5.5+3.*way.z)*u;v=viewMatrix*vec4(at,1.);v.xy+=position.xy*size*vec2(1.15,.9);al=smoothstep(0.,.14,u)*pow(1.-u,1.35)*.36*smoothstep(1.5,8.,-v.z);}
-    else{T_=.75+.55*way.z;u=fract(clock/T_+way.w*9.1);float t=u*T_,s=1.2+3.6*way.w,h=2.4+3.4*way.z;at+=out_*s*t+cr*(fract(way.w*13.)-.5)*3.*t;at.y+=h*t-4.9*t*t;vec3 go=mat3(viewMatrix)*(out_*s+vec3(0.,h-9.8*t,0.));v=viewMatrix*vec4(at,1.);
+     at+=out_*(1.+(8.+13.*way.w)*u*(.45+.55*u))+cr*(way.z-.5)*7.*u;at.y+=(2.2+7.5*way.w*way.w)*e;float size=2.6+(5.5+3.*way.z)*u;at.y+=size*.26;up_=at.y+position.y*size*.9-spot.y;v=viewMatrix*vec4(at,1.);v.xy+=position.xy*size*vec2(1.15,.9);al=smoothstep(0.,.14,u)*pow(1.-u,1.35)*.36*smoothstep(1.5,8.,-v.z);}
+    else{up_=9.;T_=.75+.55*way.z;u=fract(clock/T_+way.w*9.1);float t=u*T_,s=1.2+3.6*way.w,h=2.4+3.4*way.z;at+=out_*s*t+cr*(fract(way.w*13.)-.5)*3.*t;at.y+=h*t-4.9*t*t;vec3 go=mat3(viewMatrix)*(out_*s+vec3(0.,h-9.8*t,0.));v=viewMatrix*vec4(at,1.);
      vec2 dir=normalize(go.xy+vec2(.001));v.xy+=(vec2(dir.y,-dir.x)*position.x*(.018+.022*way.w)+dir*position.y*(.09+.05*length(go.xy)*.35));al=.75*step(spot.y-.1,at.y)*smoothstep(75.,40.,-v.z);}
     glow=pow(max(0.,dot(normalize(at-cameraPosition),sun)),5.);p_=position.xy*2.;k_=vec4(drop,al,glow,way.z*17.+way.w*31.);gl_Position=projectionMatrix*v;}`,
-  fragmentShader:`varying vec2 p_;varying vec4 k_;uniform float clock,fill;uniform vec3 key;${noiseShader}
+  fragmentShader:`varying vec2 p_;varying vec4 k_;varying float up_;uniform float clock,fill;uniform vec3 key;${noiseShader}
    void main(){float r=length(p_),a;if(k_.x>.5)a=smoothstep(1.,.3,abs(p_.x))*smoothstep(1.,.5,abs(p_.y));
     else{vec2 q=p_*1.25+k_.w;q+=.6*(vec2(noise(q*1.4+clock*.12),noise(q*1.4+9.-clock*.1))-.5);float n_=noise(q*1.1)*.5+noise(q*2.6+3.)*.3+noise(q*6.1)*.2;a=smoothstep(1.,.05,r+.75*(n_-.5))*(.35+.95*n_);}
-    a*=k_.y;if(a<.004)discard;float l_=dot(key,vec3(.3,.6,.1));vec3 c=vec3(.84,.88,.90)*.3183*(mix(vec3(l_),key,.45)*(.24+3.0*k_.z)+fill*1.05);gl_FragColor=vec4(c,min(a*(1.+.6*k_.z),.9));
+    a*=k_.y*smoothstep(-.1,1.5,up_);if(a<.004)discard;float l_=dot(key,vec3(.3,.6,.1));vec3 c=vec3(.84,.88,.90)*.3183*(mix(vec3(l_),key,.25)*(.24+3.0*k_.z)+fill*1.05);gl_FragColor=vec4(c,min(a*(1.+.6*k_.z),.9));
     #include <colorspace_fragment>
    }`})
  m.userData.emitter=true;const o=new T.Mesh(g,m);o.name='Spray of the fall';o.frustumCulled=false;o.renderOrder=6;o.userData.horizon=true;o.onBeforeRender=(_r,_s,eye)=>{const l=mid.distanceTo(eye.position);g.instanceCount=l>260?0:l>80?puffs:n};root.add(o)
