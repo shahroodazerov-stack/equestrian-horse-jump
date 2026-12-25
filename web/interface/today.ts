@@ -18,7 +18,7 @@ function combined(d:Day){
  const t=counted(trebles,'treble'),two=counted(doubles,'double')
  return trebles&&doubles?tr`${t} and ${two}`:trebles?t:two
 }
-const wide=(d:Day)=>tr`${counted(oxers(d.course).length,'oxer')}, widest at ${widestAt(d.course)}`
+const wide=(d:Day)=>tr`${counted(oxers(d.course).length,'wide fence')}, the widest is number ${widestAt(d.course)}`
 const wet=(d:Day)=>stops[d.site].sand?tr`in the rain, on wet sand`:tr`in the rain, on wet grass`
 const late=(d:Day)=>d.course.circuit!.floodlights?tr`under floodlights`:tr`in the evening`
 // The one thing the day asks, as the end of a sentence. Every number is counted

@@ -1,6 +1,7 @@
 // The part of strip.mjs that runs in the page. It rides on without a cut and
 // draws every few ticks as the game does, so that a sheet shows how the lens moves.
 import * as T from 'three'
+import {PoseBuffer} from '../../web/pose'
 import {open as studio} from './page'
 import {Run} from '../../web/run'
 import {empty} from '../../web/sim'
@@ -21,6 +22,7 @@ import {act,type Moment} from './moments'
 import {presets} from '../../web/view/presets'
 // from: a tick, or near=[jump, metres]. every: ticks between two pictures of the
 // sheet, step: ticks between two drawn frames. lead: frames drawn before the first.
+// between: how far into the last tick each picture is drawn, .3 for instance, as a screen does it. Without it on whole ticks.
 // open: the shutter behind the horse and in the saddle, 200 for 1/200 s.
 // act: one of the moments in moments.ts, and from counts from its tick.
 // rider: who rides, a name from tools/riding/players.ts, good:7 with other dice.
@@ -28,7 +30,7 @@ import {presets} from '../../web/view/presets'
 // schooling round. off=[n, seconds] begins so long before or after the n-th take-off of the ride.
 // side=[ahead,up,side,ahead,up,side,opening] is a lens that goes along beside the horse, from and to.
 // track: one of the courses of that town, by its number, as a player meets it there.
-export type Reel={site:number,cam:number,track?:number,from?:number,near?:number[],n?:number,every?:number,step?:number,lead?:number,cols?:number,wide?:number,mount?:number,calm?:boolean,weather?:number[],evening?:boolean,night?:boolean,dist?:number,fov?:number,shake?:number,low?:boolean,note?:string,open?:number,rider?:string,act?:Moment,tall?:number,off?:number[],side?:number[]}
+export type Reel={site:number,cam:number,track?:number,from?:number,near?:number[],between?:number,n?:number,every?:number,step?:number,lead?:number,cols?:number,wide?:number,mount?:number,calm?:boolean,weather?:number[],evening?:boolean,night?:boolean,dist?:number,fov?:number,shake?:number,low?:boolean,note?:string,open?:number,rider?:string,act?:Moment,tall?:number,off?:number[],side?:number[]}
 export async function open(canvas:HTMLCanvasElement){
  const {view}=await studio(canvas),schooling=tracks.find(t=>t.id===source.id)!,runs:Record<string,Run>={},acts:Partial<Record<Moment,ReturnType<typeof act>>>={}
  // The dice are the same as in scripted.ts, so that a tick found there is the same moment here.
@@ -56,10 +58,10 @@ export async function open(canvas:HTMLCanvasElement){
  const usual=shutters.ride
  // The place, the ride and the moment of a reel, and the way to draw its next picture.
  const begin=async(o:Reel,before:number)=>{
-  const {site,cam,mount=0,every=6,step=every,rider='good'}=o,court=site>=300,country=site>=200&&!court,played=o.act&&(acts[o.act]??=act(await loadCore(newest(0)),o.act)),course=played?played.run.course:court?dressage(tests[site-300],''):country?trails[site-200]:o.track!==undefined?of(site>99?site-90:site,o.track):o.tall?raised(coursesAt(site>99?site-90:site)[0],o.tall):schooling
+  const {site,cam,mount=0,every=6,step=every,rider='good'}=o,town=site>99?site-90:site,court=site>=300,country=site>=200&&!court,played=o.act&&(acts[o.act]??=act(await loadCore(newest(0)),o.act)),course=played?played.run.course:court?dressage(tests[site-300],''):country?trails[site-200]:o.track!==undefined?of(town,o.track):o.tall?raised(coursesAt(town)[0],o.tall):schooling
   const run=played?.run??(runs[(court||country||o.tall||o.track!==undefined?site+':'+(o.tall??'')+':'+(o.track??'')+':':'arena:')+mount+rider]??=await ride(course,mount,rider)),next=[o.act,site,mount,o.evening,o.night,o.weather,o.low,o.tall,o.track].join()+run.rec.version
   if(next!==key){
-   let place:Course=court||country||o.track!==undefined?course:visit(played?schooling:course,site>99?site-90:site,mount,site>99?stops[site-90].sand:!!o.night||site>=5,!!o.night,!!o.evening)
+   let place:Course=court||country||o.track!==undefined&&!o.evening&&!o.night?course:o.track!==undefined?visit(coursesAt(town)[o.track],town,0,stops[town].sand,!!o.night,!!o.evening):visit(played?schooling:course,site>99?site-90:site,mount,site>99?stops[site-90].sand:!!o.night||site>=5,!!o.night,!!o.evening)
    if(played){const {g,route,spawn,yaw,len}=course;place={...place,g,route,spawn,yaw,len}}
    if(o.weather){const [wet=0,rain=0,cloud=rain?1:.5,mist=0,wind=4]=o.weather;place={...place,conditions:{seed:7,hour:14,cloud,rain,wet,mist,wind:[wind,.6]}}}
    await travel(place)
@@ -73,23 +75,24 @@ export async function open(canvas:HTMLCanvasElement){
   if(o.off){const jumps=run.rec.events.filter(e=>e.type===3);if(!jumps[o.off[0]])throw Error(`He jumps ${jumps.length} times in this ride, up to tick ${run.rec.ticks} of riding ${run.rec.version}: `+run.rec.events.slice(-3).map(e=>e.type+' at '+e.tick).join(', '));from=Math.round(jumps[o.off[0]].tick+120*o.off[1])}
   if(o.near){const g=run.course.g[o.near[0]];run.seek(0);while((g.p[0]-run.s[1])**2+(g.p[1]-run.s[2])**2>o.near[1]**2&&run.s[0]<run.rec.ticks-20)run.seek(run.s[0]+4);from=run.s[0]}
   view.reset();view.land.clear();run.seek(Math.max(0,from-before*step));run.restoreFooting(view.land.footing!.stepAt)
-  const s=run.s
+  const s=run.s,motion=o.between===undefined?undefined:new PoseBuffer();let shown=s
   const gl=view.r.getContext() as WebGL2RenderingContext,dot=new Uint8Array(4)
   const lens=o.side&&new T.PerspectiveCamera(o.side[6]??30,innerWidth/innerHeight,.03,1800)
   const along=()=>{
    if(!lens)return
-   const e=o.side!,fx=Math.sin(s[3]),fz=-Math.cos(s[3]),at=(d:number,u:number,l:number)=>new T.Vector3(s[1]+fx*d-fz*l,s[33]+u,-s[2]+fz*d+fx*l)
+   const e=o.side!,s=shown,fx=Math.sin(s[3]),fz=-Math.cos(s[3]),at=(d:number,u:number,l:number)=>new T.Vector3(s[1]+fx*d-fz*l,s[33]+u,-s[2]+fz*d+fx*l)
    lens.position.copy(at(e[0],e[1],e[2]));const to=at(e[3],e[4],e[5]);lens.lookAt(to);view.lend(lens,{focus:to.distanceTo(lens.position),aperture:.02})
   }
   if(!lens)view.lend()
-  const frame=(dt=step/120)=>{along();return view.draw(s,dt,s[0]/120,cam,!!o.calm,o.dist??6.1,o.fov??47,0,0,run.sinceTouchdown(s),false,false,run.prepared,run.leanAt(s),run.lookAt(s),run.rec.version,run.travelAt(s),run.shoesAt(s),run.rails)}
+  const frame=(dt=step/120)=>{along();const s=shown;return view.draw(s,dt,s[0]/120,cam,!!o.calm,o.dist??6.1,o.fov??47,0,0,run.sinceTouchdown(s),false,false,run.prepared,run.leanAt(s),run.lookAt(s),run.rec.version,run.travelAt(s),run.shoesAt(s),run.rails)}
   const track:{t:number,pos:number[],at:number[],fov:number,aspect:number,m:number[],s:number[],ground:number,roll:number}[]=[]
   const look=()=>{const c=view.camera;c.updateMatrixWorld();track.push({t:s[0],pos:c.position.toArray(),at:c.getWorldDirection(new T.Vector3()).toArray(),fov:c.fov,aspect:c.aspect,m:new T.Matrix4().multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse).toArray(),s:[...s.slice(0,48)],ground:s[33],roll:Math.asin(c.matrixWorld.elements[1])})}
   view.syncInstances(s[0]);frame();await nearSettled()
   // Trees and turf arrive after the first look.
   frame();await new Promise(requestAnimationFrame)
   const ride_=(to:number)=>{
-   while(s[0]<to&&!run.finished)run.step(empty(),e=>{if(e.type===1)view.land.step(e.u,e.v,s[3],e.tick,e.limb,e.value,e.impression);if(e.type===6||e.type===5)view.jolt(e.type===5?.35:.8)})
+   while(s[0]<to&&!run.finished){motion?.previous.set(s);run.step(empty(),e=>{if(e.type===1)view.land.step(e.u,e.v,s[3],e.tick,e.limb,e.value,e.impression);if(e.type===6||e.type===5)view.jolt(e.type===5?.35:.8)})}
+   if(motion)shown=motion.sample(s,o.between!,run.rec.version)
    frame();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,dot);look()
   }
   return {run,s,from,step,every,track,frame,ride:ride_,played}

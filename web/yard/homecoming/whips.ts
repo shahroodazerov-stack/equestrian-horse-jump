@@ -27,10 +27,20 @@ export function whips(l:Loose){
   m.customProgramCacheKey=()=>key.call(m)+'-whips';m.needsUpdate=true;undo.push(()=>{m.onBeforeCompile=before;m.customProgramCacheKey=key})
  }
  takes(l.material,'')
+ const hair=(m:T.Material)=>{
+  const before=m.onBeforeCompile,key=m.customProgramCacheKey
+  m.onBeforeCompile=(s,r)=>{before.call(m,s,r);s.uniforms.shakeNow=now;s.vertexShader='uniform vec2 shakeNow;\n'+skin+'\n'+s.vertexShader.replace('#include <project_vertex>',`if(shakeNow.y>0.){float w_=position.x;vec2 s_=shook(transformed.x);float late_=s_.x-1.35-1.9*w_-.55*sin(transformed.x*31.+place.x*.7);
+   transformed+=s_.y*vec3(.030*w_*sin(late_*.5+place.x),(.004+.080*w_)*(.25+.75*abs(cos(late_))),(.020+.150*w_*w_)*sin(late_));}\n#include <project_vertex>`)}
+  m.customProgramCacheKey=()=>key.call(m)+'-whips';m.needsUpdate=true;undo.push(()=>{m.onBeforeCompile=before;m.customProgramCacheKey=key})
+ }
  const seen=new Set<T.Material>()
  l.root.traverse(o=>{
-  if(!(o instanceof T.SkinnedMesh)||seen.has(o.material as T.Material))return;const m=o.material as T.Material
+  if(!(o instanceof T.Mesh)||seen.has(o.material as T.Material))return;const m=o.material as T.Material
   if(o.name==='Short hair'&&m!==l.material){seen.add(m);takes(m,'')}
+  // The mane of single hairs is laid anew from the neck in every picture and knows no bones, so it is thrown over by itself, in the
+  // same beat: the root goes with the skin, the tip comes after it and overshoots.
+  if(o.name==='Mane strands'||o.name==='Mane locks'){seen.add(m);hair(m)}
+  if(!(o instanceof T.SkinnedMesh))return
   // The hair is fast at the root and late at the tip. At the turn it stands out from the crest and falls to the other side.
   if(/^(long|lock|mane|forelock)$/.test(o.name)){seen.add(m);takes(m,`{float w_=color.a;vec2 s_=shook(position.x);float late_=s_.x-1.7-1.5*w_-.35*sin(position.x*31.+color.r*5.);
    loose_+=w_*s_.y*vec3(.030*sin(late_*.5+color.r*6.),.075*(.35+.65*abs(cos(late_))),.105*sin(late_));}`)}

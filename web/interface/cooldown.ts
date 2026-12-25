@@ -54,7 +54,7 @@ export function walkFrame(now:number,dt:number){
  for(;q.carry>=1;q.carry--){if(q.carry<2)motion.previous.set(s);tick(q)}
  if(!canDraw())return
  discardDraw()
- const at=motion.sample(s,q.carry),turn=Math.atan2(sin(at[3]-q.yaw),cos(at[3]-q.yaw)),c=app.course
+ const at=motion.sample(s,q.carry,run.rec.version),turn=Math.atan2(sin(at[3]-q.yaw),cos(at[3]-q.yaw)),c=app.course
  q.yaw+=turn*(q.drawn?1-exp(-step*1.1):1);q.since+=step
  const here:Place=[at[1],at[2],q.yaw],lens=(n:Shown)=>n.at??seat(here,n.seat!,at[33]),cut=next(c,q.shown,q.since,here,q.shown&&lens(q.shown),()=>q.goes.path)
  if(cut){q.shown=cut;q.since=0;q.soft.off();app.view.reset()}

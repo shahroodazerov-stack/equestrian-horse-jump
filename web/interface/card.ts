@@ -61,7 +61,7 @@ export function needs(){
  if(first)return first.own?tr`Your best: ${watch(first.time,c.mode===2)}.`:clocked()?tr`${first.name} rides beside you. ${beaten(first)} to beat.`:tr`To beat: ${first.name}, ${beaten(first)}.`
  if(c.mode===1)return ''
  const life=app.disk.career,t=c.entry&&life?.state?K.ticket(life):undefined
- if(t?(t.cls.kind==='grandprix'||t.cls.kind==='jumpoff')&&!t.stage:twoRounds(c)&&!app.grandPrix)return rule()?tr`No rail down, and you ride for the win in the jump-off.`:tr`Clear goes to the jump-off.`
+ if(t?(t.cls.kind==='grandprix'||t.cls.kind==='jumpoff')&&!t.stage:twoRounds(c)&&!app.grandPrix)return tr`No rail down, and you ride for the win in the jump-off.`
  return c.limit?tr`Time allowed ${allowed(c)}.`:''
 }
 export function cardHtml(){

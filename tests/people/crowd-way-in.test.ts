@@ -4,8 +4,9 @@ import assert from 'node:assert/strict'
 import {coursesAt,stops,visit} from '../../content/circuit'
 import {entryOf} from '../../web/arena/entry'
 import type {Round} from '../../web/people/crowd-crew'
-import {hails,notices,seatedAgain} from '../../web/people/crowd-acting'
+import {getsUp,hails,hurrah,notices,seatedAgain} from '../../web/people/crowd-acting'
 import {feel,told,type Scene} from '../../web/people/crowd-mood'
+import {alike,applauds} from '../../web/people/crowd-rest'
 import {inTheWay,lane} from '../../web/people/crowd-way-in'
 import {goes,scene} from '../../web/show/scene'
 import {stateSize} from '../../content/ride-events'
@@ -47,6 +48,20 @@ assert.equal(looking(0),0);const seen=[1,1.4,1.9].map(looking);assert(seen[0]>.0
  const start=(t:number,saluted:boolean)=>{const q=new Float32Array(stateSize);q[0]=t*120;q[19]=-1;q[24]=1;return soul.read(q,Infinity,{events:[],saluted}).claps};assert(Math.abs(start(0,true)-few)<.02&&start(1,true)<few&&start(2.2,true)===0);assert(start(0,false)>.6)}
 // The hymn: on their feet, and no hand moves. On the lap those near him wave back.
 {const m=mood({what:'prizes',age:20,quiet:true});assert(m.stands>.5&&m.claps<.01&&!m.beat&&stand.every(g=>!hails(m,g)))}
+// The winner. While the names are called the stand gets up, a few at first, and with the name all of them are
+// on their feet, arms in the air. However long he talks, nobody sits down before the lap, nor at the hymn.
+{
+ const all=Array.from({length:2000},(_,i)=>i*2.399%6.283),b=(p:number)=>p*5.31%1,at=(age:number,more:Partial<Scene>={})=>mood({what:'prizes',age,lap:-1,wins:[7,11],...more})
+ const up=(m:ReturnType<typeof mood>)=>all.filter(p=>getsUp(m,b(p))*seatedAgain(m,p)>.5).length/all.length,arms=(m:ReturnType<typeof mood>)=>all.filter(p=>hurrah(m,p)>.5).length/all.length
+ const steps=[.8,3,5.5,7,9,12,18].map(t=>up(at(t)));console.log('On their feet while the names are called:',steps.map(x=>Math.round(100*x)+' %').join(', '))
+ assert(steps[0]===0&&steps[1]>.02&&steps[1]<.25&&steps[2]>.25&&steps[2]<.7&&steps[4]>.85&&steps[5]===steps[4]&&steps[6]===steps[4],steps.join())
+ assert(!at(18).beat&&at(18).sits<0,'Nobody claps in time before the lap');assert(up(at(26,{quiet:true}))===steps[4],'They sit at the hymn')
+ const cheer=[10,12,13,17].map(t=>arms(at(t)));assert(cheer[0]===0&&cheer[1]>.85&&cheer[2]>.4&&cheer[3]===0,cheer.join());assert.equal(arms(at(12,{quiet:true})),0)
+ // One who is called alone, and a winner whom nobody calls.
+ assert(up(at(.9,{wins:[.35,4.2]}))===0&&up(at(4.2,{wins:[.35,4.2]}))>.85);assert(up(at(5,{wins:undefined}))===0&&up(at(12,{wins:undefined}))>.85)
+ // The card of an even one with the hands together is that of somebody else, who has them so.
+ for(const [who,like] of Object.entries(alike))assert(+who%2===0&&like%2===1&&(like<28||like>30&&like<41)&&applauds(+who))
+}
 // The lap of honour. The rows get up just before he comes past and sit down behind him. When he greets
 // them it runs along the stand from him, everybody in sight is up with the arms in the air, and it is over
 // before he may greet again.
@@ -60,7 +75,7 @@ assert.equal(looking(0),0);const seen=[1,1.4,1.9].map(looking);assert(seen[0]>.0
  const wave=[.3,.8,1.4,2.4,3.9].map(t=>[0,15,30,45].map(f=>share(at(0,t),0,f,f+8,arms)));console.log('Arms up beside him and 15, 30 and 45 m ahead, after .3, .8, 1.4, 2.4 and 3.9 s:',wave.map(l=>l.map(x=>x.toFixed(2)).join(' ')).join(' | '))
  assert(wave[1][0]>.9&&wave[0][2]===0&&wave[1][2]<.5&&wave[3][1]>.95&&wave[3][2]>.5&&wave[4].every(x=>x===0));assert(share(at(0,2.4),0,-60,-20,up)===0,'They are up behind him as well')
  assert.equal(hails(at(0,9),long[1500]),hails(at(0),long[1500]));assert.equal(hails(at(0,2),{...long[1500],gear:2}),0,'With an umbrella')
- // Before that they sit down again, one after the other. In Aachen nobody does.
- const down=[0,1,3].map(lap=>{const m=mood({what:'prizes',age:20,lap});return long.filter(p=>seatedAgain(m,p.phase)>.5).length/long.length});assert(down[0]===1&&down[1]<1&&down[1]>down[2]&&down[2]<.15,down.join())
+ // Before that they sit down again, one after the other, and three in ten stay as they are. In Aachen all do.
+ const down=[0,1,3].map(lap=>{const m=mood({what:'prizes',age:20,lap});return long.filter(p=>seatedAgain(m,p.phase)>.5).length/long.length});assert(down[0]===1&&down[1]<1&&down[1]>down[2]&&down[2]>.2&&down[2]<.4,down.join())
 }
 console.log('They look at the gate after 1, 1.4 and 1.9 s:',seen.map(x=>Math.round(100*x)+' %').join(', '))

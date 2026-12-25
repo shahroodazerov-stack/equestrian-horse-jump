@@ -23,6 +23,7 @@ import {ui} from '../ui'
 import {heightOn} from '../wild-relief'
 import {boards,courseLine,place,raise,type Board} from './before-line'
 import {down,drift,lasts,standOf,type Stand,type V3} from './before-view'
+import {besideIn} from './clock-beside'
 import {deciders} from './gate'
 type Place={c:Course,horse:number,run:Run,rest:Float32Array,stand:Stand,win:{w:number,h:number},line?:ReturnType<typeof courseLine>,list:Board[],lifts:number[],at:number,carry:number,shown:number,drawn:number,ready?:ReturnType<typeof firstView>,on:boolean}
 let now:Place|undefined
@@ -85,7 +86,7 @@ function placeOf(c:Course,horse:number):Place{
 // made ready up to its first pictures.
 export async function rehearse(c:Course,horse:number,on:()=>boolean){
  const {steps}=app.view,breath=()=>new Promise<void>(go=>setTimeout(()=>requestAnimationFrame(()=>go())))
- prepareRide(c,horse,true)
+ prepareRide(c,horse,true);app.view.expectGhost(besideIn(c,horse))
  while(steps.open){await breath();if(!on())return;steps.next()}
  if(steps.done)return
  steps.shaders()
