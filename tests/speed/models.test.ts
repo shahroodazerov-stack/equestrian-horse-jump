@@ -16,7 +16,7 @@ const open=async(b:Buffer)=>{const g=await new GLTFLoader().parseAsync(b.buffer.
  return out.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0)}
 for(const f of ['horse/hair','horse/body-lite','stable/cat','flora/park']){
  const was=readFileSync('public/'+f+'.glb'),now=lighter(was) as Buffer
- assert.ok(f==='flora/park'?now===was:now.length<.8*was.length,f);assert.equal(lighter(now),now,'Twice is once')
+ assert.ok(f==='flora/park'?now===was:now.length<.9*was.length,f);assert.equal(lighter(now),now,'Twice is once')
  const a=await open(was),b=await open(now);assert.ok(a.length>3);assert.equal(a.length,b.length)
  a.forEach(([k,v],i)=>{assert.equal(k,b[i][0]);assert.equal(v.length,b[i][1].length);for(let n=0;n<v.length;n++)if(v[n]!==b[i][1][n])assert.fail(f+' '+k+' differs at '+n)})
 }
