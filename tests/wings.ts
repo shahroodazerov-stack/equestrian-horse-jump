@@ -114,7 +114,7 @@ for(const [site] of stops.entries())for(const course of coursesAt(site)){
   })
  }
 }
-assert.deepEqual(islands,['gp0s/3','challenge0/12','a/2','b/8','c/10','d/2','e/12'])
+assert.deepEqual(islands,['masters200/2','gp0s/3','gp200m/2','challenge200/12','a/2','b/8','c/10','d/2','e/12'])
 console.log('Village verticals',islands)
 const boats=[]
 for(const [site] of stops.entries())for(const course of coursesAt(site)){
@@ -169,13 +169,13 @@ for(const [site] of stops.entries())for(const track of coursesAt(site)){
    })
   }
  }
- if(!site&&c.id==='challenge0')assert.deepEqual(found.map(g=>g.num),[7])
+ if(!site&&c.id==='challenge200')assert.deepEqual(found.map(g=>g.num),[7])
 }
 for(const c of coursesAt(0)){
  const found=c.g.filter(g=>wingStyle(c,g)==="pegasus")
  assert(found.length<=1)
  for(const g of found)assert.equal(wingStyle(c,{...g}),"pegasus")
- if(c.id==="challenge0")assert.deepEqual(found.map(g=>g.num),[5])
+ if(c.id==="challenge200")assert.deepEqual(found.map(g=>g.num),[5])
 }
 console.log(kinds.size,'designs,',wings,'wing meshes and',panels,'lower panels checked on both detail settings')
 
@@ -466,7 +466,7 @@ for(const [site] of stops.entries())for(const course of coursesAt(site)){
   })
  }
 }
-assert.deepEqual(runs,['masters0/12','gp0s/6','challenge0/2','a/3','b/2','off/2'])
+assert.deepEqual(runs,['masters200/12','gp0s/6','challenge200/2','a/3','b/2','off/2'])
 console.log('Timber oxers',runs)
 // The small spiral has an opening in its centre and a return across
 // the lower half. Probe both faces after the supports have been baked.

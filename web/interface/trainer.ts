@@ -92,10 +92,7 @@ add('one','deep','close',f=>tr`${f.what} at ${f.fence}. ${f.close} too close. Sh
 add('near','deep','close',f=>tr`${f.close} too close at ${f.fence}. Shorten six strides out.`)
 add('many','deep','',f=>tr`Too close at ${f.fences}. Shorten six strides out.`)
 // A wide fence, or the second part of a combination: what was missing is the canter.
-// Across the country: past a narrow one.
-add('one','narrow','',f=>tr`${f.what} at ${f.fence}. It is narrow. Be straight three strides out.`)
 add('one','forward','why',f=>tr`${f.what} at ${f.fence}. Too close. ${f.why}`)
-add('many','forward','',f=>tr`Too close at ${f.fences}. Ride forward to them.`)
 add('one','long','far',f=>tr`${f.what} at ${f.fence}. ${f.far} too far off. Lengthen six strides out, or add one.`)
 add('near','long','far',f=>tr`${f.far} too far off at ${f.fence}. Lengthen six strides out, or add one.`)
 add('many','long','',f=>tr`Too far off at ${f.fences}. Lengthen six strides out, or add one.`)

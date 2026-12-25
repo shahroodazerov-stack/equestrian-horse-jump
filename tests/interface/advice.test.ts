@@ -9,7 +9,7 @@ import {choices,speak} from '../../web/interface/trainer'
 import {reduceSheet} from '../../web/judging'
 import {coursesAt} from '../../content/circuit'
 import type {RideEvent} from '../../web/sim'
-const c=coursesAt(5).find(q=>q.id==='gp105s')!,find=(f:(g:Gate)=>boolean)=>c.g.findIndex(g=>g.k===1&&f(g))
+const c=coursesAt(1).find(q=>q.id.startsWith('challenge'))!,find=(f:(g:Gate)=>boolean)=>c.g.findIndex(g=>g.k===1&&f(g))
 const wide=find(g=>g.l>0&&g.part===0),plain=find(g=>!g.l&&g.part===0),inside=find(g=>g.part>1)
 assert.ok(wide>0&&plain>0&&inside>0)
 const why=(index:number,jump:Partial<Jump>,version=30)=>{

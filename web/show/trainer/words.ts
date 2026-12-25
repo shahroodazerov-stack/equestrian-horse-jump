@@ -107,6 +107,8 @@ export const words:readonly Row[]=[
   'Single fence first.':'This first one’s just to warm up.',
   'Two strides inside. Look at the second fence.':'Two strides in this one. Look at the second fence already.',
   'One stride inside. Look at the second fence.':'Only one stride in here, so look at the second fence.',
+  // The first lesson until Christmas 2026.
+  'A pole. Sit still.':'That’s only a pole, so just sit still.',
   // A first course.
   'Seven jumps, by number.':'Seven jumps. Just follow the numbers.',
   '{jump} Leg. No power yet.':'Leg, there’s nothing in that canter yet.',
@@ -243,9 +245,7 @@ export const after:Readonly<Record<string,string|readonly string[]>>={
  'one-deep':'You got too close. Shorten him six strides out, so the last one fits.',
  'near-deep':'That was tight, and he folded up for you. Shorten him earlier.',
  'many-deep':'You keep getting too close. Decide six strides out, and stay with it.',
- 'one-narrow':'He ran past it. A narrow one won’t wait for you: be straight three strides before.',
  'one-forward':'Too close, because you came too quietly. Ride forward to the wide ones.',
- 'many-forward':'You’re waiting for the wide ones, and then you get too close. Ride forward to them.',
  'one-long':'You took off miles away. More leg early on, or wait for one more.',
  'near-long':'That was very long. He stretched for you, but please don’t do it again.',
  'many-long':'You’re hoping for a distance. Ride forward early, or wait and add one.',
@@ -329,7 +329,7 @@ export const lane={
  clear:['He was clear last time, so don’t change anything.'],
  tired:['He’s a bit tired today. Leave him alone wherever you can.'],
  // What this course asks.
- seen:['Take your time to number #. They had one just like it down all through the first class.'],
+ seen:['Take your time to number #. The first class had one just like it, and that’s where the poles fell.'],
  parts:['Number # is where they’ll have it down. Sit up after the first part.','Give him time at number #. In quietly, and then ride.'],
  big:['Number # is the big one. Leg on, and leave his mouth alone.','Keep something in hand for number #. That’s the big one.'],
  calm:['You know the course. Breathe out, and then go.','Jump the first one before you think about the rest.'],

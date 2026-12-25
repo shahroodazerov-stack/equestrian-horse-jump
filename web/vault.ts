@@ -22,9 +22,10 @@ import {nations as flags} from './flags'
 import {eventKey,reduceSheet} from './judging'
 import {checkedConditions,conditionsOf,everWet} from './light/conditions'
 import {RideEvent,Step,hash} from './sim'
+import {court} from './ride/court'
 import {supported} from './riding-core'
-import {checkedEvening,type Evening} from './evening'
 import {checkedRounds,type Past} from './ride/better'
+import {checkedEvening,type Evening} from './evening'
 import {solidGround,type Tack,type Things} from './ride/core'
 export type Ride={id:string,c:Course,horse:number,help:number,fatigue:number,start:number,version:number,hash:number,steps:Step[],events:RideEvent[],marks:Mark[],time:number,result:Result,ticks:number,follow:boolean,wide?:boolean,choreography?:number,mount?:Mount,ground?:Ground,things?:Things,tack?:Tack,built?:number[][],floor?:number[][]}
 // The day of the ride, for revisions that ask: how the ground is, by number of
@@ -42,7 +43,7 @@ function assert(valid:unknown,why:string):asserts valid {if(!valid)throw Error(w
 function validSession(q:Session){
  const p=programs.find(row=>row.id===q.id)
  assert(p&&int(q.stage,0,p.stages.length)&&int(q.horse,0,2)&&int(q.seed,0,0xffffffff)&&
-    typeof q.ended==='boolean'&&(q.ended||q.stage<p.stages.length)&&text(q.reason)&&finite(q.fatigue,0,1)&&(q.v===undefined||supported(q.v)),'Incompatible championship')
+    typeof q.ended==='boolean'&&(q.ended||q.stage<p.stages.length)&&text(q.reason)&&finite(q.fatigue,0,1)&&(q.v===undefined||supported(q.v))&&(q.flat===undefined||supported(q.flat)&&q.flat>=court),'Incompatible championship')
  const e=q.entrant
  assert(e===undefined||e&&plainName(e.name)===e.name&&e.name&&flags.includes(e.team)&&int(e.bib,1,highest),'Incompatible entrant')
  const draw=create(q.id,q.horse,q.seed,e)
@@ -131,7 +132,7 @@ function validateRide(r:Ride){
  assert(r.marks.length<=movements.length,'Invalid marks')
  for(let i=0;i<r.marks.length;i++){
   const mark=r.marks[i]
-  assert(int(mark.tick,1,r.ticks)&&Array.isArray(mark.metrics)&&mark.metrics.length===6&&mark.metrics.every(x=>finite(x,-1,2)),'Invalid mark')
+  assert(int(mark.tick,1,r.ticks)&&Array.isArray(mark.metrics)&&mark.metrics.length===((r.choreography??1)>=5?7:6)&&mark.metrics.every(x=>finite(x,-1,2)),'Invalid mark')
   const expected=scoreMark(movements[i],mark.metrics,mark.tick,mark.reason==='Omitted',c.id==='music')
   assert(expected.name===mark.name&&expected.reason===mark.reason&&expected.coef===mark.coef&&Math.abs(expected.mark-mark.mark)<.0001,'Inconsistent sheet')
  }
