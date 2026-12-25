@@ -24,14 +24,14 @@ export const enough={power:.5,balance:.66,fold:.42,mouth:.45,beats:3}
 // Without a leg he still jumps what a beginner jumps, but he brings nothing with him.
 const empty=(j:Judged,at:number[])=>at.includes(j.index)&&(j.impulsion??1)<enough.power*.92?{say:powerless(),why:'impulsion' as const}:undefined
 const plans:Plan[]=[
- {of:6,line:true},
+ {of:7,line:true},
  {of:3,check:j=>Math.abs(j.side??0)>.8?{say:offMiddle(j),why:'line'}:undefined},
  {of:4,counts:i=>i>1,check:j=>j.index>1&&(j.impulsion??1)<enough.power?{say:powerless(),why:'impulsion'}:undefined},
  {of:3,counts:i=>i>1,check:(j,l)=>{const say=j.index>1?l.round.fault(j.index>2):'';return say?{say,why:'turn'}:Math.abs(j.side??0)>1.1?{say:offMiddle(j),why:'line'}:undefined}},
  {of:4,check:(j,l)=>(j.impulsion??1)<enough.power*.72?{say:powerless(),why:'impulsion'}:(j.balance??1)<enough.balance||l.leant>.5?{say:heavy(l.leant>.5),why:'balance'}:undefined},
- {of:3,counts:i=>i%2===0,first:i=>i-1+i%2,check:(j,l)=>asked[j.index]&&l.ridden&&off(l.ridden,j.index)?{say:counted(l.ridden,asked[j.index]),why:l.ridden>asked[j.index]?'deep':'long'}:undefined},
+ {of:3,line:true,counts:i=>i%2===0,first:i=>i-1+i%2,check:(j,l)=>asked[j.index]&&l.ridden&&off(l.ridden,j.index)?{say:counted(l.ridden,asked[j.index]),why:l.ridden>asked[j.index]?'deep':'long'}:undefined},
  // Over a small fence the horse carries along who does nothing. Here he is asked to go himself.
- {of:4,check:(j,l)=>{const why=j.fold===undefined?'none':j.fold<-enough.fold||!l.went?'behind':j.fold>enough.fold?'ahead':(j.mouth??0)>enough.mouth?'mouth':'none';return why==='none'?undefined:{say:wrong(j,why,j.fence,''),why}}},
+ {of:4,line:true,check:(j,l)=>{const why=j.fold===undefined?'none':j.fold<-enough.fold||!l.went?'behind':j.fold>enough.fold?'ahead':(j.mouth??0)>enough.mouth?'mouth':'none';return why==='none'?undefined:{say:wrong(j,why,j.fence,''),why}}},
  {of:2,counts:i=>i===3||i===5,first:i=>i===3||i===5?i-1:i,check:j=>empty(j,[2,4])},
  {of:7,check:j=>empty(j,[2,3,5,7])}
 ]
@@ -101,7 +101,7 @@ export class Lesson{
   this.bends=bendsOf(course.route,this.far)
   if(ease==='all')lend(true)
  }
- // Who keeps to the line when nothing is lent.
+ // Who keeps to the line when nothing is lent. A rein always comes first: he only goes back to it by himself.
  private get line(){return this.ease==='all'||!!this.plan.line}
  // More help or less, from this stride on. Says what is different now.
  help(ease:Ease):string{
@@ -239,7 +239,7 @@ export class Lesson{
   const bend=this.bends.find(b=>b.to>at+2.5),far=bend?bend.at-at:999
   const next=c.g[i]?.k?i:c.g.length-1,fences=c.g.filter(g=>g.k).length
   const held=this.run.rec.steps.at(-1)?.input??[],help=unpackAssists(held[6]??run.rec.help)
-  return {horse:this.horse,look:this.look(),legs:run.version>=ownBody&&!help.takeOff,fell:this.fell,gait:s[5],canter:s[5]>=3,in:this.t-this.from,started:s[25]>=0,next:s[25]<0?1:next,last:fences,
+  return {horse:this.horse,look:this.look(),back:this.back,legs:run.version>=ownBody&&!help.takeOff,fell:this.fell,gait:s[5],canter:s[5]>=3,in:this.t-this.from,started:s[25]>=0,next:s[25]<0?1:next,last:fences,
    round:bend&&this.round.to===bend.to?this.round:undefined,rest:bend?bend.to-at:0,over:bend?bend.way*this.off(at):0,both:i>2,turned:this.round.to>0&&at>this.round.to-7&&at<this.round.to+14&&!this.round.fault(i>2),ahead:bend?.way??0,strides:mine&&s[25]>=0?mine.strides:Infinity,landed:this.t-this.landing,turn:bend&&far<3.5?bend.way:0,far,
    fit:this.eye.look(s,Math.sign((held[4]??0)-.6*(held[3]??0)),this.number<7?0:help.eye),
    beats:this.beats,idle:this.last,asked:this.asked,missed:this.missed>0,power:s[St.Impulsion],balance:s[11],against:s[St.Against],took:this.took,gave:this.gave}

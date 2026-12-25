@@ -14,12 +14,16 @@ export type Room={fore?:number,hind?:number}
 // `legs` where they were the rider's own, and each counted.
 export type Trace={line:Point[],room:Map<number,Room>,legs?:Legs}
 const clean=.046 // Metres above the rail that count as clear.
-export function trace(ride:Ride,c:Course=ride.c,core=coreOf(ride.version)):Trace{
+// The page after the ride needs it, and all at once it would hold the press that asks for the page
+// for up to a second. So it is done in small pieces while the horse still canters on, see `ahead`.
+function* tracing(ride:Ride,c:Course,core:WebAssembly.Module):Generator<void,Trace,void>{
  const run=new Run(core,c,ride.horse,ride.help,ride.fatigue,ride.start,ride),s=run.s
+ run.bare=true
  const line:Point[]=[],room=new Map<number,Room>(),old=new Float32Array(12)
  const legs=ride.version>=ownBody&&c.mode!==1&&!unpackAssists(ride.help).takeOff?new Count(ride.steps,ride.ticks,ride.version):undefined
  let metres=0,lift=0,index=-1,last=-99
  while(s[0]<ride.ticks&&!run.finished){
+  if(s[0]%24===0)yield
   const x=s[1],y=s[2],flying=s[19]>=0
   for(let i=0;i<4;i++)for(let k=0;k<3;k++)old[i*3+k]=s[48+i*4+k]
   run.step(empty(),e=>{if(e.type===Happens.TakeOff){lift=e.tick;index=e.index;room.set(lift,{})}})
@@ -43,4 +47,18 @@ export function trace(ride:Ride,c:Course=ride.c,core=coreOf(ride.version)):Trace
   }
  }
  return {line,room,...(legs?.legs.strides?{legs:legs.legs}:{})}
+}
+let begun:{ride:Ride,work:Generator<void,Trace,void>,done?:Trace}|undefined
+// One piece of it, of so many milliseconds. True when there is nothing left to do.
+export function ahead(ride:Ride,ms=3,core?:WebAssembly.Module){
+ if(begun?.ride!==ride)begun={ride,work:tracing(ride,ride.c,core??coreOf(ride.version))}
+ const until=performance.now()+ms
+ while(!begun.done&&performance.now()<until){const q=begun.work.next();if(q.done)begun.done=q.value}
+ return !!begun.done
+}
+export function trace(ride:Ride,c:Course=ride.c,core?:WebAssembly.Module):Trace{
+ const mine=begun?.ride===ride&&c===ride.c&&!core?begun:undefined
+ if(mine?.done)return mine.done
+ const work=mine?.work??tracing(ride,c,core??coreOf(ride.version))
+ for(;;){const q=work.next();if(q.done){if(mine)mine.done=q.value;return q.value}}
 }

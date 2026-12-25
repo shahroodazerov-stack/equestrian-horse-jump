@@ -80,6 +80,7 @@ import {yearOf} from '../content/season-walls'
 import * as P from './career/photos/page'
 import {albums} from './career/album/books'
 import * as D from './career/photos/desk'
+import {forget} from './career/photos/store'
 import {ratingName} from '../content/season-ratings'
 import {againText} from '../content/season-market'
 import {tongue} from '../content/season-weekend'
@@ -992,7 +993,7 @@ export function careerPages(h:Host){
    else if(x==='new')founding('career')
    // Bought tack and the places of the single rides belong to the player, whichever career is ridden.
    else if(is('switch')){const d=h.disk(),q=d.parked![n];d.parked=[c,...d.parked!.filter(p=>p!==q)];d.career={...q,places:c.places,...(c.owned?{owned:c.owned}:{})};tab=0;picked='';rider=-1;taking=[];go(open)}
-   else if(is('drop')){if(wasSure===x){const d=h.disk();d.parked=d.parked!.filter((_,i)=>i!==n);if(!d.parked.length)delete d.parked;go(record)}else{sure=x;record()}}
+   else if(is('drop')){if(wasSure===x){const d=h.disk();forget(d.parked![n]);d.parked=d.parked!.filter((_,i)=>i!==n);if(!d.parked.length)delete d.parked;go(record)}else{sure=x;record()}}
   }
   if(had)ui.querySelector<HTMLElement>(`[data-act="${a}"]`)?.focus({preventScroll:true})
   return true

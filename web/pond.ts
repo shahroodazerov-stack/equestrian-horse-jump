@@ -49,8 +49,8 @@ export function pondWater(){
  return {material:m,set(tick:number){clock.value=tick/120}}
 }
 
-// The open water of the arena: a hand of clear water over a blue liner.
-// Rays bent by the ripples gather in bright threads on the vinyl.
+// The open water of the arena: a hand of clear water over a dark liner, never the blue of a bath.
+// Rays bent by the ripples gather in threads on the vinyl.
 export function poolWater(half:readonly [number,number]){
  const clock={value:0}
  const m=new T.MeshStandardMaterial({name:'Clear water',roughness:.05,metalness:0,vertexColors:true,envMapIntensity:1.1})
@@ -74,21 +74,34 @@ export function poolWater(half:readonly [number,number]){
     float path=.15/max(.35,-D.y);vec2 q=p+D.xz*path,edge=vec2(${half[0].toFixed(3)},${half[1].toFixed(3)});
     float light=threads(q*.62+3.,clock*.16),wide=pn(q*.9+vec2(.10,-.07)*clock).x;
     light=mix(light,.42,smoothstep(9.,38.,reach));
-    // Folds in the liner, welded seams, and sand carried in by hooves.
-    float crease=pn(vec2(q.x*.7+q.y*.4,q.y*5.5+q.x*.8)).y,seam=smoothstep(.018,.006,abs(fract(q.x/1.55+.5)-.5)*1.55);
-    float sand=smoothstep(.50,.86,pn(q*2.3+7.).x*.62+pn(q*9.1).x*.38)*(.35+.65*smoothstep(.55,.0,edge.y-abs(q.y)));
-    vec3 vinyl=vec3(.020,.120,.285)*(1.+.055*crease)*(1.-.20*seam)*(.86+.28*pn(q*.45+3.).x);
-    vinyl=mix(vinyl,vec3(.34,.27,.18),sand*.30);
+    // Folds in the liner, welded seams, silt, and the sand that hooves have thrown in: most of it
+    // along the side where they take off, a tongue here and there, single clods further out.
+    float crease=pn(vec2(q.x*.7+q.y*.4,q.y*5.5+q.x*.8)).y,wrinkle=pn(vec2(q.x*1.3-q.y*2.2,q.y*7.+q.x*3.1)+20.).x,at_=abs(fract(q.x/1.55+.5)-.5)*1.55;
+    vec2 in0=edge-abs(q);float shore=min(in0.x,in0.y),grit=pn(q*11.+3.).x,thrown=pn(q*vec2(1.7,2.6)+7.).x*.60+pn(q*6.3).x*.24+.62*exp(-max(edge.y-q.y,0.)*3.4)+.34*exp(-max(shore,0.)*7.);
+    float sand=smoothstep(.72,1.02,thrown+.10*grit),silt=smoothstep(.42,.88,pn(q*2.3+31.).x*.5+pn(q*7.1+5.).x*.5);
+    vec3 vinyl=vec3(.013,.020,.027)*(.80+.40*pn(q*.45+3.).x)*(1.+.10*crease+1.1*smoothstep(.80,.97,wrinkle))*(1.+1.3*smoothstep(.010,.003,at_)-.45*smoothstep(.045,.012,at_)*step(.010,at_));
+    vinyl=mix(vinyl,vec3(.050,.044,.032),silt*.34);
+    vinyl=mix(vinyl,vec3(.150,.112,.068)*(.62+.6*grit),sand*.86);
+    vinyl=mix(vinyl,vec3(.075,.056,.034),step(.93,ph(floor(q*31.)))*smoothstep(.45,.2,length(fract(q*31.)-.5))*.7);
     vinyl*=.62+.95*light+.18*wide;
     vinyl*=exp(-vec3(1.9,.42,.16)*path*1.4);
     // The walls of the tray keep the sun from the rim.
     vec2 in_=edge-abs(q);float wall=smoothstep(-.02,.16,min(in_.x,in_.y));vinyl*=.40+.60*wall;
     froth=clamp(vColor.a*1.6,0.,1.)*smoothstep(.30,.72,pn(p*17.+clock).x*.55+pn(p*41.-clock*2.).x*.55+vColor.a*.35);
+    // Dust and chaff drift into the lee corner.
+    float raft=smoothstep(.62,.80,pn(p*vec2(1.1,2.7)+vec2(.02,.01)*clock).x*.35+pn(p*19.+vec2(.02,0.)*clock).x*.45+.30*exp(-max(edge.x-p.x,0.)*2.4));
+    vinyl=mix(vinyl,vec3(.20,.165,.11),raft*.12);
     diffuseColor=vec4(mix(vinyl,vec3(.72,.76,.78),froth*.8),1.);
    }
   `).replace('#include <normal_fragment_maps>','normal=normalize(normal-mat3(viewMatrix)*(mat3(1.)*vec3(ripple.x,0.,ripple.y))*.55);')
   .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(roughness,.6,froth);')
-  .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=.55;')
+  .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=.85;')
+  // The probe is a clean blue sky. Over a ring there are clouds in it, and low down the stands.
+  .replace('#include <aomap_fragment>',`#include <aomap_fragment>
+  {
+   vec3 V=normalize(poolEye),R=vec3(-V.x,V.y,-V.z);R.xz-=ripple*1.1;vec2 up_=R.xz/(R.y+.15);float high=smoothstep(.34,.72,pn(up_*.75+poolAt.xz*.05+3.).x*.62+pn(up_*2.3+7.).x*.38);
+   vec3 s_=reflectedLight.indirectSpecular;reflectedLight.indirectSpecular=mix(vec3(dot(s_,vec3(.2126,.7152,.0722))),s_,.45)*mix(.50,1.75,high)*mix(.35,1.,smoothstep(.08,.30,R.y));
+  }`)
  }
  m.customProgramCacheKey=()=>'pool'+half.join()
  return {material:m,set(tick:number){clock.value=tick/120}}

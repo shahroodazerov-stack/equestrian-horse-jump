@@ -9,6 +9,7 @@ import {coreOf} from '../../riding-core'
 import {Run} from '../../run'
 import {field,placed,ranked,twoRounds,type Line} from '../../show'
 import {empty} from '../../sim'
+import {noteOf} from '../../interface/test-words'
 import {lastToGo} from '../../career/watch/page'
 import {after} from '../../interface/after'
 import {walkFrame,walking} from '../../interface/cooldown'
@@ -17,7 +18,8 @@ import {btn} from '../../ui'
 import {Ride} from '../../vault'
 import {ceremony} from '../../show/honour/stage'
 import {page} from '../flow'
-import {dueling,entrant,entryName,table,teamFlag} from '../format'
+import {clocked,dueling,entrant,entryName,table,teamFlag} from '../format'
+import {board} from '../../interface/clock'
 import {against} from '../../interface/duel-page'
 import {drawn,dueFrame} from '../loop'
 import {canDraw} from '../preview'
@@ -27,6 +29,7 @@ import {career} from './career'
 const season=()=>app.disk.career?.season??1
 export const rivals=()=>{
  if(dueling())return against()
+ if(clocked())return board(app.course).map(q=>({...q}))
  // The class of the day has a field of its own, drawn from its date.
  const day=todayField();if(day)return field(day.day.course,app.horse,day.day.n,day.day.off,day.level)
  if(isFirstClass(app.course))return starters(strength())
@@ -74,7 +77,7 @@ export function results(){
 }
 // The movements of a dressage test as the judge marked them.
 export function marks(ride:Ride){
- return !ride.marks.length?'':table([tr`Movement`,tr`Coef.`,tr`Mark`,tr`Notes`],ride.marks.map(m=>`<tr><td>${btn('moment'+Math.max(0,m.tick-450),m.name,'link')}</td><td>${m.coef}</td><td>${m.mark.toFixed(1)}</td><td>${say(m.reason)}</td></tr>`),tr`Test marks`)
+ return !ride.marks.length?'':table([tr`Movement`,tr`Coef.`,tr`Mark`,tr`Notes`],ride.marks.map(m=>`<tr><td>${btn('moment'+Math.max(0,m.tick-450),say(m.name),'link')}</td><td>${m.coef}</td><td>${m.mark.toFixed(1)}</td><td>${noteOf(m.reason)}</td></tr>`),tr`Test marks`)
 }
 type JumpMark={grade:number,tick:number,height:number}
 export function leaders(out:Outcome){

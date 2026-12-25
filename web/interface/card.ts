@@ -7,7 +7,7 @@ import {counted,language,say,tr} from '../../content/text'
 import {coat} from '../../content/coats'
 import * as K from '../career'
 import {lookOf} from '../wardrobe'
-import {colours,entrant,entryName,mountOf,ordinal,titleOf,townOf} from '../app/format'
+import {clocked,colours,entrant,entryName,mountOf,ordinal,titleOf,townOf} from '../app/format'
 import {app} from '../app/state'
 import {lessonTitle} from '../coach'
 import {order,stagesOf} from '../competition'
@@ -46,15 +46,22 @@ export function decisive():Moment|undefined{
  const c=app.course,life=app.disk.career
  if(c.entry){const w=life?.state&&weekend(life);return w?moment(w):undefined}
  const last=still(),first=leader();if(last)return last
- if(app.grandPrix&&first&&!first.own)return {fact:first.faults?tr`Clear wins, or ${counted(first.faults,'fault')} under ${watch(first.time)}.`:tr`Clear under ${watch(first.time)} wins.`,also:tr`${first.name} leads. Last to go.`}
+ if(app.grandPrix&&first&&!first.own)return {fact:first.faults?tr`Clear wins, or ${counted(first.faults,'fault')} under ${watch(first.time)}.`:rounds()<4?tr`No rail down and under ${watch(first.time)} wins.`:tr`Clear under ${watch(first.time)} wins.`,also:tr`${first.name} leads. Last to go.`}
 }
 const beaten=(q:Leader)=>(q.faults?q.faults+' / ':'')+watch(q.time,app.course.mode===2)
+// What the sport is about, for whoever has not ridden three rounds at a show yet. On the short
+// course a rail is seconds.
+const rounds=()=>app.disk.rides.filter(r=>(r.c.circuit||r.c.entry)&&r.c.mode===0).length
+export function rule(){
+ const c=app.course;if(c.mode&&c.mode!==3||c.home||rounds()>2)return ''
+ return clocked()?app.ghost?'':tr`A rail down costs four seconds.`:tr`A rail down is four faults. The fewest faults win, then the clock.`
+}
 export function needs(){
  const c=app.course,first=leader()
- if(first)return first.own?tr`Your best: ${watch(first.time,c.mode===2)}.`:tr`To beat: ${first.name}, ${beaten(first)}.`
+ if(first)return first.own?tr`Your best: ${watch(first.time,c.mode===2)}.`:clocked()?tr`${first.name} rides beside you. ${beaten(first)} to beat.`:tr`To beat: ${first.name}, ${beaten(first)}.`
  if(c.mode===1)return ''
  const life=app.disk.career,t=c.entry&&life?.state?K.ticket(life):undefined
- if(t?(t.cls.kind==='grandprix'||t.cls.kind==='jumpoff')&&!t.stage:twoRounds(c)&&!app.grandPrix)return tr`Clear goes to the jump-off.`
+ if(t?(t.cls.kind==='grandprix'||t.cls.kind==='jumpoff')&&!t.stage:twoRounds(c)&&!app.grandPrix)return rule()?tr`No rail down, and you ride for the win in the jump-off.`:tr`Clear goes to the jump-off.`
  return c.limit?tr`Time allowed ${allowed(c)}.`:''
 }
 export function cardHtml(){
@@ -73,7 +80,7 @@ export function card(){
   // What they need is known once the ride has begun.
   const facts=e.querySelector<HTMLElement>('.facts')
   const big=app.lessonAt<0?decisive():undefined;e.classList.toggle('decides',!!big)
-  if(facts){facts.innerHTML=(big?[big.fact,big.also]:[facts.dataset.done,needs()]).filter(Boolean).map(t=>`<span>${t}</span>`).join('');facts.hidden=!facts.innerHTML}
+  if(facts){facts.innerHTML=(big?[big.fact,big.also]:[rule()||facts.dataset.done,needs()]).filter(Boolean).map(t=>`<span>${t}</span>`).join('');facts.hidden=!facts.innerHTML}
   hud.classList.add('carded')
   if(app.startWait||app.presentation||onAir())return
   since=performance.now()

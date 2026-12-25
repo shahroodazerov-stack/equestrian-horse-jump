@@ -163,9 +163,8 @@ function winterGarden(root:T.Group,glass:boolean){
  const high=glass?nave.eave:26
  for(const j of [-1,1]){
   // Beside the great window of the crossing the outer wall stops at the gallery.
-  if(glass){box(root,stone,j*68,5.1,0,1,10.2,2*cross.pier);for(const s of [-1,1]){const l=83-cross.pier;box(root,stone,j*68,high/2,s*(cross.pier+l/2),1,high,l)}}
-  else box(root,ink,j*68,high/2,0,1,high,166)
-  box(root,glass?stone:ink,0,high/2,j*83,136,high,1)
+  if(glass){const x=j*(nave.half+3.4),e=nave.length/2;box(root,stone,x,5.1,nave.z,1,10.2,2*cross.pier);for(const s of [-1,1]){const l=e-cross.pier;box(root,stone,x,high/2,nave.z+s*(cross.pier+l/2),1,high,l)}box(root,stone,0,high/2,nave.z+j*e,2*nave.half+6.8,high,1)}
+  else{box(root,ink,j*68,high/2,0,1,high,166);box(root,ink,0,high/2,j*83,136,high,1)}
   if(glass)lunette(root,panes,j)
  }
  if(glass){
@@ -199,7 +198,7 @@ export function architecture(sc:T.Scene,site:number,night:boolean,entry=-30){
    }
    if(long)palms(g,w)
   }else if(glass){
-   palaisArcade(g,long)
+   palaisArcade(root,side)
   }else if(hall){
    loges(g,side)
    standardArms(g,side)
@@ -207,7 +206,8 @@ export function architecture(sc:T.Scene,site:number,night:boolean,entry=-30){
   if(side===2)glass||hall?passage(g,entry,trim,gold,['iron','villa','royal','alpine'].includes(scene)):wayIn(g,entry,site)
  }
  glazing(sc,root,night,glass||hall)
- bake(root,true,44)
+ // The Palais is seen from one end to the other, so small pieces of it only cost calls.
+ bake(root,true,glass?95:44)
  root.userData.galleryShell=true
  for(const o of root.children)if(o instanceof T.Mesh)o.castShadow=o.receiveShadow=false
  // The ribs are drawn elsewhere (web/arena/paris.ts). Here they only throw their

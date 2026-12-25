@@ -17,6 +17,9 @@ import {Notches,drawSign} from '../../interface/notch'
 import {restart,strap,strapHtml,type Line} from '../../interface/strap'
 import {clip} from '../../mesh'
 import {canterKey,helpNow} from '../../interface/aids'
+import {steerCue} from '../../interface/steer-cue'
+import {ofHorse} from '../../interface/she'
+import {testPlan} from '../../interface/test-plan'
 import {stand} from '../../interface/tell'
 import {cameras} from '../../scene'
 import {letters} from '../../venue'
@@ -25,6 +28,7 @@ import {RideEvent,gait} from '../../sim'
 import {approach} from '../../stride'
 import {ownBody,realAids} from '../../ride/core'
 import {Coach,type Aid} from '../../interface/court-cue'
+import {Linger} from '../../interface/linger'
 import {Eye,Quiet,cueOf} from '../../ride/cue'
 import {stepOf} from '../../ride/help'
 import {announce,btn,el,only,ui} from '../../ui'
@@ -32,9 +36,11 @@ import {trainer} from '../../show/voice/shared'
 import {on} from '../actions'
 import {settings} from '../apply'
 import {onRide} from './listen'
-import {boardLine,colours,entrant,entryName,eventLabel,hint,spoken,titleOf,townOf} from '../format'
+import {boardLine,clocked,colours,entrant,entryName,eventLabel,hint,spoken,titleOf,townOf} from '../format'
 import {Word} from '../../interface/legs'
+import {beatMark,beating} from '../../interface/beat-mark'
 import {allowed,minutes,rider,timeOf} from '../../interface/names'
+import {owed} from '../../interface/clock'
 import {input} from '../input'
 import {app,canvas} from '../state'
 const replaySize=new ResizeObserver(([entry])=>{
@@ -49,7 +55,7 @@ export function hudView(replay=false){
  const p=entrant(),rec=app.run.rec,end=Math.max(1,rec.ticks)
  const buttons=app.run.version<realAids&&challenge(app.course)?[...touch().slice(0,4),['long',tr`Lengthen`],...touch().slice(4)]:touch(),button=([id,name]:string[])=>`<button data-held="${id}">${name}</button>`
  const info=`<div class="hud" id="hud">${replay?'':`<div class="corner">${only('pause','pause',tr`Pause`)}</div>${cardHtml()}`}
- <div id="note"></div><div id="mark" hidden aria-hidden="true"></div>
+ <div id="note"></div><div id="mark" hidden aria-hidden="true"></div><div id="beat" hidden aria-hidden="true"></div>
  ${strapHtml(colours(p.team),p.team,p.name,entryName(app.course,app.horse),!!app.run.judge)}
  ${replay?'':nextHtml}
  <div id="caption" aria-hidden="true"></div>${mapHtml}</div>`
@@ -95,38 +101,45 @@ export function updateHud(){
  const screenHud=el('hud')
  screenHud.hidden=!app.hud||live&&app.cfg.hud===2
  screenHud.dataset.pace=s[4].toFixed(1)
- let fault=j?j.marks.length?app.run.score.toFixed(1)+'%':'–':String(+s[27].toFixed(1)),clock=timeOf(app.course,courseTime)
+ let fault=j?j.marks.length?app.run.score.toFixed(1)+'%':'–':String(+s[27].toFixed(1)),extra=0
+ // Against the clock a rail is four seconds, on the watch and beside it.
+ if(clocked()){extra=owed(app.run.rec.events.filter(e=>e.tick<=s[0]));fault=extra?'+'+extra:'0'}
+ const clock=timeOf(app.course,courseTime+extra)
  app.view.land.board(clock,fault,boardLine(),j?tr`MOVEMENT  ${Math.min(j.index+1,j.moves.length)}`:s[29]===1?tr`FINISH`:tr`NEXT   ${(g?label(g):tr`FINISH`)}`)
  if(app.screen==='replay')replayMoment()
  near=j?undefined:approach(app.course,s)
  if(screenHud.hidden)return
  screenHud.classList.toggle('no-strap',!shows('strap',app.cfg));screenHud.classList.toggle('no-word',!shows('word',app.cfg))
- const limit=!j&&s[31]>0?s[31]:0,late=limit?courseTime-limit:0,going=s[25]>=0
- strap({seconds:courseTime,running:!s[29]&&going,minutes:app.course.mode===2,fault,points:j?0:s[27],score:!!j,
+ const limit=!j&&s[31]>0&&!clocked()?s[31]:0,late=limit?courseTime-limit:0,going=s[25]>=0
+ strap({seconds:courseTime+extra,running:!s[29]&&going,minutes:app.course.mode===2,fault,points:j?0:clocked()?extra:s[27],score:!!j,
   late:late>0,...(j?{letter:letterAhead()}:{}),line:above(limit)})
  notches()
- nextup(app.course,next,!!app.run.rec.wide,live&&shows('next',app.cfg)&&aids()<2&&app.course.g.length>4&&!s[29])
+ nextup(app.course,next,!!app.run.rec.wide,live&&shows('next',app.cfg)&&aids()<2&&app.course.g.length>4&&app.lessonAt!==0&&!s[29])
  card()
  const call=live&&app.lessonAt>=0?coach(app.lessonAt,app.course,s).replace(/[.。]$/,''):''
  if(live&&app.lessonAt>=0)trainer.hear(call)
+ // Where the trainer speaks in the lessons stands which way to go when he has left the line.
+ const lost=marks&&g&&!j&&app.lessonAt<0?steerCue(app.course,g):''
  const cue:[string,string,boolean?]|undefined=!live?undefined:j?aids()<2?testCue():undefined:marks&&g?rideCue(g):undefined
  // In a lesson the trainer speaks, and the page does not say it a second time.
- const ready=!!cue?.[2],words=cue&&!(cue[0]?call.includes('{'+cue[0]+'}'):call)?(cue[0]?hint(cue[0]):'')+cue[1]:''
- if(words!==app.shown){el('cue').innerHTML=words;el('cue').className=ready?'ready':'';app.shown=words}
+ const ready=!!cue?.[2],now=cue&&!(cue[0]?call.includes('{'+cue[0]+'}'):call)?cue[0]?hint(cue[0])+cue[1]:`<span class="said">${cue[1]}</span>`:''
+ const words=!live||j||app.lessonAt>=0?now:line.look(now,s[0]/120)
+ if(words!==app.shown){el('cue').innerHTML=ofHorse(words);el('cue').className=ready?'ready':'';app.shown=words}
  const reached=marks&&!!near?.ready&&near.last&&aids()===1
- if(reached&&!app.lastReady){if(app.cfg.beeps)app.audio.note(793,.036,.131);rumble(input.index,'spot',app.cfg.rumble)}
+ if(reached&&!app.lastReady){if(app.cfg.beeps)app.audio.note(793,.036,.131);rumble(input.motor,'spot',app.cfg.rumble)}
  app.lastReady=Number(reached)
- const note=performance.now()<app.noticeUntil?app.modeHint:spoken(call)
- if(note!==shownNote){el('note').innerHTML=shownNote=note;el('note').classList.toggle('call',!!call&&performance.now()>=app.noticeUntil)}
+ const note=performance.now()<app.noticeUntil?app.modeHint:lost||ofHorse(spoken(call))
+ if(note!==shownNote){el('note').innerHTML=shownNote=note;el('note').classList.toggle('call',!!(call||lost)&&performance.now()>=app.noticeUntil)}
  if(captionUntil&&performance.now()>captionUntil){el('caption').textContent='';captionUntil=0}
  const radar=el('radar'),plan=mapOn(app.course.mode,app.cfg)&&aids()<2&&app.lessonAt<0
  radar.hidden=!plan
- if(plan)courseMap(app.course,app.run.path,s,app.run.rec.events,next,!!app.run.rec.wide,live?app.ghostPose:undefined)
+ if(plan&&j)testPlan(j,s,letterAhead())
+ else if(plan)courseMap(app.course,app.run.path,s,app.run.rec.events,next,!!app.run.rec.wide,live?app.ghostPose:undefined)
 }
 // The marks that live in the picture: the number over the next fence and the
 // take-off spot. They are set after the frame is drawn, from its own camera.
 export function drawMarks(dt:number){
- stand(dt)
+ stand(dt);beatMark()
  const s=app.run.s,on=app.screen==='riding'&&app.hud&&app.cfg.cues&&aids()<2&&!app.run.judge&&!app.photo
  const wide=app.opening&&s[5]===0
  app.view.takeOff(app.course,s,on&&aids()===1?near:undefined,dt)
@@ -163,25 +176,32 @@ function above(limit:number):Line|undefined{
 onRide({begin:openGap,event:(e,run,live)=>{if(live)hearGap(e,run)}})
 // The keys of the aids that the coach of a dressage test names, web/interface/court-cue.ts.
 const presses:Record<Aid,string>={legs:'jump',reins:'collect',back:'down',forward:'up',lead:'lead',left:'left',right:'right',legL:'latL',legR:'latR',reinL:'short',reinR:'long'}
-let coachOf=new Coach(),coached:unknown
+let coachOf=new Coach(),coached:unknown,halting=-1
+const figureFree=(special:number)=>special!==1
 function testCue():[string,string,boolean?]|undefined{
  const s=app.run.s,j=app.run.judge!
  if(j.done)return
- if(coached!==app.run){coached=app.run;coachOf=new Coach()}
+ if(coached!==app.run){coached=app.run;coachOf=new Coach();halting=-1}
  let cue:[string,string]=['',spoken(j.m.aid)]
- if(j.still)cue=j.hold>=j.holdGoal?['jump',tr`Salute`]:s[4]>.01?['halt',tr`Halt at X`]:['',tr`Hold still · ${Math.ceil(3-j.hold/120)} s`]
+ // Too far from the letter nobody counts, so he is told to go back to it.
+ const past=j.still&&figureFree(j.m.special)?(s[1]-j.m.path[0][0])*Math.sin(s[3])+(s[2]-j.m.path[0][1])*Math.cos(s[3]):0
+ if(j.still)cue=j.hold>=j.holdGoal?['jump',tr`Salute`]:past>9?['',tr`Past X. Ride round and halt there`]:past>(j.revision<4?1.7:4.8)?[input.device==='pad'?'back':'down',tr`Hold to step back to X`]:s[4]>.01?['halt',tr`Halt at X`]:['',tr`Hold still · ${Math.ceil(3-j.hold/120)} s`]
  const own=input.saddle()?.test,figure=j.m.special
  if(figure===1){const n=Math.max(0,Math.ceil((j.holdGoal-j.hold)/120));cue=own?['',tr`Piaffe ${n} s`]:['jump',tr`Hold · Piaffe ${n} s`]}
+ const away=own&&j.still&&figure!==1?coachOf.ask(s,j):undefined
+ if(away)cue=['',away.aids.map(k=>hint(presses[k])).join('')+away.text]
  if(own&&(!j.still||figure===1&&s[45]!==1)){
   const told=coachOf.ask(s,j)
   cue=['',told?told.aids.map(k=>hint(presses[k])).join('')+told.text:figure?'':cue[1]]
  }else if(s[6]!==j.m.gait&&!j.still)cue=[s[6]<j.m.gait?'up':'down',gait[j.m.gait]]
- if(!j.still&&j.moves[j.index+1]?.gait===0&&j.progress>.72&&len([s[1],s[2]],j.m.path.at(-1)!)<Math.max(1.75,s[4]*s[4]/9.4+.92))cue=['halt',tr`Halt at X`]
+ // Once he has been asked to halt it stays, or the page would send him on again while he slows down.
+ if(!j.still&&j.moves[j.index+1]?.gait===0&&(halting===j.index||j.progress>.72&&len([s[1],s[2]],j.m.path.at(-1)!)<Math.max(1.75,s[4]*s[4]/9.4+.92))){halting=j.index;cue=['halt',tr`Halt at X`]}
  return [cue[0],cue[1],j.still&&figure!==1&&j.hold>=j.holdGoal]
 }
 let eyes=new Eye(),eyeOf:unknown // sees the distance, one for each round
 // What an aid is called when the rider has not found it yet.
 let quiet=new Quiet({leg:0,hand:0,turn:0}),quietOf:unknown,word=new Word()
+const line=new Linger
 const better={soon:tr`Later`,late:tr`Sooner`,held:tr`Shorter`}
 function aidCue(g:Course['g'][number]):[string,string,boolean?]|undefined{
  const run=app.run
@@ -195,14 +215,14 @@ function aidCue(g:Course['g'][number]):[string,string,boolean?]|undefined{
  // In a lesson that is hers to say.
  if(app.lessonAt>=0)return
  const help=unpackAssists(helpNow(run)),own=run.version>=ownBody&&!help.takeOff,ask=quiet.ask(app.course,run.s,app.course.g.indexOf(g),help),beside=own?word.look(run.s,run.rec.steps):undefined
- if(beside&&(!ask||ask==='hands'))return ['jump',better[beside]]
+ if(beside&&!beating()&&(!ask||ask==='hands'))return ['jump',better[beside]]
  switch(ask){
   case 'back':return [input.device==='pad'?'back':'down',tr`Hold to step back`]
   case 'canter':return [canterKey(run,input.device==='pad'),tr`Canter`]
   // Where he is a body: up in the stirrups with longer reins, and the leg. The help with the leg does it for who leans forward.
-  case 'gallop':return own?['',hint('seatUp')+hint('reinOut')+hint('jump')+tr`Light seat, long reins, leg`]:run.version>=ownBody?['up',tr`Gallop`]:['',hint('up')+hint('jump')+tr`Gallop`]
-  case 'check':return help.takeOff?['down',tr`Bring him back`]:['',hint('seatIn')+hint('reinIn')+hint('collect')+tr`Sit down, short reins, take`]
-  case 'leg':return ['jump',own?tr`Leg on the third beat`:tr`Leg as the shoulders lift`]
+  case 'gallop':return own?run.s[St.Perch]<2?['seatUp',tr`Stand in the stirrups`]:run.s[St.Rein]>-1?['reinOut',tr`Longer reins`]:['jump',tr`Leg, and he gallops`]:run.version>=ownBody?['up',tr`Gallop`]:['',hint('up')+hint('jump')+tr`Gallop`]
+  case 'check':return help.takeOff?['down',tr`Bring him back`]:run.s[St.Perch]>1?['seatIn',tr`Sit down`]:run.s[St.Rein]<0?['reinIn',tr`Shorter reins`]:['collect',tr`Take, and give`]
+  case 'leg':return beating()?undefined:['jump',own?tr`Leg on the third beat`:tr`Leg as the shoulders lift`]
   case 'hands':return ['collect',tr`Take, and give`]
   case 'turn':{const right=run.s[14]>0;return ['',hint(right?'latR':'latL')+hint(right?'short':'long')+tr`Inside leg, outside rein`]}
  }

@@ -9,7 +9,13 @@
 :is(.panel,.home):before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
  background:linear-gradient(0deg,rgb(var(--night)/.9) 0,rgb(var(--night)/.62) 9vh,rgb(var(--night)/0) 24vh),
   linear-gradient(90deg,rgb(var(--night)/.9) 0,rgb(var(--night)/.86) calc(var(--flap)*.4),rgb(var(--night)/.7) calc(var(--flap)*.7),rgb(var(--night)/.42) var(--flap),rgb(var(--night)/.16) calc(var(--flap) + 9vw),rgb(var(--night)/0) calc(var(--flap) + 20vw))}
+/* His name stands at the right under the bright glass of a hall. */
+.home:before{background:radial-gradient(ellipse 34vw 24vh at 92% 4vh,rgb(var(--night)/.72) 0,rgb(var(--night)/.5) 45%,rgb(var(--night)/0) 100%),
+  linear-gradient(0deg,rgb(var(--night)/.9) 0,rgb(var(--night)/.62) 9vh,rgb(var(--night)/0) 24vh),
+  linear-gradient(90deg,rgb(var(--night)/.9) 0,rgb(var(--night)/.86) calc(var(--flap)*.4),rgb(var(--night)/.7) calc(var(--flap)*.7),rgb(var(--night)/.42) var(--flap),rgb(var(--night)/.16) calc(var(--flap) + 9vw),rgb(var(--night)/0) calc(var(--flap) + 20vw))}
 .cover .sheet.sheet{background:none}
+/* The names of two riders stand across a hall with a glass roof. */
+.duelpage.panel:before{background:linear-gradient(180deg,rgb(var(--night)/.84) 0,rgb(var(--night)/.5) 34%,rgb(var(--night)/.3) 60%),linear-gradient(90deg,rgb(var(--night)/.62) 0,rgb(var(--night)/0) 78%)}
 /* In the career letters stand along the upper edge as well: on a page about a place there
    and at the foot, and nowhere else, so that the horse jumps free between them. */
 .campaign.panel:before{background:linear-gradient(180deg,rgb(var(--night)/.78) 0,rgb(var(--night)/.4) 13vh,rgb(var(--night)/0) 30vh),
@@ -38,7 +44,7 @@
 .legend>span span,.legend .crumb{display:flex;align-items:center}
 body.hc :is(.panel,.home):before{background:#000c}
 @media (max-width:760px),(max-aspect-ratio:10/11){
- :is(.panel,.home):before{background:linear-gradient(0deg,rgb(var(--night)/.97) 0,rgb(var(--night)/.92) 58vh,rgb(var(--night)/0) 84vh)}
+ :is(.panel,.home):before{background:linear-gradient(180deg,rgb(var(--night)/.66) 0,rgb(var(--night)/0) 13vh),linear-gradient(0deg,rgb(var(--night)/.97) 0,rgb(var(--night)/.92) 58vh,rgb(var(--night)/0) 84vh)}
  .campaign.campaign:before{background:linear-gradient(180deg,rgb(var(--night)/.8) 0,rgb(var(--night)/.5) 17vh,rgb(var(--night)/0) 27vh),linear-gradient(0deg,rgb(var(--night)) 0,rgb(var(--night)) 39vh,rgb(var(--night)/.72) 47vh,rgb(var(--night)/0) 62vh)}
  .campaign.leaf.leaf:before{background:rgb(var(--night)/.8)}
  .campaign.town.year.panel:before{background:linear-gradient(180deg,rgb(var(--night)/.8) 0,rgb(var(--night)/.5) 17vh,rgb(var(--night)/0) 32vh),linear-gradient(0deg,rgb(var(--night)) 0,rgb(var(--night)) 39vh,rgb(var(--night)/.72) 46vh,rgb(var(--night)/0) 58vh)}

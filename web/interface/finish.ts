@@ -11,18 +11,19 @@ import {guestIn} from '../career/home/guest'
 import {held} from '../career/watch/page'
 import {ranked} from '../show'
 import {announce} from '../ui'
-import {entryName} from '../app/format'
+import {clocked,entrant,entryName} from '../app/format'
 import {career} from '../app/pages/career'
 import {results} from '../app/pages/results'
 import {app} from '../app/state'
 import {tr} from '../../content/text'
 import {roundRows,type Row,type Standing} from './finish-words'
 import {timeOf} from './names'
+import {testField} from './test-words'
 import {free} from './lens'
 
 // Seconds between the finish line and the page. Whoever has ridden against you at home comes
 // back to you first, and the trainer says who has won. After the country a crane goes up.
-export const comes=(c:Course)=>guestIn(c)?6.6:atHome(c)?2.5:c.land?8.8:5.8
+export const comes=(c:Course)=>guestIn(c)&&!clocked()?6.6:atHome(c)?2.5:c.land?8.8:5.8
 // The standings of this ride, wherever it counts. The career hands out its own
 // table, and what stands in it is read off it.
 export function standing(own?:{body:string,actions:string}):Standing|undefined{
@@ -35,6 +36,8 @@ export function standing(own?:{body:string,actions:string}):Standing|undefined{
   return {open:!q.ended,points:true,...(q.id==='dress'?{high:true}:{}),rows:roundRows(q,entryName(app.course,app.horse))}
  }
  // The one who can still pass you is seen first: until then nobody names a place.
+ // A test on its own is ridden against eleven others.
+ if(app.course.mode===1&&app.lastResult?.result.status===1){const p=entrant();return {open:false,points:true,high:true,rows:testField(app.course,app.horse,{name:p.name,team:p.team,horse:entryName(app.course,app.horse),score:app.lastResult.result.score})}}
  if(app.course.entry)return held()?undefined:ownStanding(own??career.after())
 }
 // The table the career shows on its own page. Two columns count: the faults of
@@ -46,7 +49,7 @@ export function ownStanding(q:{body:string,actions:string}):Standing|undefined{
  const t=heads.lastIndexOf(tr`Time`),sum=heads.lastIndexOf(tr`Total`);if(sum<0&&t<4||lines.length<2)return
  const next=box.content.querySelector('[data-act="c-next"]'),rows=lines.map((l):Row=>{
   const c=[...l.children],text=(i:number)=>c[i]?.textContent?.trim()??'',img=c[1]?.querySelector('img,svg')
-  let f=sum<0?text(t-1):text(sum);const clock=sum<0?text(t):'',at=/^(?:(\d+):)?(\d+[.,]\d+)$/.exec(clock),more=t>4&&sum<0
+  let f=sum<0?text(t-1):text(sum);const clock=sum<0?text(t):'',at=/^(?:(\d+):(?=\d)|(?=\d+[.,]))(\d+(?:[.,]\d+)?)$/.exec(clock),more=t>4&&sum<0
   // Not in the jump-off: the first round stands.
   if(sum<0&&!f&&!clock)for(let i=t-2;i>2&&!f;i--)f=/^\d/.test(text(i))?text(i):''
   return {place:+text(0)||0,flag:img?img.outerHTML:'',name:text(1),horse:text(2),...(/^\d/.test(f)?{faults:+f}:{}),clock:at?clock:'',...(at?{time:60*+(at[1]??0)+ +at[2].replace(',','.')}:{}),off:more&&!!at,you:l.classList.contains('me')}
