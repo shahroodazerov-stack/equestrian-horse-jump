@@ -26,7 +26,7 @@ import type {Jump} from './account'
 import {walkOn} from './cooldown'
 import {fenced} from './fence-again-page'
 import {standing} from './finish'
-import {boardOf,gained,rankOf,type Row,type Standing} from './finish-words'
+import {boardOf,ended,gained,rankOf,type Row,type Standing} from './finish-words'
 import {lineWords,nightWords} from './first-class-page'
 import {levelOffer} from './level-page'
 import {learned} from './lesson-book'
@@ -90,7 +90,6 @@ function headOf(q:Sheet,at:Standing|undefined,place:number):Head{
  if(c.mode===1)return {big:r.score.toFixed(2),small:'%',kind:'time'}
  return {big:timeOf(c,r.time),kind:'time'}
 }
-const ended=(status:number)=>({[Ends.Disobedience]:tr`Eliminated, second stop`,[Ends.WrongFence]:tr`Eliminated, wrong fence`,[Ends.TimeLimit]:tr`Eliminated, time limit`,[Ends.Unsafe]:tr`Eliminated, fall`,[Ends.Fell]:tr`Eliminated, fall`} as Record<number,string>)[status]??''
 const plain=(html:string)=>{const t=document.createElement('template');t.innerHTML=html;return t.content}
 // --- The row along the lower edge ------------------------------------------------------
 const press=(o:Offer,main=false)=>`<button class="${main?'primary':'secondary'}" data-act="${o.act}"${main?' data-first':''}>${o.text}</button>`
@@ -123,7 +122,7 @@ export function after(){
  // Beside the large word: the result, and what it gained.
  const done=r.status===Ends.Complete,record=done&&a.clear&&c.circuit&&!c.entry&&!at?.waiting&&c.mode===0&&!everWet(conditionsOf(c))&&beats(c,r.time)?tr`Course record by ${(recordOf(c)!.time-r.time).toFixed(2)} s`:''
  const sum=!done||atHome||app.lessonAt>=0?'':head.kind==='time'?c.mode===1?timeOf(c,r.time):r.score?counted(+r.score.toFixed(2),'fault'):tr`Clear`:resultOf(r.score,r.time)
- const gain=atHome?'':!done?ended(r.status):app.lessonAt>=0?timeOf(c,r.time)+' s':record||gained({score:r.score,time:r.time},c.mode===1?undefined:a.better,a.better?resultOf(a.better.score,a.better.time):'')||(c.mode!==1&&c.limit&&!ownRing(c)&&r.time<=c.limit&&!at?.rows.length?tr`${(c.limit-r.time).toFixed(2)} s inside the time allowed`:'')
+ const gain=atHome?'':!done?ended(r.status,c.mode===2):app.lessonAt>=0?timeOf(c,r.time)+' s':record||gained({score:r.score,time:r.time},c.mode===1?undefined:a.better,a.better?resultOf(a.better.score,a.better.time):'')||(c.mode!==1&&c.limit&&!ownRing(c)&&r.time<=c.limit&&!at?.rows.length?tr`${(c.limit-r.time).toFixed(2)} s inside the time allowed`:'')
  // The career pays, and says so in its own words.
  const paid=own?[...plain(own.facts).querySelectorAll('.stat')].map(e=>[e.querySelector('.tiny')?.textContent??'',e.querySelector('strong')?.textContent??'']).filter(([k])=>![tr`Place`,tr`Standing`].includes(k)).map(([k,v])=>`<i>${k}</i>${v}`):[]
  const notes=own?[...plain(own.body).querySelectorAll('.noteline')].map(e=>e.innerHTML):[],note=[stays(ride),again?.text,day?.next,own||q.filed?'':nightWords()||lineWords(a.clear),...notes].filter(Boolean)[0]??''
