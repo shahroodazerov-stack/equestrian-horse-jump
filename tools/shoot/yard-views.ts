@@ -54,7 +54,7 @@ export async function fixed(set:Stage){
   if(f.act==='itch'){const s=works?Math.sin((t-a)*2*Math.PI*1.9):0;return {p:V(i[0]-.055*s,i[1]-.014*s,z),down:t>a}}
   if(f.act==='tickle'){const s=works?Math.sin((t-a)*2*Math.PI*1.7):0;return {p:V(k[0]-.10*s,k[1]-.02*s,z),down:works}}
   if(f.act==='touch'){const at=(f.at??'.70,1.55').split(',').map(Number);return {p:V(at[0],at[1],z),down:works}}
-  const lane=f.act==='face'?[1.20,1.82,1.25,1.64]:[.98,1.82,.42,1.38],every=f.act==='face'?1.5:1.75,u=((t-a)/every)%1,on=u<.72,q=on?u/.72:1-(u-.72)/.28,e=q*q*(3-2*q);return {p:V(lane[0]+(lane[2]-lane[0])*e,lane[1]+(lane[3]-lane[1])*e,z),down:works&&on}
+  const lane=f.act==='face'?[1.20,1.82,1.25,1.64]:[.90,1.74,.36,1.42],every=f.act==='face'?1.5:1.75,u=((t-a)/every)%1,on=u<.72,q=on?u/.72:1-(u-.72)/.28,e=q*q*(3-2*q);return {p:V(lane[0]+(lane[2]-lane[0])*e,lane[1]+(lane[3]-lane[1])*e,z),down:works&&on}
  }
  return {
   async groom(look:Horse,f:Fields):Promise<Show>{

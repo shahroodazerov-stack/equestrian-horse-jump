@@ -24,7 +24,7 @@ const feel={
  region:.30,                   // so much of it anywhere in that part of him
  rough:.42,                    // metres a second over the ticklish place that are too fast
  stays:.70,                    // seconds he waits for the next stroke
- long:.26,slow:.85,            // metres and metres a second of a stroke that quiets him
+ long:.26,slow:.95,            // metres and metres a second of a stroke that quiets him
  steps:4                       // so many of them until the head is down
 }
 export type Felt={on:boolean,down:boolean,x:number,y:number,region?:Region,speed:number,lay:number}
@@ -33,7 +33,7 @@ export function answer(m:Manner,seed:number){
  const at=(r:Region,n:number)=>{const all=places[r];return all[Math.floor(chance(n,seed)*all.length)]},itch=at(m.itch,71),tickle=at(m.tickle,83),far=mix(.22,.36,m.lively),quick=mix(.15,.07,m.lively),asks=m.greed>.62?3:m.greed>.35?2:1
  const s={
   t:0,since:9,off:9,x:9,y:9,
-  ear:0,eye:0,bliss:0,there:0,warm:0,ask:-1,come:0,nudge:0,sore:0,flinch:0,foot:0,swish:-1,gone:0,going:0,wait:0,low:0,lows:0,rubs:0,len:0,time:0,kind:0,blow:-1,sigh:0,melt:0,shiver:0,blows:0,tries:0
+  ear:0,eye:0,bliss:0,there:0,warm:0,ask:-1,come:0,nudge:0,sore:0,raw:0,flinch:0,foot:0,swish:-1,gone:0,going:0,wait:0,low:0,lows:0,rubs:0,len:0,time:0,kind:0,px:9,py:9,dx:0,dy:0,blow:-1,sigh:0,melt:0,shiver:0,blows:0,tries:0
  }
  return {
   itch,tickle,far,get state(){return s},
@@ -59,8 +59,8 @@ export function answer(m:Manner,seed:number){
    const rough=rubs&&f.region===m.tickle&&(f.speed>feel.rough||f.lay<-.3)&&s.gone<.1
    if(rough){
     const near=mix(.62,1,1-soft((dist(tickle)-.12)/.30));if(s.sore<.12&&s.flinch<.1){s.flinch=1;s.shiver=1.6;s.sore=.34}
-    s.sore=min(1,s.sore+dt*(.75+1.1*m.lively)*near)
-   }else s.sore=max(0,s.sore-dt*(s.gone>0?.35:.5))
+    s.sore=min(1,s.sore+dt*(.70+.90*m.lively)*near);s.raw=.45
+   }else{s.raw=max(0,s.raw-dt);s.sore=max(0,s.sore-dt*(s.raw>0?.10:s.gone>0?.35:.5))}
    s.flinch=max(0,s.flinch-dt/.55)
    if(s.sore>.30&&s.swish<0)s.swish=0;if(s.swish>=0){s.swish+=dt;if(s.swish>(s.sore>.35?1.5:1.1))s.swish=-1}
    if(s.sore>.50&&s.foot<=0)s.foot=1;s.foot=max(0,s.foot-dt/1.05)
@@ -71,10 +71,12 @@ export function answer(m:Manner,seed:number){
    }else if(s.going===-1){s.gone=max(0,s.gone-dt/1.7);s.sore=min(s.sore,.22*s.gone);if(s.gone===0){s.going=0;s.since=0;s.lows=max(s.lows,.8)}}
    // --- long quiet strokes
    if(rubs&&s.sore<.2){
-    if(s.len>.03&&Math.sign(f.lay)!==Math.sign(s.kind)&&Math.abs(f.lay)>.25)end()
-    s.len+=f.speed*dt;s.time+=dt;s.kind+=(f.lay-s.kind)*min(1,s.time<.05?1:dt*8)
+    // A stroke is over when the hand turns round. What counts is how it lay over its whole length.
+    const x=f.x-s.px,y=f.y-s.py,l=hypot(x,y);if(l>1e-4&&l<.2){const k=min(1,dt*14);s.dx+=(x/l-s.dx)*k;s.dy+=(y/l-s.dy)*k;if(s.len>.05&&(x*s.dx+y*s.dy)/l<-.2){end();s.dx=x/l;s.dy=y/l}}
+    const d=f.speed*dt;s.kind=(s.kind*s.len+f.lay*d)/max(1e-5,s.len+d);s.len+=d;s.time+=dt
    }else if(s.off>.10||touch&&f.speed<.03)end()
-   const running=s.len>.05&&s.kind>.2&&s.len/max(.05,s.time)<feel.slow?.9*clip(s.len/.45):0
+   const running=s.len>.05&&s.kind>-.08&&s.len/max(.05,s.time)<feel.slow?.9*clip(s.len/.45):0
+   s.px=f.x;s.py=f.y
    if(s.sore>.3)s.lows=max(0,s.lows-dt*3);else if(s.off>2.5)s.lows=max(0,s.lows-dt*.14)
    s.low=go(s.low,min(1,(s.lows+running)/feel.steps),2.6,.9)
    if(s.blow>=0){s.blow+=dt;if(s.blow>6)s.blow=-1}
@@ -82,7 +84,7 @@ export function answer(m:Manner,seed:number){
    // His head in your hand: he puts it there.
    s.melt=go(s.melt,touch&&(f.region==='face'||f.region==='poll')&&m.tickle!==f.region&&f.speed<.6?1:0,1.3,.9)
    function end(){
-    if(s.len>feel.long&&s.kind>.2&&s.len/s.time<feel.slow){s.lows=min(feel.steps,s.lows+.72+.5*m.ease);if(s.lows>2.4&&s.blow<0){s.blow=0;s.blows++}}
+    if(s.len>feel.long&&s.kind>-.08&&s.len/s.time<feel.slow){s.lows=min(feel.steps,s.lows+.72+.5*m.ease);if(s.lows>2.4&&s.blow<0){s.blow=0;s.blows++}}
     s.len=s.time=s.kind=0
    }
   },
