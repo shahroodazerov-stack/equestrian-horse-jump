@@ -9,6 +9,7 @@ import {coreOf} from '../../riding-core'
 import {Run} from '../../run'
 import {field,placed,ranked,twoRounds,type Line} from '../../show'
 import {empty} from '../../sim'
+import {noteOf} from '../../interface/test-words'
 import {lastToGo} from '../../career/watch/page'
 import {after} from '../../interface/after'
 import {walkFrame,walking} from '../../interface/cooldown'
@@ -76,7 +77,7 @@ export function results(){
 }
 // The movements of a dressage test as the judge marked them.
 export function marks(ride:Ride){
- return !ride.marks.length?'':table([tr`Movement`,tr`Coef.`,tr`Mark`,tr`Notes`],ride.marks.map(m=>`<tr><td>${btn('moment'+Math.max(0,m.tick-450),m.name,'link')}</td><td>${m.coef}</td><td>${m.mark.toFixed(1)}</td><td>${say(m.reason)}</td></tr>`),tr`Test marks`)
+ return !ride.marks.length?'':table([tr`Movement`,tr`Coef.`,tr`Mark`,tr`Notes`],ride.marks.map(m=>`<tr><td>${btn('moment'+Math.max(0,m.tick-450),say(m.name),'link')}</td><td>${m.coef}</td><td>${m.mark.toFixed(1)}</td><td>${noteOf(m.reason)}</td></tr>`),tr`Test marks`)
 }
 type JumpMark={grade:number,tick:number,height:number}
 export function leaders(out:Outcome){

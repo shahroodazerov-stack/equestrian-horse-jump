@@ -11,13 +11,14 @@ import {guestIn} from '../career/home/guest'
 import {held} from '../career/watch/page'
 import {ranked} from '../show'
 import {announce} from '../ui'
-import {clocked,entryName} from '../app/format'
+import {clocked,entrant,entryName} from '../app/format'
 import {career} from '../app/pages/career'
 import {results} from '../app/pages/results'
 import {app} from '../app/state'
 import {tr} from '../../content/text'
 import {roundRows,type Row,type Standing} from './finish-words'
 import {timeOf} from './names'
+import {testField} from './test-words'
 import {free} from './lens'
 
 // Seconds between the finish line and the page. Whoever has ridden against you at home comes
@@ -35,6 +36,8 @@ export function standing(own?:{body:string,actions:string}):Standing|undefined{
   return {open:!q.ended,points:true,...(q.id==='dress'?{high:true}:{}),rows:roundRows(q,entryName(app.course,app.horse))}
  }
  // The one who can still pass you is seen first: until then nobody names a place.
+ // A test on its own is ridden against eleven others.
+ if(app.course.mode===1&&app.lastResult?.result.status===1){const p=entrant();return {open:false,points:true,high:true,rows:testField(app.course,app.horse,{name:p.name,team:p.team,horse:entryName(app.course,app.horse),score:app.lastResult.result.score})}}
  if(app.course.entry)return held()?undefined:ownStanding(own??career.after())
 }
 // The table the career shows on its own page. Two columns count: the faults of
