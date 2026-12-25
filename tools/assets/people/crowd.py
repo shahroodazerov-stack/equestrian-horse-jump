@@ -849,7 +849,7 @@ def seated(p, i, s, rays=40, az=AZ):
     for k in () if RESTS and 'sit' not in s else (watch, dict(arms='clapA', **clap), dict(arms='clapB', **clap), bad):
         q = p.pose(rng=np.random.default_rng(i), **k); shade(q, rays); out += [picture(q, a, .06, SIT['w'], SIT['h'], SIT['scale'], SIT['base']) for a in az]
     if not RESTS or 'sit' in s:
-        p.high = i * .618 % 1
+        p.high = i * .618 % 1 * (.1 if i in (35, 37) else 1)  # broad shoulders rise with the elbows
         q = p.pose(arms='applaud' if i % 2 else 'raise', legs='stand', lean=-.03, nod=.05, rng=np.random.default_rng(i)); shade(q, rays)
         out += [picture(q, a, .06, UP['w'], UP['h'], UP['scale'], -p.floor + .02) for a in az]
     for k in [settled(i, s, 1)] if 'sit' in s else [sits(i, s)[n] for n in rests(i)]:
