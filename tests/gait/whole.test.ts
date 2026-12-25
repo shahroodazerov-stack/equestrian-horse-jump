@@ -14,3 +14,10 @@ await Promise.all([{rider:'stop'},{rider:'good',site:5,seed:1,tall:160,drops:7}]
  assert(held.length>40,`only ${held.length} steps`);for(const q of held)assert(q.seen-q.core<2,`hoof ${q.limb} slides ${q.seen.toFixed(1)} cm from tick ${q.tick} of ${named}`)
  console.log(`${named}: ${flat.length} small steps in ${run.rec.ticks} ticks, ${held.length} hooves on the ground, the worst goes ${Math.max(...held.map(q=>q.seen)).toFixed(1)} cm`)
 }))
+// Two moments of other horses in Paris. Something frightens Mistral at 7945, which made him hot in one tick, and his head went up by four
+// centimetres with it. And from Orion the core wants one more short stride at 6619, after his forehand had come up already.
+await Promise.all([[4,7850,8000],[1,6560,6680]].map(async ([horse,from,to])=>{
+ const {steps}=await whole(ridden({rider:'good',site:5,seed:2,tall:160,drops:11,horse}),{style:horse,from,to}),flat=steps.filter(q=>q.air<0&&q.landed>.45)
+ for(const q of flat)for(const k of names)assert((q.by[k]??0)<most[k],`${k} makes a step of ${q.by[k]?.toFixed(2)} in tick ${q.tick} of horse ${horse}`)
+ console.log(`horse ${horse}, ticks ${from} to ${to}: ${flat.length} small steps`)
+}))
