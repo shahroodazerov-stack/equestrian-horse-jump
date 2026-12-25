@@ -26,6 +26,7 @@ import type {Ride} from '../vault'
 import {comes} from '../interface/finish'
 import {before,prepare} from './again'
 import {extra,leads,stand} from './away'
+import {CourtTalk} from './court/talk'
 import {Booth,speak,wordsTo} from './booth'
 import {Captions} from './captions'
 import {better} from './facts'
@@ -82,6 +83,9 @@ function isNew(land:boolean){
 // Home across the country. Nobody rides out there, so the people at the finish are told here
 // what they have seen, and whoever has won it hears the horns with the word of the winner.
 let known:Situation|undefined
+// A dressage test has a judge instead of poles, and the two follow him (web/show/court).
+let test:CourtTalk|undefined
+const tested=(run:Run)=>!!run.judge&&app.cfg.commentary&&app.lessonAt<0&&!app.rehearsal&&!atHome(run.course)&&!skillOf(run.course)
 function home(ride:Ride,s:Situation){
  const r=ride.result;if(r.status!==1)return
  const mine={faults:r.score,time:r.time},lead=s.went.length>2&&s.went.every(q=>better(mine,q)<0)
@@ -141,6 +145,11 @@ onRide({
   if((course.mode===0||course.mode===3)&&!course.land&&!skillOf(course)&&!isLine(course))lookAhead(course)
   // Nobody announces a pair that is already on its way: that is practice.
   announcer.stop();starter.stop();trainer.clear();gate.call=gate.word=gate.bell=undefined;app.audio.rung=false;gate.waits=false;word=[];if(aloud()&&(app.lessonAt>=0||skillOf(course)||guestIn(course))){void shelf.warm('trainer');if(atHome(course))spotIn(course)}
+  test=undefined
+  if(tested(run)&&!run.s[0]){
+   void shelf.warm();test=new CourtTalk(run.judge!.moves,run.rec.id,(voice,text)=>aloud()?shelf.spoken(voice,[text]):undefined,run.judge!.id==='music')
+   test.enter();words=test.said;start();return
+  }
   if(!inClass()||run.s[0]>0)return
   gate.bell=()=>{gate.bell=undefined;app.audio.ring();caption(tr`Bell`)}
   const s=situation();if(!s)return
@@ -165,10 +174,11 @@ onRide({
  },
  event(e,run,live){if(live)booth?.event(e,run.s)},
  step(run,live){
-  if(live)booth?.step(run.s,against);else if(!turning&&run!==shown)start()
+  if(live&&test)test.step(run.judge!.marks,run.s[0]);else if(live)booth?.step(run.s,against);else if(!turning&&run!==shown)start()
   if(live&&run.course.land)starter.step(run.s[0],run.s[25]<0&&run.s[4]<1,!booth||words[0]?.until<=run.s[0]&&!speaker.speaking,el('hud'))
  },
  end(ride,run){
+  if(test){test.end(ride.marks??[],run.s[0],!!run.judge?.done);test=undefined;ended=run.s[0];over=performance.now();page='';return}
   const again=prepare(ride),from=comes(run.course)+before,all=known;known=undefined
   // With nobody at the microphone the loudspeakers give the result.
   if(!booth){
@@ -178,5 +188,5 @@ onRide({
   booth.end(8,again&&{from:from+.3,to:from+again.seconds+.5,kind:again.d.kind,gate:again.d.gate,jump:again.d.study.effort.jump,why:spokenWhy(again.d.study)});ended=run.s[0];over=performance.now();page='';booth=undefined
   if(all&&run.course.land&&!run.replaying)home(ride,all)
  },
- leave(){booth=undefined;starter.stop();if(!over){captions?.clear();speaker.clear()}}
+ leave(){booth=test=undefined;starter.stop();if(!over){captions?.clear();speaker.clear()}}
 })
