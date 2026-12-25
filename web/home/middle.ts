@@ -17,7 +17,7 @@ export type Stood={x:number,z:number,r:number,h:number,yaw:number}
 const sizes=[{r:2.0,h:.9},{r:2.0,h:1.5},{r:1.5,h:.8},{r:2.0,h:1.5}] as const
 export const clear={way:4.6,fence:4.5,before:17,trainer:5,each:15} as const
 const near2=(x:number,v:number,a:readonly number[],b:readonly number[])=>{const dx=b[0]-a[0],dv=b[1]-a[1],t=max(0,min(1,((x-a[0])*dx+(v-a[1])*dv)/(dx*dx+dv*dv||1))),p=x-a[0]-dx*t,q=v-a[1]-dv*t;return p*p+q*q}
-export function middleOf(c:Course):(Stood|undefined)[]{
+export function middleOf(c:Course,round?:{x:number,z:number,r:number}):(Stood|undefined)[]{
  // In the free ride every part of the sand is somebody's way.
  if(c.id===freeId)return sizes.map(()=>undefined)
  const way=[[c.spawn[0],c.spawn[1]] as const,...c.route],fences=standing(c).map(q=>q.g),her=standsAt(c),out:(Stood|undefined)[]=[]
@@ -30,7 +30,7 @@ export function middleOf(c:Course):(Stood|undefined)[]{
  for(const [i,{r,h}] of sizes.entries()){
   let best=-1e9,found:Stood|undefined
   for(const {x,v,room,at} of cells){
-   if(room<clear.way+r||hypot(x-her.x,v+her.z)<clear.trainer+r||things.some(q=>hypot(x-q.x,v+q.z)<q.r+r+3)||out.some(q=>q&&hypot(x-q.x,v+q.z)<clear.each))continue
+   if(room<clear.way+r||round&&hypot(x-round.x,v+round.z)<round.r+r+2||hypot(x-her.x,v+her.z)<clear.trainer+r||things.some(q=>hypot(x-q.x,v+q.z)<q.r+r+3)||out.some(q=>q&&hypot(x-q.x,v+q.z)<clear.each))continue
    if(fences.some(g=>{const dx=x-g.p[0],dv=v-g.p[1];return hypot(dx,dv)<g.w/2+clear.fence+r||abs(dx*g.d[1]-dv*g.d[0])<g.w/2+1+r&&abs(dx*g.d[0]+dv*g.d[1])<clear.before+r}))continue
    // Best a few lengths beside the way and early on it, and rather in the middle than at the rail. Nobody has set them out in a row.
    const score=-abs(room-8-2*(i%3))*.35-6*at/way.length-.05*hypot(x,v*.7)+1.6*(((x*7+v*13+i*29)%11+11)%11)/11;if(score>best){best=score;const a=way[at-1],b=way[at];found={x,z:-v,r,h,yaw:atan2(b[1]-a[1],b[0]-a[0])+[.12,PI/2+.2,-.1,PI/2-.28][i]}}
@@ -73,12 +73,12 @@ function trough(k:Craft,q:()=>number,low:boolean,x:number,z:number,ry:number){
 }
 const troughs=(k:Craft,q:()=>number,low:boolean)=>{trough(k,q,low,-.66,0,.08);trough(k,q,low,.62,.10,-.12);cones(k,0,0,-.62,1)}
 
-export function middle(root:T.Object3D,material:T.Material,c:Course,low:boolean,told:{x:number,z:number,r:number,h:number}[]){
+export function middle(root:T.Object3D,material:T.Material,c:Course,low:boolean,told:{x:number,z:number,r:number,h:number}[],round:(c:Course)=>{x:number,z:number,r:number}|undefined=()=>undefined){
  const fixed=told.length,made=[stack,(k:Craft,q:()=>number,l:boolean)=>spare(k,q,l,0,0,false),troughs,(k:Craft,q:()=>number,l:boolean)=>spare(k,q,l,1,2,true)].map((make,i)=>{
   const k=new Craft(low,410+i,.6);make(k,rand(77+i*31),low);const m=k.build(material);m.name='Middle of the ring';m.castShadow=true;root.add(m);return m
  })
  const change=(next:Course)=>{
-  told.length=fixed;middleOf(next).forEach((q,i)=>{const m=made[i];m.visible=!!q;if(!q)return;m.position.set(q.x,0,q.z);m.rotation.y=q.yaw;m.updateMatrixWorld(true);told.push({x:q.x,z:q.z,r:q.r,h:q.h})})
+  told.length=fixed;middleOf(next,round(next)).forEach((q,i)=>{const m=made[i];m.visible=!!q;if(!q)return;m.position.set(q.x,0,q.z);m.rotation.y=q.yaw;m.updateMatrixWorld(true);told.push({x:q.x,z:q.z,r:q.r,h:q.h})})
  }
  change(c);return {change}
 }
