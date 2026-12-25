@@ -9,7 +9,7 @@ A season has 47 weeks, from the winter shows in January to the World Final in De
 - **Tours.** Bronze (national and 1* Grands Prix), Silver (2* and 3*) and Gold (twelve 5* Grands Prix). The best eight, eight and seven results count, and the first 20, 20 and 16 ride the finals. All three finals lie in the last weeks of the year: Bronze in week 46, so that a first season has an end worth riding for.
 - **Entries.** The page of a show names its best riders before the journey is paid, so a rider can choose the weaker field. The list is the one that rides.
 - **Classes.** Speed class, two phases, clear round against the clock, jump-off class, Grand Prix with a jump-off, derby, six bars, two-round final, team class over two rounds, three-day championship, cross-country, and dressage with cross-country. A jump-off keeps the draw. Finals and championships start in reverse order of standing, and the start list only shows the results of those who have gone.
-- **Money.** Every price and prize is in `content/money.ts` with its source. A national show has a box and small fees and pays little, abroad one entry for each horse covers everything. Lessons are given every week, half as many with a show in it. Each week the yard is paid line by line (`K.billsOf`): wages, feed, farrier, vet, lease, insurance and repairs, below nothing as well. The bank stops at −€6 000. What somebody without money can do is `K.ways`: a week at the dealer's, a second horse sold, half of the only one, or a younger one for it. A neighbour takes along whoever can't pay for the lorry, and beyond 900 km for a share of the diesel, so no career ends for want of money. The account of a year adds up to the last euro (`K.accounts`, names of its lines in `content/season-ledger.ts`). A career from before these prices keeps its account, its horses and what was built, changes over with its next week, and hears it once (`K.newPrices`). A debt below the new limit is waited for.
+- **Money.** Every price and prize is in `content/money.ts` with its source. A win in a small class brings 230, 380 or 600 euros, so at a show nearby it pays for the lorry and the box, and a weekend without a place costs a few hundred. What a weekend brings above €2 000 is taxed on Monday (`M.taxOf`), and a horse worth more than €60 000 is insured for what it is worth (`K.dearOf`). A weekend that was begun before these prizes ends on the old ones (`pay` of the visit, `former` in `web/contest.ts`). A national show has a box and small fees and pays little, abroad one entry for each horse covers everything. Lessons are given every week, half as many with a show in it. Each week the yard is paid line by line (`K.billsOf`): wages, feed, farrier, vet, lease, insurance and repairs, below nothing as well. The bank stops at −€6 000. What somebody without money can do is `K.ways`: a week at the dealer's, a second horse sold, half of the only one, or a younger one for it. A neighbour takes along whoever can't pay for the lorry, and beyond 900 km for a share of the diesel, so no career ends for want of money. The account of a year adds up to the last euro (`K.accounts`, names of its lines in `content/season-ledger.ts`). A career from before these prices keeps its account, its horses and what was built, changes over with its next week, and hears it once (`K.newPrices`). A debt below the new limit is waited for.
 
 ## The plan of a year
 
@@ -20,6 +20,25 @@ A season has 47 weeks, from the winter shows in January to the World Final in De
 `web/career/facts.ts` says what is remembered, `web/career/notice.ts` makes those facts out of rides, classes and weeks, and `web/career/desk.ts` is the one place that the pages call: each function does one thing by the rules of `web/career.ts` and writes down what it changed. `web/career/saved.ts` reads the memory and the plan back out of a save. A memory that can't be read is left out and costs nothing else.
 
 `npx tsx tools/career/money.ts sum 5 4,7,9 100` rides five seasons with a weak, a fair and a strong rider and prints the account. At 100, three careers each: the weak one ends its years between −1,004 and 2,222 euros and spends twenty weeks a year at the dealer's, the fair one goes from 3,200 to 55,000, the strong one from 14,000 to 215,000 with more left to want than that.
+
+`npx tsx tools/career/worth.ts` rides twelve careers of a level against others at 50, for six nations, and prints this. First the shows of the first ten weeks by the best result of the weekend, then the account at the end of the years, before and after 25 December 2026:
+
+| | cost of the weekend | prizes before | prizes now | paid for by the prizes |
+| --- | --- | --- | --- | --- |
+| Fair, a win | 688 | 159 | 743 | 60 % |
+| Fair, second or third | 1,027 | 109 | 518 | 0 % |
+| Fair, a small place | 381 | 10 | 30 | 0 % |
+| Strong, a win | 766 | 179 | 840 | 64 % |
+| Weak, a win | 731 | 130 | 615 | 33 % |
+
+| Account in thousands | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- |
+| Weak, before | 5.9 | 8.0 | 12.5 | 20.7 | 18.8 |
+| Weak, now | 9.4 | 15.5 | 11.9 | 18.2 | 13.8 |
+| Fair, before | 17 | 40 | 66 | 158 | 235 |
+| Fair, now | 15 | 32 | 41 | 85 | 154 |
+| Strong, before | 17 | 42 | 123 | 277 | 364 |
+| Strong, now | 18 | 42 | 83 | 150 | 231 |
 
 ## What others want of a season
 

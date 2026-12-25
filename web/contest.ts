@@ -8,7 +8,7 @@ import {isDrawn} from '../content/drawn'
 import {trailOf} from '../content/country'
 import {places,type Show,type Tour} from '../content/season-plan'
 import {real} from '../content/strength'
-import {entries,figures,purses,special,starts} from '../content/money'
+import {bare,entries,figures,purses,special,starts} from '../content/money'
 import {dice} from '../content/people'
 import type {Course} from '../content/courses'
 import {Happens} from '../content/ride-events'
@@ -48,9 +48,13 @@ export const days=['Wednesday','Thursday','Friday','Saturday','Sunday']
 // Starters of a Grand Prix with one to five stars, about six of ten who came. Decided:
 // the sport takes more of them, out of longer lists. With 40 of 50 nobody would miss it.
 export const seats=[0,18,19,21,24,27]
+// The show that somebody is at, or has just left, on the prizes from before: a weekend that is
+// under way when they change is paid as it was announced. Whoever keeps the career says it.
+export const former:{of?:()=>{visit?:{show:string,pay?:2},past?:{show:string,pay?:2}}|undefined}={}
+const bygone=(id:string)=>{const y=former.of?.(),v=y?.visit?.show===id?y.visit:y?.past?.show===id?y.past:undefined;return !!v&&!v.pay}
 export const turned=(show:Show,season:number)=>(season+show.week)%2===1
 export function classes(show:Show):Class[]{
- const {level,legs}=show,t={...table[level],purse:purses[level],fee:level?[0,0,0]:starts},at=places[show.place],has=(l:Show['legs'][number])=>legs.includes(l),list:Class[]=[]
+ const {level,legs}=show,t={...table[level],purse:!level&&bygone(show.id)?bare:purses[level],fee:level?[0,0,0]:starts},at=places[show.place],has=(l:Show['legs'][number])=>legs.includes(l),list:Class[]=[]
  if(has('ride')||has('combined')){
   const both=has('combined')
   return [{kind:both?'combined':'ride',name:at.name,day:both?3:4,tall:110,purse:both?special.combined:special.ride,fee:40,points:0,need:110,stages:both?2:1}]

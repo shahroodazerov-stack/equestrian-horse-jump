@@ -201,7 +201,7 @@ for(const p of [weak,fair,strong]){
  const y=p.c.state!,at=K.now(p.c);ok.equal(K.ranks(p.c).length,y.world.riders.length+1)
  ok.ok(y.books.length===p.cash.length+1&&JSON.stringify(p.c).length<420000,'Size of the save: '+JSON.stringify(p.c).length)
  for(const b of y.books.slice(1))ok.equal(y.log.filter(q=>q.s===b.s&&q.c).length,b.clear,'Clear first rounds of a season');ok.ok(!y.offer||y.offer.until>=p.c.season,'No contract for a year that is over')
- for(const b of y.books.slice(1)){ok.equal(b.acc!.tack,0,'Every euro of the season is booked');ok.ok(b.acc!.prize===b.prize&&['fees','travel','stable','wages','feed','farrier','vet','lease','cover','upkeep'].every(k=>b.acc![k]<=0)&&b.acc!.wages<0&&b.acc!.lessons>0&&!b.acc!.keep)}
+ for(const b of y.books.slice(1)){ok.equal(b.acc!.tack,0,'Every euro of the season is booked');ok.ok(b.acc!.prize===b.prize&&['fees','travel','stable','wages','feed','farrier','vet','lease','cover','upkeep','tax'].every(k=>b.acc![k]<=0)&&b.acc!.wages<0&&b.acc!.lessons>0&&!b.acc!.keep)}
  ok.ok(y.p.every(v=>Math.floor(v/10000)<=at));ok.ok(y.world.riders.every(q=>q.p.length<70))
 }
 
