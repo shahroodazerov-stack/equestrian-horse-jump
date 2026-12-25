@@ -11,13 +11,13 @@ const {sin,exp}=Math
 // forearm and the cuff behind it are in the picture. All who lead hold it so.
 // On a phone that is held upright both come to the middle, or they would be outside.
 const beside=(c:T.PerspectiveCamera,x:number,far:number)=>Math.min(x,Math.tan(c.fov*Math.PI/360)*far*c.aspect*.62)
-export const fist=(c:T.PerspectiveCamera):[number,number,number]=>[beside(c,.170,.64),c.aspect<1?-.150:-.118,-.62]
+export const fist=(c:T.PerspectiveCamera):[number,number,number]=>[beside(c,.170,.64),c.aspect<1?-.150:-.100,-.62]
 // Whoever leads has the light in front of him, and the lens is open for the light.
 // Skin that throws back a little more of it looks then as it does in the barn.
 const pale=[.345,.205,.140] as const
 export type RopeHands=ReturnType<typeof ropeHands>
 export function ropeHands(world:T.Object3D,camera:T.PerspectiveCamera,few=false,cloth?:Cloth){
- const right=arm(world,1,{few,cloth,tone:pale}),left=arm(world,-1,{few,cloth,tone:pale}),frame=new T.Object3D(),at=V(),to=V(),out=V(),thumb=V(),shoulder=V(),body=V(),a=V(),b=V(),lag=V(),want=V(),mass=V(),speed=V(),mid=V(),swung=V();let fresh=true,then=0,hangs=false
+ const right=arm(world,1,{few,cloth,tone:pale}),left=arm(world,-1,{few,cloth,tone:pale}),frame=new T.Object3D(),at=V(),to=V(),out=V(),thumb=V(),shoulder=V(),body=V(),pole=V(),a=V(),b=V(),lag=V(),want=V(),mass=V(),speed=V(),mid=V(),swung=V();let fresh=true,then=0,hangs=false
  const cam=(x:number,y:number,z:number,o:T.Vector3)=>o.set(x,y,z).applyQuaternion(camera.quaternion)
  return {
   right,left,frame,
@@ -41,9 +41,10 @@ export function ropeHands(world:T.Object3D,camera:T.PerspectiveCamera,few=false,
    to.setFromMatrixColumn(frame.matrix,0);thumb.setFromMatrixColumn(frame.matrix,1);out.crossVectors(to,thumb);at.set(-.013,0,.007).applyMatrix4(frame.matrix)
    right.lay({at,to,out,shoulder:shoulderAt(camera,1,at,shoulder),body:chestAt(camera,1,body),shapes:{rope:{by:1,round:.0085}},press:mix(.35,1,tight),seconds:time})
    // The left one swings against the step and follows a little late.
-   cam(-beside(camera,.150,.57)+.006*sin(sway),-.158-(camera.aspect<1?.035:0)-.40*gone+.008*sin(sway+1.2),-.57,want).add(camera.position);if(fresh||lag.distanceTo(want)>.5)lag.copy(want);lag.lerp(want,.30);fresh=false
-   cam(.16,.36,-.90,to).normalize();cam(.86,-.30,-.22,thumb);thumb.addScaledVector(to,-thumb.dot(to)).normalize();out.crossVectors(thumb,to)
-   left.lay({at:lag,to,out,shoulder:shoulderAt(camera,-1,lag,shoulder),body:chestAt(camera,-1,body),shapes:{rope:{by:1,round:.010}},press:.35,seconds:time})
+   // High enough that the bare forearm ends in its sleeve inside the picture, on this side too.
+   cam(-beside(camera,.158,.60)+.006*sin(sway),(camera.aspect<1?-.190:-.086)-.40*gone+.008*sin(sway+1.2),-.60,want).add(camera.position);if(fresh||lag.distanceTo(want)>.5)lag.copy(want);lag.lerp(want,.30);fresh=false
+   const flat=camera.aspect<1;cam(flat?.16:.26,.36,-.88,to).normalize();cam(.86,-.30,-.22,thumb);thumb.addScaledVector(to,-thumb.dot(to)).normalize();out.crossVectors(thumb,to)
+   left.lay({at:lag,to,out,shoulder:shoulderAt(camera,-1,lag,shoulder),body:chestAt(camera,-1,body),pole:flat?undefined:cam(-.72,-.72,.10,pole),shapes:{rope:{by:1,round:.010}},press:.35,seconds:time})
    a.copy(lag).addScaledVector(to,.017).addScaledVector(out,-.013);b.copy(a).addScaledVector(thumb,-.034);a.addScaledVector(thumb,.044)
    return [a,b] as const
   },

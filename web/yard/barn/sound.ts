@@ -115,10 +115,11 @@ export function ears(audio:{a?:AudioContext,fx?:GainNode,packs?:Takes},share:()=
   // The hands go down. Only the wind and the rain stay.
   still(){for(const k of beds.keys())if(k!=='wind'&&k!=='rain')this.bed(k,0)},
   get running(){return {beds:[...beds].map(([k,b])=>[k,b.level]),once:once.size,played:[...played],ready:ready()}},
-  dispose(){
+  // `fade` is how slowly the lasting ones go, in seconds.
+  dispose(fade=.12){
    over=true;const now=audio.a?.currentTime??0
-   for(const b of beds.values()){b.gain.gain.setTargetAtTime(0,now,.12);b.node.onended=()=>{b.node.disconnect();b.gain.disconnect()};b.node.stop(now+.8)}
-   beds.clear();const o=out;out=undefined;if(o)setTimeout(()=>o.disconnect(),2500)
+   for(const b of beds.values()){b.gain.gain.setTargetAtTime(0,now,fade);b.node.onended=()=>{b.node.disconnect();b.gain.disconnect()};b.node.stop(now+.8+fade*3)}
+   beds.clear();const o=out;out=undefined;if(o)setTimeout(()=>o.disconnect(),2500+fade*3000)
   }
  }
 }

@@ -68,7 +68,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
  const shine=(h:Hour)=>{
   sky=h;const d=daylight(h,guest?.week);set.shine(d,!!stall&&!work);lamp.burn(d.lamp);beams(d)
   // Who looks over the door stands in the light of the aisle. Work has its own.
-  if(stall&&guest&&!work)face.on(stall,h,guest.week,guest.look.coat??'bright');else face.off()
+  if(stall&&guest&&!work)face.on(stall,h,guest.week,guest.look.coat??'bright',horse);else face.off()
  }
  // The cat comes when everything else is there. A phone held upright does not see that far.
  function call(){

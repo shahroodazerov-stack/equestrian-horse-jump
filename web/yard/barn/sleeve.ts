@@ -92,15 +92,17 @@ export function sleeve(cloth:Cloth='wool',few=false,side:1|-1=1){
  const hairs=few||cloth!=='wool'?0:2600,fluff=new Float32Array(6*hairs),shine=new Float32Array(6*hairs),stand:number[][]=[],dice=rand(41),halo=hairs?new T.LineSegments(new T.BufferGeometry(),down()):undefined
  if(halo){for(let i=0;i<hairs;i++)stand.push([Math.floor(dice()*(cloths*.97-3)+hem)*(ring+1)+Math.floor(dice()*ring),(dice()-.5)*1.7,(dice()-.5)*1.7,(dice()-.5)*1.7,.0016+.0042*dice()**2]);halo.geometry.setAttribute('position',new T.BufferAttribute(fluff,3).setUsage(T.DynamicDrawUsage));halo.geometry.setAttribute('normal',new T.BufferAttribute(shine,3).setUsage(T.DynamicDrawUsage));halo.frustumCulled=false}
  const m=new T.Mesh(g,material(cloth));if(halo)m.add(halo);m.name='Sleeve';m.castShadow=m.receiveShadow=true;m.frustumCulled=false
- const N=V(),B=V(),o=V(),d=V(),f=V(),u=V(),tail=V(),first=V(),along=V(),mid=V()
+ const N=V(),B=V(),o=V(),d=V(),f=V(),u=V(),tail=V(),first=V(),aside=V(),along=V(),mid=V()
  return {
   mesh:m,bare,
   // Wrist, elbow, shoulder, and where the shoulder goes on to.
-  reach(wrist:T.Vector3,elbowIn:T.Vector3,shoulder:T.Vector3,body:T.Vector3,thumb?:T.Vector3){
+  reach(wrist:T.Vector3,elbowIn:T.Vector3,shoulder:T.Vector3,body:T.Vector3,thumb?:T.Vector3,flesh?:{mid:T.Vector3,wide:number}){
    folds??=laid[cloth];const now=folds??plain_();if(now!==old)rowsOf(now)
    // The flesh of the forearm lies to the side of the thumb of the line between the joints.
    const elbowAt=mid.copy(elbowIn);if(thumb)elbowAt.addScaledVector(thumb,.015)
    f.subVectors(elbowAt,wrist);const fore=f.length();f.divideScalar(fore);u.subVectors(shoulder,elbowAt).normalize();tail.subVectors(body,shoulder).normalize();first.copy(wrist).addScaledVector(f,fore*bare);if(thumb)first.addScaledVector(thumb,.003)
+   // The hem lies round the flesh, wherever that is, and is never tighter than it.
+   aside.set(0,0,0);let least=0;if(flesh){aside.subVectors(flesh.mid,first);aside.addScaledVector(f,-aside.dot(f)).clampLength(0,.03);least=flesh.wide+.0032}
    const low=fore*(1-bare)-bend,r2=.07,up=shoulder.distanceTo(elbowAt)-bend-r2,a0=lower-bend,a1=lower+bend,a2=whole-r2
    // Which two of the four bends it lies between.
    const phi=Math.acos(clip(f.dot(u),-1,1))*180/PI;let e=0;while(e<net.bends.length-2&&phi>net.bends[e+1])e++;const w=clip((phi-net.bends[e])/(net.bends[e+1]-net.bends[e])),A=now.at[e],Z=now.at[e+1]
@@ -113,12 +115,14 @@ export function sleeve(cloth:Cloth='wool',few=false,side:1|-1=1){
     else if(h<a2){o.copy(elbowAt).addScaledVector(u,bend+up*(h-a1)/(a2-a1));d.copy(u)}
     else if(h<a2+.12){const k=(h-a2)/.12,v=1-k;o.copy(shoulder).addScaledVector(u,-r2*v*v).addScaledVector(tail,r2*k*k);d.copy(u).multiplyScalar(v).addScaledVector(tail,k).normalize()}
     else{o.copy(shoulder).addScaledVector(tail,r2+(h-a2-.12)/.31*min(.9,max(.30,shoulder.distanceTo(body))));d.copy(tail)}
+    const hems=1-soft((h-.012)/.085);if(hems>0)o.addScaledVector(aside,hems)
     N.addScaledVector(d,-N.dot(d)).normalize();B.crossVectors(d,N)
     const s=of(i)*net.ring,sag=.0045*soft((h-.05)/.06),fall=i>hem+cloths?1-.5*(i-hem-cloths)/over:1
     for(let j=0;j<=ring;j++){
      // The left sleeve is the right one in a mirror.
      const c=4*(s+(side>0?j*thin:net.ring*2-j*thin)%net.ring);let x=mix(A[c],Z[c],w),y=mix(A[c+1],Z[c+1],w),z=side*mix(A[c+2],Z[c+2],w)
      if(i<hem){const q=lip[i];x+=q[0];const l=1+q[1]/Math.hypot(y,z);y*=l;z*=l}else if(fall<1)x*=-fall
+     if(hems>0&&least>0){const l=Math.hypot(y,z)+1e-6,k=1+hems*max(0,least+(i===0?-.004:0)-l)/l;y*=k;z*=k}
      // Whatever looks down hangs a little lower.
      const l=Math.hypot(y,z)+1e-6,looks=max(0,-(N.y*y+B.y*z)/l),k=1+sag*looks*looks/l;y*=k;z*=k
      const v=3*(i*(ring+1)+j);P3[v]=o.x+d.x*x+N.x*y+B.x*z;P3[v+1]=o.y+d.y*x+N.y*y+B.y*z;P3[v+2]=o.z+d.z*x+N.z*y+B.z*z
