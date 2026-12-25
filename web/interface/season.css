@@ -47,6 +47,15 @@ p.town{margin:calc(2*var(--big)) 0 0 -.04em;font-size:min(8.2*var(--big),64*var(
 .campaign .bar .primary small{font-size:.86em;font-weight:700;font-stretch:92%;margin-left:.15em;letter-spacing:0}
 .campaign .bar .secondary small{font-size:1em;font-weight:560;font-stretch:92%;text-transform:none;margin-left:.1em}
 /* On a Sunday evening the answers are the way on: one under the other, what each costs beside it. */
+/* The rival has a face by now. */
+.campaign .mug{width:calc(4.4*var(--big));height:calc(4.4*var(--big));object-fit:cover;flex:none}
+.campaign .tell.foe{display:flex;align-items:center;gap:calc(1*var(--big));width:max-content;max-width:min(62rem,88vw)}
+.campaign.sunday .tell.tell.foe{margin:calc(-.4*var(--big)) 0 calc(.9*var(--big));width:max-content;max-width:min(62rem,88vw)}
+.campaign.sunday .tell.foe span{font-size:1.5rem;line-height:1.16}
+.campaign .tell.foe b{display:block;margin:0 0 .1em}
+.campaign .tell.foe strong{margin-left:calc(1.6*var(--big));font-size:1.4em;font-weight:820;white-space:nowrap}
+.campaign .talk.fork.foe{display:flex;align-items:flex-start;gap:calc(1.6*var(--big));width:max-content;max-width:min(66rem,90vw)}
+.campaign .talk.fork .mug{width:calc(9*var(--big));height:calc(9*var(--big))}
 /* Somebody asks. The answers stand in one row over the choices of the page. */
 .campaign .talk{display:block;margin:calc(1.8*var(--big)) 0 calc(1.5*var(--big))}
 .campaign .talk .face{display:none}
