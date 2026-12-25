@@ -6,6 +6,7 @@
 // fitted he is flat and stiff in the neck. Between the two nothing changes.
 import {clip} from '../mesh'
 import {St} from '../../content/ride-events'
+import {steady} from '../horse/gait-change'
 import type {Mood} from '../horse/reactions'
 
 export const since=30,TOGETHER=189,WEIGHT=St.Weight // of the state
@@ -25,8 +26,10 @@ export function goesOn(m:Mood,s:ArrayLike<number>,t:number,version:number){
 // back hollow, ears flat, jaw open. From riding 26 on the state tells how far behind he is. The farther the more: from the last
 // quarter alone it was gone again within .07 s, while the rider still hung there. Who was behind him before the fence already gets it with
 // the push: his head flew up by 9 cm in the tick in which he went off.
+// And who gets his balance back lets go of the mouth within a twentieth of a second. The horse is slower to forget it: his head fell by
+// 7 cm in four ticks. He goes by where his rider was over the last ones (steady).
 export function jabbed(m:Mood,s:ArrayLike<number>,version:number){
  if(version<26||!(s[19]>=0))return
- const k=smooth((-s[WEIGHT]-.60)/.40)*smooth((1-s[19])/.15)*smooth(s[19]*s[43]/.15);if(!k)return
+ const k=smooth((-steady(s as Float32Array,WEIGHT)-.60)/.40)*smooth((1-s[19])/.15)*smooth(s[19]*s[43]/.15);if(!k)return
  m.neck+=.21*k;m.head+=.20*k;m.crest-=.018*k;m.arch-=.016*k;m.ears[0]-=1.1*k;m.ears[1]-=1.1*k;m.jaw+=.55*k;m.white+=.6*k;m.nostril+=.3*k;m.swish+=.25*k
 }

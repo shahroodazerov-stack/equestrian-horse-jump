@@ -5,6 +5,8 @@ import {freed,goesOn,jabbed,TOGETHER,WEIGHT} from '../../web/jump/together'
 import {formOf,good,hoofForm,jumpShape,plain} from '../../web/horse/jump-form'
 import {opens} from '../../web/jump/flight'
 import {calm,type Mood} from '../../web/horse/reactions'
+import {skeleton} from '../../tools/jump/joints'
+import {ridden} from '../../tools/shoot/scripted'
 const at=(x:number)=>{const s=new Float32Array(192);s[TOGETHER]=x;return s}
 for(const x of [0,.3,.7,1])assert.equal(freed(at(x),29),0)
 assert.equal(freed(at(0),30),-1);assert.equal(freed(at(.37),30),0);assert.equal(freed(at(1),30),1)
@@ -27,4 +29,8 @@ assert(jab(1,.5).neck>.18&&jab(1,.5).head>.15&&jab(1,.5).arch<-.01&&jab(1,.5).ea
 for(const m of [jab(1,0),jab(.55,.5),jab(-1,.5),jab(1,-1),jab(1,1),jab(1,.5,25)])assert.deepEqual(m,calm)
 // It grows with how far behind he is and leaves with him: he comes forward again within a third of a second, and from the last quarter alone the head snapped down by 2 degrees more from one tick to the next.
 {const turn=(i:number)=>{const m=jab(Math.min(1,1-.03*i),.5);return (m.neck+m.head)*180/Math.PI};for(let i=0;i<30;i++)assert(Math.abs(turn(i+1)-2*turn(i)+turn(i-1))<1.1,`the head snaps ${i} ticks after he has begun to come forward`)}
+// On a horse: this rider hangs on the mouth and gets his balance back within a twentieth of a second. The head comes down slower than that.
+{const run=ridden({rider:'good',seed:2,site:5,tall:160,drops:11,horse:1,most:3520}),off=run.rec.events.filter(e=>e.type===3).at(-1)!,bodies=await skeleton(run,1),poll:number[]=[]
+ let hung=0;for(let i=20;i<100;i++){const j=bodies.at(off.tick+i,i/120);poll.push(j.poll.y);hung=Math.max(hung,-run.s[WEIGHT])}
+ const most=Math.max(...poll.slice(2).map((y,k)=>Math.abs(y-2*poll[k+1]+poll[k])));assert(hung>.9,'he no longer hangs there');assert(most<.010,`his head lets go of the hand by ${(1000*most).toFixed(1)} mm in one tick`)}
 console.log('A jump that came together is rounder over the top, opens behind and goes on with a long neck')

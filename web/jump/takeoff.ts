@@ -24,6 +24,13 @@ export const ebbs=(ready:number,time:number,to:number,from=0)=>ready>0?1-smooth(
 // In a short, quick last stride it begins earlier, or withers and head would be thrown up and stopped again within a tenth of a second.
 // Shares of a stride, rate: strides a second.
 const earlier=(rate:number)=>.25*Math.max(0,Math.min(1.2,rate-3.3))
+// To the second fence of a double the core tips him up ever faster, and at .131 it goes over into the slower turn of the flight within
+// one tick: his head was stopped by 11 mm there. He leans into it a little and lets go of it again in the air. Radians down in front.
+export const leans=(pitch:number,time:number)=>.005*smooth((pitch-.09)/.04)*(1-smooth(time/.12))
+// One more short, quick stride before the fence takes half the time of the others, and the core lets the trunk down as far in it as in a
+// long one: up again he was thrown by 25 cm within a tenth of a second. Metres of that which he keeps. height: of the trunk in the core.
+const hurries=(rate:number)=>smooth((rate-3)/1.2)
+export const crouches=(height:number,phase:number,rate:number)=>height<0?.4*height*height/(.06-height)*hurries(rate)*(1-smooth((phase-.55)/.35)):0
 export const rears=(ready:number,phase:number,time:number,rate=3)=>time<0?.128*last(phase,.58-earlier(rate))*smooth((ready-.35)/.55):.128*smooth((was(ready,time)-.35)/.55)*ebbs(ready,time,.19,.055)+.045*smooth(time/.075)*(1-smooth((time-.055)/.135))
 // The neck comes up while the forelegs throw up the forehand, and goes ahead again as soon as the hind legs push:
 // so it stays a hand's breadth over the line of his back, and he does not go off like a horse that rears. In radians, down.
@@ -49,9 +56,11 @@ export function settles(ready:number,ticks:number){
 // How much of the neck that he carries between two fences is there: none from the push until he has landed, for over a
 // fence he makes himself long, and all of it again when he canters on. landing: seconds since the forefeet touched.
 export const carries=(ready:number,phase:number,air:boolean,landing:number,time=Infinity)=>air?1-smooth(time/.19)-went(ready,time):(1-pushes(ready,phase))*smooth((landing-.12)/.5)
+// How much of the push is there in his neck. At eight metres a second he reaches with it, low and long, and for the jump he takes most of that back.
+export const ups=(ready:number,phase:number,air:boolean,time:number)=>air?went(ready,time):pushes(ready,phase)
 // Metres that the trunk is higher on top of that in a steep jump, close under the fence and out of a slow canter: the
 // more he stands up in front, the farther the croup would go down behind the saddle, and he would sit after all.
-export const keeps=(pitch:number,time:number)=>time<0?0:.07*smooth((pitch-.26)/.22)*smooth(time/.10)*(1-smooth((time-.17)/.20))
+export const keeps=(pitch:number,time:number)=>time<0?0:.14*smooth((pitch-.26)/.24)*smooth(time/.10)*(1-smooth((time-.17)/.20))
 // Radians that the neck gives way when it stands too steep against the ground for a jump: from 43 degrees on less and
 // less of it is let through, and 54 it never reaches. stands: the angle that it would have.
 const free=.88,room=.17
