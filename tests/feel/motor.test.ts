@@ -48,3 +48,9 @@ console.log('In the hands: '+felt.slice(3,6).map(b=>`foot ${b.limb} ${peak(b.t).
  assert.equal(seen.filter(q=>q[0]===1).length,1)
  s[190]=s[191]=0;const n=seen.length;for(let t=0;t<200;t+=8){now+=8;reins(0,p.reins(s),1)}assert.equal(seen.length,n)
 }
+{// Before a no the hand hears it: the count does not grow, the stride begins with a stutter, the rein goes light.
+ const near=(doubt:number)=>{const p=new Pulse();p.clear(33);s[St.Against]=0;s[St.Wavers]=doubt;s[St.Left]=1;s[190]=s[191]=.6;const of=(l:number)=>p.event({type:Happens.Step,limb:l,value:6,index:-1} as never,s,true)
+  const hind=of(0)!,stutter=Array.from({length:20},()=>p.step(s)).filter(f=>f?.kind==='hoof').length;return {hind:hind.much,stutter,lead:of(3)!.much,rein:p.reins(s)![0]}}
+ const sure=near(0),first=near(.36),no=near(1);assert.equal(sure.stutter,0);assert.equal(first.stutter,1);assert.equal(no.stutter,1)
+ assert.ok(no.lead<.4*sure.lead&&first.lead<sure.lead&&no.rein<.6*sure.rein&&no.hind<sure.hind);assert.deepEqual(near(.15),sure,'A small doubt is his own')
+}
