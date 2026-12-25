@@ -50,6 +50,8 @@ One rides by the beat, so the hoof comes with as little wait as the pictures all
 
 A horse that pulls is heard before he does what he wants. `strain` and `tense` in `web/sound/ear.ts` read what hangs on the reins and how near he is to a no. The straps creak as his neck goes down, once in every stride, and his breath gets short and hard. A soft hand is quiet, and both are gone a stride after it gives.
 
+A doubt cannot wait for the next stride: from the first thought of it to the refusal there is less than a second. So he says it at once, with one hard breath and the bit. When the canter is dying under the rider (`fading`), the drum under the hind foot goes, the three beats get flat and alike and the toes trail, and there is still time for the leg.
+
 `node tools/tests.mjs sound/saddle`
 
 ## With closed eyes

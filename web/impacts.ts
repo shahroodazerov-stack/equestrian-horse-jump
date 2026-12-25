@@ -12,7 +12,7 @@ import {Answers,biggest} from './sound/answers'
 import {smooth} from './sound/place'
 import {St,Happens as H} from '../content/ride-events'
 import {mix as shuffle} from './sound/takes'
-import {Beats,Ear,against,between,going,leap,strain,tense,together,told} from './sound/ear'
+import {Beats,Ear,against,between,fading,going,leap,strain,tense,together,told} from './sound/ear'
 import {bridge,road,spread} from './sound/surface'
 
 // The course of a lesson does not say that it stands on the sand at home.
@@ -428,11 +428,15 @@ export class Impacts{
    foot.level*=[1.12,.80,1.26][foot.beat-1]
    if(foot.beat===1&&!g.heavy)foot.deep=.5
   }
+  // Before he falls out of it the three beats get alike, flat and without a spring, and the toes trail behind. And
+  // who doubts the fence sucks back: there is no push under him any more.
+  const fades=fading(s),holds=Math.max(fades,tense(s)*(s[St.Wavers]>.1?1:0))
+  if(holds){foot.deep=(foot.deep??0)*(1-holds);if(foot.beat!==2)foot.level*=1-.38*fades;if(fore)foot.dull=.7*fades}
   if(!g.drive&&!g.heavy&&!g.rush)return
   foot.level*=10**((fore?3.2*g.heavy*(lead?1:.4)-1.8*g.drive:2.6*g.drive*(lead?.5:1)-3.8*g.heavy)/20)
-  if(fore)foot.dull=g.heavy*(lead?1:.45)
+  if(fore)foot.dull=Math.max(foot.dull??0,g.heavy*(lead?1:.45))
   // Before a fence the push grows stride by stride.
-  else foot.deep=clamp((foot.beat===1?.3*smooth(.5,.1,g.heavy):0)+g.drive*(lead?.4:.8)+.35*asked+(!lead&&s[St.Left]>=0&&s[St.Left]<3.4?.2*g.drive:0))
+  else foot.deep=clamp((foot.beat===1?.3*smooth(.5,.1,g.heavy):0)+g.drive*(lead?.4:.8)+.35*asked+(!lead&&s[St.Left]>=0&&s[St.Left]<3.4?.2*g.drive:0))*(1-holds)
   foot.hard=g.rush;foot.rate*=1-(fore?.05*g.heavy:.03*g.drive)+.05*g.rush
  }
  // How far he is out in the open, see openness().
@@ -501,6 +505,7 @@ export class Impacts{
    if(a.kind==='lift')this.say('leather','lift',s,strength.lift,Math.min(1,a.at+.7*this.lesson)*(1-.6*going(s).rush))
    else if(a.kind==='leg'){this.beats.hear(a.good??0);this.say('leather','leg',s,c.mode===2?strength.leg.map(v=>v*(1-.45*this.open)):strength.leg,a.at,0,{good:a.good})}
    else if(a.kind==='rein')this.say('leather','rein',s,strength.rein,a.at,a.side)
+   else if(a.kind==='doubt'){this.nose(s,.07,{how:'huff'});this.lastBreath=s[0];this.say('leather','caught',s,strength.caught,.35)}
    else if(a.kind==='ease'){if(s[0]-this.blew>600)this.nose(s,.03,{how:'blow'});this.blew=s[0];this.after=this.after.filter(x=>x.how!=='blow')}
    else this.say('breath','huff',s,strength.look,a.at)
   }
@@ -525,7 +530,7 @@ export class Impacts{
     const turf=c.mode===0||c.mode===3?1:mix
     const low=!e.impression?.landing&&(s[6]===1||s[6]===2)
     const brush=low?clamp((force-.09)*32)*(1-force)*(sand?.35:.75*turf):0
-    this.add('scuff',s,e.u,e.v,(force+brush)*(sand?.059:.031)*(told(s)&&s[6]===3&&s[19]<0?.5:1),i,sand?.78:1.08,!sand&&turf===1)
+    this.add('scuff',s,e.u,e.v,(force+brush)*(sand?.059:.031)*(told(s)&&s[6]===3&&s[19]<0?.5+.7*fading(s):1),i,sand?.78:1.08,!sand&&turf===1)
     if(!sand&&mix>0&&mix<1)this.hits[this.hits.length-1].grassMix=mix
    }
   }
