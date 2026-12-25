@@ -633,7 +633,7 @@ void launch(int i,float off,float align,float will,int why){
   // He knows the usual jump well and judges the unusual one only in part.
   const float plain=needs(a,i,s.dist-off,align,air),real=needs(a,i,s.dist,align,air);
   // Far below his limit he has the time and the power to improvise.
-  const float read=mix(tune.readLow,tune.readHigh,w.t.scope)+tune.readOwn*his,spare=ease(1.f,.74f,plain/max(.1f,can));
+  const float read=mix(tune.readLow,tune.readHigh,w.t.scope)+(1-mix(tune.readLow,tune.readHigh,w.t.scope))*tune.readOwn*his,spare=ease(1.f,.74f,plain/max(.1f,can));
   need=max(least,plain+(read+(1-read)*tune.readSpare*spare)*(real-plain));
   a.up=softmin(need,can,.3f);
   // A careful horse finds a little more when the rider got it wrong. Not twice.
@@ -1464,7 +1464,8 @@ bool turns(){return input.assist>=24;} // his turns are ridden for him
 bool carries(){return s.air<0&&s.down<=0&&w.duck==0&&!w.sour&&!w.backing&&s.gait>0&&!(w.again&&s.dist<4)&&w.slow>1.5f;}
 // Where a hind foot is in its stride: 0 as it leaves the ground.
 float gone(int i){const horse::Horse&b=w.body;float x=b.phase-horse::lands(b,2*i)-horse::stays(b);x-=floorf(x);return x>.6f?x-1:x;}
-float opens(int i){return w.body.gait<3?.8f:1-ease(.105f,.255f,fabsf(gone(i)-.095f));}
+// The leg is heard while both hind feet are on their way, from the third beat on: who presses when he feels it is in time.
+float opens(int i){return w.body.gait<3?.8f:1-ease(.13f,.28f,fabsf(gone(i)-.155f));}
 // What a stride costs at this speed, in the measure of `work`.
 float costs(float v){return horse::costs(w.body,{s.grip,0,w.deep,0},v);}
 constexpr float ford=.45f; // metres of water over the ground of a hollow and of a ditch behind a fence
@@ -1473,7 +1474,7 @@ constexpr float ford=.45f; // metres of water over the ground of a hollow and of
 void pressing(horse::Aids&a){
  // Beside the leg that the help gives, his own is only a word more: what it adds is power (carry()).
  const bool aided=helps(0)&&s.mode!=2;
- const float strong=(aided?60.f:300.f)*(1-.14f*settings[33])*(1+.16f*settings[34])*firm()*(1-.65f*w.dull);
+ const float strong=(aided?60.f:250.f)*(1-.14f*settings[33])*(1+.16f*settings[34])*firm()*(1-.65f*w.dull);
  for(int i=0;i<2;i++){
   const float l=clamp(input.leg[i]);
   if(l>0&&w.press[i]<=0&&(i==0||w.press[0]<=0||w.press[0]>.12f))w.met=w.given=w.said=0;
@@ -1874,10 +1875,14 @@ void canter(const Gate*g,float runway,float align){
   const float within=g->part>=2&&w.jumped+w.strides<4?tune.eyeWithin*(.7f+.6f*w.t.scope):0;
   // A horse in balance, who is not held and trusts the hand, looks for his own stride. One who is run off his feet does not.
   // At a gallop he has longer strides to play with, and if his head is left alone he plays with them.
-  const float own=max(within,w.carried?(s.mode==2?tune.eyeGallop*ease(.38f,.68f,s.balance):tune.eyeOwn*ease(.60f,.88f,s.balance))*(1-min(1.f,s.against))*(.5f+.5f*s.trust)*(1-.6f*w.dull):0);
+  const float own=max(within,w.carried?(s.mode==2?tune.eyeGallop*ease(.38f,.68f,s.balance):(helps(1)?tune.eyeOwn:tune.eyeReins)*ease(.60f,.88f,s.balance))*(1-min(1.f,s.against))*(.5f+.5f*s.trust)*(1-.6f*w.dull):0);
   // The help with the distance sees well, not perfectly.
   const float aim=eyeLevel()==2?tune.eyeError*(2*chance(g-gates,1)-1):0;
-  if(a.k>0&&s.left<7)adjust=-clamp((s.miss-aim)/((a.k-.1f)*w.full),-max(most,own),max(most,own));
+  if(a.k>0&&s.left<7){
+   // What a horse on his rider's own reins finds comes on top of what the help does.
+   const float share=helps(1)||s.mode==2?max(most,own):most+own;
+   adjust=-clamp((s.miss-aim)/((a.k-.1f)*w.full),-share,share);
+  }
  }
  w.tempo=follow(w.tempo,adjust,tune.eyeSoon);s.tempo=w.tempo;s.rate*=1+w.tempo;
  w.full=s.rate?(w.carried?w.pace:s.speed)/s.rate:0;
