@@ -17,10 +17,12 @@
  .home.home{padding:3vh var(--edge) 2vh;align-items:stretch}
  .modes{align-content:end}
  .pair{display:none}
- .modes button{height:3rem;font-size:min(1.9rem,7.4vw)}
+ .modes button{height:3rem;font-size:min(1.9rem,6.6vw)}
  .modes .less{height:2.1rem;font-size:1.05rem}
  .home .bar{flex-wrap:wrap}
- #fact{font-size:1.2rem}
+ /* The words have a row of their own with room for two lines. Otherwise the menu moves while a finger
+    is on it, and the press falls beside the line that it began on. */
+ #fact{flex:0 0 100%;display:flex;align-items:flex-end;min-height:2.2em;font-size:1.2rem}
 }
 @media (max-height:590px) and (min-aspect-ratio:11/10){
  .home{padding:4vh var(--edge) 2.6vh}
