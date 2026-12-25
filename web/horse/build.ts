@@ -118,9 +118,9 @@ export function buildOf(h:Pick<HorseRecord,'shape'|'genes'|'id'|'age'|'health'|'
 }
 // No number of his own: trunk and legs are the sculpture as it is.
 export const plainBody=(b:Readonly<Build>):boolean=>b===standard||(Object.values(b) as number[]).every(v=>v===0)
-// Whether this body leaves a geometry as it is: no number, and no part of it on the head.
+// Whether this body leaves a geometry as it is: no number, and no part of it on the head or the upper neck.
 const heads_=new WeakMap<T.BufferGeometry,boolean>()
-function onHead(g:T.BufferGeometry){let on=heads_.get(g);if(on===undefined){const p=g.attributes.position;on=false;for(let i=0;i<p.count&&!on;i++)on=p.getX(i)+.35*(p.getY(i)-1.75)>1&&p.getY(i)>1;heads_.set(g,on)}return on}
+function onHead(g:T.BufferGeometry){let on=heads_.get(g);if(on===undefined){const p=g.attributes.position;on=false;for(let i=0;i<p.count&&!on;i++)on=p.getX(i)+.35*(p.getY(i)-1.75)>1&&p.getY(i)>1||p.getX(i)>.60&&p.getY(i)>1.5;heads_.set(g,on)}return on}
 
 const S=(x:number,a:number,b:number)=>{let t=(x-a)/(b-a);t=t<0?0:t>1?1:t;return t*t*(3-2*t)}
 const G=(x:number,m:number,w:number)=>{const t=(x-m)/w;return t*t>18?0:Math.exp(-t*t)}
@@ -175,7 +175,8 @@ function skull(b:Readonly<Build>,X:number,Y:number,Z:number,side:number,face:num
   dz+=w*out
  }
  if(root>0){
-  dy-=.007*b.apart*root;let out=.0165*b.apart*root
+  // Seen from the saddle they are rooted nearly a neck's breadth apart. The sculpture had them a finger closer.
+  dy-=.007*b.apart*root;let out=(.0165*b.apart+.0110)*root
   if(ear>0){
    const long=.30*b.ear*u*ear,wide=.32*b.shell*ear*S(u,.015,.085),tip=.026*b.tips*S(u,.045,.17)**2*ear-.006*b.tips*G(u,.06,.035)*ear
    dx+=long*A[0]+wide*(v*O[0]+i*I[0])+tip*I[0];dy+=long*A[1]+wide*(v*O[1]+i*I[1])+tip*I[1];out+=long*A[2]+wide*(v*O[2]+i*I[2])+tip*I[2]
@@ -185,6 +186,7 @@ function skull(b:Readonly<Build>,X:number,Y:number,Z:number,side:number,face:num
  // Before all of that the head of living horses. Round the eye its bend is one push, so the lids lie as they did; the ear goes along with its root.
  const near=1-S(er,.036,.052);mean(X-near*ex-root*rx,Y-near*ey-root*ry,side-near*ez-root*rz,M);F[0]=(dx+M[0])*face;F[1]=(dy+M[1])*face;F[2]=(dz+w*M[2])*face
 }
+const waist=.13
 // Moves one point. Neck and head first, in frames of their own, then the trunk, then
 // the legs. All parts read the place in the standing horse, so their order is no matter.
 export function displace(b:Readonly<Build>,x:number,y:number,z:number,out:number[]|Float64Array){
@@ -199,6 +201,8 @@ export function displace(b:Readonly<Build>,x:number,y:number,z:number,out:number
    const under=h<0?.22*Math.tanh(h/.22)*S(s,.05,.45):.30*h,rise=(1-face)*S(x,.42,.70)
    dz+=.24*b.neck*on*z;const up=.22*b.neck*on*under+(.034*b.crest*G(s,.56,.34)*S(h,.03,.19)+.012*b.topline*G(s,.22,.18)*S(h,.05,.2))*rise
    const base=.028*b.work*G(s,.24,.24)*S(h,.03,.19)*rise
+   // From the saddle he had a waist behind the jaw: 14 cm where a living neck has 16 to 18. The crest stays an edge.
+   dz+=waist*z*G(s,.77,.19)*(1-S(h,.115,.190))*on
    dx-=q2*(up+base);dy+=q2*(up+base);dz+=.30*b.crest*z*G(s,.56,.32)*S(h,.06,.17)*rise+.20*b.work*z*G(s,.26,.26)*S(h,-.02,.14)*rise
   }
   // Behind the ears and under the throat, where the head is set on.

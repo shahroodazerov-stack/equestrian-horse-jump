@@ -55,6 +55,7 @@ export type Effort={
  push:number;size:number    // seconds of push, and how big the jump is: 1 at 1.60 m
  ready:number               // gathered for the take-off, 0 to 1
  grade:number;brake:number  // slope of the ground, up is above nought, and how much he is held back
+ rein?:readonly [number,number] // contact of the left and the right rein: .5 soft, 1 hard. He leans on it with that side of his neck
  turn:number;held:number    // radians a second to the right, and radians the neck is held above its habit
 }
 // The foot of one side at every gait. For .12 s after a change of lead the muscle goes over
@@ -98,12 +99,15 @@ function work(out:Float32Array,e:Effort){
   const under=jumps?smooth((-.13-u-late)/.12)*(1-smooth((-u-late-.32)/.25)):0
   // On the inside of a turn neck and loin are short and hold it there.
   const inside=clip(sign*e.turn*1.2)*clip(e.speed/3)
+  const turn_=.07*(e.lead*sign>0?1:-1)*(2*over-1),hold=smooth((clip((e.rein?.[side]??.5)-.5)-.04)/.34)
   // The waves of the stride, which stand still in the air, and what the jump asks for.
   const wave=[
    drive*forward,
    drive*triceps*(1+1.6*down)*pull,
    drive*.90*breast,
-   canter*(.30+.45*drive)*burst(p,.37,.57,.80)+trot*.26*twice(p,.02,.18,.40)+walk*.22*twice(p,.10,.27,.45),
+   // One after the other: the side of the leading foreleg, which stands last and has the neck to catch, comes .14 of a stride later.
+   // Both at once, as the wires say of the mean of many horses, was one swell across the whole crest for whoever sits behind it.
+   canter*(.36+.50*drive)*burst(p,.37+turn_,.57+turn_,.80+turn_)+trot*.26*twice(p,.02,.18,.40)+walk*.22*twice(p,.10,.27,.45),
    (canter*(.35+.65*drive)*burst(p,-.22,-.02,.24)+trot*.34*twice(p,.10,.28,.46)+walk*.20*twice(p,.08,.24,.45))*(1+.35*near)+.8*up*moving,
    (drive*1.05*(1+2.2*up)*pull+.30*near)*croup,
    drive*.95*thigh*(1+1.2*up+1.2*down)*pull,
@@ -111,7 +115,7 @@ function work(out:Float32Array,e:Effort){
   ],jump=[
    .55*fold+.35*open,.95*lands+.35*open,.70*lands,.85*held,.45*near+.90*shove+.40*open,
    .22*near+shove+.45*under,.28*near+.85*shove+.45*under+.18*fold,.12*near+.95*shove+.28*open+.35*under
-  ],stance=[0,0,.20*inside*moving,1.7*Math.max(0,e.held)+.28*inside*moving,.12*inside*moving,0,0,0]
+  ],stance=[0,0,.20*inside*moving,1.7*Math.max(0,e.held)+.28*inside*moving+.42*hold,.12*inside*moving,0,0,0]
   for(let i=0;i<wave.length;i++){
    const x=tone[i]*rest+on*(moving*between*even[i]+wave[i])+jump[i]+stance[i]
    // The last tenth is hard to reach.

@@ -102,7 +102,8 @@ function lay(horse:T.SkinnedMesh,style:ManeStyle,front:boolean,grown:number,{oth
   }
   {
    way.set(.02,top(x+.01)-top(x-.01),0).normalize()
-   p.set(x,top(x)+.012,left*(r()-.55)*(kind===2||kind===3?.022:.018))
+   // They grow on both sides of the crest, three fingers wide: from the saddle the left ones were missing and one saw grey skin.
+   p.set(x,top(x)+.012,left*(kind===2||kind===3?(r()-.55)*.022:(r()-.62)*.032))
    d.set(0,.55,left*(1+.5*r())).addScaledVector(way,-.32*r());down.set(-.16+(r()-.5)*(style==='long'?.30:.22)+.05*Math.sin(x*37),-1,.05);const drawn=r()
    // Shorter towards both ends, and never cut level.
    const e=Math.sin(Math.PI*clip(.04+.92*at))**.45
@@ -121,7 +122,7 @@ function lay(horse:T.SkinnedMesh,style:ManeStyle,front:boolean,grown:number,{oth
   const first_=near(p.x,p.y,p.z);q.fromBufferAttribute(P,first_);nor.fromBufferAttribute(N,first_);p.addScaledVector(nor,-nor.dot(p.clone().sub(q))-.0015)
   d.normalize();down.normalize()
   // Side by side without a gap where they grow, and from there on one lock broad and the next a few hairs.
-  const wave=r()*6.3,curl=(r()-.5)*.16,flat=.0025+.011*layer,own_=kind===3||kind===2?1:.58+1.08*((i*.7548777)%1)**1.6
+  const wave=r()*6.3,curl=(r()-.5)*.16,flat=style==='hogged'?.0025+.011*layer:.0035+.015*layer,own_=kind===3||kind===2?1:.58+1.08*((i*.7548777)%1)**1.6
   for(let j=0;j<=n;j++){
    const f=j/n
    if(j){

@@ -19,7 +19,8 @@ export const lobes:readonly Lobe[]=[
  ['triceps',.630,.890,.130,.044,88,3.5,.5,0,1],
  ['breast',.785,1.155,.130,.098,76,11,1,-.15,.6],
  // splenius along the upper half of the neck
- ['neck',.795,1.725,.280,.092,43,8,0,.15,1],
+ // From the saddle one looks down on it: there it is a long swell left and right of the crest.
+ ['neck',.790,1.755,.285,.085,42,11,0,.25,1],
  ['loin',-.450,1.520,.150,.080,4,8,0,.8,.8],
  ['croup',-.690,1.435,.215,.140,-42,12,-.1,.45,1],
  // from the hip down to the knee-cap, and the front of the gaskin

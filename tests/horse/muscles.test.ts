@@ -19,7 +19,10 @@ near(peak(stride({},at('triceps',false))),.235+.15,.05,'triceps of the trailing 
 near(peak(stride({},at('triceps',true))),.48+.15,.05,'triceps of the leading foreleg')
 near(peak(stride({},at('croup',false))),.15,.04,'gluteus of the trailing hind leg')
 near(peak(stride({},at('ham',true))),.235+.165,.05,'biceps of the leading hind leg')
-near(peak(stride({},at('neck',true))),.57,.03,'splenius')
+// The wires give the mean of both sides. Ridden, one side follows the other (slice 22): from the saddle one sees them work in turn.
+{const l=stride({},at('neck',false)),r=stride({},at('neck',true));near(peak(l.map((v,i)=>v+r[i])),.57,.03,'splenius');near(peak(r),.64,.02,'splenius beside the leading leg');near(peak(l),.50,.02,'splenius of the other side')
+ // And a hard rein tightens the side it lies on, a soft one neither.
+ const hard=now({rein:[.5,1]}),soft=now({rein:[.5,.5]}),none=now({});assert(hard[at('neck',true)]>soft[at('neck',true)]+.2&&hard[at('neck',false)]===soft[at('neck',false)]&&soft[at('neck',true)]===none[at('neck',true)])}
 for(const g of groups)for(const p of [.1,.3,.55,.8])assert(Math.abs(now({phase:p})[at(g,false)]-now({phase:p,lead:-1})[at(g,true)])<1e-6,g+' does not mirror')
 // More with speed, uphill, in the push; less than half of it in the air.
 assert(wide(stride({speed:12},at('ham',true)))>1.1*wide(stride({speed:7},at('ham',true))))
