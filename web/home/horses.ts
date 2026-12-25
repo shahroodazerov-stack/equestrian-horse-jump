@@ -13,6 +13,7 @@ import {nowAtHome,type Stabled} from './light'
 import {barn} from './plan'
 let model:T.Object3D|undefined,going:Promise<void>|undefined
 export const loadDoorHorses=()=>going??=(typeof document==='undefined'?Promise.resolve():new GLTFLoader().loadAsync('./horse/body-lite.glb').then(q=>{model=q.scene})).catch(()=>{going=undefined})
+export const lightHorse=()=>model
 // Without a career the six of the single rides live here, and one of them is out.
 export function stabled():(Stabled|undefined)[]{
  const {horses,out=0}=nowAtHome(),all:Stabled[]=horses.length?horses:Array.from({length:6},(_,i)=>{const look=horseOf(wardrobe(),i);return {look:{...look,mane:'long',bonnet:'none'},body:builds[i%builds.length],name:look.name} as Stabled})
