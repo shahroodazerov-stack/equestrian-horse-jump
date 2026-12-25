@@ -257,7 +257,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    const under=apply(V(SEAT[0],SEAT[1],0),spine),bends=Math.sign(i),twice=Math.max(0,bends*Math.atan2(under.z,under.y)-.66*Math.atan(.36*l)),less_=l>1e-4?Math.tanh(10*twice/l):0
    does.sway+=(.150-.090*less_)*i;does.across+=(.030-.015*less_)*i;does.turn+=.110*i;does.elbow[inner]+=.050*l;does.shoulders[1]-=.012*l
    const g=goes[who]*shape.room,n=sunk(since)*(1-(air?ramp(arc,0,.2):0));does.lift+=.055*g
-   for(const j of [0,1]){does.elbow[j]+=.044*g-.026*shape.waits+.030*n;does.hand[j][0]+=.05*n-.055*shape.waits-.012*(1-shape.room)}
+   for(const j of [0,1]){does.elbow[j]+=.044*g-.026*shape.waits+.030*n;does.hand[j][0]+=.05*n-.080*shape.waits-.012*(1-shape.room);does.hand[j][1]-=.022*shape.waits}
    does.pelvis+=.10*n;does.chest+=.31*n;does.head-=.26*n;does.shoulders[1]+=.018*n
    const up_=stays(since)*(1-(air?ramp(arc,0,.2):0)),heel=heels(since,air?arc:undefined)
    does.pelvis+=.12*up_;does.chest+=.40*up_;does.head+=.05*up_;does.sole+=.24*heel

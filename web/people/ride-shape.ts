@@ -70,7 +70,7 @@ export function waveOf(phase:number,stands:number,room:number,waits:number,who:n
   // chest a tenth of a second later: between them the back bends at the belt, and it is that what one sees from the side.
   chest:r*.150*k*cos(phase-5.55)+w*.045*k*late,pelvis:w*.055*k*top,
   // The back gives a little and the neck too, and the helmet comes last.
-  back:r*.014*k*late,neck:r*.003*k*late,
+  back:r*.014*k*late,neck:r*.005*(.4+.6*k)*late,
   // The chin goes on when the shoulders have stopped.
   head:-(.020*r+.034*w)*k*cos(phase-6.2)
  }
