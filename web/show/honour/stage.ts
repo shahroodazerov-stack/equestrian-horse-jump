@@ -320,8 +320,6 @@ function advance(w:Show,step:number){
  if(q&&w.at>=q.at){w.called++;billed(w,q.who);if(!held&&aloud())void announcer.say(q.call,q.told)}
  if(r&&w.at>=r.until-.7){w.clapped++;const {place,team}=w.honour.in[r.who];app.audio.farewell({clean:true,faults:0,lead:place===1,home:team===w.honour.nation||r.who===w.honour.mine,next:true})}
  if(w.cut!==was){plate(w);turned(w);if(cut(w).shot===lap(w)&&!ridden(w.cuts))app.audio.farewell({clean:true,faults:0,lead:true,home:w.honour.in[0].team===w.honour.nation})}
- // From here on the stand claps in time, to the end. The hands that are seen do the same.
- if(!ridden(w.cuts)&&w.at>=lapClap.from&&w.at-step<lapClap.from){const left=w.cuts.reduce((n,c)=>n+c.long,0)-w.at;if(left>2)app.audio.inTime(w.course,lapClap.beat,Math.floor(left/lapClap.beat),w.ones.length)}
  if(!lapping(cut(w).shot)){w.carry=0;return true}
  // Its last bar follows when they leave the ring.
  if(ridden(w.cuts)&&w.at>lasts(w.cuts)-1.9){w.music?.();w.music=undefined}
