@@ -8,7 +8,7 @@ import type {Loose} from '../loose'
 import type {Hit} from './touch'
 
 const many=14,long=18,half=many/2,{exp,min,max}=Math
-type Taught={a:T.Vector4[],b:T.Vector4[],all:T.Vector4,trail:T.Vector4[],way:T.Vector4[],dent:T.Vector4[],shiver:T.Vector4,since:{value:number},press:T.Vector4,wood:T.Vector4,drag:T.Vector3}
+type Taught={a:T.Vector4[],b:T.Vector4[],all:T.Vector4,trail:T.Vector4[],way:T.Vector4[],dent:T.Vector4[],shiver:T.Vector4,since:{value:number},press:T.Vector4,wood:T.Vector4,drag:T.Vector3,tips:T.Vector4[]}
 const taught=new WeakMap<T.Material,Taught>()
 // A horse has a muscle in his skin, and with it he shakes off a fly. It pulls a patch of skin as
 // big as a hand forward and up, in upright folds two fingers apart that are never quite the same, and
@@ -53,20 +53,23 @@ const pressing=`uniform vec4 press_,wood_;uniform vec3 drag_;
 const four=(n:number)=>Array.from({length:n},()=>new T.Vector4())
 function teach(m:Loose['material']):Taught{
  const known=taught.get(m);if(known)return known
- const own:Taught={a:four(many),b:four(many),all:new T.Vector4(0,0,0,-1),trail:four(long),way:four(long),dent:four(2),shiver:new T.Vector4(),since:{value:9},press:new T.Vector4(),wood:new T.Vector4(.6,-.8,0,.095),drag:new T.Vector3()}
+ const own:Taught={a:four(many),b:four(many),all:new T.Vector4(0,0,0,-1),trail:four(long),way:four(long),dent:four(2),shiver:new T.Vector4(),since:{value:9},press:new T.Vector4(),wood:new T.Vector4(.6,-.8,0,.095),drag:new T.Vector3(),tips:four(5)}
  const before=m.onBeforeCompile.bind(m),key=m.customProgramCacheKey.bind(m)
  m.onBeforeCompile=(s,r)=>{
-  before(s,r);Object.assign(s.uniforms,{nearA_:{value:own.a},nearB_:{value:own.b},nearAll_:{value:own.all},trail_:{value:own.trail},trailWay_:{value:own.way},dent_:{value:own.dent},jerkAt_:{value:own.shiver},since_:own.since,press_:{value:own.press},wood_:{value:own.wood},drag_:{value:own.drag}})
+  before(s,r);Object.assign(s.uniforms,{nearA_:{value:own.a},nearB_:{value:own.b},nearAll_:{value:own.all},trail_:{value:own.trail},trailWay_:{value:own.way},dent_:{value:own.dent},jerkAt_:{value:own.shiver},since_:own.since,press_:{value:own.press},wood_:{value:own.wood},drag_:{value:own.drag},tips_:{value:own.tips}})
   s.vertexShader='uniform vec4 dent_[2];varying vec3 feltAt;\n'+shiver+pressing+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
    feltAt=position;for(int i=0;i<2;i++)if(dent_[i].w>0.){vec3 d_=position-dent_[i].xyz;float q_=length(d_);transformed-=normal*dent_[i].w*(exp(-q_*q_/.0021)-.42*exp(-pow((q_-.078)/.030,2.)));}
    transformed+=normal*sunk_(position);{vec3 d_=position-press_.xyz;transformed+=drag_*exp(-dot(d_,d_)/.0072);}
    if(jerkAt_.w>.001){vec4 j_=jerk_(position);transformed+=normal*j_.x*.8+vec3(j_.y,.4*abs(j_.y),0.);}`)
-  s.fragmentShader=`uniform vec4 nearA_[${many}],nearB_[${many}],nearAll_,trail_[${long}],trailWay_[${long}];varying vec3 feltAt;float laidOver_,against_;vec3 laidWay_;
+  s.fragmentShader=`uniform vec4 nearA_[${many}],nearB_[${many}],nearAll_,trail_[${long}],trailWay_[${long}],tips_[5];varying vec3 feltAt;float laidOver_,against_;vec3 laidWay_;
    float fh_(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
    float fn_(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(fh_(i),fh_(i+vec3(1,0,0)),f.x),mix(fh_(i+vec3(0,1,0)),fh_(i+vec3(1,1,0)),f.x),f.y),mix(mix(fh_(i+vec3(0,0,1)),fh_(i+vec3(1,0,1)),f.x),mix(fh_(i+vec3(0,1,1)),fh_(i+vec3(1,1,1)),f.x),f.y),f.z);}
   `+shiver+pressing+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
    // Where the skin is folded less light gets in, and on the back of a fold there is more of it.
    float sunkBy_=sunk_(feltAt);diffuseColor.rgb*=clamp(1.+38.*sunkBy_,.62,1.10);
+   // Each finger tip makes a small hollow of its own: the skin goes in under it by two millimetres and comes up round it, and close
+   // beside it, where hair and finger meet, it is dark.
+   for(int i=0;i<5;i++)if(tips_[i].w>.01){vec3 d_=feltAt-tips_[i].xyz;float q_=dot(d_,d_);if(q_>.0020)continue;float r_=sqrt(q_),e_=(r_-.0215)/.0065;sunkBy_+=tips_[i].w*(-.0024*exp(-q_/.00015)+.0008*exp(-e_*e_));diffuseColor.rgb*=1.-.46*tips_[i].w*smoothstep(.0170,.0075,r_);}
    vec4 jerked_=vec4(0.);if(jerkAt_.w>.001){jerked_=jerk_(feltAt);diffuseColor.rgb*=1.-jerked_.z;}
    laidOver_=0.;against_=0.;laidWay_=vec3(0.);
    for(int i=0;i<${long};i++)if(trail_[i].w>.01){
@@ -112,17 +115,17 @@ function teach(m:Loose['material']):Taught{
  }
  m.customProgramCacheKey=()=>key()+'-felt';m.needsUpdate=true;taught.set(m,own);return own
 }
-export type Lies={at:T.Vector3,to:T.Vector3,out:T.Vector3,elbow:T.Vector3,side:1|-1,press:number,what:'flat'|'wrap'|'brush'|'body'|'fist',hit?:Hit}
+export type Lies={at:T.Vector3,to:T.Vector3,out:T.Vector3,elbow:T.Vector3,side:1|-1,press:number,what:'flat'|'wrap'|'brush'|'body'|'fist',hit?:Hit,tips?:{rest:T.Vector3,at:T.Vector3,on:number}[]}
 export type Contact=ReturnType<typeof contact>
 export function contact(l:Loose){
- const own=teach(l.material),x=V(),p=V(),q=V(),was=[V(),V()],known=[false,false],lies=[0,0],gone=V(),last=V(),prior=V(),pull=V(),runs=V(),d_=V();let next=0,had=false,on=false,much=0
- for(const v of [...own.a,...own.b,...own.trail,...own.dent])v.set(0,0,0,0);own.shiver.w=0;own.all.w=-1;own.press.set(0,0,0,0);own.drag.set(0,0,0)
+ const own=teach(l.material),x=V(),p=V(),q=V(),was=[V(),V()],known=[false,false],lies=[0,0],gone=V(),last=V(),prior=V(),pull=V(),runs=V(),d_=V();let next=0,had=false,on=false,much=0,single=false
+ for(const v of [...own.a,...own.b,...own.trail,...own.dent,...own.tips])v.set(0,0,0,0);own.shiver.w=0;own.all.w=-1;own.press.set(0,0,0,0);own.drag.set(0,0,0)
  const put=(i:number,from:T.Vector3,to:T.Vector3,r:number,k:number)=>{own.a[i].set(from.x,from.y,from.z,k>.01?r:0);own.b[i].set(to.x,to.y,to.z,k)}
  return {
   // One of the two hands, or nothing where none lies.
   lay(n:0|1,o?:Lies){
    const base=n*half
-   if(!o){for(let i=0;i<half;i++)own.a[base+i].w=0;own.dent[n].w=0;known[n]=false;lies[n]=0;if(!n)on=false;return}
+   if(!o){for(let i=0;i<half;i++)own.a[base+i].w=0;own.dent[n].w=0;if(n)for(const t of own.tips)t.w=0;known[n]=false;lies[n]=0;if(!n)on=false;return}
    const {at,to,out,side}=o,k=clip(.35+.65*o.press);x.crossVectors(out,to).multiplyScalar(side);lies[n]=1
    const point=(v:T.Vector3,a:number,b:number,c:number)=>v.copy(at).addScaledVector(to,a).addScaledVector(x,b).addScaledVector(out,c)
    if(o.what==='brush'||o.what==='body'){
@@ -133,6 +136,9 @@ export function contact(l:Loose){
     put(base,point(p,-.045,-.012,.017),point(q,.030,-.004,.017),.026,k);put(base+1,point(p,-.040,.020,.015),point(q,.018,.014,.017),.022,k*.9)
     for(let i=0;i<3;i++){const b=.022-.021*i;put(base+2+i,point(p,.036,b*.9,.010),point(q,far-.010*(i===2?1.6:0),b*1.5,.0085),.0095,k*.95)}
     put(base+5,point(p,-.012,.036,.012),point(q,.042,.062,.010),.0105,k*.9)
+    // Where the fingers are known the dark goes along them, from the knuckle to the pad, and not where a hand of wax would have them.
+    if(o.tips)for(let i=0;i<5;i++){const t=o.tips[i];if(i<4&&i>0)put(base+1+i,point(p,.030,.022-.021*(i-1),.012),q.copy(t.at),.0092,k*.95);else if(!i)put(base+5,point(p,-.012,.036,.012),q.copy(t.at),.0100,k*.9);else put(base+1,point(p,.024,-.036,.014),q.copy(t.at),.0088,k*.95)}
+    if(n)for(let i=0;i<5;i++){const t=o.tips?.[i];if(t)own.tips[i].set(t.rest.x,t.rest.y,t.rest.z,max(0,t.on));else own.tips[i].w=0}
    }
    put(base+6,point(p,-.09,0,.03),o.elbow,.036,k*.7)
    if(o.hit&&o.what!=='fist'){
@@ -154,9 +160,10 @@ export function contact(l:Loose){
   grain(x:number,y:number,long=.095){own.wood.set(x,y,0,long)},
   // How far the skin has come along with the brush, in metres.
   get drag(){return own.drag},
-  shiver(p:T.Vector3,much=1){if(own.since.value<lasts)return;own.shiver.set(p.x,p.y,p.z,much);own.since.value=0},
+  // `once`: one pull and no second one after it.
+  shiver(p:T.Vector3,much=1,once=false){if(own.since.value<lasts)return;single=once;own.shiver.set(p.x,p.y,p.z,much);own.since.value=0},
   step(dt:number){
-   own.since.value=min(9,own.since.value+dt);if(own.since.value>=lasts)own.shiver.w=0;for(const t of own.trail)t.w*=exp(-dt/6.5)
+   own.since.value=min(9,own.since.value+dt);if(single&&own.since.value>.68&&own.since.value<lasts&&own.shiver.w>0)own.shiver.w*=exp(-dt*14);if(own.since.value>=lasts)own.shiver.w=0;for(const t of own.trail)t.w*=exp(-dt/6.5)
    // The skin is tight after a centimetre and a bit. Then the bristles slide over it. It runs back like something that hangs on rubber.
    if(!on)much=0;pull.clampLength(0,.013).multiplyScalar(exp(-dt*(on?2.6:16)));own.press.w+=(.0095*much-own.press.w)*(1-exp(-dt*(much?16:9)))
    for(let k=max(1,Math.ceil(dt*120)),h=dt/k;k>0;k--){runs.addScaledVector(d_.subVectors(pull,own.drag),h*900).multiplyScalar(exp(-h*20));own.drag.addScaledVector(runs,h)}
@@ -165,6 +172,6 @@ export function contact(l:Loose){
    p.set(0,0,0);let n=0;for(let k=0;k<2;k++)if(lies[k]){p.add(q.set(own.a[k*half].x,own.a[k*half].y,own.a[k*half].z));n++}
    p.divideScalar(n);own.all.set(p.x,p.y,p.z,.55)
   },
-  dispose(){for(const v of [...own.a,...own.trail,...own.dent])v.w=0;own.all.w=-1;own.shiver.w=own.press.w=0;own.drag.set(0,0,0)}
+  dispose(){for(const v of [...own.a,...own.trail,...own.dent,...own.tips])v.w=0;own.all.w=-1;own.shiver.w=own.press.w=0;own.drag.set(0,0,0)}
  }
 }
