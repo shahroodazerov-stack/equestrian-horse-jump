@@ -33,6 +33,7 @@ import {kickUp} from './kick-up'
 import {dressFences} from './fence-dress'
 import {skylights,sunbeams} from './sunbeams'
 import {stones} from './nature/stones'
+import {driftOf} from './nature/drifts'
 import {haze} from './nature/haze'
 import {wayside} from './nature/wayside'
 import type {Impression} from './footing'
@@ -45,6 +46,10 @@ import {growRooms,inRoom,narrow,shaftsOf,sown} from './nature/rooms'
 import {buildRooms} from './nature/rooms-build'
 import {loadBark} from './nature/roots'
 import {petals} from './nature/petals'
+import {leafEye} from './nature/eye'
+import {plantVines,vines} from './nature/vines'
+import {wisteria} from './nature/wisteria'
+import {flutter} from './nature/flutter'
 import {berth,lavender,rowAt,through,tilled,widened} from './lavender'
 
 const deg=Math.PI/180
@@ -369,27 +374,29 @@ function aheadOnly(root:T.Object3D){
   const kinds=new Map<T.InstancedBufferAttribute,T.Mesh[]>(),way=new T.Vector3();let known=0
   o.userData.close=(camera:T.PerspectiveCamera,limit:number,most:number)=>{
    close(camera,limit,most);if(!limit)return
-   if(known!==o.children.length){known=o.children.length;kinds.clear();for(const e of o.children as T.Mesh[])if(/^(Leaves|Wood) · /.test(e.name)){const at=e.geometry.attributes.place as T.InstancedBufferAttribute;kinds.set(at,[...kinds.get(at)??[],e])}}
+   if(known!==o.children.length){known=o.children.length;kinds.clear();for(const e of o.children as T.Mesh[])if(/^(Leaves|Wood|Boughs) · /.test(e.name)){const at=e.geometry.attributes.place as T.InstancedBufferAttribute;kinds.set(at,[...kinds.get(at)??[],e])}}
    way.set(0,0,-1).applyQuaternion(camera.quaternion);const long=Math.hypot(way.x,way.z);if(long<.5)return
    const fx=way.x/long,fz=way.z/long,half=1/Math.max(.2,camera.projectionMatrix.elements[0])/long,slant=Math.hypot(1,half),{x,z}=camera.position
    for(const [place,meshes] of kinds){
-    const g=meshes[0].geometry as T.InstancedBufferGeometry,P=place.array,Q=g.attributes.shape.array,D=g.attributes.dye0.array;let n=0
+    const g=meshes[0].geometry as T.InstancedBufferGeometry,P=place.array,Q=g.attributes.shape.array,D=g.attributes.dye0.array,few=meshes.find(e=>e.name.startsWith('Boughs'))?.geometry as T.InstancedBufferGeometry|undefined,inner=few?.instanceCount??0;let n=0,below=0
     for(let i=0;i<g.instanceCount;i++){
      const a=P[4*i]-x,b=P[4*i+2]-z,on=a*fx+b*fz,out=Math.abs(a*fz-b*fx),reach=2+.62*Math.max(Q[4*i+1],Q[4*i+3])+.15*Q[4*i];if(on<-reach||(out-on*half)/slant>reach)continue
-     if(n<i){for(let j=0;j<4;j++){P[4*n+j]=P[4*i+j];Q[4*n+j]=Q[4*i+j]}for(let j=0;j<3;j++)D[3*n+j]=D[3*i+j]}n++}
-    for(const e of meshes){(e.geometry as T.InstancedBufferGeometry).instanceCount=n;e.visible=n>0}}
+     if(n<i){for(let j=0;j<4;j++){P[4*n+j]=P[4*i+j];Q[4*n+j]=Q[4*i+j]}for(let j=0;j<3;j++)D[3*n+j]=D[3*i+j]}n++;if(i<inner)below++}
+     // The thin boughs are only for the first of the list, those who stand nearest.
+    for(const e of meshes){const many=e.geometry===few?below:n;(e.geometry as T.InstancedBufferGeometry).instanceCount=many;e.visible=many>0}}
   }})
 }
 // Plants around the rider in three levels of detail.
 // What does not grow in the shade of a room, and two whose smooth leaves are white mirrors where a spot of sun hits them there.
 const sunny=/^(heliconia|campo|lupin|thistle|heather|rush|dock|window|taro)$/,gloss=/^(window|taro)$/
 function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,fields:readonly Field[],low:boolean){
- const {b,c}=r,kinds:string[]=[...new Set(b.herbs.map(h=>h[0])),...(fields.length?['lavandin']:[])],rows=kinds.length-1,width=9,range=low?3:5,grid=2*range+1,amount=low?52:c.land==='shore'?78:c.land==='blossom'?90:116,capacity=grid*grid*amount
+ const {b,c}=r,kinds:string[]=[...new Set(b.herbs.map(h=>h[0])),...(fields.length?['lavandin']:[])],rows=kinds.length-1,width=9,sown=c.land!=='blossom'&&c.land!=='jungle'&&b.herbs.some(h=>stand[h[0]]),range=low?sown?4:3:5,grid=2*range+1,amount=low?sown?84:52:c.land==='shore'?78:c.land==='blossom'?90:116,capacity=grid*grid*amount
  const live=undergrowth(sc,kinds,capacity,low);if(!live)return
  const roots=new Float32Array(16*capacity),tints=new Float32Array(3*capacity),kind=new Uint8Array(capacity),cells=Array.from({length:grid*grid},()=>({x:Infinity,v:Infinity})),wrap=(n:number)=>(n%grid+grid)%grid
  const matrix=new T.Matrix4(),size=new T.Vector3(),lean=new T.Matrix4(),seen=new T.Vector3(Infinity,0,0);let hx=0,hv=0,rx=0,rv=0,away=false,oa=Infinity,ob=Infinity,stale=true
  const {r:river,f,l}=riverOf(c)!,reeds=kinds.indexOf(kinds.includes('rush')?'rush':'tall'),moor=c.land==='heather',west=c.land==='alps',japan=c.land==='blossom',habit=(k:string)=>japan?underCherries[k]:k==='heather'&&!moor?undefined:stand[k],planned=!japan&&b.herbs.some(h=>habit(h[0])),
   high=(x:number,v:number)=>r.height(x,v)-r.level[Math.min(r.h.length-1,Math.max(0,Math.round((-v-r.z0)/step)*r.nx+Math.round((x-r.x0)/step)))]
+ const drift=driftOf(r)
  // Beside the way through the lavender it stands nearer than in the other fields.
  const own=fields.filter(f=>'berth' in f),near_=(x:number,v:number)=>own.length>0&&r.near(x,v)>4.9&&rowAt(own,x,v)!==undefined
  function fill(a:number,e:number){
@@ -401,7 +408,7 @@ function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,fields:read
     // One kind leads in every drift, others mix in. The straight way to a fence stays as open as the ride.
     x=(a+q())*width;v=(e+q())*width
     const shade=wood(x,v),near_=planned?c.g.reduce((m,g)=>g.k?Math.min(m,Math.hypot(x-g.p[0],v-g.p[1])):m,99):99,lane=planned?c.g.reduce((m,g)=>{if(!g.k)return m;const a=x-g.p[0],e=v-g.p[1],k=-(a*g.d[0]+e*g.d[1]);return k>0&&k<58?Math.min(m,Math.abs(a*g.d[1]-e*g.d[0])+3*smooth(42,58,k)):m},99):99,off=planned?Math.min(r.near(x,v),lane)*smooth(9,17,near_):japan?r.near(x,v):0,wet=planned?high(x,v):0,own_=inRoom(r,x,v),fall=planned?Math.hypot(r.height(x+2,v)-r.height(x-2,v),r.height(x,v+2)-r.height(x,v-2))/4:0
-    const w=b.herbs.map(([kind,share,,at],k)=>habit(kind)?share*1.25*Math.max(habit(kind)!(x,v,shade,off,l.strand?9:wet,fall)*(gloss.test(kind)?1-.9*own_:1),own_*smooth(2.6,4.4,off)*(.35+.5*shade)*Number(!sunny.test(kind))):share*Math.max(.04,1-1.5*Math.abs(at-shade))*(.12+2.2*smooth(.36,.74,noise(x*.075+k*31.7,v*.075+k*7.1))));let p=q()*Math.max(w.reduce((m,n)=>m+n,0),planned?.22:0);main=0
+    const w=b.herbs.map(([kind,share,,at],k)=>habit(kind)?share*1.25*Math.max(drift?drift(kind,x,v,off):0,habit(kind)!(x,v,shade,off,l.strand?9:wet,fall)*(gloss.test(kind)?1-.9*own_:1),own_*smooth(2.6,4.4,off)*(.35+.5*shade)*Number(!sunny.test(kind))):share*Math.max(.04,1-1.5*Math.abs(at-shade))*(.12+2.2*smooth(.36,.74,noise(x*.075+k*31.7,v*.075+k*7.1))));let p=q()*Math.max(w.reduce((m,n)=>m+n,0),planned?.22:0);main=0
     while(main<w.length&&(p-=w[main])>0)main++
     if(main===w.length)main=planned?-1:main-1
    }
@@ -411,7 +418,7 @@ function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,fields:read
    if(!l.strand){const [m,n]=f.local(u,o),far=Math.abs(n-river.centre(m))-river.wide(m);if(y<r.level[Math.round((-o-r.z0)/step)*r.nx+Math.round((u-r.x0)/step)]+.05)s=0;else if(far<3.2&&reeds>=0&&q()<.6&&d>7){k=reeds;s=kinds[reeds]==='rush'?.9+.5*q():1.35+.5*q()}}
    else{const sea=o-l.strand;if(sea>-15||y<.35)s=0;if(noise(u*.05,o*.05+5)<.46)s*=Number(q()<.1)}
    if(r.kept(u,o)>.2)s=0
-   if(row)s=row[2]&&(r.near(u,o)>berth||near_(u,o))?1.02+.34*q():0;else if(lost)s=0
+   if(row)s=row[2]&&(r.near(u,o)>berth||near_(u,o))?.86+.30*q():0;else if(lost)s=0
    if(japan&&underCherries[b.herbs[k][0]])s*=.42+1.05*smooth(.38,.68,noise(u*.34+9,o*.34))
    const sx=(r.height(u+.4,o)-y)/.4,sz=(r.height(u,o-.4)-y)/.4,flat=b.herbs[k][0]==='leaves'||b.herbs[k][0]==='petals'
    matrix.makeRotationY(q()*6.283).scale(size.set(1,flat?1:.82+.42*q(),1).multiplyScalar(Math.max(.01,s)))
@@ -438,9 +445,9 @@ function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,fields:read
    const at=camera.position,gone=(at.x-rx)**2+(at.z+rv)**2>484;if(gone)round_(at.x,-at.z);else if(away){round_(rx,rv);stale=true}away=gone
    if(!stale&&(at.x-seen.x)**2+(at.y-seen.y)**2+(at.z-seen.z)**2<.0625)return
    seen.copy(at);stale=false
-   // On Performance a herb further off than this is a single dark pixel. It goes before it gets there.
+   // On Performance single herbs go before they are a dark pixel each. Where they grow in stands, as bracken does, the stand is what one sees, and it stays.
    // In a room they stand twice as thick and in the shade, so the finest forms end sooner.
-   const lens=(1+.35*inRoom(r,at.x,-at.z))/Math.max(.35,camera.projectionMatrix.elements[5]/2.36),fine=planned&&c.land!=='alps',near=(low?0:(fine?6:3.9)/lens)**2,mid=(low?(fine?8:6):(fine?16:10.5)/lens)**2,far=(low?14:range*width-1.5)**2,start=(low?6:range*width-13)**2,count=live.levels.map(()=>[0,0,0])
+   const lens=(1+.35*inRoom(r,at.x,-at.z))/Math.max(.35,camera.projectionMatrix.elements[5]/2.36),fine=planned&&c.land!=='alps',near=(low?0:(fine?6:3.9)/lens)**2,mid=(low?(fine?8:6):(fine?16:10.5)/lens)**2,far=(low&&!sown?14:range*width-1.5)**2,start=(low&&!sown?6:range*width-13)**2,count=live.levels.map(()=>[0,0,0])
    for(let i=0;i<capacity;i++){
     const o=16*i,x=roots[o+12],y=roots[o+13],z=roots[o+14],r2=(x-hx)**2+(z+hv)**2;if(r2>=far||Math.abs(roots[o+5])<.04)continue
     const d2=(x-at.x)**2+(y-at.y)**2+(z-at.z)**2,level=d2<near?0:d2<mid?1:2,g=clip((far-r2)/(far-start)),thin=level===2&&d2>(planned?900:400)?1:0,k=g*g*(3-2*g)*(thin?planned?1.22:1.34:1);if(k<.03||thin&&i%5>(planned?2:1))continue
@@ -481,7 +488,7 @@ export function* wildLand(sc:T.Scene,c:Course,low:boolean){
  // People first, then the woods around them.
  const homes=settle(root,r,sun,low),own=planOf(c.land),before=homes.keep.length;own?.claim?.(r,homes.keep,homes.trees,low);yield;const grown=growRooms(r,[...homes.solid.map(o=>({x:o.x,v:-o.z,r:o.w+1})),...homes.keep.slice(before),...homes.keep.filter(k=>(k as Spot).field)],homes.keep,low)
  yield
- const fields=[...widened(r,homes.fields,homes.keep),...through(r,sown[c.land!]??[],wayOf(r).point,homes.keep)],meadows=pastures(r,homes.keep),stud=c.land==='bluegrass'||c.land==='alps'?paddocks(r,homes.keep):[]
+ const fields=[...widened(r,homes.fields,homes.keep),...through(r,sown[c.land!]??[],wayOf(r).point,homes.keep)],yard=plantVines(r,[...homes.solid.map(o=>({x:o.x,v:-o.z,r:o.w+1})),...homes.keep.slice(before),...grown.plants.filter(p=>p.kind!=='scrub').map(p=>({x:p.x,v:-p.z,r:1.5}))],homes.keep,fields),meadows=pastures(r,homes.keep),stud=c.land==='bluegrass'||c.land==='alps'?paddocks(r,homes.keep):[]
  yield
  const near=wayside(root,r,low);yield;const plan=woods(r,homes.keep,[...homes.trees,...near.pines.map(o=>({...o,near:true}))],low);plan.push(...grown.plants);deadwood.get(r)?.push(...grown.dead)
  yield
@@ -495,16 +502,16 @@ export function* wildLand(sc:T.Scene,c:Course,low:boolean){
  yield
  const plants=ground(sc,r,wood,fields,low)
  yield
- lavender(root,r,fields,clock,low);aheadOnly(root);skylights(root,sun,clock,({jungle:1.6,autumn:1.4,bluegrass:1.4,alps:1.05,shore:.9} as Record<string,number>)[c.land!]??1.1,c.land==='shore'?.40:.60)
- const hoofs:Impression[]=[],blades=b.blade.cover>0?(sunny:T.Vector3)=>standing(sc,r,hoofs,low,sunny,fields.length?tilled(r,fields):undefined):undefined;void map
+ lavender(root,r,fields,clock,low,sun);yield;vines(root,r,yard,clock,low);if(c.land==='lavender')flutter(root,r,fields,sun,key,rig.sky,clock,focus,low);wisteria(root,r,clock,focus,sun,key,rig.sky,low);aheadOnly(root);skylights(root,sun,clock,({jungle:1.6,autumn:1.4,bluegrass:1.4,alps:1.05,shore:.9} as Record<string,number>)[c.land!]??1.1,c.land==='shore'?.40:.60)
+ const hoofs:Impression[]=[],blades=b.blade.cover>0?(sunny:T.Vector3)=>standing(sc,r,hoofs,low,sunny,fields.length?tilled(r,[...fields,...yard?.bare??[]]):undefined):undefined;void map
  let tick=0
  const life=wildLife(root,r,meadows,key,rig.sky,clock,low)
  yield
- const flushed=resting(root,r,clock,low,[...homes.keep,...meadows.map(m=>({x:m.x,v:m.v,r:15}))],near.perches),herd=mares(root,r,stud,clock,low);yield;const moment=own?.raise({root,r,way:wayOf(r),sun,key,sky:rig.sky,clock,low});root.userData.moment=moment??herd?.moment;life.roam(V(c.spawn[0],2,-c.spawn[1]));herd?.roam(V(c.spawn[0],2,-c.spawn[1]))
+ const flushed=resting(root,r,clock,low,[...homes.keep,...meadows.map(m=>({x:m.x,v:m.v,r:15}))],near.perches),herd=mares(root,r,stud,clock,low);yield;const moment=own?.raise({root,r,way:wayOf(r),sun,key,sky:rig.sky,clock,low});root.userData.moment=moment??herd?.moment;root.userData.band=herd?.moment;life.roam(V(c.spawn[0],2,-c.spawn[1]));herd?.roam(V(c.spawn[0],2,-c.spawn[1]))
  const litter=({autumn:'leaves',blossom:'petals',jungle:'litter',heather:'litter'} as const)[c.land as 'autumn'],kick=litter&&kickUp(root,litter,(x,v)=>r.height(x,v),sun,key,rig.sky,clock,low)
  yield;tiles.join()
- const see=sight(root),drawn=gatherPlaces(root)
- return {root,blades,wild:plants&&{select:(camera:T.PerspectiveCamera)=>{see(camera.position);plants.select(camera);relics?.select(camera);tiles(camera.position.x,camera.position.z);life.roam(camera.position);herd?.roam(camera.position);moment?.roam?.(camera.position);drawn()}},
+ const see=sight(root),drawn=gatherPlaces(root),eye=leafEye(sc,r)
+ return {root,blades,wild:plants&&{select:(camera:T.PerspectiveCamera)=>{see(camera.position,camera.projectionMatrix.elements[5]);eye(camera);plants.select(camera);relics?.select(camera);tiles(camera.position.x,camera.position.z);life.roam(camera.position);herd?.roam(camera.position);moment?.roam?.(camera.position);drawn()}},
   // Water and air want the fog and sky, which are set up after the ground.
   finish(){wildWater(sc,root,r,sun,key,rig.sky,clock,low,range);waterfall(root,r,key,rig.sky,clock,sun,low);haze(root,r,sc,sun,key,clock,low);sunbeams(root,r,plan,sun,key,clock,shaftsOf(r),({jungle:2.2,autumn:1.15,blossom:.55,heather:.7,alps:.5,bluegrass:.6} as Record<string,number>)[c.land!]??0,low);if(b.drift==='petals')petals(root,r,plan,sun,key,rig.sky,clock,low);else adrift(root,b,sun,key,rig.sky,clock,low)
    // None of this throws a shadow. The empty picture that the large shadow map is filled with (sun-shadow.ts) can do without it.

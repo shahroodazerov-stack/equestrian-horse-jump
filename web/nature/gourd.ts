@@ -36,7 +36,7 @@ export function gourd(k:Kit,r:number,t:C,seed:number,fine:0|1|2=k.far?0:2){
  for(let i=0;i<sides;i++)k.tri(top,ring(1,i+1),ring(1,i),L.cut,[.36,.30,.16],[0,0],[.04*cos((i+1)/sides*tau),.04*sin((i+1)/sides*tau)],[.04*cos(i/sides*tau),.04*sin(i/sides*tau)])
 }
 // One normal for all corners that meet in a place, as long as they do not turn away from each other.
-function round(k:Kit,from:number,edge=.2){
+export function round(k:Kit,from:number,edge=.2){
  const m=new Map<string,number[]>(),n=k.n.slice(from*3),key=(i:number)=>[0,1,2].map(j=>Math.round(k.p[3*i+j]*2000)).join()
  for(let i=from;i<k.p.length/3;i++){const a=key(i),l=m.get(a);if(l)l.push(i);else m.set(a,[i])}
  for(const l of m.values())for(const i of l){let x=0,y=0,z=0;const o=3*(i-from);for(const j of l){const p=3*(j-from);if(n[o]*n[p]+n[o+1]*n[p+1]+n[o+2]*n[p+2]>edge){x+=n[p];y+=n[p+1];z+=n[p+2]}}const w=Math.hypot(x,y,z)||1;k.n[3*i]=x/w;k.n[3*i+1]=y/w;k.n[3*i+2]=z/w}

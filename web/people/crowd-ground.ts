@@ -4,6 +4,7 @@
 import * as T from 'three'
 import type {Course} from '../../content/courses'
 import {inWater,waterAt} from '../../content/country'
+import {claimed} from '../nature/claimed'
 import {heightOn} from '../wild-relief'
 
 const {abs,ceil,floor,hypot,max,min}=Math
@@ -11,7 +12,7 @@ const {abs,ceil,floor,hypot,max,min}=Math
 export const dry=(c:Course,x:number,v:number,over=.10)=>heightOn(c,x,v)>=(waterAt(c,x,v)??-99)+over
 export const steep=(c:Course,x:number,v:number)=>max(abs(heightOn(c,x+.5,v)-heightOn(c,x-.5,v)),abs(heightOn(c,x,v+.5)-heightOn(c,x,v-.5)))
 // Shoes are a hand's breadth away from the place itself, and one steps back from the edge.
-export const firm=(c:Course,x:number,v:number)=>!inWater(c,x,v)&&dry(c,x,v)&&dry(c,x+.35,v)&&dry(c,x-.35,v)&&dry(c,x,v+.35)&&dry(c,x,v-.35)&&steep(c,x,v)<.45
+export const firm=(c:Course,x:number,v:number)=>!inWater(c,x,v)&&!claimed(c,x,v)&&dry(c,x,v)&&dry(c,x+.35,v)&&dry(c,x-.35,v)&&dry(c,x,v+.35)&&dry(c,x,v-.35)&&steep(c,x,v)<.45
 
 export type Solid=(x:number,z:number,r?:number)=>boolean
 const cell=.3
