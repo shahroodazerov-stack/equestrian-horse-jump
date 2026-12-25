@@ -22,6 +22,7 @@ import {ownBody} from '../ride/core'
 import {measured,strain} from './riding'
 import {sum} from '../training/words'
 import {eases,mend} from './hand/habit'
+import {eased} from './recall/rules'
 
 // On the horse: what it was ridden for, in which week, and whether it was reached.
 export type Drilled={k:Drill,at:number,ok?:1}
@@ -79,7 +80,9 @@ export type Trained={n:number,need:number,done:boolean,gives?:string,say?:string
 export function trained(c:K.Career,m:Memory,h:number,id:string,events:readonly Told[],_result?:unknown,l:Lang=tongue()):Trained|undefined{
  const y=c.state!,horse=y.horses.find(q=>q.id===h),now=stamp(c.season,y.week),k=drills.find(q=>id===`${q}-${now}-${h}`);if(!horse||!k||horse.drill?.at===now||y.visit)return
  const course=homeRide(k,tallOf(horse),measured>=ownBody),list=answers(course,events),n=list.filter(a=>a.right).length,done=n>=needs[k],{text}=sum(course,list,measured>=ownBody)
- horse.drill={k,at:now,...(done?{ok:1 as const}:{})};if(done&&eases[k]&&horse.hand)horse.hand=mend(horse.hand,eases[k]!);horse.fresh=Math.max(0,Math.round((horse.fresh-cost(course,horse))*10)/10)
+ horse.drill={k,at:now,...(done?{ok:1 as const}:{})};if(done&&eases[k]&&horse.hand)horse.hand=mend(horse.hand,eases[k]!)
+ if(done&&horse.recall&&(k==='double'||k==='oxer')){const r=eased(horse.recall,k==='double'?'double':'spread');if(r)horse.recall=r;else delete horse.recall}
+ horse.fresh=Math.max(0,Math.round((horse.fresh-cost(course,horse))*10)/10)
  return {n,need:needs[k],done,...(done?{gives:T.gives(k,horse.name,l)}:{}),...(text&&list.some(a=>!a.right)?{say:text}:{})}
 }
 // Five sides at an easy canter: about a third of a round at a show.

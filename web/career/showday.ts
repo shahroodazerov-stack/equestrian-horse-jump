@@ -24,6 +24,7 @@ import type {Memory,Round} from './facts'
 import * as W from './weekend'
 import type {Hand} from './hand/habit'
 import {taughtBy} from './hand/saddle'
+import type {Recall} from './recall/rules'
 import {older,strain,versionFor} from './riding'
 import {drilled} from './training'
 
@@ -79,13 +80,13 @@ export function mountFor(c:K.Career,h:number):Mount{
 // class, the horse as it is today and how tired it is. Between two classes, for the
 // warm-up and for a horse of the market that is tried, `name` says which horse.
 // A class that was started on the older riding is finished on it.
-export type Today={version:number,mount:Mount,fatigue:number,taught?:number[]}
-const saddled=(h?:Hand)=>{const taught=taughtBy(h);return taught?{taught}:{}}
+export type Today={version:number,mount:Mount,fatigue:number,taught?:number[],recall?:Recall}
+const saddled=(h?:{hand?:Hand,recall?:Recall})=>{const taught=taughtBy(h?.hand),r=h?.recall;return {...(taught?{taught}:{}),...(r?{recall:r}:{})}}
 export function today(c:K.Career,name?:string):Today|undefined{
  const y=c.state,t=y&&K.ticket(c);if(!y)return
- if(t){const version=Math.min(versionFor(t.course.mode),y.visit!.live!.v??older);return {version,mount:mountFor(c,t.horse.id),fatigue:version===older?t.fatigue:strain(t.fatigue),...saddled(y.horses.find(h=>h.id===t.horse.id)?.hand)}}
+ if(t){const version=Math.min(versionFor(t.course.mode),y.visit!.live!.v??older);return {version,mount:mountFor(c,t.horse.id),fatigue:version===older?t.fatigue:strain(t.fatigue),...saddled(y.horses.find(h=>h.id===t.horse.id))}}
  const own=y.horses.find(h=>h.name===name),h=own??y.market.find(h=>h.name===name)
- return h&&{version:versionFor(0),mount:own?mountFor(c,own.id):K.bodyOf(y,h),fatigue:own?strain(K.fatigueOf(own)):0,...saddled(h.hand)}
+ return h&&{version:versionFor(0),mount:own?mountFor(c,own.id):K.bodyOf(y,h),fatigue:own?strain(K.fatigueOf(own)):0,...saddled(h)}
 }
 
 // --- What the classes give to each other ------------------------------------------

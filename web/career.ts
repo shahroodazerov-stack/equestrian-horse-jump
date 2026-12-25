@@ -37,6 +37,7 @@ import {checkedWays} from './career/way/keep'
 import {buyer,checkedAway,handed,joins,meets,raced,type Away} from './career/again/rules'
 import {checkedParis,knownIn,type Paris} from './career/start'
 import {before,checkedHand,habits,pricedBy,type Hand} from './career/hand/habit'
+import {checkedRecall,type Recall} from './career/recall/rules'
 import {checkedCame,remember,type Came} from './career/grown/came'
 import type {Evening} from './evening'
 import {injured,lineups,type Lineup,newcomer,newYear,people,ranking,stamp,travelled,weather,worth,type Rank,type Sheet,type World} from './rivals'
@@ -68,7 +69,9 @@ export type Horse={id:number,name:string,look:number,sex:number,age:number,grade
  // web/career/grown. A horse of an older save has it from the day that is opened again.
  came?:Came,
  // What it has taken on from the hands and legs of its riders, see web/career/hand.
- hand?:Hand}
+ hand?:Hand
+ // What he remembers of the fences he met with you, see career/recall.
+ recall?:Recall}
 // `small` is the Small Grand Prix, which shares its kind and height with another class.
 export type Rec={s:number,w:number,p:string,l:number,k:Class['kind'],h:number,o:string,n:number,of:number,f:number,t:number,e:number,q:number,j?:1,c?:1,small?:1,
  // Strength of the others in this class. Not there in older saves.
@@ -970,7 +973,7 @@ const cleanSheet=(r:Sheet)=>Array.isArray(r)&&r.length>2&&r.length<5&&r.every(n=
 const cleanRows=(rows:Row[])=>Array.isArray(rows)&&rows.length<80&&rows.every(q=>int(q.id)&&text(q.h)&&Array.isArray(q.r)&&q.r.length<5&&q.r.every(cleanSheet))
 export function checkedState(y:State):State{
  must(y&&y.v===1&&int(y.seed)&&text(y.name,30)&&nations[y.team]&&int(y.rider,0,2)&&int(y.hard,0,2)&&(y.level===undefined||int(y.level,0,strongest))&&(y.mute===undefined||int(y.mute))&&(y.table===undefined||y.table===2)&&(y.floor===undefined||num(y.floor,-1e6,0))&&(!y.half||int(y.half.h)&&num(y.half.paid,0)&&(y.half.mine===undefined||y.half.mine===1))&&(y.again===undefined||int(y.again.h)&&num(y.again.n,0)&&['grown','flaw','young'].includes(y.again.k)&&(y.again.name===undefined||text(y.again.name)))&&(y.worn===undefined||Array.isArray(y.worn)&&y.worn.every(n=>int(n)))&&(y.dealer===undefined||y.dealer===1)&&(y.talks===undefined||checkedTalks(y.talks))&&(y.hurt===undefined||checkedOff(y.hurt))&&(y.school===undefined||int(y.school,0,M.school.most))&&(y.paid===undefined||Array.isArray(y.paid)&&y.paid.every(q=>lines.includes(q.what)&&num(q.sum)&&(q.h===undefined||int(q.h))))&&int(y.week,opening,closing),'rider')
- const horse=(h:Horse)=>int(h.id,-9)&&text(h.name,40)&&int(h.look,0,5)&&int(h.sex,0,2)&&int(h.age,4,25)&&int(h.grade,100,165)&&int(h.scope,100,165)&&int(h.good,0,9)&&num(h.fresh,0,100)&&num(h.fit,0,100)&&int(h.plan,0,2)&&num(h.paid,0)&&text(h.form)&&int(h.rides)&&int(h.wins)&&int(h.clear)&&num(h.won)&&(h.owner===undefined||cast.includes(h.owner))&&(h.cut===undefined||num(h.cut,0,1))&&(h.by===undefined||checkedOffer(h.by))&&(h.flaw===undefined||checkedFlaw(h.flaw))&&(h.sold===undefined||int(h.sold,100,165))&&(h.got===undefined||int(h.got))&&(h.rang===undefined||h.rang===1)&&(h.hurt===undefined||checkedHurt(h.hurt))&&(h.shaken===undefined||h.shaken===1)&&(h.drill===undefined||checkedDrill(h.drill))&&(h.hand===undefined||checkedHand(h.hand))&&(h.guest===undefined||int(h.guest,1))&&(h.lent===undefined||h.lent===1)&&(h.call===undefined||O.checkedBond(h.call))
+ const horse=(h:Horse)=>int(h.id,-9)&&text(h.name,40)&&int(h.look,0,5)&&int(h.sex,0,2)&&int(h.age,4,25)&&int(h.grade,100,165)&&int(h.scope,100,165)&&int(h.good,0,9)&&num(h.fresh,0,100)&&num(h.fit,0,100)&&int(h.plan,0,2)&&num(h.paid,0)&&text(h.form)&&int(h.rides)&&int(h.wins)&&int(h.clear)&&num(h.won)&&(h.owner===undefined||cast.includes(h.owner))&&(h.cut===undefined||num(h.cut,0,1))&&(h.by===undefined||checkedOffer(h.by))&&(h.flaw===undefined||checkedFlaw(h.flaw))&&(h.sold===undefined||int(h.sold,100,165))&&(h.got===undefined||int(h.got))&&(h.rang===undefined||h.rang===1)&&(h.hurt===undefined||checkedHurt(h.hurt))&&(h.shaken===undefined||h.shaken===1)&&(h.drill===undefined||checkedDrill(h.drill))&&(h.hand===undefined||checkedHand(h.hand))&&(h.recall===undefined||checkedRecall(h.recall))&&(h.guest===undefined||int(h.guest,1))&&(h.lent===undefined||h.lent===1)&&(h.call===undefined||O.checkedBond(h.call))
  must(Array.isArray(y.horses)&&y.horses.length>0&&y.horses.length<=7&&y.horses.every(horse)&&Array.isArray(y.market)&&y.market.every(horse)&&int(y.nextHorse),'horses')
  must(y.world&&Array.isArray(y.world.riders)&&y.world.riders.length>100&&y.world.riders.length<600&&y.world.riders.every(q=>int(q.id,1)&&text(q.n)&&nations[q.t]&&num(q.s,0,100)&&Array.isArray(q.h)&&q.h.length&&q.h.every(h=>text(h[0])&&num(h[1])&&num(h[2]))&&Array.isArray(q.p)&&q.p.every(p=>int(p))),'world list')
  must(Array.isArray(y.p)&&y.p.every(p=>int(p))&&y.tours&&['bronze','silver','gold'].every(t=>y.tours[t as Tour]&&Object.values(y.tours[t as Tour]).every(a=>Array.isArray(a)&&a.every(n=>num(n)))),'points')

@@ -2,7 +2,7 @@ import {say,tr} from '../../../content/text'
 import {atHome} from '../../../content/home'
 import {schoolmaster,traitsOf} from '../../../content/horses'
 import {neutral} from '../../../content/horse'
-import {Happens,St} from '../../../content/ride-events'
+import {Happens,St,unpackAssists} from '../../../content/ride-events'
 import {bestKey,type Ride} from '../../vault'
 import {segment} from '../../../content/field'
 import {challenge} from '../../../content/pace'
@@ -67,6 +67,7 @@ import {bestOf} from '../../interface/clock'
 import {aim,clockDone} from '../../interface/clock-page'
 import {wildDone} from '../../interface/wild-page'
 import {curtain} from '../../interface/curtain'
+import {knownOf} from '../../career/recall/rules'
 import {lineLent,lineSaid} from '../../interface/lent-line'
 // A restart goes straight back to the start. The opening shot is for the
 // first look at a course.
@@ -83,7 +84,8 @@ export function begin(again=false){
  const still=curtain(app.run?.course,app.course);page('riding');app.pausedSteps=[];quality();prepareRide(app.course,app.horse)
  lineLent()
  const make=()=>{
-  const run=new Run(coreOf(version),app.course,app.horse,app.lessonAt>=0?helpOf(app.lessonAt,false):helpOn(app.course,app.cfg,version),app.course.entry?app.tiredFrom:app.round?tiredOf(app.round,app.course):0,app.rideStart,undefined,{version,mount,ground:groundOf(app.course,version),things:app.view.things,tack:forRide(app.course,version),taught:day?.taught})
+  const help=app.lessonAt>=0?helpOf(app.lessonAt,false):helpOn(app.course,app.cfg,version),helped=version>=22&&unpackAssists(help).takeOff
+  const run=new Run(coreOf(version),app.course,app.horse,help,app.course.entry?app.tiredFrom:app.round?tiredOf(app.round,app.course):0,app.rideStart,undefined,{version,mount,ground:groundOf(app.course,version),things:app.view.things,tack:forRide(app.course,version),taught:day?.taught,known:knownOf(day?.recall,app.course,helped)})
   if(app.lessonAt<0)steer(run,app.cfg)
   // Guided dressage follows the pattern, so the player can learn the aids.
   if(run.judge&&app.cfg.help===0)run.follow=true

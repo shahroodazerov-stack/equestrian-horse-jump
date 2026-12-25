@@ -70,6 +70,8 @@ import {advised,dial,turned as dialled} from './career/pages/strength'
 import {between} from './career/between'
 import {book,horseKeys,riderKeys} from './career/pages/horse'
 import {handPart,handTab} from './career/hand/page'
+import * as Recalls from './career/recall/words'
+import type {Recall} from './career/recall/rules'
 import {trace} from './interface/trace'
 import {horseOf,rider as riderRated} from './career/ratings'
 import * as W from './career/showday'
@@ -497,7 +499,7 @@ export function careerPages(h:Host){
  // --- Before the round ----------------------------------------------------------
  // The page before the ride is that of every ride, web/interface/before.ts. The start list
  // is one press away from it.
- let word=''
+ let word='',minded:{h:number,name:string,was?:Recall}|undefined
  function starting(){
   const c=life(),y=state(),v=y.visit,l=v?.live,t=K.ticket(c)
   if(!v||!l||!t){show();return}
@@ -506,7 +508,7 @@ export function careerPages(h:Host){
   back=whole?'c-short':'home';h.prime(course,t.horse.look%3);h.page('brief',back);redraw=starting;memory()
   if(!whole){
    // Before the very first round there is the course and the button.
-   const green=!y.log.length&&!stage,foe=stage?foeSays(atGate(c,t)):line_(Again.before(y,l.rows,s,c.season)),voice=green||foe?'':brought||once('start'+stage,()=>talk.at(stage?'gate':['walk','gate'],{h:t.horse.id,day:k.day,cls:{cls:k.kind,tall:k.tall,stage}},String(l.i)),!!greatOf({cls:k.kind,place:s.place,level:s.level}))
+   const green=!y.log.length&&!stage,foe=stage?foeSays(atGate(c,t)):line_(Again.before(y,l.rows,s,c.season)||Recalls.before(y.horses.find(q=>q.id===t.horse.id)?.recall,course,t.horse.name)),voice=green||foe?'':brought||once('start'+stage,()=>talk.at(stage?'gate':['walk','gate'],{h:t.horse.id,day:k.day,cls:{cls:k.kind,tall:k.tall,stage}},String(l.i)),!!greatOf({cls:k.kind,place:s.place,level:s.level}))
    // On the page before the ride there is room for one thing: something to decide, somebody
    // who speaks, or the line of this course that you know from home.
    const ring=stage?undefined:now().warmUp(t.horse.id),reins=stage?'':steering(t.horse.name),rule=stage?'':[reins,dayTwo(c)&&reins?'':ruleOf(k)].filter(Boolean).reverse().join(' ');if(warm&&!ring)warm=false
@@ -578,6 +580,7 @@ export function careerPages(h:Host){
   const seen=D.describe(life());if(seen)D.after(r,seen)
   let part:number|undefined
   if(t.cls.kind==='phases'){const i=phaseEnd(c),e=r.events.filter(q=>q.index===i&&[4,6].includes(q.type)).at(-1);part=e&&r.result.status===1?Math.max(1,Math.round((r.ticks-e.tick)/1.2)/100):r.result.time;if(r.result.status===1)part=Math.min(part,r.result.time)}
+  minded={h:t.horse.id,name:t.horse.name,was:t.horse.recall}
   verdict=now().ridden(c,r.events,r.result,{tired,...feltIn(r),...(part===undefined?{}:{part})},()=>memory().facts.push(...settle(memory(),K.now(life()))))?.verdict
   return verdict&&K.feats(verdict)
  }
@@ -630,7 +633,7 @@ export function careerPages(h:Host){
   if(restart)return {facts:'',body:'',wide:false,voice:`<p class="says">${tr`At a small show the judge lets a new pair go in again, and this round is off the list.`}</p>`,actions:primary('c-ride',tr`Ride again`)}
   const q=verdict;if(!q)return {facts:'',body:'',voice:'',wide:false,actions:primary('c-show',tr`Back to the show`)}
   const y=state(),v=y.visit!,done=v.done[K.latest(v)],stat=(k:string,b:string)=>`<div class="stat"><span class="tiny">${k}</span><strong>${b}</strong></div>`
-  redraw=()=>{};const scene=!yardSays&&done&&!q.again?talk.at('after',{h:done.horse,day:q.cls.day,cls:{cls:q.cls.kind,tall:q.cls.tall,stage:0}}):'',quiet=greatDay(life(),memory(),'after',done&&!q.again?q.cls:undefined,done?.horse??0),heard=yardSays?`<p class="says">${yardSays}</p>`:scene||rail(q),old=q.again?'':line_(Again.after(y,q.cls,q.rows)),voice=(asks(heard)?heard:old||quip(heard,110))+(y.hurt||v.fell!==undefined&&v.fell===q.cls.day?wentWrong(wrong()):'');voiced=voice
+  redraw=()=>{};const scene=!yardSays&&done&&!q.again?talk.at('after',{h:done.horse,day:q.cls.day,cls:{cls:q.cls.kind,tall:q.cls.tall,stage:0}}):'',quiet=greatDay(life(),memory(),'after',done&&!q.again?q.cls:undefined,done?.horse??0),heard=yardSays?`<p class="says">${yardSays}</p>`:scene||rail(q),old=q.again?'':line_((done?.horse===minded?.h?Recalls.after(minded?.was,y.horses.find(h=>h.id===minded?.h)?.recall,minded?.name??''):'')||Again.after(y,q.cls,q.rows)),voice=(asks(heard)?heard:old||quip(heard,110))+(y.hurt||v.fell!==undefined&&v.fell===q.cls.day?wentWrong(wrong()):'');voiced=voice
   // Once the class is over its places are those of all its rounds, whoever rode them.
   const upTo=q.again?q.stage:q.cls.stages-1,opens=!q.again&&done?opening__(q,done.horse).text:'',honoured=!q.again&&stand(q)>0&&stand(q)<4&&!held(rideId),side=sides(q.cls,q.rows,upTo,false)
   // Riders and teams beside each other need the whole width.

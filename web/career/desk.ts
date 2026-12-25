@@ -23,6 +23,7 @@ import type {Much} from '../../content/season-weekend'
 import {moved,yours} from './ratings'
 import {treat} from './setback'
 import {learn,turns,type Felt} from './hand/habit'
+import {recall} from './recall/rules'
 import * as H from './home/weeks'
 import * as A from './home/rematch'
 import type {Plan} from './plan'
@@ -97,6 +98,7 @@ export function desk(c:K.Career,m:Memory,o:Options={}){
    whose();const where=N.whereOf(c,t),round=N.roundFact(where,course,events,result),was=N.still(c),show=t.show,horse=t.horse.id,from=S.startOf(c),own=t.horse,verdict=K.ridden(c,{status:result.status,score:result.score,time:result.time,...(waited(course,events)?{waited:true}:{}),...raw} as Parameters<typeof K.ridden>[1]);if(!verdict)return
    // What the round has taught him, whatever came out in the end.
    if(raw?.felt)own.hand=learn(own.hand,raw.felt,own.age)
+   const minds=recall(own.recall,course,events,{at:where.at,place:where.place,age:own.age});if(minds)own.recall=minds;else delete own.recall
    const habit=raw?.felt?turns(own.hand!,k=>m.facts.filter((f):f is Habitual=>f.k==='habit'&&f.h===horse&&f.what===k).at(-1)).map((q):Fact=>({k:'habit',at:where.at,h:horse,...q})):[]
    const facts=note([round,...habit]);heard?.(round)
    if(verdict.again){facts.push(...note(N.changes(was,N.still(c))));return {verdict,round,facts}}

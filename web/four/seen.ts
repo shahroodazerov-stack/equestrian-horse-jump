@@ -35,7 +35,7 @@ export function filmOf(q:Kept,f:Final,at:Seat):Film{
  const {name,team}=f.four[at.k],h=horseOf(f,at),r=roundOf(f,at)!,own=h===you(f),{horse}=f.four[h],g=own?undefined:guests()[horse.name],mount=g?.look??q.mount
  const course=visit(f.course,q.site,mount,stops[q.site].sand)
  return {id:-1,name,team,horse:horse.name,whole:true,dress:{mount,horse:{...lookOf(mount).horse,...g?.wears,name:horse.name}},
-  job:{course,want:{faults:r.faults,time:r.time,status:0},mount:horse.mount,look:undefined,seed:keyOf(q,at),tries:48,version:newest(0),ground:groundOf(course)}}
+  job:{course,want:{faults:r.faults,time:r.time,status:0},mount:horse.mount,look:undefined,seed:keyOf(q,at),tries:48,version:newest(0),ground:groundOf(course,newest(0))}}
 }
 
 // null: looked for, and there was none. A final has a dozen of them, and only this one is kept.
