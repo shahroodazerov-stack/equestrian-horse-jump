@@ -1,6 +1,6 @@
 # Dressage
 
-A new dressage test is ridden on revision 29: `sim/ride29.cpp`, built by `bash tools/compile-ride29.sh` (clang only). It shares the body of the horse with the jumping, `sim/world/horse.h`. There a trait, `school`, is 0 for the horse who jumps and 1 for the schooled one, and nothing that the schooled one can do changes a number of the other. The championships of the main menu ride it too, and their field is set beside the riders of `tools/riding/dressage.ts`: `tests/career/dressage.test.ts`. The career, and a championship begun before, ride revision 21, on which their rivals were measured.
+A new dressage test is ridden on revision 29: `sim/ride29.cpp`, built by `bash tools/compile-ride29.sh` (clang only). It shares the body of the horse with the jumping, `sim/world/horse.h`. There a trait, `school`, is 0 for the horse who jumps and 1 for the schooled one, and nothing that the schooled one can do changes a number of the other. The career and the championships ride revision 21, on which their rivals were measured.
 
 ## What a figure is made of
 
@@ -44,3 +44,5 @@ Guided, the player steers nothing and asks for the figures with the keys of the 
 | Freestyle | 68 % | 80 % | 72 % |
 
 The judge asks who rides (revision 5 of the judging, `ownShare` in `web/dressage.ts`). With every help on, a figure is worth 16 % less, with Club 3 %, and a halt always counts in full. Without this a guided ride without a fault stood level with somebody who rode all of it. A test from before keeps the marks it had.
+
+The championships of the main menu have moved to 29 with a field set beside these riders, see `tests/career/dressage.test.ts`. The career, and a championship begun before, stay on 21.
