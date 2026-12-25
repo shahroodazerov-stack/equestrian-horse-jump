@@ -138,6 +138,11 @@ export function easeTerminator(){
 export const shadeReach={x:104,z:114}
 const away=new T.PerspectiveCamera(1,1,.1,1),blind=new T.WebGLRenderTarget(1,1)
 away.position.set(0,6000,0);away.lookAt(0,7000,1);away.updateMatrixWorld()
+// Aiming at the sky leaves out what three.js culls, and not what is never culled: the grass, the crowd and the clouds of a
+// place, up to 700,000 triangles into one pixel. So this lens sees only a layer on which nothing is drawn. The lamps are put
+// on it, because all shaders of the game would be looked up anew if a picture had fewer of them, and the fences that
+// choose their own detail. While the shadow itself is drawn it sees the usual layer again.
+const nothing=31
 export function distantSun(sc:T.Scene,axis:T.Vector3,size:number,reach:{x:number,z:number,mid:number,moving:boolean}){
  const light=new T.DirectionalLight(0xffffff,0),sun=axis.clone().normalize()
  light.name='Distant shadow';light.castShadow=true
@@ -178,19 +183,27 @@ export function distantSun(sc:T.Scene,axis:T.Vector3,size:number,reach:{x:number
    if(reach.moving&&!(Math.hypot(x-cx,z-cz)<reach.x*.3))centre(x,z)
    if(!light.shadow.needsUpdate)return
    const changed:[T.Object3D,boolean][]=[],seen=moving.map(o=>o.visible)
-   const hidden:T.Object3D[]=[]
+   const hidden:T.Object3D[]=[],lamps:T.Object3D[]=[],others:[T.LightShadow,boolean,boolean][]=[]
    for(const o of moving)o.visible=false
    sc.traverse(o=>{
     if(o.userData.horizon&&o.visible){o.visible=false;hidden.push(o)}
+    if((o instanceof T.Light||o instanceof T.LOD)&&o.layers.mask&1){o.layers.enable(nothing);lamps.push(o)}
+    const map=o instanceof T.Light&&o!==light?o.shadow:undefined
+    if(map&&(map.autoUpdate||map.needsUpdate)){others.push([map,map.autoUpdate,map.needsUpdate]);map.autoUpdate=map.needsUpdate=false}
     if(o instanceof T.Mesh){const v=casts(o);if(v!==o.castShadow){changed.push([o,o.castShadow]);o.castShadow=v}}
    })
    sc.updateMatrixWorld()
    // Shadow maps are filled during a frame. Aim at empty sky so that
    // this one submits nothing else.
-   const back=r.getRenderTarget()
+   // The closer map is drawn with every picture and has to wait for the pair.
+   const back=r.getRenderTarget(),maps=r.shadowMap,fill=maps.render
+   maps.render=(...o)=>{away.layers.set(0);try{fill.apply(maps,o)}finally{away.layers.set(nothing)}}
+   away.layers.set(nothing)
    try{r.setRenderTarget(blind);r.render(sc,away)}
    finally{
-    r.setRenderTarget(back)
+    maps.render=fill;r.setRenderTarget(back)
+    for(const o of lamps)o.layers.disable(nothing)
+    for(const [l,auto,needs] of others){l.autoUpdate=auto;l.needsUpdate=needs}
     for(const [o,v] of changed)o.castShadow=v
     for(const o of hidden)o.visible=true
     moving.forEach((o,i)=>o.visible=seen[i])

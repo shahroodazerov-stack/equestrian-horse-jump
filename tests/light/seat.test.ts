@@ -68,6 +68,11 @@ for(const e of events.filter(e=>e.type===12)){
  assert(lowest<102,'the fists stay in the picture, a fist is eight percent high');assert(at>14&&at<50&&Math.max(...after.slice(at))-after[at]>.08,'down and up again')
 }
 assert(jumps>=4)
+// As he lands the height of the horse is counted anew, and in a combination the knees still give from one landing when he takes
+// off again. Both once stopped the eyes for a picture in the middle of coming down: 1.2 cm more or less from one tick to the
+// next. What the horse does to them is a quarter of that.
+const kick=now.map((q,i)=>i>1?Math.abs(q.eye-2*now[i-1].eye+now[i-2].eye):0),worst=kick.indexOf(Math.max(...kick))
+console.log('the hardest push of the eyes',(100*kick[worst]).toFixed(2),'cm in a tick, at',now[worst].t);assert(kick[worst]<.0055)
 // A hoof on a rail: a tenth of a second, then nothing, and the same again in a replay.
 // The good rider clears every rail on riding 30. Then a hoof is laid on one at the top of his last jump.
 const top_=events.filter(e=>e.type===12).at(-1)!.tick-30,touched:readonly Blow[]=events.some(e=>e.type===5)?events.filter(e=>e.type===5):[{type:5,tick:top_,value:.03,limb:1}]

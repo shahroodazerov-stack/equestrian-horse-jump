@@ -43,6 +43,7 @@ export const seat={
  // In a turn the horse leans, and his head goes half a metre to the inside with it. The lens goes along all of
  // the way, or it hangs beside the horse and his arms lie across the neck. This heavily, and with reduced motion.
  leans:{rate:16,calm:7},
+ meets:9,          // how quickly his eyes find the height again that is counted anew when the horse lands
  steady:.10,       // how much of the nod of the horse the eyes let through
  // With reduced motion it is the same picture, but nothing of the stride is in it. Before a fence he
  // rises by `stands` metres, slowly, because the neck comes up at the take-off and would hide everything.
@@ -69,12 +70,16 @@ const smooth=(t:number)=>{t=clip(t);return t*t*(3-2*t)}
 export type Said={s:Float32Array,turn:number,gaze:number,near:number,down:number,arc:number,shake:number,speed:number,comfort:boolean,cut:boolean,knocks?:readonly Blow[]}
 export type Eyes={forward:number,side:number,up:number,down:number,look:number,near:number,roll:number,wide:number}
 export function saddle(){
- let last=-1
+ let last=-1,tall=0,falls=0,gap=0
  const high_=new Spring(),side_=new Spring(),far_=new Spring(),near_=new Spring(),round_=new Spring(),beat=strides(),rise=lateRise(),brakes=runsOn(),soft=smoothly(['ground','pace','lean','weight','heavy','pull','flow'] as const)
  return (eye:Vector3,o:Said):Eyes=>{
-  const {s,turn,gaze,comfort,cut}=o,h=s[17]
+  const {s,turn,gaze,comfort,cut}=o
   const t=s[0]/120,step=t-last,dt=cut||last<0||step<0||step>.6?0:step;last=t
-  // Where he lands the height of the horse falls by six centimetres in one tick.
+  // As he lands the height of the horse is counted anew and leaps by six centimetres in one tick, up or down, while
+  // his body, his neck and the hands go on as before. The eyes would hang still for a picture in the middle of coming down.
+  // So they keep the height at which he was coming down, and what is missing is made up within a stride's beat.
+  if(dt<=0)gap=falls=0;else{gap*=Math.exp(-dt*seat.meets);const leap=s[17]+gap-tall-falls*dt;if(o.down<.05&&Math.abs(leap)>.03)gap=clip(gap-leap,-.12,.12);falls=(s[17]+gap-tall)/dt}
+  const h=s[17]+gap;tall=h
   if(comfort){const body=high_.track(h,dt,seat.calm.soft);return {forward:seat.forward,side:side_.track(eye.z,dt,seat.leans.calm),up:seat.calm.up+.85*body+seat.calm.stands*near_.track(o.near,dt,seat.calm.slow),down:seat.down,look:0,near:seat.near,roll:0,wide:0}}
   const k=strength(o.shake),much=Math.min(1,k)
   const g=soft(t,cut,{ground:[s[19]<0?1:0,11],pace:[fast(s[4]),2.6],lean:[balance(s[4],s[32],0,s[19]<0?0:1,s[13]).roll,6],

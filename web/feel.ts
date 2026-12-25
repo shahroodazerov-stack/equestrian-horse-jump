@@ -35,11 +35,14 @@ export function lateRise(){
 const near=(p:number,at:number,wide=.2)=>{const d=p-at,q=(d-Math.round(d))/wide;return q>-1&&q<1?cos(q*PI/2)**4:0}
 export type Stride={hang:number,sit:number,pair:number,fore:number,pull:number,sway:number}
 export function strides(){
- const step=clock(),now:Stride={hang:0,sit:0,pair:0,fore:0,pull:0,sway:0};let top=.5,lead=1
+ const step=clock(),now:Stride={hang:0,sit:0,pair:0,fore:0,pull:0,sway:0};let top=.5,high=.5,lead=1
  return Object.assign((s:Float32Array,cut:boolean,flow=0,dull=0)=>{
   // A canter that dies in front of a fence has no beats left in it. Slower than this nobody canters.
   const dt=step(s[0]/120,cut),p=s[7],a=2*PI*p,gait=s[6],run=gait>=3?clip(s[4]/2.5):0,trot=gait===2?1:0,walk=gait===1?1:0
-  if(s[19]>=0)top=Math.max(s[19]<.1?0:top,s[17]);else if(dt<0)top=.5
+  // How high the last jump was, which says how deep he lands. In a combination he is still in the knees of
+  // one landing when he takes off again: that one keeps its depth until the next, or the eyes would drop by it at once.
+  if(s[19]>=0)high=Math.max(s[19]<.1?0:high,s[17]);else if(dt<0)high=.5
+  if(s[19]<0||dt<0)top=high
   // Bigger at a gallop, smaller when he is collected. With flow the beats melt together.
   const k=clip(s[4]/6)*(1+.8*fast(s[4]))*(1-.35*clip(s[13]-.35)),hard=k*(1-.45*flow),on=1+dull
   // When he changes his lead he throws his weight over within a stride. It once jumped by

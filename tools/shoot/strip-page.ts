@@ -22,22 +22,22 @@ import {presets} from '../../web/view/presets'
 // sheet, step: ticks between two drawn frames. lead: frames drawn before the first.
 // open: the shutter behind the horse and in the saddle, 200 for 1/200 s.
 // act: one of the moments in moments.ts, and from counts from its tick.
-// rider: who rides, a name from tools/riding/players.ts.
+// rider: who rides, a name from tools/riding/players.ts, and seed as in rider=near,2 of quick.mjs.
 // tall: the Grand Prix of this arena with its highest fence that many centimetres high, in place of the
 // schooling round. off=[n, seconds] begins so long before or after the n-th take-off of the ride.
 // side=[ahead,up,side,ahead,up,side,opening] is a lens that goes along beside the horse, from and to.
 // track: one of the courses of that town, by its number, as a player meets it there.
-export type Reel={site:number,cam:number,track?:number,from?:number,near?:number[],n?:number,every?:number,step?:number,lead?:number,cols?:number,wide?:number,mount?:number,calm?:boolean,weather?:number[],evening?:boolean,night?:boolean,dist?:number,fov?:number,shake?:number,low?:boolean,note?:string,open?:number,rider?:keyof typeof skills,act?:Moment,tall?:number,off?:number[],side?:number[]}
+export type Reel={site:number,cam:number,track?:number,from?:number,near?:number[],n?:number,every?:number,step?:number,lead?:number,cols?:number,wide?:number,mount?:number,calm?:boolean,weather?:number[],evening?:boolean,night?:boolean,dist?:number,fov?:number,shake?:number,low?:boolean,note?:string,open?:number,rider?:keyof typeof skills,seed?:string,act?:Moment,tall?:number,off?:number[],side?:number[]}
 export async function open(canvas:HTMLCanvasElement){
  const {view}=await studio(canvas),schooling=tracks.find(t=>t.id===source.id)!,runs:Record<string,Run>={},acts:Partial<Record<Moment,ReturnType<typeof act>>>={}
- const ride=async(c:Course,mount:number,who:keyof typeof skills)=>{
+ const ride=async(c:Course,mount:number,who:keyof typeof skills,seed?:string)=>{
   const version=newest(c.mode),wasm=await loadCore(version),skill=skills[who],set={version,mount:{...neutral,...traitsOf(mount)}}
   // The riding of open country is older and is guided along its line, at a gallop.
   if(version<22){
    const r=new Run(wasm,c,mount%3,0,0,0,undefined,{version});while(!r.finished&&r.s[0]<120*c.limit*1.8){const m=empty();m[6]=0;if(r.s[0]<4)m[5]=1;m[1]=.6;r.step(m)}
    const d=structuredClone(r.finish(r.finished?0:6));d.c=c;return new Run(wasm,c,mount%3,0,0,0,d)
   }
-  const r=new Run(wasm,c,mount%3,packAssists(skill.help),0,3,undefined,set),rider=new Rider(c,skill,who==='near'?7:1)
+  const r=new Run(wasm,c,mount%3,packAssists(skill.help),0,3,undefined,set),rider=new Rider(c,skill,seed??(who==='near'?7:1))
   while(!r.finished&&r.s[0]<120*c.limit*1.8)r.step(rider.ride(r.s))
   const d=structuredClone(r.finish(r.finished?0:6));d.c=c
   return new Run(wasm,c,mount%3,d.help,0,3,d)
@@ -49,7 +49,7 @@ export async function open(canvas:HTMLCanvasElement){
  // The place, the ride and the moment of a reel, and the way to draw its next picture.
  const begin=async(o:Reel,before:number)=>{
   const {site,cam,mount=0,every=6,step=every,rider='good'}=o,country=site>=200,played=o.act&&(acts[o.act]??=act(await loadCore(newest(0)),o.act)),course=played?played.run.course:country?trails[site-200]:o.track!==undefined?of(site,o.track):o.tall?raised(coursesAt(site>99?site-90:site)[0],o.tall):schooling
-  const run=played?.run??(runs[(country||o.tall||o.track!==undefined?site+':'+(o.tall??'')+':'+(o.track??'')+':':'arena:')+mount+rider]??=await ride(course,mount,rider)),next=[o.act,site,mount,o.evening,o.night,o.weather,o.low,o.tall,o.track].join()+run.rec.version
+  const run=played?.run??(runs[(country||o.tall||o.track!==undefined?site+':'+(o.tall??'')+':'+(o.track??'')+':':'arena:')+mount+rider+(o.seed??'')]??=await ride(course,mount,rider,o.seed)),next=[o.act,site,mount,o.evening,o.night,o.weather,o.low,o.tall,o.track].join()+run.rec.version
   if(next!==key){
    let place:Course=country||o.track!==undefined?course:visit(played?schooling:course,site>99?site-90:site,mount,site>99?stops[site-90].sand:!!o.night||site>=5,!!o.night,!!o.evening)
    if(played){const {g,route,spawn,yaw,len}=course;place={...place,g,route,spawn,yaw,len}}
