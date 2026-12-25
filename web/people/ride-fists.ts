@@ -162,7 +162,7 @@ export function fistsOf(q:Said):[Fist,Fist]{
   // the way is looked at, every two centimetres, and what lies below that line counts: no hand jumps from one place to the next.
   const lies_=Array.from({length:45},(_,k)=>below(place(.21+.02*k)))
   const meets=(y:number)=>{const want=row(y);let q=.20;for(let k=0;k<45;k++)q+=.02/(1+exp((want-lies_[k])/.022));return q},soft_=(v:number)=>.5*(v+sqrt(v*v+.0006))
-  {const near=meets(.55*lets+mix(.845+.01*take-.06*Math.tanh(max(0,-side*lens.z)/.3),.83,crest)),most=max(near+.02,meets(.75*lets+mix(.74,.725,crest)));x=near+soft_(x-near);x=most-soft_(most-x)}
+  {const near=meets(.55*lets+mix(.845+.01*take-.06*Math.tanh(max(0,-side*lens.z)/.3),.83,crest)),most=max(near+.02,meets(.75*lets+mix(.74,.734,crest)));x=near+soft_(x-near);x=most-soft_(most-x)}
   // Where the neck still stands beside the middle of the picture, with reduced motion most of all, because that lens does
   // not go over with him in a turn:
   // the hand on that side goes a little further along it and nearer to the mane, no further out than the edge.
