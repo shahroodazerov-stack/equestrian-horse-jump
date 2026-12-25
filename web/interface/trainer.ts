@@ -10,8 +10,8 @@ import {counted,tr} from '../../content/text'
 import {instead,near,type Why} from './verdict'
 export const trainer='Hanneke Boswinkel'
 // Causes that ask for the same thing next time.
-export type Matter='early'|'late'|'unasked'|'leg'|'beat'|'behind'|'ahead'|'mouth'|'turn'|'landing'|'balance'|'fast'|'slow'|'line'|'narrow'|'angle'|'deep'|'forward'|'still'|'long'|'tired'|'height'|'impulsion'|'ground'|'sight'|'trust'|'rider'|'heat'
-const matters:Partial<Record<Why,Matter>>={early:'early',stride:'early',aid:'early',late:'late',unasked:'unasked',leg:'leg',behind:'behind',ahead:'ahead',mouth:'mouth',turn:'turn',landing:'landing',balance:'balance',fast:'fast',slow:'slow',spread:'slow',line:'line',narrow:'narrow',angle:'angle',deep:'deep',wide:'forward',still:'still',inside:'forward',long:'long',distance:'deep',tired:'tired',height:'height',impulsion:'impulsion',ground:'ground',sight:'sight',trust:'trust',rider:'rider',heat:'heat'}
+export type Matter='early'|'late'|'unasked'|'leg'|'beat'|'behind'|'ahead'|'mouth'|'turn'|'landing'|'balance'|'fast'|'slow'|'line'|'narrow'|'angle'|'deep'|'forward'|'long'|'tired'|'height'|'impulsion'|'ground'|'sight'|'trust'|'rider'|'heat'
+const matters:Partial<Record<Why,Matter>>={early:'early',stride:'early',aid:'early',late:'late',unasked:'unasked',leg:'leg',behind:'behind',ahead:'ahead',mouth:'mouth',turn:'turn',landing:'landing',balance:'balance',fast:'fast',slow:'slow',spread:'slow',line:'line',narrow:'narrow',angle:'angle',deep:'deep',wide:'forward',inside:'forward',long:'long',distance:'deep',tired:'tired',height:'height',impulsion:'impulsion',ground:'ground',sight:'sight',trust:'trust',rider:'rider',heat:'heat'}
 export type Facts={
  what:string,fence:string,fences:string,horse:string,why:string
  before?:string,after?:string,pace?:string,asked?:string,side?:string,where?:string,straight?:string,out?:string,soon?:string,close?:string,since?:string,touched?:string,height?:string,spread?:string,far?:string,half?:string
@@ -86,8 +86,6 @@ add('many','angle','',f=>tr`Crooked to ${f.fences}. Go deeper into the turn.`)
 // The distance. Whoever left it to the horse hears that it was the horse.
 add('one','deep','alone',f=>tr`${f.what} at ${f.fence}. ${f.horse} chose the distance and came too close.`)
 add('many','deep','alone',f=>tr`Too close at ${f.fences}. ${f.horse} chose the distance.`)
-add('one','still','',f=>tr`${f.what} at ${f.fence}. Legs still for the last three strides.`)
-add('many','still','',f=>tr`Too close at ${f.fences}. Legs still for the last three strides.`)
 add('one','long','alone',f=>tr`${f.what} at ${f.fence}. ${f.horse} chose the distance and took off too soon.`)
 add('many','long','alone',f=>tr`Too far off at ${f.fences}. ${f.horse} chose the distance.`)
 add('one','deep','close',f=>tr`${f.what} at ${f.fence}. ${f.close} too close. Shorten six strides out.`)
@@ -202,7 +200,7 @@ export function weigh(a:Account){
  // The dearest first, and in a tie the one that comes first.
  return [...by].map(([matter,q])=>({matter,...q,jumps:[...q.jumps].sort((x,y)=>y.faults-x.faults||Number(y.word==='lucky')-Number(x.word==='lucky')||x.tick-y.tick),cost:q.cost*(new Set(q.jumps.map(j=>j.index)).size>1?1.6:1)})).sort((x,y)=>y.cost-x.cost)
 }
-const canters=new Set<Matter|''>(['impulsion','slow','deep','forward','still','long','leg','balance','tired']),most={soon:tr`Mostly too soon: wait for the third beat.`,late:tr`Mostly too late: one beat sooner.`,held:tr`Mostly held too long: a short tap.`}
+const canters=new Set<Matter|''>(['impulsion','slow','deep','forward','long','leg','balance','tired']),most={soon:tr`Mostly too soon: wait for the third beat.`,late:tr`Mostly too late: one beat sooner.`,held:tr`Mostly held too long: a short tap.`}
 // Every way to say the thing that matters, best kind first.
 export function choices(a:Account,s:Scene):{kinds:[Kind,Matter|''][],facts:Facts,jumps:Jump[]}[]{
  const out:{kinds:[Kind,Matter|''][],facts:Facts,jumps:Jump[]}[]=[],last=a.jumps.at(-1),room=(j:Jump)=>Math.min(j.fore??9,j.hind??9)
