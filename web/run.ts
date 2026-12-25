@@ -15,7 +15,7 @@ import {Core,coreVersion,ownBody,plainTack,solidGround,type Tack,type Things} fr
 import {court,followTest} from './ride/court'
 import {LATER} from './jump/landing'
 import {Steady,steady} from './ride/steady'
-import {roomToTurn,roundAgain} from './ride/round-again'
+import {roomToTurn,roundAgain,skirt,wheelAway} from './ride/round-again'
 import {ratedVersion} from './riding-core'
 import {Sim,Controls,RideEvent,empty,hash,nearest,followLine,seedOf} from './sim'
 import {Judge,judging,judgingOf} from './dressage'
@@ -159,10 +159,11 @@ export class Run{
  round?:P[]
  private back=0                     // since when he steps back to have room for it, 0 before the rider wants to go on
  private fence=0
+ private stood=0                    // the fence that he stopped at, which need not be the one he goes back to
  private get guided(){return !this.judge&&this.version>=23&&unpackAssists(this.rec.help).eye>0}
  // From the first wish to go on: a few steps back, then around.
  private comeAgain(cmd:Controls){
-  const s=this.s,g=this.course.g[this.fence],far=(g.p[0]-s[1])*g.d[0]+(g.p[1]-s[2])*g.d[1]
+  const s=this.s,g=this.course.g[this.fence]
   // In the air over the wrong fence the way back has only begun.
   if(s[19]>=0&&(this.version<30||this.j>12)||this.j>=this.round!.length-3)return this.rejoin()
   if(this.back<0){
@@ -172,8 +173,12 @@ export class Run{
   }
   if(Math.abs(cmd[0])>.05||cmd[5]&64)return this.rejoin()
   if(!this.back){if(!(cmd[5]&1)&&cmd[1]<.05)return;this.back=s[0]}
+  // He needs the room in front of the fence that he stands at. Where his own is another one, this one
+  // may have stopped him from either side.
+  const at=this.course.g[this.stood],ahead=(at.p[0]-s[1])*at.d[0]+(at.p[1]-s[2])*at.d[1],far=this.stood===this.fence?ahead:Math.abs(ahead)
   if(far<roomToTurn&&s[0]-this.back<480){cmd[1]=cmd[2]=0;cmd[5]=cmd[5]&~1|64;return}
-  this.back=-1;cmd[5]|=1;this.round=roundAgain([s[1],s[2]],g,this.course.mode===2?this.course.g:undefined);this.j=0
+  const field=this.course.mode===2?this.course.g:undefined
+  this.back=-1;cmd[5]|=1;this.round=this.stood===this.fence?roundAgain([s[1],s[2]],g,field):wheelAway([s[1],s[2]],s[3],at,g,field,this.course.g);this.j=0
  }
  private tours:number[]=[] // ways back that the lent line has shown him, for each fence
  // Whoever rode past his fence, or over another one, is shown the way back to it at
@@ -200,7 +205,8 @@ export class Run{
    this.tours[at]=(this.tours[at]??0)+1
    if(this.tours[at]!>2)return
   }
-  this.fence=at;this.back=-1;this.round=roundAgain([s[1],s[2]],g,field?this.course.g:undefined,true,s[3],this.course.g,s[4]>5.8?11:8);this.j=0
+  this.fence=at;this.back=-1;const way=roundAgain([s[1],s[2]],g,field?this.course.g:undefined,true,s[3],this.course.g,s[4]>5.8?11:8)
+  this.round=field?way:skirt(way,g,this.course.g);this.j=0
  }
  private rejoin(){
   this.round=undefined
@@ -295,7 +301,7 @@ export class Run{
    if(e.type===7)this.sliding=!judge&&!e.side&&this.version>=landings&&this.course.mode!==2?{tick:e.tick,x:s[1],v:s[2],dir:s[3],from:s[4],far:s[21]}:undefined
    if(!this.replaying&&e.type!==1){
     if(e.type===3||e.type===7)this.attempt++
-    if(e.type===7&&!e.side&&this.guided&&s[29]===0){const g=this.course.g,next=Math.round(s[24]);this.fence=this.version<30||g[e.index].num===g[next]?.num?e.index:next;this.back=0;this.round=roundAgain([s[1],s[2]],g[this.fence],this.course.mode===2?this.course.g:undefined);this.j=0}
+    if(e.type===7&&!e.side&&this.guided&&s[29]===0){const g=this.course.g,next=Math.round(s[24]);this.stood=e.index;this.fence=this.version<30||g[e.index].num===g[next]?.num?e.index:next;this.back=0;this.round=roundAgain([s[1],s[2]],g[this.fence],this.course.mode===2?this.course.g:undefined);this.j=0}
     if(!this.round&&(e.type===15||e.type===7&&e.side&&this.course.mode===2))this.rodePast(true)
     e.id=eventKey(e);e.attempt=this.attempt
     if([9,11].includes(e.type)){e.elapsed=s[26];e.status=s[29]}

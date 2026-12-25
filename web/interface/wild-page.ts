@@ -44,7 +44,7 @@ export const pointsOf=(c:Course)=>gatesOf(c).filter(q=>q.num!==Infinity&&!(q.num
 // Before him by a few seconds is good. By more it is a gallop that ends too early.
 const hasty=10
 export function wildGap(by:number,name:string):Line{
- const n=Math.round(Math.abs(by)),text=tr`To ${rider(name)}`
+ const n=Math.round(Math.abs(by)),text=tr`To ${rider(name)}|gap`
  return !n?{tone:'ahead',text,value:tr`level`}:by>0?{tone:'behind',text,value:tr`${n} s behind`}:by>-hasty?{tone:'ahead',text,value:tr`${n} s ahead`}:{tone:'behind',text:tr`Too fast`,value:tr`${n} s ahead`}
 }
 // --- After it ---

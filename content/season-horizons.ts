@@ -5,7 +5,7 @@ import {places,series,type Tour} from './season-plan'
 import {cityName} from './season-wishes'
 
 export const short=(name:string)=>(name.split(' ').slice(1).join(' ')||name).toUpperCase()
-export const secs=(n:number,l:Lang)=>n.toFixed(2).replace('.',l==='de'?',':'.')
+export const secs=(n:number,l:Lang)=>n.toFixed(2)
 // A round is written like in the list beside it, 71.59.
 export const clock=secs
 const euros=(n:number,l:Lang)=>l==='de'?n.toLocaleString('de-DE')+'\u00a0€':'€'+n.toLocaleString('en-GB').replace(/,/g,'\u00a0')

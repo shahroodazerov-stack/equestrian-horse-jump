@@ -16,19 +16,19 @@ import {indoors,thing} from './things'
 const faces=-.927,doors=[[4.85,-2.0],[7.31,1.28]] as const
 const wide=[1.2,1.95]                                         // wider pictures than this show the first, and the second
 export type Neighbour={look:Horse,body?:Readonly<Build>,mood:{manner:Manner,seed:number,lively:number}}
-type Seat={who:Neighbour,horse:Loose,calm:ReturnType<typeof settle>,t:number,up:number,until:number,out:boolean,wait:number,plane:{value:T.Vector4},beside:{value:T.Vector4},n:number}
+type Seat={who:Neighbour,horse:Loose,calm:ReturnType<typeof settle>,t:number,up:number,until:number,out:boolean,wait:number,plane:{value:T.Vector4},beside:{value:T.Vector4},n:number,call?:number}
 export type Row=ReturnType<typeof row>
 export function row(set:Stage){
  const root=new T.Group(),shell=new T.MeshBasicMaterial({color:new T.Color(.0095,.0070,.0050),side:T.BackSide}),inside=new T.BoxGeometry(3.96,2.42,2.1).translate(0,1.23,-1.12)
  const places=doors.map(([x,z])=>{const g=new T.Group();g.position.set(x,0,z);g.rotation.y=faces;g.add(thing('front'),thing('door'),new T.Mesh(inside,shell));root.add(g);return g})
  root.name='row';root.traverse(o=>{o.castShadow=false})
- const seats:(Seat|undefined)[]=[],you=V(),look=V(),hay=V(),nose=V();let home:Box|undefined,wants:Neighbour[]=[],clock=0,shown=true,pending=false,turn=0,up=false
+ const seats:(Seat|undefined)[]=[],you=V(),look=V(),hay=V(),nose=V();let home:Box|undefined,wants:Neighbour[]=[],clock=0,shown=true,pending=false,turn=0,up=false,called=0,alone=false
  const at=(k:number,x:number,y:number,z:number)=>places[k].localToWorld(V(x,y,z))
  const drop=(k:number)=>{const s=seats[k];if(s)set.remove(s.horse);seats[k]=undefined}
  // Head down at the hay, behind a door of its own and in a dark of its own.
  function settleIn(k:number,s:Seat){
   const o=at(k,0,0,0),out=at(k,0,0,1).sub(o),side=at(k,1,0,0).sub(o);s.plane.value.set(-out.x,0,-out.z,-out.dot(o));s.beside.value.set(side.x,0,side.z,side.dot(o))
-  Object.assign(s,{up:0,out:false,wait:0,calm:settle(9,9),until:.5+1.5*chance(s.who.mood.seed,2)+.9*k-.5*s.who.mood.lively,...(up?{out:true,until:9+6*chance(s.who.mood.seed,5),up:.35}:{})})
+  Object.assign(s,{up:0,out:false,wait:0,calm:settle(9,9),until:.5+1.5*chance(s.who.mood.seed,2)+.9*k-.5*s.who.mood.lively,...(up?{out:true,until:9+6*chance(s.who.mood.seed,5),up:.35}:{}),call:alone&&k===0?-1.5:undefined})
  }
  function seat(k:number,who:Neighbour){
   const horse=set.beside(who.look,{seed:who.mood.seed,lively:who.mood.lively},who.body),s={who,horse,t:7*chance(who.mood.seed,k),plane:{value:new T.Vector4()},beside:{value:new T.Vector4()},n:0} as Seat
@@ -37,6 +37,8 @@ export function row(set:Stage){
   void set.ready().catch(()=>{}).then(()=>{if(s.horse===horse&&seats.includes(s))horse.root.visible=shown})
  }
  function pose(k:number,s:Seat,dt:number){
+  // Whoever is alone calls over to you as soon as he sees somebody: the nose goes out and up, and the whole head shakes with it.
+  if(s.call!==undefined){s.call+=dt;if(s.call>=0&&s.call<dt)called++}const cry=s.call===undefined?0:ease(s.call/.22)*(1-ease((s.call-.9)/.5))
   const {mood}=s.who,shy=mood.manner.door==='turns'||mood.manner.door==='waits';s.t+=dt;s.until-=dt
   if(s.until<0){
    s.out=!s.out;s.n++;const r=chance(mood.seed+s.n,9.1)
@@ -45,7 +47,7 @@ export function row(set:Stage){
   s.up=clip(s.up+(s.out?dt/mix(1.7,1.0,mood.lively):-dt/2.2));const u=ease(s.up),place=at(k,.04,0,-mix(1.62,shy?1.18:.96,u))
   hay.copy(at(k,.22,.42,-.42));look.copy(hay).lerp(you,u);// Up inside first, and only then out over the door. Never through it.
   const out=ease((u-.42)/.58);nose.copy(at(k,mix(.22,-.10,out)+.03*u*Math.sin(s.t*.6),mix(.42,1.56,ease(u/.62))-.05*out+.03*u*Math.sin(s.t*.8),mix(-.42,.90,out)))
-  s.horse.pose(s.t,s.calm(dt,{place,heading:faces-Math.PI/2+home!.root.rotation.y,look,heed:.62*u,level:mix(-.85,mix(-.02,.25,mood.lively),u),reach:nose,near:shy?.96*(1-u):mix(.96,.84,u),hark:u>.3?[you,you]:[u>.05?you:undefined,undefined],chew:u<.3?.9:s.t%9<3?.55:0}))
+  s.horse.pose(s.t,s.calm(dt,{place,heading:faces-Math.PI/2+home!.root.rotation.y,look,heed:.62*u,level:mix(-.85,mix(-.02,.25,mood.lively),u),reach:nose,near:shy?.96*(1-u):mix(.96,.84,u),hark:u>.3?[you,you]:[u>.05?you:undefined,undefined],...(cry?{open:.42*cry,flare:cry,bend:[.10*cry,0,0,.24*cry+.045*cry*Math.sin(s.t*31)]}:{}),chew:cry?0:u<.3?.9:s.t%9<3?.55:0}))
  }
  return {
   root,
@@ -53,14 +55,16 @@ export function row(set:Stage){
   face(b:Box){home=b;b.root.add(root);root.updateMatrixWorld(true)},
   // Who is there today. The same horse stays the same horse. When the lorry has
   // brought somebody home with a new rosette they are up already and look over.
-  sit(all:Neighbour[],awake=false){
-   up=awake;wants=all.slice(0,doors.length);const had=seats.splice(0).filter(s=>!!s)
+  sit(all:Neighbour[],awake=false,nobody=false){
+   up=awake;alone=nobody;wants=all.slice(0,doors.length);const had=seats.splice(0).filter(s=>!!s)
    wants.forEach((w,k)=>{const i=had.findIndex(s=>s.who.look===w.look);if(i>=0){const s=had.splice(i,1)[0];settleIn(k,s);seats[k]=s}})
    for(const s of had)set.remove(s.horse)
    clock=0;pending=true
   },
   show(on:boolean){shown=on;for(const s of seats)if(s)s.horse.root.visible=on},
   // Something happened over there.
+  // How often one of them has called.
+  get calls(){return called},
   startle(){for(const s of seats)if(s&&!s.out&&s.up<.1){s.out=true;s.until=4+2*chance(s.who.mood.seed,s.n)}},
   step(dt:number,eye:T.Vector3,aspect:number,moving:boolean){
    if(!home)return

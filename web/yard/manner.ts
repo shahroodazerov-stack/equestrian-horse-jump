@@ -18,6 +18,6 @@ export function mannerOf(l:Life,at:Moment):Manner{
  const seen=dreads.filter(d=>d.shape).map(d=>({key:d.key,by:-feeling(l,d.key,at)+(50-temper(l,'bold'))*.5+day()*14})).filter(q=>q.by>22).sort((a,b)=>b.by-a.by)
  return {itch:itchOf(l),tickle:tickleOf(l),door:glad>58?'comes':glad>42?'looks':glad>28?'waits':'turns',
   lively:clamp(100-calm+fresh*.4+bell(day)*6)/100,greed:clamp(48+bell(drawn(l,'greed'))*20+(50-l.body.weight)*.8)/100,
-  pull:clamp(50+(temper(l,'bold')-50)*.35+(50-l.skill[3])*.5+fresh*.35-(l.trust-50)*.25)/100,ease:clamp(calm*.5+l.trust*.5)/100,startles:seen.slice(0,2).map(q=>q.key)}
+  pull:clamp(50+(temper(l,'bold')-50)*.35+(50-l.skill[3])*.5+fresh*.35-(l.trust-50)*.25)/100,ease:clamp(calm*.5+l.trust*.5)/100,seat:2*drawn(l,'seat')()-1,startles:seen.slice(0,2).map(q=>q.key)}
 }
 export {regions}

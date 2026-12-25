@@ -42,3 +42,17 @@ assert.ok(soon.hits.soon>soon.hits.met&&soon.hits.soon>3*soon.hits.late,'Apart i
 assert.ok(late.hits.late>late.hits.met&&late.hits.late>3*late.hits.soon,'Past each other is too late');assert.equal(late.change,-1)
 assert.ok(lost.change>0,'Who has lost it gets them back')
 assert.ok(right.seen>=.95*right.frames,'In every stride of the canter')
+{// He has the beat, the bars are gone, and he stops: before the canter has died away they are there again.
+ const run=new Run(wasm,c,0,help,0,0,undefined,{version,mount:neutral}),beat=new Beat(run.version,true);run.follow=true;let stops=-1,back=-1,was=0,rode=0
+ while(run.s[0]<120*40&&!run.finished&&back<0){
+  const s=run.s,t=s[0]/120,q=s[7]%1;beat.look(s)
+  if(s[6]>=3&&s[4]>5.5&&s[19]<0&&stops<0&&++rode>120*6)stops=t
+  if(stops<0)assert(beat.known,'Gone from him while he rides on the beat at '+t.toFixed(1))
+  else if(!beat.known)back=t
+  const leg=stops<0&&(s[6]<3?s[0]%60<30:q>.45&&q<.62)?1:0
+  run.step([0,0,0,0,0,0,help,0,leg,leg] as unknown as Parameters<Run['step']>[0]);was=s[4]
+ }
+ console.log('Without a leg from',stops.toFixed(1),'bars again at',back.toFixed(1),'at',was.toFixed(1),'m/s')
+ // This horse goes on by himself for a good while, and as long as he does nobody says anything.
+ assert(back>stops+1&&was>4,'Nobody helps him')
+}

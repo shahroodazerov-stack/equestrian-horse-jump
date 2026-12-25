@@ -5,6 +5,7 @@
 //
 // The three riders also answer differently. The weak one hides things and goes
 // on, the fair one says how it is, the strong one wants to win.
+import {opens} from '../../web/career/road'
 import {side} from '../../web/career/side'
 import {pathToFileURL} from 'node:url'
 import {dateOf,dates,levels,places,showOf,type Show} from '../../content/season-plan'
@@ -29,9 +30,9 @@ function idle(c:K.Career,m:Memory):Rider[]{
  return riders.filter(r=>!week!.on.has(m.ids[r]!)&&!y.visit?.line.riders.includes(m.ids[r]!))
 }
 const ways:Record<Level,Record<string,number>>={
- weak:{dream:1,water:2,double:2,dontask:0,phone:1,note:1,askme:1,favour:0,rein:1,price:2,question:1,week:1,figure:1,howhigh:2,saywhich:1,doweask:0},
- fair:{dream:0,water:1,double:1,dontask:1,phone:0,note:0,askme:0,favour:1,rein:0,price:1,question:0,week:0,figure:0,howhigh:0,saywhich:0,doweask:1},
- strong:{dream:2,water:0,double:0,dontask:0,phone:2,note:0,askme:0,favour:0,rein:0,price:0,question:2,week:1,howhigh:1,saywhich:2,doweask:0}}
+ weak:{dream:1,dreamnext:1,water:2,double:2,dontask:0,phone:1,note:1,askme:1,favour:0,rein:1,price:2,question:1,week:1,figure:1,howhigh:2,saywhich:1,doweask:0},
+ fair:{dream:0,dreamnext:0,water:1,double:1,dontask:1,phone:0,note:0,askme:0,favour:1,rein:0,price:1,question:0,week:0,figure:0,howhigh:0,saywhich:0,doweask:1},
+ strong:{dream:2,dreamnext:2,water:0,double:0,dontask:0,phone:2,note:0,askme:0,favour:0,rein:0,price:0,question:2,week:1,howhigh:1,saywhich:2,doweask:0}}
 export type Spoken={told:Told,answer?:number,memory:Memory,at:number,where:Where,place?:string}
 export type Goal={at:number,aims:Aims,memory:Memory,now:Now}
 // `field` is how strong the others are, see content/strength.ts.
@@ -63,7 +64,7 @@ export function telling(o:Telling){
  }
  function ask(at:At,where:Where|Where[],more:Partial<Moment>={}){
   const c=at.career,y=c.state!,m=at.memory,now=stamp(c.season,y.week),v=y.visit
-  const base:Omit<Moment,'where'>={at:now,seed:o.seed,horses:y.horses.map(h=>({h:h.id,fresh:Math.round(h.fresh),ready:h.grade,worth:K.valueOf(h)})),room:K.boxes(y)-y.horses.length,cash:c.cash,
+  const base:Omit<Moment,'where'>={at:now,seed:o.seed,horses:y.horses.map(h=>({h:h.id,fresh:Math.round(h.fresh),ready:h.grade,worth:K.valueOf(h)})),rank:K.rankOf(c),room:K.boxes(y)-y.horses.length,cash:c.cash,
    ...(at.show?{show:{place:at.show.place,level:at.show.level}}:{}),...(v?{here:riders.filter(r=>v.line.riders.includes(m.ids[r]!)),...(v.live?{with:riders.filter(r=>v.live!.rows.some(q=>q.id===m.ids[r]))}:{}),free:idle(c,m),...(v.called?{called:true,side:side(c)}:{})}:{}),...more}
   moments++
   const list=(Array.isArray(where)?where:[where]).map(where=>({...base,where})),t=list.length>1?nearest(m,list):scene(m,list[0]);if(!t)return
@@ -88,7 +89,7 @@ export function telling(o:Telling){
   // On the Monday after a show only what speaks of that show, as on the page of the week.
   const about=weekend(c)
   ask(at,['morning','plan','letter','market'],{...(stops.length?{soon:stops}:{}),...(about!==undefined?{about}:{})})
-  const view:Now={at:now,horses:y.horses.map(h=>({h:h.id,fresh:Math.round(h.fresh),ready:h.grade})),soon:stops,doors:stops.filter(q=>q.first),licensed:K.licensed(y)}
+  const view:Now={at:now,horses:y.horses.map(h=>({h:h.id,fresh:Math.round(h.fresh),ready:h.grade})),soon:stops,doors:stops.filter(q=>q.first),licensed:K.licensed(y),rank:K.rankOf(c),...(stops.length?{}:opens(c))}
   goals.push({at:now,aims:aims(at.memory,view),memory:{...at.memory,facts:[...at.memory.facts],horses:structuredClone(at.memory.horses)},now:view})
  }
  const open=(at:At)=>{if(!dawn){dawn=true;const {show,...rest}=at;ask(rest,'morning')}}

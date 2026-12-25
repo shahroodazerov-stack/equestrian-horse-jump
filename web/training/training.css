@@ -1,5 +1,5 @@
 /* A ride at home. Flat plates as in the ring, and nothing in the middle of the picture. */
-.athome :is(.strap,.nextup,#radar,#word,#card){display:none!important}
+.athome :is(.strap,#radar,#word,#card){display:none!important}
 #tries{position:absolute;left:var(--pad);bottom:max(4vh,16px);display:flex;align-items:center;gap:1em;height:3.3em;padding:0 1.15em;background:var(--plate);font-size:1.08em;font-weight:600}
 #tries i{display:flex;gap:.42em}
 #tries u{width:.55em;height:1.35em;background:#ffffff2e}

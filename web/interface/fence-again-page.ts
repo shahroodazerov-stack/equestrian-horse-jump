@@ -65,7 +65,7 @@ function clear(){document.body.classList.remove('fencing','told');document.getEl
 // A round in the saddle that has come to its end, or a fall: the try is over,
 // the page stays. True when this ride has no result.
 export function fenceEnds(){if(!fencing())return false;loop!.frame();draw();return true}
-const enter=()=>input.device==='pad'?hint('halt'):input.device==='keys'?`<kbd>${tr`Enter`}</kbd>`:''
+const enter=()=>input.device==='pad'?hint('halt'):input.device==='keys'?`<kbd>${tr`Enter|key`}</kbd>`:''
 function draw(){
  const l=loop,hud=document.getElementById('hud');if(!l||!hud)return
  document.body.classList.add('fencing');document.body.classList.toggle('told',!!l.told)
