@@ -30,30 +30,38 @@ function netOf({geometry:g}:SkinnedMesh):Net{
  known.set(g,out);return out
 }
 export type Sides=ReturnType<typeof sides>
+// Seen from the side, a point every centimetre: how far out the skin is there.
+const FINE=.01,ACROSS=132,HIGH=118,ALL=ACROSS*HIGH,SOFT=3
 export function sides(horse:SkinnedMesh){
- const {at,bones,weights,there}=netOf(horse),now=new Float32Array(3*N),p=new Vector3(),q=new Vector3()
- // The skin as it stands now.
+ const {at,bones,weights,there}=netOf(horse),now=new Float32Array(3*N),seen=new Float32Array(2*ALL),p=new Vector3(),q=new Vector3()
+ // The skin as it stands now, and what one sees of it from both sides: the outermost.
  function fit(){
-  const all=horse.skeleton.bones
+  const all=horse.skeleton.bones;seen.fill(NaN)
   for(let k=0;k<N;k++)if(there[k]){
    q.set(0,0,0);for(let n=0;n<4;n++){const w=weights[4*k+n];if(w)q.addScaledVector(p.set(at[3*k],at[3*k+1],at[3*k+2]).applyMatrix4(all[bones[4*k+n]].matrix),w)}
-   now[3*k]=q.x;now[3*k+1]=q.y;now[3*k+2]=q.z
+   now[3*k]=(q.x-X+.1)/FINE;now[3*k+1]=(q.y-Y+.1)/FINE;now[3*k+2]=k<ONE?-q.z:q.z
   }
- }
- // How far out the skin of that side lies at this length and height, or nothing where there is none.
- function wide(x:number,y:number,side:number):number|undefined{
-  const from=side>0?ONE:0;let far:number|undefined
-  for(let i=0;i<LONG-1;i++)for(let j=0;j<TALL-1;j++){
-   const k=from+i*TALL+j;if(!there[k]||!there[k+1]||!there[k+TALL]||!there[k+TALL+1])continue
-   const a=3*k,c=a+3*TALL,xa=now[a],xc=now[c];if(xa<x-.09&&xc<x-.09||xa>x+.09&&xc>x+.09)continue
-   const b=a+3,d=c+3;if(max(xa,now[b],xc,now[d])<x||min(xa,now[b],xc,now[d])>x||max(now[a+1],now[b+1],now[c+1],now[d+1])<y||min(now[a+1],now[b+1],now[c+1],now[d+1])>y)continue
-   for(const [l,m,n] of [[a,b,c],[d,c,b]]){
-    const ax=now[l]-x,ay=now[l+1]-y,bx=now[m]-x,by=now[m+1]-y,cx=now[n]-x,cy=now[n+1]-y,u=bx*cy-by*cx,v=cx*ay-cy*ax,w=ax*by-ay*bx,sum=u+v+w
-    if(!sum||u/sum<-1e-6||v/sum<-1e-6||w/sum<-1e-6)continue
-    const z=side*(u*now[l+2]+v*now[m+2]+w*now[n+2])/sum;if(far===undefined||z>far)far=z
+  for(let k=0;k<N;k++){
+   if(k%TALL===TALL-1||k%ONE>=ONE-TALL||!there[k]||!there[k+1]||!there[k+TALL]||!there[k+TALL+1])continue
+   const table=k<ONE?0:ALL,a=3*k,b=a+3,c=a+3*TALL,d=c+3
+   for(let half=0;half<2;half++){
+    const l=half?d:a,m=half?c:b,n=half?b:c,ax=now[l],ay=now[l+1],bx=now[m],by=now[m+1],cx=now[n],cy=now[n+1],size=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax);if(abs(size)<1e-6)continue
+    for(let i=max(0,ceil(min(ax,bx,cx)));i<=min(ACROSS-1,floor(max(ax,bx,cx)));i++)for(let j=max(0,ceil(min(ay,by,cy)));j<=min(HIGH-1,floor(max(ay,by,cy)));j++){
+     const v=((i-ax)*(cy-ay)-(j-ay)*(cx-ax))/size,w=((bx-ax)*(j-ay)-(by-ay)*(i-ax))/size,u=1-v-w;if(u<-1e-4||v<-1e-4||w<-1e-4)continue
+     const z=u*now[l+2]+v*now[m+2]+w*now[n+2],o=table+i*HIGH+j;if(!(seen[o]>=z))seen[o]=z
+    }
    }
   }
-  return far
+ }
+ // How far out the skin of that side lies at this length and height, softly over three centimetres round it, and how much
+ // skin there is: at the crest and at the throat it comes to an end little by little, and nothing that lies on it leaps.
+ function wide(x:number,y:number,side:number):[out:number,much:number]{
+  const u=(x-X+.1)/FINE,v=(y-Y+.1)/FINE,table=side>0?ALL:0;let sum=0,skin=0,out=0
+  for(let i=ceil(u-SOFT);i<=u+SOFT;i++)for(let j=ceil(v-SOFT);j<=v+SOFT;j++){
+   const w=(1-abs(i-u)/SOFT)*(1-abs(j-v)/SOFT);sum+=w;if(i<0||j<0||i>=ACROSS||j>=HIGH)continue
+   const z=seen[table+i*HIGH+j];if(z===z){skin+=w;out+=w*z}
+  }
+  return skin?[out/skin,skin/sum]:[0,0]
  }
  return {fit,wide}
 }

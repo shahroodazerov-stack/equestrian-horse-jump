@@ -75,6 +75,8 @@ const LAP=[.60,.105,.012] as const
 // The models stand for their portrait with a long neck. Somebody on a horse has the collar under the jaw: so many metres shorter.
 // From the saddle nobody sees it, and the lens sits where his eyes were.
 const COLLAR=.030
+// Before a fence the chin goes on by so many metres, down by so many, and up by this angle.
+const AHEAD=[.026,-.007,.075] as const
 // The hand that has all the reins: metres higher than beside the neck, and from the middle of the horse.
 const HELD=[.040,.020] as const
 // So many metres are left over at least on a long rein. And the larger of two that goes over into the other within so much.
@@ -320,6 +322,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   // The eyes stay level: of what the trunk hangs over, the head takes a fifth.
   if(j_){face.rotation.x+=j_.tilt+.20*(j_.tip+j_.bend);face.rotation.y+=j_.face+.25*j_.turn}
   if(does){torso.rotation.x+=does.tilt;torso.rotation.y-=.35*does.turn;face.rotation.x-=.4*does.tilt}
+  if(half){const w=half.reach*(air?1-ramp(arc,.45,.95):1);face.position.x+=AHEAD[0]*w;face.position.y+=AHEAD[1]*w;face.rotation.z+=AHEAD[2]*w}
   // The neck stays with the movement of the horse while the trunk sits against it, and in a good canter it takes the bound.
   if(bears){face.rotation.x+=bears.face;face.position.z+=bears.neck;face.position.y-=bears.rails*bob}
   if(pat){face.rotation.z-=.17*pat.look;face.rotation.y-=by*.20*pat.look;torso.rotation.y-=by*.05*pat.lean}
