@@ -229,9 +229,12 @@ async function there(p){
  if(!await p.locator('.before.arriving').count())return
  await p.keyboard.press('KeyX');assert.equal(await p.locator('.before.arriving').count(),0,'A key goes on from the arrival');assert.ok(await p.locator('.before .primary').count()&&await at(p),'The page stands there, with the cursor on it')
 }
+// In the still picture there is no foal to watch, and after .9 s the page asks for its name by itself. A slow machine
+// presses later than that, and then the button is gone because the page is already where it leads.
+const named=async p=>{const on=p.locator('[data-act="night-on"]').first();for(let i=0;i<9&&!await p.locator('#foalname').count();i++)await on.click({timeout:500}).catch(()=>{});await p.waitForSelector('#foalname')}
 async function visit(p,path){
  for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}
- for(const [k,a] of path.entries()){await (a==='else'?hub(p,path[k+1]):a==='found'?found(p):saves[a]?foaled(p,a):act(p,a));await p.waitForTimeout(40);await there(p)}
+ for(const [k,a] of path.entries()){await (a==='else'?hub(p,path[k+1]):a==='found'?found(p):a==='night-on'?named(p):saves[a]?foaled(p,a):act(p,a));await p.waitForTimeout(40);await there(p)}
  await p.waitForTimeout(240)
 }
 try{
