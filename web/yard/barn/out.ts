@@ -2,7 +2,7 @@
 // to know about it stands here first, so that the page and the field can be
 // built at the same time.
 import * as T from 'three'
-import {plainTail,shadier,small,sooner,tidy,unseen} from '../homecoming/coarse'
+import {plainTail,shadier,small,sooner,tidy,unseen,warms} from '../homecoming/coarse'
 import {V,clip,mix,rand,withDetail} from '../../mesh'
 import {subject} from '../../broadcast'
 import {thrifty} from '../../lite'
@@ -19,6 +19,7 @@ import {openHand} from './palm'
 import {loadThings} from './things'
 import {powder} from './powder'
 import {breath} from './breath'
+import {drips} from './drips'
 import {soakWith} from '../../light/soak'
 import type {Weather} from '../../light/conditions'
 
@@ -57,7 +58,7 @@ export const out:OutOf=async(r,models,_idle,quality,wish)=>{
  for(const o of world.getObjectsByProperty('name','Sleeve'))o.castShadow=false
  // Rain on a coat is what the ride has: points, streaks, drops where it cannot run on. The tail asks for it by itself.
  const rains=o.wet>.3?new T.Vector4(clip(.42+.45*o.wet),o.wet,0,2):undefined,soaks=(sec:number)=>{if(!rains)return;rains.z=sec;soakWith({wet:rains.x,rain:rains.y,gust:2} as Weather,sec)}
- const at_=V(),coats:ReturnType<typeof lyingCoat>[]=[]
+ const at_=V(),coats:ReturnType<typeof lyingCoat>[]=[],drops:ReturnType<typeof drips>[]=[]
  const pan=(at:T.Vector3)=>{const d=at.clone().sub(camera.position);return {far:d.length(),side:clip(d.normalize().dot(V(1,0,0).applyQuaternion(camera.quaternion))*.9,-1,1)}}
  const hears=(k:'hoof'|'blow'|'tear'|'nicker',loud:number,at:T.Vector3)=>{if(!wish.hears)return;const {far,side}=pan(at),l=loud/(1+(far/(k==='tear'?2.6:7))**2);if(l>.012)wish.hears(k,l,side)}
  // Earth in summer is brown, and against the sun it is gold. After rain nothing flies.
@@ -93,7 +94,7 @@ export const out:OutOf=async(r,models,_idle,quality,wish)=>{
   // Whoever stands more than three and a half metres off through this lens needs only every fifth triangle: what is
   // left out moves his outline by less than a point of the picture. Nobody but the one at your hand is nearer.
   let beast:Sheep|undefined;const far=()=>min(at_.setFromMatrixPosition(h.root.matrixWorld).distanceTo(camera.position),beast?beast.face.distanceTo(camera.position):99)*2.4/camera.projectionMatrix.elements[5]
-  thrifty(h.root,()=>far()>2.5);sooner(h.root,far=>mix(1,1.85,clip((far-1.3)/1.1)),far=>mix(1,1.32,clip((far-1.3)/1.1)));plainTail(h.root,()=>far()>2.5);unseen(h.root);shadier(h.root);small(h.root,()=>far()>7);const coat_=lyingCoat(h,rains);coat_.box(true,foal?1:.62);coats.push(coat_);tidy(h.root,inky(look.coat))
+  thrifty(h.root,()=>far()>2.5);sooner(h.root,far=>mix(1,1.85,clip((far-1.3)/1.1)),far=>mix(1,1.32,clip((far-1.3)/1.1)));plainTail(h.root,()=>far()>2.5);unseen(h.root);shadier(h.root);small(h.root,()=>far()>7);const coat_=lyingCoat(h,rains);coat_.box(true,foal?1:.62);coats.push(coat_);tidy(h.root,inky(look.coat));if(o.kind==='evening'||o.kind==='dusk'||o.kind==='dawn')warms(h.root,look.coat);if(rains)drops.push(drips(h))
   // The shade of a mane falls on his own neck, and from ten metres on nobody sees it there.
   h.mane.traverse(o=>{const own=o.onBeforeShadow,after=o.onAfterShadow;if(!(o instanceof T.Mesh)||!o.castShadow)return;const g=o.geometry as T.BufferGeometry;let count=0;o.onBeforeShadow=function(...a){own.apply(this,a);count=g.drawRange.count;if(far()>6.5)g.drawRange.count=0};o.onAfterShadow=function(...a){g.drawRange.count=count;after.apply(this,a)}})
   subject(h.root);world.add(h.root)
@@ -112,7 +113,8 @@ export const out:OutOf=async(r,models,_idle,quality,wish)=>{
   for(const o of herd){if(o===at)continue;const d=goal.from.distanceTo(o.here.setY(goal.from.y));if(d<2.4)goal.from.addScaledVector(across,2.4-d)}
   goal.from.y=place.ground(goal.from.x,goal.from.z)+eyes.high*mix(.80,1,size)
   // The horse stands a little beside the middle, with room where it looks.
-  const c=cos(at.run.state.heading),s=-sin(at.run.state.heading),side=c*across.x+s*across.z,low_=at.s.doing==='graze'?.16:0;goal.to.copy(p).add(V(0,mix(.98,1.16-low_,size)*at.k*(1-.42*at.s.down),0)).addScaledVector(across,.55*side).addScaledVector(across,-.10*far*(1-upright)*.5)
+  const c=cos(at.run.state.heading),s=-sin(at.run.state.heading),side=c*across.x+s*across.z,low_=(at.s.doing==='graze'?.16:0)+(h<590&&a>1.1?.34*size:0);// In a flat window the words take the lower third, so he stands above them.
+  goal.to.copy(p).add(V(0,mix(.98,1.16-low_,size)*at.k*(1-.42*at.s.down),0)).addScaledVector(across,.55*side).addScaledVector(across,-.10*far*(1-upright)*.5)
  }
  function follow(dt:number,w:number,h:number,calm:boolean){
   aim(w,h);const reach=asked>=0&&answer&&at?ease((asked-.2)/1.2):0
@@ -128,7 +130,7 @@ export const out:OutOf=async(r,models,_idle,quality,wish)=>{
   // Whoever stands before you is sharp from the lips to the eye.
   lens.focus=at?mix(camera.position.distanceTo(at.face),camera.position.distanceTo(at.here.setY(1.2)),.35*(1-reach)):8;lens.close=reach*clip((4-lens.focus)/2)
  }
- const step=(dt:number)=>{clock+=dt;for(const a of herd){a.watch(camera.position);a.tick(dt);mist_(a,dt)}haze?.step(dt);cloud?.step(dt);soaks(clock)}
+ const step=(dt:number)=>{clock+=dt;for(const a of herd){a.watch(camera.position);a.tick(dt);mist_(a,dt)}haze?.step(dt);cloud?.step(dt);soaks(clock);herd.forEach((a,i)=>drops[i]?.step(clock,a.here.y))}
  // Nobody begins with the first bite. A few seconds have passed already.
  for(let i=0;i<(wish.free!==undefined?2:40);i++)step(1/15)
  // Now and then one of them is lying down when you come, a foal more often than not.
@@ -150,7 +152,7 @@ export const out:OutOf=async(r,models,_idle,quality,wish)=>{
    void w;void h;place.draw({focus:lens.focus,exposure:shine,aperture:low?0:mix(.012+.010*clip((8-lens.focus)/4),.005,lens.close),...(at?{pair:at.horse.root}:{}),...(cut?{cut:true}:{})});cut=false
   },
   ready:()=>place.ready(),
-  dispose(){haze?.dispose();cloud?.dispose();if(rains)soakWith({wet:0,rain:0,gust:0} as Weather,0);palm?.dispose();for(const c of coats)c.dispose();for(const a of herd.splice(0)){world.remove(a.horse.root);a.horse.dispose()}place.dispose()},
+  dispose(){haze?.dispose();cloud?.dispose();if(rains)soakWith({wet:0,rain:0,gust:0} as Weather,0);palm?.dispose();for(const c of coats)c.dispose();for(const d of drops)d.dispose();for(const a of herd.splice(0)){world.remove(a.horse.root);a.horse.dispose()}place.dispose()},
   // For the camera of the picture tool.
   ...({probe:{herd,place,lens,camera,get clock(){return clock}}} as object)
  }

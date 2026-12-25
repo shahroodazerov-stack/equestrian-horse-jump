@@ -3,6 +3,7 @@
 // triangles over the same points: all points of a little cube that face the same way become one,
 // and what has no area left is not drawn.
 import * as T from 'three'
+import {coat} from '../../../content/coats'
 
 const {round,abs}=Math,known=new WeakMap<T.BufferGeometry,T.BufferGeometry>()
 // `cell` is the edge of the cube in metres.
@@ -69,6 +70,12 @@ export function tidy(root:T.Object3D,dark=false){
   // shines ten times as much as the rest, and on the bend of the dock those few made the white feather.
   const w=place.getW(i);place.setW(i,w-.62*((w*13.7)%1)/13.7)
   for(let k=0;k<3;k++)b.setComponent(i,k,.75*a.getComponent(i,k)+.25*Math.min(b.getComponent(i,k),2*a.getComponent(i,k)));shape.setY(i,Math.max(-.7,Math.min(.7,shape.getY(i))));shape.setW(i,.30)}
+}
+// In the evening the blue of the sky lies in whatever is turned away from the sun. On skin and grass one does not notice it, but the tail
+// of a palomino was as blue as slate. Pale hair lets the warm light through from behind, and that is what one sees.
+export function warms(root:T.Object3D,id:string){
+ const c=new T.Color(coat(id).hair.mane),pale=Math.max(0,Math.min(1,(c.r*.3+c.g*.6+c.b*.1-.08)/.25)),hue=(c.r-c.b)/Math.max(.004,c.r),much=pale*(.45+.55*Math.min(1,hue/.35));if(much<=0)return
+ for(const name of ['Tail','Tail strands','Mane strands','Mane']){const m=(root.getObjectByName(name) as T.Mesh|undefined)?.material as T.MeshStandardMaterial|undefined;if(!m?.color||m.userData.warm)continue;m.userData.warm=true;m.color.multiply(new T.Color(1+.14*much,1,1-.42*much));if(m.userData.shine)m.userData.shine.value*=1-.45*much}
 }
 // The locks under the single hairs have a long and a short list. The long one is for whoever could count them, and the
 // tail took it up again as soon as the single hairs were gone. `far` says whether this one is that far away.

@@ -26,19 +26,24 @@ export function lyingCoat(l:Loose,rain?:T.Vector4){
       strandNow_=((.72*cloud3(lies2_*mix(vec3(5.2,8.,8.),vec3(5.2,3.,5.2),leg_)/(1.+260.*px)+cloudOwn)+.28*cloud3(lies2_*2.3/(1.+160.*px)+cloudOwn*2.))-.5)*2.4*far_;
       // Under an open sky brown hair keeps its brown. Its shade was milk with a drop of lilac in it.
       float most_=max(dye.r,max(dye.g,dye.b)),hue_=(most_-dye.b)/max(.004,most_);dye*=mix(vec3(1.),vec3(1.07,.92,.76),smoothstep(.22,.60,hue_)*smoothstep(.12,.035,dot(dye,vec3(.3,.6,.1)))*woolNow);
+      // In the rain the hair sticks together: points as long as a finger with the dark between them, and out of them water runs down his
+      // sides in threads that wander. On his back it stands, under him he stays dry for a long time.
+      if(hideRain>.02){float up2_lc=clamp((1.52-R.y)/.12,0.,1.),run_lc=cloud3(vec3(R.x*47.+2.6*cloudB+1.3*cloudC,R.y*2.4+rainNow.y*.16,7.*sign(R.z))),thread_lc=smoothstep(.555,.66,run_lc)*up2_lc*smoothstep(.55,.90,R.y)*hideRain;
+       float point_lc=smoothstep(-.10,.30,hanks_/max(.2,woolNow)+.5*(cloud3(lies2_*vec3(2.6,1.7,1.7)+3.)-.5));
+       dye*=1.-hideRain*(.34*(1.-point_lc)+.40*thread_lc);foldUp+=hideRain*(.0011*point_lc+.0016*thread_lc);strandNow_*=1.-.85*hideRain;hideRun=max(hideRun,thread_lc);}
       // A grey was plaster out here: one white all over. What is left of his dapples lies on quarters, ribs and shoulder, pale discs in
       // a net of slate hair. Between the locks of white hair one looks onto dark skin. He has lain in the field, more on one side than on the
       // other, and on white hair one sees it: earth at hip, ribs and elbow, green at the hocks and the knees, brushed out along the hair.
       float white_lc=greyish*smoothstep(.10,.30,dot(dye,vec3(.3,.6,.1)))*(1.-hideWhite)*(1.-hideHorn)*(1.-hideBare)*smoothstep(1.52,1.30,R.x);
       if(white_lc>.01){
-       float own_lc=fract(cloudOwn.x*3.7+.31),side_lc=mix(.50,1.,step(0.,R.z*(own_lc-.5)));vec2 net_lc=cells(R*vec3(17.,20.,15.)+.65*vec3(cloudA,cloudB,cloudA)+cloudOwn*3.);
+       float own_lc=fract(cloudOwn.x*3.7+.31),side_lc=mix(.70,1.,step(0.,R.z*(own_lc-.5)));vec2 net_lc=cells(R*vec3(17.,20.,15.)+.65*vec3(cloudA,cloudB,cloudA)+cloudOwn*3.);
        float deep_lc=clamp(dapples.x,0.,1.),disc_lc=smoothstep(.66,.26,net_lc.x+.22*cloudB+.30*hanks_)*smoothstep(-.02,.22,net_lc.y-net_lc.x+.10),where_lc=smoothstep(.74,1.06,R.y)*smoothstep(.98,.60,R.x)*smoothstep(-.35,.45,cloudA+.45*smoothstep(-.1,-.6,R.x)+.25);
        float thin_lc=clamp(.5+1.15*hanks_/max(.2,woolNow)-.55*strandNow_,0.,1.);
        dye*=mix(vec3(1.),mix(mix(vec3(.56,.57,.61),vec3(.36,.365,.40),deep_lc),vec3(1.06,1.05,1.03),disc_lc),white_lc*where_lc*.88);
        dye*=mix(vec3(1.),vec3(.66,.665,.69),white_lc*thin_lc*.62*(1.+.5*leg_));
        float low_lc=smoothstep(1.42,1.05,R.y)*smoothstep(.66,.86,R.y),lain_lc=smoothstep(-.08,.08,cloud3(R*vec3(2.6,3.4,2.2)+cloudOwn*5.)-.50+.20*cloudB+.25*hanks_)*low_lc*smoothstep(.95,.60,R.x);
        float joint_lc=smoothstep(.17,.04,abs(R.y-.54+.05*cloudA))*smoothstep(-.35,.25,cloudB+.5*cloudA+.8*hanks_);
-       float earth_lc=clamp((lain_lc*side_lc*.95+joint_lc*.85)*(.80+1.5*(.5-thin_lc)),0.,.86)*white_lc*(1.-.8*hideRain);
+       float earth_lc=smoothstep(.20,.86,(lain_lc*side_lc+joint_lc*.95)*(.92+1.1*(.5-thin_lc)))*.90*white_lc*(1.-.8*hideRain);
        dye=mix(dye,mix(vec3(.140,.094,.050),vec3(.098,.106,.036),clamp(joint_lc*.75+.5*cloudC,0.,1.))*(1.+.5*hanks_),earth_lc);
        foldUp+=.0012*(disc_lc-.5)*white_lc*where_lc;}}
      // On a dark coat a little of it is seen as much as a lot on a grey, and as a film with soft ends: he is not a pinto.

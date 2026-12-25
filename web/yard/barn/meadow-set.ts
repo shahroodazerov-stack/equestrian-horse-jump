@@ -72,9 +72,9 @@ export function backdrop(img:HTMLImageElement|HTMLCanvasElement|undefined,o:Outs
  if(low&&img){source=document.createElement('canvas');source.width=4096;source.height=455;source.getContext('2d')!.drawImage(img,0,0,4096,455)}
  const map=new T.Texture(source);map.wrapS=T.RepeatWrapping;map.anisotropy=4;map.minFilter=T.LinearMipmapLinearFilter;map.needsUpdate=true
  const {rig}=o.sky,total=rig.sun*o.sun.y+rig.sky,m=new T.ShaderMaterial({name:'Land behind the field',transparent:true,depthWrite:false,side:T.BackSide,
-  uniforms:{map:{value:map},sun:{value:o.sun},key:{value:V(...rig.tint).multiplyScalar(rig.sun)},fill:{value:rig.sky},air:{value:air},haze:{value:rig.haze},cold:{value:bare?0:o.cold},total:{value:total}},
+  uniforms:{map:{value:map},sun:{value:o.sun},key:{value:V(...rig.tint).multiplyScalar(rig.sun)},fill:{value:rig.sky},air:{value:air},haze:{value:rig.haze},cold:{value:bare?0:o.cold},bare_mw:{value:Number(bare)},total:{value:total}},
   vertexShader:'varying vec3 ray;void main(){ray=position;vec4 p=projectionMatrix*viewMatrix*vec4(cameraPosition+position*200.,1.);gl_Position=p.xyww;gl_Position.z*=.9999;}',
-  fragmentShader:`varying vec3 ray;uniform sampler2D map;uniform vec3 sun,key,air;uniform float fill,haze,cold,total;${far}
+  fragmentShader:`varying vec3 ray;uniform sampler2D map;uniform vec3 sun,key,air;uniform float fill,haze,cold,total,bare_mw;${far}
    float bh_(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
    float bn_(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(bh_(i),bh_(i+vec2(1,0)),f.x),mix(bh_(i+vec2(0,1)),bh_(i+vec2(1,1)),f.x),f.y);}
    void main(){
@@ -85,7 +85,7 @@ export function backdrop(img:HTMLImageElement|HTMLCanvasElement|undefined,o:Outs
     // What is dark among the leaves is farther in than what is bright. Beside its surroundings, which are the same
     // photograph seen without sharpness, a trunk stands out and the gap next to it goes back.
     vec4 about_=textureGrad(map,vec2(a,clamp(uv.y,.002,.998)),dx*22.+vec2(.0016,0.),dy*22.+vec2(0.,.014));vec3 r3_=pow(about_.rgb,vec3(2.2));float beside_=dot(r3_/max(vec3(.012),1.-r3_),vec3(.2126,.7152,.0722)),stands_=clamp(l/max(.004,beside_),.25,3.);
-    float wood_=smoothstep(.6,1.6,el)*smoothstep(.55,.95,s.a)*smoothstep(.55,.95,about_.a);c*=mix(1.,pow(stands_,.55),wood_);l=dot(c,vec3(.2126,.7152,.0722));float deep_=smoothstep(1.05,.45,stands_)*wood_;
+    float wood_=smoothstep(.6,1.6,el)*smoothstep(.55,.95,s.a)*smoothstep(.55,.95,about_.a)*(1.-bare_mw);c*=mix(1.,pow(stands_,.55),wood_);l=dot(c,vec3(.2126,.7152,.0722));float deep_=smoothstep(1.05,.45,stands_)*wood_;
     // The photograph was taken with the sun over the end of the wood. What it
     // shows is taken as the colour of the leaves, and lit again: from the front
     // where the sun shines on it, only by the sky where it stands behind.
