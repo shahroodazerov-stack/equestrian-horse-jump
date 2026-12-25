@@ -93,7 +93,7 @@ export const leader=()=>chase?.leader
 export function homeLine(run:Run):Line|undefined{
  const to=chase?.leader;if(!to||!to.name||clocked()||run.s[27]!==(to.faults??0))return
  const by=Math.round((run.s[26]-to.time)*100)/100
- return {tone:by<=0?'ahead':'behind',text:to.own?tr`To your best round`:tr`To ${rider(to.name)}`,value:(by<0?'−':by>0?'+':'')+Math.abs(by).toFixed(2)}
+ return {tone:by<=0?'ahead':'behind',text:to.own?tr`To your best round`:tr`To ${rider(to.name)}|gap`,value:(by<0?'−':by>0?'+':'')+Math.abs(by).toFixed(2)}
 }
 // The clock is read when the horse leaves the ground, and shown when he is
 // back on it: nobody looks at a number in the air.

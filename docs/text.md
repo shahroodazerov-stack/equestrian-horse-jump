@@ -27,7 +27,18 @@ say(coat.label)                // a text that comes from data
 3. Name it in `tables` in `content/text/index.ts`: `de: {name: 'Deutsch', load: () => import('./de')}`. The code is loaded only by those who play in German.
 4. Give the player the choice with `languages` and `choose(code)`, and load the page again. Interface puts it into the settings when there is a second language.
 
-Still to do for German: decimals with a comma (heights and times are written with `toFixed` in many places) and the short words of the keys in prompts, which are set in small letters.
+The game starts in the first language of the computer that it speaks, and keeps what the player chose. The choice stands in the settings under Display and on the very first page.
+
+German is there. What people say stays English: the commentary, the trainer's voice, the letters and the talks of a career. Decimals keep the dot, as on the boards of a show. When sentences change, `node tools/text.mjs de` names the ones that are new.
+
+## Small helps for a table
+
+- **One English word, two in another language.** `tr\`Right|side\`` is another line of the table than `tr\`Right\``. English shows neither the bar nor what follows it.
+- **Cities.** `'Rome|city': 'Rom'`. In a sentence `tr` puts the name in by itself, and `spelt(city)` does it where a city stands alone.
+- **Endings.** A table may export `mend`, which sees every finished sentence. German makes "in 4 Tage" into "in 4 Tagen" there.
+- **Small letters.** `small(word)` is for a word inside an English sentence. German nouns keep their capital.
+- **Keys.** A sentence that names a key in English ("Hold V") names the aid in the table (`{latR}`), so the player sees the key of his own keyboard.
+- **All pages in pictures.** `SPEAK=de SHOTS=folder CHROME=… node tools/pages.mjs text`.
 
 ## Find forgotten texts
 

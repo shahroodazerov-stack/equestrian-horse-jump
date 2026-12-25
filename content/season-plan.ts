@@ -2,6 +2,7 @@
 // shows near the time of year at which each place holds its own. Small shows
 // run on both sides of the Atlantic, so that every yard has some within reach.
 import {stops} from './circuit'
+import {tr} from './text'
 import {surveyed} from './grounds'
 import {lands} from './country'
 
@@ -88,7 +89,7 @@ export function calendar(season:number):Show[]{
 export const inWeek=(season:number,week:number)=>calendar(season).filter(s=>s.week===week)
 export const showOf=(season:number,id:string)=>calendar(season).find(s=>s.id===id)
 // Monday of week 1 falls on 29 December, so week 3 opens on 12 January.
-const months=['January','February','March','April','May','June','July','August','September','October','November','December'],days=[31,28,31,30,31,30,31,31,30,31,30,31]
+const months=[tr`January`,tr`February`,tr`March`,tr`April`,tr`May`,tr`June`,tr`July`,tr`August`,tr`September`,tr`October`,tr`November`,tr`December`],short=[tr`Jan`,tr`Feb`,tr`Mar`,tr`Apr`,tr`May`,tr`Jun`,tr`Jul`,tr`Aug`,tr`Sep`,tr`Oct`,tr`Nov`,tr`Dec`],days=[31,28,31,30,31,30,31,31,30,31,30,31]
 export function dateOf(week:number,day=0):{day:number,month:number}{
  let n=(week-2)*7+5+day,m=0
  while(n>days[m]){n-=days[m];m=(m+1)%12}
@@ -96,7 +97,7 @@ export function dateOf(week:number,day=0):{day:number,month:number}{
 }
 export function dates(week:number,from=3,to=6){
  const a=dateOf(week,from),b=dateOf(week,to)
- return from===to?a.day+' '+months[a.month]:a.month===b.month?a.day+'–'+b.day+' '+months[a.month]:a.day+' '+months[a.month].slice(0,3)+' – '+b.day+' '+months[b.month].slice(0,3)
+ return from===to?tr`${a.day} ${months[a.month]}`:a.month===b.month?tr`${a.day}–${b.day} ${months[a.month]}`:tr`${a.day} ${short[a.month]} – ${b.day} ${short[b.month]}`
 }
 export const monthOf=(week:number)=>months[dateOf(week,3).month]
 export const levels=['National','1*','2*','3*','4*','5*']
