@@ -12,7 +12,7 @@
 // the side of the back of the hand: hang the sleeve there.
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
-import {ownSkin,loadOwnSkin} from './hand-own-skin'
+import {ownSkin,loadOwnSkin,flexed,type Tone} from './hand-own-skin'
 import {shapes as table,joints,fingers,type Shape,type Pose} from './hand-own-shapes'
 
 export type {Shape} from './hand-own-shapes'
@@ -30,7 +30,7 @@ export function loadOwnHands(){
 const slot=new Map(joints.map((k,i)=>[k,i])),rad=Math.PI/180,X=new T.Vector3(1,0,0),Y=new T.Vector3(0,1,0)
 const clamp=(x:number,a:number,b:number)=>Math.min(b,Math.max(a,x))
 export type OwnHand=ReturnType<typeof hand>
-export function hand(side:-1|1,{glove}:{glove?:string}={}){
+export function hand(side:-1|1,{glove,tone}:{glove?:string,tone?:Tone}={}){
  // The left hand is the right one in a mirror.
  const root=new T.Group(),turned=new T.Group(),forearm=new T.Group();root.name='Own hand';turned.scale.z=side;root.add(turned,forearm)
  let mesh:T.SkinnedMesh|undefined,bones:T.Bone[]=[],rest:T.Quaternion[]=[],skin:ReturnType<typeof ownSkin>|undefined,gone=false
@@ -38,12 +38,12 @@ export function hand(side:-1|1,{glove}:{glove?:string}={}){
  function build(){
   if(!made||mesh||gone)return
   const {geometry,bones:list}=made;bones=list.map(b=>{const o=new T.Bone();o.name=b.name;o.position.set(...b.place);o.quaternion.set(...b.turn);return o});rest=bones.map(b=>b.quaternion.clone())
-  skin=ownSkin(side,glove);mesh=new T.SkinnedMesh(geometry,skin.material);mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false
+  skin=ownSkin(side,glove,tone);mesh=new T.SkinnedMesh(geometry,skin.material);mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false
   list.forEach((b,i)=>{by.set(b.name,i);if(b.parent>=0)bones[b.parent].add(bones[i]);else mesh!.add(bones[i])})
   mesh.updateMatrixWorld(true);mesh.bind(new T.Skeleton(bones));turned.add(mesh)
  }
  build();if(!mesh)void loadOwnHands().then(build)
- const x=new T.Vector3(),y=new T.Vector3(),z=new T.Vector3(),p=new T.Vector3(),q=new T.Quaternion(),q2=new T.Quaternion(),m=new T.Matrix4(),e=new T.Euler();let last:number|undefined
+ const x=new T.Vector3(),y=new T.Vector3(),z=new T.Vector3(),p=new T.Vector3(),q=new T.Quaternion(),q2=new T.Quaternion(),m=new T.Matrix4(),e=new T.Euler();let last:number|undefined;const bends=new Float32Array(flexed)
  const n=(k:string)=>now[slot.get(k)!]
  const set=(name:string,ax:number,ay:number,az:number)=>{const i=by.get(name);if(i===undefined)return;bones[i].quaternion.copy(rest[i]).multiply(q2.setFromEuler(e.set(ax*rad,ay*rad,az*rad,'YZX')))}
  return {
@@ -84,8 +84,12 @@ export function hand(side:-1|1,{glove}:{glove?:string}={}){
     for(let j=1;j<4;j++){const name=k+j,bend=n(name)+(j===1?.5:1)*life(i)*(1-.8*press)*(k==='thumb'?.4:1);set(name,j===1?n(k+'Roll'):0,j===1?n(k+'Out')-(made.splay[k]??0):0,-(bend-made.bent[name]*(k==='thumb'?0:1)))}
    }
    set('palm-ring',0,0,-n('cup')*.45);set('palm-little',-n('cup')*.5,0,-n('cup'))
-   skin?.state({now,press,seconds})
+   // What the flesh has to know: the bend of each joint, the grip and how far the hand is shut.
+   let shut=0;for(let i=0;i<flexed;i++){const [k,j]=[fingers[Math.floor(i/3)],i%3+1],b=n(k+j)/90;bends[i]=clamp(b,-.3,1.25);if(i>2)shut+=b/12}
+   skin?.state(bends,clamp(1.15*shut*(.45+.55*press)+.25*press,0,1),clamp((shut-.22)/.38,0,1))
   },
+  // Dust from the coat on it, 0 to 1.
+  soil(x:number){skin?.dust(x)},
   drop(){gone=true;root.removeFromParent();skin?.drop();mesh?.skeleton.dispose()}
  }
 }

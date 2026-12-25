@@ -1,7 +1,112 @@
-// The skin of your own hands.
+// The skin of your own hands, by the same thinking as the skin of the faces
+// (skin-shader.ts): two pigments over a tone, light that travels some way under the
+// surface, a film of oil that is not everywhere the same. New here: nails, veins and
+// tendons that stand out when the hand grips, folds that smooth out over a bent
+// joint, and the shade inside a closed fist. Pictures by tools/assets/yard/hand-own.py.
+//
+// hand-own         red brown pigment, green blood, .5 is the tone itself; blue nail, above a half its white rim
+// hand-own-relief  slope across and up, millimetre to millimetre
+// hand-own-veins   the same for veins and tendons, blue where a vein shines through
+// hand-own-shade   red open sky, green how thin the flesh is, blue oil
 import * as T from 'three'
-export async function loadOwnSkin(){}
-export function ownSkin(_side:-1|1,_glove?:string){
- const material=new T.MeshPhysicalMaterial({color:new T.Color(.60,.36,.26),roughness:.52})
- return {material:material as T.Material,state(_:{now:number[],press:number,seconds:number}){},drop(){material.dispose()}}
+import {picture} from '../view/textures'
+import {around,lamps} from './skin-shader'
+
+type Maps=Record<'pigment'|'relief'|'veins'|'shade',T.Texture>
+let maps:Maps|undefined
+export async function loadOwnSkin(){
+ if(maps)return
+ const [pigment,relief,veins,shade]=await Promise.all(['','-relief','-veins','-shade'].map(k=>picture('stable/hand-own'+k,{near:true,anisotropy:8})));maps={pigment,relief,veins,shade}
+}
+export type Tone=readonly [number,number,number]
+const usual:Tone=[.50,.300,.205]
+export const flexed=15                                     // joints whose bend changes the shape of the flesh
+const pars=`
+ uniform sampler2D pigment,relief,veins,shade;uniform vec3 tone_;uniform float strain_,deep_,dust_;
+ varying vec2 at_;varying float shut_,taut_;varying vec3 body_;
+ vec3 albedo_,Ng_;float open_,thin_,oil_,curve_,dull_,nail_,rim_;
+ ${around}
+ float hx_(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
+ float vx_(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hx_(i),hx_(i+vec2(1,0)),f.x),mix(hx_(i+vec2(0,1)),hx_(i+vec2(1,1)),f.x),f.y);}
+ // The edge of the light is as wide as the light can travel under the surface, and red travels farthest.
+ vec3 terminator(vec3 c,vec3 w){vec3 x=c/w;return c/(1.+exp(-1.6*x-.07*x*x*x))+w*.3989*exp(-.5*x*x);}
+ float lobe(float a,float nh,float nv,float nl){float a2=a*a,d=nh*nh*(a2-1.)+1.;return .31831*a2/(d*d)*.5/max(mix(2.*nl*nv,nl+nv,a),1e-4);}
+ void flesh(vec3 L,vec3 full,vec3 lit,vec3 V,vec3 N,float rough,inout ReflectedLight sum){
+  float shadow=clamp(max(lit.r,max(lit.g,lit.b))/max(max(full.r,max(full.g,full.b)),1e-5),0.,1.);
+  // Inside a closed fist no lamp arrives, though the shadow picture is too coarse to know it.
+  float in_=mix(1.,smoothstep(.15,.75,open_),.85)*(1.-.9*shut_);shadow*=in_;lit*=in_;
+  N=normalize(mix(Ng_,N,mix(.35,1.,smoothstep(.02,.45,dot(Ng_,L)))));
+  vec3 soft=vec3(pow(shadow,.74),pow(shadow,.95),shadow);
+  vec3 c=vec3(dot(normalize(mix(N,Ng_,.72)),L),dot(normalize(mix(N,Ng_,.38)),L),dot(normalize(mix(N,Ng_,.18)),L));
+  vec3 w=clamp(vec3(3.4,1.25,.72)*curve_,vec3(.05,.02,.012),vec3(.40,.22,.15))*(1.-.45*deep_)*(1.-.6*nail_);
+  sum.directDiffuse+=full*soft*terminator(c,w)*albedo_*.31831;
+  // Light that has crossed the rim of a finger or the skin between thumb and hand.
+  float back=max(0.,-dot(Ng_,L));sum.directDiffuse+=full*thin_*thin_*(back*.8+.02)*(1.-shut_)*mix(.25,1.,shadow)*vec3(.075,.014,.006)*(1.-.75*deep_);
+  float nl=max(dot(N,L),0.),nv=max(dot(N,V),1e-3);vec3 H=normalize(L+V);float nh=max(dot(N,H),0.),lh=max(dot(L,H),0.),f0=mix(.028,.046,nail_),f=f0+(1.-f0)*pow(1.-lh,5.),a=rough*rough;
+  float s=mix(lobe(clamp(a*1.35,.05,1.),nh,nv,nl),lobe(clamp(a*.55,.018,1.),nh,nv,nl),.14+.20*oil_+.35*nail_);
+  sum.directSpecular+=lit*nl*f*s*dull_;
+  // Down catches light along the outline.
+  sum.directDiffuse+=lit*pow(1.-nv,3.5)*(.35+.65*max(0.,dot(N,L)))*smoothstep(-.35,.35,dot(N,L))*vec3(.034,.029,.025)*(1.-nail_);
+ }`
+export function ownSkin(_side:-1|1,_glove?:string,tone:Tone=usual){
+ const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.5,metalness:0}),deep=T.MathUtils.clamp((.53-tone[0])/.43,0,1)
+ const flex={value:new Float32Array(flexed)},strain={value:.6},dust={value:0},closed={value:0}
+ const {pigment,relief,veins,shade}=maps!
+ m.onBeforeCompile=s=>{
+  Object.assign(s.uniforms,{pigment:{value:pigment},relief:{value:relief},veins:{value:veins},shade:{value:shade},tone_:{value:new T.Vector3(...tone)},deep_:{value:deep},strain_:strain,dust_:dust,flex_:flex,closed_:closed})
+  s.vertexShader=`#define FLEX ${flexed}
+   uniform float flex_[FLEX],closed_;varying vec2 at_;varying float shut_,taut_;varying vec3 body_;
+  `+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+   at_=uv;body_=position;taut_=0.;
+   // The palm and the inside of the fingers lie in the dark when the hand closes.
+   {float inner_=smoothstep(.15,-.55,normal.y)*smoothstep(.035,.075,position.x);shut_=inner_*closed_;}`)
+  s.fragmentShader=s.fragmentShader
+   .replace('#include <lights_physical_pars_fragment>','#include <lights_physical_pars_fragment>\n'+pars)
+   .replace('#include <map_fragment>',`
+    vec3 p_=texture2D(pigment,at_).rgb,s_=texture2D(shade,at_).rgb,v_=texture2D(veins,at_).rgb;
+    float brown=(p_.r-.50196)/.22,blood=(p_.g-.50196)/.22;nail_=smoothstep(.12,.42,p_.b);rim_=smoothstep(.62,.92,p_.b);
+    open_=s_.r;thin_=s_.g;oil_=s_.b;
+    vec3 brown_=vec3(.30,.56,.88)*(.62+.38*deep_),blood_=vec3(.055,.34,.27)*(1.-.45*deep_);
+    // A joint that is bent hard squeezes the blood out of the skin over it.
+    blood-=.55*max(taut_,0.);
+    albedo_=tone_*exp(-brown_*min(brown,2.4)-blood_*blood);
+    // A vein lies deep: red light comes back from above it, so it looks blue green and a little darker.
+    albedo_*=mix(vec3(1.),vec3(.80,.925,.955),v_.b*(.55+.35*strain_)*(1.-.5*deep_));
+    albedo_=mix(albedo_,mix(tone_,vec3(.60,.50,.40),.55)*exp(-blood_*blood*.8-vec3(.10,.22,.34)*max(brown+.55,0.)),nail_*.85);
+    albedo_=mix(albedo_,vec3(.60,.53,.42)*exp(-vec3(.7,.95,1.25)*max(brown+.30,0.)),rim_*.85);
+    // Dust out of a coat: greyer, and it stays where the skin is not smooth.
+    {float d_=dust_*(.35+.65*vx_(at_*900.))*(.4+.6*vx_(at_*60.));albedo_=mix(albedo_,vec3(.30,.26,.21),clamp(d_,0.,.7)*(1.-.5*nail_));oil_*=1.-.8*dust_;}
+    albedo_=clamp(albedo_,0.,.90);diffuseColor.rgb=albedo_;`)
+   .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(.70,.37,oil_),.26,nail_*(1.-.5*rim_));')
+   .replace('#include <normal_fragment_maps>',`
+    Ng_=normalize(vNormal)*(gl_FrontFacing?1.:-1.);
+    {
+     // Slopes are true slopes, millimetre to millimetre, along the sheet.
+     vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition);vec2 a0=dFdx(at_),a1=dFdy(at_);float det=a0.x*a1.y-a1.x*a0.y,s=det<0.?-1.:1.;
+     vec3 t_=normalize((q0*a1.y-q1*a0.y)*s+1e-12),b_=normalize((q1*a0.x-q0*a1.x)*s+1e-12);
+     vec2 r_=(texture2D(relief,at_).rg-.50196)*1.9*clamp(1.-.70*max(taut_,0.)+.5*max(-taut_,0.),.2,1.6)+(v_.rg-.50196)*.95*strain_;
+     float px=length(fwidth(at_))*2048.;
+     // Finer than the picture can hold: the grain between the lines.
+     vec2 g_=at_*vec2(9100.,9100.);float e_=(1.-smoothstep(.25,.9,px*.9))*(1.-.85*nail_);if(e_>0.)r_+=e_*.16*vec2(vx_(g_+.7)-vx_(g_-.7),vx_(g_+vec2(-.7,.7)+31.)-vx_(g_+vec2(.7,-.7)+31.));
+     normal=normalize(Ng_-t_*r_.x-b_*r_.y);
+     float steep_=dot(r_,r_);roughnessFactor+=.30*smoothstep(.02,.25,steep_)*(1.-nail_);dull_=1.-.6*smoothstep(.02,.22,steep_)*(1.-nail_);
+     roughnessFactor=clamp(roughnessFactor+.05*smoothstep(1.,6.,px),.2,.9);
+     // How tightly the flesh is rounded here, one over millimetres.
+     curve_=clamp(length(fwidth(Ng_))/max(length(fwidth(vViewPosition)),1e-6)*.001,.012,.16);
+    }`)
+   .replace('#include <lights_fragment_begin>',lamps('flesh(directLight.direction,directionalLight.color.g<0.?vec3(0.):directionalLight.color,directLight.color,geometryViewDir,normal,material.roughness,reflectedLight);')
+    .replace('irradiance += getLightProbeIrradiance( lightProbe, geometryNormal );','irradiance+=vec3(soft_(normalize(mix(normal,Ng_,.7))).r,soft_(normalize(mix(normal,Ng_,.35))).g,soft_(normal).b);'))
+   .replace('#include <aomap_fragment>',`
+    // Light that is thrown about in a hollow of skin comes out redder.
+    {float a=clamp(open_*(1.-.80*shut_),.03,1.);vec3 k=clamp(albedo_*.85,0.,1.),many=a/(1.-k*(1.-a)*.9);
+     reflectedLight.indirectDiffuse*=many*vec3(1.05,.99,.965);
+     float nv=clamp(dot(normal,geometryViewDir),0.,1.);reflectedLight.indirectSpecular*=mix(a*a,1.,.2*a)*dull_;
+     reflectedLight.indirectDiffuse+=soft_(normal)*pow(1.-nv,3.5)*a*vec3(.026,.022,.019)*(1.-nail_);}`)
+ }
+ m.customProgramCacheKey=()=>'own-hand-1'
+ return {material:m as T.Material,
+  // How far each joint is bent (0 to 1), how hard the hand grips and how far it is closed.
+  state(bends:ArrayLike<number>,grip:number,shut:number){flex.value.set(bends);strain.value=.55+.75*grip;closed.value=shut},
+  dust(x:number){dust.value=x},
+  drop(){m.dispose()}}
 }

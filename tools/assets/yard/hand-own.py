@@ -49,9 +49,10 @@ def source():
                 wrist=cb[(fs==9)&(cb[:,0]>0)&(cb[:,2]<1.2)];w=wrist[np.argsort(wrist[:,2])[-20:]].mean(0)
                 faces=(cb[:,0]>.2)&(cb[:,2]>.6)&(hand|((fs==12)&(np.linalg.norm(cb-w,axis=1)<.27)&(cb[:,2]>w[2]-.03)))
             keep=faces[base]
-            if who=='male' or level not in (1,2,3):ids=np.unique(q[keep]);out['ids%d'%level]=ids
-            ids=out['ids%d'%level];at=np.full(len(v),-1);at[ids]=np.arange(len(ids))
-            out['%s%d'%(who,level)]=v[ids];out['q%d'%level]=at[q[keep]];out['uv%d'%level]=uv[keep];out['fs%d'%level]=fs[base[keep]]
+            # The two number their corners differently, but they were cut out by the same pattern: one corner, one place on it.
+            if who=='male':ids=np.unique(q[keep]);at=np.full(len(v),-1);at[ids]=np.arange(len(ids));out['q%d'%level]=at[q[keep]];out['male%d'%level]=v[ids];out['uv%d'%level]=uv[keep];out['fs%d'%level]=fs[base[keep]]
+            else:
+                far,i=cKDTree(uv[keep].reshape(-1,2)).query(out['uv%d'%level].reshape(-1,2));w=np.zeros_like(out['male%d'%level]);n_=np.zeros(len(w));to=out['q%d'%level].ravel();np.add.at(w,to,v[q[keep]].reshape(-1,3)[i]);np.add.at(n_,to,1);out['female%d'%level]=w/n_[:,None];print('pattern apart by',far.max())
     np.savez(path,**out);return np.load(path)
 
 S=source()
@@ -217,14 +218,145 @@ def glb(path,at,index,extras):
 def quaternion(R):
     from scipy.spatial.transform import Rotation;return Rotation.from_matrix(R).as_quat().round(6).tolist()
 
+def place(uv):
+    """The pattern on one sheet: the hand as it was cut, the upper half of the forearm smaller into the free corner."""
+    uv=np.asarray(uv,float)-2;up=uv[...,:1]>1;return np.where(up,np.array([.553,.688])+(uv-np.array([1.235,.030]))*.70,uv)
+
 def build():
-    p,q=form(2);p=own(p);fs=S['fs2'];uv=S['uv2'];f=tri(q)
+    p,q=form(2);p=own(p);fs=S['fs2'];uv=place(S['uv2']);f=tri(q)
     if flip:f=f[:,::-1]
     n=normals(p,f);print(len(p),'corners',len(f),'triangles','outward',(n*(p-p.mean(0))).sum(1).mean()>0)
     W=weights(p,q,fs,f);top=np.argsort(-W,1)[:,:4];w=np.take_along_axis(W,top,1);w/=w.sum(1,keepdims=True);w8=np.round(w*255).astype(int);w8[:,0]+=255-w8.sum(1)
     # Corners on a cut of the pattern stand twice.
-    corner=np.vstack([np.c_[q[:,k],np.round(uv[:,k]*20000).astype(int)] for k in range(4)]);keys,inv=np.unique(corner,axis=0,return_inverse=True);inv=inv.ravel().reshape(4,-1).T;of=keys[:,0];UV=keys[:,1:]/20000-2
+    corner=np.vstack([np.c_[q[:,k],np.round(uv[:,k]*20000).astype(int)] for k in range(4)]);keys,inv=np.unique(corner,axis=0,return_inverse=True);inv=inv.ravel().reshape(4,-1).T;of=keys[:,0];UV=keys[:,1:]/20000
     F=np.vstack([inv[:,[0,1,2]],inv[:,[0,2,3]]]);F=F[:,::-1] if flip else F
     extras=dict(bones=[dict(name=b['name'],parent=b['parent'],place=Local[i][:3,3].round(6).tolist(),turn=quaternion(Local[i][:3,:3])) for i,b in enumerate(Bones)],bent={k:round(a,2) for k,a in Bent.items()},splay={k:round(a,2) for k,a in Splay.items()},elbow=elbow.round(4).tolist())
     glb(OUT+'/hand-own.glb',[('POSITION',p[of].astype('<f4'),False),('NORMAL',np.round(n[of]*127).astype('i1'),True),('TEXCOORD_0',UV.astype('<f4'),False),('JOINTS_0',top[of].astype('u1'),False),('WEIGHTS_0',w8[of].astype('u1'),True)],F,extras)
 if DO in('form','all'):build()
+
+# Skin ----------------------------------------------------------------------
+SHEET=2048
+def cast(level,N):
+    """For each texel of the sheet the triangle of the hand that lies there."""
+    import trimesh
+    from trimesh.ray.ray_pyembree import RayMeshIntersector
+    p,q=form(level);p=own(p);uv=place(S['uv%d'%level]);n=normals(p,tri(q)[:,::-1] if flip else tri(q))
+    Q=np.r_[q[:,[0,1,2]],q[:,[0,2,3]]];T=np.r_[uv[:,[0,1,2]],uv[:,[0,2,3]]];flat=np.c_[T.reshape(-1,2)*N,np.zeros(3*len(Q))]
+    r=RayMeshIntersector(trimesh.Trimesh(flat,np.arange(len(flat)).reshape(-1,3),process=False),scale_to_box=False);X,Y=np.meshgrid(np.arange(N)+.5,np.arange(N)+.5);o=np.c_[X.ravel(),Y.ravel(),np.full(N*N,9.)]
+    loc,i,t=r.intersects_location(o,np.tile([0,0,-1.],(len(o),1)),multiple_hits=False);a,b,c=(T[t,k]*N for k in range(3));w=loc[:,:2];cr=lambda u,v:u[:,0]*v[:,1]-u[:,1]*v[:,0];A=cr(b-a,c-a);B=np.stack([cr(b-w,c-w),cr(c-w,a-w),cr(a-w,b-w)],1)/A[:,None]
+    return i,Q[t],B,p,n,q
+def cells(p,seed):
+    """Distance to the nearest and to the second of points strewn one to a unit: the net of fine lines in skin."""
+    from numba import njit,prange
+    @njit(parallel=False,fastmath=True)
+    def go(p,seed):
+        out=np.empty((len(p),2))
+        for n in range(len(p)):
+            x,y,z=p[n];i,j,k=int(np.floor(x)),int(np.floor(y)),int(np.floor(z));a=b=9.
+            for u in range(-1,2):
+                for v in range(-1,2):
+                    for w in range(-1,2):
+                        h=((i+u)*73856093)^((j+v)*19349663)^((k+w)*83492791)^(seed*2654435761);h&=0xffffffff;h=((h^(h>>15))*2246822519)&0xffffffff;h=((h^(h>>13))*3266489917)&0xffffffff;h^=h>>16
+                        dx=i+u+(h&1023)/1023.-x;dy=j+v+((h>>10)&1023)/1023.-y;dz=k+w+((h>>20)&1023)/1023.-z;d=dx*dx+dy*dy+dz*dz
+                        if d<a:b=a;a=d
+                        elif d<b:b=d
+            out[n,0]=np.sqrt(a);out[n,1]=np.sqrt(b)
+        return out
+    return go(p,seed)
+def skin():
+    sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'../people'));from skin import value
+    from scipy.ndimage import gaussian_filter as blur,distance_transform_edt
+    from scipy.interpolate import CubicSpline
+    from PIL import Image
+    N=SHEET;i,Q,B,p,n,q=cast(3,N);W3=weights(p,q,S['fs3'],tri(q));take=lambda a:(a[Q]*B[...,None]).sum(1);P=take(p)*1e3;n3=unit(take(n));W=take(W3)
+    i2,Q2,B2,p2,n2,_=cast(2,N);full=np.zeros((N*N,3));full[i2]=unit((n2[Q2]*B2[...,None]).sum(1));place2=np.zeros((N*N,3));place2[i2]=(p2[Q2]*B2[...,None]).sum(1)*1e3
+    on=np.zeros(N*N,bool);on[i]=True;good=np.zeros(N*N,bool);good[i2]=True;near=distance_transform_edt(~good.reshape(N,N),return_distances=False,return_indices=True);fill=lambda a:a.reshape(N,N,-1)[near[0],near[1]].reshape(N*N,-1)
+    full,place2=fill(full),fill(place2);D=np.gradient(place2.reshape(N,N,3),axis=(0,1));up,ac=D[0].reshape(-1,3)[i],D[1].reshape(-1,3)[i];nn=full[i]
+    jx,jy=np.linalg.norm(ac,axis=1),np.linalg.norm(up,axis=1);mm=np.median(jx);print('a texel is',mm.round(3),'mm, used',round(len(i)/N/N,2))
+    T=unit(ac-nn*(ac*nn).sum(1)[:,None]);U=unit(up-nn*(up*nn).sum(1)[:,None]);c=np.maximum((n3*nn).sum(1),.3);carve=np.clip(np.stack([-(n3*T).sum(1)/c,-(n3*U).sum(1)/c],1),-1.2,1.2)
+    line=lambda d,w:np.exp(-(d/w)**2);noise=lambda size,seed:value(P/size,seed)
+    x,y,z=P.T;back=ramp(n3[:,1],-.10,.45);palm=ramp(-n3[:,1],.05,.55);I=names.index;H_=np.zeros(len(P));brown=np.zeros(len(P));blood=np.zeros(len(P));dirt=np.zeros(len(P));nailed=np.zeros(len(P));edge=np.zeros(len(P));oil=np.full(len(P),.34);thin=np.zeros(len(P))
+    n1,n2_,n3_,n4=noise(11.,1),noise(4.2,2),noise(1.7,3),noise(24.,4);arm=ramp(-x,8,30)
+    fing=np.zeros(len(P))
+    for a,k in enumerate(FINGERS):
+        j=np.array(J[k])*1e3;own_=ramp(W[:,[I(k+'1'),I(k+'2'),I(k+'3')]].sum(1),.45,.9);
+        if k!='thumb':fing=np.maximum(fing,own_)
+        for b in (1,2):
+            d1,d2=unit(j[b]-j[b-1]),unit(j[b+1]-j[b]);d=unit(d1+d2);u=Bones[I(k+str(b+1))]['axes'][:,1];u=unit(u-d*(u@d));s=np.cross(d,u);r=P-j[b];t=r@d+.42*n2_+.16*n3_;f=np.arctan2(r@s,r@u);near_=own_*(abs(t)<13)
+            strong=(k=='thumb' and b==2) or (k!='thumb' and b==1);rng=np.random.default_rng(11*a+b)
+            # The skin over a joint is a size too large. Its folds run across and draw together at the sides.
+            offs=[-5.6,-4.3,-3.0,-1.8,-.6,.6,1.9,3.2,4.6] if strong else [-2.6,-1.5,-.4,.7,1.9];
+            for o in offs:
+                o=o+rng.normal()*.22;deep=(.30 if strong else .17)*rng.uniform(.65,1.25)*np.exp(-(o/(5. if strong else 3.))**2);mid_=o*(1-.42*ramp(abs(f),.35,1.35))+.35*np.sin(f*3+o);c_=line(t-mid_,.30 if strong else .26)*np.exp(-(f/(.95 if strong else .85))**4)*near_*(.62+.38*value(np.stack([f*2.2,np.full(len(f),o),np.zeros(len(f))],1),a*7+b))
+                H_-=deep*c_;brown+=.42*deep/.3*c_;blood+=.25*c_
+            pad_=line(f,.85)*np.exp(-(t/(6.5 if strong else 4.))**2)*near_;blood+=(.62 if strong else .42)*pad_;brown+=.20*pad_;oil+=.10*pad_
+            # On the inside the creases are few, long and deep.
+            g=np.abs(np.abs(f)-np.pi);inside=np.exp(-(g/1.25)**4)*near_
+            for o,deep in (((-1.3,.42),(1.2,.50)) if strong else ((0.,.44),(1.6,.12))):
+                c_=line(t-o-.35*np.sin(g*2),.42)*inside;H_-=deep*c_;blood+=.40*c_;brown+=.35*c_
+        # The first crease of a finger lies at the web.
+        if k!='thumb':
+            w_=marks[k][0]*1e3;d=unit(j[1]-j[0]);t=(P-w_)@d+.4*n2_;c_=line(t+1.5,.5)*palm*own_;H_-=.36*c_;blood+=.35*c_
+            # Over the knuckle the skin is thin and red.
+            r=P-j[0]-np.array([2.,0,0]);kn=np.exp(-(r[:,0]/9.)**2-(r[:,2]/7.5)**2)*back;blood+=.50*kn;oil+=.10*kn;brown+=.08*kn
+            for o in (-4.2,-2.4,-.8,1.1,2.9,4.8):H_-=.055*line(r[:,0]-o-.9*n2_+.03*r[:,2]**2*np.sign(o),.34)*np.exp(-(r[:,2]/6.5)**2)*back
+        # Tips.
+        e=j[3];u=nail[k];d=unit(j[3]-j[2]);r=P-e;tip=np.exp(-(np.linalg.norm(r+d*2-0*u,axis=1)/11.)**4)*own_;pad_=tip*ramp(-(r@u),-2,4);blood+=.62*tip+.32*pad_;thin=np.maximum(thin,.75*tip)
+        # The nail, where the sculptor cut it.
+        m=np.unique(q[S['fs3']==SETS[k][3]]);v_=p[m]*1e3;c0=v_.mean(0);nl=u;al=unit(d-nl*(d@nl));sd=np.cross(al,nl);la,lb=np.ptp(v_@al)/2,np.ptp(v_@sd)/2;aa,bb=la*1.10,lb*1.36;r=P-c0;A_,B_=(r@al)-.35,(r@sd);above=ramp(r@nl,-5.5,-3.)*own_
+        # Straight at the sides, round at the root, and at the end it follows the tip.
+        e_=(np.abs(B_/bb)**3.4+np.abs(A_/aa)**np.where(A_<0,2.6,3.0))**(1/3.);dist=(e_-1)*bb;inside=(1-ramp(dist,-.18,.18))*above;nailed=np.maximum(nailed,inside);end=aa*(1-np.abs(np.clip(B_/bb,-1,1))**3.0)**(1/3.)-A_
+        free=inside*(1-ramp(end,.55,.95));edge=np.maximum(edge,free);moon=inside*(1-ramp(np.hypot(B_/(bb*.62),(A_+aa*1.02)/(aa*(.62 if k in('thumb','index','middle') else .42))),.78,1.02))*(1. if k!='little' else .3)
+        out_=above*(1-inside);root=ramp(-A_,-aa*.55,aa*.35);H_-=.26*line(dist-.10,.30)*above*(.45+.55*root)*(1-free);H_+=.13*line(dist-1.0,.55)*above*root;H_+=.004*np.sin(B_*7.5+.5*n2_)*inside
+        blood+=out_*(.55*line(dist-1.2,1.3)+.2*line(dist-.3,.4));brown=np.where(inside>.01,brown*(1-inside)+inside*(-.55+.10*n2_),brown);blood=np.where(inside>.01,blood*(1-inside)+inside*(.62+.30*ramp(end,2.6,.9)+.10*n1-1.0*moon),blood)
+        # What the brush does not get out: a dark line under the rim and in the fold beside it.
+        dirt+=above*(.75*line(end-.42,.20)*inside*(.6+.4*n2_)+.62*line(dist-.20,.22)*(1-.35*root)*(.55+.45*n3_)*(end>.2));oil=oil*(1-inside)+inside*(.86-.30*free);thin=np.maximum(thin,.5*inside)
+    # Lines of the palm run where the sculptor bent it, sharpened here.
+    def curve(Qs,wide,deep):
+        nonlocal H_,brown,blood
+        Qs=np.array(Qs,float);t=CubicSpline(np.arange(len(Qs)),Qs)(np.linspace(0,len(Qs)-1,240));dd,ii=cKDTree(t).query(np.stack([x+.9*n1+.35*n2_,z+.9*n4+.35*n3_],1),workers=2);g=line(dd,wide)*palm*np.sin(np.pi*np.clip(ii/239*.94+.03,0,1))**.5;H_-=deep*g;blood+=.55*deep/.5*g;brown+=.45*deep/.5*g
+    curve([(66,37),(71,22),(76,6),(86,-8),(93,-13)],.55,.50);curve([(72,-24),(66,-8),(58,10),(46,28)],.55,.46);curve([(73,-24),(64,-12),(46,-3),(26,-3),(10,-6)],.6,.55);curve([(20,6),(40,5),(60,4)],.45,.18)
+    rng=np.random.default_rng(4)
+    for _ in range(26):
+        a0=np.array([rng.uniform(18,82),rng.uniform(-24,34)]);w=rng.uniform(0,np.pi);L=rng.uniform(6,16);dd=np.array([np.cos(w),np.sin(w)]);curve([a0-dd*L/2,a0+rng.normal(size=2)*1.2,a0+dd*L/2],.30,rng.uniform(.06,.16))
+    # Bracelets at the wrist.
+    for o,deep in ((1.,.34),(-6.5,.24)):
+        c_=line(x-o-.05*(z/3)**2-.8*n1,.55)*palm*np.exp(-(z/22)**4);H_-=deep*c_;blood+=.3*c_
+    # The net of fine lines: diamonds on the back, drawn out across the hand, and small on the arm.
+    big=cells(np.stack([x*1.02+.25*n2_,y*.62,z*.62],1),7);small=cells(np.stack([x*1.75,y*1.45,z*1.45],1),9);net=1-ramp(big[:,1]-big[:,0],0,.16);fine=1-ramp(small[:,1]-small[:,0],0,.22);dors=np.clip(1-palm*1.15,0,1)*(1-nailed);H_-=(.050*net+.022*fine)*dors*(.75+.35*n1);H_-=.018*fine*palm
+    H_+=.030*n3_*dors+.05*n2_*dors*.5
+    # Pores and the roots of small hairs.
+    pores=cells(P*.62,21);pit=line(pores[:,0],.17)*(cells(P*.62+3.3,22)[:,0]>.35)*dors*(1-.8*ramp(fing,.2,.8));H_-=.055*pit;brown+=.30*pit
+    # Colour that the sun, the cold and the work have left.
+    pal=palm*(1-nailed);blood+=.10*n1+.10*n2_+.07*n3_+.42*pal+pal*(.34*n2_+.22*n3_+.20*n1);brown+=.13*n1+.10*n4+.07*n3_+.20*back*(1-nailed)-.62*pal+.05*net*dors
+    heel=np.exp(-((x-17)/15)**2)*np.clip(np.exp(-((z+15)/12)**2)+np.exp(-((z-22)/11)**2),0,1)*pal;blood+=.45*heel;blood-=.12*arm;pads=np.exp(-((x-84)/9)**2)*pal*(1-.7*ramp(fing,.4,.9));blood+=.38*pads
+    s_=rng.integers(0,len(P),260);keep=(back[s_]>.7)&(nailed[s_]<.05);s_=s_[keep][:120];dd,ii=cKDTree(P[s_]).query(P,workers=2);size=rng.uniform(.35,1.05,len(s_))**1.2;brown+=(rng.uniform(.25,.85,len(s_))[ii]*(1-ramp(dd/size[ii]*(1+.25*n3_),.55,1.25)))*back
+    # A little dust stays in the lines.
+    low=np.clip(-H_*2.2,0,1);dirt+=.30*low*(1-nailed)*(.4+.6*ramp(n1,-.4,.6))+.16*net*dors*ramp(n4,-.2,.7);brown+=1.15*dirt;blood-=.30*dirt
+    # Veins and tendons apart, because they stand out when the hand grips.
+    v=np.zeros(len(P));tint=np.zeros(len(P));wob=np.stack([x+1.7*n1+.6*n2_,z+1.9*noise(13.,31)+.5*n2_],1)
+    for Qs,wide,high in (([(90,27),(72,25),(53,20),(36,20),(18,24),(-6,25),(-42,21),(-95,10)],1.55,.62),([(92,9),(73,8),(56,12),(45,17),(36,20)],1.35,.52),([(92,-8),(76,-7),(59,-3),(45,2),(31,-7),(15,-16),(-6,-22),(-48,-24),(-110,-18)],1.6,.66),([(66,-30),(48,-27),(31,-21),(15,-16)],1.35,.50),([(59,-3),(56,4),(56,12)],1.1,.36),([(-20,-23),(-42,-9),(-70,2),(-110,6)],1.4,.40),([(-30,22),(-52,8),(-80,-4)],1.2,.32)):
+        Qs=np.array(Qs,float);t=CubicSpline(np.arange(len(Qs)),Qs)(np.linspace(0,len(Qs)-1,400));dd,ii=cKDTree(t).query(wob,workers=2);u=np.clip(ii/399,0,1);ends=ramp(u,0,.14)*(1-ramp(u,.86,1.)*.9);w=wide*(1+.18*np.sin(u*17+high*30));g=np.exp(-(dd/w)**2)*ends*ramp(n3[:,1],.12,.55)*(1-nailed);v=np.maximum(v,high*g);tint=np.maximum(tint,np.exp(-(dd/(w*1.05))**2)*ends*ramp(n3[:,1],.1,.5)*(.7+.3*n1))
+    cord=np.zeros(len(P))
+    for k,zz in (('index',-6),('middle',-2),('ring',4),('little',9)):
+        a0=np.array([-14.,zz*.7]);b0=np.array(J[k][0])[[0,2]]*1e3;dd=b0-a0;L=np.linalg.norm(dd);dd/=L;r=np.stack([x,z],1)-a0;t=r@dd;s=r@np.array([-dd[1],dd[0]]);cord=np.maximum(cord,.50*np.exp(-(s/(1.5+.012*t))**2)*ramp(t,8,34)*(1-ramp(t,L-12,L+2)))
+    a0=np.array(J['thumb'][0])*1e3;b0=np.array(J['thumb'][1])*1e3;dd=unit(b0-a0);r=P-a0;t=r@dd;u=Bones[I('thumb1')]['axes'][:,1];u=unit(u-dd*(u@dd));s=r@np.cross(dd,u);cord=np.maximum(cord,.42*np.exp(-(s/1.7)**2)*ramp(t,-6,10)*(1-ramp(t,30,44))*ramp((r-np.outer(t,dd))@u,0,5))
+    stand=v+cord*ramp(n3[:,1],.0,.45)
+    # Sheets --------------------------------------------------------------
+    sheet=lambda a:(lambda s:(s.__setitem__(i,a),s.reshape(N,N)[near3[0],near3[1]])[1])(np.zeros(N*N));near3=distance_transform_edt(~on.reshape(N,N),return_distances=False,return_indices=True)
+    JX,JY=np.clip(blur(sheet(jx),2),.08,.6),np.clip(blur(sheet(jy),2),.08,.6)
+    def slope(h):gy,gx=np.gradient(h);return gx/JX,gy/JY
+    hs=blur(sheet(H_),.45);gx,gy=slope(hs);sx,sy=sheet(carve[:,0]),sheet(carve[:,1]);code=lambda a,k=1.9:np.clip(a/k+.50196,0,1);R=np.stack([code(gx+blur(sx,.6)),code(gy+blur(sy,.6)),np.zeros((N,N))],-1)
+    vs=blur(sheet(stand),2.2);vx,vy=slope(vs);Vv=np.stack([code(vx,.95),code(vy,.95),np.clip(blur(sheet(tint),2.),0,1)],-1)
+    cav=blur(hs,1.)-blur(hs,7.);openly=np.clip(1+1.9*np.minimum(cav,0)+.12*np.maximum(cav,0),.18,1.);web=np.zeros(len(P))
+    for a in range(1,4):
+        w_=(marks[FINGERS[a]][0]+marks[FINGERS[a+1]][0])*500;web=np.maximum(web,np.exp(-(np.linalg.norm(P-w_,axis=1)/6.)**2))
+    sides=ramp(np.abs(n3[:,2]),.55,.95)*fing;thin=np.maximum(thin,np.maximum(.38*sides,.6*web));crotch=(np.array(J['thumb'][1])+np.array(J['index'][0]))*500;thin=np.maximum(thin,.55*np.exp(-(np.linalg.norm(P-crotch,axis=1)/12.)**2))
+    oil+=.10*n1+.09*n2_+.12*n3_*dors+.06*pal;C=np.stack([openly*(1-.25*sheet(web)),np.clip(sheet(thin),0,1),np.clip(blur(sheet(oil),.7)-.35*np.clip(-cav*2.5,0,1),0,1)],-1)
+    A=np.stack([sheet(brown)*.22+.5,sheet(blood)*.22+.5,np.clip(sheet(nailed)*.5+sheet(edge)*.5,0,1)],-1);A=np.stack([blur(A[...,k],.5) for k in range(3)],-1)
+    def save(name,a,size=None):
+        im=Image.fromarray((np.clip(a,0,1)[::-1]*255+.5).astype('u1'))
+        if size:im=im.resize((size,size),Image.LANCZOS)
+        im.save(f'{OUT}/{name}.webp',lossless=False,quality=94,method=6,exact=True);print(name,os.path.getsize(f'{OUT}/{name}.webp')//1000,'KB')
+    save('hand-own',A);save('hand-own-relief',R);save('hand-own-veins',Vv,1024);save('hand-own-shade',C,1024)
+if DO in('skin','all'):skin()
