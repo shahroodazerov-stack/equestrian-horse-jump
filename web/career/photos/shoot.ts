@@ -38,7 +38,7 @@ const forehand=(s:Float32Array)=>s[53]+s[61]
 // After the blow the pole rocks in its cups, and a print of it there shows nothing. He waits
 // until it hangs this far below them: then the horse is still over the fence, or lands with
 // the pole coming down behind it. No longer than this after the ride has called it down.
-const sunk=.32,patience=46
+const sunk=.32,patience=62
 export function dropped(run:Run,i:number):number{return run.rails.poles(i).reduce((n,p,k)=>Math.max(n,p.y-(run.rails.at(i,k,run.s[0])?.y??p.y)),0)}
 // Whether he has waited long enough. `since` is the tick of the blow.
 export const sinks=(run:Run,i:number,since:number)=>dropped(run,i)>=sunk||run.s[0]>=patience+(run.rec.events.find(e=>e.type===H.Rail&&e.index===i&&e.tick>=since)?.tick??since)

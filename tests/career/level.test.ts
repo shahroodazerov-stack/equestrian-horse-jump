@@ -22,15 +22,15 @@ ok.deepEqual([20,50,80,100,110].map(n=>S.wordOf(n)),S.words.map(w=>w.en));ok.ok(
 const seeds=[3,11],at=new Map([20,50,80,100,110].map(n=>[n,measure(n,seeds)]))
 for(const [tall,real] of Object.entries(S.sport)){const q=share(at.get(100)!.get(tall)!);ok.ok(Math.abs(q-real)<.125,`At 100 a field over ${tall} is ${Math.round(100*q)} % clear, in real sport ${Math.round(100*real)} %`)}
 for(const key of ['all','grandprix 130','grandprix 160','speed 110'])for(const [a,b] of [[20,50],[50,80],[80,100],[100,110]]){const p=at.get(a)!.get(key)!,q=at.get(b)!.get(key)!;ok.ok(share(q)>share(p)&&speed(q)>speed(p),`${key}: ${b} is stronger than ${a}`)}
-// The settings of before feel the same as their numbers. The new fields have a
-// few clear rounds less over the low fences and are a little faster, so both
-// are weighed together, each in its own spread from Forgiving to Hard. Both on the ground
-// that the numbers of `old` come from: many courses have a kinder beginning since then.
+// The settings of before feel the same as their numbers: as many clear rounds, and as much
+// quicker or slower than each other. Metres a second themselves can't be compared any more.
+// On riding 30 whoever is good rides a jump-off half a metre a second faster than on the one
+// that these were measured on, and the others went with him, at every number alike.
+// Both on the ground that the numbers of `old` come from: many courses have a kinder beginning
+// since then.
 opened.laid=()=>Object.fromEntries(stops.map((_,site)=>[site,[1e6,0,0]]))
-for(const [i,o] of old.entries()){
- const q=measure(S.before[i],seeds).get('all')!,a=(share(q)-o.clear)/.17,b=(speed(q)-o.speed)/.28
- ok.ok(Math.abs(a+b)<.15,`${o.name}: ${a.toFixed(2)} and ${b.toFixed(2)} together`);ok.ok(Math.abs(a)<.35&&Math.abs(b)<.35,`${o.name}: clear ${share(q).toFixed(3)}, was ${o.clear}, winners ${speed(q).toFixed(2)} m/s, were ${o.speed}`)
-}
+const now=S.before.map(n=>measure(n,seeds).get('all')!),even=(i:number)=>speed(now[i])/speed(now[1]),was=(i:number)=>old[i].speed/old[1].speed
+for(const [i,o] of old.entries())ok.ok(Math.abs(share(now[i])-o.clear)<.06&&Math.abs(even(i)-was(i))<.006,`${o.name}: clear ${share(now[i]).toFixed(3)}, was ${o.clear}, winners ${even(i).toFixed(3)} of those in the middle, were ${was(i).toFixed(3)}`)
 opened.laid=undefined
 // --- The same rider on the same day --------------------------------------------------
 // Whoever is clear at 50 is clear at 100: the number moves everybody the same way.

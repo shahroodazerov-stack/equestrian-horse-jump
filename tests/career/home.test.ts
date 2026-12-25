@@ -68,7 +68,8 @@ for(const c of [duelRide(0,false,110),duelRide(3,true,125)]){const r=ride(c,3);o
 // --- Careers: who comes, which line, in which order -------------------------------------------
 let gaps=0,guests=0,lines=0,later=0,sample:{c:K.Career,m:Memory,p:Plan}|undefined,luana:typeof sample,rides=0
 const copy=<T,>(x:T):T=>JSON.parse(JSON.stringify(x))
-for(const [level,seed] of [['weak',3],['fair',8],['strong',5],['fair',9]] as const){
+// Six careers, because in one of three a guest or two more is luck.
+for(const [level,seed] of [['weak',3],['fair',8],['strong',5],['weak',4],['fair',2],['strong',7]] as const){
  let last=-1,before=0
  play({level,seed,seasons:2,on:{week(_,{career:c,memory:m}){
   const y=c.state!;if(y.review||y.past?.season!==c.season)return

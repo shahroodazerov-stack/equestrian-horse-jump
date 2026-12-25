@@ -9,7 +9,7 @@ A season has 47 weeks, from the winter shows in January to the World Final in De
 - **Tours.** Bronze (national and 1* Grands Prix), Silver (2* and 3*) and Gold (twelve 5* Grands Prix). The best eight, eight and seven results count, and the first 20, 20 and 16 ride the finals. All three finals lie in the last weeks of the year: Bronze in week 46, so that a first season has an end worth riding for.
 - **Entries.** The page of a show names its best riders before the journey is paid, so a rider can choose the weaker field. The list is the one that rides.
 - **Classes.** Speed class, two phases, clear round against the clock, jump-off class, Grand Prix with a jump-off, derby, six bars, two-round final, team class over two rounds, three-day championship, cross-country, and dressage with cross-country. A jump-off keeps the draw. Finals and championships start in reverse order of standing, and the start list only shows the results of those who have gone.
-- **Money.** Every price and prize is in `content/money.ts` with its source. A national show has a box and small fees and pays little, abroad one entry for each horse covers everything. Lessons are given every week, half as many with a show in it. Each week the yard is paid line by line (`K.billsOf`): wages, feed, farrier, vet, lease, insurance and repairs, below nothing as well. The bank stops at −€6 000. What somebody without money can do is `K.ways`: a week at the dealer's, a second horse sold, half of the only one, or a younger one for it. A neighbour takes along whoever can't pay for the lorry, and beyond 900 km for a share of the diesel, so no career ends for want of money. The account of a year adds up to the last euro (`K.accounts`, names of its lines in `content/season-ledger.ts`). A career from before these prices keeps its account, its horses and what was built, changes over with its next week, and hears it once (`K.newPrices`). A debt below the new limit is waited for.
+- **Money.** Every price and prize is in `content/money.ts` with its source. A win in a small class brings 230, 380 or 600 euros, so at a show nearby it pays for the lorry and the box, and a weekend without a place costs a few hundred. What a weekend brings above €2 000 is taxed on Monday (`M.taxOf`), and a horse worth more than €60 000 is insured for what it is worth (`K.dearOf`). A weekend that was begun before these prizes ends on the old ones (`pay` of the visit, `former` in `web/contest.ts`). A national show has a box and small fees and pays little, abroad one entry for each horse covers everything. Lessons are given every week, half as many with a show in it. Each week the yard is paid line by line (`K.billsOf`): wages, feed, farrier, vet, lease, insurance and repairs, below nothing as well. The bank stops at −€6 000. What somebody without money can do is `K.ways`: a week at the dealer's, a second horse sold, half of the only one, or a younger one for it. A neighbour takes along whoever can't pay for the lorry, and beyond 900 km for a share of the diesel, so no career ends for want of money. The account of a year adds up to the last euro (`K.accounts`, names of its lines in `content/season-ledger.ts`). A career from before these prices keeps its account, its horses and what was built, changes over with its next week, and hears it once (`K.newPrices`). A debt below the new limit is waited for.
 
 ## The plan of a year
 
@@ -20,6 +20,25 @@ A season has 47 weeks, from the winter shows in January to the World Final in De
 `web/career/facts.ts` says what is remembered, `web/career/notice.ts` makes those facts out of rides, classes and weeks, and `web/career/desk.ts` is the one place that the pages call: each function does one thing by the rules of `web/career.ts` and writes down what it changed. `web/career/saved.ts` reads the memory and the plan back out of a save. A memory that can't be read is left out and costs nothing else.
 
 `npx tsx tools/career/money.ts sum 5 4,7,9 100` rides five seasons with a weak, a fair and a strong rider and prints the account. At 100, three careers each: the weak one ends its years between −1,004 and 2,222 euros and spends twenty weeks a year at the dealer's, the fair one goes from 3,200 to 55,000, the strong one from 14,000 to 215,000 with more left to want than that.
+
+`npx tsx tools/career/worth.ts` rides twelve careers of a level against others at 50, for six nations, and prints this. First the shows of the first ten weeks by the best result of the weekend, then the account at the end of the years, before and after 25 December 2026:
+
+| | cost of the weekend | prizes before | prizes now | paid for by the prizes |
+| --- | --- | --- | --- | --- |
+| Fair, a win | 688 | 159 | 743 | 60 % |
+| Fair, second or third | 1,027 | 109 | 518 | 0 % |
+| Fair, a small place | 381 | 10 | 30 | 0 % |
+| Strong, a win | 766 | 179 | 840 | 64 % |
+| Weak, a win | 731 | 130 | 615 | 33 % |
+
+| Account in thousands | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- |
+| Weak, before | 5.9 | 8.0 | 12.5 | 20.7 | 18.8 |
+| Weak, now | 9.4 | 15.5 | 11.9 | 18.2 | 13.8 |
+| Fair, before | 17 | 40 | 66 | 158 | 235 |
+| Fair, now | 15 | 32 | 41 | 85 | 154 |
+| Strong, before | 17 | 42 | 123 | 277 | 364 |
+| Strong, now | 18 | 42 | 83 | 150 | 231 |
 
 ## What others want of a season
 
@@ -88,20 +107,20 @@ Four things, each a file of rules with its words beside it. All of them are deci
 
 - **The rival** (`web/career/rival.ts`): one rider at a time whose results are closest to yours. Before anybody has seen you ride it is Luana, from the yard next door. After that `chances()` works out for every rider how often you would have been in front of them in your last fourteen classes, with the rule that gives them their rails, and corrects it by what really happened between you. Halvard, Luana and Valentin go first when they are within 15 points of one in two. The rival goes to your show unless the ranking, a team or an injury keeps them away, starts in each class that you ride, and before you where only the lot decides. Their rounds are drawn with the dice they always had, and nobody else's change (`tests/career/rival.test.ts`). They are replaced when you have won seven of the last eight meetings, or they six of them.
 - **Three horizons** (`web/career/horizons.ts`, `content/season-horizons.ts`): this round, this weekend, this season. Nothing is stored. The one that is nearest to being reached is shown, and what was ridden before counts for the next.
+- **What a result opened** (`web/career/opened.ts`). The page after a class and Sunday evening say one thing before any money: the licence, an invitation, the shows of the next stars, a height, places in the world, a part of the way for the horse, in that order. If nothing came of it, the line says what is one result away. It compares with `visit.was`, kept on arrival, and with next Monday, worked out in a copy, so the place it names is the one that stands there on Monday.
+- **Sunday evening belongs to the next show**: its picture and town, the day, and how it stands with whoever rides there. Then this weekend, and the euros last and small. The page after a class has the round and the people beside you, the prize-giving has the horse, the prize money and its year.
 - **The line before Sunday** (`web/career/cut.ts`, `seats` in `web/contest.ts`): at a star show without a team class 18 to 27 riders start in the Grand Prix, by the better of their two places on the days before. The others ride the consolation class on Sunday, over the small course of the venue. How many is decided: the sport takes more of them out of longer lists. `K.sunday(career)` says how it stands. A visit from before there was a line ends as it began.
-- **A week at home is one ride** (`web/career/training.ts`, `content/season-training.ts`): one of the trainer's eight exercises in `content/exercises.ts`, one skill and five tries in a minute and a quarter, chosen by the worst thing that happened to this horse at its last show. Rails at oxers bring the oxers, rails in a combination the doubles, rails at uprights the counted strides, rails on the way home the short ones, a stop the narrow fences or the water, lost time the forward strides or the tight turns. The player rides the aid himself that the exercise is about. Once a week, and only with a reason. They are ridden on 26 like the show, over the wider rails that Riding set for a horse with a body. Reached, the horse has some points more of one trait at its next show. Not reached, one sentence says what went wrong most.
+- **A week at home is one ride** (`web/career/training.ts`, `content/season-training.ts`): one of the trainer's eight exercises in `content/exercises.ts`, one skill and five tries in a minute and a quarter, chosen by the worst thing that happened to this horse at its last show. Rails at oxers bring the oxers, rails in a combination the doubles, rails at uprights the counted strides, rails on the way home the short ones, a stop the narrow fences or the water, lost time the forward strides or the tight turns. The player rides the aid himself that the exercise is about. Once a week, and only with a reason. They are ridden on 30 like the show, over the wider rails that Riding set for a horse with a body. Reached, the horse has some points more of one trait at its next show. Not reached, one sentence says what went wrong most.
 - **The weeks between two shows** (`web/career/home/`, `content/home-line.ts`, `content/home-duel.ts`): the week after a show has the trainer's ride. In the middle somebody comes for one jump-off over five or six low fences, about every second time: Luana, Valentin or a rider of your own nation who is about as good as you, never the one who came the last time. A scripted rider rides it in the simulation first, and that ride is in the ring beside yours. The loser pays the entry of the next show or puts the poles away, and one more try each is ridden if less than half a second lies between you. The week before the show has its hardest related line, four times, with the ground and the numbers of the fences there. `tests/career/home.test.ts` holds both against the course of the show. A strip on the page of the week shows what is next, one press rides it, and nothing is lost by leaving it out: a ride costs a little freshness and brings nothing. Where the fences stand is one line in `content/home-ring.ts`.
 - **What nobody saw coming** (`web/career/sudden.ts`, `content/season-sudden.ts`): six things, never one of them twice in a season. A rider is hurt and the horse needs one, the ring is under water, a shoe is lost at the gate, a place is free one level up, the rival has no groom, somebody offers for a horse. Each answer has its price on it, and some come back: the horse is offered to you in spring, a journey is shared, a hoof hurts, the rival rides the horse you left.
 
-`npx tsx tools/career/weeks.ts 4 1 weak 50 pace` rides the weeks at home on 26, the player by turns at two paces, the others at 50, where a new career begins. The weak player lies between two scripts: one keeps his hands and legs still under all the helps, one disturbs the horse. 15 to 26 guests a column, so ten to thirteen points either way:
+`npx tsx tools/career/weeks.ts 4 1 weak 50 pace` rides the weeks at home on 30, the player by turns at two paces, the others at 50, where a new career begins. The weak player lies between two scripts: one keeps his hands and legs still under all the helps, one disturbs the horse. 15 to 26 guests a column, so ten to thirteen points either way:
 
 | | weak, still | weak, disturbs | fair | strong |
 |---|---|---|---|---|
-| Between two shows: trainer, guest, line | 96, 46, 84 % | 96, 46, 84 % | 85, 38, 79 % | 79, 45, 88 % |
-| You win at home | 62 % | 31 % | 33 % | 68 % |
-| Rails, yours and the guest's | 0.7, 0.4 | 1.3, 0.4 | 0.3, 0.2 | 0.2, 0.1 |
-| Decided by less than 1.5 s | 0 % | 19 % | 33 % | 53 % |
-| Seconds with the way in: guest, line | 53 to 63 (line) | 24 to 89 (line) | 36 to 41, 58 to 73 | 34 to 39, 56 to 72 |
+| You win at home | 38 % | 38 % | 36 % | 70 % |
+| Rails, yours and the guest's | 1.2, 0.1 | 1.0, 0.2 | 0, 0.1 | 0, 0 |
+| Decided by less than 1.5 s | 28 % | 31 % | 44 % | 85 % |
 
 In the small ring at home nobody can hold the leg down all the way round: at full pace the horse runs past a fence on three of the eight courses.
 
@@ -123,18 +142,19 @@ Over six careers of six years, about 1,200 meetings a cell, the rival is beaten 
 
 A horse has a height it is ready for, a height it can reach, freshness and fitness, and a character: the record of `content/horse.ts` with power, care, courage, temper, stamina and stride. The height is an entry rule. The character is what a ride feels: `K.bodyOf(state,horse)` is the `Mount` that goes into it, with whatever has come to light about that horse. Up to revision 21 the simulation reads only the build and the fatigue at the start; from revision 22 it reads all of it. Each point of freshness that is missing puts 0.8 points of fatigue on the start. Fitness decides how much a round costs and how fast a horse recovers.
 
-**Which riding.** `web/career/riding.ts` names it: 26 for show jumping and everything at home (`measured`), 25 for the championships of the main menu (`rated`), 27 for the country (`galloped`), 21 for dressage. A class that was begun on 25 is finished on 25. The number is written into the class at the start (`live.v`), so a class that was begun on 21 is finished on 21. The career does not follow the newest riding by itself, because the other riders are measured against one of them. When the next one comes: `npx tsx tools/career/balance.ts`, then `content/strength.ts` and `clock` in `web/rivals.ts`, then `measured`. When that was measured, on 22, a tenth of fatigue at the start took a weak horse from 2.1 to 5.1 rails a round at five stars, so `strain` turns the fatigue of the career into that of the ride: 0.1 becomes 0.03, 0.3 becomes 0.16.
+**Which riding.** `web/career/riding.ts` names it: 30 for show jumping, everything at home (`measured`) and the country (`galloped`), 25 for the championships of the main menu (`rated`), 21 for dressage. The number is written into the class at the start (`live.v`), so a class that was begun on 21, 25, 26 or 27 is finished on it, and the next class of the same weekend is ridden on the new one. The career does not follow the newest riding by itself, because the other riders are measured against one of them. When the next one comes: ride `tools/career/balance.ts` and `tools/career/country.ts` on it (`VERSION=31`, or the number as a word of the second), refit `skills` in `tools/career/play.ts`, set `clock`, `rough` and `content/strength.ts` with `tools/career/won.ts`, look for the others with `tools/career/watch.ts` (`saddle` in `web/career/watch/find.ts`), ride `tools/career/weeks.ts` (`small` in `web/career/home/weeks.ts`), then raise `measured`. `strain` turns the fatigue of the career into that of the ride: 0.1 becomes 0.03, 0.3 becomes 0.16. On 30 a good rider feels nothing up to 0.08 and has twice the faults at 0.16.
 
-**Across the country.** On 21 whoever galloped flat out and pressed Space anywhere was clear and won half of the classes. On 27 that rider still comes home clear in half of his rounds and is the fastest of all, so two rules of eventing were added for classes begun on 27. Of two with the same score the one nearer to the time allowed is in front (USEF EV106, the British riding clubs say the same). To halt, walk or circle between the last fence and the finish costs 20 (wilful delay, USEF for the lower levels; `waited` in `web/contest.ts` takes less than 3.2 m/s on average for it). The seconds off the time are the fourth number of such a round. A class without that number, begun before, still goes to the faster one. The strength of the career now counts here as well (`afield` in `web/rivals.ts`). Measured with `npx tsx tools/career/country.ts`, 72 rounds each over the eight countries in the weather of the day, among five worlds, in %:
+**Across the country.** On 21 whoever galloped flat out and pressed Space anywhere was clear and won half of the classes. From 27 on (`byTheClock`) two rules of eventing count. Of two with the same score the one nearer to the time allowed is in front (USEF EV106, the British riding clubs say the same). To halt, walk or circle between the last fence and the finish costs 20 (wilful delay, USEF for the lower levels; `waited` in `web/contest.ts` takes less than 3.2 m/s on average for it). The seconds off the time are the fourth number of such a round. A class without that number, begun before, still goes to the faster one. The strength of the career counts here as well (`afield` in `web/rivals.ts`). Measured on 30 with `npx tsx tools/career/country.ts`, 72 rounds each over the eight countries in the weather of the day, among five worlds, in %:
 
 | Rider | home | clear | at 50: wins, first three, first eight | at 100 |
 |---|---|---|---|---|
-| Flat out, Space 4 to 12 m before the fence | 56 to 71 | 46 to 60 | 2 to 4, 19 to 26, 46 to 60 | 2 to 4, 11 to 16, 46 to 60 |
-| Flat out, and waits for the clock | 54 | 0 | 0, 0, 0 | 0, 0, 0 |
-| Beginner, straight way | 53 | 33 | 4, 16, 33 | 3, 12, 33 |
-| Beginner, longer way | 100 | 83 | 9, 36, 88 | 6, 25, 87 |
-| Good, minds the clock | 99 | 35 | 12, 27, 67 | 8, 18, 59 |
-| Nearly perfect, minds the clock | 93 | 46 | 21, 45, 72 | 14, 37, 69 |
+| Flat out, Space 4 to 12 m before the fence | 56 to 74 | 50 to 64 | 2 to 4, 23 to 30, 50 to 64 | 2 to 4, 12 to 17, 50 to 64 |
+| Flat out, and waits for the clock | 64 | 0 | 0, 0, 0 | 0, 0, 0 |
+| Beginner, straight way | 67 | 47 | 3, 21, 47 | 2, 11, 47 |
+| Beginner, longer way | 100 | 94 | 7, 43, 95 | 5, 24, 95 |
+| Good, minds the clock | 90 | 54 | 14, 36, 73 | 9, 26, 70 |
+| Nearly perfect | 99 | 88 | 20, 60, 93 | 15, 45, 93 |
+| Nearly perfect, minds the clock | 99 | 83 | 34, 67, 89 | 22, 57, 89 |
 
 **What an age may do** (`ripe`): 1.20 m at five, 1.30 at six, 1.40 at seven and eight, 1.45 at nine, 1.55 at ten, 1.65 from eleven. The first three are close to what the championships of young horses ask. `web/yard/growth.ts` has the same steps, and its test holds the two together. The Yard proposed 1.50 m at eight and 1.60 at ten. With that the fair rider had 113,000 € of prizes in the second year and the strong one half a million in the bank after five, so the middle years stay lower.
 
@@ -173,28 +193,30 @@ Clear first rounds, all classes of a height, `npx tsx tools/career/strength.ts`:
 | Real | 53 % | 52 % | 47 % | 48 % | 31 % | 25 % | 24 % |
 | At 100 | 61 % | 51 % | 36 % | 44 % | 32 % | 35 % | 18 % |
 | At 80 | 54 % | 45 % | 28 % | 37 % | 25 % | 28 % | 14 % |
-| At 50 | 44 % | 35 % | 20 % | 26 % | 17 % | 20 % | 8 % |
+| At 50 | 42 % | 33 % | 18 % | 25 % | 15 % | 18 % | 7 % |
 
 Real, 1.10 to 1.50 m: 2,958 starts in 67 classes of two South African shows, counted from the lists of [SA Showjumping](https://sashowjumping.co.za/results) on 23 December 2026 (a national field; elimination and retirement count as a start). Real, 1.60 m: between [18 % at La Baule since 2015](https://news.equiratings.com/stories/rolex-grand-prix-of-la-baule-2026-the-favourite-the-form-horse-and-the-field) and the 30 % of the courses that one of the best horses met in 2021 ([Horse & Hound on EquiRatings](https://www.horseandhound.co.uk/?p=774402), read only as a search result). Our 1.50 m is mostly the Saturday class of five-star shows with its better riders. The Grand Prix at 1.50 m has 19 %.
 
-**The step from 80 to 100** was a cliff: somebody who is clear twice at 6.3 m/s came first at every number up to 80, fourth at 100 and ninth at 110. Mean place at 0, 20, 50, 80, 100 and 110: before 1.0, 1.0, 1.0, 1.4, 3.9, 8.8, now 1.0, 1.0, 1.3, 2.1, 3.2, 5.2 (`npx tsx tools/career/strength.ts even`).
+**The step from 80 to 100** was a cliff once. Mean place of somebody who is clear twice, with 6.3 m/s in the jump-off, at 0, 20, 50, 80, 100 and 110: 1.1, 1.3, 1.8, 3.7, 5.3, 8.2 (`npx tsx tools/career/strength.ts even`).
 
-**Against the scripted riders** of `tools/riding`, each round ridden on 26 with a horse of the yard for that height, `npx tsx tools/career/balance.ts`. In per cent: clear in the first round, and wins at 50, 80 and 100. Twelve to 21 rides a cell, so ten to fifteen points either way.
+**Against the scripted riders** of `tools/riding`, each round ridden on 30 with a horse of the yard for that height, `npx tsx tools/career/balance.ts`. In per cent: clear in the first round, and wins at 50, 80 and 100. Thirty to 40 rides a cell in most rows.
 
-| | pace | beginner | good | practised | near |
-| --- | --- | --- | --- | --- | --- |
-| National Grand Prix | 52: 43, 32, 24 | 38: 17, 9, 6 | 48: 20, 6, 1 | 54: 24, 8, 4 | 76: 51, 26, 13 |
-| 1* Grand Prix | 57: 55, 46, 39 | 11: 4, 1, 1 | 24: 20, 8, 2 | 39: 35, 17, 11 | 67: 60, 48, 29 |
-| 2* Grand Prix | 33: 33, 20, 19 | 0: 0, 0, 0 | 29: 23, 11, 7 | 30: 28, 20, 15 | 24: 23, 15, 14 |
-| 3* Grand Prix | 44: 36, 24, 19 | 0: 0, 0, 0 | 11: 7, 6, 3 | 27: 17, 13, 7 | 22: 21, 11, 6 |
-| 4* Grand Prix | 55: 33, 25, 21 | 10: 10, 10, 10 | 0: 0, 0, 0 | 30: 19, 13, 10 | 35: 28, 20, 14 |
-| 5* Grand Prix | 44: 34, 31, 31 | 0: 0, 0, 0 | 6: 6, 6, 6 | 23: 23, 19, 15 | 0: 2, 0, 0 |
-| First month, against the clock | 75: 75, 69, 67 | 58: 52, 35, 23 | 75: 27, 4, 0 | 92: 58, 23, 8 | 75: 63, 35, 21 |
-| First month, with a jump-off | 60: 50, 33, 22 | 27: 13, 7, 2 | 67: 22, 7, 2 | 73: 52, 25, 12 | 60: 37, 27, 10 |
+| | pace | beginner | prompted | good | practised | near |
+| --- | --- | --- | --- | --- | --- | --- |
+| National Grand Prix | 43: 17, 7, 3 | 52: 27, 8, 2 | 79: 32, 13, 4 | 93: 40, 10, 2 | 93: 63, 25, 8 | 83: 74, 65, 54 |
+| 1* Grand Prix | 20: 13, 4, 3 | 53: 24, 5, 3 | 75: 43, 15, 6 | 60: 38, 13, 4 | 88: 69, 33, 18 | 88: 83, 69, 63 |
+| 2* Grand Prix | 0: 0, 0, 0 | 8: 4, 1, 1 | 45: 31, 8, 4 | 43: 31, 13, 6 | 90: 79, 44, 19 | 63: 60, 51, 44 |
+| 3* Grand Prix | 0: 0, 0, 0 | 5: 3, 0, 0 | 63: 33, 7, 3 | 48: 30, 7, 4 | 75: 59, 16, 9 | 48: 47, 31, 24 |
+| 4* Grand Prix | 0: 0, 0, 0 | 8: 1, 0, 0 | 68: 19, 5, 3 | 43: 14, 5, 2 | 75: 40, 10, 4 | 65: 59, 37, 27 |
+| 5* Grand Prix | 0: 0, 0, 0 | 3: 2, 0, 0 | 37: 13, 3, 2 | 43: 15, 5, 2 | 77: 45, 12, 4 | 60: 41, 29, 24 |
+| First month, against the clock | 79: 53, 32, 24 | 83: 44, 9, 3 | 79: 55, 34, 17 | 83: 20, 0, 0 | 92: 48, 11, 2 | 96: 89, 70, 54 |
+| First month, with a jump-off | 70: 33, 18, 11 | 50: 21, 7, 0 | 50: 23, 5, 0 | 87: 19, 3, 1 | 83: 51, 19, 8 | 80: 68, 58, 49 |
 
-`pace` has all the helps, holds a quarter of the leg and does nothing else. `good` and `practised` ride with the help of the club, `near` with none and almost without a mistake. On 25 `near` was clear in 60 to 100 % of these rounds and won half of the five-star Grands Prix at 100. On 26 height costs whoever carries the horse himself, and a new career, which begins at 50, is about even: a good rider wins a fifth of the Grands Prix up to two stars.
+`pace` has all the helps, holds a quarter of the leg and does nothing else. `prompted` has the same helps and gives a leg when the page asks for one. `good` and `practised` ride with the help of the club, `near` with none and almost without a mistake. On 26 `pace` won more Grands Prix than anybody who rides, and the horse had to take less care of its legs under the leg help (`led`, gone with 30). On 30 a big fence needs the player's own leg, so `pace` wins nothing from two stars on, and whoever listens to the page does.
 
-**What is not right yet is `pace`.** Under all the helps the horse of 26 needs nobody: he is as often clear at 1.60 m as at 1.20 m, and wins more Grands Prix than anybody who rides. On 25 he won none. The help with the distance has nothing to do with it (clear just as often with it full, half or off), the help with the leg has: with his own legs and every other help, a leg in each beat goes clear in 42 % at 1.30 m and in 8 % at 1.55 m, and no leg at all does not get home. To take the leg help away over 1.30 m was tried and left: a scripted rider who follows the prompts on the page with his own leg was out before the last fence in 17 of 24 rides at 1.40 m and higher, a new one in all of them, so somebody who rode with help until then would only have been sent home. In its place the horse takes less care of its legs when the help gives the leg (`led` in `web/career/riding.ts`), 42 points less at 1.35 m and 50 at 1.60 m. He still gets round, with rails. The page says so before the first class over 1.30 m. The cure belongs to the next riding: the leg help then only keeps the canter. The strength of the others cannot do it without shutting out everybody else.
+A round with a fault more for every second begun over the time, as in the sport since 2022, for the others as for the player. The quickest of them are quicker than on 26 (`clock`), because the player is: `near` rides a jump-off at 6.7 m/s, `practised` at 6.3. At the top it is a bend and no wall (`eased`), so two of them seldom stand on the same hundredth: 24 of 5,036 clear rounds at 50, before 52.
+
+**How much is won**, `npx tsx tools/career/won.ts 50 8 6`, eight careers of six years a level with the riders of `play.ts`, which are set beside the table above: a weak rider wins 8 % of the classes at 50, a fair one 20, a strong one 41. The rival is beaten in 54, 58 and 64 %. At 80 it is 4, 11 and 24 %, at 100 it is 5, 8 and 18 %. The scripted beginner, with every help and at all four speeds, wins something at the first show of a career in 35 % of all worlds, `prompted` in 48. Who rides quietly seldom does (6 and 10 %), who asks for half a metre a second more does (56 and 73 %).
 
 **Where there is no jump-off**: the championship, the Nations Trophy and the finals, still the numbers of 25, `npx tsx tools/career/medals.ts`. Twenty rides a cell and four worlds. In per cent, all rounds clear, and wins at 50, 80 and 100. A round before it costs the others 60 % more rails in the next one (`rough.tired` in `web/rivals.ts`). It was set here and is not from a source: with 40 % a good rider won the championship in 4 % of all tries at 80, with 80 % in 25 %.
 
@@ -255,11 +277,12 @@ What a trait does in the riding of revision 22, 198 rounds each at 1.40 m with t
 | `web/rivals.ts` | the world list and the rounds of its riders |
 | `web/career/last/*` | the last show of a horse: when, the words, the farewell in the ring, the stable board |
 | `web/career/riding.ts` | which riding a class is ridden on, and how tired a horse starts |
-| `web/career/leg.ts` | what the leg help costs the horse over 1.30 m |
 | `content/sunday.ts`, `content/sundays.json` | the course of the Small Grand Prix |
 | `content/strength.ts`, `web/career/level.ts` | how strong the others ride, and what the last results say about it |
 | `web/career/weekend.ts`, `showday.ts`, `ring.ts`, `content/season-weekend.ts` | the weekend: warm-up, what the ring shows, order of start |
 | `web/career/rival.ts`, `horizons.ts`, `cut.ts`, `training.ts`, `sudden.ts` | the rival, the goals in sight, the line before Sunday, the ride at home, what nobody saw coming |
+| `web/career/opened.ts` | what a result opened or what is missing, Monday in a copy, the next meeting |
+| `tools/career/worth.ts`, `tools/career/contrast.mjs` | what a weekend is worth and what is left after years; whether every line of the pages can be read on a photograph |
 | `web/career/wishes.ts`, `content/season-wishes.ts` | what the owner, the federation and a firm want this season |
 | `web/career/walls.ts`, `four.ts`, `armband.ts`, `arrival/board.ts`, `pages/wall.ts`, `content/season-walls.ts` | the boards of winners, the four Grands Prix that count together, the band of the first of the world |
 | `web/career/ratings.ts`, `content/season-ratings.ts` | ratings of riders, horses and yourself |
