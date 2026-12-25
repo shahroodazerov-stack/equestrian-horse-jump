@@ -213,7 +213,7 @@ export function careerPages(h:Host){
   if(session?.out)session.seen=true
   hosts.leave()
   const m2=memory(),p=plan(),call=waits(c,p)?'':callBox(calling(c),c.cash,head),after=weekend(c)!==undefined,voice=call&&!after?'':once('week',()=>talk.week(),after),strip=call?'':hosts.strip(),q=call||strip?undefined:drill()?.q
-  const page=weekPage(c,m2,p,{talk:voice+call+wayOn(c,wrong(),sure),
+  const page=weekPage(c,m2,p,{talk:voice+call+wayOn(c,wrong(),sure,true,strip?p.stops.find(q=>q.week>=y.week)?.show:''),
    strip,session:strip?'':q?sessionBox(q):session?.out?sessionEnd(session.out,true):'',numbers:aims('week',['season'])+foe(),about:horizons(c,m2,'week').season?.about,stable:stable(sunday(c,m2)),prints:P.monday(c,m2),letters,photo,flag:fl})
   frame(tr`Week ${y.week}`,`${dates(y.week)} · ${season(c)}`,page.body,page.actions,page.ground)
  }
