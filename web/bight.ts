@@ -89,7 +89,7 @@ type Own={crest(a:T.Vector3,b:T.Vector3,out:T.Vector3):T.Vector3,drape(hands:rea
 // ends: where the rein leaves each fist over the first finger, and which way, in the frame of the hand.
 export function bight(parent:T.Group,horse:T.SkinnedMesh,low:boolean,braids:boolean,kind='havana',ends:readonly {over:T.Vector3,way:T.Vector3}[]=[-1,1].map(k=>({over:V(.015,.050,-.034*k),way:V(.86,-.13,-.49*k)}))){
  const crest=support(horse,braids),neck=beside(horse),hair=braids?0:MANE
- const n=low?28:52
+ const n=low?28:72
  const points=Array.from({length:n+1},()=>V())
  // The same strap as the reins. The rubber ends a hand's breadth behind the
  // glove, the ends are sewn together in the middle.

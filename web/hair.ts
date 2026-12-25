@@ -18,9 +18,10 @@ type Part='mane'|'forelock'|'plaits'|'thread'|'wisps'|'whiskers'|'long'|'lock'|'
 const parts=new Map<Part,{geometry:T.BufferGeometry,base:number}>()
 let strands:T.Texture|undefined,pending:Promise<void>|undefined
 // Where leather and cloth lie nobody sews a plait: two of them stood on the saddle cloth in front of
-// the rider's hands, and one came through the headpiece. Gives the number of corners before the forelock.
+// the rider's hands, and one came through the headpiece. The last three on the withers went, too: over a fence the skin
+// under them stretches, and each stood alone. Gives the number of corners before the forelock.
 function spared(g:T.BufferGeometry,base:number){
- const p=g.attributes.position,clear=(list:ArrayLike<number>,to=list.length)=>{const out:number[]=[];for(let i=0;i<to;i+=3){const x=(p.getX(list[i])+p.getX(list[i+1])+p.getX(list[i+2]))/3;if(x>.486&&(x<1.056||x>1.100))out.push(list[i],list[i+1],list[i+2])}return out}
+ const p=g.attributes.position,clear=(list:ArrayLike<number>,to=list.length)=>{const out:number[]=[];for(let i=0;i<to;i+=3){const x=(p.getX(list[i])+p.getX(list[i+1])+p.getX(list[i+2]))/3;if(x>.572&&(x<1.056||x>1.100))out.push(list[i],list[i+1],list[i+2])}return out}
  const all=g.index!.array,left=clear(all,base).length,lite=g.userData.lite as T.BufferAttribute|undefined
  g.setIndex(new T.BufferAttribute(new Uint32Array(clear(all)),1));if(lite)g.userData.lite=new T.BufferAttribute(new Uint32Array(clear(lite.array)),1)
  return left
