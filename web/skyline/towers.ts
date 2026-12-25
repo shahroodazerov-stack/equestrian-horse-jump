@@ -1,17 +1,17 @@
 // How people have built in New York since 1890. Each function raises one building
 // on a site: W wide, D deep, H to its roof.
 import {luck,part,Site,type Kit,type Skin} from './kit'
-import {clutter,coolers,crane,crown,eight,mast,ring,stairhead,tank,type Crown} from './roofs'
+import {clutter,coolers,crane,crown,eight,fringe,mast,ring,stairhead,tank,type Crown} from './roofs'
 
 const {max,min,round,floor,abs}=Math
 export type Look={W:number,D:number,H:number,seed:number,wall?:number,trim?:number,glass?:number,crown?:Crown,lit?:number,flood?:number,low:boolean,far?:boolean,away?:number}
 const night=(o:Look,use:Skin['use'],lit:number,warm:number,power=1)=>({use,lit:o.lit??lit,warm,power,seed:luck(o.seed,7),away:o.away??0})
-const stained=(h:number,k:number)=>{const f=(s:number)=>min(255,round((h>>s&255)*k));return f(16)<<16|f(8)<<8|f(0)}
+export const stained=(h:number,k:number)=>{const f=(s:number)=>min(255,round((h>>s&255)*k));return f(16)<<16|f(8)<<8|f(0)}
 
 // Letters of strokes, painted on brick a hundred years ago.
-const strokes:Record<string,number[][]>={C:[[0,0,1,.2],[0,0,.24,1],[0,.8,1,1]],O:[[0,0,1,.2],[0,0,.24,1],[.76,0,1,1],[0,.8,1,1]],L:[[0,0,.24,1],[0,0,1,.2]],D:[[0,0,.8,.2],[0,0,.24,1],[.76,.12,1,.88],[0,.8,.8,1]],S:[[0,0,1,.2],[.76,.2,1,.5],[0,.4,1,.6],[0,.5,.24,.8],[0,.8,1,1]],T:[[.38,0,.62,1],[0,.8,1,1]],R:[[0,0,.24,1],[0,.8,.9,1],[.76,.5,1,.9],[0,.4,.9,.6],[.7,0,.96,.42]],A:[[0,0,.24,.9],[.76,0,1,.9],[.1,.8,.9,1],[.2,.35,.8,.55]],G:[[0,0,1,.2],[0,0,.24,1],[0,.8,1,1],[.76,.1,1,.5],[.5,.38,1,.55]],E:[[0,0,1,.2],[0,0,.24,1],[0,.8,1,1],[0,.4,.8,.6]],P:[[0,0,.24,1],[0,.8,.9,1],[.76,.45,1,.9],[0,.38,.9,.58]]}
-function ghost(s:Pick<Site,'k'|'at'>,words:string[],u0:number,y1:number,w:number,h:number,skin:number,tint:number){
- words.forEach((word,j)=>{const a=h*.72,y=y1-(j+1)*h*1.32;[...word].forEach((c,i)=>{for(const [x0,v0,x1,v1] of strokes[c]??[]){const u=u0+i*a*1.32;s.k.wall([s.at(u+x0*a,y+v0*h,w),s.at(u+x1*a,y+v0*h,w),s.at(u+x1*a,y+v1*h,w),s.at(u+x0*a,y+v1*h,w)],skin,part.plain,tint)}})})
+const strokes:Record<string,number[][]>={C:[[0,0,1,.2],[0,0,.24,1],[0,.8,1,1]],O:[[0,0,1,.2],[0,0,.24,1],[.76,0,1,1],[0,.8,1,1]],L:[[0,0,.24,1],[0,0,1,.2]],D:[[0,0,.8,.2],[0,0,.24,1],[.76,.12,1,.88],[0,.8,.8,1]],S:[[0,0,1,.2],[.76,.2,1,.5],[0,.4,1,.6],[0,.5,.24,.8],[0,.8,1,1]],T:[[.38,0,.62,1],[0,.8,1,1]],R:[[0,0,.24,1],[0,.8,.9,1],[.76,.5,1,.9],[0,.4,.9,.6],[.7,0,.96,.42]],A:[[0,0,.24,.9],[.76,0,1,.9],[.1,.8,.9,1],[.2,.35,.8,.55]],G:[[0,0,1,.2],[0,0,.24,1],[0,.8,1,1],[.76,.1,1,.5],[.5,.38,1,.55]],E:[[0,0,1,.2],[0,0,.24,1],[0,.8,1,1],[0,.4,.8,.6]],P:[[0,0,.24,1],[0,.8,.9,1],[.76,.45,1,.9],[0,.38,.9,.58]],H:[[0,0,.24,1],[.76,0,1,1],[.2,.4,.8,.6]],N:[[0,0,.24,1],[.76,0,1,1],[.22,.55,.5,.86],[.5,.16,.78,.5]]}
+export function letters(s:Pick<Site,'k'|'at'>,words:string[],u0:number,y1:number,w:number,h:number,skin:number,tint:number,kind:number=part.plain,glow=0){
+ words.forEach((word,j)=>{const a=h*.72,y=y1-(j+1)*h*1.32;[...word].forEach((c,i)=>{for(const [x0,v0,x1,v1] of strokes[c]??[]){const u=u0+i*a*1.32;s.k.wall([s.at(u+x0*a,y+v0*h,w),s.at(u+x1*a,y+v0*h,w),s.at(u+x1*a,y+v1*h,w),s.at(u+x0*a,y+v1*h,w)],skin,kind,tint,glow)}})})
 }
 // ---------------------------------------------------------------- the lofts at the water
 export function loft(s:Site,o:Look){
@@ -32,7 +32,7 @@ export function loft(s:Site,o:Look){
  if(r(11)<.72){const n=floor((H-foot-1)/S),u=(r(12)-.5)*W*.45;for(let j=0;j<n;j++){const y=foot+S*j+.35;s.lump(u-2.4,u+2.4,d,d+1.25,y-.16,y+.05,f,0x1b1d1e);s.strut([u-2.4,y+.95,d+1.25],[u+2.4,y+.95,d+1.25],.07,f,0x1b1d1e);if(j<n-1&&!low){const e=j%2?1:-1;s.strut([u-e*1.7,y,d+.8],[u+e*1.7,y+S,d+.8],.22,f,0x202224)}}}
  const T=.65+.55*r(13);if(H>26||r(14)<.5)tank(s,(r(15)-.5)*W*.55,(r(16)-.5)*D*.4,H+(r(17)<.4?3.2:0),T+.25,f,low)
  stairhead(s,(r(18)<.5?-1:1)*W*.3,-D*.1,H-.5,f,stained(wall,.9),r(19)<.6);if(!low)clutter(s,W,D,H-.6,f,seed,3+floor(4*r(20)));for(let i=0;i<2+2*r(21);i++){const u=-a+1.2+(W-2.4)*r(22+i);s.lump(u-.5,u+.5,-d+.4,-d+1.6,H,H+2.4+r(30+i),f,stained(wall,.8))}
- if(o.crown==='house'&&!low)ghost(new Turned(s,-Math.PI/2,-a-.08,0),[['COLD','STORAGE'],['ROPES'],['STORES']][seed%3],-D*.34,H-2.5,0,min(3.4,D*.68/7/.95),side,stained(0xcfc4a6,.72))
+ if(o.crown==='house'&&!low)letters(new Turned(s,-Math.PI/2,-a-.08,0),[['COLD','STORAGE'],['ROPES'],['STORES']][seed%3],-D*.34,H-2.5,0,min(3.4,D*.68/7/.95),side,stained(0xcfc4a6,.72))
 }
 // The same site looked at from another side.
 class Turned{
@@ -43,11 +43,11 @@ class Turned{
 // Shoulders at the heights the law of 1916 asked for, then a tower, then a crown that nobody asked for.
 export function stepped(whole:Site,o:Look){
  const {W,D,H,low,seed}=o,k=whole.k,r=(n:number)=>luck(seed,n),wall=o.wall??0xc6b594,trim=o.trim??0x8b7c66,S=3.55+.3*r(1),bay=1.75+.5*r(2),fl=o.flood??.5
- const top=o.crown==='pyramid'?.80:o.crown==='spire'?.76:o.crown==='lantern'?.83:.9,body:Skin={form:1,wall,trim,storey:S,bay,wide:bay*.56,tall:1.95,sill:.8,reveal:.42,foot:9,aged:.55+.4*r(3),blinds:.4,...night(o,r(4)<.75?0:1,.13+.14*r(5),3.2+.7*r(6),1)}
+ const top=o.crown==='pyramid'?.80:o.crown==='spire'?.76:o.crown==='lantern'?.83:.9,body:Skin={form:1,wall,trim,storey:S,bay,wide:bay*.48,tall:1.95,sill:.8,reveal:.42,foot:9,aged:.55+.4*r(3),blinds:.4,...night(o,r(4)<.75?0:1,.13+.14*r(5),3.2+.7*r(6),1)}
  const low_=k.skin(body),steps=[[1,.22+.20*r(7)],[.88-.08*r(41),.44+.12*r(8)],[.74-.08*r(42),.60+.12*r(9)],[.50+.09*r(43),1]],Y=H*top,lean=r(44)<.5?-1:1
  let y=0;for(let i=0;i<4;i++){
   // The tower does not stand in the middle of its block, one shoulder is wider than the other.
-  const [f,t]=steps[i],[x,,z]=whole.at(lean*(1-f)*W*.20,0,-(1-f)*D*.12),s=i?new Site(k,x,z,whole.yaw):whole,a=W/2*f*(i===3?1:1-.03*r(10+i)),d=D/2*f,y1=i===3?Y:round(Y*t/S)*S,q=i===0?low_:k.skin({...body,foot:0,flood:i===3?[Y-26,30,fl,3.0]:[y,14,fl*.5*(r(20+i)<.7?1:0),2.9],lit:(o.lit??.18)*(i===3?1.25:1)}),dy=i?-6:0
+  const [f,t]=steps[i],[x,,z]=whole.at(lean*(1-f)*W*.20,0,-(1-f)*D*.12),s=i?new Site(k,x,z,whole.yaw):whole,a=W/2*f*(i===3?1:1-.03*r(10+i)),d=D/2*f,y1=i===3?Y:round(Y*t/S)*S,q=i===0?low_:k.skin({...body,foot:0,over:i?y:0,flood:i===3?[Y-26,30,fl,3.0]:[y,14,fl*.5*(r(20+i)<.7?1:0),2.9],lit:(o.lit??.18)*(i===3?1.25:1)}),dy=i?-6:0
   s.box(-a,a,-d,d,y+dy,y1,q)
   // The middle of each side stands forward and goes a floor or two higher.
   const m=a*(.44+.1*r(30+i)),e=1.1+.5*i/3,up=y1+S*(i===3?.8:1.2);s.tube([[-m,d+e],[m,d+e],[m,d-1.5],[-m,d-1.5]],[[-m,d+e],[m,d+e],[m,d-1.5],[-m,d-1.5]],y+dy,up,q);s.tube([[-a-e,m*D/W],[-a+1.5,m*D/W],[-a+1.5,-m*D/W],[-a-e,-m*D/W]],[[-a-e,m*D/W],[-a+1.5,m*D/W],[-a+1.5,-m*D/W],[-a-e,-m*D/W]],y+dy,up,q)
@@ -59,6 +59,7 @@ export function stepped(whole:Site,o:Look){
    s.lump(-a-.35,a+.35,d,d+.6,y1-.5,y1+.3,q,trim);s.lump(-a-.6,-a,-d,d,y1-.5,y1+.3,q,trim)}
   // Water, lifts and gardens on the shoulders.
   if(!low&&!o.far&&i<3&&r(40+i)<.75){const u=(r(44+i)<.5?-1:1)*a*.93;if(r(48+i)<.5)tank(s,u*.94,d*.9,y1,.8,q,true);else s.lump(u*.96-1.6,u*.96+1.6,d*.86-1.4,d*.86+1.4,y1,y1+2.6,q,0x8f8b80)}
+  if(i&&i<3&&!o.far&&r(60+i)<.8){const v=lean*a*(.62+.2*r(62+i));s.lump(v-1.8,v+1.8,d*.72,d*.96,y1,y1+2.6+1.6*r(64+i),q,stained(wall,.82));s.lump(-v*.9-1,-v*.9+1.4,d*.8,d*.97,y1,y1+1.7,q,0x74787a)}
   if(i===3){crown(s,o.crown??'house',a,d,y1,k.skin({...body,form:4,foot:0,flood:[y1-2,a*3.4,fl*1.6,3.1]}),fl,stained(wall,1.04),low);for(const e of [-1,1])s.lamp(e*a,y1+2,d,0xff2a14,2.2,1)}
   y=y1
  }
@@ -74,7 +75,7 @@ export function flats(s:Site,o:Look){
  // Balconies hang in stacks, each with the things of its owner.
  const c=max(1,round(W/13));for(let i=0;i<c;i++){const u=-a+(i+.5)*W/c;for(let j=1;j<n;j+=1){const y=5+j*S;if(low&&j%2)continue;s.lump(u-2.7,u+2.7,d,d+1.7,y-.2,y+(low?1:.02),f,stained(wall,1.05));if(!low){s.lump(u-2.7,u+2.7,d+1.6,d+1.7,y+.12,y+1.1,f,luck(seed,i)<.5?0x5f6c70:0xaaa79c);if(luck(seed,i,j)<.16)s.lamp(u-1.5,y+1.6,d+.3,0xffc27a,.5,0,.7)}}}
  for(let j=2;j<n;j+=low?4:2)s.lump(-a-1.6,-a,-2.4,2.4,5+j*S-.2,5+j*S+.9,f,stained(wall,1.02))
- s.lump(-a*.5,a*.45,-d*.6,d*.55,top,top+3.4,f,stained(wall,.92));s.lump(-a*.2,a*.3,-d*.4,d*.3,top+3.4,top+7.6,f,wall);tank(s,a*.62,-d*.1,top,.95,f,low);if(!low)clutter(s,W,D,top,f,seed,5);s.lump(-W*.16,W*.16,d,d+3,3.6,4.2,f,0x4c4f50)
+ s.lump(-a*.5,a*.45,-d*.6,d*.55,top,top+3.4,f,stained(wall,.92));s.lump(-a*.2,a*.3,-d*.4,d*.3,top+3.4,top+7.6,f,wall);tank(s,a*.62,-d*.1,top,.95,f,low);if(!low)clutter(s,W,D,top,f,seed,5);s.lump(-W*.16,W*.16,d,d+3,3.6,4.2,f,0x4c4f50);fringe(s,W,D,top,f,seed,low)
 }
 // ---------------------------------------------------------------- slabs of the seventies
 export function slab(s:Site,o:Look){
@@ -85,7 +86,7 @@ export function slab(s:Site,o:Look){
  // Steel at the corners and a deep belt round the plant.
  for(const e of [-1,1])s.lump(e*a-.5,e*a+.5,d-.4,d+.5,10.5,H,f,stained(steel,1.15));s.lump(-a-.45,-a+.2,-d-.4,-d+.6,10.5,H,f,stained(steel,1.15))
  const p=k.skin({form:5,wall:0x3a3836,storey:4,bay:3,wide:2,tall:2});s.box(-a*.8,a*.8,-d*.74,d*.74,H,H+7.5,p);coolers(s,-a*.2,0,H+7.5,low?2:4,p);s.strut([a*.55,H,d*.5],[a*.55,H+6,d*.5],.3,p,0x8f9294);s.strut([a*.55,H+6,d*.5],[a*.9,H+4.4,d+2],.25,p,0x8f9294)
- if(r(6)<.7)mast(s,a*.3,-d*.2,H+7,18+20*r(7),1.1,p);for(const e of [-1,1])s.lamp(e*a*.98,H+1.2,d,0xff2a14,2.6,1)
+ fringe(s,W*1.25,D*1.2,H,p,seed,low,'glass');if(r(6)<.7)mast(s,a*.3,-d*.2,H+7,18+20*r(7),1.1,p);for(const e of [-1,1])s.lamp(e*a*.98,H+1.2,d,0xff2a14,2.6,1)
 }
 // ---------------------------------------------------------------- granite of the eighties
 export function granite(s:Site,o:Look){
@@ -103,6 +104,7 @@ export function glazed(s:Site,o:Look){
  const c=o.crown==='temple'?6:2.4,p=eight(a,d,c);s.tube(p,p,0,H,f);s.solid(ring(a,d),0,H,f)
  // A screen of glass hides the plant and glows at night.
  const e=eight(a-.3,d-.3,c);s.tube(e,e,H,H+6.5,f,part.pane,0x7f979f,o.flood??0);for(const v of [.33,.66])if(!low)s.tube(eight(a+.12,d+.12,c),eight(a+.12,d+.12,c),H*v-4.2,H*v,k.skin({form:5,wall:0x3f474a,storey:4,bay:3,wide:2,tall:2}))
+ fringe(s,W*.9,D,H+6.3,f,seed,low,'glass')
  // Loggias cut into one corner.
  if(flat)for(let y=12;y<H-6;y+=low?13.2:6.6)s.lump(-a-.2,-a+4,d-3,d+.25,y,y+2.2,f,0x23292c);s.lamp(a*.9,H+7,d*.8,0xff2a14,2.8,1)
 }
@@ -141,9 +143,9 @@ export function tall(s:Site,o:Look){
 export function plain(s:Site,o:Look){
  const {W,D,H,seed,low}=o,k=s.k,r=(n:number)=>luck(seed,n),old=r(1)<.5,a=W/2,d=D/2,S=old?3.5:3.8,wall=o.wall??[0xb9a98a,0x8a5a47,0xa89a86,0x7f6a5a,0x9c8b74][floor(5*r(2))]
  const f=k.skin(old?{form:r(3)<.5?1:0,wall,trim:stained(wall,.62),storey:S,bay:2,wide:1.15,tall:1.9,reveal:.3,foot:6,aged:.8,...night(o,r(4)<.55?1:0,.18+.24*r(5),2.9+.8*r(6),1.05)}:{form:r(3)<.6?3:2,wall:o.wall??[0x3f474b,0x5e6c72,0x2d2b29,0x7b8486][floor(4*r(2))],trim:0x596266,glass:[0x33444d,0x2b2a28,0x44606c][floor(3*r(7))],shine:.16,storey:S,bay:1.6,wide:1.4,tall:2.6,sill:.6,reveal:.1,foot:6,plant:22,aged:.2,...night(o,r(4)<.35?1:0,.16+.28*r(5),3.2+1.3*r(6),1)})
- if(old&&H>50){const y=H*(.55+.15*r(8));s.box(-a,a,-d,d,0,y,f);s.box(-a*.74,a*.74,-d*.74,d*.74,y-3,H*.88,f);s.box(-a*.5,a*.5,-d*.5,d*.5,H*.88-3,H,f)}else s.box(-a,a,-d,d,0,H,f)
+ if(old&&H>50){const y=H*(.55+.15*r(8));s.box(-a,a,-d,d,0,y,f);const on=(over:number)=>low?f:k.rows.push(k.rows[f].map((v,i)=>i===31?over:v))-1;s.box(-a*.74,a*.74,-d*.74,d*.74,y-3,H*.88,on(y));s.box(-a*.5,a*.5,-d*.5,d*.5,H*.88-3,H,on(H*.88));if(!low)fringe(s,W*.72,D*.72,H*.88,f,seed+1,true)}else s.box(-a,a,-d,d,0,H,f)
  // Corners, a ledge and a parapet: the least that an old house has.
  const tier=old&&H>50?H*(.55+.15*r(8)):H;if(old&&!low){const t=stained(wall,1.07);for(const u of [-a+.5,-a*.33,a*.33,a-.5])s.lump(u-.5,u+.5,d-.1,d+.4,6,tier+.9,f,t);for(const w of [-d+.5,0,d-.5])s.lump(-a-.4,-a+.1,w-.5,w+.5,6,tier+.9,f,t);s.lump(-a-.5,a+.5,d,d+.7,tier-1.1,tier-.2,f,stained(wall,1.18));s.lump(-a-.7,-a,-d,d+.6,tier-1.1,tier-.2,f,stained(wall,1.1))}
  else if(!low)for(const u of [-a,a])s.lump(u-.35,u+.35,d-.3,d+.35,0,H+.8,f,0x4a5052)
- const q=old&&H>50?.3:.55,e=(r(9)-.5)*a*.6;s.lump(e-a*q*.6,e+a*q*.6,-d*q,d*q,H,H+4+3*r(10),f,old?stained(wall,.85):0x565b5d);if(old&&H<=70)tank(s,-e-a*.2,0,H,.9,f,true);if(r(11)<.4&&H>70)mast(s,e,0,H+5,12+14*r(12),.7,f);else if(H>70)s.lamp(e,H+8,d*q,0xff2a14,2,1);if(!low&&H<70)clutter(s,W,D,H,f,seed,3)
+ const q=old&&H>50?.3:.55,e=(r(9)-.5)*a*.6;s.lump(e-a*q*.6,e+a*q*.6,-d*q,d*q,H,H+4+3*r(10),f,old?stained(wall,.85):0x565b5d);if(old&&(H<=70||r(13)<.45))tank(s,-e-a*.2,0,H,H>70?1.1:.9,f,true);if(H>40)fringe(s,W*(old&&H>50?.5:.94),D*(old&&H>50?.5:.94),H,f,seed,low,old?'stone':'glass');if(r(11)<.4&&H>70)mast(s,e,0,H+5,12+14*r(12),.7,f);else if(H>70)s.lamp(e,H+8,d*q,0xff2a14,2,1);if(!low&&H<70)clutter(s,W,D,H,f,seed,3)
 }

@@ -9,7 +9,7 @@ import {en} from '../../web/show/lines/en'
 import {read} from '../../web/show/moments'
 import {stops} from '../../content/circuit'
 import {again,klass} from './rides'
-const counts=/[Cc]lear rounds|\b\w+ clear( so far|, (and|so))|clears/
+const counts=/[Cc]lear rounds|\b(?!is\b)\w+ clear( so far|, (and|so))|clears/
 
 let rounds=0,led=0,counted=0
 for(const site of stops.keys())for(const r of klass(site,site%2+1,2,site+5)){

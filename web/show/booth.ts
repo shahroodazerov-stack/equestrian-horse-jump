@@ -33,11 +33,14 @@ export class Booth{
  event(e:RideEvent,s:Float32Array){this.reader.event(e,s)}
  // `against` is what the display shows at a fence: who it is against, and the gap. Both say the same.
  // `lost`: he is riding beside his line, web/show/beside.ts.
- step(s:Float32Array,against?:(gate:number)=>Moment['against'],lost=false):Moment[]{
+ // `other`: how the second horse in the ring lies at that fence.
+ step(s:Float32Array,against?:(gate:number)=>Moment['against'],lost=false,other?:(gate:number)=>Moment['beside']):Moment[]{
   this.reader.step(s)
-  const list=this.reader.take();if(against)for(const m of list)if(m.kind==='clear'||m.kind==='land'){const to=against(m.gate);if(to)m.against=to}
+  const list=this.reader.take();if(against)for(const m of list)if(m.kind==='clear'||m.kind==='land'){const two=other?.(m.gate),to=against(m.gate);if(to)m.against=to;if(two)m.beside=two}
   this.talk.stray(lost,s[0]);this.talk.hear(list,s[0]);return list
  }
+ // A pole of the second horse.
+ fell(now:number,count:number){this.talk.fell(now,count)}
  // The word about the result, for the seconds after the finish, and the words to the
  // deciding fence when that is shown again.
  end(seconds:number,again?:Again){

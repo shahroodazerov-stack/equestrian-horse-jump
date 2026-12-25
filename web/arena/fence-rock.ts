@@ -13,6 +13,8 @@ export function rockWings(local:T.Object3D,i:number,spread:number){
  let mesh:T.Mesh|null|undefined,rest:Float32Array[]=[],to:T.Matrix4,back:T.Matrix4;const was=[0,0,0,0]
  const find=()=>{let top=local;while(top.parent)top=top.parent;for(const o of top.children)if(o.name==='Flower border')for(const m of o.children)if(m instanceof T.Mesh&&m.userData.wings){local.updateWorldMatrix(true,false);m.updateWorldMatrix(true,false);const a=(m.geometry.getAttribute('position') as T.BufferAttribute).array;to=local.matrixWorld.clone().invert().multiply(m.matrixWorld);back=to.clone().invert();rest=spans.map(s=>(a as Float32Array).slice(3*s.from,3*(s.from+s.count)));return m}return null}
  return (rails:Rails|undefined,tick:number)=>{
+  // Carried out for the prize-giving: whatever its wings still did, they stay out of the picture.
+  if(local.scale.x<.5)return
   spans.forEach((s,n)=>{
    const lean=rails?.wing(i,s.which,tick)??0,a=abs(lean)>2e-5?lean:0;if(a===was[s.which])return
    if(mesh===undefined)mesh=find();if(!mesh)return

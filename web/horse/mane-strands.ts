@@ -119,7 +119,8 @@ function lay(horse:T.SkinnedMesh,style:ManeStyle,front:boolean,grown:number,{oth
   // March down from the root and fall over the skin.
   const first_=near(p.x,p.y,p.z);q.fromBufferAttribute(P,first_);nor.fromBufferAttribute(N,first_);p.addScaledVector(nor,-nor.dot(p.clone().sub(q))-.0015)
   d.normalize();down.normalize()
-  const wave=r()*6.3,curl=(r()-.5)*.16,flat=.0025+.011*layer
+  // Side by side without a gap where they grow, and from there on one lock broad and the next a few hairs.
+  const wave=r()*6.3,curl=(r()-.5)*.16,flat=.0025+.011*layer,own_=kind===3||kind===2?1:.58+1.08*((i*.7548777)%1)**1.6
   for(let j=0;j<=n;j++){
    const f=j/n
    if(j){
@@ -136,7 +137,7 @@ function lay(horse:T.SkinnedMesh,style:ManeStyle,front:boolean,grown:number,{oth
    for(let c=0;c<4;c++)o.share[4*k+c]=kept>.01?o.share[4*k+c]/kept:W.getComponent(v,c)
    o.room[k]=.0012+want*.45
    // At the crest the locks stand side by side without a gap. Below they draw together.
-   o.half[k]=kind===3?.0088*(1+.15*f):(kind===2?.004:.0068*(1-ramp(f,0,.5))+(.0062+.0062*r()*(1-f)+.0025*layer)*broad*ramp(f,0,.4))*(1-.62*f**2.2)
+   o.half[k]=kind===3?.0088*(1+.15*f):(kind===2?.004:.0068*(1-ramp(f,0,.5))+(.0062+.0062*r()*(1-f)+.0025*layer)*broad*own_*ramp(f,0,.4))*(1-.62*f**2.2)
    if(j)d.copy(p).sub(q.fromArray(o.at,3*k-3)).normalize()
   }
   // Its moment: the wind and the stride run along the crest from the poll to the withers, and no two locks go quite together.
@@ -172,11 +173,11 @@ export function maneStrands(parent:T.Object3D,horse:T.SkinnedMesh,style:ManeStyl
    // The ends are thin because every hair ends at its own place.
    shape.set([ribbon?brush?1:.86:wild?.5+.6*r():brush?.72+.32*r()**.7:o.own[4*lock+3]===1?.58+.46*r()**.8:.46+.60*r()**.62,wild*(.4+.8*r()),ribbon?1:.7+.7*r()**2,r()],4*i)
    // What lies deep in the lock is in the shade of what lies over it.
-   const light=ribbon?.62:(.70+.62*r()**1.5)*(.80+.20*deep),[a,b]=tones[lock],[a2,b2]=tones[ribbon||brush?lock:(lock+1+Math.floor(9*r()))%rows],mix=.62
+   const light=ribbon?o.own[4*lock+3]===1?.44:.56:(.70+.62*r()**1.5)*(.80+.20*deep),[a,b]=tones[lock],[a2,b2]=tones[ribbon||brush?lock:(lock+1+Math.floor(9*r()))%rows],mix=.62
    // Neighbouring locks lend each other their hair. Each in a colour of its own they looked painted.
    // Only the hairs that lie outside have rusted in the sun, and most at their ends.
    const sun=!ribbon&&!brush&&dyes.rust&&(wild||deep>.35)&&r()<(dyes.sunned??0)*(wild?3:2.4)*(o.own[4*lock+3]===1?.45:1)?.25+.50*r():0,odd=!ribbon&&dyes.mixed&&r()<.36?dyes.mixed[Math.floor(r()*dyes.mixed.length)]:undefined
-   for(const q of ['r','g','b'] as const){const k=3*i+(q==='r'?0:q==='g'?1:2),x=odd?odd[q]:a[q]+(a2[q]-a[q])*mix,y=odd?odd[q]*1.06:b[q]+(b2[q]-b[q])*mix,c=dyes.rust?.[q]??0;root[k]=(x+(c-x)*sun*.18)*light*(o.own[4*lock+3]===1?.55:1);tip[k]=(y+(c-y)*sun)*light}
+   for(const q of ['r','g','b'] as const){const k=3*i+(q==='r'?0:q==='g'?1:2),x=odd?odd[q]:a[q]+(a2[q]-a[q])*mix,y=odd?odd[q]*1.06:b[q]+(b2[q]-b[q])*mix,c=dyes.rust?.[q]??0;root[k]=(x+(c-x)*sun*.18)*light*(o.own[4*lock+3]===1?.55:brush?1:.72);tip[k]=(y+(c-y)*sun)*light}
   }
   // From farther off a hair is thinner than a point of the picture, and what is drawn there is chance: one pale one among the dark, the next
   // beside it. The forelock was a net of dots. Hairs keep together in tresses, three or four to a lock, so there each takes the light of its

@@ -29,7 +29,28 @@ export function covered(body:T.BufferGeometry,cap:T.BufferGeometry){
   // The first colour of the yarn is the way to its edge, see crochet() in web/tack.ts.
   if(least<reach&&(edge-.5)*EDGE>rim)out[i]=1
  }
+ if(body.index)enclosed(body.index,p,out,all)
  return out
+}
+// The sleeves are closed, so an ear is never seen, nor is the skin round its root, which lies deeper than `reach`. In the light
+// model a triangle of it was large enough to come out beside the ear. What has yarn all round it is under the yarn as well.
+function enclosed(list:T.BufferAttribute,p:T.BufferAttribute|T.InterleavedBufferAttribute,out:Uint8Array,box:T.Box3){
+ // Vertices in the same place are one: the seams of the picture run through the ears.
+ const id=new Map<string,number>(),same=new Map<number,number>(),up=new Map<number,number>(),P=new T.Vector3(),OUTSIDE=-1
+ const of=(i:number)=>{let had=same.get(i);if(had!==undefined)return had
+  P.fromBufferAttribute(p,i);if(!box.containsPoint(P))had=OUTSIDE
+  else{const k=`${Math.round(P.x*2e4)},${Math.round(P.y*2e4)},${Math.round(P.z*2e4)}`;had=id.get(k)??i;id.set(k,had)}
+  same.set(i,had);return had}
+ const top=(i:number)=>{while((up.get(i)??i)!==i)i=up.get(i)!;return i}
+ const join=(a:number,b:number)=>{a=top(a);b=top(b);if(a!==b)up.set(Math.max(a,b),Math.min(a,b))}
+ const beside=new Set<number>()
+ for(let f=0;f<list.count;f+=3){
+  const v=[list.getX(f),list.getX(f+1),list.getX(f+2)],w=v.map(of);if(w.every(k=>k===OUTSIDE))continue
+  const bare=w.filter((_,k)=>!out[v[k]]);for(const k of bare)join(bare[0],k)
+  if(bare.length&&bare.length<3)beside.add(bare[0])
+ }
+ const inside=new Set([...beside].map(top));inside.delete(top(OUTSIDE))
+ for(const [i,k] of same)if(k!==OUTSIDE&&!out[i]&&inside.has(top(k)))out[i]=1
 }
 export function underBonnet(body:T.BufferGeometry,cap:T.BufferGeometry){
  const old=known.get(body)?.get(cap);if(old||!body.index)return old??body

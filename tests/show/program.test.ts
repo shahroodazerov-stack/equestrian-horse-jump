@@ -3,10 +3,12 @@
 import {strict as assert} from 'node:assert'
 import {ring,schooling,xc} from '../../content/courses'
 import {practice,programs} from '../../web/competition'
-import {inAthens} from '../../web/show/from-program'
+import {across,inAthens} from '../../web/show/from-program'
 import {evening} from '../../tools/show/program'
 
-for(const c of [...ring,xc,...programs.flatMap(p=>p.stages.filter(c=>c.mode!==1))])assert.ok(inAthens(c),c.name)
+// All of it is in Athens, but for the day across the country of the three-day event, which is ridden in one of the lands.
+for(const c of [...ring,xc,...programs.flatMap(p=>p.stages.filter(c=>c.mode!==1&&!c.land))])assert.ok(inAthens(c),c.name)
+assert.deepEqual(programs.flatMap(p=>p.stages.filter(c=>c.land).map(c=>[p.id,across(c)])),[['event',true]])
 for(const c of [schooling,...practice.filter(c=>c!==xc)])assert.ok(!inAthens(c),`${c.name} is practice`)
 let rounds=0,told=0
 for(const [id,dice,who] of [['jump',0,'keyboard'],['jump',5,'near'],['jump',7,'good'],['short',1,'keyboard'],['short',5,'near'],['team',2,'keyboard'],['team',5,'near'],['event',0,'near']] as const)for(const t of evening(id,who,dice)){

@@ -288,6 +288,8 @@ function foresee(c:K.Career,stops:Stop[]){
 function spread(stops:Stop[]){
  const used:Record<string,number>={},told:Record<string,number>={},heavy=['final','vow','wish','team','door','dream','last','hope']
  for(const p of stops){
+  // A show may have none, and then its page has no line.
+  if(!p.why.length)continue
   const at=p.why.findIndex(w=>heavy.includes(w.k)||(used[w.k]??0)<2),k=Math.max(0,at),[w]=p.why.splice(k,1);p.why=[w,...p.why.filter(q=>heavy.includes(q.k)||(told[q.k]??0)<2)].slice(0,3);used[w.k]=(used[w.k]??0)+1;for(const q of p.why)told[q.k]=(told[q.k]??0)+1
  }
 }
