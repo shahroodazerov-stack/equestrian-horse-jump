@@ -183,14 +183,14 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
       int one_=G.z>=max(G.x,G.y)?2:G.y>=G.x?1:0,other_=one_==2?(G.y>=G.x?1:0):one_==1?(G.z>=G.x?2:0):(G.z>=G.y?2:1);
       vec3 found_=combed(one_,R,layAt,gx,gy,size_);if(two_>.02){vec3 o_=combed(other_,R,layAt,gx,gy,size_);found_=mix(found_,o_,smoothstep(-.10,.10,(o_.z-found_.z)*.5+two_*1.2-.6));}
       close_h=shown*(1.-smoothstep(.0005,.0021,px));
-      stand_=max(.8*whorlHere,smoothstep(.62,1.2,dot(coatTone,vec3(1.)))*mix(.35,1.,smoothstep(1.05,1.25,R.x)));strand=clamp(found_.x*shown,-.95,1.4);
-      hideFine=strand*mix(.60,1.,stand_);hideGlint=.62*found_.y*shown*mix(.70,1.,stand_);which_=found_.z;
-      if(px<.006&&(rainOn>.02||mixOf.w>0.&&abs(dyed(R,0.))<.07))clump_=clumped(one_,R,layAt,gx,gy);
+      stand_=max(.8*whorlHere,smoothstep(.62,1.2,dot(coatTone,vec3(1.)))*mix(.35,.80,smoothstep(1.05,1.25,R.x)));strand=clamp(found_.x*shown,-.95,1.4);
+      hideFine=strand*mix(.72,1.,stand_);hideGlint=.62*found_.y*shown*mix(.70,1.,stand_);which_=found_.z;
+      if(px<.006&&(rainOn>.02||mixOf.w>0.&&abs(dyed(R,0.))<.07)){clump_=clumped(one_,R,layAt,gx,gy);clump_.x*=smoothstep(.0021,.0007,px);} // from two metres the points are gone, or he wore bark
      }
     }
     #endif
     // Where a joint has closed the skin lies in folds (horse/creases.ts).
-    creased(R,cloudA,px);foldUp+=faceRise(R,cloudB,hideFine,px);hideAO*=(1.-.40*foldIn)*(1.-.45*lidFold_);
+    creased(R,cloudA,px);foldUp+=faceRise(R,cloudB,hideFine,px)*(HIDE_RICH==1?1.:.6);hideAO*=(1.-.40*foldIn)*(1.-.45*lidFold_);
     // Horn below the coronet, tilted towards the heel.
     float centre=front>.5?.699:-.710;
     float coronet=.070+.30*(R.x-centre)+.0025*cloudB;
@@ -508,9 +508,9 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
      // Drops hang where it cannot run on: under belly, elbow and jaw. They swell, and then they are gone.
      float drop_=0.,hang_=smoothstep(-.45,-.80,up_)*rainOn*step(.62,R.y);
      if(hang_>.01&&px<.004){vec3 q_=R*vec3(74.,62.,74.);vec2 c_=cells(q_);float own_h=h1(floor(q_/3.)+5.),big_=.08+.17*fract(own_h*7.+rainNow.y*(.10+.12*own_h));drop_=step(.60,own_h)*smoothstep(big_,big_*.80,c_.x)*hang_;hideRain=max(hideRain,drop_);foldUp+=drop_*.0030*sqrt(max(0.,1.-c_.x*c_.x/(big_*big_)));}
-     float point_=clump_.x*smoothstep(.0050,.0018,px),light2_=smoothstep(.10,.34,dot(dye,vec3(.3,.6,.1)));
-     dye*=mix(vec3(1.),mix(vec3(.60,.545,.52),vec3(.58,.59,.63),light2_)*(1.+.50*point_),hideRain*(1.-.4*hideBare)*(1.-drop_));
-     dye=mix(dye,mix(vec3(.030,.022,.019),vec3(.085,.082,.088),light2_*(1.-pink_)),hideRain*smoothstep(-.05,-.75,point_)*.50*(1.-hideWhite*.5)*(1.-drop_));
+     float point_=clump_.x,light2_=smoothstep(.10,.34,dot(dye,vec3(.3,.6,.1)));
+     dye*=mix(vec3(1.),mix(vec3(.60,.545,.52),vec3(.58,.59,.63),light2_)*(1.+mix(.50,.30,light2_)*point_),hideRain*(1.-.4*hideBare)*(1.-drop_));
+     dye=mix(dye,mix(vec3(.030,.022,.019),vec3(.085,.082,.088),light2_*(1.-pink_)),hideRain*smoothstep(-.05,-.75,point_)*mix(.50,.26,light2_)*(1.-hideWhite*.5)*(1.-drop_));
      // What stands in a drop is bright: it gathers the light from below him.
      dye*=(1.-mix(.34,.20,light2_)*hideRun)*(1.+.30*drop_);dye+=.006*drop_;
      foldUp+=hideRain*(.00026*point_+.0004*hideRun);hideRun=max(hideRun,1.4*drop_);
@@ -610,6 +610,9 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
      m*=1.-.40*smoothstep(1.06,1.14,R.x+.25*(R.y-1.8))*step(1.35,R.y)*smoothstep(.034,.055,length(R.xy-vec2(1.265,1.845)))*smoothstep(.10,.15,length(R.xy-vec2(1.39,1.495)));
      float flat_=mix(1.,.35,smoothstep(.0035,.012,px));
      m*=1.-.55*smoothstep(1.395,1.425,R.x)*smoothstep(.046,.030,abs(R.z))*step(1.35,R.y); // the front of the upper lip is one soft pad under short hair and no row of fingers
+     #if HIDE_RICH==0
+     m*=1.-.55*smoothstep(1.08,1.20,R.x)*step(1.4,R.y); // without the hairs over it every fold of the cheek stood there as if it were cut in
+     #endif
      hairN=vec3(m,sqrt(max(.05,1.-dot(m,m))));
      // Muscles bend the skin under the hair. Tufts of wet hair stand apart.
      hairN.xy+=hideRise*hairN.z+.34*whorlTurn*(1.-.5*whorlHere);hairN.y+=.55*hideClump*hideSweat;
@@ -784,14 +787,14 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
      // The roof is brightest over him and falls off to the stands: the band has a crest and two soft slopes.
      float square_=dot(normalize(normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz)*1.15+to_),furLie);clear_*=mix(.24,.13,black_)+mix(1.10,1.25,black_)*exp2(-mix(12.,17.,black_)*square_*square_); // on black the light is one clear band and beside it he is black
      // It lies on the hill of a muscle and breaks off at its edge.
-     clear_*=mix(.45,1.30,smoothstep(-.40,.40,hideForm))*(1.+1.1*smoothstep(.09,.22,light_)*(1.-greyish)); // on straw the band is broad and pale, and without more of it he was cast in one piece under the lamps
+     clear_*=mix(mix(.45,1.30,smoothstep(-.40,.40,hideForm)),1.,.62*straw_)*(1.+.55*smoothstep(.09,.22,light_)*(1.-greyish)); // on straw the band is broad and pale, and without more of it he was cast in one piece under the lamps
      float shine2_=clear_*(.080+.26*skim_*skim_)*furry*mix(.45,1.,saturate(reachOf.z))*hideAO*hidePatch*(1.-.7*smoothstep(.0008,.0035,foldUp))
       *(1.-hideDock)*(1.-.45*hideWhite)*(1.-.6*hideShorn)*(1.-.8*hideFoam)*(1.+.10*hideSweat+hideRain*(.55+.75*clump_.x+1.5*hideRun))*(1.-.88*hideVelvet)*(1.-.6*nose_)*mix(.55,1.,smoothstep(.55,1.05,restAt.y))*(1.+.35*bloom_)*(1.-.40*face_);
-     {float turn_=16.*dot(furLie,to_);shine2_*=max(.20,1.+.85*(hideGlint*cos(turn_)+.8*hideFine*sin(turn_)));}
-     vec3 through_=mix(vec3(1.),pow(hideDye/most_,vec3(.70)),mix(.80,.14,black_)*(1.-.45*hideRain)); // the sky is blue, and the tone of the picture takes colour out of every light
+     {float turn_=16.*dot(furLie,to_);shine2_*=max(.20,1.+mix(.42,.85,close_h)*(hideGlint*cos(turn_)+.8*hideFine*sin(turn_)));}
+     vec3 through_=mix(vec3(1.),pow(hideDye/most_,vec3(.70)),(mix(.80,.14,black_)+.18*straw_)*(1.-.45*hideRain)); // the sky is blue, and the tone of the picture takes colour out of every light
      vec3 come_=radiance*through_*shine2_;float lit_=dot(come_,vec3(.3,.6,.1));come_=mix(come_,vec3(1.03,1.,.96)*lit_,.70*hideRain); // on a wet brown horse the blue of the sky was lilac
      // On pale hair nobody sees it as a light but as a paler place.
-     reflectedLight.indirectSpecular+=come_/(1.+max(dry_,.6*furry*(1.-.8*hideRain))*lit_/max(1e-4,flesh_*mix(5.5,14.,black_)));}
+     reflectedLight.indirectSpecular+=come_/(1.+max(dry_,.6*furry*(1.-.8*hideRain))*lit_/max(1e-4,flesh_*mix(4.0,14.,black_)));}
     // The down on the muzzle stands off the skin and catches light at its edge, like a peach.
     {float edge_=1.-saturate(dot(normal,normalize(vViewPosition)));reflectedLight.indirectDiffuse+=irradiance*RECIPROCAL_PI*vec3(.095,.088,.084)*edge_*edge_*hideVelvet*(1.-hideHorn)*smoothstep(1.30,1.40,restAt.x)*step(1.35,restAt.y);}
     // Tears stand on the edge of the lower lid as a bright line.
