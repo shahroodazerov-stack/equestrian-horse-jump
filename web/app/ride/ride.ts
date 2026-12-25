@@ -145,7 +145,7 @@ export function pause(reason=''){
  page('pause','riding')
  const d=app.run.judge,own=atLiberty(app.run),fence=own??fenceRow()
  panel(tr`Paused`,titleOf(app.course),`${own?'':`<div class="stats">${stat(tr`Time`,timeOf(app.course,app.run.s[26]))}${stat(d?tr`Score`:tr`Faults`,d?app.run.score.toFixed(2)+'%':String(+app.run.s[27].toFixed(1)))}</div>`}
- ${reason?'<p>'+reason+'</p>':''}${d&&!d.done?'<p class="now">'+say(d.m.name)+'. '+spoken(d.m.aid)+'.</p>':''}
+ ${reason?'<p>'+reason+'</p>':''}${d&&!d.done?'<p class="now">'+say(d.m.name).replace(/^.* · /,'')+'. '+spoken(d.m.aid)+'.</p>':''}
  <div class="list">${fence?row(fence.act,typeof fence.name==='string'?fence.name:fence.name(),''):''}${(own?.more?.()??[]).map(q=>row(q[0],q[1],'')).join('')}${own||app.course.entry||counting()||dueling()?'':row('retry',fencing()?tr`Ride the whole round`:tr`Restart`,'')}${app.lessonAt>=0?row('skip',tr`Skip this lesson`,''):''}${own?'':row('guide',tr`Course guide`,'')}${row('line',app.run.follow?tr`Steer it yourself`:tr`Follow the line for me`,'')}${d?row('omit',tr`Skip this movement`,tr`Scores zero`):''}${row('photo',tr`Photo mode`,'')}${d||app.lessonAt>=0?'':row('aids',tr`Assists`,'',aidsName())}${row('controls',tr`Controls`,'',layoutName())}${row('settings',tr`Settings`,'')}${app.lessonAt<0&&!fencing()&&!own?row('retire',tr`Retire`,''):''}${own||app.course.entry||counting()?'':row('leave',tr`Main menu`,'')}</div>`,primary('continue',tr`Continue`),false,'')
 }
 export function resume(){
@@ -195,11 +195,11 @@ function record(e:RideEvent){
   if(e.type===4&&app.course.mode===2&&app.course.id==='xc'&&segment(app.course.g[e.index].num).b===app.course.g[e.index].num){
    const name=segment(app.course.g[e.index].num).name
    const split=splitSheet(app.run.rec).at(-1)
-   if(split)notify(tr`${name} · ${minutes(split.duration)} · ${Math.round(split.pace)} m/min`,3)
+   if(split)notify(tr`${name}, ${minutes(split.duration)}, ${Math.round(split.pace)} m/min`,3)
   }
   if(e.type===4&&app.course.mode===2&&(app.course.g[e.index].alt||app.course.g[e.index+1]?.alt)){
    const seconds=e.value?0:won(app.course,e.index),{num}=app.course.g[e.index]
-   notify(seconds?tr`Fence ${num} · Direct · ${seconds} s won`:tr`Fence ${num} · ${(e.value?tr`Wide`:tr`Direct`)} · ${minutes(s[26])}`)
+   notify(seconds?tr`Fence ${num}, Direct, ${seconds} s won`:tr`Fence ${num}, ${(e.value?tr`Wide`:tr`Direct`)}, ${minutes(s[26])}`)
   }
   if(e.type===Happens.WrongWay&&e.value){const g=app.course.g[s[24]];notify(tr`${eventLabel(e)}, ${e.value} faults.`+(g?.k?' '+tr`Ride back to ${label(g)}.`:''),4)}
   else if([14,15,16,Happens.StirrupLost,Happens.StirrupFound,Happens.RiderFall].includes(e.type))notify(eventLabel(e),2)

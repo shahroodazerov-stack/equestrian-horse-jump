@@ -43,7 +43,7 @@ try{
   assert.equal(await p.locator('#bookmark + [data-act=decisive]').count(),1,'The button stands beside the moments')
   // One press: the wipe, then the fence, slower and slower, then the round again.
   await act(p,'decisive');assert.equal((await state(p)).wipes,1);await until(p,()=>!!document.querySelector('#why'))
-  s=await state(p);assert.equal(s.on,'true');assert.ok(s.play&&s.hud);assert.match(s.why,/FENCE 11 · RAIL DOWN/i)
+  s=await state(p);assert.equal(s.on,'true');assert.ok(s.play&&s.hud);assert.match(s.why,/FENCE 11, RAIL DOWN/i)
   assert.equal(await p.locator('#speedplay').inputValue(),'0')
   const from=s.tick;await until(p,()=>app.seekSpeed<.25);assert.ok((await state(p)).tick>from)
   await until(p,()=>app.seekSpeed<.09);await shot(p,'hoof')
