@@ -106,9 +106,10 @@ export function givers(world:T.Object3D,{actor,rosette,low=false,times,place:ran
  const boyRight:Turn[]=[[-9,1,rim(1)],[s.free+.10,.55,neatens],[s.free+1.45,.6,rim(1)],[s.clap+.2,.5,taps],[s.clap+5,.6,rim(1)]],boyLeft:Turn[]=[[-9,1,rim(0)],[s.free-.35,.5,under]]
  const boyLooks:Look[]=[[-9,.5,()=>eyeOf],[s.take-1.0,.4,t=>onTray(t,0,0,0)],[s.take+.45,.5,()=>seat],[s.free+.06,.35,t=>onTray(t,.05,0,-.12)],[s.free+1.15,.5,()=>rider],[s.clap+1.4,.5,far],[s.clap+2.6,.6,face(lady)],[s.clap+4.2,.6,()=>rider]]
  // ---- The horse knows about it: the head comes down and round to her, one ear is with her, and it blinks when she is at the strap.
- const way=actor.way,before=way.follow;let now=0
+ const way=actor.way,before=way.follow;let now=0,plain:Readonly<Mood>=way.mood,made:Mood|undefined
  way.follow=(st,revision,clock)=>{
-  before?.(st,revision,clock);const m=way.mood as Mood,w=ease((now-times.you+1.5)/1.1)*(1-ease((now-s.back-.2)/1.4)),touch=swell(now-s.pin+.05,1.1,.14,.5),blows=swell(now-s.free-.18,1.0,.28,.45),grand=ease((now-s.back-.2)/1.6)
+  // What the horse has from elsewhere stays as it is, and may even be locked: this is written on a copy.
+  before?.(st,revision,clock);if(way.mood!==made)plain=way.mood;const m:Mood=made={...plain,ears:[...plain.ears]};way.mood=m;const w=ease((now-times.you+1.5)/1.1)*(1-ease((now-s.back-.2)/1.4)),touch=swell(now-s.pin+.05,1.1,.14,.5),blows=swell(now-s.free-.18,1.0,.28,.45),grand=ease((now-s.back-.2)/1.6)
   // It has worked: it breathes, and the nostrils are wide. Then the head goes up, because everybody claps.
   const spent=1-.5*ease((now-times.you)/12);m.heave=max(m.heave,.55*spent);m.nostril+=.30*spent;m.neck+=.10*grand;m.ears[0]=mix(m.ears[0],.95,grand);m.ears[1]=mix(m.ears[1],.80,grand);if(w<=0&&touch<=0)return
   // The head down and a little round to her, one ear with her. When the pin is in it blows at her sleeve.
@@ -153,7 +154,7 @@ export function givers(world:T.Object3D,{actor,rosette,low=false,times,place:ran
    reach.at.copy(his.hands[1]).applyMatrix4(frame);reach.up=swell(t-s.up+.42,s.down-s.up+.95,.9,.6);reach.held=swell(t-s.hold,s.down-s.hold,.2,.2);reach.place.set(...meets.at).applyMatrix4(frame);reach.along.set(...meets.along).transformDirection(frame)
   },
   show(yes:boolean){for(const p of [lady,his,boy])p.show(yes);for(const q of shadows)q.show(yes);tray.root.visible=yes},
-  drop(){way.follow=before;if(rosette&&keep){rosette.position.copy(keep.p);rosette.quaternion.copy(keep.q)}for(const p of [lady,his,boy])p.drop();for(const q of shadows)q.drop();tray.drop()}
+  drop(){way.follow=before;if(way.mood===made)way.mood=plain;if(rosette&&keep){rosette.position.copy(keep.p);rosette.quaternion.copy(keep.q)}for(const p of [lady,his,boy])p.drop();for(const q of shadows)q.drop();tray.drop()}
  }
  void abs;void clip;void ahead
  return self
