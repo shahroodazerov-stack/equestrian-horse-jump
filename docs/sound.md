@@ -54,6 +54,24 @@ A doubt cannot wait for the next stride: from the first thought of it to the ref
 
 `node tools/tests.mjs sound/saddle`
 
+## Who sits on him
+
+While somebody rides, the horse leads the mix (`heardFrom` in `web/audio.ts`). Before that a ride from behind had the balance of a broadcast: in a round in Paris the commentators lay 5 dB above the horse whenever they spoke, a third of the time. Now his feet, his breath and the leather come forward, the hall and the voices step back, and the ground gives more below 160 Hz (`weight`), so that a landing has half a ton in it. While somebody speaks the horse leaves room around 2.3 kHz, where the consonants are, and keeps his weight. From the saddle all of this goes further. A replay keeps the balance of a broadcast.
+
+## Before the start and after it
+
+While he stands and waits for the start nothing else makes a sound, so that is where one meets him (`waits` and `fidget` in `web/impacts.ts`): his breath is 9 dB closer, and every three seconds or so he chews on the bit, shifts his weight or scrapes with a hoof. Behind the finish he answers a hand that has clapped him twice: half a second later he blows through his nostrils.
+
+## The last three strides
+
+In front of a fence his breath leads. From three strides out it rises above his hooves (`near` in `web/impacts.ts`), and it rasps the more, the less he has left (`rough`). Measured from the saddle in Paris, the loudest breath of a stride against the loudest hoof, over the last three strides: at the first fence from -6 dB to +1, at the last three from -3 to +3. On landing the breath comes back half as loud again with the first foot, he grunts over big fences two times in three, and the girth and the flaps take the weight, also when the jump came together.
+
+After a clear round the stand claps the pair out to the gate: about fifteen seconds, with a second cheer as the first one ends.
+
+## His own feet
+
+A broad heavy horse comes down deep and shakes the ground, a small quick one taps it (`web/sound/tread.ts`): by build and name the take runs slower or faster, with more or less of the drum under the step and of the ground that breaks. It goes with the voice of his breath (`lungs.ts`), so a rider knows with closed eyes which of the stable is under the saddle. The other horse in the ring has feet of its own as well.
+
 ## The rider
 
 He has no voice in a ride, but a tongue. He clicks it with the leg where a leg alone might not be enough: at a horse who doubts, whose canter dies, or who stands and shall go (`cluck` in `web/impacts.ts`), and not again for two and a half seconds. In a round that goes well it is heard at the start and once or twice more, each time for a real doubt. The hand that pats the neck is heard when it lands there in the picture (`palmOf`), three claps after a clear round and one stroke after faults.
@@ -110,6 +128,10 @@ return, so one hears that it is near before it can be read. Measured over 85 sec
 The ring goes on behind the page of the result: `linger` in `web/audio.ts` keeps the air and, softer than in the round, the people. At home nobody watches, so it stays quiet there, and across the country only the air is left. On arrival at a show the place is heard, the sea and the masts in Cascais for one, behind the film and behind the still picture alike.
 
 `node tools/tests.mjs sound/evening`
+
+## Slow motion
+
+A fence that is shown again slows down, and the sound slows down with it (`web/sound/slow.ts`): the same feet, the same pole and the same breath, each with its picture, deeper by the root of the pace and a little duller, never below what a small loudspeaker plays. This holds for the replay page, for the deciding fence after the finish, for the two horses side by side and for the pictures behind the result (`web/show/replay/hear.ts`). When a fence comes back by itself the stand is silent about it, because it has had its say. Faster than life nothing is heard.
 
 ## The balance of a whole round
 

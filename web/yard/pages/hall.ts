@@ -4,6 +4,7 @@
 // What there is to see and what it is worth: hall/rules.ts. The light: hall/hall.ts. The
 // walk: hall/walk.ts.
 import './hall.css'
+import {habitsOf} from '../habits'
 import {places} from '../../../content/season-plan'
 import {visit} from '../../../content/circuit'
 import {hallWords as words} from '../../../content/yard/hall'
@@ -57,7 +58,7 @@ async function build(mine:number){
  try{
   const v=app.view,at=t!.e.at,course=visit(t!.course,places.paris.site!,t!.e.h.look,places.paris.sand);await loadThings();if(mine!==turn)return
   const h=await hall(v,course,{look:t!.look,who:{seed:t!.mood.seed,lively:t!.mood.lively},body:t!.body},{preset:presetOf(app.cfg.quality,v.software)});if(mine!==turn){h.dispose();return}
-  set=h;play=walking(h,{looks:looksOf(course,t!.l,at),patience:g=>patience(t!.l,g),lively:t!.mood.lively,say:(k,p,g,pulled)=>{
+  set=h;play=walking(h,{looks:looksOf(course,t!.l,at),patience:g=>patience(t!.l,g),lively:t!.mood.lively,seed:t!.mood.seed,habit:habitsOf(t!.e.h.id),say:(k,p,g,pulled)=>{
    const c=v.camera,side=()=>{const d=p.clone().project(h.camera);void c;return Math.max(-.8,Math.min(.8,d.z<1?d.x:-d.x))}
    if(k==='step')hear?.step(.8,.15)
    else if(k==='out')hear?.switch_(1,side())

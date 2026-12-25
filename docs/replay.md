@@ -111,6 +111,18 @@ The two of them rode in different minutes, so the leader is moved sideways where
 
 The leader's ride is no recording. `web/show/both/lead.ts` finds one with the time on the scoreboard while you ride, a few ticks in every picture, the same way as the gap at the clock (`web/interface/gap.ts`). Where none was found in time, where one of you had a pole down or where the difference was too small, the deciding fence is shown as before. Everything heavy, a second horse with its rider, the two films and the cameras, is made behind the closed bars. The page after it names the same two fences and the same seconds (`toldOf` in `lead.ts`), and the report takes the leader's times at every fence from that ride.
 
+### The last picture is of the other one
+
+Whoever led when you rode in has waited in the mouth of the lane. When the replay is over the bars close with that name on them, and the lens has the face while the news arrives in it (`web/show/finish/at-gate.ts`, the faces in `news.ts`).
+
+| Your round | Somebody still to go | One sees |
+| --- | --- | --- |
+| better than theirs | yes or no | a breath, a nod, half a smile. The strap has their time and what they are behind you |
+| worse than theirs | no | the one who has won |
+| worse than theirs | yes | nothing, they go on waiting |
+
+The body is asked for at the finish. If it has not come by the end of the replay, the page comes at once.
+
 ## Files
 
 | File | What it does |

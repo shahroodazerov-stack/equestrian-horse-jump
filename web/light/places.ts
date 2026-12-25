@@ -47,9 +47,10 @@ export const spots:Record<string,Spot>={
  // foot dark. The sun comes from the right, so far down that it reaches under the long roof:
  // the people there sat in the shade before, one brown mass, and half of the ring with them.
  aachen:{plate:39,turn:60,sun:[98,31],rig:s(5.6,[1.04,1,.93],1.05,1.36,.0006,{relief:1.4}),clouds:[.30,.62],mood:{fill:.46,sky:.66}},
- // Half past six in September: gold from the left, low enough that the shadows of the spruces lie over the
- // grass, and the mountains stand cold and blue behind it.
- calgary:{plate:26,turn:0,sun:[-62,21],rig:s(5.6,[1.17,1,.78],1.0,1.48,.0005,{polar:.6,pale:-1}),clouds:false,row:'late',mood:{open:1.14,sky:.74}},
+ // Six in September: gold over his left shoulder. It lights the faces of the mountains and the red roofs ahead,
+ // his own shadow runs before him over the grass, and the shade of the stand crosses the first line. From the
+ // left before him, as it was, the whole start lay in that shade, and he rode off over a black lawn.
+ calgary:{plate:26,turn:0,sun:[-104,24],rig:s(5.6,[1.17,1,.78],1.12,1.48,.0005,{polar:.6,pale:-1}),clouds:false,row:'late',mood:{open:1.08,sky:.70}},
  // A shower has just gone over: black cloud stands above the town, and from behind on the right the sun
  // comes in under it, on the wet grass, on the gables and on the people under the long roof. From the left
  // that roof laid its shade over half of the ring.
@@ -62,8 +63,9 @@ export const spots:Record<string,Spot>={
  // gives the sand its shape. From sixty degrees a helmet put every face in the dark.
  // No clouds: they took the sun from the horse and left the ribs of the roof beside him.
  // The paint of the sand is a warm cream (red to blue 1.46 in light), and photographs of the
- // show have it pale grey with a trace of beige. So the blue is multiplied most.
- glass:{plate:5,sun:[50,46],row:'midday',sand:[.634,.591,.543],clouds:false,rig:{sun:5.1,tint:[1.015,1,.975],sky:2.2,pale:.45},mood:{fill:.42,open:.97,toe:2.1}},
+ // show have it pale grey with a trace of beige. So the blue is multiplied most. In the sun it is no
+ // lighter than 180 of 255: it is his ring, and the lens is open for him.
+ glass:{plate:5,sun:[50,46],row:'midday',sand:[.584,.545,.501],clouds:false,rig:{sun:5.1,tint:[1.015,1,.975],sky:2.2,pale:.45},mood:{fill:.54,open:.97,toe:2.1}},
  // Ten in the morning in June, beside the water. The sun comes from the left over the harbour and makes the hulls
  // almost too white, and the face of the Rock stands in clean blue shade. His shadow is longer than he is high.
  monaco:{plate:2,turn:0,sun:[-78,34],rig:s(6.0,[1.05,1,.92],1.0,1.30,.0007,{polar:.6}),clouds:false,mood:{sky:.90,contrast:1.20,fill:.46}},
@@ -75,10 +77,11 @@ export const spots:Record<string,Spot>={
  // for bluer lamps. In the photographs of the show it is grey, and darker than one thinks:
  // the public sits in the dark, and at .70 the sand was as light as at noon.
  hall:{plate:5,row:'final',sand:[.60,.715,.955]},
- // The rain has just gone and the cloud tears open behind the dome. The sun stands ahead on the
- // right in thin cloud: a cold silver light that comes towards the lens over wet sand, and
- // shallow water lies where the horses have trodden. The globes along the ring are still lit.
- london:{plate:22,turn:-80,sun:[28,26],rig:s(3.0,[1.0,1,1.0],1.35,1.44,.0008,{disc:false,relief:1.55}),clouds:[.38,.50],damp:.72,lamps:true,sand:[.57,.60,.66],row:'broken',mood:{open:.98,sky:.78,fill:.62}},
+ // Ten minutes after the rain. A lid of slate stands behind the dome, and below its edge the low
+ // sun breaks in from the right behind him: brick burns, columns and gables are white against
+ // the dark, and everything has one bright side and a long shadow on wet sand. The lamps are still lit.
+ // Before this it was the grey hour, and brick under a lid has no colour.
+ london:{plate:31,turn:0,sun:[112,17],rig:s(5.8,[1.16,1,.80],1.0,1.44,.0006,{disc:false,relief:2.1}),clouds:false,damp:.72,lamps:true,sand:[.71,.71,.77],row:'broken',mood:{open:1.0,sky:.55,fill:.50}},
  // Half past ten in the morning in July. Great clouds with dark feet travel over the Downs, and their shadows
  // with them over the hill and the lawn. The sun comes from the left between them, low enough that a fence and
  // a horse have a shadow as long as they are high.

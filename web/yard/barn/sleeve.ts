@@ -21,11 +21,13 @@ const by_={at_ho:ownLight.at,lit_ho:ownLight.lit,eye_ho:ownLight.eye},byPars='un
      // The nap of the cloth catches it along the outline.
      reflectedLight.directDiffuse+=lit_ho[k]*.010*pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.)*max(0.,d_+.25)*open_;}
     reflectedLight.directDiffuse*=eye_ho;reflectedLight.indirectDiffuse*=eye_ho;reflectedLight.directSpecular*=eye_ho;reflectedLight.indirectSpecular*=eye_ho;`
+// What has come out of his coat lies on the cuff first. 0 is a clean jumper, 1 a morning of work.
+export const soiled={value:0}
 function wool(){
  // Stitch by stitch: columns of small Vs, each half of a V a strand of its own
  // that is twisted of finer ones. The hem is ribbed. Single hairs stand off it.
  const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.97,sheen:1,sheenRoughness:.55,sheenColor:new T.Color(.055,.060,.066)})
- return dress(m,'yard-wool',{tile:{value:weave('wool')},...by_},`${byPars}uniform sampler2D tile;vec2 lean_;${hash}`,`
+ return dress(m,'yard-wool',{tile:{value:weave('wool')},soiled_:soiled,...by_},`${byPars}uniform float soiled_;uniform sampler2D tile;vec2 lean_;${hash}`,`
   float cuff_=smoothstep(.040,.037,at.y);vec2 k_=at/vec2(.0060,.0048);float c_=fract(k_.x)-.5,row_=k_.y-abs(c_)*1.35,s_=fract(row_)-.5,d_=clamp((abs(c_)-.25)*4.,-1.,1.);
   float see_=1.-smoothstep(.40,1.05,max(length(fwidth(k_)),0.));
   float high_=sqrt(max(0.,1.-.85*d_*d_))*(1.-1.5*s_*s_),one_=hk_(vec2(floor(k_.x)*2.+step(0.,c_),floor(row_)));
@@ -36,6 +38,8 @@ function wool(){
   vec3 dye_=mix(vec3(.040,.047,.056),vec3(.082,.090,.098),one_*.50+.40*rub_);dye_=mix(dye_,vec3(.17,.165,.155),.16*step(.93,hk_(floor(at*vec2(900.,420.)))));
   dye_*=1.+.35*trim.a;
   diffuseColor.rgb=dye_*mix(.74,(.20+.95*high_)*(.86+.22*ply_),see_)*mix(.20,1.16,smoothstep(.08,.92,trim.b));
+  // Dust lies on the ribs and between the stitches, thick at the hem and lost towards the elbow.
+  {float far_=smoothstep(.13,.0,at.y),d_=soiled_*(.18*far_+far_*far_)*smoothstep(.18,.92,.6*hn_(at*vec2(38.,47.))+.4*hn_(at*vec2(150.,120.)))*1.25*mix(1.,.45+.8*high_,see_);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.205,.168,.128),clamp(d_*.85,0.,.70));}
  `,'','normal=bend(normal,-vViewPosition,at,lean_*.80);',lit_)
 }
 function quilt(){
@@ -44,7 +48,7 @@ function quilt(){
  return dress(m,'yard-quilt',{tile:{value:weave('twill')},...by_},`${byPars}uniform sampler2D tile;vec2 lean_;float seam_;${hash}`,`
   // The cuff is knitted: ribs that hold the sleeve where it was pushed to.
   float hem_=smoothstep(.42,.58,trim.g);vec2 q_=vec2(at.x+at.y,at.x-at.y)/.066;vec2 f_=abs(fract(q_)-.5);float near_=.5-max(f_.x,f_.y);
-  float w_=max(length(fwidth(q_)),1e-4);seam_=smoothstep(.034+w_,.004,near_)*(1.-hem_);
+  float w_=max(length(fwidth(q_)),1e-4);seam_=smoothstep(.030+w_,.004,near_)*(1.-hem_);
   vec2 along_=vec2(f_.x>f_.y?q_.y:q_.x)*13.;float thread_=smoothstep(.017+w_*.6,.004,near_)*smoothstep(.30,.42,fract(along_.x))*smoothstep(1.,.90,fract(along_.x))*(1.-hem_);
   float worn_=hn_(at*vec2(30.,21.))*.6+hn_(at*vec2(110.,85.))*.4,see_=1.-smoothstep(.2,.8,length(fwidth(at*900.)));
   vec3 t_=texture2D(tile,at*9.).rgb;lean_=(t_.xy*2.-1.)*.55;
@@ -52,10 +56,10 @@ function quilt(){
   // The wadding falls away to the seam on both sides, and the thread draws short creases into the cloth that run out from it.
   vec2 own_=sign(fract(q_)-.5)*(f_.x>f_.y?vec2(1.,0.):vec2(0.,1.)),across_=vec2(own_.x+own_.y,own_.x-own_.y)*.7071,by2_=vec2(-across_.y,across_.x);
   float draw_=hn_(vec2(along_.x*.9,floor(near_*3.)+3.)),crease_=sin(along_.x*3.1416+5.*draw_)*smoothstep(.21+.10*draw_,.02,near_);
-  lean_+=(across_*.62*smoothstep(.11,.010,near_)+by2_*.40*crease_)*(1.-hem_)*(1.-smoothstep(.02,.10,w_));
+  lean_+=(across_*.80*smoothstep(.16,.012,near_)+by2_*.34*crease_)*(1.-hem_)*(1.-smoothstep(.02,.10,w_));
   float rib_=.5+.5*cos(at.x*1751.7),ribs_=1.-smoothstep(.25,.7,fwidth(at.x*278.8));lean_=mix(lean_,vec2(sin(at.x*1751.7)*1.05*ribs_,.18*sin(at.y*2600.)*see_),hem_);
   diffuseColor.rgb=mix(vec3(.036,.047,.047),vec3(.062,.074,.068),worn_)*(1.-.72*seam_)*(1.-.16*max(0.,crease_))*(.9+.2*t_.b);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.115,.118,.100),thread_*.75);
-  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.034,.038,.038)*(.8+.4*worn_)*(.42+.80*mix(.6,rib_,ribs_)),hem_);diffuseColor.rgb*=(1.+.5*trim.a)*mix(.20,1.12,smoothstep(.08,.92,trim.b));
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.034,.038,.038)*(.8+.4*worn_)*(.42+.80*mix(.6,rib_,ribs_)),hem_);diffuseColor.rgb*=(1.+.5*trim.a)*mix(.38,1.10,smoothstep(.08,.92,trim.b));
  `,'roughnessFactor+=.16*(worn_-.5)-.10*trim.a;','normal=bend(normal,-vViewPosition,at,lean_);',lit_)
 }
 let downy:T.Material|undefined
@@ -199,6 +203,8 @@ export function sleeve(cloth:Cloth='wool',few=false,side:1|-1=1,up=0){
      const t=4*(i*(ring+1)+j);C4[t+2]=i<hem?[.02,.22,.70][i]:cloth==='quilt'?mix(A[c+3],Z[c+3],w):.32+.68*mix(A[c+3],Z[c+3],w);C4[t+3]=wear(h,j/ring*2*PI)
     }
    }
+   // Between shoulder and chest the cloth is drawn out, and the folds of the net stood there as sharp as the teeth of a saw. Wool rounds them off.
+   for(let n=few?1:4;n>0;n--)for(let j=0;j<=ring;j++)for(let c=0;c<3;c++){let last=P3[3*((hem+cloths-3)*(ring+1)+j)+c];for(let i=hem+cloths-2;i<rows;i++){const k=3*(i*(ring+1)+j)+c,own=P3[k];P3[k]=.25*last+.5*own+.25*P3[k+3*(ring+1)];last=own}}
    // A dent with a soft rim, and creases that run towards it like the spokes of a wheel. It comes at
    // once and goes back slowly, as wool does that was pressed.
    if(poke.on||poke.deep>1e-4){

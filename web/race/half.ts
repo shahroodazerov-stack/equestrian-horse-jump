@@ -5,7 +5,7 @@ import {label} from '../../content/courses'
 import type {Lane} from '../../content/parallel'
 import {Happens} from '../../content/ride-events'
 import {Astray} from '../interface/astray'
-import {Beat,runsOn} from '../interface/beat'
+import {Beat,pulls,runsOn} from '../interface/beat'
 import {LostLine} from '../interface/lost-line'
 import {ofHorse} from '../interface/she'
 import {judge,liftOf,phrase,words,falls} from '../interface/verdict'
@@ -63,10 +63,11 @@ export class Half{
   this.leads();this.bars(hands);put(this.part('.cue'),this.rider.over?'':ofHorse(this.cue(hands)))
  }
  private bars(hands:Hands|undefined){
-  const box=this.part('.beat'),b=hands&&!this.rider.over&&!this.rider.helps.takeOff?this.learns.beat.look(this.rider.run.s):undefined
-  box.hidden=!b||this.learns.beat.known&&b.hit!=='met'&&!b.runs;if(!b||box.hidden)return
-  box.classList.toggle('runs',!!b.runs)
-  if(b.runs){put(box.querySelector('b')!,runsOn(this.horse));return}
+  const box=this.part('.beat'),b=hands&&!this.rider.over&&!this.rider.helps.takeOff?this.learns.beat.look(this.rider.run.s,this.rider.run.rec.steps.at(-1)?.input[3]):undefined
+  box.hidden=!b||this.learns.beat.known&&b.hit!=='met'&&!b.runs||!!b.own;if(!b||box.hidden)return
+  box.classList.toggle('runs',!!b.runs);box.classList.toggle('pulls',!!b.pulls)
+  if(b.pulls)put(box.querySelector('.key')!,hands!.mark('collect'))
+  if(b.runs){put(box.querySelector('b')!,b.pulls?pulls(this.horse):runsOn(this.horse));return}
   const text=b.hit==='soon'?tr`Too soon`:b.hit==='late'?tr`Too late`:'',[x,y]=box.querySelectorAll<HTMLElement>('.run i'),off=b.apart*(b.apart<0?1.5:3.3)
   put(box.querySelector('.key')!,hands!.mark('jump'));put(box.querySelector('b')!,text);box.className='beat '+(b.still?b.hit:'')
   x.style.transform=`translateX(${(-off).toFixed(3)}em)`;y.style.transform=`translateX(${off.toFixed(3)}em)`

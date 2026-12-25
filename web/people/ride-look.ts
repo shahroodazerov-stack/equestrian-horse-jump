@@ -15,9 +15,9 @@ export const FARTHEST=.87
 // Behind them lie the springs of ride-aids.ts: what his body does with leg, seat and reins.
 export type Regard=number[]
 export const newRegard=():Regard=>Array(aidsLength).fill(0)
-export function regard(a:Regard,c:Course,s:Float32Array,path:readonly P[]){
+export function regard(a:Regard,c:Course,s:Float32Array,path:readonly P[],said?:readonly number[]){
  if(c.mode!==1&&path.length>2)a[9]=nearest(path as P[],s[1],s[2],a[9])
- trackRegard(a,regardAim(c,s,path,a[9]));trackAids(a,s)
+ trackRegard(a,regardAim(c,s,path,a[9]));trackAids(a,s,said)
 }
 const relative=(s:Float32Array,p:readonly number[])=>{
  const dx=p[0]-s[1],dv=p[1]-s[2],front=dx*sin(s[3])+dv*cos(s[3]),side=dx*cos(s[3])-dv*sin(s[3])

@@ -101,6 +101,9 @@ const tap=async(p,i)=>{
  },i)
  await p.waitForTimeout(60)
 }
+// While a horse stands ready the pad is read between two frames as well, and `tap` may be over before the page of the
+// first minute, which looks once a frame, has seen it. A finger stays for longer than two frames.
+const hold=(p,i)=>p.evaluate(async i=>{const frame=()=>new Promise(requestAnimationFrame);pad.connected=true;await frame();pad.buttons[i]={pressed:true,value:1};await frame();await frame();pad.buttons[i]={pressed:false,value:0}},i)
 // A page of leather needs a moment to come in, longer on a busy machine, and so do the letters before a ride.
 // Whatever slides in has to have arrived: sheets, bars, and rows of the controls, of which a slow machine catches some on their way.
 const still=p=>p.evaluate(()=>Promise.all(document.getAnimations().filter(a=>a.playState==='running'&&a.effect?.getComputedTiming().endTime<1500).map(a=>a.finished.catch(()=>{}))).then(()=>{}))
@@ -435,10 +438,10 @@ try{
  if(!only||only==='first'){
   // The very first start: no menu, one line, and every press leads on.
   const p=await open(undefined,{},true),note=()=>p.locator('#note').innerText(),told=async(words,name)=>{await p.waitForFunction(w=>document.querySelector('#note')?.innerText.includes(w),words,{timeout:20000}).catch(async()=>assert.fail(name+': '+await note()))}
-  assert.equal(await p.locator('.home').count(),0,'A menu before the horse');assert.match(await note(),/Start riding/)
+  assert.equal(await p.locator('.home').count(),0,'A menu before the horse');await told('Start riding','The arena is not ready')
   assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('#goal,#card,#mark,.strap')].filter(e=>e.checkVisibility()).map(e=>e.id)),[],'More than one thing to look at')
   // The other language of the row, where there is one, on the button that is written there.
-  if(await p.locator('[data-act=first-language]').count())for(const l of ['de','en']){await tap(p,4).catch(()=>{});await p.waitForFunction(l=>document.documentElement.lang===l&&document.querySelector('#first'),l,{timeout:20000});await p.waitForTimeout(300)}
+  if(await p.locator('[data-act=first-language]').count())for(const l of ['de','en']){await hold(p,4).catch(()=>{});await p.waitForFunction(l=>document.documentElement.lang===l&&document.querySelector('#first'),l,{timeout:20000});await p.waitForTimeout(300);await p.waitForFunction(()=>/\S/.test(document.querySelector('#note')?.innerText)&&!/%$/.test(document.querySelector('#note').innerText),null,{timeout:20000})}
   const size=()=>p.evaluate(()=>getComputedStyle(document.documentElement).fontSize),small=await size()
   await p.keyboard.press('2');await p.waitForTimeout(80);assert.notEqual(await size(),small,'The text does not grow');assert.match(await note(),/Start riding/)
   await p.keyboard.press('2');await p.keyboard.press('2');await sound(p,'First minute')
@@ -455,7 +458,7 @@ try{
   // It comes back when it is asked for, and a controller can leave it too.
   await hub(p);await act(p,'train');await act(p,'first');await told('Start riding','The first minute again')
   const letters=await size()
-  await tap(p,0);await told('walks on','A press of the controller takes the reins');assert.equal(await size(),letters,'The press that takes the reins presses the row as well');await tap(p,8);await p.waitForSelector('.home')
+  await hold(p,0);await told('walks on','A press of the controller takes the reins, and is no squeeze as well');assert.equal(await size(),letters,'The press that takes the reins presses the row as well');await hold(p,8);await p.waitForSelector('.home')
   // Clear in Paris, and then the game was left before the jump-off: the menu leads into it,
   // and after it the second lesson comes.
   const evening=JSON.parse(spawnSync('node_modules/.bin/tsx',['tests/evening-save.ts'],{encoding:'utf8',maxBuffer:1e8}).stdout),main=()=>p.locator('.home .modes button').first()

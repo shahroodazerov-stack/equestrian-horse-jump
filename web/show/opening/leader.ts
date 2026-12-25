@@ -4,7 +4,12 @@ import * as K from '../../career'
 import {ranked,toBeat} from '../../show'
 import {rivals} from '../../app/pages/results'
 import {app} from '../../app/state'
-export type Leader={name:string,team:string,horse:string,time:number,faults:number}
+import {waiting} from '../../career/start'
+export type Leader={name:string,team:string,horse:string,time:number,faults:number,
+ // What they say to you, under the name.
+ word?:string}
+// Before the first round of a career somebody waits there as well, see web/career/start.ts.
+export const firstDay=():Leader|undefined=>app.course.entry?waiting(app.disk.career):undefined
 export function leader():Leader|undefined{
  if(app.course.entry){
   const life=app.disk.career,y=life?.state,t=life&&K.ticket(life),l=y?.visit?.live;if(!y||!t||!l||!t.stage)return

@@ -39,9 +39,7 @@ import {tellOf} from '../../web/people/feature'
 const countryOf=(site:number)=>site>=300?stretches[site-300]:trails[site-200]
 
 type Eye={v:number[],world?:boolean,gate?:boolean,title?:boolean}
-// What the last picture was taken without.
-const left:T.Object3D[]=[]
-export type Ask={scene?:string[],prize?:number[],who?:number,rival?:string[],course?:string,hour?:number[],round?:boolean,calm?:boolean,without?:string[],weather?:number[],turn?:number[],feel?:number[],saved?:any,rider?:string[],site:number,tick:number,cam:number,night:boolean,evening:boolean,mount:number,eye?:Eye,near?:number[],ring?:number,title?:boolean,before?:boolean,at?:number[],home?:number[],herd?:number[],flock?:number[],done?:number,crop?:string|number[]}
+export type Ask={scene?:string[],prize?:number[],who?:number,rival?:string[],course?:string,hour?:number[],round?:boolean,calm?:boolean,weather?:number[],turn?:number[],feel?:number[],saved?:any,rider?:string[],site:number,tick:number,cam:number,night:boolean,evening:boolean,mount:number,eye?:Eye,near?:number[],ring?:number,title?:boolean,before?:boolean,at?:number[],home?:number[],herd?:number[],flock?:number[],done?:number,crop?:string|number[]}
 export type Way={preset?:keyof typeof presets,frames:number,pace:number,low:boolean,rich:boolean,draft?:boolean,fresh?:boolean,look?:number[],yard?:unknown,crop?:string|number[],times?:number}
 
 // Later versions of the game keep one simulation for each age of a ride.
@@ -161,10 +159,8 @@ export async function open(canvas:HTMLCanvasElement){
    // Trees and flower beds change their detail a little late, so that nothing
    // flickers in a ride. The last camera must not decide what this one gets.
    if(!run.course.land){const above=new T.PerspectiveCamera(50,1);above.position.y=50;above.rotation.x=-Math.PI/2;view.land.beds.select(above,1e7)}
-   view.scene.traverse((o:any)=>typeof o.userData.close==='function'&&o.userData.close(view.camera,.5,1))
+   view.scene.traverse((o:any)=>{if(typeof o.userData.close==='function')o.userData.close(view.camera,.5,1)})
   }
-  for(const o of left)o.visible=true;left.length=0
-  if(ask.without)view.scene.traverse((o:any)=>{if(o.visible&&ask.without!.includes(o.name)){o.visible=false;left.push(o)}})
   // Falls, spooks and stops are told by the ride. The old rides of the fixed views have none.
   view.actor.way.ride=run.version>=22||site>=200?run.rec:undefined
   // The public knows the same, and what goes on around the ride.
@@ -210,7 +206,7 @@ export async function open(canvas:HTMLCanvasElement){
   }
   if(ask.saved&&s[St.Down]>0){const now=s[0];run.seek(now-Math.round(s[St.Down]*120));from=run.s.slice();run.seek(now)}
   // With a scene the clock of the public goes on, or the near ones would stand as they did in the last picture.
-  const over=(v:Float32Array)=>{v=feel(v);if(scene){v=v.slice();v[0]+=Math.round(scene.age*120)}if(done===undefined)return v;v=v.slice();v[24]=run.course.g.length-1;v[19]=-1;if(!ask.saved)v.fill(0,64,64+run.course.g.length);return v};s=over(s)
+  const over=(v:Float32Array)=>{v=feel(v);if(scene){v=v.slice();v[0]+=Math.round(scene.age*120)}if(done===undefined)return v;v=v.slice();v[0]+=Math.round(done*120);v[24]=run.course.g.length-1;v[19]=-1;if(!ask.saved)v.fill(0,64,64+run.course.g.length);return v};s=over(s)
   if(title){s=s.slice();s.set(new Run(wasm,schooling,0,1).s);s[1]=-12;s[2]=-7;s[3]=(window as any).heading??1.9;eye??={title,v:[2.44,1.81,-2.05,tall?1.035:1.161,1.795,-.02,tall?42:Math.min(37,45*innerHeight/innerWidth)]}}
   const light=view.scene.userData,lit=look?.[2]??1
   if(lit!==(light.rated??1)){light.exposure*=lit/(light.rated??1);light.rated=lit}

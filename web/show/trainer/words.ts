@@ -163,7 +163,12 @@ export const words:readonly Row[]=[
   'No power out of the turn. {jump} once a stride.':'No power out of that turn. Leg, once a stride.',
   'You held on. One stride, then let go.':'You held on, so he leaned on you. One stride, and then let go.',
   'Off balance. {collect} in the turn for one stride, and let go.':'He’s heavy in front. Take him in the turn, one stride, and let go.',
-  'He felt that. {jump} And again.':['Good, he felt that. And again.','Yes. And again.','And again.']
+  'He felt that. {jump} And again.':['Good, he felt that. And again.','Yes. And again.','And again.'],
+  'His steps get longer. Again.':'His steps are getting longer. Again.',
+  'Now he pushes from behind. Again.':'Now he’s pushing from behind. Again.',
+  'His back swings under you. Again.':'Feel his back swing. Again.',
+  'He gathers himself. Again.':'He’s gathering himself. Again.',
+  'Nearly. Once more.':'Nearly. Once more.'
  },true),
  // --- At home, after each of five tries -------------------------------------------
  ...rows({
