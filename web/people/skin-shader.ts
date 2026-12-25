@@ -262,10 +262,13 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
     albedo_=tone_*vec3(1.,1.,mix(1.17,1.07,deep))*exp(-brown_*min(brown,1.4)-1.5*roots*max(brown-1.2,0.)-blood_*blood-.62*lips*red_*(1.+.35*brown))*(1.-.13*rose_);
     // Below the hair of the head it is not brown skin either: through the roots of grey hair it looked orange.
     ear_=(1.-step(.5,meat_))*smoothstep(.06,.24,thin_)*smoothstep(.050,.060,abs(body.z))*smoothstep(-.040,-.052,body.x)*smoothstep(-.054,-.044,body.y)*smoothstep(.040,.030,body.y);
-    {scalp_=(1.-ear_)*max(smoothstep(.12,.60,brown),smoothstep(.62,.30,open2_)*smoothstep(0.,.012,body.y+mix(.042,.067,smoothstep(-.09,-.12,body.x))))*smoothstep(-.030,-.055,body.x)*(1.-step(.5,meat_));albedo_=mix(albedo_,dot(albedo_,vec3(.3,.55,.15))*vec3(1.08,1.,.92)*.72,.85*scalp_);
+    {scalp_=(1.-ear_)*max(smoothstep(.12,.60,brown),smoothstep(.62,.30,open2_)*smoothstep(0.,.012,body.y+mix(.042,.067,smoothstep(-.09,-.12,body.x))))*smoothstep(-.030,-.055,body.x)*(1.-step(.5,meat_));
+     // No hair of the head grows inside the ear, however dark it is in there.
+     scalp_*=1.-smoothstep(.007,-.001,body.y)*smoothstep(-.050,-.042,body.y)*smoothstep(-.104,-.098,body.x)*smoothstep(-.057,-.063,body.x)*smoothstep(.058,.063,abs(body.z));
+     albedo_=mix(albedo_,dot(albedo_,vec3(.3,.55,.15))*vec3(1.08,1.,.92)*.72,.85*scalp_);
      // Where it is thick one sees hair and no longer skin, combed back. The sky was taken from it by locks that are no longer there, and it stood round the ear like a plate.
      // Its edge is made of locks too, or it stands on the temple as if cut out of paper. The hollow of the ear is no hair.
-     float comb_=body.y*2600.+body.x*700.,lock_=sin(comb_)*sin(comb_*.37+body.x*900.),thick_=smoothstep(.25,.75,scalp_+.25*lock_)*max(smoothstep(.004,.012,body.y),max(smoothstep(-.108,-.116,body.x),smoothstep(-.072,-.068,body.x)));if(thick_>0.){albedo_=mix(albedo_,mane_*(2.1+.9*lock_),thick_);open2_=max(open2_,.66*thick_);}}
+     float comb_=body.y*2600.+body.x*700.,lock_=sin(comb_)*sin(comb_*.37+body.x*900.),thick_=smoothstep(.25,.75,scalp_+.25*lock_)*max(smoothstep(.004,.012,body.y),max(smoothstep(-.108,-.116,body.x),smoothstep(-.064,-.058,body.x)));if(thick_>0.){albedo_=mix(albedo_,mane_*(2.1+.9*lock_),thick_);open2_=max(open2_,.66*thick_);}}
     // Under the hairs of a brow the ground is plain dark, not brown.
     if(body.y>.004&&body.y<.056){float b_=max(brown-.50,0.)*(1.-scalp_)*smoothstep(.004,.012,body.y)*smoothstep(.056,.046,body.y);albedo_*=exp(vec3(1.,.96,.88)*(brown_*b_-(drawn>0.?1.9*roots+drawn:1.2*roots)*b_));}
     // Shaved this morning: the stubs under the skin are plain dark, and through skin that looks blue.
@@ -366,6 +369,6 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      reflectedLight.indirectDiffuse+=soft_(aside_(normal,.8))*pow(1.-nv,3.5)*a*vec3(.030,.026,.023)*(1.-red_)*step(-.5,under_);}
     if(under_>.5){reflectedLight.directDiffuse*=shirt/max(albedo_,vec3(.01));reflectedLight.indirectDiffuse*=shirt/max(albedo_,vec3(.01));}`)
  }
- m.customProgramCacheKey=()=>'living-skin-99'
+ m.customProgramCacheKey=()=>'living-skin-100'
  return m
 }
