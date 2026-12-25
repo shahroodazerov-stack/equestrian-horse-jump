@@ -26,11 +26,14 @@ const rest=pose([6,10,14,-2,-6],[14,26,13,3],[21,32,17,0],[27,37,19,-3],[31,33,1
 const hook=pose([19,20,14,10,-30],[45,86,44,1],[50,88,50,0],[49,92,46,-1],[36,98,34,-4],11,.5,[92,-33,3])
 // The search for `under` bent the end of the thumb back against the strap as no thumb does.
 const beneath=(()=>{const p=with_('under',.7);p[0]=-14;p[1]=6;p[2]=18;return p})()
+// On the back of a brush it bent the end of the thumb by seventy degrees, and from above one saw a stump. A thumb lies along the
+// wood, nearly straight, with its nail to be seen.
+const onWood=(()=>{const p=with_('brush',.85);p[0]=2;p[1]=22;p[2]=16;p[3]=31;p[4]=-20;return p})()
 export const shapes:Record<Shape,(round?:number,press?:number)=>Pose>={
  rest:()=>rest,
  // With a radius the fingers follow a round shoulder or neck.
  flat:(round,press=0)=>pressed(round?bent(round):with_('flat',1),press),
  wrap:(round=.035)=>wrap(round),
- brush:()=>with_('brush',0.85),strap:()=>with_('strap',0.9),pick:()=>with_('pick',0.4),clip:()=>with_('clip',0.8),rope:()=>with_('rope',0.4),rein:()=>with_('rein',0.4),under:()=>beneath,
+ brush:()=>onWood,strap:()=>with_('strap',0.9),pick:()=>with_('pick',0.4),clip:()=>with_('clip',0.8),rope:()=>with_('rope',0.4),rein:()=>with_('rein',0.4),under:()=>beneath,
  offer:()=>offer,hook:()=>hook
 }

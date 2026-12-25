@@ -78,6 +78,10 @@ export async function fixed(set:Stage){
     // rows=left|right says of the sleeve where each row of it is in the picture, how far from the lens, and how rough it is in millimetres.
     if(f.rows){const m=g.hand[f.rows as 'left'].group.getObjectByName('Sleeve') as T.Mesh,p=m.geometry.attributes.position,uv=m.geometry.attributes.uv,ring=64+1;for(let i=0;i+1<p.count/ring;i+=6){const mid=V(),q=V();for(let j=0;j<64;j++)mid.add(q.fromBufferAttribute(p,i*ring+j));mid.divideScalar(64);const r=Array.from({length:64},(_,j)=>q.fromBufferAttribute(p,i*ring+j).distanceTo(mid)),x=mid.clone().project(set.camera);console.log(i,'v',uv.getY(i*ring).toFixed(3),'px',Math.round((x.x+1)*480),Math.round((1-x.y)*270),'far',mid.distanceTo(set.camera.position).toFixed(2),'r',(1e3*Math.min(...r)).toFixed(0),(1e3*Math.max(...r)).toFixed(0))}}
     l.root.visible=f.alone!=='1'
+    // hide=a|b leaves out parts of him by name, parts=1 prints what there is. crest=1 goes near the crest of his neck.
+    if(f.parts)l.root.traverse(q=>{if((q as {isMesh?:boolean}).isMesh)console.log('part',q.name,q.visible)})
+    if(f.hide)l.root.traverse(q=>{if(f.hide.split('|').includes(q.name))q.visible=false})
+    if(f.crest){const [a,b]=g.screen(V(.70,1.86,-.02)),at=V(a,b,.5).unproject(set.camera).sub(g.lens.from).normalize();return {from:g.lens.from.clone(),to:g.lens.from.clone().addScaledVector(at,1.1),fov:Number(f.crest),open:.002,bright:1.3}}
     if(f.close){const at=V(0,.03,0).applyMatrix4(g.hand.root.matrix),e=g.hand.root.matrix.elements,out=V(e[4],e[5],e[6]),up=V(-e[8],-e[9],-e[10]),by=V(e[0],e[1],e[2]),a=Number(f.close)*Math.PI/180;return {from:at.clone().addScaledVector(out,.38).addScaledVector(up,.30*Math.cos(a)).addScaledVector(by,.30*Math.sin(a)),to:at,fov:34,open:.002}}
     // zoom=left goes near the left hand, turn= so many degrees round it.
     if(f.zoom==='left'){const o=g.hand.other,at=o.held.clone(),out=g.lens.from.clone().sub(at).normalize().applyAxisAngle(V(0,1,0),Number(f.turn??0)*Math.PI/180);return {from:at.clone().addScaledVector(out,Number(f.far??.55)),to:at,fov:34,open:.002,bright:1.3}}

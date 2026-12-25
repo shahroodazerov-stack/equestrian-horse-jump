@@ -43,11 +43,11 @@ export type GroomSay='itch'|'tickle'|'against'|'leg'|'foot'|'clean'
 export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=1,shine=.2,heading=stands,place=V(),side=-1,open=1,say=()=>{}}:{open?:number,soil?:number,seed?:number,shine?:number,heading?:number,place?:T.Vector3,side?:1|-1,say?:(what:GroomSay,at?:Region|number)=>void}={}){
  const coat=dusty(l,soil,seed,shine),body=touch(l,light,l.limber),hand=grip(set.world,set.camera,l,{few:set.low}),head=eye(seed),air=motes(set.world,set.sun),unshoe=shod(l.feet),r=rand(seed*31+5)
  const count={with:0,all:0,soft:0,hard:0},feet:[number,number,number,number]=[0,0,0,0],felt=[1,1,1,1],told=new Set<string>(),he=answer(m,seed)
- const s={itch:0,there:0,cross:0,sore:0,calm:0,twitch:0,stamp:0,lifted:0,holding:-1,turn:0,itched:false,time:0,along:.80,bent:0,goal:-1,low:0,press:0,speed:0,mine:0,tilt:0,pan:0,more:0,wide:0,rock:0,came:0,blows:0,behind:0,nose:9,lacks:0,gap:9,at:0,round:0,off:0,shy:false,load:0,cloud:0,edge:true,quiet:0,away:false}
+ const s={itch:0,there:0,cross:0,sore:0,calm:0,twitch:0,stamp:0,lifted:0,holding:-1,turn:0,itched:false,time:0,along:.80,bent:0,goal:-1,low:0,press:0,speed:0,mine:0,tilt:0,pan:0,more:0,wide:0,rock:0,came:0,blows:0,behind:0,nose:9,lacks:0,gap:9,at:0,round:0,off:0,shy:false,load:0,cloud:0,edge:true,quiet:0,away:false,air:false}
  // The lip that goes long is the upper one alone, so they have to come apart.
  if(!set.low)parted(l)
  const calm=settle(9),ticks=ticking();let lain:T.Vector3|undefined,last:Hit|undefined,now:Hit|undefined,lens:Lens={from:V(),to:V(),fov:40,open:.012},pose:ReturnType<Loose['pose']>|undefined,stamp=0,tool:Tool='dandy',flank=side
- const ray=new T.Raycaster(),beside=new T.Ray(),aim=V(),face=V(),normal=V(0,0,-1),spot=V(),way=V(),lift=V(),up=V(),high=V(0,.8,0),root=new T.Matrix4(),floor=new T.Matrix4(),px={x:0,y:0,on:false,still:false},slip=new T.Vector2(),skin=V(),gap=V(),tip=V(),held=V(),shoves=[V(),V()] as const,toArm=V(),sweep=V(),stood=V(),ribs={from:V(),to:V(),gap:V()},lift_=new T.Matrix4(),sole=new T.Matrix4(),tell=(k:GroomSay,at?:Region|number)=>{const key=k+(at??'');if(!told.has(key)){told.add(key);say(k,at)}}
+ const ray=new T.Raycaster(),beside=new T.Ray(),aim=V(),face=V(),normal=V(0,0,-1),spot=V(),way=V(),lift=V(),up=V(),high=V(0,.8,0),root=new T.Matrix4(),floor=new T.Matrix4(),px={x:0,y:0,on:false,still:false},slip=new T.Vector2(),slipped=new T.Vector2(),skin=V(),gap=V(),tip=V(),held=V(),shoves=[V(),V()] as const,toArm=V(),sweep=V(),stood=V(),ribs={from:V(),to:V(),gap:V()},lift_=new T.Matrix4(),sole=new T.Matrix4(),tell=(k:GroomSay,at?:Region|number)=>{const key=k+(at??'');if(!told.has(key)){told.add(key);say(k,at)}}
  coat.heads(heading)
  // Where one stands does not go with him when he steps aside.
  const world=(x:number,y:number,z:number)=>V(x,y,z).applyMatrix4(floor)
@@ -184,8 +184,12 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
    if(now)held.copy(now.at);else held.copy(body.carried(ribs.from)).applyMatrix4(l.root.matrix).add(ribs.gap)
    held.lerp(skin.copy(body.carried(ribs.to)).applyMatrix4(l.root.matrix),ease(s.quiet));lies=body.hit(beside.set(lens.from,aim.subVectors(held,lens.from).normalize()),stamp);if(lies){spot.copy(lies.at);normal.lerp(lies.normal,Math.min(1,dt*9)).normalize()}
   }else if(now)ribs.from.copy(now.rest)
+  // Whoever has the pick in his hand has it there wherever he points: beside the hoof it is before him in the air.
+  const idle=tool==='pick'&&!lies&&a.gone<.12&&s.quiet===0
+  if(idle){ray.setFromCamera(slipped.set(h.on?clip(h.x+slip.x,-.62,.72):.26,h.on?clip(h.y+slip.y,-.62,.55):-.34),c);const far=ray.ray.direction.y<-.05?Math.min(.62,(c.position.y-.06)/-ray.ray.direction.y):.62;held.copy(c.position).addScaledVector(ray.ray.direction,far);if(s.air)spot.lerp(held,1-Math.exp(-dt*16));else spot.copy(held);normal.lerp(held.copy(ray.ray.direction).negate(),1-Math.exp(-dt*9)).normalize()}
+  s.air=idle
   s.turn+=((lies?1:0)-s.turn)*Math.min(1,dt*3);s.off=clip(s.off+(left_&&!lies?dt/.55:-dt/.65))
-  const seen=(!!lies||s.press>.05||left_)&&s.off<.995,calms=ease(s.quiet);hand.show(seen);if(seen){
+  const seen=(!!lies||s.press>.05||left_||idle)&&s.off<.995,calms=ease(s.quiet);hand.show(seen);if(seen){
    hand.lay(shoves[0].lengthSq()>1e-7?held.copy(spot).addScaledVector(shoves[0],.32):spot,tool==='pick'?lift.copy(lens.from).sub(spot).normalize().multiplyScalar(.5).addScaledVector(normal,.3).add(high).normalize():normal,Math.max(s.press*(1-calms),.44*calms)*(1-s.off),{dt,hit:lies,around:tool==='hand'?roundLeg(lies,s.press*(1-calms)):0,shove:shoves[0],away:s.off,lean:tool==='hand'?mix(.30*ease((1.24-(lies?.rest.y??9))/.16),.42,calms):0})
   }else hand.rest(dt)
   pose=l.pose(s.time,calm(dt,wish()));lipsOn(l,pose,he.lip());pushes(dt)
