@@ -198,7 +198,8 @@ export function skinMaterial({maps,tone,shirt,roots,beard,full,drawn,moves,felt,
      float u_=smoothstep(-.012,-.028,body.x)*smoothstep(.040,.050,abs(body.z))*smoothstep(-.082,-.072,body.y);u_=max(u_,smoothstep(-.10,-.115,body.x)*smoothstep(-.082,-.072,body.y));open2_=max(open2_,.42*u_);}
     // Behind the lips and in the nose it is dark.
     if(meat_<.5)albedo_*=mix(.30,1.,smoothstep(.02,.14,open2_));
-    if(under_<-.5){open2_=clamp(round_,.03,1.);red_=0.;oil_=.7;shut_=.5;albedo_=mix(mix(vec3(.64,.31,.285),vec3(.32,.135,.11),deep),vec3(.64,.585,.49),-1.-under_);}
+    // Gum that comes down between two teeth is lit through them. Dark, it looked like a gap.
+    if(under_<-.5){float white_=-1.-under_,ajar_=smoothstep(.02,.12,faceNow[2].y);open2_=clamp(round_*mix(mix(2.3,1.,ajar_),1.08-.68*ajar_*smoothstep(.012,.020,abs(body.z)),white_),.03,1.);red_=0.;oil_=.7;shut_=.5;albedo_=mix(mix(vec3(.66,.37,.33),vec3(.40,.20,.16),deep),vec3(.64,.585,.49),white_);}
     albedo_=clamp(albedo_,0.,.92);
     // Lids are thin and pale brown. In the shade of the peak their colour would add up to orange.
     albedo_=mix(albedo_,vec3(dot(albedo_,vec3(.35,.50,.15)))*vec3(1.21,.955,.86),.46*lid_*(1.-deep));
@@ -244,6 +245,6 @@ export function skinMaterial({maps,tone,shirt,roots,beard,full,drawn,moves,felt,
      reflectedLight.indirectDiffuse+=soft_(normal)*pow(1.-nv,3.5)*a*vec3(.030,.026,.023)*(1.-red_);}
     if(under_>.5){reflectedLight.directDiffuse*=shirt/max(albedo_,vec3(.01));reflectedLight.indirectDiffuse*=shirt/max(albedo_,vec3(.01));}`)
  }
- m.customProgramCacheKey=()=>'living-skin-31'
+ m.customProgramCacheKey=()=>'living-skin-33'
  return m
 }
