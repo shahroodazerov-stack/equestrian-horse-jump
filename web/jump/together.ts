@@ -1,0 +1,19 @@
+// How well this jump came together, to be seen in the horse. From riding 30 on the core counts it, 0 to 1:
+// distance, balance and power at the take-off, less of it when the rider is left behind or hangs on the mouth, and
+// it rings out in some two seconds after the landing. A rider who only steers stays below .3, a very good one gets
+// above .7 at every second fence. Whoever did it right shall see it without a word: he bascules, reaches down over the
+// top, folds tight, lands without a jolt and goes on with a long neck and both ears in front. When nothing
+// fitted he is flat and stiff in the neck. Between the two nothing changes.
+import {clip} from '../mesh'
+import type {Mood} from '../horse/reactions'
+
+export const since=30,TOGETHER=189 // of the state
+const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
+// 1 is a jump one remembers, 0 one like any other, -1 one where nothing fitted. Rides before that know nothing of it.
+export const freed=(s:ArrayLike<number>,version:number)=>version<since?0:smooth((s[TOGETHER]-.42)/.40)-smooth((.32-s[TOGETHER])/.30)
+// The first strides after a jump that was right. t counts from the first forefoot on the ground.
+export function goesOn(m:Mood,s:ArrayLike<number>,t:number,version:number){
+ if(!(t>.1&&t<3))return
+ const k=Math.max(0,freed(s,version))*smooth((t-.1)/.45);if(!k)return
+ m.neck-=.095*k;m.head+=.055*k;m.ears[0]+=.75*k;m.ears[1]+=.75*k;m.step+=.14*k;m.under+=.03*k;m.flag+=.50*k;m.open+=.35*k;m.nostril+=.10*k
+}

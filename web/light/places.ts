@@ -48,7 +48,10 @@ export const spots:Record<string,Spot>={
  rome:{plate:25,sun:[140,32],rig:s(5.1,[1.17,1,.74],.95,1.50,.0004),clouds:false,row:'late',mood:{balance:[1.015,1,.98]}},
  // Daylight through the glass roof.
  // No clouds: they took the sun from the horse and left the ribs of the roof beside him.
- glass:{plate:5,row:'midday',sand:[.70,.65,.56],clouds:false,rig:{sun:4.0,tint:[1.03,1,.96],sky:1.5},mood:{fill:.30,open:1.06,toe:2.1}},
+ // Noon in March, from the right and a little ahead. The pair comes out of the lane into it,
+ // and at the prize-giving, before the fullest stand on the left, it is the key from the side.
+ // From sixty degrees, as before, a helmet put every face in the dark.
+ glass:{plate:5,sun:[50,46],row:'midday',sand:[.70,.65,.56],clouds:false,rig:{sun:4.0,tint:[1.03,1,.96],sky:1.5},mood:{fill:.30,open:1.06,toe:2.1}},
  // Two in the afternoon, beside the water.
  monaco:{plate:6,sun:[-112,56],rig:s(5.8,[1.05,1,.93],1.15,1.28,.0003),clouds:false},
  // Twenty minutes after sunset. web/light/nightfall.ts lights the ring.

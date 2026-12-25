@@ -1,7 +1,8 @@
 // From the finger to the horse: every press counts at its own time and for as long as it
 // lasted, also when a picture took long, and a key is not only on and off.
 import assert from 'node:assert/strict'
-import {Input,apart,defaults} from '../../web/controls'
+import {Input,defaults} from '../../web/controls'
+import {apart} from '../../web/ride/stick'
 import type {Saddle} from '../../web/ride/body'
 let pad:unknown=null
 Object.defineProperty(globalThis,'navigator',{value:{getGamepads:()=>[pad]},configurable:true})
