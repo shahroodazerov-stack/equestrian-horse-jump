@@ -374,12 +374,12 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // last strides before one and the first after one. The core of today counts its strides anew
   // whenever it changes its mind, by a third of one in a tick, so the metres say how far it is.
   // Who has run past one fence and goes round sees the next one as he sees any other, although the no is not a second old.
-  const shove=pushFor(revision,s[43],s[Dev.Push]),done=!!refusing&&(revision<26||refusing<1||!!resigned(s,revision)),there=air||!field||done?{s,left:1}:stillThere(s,revision),unseen=air||!field||refusing&&revision<26?undefined:notYet(s,revision)
+  const shove=pushFor(revision,s[43],s[Dev.Push]),done=!!refusing&&(revision<26||refusing<1||!!resigned(s,revision)),there=air||!field||done?{s,left:1}:stillThere(s,revision),unseen=air||!field||refusing&&revision<26?[]:notYet(s,revision)
   const readied=ebbing===s[36]?Math.min(s[36],prepared):ebbing
   const goes=({s:q,left}:typeof there)=>{const near=field&&approach(field,q);return approachShape(near?.last?revision<22?near.strides:near.left/Math.max(2.4,.58*speed):Infinity,q===s&&revision>=26?readied:q===s||ebbing===s[36]?Math.min(q[36],prepared):readied,left*ease(clip(landing/.26))*begun(s,revision))}
   const known=refusing&&refusing<1&&revision>=26&&!air&&field?stillThere(s,revision):undefined,kept=known&&known.s!==s?known:undefined
   const form=air?jumpShape(fly*s[43],(1-fly)*s[43],shove,prepared,way.form,way.manner,revision<strides?1:ease(clip(stood/.26))):kept?approachShape(Infinity,0):goes(there)
-  if(unseen){const had=goes({s:unseen.s,left:1});for(const k in form)form[k as keyof typeof form]+=unseen.left*(had[k as keyof typeof form]-form[k as keyof typeof form])}
+  if(unseen.length){let had=goes({s:unseen[0].s,left:1});unseen.forEach(({left},i)=>{const next=i<unseen.length-1?goes({s:unseen[i+1].s,left:1}):form;for(const k in form)next[k as keyof typeof form]+=left*(had[k as keyof typeof form]-next[k as keyof typeof form]);had=next})}
   const again=done?undefined:regained(s,revision);if(again){const had=goes(again);for(const k in form)form[k as keyof typeof form]+=had[k as keyof typeof form]}
   // Who leaves the ground too early still has his neck down for the last stride.
   if(air&&revision>=22&&way.form.long){const had=approachShape(.95*way.form.long/Math.max(2.4,.58*speed),0),fades=1-ease(clip(fly*s[43]/.14));for(const k in form)form[k as keyof typeof form]+=fades*had[k as keyof typeof form]}
@@ -447,7 +447,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // The hind beat is phase zero. The nod of the stride itself comes from
   // the wave above. Here are the bearing of the neck at the canter and the
   // part of the trunk's rocking that the rider does not follow.
-  const cantering=clip((speed-3.7)/1.45)
+  // A no takes a quarter of a metre a second away in one tick, and his nose turned round on it.
+  const cantering=clip(((revision<26?speed:steady(s,4))-3.7)/1.45)
   // Reach lower at speed and open the jaw as the rider rises over the irons.
   const looks=speed+(way.runs??0),gallop=ease(clip((looks-6.55)/2.72))
   const cycle=ease(cantering)*(dress?0:1)
