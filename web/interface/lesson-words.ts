@@ -17,6 +17,8 @@ export type View={
  turn:-1|0|1                 // the line bends to the left or right within a stride or two
  far:number                  // metres to the next bend
  ahead:-1|0|1                // the way of that bend, however far it is
+ asks?:-1|0|1                // where he is asked to turn while the horse knows the way, and
+ yours?:boolean              // whether he has just done it
  round?:{leg:number,both:number,rein:number,pull:number} // legs and hands in this turn, once he is in it
  over:number                 // radians that he has turned more than that bend, below 0 for less
  rest:number,both:boolean    // metres of it that are left, and whether the rein belongs to it already
@@ -50,6 +52,7 @@ export const lines:((v:View)=>Line)[]=[
   v.gait===1?again(v)??(v.in<4.4?v.look:v.legs?tr`{jump} Squeeze once in each stride, until he trots.`:tr`{up} Trot.`):
   v.gait===2?v.next===2&&v.landed<1.7?tr`Your first jump.`:v.fell&&v.legs?canter(v):v.in<2.4?tr`Trot, two beats.`:again(v)??canter(v):
   v.next>v.last?tr`Through the flags.`:
+  v.asks?{now:v.asks>0?tr`Turn {right}.`:tr`Turn {left}.`}:v.yours?tr`That turn was yours.`:
   v.next===1&&v.strides<7?v.legs?tr`The first fence. {jump} Squeeze, until he jumps.`:tr`The first fence. Sit still, he jumps.`:
   v.next===2&&v.landed<2.6?tr`Your first jump.`:
   v.strides<4?'':

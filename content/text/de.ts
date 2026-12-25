@@ -2948,6 +2948,7 @@ export default {
  "A glass roof, and the whole stand goes quiet.":"Ein Glasdach, und die ganze Tribüne wird still.",
  "{jump} Again, once a stride.":"{jump} Noch einmal, einmal pro Galoppsprung.",
  "That was the beat.":"Das war der Takt.",
+ "That turn was yours.":"Die Wendung war von dir.",
  "{jump} Legs, on every third beat.":"{jump} Treiben, auf jeden dritten Schlag.",
  "{left} {right} You steer now.":"{left} {right} Jetzt lenkst du.",
  "Turn {right}.":"Wende mit {right}.",

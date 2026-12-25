@@ -12,11 +12,13 @@ import {followLine,type RideEvent} from '../sim'
 import type {Ride} from '../vault'
 import {aidsOf,presetOf} from './aids'
 import {Astray,type Asks} from './astray'
-import {learned,own} from './lesson-book'
+import {learned,led,own} from './lesson-book'
 import {holds} from './lent-line'
 import {IdleHand} from './idle-hand'
 import {LostLine} from './lost-line'
 import {OwnTurn} from './own-turn'
+import {SharedTurn} from '../ride/shared-turn'
+import {isFirstNight} from './first-class'
 import {BeforeWide,takeBack} from './before-wide'
 import {InsideLine} from './inside-line'
 import type {Line} from './strap'
@@ -46,6 +48,8 @@ export function sets(run:Run){
  found.begin();turns.begin();doubts=0;wide.begin();shorter.begin();won=undefined;fallen=0;inside=0;back=false
  asks=undefined;began=0;idle.begin()
  if(idle.led&&leads(run)&&!run.follow){run.follow=run.rec.follow=true;idle.since=run.s[0]}
+ // While the line is lent to somebody new, the turns are asked of him.
+ run.shares=run.follow&&leads(run)&&run.course.mode!==2&&(led(app.disk)||isFirstNight(run.course))?new SharedTurn(run.path):undefined
  fresh=!learned(app.disk.best,1)&&!app.disk.rides.some(r=>own(r)&&r.version>=ownBody&&r.steps.length>200);watch=new Astray(fresh)
 }
 export function sees(run:Run){
@@ -88,6 +92,10 @@ export function steerCue(c:Course,g:Course['g'][number]):string{
  if(asks?.back)return (asks.turn?hint(asks.turn<0?'left':'right'):'')+tr`Past fence ${label(g)}. Ride back and jump it.`
  if(inside)return legOf(inside)
  if(asks?.turn&&!run.follow)return way(asks.turn,g)+(take?'&emsp;'+take+tr`Follow the line`:'')
+ // Three turns of his own, and nobody has to tell him any more.
+ const shares=run.follow&&!run.round?run.shares:undefined,turn=shares&&shares.own<3?shares.asks(run.j,s[4]):0
+ if(turn)return spoken(turn>0?tr`Turn {right}.`:tr`Turn {left}.`)
+ if(shares?.just&&shares.own===1)return tr`That turn was yours.`
  if(told(run))return tr`The horse keeps to the line for you.`+'&emsp;'+hint('line')+tr`Steer yourself`
  if(doubts)return hint('jump')+tr`${entryName(c,app.horse)} hesitates. Squeeze.`
  // The first time that the reins are his own.
