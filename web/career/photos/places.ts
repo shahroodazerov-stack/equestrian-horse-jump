@@ -56,6 +56,15 @@ export function before(c:Course,at:At,h:Horse,folk:Folk=workers(c)):boolean{
  const dx=h.x-at[0],dz=h.z-at[2],far=hypot(dx,dz)
  return folk.some(p=>{const u=((p.x-at[0])*dx+(p.z-at[2])*dz)/far;return u>-.3&&u<far-1&&abs((p.x-at[0])*dz-(p.z-at[2])*dx)/far<2.6*u/far+.45})
 }
+// The posts of start and finish are no fences, so `sight` knows nothing of them: the flag, the
+// photocell under it and the board beside them. One of them between him and the pair cuts the
+// horse in two.
+const lines=new WeakMap<Course,Folk>()
+export function posted(c:Course,at:At,h:Horse):boolean{
+ let list=lines.get(c);if(!list)lines.set(c,list=c.g.filter(g=>!g.k).flatMap(g=>[1,-1].flatMap(s=>[0,1.7].map(k=>{const [x,,z]=on(g,0,s*(g.w/2+k),0);return {x,z}}))))
+ const dx=h.x-at[0],dz=h.z-at[2],far=hypot(dx,dz)
+ return list.some(p=>{const u=((p.x-at[0])*dx+(p.z-at[2])*dz)/far;return u>.2&&u<far-.4&&abs((p.x-at[0])*dz-(p.z-at[2])*dx)/far<1.35*u/far+.12})
+}
 // `sun` is the way the light falls, along the ground. Of a rail that comes down both ends are
 // wanted as well: behind a hedge nobody would know what the picture is of. He has it at his back if he can.
 // `not` are the styles of the pictures he has already: three of the same would be one. A
@@ -70,7 +79,7 @@ export function placeFor(c:Course,h:Horse,kind:Kind,own:number,turn=0,sun?:[numb
   const at=from(h,a,side*s,up),view=(q:At)=>min(sight(c,at,q,mine),open(c,at,q)),room=stands(c,at)?min(free(c,at[0],-at[2])-.35,...see.map(view)):-3
   if(room<=.12){if(least===9&&room>best.room)best={at,room,style};continue}
   // Over one shoulder the light costs nothing. Straight behind him it is a little flat.
-  const sunny=lit(at),cost=.15*i+.02*k+(before(c,at,h,folk)?1.4:0)+(sun&&sunny>.96?.12:.9*max(0,.35-sunny))+(not.includes(style)?kind==='turn'?.35:.8:0)+.3*ends.filter(q=>view(q)<=.02).length
+  const sunny=lit(at),cost=.15*i+.02*k+(before(c,at,h,folk)?1.4:0)+(posted(c,at,h)?1.1:0)+(sun&&sunny>.96?.12:.9*max(0,.35-sunny))+(not.includes(style)?kind==='turn'?.35:.8:0)+.3*ends.filter(q=>view(q)<=.02).length
   if(cost>=least)continue
   const cut=body.filter(q=>view(q)<=.02).length,all=cost+(cut&&1+.5*cut);if(all<least){least=all;best={at,room,style}}
  }
@@ -87,7 +96,7 @@ export function placeApart(c:Course,man:At,h:Horse,turn=0,sun?:[number,number],f
   const b=Math.atan2(horse[0]-at[0],horse[2]-at[2])-Math.atan2(man[0]-at[0],man[2]-at[2]),split=abs(Math.atan2(sin(b),cos(b))),away=hypot(horse[0]-at[0],horse[2]-at[2])
   // Metres across the print where the rider is, and how far he looks past the lens.
   const wide=max(4,far*split+3.2),past=abs(Math.atan2(sin(a-to),cos(a-to))),light=sun?((man[0]-at[0])*sun[0]+(man[2]-at[2])*sun[1])/far:1
-  const cost=.16*wide+.5*max(0,past-1.35)+(split*180/PI<5?.8:0)+(away<5?1:0)+.9*max(0,.35-light)+(before(c,at,h,folk)?1.4:0)+.02*far
+  const cost=.16*wide+.5*max(0,past-1.35)+(split*180/PI<5?.8:0)+(away<5?1:0)+.9*max(0,.35-light)+(before(c,at,h,folk)?1.4:0)+(posted(c,at,h)?1.1:0)+.02*far
   if(cost<least){least=cost;best={at,room,style:apart>6?'side':'near'}}
  }
  return best

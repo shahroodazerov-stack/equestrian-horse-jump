@@ -86,7 +86,7 @@ export function* develop(view:View,wasm:WebAssembly.Module,ride:Ride,shot:Shot,o
  const sin=Math.sin(s[3]),cos=Math.cos(s[3]),out=(k:number,side:number,up:number):At=>[h.x+k*sin+side*cos,h.y+up,h.z-k*cos+side*sin]
  const hooves=[0,1,2,3].map(j=>{const f=48+j*4;return [s[1]+s[f]*sin+s[f+2]*cos,s[33]+s[f+1],-(s[2]+s[f]*cos-s[f+2]*sin)] as At})
  const muzzle=eyes.map((e):At=>[e.x+.42*sin,e.y-.34,e.z-.42*cos])
- const all=[...hooves,...muzzle,...(man?[-.75,.75].flatMap(d=>[-.5,.62].flatMap((up):At[]=>[[man[0]+d,man[1]+up,man[2]],[man[0],man[1]+up,man[2]+d]])):face.map(([x,y,z]):At=>[x,y+.24,z])),out(-1.25,0,h.up+1.45),...rails(ride.c,shot.gate,shot.kind,place.style)]
+ const all=[...hooves,...muzzle,...(man?[-.75,.75].flatMap(d=>[-.5,.62].flatMap((up):At[]=>[[man[0]+d,man[1]+up,man[2]],[man[0],man[1]+up,man[2]+d]])).concat(eyes.map((e):At=>[e.x,e.y+.42,e.z])):face.map(([x,y,z]):At=>[x,y+.24,z])),out(-1.25,0,h.up+1.45),...rails(ride.c,shot.gate,shot.kind,place.style)]
  const c=view.r.domElement,aspect=c.width/c.height,ratio=size.w/size.h,wide=aspect>ratio,cw=wide?c.height*ratio:c.width,ch=wide?c.height:c.width/ratio
  // Nobody holds a long lens quite level while a horse comes at him.
  const {to,fov}=frame(place.at,all,ratio,[sin,-cos],shot.kind==='turn'||shot.kind==='walk'?.79:.84),eye=new PerspectiveCamera(widened(fov,ch/c.height),aspect,.3,1800)
