@@ -12,13 +12,11 @@ export const measured=26
 export const rated=25
 // Dressage, and every class that was started before.
 export const older=21
-// The country. On 21 full gallop all the way and a take-off anywhere won the class. The others
-// were set against 27 with tools/career/country.ts and hold on 32: flat out wins 5 classes in 100,
-// a good rider 21, a nearly perfect one 33. A weekend that was begun on 27 ends on it.
-export const galloped=32
-// From this one on a class across the country goes to who is nearest to the time allowed. It stays
-// when `galloped` goes up: a weekend that was begun on 27 or 30 is judged as it was begun.
-export const timed=27
+// The country, set against the others with tools/career/country.ts. On 21 full gallop all the
+// way and a take-off anywhere won the class. From 27 on a tie goes to whoever was nearer to
+// the time allowed, and waiting in front of the finish costs: a class that was begun on an
+// older one keeps the rule of its day.
+export const galloped=32,byTheClock=27
 export const versionFor=(mode:number)=>mode===1?older:mode===2?galloped:measured
 // The number that a class is started with: the newest that any of its rounds needs. Each round
 // takes its own, and never more than this, so dressage before the country stays where it is
