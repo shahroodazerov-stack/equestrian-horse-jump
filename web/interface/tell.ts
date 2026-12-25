@@ -22,13 +22,17 @@ function put(j:Judged){
  // One thing at a time. A good spot with something else wrong is not called good, and only a
  // fence that was hit has its cause behind it.
  // In the first lesson a fence that stayed up is only near, far or good.
- const bad=!!j.fault,off=j.why==='none'||app.lessonAt===0&&!bad?'':phrase(j.why),hit=bad||j.word==='lucky',one=!hit&&off||say(words[j.word]),why=hit&&off!==one?off:''
+ // On his first evenings nobody is told what was bad, only what fell and what to do next.
+ const young=app.lessonAt<0&&app.disk.rides.length<=4
+ const bad=!!j.fault,off=j.why==='none'||app.lessonAt===0&&!bad?'':phrase(j.why),hit=bad||j.word==='lucky'
  // Whoever rides with the marks also reads what to do the next time, a little longer.
  // With the whole help for the distance the horse chooses it, and no key of his would change that.
  const hers=aidsOf(app.cfg).eye===2&&['wide','inside','deep','long','distance'].includes(j.why)
- const next=bad&&!hers&&aidsOf(app.cfg).marks&&app.lessonAt<0?instead(j.why):''
+ const next=bad&&!hers&&(young||aidsOf(app.cfg).marks)&&app.lessonAt<0?instead(j.why):''
+ const kind=young&&!hit&&off?hers?'':instead(j.why):undefined;if(kind==='')return
+ const one=kind??(!hit&&off||say(words[j.word])),why=hit&&!young&&off!==one?off:''
  w.innerHTML=`<b>${one}</b>${why?`<span>${why}</span>`:''}${next?`<em>${next}</em>`:''}`
- if(!again)left=next?3.2:bad?1.8:1.4
+ if(!again)left=next?3.2:kind?2.4:bad?1.8:1.4
  w.className='show'+(bad?' fault':'');shown=j
  document.getElementById('hud')?.classList.add('telling')
 }
