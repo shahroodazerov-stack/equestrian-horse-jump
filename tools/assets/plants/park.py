@@ -44,22 +44,23 @@ class Pen:
 
 def bracken(age, seed):
     """Pteridium: a broad triangle of feathers in pairs, each feather a row of small ferns, each of these toothed. Three
-    times divided, closed like a roof, the pairs further apart only at the foot. Autumn comes from the tips and from below."""
+    times divided. Air stands between the feathers up to the tip, wide enough to be there in a picture a quarter as large: without
+    it a frond at twenty metres is one broad leaf. Autumn comes from the tips and from below."""
     p = Pen(256, 512, seed); r = p.r; H = 3.84; green, lime, gold, rust, brown = [np.array(c) for c in ([.052, .098, .018], [.120, .150, .024], [.310, .200, .034], [.225, .088, .022], [.100, .048, .021])]; scale = [green, lime, gold, rust, brown]
     def tone(t): t = np.clip(t, 0, .999) * 4; i = int(t); f = t - i; return scale[i] * (1 - f) + scale[i + 1] * f
     y = .16; rows = []
-    while y < H - .05: rows.append((y, len(rows))); y += .035 + .325 * (1 - y / H) ** 1.15
+    while y < H - .05: rows.append((y, len(rows))); y += .062 + .285 * (1 - y / H) ** 1.05
     for y, i in rows[::-1]:                                              # the lower ones lie on top
         t = y / H; L = 1.02 * (1 - t) ** .74 * (.93 if i == 0 else 1)
         for q in (-1, 1):
             if r.random() < .03: continue
-            a = np.radians(r.uniform(66, 78) - 26 * t); d = np.array([q * np.sin(a), np.cos(a)]); l = L * r.uniform(.88, 1.02); base = np.array([0, y + q * .016]); own = age + r.normal() * .10 + .16 * (r.random() < .12); m = max(5, int(19 * l ** .8 + 3)); curve = r.uniform(-.20, .05)
+            a = np.radians(r.uniform(66, 78) - 26 * t); d = np.array([q * np.sin(a), np.cos(a)]); l = L * r.uniform(.88, 1.02); base = np.array([0, y + q * .016]); shade = r.uniform(.62, 1.30); own = age + r.normal() * .12 + .16 * (r.random() < .12); m = max(5, int(19 * l ** .8 + 3)); curve = r.uniform(-.20, .05)
             place = lambda u: base + d * l * u + np.array([0, curve * l * u * u])
             for j in range(m, 0, -1):
-                u = j / (m + .4); c = place(u); w = (.190 * l ** .62 * (1 - u) ** .62 * (.70 + .6 * min(1, u * 4)) + .012) * r.uniform(.88, 1.10); o = own + .22 * (u - .5) + .20 * (t - .4) + r.normal() * .05
+                u = j / (m + .4); c = place(u); w = (.128 * l ** .55 * (1 - u) ** .80 * (.70 + .6 * min(1, u * 4)) + .012) * r.uniform(.88, 1.10); o = own + .22 * (u - .5) + .20 * (t - .4) + r.normal() * .05
                 for s in (-1, 1):
-                    e = unit(d * .46 + s * np.array([-d[1], d[0]])); light = (.66 if s * q < 0 else 1.10) * (.72 + .28 * u); f = tone(o) * light
-                    if w > .075:                                         # a small fern of its own: teeth left and right of a rib
+                    e = unit(d * .46 + s * np.array([-d[1], d[0]])); light = shade * (.66 if s * q < 0 else 1.10) * (.62 + .42 * u); f = tone(o) * light
+                    if w > .062:                                         # a small fern of its own: teeth left and right of a rib
                         n = max(4, int(w / .021)); e2 = np.array([-e[1], e[0]])
                         for k in range(n, 0, -1):
                             v = k / (n + .5); g = c + e * w * v
@@ -165,10 +166,10 @@ def build(kind, level):
     if kind == 'bracken':
         # A stand is a roof: tall fronds that arch out on their stalks, and under and between them shorter ones that reach the
         # ground, so that nobody sees through and nothing floats.
-        for i in range(f(17, 11, 5)):
-            low = i % 5 in (1, 3) if level < 2 else i > 2; at = ring(i, 17, .52); a = -i * G + r.normal() * .5; rise = r.uniform(.04, .16) if low else r.uniform(.34, .68); lean = r.uniform(.25, .55) if low else r.uniform(.05, .26); top = at + turn(a) @ np.array([np.sin(lean), np.cos(lean), 0]) * rise; x, y, w, h = CELL['late']
-            if not low: side = turn(a) @ np.array([0, 0, 1.]) * f(.007, .010, .014); t = np.linspace(0, 1, 2)[:, None, None]; b.grid(at + (top - at) * t + np.array([-1, 1.])[None, :, None] * side, np.stack(np.broadcast_arrays(x + 128 + np.array([-2, 2.])[None], y + h - 6 - t[..., 0] * 20), -1) / S, sway=.3)
-            strip(b, top, a, ['gold', 'gold', 'rust', 'gold', 'late', 'rust'][i % 6], r.uniform(.50, .74) if low else r.uniform(.62, .98), f(.36, .42, .52) * r.uniform(.85, 1.2) * (.85 if low else 1), (lean + (.45 if low else .25), r.uniform(1.75, 2.25) if low else r.uniform(1.6, 2.35)), f(4, 3, 2), f(.34, .3, 0), roll=r.uniform(-.25, .25))
+        for i in range(f(17, 15, 9)):
+            low = i % 5 in (1, 3); at = ring(i, 17, .52); a = -i * G + r.normal() * .5; rise = r.uniform(.04, .16) if low else r.uniform(.34, .68); lean = r.uniform(.25, .55) if low else r.uniform(.05, .26); top = at + turn(a) @ np.array([np.sin(lean), np.cos(lean), 0]) * rise; x, y, w, h = CELL['late']
+            if not low and level < 2: side = turn(a) @ np.array([0, 0, 1.]) * f(.007, .010, .014); t = np.linspace(0, 1, 2)[:, None, None]; b.grid(at + (top - at) * t + np.array([-1, 1.])[None, :, None] * side, np.stack(np.broadcast_arrays(x + 128 + np.array([-2, 2.])[None], y + h - 6 - t[..., 0] * 20), -1) / S, sway=.3)
+            strip(b, top, a, ['gold', 'gold', 'rust', 'gold', 'late', 'rust'][i % 6], r.uniform(.50, .74) if low else r.uniform(.62, .98), f(.38, .40, .46) * r.uniform(.85, 1.2) * (.85 if low else 1), (lean + (.45 if low else .25), r.uniform(1.75, 2.25) if low else r.uniform(1.6, 2.35)), f(4, 2, 1 if low else 2), f(.34, .3, 0), roll=r.uniform(-.25, .25))
     if kind == 'dock':
         for i in range(f(3, 2, 1)): strip(b, ring(i, 3, .16), i * 2.2, 'dock', r.uniform(.45, .95), f(.27, .28, .30), (r.uniform(-.05, .05), r.uniform(.05, .30)), f(3, 2, 1), cross=level < 2)
         for i in range(f(7, 4, 0)): strip(b, ring(i, 7, .12), i * G, 'blade0' if i % 3 else 'blade1', r.uniform(.16, .30), r.uniform(.05, .075), (r.uniform(.5, .9), r.uniform(1.6, 2.5)), f(3, 2, 1), .25)
