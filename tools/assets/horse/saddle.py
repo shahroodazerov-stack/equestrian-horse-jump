@@ -71,9 +71,10 @@ def cloth():
     lift=lambda x,a,d:.0045+.004*ease(0,.02,d)+.006*np.exp(-((a)/.05)**2)+gullet(x,a)
     sheet(full(WITH),lift,.004,'cloth',.0125,stitch=0,bead=.0028,beadmat='rope',round_=5)
 def fleece():
-    o=np.array([[.346,0],[.347,.040],[.346,.075],[.334,.115],[.312,.170],[.24,.225],[.08,.240],[-.04,.250],[-.14,.240],[-.222,.202],[-.268,.140],[-.284,.070],[-.286,0]]);h=np.vstack([o,(o*[1,-1])[-2:0:-1]])
+    # In front it ends a hand behind the edge of the cloth: whoever sits in the saddle sees a finger's breadth of it before the head.
+    o=np.array([[.316,0],[.317,.040],[.317,.075],[.311,.115],[.296,.170],[.24,.225],[.08,.240],[-.04,.250],[-.14,.240],[-.222,.202],[-.268,.140],[-.284,.070],[-.286,0]]);h=np.vstack([o,(o*[1,-1])[-2:0:-1]])
     # A roll as thick as a thumb looks out behind and in front. Under the leather the wool is pressed flat.
-    shows=lambda x,a:np.maximum(ez(-.02,-.10,x)*1.,ez(.282,.318,x)*ez(.105,.075,abs(a)))
+    shows=lambda x,a:np.maximum(ez(-.02,-.10,x)*1.,ez(.270,.300,x)*ez(.105,.075,abs(a)))
     def lift(x,a,d):
         out=shows(x,a);return .0100+.0055*np.exp(-(a/.05)**2)+gullet(x,a)+(.0170-.0050*ez(.1,.2,x))*np.sqrt(np.clip(1-((d-.019)/.020)**2,0,1))*out+.002*(1-out)*ez(0,.02,d)
     r=leaf(flow(h),lift,.0040,'fleece',.0120,stitch=0.,soft=.006,bevel=.004)

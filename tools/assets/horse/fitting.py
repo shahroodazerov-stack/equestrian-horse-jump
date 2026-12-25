@@ -104,6 +104,8 @@ def strap(pts,width,thick=.0035,lift=.0008,mat='leather',closed=False,pad=0.,sti
         # let the edges follow the skin where it falls away a little
         fall=0*sd if sink else np.clip(sd-lift,0,.004)*np.abs(V)[None]**2*.8;pos=pos+nn[:,None]*(need-fall)[...,None]
     if sink:H[[0,-1]]=-sink;pos[:,[0,-1]]=x[:,None]+(pos[:,[0,-1]]-x[:,None])*(1-.0022/(np.mean(w)/2))
+    # Behind the ears the skin is so uneven that the edges of a broad piece would come out in steps, and the seams of a narrow one in waves.
+    if nu>12:pos=gaussian_filter1d(pos,2.6 if sink else 1.5,axis=0,mode='wrap' if closed else 'nearest')
     pos=pos+nn[:,None]*(H[None]+up[:,None]*swell[None])[...,None];nv=len(V);g=grid(nu,nv,closed)
     if ((np.cross(pos[1,3]-pos[0,3],pos[0,5]-pos[0,3]))*nn[0]).sum()<0:g=g[:,::-1]
     uv=np.stack([np.repeat(s[:,None],nv,1),V[None]*w[:,None]/2],-1).reshape(-1,2);col=np.stack([np.clip(w[:,None]/2*(1-abs(V))[None]/.1,0,1),np.full((nu,nv),stitch),np.ones((nu,nv)),np.full((nu,nv),shade)],-1).reshape(-1,4)

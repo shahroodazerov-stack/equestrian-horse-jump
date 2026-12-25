@@ -12,7 +12,7 @@ import {hides} from './keeper'
 import type {Horse} from '../content/wardrobe'
 import {capOn} from './horse/cap-fit'
 import {dyed} from './costume/dye'
-import {closed} from './costume/bonnet'
+import {EDGE,closed} from './costume/bonnet'
 import {swell} from './horse/flex'
 import {filmOf,workOf} from './hide'
 import {dirty} from './horse/soil'
@@ -130,7 +130,7 @@ function fleece(tone:T.Color){
 function crochet(tone:T.Color,trimTone:T.Color,jewelled:boolean){
  const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.85,sheen:.5,sheenRoughness:.6,sheenColor:tone.clone().lerp(new T.Color(1,1,1),.35),side:T.DoubleSide})
  return dress(m,'knit',{knitTile:{value:weave('knit')},tone0:{value:tone},tone1:{value:trimTone},jewels:{value:Number(jewelled)}},'uniform sampler2D knitTile;uniform vec3 tone0,tone1;uniform float jewels;vec3 kn;vec4 stone_;',`
-  float out_=(trim.r-.5)*.04;if(out_<0.)discard;
+  float out_=(trim.r-.5)*${EDGE.toFixed(2)};if(out_<0.)discard;
   kn=texture2D(knitTile,at*13.).rgb;float cord=smoothstep(.0055,.0045,out_);
   float tw=fract((at.x-at.y)/.009);
   diffuseColor.rgb=mix(tone0*(.55+.9*kn.b),mix(tone1,tone1*.55,smoothstep(.35,.0,abs(tw-.5)-.15)),cord);
