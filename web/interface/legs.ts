@@ -11,7 +11,7 @@ const stays=.6
 // How far the middle of a press lies from the best place, as a share of a stride: below 0
 // too soon. `phase` at the first moment of it, `rate` in strides a second, `held` in seconds.
 // From riding 30 on the best place is a little later, so that who presses on the third beat is right.
-export const middle=(version:number)=>version>=30?.61:.5
+export const middle=(version:number)=>version>=30?.56:.5
 export const beside=(phase:number,rate:number,held:number,best=.5)=>{const x=(phase+rate*held/2-best+1.5)%1-.5;return x}
 export const missOf=(beat:number,off:number,held:number):Miss|undefined=>beat>=meets?undefined:held>tap?'held':off<0?'soon':'late'
 const pressed=(input:readonly number[]|undefined)=>(input?.[8]??0)>0||(input?.[9]??0)>0

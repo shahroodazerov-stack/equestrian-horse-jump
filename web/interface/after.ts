@@ -72,7 +72,7 @@ export function five(at:Standing){
  const n=shown.length,last=shown.at(-1)!.place,left=shown.map((r,i)=>i&&r.place&&shown[i-1].place&&r.place>shown[i-1].place+1?1:0).map((_,i,all)=>all.slice(0,i+1).reduce<number>((a,b)=>a+b,0)),no=(k:number)=>at.waiting||!k?'':String(k)
  const line=(r:Row,i:number)=>{
   const before=r.you?n-1:i>mine?i-1:i,was=r.you?out?0:last:i>mine&&r.place?r.place-1:r.place
-  return `<li class="${r.you?'mine':i>mine?'below':''}" style="--from:${before};--to:${i};--left:${left[i]}"><i class="no"><u>${no(was)}</u><u>${no(r.place)}</u></i><span class="flag">${r.flag??teamFlag(r.team??'')}</span><b>${rider(r.name)}${r.you?`<small${rider(r.name).length+r.horse.length>27?' class="long"':''}>${r.horse}</small>`:''}</b><span class="n">${r.faults??(r.toGo?'':r.you&&({RT:tr`RT`,WD:tr`WD`,EL:tr`EL`})[outOf(r.status??app.lastResult?.result.status??2)??'EL'])}</span><span class="t">${mark(r)}</span><span class="g">${r.toGo?tr`To go`:gap(r)}</span></li>`
+  return `<li class="${r.you?'mine':i>mine?'below':''}" style="--from:${before};--to:${i};--left:${left[i]}"><i class="no"><u>${no(was)}</u><u>${no(r.place)}</u></i><span class="flag">${r.flag??teamFlag(r.team??'')}</span><b>${rider(r.name)}${r.you?`<small${rider(r.name).length+r.horse.length>27?' class="long"':''}>${r.horse}</small>`:''}</b><span class="n">${r.faults??(r.toGo||clocked()?'':r.you&&({RT:tr`RT`,WD:tr`WD`,EL:tr`EL`})[outOf(r.status??app.lastResult?.result.status??2)??'EL'])}</span><span class="t">${mark(r)}</span><span class="g">${r.toGo?tr`To go`:gap(r)}</span></li>`
  }
  return `<ol class="five" style="--n:${n};--left:${left.at(-1)}">${shown.map(line).join('')}</ol>`
 }
@@ -161,10 +161,17 @@ export function behind(q:Sheet){
  if(!app.view.software&&!app.cfg.reduced&&ride.steps.length&&!app.reel)rollReel(a.jumps.map(j=>({grade:wrong(j)?0:judgeJump(j.lift?.approach,app.course.g[j.index].w).grade||1,tick:j.tick,height:app.course.g[j.index].h})))
 }
 // R rides again from anywhere, also while the horse still canters out of the ring.
+// The button that restarts a round does the same on a controller.
+function rideAgain(){
+ if(!['results','away'].includes(app.screen))return
+ if(app.screen==='away')goOn(true)
+ const at=(a:string)=>ui.querySelector<HTMLElement>(`.after [data-act=${a}]`)
+ ;(at('start')??at('again')??at('first-night'))?.click()
+}
 window.addEventListener('keydown',e=>{
  if(e.code!=='KeyR'||e.repeat||e.metaKey||e.ctrlKey||e.altKey||!['results','away'].includes(app.screen))return
- const b=()=>ui.querySelector<HTMLElement>('.after [data-act=start],.after [data-act=again]')
- e.preventDefault();e.stopImmediatePropagation();if(app.screen==='away')goOn(true);b()?.click()
+ e.preventDefault();e.stopImmediatePropagation();rideAgain()
 },true)
+on('pad-again',rideAgain)
 on('prizes',()=>{given=app.lastResult;if(!ceremony())action(app.course.entry?'c-prize':'whole')})
 export const cursor=()=>take(ui.querySelector<HTMLElement>('.after [data-first]'))

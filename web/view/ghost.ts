@@ -3,6 +3,7 @@
 // other, in their own coat and jacket, where they were at this second of their round.
 import * as T from 'three'
 import type {Course} from '../../content/courses'
+import {subject} from '../broadcast'
 import {thrifty} from '../lite'
 import {clip,withDetail} from '../mesh'
 import {pair} from '../pair'
@@ -13,8 +14,10 @@ type Switched={defines?:Record<string,unknown>}
 void ready()
 export function ghost(){
  let comparison:ReturnType<typeof pair>|undefined,who:Friend|undefined,name='',own=new Map<T.Material,T.Material>(),depths=new Map<T.Material,T.Material>(),seen=0,abreast=beside(),at=new Float32Array(0),then=0
-// Your own best ride is the same pair in the same coat, and one looks through it. First only
- // its depth is drawn, so that no leg shows through a flank, then its colours over that.
+ // Your own best ride is the same pair in the same coat, and one looks through it. First only
+ // its depth is drawn, so that no leg shows through a flank, and the mark that the shutter
+ // holds a pair still by (`tagSubject` in broadcast.ts). Then its colours go over that.
+ const mix=(m:T.Material,a:T.BlendingSrcFactor,b:T.BlendingDstFactor,c:T.BlendingSrcFactor,d:T.BlendingDstFactor)=>Object.assign(m,{blending:T.CustomBlending,blendSrc:a,blendDst:b,blendSrcAlpha:c,blendDstAlpha:d})
  const copy=(from:T.Material)=>{
   const m=from.clone(),on=(from as Switched).defines;if(on)(m as Switched).defines={...on}
   m.onBeforeCompile=from.onBeforeCompile;m.customProgramCacheKey=from.customProgramCacheKey;m.userData=from.userData;return m
@@ -44,7 +47,7 @@ export function ghost(){
   seen=goal>seen?Math.min(goal,seen+3*dt):Math.max(goal,seen-5*dt)
   actor.root.visible=seen>.02
   if(!actor.root.visible)return
-  for(const m of own.values())m.opacity=.46*seen
+  for(const m of own.values())m.opacity=.85*seen
   actor.pose(s,s[0]/120,0,Infinity,false,1,turn)
  }
  // Whether the lens sees you: the guest is beside the line to your horse, or behind him.
@@ -67,18 +70,18 @@ export function ghost(){
     if(!m){m=copy(from);m.alphaHash=true;own.set(from,m)}
     o.material=m
    })
-   comparison.root.visible=false;return
+   subject(comparison.root);comparison.root.visible=false;return
   }
   comparison=withDetail(true,()=>pair(model,0,2,true,course))
   comparison.root.visible=false
   const parts:T.Mesh[]=[];comparison.root.traverse(o=>{if(o instanceof T.Mesh&&!Array.isArray(o.material))parts.push(o)})
   for(const o of parts){
    const from=o.material as T.Material;let m=own.get(from),deep=depths.get(from)
-   if(!m){m=copy(from);m.transparent=true;m.depthWrite=false;own.set(from,m)}
-   if(!deep){deep=copy(from);deep.transparent=true;deep.colorWrite=false;deep.depthWrite=true;depths.set(from,deep)}
+   if(!m){m=copy(from);m.transparent=true;m.depthWrite=false;mix(m,T.SrcAlphaFactor,T.OneMinusSrcAlphaFactor,T.ZeroFactor,T.OneFactor);own.set(from,m)}
+   if(!deep){deep=copy(from);deep.transparent=true;deep.depthWrite=true;deep.opacity=.5;mix(deep,T.ZeroFactor,T.OneFactor,T.OneFactor,T.ZeroFactor);depths.set(from,deep)}
    o.castShadow=false;const under=o.clone(false) as T.Mesh;under.material=deep;under.position.set(0,0,0);under.quaternion.identity();under.scale.set(1,1,1)
    if(o.morphTargetInfluences)under.morphTargetInfluences=o.morphTargetInfluences
-   under.renderOrder=8;o.renderOrder=9;o.material=m;o.add(under)
+   under.renderOrder=8;o.renderOrder=9;o.userData={...o.userData,through:true};o.material=m;o.add(under)
   }
   thrifty(comparison.root)
   sc.add(comparison.root)
