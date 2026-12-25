@@ -2,45 +2,34 @@
 // was cut, and flat stones over a burn. Laid out in metres along the course and to its side. The walls are laid stone by
 // stone once, in pieces as long as a man is tall, and every house is put together from those pieces.
 import * as T from 'three'
-import {nearRows} from '../cells'
-import {rand} from '../mesh'
 import {Kit,L,houseMaterial,type C} from '../wild-houses'
 import {noise,smooth} from '../wild-relief'
 import {creekAt,creekTop} from './rooms'
 import {wayOf} from './progress'
-import {limb,mix3,stone} from './place-kit'
+import {limb,mix3} from './place-kit'
+import {quarryOf,wallPiece,yardOf,type Plan} from './masonry'
 import {rocks,type Slab} from './gneiss'
 import {growStems,type Spot} from './stems'
 import {placeProp} from './props'
 import {inStream} from './streams'
 import type {Ground} from './sites'
 
-const schist:C=[.178,.171,.153],turf:C=[.085,.105,.035],silver:C=[.40,.375,.335],old:C=[.17,.145,.115]
+type Quarry=ReturnType<typeof quarryOf>
+const silver:C=[.40,.375,.335],old:C=[.17,.145,.115]
 const {sin,cos,PI,min,max,abs}=Math,up=new T.Vector3(0,1,0)
-// One piece of wall, laid dry: two faces with rubble between them. `h` the height of its top along the piece.
-const long=1.62
-type Piece={near:T.BufferGeometry,far:T.BufferGeometry}
-function laid(wide:number,h:(x:number)=>number,seed:number,hole?:readonly [x:number,y:number,w:number,h:number]):Piece{
- const k=new Kit(),q=rand(seed),x0=-wide/2,x1=wide/2,open=(x:number,y:number,w:number)=>!!hole&&abs(x-hole[0])<hole[2]/2+w*.42&&y>hole[1]-.02&&y<hole[1]+hole[3]
- for(const z of [1,-1]){let y=-.42,row=0;while(y<5){const c=.150+.080*q();let x=x0-.05-.2*(row%2),any=false;while(x<x1-.04){const w=min(x1+.06-x,.30+.44*q()*q()+.14*q()),m=x+w/2;if(y+c*.55<h(m)){any=true;if(!open(m,y+c/2,w)){const v=.84+.30*q(),warm=q(),t:C=mix3([schist[0]*v*(.96+.13*warm),schist[1]*v,schist[2]*v*(1.03-.20*warm)],q()<.5?[.25,.26,.215]:turf,q()<.30?.55*q():0);stone(k,m,y,z*(.17-.022*y),w*1.15,c*1.27,.29+.055*q(),t,row*7.3+m*11+z,.10*(q()-.5)+(z<0?PI:0),0,5)}}x+=w}if(!any)break;y+=c;row++}}
- // One looks into the shade between the stones, and on top the hearting lies open, with turf on it.
- const f=new Kit(),n=Math.ceil(wide/(wide>2?.25:.4));for(let i=0;i<n;i++){const a=x0+wide*i/n,b=x0+wide*(i+1)/n,m=(a+b)/2,H=h(m),v=.72+.35*noise(i*1.7+seed,3);if(H<-.2)continue
-  const gap=!!hole&&abs(m-hole[0])<hole[2]/2,bands:[number,number][]=gap?[[-.4,hole[1]],[hole[1]+hole[3],H]]:[[-.4,H]]
-  for(const [l,t] of bands){const z0=.33-.022*(l+.4),z1=.33-.022*(t+.4);const h_=t-.08,d_=.030,j_:C=[schist[0]*.80,schist[1]*.78,schist[2]*.74];if(h_>l){k.face([a,l,z0-d_],[b,l,z0-d_],[b,h_,z1-d_],[a,h_,z1-d_],L.rubble,j_,1,[a+seed,l]);k.face([b,l,d_-z0],[a,l,d_-z0],[a,h_,d_-z1],[b,h_,d_-z1],L.rubble,j_,1,[b+seed,l])}f.face([a,l,z0],[b,l,z0],[b,t,z1],[a,t,z1],L.rubble,schist,v,[a+seed,l]);f.face([b,l,-z0],[a,l,-z0],[a,t,-z1],[b,t,-z1],L.rubble,schist,v,[b+seed,l])}
-  const z=.33-.022*(H+.4);f.face([a,H,z],[b,H,z],[b,H,-z],[a,H,-z],L.rubble,mix3(schist,turf,.45),.95);stone(k,m,H-.20,.05*(q()-.5),b-a+.09,.17+.10*q(),.40+.10*q(),mix3(schist,turf,q()),i*9+seed,.2*(q()-.5),.1*(q()-.5),5)}
- for(const e of [x0,x1]){const H=h(e*.98);if(H>0)f.face([e,-.4,e>0?.33:-.33],[e,-.4,e>0?-.33:.33],[e,H,e>0?-.25:.25],[e,H,e>0?.25:-.25],L.rubble,schist,.8)}
- return {near:k.geometry(),far:f.geometry()}
+const long=1.62,deep=4.9,H=1.92
+// The pieces a house is put together from: walls as high as the eaves, some that have begun to come down, gables, and
+// gables whose top has fallen. Seventy centimetres thick, of field stones, great ones below (masonry.ts).
+const field:Quarry={...quarryOf('heather'),foot:[.19,.36],top:[.085,.19],long:[1.15,3.4],wide:.68,batter:.045,proud:.04,high:H,round:.24}
+const rough=(x:number,i:number,by=.10)=>by*(noise(x*2.3+i*7,3)-.5)+by*.6*(noise(x*6.1+i*3,8)-.5)
+const pieces:Record<string,(i:number)=>Plan>={
+ wall:i=>({wide:long,top:x=>H+rough(x,i),seed:41+i*17}),
+ rag:i=>({wide:long,top:x=>i%2?1.62-.62*smooth(-.7,.7,x)+rough(x,i,.26):1.0+.62*smooth(-.7,.7,x)+rough(x,i,.26),seed:57+i*23}),
+ heap:i=>({wide:long,top:x=>.42+.42*(noise(x*2.3+9*i,5)-.2),seed:73+i*19,ends:[true,true]}),
+ gable:i=>({wide:deep,top:x=>max(1.6,4.35-abs(x)*1.02)+rough(x,i,.09),seed:91+i*31,hole:[i?.55:-.55,1.10,.50,.60],ends:[true,true]}),
+ stump:i=>({wide:deep,top:x=>(x>.4?1.35+.8*noise(x*2+i,3):max(1.55,3.55+.35*noise(x*4.1,8+i)+x*.62+min(0,x+1.7)*.9))+rough(x,i,.16),seed:113+i*37,ends:[true,true]})
 }
-const deep=4.9
-// The pieces: a wall as high as the eaves, two that have begun to come down, a gable, and one whose top has fallen.
-const pieces:Record<string,()=>Piece>={
- wall:()=>laid(long,()=>1.92,41),
- rag:()=>laid(long,x=>1.05+.75*noise(x*1.9+4,2),57),
- heap:()=>laid(long,x=>.34+.55*noise(x*2.3+9,5),73),
- gable:()=>laid(deep,x=>max(1.6,4.35-abs(x)*1.0),91,[-.95,1.02,.52,.58]),
- stump:()=>laid(deep,x=>x>.4?1.55+.7*noise(x*2,3):max(1.6,3.75+.35*noise(x*4.1,8)+x*.62+min(0,x+1.7)*.9),113)
-}
-const kept=new Map<string,Piece>(),piece=(n:string)=>{let p=kept.get(n);if(!p)kept.set(n,p=pieces[n]());return {near:p.near.clone(),far:p.far.clone()}}
+const kindsOf:Record<string,number>={wall:3,rag:2,heap:2,gable:2,stump:2}
 // A house: metre of its middle, side, how the long wall at the street stands (w wall, r half down, h a heap, d the door),
 // the same for the back, its two gables (g whole, s broken, . gone), and what is in it now.
 type Croft=readonly [m:number,side:-1|1,street:string,back:string,gables:string,inside:string,off?:number]
@@ -54,13 +43,13 @@ const street:readonly Croft[]=[
  [1607.5,-1,'wwwdwr','wwwwww','gg','beam'],
  [1619,1,'hhhrh','hrrhh','s.','nettle']]
 export function clachan(g:Ground){
- const {root,r,q,low,clock}=g,way=wayOf(r),p:[number,number,number]=[0,0,0],at:Record<string,T.Matrix4[]>={},tones:Record<string,T.Color[]>={},wood=new Kit(),lintels:Slab[]=[],weeds:Spot[]=[],grass:Spot[]=[],heath:Spot[]=[],loose:{x:number,v:number,s:number}[]=[]
+ const {root,r,q,low,clock}=g,way=wayOf(r),p:[number,number,number]=[0,0,0],yard=yardOf(r,low),wood=new Kit(),lintels:Slab[]=[],weeds:Spot[]=[],fox:Spot[]=[],grass:Spot[]=[],heath:Spot[]=[],loose:{x:number,v:number,s:number}[]=[]
  for(const [no,[m,side,front,behind,ends,inside,off=5.95]] of street.entries()){
   way.point(m,side*off,p);const t=p[2],[X,V]=p,wide=front.length*long,ax=cos(t),av=sin(t),bx=side*sin(t),bv=-side*cos(t)
   // `u` along the street, `w` away from it.
   const world=(u:number,w:number)=>({x:X+ax*u+bx*w,v:V+av*u+bv*w}),ground=(u:number,w:number)=>{const e=world(u,w);return r.height(e.x,e.v)}
   const put=(name:string,u:number,w:number,turn:number,span:number,sink=.04)=>{const e=world(u,w),half=span/2,du=turn?0:half,dw=turn?half:0;const free=[-1,0,1].every(k=>{const a=world(u+du*k,w+dw*k);return g.free(a.x,a.v)>5.0});if(!free||!g.clear(e.x,e.v,name==='gable'||name==='stump'?3:1.5))return false
-   const y=(ground(u-du,w-dw)+ground(u+du,w+dw))/2,tilt=turn?0:(ground(u+half,w)-ground(u-half,w))/span,x=new T.Vector3(turn?bx:ax,turn?0:tilt,-(turn?bv:av)).normalize(),flip=q()<.5?-1:1;x.multiplyScalar(turn?turn:flip);const z=x.clone().cross(up).normalize(),y_=z.clone().cross(x);(at[name]??=[]).push(new T.Matrix4().makeBasis(x,y_,z).setPosition(e.x,y-sink,-e.v));(tones[name]??=[]).push(new T.Color().setScalar(.82+.36*q()));return true}
+   const y=(ground(u-du,w-dw)+ground(u+du,w+dw))/2,tilt=turn?0:(ground(u+half,w)-ground(u-half,w))/span*-side,x=new T.Vector3(turn?bx*side:-side*ax,tilt,turn?-bv*side:side*av).normalize(),z=x.clone().cross(up).normalize(),n=Math.floor(q()*kindsOf[name]);yard.pieces.put(yard.shape('croft '+name+n,()=>wallPiece(field,pieces[name](n))),new T.Matrix4().makeBasis(x,z.clone().cross(x),z).setPosition(e.x,y-sink,-e.v),new T.Color().setScalar(.84+.32*q()));return true}
   const kinds:Record<string,string>={w:'wall',r:'rag',h:'heap'}
   for(const [line,w] of [[front,0],[behind,deep-.6]] as const)for(let i=0;i<line.length;i++){const u=(i+.5)*long-line.length*long/2,c=line[i];
    if(c==='d'){// The door: two stones on end, one across, a step worn hollow.
@@ -70,17 +59,17 @@ export function clachan(g:Ground){
   for(const [i,s] of [-1,1].entries()){const c=ends[i];if(c!=='.')put(c==='g'?'gable':'stump',s*(wide/2-.28),(deep-.6)/2,s,deep);else for(let j=0;j<(low?4:12);j++)loose.push({...world(s*(wide/2-.3)+1.3*(q()-.5),(deep-.6)*q()),s:.2+.3*q()})}
   // Nettles stand thick where the hearth and the byre were; along the foot of the walls long grass.
   for(let i=0,n=low?9:30;i<n;i++){const e=world((q()-.5)*(wide-1.4),.6+(deep-1.8)*q());if(g.free(e.x,e.v)>5.3)weeds.push({x:e.x,y:r.height(e.x,e.v)-.03,z:-e.v,s:.75+.5*q()})}
+  // Foxgloves where the light comes in: in clumps against the back wall and in the gap of the door, a few outside.
+  for(let j=0;j<4;j++){const u=(q()-.5)*(wide-1.6),w=j===3?-.55:deep-1.3-1.3*q()*q();for(let i=0,n=low?2:3+Math.floor(4*q());i<n;i++){const e=world(u+.8*(q()-.5),w+(j===3?-.25*q():.5*(q()-.5)));if(g.free(e.x,e.v)>5)fox.push({x:e.x,y:r.height(e.x,e.v)-.03,z:-e.v,s:.75+.5*q()})}}
   for(let i=0,n=low?8:26;i<n;i++){const e=world((q()-.5)*(wide+1),q()<.62?-.45-.25*q():deep-.1+.5*q());if(g.free(e.x,e.v)>4.6)(q()<.28?weeds:grass).push({x:e.x,y:r.height(e.x,e.v)-.02,z:-e.v,s:.7+.6*q()})}
   const y=ground(0,2.2),spot=(u:number,w:number,h:number):[number,number,number]=>{const e=world(u,w);return [e.x,y+h,-e.v]}
   if(inside==='beam'){// The roof tree has come down with one end still on the gable, and two pairs of couples lie under it.
    const s=ends[1]==='g'?1:-1,c=mix3(silver,old,.3*q());limb(wood,[spot(s*(wide/2-.5),2.15,3.45),spot(s*wide*.10,2.0,2.05),spot(-s*(wide/2-1.3),1.7,.22)],.135,.105,low?6:9,c,.08,L.boards);for(const [a,b] of [[.28,-1],[.10,1],[-.12,-1]] as const)limb(wood,[spot(s*wide*a,2.1,1.35+a*3.6),spot(s*wide*(a+.02),2.1+b*1.1,.9+a*2),spot(s*wide*(a+.05),2.15+b*1.75,a>0&&b>0?1.75:.18)],.085,.06,low?5:7,mix3(silver,old,q()),.10,L.boards)}
  }
- for(const [name,list] of Object.entries(at)){const f=piece(name),wide=name==='gable'||name==='stump'?deep:long;nearRows(root,houseMaterial(0),list,'Croft walls '+name,low?[{g:f.far,to:190}]:[{g:f.near,to:23},{g:f.far,from:23,to:330}],{g:f.far.clone(),to:low?60:100,near:30},tones[name]);void wide}
- const heart=new Kit();stone(heart,0,-.3,0,1,.8,.85,[1,1,1],3.7,0,0,6);const rubble=loose.filter(e=>g.free(e.x,e.v)>4.9+e.s);
- if(rubble.length)nearRows(root,houseMaterial(0),rubble.map(e=>new T.Matrix4().compose(new T.Vector3(e.x,r.height(e.x,e.v)+.02,-e.v),new T.Quaternion().setFromEuler(new T.Euler((q()-.5)*.8,q()*6.283,(q()-.5)*.8)),new T.Vector3(e.s*(1+.6*q()),e.s*(.7+.4*q()),e.s*(.9+.4*q())))),'Fallen stones',[{g:heart.geometry(),to:low?60:110}],undefined,rubble.map(()=>{const v=.7+.6*q(),l=q()<.3?.3:0;return new T.Color().setRGB(schist[0]*v,schist[1]*v*(1+l*.3),schist[2]*v)}))
+ for(const e of loose)if(g.free(e.x,e.v)>4.9+e.s*.6)yard.loose(e.x,r.height(e.x,e.v)+e.s*.12,-e.v,e.s*1.15,q)
  rocks(root,lintels,low,'Lintels')
  if(wood.p.length){const o=wood.geometry();o.computeBoundingSphere();const e=new T.Mesh(o,houseMaterial(0));e.name='Fallen roof trees';e.castShadow=e.receiveShadow=true;e.userData.far=low?110:220;root.add(e)}
- growStems(root,'nettle',weeds,clock,low,'Nettles');growStems(root,'sedge',grass,clock,low,'Grass on the walls');growStems(root,'heath',heath,clock,low,'Heather on the walls')
+ growStems(root,'nettle',weeds,clock,low,'Nettles');growStems(root,'foxglove',fox,clock,low,'Foxgloves');growStems(root,'sedge',grass,clock,low,'Grass on the walls');growStems(root,'heath',heath,clock,low,'Heather on the walls')
 }
 // Where the peat was cut: a black bank as high as his knee and higher, cut in steps with the spade, heather hanging over it.
 export function peatbank(g:Ground){

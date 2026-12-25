@@ -29,12 +29,8 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
  m.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,{outer:{value:new T.Vector3(...o.iris.outer)},inner:{value:new T.Vector3(...o.iris.inner)},ring:{value:o.iris.ring},lids:{value:[...o.lids[0],...o.lids[1]]},turn:o.state.turn,shut:o.state.shut,
    dome:{value:R},far_:{value:x0},brim:{value:new T.Vector3(...o.brim)},flesh_:{value:new T.Vector3(...o.skin)},ball_:{value:o.globe},tears:o.tears??{value:0}},shadeUniforms(o.shade))
-  shader.vertexShader='attribute vec3 _rest,_bent;attribute vec4 color;varying vec3 ball,ve,bent_;varying float side_,open_;varying mat3 frame_;uniform float shut,ball_;'+shape+'\n'+shader.vertexShader
-   .replace('#include <defaultnormal_vertex>',`#include <defaultnormal_vertex>
-    {vec3 keep=objectNormal;objectNormal=_bent;
-     #include <skinnormal_vertex>
-     bent_=normalMatrix*objectNormal;objectNormal=keep;}`)
-   .replace('#include <begin_vertex>','#include <begin_vertex>\n ball=_rest*2.;side_=color.r>.5?1.:-1.;open_=color.b;\n // A closing lid presses the clear front back into its socket.\n transformed-=normalize(normal)*(max(0.,ballR(acos(clamp(normalize(_rest).x,-1.,1.)))-1.)*ball_+.0003)*smoothstep(.12,.5,shut);')
+  shader.vertexShader='attribute vec3 _rest;attribute vec4 color;varying vec3 ball,ve;varying float side_;varying mat3 frame_;uniform float shut,ball_;'+shape+'\n'+shader.vertexShader
+   .replace('#include <begin_vertex>','#include <begin_vertex>\n ball=_rest*2.;side_=color.r>.5?1.:-1.;\n // A closing lid presses the clear front back into its socket.\n transformed-=normalize(normal)*(max(0.,ballR(acos(clamp(normalize(_rest).x,-1.,1.)))-1.)*ball_+.0003)*smoothstep(.12,.5,shut);')
    .replace('#include <shadowmap_vertex>',beyond)
    .replace('#include <project_vertex>',`#include <project_vertex>
     #ifdef USE_SKINNING
@@ -42,7 +38,7 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
     #else
      frame_=mat3(modelViewMatrix);
     #endif`)
-  shader.fragmentShader='varying vec3 ball,ve,bent_;varying float side_,open_;varying mat3 frame_;\n'+shader.fragmentShader
+  shader.fragmentShader='varying vec3 ball,ve;varying float side_;varying mat3 frame_;\n'+shader.fragmentShader
    .replace('#include <lights_physical_pars_fragment>',`#include <lights_physical_pars_fragment>
     uniform vec3 outer,inner,brim,flesh_;uniform float ring,shut,tears;uniform float lids[20];uniform mat3 turn;
     ${shape}
@@ -58,9 +54,11 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
      // Peak, nose and lids keep the sun out.
      if(lamp_==0&&faceOn>.5)lit*=faceShade(-vViewPosition,normalize(vNormal),.0006).g;
      else {vec3 h=normalize(transpose(frame_)*L);float az=atan(h.z*side_,h.x),top=brim.x+brim.y*az+brim.z*az*az;lit*=1.-smoothstep(top-.03,top+.04,asin(clamp(h.y,-1.,1.)));}
+     // The white takes less of it than the skin round it: a lamp from above meets it at a flat angle, below the lashes. In the
+     // beam of the prize-giving whoever looked up at the flags had two white slits.
      // The iris is a bowl: the side away from the lamp lights up.
      float w=max(0.,dot(normalize(vNormal),L)*.80+.20),b=max(0.,dot(bowl_,L));
-     sum.directDiffuse+=lit*tone_*.31831*mix(w*vec3(1.,.94,.90),vec3(b*1.5),iris_)*lid_;
+     sum.directDiffuse+=lit*tone_*.31831*mix(w*vec3(.66,.62,.59),vec3(b*1.5),iris_)*lid_;
      vec3 H=normalize(L+V);float nh=max(dot(clear_,H),0.),lh=max(dot(L,H),0.),a2=.0009,d=nh*nh*(a2-1.)+1.;
      // The line of tears stands up from the lid and has a light of its own.
      vec3 t2=normalize(clear_+.80*normalize(frame_*(transpose(turn)*vec3(0.,1.,0.))));float th_=max(dot(t2,H),0.),e_=th_*th_*(.012-1.)+1.;sum.directSpecular+=min(lit*.31831*.012/(e_*e_)*.25*.05*tear_,vec3(5.));
@@ -134,12 +132,14 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
      // and iris hardly differ, and at most one small dull light stands in it: brow, lid and lashes keep the sky away, and what
      // is left comes from below. Ours shone out of the shade. In a hall and at dusk the lamp beside the lens lights it.
      vec3 kind_=besideLens();float peak_=kind_.g>0.?0.:1.;
-     float open2=clamp(open_*1.15,.16,1.);vec3 Nb=normalize(bent_+.35*normalize(vNormal));
+     // How open a place lies follows from the lids and not from the ball: what the ball carried with it came up from behind
+     // the lower lid when the eye looked up, as a grey sea with a jagged shore.
+     float open2=mix(.42,1.,smoothstep(-.01,.17,dd));vec3 Nb=normalize(frame_*vec3(1.,-.12,.22*side_)+.35*normalize(vNormal));
      vec3 all_=mix(soft_(Nb),soft_(normalize(vNormal)),open2*.5)*open2*stand_+besideLens()*.55*mix(open2,1.,.5);
      // What enters by the clear front gathers in the iris.
-     reflectedLight.indirectDiffuse+=all_*.31831*tone_*lid_*mix(vec3(.98,.95,.93),vec3(1.5),iris_)*mix(1.,.50,peak_);
+     reflectedLight.indirectDiffuse+=all_*.31831*tone_*lid_*mix(vec3(.70,.665,.63)*mix(.66,1.,smoothstep(.0,.40,dd)),vec3(1.5),iris_)*mix(1.,.50,peak_);
      vec3 r=reflect(-geometryViewDir,clear_);float f=.026+.45*pow(1.-max(0.,dot(clear_,geometryViewDir)),5.);
-     reflectedLight.indirectSpecular+=mix(1.,stand_,.5)*mirror(r,geometryViewDir,.03)*mix(1.,.55,peak_)*f*wet_*mix(1.7,1.15,iris_)*(1.-.85*exp(-pow((th-LIM-.02)/.075,2.)));
+     reflectedLight.indirectSpecular+=mix(1.,stand_,.5)*mirror(r,geometryViewDir,.03)*mix(1.,.55,peak_)*f*wet_*mix(1.2,1.15,iris_)*(1.-.85*exp(-pow((th-LIM-.02)/.075,2.)));
      // The light in the eye: the brightest patch of sky below the peak, on the side of the sun. Where it stands follows
      // from the lens, but it is kept where a photographer wants it, high at the edge of the iris and never in the pupil,
      // and below the lid. Both eyes have it in the same place, or they look at two things. From far away it is less
@@ -163,6 +163,6 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
      }`)
    .replace('#include <aomap_fragment>','')
  }
- m.customProgramCacheKey=()=>'living-eye-14'
+ m.customProgramCacheKey=()=>'living-eye-17'
  return m
 }

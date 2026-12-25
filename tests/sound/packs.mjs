@@ -5,9 +5,9 @@ import assert from 'node:assert/strict'
 import {readFileSync,statSync} from 'node:fs'
 import {chromium} from 'playwright'
 import {transformWithEsbuild} from 'vite'
-const packs=['rail','hooves','crowd','stand','horse','moments','menu','nature','world','sights'],file=k=>`public/sound/${k}.${k==='stand'||k==='nature'||k==='world'||k==='sights'?'mp3':'flac'}`,index=Object.fromEntries(packs.map(k=>[k,JSON.parse(readFileSync(`public/sound/${k}.json`,'utf8'))]))
+const packs=['rail','hooves','crowd','stand','horse','moments','menu','nature','world','sights','flight'],file=k=>`public/sound/${k}.${k==='stand'||k==='nature'||k==='world'||k==='sights'||k==='flight'?'mp3':'flac'}`,index=Object.fromEntries(packs.map(k=>[k,JSON.parse(readFileSync(`public/sound/${k}.json`,'utf8'))]))
 const weight=(...of)=>of.reduce((n,k)=>n+statSync(file(k)).size,0),bytes=weight(...packs)
-assert.ok(weight('rail','hooves','crowd','stand','horse')<8e6&&weight('moments','menu')<1.5e6&&weight('nature')<4.6e6&&weight('world')<2.9e6&&weight('sights')<1.2e6)
+assert.ok(weight('rail','hooves','crowd','stand','horse')<8e6&&weight('moments','menu')<1.5e6&&weight('nature')<4.6e6&&weight('world')<2.9e6&&weight('sights')<1.2e6&&weight('flight')<4e5)
 const {code}=await transformWithEsbuild(readFileSync('web/sound/pack.ts','utf8'),'pack.ts')
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM??'/opt/pw-browsers/chromium',args:['--no-sandbox']})
 try{
@@ -30,8 +30,8 @@ try{
    return {rate:t.buffer.sampleRate,seconds:t.buffer.duration,first:x[0],last:x.at(-1),top,step,onset,loud:t.loud,finite:x.every(Number.isFinite)}
   })
  },names)
- const loops=['stream','falls','surf','leaves','cicadas','insects','summer','rain','drum','harbour','city','nave','masts','cowbells','crickets','flock','steam','gust','herd'],nature=new Set(Object.keys({...index.nature.takes,...index.world.takes,...index.sights.takes}).map(k=>k.slice(0,k.lastIndexOf('-'))))
- const swells=[...nature,'gasp','groan','mass','rub','rollgrass','rollsand','open','hall','few','kids','far','clap','some','one','roar','ooh','bark','flag','neigh','puff','blow','snort','grunt','creak','ring','iron','brush','drag','huff','scrape','scrapesand','skid','skidsand','heave','slide','page','paper','back']
+ const loops=['stream','falls','surf','leaves','cicadas','insects','summer','rain','drum','harbour','city','nave','masts','cowbells','crickets','flock','steam','gust','herd'],nature=new Set(Object.keys({...index.nature.takes,...index.flight.takes,...index.world.takes,...index.sights.takes}).map(k=>k.slice(0,k.lastIndexOf('-'))))
+ const swells=[...nature,'draw','gasp','groan','mass','rub','rollgrass','rollsand','open','hall','few','kids','far','clap','some','one','roar','ooh','bark','flag','neigh','puff','blow','snort','grunt','creak','ring','iron','brush','drag','huff','scrape','scrapesand','skid','skidsand','heave','slide','page','paper','back']
  const names=packs.flatMap(k=>Object.keys(index[k].takes)),got=await load(names),worst={}
  names.forEach((id,i)=>{
   const t=got[i],pack=index[packs.find(k=>index[k].takes[id])],group=id.slice(0,id.lastIndexOf('-'))

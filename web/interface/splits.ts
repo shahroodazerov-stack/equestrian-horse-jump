@@ -101,6 +101,11 @@ export function splitsIn(r:Ride):Post[]{
  }
  return out
 }
+// The same of a ride that was looked for to a time on a sheet: its clock is taken times `stretch`,
+// and it ends on that time.
+export function splitsTo(r:Ride,stretch:number,time:number):Post[]{
+ let before=0;return splitsIn(r).map((p,i,all)=>{const at=i===all.length-1?time:cents(p.at*stretch),section=at-before;before=at;return {...p,at,section}})
+}
 // The three or four fences at which the clock is compared: spread evenly over
 // the time of the round, never the first fence and never the last two.
 export function points(c:Course):number[]{

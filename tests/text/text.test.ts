@@ -14,7 +14,9 @@ const holes=(s:string)=>[...new Set(s.match(/\{\w+\}/g)??[])].sort().join()
 for(const file of readdirSync('content/text').filter(f=>f!=='index.ts'&&f.endsWith('.ts'))){
  const table=(await import('../../content/text/'+file)).default as Record<string,string>
  assert(languages.some(l=>l.code===file.slice(0,-3)),file+' is not in the list of languages')
- for(const [key,own] of Object.entries(table))assert.equal(holes(own),holes(key),file+': '+key)
+ // An English sentence of the dressage names the first key of an aid. Another language names the aid.
+ const named=/\b(?:Hold|with|press) (?:V|Z|E|X|Space|Shift)\b/,aids=/\{(?:latR|latL|long|lead|jump|collect)\}/g
+ for(const [key,own] of Object.entries(table))assert.equal(holes(named.test(key)?own.replace(aids,''):own),holes(key),file+': '+key)
 }
 // Sentences are whole. A key of one letter or a lost bracket is a slip.
 let count=0

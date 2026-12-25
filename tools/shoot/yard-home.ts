@@ -23,12 +23,18 @@ export async function open(W:number,H:number,low:boolean){
  const loader=new GLTFLoader(),[body,lite]=await Promise.all([loader.loadAsync('./horse/body.glb').then(withLite),loader.loadAsync('./horse/body-lite.glb'),loadHide(),loadTack(),loadHair(),loadCloth(),loadThings(),loadOwnHands()])
  const wasm=await WebAssembly.compile(await (await fetch('/ride.wasm')).arrayBuffer()),still=new Run(wasm,schooling,0,1).s,models={full:body.scene,light:lite.scene}
  const set:Stage=await stage(r,models,still,{low,rich:!low,software:false});let scene:Coming|undefined,key='';const said:unknown[]=[]
+ // show= draws one thing alone on his skin, to find out what darkens a place: dye (its colour, three times), horn, light (what falls on it, with its colour taken out), up (which way it looks), all (as it is).
  // hold=1 the hand, for=seconds go by, m= which of the six, coat=, eval= anything with (s,set,T,light). from=, to= another lens, fov=, bright=.
  return async(f:Record<string,string>,strip:number,span:number,frames:number)=>{
   const n=(k:string,d:number)=>Number(f[k]??d),t0=performance.now(),k=[f.coat,f.m,f.won,f.new].join()
   if(k!==key){
    key=k;scene?.dispose();said.length=0;const m=n('m',3),look=lookOf(m),others=[(m+1)%6,(m+4)%6].map((i,j)=>({look:{...lookOf(i).horse,mane:'long',bonnet:'none'} as never,body:builds[i%builds.length],mood:{manner:{door:'comes'},seed:i*7+3,lively:.4+.2*j}}))
    scene=await coming(set,{look:{...look.horse,mane:'long',bonnet:'none',marks:'none',...(f.coat?{coat:f.coat}:{})} as never,who:{seed:n('seed',3),lively:n('lively',.5)},body:builds[m%builds.length],others:others as never,won:f.won?{at:0,place:Number(f.won),satin:'red',town:'Paris',year:2026,level:5} as never:undefined,few:low,say:(k,l)=>{if(k!=='step'&&k!=='ramp')said.push([+scene!.state.t.toFixed(1),k,+l.toFixed(2)])}});await set.ready().catch(()=>{})
+  }
+  if(f.show){
+   const l=scene!.horse.material as T.MeshStandardMaterial&{told?:{value:number}}
+   if(!l.told){const told=l.told={value:0},own=l.onBeforeCompile,name=l.customProgramCacheKey;l.onBeforeCompile=(q,r_)=>{own.call(l,q,r_);q.uniforms.toldNow=told;q.fragmentShader='uniform float toldNow;\n'+q.fragmentShader.replace(/}\s*$/,'if(toldNow>.5)gl_FragColor=vec4(toldNow<1.5?hideDye*3.:toldNow<2.5?vec3(hideHorn):toldNow<3.5?totalDiffuse/max(hideDye,vec3(.004))*.4:normalize((vec4(normal,0.)*viewMatrix).xyz).yyy*.5+.5,1.);}')};l.customProgramCacheKey=()=>name.call(l)+'-told';l.needsUpdate=true}
+   l.told.value=['all','dye','horn','light','up'].indexOf(f.show)
   }
   const s=scene!,hand={x:0,y:0,on:true,down:f.hold==='1'},shots:string[]=[]
   if(f.pre)(0,eval)('(s,set,T,light)=>{'+f.pre.replace(/~/g,'=').replace(/;;/g,':')+'}')(s,set,T,light)

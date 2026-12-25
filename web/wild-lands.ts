@@ -47,7 +47,7 @@ export const biomes:Record<string,Biome>={
   water:{deep:0x23474b,shallow:0x8d9c80,clear:.55,rush:0,surf:1},
   woods:{...none,olive:['pine1','pine2'],pine:['pine1','pine2'],cypress:['pine2'],palm:['birch2'],scrub:['bush1','bush2']},wood:[.026,.040,.018],
   dense:{near:.0,inside:.0,hills:.42,clear:16,shrubs:.16,size:11,mix:[.6,.4,0]},
-  herbs:[['dune',.36,.95,0],['dry',.40,.85,0],['weeds',.06,.7,0],['heather',.18,.7,0]],
+  herbs:[['dune',.44,1.12,0],['dry',.34,.90,0],['weeds',.06,.7,0],['heather',.18,.7,0]],
   canvas:0x2b6d86,
   blade:{tall:2.5,cover:1.0,base:[.155,.190,.078],ripe:[.36,.30,.150],above:.70},drift:'spray',mist:.1,village:'shore',style:'estoril',stones:.15},
  autumn:{...landLight('autumn'),horizon:'hickstead',murk:2.2,

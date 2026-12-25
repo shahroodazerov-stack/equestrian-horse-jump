@@ -47,7 +47,7 @@ export async function strides(run:Run,gait:number,{style=0,from=0,to=Infinity,sl
  close();return found
 }
 if(process.argv[1]?.endsWith('round.ts')){
- const o=JSON.parse(process.argv[2]??'{}'),flat=onTheFlat({version:o.version??newest(0)}),round=ridden({rider:'good',ring:5,seed:1,version:o.version??newest(0),...o})
+ const o=JSON.parse(process.argv[2]??'{}'),flat=onTheFlat({version:o.version??newest(0),plan:'slow'}),round=ridden({rider:'good',ring:5,seed:1,version:o.version??newest(0),...o})
  for(const [name,run,gait,w] of [['walk',flat,1,{slow:1.2}],['trot',flat,2,{slow:2.4}],['canter',round,3,{to:o.to??5000,slow:5.2,fast:6.6}]] as const){
   const l=await strides(run,gait,{style:o.style??0,...w});if(!l.length){console.log(name,'has no whole strides');continue}
   print(name,middle(l.map(q=>q.r)));console.log('  the middle of',l.length)

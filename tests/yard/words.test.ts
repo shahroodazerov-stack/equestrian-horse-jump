@@ -6,7 +6,7 @@ import {existsSync,readFileSync} from 'node:fs'
 import test from 'node:test'
 import * as T from 'three'
 
-const own=['web/horse/short-hair.ts','web/hide.ts'],more=['barn/shear','barn/coat','barn/contact','barn/seasons','homecoming/lying-coat','pages/flank'].map(f=>`web/yard/${f}.ts`)
+const own=['web/horse/short-hair.ts','web/hide.ts'],more=['barn/shear','barn/coat','barn/contact','barn/seasons','homecoming/lying-coat','homecoming/moonlit','pages/flank'].map(f=>`web/yard/${f}.ts`)
 const bare=(f:string)=>readFileSync(f,'utf8').replace(/^\s*\/\/.*$/gm,'').replace(/\s\/\/ .*$/gm,'')
 const made=(s:string)=>new Set([...s.matchAll(/\b(?:float|void|bool|int|vec[234]|mat[234]) (\w+)\((?=(?:(?:in|out|inout|const) )?(?:float|bool|int|vec[234]|mat[234]|sampler2D)\b|\)\s*\{)/g)].map(m=>m[1]))
 // What a file declares for the whole shader: the texts with a uniform in them, without what stands in braces.

@@ -32,9 +32,11 @@ function trace(torn:boolean){
    const wear=torn?1.6*x*x+v*v:1.27*x*x+1.17*v*v
    const fibres=.14*sin(67*x+6*v)+.11*cos(41*x-8*v)+.11*sin(32*v+15*x)
    const cover=clip((.83-wear+fibres)*1.97)
-   const light=.76+.41*r()
-   const colour=torn?[96,74,50]:[84,100,50]
-   rgba.data.set([...colour.map(f=>f*light),cover*(torn?205:129)*(.55+.45*r())],4*(j*128+i))
+   const light=.70+.52*r()
+   // The iron presses a dark horseshoe, open at the heel. Inside it the leaves only lie flat.
+   const e=Math.sqrt(1.75*x*x+1.55*v*v)+.35*fibres,iron=exp(-(((e-.78)/.17)**2))*clip(1.4+2*v)
+   const colour=torn?[82,60,38]:[46+16*(1-iron),54+20*(1-iron),24+8*(1-iron)]
+   rgba.data.set([...colour.map(f=>f*light),torn?cover*205*(.55+.45*r()):255*clip(.72*iron+.20*cover)*(.6+.4*r())],4*(j*128+i))
   }
   ctx.putImageData(rgba,0,0)
  })

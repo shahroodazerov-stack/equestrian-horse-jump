@@ -5,7 +5,7 @@ import {Sounding} from './sounding'
 // The applause at the end of a ride, as a list of sounds with their times. A clear
 // round in a full arena begins in one corner, runs round, swells to a roar and
 // falls apart into single people. The more faults, the shorter and the kinder.
-export type Farewell={clean:boolean,faults:number,lead?:boolean,home?:boolean,out?:boolean}
+export type Farewell={clean:boolean,faults:number,lead?:boolean,home?:boolean,out?:boolean,next?:boolean}
 export type Clap={group:'clap'|'some'|'one'|'roar',take:number,at:number,from:number,long:number,rise:number,fall:number,db:number,rate:number,pan:number}
 const takes={clap:7,some:7,one:12,roar:6},lengths={clap:4.75,some:3.1,one:3,roar:6.6}
 // Loudness of the whole stand in dB before the bus, and the second in which the

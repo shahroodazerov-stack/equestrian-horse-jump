@@ -2,6 +2,8 @@
    in its row, the words above them. Neither lies on a horse. */
 .aside{position:absolute;left:calc(var(--pad) + var(--strap,33.3em) + .5em);right:calc(var(--pad) + 13em);bottom:var(--foot);display:grid;grid-template:auto 3.95em / minmax(0,1fr);row-gap:.28em;justify-items:start;align-items:end}
 .aside #note{position:static;transform:none;grid-area:1 / 1;max-width:min(100%,36em)}
+/* The word after a fence with its next step is longer than the strap: a line beside it goes one row up. */
+@media (min-width:941px) and (min-aspect-ratio:10/11) and (pointer:fine){#hud.telling:has(#word em) .aside #note{transform:translateY(-2.6em)}}
 :is(.lesson,.fencing) .aside{bottom:calc(var(--foot) + 3.7em)}
 /* Until the card has gone the voices have the other corner. */
 .carded .aside{right:calc(var(--pad) + 23em)}
@@ -17,6 +19,8 @@
 #beat .run:before{top:0}#beat .run:after{bottom:0}
 #beat b{display:grid;align-items:center;padding:0 .7em;background:var(--red);font-size:1.4em;font-weight:760;font-stretch:84%}
 #beat b:empty{display:none}
+/* No bars and nothing red: he has done nothing wrong, it is the horse. */
+#beat.runs b{background:#fff;color:#0b0c0d}
 #beat.met .run{background:var(--lead)}
 #beat.soon .run,#beat.late .run{background:#0b0c0d}
 /* An upright or a small window has no room in that row: the bars stand above the strap, at the right.
