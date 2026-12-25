@@ -25,8 +25,8 @@ export function woolly(l:Loose,young:number,short=.32){
  const pose=l.pose,by=V(),was=V(),e=new T.Euler()
  l.pose=(t:number,w:Wish={})=>{
   const p=pose(t,w);if(!w.wag)return p
-  // It hangs where it hung, and is shorter and as thick as before.
+  // It hangs where it hung, and is shorter and as wide as before. When he carries it, it stands out behind him, so it is short that way too.
   const s=rump.scale.x;e.copy(rump.rotation);was.copy(dock).multiplyScalar(s).applyEuler(e)
-  rump.scale.set(mix(s,.56,young),mix(s,short,young),mix(s,.70,young));by.copy(dock).multiply(rump.scale).applyEuler(e);rump.position.add(was).sub(by)
+  rump.scale.set(mix(s,short*1.12,young),mix(s,short,young),mix(s,.64,young));by.copy(dock).multiply(rump.scale).applyEuler(e);rump.position.add(was).sub(by)
   return p}
 }
