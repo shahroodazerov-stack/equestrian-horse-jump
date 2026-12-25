@@ -102,10 +102,12 @@ export function lastLight(m:T.Material,name:string,declare:string,line:string,un
  }
  m.needsUpdate=true
 }
-export function grounded(m:T.Material){
+// Across the country nothing hangs low over the ground, no picture of it was ever made, and its shader has better use for the place.
+const openShader=shadeShader.replace('uniform sampler2D openSky;','').replace('texture2D(openSky,at).r','1.')
+export function grounded(m:T.Material,open=false){
  if(worked.has(m)||!(m instanceof T.MeshStandardMaterial||m instanceof T.MeshLambertMaterial))return
  worked.add(m)
- lastLight(m,'-contact',shadeShader,`{vec3 p_=cameraPosition-vViewPosition*mat3(viewMatrix);vec3 h_=besideSole(p_);float t_=underThings(p_),b_=underBody(p_),o_=mix(b_,.78,h_.z)*t_*h_.x;h_.y*=1.-overLamps*(1.-b_);h_.y*=1.-${foot.dark.toFixed(2)}*smoothstep(${foot.from.toFixed(2)},${foot.to.toFixed(2)},1.-t_);
+ lastLight(m,'-contact'+(open?' open':''),open?openShader:shadeShader,`{vec3 p_=cameraPosition-vViewPosition*mat3(viewMatrix);vec3 h_=besideSole(p_);float t_=underThings(p_),b_=underBody(p_),o_=mix(b_,.78,h_.z)*t_*h_.x;h_.y*=1.-overLamps*(1.-b_);h_.y*=1.-${foot.dark.toFixed(2)}*smoothstep(${foot.from.toFixed(2)},${foot.to.toFixed(2)},1.-t_);
   reflectedLight.indirectDiffuse*=o_;reflectedLight.indirectSpecular*=o_;reflectedLight.directDiffuse*=h_.y;reflectedLight.directSpecular*=h_.y;}`,{...shade,soleAt:soles.soleAt})
 }
 
@@ -273,7 +275,7 @@ onVenue('contact',({scene,course,low})=>{
    // What comes back from the outside of his hair, by day and under lamps.
    pair.traverse(offHim)
    list=[...limbs(body,horse),...suit?limbs(suit,rider):[]]
-   scene.traverse(o=>{if(o instanceof T.Mesh&&(floors.test(o.name)||course.mode===2&&o.userData.groundGrid))for(const m of [o.material].flat())grounded(m)})
+   scene.traverse(o=>{if(o instanceof T.Mesh&&(floors.test(o.name)||course.mode===2&&o.userData.groundGrid))for(const m of [o.material].flat())grounded(m,course.mode===2)})
   }
   if(stale&&box){
    stale=false;busy=true

@@ -15,6 +15,19 @@ function batch(list:readonly T.BufferGeometry[],skin:T.Material){
  const o=new T.BatchedMesh(list.length,sum(g=>g.getAttribute('position').count),sum(g=>g.index?.count??0),skin)
  o.sortObjects=false;return o
 }
+// What never moves and has one skin, in pieces: one call for all of them, and each piece is still left out by itself when it lies
+// outside the picture (or outside the map of the sun) or farther than `far` from the lens. The nearest come first, so
+// that a dear skin is worked out once for every point and not again for what lies behind.
+export function oneCall(list:readonly T.BufferGeometry[],skin:T.Material,name:string,far=Infinity){
+ const o=batch(list,skin),balls:T.Sphere[]=[];o.name=name;o.sortObjects=true;o.receiveShadow=true
+ for(const g of list){if(!g.boundingSphere)g.computeBoundingSphere();balls.push(g.boundingSphere!.clone());o.addInstance(o.addGeometry(g));g.dispose()}
+ if(far<Infinity){
+  const own=o.onBeforeRender.bind(o) as (...a:unknown[])=>void
+  // A map of the sun asks without a scene. Its lens is far away, and what threw a shadow before still does.
+  o.onBeforeRender=(r,s,lens,g,m,...rest)=>{if(s)for(let i=0;i<balls.length;i++)o.setVisibleAt(i,balls[i].center.distanceTo(lens.position)-balls[i].radius<far);own(r,s,lens,g,m,...rest)}
+ }
+ o.computeBoundingSphere();return o
+}
 export function gather(sc:T.Object3D,held:readonly Held[]){
  const parts:Part[]=[],boards:T.Mesh[]=[],flags:T.Mesh[]=[],used=new Map<T.Material,Set<number>>()
  held.forEach(({local},at)=>{
