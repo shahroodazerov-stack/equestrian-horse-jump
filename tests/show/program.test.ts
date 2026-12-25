@@ -20,6 +20,7 @@ for(const [id,dice,who] of [['jump',0,'keyboard'],['jump',4,'near'],['jump',7,'g
  const carry=me.total,now=end.faults!
  for(const q of said){
   const is=(ok:boolean)=>{told++;assert.ok(ok,`${where}: ${q.text} (${carry} before, ${now} now)`)}
+  if(/everybody home|wins it|the winner is/.test(q.text))is(q.at>=end.tick)
   if(/wins it|leads with|into the lead/.test(q.text)&&t.c.mode!==2)is(false)
   if(/^Not one fault so far|whole championship|^The first faults of/.test(q.text))is(me.results.every(r=>!r.score)&&id!=='event')
   if(/whole championship|Two clear rounds in a final/.test(q.text))is(!now&&!carry)

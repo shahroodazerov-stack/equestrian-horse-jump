@@ -55,7 +55,7 @@ import {Speaker} from './voice/speaker'
 let booth:Booth|undefined,captions:Captions|undefined,words:readonly Said[]=[],shown:Run|undefined,over=0,ended=0,page='',stage='',turning=false
 // What the trainer says in the lane, for the caption.
 let word:readonly Said[]=[]
-const speaker=new Speaker(shelf,app.audio,()=>announcer.speaking||trainer.speaking||gate.waits),starter=new Starter(announcer,aloud),greeting=new Welcome(announcer,aloud)
+const speaker=new Speaker(shelf,app.audio,()=>announcer.speaking||trainer.speaking||gate.waits||app.opening&&!!gate.call),starter=new Starter(announcer,aloud),greeting=new Welcome(announcer,aloud)
 // After the finish the two at the microphone have the first word, and all of it.
 others.talking=()=>speaker.speaking||over>0&&ended+(performance.now()-over)*.12<(words.at(-1)?.until??0)
 others.mare=()=>{const name=entryName(app.course,app.horse),own=app.disk.career?.state?.horses.find(h=>h.name===name);return app.course.entry&&own?own.sex===0:mares.includes(mounts.findIndex(m=>m[0]===name))}
@@ -114,7 +114,7 @@ function turn(){
   // The pair waits while the deciding fence is shown again, and the words do not.
   const at=app.run.s[0]+(app.screen==='away'?extra():0)
   // While he is called in over the loudspeakers, the two at the microphone wait.
-  const quiet=app.opening&&(announcer.speaking||gate.waits)
+  const quiet=app.opening&&(announcer.speaking||gate.waits||!!gate.call)
   captions.step(quiet?gate.waits?word:[]:words,quiet?performance.now()*.12:at)
   // A replay speaks at its own pace only.
   if(app.screen!=='replay'||app.play&&app.seekSpeed===1)speaker.step(words,at);else speaker.stop()

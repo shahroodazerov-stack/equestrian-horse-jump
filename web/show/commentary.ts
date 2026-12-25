@@ -205,12 +205,12 @@ export class Commentary{
  open(length:number){this.plan('open',length,step=>step?{place:3.4,course:4.2}:{place:6})}
  // The walk in. It ends at tick 0, when the ride begins, so its ticks are below 0.
  // Who it is comes first. In a jump-off, and for the first and the last to go,
- // what they have to do matters more than who they are. A ride that begins
+ // what they have to do matters more than who they are, and so it does in a championship. A ride that begins
  // without a walk in gives the tick at which the words may start, 0 for at once.
  // Whatever has not been said by the start line is not said any more. `called` is when
  // the loudspeakers have just said who it is.
  enter(length:number,from=-length*rate,called=false){
-  const b=this.base,off=this.sit.class.stage==='jumpoff',goal=off||b.opener||b.closer
+  const b=this.base,off=this.sit.class.stage==='jumpoff',goal=off||b.opener||b.closer||b.lie!==undefined||['qualifier','title','threeday'].includes(b.event??'')
   // Somebody new hears how it is won before anything about the pair.
   const how=this.sit.learner?{rule:9}:{}
   this.plan('enter',length,n=>{const step=n+Number(called);return step===0?{who:9}:step===1?{...how,...goal?{task:8,pair:3}:{pair:6,task:4.3,board:3}}:step===2?goal?{pair:5,task:4,board:4,course:b.opener?4:1}:{task:6,board:3.4,course:3,pair:2}:{task:4,pair:3,board:3,course:3,place:1}},from)

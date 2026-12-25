@@ -9,18 +9,18 @@ const long={event:['qualifier','nations']}
 const later={...o,part:[2,5] as const}
 export const program=[
  ...caller('task',{
-  p1:['The first of three qualifiers, and nobody rides the final without them.',{...q,part:1},'plan2',2.5],
+  p1:['The first of three qualifiers, and nobody rides the final without them.',{...q,part:1},'plan2',5],
   p2:['The second qualifier, and the fences are five centimetres higher than in the first.',{...q,part:2},'plan2',1.5],
-  p3:['The last qualifier, and only forty-five of them go on from here.',{...q,part:3},'plan2',2.5],
-  p4:['This is the final, and they all start again from nothing.',{...t,part:1},'plan2',2.5],
+  p3:['The last qualifier, and only forty-five of them go on from here.',{...q,part:3},'plan2',5],
+  p4:['This is the final, and they all start again from nothing.',{...t,part:1},'plan2',5],
   p5:['Two rounds for the title, and this is the first of them.',{...t,part:1},'plan2',1.5],
-  p6:['The last round of the championship, and the fences are at {metres}.',{...t,part:2},'plan2',2.5],
-  p7:['Dressage done, cross-country done, and now they still have to jump.',{...d,part:1},'plan2',2.5],
-  p8:['Only the best twenty-five of the three-day event jump this last round.',{...d,part:2},'plan2',2.5],
+  p6:['The last round of the championship, and the fences are at {metres}.',{...t,part:2},'plan2',5],
+  p7:['Dressage done, cross-country done, and now they still have to jump.',{...d,part:1},'plan2',5],
+  p8:['Only the best twenty-five of the three-day event jump this last round.',{...d,part:2},'plan2',5],
   p9:['Not one fault so far in this championship, for {last}.',{...later,...long,carry:0},'carry',2],
   p14:['Nothing down in the first round of the final, and now the second.',{...t,part:2,carry:0},'carry',3],
   p10:['The score so far for {last}, {carry} faults.',{...later,carry:[4,60],is:f=>Number.isInteger(f.carry)},'carry',2],
-  p11:['{Lie:th} before this round, {rider}.',{...later,lie:[2,40]},'lie',2],
+  p11:['{Lie:th} before this round, {last}.',{...later,lie:[2,40]},'lie',2],
   p12:['{Last} is in the lead before this round.',{...o,lie:1,cushion:[.01,99]},'lie',4],
   p13:['Nobody has fewer faults before this round than {last}.',{...o,lie:1,cushion:0},'lie',2]
  }),
