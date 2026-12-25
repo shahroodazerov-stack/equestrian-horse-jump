@@ -85,7 +85,7 @@ function wet(fright:{value:number},wide:{value:number},door:Door){
    float well=smoothstep(9.,-10.,dot(iq,eyeUp));tint*=mix(.40,.80,well*smoothstep(1.02,.66,iris)+.20*well);
    // Indoors the light comes in low through the door and falls through the brown: from two steps away one sees
    // the iris and the level bar in it. Without this the eye was a black ball with a window on it.
-   tint*=mix(vec3(1.),vec3(2.9,2.55,2.2),room);
+   tint*=mix(vec3(1.),vec3(1.80,1.58,1.42),room);
    // Horizontal pupil, with the dark granules on its upper edge and small ones below.
    vec2 pq=vec2(iq.x*eyeUp.y-iq.y*eyeUp.x,dot(iq,eyeUp))-vec2(0.,.2);
    float bump_=2.3*pow(en(vec2(pq.x*.62+3.,4.)),1.4)*smoothstep(0.,1.,pq.y)*smoothstep(8.5,3.5,abs(pq.x))+.7*en(vec2(pq.x*.9,9.))*smoothstep(0.,-1.,pq.y)*smoothstep(8.,3.,abs(pq.x));
