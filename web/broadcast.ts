@@ -397,6 +397,8 @@ export function motion(){
    const source=o.skeleton,size=Math.max(4,Math.ceil(Math.sqrt(source.bones.length*4)/4)*4)
    const bones=new T.DataTexture(new Float32Array(size*size*4),size,size,T.RGBAFormat,T.FloatType)
    const twin=new T.SkinnedMesh(o.userData.whole??o.geometry,material(anchor,bones,false,false,o.userData.sleeve))
+   // three only sorts by it, and would bend every corner by its bones for that in the first picture of the ride.
+   if(!twin.geometry.boundingSphere)twin.geometry.computeBoundingSphere();twin.boundingSphere=twin.geometry.boundingSphere!.clone()
    twin.skeleton=source;twin.bindMatrix.copy(o.bindMatrix);twin.bindMode=T.DetachedBindMode
    twin.frustumCulled=twin.matrixAutoUpdate=twin.matrixWorldAutoUpdate=false
    scene.add(twin);parts.push({own:o,twin,anchor,bones})

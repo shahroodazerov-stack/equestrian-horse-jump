@@ -6,6 +6,7 @@ import type {Course} from '../../../content/courses'
 import {app} from '../../app/state'
 import {ownBody} from '../../ride/core'
 import {carriage} from '../../view/tv'
+import {panning} from '../pan'
 import {through} from '../replay/film'
 import type {RideEvent} from '../../sim'
 import type {Run} from '../../run'
@@ -21,6 +22,7 @@ export class Greet{
  private readonly way:Arrive
  private readonly eye=new PerspectiveCamera(16,1,.3,1800)
  private readonly pan=[carriage(),carriage()]
+ private readonly runs=panning()
  private carry=0
  // Seconds since the first picture.
  time=0
@@ -31,7 +33,7 @@ export class Greet{
  get stands(){return this.way.stands}
  get over(){return this.way.greeted}
  // About how long the take is, in seconds.
- get lasts(){return this.run.version>=ownBody?7.7:6.3}
+ get lasts(){return this.run.version>=ownBody?8.3:6.9}
  // One picture. `heard` gets the hooves, and `skip` ticks more go by for a test.
  frame(dt:number,heard:(e:RideEvent,s:Float32Array)=>void,skip=0){
   const {way,mark:{lens}}=this,step=min(dt,.1);this.carry+=step*120+skip
@@ -44,7 +46,7 @@ export class Greet{
   const away=hypot(x-lens[0],z-lens[2]),rest=hypot(this.mark.at[0]-lens[0],this.mark.at[1]+lens[2]),slim=innerWidth<innerHeight?1.12:1
   const tall=(wide+(near-wide)*k)*slim,to:[number,number,number]=[x,1.42+.58*k,z]
   through(this.eye,{at:lens,to,fov:2*atan(tall/2/rest)*180/PI,open:.02},0)
-  app.view.lend(this.eye,{focus:hypot(away,to[1]-lens[1]),aperture:app.cfg.reduced?0:.02*Number(app.cfg.depth),travel:undefined})
+  app.view.lend(this.eye,{focus:hypot(away,to[1]-lens[1]),aperture:app.cfg.reduced?0:.03*Number(app.cfg.depth),...this.runs(this.eye,s,cut)})
   return s
  }
 }

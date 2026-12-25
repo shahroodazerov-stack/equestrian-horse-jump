@@ -74,7 +74,7 @@ export function trunkWave(phase:number,gaits:Gaits,loaded:number,astride:number,
 // What one horse adds to that by its own way of going (style-table.ts). high is how far the
 // core has the trunk above its middle height just now. A horse that jigs lands on every
 // single foot of the walk, four times a stride, and its head answers late.
-export function ownWave(phase:number,gaits:Gaits,on:number,high:number,{bounce,jig,tilt}:{bounce:number,jig:number,tilt:number}){
+export function ownWave(phase:number,gaits:Gaits,on:number,high:number,{bounce,jig,tilt,rock=1}:{bounce:number,jig:number,tilt:number,rock?:number}){
  const quick=on*gaits.walk*jig,four=4*phase
- return {height:on*(bounce-1)*(gaits.trot+gaits.canter)*high+quick*.011*cos(four-1.1),pitch:on*tilt+quick*.009*cos(four-2.2),neck:quick*.034*cos(four-.4)}
+ return {height:on*(bounce-1)*(gaits.trot+gaits.canter)*high+quick*.011*cos(four-1.1),pitch:on*tilt+quick*.009*cos(four-2.2)+on*gaits.canter*(rock-1)*.078*cos(phase-TIP+.45*gaits.gallop),neck:quick*.034*cos(four-.4)}
 }

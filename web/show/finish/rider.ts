@@ -1,0 +1,35 @@
+// The first picture after the finish: a long lens far down the ring has the rider from the
+// front, from his knees to his helmet, while the horse canters on under him. What he thinks
+// of his round is in his face and his shoulders. Pure geometry, tried on every course.
+import type {Course,P} from '../../../content/courses'
+import {free,open} from '../ground'
+import {beside} from '../opening/sights'
+import {step} from '../plan'
+import {sight} from '../replay/shots'
+import type {At} from '../replay/stock'
+const {sin,cos,hypot,min,abs,PI,atan}=Math
+export type Long={at:At,near:number}
+// Metres after the finish between which this lens has him: from .9 to 3.6 seconds.
+const span=[5,17] as const
+// How tall the picture is where he is, in metres, and where its middle lies.
+const tall=2.35,middle=1.93
+export function longLens(c:Course,path:readonly P[]):Long|undefined{
+ const at=(m:number)=>path[min(path.length-1,Math.round(m/step))],way=[0,.25,.5,.75,1].map(t=>at(span[0]+(span[1]-span[0])*t)),mid=way[2]
+ let best:Long|undefined,cost=1e9
+ for(const up of [1.6,2.4,3.6,5.2])for(const far of [20,25,16,31,38,13])for(let k=0;k<36;k++){
+  const a=k*PI/18,x=mid[0]+far*sin(a),v=mid[1]+far*cos(a);if(free(c,x,v)<.6)continue
+  const near=min(...path.slice(0,40).map(p=>hypot(p[0]-x,p[1]-v)));if(near<7)continue
+  // From the front, first straight and then a little from the side.
+  const seen=(i:number)=>{const p=way[i],q=way[i+1],d=hypot(x-p[0],v-p[1]);return ((q[0]-p[0])*(x-p[0])+(q[1]-p[1])*(v-p[1]))/hypot(q[0]-p[0],q[1]-p[1])/d}
+  const lens:At=[x,up,-v],first=seen(0),end=seen(3);if(first<.1||end<.1)continue
+  const price=.3*(up-1.6)+abs(far-20)*.02+1.5*abs(first-.75)+1.2*abs(end-.65)+1.9*beside(c,lens,[way[3][0],1.9,-way[3][1]])
+  if(price>=cost||way.some(p=>[1.1,2.5].some(h=>{const to:At=[p[0],h,-p[1]];return sight(c,lens,to)<.05||open(c,lens,to)<.2})))continue
+  cost=price;best={at:lens,near}
+ }
+ return best
+}
+// What it sees: where to look, how wide, and how far away he is. `s` is the horse as drawn.
+export function longPicture(l:Long,x:number,z:number,ground:number,slim:boolean){
+ const to:At=[x,middle+ground,z],away=hypot(x-l.at[0],to[1]-l.at[1],z-l.at[2])
+ return {at:l.at,to,away,fov:2*atan(tall*(slim?1.1:1)/2/away)*180/PI,open:.05}
+}
