@@ -238,6 +238,9 @@ ${r.c.land==='blossom'?`     for(int i=0;i<2;i++){vec2 g=(i==0?q:vec2(q.x*.8+q.y
      vec3 body=mix(shallow*.22,deep*.55,1.-exp(-depth*1.1));col=mix(body,col*web,through);slope_*=exp(-depth*.9);cavity=mix(cavity,1.,.5);shine=0.;}
     // Baked shade beyond the reach of the shadow map, and the dark of a wood.
     float dist=length(q-focus.xz);open_*=mix(1.,.12+.88*ch.b,smoothstep(${(far*.72).toFixed(1)},${far.toFixed(1)},dist));cavity*=mix(1.,.40,wood);
+    ${wild?.hang?`// The clouds that cross the mountains cross the plain below them too (the same patches as in wild-peaks.ts). Near the
+    // rider the sun stays out, for grass, horses and people there know nothing of clouds.
+    {float far_=smoothstep(75.,190.,dist);if(far_>.01){vec2 c=(at3.xz-clock*vec2(9.,5.))*.00135;c+=.35*vec2(noise(c*2.3+3.),noise(c*2.3+8.));open_*=1.-.58*far_*smoothstep(.50,.66,noise(c)*.68+noise(c*2.7+5.)*.32);}}`:''}
     diffuseColor.rgb=max(col,vec3(.004));sumN=slope_;
    }`)
    .replace('#include <roughnessmap_fragment>',`float roughnessFactor=mix(.95,${sandy?'.055':'mix(.34,.05,still_)'},shine);`)
