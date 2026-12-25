@@ -62,10 +62,11 @@ function leaner(g:T.BufferGeometry,part:number){
  own.setIndex(new T.BufferAttribute(few,1));own.boundingSphere=g.boundingSphere;own.boundingBox=g.boundingBox;own.userData={part:g.userData.part};lean.set(g,own)
  return own
 }
-function short(root:T.Object3D){
+// Of somebody who is seen close up the whole person stays as it is.
+function short(root:T.Object3D,close=false){
  const gone:T.Object3D[]=[]
  root.traverse(o=>{
-  if(!(o instanceof T.Mesh))return
+  if(!(o instanceof T.Mesh)||close&&o.name.startsWith('Rider '))return
   if(unseen.test(o.name)){gone.push(o);return}
   const part=share.find(([r])=>r.test(o.name))?.[1];if(part&&o instanceof T.SkinnedMesh&&o.geometry.index)o.geometry=leaner(o.geometry,part)
   // The eyes are balls of four thousand triangles.
@@ -77,11 +78,11 @@ function short(root:T.Object3D){
 }
 export const ready=()=>MeshoptSimplifier.ready
 export type Friend={actor:Actor,drop:()=>void}
-export function friend(sc:T.Scene,model:T.Object3D,course:Course,who:Placed,taken:readonly string[],light:T.Data3DTexture|undefined):Friend{
+export function friend(sc:T.Scene,model:T.Object3D,course:Course,who:Placed,taken:readonly string[],light:T.Data3DTexture|undefined,close=false):Friend{
  const look=looksOf(who,taken)
  // Drawn over a course of nobody, or it would wear the coat of the player's career.
  const actor=withDetail(true,()=>pair(model,look.mount,course.mode,true,{...course,entry:undefined},false,look)),root=actor.root
- separate(root);short(root);subject(root);soakPair(root);const undo=light&&receiveLight(root,light)
+ separate(root);short(root,close);subject(root);soakPair(root);const undo=light&&receiveLight(root,light)
  root.name='Placed '+who.place;sc.add(root)
  return {actor,drop(){
   sc.remove(root);undo?.()

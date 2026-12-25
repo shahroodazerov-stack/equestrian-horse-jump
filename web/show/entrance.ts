@@ -8,7 +8,8 @@
 // a light at the end and a hum behind a wall, it grows with every stride, and it opens round
 // them as they go through the gate. Then the long lens in the ring has them: he trots out of what
 // the place is known for, halts and greets the jury, see opening/greet.ts. In a jump-off he has
-// done that already, and the lens beside the gate sees them come. Whenever the same course is
+// done that already. There it begins with the face of whoever leads, see opening/rival.ts, and
+// the lens beside the gate sees them come. Whenever the same course is
 // ridden again it begins nearer to the gate.
 import {PerspectiveCamera} from 'three'
 import {app} from '../app/state'
@@ -22,8 +23,12 @@ import {twoRounds} from '../show'
 import {placeOf,smooth} from '../sound/place'
 import {stand} from './away'
 import {Greet} from './opening/greet'
+import {leader} from './opening/leader'
 import {mark} from './opening/mark'
+import {RivalShot,invite,lasts as looks,waits} from './opening/rival'
 import {RideIn,lasts,porch} from './ride-in'
+import {lookOf} from '../wardrobe'
+import {mountOf} from '../app/format'
 import {goes} from './scene'
 import {air} from './shot'
 const eye=new PerspectiveCamera(30,1,.04,1800)
@@ -45,7 +50,15 @@ const longer=14,faces=7.5
 // `bell` rings when he has saluted, for a picture that shows it. Without it the bell comes
 // with the start line.
 export const gate:{call?:()=>void,bell?:()=>void,word?:()=>number|undefined,waits:boolean}={waits:false}
-let calls=0
+let calls=0,foe:RivalShot|undefined
+// Whoever leads the jump-off is asked for as soon as the page before the ride is there, and
+// made while the ring is loaded. If the body has not come by then, the lane is as always.
+export const ask=()=>{if(!app.view.software&&walksOut()&&back()&&waits(app.course))invite(leader())}
+export function muster(){
+ leave();const c=app.course,q=app.opening&&(!app.view.software||trial.always)&&!flying()&&walksOut()&&back()&&seen!==c.id&&waits(c)?leader():undefined
+ if(q&&!invite(q))foe=new RivalShot(c,q,lookOf(c.entry?c.entry.mount:mountOf(c,app.horse)).horse.coat,app.run.rec.version)
+}
+function leave(){if(!foe)return;foe.drop();foe=undefined;app.view.actor.root.visible=true}
 const callIn=()=>{gate.waits=false;gate.call?.();gate.call=undefined}
 // How long the opening of this ride lasts, in milliseconds. A slow machine keeps the
 // still picture that it had: a trot at one picture a second is none.
@@ -56,19 +69,22 @@ export function welcome(){
  const c=app.course,r=app.run.rec
  way=undefined;greet=undefined;carry=0
  if(app.view.software&&!trial.always||c.mode!==0&&c.mode!==3||!c.circuit){callIn();return 3600}
- hurry=still=false;lane=walksOut();far=lane&&seen!==c.id?longer:0;seen=c.id
+ hurry=still=false;lane=walksOut();far=lane&&seen!==c.id&&!foe?longer:0;seen=c.id
  way=new RideIn(coreOf(r.version),c,app.horse,r.version,r.mount,far);lens=porch(c);inside=0;greeted=false
- const word=far?gate.word?.():undefined;gate.word=undefined;gate.waits=true;calls=word?(word+.8)*120:0;if(!word)callIn()
+ const word=far||foe?gate.word?.():undefined;gate.word=undefined;gate.waits=true;calls=word?(word+.8-(foe?looks:0))*120:0;if(!word)callIn()
  const spot=lane&&!back()?mark(c):undefined;if(spot)greet=new Greet(c,app.horse,r.version,spot,r.mount)
- if(lane)air('alone')
- return ((greet?4.6+greet.lasts:lasts+(lane?1.3:0))+far/3.1)*1000
+ if(lane)air('alone');foe?.plate(true)
+ return ((foe?looks:0)+(greet?4.6+greet.lasts:lasts+(lane?1.3:0))+far/3.1)*1000
 }
 // One picture of it. Nothing for a course on which nobody rides in.
 export function entrance(dt:number):{s:Float32Array,run:Run,salute?:number}|undefined{
  if(flying())return flightFrame(dt)
  if(!way)return
  if(greet&&!lane)return bow(greet,dt)
- const w=way;carry+=Math.min(dt,.1)*120+trial.skip
+ const w=way
+ if(foe&&foe.time<looks){goes('lane',0);app.view.actor.root.visible=false;return {s:foe.close(Math.min(dt,.1)+trial.skip/120),run:w.run}}
+ if(foe){app.view.actor.root.visible=true;foe.plate(false)}
+ carry+=Math.min(dt,.1)*120+trial.skip
  for(;carry>=1;carry--)w.tick(e=>{
   if(e.type!==1)return
   const s=w.sample(1),tick=app.run.s[0]
@@ -76,12 +92,13 @@ export function entrance(dt:number):{s:Float32Array,run:Run,salute?:number}|unde
   app.audio.play({...e,tick},app.course,s,app.horse)
  })
  if(gate.waits&&w.ticks>=calls)callIn()
- const s=w.sample(carry),open=smooth(from-far*.6,mouth,s[2])
+ const s=w.sample(carry);foe?.stand(Math.min(dt,.1)+trial.skip/120,s)
+ const open=smooth(from-far*.6,mouth,s[2])
  if(lane)app.audio.door(open)
  if(!greeted&&s[2]>mouth-1.5){greeted=true;app.audio.greet(app.course,stand.home,Math.round(app.course.limit*7)+app.horse)}
  goes(greeted?greet?'enters':'named':'lane',w.ticks/120)
  if(lane&&s[2]<cut&&!hurry){if(far&&s[2]<from-far+faces)before(s);else behind(s,open);return {s,run:w.run}}
- if(lane){lane=false;inside=w.ticks;app.audio.door(1);app.view.reset();if(greet){if(gate.waits)callIn();return bow(greet,dt)}air('name')}
+ if(lane){leave();lane=false;inside=w.ticks;app.audio.door(1);app.view.reset();if(greet){if(gate.waits)callIn();return bow(greet,dt)}air('name')}
  const to:At=[s[1]+.35*Math.sin(s[3]),1.38,-s[2]-.35*Math.cos(s[3])],away=Math.hypot(to[0]-lens[0],to[1]-lens[1],to[2]-lens[2])
  // Wide while the gate opens, and never so near that the picture loses his head.
  const t=Math.min(1,(w.ticks-inside)/120/(inside?3.6:lasts)),half=2.35-.55*t*t*(3-2*t),slim=innerWidth<innerHeight?.8:1
@@ -115,13 +132,14 @@ function behind(s:Float32Array,open:number){
 // Whoever has seen it before goes on with the key that began it: out of the lane into the
 // ring, and out of the ring into the saddle.
 const skip=()=>{
+ if(foe&&foe.time<looks){if(foe.time>.25)foe.time=looks;return}
  if(!way||!app.opening||way.ticks<30)return
  if(greet&&lane)hurry=true;else app.openUntil=1
 }
 addEventListener('keydown',e=>{if(!e.repeat&&(e.code==='Enter'||e.code==='Space'))skip()})
 addEventListener('pointerdown',skip)
 export function entered(){
- app.audio.door(1);air('');goes(undefined);if(gate.waits)callIn()
+ leave();app.audio.door(1);air('');goes(undefined);if(gate.waits)callIn()
  // Not when somebody leaves for another page: then it comes with the start line.
  if(!app.opening)gate.bell?.();gate.bell=undefined
  if(landed())return
