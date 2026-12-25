@@ -33,10 +33,7 @@ function round(c:Course,skill:keyof typeof skills,lets=Infinity,listens=false,fr
  return {shown:shown/60,first,back:-1,status:run.s[29]}
 }
 const rings=coursesAt(1).slice(0,3)
-// Two stops across the country are the end, also for a decent rider: one of the nine may be out.
-const out:string[]=[]
-for(const c of [...rings,...trails.slice(0,3)])for(const skill of ['near','good','keyboard'] as const){const q=round(c,skill);if(q.status!==1)out.push(`${c.id} ${skill} ${q.status}`);assert.ok(q.shown<1,`${c.id}: ${skill} rides the course and is sent about for ${q.shown} s`)}
-assert.ok(out.length<2,'not home: '+out.join(', '))
+for(const c of [...rings,...trails.slice(0,3)])for(const skill of ['near','good','keyboard'] as const){const q=round(c,skill);assert.equal(q.status,1,c.id);assert.ok(q.shown<1,`${c.id}: ${skill} rides the course and is sent about for ${q.shown} s`)}
 // Who has never steered is told sooner. With a fence passed at any distance most find back.
 for(const [fresh,least] of [[true,52],[false,42]] as const){
  let back=0;const lost:string[]=[]
