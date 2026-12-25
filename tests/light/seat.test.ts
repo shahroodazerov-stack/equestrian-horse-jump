@@ -107,6 +107,7 @@ for(const comfort of [false,true]){
  for(let i=0;i<240;i++){const q=s.slice();q[0]=i;side.push(sit(new T.Vector3(.1,2.4,.5*Math.min(1,i/40)),{s:q,turn:0,gaze:0,near:0,down:9,arc:-1,shake:0,speed:1,comfort,cut:!i}).side)}
  const step=Math.max(...side.slice(2).map((v,i)=>Math.abs(v-2*side[i+1]+side[i])));assert(side[100]>(comfort?.42:.48)&&side[239]>.49&&step<.0008,'he sits on the horse in a turn: '+side[100].toFixed(2)+' '+step.toFixed(5))
 }
-// The edge of the fleece came and went in every stride. It is left out of his own picture with helmet and trunk, and only there.
-const fleece=actor.root.getObjectByName('Tack fleece')!;headless(actor.rider,true);assert(!fleece.visible);headless(actor.rider,false);assert(fleece.visible)
+// The fleece ends under the head of the saddle and stays in his own picture. The single hairs of the net and the knot do
+// not: the lens is behind the head, and they hung before the neck of the horse like a grey glass.
+const fleece=actor.root.getObjectByName('Tack fleece')!,hairs=actor.rider.getObjectByName('Rider single hairs');headless(actor.rider,true);assert(fleece.visible);if(hairs)assert(!hairs.visible,'no hair hangs before his eyes');headless(actor.rider,false);assert(fleece.visible);if(hairs)assert(hairs.visible)
 console.log('seat: ok')
