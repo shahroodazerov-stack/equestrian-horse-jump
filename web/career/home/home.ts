@@ -18,6 +18,7 @@ import {duelEnd,homeMet,rematchEnd,lineEnd,lineKnown,ridden,strip} from '../page
 import {comes,goes,prepare,prepareRound,type Guest} from './guest'
 import {jobOf,type Rematch,type Went} from './rematch'
 import {atHomeWith,knownLine,type Duel,type Entry,type Outcome,type Try,type Waits} from './weeks'
+import {feels,stays} from './feels'
 import {greeting,parting} from './voice'
 import './plate'
 import './home.css'
@@ -73,7 +74,10 @@ export function atHome(u:Uses){
   finished(r:Ride):boolean{
    if(!now||now.out)return false
    if(now.k==='rematch')now.out=u.desk().rematched(now.r,r.result)
-   else if(now.k==='guest')now.out=u.desk().dueled(now.d,{faults:now.g.faults,time:now.g.time},r.result);else now.out=u.desk().lined(now.w,r.events).list
+   else if(now.k==='guest'){
+    // Somebody whom you know gets off afterwards, and says what stands on the page.
+    const {d,g}=now,o=now.out=u.desk().dueled(d,{faults:g.faults,time:g.time},r.result),f=feels(u.memory(),d,o,parting(u.memory(),d,o));if(f)stays.now={f,who:g.who,taken:g.taken,o,d}
+   }else now.out=u.desk().lined(now.w,r.events).list
    return true
   },
   // `onto` is the way back to the show, for the page after a rematch.

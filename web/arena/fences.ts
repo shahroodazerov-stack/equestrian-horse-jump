@@ -19,7 +19,7 @@ import {upright,type Tones} from './fence-posts'
 import type {Span} from './fence-rock'
 import {fills} from './fences-fill'
 import type {Job} from './fences-parts'
-import {byNumber} from './fences-paris'
+import {bridge,byNumber,kiosk,lamppost,metro} from './fences-paris'
 import {plain,low as lowWall} from './fences-plain'
 import {artwork,hasArt} from './fences-paint'
 import {identity} from './identity'
@@ -62,7 +62,7 @@ const lay=(to:T.Object3D,site:number,k:Craft,l:Leaves,low:boolean,wing?:{x:numbe
  if(l.idx.length){to.updateWorldMatrix(true,false);const lot=ringLot(to);if(lot)lot.leaves.take(l,to.matrixWorld);else{const m=l.build();to.add(m);out.push(m)}}
  return out
 }
-const job=(site:number,low:boolean,seed:number,w:number,H:number,F:number):Job=>{const k=new Craft(low,seed),l=new Leaves(low,seed);return {k,l,H,F,w,site,p:identity(site).paint,r:k.r}}
+const job=(site:number,low:boolean,seed:number,w:number,H:number,F:number):Job=>{const k=new Craft(low,seed,site===5&&!low?.74:undefined),l=new Leaves(low,seed);return {k,l,H,F,w,site,p:identity(site).paint,r:k.r}}
 const wings=[...wingsA,...wingsB]
 // Wings with broad shoulders stand this much lower, or the flag would have
 // stone behind it instead of sky.
@@ -74,6 +74,7 @@ type Sketch={k:Craft,l:Leaves}
 function drawWing(d:Design,side:number,w:number,height:number,low:boolean):Sketch{
  const {site,wing}=d,S=wing==='S',seed=d.make*3+(side>0?1:0)+(d.part??0)*5,j=job(site,low,site*3+side+2+(S?0:d.make*7),w,height-(S?stoop[site]??0:0),0),mir=side<0
  const made=()=>{
+  if(site===5){const own=S?metro:({f:bridge,l:kiosk,n:(q:Job,m:boolean)=>lamppost(q,m,d.part===2)} as Partial<Record<string,(q:Job,m:boolean)=>void>>)[wing];if(own){own(j,mir);return}}
   if(S){wings[site](j);return}
   if(wing==='o'||wing==='v'){(wing==='o'?plain:lowWall)(j,fills[site]);return}
   if(wing>='1'&&wing<='5'){byNumber[Number(wing)-1](j,mir,seed);return}

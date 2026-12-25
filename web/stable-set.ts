@@ -112,7 +112,7 @@ export type Set=Awaited<ReturnType<typeof stableSet>>
 export async function stableSet(r:T.WebGLRenderer,models:{full:T.Object3D,light?:T.Object3D},still:Float32Array,quality:{low:boolean,rich:boolean,software:boolean}){
  const {low,rich,software}=quality
  const map=await photograph(Math.min(r.capabilities.maxTextureSize,low?4096:6144))
- const unpane=windowShade(low);shareDiffuse();shareSun()
+ let unpane=windowShade(low);shareDiffuse();shareSun()
  const world=new T.Scene(),camera=new T.PerspectiveCamera(31,1,.05,60),tripod=new T.Vector3(0,eye0,0)
  const picture=broadcast(r,rich,low,!(software&&low))
  // The photograph lights the pair. The windows are so bright that they are
@@ -295,6 +295,8 @@ export async function stableSet(r:T.WebGLRenderer,models:{full:T.Object3D,light?
   },
   // Still on the way to where it was sent, or the pair has just changed.
   get moving(){return retired.length>0||keys.some(k=>Math.abs(now[k]-goal[k])>.0015)},
+  // While an arena is made ready beside it the light through its windows is out of the shared shaders.
+  sleep(){unpane()},wake(){unpane();unpane=windowShade(low)},
   // Compile everything the picture needs before it is shown.
   async ready(){
    aim(0,innerWidth/innerHeight);camera.updateProjectionMatrix()

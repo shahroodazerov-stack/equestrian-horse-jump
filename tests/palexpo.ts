@@ -1,20 +1,23 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {banks,bridgeAt,lightLevel,luminaires,suspended} from '../web/palexpo'
+import {banks,bridgeAt,hung,lightLevel,luminaires,suspended} from '../web/palexpo'
 import {V,withDetail} from '../web/mesh'
 
+// Of the 105 places of the grid the banks over the ring are hung: three rows of fourteen.
+const hang=Array.from({length:21*banks.length},(_,i)=>i).filter(hung)
+assert.equal(hang.length,42)
 for(const low of [false,true])withDetail(low,()=>{
  const sc=new T.Scene(),lamps=new T.Group(),ceiling=new T.Group()
  sc.add(ceiling,lamps)
  suspended(ceiling);luminaires(sc,lamps)
  const grid=lamps.children[0] as T.Mesh<T.BufferGeometry,T.MeshBasicMaterial>
  const {position:p,normal:n}=grid.geometry.attributes
- assert.equal(p.count,105*5*4)
+ assert.equal(p.count,hang.length*5*4)
  for(let i=0;i<p.count;i++)assert(n.getY(i)<-.999)
  const halo=sc.getObjectByName('Lamp diffusion') as T.Mesh
  const flood=halo.geometry.attributes.color,emit=grid.geometry.attributes.color
- assert.equal(flood.count,4*105)
- for(let i=0;i<105;i++)assert.equal(flood.getZ(i*4),emit.getZ(i*20+8))
+ assert.equal(flood.count,4*hang.length)
+ for(let i=0;i<hang.length;i++)assert.equal(flood.getZ(i*4),emit.getZ(i*20+8))
  const map=grid.material.map!
  assert(map.generateMipmaps&&map.colorSpace===T.SRGBColorSpace)
  const central=ceiling.children.find(o=>o.position.x===0&&o.position.z===0) as T.Mesh
@@ -33,7 +36,7 @@ for(const low of [false,true])withDetail(low,()=>{
  const visible=[0,0,0,0,0]
  let tests=0
  for(let k=0;k<5;k++){
-  const p0=4*(10*banks.length*5+2*5+k)
+  const p0=4*(hang.indexOf(10*banks.length+2)*5+k)
   for(let i=0;i<12;i++)for(let j=0;j<6;j++){
    const x=p.getX(p0)+(p.getX(p0+1)-p.getX(p0))*(i+.5)/12
    const z=p.getZ(p0)+(p.getZ(p0+3)-p.getZ(p0))*(j+.5)/6
@@ -50,7 +53,7 @@ for(const low of [false,true])withDetail(low,()=>{
  assert(visible[3]>=105&&visible[4]>=240)
  assert(visible[1]>visible[3]&&visible[2]>visible[4])
  console.log({low,visible,tests,min,triangles:central.geometry.index!.count/3})
- assert.equal(ceiling.children.filter(o=>(o as T.Mesh).geometry===central.geometry).length,21*banks.length)
- assert.equal(grid.geometry.index!.count/3,1050)
- assert(Math.abs(p.getZ(0)-bridgeAt(-10)+.657)<.00001)
+ assert.equal(ceiling.children.filter(o=>(o as T.Mesh).geometry===central.geometry).length,hang.length)
+ assert.equal(grid.geometry.index!.count/3,hang.length*10)
+ assert(Math.abs(p.getZ(0)-bridgeAt(Math.floor(hang[0]/banks.length)-10)+.657)<.00001)
 })

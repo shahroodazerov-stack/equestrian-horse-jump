@@ -35,6 +35,7 @@ export async function stage(r:T.WebGLRenderer,models:Models,still:Float32Array,q
   remove(h:Loose){world.remove(h.root);for(const list of [horses,far]){const i=list.indexOf(h);if(i>=0)list.splice(i,1)}gone.push(h)},
   // A pair with its rider that somebody has built for a film in here.
   release:barn.release,
+  sleep:barn.sleep,wake:barn.wake,
   // Compile everything before it is shown.
   ready:()=>barn.ready(),
   // Four feet and a belly take the light of the windows off the floor.

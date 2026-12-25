@@ -40,6 +40,8 @@ for(const who of [0,1,2]){
  const over_=(aid:Aid,t:number)=>{const run=aided(aid);poseOf(actor,run,begins(run,aid)+t);return read(actor)}
  const good=over_('good',45),behind=over_('behind',45),push=over_('early',0),first=over_('good',0),down=over_('neck',90),well=over_('good',90)
  hold(of('trunk over the fence, ridden right'),good.trunk,42,66);hold(of('trunk over the fence, left behind'),behind.trunk,-25,8);hold(of('arms of one left behind'),behind.arm[0],.78,1);hold(of('his feet in front of those of a good one'),behind.foot-good.foot,110,300)
+ // His hands go up the mane with the forehand. Bent sharply the fists stood under his chin until the top of the jump.
+ for(const at of [20,30,45])hold(of(`his arms ${at} ticks after the push, ridden right`),Math.min(...over_('good',at).arm),.70,.93)
  hold(of('trunk at the push, too early, against right'),push.trunk-first.trunk,32,75);hold(of('the feet of one who goes too early'),push.foot-first.foot,-260,-90)
  hold(of('trunk at the landing, on the neck, against right'),down.trunk-well.trunk,22,65)
  // Whoever answers the push a sixth of a second later rides well, and must not look left behind.
