@@ -26,6 +26,7 @@ import {longPicture,type Long} from './finish/rider'
 import {panning} from './pan'
 import {through} from './replay/film'
 import {carriage} from '../view/tv'
+import {puffOf} from '../horse/reactions'
 import type {At} from './replay/stock'
 import {RideOut,seconds,type Tripod} from './way-out'
 import './away.css'
@@ -98,7 +99,7 @@ onScreen('away',{open:()=>goOn(),frame(now,dt){
   })
   app.audio.impacts.step(app.course,s,run.rails);besides(run)
  }
- app.audio.flush(s[0],app.course);app.ghost?.flush(app.audio,s,s[0])
+ app.audio.impacts.blows(s,puffOf(app.view.actor));app.audio.flush(s[0],app.course);app.ghost?.flush(app.audio,s,s[0])
  if(out.at>=cuts.end&&!again.coming()){stop();return}
  if(!canDraw())return
  discardDraw()
