@@ -14,7 +14,8 @@ import {Happens as H} from '../../content/ride-events'
 const {pair}=await import('../../web/pair'),{loadRider}=await import('../../web/rider'),{lookOf}=await import('../../web/wardrobe')
 const names=['Elena','Marcus','Marta','Halvard','Luana','Valentin'],who_=process.env.WHO?[+process.env.WHO]:[0,1,2,3,4,5],wrong:string[]=[];await Promise.all(who_.map(loadRider))
 const hold=(what:string,v:number,lo:number,hi:number)=>{if(!(v>=lo&&v<=hi))wrong.push(`${what} is ${v.toFixed(1)}, wanted ${lo} to ${hi}`)}
-const run=ridden({rider:'good'}),low=await mare(true),last=run.rec.events.filter(e=>e.type===H.Landing).at(-1)!.tick
+// One ride for good, on the riding it was measured on, as in light-seat.test.ts.
+const run=ridden({rider:'good',version:32}),low=await mare(true),last=run.rec.events.filter(e=>e.type===H.Landing).at(-1)!.tick
 for(const who of who_){
  const still=await stage(true,who,0,true),moving=pair(low,0,0,true,run.course,false,{...lookOf(0),who})
  // The cup is in his hands before it begins and after it ends: tests/show/honour-cup.test.ts.
