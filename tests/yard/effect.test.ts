@@ -38,7 +38,11 @@ assert.ok(mean(sets.trust.map(q=>q.a.m.care))>mean(base.map(q=>q.a.m.care))+10,'
 assert.ok(mean(Object.values(sets).map(rails))<rails(base)+.8,'Nothing here decides a class by itself')
 // --- The line under it ----------------------------------------------------------------------
 assert.ok(base.every(q=>!q.line),'Nothing was done, nothing is said')
-assert.ok(sets.oats.filter(q=>q.line).length>=6);assert.ok(sets.none.filter(q=>q.line).length>=4)
+assert.ok(sets.oats.filter(q=>q.line).length>=6)
+// A hungry horse tires on the long way. Over the courses of 480 m or so that some venues have drawn for themselves
+// he comes home before three fences have shown it, and then nothing is said.
+const long=sets.none.filter(q=>q.a.c.len>540);assert.ok(long.length>=5&&long.filter(q=>q.line).length>=long.length/2)
+assert.ok(sets.none.every(q=>!q.line||q.a.q.fences.filter(f=>f.jump&&f.tank<.5).length>2))
 for(const q of [...sets.oats,...sets.none,...sets.leg,...sets.trust]){
  if(!q.line)continue
  assert.doesNotMatch(q.line,/undefined|NaN|\{/);assert.ok(q.line.length<70,q.line)

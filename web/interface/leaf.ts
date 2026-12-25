@@ -2,9 +2,9 @@
 // the few numbers beneath it are those of the line on which the board lies. No paper
 // and no plan of a course: the picture says where it is, the numbers how long.
 import {counted,say,tr} from '../../content/text'
-import {intro,schooling,xc,type Course} from '../../content/courses'
+import {intro,schooling,type Course} from '../../content/courses'
 import {test} from '../../content/tests'
-import {linked,sectors} from '../../content/field'
+import {parts,wholeOf} from '../../content/stretch'
 import {lessons} from '../../content/lessons'
 import {create,disciplines,practice,programs} from '../competition'
 import {personal} from '../field'
@@ -46,7 +46,7 @@ function ridden(r:Ride):Told{
 }
 // Lines without a course of their own, by the page and what they do.
 const alone:Record<string,()=>Told>={
- field:()=>({says:tr`35 fences in ten sectors.`,facts:facts(xc).slice(0,2),picture:'country'}),
+ field:()=>({says:tr`Ten questions from the eight courses.`,picture:pictureOf(parts[3])}),
  first:()=>({says:tr`Reins, walk, canter and one jump.`,picture:'0'}),
  level:()=>({says:word(strength())+'.',facts:[[tr`Strength`,String(strength())]],picture:'1'}),
  recovery:()=>({says:'',picture:'country'}),push:()=>({says:'',picture:'country'}),orion:()=>({says:'',picture:'country'}),extension:()=>({says:'',picture:'night'}),salutestudy:()=>({says:'',picture:'dressage'})
@@ -58,7 +58,7 @@ function toldOf(page:string,act:string):Told|undefined{
  if(act==='resume'||act==='standings'){const i=programs.findIndex(p=>p.id===app.disk.session?.id);return i<0?undefined:programme(i)}
  if(name==='lesson')return course(lessons[n])
  if(name==='school')return course([intro,...practice][n])
- if(name==='region')return {...course(linked[n]),says:tr`Fences ${sectors[n].a} to ${sectors[n].b}.`}
+ if(name==='region'){const c=parts[n],nums=c.g.filter(g=>g.k).map(g=>g.num);return {...course(c),says:tr`${wholeOf(c).name}, fences ${nums[0]} to ${nums.at(-1)!}.`}}
  if(name==='less')return {...course(schooling),says:stepSays(n),picture:'../home-wide'}
  if(name==='watch')return app.disk.rides[n]&&ridden(app.disk.rides[n])
  return alone[act]?.()??(page==='archive'?{says:'',picture:'0'}:undefined)

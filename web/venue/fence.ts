@@ -28,6 +28,7 @@ import {lagoon} from '../island'
 import {hoistFlag} from '../jump-flags'
 import {laurel} from '../laurel'
 import {timePost} from '../line-post'
+import {postPlace} from './line-place'
 import {colour as meanderColour} from '../meander'
 import {bake,box,clip,group,mesh,rod,V} from '../mesh'
 import {poolside,surface} from '../open-water'
@@ -57,7 +58,10 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
  const home=c.home&&k!==2?homeFence(local,c,g,i,low,homeMaterial(low),enamel??railFinish(0)):undefined
  if(home){parts.push(...home.parts);order.push(...home.order)}
  else for(let side of [-1,1]){
-  let x=(w+.14)*side,y=design==='aqueduct'?h+.095:k?Math.max(1.55,h+.44):2.08
+  const place=k||c.mode===2?undefined:postPlace(c,g,side)
+  // The track runs over this end of the line: a white mark on the ground is all that lies there.
+  if(!k&&c.mode!==2&&!place){rod(p,white,V((w+.14)*side,0,0),V((w+.14)*side,.014,0),.11,.11,20);continue}
+  let x=place?place.at*side:(w+.14)*side,y=design==='aqueduct'?h+.095:k?Math.max(1.55,h+.44):2.08
   if(k!==2&&(c.mode!==2||!k)&&(c.mode===2||apart.includes(stops[site].scene)||!flagPost(local,site,x,y+.29,0,low)))rod(p,white,V(x,0,0),V(x,y+.29,0),.032)
   if(c.mode!==2){if(k<3)for(const z of k===2?[.02,-g.l]:[0])hoistFlag(p,k===2?side*(w+.17):x,k===2?1.93:y+.282,z,side)}
   else if(!k)marker(p,x,y,side)
@@ -72,8 +76,8 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
   }
   if(!k){
    // The sign of the place stands outside the cell and its cable, off every line.
-   const far=side*(w+1.75),u=g.p[0]+far*g.d[1],t=g.p[1]-far*g.d[0],signed=!!c.circuit&&c.mode!==2&&Math.abs(u)<43.4&&Math.abs(t)<58.4&&!c.route.some(q=>Math.hypot(u-q[0],t-q[1])<2.8)&&lineSign(local,site,far,side,!!g.num,low)
-   timePost(local,p,x,side,!!g.num,c.circuit?stops[c.circuit.site].trim:navy,!signed)
+   const far=x+side*1.61,u=g.p[0]+far*g.d[1],t=g.p[1]-far*g.d[0],signed=!!c.circuit&&c.mode!==2&&Math.abs(u)<43.4&&Math.abs(t)<58.4&&!c.route.some(q=>Math.hypot(u-q[0],t-q[1])<2.8)&&lineSign(local,site,far,side,!!g.num,low)
+   timePost(local,p,x,side,!!g.num,c.circuit?stops[c.circuit.site].trim:navy,!signed&&place?.board!==false)
    continue
   }
   if(k!==1){
