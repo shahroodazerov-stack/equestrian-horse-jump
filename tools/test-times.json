@@ -42,7 +42,7 @@
  "tsx tests/horse/muscles.test.ts": 40,
  "tsx tests/hock.ts": 39,
  "tsx tests/arenas/forecourt.test.ts": 39,
- "tsx tests/career/arrival.test.ts": 39,
+ "tsx tests/career/arrival.test.ts": 120,
  "tsx tests/show/commentary.test.ts": 37,
  "tsx tests/interface/first-class.test.ts": 37,
  "tsx tests/horse/smooth.test.ts": 36,
