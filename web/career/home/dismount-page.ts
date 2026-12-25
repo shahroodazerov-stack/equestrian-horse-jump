@@ -10,7 +10,7 @@ import {career} from '../../app/pages/career'
 import {canDraw,discardDraw} from '../../app/preview'
 import {onScreen} from '../../app/screens'
 import {app} from '../../app/state'
-import {puffOf} from '../../horse/reactions'
+import {heaveOf,puffOf} from '../../horse/reactions'
 import {rider,timeOf} from '../../interface/names'
 import {fetching} from '../../show/honour/company'
 import {firstView} from '../../present'
@@ -72,7 +72,7 @@ onScreen('guest',{open:go,back(){end();return true},frame(_,dt){
  }
  if(held)return
  const {stage}=w,step=Math.min(dt,.1);stage.step(step)
- app.audio.impacts.listen(app.view.listener());app.audio.impacts.blows(stage.horse,puffOf(stage.actor as Parameters<typeof puffOf>[0]))
+ app.audio.impacts.listen(app.view.listener());app.audio.impacts.blows(stage.horse,puffOf(stage.actor as Parameters<typeof puffOf>[0]),heaveOf(stage.actor as Parameters<typeof puffOf>[0]))
  app.audio.flush(stage.horse[0],app.course);app.audio.loop(false,stage.horse,false,app.course)
  if(stage.at>=stage.seconds){end();return}
  follow(w);if(!canDraw())return

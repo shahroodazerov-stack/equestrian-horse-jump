@@ -13,6 +13,7 @@ import {gaps} from '../../app/loop'
 import {canDraw,discardDraw} from '../../app/preview'
 import {onScreen,screenOf} from '../../app/screens'
 import {app,canvas} from '../../app/state'
+import {dayAt} from './today'
 import {land,take} from '../../focus'
 import {firstView} from '../../present'
 import {announce,legend,ui} from '../../ui'
@@ -178,7 +179,7 @@ onScreen('lane',{open:()=>open(),frame(t,dt){
    if(play.state.phase==='lane'&&!play.state.done&&last&&play.state.t>.4){last=undefined;const e=ui.querySelector<HTMLElement>('.lane .over');if(e)e.hidden=true}
    ui.querySelector('[data-send]')?.classList.toggle('held',down);const v=play.state.phase==='lane'&&!play.state.done?s!.going.v.toFixed(1):(s!.tries.at(-1)?.pace??s!.going.v).toFixed(1);if(v!==shown){shown=v;put('[data-pace]',v)}fresh()
   }
-  was=down;play.tick(dt,innerWidth,innerHeight,app.cfg.reduced);hear?.bed('wind',.5)
+  was=down;play.tick(dt,innerWidth,innerHeight,app.cfg.reduced);hear?.air('school',dayAt(16.6),.5)
  }else if(!app.pendingDraw){play.tick(1e-3,innerWidth,innerHeight,app.cfg.reduced);play.draw();app.pendingDraw=firstView(app.view.r);return}
  if(!showing){if(!canDraw())return;discardDraw();showing=true;canvas.classList.remove('away');app.lastView=0}
  if(t-app.lastView<(software?40:gaps[app.cfg.fps]-1.5)||!canDraw())return

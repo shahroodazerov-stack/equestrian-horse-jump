@@ -19,4 +19,8 @@ const at=(place:string,preset:string,ms:number,cpu:number):Cell=>({...cell(Array
 const words=plain({...m,auto:'Cinematic'},[at('Paris, Grand Prix','Cinematic',50,8),at('Rome, x','Cinematic',16,8),at('Paris, Grand Prix','Balanced',16,8),at('Paris, Grand Prix','Performance',45,40)]).join('\n')
 assert(/Cinematic is too slow or uneven in 1 of 2 places: Paris\. The graphics card/.test(words)&&/Balanced runs well everywhere\./.test(words)&&/Performance .* The processor/.test(words)&&/Auto chooses Cinematic .* Balanced would be right/.test(words))
 assert.equal(plain({...m,software:true},[even]).length,0)
+// Where the card tells its time, that decides: 50 ms with 8 of script and 12 on the card is neither, but the card is longer.
+const told=(cpu:number,card:number)=>plain(m,[{...at('Rome, x','Cinematic',50,cpu),card}]).join(' ')
+assert(/The processor/.test(told(20,12))&&/The graphics card is/.test(told(8,45)))
+const full=summary(m,[{...even,card:7.25,steps:[['screen',.2],['1498 × 842',6.1]]}],[],false).text;assert(/Card ms/.test(full)&&/7\.[23]/.test(full)&&/1498 × 842 6\.10, screen 0\.20/.test(full))
 console.log('Speed report: figures, verdicts and data agree')

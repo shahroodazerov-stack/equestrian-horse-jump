@@ -19,7 +19,8 @@ export const scenes:Scene[]=[
  {id:'dream',who:'hanneke',where:['morning','arrive'],often:'once',weight:100,
   // After the first rounds and not before them: first you ride, then somebody asks
   // what for. Whoever has ridden for weeks without an answer isn't asked any more.
-  find:(m,o)=>m.dream||!rounds(m).length||rounds(m).length>12?undefined:{facts:all(m,'trade').slice(0,1),h:first(m,o)},
+  // After the second show: by then one has seen the others ride and knows who Halvard is.
+  find:(m,o)=>{const shows=new Set(rounds(m).map(r=>r.at)).size;return m.dream||shows<2||shows>6?undefined:{facts:all(m,'trade').slice(0,1),h:first(m,o)}},
   effects:(m,o)=>{const s=seasonOf(o.at),to='hanneke' as const;return [
    [{k:'dream',dream:'aachen'},{k:'vow',to,what:'aachen',until:stamp(s+2,27),place:'aachen'}],
    [{k:'dream',dream:'own'},{k:'vow',to,what:'own',until:stamp(s+5,49)}],
@@ -108,6 +109,22 @@ export const scenes:Scene[]=[
    // Beaten, but on a young horse at a small show.
    if(low.length)return easy.length?{facts:easy.slice(-4).map(q=>q.fact),h:first(m,o),num:{ahead:easy.length,met:low.length},only:[7]}:undefined
    return his.length?{facts:[s,...his.slice(-2)],h:first(m,o),only:[5]}:undefined
+  }},
+ // The class that can make it true. She has not forgotten what you said, and says it once.
+ {id:'theday',who:'hanneke',where:['walk','gate'],often:'season',weight:97,
+  find:(m,o)=>{
+   const v=m.dream&&vows(m,'hanneke',m.dream).at(-1),s=[...said(m,'dream'),...said(m,'dreamnext')].filter(q=>q.at===v?.at)[0],h=o.h??first(m,o),c=o.cls;if(!v||!s||settled(m,v)||!o.show||!c||c.stage||h===undefined)return
+   if(v.what==='aachen')return o.show.place==='aachen'&&o.show.level===5?{facts:[s,v],h,only:[0]}:undefined
+   if(v.what==='own'){const r=rounds(m,{h})[0];return r&&r.tall<=130&&c.tall>=150&&!['ride','combined'].includes(c.cls)?{facts:[s,v,r],h,tall:r.tall,only:[1]}:undefined}
+   if(v.what==='best'){const n=score(earnest(m,Math.max(v.at,seasonOf(o.at)*52)));return n.you===2&&n.they<3&&o.show.level>1&&(o.with??o.here)?.includes('halvard')?{facts:earnest(m).slice(-2).map(q=>q.fact),h,only:[2]}:undefined}
+   if(v.what==='win')return o.show.place==='aachen'&&o.show.level===5&&c.cls==='grandprix'?{facts:[s,v],h,only:[3]}:undefined
+   return v.what==='medal'&&c.cls==='championship'?{facts:[s,v],h,only:[4]}:undefined
+  }},
+ // And after it. The film of the way there comes on the evening, see web/career/way.
+ {id:'cametrue',who:'hanneke',where:['after','evening'],often:'season',weight:99,
+  find:(m,o)=>{
+   const v=vows(m,'hanneke').filter(v=>{const e=settled(m,v);return e?.k==='kept'&&e.at===o.at&&['aachen','own','best','win','medal'].includes(v.what)}).at(-1);if(!v)return
+   const e=settled(m,v)!;return {facts:[v,e],h:o.h??first(m,o),only:[['aachen','own','best','win','medal'].indexOf(v.what)]}
   }},
  // What you rode for is done, or its time is over. Then there is something bigger to want,
  // and she asks for it at home, where an answer can be given.

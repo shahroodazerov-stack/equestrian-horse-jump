@@ -85,6 +85,9 @@ export function layers(h:Hit,takes:Takes):Layer[]{
    const good=h.good??0,thud:Layer={group:'thud',take:takes.pick('thud',at+under,10),level:-14-3*(1-good),rate:(1.3-.45*good)*(.96+.08*near(at)),after:0,cut:2600-1900*good}
    return good>.5?[thud,{group:'heave',take:takes.pick('heave',at+under,8),level:-16.5,rate:.86,after:.02,cut:1300}]:[thud,creak(-9,1.35,5200,.01)]
   }
+  // The rider himself: a tongue, and a flat hand on the neck.
+  if(h.how==='cluck')return [{group:'cluck',take:takes.pick('cluck',at,6),level:0,rate:.97+.06*near(at+3),after:h.late??0}]
+  if(h.how==='pat')return [{group:'pat',take:takes.pick('pat',at+under,8),level:0,rate:.94+.10*near(at+4),after:0}]
   // He throws his head up against the hand: the bit and all its rings.
   if(h.how==='caught')return [{group:'ring',take:takes.pick('ring',at+under,14),level:-3,rate:.9+.08*near(at+4),after:0},creak(-6,1.3,5200,.012)]
   // The rider comes down in the saddle.
