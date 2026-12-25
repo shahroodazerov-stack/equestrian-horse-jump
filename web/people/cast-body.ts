@@ -61,17 +61,17 @@ const sewn=`
   vec3 low=normalize(vec3(0.,-.70,-side*.72));float under=dot(out_/max(r,.01),low),front=out_.x/max(r,.01),h=0.;
   float w1=sin(p.y*31.+p.x*17.)+.6*sin(p.x*43.-p.z*29.+1.3),q=atan(front,under);
   // From the armpit along the under side to the elbow: long ridges that turn a little round the arm.
-  h+=on*up*.0082*smoothstep(-.55,.35,under)*smoothstep(.36,.10,abs(s-.10)-.02)*(wav_(q*5.2+s*21.*(front>0.?1.:-1.)+w1*.7)-.45);
+  h+=on*up*.0064*smoothstep(-.55,.35,under)*smoothstep(.36,.10,abs(s-.10)-.02)*(wav_(q*5.2+s*21.*(front>0.?1.:-1.)+w1*.7)-.45);
   // Pressed together in the crook of the arm: rings, close on the inside, running out behind.
-  float k=s-la;h+=on*bend_*.0088*exp(-k*k*190.)*(wav_(k*175.+1.1*cos(q)*2.+w1*.8)-.4)*(.35+.65*smoothstep(-.5,.6,front));
-  h+=on*bend_*.0044*exp(-(k-.08)*(k-.08)*120.)*(wav_(k*95.+q*1.7+w1)-.45);
+  float k=s-la;h+=on*bend_*.0052*exp(-k*k*190.)*(wav_(k*175.+1.1*cos(q)*2.+w1*.8)-.4)*(.35+.65*smoothstep(-.5,.6,front));
+  h+=on*bend_*.0022*exp(-(k-.08)*(k-.08)*120.)*(wav_(k*95.+q*1.7+w1)-.45);
   // On the trunk: a fan of ridges from the armpit over the ribs and across to the front edge or the back seam.
   vec3 P=vec3(A.x,A.y-.075,A.z-side*.012),d=p-P;float far=length(d*vec3(.8,1.,1.)),body_=(1.-on)*smoothstep(.02,.055,far)*smoothstep(.27,.08,far)*step(-.12,p.y);
   float an=atan(-d.y,-side*d.z+.6*abs(d.x));h+=body_*(up*.0090+over*.0058)*smoothstep(-.55,.15,an)*(wav_(an*9.5+w1*.55+far*8.)-.45);
   // Above the raised arm the shoulder of the coat is pushed towards the collar: two short folds across it.
   vec3 T_=vec3(A.x,A.y+.055,A.z-side*.045),e=p-T_;float top=exp(-dot(e,e)*150.)*smoothstep(-.03,.03,p.y-A.y);h+=up*top*.0082*(wav_(side*e.z*78.+e.x*9.+w1*.35+.8)-.35);
   // What is always there: a sleeve breaks where the arm bends a little, a back has two soft drags from the blades.
-  h+=.0030*fine_*on*(wav_(s*70.+q*1.4+w1*1.2)-.45)*(.4+.6*smoothstep(.1,.25,s));
+  h+=.0018*fine_*on*(wav_(s*70.+q*1.4+w1*1.2)-.45)*(.4+.6*smoothstep(.1,.25,s));
   return h;
  }`
 // Whose coat is cut and sewn, and lies on the shoulders with a thickness of its own.
@@ -105,7 +105,7 @@ const vertex=(stage:string,faces:boolean)=>`
   bool tailored=cut_>.5&&kind_<.5&&p.y>-.19;float hangs=0.;
   if(tailored){
    int j=p.z>0.?1:0;vec3 A=pit_[j],a=bow_[j]-A,e=p-vec3(A.x,A.y+.045,A.z-(j==1?.02:-.02));float up=lift_[j].x,t=dot(p-A,a)/dot(a,a),r=length(p-A-a*clamp(t,0.,1.));
-   p+=bend*(crumple_(p,0.)+.0105*up*exp(-dot(e,e)*130.)*smoothstep(-.05,.02,p.y-A.y));
+   p+=bend*(.62*crumple_(p,0.)+.0105*up*exp(-dot(e,e)*130.)*smoothstep(-.05,.02,p.y-A.y));
    // The weight of a sleeve: it hangs from the arm and lies on it above. The side of the coat goes up with the arm, and its hem.
    hangs=up*smoothstep(.12,.095,r)*smoothstep(.05,.45,t);p.y+=(1.-hangs)*up*.022*smoothstep(.05,.13,abs(p.z))*smoothstep(-.22,.25,p.y)*step(t,.3)*smoothstep(.10,.16,length(p-A));
   }

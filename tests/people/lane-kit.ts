@@ -11,8 +11,12 @@ const {floor,ceil,min,max,hypot}=Math
 export const cell=.1,deep=34,half=7
 export type Lane={site:number,name:string,at:(x:number,z:number)=>string|undefined,free:(x:number,z:number,r:number)=>string|undefined,people:[number,number][],print:()=>void}
 export const courseOf=(site:number)=>coursesAt(site).map(c=>visit(c,site,0,stops[site].sand)).find(c=>(c.mode===0||c.mode===3)&&!c.land)!
+const built=(site:number)=>{const c=courseOf(site),sc=new T.Scene();venue(sc,c,false,true);sc.updateMatrixWorld(true);return {c,sc,people:[...roster]}}
+// The same place between other heights is not built again.
+let last:({site:number}&ReturnType<typeof built>)|undefined
 export function laneOf(site:number,from=.16,to=1.85):Lane{
- const c=courseOf(site),sc=new T.Scene();venue(sc,c,false,true);sc.updateMatrixWorld(true)
+ if(last?.site!==site)last={site,...built(site)}
+ const {c,sc}=last,all=last.people
  const gate=entryOf(c),field=new Map<number,string>(),key=(i:number,j:number)=>i*1000+j,a=new T.Vector3(),b=new T.Vector3(),d=new T.Vector3(),p=new T.Vector3(),m=new T.Matrix4(),i_=new T.Matrix4(),box=new T.Box3()
  const lane=new T.Box3(new T.Vector3(gate-half,from,60.35),new T.Vector3(gate+half,to,60+deep))
  const tri=(name:string)=>{
@@ -31,7 +35,7 @@ export function laneOf(site:number,from=.16,to=1.85):Lane{
    const n=ix?ix.count:at.count;for(let q=0;q+2<n;q+=3){a.fromBufferAttribute(at,ix?ix.getX(q):q).applyMatrix4(m);b.fromBufferAttribute(at,ix?ix.getX(q+1):q+1).applyMatrix4(m);d.fromBufferAttribute(at,ix?ix.getX(q+2):q+2).applyMatrix4(m);tri(name||'?')}
   }
  })
- const people=roster.filter(q=>Math.abs(q.x-gate)<half&&q.z>60.3&&q.z<60+deep).map(q=>[60-q.z,q.x-gate] as [number,number])
+ const people=all.filter(q=>Math.abs(q.x-gate)<half&&q.z>60.3&&q.z<60+deep).map(q=>[60-q.z,q.x-gate] as [number,number])
  const at=(x:number,z:number)=>field.get(key(floor(-x/cell)+(-x/cell%1?1:0),floor((z+half)/cell)))
  return {site,name:stops[site].name,at,people,
   // Whether a circle of `r` round a place is bare, and if not, what is in it.
