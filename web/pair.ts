@@ -515,16 +515,20 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const limbsNow:T.Matrix4[][]=[],shoulders:T.Vector3[]=[]
   // Share of the stride for which a foot stands, fore and hind.
   const open=Number(g===4),shared=revision<23?[0,stride.walk,stride.trot,stride.canter]:changeOf(s,revision).share,duty=(n:number,fore:boolean)=>n===1?.63:n===2?fore?.49:.40:contactOf(speed,revision),duties=g===1?[.63,.63]:g===2?revision<23?[.404,.404]:[.49,.40]:Array(2).fill(revision<23&&xc?.295-.075*open:contactOf(speed,revision))
-  const carryFore=revision<26?foreCarry(s):0,knees=swingLift(stride,ebbing,stay,air,clip(way.manner.knee+mood.step,-.35,.9),revision<23?.6:.72,revision<23?0:.30),hocks=swingLift(stride,ebbing,stay,air,clip(way.manner.hock+.6*mood.step,-.25,.6),0)
-  const thrown=air?0:way.manner.reach*stay*(stride.trot+stride.canter)*(1-ease(clip((ebbing-.5)/.4)))
-  const carriedOn=air?0:(manner.step+mood.under)*stay*(.6*stride.walk+stride.trot+stride.canter)*(1-ease(clip((ebbing-.5)/.4)))
+  // Who comes off the ground without having got ready for it, out of a trot for instance, still has the stride in his legs: it runs out
+  // in the first tenth of a second of the flight. Until 25 it was gone in one tick, and a hind hoof jumped by 14 cm.
+  // From the take-off on the core lets go of 36 in a fifth of a second, so here is how ready he was then.
+  const cut=air&&revision<26,leaves=air?Math.min(1,s[36]+5*fly*s[43]):ebbing,strides_=cut?0:stay*(1-ease(clip((leaves-.5)/.4)))
+  const carryFore=revision<26?foreCarry(s):0,knees=swingLift(stride,leaves,stay,cut,clip(way.manner.knee+mood.step,-.35,.9),revision<23?.6:.72,revision<23?0:.30),hocks=swingLift(stride,leaves,stay,cut,clip(way.manner.hock+.6*mood.step,-.25,.6),0)
+  const thrown=way.manner.reach*(stride.trot+stride.canter)*strides_
+  const carriedOn=(manner.step+mood.under)*(.6*stride.walk+stride.trot+stride.canter)*strides_
   // Both hind feet push him up: from the last half metre before the fence until they let go.
   const heave=air?1-ease(clip((fly*s[43]-.6*shove)/(.5*shove))):ease(clip((readied-.3)/.65))
   // The forefoot that led him over the fence stays the leading one of this landing, whatever lead he goes on: he may change a fifth of a second later.
   const landing_=revision>=strides&&!xc,since_=(t?:number)=>!air&&(t??9)<landing-.004?-1:1,led=s[8]*since_(way.changed)*since_(way.earlier)
   const fall=revision>=20?arrivalSpeed(s[43],s[42],incoming,xc?localHeight:undefined):0
   for(let i=0;i<4;i++){
-   const fore=!!(i%2),side=i<2?-1:1,z=.167*side,l=48+i*4,toe=V(s[l],s[l+1],s[l+2]);let flex=s[l+3]*(air?1:curl(stride,fore,revision>=23)),carry=0
+   const fore=!!(i%2),side=i<2?-1:1,z=.167*side,l=48+i*4,toe=V(s[l],s[l+1],s[l+2]);let flex=s[l+3]*(cut?1:air?1+(curl(stride,fore,true)-1)*strides_:curl(stride,fore,revision>=23)),carry=0
    const leadingNow=fore&&landing_?leads(air,led,side,(s[60]-s[52])*side):0
    if(xc&&revision>=26&&revision<30)toe.y-=twiceHill(s,i,duties[fore?0:1],toe.y+s[33]-localHeight(toe.x,toe.z),x=>localHeight(x,z)-s[33])
    if(fore){
@@ -540,7 +544,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    }else if(hocks||carriedOn||mood.curl[i]||mood.trail){
     const high=Math.max(0,xc?toe.y+s[33]-localHeight(toe.x,toe.z):toe.y)
     toe.y+=(hocks+.7*Math.min(0,mood.curl[i]))*high;flex*=1+.4*hocks
-    toe.x+=carriedOn*ease(clip((toe.x+.80)/.40))*ease(clip(high/.12))-(air?0:mood.trail*stay)*ease(clip((-.70-toe.x)/.60))*ease(clip(high/.10))
+    toe.x+=carriedOn*ease(clip((toe.x+.80)/.40))*ease(clip(high/.12))-mood.trail*(air?strides_:stay)*ease(clip((-.70-toe.x)/.60))*ease(clip(high/.10))
    }
    // He says no at speed: both hocks under him, and not where they stood by chance (jump/stop.ts).
    // A hoof that was all but down goes up again there for three ticks, and it may not curl for that.
