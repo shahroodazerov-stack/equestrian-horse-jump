@@ -62,6 +62,13 @@ for(const e of [lands[0],lands[1],changes[0]]){
  }
  console.log(`behind ${lands.length} fences the croup falls faster by ${worst.toFixed(1)} mm a tick at most, down to ${low.toFixed(2)} m`);assert(lands.length>4);assert(worst<7,'the croup is let go');assert(low>1.38,'he sits down behind the fence')
 }
+// ---- Down in the middle of a fence --------------------------------------------------
+// Who comes down inside an oxer has cleared nothing, and the core names no fence then. The croup went up by 18 cm in the last four ticks.
+{
+ const run=ridden({rider:'near',seed:1,site:5,tall:150,most:1500}),bodies=await skeleton(run),e=run.rec.events.find(e=>e.type===Happens.Landing)!,rows:number[]=[]
+ for(let i=-60;i<12;i++){bodies.at(e.tick+i);const s=run.s;s[46]=0;bodies.actor.pose(s,s[0]/120,0,run.landingAt(),false,run.prepared,run.leanAt(),run.lookAt(),run.rec.version,run.shoesAt());if(i>=-20)rows.push(bodies.read(0,s).croup.y)}
+ const worst=1000*Math.max(...rows.slice(2).map((y,q)=>Math.abs(y-2*rows[q+1]+rows[q])));console.log(`and in the middle of a fence, where none is named, by ${worst.toFixed(1)} mm`);assert(worst<14,'the croup flies up before he lands in a fence')
+}
 // ---- Low fences ---------------------------------------------------------------------
 // The first ones that a new player jumps take .7 s and not .85, and what was told in shares of the flight went too fast there: a tenth of
 // a second before the landing the croup was thrown up by 20 cm, as high as over 1.50 m, and the head fell. Centimetres that the croup may still
