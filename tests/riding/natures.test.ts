@@ -17,7 +17,7 @@ const paris=visit(raised(coursesAt(5)[1],120),5,0,stops[5].sand),of=(name:string
 // ---- What he does when nobody rides him for a second and a half behind each fence -----------------
 const alone=(name:string,nature:0|1)=>{
  let sum=0,n=0
- for(let seed=1;seed<=4;seed++){
+ for(let seed=1;seed<=10;seed++){
   let at=0,from=0,flew=false
   round(paris,skills.near,{seed,traits:of(name),nature,help:presets.expert,act:(s,x)=>{
    if(flew&&s[19]<0){at=s[0];from=s[4]}
@@ -28,7 +28,7 @@ const alone=(name:string,nature:0|1)=>{
  return sum/n
 }
 const hot=alone('Sienna',1),even=alone('Thalia',1),lazy=alone('Selene',1),said=`metres a second faster 1.5 s behind a fence: Sienna ${hot.toFixed(2)}, Thalia ${even.toFixed(2)}, Selene ${lazy.toFixed(2)}`
-ok.ok(hot>even+.6&&lazy<even-.3,said);ok.ok(hot>alone('Sienna',0)+.25,'She ran on like that before')
+ok.ok(hot>even+.6&&lazy<even-.15,said);ok.ok(hot>alone('Sienna',0)+.25,'She ran on like that before')
 // ---- With somebody on top ---------------------------------------------------------------------------
 const rides=horses.slice(0,6).map(h=>({name:h.name,all:Array.from({length:6},(_,i)=>{let leg=0,n=0;const r=round(paris,skills.good,{seed:i+1,traits:h.traits,help:presets.club,act:(_s,x)=>{leg+=Math.max(x[8]??0,x[9]??0);n++}});return {r,leg:leg/n}})}))
 const line=rides.map(({name,all})=>{

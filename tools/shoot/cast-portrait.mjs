@@ -2,8 +2,10 @@
 //   node tools/shoot/cast-portrait.mjs [tomek hanneke philippa] [rest warm ...]   writes public/people/<who>-<look>.webp
 //   OUT=sheet.jpg COLS=6 node tools/shoot/cast-portrait.mjs ...                      a sheet as well
 //   TRY='[{"who":"tomek","sky":"sun","back":"yard","lens":[20,0,1.5,24]}]' OUT=... W=1280 H=720 node ...   any picture, see Shot in cast-portrait-page.ts
+//   HAIR=DIR ...   with single hairs from tools/assets/people/cast_strands.py in the place of the flat bundles of the ring. The
+//   portraits of the game are made with it.
 // It serves its own files and takes the render lock, like quick.mjs.
-import {mkdirSync,readFileSync,writeFileSync,rmSync,mkdtempSync} from 'node:fs'
+import {existsSync,mkdirSync,readFileSync,writeFileSync,rmSync,mkdtempSync} from 'node:fs'
 import {execFileSync} from 'node:child_process'
 import {tmpdir} from 'node:os'
 import {serve,start,root} from './host.mjs'
@@ -17,7 +19,7 @@ const {vite,base}=await serve(text=>console.log(text),5196),browser=await start(
 try{
  const p=await browser.newPage({viewport:{width:size[0]*over,height:size[1]*over}});p.setDefaultTimeout(900000)
  p.on('pageerror',e=>console.log('PAGE',e.message));p.on('console',m=>{if(m.type()!=='debug'&&!/vite|ReadPixels/.test(m.text()))console.log(m.type(),m.text().slice(0,1500))})
- await p.route('**/cast.html*',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><link rel="icon" href="data:,"><body style="margin:0"><canvas></canvas>'}));await p.routeWebSocket(/./,()=>{});await p.goto(base+'cast.html')
+ await p.route('**/cast.html*',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><link rel="icon" href="data:,"><body style="margin:0"><canvas></canvas>'}));const hair=process.env.HAIR;await p.route('**/hair/*.bin',r=>{const f=hair+'/'+r.request().url().split('/').at(-1);return hair&&existsSync(f)?r.fulfill({path:f,contentType:'application/octet-stream'}):r.fulfill({status:404,body:''})});await p.routeWebSocket(/./,()=>{});await p.goto(base+'cast.html')
  await p.evaluate(async([W,H])=>{const {open}=await import('/tools/shoot/cast-portrait-page.ts');window.shoot=await open(W,H)},size.map(v=>v*over))
  const files=[];mkdirSync(root+'/public/people',{recursive:true})
  for(const [i,q] of list.entries()){const t=Date.now(),{png,...said}=await p.evaluate(a=>window.shoot(...a),[q,Number(process.env.FRAMES||4)]);files.push(`${dir}/${i}.png`);writeFileSync(files.at(-1),Buffer.from(png,'base64'));console.log(q.who,q.look??'',q.sky,JSON.stringify(said),Date.now()-t,'ms')}

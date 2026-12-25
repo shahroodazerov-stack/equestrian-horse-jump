@@ -99,7 +99,7 @@ function note(t:string){const p=q('.found');if(p){p.textContent=t;announce(t)}}
 function touched(k:number){
  if(felt[k]||chosen)return
  felt[k]=true;const warm=find==='leg'&&k===leg,d=q(`[data-leg="${k}"]`);if(d){d.hidden=false;d.classList.toggle('warm',warm);d.textContent=warm?words.warm():words.cold();d.setAttribute('aria-label',legName(k)+', '+d.textContent)}
- const g=navigator.getGamepads?.().find(p=>p?.connected);if(warm&&g)rumble(g.index,'land',app.cfg.rumble)
+ if(warm)rumble(input.motor,'land',app.cfg.rumble)
  if(known())offer()
 }
 // The word hangs on the leg, wherever the leg is in the picture.

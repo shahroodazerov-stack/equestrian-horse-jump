@@ -18,6 +18,7 @@ import {firstView} from '../present'
 import {lampTurn,spotFor} from '../light/places'
 import {relief} from '../wild-relief'
 import {beside} from '../interface/finish'
+import {ahead} from '../interface/trace'
 import * as again from './again'
 import {besides,shownBeside} from './duel/play'
 import {countryCrane,countryLens,crane,face,pullUp,type Crane} from './finish/country'
@@ -79,6 +80,8 @@ export function arrive(){
 onScreen('away',{open:()=>goOn(),frame(now,dt){
  const run=app.run,s=run.s;if(!out)return
  if(document.hidden)return
+ // The page that comes next is counted meanwhile, so that it is there with the press.
+ ahead(app.lastResult)
  if(again.showing()){
   spent+=Math.min(dt,.1)*120
   again.frame(now,dt,stop)

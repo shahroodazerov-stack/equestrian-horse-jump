@@ -14,7 +14,7 @@ const bolt=(r:Run,x:number,y:number,z:number,m=zinc())=>{if(!r.low)slab(r.k,m,x,
 const grown=(r:Run,m:Mat,a:P3,b:P3,r0:number,r1:number,n=7,bend=.018)=>{const p=slack(a,b,(r.r()-.6)*bend,r.low?1:r.k.fine>.9?4:2),q=(r.r()-.5)*bend;limb(r.k,m,p.map(([x,y,z],i)=>[x,y,z-(i&&i<p.length-1?abs(q):0)] as P3),t=>r0+(r1-r0)*t,r.low?min(4,n):r.k.fine>.9?n+2:min(6,n),!r.low)}
 
 // Where a wall comes to the gate it ends in a pier, not in its own cross section.
-const closing=(r:Run,m:()=>Mat,h:number,d:number,cap?:Mat)=>{for(const [x,e] of [[r.a,1],[r.b,-1]] as const)if(abs(x)<44){r.at(x);const u=x+e*.17,z=-.066-d/2;slab(r.k,m(),u,h/2,z,.34,h,d,'b',{b:.02});if(cap)slab(r.k,cap,u,h+.02,z-.004,.40,.05,d+.012,'',{b:.012})}}
+const closing=(r:Run,m:()=>Mat,h:number,d:number,cap?:Mat)=>{for(const [x,e] of [[r.a,1],[r.b,-1]] as const)if(!r.corner?.[e>0?0:1]){r.at(x);const u=x+e*.17,z=-.066-d/2;slab(r.k,m(),u,h/2,z,.34,h,d,'b',{b:.02});if(cap)slab(r.k,cap,u,h+.02,z-.004,.40,.05,d+.012,'',{b:.012})}}
 
 const makes:Record<Exclude<Kind,'tube'>,(r:Run)=>void>={
  // Two brown boards low before a clipped hedge. One plant came last autumn and is behind.
@@ -200,7 +200,7 @@ const makes:Record<Exclude<Kind,'tube'>,(r:Run)=>void>={
    k.skin(m(.94+.12*r.r()),n,7,(u,w)=>{const j=min(6,Math.floor(w*7)),t=w*7-j,[y0,z0]=v[j],[y1,z1]=v[j+1],x=a+L*u,q=j===0?.4:1;return [x,y0+(y1-y0)*t+(j>1&&j<6?f(x,1):0),min(-.060,z0+(z1-z0)*t-abs(f(x,2))*q)]},{back:false,scale:[L,1.6]})
    slab(k,M('plaster',row.c,{rough:.95,wear:1}),(a+b)/2,.09,-.072,L,.20,.022,'klrb')
    // Where two men met there is a pier, a hand higher.
-   if(abs(a-r.a)>.1||abs(a)>44){slab(k,m(.92),a,.48,-.29,.46,.96,.44,'b',{b:.03});slab(k,M('clay',0xb4583a,{wear:.8}),a,.985,-.31,.54,.05,.48,'',{b:.012})}})
+   if(abs(a-r.a)>.1||r.corner?.[0]){slab(k,m(.92),a,.48,-.29,.46,.96,.44,'b',{b:.03});slab(k,M('clay',0xb4583a,{wear:.8}),a,.985,-.31,.54,.05,.48,'',{b:.012})}})
   closing(r,()=>m(.95),.96,.42,M('clay',0xb4583a,{wear:.8}))
   const xs=paced(r,row.pitch*.62,.05);posts(r,xs,x=>{if(!r.low)limb(k,I,[[x,.70,-.24],[x,1.0,-.24]],.013,5);slab(k,I,x,1.02,-.165,.035,.012,.16,'');if(!r.low)limb(k,I,[[x,1.02,-.24],[x,1.13,-.235],[x,1.15,-.165],[x,1.12,-.09]],.010,4)})
   lengths(r,3.4,5.6,()=>-.02,(a,b)=>grown(r,wood(shade(row.b,.85+.3*r.r()),.85),[a,1.075,-.15],[b,1.085,-.15],.062,.050,8,.03))

@@ -2073,6 +2073,7 @@ ABI int sim_step(){
   s.speed=follow(s.speed,s.target==2?3.3f:0,w.stopRate);s.gait=min(max(1.f,s.gait),s.speed<.07f?0.f:s.speed<2.24f?1.f:s.speed<4.32f?2.f:3.f);
   if(w.jumped&&w.strides==0)s.gait=3; // came down in front of the rails: the stride he lands in comes first
   if(s.target==0)s.turn=0;
+  w.carried=0; // his body still has the pace of the landing: it begins again from how he goes by then
  }
  if(w.halt.time>=0){w.halt.time+=dt;if(w.halt.time>w.halt.span+1.2f&&w.wait<=0)w.halt.time=-1;}
  sits();

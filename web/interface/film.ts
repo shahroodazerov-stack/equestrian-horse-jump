@@ -6,7 +6,10 @@ import {app} from '../app/state'
 import {low} from '../app/apply'
 import {ui} from '../ui'
 import './film.css'
-const shots:Record<string,string[]>={ring:['ring-a','ring-e','ring-c','ring-b']}
+// Each film opens in the place that its line names. The first shots of both have a still.
+const shots:Record<string,string[]>={rome:['sun','clock','land','head'],paris:['clock','sun','land','head']}
+// The film of a venue. Every other venue has its photograph.
+export const filmOf=(site?:number)=>site===undefined||site===4?'rome':site===5?'paris':undefined
 // The still is the picture at this second of the first shot, so the film goes on
 // from it and does not jump.
 const begins=1.2

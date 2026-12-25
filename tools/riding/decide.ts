@@ -40,7 +40,7 @@ export function ride(k:number,seed:number,hand?:Hand,fence=0){
   hand(x,s,!air&&s[24]===fence&&s[St.Left]>=0&&s[21]>0&&s[21]<20,{far:s[21],air,after:landed<0?-1:(s[0]-landed)/120})
  }})
 }
-const jumps=(r:Round)=>r.fences.map(f=>f.jump as {off:number,fore:number,hind:number,landed:number,mouth?:number,fold?:number}|undefined)
+const jumps=(r:Round)=>r.fences.map(f=>f.first as {off:number,fore:number,hind:number,landed:number,mouth?:number,fold?:number}|undefined)
 if(process.argv[1]?.endsWith('decide.ts')&&o.what!=='luck'){
  const said=Object.keys(otherwise).filter(k=>!o.only||k.includes(o.only))
  const rows:Record<string,number[][]>=Object.fromEntries(said.map(k=>[k,[]]))
@@ -57,6 +57,6 @@ if(process.argv[1]?.endsWith('decide.ts')&&o.what!=='luck'){
 }
 if(process.argv[1]?.endsWith('decide.ts')&&o.what==='luck'){
  const all:number[][]=[]
- for(let i=part;i<n;i+=of){const k=(o.course?+o.course:0),r=ride(k,i+1);r.fences.forEach(f=>{const j=f.jump as {off:number,fore:number,hind:number,landed:number}|undefined;all.push([i,f.i,j?100*Math.min(j.fore,j.hind):NaN,j?100*j.off:NaN,j?.landed??NaN,+f.rail,+!!f.stop,r.time,r.status,f.speed,f.heat])})}
+ for(let i=part;i<n;i+=of){const k=(o.course?+o.course:0),r=ride(k,i+1);r.fences.forEach(f=>{const j=f.first as {off:number,fore:number,hind:number,landed:number}|undefined;all.push([i,f.i,j?100*Math.min(j.fore,j.hind):NaN,j?100*j.off:NaN,j?.landed??NaN,+f.rail,+!!f.stop,r.time,r.status,f.speed,f.heat])})}
  console.log(JSON.stringify(all))
 }

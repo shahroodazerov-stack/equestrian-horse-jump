@@ -24,6 +24,7 @@ const trial=process.env.TUNE?knobs(process.env.TUNE):undefined
 export type Fence={
  i:number,g:Gate,tries:number
  jump?:Jump                 // from the last take-off
+ first?:Jump                // and from the first: somebody who has lost his way may jump it again
  aim:number                 // what the marks said four strides out: metres too close or too far
  look:number                // how hard he looked at it
  heat:number,tank:number,trust:number,seat:number
@@ -57,8 +58,8 @@ export function round(c:Course,skill:Skill,a:Ask={}):Round{
   sim.step(m,e=>{
    const g=fences[e.index]
    switch(e.type){
-    case Happens.TakeOff:g.tries++;g.jump=e.jump;g.heat=s[St.Heat];g.tank=s[St.Tank];g.trust=s[St.Trust];g.seat=s[St.Seat];g.can=s[146];g.need=s[147];g.speed=s[4];break
-    case Happens.Jumped:g.jump=e.jump??g.jump;break
+    case Happens.TakeOff:g.tries++;g.jump=e.jump;if(g.tries===1)g.first=g.jump;g.heat=s[St.Heat];g.tank=s[St.Tank];g.trust=s[St.Trust];g.seat=s[St.Seat];g.can=s[146];g.need=s[147];g.speed=s[4];break
+    case Happens.Jumped:g.jump=e.jump??g.jump;if(g.tries===1)g.first=g.jump;break
     case Happens.Rattle:g.rub=true;break
     case Happens.Rail:g.rail=true;out.rails++;break
     case Happens.Water:g.wet=true;out.rails++;break

@@ -4,6 +4,7 @@
 // and a free view, as Sound and show does for its own shots (web/show/replay/shots.ts).
 import type {Vector3} from 'three'
 import type {Course,Gate} from '../../content/courses'
+import {floorOf} from '../../content/small'
 import {free,open} from '../show/ground'
 import {on,over,sight,stands} from '../show/replay/shots'
 import type {At} from '../show/replay/stock'
@@ -26,7 +27,8 @@ export const lens={
 }
 export type Seen={pos:Vector3,target:Vector3,fov:number}
 const step=(t:number)=>{t=clip(t);return t*t*(3-2*t)},degrees=180/Math.PI
-const side=44.7,end=59.6 // the boards of the ring
+// The boards of the ring: to each side, to the far end and to the gate end.
+const boards=(c:Course)=>{const f=floorOf(c);return {side:f.half+.7,far:-f.north-.6,near:f.south+.6}}
 const gate=(c:Course,s:Float32Array):{g:Gate,i:number}|undefined=>{
  // The one he is about to jump, or the last one after it.
  for(const i of [s[24],s[24]-1])if(c.g[i]?.k)return {g:c.g[i],i}
@@ -66,6 +68,7 @@ export function television(){
  const swing=carriage()
  return (which:number,c:Course,s:Float32Array,reset:boolean,aspect:number,inset:number):Seen=>{
   const t=s[0]/120,dt=t-time,cut=reset||which!==cam||dt<0||dt>.55;cam=which;time=t
+  const {side,far:first,near:end}=boards(c)
   const x=s[1],z=-s[2],y=s[33],h=height.to(s[17],dt,tilting,cut),f=gate(c,s),room=1-inset
   const fit=(tall:number,wide:number,away:number)=>2*Math.atan(Math.max(tall/2/room,wide/2/aspect)/away)*degrees
   if(which===tv.fence){
@@ -80,9 +83,9 @@ export function television(){
   if(which===tv.long){
    const n=lens.long
    if(cut){
-    const dir=f?f.g.d:[Math.sin(s[3]),Math.cos(s[3])],from=f?[f.g.p[0],-f.g.p[1]]:[x,z],list:At[]=[]
-    for(const u of [-1,-.8,-.55,-.3,0,.3,.55,.8,1])for(const v of [-1,1])for(const up of n.high)list.push([u*(side-1),up,v*(end-1.4)])
-    for(const v of [-.8,-.5,-.2,.2,.5,.8])for(const u of [-1,1])for(const up of n.high)list.push([u*(side-1),up,v*(end-1.4)])
+    const dir=f?f.g.d:[Math.sin(s[3]),Math.cos(s[3])],from=f?[f.g.p[0],-f.g.p[1]]:[x,z],mid=(first+end)/2,half=(end-first)/2-1.4,list:At[]=[]
+    for(const u of [-1,-.8,-.55,-.3,0,.3,.55,.8,1])for(const v of [-1,1])for(const up of n.high)list.push([u*(side-1),up,mid+v*half])
+    for(const v of [-.8,-.5,-.2,.2,.5,.8])for(const u of [-1,1])for(const up of n.high)list.push([u*(side-1),up,mid+v*half])
     place=choose(c,list,f?.i??-1,f?way(f.g,-22,6):[[x,1.5,z]],false,p=>{
      const px=p[0]-from[0],pz=p[2]-from[1],far=Math.hypot(px,pz),off=Math.acos(clip((px*dir[0]-pz*dir[1])/far,-1,1))*degrees
      return off*1.2+Math.max(0,n.least-far)*1.5+Math.max(0,far-n.most)+.4*p[1]
@@ -100,14 +103,14 @@ export function television(){
    const round=swing.to((n.from+(n.to-n.from)*step((n.start-near)/(n.start-n.end)))/degrees,dt,n.round,cut,false),course=turn.to(heading,dt,n.turning,cut)
    const az=course+hand*round
    const pos=V(a.to(x+Math.sin(az)*n.away,dt,n.heavy+1,cut),y+n.high,b.to(z-Math.cos(az)*n.away,dt,n.heavy+1,cut))
-   pos.x=clip(pos.x,-side,side);pos.z=clip(pos.z,-end,end)
+   pos.x=clip(pos.x,-side,side);pos.z=clip(pos.z,first,end)
    return {pos,target:V(x+Math.sin(s[3])*1.2,y+1.1+.4*h,z-Math.cos(s[3])*1.2),fov:Math.max(n.fov,aspect<1?52:0)}
   }
   // The outside rail. The carriage runs along the long side that is nearer.
   const n=lens.rail
   if(cut)hand=x>=0?1:-1
   const far=Math.min(n.most,Math.max(n.least,side+n.out-hand*x))
-  const along=a.to(clip(z,-end+6,end-6),dt,n.heavy,cut),wide=b.to(fit(n.tall,n.tall*1.2,far),dt,n.heavy,cut),ahead=c_.to(-Math.cos(s[3])*far*.1,dt,n.heavy,cut)
+  const along=a.to(clip(z,first+6,end-6),dt,n.heavy,cut),wide=b.to(fit(n.tall,n.tall*1.2,far),dt,n.heavy,cut),ahead=c_.to(-Math.cos(s[3])*far*.1,dt,n.heavy,cut)
   return {pos:V(hand*(side+n.out),y+n.high,along+ahead*.4),target:V(x,y+1.35+.55*h,z+ahead),fov:clip(wide,6,46)}
  }
 }

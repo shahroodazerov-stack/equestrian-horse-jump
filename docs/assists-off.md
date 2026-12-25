@@ -60,4 +60,7 @@ Sixteen rounds are few, a difference of two or three says nothing. What holds is
 ## Still without weight
 
 - The very last leg before take-off: nothing at either height, because he has power to spare or jumps on his own.
-- Half a metre beside the line. The rider of the tool corrects it on his way, so this measures nothing yet.
+
+## Free on purpose
+
+- **A line beside the middle.** With the fence up to 0.9 m to the side of his line he clears it by about as much as in the middle (8 and 10 cm against 9, 105 jumps at 1.40 m, no rail). Poles lie equally high along their whole length. What it costs is courage near the wing, and what it buys is a shorter turn. The angle to the poles does count.

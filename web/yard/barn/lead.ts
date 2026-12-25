@@ -11,7 +11,7 @@ import {startling} from './fright'
 import {box,doorLens,greeting} from './door'
 import {gate} from './gate'
 import {eye as eyeOf,steady} from './eye'
-import {ropeHands} from './rope-hands'
+import {fist,ropeHands} from './rope-hands'
 import {halt,track,trot,walk} from './gait'
 import {lay} from './rope'
 import {chin,thing} from './things'
@@ -48,7 +48,7 @@ export async function lead(set:Stage,l:Loose,m:Manner,{field=0,say=()=>{}}:{fiel
  const head=eyeOf(4),hands=ropeHands(set.world,set.camera,set.low),hand=hands.frame,snap=thing('snap'),rope=lay(set.world);snap.matrixAutoUpdate=false;set.world.add(snap)
  let lens:Lens=doorLens(b),fright:(typeof frights)[number]|undefined,stop=-1,pose:ReturnType<Loose['pose']>|undefined
  const eye=V(),target=V(),p=V(),q=V(),turn=new T.Quaternion(),basis=new T.Matrix4(),told=new Set<string>(),tell=(k:LeadSay,at?:string)=>{const key=k+(at??'');if(!told.has(key)){told.add(key);say(k,at)}}
- const calm=settle(),ticks=ticking(),ring=V(),palm=V(),lag=V(),swing=V()
+ const calm=settle(),ticks=ticking(),ring=V(),palm=V()
  // How far in front of the middle of the horse you walk, and how far beside it.
  const place=(at:number)=>{const k=ease((at-.5)/3.1);return {front:mix(3.25,.02,k),side:mix(.42,1.02,k),k:ease((at-1.2)/3.6)}}
  function view():Lens{
@@ -61,7 +61,7 @@ export async function lead(set:Stage,l:Loose,m:Manner,{field=0,say=()=>{}}:{fiel
   if(more){aim.x=mine.x+far*Math.cos(a0+more);aim.z=mine.z+far*sin(a0+more)}
   // It is free. You stay in the door and watch it go.
   const f=ease(s.free/2.2);if(f>0){mine.lerp(from(-1.05,-.75).setY(1.62),f);aim.lerp(V(.2,1.30,0).applyMatrix4(pose!.root),f);fov=mix(fov,40,f)}
-  const o=ease(s.open*1.0),d=doorLens(b);return {from:d.from.lerp(mine,o),to:d.to.lerp(aim,o),fov:mix(d.fov,fov,o),open:mix(d.open,.007,o)}
+  const o=ease(s.open*1.0),d=doorLens(b);return {from:d.from.lerp(mine,o),to:d.to.lerp(aim,o),fov:mix(d.fov,fov,o),open:mix(d.open,.0045,o)}
  }
  function tick(dt:number,h:Hand,still:boolean){
   s.time+=dt
@@ -130,7 +130,7 @@ export async function lead(set:Stage,l:Loose,m:Manner,{field=0,say=()=>{}}:{fiel
   hands.show(shown);rope.mesh.visible=snap.visible=shown;if(!shown)return
   c.position.copy(lens.from);c.fov=lens.fov;c.lookAt(lens.to);c.updateMatrixWorld()
   const cam=(x:number,y:number,z:number)=>V(x,y,z).applyQuaternion(c.quaternion)
-  palm.copy(lens.from).add(cam(.150,-.212-.30*(1-o)-.35*gone+.006*sin(s.sway*2),-.60))
+  const at0=fist(c);palm.copy(lens.from).add(cam(at0[0],at0[1]-.38*(1-o)-.42*gone+.006*sin(s.sway*2),at0[2]))
   // A pull goes through the arm.
   const far=ring.distanceTo(palm);if(far>feel.rope&&gone===0)palm.addScaledVector(p.subVectors(ring,palm).normalize(),min(.22,far-feel.rope))
   const toRing=p.subVectors(ring,palm).normalize(),thumb=V(0,.92,0).addScaledVector(toRing,.50+.4*s.tight).normalize(),fingers=cam(-.13,.30,-.44).normalize().addScaledVector(thumb,.36).normalize();thumb.addScaledVector(fingers,-thumb.dot(fingers)).normalize()
@@ -141,7 +141,7 @@ export async function lead(set:Stage,l:Loose,m:Manner,{field=0,say=()=>{}}:{fiel
   const pull=p.subVectors(at(.004,.05,-.006),ring).normalize().multiplyScalar(.35+s.tight).add(V(0,-.8*(1-s.tight),0)).normalize();turn.setFromUnitVectors(V(0,-1,0),pull)
   const end=gone>0?ring.clone().lerp(palm.clone().add(V(0,-.45,0)).add(cam(.05,0,-.05)),ease(gone*1.6)):ring
   snap.matrix.compose(end.clone().addScaledVector(pull,.014),turn,V(1,1,1));snap.matrixWorldNeedsUpdate=true
-  lag.lerp(palm,.2);swing.subVectors(lag,palm).multiplyScalar(2);if(swing.length()>.5)swing.set(0,0,0)
+  const swing=hands.swing(s.time,ring,palm)
   rope.set(end.clone().addScaledVector(pull,.014+.088),at(.004,.056,-.006),at(.004,-.030,-.006),gone>0?.9:min(feel.rope-.10,end.distanceTo(palm)*mix(1.10,1,s.tight)),swing.add(V(.05,0,.02)),spare_)
  }
  return {
