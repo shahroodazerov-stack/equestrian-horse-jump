@@ -91,11 +91,13 @@ export const out:OutOf=async(r,models,_idle,quality,wish)=>{
   // Out here nobody is plaited, and nobody wears anything.
   const look={...g.look,mane:foal?'pulled':'long',bonnet:'none',marks:'none',...(young?{tail:'natural',clip:'none'}:{})} as Horse,light=low||herd.length>3
   const h=withDetail(light,()=>loose(light&&models.light?models.light:models.full,{look,who:g.who,low:light,build:g.build,body:g.body}));
-  if(foal){Object.assign(h.material,{specularIntensity:.28,anisotropy:.12,roughness:.60});woolly(h,woolIn(g.build?.trunk[1]??1))}
+  if(foal){Object.assign(h.material,{specularIntensity:.28,anisotropy:.12,roughness:.60})}
+  // Also a foal whose dam stands elsewhere is a foal.
+  const wool=g.build&&!g.old?woolIn(g.build.trunk[1]):0;woolly(h,wool)
   // Whoever stands more than three and a half metres off through this lens needs only every fifth triangle: what is
   // left out moves his outline by less than a point of the picture. Nobody but the one at your hand is nearer.
   let beast:Sheep|undefined;const far=()=>min(at_.setFromMatrixPosition(h.root.matrixWorld).distanceTo(camera.position),beast?beast.face.distanceTo(camera.position):99)*2.4/camera.projectionMatrix.elements[5]
-  thrifty(h.root,()=>far()>2.5);sooner(h.root,far=>mix(1,1.85,clip((far-1.3)/1.1)),far=>mix(1,1.32,clip((far-1.3)/1.1)));plainTail(h.root,()=>far()>2.5);unseen(h.root);shadier(h.root);small(h.root,()=>far()>7);const coat_=lyingCoat(h,rains);coat_.box(true,foal?1:.62);coats.push(coat_);tidy(h.root,inky(look.coat));if(o.kind==='evening'||o.kind==='dusk'||o.kind==='dawn')warms(h.root,h.mane,look.coat);if(rains)drops.push(drips(h))
+  thrifty(h.root,()=>far()>2.5);sooner(h.root,far=>mix(1,1.85,clip((far-1.3)/1.1)),far=>mix(1,1.32,clip((far-1.3)/1.1)));plainTail(h.root,()=>far()>2.5);unseen(h.root);shadier(h.root);small(h.root,()=>far()>7);const coat_=lyingCoat(h,rains);coat_.box(true,foal||wool>.6?1:.62);coats.push(coat_);tidy(h.root,inky(look.coat));if(o.kind==='evening'||o.kind==='dusk'||o.kind==='dawn')warms(h.root,h.mane,look.coat);if(rains)drops.push(drips(h))
   // The shade of a mane falls on his own neck, and from ten metres on nobody sees it there.
   h.mane.traverse(o=>{const own=o.onBeforeShadow,after=o.onAfterShadow;if(!(o instanceof T.Mesh)||!o.castShadow)return;const g=o.geometry as T.BufferGeometry;let count=0;o.onBeforeShadow=function(...a){own.apply(this,a);count=g.drawRange.count;if(far()>6.5)g.drawRange.count=0};o.onAfterShadow=function(...a){g.drawRange.count=count;after.apply(this,a)}})
   subject(h.root);world.add(h.root)

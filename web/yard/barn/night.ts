@@ -61,7 +61,7 @@ export function night(set:Stage,light:T.Object3D,o:{mare:Who,foal:Who,trust:numb
  const hand=grip(set.world,set.camera,foal,{few}),head=eye(9),wisp=thing('wisp');hand.take('hand');wisp.scale.setScalar(1.25);wisp.position.set(0,-.012,.01);hand.root.add(wisp);wisp.visible=false
  const body=touch(foal,light,foal.limber),lens:Lens={from:V(),to:V(),fov:50,open:.006,bright:1.25}
  // It had a tail like its mother's, and in the light of the lamp it was as orange as leather. Its first coat is mouse-brown wool.
- woolly(foal,1,.40);const wool=lyingCoat(foal);wool.box(true,1)
+ woolly(foal,1,.26);const wool=lyingCoat(foal);wool.box(true,1)
  const damCalm=settle(3.2,8),foalCalm=settle(5.5,11),said=new Set<NightSay>(),say=(q:NightSay)=>{if(!said.has(q)){said.add(q);o.say?.(q)}}
  const s={t:0,clock:0,near:0,quiet:0,upset:0,allowed:o.trust>.93,rubbed:0,wet:1,held:0,lean:0,came:0,thump:9,nick:9,mind:0,steps:0,tall:0,aside:0}
  let stamp=0,last:Hit|undefined,now:Hit|undefined,damPose:ReturnType<Loose['pose']>|undefined,foalPose:ReturnType<Loose['pose']>|undefined,damNose=V(),face=V(),h_=0

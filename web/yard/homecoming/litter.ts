@@ -53,7 +53,7 @@ export function litter(few:boolean){
   // A tuft is as long as an arm. One that lay beside the hoof reached right over it, and the leg ended in straw as a black post. Where
   // he stands they are pushed aside: none is longer than the way from its middle to the wall of the hoof.
   // One that is trodden flat already may lie right up to the horn, and where only a stump would be left there is none.
-  normal(q.x,q.z,N);const h=at(q.x,q.z),low=clip((base[q.k]-seen[q.k])/.09),wall=mix(.18,tall===q.long?.17:.13,low)
+  normal(q.x,q.z,N);const h=at(q.x,q.z),low=clip((base[q.k]-seen[q.k])/.09),wall=mix(.18,tall===q.long?.19:.13,low)
   let free=9;for(const [x,z] of feet)free=min(free,hypot(q.x-x,q.z-z));let fits=clip(2*max(0,free-wall)/q.long,0,1);if(fits<.16)fits=0
   const up=clip((seen[q.k]-base[q.k])/.06),long=q.long*fits,wide=q.thick*(tall===q.long?fits:1)
   // What is lain on is flat. What is pushed up at the edge stands on end.
@@ -64,7 +64,7 @@ export function litter(few:boolean){
  function draws(all=false){
   evens()
   // The stone of the box lies a finger under it, and wherever he had pressed the straw down to that there was a black hole.
-  for(let k=0;k<n;k++)p.array[3*k+1]=max(.022,seen[k]-.012)
+  for(let k=0;k<n;k++)p.array[3*k+1]=max(.014,seen[k]-.012)
   for(let j=0,k=0;j<=nz;j++)for(let i=0;i<=nx;i++,k++){const a=(seen[i?k-1:k]-seen[i<nx?k+1:k])/(2*dx),b=(seen[j?k-w:k]-seen[j<nz?k+w:k])/(2*dz),l=1/hypot(a,1,b);no.array[3*k]=a*l;no.array[3*k+1]=l;no.array[3*k+2]=b*l}
   p.needsUpdate=no.needsUpdate=true
   let some=false;tilesAt.forEach((q,i)=>{if(!all&&abs(drawn[q.k]-seen[q.k])<.0025)return;tiles.setMatrixAt(i,basis(q,0,q.long));some=true});if(some)tiles.instanceMatrix.needsUpdate=true
@@ -92,7 +92,7 @@ export function litter(few:boolean){
     if(foot){if(q.y>.17)continue
      const i0=max(0,Math.ceil((q.x-.48-box.x)/dx)),i1=min(nx,floor((q.x+.48-box.x)/dx)),j0=max(0,Math.ceil((q.z-.48-box.z)/dz)),j1=min(nz,floor((q.z+.48-box.z)/dz)),fast=min(1,dt*7)
      // Trodden straw is still two fingers thick. Thinner than that, and the stone under it came through.
-     for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*w+i,d=hypot(box.x+i*dx-q.x,box.z+j*dz-q.z),u=clip((d-.17-.06*rough[k])/.24),y=mix(.028+.006*rough[k],base[k],u*u*(3-2*u));if(d>.47)continue;held[k]=1;if(y<now[k]-.001){now[k]+=(y-now[k])*fast;most[k]=max(most[k],.7*(base[k]-y));moves=true}}
+     for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*w+i,d=hypot(box.x+i*dx-q.x,box.z+j*dz-q.z),u=clip((d-.17-.06*rough[k])/.24),y=mix(.014+.006*rough[k],base[k],u*u*(3-2*u));if(d>.47)continue;held[k]=1;if(y<now[k]-.001){now[k]+=(y-now[k])*fast;most[k]=max(most[k],.7*(base[k]-y));moves=true}}
      continue}
     const reach=R+.20,sinks=R<.1?.115:R<.16?.15:1,k0=at(q.x,q.z);if(q.y-R>k0+.12)continue
     const i0=max(0,Math.ceil((q.x-reach-box.x)/dx)),i1=min(nx,floor((q.x+reach-box.x)/dx)),j0=max(0,Math.ceil((q.z-reach-box.z)/dz)),j1=min(nz,floor((q.z+reach-box.z)/dz)),into=clip((k0-(q.y-R))/.10)
