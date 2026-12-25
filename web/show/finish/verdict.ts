@@ -1,0 +1,64 @@
+// The last one has crossed the line, and the class is decided. The lens leaves him and is on
+// the one who has waited: you, on horseback in the mouth of the lane, with the hall behind. For
+// a moment you don't know it yet, and then one sees in your face what the board says.
+import {PerspectiveCamera,Vector3,type Object3D} from 'three'
+import type {Course} from '../../../content/courses'
+import {app} from '../../app/state'
+import {bell} from '../../horse/reactions'
+import {natureOf} from '../../faces/close-up'
+import {clip} from '../../mesh'
+import {blank,type Face} from '../../people/ride-face'
+import {coreOf} from '../../riding-core'
+import {bare,standing} from '../honour/march'
+import {postOf} from '../opening/post'
+import {through} from '../replay/film'
+import type {At} from '../replay/stock'
+const {sin,cos,hypot,atan,max,PI}=Math
+// Seconds, and how many of them pass until it has arrived.
+export const stays=4.2,knows=.75
+const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
+// `won` when nobody has passed you. The eyes are on the board first, and the breath is held.
+export function verdictFace(t:number,won:boolean,name:string):Face{
+ const f=blank(),n=natureOf(name),lead=n.left?1:.8,other=n.left?.8:1,own=t-knows,tense=1-smooth((own+.05)/.3),out=bell(own-.05,.16,.22,.6)
+ f.browDownL+=.30*tense*lead;f.browDownR+=.30*tense*other;f.press+=.34*tense;f.cheekL+=.14*tense;f.cheekR+=.14*tense
+ f.raise+=.12*tense;f.gaze+=.16*tense*(n.left?-1:1);f.nod+=.04*tense
+ // The breath that was held goes out in both cases, and only then the two faces part.
+ f.jaw+=.13*out;f.blow+=.34*out;f.browIn+=.16*out
+ if(won){
+  // The eyes shut for a moment. Then it is all over the face, and it stays there.
+  const eyes=smooth((own-.12)/.4),mouth=smooth((own-.38)/.7)*n.much,up=bell(own,.14,.3,.8)
+  f.close=max(f.close,bell(own-.10,.12,.24,.22));f.cheekL+=.66*eyes*lead;f.cheekR+=.66*eyes*other;f.smileL+=.64*mouth*lead;f.smileR+=.64*mouth*other;f.grin+=.92*max(0,mouth-.25)/.75
+  f.browOut+=.24*up;f.nod-=.07*bell(own-.1,.18,.3,.6);f.jaw+=.03*mouth
+ }else{
+  // A look down at the neck of the horse, the lips together, and a nod: that is how it is.
+  const down=bell(own-.30,.45,1.0,.8),lips=smooth((own-.5)/.5)
+  f.raise-=.40*down;f.close+=.24*down;f.nod-=.15*down;f.press+=.34*lips;f.browIn+=.24*smooth(own/.6);f.down+=.12*lips;f.smileL+=.12*lips*(n.left?1:0);f.smileR+=.12*lips*(n.left?0:1)
+ }
+ // Nobody looks at a board for four seconds without a blink.
+ if(t>.3&&t<.54)f.close=max(f.close,sin(PI*(t-.3)/.24)**.7)
+ f.blinks=t>2.6
+ return f
+}
+// Metres from the eyes to the lens, how far round it stands from the nose, and half the height
+// of the picture where the face is: a little wider than the face of the rival, and it comes closer.
+const away=1.62,round=-30*PI/180,half=.27
+export class Verdict{
+ time=0
+ private readonly s:Float32Array
+ private readonly eye=new PerspectiveCamera(16,1,.05,1800)
+ private readonly face=new Vector3()
+ constructor(c:Course,private readonly won:boolean,private readonly name:string,private readonly version:number){this.s=standing(coreOf(version),bare(c),0,version,{at:postOf(c)??[0,-50],yaw:PI});app.view.reset()}
+ // Draws the picture. False when it is over.
+ draw(dt:number):boolean{
+  const {s,eye,face:f}=this,{actor}=app.view,t=this.time+=dt,back=smooth((t-knows)/.5),board=(1-back)*.3;s[0]+=dt*120
+  actor.root.userData.mien=verdictFace(t,this.won,this.name);(actor.face as Object3D).getWorldPosition(f)
+  // The first picture is drawn before he sits there.
+  if(this.time===dt||hypot(f.x-s[1],f.z+s[2])>3)f.set(s[1],2.55,-s[2])
+  const k=smooth(t/stays),a=s[3]-round,d=away-.2*k,slim=innerWidth<innerHeight?1.5:1,at:At=[f.x+sin(a)*d,f.y-.04,f.z-cos(a)*d],to:At=[f.x-cos(a)*.07,f.y-.03,f.z-sin(a)*.07]
+  through(eye,{at,to,fov:2*atan(half*slim/d)*180/PI,open:.02},0)
+  app.view.lend(eye,{focus:hypot(at[0]-f.x,at[1]-f.y,at[2]-f.z)-.06,aperture:.02*Number(app.cfg.depth),travel:undefined})
+  app.view.draw(s,dt,s[0]/120,5,true,app.cfg.dist,app.cfg.fov,0,0,Infinity,false,false,1,0,{head:board,eye:board},this.version)
+  return t<stays
+ }
+ drop(){delete app.view.actor.root.userData.mien}
+}

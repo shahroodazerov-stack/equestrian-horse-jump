@@ -1,6 +1,7 @@
 // Shows the last fences of somebody else's round, with the cameras of the replay, the
 // clock running and the faults as they fall. Then the horse canters on, and over the
-// strap stands what it means for you. Any key, click or button of the pad ends it.
+// strap stands what it means for you. After somebody who has ridden against your time the last
+// picture is yours: web/show/finish/verdict.ts. Any key, click or button of the pad ends it.
 import {PerspectiveCamera} from 'three'
 import {tr} from '../../../content/text'
 import {page} from '../../app/flow'
@@ -17,7 +18,9 @@ import {restart,strap,strapHtml} from '../../interface/strap'
 import {firstView} from '../../present'
 import {coreOf} from '../../riding-core'
 import {Run} from '../../run'
+import {Verdict} from '../../show/finish/verdict'
 import {fetching,looksOf} from '../../show/honour/company'
+import * as voices from '../../show/last'
 import {through} from '../../show/replay/film'
 import type {At} from '../../show/replay/stock'
 import {Stock} from '../../show/replay/stock'
@@ -29,18 +32,21 @@ import {hang,lookOf,wardrobe} from '../../wardrobe'
 import {label,type Course} from '../../../content/courses'
 import type {Found} from './find'
 import type {Mine} from './last'
+import {nameOf} from '../../career'
 import {leads,wear} from '../armband'
-import {Strides,clock,meant,opening,shown} from './stretch'
+import {Strides,clock,meant,opening,passes,shown} from './stretch'
 import type {Round} from './watch'
 import './play.css'
 
 // What belongs to the player and is put back at the end.
 type Own={yard:ReturnType<typeof wardrobe>,course:Course,horse:number,run:Run,cam:number}
-type Film={r:Round,f:Found,run:Run,list:Cut[],cut?:Cut,out?:RideOut,carry:number,mine?:Mine,done:()=>void,own:Own,held:boolean,age:number,strides:Strides,said?:string}
+type Film={r:Round,f:Found,run:Run,list:Cut[],cut?:Cut,out?:RideOut,carry:number,mine?:Mine,done:()=>void,own:Own,held:boolean,age:number,strides:Strides,said?:string,you?:Verdict}
 let film:Film|undefined
 const eye=new PerspectiveCamera(30,1,.04,1800)
 // How long the board stands when nobody presses anything, in seconds.
 const stands=4.2
+// And how long one still sees him before the last picture.
+const crosses=1.1
 
 // The clothes are those of the prize-giving, so everybody is known again by them. There the
 // horse is never of the same colour as yours, so it is not here either.
@@ -61,10 +67,11 @@ export function show(r:Round,f:Found,done:()=>void,mine?:Mine){
  const own:Own={yard:wardrobe(),course:app.course,horse:app.horse,run:app.run,cam:app.cam};page('watch','watched');hang(yard)
  const rec={...f.ride,c:course},make=()=>new Run(coreOf(rec.version),course,rec.horse,rec.help,rec.fatigue,rec.start,rec)
  app.course=course;app.horse=course.entry!.mount%3;app.run=make();app.cam=3
- const reel=new Stock(make() as never),list=app.cfg.reduced?plain({...rec}):cuts(reel),start=opening(reel.efforts.map(e=>e.lift),list,rec.ticks)
+ const reel=new Stock(make() as never),list=app.cfg.reduced?plain({...rec}):cuts(reel,!!mine),start=opening(reel.efforts.map(e=>e.lift),list,rec.ticks)
  quality();prepareRide(course,app.horse);wear(app.view.actor,leads(app.disk.career,r.id));app.view.reset();app.view.land.clear();motion.reset()
  film={r,f,run:app.run,list,carry:0,done,own,held:true,age:0,strides:new Strides(course),...(mine?{mine}:{})}
  go(start);draw(r)
+ if(mine){const w=r.job.want,life=app.disk.career?.state;voices.begin({name:r.name,horse:r.horse,from:start,to:rec.ticks,before:mine.his,ends:{faults:w.faults+mine.his,time:w.time},against:{faults:mine.faults,time:mine.time,name:life?nameOf(life,0):''},front:!!mine.front,film:reel,id:r.job.course.id})}
  app.lastView=0;app.tickTime=performance.now()
 }
 // Hoof prints of the last seconds are there when the picture begins.
@@ -105,16 +112,18 @@ function press(){
 function finish(){
  const {run}=film!;if(film!.out)return
  if(run.s[0]<run.rec.ticks){run.seek(run.rec.ticks);film!.cut=undefined}
- film!.out=new RideOut(run,app.course);film!.age=0;board();read()
+ film!.out=new RideOut(run,app.course);film!.age=0;board();read();if(film!.mine)voices.decided()
 }
 export function end(){
  const q=film;if(!q)return
- const {yard,course,horse,run,cam}=q.own
- film=undefined;app.view.lend();app.audio.clear();hang(yard);Object.assign(app,{course,horse,run,cam})
- // The page of the result shows your round and the prize-giving your horse. The page
- // before the start builds what it needs itself.
- if(q.mine){prepareRide(course,horse);wear(app.view.actor,leads(app.disk.career));app.view.reset();app.view.land.clear()}
+ film=undefined;q.you?.drop();voices.end();app.view.lend();app.audio.clear();if(!q.you)back(q)
  q.done()
+}
+// The page of the result shows your round and the prize-giving your horse. The page
+// before the start builds what it needs itself.
+function back({own:{yard,...own},mine}:Film){
+ hang(yard);Object.assign(app,own)
+ if(mine){prepareRide(own.course,own.horse);wear(app.view.actor,leads(app.disk.career));app.view.reset();app.view.land.clear()}
 }
 function aim(pose:Float32Array){
  const q=film!,s=q.run.s;let shot
@@ -150,6 +159,15 @@ onScreen('watch',{open:press,frame(now,dt){
  const q=film;if(!q||document.hidden)return
  if(pressed()){press();return}
  const {run}=q,s=run.s
+ // He is over the line, and it is yours or it is not.
+ if(q.mine&&q.out&&!q.you&&q.out.at>=crosses){
+  const won=!passes({faults:q.r.job.want.faults+q.mine.his,time:q.r.job.want.time},q.mine);back(q);q.you=new Verdict(app.course,won,lookOf(app.horse).rider.name??'you',run.rec.version);app.lastView=0
+ }
+ if(q.mine)voices.step(q.out?run.rec.ticks+120*(q.you?crosses+q.you.time:q.out.at):s[0])
+ if(q.you){
+  if(canDraw()){discardDraw();const on=q.you.draw(app.lastView?Math.min(dt,.1):0);app.lastView=now;if(app.view.software)app.pendingDraw=firstView(app.view.r);if(!on)end()}
+  app.audio.flush(q.own.run.s[0],app.course);app.audio.loop(false,q.own.run.s,false,app.course);return
+ }
  // The first picture may take a second to be made. The ride waits for it.
  q.carry+=app.lastView?Math.min(dt,.1)*120:0
  app.audio.impacts.listen(app.view.listener())

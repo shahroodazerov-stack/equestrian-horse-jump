@@ -135,10 +135,13 @@ export const table:Row[]=[
 ]
 // Everything else goes round, the one longest unseen first.
 const single:Name[]=['side','head','track','low','stand','portrait','follow'],between=['corner','long','rail','follow','wide','portrait','stand'] as const
+// Somebody rides against your time. Every lens stands on the sand, near him and mostly at his side:
+// one sees how fast he is, and never the empty ring from above.
+const floor:Name[]=['side','low','head','track'],beside_=['track','corner','rail'] as const,ends:Name[]=['side','low','track']
 // He runs along the long side, on the outer half of the ring: only there is the lens at the
 // rail near him.
 const along=(way:readonly At[])=>way.every((p,i)=>Math.abs(p[0])>20&&(!i||Math.abs(p[2]-way[i-1][2])>1.6*Math.abs(p[0]-way[i-1][0])))
-export function cuts(film:Stock):Cut[]{
+export function cuts(film:Stock,against=false):Cut[]{
  const c=film.course,all=groups(film),seen=new Map<string,number>()
  const oxers=film.efforts.filter(e=>e.jump&&c.g[e.gate].k===1&&c.g[e.gate].l>.6),biggest=oxers.sort((a,b)=>size(c,b)-size(c,a))[0]
  const list:Cut[]=[],look=()=>list.at(-1)?.shot?.look
@@ -149,20 +152,20 @@ export function cuts(film:Stock):Cut[]{
  const opens=wide(c,line(0,Math.max(60,(all[0]?.from??300)-near)))
  put(0,opens.shot)
  all.forEach((g,k)=>{
-  const s:Scene={c,film,g,last:k===all.length-1,biggest},special=table.find(([,fits])=>fits(s))?.[2]
+  const s:Scene={c,film,g,last:k===all.length-1,biggest},special=against?s.last?ends:floor.filter(n=>n!=='track'):table.find(([,fits])=>fits(s))?.[2]
   const back=k?all[k-1].to+settle:0,start=Math.max(back,g.from-calm)
   let from=k?back:Math.max(start,Math.min(g.from-calm,g.from))
   const end=g.to+settle
   // The way to the last fence and the fence itself belong to the cable. Where a rail fell or
   // the biggest oxer is the last fence, there are better places.
-  const cable=s.last&&k>0&&g.from-back>=swing&&g.to-g.from<600&&!(biggest&&g.list.includes(biggest))&&!g.list.some(fault)&&shows(c,live.wire,film,g.from-swing,end)>.9,lead=cable?swing:calm
+  const cable=!against&&s.last&&k>0&&g.from-back>=swing&&g.to-g.from<600&&!(biggest&&g.list.includes(biggest))&&!g.list.some(fault)&&shows(c,live.wire,film,g.from-swing,end)>.9,lead=cable?swing:calm
   if(k&&g.from-lead-back>=least){
    // Time for a picture of its own between two fences, and on a long way for two.
    const want=cable?'high':special&&make[special[0]](s).shot.look,parts=Math.min(3,Math.ceil((g.from-lead-back)/most)),each=(g.from-lead-back)/parts
    for(let n=0;n<parts;n++){
     const a=Math.round(back+n*each),b=Math.round(a+each),way=line(a,b)
-    const shots:Record<typeof between[number],()=>Shot>={corner:()=>corner(c,way,[look(),n===parts-1?want:undefined]).shot,wide:()=>wide(c,way,8.5,2.9).shot,follow:()=>riding.follow,portrait:()=>riding.portrait,stand:()=>riding.stand,long:()=>live.long,rail:()=>live.rail}
-    const free=rested(between).filter(n=>n==='rail'?along(way):n!=='long'||comes(c,live.long,film,a,b)).map(n=>shots[n]()).filter(q=>q.look!==look())
+    const shots:Record<typeof between[number]|'track',()=>Shot>={track:()=>riding.track,corner:()=>corner(c,way,[look(),n===parts-1?want:undefined]).shot,wide:()=>wide(c,way,8.5,2.9).shot,follow:()=>riding.follow,portrait:()=>riding.portrait,stand:()=>riding.stand,long:()=>live.long,rail:()=>live.rail}
+    const free=rested<keyof typeof shots>(against?beside_:between).filter(n=>n==='rail'?along(way):n!=='long'||comes(c,live.long,film,a,b)).map(n=>shots[n]()).filter(q=>q.look!==look())
     const pick=free.find(q=>(n<parts-1||q.look!==want)&&shows(c,q,film,a,b)>.93)??free.find(q=>shows(c,q,film,a,b)>.8)
     if(pick){put(a,pick);from=g.from-lead}
    }
@@ -170,9 +173,11 @@ export function cuts(film:Stock):Cut[]{
   if(!k&&from<least)return
   if(cable){put(from,live.wire);return}
   const fine=(q:Shot,low:number)=>q.look!==look()&&(q.cam!==tv.fence||g.from-from<=least)&&shows(c,q,film,g.from-near,g.to)>=Math.min(1,low+.12)&&shows(c,q,film,from,end)>low
-  const offer=[...special??[],...rested(single)].map(n=>make[n](s)).filter(f=>f.room>-.05).map(f=>f.shot)
-  put(from,offer.find(q=>fine(q,.85))??offer.find(q=>fine(q,.7))??(look()==='behind'?riding.stand:riding.follow))
+  const offer=[...special??[],...rested(against?floor:single)].map(n=>make[n](s)).filter(f=>f.room>-.05).map(f=>f.shot)
+  put(from,offer.find(q=>fine(q,.85))??offer.find(q=>fine(q,.7))??(against?riding.track:look()==='behind'?riding.stand:riding.follow))
  })
+ // From the last fence to the line he is seen from the side, as close as he is to your time.
+ const home=all.at(-1);if(against&&home&&film.ticks-home.to>settle+60&&list.at(-1)?.shot!==riding.track)put(home.to+settle,riding.track)
  return list
 }
 const size=(c:Course,e:Effort)=>c.g[e.gate].h+.45*c.g[e.gate].l
