@@ -74,6 +74,20 @@ clear, he is 2 to 5 seconds quicker (`K=stick FAST=.8 npx tsx tools/riding/again
 
 Better balance for a horse that is bent round his rider's own inner leg was tried and brought nothing over 240 rounds.
 
+## The six horses with the club's helps
+
+Seat and turns ridden for him, legs and hands his own. The Grand Prix of Paris at 1.40 m on riding 32, a good rider and one
+on the keyboard, 12 rounds each (`W=good/club tools/riding/six.ts`).
+
+| | Clear | Faults | Time | Rounds in which he goes against the hand | Pace won in the .8 s after a landing |
+| --- | --- | --- | --- | --- | --- |
+| Thalia | 75 % | 1.2 | 76.4 | none of 24 | .41 m/s |
+| Orion | 46 % | 2.8 | 76.9 | none | .35 |
+| Sienna, who pulls | 55 % | 3.0 | 73.4 | 21 | .86 |
+| Selene, who waits | 8 % | 5.0 | 80.9 | none | .36 |
+| Mistral, large and quick | 59 % | 8.7 | 77.9 | 9 | .67 |
+| Vesper, who looks | 50 % | 2.5 | 76.4 | none, but 4 fences a round are looked at | .41 |
+
 ## Still without weight
 
 - The very last leg before take-off: nothing at either height, because he has power to spare or jumps on his own.
