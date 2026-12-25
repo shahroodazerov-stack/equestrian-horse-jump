@@ -71,7 +71,7 @@ export const packed:Record<string,readonly [number,number,number,0|1,0|1,string]
  'footing/sand':[1536,1536,0,1,1,'db27283fb7a2ca40'],
  'footing/sand-crumb':[1536,1536,0,0,0,'e26076b0f8fbd6ad'],
  'footing/sand-groomed':[2048,2048,0,1,0,'148fecd55a152be9'],
- 'footing/sand-ridden':[1024,1024,0,1,0,'c18201d33e6e847f'],
+ 'footing/sand-ridden':[1024,1024,0,1,0,'a23d8e367e1aa2b7'],
  'footing/trail':[1024,1024,0,1,1,'d522ddfb150f267e'],
  'footing/trail-n':[1024,1024,0,1,0,'1482b891c1b1397f'],
  'footing/turf':[2048,2048,0,1,1,'a5479a6a320f7431'],
