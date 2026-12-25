@@ -35,7 +35,7 @@ const HEEL=.185                                    // how much steeper her foot 
 const people:Record<typeof crew[number],Person>={
  madame:{who:'madame',heel:HEEL,ball:.126,wide:.066,apart:.085,beat:.31,slack:.004},
  president:{who:'president',ball:.142,wide:.105,belly:.055,apart:.135,beat:.77,slack:.006},
- steward:{who:'steward',ball:.146,wide:.085,apart:.10,beat:.12,slack:.003}}
+ steward:{who:'steward',ball:.146,wide:.085,apart:.10,beat:.12,slack:.003,tuck:.26}}
 // Seconds of the ceremony: when the picture of the rider begins, when the next one begins, when it is over.
 export type Times={you:number,next:number,end:number}
 // The middle of his palm in the world, how far it is up, and how much of a handshake it is. `place` is where the palms meet and `along` the way
@@ -77,7 +77,9 @@ export function givers(world:T.Object3D,{actor,rosette,low=false,times,place:ran
  const own=(me:Rig,p:T.Vector3)=>me.own(p),dir=(me:Rig,x:number,y:number,z:number)=>me.inward(V(x,y,z))
  // ---- Her hands. She holds the rosette by its lower edge, the fingers behind it and the thumb in front.
  const carried=(_t:number,me:Rig):Hold=>({at:me.chest(.30,1.20,.10),to:V(.42,.80,-.38),palm:V(-.72,.52,.22),reach:.14,off:.030,curl:-.05,thumb:.75,pinch:1,out:V(-.45,-1,.42)})
- const picks=(t:number,me:Rig):Hold=>({at:own(me,onTray(t,.032,.058,.10)),to:dir(me,-.55,.10,-.75),palm:V(-.15,1,.05),reach:.14,off:.030,curl:-.05,thumb:.6,pinch:.7,out:V(-.4,-.8,.6)})
+ // Over the rim on the way in and up again before it goes to her: the hand never goes through the tray.
+ const picks=(t:number,me:Rig):Hold=>over(0,t,me),lifts=(t:number,me:Rig):Hold=>over(.12,t,me),comes=(t:number,me:Rig):Hold=>({...over(.085,t,me),palm:V(-.35,1,.35)})
+ const over=(up:number,t:number,me:Rig):Hold=>({at:own(me,onTray(t,.032,.058+up,.10)),to:dir(me,-.55,.10,-.75),palm:V(-.15,1,.05),reach:.14,off:.030,curl:-.05,thumb:.6,pinch:.7,out:V(-.4,-.8,.6)})
  // Across the forehead, from the front: the back of her hand to the horse, the fingers behind the rosette and the thumb on it.
  const beside=(up:number,off:number,ahead=0)=>seat.clone().addScaledVector(out,off).addScaledVector(upward,up).addScaledVector(ahead_,ahead)
  const pins=(t:number,me:Rig):Hold=>{const push=.030*(1-ease((t-s.pin)/.22))+.004*sin((t-s.pin)*15)*swell(t-s.pin,.62,.1,.2),way=ahead_.clone().multiplyScalar(-.70).addScaledVector(upward,.55).addScaledVector(out,-.12).normalize();return {at:own(me,beside(0,.004+push).addScaledVector(way,-EDGE)),to:me.inward(way),palm:dir(me,out.x,out.y,out.z),reach:.14,off:.030,curl:-.05,thumb:.75,pinch:1,out:dir(me,1,-.9,-.1)}}
@@ -87,8 +89,9 @@ export function givers(world:T.Object3D,{actor,rosette,low=false,times,place:ran
  const strokes=(t:number,me:Rig):Hold=>({...steadies(t,me),at:own(me,cheek.clone().add(V(.012*sin(t*5),.035*cos(t*5)-.02,0)))})
  // Done: the hand goes down the bridge of the nose, and there it stays while the horse blows.
  const opens=(t:number,me:Rig):Hold=>({at:own(me,bridge),to:dir(me,-.55,.62,-.50),palm:dir(me,-.80,-.45,.10),reach:.10,off:.016+.004*sin(t*7),curl:.26,thumb:.2,out:dir(me,.6,-1,.2)})
- const folds=(j:number)=>(t:number,me:Rig):Hold=>({at:me.chest(.215,1.10+.004*sin(t*1.7),j?.035:-.030),to:V(.25,.12,j?-1:1),palm:j?V(-1,.10,0):V(-1,-.1,0),reach:.10,off:.012,curl:.38,thumb:.4,out:V(-.4,-1,j?.7:-.7)})
- const ladyRight:Turn[]=[[-9,1,folds(1)],[s.take-.48,.48,picks],[s.take+.05,.40,carried],[s.pin-.62,.62,pins],[s.free-.02,.26,tugs],[s.free+.46,.44,opens],[s.free+1.45,.70,()=>undefined],[s.clap-.7,.6,(t,me)=>clap(t,2.55,1,me,1.40)],[s.clap+6.5,.8,folds(1)]]
+ // One hand round the other, before the buckle of her belt.
+ const folds=(j:number)=>(t:number,me:Rig):Hold=>({at:me.chest(j?.236:.206,(j?1.094:1.082)+.004*sin(t*1.7),j?-.004:.010),to:V(.10,j?-.10:.10,j?-1:1),palm:V(-1,j?-.12:.12,0),reach:.095,off:.012,curl:j?.36:.28,thumb:j?.95:.85,open:.05,out:V(-.4,-1,j?.7:-.7)})
+ const ladyRight:Turn[]=[[-9,1,folds(1)],[s.take-.66,.36,comes],[s.take-.32,.32,picks],[s.take+.03,.24,lifts],[s.take+.24,.44,carried],[s.pin-.62,.62,pins],[s.free-.02,.26,tugs],[s.free+.46,.44,opens],[s.free+1.45,.70,()=>undefined],[s.clap-.7,.6,(t,me)=>clap(t,2.55,1,me,1.40)],[s.clap+6.5,.8,folds(1)]]
  const ladyLeft:Turn[]=[[-9,1,folds(0)],[s.take-.30,.6,()=>undefined],[s.pin-.80,.62,steadies],[s.free+.25,.40,strokes],[s.back-.15,.75,()=>undefined],[s.clap-.7,.55,(t,me)=>clap(t,2.55,0,me,1.40)],[s.clap+6.5,.8,folds(0)]]
  const face=(me:Rig)=>()=>me.eye.clone().add(V(0,-.03,0)),far=()=>V(9,1.2,-4)
  const ladyLooks:Look[]=[[-9,.5,()=>rider],[s.take-1.5,.5,t=>onTray(t,0,.02,0)],[s.take+.12,.5,()=>eyeOf],[s.pin-.62,.35,()=>seat],[s.free+.36,.35,()=>nose],[s.free+1.02,.45,()=>rider],[s.back+1.5,.6,()=>nose],[s.back+2.3,.6,()=>rider],[s.word+.45,.6,face(boy)],[s.word+2.3,.7,()=>rider]]
@@ -105,9 +108,10 @@ export function givers(world:T.Object3D,{actor,rosette,low=false,times,place:ran
  // Up to the face of the rider, and in the second shake over to the lady: did you see that?
  const hisLooks:Look[]=[[-9,.5,()=>rider],[s.take,.5,()=>seat],[s.up-.55,.45,()=>rider],[s.hold+.62,.45,face(lady)],[s.hold+1.62,.45,()=>rider],[s.away+1.0,.6,()=>eyeOf],[s.away+1.9,.6,()=>rider],[s.word+1.9,.5,()=>nose],[s.word+3.0,.7,()=>rider]]
  // ---- The boy with the tray. He has been told four times not to drop anything.
- const rim=(j:number)=>(t:number,me:Rig):Hold=>({at:own(me,onTray(t,-.050,-.004,(j?1:-1)*.215)),to:V(.80,.02,(j?-1:1)*.42),palm:V(0,1,(j?-1:1)*.10),reach:.10,off:.010,curl:.16,thumb:.9,out:V(-.6,-1,(j?1:-1)*.55)})
+ // The fingers lie flat under it, the thumb on the rim.
+ const rim=(j:number)=>(t:number,me:Rig):Hold=>({at:own(me,onTray(t,-.030,-.009,(j?1:-1)*.212)),to:V(.80,-.05,(j?-1:1)*.52),palm:V(0,1,(j?-1:1)*.06),reach:.10,off:.012,curl:-.25,thumb:.9,pinch:.62,open:.25,out:V(-.6,-1,(j?1:-1)*.55)})
  // One of the two that still have to go has slipped. He carries the tray on one arm and puts it straight, and then he has a hand free.
- const under=(t:number,me:Rig):Hold=>({at:own(me,onTray(t,-.02,-.030,-.02)),to:V(.55,.05,.80),palm:V(0,1,0),reach:.05,off:.022,curl:.10,thumb:.3,out:V(-.4,-1,-.5)})
+ const under=(t:number,me:Rig):Hold=>({at:own(me,onTray(t,-.02,-.030,-.02)),to:V(.55,.05,.80),palm:V(0,1,0),reach:.05,off:.022,curl:-.16,thumb:.3,open:.6,out:V(-.4,-1,-.5)})
  const neatens=(t:number,me:Rig):Hold=>({at:own(me,onTray(t,.050+.010*sin(t*9),.030,-.12+.012*sin(t*6))),to:V(.80,-.35,-.45),palm:V(-.15,-1,-.1),reach:.15,off:.02,curl:.20,thumb:.6,pinch:.6,out:V(-.4,-.8,.8)})
  const taps=(t:number,me:Rig):Hold=>({at:own(me,onTray(t,-.050,.012+.020*max(0,sin(t*12.6)),.205)),to:V(.85,-.10,-.35),palm:V(0,-1,-.1),reach:.15,off:.012,curl:.12,thumb:.3,out:V(-.4,-1,.7)})
  const boyRight:Turn[]=[[-9,1,rim(1)],[s.free+.10,.55,neatens],[s.free+1.45,.6,rim(1)],[s.clap+.2,.5,taps],[s.clap+5,.6,rim(1)]],boyLeft:Turn[]=[[-9,1,rim(0)],[s.free-.35,.5,under]]
@@ -202,7 +206,7 @@ function traySet(rank:number){
  const round=(w:number,d:number,r:number,n=5)=>{const out:[number,number][]=[];for(let c=0;c<4;c++)for(let i=0;i<=n;i++){const a=(c+i/n)*PI/2,sx=[1,-1,-1,1][c],sz=[1,1,-1,-1][c];out.push([sx*(w/2-r)+r*cos(a),sz*(d/2-r)+r*sin(a)])}return out}
  const rows:[number,number][]=[[-.150,.0],[-.030,.0],[-.012,.004],[-.002,.017],[.004,.021],[.010,.019],[.009,.015],[.002,.013],[-.010,-.003],[-.150,-.004]],P:number[]=[],I:number[]=[],outline=rows.map(([g])=>round(.31+2*g,.45+2*g,max(.004,.045+g))),n=outline[0].length
  rows.forEach(([,y],k)=>outline[k].forEach(([x,z])=>P.push(x,y,z)));for(let k=0;k<rows.length-1;k++)for(let i=0;i<n;i++){const a=k*n+i,b=k*n+(i+1)%n;I.push(a,a+n,b,b,a+n,b+n)}
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();metal.side=T.DoubleSide;add(g,metal);add(new T.BoxGeometry(.285,.006,.425),velvet,0,.003,0)
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();metal.side=T.DoubleSide;add(g,metal);{const o=round(.283,.423,.032),v=new T.BufferGeometry();v.setAttribute('position',new T.Float32BufferAttribute([0,.006,0,...o.flatMap(([x,z])=>[x,.006,z])],3));v.setIndex(o.flatMap((_,i)=>[0,1+(i+1)%o.length,1+i]));v.computeVertexNormals();add(v,velvet)}
  const tones=[0xa8231f,0x1d4f9a,0x2f7d46,0xc9992a],flat=(r:number,x:number,z:number,tone:number)=>{
   const p:number[]=[],c:number[]=[],ix:number[]=[],rows_:[number,number,number,T.Color][]=[[.016,.060,.0,new T.Color(tone)],[.014,.046,.005,new T.Color(0xf3efe6)],[.010,.032,.009,new T.Color(tone)]]
   for(const [r0,r1,y,col] of rows_){const m=88,b=p.length/3;for(let i=0;i<=m;i++)for(let k=0;k<2;k++){const f=i%4,a=(i+[-.1,.4,.2,-.5][f])/m*2*PI,q=(k?r1:r0)*r,up=[0,.0022,.0022,-.0008][f];p.push(cos(a)*q,y+up*(k?1:.4)+.001*(1-k),sin(a)*q);const w=(k?1.05:.62)*(f===0||f===3?.62:1);c.push(col.r*w,col.g*w,col.b*w);if(i<m&&!k){const o=b+2*i;ix.push(o,o+3,o+1,o,o+2,o+3)}}}
