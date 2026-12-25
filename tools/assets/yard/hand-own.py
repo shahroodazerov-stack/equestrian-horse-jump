@@ -1,4 +1,4 @@
-"""python3 tools/assets/yard/hand-own.py BUNDLE.blend WORK public/stable [form|skin|all]
+"""python3 tools/assets/yard/hand-own.py BUNDLE.blend WORK public/stable [form|skin|glove|all]
 
 Your own bare hand and forearm, for every place in the stable where one looks
 down at oneself. The form is the mean of the realistic man and woman of the
@@ -467,3 +467,55 @@ def skin():
         im.save(f'{OUT}/{name}.webp',lossless=False,quality=94,method=6,exact=True);print(name,os.path.getsize(f'{OUT}/{name}.webp')//1000,'KB')
     save('hand-own',A);save('hand-own-relief',R);save('hand-own-veins',Vv,1024);save('hand-own-shade',C,1024)
 if DO in('skin','all'):skin()
+
+# Glove ----------------------------------------------------------------------
+def glove():
+    """What makes a skin a riding glove: seams along the fingers with their stitches, three raised lines on the back,
+    a strap that closes it over the wrist, gathers inside, folds at the joints, a hem. Red and green are the slope, as in
+    hand-own-relief, blue is thread above a half and worn or soiled hollows below it."""
+    sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'../people'));from skin import value
+    from scipy.ndimage import gaussian_filter as blur,distance_transform_edt
+    from PIL import Image
+    N=SHEET;i,Q,B,p,n,q=cast(2,N);W2=weights(p,q,S['fs2'],tri(q));take=lambda a:(a[Q]*B[...,None]).sum(1);P=take(p)*1e3;nn=unit(take(n));W=take(W2)
+    on=np.zeros(N*N,bool);on[i]=True;near=distance_transform_edt(~on.reshape(N,N),return_distances=False,return_indices=True);sheet=lambda a:(lambda s:(s.__setitem__(i,a),s.reshape(N,N)[near[0],near[1]])[1])(np.zeros(N*N))
+    place=np.stack([sheet(P[:,k]) for k in range(3)],-1);D=np.gradient(place,axis=(0,1));JX,JY=(np.clip(blur(np.linalg.norm(D[k],axis=-1),2),.08,.6) for k in (1,0))
+    line=lambda d,w:np.exp(-(d/w)**2);I=names.index;x,y,z=P.T;back=ramp(nn[:,1],-.05,.4);palm=ramp(-nn[:,1],.05,.5);H_=np.zeros(len(P));thread=np.zeros(len(P));low=np.zeros(len(P));noise=lambda size,seed:value(P/size,seed)
+    n1,n2_,n3_=noise(13.,1),noise(5.,2),noise(2.2,3);fing=np.zeros(len(P))
+    def seam(d,t,where,step=1.7,high=.34):
+        """The edges of two pieces laid upon each other and sewn through: a ridge, a furrow beside it, and the thread in the furrow."""
+        nonlocal H_,thread,low
+        H_+=high*line(d,.50)*where;H_-=high*.55*line(abs(d)-1.15,.42)*where;st=line(d-1.15,.26)*ramp(np.sin(2*np.pi*t/step),-.35,.15)*where;thread=np.maximum(thread,st);H_+=.10*st;low+=.5*line(abs(d)-.8,.7)*where
+        H_+=.05*np.sin(2*np.pi*t/step)*line(d,1.3)*where                # The thread draws the leather in between two stitches.
+    for a,k in enumerate(FINGERS):
+        j=np.array(J[k])*1e3;own_=ramp(W[:,[I(k+'1'),I(k+'2'),I(k+'3')]].sum(1),.5,.9)
+        if k!='thumb':fing=np.maximum(fing,own_)
+        L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(j,axis=0),axis=1))];best=np.full(len(P),1e9);t=np.zeros(len(P));f=np.zeros(len(P));rad=np.ones(len(P))
+        for b in range(3):
+            d=unit(j[b+1]-j[b]);u=Bones[I(k+str(b+1))]['axes'][:,1];u=unit(u-d*(u@d));s_=np.cross(d,u);r=P-j[b];s0=r@d;l=np.linalg.norm(j[b+1]-j[b]);out=np.linalg.norm(r-np.outer(np.clip(s0,0,l+30*(b==2)),d),axis=1);m=out<best;best=np.where(m,out,best);t=np.where(m,L[b]+s0,t);f=np.where(m,np.arctan2(r@s_,r@u),f);rad=np.where(m,np.hypot(r@s_,r@u),rad)
+        # Between the fingers runs a strip of its own, sewn to back and palm.
+        reach=own_*ramp(t,(16 if k!='thumb' else 26),(24 if k!='thumb' else 34));sides=(-1,1) if k in('thumb','middle','ring') else (1,) if k=='index' else (-1,)
+        for sg in sides:seam((f*sg-1.12)*rad,t,reach*(f*sg>.2));seam((f*sg-2.05)*rad,t,reach*(f*sg>.2)*.7)
+        # Over the tip the seams meet.
+        seam(t-L[3]-1.0,f*rad,own_*(abs(f)<1.0)*ramp(t,L[2],L[2]+4)*.8)
+        for b in (1,2):
+            for o,deep in ((-3.6,.12),(-1.2,.24),(1.3,.22),(3.8,.10)):
+                c_=line(t-L[b]-o-1.1*n2_-.5*np.sin(f*2+b),.85)*own_;H_-=deep*c_*(1.25*(abs(f)>1.6)+.45*(abs(f)<=1.6));low+=.35*deep*c_
+    # Three lines on the back, over the tendons.
+    for a0,b0 in (((36,-6),(75,-10)),((36,3),(76,9)),((36,12),(73,27))):
+        a0,b0=np.array(a0,float),np.array(b0,float);d=unit(b0-a0);r=np.stack([x,z],1)-a0;t=r@d;s_=r@np.array([-d[1],d[0]]);w=back*ramp(t,-2,2)*(1-ramp(t,np.linalg.norm(b0-a0)-2,np.linalg.norm(b0-a0)+2));H_+=.42*line(s_,.75)*w;H_-=.16*line(abs(s_)-1.6,.6)*w;low+=.35*line(abs(s_)-1.5,.8)*w;H_+=.06*np.sin(2*np.pi*t/2.)*line(s_,.8)*w
+    # The thumb is set in with a seam of its own.
+    a0,b0=np.array(J['thumb'][0])*1e3,np.array(J['thumb'][1])*1e3;d=unit(b0-a0);r=P-a0;t=r@d;R_=np.linalg.norm(r-np.outer(t,d),axis=1);turn=np.arctan2((r-np.outer(t,d))@unit(np.cross(d,[0,1,0])),(r-np.outer(t,d))@unit(np.cross(np.cross(d,[0,1,0]),d)))
+    seam(t-15-3*np.cos(turn),turn*R_,(R_<27)*(1-fing)*ramp(27-R_,0,4)*(x>8)*ramp(-z,2,8),high=.28)
+    # Strap over the wrist, with a stitched edge and a hook of its own end that stands off a little.
+    c=np.array([-17.,-1.]);h=np.array([9.5,17.]);dd=np.stack([x,z],1)-c;e=np.abs(dd)-h+3;sd=np.linalg.norm(np.maximum(e,0),axis=1)+np.minimum(e.max(1),0)-3;w=back;H_+=1.15*(1-ramp(sd,-.7,.25))*w;H_-=.30*line(sd-.7,.5)*w;low+=.8*line(sd-.4,.7)*w;run=np.where(e[:,0]>e[:,1],dd[:,1],dd[:,0]);st=line(sd+1.7,.24)*ramp(np.sin(2*np.pi*run/1.7),-.35,.15)*w;thread=np.maximum(thread,st);H_-=.14*line(sd+1.7,.5)*w-.10*st
+    # Gathers inside the wrist, drawn in by a rubber band.
+    H_+=.22*np.sin(2*np.pi*(x+.8*n2_)/2.6)*palm*ramp(x,-30,-24)*(1-ramp(x,-8,-3))
+    # Hem.
+    H_+=.55*(1-ramp(x,-35.2,-34.6));H_-=.22*line(x+34.4,.5);low+=.6*line(x+34.4,.7)
+    for o in (-36.6,-38.4):st=line(x-o,.22)*ramp(np.sin(2*np.pi*z*1.0/1.7),-.35,.15);thread=np.maximum(thread,st);H_-=.10*line(x-o,.45)-.08*st
+    # It is worn: soft folds everywhere, more in the palm and where the thumb pulls.
+    fold=lambda size,seed:1-np.abs(value(np.stack([x*.55+.4*n2_*size,y,z+.3*n1*size],1)/size,seed));pull=np.exp(-(np.linalg.norm(P-(np.array(J['thumb'][1])+np.array(J['index'][0]))*500,axis=1)/20)**2)
+    H_-=(.10+.26*palm*(1-fing)+.30*pull)*(np.clip(fold(9.,41)-.45,0,.55)/.55)**2*(1-.6*fing);H_+=.10*n1+.05*n2_;low+=.25*np.clip(-n1,0,1)*palm
+    hs=blur(sheet(H_),.6);gy,gx=np.gradient(hs);code=lambda a:np.clip(a/2.4+.50196,0,1);low=np.clip(blur(sheet(low),.8)+np.clip(-(blur(hs,.8)-blur(hs,7))*1.6,0,1),0,1);th=np.clip(blur(sheet(thread),.35),0,1)
+    im=Image.fromarray((np.clip(np.stack([code(gx/JX),code(gy/JY),np.where(th>.25,.5+.5*th,.46*low)],-1),0,1)[::-1]*255+.5).astype('u1'));im.save(OUT+'/hand-own-glove.webp',quality=93,method=6,exact=True);print('glove',os.path.getsize(OUT+'/hand-own-glove.webp')//1000,'KB')
+if DO in('glove','all'):glove()

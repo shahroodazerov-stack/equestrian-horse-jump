@@ -1,5 +1,5 @@
 // The part of hand-own.mjs that runs in the page.
-// shape= or shapes=wrap*.5,flat*.5, round= the radius, side=1|-1, press=0..1, t= seconds.
+// shape= or shapes=wrap*.5,flat*.5, round= the radius, side=1|-1, press=0..1, t= seconds, glove=leather|winter.
 // before= the shape it had until t seconds ago.
 // az= el= dist= fov= where the lens stands: 0,0 looks straight at the back of the
 // hand, az goes round to the thumb with minus, el up over the finger tips.
@@ -24,6 +24,7 @@ import {stage} from '../../web/yard/barn/stage'
 import {loadThings,thing} from '../../web/yard/barn/things'
 import {daylight} from '../../web/yard/barn/hour'
 import {touch} from '../../web/yard/barn/touch'
+import {loadOwnGlove} from '../../web/people/hand-own-glove'
 import {hand,loadOwnHands,type OwnHand,type Wants} from '../../web/people/hand-own'
 type F=Record<string,string>
 const num=(f:F,k:string,d:number)=>Number(f[k]??d),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
@@ -32,11 +33,11 @@ function wants(f:F,which=f.shapes??f.shape??'rest'):Wants{
  for(const q of which.split(',')){const [k,w]=q.split('*');out[k as 'rest']={by:Number(w??1),round}}
  return out
 }
-const hands=new Map<number,OwnHand>()
+const hands=new Map<string,OwnHand>()
 // Lays the hand in a room and looks at it. A frame: right of the fingers, the fingers, away from the ground.
 function put(world:T.Object3D,f:F,at:T.Vector3,right:T.Vector3,to:T.Vector3,out:T.Vector3){
  const side=num(f,'side',1) as 1|-1;for(const h of hands.values())h.root.visible=false
- let h=hands.get(side);if(!h){h=hand(side);hands.set(side,h);world.add(h.root)}
+ const who=side+(f.glove??'');let h=hands.get(who);if(!h){h=hand(side,{glove:f.glove as 'leather'|undefined});hands.set(who,h);world.add(h.root)}
  h.root.visible=true;const [ex,ey,ez]=(f.elbow??'.10,-.24,.13').split(',').map(Number),lift=num(f,'lift',0),spot=at.clone().addScaledVector(out,lift)
  const elbow=spot.clone().addScaledVector(right,ex*side).addScaledVector(to,ey).addScaledVector(out,ez),lay=(s:number,which?:string)=>h.lay({at:spot,to,out,elbow,shapes:wants(f,which),press:num(f,'press',.6),seconds:s})
  // On the way from one shape to another, t seconds after it was asked for.
@@ -56,7 +57,7 @@ function look(f:F,camera:T.PerspectiveCamera,at:T.Vector3,right:T.Vector3,to:T.V
 }
 export async function bench(W:number,H:number){
  const canvas=document.querySelector('canvas')!,{r}=await renderer(canvas);r.setSize(W,H,false);r.toneMapping=T.ACESFilmicToneMapping;r.outputColorSpace=T.SRGBColorSpace;r.shadowMap.enabled=true;r.setClearColor(0x6d6a66)
- await Promise.all([loadOwnHands(),loadThings()])
+ await Promise.all([loadOwnHands(),loadOwnGlove(),loadThings()])
  const world=new T.Scene(),camera=new T.PerspectiveCamera(30,W/H,.05,10),sun=new T.DirectionalLight(0xfff2e0,3),held=new T.Group();world.add(new T.HemisphereLight(0xcfdcec,0x7a6250,1.5),sun,sun.target,held)
  sun.position.set(-.8,1.4,1.5);sun.castShadow=true;sun.shadow.mapSize.setScalar(2048);Object.assign(sun.shadow.camera,{left:-.25,right:.25,top:.25,bottom:-.25,near:.5,far:4});sun.shadow.normalBias=.0012;sun.shadow.radius=3
  return async(f:F,_frames:number)=>{
@@ -68,7 +69,7 @@ export async function bench(W:number,H:number){
 }
 export async function barn(W:number,H:number){
  const canvas=document.querySelector('canvas')!,{r}=await renderer(canvas);r.setSize(W,H,false);tagSubject()
- const loader=new GLTFLoader(),[body,light]=await Promise.all([loader.loadAsync('./horse/body.glb').then(withLite),loader.loadAsync('./horse/body-lite.glb'),loadHide(),loadTack(),loadHair(),loadCloth(),loadThings(),loadOwnHands()])
+ const loader=new GLTFLoader(),[body,light]=await Promise.all([loader.loadAsync('./horse/body.glb').then(withLite),loader.loadAsync('./horse/body-lite.glb'),loadHide(),loadTack(),loadHair(),loadCloth(),loadThings(),loadOwnHands(),loadOwnGlove()])
  const wasm=await WebAssembly.compile(await (await fetch('/ride.wasm')).arrayBuffer()),still=new Run(wasm,schooling,0,1).s,set=await stage(r,{full:body.scene,light:light.scene},still,{low:false,rich:true,software:false})
  const held=new T.Group();set.world.add(held);let horse:ReturnType<typeof set.add>|undefined,skin:ReturnType<typeof touch>|undefined,key='',stamp=0
  return async(f:F,frames:number)=>{
