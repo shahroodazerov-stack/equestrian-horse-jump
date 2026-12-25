@@ -281,9 +281,9 @@ ${crowdLight}
    float blood_=.50*cheek_+.45*tip_+.30*ear_-.22*brow_+.12*orbit_+.20*patch_*(.45+.55*cheek_),brown_=.10+.30*orbit_+.16*brow_+.22*fall_+.07*patch_;
    // Deep skin differs in brown and not in red: darker round the eyes and the mouth, and never one even colour.
    brown_+=deep*(.35*orbit_+.20*patch_+.30*exp(-pow((y_+.076)/.020,2.)-pow(z_/.030,2.))*on-.12*cheek_);
-   c_.rgb*=exp(-vec3(.055,.34,.31)*(1.-.45*deep)*blood_-vec3(.22,.36,.53)*brown_*mix(.4,1.,head_))*(1.-.10*fall_);
+   c_.rgb*=exp(-vec3(.055,.34,.31)*(1.-.75*deep)*blood_-mix(vec3(.22,.36,.53),vec3(.33,.37,.42),deep)*brown_*mix(.4,1.,head_))*(1.-.10*fall_);
    // The blue is measured in photographs, as on the riders. A neck was the yellowest of all.
-   c_.b*=1.06+.18*(1.-head_*smoothstep(-.145,-.095,y_));c_.rgb*=mix(vec3(1.),vec3(.95,1.03,1.03),deep);
+   c_.b*=1.06+.18*(1.-head_*smoothstep(-.145,-.095,y_));c_.rgb*=mix(vec3(1.),vec3(.94,1.15,1.38),deep);
   }
   // In the ground of a fold there is less light than on its ridge.
   diffuseColor=vec4(c_.rgb,cover_);
@@ -334,7 +334,7 @@ ${crowdLight}
    if(kind_<.5&&gloss_>.90)reflectedLight.indirectSpecular*=.35;
    if(kind_>1.5&&kind_<2.5)reflectedLight.indirectSpecular*=.55;}`)
  }
- m.customProgramCacheKey=()=>'cast-body-18'+low
+ m.customProgramCacheKey=()=>'cast-body-20'+low
  const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});depth.onBeforeCompile=q=>dressed(q,uniforms,false);depth.customProgramCacheKey=()=>'cast-shadow-3'
  const mesh=new T.Mesh(g,m);mesh.name=who[0].toUpperCase()+who.slice(1);mesh.customDepthMaterial=depth;mesh.castShadow=mesh.receiveShadow=true;mesh.matrixAutoUpdate=false;mesh.visible=false
  // The points come from the stage, so the frustum is asked about the place.
