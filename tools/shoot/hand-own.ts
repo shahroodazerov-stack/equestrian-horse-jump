@@ -1,5 +1,5 @@
 // The part of hand-own.mjs that runs in the page.
-// shape= or shapes=wrap*.5,flat*.5, round= the radius, side=1|-1, press=0..1, t= seconds, glove=leather|winter.
+// shape= or shapes=wrap*.5,flat*.5, round= the radius, side=1|-1, press=0..1, t= seconds, glove=leather|winter, tone=r,g,b in linear light.
 // before= the shape it had until t seconds ago.
 // az= el= dist= fov= where the lens stands: 0,0 looks straight at the back of the
 // hand, az goes round to the thumb with minus, el up over the finger tips.
@@ -37,7 +37,7 @@ const hands=new Map<string,OwnHand>()
 // Lays the hand in a room and looks at it. A frame: right of the fingers, the fingers, away from the ground.
 function put(world:T.Object3D,f:F,at:T.Vector3,right:T.Vector3,to:T.Vector3,out:T.Vector3){
  const side=num(f,'side',1) as 1|-1;for(const h of hands.values())h.root.visible=false
- const who=side+(f.glove??'');let h=hands.get(who);if(!h){h=hand(side,{glove:f.glove as 'leather'|undefined});hands.set(who,h);world.add(h.root)}
+ const who=side+(f.glove??'')+(f.tone??'');let h=hands.get(who);if(!h){h=hand(side,{glove:f.glove as 'leather'|undefined,tone:f.tone?.split(',').map(Number) as [number,number,number]|undefined});hands.set(who,h);world.add(h.root)}
  h.root.visible=true;const [ex,ey,ez]=(f.elbow??'.10,-.24,.13').split(',').map(Number),lift=num(f,'lift',0),spot=at.clone().addScaledVector(out,lift)
  const elbow=spot.clone().addScaledVector(right,ex*side).addScaledVector(to,ey).addScaledVector(out,ez),lay=(s:number,which?:string)=>h.lay({at:spot,to,out,elbow,shapes:wants(f,which),press:num(f,'press',.6),seconds:s})
  // On the way from one shape to another, t seconds after it was asked for.
