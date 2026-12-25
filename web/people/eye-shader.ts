@@ -15,7 +15,7 @@ export const irises:Iris[]=[
  {outer:[.046,.023,.010],inner:[.135,.066,.024],ring:.62},                  // hazel brown
  {outer:[.018,.0085,.0045],inner:[.052,.022,.0085],ring:.5},                 // dark brown
  {outer:[.060,.092,.098],inner:[.135,.135,.088],ring:.70},                  // grey green
- {outer:[.032,.066,.140],inner:[.090,.150,.215],ring:.72},                  // deep blue
+ {outer:[.036,.062,.106],inner:[.100,.142,.178],ring:.72},                  // blue, with the grey in it that every blue eye has
  {outer:[.024,.0115,.0058],inner:[.078,.034,.0125],ring:.45},               // very dark brown
  {outer:[.060,.090,.070],inner:[.170,.172,.094],ring:.58}]                  // grey green, lighter than the third
 
