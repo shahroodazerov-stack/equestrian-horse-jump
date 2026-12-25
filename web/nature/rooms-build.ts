@@ -17,6 +17,7 @@ import {raiseSites} from './sites'
 import {bank,earth} from './bank'
 import {Pieces} from './batch'
 import {raiseYard,wallPiece,yardOf} from './masonry'
+import {erratic,raiseErratics} from './erratics'
 import {bankAt,clearOf,culmAt,grownOf,roomsOf,sidesOf,type Culm,type Room} from './rooms'
 
 type Q=()=>number
@@ -30,13 +31,13 @@ export function buildRooms(root:T.Object3D,r:Relief,clock:T.IUniform<number>,low
   if(o.top==='wall')dryWall(root,r,o,i,clear,low)
   if(o.top==='yew')yews(root,r,o,i,clear,low)
   if(o.rails)boards(root,r,o,i,clear,low)
-  if(o.stones)boulders(root,r,o,i,clear)
+  if(o.stones)boulders(r,o,i,low,clear)
   if(o.things||o.line||o.gates||o.creek)raiseThings(root,r,o,i,clear,clock,low)
   for(const [what,hand,off,a,b] of o.line??[])if(what==='dry')dryWall(root,r,{...o,from:a??o.from,to:b??o.to,...(hand?{sides:[hand]}:{})},i,clear,low,off)
  })
  if(g.culms.length)bamboo(root,g.culms,clock,low)
  raiseSites(root,r,clock,low)
- banks.raise(root,low);raiseYard(root,r)
+ banks.raise(root,low);raiseYard(root,r);raiseErratics(root,r,clock)
 }
 // The feet of the great trees (roots.ts), and lianas, in curtains beside the way and in short ends above it, where no rider and no lens can reach them.
 function wood(root:T.Object3D,r:Relief,o:Room,no:number,clear:(x:number,v:number)=>number,low:boolean){
@@ -54,9 +55,9 @@ function wood(root:T.Object3D,r:Relief,o:Room,no:number,clear:(x:number,v:number
  const geo=k.geometry();geo.computeBoundingSphere();const e=new T.Mesh(geo,houseMaterial(0));e.name='Lianas '+no;e.receiveShadow=true;e.userData.far=low?120:190;root.add(e)
 }
 // Stones that lie where the plough or the ice left them, half sunk and with moss on their shoulders. The scans of props.ts.
-function boulders(root:T.Object3D,r:Relief,o:Room,no:number,clear:(x:number,v:number)=>number){
+function boulders(r:Relief,o:Room,no:number,low:boolean,clear:(x:number,v:number)=>number){
  const way=wayOf(r),q=rand(3300+no*53),p:[number,number,number]=[0,0,0]
- for(let i=0,n=Math.round((o.to-o.from)*o.stones!/100);i<n;i++){const side=q()<.5?-1:1,size=.45+1.25*q()*q(),m=o.from+(o.to-o.from)*q();for(let j=0,many=1+Math.floor(2.4*q());j<many;j++){const s=j?size*(.3+.3*q()):size;way.point(m+j*1.3*(q()-.2),side*(5.0+s*.9+5*q()*q()+j*.6),p);const [x,v]=p;if(clear(x,v)<4.5+s*.85)continue;placeProp(root,'boulder',x,r.height(x,v)-.24*s,-v,q()*6.283,{size:[s,s*(.8+.35*q()),s],dye:r.c.land==='alps'?[.64,1.12,1.46]:[.80,.90,.84]})}}
+ for(let i=0,n=Math.round((o.to-o.from)*o.stones!/100);i<n;i++){const side=q()<.5?-1:1,size=.45+1.25*q()*q(),m=o.from+(o.to-o.from)*q();for(let j=0,many=1+Math.floor(2.4*q());j<many;j++){const s=j?size*(.3+.3*q()):size;way.point(m+j*1.3*(q()-.2),side*(5.0+s*.9+5*q()*q()+j*.6),p);const [x,v]=p;if(clear(x,v)<4.5+s*.85)continue;erratic(r,low,x,v,s*1.15,q)}}
 }
 // A dry stone wall on top of a bank: every yard laid stone by stone, and here and there one has come down.
 const lines=(r:Relief,o:Room,off:number,gap:number,clear:(x:number,v:number)=>number,least:number,each:(a:T.Vector3,b:T.Vector3,m:number,side:number)=>void,sides=sidesOf(o) as readonly number[])=>{const way=wayOf(r),p:[number,number,number]=[0,0,0];for(const side of sides){let last:T.Vector3|undefined;for(let m=o.from-3;m<o.to+3;m+=.25){way.point(m,side*(off+.35*(noise(m*.06,side*3+2)-.5)),p);if(clear(p[0],p[1])<least){last=undefined;continue}const e=new T.Vector3(p[0],r.height(p[0],p[1]),-p[1]);if(!last){last=e;continue}const d=last.distanceTo(e);if(d<gap)continue;if(d<gap*1.5)each(last,e,m,side);last=e}}}

@@ -8,7 +8,8 @@ import {Kit,L,type C,type P} from '../wild-houses'
 import type {Relief} from '../wild-relief'
 import {crafted,H,solidOf,withSolid} from './crafted'
 import {limb} from './place-kit'
-import {board,round_} from './wings'
+import {round_} from './wings'
+import {arrowBoard} from './signpost'
 import {dry} from './ashore'
 
 // One point a metre, its direction, and how far it lies from the straight way.
@@ -52,11 +53,9 @@ export function markLanes(root:T.Object3D,r:Relief,low:boolean){
   // The board stands on the side of the bend, before it, and looks at whoever is coming.
   for(const back of [2,5,8,11,14]){const e=line.reduce((m,p,i)=>Math.hypot(p[0]-l.p[0][0],p[1]-l.p[0][1])<Math.hypot(line[m][0]-l.p[0][0],line[m][1]-l.p[0][1])?i:m,0),i=Math.max(1,e-back*2+8),a=line[i-1],b=line[i],w=Math.hypot(b[0]-a[0],b[1]-a[1])||1,d=[(b[0]-a[0])/w,(b[1]-a[1])/w],o=5.4*l.side,x=b[0]+o*d[1],v=b[1]-o*d[0]
    if(!dry(r,x,v,.5)||l.p.some(p=>Math.hypot(p[0]-x,p[1]-v)<half-.6)||c.g.some(g=>g.k&&Math.hypot(g.p[0]-x,g.p[1]-v)<2.2))continue
-   const own=new Kit(),turn=Math.atan2(-d[0],d[1]),cs=Math.cos(turn),sn=Math.sin(turn),h=y(x,v);for(const s of [-1,1])limb(own,[[s*.62,-.4,0],[s*.62,1.95,0]],.050,.045,low?6:10,[.30,.21,.125],.06,H.wood);own.box(0,1.45,.045,1.62,.80,.05,H.cloth,chalk);own.box(0,1.45,.030,1.72,.90,.04,H.paint,ink)
-   const arrow:[number,number][]=[[-.62,1.35],[.12,1.35],[.12,1.16],[.62,1.45],[.12,1.74],[.12,1.55],[-.62,1.55]]
-   board(own,l.side>0?arrow:arrow.map(([a,b]):[number,number]=>[-a,b]).reverse(),.012,H.cloth,ink,.078)
-   // Large enough to be read from sixty metres, and painted this week: worn paint broke the arrow in two.
-   for(let i=0;i<own.p.length;i++)own.p[i]*=1.38
+   const own=new Kit(),turn=Math.atan2(-d[0],d[1]),cs=Math.cos(turn),sn=Math.sin(turn),h=y(x,v);
+   // Large enough to be read from sixty metres.
+   arrowBoard(own,c.land!,l.side,l.num*3.7+x*.13,low)
    for(let i=0;i<own.p.length;i+=3){k.p.push(x+own.p[i]*cs+own.p[i+2]*sn,h+own.p[i+1],-v-own.p[i]*sn+own.p[i+2]*cs);k.n.push(own.n[i]*cs+own.n[i+2]*sn,own.n[i+1],-own.n[i]*sn+own.n[i+2]*cs)}for(const q of own.m)k.m.push(q);for(const q of own.c)k.c.push(q);for(const q of own.p)solid.push(q);break}
   // Stakes on the outside of the way all round, on the inside only where it bends.
   for(const s of [-1,1]){let was:P|undefined;for(let i=4;i<n-4;i+=5){const bend=Math.abs(Math.atan2(l.d[Math.max(0,i-6)][0]*l.d[Math.min(n-1,i+6)][1]-l.d[Math.max(0,i-6)][1]*l.d[Math.min(n-1,i+6)][0],1))

@@ -83,7 +83,7 @@ export function* venueInParts(sc:T.Scene,asked:Course,performanceMode=false,cine
    made.push(c.home&&g.k===2?homeWater(sc,c,g,i,performanceMode,homeMaterial(performanceMode)):obstacle(sc,c,g,i,performanceMode,skin,enamel));yield
   }
   obs=made
-  if(c.mode===2)obs.forEach((o,i)=>fieldMargin(o.local,c,c.g[i]))
+  if(c.mode===2)obs.forEach((o,i)=>fieldMargin(o.local,c,c.g[i],performanceMode))
   yield
   if(!home){
    if(!moves)corners(sc,c,performanceMode)

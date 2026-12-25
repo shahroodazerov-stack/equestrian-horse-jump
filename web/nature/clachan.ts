@@ -43,7 +43,7 @@ const street:readonly Croft[]=[
  [1607.5,-1,'wwwdwr','wwwwww','gg','beam'],
  [1619,1,'hhhrh','hrrhh','s.','nettle']]
 export function clachan(g:Ground){
- const {root,r,q,low,clock}=g,way=wayOf(r),p:[number,number,number]=[0,0,0],yard=yardOf(r,low),wood=new Kit(),lintels:Slab[]=[],weeds:Spot[]=[],grass:Spot[]=[],heath:Spot[]=[],loose:{x:number,v:number,s:number}[]=[]
+ const {root,r,q,low,clock}=g,way=wayOf(r),p:[number,number,number]=[0,0,0],yard=yardOf(r,low),wood=new Kit(),lintels:Slab[]=[],weeds:Spot[]=[],fox:Spot[]=[],grass:Spot[]=[],heath:Spot[]=[],loose:{x:number,v:number,s:number}[]=[]
  for(const [no,[m,side,front,behind,ends,inside,off=5.95]] of street.entries()){
   way.point(m,side*off,p);const t=p[2],[X,V]=p,wide=front.length*long,ax=cos(t),av=sin(t),bx=side*sin(t),bv=-side*cos(t)
   // `u` along the street, `w` away from it.
@@ -59,6 +59,8 @@ export function clachan(g:Ground){
   for(const [i,s] of [-1,1].entries()){const c=ends[i];if(c!=='.')put(c==='g'?'gable':'stump',s*(wide/2-.28),(deep-.6)/2,s,deep);else for(let j=0;j<(low?4:12);j++)loose.push({...world(s*(wide/2-.3)+1.3*(q()-.5),(deep-.6)*q()),s:.2+.3*q()})}
   // Nettles stand thick where the hearth and the byre were; along the foot of the walls long grass.
   for(let i=0,n=low?9:30;i<n;i++){const e=world((q()-.5)*(wide-1.4),.6+(deep-1.8)*q());if(g.free(e.x,e.v)>5.3)weeds.push({x:e.x,y:r.height(e.x,e.v)-.03,z:-e.v,s:.75+.5*q()})}
+  // Foxgloves where the light comes in: in clumps against the back wall and in the gap of the door, a few outside.
+  for(let j=0;j<4;j++){const u=(q()-.5)*(wide-1.6),w=j===3?-.55:deep-1.3-1.3*q()*q();for(let i=0,n=low?2:3+Math.floor(4*q());i<n;i++){const e=world(u+.8*(q()-.5),w+(j===3?-.25*q():.5*(q()-.5)));if(g.free(e.x,e.v)>5)fox.push({x:e.x,y:r.height(e.x,e.v)-.03,z:-e.v,s:.75+.5*q()})}}
   for(let i=0,n=low?8:26;i<n;i++){const e=world((q()-.5)*(wide+1),q()<.62?-.45-.25*q():deep-.1+.5*q());if(g.free(e.x,e.v)>4.6)(q()<.28?weeds:grass).push({x:e.x,y:r.height(e.x,e.v)-.02,z:-e.v,s:.7+.6*q()})}
   const y=ground(0,2.2),spot=(u:number,w:number,h:number):[number,number,number]=>{const e=world(u,w);return [e.x,y+h,-e.v]}
   if(inside==='beam'){// The roof tree has come down with one end still on the gable, and two pairs of couples lie under it.
@@ -67,7 +69,7 @@ export function clachan(g:Ground){
  for(const e of loose)if(g.free(e.x,e.v)>4.9+e.s*.6)yard.loose(e.x,r.height(e.x,e.v)+e.s*.12,-e.v,e.s*1.15,q)
  rocks(root,lintels,low,'Lintels')
  if(wood.p.length){const o=wood.geometry();o.computeBoundingSphere();const e=new T.Mesh(o,houseMaterial(0));e.name='Fallen roof trees';e.castShadow=e.receiveShadow=true;e.userData.far=low?110:220;root.add(e)}
- growStems(root,'nettle',weeds,clock,low,'Nettles');growStems(root,'sedge',grass,clock,low,'Grass on the walls');growStems(root,'heath',heath,clock,low,'Heather on the walls')
+ growStems(root,'nettle',weeds,clock,low,'Nettles');growStems(root,'foxglove',fox,clock,low,'Foxgloves');growStems(root,'sedge',grass,clock,low,'Grass on the walls');growStems(root,'heath',heath,clock,low,'Heather on the walls')
 }
 // Where the peat was cut: a black bank as high as his knee and higher, cut in steps with the spade, heather hanging over it.
 export function peatbank(g:Ground){

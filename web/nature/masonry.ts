@@ -237,6 +237,7 @@ export function stoneSkin(land:string){
     col*=mix(1.,.30,smoothstep(.25,1.,joint));
     float cav=smoothstep(.02,.80,nn.z);open_=mix(1.,cav,.80)*(1.-.90*smoothstep(.05,.95,joint))*mix(.62,1.,smoothstep(-.05,.40,lie_.x))*(1.-.4*pore);
     vec2 g=(nn.xy*2.-1.)*1.5*(1.-.75*moss);g+=near_*vec2(noise(f*37.+3.)-.5,noise(f*37.+29.)-.5)*(.55+.9*pore);g+=moss*(vec2(noise(f*47.),noise(f*47.+9.))-.5)*1.3*mid_;face_=vec3(g,1.);diffuseColor.rgb=col;}`)
+   .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularF90=.45;')
    .replace('#include <normal_fragment_maps>',`{vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);vec2 ux=dFdx(skin_.xy),uy=dFdy(skin_.xy);float det=ux.x*uy.y-ux.y*uy.x;if(abs(det)>1e-14){vec3 t=normalize((px*uy.y-py*ux.y)*sign(det)),b=normalize((py*ux.x-px*uy.x)*sign(det));normal=normalize(normal+(t*face_.x+b*face_.y)*.85);}}`)
    .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=open_;reflectedLight.indirectSpecular*=open_*open_*.6;reflectedLight.directDiffuse*=smoothstep(-.10,.55,open_);reflectedLight.directSpecular*=open_*.6;')}
  m.customProgramCacheKey=()=>'dry stone '+land;return m
