@@ -1,4 +1,5 @@
 // A turn inside the marked line says once what it has won; a round along the line says nothing.
+import {sampleGround} from '../../tools/riding/sample'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {coursesAt} from '../../content/circuit'
@@ -6,7 +7,6 @@ import {raised} from '../../content/classes'
 import {Happens,packAssists,presets,unpackAssists} from '../../content/ride-events'
 import type {P} from '../../content/courses'
 import {InsideLine,worth} from '../../web/interface/inside-line'
-import {groundOf} from '../../web/ride/ground'
 import {coreFile,newest} from '../../web/riding-core'
 import {Run} from '../../web/run'
 import {approach} from '../../web/stride'
@@ -21,7 +21,7 @@ function cut(path:readonly P[],gates:readonly {p:P}[],wide:number):P[]{
  })
 }
 function ride(site:number,seed:number,wide:number){
- const course=raised(coursesAt(site)[2]!,110),run=new Run(wasm,course,0,help,0,0,undefined,{version,ground:groundOf(course,version)}),s=run.s,b=new Beginner(seed,.3,true),inside=new InsideLine,own=wide?cut(run.path,course.g,wide):run.path
+ const course=raised(coursesAt(site)[2]!,110),run=new Run(wasm,course,0,help,0,0,undefined,{version,ground:sampleGround(course)}),s=run.s,b=new Beginner(seed,.3,true),inside=new InsideLine,own=wide?cut(run.path,course.g,wide):run.path
  let seen=0;const said:number[]=[],all:number[]=[]
  b.input.ups=()=>Math.max(1,3-s[5]!);b.input.halted=()=>s[4]!<.3;b.input.reverses=()=>true;b.input.saddle=()=>({help:unpackAssists(help),target:s[5]!,air:s[19]!>=0,country:false,own:true})
  while(!run.finished&&s[0]!<120*200){
