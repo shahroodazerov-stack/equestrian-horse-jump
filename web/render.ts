@@ -8,5 +8,8 @@ export async function renderer(canvas:HTMLCanvasElement){
  const gl=r.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info')
  const gpu=String(ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER))
  const software=/swiftshader|llvmpipe|software|basic render/i.test(gpu)
+ // Asking after each shader whether it is right stops everything until the driver
+ // answers. The checks run without a card, and there it is still asked.
+ r.debug.checkShaderErrors=software||import.meta.env.DEV
  return {r,gpu,software,backend:'WebGL 2'}
 }

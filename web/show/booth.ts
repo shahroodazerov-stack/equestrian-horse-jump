@@ -2,7 +2,7 @@
 // speak and keeps what they said, so that a replay has the same words.
 import type {Course} from '../../content/courses'
 import type {RideEvent} from '../sim'
-import {comment,Commentary,fresh,nextClass,type Memory,type Said,type Tongue} from './commentary'
+import {comment,Commentary,fresh,nextClass,type Again,type Memory,type Said,type Tongue} from './commentary'
 import {en as english} from './lines/en'
 import {Reader,type Moment} from './moments'
 import type {Situation} from './situation'
@@ -34,9 +34,10 @@ export class Booth{
   this.reader.step(s)
   const list=this.reader.take();this.talk.hear(list,s[0]);return list
  }
- // The word about the result, for the seconds after the finish.
- end(seconds:number){
-  this.talk.after(seconds)
+ // The word about the result, for the seconds after the finish, and the words to the
+ // deciding fence when that is shown again.
+ end(seconds:number,again?:Again){
+  this.talk.after(seconds,again)
   kept.delete(this.id);kept.set(this.id,this.talk.said.slice())
   if(kept.size>room)kept.delete(kept.keys().next().value!)
  }

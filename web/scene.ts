@@ -32,7 +32,7 @@ import type {Fallen} from './view/fallen'
 import {ghost} from './view/ghost'
 import {presetFor,type Preset} from './view/presets'
 import {loadModels} from './view/load'
-import {letGo,warm} from './view/warm'
+import {letGo,settled,warm} from './view/warm'
 import {picturesFor,pictureSize} from './view/textures'
 import {fitting} from './wardrobe'
 import {waterMirror} from './water-mirror'
@@ -204,7 +204,7 @@ export async function gameView(canvas:HTMLCanvasElement){
    try{picture!(sc,eye,view)}finally{economy(false);surface.end()}
    // The loading screen is still up. On the processor alone every shader costs
    // a fifth of a second and nobody waits for those that may never come.
-   if(fresh&&!home){fresh=false;if(!software){warm(r,sc,camera);picture!.warm()}}
+   if(fresh&&!home){fresh=false;if(!software){warm(r,sc,camera);picture!.warm();reflection?.warm(r);settled(r)}}
   }
  }
  // How the player likes the picture: length of the exposure, sway of the

@@ -10,7 +10,7 @@ import {bedsOf,callOf,voicesOf,yard} from '../../web/sound/air'
 import {beat,calls,from,sourceOf,yardOf} from '../../web/sound/yard'
 import {people} from '../../web/sound/answers'
 import {placeOf} from '../../web/sound/place'
-import {acoustic} from '../../web/reflections'
+import {acoustic,reflections} from '../../web/reflections'
 import {standsAt} from '../../web/home/people'
 import {barn} from '../../web/home/plan'
 import {dry,weather,weatherAt} from '../../web/light/conditions'
@@ -28,6 +28,13 @@ for(const c of home){
   const q=calls([0,u,v,yaw,4],x,z),side=(x-u)*Math.cos(yaw)-(-z-v)*Math.sin(yaw)
   assert.ok(q.db<=0&&q.db>-9&&Math.abs(q.pan)<.65&&q.cut>3500,JSON.stringify(q));if(Math.abs(side)>4)assert.equal(Math.sign(q.pan),Math.sign(side))
  }
+}
+// What comes back from the barn and the wood arrives as late as they are far away: a delay
+// line that is too short would give the last two back together, at a quarter of a second.
+{
+ const lines:{room:number,delayTime:{value:number}}[]=[],node=()=>({connect:(o:unknown)=>o,disconnect(){},delayTime:{value:0},frequency:{value:0},Q:{value:0},gain:{value:0},pan:{value:0}})
+ const a={createDelay:(room:number)=>{const d={...node(),room};lines.push(d);return d},createBiquadFilter:node,createGain:node,createStereoPanner:node} as unknown as BaseAudioContext
+ for(const c of [home[0],show])reflections(a,a.createGain(),a.createGain(),c);assert.ok(lines.length>7);for(const d of lines)assert.ok(d.delayTime.value<=d.room,`${d.delayTime.value} s in a line of ${d.room} s`)
 }
 assert.ok(!placeOf(show).alone&&people(show)>.5)
 // He rides up the ring with the barn on his left, and back with the barn on his right.
