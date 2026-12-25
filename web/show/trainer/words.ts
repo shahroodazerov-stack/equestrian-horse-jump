@@ -274,6 +274,7 @@ export const after:Readonly<Record<string,string|readonly string[]>>={
  clear:['Clear. One of them was close, though.','Nothing down. One was close, so watch that one.'],
  out:'We’ll go back to a small fence first.',
  wrong:'You jumped the wrong one. Walk the course again, and say the numbers out loud.',
+ order:'You jumped one before its turn, and that’s dear. Say the numbers out loud as you go.',
  left:'You lost your way out there. Look for the next number as soon as you land, and turn.',
  clock:'That took far too long. If one goes wrong, leave it and ride the next.',
  finish:'There were still fences to jump. Count them before you ride.'

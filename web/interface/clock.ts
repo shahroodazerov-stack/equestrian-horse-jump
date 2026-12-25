@@ -29,7 +29,7 @@ export const nextPlace=(site:number)=>places[(places.findIndex(p=>p.site===site)
 export const fencesOf=(c:Course)=>c.g.filter(g=>g.k&&!g.alt).length
 const cents=(n:number)=>Math.round(n*100)/100
 // Seconds for rails and stops, up to a fence. Being slow costs time already and nothing on top.
-export const owed=(events:readonly RideEvent[],to=Infinity)=>events.reduce((n,e)=>n+((e.type===6||e.type===7||e.type===8)&&e.index<=to?e.value:0),0)
+export const owed=(events:readonly RideEvent[],to=Infinity)=>events.reduce((n,e)=>n+((e.type===6||e.type===7||e.type===8||e.type===15)&&e.index<=to?e.value:0),0)
 export const total=(r:Ride)=>cents(r.result.time+owed(r.events))
 const home=(r:Ride,id:string)=>r.c.id===id&&r.result.status===1&&supported(r.version)&&r.steps.length>0
 export const bestOf=(d:Pick<Disk,'rides'|'pacers'>,id:string)=>[...d.pacers??[],...d.rides].filter(r=>home(r,id)).sort((a,b)=>total(a)-total(b))[0] as Ride|undefined
