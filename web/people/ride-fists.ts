@@ -34,12 +34,12 @@ const lot=(tick:number,salt:number)=>{let h=(Math.round(tick)*2654435761+salt*40
 // neck. much: how far it goes with the neck. fingers: thumb first, on top of the soft fist, above nought is tighter.
 type Own={roll:number,up:number,ahead:number,out:number,in:number,drop:number,late:number,much:number,fingers:readonly number[]}
 const pairs:readonly (readonly [Own,Own])[]=[
- [{roll:24,up:.012,ahead:-.004,out:.004,in:7,drop:3,late:.010,much:.94,fingers:[.10,.06,-.04,.02,-.22]},{roll:29,up:-.004,ahead:.016,out:-.002,in:11,drop:7,late:.034,much:1.06,fingers:[-.10,-.24,-.05,.10,.04]}],
- [{roll:29,up:-.006,ahead:.012,out:.008,in:12,drop:6,late:.030,much:1.10,fingers:[.05,-.20,.05,.18,.10]},{roll:25,up:.010,ahead:-.008,out:.002,in:6,drop:2,late:.008,much:.96,fingers:[.18,.10,.12,.10,-.15]}],
- [{roll:23,up:.010,ahead:.008,out:-.004,in:5,drop:1,late:.022,much:.84,fingers:[.20,.20,.18,.22,.12]},{roll:27,up:0,ahead:-.006,out:.002,in:9,drop:5,late:.006,much:.90,fingers:[.05,.12,.02,.20,.20]}],
- [{roll:26,up:.004,ahead:.010,out:.010,in:9,drop:4,late:.036,much:1,fingers:[-.12,-.30,-.18,0,-.25]},{roll:22.5,up:.014,ahead:-.004,out:.006,in:6,drop:7,late:.012,much:.92,fingers:[0,-.10,-.10,.05,-.35]}],
- [{roll:30,up:-.004,ahead:-.006,out:.012,in:13,drop:8,late:.014,much:1.14,fingers:[.15,.05,.05,.12,-.30]},{roll:26,up:.008,ahead:.014,out:.006,in:8,drop:3,late:.040,much:1.04,fingers:[-.05,-.18,.08,.15,.05]}],
- [{roll:25,up:.006,ahead:.006,out:0,in:8,drop:4,late:.024,much:.96,fingers:[.05,0,0,.08,-.10]},{roll:27.5,up:.002,ahead:-.004,out:.002,in:10,drop:5,late:.010,much:1,fingers:[0,-.08,.04,.06,-.02]}]
+ [{roll:22,up:.012,ahead:-.004,out:.004,in:4.3,drop:3,late:.010,much:.94,fingers:[.10,.06,-.04,.02,-.22]},{roll:27,up:-.004,ahead:.016,out:-.002,in:6.8,drop:7,late:.034,much:1.06,fingers:[-.10,-.24,-.05,.10,.04]}],
+ [{roll:27,up:-.006,ahead:.012,out:.008,in:7.4,drop:6,late:.030,much:1.10,fingers:[.05,-.20,.05,.18,.10]},{roll:23,up:.010,ahead:-.008,out:.002,in:3.7,drop:2,late:.008,much:.96,fingers:[.18,.10,.12,.10,-.15]}],
+ [{roll:21.5,up:.010,ahead:.008,out:-.004,in:3.1,drop:1,late:.022,much:.84,fingers:[.20,.20,.18,.22,.12]},{roll:25,up:0,ahead:-.006,out:.002,in:5.6,drop:5,late:.006,much:.90,fingers:[.05,.12,.02,.20,.20]}],
+ [{roll:24,up:.004,ahead:.010,out:.010,in:5.6,drop:4,late:.036,much:1,fingers:[-.12,-.30,-.18,0,-.25]},{roll:21,up:.014,ahead:-.004,out:.006,in:3.7,drop:7,late:.012,much:.92,fingers:[0,-.10,-.10,.05,-.35]}],
+ [{roll:27,up:-.004,ahead:-.006,out:.012,in:8.1,drop:8,late:.014,much:1.14,fingers:[.15,.05,.05,.12,-.30]},{roll:23.5,up:.008,ahead:.014,out:.006,in:5,drop:3,late:.040,much:1.04,fingers:[-.05,-.18,.08,.15,.05]}],
+ [{roll:23,up:.006,ahead:.006,out:0,in:5,drop:4,late:.024,much:.96,fingers:[.05,0,0,.08,-.10]},{roll:25.5,up:.002,ahead:-.004,out:.002,in:6.2,drop:5,late:.010,much:1,fingers:[0,-.08,.04,.06,-.02]}]
 ]
 // ---- Places --------------------------------------------------------------------------------
 // The crest at rest, metres ahead of the middle of the horse and its height there.
@@ -105,8 +105,8 @@ export function fistsOf(q:Said):[Fist,Fist]{
  const goes=(i:number)=>air?.16*ramp(since,.5,.9)*(1-ramp(arc,0,.3))+ramp(arc,.0,.34+.05*(i===first?1:0))*(1-.16*(1-ramp(arc,0,.3))):max(.16*smooth(q.ready)*ramp(since,.5,.9),1-ramp(since,.05+.07*(i===catches?1:0),.44+.10*(i===catches?1:0)))
  // Taking up the rein again: when, which hand, and once or twice.
  const free=since<9&&!air?1-ramp(9-near,0,4):0,grips=[0,1].map(i=>{
-  const at=(k:number)=>.50+.36*k+.10*lot(landed,4+k),mine=(k:number)=>(first+k)%2===i,b=(k:number)=>{const x=since-at(k);return x>0&&x<.42?x/.42:-1}
-  let slide=0,open=0,helps=0;for(let k=0;k<(twice?4:2);k++){const x=b(k);if(x<0)continue;const go=smooth(x/.38)*(1-smooth((x-.52)/.48)),hold=smooth(x/.18)*(1-smooth((x-.72)/.28));if(mine(k)){slide+=go;open+=smooth(x/.16)*(1-smooth((x-.36)/.14))}else helps+=hold}
+  const at=(k:number)=>.36+.29*k+.06*lot(landed,4+k),mine=(k:number)=>(first+k)%2===i,b=(k:number)=>{const x=since-at(k);return x>0&&x<.38?x/.38:-1}
+  let slide=0,open=0,helps=0;for(let k=0;k<(twice?3:2);k++){const x=b(k);if(x<0)continue;const go=smooth(x/.38)*(1-smooth((x-.52)/.48)),hold=smooth(x/.18)*(1-smooth((x-.72)/.28));if(mine(k)){slide+=go;open+=smooth(x/.16)*(1-smooth((x-.36)/.14))}else helps+=hold}
   return {slide:slide*free*live,open:open*free,helps:helps*free*live}
  })
  // At rest one of them always finds something to do. Eleven seconds, and another one.
@@ -136,8 +136,8 @@ export function fistsOf(q:Said):[Fist,Fist]{
   const crest=max(go,.62*prop,.8*hug),mane=holds*(1-.6*crest)
   let x=(calm?REST.calm:REST.ahead)+(calm?.7:1)*FENCE.ahead*crest+h.ahead,up=mix(REST.up+h.up,FENCE.up+.4*h.up,crest),out=REST.out+h.out
   x+=wave*much-.020*waits-.036*take*(1-.8*crest)+.016*gives+.05*left-.010*inside+.016*outside*ground+.10*mane+.040*(jolt?.reach??0)*4
-  up+=-.55*wave*much+.006*waits+.010*take-.024*shock*(i===catches?1.5:.7)+.030*(jolt?.raise??0)*10*.5-.016*long-.035*mane-.030*rail*.2
-  out+=.050*inside*(1-crest)-.012*outside-.008*take-.030*grip.helps-.075*mane+.012*gives
+  up+=-.045*outside*ground-.015*inside*ground-.55*wave*much+.006*waits+.010*take-.024*shock*(i===catches?1.5:.7)+.030*(jolt?.raise??0)*10*.5-.016*long-.035*mane-.030*rail*.2
+  out+=.030*inside*(1-crest)+.016*outside*ground-.008*take-.030*grip.helps-.075*mane+.012*gives
   x+=.085*grip.slide-.020*grip.helps-.030*long+.55*crawl-.020*spare+.020*strokes+.010*rub;up+=.008*grip.helps-.010*grip.slide-.4*crawl-.026*spare-.052*strokes;out-=.052*spare+.040*strokes
   // As far along the crest as it takes to see him: where the neck goes down in front he has gone after it with his hands.
   const place=(x:number)=>p.set(x,CREST(x)+up,side*out).applyMatrix4(neckAt(q.coat,q.horse,x,neckM))
@@ -151,7 +151,7 @@ export function fistsOf(q:Said):[Fist,Fist]{
   const body=n.set(x+q.face.x-.21,CREST(x)+up+q.face.y-2.445,at.z).sub(at).multiply(V(1,1,0)),far_=body.length(),own_=body.multiplyScalar(far_>1e-6?.17*Math.tanh(far_/.17)/far_*(1-crest)*(1-.8*mane):0).clone()
   at.addScaledVector(own_,.52);const settled=own_.multiplyScalar(.48*.6)
   // The elbow hangs below the picture, so the forearm rises out of its lower edge: how steep, in radians.
-  const inward=side*(.23+.05*inside-.03*outside*ground-.08*crest)+clip(.35*(lens.z-mid.z),-.10,.10),away=(d:number,out=n)=>out.set(-cos(d),-sin(d),inward*cos(d)).normalize().multiplyScalar(q.fore)
+  const inward=side*(.075+.05*inside-.02*outside*ground+.03*crest)+clip(.35*(lens.z-mid.z),-.10,.10),away=(d:number,out=n)=>out.set(-cos(d),-sin(d),inward*cos(d)).normalize().multiplyScalar(q.fore)
   const edge=row(1.10),rises=(w:Vector3)=>{let lo=-.15,hi=.80;for(let k=0;k<10;k++){const m=.5*(lo+hi);if(below(away(m).add(w))>edge)hi=m;else lo=m}const m=.5*(lo+hi)-.12;return .12+.5*(m+sqrt(m*m+.004))}
   // ---- How it is turned -------------------------------------------------------------------
   // From the elbow over the wrist to the bit, most of the bend in the wrist. Knuckles forward, thumb on top.
@@ -160,7 +160,7 @@ export function fistsOf(q:Said):[Fist,Fist]{
   let pitch=mix(clip(.30*slope,-.24,.10),clip(.55*slope,-.34,.16),crest)-h.drop*deg+.10*flex-.16*shock*(i===catches?1.2:.8)+.09*take-.08*spare-.05*gives
   // A wrist bends by thirty degrees and no more.
   {const lack=arm-.60-pitch;pitch+=.5*(lack+sqrt(lack*lack+.006))}
-  let yaw=(h.in*deg+.30*clip(along,-.3,.3))*(1-.35*crest)+.21*take-.10*inside*ground+.08*outside*ground+.10*grip.helps+.05*flex+.16*spare+.10*strokes-.03*waits
+  let yaw=(h.in*deg+.22*clip(along,-.3,.3))*(1-.35*crest)+.21*take-.10*inside*ground+.08*outside*ground+.10*grip.helps+.05*flex+.16*spare+.10*strokes-.03*waits
   let roll=(h.roll+1.6*flex+5*crest+6*take+4*mane-2.5*waits-4*inside*ground+3*shock+9*spare+10*strokes+5*grip.helps)*deg
   // In the turn the whole of him leans with the horse, a part of it is seen in the fists.
   const bank=clip(Math.atan2(V(0,0,1).transformDirection(neckM).y,1),-.4,.4)

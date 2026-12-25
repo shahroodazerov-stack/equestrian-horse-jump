@@ -460,7 +460,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    if(fist_&&on){
     grip.lerp(fist_.at,on);hand.position.copy(grip);hand.quaternion.slerp(fist_.turn,on);person.wristOf(hand,j,joinHand)
     el.lerp(fist_.elbow.clone().sub(fist_.wrist).add(joinHand),on).sub(joinHand).setLength(build.fore).add(joinHand)
-    shoulder.sub(el).setLength(build.upper).add(el);person.finger(j,fist_.fingers,on)
+    shoulder.sub(el).normalize().addScaledVector(el.clone().sub(joinHand).normalize(),1.3*on).setLength(build.upper).add(el);person.finger(j,fist_.fingers,on)
    }
    link(arm,shoulder,el);link(sleeve,el,joinHand)
    const holding=j===1&&salute?grip.clone().lerp(limbs[0].hand.position,handoff):grip

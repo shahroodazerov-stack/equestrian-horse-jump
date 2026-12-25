@@ -40,11 +40,12 @@ export function beside(horse:T.SkinnedMesh){
     list[i*3]=q.x;list[i*3+1]=q.y;list[i*3+2]=q.z
    }
   },
-  // How far out the skin lies on that side at this length and height. It runs out softly above the crest and under the throat.
+  // How far out the skin lies on that side at this length and height. It runs out softly above the crest and under the
+  // throat, to the middle of the neck, which in a turn is far beside that of the saddle.
   out(x:number,y:number,side:number){
-   const list=now[side>0?1:0];let sum=0,z=0
-   for(let i=0;i<n;i++){const a=(list[i*3]-x)/REACH,b=(list[i*3+1]-y)/REACH,d=a*a+b*b;if(d<9){const w=Math.exp(-d);sum+=w;z+=w*list[i*3+2]}}
-   return sum>.02?side*z/sum*Math.min(1,sum/FULL):0
+   const list=now[side>0?1:0],other=now[side>0?0:1];let sum=0,z=0,all=0,mid=0
+   for(let i=0;i<n;i++){const a=(list[i*3]-x)/REACH,b=(list[i*3+1]-y)/REACH,d=a*a+b*b,far=Math.exp(-d/9)+1e-9;all+=far;mid+=far*.5*(list[i*3+2]+other[i*3+2]);if(d<9){const w=Math.exp(-d);sum+=w;z+=w*list[i*3+2]}}
+   const m=mid/all,on=Math.min(1,sum/FULL);return side*(sum>.02?m+(z/sum-m)*on:m)
   }
  }
 }
