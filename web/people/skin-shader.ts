@@ -162,9 +162,9 @@ const pars=`
   float wet=max(max(red_*.55,shut_),1.35*damp_);
   float s=mix(lobe(clamp(a*1.4,.05,1.),nh,nv,nl),lobe(clamp(a*.62,.020,1.),nh,nv,nl),.12+.14*oil_+.34*wet);
   sum.directSpecular+=lit*nl*f*s*dull_*(1.-.55*under_);
-  // Down on the cheek catches light along the outline.
+  // Down on the cheek catches light along the outline. Teeth have none.
   float rim=pow(1.-nv,3.5)*(.35+.65*max(0.,dot(N,L)))*smoothstep(-.35,.35,dot(N,L));
-  sum.directDiffuse+=lit*rim*vec3(.050,.042,.036)*(1.-red_);
+  sum.directDiffuse+=lit*rim*vec3(.050,.042,.036)*(1.-red_)*step(-.5,under_);
  }`
 
 export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),roots,beard,full,drawn,moves,felt,shade,corner=[.006,-.002,.0445],years=1,heat={value:0},tears={value:0}}:SkinLook){
@@ -275,12 +275,14 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
     // Gum that comes down between two teeth is lit through them. Dark, it looked like a gap.
     if(under_<-.5){float white_=-1.-under_,ajar_=smoothstep(.02,.12,faceNow[2].y);open2_=clamp(round_*mix(mix(2.3,1.,ajar_),1.08-.52*ajar_*smoothstep(.012,.030,abs(body.z)),white_),.03,1.);red_=0.;oil_=.7;shut_=.5;albedo_=mix(mix(vec3(.66,.37,.33),vec3(.40,.20,.16),deep),vec3(.68,.635,.55),white_);
      // In an open mouth it is red all round. The teeth at the back have their light from there, and the lamps outside hardly reach them.
-     float back_=ajar_*smoothstep(.010,.034,abs(body.z)+.5*max(0.,-.004-body.x))*white_;albedo_*=mix(vec3(1.),vec3(.52,.30,.24),back_);wet_back_=back_;
+     float back_=ajar_*smoothstep(.016,.038,abs(body.z)+.5*max(0.,-.004-body.x))*white_;albedo_*=mix(vec3(1.),vec3(.50,.35,.30),back_);wet_back_=back_;
      // The tongue lies behind them and shines a little.
      open2_=min(1.,open2_*(1.+1.5*smoothstep(.12,.40,faceNow[2].y)*(1.-white_)));}
     albedo_=clamp(albedo_,0.,.92);
     // Little light finds its way out of a pore, and none of the oil shines in it.
     pit_*=1.-step(.5,meat_);albedo_*=exp(-pit_*vec3(.10,.22,.25));dull_=(1.-.55*pit_)*(1.-.55*rose_);
+    // Where the mouth is dark no tooth shines: one at the side stood there like a piece of glass.
+    if(under_<-.5)dull_*=smoothstep(.10,.42,open2_);
     // Lids are thin and pale brown. In the shade of the peak their colour would add up to orange.
     albedo_=mix(albedo_,vec3(dot(albedo_,vec3(.35,.50,.15)))*vec3(1.21,.955,.86),.46*lid_*(1.-deep));
     diffuseColor.rgb=albedo_;`)
@@ -354,9 +356,9 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      {// Below the peak a lid mirrors the lining and the horse, not the blue sky: it was lilac, as if painted. The sheen on a cheek
       // keeps half of the colour of what stands round, or dark skin turns grey green beside a lawn.
       reflectedLight.indirectSpecular=mix(dot(reflectedLight.indirectSpecular,vec3(.3,.55,.15))*vec3(1.04,.93,.80),reflectedLight.indirectSpecular,.5*smoothstep(.40,.90,open2_)*(1.-.8*lid_));}
-     reflectedLight.indirectDiffuse+=soft_(aside_(normal,.8))*pow(1.-nv,3.5)*a*vec3(.030,.026,.023)*(1.-red_);}
+     reflectedLight.indirectDiffuse+=soft_(aside_(normal,.8))*pow(1.-nv,3.5)*a*vec3(.030,.026,.023)*(1.-red_)*step(-.5,under_);}
     if(under_>.5){reflectedLight.directDiffuse*=shirt/max(albedo_,vec3(.01));reflectedLight.indirectDiffuse*=shirt/max(albedo_,vec3(.01));}`)
  }
- m.customProgramCacheKey=()=>'living-skin-91'
+ m.customProgramCacheKey=()=>'living-skin-92'
  return m
 }
