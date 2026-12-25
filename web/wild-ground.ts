@@ -83,7 +83,7 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
     vec4 c=mix(textureGrad(sheet,u0,x0,y0),textureGrad(sheet,u1,x1,y1),part);vec3 n0=textureGrad(slopes,u0,x0,y0).xyz,n1=textureGrad(slopes,u1,x1,y1).xyz;vec2 n=mix((n0.xy*2.-1.)*R0,(n1.xy*2.-1.)*R1,part);
     vec3 r=c.rgb/means[${layer.meadow}];float l=dot(r,vec3(.3,.6,.1));r=mix(vec3(l),r,.55);r=mix(vec3(1.),pow(max(r,vec3(.02)),vec3(mix(1.,1.30,part*(1.-part)*4.))),mix(.14,.95,far_));
     w=pow(w,1.4)*exp(5.*(c.a-.5)*w*(1.-w)*4.);sumC+=w*green*r;sumN+=w*n*.9*far_;sumA+=w*mix(1.,mix(n0.z,n1.z,part),far_);sumW+=w;}
-  ${b.trail===layer.trail?mireShader(size[layer.trail],!!wild,low):'float pond_=0.,brim_=0.,shut_=1.,soaked_=0.;vec2 drops_=vec2(0.);\n'}`+s.fragmentShader.replace('#include <map_fragment>',`{
+  ${b.trail===layer.trail?mireShader(size[layer.trail],!!wild,low):'float pond_=0.,brim_=0.,shut_=1.,soaked_=0.;vec2 drops_=vec2(0.);'}\n`+s.fragmentShader.replace('#include <map_fragment>',`{
     vec2 q=at3.xz,uv=(q-box.xy)/box.zw;vec4 ch=texture2D(chart,uv);vec2 hl=texture2D(relief_,(uv*(cells-1.)+.5)/cells).rg;
     float d=length(vViewPosition),away=smoothstep(22.,120.,d),route=ch.r*16.,wood=ch.g,still=hl.g-at3.y,depth=still,path=0.;
     dx3=dFdx(at3);dy3=dFdy(at3);vec2 px=dx3.xz,py=dy3.xz;

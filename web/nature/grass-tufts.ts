@@ -75,7 +75,8 @@ const mix_=(i:number,j:number)=>{let h=Math.imul(i,374761393)+Math.imul(j,668265
 export function pattern(ring:Ring,seed:number){
  const side=ring.cell*across,n=Math.round(side*side*ring.tufts),q=rand(seed),cells=Array.from({length:across*across},()=>[] as number[])
  // A low discrepancy sequence spaces the roots evenly, and so does every first part of it.
- for(let i=0;i<n;i++){const x=(i*.7548776662+q()*.003)%1*across,z=(i*.5698402910+q()*.003)%1*across,a=Math.floor(x),b=Math.floor(z);cells[b*across+a].push((x-a)*ring.cell,(z-b)*ring.cell,i/n,q())}
+ // Left as it is, it is a lattice, and ten metres ahead the tufts stand in rows like a crop. So each root may stray most of the way to its neighbour.
+ for(let i=0;i<n;i++){const stray=.85/Math.sqrt(Math.max(i,n*.2)),x=(i*.7548776662+q()*stray)%1*across,z=(i*.5698402910+q()*stray)%1*across,a=Math.floor(x),b=Math.floor(z);cells[b*across+a].push((x-a)*ring.cell,(z-b)*ring.cell,i/n,q())}
  return cells.map(c=>Float32Array.from(c))
 }
 // Lists the roots of one ring that this lens sees. Returns their number.
@@ -178,8 +179,9 @@ const vertex=(ring:Ring,g:Growth,first:boolean,low:boolean)=>`
   if(${ring.kind==='thing'?'true':'a.y<there_'}){
    // In the rough the tufts draw together into tussocks, with dark lanes between them.
    float tuss=0.;vec2 from=vec2(0.);
-   {vec2 z=at/.62;ivec2 c=ivec2(floor(z));vec4 h=vec4(windHash(c),windHash(c+ivec2(911,37)),windHash(c+ivec2(71,503)),windHash(c+ivec2(337,1201)));vec2 mid_=(vec2(c)+.5+.6*(h.xy-.5))*.62;
-    tuss=rough_*step(h.z,${g.clump.toFixed(2)})*step(a.z,.84);from=at-mid_;float l=length(from);g_+=dot(slope_,(mid_-at)*.62*tuss);at=mix(at,mid_+from*.38,tuss);
+   // Every lane of tussocks is pushed along by a length of its own, every tussock stands anywhere in its cell, and they keep company.
+   {vec2 z=at/.62;float lane_=windHash(ivec2(int(floor(z.y)),77));z.x+=lane_*7.;ivec2 c=ivec2(floor(z));vec4 h=vec4(windHash(c),windHash(c+ivec2(911,37)),windHash(c+ivec2(71,503)),windHash(c+ivec2(337,1201)));vec2 mid_=(vec2(c)+.5+vec2(.8,1.)*(h.xy-.5)-vec2(lane_*7.,0.))*.62;
+    tuss=rough_*step(h.z,${g.clump.toFixed(2)}*(.35+1.3*smoothstep(.34,.66,noise(mid_*.37+13.))))*step(a.z,.84);from=at-mid_;float l=length(from);g_+=dot(slope_,(mid_-at)*.62*tuss);at=mix(at,mid_+from*.38,tuss);
         tall_*=mix(mix(1.,.58,rough_*${g.clump.toFixed(2)}),mix(.62,1.32,h.w)*(1.-.30*smoothstep(.08,.40,l)),tuss);from/=.34;}
    ${ring.kind==='thing'?thingVertex(g.finds!):`float b=position.z,t=position.y,side=position.x;vec4 h=four(vec2(b*3.171+seed*61.33,seed*23.91-b*1.37)),e=four(vec2(b*1.73-seed*17.9,seed*51.7+b*.71));
    float phi=2.399963*b+a.w*6.2832,ringed=sqrt((b+.5)/${ring.blades.toFixed(1)});vec2 o=vec2(cos(phi),sin(phi));

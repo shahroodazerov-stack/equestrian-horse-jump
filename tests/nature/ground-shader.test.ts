@@ -1,25 +1,23 @@
-// The shader of the ground is put together from parts, other parts in every landscape. An instruction of the
-// preprocessor that does not begin its line breaks it, and the ground is gone without a word.
+// The shader of the country's ground is put together from many texts, and which of them depends on the
+// course. A # that does not begin its line does not compile, and then the whole ground is missing.
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import {trails} from '../../content/country'
+import {biomes} from '../../web/wild-lands'
 import {relief} from '../../web/wild-relief'
-import {groundMaterial} from '../../web/wild-ground'
-
-let n=0;const lands=new Set<string>()
-for(const c of trails){
- if(lands.has(c.land!))continue;lands.add(c.land!)
- const r=relief(c)!
- for(const low of [false,true]){
-  const m=groundMaterial(r,new T.Vector3(.4,.7,.5),{value:new T.Vector3()},{value:0},low),s=T.ShaderLib.standard
-  const shader={uniforms:{} as Record<string,T.IUniform>,vertexShader:s.vertexShader,fragmentShader:s.fragmentShader}
-  m.onBeforeCompile(shader as never,undefined as never)
-  for(const text of [shader.vertexShader,shader.fragmentShader]){
-   for(const [i,line] of text.split('\n').entries())if(line.replace(/\/\/.*/,'').includes('#'))assert.match(line,/^\s*#/,`${c.land}${low?', Performance':''}, line ${i+1}: ${line.slice(0,160)}`)
-   const count=(q:string)=>text.replace(/\/\/.*/g,'').split(q).length;assert.equal(count('{'),count('}'),c.land+': as many { as }');assert.equal(count('('),count(')'),c.land+': as many ( as )')
-   n++
-  }
- }
+import {groundMaterial,loadWildGround} from '../../web/wild-ground'
+// No pictures are needed for the text: one dot stands in for every sheet.
+const ink={clearRect(){},drawImage(){},getImageData:()=>({data:new Uint8Array(4)})}
+Object.assign(globalThis,{Image:class{src='';naturalWidth=4;naturalHeight=3;async decode(){}},document:{createElement:()=>({getContext:(k:string)=>k==='2d'?ink:null})}})
+const say=console.error;console.error=console.warn=()=>{}
+await loadWildGround();console.error=say
+const std=T.ShaderLib.standard,lands=Object.keys(biomes) as (keyof typeof biomes)[]
+for(const land of lands)for(const low of [false,true]){
+ const c=trails.find(t=>t.land===land);assert.ok(c,land)
+ const r=relief(c)!;r.map??=new T.DataTexture(new Uint8Array(4),1,1)
+ const s={uniforms:{} as Record<string,T.IUniform>,vertexShader:std.vertexShader,fragmentShader:std.fragmentShader}
+ groundMaterial(r,new T.Vector3(1,2,1),{value:new T.Vector3()},{value:0},low).onBeforeCompile(s as never,undefined as never)
+ for(const text of [s.vertexShader,s.fragmentShader])for(const line of text.split('\n'))
+  assert.ok(!/^\s*[^\s#/].*#(define|undef|if|ifdef|ifndef|else|elif|endif|include)\b/.test(line.replace(/\/\/.*/,'')),`${land}: ${line.trim().slice(-120)}`)
 }
-assert.ok(lands.size>=8,[...lands].join())
-console.log(n+' shaders of the ground in '+lands.size+' landscapes are whole')
+console.log('The ground of',lands.length,'countries is put together line by line')

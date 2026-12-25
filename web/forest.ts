@@ -140,6 +140,23 @@ function stand(s:Stand,trees:readonly Plant[],look:Look){
  for(const m of s.meshes)m.visible=n>0
  for(const a of [place,shape,dye]){a.clearUpdateRanges();if(n)a.addUpdateRange(0,n*a.itemSize);a.needsUpdate=true}
 }
+const cone=new T.Frustum(),grid=new T.Matrix4(),ball=new T.Sphere()
+// Does one of the first n trees stand in what a camera sees? For the sun that is the box of its map.
+export function anySeen(camera:T.Camera,place:ArrayLike<number>,shape:ArrayLike<number>,n:number){
+ cone.setFromProjectionMatrix(grid.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+ for(let i=0;i<4*n;i+=4){
+  const h=shape[i];ball.center.set(place[i],place[i+1]+h*.5,place[i+2]);ball.radius=.55*Math.hypot(h,Math.max(shape[i+1],shape[i+3]))+1.5
+  if(cone.intersectsSphere(ball))return true
+ }
+ return false
+}
+// All trees of a species are one draw. Where none of them is in sight, or near enough to throw a shadow, there is none.
+function onlyWhere(m:T.Mesh,{place,shape}:Stand,g:T.InstancedBufferGeometry){
+ let all=0
+ const ask=(camera:T.Camera)=>{all=g.instanceCount;if(all&&!anySeen(camera,place.array,shape.array,all))g.instanceCount=0},back=()=>{g.instanceCount=all},before=m.onBeforeRender
+ m.onBeforeRender=function(r,sc,camera,...rest){before.call(this,r,sc,camera,...rest);ask(camera)};m.onAfterRender=back
+ m.onBeforeShadow=(_r,_o,_camera,sun)=>ask(sun);m.onAfterShadow=back
+}
 export function forest(sc:T.Scene,plan:readonly Plant[],site:number|string,field:boolean,look:Look){
  grownBy(look.strand)
  // The pictures of shrubs take no cast shadow. Darken those that stand under a crown.
@@ -256,7 +273,7 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
    }
    Object.assign(mat,{defines:{THROUGH:petals(name)?'vec3(1.10,.98,1.03)':`(vec3(1.25,1.35,.62)*${lit(name)})`,UMBRELLA:Number(/^stone[01]/.test(name))}})
    mat.customProgramCacheKey=()=>'crown'+sides+roof+(petals(name)||name.startsWith('blossom')&&'white')+(name==='bush0')+twoTone(name)+/^(cypress[01]|bush|stone[01])/.test(name)+(e.metres[0]>7)
-   const m=new T.Mesh(g,mat);dissolve(m,mat);m.name=look.name+' · '+name+(roof?' from above':'');m.frustumCulled=false;m.userData.trees=n;m.userData.species=name;s.meshes.push(m)
+   const m=new T.Mesh(g,mat);dissolve(m,mat);m.name=look.name+' · '+name+(roof?' from above':'');m.frustumCulled=false;m.userData.trees=n;m.userData.species=name;s.meshes.push(m);onlyWhere(m,s,g)
    if(!roof&&shade){
     m.castShadow=true
     const cast=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide})
