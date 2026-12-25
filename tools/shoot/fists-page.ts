@@ -1,0 +1,73 @@
+// The part of fists.mjs that runs in the page: his own hands through the lens in the saddle, tick by tick of a
+// real ride, in the studio of kit-page.ts without a venue.
+import * as T from 'three'
+import {headless} from '../../web/saddle-view'
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {renderer} from '../../web/render'
+import {broadcast,tagSubject,subject} from '../../web/broadcast'
+import {loadRider} from '../../web/rider'
+import {loadCloth} from '../../web/cloth'
+import {loadHair} from '../../web/hair'
+import {loadHide} from '../../web/hide'
+import {loadTack} from '../../web/tack'
+import {loadWear} from '../../web/wear'
+import {withLite} from '../../web/lite'
+import {pair} from '../../web/pair'
+import {Run} from '../../web/run'
+import {schooling,type Course} from '../../content/courses'
+import {tracks,visit} from '../../content/circuit'
+import {neutral} from '../../content/horse'
+import {traitsOf} from '../../content/horses'
+import {packAssists,stateSize,St} from '../../content/ride-events'
+import {horseOf,riderOf} from '../../content/wardrobe'
+import {loadCore} from '../../web/riding-core'
+import {Rider,skills} from '../riding/players'
+import {cameraman,type Take} from '../../web/view/cameras'
+import {moment,type Name} from '../../web/people/ride-moments'
+import {loadPlate,plateFor,plate,rigFor,skyProbe,diffuseProbe,shareDiffuse,skyDome} from '../../web/photo-sky'
+import {shareSun} from '../../web/sun-shadow'
+const rad=Math.PI/180
+type Tick={s:Float32Array,down:number,prepared:number,turn:number,look:any,shoes:any}
+export type Shot={tick?:number,fence?:number,off?:number,start?:boolean,moment?:string,at?:number,eye?:number[],calm?:boolean,laid?:Record<string,number>,feel?:number[],hide?:string}
+export async function open(W:number,H:number,who:number,low:boolean,version:number,ring:number,seed:string,skill_:string){
+ const canvas=document.querySelector('canvas')!,{r}=await renderer(canvas);r.setSize(W,H,false);tagSubject();shareDiffuse();shareSun()
+ const loader=new GLTFLoader(),[body,light]=await Promise.all([loader.loadAsync('./horse/body.glb').then(withLite),loader.loadAsync('./horse/body-lite.glb'),loadHide(),loadTack(),loadHair(),loadCloth(),loadWear(),loadRider(who)])
+ const place=ring<0?schooling:tracks[ring],skill=skills[skill_ as 'good'],wasm=await loadCore(version),run=new Run(wasm,place,0,packAssists(skill.help),0,3,undefined,{version,mount:{...neutral,...traitsOf(0)}}),man=new Rider(place,skill,seed),ride:Tick[]=[],events:any[]=[]
+ while(!run.finished&&run.s[0]<120*place.limit*1.8){
+  run.step(man.ride(run.s),e=>events.push({...e}));const s=run.s
+  ride[s[0]]={s:s.slice(),down:run.sinceTouchdown(s),prepared:run.prepared,turn:run.leanAt(s),look:structuredClone(run.lookAt(s)),shoes:run.shoesAt(s)?.slice()}
+ }
+ ride[0]??=ride[1];(window as any).ride=ride;const rec={events,c:place,version}
+ const picture=broadcast(r,true),cam=new T.PerspectiveCamera(60,W/H,.02,60),crew=cameraman(cam,()=>({blur:1,shake:.6,speed:1,depth:1,side:0})),world=new T.Scene()
+ const el=48*rad,az=48*rad,axis=new T.Vector3(Math.cos(el)*Math.cos(az),Math.sin(el),Math.cos(el)*Math.sin(az)),c={mode:0,g:[],circuit:{site:0,mount:0,sand:true}} as unknown as Course
+ await loadPlate(plateFor(c))
+ const actor=pair(low?light.scene:body.scene,0,0,low,visit(place,5,0,true),false,{mount:0,horse:horseOf(undefined,0) as never,who,rider:riderOf(undefined,who) as never})
+ const rig=rigFor(c),p=plate(c,axis)!,total=rig.sun*axis.y+rig.sky,env=skyProbe(p,rig,axis,{ground:[.40,.325,.235],total,stands:()=>.10}),lamp=new T.DirectionalLight(new T.Color(...rig.tint),rig.sun)
+ world.environment=env;world.add(diffuseProbe(env,1));world.add(lamp,lamp.target);lamp.castShadow=true;lamp.shadow.mapSize.setScalar(1024);Object.assign(lamp.shadow.camera,{left:-2.4,right:2.4,top:2.4,bottom:-2.4,near:.5,far:16});lamp.shadow.normalBias=.012;lamp.shadow.bias=-.00019
+ world.userData.exposure=rig.exposure;world.userData.ambient=rig.sky/Math.PI
+ const stage=new T.Group(),dome=new T.Mesh(new T.SphereGeometry(40,48,24),skyDome(p,axis,rig)),ground=new T.Mesh(new T.CircleGeometry(38,48).rotateX(-Math.PI/2),new T.MeshStandardMaterial({color:new T.Color(.40,.325,.235),roughness:1}));dome.frustumCulled=false;ground.receiveShadow=true;stage.add(dome,ground);world.add(stage)
+ subject(actor.root);world.add(actor.root)
+ const go=(m:Tick,cam_:number,o:Shot)=>{
+  let s=m.s;if(o.laid){s=s.slice();for(const k in o.laid)s[(St as any)[k]??+k]=o.laid[k]}
+  actor.root.userData.eyes=cam_===2&&(o.calm?2:1);actor.pose(s,s[0]/120,0,m.down,false,m.prepared,m.turn,m.look,version,m.shoes);actor.root.updateMatrixWorld()
+  return crew.frame(place,actor,{s,dt:1/120,time:s[0]/120,cam:cam_,comfort:!!o.calm,dist:6.1,fov:47,bottomInset:0,touchdown:m.down,hindLens:false,turn:m.turn,look:m.look} as Take)
+ }
+ // The tick of the take-off at a fence, counted from nought, and `off` ticks from it.
+ const takeOff=(n:number)=>{let k=0;for(let t=2;t<ride.length;t++)if(ride[t].s[19]>=0&&ride[t-1].s[19]<0&&k++===n)return t;return 2}
+ return async(o:Shot,frames:number)=>{
+  const t0=performance.now(),tick=Math.max(1,Math.min(ride.length-1,(o.fence!==undefined?takeOff(o.fence):0)+(o.off??0)+(o.tick??0)))
+  const way=actor.way as any;way.ride=o.feel?{events:[...events,{type:o.feel[0],value:o.feel[1],side:o.feel[2],limb:1,tick:tick-Math.round(o.feel[3]*120)}].sort((a,b)=>a.tick-b.tick),c:place,version}:rec
+  if(o.moment)moment(actor,o.moment as Name,o.at??0);else moment(actor)
+  const own=!o.eye,cam_=own?2:0;let f:any
+  for(let t=Math.max(1,tick-(own?70:1));t<=tick;t++)f=go(ride[t],cam_,{...o})
+  actor.root.traverse(q=>{if(o.hide&&new RegExp(o.hide).test(q.name))q.visible=false})
+  headless(actor.person.root,own)
+  const at=actor.root.position;stage.position.set(at.x,at.y,at.z);lamp.target.position.set(at.x,at.y+1.4,at.z);lamp.position.copy(lamp.target.position).addScaledVector(axis,8);world.updateMatrixWorld()
+  let to=1
+  if(own){cam.near=f.near;cam.fov=f.fov;cam.position.copy(f.pos);cam.lookAt(f.target);cam.rotateZ(f.lens.roll);to=.8}
+  else{const e=o.eye!,w=(i:number)=>actor.root.localToWorld(new T.Vector3(e[i],e[i+1],e[i+2]));cam.near=.02;cam.fov=e[6];cam.position.copy(w(0));const t=w(3);cam.lookAt(t);to=cam.position.distanceTo(t)}
+  cam.updateProjectionMatrix();cam.updateMatrixWorld()
+  for(let k=0;k<frames;k++)picture(world,cam,{focus:to,aperture:.0005,pair:actor.root,cut:k===0} as never)
+  return {png:canvas.toDataURL('image/jpeg',.95).split(',')[1],ms:Math.round(performance.now()-t0),tick,air:ride[tick].s[19],far:ride[tick].s[21]}
+ }
+}
