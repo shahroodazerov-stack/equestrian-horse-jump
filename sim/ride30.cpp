@@ -160,6 +160,7 @@ struct World{
  float heave,went,drops;       // how the saddle moved in the last tick, up and ahead, and how hard he fell into it over this fence
  over::Way way;                // the poles that he has touched and those that lie on the ground
  uint64_t strewn;              // a bit for each fence that has cost its four faults
+ float fresh,woke;             // what is left of the fire after a landing, and how awake a careless horse is since he touched a pole
  float knock,taken;            // the hardest blow of a leg over this fence, m/s, and the speed that went into the poles
 };
 static_assert(sizeof(State)==192*4&&sizeof(Input)==44&&sizeof(Gate)==48&&sizeof(Event)==48&&sizeof(Report)==80);
@@ -189,6 +190,7 @@ static Tuning tune;
 // The seventh is the number of steps in the ground
 // From 32 on what the rider has chosen: the bit, -1 mild to 1 sharp, the leathers, -1 long to
 // 1 short, spurs 0 to 2, studs 0 to 2, and the notches of reins and seat he sets out with.
+// 36: 1 when he shows his nature, see `Nature`. A ride from before it was there has 0.
 static float settings[48];
 // Hedges, tables and tubs of flowers: where, how big, and whether he ever minded it.
 struct Thing{float u,v,r,met;};
@@ -582,6 +584,19 @@ Ahead ahead(float way,const Gate&g){
  if(fabsf(x)<fabsf(best.miss))best={now,0,x};
  return best;
 }
+// What sets one horse apart from the others so far that a rider knows him after three fences.
+// Everything here is nought for the common horse and begins well away from the middle.
+//  hot      runs on behind a fence, and boils when a leg goes on or a hand holds him for long
+//  lazy     lets a weak leg pass and stops cantering on his own. A leg that means it gets him
+//  shy      looks at everything until his rider has brought him well to a few fences
+//  careless leaves his legs hanging, and is awake for the next fences once he has touched a pole
+//  large, small  the canter covers more ground than anybody expects, or less
+struct Nature{float hot,lazy,shy,careless,large,small;};
+Nature nature(){
+ const float on=settings[36];if(!on)return {};
+ return {on*ease(.64f,.90f,w.t.temper),on*ease(.17f,.07f,w.t.temper),on*ease(.42f,.26f,w.t.courage)*ease(.80f,.92f,w.t.care),
+  on*ease(.44f,.34f,w.t.care),on*ease(.78f,.88f,w.t.stride),on*ease(.34f,.24f,w.t.stride)};
+}
 float boldness(float asked){
  return tune.boldBase+tune.boldCourage*w.t.courage+tune.boldTrust*s.trust+tune.boldPower*(helps(0)?max(.9f,s.imp):s.imp)+.10f*s.flow+firm()*(tune.boldLeg*max(0.f,s.pace)+tune.boldAsk*asked)-.10f*(1-s.seat);
 }
@@ -613,7 +628,7 @@ void launch(int i,float off,float align,float will,int why){
  if(w.jumped)tell();
  const Gate&g=gates[i];Arc&a=w.a;
  const float aid=w.asked,under=worth(aid)*(w.backed>0?.75f:1);
- const float own=w.t.care;
+ const Nature is=nature();const float own=clamp(w.t.care+is.careless*(.62f*w.woke-.24f));
  a=idea(g,s.speed,under);
  // Off the spot he reaches out or rocks back, as far as his scope goes.
  const float scope=.6f+.8f*w.t.scope;
@@ -1481,17 +1496,19 @@ constexpr float ford=.45f; // metres of water over the ground of a hollow and of
 void pressing(horse::Aids&a){
  // Beside the leg that the help gives, his own is only a word more: what it adds is power (carry()).
  const bool aided=helps(0)&&s.mode!=2;
- const float strong=(aided?60.f:250.f)*(1-.14f*settings[33])*(1+.16f*settings[34])*firm()*(1-.65f*w.dull);
+ const float strong=(aided?60.f:250.f)*(1-.14f*settings[33])*(1+.16f*settings[34])*firm()*(1-.65f*w.dull);const Nature is=nature();
  for(int i=0;i<2;i++){
   const float l=clamp(input.leg[i]);
   if(l>0&&w.press[i]<=0&&(i==0||w.press[0]<=0||w.press[0]>.12f))w.met=w.given=w.said=0;
   w.press[i]=l>0?w.press[i]+dt:0;
-  const float n=l*strong*ease(.25f,.17f,w.press[i]),open=opens(i),one=n*dt/45;
+  // The lazy one lets a leg pass that asks nicely, the hot one goes before it has closed.
+  const float heard=aided?1.f:1-is.lazy*mix(.42f,-.12f,ease(.45f,.80f,l))+.12f*is.hot;
+  const float n=l*heard*strong*ease(.25f,.17f,w.press[i]),open=opens(i),one=n*dt/45;
   a.leg[i]=n;
   if(l>0){
    w.given+=one;w.met+=one*open;s.beat=w.met/max(.001f,w.given);
    if(!aided)w.dull=clamp(w.dull+one*(.03f+.34f*(1-open))*(1+.5f*settings[34]));
-   s.heat=clamp(s.heat+one*tune.spurHeat*settings[34]*w.t.temper);
+   s.heat=clamp(s.heat+one*(tune.spurHeat*settings[34]*w.t.temper+.012f*is.hot*(aided?0:l)));
   }
  }
  // The page hears of a leg when it has done its work or lets go, and `beat` says how good it
@@ -1620,9 +1637,9 @@ void carry(float wanted){
  // The horse as he is today, and in this stride.
  const float straight=turns()||helps(1)?.25f:1,home=s.mode==2?0:clamp((s.v+gateEnd)/90,0,1),x=-s.u,z=-gateEnd-s.v,far=sqrtf(x*x+z*z)+.1f;
  const float to=(x*sinf(s.yaw)+z*cosf(s.yaw))/far,over=(x*cosf(s.yaw)-z*sinf(s.yaw))/far; // to the gate, and on which side it lies
- horse::Traits t{};
- t.power=.90f+.20f*w.t.power;t.stride=.93f+.14f*w.t.stride;t.supple=(.75f+.5f*w.t.scope)*(1-.45f*s.against);
- t.forward=.55f+.50f*w.t.temper+1.1f*pull+.5f*s.against+.60f*w.mood+.25f*home*to*w.t.temper
+ horse::Traits t{};const Nature is=nature();w.fresh=max(0.f,w.fresh-dt*(.45f+.35f*max(0.f,.4f-w.both)));
+ t.power=.90f+.20f*w.t.power;t.stride=.93f+.14f*w.t.stride+.035f*is.large-.030f*is.small;t.supple=(.75f+.5f*w.t.scope)*(1-.45f*s.against);
+ t.forward=.55f+.50f*w.t.temper+1.1f*pull+.5f*s.against+.60f*w.mood+.25f*home*to*w.t.temper+(helps(0)?.3f:1.f)*(is.hot*(.03f+.45f*w.fresh)-.42f*is.lazy*(1-w.drive))
   -1.1f*s.wavers-1.6f*s.lookHow*(1-.6f*s.pace)-.8f*sq(1-s.tank)+(s.mode==2&&s.target>3?1.f:0.f)-(helps(0)&&s.target<b.gait?2.f:0.f);
  t.crooked=straight*(clamp(w.crooked/tune.crooked,-1,1)*(1.4f-.5f*s.tank)+.7f*w.aside+1.5f*s.wavers*w.leansTo+.5f*home*over*(1-.5f*s.trust));
  const horse::Ground e={s.grip,hill,w.deep,ford*water};
@@ -1814,7 +1831,7 @@ void ride(){
  }else alone(leg,hand,both,falls);
  const float pull=s.heat*w.t.temper,water=wade(),hill=slope(),before=max(0.f,w.sat),side=fabsf((w.carried?w.swung:s.turn)*s.speed);const bool moving=s.gait>=3;
  // Heat rises with every fence and when he is held with leg and hand for long.
- s.heat=clamp(s.heat+dt*(w.t.temper*(tune.heatHold*both+.002f)-tune.heatCool*(1-w.t.temper*.7f)*(1-.6f*both)*s.heat));
+ s.heat=clamp(s.heat+dt*(w.t.temper*(tune.heatHold*both*(1+.15f*nature().hot)+.002f)-tune.heatCool*(1-w.t.temper*.7f)*(1-.6f*both)*s.heat));
  // Strength goes with pace, with holding him together, uphill and in deep ground.
  const float lasts=1+tune.staminaTrait*(.5f-w.t.stamina)*2;
  // On the new body it goes with what he really does: a hill, water and every new start after a
@@ -1932,7 +1949,7 @@ void land(){
  s.tank=clamp(s.tank-tune.tireJump*(1+tune.staminaTrait*(.5f-w.t.stamina)*2)*(.4f+effort*effort)*(1+w.deep)*(s.mode==2?.6f:1));
  s.fatigue=1-s.tank;
  s.heat=clamp(s.heat+tune.heatJump*w.t.temper*w.t.temper*(1+.5f*effort));
- w.spareCare=min(1.f,w.spareCare+.05f);
+ w.spareCare=min(1.f,w.spareCare+.05f);w.fresh=1;
  s.will=1; // he has not thought about the next one yet
  w.jumped=1;w.sinceLanding=0;w.strides=0;w.first=firstPart(g);
  horse::Landed down{};
@@ -1977,7 +1994,7 @@ void land(){
   s.balance=max(.12f,s.balance-.10f);shake(tune.seatTrip*.5f*ease(5.5f,10.f,a.out),Ground,0);
  }
  // Something to be glad about.
- if(chance(at,4)<tune.buckOften*w.t.temper*s.heat*(1.2f-w.t.trust)&&s.imp>.3f)w.buckAt=.7f+.6f*chance(at,5);
+ if(chance(at,4)<tune.buckOften*(1-.6f*nature().hot)*w.t.temper*s.heat*(1.2f-w.t.trust)&&s.imp>.3f)w.buckAt=.7f+.6f*chance(at,5);
  // And something behind the next corner that he does not like.
  if(chance(at,3)<tune.shyOften*(1.25f-w.t.courage)*(1.2f-.7f*s.trust)*(.6f+.8f*w.t.temper)){w.shyAt=-(1.1f+.8f*chance(at,6));w.shyHow=-1;}
 }
@@ -1988,6 +2005,9 @@ void tell(){
  const float good=clamp(.5f+3*clamp(gap,-.1f,.12f)+.3f*(r.landed-.6f)-.3f*fabsf(r.off));
  if(gap>.04f&&fabsf(r.off)<.35f)r.cause=0;
  if(w.hit)r.saved=0; // he tried, but it fell
+ const Nature is=nature();w.woke=gap<0?1:w.woke*.62f;
+ // Whoever brings a shy horse well to a fence has a friend. Whoever lets him hit it has to begin again.
+ if(is.shy>0)s.trust=clamp(s.trust+is.shy*(gap<0?-.08f:gap>.03f&&fabsf(r.off)<.5f&&r.mouth<.22f?.055f:0));
  // A careful horse takes a hard knock to heart.
  s.trust=clamp(s.trust+(gap<0?-.09f*w.t.care*clamp(-gap*6):.012f)-(fabsf(r.off)>.9f?.012f:0));
  const float off=fabsf(r.off);
