@@ -12,6 +12,7 @@ import {classes,pointsOf,type Class} from '../contest'
 import type {Memory} from './facts'
 import type {Plan} from './plan'
 import {placed} from './prospect'
+import {stamp} from '../rivals'
 
 export type Way={k:'licence'|'invited'|'rank'|'horse'|'open',show:Show
  // The name of the arena and when, how far it is, and by which rule, in one sentence each.
@@ -27,11 +28,18 @@ export function roundsTo(h:K.Horse,tall:number):number|undefined{
  return Math.max(1,n)
 }
 const grand=(s:Show):Class|undefined=>classes(s).find(k=>k.kind==='grandprix')
+// Once the last show of a year is over: the best one that would take you in the first weeks
+// of the next, with a horse that is ready for it. In January that is this year.
+export function opens(c:K.Career):{opens?:{at:number,place:string,level:number}}{
+ const y=c.state!,season=c.season+ +(y.week>43);if(y.week>5&&y.week<44)return {}
+ const top=Math.max(0,...y.horses.filter(h=>!h.lent).map(h=>h.grade)),s=calendar(season).filter(s=>s.week<13&&(season>c.season||s.week>=y.week)&&ordinary(s)&&K.admission(c,s).open&&classes(s).some(k=>k.need<=top)).sort((a,b)=>b.level-a.level||+famous.has(b.place)-+famous.has(a.place)||a.week-b.week)[0]
+ return s?{opens:{at:stamp(season,s.week),place:s.place,level:s.level}}:{}
+}
 export function road(c:K.Career,m:Memory|undefined,p:Plan|undefined,next?:Show):Way|undefined{
  const y=c.state!,sound=y.horses.filter(h=>!h.lent),best=[...sound].sort((a,b)=>b.grade-a.grade||b.scope-a.scope)[0];if(!best||y.hurt)return
  // A place where they have been or go anyway, if only for its small show, is nothing to look
  // forward to.
- const been=new Set([...y.log.map(r=>r.p),...next?[next.place]:[],...p?.stops.flatMap(q=>{const s=showOf(c.season,q.show);return s&&!s.level?[s.place]:[]})??[]]),here=next?.week??y.week,dream=m?.dream==='aachen'
+ const been=new Set([...y.log.map(r=>r.p),...next?[next.place]:[],...p?.stops.flatMap(q=>{const s=showOf(c.season,q.show);return s&&!s.level?[s.place]:[]})??[]]),here=next?.week??y.week,dream=m?.dream==='aachen'||m?.dream==='win'
  // The next one of these stars after a week, this year or the year after. For whoever said
  // so on the first day it is Aachen as soon as that is the next door.
  const coming=(level:number,after:number)=>{

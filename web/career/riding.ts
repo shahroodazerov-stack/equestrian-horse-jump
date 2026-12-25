@@ -6,7 +6,7 @@
 //
 // The worker of web/career/watch reads this file, so it imports nothing that brings words:
 // they are loaded with a top-level await, and a worker can't be packed with one.
-export const measured=30
+export const measured=33
 // The championships of the main menu. Their field is measured against this one, see `others`
 // in web/competition.ts, and stays on it until tools/career/medals.ts has been ridden again.
 export const rated=30

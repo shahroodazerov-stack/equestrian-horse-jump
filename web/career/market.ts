@@ -20,6 +20,9 @@ import {mountOf,type HorseRecord,type Mount} from '../../content/horse'
 import * as T from '../../content/season-market'
 import {tongue,type Lang} from '../../content/season-weekend'
 import {stamp} from '../rivals'
+import {say as told} from '../../content/text'
+import {before} from '../../content/season-hand'
+import {traits} from './hand/habit'
 import type {Career,Horse} from '../career'
 import type {Seen} from './weekend'
 
@@ -124,7 +127,9 @@ export function tried(c:Career,i:number,events:readonly Seen[],l:Lang=tongue()):
  const m=mountOf(o.h.record??recordless),t=talk(c,o.h),touched=events.filter(e=>e.type===Happens.Rattle||e.type===Happens.Rail).length,looked=events.filter(e=>[Happens.Look,Happens.Spook,Happens.Refusal].includes(e.type as 7)).length
  const weight=(k:T.Quality)=>Math.abs(m[k]-50)+(k==='care'&&touched&&m.care<45||k==='courage'&&looked&&m.courage<45?18:0)
  const list=qualities.filter(k=>m[k]>=60||m[k]<=40).sort((a,b)=>weight(b)-weight(a)).slice(0,2);t.tried=stamp(c.season,c.state!.week);t.seen=list
- return {say:[...list.map(k=>T.seen[k][m[k]>50?0:1][l]),...(list.length?[]:[T.nothingSeen[l]]),T.unseen[l]],qualities:list}
+ // And how it was ridden until now. The strongest thing shows over three fences, if there is one.
+ const [hand]=traits(o.h.hand)
+ return {say:[...list.map(k=>T.seen[k][m[k]>50?0:1][l]),...(hand?[told(before[hand.k][hand.z>0?1:0])]:[]),...(list.length||hand?[]:[T.nothingSeen[l]]),T.unseen[l]],qualities:list}
 }
 
 // --- The price ---------------------------------------------------------------------------------
