@@ -37,6 +37,7 @@ import {fromSingle,mares} from './from-single'
 import {fromTrail} from './from-trail'
 import {Happens} from '../../content/ride-events'
 import {Visitor} from './duel/visitor'
+import {lying,wood} from './duel/play'
 import {aim} from '../interface/clock-page'
 import {lungsOf} from '../sound/lungs'
 import {Race} from '../sound/race'
@@ -89,10 +90,19 @@ function situation(first=app.grandPrix):Situation|undefined{
 app.audio.whose=()=>lungsOf(mountOf(app.course,app.horse),entryName(app.course,app.horse))
 const race=new Race(),towns=new Set<string>()
 function gap(gate:number){
- const to=against(gate),{run,course:c}=app
- if(to?.by!==undefined&&app.ghost instanceof Visitor){const x=race.at(to.by,!c.g.some((g,i)=>i>gate&&g.k&&!g.alt));if(x)app.audio.impacts.answers.race(x,c,run.s[0])}
+ const to=against(gate);if(!twoIn())return to
+ if(to?.by!==undefined&&!lies)hears(gate,to.by)
  return to
 }
+// Where somebody has a whole round to ride beside you, the stand and the two know the gap at every fence, not only where the
+// display shows it. A pole of the other horse is seen by everybody as well.
+const twoIn=()=>app.ghost instanceof Visitor
+let lies:ReturnType<typeof lying>
+function hears(gate:number,by:number){
+ const {run,course:c}=app,x=race.at(by,!c.g.some((g,i)=>i>gate&&g.k&&!g.alt));if(x)app.audio.impacts.answers.race(x,c,run.s[0])
+}
+function other(gate:number){lies=twoIn()?lying(gate):undefined;if(lies)hears(gate,lies.by);return lies}
+wood.call=(count,run)=>{if(run!==app.run)return;app.audio.impacts.answers.race({kind:'groan',force:.35},app.course,run.s[0]);booth?.fell(run.s[0],count)}
 // Has whoever sits here ridden fewer than six rounds of this kind, in the career or outside it?
 // Then what things cost is said while they happen. Both lists are short, so the longer one counts.
 function isNew(land:boolean){
@@ -199,9 +209,9 @@ onRide({
   stand.home=!!s.rider.nation&&s.rider.nation===s.show.nation
   beside=new Beside();booth=new Booth(course,s,run.rec.id,undefined,called&&!town);words=booth.said;start()
  },
- event(e,run,live){if(live)booth?.event(e,run.s);if(live&&!booth&&e.type===Happens.Landing)gap(e.index)},
+ event(e,run,live){if(live)booth?.event(e,run.s);if(live&&!booth&&e.type===Happens.Landing){other(e.index);gap(e.index)}},
  step(run,live){
-  if(live&&test)test.step(run.judge!.marks,run.s[0]);else if(live)booth?.step(run.s,gap,beside.look(run.s,run.path[run.j],run.course));else if(!turning&&run!==shown)start()
+  if(live&&test)test.step(run.judge!.marks,run.s[0]);else if(live)booth?.step(run.s,gap,beside.look(run.s,run.path[run.j],run.course),other);else if(!turning&&run!==shown)start()
   if(live&&across(run.course))starter.step(run.s[0],run.s[25]<0&&run.s[4]<1,!app.opening&&(!booth||words[0]?.until<=run.s[0]&&!speaker.speaking),el('hud'))
  },
  end(ride,run){
