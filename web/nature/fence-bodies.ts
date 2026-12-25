@@ -6,8 +6,10 @@ import * as T from 'three'
 import {L,type C,type P} from '../wild-houses'
 import {H} from './crafted'
 import {bump,type Bench} from './fence-bench'
+import {skep} from './skep'
 const {sin,cos,PI,abs,hypot,sqrt}=Math,V=(x:number,y:number,z:number)=>new T.Vector3(x,y,z)
 export type Body=(b:Bench)=>void
+export {cordwood,hurdle} from './fence-wood'
 const mix=(a:C,b:C,t:number):C=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t],dim=(c:C,k:number):C=>[c[0]*k,c[1]*k,c[2]*k]
 const oak:C=[.235,.140,.072],old:C=[.235,.205,.165],hemp:C=[.42,.32,.18],rust:C=[.10,.048,.026],straw:C=[.52,.395,.175],lime:C=[.62,.59,.52]
 // Straight pieces along the front, so many of about that length.
@@ -21,9 +23,9 @@ const rope=(b:Bench,p:readonly P[],t:number,c:C=hemp)=>{for(let i=1;i<p.length;i
 export const logs=(birch=false):Body=>b=>{
  const {w,l,h,r,top,low0,parts,at}=b,n=Math.max(2,Math.round((top-low0)/.32)),s=(top-low0)/n,big=s/2,put=()=>{for(let i=0;i<n;i++){
   const y=low0+big+i*s,flip=r()<.5?1:-1,over=()=>.02+.09*r()
-  b.log(birch?parts.slab:parts.bark,V(-(w+over())*flip,y,-l/2+.008*(r()-.5)),V((w+over())*flip,y,-l/2+.008*(r()-.5)),Math.min(big*1.045,l*.5),.045,.98,.96+.22*r(),i===n-1?.004:.007,true,birch)
+  b.log(birch?parts.birch:parts.bark,V(-(w+over())*flip,y,-l/2+.008*(r()-.5)),V((w+over())*flip,y,-l/2+.008*(r()-.5)),Math.min(big*1.045,l*.5),.045,.98,.96+.22*r(),i===n-1?.004:.007)
  }}
- if(birch)b.stained(parts.slab,[1.02,.98,.90],put);else put()
+ put()
  for(const x of [-w+.26,w-.26,...(b.g.w>4?[0]:[])])for(const z of [.052,-l-.052])b.log(parts.bark,V(x,at(x,z)-.12,z),V(x+.02*(r()-.5),top-.14-.06*r(),z),.052,.07,.6,1.05,.006)
  void h
 }
@@ -35,24 +37,6 @@ export const sleepers=(tint:C=[1,1,1]):Body=>b=>{
   for(const [x0,x1] of [[-w-(last?.03:.01*r()),j-.004],[j+.004,w+(last?.03:.01*r())]])b.beam(x0,x1,y+.004,y+s-(last?0:.004),-l+d,-d,.78+.36*r())
  }
  for(const x of [-w+.24,-.36*w,.36*w,w-.24])for(const z of [.055,-l-.055])b.log(parts.timber,V(x,at(x,z)-.12,z),V(x+.015*(r()-.5),top-.10-.05*r(),z),.056,.05,1.05,.95,.004)})
-}
-// Firewood, sawn ends to the rider, between posts. Some pieces are split, some still round.
-export const cordwood=(bark:C=[1,1,1],heart:C=[1,1,1]):Body=>b=>{
- const {w,l,r,low,parts,low0}=b,H=b.top-b.lid(),e=low?.105:.076,y0=low0+.02,ny=Math.max(2,Math.round((H-y0)/(1.78*e))),dy=(H-y0)/ny,nx=Math.round(2*(w-.08)/(2.02*e)),dx=2*(w-.08)/nx
- b.inside(low0,H,-.13)
- b.stained(parts.bark,bark,()=>b.stained(parts.ends,heart,()=>{for(let j=0;j<ny;j++)for(let i=0;i<nx-(j%2);i++){
-  const x=-w+.08+dx*(i+.5+(j%2)*.5)+.012*(r()-.5),y=y0+dy*(j+.5)+.008*(r()-.5),z=.015+.065*(r()-.6),split=r()<.55,m=low?5:split?5:8,a0=r()*6.28,R=e*(split?1.12:.96)*(.9+.2*r()),light=.80+.42*r(),pick=Math.floor(r()*4),cu=.25+.5*(pick%2),cv=.25+.5*(pick>>1)
-  // A split piece is a wedge of the round, so its rings start at one corner.
-  const ring=Array.from({length:m},(_,q)=>{const a=a0+q/m*2*PI,R_=R*(split?(q===0?1.12:q===2||q===3?.92:1.0):1+.06*sin(3*a+i));return [R_*cos(a),R_*sin(a)] as const})
-  const o=parts.ends,off=split?[.13*cos(a0),.13*sin(a0)]:[0,0],su=.21/e*(split?.62:1),n0=o.point(x,y,z,cu-off[0]*.8,cv-off[1]*.8,light)
-  for(const [p,q] of ring)o.point(x+p,y+q,z-.004,cu-off[0]*.8+p*su,cv-off[1]*.8+q*su,light*.90)
-  for(let q=0;q<m;q++)o.index.push(n0,n0+1+q,n0+1+(q+1)%m)
-  const s=split&&r()<.6?parts.timber:parts.bark,U=r(),V_=r(),back=i===0||i===nx-1-(j%2)?-l+.05:-.13
-  s.grid(1,m,(q,c)=>{const [p,v]=ring[c%m];return [x+p,y+v,q?back:z-.004,U+c/m*.5,V_+q*.2,light*(q?.32:.80)]})
- }}))
- // What holds it: two stakes at each end and one in the middle, and boards behind.
- for(const x of [-w+.03,w-.03])for(const z of [.10,-l-.03])b.log(parts.bark,V(x*1.01,low0-.1,z),V(x*1.02,b.top-.03-.05*r(),z),.050,.06,.6,1.05,.005)
- if(!low)for(let i=0,n=Math.max(2,Math.round((H-low0)/.24)),s=(H-low0)/n;i<n;i++)b.beam(-w+.02,w-.02,low0+i*s,low0+(i+1)*s-.012,-l+.01,-l+.05,.8+.3*r())
 }
 // Stakes side by side, driven in and sawn off level, with a rail bolted across. Round for a stockade, squared for
 // a groyne that the tide has worked on for forty years.
@@ -113,31 +97,21 @@ export const fallen=(moss=1,roots=true):Body=>b=>{
   for(let i=0;i<n;i++){const a=i/n*2*PI+.3*r(),q=.42+.13*r(),e=.30+.28*r(),p=V(X-.02,y+q*cos(a)*.8,z+q*sin(a)),t=V(X-.14-.30*r(),y+(q+e)*cos(a)*.80,z+(q+e)*sin(a));if(t.y<low0)t.y=low0+.05;if(t.y>top+.30)t.y=top+.30;b.log(parts.bark,p,t,.032+.03*r(),.7,.5,.72,.03,false)};void o}
 }
 // Half-round poles, birch or lodgepole, over an arch from front to back.
-const arch=(b:Bench)=>{const {l,top,low0}=b,R=l/2+.10,rise=Math.min(top-low0-.12,Math.max(.42,l*.62));return {R,rise,y0:top-rise,at:(t:number):readonly [number,number]=>[top-rise+rise*Math.max(0,sin(t))**.78,-l/2+R*cos(t)]}}
+export const arch=(b:Bench)=>{const {l,top,low0}=b,R=l/2+.10,rise=Math.min(top-low0-.12,Math.max(.42,l*.62));return {R,rise,y0:top-rise,at:(t:number):readonly [number,number]=>[top-rise+rise*Math.max(0,sin(t))**.78,-l/2+R*cos(t)]}}
 export const rollTop=(cover:'birch'|'poles'|'thatch'|'turf',tint:C=[1,1,1]):Body=>b=>{
  const {w,l,r,low,parts,top,low0}=b,o=arch(b),n=low?6:b.deep?14:10
  // The foot: upright boards front and back.
  const foot=o.y0-low0;if(foot>.04)for(const z of [o.R-l/2-.05,-l/2-o.R+.05]){const m=Math.max(1,Math.round(foot/.22));for(let i=0;i<m;i++)b.beam(-w-.02,w+.02,low0+foot*i/m,low0+foot*(i+1)/m-.004,z-.05,z+.05,.85+.25*r())}
  if(cover==='birch'||cover==='poles'){
-  const s=cover==='birch'?parts.slab:parts.bark;b.stained(s,cover==='birch'?[1.02,.98,.90]:tint,()=>{for(let i=0;i<=n;i++){const t=PI*(i/n),[y,z]=o.at(t),[ya,za]=o.at(t+.02),q=PI*hypot(o.R,o.rise)*.72/n*.60,k=hypot(ya-y,za-z)||1;b.log(s,V(-w-.03-.05*r(),y+(za-z)/k*q*.0-q*sin(t),z-q*cos(t)*.8),V(w+.03+.05*r(),y-q*sin(t),z-q*cos(t)*.8),q,.04,.98,.92+.26*r(),.005,true,cover==='birch')}})
+  const s=cover==='birch'?parts.birch:parts.bark;b.stained(s,cover==='birch'?[.93,.88,.79]:tint,()=>{for(let i=0;i<=n;i++){const t=PI*(i/n),[y,z]=o.at(t),[ya,za]=o.at(t+.02),q=PI*hypot(o.R,o.rise)*.72/n*.60,k=hypot(ya-y,za-z)||1;b.log(s,V(-w-.03-.05*r(),y+(za-z)/k*q*.0-q*sin(t),z-q*cos(t)*.8),V(w+.03+.05*r(),y-q*sin(t),z-q*cos(t)*.8),q,.04,cover==='birch'?1.3:.98,.84+.34*r(),.005)}})
  }else{
-  const reed=cover==='thatch',t0:C=reed?mix([.30,.245,.150],tint,.0):[.085,.125,.030],nu=low?10:b.slim?16:40,nv=low?7:14
+  const reed=cover==='thatch',t0:C=reed?mix([.30,.245,.150],tint,.0):[.026,.034,.012],nu=low?10:b.slim?16:40,nv=low?7:14
   b.patch(nu,nv,(u,v)=>{const t=PI*v,[y,z]=o.at(t),x=(2*u-1)*(w+.03),k=(reed?.030:.022)*bump(4.1,x*1.9,v*5)*(1-.75*sin(t)**6),e=(y-low0)/(top-low0);return [x,Math.min(top,y+k*.4),z+k*cos(t)+0*e]},reed?L.thatch:L.hedge,(u,v)=>dim(t0,(.86+.28*r())*(v<.08||v>.92?.72:1)),2*w,l+2*o.rise,[0,1,.2])
   for(const e of [-1,1]){const N=low?6:12;for(let i=0;i<N;i++){const [ya,za]=o.at(PI*i/N),[yb,zb]=o.at(PI*(i+1)/N),x=e*(w+.03);b.k.tri([x,o.y0-.05,-l/2],[x,ya,za],[x,yb,zb],reed?L.thatch:L.boards,reed?dim(t0,.6):old,[0,0],[.3,.3],[.6,0])}}
   // Hazel spars and tarred cord hold the reed.
   if(reed)for(const t of [.16,.30,.46,.70,.86]){const [y,z]=o.at(PI*t),q=.022;b.log(parts.bark,V(-w,y-(t>.4&&t<.6?q*1.2:0),z+q*.5*cos(PI*t)),V(w,y-(t>.4&&t<.6?q*1.2:0),z+q*.5*cos(PI*t)),q,.1,.5,.95,.008);if(!low&&t<.5)along(b,.44,x=>{const p:P=[x,y+.03,z+.035];b.k.box(...p,.03,.05,.03,L.plain,[.05,.038,.026])})}
   else{b.log(parts.bark,V(-w-.05,o.y0+.03,o.R-l/2+.01),V(w+.05,o.y0+.03,o.R-l/2+.01),.055,.05,.8,1.05,.006)}
  }
-}
-// Hazel woven round stakes, as shepherds make their hurdles.
-export const hurdle=(tint:C=[.30,.205,.115]):Body=>b=>{
- const {w,l,r,low,parts,top,low0}=b,y1=top-(b.brush?.02:.13),wave=(x:number)=>.028*sin(x/.46*PI*2)
- for(const [z,s] of [[-.05,1],[-l+.05,-1]] as const){
-  b.patch(low?16:Math.round(w*22),low?2:7,(u,v)=>{const x=(2*u-1)*w;return [x,low0+(y1-low0)*v,z+wave(x)*(1-.3*v)+.010*bump(z,x,v*4)]},L.wicker,(u,v)=>dim(tint,(.78+.45*r())*(.68+.36*v)),2*w,y1-low0,[0,0,s])
-  along(b,low?.92:.46,x=>b.log(parts.bark,V(x,low0-.1,z+.02*s),V(x+.02*(r()-.5),y1+.05-.03*r(),z+.02*s),.028,.2,.5,1.05,.006),0)
- }
- if(b.brush)return
- for(const z of b.deep?[-.12,-l*.5,-l+.12]:[-l/2])b.log(parts.bark,V(-w-.12,top-.09,z),V(w+.15,top-.09,z),.088,.06,.98,1.08,.006)
 }
 // Culms side by side between split ones, tied with black cord.
 export const bamboo=(tint:C=[.40,.345,.135]):Body=>b=>{
@@ -165,8 +139,8 @@ export const stones=(tint:C=[1,1,1],rail=true):Body=>b=>{
   return [x+nx*d,y,z+nz*d,u,t,1.02*(.62+.38*Math.min(1,Math.max(0,(y-at(x,z)+.02)/.3))),1]
  })
  b.stained(parts.stone,tint,()=>{wall(q=>[-w+g.w*q,0,0,1],a,g.w,0);wall(q=>[w-g.w*q,-l,0,-1],low?a:a>>2,g.w,.4);wall(q=>[w,-l*q,1,0],low?2:7,l,.2);wall(q=>[-w,-l+l*q,-1,0],low?2:7,l,.7)})
- b.stained(parts.slab,tint,()=>{for(let x=-w;x<w-.02;){let s=.22+.34*r();if(w-x-s<.2)s=w-x
-  b.stone(parts.slab,x+s/2,top-cope/2+.006*(r()-.5)-.004,-l/2,s/2-.004,cope/2+.006,l/2+.012-.02*r(),.03*(r()-.5),.66+.32*r(),low?9:8);x+=s}})
+ b.stained(b.slabs,tint,()=>{for(let x=-w;x<w-.02;){let s=.22+.34*r();if(w-x-s<.2)s=w-x
+  b.stone(b.slabs,x+s/2,top-cope/2+.006*(r()-.5)-.004,-l/2,s/2-.004,cope/2+.006,l/2+.012-.02*r(),.03*(r()-.5),.66+.32*r(),low?9:8);x+=s}})
  if(R){b.log(parts.bark,V(-w-.10,b.top-R,-l/2),V(w+.13,b.top-R*.98,-l/2),R*.985,.03,.8,1.12,.004);for(const x of b.slim?[-w*.6,w*.6]:[-w*.8,-w*.27,w*.27,w*.8])rope(b,[[x,b.top-R*.5,-l/2+R],[x,top-.02,-l/2+R*1.3],[x,top-cope-.03,.014]],.012,[.10,.085,.07])}
 }
 // A plastered wall under pantiles, as every vineyard has one.
@@ -420,7 +394,10 @@ export const pots=():Body=>b=>{
 // Straw hives on their shelf, a small dark door in each. Nobody is at home on the day.
 export const hives=(c:C=[.52,.38,.17]):Body=>b=>{
  const {w,l,r,low,top,low0,parts}=b,H=top-b.lid(),y0=Math.min(.34,H*.38),s=H-y0-.02;b.sill(y0);b.inside(y0,H,-Math.min(l,.58)+.03);for(const x of [-w+.03,w-.03])b.k.box(x,(y0+H)/2,-l/2,.05,H-y0,l-.05,L.boards,old)
- along(b,.60,(x,i,_,q)=>{const R=Math.min(.225,q*.46,l*.44),h=Math.min(s,.46),z=-R-.02,n=low?3:9,k=dim(c,.8+.4*r());b.turned([x,y0,z],'y',Array.from({length:n*2+1},(_,j)=>{const t=j/(2*n),e=R*Math.max(.05,(1-t**2.6))**.5;return [e*(j%2?1.045:.97),t*h] as const}),low?8:16,L.thatch,(y,a)=>dim(k,.82+.3*sin(a*7+y*50+i)));b.disc([x,y0+.055,z+R*1.01],'z',1,.030,low?5:9,L.plain,[.012,.009,.006]);b.k.box(x,y0+.012,z+R+.05,.14,.02,.09,L.boards,lime)
+ along(b,.60,(x,i,_,q)=>{const R=Math.min(.225,q*.46,l*.44,s/1.92),z=-R-.02,from=b.k.p.length
+  // The same coil of straw rope as the big ones beside the fence (web/nature/skep.ts).
+  skep(b.k,R,0,dim(c,.80+.36*r()),i*7+b.g.num,low?0:1);for(let j=from;j<b.k.p.length;j+=3){b.k.p[j]+=x;b.k.p[j+1]+=y0;b.k.p[j+2]+=z}
+  b.k.box(x,y0+.012,z+R+.05,.14,.02,.09,L.boards,lime)
   if(!low&&i)b.k.box(x-q/2,(y0+H)/2,-.05,.05,H-y0,.05,L.boards,old)});void parts
 }
 // Wool blankets thrown over a rail to air, as many patterns as there are riders.
@@ -491,8 +468,8 @@ export const basket=(c:C=[.44,.285,.140]):Body=>b=>{
 }
 // A narrow brush laid to a point towards the rider: nothing at its sides but air.
 export const wedge=(birch=false):Body=>b=>{
- const {w,l,h,r,top,low0,parts,at}=b,n=Math.max(2,Math.round((top-low0)/.22)),s=(top-low0)/n,big=s/2,nose=-big*1.1,tail=-Math.max(l*.62,.30),k=birch?parts.slab:parts.bark
- b.stained(parts.slab,[1.02,.98,.90],()=>{for(let i=0;i<n;i++){const y=low0+big+i*s,d=.012*i;for(const e of [-1,1])b.log(k,V(e*(w+.015*r()),y,tail-d),V(e*-.03,y+(e>0?.012:0),nose-d),big*1.05,.03,.98,.98+.2*r(),.004,true,birch)}
- const m=Math.max(2,Math.round((top-low0)/.32)),t=(top-low0)/m;for(let i=0;i<m;i++)b.log(k,V(-w-.03,low0+t*(i+.5),-l+t*.46),V(w+.03,low0+t*(i+.5),-l+t*.46),t*.52,.04,.98,.95+.2*r(),.005,true,birch)})
+ const {w,l,h,r,top,low0,parts,at}=b,n=Math.max(2,Math.round((top-low0)/.22)),s=(top-low0)/n,big=s/2,nose=-big*1.1,tail=-Math.max(l*.62,.30),k=birch?parts.birch:parts.bark
+ for(let i=0;i<n;i++){const y=low0+big+i*s,d=.012*i;for(const e of [-1,1])b.log(k,V(e*(w+.015*r()),y,tail-d),V(e*-.03,y+(e>0?.012:0),nose-d),big*1.05,.03,.98,.98+.2*r(),.004)}
+ const m=Math.max(2,Math.round((top-low0)/.32)),t=(top-low0)/m;for(let i=0;i<m;i++)b.log(k,V(-w-.03,low0+t*(i+.5),-l+t*.46),V(w+.03,low0+t*(i+.5),-l+t*.46),t*.52,.04,.98,.95+.2*r(),.005)
  for(const e of [-1,1])b.log(parts.timber,V(e*(w-.01),at(e*w,-l*.8)-.1,-l*.8),V(e*(w-.01),h-.06,-l*.8),.055,.03,1.05,1.25,.003)
 }

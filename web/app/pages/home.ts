@@ -15,7 +15,7 @@ import {quality,settings} from '../apply'
 import {travel} from '../../travel'
 import {presets} from '../../view/presets'
 import {autoStep} from '../../view/auto'
-import {makeReady} from '../coming'
+import {makeReady,stopReady} from '../coming'
 import {page} from '../flow'
 import {begin} from '../ride/ride'
 import {onScreen} from '../screens'
@@ -41,7 +41,8 @@ export function goHome(){
  // After a ride its arena simply stays.
  const {view}=app
  if(!warm){warm=true;const q=[schooling,0,false,app.cfg.quality!==1&&!view.software,view.software,app.cfg.quality===2||app.cfg.quality===0&&autoStep()?presets.balanced:undefined] as const;if(view.software){view.prepare(...q);view.land.board('0.00','0',tr`ATHENS`,'MARKOPOULO')}else view.prepareInParts(...q)}
- makeReady(coming)
+ // Back from the places the horse comes first. The place that was looked at last stays built.
+ if(barn().rested)stopReady();else makeReady(coming)
  // What a lesson at home needs is fetched while he reads the page, not when he presses.
  if(!fetched&&nextLesson()>=0){fetched=true;setTimeout(()=>{if(app.screen==='home')void travel(courses8[0]).catch(()=>{fetched=false})},900)}
  front();barn().open()

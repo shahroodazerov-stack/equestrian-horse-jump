@@ -20,6 +20,7 @@ import {courseAt,coursesAt,visit,tracks,stops} from '../../content/circuit'
 import {floors} from '../../content/small'
 import {schooling as source,dressage,xc,terrain,groundAt,type Course} from '../../content/courses'
 import {trails} from '../../content/country'
+import {parts as stretches} from '../../content/stretch'
 import {freeId,freeRide} from '../../content/home'
 import {homeCourse} from '../../content/exercises'
 import {formerly,lessons,walkBefore} from '../../content/lessons'
@@ -34,6 +35,8 @@ import * as school from './school'
 import {study} from '../../web/horse/pace-change'
 import {told} from '../../web/people/crowd-mood'
 import {tellOf} from '../../web/people/feature'
+// 200 and on are the courses across the country, 300 and on their parts in the field school.
+const countryOf=(site:number)=>site>=300?stretches[site-300]:trails[site-200]
 
 type Eye={v:number[],world?:boolean,gate?:boolean,title?:boolean}
 export type Ask={scene?:string[],prize?:number[],who?:number,rival?:string[],course?:string,hour?:number[],round?:boolean,calm?:boolean,weather?:number[],turn?:number[],feel?:number[],saved?:any,rider?:string[],site:number,tick:number,cam:number,night:boolean,evening:boolean,mount:number,eye?:Eye,near?:number[],ring?:number,title?:boolean,before?:boolean,at?:number[],home?:number[],herd?:number[],flock?:number[],done?:number,crop?:string|number[]}
@@ -124,12 +127,12 @@ export async function open(canvas:HTMLCanvasElement){
    key='';visited.clear()
    // A small hall has courses of its own, the practice tracks do not fit into it.
    const hall=floors[site]?coursesAt(site)[ring??0]:undefined
-   run=hall?(rides_[hall.id]??=new Run(wasm,hall,0,1)):site===10?court:site===11?(field??=new Run(old,xc,0,trace.help,0,0,trace)):site>=200?(rides_[site+':'+mount]??=ridden(trails[site-200],mount%3)):ring===undefined?round?whole():arena:(rings[ring]??=new Run(wasm,tracks[ring],0,1))
+   run=hall?(rides_[hall.id]??=new Run(wasm,hall,0,1)):site===10?court:site===11?(field??=new Run(old,xc,0,trace.help,0,0,trace)):site>=200?(rides_[site+':'+mount]??=ridden(countryOf(site),mount%3)):ring===undefined?round?whole():arena:(rings[ring]??=new Run(wasm,tracks[ring],0,1))
    if(ask.course)run=played[[ask.course,mount,ask.rider].join()]??=await play(homely(ask.course,site),mount,ask.rider??['good'])
-   else if(ask.rider)run=played[[site>=200?site:ring,mount,ask.rider].join()]??=await play(hall??(site>=200?trails[site-200]:ring===undefined?schooling:tracks[ring]),mount,ask.rider)
+   else if(ask.rider)run=played[[site>=200?site:ring,mount,ask.rider].join()]??=await play(hall??(site>=200?countryOf(site):ring===undefined?schooling:tracks[ring]),mount,ask.rider)
    if(ask.saved){const d=ask.saved;run=played[d.id]??=new Run(await core(d.version),d.c,d.horse,d.help,d.fatigue,d.start,d)}
    // Bypass the software compaction so this matches a real GPU.
-   let place:Course=site>=200?trails[site-200]:site===11?xc:site===10?test.c:visit((ask.saved&&courseAt(site,ask.saved.c.id))??hall??(ring===undefined?schooling:tracks[ring]),site>99?site-90:site,mount,site>99?stops[site-90].sand:night||site>=5,night,evening)
+   let place:Course=site>=200?countryOf(site):site===11?xc:site===10?test.c:visit((ask.saved&&courseAt(site,ask.saved.c.id))??hall??(ring===undefined?schooling:tracks[ring]),site>99?site-90:site,mount,site>99?stops[site-90].sand:night||site>=5,night,evening)
    if(ask.course)place=homely(ask.course,site)
    // The weather hangs on the course. A ride without water is built as ever.
    if(ask.weather||ask.turn){
@@ -161,7 +164,7 @@ export async function open(canvas:HTMLCanvasElement){
   // Falls, spooks and stops are told by the ride. The old rides of the fixed views have none.
   view.actor.way.ride=run.version>=22||site>=200?run.rec:undefined
   // The public knows the same, and what goes on around the ride.
-  const heard=ask.saved?tellOf(run):undefined,scene=ask.scene?{what:ask.scene[0] as 'arrives'|'prizes',age:Number(ask.scene[1]),...(ask.scene[0]==='arrives'?{sees:Number(ask.scene[1])}:{greeted:Number(ask.scene[2]??99)})}:undefined;told.of=()=>heard;told.scene=()=>scene
+  const heard=ask.saved?tellOf(run):undefined,scene=ask.scene?{what:ask.scene[0] as 'arrives'|'prizes',age:Number(ask.scene[1]),...(ask.scene[0]==='arrives'?{sees:Number(ask.scene[1])}:{greeted:Number(ask.scene[2]??99),...(ask.scene[3]?{wins:[Number(ask.scene[3]),Number(ask.scene[4])] as const,quiet:ask.scene[5]==='hymn',lap:ask.scene[5]==='lap'?Number(ask.scene[1])-Number(ask.scene[4])-3:-1}:{})})}:undefined;told.of=()=>heard;told.scene=()=>scene
   run.seek(tick)
   let s=run.s
   study.off=!!ask.before
@@ -202,7 +205,8 @@ export async function open(canvas:HTMLCanvasElement){
    view.actor.way.ride={events,c:run.course,version:22};return w
   }
   if(ask.saved&&s[St.Down]>0){const now=s[0];run.seek(now-Math.round(s[St.Down]*120));from=run.s.slice();run.seek(now)}
-  const over=(v:Float32Array)=>{v=feel(v);if(done===undefined)return v;v=v.slice();v[24]=run.course.g.length-1;v[19]=-1;if(!ask.saved)v.fill(0,64,64+run.course.g.length);return v};s=over(s)
+  // With a scene the clock of the public goes on, or the near ones would stand as they did in the last picture.
+  const over=(v:Float32Array)=>{v=feel(v);if(scene){v=v.slice();v[0]+=Math.round(scene.age*120)}if(done===undefined)return v;v=v.slice();v[24]=run.course.g.length-1;v[19]=-1;if(!ask.saved)v.fill(0,64,64+run.course.g.length);return v};s=over(s)
   if(title){s=s.slice();s.set(new Run(wasm,schooling,0,1).s);s[1]=-12;s[2]=-7;s[3]=(window as any).heading??1.9;eye??={title,v:[2.44,1.81,-2.05,tall?1.035:1.161,1.795,-.02,tall?42:Math.min(37,45*innerHeight/innerWidth)]}}
   const light=view.scene.userData,lit=look?.[2]??1
   if(lit!==(light.rated??1)){light.exposure*=lit/(light.rated??1);light.rated=lit}
@@ -231,7 +235,7 @@ export async function open(canvas:HTMLCanvasElement){
   }
   const lens=eye&&new T.PerspectiveCamera(eye.v[6],innerWidth/innerHeight,.03,1800)
   if(eye?.title)lens!.setViewOffset(innerWidth,innerHeight,-innerWidth*(tall?.117:.191),tall?innerHeight*.248:0,innerWidth,innerHeight)
-  const end=s[0],still=at_||title
+  const end=run.s[0],still=at_||title
   const aim=()=>{
    if(!eye||!lens)return
    const e=eye.v,o=(ask.saved||ask.feel?.[0]===30)&&from||s,fx=Math.sin(o[3]),fz=-Math.cos(o[3])

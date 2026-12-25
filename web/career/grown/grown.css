@@ -1,0 +1,41 @@
+/* A horse on two days. Both pictures lie on the same spot and one goes over into the other,
+   so that the eye finds by itself what has moved. */
+.campaign.grown_>.body{justify-content:flex-end}
+.campaign.grown_ .ground.ground{left:0;top:0;width:100%;height:100%;translate:none;opacity:0;transition:opacity .7s ease-in-out}
+.campaign.grown_.there .ground.ground{opacity:1}
+.grown_ .ground img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.grown_ .ground img+img{opacity:0;transition:opacity .16s linear}
+.grown_[data-day='1'] .ground img+img{opacity:1}
+.grown_.slow .ground img+img{transition:opacity 1.1s ease-in-out}
+/* The shade is that of every page of the career, without its left side. */
+.campaign.panel.grown_{--flap:0vw}
+.grown_ h1{font-size:min(4.6*var(--big),40*var(--big)/var(--len,9));letter-spacing:-.036em}
+.grown_ .days{display:flex;align-items:flex-end;gap:calc(1.2*var(--big));margin:0 0 calc(1.4*var(--big)) calc(-1.2*var(--big))}
+.grown_ .days button{position:relative;display:grid;justify-items:start;padding:calc(.9*var(--big)) calc(1.2*var(--big) + var(--redge)) calc(1*var(--big)) calc(1.2*var(--big));text-align:left;white-space:nowrap;line-height:1;color:var(--white);background:none;border:0}
+.grown_:not(:has(.primary)) .days{margin-bottom:-2.3rem;position:relative;z-index:1;width:max-content}
+.grown_ .days span{font-size:1.32rem;font-weight:640;font-stretch:80%}
+.grown_ .days i{margin-top:calc(1.1*var(--big));font-style:normal;font-size:1.06rem;font-weight:540;font-stretch:80%}
+.grown_ .days b{margin-top:calc(.35*var(--big));font-size:calc(3.5*var(--big));font-weight:840;font-stretch:125%;letter-spacing:-.045em;line-height:.86}
+.grown_ .days .here{color:var(--mark)}
+.grown_ .days [aria-pressed=false]:not(.here)>*{opacity:.62}
+.grown_ .days [aria-pressed=true]:not(.here):before{content:'';position:absolute;inset:0 1.2rem auto;height:.2rem;background:var(--white)}
+@media (max-width:760px),(max-aspect-ratio:10/11){
+ #ui[data-page] .campaign.grown_.panel .ground{height:100%}
+ /* He stands over the letters here, and the shade begins under his feet. */
+ .campaign.grown_.grown_:before{background-repeat:no-repeat;background-position:0 0,0 17vh}
+ .grown_ h1{font-size:min(2.6*var(--big),19*var(--big)/var(--len,10))}
+ .grown_.grown_.grown_ .days{gap:0;width:auto;margin-bottom:calc(1.2*var(--big));margin-inline:calc(-1*var(--edge));padding-inline:calc(var(--edge) - 1rem)}
+ .grown_ .days button{flex:1 1 0;padding-inline:calc(1*var(--big)) calc(.4*var(--big))}
+ .grown_ .days span{font-size:1.16rem}
+ .grown_ .days i{font-size:1.02rem;margin-top:calc(1.1*var(--big))}
+ .grown_ .days b{font-size:calc(2.55*var(--big))}
+}
+@media (max-height:590px) and (min-aspect-ratio:11/10){
+ .grown_ h1{font-size:min(2.3*var(--big),20*var(--big)/var(--len))}
+ .grown_ .days{margin-bottom:calc(.7*var(--big))}
+ .grown_ .days button{padding-block:calc(.6*var(--big))}
+ .grown_ .days span{font-size:1.12rem}
+ .grown_ .days i{margin-top:calc(.7*var(--big));font-size:1rem}
+ .grown_ .days b{font-size:calc(2.8*var(--big))}
+}
+@media (prefers-reduced-motion:reduce){.campaign.grown_ .ground.ground,.grown_ .ground img+img{transition:none}}

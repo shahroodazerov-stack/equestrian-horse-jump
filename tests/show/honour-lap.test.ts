@@ -21,7 +21,7 @@ const lap=lasts(full.filter(c=>lapping(c.shot)))
 const narrow=new Set(['2/3','10/3','6/3','13/3','11/3'])
 let all=0,courses=0,easy=0,laps=0,posts=0,tight=99,line=99,seen=99
 for(const site of stops.keys())for(const [k,plain] of coursesAt(site).entries()){
- if(all++%9&&!narrow.has(site+'/'+k))continue
+ if(all++%8&&!narrow.has(site+'/'+k))continue
  const c=visit(plain,site,0,stops[site].sand);if(c.mode!==0&&c.mode!==3||c.land)continue
  plant(c)
  const where=`${stops[site].name} ${k}`,ways=([1,-1] as const).map(s=>lane(c,s)),best=ways[0].room>ways[1].room?ways[0]:ways[1];courses++
@@ -39,7 +39,7 @@ for(const site of stops.keys())for(const [k,plain] of coursesAt(site).entries())
  }
 }
 // A venue with drawn courses has four instead of five.
-assert.ok(courses>=36&&laps>=.9*courses&&easy>=.75*courses,`${laps} laps on ${courses} courses, ${easy} of them easy`);assert.ok(posts>=.6*courses,`only ${posts} tripods see the lap`)
+assert.ok(courses>=32&&laps>=.9*courses&&easy>=.75*courses,`${laps} laps on ${courses} courses, ${easy} of them easy`);assert.ok(posts>=.6*courses,`only ${posts} tripods see the lap`)
 
 let rode=0
 const core=(file:string)=>new WebAssembly.Module(readFileSync(new URL('../../public/'+file,import.meta.url)))

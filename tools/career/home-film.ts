@@ -4,7 +4,8 @@
 //   npx vite --port 5197 &
 //   flock /tmp/render.lock npx tsx tools/career/home-film.ts OUT-PREFIX [seed=5] [who=near] [fast=.4] [every=2] [from=4] [line=1]
 // line=1 takes the line of the next show, which is ridden alone. save=FILE takes a career
-// that stands on the page of the week. W, H, Q (quality 0 to 3), BASE.
+// that stands on the page of the week. off=1,3,8 takes the guest who gets off after it, at these
+// seconds, and `every=99` leaves the ride out, hc=1 with high contrast. W, H, Q (quality 0 to 3), BASE.
 import {readFileSync} from 'node:fs'
 import {chromium} from 'playwright'
 import {propose} from '../../web/career/plan'
@@ -35,12 +36,13 @@ try{
   {const real=requestAnimationFrame.bind(window),clock=performance.now.bind(performance);let mine=0,held=false,queue=[];performance.now=()=>held?mine:clock();window.requestAnimationFrame=f=>{if(!held)return real(f);queue.push(f);return queue.length};window.hold=()=>{mine=clock();held=true};window.tick=ms=>{mine+=ms;const q=queue;queue=[];for(const f of q)f(mine)}}`})
  const t0=Date.now(),lap=(t:string)=>console.log(((Date.now()-t0)/1000).toFixed(1).padStart(6),t)
  await p.goto((process.env.BASE||'http://127.0.0.1:5197/')+'?graphics=gl');await p.waitForSelector('.home');lap('the game is open')
- await p.evaluate(`(async()=>{const own=f=>performance.getEntriesByType('resource').map(e=>e.name).find(u=>u.split('?')[0].endsWith(f))??f;window.s=(await import(own('/web/app/state.ts'))).app;window.fv=(await import(own('/web/present.ts'))).firstView;s.disk.career=${saved};const n=document.createElement('button');n.dataset.act='career';document.querySelector('.home nav').append(n);n.click()})()`)
+ await p.evaluate(`(async()=>{const own=window.own=f=>performance.getEntriesByType('resource').map(e=>e.name).find(u=>u.split('?')[0].endsWith(f))??f;window.s=(await import(own('/web/app/state.ts'))).app;window.fv=(await import(own('/web/present.ts'))).firstView;s.disk.career=${saved};const n=document.createElement('button');n.dataset.act='career';document.querySelector('.home nav').append(n);n.click()})()`)
  await p.waitForSelector('[data-act=c-home]');lap('the page of the week');await p.screenshot({path:out+'page.png'})
  // The clock stands from here on: a frame takes seconds without a graphics card, and the game
  // stops a ride when nothing was drawn for three.
  await p.evaluate(`hold();document.querySelector('[data-act=c-home]').click()`)
  for(let i=0;i<1500&&!await p.evaluate(`s.screen==='riding'&&s.run?.rec.c===s.course&&!s.presentation&&!document.getElementById('preparing')`);i++){await p.waitForTimeout(60);await p.evaluate('tick(1)')}
+ if(o.off)await p.evaluate(`(async()=>{(await import(own('/web/career/home/turn.ts'))).trial.always=true;window.off=(await import('/web/career/home/dismount-page.ts')).trial;off.hold(true)})()`)
  lap('in the ring')
  // From here on nobody looks while time passes. The scripted rider holds the reins.
  await p.evaluate(`(async()=>{const {Rider,skills}=await import('/tools/riding/players.ts');const run=s.run,step=run.step.bind(run),r=new Rider(s.course,skills['${o.who??'near'}'],3,${+(o.fast??.4)});run.step=(_,hear)=>step(r.ride(run.s),hear)})()`)
@@ -51,6 +53,15 @@ try{
  for(let i=0;i<30&&await p.evaluate('s.screen')==='riding';i++){
   await draw();await p.screenshot({path:`${out}${String(i).padStart(2,'0')}.png`});lap('picture '+i+' at '+await p.evaluate(`(s.run.s[0]/120).toFixed(1)+' s, clock '+s.run.s[26].toFixed(2)`)+', '+String(await p.evaluate(`document.querySelector('#ui').innerText.replace(/\\s+/g,' ').trim()`)).slice(0,160));await pass(every)
  }
- for(let i=0;i<300&&await p.evaluate('s.screen')!=='results';i++){await p.waitForTimeout(50);await pass(200)}
+ for(let i=0;i<300&&!['results','guest'].includes(String(await p.evaluate('s.screen')));i++){await p.waitForTimeout(50);await pass(200)}
+ const card=()=>p.evaluate('JSON.stringify({...s.view.r.info.memory,programs:s.view.r.info.programs?.length})')
+ if(o.off&&await p.evaluate('s.screen')==='guest'){
+  lap('on the card before '+await card())
+  for(let i=0;i<600&&!await p.evaluate('off.state?.seen');i++){await p.waitForTimeout(50);await p.evaluate('s.pendingDraw=undefined;tick(1)')}
+  if(o.hc)await p.evaluate(`document.body.classList.add('hc')`)
+  for(const t of o.off.split(',')){await p.evaluate(`(async()=>{s.view.resize(1);off.to(${+t});const v=fv(s.view.r);while(v.poll()==='pending')await new Promise(d=>setTimeout(d,20));v.dispose()})()`);await p.waitForTimeout(400);await p.screenshot({path:`${out}off${t}.png`});lap('off '+t+' '+JSON.stringify(await p.evaluate('off.state')).slice(0,300))}
+  await p.evaluate(`s.lastView=0;tick(600);document.querySelector('[data-act=stays-on]').click()`);await p.waitForTimeout(200);for(let i=0;i<6;i++){await p.evaluate('s.pendingDraw=undefined;tick(16)');await p.waitForTimeout(300)}
+  lap('on the card after '+await card())
+ }
  await p.waitForTimeout(500);await p.screenshot({path:out+'then.png'});lap('then: '+String(await p.evaluate(`document.querySelector('#ui').innerText.replace(/\\s+/g,' ').trim()`)).slice(0,400))
 }finally{await b.close()}

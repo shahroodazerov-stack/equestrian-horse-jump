@@ -108,17 +108,20 @@ export function openness(sc:T.Object3D,people:Guest[],rain=false,even=false){
 export const crowdLight=`
  uniform vec3 seatGlow,ringGlow;uniform float beamed,ringed;
  varying vec4 around; // sky above, neighbours, height on the body, distance
+ // How far a figure reaches out in front of itself. Cards are flat and have nothing there.
+ float ahead_=0.;
  void crowdShade(inout vec3 direct,inout vec3 ambient,inout vec3 shine,vec3 slope,vec3 view_,vec3 sun_){
-  float low_=1.-smoothstep(.16,1.02,around.z),deep=around.y*low_,up_=dot(slope,viewMatrix[1].xyz),roofed=1.-smoothstep(.08,.80,around.x);
+  float low_=1.-smoothstep(.16,1.02,around.z),deep=around.y*low_*(1.-.7*ahead_),up_=dot(slope,viewMatrix[1].xyz),roofed=1.-smoothstep(.08,.80,around.x);
   vec3 up3=viewMatrix[1].xyz,ring_=(viewMatrix*vec4(0.,3.,0.,1.)).xyz+view_;ring_=normalize(ring_-up3*dot(ring_,up3));vec3 beside_=cross(up3,ring_),lamp_=(ring_*.55+beside_*.85)*mix(.5,1.,roofed)*ringed+up3*.42;
   lamp_+=sun_*mix(1.15,.45,roofed*ringed);
   float side_=.5+.5*dot(slope,normalize(lamp_));side_=side_*side_*(3.-2.*side_);
   // Shoulder to shoulder there is no light between two people.
-  float gap_=around.y*smoothstep(.12,.95,abs(dot(slope,beside_)))*(1.-smoothstep(.98,1.16,around.z))*ringed;
+  float gap_=around.y*smoothstep(.12,.95,abs(dot(slope,beside_)))*(1.-smoothstep(.98,1.16,around.z))*ringed*(1.-.85*ahead_);
   float open_=mix(1.12,1.,around.x)*(1.-.78*deep)*(1.-.24*around.y*smoothstep(1.16,.86,around.z)*smoothstep(.6,.92,around.z));
-  ambient*=mix(.42,1.30,side_)*(1.-.66*gap_)*open_*1.27*(vec3(1.)+ringGlow*(.55-.45*up_+.85*roofed));ambient+=ambient*seatGlow*deep*.55;
+  ambient*=mix(.42+.16*ahead_,1.30,side_)*(1.-.66*gap_)*open_*1.27*(vec3(1.)+ringGlow*(.55-.45*up_+1.45*roofed));ambient+=ambient*seatGlow*deep*.55;
   // Lamps and a sun without a shadow map still stand above the heads.
-  direct*=mix(1.,1.-.80*deep,beamed)*(1.-.52*gap_);shine*=open_*.7*side_;
+  // Out in the country the whole sun falls on them from behind the lens, and their faces would be white paper.
+  direct*=mix(1.,1.-.80*deep,beamed)*(1.-.52*gap_)*mix(.50,1.,ringed);shine*=open_*.7*side_;
  }`
 export const crowdLit=`{vec3 sun_=vec3(0.);
  #if NUM_DIR_LIGHTS>0
@@ -132,7 +135,7 @@ export const shadeOf=(phase:number)=>.86+.17*part(phase*3.77)
 // How strongly the ring lights the people around it, as a share of the sky.
 export function ringLight(sand:boolean,sunny:boolean,night:boolean){
  const k=sunny?1:night?.55:.4
- return sand?new T.Vector3(.98*k,.74*k,.44*k):new T.Vector3(.66*k,.60*k,.30*k)
+ return sand?new T.Vector3(.92*k,.78*k,.60*k):new T.Vector3(.62*k,.63*k,.46*k)
 }
 // The sun sees the same pictures, so everybody throws a shadow on whoever sits
 // behind. The picture stands a little further from the sun than its owner.

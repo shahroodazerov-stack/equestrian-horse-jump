@@ -10,7 +10,11 @@ export const fromHere=[
   f2:['Start again from this one, and just leave three in a row standing.',ask,'dare'],
   f3:['Never mind the faults now. Three clean ones in a row would do me.',ask,'dare'],
   f4:['There’s a good bit of the course left, so let’s see three in a row up.',ask,'dare'],
-  f5:['I’d count again from here. Three up, and it’s a different round.',ask,'dare']
+  f5:['I’d count again from here. Three up, and it’s a different round.',ask,'dare'],
+  // For a course that goes from line to line, where there are three seconds between two of them.
+  f6:['Now three in a row, please.',ask,'dare'],
+  f7:['Right. Next three stay up.',ask,'dare'],
+  f8:['Three clean ones from here.',ask,'dare']
  }),
  ...caller('dared',{
   f1:['That’s three in a row, all up.',won,'dared'],

@@ -26,8 +26,8 @@ export function sheetOf(ride:Ride):Sheet{
 // the same, otherwise the one in front with the same faults.
 function rival(at:Standing|undefined):{me:Row,other:Row,first:boolean}|undefined{
  const me=at?.rows.find(r=>r.you);if(!me||!me.place||at!.waiting||at!.points||me.time===undefined)return
- const same=at!.rows.filter(r=>!r.you&&r.place&&r.faults===me.faults&&!!r.off===!!me.off&&r.time!==undefined&&r.time<me.time!).sort((a,b)=>b.time!-a.time!),lead=same.find(r=>r.place===1),other=lead??same[0]
- return other&&{me,other,first:!!lead}
+ const same=at!.rows.filter(r=>!r.you&&r.place&&r.faults===me.faults&&!!r.off===!!me.off&&r.time!==undefined&&r.time<me.time!).sort((a,b)=>b.time!-a.time!),lead=same.find(r=>at!.beside?r.name===at!.beside:r.place===1),other=lead??same[0]
+ return other&&{me,other,first:other.place===1}
 }
 // From which fence to which one the most time went.
 function lost(q:Sheet,time:number,name:string):Lost|undefined{
@@ -56,6 +56,8 @@ export function reason(q:Sheet,at?:Standing):string{
  const v=rival(at),me=v?.me
  if(v&&me){
   const l=lost(q,v.other.time!,v.other.name),late=l?.seconds??0
+  // Who rides beside him next stands below already, with the seconds between them.
+  if(at!.beside&&late<.12)return ''
   const without=at!.cut?0:1+at!.rows.filter(r=>!r.you&&r.place&&!!r.off===!!me.off&&r.faults!==undefined&&(r.faults<me.faults!||r.faults===me.faults&&r.time!<me.time!-late)).length
   return lostWords(l,{seconds:me.time!-v.other.time!,name:v.other.name,first:v.first},me.place,without)
  }

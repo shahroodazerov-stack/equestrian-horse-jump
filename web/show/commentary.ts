@@ -25,12 +25,14 @@ export type Group='place'|'course'|'who'|'pair'|'task'|'board'
  |'cost'|'rule'
  // How far he is ahead of the leader or behind, where the display shows it.
  |'split'
+ // The other horse in the ring: how the two lie, and a pole that fell for it.
+ |'beside'|'theirs'
  // Who there is to beat after a pole.
  |'foe'
  // The last two fences of a round that is still clear.
  |'home'
- // He rides beside his line.
- |'lost'
+ // He rides beside his line, and after a while he is still looking for it.
+ |'lost'|'still'
  // After the third pole: three in a row are asked for, and they came.
  |'dare'|'dared'
 type Range=readonly [number,number]
@@ -158,8 +160,14 @@ export class Commentary{
  private homed=new Set<number>()
  // He is riding beside his line: then nobody says how well it is going.
  private lost=false
+ private strayed=0
+ // The other horse: how it lay at the last fence, and its poles.
+ private two?:{by:number,swing:number,near:boolean,at:number}
+ private theirs=0;private wood?:number;private paired=-Infinity
  // It is said when it happens, whatever they had planned for later.
- stray(lost:boolean,now:number){if(lost&&!this.lost)this.think=Math.min(this.think,now+12);this.lost=lost}
+ // A pole has come down for the other one.
+ fell(now:number,count:number){this.theirs=count;if(this.over)return;this.wood=now;if(!this.quiet&&!this.cue)this.think=Math.min(this.think,Math.max(now+24,this.busy+24))}
+ stray(lost:boolean,now:number){if(lost&&!this.lost){this.think=Math.min(this.think,now+12);this.strayed=now}this.lost=lost}
  private groups:Partial<Record<Group,number>>={}
  private jump?:Jump
  private prior?:Jump
@@ -289,6 +297,8 @@ export class Commentary{
  }
  private react(cue:Group,m:Moment,wait:number){
   // A pole on the ground is said first and to its end, unless the round stops there.
+  // A stride without a seat is nothing much. Every third one is worth a word, and none of them stops another sentence.
+  if(m.kind==='unseated'&&(m.value??0)<.33&&(this.busy>m.tick||this.cue||this.roll('seat',m.tick)>.35))return
   if(!grave.has(m.kind)){
    if(fallen.has(this.cue!))return
    const s=this.said.at(-1);if(big.has(m.kind)&&!(s&&s.until>m.tick&&fallen.has(s.group)))this.hush(m.tick)
@@ -347,6 +357,12 @@ export class Commentary{
   if(to?.turned)this.foe={name:name!,level:to.level,at:t}
   if(to?.by!==undefined&&!fell&&(to.faults||this.sit.class.stage!=='first')){this.gap={gate:j.gate,by:to.by,name:name!,faults:to.faults,was:this.gap?.name===name?this.gap!.by:undefined};if(!j.touched)this.cue='split';this.think=Math.min(this.think,t+24)}
   if(this.kept===3&&!fell&&!j.last&&!this.topics.has('dared'))this.cue='dared'
+  // Two in the ring: what everybody looks at is how they lie. It is said about every second fence, and only while it is so.
+  this.two=m.beside&&{...m.beside,at:t}
+  if(this.two&&!j.last&&!fell&&!j.touched&&(!this.cue||this.cue==='neat')){
+   if(this.wood!==undefined&&t-this.wood<6*rate)this.cue='theirs'
+   else if(t-this.paired>7*rate){this.cue='beside';this.think=t+30}
+  }
  }
  // The pole has rolled off after all, when he had landed already. Whoever was just saying that
  // it stays up stops there.
@@ -377,7 +393,11 @@ export class Commentary{
    if(cue==='start'){if(this.roll('start',t)<.5)this.pick({start:5},room-.4);this.think=Infinity;return}
    if(cue==='neat'&&this.lost)return void(this.think=t+30)
    if(cue==='neat'&&this.homeward(room))return
-   if(cue==='neat'&&!this.wild&&!f.trot&&this.roll('hush',t)<(this.hot()?.86:.62)){this.think=left>4?t+40:Infinity;return}
+   if(cue==='neat'&&!this.wild&&!f.trot&&t-this.busy<12*rate&&this.roll('hush',t)<(this.hot()?.86:.62)){this.think=left>4?t+40:Infinity;return}
+   // Nobody needs the fourth pole read out to him: what he can still ride for is worth more.
+   if((cue==='rail'||cue==='recap')&&this.sore()&&this.dare(room))return
+   if(cue==='beside'){if(this.pick({beside:9},room)){this.paired=t;this.think=this.busy+rate;return}}
+   if(cue==='theirs'&&this.fallen(room))return
    let done=cue==='split'?this.pick({split:9},room,{...f,leader:this.gap!.name}):this.pick({...(this.sit.learner&&['rail','recap','rub','stop'].includes(cue)?{cost:14}:{}),[cue]:9},room)
    if(!done&&cue==='recap'&&this.owed.includes(this.jump!))done=this.pick({rail:9},room)
    if(done&&cue==='split'&&this.foe?.name===this.gap!.name)this.foe=undefined
@@ -387,10 +407,13 @@ export class Commentary{
    if(!done&&room<2.2&&cue!=='stop')this.think=Infinity
    return
   }
-  // Beside the line there is one sentence about that, and otherwise nothing.
-  if(this.lost&&!this.over&&!this.halted){this.think=t+60;if(!this.topics.has('lost')&&this.pick({lost:9},4,{...f,lost:true}))this.think=this.busy+rate;return}
+  // Beside the line there is one sentence about that, and otherwise nothing. Only whoever looks for his fence for a
+  // long time is not left alone with it.
+  if(this.lost&&!this.over&&!this.halted){this.think=t+60;if(!this.topics.has('lost')?this.pick({lost:9},4,{...f,lost:true}):t-Math.max(this.strayed,this.said.at(-1)?.until??0)>10*rate&&(this.pick({still:9},6,{...f,lost:true})||this.pick({still:9},6,{...f,lost:true},true)))this.think=this.busy+rate;return}
   // The gap itself. Nothing may run into the last strides.
   const room=left-1.05;if(room<1.25)return
+  if(this.dare(room))return
+  if(this.fallen(room))return
   // The rail of a moment ago has not been explained yet.
   const was=this.open_;if(was&&t-was.jump.land>13*rate)this.open_=undefined
   if(this.open_&&this.open_.jump!==this.jump&&!this.halted){
@@ -400,25 +423,42 @@ export class Commentary{
   const foe=this.foe;if(foe&&t-foe.at>14*rate)this.foe=undefined
   else if(foe&&!this.halted&&this.pick({foe:9},room,{...f,leader:foe.name,same:foe.level})){this.foe=undefined;this.think=this.busy+Math.round((.6+.6*this.roll('then',t))*rate);return}
   const ago=(t-Math.max(this.landed,this.halted))/rate,spent=this.talk/Math.max(8,(t-this.began)/rate)
-  const goal=this.wild?.27:this.hot()?.3:this.sore()?.36:f.clean&&(f.left??9)<=(f.efforts??9)*.35?.42:.52,due=ago<9&&(f.fell||f.why!==undefined&&f.touched||this.halted)
+  const goal=this.wild?.27:this.two?.42:this.hot()?.3:this.sore()?.36:f.clean&&(f.left??9)<=(f.efforts??9)*.35?.42:.52,due=ago<9&&(f.fell||f.why!==undefined&&f.touched||this.halted)
   if(ago>.7&&this.homeward(room))return
   // Whoever is on the way to the water hears of it, however much has been said already.
   const wet=this.wild&&!this.halted&&!!f.nford&&left<13&&!this.topics.has('nwater')
   // Out there nine minutes are long. Whoever talked a lot at the start may still say a word
   // when it has been quiet for a while.
   const dull=this.wild&&t-this.busy>(12+5*this.roll('dull',this.busy))*rate
-  if(!due&&!wet&&!dull&&spent>goal*(.86+.3*this.roll('spent',t))){this.think=t+90;return}
+  // A round in which everything fits gives nobody a reason to speak. After ten seconds they do it all the same.
+  const still=!this.wild&&t-this.busy>10*rate
+  // The word that makes a round of it again is worth more than quiet. On a course that goes from
+  // line to line there are only two or three places where it fits.
+  const dare=!this.wild&&this.kept<0&&!!f.you&&this.rails.length>2&&(f.left??0)>3&&!this.halted
+  if(!due&&!wet&&!dull&&!still&&!dare&&spent>goal*(.86+.3*this.roll('spent',t))){this.think=t+90;return}
   const water=f.kind==='water'&&!this.halted
   const w:Weights={why:due&&!water?8.5:0,foot:due&&water?8.5:0,jump:ago<3.5?4.6:0,line:ago<3.5?6:0,turn:left>3.2&&ago<7?4.4:0,next:left<11?5:2,time:(f.done??0)<3?0:this.late||(f.pace??-9)>-2.5||(f.over??0)>0?6:3,run:3.7,board:3.2,...(this.hot()||(f.left??9)<4?{}:{pair:3.4,course:2.6,place:.6}),...(this.halted?{back:7,line:0,jump:0,turn:0}:{})}
   // What it costs, while it can be seen. Three such sentences are enough for one round.
   if(this.sit.learner&&(this.groups.rule??0)<4)w.rule=this.halted?11:due?10.5:7.5
-  if(this.kept<0)w.dare=due?7.5:9
+  if(this.kept<0)w.dare=due&&!dare?7.5:13
   if(this.wild)Object.assign(w,{jump:ago<5?4.6:0,turn:ago>1&&left>6?5:0,next:wet?16:left<9?5:0,time:(f.done??0)<2?0:3.6,run:3.4,course:2.8,place:0,board:0,line:0,...(this.halted?{back:7,jump:0,turn:0}:{})})
   // A kind of sentence that has come up often steps back, but across the country none of them is
   // ever used up: there are sixty sentences in nine minutes.
   for(const k in w){const n=this.groups[k as Group]??0,all=w[k as Group]!,less=all-n*(k==='next'||k==='turn'?.8:k==='rule'&&!due?1:1.5);w[k as Group]=dull&&all>0?Math.max(.4,less):less}
   const said=this.pick(w,room);if(said&&this.said.at(-1)!.group==='dare')this.kept=0;if(said&&this.said.at(-1)!.group==='why')this.open_=undefined
   this.think=(said?this.busy:t)+Math.round((said?this.wild?2.5+5*this.roll('then',t):.5+1.3*this.roll('then',t):1)*rate)
+ }
+ // The pole of the other horse, for as long as it is news.
+ private fallen(room:number){
+  const {wood}=this;if(wood===undefined||this.halted)return false
+  if(this.now-wood>6*rate){this.wood=undefined;return false}
+  if(!this.pick({theirs:9},room))return false
+  this.wood=undefined;this.think=this.busy+rate;return true
+ }
+ // Three down: the word that gives the rest of the round a purpose goes before everything else, as soon as there is time for it.
+ private dare(room:number){
+  if(this.kept>=0||this.halted||!this.sit.rider.you||this.rails.length<3||!this.pick({dare:9},room))return false
+  this.kept=0;this.open_=undefined;this.owed=[];this.think=this.busy+Math.round((.5+1.3*this.roll('then',this.now))*rate);return true
  }
  // One breath before each of the last fences, if nobody has spoken for a while. It is the most
  // exciting moment of the round, and seventeen seconds without a voice sound like a dead line.
@@ -463,7 +503,11 @@ export class Commentary{
    if(!by)f.equal=true;else if(by<0)f.up=-by;else f.down=by
    if(was!==undefined){const d=tenth(was-by);if(d>0)f.gained=d;else if(d<0)f.shed=-d;f.turned=was*by<0}
   }
+  if(this.theirs)f.theirs=this.theirs
+  if(this.two&&j&&t-this.two.at<2.5*rate&&!this.over&&!halted){f.other=this.two.by;f.swing=this.two.swing;if(this.two.near)f.near=true}
   if(gap&&f.faults===gap.faults)f.lag=Math.round(gap.by*10)/10
+  // Whoever rides against somebody has no use for the time allowed, as long as it is not running out.
+  if((this.two||gap)&&(f.pace??0)<0){delete f.ahead;delete f.pace}
   const why=m.why??(m.kind==='stop'?m.cause:undefined);if(why)f.stopWhy=why;if(this.trots)f.trots=this.trots;if(m.cause)f.cause=m.cause;if(m.side)f.side=m.side<0?'left':'right';if(later.has(m.kind))f.force=m.value
   if(this.over)Object.assign(f,this.result(m))
   return f
@@ -526,8 +570,9 @@ export class Commentary{
  private roll(what:string,t:number){return dice(this.seed,this.sit.class.stage,this.sit.start.pos,what,t)()}
  private long(voice:Voice,text:string,made?:readonly string[]){return made&&this.tongue.spoken?.(voice,made)||seconds(text,this.tongue.pace)}
  private pick(w:Weights,room:number,f=this.f,any=false):boolean{
-  const {tongue}=this,r=dice(this.seed,this.sit.class.stage,this.sit.start.pos,'pick',this.now),mem=this.memory,used=new Set(mem.used),far=new Set(mem.used.slice(0,-back)),old=new Set(mem.old),quiet=this.now-this.busy>8*rate,clock=mem.clock+(this.now-this.zero)/rate
+  const {tongue}=this,r=dice(this.seed,this.sit.class.stage,this.sit.start.pos,'pick',this.now),mem=this.memory,used=new Set(mem.used),far=new Set(mem.used.slice(0,-back)),before=mem.old??[],old=new Map(before.map((id,i)=>[id,(i+1)/before.length])),quiet=this.now-this.busy>8*rate,clock=mem.clock+(this.now-this.zero)/rate
   const heard=new Set(mem.heard.filter(h=>clock-h[1]<few).map(h=>h[0])),known=new Set(mem.topics)
+  // Of the sentences of the classes before, those that lie furthest back come first.
   let best:{l:Line,parts:string[],made?:string[][]}|undefined,top=-Infinity
   for(const g in w){
    const base=w[g as Group]!;if(base<=0)continue
@@ -546,7 +591,7 @@ export class Commentary{
     if(parts.reduce((n,s,i)=>n+this.long(voiceOf(l,i),s,made?.[i])+.25,-.25)>room)continue
     // What has to be said, such as who has won, is said in any case.
     if(!any&&l.weight<5&&l.weight>plain&&parts.some(s=>heard.has(opening(s))))continue
-    const score=base+l.weight+Object.keys(l.when).length*.55+noise-(l.voice===mem.last?mem.streak>1?3.2:1.1:0)-(old.has(l.id)?4.5:0)-(again&&l.weight>plain?12:0)-(mute?4:0)-(any?4*mem.used.indexOf(l.id):0)
+    const score=base+l.weight+Object.keys(l.when).length*.55+noise-(l.voice===mem.last?mem.streak>1?3.2:1.1:0)-(old.has(l.id)?3+5*old.get(l.id)!:0)-(again&&l.weight>plain?12:0)-(mute?4:0)-(any?4*mem.used.indexOf(l.id):0)
     if(score>top){top=score;best={l,parts,...(made?{made}:{})}}
    }
   }

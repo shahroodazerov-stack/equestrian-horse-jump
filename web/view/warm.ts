@@ -12,14 +12,21 @@ const small=()=>new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,colorSpace:T.L
 // the place are named to it before the first picture needs any of them.
 // The pair waits until the light of the place has been measured (light/bounce.ts),
 // because that writes new lines into its materials.
+export function naming(r:T.WebGLRenderer,sc:T.Scene,camera:T.Camera,of:T.Object3D){const was=r.getRenderTarget(),room=small();r.setRenderTarget(room);r.compile(of,camera,sc);r.setRenderTarget(was);room.dispose()}
 export function early(r:T.WebGLRenderer,sc:T.Scene,camera:T.Camera,pair:T.Object3D){
- const name=(of:T.Object3D)=>{const was=r.getRenderTarget(),room=small();r.setRenderTarget(room);r.compile(of,camera,sc);r.setRenderTarget(was);room.dispose()}
+ const name=(of:T.Object3D)=>naming(r,sc,camera,of)
  const all=sc.children,before=sc.onBeforeRender;let depth=0
  try{sc.children=all.filter(o=>o!==pair);name(sc)}finally{sc.children=all}
  sc.onBeforeRender=(...about)=>{
   depth++;try{before.apply(sc,about)}finally{depth--}
   if(!depth&&about[2]===camera){sc.onBeforeRender=before;name(pair)}
  }
+}
+// The pictures that a pair wears.
+export function picturesOf(root:T.Object3D){
+ const coats=new Set<T.Texture>()
+ root.traverse(o=>{for(const m of [(o as T.Mesh).material].flat())if(m)for(const t of Object.values(m))if((t as T.Texture|null)?.isTexture&&t.version>0&&t.image&&!t.isRenderTargetTexture)coats.add(t)})
+ return coats
 }
 // The first picture asks every shader for its values and takes every shape and picture to the
 // card, all in one go. Before it, whoever has time shows the place to four pixels, one thing
@@ -28,8 +35,7 @@ export function early(r:T.WebGLRenderer,sc:T.Scene,camera:T.Camera,pair:T.Object
 export function* unpack(r:T.WebGLRenderer,sc:T.Scene,camera:T.Camera,pair:T.Object3D,most=45):Parts<void>{
  const lights=sc.children.filter(o=>(o as T.Light).isLight||o.userData.light),things=sc.children.filter(o=>o!==pair&&!lights.includes(o)&&o.visible)
  let since=performance.now()
- const coats=new Set<T.Texture>()
- pair.traverse(o=>{for(const m of [(o as T.Mesh).material].flat())if(m)for(const t of Object.values(m))if((t as T.Texture|null)?.isTexture&&t.version>0&&t.image&&!t.isRenderTargetTexture)coats.add(t)})
+ const coats=picturesOf(pair)
  for(const t of coats){r.initTexture(t);if(performance.now()-since>most){yield;since=performance.now()}}
  for(const o of things){
   // Whoever does something of his own when he is drawn, such as sand that lays out its grains
