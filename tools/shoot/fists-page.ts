@@ -33,7 +33,7 @@ import {loadPlate,plateFor,plate,rigFor,skyProbe,diffuseProbe,shareDiffuse,skyDo
 import {shareSun} from '../../web/sun-shadow'
 const rad=Math.PI/180
 type Tick={s:Float32Array,down:number,prepared:number,turn:number,look:any,shoes:any}
-export type Shot={home?:number,how?:string,tick?:number,fence?:number,off?:number,start?:boolean,moment?:string,at?:number,nth?:number,side?:number,place?:number,face?:number[],eye?:number[],calm?:boolean,laid?:Record<string,number>,feel?:number[],late?:number,hide?:string,fingers?:number[]}
+export type Shot={home?:number,how?:string,tick?:number,fence?:number,off?:number,start?:boolean,moment?:string,at?:number,nth?:number,side?:number,place?:number,face?:number[],eye?:number[],calm?:boolean,laid?:Record<string,number>,feel?:number[],late?:number,hide?:string,fingers?:number[],key?:number[],held?:number}
 export async function open(W:number,H:number,who:number,low:boolean,version:number,ring:number,seed:string,skill_:string){
  const canvas=document.querySelector('canvas')!,{r}=await renderer(canvas);r.setSize(W,H,false);tagSubject();shareDiffuse();shareSun()
  const loader=new GLTFLoader(),[body,light]=await Promise.all([loader.loadAsync('./horse/body.glb').then(withLite),loader.loadAsync('./horse/body-lite.glb'),loadHide(),loadTack(),loadHair(),loadCloth(),loadWear(),loadRider(who)])
@@ -63,14 +63,16 @@ export async function open(W:number,H:number,who:number,low:boolean,version:numb
  const takeOff=(n:number)=>{let k=0;for(let t=2;t<ride.length;t++)if(ride[t].s[19]>=0&&ride[t-1].s[19]<0&&k++===n)return t;return 2}
  // The same ride, but nobody folded over that fence: what the springs of his aids do then. How far he is behind, 1 all of it.
  const behindAt=(off:number,much:number)=>{const a=newRegard(),out=new Map<number,any>();for(let t=Math.max(1,off-200);t<off+320&&t<ride.length;t++){const s=ride[t].s.slice();if(s[19]>=0&&t>=off)s[St.Weight]=-Math.min(much,.4+s[19]*4);trackAids(a,s);out.set(t,aidsOf(a))}return out}
+ // The same ride with a key held down for the last seconds: the command as the riding takes it, and what the reins of `laid` do with it.
+ const keyed=(tick:number,key:number[],held:number,laid:Record<string,number>={})=>{const a=newRegard(),out=new Map<number,any>();for(let t=Math.max(1,tick-300);t<=tick;t++){const on=t>tick-120*held,s=ride[t].s.slice();if(on)for(const k in laid)s[(St as any)[k]??+k]=laid[k];trackAids(a,s,on?key:Array(12).fill(0));out.set(t,aidsOf(a))}return out}
  return async(o:Shot,frames:number)=>{
-  const late=o.late?behindAt(takeOff(o.fence??0),o.late):undefined,t0=performance.now(),tick=Math.max(1,Math.min(ride.length-1,(o.fence!==undefined?takeOff(o.fence):o.home!==undefined?finish+Math.round(120*o.home):0)+(o.off??0)+(o.tick??0)))
+  const late=o.late?behindAt(takeOff(o.fence??0),o.late):undefined,t0=performance.now(),tick=Math.max(1,Math.min(ride.length-1,(o.fence!==undefined?takeOff(o.fence):o.home!==undefined?finish+Math.round(120*o.home):0)+(o.off??0)+(o.tick??0))),pressed=o.key?keyed(tick,o.key,o.held??.3,o.laid):undefined
   const way=actor.way as any;way.ride=o.feel?{events:[...events,{type:o.feel[0],value:o.feel[1],side:o.feel[2],limb:1,tick:tick-Math.round(o.feel[3]*120)}].sort((a,b)=>a.tick-b.tick),c:place,version}:rec
   if(o.moment)moment(actor,o.moment as Name,o.at??0,{nth:o.nth,side:o.side as 1|-1|undefined,how:o.how as 'glad'|undefined});else moment(actor)
   // The face of the prize-giving, `place`, eight seconds after the name fell.
   if(o.place)actor.root.userData.mien=prizeFace(11+(o.at??0),8+(o.at??0),o.place,'');else delete actor.root.userData.mien
   const own=!o.eye&&!o.face,cam_=own?2:0;let f:any
-  for(let t=Math.max(1,tick-(own?70:1));t<=tick;t++){const m=ride[t],aids=late?.get(t);f=go(aids?{...m,look:{...m.look,rider:{...m.look.rider,aids}}}:m,cam_,{...o})}
+  for(let t=Math.max(1,tick-(own?70:1));t<=tick;t++){const m=ride[t],aids=late?.get(t)??pressed?.get(t);f=go(aids?{...m,look:{...m.look,rider:{...m.look.rider,aids}}}:m,cam_,{...o})}
   actor.root.traverse(q=>{if(o.hide&&new RegExp(o.hide).test(q.name))q.visible=false})
   headless(actor.person.root,own)
   if(o.fingers)actor.person.root.traverse(q=>{const v=q.userData.open?.value as number[]|undefined;v?.forEach((_,i)=>{v[i]=o.fingers![i%o.fingers!.length]})})

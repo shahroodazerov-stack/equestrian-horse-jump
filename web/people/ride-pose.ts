@@ -244,13 +244,15 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   // Across the country he is down there already, and the light seat adds less.
   // A long leg stays on the horse when the aid is over: the calf springs off by less in the light seat.
   const less=(x:number)=>x>0?x*(1-.65*crouch):x,does=aid?answerOf({...aid,hips:less(aid.hips),chest:less(aid.chest),calf:half&&aid.calf<0?aid.calf*(1-.6*clip(half.up)):aid.calf},who,phase,flying,gait.canter,bend):undefined
-  // One rein alone, seen from behind: he sits down into that side, the shoulder goes back and down with the hand and
-  // the elbow stands out.
+  // One rein alone, seen from behind: he sits down into that side, and the shoulder goes back and down with the hand.
   let stands_=0
   if(does&&half&&aid){
    // The hand that steers does the same at once and by half as much, before the rein is tight.
    const lies=1-flying,mine=(does.turn>0?1:-1)*Math.abs(clip(Math.abs(Math.max(0,aid.right-.5)-Math.max(0,aid.left-.5))/.42-.12)),whole=clip(mine+.62*aid.turns*(1-Math.abs(mine)),-1,1)*lies*(1-.6*clip(1.4*Math.abs(bend))),one=whole>0?1:-1,alone=Math.abs(whole)
-   does.sway+=.095*whole;does.across+=.022*whole;does.elbow[one>0?1:0]+=.062*alone;does.elbow[one>0?0:1]-=.012*alone;does.hand[one>0?1:0][0]-=.045*alone;does.chest-=.05*alone;does.pelvis-=.03*alone
+   // Its elbow comes back along the ribs, and the elbow of the other hand leaves them and gives: that is what a hand on a rein looks like.
+   const pulls=one>0?1:0,follows=1-pulls
+   does.elbow[pulls]-=.030*alone;does.hand[pulls][0]-=.130*alone;does.elbow[follows]+=.055*alone;does.hand[follows][0]+=.045*alone
+   does.sway+=.095*whole;does.across+=.022*whole;does.chest-=.05*alone;does.pelvis-=.03*alone
    // The leg that he uses takes that side of him down with it.
    does.sway+=.030*clip(aid.side,-1,1)*clip(aid.calf)*lies
    // The player rides with two hands and a seat, and in the picture from behind nothing of it was to be seen: a half-halt moved him by
