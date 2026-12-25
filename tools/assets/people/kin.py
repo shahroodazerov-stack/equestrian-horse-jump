@@ -35,6 +35,11 @@ def dense(part, step=.004):
     return np.vstack(out)
 
 
+def single(path):
+    """The points of the single hairs that groom.py has laid."""
+    b = open(path, 'rb').read(); n = struct.unpack('<I', b[:4])[0]; h = json.loads(b[4:4 + n]); return np.frombuffer(b, '<i2', h['hairs'] * h['points'] * 4, 4 + n).reshape(-1, 4)[:, :3] * h['scale'] + h['mid']
+
+
 class Kin:
     """One body and whatever faces it is given."""
     def __init__(self, lib, which, out, data):
@@ -48,7 +53,7 @@ class Kin:
         self.own = cKDTree(self.V).query(self.at)[1]; self.n = normals(self.V, self.f); self.M = F.matrices()[lib.bones.index('head')][:3, :3]
         # Room to move: none under what lies on the skin, all of it three centimetres away.
         P = self.skin['POSITION']; self.inside = np.flatnonzero((self.skin['COLOR_0'][:, 3] > .15) & (self.skin['COLOR_0'][:, 3] < .5))
-        near = np.vstack([dense(suit[p]) for p in WORN if p in suit]); locks = np.vstack([g[p]['POSITION'] for p in ('hair', 'locks') if p in g])
+        near = np.vstack([dense(suit[p]) for p in WORN if p in suit]); locks = np.vstack([g['hair']['POSITION'], single(f'{out}/{self.name}-hair.bin')])
         room = smooth(cKDTree(near).query(P)[0], .007, .030) * smooth(cKDTree(locks).query(P)[0], .003, .016)
         lids = np.min([np.linalg.norm(self.at - e, axis=1) for e in self.eyes], 0); self.room = room * smooth(lids, .0175, .031)
         self.near = [np.exp(-(np.linalg.norm(self.V - e, axis=1) / .030) ** 2)[:, None] for e in self.eyes]

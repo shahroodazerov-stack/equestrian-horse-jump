@@ -23,6 +23,8 @@ import {begin} from '../app/ride/ride'
 import {low} from '../app/apply'
 import {app} from '../app/state'
 import {horseAt} from './pictures'
+import {isAcross,order} from './across'
+import {ridersAcross} from './finish'
 import {allowed,minutes,rider,seconds} from './names'
 import {recordOf} from './records'
 import {dayRidden} from './today-page'
@@ -53,6 +55,7 @@ function leads(c:Course):{name:string,time:number,faults?:number}|undefined{
   const life=app.disk.career,y=life?.state,t=life&&K.ticket(life),l=y?.visit?.live,q=y&&t&&l?K.chase(y,t.cls,l,t.stage):undefined
   return q&&{name:K.nameOf(y!,q.id),time:q.time}
  }
+ if(isAcross(c)&&!app.rehearsal)return order(c,ridersAcross(c))[0]
  if(!c.circuit||app.rehearsal||twoRounds(c)&&!app.grandPrix)return
  const rows=rivals(),best=toBeat(rows),first=ranked(rows).find(q=>!q.you);return !best||!first?undefined:{name:first.name,...best}
 }

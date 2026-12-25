@@ -36,17 +36,17 @@ export const layouts:Layout[]=[
  // button above it for both legs. What is needed seldom lies on the other half. `menu` is what
  // these buttons say on the pages, in place of the usual.
  {name:tr`Left hand only`,buttons:{4:'jump',10:'stop',12:'up',13:'down',14:'latL',15:'latR',8:'pause',9:'retry',3:'cam',11:'centre',0:'lead',2:'short',1:'long'},go:-1,steady:6,steer:0,look:2,
-  own:{jump:4,short:6,long:6,latL:14,latR:15,halt:10,lead:13,pause:8,cam:12,retry:9,centre:11,reinIn:3,reinOut:0,seatUp:1,seatIn:2},menu:[[6,'enter'],[4,'back'],[10,'tab-next']]},
+  own:{jump:4,short:6,long:6,latL:14,latR:15,halt:10,lead:13,pause:8,cam:12,retry:9,centre:11,reinIn:3,reinOut:0,seatUp:1,seatIn:2,line:5},menu:[[6,'enter'],[4,'back'],[10,'tab-next']]},
  {name:tr`Right hand only`,buttons:{5:'jump',11:'stop',3:'up',0:'down',2:'latL',1:'latR',9:'pause',8:'retry',12:'cam',10:'centre',13:'lead',14:'short',15:'long'},go:-1,steady:7,steer:2,look:0,
-  own:{jump:5,short:7,long:7,latL:2,latR:1,halt:11,lead:0,pause:9,cam:3,retry:8,centre:10,reinIn:12,reinOut:13,seatUp:15,seatIn:14}}
+  own:{jump:5,short:7,long:7,latL:2,latR:1,halt:11,lead:0,pause:9,cam:3,retry:8,centre:10,reinIn:12,reinOut:13,seatUp:15,seatIn:14,line:4}}
 ]
 // The buttons of a controller are the player's own. A layout says where each action lies
 // to begin with, `pad` in the settings what he has moved since. Steering and weight are
 // on a stick, and a dressage test keeps the buttons of its layout.
 export type Hand=Pick<Settings,'layout'|'pad'|'swap'>
-export const padActions=['jump','latL','latR','short','long','reinIn','reinOut','seatUp','seatIn','lead','halt','cam','retry','pause','centre'] as const
+export const padActions=['jump','latL','latR','short','long','reinIn','reinOut','seatUp','seatIn','lead','halt','cam','retry','pause','centre','line'] as const
 export function padOf({layout,pad}:Hand):Record<string,number>{
- const swap=(layouts[layout]??layouts[0]).go<0,all:Record<string,number>={jump:0,halt:1,lead:2,cam:3,retry:8,pause:9,centre:11,reinIn:12,reinOut:13,seatUp:15,seatIn:14,latL:swap?6:4,latR:swap?7:5,short:swap?4:6,long:swap?5:7}
+ const swap=(layouts[layout]??layouts[0]).go<0,all:Record<string,number>={jump:0,halt:1,lead:2,cam:3,retry:8,pause:9,centre:11,line:10,reinIn:12,reinOut:13,seatUp:15,seatIn:14,latL:swap?6:4,latR:swap?7:5,short:swap?4:6,long:swap?5:7}
  Object.assign(all,(layouts[layout]??layouts[0]).own)
  for(const k of padActions){const b=pad?.[k];if(Number.isInteger(b)&&b!>=0&&b!<16)all[k]=b!}
  return all
@@ -162,7 +162,9 @@ export class Input{
   if(code===1)for(let i=this.ups();i>0;i--)this.steps.push(1)
   else if(code===2||code===4)this.steps.push(code)
   else if(code)this.queue|=code
-  if(['cam','pause','retry','hud','line','map','centre'].includes(k))this.action(k)
+  // The stick is pressed down by mistake when somebody steers hard, so a controller asks first.
+  if(k==='line'&&force)this.action('line-pad')
+  else if(['cam','pause','retry','hud','line','map','centre'].includes(k))this.action(k)
  }
  private lift(k:string,at:number){if(this.held.delete(k))this.told.push({k,on:false,at})}
  // The keys as they were at the time of this step. A press that was over before the horse
