@@ -34,7 +34,7 @@ type Growth={line:number,side:number,rough:number,share:number,clump:number,wide
 const autumn:Growth={line:.074,side:.155,rough:.34,share:.60,clump:.62,wide:.0062,stalks:.85,dead:.24,herbs:.55,fall:1,straw:[.40,.29,.135],head:[.36,.26,.14],hue:[1,1,1]}
 export const growths:Record<string,Growth>={
  autumn,
- bluegrass:{...autumn,line:.080,side:.155,rough:.27,share:.42,clump:.40,dead:.09,stalks:.55,herbs:.9,fall:0,wide:.0066,head:[.33,.27,.17]},
+ bluegrass:{...autumn,line:.080,side:.155,rough:.27,share:.42,clump:.40,dead:.015,stalks:.28,herbs:.9,fall:0,wide:.0066,straw:[.22,.27,.12],head:[.25,.25,.16],hue:[.88,1.03,1.02]},
  lavender:{...autumn,line:.066,side:.18,rough:.42,share:.72,clump:.45,dead:.62,stalks:1,herbs:.3,fall:0,wide:.0050,straw:[.50,.37,.17],head:[.50,.38,.19]},
  heather:{...autumn,line:.066,side:.17,rough:.35,share:.70,clump:.72,dead:.40,stalks:.95,herbs:.2,fall:0,wide:.0054,straw:[.37,.27,.13],head:[.31,.20,.13]},
  alps:{...autumn,line:.078,side:.21,rough:.40,share:.62,clump:.35,dead:.08,stalks:.6,herbs:.8,fall:0,wide:.0062,head:[.33,.27,.18]},
