@@ -59,5 +59,7 @@ export function goes(k:'leg'|'up'|'down',at:Saddle,ups:number,forward:boolean):n
  // On a horse that his legs push on nobody asks for a gait. A nudge makes him walk on.
  if(at.own&&!at.help.takeOff)return k==='up'&&at.target<1?[1]:[]
  if(at.target<3)return Array(ups).fill(1)
+ // With the help of the leg a second push forward in the country is enough: the horse with a body gallops where there is room.
+ if(at.own&&at.country&&at.target===3)return k==='up'?[1]:[]
  return k==='leg'&&at.country&&at.target===3&&forward?[1]:[]
 }
