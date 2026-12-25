@@ -177,6 +177,8 @@ function testCue():[string,string,boolean?]|undefined{
  if(j.still)cue=j.hold>=j.holdGoal?['jump',tr`Salute`]:s[4]>.01?['halt',tr`Halt at X`]:['',tr`Hold still · ${Math.ceil(3-j.hold/120)} s`]
  const own=input.saddle()?.test,figure=j.m.special
  if(figure===1){const n=Math.max(0,Math.ceil((j.holdGoal-j.hold)/120));cue=own?['',tr`Piaffe ${n} s`]:['jump',tr`Hold · Piaffe ${n} s`]}
+ const away=own&&j.still&&figure!==1?coachOf.ask(s,j):undefined
+ if(away)cue=['',away.aids.map(k=>hint(presses[k])).join('')+away.text]
  if(own&&(!j.still||figure===1&&s[45]!==1)){
   const told=coachOf.ask(s,j)
   cue=['',told?told.aids.map(k=>hint(presses[k])).join('')+told.text:figure?'':cue[1]]
