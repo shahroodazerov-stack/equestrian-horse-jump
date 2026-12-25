@@ -31,7 +31,9 @@ const springs={
  pull:[13,.9],loose:[11,.6],                    // the horse against the hand, and when he lets go
  perch:[7.5,.9],                                // up in the stirrups or down in the saddle, a third for each notch
  early:[15,.85],behind:[16.5,.62],arms:[12,.9],prop:[21,.8], // what goes wrong at a fence
- room:[8,1],waits:[11,1],into:[4.6,1]            // what he does by himself, see ride-shape.ts. Every small correction of the hand stays out of it
+ // What he does by himself, see ride-shape.ts. Every small correction of the hand stays out of it. Forward the shoulders go
+ // first and the hips come after them, down it is the other way round, and nobody stops dead where he wants to be.
+ room:[7.2,.60],leans:[9.5,.70],waits:[12,.72],grows:[8,.60],into:[4.8,.75]
 } as const
 type Part=keyof typeof springs
 const parts=Object.keys(springs) as Part[]

@@ -36,7 +36,7 @@ export function poseOf(actor:Actor,run:Run,tick:number,laid?:Partial<Record<keyo
  if(laid){
   const {alone,...state}=laid;s=s.slice();for(const [k,v] of Object.entries({...calm,...state}))s[St[k as keyof typeof St]]=v
   const a:number[]=Array(aidsLength).fill(0);for(let i=0;i<240;i++)trackAids(a,s)
-  look={...look,rider:{...look.rider!,aids:{...aidsOf(a)!,...alone?{room:0,waits:0}:{}}}}
+  look={...look,rider:{...look.rider!,aids:{...aidsOf(a)!,...alone?{room:0,leans:0,waits:0,grows:0}:{}}}}
  }
  actor.pose(s,tick/120,0,run.sinceTouchdown(run.s),false,run.prepared,run.leanAt(run.s),look,run.version,run.shoesAt(run.s))
  return s

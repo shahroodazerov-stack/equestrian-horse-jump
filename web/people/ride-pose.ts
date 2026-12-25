@@ -33,7 +33,7 @@ import {blank as unmoved,endOf,faceAt} from './ride-face'
 import {patAt} from './ride-pat'
 import {actOf,clasp,earned,nothing,smiles,type Asked} from './ride-moments'
 import {leftBehind} from './ride-left'
-import {byHimself,down as sunk,goes} from './ride-shape'
+import {byHimself,down as sunk,goes,waveOf} from './ride-shape'
 import {ironsAt,joltAt} from './ride-jolt'
 import {coatOf,fistsOf} from './ride-fists'
 import {bar,shade} from './ride-shade'
@@ -247,12 +247,16 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   }
   // Into a turn he goes with the inside first: that hip and that shoulder down, the seat a little over to it, the trunk open to
   // where he looks. The outside elbow stays with the rein that holds the shoulder of the horse, the inside one leaves the ribs.
+  let rides=0
   if(does&&shape){
    const i=shape.into,l=Math.abs(i),inner=i>0?1:0
    does.sway+=.150*i;does.across+=.030*i;does.turn+=.110*i;does.elbow[inner]+=.050*l;does.shoulders[1]-=.012*l
-   const g=goes[who]*shape.room,n=sunk(since)*(1-(air?ramp(arc,0,.2):0));does.lift+=.034*g
+   const g=goes[who]*shape.room,n=sunk(since)*(1-(air?ramp(arc,0,.2):0));does.lift+=.055*g
    for(const j of [0,1]){does.elbow[j]+=.044*g-.026*shape.waits+.030*n;does.hand[j][0]+=.05*n}
    does.pelvis+=.10*n;does.chest+=.31*n;does.head-=.34*n;does.shoulders[1]+=.018*n
+   // The stride goes through him from below, and arrives at the head last.
+   const on=gait.canter*active*(1-flying),through=waveOf(phase,half?clip(half.up):0,g,clip(shape.waits),who)
+   rides=on*through.lift;does.chest+=on*through.chest;does.pelvis+=on*through.pelvis;does.head+=on*through.head
   }
   if(does&&left_){does.pelvis+=left_.pelvis;does.chest+=left_.chest;does.head+=left_.head;does.stretch=Math.max(does.stretch*(1-.8*left_.straight),left_.long);for(const i of [0,1])does.grip[i]=mix(does.grip[i],.10,left_.open[i])}
   if(does){
@@ -275,8 +279,10 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   if(pat){sit.pelvis+=.17*pat.lean;sit.chest+=.36*pat.lean;sit.slack=Math.max(sit.slack,.5*pat.off)}
   // A knee keeps a bend to spring with: he never stands higher than that over the saddle.
   // While he waits he sits: the loin goes with the back of the horse, and no light comes under him.
-  if(shape&&sit.lift>0)sit.lift*=1-.8*shape.waits*(1-flying)
-  if(half){const most=.055+.030*(shape?.room??0);if(sit.lift>most)sit.lift=mix(most+.055*Math.tanh((sit.lift-most)/.055),sit.lift,flying)}
+  if(shape&&sit.lift>0)sit.lift*=1-.8*Math.min(1,shape.waits)*(1-flying)
+  if(half){const most=.055+.050*(shape?.room??0);if(sit.lift>most)sit.lift=mix(most+.055*Math.tanh((sit.lift-most)/.055),sit.lift,flying)}
+  // Late over the saddle, and never into it.
+  if(rides)sit.lift=.5*(sit.lift+rides+Math.hypot(sit.lift+rides,.012))-.003
   const seat=apply(V(SEAT[0]+sit.ahead,SEAT[1]+sit.lift,across+(j_?.across??0)+(does?.across??0)+(bears?.across??0)),spine)
   // The saddle begins lifting first. Hip and elbows take the rest as the ballistic part
   // of the flight starts.

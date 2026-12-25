@@ -16,9 +16,9 @@
 import {clip} from '../mesh'
 import {St} from '../../content/ride-events'
 import type {Aids} from './ride-aids'
-const {abs,max,min}=Math
+const {abs,cos,max,min,sin}=Math
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
-export type Shape={room:number,waits:number,into:number}
+export type Shape={room:number,leans:number,waits:number,grows:number,into:number}
 // Metres to the fence between which he comes down, and in which he lets go of waiting because the horse is about to leave
 // the ground. A stride has 3.6 metres, and the horse takes off about 1.9 in front of the poles.
 export const strides={down:[15.5,11],until:[6.2,3.4]} as const
@@ -27,25 +27,41 @@ export const strides={down:[15.5,11],until:[6.2,3.4]} as const
 export function shapeAt(s:Float32Array,since:number,leans:number):Shape{
  const v=s[4],air=s[19]>=0,d=s[21],pace=smooth((v-3.6)/1.5),[far,near]=strides.down,[from,to]=strides.until
  // After the finish there are moments of his own (ride-moments.ts), and they want him as he is.
- if(air||s[29])return {room:0,waits:0,into:0}
- const open=smooth((since-.20)/.40),comes=1-smooth((d-near)/(far-near)),turn=smooth((abs(leans)-.30)/.45)
- return {
-  // Nobody goes forward on a horse that pulls, or on one that he holds together.
-  room:pace*open*(1-comes)*(1-.75*turn)*smooth((v-4.6)/1.2)*(1-smooth(1.2*s[St.Against]))*(1-.6*smooth((s[St.Frame]-.66)/.34)),
-  waits:pace*open*comes*smooth((d-to)/(from-to))*(1-.5*turn),
-  // How far a body of flesh would have to lean at this pace and in this turn, as a part of twenty degrees.
-  into:pace*clip(v*s[32]/9.81/.36,-1,1)
- }
+ if(air||s[29])return {room:0,leans:0,waits:0,grows:0,into:0}
+ const open=smooth((since-.34)/.42),comes=1-smooth((d-near)/(far-near)),turn=smooth((abs(leans)-.30)/.45)
+ // Nobody goes forward on a horse that pulls, or on one that he holds together.
+ const room=pace*open*(1-comes)*(1-.75*turn)*smooth((v-4.6)/1.2)*(1-smooth(1.2*s[St.Against]))*(1-.6*smooth((s[St.Frame]-.66)/.34)),waits=pace*open*comes*smooth((d-to)/(from-to))*(1-.5*turn)
+ // Hips and shoulders want the same, and get there one after the other: each has a spring of its own in ride-aids.ts.
+ // The last is how far a body of flesh would have to lean at this pace and in this turn, as a part of twenty degrees.
+ return {room,leans:room,waits,grows:waits,into:pace*clip(v*s[32]/9.81/.36,-1,1)}
 }
 // What he does by himself, written as aids: with room he goes up to here, and to wait he goes down to there. Whoever plays has
 // the last word: somebody who sits up in earnest is not taken forward, and nobody who stays forward is set down.
-export const goal={room:{hips:.60,chest:.60},waits:{hips:-.72,chest:-.42}}
+export const goal={room:{hips:1.05,chest:.85},waits:{hips:-.72,chest:-.42}}
 // Who leans by nature (ride-light.ts) has less of the way to go: Marcus half, and Luana is nearly there already.
 export const goes=[1,.52,.86,.80,.42,.94]
 export function byHimself(a:Aids,who:number):Aids{
  const g=goes[who]??1,own=1-smooth((-a.hips-.35)/.40),asks=1-smooth((a.hips-.35)/.40)
- const go=(k:'hips'|'chest')=>{const x=a[k]+max(0,goal.room[k]*g-a[k])*a.room*own;return x+min(0,goal.waits[k]-x)*a.waits*asks}
- return {...a,hips:go('hips'),chest:go('chest')}
+ const go=(k:'hips'|'chest',room:number,waits:number)=>{const x=a[k]+max(0,goal.room[k]*g-a[k])*room*own;return x+min(0,goal.waits[k]-x)*waits*asks}
+ return {...a,hips:go('hips',a.room,a.waits),chest:go('chest',a.leans,a.grows)}
 }
 // How far the landing has him down, 0 to 1. since: seconds from the first forefoot.
 export const down=(since:number)=>since<=0||since>.54?0:since<.145?smooth(since/.145):1-smooth((since-.145)/.395)
+
+// ---- What the stride does to him -----------------------------------------------------
+// A body is not a stick on a saddle. The saddle pushes the hips, the hips push the back and the back pushes the head, and each
+// of them is late: out of the saddle the hips are at the top a tenth of a stride after the leather, the shoulders after them,
+// and the head comes last and least. Whoever sits goes with the leather, and only loin, neck and chin are late.
+// Measured before: hips, shoulders and helmet all at the top within eight thousandths of a second. phase: the stride in
+// radians, and the saddle is highest at 5.08 (web/horse/gait-trunk.ts). stands: how far he is out of the saddle, 0 to 1.
+const supple=[1,.60,.55,.9,1.15,1]
+export function waveOf(phase:number,stands:number,room:number,waits:number,who:number){
+ const top=cos(phase-5.08),late=sin(phase-5.08),k=supple[who]??1,u=stands*(1-waits),r=u*(.45+.55*room),w=waits
+ return {
+  lift:r*(.034*k*late-.009*top),
+  // He folds as the back of the horse comes up, and so the shoulders stay where the hips do not.
+  chest:r*.070*k*top+w*.022*k*late,pelvis:w*.045*k*top,
+  // The chin goes on when the shoulders have stopped.
+  head:-(.020*r+.034*w)*k*cos(phase-6.2)
+ }
+}
