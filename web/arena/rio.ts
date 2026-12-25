@@ -9,8 +9,10 @@ import type {Making} from '../tribunes'
 import {lamp} from '../bulbs'
 import {brothers} from './behind'
 import {Body,along,type P3} from './body'
-import {Face,limb,membrane} from './joinery'
-import {P,begin} from './parts'
+import type {Pony} from '../village'
+import {herd,loft,onlookers,tables} from './far-end'
+import {Face,hip,limb,membrane,plan,towers,type Tier} from './joinery'
+import {P,begin,dice,words} from './parts'
 import type {Setting} from './places'
 import {aired,ease,massif,range,ripple,wilds} from './sward'
 import {paint,settle,shelter} from './surfaces'
@@ -120,7 +122,27 @@ function shore(m:Making,k:ReturnType<typeof begin>['k'],land:T.Group){
  b.slab(S,-5,.75,-76.2,134,1.5,.5,'b',[1,0,0]);b.slab(K,-5,.2,-81,150,.5,9,'b',[1,0,0]);b.slab(K,-5,-.7,-85.6,150,2.3,.5,'b',[1,0,0])
  for(let i=0;i<11;i++){const x=-64+i*12.2,z=-75.2;b.turn(P.dark(),x,z,[[.26,1],[.2,1.5],[.09,1.8],[.07,6.4],[.11,6.5],[.05,6.8]],low?6:10);for(const s of [-1,1]){b.pipe(P.dark(),[[x,6.2,z],[x+s*.5,6.5,z],[x+s*.8,6.3,z]],.04,5);b.turn(paint('glass',0xf4efe0),x+s*.8,z,[[.05,5.75],[.22,5.9],[.24,6.1],[.05,6.32]],low?6:10)}}
  for(let i=0,c=low?20:80;i<c;i++){const side=i%3===0;k.person(side?68+5*r():-52+108*r(),1,side?-56+110*r():-70.5-4.4*r(),false,side?-PI/2+(r()-.5):(r()-.5)*1.4+(r()<.3?PI:0))}
- boats(land,low)
+ boats(land,low);lagoonside(m,k,land)
+}
+// On the paving: two kiosks for coconuts, the house of the rowing club, a deck for the guests,
+// riders who walk their horses along the water. Across the lagoon the flats of the other bank.
+function lagoonside(m:Making,k:ReturnType<typeof begin>['k'],land:T.Group){
+ const {b}=k,low=m.low,W=paint('render',0xf1ece0),B=paint('render',0x2f5f88),G=paint('glass',0x2a363a),D=paint('timber',0x8a6440),R=[0xb0593a,0xc06a45].map(c=>paint('brick',c)),y=.45
+ // The club: two floors of 1922, a loggia above, boats in the arches below, a flagpole for the colours.
+ {const f=new Face(b,-51,y,-77.4,.02),h=10.5,H=8.2;f.box(W,-h,h,0,H,-7.4,-1.6,'b');f.box(W,-h,h,3.7,4.05,-1.6,.1,'');for(let i=0;i<=6;i++){const u=-h+.3+i*(2*h-.6)/6;f.box(W,u-.28,u+.28,0,3.7,-.4,.1,'b');f.box(W,u-.13,u+.13,4.05,7.1,-.24,.02,'b');if(i<6){const v=u+(2*h-.6)/12;f.box(paint('render',0x2b2622),v-1.2,v+1.2,0,3,-1.62,-1.55,'k');if(i%3!==2)for(let j=0;j<3;j++)b.bar(paint('fibre',[0xf3efe4,0xd8362f,0xf0c342][(i+j)%3]),f.at(v-.7+j*.6,.6+j*.75,-1.5),f.at(v-.7+j*.6,.6+j*.75,-6),.36,.3);f.box(B,v-.95,v+.95,4.1,6.5,-1.6,-1.5,'k');f.box(G,v-.75,v+.75,4.2,6.35,-1.5,-1.47,'k');for(const e of [-.02,.75])f.box(W,v-e-.03,v-e+.03,4.2,6.35,-1.47,-1.43,'k')}}
+  f.box(B,-h,h,3.62,3.74,.1,.16,'k');f.balustrade(W,-h+.2,h-.2,4.05,-.05,.92,low,.24,3.3);hip(f,{u0:-h-.7,u1:h+.7,o0:-8.1,o1:.8,v:7.1,rise:2.3,tiles:R,trim:R[0],step:low?1.4:.55});f.box(paint('timber',0xd9c8a4),-4.6,4.6,7.02,7.72,.82,.9,'');k.print.quad(f.at(-4.5,7.06,.93),f.at(4.5,7.06,.93),f.at(4.5,7.68,.93),f.at(-4.5,7.68,.93),k.print.face('club',900,64,words('CLUBE DE REMO DA LAGOA','#d9c8a4','#24405c','700',.8)))
+  for(let i=0;i<(low?4:13);i++)k.person(...f.at(-h+1+i*1.55+.6*k.r(),4.05,-.5-.5*k.r()),false,(k.r()-.5));b.pipe(P.white(),[f.at(h+1.6,0,.6),f.at(h+1.6,12.5,.6)],.07,6,.04);b.leaf(paint('canvas',0x2f5f88),f.at(h+1.65,11,.6),f.at(h+4,10.5,.9),f.at(h+4,11.8,.9),f.at(h+1.65,12.3,.6))}
+ // The kiosks: eight posts, a hat of green tin, fruit in nets, stools, not two chairs alike.
+ for(const [x,z,q,s] of [[-26.5,-79.4,.2,1],[24.5,-78.9,.9,.88]]){const n=8,p=(i:number,r:number,v:number):P3=>[x+r*s*sin(q+i*2*PI/n),y+v,z+r*s*cos(q+i*2*PI/n)],G0=paint('sheet',s===1?0x2f6b4f:0xd2a13a),L=paint('timber',0xc9a878);b.turn(paint('timber',s===1?0x3b7a5a:0xe6d9b8),x,z,[[1.9*s,y],[1.9*s,y+1.05]],n);b.turn(L,x,z,[[1.8*s,y+1.05],[2.25*s,y+1.06],[2.25*s,y+1.13],[1.2*s,y+1.14]],n);b.turn(paint('render',0x33291f),x,z,[[1*s,y+1],[1*s,y+2.6]],n);for(let i=0;i<n;i++){b.pipe(L,[p(i,1.9,0),p(i,1.95,2.75)],.06,5);const a=p(i,3.3,2.5),c=p(i+1,3.3,2.5),e=p(i,.55,4),g=p(i+1,.55,4);b.leaf(G0,a,c,g,e);b.leaf(G0,[a[0],a[1]-.28,a[2]],[c[0],c[1]-.28,c[2]],c,a);b.leaf(G0,p(i,.8,4),p(i+1,.8,4),p(i+1,.05,4.9),p(i,.05,4.9))
+   if(!low&&i%2===0)for(let j=0;j<5;j++){const o=p(i+.35,2.0,2.2-.22*j);b.turn(paint('render',j%2?0x6f8a3c:0x86993f),o[0]+.06*sin(j*3),o[2]+.06*cos(j*3),[[0,o[1]-.13],[.12,o[1]-.03],[.11,o[1]+.07],[0,o[1]+.13]],6)}}
+  for(let i=0;i<(low?2:6);i++){const a=q+i*1.13+.3*k.r();k.person(x+3.1*s*sin(a),y,z+3.1*s*cos(a),false,a+PI)}k.person(x,y,z+1.45*s,false,0)}
+ tables(k,[[-31.6,-78.2],[-21.6,-78.8],[-19,-77.5],[19.2,-78],[29.8,-78.4],[33,-79.8]],y,[0xf0c342,0xf4efe2,0x2f7d5a],231)
+ loft(k,{x:46,y,z:-77.6,yaw:-.05,w:17,d:6,h:3.4,floor:D,post:D,front:[0xf4efe2,0xe9dfc4],shade:{c1:0xf4efe2,c2:0xf4efe2,rise:.5,wave:.16},seed:232,full:.8})
+ onlookers(k,{x0:-44,x1:44,z:-66.4,y:.25,full:.3})
+ const hack=(phase:number,coat:number):Pony=>({x:-4,y:1,z:-73.4,yaw:0,coat,gait:'walk',track:{x:-4,z:-73.4,a:33,b:1.0,yaw:.004,speed:1.55,phase}});herd(land,[hack(.3,.3),hack(.46,.88),hack(1.9,.55),hack(2.8,.12)])
+ // The other bank: slabs of twelve and sixteen floors at the foot of the hill, trees and a road before them.
+ const flats:Tier[]=[],r=dice(2323),wall=[0xece6d8,0xdccfb8,0xf3efe6,0xcfd2cc,0xe3c9a8,0xbfb09a];for(const [x0,x1,n] of [[-330,-92,17],[74,268,14]])for(let i=0;i<n;i++){const x=x0+(x1-x0)*(i+.6*r())/n,z=-524-26*r(),w=8+6*r(),h=20+30*r()**1.4;flats.push({p:plan(x,z,w,6.5,4,.3*(r()-.5)),b:-2,h,glass:[0x5b6f74,0x6d8084,0x4d5d60][floor(r()*3)],wall:wall[floor(r()*6)],way:([1,2,1,3] as const)[floor(r()*4)],storey:3.2,bay:2.2+r()});if(r()<.6)flats.push({p:plan(x+2*r(),z,2.6,2.4,4),b:h,h:h+3.4,glass:0,wall:0xcfc8b8,way:4})}
+ towers(land,flats,{murk:2.2,k:3,lit:m.night?.4:0,name:'The other bank'})
 }
 // Eights and sails on the lagoon.
 function boats(root:T.Group,low:boolean){

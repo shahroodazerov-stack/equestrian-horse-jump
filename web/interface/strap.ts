@@ -20,7 +20,7 @@ export type Reading={
 export const strapHtml=(flag:string,team:string,name:string,horse:string,score:boolean)=>{
  const family=surname(name)
  return `<div class="lower" id="lower"><div id="prompt"><div id="cue"></div></div><div class="strap${score?' test':''}"><div class="above" id="clocktag" hidden><span></span><b></b></div>
- <div class="me"><span class="who"><img src="${flag}" alt="${team}" width="60" height="40"><b${family.length>11?' class="long"':''}>${family}</b><small>${horse}</small></span><span class="pens" id="pens"><span class="sr">${score?tr`Score`:tr`Faults`}</span><b id="fault"></b></span><span class="time" id="timer"><span class="sr">${score?tr`Next letter`:tr`Time`}</span><b id="clock"></b></span></div></div></div>`
+ <div class="me"><span class="who"><img src="${flag}" alt="${team}" width="60" height="40"><b${family.length>11?' class="long"':''}>${family}</b><small>${horse}</small><span class="sign" id="sign" hidden></span></span><span class="pens" id="pens"><span class="sr">${score?tr`Score`:tr`Faults`}</span><b id="fault"></b></span><span class="time" id="timer"><span class="sr">${score?tr`Next letter`:tr`Time`}</span><b id="clock"></b></span></div></div></div>`
 }
 const put=(e:Element,text:string)=>{if(e.textContent!==text)e.textContent=text}
 let points=0,line=''

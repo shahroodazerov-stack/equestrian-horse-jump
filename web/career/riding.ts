@@ -3,7 +3,13 @@
 // so the career names that version itself and does not follow the newest one.
 // When Riding brings out the next: ride the balance again, set content/strength.ts
 // and `rough` in web/rivals.ts, then raise `measured`.
-export const measured=25
+//
+// The worker of web/career/watch reads this file, so it imports nothing that brings words:
+// they are loaded with a top-level await, and a worker can't be packed with one.
+export const measured=26
+// The championships of the main menu. Their field is measured against this one, see `others`
+// in web/competition.ts, and stays on it until tools/career/medals.ts has been ridden again.
+export const rated=25
 // Dressage and the country, and every class that was started before.
 export const older=21
 export const versionFor=(mode:number)=>mode===1||mode===2?older:measured

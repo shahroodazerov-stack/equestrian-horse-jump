@@ -8,7 +8,6 @@ import {aim,mark} from '../show/replay/film'
 import {el,ui} from '../ui'
 import {budget} from './apply'
 import {input} from './input'
-import {padName,padTable} from './pages/settings'
 import {canDraw,discardDraw,finishPresentation} from './preview'
 import {drawMarks,updateHud} from './ride/hud'
 import {actionStop} from './ride/replay'
@@ -24,7 +23,6 @@ export const drawn=(now:number)=>{const g=gaps[app.cfg.fps],late=now-app.lastVie
 export function loop(now:number){
  let dt=Math.max(.001,(now-app.prevClock)/1000);app.prevClock=now
  input.poll(app.screen==='riding'&&!app.photo,Math.min(dt,.09));let live=app.screen==='riding',rep=app.screen==='replay'
- if(app.screen==='settings'&&el('pad')&&el('pad').textContent!==padName()){el('pad').textContent=padName();const map=document.querySelector('.padmap');if(map)map.innerHTML=padTable()}
  if(app.photo){
   const pad=input.index>=0?navigator.getGamepads()[input.index]:null
   if(pad){

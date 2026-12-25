@@ -14,6 +14,7 @@ import {slateOf} from '../../content/yard/box'
 import {dressed,front,lifeIn,moodOf,papersIn,stalls} from '../yard/pages/stalls'
 import {frames,barnScene,type BarnScene,type Guest,type Spot} from './barn-front-scene'
 import {won} from './rosette-won'
+import {door} from './door'
 import './barn-front.css'
 import './loading'
 import './leaf'
@@ -32,10 +33,10 @@ export type BarnFront={
  readonly alive:boolean
  readonly on:boolean
 }
-// Who looks over the door: the first horse of the career that is at home, else
-// the horse of the last ride, else Thalia.
+// Who looks over the door: the horse that a page of the career is about (door.ts), the
+// first horse of the career that is at home, the horse of the last ride, or Thalia.
 export function guest():Guest&{key:string}{
- const all=stalls(app.disk.career),last=app.disk.rides.find(q=>q.c!==intro),s=all.saved?all.list.find(q=>!q.away)??all.list[0]:all.list[last?.c.circuit?.mount??last?.horse??0]??all.list[0]
+ const all=stalls(app.disk.career),last=app.disk.rides.find(q=>q.c!==intro),s=door.met&&['career','found'].includes(app.screen)?door.met:all.saved?all.list.find(q=>!q.away)??all.list[0]:all.list[last?.c.circuit?.mount??last?.horse??0]??all.list[0]
  const life=lifeIn(s,all.at),look=dressed(s.horse),mood=moodOf(life,all.at),ribbons=won(app.disk,s.horse)
  // The papers remember before whose box one stands, and that is the yard's to say.
  const before=front.horse,slate=slateOf(s.horse,life,all.at,papersIn(s,all.at));front.horse=before
@@ -138,6 +139,7 @@ const barn:BarnFront={
  },
  get alive(){return alive},get on(){return open}
 }
+door.barn=barn
 // `still` keeps the photograph: nothing is built, nothing moves.
 export function barnFront(still=false):BarnFront{
  if(!still)return barn

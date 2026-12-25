@@ -10,8 +10,10 @@ import type {First} from './firsts'
 import type {Shot} from './moments'
 // `at` is stamp(season,week) of the show. `of` is the career: its seed, because three can
 // lie side by side. `first` is what had never been before in that round. `kept` is what was paid for it, and the others
-// are gone after the Monday.
-export type Print={id:string,of:number,h:number,horse:string,at:number,season:number,week:number,place:string,level:number,cls:Cls,name:string,tall:number,day:number,stage:number,shot:Shot,nr:string,made:number,kept?:number,pos?:number,among?:number,first?:First}
+// are gone after the Monday. `held` is one of each horse and show that stays in the drawer
+// until the winter, for the album of the year. Nobody has paid for it, and the pages with the pictures
+// of a horse do not show it.
+export type Print={id:string,of:number,h:number,horse:string,at:number,season:number,week:number,place:string,level:number,cls:Cls,name:string,tall:number,day:number,stage:number,shot:Shot,nr:string,made:number,kept?:number,pos?:number,among?:number,first?:First,held?:1}
 export const most=40
 const drawer='last-stride-pictures',shelf='prints'
 type Kept={print:Print,blob:Blob}
@@ -28,11 +30,15 @@ export const ready:Promise<void>=typeof indexedDB==='undefined'?Promise.resolve(
 })
 const write=(f:(s:IDBObjectStore)=>void)=>{try{if(db)f(db.transaction(shelf,'readwrite').objectStore(shelf))}catch{}}
 // Forty that were bought, and beside them those of the weekend until Monday. When the
-// drawer is full the oldest goes, and one with a rosette goes last.
+// drawer is full the oldest goes, and one with a rosette goes last. Those for the album have
+// a larger one: a year has about twenty shows, often with two horses, and some of the years
+// before stay for the pages of a horse on the day it leaves. A show with two of them gives one up
+// before the oldest goes.
 const proofs=12
+export const aside=60
 export const goes=(all:readonly Print[]):Print[]=>{
- const old=(a:Print,b:Print)=>a.at-b.at||a.made-b.made,ribbon=(p:Print)=>+!!(p.pos&&p.pos<=3),bought=all.filter(p=>p.kept).sort((a,b)=>ribbon(a)-ribbon(b)||old(a,b)),loose=all.filter(p=>!p.kept).sort(old)
- return [...loose.slice(0,Math.max(0,loose.length-proofs)),...bought.slice(0,Math.max(0,bought.length-most))]
+ const old=(a:Print,b:Print)=>a.at-b.at||a.made-b.made,ribbon=(p:Print)=>+!!(p.pos&&p.pos<=3),bought=all.filter(p=>p.kept).sort((a,b)=>ribbon(a)-ribbon(b)||old(a,b)),all_=all.filter(p=>p.held&&!p.kept).sort(old),twice=(p:Print,i:number)=>+all_.slice(i+1).some(q=>q.at===p.at),held=all_.map((p,i)=>({p,n:twice(p,i)})).sort((a,b)=>b.n-a.n||old(a.p,b.p)).map(q=>q.p),loose=all.filter(p=>!p.kept&&!p.held).sort(old)
+ return [...loose.slice(0,Math.max(0,loose.length-proofs)),...bought.slice(0,Math.max(0,bought.length-most)),...held.slice(0,Math.max(0,held.length-aside))]
 }
 export function drop(ids:readonly string[]){
  for(const id of ids){const u=urls.get(id);if(u)URL.revokeObjectURL(u);urls.delete(id);write(s=>s.delete(id))}

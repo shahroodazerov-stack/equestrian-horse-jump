@@ -7,7 +7,9 @@ import {mountNames} from '../../content/horse'
 import {coreAt,ridden} from '../../tools/career/saddle'
 import * as K from '../../web/career'
 import {courseOf} from '../../web/contest'
+import {led} from '../../web/career/leg'
 import {measured,older,strain} from '../../web/career/riding'
+import {duelRide} from '../../content/home-duel'
 import {mountFor,today} from '../../web/career/showday'
 import {supported} from '../../web/riding-core'
 import {Run} from '../../web/run'
@@ -20,6 +22,9 @@ ok.ok(supported(measured)&&measured>older)
 // --- The horse from the yard, on its own riding ------------------------------------
 {
  const t=K.ticket(c)!,d=today(c)!;ok.equal(d.version,measured);ok.deepEqual(d.mount,mountFor(c,1));ok.equal(d.fatigue,strain(t.fatigue));ok.ok(strain(.1)<.04&&strain(.3)>.1&&strain(.85)>.8,'An ordinary week is not felt, two shows too many are');ok.ok(mountNames.every(k=>Number.isFinite(d.mount[k])))
+ // Up to 1.30 m the leg help costs nothing. Over it the same horse takes less care of its legs, the
+ // more the higher it is, and nothing else about it is different. At home it is the horse it is.
+ const over=(cm:number)=>({...K.rideOf(c,t),g:K.rideOf(c,t).g.map(g=>g.k===1?{...g,h:cm/100}:g)}),less=[135,140,150,160].map(n=>d.mount.care-led(d.mount,over(n)).care);ok.deepEqual(today(c,undefined,true),d);ok.equal(led(d.mount,over(130)),d.mount);ok.ok(less[0]>=20&&less.every((n,i)=>!i||n>=less[i-1]));ok.deepEqual({...led(d.mount,over(150)),care:d.mount.care},d.mount);ok.equal(led(d.mount,duelRide(0,false,150)),d.mount)
  h.shaken=1;ok.ok(today(c)!.mount.courage<d.mount.courage,'After a fall it looks twice');delete h.shaken
  const course=K.rideOf(c,t),r=ridden(course,d,'good',{seed:2});ok.ok(r.version===measured&&r.result.status===1,'It gets round');ok.deepEqual(r.mount,d.mount)
  // The round is kept with the horse in it and comes out of the save the same.
