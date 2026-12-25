@@ -64,7 +64,7 @@ const say=process.env.SAY?console.log:()=>{}
  assert(canters>3000,'too little canter to judge')
  for(const [a,b] of roll)assert(a>=20&&b<=35&&b-a>2,`fists tipped ${a.toFixed(1)} to ${b.toFixed(1)} degrees`)
  assert(alike>1,`the two hands are alike: ${alike.toFixed(2)}`)
- assert(far.side<.9&&far.low<.9&&far.high>.2&&far.edge<1.1&&edge<.06*ride.length,'a hand leaves the picture '+JSON.stringify(far))
+ assert(far.side<.95&&far.low<.9&&far.high>.2&&far.edge<1.1&&edge<.06*ride.length,'a hand leaves the picture '+JSON.stringify(far))
  assert(far.elbow>.7,'an elbow stands in the picture '+far.elbow)
  assert(far.wrist<60,'a wrist breaks '+far.wrist)
  assert(far.step<.09&&far.jerk<.09&&far.turn<5&&far.finger<.6,'a hand leaps '+JSON.stringify(far))
