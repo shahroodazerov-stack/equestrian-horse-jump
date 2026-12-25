@@ -88,7 +88,14 @@ const dressing=(m:T.Material,stage:{value:T.DataTexture})=>(s:T.WebGLProgramPara
  s.uniforms.stage=stage
  s.vertexShader=s.vertexShader.replace('#include <batching_pars_vertex>','#include <batching_pars_vertex>\n'+bind)
   .replace('#include <batching_vertex>','mat4 batchingMatrix=mat4(1.);').replace('#include <begin_vertex>','vec3 transformed=posed();')
-  .replace('#include <beginnormal_vertex>','vec3 objectNormal=vec3(0.,1.,0.);').replace('#include <uv_vertex>','').replace('#include <uv_pars_vertex>','')
+  .replace('#include <beginnormal_vertex>','vec3 objectNormal=vec3(0.,1.,0.);')
+  // Their own shadow is thrown by flat triangles onto a chest that is lit as if it were round. Taken two fingers outside
+  // of the cloth it falls on what it should, and no longer in shards on whoever throws it.
+  .replace('#include <shadowmap_vertex>',`
+  #ifdef USE_SHADOWMAP
+  {vec3 n=normalize(slant_);if(what_<7.5)n+=2.*cross(turn_.xyz,cross(turn_.xyz,n)+turn_.w*n);vec4 pl=SLOT(52);float s=sin(pl.w),c=cos(pl.w);worldPosition.xyz+=.024*(vec3(s,0.,c)*n.x+vec3(0.,n.y,0.)+vec3(-c,0.,s)*n.z*sign(SLOT(53).w));}
+  #endif
+  #include <shadowmap_vertex>`).replace('#include <uv_vertex>','').replace('#include <uv_pars_vertex>','')
 }
 // A mesh that hands its own lists to one draw with many pieces.
 class Company extends T.Mesh{

@@ -38,7 +38,8 @@ def sheets(out, tiles):
     for k, name in enumerate(SHEETS):
         n = tiles[0][k].shape[0]; whole = np.zeros((-(-len(tiles) // 4) * n, 4 * n, 4), 'u1')
         for i, t in enumerate(tiles): whole[i // 4 * n:i // 4 * n + n, i % 4 * n:i % 4 * n + n] = t[k]
-        Image.fromarray(whole, 'RGBA').save(f'{os.path.dirname(out)}/figures{name}.webp', quality=82, method=6, exact=True, alpha_quality=85)
+        # A slope is three numbers and no colour: kept like a photograph, two of them would be half as fine as the third.
+        Image.fromarray(whole, 'RGBA').save(f'{os.path.dirname(out)}/figures{name}.webp', method=6, exact=True, **(dict(lossless=True, quality=90) if name == '-slope' else dict(quality=82, alpha_quality=85)))
     layers = open(HERE + '/../compress-sets.mjs').read(); assert f"figures-far':{{srgb:1,layers:{len(tiles)}," in layers, f'{len(tiles)} people: say so in tools/assets/compress-sets.mjs, then run node tools/assets/compress.mjs crowd/figures'
 
 
@@ -93,14 +94,27 @@ def leaning(points, own, full):
     l = np.linalg.norm(n, axis=1, keepdims=True); return np.where(l > 0, n / np.maximum(l, 1e-9), [0., 1, 0])[own]
 
 
-def relief(slope, uv, f, lean):
+def relief(slope, uv, f, lean, own, size=256):
     """The sheet keeps only what a slope is more than that of the triangles. Written down as a whole it broke at every
-    seam, because two halves of an arm lie on it a dozen squares wide and an edge is half a square off."""
+    seam, because two halves of an arm lie on it a dozen squares wide and an edge is half a square off. And both sides
+    of a seam have to say the same where they meet, so the sheet is not the mean of the finer one: it is the one that,
+    read as the game reads it, comes nearest to it and agrees with itself along every seam."""
     from crowd_near import paint
     from scipy.ndimage import distance_transform_edt as edt
+    from scipy.sparse import csr_matrix, identity, vstack
+    from scipy.sparse.linalg import cg
     T, B = paint(uv, f, 512, 512); y, x = np.nonzero(T >= 0); g = f[T[y, x]]; b1, b2 = B[y, x].T.astype(float)[..., None]; m = lean[g[:, 0]] * (1 - b1 - b2) + lean[g[:, 1]] * b1 + lean[g[:, 2]] * b2; m /= np.linalg.norm(m, axis=1, keepdims=True) + 1e-9
     n = slope[y, x, :3] / 127.5 - 1; n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-6; d = n - m; d *= np.minimum(1, 1 / np.maximum(abs(d).max(1, keepdims=True), 1e-6)); whole = np.zeros((512, 512, 4)); whole[y, x] = np.hstack([d, np.ones((len(d), 1))])
-    q = whole.reshape(256, 2, 256, 2, 4).sum((1, 3)); idx = edt(q[..., 3] == 0, return_distances=False, return_indices=True); q = q[idx[0], idx[1]]; return q[..., :3] / q[..., 3:]
+    q = whole.reshape(size, 2, size, 2, 4).sum((1, 3)); idx = edt(q[..., 3] == 0, return_distances=False, return_indices=True); q = q[idx[0], idx[1]]; start = (q[..., :3] / q[..., 3:]).reshape(-1, 3)
+    def read(at):      # which four squares make up a place, given in squares of the finer sheet
+        a = np.clip(at / 2 - .5, 0, size - 1.001); i = a.astype(int); r = a - i; rows = np.repeat(np.arange(len(at)), 4); cols = np.stack([i[:, 1] * size + i[:, 0], i[:, 1] * size + i[:, 0] + 1, (i[:, 1] + 1) * size + i[:, 0], (i[:, 1] + 1) * size + i[:, 0] + 1], 1).ravel()
+        return csr_matrix((np.stack([(1 - r[:, 0]) * (1 - r[:, 1]), r[:, 0] * (1 - r[:, 1]), (1 - r[:, 0]) * r[:, 1], r[:, 0] * r[:, 1]], 1).ravel(), (rows, cols)), (len(at), size * size))
+    # The edges that lie on the sheet twice, each side in the same direction.
+    e = np.vstack([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]); turn = own[e[:, 0]] > own[e[:, 1]]; e[turn] = e[turn][:, ::-1]; key = own[e[:, 0]].astype('i8') * (own.max() + 1) + own[e[:, 1]]; order = np.argsort(key, kind='stable'); same = key[order][1:] == key[order][:-1]; a, b = e[order[:-1][same]], e[order[1:][same]]; cut = (a != b).any(1); a, b = a[cut], b[cut]
+    long = np.maximum(np.linalg.norm(uv[a[:, 1]] - uv[a[:, 0]], axis=1), np.linalg.norm(uv[b[:, 1]] - uv[b[:, 0]], axis=1)); many = np.clip(np.ceil(long).astype(int), 1, 60) + 1; which = np.repeat(np.arange(len(a)), many); t = np.concatenate([np.linspace(0, 1, k) for k in many])[:, None] if len(a) else np.zeros((0, 1))
+    side = lambda s: uv[s[which, 0]] * (1 - t) + uv[s[which, 1]] * t; A = read(np.stack([x + .5, y + .5], 1)); C = (read(side(a)) - read(side(b))) * 2.5
+    M = (A.T @ A + C.T @ C + identity(size * size) * .03).tocsr(); out = np.stack([cg(M, A.T @ d[:, k] + .03 * start[:, k], x0=start[:, k], maxiter=80, rtol=1e-4)[0] for k in range(3)], 1)
+    return np.clip(out, -1, 1).reshape(size, size, 3)
 
 
 def one(a):
@@ -120,7 +134,7 @@ def one(a):
     from crowd_near import paint
     from scipy.ndimage import binary_dilation
     used = paint(z['uv'], z['full'], 512, 512)[0] >= 0; used = binary_dilation(used, iterations=2); used[471:] = True; colour = calm(z['colour'], used); colour[..., 3] = np.where(used, z['colour'][..., 3], 255)
-    slope = calm(z['slope'], used).astype('f4'); slope[..., 3] = z['slope'][..., 3]; lean = np.zeros((len(z['P']), 3)); lean[order] = leaning(raw[at, :3], own, full); n = relief(z['slope'], z['uv'], z['full'], lean); slope = slope.reshape(256, 2, 256, 2, 4).mean((1, 3)); slope = np.dstack([n * 127.5 + 127.5, np.where(slope[..., 3] > 190, 255, np.where(slope[..., 3] < 100, 76, 128))]).clip(0, 255).astype('u1')
+    slope = calm(z['slope'], used).astype('f4'); slope[..., 3] = z['slope'][..., 3]; lean = np.zeros((len(z['P']), 3)); lean[order] = leaning(raw[at, :3], own, full); point = np.zeros(len(z['P']), int); point[order] = own; n = relief(z['slope'], z['uv'], z['full'], lean, point); slope = slope.reshape(256, 2, 256, 2, 4).mean((1, 3)); slope = np.dstack([n * 127.5 + 127.5, np.where(slope[..., 3] > 190, 255, np.where(slope[..., 3] < 100, 76, 128))]).clip(0, 255).astype('u1')
     parts = [deflate(squeeze(s)) for s in streams]; os.environ.get('DEBUG') and print([len(p) for p in parts], len(at), len(P))
     more, blobs, small = distant(z)
     return dict(kind=kind, who=i, n=len(P), points=len(at), faces=int(len(f)), full=len(full), lite=len(lite), floor=round(float(z['floor']), 4), poses=[str(p) for p in z['poses']], **more), [deflate(body)] + blobs, (colour, slope, small)
