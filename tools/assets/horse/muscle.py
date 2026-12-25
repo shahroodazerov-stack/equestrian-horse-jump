@@ -96,7 +96,7 @@ LINES+=[(l,1.9*a,w,1.9*b,v,q) for l,a,w,b,v,q in HEAD]
 # standing horse; from "back" and "front" they are out from the middle and up.
 # name, seen from, line, half widths, height in mm at rest and when it works, fibres 0 to 1
 MUSCLES=[
- ('gluteus medius','side',[(-.36,1.535),(-.47,1.525),(-.60,1.485),(-.70,1.41),(-.745,1.335)],[.050,.095,.120,.085,.045],2.6,6.5,1),
+ ('gluteus medius','side',[(-.36,1.535),(-.47,1.525),(-.60,1.485),(-.70,1.41),(-.745,1.335)],[.050,.095,.120,.085,.045],2.4,5.6,1),
  ('tensor fasciae latae','side',[(-.470,1.425),(-.500,1.32),(-.535,1.20),(-.560,1.09),(-.555,1.01)],[.036,.054,.058,.046,.026],2.4,6.0,.5),
  ('biceps femoris, before','side',[(-.775,1.485),(-.800,1.38),(-.785,1.26),(-.725,1.14),(-.650,1.045),(-.585,.975)],[.040,.062,.074,.070,.056,.034],3.0,7.5,1),
  ('biceps femoris, behind','side',[(-.850,1.40),(-.875,1.29),(-.862,1.17),(-.805,1.055),(-.735,.955),(-.680,.885)],[.030,.043,.048,.046,.038,.026],3.4,8.0,.9),
@@ -202,7 +202,7 @@ class Forms:
     def bodies(s,X,N,work):
         """Height of the muscles over the skin and how it changes from place to place, at rest or at work."""
         best=np.full(len(X),-9.);next_=best.copy();g1=np.zeros_like(X);g2=g1.copy();H=np.zeros(len(X));side=np.zeros(len(X));reach=np.zeros_like(X);fibre=np.zeros(len(X));turn=np.zeros(len(X))
-        soft=.075 if work else .13;steep=.26 if work else .50
+        soft=.105 if work else .15;steep=.34 if work else .55
         for i,(name,eye,line,wide,rest,hard,fan) in enumerate(MUSCLES):
             l,u=curve(line,.003);w=np.interp(u,np.r_[0,np.cumsum(np.linalg.norm(np.diff(line,axis=0),axis=1))]/np.linalg.norm(np.diff(line,axis=0),axis=1).sum(),np.array(wide)*1.22)*np.minimum(1,.30+.70*np.minimum(ease(-.04,.20,u),ease(1.04,.82,u)))  # it ends in a sinew
             # The line lies on the skin that this eye sees. The bellies wander a little, as they do in life.
@@ -212,7 +212,7 @@ class Forms:
                 way=1. if eye=='back' else -1.;o=np.c_[np.full(len(l),-3.*way),l[:,1],l[:,0]];loc,ray,_=s.ray.intersects_location(o,np.tile([way,0,0],(len(l),1)),multiple_hits=False);x=np.full(len(l),np.nan);x[ray]=loc[:,0];k=np.isfinite(x);x=np.interp(np.arange(len(l)),np.where(k)[0],x[k]);P=np.c_[x,l[:,1],l[:,0]]
             near=np.where((np.abs(X-P.mean(0))<np.ptp(P,0)/2+1.45*w.max()+.01).all(1))[0]
             if not len(near):continue
-            d,j=cKDTree(P).query(X[near],workers=3);r=X[near]-P[j];w_=w[j];f=1-(d/w_)**2;grad=-2*r/(w_*w_)[:,None]
+            d,j=cKDTree(P).query(X[near],workers=2);r=X[near]-P[j];w_=w[j];f=1-(d/w_)**2;grad=-2*r/(w_*w_)[:,None]
             # A muscle on the outside does not reach through to the inside of the limb.
             old=best[near];win=f>old;h=near[win];n_=near[~win]
             next_[h]=old[win];g2[h]=g1[h];best[h]=f[win];g1[h]=grad[win];H[h]=((hard if work else rest)*1e-3*ease(-.05,.22,u[j])*ease(1.05,.80,u[j]))[win]

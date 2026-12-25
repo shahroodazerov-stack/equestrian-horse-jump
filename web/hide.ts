@@ -187,7 +187,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     hideFine=0.;
     #if HIDE_RICH==1
     {
-     float single=1.-smoothstep(.0005,.0017,px),shown=1.-smoothstep(.0011,.0044,px);
+     float single=1.-smoothstep(.0005,.0017,px),shown=1.-smoothstep(.0014,.0056,px);
      if(shown>0.){
       vec3 gx=dFdx(R),gy=dFdy(R),G=abs(cross(gx,gy));G=G/max(1e-14,max(G.x,max(G.y,G.z)))+vec3(.10,.10,-.10)*vec3(cloudB,cloudC,cloudB);
       // Where two views are equally good both are drawn and run into each other, with the contrast of one.
@@ -322,7 +322,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
      dye=mix(dye,mix(vec3(.150,.058,.026),vec3(.075,.036,.024),h1(floor(q)+3.)),speck*.82*mixOf.y);
     }
     // Sun-bleached tips and shadowed roots along each strand.
-    dye*=clamp(1.+.80*tone+.34*hideFine,.4,1.8);
+    dye*=clamp(1.+.80*tone+.46*hideFine,.4,1.8);
     // White markings show pink skin where the hair is thin.
     float limb=front>.5?(side<.5?socks.y:socks.w):(side<.5?socks.x:socks.z),higher_=front>.5?(side<.5?sockOwn.y:sockOwn.w):(side<.5?sockOwn.x:sockOwn.z);limb+=higher_*smoothstep(.09,.24,limb);
     float edge=limb+.016*cloudB+.010*tuft_+.012*cloudA-.02*(R.x-centre)+step(.2,limb)*(.085*(cloud3(R*vec3(26.,6.,26.)+limb*9.)-.5)-.10*(R.x-centre));
@@ -702,7 +702,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
      vec3 to_=normalize(vViewPosition),sky_=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz),half_=normalize(sky_*1.15+to_),lie_=normalize(strandT-normal*.12);
      float square_=dot(half_,lie_),band_=.12+.88*exp2(-mix(5.,9.,hideInk)*square_*square_),flat_=1.-saturate(dot(normal,to_)),flat2_=flat_*flat_;
      float sheen_=(.040+.46*flat2_*flat2_)*band_*smoothstep(-.35,.75,dot(normal,sky_))*furry*mix(.35,1.,saturate(reachOf.z))*hideAO*hidePatch*(1.-.7*smoothstep(.0008,.0035,foldUp));
-     sheen_*=(1.-hideDock)*(1.-.45*hideWhite)*(1.-.6*hideShorn)*(1.-.8*hideFoam)*(1.+1.1*hideFine)*(1.+.8*hideSweat)*(1.-.88*hideVelvet)*(1.-.6*nose_)*mix(.62,1.,smoothstep(.55,1.05,R.y))*mix(1.,.62,hideInk)*(1.+.35*bloom_)*(1.+1.8*face_*smoothstep(-.05,.35,hideForm));
+     sheen_*=(1.-hideDock)*(1.-.45*hideWhite)*(1.-.6*hideShorn)*(1.-.8*hideFoam)*max(.2,1.+1.9*hideFine)*(1.+.8*hideSweat)*(1.-.88*hideVelvet)*(1.-.6*nose_)*mix(.62,1.,smoothstep(.55,1.05,R.y))*mix(1.,.62,hideInk)*(1.+.35*bloom_)*(1.+1.8*face_*smoothstep(-.05,.35,hideForm));
      // Brown hair gives the sky back warm. Blue strokes on a chestnut neck looked like chalk.
      vec3 through=mix(vec3(1.),sqrt(hideDye/max(.004,max(hideDye.r,max(hideDye.g,hideDye.b)))),mix(.72,.25,hideInk));
      reflectedLight.indirectSpecular+=(irradiance+iblIrradiance)*RECIPROCAL_PI*1.5*through*max(0.,sheen_);
