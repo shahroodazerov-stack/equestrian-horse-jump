@@ -20,3 +20,6 @@ for(const [name,run] of [['ring',ridden({rider:'good',ring:3})],['country',ridde
 const run=ridden({rider:'good',ring:3}),warm=(id:string)=>warmth(at(id,run))
 console.log('Geneva',warm('geneva').toFixed(2),'Hamburg',warm('hamburg').toFixed(2),'Dublin',warm('dublin').toFixed(2),'Miami',warm('miami').toFixed(2),'Athens',warm('athens').toFixed(2))
 assert(warm('geneva')<warm('dublin')&&warm('dublin')+.2<warm('miami'));assert.equal(warmth(undefined),1)
+// The shortest round there is, in a cool hall: from the sixth fence his rider sees a darker neck, at the last one everybody does.
+const hall=at('geneva',ridden({rider:'good',ring:5})),short=ridden({rider:'good',ring:5}),offs=short.rec.events.filter(e=>e.type===Happens.TakeOff).map(e=>e.tick),wet=offs.map(t=>{short.seek(t);sweated(short.s,hall,out);return out.x})
+console.log('short round indoors',wet.map(x=>x.toFixed(2)).join(' '));assert(wet[0]<.15&&wet.at(-1)!>.6)
