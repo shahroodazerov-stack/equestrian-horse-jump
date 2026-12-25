@@ -83,8 +83,8 @@ export type Act={
  shoulders:number,leg:number,breath:number
  hands:[Hand,Hand],face:Face
 }
-const still=():Hand=>({off:0,air:0,to:[0,0,0],neck:0,on:[0,0,0],held:0,flat:0,shut:.62})
-const nothing=():Act=>({up:0,pelvis:0,chest:0,lift:0,lean:0,turn:0,nod:0,look:0,raise:0,gaze:0,long:0,short:0,crawl:[0,0],shoulders:0,leg:0,breath:0,hands:[still(),still()],face:blank()})
+export const still=():Hand=>({off:0,air:0,to:[0,0,0],neck:0,on:[0,0,0],held:0,flat:0,shut:.62})
+export const nothing=():Act=>({up:0,pelvis:0,chest:0,lift:0,lean:0,turn:0,nod:0,look:0,raise:0,gaze:0,long:0,short:0,crawl:[0,0],shoulders:0,leg:0,breath:0,hands:[still(),still()],face:blank()})
 
 // ---- Six people are glad ------------------------------------------------------------------
 // arm: which one goes up, 0 left, 1 right, 2 both. high and wide: where the fist ends, metres from the shoulder. shut: 1 a fist,
