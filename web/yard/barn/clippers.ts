@@ -51,7 +51,7 @@ function locks(r:()=>number,hairs=44){
  const p:number[]=[],n:number[]=[],c:number[]=[],f:number[]=[]
  for(let i=0;i<hairs;i++){
   const x=(r()-.5)*.024,y=.006*r(),long=.022+.018*r(),turn=(r()-.5)*1.7,curl=.004+.012*r()*r(),w=.00036+.0003*r(),base=p.length/3,tone=.65+.6*r()
-  for(let k=0;k<=3;k++){const u=k/3,z=u*long,q=w*(1-u*.85),sx=x*(1-.55*u)+sin(turn)*z,sy=y+curl*u*u+.002*sin(u*5+i);p.push(sx-q,sy,z,sx+q,sy,z);n.push(-.5,.86,0,.5,.86,0);const v=tone*(.95+1.05*u);c.push(v,v*(.97+.03*u),v*(.94+.02*u),v,v,v*.95);if(k<3){const e=base+2*k;f.push(e,e+2,e+1,e+1,e+2,e+3)}}
+  for(let k=0;k<=3;k++){const u=k/3,z=u*long,q=w*(1-u*.85),sx=x*(1-.55*u)+sin(turn)*z,sy=y+curl*u*u+.002*sin(u*5+i);p.push(sx-q,sy,z,sx+q,sy,z);n.push(-.5,.86,0,.5,.86,0);const v=tone*(1.25+1.25*u);c.push(v,v*(.97+.03*u),v*(.94+.02*u),v,v,v*.95);if(k<3){const e=base+2*k;f.push(e,e+2,e+1,e+1,e+2,e+3)}}
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(f);return g
 }
