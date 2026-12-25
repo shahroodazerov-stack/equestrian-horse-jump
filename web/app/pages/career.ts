@@ -2,6 +2,7 @@ import {say} from '../../../content/text'
 import {coat} from '../../../content/coats'
 import {careerPages} from '../../career-pages'
 import {arrival,known,signed} from '../../career/arrival/play'
+import {farewell} from '../../career/last/play'
 import {offer} from '../../career/watch/page'
 import {headOf} from '../../portraits'
 import {lookOf} from '../../wardrobe'
@@ -24,6 +25,7 @@ export const career=careerPages({
  setHelp(n){app.cfg.help=n;settings()},
  prime(c,h){app.lessonAt=-1;app.round=undefined;app.grandPrix=undefined;app.rehearsal=false;app.wide=false;app.planned=undefined;app.withGhost=false;app.course=known(c);app.horse=h;app.briefFrom='career'},
  arrive:(m,then)=>arrival(app.disk.career,m,then),board:then=>signed(app.disk.career,then),
+ farewell:(h,then)=>farewell(app.disk.career,h,then),
  ride(c,fatigue,from){app.tiredFrom=fatigue;app.rideStart=from;begin()}
 })
 onScreen('career',{open:career.open,frame:doorFrame})

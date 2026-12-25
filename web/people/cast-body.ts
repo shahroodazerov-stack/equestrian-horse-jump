@@ -177,7 +177,7 @@ ${crowdLight}
  mesh.onBeforeRender=()=>range(near);mesh.onBeforeShadow=()=>range(false)
  g.addEventListener('dispose',()=>{uniforms.colour_.value.dispose();uniforms.slope_.value.dispose();depth.dispose()})
  const seen=uniforms.watch_.value as T.Vector4
- return {who,mesh,cost,face:uniforms.face_.value as Float32Array,
+ return {who,mesh,cost,live,face:uniforms.face_.value as Float32Array,
   // What the eyes are on, in the world. Nothing holds them at `heed` 0.
   watch(x:number,y:number,z:number,heed:number){seen.set(x,y,z,heed)},
   // In which row the pose lies, and how far away the person is for this lens.

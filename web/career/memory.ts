@@ -270,7 +270,7 @@ const fine:Record<Fact['k'],(f:any)=>boolean>={
  result:(f:Result)=>inClass(f as unknown as Round)&&int(f.h,-1e9)&&int(f.pos,0,200)&&int(f.of,0,200)&&num(f.prize)&&num(f.points)&&maybe(f.with,v=>!!v&&int((v as {id:number}).id)&&gap(v as {}))&&maybe(f.cast,v=>Array.isArray(v)&&v.length<4&&v.every(c=>!!c&&(riders as readonly unknown[]).includes(c.who)&&int(c.pos,0,200)&&gap(c)))&&maybe(f.team,v=>int(v,0,40)),
  theirs:(f:Theirs)=>inClass(f as unknown as Round)&&(riders as readonly unknown[]).includes(f.who)&&int(f.pos,0,200)&&int(f.of,0,200)&&text(f.horse),
  home:f=>maybe(f.rested,v=>Array.isArray(v)&&v.every(n=>int(n)))&&maybe(f.open,v=>text(v)),
- trade:f=>one('bought','sold','gone','offer','refused','retired','returned')(f.what)&&int(f.h,-1e9)&&maybe(f.price,v=>num(v,0))&&maybe(f.to,person)&&maybe(f.from,person),
+ trade:f=>one('bought','sold','gone','offer','refused','retired','returned')(f.what)&&int(f.h,-1e9)&&maybe(f.price,v=>num(v,0))&&maybe(f.to,person)&&maybe(f.from,person)&&maybe(f.place,v=>text(v)&&!!places[v as string]),
  raised:f=>int(f.h)&&num(f.tall,50,260),door:f=>one('licence','stars','final','team','rank')(f.what)&&num(f.n),money:f=>one('owing','even','lift','big')(f.what)&&num(f.n),
  body:f=>int(f.h)&&one('hurt','sound','shoe','sour')(f.what)&&maybe(f.weeks,v=>num(v,0,500)),care:f=>int(f.h)&&text(f.what)&&maybe(f.n,v=>num(v)),
  vow:f=>int(f.id)&&person(f.to)&&text(f.what)&&int(f.until)&&maybe(f.h,v=>int(v))&&maybe(f.place,v=>text(v)&&!!places[v as string])&&maybe(f.n,v=>num(v)),

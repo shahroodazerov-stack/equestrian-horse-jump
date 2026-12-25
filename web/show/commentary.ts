@@ -436,6 +436,8 @@ export class Commentary{
   for(const g in w){
    const base=w[g as Group]!;if(base<=0)continue
    for(const l of this.by.get(g)??[]){
+    // The lines for the last show of a horse take no dice from anybody else.
+    if(l.when.farewell&&!f.farewell)continue
     const noise=r()*3.4
     // Said long ago in this class, and nothing new fits. Better than half a minute
     // in which nobody speaks.

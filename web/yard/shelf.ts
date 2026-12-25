@@ -235,12 +235,14 @@ export function moveIn(c:Career,id:number):string{
 }
 
 // --- The field for good -------------------------------------------------------------------------------
-function toField(y:Y,h:Horse,l:Life,at:Moment){
+export function toField(y:Y,h:Horse,l:Life,at:Moment){
  const s=shelfOf(y);if(s.old.some(o=>o.id===h.id))return
  const life=write(structuredClone(l),at,'retired');life.field=2;life.plan=[0,0,0,0,0,0,0];life.feed=[2,0,1];life.body.shod=at;delete life.own;delete life.signs
  s.old.push({id:h.id,name:h.name,life,since:at,of:[h.rides,h.wins,h.won]});enrol(s,{id:h.id,name:h.name,life});tell(s,at,'field',h.name)
  // There is always somebody with a pony that needs company.
- while(s.old.length>most.old){const i=s.old.findIndex(o=>!s.due.some(d=>d.mare===o.id)),o=s.old.splice(Math.max(0,i),1)[0];tell(s,at,'friend',o.name)}
+ // One that had its farewell in the ring stays as long as there is another.
+ const free=(o:Old)=>!s.due.some(d=>d.mare===o.id),led=(o:Old)=>o.id===h.id||y.gone.some(g=>g.p&&g.name===o.name)
+ while(s.old.length>most.old){const other=s.old.findIndex(o=>free(o)&&!led(o)),i=other<0?s.old.findIndex(free):other,o=s.old.splice(Math.max(0,i),1)[0];tell(s,at,'friend',o.name)}
 }
 export function retire(c:Career,id:number):string{
  const y=c.state!,h=y.horses.find(q=>q.id===id);if(!h)return 'mare'

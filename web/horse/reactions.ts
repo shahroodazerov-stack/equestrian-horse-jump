@@ -256,7 +256,10 @@ export type Rode={events:readonly Told[],c:Course,version:number,steps?:readonly
 // under him, hollow on the right), turn (nose to the left) and tilt (nose up) in radians. All of it
 // is in the matrix that carries the saddle already; hips and loin of a rider need it in numbers.
 export type Back={rise:number,push:number,roll:number,side:number,turn:number,across:number,tilt:number}
-export type Way={back:Back,form:Readonly<Form>,manner:Readonly<Style>,mood:Readonly<Mood>,ride?:Rode,seed?:number,ease?:number,changed?:number,went?:number,told?:Rode,fallen?:{at:import('three').Vector3,since:number},follow?:(s:Float32Array,revision:number,clock:number)=>void}
+// The rider on foot beside the horse: his joints in the world, where the irons hang, where he
+// holds each rein, and what his face does. See web/career/last/afoot.ts.
+export type Afoot=(frame:import('../people/ride-fall').Frame,clock:number)=>{body:import('../people/ride-fall').Body,irons:import('three').Matrix4[],reins:import('three').Vector3[],sag?:number,flat?:readonly number[],gaze?:number,raise?:number,face?:Partial<import('../people/ride-face').Face>}
+export type Way={back:Back,form:Readonly<Form>,manner:Readonly<Style>,mood:Readonly<Mood>,ride?:Rode,seed?:number,ease?:number,changed?:number,went?:number,told?:Rode,fallen?:{at:import('three').Vector3,since:number},afoot?:Afoot,follow?:(s:Float32Array,revision:number,clock:number)=>void}
 const waiting:((way:Way,course?:Course)=>void)[]=[]
 export const onHorse=(f:(way:Way,course?:Course)=>void)=>{waiting.push(f)}
 export const meet=(way:Way,course?:Course)=>{for(const f of waiting)f(way,course)}

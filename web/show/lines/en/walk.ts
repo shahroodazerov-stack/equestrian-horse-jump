@@ -70,6 +70,9 @@ export const walk=[
   c5:['Not far to come for this one. {Rider}, on {horse}.',{stage:'first',home:true}],
   c6:['Another home rider. {Rider}, {horse}.',{stage:'first',home:true,pos:[6,60]}],
   c7:['Listen to the crowd. It’s {rider}. {Horse}.',{stage:'first',home:true}],
+  // The last show of a horse goes before everything else that is known about it.
+  z1:['The last show of {horse}. It is number {together} for {horse} and {rider}.',{stage:'first',farewell:true},'',40],
+  z2:['The last round of {horse}, with {rider}.',{stage:'jumpoff',farewell:true},'',40],
   d1:['First to go, {rider}, on {horse}.',{stage:'first',opener:true}],
   d2:['First in, for {country}, {rider}, on {horse}.',{stage:'first',opener:true}],
   d3:['We start with {rider}, and {horse}.',{stage:'first',opener:true}],
