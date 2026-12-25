@@ -58,22 +58,38 @@ function quilt(map:T.Texture,trim:T.Color,pattern:string){
  m.addEventListener('dispose',()=>map.dispose())
  return dress(m,'quilt',{sewnAs:{value:stitched[pattern]??0},twill:{value:weave('twill')},art:{value:map},binding:{value:trim}},`
   uniform sampler2D twill,art;uniform vec3 binding;uniform float sewnAs;vec3 tw;
+  // How far a place lies from the nearest seam: 0 on it, .5 in the middle between two.
   float puff(vec2 p){
    if(sewnAs>1.5)return 1.;
    if(sewnAs>.5)return .5-abs(fract((p.x+.16*abs(p.y))/.041)-.5);
    vec2 q=vec2(p.x+p.y,p.x-p.y)/.052;vec2 f=abs(fract(q)-.5);return min(.5-f.x,.5-f.y);}
+  float qh(vec2 p){p=fract(p*vec2(127.31,311.73));p+=dot(p,p.yx+19.19);return fract(p.x*p.y);}
+  float qn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(qh(i),qh(i+vec2(1,0)),f.x),mix(qh(i+vec2(0,1)),qh(i+vec2(1,1)),f.x),f.y);}
+  // Height in metres. The filling stands up between the seams, and the thread gathers the cloth into small
+  // creases beside each of them. Along the rim it is pressed flat and bound with a round tape.
+  float stuffed(vec2 p,float edge){
+   float q=puff(p),up=1.-exp(-q*6.5),near_=exp(-q*11.),in_=smoothstep(.0145,.030,edge),r=clamp(edge/.0145,0.,1.)*2.-1.;
+   return in_*(.0046*up*(.85+.3*qn(p*31.))+.0011*near_*(qn(vec2(p.x+p.y,p.x-p.y)*330.)-.5)+.0011*(qn(p*58.+7.)-.5))+(1.-smoothstep(.0135,.0147,edge))*.0024*sqrt(max(0.,1.-r*r));}
  `,`
-  tw=texture2D(twill,at*vec2(11.)).rgb;float edge=trim.r*.1;
+  tw=texture2D(twill,at*vec2(11.)).rgb;float edge=trim.r*.1,px_=max(length(fwidth(at)),1e-5);
   // The upper half of the sheet is the off side, the lower half the near side.
-  float along=(at.x+.40)/1.0,down=abs(at.y)/.7;
-  vec3 paint=texture2D(art,at.y<0.?vec2(along,1.-.5*down):vec2(1.-along,.5-.5*down)).rgb;
+  float along=(at.x+.40)/1.0,down=clamp(abs(at.y)/.7,.03,.97);
+  vec3 paint=mix(texture2D(art,vec2(1.-along,.5-.5*down)).rgb,texture2D(art,vec2(along,1.-.5*down)).rgb,step(at.y,0.));
   float bind_=smoothstep(.0145,.0135,edge);
-  float q=puff(at);float line_=smoothstep(.055,.0,q)*(1.-bind_);
-  diffuseColor.rgb=mix(paint,binding,bind_)*(1.+.28*(tw.b-.5))*(1.-.34*line_);
- `,'',`
-  vec2 dq=vec2(puff(at+vec2(.0016,0.))-puff(at-vec2(.0016,0.)),puff(at+vec2(0.,.0016))-puff(at-vec2(0.,.0016)))*1.15*smoothstep(.0135,.02,trim.r*.1)*exp(-puff(at)*3.2);
-  normal=bend(normal,-vViewPosition,at,(tw.xy*2.-1.)*.5-dq*1.3);
- `)
+  // The thread lies in the seams, and a row of it holds the tape.
+  float q=puff(at),w_=max(fwidth(q),1e-4),line_=smoothstep(.10,.0,q)*(1.-bind_)*smoothstep(.0145,.020,edge),row_=smoothstep(.016+w_,.004,q)*min(1.,.030/w_)*(1.-bind_)*smoothstep(.0150,.0165,edge);
+  float dash_=smoothstep(.42,.30,abs(fract((abs(fract((at.x+at.y)/.052)-.5)>abs(fract((at.x-at.y)/.052)-.5)?at.x-at.y:at.x+at.y)/.0062)-.5)),far_=smoothstep(.0008,.0022,px_);
+  float tape_=smoothstep(.0006+px_,.0001,abs(edge-.0122))*min(1.,.0009/px_);
+  diffuseColor.rgb=mix(paint,binding,bind_)*(1.+.34*(tw.b-.5))*(1.-.42*line_*line_)*(1.-.35*row_*(1.-mix(dash_,.5,far_)));diffuseColor.rgb*=1.-.28*tape_;
+  // A cloth that has been under a saddle: the lower rim holds a little dust.
+  float dust_=smoothstep(.40,.60,abs(at.y))*qn(at*90.)*qn(at*14.+3.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.33,.28,.215),.16*dust_);
+ `,'roughnessFactor-=.16*bind_;',`
+  float e_=trim.r*.1,g_=max(.0008,.7*length(fwidth(at)));vec2 ge_=vec2(dFdx(e_),dFdy(e_)),ax_=dFdx(at),ay_=dFdy(at);float det_=ax_.x*ay_.y-ax_.y*ay_.x;
+  vec2 rise_=abs(det_)>1e-14?vec2(ay_.y*ge_.x-ax_.y*ge_.y,ax_.x*ge_.y-ay_.x*ge_.x)/det_:vec2(0.);rise_/=max(1.,length(rise_));
+  vec2 slope_=vec2(stuffed(at+vec2(g_,0.),e_+rise_.x*g_)-stuffed(at-vec2(g_,0.),e_-rise_.x*g_),stuffed(at+vec2(0.,g_),e_+rise_.y*g_)-stuffed(at-vec2(0.,g_),e_-rise_.y*g_))/(2.*g_);
+  normal=bend(normal,-vViewPosition,at,(tw.xy*2.-1.)*.42-clamp(slope_*.85,-1.,1.));
+ `,`
+  float shut_=.55*exp(-puff(at)*9.)*step(.0145,trim.r*.1);reflectedLight.indirectDiffuse*=1.-shut_;reflectedLight.indirectSpecular*=1.-shut_;reflectedLight.directDiffuse*=1.-.4*shut_;`)
 }
 function twisted(tone:T.Color,second:T.Color){
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.62})

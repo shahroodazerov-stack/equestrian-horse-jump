@@ -19,6 +19,8 @@ const chapters=(at:number,title:string)=>`<nav class="chapters tabs" style="--le
 export type Sheet={
  // town: the name of a place on the ground. list: lines at the left. leaf: a table or a horse.
  kind:string,picture:string,title:string
+ // The player's own picture of that place, if there is one: see taken.ts.
+ own?:string
  // The page in the first line, or none: then the title stands alone.
  tab?:number,purse?:Num[]
  // A line under the title, and tabs of the page itself.
@@ -32,7 +34,7 @@ export type Sheet={
  hint?:string}
 export function sheet(q:Sheet){
  const town=q.kind.startsWith('town'),x=horseAt(q.picture)
- ui.innerHTML=`<div class="cover stage panel campaign ${q.kind}">${q.door??(town?`<img class="ground" alt="" style="--hx:${x};--ox:${x<.5?0:60}%" src="./venues/${q.picture}.webp">`:groundOf(q.picture,q.reach??0))}<header>${q.tab===undefined?`<h1 style="--len:${Math.max(8,q.title.length)}">${q.title}</h1>`:chapters(q.tab,q.title)}${q.purse?.length?`<dl class="account">${q.purse.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`:''}</header>${q.under??''}<div class="body">${q.body}</div>
+ ui.innerHTML=`<div class="cover stage panel campaign ${q.kind}">${q.door??(town?`<img class="ground" alt="" style="--hx:${x};--ox:${x<.5?0:60}%" src="./venues/${q.picture}.webp">`:groundOf(q.picture,q.reach??0,q.own))}<header>${q.tab===undefined?`<h1 style="--len:${Math.max(8,q.title.length)}">${q.title}</h1>`:chapters(q.tab,q.title)}${q.purse?.length?`<dl class="account">${q.purse.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`:''}</header>${q.under??''}<div class="body">${q.body}</div>
  <footer class="bar"><div class="actions">${q.actions}</div><div class="legend"><span>${legend.more}</span>${q.hint?`<div class="how"><kbd>←</kbd><kbd>→</kbd>${q.hint}</div>`:''}<button class="crumb" data-act="back"><i>${legend.back}</i>${q.back}</button></div></footer></div>`
  announce(q.title)
 }

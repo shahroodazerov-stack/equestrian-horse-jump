@@ -16,9 +16,11 @@ import {St} from '../../content/ride-events'
 // They clap twice before the finish: when the first combination of a round stays
 // up, and after the last fence of a clear one, where the hush before it breaks.
 // And once more when a rider who fell sits up again: that is relief, and no cheering.
+// From the middle of a clear round on they answer every fence that stays up, each time a
+// little louder: a breath let out, a few voices, half a cheer. Then they hold it again.
 // `force` of a cheer is .5 for the first, 1 for the second and 0 for the last. `few` are the
 // people nearest to him, on his left (-1) or right (1).
-export type Answer={tick:number,kind:'gasp'|'groan'|'ooh'|'cheer',size:number,force:number,again:boolean,few?:number}
+export type Answer={tick:number,kind:'gasp'|'groan'|'ooh'|'cheer'|'stir',size:number,force:number,again:boolean,few?:number}
 // How full a place sounds, 1 for a stadium or a hall and near 0 for a field.
 // From the four sides of the ring as the venue describes them. A hall has none
 // of its own: it is closed all round. Rounds outside the tour are ridden in Athens.
@@ -94,6 +96,11 @@ export class Answers{
     if((big||treble||risky||fine)&&!this.wait&&m.tick-this.last>420){
      this.last=m.tick
      this.wait={tick:m.tick+32+late%26,kind:'ooh',size,force:risky?1:big?.75:.6,again:false}
+    }
+    // Not between the parts of a combination: the next one is a stride away.
+    else if(!m.faults&&!s[28]&&(j.parts<2||j.part===j.parts)&&!this.wait&&m.tick-this.last>150){
+     const done=c.g.reduce((n,q,k)=>n+(q.k&&!q.alt&&k<=m.gate?1:0),0)/Math.max(1,c.g.reduce((n,q)=>n+(q.k&&!q.alt?1:0),0))
+     if(c.mode!==2&&done>.42&&done<1){this.last=m.tick;this.wait={tick:m.tick+30+late%14,kind:'stir',size,force:Math.min(1,(done-.42)/.5),again:false}}
     }
    }
    else if(m.kind==='out'||m.kind==='finish')over=true

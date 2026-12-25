@@ -5,7 +5,7 @@ import * as K from '../../web/career'
 import {coreAt} from '../../tools/career/saddle'
 import {play,type Level,type On} from '../../tools/career/play'
 import {classes,standings} from '../../web/contest'
-import {against,lastOf,reach,type Last} from '../../web/career/watch/last'
+import {against,lastsOf,reach,type Last} from '../../web/career/watch/last'
 import {busy,drop,prepare,ready,rest,seen,splits,waiting} from '../../web/career/watch/watch'
 import {gatesOf} from '../../web/interface/splits'
 import {Strides,meant} from '../../web/career/watch/stretch'
@@ -14,13 +14,13 @@ const nothing=()=>{}
 // `started` is the hour on the wall at which the career was founded.
 const whole=(level:Level,seed:number,seasons:number,on:On={})=>JSON.stringify(play({level,seed,seasons,on}).career,(k,v)=>k==='started'?0:v)
 type Case={before:K.Career,after:K.Career,q:Last}
-const found:Case[]=[];let rounds=0,passed=0,led=0
+const found:Case[]=[];let rounds=0,passed=0,led=0,behind=0
 // A career in which everybody is asked at every gate and after every round ends as the
 // same career without a question.
 const nosy=whole('strong',7,3,(()=>{
  let q:Last|undefined,before='',ran=false
  return {
-  gate(at,t){prepare(at.career,nothing,coreAt);ready(at.career);q=lastOf(at.career,t);ran=!!q;if(!q)return
+  gate(at,t){prepare(at.career,nothing,coreAt);ready(at.career);const all_=lastsOf(at.career,t);assert.ok(all_.length<3);q=all_[0];ran=!!q;if(!q)return
    before=JSON.stringify(at.career);rounds++
    assert.ok(t.stage>0,'Only when a time has been set');assert.equal(against(at.career,q),undefined,'Nothing is known before the round')
    const y=at.career.state!,all=K.order(y,t.cls,y.visit!.live!,t.stage),me=all.findIndex(r=>!r.id)
@@ -30,9 +30,12 @@ const nosy=whole('strong',7,3,(()=>{
    assert.notEqual(mine,undefined)
    if(mine){
     const got=mine.his+his.row.r[q.stage][0],wins=his.place<place
-    // Whoever is not passed by him is passed by nobody.
-    assert.equal(place>1,wins);assert.equal(his.place>0,true)
-    assert.ok(wins||his.row.r[q.stage][1]-mine.time<=reach)
+    const ahead=board.filter(b=>b.place&&b.place<place),lead=!ahead.some(b=>q!.gone.includes(b.row.id))
+    // For whoever leads: if he does not pass you, nobody does. And nothing is shown to
+    // anybody else that was decided long before.
+    if(lead)assert.equal(place>1,wins);else{behind++;assert.ok(place<=8&&Math.abs(got-mine.faults)<=4)}
+    assert.equal(his.place>0,true)
+    assert.ok(wins||his.row.r[q.stage][1]-mine.time<=(lead?reach:3))
     const line=meant({faults:got,time:his.row.r[q.stage][1]},mine);assert.equal(/ahead of you/.test(line),wins,line)
     led++;if(wins)passed++;found.push({before:JSON.parse(before),after:structuredClone(at.career),q})
    }
@@ -40,7 +43,7 @@ const nosy=whole('strong',7,3,(()=>{
  }})())
 drop()
 assert.ok(nosy===whole('strong',7,3),'Nothing about the results changes by it')
-assert.ok(rounds>5&&led>3,`${led} of ${rounds}`);assert.ok(passed>0&&passed<led,`${passed} of ${led} pass you`)
+assert.ok(rounds>5&&led>3,`${led} of ${rounds}`);assert.ok(passed>0&&passed<led,`${passed} of ${led} pass you`);assert.ok(behind>0&&behind<led,`${behind} of ${led} without the lead`)
 
 // The whole way of one of them: looked for before the start, held back after the round,
 // and gone once he has been seen.
@@ -72,4 +75,4 @@ assert.ok(rounds>5&&led>3,`${led} of ${rounds}`);assert.ok(passed>0&&passed<led,
  s.hear({type:3,index:0,limb:0} as never);assert.equal(s.text,'')
  line(0,1,5);assert.equal(s.text,'5 strides from 7 to 8A');line(1,2,2);assert.equal(s.text,'5 strides from 7 to 8A');line(2,3,17);assert.equal(s.text,'5 strides from 7 to 8A')
 }
-console.log(`Last: ${rounds} later rounds with somebody still to go, ${led} shown, ${passed} of them pass you.`)
+console.log(`Last: ${rounds} later rounds with somebody still to go, ${led} shown, ${passed} of them pass you, ${behind} for a place and not for the lead.`)

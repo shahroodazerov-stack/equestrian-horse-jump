@@ -11,7 +11,7 @@ def keys(rows):
     r=np.array(sorted(rows),float);p=PchipInterpolator(r[:,0],r[:,1]);return lambda x:p(np.clip(x,r[0,0],r[-1,0]))
 def flow(o,round_=()):
     """A closed outline drawn through its corners as a hand would draw it."""
-    o=np.asarray(o,float);return spline(np.c_[o,0*o[:,:1]],step=.003,closed=True)[:,:2]
+    o=np.asarray(o,float);return spline(np.c_[o,0*o[:,:1]],step=.003,closed=True,once=True)[:,:2]
 def even(o,step=None,n=None,closed=True,soft=0.):
     """The outline with its points at equal distances."""
     o=np.asarray(o,float);q=np.vstack([o,o[:1]]) if closed else o;L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))];n=n or max(8,int(round(L[-1]/step)));u=np.linspace(0,L[-1],n,endpoint=not closed)

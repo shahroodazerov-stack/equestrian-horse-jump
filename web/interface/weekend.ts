@@ -5,7 +5,7 @@
 // who have not started yet are never in it.
 import {places,showOf,type Show} from '../../content/season-plan'
 import * as K from '../career'
-import {classes,courseOf,stageName,standings,through,type Class,type Row} from '../contest'
+import {classes,courseOf,stageName,standings,through,type Class,type Row,toTheTime} from '../contest'
 import type {Career,Done,Live,State} from '../career'
 
 export type Pair={id:number,name:string,team:string,horse:string,rank?:number,me?:true}
@@ -69,6 +69,8 @@ function needsOf(c:Career,k:Class,l:Live,rows:readonly Row[]):Need[]{
   // Where everybody comes back there is nothing to need.
   if(q&&(q.faults<12||q.time!==undefined))list.push({what:'through',...q,so:others.filter(o=>o.r[stage]&&through(k,others,stage,o.id)).length})
  }
+ // Nearest to the time leads: no faster time would do, so none is named.
+ if(others.some(toTheTime)&&(k.kind==='ride'||k.kind==='combined'))return list
  // The lead counts among those who have ridden this round.
  const gone=others.filter(q=>q.r[stage]),clear=k.kind==='grandprix'||k.kind==='jumpoff'||k.kind==='bars'
  if(gone.length&&!(clear&&!stage)&&k.kind!=='nations'&&k.kind!=='bars'){

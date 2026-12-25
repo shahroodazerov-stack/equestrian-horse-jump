@@ -4,7 +4,10 @@
 import {strict as assert} from 'node:assert'
 import {readFileSync} from 'node:fs'
 import {neutral} from '../../content/horse'
-import {formerly,stops,visit} from '../../content/circuit'
+import {coursesAt,formerly,stops,visit} from '../../content/circuit'
+import {traitsOf} from '../../content/horses'
+import {packAssists,presets} from '../../content/ride-events'
+import {Rider,skills} from '../../tools/riding/players'
 import {Run} from '../../web/run'
 import {free} from '../../web/show/ground'
 import {RideOut,seconds,tripod} from '../../web/show/way-out'
@@ -13,7 +16,7 @@ import {plant} from './planted'
 import {empty} from '../../web/sim'
 
 let rides=0,seen=0,tight=99,slow=0
-const one=(run:Run,name:string)=>{
+const one=(run:Run,name:string,near=6)=>{
  while(run.replaying&&!run.finished&&run.s[0]<run.rec.ticks)run.step(empty())
  if(run.s[29]!==1)return
  plant(run.course)
@@ -23,7 +26,7 @@ const one=(run:Run,name:string)=>{
   out.tick(e=>{if(e.type===1)feet.push(e.tick);else told.push(e.type)})
   assert.equal(run.s[29],1,`${name}: not finished any more`);assert.equal(run.s[26],time);assert.equal(run.s[27],kept.result.score)
   tight=Math.min(tight,free(run.course,run.s[1],run.s[2]))
-  if(eye&&out.at>2.3)assert.ok(Math.hypot(run.s[1]-eye.at[0],run.s[2]+eye.at[2])>6,`${name}: he runs into the camera`)
+  if(eye&&out.at>2.3)assert.ok(Math.hypot(run.s[1]-eye.at[0],run.s[2]+eye.at[2])>near,`${name}: he runs into the camera`)
   assert.ok(Math.abs(run.s[1])<43.9&&Math.abs(run.s[2])<58.9,`${name}: against the boards at ${out.at.toFixed(1)} s`)
  }
  assert.ok(!told.some(t=>[3,5,6,7,8,14,15,16].includes(t)),`${name}: ${told} after the finish`)
@@ -41,5 +44,17 @@ for(const [site,k] of [[1,0],[5,1],[9,2],[20,1],[27,2],[30,0]]){
  run.finish(run.finished?0:6);one(run,`${c.name}, 23`);newer+=rides-was
 }
 assert.ok(newer>=4,`only ${newer} rides of revision 23 got home`)
+// On version 26 with the aids of Club and of Expert, where nobody but the rider brings a horse back
+// to a trot: he walks at the end there as well, and does not trot on.
+// He leaves his bend by up to two metres on this riding and comes nearer to the lens than it was
+// planned. In the small ring of St. Gallen (16) that takes him onto the boards. Open, and older
+// than this test.
+const now=new WebAssembly.Module(readFileSync(new URL('../../public/ride26.wasm',import.meta.url)));let own=0
+for(const [site,help] of [[1,'club'],[5,'expert'],[8,'club'],[12,'expert'],[20,'club']] as const){
+ const c=visit(coursesAt(site)[2],site,0,stops[site].sand),run=new Run(now,c,0,packAssists(presets[help],26),0,0,undefined,{version:26,mount:{...neutral,...traitsOf(0)}}),man=new Rider(c,skills[help==='club'?'good':'near'],'2'),was=rides
+ while(!run.finished&&run.s[0]<120*c.limit*1.8)run.step(man.ride(run.s))
+ run.finish(run.finished?0:6);one(run,`${c.name}, 26, ${help}`,5);own+=rides-was
+}
+assert.ok(own>=3,`only ${own} rides of version 26 got home`)
 // He and the knees of his rider are .9 m wide.
 assert.ok(rides>=60&&tight>.8,`${tight.toFixed(2)} m from something`);assert.ok(seen/rides>.95,`${rides-seen} rides without a camera`);console.log('ride out ok,',rides,'rides, nearest fence',tight.toFixed(1),'m, walks at',(slow/rides).toFixed(1),'m/s,',seen,'with a camera on the ground')

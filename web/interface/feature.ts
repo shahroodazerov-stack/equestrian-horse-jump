@@ -2,6 +2,7 @@
 import {onRide} from '../app/ride/listen'
 import './aids-page'
 import './tack-page'
+import './duel-page'
 import './fence-again-page'
 import './lesson-page'
 import './weekend-page'
