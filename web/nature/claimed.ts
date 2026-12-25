@@ -18,7 +18,7 @@ function rings(c:Course){
  return out
 }
 export function claimed(c:Course,x:number,v:number){
- if(!c.land||!roomsOf(c).some(o=>o.place))return false
+ if(!c.land||!roomsOf(c).some(o=>o.place||o.creek))return false
  if(rings(c).some(o=>Math.abs(o.x-x)<o.r&&Math.hypot(o.x-x,o.v-v)<o.r))return true
  const r=relief(c);return !!r&&inStream(r,x,v,1)
 }
