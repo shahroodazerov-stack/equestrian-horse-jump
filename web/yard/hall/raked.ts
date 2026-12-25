@@ -48,7 +48,7 @@ export function raked(sc:T.Object3D){
     // Between two backs it is dark, because no lamp reaches down there, and the back has dried.
     float deep_=mix(1.,mix(.80,1.15,teeth_(q_)),near_*lay_),print_=hoof_(q_)*see_;
     diffuseColor.rgb*=mix(1.34,.66,wet_)*(1.+.10*side_*lay_*(1.-near_*.6))*deep_*(1.+24.*clamp(print_,-.021,.012));
-    ${physical?'roughnessFactor=mix(roughnessFactor,roughnessFactor*.70,wet_);':''}
+    ${physical?'roughnessFactor=mix(max(roughnessFactor,.86),.80,wet_);':''}
    }
    ${light}`)
  }
