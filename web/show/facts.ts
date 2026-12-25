@@ -98,6 +98,9 @@ export type Facts={
  // The end of the round. `downAt` names every fence that fell, `root` is the
  // reason when all of them fell for the same one, `roots` how many reasons.
  downAt?:string,root?:Why,roots?:number,hinds?:boolean
+ // Who rode beside him against the clock, and seconds in front of that one or behind. `cheap`:
+ // the seconds of the one rail were all that was missing.
+ mate?:string,mateUp?:number,mateDown?:number,tie?:boolean,cheap?:boolean
  time?:number,over?:number,under?:number,place?:number,leads?:boolean,leadBy?:number,offBy?:number,tied?:boolean,onlyLast?:boolean,onlyRail?:boolean,through?:boolean,retired?:boolean,allClear?:boolean
 }
 export type Key=keyof Facts

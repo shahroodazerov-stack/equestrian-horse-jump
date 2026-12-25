@@ -21,6 +21,7 @@ import {ovation,burst,wave,stir,together,relief,verdict,Ovation,type Farewell} f
 import {together as wellJumped} from './sound/ear'
 import {touches,rest,other,type Touch} from './sound/touch'
 import {placeOf,sitsUp} from './sound/place'
+import type {Lungs} from './sound/lungs'
 import {St} from '../content/ride-events'
 export type {Farewell}
 type Bus='ground'|'horse'|'space'|'bell'|'cue'
@@ -75,6 +76,8 @@ export type Heard={at:number,sound:string,bus:Bus,db:number,pan:number,rate:numb
 export class ArenaAudio{
  a?:AudioContext;fx?:GainNode;music?:GainNode;amb?:GainNode;noise?:AudioBuffer;beat=-1;barBeat=-1;next=0;cue=-1
  impacts=new Impacts()
+ // The voice of the horse that is ridden now, for every breath that does not say whose it is.
+ whose:()=>Lungs|undefined=()=>undefined
  private bank?:ReturnType<typeof fieldAudio>
  async loadField(url='./sound/stride.wav'){
   const response=await fetch(url)
@@ -259,7 +262,7 @@ export class ArenaAudio{
  }
  // A hit in recorded takes if they are there, otherwise as it is computed.
  private parts(a:BaseAudioContext,h:Hit):Part[]{
-  const found=layers(h,this.takes).flatMap(l=>this.part(h,l)),late=h.limb<0?0:h.late??0
+  const found=layers(h.kind==='breath'&&!h.lungs?{...h,lungs:this.whose()}:h,this.takes).flatMap(l=>this.part(h,l)),late=h.limb<0?0:h.late??0
   return found.length?late?found.map(p=>({...p,after:p.after+late})):found:[{h,buffer:this.buffer(a,h),after:late,name:h.kind+' '+h.sample,db:20*Math.log10(h.level)}]
  }
  private sound(a:BaseAudioContext,parts:Part[],at:number,dest:AudioNode,bus:Bus){

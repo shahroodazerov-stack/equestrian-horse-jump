@@ -56,6 +56,11 @@ export class Answers{
  private groan=-Infinity
  private down=0
  clear(){this.list.length=this.down=0;this.wait=this.reader=undefined;this.last=this.groan=-Infinity}
+ // Who is in front of the two has changed, see race.ts. A rail that they groan at comes first.
+ race(x:Pick<Answer,'kind'|'force'>,c:Course,tick:number){
+  const w=this.wait,size=people(c);if(!size||w&&(w.kind==='groan'||w.kind==='cheer'&&w.force>=x.force))return
+  this.last=tick;this.wait={tick:Math.max(tick+20,w?.tick??0),size,again:false,...x}
+ }
  event(e:RideEvent,c:Course,s:Float32Array){
   // No line and no fence, no ride: a sound on its own, as in the tests of the bell.
   if(!c.g.length||!people(c))return

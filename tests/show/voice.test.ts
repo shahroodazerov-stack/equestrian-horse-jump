@@ -7,6 +7,7 @@ import {comment,seconds,type Said,type Voice} from '../../web/show/commentary'
 import {fromSingle} from '../../web/show/from-single'
 import {field} from '../../web/show'
 import {en} from '../../web/show/lines/en'
+import {say as say_} from '../../web/show/lines/en/words'
 import {read} from '../../web/show/moments'
 import {keyOf,Shelf} from '../../web/show/voice/shelf'
 import {Speaker} from '../../web/show/voice/speaker'
@@ -24,6 +25,8 @@ if(existsSync(list)){
  const shelf=new Shelf();shelf.fill(x)
  const known=en.lines.flatMap(l=>l.text.split(' | ').map((t,i)=>[i%2?l.voice==='caller'?'expert':'caller':l.voice,t] as const)).filter(([,t])=>!t.includes('{')),have=known.filter(([v,t])=>shelf.find(v,[t])).length
  console.log('of',known.length,'sentences without a slot',have,'are recorded')
+ // By how much somebody won: a result that has no recording is a result that nobody hears.
+ for(let i=0;i<=300;i++)for(const key of ['up','leadBy'])for(const e of [',','.']){const t=say_(key,i/10,'gap',true,{}).replace(/^one seconds/i,'One second');assert.ok(shelf.find('caller',[t[0].toUpperCase()+t.slice(1)+e]),t+e+' is not recorded')}
 }
 // A desk with a clock and nothing else.
 const node=()=>{const n:any={gain:{value:1,setTargetAtTime:(v:number)=>{n.faded=v},cancelScheduledValues(){},setValueAtTime(){}},connect:(x:any)=>x,disconnect(){},start(){n.on=true},stop(){n.on=false}};return n}

@@ -11,6 +11,7 @@ import {Impacts,RideClock,type Hit} from '../../impacts'
 import {shows} from '../../nature/run-of'
 import type {Run} from '../../run'
 import {empty,type RideEvent} from '../../sim'
+import {lungsOf,type Lungs} from '../../sound/lungs'
 import {from} from '../../sound/yard'
 import type {Ride} from '../../vault'
 import {free} from '../ground'
@@ -35,10 +36,12 @@ export class Visitor extends Ghost{
  // Ticks that the guest is behind the clock, and what of it is made good in this one.
  private behind=0;private more=0;private since=0;private slip=[0,0,0]
  private out?:RideOut;private pose?:Float32Array
+ // Beside your own horse goes another one, and one hears that too.
+ private lungs:Lungs
  // Called when a pole has come down under the guest.
  fell=()=>{}
  constructor(core:WebAssembly.Module,record:Ride,private course:Course){
-  super(core,record,true)
+  super(core,record,true);this.lungs=lungsOf(record.horse+3,record.c.id)
   const {run,first}=this,s=run.s,at=round(this.start),step=()=>run.step(empty())
   while(s[0]<at&&!run.finished)step()
   for(let i=0;i<2*stride&&!run.finished;i++){first.push({gait:s[6],phase:s[7],x:s[1],y:s[2]});step()}
@@ -105,7 +108,7 @@ export class Visitor extends Ghost{
   const {d,pan}=from(you,p[1],-p[2]),near:Hit[]=[]
   for(const h of list){
    const wood=h.kind==='pole'||h.kind==='wood'||h.kind==='cup',own=busOf(h.kind)==='horse';if(own&&d>12)continue
-   near.push({...h,pan,level:h.level*(wood?.9*min(1,15/d):.55*min(1,4.5/d)*(own?1-d/12:1)),cut:min(h.cut??2e4,max(1800,11000-190*d))})
+   near.push({...h,...(own?{lungs:this.lungs}:{}),pan,level:h.level*(wood?.9*min(1,15/d):.55*min(1,4.5/d)*(own?1-d/12:1)),cut:min(h.cut??2e4,max(1800,11000-190*d))})
   }
   if(near.length)audio.schedule(near,()=>this.when.times(near,tick,a.currentTime))
   list.length=0

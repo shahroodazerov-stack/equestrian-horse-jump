@@ -36,6 +36,8 @@ export class Nature{
  // The breath of the burner that is to be heard now, and the time at which its recording ends.
  private flame?:{node:AudioBufferSourceNode,gain:GainNode,ends:number}
  private breaths=0
+ // How many rides have begun.
+ private turn=0
  constructor(private a:AudioContext,private out:AudioNode,private packs:Packs,private told?:(c:Call,at:number)=>void,private room?:AudioNode){}
  // As often as the picture is drawn, with the state of the ride.
  ride(s:Float32Array,c:Course){
@@ -44,12 +46,12 @@ export class Nature{
   if(tick!==this.tick){if(tick<this.tick)this.held=0;this.tick=tick;this.moved=now}else if(now-this.moved>.1&&now-this.asked<.4)this.held+=now-this.asked
   this.asked=now;const t=tick/120+this.held
   // Another ride or a jump in time: the birds begin again where the ride is.
-  if(this.course!==c||Math.abs(t-now-this.base)>.6){if(this.course!==c)this.clear();else this.hush(.1);this.course=c;this.base=t-now;this.next=v?Math.floor(t/v.every):0;this.work=Math.floor(t/beat);this.given=t;if(tick<600)this.greet(c,now)}
+  if(this.course!==c||Math.abs(t-now-this.base)>.6){if(this.course!==c)this.clear();else this.hush(.1);this.course=c;this.base=t-now;this.next=v?Math.floor(t/v.every):0;this.work=Math.floor(t/beat);this.given=t;if(tick<600){this.turn++;this.greet(c,now)}}
   const w=weatherAt(conditionsOf(c),tick/120,this.now),on=new Set<Bed>()
   for(const l of [...bedsOf(c,s,w),...aroundOf(c,.5*covered(s,w),w.rain)]){on.add(l.bed);this.hold(l.bed,l.db,l.pan,now)}
   const big=c.land&&this.sight?.();if(big)this.look(c.land!,big,s,t,now,on);else{this.began=undefined;if(this.flame)this.burn(c.land??'',{level:0,at:{x:0,y:0,z:0}},s,now)}
   for(const [bed,l] of this.loops)if(!on.has(bed)){this.loops.delete(bed);this.end(l,1.2)}
-  if(t+.4>this.given){for(const b of eventsOf(c,this.given,t+.4))if(!holds(s,c))this.call(b,now+Math.max(0,b.at-t),false);this.given=t+.4}
+  if(t+.4>this.given){for(const b of eventsOf(c,this.given,t+.4,this.turn))if(!holds(s,c))this.call(b,now+Math.max(0,b.at-t),false);this.given=t+.4}
   if(v)for(;;this.next++){
    const b=callOf(c,v,this.next,w.rain);if(this.next*v.every>t+.4||b&&b.at>t+.4)break
    if(b&&b.at>=t)this.call(b,now+b.at-t,!!c.land||home)

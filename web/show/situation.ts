@@ -36,6 +36,8 @@ export type Situation={
  // The board is a list of names and times, as on the short course against the clock. Everybody
  // on it is clear, so nobody counts them.
  timed?:boolean
+ // Who rides beside him there, and that one's time. A rail costs seconds in it and no faults.
+ beside?:{name:string,time:number}
  // The clear round that brought this pair back for the jump-off.
  first?:{time:number,limit:number}
 }
