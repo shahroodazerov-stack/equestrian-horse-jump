@@ -72,11 +72,20 @@ export class Bed{
  private horse=0
  private t=0
  private base=0
+ // Seconds in which the clock of the ride stood still and people went on talking.
+ private held=0
+ private tick=-1
+ private moved=0
+ private asked=0
  constructor(private a:AudioContext,private out:AudioNode,private packs:Packs){this.nodes=new Sounding(a)}
  // Call as often as the picture is drawn, with the state of the ride.
  ride(s:Float32Array,c:Course,share=1,mood=talk(s,c)){
   if(!this.packs.count('open'))return
-  const now=this.a.currentTime,t=s[0]/120
+  const now=this.a.currentTime,tick=s[0]
+  // While somebody rides in, his clock has not begun yet. Three pictures at the same tick
+  // are only a fast screen.
+  if(tick!==this.tick){if(tick<this.tick)this.held=0;this.tick=tick;this.moved=now}else if(now-this.moved>.1&&now-this.asked<.4)this.held+=now-this.asked
+  this.asked=now;const t=tick/120+this.held
   // Another ride, a jump in time, or a machine that cannot keep up: begin again
   // where the ride is.
   if(this.course&&(this.course!==c||Math.abs(t-now-this.base)>.6))this.clear(.1)

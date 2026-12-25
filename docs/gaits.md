@@ -14,21 +14,41 @@ Letters in brackets are the [sources](#sources). A real range is the mean minus 
 
 | | Before | Now | Real | Verdict |
 | --- | --- | --- | --- | --- |
-| Trunk tilts | 5.0° | 9.1° | 7 to 9° [A] | right, at the lively end |
+| Trunk tilts | 5.0° | 7.9° | 7 to 9° [A] | right |
 | Trunk is highest in front at | 0.43 of the stride | 0.10 | over the first hind foot [M], 0.1 to 0.2 | right. It rocked against the legs |
-| Pelvis tilts | 2.2° | 14.7° | 15 to 16° [G] | right |
-| Neck against trunk | about 22° | 8.0° | 8 to 16° [A] | right, at the quiet end. The neck pumped |
-| Neck tilts | 23.1° | 11.7° | 5 to 11° [A] | 0.7° too much |
-| Head tilts | 6.4° | 7.5° | 6 to 14° [A] | right |
-| Poll up and down | 9.9 cm | 26.4 cm | 18 to 28 cm [A] | right |
-| Withers up and down | 13.7 cm | 14.6 cm | 13 to 23 cm [A] | right |
-| Croup up and down | 18.1 cm | 20.9 cm | 16 to 24 cm [A] | right |
+| Pelvis tilts | 2.2° | 13.5° | 15 to 16° [G] | 1.5° short |
+| Neck against trunk | about 22° | 6.9° | 8 to 16° [A] | 1° too quiet, for what a round adds to it. The neck pumped |
+| Neck tilts | 23.1° | 10.7° | 5 to 11° [A] | right |
+| Head tilts | 6.4° | 6.9° | 6 to 14° [A] | right |
+| Poll up and down | 9.9 cm | 23.9 cm | 18 to 28 cm [A] | right |
+| Withers up and down | 13.7 cm | 15.6 cm | 13 to 23 cm [A] | right |
+| Croup up and down | 18.1 cm | 18.9 cm | 16 to 24 cm [A] | right |
 | Knee folds by | 62° | 80° | 80 to 96° [F] | right |
 | Sole of the swinging forefoot | 19 cm up | 32 cm up | about 31 cm [M] | right |
 | Each foot stands | 29 % | 39 %, was 29 | 38 to 43 % [B E, between two speeds] | right |
 | Stride | 0.60 s | 0.60 s | 0.55 to 0.61 s [B E] | right |
 | Order of the feet | 0, 0.23 and 0.23, 0.47 | same | 0, a pair, one | right |
 | Slip of the hoof | 6.5 mm | 6.5 mm | our own rule: below 10 mm | right |
+
+### Canter in a round that is really ridden
+
+The table above is a horse by himself on a straight line. In a round the wave of his mood, of the hand, of the weight and of the turn lie on top of that one, and nobody had looked at the sum. 25 December 2026, version 26, a good rider: ring 1, seed 1 | ring 2, seed 2 on the horse with the busiest neck. The middle stride out of 41 and 37 between the fences; what a turn adds from the beginning to the end of a stride is taken out.
+
+| In one stride | Before | Now | Real | Verdict |
+| --- | --- | --- | --- | --- |
+| Hips roll | 16.2°, 15.3° | 9.3°, 8.9° | 7 to 9.5° [G] | right. He waddled |
+| Hips turn | 11.7°, 11.9° | 4.8°, 5.4° | 5.2 to 7.2° [G] | right |
+| Hips against the saddle | 14.0°, 12.5° | 4.4°, 4.5° | – | |
+| Trunk tilts | 10.6°, 10.8° | 8.8°, 9.2° | 7 to 9° [A] | right |
+| Neck tilts | 12.0°, 14.6° | 10.2°, 11.3° | 5 to 11° [A] | right |
+| Poll up and down | 29.0, 30.1 cm | 25.6, 26.2 cm | 18 to 28 cm [A] | right |
+| Withers up and down | 19.3, 12.8 cm | 18.7, 12.3 cm | 13 to 23 cm [A] | right |
+| Nose in front of the plumb line | 4.6°, 5.3° | 14.6°, 15.2° | 11 to 38° in photographs of show jumpers | right |
+
+- **What added up.** A horse in flow rolled his hips by 13° on top of the wave of the stride and always to the same side, whatever lead he was on. Now it is 1°, and it shows in his neck, his ears, his tail and his spring.
+- **The neck pumped.** A rider who brings him back on every second stride, and most do that in a turn, had the neck go up by 13° and down by 10. It now stands where the hands are over two strides (`bows` in `web/horse/gait-change.ts`). The jaw and the ears still answer at once.
+- **Only from riding 25 on**, where the hand, the leg and the weight have a share in it. Rides from before look as they did.
+- `tools/gait/body.ts` measures it, `tools/gait/flat.ts` is a ride with every gait and no fence, `tests/gait/stride.test.ts` watches it.
 
 ### Fast canter at 7 m/s and gallop at 9.5 m/s
 
@@ -87,8 +107,8 @@ What the player looks at for most of a ride. "Before" is the build of 23 Decembe
 | **back bends sideways** | – | 3.7° | 7.6° | 6.0 to 8.6° [G N] | right |
 | place under the saddle rolls | 0.4° | 0.4° | 4.3° | 3.1 to 5.8° [T] | right |
 | loin moves against the croup | – | 28 mm | 25 mm | 20 to 24 mm [O] | right |
-| **Canter** pelvis rolls | 5.7° | 7.7° | 9.6° | 7.0 to 9.5° [G] | right |
-| pelvis turns | 5.5° | 8.1° | 7.8° | 5.2 to 7.2° [G] | a little much |
+| **Canter** pelvis rolls | 5.7° | 7.7° | 8.5° | 7.0 to 9.5° [G] | right |
+| pelvis turns | 5.5° | 8.1° | 6.5° | 5.2 to 7.2° [G] | right |
 | **back bends sideways** | – | 2.5° | 8.8° | 8.0 to 10.6° [G] | right |
 | place under the saddle rolls | 1.2° | 1.2° | 7.0° | at most 7.8° [U] | right |
 | body swings about its middle | – | 4.3° | 6.0° | 5.5 to 8.0° [G] | right |

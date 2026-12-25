@@ -26,7 +26,7 @@ import {presets} from '../../web/view/presets'
 // tall: the Grand Prix of this arena with its highest fence that many centimetres high, in place of the
 // schooling round. off=[n, seconds] begins so long before or after the n-th take-off of the ride.
 // side=[ahead,up,side,ahead,up,side,opening] is a lens that goes along beside the horse, from and to.
-export type Reel={site:number,cam:number,from?:number,near?:number[],n?:number,every?:number,step?:number,lead?:number,cols?:number,wide?:number,mount?:number,calm?:boolean,weather?:number[],evening?:boolean,night?:boolean,dist?:number,fov?:number,shake?:number,low?:boolean,note?:string,open?:number,rider?:keyof typeof skills,tall?:number,off?:number[],side?:number[],act?:Moment}
+export type Reel={site:number,cam:number,from?:number,near?:number[],n?:number,every?:number,step?:number,lead?:number,cols?:number,wide?:number,mount?:number,calm?:boolean,weather?:number[],evening?:boolean,night?:boolean,dist?:number,fov?:number,shake?:number,low?:boolean,note?:string,open?:number,rider?:keyof typeof skills,act?:Moment,tall?:number,off?:number[],side?:number[]}
 export async function open(canvas:HTMLCanvasElement){
  const {view}=await studio(canvas),schooling=tracks.find(t=>t.id===source.id)!,runs:Record<string,Run>={},acts:Partial<Record<Moment,ReturnType<typeof act>>>={}
  const ride=async(c:Course,mount:number,who:keyof typeof skills)=>{
@@ -48,7 +48,7 @@ export async function open(canvas:HTMLCanvasElement){
   const {site,cam,mount=0,every=6,step=every,rider='good'}=o,country=site>=200,played=o.act&&(acts[o.act]??=act(await loadCore(newest(0)),o.act)),course=played?played.run.course:country?trails[site-200]:o.tall?raised(coursesAt(site>99?site-90:site)[0],o.tall):schooling
   const run=played?.run??(runs[(country||o.tall?site+':'+(o.tall??'')+':':'arena:')+mount+rider]??=await ride(course,mount,rider)),next=[o.act,site,mount,o.evening,o.night,o.weather,o.low,o.tall].join()+run.rec.version
   if(next!==key){
-   let place:Course=country?course:visit(o.act?schooling:course,site>99?site-90:site,mount,site>99?stops[site-90].sand:!!o.night||site>=5,!!o.night,!!o.evening)
+   let place:Course=country?course:visit(played?schooling:course,site>99?site-90:site,mount,site>99?stops[site-90].sand:!!o.night||site>=5,!!o.night,!!o.evening)
    if(played){const {g,route,spawn,yaw,len}=course;place={...place,g,route,spawn,yaw,len}}
    if(o.weather){const [wet=0,rain=0,cloud=rain?1:.5,mist=0,wind=4]=o.weather;place={...place,conditions:{seed:7,hour:14,cloud,rain,wet,mist,wind:[wind,.6]}}}
    await travel(place)

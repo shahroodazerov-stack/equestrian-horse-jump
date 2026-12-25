@@ -2,3 +2,7 @@
    canters, how to set off. */
 .free-ride :is(.strap,#nextup,#radar,#card,#word,#mark){display:none!important}
 .free-ride.under-way #cue{visibility:hidden}
+
+/* The height of the upright after it went up, where the strap stands at a show. */
+#holeup{position:absolute;left:var(--pad);bottom:var(--foot);font-size:2.9em;font-weight:760;font-stretch:80%;font-variant-numeric:tabular-nums;line-height:1}
+@media (pointer:coarse){#holeup{bottom:auto;top:max(3vh,14px)}}

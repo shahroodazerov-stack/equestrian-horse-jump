@@ -47,6 +47,8 @@ export class World{
  wings(i:number){const a=this.o.world_wings(i)/4,f=this.f;return [f[a],f[a+2],f[a+4],f[a+6]] as const}
  // Lays every rail where a pose from here says, at rest.
  put(i:number,pose:Float32Array){for(let e=0;7*e<pose.length;e++){this.f.set(pose.subarray(7*e,7*e+7),this.input);this.o.world_put(i,e)}}
+ // The same for one of them, the others go on.
+ lay(i:number,rail:number,pose:ArrayLike<number>){this.f.set(pose,this.input);this.o.world_put(i,rail)}
  // Seven numbers for each rail: where its middle is and how it is turned.
  pose(i:number,rails:number){const a=this.o.world_pose(i)/4;return this.f.slice(a,a+7*rails)}
 }
