@@ -177,7 +177,7 @@ export function hairMaterial(o:Options){
     // Near the dock single hairs come out of the coat.
     float a=st.g*(1.+.22*lod)+merge*.5*smoothstep(0.,.12,st.g),cut_=coverAt+(.52-.30*merge)*smoothstep(.118,.062,lockAt.y);
     ${o.thin?`// Under strands the locks are only what is dark between those. Cut out hard, their gaps stood in the outline as rows of dots.
-    cut_+=thin*(1.7*smoothstep(.34,.66,lockAt.y)-.20*smoothstep(.12,.18,lockAt.y));a=clamp((a-cut_)/max(fwidth(a),.10)+.5,0.,1.);if(a<${o.bare?'.5':'.10'})discard;${o.bare?'':'diffuseColor.a=a;'}`:'if(a<cut_)discard;'}
+    cut_+=thin*(1.7*smoothstep(${o.bare?'.52,.88':'.34,.66'},lockAt.y)-.20*smoothstep(.12,.18,lockAt.y));a=clamp((a-cut_)/max(fwidth(a),.10)+.5,0.,1.);if(a<${o.bare?'.5':'.10'})discard;${o.bare?'':'diffuseColor.a=a;'}`:'if(a<cut_)discard;'}
    }`:o.fine?`{
     // Hairs thinner than a pixel cover their share of it.
     float a=st.g+.05*lod,e=max(fwidth(a),.05);a=clamp((a-coverAt)/e+.5,0.,1.);a=mix(a,st.g,.8*smoothstep(1.,3.,lod));a*=smoothstep(1.,.86,lockAt.y)*.25+.75;
