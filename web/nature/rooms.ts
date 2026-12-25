@@ -41,8 +41,8 @@ export type Room={
  beams?:number                      // shafts of light for a hundred metres
  lone?:readonly (readonly [m:number,off:number,name:string,h:number,wide:number])[]   // single trees that were chosen
  rank?:readonly [name:string,h:number,step:number,off:number,wide:number]              // set by hand, one like the other, on both sides
- // What runs along beside the way: split rails, a sand fence, a dry stone wall, a rough hedge, rushes. 0 is both hands.
- line?:readonly (readonly [what:'split'|'sand'|'dry'|'hedge'|'rushes'|'posts'|'live'|'iron'|'bamboo',side:-1|0|1,off:number,from?:number,to?:number])[]
+ // What runs along beside the way: split rails, a sand fence, a dry stone wall, a rough hedge, rushes, marram. 0 is both hands.
+ line?:readonly (readonly [what:'split'|'sand'|'dry'|'hedge'|'rushes'|'posts'|'live'|'iron'|'bamboo'|'marram',side:-1|0|1,off:number,from?:number,to?:number])[]
  // One thing at a place (rooms-things.ts): which, at what metre, how far to the side, turned by how much, how large.
  things?:readonly (readonly [what:string,m:number,off:number,turn?:number,size?:number])[]
  gates?:readonly number[]           // torii that stand across the way
@@ -78,7 +78,7 @@ export const rooms:Record<string,readonly Room[]>={
  // Kentucky. The wood along the creek, white limbs over the way; a farm lane between a hedge and white boards; and the
  // oaks that stood there before the first farmer came.
  bluegrass:[
-  {kind:'wood',name:'Creek wood',from:443,to:549,deep:34,near:6.0,step:5,roof:[['maple3+',25,.62,.95],['oak1+',21,.38,.9]],front:[['maple3+',27,.5,.9]],mid:[['maple1+',15.5,.40],['maple0+',14,.34],['maple3+',16,.26]],young:[['maple2+',6,.5],['maple0+',6.5,.5]],brush:[['hazel0',2.6,.4],['hazel1',1.9,.3],['briar0+',1.3,.3]],full:[11,20,13,30],bank:[.8,1.1],roots:true,dead:6,way:3.2,beams:13},
+  {kind:'wood',name:'Creek wood',from:443,to:549,deep:34,near:6.0,step:5,roof:[['maple3+',25,.62,.95],['oak1+',21,.38,.9]],front:[['maple3+',27,.5,.9]],mid:[['maple1+',15.5,.40],['maple0+',14,.34],['maple3+',16,.26]],young:[['maple2+',6,.5],['maple0+',6.5,.5]],brush:[['hazel0',2.6,.4],['hazel1',1.9,.3],['briar0+',1.3,.3]],full:[11,20,13,30],bank:[.8,.35],roots:true,dead:6,creek:{side:1,off:9.4,wide:1.5,drop:.55,fall:.30,steps:13,stones:0},way:3.2,beams:13},
   {kind:'open',name:'Oaks on the hill',from:680,to:783,near:7.6,step:44,roof:[['oak1+',22,.6,1.1],['maple3+',23,.4,1.1]],way:4.4},
   {kind:'hollow',name:'Hedge lane',from:1177,to:1284,deep:24,near:7.6,step:13,roof:[['oak0+',17,.5],['maple1+',17,.5]],mid:[['maple0+',12,.6],['oak2+',11,.4]],young:[['maple2+',5.5,1]],brush:[['hazel0',2.7,.5],['hazel1',2.1,.3],['briar0+',1.5,.2]],full:[2,5,5,22],bank:[1.35,1.15],top:'hedge',rails:-1,way:3.1},
   {kind:'wood',name:'Bur oaks',from:2458,to:2577,deep:36,near:6.6,step:8,roof:[['oak1+',23,.55,.95],['oak0+',22,.25,.9],['maple1+',21,.20,.9]],mid:[['maple1+',15,.5],['oak1+',15,.5]],young:[['maple0+',6,1]],brush:[['hazel1',1.7,.5],['briar0+',1.2,.5]],full:[11,12,5,10],roots:true,dead:4,way:3.4,beams:9}
@@ -110,7 +110,7 @@ export const rooms:Record<string,readonly Room[]>={
   {kind:'wood',name:'Pines in the wind',from:1348,to:1445,deep:34,near:6.6,step:5.0,roof:[['pine1',21,.75,.95],['pine2',19,.25]],front:[['pine1',22,1,.9]],mid:[['pine1',15,.5],['pine2',13,.5]],young:[['pine2',5,.5],['birch2',5,.5]],brush:[['bush1',1.0,.5],['bush2',1.1,.5]],full:[14,20,9,12],bank:[1.3,.9],roots:true,dead:6,way:3.0,beams:9},
   {kind:'hollow',name:'Marram way',from:1528,to:1635,deep:22,near:9,bank:[3.3,3.0],line:[['sand',-1,5.5,1534,1588],['sand',1,5.6,1600,1632]],way:3.0},
   {kind:'hollow',name:'High dunes',from:1703,to:1790,deep:22,near:9,bank:[2.7,3.5],lone:[[1722,11.5,'pine1',15,1],[1766,-11,'pine1',17,.95]],line:[['sand',1,5.5,1708,1752],['posts',-1,5.4,1748,1786]],way:3.0},
-  {kind:'open',name:'Last sand',from:1988,to:2050,near:9,line:[['sand',-1,5.8,1990,2028]],things:[['groyne',2036,5.4]],way:3.8}
+  {kind:'open',name:'Last sand',from:1988,to:2050,near:9,line:[['marram',0,5.4],['sand',-1,5.8,1990,2028]],things:[['groyne',2036,5.4]],way:3.8}
  ],
  // Karuizawa: out of the pink into the green of a bamboo grove, nine gates that nine families gave, and the cherries by the stream.
  blossom:[
@@ -288,8 +288,13 @@ export function growRooms(r:Relief,firm:readonly Keep[],keep:Keep[],low:boolean)
  const crowded=(x:number,v:number,w:number)=>taken.some(t=>Math.hypot(t[0]-x,t[1]-v)<t[2]+w)
  for(const [no,o] of list.entries()){
   const q=rand(7000+l.seed*131+no*17),sides=sidesOf(o),deep=o.deep??30,near=o.near??5.8,long=o.to-o.from,first=out.plants.length
+  // No trunk stands in the water that runs through a wood.
+  if(o.creek&&o.kind==='wood')for(let m=o.from+3;m<o.to-3;m+=1.5){const [mid,half]=creekAt(o,m);way.point(m,o.creek.side*mid,p);own.push({x:p[0],v:p[1],r:half+.5})}
   const pick=(set:readonly Stem[]):Stem=>{let k=q()*set.reduce((m,s)=>m+s[2],0);for(const s of set)if((k-=s[2])<=0)return s;return set[0]}
-  const plant=(name:string,x:number,v:number,h:number,wide:number,yaw:number)=>{const s=skirts[name.replace('!','')],k=s?h/s[0]:1,w=s?(clip((Math.min(1.42,Math.max(.72,wide))-.42)/.58,0,2)*s[1]*k/2):h*.42*wide;out.plants.push({kind:kindOf(name),name,x,y:r.height(x,v)-.12-h*.004,z:-v,h,w,yaw,tint:.75+.5*q()})}
+  const plant=(name:string,x:number,v:number,h:number,wide:number,yaw:number)=>{const s=skirts[name.replace('!','')],k=s?h/s[0]:1,w=s?(clip((Math.min(1.42,Math.max(.72,wide))-.42)/.58,0,2)*s[1]*k/2):h*.42*wide;
+   // On the face of a bank the foot goes as deep as the ground is on its lower side, or it would hang in the air there.
+   const y=o.bank?Math.min(...[[0,0],[.45,0],[-.45,0],[0,.45],[0,-.45],[.8,0],[-.8,0],[0,.8],[0,-.8]].map(([a,b],i)=>r.height(x+a,v+b)+(i>4?.12:0))):r.height(x,v)
+   out.plants.push({kind:kindOf(name),name,x,y:y-.12-h*.004,z:-v,h,w,yaw,tint:.75+.5*q()})}
   // One tree, if there is room for it. A great one is turned until none of its lianas hangs into the way.
   const stand=(s:Stem,m:number,off:number,size:number,room:number,least:number,sure=false)=>{
    way.point(m,off,p);const [x,v]=p,h=s[1]*size,wide=(s[3]??1)*(.9+.22*q()),k=skirts[s[0].replace('!','')],scrub=kindOf(s[0])==='scrub';let yaw=q()*6.283
