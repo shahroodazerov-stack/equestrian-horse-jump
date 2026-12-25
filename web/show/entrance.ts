@@ -57,8 +57,8 @@ const facing=(c:typeof app.course)=>{const p=atWork(c).find(q=>q.job==='tomek');
 // round the lens, and where the lens inside takes over.
 const from=-73.5,mouth=-61,cut=-58.2
 // Metres more for the long way, and those of them that he is seen from in front. The lens
-// before him stays between the drapes: a step further on, Paris shows the bare wall over them.
-const longer=16,faces=6.5
+// before him stays between the drapes: a step further on, Paris shows the lit room over them.
+const longer=16,faces=5.9
 // Somebody is called in with the first picture of it, see web/show/feature.ts. On the long way
 // the trainer has a word for him before that. `word` begins it and says how many seconds it
 // takes, and `waits` is true until he has been called.

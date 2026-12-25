@@ -226,7 +226,7 @@ function plate(w:Show){
 const runs=panning()
 // How strong the soft lamp beside the lens is in each picture, see soft.ts. The spot comes from high up, and
 // under a helmet it leaves the eyes in the dark.
-const lamps:Partial<Record<Name,number>>={line:1.7,you:2.4,winner:2.4,honoured:2.8,hall:1.2,lift:2.2,salute:1.8,post:1,lead:2,ride:1.1,together:2.2}
+const lamps:Partial<Record<Name,number>>={line:1.7,you:2.4,winner:2.4,honoured:2.8,hall:1.2,lift:2.2,salute:1.8,post:1,lead:2,ride:1.5,together:2.2}
 // Seconds that lens takes from one of them to the next.
 const goes_=1.05
 const heading=(s:Float32Array)=>[sin(s[3]),-cos(s[3])]
