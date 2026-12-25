@@ -1,6 +1,6 @@
 // The peak of a helmet: right up to the rim its upper side looks where the sheet looks. The corners at the rim shared a normal with the
-// lip, and dark teeth ran in from it, which one saw whenever a rider looked down at the horse. See web/costume/peak.ts.
-//   npx tsx tests/costume/peak.test.ts
+// lip, and dark teeth ran in from it, which one saw whenever a rider looked down at the horse. See web/costume/helmet.ts.
+//   npx tsx tests/costume/helmet.test.ts
 import assert from 'node:assert/strict'
 import {SkinnedMesh,Vector3,type BufferAttribute,type BufferGeometry} from 'three'
 import {ride} from '../people/seat-kit'

@@ -8,7 +8,7 @@ import {afoot} from '../../web/people/afoot'
 test('the first lamp gets the light list, the others a quarter',async()=>{
  const {actor,show}=await stage(false,0),suit=actor.root.getObjectByName('Rider suit') as T.SkinnedMesh,g=suit.geometry,full=g.index
  const lamp=(w:number)=>new T.OrthographicCamera(-w,w,w,-w),near=lamp(14),second=lamp(14),wide=lamp(110)
- const thrown=(l:T.Camera)=>{(suit.onBeforeShadow as (...a:unknown[])=>void)(null,suit,null,l,g,null,null);const n=g.index!.count,at=g.index!.array;(suit.onAfterShadow as ()=>void)();return {n,at}}
+ const thrown=(l:T.Camera)=>{(suit.onBeforeShadow as (...a:unknown[])=>void)(null,suit,null,l,suit.geometry,null,null);const {count:n,array:at}=suit.geometry.index!;(suit.onAfterShadow as ()=>void)();return {n,at}}
  show({type:99,still:true},1)
  const a=thrown(near),t=performance.now(),b=thrown(second),ms=performance.now()-t,c=thrown(wide)
  if(process.env.SHOW)console.log('triangles',a.n/3,'second lamp',b.n/3,'wide',c.n/3,'made in',ms.toFixed(0),'ms')

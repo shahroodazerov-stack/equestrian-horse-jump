@@ -10,7 +10,7 @@ import {bumpOf,crested,facing,hardware,linen,polished,shell,stretch,studs,supple
 import {hooped,jersey,protector} from './costume/country'
 import {homeJacket} from './costume/home-jacket'
 import {endNeck} from './costume/neck'
-import {plainPeak} from './costume/peak'
+import {lowRim,plainPeak} from './costume/helmet'
 import {readFolds,sleeves,type Folds} from './costume/sleeve'
 import {around,stopwatch} from './costume/watch'
 import {dyed} from './costume/dye'
@@ -73,7 +73,7 @@ export function loadRider(which:number){
   const bones=[...model,'IronL','IronR',...(cut?['L','R'].flatMap(s=>Array.from({length:JOINTS},(_,i)=>'Tail'+s+(i+1))):[]),'CapL','CapR'],hard=parts.get('hard')?.geometry
   if(hard)unhook(hard,fit,model.length)
   capped([...new Set([...parts.values()].map(q=>q.geometry))].filter(g=>g.attributes.skinIndex),bones,fit)
-  const legs=['twill','boot'].map(n=>parts.get(n)!.geometry);pressLeg(legs,fit);endNeck(parts.get('skin')!.geometry,parts.get('linen')!.geometry,fit);plainPeak(parts.get('shell')!.geometry)
+  const legs=['twill','boot'].map(n=>parts.get(n)!.geometry);pressLeg(legs,fit);endNeck(parts.get('skin')!.geometry,parts.get('linen')!.geometry,fit);lowRim(parts.get('shell')!.geometry,parts.get('hard')!.geometry);plainPeak(parts.get('shell')!.geometry)
   assets[which]={fit,bones,parts,room:roomOf(legs,fit),skin:{pigment,relief,shade,sun},suit:sew(parts),moves:readMoves(face,parts.get('skin')!.geometry,parts.get('strand')!.geometry),hands:readHands(hands),sheet,folds,groom:readGroom(hair),cut}
  })
 }
