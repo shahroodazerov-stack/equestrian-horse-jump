@@ -17,7 +17,7 @@ export const boulders=(_t?:C):Wing=>s=>{for(const [x,z,e,u] of [[1.5,-.2,1.15,-.
 // A wheelbarrow that somebody has just let go of, with what was picked today.
 export const barrow=(load:readonly C[]=[[.50,.035,.02],[.54,.12,.03]],t:C=[.12,.20,.17]):Wing=>s=>{s.put(1.7,.35,-.7,k=>{
  const a=(x:number,y:number,z:number):P=>[x,y,z];for(const e of [-1,1]){k.beam(a(-1.15,.62,e*.34),a(.95,.36,e*.16),.075,L.boards,fresh);k.beam(a(-.45,.0,e*.32),a(-.38,.52,e*.30),.07,L.boards,oak);k.face(a(-.62,.55,e*.36),a(.55,.48,e*.24),a(.72,.98,e*.36),a(-.80,.98,e*.50),L.boards,t);k.face(a(.55,.48,e*.23),a(-.62,.55,e*.35),a(-.80,.98,e*.49),a(.72,.98,e*.35),L.boards,tone(t,.6))}
- k.face(a(.55,.48,.24),a(.55,.48,-.24),a(.72,.98,-.36),a(.72,.98,.36),L.boards,t);k.face(a(-.62,.55,.36),a(.55,.48,.24),a(.55,.48,-.24),a(-.62,.55,-.36),L.boards,oak);k.box(-.02,.84,0,1.34,.10,.72,L.plain,[.10,.06,.03])
+ k.face(a(.55,.48,.24),a(.55,.48,-.24),a(.72,.98,-.36),a(.72,.98,.36),L.boards,t);k.face(a(-.62,.55,.36),a(.55,.48,.24),a(.55,.48,-.24),a(-.62,.55,-.36),L.boards,oak);k.face(a(-.74,.86,.44),a(.66,.86,.33),a(.66,.86,-.33),a(-.74,.86,-.44),L.plain,[.10,.06,.03])
  wheel(k,.95,.33,0,.33,oak,{low:s.low,spokes:8})
 });const kind=load[0][1]>.45?'basket-lemons':load[0][1]>.2?'basket-pomegranates':'basket-apples';s.lay(1.7,.35,-.7,p=>{p(kind,-.36,0,.1,{up:1.16});p(kind,.30,.02,-.15,{up:1.16})});s.lay(3.2,.15,.5,p=>{p(kind,0,0);p('basket',.62,.35,.6);p('crate',-.60,.42,.2)})}
 // Milk churns on their stand at the lane, one has fallen off.

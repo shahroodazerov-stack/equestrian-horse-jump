@@ -207,13 +207,28 @@ export const urns=(stone:C=lime):Wing=>s=>{
  for(let i=0;i<5;i++)s.bed(.5+i*.72,.95-.05*i*i,.95)
  s.put(1.95,-.65,0,k=>hedge(k,0,-.1,0,3.2,1.15,.7,box_,s.low))
 }
+// A slab of pulp in its cloth: it bulges between the racks and is wet where it is pressed.
+const pulp=(k:Kit,w:number,y:number,h:number,d:number,seed:number,far:boolean)=>{
+ if(far){k.box(0,y+h/2,0,w,h,d,L.hay,[.20,.115,.045]);return}
+ const from=k.p.length/3,around=44,up=4,r=(j:number)=>.035*sin(PI*j/up)-.012,at=(i:number,j:number):P=>{const a=i/around*tau,c=cos(a),e=sin(a),q=1/max(abs(c),abs(e)),o=r(j)+.012*sin(i*2.7+seed)*sin(PI*j/up);return [(w/2+o)*max(-1,min(1,c*q*1.02)),y+h*j/up+.006*sin(i*1.9+j+seed),(d/2+o)*max(-1,min(1,e*q*1.02))]}
+ for(let j=0;j<up;j++)for(let i=0;i<around;i++)k.face(at(i+1,j),at(i,j),at(i,j+1),at(i+1,j+1),L.wicker,tone([.165,.098,.046],(.72+.34*j/up)*(.86+.28*(.5+.5*sin(i*1.3+seed*2)))),1,[-i*.05,j*h/up*.5]);soft(k,from,.7)
+}
+// A wooden screw as thick as a thigh, its thread cut by hand and black with tallow.
+const screw=(k:Kit,y0:number,y1:number,t:C)=>{
+ if(k.far){turned(k,0,0,[[.145,y0],[.145,y1]],8,L.boards,tone(t,.7));return}
+ const from=k.p.length/3,n=16,m=Math.round((y1-y0)/.0235),at=(i:number,j:number):P=>{const a=i/n*tau,y=y0+(y1-y0)*j/m,f=((y/.142-i/n)%1+1)%1,r=.118+.050*max(0,min(1,1.5-abs(f-.5)*4.4));return [r*sin(a),y,r*cos(a)]}
+ for(let j=0;j<m;j++)for(let i=0;i<n;i++){const q=at(i,j),deep=(hypot(q[0],q[2])-.118)/.05;k.face(q,at(i+1,j),at(i+1,j+1),at(i,j+1),L.timber,tone(t,.42+.62*deep),1,[i*.05,j*.0235])}soft(k,from,.55)
+}
 // Two great cider vats of new oak on the right, the press with its screw on the left.
 export const vats=(t:C=oak,both=false):Wing=>s=>{
  if(s.side>0||both){s.put(1.12,0,.4,k=>{for(const a of [-.55,.55])k.box(a,.12,0,.24,.5,1.7,L.boards,dark)});
   // Two vats, each twice as tall as a man, and what the pickers have left beside them.
   s.prop('cask',1.12,0,.4,{size:4.15,up:.52});s.prop('cask',2.92,-.15,1.1,{size:2.55});s.lay(2.45,1.0,.2,p=>{p('crate-apples',0,0);p('crate-apples',.10,.02,.12,{up:.272});p('basket-apples',-.62,.22,.7);p('pail',.62,.28,.4)})}
- else{s.put(1.55,0,.08,k=>{for(const a of [-1,1]){k.box(a*1.12,1.65,0,.34,3.4,.34,L.boards,t);k.beam([a*1.12,.1,.95],[a*1.12,1.3,.1],.18,L.boards,t);k.beam([a*1.12,2.35,0],[a*.45,3.02,0],.20,L.boards,t)}k.box(0,3.20,0,3.0,.46,.46,L.boards,t,0,1.05);k.box(0,.42,0,2.9,.40,1.5,L.boards,t,0,.9)
-   for(let j=0;j<7;j++)k.box(0,.68+j*.10,0,1.40-.02*(j%2),.075,1.10,j%2?L.thatch:L.boards,j%2?[.34,.20,.08]:grey);k.box(0,1.50,0,1.55,.20,1.2,L.boards,t);turned(k,0,0,Array.from({length:17},(_,i)=>[i%2?.12:.17,1.6+i*.085] as [number,number]),12,L.boards,fresh,.2);k.beam([-.95,2.05,.35],[.95,2.05,-.35],.10,L.boards,fresh)});s.lay(2.85,.95,.1,p=>{p('crate-apples',0,0);p('crate',.02,-.42,.05);p('crate-apples',.03,-.41,-.04,{up:.272});p('tub',-.75,.10,.4);p('basket-apples',.62,.15,1.2)})}
+ else{s.put(1.55,0,.08,k=>{for(const a of [-1,1]){k.box(a*1.12,1.65,0,.34,3.4,.34,L.boards,t);k.beam([a*1.12,.1,.95],[a*1.12,1.3,.1],.18,L.boards,t);k.beam([a*1.12,2.35,0],[a*.45,3.02,0],.20,L.boards,t)}k.box(0,3.20,0,3.0,.46,.46,L.boards,t,0,1.05);if(k.far)k.box(0,.42,0,2.9,.40,1.5,L.boards,t,0,.9);else for(const z of [-.50,0,.50])k.box(0,.42+.012*z,z,2.9-.05*abs(z),.40,.485,L.boards,t,0,.9)
+   // The cheese: apple pulp folded in sacking, a rack of laths under each layer, and what the last turn has pressed out runs down.
+   for(let j=0;j<4;j++){const y=.655+j*.215,w=1.36-.03*(j%2);if(k.far)k.box(0,y,0,1.42,.045,1.12,L.boards,grey);else{for(const z of [-.42,.42])k.box(0,y-.012,z,1.44,.024,.06,L.boards,grey,0,.8);for(let i=0;i<11;i++)k.box((i-5)*.134+.010*sin(i*7+j*3),y+.012,.01*sin(i*5+j),.092,.024,1.14,L.boards,tone(grey,.82+.30*(.5+.5*sin(i*4.1+j*2.3))))}
+    pulp(k,w,y+.026,.158-.012*j,1.06,j,k.far)}
+   for(const z of k.far?[0]:[-.44,-.15,.15,.44])k.box(0,1.60,z,1.62,.20,k.far?1.2:.285,L.boards,t);k.box(0,1.76,0,.52,.14,1.05,L.boards,t,0,1.05);screw(k,1.80,3.02,t);k.beam([-.95,2.13,.35],[.95,2.13,-.35],.10,L.boards,fresh)});s.lay(2.85,.95,.1,p=>{p('crate-apples',0,0);p('crate',.02,-.42,.05);p('crate-apples',.03,-.41,-.04,{up:.272});p('tub',-.75,.10,.4);p('basket-apples',.62,.15,1.2)})}
  for(let i=0;i<3;i++)s.bed(.55+i*1.15,1.35-.1*i,.72)
 }
 // A picnic under a parasol, as if everybody had just got up to see the horse: `a` is the canvas, `b` its other gores.
