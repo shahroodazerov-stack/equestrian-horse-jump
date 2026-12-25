@@ -15,9 +15,9 @@
 // By eye, from photographs of show jumpers. Pure functions of the state. Bend and face are above nought to the left.
 import {St} from '../../content/ride-events'
 import {clip} from '../mesh'
-import {LONG,SHORT,changeOf,steady} from './gait-change'
+import {AWAY,LONG,SHORT,changeOf,steady} from './gait-change'
 import {study} from './pace-change'
-import type {Mood} from './reactions'
+import {bell,type Mood} from './reactions'
 import {left as leftAfter} from '../jump/peck'
 import {highOf,swingOf} from './stride-behind'
 
@@ -53,4 +53,12 @@ export function onTheRein(m:Mood,s:Float32Array,free:number,version:number,land:
  const w=smooth(3*free)*changeOf(s,version).share[3]*(1-smooth(steady(s,St.Against)*1.6))*smooth((land-.35)/.6);if(!w)return
  const far=(.85*m.head-.30*m.neck)*deg
  m.head+=w*(REACH*Math.tanh(far/REACH)-far)/.85/deg
+}
+// The first stride behind a fence. He comes down with the croup under him, and from there the hind legs push him on again: the loin closes
+// over them and opens as far as in no other stride of the round. It opened by 4 degrees there and by 9 in all the others, so for the
+// second in which everybody looks at him his back was a plank. Not where the next fence is one stride away: he stays closed for that one.
+export function opens(m:Mood,s:Float32Array,version:number,land:number){
+ if(study.off||version<since||s[19]>=0||land>1)return
+ const w=changeOf(s,version).share[3]*steady(s,AWAY);if(!w)return
+ m.tuck+=w*(.045*bell(land-.18,.13,.02,.13)-.118*bell(land-.33,.15,.03,.17))
 }
