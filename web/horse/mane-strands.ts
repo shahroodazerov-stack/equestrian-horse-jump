@@ -105,7 +105,8 @@ function lay(horse:T.SkinnedMesh,style:ManeStyle,front:boolean,grown:number,{oth
    d.set(0,.55,left*(1+.5*r())).addScaledVector(way,-.32*r());down.set(-.16+(r()-.5)*(style==='long'?.30:.22)+.05*Math.sin(x*37),-1,.05);const drawn=r()
    // Shorter towards both ends, and never cut level.
    const e=Math.sin(Math.PI*clip(.04+.92*at))**.45
-   L=(long[0]+(long[1]-long[0])*r()**1.2)*(.66+.34*e)*(r()<.16?.72:1)*grown
+   // Before the withers it is short: rug and saddle rub there, and longer locks stood up in a point.
+   L=(long[0]+(long[1]-long[0])*r()**1.2)*(.66+.34*e)*(.45+.55*clip(at/.11))*(r()<.16?.72:1)*grown
    // Hair hangs together: neighbours draw to one wisp, and the wisps lie over each other.
    if(wisps&&kind!==2){const w=at*wisps+.35*Math.sin(at*29);o.wisp[i]=clip(Math.floor(w*.62),0,60)+(kind===4?60:0);const m=(Math.floor(w)+.5+.25*Math.sin(Math.floor(w)*2.4))/wisps;down.x+=1.1*(m-at)*(a1-a0)/L*(.45+.55*drawn)}
    if(kind===3){
