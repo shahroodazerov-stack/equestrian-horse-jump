@@ -83,9 +83,7 @@ export const podium:Stand={
    ['luana','I’m going out first in the lap, you eat my dust.']],
   behindhalvard:[
    ['halvard','I think we had the same plan, but I’d walked it twice.'],
-   ['halvard','Are you driving tonight? The road over the pass is shut until six.'],
-   ['halvard','I stood at the gate for your round, and I didn’t enjoy it.'],
-   ['halvard','Stay next to me in the lap, because mine is calm.']],
+   ['halvard','Are you driving tonight? The road over the pass is shut until six.']],
   behindvalentin:[
    ['valentin','Thank you for leaving it open on the left. The table is on me, and bring Tomek too.'],
    ['valentin','Second is fine. That horse needs a stronger rider at the end, I say it as a friend.']],

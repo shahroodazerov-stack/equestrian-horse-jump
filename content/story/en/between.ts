@@ -18,7 +18,7 @@ export const between:Record<string,string[]>={
  'luana.long':['{Years} now, and still parks across two places.'],
  // --- Halvard ----------------------------------------------------------------------
  'halvard.none':['I think it was only small shows so far.','I’ve seen the lorry, it’s got new tyres.'],
- 'halvard.you':['Beat me {times} now. I’d like to talk about something else.','Good at the last line, I saw that too late.','{You}–{they}. I had the young horse in some of those.','We park next to each other. It’s {times} now and I still lend out my jump leads.','In front of me {times}. My daughter keeps the count on the fridge.','Beat me {times}, and asked after my horse every time.'],
+ 'halvard.you':['Beat me {times} now. I’d like to talk about something else.','Good at the last line, I saw that too late.','{You}–{they}. I had the young horse in some of those.','We park next to each other. It’s {times} now and I still lend out my jump leads.','Beat me {times}, and asked after my horse every time.'],
  'halvard.they':['Rides well. Waits too long at the oxers, I’ve said so.','My groom says it’s {they} to {you} for me.','I offered to walk a course together, because I like the horse.','{They}–{you}, and I only count the bigger shows.','I’d put a stronger bit in for the jump-off, but I wasn’t asked.','Asked me about the distance once and then did something else.'],
  'halvard.even':['We’re about level, my groom writes it down.','{You} all, without the small shows.'],
  'halvard.gap.you':['{Gap} {inplace}. I took a pull at the double, that was all it was.'],'halvard.gap.they':['{Gap} {inplace}. That was luck, the ground was better when I went.'],

@@ -39,9 +39,8 @@ export const there:Record<'hanneke'|'tomek',Record<Seen,string[]>>={
 // The three who rode the same class. {gap} are the seconds between you, if it was only that.
 export const beside:Record<'halvard'|'luana'|'valentin',{you:string[],they:string[]}>={
  halvard:{you:['You were in front of me in {city}, and my wife knew it before I rang.','I looked at your round from {city} again, you do one stride less than me in the last line.',
-   'My daughter shouted for you in {city}, I could hear her from the ring.','I told them at breakfast that you had me in {city}, and they knew already.'],
-  they:['We both rode in {city}, and your horse had more left at the end than mine.','I was in front of you in {city}, but I walked your line to the last again and copied it.',
-   'I was {they} in {city} and you were {nth}, and then we queued for the same diesel.']},
+   'My daughter shouted for you in {city}, I could hear her from the ring.'],
+  they:['We both rode in {city}, and your horse had more left at the end than mine.','I was in front of you in {city}, but I walked your line to the last again and copied it.']},
  luana:{you:['Okay, you beat me in {city}, but my horse had a cold and so did I.','I told my mother about {city} and left you out, so if she asks, you weren’t there.'],
   they:['I was in front of you in {city}, and I’m only ringing to say that.','You owe me a coffee for {city}, I was {they} and you were {nth}.']},
  valentin:{you:['You were in front of me in {city}, so I have changed the bit and one groom.','My father asked who beat me in {city}, and I had to spell your name.'],

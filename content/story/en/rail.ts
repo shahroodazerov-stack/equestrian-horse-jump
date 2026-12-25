@@ -217,7 +217,6 @@ export const rail:Rail={
   ['halvard','That was close, {gap}. Come by the lorry later, we’re making waffles.'],
   ['halvard','{Gap}. Take a pull before the last one next time, you have the time.'],
   ['halvard','{Gap}. {He} looked a bit stiff on the left rein. Is {he}?'],
-  ['halvard','{Gap}. I was sure you had it when I came out.'],
   ['halvard','{Gap}. I lost a class by less than that at home, and it still bothers me.'],
   ['halvard','{Gap}. That apple is for {him}, because {he} did nothing wrong.']],
  valentinyou:[
