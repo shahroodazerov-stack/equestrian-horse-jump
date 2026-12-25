@@ -6,6 +6,22 @@
 // (tests/light/plain.test.ts). What is packed or interleaved goes the old way.
 import * as T from 'three'
 const plain=(a:T.BufferAttribute|T.InterleavedBufferAttribute|undefined|null):a is T.BufferAttribute=>!!a&&a.array instanceof Float32Array&&!(a as T.InterleavedBufferAttribute).isInterleavedBufferAttribute&&!a.normalized
+// Where a mesh with bones begins and ends is asked once, for the order in which things are drawn.
+// three multiplies the bones anew for every corner of the horse and of everything he and the
+// rider wear, six hundred thousand times. Each bone once gives the same sums.
+const corner=new T.Vector3(),sum=new T.Vector3(),part=new T.Vector3(),turns:T.Matrix4[]=[]
+export const beforeSphere=T.SkinnedMesh.prototype.computeBoundingSphere
+T.SkinnedMesh.prototype.computeBoundingSphere=function(){
+ const g=this.geometry,{skinIndex:J,skinWeight:W,position:p}=g.attributes,{bones,boneInverses}=this.skeleton,ball=this.boundingSphere??=new T.Sphere()
+ while(turns.length<bones.length)turns.push(new T.Matrix4())
+ bones.forEach((b,i)=>turns[i].multiplyMatrices(b.matrixWorld,boneInverses[i]))
+ ball.makeEmpty()
+ for(let i=0;i<p.count;i++){
+  T.Mesh.prototype.getVertexPosition.call(this,i,corner).applyMatrix4(this.bindMatrix);sum.set(0,0,0)
+  for(let k=0;k<4;k++){const w=W.getComponent(i,k);if(w!==0)sum.addScaledVector(part.copy(corner).applyMatrix4(turns[J.getComponent(i,k)]),w)}
+  ball.expandByPoint(sum.applyMatrix4(this.bindMatrixInverse))
+ }
+}
 export const before={read:T.Vector3.prototype.fromBufferAttribute,normals:T.BufferGeometry.prototype.computeVertexNormals}
 T.Vector3.prototype.fromBufferAttribute=function(a,i){
  if(!plain(a as T.BufferAttribute))return before.read.call(this,a,i)

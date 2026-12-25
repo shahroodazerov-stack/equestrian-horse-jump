@@ -12,7 +12,10 @@ export type Want={
  up?:boolean,        // false: drawn from the top down, as flipY=false
  layers?:number,     // a sheet of squares, four in a row, that becomes a texture array
  anisotropy?:number, // sharpness at a shallow angle, 8 if nothing is said
- near?:boolean       // horse and rider: no preset makes it smaller
+ near?:boolean,      // horse and rider: no preset makes it smaller
+ side?:number,       // never larger than this, whatever the preset takes
+ least?:number,      // and never smaller than this
+ share?:boolean      // small as it is, but there are many layers of it: a preset that takes 1024 has it half as wide
 }
 // To compare by eye: set off before the game loads, and every WebP comes back.
 export const compare={off:false}
@@ -39,10 +42,10 @@ function cut(img:HTMLImageElement,layers:number){
  return new T.DataArrayTexture(data,n,n,layers)
 }
 type Level={data:Uint8Array,width:number,height:number}
-const large:{t:T.Texture,full:Level[]}[]=[]
-function fit(t:T.Texture,full:Level[]){
+const large:{t:T.Texture,full:Level[],w:Want}[]=[]
+function fit(t:T.Texture,full:Level[],w:Want){
  // Leave the largest levels out. The rest is the same picture, half as wide.
- let from=0;while(most&&from<full.length-1&&Math.max(full[from].width,full[from].height)>most)from++
+ const top=Math.max(w.least??0,Math.min(most?w.share?full[0].width*Math.min(1,most/2048):most:Infinity,w.side??Infinity));let from=0;while(from<full.length-1&&Math.max(full[from].width,full[from].height)>top)from++
  // A compressed picture has to begin with a level that is a multiple of four wide and high, or it stays black.
  while(from&&(full[from].width%4||full[from].height%4))from--
  const im=t.image as {width:number,height:number,depth?:number}
@@ -55,13 +58,13 @@ function fit(t:T.Texture,full:Level[]){
 // on the card already are sent again, so this belongs where a venue is built.
 export function pictureSize(side:number){
  if(side===most)return
- most=side;for(const {t,full} of large)fit(t,full)
+ most=side;for(const l of large)fit(l.t,l.full,l.w)
 }
 async function compressed(name:string,w:Want){
  const [,,layers,up,srgb]=packed[name]
  if(!!up!==(w.up!==false&&!w.layers)||(w.layers??0)!==layers||!!srgb!==!!w.srgb)throw Error('public/'+name+'.ktx2 was made for another use. See tools/assets/compress-sets.mjs')
  const t=await (await (going??=reader())).loadAsync('./'+name+'.ktx2') as T.CompressedTexture
- if(!w.near){const full=(t.mipmaps as unknown as Level[]).slice();large.push({t,full});fit(t,full)}
+ if(!w.near){const full=(t.mipmaps as unknown as Level[]).slice();large.push({t,full,w});fit(t,full,w)}
  return t as T.Texture
 }
 export async function picture(name:string,w:Want={}):Promise<T.Texture>{

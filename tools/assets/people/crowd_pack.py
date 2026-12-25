@@ -3,13 +3,16 @@
     4 bytes  length of the table    table in JSON    then the numbers and pictures it points to
 
 Numbers are stored value by value over all vertices, each as the difference to
-the one before, and squeezed by deflate. The pictures are WebP.
+the one before, and squeezed by deflate. The pictures of everybody lie beside it
+in three sheets of squares, four in a row and in the order of the table: colour,
+slope, and the small picture of the third level. tools/assets/compress.mjs makes of
+each a texture array that stays compressed on the graphics card.
 """
-import io, json, os, struct, zlib
+import json, os, struct, zlib
 import numpy as np
 from PIL import Image
 
-ORDER = {'watch': 0}
+HERE = os.path.dirname(os.path.abspath(__file__))
 UNIT, SHIFT = 6000., 2000.                              # positions and movements of the face, steps a metre
 
 
@@ -19,8 +22,31 @@ def squeeze(a):
     b = (d % (1 << 8 * w)).astype({1: '<u1', 2: '<u2'}[w]).T.copy().view('u1').reshape(-1, w).T; return b.tobytes()
 
 
-def image(a, quality):
-    f = io.BytesIO(); Image.fromarray(a, 'RGBA').save(f, 'WEBP', quality=quality, method=6, exact=True, alpha_quality=70); return f.getvalue()
+def deflate(b, step=4096):
+    """A new table of codes every few thousand bytes, because low bytes, high bytes and bones look nothing alike. It saves a twentieth."""
+    out = []
+    for how in (zlib.Z_DEFAULT_STRATEGY, zlib.Z_FILTERED):
+        c = zlib.compressobj(9, zlib.DEFLATED, 15, 9, how); out.append(b''.join(c.compress(b[i:i + step]) + c.flush(zlib.Z_BLOCK) for i in range(0, len(b), step)) + c.flush())
+    return min(out, key=len)
+
+
+SHEETS = ('', '-slope', '-far')                         # figures.webp, figures-slope.webp, figures-far.webp
+
+
+def sheets(out, tiles):
+    """The squares of everybody, each kind in one picture."""
+    for k, name in enumerate(SHEETS):
+        n = tiles[0][k].shape[0]; whole = np.zeros((-(-len(tiles) // 4) * n, 4 * n, 4), 'u1')
+        for i, t in enumerate(tiles): whole[i // 4 * n:i // 4 * n + n, i % 4 * n:i % 4 * n + n] = t[k]
+        Image.fromarray(whole, 'RGBA').save(f'{os.path.dirname(out)}/figures{name}.webp', quality=82, method=6, exact=True, alpha_quality=85)
+    layers = open(HERE + '/../compress-sets.mjs').read(); assert f"figures-far':{{srgb:1,layers:{len(tiles)}," in layers, f'{len(tiles)} people: say so in tools/assets/compress-sets.mjs, then run node tools/assets/compress.mjs crowd/figures'
+
+
+def squares(out, n):
+    """The other way round, for those who stay as they are."""
+    got = []
+    for name in SHEETS: a = np.asarray(Image.open(f'{os.path.dirname(out)}/figures{name}.webp').convert('RGBA')); w = a.shape[1] // 4; got.append([a[i // 4 * w:i // 4 * w + w, i % 4 * w:i % 4 * w + w] for i in range(n)])
+    return [list(t) for t in zip(*got)]
 
 
 def small3(q):
@@ -57,7 +83,7 @@ def distant(z):
     q = far(z); u, first = np.unique(q['F'].ravel(), return_index=True); order = u[np.argsort(first)]; new = np.full(len(q['P']), -1); new[order] = np.arange(len(order)); F = new[q['F']]; P, N, W, uv, K = (q[k][order] for k in ('P', 'N', 'W', 'uv', 'kind'))
     top = np.argsort(-W, 1)[:, :3]; w = np.take_along_axis(W, top, 1); w /= w.sum(1, keepdims=True); w5 = np.floor(w * 63).astype(int); w5[:, 0] += 63 - w5.sum(1); top = np.where(w5 > 0, top, 0)
     streams = [np.hstack([np.round(P * UNIT).astype('i2'), oct16(N)[:, None]]), np.hstack([top, w5[:, 1:], K[:, None]]).astype('u1').astype('i1'), np.round(np.clip(uv, 0, TILE) * 64).astype('i2')]
-    tile = calm(q['tile'], q['used']); return dict(far=[len(P), len(F)]), [zlib.compress(b''.join(squeeze(s) for s in streams) + F.astype('<u2').tobytes(), 9), image(tile, 80)]
+    tile = calm(q['tile'], q['used']); return dict(far=[len(P), len(F)]), [deflate(b''.join(squeeze(s) for s in streams) + F.astype('<u2').tobytes())], tile
 
 
 def one(a):
@@ -66,6 +92,7 @@ def one(a):
     # Vertices in the order in which the triangles ask for them.
     u, first = np.unique(full.ravel(), return_index=True); order = u[np.argsort(first)]; new = np.full(len(z['P']), -1); new[order] = np.arange(len(order)); full, lite = new[full], new[lite]; assert lite.min() >= 0
     P, uv, W, M0, M1, K = (z[k][order] for k in ('P', 'uv', 'W', 'M0', 'M1', 'thing'))
+    M0, M1 = (np.where(np.linalg.norm(m, axis=1, keepdims=True) < .0007, 0, m) for m in (M0, M1))      # what moves by less than a millimetre stays where it is
     # A seam of the picture splits a point of the surface. Its place and its bones are written once.
     raw = np.hstack([np.round(P * UNIT), np.round(M0 * SHIFT), np.round(M1 * SHIFT), K[:, None], z['kind'][order][:, None]]).astype('i8'); _, at, own = np.unique(raw, axis=0, return_index=True, return_inverse=True); own = own.ravel(); turn = np.argsort(at); back = np.empty_like(turn); back[turn] = np.arange(len(turn)); at, own = at[turn], back[own]
     top = np.argsort(-W, 1)[:, :3]; w = np.take_along_axis(W, top, 1); w /= w.sum(1, keepdims=True); w5 = np.floor(w * 63).astype(int); w5[:, 0] += 63 - w5.sum(1); top = np.where(w5 > 0, top, 0); face = np.abs(raw[:, 3:9]).sum(1) > 0; f = at[face[at]]
@@ -74,18 +101,19 @@ def one(a):
     from crowd_near import paint
     from scipy.ndimage import binary_dilation
     used = paint(z['uv'], z['full'], 512, 512)[0] >= 0; used = binary_dilation(used, iterations=2); used[471:] = True; colour = calm(z['colour'], used); colour[..., 3] = np.where(used, z['colour'][..., 3], 255)
-    q, r = int(os.environ.get('Q', 58)), int(os.environ.get('R', 58)); slope = calm(z['slope'], used).astype('f4'); slope[..., 3] = z['slope'][..., 3]; slope = slope.reshape(256, 2, 256, 2, 4).mean((1, 3)); n = slope[..., :3] / 127.5 - 1; n /= np.linalg.norm(n, axis=2, keepdims=True) + 1e-6; slope = np.dstack([n * 127.5 + 127.5, np.where(slope[..., 3] > 190, 255, 128)]).clip(0, 255).astype('u1')
-    parts = [zlib.compress(squeeze(s), 9) for s in streams]; os.environ.get('DEBUG') and print([len(p) for p in parts], len(at), len(P))
-    more, blobs = distant(z)
-    return dict(kind=kind, who=i, n=len(P), points=len(at), faces=int(len(f)), full=len(full), lite=len(lite), floor=round(float(z['floor']), 4), poses=[str(p) for p in z['poses']], **more), [zlib.compress(body, 9), image(colour, q), image(slope, r)] + blobs
+    slope = calm(z['slope'], used).astype('f4'); slope[..., 3] = z['slope'][..., 3]; slope = slope.reshape(256, 2, 256, 2, 4).mean((1, 3)); n = slope[..., :3] / 127.5 - 1; n /= np.linalg.norm(n, axis=2, keepdims=True) + 1e-6; slope = np.dstack([n * 127.5 + 127.5, np.where(slope[..., 3] > 190, 255, np.where(slope[..., 3] < 100, 76, 128))]).clip(0, 255).astype('u1')
+    parts = [deflate(squeeze(s)) for s in streams]; os.environ.get('DEBUG') and print([len(p) for p in parts], len(at), len(P))
+    more, blobs, small = distant(z)
+    return dict(kind=kind, who=i, n=len(P), points=len(at), faces=int(len(f)), full=len(full), lite=len(lite), floor=round(float(z['floor']), 4), poses=[str(p) for p in z['poses']], **more), [deflate(body)] + blobs, (colour, slope, small)
 
 
 def pack(work, out, people):
     from multiprocessing import Pool
     import glob
-    people = [(k, i) for k, i in people if k != 'pair' and os.path.exists(f'{work}/{k}-{i:02d}.npz')]; table, data, at, names = [], [], 0, []
+    people = [(k, i) for k, i in people if k != 'pair' and os.path.exists(f'{work}/{k}-{i:02d}.npz')]; table, data, at, names, tiles = [], [], 0, [], []
     with Pool(2) as pool:
-        for row, blobs in pool.imap(one, [(work, k, i) for k, i in people]):
+        for row, blobs, own in pool.imap(one, [(work, k, i) for k, i in people]):
+            tiles.append(own)
             for p in row['poses']:
                 if p not in names: names.append(p)
             row['poses'] = [names.index(p) for p in row['poses']]; row['at'] = []
@@ -96,18 +124,20 @@ def pack(work, out, people):
         z = np.load(f); b = small3(z['turns']).astype('<u4').tobytes(); pairs.append(dict(who=int(f[-6:-4]), of=z['who'].tolist(), quiet=int(z['quiet']), acts=z['acts'].tolist(), at=[at, len(b)])); data.append(b); at += len(b)
     head = json.dumps(dict(poses=names, people=table, pairs=pairs), separators=(',', ':')).encode(); os.makedirs(os.path.dirname(out) or '.', exist_ok=True)
     open(out, 'wb').write(struct.pack('<I', len(head)) + head + b''.join(data)); size = lambda k: sum(r['at'][k][1] for r in table) / 1e6
-    print(f'{len(table)} people, {os.path.getsize(out) / 1e6:.2f} MB: shape and bearing {size(0):.2f}, colour {size(1):.2f}, slopes {size(2):.2f}, light level {size(3) + size(4):.2f}. {sum(r["full"] for r in table) / len(table):.0f} and {sum(r["lite"] for r in table) / len(table):.0f} triangles, {sum(r["n"] for r in table) / len(table):.0f} vertices each')
+    sheets(out, tiles)
+    print(f'{len(table)} people, {os.path.getsize(out) / 1e6:.2f} MB: shape and bearing {size(0):.2f}, light level {size(1):.2f}. {sum(r["full"] for r in table) / len(table):.0f} and {sum(r["lite"] for r in table) / len(table):.0f} triangles, {sum(r["n"] for r in table) / len(table):.0f} vertices each')
 
 
 def splice(work, old, people):
     """Take a few people anew into a file that exists, and leave everybody else as they are."""
     raw = open(old, 'rb').read(); n = struct.unpack('<I', raw[:4])[0]; head = json.loads(raw[4:4 + n]); base = 4 + n; blob = lambda a: raw[base + a[0]:base + a[0] + a[1]]; names = head['poses']
     rows = {(r['kind'], r['who']): (r, [blob(a) for a in r['at']]) for r in head['people']}; pairs = [(q, blob(q['at'])) for q in head.get('pairs', [])]
+    tiles = dict(zip(rows, squares(old, len(rows))))
     for k, i in people:
-        row, blobs = one((work, k, i)); names += [p for p in row['poses'] if p not in names]; row['poses'] = [names.index(p) for p in row['poses']]; print(k, i, row['full'], row['lite'], sum(map(len, blobs)) // 1000, 'KB'); rows[k, i] = (row, blobs)
+        row, blobs, tiles[k, i] = one((work, k, i)); names += [p for p in row['poses'] if p not in names]; row['poses'] = [names.index(p) for p in row['poses']]; print(k, i, row['full'], row['lite'], sum(map(len, blobs)) // 1000, 'KB'); rows[k, i] = (row, blobs)
     at, data = 0, []
     for row, blobs in rows.values():
         row['at'] = []
         for b in blobs: row['at'].append([at, len(b)]); data.append(b); at += len(b)
     for q, b in pairs: q['at'] = [at, len(b)]; data.append(b); at += len(b)
-    head = json.dumps(dict(poses=names, people=[r for r, _ in rows.values()], pairs=[q for q, _ in pairs]), separators=(',', ':')).encode(); open(old, 'wb').write(struct.pack('<I', len(head)) + head + b''.join(data)); print(f'{os.path.getsize(old) / 1e6:.3f} MB')
+    head = json.dumps(dict(poses=names, people=[r for r, _ in rows.values()], pairs=[q for q, _ in pairs]), separators=(',', ':')).encode(); open(old, 'wb').write(struct.pack('<I', len(head)) + head + b''.join(data)); print(f'{os.path.getsize(old) / 1e6:.3f} MB'); sheets(old, [tiles[k] for k in rows])

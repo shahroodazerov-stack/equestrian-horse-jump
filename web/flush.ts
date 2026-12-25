@@ -1,6 +1,7 @@
 // Birds at rest beside the track: gulls on the wet sand, ducks on the
 // water, geese and grouse in the grass. They leave when the horse comes.
 import * as T from 'three'
+import {shadeFirst} from './cells'
 import {rand} from './mesh'
 import {riverOf} from '../content/country'
 import type {Relief} from './wild-relief'
@@ -55,8 +56,10 @@ function shape(b:Bird){
  }
  const g=new T.InstancedBufferGeometry();const set=(k:string,a:number[],n:number)=>g.setAttribute(k,new T.Float32BufferAttribute(a,n));set('position',at,3);set('normal',nor,3);set('fold',fold,3);set('folded',folded,3);set('kind',kind,1);set('wing',wing,1);g.setIndex(idx);return g
 }
+// Metres round the middle of a flock on the ground.
+const rest=8.5
 export function resting(root:T.Object3D,r:Relief,clock:T.IUniform,low:boolean,keep:readonly {x:number,v:number,r:number}[],perches:readonly {x:number,v:number,y:number}[]=[]){
- const {c}=r,own=rests[c.land!]??[],{f,r:river,l}=riverOf(c)!,q=rand(60013),R=c.route,flocks:{x:number,v:number,alarm:number,left:number,mesh:T.Mesh,first:number,n:number,away:number}[]=[]
+ const {c}=r,own=rests[c.land!]??[],{f,r:river,l}=riverOf(c)!,q=rand(60013),R=c.route,flocks:{x:number,v:number,alarm:number,left:number,mesh:T.Mesh,first:number,n:number,away:number,pace:number}[]=[]
  for(const kind of new Set(own.map(o=>o.kind))){
   const b:Bird=kinds[kind],spot:number[]=[],fly:number[]=[],groups=own.filter(o=>o.kind===kind),mine:typeof flocks=[]
   for(const o of groups)for(let g=0;g<o.groups;g++){
@@ -76,10 +79,10 @@ export function resting(root:T.Object3D,r:Relief,clock:T.IUniform,low:boolean,ke
     const y=perch?perch.y+(b.leg+.055)*b.span:o.on==='water'?river.level(f.local(x,v)[0])-.015*b.span:Math.max(r.height(x,v),o.on==='strand'?-.16:-9)+(b.leg+.055)*b.span
     spot.push(x,y,-v,face+(q()-.5)*2.6);fly.push(away+(q()-.5)*.5,q(),b.span*(.92+.16*q()),1e9)
    }
-   mine.push({x:X,v:V,alarm:o.alarm,left:Infinity,mesh:undefined as unknown as T.Mesh,first,n,away})
+   mine.push({x:X,v:V,alarm:o.alarm,left:Infinity,mesh:undefined as unknown as T.Mesh,first,n,away,pace:0})
   }
   if(!spot.length)continue
-  const g=shape(b);g.setAttribute('spot',new T.InstancedBufferAttribute(new Float32Array(spot),4));const go=new T.InstancedBufferAttribute(new Float32Array(fly),4);go.setUsage(T.DynamicDrawUsage);g.setAttribute('go',go);g.instanceCount=spot.length/4
+  const body=shape(b)
   const v3=(c:C)=>`vec3(${c.map(n=>n.toFixed(4)).join(',')})`,water=groups[0].on==='water'
   const move=(s:{vertexShader:string,uniforms:Record<string,T.IUniform>})=>{
    s.uniforms.clock=clock
@@ -111,7 +114,14 @@ export function resting(root:T.Object3D,r:Relief,clock:T.IUniform,low:boolean,ke
     float row=abs(fract(own_.x*26.+.35*sin(own_.z*70.))-.5);diffuseColor.rgb=a*(k>1.5&&k<3.5?1.:.80+.42*row)*(gl_FrontFacing||wing_<=0.?1.:.86);}`)}
   mat.customProgramCacheKey=()=>'flush-'+kind+water
   const shade=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});shade.onBeforeCompile=move;shade.customProgramCacheKey=()=>'flush-shade-'+kind+water
-  const o=new T.Mesh(g,mat);o.name='Resting '+kind;o.frustumCulled=false;o.castShadow=o.receiveShadow=true;o.customDepthMaterial=shade;root.add(o);mine.forEach(m=>{m.mesh=o});flocks.push(...mine)
+  // Each flock is a draw of its own with a ball round it: the one behind him and the four further on cost nothing.
+  for(const m of mine){
+   const g=new T.InstancedBufferGeometry();for(const [k,a] of Object.entries(body.attributes))g.setAttribute(k,a);g.setIndex(body.index)
+   g.setAttribute('spot',new T.InstancedBufferAttribute(new Float32Array(spot.slice(4*m.first,4*(m.first+m.n))),4));const go=new T.InstancedBufferAttribute(new Float32Array(fly.slice(4*m.first,4*(m.first+m.n))),4);go.setUsage(T.DynamicDrawUsage);g.setAttribute('go',go);g.instanceCount=m.n
+   g.boundingSphere=new T.Sphere(new T.Vector3(m.x,spot[4*m.first+1]+.5,-m.v),rest);m.pace=b.speed
+   const o=new T.Mesh(g,mat);o.name='Resting '+kind;o.castShadow=o.receiveShadow=true;o.customDepthMaterial=shade;o.userData.far=90+190*b.span;root.add(o);shadeFirst(o);m.mesh=o
+  }
+  flocks.push(...mine)
  }
  root.userData.flocks=flocks
  // One mesh holds every flock of its kind in the country. It is drawn while one of them is near enough to be seen
@@ -124,7 +134,9 @@ export function resting(root:T.Object3D,r:Relief,clock:T.IUniform,low:boolean,ke
   for(const [m,d] of kinds_){(m.geometry as T.InstancedBufferGeometry).instanceCount=d<160?all(m):0;m.castShadow=d<30}
   for(const o of flocks){
   let left=o.left;if(t<left)left=Infinity;if(left===Infinity&&(Math.hypot(o.x-px,o.v-pv)<o.alarm*(.35+.65*Math.min(1,s[4]/7))))left=t
-  if(left===o.left)continue;o.left=left;const a=o.mesh.geometry.getAttribute('go') as T.InstancedBufferAttribute;for(let i=0;i<o.n;i++)a.setW(o.first+i,left===Infinity?1e9:left/120);a.needsUpdate=true
+  // In the air the ball grows with them. After a quarter of a minute they are gone.
+  const g=o.mesh.geometry as T.InstancedBufferGeometry,up=left===Infinity?0:(t-left)/120;g.boundingSphere!.radius=rest+1.6*o.pace*Math.min(up,16);g.instanceCount=up>16?0:o.n
+  if(left===o.left)continue;o.left=left;const a=g.getAttribute('go') as T.InstancedBufferAttribute;for(let i=0;i<o.n;i++)a.setW(i,left===Infinity?1e9:left/120);a.needsUpdate=true
  }}
 }
 const frameHalf=(l:{a:readonly number[],b:readonly number[]})=>Math.hypot(l.b[0]-l.a[0],l.b[1]-l.a[1])/2

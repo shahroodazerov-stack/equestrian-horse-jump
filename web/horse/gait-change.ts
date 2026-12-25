@@ -17,13 +17,13 @@ const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 const lasts=.32
 // How much of each gait is in him, halt, walk, trot and canter, and for each of them how far its clock is ahead of
 // the one of now, in strides, and the lead it had. since in seconds, from is the gait he came out of. sure is false after a leap in time.
-export type Change={since:number,from:number,share:readonly number[],off:readonly number[],lead:readonly number[],sure:boolean,fell:number,struck:number,lost?:{had:Had,since:number,no?:boolean,grew?:number},again?:{rears:number,tips:number,since:number},sees?:{had:Had,since:number},calm?:readonly number[],let?:{ready:number,ticks:number},halt?:{since:number,was:number},no?:{since:number,was:number},falls?:number}
+export type Change={since:number,from:number,share:readonly number[],off:readonly number[],lead:readonly number[],sure:boolean,fell:number,struck:number,sprang?:number,lost?:{had:Had,since:number,no?:boolean,grew?:number},again?:{rears:number,tips:number,ready:number,grew:number,since:number},sees?:{had:Had,since:number},calm?:readonly number[],let?:{ready:number,ticks:number},halt?:{since:number,was:number},no?:{since:number,was:number},falls?:number}
 // What the core said of the fence while he was still on his way to it.
 type Had={fence:number,next:number,left:number,strides:number,ready:number,spot:number,v:number}
 type Fact={tick:number,from:number,to:number,off:number,lead:number,v:number}
 type Lost={tick:number,had:Had,no?:boolean,grew?:number}
-type Seen={tick:number,gait:number,phase:number,rate:number,lead:number,first:number,ride:object,had:Had,v:number,air:boolean,wish:number,grew:number,rears:number,tips:number}
-const facts=new WeakMap<object,{changes:Fact[],lost:Lost[],sees:Lost[],again:{tick:number,rears:number,tips:number}[]}>(),eyes=new WeakMap<object,Seen>(),now=new WeakMap<Float32Array,Change&{tick:number}>()
+type Seen={tick:number,gait:number,phase:number,rate:number,lead:number,first:number,ride:object,had:Had,v:number,air:boolean,wish:number,grew:number,rears:number,tips:number,readied:number,grows:number}
+const facts=new WeakMap<object,{changes:Fact[],lost:Lost[],sees:Lost[],again:{tick:number,rears:number,tips:number,ready:number,grew:number}[]}>(),eyes=new WeakMap<object,Seen>(),now=new WeakMap<Float32Array,Change&{tick:number}>()
 const wrap=(x:number)=>x-Math.round(x)
 // The gallop is a fast canter: nothing changes there.
 const kind=(gait:number)=>Math.min(3,Math.max(0,Math.round(gait)))
@@ -93,19 +93,19 @@ export function watch(eye:object,ride:object,s:Float32Array,version:number):Chan
  // And out of a tight turn it sees the next one from two strides away, all at once.
  if(goes&&gone>0&&s[19]<0&&!had!.air&&s[20]>=0&&s[St.Left]>=0&&had!.had.fence!==s[20]&&!sees.some(f=>Math.abs(f.tick-tick)<4)){sees.push({tick,had:had!.had});sees.sort((a,b)=>a.tick-b.tick)}
  // He was coming off the ground, and the core gives him one more stride. It does not always count that one: then only his readiness turns round.
- if(goes&&gone>0&&version>=26&&s[19]<0&&!had!.air&&had!.had.strides>=0&&(no||s[St.Left]>had!.had.strides+.2||had!.grew>.01&&s[36]<had!.had.ready-.02)&&!again.some(f=>Math.abs(f.tick-tick)<4)){again.push({tick,rears:had!.rears,tips:had!.tips});again.sort((a,b)=>a.tick-b.tick)}
+ if(goes&&gone>0&&version>=26&&s[19]<0&&!had!.air&&had!.had.strides>=0&&(no||s[St.Left]>had!.had.strides+.2||had!.grew>.01&&s[36]<had!.had.ready-.02)&&!again.some(f=>Math.abs(f.tick-tick)<4)){again.push({tick,rears:had!.rears,tips:had!.tips,ready:had!.readied,grew:had!.grows});again.sort((a,b)=>a.tick-b.tick)}
  const calm=calmed(ride,s,had?.tick??tick,goes&&gone>0)
- const first=goes?had!.first:tick;eyes.set(eye,{tick,gait,phase:s[7],rate:s[10],lead,first,ride,had:fenceOf(s),v:version<26?s[4]:calm[slow.indexOf(4)],air:s[19]>=0,wish:s[5],grew:goes&&gone>0?clip((s[36]-had!.had.ready)/gone,-.05,.05):0,rears:s[18],tips:0})
+ const first=goes?had!.first:tick;eyes.set(eye,{tick,gait,phase:s[7],rate:s[10],lead,first,ride,had:fenceOf(s),v:version<26?s[4]:calm[slow.indexOf(4)],air:s[19]>=0,wish:s[5],grew:goes&&gone>0?clip((s[36]-had!.had.ready)/gone,-.05,.05):0,rears:s[18],tips:0,readied:s[36],grows:0})
  // A no at a slow canter takes a third of a metre a second away in one tick. Half a ton needs five or six for that.
  let falls=s[4];const {seen:speeds}=lines.get(ride)![slow.indexOf(4)];for(let k=1;k<30&&!Number.isNaN(speeds[tick-k]??NaN);k++)falls=Math.max(falls,Math.min(1.5,speeds[tick-k])-.06*k)
  let i=list.length-1;while(i>=0&&list[i].tick>tick)i--
  const c:Change&{tick:number}={tick,since:9,from:gait,share:only(gait),off:[0,0,0,0],lead:[lead,lead,lead,lead],sure:tick-first>110,fell:9,struck:9,calm,falls,let:dropped(lines.get(ride)![slow.indexOf(36)],tick)}
- // Seconds since he last left the canter and since he last struck off into it.
+ // Seconds since he last left the canter and since he last struck off into it, and since he last went out of the walk into a trot or a canter.
  // And since he last stood still, with how fast he came to it: he may have been sent on again before he had finished stopping.
- for(const f of list)if(f.tick<=tick){if(f.to===0)c.halt={since:(tick-f.tick)/120,was:f.v};if(f.from===3)c.fell=(tick-f.tick)/120;if(f.to===3)c.struck=(tick-f.tick)/120}
+ for(const f of list)if(f.tick<=tick){if(f.to===0)c.halt={since:(tick-f.tick)/120,was:f.v};if(f.from===3)c.fell=(tick-f.tick)/120;if(f.to===3)c.struck=(tick-f.tick)/120;if(f.from<2&&f.to>=2)c.sprang=(tick-f.tick)/120}
  for(const f of lost)if(f.tick<=tick&&tick-f.tick<120*lasts)c.lost={had:f.had,since:(tick-f.tick)/120,no:f.no,grew:f.grew}
  for(const f of sees)if(f.tick<=tick&&tick-f.tick<120*lasts)c.sees={had:f.had,since:(tick-f.tick)/120}
- for(const f of again)if(f.tick<=tick&&tick-f.tick<24)c.again={rears:f.rears,tips:f.tips,since:tick-f.tick}
+ for(const f of again)if(f.tick<=tick&&tick-f.tick<24)c.again={rears:f.rears,tips:f.tips,since:tick-f.tick,ready:f.ready,grew:f.grew}
  if(list[i]?.to===gait){
   // Out of a halt from the canter he goes through three gaits in a second, and one is not over when the next begins.
   let k=i;while(k>0&&list[k-1].to===list[k].from&&list[k].tick-list[k-1].tick<120*lasts)k--
@@ -117,6 +117,7 @@ export function watch(eye:object,ride:object,s:Float32Array,version:number):Chan
  now.set(s,c)
  // As he was drawn, for he may still be coming down from the last time.
  const seen=eyes.get(eye)!;seen.rears=rearing(s,version);if(goes)seen.tips=gone>0?clip((seen.rears-had!.rears)/gone,-.02,.02):had!.tips
+ seen.readied=readiness(s,version);if(goes)seen.grows=gone>0?clip((seen.readied-had!.readied)/gone,-.05,.05):had!.grows
  return c
 }
 // From 30 on the core counts the seconds. Nought at the start of a ride is no change.
@@ -170,8 +171,11 @@ export function stillThere(s:Float32Array,version:number):{s:Float32Array,left:n
 // the one goes over into the other in a bow, or his neck turned round on the spot.
 export function readiness(s:Float32Array,version:number){
  if(version<26||s[19]>=0)return s[36]
- const {lost}=changeOf(s,version),late=steady(s,36),wide=.2*smooth(Math.min(s[36],late)/.3),near=wide?clip(1-Math.abs(s[36]-late)/wide):0,own=clip(Math.max(s[36],late)+wide*near*near/4),on=lost?.grew&&lost.grew>0?1-smooth(lost.since*120/18):0
- return on?own+on*(Math.max(own,coasts(lost!.had.ready,lost!.grew!,3,lost!.since*120))-own):own
+ const {lost,again}=changeOf(s,version),late=steady(s,36),wide=.2*smooth(Math.min(s[36],late)/.3),near=wide?clip(1-Math.abs(s[36]-late)/wide):0,own=clip(Math.max(s[36],late)+wide*near*near/4),on=lost?.grew&&lost.grew>0?1-smooth(lost.since*120/18):0
+ if(on)return own+on*(Math.max(own,coasts(lost!.had.ready,lost!.grew!,3,lost!.since*120))-own)
+ // And where it lets go of it half way up, it goes on up a little first: his nose turned round by 3.5 cm there.
+ // Also when he gives the fence up altogether in the tick after that.
+ return again&&!((lost?.grew??0)>0)?own+(1-smooth(again.since/24))*(coasts(again.ready,again.grew,5,again.since)-own):own
 }
 // How ready he was when he said no, and what is left of that for whatever comes back slowly then: none after a third of a second.
 export function resigned(s:Float32Array,version:number){

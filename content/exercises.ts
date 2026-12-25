@@ -26,6 +26,9 @@ export const ownAid:Record<Skill,'takeOff'|'balance'|'seat'>={oxer:'takeOff',dou
 export const helpAtHome=(skill:Skill,a:Assists):Assists=>({...a,[skill==='turn'&&a.turn?'turn':ownAid[skill]]:false})
 // The strides between two poles that lie 24 m apart. As the canter comes they are six.
 export const between=24
+// The canter of riding 32 covers a little more ground. Over 24 m who only steered came in five so often that three of the
+// five were right by themselves. Half a metre more, and it takes a rider again.
+const roomier=24.5
 const counts:Partial<Record<Skill,readonly number[]>>={late:[6,5,5,6,5],calm:[6,6,7,6,7],distance:[6,5,7,5,6]}
 export const askedOf=(c:Pick<Course,'id'>,side:number)=>counts[skillOf(c)!]?.[side-1]
 export const skillOf=(c:Pick<Course,'id'>)=>c.id.startsWith('home-')?c.id.split('-')[1] as Skill:undefined
@@ -50,7 +53,7 @@ const metres=(tall:number,by:number,low:number,high:number)=>Math.min(high,Math.
 // `tall`: what the horse is ready for, in centimetres. `body`: for a horse with a body. Its id says
 // so, and a stored ride finds the ring again that it was ridden in.
 export function homeRide(skill:Skill,tall=110,body=false):Course{
- const own=body&&(skill==='turn'||skill==='line')
+ const own=body&&(skill==='turn'||skill==='line'||skill==='distance'),apart=own?roomier:between
  const route=serpentine(),g:Gate[]=[gate([sides[0],-47],[0,1])]
  sides.forEach((x,i)=>{
   const up=i%2===0?1:-1,d:P=[0,up],n=i+1,at=(v:number):P=>[x,v*up],look=[2,5,1,4,3][i]
@@ -59,7 +62,7 @@ export function homeRide(skill:Skill,tall=110,body=false):Course{
   else if(skill==='oxer'){const h=metres(tall,rises[i],60,160);g.push(gate(at(2),d,n,h,.5+.5*Math.max(0,h-.6),[1,3,5,2,6][i]))}
   else if(skill==='water')g.push(gate(at(4),d,n,0,waters[i],0,0,2))
   else if(skill==='double'){const h=metres(tall,-20,70,110);g.push(gate(at(-8),d,n,h,0,look,1),gate(at(-.4),d,n,h,i>1?.6:0,look,2))}
-  else for(const part of [1,2])g.push(gate(at((part-1.5)*between),d,n,.3,0,i%2?4:1,part))
+  else for(const part of [1,2])g.push(gate(at((part-1.5)*apart),d,n,.3,0,i%2?4:1,part))
  })
  g.push(gate([sides[4],44],[0,1],tries+1))
  const l=length(route)
@@ -71,7 +74,7 @@ export function homeRide(skill:Skill,tall=110,body=false):Course{
   turn:[tr`Fences right after a turn`,tr`Five tight turns with a low rail after each. Hold the outside rein, the one away from the turn, or the horse drifts past the middle.`],
   calm:[tr`Seven strides instead of six`,tr`Two poles lie 24 metres apart, that is six canter strides. A shorter canter makes it seven. Ride six, six, seven, six, seven.`],
   line:[tr`Narrow fences`,own?tr`From 3.00 down to 2.20 metres wide. Ride straight at the middle, with both reins.`:tr`From 2.80 down to 1.80 metres wide. Ride straight at the middle, with both reins.`],
-  distance:[tr`Count the strides`,tr`Two poles lie 24 metres apart, that is six canter strides. A longer canter makes it five, a shorter one seven. Ride six, five, seven, five, six.`]}[skill]
+  distance:[tr`Count the strides`,own?tr`Two poles lie 24.5 metres apart, that is six canter strides. A longer canter makes it five, a shorter one seven. Ride six, five, seven, five, six.`:tr`Two poles lie 24 metres apart, that is six canter strides. A longer canter makes it five, a shorter one seven. Ride six, five, seven, five, six.`]}[skill]
  return {id:'home-'+skill+'-'+tall+(own?'-body':''),name,question,mode:0,...homeRing,route,g,spawn:[sides[0],-54],yaw:0,len:l,limit:Math.ceil(l/3.2)}
 }
 // The course that belongs to an id, for rides out of a save.

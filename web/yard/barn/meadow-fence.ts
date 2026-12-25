@@ -1,23 +1,28 @@
 // Post and rail that has stood for some years, a gate, and a water trough.
 import * as T from 'three'
+import {thrifty} from '../../lite'
 import {V,rand} from '../../mesh'
 import type {Skins} from '../../country-fence'
 import {field} from './meadow-plan'
 
 // A beam of split wood between two points: a box with a grain along it, a
 // little thicker and thinner, and never quite straight.
-export type Wood={p:number[],n:number[],u:number[],c:number[],i:number[]}
+// `s` is a shorter list of triangles for its shade.
+export type Wood={p:number[],n:number[],u:number[],c:number[],i:number[],s?:number[]}
 export function beam(out:Wood,a:T.Vector3,b:T.Vector3,w:number,h:number,tone:number,q:()=>number,parts=1){
  const d=b.clone().sub(a),l=d.length();d.normalize();const side=V().crossVectors(d,abs_(d.y)>.8?V(1,0,0):V(0,1,0)).normalize(),up=V().crossVectors(side,d),from=q()*3,row=q()
  const ring:[number,number][]=[[-.5,-.38],[-.38,-.5],[.38,-.5],[.5,-.38],[.5,.38],[.38,.5],[-.38,.5],[-.5,.38]],first=out.p.length/3,bow=(q()-.5)*.03*parts,m=ring.length
  for(let k=0;k<=parts;k++){const t=k/parts,s=1+.10*(q()-.5),c=a.clone().addScaledVector(d,l*t).addScaledVector(up,bow*4*t*(1-t));for(let j=0;j<=m;j++){const [x,y]=ring[j%m],v=c.clone().addScaledVector(side,x*w*s).addScaledVector(up,y*h*s),f=side.clone().multiplyScalar(x/Math.max(w,.01)).addScaledVector(up,y/Math.max(h,.01)).normalize();out.p.push(v.x,v.y,v.z);out.n.push(f.x,f.y,f.z);out.u.push(row+j/m*.35,from+l*t*.42);const g=tone*(.90+.2*q());out.c.push(g,g*.985,g*.95)}}
  for(let k=0;k<parts;k++)for(let j=0;j<m;j++){const o=first+k*(m+1)+j;out.i.push(o,o+m+1,o+1,o+1,o+m+1,o+m+2)}
+ if(out.s)for(let k=0;k<parts;k+=2)for(let j=0;j<m;j+=2){const o=first+k*(m+1)+j,e=first+Math.min(parts,k+2)*(m+1)+j;out.s.push(o,e,o+2,o+2,e,e+2)}
  for(const k of [0,parts]){const o=out.p.length/3,c=k?b:a,f=k?d:d.clone().negate();for(let j=0;j<m;j++){const e=3*(first+k*(m+1)+j);out.p.push(out.p[e],out.p[e+1],out.p[e+2]);out.n.push(f.x,f.y,f.z);out.u.push(row+ring[j][0]*.1,from+ring[j][1]*.1);out.c.push(tone*.9,tone*.86,tone*.78)}void c;for(let j=1;j<m-1;j++)k?out.i.push(o,o+j+1,o+j):out.i.push(o,o+j,o+j+1)}
 }
 const abs_=Math.abs
 export function furniture(root:T.Object3D,ground:(x:number,z:number)=>number,skin:Skins,low:boolean){
- const q=rand(77),out={p:[] as number[],n:[] as number[],u:[] as number[],c:[] as number[],i:[] as number[]},{x0,x1,z0,z1,gate,trough}=field,gap=2.75
+ const q=rand(77),sides:Wood[]=[],{x0,x1,z0,z1,gate,trough}=field,gap=2.75
  const run=(ax:number,az:number,bx:number,bz:number,open?:[number,number])=>{
+  // Each side is a thing of its own, so that nobody pays for the rails behind his back.
+  const out:Wood={p:[],n:[],u:[],c:[],i:[],s:[]};sides.push(out)
   const l=Math.hypot(bx-ax,bz-az),n=Math.round(l/gap),posts=Array.from({length:n+1},(_,i)=>{const t=i/n,x=ax+(bx-ax)*t,z=az+(bz-az)*t;return V(x,ground(x,z),z)}).filter(p=>!open||p.x<open[0]+.1||p.x>open[1]-.1)
   posts.forEach((p,i)=>{
    const lean=V((q()-.5)*.07,1.30+.06*q(),(q()-.5)*.07);beam(out,p.clone().add(V(0,-.2,0)),p.clone().add(lean),.125,.115,.62+.2*q(),q)
@@ -27,8 +32,10 @@ export function furniture(root:T.Object3D,ground:(x:number,z:number)=>number,ski
  }
  const open:[number,number]=[gate-1.85,gate+1.85]
  run(x0,z1,open[0],z1);run(open[1],z1,x1,z1);run(x1,z1,x1,z0);run(x1,z0,x0,z0);run(x0,z0,x0,z1)
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(out.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(out.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(out.u,2));g.setAttribute('color',new T.Float32BufferAttribute(out.c,3));g.setIndex(out.i)
- const rails=new T.Mesh(g,skin.timber);rails.name='Post and rail';rails.castShadow=rails.receiveShadow=true;root.add(rails)
+ for(const out of sides){
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(out.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(out.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(out.u,2));g.setAttribute('color',new T.Float32BufferAttribute(out.c,3));g.setIndex(out.i);g.userData.lite=new T.BufferAttribute(new Uint32Array(out.s!),1)
+  const rails=new T.Mesh(g,skin.timber);rails.name='Post and rail';rails.castShadow=rails.receiveShadow=true;root.add(rails);thrifty(rails)
+ }
  // --- a gate of galvanised tube, and the trough of the same stuff
  const zinc=new T.MeshStandardMaterial({color:0x8d9492,roughness:.46,metalness:.75}),tubes:T.BufferGeometry[]=[],y=ground(gate,z1),tube=(a:T.Vector3,b:T.Vector3,r:number)=>{const c=new T.CylinderGeometry(r,r,a.distanceTo(b),10,1);c.applyQuaternion(new T.Quaternion().setFromUnitVectors(V(0,1,0),b.clone().sub(a).normalize())).translate((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);tubes.push(c)}
  for(const h of [.18,.42,.66,.90,1.18])tube(V(gate-1.75,y+h,z1),V(gate+1.75,y+h,z1),h>1?.024:.019);for(const x of [-1.75,0,1.75])tube(V(gate+x,y+.18,z1),V(gate+x,y+1.18,z1),.021);tube(V(gate-1.75,y+.18,z1),V(gate,y+1.18,z1),.017)

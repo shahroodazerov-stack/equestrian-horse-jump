@@ -26,16 +26,17 @@ const bell=(t:number,up:number,down:number)=>t<=0?0:t<up?smooth(t/up):1-smooth((
 // stoop: how much rounder he carries his shoulders. neck: how much of a look or a nod the neck gives. chin: how high he carries it.
 // apart: how much further from the horse the irons hang, for a leg that is long below the knee. long: how much longer his leathers are.
 // back: his foot stands further back by this, where short legs would close the hip too much. snug: his knee holds on closer by this.
+// toe: how far the toe looks out, radians.
 // fist: he carries his hands further forward, higher and wider by this, where long arms would fold too much.
-export type Habit={hips:number,loin:number,crooked:number,left:number,elbow:number,busy:number,tips:number,deep:number,calf:number,boot:number,still:number,lead:number,stoop:number,neck:number,chin:number,apart:number,long:number,back?:number,snug?:number,fist:readonly [number,number,number]}
+export type Habit={hips:number,loin:number,crooked:number,left:number,elbow:number,busy:number,tips:number,deep:number,calf:number,boot:number,still:number,lead:number,stoop:number,neck:number,chin:number,apart:number,long:number,back?:number,snug?:number,toe:number,fist:readonly [number,number,number]}
 export const habits:readonly Habit[]=[
- {hips:.94,loin:1.06,crooked:.010,left:1.10,elbow:.018,busy:.8,tips:0,deep:0,calf:.8,boot:0,still:.55,lead:0,stoop:0,neck:1,chin:0,apart:0,long:0,fist:[0,0,0]},   // Elena sits deep and is quiet
- {hips:.90,loin:1.14,crooked:-.014,left:.96,elbow:.040,busy:1.6,tips:.01,deep:.0003,calf:1.05,boot:-.015,still:.66,lead:0,stoop:0,neck:1,chin:0,apart:0,long:0,fist:[0,0,0]}, // Marcus is lively, his elbows most of all
- {hips:.90,loin:.66,crooked:.016,left:1.14,elbow:.028,busy:1,tips:.065,deep:0,calf:1,boot:0,still:.8,lead:0,stoop:0,neck:1,chin:0,apart:0,long:0,fist:[0,0,0]},     // Marta is stiff in the loin and goes too early
+ {hips:.94,loin:1.06,crooked:.010,left:1.10,elbow:.018,busy:.8,tips:0,deep:0,calf:.8,boot:0,still:.55,lead:0,stoop:0,neck:1,chin:0,apart:0,long:0,toe:.10,fist:[0,0,0]},   // Elena sits deep and is quiet
+ {hips:.90,loin:1.14,crooked:-.014,left:.96,elbow:.040,busy:1.6,tips:.01,deep:.0003,calf:1.05,boot:-.015,still:.66,lead:0,stoop:0,neck:1,chin:0,apart:0,long:0,toe:.38,fist:[0,0,0]}, // Marcus is lively, his elbows most of all
+ {hips:.90,loin:.66,crooked:.016,left:1.14,elbow:.028,busy:1,tips:.065,deep:0,calf:1,boot:0,still:.8,lead:0,stoop:0,neck:1,chin:0,apart:0,long:0,toe:.16,fist:[0,0,0]},     // Marta is stiff in the loin and goes too early
  // The rivals of the career, see ride-rivals.ts.
- {hips:.84,loin:1.12,crooked:.011,left:.98,elbow:.010,busy:.45,tips:-.022,deep:.0002,calf:.62,boot:-.012,still:.5,lead:-.24,stoop:.010,neck:1,chin:-.03,apart:.014,long:.015,fist:[0,-.022,-.0015]}, // Halvard waits for the horse, a tall man who stoops
- {hips:.94,loin:1.02,crooked:-.004,left:1.06,elbow:.030,busy:1.35,tips:.050,deep:-.005,calf:1.1,boot:.003,still:.75,lead:.34,stoop:-.030,neck:1.12,chin:.01,apart:.002,long:-.034,back:.032,snug:.0015,fist:[.002,0,0]}, // Luana is always half a movement ahead
- {hips:.80,loin:.90,crooked:.003,left:1,elbow:.014,busy:.55,tips:.008,deep:0,calf:.7,boot:-.004,still:.55,lead:0,stoop:-.022,neck:.74,chin:.05,apart:.002,long:.003,fist:[0,-.014,-.003]}  // Valentin sits as in the book, and his neck knows it
+ {hips:.84,loin:1.12,crooked:.011,left:.98,elbow:.010,busy:.45,tips:-.022,deep:.0002,calf:.62,boot:-.012,still:.5,lead:-.24,stoop:.010,neck:1,chin:-.03,apart:.014,long:.025,toe:.24,fist:[0,-.022,-.0015]}, // Halvard waits for the horse, a tall man who stoops
+ {hips:.94,loin:1.02,crooked:-.004,left:1.06,elbow:.030,busy:1.35,tips:.050,deep:-.005,calf:1.1,boot:.003,still:.75,lead:.34,stoop:-.030,neck:1.12,chin:.01,apart:.002,long:-.035,back:.032,snug:.0015,toe:.30,fist:[.002,0,0]}, // Luana is always half a movement ahead
+ {hips:.80,loin:.90,crooked:.003,left:1,elbow:.014,busy:.55,tips:.008,deep:0,calf:.7,boot:-.004,still:.55,lead:0,stoop:-.022,neck:.74,chin:.05,apart:.002,long:.003,toe:.08,fist:[0,-.014,-.003]}  // Valentin sits as in the book, and his neck knows it
 ]
 // No two strides are alike. From the clock of the ride, so a replay has the same ones.
 export const alive=(t:number,who:number,k=0)=>1+.10*sin(5.93*t+1.9*who+2.1*k)+.07*sin(3.41*t+.7+who-1.3*k)

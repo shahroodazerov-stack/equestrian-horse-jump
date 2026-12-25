@@ -18,7 +18,7 @@ import {word} from './cast-lane'
 import {Joy,Warm,Worry,talks} from './cast-say'
 import {clip,ease,near,path,rig,steps,swell,toward,tread,type Doing,type Hold,type Look,type Path,type Person,type Place,type Rig,type Steps,type Turn} from './cast-rig'
 import {fetchThree,spectators,type Spot} from './cast-rail'
-import {board,bucket,cup,director,foldingChair,hood,ladder,list,plank,telephone,umbrella,type Thing} from './cast-things'
+import {board,bucket,cap,cup,director,foldingChair,hood,ladder,list,plank,telephone,umbrella,type Thing} from './cast-things'
 import {showerOf} from './crowd-rain'
 import {fetchGivers} from './givers'
 
@@ -77,7 +77,7 @@ export function passersOf({from,pace,hers}:Comes,ring:Ring=rings[5]):Passer[]{
 // ---- Them --------------------------------------------------------------------------------
 const ready=()=>crew.every(w=>packOf(w))
 export function passers(world:T.Object3D,course:Course,low:boolean){
- const ring=rings[course.circuit?.site??5]??rings[5],w0=ring.open?showerOf(course):undefined,wet=!!w0&&w0.from<0,gate=entryOf(course),lane:Place={x:gate,z:60,turn:PI/2},figures=new Map<Who,{me:Rig,shade:ReturnType<typeof tread>}>(),chair=ring.under(),phone=ring.hand==='phone'?telephone():ring.hand==='cup'?cup():list(),pail=ring.bucket===undefined?undefined:bucket(ring.bucket),brolly=wet?umbrella(ring.rain[2]):undefined,hoods:Partial<Record<Who,ReturnType<typeof hood>>>=wet?{groom:hood(ring.rain[0]),steward:hood(ring.rain[1])}:{},rail=spectators(world,low,ring.dye,wet)
+ const ring=rings[course.circuit?.site??5]??rings[5],w0=ring.open?showerOf(course):undefined,wet=!!w0&&w0.from<0,gate=entryOf(course),lane:Place={x:gate,z:60,turn:PI/2},figures=new Map<Who,{me:Rig,shade:ReturnType<typeof tread>}>(),chair=ring.under(),phone=ring.hand==='phone'?telephone():ring.hand==='cup'?cup():list(),pail=ring.bucket===undefined?undefined:bucket(ring.bucket),brolly=wet?umbrella(ring.rain[2]):undefined,hoods:Partial<Record<Who,ReturnType<typeof hood>>>=wet?{groom:hood(ring.wears.groom.find(q=>q[0]===jumper)?.[1]??ring.rain[0]),steward:cap(ring.rain[1])}:{},rail=spectators(world,low,ring.dye,wet)
  const things=[chair,phone,pail,brolly,...Object.values(hoods)].filter(q=>!!q);for(const q of things)world.add(q.mesh)
  let plan:{of:number,at:Comes,list:Passer[]}|undefined,was=0,here=false
  const rest=()=>{for(const f of figures.values()){f.me.show(false);f.shade.show(false)}for(const q of things)q.mesh.visible=false;rail.rest()}

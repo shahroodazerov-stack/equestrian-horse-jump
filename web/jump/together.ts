@@ -6,7 +6,7 @@
 // fitted he is flat and stiff in the neck. Between the two nothing changes.
 import {clip} from '../mesh'
 import {St,tells} from '../../content/ride-events'
-import {steady} from '../horse/gait-change'
+import {readiness,steady} from '../horse/gait-change'
 import type {Mood} from '../horse/reactions'
 
 export const TOGETHER=189,WEIGHT=St.Weight // of the state
@@ -19,7 +19,7 @@ export const goesInto=(ready:number,t:number)=>t<.1?1:1-smooth((ready-.05)/.80)
 // The first strides after a jump that was right. t counts from the first forefoot on the ground.
 export function goesOn(m:Mood,s:ArrayLike<number>,t:number,version:number){
  if(!(t>.1&&t<3))return
- const k=Math.max(0,freed(s,version))*smooth((t-.1)/.45)*goesInto(s[36],t);if(!k)return
+ const k=Math.max(0,freed(s,version))*smooth((t-.1)/.45)*goesInto(readiness(s as Float32Array,version),t);if(!k)return
  m.neck-=.095*k;m.head+=.055*k;m.ears[0]+=.75*k;m.ears[1]+=.75*k;m.step+=.14*k;m.under+=.03*k;m.flag+=.50*k;m.open+=.35*k;m.nostril+=.10*k
 }
 // Whoever is left behind falls on the cantle and hangs on the mouth, and the horse says so in the same moment: head up,

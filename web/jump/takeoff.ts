@@ -31,7 +31,7 @@ export const leans=(pitch:number,time:number)=>.005*smooth((pitch-.09)/.04)*(1-s
 // long one: up again he was thrown by 25 cm within a tenth of a second. Metres of that which he keeps. height: of the trunk in the core.
 const hurries=(rate:number)=>smooth((rate-3)/1.2)
 export const crouches=(height:number,phase:number,rate:number)=>height<0?.4*height*height/(.06-height)*hurries(rate)*(1-smooth((phase-.55)/.35)):0
-export const rears=(ready:number,phase:number,time:number,rate=3)=>time<0?.128*last(phase,.58-earlier(rate))*smooth((ready-.35)/.55):.128*smooth((was(ready,time)-.35)/.55)*ebbs(ready,time,.19,.055)+.045*smooth(time/.075)*(1-smooth((time-.055)/.135))
+export const rears=(ready:number,phase:number,time:number,rate=3)=>time<0?.128*last(phase,.58-earlier(rate))*smooth((ready-.35)/.55):.128*smooth((was(ready,time)-.35)/.55)*ebbs(ready,time,.19,.055)+.085*smooth(time/.095)*(1-smooth((time-.055)/.135))
 // The neck comes up while the forelegs throw up the forehand, and goes ahead again as soon as the hind legs push:
 // so it stays a hand's breadth over the line of his back, and he does not go off like a horse that rears. In radians, down.
 const pushes=(ready:number,phase:number,rate=3)=>last(phase,.50-.5*earlier(rate))*smooth((ready-.40)/.45)

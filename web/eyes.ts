@@ -3,11 +3,13 @@
 import * as T from 'three'
 import {V,rand} from './mesh'
 import {single} from './hair'
+import {fit as pattern} from './fit'
 import type {Fit} from './anatomy'
 import {most,type Gaze,type Spot} from './horse/gaze'
 import {coat as coatOf} from '../content/coats'
 
-type Eye=Fit&{gaze:number[],globe:number}
+// white and bend come from the body (horse/build.ts): how much white always shows, and where a point of the pattern lies on it.
+type Eye=Fit&{gaze:number[],globe:number,white?:number,bend?:(p:number[])=>[number,number,number]}
 function globe(fit:Eye){
  const g=new T.SphereGeometry(fit.globe,40,28)
  const p=g.attributes.position,v=V()
@@ -49,19 +51,20 @@ function wet(fright:{value:number},wide:{value:number},door:Door){
  const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.3,clearcoat:1,clearcoatRoughness:.025,ior:1.4,specularIntensity:.06})
  m.onBeforeCompile=shader=>{
   shader.uniforms.fright=fright;shader.uniforms.wide=wide;shader.uniforms.room=door.room;shader.uniforms.doorWay=door.way;shader.uniforms.doorGlow=door.glow
-  shader.vertexShader='varying vec3 eyeAt,eyeView;varying vec2 eyeUp;\n'+shader.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
-   eyeAt=position;eyeView=transpose(mat3(modelMatrix))*(cameraPosition-(modelMatrix*vec4(transformed,1.)).xyz);
+  shader.vertexShader='attribute float ahead;varying vec3 eyeAt,eyeView;varying vec2 eyeUp;varying float eyeAhead;\n'+shader.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
+   eyeAt=position;eyeAhead=ahead;eyeView=transpose(mat3(modelMatrix))*(cameraPosition-(modelMatrix*vec4(transformed,1.)).xyz);
    // A horse turns its eyes in their sockets as the head goes up and down, so
    // that the pupil stays level with the ground. Four fifths of the way here.
    eyeUp=(transpose(mat3(modelMatrix))*vec3(0.,1.,0.)).xy;eyeUp=normalize(mix(vec2(0.,1.),eyeUp/max(.2,length(eyeUp)),.8));`)
-  shader.fragmentShader=`varying vec3 eyeAt,eyeView;varying vec2 eyeUp;uniform float fright,wide,room;uniform vec3 doorWay,doorGlow;
+  shader.fragmentShader=`varying vec3 eyeAt,eyeView;varying vec2 eyeUp;varying float eyeAhead;uniform float fright,wide,room;uniform vec3 doorWay,doorGlow;
    float eh(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453);}
    float en(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(eh(i),eh(i+vec2(1,0)),f.x),mix(eh(i+vec2(0,1)),eh(i+vec2(1,1)),f.x),f.y);}
    `+shader.fragmentShader.replace('#include <map_fragment>',`
    vec3 V0=normalize(eyeView);
    vec2 q=eyeAt.xy*1000.;                                  // millimetres on the front of the globe
    // In fear the eye rolls ahead and down, and behind the iris a crescent of white comes up.
-   vec2 ball=q;q-=fright*vec2(5.2,-2.4);
+   // A horse that only worries shows it at the back corner alone.
+   vec2 ball=q;q-=fright*vec2(5.2*eyeAhead,-2.4);float behind=mix(smoothstep(5.,-6.,ball.x*eyeAhead),1.,smoothstep(.40,.80,fright));
    // Look through the cornea to the iris 3.4 mm behind it.
    vec3 bent=refract(-V0,normalize(eyeAt),1./1.34);
    vec2 iq=q+bent.xy/max(.25,-bent.z)*3.4*smoothstep(19.,10.,length(q));
@@ -70,7 +73,7 @@ function wet(fright:{value:number},wide:{value:number},door:Door){
    float fibre=en(vec2(ang*26.,iris*3.))*.5+en(vec2(ang*61.,iris*6.))*.3+en(vec2(ang*9.,iris*9.))*.35;
    // The white is brown near the iris. It shows, if at all, in the corners.
    vec3 sclera=mix(vec3(.020,.012,.009),mix(vec3(.030,.018,.013),vec3(.105,.070,.056),smoothstep(20.5,24.5,abs(q.x))),smoothstep(1.10,1.34,limb));
-   if(fright>.01){float vein=smoothstep(.60,.86,en(vec2(ang*13.+3.*en(q*.35),limb*2.6)))*.5;sclera=mix(sclera,mix(vec3(.47,.415,.375),vec3(.34,.115,.085),vein)*mix(.55,1.,smoothstep(1.12,1.45,limb)),smoothstep(1.03,1.16,limb)*smoothstep(0.,.35,fright)*.86);}
+   if(fright>.01){float vein=smoothstep(.60,.86,en(vec2(ang*13.+3.*en(q*.35),limb*2.6)))*.5;sclera=mix(sclera,mix(vec3(.47,.415,.375),vec3(.34,.115,.085),vein)*mix(.55,1.,smoothstep(1.12,1.45,limb)),smoothstep(1.03,1.16,limb)*smoothstep(0.,.35,fright)*.86*behind);}
    // Radial folds: ridges that catch the light and grooves between them, fine near the pupil and
    // broader outwards, and a ring where the two layers of the iris meet.
    float fold_=1.-abs(2.*en(vec2(ang*17.+1.5*en(iq*.3),iris*1.6+7.))-1.),ring_=exp(-pow((iris-.62-.05*en(vec2(ang*7.,2.)))/.07,2.));
@@ -152,9 +155,10 @@ function wet(fright:{value:number},wide:{value:number},door:Door){
 // back along the opening of the lids, up, and out. Read off the body.
 const margin=(a:number)=>[a,16.4*Math.sqrt(Math.max(0,1-((a+2.5)/27.8)**2)),21.6+.2*a] as const
 // Lashes stand in little sheaves, long over the front half, and slope down and
-// out before the eye. Each is a three-sided stalk that thins to nothing.
-function lashes(fit:Eye,side:number){
- const pos:number[]=[],nor:number[]=[],col:number[]=[],index:number[]=[],r=rand(41)
+// out before the eye. Each is a three-sided stalk that thins to nothing. They are planted on the lid of the pattern and
+// go with it to any other, wherever that one is drawn.
+function lashes({bend}:Eye,side:number){
+ const fit:Eye=pattern,pos:number[]=[],nor:number[]=[],col:number[]=[],index:number[]=[],r=rand(41)
  const centre=V(fit.eye[0],fit.eye[1],Math.abs(fit.eye[2])*side),out=V(fit.gaze[0],fit.gaze[1],-fit.gaze[2]*side).normalize()
  const back=V(fit.lid[0],fit.lid[1],0);back.addScaledVector(out,-back.dot(out)).normalize()
  const up=V().crossVectors(out,back).normalize();if(up.y<0)up.negate()
@@ -183,6 +187,7 @@ function lashes(fit:Eye,side:number){
  for(let i=0;i<26;i++){
   const a=-20+38*(i+r())/26;stalk(a,-16.6*Math.sqrt(Math.max(0,1-((a+1)/28)**2)),22.4+.18*a,[.5*(r()-.5),-.35-.3*r(),.85],3+4*r(),.1*r(),.07)
  }
+ if(bend)for(let i=0;i<pos.length;i+=3){const q=bend([pos[i],pos[i+1],pos[i+2]]);pos[i]=q[0];pos[i+1]=q[1];pos[i+2]=q[2]}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3))
  g.setAttribute('color',new T.Float32BufferAttribute(col,4));g.setIndex(index)
  return g
@@ -193,14 +198,16 @@ export const lashOf=(id:string)=>coatOf(id).coat[1]>.3?0xb4ada2:0x33281f
 export function eyes(head:T.Object3D,skeleton:T.Skeleton,fit:Eye,low:boolean,gaze?:Gaze,lash_=0x33281f){
  const fright={value:0},wide={value:.3},door:Door={room:{value:0},way:{value:V(0,0,1)},glow:{value:new T.Color(1,1,1)}},glass=wet(fright,wide,door),hair=single(lash_),shape=globe(fit)
  // How much of the white shows comes from what the horse feels (reactions.ts).
- const feel=()=>{fright.value=T.MathUtils.clamp((head.parent?.userData.way as {mood?:{white?:number}}|undefined)?.mood?.white??0,0,1)}
+ const feel=()=>{fright.value=T.MathUtils.clamp((head.parent?.userData.way as {mood?:{white?:number}}|undefined)?.mood?.white??0,fit.white??0,1)}
  return [-1,1].map(side=>{
-  const ball=new T.Mesh(shape,glass),name=side<0?'LLid':'RLid'
+  const own=side<0?shape.clone():shape,ball=new T.Mesh(own,glass),name=side<0?'LLid':'RLid'
   ball.position.set(fit.eye[0],fit.eye[1],Math.abs(fit.eye[2])*side)
   // +X follows the opening between the lids, +Z looks outwards.
   const z=V(fit.gaze[0],fit.gaze[1],-fit.gaze[2]*side).normalize()
   const x=V(-fit.lid[0],-fit.lid[1],0).addScaledVector(z,fit.lid[0]*z.x+fit.lid[1]*z.y).normalize(),y=V().crossVectors(z,x)
   if(y.y<0){y.negate();x.negate()}
+  // Both globes have +Z outwards and +Y up, so along +X one looks ahead and the other back. The iris must know.
+  own.setAttribute('ahead',new T.Float32BufferAttribute(new Float32Array(own.attributes.position.count).fill(Math.sign(x.x)||1),1))
   const rest=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,z))
   ball.quaternion.copy(rest);ball.receiveShadow=true;head.add(ball)
   const at=V(),to=V(),turned=new T.Vector2(),before=new T.Vector2(),inverse=new T.Matrix4(),back=rest.clone().invert(),q=new T.Quaternion(),e=new T.Euler()

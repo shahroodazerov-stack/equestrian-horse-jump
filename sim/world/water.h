@@ -63,8 +63,11 @@ inline void step(Water&f){
   const bool wet=t.low<f.high[m],had=known&&o.low<f.high[m];
   if(known&&f.splashed<splashes){
    const float hit=wet&&!had?-vy:0,rip=!wet&&had?root(vy*vy+speed*speed)*.6f:0,cut=wet&&had&&speed>2.5f&&under<.35f?(speed-2.5f)*.10f:0;
-   const float power=hit+rip+cut,litres=1000*4*t.half*t.half*least(deep,.12f)*within(power*.55f,0,3.2f);
-   if(power>.12f&&litres>.004f){const float ahead=hit>0?.35f:.7f;f.splash[f.splashed++]={t.x,t.v,litres,vx*ahead,vv*ahead,.5f+.55f*power+.12f*speed,i};}
+   // A step sinks in. A leg that comes down out of a jump with the whole horse behind it drives a
+   // hollow to the bottom, and what it throws grows with the energy that it brings. It goes ahead of him, for it is his pace that it takes.
+   const float slam=hit>2.2f?1.1f*(hit-2.2f)*(hit-2.2f)*least(most(deep/.12f,1),2.2f):0;
+   const float power=hit+rip+cut,litres=1000*4*t.half*t.half*least(deep,.12f)*(within(power*.55f,0,3.2f)+least(slam,14));
+   if(power>.12f&&litres>.004f){const float ahead=hit>0?.35f+.05f*least(slam,9):.7f;f.splash[f.splashed++]={t.x,t.v,litres,vx*ahead,vv*ahead,least(.5f+.55f*power+.12f*speed+.13f*least(slam,9),6.f),i};}
   }
  }
  // 2. The slope of the surface sets the water going, the bed holds it back.

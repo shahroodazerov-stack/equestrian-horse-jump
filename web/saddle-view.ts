@@ -11,6 +11,7 @@ export function headless(rider:Object3D,on:boolean,armless?:boolean){
  rider.traverse(o=>{
   // The clothes are one mesh and know which of them are worn on the head.
   if(o.userData.saddle)o.visible=on&&!bare
+  if(o.userData.afar)o.visible=!on
   const m=(o as Mesh).material as Material|undefined
   if(o.userData.bare){o.userData.bare.value=on?1:0;for(const q of [m].flat())if(q)q.colorWrite=q.depthWrite=!bare}
   if(m&&/^Rider (skin|eye|strand|locks|hair|single hairs)$/.test(o.name))m.colorWrite=m.depthWrite=!on

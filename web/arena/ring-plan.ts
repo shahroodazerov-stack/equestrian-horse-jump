@@ -41,13 +41,14 @@ export function room(c:Course){
  // A little more than he needs, or what stands there pushes him against the boards.
  const after=tracks(c).map(t=>[t.at[0],-t.at[1],t.half+1.2])
  const px=Float64Array.from(way,p=>p[0]),pz=Float64Array.from(way,p=>p[1])
+ // The widest step along the line: from a point far off, that many steps cannot come near.
+ let wide=1e-6;for(let k=1;k<px.length;k++)wide=max(wide,hypot(px[k]-px[k-1],pz[k]-pz[k-1]))
  for(let j=0;j<H;j++)for(let i=0;i<W;i++){
   const x=i-sheet.x,z=j-sheet.z;let d=min(floor.half-.3-abs(x),floor.south-.4-z,z+(floor.north-.4))
   // The corners have their own gardens, the gate its swing and its way in.
   d=min(d,hypot(cx-abs(x),(z>0?cz:cn)-z)-2.7,near(x,z,[gx,60],[gx,50])-3.4,hypot(x-gx+1,z-58)-5,near(x,z,from,lead)-5.5,near(x,z,[gx,54.5],from)-2.8)
   for(const [a,b] of stations)d=min(d,hypot(x-a,z-b)-4.6)
-  // The root is drawn once, for the nearest of a thousand points.
-  let q2=1e9;for(let k=0;k<px.length;k++){const u=x-px[k],v=z-pz[k],q=u*u+v*v;if(q<q2)q2=q}
+  let q2=1e9,q1=sqrt(q2);for(let k=0;k<px.length;){const u=x-px[k],v=z-pz[k],q=u*u+v*v;if(q<q2){q2=q;q1=sqrt(q);k++}else k+=max(1,(sqrt(q)-q1)/wide*.999|0)}
   d=min(d,sqrt(q2)-berth)
   for(const [a,b,w] of after){const q=hypot(x-a,z-b)-w;if(q<d)d=q}
   for(const b of boxes){const u=abs((x-b.x)*b.dx+(z-b.z)*b.dz)-b.l,v=abs((x-b.x)*b.dz-(z-b.z)*b.dx)-b.w,q=u>0&&v>0?hypot(u,v):max(u,v);if(q<d)d=q}

@@ -65,8 +65,9 @@ export class Eye{
 export const bigger=1.12
 export const asksLeg=(s:ArrayLike<number>,g:{h:number,k?:number,l?:number})=>s[19]<0&&s[5]>=3&&(g.h>bigger||g.k===2)&&s[21]<21&&s[21]>2.4&&s[St.Impulsion]<.84
 export type Known={leg:number,hand:number,turn:number,gallop?:number,check?:number} // the last two across the country, from version 27 on
+const forgets=3 // seconds in a canter with the way open
 export class Quiet{
- private was=0;private idle=0;private tick=0;private held=0;private wide=0;private round=0;private runs=0;private fast=false
+ private was=0;private idle=0;private tick=0;private held=0;private wide=0;private round=0;private runs=0;private fast=false;private slow=0
  constructor(public known:Known){}
  ask(c:Course,s:Float32Array,next:number,help:Assists,big=false):Ask|'leg'|'hands'|'turn'|'check'{
   const dt=Math.min(.2,Math.max(0,(s[0]-this.tick)/120));this.tick=s[0]
@@ -90,8 +91,11 @@ export class Quiet{
    if(s[5]===4){this.runs+=dt;if(this.runs>2){this.known.gallop=gallop+1;this.runs=-99}}else this.runs=0
    if(s[4]>8.8)this.fast=true
    else if(this.fast&&s[4]<7.6){this.fast=false;if(far<50**2)this.known.check=check+1}
+   // Water and combinations bring him back to a canter, and who has just learned the gallop
+   // stays in it to the finish. On a long open way he is told again.
+   this.slow=s[5]===3&&far>75**2?this.slow+dt:0
    const hard=c.g[next].w<2.4||[4,6,7].includes(c.g[next].k!)||c.g[next].part>0
-   if(s[5]===3&&far>75**2&&gallop<3)return 'gallop'
+   if(s[5]===3&&far>75**2&&(gallop<3||this.slow>forgets))return 'gallop'
    if(this.fast&&hard&&far<48**2&&far>14**2&&check<3)return 'check'
   }else if(c.mode===2&&s[5]===3&&s[21]>18)return 'gallop'
   if(help.takeOff&&big&&s[20]===next&&asksLeg(s,c.g[next]))return 'leg'

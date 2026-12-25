@@ -446,5 +446,37 @@
    "haze": 0.002,
    "disc": false
   }
+ },
+ "41": {
+  "name": "kloppenheim_06",
+  "elevation": 8.0,
+  "rig": {
+   "sun": 4.8,
+   "tint": [
+    1.2,
+    1,
+    0.66
+   ],
+   "sky": 1.1,
+   "exposure": 1.5,
+   "haze": 0.002,
+   "disc": true
+  }
+ },
+ "42": {
+  "name": "wasteland_clouds",
+  "elevation": 7.7,
+  "rig": {
+   "sun": 5.2,
+   "tint": [
+    1.2,
+    1,
+    0.7
+   ],
+   "sky": 1.2,
+   "exposure": 1.5,
+   "haze": 0.002,
+   "disc": true
+  }
  }
 }

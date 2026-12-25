@@ -52,7 +52,7 @@ export function feed(set:Stage,l:Loose,m:Manner,{heading=set.heading,at=V(),seed
  set.world.add(scoop,lock);for(const g of Object.values(sweets)){g.matrixAutoUpdate=false;g.visible=false;set.world.add(g)}
  if(!set.low)parted(l)
  // Hay between the lips while it looks up. It gets shorter from chew to chew.
- const wisp=thing('wisp'),mouth=new T.Group();mouth.position.set(1.372,1.462,0);mouth.add(wisp);l.head.add(mouth)
+ const wisp=thing('wisp'),mouth=new T.Group();mouth.position.copy(l.lips).add(V(-.033,.007,0));mouth.add(wisp);l.head.add(mouth)
  // Falling oats.
  const many=170,grain=new T.InstancedMesh(new T.OctahedronGeometry(1,0),new T.MeshStandardMaterial({color:new T.Color(.55,.39,.18),roughness:.5}),many),drops=Array.from({length:many},()=>({p:V(0,-9,0),v:V(),spin:0,land:0}));grain.frustumCulled=false;grain.castShadow=true;set.world.add(grain);let next=0
  const s={time:0,phase:'fill' as 'fill'|'eat'|'done',near:0,back:0,idle:0,eat:0,pour:0,carry:undefined as Load|'treat'|undefined,treat:0,close:0,since:9,given:'',waited:true,asked:false,poured:0,level:0,over:0,bite:0,show:0,out:0,last:undefined as Load|'treat'|undefined}

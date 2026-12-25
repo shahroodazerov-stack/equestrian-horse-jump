@@ -1,11 +1,12 @@
 // Whole rides on the flat, every tick of them: a good round, and a rider who keeps sending him at a fence and stopping him. Before
 // the fence that he refused again and again his neck jumped by up to thirteen degrees each time that he was sent on.
 import assert from 'node:assert/strict'
-import {names,whole,type What} from '../../tools/gait/whole'
+import {names as all,whole,type What} from '../../tools/gait/whole'
 import {Happens} from '../../content/ride-events'
 import {ridden} from '../../tools/shoot/scripted'
 
-const most:Record<What,number>={croup:1.6,withers:1.3,poll:2.1,neck:1.3,nose:2,trunk:1.3,tips:2.3,rolls:1.5}
+// The tail has the end of this test to itself: when he lashes out with it, it whips.
+const names=all.filter(k=>k!=='tail'),most:Record<What,number>={croup:1.6,withers:1.3,poll:2.1,neck:1.3,nose:2,trunk:1.3,tips:2.3,rolls:1.5,tail:4}
 await Promise.all([{rider:'stop'},{rider:'good',site:5,seed:1,tall:160,drops:7}].map(async o=>{
  const run=ridden(o as never),{steps,stances}=await whole(run),flat=steps.filter(q=>q.air<0&&q.landed>.45),named=JSON.stringify(o)
  for(const q of flat)for(const k of names)assert((q.by[k]??0)<most[k],`${k} makes a step of ${q.by[k]?.toFixed(2)} in tick ${q.tick} of ${named}`)
@@ -16,10 +17,18 @@ await Promise.all([{rider:'stop'},{rider:'good',site:5,seed:1,tall:160,drops:7}]
 }))
 // Two moments of other horses in Paris. Something frightens Mistral at 7945, which made him hot in one tick, and his head went up by four
 // centimetres with it. And from Orion the core wants one more short stride at 6619, after his forehand had come up already.
-await Promise.all([[4,7850,8000],[1,6560,6680]].map(async ([horse,from,to])=>{
- const {steps}=await whole(ridden({rider:'good',site:5,seed:2,tall:160,drops:11,horse}),{style:horse,from,to}),flat=steps.filter(q=>q.air<0&&q.landed>.45)
+// On riding 26, which careers from before still ride: Vesper is tired at 10626 and trots, the leg wakes her up, and her head flew up by ten.
+await Promise.all([[4,7850,8000],[1,6560,6680],[5,10560,10700,26]].map(async ([horse,from,to,version])=>{
+ const {steps}=await whole(ridden({rider:'good',site:5,seed:2,tall:160,drops:11,horse,...(version?{version}:{})}),{style:horse,from,to}),flat=steps.filter(q=>q.air<0&&q.landed>.45)
  for(const q of flat)for(const k of names)assert((q.by[k]??0)<most[k],`${k} makes a step of ${q.by[k]?.toFixed(2)} in tick ${q.tick} of horse ${horse}`)
  console.log(`horse ${horse}, ticks ${from} to ${to}: ${flat.length} small steps`)
+}))
+// Sent at a fence and stopped. Vesper dances while she stands, and in the tick in which she set off at 1938 that was cut off, 10 cm at the poll. And
+// Sienna carries her neck upright as it is: when she said no at 3438 it flew back past upright.
+await Promise.all([[5,1880,1960],[2,3420,3500]].map(async ([horse,from,to])=>{
+ const {steps}=await whole(ridden({rider:'stop',horse}),{style:horse,from,to})
+ for(const q of steps)for(const k of names)assert((q.by[k]??0)<most[k],`${k} makes a step of ${q.by[k]?.toFixed(2)} in tick ${q.tick} of horse ${horse}, stopped again and again`)
+ console.log(`horse ${horse}, ticks ${from} to ${to}, stopped and sent on: ${steps.length} small steps`)
 }))
 // Up the two steps of a bank in the Highlands. The ground goes up by two thirds of a metre within a hand's breadth there, and trunk, neck and head
 // went with it in two ticks: 14 cm at the poll. Between the landing on the upper step and the edge that he jumps down from he goes on quietly.
@@ -28,3 +37,9 @@ await Promise.all([[4,7850,8000],[1,6560,6680]].map(async ([horse,from,to])=>{
  for(const q of on)for(const k of names)assert((q.by[k]??0)<most[k],`${k} makes a step of ${q.by[k]?.toFixed(2)} in tick ${q.tick} on the bank`)
  console.log(`on the bank: ${on.length} small steps`)
 }
+// He flies on the one lead and lands on the other, as he does out of many a line. The tail went over with it, 15 cm to the side in the tick of the touchdown.
+await Promise.all([[5,8180,8260,30],[4,2660,2740,30],[0,9390,9470,26]].map(async ([horse,from,to,version])=>{
+ const {steps}=await whole(ridden({rider:'good',site:5,seed:2,tall:160,drops:11,horse,version}),{style:horse,from,to})
+ for(const q of steps)assert((q.by.tail??0)<most.tail,`the tail leaps by ${q.by.tail?.toFixed(1)} cm in tick ${q.tick} of horse ${horse}`)
+ console.log(`horse ${horse}, landing on the other lead: his tail swings over`)
+}))

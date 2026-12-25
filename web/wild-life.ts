@@ -3,6 +3,7 @@ import * as T from 'three'
 import {rand} from './mesh'
 import {riverOf} from '../content/country'
 import {noiseShader} from './wild-ground'
+import {plainShade,ranked,shadowReach,shadeFirst} from './cells'
 import type {Relief} from './wild-relief'
 import {wayOf} from './nature/progress'
 import {wallAway,wallBeside} from './nature/walls'
@@ -166,7 +167,7 @@ export function skinOf(kind:Herd['kind'],name:string,body:Body,clock:T.IUniform,
  return {mat,shade}
 }
 export function wildLife(root:T.Object3D,r:Relief,meadows:readonly Meadow[],key:T.Vector3,fill:number,clock:T.IUniform,low:boolean){
- const {c}=r,q=rand(90211),levels:{kind:Herd['kind'],body:Body,mesh:T.InstancedMesh[],all:Beast[],still:T.Matrix4[]}[]=[],left=meadows.map(()=>Infinity),way=wayOf(r),
+ const {c}=r,q=rand(90211),levels:{kind:Herd['kind'],body:Body,mesh:{o:T.InstancedMesh,rows:ReturnType<typeof ranked>}[],all:Beast[],still:T.Matrix4[]}[]=[],left=meadows.map(()=>Infinity),way=wayOf(r),
   // Metres along the course at which he comes too near, and the way they take then.
   alarm=meadows.map(m=>m.alarm??Infinity),out=meadows.map(m=>m.run)
 
@@ -186,10 +187,12 @@ export function wildLife(root:T.Object3D,r:Relief,meadows:readonly Meadow[],key:
   // Their places in the crowd when sheep run together: close, in no order.
   const seats=meadows.map(()=>0);for(const o of all){const i=seats[o.herd]++,a=i*2.4+.5*o.late,d=1.0*Math.sqrt(i+.4)*(.9+.3*o.late);o.slot=[d*Math.cos(a)*1.25,d*Math.sin(a)]}
   const body=shapes.get(kind.kind)!,{mat,shade}=skinOf(kind.kind,kind.coat,body,clock)
-  const forms=kind.coat==='fallow'&&body.form.fallow0?[body.form.fallow0,body.form.fallow1]:body.size,mesh=(low?[forms[1]]:forms).map(from=>{
+  // The third form is for those that are hardly taller than twenty pixels, the last one only throws the shadow.
+  const palmed=kind.coat==='fallow'&&!!body.form.fallow0,forms=palmed?[body.form.fallow0,body.form.fallow1,body.form.fallow2]:body.size,mesh=(low?[forms[1]]:forms).map((from,j)=>{
    const g=new T.BufferGeometry();for(const [n,a] of Object.entries(from.attributes))g.setAttribute(n,a);g.setIndex(from.index)
    for(const n of ['row_','mix_','who_']){const a=new T.InstancedBufferAttribute(new Float32Array(4*all.length),4);a.setUsage(T.DynamicDrawUsage);g.setAttribute(n,a)}
-   const o=new T.InstancedMesh(g,mat,all.length);o.name='Herd';o.castShadow=!low;o.receiveShadow=true;o.frustumCulled=false;o.customDepthMaterial=shade;o.instanceMatrix.setUsage(T.DynamicDrawUsage);o.count=0;o.visible=false;root.add(o);return o})
+   const o=new T.InstancedMesh(g,mat,all.length);o.name='Herd';o.castShadow=!low;o.receiveShadow=true;o.customDepthMaterial=shade;o.instanceMatrix.setUsage(T.DynamicDrawUsage);o.count=0;o.visible=false;root.add(o)
+   const rows=ranked(o,['row_','mix_','who_'].map(n=>g.getAttribute(n) as T.InstancedBufferAttribute),2.5*kind.size);if(!low&&(palmed||!j))plainShade(o,(palmed&&j?body.form.fallow3:forms[1]).index!);shadeFirst(o);return {o,rows}})
   levels.push({kind:kind.kind,body,mesh,all,still:all.map(a=>pose(a.x,a.z,a.turn,a.size,new T.Matrix4()))})
  }
  birds(root,r,key,fill,clock,low)
@@ -214,7 +217,7 @@ export function wildLife(root:T.Object3D,r:Relief,meadows:readonly Meadow[],key:
     if(over<0)left[i]=Infinity;else if(left[i]===Infinity||jumped)left[i]=over<1.5?tick:tick-over/9*120})},
   roam(eye:T.Vector3){
    const now=clock.value as number
-   for(const {kind,body,mesh,all,still} of levels){const n=mesh.map(()=>0),k=shy[kind];all.forEach((o,i)=>{
+   for(const {kind,body,mesh,all,still} of levels){const k=shy[kind];for(const m of mesh)m.rows.begin();all.forEach((o,i)=>{
     const flee=out[o.herd],since=left[o.herd]===Infinity||!k||!flee?-1:(tick-left[o.herd])/120-.6*o.late,t=k?since-k.look:-1;let at=still[i],pace=0,total=0,turn=o.turn
     if(k&&flee&&t>0){
      place(o,k,flee,kind,t,here);place(o,k,flee,kind,t+.12,next);const dx=next[0]-here[0],dv=next[1]-here[1];pace=Math.hypot(dx,dv)/.12
@@ -230,8 +233,8 @@ export function wildLife(root:T.Object3D,r:Relief,meadows:readonly Meadow[],key:
      parts(body.poses,[...stride('run',10,total/(body.run!*o.size)+o.late,fast),...stride('trot',8,total/(body.trot!*o.size)+o.late,trot),...(fast+trot<.999?head(1-fast-trot):[])])
     }else if(up<.5)parts(body.poses,[['left',(1-2*up)*(1-sway)],['right',(1-2*up)*sway],['half',2*up]])
     else parts(body.poses,[['half',2-2*up],...head(2*up-1)])
-    const j=!low&&far>40?1:0,g=mesh[j].geometry.attributes,c=n[j]++;mesh[j].setMatrixAt(c,at);(g.row_ as T.InstancedBufferAttribute).setXYZW(c,row4.x,row4.y,row4.z,row4.w);(g.mix_ as T.InstancedBufferAttribute).setXYZW(c,mix4.x,mix4.y,mix4.z,mix4.w);(g.who_ as T.InstancedBufferAttribute).setXYZW(c,seed,o.buck,Math.min(1,pace/2),0)
-   });mesh.forEach((m,j)=>{m.count=n[j];m.visible=n[j]>0;m.instanceMatrix.needsUpdate=true;for(const a of ['row_','mix_','who_'])m.geometry.attributes[a].needsUpdate=true})}
+    const {o:body_,rows}=mesh[low||far<40?0:far<115?1:mesh.length-1],g=body_.geometry.attributes,c=rows.row(x,e[13],z,far<shadowReach);body_.setMatrixAt(c,at);(g.row_ as T.InstancedBufferAttribute).setXYZW(c,row4.x,row4.y,row4.z,row4.w);(g.mix_ as T.InstancedBufferAttribute).setXYZW(c,mix4.x,mix4.y,mix4.z,mix4.w);(g.who_ as T.InstancedBufferAttribute).setXYZW(c,seed,o.buck,Math.min(1,pace/2),0)
+   });for(const m of mesh)m.rows.end()}
   }}
 }
 function birds(root:T.Object3D,r:Relief,key:T.Vector3,fill:number,clock:T.IUniform,low:boolean){
@@ -261,5 +264,5 @@ function birds(root:T.Object3D,r:Relief,key:T.Vector3,fill:number,clock:T.IUnifo
   fragmentShader:`varying vec3 tone_,at_;varying float under_;uniform vec3 key;uniform float fill;void main(){vec3 n=normalize(cross(dFdx(at_),dFdy(at_)));float l=.35+.65*abs(n.y);vec3 c=tone_*.3183*(key*l*.8+fill*1.1);gl_FragColor=vec4(c,1.);
    #include <colorspace_fragment>
    }`})
- m.userData.emitter=true;const o=new T.Mesh(g,m);o.name='Birds';o.frustumCulled=false;root.add(o)
+ m.userData.emitter=true;const o=new T.Mesh(g,m);o.name='Birds';g.boundingSphere=new T.Sphere();for(let i=0;i<A.length;i+=4){const at=new T.Sphere(new T.Vector3(A[i],A[i+1],A[i+2]),A[i+3]*1.3+4);if(i)g.boundingSphere.union(at);else g.boundingSphere.copy(at)}root.add(o)
 }

@@ -154,21 +154,25 @@ type Land=Spot&{sun:[number,number],rig:Partial<Rig>&{haze:number}}
 export const lands:Record<string,Land>={
  // Cloud over the peaks, the grass wet from the night.
  alps:{plate:14,sun:[118,44],rig:s(5.4,[1.05,1,.93],1.15,1.34,.00026) as Land['rig'],clouds:[.42,.72],damp:.35,blow:9,mood:{leaf:.34}},
- // Humid and white, the sun behind haze.
- jungle:{low:[.0014,7],plate:40,sun:[64,52],rig:s(2.8,[1.04,1,.95],2.2,1.34,.0022,{disc:false,mist:.30}) as Land['rig'],clouds:false,damp:.40,row:'broken'},
+ // Half past seven in the morning in August, after a night of rain. The sun has just come over the
+ // hills and stands over the river, before him at the macaws: gold on the wet leaves, blue in the shade.
+ jungle:{low:[.0034,5],plate:41,sun:[298,22],rig:s(5.4,[1.20,1,.70],1.70,1.42,.0010,{relief:.74}) as Land['rig'],clouds:false,damp:.55,row:'late',mood:{fill:.48,leaf:.06,sky:.84}},
  // Wind from the north and fast cloud.
  shore:{plate:22,sun:[304,40],rig:s(4.4,[1.04,1,.94],1.6,1.32,.0007) as Land['rig'],clouds:[.50,.70],blow:17,row:'broken'},
  // Ten in the morning in October. A little mist is left in the hollows by the river, and
  // the sky is milky: a clear blue one painted wet earth and grey bark violet in the shade.
- autumn:{low:[.0030,1.3,.2],plate:2,sun:[226,26],rig:s(4.9,[1.14,1,.80],1.15,1.44,.0010,{pale:.55}) as Land['rig'],clouds:false,damp:.36,row:'late'},
- // High thin cloud in April.
- blossom:{plate:10,sun:[140,46],rig:s(3.6,[1.04,1,.94],1.9,1.32,.0008,{disc:false}) as Land['rig'],clouds:false,mood:{leaf:.40}},
+ autumn:{low:[.0030,1.3,.2],plate:2,sun:[226,26],rig:s(4.9,[1.14,1,.80],1.15,1.44,.0010,{pale:.55,relief:.8}) as Land['rig'],clouds:false,damp:.36,row:'late'},
+ // Eight in the morning in the last week of April. It froze in the night, the air is washed
+ // clean, and the sun comes through the petals from the front on the right.
+ blossom:{low:[.0016,2.4],plate:16,sun:[42,27],rig:s(5.3,[1.14,1,.80],1.55,1.36,.0006,{polar:.45,relief:.8}) as Land['rig'],clouds:false,row:'midday',mood:{fill:.44,leaf:.16,sky:.86,open:1.0}},
  // Four in the afternoon in July. Dry.
- lavender:{plate:25,sun:[252,42],rig:s(5.5,[1.06,1,.91],1.05,1.36,.0007) as Land['rig'],clouds:false},
- // Grey, as on most days there.
- heather:{low:[.0014,3],plate:30,sun:[196,40],rig:s(.8,[1.0,1,1.0],2.7,1.48,.0011) as Land['rig'],clouds:false,damp:.50,row:'flat',mood:{leaf:.45}},
- // Noon in June, small clouds.
- bluegrass:{plate:18,sun:[276,57],rig:s(5.8,[1.05,1,.93],1.15,1.28,.0008) as Land['rig'],clouds:[.30,.66]}
+ lavender:{plate:25,sun:[252,42],rig:s(5.5,[1.06,1,.91],1.05,1.36,.0007,{relief:.66,polar:.25}) as Land['rig'],clouds:false},
+ // Five in the afternoon in late August, between two showers: the deck is slate over the hills and
+ // torn open under the sun, and pieces of light as large as a field go over the heather.
+ heather:{low:[.0014,3],plate:24,sun:[186,17],rig:s(5.2,[1.18,1,.72],1.60,1.52,.0007,{relief:1.3}) as Land['rig'],clouds:[.36,.66],blow:14,damp:.50,row:'late',mood:{fill:.36,leaf:.26,sky:.66}},
+ // Half past six in the evening in early September. A few great clouds, amber light along the white
+ // fences, and the first mist gathers in the hollows when the balloons go up.
+ bluegrass:{low:[.0024,1.8,.4],plate:42,sun:[47,18],rig:s(5.3,[1.15,1,.77],1.75,1.42,.0008,{relief:.66,mist:.20}) as Land['rig'],clouds:false,damp:.12,row:'late',mood:{fill:.44,leaf:.04,sky:.86}}
 }
 // What web/wild-lands.ts puts into the row of a landscape.
 export const landLight=(id:string)=>{const {plate,sun,rig}=lands[id];return {plate,sun:[sun[1],sun[0]] as const,rig,haze:rig.haze}}

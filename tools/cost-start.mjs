@@ -26,7 +26,8 @@ try{
  }
  await tell('To the menu',async()=>{await p.goto(base+'index.html?graphics=gl&menu');await p.waitForSelector('.home')})
  await p.waitForTimeout(3000)
- await tell('Into the ride',()=>p.evaluate(ride,[place,3]))
+ await tell('Into the ride, with the walk-in',()=>p.evaluate(ride,[place,3]))
+ console.log(`\nFrom the button to the first picture of the place: ${((await p.evaluate(()=>window.seen_??0))/1000).toFixed(1)} s. Longest pictures: ${(await p.evaluate(()=>window.frames_.map(f=>Math.round(f[1])).sort((a,b)=>b-a).slice(0,6))).join(', ')} ms`)
 }catch(e){console.error(e.message);process.exitCode=1}
 finally{await browser.close();await vite.close();await free()}
 for(const t of trouble)console.log('! '+t.split('\n')[0])

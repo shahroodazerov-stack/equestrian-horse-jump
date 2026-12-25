@@ -33,7 +33,7 @@ import {skillOf,tries,type Skill} from '../content/exercises'
 import {names as skillNames} from '../content/home-words'
 import {doorOf,knock} from './interface/door'
 import {numbers,sheet,short,town,turnTo,whole_,type Num} from './interface/season'
-import {seenAt} from './interface/taken'
+import {standIn} from './interface/taken'
 import {ribbon as ribbonOf} from './interface/ribbon'
 import {placed} from './interface/rosette-won'
 import {rankOf} from './interface/finish-words'
@@ -112,7 +112,7 @@ const many=(n:number,one:string,more=one+'s')=>counted(n,one,more)
 const times=(n:number)=>n===1?tr`once`:n===2?tr`twice`:n?tr`${n} times`:tr`never`
 const month=[tr`Jan`,tr`Feb`,tr`Mar`,tr`Apr`,tr`May`,tr`Jun`,tr`Jul`,tr`Aug`,tr`Sep`,tr`Oct`,tr`Nov`,tr`Dec`]
 // What he saw there himself after the finish, on this horse.
-const mineAt=(place:string,horse?:string)=>horse?seenAt('pair',photo(place),horse):undefined
+const mineAt=(place:string,horse?:string)=>horse?standIn(photo(place),horse,'pair'):undefined
 const photo=(place:string)=>places[place].land?'land-'+places[place].land:String(places[place].site)
 const specials:Record<string,string>={gold:tr`Gold Tour`,derby:tr`Derby`,nations:tr`Nations Trophy`,bars:tr`Six bars`,ride:tr`Cross-country`,combined:tr`Dressage and cross-country`,bronzeFinal:tr`Bronze Tour Final`,silverFinal:tr`Silver Tour Final`,nationsFinal:tr`Nations Trophy Final`,worldFinal:tr`World Final`,championship:tr`The Championship`}
 const surface=(s:Show)=>places[s.place].land?'':places[s.place].sand?tr`Sand`:tr`Grass`

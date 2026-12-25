@@ -9,7 +9,9 @@ import {crisp,dissolve,edges} from './nature/edges'
 
 type Info={wood:number,faces:number,wide:boolean,sprays:number,at:number[],low:number,span:number,size:number,barks:[string,number,number,number][],
  // Grown trees (tools/assets/plants/grow.py) know which way each spray grows. Their sheets serve a whole species.
- stem?:number,rows?:number,file?:string,sheet?:string}
+ stem?:number,rows?:number,file?:string,sheet?:string,
+ // The thickest boughs come first in the wood. Beyond a few steps only so many faces of it are drawn.
+ base?:number}
 type Model={info:Info,wood:Record<string,T.BufferAttribute|T.InterleavedBufferAttribute>,index:T.BufferAttribute,crown:Record<string,T.BufferAttribute|T.InterleavedBufferAttribute>,quads:T.BufferAttribute,bark:T.DataArrayTexture,tints:T.Vector3[],spray:T.Texture,relief:T.Texture}
 const root='./trees/near/',models=new Map<string,Promise<Model|undefined>>(),done=new Map<string,Model|undefined>()
 let list:Promise<Record<string,Info>>|undefined
@@ -136,10 +138,12 @@ ${stem?`   // A twig keeps the way it grows and rolls its leaves towards the len
 }
 
 export type Near={name:string,place:T.InstancedBufferAttribute,shape:T.InstancedBufferAttribute,dye:T.InstancedBufferAttribute,metres:number,top:number,reach:T.IUniform<number>,through:string}
+// Nobody stands under more than a few trees at once: so many have all their boughs.
+export const crowns=6
 // Chooses the trees that stand within reach, so many and no more.
 export function nearTrees(group:T.Object3D,stands:readonly Near[],breeze:T.IUniform<number>){
- type Kind={s:Near,place:T.InstancedBufferAttribute,shape:T.InstancedBufferAttribute,dye:T.InstancedBufferAttribute,shapes:T.InstancedBufferGeometry[],meshes:T.Mesh[],reach:T.IUniform<number>}
- const kinds:Kind[]=[];let asked=false,room=0
+ type Kind={s:Near,place:T.InstancedBufferAttribute,shape:T.InstancedBufferAttribute,dye:T.InstancedBufferAttribute,shapes:T.InstancedBufferGeometry[],meshes:T.Mesh[],reach:T.IUniform<number>,limbs?:{g:T.InstancedBufferGeometry,o:T.Mesh,reach:T.IUniform<number>}}
+ const kinds:Kind[]=[];let asked=false,room=0,below_=18
  // Shrubs have places of their own: a thicket beside the ride must not send the oak behind it back to its picture.
  const small=(k:Kind)=>/^(hazel|briar|azalea)/.test(k.s.name)?1:0,reach=[0,0]
  const build=(s:Near,m:Model)=>{
@@ -148,7 +152,13 @@ export function nearTrees(group:T.Object3D,stands:readonly Near[],breeze:T.IUnif
    const g=new T.InstancedBufferGeometry(),set=leafy?m.crown:m.wood;for(const k of Object.keys(set))g.setAttribute(k,set[k]);g.setIndex(leafy?m.quads:m.index);g.setAttribute('place',place);g.setAttribute('shape',shape);g.setAttribute('dye0',dye);g.instanceCount=0
    const o=new T.Mesh(g,leafy?leaves(m,u,s.through,/^olive[23]/.test(s.name)):timber(m,u,mossy(s.name)));if(leafy)dissolve(o,o.material as T.Material);o.name=(leafy?'Leaves · ':'Wood · ')+s.name;o.frustumCulled=false;o.visible=false;group.add(o);shapes.push(g);meshes.push(o)
   }
-  kinds.push({s,place,shape,dye,shapes,meshes,reach:own})
+  // The thinner boughs of a crown, for those who stand below it. They grow out of the thick ones over the last two metres.
+  let limbs:Kind['limbs']
+  if(m.info.base&&m.info.base<m.info.faces){
+   const near={value:0},g=new T.InstancedBufferGeometry();for(const [k,a] of Object.entries(shapes[0].attributes))g.setAttribute(k,a);g.setIndex(m.index);shapes[0].setDrawRange(0,3*m.info.base);g.setDrawRange(3*m.info.base,3*(m.info.faces-m.info.base));g.instanceCount=0
+   const o=new T.Mesh(g,timber(m,{...u,reach:near},mossy(s.name)));o.name='Boughs · '+s.name;o.frustumCulled=false;o.visible=false;group.add(o);limbs={g,o,reach:near}
+  }
+  kinds.push({s,place,shape,dye,shapes,meshes,reach:own,limbs})
  }
  const near:number[]=[]
  return (camera:T.Camera,limit:number,most:number)=>{
@@ -159,16 +169,19 @@ export function nearTrees(group:T.Object3D,stands:readonly Near[],breeze:T.IUnif
   for(const low of [0,1]){
    const far=low?Math.min(limit,26):limit,many=low?Math.min(7,most):most,r2=far*far;near.length=0
    for(const k of kinds){if(small(k)!==low)continue;const P=k.s.place.array;for(let i=0,n=k.s.place.count*4;i<n;i+=4){const a=P[i]-x,b=P[i+2]-z,d=a*a+b*b;if(d<r2&&P[i+3]<6.2832)near.push(d)}}
-   let goal=far;if(near.length>many){near.sort((a,b)=>a-b);goal=Math.sqrt(near[many])*.999}
+   let goal=far;near.sort((a,b)=>a-b);if(near.length>many)goal=Math.sqrt(near[many])*.999
+   if(!low)below_=Math.min(18,near.length>crowns?Math.sqrt(near[crowns])*.999:18)
    // It may close in at once, but opens slowly, so that no tree pops up.
    reach[low]=Math.min(goal,reach[low]<1?goal:reach[low]+.12)
   }
   for(const k of kinds){
-   const P=k.s.place.array,Q=k.s.shape.array,D=k.s.dye.array,R=reach[small(k)];let n=0
-   for(let i=0;i<k.s.place.count&&n<room;i++){const a=P[4*i]-x,b=P[4*i+2]-z;if(a*a+b*b>=R*R||P[4*i+3]>=6.2832)continue
+   const P=k.s.place.array,Q=k.s.shape.array,D=k.s.dye.array,R=reach[small(k)],R1=k.limbs?Math.min(R,below_):0;let n=0,below=0
+   // Those with all their boughs come first in the list.
+   for(const inner of k.limbs?[true,false]:[false])for(let i=0;i<k.s.place.count&&n<room;i++){const a=P[4*i]-x,b=P[4*i+2]-z,d=a*a+b*b;if(d>=R*R||P[4*i+3]>=6.2832||k.limbs&&d<R1*R1!==inner)continue;if(inner)below++
     for(let j=0;j<4;j++){k.place.array[4*n+j]=P[4*i+j];k.shape.array[4*n+j]=Q[4*i+j]}for(let j=0;j<3;j++)k.dye.array[3*n+j]=D[3*i+j];n++}
    for(const a of [k.place,k.shape,k.dye])a.needsUpdate=true
    for(const g of k.shapes)g.instanceCount=n;for(const m of k.meshes)m.visible=n>0
+   if(k.limbs){k.limbs.g.instanceCount=below;k.limbs.o.visible=below>0;k.limbs.reach.value=R1}
    k.reach.value=k.s.reach.value=R
   }
  }

@@ -77,7 +77,10 @@ export type Site={jumps:readonly Jump[],turn?:boolean,loop?:number,ramp?:readonl
 export const log=(h:number,w=5,l=.4):Jump=>({k:3,h,l,w}),brush=(h:number,w=5,l=.6):Jump=>({k:5,h,l,w}),table=(h:number,l=1.1,w=5):Jump=>({k:4,h,l,w}),ditch=(l=1.8,w=5):Jump=>({k:6,h:.25,l,w}),pond=():Jump=>({k:3,h:.74,l:.35,w:5,ford:true})
 // What waits at the end of the longer way: a low log, or a low brush for a brush.
 export const either=(j:Jump,h=.84):Jump=>({...j,way:{k:j.k===5?5:3,h,l:.35,w:4.4}})
-export const on=(run:number,j:Jump):Jump=>({...j,run}),then=(run:number,j:Jump):Jump=>({...j,run,same:true})
+export const on=(run:number,j:Jump):Jump=>({...j,run})
+const then=(run:number,j:Jump):Jump=>({...j,run,same:true})
+// Not under its own name: a module with a `then` is taken for a promise, and import() never comes back.
+export {then as thenOn}
 export const one=(...jumps:Jump[]):Site=>({jumps}),bent=(...jumps:Jump[]):Site=>({jumps,turn:true})
 // Steps. An edge with nothing on it, or a log at its lip. Measured with tools/riding/physics/steps.ts:
 // two steps up 4.25 m apart are a bounce, one stride is 7.5 to 8 m from a step to a log, 8.2 m from a

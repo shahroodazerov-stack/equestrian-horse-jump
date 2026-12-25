@@ -13,7 +13,7 @@ export type Cut=0|1|2
 const UNDER=(.2*(1-.0165/.035)).toFixed(4)
 export function homeJacket(cut:Cut,part:'wool'|'stand',tone:T.Color,side:T.Color,fit:Build,front:[number,number]){
  const s=new T.Vector3(...fit.shoulderR),c=Math.cos(-fit.fold),n=Math.sin(-fit.fold),up=part==='stand'
- const look=[{rough:.70,sheen:.16,sheenRough:.5,sheenTone:pale(tone,.25)},{rough:.60,sheen:.20,sheenRough:.5,sheenTone:pale(tone,.3)},{rough:.88,sheen:.35,sheenRough:.6,sheenTone:pale(tone,.35)}][cut]
+ const look=[{rough:.74,shine:.6,sheen:.10,fibres:.25,sheenRough:.5,sheenTone:pale(tone,.25)},{rough:.62,shine:.8,sheen:.12,fibres:.25,sheenRough:.5,sheenTone:pale(tone,.3)},{rough:.88,shine:.5,sheen:.22,fibres:.5,sheenRough:.6,sheenTone:pale(tone,.35)}][cut]
  return stuff({...look,key:`${cut}${part}`},{tone0:{value:tone},tone1:{value:side},joint:{value:new T.Vector2(s.x*n+s.y*c,s.z)},opening:{value:new T.Vector2(...front)},elbow:{value:fit.upper}},`
   uniform vec3 tone0,tone1;uniform float elbow;uniform vec2 joint,opening;vec3 tl;float relief_,rub_,metal_,satin_,knit_;
  `,`
@@ -30,11 +30,11 @@ export function homeJacket(cut:Cut,part:'wool'|'stand',tone:T.Color,side:T.Color
   seam=min(abs(panel),length(vec2(yoke,max(0.,panel))));knit_=smoothstep(-.0006,.0006,panel)*smoothstep(-.0006,.0006,yoke)*smoothstep(.0006,-.0006,set_);`:''}
   ${up?'':'seam=min(set_>0.?1.:seam,length(vec2(set_,max(0.,max(-.10-sl.y,sl.y-.075)))));'}
   ${cut===1?`// Down in chambers one above the other. The thread draws the cloth in, and small creases run out from it.
-  float down_=smoothstep(.0008,-.0008,set_)*(1.-rib_),c_=${up?'at.y/.0235+.15':'(q.y+.012*az)/.0415'},d_=abs(fract(c_)-.5)*2.;
-  float round_=${up?'at.x*46.':'atan(q.z,q.x+.02)*11.'},un_=nn(vec3(round_*3.1,floor(c_+.5)*3.7,1.))-.5,fine_=nn(vec3(round_*9.,floor(c_+.5)*5.1+d_,4.))-.5,near_=fwidth(round_);
+  float down_=smoothstep(.0008,-.0008,set_)*(1.-rib_),collar_=${up?'smoothstep(.45,.55,trim.a)':'0.'},c_=mix((q.y+.012*az)/.0415,at.y/.0235+.15,step(.5,collar_)),d_=abs(fract(c_)-.5)*2.;
+  float round_=mix(atan(q.z,q.x+.02)*11.,at.x*46.,step(.5,collar_)),un_=nn(vec3(round_*3.1,floor(c_+.5)*3.7,1.))-.5,fine_=nn(vec3(round_*9.,floor(c_+.5)*5.1+d_,4.))-.5,near_=min(1.,fwidth(round_));
   // On top of the shoulder they would run together, and far away they are finer than a pixel.
-  float calm_=${up?'1.':'smoothstep(.045,.135,length(q.xz+vec2(.02,0.)))'};un_*=calm_*exp(-near_*near_*6.);fine_*=calm_*exp(-near_*near_*50.);
-  puff=down_*(.0050*(1.-pow(d_,2.6))+(.0021*un_+.0013*fine_)*smoothstep(.05,.8,d_)*(1.-smoothstep(.93,1.,d_)));dip=down_*smoothstep(.72,1.,d_);satin_=down_;knit_=1.-down_;`:`knit_=max(knit_,rib_);`}
+  float calm_=max(collar_,smoothstep(.045,.135,length(q.xz+vec2(.02,0.))));un_*=calm_*exp(-near_*near_*6.);fine_*=calm_*exp(-near_*near_*50.);
+  puff=down_*(.0050*(1.-pow(d_,2.6))+(.0021*un_+.0013*fine_)*smoothstep(.05,.8,d_)*(1.-smoothstep(.93,1.,d_)));dip=down_*max(smoothstep(.72,1.,d_),4.*collar_*(1.-collar_));satin_=down_;knit_=1.-down_;`:`knit_=max(knit_,rib_);`}
   tl=mix(woven(${layer('linen')},at*${cut===1?'31.':'17.'}).rgb,woven(${layer('knit')},at*${cut===2?'17.':'26.'}).rgb,knit_);
   float w_=max(fwidth(seam),1e-5),line_=smoothstep(.0011+w_,.0002,seam)*min(1.,.0016/w_);
   // Two rows of stitches beside each seam, and one along the edge of the yoke.
@@ -60,7 +60,7 @@ export function homeJacket(cut:Cut,part:'wool'|'stand',tone:T.Color,side:T.Color
   ${up?'':cut===1?'diffuseColor.rgb*=1.-.45*smoothstep(.010,.0,set_)*step(0.,set_);':''}
   diffuseColor.rgb=mix(diffuseColor.rgb,tone1*.55,tape);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.11,.11,.115)*(.25+.75*tooth),teeth);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.16,.165),slide);
   if(!gl_FrontFacing)diffuseColor.rgb*=.45;
-  relief_=-.0008*line_+.0002*stitch+fold.x-.0011*sunk+puff${up?'':'+.8*built(q)*smoothstep(.0,-.05,set_)'}+.0006*rib_*ribs+.0010*tape+.0008*teeth*tooth+.0016*slide${cut===1&&!up?'-.0022*smoothstep(-.0015,.0015,set_)*smoothstep(.02,.0,set_)':''};
+  relief_=(.0002*stitch-.0008*line_)*sharp_(w_)+fold.x-.0011*sunk+puff${up?'':'+.8*built(q)*smoothstep(.0,-.05,set_)'}+.0006*rib_*ribs+.0010*tape+.0008*teeth*tooth+.0016*slide${cut===1&&!up?'-.0022*smoothstep(-.0015,.0015,set_)*smoothstep(.02,.0,set_)':''};
  `,'roughnessFactor=mix(roughnessFactor+.10*(tl.b-.5)-.10*rub_-.03*satin_+.12*knit_,.34,metal_);',`
   normal=relief(normal,-vViewPosition,relief_);
   normal=bend(normal,-vViewPosition,at,(tl.xy*2.-1.)*mix(.30,${cut===2?'.75':'.45'},knit_)*(1.-.7*satin_)*(1.-metal_)*exp(-length(fwidth(at))*560.));

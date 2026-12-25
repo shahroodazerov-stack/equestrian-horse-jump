@@ -47,6 +47,7 @@ export const asItWas=()=>{const {at,wet,week,seed,horses,out}=held;return [at.to
 hook.spot=(_:Course):Spot=>{
  const o=daylightAtHome(),{rig,plate,mood}=o.sky,{x,y,z}=o.sun,grey=o.kind==='grey',dawn=o.kind==='dawn',winter=grey&&o.cold>.4
  return {plate,sun:[Math.atan2(x,-z)*180/Math.PI,Math.asin(y)*180/Math.PI],rig,clouds:false,row:mood in moods?mood:'late',
+  // Light's own grading of the place, and a wet winter day over it, when the sand is dark.
   damp:grey?.42+.22*o.wet*Number(o.cold>.4):dawn?.34:o.kind==='evening'?.10:.16,sand:winter?[.57,.56,.545]:seen[o.kind]?.sand??[.83,.915,1.06],...(winter?{mood:{open:1.12,contrast:1.16}}:seen[o.kind]?.mood?{mood:seen[o.kind]!.mood}:{}),...(o.mist>.25?{low:[.0042*o.mist,1.6,0] as [number,number,number]}:{})}
 }
 // The colour of the air between here and the hills.

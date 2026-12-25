@@ -8,6 +8,7 @@ import {around,lamps} from './skin-shader'
 import {faceUnit,starUnit,unpackCast,type Star as Packed} from './cast-pack'
 import {elsewhere,type Star} from './cast'
 import {bones} from './crowd-pack'
+import {hems} from './cast-hem'
 
 type Ready={pack:Packed,colour:HTMLImageElement,slope:HTMLImageElement}
 const ready=new Map<string,Ready>()
@@ -88,6 +89,8 @@ function earsOf(pack:Packed){
  }
  return out
 }
+// What hangs over the legs has a mark (cast-hem.ts) and lies on a thigh that comes forward: it goes to where it would be if it were sewn to it.
+const thighs=['pelvis','thigh_l','thigh_r'].map(b=>bones.indexOf(b)*2)
 const vertex=(stage:string,faces:boolean)=>`
  #define SLOT(i) texelFetch(${stage},ivec2(i,row_),0)
  uniform highp sampler2D stage;uniform int row_;uniform float face_[6];
@@ -110,6 +113,14 @@ const vertex=(stage:string,faces:boolean)=>`
    hangs=up*smoothstep(.12,.095,r)*smoothstep(.05,.45,t);p.y+=(1.-hangs)*up*.022*smoothstep(.05,.13,abs(p.z))*smoothstep(-.22,.25,p.y)*step(t,.3)*smoothstep(.10,.16,length(p-A));
   }
   p+=2.*cross(q.xyz,cross(q.xyz,p)+q.w*p);p+=2.*(q.w*d.xyz-d.w*q.xyz+cross(q.xyz,d.xyz));
+  // A coat was sewn on a body with its arms half raised. When they hang, its shoulder slopes down to the sleeve and does not stand out like a ball.
+  if(cut_>.5&&kind_<.5){int i=position.z>0.?1:0;float side=i==1?1.:-1.;vec3 s_=(position/${starUnit}.-pit_[i]-vec3(0.,.045,side*.035))*vec3(.8,1.,1.);float ball=exp(-dot(s_,s_)*150.)*(1.-lift_[i].x);p+=vec3(0.,-.026,-side*.016)*ball;}
+  if(pull.w>0.){
+   vec4 h_=SLOT(${thighs[0]});vec3 r_=position/${starUnit}.,n_=normalize(vec3(r_.x,0.,r_.z*.8));n_+=2.*cross(h_.xyz,cross(h_.xyz,n_)+h_.w*n_);vec3 to_=vec3(0.);
+   for(int j=0;j<2;j++){vec4 u=SLOT(j==0?${thighs[1]}:${thighs[2]}),v=SLOT(j==0?${thighs[1]+1}:${thighs[2]+1});vec3 a=r_+2.*cross(u.xyz,cross(u.xyz,r_)+u.w*r_)+2.*(u.w*v.xyz-v.w*u.xyz+cross(u.xyz,v.xyz));
+    to_+=(a-p)*vec3(1.,1.,smoothstep(.05,.13,abs(r_.z)))*smoothstep(-.002,.010,dot(a-p,n_))*smoothstep(-.035,.035,j==0?-r_.z:r_.z);}
+   p+=(to_+n_*.008)*pull.w;
+  }
   at_=p;turn_=q;slant_=bend+2.*cross(q.xyz,cross(q.xyz,bend)+q.w*bend);if(tailored){float under_=smoothstep(.1,-.9,slant_.y);p.y-=hangs*(.017*under_+.002);at_=p;}vec4 place=SLOT(52),set_=SLOT(54);float s=sin(place.w),c=cos(place.w),size=SLOT(53).w;
   around=vec4(set_.z,set_.w,p.y,distance(cameraPosition,place.xyz));
   ${faces?`// Each eye by itself turns to what is watched, as far as an eye can turn. The head has done its share.
@@ -156,6 +167,7 @@ const gives=(t:T.Texture)=>{for(const [k,p] of pictures)if(p.t===t&&!--p.of){pic
 export function body(who:string,stage:T.IUniform<T.DataTexture>,live:Record<string,T.IUniform>,low:boolean,place:{x:number,y:number,z:number}){
  if(live.seatGlow&&live.ride)lit.live=live
  const {pack,colour,slope}=ready.get(who)!,g=new T.BufferGeometry()
+ hems(pack)
  const s=new T.InterleavedBuffer(pack.skin,8),f=new T.InterleavedBuffer(pack.face,18)
  g.setAttribute('position',new T.BufferAttribute(pack.position,4));g.setAttribute('bend',new T.BufferAttribute(pack.normal,4,true));g.setAttribute('uv',new T.BufferAttribute(pack.uv,2,true))
  g.setAttribute('limb',new T.InterleavedBufferAttribute(s,4,0));g.setAttribute('pull',new T.InterleavedBufferAttribute(s,4,4,true))

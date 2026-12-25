@@ -8,7 +8,7 @@ import {regions} from './estate-styles'
 import {borrowed,loadTrees} from './forest'
 import {homeReady,loadHome} from './home'
 import {loadPonies} from './ponies'
-import {loadHorizon} from './land'
+import {horizonReady,loadHorizon} from './land'
 import {afterTurn} from './light/turn'
 import {loadPlate,plateFor,plateReady} from './photo-sky'
 import {landReady,loadLandscape} from './wild'
@@ -20,7 +20,7 @@ const platesFor=(c:Course)=>{const after=afterTurn(c);return [...new Set([plateF
 const loadPlates=(c:Course)=>Promise.all(platesFor(c).map(loadPlate))
 const key=(c:Course)=>placeFor(c)+' '+platesFor(c)
 const there=new Set<string>(),under=new Map<string,Promise<void>>()
-export const arrived=(c:Course)=>{if(atHome(c))return homeReady(c);if(c.land)return landReady(c.land)&&platesFor(c).every(plateReady);const place=placeFor(c);return c.mode===1||c.mode===2||(!place||!!placeOf(place))&&there.has(key(c))}
+export const arrived=(c:Course)=>{if(atHome(c))return homeReady(c);if(c.land)return landReady(c.land)&&platesFor(c).every(plateReady);const place=placeFor(c);return c.mode===1||c.mode===2||(!place||!!placeOf(place)&&horizonReady(place))&&there.has(key(c))}
 export function travel(c:Course){
  if(atHome(c))return loadHome(c)
  if(c.land)return Promise.all([loadLandscape(c.land),loadPlates(c)]).then(()=>{})

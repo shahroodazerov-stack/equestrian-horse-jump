@@ -31,7 +31,7 @@ export class Body{
  // Corners run anticlockwise as seen from outside. lay is the way of the grain.
  tri(m:T.Material,a:P3,b:P3,c:P3,lay?:P3,na?:P3,nb?:P3,nc?:P3,own?:(P3|undefined)[]){
   const q=this.pile(m),n=na??unit(cross(sub(b,a),sub(c,a))),l=lay??unit(sub(b,a))
-  q.p.push(...a,...b,...c);q.n.push(...n,...(nb??n),...(nc??n));q.l.push(...l,...l,...l);this.dye(q,m,3,own)
+  const u=nb??n,v=nc??n;q.p.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);q.n.push(n[0],n[1],n[2],u[0],u[1],u[2],v[0],v[1],v[2]);q.l.push(l[0],l[1],l[2],l[0],l[1],l[2],l[0],l[1],l[2]);this.dye(q,m,3,own)
  }
  quad(m:T.Material,a:P3,b:P3,c:P3,d:P3,lay?:P3){const n=unit(cross(sub(c,a),sub(d,b))),l=lay??(hypot(...sub(b,a))>hypot(...sub(d,a))?unit(sub(b,a)):unit(sub(d,a)));this.tri(m,a,b,c,l,n,n,n);this.tri(m,a,c,d,l,n,n,n)}
  // Two faces, for anything seen from both sides.

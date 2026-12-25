@@ -1,6 +1,6 @@
-// Reads public/crowd/near.bin: the shapes, bearings and pictures of the people
-// who are drawn as figures when the camera is close. Written by
-// tools/assets/people/crowd_near.py.
+// Reads public/crowd/near.bin: the shapes and bearings of the people who are drawn as
+// figures when the camera is close. Their pictures are the sheets public/crowd/figures* and heads*, one layer
+// for everybody in the order of the table. Written by tools/assets/people/crowd_near.py and crowd_heads.py.
 export const bones=['pelvis','spine_01','spine_02','spine_03','neck_01','head',...['clavicle','upperarm','lowerarm','hand','fingers','tips','thumb','thigh','calf','foot'].flatMap(b=>[b+'_l',b+'_r'])]
 const at=(n:string)=>bones.indexOf(n)
 // Which bone carries each bone. Every one comes after the one that carries it.
@@ -8,7 +8,7 @@ export const carrier=bones.map(b=>{
  const s=b.slice(-2),up:Record<string,string>={spine_01:'pelvis',spine_02:'spine_01',spine_03:'spine_02',neck_01:'spine_03',head:'neck_01',clavicle:'spine_03',upperarm:'clavicle'+s,lowerarm:'upperarm'+s,hand:'lowerarm'+s,fingers:'hand'+s,tips:'fingers'+s,thumb:'hand'+s,thigh:'pelvis',calf:'thigh'+s,foot:'calf'+s}
  return b==='pelvis'?-1:at(up[b]??up[b.slice(0,-2)])
 })
-type Row={kind:'seated'|'standing'|'rail'|'job',who:number,n:number,points:number,faces:number,full:number,lite:number,floor:number,poses:number[],far:[points:number,faces:number],at:[number,number][]}
+type Row={kind:'seated'|'standing'|'rail'|'job',who:number,n:number,points:number,faces:number,full:number,lite:number,floor:number,poses:number[],far:[points:number,faces:number],at:[number,number][],eye:number[]}
 export type Shape={n:number,position:Int16Array,uv:Int16Array,skin:Uint8Array,face:Int8Array,full:Uint16Array,lite:Uint16Array,
  joints:Float32Array,// 26 places at rest, in metres from the hips
  turns:Float32Array,// a quaternion for each bone in each pose, against its carrier
@@ -18,11 +18,14 @@ export type Shape={n:number,position:Int16Array,uv:Int16Array,skin:Uint8Array,fa
 // The third level, for those under ninety pixels: its own points, each with its slope in
 // the fourth number, and its own small picture.
 export type Far={n:number,position:Int16Array,uv:Int16Array,skin:Uint8Array,index:Uint16Array}
-export const farTile=128
+// How many people there are, and so how many layers each of the three sheets has.
+export const heads=105
 // Two people who share a card: which figures they are, how both stand, and the
 // quiet colour of the second.
 export type Couple={of:[number,number],quiet:number,acts:[string,string],turns:[Float32Array,Float32Array]}
-export type Folk={key:string,shape:Shape,colour:Blob,slope:Blob,small:Blob}
+// `eye`: where the right one is, from the joint of the head, the colour of its iris and that of the hair, each as the
+// roots of red, green and blue in one number.
+export type Folk={key:string,shape:Shape,layer:number,eye:number[]}
 export const unit=6000,shift=2000
 const root=Math.SQRT2
 async function inflate(b:Uint8Array){return new Uint8Array(await new Response(new Blob([b as BlobPart]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer())}
@@ -81,9 +84,9 @@ export async function unpack(file:ArrayBuffer){
  const view=new DataView(file),head=view.getUint32(0,true),table=JSON.parse(new TextDecoder().decode(new Uint8Array(file,4,head))) as {poses:string[],people:Row[],pairs?:{who:number,of:[number,number],quiet:number,acts:[string,string],at:[number,number]}[]},base=4+head
  const part=([a,n]:[number,number])=>new Uint8Array(file,base+a,n)
  const people=new Map<string,Folk>()
- await Promise.all(table.people.map(async row=>{
-  const key=row.kind+row.who,shape=shapeOf(row,await inflate(part(row.at[0])),table.poses.length,farOf(row.far,await inflate(part(row.at[3])))),webp={type:'image/webp'}
-  people.set(key,{key,shape,colour:new Blob([part(row.at[1]) as BlobPart],webp),slope:new Blob([part(row.at[2]) as BlobPart],webp),small:new Blob([part(row.at[4]) as BlobPart],webp)})
+ await Promise.all(table.people.map(async (row,layer)=>{
+  const key=row.kind+row.who,shape=shapeOf(row,await inflate(part(row.at[0])),table.poses.length,farOf(row.far,await inflate(part(row.at[1]))))
+  const e=row.eye,ink=(k:number)=>[0,1,2].reduce((n,i)=>n+Math.round(255*Math.sqrt(Math.max(e[k+i]??.05,.008)))*256**i,0);people.set(key,{key,shape,layer,eye:[...e.slice(0,3),ink(3),ink(6)]})
  }))
  const couples=new Map((table.pairs??[]).map(p=>[p.who,{of:p.of,quiet:p.quiet,acts:p.acts,turns:[turnsOf(view,base+p.at[0],26),turnsOf(view,base+p.at[0]+104,26)]} as Couple]))
  return {poses:table.poses,people,couples}
