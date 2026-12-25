@@ -48,10 +48,10 @@ const fuzz={cloth:'.90',hair:'.36',none:'0.',suit:'.90*sheens_[kind_].w',coat:'.
 // Only cloth, velvet and a coat have fibres at the outline. Leather, steel, rubber, the thread round a plait,
 // the plait itself and a single hair don't, and most of their edges lie before the horse and not before the
 // sky: there it drew a light line of dots round every plait, strap and rein, seen from the saddle.
-const plain=/^tack-(leather|steel|rein|rope|shell|guard)|^hair-\d(true|false),true,false|^single-hair|^onBeforeCompile/
+const plain=/^tack-(leather|steel|rein|rope|shell|guard)|^hair-\d(true|false),true,false|^single-hair|^onBeforeCompile|^cast-body/
 const fibres=(id:string)=>fuzz[plain.test(id)?'none':/^hide-|^hair-/.test(id)?'hair':/^tack-suit/.test(id)?'suit':/^tack-sleeve/.test(id)?'coat':'cloth']
 const pars=`
- uniform vec3 bodyAt_;uniform sampler2D groundLight;uniform vec4 groundBox,shadowAt;uniform vec3 groundSky,groundSun,roomEye,roomHalf,around[9];uniform vec2 shadowTurn;uniform float evenSky,faceGleam;uniform vec4 rimA[${most}],rimB[${most}];
+ uniform vec3 bodyAt_;uniform sampler2D groundLight;uniform vec4 groundBox,shadowAt;uniform vec3 groundSky,groundSun,roomEye,roomHalf,skyAround[9];uniform vec2 shadowTurn;uniform float evenSky,faceGleam;uniform vec4 rimA[${most}],rimB[${most}];
  // How much of the light from behind a point of his outline reaches it: his own body, his horse and
  // his arms may stand there. The ray goes on from the eye through the point, past the capsules.
  float freeBehind(vec3 p,vec3 d){
@@ -61,6 +61,20 @@ const pars=`
    vec3 u=rimB[i].xyz-rimA[i].xyz,w=p-rimA[i].xyz;float b=dot(d,u),c=dot(u,u),q=dot(d,w),e=dot(u,w),k=max(1e-5,c-b*b);
    float t=max(0.,(b*e-c*q)/k),s=clamp((e+b*t)/max(c,1e-5),0.,1.);t=max(0.,b*s-q);
    float far=length(w+d*t-u*s);open*=mix(1.,smoothstep(.62,1.02,far/r),smoothstep(.02,.10,t));
+  }
+  return open;
+ }
+ // How much of the light from around a place beside him still gets, that looks along n: his horse
+ // stands on one side of whoever pins the rosette. As in web/light/contact.ts, for every direction.
+ float besidePair(vec3 p,vec3 n){
+  float open=1.;
+  for(int i=0;i<${most};i++){
+   float r=rimA[i].w;if(r<=0.)break;
+   vec3 a=rimA[i].xyz-p,b=rimB[i].xyz-p,u=b-a;float l=max(length(u),1e-4);u/=l;
+   float s0=dot(a,u),s1=s0+l;vec3 q=a-u*s0;float d2=max(dot(q,q),r*r),d=sqrt(d2);
+   float k0=d2+s0*s0,k1=d2+s1*s1,i0=(s1/k1-s0/k0)/(2.*d2)+(atan(s1/d)-atan(s0/d))/(2.*d2*d),i1=.5*(1./k0-1./k1);
+   float la=max(dot(a,a),r*r),lb=max(dot(b,b),r*r);
+   open*=1.-min(.9,.63662*r*d*max(0.,dot(q,n)*i0+dot(u,n)*i1)+.5*r*r*(max(0.,dot(a,n))/(la*sqrt(la))+max(0.,dot(b,n))/(lb*sqrt(lb))));
   }
   return open;
  }
@@ -101,11 +115,13 @@ export function litByPlace(m:T.Material,env:T.Texture,cloudy:boolean){
  const standard=m instanceof T.MeshStandardMaterial
  if(standard){m.envMap=env}
  const compile=m.onBeforeCompile,key=m.customProgramCacheKey,id=key.call(m)
+ // The people who hand over the prize (web/people/cast-body.ts) stand beside him in the ring.
+ const guest=/^cast-body/.test(id)
  m.customProgramCacheKey=()=>id+'-place'+(cloudy?'-clouds':'')
  m.onBeforeCompile=(shader,r)=>{
-  compile.call(m,shader,r);Object.assign(shader.uniforms,place,{bodyAt_:underAt,rimA:shade.bodyA,rimB:shade.bodyB})
+  compile.call(m,shader,r);Object.assign(shader.uniforms,place,{skyAround:place.around,bodyAt_:underAt,rimA:shade.bodyA,rimB:shade.bodyB})
   const mirror=T.ShaderChunk.envmap_physical_pars_fragment.replaceAll('envMapRotation * reflectVec','envMapRotation * roomRay(cameraPosition-vViewPosition*mat3(viewMatrix),reflectVec)')
-  shader.fragmentShader=pars+shader.fragmentShader
+  shader.fragmentShader=(guest?'#define PLACED_\n':'')+pars+shader.fragmentShader
    // The older light of a hall by the place, web/riding-light.ts, says the same less exactly.
    .replace(/reflectedLight\.indirectDiffuse\*=[^;]*fetchX[^;]*;/,'')
    .replace('#include <envmap_physical_pars_fragment>',mirror)
@@ -118,9 +134,10 @@ export function litByPlace(m:T.Material,env:T.Texture,cloudy:boolean){
      ${cloudy?'#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1\n cloud_=cloudShade(directionalLights[ 1 ].color,p_);\n #endif':''}
      // Straight down he looks at what lies under him, sideways at what lies further out.
      // His legs stand between the belly and the grass, and take a third of it.
-     irradiance=max(vec3(0.),shGetIrradianceAt(n_,around))+PI*(.5-.5*n_.y)*mix(1.,.55,smoothstep(-.2,-.9,n_.y))*groundSeen(p_.xz+n_.xz*high_*1.1,wide_*(1.+.8*length(n_.xz)),cloud_);
+     irradiance=max(vec3(0.),shGetIrradianceAt(n_,skyAround))+PI*(.5-.5*n_.y)*mix(1.,.55,smoothstep(-.2,-.9,n_.y))*groundSeen(p_.xz+n_.xz*high_*1.1,wide_*(1.+.8*length(n_.xz)),cloud_);
      // Light goes from hair to hair and from fold to fold before it is gone.
      irradiance*=${/^hide-|^hair-/.test(id)?'1.5':'1.2'};
+     ${guest?'float beside_=besidePair(p_,n_);irradiance*=beside_;radiance*=beside_;':''}
      #if defined( RE_IndirectSpecular )
       iblIrradiance=vec3(0.);
       // What a boot or a hoof mirrors from the ground lies partly in his shadow.
@@ -146,7 +163,7 @@ export function litByPlace(m:T.Material,env:T.Texture,cloudy:boolean){
        reflectedLight.indirectDiffuse+=back_*freeBehind(p_,on_)*edge_*fuzz_*smoothstep(.45,.80,material.roughness)*sqrt(diffuseColor.rgb)*(1.-.75*max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)));
       }
       #endif
-      ${/^living-skin/.test(id)?'radiance+=(faceGleam-1.)*dot(radiance,vec3(.21,.72,.07))*vec3(1.01,1.,.97)*smoothstep(.12,.55,abs(dot(geometryNormal,geometryViewDir)))*smoothstep(.12,.70,r_.y)*smoothstep(.30,.75,open2_);':''}
+      ${/^living-skin/.test(id)?'radiance+=(faceGleam-1.)*dot(radiance,vec3(.21,.72,.07))*vec3(1.01,1.,.97)*smoothstep(.12,.55,abs(dot(geometryNormal,geometryViewDir)))*smoothstep(.12,.70,r_.y)*smoothstep(.30,.75,open2_);':guest?'if(kind_>.5&&kind_<1.5)radiance+=(faceGleam-1.)*dot(radiance,vec3(.21,.72,.07))*vec3(1.01,1.,.97)*smoothstep(.12,.55,abs(dot(geometryNormal,geometryViewDir)))*smoothstep(.12,.70,r_.y);':''}
      #endif
     }
    `)
@@ -241,7 +258,7 @@ onVenue('bounce',({scene,course,low,sun})=>{
   const far_=scene.getObjectByName('Distant shadow') as T.DirectionalLight|undefined,colour=far_?.color.clone(),power=sun.intensity,tone=sun.color.clone()
   const target=r.getRenderTarget(),clear=r.getClearColor(new T.Color()),alpha=r.getClearAlpha(),automatic=r.shadowMap.autoUpdate,hidden:T.Object3D[]=[],cap=shade.bodyA.value[0].w
   const probes=scene.children.filter((o):o is T.LightProbe=>o instanceof T.LightProbe).map(o=>[o,o.intensity] as const),env=scene.environmentIntensity
-  scene.traverse(o=>{if(o.visible&&(o===pair||skyThings.test(o.name)||o instanceof T.Sprite)){hidden.push(o);o.visible=false}})
+  scene.traverse(o=>{if(o.visible&&(o===pair||o.userData.beside||skyThings.test(o.name)||o instanceof T.Sprite)){hidden.push(o);o.visible=false}})
   const size=[Math.round(box.w/texel),Math.round(box.l/texel)] as const,half=()=>new T.WebGLRenderTarget(...size,{type:T.HalfFloatType,colorSpace:T.LinearSRGBColorSpace,minFilter:T.LinearFilter,magFilter:T.LinearFilter})
   const skyOnly=half(),both=half()
   try{
@@ -281,6 +298,7 @@ onVenue('bounce',({scene,course,low,sun})=>{
  const lit=(root:T.Object3D,list:T.Material[])=>root.traverse(o=>{if(o instanceof T.Mesh)for(const m of [o.material].flat())if(!list.includes(m)&&!(m instanceof T.ShaderMaterial)){list.push(m);litByPlace(m,mirror!.texture,cloudy)}})
  // The second and the third come in for the prize-giving (web/show/honour/company.ts). They
  // stand beside him on the same sand. Without this the ground gave them no light at all.
+ // So do the three who hand over the prize (`beside`, web/people/givers.ts).
  const guests=new Map<T.Object3D,T.Material[]>();let many=-1
  const before=scene.onBeforeRender
  scene.onBeforeRender=(...all)=>{
@@ -300,7 +318,7 @@ onVenue('bounce',({scene,course,low,sun})=>{
   if(scene.children.length!==many){
    many=scene.children.length
    for(const [o,own] of guests)if(o.parent!==scene){guests.delete(o);coat=coat.filter(m=>!own.includes(m))}
-   for(const o of scene.children)if(o.name.startsWith('Placed ')&&!guests.has(o)){const own:T.Material[]=[];lit(o,own);guests.set(o,own);coat.push(...own)}
+   for(const o of scene.children)if((o.name.startsWith('Placed ')||o.userData.beside)&&!guests.has(o)){const own:T.Material[]=[];lit(o,own);guests.set(o,own);coat.push(...own)}
   }
   const at=shade.bodyAt.value,now=sky()/base;underAt.value.set(at.x,at.y,at.z)
   // What the sand gives back of the lamps that have no light of their own here.

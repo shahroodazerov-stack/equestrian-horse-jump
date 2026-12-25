@@ -239,7 +239,10 @@ ${crowdLight}
    .replace('#include <lights_fragment_begin>',lamps(`lamp_(directLight.direction,directionalLight.color.g<0.?vec3(0.):directionalLight.color,directLight.color,geometryViewDir,normal,material.roughness,diffuseColor.rgb,reflectedLight);
    if(!(kind_>.5&&kind_<2.5))RE_Direct(directLight,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);`))
    .replace('#include <aomap_fragment>',`#include <aomap_fragment>
+  // Beside a horse in the ring the light of the place does it (light/bounce.ts), and nobody sits around them.
+  #ifndef PLACED_
   ${crowdLit}
+  #endif
   // Under the roof of a lane the light of the ring is far away, for them as for the pair (light/bounce.ts).
   {float left_=1.-SLOT(54).x;reflectedLight.directDiffuse*=left_;reflectedLight.indirectDiffuse*=left_;reflectedLight.directSpecular*=left_;reflectedLight.indirectSpecular*=left_;}
   #if NUM_DIR_LIGHTS>0
