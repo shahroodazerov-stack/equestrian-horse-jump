@@ -103,8 +103,8 @@ export async function open(canvas:HTMLCanvasElement){
   return new Run(wasm,c,mount%3,d.help,0,3,d)
  }
  // What is ridden at home, by its id. The newest riding makes the round.
- // Or a course of a venue, site 0 to 9: 5:0:0:course=masters105h150.
- const homely=(id:string,site=-1):Course=>site>=0&&site<10&&courseAt(site,id)?visit(courseAt(site,id)!,site,0,stops[site].sand):id===freeId?freeRide():homeCourse(id)??[...lessons,...formerly,walkBefore].find(c=>c.id===id)??(()=>{throw Error('There is no course '+id+' at home.')})()
+ // Or a course of a venue, not in 10 and 11, which are places of their own here: 5:0:0:course=masters105h150.
+ const homely=(id:string,site=-1):Course=>site>=0&&site<stops.length&&site!==10&&site!==11&&courseAt(site,id)?visit(courseAt(site,id)!,site,0,stops[site].sand):id===freeId?freeRide():homeCourse(id)??[...lessons,...formerly,walkBefore].find(c=>c.id===id)??(()=>{throw Error('There is no course '+id+' at home.')})()
  let field:Run|undefined,key='',run=arena,hung:string|undefined
  const rings:Run[]=[],rides_:Record<string,Run>={},visited=new Set<string>()
  // One pixel read back waits for everything that was asked before it.
