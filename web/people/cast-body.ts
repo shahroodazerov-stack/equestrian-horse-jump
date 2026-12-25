@@ -145,7 +145,11 @@ ${crowdLight}
    .replace('#include <normal_fragment_maps>',`
   calm_=normalize((viewMatrix*vec4(vec3(sin(SLOT(52).w),0.,cos(SLOT(52).w))*calm_.x+vec3(0.,calm_.y,0.)+vec3(-cos(SLOT(52).w),0.,sin(SLOT(52).w))*calm_.z,0.)).xyz);
   {vec4 pl=SLOT(52);float s=sin(pl.w),c=cos(pl.w);vec3 n=lean_;if(!gl_FrontFacing&&(kind_<1.5||kind_>2.5&&kind_<3.5))n=-n;
-   normal=normalize((viewMatrix*vec4(vec3(s,0.,c)*n.x+vec3(0.,n.y,0.)+vec3(-c,0.,s)*n.z,0.)).xyz);}`)
+   normal=normalize((viewMatrix*vec4(vec3(s,0.,c)*n.x+vec3(0.,n.y,0.)+vec3(-c,0.,s)*n.z,0.)).xyz);}
+  // Where a fold of an ear lies on itself the slopes cancel out. One such dot spreads to a black square in the glow.
+  if(!(dot(normal,normal)>.5))normal=vec3(0.,0.,1.);if(!(dot(calm_,calm_)>.5))calm_=normal;`)
+   .replace('#include <opaque_fragment>',`#include <opaque_fragment>
+  if(isnan(gl_FragColor.r+gl_FragColor.g+gl_FragColor.b)||isinf(gl_FragColor.r+gl_FragColor.g+gl_FragColor.b))gl_FragColor.rgb=diffuseColor.rgb*.3;`)
    .replace('#include <lights_physical_pars_fragment>',`#include <lights_physical_pars_fragment>\n${around}\n${living}`)
    .replace('#include <lights_fragment_begin>',lamps(`lamp_(directLight.direction,directionalLight.color.g<0.?vec3(0.):directionalLight.color,directLight.color,geometryViewDir,normal,material.roughness,diffuseColor.rgb,reflectedLight);
    if(!(kind_>.5&&kind_<2.5))RE_Direct(directLight,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);`))

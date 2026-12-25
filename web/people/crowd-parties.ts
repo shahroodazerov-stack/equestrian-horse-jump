@@ -106,7 +106,7 @@ export function invite(people:Person[],course?:Course,chill=0):Guest[]{
   g.people.forEach((p,k)=>{
    const c=club(p),q=guest(p,'seated',r,g.kind==='family'&&k>0&&k<=n-adults||!!c?.young&&r()<.4),kit=seatedKit[q.who!]
    if(alike&&!kit.includes('G')&&r()<.6){const same=colourFor(dress,cool,alike[0],alike[1]);if(!pale(same))q.cloth=same}
-   if(c&&!kit.includes('F')&&!kit.includes('G')&&r()<(c.young?.8:.58))q.cloth=c.colour
+   if(c&&!kit.includes('F')&&!kit.includes('G')&&r()<(c.young?.8:.46)){const w=.70+.62*w_(),f=(b:number)=>min(255,round((c.colour>>b&255)*w));q.cloth=f(16)<<16|f(8)<<8|f(0)}
    // Knees go where there is room. People who know each other turn and lean in.
    const e=n>1?(k<(n-1)/2?1:k>(n-1)/2?-1:0):0,near=g.kind==='two'?1:.6,s=sin(p.yaw),w=cos(p.yaw),dx=e*.045*near+(r()-.5)*.07,dz=(r()-.5)*.09
    q.x+=w*dx*-1+s*dz;q.z+=-s*dx*-1+w*dz
