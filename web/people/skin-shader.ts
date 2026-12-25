@@ -214,7 +214,7 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      float face_=step(-.055,body.x),cheek_=exp(-pow((z0_-.044)/.020,2.)-pow((y0_+.034)/.019,2.))*face_,tip_=smoothstep(.018,.007,z0_)*smoothstep(-.020,-.034,y0_)*smoothstep(-.054,-.045,y0_),brow_=smoothstep(.018,.034,y0_)*face_,jaw_=smoothstep(-.056,-.074,y0_)*smoothstep(-.112,-.100,y0_)*smoothstep(-.060,-.035,body.x);
      // Nor is any of them even: blood stands in patches as wide as a finger, and outdoors for years they stay.
      {vec3 q=body*vec3(1.,1.,.93)+vec3(0.,0.,.004*sign(body.z));mott_=.62*sin(q.x*395.+1.9*sin(q.z*310.+q.y*120.))*sin(q.y*345.+1.7*sin(q.x*260.+1.))+.38*sin(q.z*890.+1.6*sin(q.y*610.))*sin(q.y*760.+q.x*540.+1.5*sin(q.z*480.+2.));}
-     blood+=.30*mott_*(1.-red_)*(.5+.5*min(years,1.4))*(.55+.45*cheek_);brown+=.10*mott_*(1.-red_);
+     blood+=.21*mott_*(1.-red_)*(.5+.5*min(years,1.4))*(.55+.45*cheek_);brown+=.08*mott_*(1.-red_);
      // Below the bone the cheek of somebody who rides six horses a day falls in, from the ear down to the corner of the mouth.
      {vec2 a_=vec2(.0620,-.0330),b_=vec2(.0385,fold.w+.0045)-a_,c_=vec2(z0_,y0_)-a_;float t_=clamp(dot(c_,b_)/dot(b_,b_),0.,1.),d_=length(c_-b_*t_),fall_=exp(-d_*d_/(.0082*.0082))*face_*smoothstep(-.05,.25,t_)*mix(.55,1.,min(years,1.));
       dent_=.0015*fall_;brown+=.20*fall_*(1.-red_);open2_*=1.-.17*fall_;}
@@ -357,6 +357,6 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      reflectedLight.indirectDiffuse+=soft_(aside_(normal,.8))*pow(1.-nv,3.5)*a*vec3(.030,.026,.023)*(1.-red_);}
     if(under_>.5){reflectedLight.directDiffuse*=shirt/max(albedo_,vec3(.01));reflectedLight.indirectDiffuse*=shirt/max(albedo_,vec3(.01));}`)
  }
- m.customProgramCacheKey=()=>'living-skin-87'
+ m.customProgramCacheKey=()=>'living-skin-88'
  return m
 }
