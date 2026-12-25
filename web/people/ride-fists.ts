@@ -49,7 +49,7 @@ const FENCE={ahead:.120,up:-.050}               // how far it goes along the cre
 // In the frame of a hand, thumb side up: which way the rein lies in the fist, and how far it leans in by itself.
 const LEAN=25.9
 // Points on the inside of the fist and at the wrist, for the right hand, metres from where the rein enters it.
-const TOUCH:readonly [number,number,number][]=[[.004,-.012,-.012],[-.012,.004,-.024],[-.010,.024,-.034],[.010,.030,-.030],[.014,.050,-.040],[-.012,.058,-.046],[-.040,.060,-.040],[-.040,.022,-.020],[-.070,.020,-.012]]
+const TOUCH:readonly [number,number,number][]=[[.010,-.017,-.015],[0,-.018,-.025],[-.010,-.009,-.036],[-.013,-.004,-.038],[.009,-.004,-.026],[.018,.017,-.026],[-.010,.024,-.036],[.010,.030,-.030],[.014,.050,-.040],[-.012,.058,-.046],[-.040,.060,-.040],[-.040,.022,-.020],[-.070,.020,-.012]]
 
 // The coat of the neck at rest, seen from behind: how wide it is at a height, half of it, on a net of two centimetres.
 const NX=40,NY=36,X0=.36,Y0=1.42,CELL=.02
@@ -80,7 +80,7 @@ function neckAt({bones,weights}:Coat,horse:SkinnedMesh,x:number,out:Matrix4){
  return out
 }
 // Half the width of the neck there, below nought above the crest: so far is it to the middle of nothing.
-function widthAt(wide:Float32Array,x:number,y:number){
+export function widthAt(wide:Float32Array,x:number,y:number){
  const u=clip((x-X0)/CELL,0,NX-1.001),v=clip((y-Y0)/CELL,0,NY-1.001),i=Math.floor(u),j=Math.floor(v),s=u-i,t=v-j,at=(a:number,b:number)=>{const w=wide[b*NX+a];return w<0?-.04:w}
  return (at(i,j)*(1-s)+at(i+1,j)*s)*(1-t)+(at(i,j+1)*(1-s)+at(i+1,j+1)*s)*t
 }
@@ -90,6 +90,7 @@ export type Said={
  air:boolean,arc:number,since:number,far:number,ready:number // over a fence from 0 to 1, seconds since the landing, metres to the next one, how near the take-off is
  horse:SkinnedMesh,h:number,starts:readonly Vector3[],face:Vector3
  aid?:Aids,act?:Act,jolt?:Jolt,later?:Jolt,events?:readonly Told[],calm:boolean,coat:Coat
+ gone:readonly number[]                     // how far each hand has left its rein: then the other one has both
  wrist:readonly Vector3[],fore:number // the wrist in the frame of each hand, and how long the forearm is
 }
 export type Fist={at:Vector3,turn:Quaternion,wrist:Vector3,elbow:Vector3,fingers:number[],on:number}
@@ -127,7 +128,7 @@ export function fistsOf(q:Said):[Fist,Fist]{
  return [0,1].map(i=>{
   const side=i?1:-1,h=own[i],go=goes(i),grip=grips[i]
   const takes=aid?clip(((i?aid.right:aid.left)-.36)/.60):0,take=clip(takes)*(1-.75*aloft),gives=aid?clip((.30-(i?aid.right:aid.left))/.30)*ground:0
-  const inside=bend*side>0?smooth(abs(bend)/.55):0,outside=bend*side<0?smooth(abs(bend)/.55):0
+  const inside=bend*side>0?smooth(abs(bend)/.55)*(calm?-1.2:1):0,outside=bend*side<0?smooth(abs(bend)/.55):0
   const holds=clip(max(jolt&&q.later?(i===(lot(wrong,9)<.5?0:1)?jolt:q.later).hold[i]:0,rail*(i===(lot(railAt,10)<.5?0:1)?.9:.35)))
   const much=.010*h.much*gait*(1-.55*waits)*live,wave=nod(h.late),soft=clip(.5+.5*nod(h.late-.03))
   const settle=busy*(i===who_?1:0),spare=what<.40?settle:0,strokes=what>=.40&&what<.75?settle:0,opens=what>=.75?settle:0,rub=strokes*sin(TURN*1.15*(into-1.8))
@@ -137,15 +138,17 @@ export function fistsOf(q:Said):[Fist,Fist]{
   // ---- Where the fist is ------------------------------------------------------------------
   const crest=max(go,.62*prop,.8*hug),mane=holds*(1-.6*crest)
   let x=(calm?REST.calm:REST.ahead)+(calm?.7:1)*FENCE.ahead*crest+h.ahead+.006*stray(1.7,0),up=mix(REST.up+h.up,FENCE.up+.6*h.up,crest)+.005*stray(1.13,2),out=REST.out+h.out+.004*stray(.83,4)
-  x+=wave*much-.020*waits-.036*take*(1-.8*crest)+.016*gives+.05*left-.010*inside+.016*outside*ground+.10*mane+.040*(jolt?.reach??0)*4
-  up+=-.045*outside*ground-.015*inside*ground-.55*wave*much+.006*waits+.010*take-.024*shock*(i===catches?1.5:.7)+.030*(jolt?.raise??0)*10*.5-.016*long-.035*mane-.030*rail*.2
-  out+=.030*inside*(1-crest)+.016*outside*ground-.008*take-.030*grip.helps-.075*mane+.012*gives
+  x+=wave*much-.020*waits-.045*take*(1-.8*crest)+.016*gives+.05*left-.010*inside+.016*outside*ground+.10*mane+.040*(jolt?.reach??0)*4
+  up+=-.036*outside*ground-.015*inside*ground-.55*wave*much+.006*waits+.010*take-.024*shock*(i===catches?1.5:.7)+.030*(jolt?.raise??0)*10*.5-.016*long-.035*mane-.030*rail*.2
+  out+=.030*inside*(1-crest)+.030*outside*ground-.008*take-.030*grip.helps-.075*mane+.012*gives
   x+=.085*grip.slide-.020*grip.helps-.030*long+.55*crawl-.020*spare+.020*strokes+.010*rub;up+=.008*grip.helps-.010*grip.slide-.4*crawl-.026*spare-.052*strokes;out-=.052*spare+.040*strokes
+  // With both reins in it a hand stands over the middle of the crest.
+  const both=q.gone[1-i]*(1-q.gone[i]);out=mix(out,.040,both);up=mix(up,.115,both)
   // As far along the crest as it takes to see him: where the neck goes down in front he has gone after it with his hands.
   const place=(x:number)=>p.set(x,CREST(x)+up,side*out).applyMatrix4(neckAt(q.coat,q.horse,x,neckM))
   // And not further than an arm goes when the neck comes up to meet him.
   const meets=(y:number)=>{const want=row(y);let a=.42,b=1.08;for(let k=0;k<14;k++){const m=.5*(a+b);if(below(place(m))>want)a=m;else b=m}return .5*(a+b)},soft_=(v:number)=>.5*(v+sqrt(v*v+.0006))
-  {const near=meets(mix(.88,.83,crest)),most=max(near+.02,meets(mix(.75,.69,crest)));x=near+soft_(x-near);x=most-soft_(most-x)}
+  {const near=meets(mix(calm?.84:.88+.03*take,calm?.80:.83,crest)),most=max(near+.02,meets(mix(.75,.69,crest)));x=near+soft_(x-near);x=most-soft_(most-x)}
   const at=place(x).clone();back.copy(neckM).invert()
   // The neck comes up under his hands and sinks away, 20 centimetres of it in a stride. They belong to his body as well: half
   // of that way they make, forward and down and back again.
@@ -162,8 +165,8 @@ export function fistsOf(q:Said):[Fist,Fist]{
   let pitch=mix(clip(.30*slope,-.24,.10),clip(.55*slope,-.34,.16),crest)-h.drop*deg+.10*flex-.16*shock*(i===catches?1.2:.8)+.09*take-.08*spare-.05*gives
   // A wrist bends by thirty degrees and no more.
   {const lack=arm-.60-pitch;pitch+=.5*(lack+sqrt(lack*lack+.006))}
-  let yaw=((h.in+1.5*stray(.97,3))*deg+.22*clip(along,-.3,.3))*(1-.35*crest)+.21*take-.10*inside*ground+.08*outside*ground+.10*grip.helps+.05*flex+.16*spare+.10*strokes-.03*waits
-  let roll=(h.roll+1.3*stray(1.31,1)+1.6*flex+5*crest+6*take+4*mane-2.5*waits-4*inside*ground+3*shock+9*spare+10*strokes+5*grip.helps)*deg;roll=(27.5+7*Math.tanh((roll/deg-27.5)/7))*deg
+  let yaw=((h.in+1.5*stray(.97,3))*deg+.22*clip(along,-.3,.3))*(1-.35*crest)+.27*take-.10*inside*ground+.08*outside*ground+.10*grip.helps+.05*flex+.16*spare+.10*strokes-.03*waits
+  let roll=(h.roll+1.3*stray(1.31,1)+1.6*flex+5*crest+8*take+4*mane-2.5*waits-4*max(0,inside)*ground+3*shock+9*spare+10*strokes+5*grip.helps)*deg;roll=(27.5+7*Math.tanh((roll/deg-27.5)/7))*deg
   // In the turn the whole of him leans with the horse, a part of it is seen in the fists.
   const bank=clip(Math.atan2(V(0,0,1).transformDirection(neckM).y,1),-.4,.4)
   const fw=V(cos(pitch)*cos(yaw),sin(pitch),-side*cos(pitch)*sin(yaw)),high=V(0,1,0).addScaledVector(fw,-fw.y).normalize(),turn=new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(fw,high,V().crossVectors(fw,high)))
@@ -172,7 +175,7 @@ export function fistsOf(q:Said):[Fist,Fist]{
   // Over a fence and at the mane the knuckles lie on the neck, three millimetres in the hair.
   const lies=max(ramp(crest,.45,1),.9*mane,.9*strokes),onto=new Quaternion().setFromRotationMatrix(back).multiply(turn)
   at.applyMatrix4(back);let least=-1;for(const [a,b,c] of TOUCH){n.set(a,b,side*c).applyQuaternion(onto);const w=widthAt(q.coat.wide,at.x+n.x,at.y+n.y)-side*n.z;least=max(least,w)}
-  out=side*at.z;least-=.003;const gap=out-least,press=.5*(gap+sqrt(gap*gap+.00006));out=least+mix(press,min(press,.0022),lies);at.z=side*out
+  out=side*at.z;least-=mix(.003,.007,lies);const gap=out-least,press=.5*(gap+sqrt(gap*gap+.00006));out=least+mix(press,min(press,.0022),lies);at.z=side*out
   at.applyMatrix4(neckM)
   // ---- Wrist and elbow ---------------------------------------------------------------------
   const wrist=q.wrist[i].clone().applyQuaternion(turn).add(at)

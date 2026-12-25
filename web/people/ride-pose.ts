@@ -49,6 +49,8 @@ const REIN={apart:.092,bow:.052,least:.012,walk:.07,deepest:.075,along:.15,sink:
 // Where a hand pats: on the side of the neck in front of the withers, metres in the frame of
 // the horse at rest, and how a flat hand lies there.
 const NECK=[.63,1.745,.092],FLAT=[-.42,.0,.16]
+// For his own eyes further up, where he sees it.
+const SEEN=[.80,1.870,.095]
 // Where both hands lie on the crest: of somebody who lies on the neck, and of one who props himself.
 const CREST={up:[.88,1.850],low:[.57,1.855],wide:.056,round:.096}
 const apply=(p:Vector3,m:Matrix4)=>p.clone().applyMatrix4(m)
@@ -371,7 +373,8 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   const long=still.setZ(0).distanceTo(fist),follow=(1-loose*.45)*.85*(1-sit.give)*active
   // Over a fence the hands go along the neck by themselves.
   const own_=root.userData.eyes&&!fall&&!stands&&!salute?fistsOf({who,tick:s[0],t,phase,canter:gait.canter,walk,active,speed,bend,air,arc,since:touchdown,far:s[21],ready:Math.min(s[36],prepared),horse,h:s[17],starts,face:face.position,
-   aid,act,jolt:j_,later:j_&&joltAt(told!.events,s[0]-14,s,told!.version),events:told?.events,calm:root.userData.eyes===2,coat:coatOf(horse),wrist:wristOwn,fore:build.fore}):undefined
+   aid,act,jolt:j_,later:j_&&joltAt(told!.events,s[0]-14,s,told!.version),events:told?.events,calm:root.userData.eyes===2,coat:coatOf(horse),gone:sx.map((_,j)=>Math.max(pat&&j===patHand?pat.off:0,act?.hands[j].off??0)),wrist:wristOwn,fore:build.fore}):undefined
+  const strokes=own_?SEEN:NECK
   const targets=sx.map((side,i)=>{
    const cue=aids[i],apart=(REIN.apart+his.fist[2]-(xc?.004*gallop:0)+.026*sit.give+.75*cue.handOut)*side
    const grip=apply(V(fist.x-.02*col+cue.handForward+.07*Math.max(0,-side*sight.chest)*(1-sit.give),fist.y+cue.handUp,apart),spine).addScaledVector(stir,follow)
@@ -416,11 +419,11 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
     }
    }
    const patting=pat&&j===patHand?pat:undefined,freed=patting?grip.clone():undefined
-   if(patting)grip.lerp(apply(V(NECK[0]+patting.along,NECK[1]+patting.up,side*(NECK[2]+patting.out)),neckM),patting.there)
+   if(patting)grip.lerp(apply(V(strokes[0]+patting.along,strokes[1]+patting.up,side*(strokes[2]+patting.out)),neckM),patting.there)
    // A hand that has left its rein in a moment of his own.
    const does_=act?.hands[j],own=does_&&does_.off>0?does_:undefined,held_=own?grip.clone():undefined
    if(own){
-    if(own.neck)grip.lerp(apply(V(NECK[0]+own.on[0],NECK[1]+own.on[1],side*(NECK[2]+own.on[2])),neckM),own.neck)
+    if(own.neck)grip.lerp(apply(V(strokes[0]+own.on[0],strokes[1]+own.on[1],side*(strokes[2]+own.on[2])),neckM),own.neck)
     // On a bow round the shoulder, never straight past it.
     if(own.air){const bow=sin(pi*own.air);grip.lerp(shoulder.clone().add(V(own.to[0],own.to[1],side*own.to[2])),own.air).add(V(.13*bow,0,side*.07*bow))}
     if(own.held&&asked!.to)grip.lerp(asked!.to.clone().sub(root.position).applyQuaternion(root.quaternion.clone().invert()).add(V(...own.to)),own.held)
@@ -471,9 +474,10 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    if(own){const other=act!.hands[1-j].off;holding.copy(held_!).lerp(targets[1-j].clone().add(V(.004,.012,side*.012)),own.off*(1-other)).lerp(restOf(j,neckM,phase,99),own.off*other);idleHands[j].position.copy(holding);idleHands[j].quaternion.copy(hand.quaternion)}
    reins[j].forEach(({set},r)=>{
     const start=r?apply(V(BIT[0]-.008,BIT[1]-.052,.083*side),headM):starts[j],target=r?holding.clone().add(V(-.004,.013,0)):holding
-    // What hangs through is what the leather is longer than the way. The neck keeps the two apart.
+    // What hangs through is what the leather is longer than the way. Seen from the saddle it is hardly anything on contact,
+    // a little more where the little finger is open. The neck keeps the two apart.
     const out=side*(REIN.bow+.008*r+.077*gatherHands+.017*handoff+.050*letGo),way=start.distanceTo(target)
-    const drops=does?.hangs[j]??0,paid=long+.004+REIN.walk*loose+.03*r+.055*drops,spareLength=Math.max(0,way*(paid-way)*.405+.0004)
+    const drops=does?.hangs[j]??0,given=long+.004+REIN.walk*loose+.03*r+.055*drops,easy=.010+.022*clip(3.2-(own_?.[j].fingers[4]??3.2))+.3*Math.max(loose,letGo,drops,sit.slack),paid=own_&&given>way?way+easy*Math.tanh((given-way)/easy):given,spareLength=Math.max(0,way*(paid-way)*.405+.0004)
     const deep=REIN.deepest*(1-loose)+.15*loose+.03*r,sag=REIN.least+.012*r+deep*Math.tanh(Math.sqrt(spareLength)*(.35+.65*Math.max(loose,sit.slack,.7*letGo,drops))/deep)
     set(start,target,sag,out,dress||xc||salute?Infinity:incoming,speed)
    })
