@@ -41,7 +41,7 @@ const skies={0:['pizzo_pernice','Andreas Mischok and Jarod Guest'],1:['kloofenda
  30:['overcast_soil','Sergej Majboroda and Jarod Guest'],31:['mud_road','Sergey Rudavin and Jarod Guest'],32:['industrial_sunset','Sergej Majboroda and Jarod Guest'],
  33:['syferfontein_0d_clear','Greg Zaal and Jarod Guest'],34:['kloofendal_28d_misty','Greg Zaal and Jenelle van Heerden'],
  35:['rocky_ridge','Greg Zaal and Jarod Guest'],36:['snow_field_2','Sergej Majboroda and Jarod Guest'],37:['qwantani_dawn','Greg Zaal and Jarod Guest'],
- 38:['industrial_sunset_02','Sergej Majboroda and Jarod Guest'],39:['table_mountain_2','Greg Zaal and Jarod Guest'],40:['kloofendal_misty_morning','Greg Zaal'],41:['kloppenheim_06','Greg Zaal and Jarod Guest'],42:['wasteland_clouds','Sergej Majboroda and Jarod Guest']}
+ 38:['industrial_sunset_02','Sergej Majboroda and Jarod Guest'],39:['table_mountain_2','Greg Zaal and Jarod Guest'],40:['kloofendal_misty_morning','Greg Zaal'],41:['kloppenheim_06','Greg Zaal and Jarod Guest'],42:['wasteland_clouds','Sergej Majboroda and Jarod Guest'],43:['rustig_koppie','Greg Zaal and Jarod Guest']}
 const footing={
  sand:['ambientCG',acg('Ground054'),'Colour levelled and tiled'],
  'sand-groomed':[ours,'tools/assets/footing.py','Harrow lines, generated'],
