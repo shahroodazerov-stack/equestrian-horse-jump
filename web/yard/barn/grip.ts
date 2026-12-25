@@ -145,8 +145,10 @@ export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=f
    const up=Math.sin(Math.PI*clip(o.u)),away=(1-clip((o.on-.02)/.98))**2;o.normal.lerp(lies.normal,o.on<.1?1:Math.min(1,dt*8)).normalize();y.copy(o.normal)
    shoulderAt(camera,-1,lies.at,shoulder);z.subVectors(lies.at,shoulder).addScaledVector(V(0,1,0),.20).addScaledVector(at.set(e[0],e[1],e[2]),.10);z.addScaledVector(y,-z.dot(y)).normalize();x.crossVectors(y,z)
    at.copy(lies.at).addScaledVector(y,(lies.region==='face'?.005:.0005)+.045*up+.035*Math.sin(Math.PI*Math.sqrt(away)));// It comes from where your arm is and goes back there, in one reach. It never waits in the air beside him.
-   at.lerp(to.copy(shoulder).addScaledVector(V(e[4],e[5],e[6]),-.10),.80*away);to.copy(z);if(up>.01)to.addScaledVector(y,.25*up).normalize();out.copy(y).addScaledVector(z,-.25*up).normalize()
-   const press=(1-up)*(1-away)*.55;left.show(true);left.lay({at,to,out,shoulder,body:chestAt(camera,-1,body),pole:pole.set(0,-1,0).addScaledVector(x,.60).addScaledVector(o.normal,.30),off:o.normal,shapes:{flat:{by:1-.6*up,round:.35},rest:.6*up},press,seconds:clock})
+   at.lerp(to.copy(shoulder).addScaledVector(V(e[4],e[5],e[6]),-.10),.80*away);to.copy(z);// On its way the fingers go ahead and the back of the hand is up, as in every reach.
+   if(away>.01){to.lerp(mine.subVectors(lies.at,shoulder).normalize(),Math.min(1,away*2.2)).normalize();y.lerp(bent.set(e[4],e[5],e[6]),Math.min(.85,away*1.8)).addScaledVector(to,-y.dot(to)).normalize()}
+   if(up>.01)to.addScaledVector(y,.25*up).normalize();out.copy(y).addScaledVector(to,-.25*up).normalize()
+   const press=(1-up)*(1-away)*.55;left.show(true);left.lay({at,to,out,shoulder,body:chestAt(camera,-1,body),pole:pole.set(0,-1,0).addScaledVector(x,.60).addScaledVector(o.normal,.30),off:o.normal,shapes:{flat:{by:1-.6*up,round:.35},rest:Math.max(.6*up,.8*Math.min(1,away*2))},press,seconds:clock})
    felt?.lay(1,{at,to,out,elbow:left.elbow,side:-1,press:press*1.7,what:'flat',hit:up<.1&&away<.1?lies:undefined})
   },
   // The left hand round the front of a hoof, from below.

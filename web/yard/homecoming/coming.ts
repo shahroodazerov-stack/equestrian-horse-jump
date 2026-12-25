@@ -4,7 +4,7 @@
 // turns round, rolls in the straw, shakes himself and starts on the hay. Nothing in here
 // knows about a page: it is driven by `step` and drawn by `draw`.
 import * as T from 'three'
-import {V,clip,mix} from '../../mesh'
+import {V,clip,mix,rand} from '../../mesh'
 import {ease,type Loose,type Temper,type Wish} from '../loose'
 import type {Horse} from '../../../content/wardrobe'
 import type {Build} from '../../horse/build'
@@ -24,7 +24,7 @@ import {runner} from '../barn/run'
 import {settle} from '../barn/settle'
 import type {Lens,Stage} from '../barn/stage'
 import {farewell} from './farewell'
-import {chin,indoors,thing} from '../barn/things'
+import {chin,indoors,scanned,thing} from '../barn/things'
 import type {Rosette} from '../won'
 import {long,rolls,shakes} from './rolling'
 import {ground,heading,inLorry,light,lorry,steep,yard} from './yard'
@@ -53,6 +53,19 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
  spot.castShadow=true;spot.shadow.mapSize.setScalar(few?1024:2048);spot.shadow.camera.near=.3;spot.shadow.camera.far=22;spot.shadow.bias=-.0008;spot.shadow.normalBias=.022;spot.shadow.radius=few?2:3
  set.world.add(spot,spot.target,amber,lamp,lamp.target,aisle)
  const hung=lantern();hung.root.position.set(.30,2.42,-.95);b.root.add(hung.root);hung.root.traverse(q=>{q.castShadow=false})
+ // The row of boxes goes on to the right, and over it there is only dark. The photograph of the barn is there, and it was taken by day.
+ const next=new T.Group(),black=new T.MeshBasicMaterial({color:new T.Color(.0030,.0024,.0020),side:T.DoubleSide}),far=new T.PlaneGeometry(26,7).translate(4,5.86,-.02),within=new T.BoxGeometry(3.96,2.42,2.1).translate(0,1.23,-1.12);next.add(new T.Mesh(far,black))
+ for(const k of [1,2]){const g=new T.Group();g.position.set(4.1*k,0,0);g.add(thing('front'),thing('door'),new T.Mesh(within,black));next.add(g)}
+ next.position.set(7.31,0,1.28);next.rotation.y=-.927;next.traverse(q=>{q.castShadow=false});b.root.add(next);next.visible=false
+ // The walls and the floor of the photograph have the sun of that day on them. For these few seconds the barn has a floor of
+ // trodden earth instead, and behind the boxes there is nothing but night.
+ const old=set.world.getObjectByName('Barn'),ground_=new T.PlaneGeometry(26,26,few?90:220,few?90:220).rotateX(-PI/2),earth=new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.93,normalMap:scanned('straw-n'),normalScale:new T.Vector2(.9,.9)}),lane=new T.Mesh(ground_,earth)
+ {const p=ground_.attributes.position as T.BufferAttribute,uv=ground_.attributes.uv as T.BufferAttribute,tone=new Float32Array(3*p.count),n=(x:number,z:number)=>.5+.25*sin(x*1.7+1.3*sin(z*1.1))+.25*sin(z*2.3+1.7*sin(x*.9+2)),r=rand(77)
+  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),v=.62+.30*n(x*.7,z*.7)+.16*n(x*3.1,z*2.7)+.22*(r()-.5);p.setY(i,.006+.010*n(x*1.3+4,z*1.3));tone.set([.074*v,.056*v,.040*v],3*i);uv.setXY(i,x/.8,z/.8)}
+  ground_.setAttribute('color',new T.BufferAttribute(tone,3));ground_.computeVertexNormals()}
+ lane.position.copy(b.at(4.5,0,2)).setY(0);lane.receiveShadow=true;lane.visible=false;lane.name='Trodden earth';set.world.add(lane)
+ // What falls off a barrow in the evening and is swept in the morning.
+ for(const [x,z,k] of [[2.9,.35,.5],[4.3,-.75,.7],[5.6,.9,.45],[6.6,.1,.8],[1.5,1.9,.4],[3.7,2.6,.35]]){const q=thing('hay');q.position.copy(b.at(x,.012,z)).sub(lane.position);q.rotation.y=x*7;q.scale.set(k,.10,k*.8);q.traverse(m=>{m.castShadow=false});lane.add(q)}
  const bed=bedding('lies',few);b.root.add(bed.root)
  // Hay in the corner, put there by somebody who knew when the lorry would come.
  const heap=b.at(1.15,.10,-1.05),hay=new T.Group();for(let i=0;i<8;i++){const h=thing('hay'),a=i*2.4,d=.11*Math.sqrt(i);h.position.copy(b.at(1.15+d*cos(a),.04+.05*(1-d*2),-1.05+d*sin(a)));h.rotation.y=i*1.7;h.scale.set(.62,.55-.5*d,.62);hay.add(h)}
@@ -91,6 +104,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
    lamp.position.copy(b.at(-.6,2.5,3.4));lamp.target.position.copy(b.at(4.2,1.0,2.6));lamp.intensity=16*meter
    them.show(true)
   }
+  next.visible=lane.visible=place==='aisle';if(old)old.visible=place!=='aisle'
   if(place==='box'){lamp.intensity=0;spot.position.copy(b.at(.30,2.39,-.95));spot.target.position.copy(b.at(.0,.2,-1.85));spot.angle=1.12;spot.intensity=52*meter;hung.burn(.75);aisle.position.copy(b.at(.8,1.95,1.0));aisle.intensity=7*meter;set.hangLamp(b.at(.30,2.32,-.95));set.shine({...inside,lamp:.75});last.show(true)}
  }
  // --- His feet: along the way, or to a point in the box ---
@@ -217,7 +231,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
   // To a place of the way, for pictures.
   to(place:Place,far?:number){goes(place);if(far!==undefined){const a=way.at(far);s.far=far;const n=runner({x:a.x,z:a.z,heading:way.heading(far),k:1,ground:s.place==='yard'?ground:()=>0});n.state.speed=1.2;run=n}},
   draw(w:number,h:number){set.draw(lens,w,h,cut);cut=false},
-  dispose(){for(const x of hidden.splice(0))x.visible=true;them.dispose();bed.dispose();steam.dispose();rope.dispose();last.dispose();hung.dispose();yd.dispose();b.dispose();set.world.remove(spot,spot.target,amber,lamp,lamp.target,aisle,snap,hay);hands.dispose();for(const x of [spot,amber,lamp,aisle])x.dispose();l.head.remove(collar,mouth);if(won){l.head.remove(won.mesh);won.dispose()};set.remove(l);set.sun.visible=true;delete set.world.userData.dark}
+  dispose(){for(const x of hidden.splice(0))x.visible=true;them.dispose();bed.dispose();steam.dispose();rope.dispose();last.dispose();if(old)old.visible=true;set.world.remove(lane);ground_.dispose();earth.dispose();far.dispose();within.dispose();black.dispose();hung.dispose();yd.dispose();b.dispose();set.world.remove(spot,spot.target,amber,lamp,lamp.target,aisle,snap,hay);hands.dispose();for(const x of [spot,amber,lamp,aisle])x.dispose();l.head.remove(collar,mouth);if(won){l.head.remove(won.mesh);won.dispose()};set.remove(l);set.sun.visible=true;delete set.world.userData.dark}
  }
 }
 void sign;void max

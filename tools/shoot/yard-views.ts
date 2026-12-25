@@ -8,6 +8,7 @@ import {box,doorLens,greeting,type Box} from '../../web/yard/barn/door'
 import {thing,loadThings} from '../../web/yard/barn/things'
 import {loadOwnHands} from '../../web/people/hand-own'
 import type {Manner} from '../../web/yard/hands'
+import {haystacks} from '../../web/yard/barn/haystack'
 import {groom,type Groom} from '../../web/yard/barn/groom'
 import {wear} from '../../web/yard/barn/arm'
 const clamp=(x:number)=>Math.max(0,Math.min(1,x))
@@ -25,6 +26,7 @@ export async function fixed(set:Stage){
  let horse:Loose|undefined,stall:Box|undefined,work:{dispose:()=>void}|undefined
  await Promise.all([loadThings(),loadOwnHands()])
  const manner=(f:Fields):Manner=>({itch:'withers',tickle:'belly',door:(f.door??'comes') as Manner['door'],lively:Number(f.lively??.5),greed:Number(f.greed??.6),pull:.5,ease:.5,startles:f.startles?f.startles.split('+'):[],...(f.pull?{pull:Number(f.pull)}:{}),...(f.itch?{itch:f.itch as Manner['itch']}:{}),...(f.tickle?{tickle:f.tickle as Manner['tickle']}:{})})
+ let hay:ReturnType<typeof haystacks>|undefined
  const bring=(look:Horse,f:Fields)=>{
   if(horse){set.world.remove(horse.root);set.horses.length=0}
   stall?.dispose();stall=undefined;work?.dispose();work=undefined
@@ -48,6 +50,7 @@ export async function fixed(set:Stage){
  }
  return {
   async groom(look:Horse,f:Fields):Promise<Show>{
+   if(!hay)set.world.add((hay=haystacks()).root);hay.show(f.hay!=='0')
    wear((f.wear??'wool') as never)
    const l=bring(look,f),g:Groom=groom(set,l,set.light!,manner(f),{soil:Number(f.soil??.8),...(f.bearing?{heading:-Number(f.bearing)*Math.PI/180}:{})}),hand={x:0,y:0,down:false,on:true};work=g;g.take((f.tool??'dandy') as never)
    let clock=0
