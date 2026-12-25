@@ -14,7 +14,7 @@ import {galleryPeople} from './people/crowd-gallery'
 import {fieldThings} from './people/crowd-things'
 import {onTheirFeet,solids} from './people/crowd-ground'
 import {heightOn} from './wild-relief'
-import {cardRise,frontRow,standsUp} from './people/crowd-acting'
+import {cardRise,frontRow,gather,lastsFor,risen,standsUp,staysUp} from './people/crowd-acting'
 import {near} from './people/crowd-near'
 import {neckAt,necks} from './people/crowd-necks'
 import {restCode,restGL,seatFirst} from './people/crowd-rest'
@@ -69,7 +69,7 @@ const shapes={
 }
 // Waving arms and two people in one cell were pictured from further away.
 const scaleOf=(p:Guest)=>p.size*(p.sheet==='standing'&&p.who!>=16&&p.who!<21||p.sheet==='rail'&&p.who!>=pairFrom?131/112:1)
-const calm=()=>({ride:{value:new T.Vector4()},mood:{value:new T.Vector4()},gasp:{value:new T.Vector4(0,0,-1,0)},groan:{value:new T.Vector4(0,0,-1,0)},relief:{value:new T.Vector4(0,0,-1,0)},clap:{value:new T.Vector4(0,0,-1,0)},fall:{value:new T.Vector4(0,0,-1,0)},wide:{value:1},seatGlow:{value:new T.Vector3()},ringGlow:{value:new T.Vector3()},beamed:{value:1},ringed:{value:1},nearTo:{value:new T.Vector4(0,1e9,0,1)},nearEdge:{value:new T.Vector2(0,1)},grain:{value:0}})
+const calm=()=>({ride:{value:new T.Vector4()},mood:{value:new T.Vector4()},gasp:{value:new T.Vector4(0,0,-1,0)},groan:{value:new T.Vector4(0,0,-1,0)},relief:{value:new T.Vector4(0,0,-1,0)},clap:{value:new T.Vector4(0,0,-1,0)},fall:{value:new T.Vector4(0,0,-1,0)},wide:{value:1},given:{value:new T.Vector4()},cares:{value:new T.Vector2(.2,.78)},board:{value:new T.Vector4()},seatGlow:{value:new T.Vector3()},ringGlow:{value:new T.Vector3()},beamed:{value:1},ringed:{value:1},nearTo:{value:new T.Vector4(0,1e9,0,1)},nearEdge:{value:new T.Vector2(0,1)},grain:{value:0}})
 export type Live=ReturnType<typeof calm>
 const common=(kind:Kind)=>`
  attribute vec4 place;  // where, and which way they face
@@ -80,18 +80,19 @@ const common=(kind:Kind)=>`
 // What each person does now. One picture for each: watch, clap, clap, take it
 // badly, stand and cheer. Nobody starts on the same beat.
 const acting=`
- uniform vec4 ride,mood,gasp,groan,relief,clap,fall;uniform float wide; // where all look, and time; hush, breath, roar, polite; where, how long ago, how much
+ uniform vec4 ride,mood,gasp,groan,relief,clap,fall,given,board;uniform vec2 cares;uniform float wide; // where all look, and time; hush, breath, roar, polite; where, how long ago, how much; who claps and gets up for a welcome or a prize, since when, and the claps since all clap as one; the board; what is at stake, and how many clap for a rail
  float since(vec4 e,float slow){return e.z-.10-distance(e.xy,place.xz)*.005-slow*fract(trait.y*3.3);}
  float close_(vec4 e,float reach){vec2 d=(e.xy-place.xz)/reach;return e.w*exp(-dot(d,d));}
  float act(float front,out float up,out float rise){
-  float a=fract(trait.y*7.13),b=fract(trait.y*5.31),c=fract(trait.y*2.93),beat=1.+step(.5,fract(ride.y*(2.7+1.3*b)+trait.y)),pose=0.;up=rise=0.;
+  float a=fract(trait.y*7.13),b=fract(trait.y*5.31),c=fract(trait.y*2.93),beat=1.+step(.5,given.w>1.+2.*c?fract(given.w-.35+.09*(b-.5)):fract(ride.y*(2.7+1.3*b)+trait.y)),pose=0.;up=rise=0.;
+  if(given.x>a+.035){pose=beat;if(b<given.y&&given.z>${gather.toFixed(1)}*b+.35&&mod(trait.x,2.)>.5){pose=4.;up=smoothstep(.35,.8,given.z-${gather.toFixed(1)}*b)*(1.+.02*step(1.,given.w)*abs(sin(3.14159*given.w)));}}
   float t=since(relief,.4);if(t>0.&&t<.7+.9*b&&a<.30*close_(relief,17.))pose=beat;
   t=clap.z-.30-distance(clap.xy,place.xz)*.022-.8*c;if(clap.z>0.&&t>0.&&t<1.5+2.2*b&&a<.86*min(1.,1.6*close_(clap,26.)))pose=beat;
   float lag=clamp(.5+(place.x-.7*place.z)/150.,0.,1.);
   t=since(gasp,.18);if(t>0.&&t<.5+.8*b&&c<.36*close_(gasp,24.*wide))pose=3.;
   t=since(groan,.26);if(t>0.&&t<.9+1.6*b&&c<.10*groan.w+(.52+front)*close_(groan,46.))pose=3.;
-  t=mood.w-.45-.7*c-1.1*lag;if(mood.w>0.&&t>0.&&t<2.6+2.2*b&&a<.78)pose=beat;
-  t=mood.z-.12-1.0*c*c-.45*lag;if(mood.z>0.&&t>0.&&t<9.5+3.*b){pose=a<.93?beat:0.;if(b<.70&&t<5.4+3.*c){pose=4.;up=smoothstep(0.,.22,t)*(1.+.045*abs(sin(t*(6.+2.*a)))*step(c,.5));}}
+  t=mood.w-.45-.7*c-1.1*lag;if(mood.w>0.&&t>0.&&t<2.6+2.2*b&&a<cares.y)pose=beat;
+  t=mood.z-.12-1.0*c*c-.45*lag;if(mood.z>0.&&t>0.&&t<${lastsFor(0).toFixed(2)}+${(lastsFor(1)-lastsFor(0)).toFixed(2)}*cares.x+3.*b){pose=a<.93?beat:0.;if(b<${risen(0).toFixed(2)}+${(risen(1)-risen(0)).toFixed(2)}*cares.x&&t<${staysUp(0).toFixed(2)}+${(staysUp(1)-staysUp(0)).toFixed(2)}*cares.x+3.*c){pose=4.;up=smoothstep(0.,.22,t)*(1.+.045*abs(sin(t*(6.+2.*a)))*step(c,.5));}}
   // The rider has fallen: hands to the head, then applause when they sit up. See crowd-acting.ts.
   t=since(fall,.22);if(fall.w>0.&&t>0.){
    float after=fall.z-${sitsUp.toFixed(2)}-.12-.45*fract(trait.y*3.3),on=after-.12-.55*c;pose=after<.28&&c<.30+.38*close_(fall,60.)?3.:0.;if(a<.92&&on>.08&&on<4.4+2.*b)pose=beat;
@@ -132,7 +133,10 @@ function cards(kind:Kind,list:Guest[],live:Live,low:boolean,throws=true,shower?:
     vec3 eye=cameraPosition-place.xyz;eye.y=0.;eye=normalize(eye);
     vec2 horse=ride.xz-place.xz;float gap=length(horse),flip=sign(trait.z);
     // Heads and shoulders come round after the horse, all of them in the approach.
-    float seen=atan(dot(horse,right.xz),dot(horse,facing.xz)),keen=mix(.30+.55*fract(trait.y*4.7),.94+.12*fract(trait.y*4.7),mood.x);
+    float seen=atan(dot(horse,right.xz),dot(horse,facing.xz));
+    // The time comes up on the board. Whoever has it in sight looks there, each at a moment of their own.
+    if(board.w>0.){vec2 wall=board.xy-place.xz;float there=atan(dot(wall,right.xz),dot(wall,facing.xz));seen=mix(seen,there,smoothstep(0.,.10,board.w-.90*fract(trait.y*8.71))*step(abs(there),1.9)*step(6.,length(wall)));}
+    float keen=mix(.30+.55*fract(trait.y*4.7),.94+.12*fract(trait.y*4.7),mood.x);
     float hand_=mod(cloth.w,4.),back_=step(1.5,hand_);pose_=act(${seated?`${frontRow.toFixed(2)}*(1.-back_)`:'0.'},up_,rise_);rise_*=back_;${seated?'if(trait.x>27.5&&trait.x<30.5)pose_=0.;float rest_k=cloth.w>3.5?restAt(cloth.w,trait.y):0.;':''}float first=${seated?seatFirst('rest_k'):'trait.x*8.'};
     // The shoulders give way a little and the head does the rest. Where a hand or
     // a veil joins the two, the whole person turns.
@@ -313,7 +317,7 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  return Object.assign((s:Float32Array,touchdown=Infinity)=>{
   const m=soul.read(s,touchdown);close?.feel(s,m);wet?.read(s)
   live.ride.value.set(m.eyes[0],s[0]/120,m.eyes[1],0);live.wide.value=m.gasp.reach
-  live.mood.value.set(m.hush,m.breath,m.roar,m.polite)
+  live.mood.value.set(m.hush,m.breath,m.roar,m.polite);live.given.value.set(m.claps,m.stands,m.rose,m.time);live.cares.value.set(m.stake,m.share);live.board.value.set(m.board.x,m.board.z,m.board.age,m.board.power)
   for(const k of ['gasp','groan','relief','clap','fall'] as const)live[k].value.set(m[k].x,m[k].z,m[k].age,m[k].power)
  },{guests:list})
 }
