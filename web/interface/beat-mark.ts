@@ -9,15 +9,18 @@ import {app} from '../app/state'
 import {ownBody} from '../ride/core'
 import {el} from '../ui'
 import {helpNow} from './aids'
-import {Beat,runsOn} from './beat'
+import {Beat,pulls,runsOn} from './beat'
 import './beat.css'
 const words={met:'',soon:tr`Too soon`,late:tr`Too late`}
-let beat:Beat|undefined,of:unknown,seen=false,said='',owed=false,runs=false,times=0,praised=false
+const takes=()=>app.run.rec.steps.at(-1)?.input[3]??0
+let beat:Beat|undefined,of:unknown,seen=false,said='',owed=false,runs=false,pulling=false,times=0,praised=false
 // Whether the bars are in the picture now. The cue at the strap leaves the beat to them, and the line about
 // the leg does so for as long as they are to come back after the next landing.
 export const beating=()=>seen
 // He runs on by himself: nobody asks for a leg then.
 export const running=()=>runs
+// He leans on the rein. Nobody asks for a leg against it.
+export const leaning=()=>pulling&&runs
 export const teaching=()=>wanted()&&!(app.cfg.showBeat===1&&app.cfg.hasBeat)
 function hide(){const m=el('beat');if(m)m.hidden=true;seen=runs=false}
 // The first fence of all has the words for itself, before it and after it.
@@ -28,7 +31,7 @@ export function beatMark(){
  const box=el('beat'),run=app.run,s=run.s;if(!box)return
  if(!wanted()||app.photo)return hide()
  if(of!==run){of=run;owed=runs=false;times=0;beat=new Beat(run.version,app.cfg.hasBeat)}
- const now=beat!.look(s)
+ const now=beat!.look(s,takes())
  if(beat!.known!==app.cfg.hasBeat){
   app.cfg.hasBeat=beat!.known;settings()
   // Once is praise. Every time the bars go it would be noise.
@@ -38,9 +41,10 @@ export function beatMark(){
  // Who knows the beat is told twice in a ride that this horse wants no leg now.
  if(now?.runs){
   if(!runs){runs=true;times++}
-  if(app.cfg.showBeat===1&&app.cfg.hasBeat&&times>2){box.hidden=true;seen=false;return}
-  const text=runsOn(entryName(app.course,app.horse));if(said!==text){box.innerHTML=`<b>${text}</b>`;said=text}
-  box.className='runs';box.hidden=false;seen=true;return
+  if(app.cfg.showBeat===1&&app.cfg.hasBeat&&times>2&&!now.pulls){box.hidden=true;seen=false;return}
+  const name=entryName(app.course,app.horse),text=now.pulls?hint('collect')+`<b>${pulls(name)}</b>`:`<b>${runsOn(name)}</b>`;if(said!==text){box.innerHTML=text;said=text}
+  pulling=!!now.pulls
+  box.className=now.pulls?'runs pulls':'runs';box.hidden=false;seen=true;return
  }
  runs=false
  // The last good one is still shown before they go.

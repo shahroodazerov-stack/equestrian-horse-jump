@@ -35,13 +35,16 @@ export function cup(actor:ReturnType<typeof pair>){
  const a=new T.Vector3(),b=a.clone(),across=a.clone(),up=a.clone(),out=a.clone(),turn=new T.Matrix4(),lean=new T.Vector3()
  // From one hand to the other is one axis of it. The other two follow the thumbs, and it stands nearly upright.
  const own=root.updateMatrixWorld.bind(root)
+ // Until he has it, it is where somebody else holds it: a place in the world, and how much it is his.
+ const given=new T.Matrix4(),place=new T.Vector3(),turned=new T.Quaternion(),size=new T.Vector3(),carried:{at?:T.Matrix4,his:number}={his:0}
  const fit=()=>{
   actor.root.updateWorldMatrix(true,false);for(const [h,q] of [[left,a],[right,b]] as const){h.updateWorldMatrix(true,false);actor.root.worldToLocal(q.setFromMatrixPosition(h.matrixWorld))}
   across.subVectors(b,a).normalize();const high=Math.max(0,Math.min(1,((a.y+b.y)/2-2.05)/.6))
   up.copy(lean.set(-.10-.24*high,1,0)).addScaledVector(across,-up.dot(across)).normalize();out.crossVectors(across,up)
   root.quaternion.setFromRotationMatrix(turn.makeBasis(across,up,out));root.position.addVectors(a,b).multiplyScalar(.5).addScaledVector(up,-grip)
+  if(carried.at&&carried.his){given.copy(actor.root.matrixWorld).invert().multiply(carried.at).decompose(place,turned,size);root.position.lerp(place,carried.his);root.quaternion.slerp(turned,carried.his)}
  }
  root.updateMatrixWorld=()=>{fit();own(true)}
  root.name='Cup';actor.root.add(root)
- return {root,drop(){root.removeFromParent();for(const g of shapes)g.dispose();silver.dispose()}}
+ return {root,carried,drop(){root.removeFromParent();for(const g of shapes)g.dispose();silver.dispose()}}
 }

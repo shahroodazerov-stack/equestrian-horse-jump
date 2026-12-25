@@ -20,7 +20,8 @@ const root='./trees/near/',models=new Map<string,Promise<Model|undefined>>(),don
 let list:Promise<Record<string,Info>>|undefined
 const image=async(url:string)=>{const i=new Image();i.src=url;await i.decode();return i}
 const sheets=new Map<string,Promise<T.Texture>>()
-const sheet=(name:string,colour:boolean)=>{if(!sheets.has(name))sheets.set(name,picture('trees/near/'+name,{srgb:colour,up:false,anisotropy:4}));return sheets.get(name)!}
+// The twigs of a kind, with their relief (`-n`): boughs beside the way are hung with the same ones (web/nature/company.ts).
+export const sheet=(name:string,colour:boolean)=>{if(!sheets.has(name))sheets.set(name,picture('trees/near/'+name,{srgb:colour,up:false,anisotropy:4}));return sheets.get(name)!}
 async function barks(names:readonly string[]){
  const n=512,data=new Uint8Array(n*n*4*names.length),c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d',{willReadFrequently:true})!
  for(const [i,name] of names.entries()){x.drawImage(await image(root+name+'.webp'),0,0,n,n);data.set(x.getImageData(0,0,n,n).data,i*n*n*4)}

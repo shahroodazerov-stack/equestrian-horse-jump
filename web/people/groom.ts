@@ -8,12 +8,12 @@ import {economy} from '../lite'
 import {clip} from '../mesh'
 import {around,lamps} from './skin-shader'
 
-export type Groom={hairs:number,points:number,mid:[number,number,number],scale:number,at:T.InstancedBufferAttribute[],of:T.InstancedBufferAttribute,strip:T.BufferAttribute,faces:T.BufferAttribute}
+export type Groom={hairs:number,points:number,mid:[number,number,number],scale:number,first?:number,at:T.InstancedBufferAttribute[],of:T.InstancedBufferAttribute,strip:T.BufferAttribute,faces:T.BufferAttribute}
 export function readGroom(b:ArrayBuffer):Groom{
- const n=new Uint32Array(b,0,1)[0],{hairs,points,mid,scale}=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))) as Pick<Groom,'hairs'|'points'|'mid'|'scale'>
+ const n=new Uint32Array(b,0,1)[0],{hairs,points,mid,scale,first=0}=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))) as Pick<Groom,'hairs'|'points'|'mid'|'scale'|'first'>
  const from=4+n,data=new T.InstancedInterleavedBuffer(new Int16Array(b,from,4*points*hairs),4*points),strip:number[]=[],faces:number[]=[]
  for(let k=0;k<points;k++){strip.push(-1,k,0,1,k,0);if(k){const v=2*k;faces.push(v-2,v-1,v+1,v-2,v+1,v)}}
- return {hairs,points,mid,scale,at:Array.from({length:points},(_,k)=>new T.InterleavedBufferAttribute(data,4,4*k,true) as unknown as T.InstancedBufferAttribute),of:new T.InstancedBufferAttribute(new Uint8Array(b,from+8*points*hairs,4*hairs),4,true),strip:new T.BufferAttribute(new Float32Array(strip),3),faces:new T.BufferAttribute(new Uint16Array(faces),1)}
+ return {hairs,points,mid,scale,first,at:Array.from({length:points},(_,k)=>new T.InterleavedBufferAttribute(data,4,4*k,true) as unknown as T.InstancedBufferAttribute),of:new T.InstancedBufferAttribute(new Uint8Array(b,from+8*points*hairs,4*hairs),4,true),strip:new T.BufferAttribute(new Float32Array(strip),3),faces:new T.BufferAttribute(new Uint16Array(faces),1)}
 }
 // Up to here every hair is drawn, and from there on none, in metres through the lens that follows the horse.
 // Nearer than INSIDE the lens is the rider's own eye: it sits .29 from the middle of the hair in the ring and .44 across the country, where the rider leans
@@ -61,6 +61,8 @@ export function groomed(own:Groom,head:T.Bone,back:T.Bone,tones:{root:T.Color,ti
     dye_=mix(root0,tip0,clamp(.25+.35*of_.y+.75*(of_.x-.35),0.,1.))*(.85+.90*of_.x);
     // Thread of a net is dark, and what has come loose lets the light through.
     if(of_.z>.4&&of_.z<.6)dye_=root0*.30;
+    // One hair alone is paler than the lock it comes from. With all of the lock's colour it glowed like copper wire.
+    if(of_.z>.9)dye_=mix(dye_,vec3(dot(dye_,vec3(.36,.46,.18))),.42);
     dye_*=1.-.45*wet_;diffuseColor.rgb=dye_;`)
    .replace('#include <normal_fragment_maps>','normal=normalize(vViewPosition);')
    .replace('#include <lights_fragment_begin>',lamps('hair_(directLight.direction,directLight.color,geometryViewDir,reflectedLight);').replace('irradiance += getLightProbeIrradiance( lightProbe, geometryNormal );','irradiance+=vec3(0.);'))
@@ -69,12 +71,12 @@ export function groomed(own:Groom,head:T.Bone,back:T.Bone,tones:{root:T.Color,ti
      sky+=besideLens()*.5*max(0.,dot(n,normalize(geometryViewDir)));reflectedLight.indirectDiffuse+=sky*.31831*dye_*open_;reflectedLight.indirectSpecular+=sky*.31831*shine*(.014+.05*wet_)*open_;}`)
    .replace('#include <aomap_fragment>','')
  }
- m.customProgramCacheKey=()=>'groom-4-'+K
+ m.customProgramCacheKey=()=>'groom-5-'+K
  const o=new T.Mesh(g,m),eye=new T.Vector3(),him=new T.Vector3(),place=new T.Matrix4();o.name='Rider single hairs';o.frustumCulled=false;o.castShadow=false;o.receiveShadow=true
  o.onBeforeRender=(_r,_s,camera)=>{
   him.set(...mid).applyMatrix4(place.multiplyMatrices(o.matrixWorld,head.matrix));const near=eye.setFromMatrixPosition(camera.matrixWorld).distanceTo(him),brief=economy(false);economy(brief)
   // From the saddle the lens is inside the head, and nobody sees the hair on it.
-  const share=near<INSIDE?0:shareAt(near*2.3/camera.projectionMatrix.elements[5])*(brief?.5:1);g.instanceCount=Math.round(own.hairs*share);wider.value=Math.min(1.8,1/Math.sqrt(clip(Math.max(share,.05))))
+  const share=near<INSIDE?0:shareAt(near*2.3/camera.projectionMatrix.elements[5])*(brief?.5:1);const free=share?own.first??0:0;g.instanceCount=Math.round(free+(own.hairs-free)*share);wider.value=Math.min(1.8,1/Math.sqrt(clip(Math.max(share,.05))))
  }
  return o
 }

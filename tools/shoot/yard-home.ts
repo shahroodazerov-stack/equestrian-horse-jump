@@ -17,6 +17,7 @@ import {loadOwnHands} from '../../web/people/hand-own'
 import {loadThings} from '../../web/yard/barn/things'
 import {light} from '../../web/yard/homecoming/yard'
 import {onBack} from '../../web/yard/homecoming/rolling'
+import {habitArg} from './yard-habit-arg'
 import {coming,type Coming} from '../../web/yard/homecoming/coming'
 export async function open(W:number,H:number,low:boolean){
  Object.assign(window,{onBack});const canvas=document.querySelector('canvas')!,{r}=await renderer(canvas);r.setSize(W,H,false);tagSubject()
@@ -26,10 +27,10 @@ export async function open(W:number,H:number,low:boolean){
  // show= draws one thing alone on his skin, to find out what darkens a place: dye (its colour, three times), horn, light (what falls on it, with its colour taken out), up (which way it looks), all (as it is).
  // hold=1 the hand, for=seconds go by, m= which of the six, coat=, eval= anything with (s,set,T,light). from=, to= another lens, fov=, bright=.
  return async(f:Record<string,string>,strip:number,span:number,frames:number)=>{
-  const n=(k:string,d:number)=>Number(f[k]??d),t0=performance.now(),k=[f.coat,f.m,f.won,f.new].join()
+  const n=(k:string,d:number)=>Number(f[k]??d),t0=performance.now(),k=[f.coat,f.m,f.won,f.new,f.habit].join()
   if(k!==key){
    key=k;scene?.dispose();said.length=0;const m=n('m',3),look=lookOf(m),others=[(m+1)%6,(m+4)%6].map((i,j)=>({look:{...lookOf(i).horse,mane:'long',bonnet:'none'} as never,body:builds[i%builds.length],mood:{manner:{door:'comes'},seed:i*7+3,lively:.4+.2*j}}))
-   scene=await coming(set,{look:{...look.horse,mane:'long',bonnet:'none',marks:'none',...(f.coat?{coat:f.coat}:{})} as never,who:{seed:n('seed',3),lively:n('lively',.5)},body:builds[m%builds.length],others:others as never,won:f.won?{at:0,place:Number(f.won),satin:'red',town:'Paris',year:2026,level:5} as never:undefined,few:low,say:(k,l)=>{if(k!=='step'&&k!=='ramp')said.push([+scene!.state.t.toFixed(1),k,+l.toFixed(2)])}});await set.ready().catch(()=>{})
+   scene=await coming(set,{look:{...look.horse,mane:'long',bonnet:'none',marks:'none',...(f.coat?{coat:f.coat}:{})} as never,who:{seed:n('seed',3),lively:n('lively',.5)},body:builds[m%builds.length],others:others as never,won:f.won?{at:0,place:Number(f.won),satin:'red',town:'Paris',year:2026,level:5} as never:undefined,few:low,habit:habitArg(f.habit),say:(k,l)=>{if(k!=='step'&&k!=='ramp')said.push([+scene!.state.t.toFixed(1),k,+l.toFixed(2)])}});await set.ready().catch(()=>{})
   }
   if(f.show){
    const l=scene!.horse.material as T.MeshStandardMaterial&{told?:{value:number}}

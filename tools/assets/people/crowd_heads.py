@@ -117,7 +117,7 @@ def head(kind, i, shop, ss=3):
         rgb[r] = ink; nor[r] = m; is_eye[r] = name == 'eyes'
         if name == 'skin': skull = np.full(len(D), 9.); deep_ = d0 > .055; np.minimum.at(skull, r0[deep_], d0[deep_])      # an ear comes after it
         if name == 'skin':                                       # a laugh lays folds beside the mouth and lifts the cheeks: how much further up or down each place looks then
-            v, f = by['skin']['v'], by['skin']['f']; laugh = (normals(v + moods(p.h.lib, p, names, faces_of(kind, i))[0], f) - normals(v, f))[:, 1:2]; g, *w = share(q, j, L); glad = np.zeros(len(D)); glad[r] = sum(laugh[g[:, z]] * w[z] for z in range(3))[:, 0]
+            v, f = by['skin']['v'], by['skin']['f']; laugh = (normals(v + moods(p, v, faces_of(kind, i))[0], f) - normals(v, f))[:, 1:2]; g, *w = share(q, j, L); glad = np.zeros(len(D)); glad[r] = sum(laugh[g[:, z]] * w[z] for z in range(3))[:, 0]
     lost = far == 0; at = c + D * np.where(lost, .1, far)[:, None]; up = at - eye; skin = ~is_eye & ~lost
     # Some skins wear the cap of a wig from the brows up. A forehead has the tone of the bridge of the nose.
     ref = skin & (np.linalg.norm(up - [.02, .012, 0], axis=1) < .014); high = skin & (up[:, 1] > .035) & (up[:, 1] < .06) & (abs(up[:, 2]) < .03)
