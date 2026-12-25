@@ -62,26 +62,34 @@ def pillow(o,low,high,rw,mat='leather',step=.0095,rows=12,shade=.5,soft=.010,onl
 # ---- the pads, from the skin upwards ----------------------------------------------
 def full(o):
     o=np.asarray(o,float);r=o[::-1]*[1,-1];return np.vstack([o,r[1:-1] if o[0,1]==0 else r])
-WITH=np.array([[.495,.0],[.500,.10],[.475,.22],[.452,.34],[.430,.45],[.385,.600],[.300,.632],[.10,.640],[-.10,.638],[-.255,.622],[-.318,.565],[-.338,.40],[-.346,.22],[-.340,.08],[-.336,0]])
+# In front it ends a hand ahead of the head of the saddle and sweeps forward to look out beside the flap.
+WITH=np.array([[.412,.0],[.416,.030],[.428,.065],[.447,.110],[.465,.160],[.477,.215],[.479,.275],[.468,.345],[.434,.455],[.385,.600],[.300,.632],[.10,.640],[-.10,.638],[-.255,.622],[-.318,.565],[-.338,.40],[-.346,.22],[-.340,.08],[-.336,0]])
+def gullet(x,a):
+    """Grooms pull cloth and wool up into the hollow under the head, so that nothing presses on the withers: there both stand up in an arch."""
+    return .0165*ez(.13,.27,x)*np.exp(-(abs(a)/.034)**2.4)
 def cloth():
-    lift=lambda x,a,d:.0045+.004*ease(0,.02,d)+.006*np.exp(-((a)/.05)**2)
+    lift=lambda x,a,d:.0045+.004*ease(0,.02,d)+.006*np.exp(-((a)/.05)**2)+gullet(x,a)
     sheet(full(WITH),lift,.004,'cloth',.0125,stitch=0,bead=.0028,beadmat='rope',round_=5)
 def fleece():
-    o=np.array([[.396,0],[.396,.050],[.386,.085],[.352,.120],[.318,.170],[.24,.225],[.08,.240],[-.04,.250],[-.14,.240],[-.222,.202],[-.268,.140],[-.284,.070],[-.286,0]]);h=np.vstack([o,(o*[1,-1])[-2:0:-1]])
+    # In front it ends a hand behind the edge of the cloth: whoever sits in the saddle sees a finger's breadth of it before the head.
+    o=np.array([[.316,0],[.317,.040],[.317,.075],[.311,.115],[.296,.170],[.24,.225],[.08,.240],[-.04,.250],[-.14,.240],[-.222,.202],[-.268,.140],[-.284,.070],[-.286,0]]);h=np.vstack([o,(o*[1,-1])[-2:0:-1]])
     # A roll as thick as a thumb looks out behind and in front. Under the leather the wool is pressed flat.
-    shows=lambda x,a:np.maximum(ez(-.02,-.10,x)*1.,ez(.290,.330,x)*ez(.100,.070,abs(a)))
+    shows=lambda x,a:np.maximum(ez(-.02,-.10,x)*1.,ez(.270,.300,x)*ez(.105,.075,abs(a)))
     def lift(x,a,d):
-        out=shows(x,a);return .0100+.0055*np.exp(-(a/.05)**2)+.0170*np.sqrt(np.clip(1-((d-.019)/.020)**2,0,1))*out+.002*(1-out)*ez(0,.02,d)
+        out=shows(x,a);return .0100+.0055*np.exp(-(a/.05)**2)+gullet(x,a)+(.0170-.0050*ez(.1,.2,x))*np.sqrt(np.clip(1-((d-.019)/.020)**2,0,1))*out+.002*(1-out)*ez(0,.02,d)
     r=leaf(flow(h),lift,.0040,'fleece',.0120,stitch=0.,soft=.006,bevel=.004)
     # The pile: the skin that shows, again and again, a little higher each time. The shader
     # leaves only the locks standing. Whoever stands far off never sees these (web/tack.ts).
-    layers=[a for a in parts['fleece'][-3:]];piece('wool',1)
+    layers=[a for a in parts['fleece'][-3:]]
+    # In the channel between the panels hardly any light reaches it.
+    for a in layers:x_,z_=a['p'][:,0],abs(a['p'][:,2]);a['c'][:,2]*=1-.80*ez(-.276,-.246,x_)*ez(.058,.034,z_)*ez(.26,.22,x_)
+    piece('wool',1)
     for a in layers[:2]:
         P=a['p'];x_,y_=P[:,0],None;c,n,_=near(P);out=shows(P[:,0],np.where(P[:,0]>.2,np.abs(P[:,2])*1.05,0));t=a['f'][(out[a['f']]>.25).any(1)]
         if not len(t):continue
         ids,inv=np.unique(t,return_inverse=True);f=inv.reshape(-1,3);nn=a['n'][ids]
         for k in range(1,WOOL+1):
-            u=k/WOOL;col=np.stack([a['c'][ids,0],np.ones(len(ids)),np.ones(len(ids)),np.full(len(ids),u)],1);add('fleece',P[ids]+nn*(.0085*u*np.clip(out[ids]*1.6,0,1))[:,None]-[0,.0018*u*u,0],f,a['uv'][ids],col,a['w'][ids],n=nn)
+            u=k/WOOL;col=np.stack([a['c'][ids,0],np.ones(len(ids)),a['c'][ids,2],np.full(len(ids),u)],1);add('fleece',P[ids]+nn*(.0085*u*np.clip(out[ids]*1.6,0,1))[:,None]-[0,.0018*u*u,0],f,a['uv'][ids],col,a['w'][ids],n=nn)
     piece('',0)
 WOOL=8
 # ---- the seat ----------------------------------------------------------------------
@@ -103,13 +111,18 @@ def seat():
     nrm=outward(E[:,[0,2]]);out=np.stack([nrm[:,0],0*nrm[:,0],nrm[:,1]],1);tube(E+out*.0008-[0,.0010,0],.0023,'leather',True,8,RIGID[0],smooth_=False,shade=.42)
     return E,out
 def cantle(E,out):
-    """The back under the thin edge: hollow, highest in the middle, sewn to the panels below."""
-    k=np.where(E[:,0]<-.045)[0];E,out=E[k],out[k];H=.020+.050*ez(-.050,-.205,E[:,0]);inn=.003+.010*ez(-.05,-.20,E[:,0]);t=np.linspace(0,1,13);V=[]
+    """The back under the thin edge: hollow, sewn to the panels below. From behind it is a crescent, highest
+    in the middle and drawn in below on both sides, not a box."""
+    k=np.where(E[:,0]<-.045)[0];E,out=E[k],out[k];arc=.5+.5*np.cos(np.pi*np.clip(abs(E[:,2])/.155,0,1));H=.020+.026*ez(-.050,-.160,E[:,0])+.026*arc*ez(-.10,-.20,E[:,0]);inn=.003+.010*ez(-.05,-.20,E[:,0])+.014*(1-arc)*ez(-.08,-.18,E[:,0]);t=np.linspace(0,1,13);V=[]
     for u in t:V.append(E-out*(inn*u**1.5+.0040*np.sin(np.pi*u)*ez(-.08,-.18,E[:,0]))[:,None]-np.array([0,1.,0])*(H*u)[:,None])
     V.append(V[-1]-out*.020-[0,.004,0]);V=np.array(V);m,n=V.shape[:2];P=V.reshape(-1,3);F=turn(P,grid(m,n),np.tile(out,(m,1)));s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(E,axis=0),axis=1))];d=np.minimum(t,1)[:,None]*H[None];d=np.vstack([np.minimum(d,H[None]-d),0*d[:1]]);uv=np.stack([np.tile(s,m),(np.r_[t,1.3][:,None]*H[None]).ravel()],1)
     put('leather',P,F,uv,d.ravel(),1.,.50,1.,'rigid');tube(V[-2]+out*.0004,.0020,'leather',False,6,RIGID[0],smooth_=False,shade=.42)
-    # a plain plate, riveted
-    c=len(E)//2;return V[-2]
+    # A plain plate of steel in the middle, as wide as a thumb is long, with a rivet at each end.
+    c=s-s[len(E)//2];a_=np.linspace(-.019,.019,15);b_=np.linspace(-.0052,.0052,5);k_=np.interp(a_,c,np.arange(n));g=lambda q,k:q[int(k)]*(1-k%1)+q[min(n-1,int(k)+1)]*(k%1);mid=t*H[len(E)//2]
+    at_=lambda a,h:np.stack([np.interp(h,mid,[g(V[j],a)[x] for j in range(len(t))]) for x in range(3)]);T_=np.array([[at_(k,.030+h*min(1,.55+(.0195-abs(a))/.004)) for k,a in zip(k_,a_)] for h in b_]);nn=np.array([[g(out,k) for k in k_]]*5)
+    rim_=np.ones((5,15));rim_[[0,-1]]=0;rim_[:,[0,-1]]=0;Q=(T_+nn*(.0002+.0011*rim_)[...,None]).reshape(-1,3);put('metal',Q,turn(Q,grid(5,15),nn.reshape(-1,3)),np.stack([np.tile(a_,5),np.repeat(b_,15)],1),.03,0.,.5,1.,'rigid')
+    for a in (-.0145,.0145):ring(at_(np.interp(a,c,np.arange(n)),.030)+out[len(E)//2]*.0014,out[len(E)//2],.0009,.0010,w=RIGID[0],n=10)
+    return V[-2]
 def pommel(E,out):
     """The head: the leather goes over the edge of the tree and in again below it."""
     k=np.where(E[:,0]>.200)[0];half=len(E)//2;k=np.r_[k[k>half],k[k<=half]];E,out=E[k],out[k];s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(E,axis=0),axis=1))];go=ez(.200,.275,E[:,0])[:,None];V=[E]
@@ -173,11 +186,12 @@ def saddle():
         t=np.clip((a-ra(x))/run,0,1);k=(1-t)**1.7*(1+.9*t);return low+(np.maximum(rh(x)-off,low)-low)*k
     def near_side():
         # The two panels. What shows is the end behind, with a gusset, and the round front below the head.
-        pn=[[.268,.036],[.288,.070],[.286,.116],[.250,.165],[.18,.196],[.08,.206],[-.02,.204],[-.085,.196],[-.145,.176],[-.198,.146],[-.234,.108],[-.250,.070],[-.244,.040],[-.10,.034],[.10,.032]]
+        pn=[[.268,.036],[.288,.070],[.286,.116],[.250,.165],[.18,.196],[.08,.206],[-.02,.204],[-.085,.196],[-.140,.181],[-.189,.158],[-.226,.126],[-.244,.094],[-.241,.063],[-.219,.044],[-.17,.036],[-.10,.034],[.10,.032]]
         def lid(x,a):
             # Under skirt and flap it runs out thin, there the leg wants to be near the horse.
             thin=ez(-.085,.02,x)*ez(.0,.05,a-ra(x)+.01);return np.maximum(under(x)+.004,.026)*(1-.10*np.exp(-((a-.034)/.02)**2))*(1-thin)+.0225*thin
-        pillow(flow(pn),lambda x,a:np.full(len(x),.0125),lid,lambda e:.010+.012*ez(.0,-.10,e[:,0]),shade=.46,gusset=(-.62,.62),soft=.006,step=.0120,rows=11)
+        # Behind it is stuffed round and sweeps up off the wool, so that nothing pokes into the loins.
+        pillow(flow(pn),lambda x,a:.0125+.014*ez(-.14,-.245,x),lid,lambda e:.010+.012*ez(.0,-.10,e[:,0])+.012*ez(-.14,-.22,e[:,0]),shade=.46,gusset=(-.62,.62),soft=.006,step=.0120,rows=11)
         f0=[[.262,.100],[.330,.126],[.392,.180],[.424,.255],[.420,.335],[.388,.415],[.338,.492],[.276,.552],[.200,.580],[.126,.566],[.074,.520],[.044,.445],[.022,.345],[.004,.250],[-.014,.175],[-.022,.120],[.02,.085],[.14,.085]]
         s0=np.array(f0);f0=flow(f0)
         # Sweat flap: a finger's breadth of it looks out in front.

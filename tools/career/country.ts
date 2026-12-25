@@ -1,7 +1,7 @@
 // The country classes of the career: who gets home, and what a place is worth there.
 //
-//   npx tsx tools/career/country.ts ride [part/of] [21|27] [n=3]   rides, and keeps the rounds in /tmp/country
-//   npx tsx tools/career/country.ts [50,80,100] [21|27]            reads them: clear, wins, places
+//   npx tsx tools/career/country.ts ride [part/of] [21|27|30] [n=3]   rides, and keeps the rounds in /tmp/country
+//   npx tsx tools/career/country.ts [50,80,100] [21|27|30]            reads them: clear, wins, places
 //   npx tsx tools/career/country.ts field                          what the others do, by strength
 //
 // `flat` is the player who asks for nothing: full gallop all the way, the line is followed for
@@ -18,7 +18,7 @@ import {keep,lifeOf} from '../../web/yard/record'
 import {moment} from '../../web/yard/life'
 import * as K from '../../web/career'
 import {classes,courseOf,off,sheets,standings,waited,waiting,type Class} from '../../web/contest'
-import {galloped,strain} from '../../web/career/riding'
+import {byTheClock,galloped,strain} from '../../web/career/riding'
 import {lineups,people,ranking,stamp,type Sheet} from '../../web/rivals'
 import {Run} from '../../web/run'
 import {empty} from '../../web/sim'
@@ -66,9 +66,9 @@ export function flatOut(c:Course,day:Today,early:number,help:Assists=presets.gui
 // is before or behind the time after each fence, and all the way once the last one is
 // behind him. Behind it he lets the horse run where there is room, before it he canters on more
 // quietly, and after the last fence he sits down and brings him home on the second.
-export function clocked(c:Course,day:Today,who:'good'|'near',seed:number):Ride{
+export function clocked(c:Course,day:Today,who:'good'|'near',seed:number,spare=who==='near'?1.6:3):Ride{ // spare: seconds he keeps in hand
  const skill=skills[who],run=new Run(coreAt(day.version),c,0,packAssists(skill.help,day.version),day.fatigue,0,undefined,day),rider=aboard(c,skill,seed),mind=rider as unknown as {think(...a:unknown[]):void,seat:number,idea:{speed:number,gather:number}},think=mind.think.bind(rider);let by=0
- const gap=()=>run.s[26]-progressAt(c,run.j)*c.limit,last=c.g.length-1,spare=who==='near'?1.6:3 // seconds he keeps in hand
+ const gap=()=>run.s[26]-progressAt(c,run.j)*c.limit,last=c.g.length-1
  mind.think=(...a)=>{
   think(...a);const s=run.s,q=mind.idea,home=s[24]>=last;if(home)by=gap()
   if(s[5]<3||q.gather>.3)return
@@ -90,7 +90,7 @@ export const rideAs=(e:Entry,who:Who,seed:number,version:number)=>{
  return a==='flat'||a==='own'?flatOut(e.course,day,+n,a==='own'?presets.club:presets.guided):ridden(e.course,day,who as 'good',{seed})
 }
 // What the judges of the career make of it.
-export const sheetOf=(r:Ride):Sheet=>[r.result.score+(r.version>=galloped&&r.result.status===1&&waited(r.c,r.events)?waiting:0),Math.round(r.result.time*100)/100,r.result.status===1?0:r.result.status===6?2:1]
+export const sheetOf=(r:Ride):Sheet=>[r.result.score+(r.version>=byTheClock&&r.result.status===1&&waited(r.c,r.events)?waiting:0),Math.round(r.result.time*100)/100,r.result.status===1?0:r.result.status===6?2:1]
 const dir=process.env.KEEP??'/tmp/country'
 export const kept=(version:number):Kept[]=>readdirSync(dir).filter(f=>f.startsWith(version+'-')).flatMap(f=>JSON.parse(readFileSync(dir+'/'+f,'utf8')) as Kept[])
 // Every round among the fields of some worlds. In a class with dressage before it he has the
@@ -113,8 +113,10 @@ export function table(level:number,rounds:readonly Kept[],worlds:readonly number
  }
  return out
 }
+// A number on its own that is one of a riding and not a strength.
+const ridings=/^(2[1-9]|3\d)$/
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
- const args=process.argv.slice(2),t=performance.now(),version=args.includes('21')?21:27,list=entries().filter(e=>!args.includes('single')||e.cls.kind==='ride')
+ const args=process.argv.slice(2),t=performance.now(),version=+(args.find(a=>ridings.test(a))??galloped),list=entries().filter(e=>!args.includes('single')||e.cls.kind==='ride')
  const pct=(n:number,w=5)=>(100*n).toFixed(0).padStart(w)
  if(args[0]==='ride'){
   const [part,of]=(args.find(a=>/^\d+\/\d+$/.test(a))??'1/1').split('/').map(Number),n=+(args.find(a=>a.startsWith('n='))?.slice(2)??3),only=args.find(a=>a.startsWith('who='))?.slice(4).split('+') as Who[]|undefined,mine=only??(version<22?whos.filter(w=>/^(flat|good)/.test(w)):whos)
@@ -133,7 +135,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
    console.log(String(level).padEnd(10)+pct(clear/n)+pct(intime/n,8)+pct(home/n,8)+`   ${at(use,0)} ${at(use,.1)} ${at(use,.5)} ${at(use,.9)}     ${at(won,.1)} ${at(won,.5)} ${at(won,.9)}`)
   }
  }else{
-  const levels=(args.find(a=>/^[\d,]+$/.test(a)&&!/^2[17]$/.test(a))??'50,80,100').split(',').map(Number),rounds=kept(version),all=levels.map(n=>table(n,rounds,undefined,list))
+  const levels=(args.find(a=>/^[\d,]+$/.test(a)&&!ridings.test(a))??'50,80,100').split(',').map(Number),rounds=kept(version),all=levels.map(n=>table(n,rounds,undefined,list))
   if(args.includes('each'))for(const q of rounds)console.log(q.show.padEnd(14),q.who.padEnd(11),q.seed,q.r.join(' '),(q.r[1]/q.limit).toFixed(3),q.end)
   console.log(`On ${version}, in %: wins, first three, first eight\n`+''.padEnd(15)+' home clear  time '+levels.map(n=>('at '+n).padStart(17)).join(''))
   for(const who of whos){const c=all.map(m=>m.get(who)!);if(c[0])console.log(who.padEnd(15)+pct(c[0].home/c[0].n)+pct(c[0].clear/c[0].n)+(c[0].use/Math.max(1,c[0].home)).toFixed(3).padStart(8)+c.map(q=>pct(q.wins/q.n,7)+pct(q.three/q.n)+pct(q.places/q.n)).join(''))}
