@@ -272,13 +272,15 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
  const float gain=h.gone,rearward=.405f+.17f*(engaged-.18f)+.55f*h.neck+man*(-a.ahead)*1.6f/(whole*base)+.62f*gain*tall/(g*base)+(e.slope<0?.55f-.40f*steady:.30f)*e.slope-.06f*h.run-.60f*h.out-.0009f*h.hold*(1-within((h.spring-.25f)/.45f,0,1));
  h.rear=toward(h.rear,within(rearward,.33f+.25f*within(e.slope,-.2f,0),.64f),7);
 
+ // To lift himself eight metres in a hundred costs a galloping horse as much again as the way,
+ // and he pays a part of it with pace.
  // 5. Ahead. Work that the hand lets out becomes speed, and air, joints and soil use it up:
  // more with the square of the speed. The hand asks the forelegs to hold back, and if
  // the hind feet are under him they do a part of it.
  const float slow=h.gait>2?1.f:h.gait>1?.80f:.55f; // the spring of a walk is another one
  // Beyond the longest step of a trot more leg only makes him tight.
  const float beyond=h.gait==2?t.school*most(0,speed-4.9f):0;
- const float used=costs(h,e,speed)*(1+.6f*within(e.slope,0,.4f))+.30f*beyond*beyond;
+ const float used=costs(h,e,speed)*(1+(h.gait>2?2.4f:.6f)*within(e.slope,0,.4f))+.30f*beyond*beyond;
  const float closed=ease((h.hold-36)/190);
  // A schooled horse keeps back more of it the more he is gathered. In a trot that ends in the
  // passage, and in the piaffe if the hand lets nothing out at all.

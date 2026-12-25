@@ -16,7 +16,7 @@ import {clip,rand,canvasTexture} from './mesh'
 import {trackWear} from './track-wear'
 import {rollPattern} from './mowing'
 import {turfAt} from './nature/show-turf'
-import {noise} from './weather'
+import {noiseRow} from './weather'
 import {bed,site as groundSite,table} from '../content/going'
 import type {Course} from '../content/courses'
 import {bend,floorOf,inside} from '../content/small'
@@ -58,32 +58,36 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3,stands
  const seed=21337+211*(c.circuit?.site??0),r=rand(seed)
  const rake=harrow(c.circuit?.site??0)
  const {tone,cut}=rollPattern(c.circuit?.site??0,!!c.night)
- const field=noise(seed),density=court?low?16:32:low?12:20
+ const density=court?low?16:32:low?12:20
  const width=court?40:90,length=court?80:120,w=width*density,h=length*density,ring=floorOf(c),arc=bend(ring)
  const shade=court?courtShadow(scene,sun,w,h):undefined
  const roots=grass?rootWear(density):undefined
  const map=canvasTexture(w,h,ctx=>{
   const buffer=ctx.createImageData(w,h),data=buffer.data
+  // Everything that a whole column of the ring has in common is worked out before the rows.
+  const xs=Float64Array.from({length:w},(_,i)=>(i+.5)/density-width/2)
+  const [wide,middle,fine]=[.23,1.8,6.5].map(s=>noiseRow(seed,xs.map(x=>x*s))),drift=sand?rake.drift(xs):undefined
   for(let j=0,n=0;j<h;j++){
    const z=(j+.5)/density-length/2
+   const patches=wide(z*.23),clumps=middle(z*1.8),grains=fine(z*6.5),drifts=drift?.(z)
    for(let i=0;i<w;i++){
-    const x=(i+.5)/density-width/2
-    const patch=field(x*.23,z*.23),clump=field(x*1.8,z*1.8)
-    const grain=field(x*6.5,z*6.5)
+    const x=xs[i],patch=patches[i],clump=clumps[i],grain=grains[i]
     const dry=clip(.19+patch*.79+.45*clump+.34*grain)
     const boundary=clip((court?Math.max(Math.abs(x)-width/2+3,Math.abs(z)-length/2+3):3-inside(ring,x,z))/3)
     const l=1+.053*patch+.062*clump+.096*grain+.08*(r()-.5)-.135*boundary
     const u=court?Math.max(Math.abs(x)-9,0):0,v=court?Math.max(Math.abs(z)-29,0):0
     const edge=court?Math.sqrt(u*u+v*v):arc(x,z)
-    const rail=clip((edge-4.2)*.47)*clip((11.6-edge)*.79)
-    const rut=Math.sin(edge*4.97+.41*patch+clump)
+    const rail=edge>4.2&&edge<11.6?clip((edge-4.2)*.47)*clip((11.6-edge)*.79):0
+    // Ruts are only seen along the rail.
+    const rut=rail?Math.sin(edge*4.97+.41*patch+clump):0
     if(sand){
      const moisture=clip(rake.damp+patch*.81+.46*clump+.26*grain)
      // The darker layer below the dry surface breaks through in
      // narrow clods where overlapping hoofprints cut into the bed.
      const pressure=prior!.wear(x,z)
      const churn=clip(pressure*(1+.67*clump+.82*grain))
-     const ridges=rake.tracks(x,z,patch,clump,grain,rail)*(1-.92*churn)
+     // The passes at a third of their strength: a tenth lighter or darker looks like the shadow of something that is not there.
+     const ridges=.36*rake.tracks(x,z,patch,clump,grain,rail,drifts![i])*(1-.92*churn)
      const d=(c.home?atHome(x,z):1)*(1.027+.72*(l-1)+ridges+(.103+.16*churn)*(r()-.5)-.062*boundary
        -.097*moisture+rail*(.054*rut-.091)-churn*(.094+.082*moisture))
      data[n++]=d*(rake.red+dry*5);data[n++]=d*(rake.green+dry*9);data[n++]=d*(rake.blue+dry*14-9*churn)

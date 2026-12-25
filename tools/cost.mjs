@@ -37,7 +37,7 @@ let results=[],owners
 try{
  const first=await page()
  const {places,...more}=await first.evaluate(async()=>{
-  const {presets}=await import('/web/view/presets.ts'),{stops}=await import('/content/circuit.ts'),{trails}=await import('/content/country.ts'),{limits,share,titles}=await import('/tools/cost/parts.ts')
+  const {presets}=await import('/web/view/presets.ts'),{stops}=await import('/content/circuit.ts'),{trails,limits,share,titles}=await import('/tools/cost/parts.ts')
   return {limits,share,titles,scales:Object.fromEntries(Object.values(presets).map(p=>[p.name,p.scale[0]])),places:[
    ...stops.map((s,i)=>({name:s.city,also:s.name,site:i<10?i:i+90,land:false,light:s.scene})),
    {name:'Dressage court',site:10,court:true},{name:'Attica',also:'cross-country',site:11,land:true},

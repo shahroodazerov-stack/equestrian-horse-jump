@@ -16,7 +16,7 @@ for(const [id,dice,who] of [['jump',0,'keyboard'],['jump',4,'near'],['jump',7,'g
  if(!end)continue
  assert.ok(said.some(q=>q.group==='end'),`${where}: ends in silence`)
  // Twenty seconds without a word is a dead line.
- const gap=Math.max(...said.slice(1).map((q,i)=>(q.at-said[i].until)/120));assert.ok(gap<(t.c.mode===2?32:21),`${where}: silent for ${gap.toFixed(0)} s`)
+ const gap=Math.max(...said.slice(1).map((q,i)=>(q.at-said[i].until)/120));assert.ok(gap<(t.c.mode===2?25:21),`${where}: silent for ${gap.toFixed(0)} s`)
  const carry=me.total,now=end.faults!
  for(const q of said){
   const is=(ok:boolean)=>{told++;assert.ok(ok,`${where}: ${q.text} (${carry} before, ${now} now)`)}

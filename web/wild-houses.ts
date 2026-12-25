@@ -4,15 +4,17 @@
 import * as T from 'three'
 import {noise} from './wild-relief'
 import {twelve,noiseShader} from './wild-ground'
-import {scatter} from './cells'
+import {nearRows} from './cells'
 import {picture} from './view/textures'
+import {greatHouse} from './great-house'
 
 let sheets:[T.DataArrayTexture,T.DataArrayTexture]|undefined,going:Promise<void>|undefined
 // The face of a clipped hedge: needles of yew, and leaves for box and beech (tools/assets/plants/hedge.py).
 let cut:[T.Texture,T.Texture]|undefined
 export const loadHouses=()=>going??=Promise.all([twelve('wild/homes'),...(['yew','leaf'].map(n=>picture('trees/near/hedge-'+n,{up:false,repeat:true})))] as const).then(([p,a,b])=>{sheets=p as typeof sheets;cut=[a as T.Texture,b as T.Texture]}).catch(e=>{going=undefined;throw e})
 
-export const L={planks:0,boards:1,black:2,plaster:3,stone:4,stucco:5,rubble:6,thatch:7,tile:8,shingle:9,slats:10,siding:11,glass:12,paper:13,bloom:14,plain:15,hedge:16,wicker:17,cut:18,shoot:19}
+// 20 to 29 belong to the carver's materials, see H in nature/crafted.ts.
+export const L={planks:0,boards:1,black:2,plaster:3,stone:4,stucco:5,rubble:6,thatch:7,tile:8,shingle:9,slats:10,siding:11,glass:12,paper:13,bloom:14,plain:15,hedge:16,wicker:17,cut:18,shoot:19,spray:30,hay:31,timber:32,plume:33}
 export type C=readonly [number,number,number]
 export type P=[number,number,number]
 const R=Math.PI/180
@@ -28,8 +30,25 @@ export class Kit{
   const w=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]),h=Math.hypot(d[0]-a[0],d[1]-a[1],d[2]-a[2]),g=l===L.glass||l===L.paper,[x,y]=at,s=g?1:w,u=g?1:h
   this.tri(a,b,c,l,t,[x,y],[x+s,y],[x+s,y+u],shade);this.tri(a,c,d,l,t,[x,y],[x+s,y+u],[x,y+u],shade)
  }
+ // One piece of timber: a post, a rail, a beam. Its grain runs along it, and a thick one shows its year rings where it was sawn.
+ private stick(q:(i:number,j:number,k:number)=>P,long:number,thick:number,broad:number,t:C,shade:number,under:number){
+  const [x,y,z]=q(-1,0,0),m=q(0,0,0),o=[(Math.abs(x*7.31+z*3.17))%23,Math.abs(x*3.7+y*5.3+z*9.1)%41]
+  // Which way round the corners go depends on how the piece lies: every face looks away from its middle.
+  const face=(a:P,b:P,c:P,d:P,l:number,v:C,g:number,uv:readonly (readonly [number,number])[])=>{
+   const e=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],f=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],n=(e[1]*f[2]-e[2]*f[1])*(a[0]+c[0]-2*m[0])+(e[2]*f[0]-e[0]*f[2])*(a[1]+c[1]-2*m[1])+(e[0]*f[1]-e[1]*f[0])*(a[2]+c[2]-2*m[2]),[A,B,C_,D]=uv.map(w=>[...w])
+   if(n>0){this.tri(a,b,c,l,v,A,B,C_,g);this.tri(a,c,d,l,v,A,C_,D,g)}else{this.tri(a,c,b,l,v,A,C_,B,g);this.tri(a,d,c,l,v,A,D,C_,g)}}
+  const side=(j0:number,k0:number,j1:number,k1:number,w:number,g:number,i:number)=>{const u=o[0]+i*1.7;face(q(-1,j0,k0),q(1,j0,k0),q(1,j1,k1),q(-1,j1,k1),L.timber,t,g,[[u,o[1]],[u,o[1]+long],[u+w,o[1]+long],[u+w,o[1]]])}
+  side(-1,1,1,1,thick,shade,0);side(1,-1,-1,-1,thick,shade,1);side(1,1,1,-1,broad,shade,2);side(-1,-1,-1,1,broad,shade*under,3)
+  // The heart of the tree lies a little beside the middle.
+  const big=Math.min(thick,broad)>.09,w=(j:number,k:number)=>big?[k*broad/2+broad*.11,j*thick/2-thick*.07] as const:[k*broad/2+o[0],j*thick/2*.2+o[1]] as const
+  for(const e of [-1,1])face(q(e,-1,-1),q(e,-1,1),q(e,1,1),q(e,1,-1),big?L.cut:L.timber,big?[t[0]*1.1,t[1]*1.05,t[2]]:t,shade*.9,[w(-1,-1),w(-1,1),w(1,1),w(1,-1)])
+ }
  box(x:number,y:number,z:number,w:number,h:number,d:number,l:number,t:C,turn=0,shade=1){
   const c=Math.cos(turn),s=Math.sin(turn),q=(i:number,j:number,k:number):P=>[x+i*w/2*c+k*d/2*s,y+j*h/2,z-i*w/2*s+k*d/2*c],o=[x*.37+z*.21,y]
+  if(l===L.boards){
+   const long=Math.max(w,h,d),mid=w+h+d-long-Math.min(w,h,d)
+   if(mid<.62&&long>2*mid){if(long===w)this.stick(q,w,h,d,t,shade,.55);else if(long===h)this.stick((i,j,k)=>q(-j,i,k),h,w,d,t,shade,1);else this.stick((i,j,k)=>q(-k,j,i),d,h,w,t,shade,.55);return}
+  }
   this.face(q(-1,-1,1),q(1,-1,1),q(1,1,1),q(-1,1,1),l,t,shade,o);this.face(q(1,-1,-1),q(-1,-1,-1),q(-1,1,-1),q(1,1,-1),l,t,shade,o)
   this.face(q(1,-1,1),q(1,-1,-1),q(1,1,-1),q(1,1,1),l,t,shade,o);this.face(q(-1,-1,-1),q(-1,-1,1),q(-1,1,1),q(-1,1,-1),l,t,shade,o)
   this.face(q(-1,1,1),q(1,1,1),q(1,1,-1),q(-1,1,-1),l,t,shade,o);this.face(q(-1,-1,-1),q(1,-1,-1),q(1,-1,1),q(-1,-1,1),l,t,shade*.55,o)
@@ -37,6 +56,7 @@ export class Kit{
  beam(a:P,b:P,k:number,l:number,t:C,h=k){
   const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],n=Math.hypot(...d),x=d.map(v=>v/n),flat=Math.hypot(x[0],x[2]),s=flat>.01?[-x[2]/flat,0,x[0]/flat]:[1,0,0],u=[s[1]*x[2]-s[2]*x[1],s[2]*x[0]-s[0]*x[2],s[0]*x[1]-s[1]*x[0]].map(v=>-v)
   const q=(e:P,i:number,j:number):P=>[e[0]+s[0]*i*k/2+u[0]*j*h/2,e[1]+s[1]*i*k/2+u[1]*j*h/2,e[2]+s[2]*i*k/2+u[2]*j*h/2]
+  if(l===L.boards){const m=(i:number,j:number,g:number):P=>{const e=q(a,g,j),f=q(b,g,j);return [0,1,2].map(v=>e[v]+(f[v]-e[v])*(i+1)/2) as P};this.stick(m,n,h,k,t,1,.8);return}
   for(const [i0,j0,i1,j1] of [[1,-1,1,1],[-1,1,-1,-1],[1,1,-1,1],[-1,-1,1,-1]]){this.face(q(a,i0,j0),q(b,i0,j0),q(b,i1,j1),q(a,i1,j1),l,t,1);}
   this.face(q(a,-1,-1),q(a,1,-1),q(a,1,1),q(a,-1,1),l,t,.8);this.face(q(b,1,-1),q(b,-1,-1),q(b,-1,1),q(b,1,1),l,t,.8)
  }
@@ -84,7 +104,7 @@ const steps=(k:Kit,x:number,z:number,y:number,w:number)=>{for(let i=0;i<4;i++)k.
 const door=(k:Kit,w:number,d:number,s:number,u:number,y:number,a:number,h:number,t:C,frame:C,dx=0,dz=0)=>{const p=wall(w,d,s,u,y+h/2,.03),turn=s*Math.PI/2;k.box(p[0]+dx,p[1],p[2]+dz,a,h,.08,L.boards,t,turn);for(const i of [-1,1]){const q=wall(w,d,s,u+i*(a/2+.07),y+h/2,.05);k.box(q[0]+dx,q[1],q[2]+dz,.14,h+.14,.12,L.plain,frame,turn)}const q=wall(w,d,s,u,y+h+.07,.05);k.box(q[0]+dx,q[1],q[2]+dz,a+.28,.14,.12,L.plain,frame,turn)}
 
 const geranium:C=[.52,.035,.045],rose:C=[.62,.22,.26],leaf:C=[.060,.115,.028],white:C=[.66,.635,.57]
-type Made={w:number,d:number,h:number,rare?:boolean,build:(k:Kit)=>void}
+type Made={w:number,d:number,h:number,rare?:boolean,build:(k:Kit)=>void,shade?:(k:Kit)=>void}
 function minka(i:number):Made{
  const w=12.5+2.5*i,d=8,h=2.9,dark:C=[.052,.036,.025],reed:C=i?[.225,.185,.128]:[.165,.140,.105]
  return {w:w+3.4,d:d+3.4,h:h+5.4,build(k){
@@ -235,21 +255,8 @@ function fazenda(i:number):Made{
  }}
 }
 // The old house beyond the lake: pale limestone, tall windows, towers with lead cupolas, chimneys like columns.
-function mansion():Made{return {w:80,d:52,h:32,rare:true,build(k){
- const w=74,d=46,h=15.5,stone:C=[.50,.42,.295],pale:C=[.56,.485,.35],lead:C=[.165,.185,.190],g:Pane={frame:pale,bars:[3,4]};
- const front=(W:number,D:number,s:number,u:number,ys:readonly (readonly [number,number])[],a:number,dx=0,dz=0)=>{for(const [y,b] of ys)pane(k,W,D,s,u,y,a,b,g,dx,dz)},storeys=[[2.6,3.3],[7.4,3.6],[12.1,3.0]] as const
- walls(k,w,d,-4,h,L.stucco,stone);k.face([-w/2,h,d/2],[w/2,h,d/2],[w/2,h,-d/2],[-w/2,h,-d/2],L.plain,lead);for(const [y,b,o] of [[4.9,.34,.24],[9.8,.34,.24],[14.4,.42,.42],[h+1.15,.20,.26]])for(const s of [0,1,2,3]){const p=wall(w,d,s,0,y,o/2);k.box(...p,long(w,d,s)+o*2,b,o,L.stucco,pale,s*Math.PI/2)}
- for(const s of [0,1,2,3]){const e=long(w,d,s),n=Math.round(e/.62);for(let j=0;j<n;j++){const p=wall(w,d,s,-e/2+e*(j+.5)/n,h+.6,-.1);k.box(...p,.24,1.0,.22,L.stucco,pale,s*Math.PI/2)}const m=Math.round(e/5.6);for(let j=0;j<m;j++){const u=-e/2+e*(j+.5)/m;if(s===0&&Math.abs(u)<6)continue;front(w,d,s,u,storeys,2.7)}}
- const tower=(x:number,z:number,W:number,H:number)=>{walls(k,W,W,-4,H,L.stucco,stone,[0,1,2,3],x,z);for(const y of [4.9,9.8,14.4,H-.3])for(const s of [0,1,2,3]){const p=wall(W,W,s,0,y,.14);k.box(p[0]+x,p[1],p[2]+z,W+.5,.36,.28,L.stucco,pale,s*Math.PI/2)}for(const s of [0,1,2,3]){front(W,W,s,0,[...storeys,...(H>19?[[17.2,2.4]] as const:[])],W*.42,x,z)}
-  for(const a of [-1,1])for(const b of [-1,1])k.beam([x+a*W*.46,H,z+b*W*.46],[x+a*W*.46,H+2.2,z+b*W*.46],.42,L.stucco,pale);ogee(k,x,z,H+.1,W*.44,W*.92,lead)}
- for(const a of [-1,1])for(const b of [-1,1])tower(a*(w/2-1),b*(d/2-1),8.4,20.5);
- // The gatehouse in the middle of the front, with four turrets.
- {const W=13,D=5,H=20,z=d/2+1.4;walls(k,W,D,-4,H,L.stucco,stone,[0,1,3],0,z);front(W,D,0,-3.4,[[7.4,3.4],[12.1,3.2],[16.8,2.6]],2.3,0,z);front(W,D,0,3.4,[[7.4,3.4],[12.1,3.2],[16.8,2.6]],2.3,0,z);front(W,D,0,0,[[7.6,3.8],[12.2,3.4],[16.9,2.8]],2.9,0,z);k.box(0,2.1,z+D/2+.05,3.2,4.4,.3,L.boards,[.10,.065,.04]);for(const s of [-1,1])k.beam([s*2.2,0,z+D/2+.3],[s*2.2,4.9,z+D/2+.3],.6,L.stucco,pale);k.box(0,5.0,z+D/2+.35,5.6,.5,.9,L.stucco,pale);for(const y of [9.8,14.4,H-.3])k.box(0,y,z+D/2+.12,W+.5,.36,.3,L.stucco,pale);for(const s of [-1,1])for(const e of [0,1]){lathe(k,s*(W/2-.2),z+D/2-.2-e*(D-.4),[[1.35,-4],[1.35,H+2.6]],12,L.stucco,stone);ogee(k,s*(W/2-.2),z+D/2-.2-e*(D-.4),H+2.6,1.3,3.6,lead)}}
- // Pairs of columns for chimneys, and the clock spire over the court.
- for(let j=0;j<9;j++)for(const b of [-1,1]){const x=-w/2+7+(w-14)*j/8,z=b*(d/2-7-2.5*(j%2));for(const o of [-.75,.75]){lathe(k,x+o,z,[[.62,h-.5],[.62,h+.5],[.44,h+.7],[.40,h+5.4],[.60,h+5.6],[.60,h+6]],10,L.stucco,stone)}k.box(x,h+6.15,z,2.9,.35,1.3,L.stucco,pale)}
- walls(k,6,6,h-1,h+7,L.stucco,stone);lathe(k,0,0,[[3.3,h+7],[3.3,h+7.5],[2.5,h+7.7],[.12,h+18]],4,L.stucco,pale,Math.PI/4);k.box(0,h+19,0,.12,2,.12,L.plain,[.46,.34,.12]);const p=wall(6,6,0,0,h+4.6,.06);k.box(...p,2.5,2.5,.1,L.plain,[.05,.09,.20])
- for(let j=0;j<40;j++)if(Math.abs(j-19.5)>4)k.box(-w/2+(w)*j/39,.35,d/2+7.5,1.7,1.5,1.2,L.bloom,[.045,.095,.028])
-}}}
+// The great house of Burghley (great-house.ts) comes in three forms: every stone, from afar, and what throws its shadow.
+function mansion():Made{return {w:80,d:52,h:33,rare:true,build:k=>greatHouse(k,k.far?1:0),shade:k=>greatHouse(k,2)}}
 // A white castle: harled walls, crow-stepped gables and pointed turrets.
 function castle():Made{return {w:66,d:26,h:28,rare:true,build(k){
  const t:C=[.655,.645,.605],slate:C=[.075,.080,.088],edge:C=[.50,.49,.46],g:Pane={frame:[.60,.59,.55],bars:[2,4]}
@@ -324,7 +331,36 @@ export function houseMaterial(warm:number){
     // A single shoot that stands out from the cut: needles in two ranks, or leaves on a twig. Everything between is air.
     float kind_=plantOf(tint),n_=kind_<.5?9.:kind_<1.5?5.:3.,side=sign(u.x),x=abs(u.x),y=u.y,reach_=min(1.,.35+y*4.)*(1.-.60*y*y*y),v=(y-x*(kind_<.5?.42:.30))*n_+(side>0.?.5:0.),f=abs(fract(v)-.5),t_=clamp(x/reach_,0.,1.);
     float wide_=kind_<.5?.27*(1.-.6*t_*t_):.47*sin(3.1416*pow(t_,.8));if(x>.05*(1.-y*.6)&&(x>reach_||f>wide_||v<0.))discard;
-    float r1=h2(vec2(floor(v),side+mat_.x*.01+floor(at3.x*13.)+floor(at3.z*17.)*7.));diffuseColor.rgb=tint*(.62+.75*r1)*(.70+.55*y)*(kind_>1.5?vec3(1.15,1.05,.95):vec3(1.35,1.22,.90));bump_=vec3(0.,0.,1.);crev_=.55+.45*y;gloss_=.6;
+    float r1=h2(vec2(floor(v),side+mat_.x*.01+floor(at3.x*13.)+floor(at3.z*17.)*7.));diffuseColor.rgb=tint*(.62+.75*r1)*(.70+.55*y)*(kind_>1.5?vec3(.80,.72,.62):vec3(1.35,1.22,.90));bump_=vec3(0.,0.,1.);crev_=.55+.45*y;gloss_=.97;
+   }else if(l==30){
+    // The end of a spruce branch: twigs in two ranks along a stem, each a brush of needles, paler where this year grew.
+    float side=sign(u.x),x=abs(u.x),y=u.y,near_=1.-smoothstep(7.,16.,d),reach_=min(1.,.30+2.3*y)*pow(max(0.,1.-y),.72)*1.35,v=(y-x*.40)*8.+(side>0.?.5:0.),f=abs(fract(v)-.5),t_=clamp(x/max(reach_,.02),0.,1.);
+    float brush_=abs(fract(x*31.+fract(v)*3.)-.5)*2.,wide_=mix(.40,.30+.22*brush_,near_)*(1.-.45*t_*t_)+.35*smoothstep(18.,40.,d);if(x>.075*(1.-y*.5)&&(x>reach_||f>wide_||v<0.))discard;
+    float r1=h2(vec2(floor(v)+floor(at3.y*9.)*3.,side+floor(at3.x*7.)+floor(at3.z*7.)*5.)),tip_=max(smoothstep(.55,1.,t_),smoothstep(.80,1.,y));
+    diffuseColor.rgb=tint*(.70+.55*r1)*(.62+.50*y+.18*brush_*near_)*mix(vec3(1.),vec3(1.55,1.38,.95),tip_*.75);bump_=vec3((fract(v)-.5)*.9*near_,0.,1.);crev_=.45+.55*smoothstep(0.,.5,y);gloss_=.97;
+   }else if(l==31){
+    // Loose hay: strands laid every way, heap over heap, and the dark between them.
+    vec2 q=u/.95;float a=(noise(u*1.9+own*5.)-.5)*2.6;vec2 q1=mat2(cos(a),-sin(a),sin(a),cos(a))*q,q2=mat2(.42,-.91,.91,.42)*q*1.17+.37;vec2 dx=dFdx(q),dy=dFdy(q);
+    vec4 c1=textureGrad(sheet,vec3(q1,7.),dx,dy),c2=textureGrad(sheet,vec3(q2,7.),dx,dy);vec3 n1=textureGrad(slopes,vec3(q1,7.),dx,dy).xyz,n2=textureGrad(slopes,vec3(q2,7.),dx,dy).xyz;
+    float b1=dot(c1.rgb,vec3(.4)),b2=dot(c2.rgb,vec3(.4)),over=smoothstep(-.09,.09,b1-b2+(noise(u*5.3+7.)-.5)*.42);vec3 c=mix(c2.rgb,c1.rgb,over)/mean_[7],n=mix(n2,n1,over);
+    float big=noise(u*1.3+own*9.)*.55+noise(u*4.7)*.45,fine=noise(vec2(u.x*37.+u.y*11.,u.y*6.));diffuseColor.rgb=tint*pow(max(c,vec3(.05)),vec3(1.25))*(.62+.62*big)*(.86+.28*fine)*mix(vec3(1.),vec3(.86,1.03,.80),smoothstep(.55,.8,noise(u*2.3+3.)));
+    bump_=vec3((n.xy*2.-1.)*1.25,1.);crev_=mix(.45,1.,n.z);gloss_=.95;
+   }else if(l==32){
+    // One piece of wood, not a wall of boards: fibres and streaks along it, knots that the grain flows round, checks that
+    // opened as it dried and silver where the weather has been longest.
+    vec2 g=u;float fine=1.-smoothstep(9.,26.,d),mid=1.-smoothstep(30.,80.,d);g.x+=.010*(noise(vec2(u.x*5.,u.y*1.1))-.5)+.006*(noise(vec2(u.x*3.,u.y*3.7)+7.)-.5);
+    vec2 cell=vec2(.23,.61),id=floor(u/cell),at_=(id+.25+.5*vec2(h2(id),h2(id+17.)))*cell,k_=(u-at_)*vec2(1.,.62);float has=step(.60,h2(id+5.)),size_=.010+.014*h2(id+9.),e=length(k_)/size_,knot=has*smoothstep(1.15,.85,e)*mid,flow=has*exp(-e*e*.16);
+    g.x-=(u.x-at_.x)*flow*.72;
+    float fibre=noise(vec2(g.x*240.,g.y*5.)),streak=noise(vec2(g.x*62.,g.y*.9+3.)),broad=noise(vec2(g.x*11.,g.y*.55)),n_=noise(vec2(g.x*19.,g.y*.42+31.)),open_=smoothstep(.56,.74,noise(vec2(g.x*6.,g.y*.7)+19.)),crack=smoothstep(.028,.006,abs(n_-.5))*open_*mid*(1.-flow);
+    float silver=smoothstep(.42,.78,noise(vec2(u.x*4.,u.y*.5)+51.)*.6+streak*.4),lum=dot(tint,vec3(.3,.5,.2));vec3 wood=tint*(.44+.34*broad+.38*mix(.5,streak,mid)+.22*mix(.5,fibre,fine));
+    // Under paint only the deeper marks still show.
+    float bare=smoothstep(1.25,1.6,tint.r/max(tint.b,.001))*smoothstep(.40,.50,tint.g/max(tint.r,.001))*smoothstep(1.0,.86,tint.g/max(tint.r,.001));knot*=mix(.25,1.,bare);wood=mix(tint*(.78+.22*mix(.5,streak,mid)+.12*broad),wood,mix(.35,1.,bare));wood=mix(wood,vec3(1.02,.99,.93)*lum*(.60+.46*streak),silver*.46*bare);
+    wood*=mix(vec3(1.),vec3(.44,.34,.27)*(.75+.35*sin(e*9.)),knot);wood*=1.-.74*crack;diffuseColor.rgb=wood;bump_=vec3((fibre-.5)*.34*fine+(streak-.5)*.30*mid+(n_-.5)*18.*crack*fine,0.,1.);crev_=1.-.55*crack;gloss_=.92;
+   }else if(l==33){
+    // The feathery head of a reed: fine threads in two ranks that hang from one stalk, every one of its own length.
+    float side=sign(u.x),x=abs(u.x),y=u.y,near_=1.-smoothstep(6.,18.,d),v=(y+x*.34)*17.+(side>0.?.5:0.),id=floor(v),r1=h2(vec2(id,side+floor(at3.x*9.)+floor(at3.z*9.)*3.)),reach_=min(1.,.18+2.6*y)*pow(max(0.,1.-y),.62)*1.5*(.62+.48*r1),f=abs(fract(v)-.5),t_=clamp(x/max(reach_,.02),0.,1.);
+    float seed_=abs(fract(x*13.+r1*7.)-.5)*2.,wide_=mix(.46,.13+.25*seed_*(1.-t_*.6),near_);if(x>.030&&(x>reach_||f>wide_))discard;
+    diffuseColor.rgb=tint*(.66+.60*r1)*(.74+.34*seed_*near_+.16*y);bump_=vec3((fract(v)-.5)*.6*near_,0.,1.);crev_=.6+.4*smoothstep(0.,.4,y);gloss_=.97;
    }else if(l==17){
     // Split willow, woven over and under upright stakes.
     float row=floor(u.y/.036),k=u.x/.115+.5*mod(row,2.),v=fract(u.y/.036)-.5,over=.5+.5*cos(6.2832*k),fine=1.-smoothstep(14.,50.,d),q=noise(vec2(row*7.3,floor(u.x*1.7)));
@@ -334,12 +370,42 @@ export function houseMaterial(warm:number){
     float e=length(u),a=atan(u.y,u.x),wob=.012*sin(a*3.+own*9.)+.02*(noise(u*4.)-.5),ring=.5+.5*sin((e+wob)*260.),slow=noise(vec2((e+wob)*21.,3.3)),fine=1.-smoothstep(5.,20.,d);
     float crack=smoothstep(.10,.0,abs(fract(a*.955+.17*noise(vec2(e*9.,1.)))-.5)*e*5.)*smoothstep(.05,.2,e)*step(.55,noise(vec2(floor(a*.955)*3.7,2.)));
     diffuseColor.rgb=tint*(.80+.34*slow)*mix(1.,.86+.24*ring,fine)*(1.-.55*crack)*(.86+.2*noise(u*11.));gloss_=.8;
+   }else if(l==20){
+    // Limestone cut square and laid in courses, no two blocks from the same bed. Black runs where the rain comes down.
+    float wear=clamp((mat_.z-20.)*2.5,0.,1.),row=floor(u.y/.34),long_=.62+.34*h2(vec2(row,3.1)),x=u.x/long_+h2(vec2(row,8.7))*7.;vec2 id=vec2(floor(x),row),in_=vec2(fract(x)*long_,fract(u.y/.34)*.34);
+    float px=max(fwidth(u.x),fwidth(u.y)),e=min(min(in_.x,long_-in_.x),min(in_.y,.34-in_.y)),joint=smoothstep(.006+px*.8,.0,e)*min(1.,.012/max(px,.004)),r1=h2(id+.5),r2=h2(id+17.3),fine=smoothstep(.10,.02,px);
+    vec3 g=textureGrad(sheet,vec3(u*.6,5.),dFdx(u)*.6,dFdy(u)*.6).rgb/mean_[5];vec3 n=textureGrad(slopes,vec3(u*.6,5.),dFdx(u)*.6,dFdy(u)*.6).xyz;
+    float big=noise(u*.21+own*9.)*.6+noise(u*.83+4.)*.4;vec3 bed=mix(vec3(1.07,.99,.86),vec3(.92,.96,1.02),r2);diffuseColor.rgb=tint*mix(vec3(1.),g,.75)*mix(1.,.88+.22*r1,.5+.5*fine)*mix(vec3(1.),bed,.75)*(.80+.40*big)*(1.-.30*joint);
+    float run=noise(vec2(u.x*2.7,u.y*.17+3.))*.6+noise(vec2(u.x*9.1,u.y*.45))*.4,wet_=smoothstep(.62-.42*wear,.86-.30*wear,run)*(.18+.82*wear);diffuseColor.rgb*=mix(vec3(1.),vec3(.44,.43,.41),wet_*.85);
+    float lichen=smoothstep(.66,.80,noise(u*3.3+9.)*.6+noise(u*11.)*.4);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.40,.36,.20),lichen*.22*fine);
+    bump_=vec3((n.xy*2.-1.)*.7+fine*.5*(vec2(r1,r2)-.5)*.10,1.);crev_=mix(1.,n.z,.6)*(1.-.5*joint);gloss_=.93;
+   }else if(l==21){
+    // Small panes in lead, each set a little askew, so that one shows the sky and the next one the park. Behind them is
+    // a room with walls, a ceiling and a far end, half of them with a blind partly down, and a few with a lamp.
+    vec2 wide_=tint.rg*10.;float id=tint.b,bars=step(20.7+.5,mat_.z),k1=fract(id*7.31),k2=fract(id*13.7),k3=fract(id*29.3);
+    vec3 dx_=dFdx(-vViewPosition),dy_=dFdy(-vViewPosition);vec2 ux=dFdx(u),uy=dFdy(u);float det=ux.x*uy.y-ux.y*uy.x;vec3 t_=normalize((dx_*uy.y-dy_*ux.y)*sign(det)),b_=normalize((dy_*ux.x-dx_*uy.x)*sign(det)),v_=normalize(-vViewPosition),n_=normalize(cross(t_,b_));
+    vec3 ray=vec3(dot(v_,t_),dot(v_,b_),max(.08,abs(dot(v_,n_))));vec3 lo=vec3(-1.3,-1.0-1.5*step(4.,u.y-u.y),0.),hi=vec3(wide_.x+1.3,wide_.y+.75,5.5);
+    vec3 far_=(mix(lo,hi,step(0.,ray))-vec3(u,0.))/(ray+vec3(1e-4));float s=min(min(abs(far_.x),abs(far_.y)),far_.z);vec3 hit=vec3(u,0.)+ray*s;
+    vec3 room=far_.z<=s+.001?mix(vec3(.17,.105,.060),vec3(.30,.10,.07),step(.6,k3)):abs(far_.y)<=s+.001?(ray.y>0.?vec3(.46,.43,.38):vec3(.11,.07,.045)):vec3(.24,.17,.11);
+    if(far_.z<=s+.001){vec2 f=abs(fract(hit.xy*vec2(.55,.8)+k2)-.5);room*=.75+.35*step(max(f.x,f.y),.36);}
+    room*=.10+1.0*exp(-hit.z*.45);
+    // Blind of linen close to the pane, curtains a hand further in.
+    vec2 p1=u+ray.xy/ray.z*.10,p2=u+ray.xy/ray.z*.24;float hang=wide_.y*(k1>.52?1.-.62*k2:1.02),edge_=.16+.20*k3,fold=.5+.5*sin(p2.x*34.+2.*noise(vec2(p2.x*5.,p2.y)));
+    float cur=smoothstep(edge_+.02,edge_,min(p2.x,wide_.x-p2.x)+.05*sin(p2.y*1.3+k1*9.));room=mix(room,mix(vec3(.23,.055,.040),vec3(.34,.29,.20),step(.45,k3))*(.35+.45*fold)*.95,cur);
+    room=mix(room,vec3(.40,.355,.265)*(.86+.08*sin(p1.y*21.))*1.05,smoothstep(hang-.02,hang+.02,p1.y));
+    float lamp=step(.905,k2)*step(k1,.6);glow_=lamp*${(warm*1.6).toFixed(2)}*(.10+2.6*exp(-2.4*length(hit-vec3(wide_.x*.4,1.4,2.2))))*(1.-.5*cur);
+    float px=max(fwidth(u.x),fwidth(u.y)),fine=smoothstep(.040,.014,px);vec2 q=u/vec2(.155,.215),cell=floor(q),in_=abs(fract(q)-.5);float came=max(smoothstep(.44-px*2.,.47,in_.x),smoothstep(.455-px*2.,.48,in_.y))*fine;
+    float lights=max(2.,floor(wide_.x/.78+.5)),tiers=wide_.y>3.5?3.:2.;vec2 light=floor(vec2(u.x/wide_.x*lights,u.y/wide_.y*tiers));
+    vec2 askew=(vec2(h2(cell+id*31.),h2(cell+id*57.+9.))-.5)*.030*fine+(vec2(h2(light+id*77.),h2(light+id*19.+3.))-.5)*.11;
+    diffuseColor.rgb=mix(room*(.95+.08*h2(cell+id*5.)),vec3(.035,.036,.038),came*.85);bump_=vec3(askew,1.);gloss_=mix(.075,.55,came);crev_=1.;
+    // From far away the stone bars are drawn and not built.
+    if(bars>.5){float w=.066+px*.4,a=abs(fract(u.x/wide_.x*lights+.5)-.5)*wide_.x/lights,b=min(abs(u.y-wide_.y*(tiers>2.5?.40:.60)),tiers>2.5?abs(u.y-wide_.y*.72):9.),m=max(smoothstep(w+px*.5,w-px*.5,a),smoothstep(w+px*.5,w-px*.5,b));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.36,.315,.232),m);gloss_=mix(gloss_,.93,m);glow_*=1.-m;}
    }else{diffuseColor.rgb=tint*(.86+.20*noise(u*3.7+own*3.)+.06*noise(u*31.));gloss_=.62;}
   }`)
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=gloss_;')
-   .replace('#include <normal_fragment_maps>','{vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);vec2 ux=dFdx(mat_.xy),uy=dFdy(mat_.xy);float det=ux.x*uy.y-ux.y*uy.x;if(abs(det)>1e-12){vec3 t=normalize((px*uy.y-py*ux.y)*sign(det)),b=normalize((py*ux.x-px*uy.x)*sign(det));normal=normalize(normal+(t*bump_.x+b*bump_.y)*.95);}\n#ifdef DOUBLE_SIDED\n// A shoot takes the light of the hedge it grows from, whichever side of it is seen. What one sees of a hedge looks at\n// the lens, so that also settles which way is out where the whole thing has been mirrored.\nif(int(mat_.z+.5)==19){normal*=faceDirection;normal*=dot(normal,vViewPosition)<0.?-1.:1.;}\n#endif\n}')
+   .replace('#include <normal_fragment_maps>','{vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);vec2 ux=dFdx(mat_.xy),uy=dFdy(mat_.xy);float det=ux.x*uy.y-ux.y*uy.x;if(abs(det)>1e-12){vec3 t=normalize((px*uy.y-py*ux.y)*sign(det)),b=normalize((py*ux.x-px*uy.x)*sign(det));normal=normalize(normal+(t*bump_.x+b*bump_.y)*.95);}\n#ifdef DOUBLE_SIDED\n// A shoot takes the light of the hedge it grows from, whichever side of it is seen. What one sees of a hedge looks at\n// the lens, so that also settles which way is out where the whole thing has been mirrored.\nif(int(mat_.z+.5)==19||int(mat_.z+.5)==20){normal*=faceDirection;normal*=dot(normal,vViewPosition)<0.?-1.:1.;}\n#endif\n}')
    .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=vec3(1.,.56,.22)*glow_;')
-   .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nif(gloss_>.5)material.specularColor*=gloss_>.95?.18:.45;')
+   .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nif(gloss_>.5)material.specularColor*=gloss_>.95?.18:.45;else if(int(mat_.z+.5)==21){vec3 r_=(vec4(reflect(normalize(-vViewPosition),normal),0.)*viewMatrix).xyz;material.specularColor=vec3(.125)*mix(.16,1.,smoothstep(.015,.075,r_.y-.13*noise(vec2(atan(r_.z,r_.x)*23.,own*7.))));}')
    .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=crev_;reflectedLight.indirectSpecular*=crev_;')
  }
  m.customProgramCacheKey=()=>'wild-houses'+warm;return m
@@ -347,9 +413,11 @@ export function houseMaterial(warm:number){
 export function raise(root:T.Object3D,village:string,list:readonly Stand[],warm:number){
  const made=housesOf(village),mat=houseMaterial(warm),turn=new T.Quaternion(),up=new T.Vector3(0,1,0)
  made.forEach((m,i)=>{
-  for(const far of [false,true]){
-  const own=list.filter(s=>s.kind===i&&s.far===far);if(!own.length)continue
-  const k=new Kit();k.far=far;m.build(k);scatter(root,k.geometry(),mat,own.map(s=>new T.Matrix4().compose(new T.Vector3(s.x,s.y,s.z),turn.setFromAxisAngle(up,s.turn),new T.Vector3(s.size,s.size,s.size))),'Village · '+village+' '+i,90,Infinity,own.map(s=>new T.Color().setScalar(s.tone)))}
+  const own=list.filter(s=>s.kind===i);if(!own.length)return
+  const form=(far:boolean)=>{const k=new Kit();k.far=far;m.build(k);return k.geometry()},plain=form(true),large=!!m.shade,cast=new Kit(),at=own.map(s=>new T.Matrix4().compose(new T.Vector3(s.x,s.y,s.z),turn.setFromAxisAngle(up,s.turn),new T.Vector3(s.size,s.size,s.size)))
+  m.shade?.(cast)
+  // Mouldings, glazing bars and the like are drawn while they can be told apart, and never for houses that stand far from the ride.
+  nearRows(root,mat,at,'Village · '+village+' '+i,own.every(s=>s.far)?[{g:plain,to:1400}]:[{g:form(false),to:large?225:150},{g:plain,from:large?225:150,to:1400}],{g:cast.p.length?cast.geometry():plain,to:large?230:190,near:large?100:55},own.map(s=>new T.Color().setScalar(s.tone)),own.map(s=>s.far))
  })
 }
 // The places to ride towards are built with the same walls, windows and doors.

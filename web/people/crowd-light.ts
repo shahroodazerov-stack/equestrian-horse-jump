@@ -6,12 +6,17 @@ import type {Guest} from './crowd-parties'
 
 const {floor,min,max,sin,cos,PI,ceil,sqrt}=Math
 const cell=1.6,wide=170,high=20
+// What a part of the building fills of the grid. The public and the shade of a place
+// ask for the same building one after the other: it is entered in the grid once.
+type Filled={position:unknown,version:number,index:unknown,at:readonly number[],cells:Uint32Array}
+const filled=new WeakMap<T.Mesh,Filled>()
 // Count the sky above each person against roofs, decks and walls. Everything
 // solid is entered once in a coarse grid. Rays start well clear of the seats.
 // In the rain the highest thing above every spot is kept too, cell by cell.
-export function openness(sc:T.Object3D,people:Guest[],rain=false){
+// `even` says that the people are points of a regular lattice.
+export function openness(sc:T.Object3D,people:Guest[],rain=false,even=false){
  const grid=new Uint8Array(wide*wide*high),a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),e=new T.Vector3(),f=new T.Vector3(),across=new T.Vector3(),half=wide/2
- let solid=0;const top=rain?new Float32Array(wide*wide):undefined
+ let solid=0,turn=0;const mark=new Uint16Array(grid.length),top=rain?new Float32Array(wide*wide):undefined
  sc.updateMatrixWorld(true)
  sc.traverse(o=>{
   if(!(o instanceof T.Mesh)||o instanceof T.InstancedMesh||o instanceof T.SkinnedMesh||o.userData.horizon||o.userData.noShadow)return
@@ -19,7 +24,9 @@ export function openness(sc:T.Object3D,people:Guest[],rain=false){
   if(!p||(g as T.InstancedBufferGeometry).isInstancedBufferGeometry||Array.isArray(m)||m.transparent||m instanceof T.ShaderMaterial||p.count>900000)return
   if(!g.boundingBox)g.computeBoundingBox()
   const box=g.boundingBox!.clone().applyMatrix4(o.matrixWorld);if(box.max.y<4||box.max.x-box.min.x>400||box.min.x>half*cell||box.max.x<-half*cell)return
-  const idx=g.index,n=idx?idx.count:p.count,w=o.matrixWorld.elements,at=new Float64Array(3*p.count)
+  const idx=g.index,n=idx?idx.count:p.count,w=o.matrixWorld.elements,had=filled.get(o),version=(p as T.BufferAttribute).version
+  if(!top&&had&&had.position===p&&had.version===version&&had.index===idx&&w.every((v,i)=>v===had.at[i])){for(const k of had.cells){if(!grid[k])solid++;grid[k]=1}return}
+  turn++;const own:number[]=[],at=new Float64Array(3*p.count)
   // Every corner once, and no objects: a hall has a million of these triangles.
   for(let i=0;i<p.count;i++){
    const x=p.getX(i),y=p.getY(i),z=p.getZ(i),d=1/(w[3]*x+w[7]*y+w[11]*z+w[15])
@@ -38,9 +45,10 @@ export function openness(sc:T.Object3D,people:Guest[],rain=false){
    for(let u=0;u<=q;u++)for(let v=0;v<=q-u;v++){
     const s=(u+.33)/(q+1),t=(v+.33)/(q+1);if(s+t>1)continue
     const x=floor((a.x+e.x*s+f.x*t)/cell+half),y=floor((a.y+e.y*s+f.y*t)/cell),z=floor((a.z+e.z*s+f.z*t)/cell+half)
-    if(x>=0&&z>=0&&y>=0&&x<wide&&z<wide&&y<high){const k=x+wide*(z+wide*y);if(!grid[k])solid++;grid[k]=1}
+    if(x>=0&&z>=0&&y>=0&&x<wide&&z<wide&&y<high){const k=x+wide*(z+wide*y);if(mark[k]!==turn){mark[k]=turn;own.push(k);if(!grid[k])solid++;grid[k]=1}}
    }
   }
+  filled.set(o,{position:p,version,index:idx,at:[...w],cells:Uint32Array.from(own)})
  })
  // Twelve directions at three heights, weighted like light on a shoulder.
  const rays:number[][]=[];for(const [el,w] of [[.62,.9],[1.0,1.1],[1.42,.55]])for(let i=0;i<12;i++){const q=(i+.5*(el>.9?1:0))*PI/6;rays.push([cos(q)*cos(el),sin(el),sin(q)*cos(el),w])}
@@ -50,13 +58,30 @@ export function openness(sc:T.Object3D,people:Guest[],rain=false){
  rays.forEach(([x,y,z],r)=>reach.forEach((t,i)=>{const k=3*(r*steps+i);way[k]=x*t;way[k+1]=y*t;way[k+2]=z*t}))
  // Every ray climbs, so above the highest thing that stands there is only sky.
  let tall=high;while(tall&&!grid.subarray(wide*wide*(tall-1),wide*wide*tall).includes(1))tall--
+ // From points of a lattice the rays pass through the same cells, counted from each point.
+ const ways=new Map<number,{cells:Int32Array,rise:Uint8Array}>(),far=ceil(34/cell)+1
  for(const p of people){
   // Neighbours share an answer, blended later by their own small differences.
   const key=floor(p.x/1.1)+400+1000*(floor(p.z/1.1)+400)+1e6*floor(p.y/.7);let open=known.get(key)
   if(open===undefined){
    const px=p.x,py=p.y+1.2,pz=p.z
    let seen=0
-   for(let r=0;r<rays.length;r++){
+   const X=px/cell+half,Y=py/cell,Z=pz/cell+half,ix=floor(X),iy=floor(Y),iz=floor(Z)
+   if(iy>=tall)seen=total
+   else if(even&&ix>=far&&iz>=far&&ix<wide-far&&iz<wide-far){
+    const name=(floor((X-ix)*64)*64+floor((Y-iy)*64))*64+floor((Z-iz)*64);let path=ways.get(name)
+    if(!path){
+     path={cells:new Int32Array(way.length/3),rise:new Uint8Array(way.length/3)}
+     for(let n=0;n<path.cells.length;n++){const j=floor((py+way[3*n+1])/cell)-iy;path.rise[n]=j;path.cells[n]=floor((px+way[3*n])/cell+half)-ix+wide*(floor((pz+way[3*n+2])/cell+half)-iz+wide*j)}
+     ways.set(name,path)
+    }
+    const {cells,rise}=path,from=ix+wide*(iz+wide*iy),room=tall-iy
+    for(let r=0;r<rays.length;r++){
+     let hit=false
+     for(let n=r*steps,end=n+steps;n<end&&rise[n]<room;n++)if(grid[from+cells[n]]){hit=true;break}
+     if(!hit)seen+=rays[r][3]
+    }
+   }else for(let r=0;r<rays.length;r++){
     let hit=false
     for(let n=3*r*steps,end=n+3*steps;n<end;n+=3){
      const i=floor((px+way[n])/cell+half),j=floor((py+way[n+1])/cell),k=floor((pz+way[n+2])/cell+half)
@@ -89,11 +114,11 @@ export const crowdLight=`
   lamp_+=sun_*mix(1.15,.45,roofed*ringed);
   float side_=.5+.5*dot(slope,normalize(lamp_));side_=side_*side_*(3.-2.*side_);
   // Shoulder to shoulder there is no light between two people.
-  float gap_=around.y*abs(dot(slope,beside_))*(1.-smoothstep(.95,1.18,around.z))*ringed;
-  float open_=mix(1.12,1.,around.x)*(1.-.68*deep)*(1.-.16*around.y*smoothstep(1.16,.92,around.z)*smoothstep(.6,.92,around.z));
-  ambient*=mix(.42,1.30,side_)*(1.-.42*gap_)*open_*1.24*(vec3(1.)+ringGlow*(.55-.45*up_+.85*roofed));ambient+=ambient*seatGlow*deep*.55;
+  float gap_=around.y*smoothstep(.12,.95,abs(dot(slope,beside_)))*(1.-smoothstep(.98,1.16,around.z))*ringed;
+  float open_=mix(1.12,1.,around.x)*(1.-.78*deep)*(1.-.24*around.y*smoothstep(1.16,.86,around.z)*smoothstep(.6,.92,around.z));
+  ambient*=mix(.42,1.30,side_)*(1.-.66*gap_)*open_*1.27*(vec3(1.)+ringGlow*(.55-.45*up_+.85*roofed));ambient+=ambient*seatGlow*deep*.55;
   // Lamps and a sun without a shadow map still stand above the heads.
-  direct*=mix(1.,1.-.72*deep,beamed)*(1.-.30*gap_);shine*=open_*.7*side_;
+  direct*=mix(1.,1.-.80*deep,beamed)*(1.-.52*gap_);shine*=open_*.7*side_;
  }`
 export const crowdLit=`{vec3 sun_=vec3(0.);
  #if NUM_DIR_LIGHTS>0
