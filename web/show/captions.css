@@ -27,6 +27,9 @@ body.hc #spoken{background:#000}
 /* A small window with a mouse has the strap, the call and the voices above one
    another. */
 @media (pointer:fine) and (max-width:900px){#spoken{bottom:auto;top:calc(max(3.6vh,14px) + 6.2em);max-width:min(27em,100vw - 2*var(--pad))}}
+/* In a small window wider than high the note to the rider stands there: the words go below it, as on a phone. */
+@media (pointer:fine) and (max-width:900px) and (min-aspect-ratio:11/10){#spoken{top:calc(17vh + 4.4em)}}
+@media (pointer:fine) and (max-width:760px) and (min-aspect-ratio:11/10){#spoken{top:calc(25vh + 3.6em)}}
 /* Beside the results, over the part of the picture they leave free. Where they
    fill the window the screen reader still gets the words. */
 /* It stands clear of the way back, which is the last line of every page. */
