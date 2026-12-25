@@ -111,7 +111,7 @@ def lapels(o, b, edge, top, wide):
     cloth = Surface(p, b['f']); gorge = top + o.CLOSED - .050; S, U = 44, 17; s = np.linspace(0, 1, S)[:, None]; u = np.linspace(0, 1, U)[None]
     for side, branch in ((1, first), (-1, second)):
         y_ = R[(np.abs(R[:, 2]) < .03) & (R[:, 0] > .05), 1].min() - .002; y0 = y_ + (gorge + .013 - y_) * s ** 1.05; k = branch[np.argsort(R[branch, 1], kind='stable')]; k = k[R[k, 0] > .02]; b_ = k
-        rim = np.interp(y0, R[k, 1], side * R[k, 2]); start = -.013 * side; t = np.clip((y0 - y0[0]) / .030, 0, 1)
+        o.low = y_; rim = np.interp(y0, R[k, 1], side * R[k, 2]); start = -.013 * side; t = np.clip((y0 - y0[0]) / .030, 0, 1)
         zin = np.where(y0 < y0[0] + .030, start + (np.interp(y0[0] + .030, R[k, 1], side * R[k, 2]) - start) * t, rim); zin = np.minimum(zin, np.maximum(rim, start)) if side > 0 else zin
         zin = soft(zin, 3.2); wide_ = wide * (s ** .86) * (1 + .10 * np.sin(np.pi * s)) + .0004
         z = side * (zin + wide_ * u); y = y0 - .016 * u * s ** 2 - .006 * u * (1 - s) * s
@@ -149,9 +149,11 @@ def lapels(o, b, edge, top, wide):
         col = np.stack([np.clip(ed / .1, 0, 1), 0 * ws, np.ones_like(ws), np.full_like(ws, .5)], -1).reshape(-1, 4)
         o.add('wool', q, g, w_.reshape(len(q), -1), np.stack([s[row] * long + 0 * ws, ws], -1).reshape(-1, 2), r_.reshape(-1, 3), col)
         # Between the roll line and the edge of the coat, low in the opening, the cloth below shows. It closes the gap.
-        h = np.linspace(0, 1, 14)[:, None] ** .8 * .034; y = y_ - .003 + h; k0 = np.interp(y, y0[:, 0], zin[:, 0]); k1 = np.interp(y, R[b_, 1], side * R[b_, 2]); v = np.linspace(-.25, 1.25, 9)[None]; gap = np.maximum(k1 - k0, .0)
-        z = side * (k0 + .002 + (gap + .004) * v); a = at(np.stack([y + 0 * v, z], -1).reshape(-1, 2)); q = a[:, 1:4]; g = grid(14, 9)
-        c, m, *_ = cloth.near(q); m = soft(m.reshape(14, 9, 3), 2.).reshape(-1, 3); sink = .0024 + .0095 * np.maximum(np.clip((v - .55) / .45, 0, 1), np.clip(1 - h / .010, 0, 1)); q = q - unit(m) * sink.reshape(-1, 1)
+        y = y_ - .022 + np.linspace(0, 1, 18)[:, None] * .051; h = np.maximum(y - y_ + .005, 0); k0 = np.interp(y, y0[:, 0], zin[:, 0]); k1 = np.maximum(np.interp(y, R[b_, 1], side * R[b_, 2]), [[(side * R[b_, 2])[R[b_, 1] <= max(a, R[b_, 1].min()) + .003].max()] for a in y[:, 0]]); v = np.r_[np.linspace(-.25, 1.25, 9), 1.8, 2.4][None]; gap = np.maximum(k1 - k0, .0)
+        z = side * (k0 + .002 + (gap + .004) * v); a = at(np.stack([y + 0 * v, z], -1).reshape(-1, 2)); q = a[:, 1:4]; g = grid(18, 11)
+        c, m, *_ = cloth.near(q); m = soft(m.reshape(18, 11, 3), 2.).reshape(-1, 3); up_ = np.clip((h - .008) / .006, 0, 1); beyond = (.002 - gap + (gap + .004) * v)
+        # In the lower corner nothing lies over it: there it is as high as the coat, and dips under its edge.
+        sink = .0006 + up_ * (.0018 + .0095 * np.clip((v - .55) / .45, 0, 1)) + (1 - up_) * np.maximum(.9 * np.clip(beyond + .0005, 0, .0032), .5 * np.clip(y_ + .002 - y, 0, .0056)); q = q - unit(m) * sink.reshape(-1, 1)
         if (np.cross(q[g[:, 1]] - q[g[:, 0]], q[g[:, 2]] - q[g[:, 0]]) @ m.mean(0)).sum() < 0:
             g = g[:, ::-1]
         o.add('wool', q, g, a[:, 4:], np.stack([(y + 0 * v).ravel(), z.ravel()], -1), np.stack([a[:, 0], (y + 0 * v).ravel(), z.ravel()], -1), np.tile([.99, 0, 1, .5], (len(q), 1)))
@@ -182,7 +184,7 @@ def front(o):
     from scipy.spatial import cKDTree
     n = len(wool); lapels(o, b, edge, top, .056 if o.female else .064)
     # Under the lapels the raw edge sinks a little and has no stitches: nothing of it may come through.
-    r = b['r']; rim = edge[r[edge, 0] > .045]; d = cKDTree(r[rim]).query(r)[0]; t = np.clip(1.25 - d / .016, 0, 1); b['p'] = b['p'] - b['n'] * (.0034 * t * t * (3 - 2 * t))[:, None]; b['n'] = normals(b['p'], b['f'])
+    r = b['r']; rim = edge[r[edge, 0] > .045]; d = cKDTree(r[rim]).query(r)[0]; t = np.clip(1.25 - d / .016, 0, 1) * np.clip((r[:, 1] - r[rim, 1].min() - .004) / .010, 0, 1); b['p'] = b['p'] - b['n'] * (.0034 * t * t * (3 - 2 * t))[:, None]; b['n'] = normals(b['p'], b['f'])
     b['c'][(d < .03) & (r[:, 0] > .03), 0] = .99
     # The slit was dark inside. Now that it is closed the front sees the sky like the cloth beside it.
     was = b['c'][:, 2].copy(); o.crook = (); o.shade([b]); r = b['r']; m = np.clip((.10 - np.abs(r[:, 2])) / .03, 0, 1) * np.clip((r[:, 0] - .03) / .03, 0, 1) * np.clip((r[:, 1] - top + .20) / .03, 0, 1); b['c'][:, 2] = was + (b['c'][:, 2] - was) * m
@@ -193,6 +195,9 @@ def stand(o):
     """The collar of the jacket for work at home. It closes the opening of the coat: a yoke from the edge
     of the coat up to the neck, and a collar that stands round it, over that of the shirt."""
     from scipy.spatial import cKDTree
+    # Under the buttoned coat the shirt lies deeper. When the rider folds it came out beside the top button.
+    for q in o.parts['linen']:
+        t = np.clip((o.low + .026 - q['r'][:, 1]) / .016, 0, 1); q['p'] = q['p'] - q['n'] * (.0065 * t * t * (3 - 2 * t))[:, None]
     b = o.parts['wool'][0]; r, p, W = b['r'], b['p'], b['w']; cloth = Surface(p, b['f']); shirt, band = sorted(o.parts['linen'], key=lambda q: -len(q['p']))[:2]
     foot = np.array(o.F.fit['neck']); axis = unit(np.subtract(o.F.fit['skull'], foot)); K_ = 96
     Q = band['p'].reshape(-1, K_, 3); QR = band['r'].reshape(-1, K_, 3); QW = band['w'].reshape(-1, K_, W.shape[1]); mid = Q[2].mean(0)
