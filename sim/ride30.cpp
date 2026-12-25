@@ -119,6 +119,8 @@ struct World{
  float shyAt,shySide,shyHow,buckAt,duck,duckAt,slipSide,slipHow,slipDue,slipAt,slipFar;
  int active,hit,crossed,planes,signal,backing,combo,slot,jumped,sinceLanding,strides;
  int chosen,rubbed,looked,ducked,duckWhy,landLead,slipFoot,emptied,prompted;
+ float along;                  // how far he went with the horse over this fence, metres
+ int pair,pairLast;float pairAt,pairSays; // which legs of the help have spoken in this stride, since when, and how much each says
  float first;                  // the first stride after the last fence, as a share of a whole one
  float wet,passes,toGrip,toDeep;
  float bites;                  // long studs in firm ground: the foot stops dead, 0 to 1
@@ -629,7 +631,7 @@ void launch(int i,float off,float align,float will,int why){
  const float half=1-tune.halfHeart*ease(.28f,0,will);
  // Whoever folds before he goes lies on the shoulders that have to come up, and a hand that
  // still holds keeps the head from going out.
- w.ahead=helps(2)?.06f:clamp((w.sat-.30f)/.6f);w.behind=w.heavyFore=w.heavyHind=0;
+ w.along=0;w.ahead=helps(2)?.06f:clamp((w.sat-.30f)/.6f);w.behind=w.heavyFore=w.heavyHind=0;
  const float can=thrust()*half*a.worth*(1-tune.foldEarly*w.ahead-(helps(1)?0:.05f*w.took))+vault(s.speed);
  const float least=usual(g)-.16f+.25f*own;
  w.base=s.ground;w.slope=slope();
@@ -1205,6 +1207,7 @@ void poles(){
 void fold(){
  const bool own=!helps(2),rein=!helps(1);const float x=s.air;Report&r=w.report[w.slot];
  const float took=rein?w.took:0;
+ if(own)w.along=max(w.along,w.man.ahead);
  if(own&&x<.8f)w.behind=max(w.behind,clamp((-w.man.ahead-tune.leftFree)/tune.leftFar));
  w.drops=max(w.drops,w.man.thump);
  const float mouth=clamp(max(took*ease(0,.15f,x),own?(w.man.hang-15)/170:0)),soon=own&&x>.3f?clamp(w.drops/1.8f):0;
@@ -1212,8 +1215,11 @@ void fold(){
  w.heavyHind=follow(w.heavyHind,with?-tune.foldRight:tune.foldLate*w.behind+.13f*soon,1.1f);
  w.heavyFore=follow(w.heavyFore,with?-tune.foldRight:.12f*took+.05f*w.behind+.05f*w.ahead,1.1f);
  s.together=min(s.together,ease(.55f,.12f,max(own?w.behind:0.f,mouth)));
- r.mouth=max(r.mouth,mouth);r.fold=w.ahead>w.behind?w.ahead:-w.behind;
+ // Who only sat there has not been thrown, and still he has not gone with him: the report says so.
+ const float left=own&&x>.8f&&w.along<=.03f?max(w.behind,.36f):w.behind;
+ r.mouth=max(r.mouth,mouth);r.fold=w.ahead>left?w.ahead:-left;
 }
+float went(){return w.ahead>w.behind?w.ahead:w.behind;} // how far he was out of balance over it, to either side
 struct Bob{float height,pitch;};
 // The trunk over one stride, and how it sinks before a fence.
 Bob bob(float phase){
@@ -1336,7 +1342,7 @@ float wade(){
 // Pace, bend and the stores: impulsion, balance, heat and strength.
 // Seconds until he meets something on an arc, at most T.
 float freeFor(float turn,float v,float T,const int*by,int b,const int*at,int g){
- float x=s.u,z=s.v,yaw=s.yaw;const bool ring=s.mode!=2&&s.v>-gateEnd+1;
+ float x=s.u,z=s.v,yaw=s.yaw;const bool ring=s.mode!=2&&s.v>-gateEnd-.5f;
  int past=0; // fences he stands in, or that he comes to rightly on this way
  for(int k=0;k<g;k++){const Gate&q=gates[at[k]];const float in=along(q,x,z);if(in>-.5f&&in<q.depth+.5f&&fabsf(across(q,x,z))<q.width*.5f+.7f)past|=1<<k;}
  for(float t=.1f;t<=T;t+=.1f){
@@ -1528,7 +1534,15 @@ void helped(horse::Aids&a,float wanted){
   const float want=s.target>=4?across().speed:s.target>=3?tune.canter*(1.03f+.20f*pace):usual[int(s.target)];
   const bool up=b.gait<min(3.f,s.target);
   const float need=up?.9f:costs(want)*(1+.25f*w.took)-b.work+.05f+.12f*(want-b.speed),x=clamp(need/.19f,0,1.15f),u=x/(1-.5f*x);
-  for(int i=0;i<2;i++){const float q=gone(i);if(q>.03f&&q<.16f&&b.speed<want+.5f)a.leg[i]=max(a.leg[i],firm()*u*45*r/.13f);}
+  // Both legs of a stride say the same, whatever he asks for in between: one that says more than the other bends him, and he leaves the line.
+  w.pairAt+=dt;if(w.pairAt>1)w.pair=0;
+  for(int i=0;i<2;i++){
+   const float q=gone(i);
+   if(q<=.03f||q>=.16f){if(w.pair==3&&w.pairLast==i)w.pair=0;continue;}
+   if(!w.pair){w.pairSays=b.speed<want+.5f?u:0;w.pairAt=0;}
+   if(!(w.pair>>i&1)){w.pair|=1<<i;w.pairLast=i;}
+   if(w.pairSays>0)a.leg[i]=max(a.leg[i],firm()*w.pairSays*45*r/.13f);
+  }
  }
  if(helps(1)){
   static const float usual[]={0,1.5f,3.4f,0,0};
@@ -1925,7 +1939,7 @@ void land(){
  if(w.landLead!=s.lead){s.lead=w.landLead;w.wasLead=s.lead;emit(LeadChange);}
  // What the fence took.
  // Who went with him over the fence lands on a horse that goes on as before.
- const float with=helps(2)?.6f:1-ease(.08f,.5f,max(fabsf(r.fold),r.mouth));
+ const float with=helps(2)?.6f:1-ease(.08f,.5f,max(went(),r.mouth));
  s.imp=clamp(s.imp*(1-tune.spend*(1.25f-.6f*with)*effort*effort));s.balance+=.10f*with*(1-s.balance);
  const float fell=max(0.f,fallAt[at]),hard=clamp((fell>0?sqrtf(a.up*a.up+2*g0*fell):a.up)/3.4f),touched=clamp(-min(0.f,min(r.fore,r.hind))*5);
  s.balance=clamp(s.balance-(tune.landTip+tune.landTipDrop*(hard+clamp(g.depth/1.6f))+.15f*touched)*(1.4f-s.balance)-.5f*max(0.f,downhill[at])-tune.dropTip*fell,.12f,1);
@@ -1994,7 +2008,7 @@ void tell(){
  const float off=fabsf(r.off);
  if(gap<0)upset(.75f);
  else if(off>.55f||r.landed<.42f)upset(off>.9f?.6f:.85f);
- else s.flow+=(1-s.flow)*(.20f+.16f*ease(.35f,.12f,off)+(!helps(2)&&fabsf(r.fold)<.15f&&r.mouth<.15f?.08f:0));
+ else s.flow+=(1-s.flow)*(.20f+.16f*ease(.35f,.12f,off)+(!helps(2)&&went()<.15f&&r.mouth<.15f?.08f:0));
  emit(Jumped,r.index,good,-1,-1,0,0,r.cause,0,w.slot);
  w.jumped=0;w.slot^=1;
 }
