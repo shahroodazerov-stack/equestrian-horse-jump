@@ -39,8 +39,8 @@ export function roots(root:T.Object3D,r:Relief,feet:readonly Foot[],no:number,cl
   const [layer,...c]=skin?.of.get(f.name.replace('!',''))??[0,.9,.85,.8],R=footOf(f.name,f.h,f.wide),plank=/^giant[23]/.test(f.name),many=low?5:6+Math.floor(2.8*q()),turn=q()*6.283
   const go=(x0:number,v0:number,a0:number,r0:number,long:number,from:boolean,seed:number)=>{
    let x=x0,v=v0,a=a0;const steps=low?5:from?9:6,out:[number,number,number,number,number][]=[]
-   if(from){const g=r.height(f.x,f.v),at=(d:number,h:number,w:number,t:number)=>{const X=f.x+d*Math.cos(a),V=f.v+d*Math.sin(a);out.push([X,g+h,-V,w,t]);x=X;v=V};at(.50*R,(plank?2.5:1.25)*R,r0*.55,r0*.8);at(.84*R,(plank?1.55:.66)*R,r0*.78,r0*(plank?2.1:1.25));at(1.24*R,(plank?.80:.30)*R,r0*.86,r0*(plank?1.8:1.1))}
-   for(let s=1;s<=steps;s++){const u=s/steps,d=long/steps;a+=(q()-.5)*(.30+.55*u);x+=d*Math.cos(a);v+=d*Math.sin(a);if(clear(x,v)<4.62)break;const w=Math.max(.012,r0*(from?.86:1)*(1-u)**.72),sink=u>.8?(u-.8)*5*(w+.07):0;out.push([x,r.height(x,v)+w*(.34-.30*u)+(from?R*.13*Math.max(0,1-u*3.2):0)-sink+.05*(q()-.5)*(1-u),-v,w,w*(from&&u<.3?1.12:.92)])
+   if(from){if(clear(f.x+1.24*R*Math.cos(a),f.v+1.24*R*Math.sin(a))<4.55+r0)return;const g=r.height(f.x,f.v),at=(d:number,h:number,w:number,t:number)=>{const X=f.x+d*Math.cos(a),V=f.v+d*Math.sin(a);out.push([X,g+h,-V,w,t]);x=X;v=V};at(.50*R,(plank?2.5:1.25)*R,r0*.55,r0*.8);at(.84*R,(plank?1.55:.66)*R,r0*.78,r0*(plank?2.1:1.25));at(1.24*R,(plank?.80:.30)*R,r0*.86,r0*(plank?1.8:1.1))}
+   for(let s=1;s<=steps;s++){const u=s/steps,d=long/steps;a+=(q()-.5)*(.30+.55*u);x+=d*Math.cos(a);v+=d*Math.sin(a);if(clear(x,v)<4.70+r0*1.1)break;const w=Math.max(.012,r0*(from?.86:1)*(1-u)**.72),sink=u>.8?(u-.8)*5*(w+.07):0;out.push([x,r.height(x,v)+w*(.34-.30*u)+(from?R*.13*Math.max(0,1-u*3.2):0)-sink+.05*(q()-.5)*(1-u),-v,w,w*(from&&u<.3?1.12:.92)])
     // Now and then it parts in two.
     if(!low&&from&&s===Math.ceil(steps*.42)&&q()<.62)go(x,v,a+(q()<.5?-1:1)*(.45+.4*q()),w*.74,long*(.40+.25*q()),false,seed+3.7)}
    if(out.length>2){const [e]=out.slice(-1);if(out.length<steps)e[1]-=e[4]+.05;sweep(out,layer,c,seed)}

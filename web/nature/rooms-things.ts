@@ -9,12 +9,14 @@ import {blades,hull,limb,log,mix3,put,stone,tone,turned} from './place-kit'
 import {lantern} from './places-far'
 import {placeProp} from './props'
 import {wayOf} from './progress'
-import {creekAt,creekTop,hides,sightsOf,type Room} from './rooms'
+import {creekAt,creekTop,grownOf,hides,sightsOf,type Room} from './rooms'
 
 type Q=()=>number
 type Lay={k:Kit,q:Q,low:boolean,at:(x:number,z:number)=>number,land:string}
 const {sin,cos,PI,abs,min,max}=Math
 const grey:C=[.30,.27,.225],silver:C=[.40,.375,.33],weed:C=[.055,.085,.022],tar:C=[.045,.040,.036],red:C=[.56,.085,.030],ink:C=[.030,.027,.025],rust:C=[.17,.075,.035],rope:C=[.36,.29,.18]
+// Half the length of the long ones, along the way.
+const reach:Record<string,number>={logs:2.9,bales:2.0,peats:2.0,boat:3.0,dinghy:2.6,jetty:1.2,gate:1.9,jizo:2.7,hives:3.0,pots:1.8,pillar:1.9}
 const builds:Record<string,(o:Lay)=>void>={
  // Two rows of oak piles with planks between them, that once held the beach. The sea has taken every third.
  groyne:({k,q,at,low})=>{
@@ -22,17 +24,20 @@ const builds:Record<string,(o:Lay)=>void>={
    const top:P=[x+.10*(q()-.5),y+h,z+.05*(q()-.5)];limb(k,[[x,y-.4,z],[x+.02,y+h*.5,z],top],.135+.03*q(),.10+.03*q(),low?5:9,mix3(grey,silver,q()),.16,L.boards,false);k.box(x,y+.10,z,.31,.34,.31,L.plain,weed,q(),.9)
    if(was)for(const f of [.22,.50,.76])if(q()<.72){const e=min(h,was[1]-at(0,was[2]))*f;k.beam([x+.13,at(0,was[2])+e+.05*(q()-.5),was[2]-.1],[x+.13,y+e+.06*(q()-.5),z+.1],.055,L.boards,mix3(grey,weed,f<.3?.6:.1),.24)}was=top}
  },
- // Oak ribs in the sand, black where the tide reaches and silver above. She came ashore in a January that nobody remembers.
- wreck:({k,q,at,low})=>{
-  const long=15.5,n=13,rib=(u:number)=>{const f=max(.05,1-abs(u)**2.4);return {w:2.55*f**.55,h:(2.35+.7*abs(u)**2)*(.62+.38*f)}}
-  for(let i=0;i<=n;i++){const u=i/n*2-1,x=u*long/2,{w,h}=rib(u*.93);for(const e of [-1,1]){if(q()<.12)continue;const stay=(e<0?.92:.62)*(.62+.5*q()),pts:P[]=[],y=at(x,e*w)-.55;for(let j=0;j<=(low?4:7);j++){const v=j/(low?4:7)*stay;pts.push([x+.10*sin(v*3+i),y+h*v*1.25,e*w*(.52+.62*sin(min(1,v*1.05)*1.75)*.9)+.35])}limb(k,pts,.155,.085,low?5:8,mix3(tar,silver,.25+.55*q()),.18,L.boards)
-    // The foot of it is green.
-    if(!low)k.box(pts[1][0],y+.62,pts[1][2],.30,.30,.26,L.plain,weed,q()*2,.8)}}
-  for(const e of [-1,1])for(let s=0;s<(e<0?3:2);s++){let last:P|undefined;const v=.24+.20*s;for(let i=0;i<=n;i++){const u=i/n*2-1,{w,h}=rib(u*.93),x=u*long/2,p:P=[x,at(x,e*w)-.55+h*v*1.25,e*w*(.52+.62*sin(v*1.05*1.75)*.9)+.35+e*.12];if(last&&q()<.80)k.beam(last,p,.055,L.boards,mix3(tar,grey,.3+.5*q()),.30);last=p}}
-  // Stem and stern, and the keelson that shows through the sand.
-  limb(k,[[long/2-.2,at(long/2,0)-.4,.35],[long/2+.55,at(long/2,0)+1.4,.35],[long/2+1.0,at(long/2,0)+3.1,.35]],.21,.13,low?6:9,mix3(tar,silver,.5),.14,L.boards);limb(k,[[-long/2+.1,at(-long/2,0)-.3,.35],[-long/2-.25,at(-long/2,0)+1.9,.35]],.22,.16,low?6:9,mix3(tar,silver,.35),.14,L.boards)
-  for(let i=0;i<5;i++){const x=-5.2+2.5*i;if(q()<.75)k.beam([x-1.05,at(x,0)+.06+.1*q(),.35],[x+1.05,at(x,0)+.10,.35],.30,L.boards,mix3(tar,grey,.5),.20)}
-  for(let i=0;i<4;i++){const x=-6+12*q(),z=-1.6+4*q();k.beam([x,at(x,z)+.05,z],[x+1.4+q(),at(x+1.6,z)+.10+.25*q(),z+.7*(q()-.5)],.20,L.boards,mix3(grey,silver,q()),.045)}
+ // The ribs of a three-master that came ashore in a January nobody remembers. He rides in over her stern and out where the
+ // bow has broken away, with her timbers standing on both sides of him: black where the tide reaches, silver above.
+ ship:({k,q,at,low})=>{
+  const long=31,n=17,side=(u:number)=>5.15+.55*(1-u*u),tall=(u:number)=>3.3+1.5*u*u+.5*noise(u*4.1+9,2),point=(u:number,e:number,v:number):P=>{const x=u*long/2,w=side(u);return [x+.12*sin(v*2.4+u*9),at(x,e*w)-.7+(tall(u)+.7)*v,e*(w+1.55*sin(min(1.25,v)*1.9)*(.75+.25*(1-u*u))-.55*v*v)]}
+  for(let i=0;i<=n;i++){const u=i/n*2-1;for(const e of [-1,1]){if(q()<.10)continue;const stay=.52+.50*q()*(.6+.8*noise(i*.33,e*3+5)),m=low?5:9,c=mix3(tar,silver,.25+.6*q()),pts=Array.from({length:m+1},(_,j)=>point(u,e,j/m*stay));limb(k,pts,.215,.125,low?5:9,c,.20,L.boards)
+    // Every other one is doubled, as they built them, and green with weed at the foot.
+    if(q()<.5)limb(k,pts.slice(0,low?4:7).map(([x,y,z]):P=>[x+.27,y,z]),.19,.12,low?5:8,mix3(tar,grey,q()),.22,L.boards);if(!low)for(let j=0;j<4;j++){const [x,y,z]=point(u,e,.17+.05*j);k.tuft(x-.04+.1*q(),y,z-e*.12,.20+.12*q(),[.050,.075,.018],q()*6,.5)}
+    // Iron bolts that held the planks have wept down the wood.
+    if(!low)for(const v of [.36,.52,.66])if(v<stay){const [x,y,z]=point(u,e,v);k.beam([x,y,z],[x+.02,y,z-e*.34],.045,L.plain,rust)}}}
+  // What is left of her planking lies low along the ribs, and the wale above it on one side.
+  for(const e of [-1,1])for(const v of e<0?[.20,.275,.35,.425,.62]:[.20,.275,.35]){let last:P|undefined;for(let i=0;i<=n*2;i++){const u=i/n-1,[x,y,z]=point(u,e,v),p:P=[x,y,z+e*.20],there=noise(i*.21+v*31,e*5)>(v>.6?.42:.40);if(there&&last)k.beam(last,p,.075,L.boards,mix3(tar,grey,.2+.6*q()),v>.6?.34:.27);last=there?p:undefined}}
+  // Her sternpost still stands. The stem has come down beside the way.
+  limb(k,[[-long/2-.4,at(-long/2,-5.9)-.5,-5.9],[-long/2-.7,at(-long/2,-5.9)+2.2,-6.0],[-long/2-1.2,at(-long/2,-5.9)+4.6,-6.1]],.27,.18,low?6:10,mix3(tar,silver,.5),.16,L.boards);limb(k,[[long/2-3,at(long/2-3,6.9)+.10,6.9],[long/2+.5,at(long/2,7.2)+.35,7.3],[long/2+3.6,at(long/2+3,7.6)+1.15,7.9]],.25,.16,low?6:10,mix3(tar,silver,.6),.18,L.boards)
+  for(let i=0;i<7;i++){const e=q()<.5?-1:1,x=(q()-.5)*long,z=e*(7.6+2.5*q());k.beam([x,at(x,z)+.06,z],[x+1.6+q(),at(x+2,z)+.10+.3*q(),z+.9*(q()-.5)],.24,L.boards,mix3(grey,silver,q()),.06)}
  },
  // A fishing boat on the mud: she leans on her bilge until the water comes back.
  boat:({k,q,at,low})=>{const c=([[.030,.10,.17],[.030,.13,.075],[.30,.045,.028]] as C[])[Math.floor(q()*3)];put(k,0,at(0,0)+.10,0,.05,1,o=>{const n=new Kit();hull(n,7.6,2.7,1.15,.62,c,[.40,.36,.28],[.50,.46,.38],low,{stern:.72,strakes:1});
@@ -52,6 +57,13 @@ const builds:Record<string,(o:Lay)=>void>={
  // A field gate that somebody has left open. It stands along the way and hangs a little.
  gate:({k,q,at,low})=>{const post=(x:number,z:number,h:number)=>{const y=at(x,z);limb(k,[[x,y-.5,z],[x+.03*(q()-.5),y+h,z]],.12,.11,low?6:9,grey,.12,L.boards,true)};post(-1.7,.35,1.55);const y=at(0,.3)+.16,sag=.10;for(const [i,h] of [.08,.32,.56,.82,1.10].entries())k.beam([-1.55,y+h,.33],[1.5,y+h-sag+.012*i,.42],.032,L.boards,mix3(grey,silver,.7),i===4?.10:.085);for(const [x,s] of [[-1.5,0],[1.45,sag]] as const)k.beam([x,y+.0-s,.37],[x,y+1.18-s,.37],.05,L.boards,grey,.09);k.beam([-1.45,y+.10,.40],[1.4,y+1.05-sag,.44],.028,L.boards,grey,.08);if(!low)for(let i=0;i<8;i++)blades(k,-1.6+3.2*q(),at(0,.35)-.03,.35+.2*(q()-.5),.42,[.14,.20,.05],q,7)},
  lantern:({k,q,at,low})=>{lantern(k,0,at(0,.6),.6,1.0+.15*q(),low);if(!low)for(let j=0;j<6;j++)blades(k,.9*(q()-.5),at(0,.6)-.04,.6+.9*(q()-.5),.34,[.12,.16,.04],q,6)},
+ // Six of stone at the edge of the way, who look after travellers and children, each with a red bib that somebody sewed.
+ jizo:({k,q,at,low})=>{const c:C=[.27,.275,.255],n=low?7:13;for(let i=0;i<6;i++){const x=-2.35+i*.94+.05*(q()-.5),z=.55+.05*(q()-.5),y=at(x,z),s=.94+.16*q(),g=mix3(c,[.13,.155,.075],.15+.45*q());k.box(x,y+.10,z,.44,.30,.44,L.stucco,tone(g,.86),.06*(q()-.5));turned(k,x,z,[[.02,y+.24],[.175*s,y+.25],[.19*s,y+.42*s+.1],[.165*s,y+.62*s+.1],[.10*s,y+.74*s+.1],[.07*s,y+.77*s+.1]],n,L.stucco,g);turned(k,x,z,[[.05*s,y+.75*s+.1],[.115*s,y+.80*s+.1],[.135*s,y+.90*s+.1],[.115*s,y+1.00*s+.1],[.05*s,y+1.06*s+.1],[.004,y+1.075*s+.1]],n,L.stucco,tone(g,1.05))
+   const Y=y+.72*s+.1,R=.185*s,m=low?4:8;for(let j=0;j<m;j++){const a=PI*(1+j/m),b=PI*(1+(j+1)/m),p=(e:number,r:number,d:number):P=>[x+r*cos(e),Y-d*(.5+.5*abs(sin(e))),z+r*sin(e)];k.face(p(a,R*.62,-.02),p(b,R*.62,-.02),p(b,R*1.12,.27*s),p(a,R*1.12,.27*s),L.plain,tone(red,.85+.3*q()))}}
+  if(!low)for(let i=0;i<14;i++)blades(k,-2.8+5.6*q(),at(0,.8)-.04,.25+.8*q(),.26,[.11,.15,.04],q,6)},
+ // Peats cut in May and stacked to dry, herringbone at the ends, with a lid of turf.
+ peats:({k,q,at,low})=>{const rows=low?4:7,c:C=[.070,.046,.030];for(let j=0;j<rows;j++){const u=j/rows,w=1.75-.75*u*u,z0=.45+.30*u,z1=1.95-.36*u,y=at(0,1.1)+.10+j*(low?.25:.145),n=low?5:11;for(const [z,e] of [[z0,-1],[z1,1]] as const)for(let i=0;i<n;i++){const x=-w+2*w*(i+.5)/n+.03*(q()-.5);k.box(x,y,z+e*.03*q(),2*w/n*.94,low?.24:.135,.34,L.rubble,tone(mix3(c,[.12,.085,.055],q()*.7),.8+.5*q()),.12*(q()-.5))}for(const e of [-1,1])for(let i=0;i<(low?2:4);i++)k.box(e*w,y,z0+(z1-z0)*(i+.5)/(low?2:4),.32,low?.24:.135,(z1-z0)/(low?2:4)*.95,L.rubble,tone(c,.9+.6*q()),.1*(q()-.5))}
+  const y=at(0,1.1)+.10+rows*(low?.25:.145);k.box(0,y-.05,1.15,2.05,.16,1.15,L.plain,[.055,.060,.026],.02);if(!low)for(let i=0;i<26;i++)blades(k,-1.05+2.1*q(),y+.0,.62+1.06*q(),.20,[.12,.13,.045],q,6)},
  // Two steps of oak over a fence or a wall, and the post one holds on to.
  stile:({k,q,at,low})=>{const y=at(0,.4);k.box(0,y+.36,.35,1.05,.06,.30,L.boards,silver);k.box(0,y+.70,.62,1.05,.06,.28,L.boards,silver);for(const e of [-.40,.40]){k.box(e,y+.14,.35,.10,.46,.22,L.boards,grey);k.box(e,y+.30,.62,.10,.78,.20,L.boards,grey)}limb(k,[[.62,y-.4,.5],[.63,y+1.7,.5]],.075,.06,low?5:8,grey,.1,L.boards,true);void q},
  // Round bales in their nets of straw, two and one.
@@ -65,7 +77,7 @@ const builds:Record<string,(o:Lay)=>void>={
 function torii(k:Kit,way:ReturnType<typeof wayOf>,r:Relief,m:number,no:number,low:boolean){
  const p:[number,number,number]=[0,0,0],q=rand(4100+no*13);way.point(m,0,p);const [cx,cv,t]=p,G=(x:number)=>{const X=cx+x*sin(t),V=cv-x*cos(t);return r.height(X,V)},base=r.height(cx,cv)
  // Local x runs across the way, from his left hand to his right.
- put(k,cx,base,-cv,PI/2-t,1,o=>{
+ put(k,cx,base,-cv,t-PI/2,1,o=>{
   const n=low?8:16,half=5.95+.12*(q()-.5),old=[.10,.55,.30,.80,.05,.42,.68,.22,.5][no%9],paint=mix3(red,mix3([.40,.115,.06],[.36,.26,.19],smooth(.55,1,old)),old*.9),H=6.55+.35*q(),foot=(x:number)=>G(x)-base,shade=(u:number)=>mix3(paint,[.27,.21,.16],max(0,u))
   for(const e of [-1,1]){const y=foot(e*half),pt=(h:number):P=>[e*(half-.028*h),y+h,0];turned(o,e*half,0,[[.62,y-.4],[.62,y+.16],[.50,y+.26]],n,L.stucco,mix3([.36,.345,.305],[.15,.185,.065],.4+.4*q()),.5);limb(o,[pt(.1),pt(.62)],.345,.34,n,ink,.02,L.boards);limb(o,[pt(.6),pt(1.5),pt(3.4),pt(H-y)],.325,.285,n,shade(.25*old),.03,L.boards)
    turned(o,e*(half-.028*H),0,[[.33,H-.30],[.37,H-.24],[.37,H-.06],[.30,H]],n,L.boards,ink,.4)
@@ -83,7 +95,9 @@ function torii(k:Kit,way:ReturnType<typeof wayOf>,r:Relief,m:number,no:number,lo
 export function raiseThings(root:T.Object3D,r:Relief,o:Room,no:number,clear:(x:number,v:number)=>number,clock:T.IUniform<number>,low:boolean){
  const way=wayOf(r),k=new Kit(),q=rand(5200+no*71),p:[number,number,number]=[0,0,0],sights=sightsOf(r.c),seen=(x:number,v:number,w:number)=>sights.every(s=>!hides(s,x,v,w))
  for(const [what,m,off,turn=0,size=1] of o.things??[]){
-  way.point(m,off,p);const [x,v,t]=p,e=off<0?-1:1,ox=sin(t)*e,oz=cos(t)*e,a=Math.atan2(ox,oz)+turn,y=r.height(x,v),c=cos(a),s=sin(a),z=-v
+  // The longer way may bend towards it, and a fence may lie behind it: then it moves away from the ride, or it is not there.
+  const wide=reach[what]??.6,hand=off<0?-1:1;let far=abs(off),ok=what==='ship';for(;!ok&&far<abs(off)+4.5;far+=.35){way.point(m,hand*far,p);const [x,v,t]=p;ok=[-1,0,1].every(i=>[0,1.1].every(j=>{const a=hand*(i*wide*cos(turn)+j*sin(turn)),b=hand*(j*cos(turn)-i*wide*sin(turn)),X=x+a*cos(t)+b*sin(t),V=v+a*sin(t)-b*cos(t);return clear(X,V)>4.95&&seen(X,V,.25)}));if(ok)break}
+  if(!ok)continue;way.point(m,what==='ship'?off:hand*far,p);const [x,v,t]=p,e=off<0?-1:1,ox=sin(t)*e,oz=cos(t)*e,a=Math.atan2(ox,oz)+turn,y=r.height(x,v),c=cos(a),s=sin(a),z=-v
   put(k,x,y,z,a,size,l=>builds[what]({k:l,q,low,land:r.c.land!,at:(X,Z)=>(r.height(x+(X*c+Z*s)*size,-(z+(Z*c-X*s)*size))-y)/size}))
  }
  for(const [i,m] of (o.gates??[]).entries())torii(k,way,r,m,i,low)
@@ -92,6 +106,7 @@ export function raiseThings(root:T.Object3D,r:Relief,o:Room,no:number,clear:(x:n
  if(!k.p.length)return
  const g=k.geometry();g.computeBoundingSphere();const e=new T.Mesh(g,houseMaterial(0));e.name='Things beside the way '+no;e.castShadow=e.receiveShadow=true;e.userData.far=low?130:260;root.add(e)
 }
+const drowned=(r:Relief,x:number,v:number)=>r.level[Math.min(r.h.length-1,Math.max(0,Math.round((-v-r.z0)/2.5)*r.nx+Math.round((x-r.x0)/2.5)))]>r.height(x,v)-.05
 function lineOf_(k:Kit,r:Relief,way:ReturnType<typeof wayOf>,what:string,side:number,off:number,a:number,b:number,clear:(x:number,v:number)=>number,seen:(x:number,v:number,w:number)=>boolean,q:Q,low:boolean,no:number,o:Room){
  const p:[number,number,number]=[0,0,0],at=(m:number,d=0):P|undefined=>{way.point(m,side*(off+d+(what==='rushes'?0:.45*(noise(m*.06,side*3+no)-.5))),p);return clear(p[0],p[1])<4.85||!seen(p[0],p[1],.2)?undefined:[p[0],r.height(p[0],p[1]),-p[1]]}
  if(what==='split'){let was:P|undefined;const gap=2.9;for(let m=a;m<b;m+=gap){const e=at(m);if(e){const t=mix3(grey,silver,q());limb(k,[[e[0],e[1]-.4,e[2]],[e[0]+.05*(q()-.5),e[1]+1.42+.12*q(),e[2]+.05*(q()-.5)]],.105,.09,low?5:8,t,.16,L.boards,true)
@@ -100,6 +115,15 @@ function lineOf_(k:Kit,r:Relief,way:ReturnType<typeof wayOf>,what:string,side:nu
  // Pales of split chestnut on two wires. The sand has come over them in one place and left them in the next.
  else if(what==='sand'){const step=low?.24:.125;let was:P|undefined;for(let m=a,i=0;m<b;m+=step,i++){const e=at(m);if(!e){was=undefined;continue}const deep=.95*smooth(.42,.72,noise(m*.085+no*3,side*5)),h=1.16-deep+.10*(q()-.5),lean=.34*(noise(m*.11,side*2+7)-.5)+.07*(q()-.5),t=side*Math.sin(p[2]),u=side*Math.cos(p[2]);if(h>.12&&q()>.05){const x=e[0],z=e[2],y=e[1],w=.018+.012*q(),dx=Math.cos(p[2]),dz=-Math.sin(p[2]),c=tone(mix3(silver,grey,q()),1.05),T_=(s:number,d:number,H:number):P=>[x+dx*s+(t*(d+lean*H)),y-.12*(H<.1?1:0)+H,z+dz*s+(u*(d+lean*H))];k.face(T_(-w,-.012,0),T_(w,-.012,0),T_(w*.9,-.012,h),T_(-w*.9,-.012,h),L.boards,c,.8+.4*q());if(!low){k.face(T_(w,-.012,0),T_(w,.014,0),T_(w*.9,.014,h),T_(w*.9,-.012,h),L.boards,c,.6);k.face(T_(w,.014,0),T_(-w,.014,0),T_(-w*.9,.014,h),T_(w*.9,.014,h),L.boards,c,.8)}}
    if(i%Math.round(1.9/step)===0){if(h>.3)limb(k,[[e[0]+t*.05,e[1]-.3,e[2]+u*.05],[e[0]+t*(.05+lean*1.3),e[1]+h+.18,e[2]+u*(.05+lean*1.3)]],.052,.045,low?4:7,grey,.12,L.boards,true);if(was&&h>.3)for(const f of [.30,.82])k.beam([was[0],was[1]+f*h,was[2]],[e[0]+t*lean*f*h,e[1]+f*h,e[2]+u*lean*f*h],.010,L.plain,rust);was=e}}}
+ // Living fence of the tropics: green stakes that have taken root and sprouted, three strands of wire, some leaning.
+ else if(what==='live'){let was:P|undefined;const bark:C=[.21,.17,.115],moss:C=[.10,.13,.045];for(let m=a;m<b;m+=1.7+.5*q()){const e=at(m);if(!e){was=undefined;continue}const h=1.35+.45*q(),lx=.20*(q()-.5),lz=.20*(q()-.5);limb(k,[[e[0],e[1]-.4,e[2]],[e[0]+lx*.6,e[1]+h*.55,e[2]+lz*.3],[e[0]+lx,e[1]+h,e[2]+lz]],.065+.045*q(),.055+.03*q(),low?5:8,mix3(bark,moss,q()*.8),.20,L.boards,true)
+   if(!low&&q()<.75)for(let i=0,n=2+Math.floor(3*q());i<n;i++){const t=q()*6.283,w=.35+.45*q(),y=e[1]+h-.06-.25*q(),end:P=[e[0]+lx+w*.55*cos(t),y+w,e[2]+lz+w*.55*sin(t)];k.beam([e[0]+lx,y,e[2]+lz],end,.010,L.plain,[.16,.19,.06]);for(let j=0;j<7;j++){const s=.35+.65*q(),c=q()*6.283,l=.16+.10*q(),o:P=[e[0]+lx+(end[0]-e[0]-lx)*s,y+w*s,e[2]+lz+(end[2]-e[2]-lz)*s],g=mix3([.055,.13,.022],[.13,.21,.035],q());k.tri(o,[o[0]+l*cos(c)-.045*sin(c),o[1]-.03,o[2]+l*sin(c)+.045*cos(c)],[o[0]+l*cos(c)*1.05+.045*sin(c),o[1]-.05,o[2]+l*sin(c)*1.05-.045*cos(c)],L.plain,g)}}
+   if(was)for(const f of [.42,.80,1.16])k.beam([was[0],was[1]+f,was[2]],[e[0]+lx*f*.7,e[1]+f+.02*(q()-.5),e[2]+lz*f*.7],.011,L.plain,rust);was=[e[0],e[1],e[2]]}}
+ // Iron estate rail: flat uprights with a foot to each side, five round bars, the top one a little thicker.
+ else if(what==='iron'){let was:P|undefined,i=0;const dark:C=[.034,.033,.031];for(let m=a;m<b;m+=1.83,i++){const e=at(m);if(!e){was=undefined;continue}const t=side*Math.sin(p[2]),u=side*Math.cos(p[2]);k.beam([e[0],e[1]-.2,e[2]],[e[0]+.02*(q()-.5),e[1]+1.24,e[2]+.02*(q()-.5)],.022,L.plain,dark,.055);if(i%2===0&&!low)k.beam([e[0]+t*.42,e[1]-.05,e[2]+u*.42],[e[0]+t*.02,e[1]+.86,e[2]+u*.02],.014,L.plain,dark);if(was)for(const [j,f] of [.24,.47,.70,.93,1.18].entries()){const c=mix3(dark,rust,.55*smooth(.5,.8,noise(m*.23,j*3.1)));k.beam([was[0],was[1]+f,was[2]],[e[0],e[1]+f+.012*(q()-.5),e[2]],j===4?.030:.021,L.plain,c)}was=e}}
+ // Bamboo tied with black cord: canes stand singly in front of three that lie, as wide apart as a hand can span twice.
+ else if(what==='bamboo'){let was:P|undefined,i=0;const fresh:C=[.40,.36,.16],aged:C=[.42,.345,.215];for(let m=a;m<b;m+=.36,i++){const e=at(m);if(!e){was=undefined;continue}const c=mix3(fresh,aged,q()),post=i%6===0,h=post?1.22:(i%2?1.06:.98)+.03*q(),r_=post?.052:.021;if(post)limb(k,[[e[0],e[1]-.3,e[2]],[e[0],e[1]+h,e[2]]],r_,r_*.97,low?5:8,[.13,.10,.07],.05,L.boards,true);else for(let j=0;j<(low?1:3);j++){const y0=e[1]-.02+h*j/(low?1:3),y1=e[1]+h*(j+1)/(low?1:3);k.beam([e[0],y0,e[2]],[e[0]+.006*(q()-.5),y1-.006,e[2]+.006*(q()-.5)],r_,L.plain,tone(c,.86+.28*q()))}
+   if(post){if(was)for(const f of [.26,.58,.90]){const y=.012*(q()-.5);k.beam([was[0],was[1]+f,was[2]],[e[0],e[1]+f+y,e[2]],.023,L.plain,mix3(fresh,aged,.3+.7*q()))}was=e}else if(!low&&was)for(const f of [.26,.58,.90])k.box(e[0],e[1]+f-.03,e[2],.055,.045,.055,L.plain,ink)}}
  // Old posts with a rope that nobody has tightened.
  else if(what==='posts'){let was:P|undefined;for(let m=a;m<b;m+=3.4+.5*q()){const e=at(m);if(e){const h=1.0+.25*q();limb(k,[[e[0],e[1]-.4,e[2]],[e[0]+.14*(q()-.5),e[1]+h,e[2]+.14*(q()-.5)]],.075,.065,low?5:8,mix3(grey,silver,q()),.14,L.boards,true);const u:P=[e[0],e[1]+h-.14,e[2]];if(was){let l=was;for(let i=1;i<=6;i++){const s=i/6,d:P=[was[0]+(u[0]-was[0])*s,was[1]+(u[1]-was[1])*s-.9*s*(1-s),was[2]+(u[2]-was[2])*s];k.beam(l,d,.026,L.plain,rope);l=d}}was=u}else was=undefined}}
  // Rushes along the edge of the water, in clumps as wide as a door, brown at the tips.

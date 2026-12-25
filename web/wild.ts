@@ -305,7 +305,7 @@ export function woods(r:Relief,keep:readonly Spot[],gardens:readonly {kind:Speci
  // Trees along the crest of a waterfall, growth on its ledges and at its foot.
  const wall=wallOf(r);if(wall)for(let i=0;i<(low?90:210);i++){
   const t=(q()-.5)*150,e=Math.abs(t),k=i%5,[x,v]=wall.at(t,k===0?-9-9*q():k===1?6+6*q():0);if(e<wall.W+(k<2?3:1.5))continue
-  if(k===0){const kind=q()<b.dense.mix[1]*.8?'pine':q()<.5?'olive':'scrub';add(kind,x,v,(c.land==='jungle'?11:9)*(.6+.7*q()),.12,c.land==='alps'&&kind!=='scrub'?'spruce0':undefined)}else if(k===1)add('scrub',x,v,1.1+1.9*q(),.1)
+  if(k===0){const kind=q()<b.dense.mix[1]*.8?'pine':q()<.5?'olive':'scrub';add(kind,x,v,(c.land==='jungle'?11:9)*(.6+.7*q()),.12,c.land==='alps'&&kind!=='scrub'?'spruce0':undefined)}else if(k===1){if(free(x,v,1))add('scrub',x,v,1.1+1.9*q(),.1)}
   else{const h=.12+.8*q(),p=wall.point(t,h);if(p)plan.push({kind:'scrub',x:p[0],y:p[1]-.35,z:p[2],h:.8+1.5*q()*(c.land==='jungle'?1.5:1),w:1.1+1.6*q(),yaw:q()*6.283,tint:.75+.5*q()})}
  }
  if(wall)for(let i=0;i<(low?70:230);i++){
@@ -473,7 +473,7 @@ export function wildLand(sc:T.Scene,c:Course,low:boolean){
  const tiles=groundTiles(root,r,groundMaterial(r,sun,focus,clock,low),low);tiles(c.spawn[0],-c.spawn[1])
  dressFences(root,r,low);stones(root,r,homes.keep,sun,key,rig.sky,clock,low);rockWall(root,r,low);const photo=ranged(c.land)?skyPlate(c,sun):undefined,range=photo&&peaks(root,r,photo,rig,sun,clock,low);root.userData.homes=homes.homes;root.userData.herds=meadows
  const dye=new T.Color(),wave=forest(root as unknown as T.Scene,plan,'wild-'+c.land,false,{name:'Trees',tint:p=>dyeOf(c.land!,p,dye),strand:riverOf(c)!.l.strand}),relics=relicsOf(root,r,low,({jungle:1,autumn:.8,heather:.7,blossom:.6,alps:.45,bluegrass:.45} as Record<string,number>)[c.land!]??.1),plants=ground(sc,r,wood,fields,low)
- lavender(root,r,fields,clock,low);aheadOnly(root);skylights(root,sun,clock,({jungle:2.3,autumn:2.1,bluegrass:2.1,heather:1.6,alps:1.7} as Record<string,number>)[c.land!]??1.5,.66)
+ lavender(root,r,fields,clock,low);aheadOnly(root);skylights(root,sun,clock,({jungle:2.3,autumn:2.1,bluegrass:2.1,heather:1.6,alps:1.7,shore:1.0} as Record<string,number>)[c.land!]??1.5,c.land==='shore'?.44:.66)
  const hoofs:Impression[]=[],blades=b.blade.cover>0?(sunny:T.Vector3)=>standing(sc,r,hoofs,low,sunny,fields.length?tilled(r,fields):undefined):undefined;void map
  let tick=0
  const life=wildLife(root,r,meadows,key,rig.sky,clock,low),flushed=resting(root,r,clock,low,[...homes.keep,...meadows.map(m=>({x:m.x,v:m.v,r:15}))],near.perches),herd=mares(root,r,stud,clock,low);const moment=own?.raise({root,r,way:wayOf(r),sun,key,sky:rig.sky,clock,low});root.userData.moment=moment??herd?.moment;life.roam(V(c.spawn[0],2,-c.spawn[1]));herd?.roam(V(c.spawn[0],2,-c.spawn[1]))
