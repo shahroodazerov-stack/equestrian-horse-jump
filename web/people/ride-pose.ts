@@ -448,6 +448,8 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    if(own)guide.addScaledVector(lateral,.09*side*own.off)
    if(own?.air)guide.lerp(shoulder.clone().add(own.to[1]>0?V(.25,.05,side*.20):V(-.20,-.30,side*.10)),own.air)
    const el=bendJoint(shoulder,grip,build.upper,build.fore+.080,-1,guide,lateral)
+   // On a way that goes from the lap to over the head the elbow points to one place all the time, or it snaps through.
+   if(own?.elbow){guide.copy(shoulder).add(V(own.elbow[0],own.elbow[1],side*own.elbow[2]));el.copy(bendJoint(shoulder,grip,build.upper,build.fore+.080,-1,guide,lateral))}
    hand.position.copy(grip)
    const forearm=grip.clone().sub(el),flat=Math.max(.03,Math.hypot(forearm.x,forearm.z))
    // Forearm, fist and rein are one line: most of it in the forearm, some in the wrist.

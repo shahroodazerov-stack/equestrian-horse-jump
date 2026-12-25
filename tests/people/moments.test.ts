@@ -17,7 +17,8 @@ const hold=(what:string,v:number,lo:number,hi:number)=>{if(!(v>=lo&&v<=hi))wrong
 const run=ridden({rider:'good'}),low=await mare(true),last=run.rec.events.filter(e=>e.type===H.Landing).at(-1)!.tick
 for(const who of who_){
  const still=await stage(true,who,0,true),moving=pair(low,0,0,true,run.course,false,{...lookOf(0),who})
- for(const name of moments){
+ // The cup is in his hands before it begins and after it ends: tests/show/honour-cup.test.ts.
+ for(const name of moments)if(name!=='cup'){
   const rides=/clear|rail|beaten/.test(name),actor=rides?moving:still.actor,step=2/120
   const show=(t:number,on=true)=>{if(rides){moment(actor,name,on?t:-1);poseOf(actor,run,t>lasts[name]+.8?last-90:last+30+Math.round(t*120))}else{if(on)moment(actor,name,t,{to:other,at:other});else moment(actor);still.show({type:99,still:true},t)}actor.root.updateMatrixWorld(true)}
   let other=new Vector3();if(!rides){show(0,false);other=new Vector3(.48,1.71,-.42).applyMatrix4(actor.root.matrixWorld)}

@@ -70,8 +70,8 @@ export function clasp({to,along,t,name,hand=0}:Asked,root:Object3D):{at:Vector3,
 // Where a hand goes that has left its rein. air: metres from its shoulder, forward, up and out. neck: on the side of the neck,
 // along it, up and off the skin, as in ride-pat.ts. thigh: hanging down behind it. held: the hand of somebody else.
 export type Hand={off:number,air:number,to:[number,number,number],neck:number,on:[number,number,number],held:number,flat:number,shut:number,
- // Where two hands have one thing between them: metres of each from the middle of him, and where its thumb points, forward, up and out.
- apart?:number,thumb?:[number,number,number]}
+ // Where two hands have one thing between them: metres of each from the middle of him, and where its thumb and its elbow point, forward, up and out.
+ apart?:number,thumb?:[number,number,number],elbow?:[number,number,number]}
 export type Act={
  up:number                                 // stands in the irons, 0 to 1
  pelvis:number,chest:number,lift:number    // on top of his seat
@@ -198,7 +198,7 @@ const scores:Record<Name,(a:Act,t:number,who:number,asked?:Asked)=>void>={
   a.up=up;a.lift=.055*up;a.pelvis=-.03*up;a.chest=.11*dip-.15*up-.04*over+.03*shake;a.breath=breath;a.shoulders=.010*breath-.010*dip+.032*up
   // First up to the cup, then down to the people behind the lens and along the stand.
   const there=span(u,.10,.30,1.15,.45),out=span(u,1.25,.5,9);a.nod=-.34*sees+.30*there+.05*out;a.raise=-.24*sees+.24*there;a.look=.34*sin(1.5*(u-1.25))*out;a.gaze=.12*sin(1.9*(u-1.1))*out
-  for(const h of a.hands){h.off=h.air=1;h.to=[mix(.27,.30,up)+.15*sin(PI*up)+.045*shake,mix(-.245,.455,up)-.020*dip+.015*over-.050*shake,0];h.apart=ear;h.thumb=[mix(0,-.45,up),mix(1,.25,up),mix(-.45,-1,up)];h.shut=.95}
+  for(const h of a.hands){h.off=h.air=1;h.to=[mix(.27,.30,up)+.15*sin(PI*up)+.045*shake,mix(-.245,.455,up)-.020*dip+.015*over-.050*shake,0];h.apart=ear;h.thumb=[mix(0,-.45,up),mix(1,.25,up),mix(-.45,-1,up)];h.elbow=[-.05,-.30,mix(.13,.42,up)];h.shut=.95}
   for(const n in p){const v=p[n as 'jaw'];if(typeof v==='number'&&n!=='jaw'&&n!=='blow'&&n!=='nod')f[n as 'jaw']=v*up}
   const shout=span(u,.22,.20,1.75,.6);f.jaw=.52*shout+.16*hit(u,2.3,.12,.2);f.browOut=max(f.browOut,.45*shout);f.browIn=max(f.browIn,.20*breath);f.press=.30*breath*(1-shout)
  }
