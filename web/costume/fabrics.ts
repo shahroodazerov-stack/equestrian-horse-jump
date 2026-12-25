@@ -189,7 +189,18 @@ export function stretch(dye:T.Color,mended?:Build){
  // White cloth throws back somewhat more than half of the light. What is brighter loses its folds in the sun.
  const tone=dye.clone().multiplyScalar(Math.min(1,.56/Math.max(.001,dye.r,dye.g,dye.b)))
  const at=mended?new T.Vector3(.018,-mended.thigh+.004,-mended.hip-.042):undefined
- return stuff({key:at?'mended':'',rough:.80,shine:.6,sheen:.25,fibres:.35,sheenRough:.5,sheenTone:pale(tone,.12)},{tone0:{value:tone},...(at?{knee:{value:at}}:{})},'uniform vec3 tone0;vec3 tl;float grip_,relief_,shut_,dots_;'+(at?'uniform vec3 knee;':''),`
+ return stuff({key:at?'mended':'',rough:.80,shine:.6,sheen:.25,fibres:.35,sheenRough:.5,sheenTone:pale(tone,.12)},{tone0:{value:tone},...(at?{knee:{value:at}}:{})},'uniform vec3 tone0;vec3 tl;float grip_,relief_,shut_,dots_;vec2 slope_;'+(at?'uniform vec3 knee;':'')+`
+ // How high the cloth lies in its folds, in metres, and how much light they shut out.
+ float pulled_(vec3 q,out float cut){
+  float leg=abs(q.z)-.093,front_=smoothstep(-.02,.04,q.x),behind_=smoothstep(.03,-.03,q.x),wide_=abs(leg);
+  // Sitting, the cloth is drawn from the fork up to both hips: a fan of soft pulls, the same way on both sides, none over the fly.
+  vec2 fork_=vec2(abs(q.z),q.y+.125);float fan_=atan(fork_.y,fork_.x),out_=length(fork_);
+  float hip_=front_*smoothstep(.028,.075,out_)*smoothstep(.215,.12,out_)*smoothstep(1.42,1.02,fan_)*smoothstep(-.30,.10,fan_),thigh_=exp(-sq_((q.y+.20)/.12))*smoothstep(-.10,-.05,-abs(q.y+.20)+.10),bow_=(.25+.75*behind_)*exp(-sq_((q.y+.425)/.050)),boot_=exp(-sq_((q.y+.505)/.036)),seat_=behind_*exp(-sq_((q.y+.075-.30*wide_)/.040));
+  float turn_=atan(leg,q.x)*.075;
+  float f1=ridge(vec3(fan_*4.6+.6*out_,out_*6.5,3.+sign(q.z)),1.35),f2=ridge(vec3((turn_+.20*q.y)*34.,q.y*7.,11.+sign(q.z)),1.5),f3=ridge(vec3(turn_*13.,(q.y+.12*q.x)*58.,17.+sign(q.z)),1.4),f4=ridge(vec3(turn_*17.,q.y*80.,23.+sign(q.z)),1.4),f5=ridge(vec3(turn_*10.,(q.y-.55*wide_)*40.,29.),1.6);
+  cut=hip_*(1.-f1)*.8+thigh_*(1.-f2)*.34+bow_*(1.-f3)+boot_*(1.-f4)*.7+seat_*(1.-f5)*.8;
+  return .0130*hip_*f1+.0070*thigh_*f2+.0120*bow_*f3+.0070*boot_*f4+.0085*seat_*f5;
+ }`,`
   #define HAIRS(P,K) {vec2 c_=(P)*K,i_=floor(c_),f_=fract(c_)-.5;float h_=hh(vec3(i_,K)),a_=6.2832*fract(h_*7.31),l_=dot(f_,vec2(cos(a_),sin(a_)))+.0,d_=abs(dot(f_,vec2(-sin(a_),cos(a_)))+1.1*l_*l_-.05),w_=max(.00010*K,.7*fwidth(c_.x));coat_=max(coat_,smoothstep(w_,.0,d_)*min(1.,.00016*K/w_)*step(abs(l_),.36)*step(1.-lies_,fract(h_*13.7)));}
   tl=woven(${layer('twill')},at*13.).rgb;vec3 q=body;float side=sign(q.z),leg=abs(q.z)-.093;
   float in_=atan(leg,q.x),px_=max(length(fwidth(at)),1e-5);  // -90 degrees faces the saddle
@@ -205,17 +216,15 @@ export function stretch(dye:T.Color,mended?:Build){
   // The grip is printed in small rounds of silicone.
   vec2 g_=vec2(at.x+at.y,at.x-at.y)*95.;float dots=smoothstep(.32,.20,length(fract(g_)-.5))*exp(-length(fwidth(at))*260.);
   diffuseColor.rgb=tone0*(1.+.22*(tl.b-.5))*(1.-.09*grip_-.13*grip_*dots)*(1.-.30*line_)*(1.-.22*on_*(1.-stitch_))*(.97+.06*nn(q*21.));
-  dots_=dots;relief_=.0004*grip_*dots-.0010*exp(-seam*seam/.00003)+sharp_(px_)*(.0003*stitch_-.0003*on_-.0008*line_)+.0003*grip_;
+  dots_=dots;relief_=.0004*grip_*dots-.0010*exp(-seam*seam/.00003)*smoothstep(.0035,.0012,px_)+sharp_(px_)*(.0003*stitch_-.0003*on_-.0008*line_)+.0003*grip_;
   // Worn all day. The lap breaks where the hip closes, long pulls run from there down the thigh, the hollow
   // of the knee lies in deep rings, and above the boot the cloth is pushed together.
-  float un=nn(q*vec3(17.,9.,17.)),front_=smoothstep(-.02,.04,q.x),behind_=smoothstep(.03,-.03,q.x),wide_=abs(leg);
-  // Sitting, the cloth is drawn from the fork up to both hips: a fan of soft pulls, the same way on both sides, none over the fly.
-  vec2 fork_=vec2(abs(q.z),q.y+.125);float fan_=atan(fork_.y,fork_.x),out_=length(fork_);
-  float hip_=front_*smoothstep(.028,.075,out_)*smoothstep(.215,.12,out_)*smoothstep(1.42,1.02,fan_)*smoothstep(-.30,.10,fan_),thigh_=exp(-sq_((q.y+.20)/.12))*smoothstep(-.10,-.05,-abs(q.y+.20)+.10),bow_=(.25+.75*behind_)*exp(-sq_((q.y+.425)/.050)),boot_=exp(-sq_((q.y+.505)/.036)),seat_=behind_*exp(-sq_((q.y+.075-.30*wide_)/.040));
-  float turn_=in_*.075;
-  float f1=ridge(vec3(fan_*4.6+.6*out_,out_*6.5,3.+sign(q.z)),1.35),f2=ridge(vec3((turn_+.20*q.y)*34.,q.y*7.,11.+sign(q.z)),1.5),f3=ridge(vec3(turn_*13.,(q.y+.12*q.x)*58.,17.+sign(q.z)),1.4),f4=ridge(vec3(turn_*17.,q.y*80.,23.+sign(q.z)),1.4),f5=ridge(vec3(turn_*10.,(q.y-.55*wide_)*40.,29.),1.6);
-  float cut_=hip_*(1.-f1)*.8+thigh_*(1.-f2)*.34+bow_*(1.-f3)+boot_*(1.-f4)*.7+seat_*(1.-f5)*.8;
-  relief_+=.0130*hip_*f1+.0070*thigh_*f2+.0120*bow_*f3+.0070*boot_*f4+.0085*seat_*f5;diffuseColor.rgb*=1.-.36*min(1.,cut_);shut_=min(1.,cut_);
+  float un=nn(q*vec3(17.,9.,17.)),front_=smoothstep(-.02,.04,q.x);
+  // From eight metres such a fold is four pixels wide. The card knows how a height changes only for four pixels together, and
+  // the seat of the breeches frayed into grey dots. So each pixel asks for itself, and where a fold is narrower than three it fades.
+  float cut_,h0_=pulled_(q,cut_),less_;vec3 across_=dFdx(q),upward_=dFdy(q);float gone_=exp(-sq_(max(length(across_),length(upward_))/.011));
+  slope_=gone_>.01?gone_*(vec2(pulled_(q+across_,less_),pulled_(q+upward_,less_))-h0_):vec2(0.);
+  diffuseColor.rgb*=1.-.36*min(1.,cut_);shut_=min(1.,cut_);
   // Whoever has groomed and ridden carries it on the leg: short hairs of the horse, and dust where the thigh meets the flap.
   float lies_=.62*smoothstep(.05,-.10,q.y)*smoothstep(1.9,.2,edge_+1.)+.10,coat_=0.;
   HAIRS(at,58.) HAIRS(at+.31,83.)
@@ -229,7 +238,10 @@ export function stretch(dye:T.Color,mended?:Build){
    float hold_=smoothstep(.0012+p_,.0002,abs(cut_+.0032+.0011*sin(way_*640.)))*min(1.,.0024/p_),rim_=smoothstep(.0014+p_,.0,abs(cut_))*min(1.,.0022/p_);
    diffuseColor.rgb=mix(diffuseColor.rgb,(tone0*1.35+.05)*(1.+.30*(tl.b-.5))*(1.-.10*un),on_);diffuseColor.rgb*=1.-.42*rim_;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.17,.20),.62*hold_*on_);relief_+=.0011*on_-.0009*hold_;grip_*=1.-on_;}}`:''}
  `,'roughnessFactor-=.20*grip_*(.4+.6*dots_);',`
-  normal=relief(normal,-vViewPosition,relief_);normal=bend(normal,-vViewPosition,at,(tl.xy*2.-1.)*.40*exp(-length(fwidth(at))*420.));`,`
+  // Behind the crest of a fold the cloth turns away from the lens. What is still seen there is its edge, and not the light of the other side.
+  vec3 flat_=normal,see_=normalize(vViewPosition);normal=relief(normal,-vViewPosition,relief_,slope_);
+  float away_=dot(normal,see_),least_=min(.16,max(.02,dot(flat_,see_)));if(away_<least_)normal=normalize(normal+see_*(least_-away_)*1.02);
+  normal=bend(normal,-vViewPosition,at,(tl.xy*2.-1.)*.40*exp(-length(fwidth(at))*420.));`,`
   reflectedLight.indirectDiffuse*=1.-.38*shut_;reflectedLight.directDiffuse*=1.-.16*shut_;`)
 }
 export function polished(tone:T.Color,finish:string){
