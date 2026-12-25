@@ -106,7 +106,7 @@ const logs_=(k:Kit,a:P,b:P,r:number,seed:number,skin:C,sawn:C,fine=1)=>{
  const L_=hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]),n=k.far?11:round(50*fine),m=k.far?1:max(4,round(L_/.12*fine)),o=seed*17.3,smooth=(p:number,q:number,x:number)=>{const t=max(0,min(1,(x-p)/(q-p)));return t*t*(3-2*t)}
  // Noise that closes round the trunk.
  const round_n=(u:number,f:number,y:number)=>{const w=smooth(.80,1,u);return noise(u*f+o,y)*(1-w)+noise((u-1)*f+o,y)*w},scale=r/.5
- const bark_=(u:number,z:number):[number,number]=>{const e=round_n(u,21,z*1.25+o),f=round_n(u,47,z*3.1+9+o),off=smooth(.735,.765,round_n(u,6,z*1.1+31+o)),plate=smooth(.34,.60,e*.72+f*.28);return [off>.5?-.030:-.030+.036*plate+.012*f,off>.5?2:plate]}
+ const bark_=(u:number,z:number):[number,number]=>{const e=round_n(u,21,z*1.25+o),f=round_n(u,47,z*3.1+9+o),off=smooth(.80,.83,round_n(u,6,z*1.1+31+o)),plate=smooth(.34,.60,e*.72+f*.28);return [off>.5?-.030:-.030+.036*plate+.012*f,off>.5?2:plate]}
  const oval=(u:number)=>1+.045*sin(u*tau+o)+.028*sin(u*tau*2+o*1.7)+.018*sin(u*tau*3+o*.6),axis=(v:number):P=>[a[0]+(b[0]-a[0])*v,a[1]+(b[1]-a[1])*v,a[2]+(b[2]-a[2])*v]
  const start=k.m.length,bare=(u:number,v:number)=>{const d=min(v,1-v)*L_;return d<.02+.05*round_n(u,9,(v<.5?3:17)+o)}
  form(k,n,m,(u,v)=>{const c=axis(v),w=u*tau,R=r*oval(u)+(bare(u,v)?-.034:bark_(u,v*L_)[0])*scale;return [c[0]+R*cos(w),c[1]+R*sin(w),c[2]]},L.boards,(u,v)=>{
@@ -122,9 +122,12 @@ const logs_=(k:Kit,a:P,b:P,r:number,seed:number,skin:C,sawn:C,fine=1)=>{
   for(let i=from,j=first;i<k.m.length;i+=3,j+=3){k.m[i]=k.p[j]-c[0];k.m[i+1]=k.p[j+1]-c[1]}
   if(k.far)continue
   // Checks run from the heart outwards, widest in the middle.
-  for(let i=0,g=3+floor_(3*chance(seed,e+3));i<g;i++){const w=(i+.7*chance(seed,i+9+e*20))/g*tau,l=r*(.45+.48*chance(seed,i+31+e*7)),h=(.006+.012*chance(seed,i+41))*scale,z=c[2]+s_*.016,d=(t:number,x:number):P=>[c[0]+t*cos(w+.10*sin(t*9))-x*sin(w),c[1]+t*sin(w+.10*sin(t*9))+x*cos(w),z],q:P[]=[d(.02,0),d(l*.45,-h),d(l,0),d(l*.45,h)];if(s_>0){k.tri(q[0],q[1],q[2],L.plain,crackle);k.tri(q[0],q[2],q[3],L.plain,crackle)}else{k.tri(q[0],q[2],q[1],L.plain,crackle);k.tri(q[0],q[3],q[2],L.plain,crackle)}}
+  for(let i=0,g=2+floor_(3*chance(seed,e+3));i<g;i++){const w=(chance(seed,e+51)+(i+.75*chance(seed,i+9+e*20))/g)*tau,from=i?r*(.06+.34*chance(seed,i+15+e*5)):.01,to=from+(r*.93-from)*(i?.22+.45*chance(seed,i+31+e*7):.70+.28*chance(seed,e+31)),h=(i?.0022:.0048)*(1+chance(seed,i+41))*scale,z=c[2]+s_*.016,crook=(t:number)=>w+.16*sin(t*11+i*2+o),d=(t:number,x:number):P=>{const y=crook(t);return [c[0]+t*cos(y)-x*sin(y),c[1]+t*sin(y)+x*cos(y),z]},m=4
+   for(let j=0;j<m;j++){const u=(j:number)=>from+(to-from)*j/m,v=(j:number)=>h*sin(PI*min(1,(j/m)*.75+.12))*(j===m?0:1),q:[P,P,P,P]=[d(u(j),-v(j)),d(u(j+1),-v(j+1)),d(u(j+1),v(j+1)),d(u(j),v(j))];if(s_>0){k.tri(q[0],q[1],q[2],L.plain,crackle);k.tri(q[0],q[2],q[3],L.plain,crackle)}else{k.tri(q[0],q[2],q[1],L.plain,crackle);k.tri(q[0],q[3],q[2],L.plain,crackle)}}}
  }
 }
+// Lighter or darker, and with age a little greyer.
+const tint=(c:C,g:number,age:number):C=>{const m=(c[0]+c[1]+c[2])/3;return [(c[0]+(m-c[0])*age)*g,(c[1]+(m-c[1])*age)*g,(c[2]+(m-c[2])*age)*g]}
 const floor_=Math.floor,crackle:C=[.028,.019,.012]
 // A pole with its bark taken off: it tapers, bends a little, carries knots where the boughs were, and has split along its length.
 const peeled=(k:Kit,a:P,b:P,r:number,seed:number,t:C)=>{
@@ -339,7 +342,7 @@ export const skeps=(t:C=[.64,.475,.205]):Wing=>s=>{
 }
 // Oak trunks piled three high. The fresh cuts look at the rider like a row of moons.
 export const trunks=(skin:C=bark,sawn:C=[.64,.475,.265],r=.50):Wing=>s=>{
- s.put(.34,0,0,k=>{for(let j=0;j<3;j++)for(let i=0;i<3-j;i++){const e=r*(.90+.12*s.q()),z=.98+.22*(s.q()-.5),push=.10*(s.q()-.5);logs_(k,[r+i*2*r+j*r,r*.94+j*r*1.70,-z+push],[r+i*2*r+j*r+.03*(s.q()-.5),r*.94+j*r*1.70,z+push],e,i*3+j*7+(s.side>0?1:5),[skin[0]*(.85+.35*s.q()),skin[1]*(.85+.3*s.q()),skin[2]*(.85+.3*s.q())],[sawn[0]*(.86+.2*s.q()),sawn[1]*(.80+.2*s.q()),sawn[2]*(.74+.22*s.q())])}
+ s.put(.34,0,0,k=>{for(let j=0;j<3;j++)for(let i=0;i<3-j;i++){const e=r*(.90+.12*s.q()),z=.98+.22*(s.q()-.5),push=.10*(s.q()-.5);logs_(k,[r+i*2*r+j*r,r*.94+j*r*1.70,-z+push],[r+i*2*r+j*r+.03*(s.q()-.5),r*.94+j*r*1.70,z+push],e,i*3+j*7+(s.side>0?1:5),tint(skin,.80+.40*s.q(),.06*s.q()),tint(sawn,.80+.24*s.q(),.10*s.q()))}
   for(const x of [-.12,6*r+.12])for(const z of [-.55,.55])peeled(k,[x,-.4,z],[x*1.0+(x<0?-.05:.05),1.42,z],.085,x*3+z*7+9,fresh)
   // What the saw and the loading left lying: slabs of bark and chips in the grass.
   if(!s.low)for(let i=0;i<16;i++){const x=-.2+3.6*s.q(),z=1.15+.75*s.q()*s.q(),a=s.q()*PI,l=.10+.22*s.q(),w=.03+.06*s.q(),y=.035+.03*s.q(),c=cos(a),d=sin(a),q=(u:number,v:number,h:number):P=>[x+u*l*c-v*w*d,y+h,z+u*l*d+v*w*c],t:C=i%3?[skin[0]*.9,skin[1]*.85,skin[2]*.8]:[sawn[0]*.8,sawn[1]*.75,sawn[2]*.7];k.face(q(-1,1,0),q(1,1,.02*s.q()),q(1,-1,.03*s.q()),q(-1,-1,0),L.boards,t)}
