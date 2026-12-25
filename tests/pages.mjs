@@ -139,6 +139,20 @@ async function apart(p,name){
  }
  await p.setViewportSize(was);await p.waitForTimeout(260)
 }
+// The words of the commentators and a note to the rider at the same time, in small windows.
+async function heard(p){
+ const was=p.viewportSize()
+ for(const [width,height] of [[640,360],[800,450],[896,504],[1280,720]]){
+  await p.setViewportSize({width,height});await p.waitForTimeout(120)
+  assert.ok(await p.evaluate(()=>{
+   const note=document.getElementById('note'),spoken=document.getElementById('spoken'),kept=[note.innerHTML,spoken.innerHTML,spoken.hidden]
+   note.innerHTML='<kbd>W</kbd> Come round again';spoken.hidden=false;spoken.innerHTML='<b>Isolde Farrant</b><p>Just come straight back round, leg on.</p>'
+   const a=note.getBoundingClientRect(),b=spoken.getBoundingClientRect();[note.innerHTML,spoken.innerHTML,spoken.hidden]=kept
+   return a.height&&b.height&&(b.top>=a.bottom||b.bottom<=a.top||b.left>=a.right||b.right<=a.left)
+  }),`The note lies on the words at ${width} by ${height}`)
+ }
+ await p.setViewportSize(was);await p.waitForTimeout(120)
+}
 async function reach(p,name,again=2){
  // What is folded away counts as well.
  await p.evaluate(()=>document.querySelectorAll('#ui details').forEach(d=>d.open=true))
@@ -474,7 +488,7 @@ try{
     assert.equal(await at(p),'first-night');await p.keyboard.press('Enter');await p.waitForSelector('.before');await there(p);assert.match(await p.locator('.before header').innerText(),/^Paris\s+First night, 1\.20 m\s/i)
     await p.keyboard.press('Escape');for(let i=0;i<3&&!await p.locator('.home').count();i++)await p.keyboard.press('Escape')
     assert.match(await p.locator('[data-act=first-night]').getAttribute('data-fact'),/^Paris/);await act(p,'first-night');await act(p,'before-ride');await p.waitForFunction(()=>document.querySelector('#hud:not(.coming)'))
-    await p.keyboard.press('Escape');assert.match(await helps(),/Your own/);assert.match(await p.locator('[data-act=line]').innerText(),/Steer it yourself/)
+    await heard(p);await p.keyboard.press('Escape');assert.match(await helps(),/Your own/);assert.match(await p.locator('[data-act=line]').innerText(),/Steer it yourself/)
     // Whoever gives up is taken home as well: the way at night, and out of it the morning with the next lesson.
     await act(p,'retire');await act(p,'retired');await p.waitForSelector('.after');const home=p.locator('.after [data-act=night-home]');assert.match(await home.innerText(),/^Take \w+ home$/i);assert.equal(await at(p),'start');await home.click()
     for(let i=0;i<40&&!await p.locator('.morning').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(250)}
