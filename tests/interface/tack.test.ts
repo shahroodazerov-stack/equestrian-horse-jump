@@ -11,6 +11,8 @@ import {packAssists,presets} from '../../content/ride-events'
 assert.equal('tack' in checked(fresh()),false)
 const sharp:Tack={bit:1,leathers:-1,spurs:2,studs:0},disk=(tack:unknown)=>({...fresh(),tack}) as Disk
 assert.deepEqual(checked(JSON.parse(JSON.stringify(disk({4:sharp})))).tack,{4:sharp})
+// A horse of a career has his own, beside the one of the same number in the barn.
+assert.deepEqual(checked(disk({1:sharp,'2041-1':plainTack})).tack,{1:sharp,'2041-1':plainTack})
 // What cannot be true is left out, and the rest of the save stays.
 assert.deepEqual(checked(disk({4:sharp,5:{...sharp,spurs:9},he:sharp,6:null})).tack,{4:sharp})
 for(const bad of ['bit',7,null,[],{1:{bit:1}}])assert.equal(checked(disk(bad)).tack,undefined)

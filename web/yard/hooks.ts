@@ -10,6 +10,8 @@ export const hooks:{
  week?:(y:Yard,season:number,away:readonly number[])=>void     // the week is over, before the next one begins
  night?:(y:Yard)=>void                                         // a day of a show is over and there is another one
  barred?:(y:Yard,h:Kept,season:number)=>string                 // why a horse has to stay at home, as a sentence
+ // A horse whose shows are over goes to the field, before the career lets it go.
+ field?:(y:Yard,h:Kept,season:number)=>void
  // The best young horse in the field that somebody might ask for, and its sale.
  sought?:(c:Asks)=>{id:number,name:string,n:number}|undefined
  sold?:(c:Asks,id:number,price:number)=>boolean

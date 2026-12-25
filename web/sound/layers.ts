@@ -137,7 +137,7 @@ export function layers(h:Hit,takes:Takes):Layer[]{
 // it is the more takes, and behind a big one the mass of a stadium.
 export function chorus(x:Answer,takes:Takes):Layer[]{
  // Hands and voices of their own length, see burst() in ovation.ts.
- if(x.kind==='cheer')return []
+ if(x.kind==='cheer'||x.kind==='stir')return []
  const at=x.tick*8,groan=x.kind==='groan',r=(k:number)=>(Math.imul(x.tick+k*37,2654435761)>>>0)%1000/1000
  const level=-22+18*Math.log10(x.size)+(groan?ratio(.4+.6*x.force):-3+ratio(.55+.45*x.force))-(x.again?7:0),cut=5400-1500*x.size
  // An ooh comes from behind the whole ring at once, low, under everything else.

@@ -7,9 +7,10 @@ import {atHome} from '../../content/home'
 import {riverOf,landOf} from '../../content/country'
 import {biomes} from '../wild-lands'
 import type {Weather} from '../light/conditions'
+import type {Around} from './world'
 import {mix} from './takes'
 import {placeOf,smooth} from './place'
-export type Bed='stream'|'falls'|'surf'|'leaves'|'cicadas'|'insects'|'summer'|'rain'|'drum'
+export type Bed='stream'|'falls'|'surf'|'leaves'|'cicadas'|'insects'|'summer'|'rain'|'drum'|Around
 export type Bird='meadowlark'|'thrush'|'curlew'|'gull'|'skylark'|'oystercatcher'|'blackbird'|'robin'|'warbler'|'cuckoo'|'tinamou'|'piha'|'toucan'|'hoopoe'|'finch'|'cardinal'|'quail'|'dove'|'sparrow'|'swallow'|'pigeon'|'rook'
 export type Layer={bed:Bed,db:number,pan:number}
 // `every` is the time between two of them, and `near` and `far` how loud one is, at the
