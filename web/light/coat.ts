@@ -28,9 +28,12 @@ export const hair={
  // Straight on, and what is added where the eye skims along the coat: shares of the light that comes in.
  // Set so that a dark bay at speed lies where the brown horses in our photographs of shows begin, at a median
  // of 51 of 255 on shoulder and croup, and the brightest tenth above 110.
- straight:.142,skim:.37,
+ straight:.150,skim:.37,
  // Of both: the share on what faces the ground, and on what faces the roof.
- under:{straight:.54,skim:.15},over:{straight:1.14,skim:1.30},
+ under:{straight:.54,skim:.15},over:{straight:1.02,skim:1.12},
+ // Under lamps, set by contact.ts for each place: how much of what a lamp throws straight at him comes back in the same way. A
+ // hall or a ring at night has dozens of them in banks, each a little further round. The sun is one, and hide.ts has it.
+ lamps:{value:0},share:.5,
  // 0 takes it all away, for the picture tools: before and after in one page.
  much:{value:1}
 }
@@ -41,14 +44,14 @@ export function offTheHair(m:T.Material){
  if(!/^hide-/.test(id)||id.includes('-hair'))return
  done.add(m);m.customProgramCacheKey=()=>key.call(m)+'-hair'
  m.onBeforeCompile=(shader,r)=>{
-  compile.call(m,shader,r);shader.uniforms.hairMuch=hair.much
-  shader.fragmentShader='uniform float hairMuch;\n'+shader.fragmentShader.replace('vec3 totalDiffuse =',`{
+  compile.call(m,shader,r);shader.uniforms.hairMuch=hair.much;shader.uniforms.hairLamps=hair.lamps
+  shader.fragmentShader='uniform float hairMuch,hairLamps;\n'+shader.fragmentShader.replace('vec3 totalDiffuse =',`{
    float most_=max(.004,max(hideDye.r,max(hideDye.g,hideDye.b))),flat_=1.-saturate(dot(normal,normalize(vViewPosition)));
    // Black is hair without a colour of its own: legs, tail and points stay black.
    float ink_=smoothstep(.62,.30,1.-min(hideDye.r,min(hideDye.g,hideDye.b))/most_)*(1.-hideWhite),dyed_=dot(hideDye,vec3(.3,.6,.1));
    float back_=furry*hideAO*(1.-hideDock)*(1.-.8*hideVelvet)*(1.-.5*hideWhite)*(1.-dyed_)*(1.-dyed_)*mix(.22,1.,smoothstep(.45,1.0,restAt.y))*(1.-.7*ink_)*clamp(1.+.45*hideGlint+.75*hideLock+.80*hideForm,.24,2.0);
    vec3 tone_=hideDye/most_;
-   float lay_=smoothstep(-.45,.85,dot(normal,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz)));
+   vec3 up_=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);float high_=dot(normal,up_),lay_=smoothstep(-.45,.85,high_);
    // What lights him from all sides was made half as strong again in bounce.ts, for the way from hair to hair. This light goes no such way.
    #ifdef PLACE_
     vec3 all_=irradiance*(RECIPROCAL_PI/PLACE_);float even_=evenSky;
@@ -57,6 +60,14 @@ export function offTheHair(m:T.Material){
    #endif
    // The sky is blue, and the tone of the picture deepens every colour: as it comes, a bay under a clear sky was lilac.
    vec3 come_=mix(all_,radiance,.7);come_=mix(come_,vec3(1.02,1.,.97)*dot(come_,vec3(.3,.6,.1)),.65);
+   // Under lamps nobody tells him how bright the ring is: the picture of the surroundings knows only sky and stands. Three
+   // tenths of what the lamps throw on the sand come back from below. A lamp with a colour below nought is no
+   // lamp, it carries the places of the two spots of Paris (web/sun-shadow.ts).
+   #if !defined(PLACE_)&&NUM_DIR_LIGHTS>0
+    vec3 ring_=vec3(0.);for(int i=0;i<NUM_DIR_LIGHTS;i++){vec3 lamp_=directionalLights[i].color;if(min(lamp_.r,min(lamp_.g,lamp_.b))>=0.)ring_+=lamp_*max(0.,dot(directionalLights[i].direction,up_));}
+    come_+=ring_*(.30*RECIPROCAL_PI)*(.5-.5*high_);
+   #endif
+   if(hairLamps>0.)come_+=min(hairLamps*${hair.share.toFixed(2)}*reflectedLight.directDiffuse/max(material.diffuseColor,vec3(.004)),vec3(2.));
    reflectedLight.indirectSpecular+=hairMuch*back_*come_*(${hair.straight.toFixed(3)}*mix(${of(hair.under.straight,hair.over.straight)},lay_)*tone_+${hair.skim.toFixed(3)}*mix(${of(hair.under.skim,hair.over.skim)},lay_)*flat_*flat_*sqrt(flat_)*mix(vec3(1.),sqrt(tone_),mix(.80,.90,even_)));
   }
   vec3 totalDiffuse =`)
