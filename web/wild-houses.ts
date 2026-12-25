@@ -66,7 +66,9 @@ export class Kit{
   if(r>.16&&r<.7&&flat!==-1){for(let i=0;i<3;i++){const a=seed*2.3+i*2.1,e=r*.42;this.tuft(x+e*Math.cos(a),y+e*.7*Math.sin(a*1.7),z+e*Math.sin(a),r*(.58+.16*Math.sin(seed+i*2)),t,seed+i*3.7,-1)}return}
   const g=new T.IcosahedronGeometry(1,1),p=g.getAttribute('position'),v:P[]=[]
   for(let i=0;i<p.count;i++){const a=p.getX(i),b=p.getY(i),c=p.getZ(i),k=r*(.62+.7*noise(a*2.6+seed,b*2.6+c*1.7+seed));v.push([x+a*k,y+b*k*Math.abs(flat),z+c*k])}
-  for(let i=0;i<v.length;i+=3)this.tri(v[i],v[i+1],v[i+2],L.bloom,t,[v[i][0]*2+v[i][2],v[i][1]*2],[v[i+1][0]*2+v[i+1][2],v[i+1][1]*2],[v[i+2][0]*2+v[i+2][2],v[i+2][1]*2]);g.dispose()
+  for(let i=0;i<v.length;i+=3)this.tri(v[i],v[i+1],v[i+2],L.bloom,t,[v[i][0]*2+v[i][2],v[i][1]*2],[v[i+1][0]*2+v[i+1][2],v[i+1][1]*2],[v[i+2][0]*2+v[i+2][2],v[i+2][1]*2])
+  // It takes its light as one round thing and not as a cut stone.
+  for(let i=0;i<v.length;i++){const a=v[i][0]-x,b=v[i][1]-y,c=v[i][2]-z,q=Math.hypot(a,b,c)||1,o=(this.n.length/3-v.length+i)*3;this.n[o]=a/q;this.n[o+1]=b/q;this.n[o+2]=c/q}g.dispose()
  }
  geometry(){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(this.n,3));g.setAttribute('matter',new T.Float32BufferAttribute(this.m,3));g.setAttribute('color',new T.Float32BufferAttribute(this.c,3));return g}
 }
@@ -313,11 +315,20 @@ export function houseMaterial(warm:number){
     vec2 g=abs(fract(u*vec2(4.,6.))-.5);float bar=max(smoothstep(.44,.47,g.x),smoothstep(.45,.475,g.y));bar=max(bar,step(.47,abs(u.x-.5)));bar=max(bar,step(u.y,.26)*.9);
     diffuseColor.rgb=mix(tint*(.92+.14*noise(u*17.)),vec3(.075,.045,.026),bar);glow_=(1.-bar)*${(warm*.8).toFixed(2)}*.45;
    }else if(l==14){
-    // Leaves and petals: small cells with gaps between, darker within.
-    vec3 c3=at3*vec3(21.,24.,21.)+own*7.;vec2 g=vec2(c3.x+c3.z*.7,c3.y+c3.z*.45);g+=.8*vec2(noise(g*.9),noise(g*.9+5.));vec2 id=floor(g),fr=fract(g)-.5;float r1=h2(id),r2=h2(id+31.),leafy=length(fr*vec2(1.,.75+.6*r1)+.22*(vec2(r1,r2)-.5));
-    if(leafy>.46+.10*r2&&d<45.)discard;bool plant=tint.g>tint.r*1.2;vec3 green=vec3(.060,.125,.028)*(.55+.9*r1);
-    vec3 petal=tint*(.72+.62*r2);petal=mix(petal,petal*1.35,smoothstep(.22,.0,leafy));diffuseColor.rgb=plant?tint*(.55+1.15*r1):mix(green,petal,step(.40,r2));diffuseColor.rgb*=.55+.75*smoothstep(.5,.05,leafy);
-    bump_=vec3(fr*1.3,1.);crev_=.45+.55*smoothstep(.45,.1,leafy);
+    // Leaves and flowers one over the other: each has a place, a turn and a size of its own, and the upper one hides the lower.
+    // Red and pink ones are roses, wound from the heart outward; the others have five petals and an eye.
+    vec3 w_=abs(cross(dFdx(at3),dFdy(at3)));vec2 q=(w_.y>max(w_.x,w_.z)?at3.xz:w_.x>w_.z?at3.zy:at3.xy)*19.+own*7.,c_=floor(q);bool plant=tint.g>tint.r*1.15,rose_=!plant&&tint.r>1.45*max(tint.g,tint.b);
+    float best=-1.,who=0.,e_=0.,ring_=0.,side_=0.;vec2 lean_=vec2(0.);bool bloom_=false;
+    for(int i=0;i<9;i++){
+     vec2 id=c_+vec2(float(i%3),float(i/3))-1.;float r1=h2(id),r2=h2(id+31.),r3=fract(r1*57.31+r2*13.17),a=6.2832*r3;vec2 o=q-id-.5-.62*(vec2(r1,r2)-.5);bool f_=!plant&&r2>.40;float rank=r3+(f_?1.2:0.);if(rank<best)continue;
+     if(f_){float R=(rose_?.60:.52)+.22*r1,b_=atan(o.y,o.x)+a,e=length(o)/R;if(e>.80+.20*(rose_?abs(cos(b_*2.5)):pow(abs(cos(b_*2.5)),.7)))continue;best=rank;who=r1;e_=e;bloom_=true;ring_=rose_?fract(e*2.7+b_/6.2832):abs(cos(b_*2.5));side_=b_;lean_=o/R*.85+.5*(vec2(r1,r3)-.5);}
+     else{vec2 t_=vec2(cos(a),sin(a)),p_=vec2(dot(o,t_),dot(o,vec2(-t_.y,t_.x)));float x_=p_.x/(.80+.25*r1),v_=.40*(1.-x_*x_)*(1.-.40*x_);if(abs(x_)>1.||abs(p_.y)>v_)continue;best=rank;who=r1;bloom_=false;e_=abs(p_.y)/max(v_,.01);side_=x_;ring_=r3;lean_=1.1*(vec2(r1,r2)-.5)+.45*sign(p_.y)*vec2(-t_.y,t_.x);}
+    }
+    float edge_=abs(dot(normalize(vNormal),normalize(vViewPosition))),far_=smoothstep(12.,38.,d);if(best<0.&&edge_<.62&&d<45.)discard;
+    vec3 green=plant?tint*(.62+.86*who):vec3(.046,.094,.022)*(.55+.95*who),mean_=plant?tint:mix(vec3(.040,.080,.020),tint*.92,.62);
+    if(best<0.){diffuseColor.rgb=mix(plant?tint*.16:vec3(.008,.014,.004),mean_,far_);crev_=.35;}
+    else if(bloom_){vec3 petal=tint*(.62+.50*who);if(rose_)petal*=mix(.34,1.08,smoothstep(.0,.85,ring_))*mix(.66,1.05,e_);else{petal*=mix(.80,1.12,ring_)*mix(.82,1.06,e_);petal=mix(vec3(.46,.31,.035),petal,smoothstep(.17,.25,e_));}diffuseColor.rgb=mix(petal,mean_,far_*.8);bump_=vec3(lean_*(1.-far_)+(rose_?(ring_-.5)*.5*lean_:vec2(0.)),1.);crev_=mix(.72+.28*e_,1.,far_);gloss_=.62;}
+    else{diffuseColor.rgb=mix(green*mix(1.28,.86,smoothstep(.0,.16,e_))*(.80+.32*e_)*mix(vec3(1.),vec3(1.30,1.12,.70),step(.80,ring_)),mean_,far_*.8);bump_=vec3(lean_*(1.-far_),1.);crev_=mix(.50+.5*min(1.,best),.9,far_);gloss_=.60;}
    }else if(l==16){
     // A clipped hedge: a felt of shoots, dark between them, lighter where this year's have grown past the cut. The
     // leaves lie on the face itself, so the picture is laid along the two directions the face runs in. It is laid

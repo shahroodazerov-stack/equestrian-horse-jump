@@ -419,7 +419,8 @@ export const archOver=(leaf:C=[.070,.125,.026],blooms:readonly C[]=[[.70,.68,.62
   const skin=(u:number,j:number):[P,P]=>{const p=e(u),w=u*PI,v=j/m*tau,h=u*14,f=(.335+.10*(noise(h*1.3,v>PI?5:9)-.5)+.075*(noise(h*2.9+3*cos(v),7+3*sin(v))-.5)),o:P=[-cos(w)*cos(v),sin(w)*cos(v),sin(v)*1.12];return [[p[0]+o[0]*f,p[1]+o[1]*f,o[2]*f],o]}
   for(let i=0;i<n;i++)for(let j=0;j<m;j++)k.face(skin(i/n,j+1)[0],skin(i/n,j)[0],skin((i+1)/n,j)[0],skin((i+1)/n,j+1)[0],L.hedge,leaf,.62);soft(k,from,.1)
   if(!k.far)shoots(k,s.low?420:2100,(_,q)=>skin(q(0),q(1)*m),leaf,3)
-  for(let i=0;i<n_(s,64,30);i++){const p=e((i+.5)/n_(s,64,30)),w=s.q()*tau,c=blooms[Math.floor(i/n_(s,64,30)*9)%blooms.length],r=.38;k.tuft(p[0]*(1+.03*cos(w)),p[1]+r*sin(w)*.7,(i%4?1:-1)*(.30+.12*s.q()),.155,c,i*1.7,1)}
+  // The flowers sit on the leaves in threes, one open and two smaller beside it, all the way round.
+  const heads=n_(s,111,30),bunches=Math.ceil(heads/3);for(let i=0;i<heads;i++){const g=Math.floor(i/3),o=i%3,u=(g+.5+.5*(s.q()-.5))/bunches+(o===1?.010:o===2?-.008:0),[p]=skin(max(.005,min(.995,u)),((g*2.4+(o-1)*.42)/tau*m+m*4)%m);k.tuft(p[0],p[1],p[2],[.150,.105,.080][o]*(.82+.36*s.q()),blooms[Math.floor(u*9)%blooms.length],i*1.7,.85)}
   round_(k,0,y0+b+.62,0,.26,.26,.26,L.plain,[.56,.40,.11],14,9);k.box(0,y0+b+.32,0,.14,.3,.14,L.plain,[.56,.40,.11])
  })
  s.put(.52,0,0,k=>{k.box(0,1.3,.42,.12,3.0,.12,L.boards,timber);k.box(0,1.3,-.42,.12,3.0,.12,L.boards,timber);for(let i=0;i<6;i++)k.box(0,.3+i*.46,0,.07,.07,.84,L.boards,timber);k.tuft(0,2.5,0,.42,leaf,3);for(let i=0;i<8;i++)k.tuft(.12*(s.q()-.5),.3+i*.30,.5*(s.q()-.5),.24,i%3?leaf:blooms[i%2],i*2.3)})
