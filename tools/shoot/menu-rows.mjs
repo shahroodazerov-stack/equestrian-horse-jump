@@ -23,5 +23,7 @@ const kinds=[
 // steps of a brownstone, with the towers on the left of him and the bridge on the right.
 const own={5:{track:0,rider:'good:7',look:0,fence:4,off:-.02,back:7,fov:38,up:.75,foot:.16},21:{track:0,off:.02,back:7,up:1.5}}
 export const rows=kinds.map((kind,i)=>({name:String(i),site:at(i),mount:i%3,look:25,...own[i]??kind}))
+// The first look into the hall of Paris, before anybody has come in: web/interface/taken.ts.
+rows.push({name:'gate-5',site:5,track:0,rider:'good:7',look:0,fence:4,off:-.6,back:16,fov:44,up:2.3,foot:.2,bare:true})
 // Tries: TRY='[{"site":5,"way":-90}]' SHEET=1 node tools/shoot/menu.mjs OUT t0
 if(process.env.TRY)for(const [i,t] of JSON.parse(process.env.TRY).entries())rows.push({look:25,mount:i%3,...t,name:'t'+i,site:at(t.site??0)})
