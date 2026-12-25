@@ -180,7 +180,8 @@ export class Run{
   if(!this.back){if(!(cmd[5]&1)&&cmd[1]<.05&&!cmd[8]&&!cmd[9])return;this.back=s[0]}
   // He needs the room in front of the fence that he stands at. Where his own is another one, this one
   // may have stopped him from either side.
-  const at=this.course.g[this.stood],ahead=(at.p[0]-s[1])*at.d[0]+(at.p[1]-s[2])*at.d[1],far=this.stood===this.fence?ahead:Math.abs(ahead)
+  // If he ran past it before he stopped, he is behind it already, and steps back would take him into its wing.
+  const at=this.course.g[this.stood],ahead=(at.p[0]-s[1])*at.d[0]+(at.p[1]-s[2])*at.d[1],far=this.stood!==this.fence?Math.abs(ahead):ahead<0?roomToTurn:ahead
   if(far<roomToTurn&&s[0]-this.back<480){cmd[1]=cmd[2]=cmd[8]=cmd[9]=0;cmd[5]=cmd[5]&~1|64;return}
   const field=this.course.mode===2?this.course.g:undefined
   this.back=-1;cmd[5]|=1;this.round=this.stood===this.fence?roundAgain([s[1],s[2]],g,field,false,undefined,undefined,8,false,field?undefined:this.course.g):wheelAway([s[1],s[2]],s[3],at,g,field,this.course.g);this.j=0
