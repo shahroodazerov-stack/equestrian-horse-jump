@@ -49,7 +49,7 @@ onRide({begin(run){
 // After the first night: what the horse did, and where one learns it.
 // And before it goes on: what a jump-off is, for whoever has never seen one.
 const ridden=()=>app.disk.rides[0]&&turnsOf(app.disk.rides[0])||0
-export const nightWords=()=>!isFirstNight(app.course)?'':app.outcome?.waiting?tr`The jump-off: whoever had no rail down rides again over a shorter course. The quickest one wins.`:ridden()?tr`You rode ${counted(ridden(),'turn')} yourself.`:tr`${entryName(app.course,app.horse)} took the turns. Steer into the next one, and it is yours.`
+export const nightWords=()=>!isFirstNight(app.course)?'':app.outcome?.waiting?tr`The jump-off: whoever had no rail down rides again over a shorter course. The quickest one wins.`:ridden()?tr`You rode ${counted(ridden(),'turn')} yourself.`:tr`${entryName(app.course,app.horse)} took the turns. Steer into the next one yourself.`
 // For the report, once for each new course: how many are still missing.
 export function lineWords(clear:boolean):string{
  if(!clear||!atShow(app.course)||!app.cfg.cues||app.cfg.help>1)return ''
