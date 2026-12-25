@@ -162,14 +162,21 @@ export const casks=(wood:C=oak,head:C=[.33,.21,.115],hoop?:C):Body=>b=>{
   // Heads to the rider, in a cradle, boards on top.
   const H=top-b.lid(),sill=.15,R0=(H-sill)/2,n=Math.max(1,Math.round(2*w/(2*R0+.03))),R=Math.min(R0,w/n-.012);b.sill(sill)
   for(let i=0;i<n;i++){const x=-w+2*w*(i+.5)/n,s=Math.min(1.0,l-.04),t0=dim(wood,.8+.45*r()),t1=dim(head,.8+.4*r());if(hoop||!b.real('cask-lying',[x,sill+R-.01,-l/2+.01],[s,2*R,2*R],PI/2*(i%2?1:-1))){b.cask([x,sill+R-.01,-l/2+.01],'z',R,s,t0,t1,hoop);b.disc([x+.0,sill+R-.01+R*.28,.018-(l-s)/2-.03],'z',1,.035,low?5:9,L.boards,[.30,.21,.13])}
-   for(const e of [-1,1])if(i+(e>0?1:0)<n||e<0)for(const z of [-.09,-l+.09])b.k.beam([x+e*R*.86,sill-.02,z],[x+e*R*.52,sill+R*.24,z],.10,L.boards,old)}
+   for(const e of [-1,1])if(i+(e>0?1:0)<n||e<0)for(const z of [-.09,-l+.09])quoin(b,x,e,sill-.012,sill+R-.01,R,z)}
   for(const x of [-w+.02,w-.02])for(const z of [.03,-l-.03])b.log(parts.timber,V(x,low0-.05,z),V(x,top-.08,z),.05,.03,1.05,1,.004)
   return
  }
  // Too narrow for that: bilge to the rider, end to end under a rail.
  const H=b.brush?top:top-b.lid(),R=Math.min(.37,(l+.16)/2,(H-low0-.06)/2),y=H-R+.005,n=Math.max(1,Math.round(2*w/1.02)),s=2*w/n,sill=y-R*.72;b.sill(sill)
  for(let i=0;i<n;i++){const t0=dim(wood,.8+.45*r());if(hoop||!b.real('cask-lying',[-w+s*(i+.5),y,-l/2],[s-.025,2*R,2*R],i%2?0:PI))b.cask([-w+s*(i+.5),y,-l/2],'x',R,s-.025,t0,head,hoop)}
- for(let i=0;i<=n;i++)for(const e of [-1,1]){const x=-w+s*i+(i===0?.10:i===n?-.10:0);b.k.box(x,sill+.06,-l/2+e*R*.80,.14,.16,.10,L.boards,old,0,.9)}
+ for(let i=0;i<=n;i++)for(const e of [-1,1]){const x=-w+s*i+(i===0?.10:i===n?-.10:0);b.k.box(x,sill+.06,-l/2+e*R*.80,.14,.16,.10,L.timber,[.30,.215,.135],0,.8+.35*r())}
+}
+// The block that keeps a cask from rolling: sawn from oak, hollowed on top to the round of the staves where they draw in towards the head.
+function quoin(b:Bench,x:number,e:number,y0:number,yc:number,R:number,z:number){
+ const {k,r}=b,q=R*.875,a=.14*R,c=(.60+.10*r())*R,D=.055+.015*r(),n=b.low?1:4,t=dim([.235,.165,.102],.75+.45*r()),Z=z+.03*(r()-.5)
+ const X=(u:number)=>x+e*(a+(c-a)*u),Y=(u:number)=>yc-Math.sqrt(q*q-(a+(c-a)*u)**2),f=(p:P,o:P,m:P,v:P,at:[number,number],s=1)=>e>0?k.face(p,o,m,v,L.timber,t,s,at):k.face(o,p,v,m,L.timber,t,s,at),U=r()*3,W=r()*3
+ for(let i=0;i<n;i++){const u=i/n,v=(i+1)/n;f([X(u),y0,Z+D],[X(v),y0,Z+D],[X(v),Y(v),Z+D],[X(u),Y(u),Z+D],[U+u*.2,W]);f([X(v),y0,Z-D],[X(u),y0,Z-D],[X(u),Y(u),Z-D],[X(v),Y(v),Z-D],[U+u*.2,W],.8);f([X(u),Y(u),Z+D],[X(v),Y(v),Z+D],[X(v),Y(v),Z-D],[X(u),Y(u),Z-D],[W,U],.7)}
+ f([X(1),y0,Z+D],[X(1),y0,Z-D],[X(1),Y(1),Z-D],[X(1),Y(1),Z+D],[W,U+1],1.05);f([X(0),y0,Z-D],[X(0),y0,Z+D],[X(0),Y(0),Z+D],[X(0),Y(0),Z-D],[W,U+1],.6)
 }
 // Straw-wrapped sake casks on a red stand, two rows, rope across the belly.
 export const sake=(lacquer:C=[.52,.045,.025]):Body=>b=>{
