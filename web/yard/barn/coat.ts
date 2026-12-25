@@ -119,10 +119,10 @@ function dressed(material:Loose['material']):Taught{
      #if NUM_DIR_LIGHTS>0
      {vec3 h_=normalize(directionalLights[0].direction+to0_);float a_=dot(t0_,h_),b_=dot(b0_,h_),c_=max(.05,dot(n0_,h_));
       // A narrow light on the ridge of the muscle, and a wide one round it that has gone into the hair.
-      shine0_+=directLight.color*saturate(dot(n0_,directionalLights[0].direction)*1.4+.12)*(.044*exp(-(a_*a_/.028+b_*b_/.150)/(c_*c_))*mix(vec3(1.05,1.,.90),hue0_,.36)+.036*exp(-(a_*a_/.110+b_*b_/.50)/(c_*c_))*mix(vec3(1.),hue0_,.72));}
+      shine0_+=directLight.color*saturate(dot(n0_,directionalLights[0].direction)*1.4+.12)*(.024*exp(-(a_*a_/.028+b_*b_/.150)/(c_*c_))*mix(vec3(1.05,1.,.90),hue0_,.70)+.013*exp(-(a_*a_/.110+b_*b_/.50)/(c_*c_))*mix(vec3(1.),hue0_,.85));}
      #endif
      #if defined(USE_ENVMAP)&&defined(USE_ANISOTROPY)
-      shine0_+=getIBLAnisotropyRadiance(to0_,n0_,.40,b0_,.62)*vec3(.88,1.,1.10)*(.055+.42*skim0_*skim0_*skim0_)*mix(vec3(1.),hue0_,.35)*hideAO;
+      shine0_+=getIBLAnisotropyRadiance(to0_,n0_,.40,b0_,.62)*vec3(.88,1.,1.10)*(.036+.30*skim0_*skim0_*skim0_)*mix(vec3(1.),hue0_,.60)*hideAO;
      #endif
      // The brightest place is still hair and not paint.
      shine0_/=1.+.85*dot(shine0_,vec3(.3,.6,.1));

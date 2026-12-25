@@ -3,6 +3,7 @@
 // He knows the way and pulls a little. The others have their heads out. In his own box he
 // turns round, rolls in the straw, shakes himself and starts on the hay. Nothing in here
 // knows about a page: it is driven by `step` and drawn by `draw`.
+import {buckled} from '../barn/halter'
 import * as T from 'three'
 import {V,clip,mix,rand} from '../../mesh'
 import {ease,type Loose,type Temper,type Wish} from '../loose'
@@ -58,6 +59,8 @@ const night:Daylight={...inside,around:[.030,.027,.026],lamp:.14}
 export type Coming=Awaited<ReturnType<typeof coming>>
 export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<Build>,others:Neighbour[],leather?:string,won?:Rosette,few?:boolean,still?:boolean,say?:(k:Said,loud:number,pan:number)=>void}){
  const few=!!o.few,l:Loose=set.add(o.look,o.who,undefined,0,o.body),yd=await yard(set,{few}),b=box(set),them=row(set),meter=metered(o.look)
+ // The lens is opened for a dark coat, but the lamp in the box hangs right over him: a dark bay was orange under it.
+ const near=Math.min(meter,1.12)
  const say=(k:Said,loud=1,at?:T.Vector3)=>o.say?.(k,loud,at?clip(at.clone().project(set.camera).x*.6,-1,1):0)
  // --- The lamps. The same ones shine in the yard and in the barn, so that nothing has to be compiled at the cut.
  const spot=new T.SpotLight(new T.Color(...light.warm),light.door,26,light.cone,1,1.55),amber=new T.PointLight(new T.Color(...light.amber),0,16,1.5),lamp=new T.SpotLight(new T.Color(...light.inside),light.lorry,18,1.15,1,1.5),aisle=new T.PointLight(new T.Color(1,.80,.58),0,9,1.6)
@@ -80,7 +83,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
  const heap=b.at(1.15,.10,-1.05),pile=armful(few),hay=pile.root;hay.position.copy(b.at(1.15,.13,-1.05))
  set.world.add(hay);indoors(hay)
  const mouth=new T.Group(),wisp=thing('wisp');wisp.scale.setScalar(1.3);mouth.position.set(1.372,1.448,0);mouth.add(wisp);mouth.visible=false;l.head.add(mouth)
- const collar=thing('collar',o.leather as never);collar.traverse(q=>{if(q instanceof T.Mesh)q.geometry=l.bent(q.geometry,true)});l.head.add(collar)
+ const collar=buckled(l,o.leather)
  // What he has won hangs at his cheek, on the ring of the headcollar.
  const won=o.won&&ribbon(o.won,few);if(won){won.mesh.position.set(...pinned);won.mesh.rotation.set(.06,PI,0);l.head.add(won.mesh)}
  const last=farewell(set,b,few);lamp.map=last.gap
@@ -130,7 +133,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
   if(place==='box')doorway.value.set(0,0,0,99);else doorway.value.copy(gloom)
   // From in here one sees the bars of the others and nobody behind them.
   if(place==='box')them.show(false)
-  if(place==='box'){lamp.intensity=0;spot.position.copy(b.at(...over_.at));spot.target.position.copy(b.at(...over_.to));spot.angle=1.12;spot.color.setRGB(...over_.tone);spot.intensity=over_.power*meter;hung.burn(.75);aisle.position.copy(b.at(-.9,1.9,1.2));aisle.intensity=5*meter;amber.color.setRGB(...over_.sky);amber.position.copy(b.at(-2.7,2.9,-4.3));amber.intensity=over_.moon*meter;// A lamp in a shade is no point. A coarser map makes its shadows soft.
+  if(place==='box'){lamp.intensity=0;spot.position.copy(b.at(...over_.at));spot.target.position.copy(b.at(...over_.to));spot.angle=1.12;spot.color.setRGB(...over_.tone);spot.intensity=over_.power*near;hung.burn(.75);aisle.position.copy(b.at(-.9,1.9,1.2));aisle.intensity=5*meter;amber.color.setRGB(...over_.sky);amber.position.copy(b.at(-2.7,2.9,-4.3));amber.intensity=over_.moon*meter;// A lamp in a shade is no point. A coarser map makes its shadows soft.
    spot.shadow.map?.dispose();spot.shadow.map=null;spot.shadow.mapSize.setScalar(few?512:832);set.hangLamp(b.at(over_.at[0],2.32,over_.at[2]));set.shine(night);last.show(true)}
  }
  // --- His feet: along the way, or to a point in the box ---
@@ -226,7 +229,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
   view(w,h)
   if(s.off>=0){
    // The wire glows for a moment longer. Then there is what comes in from the yard, a strip as broad as the door is open.
-   const glow=exp(-s.off*17),gap=1-ease((s.off-feel.moon)/(feel.shuts-feel.moon)),in_=ease((s.off-.10)/.6)*Number(s.off<feel.shuts);spot.intensity=over_.power*meter*glow;aisle.intensity=5*meter*glow;hung.burn(.75*glow,glow);last.open(gap);for(const [m,was] of depths)m.color.copy(was).multiplyScalar(mix(.06,1,glow))
+   const glow=exp(-s.off*17),gap=1-ease((s.off-feel.moon)/(feel.shuts-feel.moon)),in_=ease((s.off-.10)/.6)*Number(s.off<feel.shuts);spot.intensity=over_.power*near*glow;aisle.intensity=5*meter*glow;hung.burn(.75*glow,glow);last.open(gap);for(const [m,was] of depths)m.color.copy(was).multiplyScalar(mix(.06,1,glow))
    set.shine({...inside,tone:[.0085*glow,.0085*glow,.0105*glow],pane:[.0002*glow,.0002*glow,.0003*glow],around:[night.around[0]*glow+.010*gap*in_,night.around[1]*glow+.013*gap*in_,night.around[2]*glow+.022*gap*in_],lamp:night.lamp*glow})
    // At night nobody sees that hay is green or leather is red. The moon has a colour and the eye has none left.
    const blind=ease((s.off-.06)/.5);for(const [m,was,at_] of pale)m.setRGB(mix(was.r,at_[0],blind),mix(was.g,at_[1],blind),mix(was.b,at_[2],blind))

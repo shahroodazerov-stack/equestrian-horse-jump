@@ -1,6 +1,7 @@
 // The yard in three dimensions: one barn, one box, one horse at a time, and
 // what is done with it. The page beside this file knows the player and the
 // save. Here are only the horse, the hand and the camera.
+import {buckled} from '../barn/halter'
 import * as T from 'three'
 import {V,clip,mix} from '../../mesh'
 import {thrifty} from '../../lite'
@@ -33,7 +34,7 @@ import {ribbons,type Ribbons} from '../barn/ribbons'
 import {wall,type Wall} from '../barn/wall'
 import type {Back,Rosette} from '../won'
 import {stage,type Lens,type Models} from '../barn/stage'
-import {loadThings,restThings,thing} from '../barn/things'
+import {loadThings,restThings} from '../barn/things'
 import {loadOwnHands} from '../../people/hand-own'
 import {wear} from '../barn/arm'
 import type {Mood} from './stalls'
@@ -198,7 +199,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   if(!horse||!guest)return
   void treats;hear?.still();set.shine(daylight(sky,guest.week));face.off();const g=guest,l=horse,m=g.mood.manner;clear();shown=0;palm.hold(V(),0,set.camera);if(!collar()){
    // Buckled for this head.
-   const c=thing('collar',leather());c.traverse(o=>{if(o instanceof T.Mesh)o.geometry=l.bent(o.geometry,true)});l.head.add(c)
+   buckled(l,leather())
   }
   const light=set.light??models.full
   if(kind==='groom'||kind==='feed'){set.world.add(hay.root);hay.show(true)}

@@ -1,11 +1,12 @@
 // The fixed viewpoints of the yard. They never move, so that two pictures
 // taken on different days can be laid side by side.
+import {buckled} from '../../web/yard/barn/halter'
 import * as T from 'three'
 import type {Stage,Lens} from '../../web/yard/barn/stage'
 import type {Loose} from '../../web/yard/loose'
 import type {Horse} from '../../content/wardrobe'
 import {box,doorLens,greeting,type Box} from '../../web/yard/barn/door'
-import {thing,loadThings} from '../../web/yard/barn/things'
+import {loadThings} from '../../web/yard/barn/things'
 import {loadOwnHands} from '../../web/people/hand-own'
 import type {Manner} from '../../web/yard/hands'
 import {haystacks} from '../../web/yard/barn/haystack'
@@ -36,7 +37,7 @@ export async function fixed(set:Stage){
   // A foal of so many weeks, by its measures: trunk, depth, width, neck, head, ear, leg, bone.
   const b=f.build?.split('/').map(Number)
   horse=set.add(look,{seed:Number(f.seed??3),lively:Number(f.lively??.5)},b?{trunk:[b[0],b[1],b[2]],neck:b[3],head:b[4],ear:b[5],leg:b[6],bone:b[7]}:undefined)
-  if(f.bare!=='1')horse.head.add(thing('collar',f.leather??'oak'))
+  if(f.bare!=='1')buckled(horse,f.leather)
   return horse
  }
  const clamp11=(x:number)=>Math.max(-.99,Math.min(.99,x))
