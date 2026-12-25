@@ -97,11 +97,29 @@ function earsOf(pack:Packed){
  return out
 }
 // What hangs over the legs has a mark (cast-hem.ts) and lies on a thigh that comes forward: it goes to where it would be if it were sewn to it.
-const thighs=['pelvis','thigh_l','thigh_r'].map(b=>bones.indexOf(b)*2)
+const thighs=['pelvis','thigh_l','thigh_r'].map(b=>bones.indexOf(b)*2),calves=['calf_l','calf_r'].map(b=>bones.indexOf(b)*2)
+// A coat to below the knee is another thing. Sewn to the thigh it stood out in front like a bell with every step. It hangs from the hips,
+// each thread of it straight down, and goes no further out than the legs in it push it: at its own height, or higher up at a knee.
+const skirted=new Set(['madame'])
+const legsOf=(pack:Packed)=>['thigh_l','calf_l','foot_l','thigh_r','calf_r','foot_r'].map(n=>bone(pack,n))
+const skirt=`
+ uniform vec3 legs_[6];uniform float skirt_;
+ vec3 rigid_(vec4 u,vec4 v,vec3 r){return r+2.*cross(u.xyz,cross(u.xyz,r)+u.w*r)+2.*(u.w*v.xyz-v.w*u.xyz+cross(u.xyz,v.xyz));}
+ vec3 hung_(vec3 r_,vec3 face_out){
+  vec4 h_=SLOT(${thighs[0]});float top_=max(r_.y,-.07);vec3 at=rigid_(h_,SLOT(${thighs[0]+1}),vec3(r_.x,top_,r_.z)),n_=normalize(vec3(r_.x,0.,r_.z*.8));at.y+=r_.y-top_;float in_=smoothstep(.15,-.25,dot(face_out,n_));
+  n_+=2.*cross(h_.xyz,cross(h_.xyz,n_)+h_.w*n_);n_=normalize(vec3(n_.x,0.,n_.z));float far_=-9.;
+  for(int j=0;j<2;j++){
+   int a=j==0?${thighs[1]}:${thighs[2]},b=j==0?${calves[0]}:${calves[1]};vec4 u=SLOT(a),v=SLOT(a+1);vec3 H=rigid_(u,v,legs_[3*j]),K=rigid_(u,v,legs_[3*j+1]),F=rigid_(SLOT(b),SLOT(b+1),legs_[3*j+2]);
+   float up_=clamp((H.y-at.y)/max(.02,H.y-K.y),0.,1.),low_=clamp((K.y-at.y)/max(.02,K.y-F.y),0.,1.);
+   far_=max(far_,at.y>K.y?dot(mix(H,K,up_),n_)+mix(.090,.080,up_):max(dot(K,n_)+.080,dot(mix(K,F,low_),n_)+mix(.080,.058,low_)));
+  }
+  // The front of a coat is doubled: what lies in front at rest stays in front, and the side that looks at the legs keeps behind it.
+  float wide_=dot(at,n_)-dot(rigid_(h_,SLOT(${thighs[0]+1}),vec3(0.,top_,0.)),n_),out_=far_+.35*max(0.,wide_-.12)+.010-.032*in_-dot(at,n_),l=max(.10,.05-r_.y);out_=min(.5*(out_+sqrt(out_*out_+.0004)),.9*l);return at+n_*out_+vec3(0.,l-sqrt(l*l-out_*out_),0.);
+ }`
 const vertex=(stage:string,faces:boolean)=>`
  #define SLOT(i) texelFetch(${stage},ivec2(i,row_),0)
  uniform highp sampler2D stage;uniform int row_;uniform float face_[6];
- ${sewn}
+ ${sewn}${skirt}
  attribute vec4 limb,pull;attribute vec4 bent;attribute vec3 face0,face1,face2,face3,face4,face5;
  varying vec3 at_,slant_;varying vec4 turn_;varying vec2 on_;varying vec4 around;flat varying float kind_;
  ${faces?'uniform vec3 eyes_[2];uniform float ball_,mane_;uniform vec4 watch_;varying vec3 rest_;flat varying vec3 look_,hole_;varying float below_;':''}
@@ -124,7 +142,8 @@ const vertex=(stage:string,faces:boolean)=>`
   p+=2.*cross(q.xyz,cross(q.xyz,p)+q.w*p);p+=2.*(q.w*d.xyz-d.w*q.xyz+cross(q.xyz,d.xyz));
   // A coat was sewn on a body with its arms half raised. When they hang, its shoulder slopes down to the sleeve and does not stand out like a ball.
   if(cut_>.5&&kind_<.5){int i=position.z>0.?1:0;float side=i==1?1.:-1.;vec3 s_=(position/${starUnit}.-pit_[i]-vec3(0.,.045,side*.035))*vec3(.8,1.,1.);float ball=exp(-dot(s_,s_)*150.)*(1.-lift_[i].x);p+=vec3(0.,-.026,-side*.016)*ball;}
-  if(pull.w>0.){
+  if(pull.w>0.&&skirt_>.5){vec3 r_=position/${starUnit}.;p=mix(p,hung_(r_,bend),smoothstep(-.02,-.16,r_.y));}
+  else if(pull.w>0.){
    vec4 h_=SLOT(${thighs[0]});vec3 r_=position/${starUnit}.,n_=normalize(vec3(r_.x,0.,r_.z*.8));n_+=2.*cross(h_.xyz,cross(h_.xyz,n_)+h_.w*n_);vec3 to_=vec3(0.);
    for(int j=0;j<2;j++){vec4 u=SLOT(j==0?${thighs[1]}:${thighs[2]}),v=SLOT(j==0?${thighs[1]+1}:${thighs[2]+1});vec3 a=r_+2.*cross(u.xyz,cross(u.xyz,r_)+u.w*r_)+2.*(u.w*v.xyz-v.w*u.xyz+cross(u.xyz,v.xyz));
     to_+=(a-p)*vec3(1.,1.,smoothstep(.05,.13,abs(r_.z)))*smoothstep(-.002,.010,dot(a-p,n_))*smoothstep(-.035,.035,j==0?-r_.z:r_.z);}
@@ -192,7 +211,7 @@ export function body(who:string,stage:T.IUniform<T.DataTexture>,live:Record<stri
   const t=new T.Texture(from as HTMLImageElement);t.flipY=false;t.premultiplyAlpha=false;if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=low?2:8;t.needsUpdate=true;pictures.set(key,{t,of:1});return t}
  const eyes=eyesOf(pack),own=looks[who]??looks.steward
  const uniforms:Record<string,T.IUniform>={...live,stage,row_:{value:0},face_:{value:new Float32Array(6)},colour_:{value:texture(colour,true)},slope_:{value:texture(slope,false)},eyes_:{value:eyes.at},ball_:{value:eyes.r},watch_:{value:new T.Vector4(0,1.6,0,0)},mane_:{value:0},roots_:{value:new T.Vector3(...(manes[who]?.root??[0,0,0])).multiplyScalar(.90)},under_:{value:manes[who]?.under??.40},deep:{value:own.deep},rim_:{value:new T.Vector3(...own.rim)},heart_:{value:new T.Vector3(...own.heart)},ring_:{value:own.ring},dyed_:{value:new T.Vector4(...(pack.dye??[0,0,0]),pack.dye?1:0)},
-  cut_:{value:tailored.has(who)?1:0},swap_:{value:[0,1,2].map(()=>new T.Vector4(1,1,1,0))},into_:{value:[0,1,2].map(()=>new T.Vector4())},lift_:{value:[new T.Vector4(),new T.Vector4()]},hand_:{value:[new T.Vector2(),new T.Vector2()]},...sleevesOf(pack),ears_:{value:earsOf(pack)}}
+  cut_:{value:tailored.has(who)?1:0},skirt_:{value:skirted.has(who)?1:0},legs_:{value:legsOf(pack)},swap_:{value:[0,1,2].map(()=>new T.Vector4(1,1,1,0))},into_:{value:[0,1,2].map(()=>new T.Vector4())},lift_:{value:[new T.Vector4(),new T.Vector4()]},hand_:{value:[new T.Vector2(),new T.Vector2()]},...sleevesOf(pack),ears_:{value:earsOf(pack)}}
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.9,side:T.DoubleSide,alphaToCoverage:!low})
  m.onBeforeCompile=q=>{
   dressed(q,uniforms,true)
