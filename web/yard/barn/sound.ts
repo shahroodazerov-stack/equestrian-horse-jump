@@ -75,6 +75,8 @@ export function ears(audio:{a?:AudioContext,fx?:GainNode,packs?:Takes},share:()=
   // A click of the tongue: what one says to a horse that should go on.
   cluck(level=1){
    if(!ready())return false
+   const real=audio.packs?.take('cluck',nth%6)
+   if(real){const a=audio.a!,node=a.createBufferSource(),gain=a.createGain();node.buffer=real.buffer;node.playbackRate.value=.96+.08*((nth++*.618)%1);gain.gain.value=level*10**((-29-real.loud)/20);node.connect(gain).connect(door());node.start();node.onended=()=>{node.disconnect();gain.disconnect()};played.push('cluck');if(played.length>20)played.shift();return true}
    const a=audio.a!,n=Math.round(a.sampleRate*.05),b=a.createBuffer(1,n,a.sampleRate),x=b.getChannelData(0),node=a.createBufferSource(),gain=a.createGain();let seed=97+nth++*31
    const f=1180+140*((nth*.618)%1);for(let i=0;i<n;i++){seed=(seed*16807)%2147483647;const t=i/a.sampleRate;x[i]=(Math.sin(2*Math.PI*(f-3800*t)*t)*Math.exp(-t*130)+(2*seed/2147483647-1)*.5*Math.exp(-t*420))*Math.min(1,i/12)}
    node.buffer=b;gain.gain.value=.10*level;node.connect(gain).connect(door());node.start();node.onended=()=>{node.disconnect();gain.disconnect()};played.push('cluck');if(played.length>20)played.shift();return true

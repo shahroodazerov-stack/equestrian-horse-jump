@@ -54,6 +54,12 @@ A doubt cannot wait for the next stride: from the first thought of it to the ref
 
 `node tools/tests.mjs sound/saddle`
 
+## The rider
+
+He has no voice in a ride, but a tongue. He clicks it with the leg where a leg alone might not be enough: at a horse who doubts, whose canter dies, or who stands and shall go (`cluck` in `web/impacts.ts`), and not again for two and a half seconds. In a round that goes well it is heard once, at the start. The hand that pats the neck is heard when it lands there in the picture (`palmOf`), three claps after a clear round and one stroke after faults.
+
+`node tools/tests.mjs sound/rider`
+
 ## With closed eyes
 
 Three rides through the engine with `tools/sound/round.mjs`, whole mix without voices, in dB. Each column is the mean of eighteen jumps.

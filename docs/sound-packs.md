@@ -8,7 +8,7 @@ Eleven packs of short recordings play every rub, knock, rattle and fall of a pol
 | `sound/hooves.flac` | turf, sand, wet, water, wood, road, 16 each | 1.0 MB |
 | `sound/crowd.flac` | gasp 10, groan 10, mass 5 | 1.2 MB |
 | `sound/horse.flac` | puff 28, blow 6, snort 6, grunt 6, creak 14, ring 14, iron 6, brush 14, drag 14 | 1.4 MB |
-| `sound/moments.flac` | huff 8, draw 12, scrape and scrapesand 8 each, skid and skidsand 6 each, fallen and fallensand 5 each, swing 12, heave 8, thud 10 | 1.0 MB |
+| `sound/moments.flac` | huff 8, draw 12, scrape and scrapesand 8 each, skid and skidsand 6 each, fallen and fallensand 5 each, swing 12, heave 8, thud 10. The rider: cluck 6, pat 8 | 1.1 MB |
 | `sound/menu.flac` | slide 6, press 6, page 5, paper 6, back 5 | 0.2 MB |
 | `sound/stand.mp3` | Murmur: open 4, hall 3, few 3, kids 2, far 2, each 7 to 13 s. Applause: clap 7, some 7, one 12, roar 6. And ooh 8, bark 5, flag 4, neigh 3 | 3.5 MB |
 | `sound/nature.mp3` | Without an end, two each: stream, falls, surf, leaves, cicadas, insects, summer, rain, drum. Birds, 3 to 5 phrases each: 22 kinds. A yard: sweep 3, bucket 4, latch 3, hammer 3, tractor 2 | 4.4 MB |
@@ -301,6 +301,7 @@ A rub is 0.1 to 3 cm deep and a knock 3 to 39 cm, most of them under 13. `force`
 | 744595 genghisattenborough, 434847 mike_stranks | Rooks. Taken down to what is left of them after two hundred metres |
 | 734668 Vrymaa, 108276 klakmart, 522330 cyoung510 | Brooms, for somebody who sweeps across the yard |
 | 202917 sean.townsend, CC BY 3.0 | A male tawny owl, for the nights in the yard |
+| 754955 AlexTerziyski, 443214 Topschool | A click of the tongue, and a hand that pats a horse |
 | 413070 tomstales, 436461 rabban625 | Buckets and a handle |
 | 710871 NapierFreesound, 391794 Alexbuk, 590114 Troutpack (CC BY 4.0) | Latches and a door bolt |
 | 157822, 157839 viertelnachvier (CC BY 4.0) | Two old tractors |

@@ -6,7 +6,7 @@ import {PerspectiveCamera} from 'three'
 import {canDraw,discardDraw} from '../app/preview'
 import {onRide} from '../app/ride/listen'
 import {app,motion} from '../app/state'
-import {heaveOf,puffOf} from '../horse/reactions'
+import {heaveOf,palmOf,puffOf} from '../horse/reactions'
 import {firstView} from '../present'
 import type {Run} from '../run'
 import {besides,gone,shownBeside} from '../show/duel/play'
@@ -56,7 +56,7 @@ export function walkFrame(now:number,dt:number){
  app.audio.impacts.listen(app.view.listener())
  const step=Math.min(dt,.1);q.carry+=app.cfg.reduced?0:step*120
  for(;q.carry>=1;q.carry--){if(q.carry<2)motion.previous.set(s);tick(q)}
- app.audio.impacts.blows(s,puffOf(app.view.actor),heaveOf(app.view.actor));app.audio.flush(s[0],app.course)
+ app.audio.impacts.blows(s,puffOf(app.view.actor),heaveOf(app.view.actor));app.audio.impacts.pats(s,palmOf(app.view.actor));app.audio.flush(s[0],app.course)
  if(!canDraw())return
  discardDraw()
  const at=motion.sample(s,q.carry,run.rec.version),turn=Math.atan2(sin(at[3]-q.yaw),cos(at[3]-q.yaw)),c=app.course
