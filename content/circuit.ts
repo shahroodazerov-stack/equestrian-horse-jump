@@ -6,6 +6,9 @@ import {tour} from './tour'
 import {Course,ring,schooling} from './courses'
 import {grounds,type Ground} from './grounds'
 import type {Conditions} from '../web/light/conditions'
+import {floors} from './small'
+import {masters,type Plan} from './masters'
+import plans from './small-plans.json'
 
 // Where the first ten really stand. Two of them are halls. See docs/arenas.md.
 const open={open:true},terrace={open:true,stand:'terrace'}
@@ -47,8 +50,13 @@ export const builds=[
  'Broad chest and high croup. Bends deeply into turns.'
 ]
 export const tracks=[...ring,schooling]
+// Paris, until its own courses are there: four plans that fit into 44 by 100 m.
+const drawn=plans['5'] as unknown as Record<string,{turns:Plan[0],rows:Plan[1]}>
+const inHall=(kind:string,id:string,name:string,mode=0)=>({...masters([drawn[kind].turns,drawn[kind].rows],5,name,kind==='challenge',false,true),id,mode} as Course)
+const nave=[inHall('masters','masters5','Crystal Cup'),inHall('sprint','gp5s','Vault sprint',3),inHall('round','gp5m','Grand Nave'),inHall('challenge','challenge5','Seine Crossing')]
 export function coursesAt(site:number){
  if(!Number.isInteger(site)||!stops[site])throw Error('Invalid Grand Prix venue')
+ if(floors[site])return nave
  if(site>=finals.length)return [...world[site-finals.length].courses,...tracks]
  return [finals[site],tour[site][1],tour[site][0],challenges[site],...tracks]
 }
