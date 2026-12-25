@@ -110,7 +110,7 @@ export function updateHud(){
  strap({seconds:courseTime+extra,running:!s[29]&&going,minutes:app.course.mode===2,fault,points:j?0:clocked()?extra:s[27],score:!!j,
   late:late>0,...(j?{letter:letterAhead()}:{}),line:above(limit)})
  notches()
- nextup(app.course,next,!!app.run.rec.wide,live&&shows('next',app.cfg)&&aids()<2&&app.course.g.length>4&&!s[29])
+ nextup(app.course,next,!!app.run.rec.wide,live&&shows('next',app.cfg)&&aids()<2&&app.course.g.length>4&&app.lessonAt!==0&&!s[29])
  card()
  const call=live&&app.lessonAt>=0?coach(app.lessonAt,app.course,s).replace(/[.。]$/,''):''
  if(live&&app.lessonAt>=0)trainer.hear(call)
