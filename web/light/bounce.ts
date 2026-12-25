@@ -85,6 +85,15 @@ const pars=`
 `
 const underAt={value:new T.Vector3()}
 
+// The share of the light from behind that gets past one capsule of his body to the point p of an
+// outline, going on along d. JavaScript and shader say the same, tests/light/outline.test.ts.
+export function past(p:readonly number[],d:readonly number[],a:readonly number[],c:readonly number[],r:number){
+ const dot=(u:readonly number[],v:readonly number[])=>u[0]*v[0]+u[1]*v[1]+u[2]*v[2],u=[0,1,2].map(i=>c[i]-a[i]),w=[0,1,2].map(i=>p[i]-a[i])
+ const b=dot(d,u),l=dot(u,u),q=dot(d,w),e=dot(u,w),s=min(1,max(0,(e+b*max(0,(b*e-l*q)/max(1e-5,l-b*b)))/max(l,1e-5))),t=max(0,b*s-q)
+ const far=Math.hypot(...[0,1,2].map(i=>w[i]+d[i]*t-u[i]*s))
+ return 1+(smooth(.62,1.02,far/r)-1)*smooth(.02,.10,t)
+}
+
 const done=new WeakSet<T.Material>()
 export function litByPlace(m:T.Material,env:T.Texture,cloudy:boolean){
  if(done.has(m)||!(m instanceof T.MeshStandardMaterial||m instanceof T.MeshLambertMaterial))return
