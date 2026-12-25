@@ -60,7 +60,7 @@ export type Trunk={pitch:number,height:number,neck:number,face:number,beat:numbe
 // held, and back over the landing. The canter takes longer to come back.
 export function trunkWave(phase:number,gaits:Gaits,loaded:number,astride:number):Trunk{
  const walk=loaded*gaits.walk,trot=loaded*gaits.trot,canter=astride*gaits.canter,{gallop}=gaits
- const two=2*phase,tip=TIP-.45*gallop,air=AIR-.25*gallop,rock=.070+.045*gallop,nod=.070-.025*gallop
+ const two=2*phase,tip=TIP-.45*gallop,air=AIR-.25*gallop,rock=.060+.050*gallop,nod=.062-.020*gallop
  // .044 sin and .024 sin are the rocking and the rise of the riding core.
  return {
   pitch:walk*.062*cos(two-FORE)+trot*.015*cos(two-2.76)+canter*(rock*cos(phase-tip)-.044*Math.sin(phase-1.2)),

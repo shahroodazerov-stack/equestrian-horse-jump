@@ -17,7 +17,7 @@ export function quarters(s:Float32Array,load:number,push:number,rounding:number,
  // the roll stays with the feet, which go through a flying change without a jump:
  // the side of the raised hind leg is carried high and forward.
  const wave=rear?1-canter:0,own=1-wave
- const roll=-load*own*((.043+.043*canter)*height+(.018-.006*canter)*split)+(rear?.roll??0)+(jump?.roll??0)
+ const roll=-load*own*((.043+.036*canter)*height+(.018-.006*canter)*split)+(rear?.roll??0)+(jump?.roll??0)
  // In a turn the back is bent from the poll to the dock: the tail end points inwards,
  // 3 to 5 degrees on a small circle.
  const yaw=load*(.053*own*(1-.62*canter)*split+.055*bend)+(rear?.yaw??0)+(jump?.yaw??0)
