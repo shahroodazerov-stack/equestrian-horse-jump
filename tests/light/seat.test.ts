@@ -1,6 +1,7 @@
 // The view from the saddle with the real pose of horse and rider: what he sees of hands,
 // neck and horizon in each stride, over a fence, at the landing and when a rail is touched.
 import assert from 'node:assert/strict'
+import {saddle} from '../../web/view/saddle'
 import {readFileSync} from 'node:fs'
 import * as T from 'three'
 import {mare} from '../rig-canvas'
@@ -24,6 +25,8 @@ const ride:Moment[]=[];actor.root.userData.eyes=true
 while(!run.finished&&(run.s[0]<2700||!events.some(e=>e.type===5&&e.tick<run.s[0]-240))){
  run.step(rider.ride(run.s),e=>events.push(e))
  const s=run.s,down=run.sinceTouchdown(),turn=run.leanAt(s),look=run.lookAt(s)
+ // The hands he sees are made for his own eyes, as the game asks for it with this lens (web/scene.ts).
+ actor.root.userData.eyes=1
  actor.pose(s,s[0]/120,0,down,false,run.prepared,turn,look,version,run.shoesAt(s))
  ride.push({s:s.slice(),down,turn,look,face:actor.face.position.clone(),hands:actor.limbs.map(l=>l.hand.position.clone()),poll:new T.Vector3(1.08,1.969,0).applyMatrix4(actor.head.matrix)})
 }
@@ -64,10 +67,12 @@ for(const e of events.filter(e=>e.type===12)){
 }
 assert(jumps>=4)
 // A hoof on a rail: a tenth of a second, then nothing, and the same again in a replay.
-const quiet=film({knocks:[]}),touched=events.filter(e=>e.type===5),felt=now.filter((q,i)=>q.eye!==quiet[i].eye||q.roll!==quiet[i].roll).map(q=>q.t)
+// The good rider clears every rail on riding 30. Then a hoof is laid on one at the top of his last jump.
+const top_=events.filter(e=>e.type===12).at(-1)!.tick-30,touched:readonly Blow[]=events.some(e=>e.type===5)?events.filter(e=>e.type===5):[{type:5,tick:top_,value:.03,limb:1}]
+const quiet=film({knocks:[]}),hit=film({knocks:touched}),felt=hit.filter((q,i)=>q.eye!==quiet[i].eye||q.roll!==quiet[i].roll).map(q=>q.t)
 console.log('touched at',touched.map(e=>e.tick).join(),'felt from',felt[0],'to',felt.at(-1))
 assert(touched.length&&felt.length&&felt.every(t=>touched.some(e=>t>=e.tick&&t<e.tick+13)))
-film().forEach((q,i)=>assert.deepEqual(q,now[i]))
+film({knocks:touched}).forEach((q,i)=>assert.deepEqual(q,hit[i]))
 // In a turn the horizon takes a third of his lean at most, and leans with him. Below six degrees he may already be upright again while the lens still follows.
 let most=0;now.forEach((q,i)=>{const {s}=ride[i],lean=balance(s[4],s[32],0,s[19]<0?0:1,s[13]).roll*180/Math.PI;if(Math.abs(lean)>6)most=Math.max(most,Math.abs(q.roll/lean))});console.log('largest share of the lean',most.toFixed(2));assert(most<.45)
 // What newer riding tells of the pair. His weight, the forehand, a horse that pulls.
@@ -77,4 +82,11 @@ assert(far(eye({160:1}),'eye')>.03&&far(eye({162:1}),'sky')>.8&&far(eye({164:1})
 const none=film({shake:0}),some=film({shake:.3}),still=film({comfort:true})
 console.log('eyes up and down with the setting at none, a little, all:',[none,some,film({shake:1})].map(f=>(100*mean(f,'eye')).toFixed(1)).join(', '),'cm')
 assert(mean(none,'eye')<.4*mean(now,'eye')&&mean(some,'eye')<.85*mean(now,'eye')&&none.every(q=>Math.abs(q.roll)<1e-9)&&mean(still,'eye')<.002&&still.every(q=>q.roll===0))
+// In a turn the horse leans and his head goes half a metre inwards with it. The lens goes there too, within half a
+// second and without a jerk: beside his head one looked across his arms and the neck stood at the edge of the picture.
+for(const comfort of [false,true]){
+ const sit=saddle(),side:number[]=[],{s}=ride[300]
+ for(let i=0;i<240;i++){const q=s.slice();q[0]=i;side.push(sit(new T.Vector3(.1,2.4,.5*Math.min(1,i/40)),{s:q,turn:0,gaze:0,near:0,down:9,arc:-1,shake:0,speed:1,comfort,cut:!i}).side)}
+ const step=Math.max(...side.slice(2).map((v,i)=>Math.abs(v-2*side[i+1]+side[i])));assert(side[100]>(comfort?.42:.48)&&side[239]>.49&&step<.0008,'he sits on the horse in a turn: '+side[100].toFixed(2)+' '+step.toFixed(5))
+}
 console.log('seat: ok')

@@ -13,6 +13,7 @@ import {Craft,craftMaterial,loadCraft,painted,type P3} from './fences-craft'
 import {wingsA} from './fences-a'
 import {wingsB} from './fences-b'
 import {wings as common} from './fence-wings'
+import {seedOf} from './fence-floor'
 import {ground,under,type Under} from './fence-kinds'
 import {upright,type Tones} from './fence-posts'
 import type {Span} from './fence-rock'
@@ -40,6 +41,8 @@ export function poleTone(d:Design,a:number){
  const {m,b,e}=hues(d),k=Math.abs(a-4),odd=k%2!==Number(d.part===2),n=d.make*3%5
  return n===0?odd?b:m:n===1?odd?m:b:n===2?k===0?e:odd?m:b:n===3?k>=3?k%2?b:m:odd?m:e:odd?b:k===2?e:m
 }
+// Of the poles that lie on the ground or are crossed there: the fields of the other part.
+export const floorTone=(d:Design,a:number)=>poleTone({...d,part:(d.part??0)===2?0:2},a)
 // Body, light and accent of one fence.
 export function tonesOf(d:Design):Tones{const {m,b,e}=hues(d);return [b,m,e]}
 export const apart=['hall','athens']
@@ -86,7 +89,7 @@ function drawPost(k:Craft,d:Design,side:number,w:number,z:number,height:number,l
 // What stands and lies between the wings. `part` 0 is what the physics knows as the wall
 // under the poles, 1 the rest.
 function drawFloor(d:Design,width:number,spread:number,low:boolean,part:0|1):Sketch{
- const j=job(d.site,low,d.site*5+1+(d.kind==='sign'?0:(d.num??0)*3),width/2-.012,0,d.kind==='wall'?Math.min(d.room,d.level-.415):d.room),u:Under={...j,d,seed:d.make+(d.num??0)+(d.part??0),tones:tonesOf(d),spread,pole:(k,a,b)=>stripes(k,a,b,d.site,i=>poleTone({...d,part:(d.part??0)===2?0:2},i))}
+ const j=job(d.site,low,d.site*5+1+(d.kind==='sign'?0:(d.num??0)*3),width/2-.012,0,d.kind==='wall'?Math.min(d.room,d.level-.415):d.room),u:Under={...j,d,seed:seedOf(d),tones:tonesOf(d),spread}
  if(part)ground[d.kind]?.(u);else if(d.room){if(d.kind==='sign')fills[d.site](j);else under[d.kind]!(u)
   // No leaf reaches the poles, and no board does.
   for(const p of [j.l.pos,j.k.pos]){let top=0;for(let i=1;i<p.length;i+=3)top=Math.max(top,p[i]);if(top>d.room)for(let i=1;i<p.length;i+=3)p[i]*=d.room/top}}

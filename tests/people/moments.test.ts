@@ -19,12 +19,12 @@ for(const who of who_){
  const still=await stage(true,who,0,true),moving=pair(low,0,0,true,run.course,false,{...lookOf(0),who})
  for(const name of moments){
   const rides=/clear|rail|beaten/.test(name),actor=rides?moving:still.actor,step=2/120
-  const show=(t:number,on=true)=>{if(rides){moment(actor,on?name:undefined,t);poseOf(actor,run,last+30+Math.round(t*120))}else{if(on)moment(actor,name,t,{to:other,at:other});else moment(actor);still.show({type:99,still:true},t)}actor.root.updateMatrixWorld(true)}
+  const show=(t:number,on=true)=>{if(rides){moment(actor,name,on?t:-1);poseOf(actor,run,t>lasts[name]+.8?last-90:last+30+Math.round(t*120))}else{if(on)moment(actor,name,t,{to:other,at:other});else moment(actor);still.show({type:99,still:true},t)}actor.root.updateMatrixWorld(true)}
   let other=new Vector3();if(!rides){show(0,false);other=new Vector3(.48,1.71,-.42).applyMatrix4(actor.root.matrixWorld)}
   const parts=()=>{const l=actor.limbs;return [actor.torso.position,actor.face.position,...l.flatMap(q=>[q.sleeve.position,q.wrist,q.shin.position,q.shoe.position])].map(v=>v.clone())}
   // The knees belong to the ride: a leg aid that ends moves them by 32 mm in two ticks with or without this.
   // A clap on the neck is a blow, so clear may be sharper than the rest.
-  // Beside the ride without it, so that only the moment counts.
+  // Beside the ride without it, so that only the moment counts: a second before it begins, when nothing else pats the neck either.
   const extra=(t:number)=>{show(t,false);const a=parts();show(t);return parts().map((v,i)=>v.sub(a[i]))}
   let was:Vector3[]|undefined,move:Vector3[]|undefined,jerk=0,part='',fast=0,at=0,high=-999,both=9,far=9
   const seconds=lasts[name]+.8
@@ -36,6 +36,8 @@ for(const who of who_){
    if(name==='taken'&&t>.8&&t<2.2)far=Math.min(far,actor.limbs[1].hand.position.clone().applyMatrix4(actor.root.matrixWorld).distanceTo(other)*1000)
    if(name==='taken'&&Math.abs(t-1.5)<step/2)hold(names[who]+', taken: from hand to hand',actor.limbs[1].hand.position.clone().applyMatrix4(actor.root.matrixWorld).distanceTo(other)*1000,0,45)
   }
+  // The ride is over before the moment is, and stops with his own hand still on the neck. So once the moment
+  // is done he is compared before the last fence, where he pats nobody.
   const ends=Math.max(...extra(0).map(v=>v.length()),...extra(seconds+.1).map(v=>v.length()))*1000,first=Math.max(...extra(0).map(v=>v.length()))*1000
   if(process.env.SHOW)console.log(names[who].padEnd(9),name.padEnd(7),'jerk',jerk.toFixed(1).padStart(5),'at',at.toFixed(2),part.padEnd(7),'fastest',fast.toFixed(1),'m/s  ends',ends.toFixed(0),'first',first.toFixed(0),'hand over the eyes',high.toFixed(0),far<9?'handshake '+far.toFixed(0):'')
   const on=names[who]+', '+name
@@ -52,4 +54,4 @@ for(const who of who_){
  assert.equal(of([],true,schooling),undefined,'Over small fences a hand on the neck will do');assert.equal(earned({events:[],c:big},900,{last:Infinity,clean:true}),undefined)
 }
 assert(!wrong.length,'\n'+wrong.join('\n'))
-console.log('Seven moments of six riders: smooth, whole and back in the plain seat')
+console.log('Eight moments of six riders: smooth, whole and back in the plain seat')

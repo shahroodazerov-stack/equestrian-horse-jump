@@ -38,7 +38,7 @@ export const word:{at?:number,long?:number}={}
 // In the frame of the lane: X into the ring from its end, Z to the right of whoever rides in. `from` is where the
 // horse is at second 0, `pace` how fast it trots, `side` 1 if Tomek has his place on the right.
 export type In={from:number,pace:number,side:number,place:Place,says?:number}
-const beside=.74,ahead_=.60,lets=-3.5,gives=.50 // and half a metre more room when the horse has gone by, because it may turn to his side
+const beside=.74,ahead_=.95,lets=-3.5,gives=.50 // and half a metre more room when the horse has gone by, because it may turn to his side
 export function wayIn({from,pace,side,place,says}:In){
  const go=(lets-ahead_-from)/pace,slow=.95,stop=go+slow,still=lets+pace*slow/2
  const after=path([{at:stop,go:stop+.22,x:still,z:side*(beside+gives),turn:side*.95},{at:stop+.22+hypot(place.x-still,place.z-side*(beside+gives))/1.32,x:place.x,z:place.z,turn:place.turn}])
@@ -49,7 +49,7 @@ export function wayIn({from,pace,side,place,says}:In){
  // She stands before the gate, or further back if her word is due while the pair is still there.
  const x=says===undefined?-4.4:clip(from+pace*says,from+3,-4.4),by=(x-from)/pace,here={x,z:-side*1.55}
  const hanneke=path([{at:-20,go:by-.75,...here,turn:toward(-3.6,-here.z)},{at:by+.65,...here,turn:toward(4.5,-here.z*.8)}])
- return {go,stop,by,tomek,hanneke,clap:go+.52,
+ return {go,stop,by,tomek,hanneke,clap:go+.66,
   tomeks:strides(tomek,-1.2,stop+6,t=>mix(.335,.50,ease((t-go-.1)/slow)),t=>mix(.40,.62,ease((t-go)/slow)),people.tomek.wide,side>0?1:0),
   hannekes:steps(hanneke,-1,by+6,.55,people.hanneke.wide)}
 }
@@ -103,9 +103,9 @@ export function team(world:T.Object3D,course:Course,low:boolean){
  function comes(t:number,real:number,s:Float32Array,eye?:T.Vector3){
   const {at,way:q}=plan!,mood=feels('tomek')??'rest',h=s[2]+60,inner=at.side>0?0:1,face=()=>onHorse(s,0,2.42,0,lane),eyeOf=()=>onHorse(s,1.25,1.85,.0,lane)
   if(feels('tomek')&&packOf('tomek')){
-   const rein=(_t:number,me:Rig):Hold=>({at:me.own(head(s[1],-s[2],V(1.225,1.50,at.side*.105),lane)),to:me.inward(V(.55,.45,-at.side*.55)),palm:me.inward(V(.25,-.35,-at.side)),reach:.085,off:.022,curl:.82,thumb:.9,out:V(-.5,-1,at.side*.10)})
+   const rein=(_t:number,me:Rig):Hold=>({at:me.own(head(s[1],-s[2],V(1.350,1.452,at.side*.100),lane)),to:me.inward(V(.55,.45,-at.side*.55)),palm:me.inward(V(.25,-.35,-at.side)),reach:.085,off:.022,curl:.82,thumb:.9,out:V(-.5,-1,at.side*.10)})
    const knee=(_t:number,me:Rig):Hold=>({at:me.own(onHorse(s,.20,1.13,at.side*.37,lane)),to:me.inward(V(.35,.85,-at.side*.10)),palm:me.inward(V(0,-.12,-at.side)),reach:.10,off:.018,curl:.20,thumb:.3,out:V(-.4,-1,at.side*.2)})
-   const hands:Turn[]=[[-20,1,rein],[q.go-.02,.44,knee],[q.clap+.16,.62,()=>undefined]],other:Turn[]=[[-20,1,jog(1-inner,q.tomek)],[q.go+.45,.7,()=>undefined]],passed=ease((t-q.go)/.5),after=swell(t-q.clap+.1,4,.3,1)
+   const hands:Turn[]=[[-20,1,rein],[q.go-.02,.44,knee],[q.clap+.05,.40,()=>undefined]],other:Turn[]=[[-20,1,jog(1-inner,q.tomek)],[q.go+.45,.7,()=>undefined]],passed=ease((t-q.go)/.5),after=swell(t-q.clap+.1,4,.3,1)
    draw('tomek',t,{path:q.tomek,steps:q.tomeks,left:inner?other:hands,right:inner?hands:other,arms:.9,lean:mix(.10,.0,passed),looks:[[-20,.5,()=>V(h+7,1.5,0)],[-1,.4,eyeOf],[1.1,.4,()=>V(h+7,1.5,0)],[q.go-.55,.35,face],[q.stop+.7,.5,()=>onHorse(s,-.4,1.9,0,lane)]],
     face:f=>{f[Warm]=mix(.25,.85,after);f[Joy]=.45*after;f[Worry]=mood==='worry'?.7*(1-.6*after):.25*(1-after);talks(f,t,q.go-.45,.8,1)}},lane,eye)
   }
@@ -162,7 +162,7 @@ export function team(world:T.Object3D,course:Course,low:boolean){
    }else{out=undefined;done=0}
    rest()
   },
-  get now(){return {plan,out,seen}},
+  get now(){return {plan,out,seen}},figures,
   dispose(){rest();for(const f of figures.values()){f.me.drop();f.shade.drop()}figures.clear();cloth?.drop()}
  }
 }

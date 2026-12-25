@@ -37,7 +37,8 @@ export type Stride={hang:number,sit:number,pair:number,fore:number,pull:number,s
 export function strides(){
  const step=clock(),now:Stride={hang:0,sit:0,pair:0,fore:0,pull:0,sway:0};let top=.5,lead=1
  return Object.assign((s:Float32Array,cut:boolean,flow=0,dull=0)=>{
-  const dt=step(s[0]/120,cut),p=s[7],a=2*PI*p,gait=s[6],run=gait>=3?1:0,trot=gait===2?1:0,walk=gait===1?1:0
+  // A canter that dies in front of a fence has no beats left in it. Slower than this nobody canters.
+  const dt=step(s[0]/120,cut),p=s[7],a=2*PI*p,gait=s[6],run=gait>=3?clip(s[4]/2.5):0,trot=gait===2?1:0,walk=gait===1?1:0
   if(s[19]>=0)top=Math.max(s[19]<.1?0:top,s[17]);else if(dt<0)top=.5
   // Bigger at a gallop, smaller when he is collected. With flow the beats melt together.
   const k=clip(s[4]/6)*(1+.8*fast(s[4]))*(1-.35*clip(s[13]-.35)),hard=k*(1-.45*flow),on=1+dull
