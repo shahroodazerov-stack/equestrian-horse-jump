@@ -2,12 +2,14 @@
 // metres: a bank, a broken arch, an old tree. The first one meets him on the way
 // back to the gate, where there was only a rail and a sky. Where it stands is
 // another place on every course, always clear of the line and of the next fence.
-// What it is comes from isles-a.ts and isles-b.ts.
+// What it is comes from isles-a.ts to isles-d.ts.
 import type {Course} from '../../content/courses'
 import {floorOf} from '../../content/small'
 import type {Plant} from '../groves'
 import {isles as first} from './isles-a'
 import {isles as second} from './isles-b'
+import {isles as third} from './isles-c'
+import {isles as fourth} from './isles-d'
 import {beside,berth,room,turned,type Disc,type Room} from './ring-plan'
 import type {Body} from './body'
 import type {Prop} from './ring-props'
@@ -18,7 +20,7 @@ import type {Prop} from './ring-props'
 export type Isle={name:string,feet:readonly (readonly [number,number,number,number])[],build?:Prop,raise?:(b:Body,low:boolean)=>void,grown?:readonly (readonly [number,number,number,number,string])[]}
 export type Spot={isle:Isle,x:number,z:number,ry:number}
 const {hypot,atan2,abs,max,min,round,cos,sin}=Math
-export const isles:Record<number,readonly Isle[]>={...first,...second}
+export const isles:Record<number,readonly Isle[]>={...first,...second,...third,...fourth}
 export const plans=new WeakMap<Course,Room>()
 export const planOf=(c:Course)=>{let r=plans.get(c);if(!r)plans.set(c,r=room(c));return r}
 const spots=new WeakMap<Course,readonly Spot[]>()
