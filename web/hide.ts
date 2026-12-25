@@ -514,8 +514,6 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
      dye=mix(dye,vec3(.0150,.0135,.0145)*(1.+.8*tone),greyish*lids*.6);
      // Round the eye the white hair is so thin that slate shows between the tufts, most before the corner and over the lid.
      dye=mix(dye,vec3(.052,.048,.050)*(1.+.8*tone+.5*hideFine),greyish*step(1.72,R.y)*step(.03,abs(R.z))*(1.-hideWhite)*.62*smoothstep(.34,1.02,thinAt_+.30*cloudC+.55*tuft_+.25*(which_-.5)));
-     // Round the eye the white hair is so thin that slate shows between the tufts, most before the corner and over the lid.
-     dye=mix(dye,vec3(.052,.048,.050)*(1.+.8*tone+.5*hideFine),greyish*step(1.72,R.y)*step(.03,abs(R.z))*(1.-hideWhite)*.62*smoothstep(.34,1.02,thinAt_+.30*cloudC+.55*tuft_+.25*(which_-.5)));
      dye=mix(dye,vec3(.42,.235,.200)*(1.+.5*tone+.4*cloudB),pink_*max(nose_*.80,lids*.75));
     }
     // The harder he blows the wider and redder it stands open.
@@ -524,8 +522,6 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     {float tip_=inEar*max(smoothstep(.10,.42,deepAt.y),smoothstep(2.115,2.165,R.y))*clamp(reachOf.x*1.4,0.,1.);dye=mix(dye,darkTone*1.6,tip_*.80);
      // On a chestnut it is a shade browner, on a grey the slate shows: the short hair stands on edge there and thins out. In the colour of the coat it glowed like a wire.
      dye*=mix(vec3(1.),vec3(.50,.44,.42),inEar*max(.42,smoothstep(.10,.50,deepAt.y))*(1.-tip_)*(1.-hideWhite));dye*=1.-.50*inEar*smoothstep(.08,.60,deepAt.x);}
-     // On a chestnut it is a shade browner, on a grey the slate shows: the short hair stands on edge there and thins out. In the colour of the coat it glowed like a wire.
-     dye*=mix(vec3(1.),vec3(.50,.44,.42),inEar*smoothstep(.10,.50,deepAt.y)*(1.-tip_)*(1.-hideWhite));dye*=1.-.50*inEar*smoothstep(.08,.60,deepAt.x);}
     // The ear wears down as fine as the muzzle: as a mirror its rim was a white line in the sun.
     hideVelvet=max(hideVelvet,max(.8*lids,.86*inEar));
     // He sweats first where skin rubs on skin or leather and where the coat is thin: on the neck,
