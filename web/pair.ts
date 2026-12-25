@@ -610,10 +610,12 @@ function breeze(c:Course){
 // In a turn it weighs a third more and hangs outwards by as much as he leans in, 19 degrees at a
 // tight one. A tail that is carried high all the same stood out sideways like a flag in the wind, with its
 // ends above the dock (99 degrees out, 23 now): there the weight takes it down, and the bend of the back does not throw it.
-// From 26 on his own way and what the stride does with it add up: with the larger of the two every tail stood alike in the canter.
+// From 26 on he carries it higher than either his own way or the stride alone would have it, by half of the smaller one: with
+// the larger of the two every tail stood alike in the canter, and with both a flag stood level behind him.
+const higher=(a:number,b:number)=>Math.max(a,b)+.5*Math.min(a,b)*(1-Math.max(a,b))
 function carriedTail(mood:Readonly<Mood>,own:number,bend:number,pull:number,revision:number){
  const heavy=bend?ease(clip(Math.abs(pull)/.28)):0;if(!own&&!heavy)return mood
- return {swish:mood.swish,open:mood.open,still:mood.still*(1-heavy),lay:.22*heavy*bend,flag:(1-.75*heavy)*(own?revision<26?Math.max(mood.flag,own*(1-mood.clamp)):own>0?own*(1-mood.clamp)+(1-own)*mood.flag:mood.flag*(1+own):mood.flag),clamp:own?Math.max(mood.clamp,-own*(1-mood.flag)):mood.clamp}
+ return {swish:mood.swish,open:mood.open,still:mood.still*(1-heavy),lay:.22*heavy*bend,flag:(1-.75*heavy)*(own?revision<26?Math.max(mood.flag,own*(1-mood.clamp)):own>0?higher(mood.flag,own*(1-mood.clamp)):mood.flag*(1+own):mood.flag),clamp:own?Math.max(mood.clamp,-own*(1-mood.flag)):mood.clamp}
 }
 // The ribs about the line of the vertebrae, share of the whole: the belly swings below it.
 function swung({rise,side,roll,yaw,tilt}:Ribs,share:number){
