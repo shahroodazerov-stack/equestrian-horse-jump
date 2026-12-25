@@ -20,13 +20,13 @@ export const firstClass=():Course=>visit(raised(coursesAt(site)[2],tall),site,0,
 // the others were picked so that a clear round is in the jump-off and one rail is fourth.
 const hall=5,low=120
 export const firstNight=():Course=>visit(raised(nightAt(hall)!,low),hall,0,stops[hall].sand)
-// The last two are what the first night rode before it had a course of its own.
-const nights=[raised(nightAt(hall)!,low).id,raised(cut(nightAt(hall)!),low).id,'masters5h120','gp5sh120']
+// The others are what the first night rode on its first day, and before it had a course of its own.
+const nights=[raised(nightAt(hall)!,low).id,raised(cut(nightAt(hall)!),low).id,'night105h120','night105jh120','masters5h120','gp5sh120']
 // The leg is the rider's, as in the first lesson. Everything else is still helped.
 export const nightAids:Aids={line:true,eye:2,takeOff:false,balance:true,seat:true,turn:true,marks:2}
 // Its round and its jump-off.
 export const isFirstNight=(c:Course)=>!c.entry&&c.circuit?.site===hall&&nights.includes(c.id)
-export const others=(level:number,season=11088)=>field(firstNight(),0,season,jumpOffOf(firstNight()),level).slice(-19)
+export const others=(level:number,season=22107)=>field(firstNight(),0,season,jumpOffOf(firstNight()),level).slice(-19)
 // The jump-off of a Grand Prix is built to its height, over fences of the round before.
 export function jumpOffOf(c:Course):Course{
  const {site,mount,sand,floodlights,hour}=c.circuit!,tall=/h(\d{3})$/.exec(c.id),[grand,sprint]=coursesAt(site)
