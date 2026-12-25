@@ -35,8 +35,9 @@ export function roots(root:T.Object3D,r:Relief,feet:readonly Foot[],no:number,cl
     const g=.42+.58*Math.min(1,Math.max(0,.5+.9*n));tint.push(c[0]*g,c[1]*g,c[2]*g)}
    if(i)for(let j=0;j<sides;j++){const e=start+i*(sides+1)+j,f=e-sides-1;index.push(f,f+1,e,f+1,e+1,e)}}
  }
+ // In sand most of them lie deep, and only their thick beginnings show.
  for(const f of feet){
-  const [layer,...c]=skin?.of.get(f.name.replace('!',''))??[0,.9,.85,.8],R=footOf(f.name,f.h,f.wide),plank=/^giant[23]/.test(f.name),many=low?5:6+Math.floor(2.8*q()),turn=q()*6.283
+  const [layer,...c]=skin?.of.get(f.name.replace('!',''))??[0,.9,.85,.8],R=footOf(f.name,f.h,f.wide),plank=/^giant[23]/.test(f.name),sand=r.c.land==='shore'?.5:1,many=low?5:sand<1?4+Math.floor(1.8*q()):6+Math.floor(2.8*q()),turn=q()*6.283
   const go=(x0:number,v0:number,a0:number,r0:number,long:number,from:boolean,seed:number)=>{
    let x=x0,v=v0,a=a0;const steps=low?5:from?9:6,out:[number,number,number,number,number][]=[]
    if(from){if(clear(f.x+1.24*R*Math.cos(a),f.v+1.24*R*Math.sin(a))<4.55+r0)return;const g=r.height(f.x,f.v),at=(d:number,h:number,w:number,t:number)=>{const X=f.x+d*Math.cos(a),V=f.v+d*Math.sin(a);out.push([X,g+h,-V,w,t]);x=X;v=V};at(.50*R,(plank?2.5:1.25)*R,r0*.55,r0*.8);at(.84*R,(plank?1.55:.66)*R,r0*.78,r0*(plank?2.1:1.25));at(1.24*R,(plank?.80:.30)*R,r0*.86,r0*(plank?1.8:1.1))}
@@ -45,7 +46,7 @@ export function roots(root:T.Object3D,r:Relief,feet:readonly Foot[],no:number,cl
     if(!low&&from&&s===Math.ceil(steps*.42)&&q()<.62)go(x,v,a+(q()<.5?-1:1)*(.45+.4*q()),w*.74,long*(.40+.25*q()),false,seed+3.7)}
    if(out.length>2){const [e]=out.slice(-1);if(out.length<steps)e[1]-=e[4]+.05;sweep(out,layer,c,seed)}
   }
-  for(let i=0;i<many;i++)go(f.x,f.v,turn+(i+.55*(q()-.5))/many*6.283,R*(.19+.13*q()),R*(3.6+4.6*q()),true,q()*20)
+  for(let i=0;i<many;i++)go(f.x,f.v,turn+(i+.55*(q()-.5))/many*6.283,R*(.19+.13*q()),R*(3.6+4.6*q())*sand,true,q()*20)
  }
  if(!pos.length)return
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('bark',new T.Float32BufferAttribute(bark,3));g.setAttribute('color',new T.Float32BufferAttribute(tint,3));g.setIndex(index);g.computeBoundingSphere()

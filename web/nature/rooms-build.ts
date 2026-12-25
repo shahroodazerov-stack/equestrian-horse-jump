@@ -71,10 +71,10 @@ function face(root:T.Object3D,r:Relief,o:Room,no:number,clear:(x:number,v:number
     const P0:P=[X,Y,Z],P1:P=[X+dx*reach*.45,Y+up,Z+dz*reach*.45],P2:P=[X+dx*reach,Y+up-drop,Z+dz*reach],S=[-dz*wide,dx*wide]
     for(const [u,e,wa,wb] of [[P0,P1,1,.85],[P1,P2,.85,.05]] as const){const c4=[[u[0]-S[0]*wa,u[1],u[2]-S[1]*wa],[u[0]+S[0]*wa,u[1],u[2]+S[1]*wa],[e[0]+S[0]*wb,e[1],e[2]+S[1]*wb],[e[0]-S[0]*wb,e[1],e[2]-S[1]*wb]];for(const z of [0,1,2,0,2,3]){blades.push(...c4[z]);bladeN.push(dx*.3,.95,dz*.3);const f=shade*(u===P0&&z<2?.55:1);bladeC.push(tone.blade[0]*f*dry,tone.blade[1]*f,tone.blade[2]*f)}}}}
   // Roots of what stands above hang out of the face and go back into it.
-  if(o.roots||r.c.land==='autumn'||r.c.land==='bluegrass')for(let i=4;i<n-4;i+=Math.max(1,Math.round((low?3.2:1.15)*(.4+1.4*q())/dm))){
-   if(tall[i]<.6)continue;const j0=8,rad=(.018+.055*q()*q()*(o.roots?1.5:1)),pts:P[]=[],run=(q()-.5)*2.2;const from=grid[i][j0],in_=grid[i][10];pts.push([in_[0],in_[1]-.16,in_[2]])
+  if(o.roots||r.c.land==='autumn'||r.c.land==='bluegrass')for(let i=4;i<n-4;i+=Math.max(1,Math.round((low?3.2:sandy?4.2:1.15)*(.4+1.4*q())/dm))){
+   if(tall[i]<.6)continue;const j0=8,rad=(.018+.055*q()*q()*(o.roots&&!sandy?1.5:1)),pts:P[]=[],run=(q()-.5)*2.2;const from=grid[i][j0],in_=grid[i][10];pts.push([in_[0],in_[1]-.16,in_[2]])
    const steps=low?3:5;for(let s=0;s<=steps;s++){const u=s/steps,m=Math.max(1,Math.min(n-1,i+Math.round(run*u/dm+.6*Math.sin(u*5+i)/dm*.4))),row=Math.max(0,j0-u*7.4),a=grid[m][Math.floor(row)],b=grid[m][Math.min(rows-1,Math.floor(row)+1)],f=row%1,lift=.05+.09*Math.sin(u*Math.PI)*(.4+q()),nx=from[0]-in_[0],nz=from[2]-in_[2],w=Math.hypot(nx,nz)||1;pts.push([a[0]+(b[0]-a[0])*f+nx/w*lift,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f+nz/w*lift])}
-   limb(k,pts,rad*1.3,rad*.28,low?3:5,mix3([.155,.115,.075],[.08,.058,.038],q()),.2,L.boards)}
+   limb(k,pts,rad*1.3,rad*.28,low?3:5,mix3(sandy?[.33,.27,.19]:[.155,.115,.075],sandy?[.22,.17,.115]:[.08,.058,.038],q()),.2,L.boards)}
  }
  const add=(geo:T.BufferGeometry,m:T.Material,name:string,cast:boolean)=>{geo.computeBoundingSphere();const e=new T.Mesh(geo,m);e.name=name;e.castShadow=cast;e.receiveShadow=true;e.userData.far=low?130:210;root.add(e);return e}
  const bg=new T.BufferGeometry();bg.setAttribute('position',new T.Float32BufferAttribute(pos,3));bg.setAttribute('normal',new T.Float32BufferAttribute(nor,3));bg.setAttribute('lay',new T.Float32BufferAttribute(lay,4));bg.setIndex(index);add(bg,earth(r),'Bank '+no,!low)
@@ -124,7 +124,7 @@ function wood(root:T.Object3D,r:Relief,o:Room,no:number,clear:(x:number,v:number
 // Stones that lie where the plough or the ice left them, half sunk and with moss on their shoulders. The scans of props.ts.
 function boulders(root:T.Object3D,r:Relief,o:Room,no:number,clear:(x:number,v:number)=>number){
  const way=wayOf(r),q=rand(3300+no*53),p:[number,number,number]=[0,0,0]
- for(let i=0,n=Math.round((o.to-o.from)*o.stones!/100);i<n;i++){const side=q()<.5?-1:1,size=.45+1.25*q()*q(),m=o.from+(o.to-o.from)*q();for(let j=0,many=1+Math.floor(2.4*q());j<many;j++){const s=j?size*(.3+.3*q()):size;way.point(m+j*1.3*(q()-.2),side*(5.0+s*.9+5*q()*q()+j*.6),p);const [x,v]=p;if(clear(x,v)<4.5+s*.85)continue;placeProp(root,'boulder',x,r.height(x,v)-.24*s,-v,q()*6.283,{size:[s,s*(.8+.35*q()),s],dye:[.80,.90,.84]})}}
+ for(let i=0,n=Math.round((o.to-o.from)*o.stones!/100);i<n;i++){const side=q()<.5?-1:1,size=.45+1.25*q()*q(),m=o.from+(o.to-o.from)*q();for(let j=0,many=1+Math.floor(2.4*q());j<many;j++){const s=j?size*(.3+.3*q()):size;way.point(m+j*1.3*(q()-.2),side*(5.0+s*.9+5*q()*q()+j*.6),p);const [x,v]=p;if(clear(x,v)<4.5+s*.85)continue;placeProp(root,'boulder',x,r.height(x,v)-.24*s,-v,q()*6.283,{size:[s,s*(.8+.35*q()),s],dye:r.c.land==='alps'?[.64,1.12,1.46]:[.80,.90,.84]})}}
 }
 // A dry stone wall on top of a bank: every yard laid stone by stone, and here and there one has come down.
 const lines=(r:Relief,o:Room,off:number,gap:number,clear:(x:number,v:number)=>number,least:number,each:(a:T.Vector3,b:T.Vector3,m:number,side:number)=>void,sides=sidesOf(o) as readonly number[])=>{const way=wayOf(r),p:[number,number,number]=[0,0,0];for(const side of sides){let last:T.Vector3|undefined;for(let m=o.from-3;m<o.to+3;m+=.25){way.point(m,side*(off+.35*(noise(m*.06,side*3+2)-.5)),p);if(clear(p[0],p[1])<least){last=undefined;continue}const e=new T.Vector3(p[0],r.height(p[0],p[1]),-p[1]);if(!last){last=e;continue}const d=last.distanceTo(e);if(d<gap)continue;if(d<gap*1.5)each(last,e,m,side);last=e}}}

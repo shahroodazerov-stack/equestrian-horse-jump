@@ -96,13 +96,13 @@ export const rooms:Record<string,readonly Room[]>={
   {kind:'open',name:'Creek at low water',from:1152,to:1280,near:9,creek:{side:1,off:9.8,wide:3.0,drop:.9,stones:0},line:[['rushes',1,6.6]],things:[['boat',1176,-7.6,.10,1],['jetty',1196,6.0],['dinghy',1212,8.9,.22,1],['boat',1236,9.4,-.12,.9],['pots',1248,-6.3],['dinghy',1263,-6.7,1.2,.95]],way:3.7},
   {kind:'wood',name:'Pines in the wind',from:1348,to:1445,deep:34,near:6.6,step:5.0,roof:[['pine1',21,.75,.95],['pine2',19,.25]],front:[['pine1',22,1,.9]],mid:[['pine1',15,.5],['pine2',13,.5]],young:[['pine2',5,.5],['birch2',5,.5]],brush:[['bush1',1.0,.5],['bush2',1.1,.5]],full:[14,20,9,12],bank:[1.3,.9],roots:true,dead:6,way:3.0,beams:9},
   {kind:'hollow',name:'Marram way',from:1528,to:1635,deep:22,near:9,bank:[3.3,3.0],line:[['sand',-1,5.5,1534,1588],['sand',1,5.6,1600,1632]],way:3.0},
-  {kind:'hollow',name:'High dunes',from:1703,to:1790,deep:22,near:9,bank:[2.7,3.5],lone:[[1722,11.5,'pine2',11,1.1],[1766,-11,'pine2',12.5,1]],line:[['sand',1,5.5,1708,1752],['posts',-1,5.4,1748,1786]],way:3.0},
+  {kind:'hollow',name:'High dunes',from:1703,to:1790,deep:22,near:9,bank:[2.7,3.5],lone:[[1722,11.5,'pine1',15,1],[1766,-11,'pine1',17,.95]],line:[['sand',1,5.5,1708,1752],['posts',-1,5.4,1748,1786]],way:3.0},
   {kind:'open',name:'Last sand',from:1988,to:2050,near:9,line:[['sand',-1,5.8,1990,2028]],things:[['groyne',2036,5.4]],way:3.8}
  ],
  // Karuizawa: out of the pink into the green of a bamboo grove, nine gates that nine families gave, and the cherries by the stream.
  blossom:[
   {kind:'wood',name:'Bamboo grove',from:646,to:768,deep:28,near:9.5,step:11,roof:[['spruce6',26,.7],['spruce6',22,.3]],mid:[['bamboo0',10.5,.8],['spruce5',11,.2]],young:[['bamboo0',7.5,1]],brush:[['hazel1',1.5,.5],['azalea1',1.6,.5]],full:[4,30,12,12],culms:'moso',things:[['lantern',668,6.0],['lantern',740,-6.0]],way:2.8,beams:15},
-  {kind:'wood',name:'Nine gates',from:1706,to:1792,deep:30,near:7.9,step:5.4,roof:[['spruce6',28,.8,.95],['spruce6',23,.2]],mid:[['spruce6',17,.6],['spruce5',12,.4]],young:[['spruce5',5.5,.5],['cherry2',6,.5]],brush:[['azalea1',1.5,.6],['hazel1',1.5,.4]],full:[12,18,8,22],roots:true,gates:[1713,1721.5,1729.5,1738,1746,1755,1763.5,1772,1781],things:[['lantern',1708,6.5],['lantern',1708,-6.5]],stones:6,way:3.0,beams:12},
+  {kind:'wood',name:'Nine gates',from:1706,to:1792,deep:30,near:7.9,step:5.4,roof:[['spruce6',28,.8,.95],['spruce6',23,.2]],mid:[['spruce6',17,.6],['spruce5',12,.4]],young:[['spruce5',5.5,.5],['cherry2',6,.5]],brush:[['azalea1',1.5,.6],['hazel1',1.5,.4]],full:[16,28,10,26],roots:true,gates:[1713,1721.5,1729.5,1738,1746,1755,1763.5,1772,1781],things:[['lantern',1708,6.5],['lantern',1708,-6.5]],stones:6,way:3.0,beams:12},
   {kind:'wood',name:'Cherries over the stream',from:2408,to:2541,deep:24,near:8.0,step:6.2,roof:[['cherry1',14.6,.6,.95],['cherry0',14,.4,.95]],mid:[['cherry1',11,.5],['cherry0',11.5,.5]],young:[['cherry2',6.5,1]],brush:[['azalea1',1.5,.7],['hazel1',1.4,.3]],full:[13,14,6,16],stones:12,way:3.2,beams:7}
  ],
  // The Alban hills: a grove that was old when the Romans came, cypresses in rank, a field one rides through instead of
