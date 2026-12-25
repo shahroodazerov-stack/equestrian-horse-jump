@@ -191,9 +191,12 @@ assert.ok(!ovation(results.clear,arena,5).some(c=>c.group==='some'));assert.ok(o
  w.starts.length=0;audio.farewell({clean:true,faults:0});const n=claps();assert.ok(n>20)
  w.a.currentTime+=.5;audio.farewell({clean:true,faults:0});assert.equal(claps(),n)
  audio.farewell({clean:true,faults:0,lead:true,home:true});const more=claps();assert.ok(more>n+8)
+ // Three names in eight seconds are three applauses, and the second is not taken for the first said again.
+ w.a.currentTime+=2.9;audio.farewell({clean:true,faults:0,lead:true,home:true,next:true});assert.ok(claps()>=more+n,'Nobody claps for the second name')
+ const all=claps();
  audio.endRide();assert.equal(w.stopped.filter(x=>x<w.a.currentTime+.3).length,0,'The end of the ride cut the applause')
  w.stopped.length=0;audio.dismiss();assert.ok(w.stopped.length>=8&&w.stopped.every(x=>x>w.a.currentTime+1))
- audio.farewell({clean:false,faults:4});assert.ok(claps()>more)
+ audio.farewell({clean:false,faults:4});assert.ok(claps()>all)
 }
 assert.ok(biggest(course(1))>0)
 console.log('A stand that listens')

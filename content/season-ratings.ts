@@ -9,7 +9,7 @@ export type RiderKey=typeof riderKeys[number]
 export type HorseKey=typeof horseKeys[number]
 export const ratingName:Record<RiderKey|HorseKey,Say>={
  precision:{en:'Precision',de:'Genauigkeit'},speed:{en:'Speed',de:'Tempo'},nerve:{en:'Nerve',de:'Nerven'},experience:{en:'Experience',de:'Erfahrung'},
- power:{en:'Power',de:'Vermögen'},care:{en:'Care',de:'Vorsicht'},courage:{en:'Courage',de:'Mut'},stamina:{en:'Stamina',de:'Ausdauer'},rideability:{en:'Rideability',de:'Rittigkeit'}}
+ power:{en:'Power',de:'Sprungkraft'},care:{en:'Care',de:'Vorsicht'},courage:{en:'Courage',de:'Mut'},stamina:{en:'Stamina',de:'Ausdauer'},rideability:{en:'Rideability',de:'Rittigkeit'}}
 // What each one does. The test holds them to it.
 export const ratingAbout:Record<RiderKey|HorseKey,Say>={
  precision:{en:'Fewer rails at the same height.',de:'Weniger Abwürfe bei gleicher Höhe.'},

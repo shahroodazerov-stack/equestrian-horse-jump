@@ -16,13 +16,15 @@ const leaves=(c:Course,p:Pose,x:number,y:number)=>{
  const right=(entryOf(c)-leaf.side-p[1])*y-(-56-p[2])*x;return right>0&&right<leaf.near
 }
 export type Pose=ArrayLike<number>
-export function beside(){
+// `prefer` is the side on which the guest rides whatever is nearer, 1 for the right: whoever knows the
+// whole way of both can choose.
+export function beside(prefer=0){
  let hand=0,shift=0,last=-1
  // `s` is the guest and `p` you, both as the simulation says it. `by` are metres to the
  // right of the guest's way, `clear` says that the two are not in one place.
  return (c:Course,s:Pose,p:Pose):{by:number,clear:boolean}=>{
   const x=Math.sin(s[3]),y=Math.cos(s[3]),dx=s[1]-p[1],dy=s[2]-p[2],on=dx*x+dy*y,side=dx*y-dy*x
-  if(Math.abs(on)>far||Math.hypot(on,side)>far+2)hand=0;else if(!hand&&Math.abs(on)<near)hand=side<-.25||side<.25&&leaves(c,p,x,y)?-1:1
+  if(Math.abs(on)>far||Math.hypot(on,side)>far+2)hand=0;else if(!hand&&Math.abs(on)<near)hand=prefer||(side<-.25||side<.25&&leaves(c,p,x,y)?-1:1)
   let want=hand&&hand*side<apart?hand*apart-side:0
   want=Math.max(-2.2,Math.min(2.2,want))
   for(const g of c.g)if(g.k){

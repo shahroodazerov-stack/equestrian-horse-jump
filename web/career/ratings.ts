@@ -15,7 +15,7 @@ import {places} from '../../content/season-plan'
 import type {HorseRecord} from '../../content/horse'
 import type {HorseKey,RiderKey,Why} from '../../content/season-ratings'
 import {riderKeys} from '../../content/season-ratings'
-import {clock,gainOf,natureOf,railOf,seenOf,type Mount,type Rival} from '../rivals'
+import {gainOf,swingOf,natureOf,railOf,seenOf,type Mount,type Rival} from '../rivals'
 import type {Round} from './facts'
 
 export type RiderRating=Record<RiderKey,number>&{all:number}
@@ -50,7 +50,7 @@ function ability(list:readonly Round[],first=Math.max(2,8-.2*list.length),start=
  for(let i=0;i<24;i++){const m=(lo+hi)/2;if(cost(m)+ghost(m)>want)lo=m;else hi=m}
  return (lo+hi)/2
 }
-const quick=(q:Round,stride:number)=>{return (metres(q)/q.time/stride-1-gainOf(race(q),q.tall))/clock.swift}
+const quick=(q:Round,stride:number)=>{return (metres(q)/q.time/stride-1-gainOf(race(q),q.tall))/swingOf(q.tall)}
 // `total` is every round of the career, `stride` the pace of a quiet round.
 export type About={total:number,stride?:number}
 const even=6.08

@@ -23,6 +23,19 @@ type Sound={age:number,across:number,advance:number,speed:number,rolls?:boolean,
 type Part={start:number,down:number,rail:number,frames:Float32Array[],wings:(readonly number[])[],sounds:Sound[],knocks:{tick:number,k:Knock}[],still:boolean}
 export type Pose={x:number,y:number,z:number,q:[number,number,number,number],moving:boolean}
 export type Motion={sounds:Sound[],duration:number}
+// A pole that is given a blow: by a leg, by its cup as it drops back into it, or, once it is
+// out, by a wall or another pole on its way down. `speed` is what the blow did to it, in m/s,
+// and `side` the end that took more of it, -1 to 1.
+export type Jolt={fence:number,plane:number,by:'leg'|'cup'|'wall'|'wood',speed:number,side:number,flat:boolean}
+// Less than this and nobody hears it, and so long after a blow all of it is still the same one.
+const heard=.07,same=3
+// How suddenly one end of a pole changes its way at frame k. Flying and rolling are smooth.
+function sudden(f:Float32Array[],k:number,o:number,half:number,side:number){
+ if(k<2||k>=f.length)return 0
+ const y=(p:Float32Array)=>p[o+1]+side*half*2*(p[o+3]*p[o+4]+p[o+6]*p[o+5]),z=(p:Float32Array)=>p[o+2]+side*half*2*(p[o+3]*p[o+5]-p[o+6]*p[o+4])
+ const a=f[k-2],b=f[k-1],c=f[k],v=y(c)-2*y(b)+y(a),w=z(c)-2*z(b)+z(a)
+ return min(hypot(v,w),hypot(v+9.81/14400,w))*120
+}
 // Half as thick as a pole of ten centimetres. One that has rolled so far across the
 // ring has turned about its own length by as much.
 const radius=.05
@@ -40,7 +53,7 @@ export class Rails{
  private by=new Set<number>() // the fences he is close to
  private called=new Map<number,number>()
  private feet:Feet
- constructor(private c:Course,private free=false,private built?:number[][],private floor?:number[][]){this.feet=new Feet(c)}
+ constructor(private c:Course,readonly free=false,private built?:number[][],private floor?:number[][]){this.feet=new Feet(c)}
  private plan(i:number){let p=this.plans.get(i);if(!p){p=planOf(this.c,this.c.g[i],this.built?polesOf(this.built[i]):undefined,this.floor?.[i]);this.plans.set(i,p)}return p}
  private begin(){const w=new World(worldModule()!);if(this.free)w.gates(this.c,this.built,this.floor);return w}
  // A fence as it was built.
@@ -121,6 +134,34 @@ export class Rails{
   const mix=(k:number)=>a[o+k]+(b[o+k]-a[o+k])*w,near=a[o+3]*b[o+3]+a[o+4]*b[o+4]+a[o+5]*b[o+5]+a[o+6]*b[o+6]<0?-1:1
   const q=[3,4,5,6].map(k=>a[o+k]+(near*b[o+k]-a[o+k])*w),l=hypot(...q)
   return {x:mix(0),y:mix(1),z:mix(2),q:q.map(v=>v/l) as Pose['q'],moving:t<part.frames.length-1}
+ }
+ // What there is to hear at a tick of the poles that hang in their cups or have just left
+ // them. A blow is over in three ticks, so it is told two ticks after it began.
+ jolts(tick:number):Jolt[]{
+  const list:Jolt[]=[]
+  for(const [fence,parts] of this.told){
+   const part=parts.filter(p=>p.start<=tick&&p.frames.length).at(-1),k=tick-(part?.start??0)-2
+   if(!part||k<1||k+2>=part.frames.length)continue
+   const {rails}=this.plan(fence),f=part.frames,at=part.start+k
+   rails.forEach((r,n)=>{
+    const o=7*n,{half}=r,end=(i:number,side:number)=>sudden(f,i,o,half,side),most=(i:number)=>max(end(i,-1),end(i,1))
+    const met=part.knocks.filter(q=>q.k.what===n&&q.tick>=at-1&&q.tick<=at+2),own={fence,plane:r.plane,flat:!!r.flat}
+    if(f[k+2][o+1]<r.y-.08){
+     // On its way down. The ground has sounds of its own, see step.
+     const q=met.find(q=>q.tick===at&&q.k.speed>.5&&(q.k.with===Met.wall||q.k.with<rails.length))
+     if(q&&!part.knocks.some(b=>b.k.what===n&&b.k.with===q.k.with&&b.tick<at&&b.tick>at-8))list.push({...own,by:q.k.with===Met.wall?'wall':'wood',speed:q.k.speed,side:0})
+     return
+    }
+    if(most(k)<heard)return
+    for(let i=1;i<=same;i++)if(most(k-i)>=heard)return
+    // A pole that lies on the ground settles there as the horse comes near, without a sound.
+    const by=met.some(q=>q.k.with>=Met.leg)?'leg':'cup'
+    if(by==='cup'&&(met.some(q=>q.k.with===Met.ground)||!part.knocks.some(q=>q.k.with>=Met.leg&&q.tick<=at)))return
+    const left=end(k,-1)+end(k+1,-1)+end(k+2,-1),right=end(k,1)+end(k+1,1)+end(k+2,1)
+    list.push({...own,by,speed:max(left,right),side:(right-left)/(right+left)})
+   })
+  }
+  return list
  }
  // How far a wing leans the way the horse goes, radians. 0 left and 1 right of the front,
  // 2 and 3 of the back plane.

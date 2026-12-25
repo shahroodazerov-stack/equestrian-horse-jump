@@ -264,7 +264,7 @@ if __name__ == '__main__':
         out = Path(args[i + 1])
         del args[i:i + 2]
     tools = {k: v for k, v in globals().items() if not k.startswith('__')}
-    for name in args or ['rail', 'hooves', 'crowd', 'stand', 'horse', 'moments', 'menu', 'nature', 'world', 'sights']:
+    for name in args or ['rail', 'hooves', 'crowd', 'stand', 'horse', 'moments', 'menu', 'nature', 'world', 'sights', 'flight']:
         USED.clear()
         recipe = runpy.run_path(str(HERE / f'{name}.py'), init_globals=tools)
         groups = recipe['groups']()
