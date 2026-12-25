@@ -17,7 +17,6 @@ import {load,packOf} from './cast-body'
 import {fetchLocks,locks} from './cast-locks'
 import {ahead,clap,clip,ease,mix,path,rig,steps,swell,toward,tread,type Doing,type Hold,type Look,type Path,type Person,type Place,type Rig,type Turn} from './cast-rig'
 import {Joy,Warm,Worry,talks} from './cast-say'
-import {handing,type Handing} from './handing'
 import {lapping,lifts,type Name} from '../show/honour/cuts'
 import {lasts,moment,shakes} from './ride-moments'
 import type {Sees} from './ride-pose'
@@ -191,7 +190,8 @@ export function attend(world:T.Object3D,o:{actor:{root:T.Object3D,horse:T.Skinne
   if(his||!hers)sees.at.copy(g.people[1].eye).applyMatrix4(ground);else hers.getWorldPosition(sees.at)
   o.actor.root.userData.sees=sees
  },ground=new T.Matrix4().makeRotationY(h.turn).setPosition(h.x,0,h.z)
- return {...g,drop(){moment(o.actor);o.actor.root.userData.sees=undefined;for(const p of others)moment(p.actor);g.drop()},pose:(at:number,eye:T.Vector3)=>{const t=one?g.score.hold+.5:at;watch(t);o.actor.face.updateWorldMatrix(true,false);g.pose(t,h,eye,face.setFromMatrixPosition(o.actor.face.matrixWorld));glad(t)}}
+ // `here`: they still stand at this horse, and not where the cup is handed over (handing.ts).
+ return {...g,drop(){moment(o.actor);o.actor.root.userData.sees=undefined;for(const p of others)moment(p.actor);g.drop()},pose:(at:number,eye:T.Vector3,here=true)=>{const t=one?g.score.hold+.5:at;watch(t);o.actor.face.updateWorldMatrix(true,false);if(here)g.pose(t,h,eye,face.setFromMatrixPosition(o.actor.face.matrixWorld));glad(t)}}
 }
 const moving=(w:Path,t:number)=>{const a=w(t-.1),b=w(t+.1);return clip(Math.hypot(a.x-b.x,a.z-b.z)/.2)}
 
