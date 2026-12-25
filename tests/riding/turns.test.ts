@@ -11,7 +11,9 @@ assert.ok(one.degrees<60&&two.degrees<85,`reins without a leg: ${one.degrees}, $
 assert.ok(proper.degrees>100&&proper.radius<9.5,`leg into the rein: ${proper.degrees}, ${proper.radius}`)
 assert.ok(pulled.degrees>70&&pulled.degrees<proper.degrees,'pulling brings him round as well')
 assert.ok(pulled.lost>proper.lost+1.2&&pulled.balance<proper.balance-.12,`but it costs pace and balance: ${pulled.lost}, ${pulled.balance}`)
-assert.ok(wrong.degrees<proper.degrees-10,'on the wrong lead he turns less')
-assert.ok(help.degrees>75&&help.degrees<proper.degrees&&help.balance>.9,'the help turns him safely, and not as tightly as a rider')
+// From riding 30 on the look does a little more of the turn on either lead, so less of it is lost.
+assert.ok(wrong.degrees<proper.degrees-4&&wrong.radius>proper.radius,'on the wrong lead he turns less')
+// How tight a turn is the radius says. The help keeps more pace, so it comes round as far on a wider arc.
+assert.ok(help.degrees>75&&help.radius>proper.radius+.4&&help.balance>.9,'the help turns him safely, and not as tightly as a rider')
 for(const [k,q] of Object.entries(t))if(q.degrees>25)assert.ok(q.swing<.35,k+' goes round evenly: '+q.swing)
 console.log(Object.entries(t).map(([k,q])=>`${k} ${q.degrees.toFixed(0)}°`).join(', '))

@@ -1,4 +1,5 @@
 import type {Course} from '../content/courses'
+import {polesOf} from './arena/fence-style'
 import {Feet} from './physics/feet'
 import {Met,World,type Knock} from './physics/world'
 import {worldModule} from './physics/module'
@@ -10,12 +11,15 @@ import {planOf,type FencePlan} from './physics/plan'
 // them. From then on nothing holds them but their weight.
 //
 // From version 26 on nothing is called down: the ride works out the same poles with the
-// same feet, and what falls there falls here. `free` stands for those rides.
+// same feet, and what falls there falls here. `free` stands for those rides, and `built` is
+// what they say of the poles that hung there on the day. From 30 on `floor` is what stood
+// and lay under them.
 //
 // Every tick is worked out once and kept. So a replay that jumps back, a slow motion
 // and a still show the same pole at the same moment, in whatever order they ask.
 const {abs,hypot,max,min}=Math
-type Sound={age:number,across:number,advance:number,speed:number,rolls?:boolean}
+// flat: a plank or a gate comes down there and no pole. mass in kg.
+type Sound={age:number,across:number,advance:number,speed:number,rolls?:boolean,flat?:boolean,mass?:number}
 type Part={start:number,down:number,rail:number,frames:Float32Array[],wings:(readonly number[])[],sounds:Sound[],knocks:{tick:number,k:Knock}[],still:boolean}
 export type Pose={x:number,y:number,z:number,q:[number,number,number,number],moving:boolean}
 export type Motion={sounds:Sound[],duration:number}
@@ -36,9 +40,9 @@ export class Rails{
  private by=new Set<number>() // the fences he is close to
  private called=new Map<number,number>()
  private feet:Feet
- constructor(private c:Course,private free=false){this.feet=new Feet(c)}
- private plan(i:number){let p=this.plans.get(i);if(!p){p=planOf(this.c,this.c.g[i]);this.plans.set(i,p)}return p}
- private begin(){const w=new World(worldModule()!);if(this.free)w.gates(this.c);return w}
+ constructor(private c:Course,private free=false,private built?:number[][],private floor?:number[][]){this.feet=new Feet(c)}
+ private plan(i:number){let p=this.plans.get(i);if(!p){p=planOf(this.c,this.c.g[i],this.built?polesOf(this.built[i]):undefined,this.floor?.[i]);this.plans.set(i,p)}return p}
+ private begin(){const w=new World(worldModule()!);if(this.free)w.gates(this.c,this.built,this.floor);return w}
  // A fence as it was built.
  private build(world:World,i:number){if(this.free)world.build(i);else world.set(i,this.plan(i))}
  step(s:Float32Array){
@@ -98,7 +102,7 @@ export class Rails{
     if(k.with!==Met.ground||k.speed<.65||!down||down.sounds.at(-1)?.rolls)continue
     const age=tick-abs(down.down),had=down.sounds.at(-1)
     if(had&&age-had.age<=3){if(k.speed>had.speed)had.speed=k.speed;continue}
-    down.sounds.push({age,across:k.x,advance:k.z-(down.down>0?this.c.g[i].l:0),speed:k.speed})
+    down.sounds.push({age,across:k.x,advance:k.z-(down.down>0?this.c.g[i].l:0),speed:k.speed,flat:!!plan.rails[k.what]?.flat,mass:plan.rails[k.what]?.mass})
    }
    // Nothing hits the ground any more: from here it rolls out. The ear hears that once.
    const down=[...all].reverse().find(p=>p.down),had=down?.sounds.at(-1)

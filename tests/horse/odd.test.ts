@@ -10,11 +10,13 @@ import {study} from '../../web/horse/pace-change'
 let step=0;for(let i=1;i<4000;i++)step=Math.max(step,Math.abs(drift(i/120,.67,3,1)-drift((i-1)/120,.67,3,1)));assert(step<.05,'chance has no corners')
 const all=Array.from({length:40},(_,i)=>habits(i));assert(all.some(h=>h.stiff>0)&&all.some(h=>h.stiff<0)&&all.some(h=>h.ear)&&all.some(h=>!h.ear)&&all.some(h=>h.foot===0)&&all.some(h=>h.foot===2))
 
-const run=ridden({rider:'pace',ring:2,seed:1}),starts:number[]=[]
+const run=ridden({rider:'pace',ring:2,seed:1}),starts:number[]=[],pace:number[]=[]
 // Whole strides of a canter without a fence near: from one beginning of the phase to the next.
-let last=9;for(let t=0;t<run.rec.ticks&&starts.length<400;t++){run.seek(t);const s=run.s;if(s[6]===3&&s[19]<0&&s[36]===0&&s[7]<last-.5)starts.push(t);last=s[7]}
+let last=9;for(let t=0;t<run.rec.ticks&&starts.length<400;t++){run.seek(t);const s=run.s;if(s[6]===3&&s[19]<0&&s[36]===0&&s[7]<last-.5){starts.push(t);pace.push(s[4])}last=s[7]}
 const landed=run.rec.events.filter(e=>e.type===12).map(e=>e.tick)
-let from=0;while(from<starts.length-9&&!(landed.every(q=>starts[from]<q-600||starts[from]>q+170)&&starts[from+8]-starts[from]<8*84&&Array.from({length:8},(_,i)=>starts[from+i+1]-starts[from+i]).every(d=>d>50&&d<90)))from++
+// All at one pace: a horse who draws himself up over eight strides moves more in the last than in the first.
+const even=(i:number)=>{const v=pace.slice(i,i+9);return Math.max(...v)-Math.min(...v)<.35}
+let from=0;while(from<starts.length-9&&!(landed.every(q=>starts[from]<q-600||starts[from]>q+170)&&starts[from+8]-starts[from]<8*84&&Array.from({length:8},(_,i)=>starts[from+i+1]-starts[from+i]).every(d=>d>50&&d<90)&&even(from)))from++
 const eight=starts.slice(from,from+9);assert.equal(eight.length,9,'eight strides in a row')
 async function shape(off:boolean,seek=false){
  study.off=off;const f=await tracer(run),rows=eight.slice(0,8).map((a,i)=>{
