@@ -11,7 +11,7 @@ for(const c of [...ring,xc,...programs.flatMap(p=>p.stages.filter(c=>c.mode!==1&
 assert.deepEqual(programs.flatMap(p=>p.stages.filter(c=>c.land).map(c=>[p.id,across(c)])),[['event',true]])
 for(const c of [schooling,...practice.filter(c=>c!==xc)])assert.ok(!inAthens(c),`${c.name} is practice`)
 let rounds=0,told=0
-for(const [id,dice,who] of [['jump',0,'keyboard'],['jump',4,'near'],['jump',7,'good'],['short',1,'keyboard'],['short',5,'near'],['team',2,'keyboard'],['team',4,'near'],['event',0,'near']] as const)for(const t of evening(id,who,dice)){
+for(const [id,dice,who] of [['jump',0,'keyboard'],['jump',5,'near'],['jump',7,'good'],['short',1,'keyboard'],['short',5,'near'],['team',2,'keyboard'],['team',5,'near'],['event',0,'near']] as const)for(const t of evening(id,who,dice)){
  rounds++;const {said,s}=t,where=`${id} ${s.stage} of ${who} ${dice}`,me=s.field.find(q=>q.player)!,end=t.reader.moments.find(m=>m.kind==='finish')
  assert.equal(said[0]?.group,'who',`${where}: no introduction`);assert.equal(new Set(said.map(q=>q.id)).size,said.length,`${where}: a line twice`)
  for(const q of said)assert.ok(!/[{}]|undefined|NaN/.test(q.text),q.text)

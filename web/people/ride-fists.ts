@@ -132,7 +132,7 @@ export function fistsOf(q:Said):[Fist,Fist]{
  const meet=air?ramp(arc,.55,.95):1-ramp(since,.12,.52),comes=air?1-ramp(arc,.4,.9):ramp(near,9.5,3)
  // It makes most of the way of his face, but where he folds down onto the neck it goes down by a third of it only.
  const share=air?.84:.70,on=share*(q.face.x-seat.rest[0]),to=.16*Math.tanh(share*1.05*(q.face.y-q.h-seat.rest[1])/.16)
- const lens=calm?{x:seat.forward,y:seat.calm.up+.85*q.h+seat.calm.stands*comes,z:q.face.z,down:seat.down,half:seat.lens*PI/360}:{x:seat.forward+(on<0?seat.back*Math.tanh(on/seat.back):seat.ahead*Math.tanh(on/seat.ahead)),y:seat.up+.97*q.h+to*mix(1,to<0?seat.sinks:1,aloft),z:q.face.z,down:seat.down-seat.lift*comes+seat.land*meet,half:seat.lens*PI/360}
+ const lens=calm?{x:seat.forward+seat.calm.goes*comes,y:seat.calm.up+.85*q.h+seat.calm.stands*comes,z:q.face.z,down:seat.down,half:seat.lens*PI/360}:{x:seat.forward+(on<0?seat.back*Math.tanh(on/seat.back):seat.ahead*Math.tanh(on/seat.ahead)),y:seat.up+.97*q.h+to*mix(1,to<0?seat.sinks:1,aloft),z:q.face.z,down:seat.down-seat.lift*comes+seat.land*meet,half:seat.lens*PI/360}
  // So far below his horizon a thing lies that is at this height of the picture, from the top. In a turn the picture tips
  // with him by a part of the lean, and the outer hand goes down in it.
  const tips=calm?0:.28

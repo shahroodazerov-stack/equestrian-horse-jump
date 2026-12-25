@@ -18,7 +18,7 @@ const forces:number[]=[]
 // Whoever touches a pole there today: the courses change, and with them who does. So it goes on from one
 // ride to the next until enough of them have been touched.
 const enough=()=>stayed>3&&fell>1&&drops>6
-for(const [site,course,seed] of [[0,1,5],[2,0,6],[9,0,2],[6,0,5],[1,0,5],[3,0,2],[7,0,6],[8,0,8]]){
+for(const [site,course,seed] of [[0,1,5],[2,0,6],[9,0,2],[6,0,5],[1,0,5],[3,0,2],[7,0,6],[8,0,8],[4,0,3],[5,0,4],[10,0,3],[11,0,6]]){
  if(enough())break
  const ride=round(site,course,'near',seed),{c}=ride,core=new WebAssembly.Module(readFileSync('public/'+coreFile(ride.version!)))
  const go=()=>{
@@ -32,19 +32,21 @@ for(const [site,course,seed] of [[0,1,5],[2,0,6],[9,0,2],[6,0,5],[1,0,5],[3,0,2]
  const {run,touched,hits,stand}=go()
  const within=(h:Hit,t:number,most:number)=>h.tick>=t&&h.tick<=t+most
  for(const h of hits)assert.ok(touched.some(t=>within(h,t.tick,200)),`${h.kind} ${h.how} at ${h.tick}: nobody has touched a pole`)
- for(const t of touched){
-  const own=hits.filter(h=>within(h,t.tick,200)),blow=own.filter(h=>h.how==='hit'),down=Math.abs(run.s[64+t.gate]),over=own.filter(h=>h.how==='over'),back=own.filter(h=>h.how==='seat')
+ for(const [i,t] of touched.entries()){
+  // What is heard from the touch of the next fence on belongs to that one: in a combination it comes within the same second.
+  const own=hits.filter(h=>within(h,t.tick,Math.min(200,(touched.slice(i).find(n=>n.gate!==t.gate)?.tick??Infinity)-t.tick-1))),blow=own.filter(h=>h.how==='hit'),down=Math.abs(run.s[64+t.gate]),over=own.filter(h=>h.how==='over'),back=own.filter(h=>h.how==='seat')
   assert.ok(blow.length>0&&blow[0].tick-t.tick<=5,'the leg is heard at once')
   forces.push(blow[0].force!);drops+=back.length
   if(down){fell++;assert.equal(over.length,1);assert.ok(over[0].tick-down<=1)
-   // A hind leg may still meet the pole below, and that one drops back.
-   assert.ok(back.every(h=>h.tick<=over[0].tick+2||blow.some(b=>b.tick>over[0].tick&&b.tick<h.tick)),'out of its cups it cannot drop into them')
+   // A hind leg may still meet the pole below, or the one that falls does, a fifth of a second later at the soonest. That one drops back.
+   assert.ok(back.every(h=>h.tick<=over[0].tick+2||h.tick>=over[0].tick+24||blow.some(b=>b.tick>over[0].tick&&b.tick<h.tick)),'out of its cups it cannot drop into them')
   }
   else{
    stayed++;assert.equal(over.length,0)
    assert.ok(back.every(h=>h.tick-t.tick>3),'a drop comes after the blow')
    // The stand breathes in when a pole rocks, or claps when it was the last one and held.
-   if(blow[0].force!>.3&&back.length)assert.ok(stand.some(a=>a.tick>t.tick&&a.tick<t.tick+70&&(a.kind==='cheer'||a.force>.3)),'the stand has seen it rock')
+   // Who gasped at the way he left the ground, less than a second before, does not do it twice.
+   if(blow[0].force!>.3&&back.length)assert.ok(stand.some(a=>a.tick>t.tick-90&&a.tick<t.tick+70&&(a.kind==='cheer'||a.force>.3)),'the stand has seen it rock')
   }
   for(const h of own)for(const l of layers(h,new Takes()))assert.ok(l.group!=='rattle','no rattle from a tin')
  }

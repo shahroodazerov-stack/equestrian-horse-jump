@@ -8,7 +8,7 @@ import {PoseBuffer} from '../../pose'
 import {Run} from '../../run'
 import {empty,type RideEvent} from '../../sim'
 import {led} from '../way-out'
-import {along,station,type Lane,type Stand} from './place'
+import {along,station,stride,type Lane,type Stand} from './place'
 // Start and finish lie far away, so that no bell rings and nothing is counted.
 export function bare(c:Course):Course{
  const far=(k:number)=>({...c.g[k?c.g.length-1:0],p:[900+40*k,900] as [number,number]})
@@ -18,6 +18,7 @@ export function bare(c:Course):Course{
 export const gap=6.4
 // And round the whole ring, where one of them is ridden: behind him there is a lens as well.
 export const loose=(yours:boolean)=>yours?10.5:7.8
+const yields=.35
 export class Marcher{
  readonly run:Run
  readonly pose=new PoseBuffer()
@@ -40,6 +41,19 @@ export class Marcher{
   for(let i=0;i<900+phase&&!(this.canters&&i>=520+phase);i++){this.hold(s);this.step(0,()=>{},ahead);s[1]=put.p[0];s[2]=put.p[1];s[3]=put.yaw}
   s[1]=put.p[0];s[2]=put.p[1];s[3]=put.yaw;this.at=start;this.run.j=0;this.first=s[0]
  }
+ // Behind a cut he goes on from another place, on a way of his own `aside` metres to the right of the lane. He
+ // keeps to it by himself, without a rein.
+ put(d:number,aside=0){
+  const {p,yaw}=along(this.lane.way,d),s=this.run.s;s[1]=p[0]+aside*Math.cos(yaw);s[2]=p[1]-aside*Math.sin(yaw);s[3]=yaw
+  this.run.follow=false
+  this.at=d;this.front=undefined;this.lead=s[4];this.run.j=Math.max(0,Math.floor(d/stride)-1);this.pose.previous.set(s);this.pose.display.set(s)
+ }
+ // Beside another he gives way with his whole body too, a hand's breadth in each stride, so that nobody drifts
+ // against the next one's boot.
+ private keep(aside:number){
+  const {p,yaw}=along(this.lane.way,this.at),s=this.run.s,x=Math.cos(yaw),v=-Math.sin(yaw),off=aside-(s[1]-p[0])*x-(s[2]-p[1])*v,go=Math.max(-yields,Math.min(yields,1.5*off))/120
+  s[1]+=go*x;s[2]+=go*v
+ }
  private hold(s:Float32Array){this.canters=s[6]>=3&&s[4]>4.6;this.speed=s[4]}
  private step(pace:number,heard:(e:RideEvent)=>void,line?:[number,number][],turn=0,tight=false){
   const {run}=this,s=run.s,c=empty();c[6]=run.rec.help;c[1]=pace;c[0]=turn
@@ -53,10 +67,17 @@ export class Marcher{
  // One tick. `ahead` is where the one in front is, `flow` the pace of the first. On the way
  // round the ring there are `reins`: the turn, the most pace for the place where he is, and
  // the pace a rider asks for. He may close up or hang back, but nobody goes past the winner.
- tick(ahead:number|undefined,heard:(e:RideEvent)=>void,flow=0,reins?:{turn:number,most:number,pace?:number,gap:number}){
+ tick(ahead:number|undefined,heard:(e:RideEvent)=>void,flow=0,reins?:{turn:number,most:number,pace?:number,gap:number,level?:boolean,own?:number}){
+  if(reins?.own!==undefined)this.keep(reins.own)
   // How fast the one in front goes, over the last half second. When he comes back before a bend,
   // whoever is close behind him sits up at once.
+  if(ahead!==undefined&&Math.abs(ahead-(this.front??ahead))>1)this.front=ahead
   if(ahead!==undefined){this.lead+=((ahead-(this.front??ahead))*120-this.lead)*.016;this.front=ahead}
+  // At the end of the lap he comes up beside him, on ground of his own, and then goes as fast as he does.
+  if(reins?.level&&ahead!==undefined){
+   const near=ahead-this.at-reins.gap
+   this.step(Math.max(-1,Math.min(reins.most,.55*near+.5*(this.lead-this.run.s[4]))),heard,undefined,reins.turn);this.at=station(this.lane.way,this.run.s[1],this.run.s[2],this.at);return
+  }
   const lag=ahead===undefined?0:ahead-this.at-(reins?.gap??gap),calm=reins&&ahead!==undefined?.6*Math.max(0,this.run.s[4]-this.lead):0,own=flow+.45*lag-calm,close=ahead===undefined?1:.7*(lag+2)-calm-Math.max(0,6.4-ahead+this.at),pace=reins?Math.min(reins.pace??own,reins.most,close):own
   this.step(Math.max(-1,Math.min(1,pace)),heard,undefined,reins?.turn??0,!!reins&&ahead!==undefined&&ahead-this.at<4.9)
   this.at=station(this.lane.way,this.run.s[1],this.run.s[2],this.at)

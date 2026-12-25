@@ -12,7 +12,7 @@
 // The venue is built once. The course of the first class is the one that the ride will
 // ask for, so that begin() finds its ring standing.
 import type {Course} from '../../../content/courses'
-import {tr} from '../../../content/text'
+import {spelt,tr} from '../../../content/text'
 import {firstView} from '../../present'
 import {coreOf} from '../../riding-core'
 import {travel} from '../../travel'
@@ -66,7 +66,7 @@ function play(career:Career|undefined,ask:(c:Career)=>Arrival|undefined,done:()=
  const ground=standIn(scenery(a.course),career.state!.horses.find(q=>q.id===a.horse)?.name??'',a.scene.board?.yours?'pair':'before')
  ui.innerHTML=`<div class="arrival"${w_own(a)}><img ${ownGround(ground,.74)} alt="" src="${ground}">${plates(a)}${btn('arrived',tr`Continue`,'all')}</div>`
  for(const k of ['keydown','click'])addEventListener(k,press,{capture:true})
- announce([a.city,a.name,a.days,...a.had?[a.had.name+' '+a.had.says]:[],a.says].join('. '))
+ announce([spelt(a.city),a.name,a.days,...a.had?[a.had.name+' '+a.had.says]:[],a.says].join('. '))
  const w=now_
  travel(a.course).then(()=>{w.there=true},()=>{if(now_===w)end()})
  return true

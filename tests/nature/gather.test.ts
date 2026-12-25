@@ -42,4 +42,6 @@ made[1].visible=false
 const follow=gatherPlaces(root),[one]=batches(root);assert.equal(batches(root).length,1)
 assert.deepEqual([0,1,2].map(i=>one.getVisibleAt(i)),[true,false,true]);made[0].visible=false;made[1].visible=true;follow();assert.deepEqual([0,1,2].map(i=>one.getVisibleAt(i)),[false,true,true])
 assert.deepEqual(made.map(o=>o.layers.mask),[0,0,0,1],'what the batch draws is drawn once')
+// One copy of the corners: the piece and the batch read the same.
+for(const [i,o] of made.slice(0,3).entries()){const p=o.geometry.getAttribute('position'),all=one.geometry.getAttribute('position');assert.equal(p.array.buffer,all.array.buffer,'the corners stand twice in memory');o.geometry.computeBoundingBox();assert.ok(Math.abs(o.geometry.boundingBox!.getCenter(new T.Vector3()).x-9*i)<.05)}
 console.log(`gather: ${trails.length} courses, at most ${most} batches for all fences of one`)

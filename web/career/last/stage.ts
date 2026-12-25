@@ -57,7 +57,7 @@ const stand=(at:[number,number],phi:number)=>({at,phi,gone:0,stride:1.36,going:0
 // Where one holds a saddle: under the arch in front and under the cantle, on the near side.
 const grip={front:V(.315,1.56,-.10),back:V(-.27,1.65,-.12)},heart=V(.03,1.40,0)
 // What goes up for a winner. Nobody has won anything here.
-const loud=new Set(['Paper','Fireworks','Show lights','Fountains'])
+const loud=new Set(['Paper','Fireworks','Fountains'])
 export class Stage{
  at=0
  readonly seconds:number

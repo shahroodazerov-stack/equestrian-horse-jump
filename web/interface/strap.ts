@@ -14,6 +14,7 @@ export type Reading={
  minutes:boolean     // across country the watch shows minutes and whole seconds
  fault:string,points:number,score:boolean
  late:boolean        // over the time allowed
+ brief?:boolean     // between the start line and the finish the name is not there
  letter?:string      // where a dressage test goes next, in the place of the time
  line?:Line
 }
@@ -24,9 +25,16 @@ export const strapHtml=(flag:string,team:string,name:string,horse:string,score:b
 }
 const put=(e:Element,text:string)=>{if(e.textContent!==text)e.textContent=text}
 let points=0,line=''
+// The plate of the name closes from the width that it has.
+function shorten(on:boolean){
+ const all=document.querySelector('.strap'),who=all?.querySelector<HTMLElement>('.who');if(!all||!who||all.classList.contains('brief')===on)return
+ if(on){who.style.width=who.offsetWidth+'px';void who.offsetWidth}
+ all.classList.toggle('brief',on);who.style.width=''
+}
 export function strap(r:Reading){
  const clock=el('clock')
  if(!clock)return
+ shorten(!!r.brief)
  put(clock,r.letter??clockOf(r));el('timer').classList.toggle('late',r.late)
  const pens=el('pens');put(el('fault'),r.fault)
  // The number jumps once.

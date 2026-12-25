@@ -15,6 +15,7 @@ import {onRide} from '../../app/ride/listen'
 import {actionStop,seek} from '../../app/ride/replay'
 import {app,canvas} from '../../app/state'
 import {input} from '../../app/input'
+import {against} from './against'
 import {chosen,decisive,type Decisive} from './decisive'
 import {Lines} from './lines'
 import {taken as recorded} from './live'
@@ -61,7 +62,7 @@ export function fence(at?:number,direct=false){
  const f=develop();if(!f||!ride||busy)return
  const e=at===undefined?undefined:f.efforts.find(q=>q.gate>=0&&at>=q.lift-6&&at<=q.down+60)
  if(at!==undefined&&!e)return
- told??=decisive(f,ride.result.status===1)
+ told??=decisive(f,ride.result.status===1,against(ride))
  const d=e&&e!==told?.study.effort?chosen(f,e):told;if(!d)return
  show(d,round&&!encored?'round':'stop',direct)
 }
@@ -130,7 +131,7 @@ function tick(t:number){
    else{scene.over=true;queueMicrotask(()=>{if(app.screen==='replay'&&scene)actionStop()})}
   }
  }else if(!scene&&encore&&!busy&&app.directed&&app.directed===round&&t>=app.run.rec.ticks-34){
-  encore=false;encored=true;told??=decisive(film!,ride!.result.status===1)
+  encore=false;encored=true;told??=decisive(film!,ride!.result.status===1,against(ride!))
   if(told)show(told,'stop')
  }
 }

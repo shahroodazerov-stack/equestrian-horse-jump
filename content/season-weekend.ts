@@ -46,7 +46,7 @@ const num:Record<Lang,string[]>={en:['no','one','two','three','four','five','six
 export const count=(n:number,l:Lang)=>num[l][n]??String(n)
 export const up=(s:string)=>s[0].toUpperCase()+s.slice(1)
 const some=(n:number,l:Lang)=>l==='de'?n===1?'einer':count(n,l):count(n,l)
-export const high=(cm:number,l:Lang)=>(cm/100).toFixed(2).replace('.',l==='de'?',':'.')+'\u00a0m'
+export const high=(cm:number,l:Lang)=>(cm/100).toFixed(2)+'\u00a0m'
 export const nth=(n:number,l:Lang)=>l==='de'?n+'.':n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]??'th')
 export function goalText(g:Goal,l:Lang):string{
  const de=l==='de',N=up(count(g.n,l)),one=g.n===1
