@@ -269,7 +269,7 @@ export function groundTiles(sc:T.Object3D,r:Relief,material:T.Material,low:boole
   for(let i=0;i<rim.length;i+=k){const j=(i+k)%rim.length;a.push(rim[i],rim[j],base+i,rim[j],base+j,base+i)}
   return new T.BufferAttribute(new Uint16Array(a),1)
  })
- const tiles:{m:T.Mesh,x:number,z:number}[]=[],{h,nx,nz,x0,z0}=r,w=N*step
+ const tiles:{m:T.Mesh,x:number,z:number,l:number,a:number,b:number}[]=[],{h,nx,nz,x0,z0}=r,w=N*step
  for(let b=0;b<(nz-1)/N;b++)for(let a=0;a<(nx-1)/N;a++){
   const p=new Float32Array((base+rim.length)*3),n=new Int8Array((base+rim.length)*3)
   for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){
@@ -278,7 +278,40 @@ export function groundTiles(sc:T.Object3D,r:Relief,material:T.Material,low:boole
   }
   rim.forEach((v,i)=>{const o=3*(base+i);p[o]=p[3*v];p[o+1]=p[3*v+1]-5;p[o+2]=p[3*v+2];n[o]=n[3*v];n[o+1]=n[3*v+1];n[o+2]=n[3*v+2]})
   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.BufferAttribute(n,3,true));g.setIndex(index[3]);g.computeBoundingSphere()
-  const m=new T.Mesh(g,material);m.name='Countryside';m.receiveShadow=true;m.castShadow=false;m.userData.groundGrid=true;sc.add(m);tiles.push({m,x:x0+(a+.5)*w,z:z0+(b+.5)*w})
+  const m=new T.Mesh(g,material);m.name='Countryside';m.receiveShadow=true;m.castShadow=false;m.userData.groundGrid=true;sc.add(m);tiles.push({m,x:x0+(a+.5)*w,z:z0+(b+.5)*w,l:0,a,b})
  }
- return (x:number,z:number)=>{for(const t of tiles){const d=Math.max(0,Math.hypot(t.x-x,t.z-z)-w*.7);t.m.geometry.setIndex(index[d<(low?20:150)?0:d<(low?90:330)?1:d<560?2:3])}}
+ const steps=low?[20,90,560]:[150,330,560]
+ // Further off, tiles of one level lie together: two by two, and four by four on the horizon. One draw for each instead of
+ // four or sixteen, with the same points; only the skirts between them are left out.
+ type Block={m:T.Mesh[],of:typeof tiles,inner?:Block[]}
+ let blocks:Block[]|undefined
+ const joined=(of:typeof tiles,l:number)=>{
+  const k=LOD[l],a0=Math.min(...of.map(t=>t.a)),a1=Math.max(...of.map(t=>t.a)),b0=Math.min(...of.map(t=>t.b)),b1=Math.max(...of.map(t=>t.b)),P:number[]=[],Q:number[]=[],I:number[]=[]
+  for(const t of of){
+   const p=t.m.geometry.getAttribute('position').array,n=t.m.geometry.getAttribute('normal').array,seen=new Map<number,number>()
+   const v=(i:number)=>{let j=seen.get(i);if(j===undefined){seen.set(i,j=P.length/3);P.push(p[3*i],p[3*i+1],p[3*i+2]);Q.push(n[3*i],n[3*i+1],n[3*i+2])}return j},own=index[l].array,inside=6*(N/k)**2
+   for(let i=0;i<inside;i++)I.push(v(own[i]))
+   for(let i=0;i<rim.length;i+=k){const side=Math.floor(i/N);if([t.b===b0,t.a===a1,t.b===b1,t.a===a0][side])for(let j=0;j<6;j++)I.push(v(own[inside+6*i/k+j]))}
+  }
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(P),3));g.setAttribute('normal',new T.BufferAttribute(new Int8Array(Q),3,true));g.setIndex(new T.BufferAttribute(new Uint16Array(I),1));g.computeBoundingSphere()
+  const m=new T.Mesh(g,material);m.name='Ground afar';m.receiveShadow=true;m.castShadow=false;m.visible=false;m.userData.groundGrid=true;sc.add(m);return m
+ }
+ const put=(list:readonly Block[],size:number)=>{for(const q of list){
+  let least=3,most=0;for(const t of q.of){least=Math.min(least,t.l);most=Math.max(most,t.l)}
+  // Whoever lies in one piece is drawn at the finest level that one of its tiles asks for.
+  const on=size>2?least-3:least-1;q.m.forEach((m,i)=>{m.visible=i===on})
+  if(on>=0){for(const t of q.of)t.m.visible=false;if(q.inner)for(const c of q.inner)for(const m of c.m)m.visible=false}
+  else if(q.inner)put(q.inner,2)
+  else for(const t of q.of)t.m.visible=true
+ }}
+ const choose=(x:number,z:number)=>{
+  for(const t of tiles){const d=Math.max(0,Math.hypot(t.x-x,t.z-z)-w*.7);t.l=d<steps[0]?0:d<steps[1]?1:d<steps[2]?2:3}
+  if(blocks)put(blocks,4)
+  for(const t of tiles)if(t.m.visible)t.m.geometry.setIndex(index[t.l])
+ }
+ // Called when whoever cuts into the ground (nature/ground-steps.ts) is done with it.
+ return Object.assign(choose,{join(){
+  const groups=(of:typeof tiles,size:number)=>{const m=new Map<number,typeof tiles>();for(const t of of){const k=Math.floor(t.a/size)*999+Math.floor(t.b/size),l=m.get(k);if(l)l.push(t);else m.set(k,[t])}return [...m.values()]}
+  blocks=groups(tiles,4).map(of=>({of,m:[joined(of,3)],inner:groups(of,2).map(of=>({of,m:[1,2,3].map(l=>joined(of,l))}))}))
+ }})
 }

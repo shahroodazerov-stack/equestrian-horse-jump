@@ -7,6 +7,7 @@ import * as T from 'three'
 import {Kit,L,lathe,roof,type C,type P} from '../wild-houses'
 import {noise} from '../wild-relief'
 import {owl} from './carvings'
+import {deer} from './stag'
 import {H,form} from './crafted'
 import {limb,tone} from './place-kit'
 import type {More} from './props'
@@ -358,26 +359,18 @@ export const trunks=(skin:C=bark,sawn:C=[.64,.475,.265],r=.50):Wing=>s=>{
   if(!s.low)for(let i=0;i<16;i++){const x=-.2+3.6*s.q(),z=1.15+.75*s.q()*s.q(),a=s.q()*PI,l=.10+.22*s.q(),w=.03+.06*s.q(),y=.035+.03*s.q(),c=cos(a),d=sin(a),q=(u:number,v:number,h:number):P=>[x+u*l*c-v*w*d,y+h,z+u*l*d+v*w*c],t:C=i%3?[skin[0]*.9,skin[1]*.85,skin[2]*.8]:[sawn[0]*.8,sawn[1]*.75,sawn[2]*.7];k.face(q(-1,1,0),q(1,1,.02*s.q()),q(1,-1,.03*s.q()),q(-1,-1,0),L.boards,t)}
  });for(let i=0;i<4;i++)s.bed(.6+i*.85,1.45,.72)
 }
-// A stag and a hind of thick oak board, looking at the fence.
-const stag=(k:Kit,s:Site,t:C,antlered:boolean,horn:C=[.70,.56,.36])=>{
-  const e=1.16,m=(p:readonly (readonly [number,number])[])=>p.map(([x,y])=>[x*e,y*e] as const),st=antlered,d=.17
-  board(k,m([[.92,1.52],[.98,1.30],[.90,1.02],[.62,.88],[.10,.84],[-.42,.90],[-.66,1.02],[-.74,1.24],[-.72,1.50],[-.50,1.56],[0,1.50],[.55,1.58],[.80,1.60]]),d,L.boards,t)
-  board(k,m([[-.36,1.50],[-.70,1.08],[-.86,1.30],[-.92,1.66],[-1.00,1.94],[-1.22,1.86],[-1.32,1.90],[-1.33,2.00],[-1.12,2.16],[-.98,2.24],[-.84,2.22],[-.74,2.02],[-.58,1.76]]),d,L.boards,t);board(k,m([[-.92,2.16],[-.80,2.20],[-.58,2.38],[-.70,2.16]]),d*.6,L.boards,t)
-  for(const [x,y,b] of [[-.62,1.10,0],[-.40,1.0,.10],[.60,1.02,0],[.82,1.20,-.02]] as const){const h=x>.5?1:0;board(k,m([[x-.12,y],[x+.12,y],[x+.08+b+(h?.05:0),.55],[x+.055+b,.10],[x+.09+b,-.12],[x-.07+b,-.12],[x-.035+b,.10],[x-.03+b+(h?.05:0),.55]]),d*.8,L.boards,t,(b?-1:1)*.05)}board(k,m([[.90,1.55],[1.04,1.42],[1.02,1.22],[.94,1.30]]),d*.7,L.boards,t)
-  if(st)for(const z of [-1,1]){const p=(x:number,y:number,o:number):P=>[x*e,y*e,z*o],b:[P,P,number][]=[[p(-.86,2.20,.04),p(-.62,2.52,.22),.10],[p(-.62,2.52,.22),p(-.60,2.92,.38),.09],[p(-.60,2.92,.38),p(-.80,3.30,.46),.075],[p(-.84,2.22,.05),p(-1.18,2.46,.14),.065],[p(-.66,2.48,.20),p(-1.02,2.74,.28),.06],[p(-.60,2.80,.34),p(-.92,3.02,.42),.055],[p(-.62,2.98,.40),p(-.42,3.36,.50),.06],[p(-.74,3.20,.45),p(-.96,3.36,.44),.05]];for(const [a,c,w] of b)k.beam(a,c,w*1.7,L.boards,horn)}
-}
+// A stag on one side and a hind on the other, looking at the fence: driftwood, see stag.ts.
 export const stags=(t:C=[.54,.415,.255],antlered=true):Wing=>s=>{
  s.put(1.95,0,.06,k=>{
-  stag(k,s,t,antlered&&s.side>0)
-  k.box(0,-.10,0,2.5,.34,.5,L.boards,dark)
- });s.put(3.35,.35,0,k=>{for(let i=0;i<9;i++){const a=i*.7;k.beam([.12*cos(a),0,.12*sin(a)],[.62*cos(a*1.7),1.3+.5*sin(i*2.1),.45*sin(a*1.7)],.035,L.boards,[.20,.12,.05])}});for(let i=0;i<4;i++)s.bed(.7+i*.8,.80,.8)
+  deer(k,s.q,s.low,t,{antlered:antlered&&s.side>0})
+ },{size:1.12});for(let i=0;i<4;i++)s.bed(.7+i*.8,.80,.8)
 }
 // The gate of a deer park: a stag on one pier and a hind on the other, high enough to stand against the sky.
 export const stagPiers=(stone:C=lime,t:C=[.085,.066,.042]):Wing=>s=>{
  s.put(1.62,0,0,k=>{
   k.box(0,-.1,0,2.42,1.0,1.42,L.stucco,stone);k.box(0,.46,0,2.54,.14,1.54,L.stucco,stone,0,1.12);k.box(0,1.36,0,2.02,1.80,1.04,L.rubble,stone);for(const a of [-1,1])for(const b of [-1,1])for(let j=0;j<5;j++)k.box(a*.90,.70+.37*j,b*.41,j%2?.28:.42,.33,j%2?.40:.28,L.stucco,stone,0,1.10)
   k.box(0,1.42,.53,.98,.92,.05,L.stucco,stone,0,1.14);k.box(0,2.30,0,2.26,.14,1.26,L.stucco,stone,0,1.12);k.box(0,2.44,0,2.46,.13,1.46,L.stucco,stone,0,1.18);k.box(0,2.55,0,2.10,.12,.92,L.stucco,stone)
- });s.put(1.62,0,0,k=>stag(k,s,t,true,t),{up:2.70,size:.86})
+ });s.put(1.62,0,0,k=>deer(k,s.q,s.low,t,{cast:true}),{up:2.62,size:.92})
  for(let i=0;i<6;i++)s.put(3.10+i*.62,-.06*i*i,.10*i,k=>{const h=1.75-.17*i;k.box(0,h/2-.3,0,.66,h+.6,.50,L.rubble,stone,0,.95);k.box(0,h+.07,0,.68,.14,.64,L.stucco,stone,0,1.12)})
  for(let i=0;i<4;i++)s.bed(.75+i*.85,1.05-i*i*.05,.95)
 }
