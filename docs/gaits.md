@@ -52,6 +52,7 @@ The table above is a horse by himself on a straight line. In a round the wave of
 - **From one gait into the other.** On riding 26 the wish for a gait and the last 0.44 m/s before a halt go from one tick to the next, and the back went with them: the croup fell 3.6 cm faster in one tick than in the one before, the dock 5.1 and the nose 4.2, where a steady canter has 0.2. `heldTo` and `slowed` in `web/horse/gait-change.ts` let both run out over a third of a second, and the most is 0.8 cm now. `tests/gait/steps.test.ts` watches all of them.
 - **Into the canter he lay flat.** On riding 26 leg and hand ask for it one to two seconds before the hind foot comes on which he can strike off, and nothing showed of it: he ran out of the trot and grew longer. Now he gathers himself for that long, grows shorter and carries the neck higher, and over the first stride he goes uphill, by 4 to 6° more than in the trot (`manage` in `web/horse/pace-change.ts`).
 - **Without time to get ready.** Who asks for two gaits at once, or sends him on while he is still stopping, had the croup go up by 4 to 7 cm in one tick and by 14 in a tenth of a second, and the withers by 3 as he trotted off after three steps. Whether he is to go at all now has half a second of its own (`GOES` in `web/horse/gait-change.ts`), and what belongs to one gait runs out with the share that is left of it. `tests/gait/steps.test.ts` rides that way as well (`sharp` in `tools/gait/flat.ts`).
+- **One stride in ten was too much.** The middle one of all strides had the croup go up and down by 18 cm in Paris, but every tenth by more than 25, and tail and rider with it; real are 16 to 24 [A]. From riding 26 on only what is beyond 11 cm down and 6 cm up is held back (`levelled` in `web/horse/stride-behind.ts`): the middle one has 16.5 cm and the tenth 23.6.
 - **The walk stood still in the back.** On a long rein the sign for a horse who has come apart took six tenths of the swing out of him, at the walk too, where a long rein lets him swing most. The hips rolled by 2.2° at 1.3 m/s and now by 7 to 9°, real are 8.5 to 10.5 [G]; against the way he goes they turn by 9 to 10° instead of 4, real are 7.7 to 9.7 [G]. A trot that is brought back to a walk keeps half its swing for the two seconds that takes, and had none.
 - **A corner behind the saddle.** A croup that sinks by 8 cm at the canter took the loin only half of the way with it, and the skin made up for the rest within a hand's breadth: 23 to 34° of corner in every stride, on the flat and over every fence. The loin is now held where it meets the croup (`lumbar` in `web/anatomy.ts`) and the way to the saddle takes it up, 16° at the sharpest place. `tests/gait/back.test.ts` watches it. This one is a repair of the body and goes for old rides too.
 - **A horse who hangs on one rein** went over by 11° on a straight line and stood at 2 to 5° in a right turn in Paris that needs 16, so he looked stiff on one rein and drunk on the other. The sign for it (`hang` in `web/horse/aids.ts`) leaned three times as far as he does for the whole of a turn. Now the body stands over the feet as the turn asks for: 1.5° beside it on the average of 84 strides in two rounds, 2° short in right turns and .6° over in left ones. That he hangs still shows in his quarters, which go out, and in the bend of his neck.
@@ -234,12 +235,12 @@ What is not right yet: a foot that comes down late in a change of lead starts to
 
 | | Trunk rocks | Croup up and down | Hips tip | Croup tucked | Hips roll | Quarters to one side | How one knows him |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Thalia | 8.4 | 19 | 15 | 3 | 10 | 0 | by nothing: even and round, the measure for the others |
+| Thalia | 8.4 | 18 | 15 | 3 | 10 | 0 | by nothing: even and round, the measure for the others |
 | Orion | 4.4 | 11 | 11 | -3 | 9 | 1 left | lies flat, covers ground, the croup hardly moves |
-| Sienna | 6.8 | 21 | 13 | 4 | 8 | 4 left | quick and tight, throws the croup up |
-| Selene | 12.0 | 23 | 20 | 8 | 10 | 1 left | sits down in every stride and comes up in front |
+| Sienna | 6.8 | 20 | 13 | 4 | 8 | 4 left | quick and tight, throws the croup up |
+| Selene | 12.0 | 21 | 20 | 8 | 10 | 1 left | sits down in every stride and comes up in front |
 | Mistral | 7.2 | 11 | 14 | 5 | 14 | 0 | falls from one hip onto the other, low behind |
-| Vesper | 8.7 | 22 | 15 | 5 | 9 | 4 right | tail over the croup, bounces behind, never quite straight |
+| Vesper | 8.7 | 20 | 15 | 5 | 9 | 4 right | tail over the croup, bounces behind, never quite straight |
 
 `tests/gait/six.test.ts` fails when two of them come too close from behind. Real horses of one breed differ by less, these are types.
 
