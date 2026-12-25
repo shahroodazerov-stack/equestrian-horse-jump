@@ -34,8 +34,8 @@ export const place={
 }
 const texel=.1875
 // Share of the light behind him that the fibres at his outline hand on.
-const fuzz={cloth:'.90',hair:'.36',none:'0.',suit:'.90*sheens_[kind_].w'} // leather, rubber and metal have no fibres
-const fibres=(id:string)=>fuzz[/^hide-|^hair-/.test(id)?'hair':/^tack-suit/.test(id)?'suit':/^tack-(rein|leather|steel)/.test(id)?'none':'cloth']
+const fuzz={cloth:'.90',hair:'.36',none:'0.',suit:'.90*sheens_[kind_].w',coat:'.36'} // leather, rubber and metal have no fibres
+const fibres=(id:string)=>fuzz[/^hide-|^hair-/.test(id)?'hair':/^tack-suit/.test(id)?'suit':/^tack-sleeve/.test(id)?'coat':/^tack-(rein|leather|steel)/.test(id)?'none':'cloth']
 const pars=`
  uniform vec3 bodyAt_;uniform sampler2D groundLight;uniform vec4 groundBox,shadowAt;uniform vec3 groundSky,groundSun,roomEye,roomHalf,around[9];uniform vec2 shadowTurn;
  // How much of a soft round patch of the ground lies in his own shadow.

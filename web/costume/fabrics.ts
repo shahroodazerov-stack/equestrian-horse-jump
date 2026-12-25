@@ -65,7 +65,7 @@ export const crook=`// Round the crook of the elbow the sleeve lies in rings: cl
 // Fine worsted. Seams, the front edge and topstitching are drawn from the
 // flat pattern, so they stay sharp at any distance.
 export function worsted(tone:T.Color,fit:Build,front:[number,number],plain=0,pipe?:T.Color,tailed=false){
- const look={rough:plain?.60:.82,sheen:plain?.24:.11,sheenRough:plain?.38:.55,sheenTone:pale(tone,.30),key:plain+(tailed?'t':'')}
+ const look={rough:plain?.60:.82,sheen:plain?.24:.11,fibres:.4,sheenRough:plain?.38:.55,sheenTone:pale(tone,.30),key:plain+(tailed?'t':'')}
  const s=new T.Vector3(...fit.shoulderR),c=Math.cos(-fit.fold),n=Math.sin(-fit.fold)
  const shoulder=new T.Vector2(s.x*n+s.y*c,s.z)
  return stuff(look,{tone0:{value:tone},pipe:{value:pipe??tone},piped:{value:pipe?1:0},joint:{value:shoulder},opening:{value:new T.Vector2(...front)},elbow:{value:fit.upper}},`
