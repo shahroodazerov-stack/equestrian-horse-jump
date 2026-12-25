@@ -28,10 +28,10 @@ const taken=new WeakSet<object>()
 export const practised=(ride:object)=>taken.has(ride)
 onRide({begin(run){if(run.from)taken.add(run.rec)}})
 // The same as a briefing does, without its page.
-function enter(c:Course,first?:typeof app.grandPrix){
+function enter(c:Course,first?:typeof app.grandPrix,again=false){
  app.lessonAt=-1;app.round=undefined;app.grandPrix=first;app.course=c;app.briefFrom=c.circuit?'circuit':'home';app.rehearsal=false
  app.rideStart=0;app.wide=false;app.planned=undefined;app.withGhost=false
- begin()
+ begin(again)
 }
 const twin=(c:Course,site=c.circuit!.site,like=c)=>visit(c,site,like.circuit!.mount,site===like.circuit!.site?like.circuit!.sand:stops[site].sand,site===like.circuit!.site&&!!like.circuit!.floodlights,site===like.circuit!.site&&like.circuit!.hour==='evening')
 // The same class one stop further. The pages of the shows go along.
@@ -49,8 +49,8 @@ export type Row=[main:Offer,...next:Offer[]]
 export function offer(s:State):Row{
  const c=app.course,q=app.round,out=app.outcome
  const once=s.fence?fenceAgain.ride(s.fence.n):'',fence:Offer|undefined=once?{act:once,text:tr`Fence ${s.fence!.name} again`}:undefined
- // After a jump-off it is the class that is ridden again, from its first round.
- const again:Offer={act:out&&out.class.id!==c.id?'again':'start',text:tr`Ride again`}
+ // A jump-off is ridden again by itself, and the round before it stands. Or the class, from its first round.
+ const again:Offer={act:'start',text:out?.first?tr`Jump-off again`:tr`Ride again`},whole:Offer|undefined=out?.first&&{act:'again',text:tr`Both rounds`}
  const pick=():Row=>{
   if(app.lessonAt>=0){
    const next=app.lessonAt+1
@@ -61,18 +61,20 @@ export function offer(s:State):Row{
   if(q&&!q.ended)return [{act:'offer',text:tr`Next round`,go:()=>{action('resume');begin()}}]
   if(q)return [{act:'comp',text:tr`Championships`}]
   if(out?.waiting)return [{act:'offer',text:tr`To the jump-off`,go:()=>{if(!todayJumpOff())enter(jumpOffOf(c),app.grandPrix)}}]
-  // The first night is over: the lessons hand over what was helped.
-  if(out&&isFirstNight(c))return [{act:'first-night',text:tr`Ride again`},{act:'lesson1',text:tr`Lesson 2`}]
+  // The first night is over: a short course for one more go, or the lessons, which hand over what was helped.
+  if(out&&isFirstNight(c))return [again,{act:'clock',text:tr`Against the clock`},{act:'lesson1',text:tr`Lesson 2`},...(whole?[whole]:[])]
   // The class of the day has been ridden: to its page.
   const on_=onward(app.lastResult);if(on_)return on_
   if(todayWords()?.counted)return [again,{act:'today',text:tr`Class of the day`}]
   // The first class went well: a horse of his own is next.
   if(out&&isFirstClass(c)&&!app.disk.career?.state&&(s.clear||placed(s.place,out.rows.length)))return [again,{act:'career',text:tr`New career`}]
   // A fence that fell comes before any other place.
-  if(fence)return [again,fence]
+  if(fence)return [again,fence,...(whole?[whole]:[])]
   if(c.circuit&&out){
    const track=Math.max(0,coursesAt(c.circuit.site).findIndex(k=>k.id===out.class.id))
    if(track&&!challenge(c)&&s.clear&&s.place===1){const gp=coursesAt(c.circuit.site)[0];return [again,{act:'offer',text:tr`Grand Prix, ${tall(gp)} m`,go:()=>enter(twin(gp,c.circuit!.site,c))}]}
+   // Whoever has won the jump-off has nothing to gain in it.
+   if(whole)return s.place===1?[further(c,track),whole]:[again,whole,further(c,track)]
    const less=lessHelp(app.lastResult,s.clear);return less?[again,less,further(c,track)]:[again,further(c,track)]
   }
   const trail=trails.findIndex(t=>t.id===c.id)
@@ -82,4 +84,4 @@ export function offer(s:State):Row{
  const row=pick();ready=row.find(o=>o.go);return row
 }
 on('offer',()=>ready?.go?.())
-on('again',()=>enter(app.outcome!.class))
+on('again',()=>enter(app.outcome!.class,undefined,true))

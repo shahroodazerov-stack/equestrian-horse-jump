@@ -9,7 +9,7 @@ import type {Ride} from '../vault'
 import {say} from '../../content/text'
 
 export type Word='deep'|'right'|'long'|'rail'|'stop'|'out'|'water'|'hit'|'lucky'
-export const words:Record<Word,string>={deep:'Deep',right:'Right',long:'Long',rail:'Rail',stop:'Stop',out:'Run-out',water:'Water',hit:'Hit',lucky:'Rattled'}
+export const words:Record<Word,string>={deep:'Too close',right:'Good spot',long:'Too far off',rail:'Rail down',stop:'Stopped',out:'Ran out',water:'In the water',hit:'Hit it',lucky:'Touched it'}
 // Every cause of content/ride-events.ts, some of them split by how it came
 // about. First what it was, then what to do instead.
 export type Why=Cause|'deep'|'long'|'turn'|'landing'|'angle'|'spread'|'early'|'stride'|'late'|'unasked'|'leg'|'behind'|'ahead'|'mouth'|'wide'|'inside'
@@ -126,8 +126,8 @@ export function shares(ride:Pick<Ride,'steps'|'events'|'fatigue'>,c:Course,lift:
  if(danger<.78&&rest>.02)list.push({why:'angle',part:rest})
  return {list:list.sort((a,b)=>b.part-a.part),off:dist-spot,early,spot}
 }
-// Too close to a wide fence, or between the two of a combination, a horse with a body of
-// his own has too little canter, and to shorten him makes it worse. Riders who came .4 m/s
+// Too close to a wide fence, or between the two of a combination, the horse of riding 30
+// has too little canter, and to shorten him makes it worse. Riders who came .4 m/s
 // quicker had 9 of 100 wide fences down, those who came as much slower had 24. Whoever is
 // this quick already, in metres a second, has the canter and has to wait.
 const forward=6.2
@@ -135,7 +135,7 @@ const forward=6.2
 // came about.
 function named(j:Partial<Jump>,g:Course['g'][number],ride:Pick<Ride,'steps'|'events'|'version'>,tick:number):Why{
  const c=j.cause??'none'
- if(c==='distance'&&j.call==='deep'&&g.k===1&&ride.version>=26&&(j.forward??9)<forward){if(g.part>1)return 'inside';if(g.l)return 'wide'}
+ if(c==='distance'&&j.call==='deep'&&g.k===1&&ride.version>=30&&(j.forward??9)<forward){if(g.part>1)return 'inside';if(g.l)return 'wide'}
  if(c==='distance')return j.call==='long'?'long':j.call==='deep'?'deep':c
  if(c==='slow'&&g.l)return 'spread'
  // From 25 on nobody asks for the jump, but a leg in the last stride still brings his

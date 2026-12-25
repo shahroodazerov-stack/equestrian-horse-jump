@@ -68,6 +68,7 @@ function perform(a:string){
  }
  if(app.screen==='away'){
   if(['back','sheet','enter','padstart','pause'].includes(a))goOn()
+  else if(a==='pad-again')answer(a)
   return
  }
  if(career.act(a))return

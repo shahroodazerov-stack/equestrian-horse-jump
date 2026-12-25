@@ -22,6 +22,7 @@ export type View={
  turned:boolean              // the turn he comes out of was ridden as it should be
  fit:-1|0|1                  // his stride wants to be shorter (below 0) or longer, or fits
  beats:number,idle:number    // legs that met his stride, and seconds since the last leg
+ asked:number                // legs since he went into this gait
  missed:boolean              // the last one came between two strides
  power:number,balance:number,against:number // his canter, and how much he leans on the hand
  took:number,gave:number     // seconds both reins are held, and since they were let go
@@ -32,14 +33,18 @@ export type Line=string|{now:string}|{stay:string}
 // How to make the strides fit, once both the leg and the hands have been taught.
 const fit=(v:View)=>!v.fit||v.turn?'':v.fit>0?v.legs?tr`Too far off. {jump}, longer.`:tr`Too far off. Hold {up}.`:tr`Too close. {down} and {collect}.`
 const between_=()=>tr`Off the beat. Wait for the third one.`
-const canter=(v:View)=>!v.legs?tr`{up} Canter.`:v.fell?tr`${v.horse} waits for your legs. {jump} Canter.`:tr`{jump} Both legs, again and again. Canter.`
+// One leg changes nothing that can be seen, so she says that it was right and not yet enough.
+const again=(v:View):Line|undefined=>v.legs&&v.asked&&v.idle<1.3?{now:tr`He felt that. {jump} And again.`}:undefined
+const canter=(v:View)=>!v.legs?tr`{up} Canter.`:v.fell?tr`${v.horse} waits for your legs. {jump} Canter.`:tr`{jump} Both legs, once in each stride, until he canters.`
 // A half-halt: the hand closes, and what counts is that it opens again.
 const halt=(v:View,ask:boolean):Line|undefined=>v.against>.3?{now:tr`Let go. ${v.horse} leans on you.`}:v.took>.3?{now:tr`And let go.`}:v.took?{now:tr`Hold {collect}.`}:v.gave<1.8?{now:tr`Light. Hands still.`}:ask?tr`Hold {collect} for one stride.`:undefined
 export const lines:((v:View)=>Line)[]=[
  // Walk and canter
- v=>v.gait===0?tr`{up} Walk on.`:
-  v.gait===1?v.in<4.4?v.look:v.legs?tr`{jump} Both legs, again and again. Trot.`:tr`{up} Trot.`:
-  v.gait===2?v.fell&&v.legs?canter(v):v.in<2.4?tr`Trot, two beats.`:canter(v):
+ // One key from the halt into the canter: the legs. Whoever does nothing hears it in another
+ // way, and then once more.
+ v=>v.gait===0?v.legs?v.in<6?tr`{jump} Both legs, and he walks on.`:v.in<14?tr`Press {jump} once, and he walks on.`:tr`${v.horse} is waiting for you. {jump} Both legs.`:v.in<6?tr`{up} Walk on.`:v.in<14?tr`Hold {up}, and he walks on.`:tr`${v.horse} is waiting for you. Hold {up}.`:
+  v.gait===1?again(v)??(v.in<4.4?v.look:v.legs?tr`{jump} Both legs, once in each stride, until he trots.`:tr`{up} Trot.`):
+  v.gait===2?v.fell&&v.legs?canter(v):v.in<2.4?tr`Trot, two beats.`:again(v)??canter(v):
   !v.started?v.in<2&&!v.fell?tr`Canter, three beats.`:!v.legs?'':v.beats>=3?v.idle>1.4?tr`{jump} Again, once a stride.`:tr`That was the beat.`:v.missed?between_():tr`{jump} Legs, on every third beat.`:
   v.next===1?v.strides<9?tr`A pole. Sit still.`:'':
   v.next===2?v.landed<5?tr`${v.horse} jumps alone.`:v.legs&&v.strides<9?tr`{jump} Legs, on every third beat.`:'':
@@ -138,11 +143,13 @@ export function wrong(j:Judged|undefined,why:Why|'past'|'order'|'lost',fence:str
   case 'behind':return tr`Left behind in the air. Hold {up} at the take-off.`
   case 'ahead':return tr`On the neck too soon. Wait for the take-off.`
   case 'mouth':return tr`Your hand held in the air. Hold {up} there.`
-  case 'line':return side<0?tr`${wide} m left of the middle. Look at the middle while you turn.`:tr`${wide} m right of the middle. Look at the middle while you turn.`
+  // A hand's breadth is no side.
+  case 'line':return Math.abs(side)<.15?tr`Look at the middle while you turn.`:side<0?tr`${wide} m left of the middle. Look at the middle while you turn.`:tr`${wide} m right of the middle. Look at the middle while you turn.`
   case 'angle':return tr`Crooked. Go deeper into the turn.`
   case 'slow':case 'spread':return tr`Too slow. {jump} out of the turn, and {up}.`
   case 'fast':case 'heat':return tr`Too fast. Sit back with {down}.`
   case 'deep':return cm?tr`${cm} cm too close. {down} and {collect} six strides out.`:tr`Too close. {down} and {collect} six strides out.`
+  case 'wide':case 'inside':return cm?tr`${cm} cm too close. {jump} once a stride, and ride forward to it.`:tr`Too close. {jump} once a stride, and ride forward to it.`
   case 'long':return cm?tr`${cm} cm too far off. {up} and {jump} six strides out.`:tr`Too far off. {up} and {jump} six strides out.`
   case 'sight':case 'trust':return tr`${horse} was looking at it. {jump} when the ears go forward.`
   default:return tr`The same again.`

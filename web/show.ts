@@ -2,6 +2,7 @@
 // time to beat is the same each time you come back to it.
 import {rand} from './mesh'
 import {challenge,goldTime} from '../content/pace'
+import {isDrawn} from '../content/drawn'
 import type {Course} from '../content/courses'
 import {others} from './interface/level'
 
@@ -21,10 +22,11 @@ export const roster:Rider[]=[
 // Faults and time of the round, then of the jump-off for those who reached it.
 export type Line={name:string,team:string,horse:string,faults:number,time:number,out?:boolean,off?:{faults:number,time:number},you?:boolean}
 const cents=(t:number)=>Math.round(t*100)/100
+// On a track drawn for a small ring nobody gets as fast between the turns.
 // A good clear round for each build of horse. Rivals are measured
 // against the horse you ride, so a shorter stride is no handicap.
 export function par(c:Course,build:number){
- return challenge(c)?goldTime(c,build):c.len/[6.46,6.86,6.09][build]
+ return challenge(c)?goldTime(c,build):c.len/[6.46,6.86,6.09][build]/(isDrawn(c)?.965:1)
 }
 // How often a rider has one fence down, by the height of the course in metres.
 // Each has a height at home, and above it rails fall quickly. At 1.40 m a good
@@ -48,8 +50,8 @@ const seeded=(c:Course,season:number)=>{
  for(const ch of c.id+'/'+(c.circuit?.site??0)+'/'+season)h=Math.imul(h^ch.charCodeAt(0),16777619)
  return rand(h>>>0)
 }
-const speed=(c:Course)=>challenge(c)||c.mode===3?1:c.id.startsWith('masters')?.2:.7
-export const twoRounds=(c:Course)=>c.id.startsWith('masters')
+const speed=(c:Course)=>challenge(c)||c.mode===3?1:twoRounds(c)?.2:.7
+export const twoRounds=(c:Course)=>/^(masters|night)\d/.test(c.id)
 // `level` is how strong they are, 100 as in real life: web/interface/level.ts.
 export function field(c:Course,build:number,season=0,off?:Course,level=100):Line[]{
  const r=seeded(c,season),forward=speed(c)
@@ -70,10 +72,11 @@ export function compare(a:Line,b:Line){
 }
 export const ranked=(rows:Line[])=>[...rows].sort(compare)
 export const placed=(rows:Line[])=>1+ranked(rows).findIndex(q=>q.you)
-// The leader's clear time, once a time decides the class.
-export function toBeat(rows:Line[]){
+// The time of the leader, once a time decides the class. In a jump-off it is the one of his
+// second round, with the faults that he had there.
+export function toBeat(rows:Line[]):{time:number,faults:number}|undefined{
  const best=ranked(rows).find(q=>!q.you)
- return best&&!best.out&&!best.faults?best.off&&!best.off.faults?best.off.time:best.time:undefined
+ return best&&!best.out&&!best.faults?best.off?{time:best.off.time,faults:best.off.faults}:{time:best.time,faults:0}:undefined
 }
 export const thousands=(n:number)=>Math.round(n).toLocaleString('en-US').replace(/,/g,'\u00a0')
 export const money=(n:number)=>(n<0?'−€':'€')+thousands(Math.abs(n))

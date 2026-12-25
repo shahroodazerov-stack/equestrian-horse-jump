@@ -11,15 +11,20 @@ const rows=(list:Record<string,string|readonly string[]>,now?:true):Row[]=>Objec
 export const words:readonly Row[]=[
  // --- In the saddle ---------------------------------------------------------------
  ...rows({
+  '{jump} Both legs, and he walks on.':['Both legs, and he walks on.','Close your legs, and off he goes.'],
+  'Press {jump} once, and he walks on.':'Just close both legs once, then he walks on.',
+  '* is waiting for you. {jump} Both legs.':['Take your time. He’s waiting for you.','He’s waiting for your legs. Both of them, and off you go.'],
   '{up} Walk on.':['And walk on.','Off you go, walk on.'],
   'Drag with the mouse to look around.':'Have a look round while he walks.',
   'The right stick looks around.':'Have a look round while he walks.',
   'Drag to look around.':'Have a look round while he walks.',
   '{up} Trot.':['Now trot.','And trot on.'],
-  '{jump} Both legs, again and again. Trot.':['Both legs, again and again, until he trots.','Leg, and leg, and trot.'],
+  'Hold {up}, and he walks on.':'Lean forward and stay there, then he walks on.',
+  '* is waiting for you. Hold {up}.':['Take your time. He’s waiting for you.','He’s waiting. Lean forward, and off you go.'],
+  '{jump} Both legs, once in each stride, until he trots.':['Both legs, once in each stride, until he trots.','Leg, and leg, and trot.'],
   'Trot, two beats.':'That’s the trot. One, two, one, two.',
   '{up} Canter.':['And canter.','Now canter, please.','Canter on.'],
-  '{jump} Both legs, again and again. Canter.':['Both legs, again and again, until he canters.','Leg, and leg, and canter.'],
+  '{jump} Both legs, once in each stride, until he canters.':['Both legs, once in each stride, until he canters.','Leg, and leg, and canter.'],
   '* waits for your legs. {jump} Canter.':['He’s waiting for your legs. And canter.','You stopped asking, so he stopped cantering. Legs again.'],
   'Canter, three beats.':'That’s the canter. One, two, three. One, two, three.',
   '{jump} Legs, on every third beat.':['Now your legs, on every third beat.','One, two, leg. One, two, leg.','Keep asking, on every third beat.'],
@@ -139,6 +144,7 @@ export const words:readonly Row[]=[
   'Too slow. {jump} out of the turn, and {up}.':'Too slow. Leg out of the turn, and forward.',
   'Too fast. Sit back with {down}.':'That’s too fast. Sit back.',
   '*oo close. {down} and {collect} six strides out.':'Too close. Sit back and take him together, six strides out.',
+  '*oo close. {jump} once a stride, and ride forward to it.':'Too close, because there was no canter. Leg in every stride, and ride forward to it.',
   '*oo far off. {up} and {jump} six strides out.':'Too far away. Ride forward earlier, six strides out.',
   '* was looking at it. {jump} when the ears go forward.':'He was looking at it. When his ears go forward, leg on.',
   'The same again.':'That happens. Same again.',
@@ -149,7 +155,8 @@ export const words:readonly Row[]=[
   '* strides. 7 was the plan. Shorter.':'Too few. I want seven short ones.',
   'No power out of the turn. {jump} once a stride.':'No power out of that turn. Leg, once a stride.',
   'You held on. One stride, then let go.':'You held on, so he leaned on you. One stride, and then let go.',
-  'Heavy. {collect} in the turn for one stride, and let go.':'He’s heavy in front. Take him in the turn, one stride, and let go.'
+  'Heavy. {collect} in the turn for one stride, and let go.':'He’s heavy in front. Take him in the turn, one stride, and let go.',
+  'He felt that. {jump} And again.':['Good, he felt that. And again.','Yes. And again.','And again.']
  },true),
  // --- At home, after each of five tries -------------------------------------------
  ...rows({
@@ -230,6 +237,9 @@ export const after:Readonly<Record<string,string|readonly string[]>>={
  'one-deep':'You got too close. Shorten him six strides out, so the last one fits.',
  'near-deep':'That was tight, and he folded up for you. Shorten him earlier.',
  'many-deep':'You keep getting too close. Decide six strides out, and stay with it.',
+ 'one-forward':'Too close, because you came too quietly. Ride forward to the wide ones.',
+ 'near-forward':'That was tight. Ride forward to a wide one, don’t wait for it.',
+ 'many-forward':'You’re waiting for the wide ones, and then you get too close. Ride forward to them.',
  'one-long':'You took off miles away. More leg early on, or wait for one more.',
  'near-long':'That was very long. He stretched for you, but please don’t do it again.',
  'many-long':'You’re hoping for a distance. Ride forward early, or wait and add one.',
