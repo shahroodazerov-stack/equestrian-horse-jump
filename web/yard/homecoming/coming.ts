@@ -138,7 +138,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
   const w=Math.tan(lens.fov*PI/360),far=lens.from.distanceTo(lens.to);lens.to.addScaledVector(p.set(1,0,0).applyQuaternion(c.quaternion),tall*whole.mid*w*wide*far);lens.fov=mix(lens.fov,Math.atan(w*mix(.84,1.30,clip((whole.half/.80-.84)/.46)))*360/PI,tall)
  }
  let run=runner({x:0,z:0,heading,k:1,ground,landed(_i,p,speed){const on=steep(p.x,p.z)>0||p.y>.5;say(on?'ramp':'step',clip(.30+speed*.35),p)}}),way=over
- const s={t:0,place:'ramp' as Place,since:0,far:starts,pace:0,stood:0,doing:'held' as 'held'|'turn'|'smells'|'scrapes'|'gathers'|'rolls'|'shakes'|'eats',phase:0,called:9,heard:9,shook:9,breath:.3,tight:0,sway:0,mine:0,pull:0,held:0,lead:0,end:false,bite:0,free:false,back:0,again:false,out:0,off:-1}
+ const s={t:0,place:'ramp' as Place,since:0,far:starts,pace:0,stood:0,doing:'held' as 'held'|'turn'|'smells'|'scrapes'|'gathers'|'rolls'|'shakes'|'eats',phase:0,called:9,heard:9,shook:9,breath:.3,tight:0,sway:0,mine:0,pull:0,held:0,lead:0,end:false,bite:0,free:false,back:0,turned:0,again:false,out:0,off:-1}
  const calm=settle(3.6,9),lens:Lens={from:V(),to:V(),fov:46,open:.008,bright:1},ring=V(),palm=V(),nose=V(),face=V(),calmly=V(),out=V(),p=V(),q=V(),turn=new T.Quaternion(),basis=new T.Matrix4();let pose:ReturnType<Loose['pose']>|undefined,cut=true,wide=1.78
  const mine=new Set<T.Object3D>([l.root,rope.mesh,snap,hands.right.group,hands.left.group,steam.points,chaff.mesh]),hidden:T.Object3D[]=[]
  // --- From one place to the other ---
@@ -172,7 +172,10 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
  }
  // --- His feet: along the way, or to a point in the box ---
  function follow(dt:number,want:number){
-  const r=run.state;while(s.far<way.length){const a=way.at(s.far),h=way.heading(s.far),d=(r.x-a.x)*cos(h)-(r.z-a.z)*sin(h);if(d>.02)s.far+=min(d,.05);else break}
+  const r=run.state
+  // How far he has come, to a hair's breadth. In steps of two centimetres it was, and your eye goes by it: at every second picture you stood
+  // still and at the next one you went twice as far.
+  for(let k=0;k<12&&s.far<way.length;k++){const a=way.at(s.far),h=way.heading(s.far),d=(r.x-a.x)*cos(h)-(r.z-a.z)*sin(h);if(d<.0004)break;s.far+=min(d,.05)}
   const to=way.at(s.far+.95),e=wrap(atan2(-(to.z-r.z),to.x-r.x)-r.heading);run.step(dt,want,clip(e*2.4,-1.1,1.1));run.settle(dt,-1)
  }
  function wish(dt:number):Wish{
@@ -202,7 +205,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
   void dt;return w
  }
  // --- Where one looks from ---
- function view(w:number,h:number){
+ function view(w:number,h:number,went:number){
   const tall=clip((1.2-w/h)/.6),r=run.state,n=o.still?0:s.t,put=(a:T.Vector3,c:T.Vector3,fov:number,bright:number,open=.008)=>{lens.from.copy(a);lens.to.copy(c);lens.fov=fov;lens.bright=bright;lens.open=open;lens.focus=face.lengthSq()?a.distanceTo(face):undefined}
   if(s.place==='ramp'){const k=ease(s.since/8),a=inLorry(R+.3);put(V(mix(-2.9,-1.5,k),1.42,mix(15.4,14.2,k)),V(mix(2.9,3.5,k),mix(2.25,2.3,k),mix(6.6,6.9,k)).lerp(a.setY(2.1),tall*.8),mix(mix(36,31.5,k),58,tall),1.22)}
   else if(s.place==='box'){
@@ -221,7 +224,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
    const in_=s.place==='aisle',k=in_?1:ease((s.far-starts-.6)/4.6),front=mix(2.75,.20,k)-s.lead*k,side=mix(1.62,1.06,k),A=way.at(s.far+front),H=way.heading(s.far+front),bob=.012*clip(r.speed)*sin(s.sway*2)*(o.still?0:1)
    const a=V(A.x-side*sin(H),feel.eyes+bob,A.z-side*cos(H)),ahead=way.at(s.far+front+4.2),right=V(sin(H),0,cos(H)),to=face.clone().lerp(ahead.setY(1.42).addScaledVector(right,1.35),k*.90)
    // However narrow the picture is, his face stays in it.
-   const half=Math.atan(Math.tan(mix(mix(52,56,k),mix(66,70,k),tall)*PI/360)*w/h),a0=atan2(to.z-a.z,to.x-a.x),a1=atan2(face.z-a.z,face.x-a.x),off=wrap(a1-a0),d=hypot(to.x-a.x,to.z-a.z),more=off-clip(off,-min(.34,half*.48),min(.44,half*.62));if(more){to.x=a.x+d*cos(a0+more);to.z=a.z+d*sin(a0+more)}
+   const half=Math.atan(Math.tan(mix(mix(52,56,k),mix(66,70,k),tall)*PI/360)*w/h),a0=atan2(to.z-a.z,to.x-a.x),a1=atan2(face.z-a.z,face.x-a.x),off=wrap(a1-a0),d=hypot(to.x-a.x,to.z-a.z),must=off-clip(off,-min(.34,half*.48),min(.44,half*.62)),more=cut?must:mix(must,s.turned,exp(-7*went));s.turned=more;if(more){to.x=a.x+d*cos(a0+more);to.z=a.z+d*sin(a0+more)}
    put(a,to,mix(mix(52,56,k),mix(66,70,k),tall),in_?1.42:1.30,.0024)
   }
   if(!o.still)lens.from.add(p.set(.006*sin(n*.71),.005*sin(n*1.13+1),.006*sin(n*.57+2)));lens.bright!*=1
@@ -265,7 +268,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
   }
   s.lead+=(rein.ahead*clip(r.speed/.5)-s.lead)*min(1,dt*1.4);s.pace=r.speed;s.sway+=s.mine*dt*2*PI/1.45
   {const w_=wish(dt),hall=s.place!=='box'||s.doing==='held'||s.doing==='turn';pose=l.pose(s.t,calm(dt,own&&hall?led(w_,own,{t:s.t,seed:o.who.seed,going:clip(run.state.speed/.6),you:lens.from}):w_))};face.set(1.20,1.80,0).applyMatrix4(pose.face).applyMatrix4(pose.root);ring.copy(chin).applyMatrix4(pose.face).applyMatrix4(pose.root)
-  if(cut)calmly.copy(face);else calmly.lerp(face,1-exp(-dt*3));view(w,h)
+  if(cut)calmly.copy(face);else calmly.lerp(face,1-exp(-dt*3));view(w,h,dt)
   if(s.off>=0){
    // The wire glows for a moment longer. Then there is what comes in from the yard, a strip as broad as the door is open.
    const glow=exp(-s.off*17),gap=1-ease((s.off-feel.moon)/(feel.shuts-feel.moon)),in_=ease((s.off-.10)/.6)*Number(s.off<feel.shuts);spot.intensity=over_.power*near*glow;coat.bed(p_glow.copy(glows_).multiplyScalar(max(.0001,glow)));aisle.intensity=5*meter*glow;hung.burn(.75*glow,glow);last.open(gap);for(const [m,was] of depths)m.color.copy(was).multiplyScalar(mix(.06,1,glow))
@@ -334,7 +337,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
  them.face(b);them.sit(o.others,true);them.show(false)
  goes('ramp')
  return {
-  horse:l,yard:yd,box:b,bed,lens,row:them,lights:{spot,amber,lamp,aisle},get state(){return s},get run(){return run},get pose(){return pose},
+  horse:l,yard:yd,box:b,bed,lens,row:them,lights:{spot,amber,lamp,aisle},get state(){return s},get run(){return run},get pose(){return pose},hand,snap,
   step(dt:number,hd:Hand,w:number,h:number){wide=w/h;for(let left=min(dt,.25);left>1e-5;left-=1/30)tick(min(left,1/30),hd,w,h);hold();if(pose&&(s.place==='aisle'||s.place==='box'))set.ground(l,pose)},
   // To a place of the way, for pictures.
   to(place:Place,far?:number){goes(place);if(far!==undefined){const a=way.at(far);s.far=far;const n=runner({x:a.x,z:a.z,heading:way.heading(far),k:1,ground:s.place==='yard'?ground:()=>0});n.state.speed=1.2;run=n}},
