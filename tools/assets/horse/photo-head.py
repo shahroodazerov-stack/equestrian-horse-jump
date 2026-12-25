@@ -18,7 +18,9 @@ from PIL import Image,ImageDraw
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import bound
 from bound import unit
-SKINS=os.environ.get('SKINS','/mnt/project-files/horse/skins/photos')
+SKINS_='/mnt/project-files/horse/skins/photos'
+def SKINS(n):
+    f=f'{os.environ.get("SKINS",SKINS_)}/{n}.jpg';return f if os.path.exists(f) else f'{SKINS_}/{n}.jpg'
 ease=lambda a,b,v:(lambda t:t*t*(3-2*t))(np.clip((np.asarray(v,float)-a)/(b-a),0,1))
 C0=np.array([1.26,1.75,0.])
 # The places on our own head, ahead and up as seen from the side, and how much each of them is to be trusted.
@@ -70,7 +72,7 @@ def setup(body):
         at,_,_=ray.intersects_location(np.array([[v[0],v[1],-1.]]),[[0,0,1.]],multiple_hits=False);L[k]=at[0]
     names=list(PH);data=[]
     for n in names:
-        q=PH[n];W,H=Image.open(f'{SKINS}/{n}.jpg').size;q['size']=(W,H);X=[];Y=[];w=[];lab=[]
+        q=PH[n];W,H=Image.open(SKINS(n)).size;q['size']=(W,H);X=[];Y=[];w=[];lab=[]
         for k,v in q['pts'].items():
             base,sd=(k.split('_')+[q['side']])[:2];p=L[base].copy()
             if sd=='R' and base!='lipU':p[2]=-p[2]
@@ -196,7 +198,7 @@ def lattice(cams,co):
 SKIN={
  'chestnut-face-close':dict(light=(-.25,1.),gain=.80,where=[((1.40,1.52,.05),(.12,.13,.12),1.),((1.27,1.68,.08),(.11,.13,.10),.9)],
   keep=[(470,1010),(500,960),(560,905),(620,765),(720,690),(760,640),(880,600),(985,640),(1040,690),(1000,790),(985,900),(965,1000),(950,1100),(936,1200),(928,1300),(934,1400),(953,1500),(983,1570),(1003,1640),(998,1720),(968,1800),(933,1880),(898,1960),(850,2005),(760,2015),(680,2000),(620,1975),(585,1890),(550,1790),(530,1690),(500,1640),(430,1550),(380,1480),(330,1430),(330,1330),(400,1235),(440,1120)],
-  drop=[[(720,630),(775,630),(860,870),(880,1000),(878,1150),(858,1300),(826,1300),(785,1200),(735,1000),(708,850),(695,700)],[(650,1640),(690,1608),(742,1640),(735,1700),(724,1800),(700,1850),(665,1790),(642,1710)],[(980,1630),(1015,1630),(1015,1735),(980,1725)],[(660,1945),(880,1975),(840,2000),(700,1990)]],
+  drop=[[(720,630),(775,630),(860,870),(880,1000),(878,1150),(858,1300),(826,1300),(785,1200),(735,1000),(708,850),(695,700)],[(650,1640),(690,1608),(742,1640),(735,1700),(724,1800),(700,1850),(665,1790),(642,1710)],[(980,1630),(1015,1630),(1015,1735),(980,1725)],[(660,1945),(880,1975),(840,2000),(700,1990)],[(535,1370),(585,1375),(606,1430),(614,1510),(600,1545),(560,1530),(540,1450)]],
   spots=[(390,1240),(393,1266),(690,1338),(872,1215),(600,1512),(610,1555),(617,1540),(585,1615),(588,1640),(540,1640),(680,1822),(700,1870),(765,1850),(805,1835),(760,1965),(585,1910),(545,1650)]),
  'white-face-front':dict(light=(0,1.),gain=.85,where=[((1.30,1.82,.0),(.16,.22,.085),1.1),((1.37,1.64,.0),(.10,.12,.06),.9)],
   keep=[(330,740),(450,655),(560,595),(620,605),(700,700),(770,790),(850,810),(855,860),(840,950),(862,1050),(865,1180),(852,1240),(838,1280),(810,1315),(786,1360),(766,1420),(746,1480),(735,1520),(742,1590),(745,1630),(728,1700),(700,1760),(680,1790),(560,1810),(500,1800),(462,1770),(437,1740),(402,1690),(390,1640),(405,1580),(430,1530),(436,1480),(409,1440),(400,1400),(392,1300),(385,1240),(357,1180),(342,1120),(332,1060),(319,1000),(302,960),(272,900),(287,820)],
@@ -224,9 +226,9 @@ class Face:
         return co
     def lay(s,n):
         """Light of the photograph as a hill, in the plane of the picture, at 1.2 mm a point and finer."""
-        q=SKIN[n];i=names.index(n);cam=s.cams[i];co=s.alone(i);im=Image.open(f'{SKINS}/{n}.jpg').convert('RGB');uv,t,Rm=project(i,cam,move(V,co));px=1/np.median(t)/1e3   # points of the picture a millimetre
+        q=SKIN[n];i=names.index(n);cam=s.cams[i];co=s.alone(i);im=Image.open(SKINS(n)).convert('RGB');uv,t,Rm=project(i,cam,move(V,co));px=1/np.median(t)/1e3   # points of the picture a millimetre
         k=1.6/px;size=(int(im.width*k),int(im.height*k));m=Image.new('L',im.size,0);D=ImageDraw.Draw(m);D.polygon(q['keep'],fill=255);[D.polygon(o,fill=0) for o in q['drop']];[D.ellipse((o[0]-r,o[1]-r,o[0]+r,o[1]+r),fill=0) for o in q['spots'] for r in ((o[2] if len(o)>2 else 21),)]
-        rgb=(np.asarray(im.resize(size,Image.LANCZOS),np.float32)/255)**2.2;w=ease(1.,20.,distance_transform_edt(np.asarray(m.resize(size))>127)).astype(np.float32);l=np.log(np.maximum(rgb@[.35,.5,.15],.004)).astype(np.float32)
+        rgb=(np.asarray(im.resize(size,Image.LANCZOS),np.float32)/255)**2.2;w=ease(1.,36.,distance_transform_edt(np.asarray(m.resize(size))>127)).astype(np.float32);l=np.log(np.maximum(rgb@[.35,.5,.15],.004)).astype(np.float32)
         blur=lambda v,mm:gaussian_filter(v*w,mm*1.6)/np.maximum(gaussian_filter(w,mm*1.6),2e-3)
         # What is wider than two fingers is the colour of the face and the turn of its side to the light: our own head has that.
         big=l-blur(l,22.);b1,b2=gaussian_filter(big*w,.8*1.6),gaussian_filter(big*w,2.4*1.6);a=b2+.95*(b1-b2)+.45*(big*w-b1);a=.55*np.tanh(a/.55)*w
@@ -248,7 +250,7 @@ class Face:
                 see=map_coordinates(p['zb'],at/2,order=1,mode='nearest',cval=0);w=map_coordinates(p['w'],at,order=1,cval=0)*ease(.25,.60,face)*ease(.012,.004,far-see)*np.maximum.reduce([v*ease(1.25,.70,np.sqrt((((x*[1,1,-1]-c)/r)**2).sum(1))) for c,r,v in q['where']])
                 if w.max()<=0:continue
                 gx,gy,li,gr=(map_coordinates(m,at,order=1,mode='nearest') for m in p['maps']);v=(gx[:,None]*Rm[0]-gy[:,None]*Rm[1])*q['gain'];v=(v-M_*(v*M_).sum(1)[:,None])*S;G[on]+=v*w[:,None];l[on]+=li*q['gain']*w;g[on]+=gr*w;T[on]+=w
-        u=np.maximum(T,1e-3);return G/u[:,None],l/u,g/u,ease(.02,.70,T)
+        u=np.maximum(T,1e-3);return G/u[:,None],l/u,g/u,ease(.02,.85,T)
 def hill(I,light,beta):
     """As slopes() in photo.py, for 1.6 points a millimetre: the hill whose light and shade this is."""
     K=1600.;h_,w_=I.shape;P=96;I=np.pad(I,P);F=np.fft.rfft2(I);fy=np.fft.fftfreq(I.shape[0],1/K)[:,None];fx=np.fft.rfftfreq(I.shape[1],1/K)[None];f=np.hypot(fx,fy);f[0,0]=1
