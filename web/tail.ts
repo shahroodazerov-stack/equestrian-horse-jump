@@ -197,8 +197,8 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
  }
  // Puts the ropes to the end of the dock, which the lines of the waves have found, and lays the
  // middle of the tail and every bundle along them.
- type Moving={t:number,drive:number,speed:number,phase:number,touch:number,flight:number,gait:Gaits,swish:number,wet:number,turn:number,still:number}
- function onRopes(ropes_:Hanging,{t,drive,speed,phase,touch,flight,gait,swish,wet,turn,still}:Moving,x:number,y:number,z:number){
+ type Moving={t:number,drive:number,speed:number,phase:number,touch:number,flight:number,gait:Gaits,swish:number,wet:number,turn:number,still:number,open:number}
+ function onRopes(ropes_:Hanging,{t,drive,speed,phase,touch,flight,gait,swish,wet,turn,still,open}:Moving,x:number,y:number,z:number){
   const s=DOCK*fine,first=Math.floor(s),long=lowest-DOCK
   asked.at.lerpVectors(guide[first],guide[first+1],s-first);asked.along.subVectors(guide[first+1],guide[first-1]).normalize()
   asked.up.set(asked.along.y,-asked.along.x,0).normalize();x+=DX;y+=DY;asked.at.x+=x;asked.at.y+=y;asked.at.z+=z
@@ -232,7 +232,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
    const H=hanks[hank]
    for(let j=0;j<points;j++){
     const u=j/last,ago=Math.min(lates-1.001,late*slow*u/STEP),k=Math.floor(ago),g=ago-k,a=lines[k],b=lines[k+1],m=3*j,A=3*(points*one+j),B=3*(points*two+j),to=3*(points*c+j)
-    const w=out*wideAt[j]*(1+apart*u*(.8+.6*Math.cos(H.beat*2))),n=1/members[hank].length
+    const w=out*wideAt[j]*(1+u*(apart*(.8+.6*Math.cos(H.beat*2))+.34*open*(1-wet))),n=1/members[hank].length
     // Once in a stride, as the hair falls back, the hanks also swing apart, each at its own moment.
     const by=out*away*u*u*Math.sin(phase-3.4*u+H.beat)
     for(let q=0;q<3;q++){
@@ -405,7 +405,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
   }
   const back=dock.x,rise=dock.y,wet=strings?ease((wetNow()-.12)/.48):0
   // One that is pressed on hangs there like a wet one, thin and dead.
-  if(strings)onRopes(strings,{t,drive,speed,phase,touch,flight,gait,swish:mood.swish,wet:Math.max(wet,.85*mood.clamp),turn:turning,still:Math.max(.88*ease((mood.clamp-.15)/.7),.60*(mood.still??0)*grounded)},back,rise,dock.z)
+  if(strings)onRopes(strings,{t,drive,speed,phase,touch,flight,gait,swish:mood.swish,wet:Math.max(wet,.85*mood.clamp),turn:turning,still:Math.max(.88*ease((mood.clamp-.15)/.7),.60*(mood.still??0)*grounded),open:mood.open??0},back,rise,dock.z)
   if(strings)settle(back,rise)
   // Sweep each actual lock around the curved guide. The cross-section
   // must rotate through the crest of the flick or the fan turns edge-on.

@@ -38,8 +38,9 @@ export function strands(parent:T.Object3D,{count,n,colors,gloss,level,heart,comb
   const open=clip((locks[lock].dist-.25)/.75)
   shape.set([level?.93+.07*r():stop[lock]*(Math.abs(wild)>1?.78+.30*r():.74+.30*r()**.6),wild,.65+.75*r()**2,.30+.70*open],4*i)
   // Hair that lies outside has seen more sun, and no two are alike.
-  const light=(.50+1.0*r()**1.7)*(.72+.40*open),sunned=wild>.4?1.5:r()<.08?1.7:1.06
-  for(let k=0;k<3;k++){root[3*i+k]=colors[first+k]*light*(1+.35*(sunned-1));tip[3*i+k]=colors[last+k]*light*(1+(sunned-1)*[1.25,1,.72][k])}
+  // On a black tail these differences are glints, on a pale one they would be grain.
+  const pale=clip(7*(.3*colors[first]+.6*colors[first+1]+.1*colors[first+2])),u=r(),light=(.50+1.0*u**1.7+pale*(.27-.62*u**1.7+.12*u))*(.72+.40*open),sunned=1+(1-.6*pale)*(wild>.4?.5:r()<.08?.7:.06)
+  for(let k=0;k<3;k++){root[3*i+k]=colors[first+k]*light*(1+.35*(sunned-1));tip[3*i+k]=colors[last+k]*light*(1+(sunned-1)*(pale+(1-pale)*[1.25,1,.72][k]))}
  }
  for(const [name,list,size] of [['place',place,4],['shape',shape,4],['rootDye',root,3],['tipDye',tip,3]] as [string,Float32Array,number][])g.setAttribute(name,new T.InstancedBufferAttribute(list,size))
  g.instanceCount=most
