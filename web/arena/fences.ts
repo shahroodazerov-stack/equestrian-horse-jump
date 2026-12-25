@@ -12,10 +12,14 @@ import {fenceDepth} from '../fence-depth'
 import {Craft,craftMaterial,loadCraft,painted,type P3} from './fences-craft'
 import {wingsA} from './fences-a'
 import {wingsB} from './fences-b'
+import {wings as common} from './fence-wings'
+import {ground,under,type Under} from './fence-kinds'
+import {upright,type Tones} from './fence-posts'
+import type {Span} from './fence-rock'
 import {fills} from './fences-fill'
 import type {Job} from './fences-parts'
-import {parisian} from './fences-paris'
-import {plain,low as lowWall,sill} from './fences-plain'
+import {byNumber} from './fences-paris'
+import {plain,low as lowWall} from './fences-plain'
 import {artwork,hasArt} from './fences-paint'
 import {identity} from './identity'
 import {numberMarker} from './numbers'
@@ -33,9 +37,30 @@ const poles:number[][]=[
 ]
 export const poleColour=(site:number,a:number)=>{const [m,b,e]=poles[site]??poles[0],d=Math.abs(a-4);return d%2?b:d>=4&&e!==undefined?e:m}
 export {design,designOf,space,type Design} from './fence-style'
-import {space,type Design} from './fence-style'
+import {makeOf,shape,type Design,type Kind,type Wing} from './fence-style'
+// What hangs on the lorry besides the paints of the place: every firm that pays for a fence
+// brings its own. In the order of `stops`, always dark enough to stand beside white.
+const guests:[number,number][]=[
+ [0x9a3a2c,0xc98a2a],[0x7a1f2b,0x1f3f7a],[0x2b4c7e,0xc47f24],[0x7a2430,0x23395b],[0x2f5a46,0x8a5a2a],[0x6b1f1c,0x1f2f55],[0x1d3a6b,0xc4842a],[0x1f6a70,0x2a2f4f],
+ [0x1d4f8c,0x2c6a4a],[0x5a1f2b,0x1f5a43],[0x7a2a26,0x2f6a3a],[0x7a2c3a,0x2f5a46],[0x24406b,0xb07f30],[0x1f6a5a,0xd0902a],[0x1f3f6b,0xb08234],[0x8c2a26,0x2f5f4a],
+ [0x2a4a7a,0xc88e2a],[0x8c2a26,0x1f6a4a],[0x1f4f7a,0xcc952f],[0x1f4f8c,0xb83a34],[0x2a5fa8,0xe07a30],[0x1f5a43,0xb8922f],[0x8c1f5a,0x1f4f9a],[0x1f4fa0,0xd8a22f],
+ [0x1f4a6a,0x2f6a4f],[0x24406b,0x2f5f3a],[0x8c3a26,0x2f6a5a],[0x24506a,0x7a2a26],[0xb8352c,0x2f6a4a],[0xb8402c,0x2f6a4a],[0x2f6a4a,0x1f3f6b],[0x5a2a6a,0x2a559c]
+]
+const luma=(c:number)=>((c>>16&255)*.3+(c>>8&255)*.59+(c&255)*.11)/255
+// The colour of one fence and the one that goes with it. The show itself has the first of
+// four, so that neighbours in the course never share one.
+const hues=(d:Design)=>{const [m,b,e]=poles[d.site]??poles[0],all=[b,guests[d.site][0],e!==undefined&&luma(e)<.72?e:identity(d.site).paint.find(c=>c!==b&&luma(c)<.45)??b,guests[d.site][1]],n=d.wing==='S'?0:d.make;return {m:luma(m)<.62||(m&255)<120?0xf6f1e2:m,b:all[n%4],e:all[(n+1)%4],own:m}}
+// One field in two is always light, or a rider would lose the pole before the crowd. The
+// second part of a combination turns the fields round.
+export function poleTone(d:Design,a:number){
+ if(d.wing==='S'&&d.part!==2)return poleColour(d.site,a)
+ const {m,b,e}=hues(d),k=Math.abs(a-4),odd=k%2!==Number(d.part===2),n=d.make*3%5
+ return n===0?odd?b:m:n===1?odd?m:b:n===2?k===0?e:odd?m:b:n===3?k>=3?k%2?b:m:odd?m:e:odd?b:k===2?e:m
+}
+// Body, light and accent of one fence.
+export function tonesOf(d:Design):Tones{const {m,b,e}=hues(d);return [b,m,e]}
 export const apart=['hall','athens']
-const lay=(to:T.Object3D,site:number,k:Craft,l:Leaves,low:boolean,wing?:{x:number,side:number})=>{
+const lay=(to:T.Object3D,site:number,k:Craft,l:Leaves,low:boolean,wing?:{x:number,side:number,which?:number})=>{
  const out:T.Mesh[]=[]
  // By daylight all wings and fillers of a ring go into one mesh with its vessels
  // and markers. Geneva and Athens under floodlight work out the shade of each
@@ -43,7 +68,7 @@ const lay=(to:T.Object3D,site:number,k:Craft,l:Leaves,low:boolean,wing?:{x:numbe
  const lot=apart.includes(stops[site]?.scene)?undefined:ringLot(to)
  if(lot)to.updateWorldMatrix(true,false)
  if(k.idx.length&&lot){
-  if(wing){const at=new T.Vector3(wing.x,0,0).applyMatrix4(to.matrixWorld);lot.wings.push({x:at.x,z:at.z,side:wing.side,from:lot.craft.pos.length/3,count:k.pos.length/3})}
+  if(wing){const at=new T.Vector3(wing.x,0,0).applyMatrix4(to.matrixWorld),span={x:at.x,z:at.z,side:wing.side,from:lot.craft.pos.length/3,count:k.pos.length/3};lot.wings.push(span);if(wing.which!==undefined)((to.userData.spans??=[]) as Span[]).push({...span,which:wing.which})}
   lot.craft.take(k,to.matrixWorld)
  }
  else if(k.idx.length){const m=k.build(craftMaterial(site,low,!!stops[site]?.sand,hasArt(site)?()=>artwork(site,low):undefined));m.name='Fence of the place';to.add(m);out.push(m)}
@@ -58,24 +83,60 @@ const wings=[...wingsA,...wingsB]
 const stoop:Record<number,number>={1:.21,4:.09,8:.05,12:.13,14:.19,15:.02,16:.05,17:.07,24:.19,30:.01}
 // What is set into the turf ends at the turf.
 const footed=(p:number[])=>{for(let i=1;i<p.length;i+=3)if(p[i]<.001)p[i]=.001}
+// One wing about its own foot, front to +z, drawn outwards and turned round for the left.
+type Sketch={k:Craft,l:Leaves}
+function drawWing(d:Design,side:number,w:number,height:number,low:boolean):Sketch{
+ const {site,wing}=d,S=wing==='S',seed=d.make*3+(side>0?1:0)+(d.part??0)*5,j=job(site,low,site*3+side+2+(S?0:d.make*7),w,height-(S?stoop[site]??0:0),0),mir=side<0
+ const made=()=>{
+  if(S){wings[site](j);return}
+  if(wing==='o'||wing==='v'){(wing==='o'?plain:lowWall)(j,fills[site]);return}
+  if(wing>='1'&&wing<='5'){byNumber[Number(wing)-1](j,mir,seed);return}
+  // The two wings of a fence are one pair, but not one drawing.
+  common[wing]!({...j,make:makeOf(d),tones:tonesOf(d),seed:d.make+(d.part===2?1:0)})
+ }
+ j.k.in(w*side,0,0,made,{flip:mir});const l=new Leaves(low,1);if(j.l.idx.length)l.take(j.l,new T.Matrix4().makeScale(side,1,1).setPosition(w*side,0,0))
+ return {k:j.k,l}
+}
+function drawPost(k:Craft,d:Design,side:number,w:number,z:number,height:number,level:number,front:boolean){
+ const make=makeOf(d),seed=d.make*5+(side>0?2:0)+(front?0:3)+(d.num??0);k.in(w*side,0,z,()=>upright({k,site:d.site},{make,H:height,level,front,tones:tonesOf(d),seed,pair:d.make+(d.num??0),bag:seed%7===3,strap:seed%9===4}),{flip:side<0})
+}
+// What stands and lies between the wings. `part` 0 is what the physics knows as the wall
+// under the poles, 1 the rest.
+function drawFloor(d:Design,width:number,spread:number,low:boolean,part:0|1):Sketch{
+ const j=job(d.site,low,d.site*5+1+(d.kind==='sign'?0:(d.num??0)*3),width/2-.012,0,d.kind==='wall'?Math.min(d.room,d.level-.415):d.room),u:Under={...j,d,seed:d.make+(d.num??0)+(d.part??0),tones:tonesOf(d),spread,pole:(k,a,b)=>stripes(k,a,b,d.site,i=>poleTone({...d,part:(d.part??0)===2?0:2},i))}
+ if(part)ground[d.kind]?.(u);else if(d.room){if(d.kind==='sign')fills[d.site](j);else under[d.kind]!(u)
+  // No leaf reaches the poles, and no board does.
+  for(const p of [j.l.pos,j.k.pos]){let top=0;for(let i=1;i<p.length;i+=3)top=Math.max(top,p[i]);if(top>d.room)for(let i=1;i<p.length;i+=3)p[i]*=d.room/top}}
+ // And none grows through an upright.
+ // None hangs out where the horse takes off or lands.
+ for(let i=0;i<j.l.pos.length;i+=3){j.l.pos[i]=Math.max(-width/2-.04,Math.min(width/2+.04,j.l.pos[i]));j.l.pos[i+2]=Math.max(-.34,Math.min(.385,j.l.pos[i+2]))}
+ return j
+}
+const done=(s:Sketch)=>{footed(s.k.pos);footed(s.l.pos);return s}
 export function placeWing(to:T.Group,d:Design,side:number,w:number,height:number,low:boolean){
- const j=job(d.site,low,d.site*3+side+2,w,height-(d.v?0:stoop[d.site]??0),0),own=d.site===5?parisian(d.num??1,d.v):undefined
- j.k.in(w*side,0,0,()=>own?own(j,side<0):d.v?d.v===1?plain(j,fills[d.site]):lowWall(j,fills[d.site]):wings[d.site](j),{flip:side<0});if(j.l.idx.length){const l=new Leaves(low,1);l.take(j.l,new T.Matrix4().makeScale(side,1,1).setPosition(w*side,0,0));j.l=l}
- footed(j.k.pos);footed(j.l.pos)
- return lay(to,d.site,j.k,j.l,low,{x:w*side,side})
+ const {k,l}=done(drawWing(d,side,w,height,low));return lay(to,d.site,k,l,low,{x:w*side,side})
 }
 export function placeFiller(to:T.Group,d:Design,width:number,low:boolean){
  if(!d.room)return []
- const j=job(d.site,low,d.site*5+1,width/2-.012,0,d.room);d.v===2?sill(j):fills[d.site](j);footed(j.k.pos);footed(j.l.pos)
- // No leaf reaches the poles.
- let top=0;for(let i=1;i<j.l.pos.length;i+=3)top=Math.max(top,j.l.pos[i]);if(top>d.room)for(let i=1;i<j.l.pos.length;i+=3)j.l.pos[i]*=d.room/top
- return lay(to,d.site,j.k,j.l,low)
+ const {k,l}=done(drawFloor(d,width,0,low,0));return lay(to,d.site,k,l,low)
+}
+// All that stands still at one fence: two wings with their uprights, the uprights of the
+// back plane, and what lies between. Where the ring has a lot it goes there, wing by wing,
+// so that each can rock (fence-rock.ts); in the two halls whose lamps are reckoned for each
+// fence it is one mesh.
+export function dress(to:T.Group,d:Design,g:{w:number,l:number},height:number,low:boolean){
+ const w=g.w/2,parts:{s:Sketch,which?:number,side:number}[]=[]
+ for(const side of [-1,1]){const s=drawWing(d,side,w,height,low);drawPost(s.k,d,side,w,0,height,d.level,true);parts.push({s,side,which:side>0?1:0});if(g.l){const k=new Craft(low,d.make*3+side+90);drawPost(k,d,side,w,-g.l,height,d.level+.11,false);if(k.idx.length)parts.push({s:{k,l:new Leaves(low,1)},side,which:side>0?3:2})}}
+ const under_=drawFloor(d,g.w,g.l,low,0),rest=drawFloor(d,g.w,g.l,low,1),one=(a:Sketch,b:Sketch)=>{a.k.idx.length?a.k.append(b.k):a.k=b.k;if(b.l.idx.length)a.l.take(b.l,new T.Matrix4());return a};parts.push({s:one(under_,rest),side:0})
+ for(const p of parts)done(p.s)
+ if(apart.includes(stops[d.site]?.scene)||!ringLot(to)){const [a,...more]=parts;for(const p of more)one(a.s,p.s);return lay(to,d.site,a.s.k,a.s.l,low)}
+ return parts.flatMap(({s,which,side})=>lay(to,d.site,s.k,s.l,low,which===undefined?undefined:{x:w*side,side,which}))
 }
 
 // ---- fences that wait ----
 // A pole in the paint of the place, from end to end.
-export const stripes=(k:Craft,a:P3,b:P3,site:number)=>{const n=9,at=(t:number)=>a.map((v,i)=>v+(b[i]-v)*t) as P3,m=k.fine<.7?6:8,q=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]).normalize()),L=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])/n,old=k.m.clone()
- for(let i=0;i<n;i++){k.m=old.clone().multiply(new T.Matrix4().compose(new T.Vector3(...at(i/n)),q,new T.Vector3(1,1,1)));k.turn(painted(poleColour(site,i),{rough:.35,wear:.6}),i?i===n-1?[[.05,0],[.05,L],[0,L]]:[[.05,0],[.05,L]]:[[0,0],[.05,0],[.05,L]],0,0,0,{n:m})}k.m=old}
+export const stripes=(k:Craft,a:P3,b:P3,site:number,tone=(i:number)=>poleColour(site,i))=>{const n=9,at=(t:number)=>a.map((v,i)=>v+(b[i]-v)*t) as P3,m=k.fine<.7?6:8,q=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]).normalize()),L=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])/n,old=k.m.clone()
+ for(let i=0;i<n;i++){k.m=old.clone().multiply(new T.Matrix4().compose(new T.Vector3(...at(i/n)),q,new T.Vector3(1,1,1)));k.turn(painted(tone(i),{rough:.35,wear:.6}),i?i===n-1?[[.05,0],[.05,L],[0,L]]:[[.05,0],[.05,L]]:[[0,0],[.05,0],[.05,L]],0,0,0,{n:m})}k.m=old}
 // One wing on its own feet with its middle over x, z. `side` says which hand.
 const alone=(k:Craft,l:Leaves,site:number,v:number,x:number,z:number,ry:number,side:number)=>{
  const own=new Leaves(l.low,site+v+3,l.fine),j:Job={k,l:own,H:1.74-(v?0:stoop[site]??0),F:0,w:0,site,p:identity(site).paint,r:k.r},c=Math.cos(ry),s=Math.sin(ry),X=x-side*.71*c,Z=z+side*.71*s
@@ -95,7 +156,7 @@ export function spareWings(k:Craft,l:Leaves,site:number,v:number,n:number){for(l
 // A whole fence for a look at it: uprights, poles in their cups, wings, filler,
 // marker and planters, as the ring puts them together.
 export function wholeFence(root:T.Group,site:number,g:{w:number,h:number,l:number,num:number},low:boolean,v=0){
- const w=g.w/2,y=Math.max(1.55,g.h+.44),d:Design={site,v,name:'',...space(g.h,g.l,v)},{rails}=d,p=group(root),id=identity(site)
+ const w=g.w/2,y=Math.max(1.55,g.h+.44),kind=(['sign','poles','box'] as Kind[])[v]??'sign',d:Design={site,v,name:'',num:g.num,kind,wing:(['S','o','v'] as Wing[])[v]??'S',make:v,...shape(site,kind,g.h,g.l,g.num)},{rails}=d,p=group(root),id=identity(site)
  for(const side of [-1,1]){
   const x=(w+.14)*side;rod(p,0xf6f3ea,V(x,0,0),V(x,y+.29,0),.032)
   const f=side>0?.405:.335,flag=new T.Shape(side>0?[[0,0],[f,-.112],[0,-.224]].map(q=>new T.Vector2(...q as [number,number])):[[0,0],[-f,0],[-f,-.224],[0,-.224]].map(q=>new T.Vector2(...q as [number,number])))

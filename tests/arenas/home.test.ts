@@ -36,7 +36,7 @@ console.log(training.length+' courses stand at home')
 // --- nothing is in the way: every line passes what lies about, and the trainer
 const near=(c:Course,x:number,z:number)=>Math.min(...c.route.slice(1).map((b,i)=>{const a=c.route[i],dx=b[0]-a[0],dz=a[1]-b[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z+a[1])*dz)/(dx*dx+dz*dz||1)));return Math.hypot(x-a[0]-t*dx,z+a[1]-t*dz)}))
 for(const c of training){
- for(const t of things)assert.ok(near(c,t.x,t.z)>t.r+1.2,c.id+' runs into what stands in the corner')
+ for(const t of things)assert.ok(near(c,t.x,t.z)>t.r+1.2,c.id+' comes within '+near(c,t.x,t.z).toFixed(1)+' m of what lies at '+t.x+', '+t.z+' ('+t.r+' m)')
  const at=standsAt(c);assert.ok(near(c,at.x,at.z)>=4.2,c.id+': the trainer stands '+near(c,at.x,at.z).toFixed(1)+' m from the line');assert.ok(Math.abs(at.x)<44&&Math.abs(at.z)<59)
 }
 

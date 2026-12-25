@@ -16,17 +16,19 @@ import {neutral} from '../../content/horse'
 import {traitsOf} from '../../content/horses'
 import {packAssists} from '../../content/ride-events'
 import {Rider,skills} from '../riding/players'
+import {act,type Moment} from './moments'
 import {presets} from '../../web/view/presets'
 // from: a tick, or near=[jump, metres]. every: ticks between two pictures of the
 // sheet, step: ticks between two drawn frames. lead: frames drawn before the first.
 // open: the shutter behind the horse and in the saddle, 200 for 1/200 s.
+// act: one of the moments in moments.ts, and from counts from its tick.
 // rider: who rides, a name from tools/riding/players.ts.
 // tall: the Grand Prix of this arena with its highest fence that many centimetres high, in place of the
 // schooling round. off=[n, seconds] begins so long before or after the n-th take-off of the ride.
 // side=[ahead,up,side,ahead,up,side,opening] is a lens that goes along beside the horse, from and to.
-export type Reel={site:number,cam:number,from?:number,near?:number[],n?:number,every?:number,step?:number,lead?:number,cols?:number,wide?:number,mount?:number,calm?:boolean,weather?:number[],evening?:boolean,night?:boolean,dist?:number,fov?:number,shake?:number,low?:boolean,note?:string,open?:number,rider?:keyof typeof skills,tall?:number,off?:number[],side?:number[]}
+export type Reel={site:number,cam:number,from?:number,near?:number[],n?:number,every?:number,step?:number,lead?:number,cols?:number,wide?:number,mount?:number,calm?:boolean,weather?:number[],evening?:boolean,night?:boolean,dist?:number,fov?:number,shake?:number,low?:boolean,note?:string,open?:number,rider?:keyof typeof skills,tall?:number,off?:number[],side?:number[],act?:Moment}
 export async function open(canvas:HTMLCanvasElement){
- const {view}=await studio(canvas),schooling=tracks.find(t=>t.id===source.id)!,runs:Record<string,Run>={}
+ const {view}=await studio(canvas),schooling=tracks.find(t=>t.id===source.id)!,runs:Record<string,Run>={},acts:Partial<Record<Moment,ReturnType<typeof act>>>={}
  const ride=async(c:Course,mount:number,who:keyof typeof skills)=>{
   const version=newest(c.mode),wasm=await loadCore(version),skill=skills[who],set={version,mount:{...neutral,...traitsOf(mount)}}
   // The riding of open country is older and is guided along its line, at a gallop.
@@ -43,10 +45,11 @@ export async function open(canvas:HTMLCanvasElement){
  const usual=shutters.ride
  // The place, the ride and the moment of a reel, and the way to draw its next picture.
  const begin=async(o:Reel,before:number)=>{
-  const {site,cam,mount=0,every=6,step=every,rider='good'}=o,country=site>=200,course=country?trails[site-200]:o.tall?raised(coursesAt(site>99?site-90:site)[0],o.tall):schooling
-  const run=runs[(country||o.tall?site+':'+(o.tall??'')+':':'arena:')+mount+rider]??=await ride(course,mount,rider),next=[site,mount,o.evening,o.night,o.weather,o.low,o.tall].join()+run.rec.version
+  const {site,cam,mount=0,every=6,step=every,rider='good'}=o,country=site>=200,played=o.act&&(acts[o.act]??=act(await loadCore(newest(0)),o.act)),course=played?played.run.course:country?trails[site-200]:o.tall?raised(coursesAt(site>99?site-90:site)[0],o.tall):schooling
+  const run=played?.run??(runs[(country||o.tall?site+':'+(o.tall??'')+':':'arena:')+mount+rider]??=await ride(course,mount,rider)),next=[o.act,site,mount,o.evening,o.night,o.weather,o.low,o.tall].join()+run.rec.version
   if(next!==key){
-   let place:Course=country?course:visit(country?schooling:course,site>99?site-90:site,mount,site>99?stops[site-90].sand:!!o.night||site>=5,!!o.night,!!o.evening)
+   let place:Course=country?course:visit(o.act?schooling:course,site>99?site-90:site,mount,site>99?stops[site-90].sand:!!o.night||site>=5,!!o.night,!!o.evening)
+   if(played){const {g,route,spawn,yaw,len}=course;place={...place,g,route,spawn,yaw,len}}
    if(o.weather){const [wet=0,rain=0,cloud=rain?1:.5,mist=0,wind=4]=o.weather;place={...place,conditions:{seed:7,hour:14,cloud,rain,wet,mist,wind:[wind,.6]}}}
    await travel(place)
    const preset=o.low?presets.performance:presets.cinematic
@@ -54,7 +57,7 @@ export async function open(canvas:HTMLCanvasElement){
    const own=(view.actor as any).way;if(own)own.ride=run.rec
   }
   view.resize(1);view.optics.still=false;shutters.ride=o.open?1/o.open:usual;view.optics.shake=o.shake??.6
-  let from=o.from??0
+  let from=(played?.at??0)+(o.from??0)
   if(o.off)from=Math.round(run.rec.events.filter(e=>e.type===3)[o.off[0]].tick+120*o.off[1])
   if(o.near){const g=run.course.g[o.near[0]];run.seek(0);while((g.p[0]-run.s[1])**2+(g.p[1]-run.s[2])**2>o.near[1]**2&&run.s[0]<run.rec.ticks-20)run.seek(run.s[0]+4);from=run.s[0]}
   view.reset();view.land.clear();run.seek(Math.max(0,from-before*step));run.restoreFooting(view.land.footing!.stepAt)
@@ -77,10 +80,10 @@ export async function open(canvas:HTMLCanvasElement){
    while(s[0]<to&&!run.finished)run.step(empty(),e=>{if(e.type===1)view.land.step(e.u,e.v,s[3],e.tick,e.limb,e.value,e.impression);if(e.type===6||e.type===5)view.jolt(e.type===5?.35:.8)})
    frame();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,dot);look()
   }
-  return {run,s,from,step,every,track,frame,ride:ride_}
+  return {run,s,from,step,every,track,frame,ride:ride_,played}
  }
  const film=async(o:Reel)=>{
-  const {n=12,lead=6,cols=4,wide=480}=o,{s,from,step,every,track,ride}=await begin(o,lead)
+  const {n=12,lead=6,cols=4,wide=480}=o,{s,from,step,every,track,ride,played}=await begin(o,lead)
   const h=Math.round(wide*innerHeight/innerWidth),sheet=document.createElement('canvas'),rows=Math.ceil(n/cols),ink=sheet.getContext('2d')!
   sheet.width=cols*wide;sheet.height=rows*h
   let last=0
@@ -88,7 +91,7 @@ export async function open(canvas:HTMLCanvasElement){
    ride(from+k*step)
    if(k>=0&&k*step%every===0){
     ink.drawImage(canvas,last%cols*wide,Math.floor(last/cols)*h,wide,h)
-    if(o.note!==''){ink.font='12px sans-serif';ink.fillStyle='#fff';ink.strokeStyle='#000';ink.lineWidth=3;const text=(o.note??'')+' '+s[0]+'  '+s[4].toFixed(1)+' m/s';ink.strokeText(text,last%cols*wide+8,Math.floor(last/cols)*h+16);ink.fillText(text,last%cols*wide+8,Math.floor(last/cols)*h+16)}
+    if(o.note!==''){ink.font='12px sans-serif';ink.fillStyle='#fff';ink.strokeStyle='#000';ink.lineWidth=3;const text=(o.note??'')+' '+(played?((s[0]-played.at)/120).toFixed(1)+' s':s[0])+'  '+s[4].toFixed(1)+' m/s';ink.strokeText(text,last%cols*wide+8,Math.floor(last/cols)*h+16);ink.fillText(text,last%cols*wide+8,Math.floor(last/cols)*h+16)}
     last++
    }
    await new Promise(requestAnimationFrame)

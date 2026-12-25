@@ -19,10 +19,9 @@ export function rated<K extends RiderKey|HorseKey>(r:Record<K,number>&{all:numbe
 }
 export {horseKeys,riderKeys}
 
-// One year of the book is one page. The years stand at its edge like tabs.
-export function book(m:Memory,h:number,seed:number,leaf?:number):string{
- const l=tongue(),all=pages(m,h,l),name=cover(m,h,seed,l),years=[...new Set(all.map(p=>seasonOf(p.at)))],now=years.includes(leaf!)?leaf!:years.at(-1)
+// One year of the book: the lines with their dates, and which years there are.
+export function book(m:Memory,h:number,seed:number,leaf?:number){
+ const l=tongue(),all=pages(m,h,l),name=cover(m,h,seed,l),years=[...new Set(all.map(p=>seasonOf(p.at)))].sort((a,b)=>b-a),now=years.includes(leaf!)?leaf!:years[0]
  const list=all.filter(p=>seasonOf(p.at)===now)
- return `<section class="book"><header><h3>${clean(name.name)}</h3><p>${name.means?`${clean(name.means)} `:''}${tr`Tomek’s book`}</p>${years.length>1?`<nav aria-label="${tr`Years`}">${years.map(y=>`<button data-act="c-leaf${y}" aria-pressed="${y===now}">${tr`Season ${y}`}</button>`).join('')}</nav>`:''}</header>
- ${list.length?`<ol>${list.map(p=>{const d=dateOf(weekOf(p.at),6),x=p.line;return `<li${p.star?' class="again"':''}><span>${tr`${d.day} ${months[d.month]}`}</span>${typeof x==='string'?`<p>${clean(x)}</p>`:`<p class="drawn">${clean(x.see)}</p>`}</li>`}).join('')}</ol>`:`<p class="blank">${tr`No entries yet.`}</p>`}</section>`
+ return {name:clean(name.name),years,now,html:`<ol>${list.map(p=>{const d=dateOf(weekOf(p.at),6),x=p.line;return `<li${p.star?' class="again"':''}><span>${tr`${d.day} ${months[d.month]}`}</span><p>${clean(typeof x==='string'?x:x.see)}</p></li>`}).join('')}</ol>`}
 }

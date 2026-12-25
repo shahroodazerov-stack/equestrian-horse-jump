@@ -14,6 +14,7 @@ import {par} from '../show'
 import {btn,panel,ui} from '../ui'
 import type {Ride} from '../vault'
 import type {Account} from './account'
+import {isFirstNight} from './first-class'
 import {firstOffer} from './first-class-page'
 import {aidsOf,presetAids,presetNames,presetOf,setAids} from './aids'
 import {because,least,marks,most,placeAt,propose,real,seen,step,whole,word,type Proposal} from './level'
@@ -29,7 +30,7 @@ const scale=(n:number)=>`<div class="scale" style="--at:${(n/most*100).toFixed(1
 // What stands on the report of the first course. After a clear last lesson it
 // is her sentence and the way on; after anything else it is a line below hers.
 export function levelOffer(a:Account,ride:Ride,lesson:number):{said?:string,text:string,act?:string,button?:string}|undefined{
- const c=ride.c,first=lesson>=0?lesson===lessons.length-1:!!c.circuit&&app.disk.rides.filter(r=>r.c.circuit).length<2
+ const c=ride.c,first=lesson>=0?lesson===lessons.length-1:!!c.circuit&&!isFirstNight(c)&&app.disk.rides.filter(r=>r.c.circuit&&!isFirstNight(r.c)).length<2
  ready=undefined;if(!first||chosen()||c.mode||ride.result.status!==1)return
  const q=seen(a,ride,c.g.filter(g=>g.k).length,c.len,par(c,app.horse)),on=lesson>=0&&a.clear;ready=propose(q)
  const help=presetOf(aidsOf(app.cfg))===ready.aids?'':tr`Help: ${helps()[presetNames.indexOf(ready.aids)]}.`+' '
