@@ -130,7 +130,7 @@ export const spots:Record<string,Spot>={
  // Morning haze, thick enough that each row of towers is paler than the one before it: a sky of pearl, white
  // near the sun and a cool grey opposite. The sun comes through it low from the left: long soft shadows, and
  // the lanterns are still lit, the only colour there is.
- shanghai:{veil:.08,plate:6,turn:0,sun:[-50,22],rig:s(3.8,[1.03,1,.955],1.50,1.42,.0030,{disc:false,mist:.30,pale:.84,relief:.75}),clouds:false,row:'broken',lamps:true,damp:.10,sand:[.67,.70,.76],mood:{contrast:1.18,sky:.76,balance:[.995,1,1.005]}},
+ shanghai:{veil:.08,plate:6,turn:0,sun:[-50,22],rig:s(3.8,[1.03,1,.955],1.50,1.42,.0030,{disc:false,mist:.30,pale:.84,relief:.75}),clouds:false,row:'broken',lamps:true,damp:.10,sand:[.66,.70,.83],mood:{contrast:1.18,sky:.76,balance:[.995,1,1.005]}},
  // Clear winter noon.
  tokyo:{plate:2,sun:[104,30],rig:s(5.0,[1.07,1,.89],1.1,1.42,.0003),clouds:false},
  // Dry heat at four in October, a brassy sun ahead on the left. The shells of the opera have a side in the light and
