@@ -56,6 +56,24 @@ Sixteen rounds are few, a difference of two or three says nothing. What holds is
 6. **He rides on at once behind the fence.** A second of doing nothing costs about half a second.
 7. **He buys time where it is cheap.** Leg to the fence saves half a second at 1.60 m and costs a pole 22 % more often.
 
+## His own turns against the help
+
+The best scripted hands at riding 32, every help off, and the same with only the help for turns.
+
+| | Every help off | With the help for turns |
+| --- | --- | --- |
+| Clear at 1.40 m, keys, 240 rounds | 58 % | 75 % |
+| Clear at 1.40 m, controller, 240 rounds | 65 % | 76 % |
+| Rounds of these that don't get home | 7 % | none |
+| Wins against the clock at 1.30 m, keys, 120 rounds | 72 % | 28 % |
+| Wins against the clock at 1.30 m, controller, 120 rounds | 74 % | 26 % |
+
+Where only a clear round counts, the help is safer: a thumb misses a line now and then, and he comes to the fence beside it.
+Over the fences that he does reach, his own turns cost no more poles. Where the time decides, his own turns win: if both are
+clear, he is 2 to 5 seconds quicker (`K=stick FAST=.8 npx tsx tools/riding/against.ts`).
+
+Better balance for a horse that is bent round his rider's own inner leg was tried and brought nothing over 240 rounds.
+
 ## Still without weight
 
 - The very last leg before take-off: nothing at either height, because he has power to spare or jumps on his own.
