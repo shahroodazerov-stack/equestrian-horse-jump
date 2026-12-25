@@ -156,7 +156,7 @@ function close(){
  drop(w);lift();announcer.stop();delete app.view.actor.root.userData.mien;moment(app.view.actor)
  app.view.lend();app.view.reset();app.view.land.clear();app.audio.endRide()
 }
-function drop(w:Show){w.soft.drop();w.people?.drop();if(app.lap&&w.ones.some(o=>o.run?.run===app.lap)){app.lap=undefined;input.clear()}for(const f of w.loose)f();for(const o of w.ones){o.ribbon?.drop();o.rug?.drop();o.friend?.drop()}}
+function drop(w:Show){w.soft.off();w.people?.drop();if(app.lap&&w.ones.some(o=>o.run?.run===app.lap)){app.lap=undefined;input.clear()}for(const f of w.loose)f();for(const o of w.ones){o.ribbon?.drop();o.rug?.drop();o.friend?.drop()}}
 // One piece for each picture of the display, behind the bars: first the pairs, then
 // the lap. The place in the list decides the rank, your own pair is the one of the scene.
 function build(w:Show){
@@ -210,7 +210,7 @@ function plate(w:Show){
 const runs=panning()
 // How strong the soft lamp beside the lens is in each picture, see soft.ts. The spot comes from high up, and
 // under a helmet it leaves the eyes in the dark.
-const lamps:Partial<Record<Name,number>>={line:2.6,you:3,winner:3,honoured:3.2,hall:1.6,salute:2.6,post:1.4,lead:2.6}
+const lamps:Partial<Record<Name,number>>={line:1.7,you:2.4,winner:2.4,honoured:2.8,hall:1.2,salute:1.8,post:1,lead:2}
 // Seconds that lens takes from one of them to the next.
 const goes_=1.05
 const heading=(s:Float32Array)=>[sin(s[3]),-cos(s[3])]
@@ -224,10 +224,11 @@ function frame(w:Show,t:number,aspect:number):{at:At,to:At,fov:number,open:numbe
   const more=slots.length>3?1:0,at=eyeAt(slots[0],wide[0]-.9*u,wide[1]-.6-1.1*u+1.6*more,wide[2]),to=eyeAt(slots[0],-.9,(slim?0:-1.05)+2.1*more,slim?1.0:.98);let fov=lens(at,to,2.05,(slim?3.6:4.9)+1.5*more),open=.012
   // Then it goes in on whoever is called, from one to the next, and has each of them large
   // when the name comes. They stand to the right of the words.
-  if(!more)for(const n of w.names){
+  // On the way from the third to the second the winner stands before the lens, so it widens until all are in it.
+  if(!more)for(const [i,n] of w.names.entries()){
    const k=ease((t*cut(w).long-n.at+goes_)/goes_);if(!k)continue
    const aim=eyeAt(slots[n.who],.62,0,1.78),away=hypot(at[0]-aim[0],at[2]-aim[2]),side=slim?0:.62/away,own:At=[aim[0]+side*(aim[2]-at[2]),aim[1],aim[2]-side*(aim[0]-at[0])]
-   for(const i of [0,1,2] as const)to[i]=mix(to[i],own[i],k);fov=mix(fov,lens(at,own,.98,slim?.8:1.3),k);open=mix(open,.03,k)
+   for(const j of [0,1,2] as const)to[j]=mix(to[j],own[j],k);fov=mix(fov,lens(at,own,.98,slim?.8:1.3),k)*(i?1+.9*sin(PI*k):1);open=mix(open,.03,k)
   }
   return {at,to,fov,open}
  }
@@ -347,10 +348,10 @@ function draw(w:Show,now:number,dt:number){
  w.waiting=w.waiting.filter(q=>t<q.at)
  const s=mine.s,r=moving?mine.run!.run:undefined,kept=[s[0],s[24]];s[0]=w.ticks;s[24]=last
  // On the lap it is this lens until he asks for the cameras of the ride.
- if(ride&&app.cam!==w.cam){app.view.lend();w.soft.from(0,1,0,0)}
+ if(ride&&app.cam!==w.cam){app.view.lend();w.soft.off()}
  else{
   const aspect=innerWidth/innerHeight,fresh=w.shown!==w.cut,front=ride&&!!w.hail&&w.at-w.greeted<greets,own=ride?w.lens(s,dt,fresh,aspect<1):undefined,e=front?hail(w.lane,mine.run!.at,s,w.hail!,aspect<1):own??frame(w,t/cut(w).long,aspect),turn=fresh||front!==w.front;w.front=front;through(w.eye,e,0)
-  const a=Math.atan2(e.at[0]-e.to[0],e.at[2]-e.to[2])+.4;w.soft.from(sin(a)*.91,.41,cos(a)*.91,front?2.6:lamps[name]??0)
+  w.soft.beside(e.at,e.to,front?2:lamps[name]??0,.7)
   app.view.lend(w.eye,{focus:hypot(e.at[0]-e.to[0],e.at[1]-e.to[1],e.at[2]-e.to[2]),aperture:e.open*Number(app.cfg.depth),...runs(w.eye,s,turn)});w.shown=w.cut
  }
  // They stand beside him until he canters off, and then they have left the ring.

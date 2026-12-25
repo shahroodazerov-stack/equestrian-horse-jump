@@ -65,5 +65,5 @@ export class Verdict{
   app.view.draw(s,dt,s[0]/120,5,true,app.cfg.dist,app.cfg.fov,0,0,Infinity,false,false,1,0,{head:board,eye:board},this.version)
   return t<stays
  }
- drop(){this.soft.drop();delete app.view.actor.root.userData.mien}
+ drop(){this.soft.off();delete app.view.actor.root.userData.mien}
 }

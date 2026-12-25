@@ -7,28 +7,15 @@ import {posts} from '../../career/arrival/shots'
 import {country} from '../arrival/country'
 import type {At} from '../replay/stock'
 import {step} from '../plan'
+import {mown,pullUp,type Ground} from './pull-up'
 import type {Long} from './rider'
 const {sin,cos,hypot,min,max,abs,atan2,PI}=Math
-export type Ground={height:(x:number,v:number)=>number,near:(x:number,v:number)=>number}
+export {pullUp}
+export type {Ground}
 // Seconds after the line: how long the long lens has him, and how long the crane takes.
 export const face=[.85,3.5] as const,crane=[3.5,9.2] as const
 // Metres he has gone by then, a horse at a gallop that is let down (web/show/way-out.ts).
 const gone=(t:number)=>t<2?11*t:t<5?22+8*(t-2)-.55*(t-2)**2:41+4.6*(t-5)-.18*(t-5)**2
-// Mown ground goes ten metres to each side of the track, and no tree stands on it.
-const mown=9.4
-// Straight on, and over to where the next ones start, because there the ground is mown as well.
-export function pullUp(c:Course,u:number,v:number,yaw:number,g:Ground):P[]{
- const path:P[]=[],[sx,sv]=c.spawn;let x=u,y=v,a=yaw
- for(let i=0;i<190;i++){
-  path.push([x,y])
-  const d=hypot(sx-x,sv-y),to=atan2(sx-x,sv-y),off=atan2(sin(to-a),cos(to-a))
-  // As long as he gallops a bend is wide. Where the next ones wait he goes straight on.
-  if(d>14&&abs(off)<1.2)a+=max(-1,min(1,off*3))*step/(i<60?60:32)
-  else if(g.near(x+7*sin(a),y+7*cos(a))>mown-1)a+=(g.near(x+7*sin(a+.4),y+7*cos(a+.4))<g.near(x+7*sin(a-.4),y+7*cos(a-.4))?1:-1)*step/18
-  x+=sin(a)*step;y+=cos(a)*step
- }
- return path
-}
 const along=(path:readonly P[],m:number)=>path[min(path.length-1,Math.round(m/step))]
 // Metres by which a line of sight clears the hills.
 function over(g:Ground,from:At,to:At,least=.4){

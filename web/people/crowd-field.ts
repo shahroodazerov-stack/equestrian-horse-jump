@@ -7,13 +7,15 @@ import {fordsOf} from '../../content/courses'
 import {ropeOffset} from '../banks'
 import {heightOn} from '../wild-relief'
 import {rand} from '../mesh'
+import {step} from '../show/plan'
+import {pullUp} from '../show/finish/pull-up'
 import type {Person} from '../crowd'
 import type {Guest} from './crowd-parties'
 import {firm,type Solid} from './crowd-ground'
 import {flagged,others as larger} from './crowd-rest'
 import {colourFor,coolness,dressOf,guestList,pale,railKit,seatedKit,standingKit,wool,warmth} from './crowd-wardrobe'
 
-const {sin,cos,atan2,hypot,floor,min,max,abs,PI,sqrt}=Math
+const {sin,cos,atan2,hypot,floor,min,max,abs,round,PI,sqrt}=Math
 export type Thing={kind:'chair'|'stick'|'bale'|'rug'|'dog'|'sits'|'terrier'|'pram'|'board',x:number,y:number,z:number,yaw:number,colour:number,size:number,
  // Where the hand is that holds the lead.
  hand?:[number,number,number]}
@@ -120,6 +122,20 @@ export function fieldPeople(c:Course,others:readonly Person[]=[],low=false,solid
   if(!c.land&&!g.part)for(const z of [7.5,10.5,-8.5]){
    const side=g.num%2?1:-1,x=g.p[0]+side*(rope+1.6)*g.d[1]-z*g.d[0],v=g.p[1]-side*(rope+1.6)*g.d[0]-z*g.d[1],yaw=atan2(g.p[0]-x,-(g.p[1]-v));if(!free(x,v,.1))continue
    add({x,v,yaw},'seated',r,{who:[10,14,18,19][g.num%4]});put('chair',x,v,yaw,0x26324a);put('board',x,v,yaw,0);const a=yaw+1.5;if(free(x+sin(a)*.95,v-cos(a)*.95))add({x:x+sin(a)*.95,v:v-cos(a)*.95,yaw},'standing',r,{who:24+g.num%3,cloth:0xcfccc3});break
+  }
+ }
+ // And behind the finish, on both sides of the way on which he comes back to a walk: whoever has
+ // seen the last fence and wants to clap for him, and those to whom he belongs.
+ const end=c.g.at(-1);if(c.land&&end&&!end.k){
+  const height=(x:number,v:number)=>ground(x,v),way=pullUp(c,end.p[0],end.p[1],atan2(end.d[0],end.d[1]),{height,near}),r=rand(6607),plan:{i:number,side:number,row:number,score:number}[]=[]
+  for(const side of [-1,1])for(let row=0;row<3;row++)for(let m=5+3*r();m<34;m+=1.5+1.7*r()*r()+row*.6)plan.push({i:round(m/step),side,row,score:row*.6+abs(m-16)/14+1.3*r()})
+  plan.sort((a,b)=>a.score-b.score);let count=0
+  for(const p of plan){
+   if(count>=(low?14:38))break
+   const [x0,v0]=way[p.i],[x1,v1]=way[p.i+2],l=hypot(x1-x0,v1-v0)||1,a:[number,number]=[p.side*(v1-v0)/l,-p.side*(x1-x0)/l],out=6.7+p.row*.9+.4*r(),x=x0+a[0]*out,v=v0+a[1]*out
+   if(way.some(q=>hypot(q[0]-x,q[1]-v)<6.4))continue
+   // They look towards the line, from which he comes.
+   count+=company(x,v,(px,pv)=>atan2(end.p[0]+.35*(x0-end.p[0])-px,-(end.p[1]+.35*(v0-end.p[1])-pv)),a,r,{row:p.row&&1})
   }
  }
  // Some walk on to the next fence, along the rope or against the stream. They set out so that

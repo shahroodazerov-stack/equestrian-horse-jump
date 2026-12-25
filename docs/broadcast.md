@@ -56,9 +56,17 @@ In the country he gallops through the line and comes back to a walk on the way t
 | `countryLens` | 2.65 | He comes towards a long lens, and one sees what five minutes of it were like |
 | `countryCrane` | 5.7 | From the height of his shoulder nine metres up, until he walks small into the land under the sky |
 
+Some forty people wait behind the line, on both sides of the way on which he pulls up (`web/people/crowd-field.ts`), and clap. Where he comes out of the sun a soft lamp beside the long lens opens his face (`web/show/soft.ts`).
+
 The crane stands where one sees far, and best where one of the sights of `country.ts` lies behind him. Both stay on mown ground, so no tree stands before them. The page with the result comes after 8.8 seconds.
 
 A long lens that follows a horse makes the background run. `web/show/pan.ts` measures how fast the lens turns and gives the picture its streaks, here, at the greeting and at the prize-giving.
+
+## The last one to go
+
+After your own round somebody may still pass you. You see the end of that round before your place (`web/career/watch/play.ts`). Every lens stands on the sand and mostly at the side of the horse, never behind for long and never high above (`cuts(film,true)` in `web/director.ts`), and from the last fence to the line it goes along beside. Your time stands over the strap, and the two at the microphone speak over it (`web/show/last.ts`).
+
+1.1 seconds after the line it cuts to you, on horseback in the mouth of the lane (`web/show/finish/verdict.ts`). For three quarters of a second you look at the board and hold your breath, and then one sees in your face what it says.
 
 ## The place in front of the jury
 
