@@ -18,7 +18,7 @@ const ask=`(async()=>{const m=await import('/tools/shoot/paris-way.ts');window.w
 // A view that nobody else asks for, because the ring that it leaves behind is not its own.
 // Into a file: a pipe is cut off when quick.mjs ends, and these answers are long.
 const log=join(out,'log.txt'),into=openSync(log,'w')
-spawnSync('node',[join(root,'tools/shoot/quick.mjs'),out,'first@5:0:0:ring=3:m5'],{cwd:root,env:{W:'640',H:'360',...process.env,FRAMES:'1',PRESET:'cinematic',ASK:ask},stdio:['ignore',into,into],timeout:Number(process.env.MOST||580)*1000})
+spawnSync('node',[join(root,'tools/shoot/quick.mjs'),out,'first@5:0:0:ring=3:m5'],{cwd:root,env:{W:'640',H:'360',...process.env,FRAMES:'1',PRESET:'cinematic',ASK:ask},stdio:['ignore',into,into],timeout:Number(process.env.MOST||1500)*1000})
 closeSync(into)
 for(const l of readFileSync(log,'utf8').split('\n')){
  if(l.startsWith('{'))for(const [k,v] of Object.entries(JSON.parse(l)))writeFileSync(join(out,k+'.jpg'),Buffer.from(v,'base64'))
