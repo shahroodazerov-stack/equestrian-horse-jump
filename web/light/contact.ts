@@ -234,6 +234,10 @@ export function fromAbove(r:T.WebGLRenderer,sc:T.Scene,box:{x:number,z:number,w:
  return answer
 }
 
+// The horse and rider of the player. At home the horses in the meadow are made from the same
+// model and carry its name, but they belong to the land.
+export const pairIn=(scene:T.Scene)=>scene.children.find(o=>o.name!=='Home'&&!o.name.startsWith('Placed ')&&o.getObjectByName('Thalia'))
+
 // Steel under a hoof, and whatever is strapped to a pastern.
 const lowest=(o:T.Mesh)=>/^tack-(steel|guard)/.test((o.material as T.Material).customProgramCacheKey?.()??'')
 const floors=/^(Competition surface|Pressed sand|Standing blades|Distant blades)$/
@@ -254,9 +258,8 @@ onVenue('contact',({scene,course,low})=>{
   // The distant shadow aims at empty sky, with half of the place put away.
   if(busy||(eye as T.PerspectiveCamera).far<=1)return
   if(!pair?.parent){
-   const body=scene.getObjectByName('Thalia') as T.SkinnedMesh|undefined,suit=scene.getObjectByName('Rider suit') as T.SkinnedMesh|undefined
-   if(!body)return
-   pair=body;while(pair.parent&&pair.parent!==scene)pair=pair.parent
+   pair=pairIn(scene);if(!pair)return
+   const body=pair.getObjectByName('Thalia') as T.SkinnedMesh,suit=pair.getObjectByName('Rider suit') as T.SkinnedMesh|undefined
    // The horse, the short hair at its outline and its shoes. The rider never gets that low.
    pair.traverse(o=>{if(o instanceof T.Mesh&&(o===body||o.geometry.userData.part==='fur'||lowest(o)))for(const m of [o.material].flat())footed(m)})
    list=[...limbs(body,horse),...suit?limbs(suit,rider):[]]
