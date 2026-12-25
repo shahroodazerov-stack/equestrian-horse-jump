@@ -8,13 +8,13 @@ const {sin,cos,PI,abs,hypot,sqrt,max,min,floor}=Math
 const dim=(c:C,k:number):C=>[c[0]*k,c[1]*k,c[2]*k],mix=(a:C,b:C,t:number):C=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]
 // The square is kept smaller than the fruit, so that its shadow is no square.
 const share=.62,look:P=[0,.34,.9404],up:P=[0,.9404,-.34]
-export const skin={apple:0,orange:1,oval:2} as const
+export const skin={apple:0,orange:1,mango:2,lemon:3,olive:4} as const
 export function ball(b:Bench,c:P,R:number,t:C,seed:number,kind:number){
  const {k}=b,solid=solidOf(k);for(const [u,v] of [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]){const e=R*share;k.p.push(c[0]+u*e,c[1]+v*e*up[1],c[2]+v*e*up[2]);k.n.push(...look);k.m.push(u,v,H.fruit);k.c.push(...t);solid.push(R,seed,kind)}
 }
 // A crate full of them: the lowest have rolled against each other, the next ones lie in the hollows between.
 export function heap(b:Bench,at:(u:number,v:number,t:number)=>P,W:number,d:number,lip:number,what:string,pick:()=>C,left:number){
- const {r}=b,small=what==='olives',kind=what==='apples'?skin.apple:what==='citrus'?skin.orange:skin.oval,R0=small?.0165:what==='tropic'?.043:.0375,X=W*.485,Z=d*.5-.012,list:{x:number,z:number,y:number,R:number}[]=[]
+ const {r}=b,small=what==='olives',kind=what==='apples'?skin.apple:what==='citrus'?skin.orange:small?skin.olive:what==='lemons'?skin.lemon:skin.mango,R0=small?.0165:what==='tropic'?.043:.0375,X=W*.485,Z=d*.5-.012,list:{x:number,z:number,y:number,R:number}[]=[]
  const n=floor(4*X*Z*.80*left/(PI*R0*R0))
  for(let i=0;i<n;i++){const R=R0*(.88+.26*r());list.push({x:(2*r()-1)*(X-R),z:(2*r()-1)*(Z-R)*(left<1?.9:1),y:R,R})}
  for(let step=0;step<(small?10:26);step++)for(let i=0;i<n;i++){const a=list[i];for(let j=i+1;j<n;j++){const q=list[j],x=q.x-a.x,z=q.z-a.z,s=a.R+q.R;if(abs(x)>s||abs(z)>s)continue;const l=hypot(x,z)||1e-4,o=(s-l)*.5;if(o<=0)continue;a.x-=x/l*o;a.z-=z/l*o;q.x+=x/l*o;q.z+=z/l*o}

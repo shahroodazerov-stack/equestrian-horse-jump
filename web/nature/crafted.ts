@@ -60,7 +60,7 @@ export function crafted(warm:number){
      float th=sin((p.x+p.z)*900.)*sin(p.y*900.)*(1.-smoothstep(.0006,.0025,reach));vec3 col=tint*(.86+.20*grain3(p*1.7))*(1.+.06*th)*(1.-.10*smoothstep(.62,.8,grain3(vec3(p.x*2.6,p.y*.6,p.z*2.6)+4.)));col=mix(col*vec3(.66,.66,.52),col,smoothstep(.0,.55,p.y+.3*(grain3(p*3.)-.5)));diffuseColor.rgb=col;gloss_=.90;thin_=col;
     }else if(l==27){
      // Where the look meets the round of it, and which way it lies in the crate.
-     vec2 w_=mat_.xy;float turn_=c31(vec3(solid_.y,3.,1.))*6.283;if(solid_.z>1.5){w_=mat2(cos(turn_),-sin(turn_),sin(turn_),cos(turn_))*w_;w_.y/=.80-.10*pow(abs(w_.x),6.);}
+     vec2 w_=mat_.xy;float turn_=c31(vec3(solid_.y,3.,1.))*6.283;if(solid_.z>1.5){w_=mat2(cos(turn_),-sin(turn_),sin(turn_),cos(turn_))*w_;float ax=abs(w_.x);w_.y/=solid_.z>2.5&&solid_.z<3.5?.79*(1.-.46*smoothstep(.62,.98,ax)):.80-.10*pow(ax,6.);}
      float rr=dot(w_,w_)*(solid_.z<.5?1.+.05*sin(atan(w_.y,w_.x)*2.+turn_)+.03*sin(atan(w_.y,w_.x)*5.+turn_*3.):1.);if(rr>1.)discard;
      vec3 Z=normalize(vViewPosition),X=normalize(cross(vec3(0.,1.,0.),Z)),Y=cross(Z,X);if(solid_.z>1.5){vec3 x=X*cos(turn_)-Y*sin(turn_);Y=X*sin(turn_)+Y*cos(turn_);X=x;}
      ball_=w_.x*X+w_.y*Y+sqrt(1.-rr)*Z;vec3 n_=(vec4(ball_,0.)*viewMatrix).xyz,e_=c33(vec3(solid_.y,5.,2.)),a_=normalize(vec3(e_.x*2.-1.,e_.y*1.7-.45,e_.z*2.-1.15));
@@ -74,8 +74,21 @@ export function crafted(warm:number){
       float pit=smoothstep(.885,.985,lat);ball_=normalize(ball_-(viewMatrix*vec4(a_,0.)).xyz*pit*.80);col=mix(col,vec3(.17,.115,.045),smoothstep(.982,.992,lat)*.85+.8*smoothstep(-.978,-.990,lat));crev_=1.-.50*pit;gloss_=.34+.16*grain3(n_*3.+9.);
      }else if(solid_.z<1.5){
       float pore=grain3(n_*37.+solid_.y);col=tint*(.90+.16*grain3(n_*2.1+solid_.y))*mix(1.,.86+.26*pore,near2);ball_=normalize(ball_+(c33(floor(n_*37.+solid_.y))-.5)*.10*near2);float star=smoothstep(.972,.985,lat);col=mix(col,vec3(.17,.17,.055),star);crev_=1.-.4*smoothstep(.90,.97,lat)*(1.-star);gloss_=.42;
+     }else if(solid_.z<2.5){
+      // Mangoes, passion fruit and papayas: green about the stalk, ripe on one side, freckled, with a dull bloom like breath.
+      float lx=w_.x,side_=dot(n_,normalize(e_*2.-1.)),soft_=grain3(n_*1.6+solid_.y),fleck=smoothstep(.74,.86,grain3(n_*27.+solid_.y*3.))*near2;bool dark_=tint.g<tint.r*.22;
+      vec3 raw_=dark_?tint*vec3(.62,.9,.8):mix(tint,vec3(.13,.20,.030),.62),ripe_=dark_?tint*vec3(1.05,.9,.8):mix(tint,vec3(.50,.085,.030),.55*step(.35,e_.x));
+      col=mix(tint,raw_,smoothstep(.05,.95,lx*.8+soft_-.25));col=mix(col,ripe_,smoothstep(.0,.8,side_+soft_-.45));col*=.84+.22*grain3(n_*5.+solid_.y);
+      col=mix(col,dark_?vec3(.42,.25,.20):vec3(.50,.38,.14),fleck*.42);float end_=smoothstep(.905,.955,lx);col=mix(col,vec3(.075,.052,.022),end_*.9);
+      col=mix(col,vec3(.42,.40,.36),.10*smoothstep(.45,.75,grain3(n_*2.6+7.)));ball_=normalize(ball_+(c33(floor(n_*19.+solid_.y))-.5)*.035*near2);gloss_=.34+.22*soft_;crev_=1.-.35*end_;
+     }else if(solid_.z<3.5){
+      // Lemons: a nipple at one end and the green star of the stalk at the other, pores all over, greenish where they hung in the shade.
+      float lx=w_.x,pore=grain3(n_*35.+solid_.y);col=tint*(.88+.20*grain3(n_*2.1+solid_.y))*mix(1.,.84+.30*pore,near2);col=mix(col,tint*vec3(.62,.86,.7),.55*smoothstep(.50,.72,grain3(n_*1.3+solid_.y)));
+      ball_=normalize(ball_+(c33(floor(n_*35.+solid_.y))-.5)*.11*near2);float star=smoothstep(.93,.965,-lx);col=mix(col,vec3(.13,.13,.04),star);crev_=1.-.4*smoothstep(.78,.92,abs(lx))*(1.-star);gloss_=.40;
      }else{
-      float pore=grain3(n_*33.+solid_.y),blush=smoothstep(.35,.75,grain3(n_*1.4+solid_.y));col=mix(tint,tint*vec3(1.12,.74,.80),blush*.6)*(.88+.16*pore);gloss_=.36;crev_=1.;
+      // Olives: green ones turn violet from one end, black ones wear a bloom.
+      float lx=w_.x,ripe_=smoothstep(.1,.9,lx*.7+grain3(n_*2.+solid_.y))*step(.55,e_.x);col=mix(tint,vec3(.055,.022,.040),ripe_*.8)*(.86+.24*grain3(n_*7.+solid_.y));
+      col=mix(col,vec3(.16,.16,.20),.22*smoothstep(.50,.80,grain3(n_*3.+3.)));gloss_=.26;crev_=1.;
      }
      // Its lower half looks at its neighbours and not at the sky.
      float sky_=smoothstep(-1.05,.30,n_.y);col*=mix(.42,1.,smoothstep(-.95,.05,n_.y));crev_*=mix(.30,1.,sky_);diffuseColor.rgb=col;
@@ -94,10 +107,14 @@ export function crafted(warm:number){
    #endif`]
  ],[['varying float own;','varying float own;attribute vec3 solid;varying vec3 solid_;'],['mat_=matter;','mat_=matter;solid_=solid;'],['#include <begin_vertex>',`#include <begin_vertex>
   if(matter.z>26.5&&matter.z<27.5){
+   mat4 own_=modelViewMatrix;
+   #ifdef USE_BATCHING
+   own_=own_*batchingMatrix;
+   #endif
    // The square lies some way or other in the crate. Here it is taken back to its middle and turned to the lens.
    vec3 a_=normalize(cross(vec3(0.,1.,0.),normal)),b_=cross(normal,a_);transformed-=solid.x*.62*(matter.x*a_+matter.y*b_);
-   vec3 z_=normalize(-(modelViewMatrix*vec4(transformed,1.)).xyz),x_=normalize(cross(vec3(0.,1.,0.),z_)),y_=cross(z_,x_);// and comes forward by most of its radius, out of its own shadow.
-   transformed+=solid.x*(vec4(matter.x*x_+matter.y*y_+.85*z_,0.)*modelViewMatrix).xyz;}`]])
+   vec3 z_=normalize(-(own_*vec4(transformed,1.)).xyz),x_=normalize(cross(vec3(0.,1.,0.),z_)),y_=cross(z_,x_);// and comes forward by most of its radius, out of its own shadow.
+   transformed+=solid.x*(vec4(matter.x*x_+matter.y*y_+.85*z_,0.)*own_).xyz;}`]])
  return m
 }
 // Where each corner lies in its own trunk. What never told it stands at the pith and is no carving.
