@@ -7,6 +7,7 @@
 // unlit materials and keep their brightness.
 import * as T from 'three'
 import type {Course} from '../../content/courses'
+import {bridges,headAt} from '../arena/geneva-form'
 import {photographed} from '../daylit'
 import {diffuseProbe,horizonColour,shareDiffuse,skyProbe,standLine} from '../photo-sky'
 import {followSun} from '../sun'
@@ -143,25 +144,24 @@ export function show(sc:T.Scene,c:Course,low:boolean){
  if(pair){delete sc.userData.twoMasts;if(pair.length)ringOnly(sc);return {update:ahead(pair),dispose:()=>{}}}
  if(spotFor(c)?.row!=='final')return
  const dim=(name:string,by:number)=>{const m=(sc.getObjectByName(name) as T.Mesh|undefined)?.material as T.MeshBasicMaterial|undefined;m?.color?.multiplyScalar(by)}
- dim('LED matrices',.34);dim('Lamp diffusion',.5);dim('Lake at dusk',.62)
+ dim('LED matrices',.34);dim('Lamp diffusion',.5)
  const time={value:0},beams=spots(sc,c,low),phones=stars(sc,low,time)
  return {update:(s:Float32Array)=>{time.value=s[0]/120},dispose:()=>{for(const o of [beams,phones])if(o){o.geometry.dispose();(o.material as T.Material).dispose()}}}
 }
-const bridges=[-40,0,40],rise=(x:number)=>15.8+4.2*Math.sin(Math.PI*(x+54)/108)
 // Two lamps of the nearest bridge on every fence, and where they meet the sand.
 function spots(sc:T.Scene,c:Course,low:boolean){
  const from:number[]=[],to:number[]=[],pools:number[]=[]
  c.g.forEach((g,i)=>{
-  const x=g.p[0],z=-g.p[1],bridge=bridges.reduce((a,b)=>Math.abs(b-z)<Math.abs(a-z)?b:a)
+  const x=g.p[0],z=-g.p[1],bridge=bridges.reduce((a,b)=>Math.abs(b.z-z)<Math.abs(a.z-z)?b:a)
   pools.push(x,z,3.2+.5*g.w,1)
   if(low&&i%2)return
-  for(const side of [-1,1]){const head=Math.max(-50,Math.min(50,Math.round((x+side*10)/9)*9+4.5));from.push(head,rise(head),bridge,(i*.37+side*.2+1)%1);to.push(x+side*g.w*.2,0,z)}
+  for(const side of [-1,1]){const head=headAt(x+side*10);from.push(head,bridge.y-1.1,bridge.z,(i*.37+side*.2+1)%1);to.push(x+side*g.w*.2,0,z)}
  })
  const quad=(corners:number[])=>{const q=new T.InstancedBufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(corners,3));q.setIndex([0,1,2,0,2,3]);return q}
  const g=quad([-1,0,0,1,0,0,1,1,0,-1,1,0]);g.setAttribute('head',new T.InstancedBufferAttribute(new Float32Array(from),4));g.setAttribute('aim',new T.InstancedBufferAttribute(new Float32Array(to),3));g.instanceCount=to.length/3
  const m=new T.ShaderMaterial({name:'Final beams',transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,vertexShader:`attribute vec4 head;attribute vec3 aim;varying vec3 q;varying float near_;
    void main(){vec3 d=aim-head.xyz,p=head.xyz+d*position.y;near_=distance(cameraPosition,p);
-    p+=normalize(cross(d,cameraPosition-p))*position.x*mix(.14,2.3,position.y);q=vec3(position.xy,head.w);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
+    p+=normalize(cross(d,cameraPosition-p))*position.x*mix(.12,1.55,position.y);q=vec3(position.xy,head.w);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
   fragmentShader:`varying vec3 q;varying float near_;void main(){float e=1.-q.x*q.x,a=e*e*mix(1.,.10,pow(q.y,.6))*smoothstep(1.,.80,q.y)*smoothstep(5.,16.,near_)*(.75+.5*q.z);gl_FragColor=vec4(vec3(.92,.96,1.)*a*.07,1.);}`})
  m.userData.emitter=true
  const o=new T.Mesh(g,m);o.name='Final beams';o.frustumCulled=false;o.renderOrder=5;o.userData.noShadow=true

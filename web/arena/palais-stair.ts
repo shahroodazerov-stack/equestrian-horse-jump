@@ -33,12 +33,13 @@ export const volute=(c:P3,X:P3,Y:P3,r0:number,r1:number,from:number,turns:number
 const U:P3=[0,1,0]
 
 // One length of balustrade: two volutes that turn away from each other, a bud between them.
+// `low` is also for what hangs eleven metres up: no collars, fewer turns.
 export function scrolls(k:Iron,a:P3,b:P3,h:number,low:boolean){
  const l=hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]),X=[(b[0]-a[0])/l,(b[1]-a[1])/l,(b[2]-a[2])/l] as P3,N=[-X[2],0,X[0]] as P3,m=max(1,round(l/1.35)),w=l/m,at=(u:number,v:number):P3=>[a[0]+X[0]*u,a[1]+X[1]*u+v,a[2]+X[2]*u]
  k.bar(at(0,h),at(l,h),.12,.07);k.bar(at(0,h-.13),at(l,h-.13),.05,.03);k.bar(at(0,.13),at(l,.13),.06,.05)
  for(let i=0;i<=m;i++){k.bar(at(i*w,.0),at(i*w,h),.05,.05);if(!low){k.bar(at(i*w,h*.56),at(i*w,h*.62),.085,.085);k.bar(at(i*w,h*.27),at(i*w,h*.31),.08,.08)}}
- for(let i=0;i<m;i++){const u=(i+.5)*w,n=low?6:13,r=w*.235;for(const s of [-1,1]){const S=[X[0]*s,X[1]*s,X[2]*s] as P3
-  k.ribbon(volute(at(u+s*w*.23,h*.60),S,U,r,r*.22,-.5*PI,1.35,n),.05,.028,N);k.ribbon(volute(at(u+s*w*.27,h*.29),S,U,r*.62,r*.18,.6*PI,-1.1,low?5:9),.045,.024,N)
+ for(let i=0;i<m;i++){const u=(i+.5)*w,n=low?6:9,r=w*.235;for(const s of [-1,1]){const S=[X[0]*s,X[1]*s,X[2]*s] as P3
+  k.ribbon(volute(at(u+s*w*.23,h*.60),S,U,r,r*.22,-.5*PI,1.35,n),.05,.028,N);k.ribbon(volute(at(u+s*w*.27,h*.29),S,U,r*.62,r*.18,.6*PI,-1.1,low?4:6),.045,.024,N)
   if(!low)k.ribbon([at(u,.14),at(u+s*.05,h*.3),at(u+s*w*.10,h*.48),at(u+s*w*.05,h*.72),at(u,h*.86)],.05,.028,N)}
   // Where two strips touch the smith has laid a collar round them, and hammered a bud on top.
   if(!low){k.bar(at(u-.055,h*.31),at(u+.055,h*.31),.075,.05);k.bar(at(u-.045,h*.83),at(u+.045,h*.83),.07,.045);k.bar(at(u,h*.86),at(u,h*.93),.06,.05)}}
@@ -58,7 +59,7 @@ function plant(k:Iron,w:Work,x:number,z:number,y0:number,fan:{dir:P3,reach:numbe
   k.tone=(.3+.13*j+x*.07+9)%1;k.ribbon(arc,.13,.15,N)
   if(!low){const e=arc[m];k.ribbon(volute([e[0]+u*.10,e[1]+.27,e[2]+v*.10],D,U,.27,.07,-PI/2,1.2,9),.12,.05,N);const c=arc[2];k.ribbon(volute([c[0]+u*.20,c[1]-.02,c[2]+v*.20],D,U,.19,.05,PI*.9,-1.25,8),.10,.035,N)
    // Heads of rivets as the hand would feel them.
-   for(let i=1;i<m;i++)for(const s of [-1,1])w.b.turn(paint('steel',0xa38c4e),arc[i][0]+s*N[0]*.066,arc[i][2]+s*N[2]*.066,[[.034,arc[i][1]-.012],[.026,arc[i][1]+.018],[0,arc[i][1]+.03]],5)}
+   for(let i=1;i<m;i++)for(const s of [-1,1])w.b.turn(paint('steel',0xa38c4e),arc[i][0]+s*N[0]*.066,arc[i][2]+s*N[2]*.066,[[.034,arc[i][1]-.012],[.006,arc[i][1]+.026]],5)}
  }
  // Rings between the ribs tie the branch.
  if(!low){const r=.30,c:P3=[x+u*(reach*.30+.45),shaft+2.55,z+v*(reach*.30+.45)];k.ribbon(volute(c,D,U,r,r,0,1,12),.09,.05,N);k.bar([c[0]-u*.55,c[1]+.1,c[2]-v*.55],[c[0]-u*.3,c[1],c[2]-v*.3],.08,.06)}}
@@ -180,11 +181,11 @@ export function grandStair(w:Work,k:Iron,low:boolean):Place[]{
  b.quad(S,[-podium,mid,front],[podium,mid,front],[podium,mid,back],[-podium,mid,back],[1,0,0]);b.quad(D,[-5,mid-1,land-.02],[5,mid-1,land-.02],[5,mid,land-.02],[-5,mid,land-.02],[1,0,0])
  // Upper flights go up sideways behind the columns, stone treads between ochre strings.
  const N=26,Q=(gallery-mid)/N,x0=2.7,x1=half-.3;for(const s of [-1,1]){for(let i=0;i<N;i++){const X=(j:number)=>s*(x0+(x1-x0)*j/N),y=mid+(i+1)*Q,a=X(i),e=X(i+1),zf=W0+3.85,zb=W0+1.5,q:P3[]=[[a,y,zf],[e,y,zf],[e,y,zb],[a,y,zb]],v:P3[]=[[a,y-Q,zb],[a,y-Q,zf],[a,y,zf],[a,y,zb]];if(s<0){q.reverse();v.reverse()}b.quad(S,q[0],q[1],q[2],q[3],[0,0,1]);b.quad(D,v[3],v[2],v[1],v[0],[0,0,1])}
-  k.own=ochre;for(const z of [W0+3.9,W0+1.5]){k.bar([s*x0,mid-.05,z],[s*x1,gallery-.05,z],.12,.62);if(z>W0+3)for(let i=0;i<3;i++){const p=(t:number):P3=>[s*(x0+(x1-x0)*t),mid+.22+(gallery-mid)*t,z];scrolls(k,p(i/3),p((i+1)/3),.95,low)}}k.own=undefined
+  k.own=ochre;for(const z of [W0+3.9,W0+1.5]){k.bar([s*x0,mid-.05,z],[s*x1,gallery-.05,z],.12,.62);if(z>W0+3)for(let i=0;i<3;i++){const p=(t:number):P3=>[s*(x0+(x1-x0)*t),mid+.22+(gallery-mid)*t,z];scrolls(k,p(i/3),p((i+1)/3),.95,true)}}k.own=undefined
   for(let i=0;i<3;i++){const t=.12+.3*i+.1*w.r();places.push({x:s*(x0+(x1-x0)*t),y:mid+Math.ceil(t*N)*Q,z:W0+2.7-.6*w.r(),turn:s*.6})}}
  // The balcony. Its beam is one long ochre plate that follows the curve.
  const g=low?14:30,E=(i:number):number=>-half+2*half*i/g;for(let i=0;i<g;i++){const a=E(i),c=E(i+1),za=lip(a),zc=lip(c);if(Math.abs((a+c)/2)<20)b.quad(S,[a,gallery,za],[c,gallery,zc],[c,gallery,back],[a,gallery,back],[1,0,0]);b.quad(paint('steel',0x5c4d2a),[c,gallery-.3,zc],[a,gallery-.3,za],[a,gallery-.3,back],[c,gallery-.3,back],[0,0,1])
-  k.own=ochre;k.tone=.5;k.bar([a,gallery-.34,za],[c,gallery-.34,zc],.10,.78);k.bar([a,gallery+.03,za+.05],[c,gallery+.03,zc+.05],.34,.09);k.bar([a,gallery-.73,za+.04],[c,gallery-.73,zc+.04],.30,.07);if(i%2===0){const e=E(i+2);scrolls(k,[a,gallery+.05,za],[e,gallery+.05,lip(e)],1.12,low)}
+  k.own=ochre;k.tone=.5;k.bar([a,gallery-.34,za],[c,gallery-.34,zc],.10,.78);k.bar([a,gallery+.03,za+.05],[c,gallery+.03,zc+.05],.34,.09);k.bar([a,gallery-.73,za+.04],[c,gallery-.73,zc+.04],.30,.07);if(i%2===0){const e=E(i+2);scrolls(k,[a,gallery+.05,za],[e,gallery+.05,lip(e)],1.12,true)}
   // Joists below the deck, close to one another.
   if(!low)k.bar([a,gallery-.42,za],[a,gallery-.42,back+1],.10,.26);k.own=undefined}
  const side=(x:number):[P3,P3]=>{const e=.05,d=(lip(x+e)-lip(x-e))/(2*e),l=hypot(1,d);return [[1/l,0,d/l],[-1/l,0,-d/l]]}

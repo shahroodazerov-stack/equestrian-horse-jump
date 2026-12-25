@@ -24,7 +24,6 @@ import {handFlags} from '../hand-flags'
 import {housing,results} from '../lamps'
 import {ledWall} from '../led-wall'
 import {boardHouse} from '../arena/board-house'
-import {hosts} from '../loges'
 import {marquee} from '../marquee'
 import {courted} from '../arena/forecourt'
 import {mediaBox} from '../media-box'
@@ -86,6 +85,8 @@ export function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boo
   if(!long&&side===2)continue
   // Paris hires its stands for the week: web/arena/palais-stands.ts builds them and
   // books their seats. Only the cabins of the broadcasters come from here.
+  // The bowl of Geneva: web/arena/geneva-stands.ts.
+  if(!dress&&stop.scene==='hall')continue
   if(!dress&&stop.scene==='glass'){for(const x of cabins[side]??[])broadcasts.push(mediaBox(sc,st,x,side,c.circuit!.site,dress,performanceMode));continue}
   const rows=long?dress?8:14:dress?6:12,nBay=Math.floor(w/5.25)
   for(let b=0;b<nBay;b++){
@@ -325,8 +326,7 @@ export function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boo
    }
   }
  }
- const balconies=!dress&&stop.scene==='hall'?hosts():[]
- terraces(bays,guests,balconies)
+ terraces(bays,guests)
  if(!dress)photographers(undefined,c.circuit?.site,ring)
  const flags=handFlags(sc,bays,c)
  const seating=(s:Float32Array)=>{flags?.(s);for(const track of broadcasts)track(s)}

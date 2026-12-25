@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict'
 import {fabricGrid,stations} from '../web/standards'
 import {V} from '../web/mesh'
+import {floorAt,sideOf} from '../content/small'
 
 for(const low of [false,true]){
  const {geo,columns,rows,n,count,pose}=fabricGrid(low)
  const p=geo.attributes.position,nrm=geo.attributes.normal
  const start=p.array.slice(),dx=3.46/columns,dy=8.04/rows
- assert.equal(count,44)
+ // None at the far end, where the lake is, and the largest group at the gate.
+ assert.equal(count,12);assert.deepEqual([0,1,2,3].map(s=>stations(s).length),[0,4,5,3])
  assert.equal(n*count,p.count)
  let gap=0,horizontal=0,vertical=0,normals=0,drop=0,swing=0,checks=0
  const a=V(),b=V()
@@ -14,7 +16,7 @@ for(const low of [false,true]){
   pose(t*117)
   let k=0
   for(let side=0;side<4;side++)for(const x of stations(side)){
-   const r=side*Math.PI/2,c=Math.cos(r),s=Math.sin(r),d=side%2?61:76
+   const r=side*Math.PI/2,c=Math.cos(r),s=Math.sin(r),d=sideOf(floorAt(8),side).d+16
    for(let j=0;j<=rows;j++)for(let i=0;i<=columns;i++){
     a.fromBufferAttribute(p,k)
     assert(geo.userData.motionRuns[Math.floor(k/n)].box.containsPoint(a))

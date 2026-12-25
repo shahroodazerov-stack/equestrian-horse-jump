@@ -449,61 +449,6 @@ export function earth(st:T.Group,a:number,b:number,cap:number,low:boolean,grass:
  m.castShadow=false;m.receiveShadow=true;m.name='Grass bank'
 }
 
-// Behind each seating block a service floor spans the full side.
-// Wrap the exposed returns with doors, window mullions and striped
-// louvers. No turf, outdoor masts or canvas tents inside the halls.
-function concourse(st:T.Group,side:number,w:number,glass:boolean,low:boolean){
- // In Paris the arches of the hall stand open behind the stands: web/arena/palais-stands.ts.
- if(glass)return
- const frame=glass?0x244e49:0x172738,pier=glass?0xd1c5ad:0x38475a
- const band=glass?0xb0925c:0xc53838,soffit=glass?0xeee7d2:0xc2c9cc
- const extent=w+(side===0?16:14),length=2*extent
- const y=side===0?6.16:6.96
- box(st,frame,0,y/2,-17.9,length,y,4.6)
- box(st,pier,0,y+.4,-15.64,length,.81,.27)
- box(st,frame,0,y+.84,-15.64,length,.09,.33)
- box(st,band,0,y+.12,-15.478,length,.115,.063)
- const count=Math.ceil(length/4)
- for(let i=0;i<count;i++)box(st,frame,(i+.5)*length/count-extent,y+.48,-15.47,.087,.75,.114)
- // The ends of the long banks and the opening beside the clock
- // reveal the unoccupied sections. Recess the passage at their feet.
- const bay=(x:number,width:number,corner:boolean)=>{
-  const b=group(st,x,0,corner?-9.48:-10.62)
-  const n=Math.round(width/4.7),pitch=width/n
-  box(b,frame,0,y/2,-3.52,width,y,7.04)
-  box(b,pier,0,y-.56,.034,width,1.11,.25)
-  box(b,band,0,y-.29,.18,width,.134,.1)
-  box(b,frame,0,y-.05,.32,width+.18,.19,.72)
-  box(b,soffit,0,y-1.16,.244,width,.09,.24)
-  box(b,pier,0,.31,.089,width,.62,.23)
-  for(let i=0;i<n;i++){
-   const u=-width/2+(i+.5)*pitch
-   box(b,pier,u-pitch/2,(y-1.05)*.5,.21,.24,y-1,.47)
-   box(b,i%2?0x40596a:0x314958,u,y-2.03,.048,pitch-.35,1.49,.10)
-   box(b,frame,u,y-2.03,.135,.085,1.54,.08)
-   const h=y-2.98
-   box(b,pier,u,h,.24,pitch,.28,.62)
-   if(i===Math.floor(n/2)){
-    for(const j of [-1,1]){
-     box(b,glass?0x193330:0x0e1a28,u+j*.72,1.37,.246,1.39,2.74,.26)
-     box(b,0x627787,u+j*.72,1.83,.387,.96,.84,.05)
-     box(b,steel,u+j*.236,1.1,.414,.065,.45,.056)
-    }
-    box(b,0x328359,u,2.94,.39,1.14,.265,.1)
-    box(b,0xe2eae7,u,2.94,.45,.62,.087,.024)
-   }else{
-    box(b,glass?0x50716a:0x2a394b,u,1.77,.105,pitch-.33,2.31,.13)
-    if(!low)for(let j=0;j<8;j++)box(b,frame,u,.81+.27*j,.191,pitch-.38,.092,.096)
-   }
-  }
-  box(b,pier,width/2,(y-1.05)*.5,.21,.24,y-1,.47)
-  for(const j of [-1,1])box(b,pier,j*width/2,y/2,-3.4,.26,y,7.13)
- }
- if(side===0)bay(0,22,false)
- // Long banks extend to x=57.75. The end wall reaches x=42.
- for(const j of [-1,1])bay(j*(w+(side===0?6.6:6.9)),side===0?18.4:17.8,true)
-}
-
 // The positive X rail in Athens crosses both ends of the canopy.
 // Insert sections only near its two edges. Shift each interior section
 // along the sun ray so the shade travels continuously over the top.
@@ -600,7 +545,7 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
  const post=athens?fieldPost(low):undefined,cap=new T.SphereGeometry(.124,8,6)
  for(let side=0;side<4;side++){
   const turn=side*PI/2,c=cos(turn),s=sin(turn),long=side%2===1
-  const {d,from:A,to:B,mid,half:w}=sideOf(floor,side)
+  const {d,from:A,to:B,half:w}=sideOf(floor,side)
   const root=group(solid,-d*s,0,-d*c),green=group(land,-d*s,0,-d*c)
   root.rotation.y=green.rotation.y=turn
   // Keep the whole entrance passage clear, including the opening arc.
@@ -670,10 +615,7 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
   // The horseshoe of Aachen is one building with its own flags.
   if(room==='cable'&&side===0){horseshoe({sc,at:root,w,side,low,night:!!course.night,trim:own.trim,gold:own.gold,seat:own.seat,site:1,guests,chairs,bays});continue}
   const kit=built?flagFeet(built,side):own.place&&!athens?footing(own.sides?.[side].roof as Roof):undefined,crest=kit?.y??6.96,poleZ=kit?.z??-15.62
-  if(!grass){
-   concourse(group(root,mid,0,0),side,w,room==='glass',low)
-   continue
-  }
+  if(!grass)continue
   if(athens&&side===0){
    earth(green,-w-15.7,-40.3,crest,low,grass,false,soil)
    earth(green,-33.7,w+15.7,crest,low,grass,true,soil)

@@ -28,9 +28,11 @@ export function landscape(sc:T.Scene,c:Course,performanceMode:boolean,photo:Retu
  const stop=stops[c.circuit?.site??0],surroundings=!xc&&!dress?stop.place:undefined
  if(!xc&&!surroundings){
   const ring=floorOf(c),[wide,far,near]=dress?[w*.5,l*.5+30,l*.5-30]:[sideOf(ring,1).d,sideOf(ring,0).d,sideOf(ring,2).d]
+  // The floor of the hall in Geneva is black asphalt, and nobody has swept it yet.
+  const soil=stop.scene==='hall'?0x1f2123:0xb5a174
   for(let j of [-1,1]){
-   box(sc,0xb5a174,(wide+340)*j,-.61,dress?-30:0,680,1.1,1500)
-   box(sc,0xb5a174,0,-.61,j<0?-far-340:near+340,2*wide,1.1,680)
+   box(sc,soil,(wide+340)*j,-.61,dress?-30:0,680,1.1,1500)
+   box(sc,soil,0,-.61,j<0?-far-340:near+340,2*wide,1.1,680)
   }
  }
  if(xc&&!open){

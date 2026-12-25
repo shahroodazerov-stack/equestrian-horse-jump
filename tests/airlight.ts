@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import {airlight,airScale,bridgeAir,floodAir} from '../web/airlight'
 import {galleryShade} from '../web/gallery-shade'
-import {emitters,lightLevel} from '../web/palexpo'
+import {emitters,hung,lightLevel} from '../web/palexpo'
 import {bake,box,V} from '../web/mesh'
 
 // An oblique shaft below a square canopy. Check the lit and shaded
@@ -96,11 +96,12 @@ for(const [w,d,mid] of [[50,57,0],[25,37,-30]]){
  field.dispose()
 }
 
-// Evaluate every panel even when it is outside the projected bounds.
+// Evaluate every panel that hangs even when it is outside the projected bounds.
 // This includes the compressed spacing of the last two bridges,
 // luminous falloff midway between banks and the dark ceiling plenum.
 {
- const t=performance.now(),{field}=bridgeAir()
+ const t=performance.now(),{field}=bridgeAir(),burning=emitters.filter((_,i)=>hung(Math.floor(i/5)))
+ assert.equal(burning.length,210)
  const ms=performance.now()-t
  const {width,height,depth,data}=field.image
  let count=0,dark=0,bright=0,peak=0
@@ -113,7 +114,7 @@ for(const [w,d,mid] of [[50,57,0],[25,37,-30]]){
   }
   const pos=V(x,y,z)
   let sum=0
-  for(const p of emitters){
+  for(const p of burning){
    const v=V(p.x,lightLevel,p.z).sub(pos)
    const exposure=v.clone().normalize().y**2
    const u=Math.min(1,Math.max(0,(exposure-.2)/.19))
@@ -130,7 +131,7 @@ for(const [w,d,mid] of [[50,57,0],[25,37,-30]]){
   count++
  }
  for(let j=0;j<height;j++)for(let i=0;i<width;i+=7)for(let l=2;l<depth;l+=9)inspect(i,j,l)
- // Deliberately target the cells directly below all 525 plates.
+ // Deliberately target the cells directly below every plate, also where none hangs.
  for(const p of emitters)for(let j=19;j<=21;j++)inspect(Math.floor(p.x+width/2),j,Math.floor(p.z+depth/2))
  console.log({count,dark,bright,peak,ms})
  assert(count>10000&&dark>500&&bright>50&&peak<.501)

@@ -321,8 +321,8 @@ export function lounge(k:Work,o:{x0:number,x1:number,y:number,h:number,z:number,
  for(const h of [.05,o.h*.74,o.h-.05])k.b.slab(m,x,o.y+h,o.z+.05,w,.07,.12)
 }
 // A terrace that turns a corner. Angles run from the axis away from the ring towards +x.
-export function bend(k:Work,o:{cx:number,cz:number,r0:number,from:number,to:number,y:number,rows:number,up:number,back:number,blocks:number,seat:(row:number)=>number,full?:number}){
- const {b,low}=k,{cx,cz,rows,up,back}=o,step=P.precast(),span=o.to-o.from,dir=Math.sign(span),at=(r:number,a:number,y:number):P3=>[cx+r*sin(a),y,cz-r*cos(a)],per=low?3:6,aisle=1.2
+export function bend(k:Work,o:{cx:number,cz:number,r0:number,from:number,to:number,y:number,rows:number,up:number,back:number,blocks:number,seat:(row:number)=>number,full?:number,step?:T.Material,wall?:T.Material}){
+ const {b,low}=k,{cx,cz,rows,up,back}=o,step=o.step??P.precast(),wall=o.wall??P.concrete(),cap=o.step??P.precast(),span=o.to-o.from,dir=Math.sign(span),at=(r:number,a:number,y:number):P3=>[cx+r*sin(a),y,cz-r*cos(a)],per=low?3:6,aisle=1.2
  for(let j=0;j<rows;j++){
   const r=o.r0+j*back,y=o.y+j*up,w=y-(j?up:.45),n=o.blocks*per
   for(let i=0;i<n;i++){
@@ -338,6 +338,6 @@ export function bend(k:Work,o:{cx:number,cz:number,r0:number,from:number,to:numb
  if(!low)for(let i=1;i<o.blocks;i++){const a=o.from+span*i/o.blocks;for(let j=0;j+2<rows;j+=4){const e=min(rows-1,j+3),A=at(o.r0+j*back+.2,a,o.y+j*up),B=at(o.r0+e*back+.2,a,o.y+e*up),u=(p:P3,h:number):P3=>[p[0],p[1]+h,p[2]];b.pipe(P.zinc(),[A,u(A,.93),u(B,.93),B],.022,6)}}
  // Front wall and rail follow the curve, in straight pieces.
  const n=o.blocks*3,r=o.r0-.13,top=o.y+.34
- for(let i=0;i<n;i++){const a=o.from+span*i/n,c=o.from+span*(i+1)/n,[A,C]=dir>0?[a,c]:[c,a];b.quad(P.concrete(),at(r-.1,A,0),at(r-.1,C,0),at(r-.1,C,top),at(r-.1,A,top),[1,0,0]);b.quad(P.precast(),at(r-.15,A,top+.06),at(r-.15,C,top+.06),at(r+.15,C,top+.06),at(r+.15,A,top+.06),[1,0,0]);b.quad(P.precast(),at(r-.15,A,top),at(r-.15,C,top),at(r-.15,C,top+.06),at(r-.15,A,top+.06),[1,0,0]);fence(b,at(r,A,top+.06),at(r,C,top+.06),.72,'tube',low)}
+ for(let i=0;i<n;i++){const a=o.from+span*i/n,c=o.from+span*(i+1)/n,[A,C]=dir>0?[a,c]:[c,a];b.quad(wall,at(r-.1,A,0),at(r-.1,C,0),at(r-.1,C,top),at(r-.1,A,top),[1,0,0]);b.quad(cap,at(r-.15,A,top+.06),at(r-.15,C,top+.06),at(r+.15,C,top+.06),at(r+.15,A,top+.06),[1,0,0]);b.quad(cap,at(r-.15,A,top),at(r-.15,C,top),at(r-.15,C,top+.06),at(r-.15,A,top+.06),[1,0,0]);fence(b,at(r,A,top+.06),at(r,C,top+.06),.72,'tube',low)}
 }
 export const dice=(seed:number)=>rand(seed)

@@ -71,7 +71,7 @@ export function ironwork(){
   s.fragmentShader=`varying vec4 vAt,vInk;varying vec3 vIn,vUp;
    float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
    float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1.,0.)),f.x),mix(hs(i+vec2(0.,1.)),hs(i+1.),f.x),f.y);}
-   vec2 bump_;float dust_,bare_,air_,stage_;\n`+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+   vec2 bump_;float dust_,bare_,air_,stage_,gild_;\n`+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
    {
     vec2 p=vec2(vAt.x+vInk.a*37.,vAt.y);float edge=vAt.z-abs(vAt.y),px=max(fwidth(vAt.x)+fwidth(vAt.y),1e-4),near=1.-smoothstep(.010,.034,px);
     diffuseColor.rgb*=vInk.rgb;
@@ -104,7 +104,16 @@ export function ironwork(){
     // Bronze paint of the stair: greener where hands never come, darker where the brush did not reach.
     float hand_=ns(p*vec2(.8,3.3)+vInk.a*53.)*.55+ns(vIn.xy*1.7+vIn.z)*.45;
     diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.50,.64,.62)+vec3(.0,.006,.003),.62*stage_*smoothstep(.46,.78,hand_));
-   }`).replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(.46,.60,vInk.a),.94,max(dust_,bare_));')
+    // Leaf on red bole. Sleeves and dusters have rubbed the edges through, here to the bole, there to
+    // the iron; beside that the edge is burnished, and in the hollows the smoke of the lamps stays.
+    gild_=stage_*step(vInk.g*1.12,vInk.r);
+    if(gild_>.01){
+     float lip_=1.-smoothstep(.0,.026,edge),rub_=ns(p*vec2(1.3,4.7)+3.)*.58+ns(p*vec2(8.7,21.)+vInk.a*19.)*.42,gone_=gild_*smoothstep(.70,.86,rub_*.70+lip_*.34),deep_=gild_*smoothstep(.88,1.0,rub_*.72+lip_*.36);
+     diffuseColor.rgb*=1.+gild_*(.42*lip_-.10);diffuseColor.rgb*=mix(1.,.50,gild_*smoothstep(.15,-.75,n_.y));diffuseColor.rgb*=mix(1.,.72,gild_*smoothstep(.40,.75,ns(vIn.xy*.9+vIn.z*.7+5.)));
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.135,.044,.022),gone_*.82);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.055,.060,.052),deep_);
+     bare_=max(bare_,gone_);gild_*=1.-gone_;
+    }
+   }`).replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(mix(.46,.60,vInk.a),.34,gild_),.94,max(dust_,bare_));').replace('#include <metalnessmap_fragment>','float metalnessFactor=metalness+.60*gild_*(1.-.7*dust_);')
    .replace('#include <normal_fragment_maps>',`if(dot(bump_,bump_)>0.){vec3 a=normalize(dFdx(vViewPosition)*dFdy(vAt.y)-dFdy(vViewPosition)*dFdx(vAt.y)),b=normalize(cross(normal,a));float g=sign(dFdx(vAt.x)*dFdy(vAt.y)-dFdy(vAt.x)*dFdx(vAt.y));vec3 tx=-a*g;vec3 ty=cross(normal,tx);if(dot(-dFdx(vViewPosition),ty)*dFdx(vAt.y)+dot(-dFdy(vViewPosition),ty)*dFdy(vAt.y)<0.)ty=-ty;normal=normalize(normal+tx*bump_.x+ty*bump_.y);}`)
    .replace('#include <aomap_fragment>',`reflectedLight.indirectDiffuse*=air_;reflectedLight.indirectSpecular*=air_;
    // Two floods on the rig are turned to it all week, warm, from the left of the ring.
@@ -115,7 +124,7 @@ export function ironwork(){
    #include <fog_fragment>
    gl_FragColor.rgb=mix(gl_FragColor.rgb,near_,.75*stage_);`)
  }
- m.customProgramCacheKey=()=>'palais-iron-6'
+ m.customProgramCacheKey=()=>'palais-iron-7'
  return m
 }
 

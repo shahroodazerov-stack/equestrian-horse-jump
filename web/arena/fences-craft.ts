@@ -23,7 +23,7 @@ const surfaces={
  hedge:[.8,'i',.068,.150,.019],wear:[1,'i',1,1,1],stone:[1.6,'i',.5,.5,.5]
 } as const
 export type Surface=keyof typeof surfaces
-const names=Object.keys(surfaces) as Surface[],layers=names.length,WEAR=names.indexOf('wear'),HEDGE=names.indexOf('hedge'),ART=60
+const names=Object.keys(surfaces) as Surface[],layers=names.length,WEAR=names.indexOf('wear'),HEDGE=names.indexOf('hedge'),CLOTH=names.indexOf('canvas'),ART=60
 // Colour in the tin, roughness (-1 takes the photograph's), metal, light of its
 // own, marks of use. `turn` lays the grain or the courses the other way.
 export type Mat={s:Surface,c?:number,rough?:number,metal?:number,glow?:number,wear?:number,size?:number,turn?:boolean,art?:readonly [number,number,number,number]}
@@ -119,8 +119,8 @@ const shader=(m:T.MeshStandardMaterial,art:T.Texture|undefined,soil:number,low:b
     diffuseColor.rgb*=1.-.17*used*smoothstep(.45,.9,run)*(1.-up);
     diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.68,.63,.56)+soil*.06,dust*.5*(1.-clean));
     float mud=smoothstep(.44,.98,w.b*.62+w.g*.30+wide.b*.16+exp(-max(vAt.y,0.)*mix(9.5,4.2,used))*.66);
-    // Soil runs off leaves, and what is left lies between them.
-    mud*=(1.-clean)*(layer==${HEDGE}.?.30:1.);
+    // Soil runs off leaves, and what is left lies between them. Nothing splashes a curtain over the head of a horse, and a carpet is swept.
+    mud*=(1.-clean)*(layer==${HEDGE}.?.30:layer==${CLOTH}.?smoothstep(2.6,1.1,vAt.y)*(1.-.82*up):1.);
     if(coat&&clean<.5){
      float px=length(step_)*.6;
      // A pole that comes down takes a chip with it, longer than high, to the wood or to the coat before.

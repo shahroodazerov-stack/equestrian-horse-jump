@@ -3,7 +3,7 @@
 // stays linear across the edge of a shaft and at the top of the volume.
 import * as T from 'three'
 import {bankAxis} from './floodlights'
-import {emitters,lightLevel} from './palexpo'
+import {emitters,hung,lightLevel} from './palexpo'
 import type {Plant} from './groves'
 import {crownsAlong} from './park-light'
 import {ramp} from './grip'
@@ -125,7 +125,8 @@ export function floodAir(halfWidth:number,halfLength:number,mid:number):Airlight
 export function bridgeAir():Airlight{
  const levels=Math.floor(lightLevel+.5)
  const energy=new Float32Array(width*levels*depth)
- for(const p of emitters){
+ for(const [i,p] of emitters.entries()){
+  if(!hung(Math.floor(i/5)))continue
   const watts=4*p.halfX*p.halfZ*(.2126*p.r+.7152*p.g+.0722*p.b)
   const xx=p.x+width*.5-.5,zz=p.z+depth*.5-.5
   const area=p.halfX*p.halfX+p.halfZ*p.halfZ

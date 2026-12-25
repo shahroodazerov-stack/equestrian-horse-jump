@@ -71,8 +71,8 @@ const makes:Record<Marker,Make>={
   for(const s of [-1,1]){k.bar(p,[[s*.16,.0],[s*.15,.35],[s*.10,.86]],.03,.026,.012);k.bar(p,spiral(s*.205,.055,.055,1.1,s>0?PI:0,s>0?-1:1),.03,.012,.018);k.bar(p,[[s*.05,.12],[s*.10,.26],[s*.15,.30]],.03,.010,.014)}
   k.rod(p,[0,.80,.02],[0,.01,-.24],.011,.011,6);k.box(p,0,.32,.03,.34,.026,.03);k.box(p,0,.845,.03,.23,.022,.026);k.box(p,0,.90,.03,.012,.08,.012);k.ball(gilt({c:y}),0,.95,.03,.022,8)
   // Vitreous enamel bulges a little: deep blue in a white and green rim.
-  const q=(m:Mat,a:number,b:number,z:number)=>k.skin(m,10,8,(u,v)=>[(u-.5)*a,.585+(v-.5)*b,z+.022*(1-(2*u-1)**2)*(1-(2*v-1)**2)],{t:.002})
-  q(painted(0x2b6b55,{rough:.12}),.50,.46,.045);q(painted(0xf4f2ea,{rough:.12}),.476,.436,.0495);q(painted(0x16337f,{rough:.10,wear:.3}),.446,.406,.054)
+  const q=(m:Mat,a:number,b:number,z:number,back=false)=>k.skin(m,8,6,(u,v)=>[(u-.5)*a,.585+(v-.5)*b,z+.022*(1-(2*u-1)**2)*(1-(2*v-1)**2)],{t:back?.002:0,back})
+  q(painted(0x2b6b55,{rough:.12}),.50,.46,.045,true);q(painted(0xf4f2ea,{rough:.12}),.476,.436,.0495);q(painted(0x16337f,{rough:.10,wear:.3}),.446,.406,.054)
   figure(k,l,painted(0xffffff,{rough:.14,wear:.1}),0,.585,.0745,.35,.30,.004)
   // Four brass screws through the corners, and the chip each of them has cost the enamel.
   if(!k.low)for(const s of [-1,1])for(const t of [-1,1]){k.turn(iron(0x2a2320,{wear:.9}),[[.016,0],[.014,.002],[0,.0025]],s*.205,.585+t*.182,.0535,{n:9,rx:PI/2,s:[1,1,.8]});k.turn(M('brass',0xb98f47,{metal:.8,rough:.4}),[[.009,0],[.008,.003],[0,.0045]],s*.205,.585+t*.182,.0545,{n:9,rx:PI/2})}
@@ -286,7 +286,7 @@ const makes:Record<Marker,Make>={
 // Stands on the turf at x, z beside the right-hand wing, seen by the horse
 // that comes from +z. In a ring all markers end in one mesh with the planters.
 export function numberMarker(parent:T.Object3D,site:number,label:string,x:number,z:number,low=false){
- const id=identity(site),k=new Craft(low,site*31+label.charCodeAt(0)+label.length*7,low?.5:.75)
+ const id=identity(site),k=new Craft(low,site*31+label.charCodeAt(0)+label.length*7,low?.5:site===5?.55:.75)
  makes[id.marker](k,label.replace(' • wide','+'),id.paint,site)
  // Nobody sets a sign down quite square.
  const at=new T.Matrix4().makeRotationY(.05*sin(site*3+label.charCodeAt(0)*1.7+label.length)).setPosition(x,0,z)
