@@ -25,6 +25,8 @@ export function litter(few:boolean){
  // How high it lies at a place, and which way it falls there.
  const cell=(x:number,z:number)=>[clip((x-box.x)/dx,0,nx-.001),clip((z-box.z)/dz,0,nz-.001)] as const
  function at(x:number,z:number){const [u,v]=cell(x,z),i=floor(u),j=floor(v),f=u-i,g=v-j,k=j*w+i;return (seen[k]*(1-f)+seen[k+1]*f)*(1-g)+(seen[k+w]*(1-f)+seen[k+w+1]*f)*g}
+ // And how high it lay there before anybody came.
+ const rest=(x:number,z:number)=>{const [u,v]=cell(x,z);return base[Math.round(v)*w+Math.round(u)]}
  // Straw hangs together. A knee makes a hollow in it and never a slit, so what one sees is evened out over a hand's breadth.
  function evens(){for(let j=0,k=0;j<=nz;j++)for(let i=0;i<=nx;i++,k++){const l=i?1:0,q=i<nx?1:0,u=j?w:0,v=j<nz?w:0;seen[k]=.25*now[k]+.125*(now[k-l]+now[k+q]+now[k-u]+now[k+v])+.0625*(now[k-u-l]+now[k-u+q]+now[k+v-l]+now[k+v+q])}}
  evens()
@@ -68,7 +70,7 @@ export function litter(few:boolean){
  type Flies={p:T.Vector3,v:T.Vector3,q:T.Quaternion,axis:T.Vector3,spin:number,long:number,thick:number,flat:number,state:0|1|2}
  const flies:Flies[]=Array.from({length:air},(_,i)=>{const leaf=r()<.25,t=mix(.14,.23,r());loose.setColorAt(i,colour(mix(.7,1.15,r())));loose.setMatrixAt(i,m.makeScale(0,0,0));return {p:V(),v:V(),q:new T.Quaternion(),axis:V(),spin:0,long:.05+.22*r()**1.6,thick:leaf?.36:t,flat:leaf?.07:t,state:0}})
  let next=0,busy=0,still=9;const turn=new T.Quaternion(),flat=V(),up=V(0,1,0),along=V(1,0,0),size=V()
- return {root,at,
+ return {root,at,rest,
   get flying(){return busy},
   // From the aisle one sees a strip of it through the open door, and a third of the stalks are enough.
   near(on:boolean){stalks.count=on?count:Math.round(count*.3);stalks.castShadow=bed.castShadow=on},

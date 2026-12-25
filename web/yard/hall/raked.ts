@@ -23,17 +23,18 @@ export function raked(sc:T.Object3D){
      all+=-.016*smoothstep(.074,.056,r_)*(.62+.38*smoothstep(.030,.054,r_))*(1.-.7*smoothstep(-.020,-.050,x)*smoothstep(.03,.0,abs(y)))+.007*exp(-pow((r_-.088)/.013,2.));}
     return all;}
    float raked_(vec2 p,float fine){float lane=p.y/2.35+.10*rn_(vec2(p.x*.11,3.)),i=floor(lane),e=abs(fract(lane)-.5),y=p.y+.05*sin(p.x*.23+i*2.)+.012*rn_(p*2.6);
-    float line=.5+.5*sin(y*(6.2832/.062));return (.0075*line*fine+.016*smoothstep(.462,.495,e));}
+    float line=.5+.5*sin(y*(6.2832/.074));line=pow(line,1.6)*(.72+.42*rn_(vec2(p.x*1.7,p.y*9.)));return (.0110*line*fine+.018*smoothstep(.462,.495,e));}
    void main() {`)
    .replace('#include <lights_physical_fragment>',`{
-    vec2 q_=groundAt;float px_=length(fwidth(q_)),near_=1.-smoothstep(.010,.030,px_),see_=1.-smoothstep(.02,.07,px_);
-    float lay_=smoothstep(.34,.62,rf_(q_*.21+3.)),wet_=smoothstep(.46,.66,rf_(q_*vec2(.16,.27)+11.)+.08*(rn_(q_*3.1)-.5)),e_=max(.006,px_*.7);
+    vec2 q_=groundAt;float px_=length(fwidth(q_)),across_=fwidth(q_.y),near_=1.-smoothstep(.016,.036,across_),see_=1.-smoothstep(.03,.10,min(px_,4.*min(fwidth(q_.x),across_)));
+    float lay_=smoothstep(.34,.62,rf_(q_*.21+3.)),wet_=smoothstep(.46,.66,rf_(q_*vec2(.16,.27)+11.)+.08*(rn_(q_*3.1)-.5)),e_=max(.006,min(px_*.5,.030));
     // Where many have gone the lines are trodden out.
     float h0=raked_(q_,near_)*lay_+hoof_(q_)*see_,hx=raked_(q_+vec2(e_,0.),near_)*lay_+hoof_(q_+vec2(e_,0.))*see_,hz=raked_(q_+vec2(0.,e_),near_)*lay_+hoof_(q_+vec2(0.,e_))*see_;
-    vec3 up_=normalize(vec3(-(hx-h0)/e_,1.,-(hz-h0)/e_)*vec3(1.15,1.,1.15));normal=normalize(normal+(viewMatrix*vec4(up_-vec3(0.,1.,0.),0.)).xyz);
+    vec3 up_=normalize(vec3(-(hx-h0)/e_,1.,-(hz-h0)/e_)*vec3(2.1,1.,2.1));normal=normalize(normal+(viewMatrix*vec4(up_-vec3(0.,1.,0.),0.)).xyz);
     // Far away the lines are one tone, light and dark by the lane, as on a lawn that was mown.
     float lane_=sign(fract(q_.y/4.70+.05*rn_(vec2(q_.x*.11,3.)))-.5);
-    diffuseColor.rgb*=mix(1.18,.56,wet_)*(1.+.05*lane_*lay_)*(1.+9.*clamp(h0,-.02,.012))*(.92+.16*rn_(q_*9.));
+    // In so little light the eye finds a hoof print by the dark in it, and a line of the harrow by the dry sand on its back.
+    diffuseColor.rgb*=mix(1.42,.62,wet_)*(1.+.11*lane_*lay_)*(1.+mix(34.,46.,step(h0,0.))*clamp(h0-.0030*near_*lay_,-.016,.013))*(.90+.20*rn_(q_*9.));
     roughnessFactor=mix(roughnessFactor,roughnessFactor*.70,wet_);
    }
    #include <lights_physical_fragment>`)

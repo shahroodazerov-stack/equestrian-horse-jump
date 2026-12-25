@@ -62,7 +62,8 @@ export const onBack=[-.90,0,.50]
 export type Rolls={body:Pose,phase:'kneels'|'side'|'over'|'lies'|'rises',press:number,neck:Neck,own:number,heave:number,over:number}
 // How far the neck stands free of him before he falls and as he gets up again.
 const onSide:Neck=[-.50,.10,0,.34,-.55]
-export function rolls(t:number):Rolls{
+// `straw` is how high the bed under his head stays, in metres, when he lies on it.
+export function rolls(t:number,straw=0):Rolls{
  const own=soft((t-1.95)/.65)*(1-soft((t-sits+.1)/1.05)),bows=.20*ease(t/.8)*(1-soft((t-1.95)/.65))
  const e=ends+roll.back,falls=soft((t-roll.side)/.75),up=soft((t-roll.over)/.85),off=soft((t-ends)/roll.back),u=up*(1-off)
  // From one shoulder blade to the other. The shoulders go first and the hips come after them.
@@ -86,7 +87,7 @@ export function rolls(t:number):Rolls{
  const [pull,nods]=hauls(t-stands);let neck:Neck=[-.10*ease(t/.8)*(1-soft((t-1.95)/.65))+pull,0,0,bows+nods,0]
  if(own>0){
   const want:Neck=[mix(onSide[0],onBack[0],u)-.42*hill(t,roll.over-.30,roll.over+.22,roll.over+.80)+.10*n4(.6),onSide[1]*(1-u)+.62*wave(-.8),.30*wave(-.3),mix(onSide[3],onBack[2],u)-.62*hill(t,roll.over-.30,roll.over+.18,roll.over+.75)+.20*n4(0)+.30*hill(t,sits-.35,sits+.10,sits+.70),onSide[4]*(1-u)*soft((t-roll.side-.30)/.55)*(1-soft((t-sits+.40)/.45))]
-  const gap=-.012+.46*(1-soft((t-roll.side-.12)/.80))+.17*hill(t,roll.over-.32,roll.over+.20,roll.over+.82)+.045*max(0,n4(1.2))+.14*hill(t,ends+.05,ends+.50,e+.02)+.55*soft((t-sits+.35)/.95)
+  const gap=-.012+straw+.46*(1-soft((t-roll.side-.12)/.80))+.17*hill(t,roll.over-.32,roll.over+.20,roll.over+.82)+.045*max(0,n4(1.2))+.14*hill(t,ends+.05,ends+.50,e+.02)+.55*soft((t-sits+.35)/.95)
   const lies=feels(body.trunk,want,gap);neck=neck.map((x,i)=>x+own*lies[i]) as Neck
  }
  return {body,phase,press,neck,own,heave:rub*u,over:u}

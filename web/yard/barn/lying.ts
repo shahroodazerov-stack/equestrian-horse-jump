@@ -127,11 +127,14 @@ export function wakes(a:Pose,b:Pose,u:number):Pose{
 const thick=[.09,.055,.055,.040]
 // Half way from one lying to another a leg would go through the ground. It is raised as a whole, about
 // the joint that it hangs on, until all of it is out. `floor` is how deep the straw or the sand gives.
-export function clear(p:Pose,floor=0):Pose{
- const q=new T.Quaternion(),up=V(0,1,0)
- for(let i=0;i<4;i++)for(let round=0;round<2;round++){
+// Where straw lies it is given for each place, in the frame of the horse.
+export function clear(p:Pose,floor:number|((x:number,z:number)=>number)=0):Pose{
+ const q=new T.Quaternion(),up=V(0,1,0),under=typeof floor==='number'?()=>floor:floor
+ for(let i=0;i<4;i++)for(let round=0;round<(typeof floor==='number'?2:4);round++){
   const line=p.points[i],root=line[0];let need=0,far=1,at=line[4]
-  for(let j=1;j<5;j++){const low=floor+thick[j-1]-line[j].y;if(low>need){need=low;at=line[j]}}
+  for(let j=1;j<5;j++){const low=under(line[j].x,line[j].z)+thick[j-1]-line[j].y;if(low>need){need=low;at=line[j]}
+   // A heap of straw is not only where a joint is. Half way between two of them the leg has to be out of it too.
+   if(typeof floor!=='number'&&j>1){const half=line[j].clone().lerp(line[j-1],.5),low_=under(half.x,half.z)+.5*(thick[j-1]+thick[j-2])-half.y;if(low_>need){need=low_;at=half}}}
   if(need<=0)break
   const d=at.clone().sub(root);far=max(.25,Math.hypot(d.x,d.z));const axis=d.clone().setY(0).normalize().cross(up);if(axis.lengthSq()<.01)break
   q.setFromAxisAngle(axis.normalize(),Math.min(.5,need/far));const m=new T.Matrix4().makeTranslation(root.x,root.y,root.z).multiply(new T.Matrix4().makeRotationFromQuaternion(q)).multiply(new T.Matrix4().makeTranslation(-root.x,-root.y,-root.z))

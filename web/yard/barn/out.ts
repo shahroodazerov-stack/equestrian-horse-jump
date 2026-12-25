@@ -45,6 +45,8 @@ export const out:OutOf=async(r,models,_idle,quality,wish)=>{
  // one's shoulder. Of the two ways to do that, take the one with the open land in it.
  const away=o.low?1.05:1.85,view=abs(wrap(sunAt+away-open))<abs(wrap(sunAt-away-open))?sunAt+away:sunAt-away,ahead=V(cos(view),0,sin(view)),across=V(-ahead.z,0,ahead.x)
  const herd:Sheep[]=[],palm=still?undefined:await loadThings().then(()=>openHand(world)),box={x0:field.x0,x1:field.x1,z0:field.z0,z1:field.z1}
+ // The arm that is held out costs twice what it shows, once more for a shade that falls where nobody looks.
+ for(const o of world.getObjectsByProperty('name','Sleeve'))o.castShadow=false
  const at_=V(),coats:ReturnType<typeof lyingCoat>[]=[]
  const pan=(at:T.Vector3)=>{const d=at.clone().sub(camera.position);return {far:d.length(),side:clip(d.normalize().dot(V(1,0,0).applyQuaternion(camera.quaternion))*.9,-1,1)}}
  const hears=(k:'hoof'|'blow'|'tear'|'nicker',loud:number,at:T.Vector3)=>{if(!wish.hears)return;const {far,side}=pan(at),l=loud/(1+(far/(k==='tear'?2.6:7))**2);if(l>.012)wish.hears(k,l,side)}

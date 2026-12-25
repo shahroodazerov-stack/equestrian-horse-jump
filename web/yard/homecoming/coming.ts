@@ -16,7 +16,7 @@ import {track} from '../barn/gait'
 import {fist,ropeHands} from '../barn/rope-hands'
 import {lantern} from '../barn/hour'
 import type {Hand} from '../barn/input'
-import {square} from '../barn/lying'
+import {clear,square} from '../barn/lying'
 import {metered,spots} from '../barn/rest'
 import {lay} from '../barn/rope'
 import {ribbon} from '../barn/ribbons'
@@ -34,6 +34,7 @@ import {plainer,thinner} from './coarse'
 import {armful,litter,stalk} from './litter'
 import {lyingCoat} from './lying-coat'
 import {long,rolls,shakes} from './rolling'
+import {whips} from './whips'
 import {ground,heading,inLorry,light,lorry,steep,yard} from './yard'
 
 const {PI,sin,cos,atan2,hypot,min,max,abs,exp,sign}=Math,wrap=(a:number)=>atan2(sin(a),cos(a))
@@ -98,7 +99,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
  // Chaff and dust out of the straw, golden in the light of the one lamp and gone again before the hand goes up to it.
  const chaff=powder(set.world,new T.Color(.012,.010,.008).multiplyScalar(meter),V(0,-1,0),V(0,0,0),()=>.10,few,false),any=rand(63);let owes=0,sheds=0
  // Where he touches the straw, and what of it stays on him.
- const shape=stalk(),stuck=clings(l,set.light??l.root,shape,few),him=reach(),into=new T.Matrix4(),inBox=V(),way_=V()
+ const shape=stalk(),stuck=clings(l,set.light??l.root,shape,few),loose_=whips(l),him=reach(),into=new T.Matrix4(),inBox=V(),way_=V()
  const steam=breath(set.world,200),hands=ropeHands(set.world,set.camera,few,'quilt'),hand=hands.frame,snap=thing('snap'),rope=lay(set.world);snap.matrixAutoUpdate=false;set.world.add(snap)
  // --- The two ways: from the lorry to the door, and from the gate to the straw ---
  const flat=(p:T.Vector3)=>[p.x,p.z] as [number,number],R=lorry.ramp*cos(Math.asin(1.08/lorry.ramp)),starts=2.6
@@ -133,8 +134,9 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
   if(place==='box')doorway.value.set(0,0,0,99);else doorway.value.copy(gloom)
   // From in here one sees the bars of the others and nobody behind them.
   if(place==='box')them.show(false)
-  if(place==='box'){lamp.intensity=0;spot.position.copy(b.at(...over_.at));spot.target.position.copy(b.at(...over_.to));spot.angle=1.12;spot.color.setRGB(...over_.tone);spot.intensity=over_.power*near;hung.burn(.75);aisle.position.copy(b.at(-.9,1.9,1.2));aisle.intensity=5*meter;amber.color.setRGB(...over_.sky);amber.position.copy(b.at(-2.7,2.9,-4.3));amber.intensity=over_.moon*meter;// A lamp in a shade is no point. A coarser map makes its shadows soft.
-   spot.shadow.map?.dispose();spot.shadow.map=null;spot.shadow.mapSize.setScalar(few?512:832);set.hangLamp(b.at(over_.at[0],2.32,over_.at[2]));set.shine(night);last.show(true)}
+  if(place==='box'){lamp.intensity=0;spot.position.copy(b.at(...over_.at));spot.target.position.copy(b.at(...over_.to));spot.angle=1.12;spot.color.setRGB(...over_.tone);spot.intensity=over_.power*near;hung.burn(.75);aisle.position.copy(b.at(-.9,1.9,1.2));aisle.intensity=5*meter;amber.color.setRGB(...over_.sky);amber.position.copy(b.at(-2.7,2.9,-4.3));amber.intensity=over_.moon*meter;// A lamp in a shade is no point. A coarser map makes its shadows soft: the edge
+   // of a hoof on his belly is as wide as a finger is long.
+   spot.shadow.map?.dispose();spot.shadow.map=null;spot.shadow.mapSize.setScalar(few?384:480);set.hangLamp(b.at(over_.at[0],2.32,over_.at[2]));set.shine(night);last.show(true)}
  }
  // --- His feet: along the way, or to a point in the box ---
  function follow(dt:number,want:number){
@@ -160,7 +162,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
     if(d==='scrapes'){const beat=(u*1.55)%1,k=u*1.55<2?sin(PI*beat)**1.4:0;w.stamp=[3,k*1.35]}
     if(d==='gathers'){const sq=square(V(r.x,0,r.z),r.heading);w.feet!.forEach((f,i)=>{const n=[2,0,3,1][i],v=clip(u/1.15*4-n),to=sq.feet![i];f.at.lerp(to.at,ease(v)).y+=.05*sin(PI*v);f.flex+=.45*sin(PI*v)})
      w.sway=w.sway!.map(x=>x*(1-ease(u/1.0))) as typeof w.sway}}
-   else if(d==='rolls'){const k=rolls(u);delete w.feet;delete w.sway;w.body=k.body;w.bend=k.neck;w.own=k.own;w.heed=.15*(1-k.press);w.level=k.phase==='rises'?.25:mix(-.35,-.1,k.over);w.shut=.55*k.over;w.open=.10*k.over;w.flare=.6*k.over;w.pin=.85*k.over;soiled=max(soiled,k.over);coat.set(k.over,soiled);w.wag=[.5*k.heave,1.35*k.over]
+   else if(d==='rolls'){inBox.copy(face).applyMatrix4(into);const k=rolls(u,max(0,bed.rest(inBox.x,inBox.z)-.085));delete w.feet;delete w.sway;w.body=k.own>0?clear(k.body,(x,z)=>{const c=cos(r.heading),n=sin(r.heading);inBox.set(r.x+x*c+z*n,0,r.z-x*n+z*c).applyMatrix4(into);return k.own*max(0,bed.rest(inBox.x,inBox.z)-.035,bed.at(inBox.x,inBox.z)-.030)}):k.body;w.bend=k.neck;w.own=k.own;w.heed=.15*(1-k.press);w.level=k.phase==='rises'?.25:mix(-.35,-.1,k.over);w.shut=.55*k.over;w.open=.10*k.over;w.flare=.6*k.over;w.pin=.85*k.over;soiled=max(soiled,k.over);coat.set(k.over,soiled);w.wag=[.5*k.heave,1.35*k.over]
     if(k.phase==='kneels'){const c=cos(r.heading),n=sin(r.heading);w.reach=V(r.x+1.36*c,.18,r.z-1.36*n);w.near=.80*(1-ease(u/1.5))}}
    else{const sq=square(V(r.x,0,r.z),r.heading),{over:_,...k}=shakes(d==='shakes'?u:9);coat.set(0,soiled*(d==='shakes'?mix(1,.45,ease(u/1.8)):.45));Object.assign(w,sq,k)
     if(d==='eats'){const e=ease(u/1.5),bite=s.bite%3.4,sees=ease((s.out-.12)/.7),up=max(ease((bite-1.7)/.5)*(1-ease((bite-3.0)/.4)),sees);w.reach=heap.clone().add(V(.05*sin(t*1.7),.04+.46*up,.05*cos(t*1.1))).lerp(b.at(.86,1.16+.012*sin(t*5.2),-.98),sees);w.near=.97*e*(1-.30*sees);w.chew=.9*e;w.lip=.35*(1-up);mouth.visible=up>.25;w.look=lens.from;w.heed=mix(.3*up,.62,sees);w.hark=[undefined,lens.from]}}
@@ -259,9 +261,11 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
    for(owes+=does*26;owes>1;owes-=1)bed.toss(V(c.x+(any()-.5)*2*R,bed.at(c.x,c.z)+.02,c.z+(any()-.5)*2.4*R),V(out.x*.8+(any()-.5)*1.6,.9+1.9*any()*min(1.4,fast),out.z*.8+(any()-.5)*1.6))
    for(sheds+=does*44;sheds>1;sheds-=1){const at_=b.at(c.x+(any()-.5)*2.4*R,bed.at(c.x,c.z)+.05+.10*any(),c.z+(any()-.5)*2.6*R),push=V((any()-.5)*.7,.35+.75*any()*min(1.5,fast),(any()-.5)*.7);chaff.hang(at_,push,.20+.38*any(),3.4,.07+.06*any());chaff.glint(at_,push,4);chaff.glint(at_,push,3)}
   }
-  // Out of the coat, along the whole back, off to both sides as he turns under it.
-  if(d==='shakes'){const {over:_,sway}=shakes(u),wave=sway[3]/.080,c=cos(run.state.heading),n=sin(run.state.heading),r=run.state
-   for(sheds+=dt*170*abs(wave)*Number(u<1.9);sheds>1;sheds-=1){const x=mix(.95,-.95,clip(u/1.5+.7*(any()-.5))),e=any()<.5?-1:1,y=x>.55?1.62+.5*(x-.55):1.20+.36*any(),z=e*(x>.55?.10:.25),at_=V(r.x+x*c+z*n,y,r.z-x*n+z*c),push=V(n,.35+.5*any(),c).multiplyScalar(1).setX(n*e*1.1).setZ(c*e*1.1);chaff.hang(at_,push,.16+.40*any(),3.4,.07+.08*any());for(let i=0;i<3;i++)chaff.glint(at_,push,2.5+2*any())}}
+  // Out of the coat all over him at once. It stands round him as one cloud, thickest over the back, and hangs there
+  // when he has long stopped.
+  if(d==='shakes'){const {sway}=shakes(u),wave=sway[3]/.080,c=cos(run.state.heading),n=sin(run.state.heading),r=run.state
+   for(sheds+=dt*80*(.45+.55*abs(wave))*ease(u/.25)*(1-ease((u-1.35)/.5));sheds>1;sheds-=1){const x=mix(1.0,-1.0,clip(.55*u+1.15*any()-.35)),e=any()<.5?-1:1,neck_=clip((x-.45)/.5),y=mix(.85+.70*any()**.6,1.35+.55*any(),neck_),z=e*mix(.30,.12,neck_)*(.6+.6*any()),at_=V(r.x+x*c+z*n,y,r.z-x*n+z*c),push=V(n*e*.55,.10+.28*any(),c*e*.55);chaff.hang(at_,push,.50+.40*any(),3.6,.011+.008*any(),.62);for(let i=0;i<3;i++)chaff.glint(at_,push.clone().multiplyScalar(1.8),2.5+2*any())}}
+  loose_.step(d==='shakes'?u:-1)
   stuck.step(p_=>{inBox.copy(p_).applyMatrix4(into);return rolling?bed.at(inBox.x,inBox.z)-inBox.y:-1},d==='shakes'?u:d==='eats'?9:-1,(from,out)=>{bed.toss(inBox.copy(from).applyMatrix4(into),way_.copy(out).transformDirection(into).multiplyScalar(.8+1.4*any()).add(V((any()-.5)*.8,.5+any(),(any()-.5)*.8)))})
  }
  // The arm, the fist and the rope. In the box the snap is undone and he is on his own.
@@ -285,7 +289,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
   // To a place of the way, for pictures.
   to(place:Place,far?:number){goes(place);if(far!==undefined){const a=way.at(far);s.far=far;const n=runner({x:a.x,z:a.z,heading:way.heading(far),k:1,ground:s.place==='yard'?ground:()=>0});n.state.speed=1.2;run=n}},
   draw(w:number,h:number){set.draw(lens,w,h,cut);cut=false},
-  dispose(){for(const x of hidden.splice(0))x.visible=true;for(const c of copies)c.dispose();them.dispose();bed.dispose();pile.dispose();stuck.dispose();shape.dispose();coat.dispose();doorway.value.copy(gloom);steam.dispose();chaff.dispose();rope.dispose();last.dispose();if(old)old.visible=true;lane.dispose();far.dispose();within.dispose();black.dispose();hung.dispose();yd.dispose();b.dispose();set.world.remove(spot,spot.target,amber,lamp,lamp.target,aisle,snap,hay);hands.dispose();for(const x of [spot,amber,lamp,aisle])x.dispose();l.head.remove(collar,mouth);if(won){l.head.remove(won.mesh);won.dispose()};set.remove(l);set.sun.visible=true;delete set.world.userData.dark}
+  dispose(){for(const x of hidden.splice(0))x.visible=true;for(const c of copies)c.dispose();them.dispose();bed.dispose();pile.dispose();stuck.dispose();shape.dispose();loose_.dispose();coat.dispose();doorway.value.copy(gloom);steam.dispose();chaff.dispose();rope.dispose();last.dispose();if(old)old.visible=true;lane.dispose();far.dispose();within.dispose();black.dispose();hung.dispose();yd.dispose();b.dispose();set.world.remove(spot,spot.target,amber,lamp,lamp.target,aisle,snap,hay);hands.dispose();for(const x of [spot,amber,lamp,aisle])x.dispose();l.head.remove(collar,mouth);if(won){l.head.remove(won.mesh);won.dispose()};set.remove(l);set.sun.visible=true;delete set.world.userData.dark}
  }
 }
 void sign;void max

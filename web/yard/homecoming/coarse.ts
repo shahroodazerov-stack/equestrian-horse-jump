@@ -50,7 +50,7 @@ export function sooner(root:T.Object3D,tail:(far:number)=>number,coat:(far:numbe
 // his dock like a white feather. Out here they keep the colour that they have at the root.
 export function tidy(root:T.Object3D){
  const o=root.getObjectByName('Tail strands') as T.Mesh|undefined;if(!o)return
- const {shape,rootDye:a,tipDye:b}=o.geometry.attributes;for(let i=0;i<shape.count;i++){if(shape.getX(i)>.2)continue;for(let k=0;k<3;k++)b.setComponent(i,k,.75*a.getComponent(i,k)+.25*Math.min(b.getComponent(i,k),2*a.getComponent(i,k)));shape.setY(i,Math.max(-1.1,Math.min(1.1,shape.getY(i))))}
+ const {shape,rootDye:a,tipDye:b}=o.geometry.attributes;for(let i=0;i<shape.count;i++){if(shape.getX(i)>.2)continue;for(let k=0;k<3;k++)b.setComponent(i,k,.75*a.getComponent(i,k)+.25*Math.min(b.getComponent(i,k),2*a.getComponent(i,k)));shape.setY(i,Math.max(-.7,Math.min(.7,shape.getY(i))));shape.setW(i,.30)}
 }
 // The locks under the single hairs have a long and a short list. The long one is for whoever could count them, and the
 // tail took it up again as soon as the single hairs were gone. `far` says whether this one is that far away.
