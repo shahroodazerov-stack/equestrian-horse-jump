@@ -45,7 +45,7 @@ const act=(p,a)=>p.locator(`[data-act="${a}"]`).first().click()
 // The way to a page. A new player has only "Ride" on the first page, so there
 // the test hangs up the lines that come later.
 async function hub(p){
- if(await p.locator('.home').count())await p.evaluate(()=>{for(const a of ['circuit','trails','comp','train','stable','archive','duel','career','night-home'])if(!document.querySelector(`.home [data-act=${a}]`)){const b=document.createElement('button');b.dataset.act=a;b.textContent=a;document.querySelector('.home nav').append(b)}})
+ if(await p.locator('.home').count())await p.evaluate(()=>{for(const a of ['circuit','trails','comp','train','stable','archive','duel','career','night-home','cities'])if(!document.querySelector(`.home [data-act=${a}]`)){const b=document.createElement('button');b.dataset.act=a;b.textContent=a;document.querySelector('.home nav').append(b)}})
 }
 // A career with one horse, so that the yard has a week to plan. Founded once,
 // then the way leads on through "Everything else". The dice of it are always the
