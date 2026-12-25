@@ -19,7 +19,7 @@ export function sheet(list:{c:Course,site:number,note?:string}[]){
    const mid=before&&c.route[(at[i-1]+at[i])>>1],[mx,my]=mid?t(...mid):[0,0]
    return bar(0)+(g.l&&g.k?bar(g.l):'')+(g.k?`<text x="${lx}" y="${+ly+1.2}" font-size="3.6" font-weight="700" text-anchor="middle">${g.num}${['','a','b','c'][g.part]}</text>`:'')+(m?`<text x="${mx}" y="${my}" font-size="2.3" fill="#b22" text-anchor="middle">${m.toFixed(1)}</text>`:'')}
   return `<g transform="translate(${n%4*W/1.35},${Math.floor(n/4)*(H/1.12)})"><path d="M${t(-half,north)}L${t(half,north)}L${t(half,-59)}L${t(-half,-59)}Z" fill="#efe6d2" stroke="#765"/><path d="M${c.route.map(p=>t(...p)).join('L')}" fill="none" stroke="#57a" stroke-width=".5"/>${c.g.map(fence).join('')}<text x="${W/2-18}" y="${north+59+20}" font-size="4" text-anchor="middle">${c.name} (${c.id}) ${Math.round(c.len)} m, ${c.g.length-2} efforts ${note??''}</text></g>`}).join('')
- return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${Math.min(4,list.length)*W/1.35} ${Math.ceil(list.length/4)*H/1.12}" font-family="sans-serif"><rect width="100%" height="100%" fill="#fff"/>${out}</svg>`
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${Math.min(4,list.length)*W/1.35} ${Math.ceil(list.length/4)*H/1.12+8}" font-family="sans-serif"><rect width="100%" height="100%" fill="#fff"/>${out}</svg>`
 }
 if(process.argv[1]?.endsWith('plan.ts')){
  const [,,file,...ids]=process.argv,list=ids.flatMap(id=>{
