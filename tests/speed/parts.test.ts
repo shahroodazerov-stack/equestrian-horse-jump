@@ -19,6 +19,8 @@ b.begin(function*():Parts<void>{yield;did.push('never')}());b.step();b.drop();b.
 const say=(n:string)=>function*():Parts<void>{did.push(n+0);yield;did.push(n+1)}
 b.follow(say('x'));b.follow(say('y'));b.step();b.follow(say('z'));b.follow(say('w'));b.finish()
 assert.deepEqual(did.splice(0),['y0','y1','w0','w1'])
+// Whoever wants another place now leaves the half built one.
+b.follow(say('p'));b.step();b.drop();b.follow(say('q'));b.finish();assert.deepEqual(did.splice(0),['p0','q0','q1'])
 assert.ok(alike({a:[1]},{a:[1]}));assert.ok(!alike({a:[1]},{a:[2]}));assert.ok(!alike(undefined,{a:1}))
 // Between two parts the shapes are those of whoever builds next.
 import * as T from 'three'
