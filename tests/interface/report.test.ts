@@ -145,5 +145,8 @@ assert.equal(inkOf(4,5),'slower');assert.equal(inkOf(5.5,5),'steady');assert.equ
  const q=rides.find(q=>q.c.limit&&q.result.status===1)!,a=account(q,undefined,wasm),[one,two,three]=a.jumps,lucky={word:'lucky',why:'landing',faults:0,touched:.01} as const
  const said=(why:'distance'|'none')=>speak({...a,done:true,clear:false,timeFaults:0,jumps:[{...one,...lucky},{...two,word:'stop',why,faults:20,off:undefined},{...three,...lucky}]},scene(q))!.text
  assert.equal(said('distance'),`Stop at ${two.fence}. Shorten or lengthen six strides out.`);assert.equal(said('none'),`Stop at ${two.fence}.`)
+ // With faults for the time alone it is the time, however many rails shook.
+ const slow={...a,done:true,clear:false,timeFaults:3.6,seconds:q.c.limit+9,jumps:[{...one,...lucky},{...three,...lucky}]};assert.match(speak(slow,scene(q))!.text,/^3\.6 faults for the time/)
+ assert.match(speak({...slow,timeFaults:0,seconds:q.c.limit-5},scene(q))!.text,/rattled and stayed/)
 }
 console.log(`${old} old rides open, ${sentences.length} sentences, numbers clear of each other on ${plans} plans`)
