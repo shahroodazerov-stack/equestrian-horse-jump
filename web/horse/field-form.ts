@@ -20,6 +20,7 @@
 // 25 crest and back were nearly one line and the head went up and down by half a metre.
 import {clip} from '../mesh'
 import {fordsOf,groundAt,type Course,type Gate} from '../../content/courses'
+import {standOn} from '../wild-relief'
 import {waterAt} from '../../content/country'
 import {St} from '../../content/ride-events'
 import {study} from './pace-change'
@@ -33,7 +34,7 @@ export const galloping=(speed:number)=>ramp(speed,7.0,9.4)
 // The ground ahead, as a share of the steepest that the tracks have. He looks at what is
 // coming and still carries what was: from a stride behind to a stride ahead.
 export function slope(c:Course,x:number,v:number,heading:number){
- const u=Math.sin(heading),w=Math.cos(heading),at=(d:number)=>groundAt(c,x+u*d,v+w*d),grade=.6*(at(2.6)-at(-.6))/3.2+.4*(at(.7)-at(-2.1))/2.8
+ const u=Math.sin(heading),w=Math.cos(heading),at=(d:number)=>standOn(c,x+u*d,v+w*d),grade=.6*(at(2.6)-at(-.6))/3.2+.4*(at(.7)-at(-2.1))/2.8
  return {up:ramp(grade,.012,.072),down:ramp(-grade,.012,.072)}
 }
 // How far the ground lies lower where he lands than where he takes off, in metres.

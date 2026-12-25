@@ -25,7 +25,9 @@ export const ledge=(t:number,c0:number,wide:number)=>{const e=Math.abs(t-c0);ret
 export const crest=(e:number,side:number,wide:number,tall:number)=>(1+tall*smooth(wide+2,wide+30,e)*(.25+1.5*hills(e*.026+side*7.7,5.5)))*smooth(118,62,e)
 const cliff=(d:number)=>smooth(-1.6,-7,d)
 export type Relief={c:Course,b:Biome,x0:number,z0:number,nx:number,nz:number,h:Float32Array,level:Float32Array,route:Float32Array,inside:Uint8Array,
- height:(x:number,v:number)=>number,near:(x:number,v:number)=>number,
+ height:(x:number,v:number)=>number,
+ // How much higher the land lies here than the ground that the riding knows. Nought all along the track.
+ lift?:(x:number,v:number)=>number,near:(x:number,v:number)=>number,
  // How well a place is looked after for a fence, from 0 to 1: nothing grows wild where it is mown.
  kept:(x:number,v:number)=>number,chart:Uint8Array,cx:number,cz:number,box:T.Vector4,ground:T.DataTexture,map?:T.DataTexture}
 const made=new Map<string,Relief>()
@@ -61,7 +63,7 @@ export function relief(c:Course):Relief|undefined{
   cut.sort((p,q)=>p-q)
   for(let k=0;k+1<cut.length;k+=2)for(let i=Math.max(0,Math.ceil((cut[k]-x0)/step));i<=Math.min(nx-1,Math.floor((cut[k+1]-x0)/step));i++)inside[j*nx+i]=1
  }
- const h=new Float32Array(N),level=new Float32Array(N).fill(-60),{near:n0,far:n1,knoll,crag}=b.hills
+ const h=new Float32Array(N),rise_=new Float32Array(N),level=new Float32Array(N).fill(-60),{near:n0,far:n1,knoll,crag}=b.hills
  // The hills step aside where a great view opens.
  let mx=0,mv=0;for(const [x,v] of R){mx+=x/R.length;mv+=v/R.length}
  const open=(x:number,v:number)=>{if(!b.view)return 1;const [at,half,left]=b.view;let a=Math.abs(Math.atan2(x-mx,v-mv)*180/Math.PI-at)%360;if(a>180)a=360-a;return left+(1-left)*smooth(half*.62,half*1.35,a)}
@@ -97,7 +99,7 @@ export function relief(c:Course):Relief|undefined{
     y=raw+(g-raw)*tight
    }
   }
-  h[n]=y
+  h[n]=y;rise_[n]=Math.max(y,level[n]-.95)-raw
  }
  const sample=(a:Float32Array,x:number,v:number)=>{const u=Math.min(nx-1.001,Math.max(0,(x-x0)/step)),w=Math.min(nz-1.001,Math.max(0,(-v-z0)/step)),i=Math.floor(u),j=Math.floor(w),p=u-i,q=w-j,n=j*nx+i;return (a[n]*(1-p)+a[n+1]*p)*(1-q)+(a[n+nx]*(1-p)+a[n+nx+1]*p)*q}
  const half=new Uint16Array(2*N);
@@ -108,12 +110,20 @@ export function relief(c:Course):Relief|undefined{
  const ground=new T.DataTexture(half,nx,nz,T.RGFormat,T.HalfFloatType);ground.minFilter=ground.magFilter=T.LinearFilter;ground.needsUpdate=true
  const cx=Math.ceil((nx-1)*step/2),cz=Math.ceil((nz-1)*step/2)
  // Texel centres of the height map lie on the grid points.
- const out:Relief={c,b,x0,z0,nx,nz,h,level,route,inside,height:(x,v)=>sample(h,x,v)+(c.steps?stepsAt(c,x,v):0),near:(x,v)=>sample(route,x,v),kept:(x,v)=>kept(c,x,v),chart:new Uint8Array(cx*cz*4),cx,cz,box:new T.Vector4(x0,z0,(nx-1)*step,(nz-1)*step),ground}
+ const out:Relief={c,b,x0,z0,nx,nz,h,level,route,inside,height:(x,v)=>sample(h,x,v)+(c.steps?stepsAt(c,x,v):0),lift:(x,v)=>sample(rise_,x,v),near:(x,v)=>sample(route,x,v),kept:(x,v)=>kept(c,x,v),chart:new Uint8Array(cx*cz*4),cx,cz,box:new T.Vector4(x0,z0,(nx-1)*step,(nz-1)*step),ground}
  while(made.size>1){const k=made.keys().next().value!,g=made.get(k)!;g.ground.dispose();g.map?.dispose();made.delete(k)}
  made.set(id,out);void at;return out
 }
 // Height under anything that stands beside a track.
 export const heightOn=(c:Course,x:number,v:number)=>c.land?relief(c)!.height(x,v):groundAt(c,x,v)
+// The riding knows the soft waves of the ground and the banks, but not the hills, dunes and rivers beyond the
+// track. Whoever leaves the track is carried over them in the picture: through water he wades up to the belly.
+export const liftOn=(c:Course|undefined,x:number,v:number)=>c?.land?relief(c)?.lift?.(x,v)??0:0
+export const standOn=(c:Course,x:number,v:number)=>groundAt(c,x,v)+liftOn(c,x,v)
+export function carried(c:Course,s:Float32Array){
+ const up=liftOn(c,s[1],s[2]);if(!up)return s
+ const out=s.slice();out[33]+=up;return out
+}
 export {inWater}
 
 // Four numbers for every two metres: the way to the track, how deep the
