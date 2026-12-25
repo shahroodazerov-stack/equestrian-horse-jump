@@ -131,7 +131,8 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
    // At his near shoulder. On the ramp you go ahead of him and look up, and then he has caught up with you.
    const k=ease((s.far-starts-.6)/4.6),front=mix(2.75,.20,k),side=mix(1.62,1.06,k),A=way.at(s.far+front),H=way.heading(s.far+front),bob=.012*clip(r.speed)*sin(s.sway*2)*(o.still?0:1)
    const a=V(A.x-side*sin(H),feel.eyes+bob,A.z-side*cos(H)),ahead=way.at(s.far+front+4.2),right=V(sin(H),0,cos(H)),to=face.clone().lerp(ahead.setY(1.42).addScaledVector(right,1.35),k*.90)
-   const a0=atan2(to.z-a.z,to.x-a.x),a1=atan2(face.z-a.z,face.x-a.x),off=wrap(a1-a0),d=hypot(to.x-a.x,to.z-a.z),more=off-clip(off,-.34,.44);if(more){to.x=a.x+d*cos(a0+more);to.z=a.z+d*sin(a0+more)}
+   // However narrow the picture is, his face stays in it.
+   const half=Math.atan(Math.tan(mix(mix(52,56,k),mix(66,70,k),tall)*PI/360)*w/h),a0=atan2(to.z-a.z,to.x-a.x),a1=atan2(face.z-a.z,face.x-a.x),off=wrap(a1-a0),d=hypot(to.x-a.x,to.z-a.z),more=off-clip(off,-min(.34,half*.48),min(.44,half*.62));if(more){to.x=a.x+d*cos(a0+more);to.z=a.z+d*sin(a0+more)}
    put(a,to,mix(mix(52,56,k),mix(66,70,k),tall),1.30,.006)
   }
   if(!o.still)lens.from.add(p.set(.006*sin(n*.71),.005*sin(n*1.13+1),.006*sin(n*.57+2)));lens.bright!*=1
