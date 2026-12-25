@@ -9,7 +9,7 @@ import {Body,noPad} from '../../web/ride/body'
 import {court,followTest,helpInTest} from '../../web/ride/court'
 import {packAssists} from '../../content/ride-events'
 import {len} from '../../content/courses'
-import {module31,rideTest,type Hand} from './dressage'
+import {module29,rideTest,type Hand} from './dressage'
 type Cue=(Aid|'halt'|'salute')[]
 const keyOf:Partial<Record<Aid,string>>={legs:'jump',reins:'collect',back:'down',forward:'up',lead:'lead',left:'left',right:'right',legL:'latL',legR:'latR',reinL:'short',reinR:'long'}
 const late=54,looks=24,misses=.077 // ticks to read and act, ticks behind with his eyes, and how far off they wander
@@ -42,6 +42,6 @@ export function follows(set:Preset,seed=1):Hand{
  }
 }
 if(process.argv[1]?.endsWith('riding/follows.ts')){
- const [,,id='test',set='novice',n='5']=process.argv,wasm=module31()
+ const [,,id='test',set='novice',n='5']=process.argv,wasm=module29()
  for(let i=1;i<=+n;i++){const r=rideTest(wasm,id,follows(set as Preset,i),{seed:i});console.log(id,set,i,r.done?r.score.toFixed(1)+' %':'NOT FINISHED at '+r.lines.length,r.seconds.toFixed(0)+' s')}
 }
