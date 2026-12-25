@@ -52,7 +52,7 @@ const raw=readFileSync('public/crowd/near.bin'),pack=await unpack(raw.buffer.sli
 assert(statSync('public/crowd/near.bin').size<4.5e6)
 // One layer of the three sheets for everybody, in the order of the file.
 assert.equal(pack.people.size,heads);assert.deepEqual([...pack.people.values()].map(p=>p.layer).sort((a,b)=>a-b),Array.from({length:heads},(_,i)=>i))
-for(const [name,size,mb] of [['figures',512,6],['figures-slope',256,2.5],['figures-far',128,.7]] as const){assert.deepEqual(packed['crowd/'+name]?.slice(0,3),[size,size,heads],name);assert(statSync(`public/crowd/${name}.ktx2`).size<mb*1e6,name)}
+for(const [name,size,mb] of [['figures',512,6],['figures-slope',256,8],['figures-far',128,.7]] as const){assert.deepEqual(packed['crowd/'+name]?.slice(0,3),[size,size,heads],name);assert(statSync(`public/crowd/${name}.ktx2`).size<mb*1e6,name)}
 assert.equal(carrier.length,26);carrier.forEach((c,i)=>assert(c<i))
 for(const [kind,n] of [['seated',41],['standing',32],['rail',24]] as const)for(let i=0;i<n;i++){
  const q=pack.people.get(kind+i);assert(q,'No figure for '+kind+' '+i);const {shape:s}=q

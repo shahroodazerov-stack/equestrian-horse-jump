@@ -96,6 +96,9 @@ export const clothGL=`
   if(kind<8.5){float e=max(px,.002);return clamp((v+(q.z>.5?.13:.115))/e+.5,0.,1.);}
   return band_(v,.058,.10,px)*step(q.z,.5);
  }
+ // From an arm's length one sees the yarn, a little thicker here than there. Without it cotton looks like satin.
+ float slub_(float x){float i=floor(x),f=x-i;return mix(fract(sin(i*78.233)*437.5),fract(sin((i+1.)*78.233)*437.5),f*f*(3.-2.*f))-.5;}
+ float yarn_(vec3 q,float px){float k=1.-smoothstep(.0008,.0032,px);return k<=0.?1.:1.+.11*k*(slub_(q.x*430.+9.*slub_(q.y*41.))+slub_(q.y*390.+9.*slub_(q.x*37.)));}
  // Cloth hangs from the armpits, lies in rolls above the belt, and bunches at elbow, hip, knee and shoe.
  float bunch_(vec3 q,vec3 p,float px){
   float a;if(p.y<-.04)a=.17+.52*exp(-pow((p.y+.42)/.075,2.))+.45*exp(-pow((p.y+.06)/.09,2.))+.42*exp(-pow((p.y+.80)/.07,2.));

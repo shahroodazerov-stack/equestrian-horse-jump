@@ -13,8 +13,10 @@
 export const sets={
  'horse/relief|pigment|form':{up:1},
  'rider/elena|marcus|marta|halvard|luana|valentin':{up:1},
- 'crowd/figures|figures-far':{srgb:1,layers:105,how:'small'},
- 'crowd/figures-slope':{layers:105,how:'small'},
+ 'crowd/figures':{srgb:1,layers:105,how:'small'},
+ 'crowd/figures-far':{srgb:1,layers:105,how:'small'},
+ 'crowd/figures-slope|heads-slope':{layers:105,loss:1},
+ 'crowd/heads':{srgb:1,layers:105,loss:1},
  'crowd/standing|rail|upright':{srgb:1,up:1,loss:2},
  'crowd/.*-relief':{up:1,loss:1},
  'crowd/seated|horses':{srgb:1,up:1,how:'small'},
