@@ -9,7 +9,7 @@
 //  calm       between fences. Lips closed, a small private softness when it goes well.
 //  looking    from six strides out: the eyes on the top rail, brows a little down, the lids
 //             narrow. The lips stay closed, and in the last stride they set.
-//  effort     lips pressed, or apart over set teeth, and brows down from just before the ground is left. The eyes stay open
+//  effort     one of eight faces, each rider has some of his own, from just before the ground is left. The eyes stay open
 //             and on the next fence: from five metres a narrow lid is a shut one.
 //  relief     a breath out through the mouth after a clean landing, brows free.
 //  wince      at a rail: one eye narrower than the other, then teeth and brows, angry with himself.
@@ -66,8 +66,28 @@ export function effort(t:number,fly:number,open=0,side=1):Part{
  return {browDownL:(.44+.10*l)*brow,browDownR:(.44+.10*r)*brow,cheekL:(.07+.15*l)*eyes,cheekR:(.07+.15*r)*eyes,wide:.14*eyes,press:.44*(1-open)*mouth,down:(.10+.34*open)*mouth,jaw:.145*open*mouth,grin:.29*open*mouth,
   smileL:pull*l*mouth,smileR:pull*r*mouth,noseL:(.12+.26*l)*mouth,noseR:(.12+.26*r)*mouth}
 }
-// Which of the two it is over this fence, and which corner. The same in every replay.
-export const openOver=(fence:number,who:number)=>lag(fence+7*who+2)>.30?1:0
+// Six photographs over a fence show six different faces, and ours all made the same effort. One presses the lips, one shows
+// the teeth, one blows, one clenches, one hopes, one enjoys it, one does nothing at all and one calls to the horse.
+export type Way='set'|'teeth'|'blow'|'grit'|'hope'|'smile'|'calm'|'call'
+// Each has some that are his own, and the more often he does it, the more often it stands there. The same in every replay,
+// and never the same twice in a row: two of a kind stand side by side, and the next fence is three places further on.
+const habits:readonly (readonly Way[])[]=[['teeth','teeth','blow','set','hope'],['grit','grit','calm','teeth','set'],['teeth','hope','hope','set','call'],['calm','calm','set','blow','teeth'],['smile','smile','blow','teeth','hope'],['set','set','call','calm','grit']]
+export const wayOver=(fence:number,who:number):Way=>{const h=habits[who]??habits[0];return h[(3*fence+who)%h.length]}
+export function inAir(t:number,fly:number,way:Way,side=1):Part{
+ if(way==='set'||way==='teeth')return effort(t,fly,way==='teeth'?1:0,side)
+ const hold=(l:number)=>bell(t-l,.13,max(.08,fly*.72-.13),.26),b=hold(LATE.brow),e=hold(LATE.eyes*.6),m=hold(LATE.mouth*.4),l=side>0?0:1,r=1-l
+ // The side that pulls, and what the other one has of it. Below nought: it lets go of what the last strides have put there.
+ const two=(name:'browDown'|'cheek'|'smile'|'nose',much:number,other:number,k:number):Part=>({[name+'L']:(other+(much-other)*l)*k,[name+'R']:(other+(much-other)*r)*k})
+ switch(way){
+  case 'blow':return {press:-.16*m,...two('browDown',.38,.32,b),browIn:.18*b,...two('cheek',.12,.08,e),wide:.10*e,blow:.62*m,jaw:.17*m,down:.08*m,...two('smile',.18,.02,m),...two('nose',.18,.02,m)}
+  case 'grit':return {...two('browDown',.66,.58,b),...two('cheek',.54,.38,e),wide:.08*e,grin:.66*m,jaw:.04*m,...two('smile',.38,.20,m),...two('nose',.54,.32,m)}
+  case 'hope':return {...two('browDown',-.30,-.34,b),press:-.16*m,browIn:.50*b,browOut:.32*b,wide:.34*e,jaw:.15*m,down:.14*m,...two('smile',.18,.02,m),...two('nose',.18,.02,m)}
+  case 'smile':return {...two('browDown',-.18,-.20,b),press:-.18*m,browOut:.12*b,...two('cheek',.58,.46,e),wide:.08*e,...two('smile',.62,.46,m),grin:.32*m,jaw:.07*m,...two('nose',.18,.02,m)}
+  case 'calm':return {...two('browDown',-.14,-.20,b),press:-.16*m,wide:.12*e,jaw:.065*m,down:.08*m,...two('smile',.18,.02,m),...two('nose',.18,.02,m)}
+  case 'call':return {press:-.16*m,...two('browDown',.38,.30,b),...two('cheek',.22,.12,e),wide:.12*e,jaw:.36*m,down:.18*m,...two('smile',.18,.02,m),...two('nose',.26,.10,m)}
+ }
+}
+// Which corner of the mouth pulls.
 export const sideOver=(fence:number,who:number)=>lag(2*fence+3*who+1)>.5?1:-1
 export function relief(t:number,much=1):Part{
  const brow=bell(t-.10,.16,.25,.6),eyes=bell(t-.18,.2,.25,.6),mouth=bell(t-.30,.14,.16,.42)
@@ -185,7 +205,11 @@ export function faceAt(scene:Scene,tick:number,s:Float32Array,who:number,t=tick/
  }
  if(air)f.blinks=false
  if(jumped<.5)add(f,looking(-jumped))
- if(jumped<3)add(f,effort(jumped,air?max(.55,s[43]||.6):landed<Infinity?max(.2,jumped-landed):.6,openOver(off,who)*(1-min(1,1.25*shock)),sideOver(off,who)),.9)
+ if(jumped<3){
+  // A rail wipes it away: then the lips press.
+  const fly=air?max(.55,s[43]||.6):landed<Infinity?max(.2,jumped-landed):.6,own=1-min(1,1.25*shock),side=sideOver(off,who)
+  add(f,inAir(jumped,fly,wayOver(off,who),side),.9*own);add(f,effort(jumped,fly,0,side),.9*(1-own))
+ }
  if(landed<1.8&&end.last===Infinity){
   if(!touched)add(f,relief(landed,.8+.2*lag(over+3)))
  }

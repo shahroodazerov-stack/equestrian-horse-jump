@@ -168,14 +168,20 @@ export function facing(tone:T.Color){
   diffuseColor.rgb=tone0*(.86+.16*nap+.30*(tl.b-.5))*(1.-.30*hem);
  `,'roughnessFactor+=.08*(tl.b-.5);','normal=bend(normal,-vViewPosition,at,(tl.xy*2.-1.)*.16*exp(-length(fwidth(at))*560.));')
 }
-export function linen(tone:T.Color){
- return stuff({rough:.78,sheen:.2,sheenRough:.6,sheenTone:new T.Color(.6,.6,.6)},{tone0:{value:tone}},'uniform vec3 tone0;vec3 tl;',`tl=woven(${layer('linen')},at*14.).rgb;diffuseColor.rgb=tone0*(1.+.12*(tl.b-.5));
+export function linen(tone:T.Color,pipe=tone){
+ return stuff({rough:.78,sheen:.2,sheenRough:.6,sheenTone:new T.Color(.6,.6,.6)},{tone0:{value:tone},tone1:{value:pipe}},'uniform vec3 tone0,tone1;vec3 tl;float silk_,near_;',`if(trim.g>.05&&trim.g<.2)discard;tl=woven(${layer('linen')},at*14.).rgb;diffuseColor.rgb=tone0*(1.+.12*(tl.b-.5));
+  // What web/costume/neckwear.ts lays on it: collars with a row of stitches beside the edge, and a tie of heavy silk, woven in fine slanting ribs.
+  silk_=step(.75,trim.g);near_=exp(-length(fwidth(at))*620.);
+  if(silk_>.5)diffuseColor.rgb=tone0*vec3(1.02,1.,.965)*(1.-.07*near_*(.5+.5*cos(at.x*6.28318/.0011)));
+  else if(trim.g>.25){float edge=trim.r*.1,p_=max(fwidth(edge),1e-5),row_=smoothstep(.0004+p_,.0,abs(edge-.0052))*min(1.,.0008/p_);diffuseColor.rgb*=(1.-.20*row_*(.6+.4*step(.4,fract((at.x+at.y)*430.))))*(1.-.10*smoothstep(.0011+p_,.0002,edge));
+   // The edge of a woman's collar is piped.
+   if(trim.g<.42)diffuseColor.rgb=mix(diffuseColor.rgb,tone1,smoothstep(.0019+p_,.0017,edge));}
   // A band down the front with two rows of stitches and small buttons of shell. The collar
   // closes over it, one end on the other.
   if(body.x>.03){float az=abs(body.z),px=max(fwidth(body.z),1e-5),band=smoothstep(.0009+px,.0002,abs(az-.0125))*min(1.,.0011/px),stitch=smoothstep(.0006+px,.0001,abs(az-.0105))*min(1.,.0007/px)*step(.35,fract(body.y*420.));
    diffuseColor.rgb*=1.-.30*band-.16*stitch;
    vec2 b_=vec2(body.z,fract((body.y-.018)/.040)*.040-.020);float r_=length(b_),pr=max(fwidth(b_.x),1e-5),shell_=smoothstep(.0047+pr,.0047,r_);
-   diffuseColor.rgb*=1.-.45*smoothstep(.0062+pr,.0050,r_)*(1.-shell_);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.74,.73,.70)*(1.-.35*smoothstep(.0010+pr,.0006,abs(r_-.0034))-.5*smoothstep(.0007+pr,.0004,length(abs(b_)-.0009))),shell_);}`,'','normal=bend(normal,-vViewPosition,at,(tl.xy*2.-1.)*.22);')
+   diffuseColor.rgb*=1.-.45*smoothstep(.0062+pr,.0050,r_)*(1.-shell_);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.74,.73,.70)*(1.-.35*smoothstep(.0010+pr,.0006,abs(r_-.0034))-.5*smoothstep(.0007+pr,.0004,length(abs(b_)-.0009))),shell_);}`,'if(silk_>.5)roughnessFactor=.50;','normal=bend(normal,-vViewPosition,at,mix((tl.xy*2.-1.)*.22,vec2(.09*near_*sin(at.x*6.28318/.0011),0.),silk_));','reflectedLight.directDiffuse*=smoothstep(.10,.42,trim.b);')
 }
 // Four-way stretch breeches with a tone-on-tone grip on the inner leg.
 // mended: the leg of whom, if one knee has been sewn. On the left, where everybody at the rail sees it.
@@ -315,7 +321,7 @@ export function shell(tone:T.Color,panel:T.Color,cover:boolean,finish:string,whi
   for(int k_=0;k_<2;k_++){vec2 c_=(k_==0?vec2(body.z,body.y+.4*body.x):vec2(body.x,body.y-.3*body.z)+.37)*(k_==0?31.:47.),i_=floor(c_),f_=fract(c_)-.5;float h_=hh(vec3(i_,3.+float(k_))),a_=.7*(h_*9.7-floor(h_*9.7))+(k_==0?.4:2.2),l_=dot(f_,vec2(cos(a_),sin(a_))),t_=dot(f_,vec2(-sin(a_),cos(a_)))+.25*l_*l_;nick_=max(nick_,smoothstep(.008+fwidth(c_.x),.0,abs(t_))*step(.80,h_)*smoothstep(.46,.15,abs(l_))*min(1.,.012/max(fwidth(c_.x),1e-4)));}
   nick_*=(1.-max(max(strip_,floor_),max(metal_,mark_)))*(1.-suede_*(1.-.5*peak_));
   dusty_=${cover?'0.':'1.'}*(1.-floor_)*(1.-gem_)*(.35+.4*nn(body*vec3(31.,24.,37.)+3.)+.45*nn(body.zxy*310.))*(.30+.70*smoothstep(.02,-.10,body.x));
-  diffuseColor.rgb*=(1.-.45*bound_)*(1.+.06*(worn_-.4));diffuseColor.rgb+=.020*nick_+vec3(.050,.049,.047)*stitch_+vec3(.030,.026,.020)*dusty_*(strip_>.5?.34:.24);
+  diffuseColor.rgb*=(1.-.45*bound_)*(1.+.06*(worn_-.4));diffuseColor.rgb+=.020*nick_+(tone0*.9+.010)*stitch_+vec3(.030,.026,.020)*dusty_*(strip_>.5?.34:.24);
   relief_=-.0006*bound_+.0003*stitch_-.00005*nick_+.000022*grainy*fine*exp(-far_px*1600.)+.0009*wire_*floor_*exp(-far_px*700.)+.00022*lie_*max(strip_,.5*suede_*(1.-peak_))*exp(-far_px*500.);
  `,'roughnessFactor=mix(roughnessFactor,.94,strip_*(1.-gem_));roughnessFactor=mix(roughnessFactor,.40+.5*(1.-wire_),floor_);roughnessFactor=mix(roughnessFactor,.30,metal_);roughnessFactor-=.20*suede_*peak_;roughnessFactor+=(.10*(.5-worn_)-.10*nick_+.18*dusty_)*(1.-gems)*(1.-strip_)*(1.-metal_);roughnessFactor=mix(roughnessFactor,.08,gem_);',`metalnessFactor=metal_;normal=relief(normal,-vViewPosition,relief_);if(gem_>0.)normal=normalize(normal+vec3(cut_,0.));`,`
   // Only the shell is lacquered. Suede, wire and hollow swallow the light.

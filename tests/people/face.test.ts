@@ -2,7 +2,7 @@
 // before, nothing leaps from one tick to the next, no face is even or beyond what the
 // movements can bear, and brows, eyes and mouth do not start at once.
 import assert from 'node:assert/strict'
-import {blank,endOf,faceAt,fright,honest,joy,openOver,sideOver,wince,type Face,type Scene} from '../../web/people/ride-face'
+import {blank,endOf,faceAt,fright,honest,inAir,joy,sideOver,wayOver,wince,type Face,type Scene,type Way} from '../../web/people/ride-face'
 import {patAt,CLEAR,QUIET} from '../../web/people/ride-pat'
 import {shapes} from '../../web/people/face-shapes'
 import {schooling} from '../../content/courses'
@@ -38,18 +38,25 @@ for(const [name,list] of Object.entries(cases))for(const who of [0,1,2]){
  // Asked in any order, the answer is the same.
  const a=faceAt(scene,700,state(700),who);faceAt(scene,1500,state(1500),who);assert.deepEqual(faceAt(scene,700,state(700),who),a)
 }
-// Up to a fence and over it: the lips stay closed on the way, or teeth show between them from
-// below, and as the ground is left they part over set teeth, or over some fences they press. Of twelve fences in a row the
-// lips part over seven to ten, and one corner of the mouth pulls more than the other, now the left one and now the right one.
-for(const who of [0,1,2,3,4,5]){const n=Array.from({length:12},(_,i)=>openOver(i,who)).filter(Boolean).length;assert(n>=7&&n<=10,'rider '+who+' has the lips apart over '+n+' of twelve fences');
+// Up to a fence the lips stay closed on the way, or teeth show between them from below. As the ground is left the face does one of
+// eight things. Nobody has fewer than four of them in twelve fences or the same twice in a row, no two riders have the same row,
+// all six together show at least three over any fence, and one corner of the mouth pulls more than the other, now the left one and now the right one.
+const rows=[0,1,2,3,4,5].map(who=>Array.from({length:12},(_,i)=>wayOver(i,who)))
+for(const [who,row] of rows.entries()){assert(new Set(row).size>=4,'rider '+who+' has '+new Set(row).size+' faces');for(let i=1;i<12;i++)assert(row[i]!==row[i-1],'rider '+who+' does the same over '+i)
  const right=Array.from({length:12},(_,i)=>sideOver(i,who)).filter(s=>s>0).length;assert(right>=4&&right<=8,'rider '+who+' always pulls the same corner')}
-const both=[0,1,2,3,4,5].filter((w,i,all)=>all.findIndex(o=>openOver(first,o)===openOver(first,w))===i);assert.equal(both.length,2)
+assert.equal(new Set(rows.map(r=>r.join())).size,6);for(let i=0;i<12;i++)assert(new Set(rows.map(r=>r[i])).size>=3,'one face for all over '+i)
+// What each of them has to show a sixth of a second after the ground was left.
+const shows:Record<string,(f:Face)=>boolean>={set:f=>f.press>.35&&f.jaw<.05,teeth:f=>f.jaw>.10&&f.grin>.12&&f.press<.2,blow:f=>f.blow>.35&&f.jaw>.10,grit:f=>f.grin>.4&&f.cheekL+f.cheekR>.7&&f.jaw<.12,
+ hope:f=>f.browIn>.3&&f.wide>.2&&f.jaw>.08,smile:f=>f.smileL+f.smileR>.7&&f.cheekL+f.cheekR>.8,calm:f=>f.jaw<.12&&f.grin<.05&&f.press<.2,call:f=>f.jaw>.25&&f.grin<.05}
+for(const way of Object.keys(shows))for(const side of [-1,1]){const f=blank();f.press=.06;for(const [k,v] of Object.entries(inAir(.17,.6,way as Way,side)))(f as unknown as Record<string,number>)[k]+=v*.9;assert(shows[way](f),way+' does not show: '+shapes.map(k=>k+' '+f[k].toFixed(2)))}
+assert.equal(new Set(rows.flat()).size,8)
+const both=[0,1,2,3,4,5]
 for(const who of both){
  const [x,y]=schooling.g[first].p,off=2000;let before:Face|undefined,open=0
  for(let n=1500;n<off+240;n++){
   const air=n>=off&&n<off+72,s=state(n,{1:x-2.1+6.2*(n-off)/120,2:y,19:air?(n-off)/120:-1,24:n<off+72?first:first+1,43:.6}),told=[{type:H.TakeOff,tick:off,index:first},{type:H.Landing,tick:off+72,index:first}].filter(e=>e.tick<=n)
   const f=faceAt({events:told as Scene['events'],c:schooling,version:22},n,s,who);if(before)for(const k of keys){const d=Math.abs((f[k] as number)-(before[k] as number));if(k==='close')assert(d<.32);else if(d>most){most=d;where='a fence '+k+' at '+(n-off)}}
-  open=Math.max(open,n<off?f.jaw:0);if(n===off+20)assert(openOver(first,who)?f.jaw>.10&&f.grin>.12&&f.press<.2:f.press>.35&&f.jaw<.05,'no effort in the air: '+[f.press,f.jaw,f.grin].map(v=>v.toFixed(3)));if(n===off+20)assert(sideOver(first,who)*(f.smileR-f.smileL)>.1&&sideOver(first,who)*(f.noseR-f.noseL)>.1,'an even mouth over a fence: '+[f.smileL,f.smileR,f.noseL,f.noseR].map(v=>v.toFixed(3)));if(n>off-210&&n<off)assert(!f.blinks,'a blink before the fence at '+(n-off));before=f
+  open=Math.max(open,n<off?f.jaw:0);if(n===off+20){const way=wayOver(first,who);assert(shows[way](f),'no '+way+' in the air: '+shapes.map(k=>k+' '+f[k].toFixed(2)))};if(n===off+20)assert(sideOver(first,who)*(f.smileR-f.smileL)>.1&&sideOver(first,who)*(f.noseR-f.noseL)>.1,'an even mouth over a fence: '+[f.smileL,f.smileR,f.noseL,f.noseR].map(v=>v.toFixed(3)));if(n>off-210&&n<off)assert(!f.blinks,'a blink before the fence at '+(n-off));before=f
  }
  assert(open<.01,'lips on the way '+open)
 }

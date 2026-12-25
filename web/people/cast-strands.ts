@@ -16,7 +16,7 @@ export const manes:Record<string,Mane>={
  steward:{many:16000,root:[.014,.0100,.0074],tip:[.040,.029,.021],shine:.45,wide:165,loose:.05,ground:.85},
  groom:{many:20000,root:[.062,.033,.017],tip:[.150,.086,.047],shine:.80,wide:150,loose:.07,ground:.75},
  hanneke:{many:18000,root:[.330,.318,.292],tip:[.560,.545,.508],shine:.70,wide:145,loose:.07,ground:.66,under:.28,reach:.022},
- tomek:{many:15000,root:[.120,.086,.054],tip:[.230,.172,.112],shine:.55,wide:145,loose:.07,ground:.55}}
+ tomek:{many:17000,root:[.058,.041,.026],tip:[.128,.092,.058],shine:.75,wide:145,loose:.07,ground:.55}}
 const POINTS=6
 // The same head of hair every time.
 const dice=(n:number)=>{let a=n;return ()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}

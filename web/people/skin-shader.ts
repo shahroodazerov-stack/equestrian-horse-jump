@@ -140,7 +140,7 @@ const pars=`
   // On a hollow a shadow from above reaches further down than on a bone. The model is smoother than a cheek, and the peak drew a
   // line on it as with a ruler. So the shade is looked up a little nearer to the lamp where the skin lies deeper.
   vec3 way_=normalize(L-Ng_*dot(Ng_,L)+1e-6)*(3.4*dent_+.0016*mott_)*(1.-.8*scalp_);
-  vec3 own=lamp_==0&&faceOn>.5&&HALL<.5&&meat_<.5?faceShade(-vViewPosition+way_,Ng_,.0034*(1.-.35*deep)*(1.-.8*scalp_)):vec3(reach(L));lit*=own.g;
+  vec3 own=lamp_==0&&faceOn>.5&&HALL<.5&&meat_<.5?faceShade(-vViewPosition+way_,Ng_,.0021*(1.-.35*deep)*(1.-.8*scalp_)):vec3(reach(L));lit*=own.g;
   // Where a lamp only grazes the cheek, pores and fine lines would each catch it alone: pale flecks.
   N=normalize(mix(Ng_,N,mix(.30,1.,smoothstep(.05,.50,dot(Ng_,L)))));
   vec3 soft=clamp(vec3(pow(shadow,.80),pow(shadow,.97),shadow),0.,1.)*own;
@@ -205,6 +205,8 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
     // The strap presses into the cheek: beside it the skin falls away into a thin soft shade, or it lies there like a drawn band. In a wide smile it has moved on, and so has the shade.
     float z0_=abs(body.z),y0_=body.y,groove_=(1.-step(.5,meat_))*smoothstep(.01,.13,.90-.5*(texture2D(shade,at_,2.5).r+texture2D(shade,at_,3.7).r))*smoothstep(.70,.90,s_.r)*max(smoothstep(.030,.010,y0_)*smoothstep(.040,.048,z0_)*smoothstep(-.060,-.045,body.x),smoothstep(-.074,-.082,y0_)*smoothstep(.004,.012,z0_)*smoothstep(-.050,-.030,body.x))*(1.-slid_);
     {float s0=smoothstep(.86,.60,s_.r)*slid_;s_.r=mix(s_.r,.84,s0);covered_=s0;}
+    // The shade that is drawn at the collar ends in teeth. The way down behind it is smooth (web/costume/neckwear.ts).
+    if(meat_<.5&&under_>0.)s_.r=max(s_.r,1.-1.5*under_);
     open2_=s_.r*(1.-.34*groove_);thin_=s_.g;oil_=s_.b;shut_=0.;dull_=1.;wet_back_=rose_=dent_=mott_=0.;
     lid_=(1.-step(.5,meat_))*smoothstep(.009,.014,abs(body.z))*smoothstep(.056,.048,abs(body.z))*smoothstep(-.020,-.012,body.y)*smoothstep(.026,.016,body.y)*smoothstep(-.05,-.03,body.x);
     if(meat_>.5){brown=1.7;blood=1.9;red_=.55;open2_=.11;thin_=0.;oil_=.4;shut_=.8;}
@@ -376,6 +378,6 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      reflectedLight.indirectDiffuse+=soft_(aside_(normal,.8))*pow(1.-nv,3.5)*a*vec3(.030,.026,.023)*(1.-red_)*step(-.5,under_);}
     if(under_>.5){reflectedLight.directDiffuse*=shirt/max(albedo_,vec3(.01));reflectedLight.indirectDiffuse*=shirt/max(albedo_,vec3(.01));}`)
  }
- m.customProgramCacheKey=()=>'living-skin-107'
+ m.customProgramCacheKey=()=>'living-skin-108'
  return m
 }
