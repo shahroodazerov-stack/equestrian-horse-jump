@@ -113,7 +113,7 @@ export type Life={up:number,push:number,sway:number,dip:number,roll:number, // e
  waver:number}                                                             // how much more he sways when he doubts the fence
 // His back goes up and down by 22 centimetres in a canter. With 3 of them the lens stood still and watched
 // somebody else being carried. It takes a quarter, which is what the eyes of the rider himself keep of it.
-export const life:Life={up:.055,push:.06,sway:.013,dip:.008,roll:.0027,land:.14,nod:.013,run:.12,heavy:1.7,hop:.25,hang:.6,rough:.03,wide:8,fall:.25,sink:.16,lag:.44,gather:.3,over:.1,stop:.7,dive:.09,knock:.012,trip:.10,nose:.018,tug:.08,low:.06,heave:.9,waver:2.4}
+export const life:Life={up:.055,push:.06,sway:.013,dip:.008,roll:.0027,land:.17,nod:.013,run:.12,heavy:1.7,hop:.25,hang:.6,rough:.03,wide:8,fall:.25,sink:.16,lag:.44,gather:.3,over:.1,stop:.7,dive:.09,knock:.012,trip:.10,nose:.018,tug:.08,low:.06,heave:.9,waver:2.4}
 // 600 kilos stop, and the lens behind them doesn't: it runs on, comes back and settles once.
 // Only braking counts that is harder than what a canter does within its strides.
 const braking={from:2.2,felt:14,spring:4.6,damp:.5}
