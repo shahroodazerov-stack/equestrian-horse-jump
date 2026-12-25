@@ -8,7 +8,7 @@ import {bankAt,clearOf,hides,roomsOf,sightsOf,sown} from './rooms'
 
 export const arm=7.5,knee=.7
 // What a course is remembered for (metres from web/nature/moments): no room begins in it, and nothing is set before it.
-export const views:Record<string,readonly (readonly [number,number])[]>={jungle:[[750,990]],heather:[[985,1400]],bluegrass:[[1700,2420]],autumn:[[1980,2096]],shore:[[700,1000]],lavender:[[1172,1650]],blossom:[[2064,2310]],alps:[[0,90]]}
+export const views:Record<string,readonly (readonly [number,number])[]>={jungle:[[750,936]],heather:[[985,1120],[1206,1400]],bluegrass:[[1700,2420]],autumn:[[1980,2096]],shore:[[700,1000]],lavender:[[1172,1650]],blossom:[[2064,2310]],alps:[[0,90]]}
 export type Seen={mark:(x:number,v:number,wide?:number)=>void,scan:(root:T.Object3D)=>void,gaps:(least:number)=>[from:number,to:number][],near:Uint8Array}
 export function closeBy(r:Relief):Seen{
  const way=wayOf(r),whole=Math.floor(way.metres[way.metres.length-1]),near=new Uint8Array(whole+1),clear=clearOf(r)

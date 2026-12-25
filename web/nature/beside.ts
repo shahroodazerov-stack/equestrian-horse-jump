@@ -18,7 +18,9 @@ export const passages:Record<string,readonly Room[]>={
   near('Pasture gate',1934,2088,{lone:[[1958,7.0,'giant7',17,1.25],[2012,-6.9,'giant4',18,1.25]],line:[['live',-1,5.9,1940,1998],['live',1,6.1,1990,2060]],things:[['gate',1984,6.2]],way:3.7}),
   near('Fallen giant',2246,2408,{lone:[[2286,-7.0,'giant4',17,1.3],[2372,6.9,'giant2',25,1.05]],line:[['live',1,5.9,2282,2350]],things:[['logs',2330,-7.2,-.1]],way:3.4}),
   near('Edge of the bananas',2600,2746,{lone:[[2626,6.9,'giant4',17,1.25],[2700,-7.0,'palm3',14,1]],line:[['hedge',-1,6.1,2604,2664],['live',1,6.0,2646,2712]],brush:[['banana1',3.6,.6],['treefern0',2.8,.4]],way:3.5}),
-  near('Last crowns',2972,3090,{lone:[[2996,-6.9,'giant7',17,1.25],[3044,7.0,'giant4',17,1.25]],line:[['live',1,6.0,2984,3040]],way:3.8})
+  near('Last crowns',2972,3090,{lone:[[2996,-6.9,'giant7',17,1.25],[3044,7.0,'giant4',17,1.25]],line:[['live',1,6.0,2984,3040]],way:3.8}),
+  // Out of the river into the green again: tree ferns and bananas dripping on one hand, one great crown over the way.
+  near('Out of the river',938,996,{lone:[[960,6.9,'giant4',18,1.3],[984,-7.0,'palm3',14,1]],line:[['hedge',-1,6.0,942,982]],brush:[['treefern0',3.4,.6],['banana1',3.8,.4]],way:3.2})
  ],
  // The park has kept its iron rails since they fenced the deer in; the ha-ha is a wall of the same stone as the house.
  autumn:[
@@ -44,13 +46,13 @@ export const passages:Record<string,readonly Room[]>={
   near('Bamboo fence',224,326,{lone:[[252,-6.8,'cherry1',13.5,1],[284,7.0,'cherry1',14,1]],line:[['bamboo',1,5.6,232,276]],way:3.2}),
   near('Azaleas',338,456,{lone:[[368,7.0,'cherry1',13,1]],line:[['hedge',-1,5.8,344,398]],brush:[['azalea1',1.5,1]],way:3.5}),
   near('Six of stone',470,640,{lone:[[494,-6.8,'cherry1',14,1],[552,6.9,'cherry1',14,1]],line:[['bamboo',1,5.6,484,536],['hedge',-1,6.0,536,574]],brush:[['azalea1',1.4,1]],things:[['jizo',589,5.9],['lantern',597,6.3]],way:3.1}),
-  near('Three cherries',862,984,{lone:[[884,6.8,'cherry1',13.5,1],[911,-6.9,'cherry1',14,1],[958,7.0,'cherry1',14,.95]],line:[['bamboo',-1,5.6,918,962]],way:3.3}),
+  near('Three cherries',862,984,{lone:[[884,6.8,'cherry1',13.5,1],[911,-6.9,'cherry1',14,1],[958,7.0,'cherry1',14,.95]],line:[['bamboo',-1,5.6,918,962],['hedge',1,5.9,870,916]],brush:[['azalea1',1.4,1]],things:[['lantern',876,-6.2]],way:3.2}),
   near('To the tea house',1006,1174,{lone:[[1026,-6.8,'cherry1',13.5,1],[1078,6.9,'cherry1',14,1],[1150,-7,'cherry1',13,1]],line:[['bamboo',1,5.6,1020,1066],['hedge',-1,5.9,1046,1092]],brush:[['azalea1',1.4,1]],way:3.2}),
   near('Under the cherries',1222,1372,{lone:[[1240,6.9,'cherry1',14,1],[1263,-6.8,'cherry1',14,1],[1312,7.0,'cherry1',13.5,1]],line:[['bamboo',-1,5.6,1278,1338],['hedge',1,5.9,1250,1290]],brush:[['azalea1',1.5,1]],things:[['jizo',1326,5.9]],way:3.0}),
   near('Cedar logs',1384,1476,{lone:[[1410,-6.9,'cherry1',13.5,1]],line:[['bamboo',1,5.7,1400,1452]],things:[['logs',1434,-7.0]],way:3.4}),
-  near('Way to the gates',1512,1698,{lone:[[1532,-6.9,'cherry1',14,1],[1572,6.8,'cherry1',14,1],[1628,-7.0,'cherry1',13,1]],line:[['bamboo',1,5.6,1586,1636],['bamboo',-1,5.6,1642,1692],['hedge',-1,5.9,1550,1602]],brush:[['azalea1',1.4,1]],things:[['lantern',1548,6.2],['lantern',1640,6.2]],way:3.1}),
+  near('Way to the gates',1512,1698,{lone:[[1532,-6.9,'cherry1',14,1],[1572,6.8,'cherry1',14,1],[1628,-7.0,'cherry1',13,1]],line:[['bamboo',1,5.6,1586,1636],['bamboo',-1,5.6,1642,1692],['hedge',-1,5.9,1550,1602]],brush:[['azalea1',1.4,1]],things:[['lantern',1548,6.2],...[1604,1613,1622,1631,1640,1649,1658,1667,1676,1685].flatMap((m,i)=>[['lantern',m,6.3,.05*(i%3),.92+.05*(i%4)],['lantern',m+4,-6.6,-.04*(i%4),.9+.06*(i%3)]] as const)],way:3.0}),
   near('Out of the cedars',1846,1994,{lone:[[1874,6.8,'cherry1',14,1],[1906,-6.9,'cherry1',13,1],[1958,7.0,'cherry1',14,1]],line:[['bamboo',-1,5.6,1864,1894],['hedge',1,5.9,1890,1938]],brush:[['azalea1',1.5,1]],way:3.2}),
-  near('Lanterns again',2600,2806,{lone:[[2618,-6.8,'cherry1',14,1],[2684,6.9,'cherry1',14,1],[2738,-7.0,'cherry1',13.5,1],[2762,6.8,'cherry1',13,1],[2796,-6.8,'cherry1',13.5,1]],line:[['bamboo',1,5.6,2612,2664],['hedge',-1,5.9,2694,2726]],brush:[['azalea1',1.5,1]],way:3.1}),
+  near('Lanterns again',2600,2806,{lone:[[2618,-6.8,'cherry1',14,1],[2684,6.9,'cherry1',14,1],[2698,-6.9,'cherry1',14,1],[2712,7.2,'cherry1',13.5,1],[2724,-7.2,'cherry1',14,1],[2738,7.0,'cherry1',13.5,1],[2750,-7.0,'cherry1',13,1],[2762,6.8,'cherry1',13,1],[2796,-6.8,'cherry1',13.5,1]],line:[['bamboo',1,5.6,2612,2664],['hedge',-1,5.9,2690,2752],['hedge',1,5.9,2702,2744]],brush:[['azalea1',1.5,1]],way:3.1}),
   near('Last blossom',2978,3074,{lone:[[3044,7,'cherry1',13,1]],line:[['bamboo',-1,5.6,3030,3070]],things:[['jizo',2990,5.9]],way:3.3}),
   // Out of the box under the first cherries, their boughs over him from both hands, and a row of lanterns.
   near('Cherry gate',4,48,{rank:['cherry1',14,7.6,7.4,.95],lone:[[8,16.5,'cherry0',11,1],[17,-17,'cherry0',10,1],[30,17,'cherry1',11,1],[40,-16.5,'cherry0',11,1]],line:[['hedge',0,6.0,6,44]],brush:[['azalea1',1.2,1]],things:[['lantern',12,5.9],['lantern',12,-5.9],['lantern',30,5.9],['lantern',30,-5.9]],way:3.0})
@@ -82,10 +84,12 @@ export const passages:Record<string,readonly Room[]>={
   near('To the fold',1632,1680,{things:[['peats',1640,6.9],['peats',1648,7.2,.4,.8]],way:3.3}),
   near('Wet corner',1764,1822,{lone:[[1772,7.0,'pine4',13,1.05]],line:[['rushes',-1,6.4,1766,1800]],way:3.6}),
   near('Before the drove road',1930,2044,{lone:[[1954,6.8,'birch1',13,.95],[2024,-6.9,'birch2',10,1]],line:[['dry',-1,5.9,1960,2010],['posts',1,5.8,1980,2030]],way:3.3}),
-  near('Long dyke',2150,2390,{lone:[[2212,-7.0,'pine3',16,1.05],[2262,6.8,'birch1',13.5,.95],[2318,-6.9,'birch2',10.5,1],[2362,7.0,'pine4',13,1]],line:[['dry',1,5.9,2206,2256],['dry',1,5.9,2272,2316],['posts',-1,5.8,2226,2300]],things:[['gate',2268,6.0],['peats',2176,-6.9]],way:3.2}),
+  near('Long dyke',2150,2390,{lone:[[2212,-7.0,'pine3',16,1.05],[2262,6.8,'birch1',13.5,.95],[2322,-7.0,'pine3',16.5,1.05],[2362,7.0,'pine4',13,1]],line:[['dry',1,5.9,2206,2256],['dry',1,5.9,2272,2316],['posts',-1,5.8,2226,2296],['dry',-1,5.9,2300,2350]],things:[['gate',2268,6.0],['peats',2176,-6.9]],way:3.2}),
   near('Moor road',2396,2644,{lone:[[2436,6.9,'pine4',13.5,1.05],[2502,-6.8,'birch1',13.5,.95],[2556,7.0,'pine3',16,1],[2618,-6.9,'birch2',10,1]],line:[['dry',-1,5.9,2436,2490],['posts',1,5.8,2460,2540],['dry',-1,6.0,2524,2570]],things:[['peats',2584,6.9],['peats',2592,7.2,.3,.8]],way:3.4}),
   near('Last dyke',2778,3070,{lone:[[2800,7.0,'pine3',16.5,1],[2862,-6.8,'birch1',13.5,.95],[2918,6.9,'pine4',14,1.05],[2972,-6.9,'birch2',10.5,1]],line:[['dry',1,5.9,2838,2906],['posts',-1,5.8,2880,2950],['dry',-1,5.9,2984,3040]],things:[['gate',2910,6.0],['peats',3006,6.9]],way:3.3}),
   // Out of the box between the dykes of the sheep walk, two old pines at its end.
+  // A black lochan in the hollow under the line: the arches and the steam of the train stand in it upside down.
+  near('Lochan under the viaduct',1124,1203,{wild:12,pond:{side:-1,at:1161,drop:.46,deep:1.1,shore:[[1131,15,19],[1138,10.5,23],[1147,7.9,26],[1157,7.0,27],[1168,7.1,27],[1179,7.8,26],[1188,9.6,23],[1197,14,19]]},line:[['posts',1,5.8,1128,1166]],way:3.2}),
   near('Sheep walk',4,48,{line:[['dry',0,5.9,6,45]],lone:[[13,8.6,'pine4',13,1.05],[27,-9.0,'pine3',17,1],[41,9.4,'birch1',12.5,.95]],brush:[['briar0',1.0,1]],way:3.1})
  ],
  // The black boards of the horse farm run here already (paddocks.ts): what is missing are the old trees at the way.
@@ -108,7 +112,13 @@ export const passages:Record<string,readonly Room[]>={
   near('Below the ridge',1536,1750,{lone:[[1584,-6.9,'spruce1',24,.9],[1640,6.9,'pine1',23,.95],[1712,-7.0,'birch1+',15.5,.95]],line:[['split',1,5.8,1572,1632],['split',-1,5.9,1660,1724]],way:3.4}),
   near('Out of the aspens',1898,2110,{lone:[[1912,6.9,'spruce4',22,.95],[1998,-6.9,'spruce1',24,.9],[2062,6.9,'birch1+',15.5,.95]],line:[['split',-1,5.8,1904,1940],['split',1,5.8,1994,2050],['split',-1,5.9,2070,2106]],things:[['logs',2026,-7.1]],way:3.4}),
   near('Second meadow',2386,2492,{lone:[[2470,-7.4,'spruce1',24,.9],[2462,6.9,'pine1',23,.95]],line:[['split',-1,5.8,2440,2484]],way:3.5}),
-  near('To the finish',2856,3104,{lone:[[2874,6.9,'spruce4',23,.95],[2938,-6.9,'spruce1',24,.9],[3022,7.0,'birch1+',15.5,.95],[3072,-7,'spruce4',21,.95]],line:[['split',-1,5.8,2868,2918],['split',1,5.8,2944,3002],['split',-1,5.9,3056,3098]],way:3.5})
+  near('To the finish',2856,3104,{lone:[[2874,6.9,'spruce4',23,.95],[2938,-6.9,'spruce1',24,.9],[3022,7.0,'birch1+',15.5,.95],[3072,-7,'spruce4',21,.95]],line:[['split',-1,5.8,2868,2918],['split',1,5.8,2944,3002],['split',-1,5.9,3056,3098]],way:3.5}),
+  // The ice left its stones here: a sunken way between banks with spruces on them, and the mountain at its end.
+  {kind:'hollow',name:'Between the moraines',from:1236,to:1322,deep:24,near:7.8,step:9,roof:[['spruce4',24,.5,.95],['pine1',25,.5]],mid:[['spruce1',17,.5],['spruce3',13,.5]],young:[['spruce3',5,.6],['birch2+',5,.4]],brush:[['hazel1',1.7,.5],['briar0+',1.2,.5]],full:[5,9,8,20],bank:[2.3,1.9],roots:true,dead:5,stones:30,way:3.0,beams:5},
+  // Hay is made here in June. Two old larches in the middle of it.
+  near('Haymakers',1392,1484,{lone:[[1406,7.0,'spruce4',23,1],[1448,-7.0,'pine1',24,.95]],line:[['split',-1,5.8,1396,1436],['split',1,5.9,1442,1482]],things:[['bales',1421,7.0,.2],['bales',1430,8.6,.6,.9],['logs',1470,-7.1]],way:3.3}),
+  // Ponderosas as they stood before the axe: red trunks far apart, sun on the grass between them.
+  {kind:'wood',name:'Old ponderosas',from:2498,to:2588,deep:34,near:6.2,step:6.4,roof:[['pine1',30,.8,.95],['pine1',26,.2]],front:[['pine1',32,1,.9]],mid:[['pine1',19,.6],['spruce1',16,.4]],young:[['pine2',5,.7],['spruce3',5,.3]],brush:[['briar0+',1.0,.6],['hazel1',1.4,.4]],full:[14,14,6,9],roots:true,dead:5,stones:8,way:3.2,beams:10}
  ],
  shore:[
   near('Way to the sea',30,216,{lone:[[60,-6.9,'pine1',18,.95],[136,6.9,'pine1',19,.95]],line:[['posts',1,5.7,40,92],['sand',-1,5.6,106,176],['posts',1,5.7,166,210]],way:3.4}),
