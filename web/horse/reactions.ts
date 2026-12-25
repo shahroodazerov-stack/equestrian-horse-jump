@@ -237,8 +237,9 @@ export function moodAt(events:readonly Told[],tick:number,s:Float32Array,revisio
  // Over a fence every neck does the same: what stays is taken off and comes back.
  const free=s[19]>=0?1-smooth(s[19]/.23):smooth(landed/.42)
  if(now){
-  const how=s[St.LookHow]
-  if(how>0&&free>0){add(m,look(looked?(tick-looked.tick)/120:9,how,looked?.value??how),free);any=true}
+  // The core has often done with a small thing before he has: the start in his neck takes three quarters of a second, whatever it was.
+  const how=s[St.LookHow],since=looked?(tick-looked.tick)/120:9
+  if((how>0||revision>=26&&since<.9)&&free>0){add(m,look(since,how,looked?.value??how),free);any=true}
   const empty=clip((.46-s[St.Tank])/.34),hot=clip((s[St.Heat]-.40)/.45)
   if(empty||hot){add(m,state(clock,empty,hot,s[St.Hand]),free);m.heave=Math.max(m.heave,smooth(empty));any=true}
  }
