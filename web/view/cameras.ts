@@ -36,7 +36,7 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
   const {dt,time,cam,comfort,dist,bottomInset,touchdown,hindLens,turn,look,rails}=take,optics=settings()
   // Whoever films him from outside goes over a bank or a drop on a slope. His own eyes and the lenses at his face and his feet don't.
   const eased=[2,5,6,8].includes(cam)||cam===-1?undefined:level(course,take.s,comfort),s=eased?.s??take.s
-  let fov=take.fov,near=.27,armless=false,own:Lens|undefined
+  let fov=take.fov,near=.27,armless=false,own:Lens|undefined,close=0
   // What has happened in this ride so far. The knock of a rail comes from here, so a replay has it too.
   const knocks=(actor?.way as {told?:{events:readonly Blow[]}}|undefined)?.told?.events
   const aspect=camera.aspect,x=s[1],z=-s[2],y=s[33],h=s[17],home=cam===-1,narrow=aspect<1.1
@@ -177,6 +177,7 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
      const dt=s[0]/120-flown,jump=cut||flown<0||dt<0||dt>.55?0:dt;flown=s[0]/120
      const rise=along.track(ring.follows*s[17],jump,ring.soft),more=Math.max(0,up),lifted=rise+up
      const apart=ring.lands[1]*more-ring.closer*flight.near
+     close=flight.near
      pos.y+=lifted;target.y+=lifted;pos.x-=dx*apart;pos.z-=dz*apart;target.x-=dx*apart;target.z-=dz*apart
      const back=Math.hypot(pos.x-x,pos.z-z),ahead=Math.hypot(target.x-pos.x,target.z-pos.z)
      // In the air the lens opens, so that he and what lies under him have room.
@@ -185,7 +186,7 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
      const pitch=Math.atan2(pos.y-target.y,ahead)-ring.up*flight.ready+ring.lands[0]*more
      // He lands with his feet in the picture. Where there is no room for both, the helmet counts.
      const foot=Math.atan2(pos.y-y-above,back-ring.feet[0])-Math.atan((1-2*ring.feet[1])*Math.tan(fov*PI/360)),down=pitch+rises(foot-pitch,.03)*flight.near
-     target.y=pos.y-ahead*Math.tan(down-rises(down-top,.03)+wait.look)
+     target.y=pos.y-ahead*Math.tan(down-rises(down-top,.045)+wait.look)
      // It passes the fence near its middle, clear of the wing.
      const over=low.side*ring.middle*flight.middle;pos.x-=ox*over;pos.z-=oz*over;target.x-=ox*over;target.z-=oz*over
      // When a rail goes it stays with the fence, on the line on which he jumped it.
@@ -210,7 +211,7 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
     // Behind the boards of the ring it has to look over them. The low lens rises on its way there.
     // It also goes back a little, or the hoofs would leave the picture. A horse that runs up against
     // the boards stops in one instant, and the lens doesn't.
-    if(low){const k=board.track(clip(1+Math.max(Math.abs(pos.x)-xbound,zmin-pos.z,pos.z-zmax)/9),cut||step<0||step>.55?0:step,14),lack=2.5-pos.y,up=.5*(lack+Math.hypot(lack,.4))*k*k*k*(k*(k*6-15)+10);pos.y+=up;pos.x-=dx*.7*up;pos.z-=dz*.7*up;target.y+=up*.6}
+    if(low){const k=board.track(clip(1+Math.max(Math.abs(pos.x)-xbound,zmin-pos.z,pos.z-zmax)/9),cut||step<0||step>.55?0:step,14),lack=2.5-pos.y,up=.5*(lack+Math.hypot(lack,.4))*k*k*k*(k*(k*6-15)+10);pos.y+=up;pos.x-=dx*.5*up;pos.z-=dz*.5*up;target.y+=up*.6}
     else if(Math.abs(pos.x)>xbound||pos.z<zmin||pos.z>zmax)pos.y=Math.max(cam===7?stand.up:cam?3.69:2.74,pos.y)
    }
    if(own)lens=own
@@ -223,6 +224,9 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
     fov+=wide
     pos.x-=dx*back-ox*lens.side;pos.z-=dz*back-oz*lens.side;target.x+=ox*lens.side;target.z+=oz*lens.side
     pos.y+=lens.up;target.y+=lens.up*(low?1:.4)+lens.tilt*long
+    // He gathers himself before a high fence and loses pace over it, and the lens runs up on him. Never so near
+    // that his feet leave the picture just when he lands.
+    if(close){const lack=close*rises(ring.nearest-(x-pos.x)*dx-(z-pos.z)*dz,.12);for(const p of [pos,target]){p.x-=dx*lack;p.z-=dz*lack}}
     if(low)lens={...lens,roll:lens.roll+low.lean*strength(optics.shake)}
    }else lens=steadyLens
    pos.y=cam>9?pos.y:Math.max(.4+y,pos.y+tilt)
