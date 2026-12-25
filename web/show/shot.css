@@ -1,0 +1,3 @@
+/* See shot.ts. The captions stay in every shot. */
+.hud.alone>:not(#spoken){visibility:hidden!important}
+.hud.named>:not(#spoken,#card){visibility:hidden!important}

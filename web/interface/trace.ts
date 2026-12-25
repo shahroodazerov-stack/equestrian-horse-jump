@@ -2,23 +2,28 @@
 // how much room its feet had. The feet are the ones that decided about the
 // rail, measured at the same place as in the simulation (judgeFoot).
 import type {Course} from '../../content/courses'
-import {Happens} from '../../content/ride-events'
+import {Happens,unpackAssists} from '../../content/ride-events'
+import {ownBody} from '../ride/core'
 import {coreOf} from '../riding-core'
 import {Run} from '../run'
 import {empty} from '../sim'
 import type {Ride} from '../vault'
+import {Count,type Legs} from './legs'
 export type Point={x:number,y:number,speed:number,tick:number,metres:number}
 export type Room={fore?:number,hind?:number}
-export type Trace={line:Point[],room:Map<number,Room>}
+// `legs` where they were the rider's own, and each counted.
+export type Trace={line:Point[],room:Map<number,Room>,legs?:Legs}
 const clean=.046 // Metres above the rail that count as clear.
 export function trace(ride:Ride,c:Course=ride.c,core=coreOf(ride.version)):Trace{
  const run=new Run(core,c,ride.horse,ride.help,ride.fatigue,ride.start,ride),s=run.s
  const line:Point[]=[],room=new Map<number,Room>(),old=new Float32Array(12)
+ const legs=ride.version>=ownBody&&c.mode!==1&&!unpackAssists(ride.help).takeOff?new Count(ride.steps,ride.ticks):undefined
  let metres=0,lift=0,index=-1,last=-99
  while(s[0]<ride.ticks&&!run.finished){
   const x=s[1],y=s[2],flying=s[19]>=0
   for(let i=0;i<4;i++)for(let k=0;k<3;k++)old[i*3+k]=s[48+i*4+k]
   run.step(empty(),e=>{if(e.type===Happens.TakeOff){lift=e.tick;index=e.index;room.set(lift,{})}})
+  legs?.step(s)
   metres+=Math.hypot(s[1]-x,s[2]-y)
   if(s[0]-last>=6||run.finished||s[0]>=ride.ticks){line.push({x:s[1],y:s[2],speed:s[28]&&s[5]<3?0:s[4],tick:s[0],metres});last=s[0]}
   if(!flying||index<0)continue
@@ -37,5 +42,5 @@ export function trace(ride:Ride,c:Course=ride.c,core=coreOf(ride.version)):Trace
    }
   }
  }
- return {line,room}
+ return {line,room,...(legs?.legs.strides?{legs:legs.legs}:{})}
 }

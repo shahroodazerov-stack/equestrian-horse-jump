@@ -18,12 +18,6 @@ export function ghost(){
  // it at overlap so the player and the flags stay legible during a jump.
  function show(sc:T.Scene,model:T.Object3D,course:Course,s?:Float32Array,player?:Float32Array,turn?:number,eye?:T.Vector3){
   const dt=!player||player[0]<then?0:Math.min(1,(player[0]-then)/120);then=player?.[0]??0
-  // Over the finish the round is at its end. The horse canters on and is gone in a few strides.
-  if(!s&&player&&who&&seen>0&&at.length){
-   seen=clip(seen-2.6*dt);comparison!.root.visible=seen>.02
-   at[1]+=6.5*dt*Math.sin(at[3]);at[2]+=6.5*dt*Math.cos(at[3]);for(const m of own.values())m.opacity=seen
-   if(seen>.02)comparison!.pose(at,at[0]/120,0,Infinity,false,1,turn);return
-  }
   if(!s||!player||course.mode!==2&&!who){
    if(comparison)comparison.root.visible=false
    seen=0;return

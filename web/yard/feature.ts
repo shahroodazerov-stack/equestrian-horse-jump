@@ -23,6 +23,7 @@ import './pages/field'
 import './pages/lane'
 import './pages/home-ride'
 import './pages/evening'
+import './pages/last-round'
 import './pages/bucket'
 import './pages/monday'
 

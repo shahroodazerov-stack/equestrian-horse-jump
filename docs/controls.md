@@ -32,6 +32,8 @@ T, or Y on a controller, is **Try it**: from the assists and the controls straig
 
 Menus work with the arrow keys and Enter, with a controller, by touch or with a mouse. Q and E, or the bumpers, change the page of the settings and the group of the controls.
 
+A key is more than on and off. A rein, the weight and the turn begin with a part of the aid, grow while the key is held and soften in a moment when it comes up, so taps one after the other hold one in between. The numbers stand in `touch` in `web/ride/body.ts`. Every press counts from the moment the finger moved, however long a picture takes, and a controller is read in every step of the ride.
+
 After a pause at a canter the ride and its clock wait for a count of three.
 
 In a dressage test the keys keep their other meaning: W and S for the pace, Space to salute or to prepare the movement, Shift to collect, Q and E for shorter and longer strides. On a controller the right trigger is the pace, the left one collects, LB and RB change the stride.

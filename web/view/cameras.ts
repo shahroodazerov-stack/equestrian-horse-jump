@@ -71,10 +71,10 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
     if(actor.head){
      poll.set(1.08,1.969,0).applyMatrix4(actor.head.matrix)
      const lack=clear.track(rises((comfort?seat.calm.neck:seat.neck)-Math.hypot(e.forward-poll.x,e.up-poll.y,e.side-poll.z),.12),cut||step<0||step>.55?0:step,comfort?10:36)
+     e.forward-=lack;e.side+=.35*lack*Math.tanh(actor.face.position.z/.1)
      // Held back like that it is behind his arms, and they would hang before it. They go only while
      // both hands are below the picture: hands that he sees don't vanish.
-     const half=Math.tan((seat.lens+e.wide)*PI/360);armless=lack>.03&&(actor.limbs?.every(({hand:{position:p}})=>Math.tan(Math.atan2(e.up-p.y,p.x-e.forward)-e.down)>1.06*half)??true)
-     e.forward-=lack;e.side+=.35*lack*Math.tanh(actor.face.position.z/.1)
+     const half=Math.tan((comfort?68:seat.lens+e.wide)*PI/360);armless=lack>.03&&(actor.limbs?.every(({hand:{position:p}})=>Math.tan(Math.atan2(e.up-p.y,p.x-e.forward)-e.down)>1.06*half)??true)
     }
     pos=pt(e.forward,e.up,e.side)
     target=pt(e.forward+10*cos(e.look),e.up-10*Math.tan(e.down),e.side+10*sin(e.look))

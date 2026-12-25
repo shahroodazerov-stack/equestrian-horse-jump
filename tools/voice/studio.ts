@@ -35,6 +35,8 @@ export const moments:Record<string,[when:string,how:string,voice:number]>={
  rub:['The rail moved and stayed up.','Breath held, then let go.',4],
  neat:['Something was ridden really well.','Two or three words. You mean it.',3],
  wet:['A foot in the water.','A fact, a bit of a pity.',3],
+ again:['After the round. Everybody sees the fence again in slow motion.','Pointing at something. Relaxed, you have all the time there is.',2],
+ rival:['The last one who can still change the result is in the ring.','The hall holds its breath, and so do you. Then it breaks, one way or the other.',5],
  foot:['A foot slips or a rail is touched on the way.','Short, a little alarmed.',3],
  stop:['He stops at a fence.','Surprised.',4],
  back:['After the stop they come round again.','Calming down.',2],
@@ -60,9 +62,10 @@ export const moments:Record<string,[when:string,how:string,voice:number]>={
 // The same for the man at the loudspeakers. He does not comment. He reads out what
 // everybody in the ground has to know, for people who sit far away from him.
 // The trainer in the lessons, by when it comes.
-export const rail:Record<'ride'|'now'|'after',[when:string,how:string,voice:number]>={
+export const rail:Record<'ride'|'now'|'after'|'lane',[when:string,how:string,voice:number]>={
  ride:['In the lesson, while somebody rides.','From the middle of the ring to a rider on a horse. Clear, friendly, no hurry. You have said it ten thousand times and it still matters.',3],
  now:['In the lesson, about this one stride, or right after a mistake.','Straight away, short, never cross.',4],
+ lane:['In the dark lane behind the gate, on foot beside the horse, seconds before they ride in.','Close, low and quite calm. You say one thing and then you let them go.',2],
  after:['After the round, standing beside the horse.','Quiet, to one person. You say what you saw. You are hard to please, and you like them.',2]
 }
 export const calls:Record<Call,[when:string,how:string,voice:number]>={

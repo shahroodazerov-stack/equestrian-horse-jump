@@ -1,6 +1,7 @@
 import {tr} from '../content/text'
 import {Controls,empty} from './sim'
 import {clip} from './mesh'
+import {apart,stick,usual} from './ride/stick'
 import {Body,goes,noPad,type Saddle} from './ride/body'
 // The names are those of the jumping saddle. What a key does in a dressage test
 // stands in `tested`.
@@ -10,7 +11,7 @@ export const keys={
 export const tested:Record<string,string>={up:tr`More pace`,down:tr`Less pace`,jump:tr`Salute`,collect:tr`Collect`,short:tr`Shorten the stride`,long:tr`Lengthen the stride`,latL:tr`Leg-yield left`,latR:tr`Leg-yield right`}
 export type Settings={bindings:Record<string,string>,help:number,quality:number,render:number,fps:number,blur:number,depth:boolean,shake:number,hud:number,hudSize:number,captions:boolean,commentary:boolean,contrast:boolean,text:number,reduced:boolean,hold:boolean,master:number,fx:number,horseMix:number,groundMix:number,spaceMix:number,bellMix:number,cueMix:number,voiceMix:number,quiet:boolean,rumble:number,layout:number,curve:number,beeps:boolean,offsetMs:number,music:number,mute:boolean,map:boolean,showStrap:boolean,showNext:boolean,showGap:boolean,showNumber:boolean,showMap:number,showWord:boolean,cues:boolean,dist:number,fov:number,sensitivity:number,deadzone:number,invert:boolean,aids?:import('./interface/aids').Aids,pad?:Record<string,number>,swap?:boolean,signs?:{rein?:number,seat?:number}}
 export const defaultKeys=()=>Object.fromEntries(Object.entries(keys).map(([a,v])=>[a,v[0]]))
-export const defaults:Settings={bindings:defaultKeys(),help:1,quality:0,render:1,fps:0,blur:1,depth:true,shake:.6,hud:0,hudSize:1,captions:false,commentary:true,contrast:false,text:1,reduced:false,hold:false,master:1,fx:.8,horseMix:1,groundMix:1,spaceMix:1,bellMix:1,cueMix:1,voiceMix:.9,quiet:false,rumble:.7,layout:0,curve:.5,beeps:false,offsetMs:0,music:.32,mute:false,map:true,showStrap:true,showNext:true,showGap:true,showNumber:true,showMap:1,showWord:true,cues:true,dist:6.1,fov:47,sensitivity:1,deadzone:.12,invert:false}
+export const defaults:Settings={bindings:defaultKeys(),help:1,quality:0,render:1,fps:0,blur:1,depth:true,shake:.6,hud:0,hudSize:1,captions:false,commentary:true,contrast:false,text:1,reduced:false,hold:false,master:1,fx:.8,horseMix:1,groundMix:1,spaceMix:1,bellMix:1,cueMix:1,voiceMix:.9,quiet:false,rumble:.7,layout:0,curve:usual.curve,beeps:false,offsetMs:0,music:.32,mute:false,map:true,showStrap:true,showNext:true,showGap:true,showNumber:true,showMap:1,showWord:true,cues:true,dist:6.1,fov:47,sensitivity:1,deadzone:usual.deadzone,invert:false}
 const named:Record<string,string>={ShiftLeft:tr`Shift`,ShiftRight:'R Shift',ControlLeft:tr`Ctrl`,AltLeft:tr`Alt`,Escape:tr`Esc`,ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Backquote:'`',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',Backslash:'\\',Backspace:'⌫',Enter:'Enter',Tab:tr`Tab`}
 export const keyname=(code:string)=>named[code]??code.replace(/^(Key|Digit)/,'').replace('Numpad','Num ')
 // The arrow keys always steer and Esc always stops the clock, whatever the letters are set to.
@@ -84,6 +85,9 @@ export class Input{
  device:Device=globalThis.matchMedia?.('(pointer:coarse)').matches?'touch':'keys'
  private repeat=0;private heading='';private pulled=false;private backing=false
  private body=new Body();private pad25=noPad();private lean=0
+ // What the keys have done since the last step, each at its own time, and since when the
+ // horse knows of the ones that are down.
+ private told:{k:string,on:boolean,at:number}[]=[];private down=new Map<string,number>();private heardAt=-1e9
  constructor(public cfg:Settings,public action:(a:string)=>void,public steerCam:(x:number,y:number)=>void){}
  ups=()=>1 // Gait steps for one press of the key.
  halted=()=>false
@@ -95,24 +99,25 @@ export class Input{
  use(d:Device){if(d!==this.device){this.device=d;this.changed()}}
  // The player steers at this moment, with whatever he has in hand.
  get steering(){return this.held.has('left')||this.held.has('right')||Math.abs(this.pad25.x)>.2}
- clear(){this.steps.length=0;this.queue=0;this.held.clear();this.analog=this.pressure=this.triggers=0;this.pad25=noPad();this.lean=0}
+ clear(){this.steps.length=0;this.queue=0;this.held.clear();this.told.length=0;this.down.clear();this.body.fingers.clear();this.analog=this.pressure=this.triggers=0;this.pad25=noPad();this.lean=0}
  find(key:string){return Object.keys(this.cfg.bindings).find(k=>this.cfg.bindings[k]===key)??spare[key]}
- press(k:string,on:boolean,force=false){
+ // `at` is when the finger moved, which can be a picture earlier than the page hears of it.
+ press(k:string,on:boolean,force=false,at=performance.now()){
   if(k==='stop'){
    // One button brings the horse back to a halt and then steps him back.
-   if(!on){this.held.delete('back');return}
+   if(!on){this.lift('back',at);return}
    k=this.halted()?'back':'halt'
   }
   const toggle=this.cfg.hold&&['short','long','collect','latL','latR','back'].includes(k)&&!force
-  if(!on){if(!toggle)this.held.delete(k);return}
-  if(toggle&&this.held.has(k)){this.held.delete(k);return}
-  this.held.set(k,performance.now())
-  const at=this.saddle()
-  if(at?.own&&k in notches){this.queue|=notches[k];return}
-  if(at&&['up','down','jump'].includes(k)){
-   this.steps.push(...goes(k==='jump'?'leg':k as 'up'|'down',at,this.ups(),this.held.has('up')||this.pad25.y>.5))
+  if(!on){if(!toggle)this.lift(k,at);return}
+  if(toggle&&this.held.has(k)){this.lift(k,at);return}
+  this.held.set(k,at);this.told.push({k,on:true,at})
+  const horse=this.saddle()
+  if(horse?.own&&k in notches){this.queue|=notches[k];return}
+  if(horse&&['up','down','jump'].includes(k)){
+   this.steps.push(...goes(k==='jump'?'leg':k as 'up'|'down',horse,this.ups(),this.held.has('up')||this.pad25.y>.5))
    // Before the judge the same key salutes, once he stands.
-   if(k==='jump'&&(!at.own||at.help.takeOff||at.test))this.queue|=8
+   if(k==='jump'&&(!horse.own||horse.help.takeOff||horse.test))this.queue|=8
    return
   }
   const code=({up:1,down:2,halt:4,jump:8,lead:16,collect:32} as Record<string,number>)[k]||0
@@ -121,22 +126,38 @@ export class Input{
   else if(code)this.queue|=code
   if(['cam','pause','retry','hud','line','map','centre'].includes(k))this.action(k)
  }
+ private lift(k:string,at:number){if(this.held.delete(k))this.told.push({k,on:false,at})}
+ // The keys as they were at the time of this step. A press that was over before the horse
+ // could hear of it still lasts one step, and so does the gap between two.
+ private hear(now:number){
+  // Out of a pause he takes up what is held and nothing that was tapped in it.
+  if(!(Math.abs(now-this.heardAt)<300)){this.down=new Map(this.held);this.told.length=0}
+  this.heardAt=now
+  const seen=new Set<string>()
+  this.told=this.told.filter(e=>{
+   if(e.at>now||seen.has(e.k)){seen.add(e.k);return true}
+   seen.add(e.k);if(e.on)this.down.set(e.k,e.at);else this.down.delete(e.k)
+  })
+ }
  // A tap on a key is a touch on the rein. The turn grows while it is held.
  private rein(k:string,now:number){
-  const from=this.held.get(k)
+  const from=this.down.get(k)
   return from===undefined?0:.45+.55*clip((now-from)/190)
  }
- read(spec:number):Controls{
-  const now=performance.now()
-  this.backing=this.held.has('down')&&(this.backing||this.halted()&&this.reverses()&&now-this.held.get('down')!>420)
-  const h=(k:string)=>this.held.has(k)?1:0,at=this.saddle()
+ // The hands in one step of the ride. `now` is the time of that step: when several are made up
+ // after a slow picture, each of them has the hands of its own moment.
+ read(spec:number,now=performance.now()):Controls{
+  this.hear(now)
+  this.backing=this.down.has('down')&&(this.backing||this.halted()&&this.reverses()&&now-this.down.get('down')!>420)
+  const h=(k:string)=>this.down.has(k)?1:0,at=this.saddle()
   if(at){
-   const steer=Math.round(clip((this.rein('right',now)-this.rein('left',now)+this.pad25.x)*this.cfg.sensitivity,-1,1)*64)/64
-   const c=this.body.read(at,k=>this.held.has(k)?now-this.held.get(k)!:undefined,steer,this.pad25)
+   const since=(k:string)=>this.down.has(k)?Math.max(0,now-this.down.get(k)!):undefined
+   const steer=Math.round(clip((this.body.look(since)+this.pad25.x)*this.cfg.sensitivity,-1,1)*64)/64
+   const c=this.body.read(at,since,steer,this.pad25)
    c[5]|=(this.steps.shift()||0)|this.queue|(h('back')||this.backing?64:0);this.queue=0;c[6]=this.cfg.help
    return c
   }
-  const c=empty(),long=(k:string)=>h(k)&&now-this.held.get(k)!>320?1:0
+  const c=empty(),long=(k:string)=>h(k)&&now-this.down.get(k)!>320?1:0
   // Steps of a 64th keep a recorded round small and lose nothing by hand.
   c[0]=Math.round(clip((this.rein('right',now)-this.rein('left',now)+this.analog)*this.cfg.sensitivity,-1,1)*64)/64
   c[1]=.68*(long('up')-long('down'))+this.triggers;c[2]=h('long')-h('short')
@@ -145,14 +166,7 @@ export class Input{
   c[6]=this.cfg.help;c[7]=(spec===4||Math.abs(spec)===5)?spec:h('jump')&&spec>0&&spec<=3?spec:0
   return c
  }
- // Past the dead zone the stick starts from nothing. The curve gives fine
- // turns near the middle and still reaches full bend at the rim.
- stick(x:number,y:number){
-  const r=Math.hypot(x,y),d=this.cfg.deadzone
-  if(r<=d)return [0,0]
-  const push=clip((r-d)/(.96-d)),bend=push**(1+this.cfg.curve*1.4)
-  return [x/r*bend,y/r*bend]
- }
+ stick(x:number,y:number){return stick(x,y,this.cfg)}
  poll(ride:boolean,dt:number){
   const pad=navigator.getGamepads?.()?.find(g=>g?.connected)
   if(!pad){if(this.pad){this.pad='';this.index=-1;this.clear();this.prev=[];this.use('keys');if(ride)this.action('lost')}return}
@@ -164,7 +178,7 @@ export class Input{
   if(at){
    // Turn and weight on one stick. The reins and the legs lie where the player has them,
    // at first a rein on each trigger. A trigger gives as much as it is pulled.
-   const [x,y]=this.stick(pad.axes[old.steer]||0,pad.axes[old.steer+1]||0),[lx,ly]=this.stick(pad.axes[old.look]||0,pad.axes[old.look+1]||0)
+   const [x,y]=apart(...this.stick(pad.axes[old.steer]||0,pad.axes[old.steer+1]||0)),[lx,ly]=this.stick(pad.axes[old.look]||0,pad.axes[old.look+1]||0)
    const pull=(i:number)=>pad.buttons[i]?.value||0,squeeze=(v:number)=>clip((v-.06)/.9),p=padOf(this.cfg),soft=(i:number)=>i===6||i===7,leg=(i:number)=>soft(i)?squeeze(pull(i)):0
    v[6]=pull(6)>.35;v[7]=pull(7)>.35
    this.pad25={x,y:-y,left:squeeze(pull(p.short)),right:squeeze(pull(p.long)),legs:at.own&&(soft(p.latL)||soft(p.latR))?[leg(p.latL),leg(p.latR)]:undefined}

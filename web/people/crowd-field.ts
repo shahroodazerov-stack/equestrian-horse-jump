@@ -10,6 +10,7 @@ import {rand} from '../mesh'
 import type {Person} from '../crowd'
 import type {Guest} from './crowd-parties'
 import {firm,type Solid} from './crowd-ground'
+import {flagged,others as larger} from './crowd-rest'
 import {colourFor,coolness,dressOf,guestList,pale,railKit,seatedKit,standingKit,wool,warmth} from './crowd-wardrobe'
 
 const {sin,cos,atan2,hypot,floor,min,max,abs,PI,sqrt}=Math
@@ -49,7 +50,7 @@ export function fieldPeople(c:Course,others:readonly Person[]=[],low=false,solid
   return about(x,-v,2).every(o=>hypot(o.x-x,o.z+v)>o.r+r-.12)
  }
  const weigh=(kit:string[],may:(i:number)=>boolean)=>guestList(kit,c).map((w,i)=>may(i)&&!kit[i].match(/[GK]/)?w*(kit[i].includes('F')?0:1):0)
- const lists={rail:weigh(railKit,i=>strollers.has(i)),standing:weigh(standingKit,i=>i<14),seated:weigh(seatedKit,i=>i<28)},kitOf={rail:railKit,standing:standingKit,seated:seatedKit}
+ const lists={rail:weigh(railKit,i=>strollers.has(i)),standing:weigh(standingKit,i=>i<14),seated:weigh(seatedKit,i=>i<flagged||i>=larger)},kitOf={rail:railKit,standing:standingKit,seated:seatedKit}
  const draw=(w:number[],r:number)=>{let s=0;for(const v of w)s+=v;r*=s;for(let i=0;i<w.length;i++){r-=w[i];if(r<=0)return i}return 0}
  const add=(at:Spot,sheet:'rail'|'standing'|'seated',r:()=>number,more:Partial<Guest>={}):Guest=>{
   const base={rail:0,standing:100,seated:200}[sheet];let who=more.who??draw(lists[sheet],r())
@@ -132,7 +133,9 @@ export function fieldPeople(c:Course,others:readonly Person[]=[],low=false,solid
    const side=party?-1:1,out=7.5+1.1*r();let run:number[][]=[],best:number[][]=[]
    for(let i=i0+3,last=-9;i<i1-3;i++){
     if(far[i]-last<.9)continue;last=far[i];const dx=R[i+3][0]-R[i-3][0],dv=R[i+3][1]-R[i-3][1],l=hypot(dx,dv)||1,x=R[i][0]+side*out*dv/l,v=R[i][1]-side*out*dx/l
-    const ox=.45*dv/l,ov=-.45*dx/l;if(free(x,v,.75)&&free(x+ox,v+ov)&&free(x-ox,v-ov)){run.push([x,v,far[i]]);if(run.length>best.length){best=run}}else run=[]
+    // The corner of a fence's place fits between two steps, so the way between them is looked at too.
+    const ox=.45*dv/l,ov=-.45*dx/l,p=run.at(-1),clear=!p||[.25,.5,.75].every(f=>[-1.1,0,1.1].every(o=>!onTheLine(c,x+(p[0]-x)*f+o*ox,v+(p[1]-v)*f+o*ov)))
+    if(clear&&free(x,v,.75)&&free(x+ox,v+ov)&&free(x-ox,v-ov)){run.push([x,v,far[i]]);if(run.length>best.length){best=run}}else run=[]
    }
    if(best.length<34)continue
    // As far as they get in a minute and a half.

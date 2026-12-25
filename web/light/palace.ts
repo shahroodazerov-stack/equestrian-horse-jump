@@ -105,6 +105,8 @@ export function palaceLamps(sc:T.Scene,c:Course,sun:T.DirectionalLight,rich=fals
  }
  return {update:(s:Float32Array)=>follow?.(s[1],0,-s[2]),dispose(){for(const o of mine)sc.remove(o);for(const o of bin)o.dispose();second.shadow.dispose()}}
 }
+// How much of the sun a rib takes away on a clear day.
+const ribs=.72
 // By day the light falls through a vault of milky glass. On a grey day it still comes
 // from above and a little from the side where the sun stands behind the cloud, so a
 // horse has a wide soft shadow, and the iron only a breath of one. The rooms behind
@@ -113,9 +115,11 @@ export function palaceDay(sc:T.Scene,c:Course,sun:T.DirectionalLight){
  if(c.mode===1||c.mode===2||c.land||stops[c.circuit?.site??0].scene!=='glass'||lateUnderGlass(c))return
  const salon=(sc.getObjectByName('Light in the salons') as T.Mesh|undefined)?.material as T.MeshBasicMaterial|undefined
  salon?.color.multiplyScalar(.5)
- if(!closed(skyKind(c)))return
  const far=sc.getObjectByName('Distant shadow') as T.DirectionalLight|undefined
  if(!far)return
+ // Old glass scatters a part of the sun, and that part goes round the ribs. With all of it
+ // gone the sand was half full of dark bands, and the pair rode from hole to hole.
+ if(!closed(skyKind(c))){far.shadow.intensity=ribs;return}
  sun.intensity=1.25;sun.color.setRGB(1,1,.985);sun.shadow.radius=softRadius(.5,sun.shadow.camera);sun.shadow.intensity=.92;far.shadow.intensity=.30
  for(const o of sc.children)if(o instanceof T.LightProbe)o.intensity*=.82
  sc.environmentIntensity*=.82
