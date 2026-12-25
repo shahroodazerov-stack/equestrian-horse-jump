@@ -1542,10 +1542,11 @@ void helped(horse::Aids&a,float wanted){
   const float still=clamp(1.2f*turn-(wanted>0?b.turn:-b.turn)/.65f,0,1);
   // Out of a halt it only shows him the way, or he would be held where he stands.
   const float goes=.2f+.8f*ease(.4f,2.4f,b.speed);
-  a.hand[out]=max(a.hand[out],goes*.036f*turn*(1-.7f*still));a.hand[in]=max(a.hand[in],goes*(.036f*turn+.045f*still));
-  // The inner leg bends him and gives back what the turn takes, and little more: the pace stays with the rider.
+  a.hand[out]=max(a.hand[out],goes*.031f*turn*(1-.7f*still));a.hand[in]=max(a.hand[in],goes*(.031f*turn+.041f*still));
+  // The inner leg bends him and gives back what this rein takes. Where the rider has the leg himself it
+  // gives a little more, or a press that comes late would cost him the time in every turn.
   const float q=gone(in),lost=clamp((costs(b.speed)-b.work)/.19f+tune.legKeeps,.35f,.9f)*(1-.8f*max(w.hand[0],w.hand[1]));
-  if(q>.03f&&q<.16f)a.leg[in]=max(a.leg[in],firm()*lost*turn*45*r/.13f);
+  if(q>.03f&&q<.16f)a.leg[in]=max(a.leg[in],firm()*lost*turn*(helps(0)?45.f:75.f)*r/.13f);
  }
 }
 // The word for the other lead: weight, and the outer leg behind the girth.
