@@ -20,9 +20,9 @@ ok.equal(yearOf(1),2026);ok.equal(allRings,32)
 const seeds=[1,7,23,404],child=!!process.send
 const others=Promise.all(child?[]:seeds.slice(1).map((_,i)=>new Promise<void>((yes,no)=>{const c=fork(fileURLToPath(import.meta.url),[String(i+1)],{execArgv:process.execArgv,stdio:['ignore','ignore','inherit','ipc']});c.once('error',no);c.once('exit',n=>n===0?yes():no(new Error(`The boards of seed ${seeds[i+1]} failed`)))})))
 for(const seed of [seeds[child?+process.argv[2]:0]]){
- const c=start(seed),before=JSON.stringify(c);let his=0,hers=0,rivals=0;const lands=new Set<string>(),who=new Map<string,number>()
+ const c=start(seed),twin=start(seed),before=JSON.stringify(c);let his=0,hers=0,rivals=0;const lands=new Set<string>(),who=new Map<string,number>()
  for(const s of shows){
-  const list=winners(c,s);ok.deepEqual(winners(start(seed),s),list,'The same career has the same past');const small=classes(s).some(k=>k.upto)
+  const list=winners(c,s);ok.deepEqual(winners(twin,s),list,'The same career has the same past');const small=classes(s).some(k=>k.upto)
   ok.ok(list.length>=12&&list.length<=rows,`${s.id} has ${list.length} names`);ok.ok(list.every((w,i)=>w.s<1&&w.n&&w.t&&w.h&&(!i||w.s<=list[i-1].s)),s.id)
   if(!small)ok.equal(new Set(list.map(w=>w.s)).size,list.length,'One winner a year')
   // George of Hickstead stands on the last line for good, and it was not the small one.
