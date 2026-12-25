@@ -2,6 +2,7 @@
 // fence that he will jump tomorrow he stops. With the rope slack he looks at it until he
 // has seen enough, takes the last steps by himself, touches it with his nose and blows.
 // With a tight rope he plants his feet and it takes longer.
+import {buckled} from '../barn/halter'
 import * as T from 'three'
 import {V,clip,mix} from '../../mesh'
 import {ease,type Wish} from '../loose'
@@ -63,7 +64,7 @@ export function walking(h:Hall,o:{looks:Look[],patience:(l:Look)=>number,lively:
  }
  // --- Hands, rope and headcollar ---
  const world=h.sc,camera=new T.PerspectiveCamera(),hands=ropeHands(world,camera),hand=hands.frame,snap=thing('snap'),rope=lay(world);snap.matrixAutoUpdate=false;world.add(snap);hands.show(true)
- {const c=thing('collar',o.collar as never);c.traverse(q=>{if(q instanceof T.Mesh)q.geometry=l.bent(q.geometry,true)});l.head.add(c)}
+ buckled(l,o.collar)
  const ring=V(),palm=V(),p=V(),q=V(),turn=new T.Quaternion(),basis=new T.Matrix4(),lens:Lens={from:V(),to:V(),fov:54,open:.012}
  let pose:ReturnType<typeof h.pose>|undefined
  const thing_=V(),nose=V(),noseAt=()=>nose.copy(l.lips).applyMatrix4(pose!.face).applyMatrix4(pose!.root)

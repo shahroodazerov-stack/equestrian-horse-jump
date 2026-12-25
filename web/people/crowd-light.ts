@@ -114,11 +114,11 @@ export const crowdLight=`
   lamp_+=sun_*mix(1.15,.45,roofed*ringed);
   float side_=.5+.5*dot(slope,normalize(lamp_));side_=side_*side_*(3.-2.*side_);
   // Shoulder to shoulder there is no light between two people.
-  float gap_=around.y*abs(dot(slope,beside_))*(1.-smoothstep(.95,1.18,around.z))*ringed;
-  float open_=mix(1.12,1.,around.x)*(1.-.68*deep)*(1.-.16*around.y*smoothstep(1.16,.92,around.z)*smoothstep(.6,.92,around.z));
-  ambient*=mix(.42,1.30,side_)*(1.-.42*gap_)*open_*1.24*(vec3(1.)+ringGlow*(.55-.45*up_+.85*roofed));ambient+=ambient*seatGlow*deep*.55;
+  float gap_=around.y*smoothstep(.12,.95,abs(dot(slope,beside_)))*(1.-smoothstep(.98,1.16,around.z))*ringed;
+  float open_=mix(1.12,1.,around.x)*(1.-.78*deep)*(1.-.24*around.y*smoothstep(1.16,.86,around.z)*smoothstep(.6,.92,around.z));
+  ambient*=mix(.42,1.30,side_)*(1.-.66*gap_)*open_*1.27*(vec3(1.)+ringGlow*(.55-.45*up_+.85*roofed));ambient+=ambient*seatGlow*deep*.55;
   // Lamps and a sun without a shadow map still stand above the heads.
-  direct*=mix(1.,1.-.72*deep,beamed)*(1.-.30*gap_);shine*=open_*.7*side_;
+  direct*=mix(1.,1.-.80*deep,beamed)*(1.-.52*gap_);shine*=open_*.7*side_;
  }`
 export const crowdLit=`{vec3 sun_=vec3(0.);
  #if NUM_DIR_LIGHTS>0

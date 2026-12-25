@@ -26,7 +26,7 @@ type Kind=keyof typeof cell
 const linear=(r:number,g:number,b:number)=>new T.Color().setRGB(r/255,g/255,b/255,T.SRGBColorSpace)
 
 export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Ground,y:number},loose=false,light:readonly number[]=[.7,.65,.56]){
- const capacity=low?1400:4200
+ const capacity=low?1400:5600
  const g=new T.InstancedBufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,-1,1,0,1,1,0],3))
  g.setAttribute('normal',new T.Float32BufferAttribute([0,0,1,0,0,1,0,0,1,0,0,1],3))
@@ -158,7 +158,7 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
  // a sheet after it. All comes from the record, so any order of pictures shows the same.
  let told=false,poured=0,before:Splash|undefined
  function crown(q:Splash){
-  const {y}=place(q.x,q.v),r=rand(Math.imul(q.tick*13+q.limb*7+Math.round(q.litres*50),2654435761)),l=Math.min(4.2,q.litres),pace=Math.hypot(q.vx,q.vv),f=pace>.05?q.vx/pace:0,b=pace>.05?q.vv/pace:1
+  const {y}=place(q.x,q.v),r=rand(Math.imul(q.tick*13+q.limb*7+Math.round(q.litres*50),2654435761)),l=q.litres<4.2?q.litres:4.2+.4*(Math.min(16,q.litres)-4.2),pace=Math.hypot(q.vx,q.vv),f=pace>.05?q.vx/pace:0,b=pace>.05?q.vv/pace:1
   const hit=l>.9,X=q.x,Z=-q.v,U=q.up,ahead=Math.min(pace,7.5)
   // on and out are metres a second along the push of the leg and across it.
   const fly=(kind:Kind,on:number,out:number,up:number,drag:number,s0:number,s1:number,life:number,col:T.Color,shade:number,alpha:number,from=.05)=>{
@@ -167,7 +167,7 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
   }
   const times=(n:number,act:(a:number)=>void)=>{const c=Math.floor(n*share+r());for(let i=0;i<c;i++)act(6.283*(i+r())/c)}
   if(hit){
-   const w=.55+.45*Math.sqrt(l/3.8),side=.9+.42*U
+   const w=.55+.45*Math.sqrt(q.litres/3.8),side=.9+.42*U
    // The wall of the crown, thin and torn at its rim, leaning the way the leg pushed.
    times(13*w*Math.sqrt(l),a=>{const g=.55+.6*r();fly('sheet',Math.cos(a)*side*g+ahead*(.25+.35*r()),Math.sin(a)*side*g,U*(.34+.42*r()),1.5,.07+.03*l,.20+.055*l+.10*r(),.34+.26*r(),foam,.92+.25*r(),.70,.10)})
    times(32*l,a=>{const g=.25+1.15*r();fly('drops',Math.cos(a)*side*g+ahead*(.15+.65*r()),Math.sin(a)*side*g,U*(.22+.72*r()**1.3),1.45,.045,.13+.22*r()**2,.95,foam,.72+.45*r(),.55+.40*r(),.09)})

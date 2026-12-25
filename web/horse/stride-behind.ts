@@ -10,7 +10,7 @@
 // All of it hangs on the feet and on the height that the core gives the trunk, so it goes through a
 // change of lead, into a fence and out of one without a corner.
 import {clip} from '../mesh'
-import {hindsOf,readiness,resigned} from './gait-change'
+import {changeOf,hindsOf,readiness,resigned} from './gait-change'
 import {begun} from './gait-trunk'
 import type {Mood} from './reactions'
 import {since as strides} from '../jump/landing'
@@ -41,8 +41,10 @@ const stands=1.621,bent=(x:number,free:number,most:number)=>x>free?x-free-most*M
 export function levelled(croup:number,s:Float32Array,landing:number,version:number){
  // In a hurried last stride it let go of him at the moment when the wave of the canter threw the croup up anyway, and that was one jerk: it begins earlier.
  // Who says no to it instead does not get it back at once either: the croup rose by a hand's breadth in a tenth of a second.
- const gone=(ready:number)=>smooth(version<strides?clip(ready-.35)/.5:clip(ready-.10)/.6),no=resigned(s,version)
- const on=version<22?0:begun(s,version)*(1-Math.max(gone(readiness(s,version)),no?no.left*gone(no.ready):0))*smooth((landing-(version<strides?0:.10))/.36);if(!on)return 0
+ const gone=(ready:number)=>smooth(version<strides?clip(ready-.35)/.5:clip(ready-.10)/.6),no=resigned(s,version),stops=version<26?undefined:changeOf(s,version).no
+ // Nor before he has stopped: he sits on his hocks for it, and is let up when the canter is over.
+ const sits=stops?smooth(stops.since/.18)*(1-smooth((stops.since-.6)/.5)):0
+ const on=version<22?0:begun(s,version)*(1-Math.max(gone(readiness(s,version)),no?no.left*gone(no.ready):0))*(1-sits)*smooth((landing-(version<strides?0:.10))/.36);if(!on)return 0
  const down=bent(stands-croup,.055,.105),up=bent(croup-stands,.045,.070);if(version<26)return on*(down-up)
  return on*(down+bent(stands-croup-down,.110,.035)-up-bent(croup-stands-up,.020,.065))
 }

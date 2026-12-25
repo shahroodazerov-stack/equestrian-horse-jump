@@ -26,17 +26,19 @@ export function heaped(x:number,z:number){
 }
 const strewn=(x:number,z:number)=>{let d=0;for(const [a,b,c,e,w] of trail){const k=clip(((x-a)*(c-a)+(z-b)*(e-b))/((c-a)**2+(e-b)**2));d=max(d,exp(-1.6*(hypot(x-mix(a,c,k),z-mix(b,e,k))/(w*(.55+.7*noise(x*1.7,z*1.7))))**2))}return d}
 // Four tufts, one above the other, each drawn stalk by stalk with the shade of the stalk under it.
-const wide=512,tall=256,kinds=4
-function tufts(){
- const make=()=>{const c=document.createElement('canvas');c.width=wide;c.height=tall*kinds;return c.getContext('2d',{willReadFrequently:true})!},ink=make(),mask=make(),r=rand(4711)
+export const kinds=4
+const wide=512,tall=256
+// `fine`: that many times thinner stalks, and more of them, for whoever looks from near by.
+export function tufts(fine=1){
+ const make=()=>{const c=document.createElement('canvas');c.width=wide;c.height=tall*kinds;return c.getContext('2d',{willReadFrequently:true})!},ink=make(),mask=make(),r=rand(4711),many=Math.round(58*fine**.9)
  ink.fillStyle='#5e4a26';ink.fillRect(0,0,wide,tall*kinds);mask.fillStyle='#000';mask.fillRect(0,0,wide,tall*kinds);for(const c of [ink,mask])c.lineCap='round'
- for(let k=0;k<kinds;k++)for(let i=0;i<58;i++){
-  const u=i/58,long=mix(120,470,r()**.8),x=wide/2+(r()-.5)*(wide-long-14),y=tall*(k+.5)+(r()+r()-1)*tall*.40,a=(r()-.5)*(r()<.2?1.5:.55),bow=(r()-.5)*70,w=mix(4.2,9.5,r()**1.6),dx=cos(a)*long/2,dy=sin(a)*long/2,inside=(v:number)=>clip(v,tall*k+11,tall*(k+1)-11)
+ for(let k=0;k<kinds;k++)for(let i=0;i<many;i++){
+  const u=i/many,long=mix(120,470,r()**.8),x=wide/2+(r()-.5)*(wide-long-14),y=tall*(k+.5)+(r()+r()-1)*tall*.40,a=(r()-.5)*(r()<.2?1.5:.55),bow=(r()-.5)*70,w=mix(4.2,9.5,r()**1.6)/fine,dx=cos(a)*long/2,dy=sin(a)*long/2,inside=(v:number)=>clip(v,tall*k+11,tall*(k+1)-11)
   const path=(c:CanvasRenderingContext2D,by:number)=>{c.beginPath();c.moveTo(x-dx,inside(y-dy)+by);c.quadraticCurveTo(x+bow*.3,inside(y+bow)+by,x+dx,inside(y+dy)+by);c.stroke()}
   // The lowest lie in the dark. One in nine is bleached, one in seven brown.
   const lit=mix(.46,1.0,u**.8)*mix(.72,1.12,r()),q=r(),c=q<.11?[205,182,140]:q<.25?[166,118,64]:q<.55?[232,200,136]:[216,174,102]
-  ink.strokeStyle='rgb(74,52,24)';ink.lineWidth=w+4;path(ink,3);ink.strokeStyle=`rgb(${c.map(v=>Math.round(v*lit)).join()})`;ink.lineWidth=w;path(ink,0);if(w>2.6){ink.strokeStyle=`rgba(255,240,200,${(.32*lit).toFixed(2)})`;ink.lineWidth=w*.3;path(ink,-w*.25)}
-  mask.strokeStyle='#fff';mask.lineWidth=w+2;path(mask,.8)
+  ink.strokeStyle='rgb(74,52,24)';ink.lineWidth=w+4/fine;path(ink,3/fine);ink.strokeStyle=`rgb(${c.map(v=>Math.round(v*lit)).join()})`;ink.lineWidth=w;path(ink,0);if(w>2.6/fine){ink.strokeStyle=`rgba(255,240,200,${(.32*lit).toFixed(2)})`;ink.lineWidth=w*.3;path(ink,-w*.25)}
+  mask.strokeStyle='#fff';mask.lineWidth=w+2/fine;path(mask,.8)
  }
  const a=ink.getImageData(0,0,wide,tall*kinds),b=mask.getImageData(0,0,wide,tall*kinds);for(let i=0;i<a.data.length;i+=4)a.data[i+3]=b.data[i]
  const t=new T.DataTexture(new Uint8Array(a.data.buffer),wide,tall*kinds,T.RGBAFormat);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.anisotropy=8;t.needsUpdate=true;return t

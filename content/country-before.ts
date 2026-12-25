@@ -2,7 +2,7 @@
 // fences of five metres on straight lines. Nobody rides them any more, but a
 // ride that was saved then carries their fences, and the vault has to know them.
 import {gate,len,length,type Course,type Gate,type P} from './courses'
-import {after,bent,brush,built,coast,corner,ditch,drop,either,flat,lands,log,loop,on,one,over,pond,round,table,then,track as lay,trailOf,up,type Land,type Site} from './country'
+import {after,bent,brush,built,coast,corner,ditch,drop,either,flat,lands,log,loop,on,one,over,pond,round,table,thenOn as then,track as lay,trailOf,up,type Land,type Site} from './country'
 
 const rand=(seed:number)=>()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296
 function track(l:Land):Course{

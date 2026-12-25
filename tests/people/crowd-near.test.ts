@@ -11,7 +11,9 @@ import {actor,bearing,natures,railActs,seatedActs,standingActs} from '../../web/
 import {near,neighbourhood,share,type Lens} from '../../web/people/crowd-near'
 import {railKit,seatedKit} from '../../web/people/crowd-wardrobe'
 import {others,poseOf,restAt,rests} from '../../web/people/crowd-rest'
-import {carrier,unpack} from '../../web/people/crowd-pack'
+import {carrier,heads,unit,unpack} from '../../web/people/crowd-pack'
+import {slim} from '../../web/people/crowd-figures'
+import {packed} from '../../web/view/packed'
 import {feel} from '../../web/people/crowd-mood'
 import {reservation} from '../../web/seating'
 import {rand} from '../../web/mesh'
@@ -47,11 +49,32 @@ assert(most>.95*near.most);assert.equal(choose(lens([0,6000,0],[1,7000,0],50),ne
 {const t=performance.now();const l=lens([43,2.4,-6],[52,3.6,-8],42);for(let i=0;i<200;i++)choose(l,near.most);const ms=(performance.now()-t)/200;assert(ms<.3,'Choosing takes '+ms.toFixed(2)+' ms');console.log({figures:most,choosing:+ms.toFixed(3),slowest:+slowest.toFixed(2)})}
 // The file.
 const raw=readFileSync('public/crowd/near.bin'),pack=await unpack(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.length) as ArrayBuffer)
-assert(statSync('public/crowd/near.bin').size<8e6);assert.equal(carrier.length,26);carrier.forEach((c,i)=>assert(c<i))
+assert(statSync('public/crowd/near.bin').size<4.5e6)
+// One layer of the three sheets for everybody, in the order of the file.
+assert.equal(pack.people.size,heads);assert.deepEqual([...pack.people.values()].map(p=>p.layer).sort((a,b)=>a-b),Array.from({length:heads},(_,i)=>i))
+for(const [name,size,mb] of [['figures',512,6],['figures-slope',256,8],['figures-far',128,.7]] as const){assert.deepEqual(packed['crowd/'+name]?.slice(0,3),[size,size,heads],name);assert(statSync(`public/crowd/${name}.ktx2`).size<mb*1e6,name)}
+assert.equal(carrier.length,26);carrier.forEach((c,i)=>assert(c<i))
 for(const [kind,n] of [['seated',41],['standing',32],['rail',24]] as const)for(let i=0;i<n;i++){
  const q=pack.people.get(kind+i);assert(q,'No figure for '+kind+' '+i);const {shape:s}=q
  assert(s.full.length/3<4200&&s.lite.length<s.full.length*.75,kind+i+' has '+s.full.length/3+' triangles');for(const k of s.full)assert(k<s.n);for(const k of s.lite)assert(k<s.n);assert(s.poses[0]===0)
  assert(s.far.index.length/3>=300&&s.far.index.length/3<=500&&s.far.n<800,kind+i+' has '+s.far.index.length/3+' triangles far away');for(const k of s.far.index)assert(k<s.far.n);for(let v=0;v<s.far.n;v++)assert(s.far.skin[v*8]<26&&s.far.skin[v*8+3]>=8)
+ // Far away a hand is no lump as large as a face. The rest of the figure stays where it was.
+ {
+  const to=new Int16Array(s.far.position);slim(s.far,s.joints,to,0);let wide=0,was=0,moved=0
+  for(let v=0;v<s.far.n;v++){
+   let b=0;for(let e=1;e<3;e++)if(s.far.skin[v*8+4+e]>s.far.skin[v*8+4+b])b=e
+   const bone=s.far.skin[v*8+b],hand=bone>=12&&bone<=19;if(!hand){for(let e=0;e<3;e++)if(to[v*4+e]!==s.far.position[v*4+e])moved++;continue}
+   const J=(k:number)=>[0,1,2].map(e=>s.joints[k*3+e]*unit),c=J(12+(bone&1)),f=J(16+(bone&1)).map((x,e)=>x-c[e]),l=Math.hypot(...f),off=(q:ArrayLike<number>)=>{const d=[0,1,2].map(e=>q[v*4+e]-c[e]),t=d.reduce((n,x,e)=>n+x*f[e]/l,0);return Math.hypot(...d.map((x,e)=>x-t*f[e]/l))/unit}
+   wide=Math.max(wide,off(to));was=Math.max(was,off(s.far.position))
+  }
+  assert(!moved&&wide<.09&&wide<was*.65,kind+i+': a hand of '+wide.toFixed(3)+' m')
+ }
+ // Whoever laughs lifts the corners of the mouth, and whoever takes fright lets them hang. A mouth that only opens is a snarl.
+ {
+  let up=0,down=0,wide=0
+  for(let v=0;v<s.n;v++){const [x,y,z]=[0,1,2].map(e=>s.position[v*4+e]/unit-s.joints[15+e]);if(x<.04||y>-.012||y<-.05||Math.abs(z)<.018||Math.abs(z)>.034)continue;wide++;up+=s.face[v*8+1]/2;down+=s.face[v*8+5]/2}
+  assert(wide>9&&up/wide>4&&down/wide<-1.5,`${kind+i}: the corners of the mouth go ${(up/wide).toFixed(1)} mm up in joy and ${(down/wide).toFixed(1)} mm in fright`)
+ }
  let tall=0;for(let v=0;v<s.n;v++)tall=Math.max(tall,s.position[v*4+1]/6000-s.floor);assert(tall>1.2&&tall<2.15,kind+i+' is '+tall+' m tall')
 }
 assert.equal(pack.couples.size,8);assert.equal(seatedActs.length,41);assert.equal(standingActs.length,32);assert.equal(railActs.length,24);assert.equal(railKit.length,pairFrom+8);assert.equal(seatedKit.length,41);assert.equal(rests.length,41)
