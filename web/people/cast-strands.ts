@@ -9,15 +9,18 @@ import {starUnit,type Star} from './cast-pack'
 import {aside} from '../view/second'
 
 // under: how much darker the strips are that lie below the hairs. White hair has no dark in it.
+// curl: how far a short hair winds round itself, in metres.
 // reach: from how far beyond the strips the hairs come, in metres. That closes a parting as wide as two fingers.
-type Mane={many:number,root:readonly [number,number,number],tip:readonly [number,number,number],shine:number,wide:number,loose:number,ground:number,under?:number,reach?:number}
+type Mane={many:number,root:readonly [number,number,number],tip:readonly [number,number,number],shine:number,wide:number,loose:number,ground:number,under?:number,reach?:number,curl?:number}
 export const manes:Record<string,Mane>={
  madame:{many:20000,root:[.185,.132,.078],tip:[.365,.280,.180],shine:.75,wide:150,loose:.05,ground:.7},
  president:{many:15000,root:[.330,.322,.306],tip:[.560,.552,.535],shine:.70,wide:135,loose:.09,ground:.14,under:.34},
  steward:{many:16000,root:[.014,.0100,.0074],tip:[.040,.029,.021],shine:.45,wide:165,loose:.05,ground:.85},
  groom:{many:20000,root:[.062,.033,.017],tip:[.150,.086,.047],shine:.80,wide:150,loose:.07,ground:.75},
  hanneke:{many:18000,root:[.330,.318,.292],tip:[.560,.545,.508],shine:.70,wide:145,loose:.07,ground:.66,under:.28,reach:.022},
- tomek:{many:17000,root:[.058,.041,.026],tip:[.128,.092,.058],shine:.75,wide:145,loose:.07,ground:.55}}
+ tomek:{many:17000,root:[.058,.041,.026],tip:[.128,.092,.058],shine:.75,wide:145,loose:.07,ground:.55},
+ // Cropped curls, more grey than black. As bare strips they lay on her forehead like crumbs.
+ philippa:{many:30000,root:[.030,.021,.015],tip:[.235,.226,.214],shine:.35,wide:150,loose:.05,ground:.80,under:.30,reach:.009,curl:.0013}}
 const POINTS=6
 // What the hair of somebody is worked out from.
 export type Head=Pick<Star,'who'|'points'|'position'|'normal'|'uv'|'skin'|'full'>
@@ -28,7 +31,10 @@ export function strips(pack:Head){
  const up=Int32Array.from({length:pack.points},(_,i)=>i),find=(i:number)=>{while(up[i]!==i)i=up[i]=up[up[i]];return i},hair=(i:number)=>pack.skin[i*8+3]===2
  for(let i=0;i<pack.full.length;i+=3)if(hair(pack.full[i])){const a=find(pack.full[i]);up[find(pack.full[i+1])]=a;up[find(pack.full[i+2])]=a}
  const all=new Map<number,number[]>();for(let i=0;i<pack.points;i++)if(hair(i)){const r=find(i),l=all.get(r);if(l)l.push(i);else all.set(r,[i])}
- const out:number[][]=[];for(const l of all.values())if(l.length>=4&&l.length<=10&&l.length%2===0)out.push(l.sort((a,b)=>pack.uv[a*2+1]-pack.uv[b*2+1]||pack.uv[a*2]-pack.uv[b*2]))
+ const out:number[][]=[],curls=!!manes[pack.who]?.curl,down=(a:number,b:number)=>pack.uv[a*2+1]-pack.uv[b*2+1]||pack.uv[a*2]-pack.uv[b*2]
+ for(const l of all.values())if(l.length>=4&&l.length<=10&&l.length%2===0)out.push(l.sort(down))
+  // A cropped curl is one triangle: two corners at the skin and a tip.
+  else if(curls&&l.length===3){l.sort(down);out.push([l[0],l[1],l[2],l[2]])}
  return out
 }
 // How much of the skin at each corner lies under hair, 0 to 127, in the fourth number of its slope. There the scalp has the
@@ -61,10 +67,10 @@ export function grown(pack:Head,own:Mane){
   // The two sides of a strip end up as a point: its hairs come together, as wet combed ones do.
   const long=c.slice(1).reduce((q,v,i)=>q+Math.hypot(v[0]-c[i][0],v[1]-c[i][1],v[2]-c[i][2]),0),count=Math.floor(each+r()),lean=r()-.5,shade=r()
   for(let h=0;h<count;h++){
-   const loose=r()<own.loose,far=r()<.28,side=(r()+r()-1)*(far?4.2:1.7),back=(own.reach??0)*r(),from=back?-back/long:r()<.5?-.20*r():.20*r()*r(),to=(loose?.75:.80)+(loose?.75:.42)*r(),deep=r(),high=(deep-.35)*.0022+(loose?.0016:0),close=.35+.45*r(),wave=.0006+.0011*r()*(loose?2:1),turn=6.3*r()
+   const loose=r()<own.loose,far=r()<.28,side=(r()+r()-1)*(far?4.2:1.7)*(own.curl?1.6:1),back=(own.reach??0)*r(),from=back?-back/long:r()<.5?-.20*r():.20*r()*r(),to=(loose?.75:.80)+(loose?.75:.42)*r(),deep=r(),high=(deep-.35)*.0022+(loose?.0016:0),close=.35+.45*r(),wave=.0006+.0011*r()*(loose?2:1),turn=6.3*r()
    for(let p=0;p<POINTS;p++){
     const t=from+(to-from)*p/(POINTS-1),s=p/(POINTS-1),wide=side*(1-close*s*s)+.35*lean*s,past=Math.max(0,-t)*long,lift=high*Math.min(1,3*s+.10)-past*past/.19+(loose?.0050*s*s*r():0)
-    for(let k=0;k<3;k++)at.push(Math.round(Math.max(-1,Math.min(1,(line(c,t,k)+line(w,Math.max(0,Math.min(1,t)),k)*wide+line(up,Math.max(0,Math.min(1,t)),k)*lift+wave*Math.sin(5*s+turn+2.1*k)*s-mid[k])/scale/32767))*32767))
+    for(let k=0;k<3;k++)at.push(Math.round(Math.max(-1,Math.min(1,(line(c,t,k)+line(w,Math.max(0,Math.min(1,t)),k)*wide+line(up,Math.max(0,Math.min(1,t)),k)*lift+wave*Math.sin(5*s+turn+2.1*k)*s+(own.curl??0)*Math.min(1,2.5*s)*Math.sin(8.4*s+turn+[0,1.57,2.6][k])-mid[k])/scale/32767))*32767))
     // What lies below the others sees less of the sky.
     at.push(Math.round(32767*(loose?1:(.34+.66*deep)*(.62+.38*Math.min(1,2.2*s)))))
    }
