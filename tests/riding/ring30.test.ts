@@ -42,11 +42,11 @@ assert.equal(page.ask(big,state({}),1,presets.guided,true),'leg');assert.equal(n
 // The first fence stands somewhere else than he thinks, so the first one he jumps is the second.
 {
  const course=raised(paris,100),far=course.g.map((g,i)=>i===1?{...g,p:[g.p[0]>0?-18:18,36] as typeof g.p}:g)
- const wrong=(help:number)=>{
-  const c=new Core(wasm,{...course,g:far},{traits:{...neutral,...entitled(100)},fatigue:0,start:3,ground:{grip:1,deep:0},seed:1}),s=c.state,r=new Rider(course,skills.pace,'1');let cost=0
+ const wrong=(help:number,skill=skills.pace)=>{
+  const c=new Core(wasm,{...course,g:far},{traits:{...neutral,...entitled(100)},fatigue:0,start:3,ground:{grip:1,deep:0},seed:1}),s=c.state,r=new Rider(course,skill,'1');let cost=0
   while(!s[29]&&!cost&&s[0]<120*40){const m=r.ride(s);m[6]=help as never;c.step(m,e=>{if(e.type===Happens.WrongWay)cost=s[27]||99})}
   return {cost,status:s[29]}
  }
- const helped=wrong(packAssists(presets.guided,30)),club=wrong(packAssists({...presets.guided,takeOff:false},30)),alone=wrong(packAssists({...presets.guided,takeOff:false,turn:false},30))
+ const helped=wrong(packAssists(presets.guided,30)),club=wrong(packAssists({...presets.guided,takeOff:false},30)),alone=wrong(packAssists(presets.expert,30),skills.near)
  assert.deepEqual(helped,{cost:8,status:0},'With the leg ridden for him a wrong fence ends the round');assert.deepEqual(club,{cost:8,status:0},'With his turns ridden for him a wrong fence ends the round');assert.equal(alone.status,3,'Without help a wrong fence is forgiven')
 }
