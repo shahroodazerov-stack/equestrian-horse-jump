@@ -31,6 +31,8 @@ function poles(list:P[],a:At,b:At){
 // one between itself and the pair: how many metres are free beside it, or above it.
 const broad=1,high=2.2
 export const boards=(c:Course):P[]=>posts(c).filter((_,i)=>i%2===1)
+// A board of the start or the finish that stands closer to the lens than this fills the picture.
+const NEAR=1.25
 export function clears(list:readonly P[],a:At,b:At){
  const x=b[0]-a[0],z=b[2]-a[2],long=x*x+z*z||1;let out=9
  for(const [u,v] of list){const t=max(0,min(1,((u-a[0])*x-(v+a[2])*z)/long)),side=hypot(a[0]+x*t-u,a[2]+z*t+v)-broad;out=min(out,t?max(side,a[1]+(b[1]-a[1])*t-high):side)}
@@ -40,7 +42,7 @@ type Found={at:At,room:number}
 // `see` has to be free. What lies around it, `near`, only makes a place better or worse.
 function best(c:Course,list:[At,number][],see:At[],need=.35,near:At[]=[]):Found{
  const thin=posts(c),solid=boards(c),to=see[see.length>>1];let out:Found={at:list[0][0],room:-9},least=Infinity
- for(const [at,price] of list){if(price>=least)continue;const r=min(room(c,[at[0],-at[2]])-.55,...see.map(q=>min(sight(c,at,q),clears(solid,at,q)))),around=near.length?min(...near.map(q=>sight(c,at,q))):need;const cost=price+30*max(0,need-r)+3*max(0,min(1.5,need-around))+poles(thin,at,to);if(cost<least){least=cost;out={at,room:r}}}
+ for(const [at,price] of list){if(price>=least)continue;const r=min(room(c,[at[0],-at[2]])-.55,...see.map(q=>min(sight(c,at,q),clears(solid,at,q)))),around=near.length?min(...near.map(q=>sight(c,at,q))):need;const cost=price+30*max(0,need-r)+3*max(0,min(1.5,need-around))+poles(thin,at,to)+30*max(0,NEAR-min(...solid.map(([u,v])=>hypot(u-at[0],v+at[2]))));if(cost<least){least=cost;out={at,room:r}}}
  return out
 }
 const inside=(p:At)=>abs(p[0])<42&&abs(p[2])<57.5

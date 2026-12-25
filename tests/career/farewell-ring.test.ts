@@ -25,7 +25,7 @@ test('every ring has a place for the farewell and a free view of it',()=>{
 test('no lens stands in a board of the start or the finish, or has one before the horse',()=>{
  const doha=stops.findIndex(s=>s.city==='Doha'),bad:string[]=[]
  const own=coursesAt(doha).flatMap((o,k)=>{const c=visit(o,doha,0,stops[doha].sand,false,false);return (c.mode===0||c.mode===3)&&!c.land?[{name:`Doha ${k} 1`,c,side:1 as const}]:[]})
- assert.ok(own.length>4)
+ assert.ok(own.length>3) // Doha has four of its own.
  for(const {name,c,side} of [...rings.filter(r=>r.side===1),...own]){
   const q=placeIn(name,c,side),list=boards(c);assert.ok(list.length>=2,name)
   for(const [shot,at] of Object.entries(q.eyes) as [Name,typeof q.eyes.gate][]){

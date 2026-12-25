@@ -12,7 +12,6 @@ import type {Placed} from '../show/honour/when'
 import {beside} from './beside'
 type Switched={defines?:Record<string,unknown>}
 // A part of the guest: what it is made of, and what it is drawn with while he comes or goes.
-type Kept=Map<T.Material,T.Material>
 type Coat={o:T.Mesh,whole:T.Material,faint:T.Material,much:number,under?:T.Mesh,order:number}
 void ready()
 export function ghost(){
@@ -26,17 +25,17 @@ export function ghost(){
   const m=from.clone(),on=(from as Switched).defines;if(on)(m as Switched).defines={...on}
   m.onBeforeCompile=from.onBeforeCompile;m.customProgramCacheKey=from.customProgramCacheKey;m.userData=from.userData;return m
  }
- const faint=(from:T.Material,own:Kept)=>{let m=own.get(from);if(!m){m=copy(from);m.transparent=true;m.depthWrite=false;mix(m,T.SrcAlphaFactor,T.OneMinusSrcAlphaFactor,T.ZeroFactor,T.OneFactor);own.set(from,m)}return m}
- const deep=(from:T.Material,depths:Kept)=>{let m=depths.get(from);if(!m){m=copy(from);m.transparent=true;m.depthWrite=true;m.opacity=.5;mix(m,T.ZeroFactor,T.OneFactor,T.OneFactor,T.ZeroFactor);depths.set(from,m)}return m}
- const beneath=(o:T.Mesh,from:T.Material,depths:Kept)=>{
+ const faint=(from:T.Material,own:Map<T.Material,T.Material>)=>{let m=own.get(from);if(!m){m=copy(from);m.transparent=true;m.depthWrite=false;mix(m,T.SrcAlphaFactor,T.OneMinusSrcAlphaFactor,T.ZeroFactor,T.OneFactor);own.set(from,m)}return m}
+ const deep=(from:T.Material,depths:Map<T.Material,T.Material>)=>{let m=depths.get(from);if(!m){m=copy(from);m.transparent=true;m.depthWrite=true;m.opacity=.5;mix(m,T.ZeroFactor,T.OneFactor,T.OneFactor,T.ZeroFactor);depths.set(from,m)}return m}
+ const beneath=(o:T.Mesh,from:T.Material,depths:Map<T.Material,T.Material>)=>{
   // A clone would write out all that a part keeps for others and read it in again.
   const kept=o.userData;o.userData={};const under=o.clone(false) as T.Mesh;o.userData=kept;under.material=deep(from,depths);under.position.set(0,0,0);under.quaternion.identity();under.scale.set(1,1,1);under.castShadow=false
   if(o.morphTargetInfluences)under.morphTargetInfluences=o.morphTargetInfluences
   under.renderOrder=8;return under
  }
  // How much of the guest is there. All of him wears what everybody wears.
- function wears(much:number,coats:Coat[]){
-  for(const c of coats){
+ function wears(much:number,of=coats){
+  for(const c of of){
    const all=much>=1;c.o.material=all?c.whole:c.faint;c.o.renderOrder=all?c.order:9;if(c.under)c.under.visible=!all
    c.faint.opacity=c.much*much
   }
@@ -60,7 +59,7 @@ export function ghost(){
    // Before the start he has been beside you all along, so he does not come: he is there. His
    // first picture is already drawn the other way, and the card has it ready for the ride.
    seen=player[25]<0&&(!warmed||!dt)?+free:clip(seen+(free?3:-5)*dt);actor.root.visible=seen>.02;if(!actor.root.visible)return
-   wears(warmed++?seen:Math.min(seen,.999),coats)
+   wears(warmed++?seen:Math.min(seen,.999))
    actor.pose(at,s[0]/120,0,Infinity,false,1,turn);return
   }
   // Not on top of you, and never between you and the lens.
@@ -78,7 +77,7 @@ export function ghost(){
  }
  const keyOf=(guest?:Placed)=>guest?guest.name+'/'+guest.horse:''
  function guestIn(sc:T.Scene,model:T.Object3D,course:Course,guest:Placed,taken:string[]=[],light?:T.Data3DTexture){
-  const who=friend(sc,model,course,guest,taken,light),own:Kept=new Map(),depths:Kept=new Map(),coats:Coat[]=[],{root}=who.actor
+  const who=friend(sc,model,course,guest,taken,light),{root}=who.actor,own=new Map<T.Material,T.Material>(),depths=new Map<T.Material,T.Material>(),coats:Coat[]=[]
   // What he fades with is his own, because yours must not.
   const parts:T.Mesh[]=[];root.traverse(o=>{if(o instanceof T.Mesh&&!Array.isArray(o.material))parts.push(o)})
   for(const o of parts){
@@ -120,7 +119,8 @@ export function ghost(){
  let left:T.Material[]=[]
  // `clear` where the ring stays and only the pair goes. Otherwise the ring has taken all of
  // it down already.
- function leave({who,own,depths,coats}:{who:Friend,own:Kept,depths:Kept,coats:Coat[]}){
+ type Made=Pick<ReturnType<typeof guestIn>,'who'|'own'|'depths'|'coats'>
+ function leave({who,own,depths,coats}:Made){
   wears(1,coats);for(const c of coats)c.under?.removeFromParent()
   who.drop(m=>left.push(m));left.push(...own.values(),...depths.values())
  }
@@ -128,7 +128,7 @@ export function ghost(){
   if(clear&&who)leave({who,own,depths,coats})
   else if(clear)comparison?.root.removeFromParent()
   if(!who||!clear)for(const m of [...own.values(),...depths.values()])m.dispose()
-  if(!clear){for(const m of [...left,...next?.own.values()??[],...next?.depths.values()??[]])m.dispose();left=[];next=undefined}
+  if(!clear){for(const m of [...left,...next?[...next.own.values(),...next.depths.values()]:[]])m.dispose();left=[];next=undefined}
   own=new Map();depths=new Map();coats=[];comparison=who=undefined;name='';seen=then=warmed=0;abreast=beside()
  }
  return {show,prepare,ahead,get root(){return comparison?.root},hide(){if(comparison)comparison.root.visible=false;seen=0},gone}
