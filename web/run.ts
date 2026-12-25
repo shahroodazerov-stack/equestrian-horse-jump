@@ -1,6 +1,7 @@
 import {Rails} from './rail-motion'
 import {Ground as Footing} from './physics/ground'
 import {Water} from './physics/water'
+import {Brush} from './physics/brush'
 import {belongs} from './nature/run-of'
 import {newPlant,plantStep,plantAt,type Plant} from './plant'
 import {aim,newSight,trackSight,type Sight} from './sight'
@@ -64,7 +65,7 @@ export class Run{
   const mount=ride?ride.mount:day.mount??neutral,ground=ride?ride.ground:day.ground??{grip:1,deep:0,seed:hash(course)&0xffff},things=ride?ride.things:day.things
   const tack=this.version<ownBody?undefined:ride?ride.tack:{...plainTack,...day.tack},built=this.version<ownBody?undefined:ride?.built??day.built??builtOf(course),floor=this.version<solidGround?undefined:ride?.floor??day.floor??floorsOf(course)
   this.rails=new Rails(course,this.version>=ownBody&&course.mode!==1,built,floor)
-  this.ground=new Footing(course,ground);this.water=new Water(course);belongs(this.rails,this)
+  this.ground=new Footing(course,ground);this.water=new Water(course);this.brush=new Brush(course);belongs(this.rails,this)
   this.sim=this.version<coreVersion?new Sim(wasm,course,horse,start,fatigue,this.version):new Core(wasm,course,{traits:mount,ground,seed:ground?.seed,fatigue,start,things,tack,built,floor})
   if(course.mode===1)this.judge=new Judge(course.id,ride?ride.choreography??1:judgingOf(this.version))
   if(this.version>=coreVersion&&(this.sim as Core).version!==this.version)throw Error('The module is another riding')
@@ -86,6 +87,8 @@ export class Run{
  readonly ground:Footing
  // The water around the horse, see physics/water.ts.
  readonly water:Water
+ // What went through the green of a brush fence.
+ readonly brush:Brush
  private plant=newPlant()
  shoesAt(s=this.s){return plantAt(this.plant,clip(this.s[0]-s[0]))}
  private demand=0
@@ -266,7 +269,7 @@ export class Run{
    onEvent?.(e)
   })
   // The poles and the ground answer to where the feet are now.
-  this.rails.step(s);this.ground.step(s);this.water.step(s)
+  this.rails.step(s);this.ground.step(s);this.water.step(s);this.brush.step(s)
   plantStep(this.plant,mask,s[15],s[3]-heading)
   this.advance=(s[1]-x)*Math.sin(s[3])+(s[2]-v)*Math.cos(s[3])
   this.travel+=this.advance
