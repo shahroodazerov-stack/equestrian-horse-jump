@@ -53,8 +53,9 @@ function settled(p:Pose,u:number):Pose{
  const by=-.078*sin(PI*clip(u))**2,all=[p.trunk,p.hips,...p.limbs.flat(),...p.soles];for(const m of all)m.elements[13]+=by;for(const v of p.points.flat())v.y+=by
  return p
 }
-// Legs in the air: bent at every joint, the hocks open, each at its own height.
-const air:[number,number,number,number][]=[[-.62,.62,-.20,1.15],[.70,.72,-.17,1.30],[-.52,.58,.20,1.05],[.80,.68,.17,1.20]]
+// Legs in the air. The forearm points up and a little ahead, the knee is the highest place of it and the
+// cannon hangs back from there. Hind the hock is half open and the thigh falls outwards. No two are alike.
+const air:[number,number,number,number][]=[[-.78,.36,-.29,.80],[.37,.41,-.20,1.62],[-.66,.24,.31,.70],[.29,.30,.21,1.80]]
 // What the neck does then, stretched out on the ground. Pitch, tilt and nod.
 export const onBack=[-.90,0,.50]
 // neck is all that the neck does by itself where own is 1, and lies on top of the rest where it is 0.
@@ -72,8 +73,10 @@ export function rolls(t:number):Rolls{
  if(t<roll.side){const r=kneels(t);body=lie(r);phase='kneels';press=1-max(r.front,r.rear)}
  else if(t<stands){
   const feet=(i:number):[number,number,number,number]=>{
-   const [x,y,z]=flat.feet[i],a=air[i],fore=i%2===1,kick=sin(2*PI*n+[.4,2.3,3.5,5.4][i])*u,beat=max(0,kick)**2,tuck=4*up*(1-up)*(1-off)+.6*swing
-   return [mix(x,a[0]+(fore?.06:-.13)*beat,u)+(fore?.10:-.10)*tuck,mix(y,a[1]-(fore?.07*kick:.20*beat),u)+.10*swing,mix(z,a[2],u),mix(flat.loose[i],a[3]+.32*kick,u)]}
+   // Behind he kicks out to the full length of the leg. In front he paddles, half folded. Between the
+   // kicks they hang loose, so they come after him when he turns to the other side.
+   const [x,y,z]=flat.feet[i],a=air[i],fore=i%2===1,late=[.4,2.3,3.5,5.4][i],kick=sin(2*PI*n+late)*u*on,beat=max(0,kick)**2,flop=.10*wave(1.9+.25*i)*u,tuck=4*up*(1-up)*(1-off)+.6*swing
+   return [mix(x,a[0]+(fore?.17*beat+.05*n4(late)*u:-.10*beat),u)+(fore?.10:-.10)*tuck,mix(y,a[1]-(fore?.13:.26)*beat+.05*max(0,-kick),u)+.10*swing,mix(z,a[2],u)+flop,mix(flat.loose[i],a[3]-(fore?.42:.30)*beat+.24*n4(late+1)*u,u)]}
   const {pitch,high}=rests(turn,twist),side=laid(turn,high,flat.behind+.27*(turn-flat.roll),feet,.13*rub+.04*wave(1.6),pitch,twist),w=soft((t-sits-.05)/.90)
   body=clear(falls<1?settled(wakes(lie(down),side,falls),falls):w>0?settled(wakes(side,lie(down),w),w):side)
   phase=t>=sits?'lies':u>.5?'over':'side'
@@ -93,7 +96,7 @@ export function rolls(t:number):Rolls{
 export const shaking={long:2.0,beat:4.1}
 export function shakes(u:number){
  const part=(from:number,to:number)=>ease((u-from)/.28)*(1-ease((u-to+.45)/.45)),wave=(late:number)=>sin(2*PI*shaking.beat*u-late),head=part(0,1.35),trunk=part(.22,1.70),rear=part(.45,shaking.long)
- return {bend:[-.10*head,.16*head*wave(.7),.42*head*wave(0),.10*head,0] as Neck,sway:[0,-.018*trunk,.010*trunk*wave(1.0),.062*trunk*wave(1.2),0,.016*rear*wave(2.2)] as [number,number,number,number,number,number],wag:[.75*rear*wave(2.8),.12*rear] as [number,number],pin:.45*head,shut:.75*head,level:-.12-.30*head,over:rear}
+ return {bend:[-.10*head,.16*head*wave(.7),.52*head*wave(0),.10*head,0] as Neck,sway:[0,-.018*trunk,.010*trunk*wave(1.0),.080*trunk*wave(1.2),0,.016*rear*wave(2.2)] as [number,number,number,number,number,number],wag:[.75*rear*wave(2.8),.12*rear] as [number,number],pin:.45*head,shut:.75*head,level:-.12-.30*head,over:rear}
 }
 // --- Lying down to rest -------------------------------------------------------------------
 // He goes down as he does for a roll and stays on his breastbone. If he feels at home he lets himself go on

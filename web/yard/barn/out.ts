@@ -2,6 +2,7 @@
 // to know about it stands here first, so that the page and the field can be
 // built at the same time.
 import * as T from 'three'
+import {thinner} from '../homecoming/coarse'
 import {V,clip,mix,rand,withDetail} from '../../mesh'
 import {subject} from '../../broadcast'
 import {thrifty} from '../../lite'
@@ -42,6 +43,7 @@ export const out:OutOf=async(r,models,_idle,quality,wish)=>{
  // glow. Of the two ways to do that, take the one with the open land in it.
  const away=.72,view=abs(wrap(sunAt+away-open))<abs(wrap(sunAt-away-open))?sunAt+away:sunAt-away,ahead=V(cos(view),0,sin(view)),across=V(-ahead.z,0,ahead.x)
  const herd:Sheep[]=[],palm=still?undefined:await loadThings().then(()=>openHand(world)),box={x0:field.x0,x1:field.x1,z0:field.z0,z1:field.z1}
+ const at_=V()
  const pan=(at:T.Vector3)=>{const d=at.clone().sub(camera.position);return {far:d.length(),side:clip(d.normalize().dot(V(1,0,0).applyQuaternion(camera.quaternion))*.9,-1,1)}}
  const hears=(k:'hoof'|'blow'|'tear'|'nicker',loud:number,at:T.Vector3)=>{if(!wish.hears)return;const {far,side}=pan(at),l=loud/(1+(far/(k==='tear'?2.6:7))**2);if(l>.012)wish.hears(k,l,side)}
  // Earth in summer is brown, and against the sun it is gold. After rain nothing flies.
@@ -67,7 +69,8 @@ export const out:OutOf=async(r,models,_idle,quality,wish)=>{
   const h=withDetail(light,()=>loose(light&&models.light?models.light:models.full,{look,who:g.who,low:light,build:g.build,body:g.body}));
   if(foal){Object.assign(h.material,{specularIntensity:.28,anisotropy:.12,roughness:.60})}
   if(o.wet>.3)h.film.water.set(.55*o.wet,0)
-  thrifty(h.root);subject(h.root);world.add(h.root)
+  // Whoever stands seven metres off through this lens needs only every third triangle.
+  thrifty(h.root,()=>at_.setFromMatrixPosition(h.root.matrixWorld).distanceTo(camera.position)*2.4/camera.projectionMatrix.elements[5]>7);thinner(h.root,far=>mix(1,.40,clip((far-3.2)/4)));subject(h.root);world.add(h.root)
   const at=free?{x:field.gate-.6,z:field.z1-3.4,heading:PI/2+.12}:spots.get(g.id)!;herd.push(animal(g,h,{...at,doing:free?'free':foal?'graze':'graze'},around))
  }
  let at=herd.find(a=>a.g.id===(wish.free??first))??herd[0],cut=true,came=9,asked=-1,answer=false,shine=1      // a face against the light is dark until the eye is used to it
