@@ -41,7 +41,9 @@ export type Style=Manner&{
  glad:number    // and how he carries his tail when it went well: .3 lets it swing low, 1.2 over his back
  top?:Readonly<Partial<Top>> // what he does over the highest point of a jump and nobody else does (jump-form.ts)
 }
-export const plain:Readonly<Style>=Object.freeze({...steady,knee:0,hock:0,reach:0,neck:0,poll:0,nod:1,back:1,ears:0,rein:0,tail:0,tilt:0,under:0,step:0,bounce:1,roll:1,rock:1,croup:1,crook:0,jig:0,look:.2,fret:.15,pins:0,toss:0,rush:0,sulk:0,lash:.35,mild:.8,glad:.6})
+export const plain:Readonly<Style>=Object.freeze({...steady,knee:0,hock:0,reach:0,neck:0,poll:0,nod:1,back:1,ears:0,rein:0,tail:0,tilt:0,under:0,step:0,bounce:1,roll:1,rock:1,croup:1,crook:0,jig:0,look:.2,fret:.15,pins:0,toss:0,rush:0,sulk:0,lash:.35,mild:.8,glad:.6,
+ // Over the fence the bow that every book draws: neck and nose go down to the rail and the loin comes up behind the saddle.
+ top:Object.freeze({stretch:.42,basket:.60,tucks:.35})})
 const of=(s:Partial<Style>):Readonly<Style>=>Object.freeze({...plain,...s})
 
 // The six everybody knows, in the order of mounts. The differences are as large as those between
@@ -91,7 +93,7 @@ export function styleOf(m:Mount,seed:number):Style{
   // Only a careful horse with little schooling throws the quarters to one side.
   twist:side*clip((r()-.60)/.40)*clip(.6+.5*at('care')-.6*at('technique')),
   fling:within(1+dice(.25)+.30*at('scope')+.10*at('care'),.6,1.45),
-  ...going(m,seed),...taking(m,seed)
+  ...going(m,seed),...taking(m,seed),top:above(m,seed)
  }
 }
 // One of the five ways to take it is his, a second shows a little. A hot one throws his head or runs,
@@ -102,6 +104,18 @@ function taking(m:Mount,seed:number){
  const keys=Object.keys(odds) as (keyof typeof odds)[],pick=(not?:string)=>{let x=r()*keys.reduce((a,k)=>a+(k===not?0:odds[k]),0);for(const k of keys)if(k!==not&&(x-=odds[k])<=0)return k;return keys.find(k=>k!==not)!}
  const first=pick(),second=pick(first),out={pins:0,toss:0,rush:0,sulk:0,lash:0,mild:clip(.25+.55*at('rideability')+.25*at('trust')-.20*hot+.35*(r()-.5)),glad:Math.min(1.2,Math.max(.25,.65+.35*hot+.2*at('trust')+.4*(r()-.5)))}
  out[first]=1;out[second]=.15+.2*r();return out
+}
+// And what he does over the highest point: more or less of the bow of the textbook, and one habit in front and one behind. Who is careful holds
+// his forelegs up longer, who is not lets a knee hang, and a hot one comes over with his head up.
+function above(m:Mount,seed:number):Partial<Top>{
+ const r=seeded(seed,0x3a91),dice=(by:number)=>(r()+r()-1)*by,at=(k:keyof Mount)=>(m[k]-50)/50,within=(x:number,a:number,b:number)=>Math.min(b,Math.max(a,x))
+ const out:Partial<Top>={
+  stretch:within(.25+dice(.45)+.15*at('technique')-.35*at('temper'),-.45,.75),
+  basket:within(.40+dice(.45)+.35*at('technique')+.15*at('suppleness'),0,.9),
+  flex:Math.max(0,.10*at('rideability')+dice(.18))}
+ out[(['heels','trails','tucks'] as const)[Math.floor(r()*3)]]=.3+.7*r()
+ const care=.5+dice(.6)+.4*at('care')+.2*at('technique');if(care>.65)out.holds=clip(1.6*(care-.65)+.3);else if(care<.25)out.hangs=clip(1.6*(.25-care)+.3);else out.throws=r()
+ if(r()<.4)out.kicks=r();return out
 }
 // The rest of it has dice of its own, so that what a horse of an older save did stays.
 function going(m:Mount,seed:number){

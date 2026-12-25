@@ -80,7 +80,7 @@ function lands(m:Mood,fall:number,landed:number){
 // Up onto a bank it is the other way round: with the forehand up there he folds in the middle, sits down and pulls both hind legs over the
 // edge under him. His neck helps, down and out. how: 0 to 1, how much of that there is just now. He was a board on the steps before.
 function climbs(m:Mood,rise:number,how:number){
- const w=rise*how;m.tuck+=.30*w;m.arch+=.034*w;m.chest-=.075*w;m.up-=.13*w;m.pitch-=.22*w;m.neck-=.26*w;m.head+=.14*w
+ const w=rise*how;m.tuck+=.30*w;m.arch+=.034*w;m.chest-=.075*w;m.up-=.13*w;m.pitch-=.22*w;m.neck-=.46*w;m.head+=.26*w
 }
 // How long after the first forefoot is up there: at its most as the hind feet come under him.
 const pulls=(landed:number)=>(.75+.25*smooth(landed/.10))*(1-ramp(landed,.22,.50))
