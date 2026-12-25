@@ -19,9 +19,12 @@ import {onVenue} from '../venue/parts'
 import {elsewhere,feels,type Star} from './cast'
 import {packOf} from './cast-body'
 import {Cold,Hurt,Joy,Warm,Worry,talks} from './cast-say'
+import {openAt} from '../light/nooks'
 import {atWork} from './crowd-jobs'
 import {clip,ease,mix,near,path,rig,steps,strides,swell,toward,tread,type Doing,type Hold,type Path,type Person,type Place,type Rig,type Steps,type Turn} from './cast-rig'
 
+// How much of the light the roof of the lane keeps from somebody who stands there.
+const roofed=(x:number,z:number)=>.6*ease((abs(z)-60)/6)*(1-ease((openAt(x,2,z)-.03)/.89))
 const {PI,sin,cos,max,min,hypot,abs}=Math,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 const people:Record<'tomek'|'hanneke',Person>={
  tomek:{who:'tomek',ball:.142,wide:.085,apart:.115,beat:.43,slack:.012},
@@ -84,7 +87,7 @@ export function team(world:T.Object3D,course:Course,low:boolean){
  const gate=entryOf(course),lane:Place={x:gate,z:60,turn:PI/2},whole:Place={x:0,z:0,turn:0},figures=new Map<Star,{me:Rig,shade:ReturnType<typeof tread>}>()
  const get=(who:'tomek'|'hanneke')=>{let f=figures.get(who);if(!f){f={me:rig(world,people[who],low),shade:tread(world)};figures.set(who,f)}return f}
  const rest=()=>{for(const [who,f] of figures){f.me.show(false);f.shade.show(false);elsewhere.delete(who)}if(cloth)cloth.mesh.visible=false}
- const draw=(who:'tomek'|'hanneke',t:number,d:Doing,place:Place,eye:T.Vector3|undefined,shade=1)=>{const {me,shade:s}=get(who),p=d.path(t);me.pose(t,d,place,eye?hypot(eye.x-place.x-cos(place.turn)*p.x-sin(place.turn)*p.z,eye.z-place.z+sin(place.turn)*p.x-cos(place.turn)*p.z):4,shade);me.show(true);s.show(true);s.set(me.feet,place,people[who].ball);elsewhere.add(who);return me}
+ const draw=(who:'tomek'|'hanneke',t:number,d:Doing,place:Place,eye:T.Vector3|undefined,shade=1)=>{const {me,shade:s}=get(who),p=d.path(t);me.pose(t,d,place,eye?hypot(eye.x-place.x-cos(place.turn)*p.x-sin(place.turn)*p.z,eye.z-place.z+sin(place.turn)*p.x-cos(place.turn)*p.z):4,shade,roofed(place.x+cos(place.turn)*p.x+sin(place.turn)*p.z,place.z-sin(place.turn)*p.x+cos(place.turn)*p.z));me.show(true);s.show(true);s.set(me.feet,place,people[who].ball);elsewhere.add(who);return me}
  let cloth:ReturnType<typeof rugOver>|undefined,polls:T.Object3D[]|undefined
  const M=new T.Matrix4(),W=new T.Matrix4()
  // A place on the resting head of the horse nearest to (x, z), as it is now, in the frame of `place`.

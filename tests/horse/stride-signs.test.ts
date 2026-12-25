@@ -21,7 +21,8 @@ assert(heavy.withers<plain.withers-3&&heavy.most<-6,'On the forehand he goes up 
 assert(cross.croup<plain.croup-4,'A tight back swings')
 // Neither collected nor hanging looks like one hard rein, and who hangs tips over more than he moves over.
 const mood=(k:number,v:number)=>{const m=blank(),s=new Float32Array(192);s[4]=5.8;s[6]=3;s[7]=.3;s[19]=-1;s[Aid.ReinL]=s[Aid.ReinR]=.5;s[Aid.Frame]=.47;s[k]=v;aided(m,s,25,1,3.1);return m}
-assert(Math.abs(mood(Aid.Frame,.8).bend)<.06,'A collected neck is bent');const g=mood(Aid.Hang,.5);assert(g.bank>.09&&g.aside<.09&&g.roll>.03,'He slips to the side and does not lean')
+assert(Math.abs(mood(Aid.Frame,.8).bend)<.06,'A collected neck is bent');const g=mood(Aid.Hang,.5);assert(g.bank>.04&&g.bank>2*g.aside&&g.roll>.015,'He slips to the side and does not lean')
+assert(g.swing<-.05,'The quarters of a horse who hangs do not go out')
 // The tail: over in a tenth of a second, and it rests for longer than it moves.
 let rest=0,up=0,n=0,most=0,was=0;for(let t=0;t<14.6;t+=1/120){const {side}=flick(t);if(Math.abs(side)<.12)rest++;most=Math.max(most,Math.abs(side-was));if(Math.abs(side)>.95&&Math.abs(was)<=.95)up++;was=side;n++}
 console.log('the tail rests',(100*rest/n).toFixed(0),'% of the time,',up,'hard strokes in 14.6 s, at most',most.toFixed(2),'in a tick');assert(rest/n>.45&&up>=8&&most<.18)

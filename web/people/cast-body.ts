@@ -169,6 +169,8 @@ ${crowdLight}
    if(!(kind_>.5&&kind_<2.5))RE_Direct(directLight,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);`))
    .replace('#include <aomap_fragment>',`#include <aomap_fragment>
   ${crowdLit}
+  // Under the roof of a lane the light of the ring is far away, for them as for the pair (light/bounce.ts).
+  {float left_=1.-SLOT(54).x;reflectedLight.directDiffuse*=left_;reflectedLight.indirectDiffuse*=left_;reflectedLight.directSpecular*=left_;reflectedLight.indirectSpecular*=left_;}
   #if NUM_DIR_LIGHTS>0
   // At the gate no shadow map follows the sun. A head and a chest still stand in their own
   // way: without this the light comes through the neck and shines on lips and lids.
@@ -195,7 +197,7 @@ ${crowdLight}
  mesh.onBeforeRender=()=>range(near);mesh.onBeforeShadow=()=>range(false)
  g.addEventListener('dispose',()=>{gives(uniforms.colour_.value);gives(uniforms.slope_.value);depth.dispose()})
  const seen=uniforms.watch_.value as T.Vector4
- return {who,mesh,cost,face:uniforms.face_.value as Float32Array,
+ return {who,mesh,cost,live,face:uniforms.face_.value as Float32Array,
   // What the eyes are on, in the world. Nothing holds them at `heed` 0.
   watch(x:number,y:number,z:number,heed:number){seen.set(x,y,z,heed)},
   // In which row the pose lies, and how far away the person is for this lens.

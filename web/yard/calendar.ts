@@ -17,6 +17,7 @@ import {barred,passShelf,settleUp} from './shelf'
 import {ill} from './health'
 import {aheadOf,cared,eveOf,evenings,findOf,sensible} from './evening'
 import {energyOf} from './effect'
+import {thisWeek,without} from './happens'
 import {noted} from './monday'
 
 // The week after this one. Between two seasons lie five weeks without a page.
@@ -72,13 +73,16 @@ export function caughtUp(l:Life,grade:number,at:Moment):Life{
  const gap=levelOf(grade)-jumpOf(l.skill);if(gap<=1)return l
  const top=within(l,at),by=Math.min(1.1,gap*.14);return {...l,skill:l.skill.map((v,i)=>i===0||i===2||i===4?Math.round(Math.max(v,Math.min(top[i],v+by))*100)/100:v) as Life['skill']}
 }
-export function afterWeek(y:State,season:number,away:readonly number[]):void{
+// `lived` is false for weeks that were skipped on the way to the very first class: what they
+// had in them has not been and is still to come.
+export function afterWeek(y:State,season:number,away:readonly number[],lived=true):void{
  settle(y,season);const at=moment(season,y.week),next=nextWeek(season,y.week)
+ const happens=away.length||!lived?undefined:thisWeek({season,state:y} as unknown as Career)
  for(const h of y.horses){
   const was=lifeOf(y,h,at),s=showed(y,h),gone=away.includes(h.id),l0:Life=s?.won.length?structuredClone(was):was
   for(const [city,tall] of s?.won??[])write(l0,at,'won',city,tall)
   // A horse that went along and never came out of the lorry has had a walk.
-  const l=pass(caughtUp(l0,h.grade,at),{away:gone,rounds:gone?s?.rounds??3:0,tall:s?.tall||1,plan:h.plan,vet:y.works.care??0,quiet:({infoal:1,foal:2,'':0} as const)[barred(y,h.id,at)]},at)
+  const l=pass(caughtUp(l0,h.grade,at),{away:gone,rounds:gone?s?.rounds??3:0,tall:s?.tall||1,plan:h.plan,vet:y.works.care??0,quiet:({infoal:1,foal:2,'':0} as const)[barred(y,h.id,at)]},at);if(happens&&!happens.done&&happens.id===h.id)without(l,happens.kind,at)
   keep(y,h,l,next);readied(y,h,l);h.fresh=Math.min(h.fresh,freshest(l))
   // What Monday will offer is noted as soon as the show is over.
   if(s?.rounds&&y.visit&&y.week<closing){const then={season,state:{...y,past:y.visit,week:y.week+1}} as unknown as Career;delete then.state!.visit;noted(then,h)}

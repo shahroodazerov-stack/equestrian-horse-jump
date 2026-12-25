@@ -98,6 +98,7 @@ The builders live in [tools/assets](../tools/assets). Each file starts with the 
 | `trees/olive2`, `trees/olive3`, `trees/cypress2`, `trees/cypress3`, `trees/stone2`, `trees/stone3`, `trees/giant2` to `giant7` (`giant5` an embaúba, `giant6` a quaresmeira, `giant7` an ipê), `trees/palm3`, also in `near/` | `tools/assets/plants/grow.py`: the Alban hills and the Atlantic forest. Leaves, needles, lianas, bromeliads and the barks of olive and palm are drawn there. The bark of the umbrella pine is the scan of `pine1` |
 | `flora/south.webp`, `flora/south.glb` | `tools/assets/plants/south.py`: lavender, poppies, cornflowers, Monstera, heliconia, taro and ferns, all drawn there |
 | `flora/park.webp`, `flora/park.glb` | `tools/assets/plants/park.py`: fallen leaves, bracken, dock, nettle, thistle and rush |
+| `props/` | `tools/assets/props/fetch.py` brings the scanned models of Poly Haven (all CC0, their authors stand in `tools/credits/nature.mjs`), `tools/assets/props/build.py` builds cloth, parasol, rug and crates in Blender, cuts everything down and packs it on two sheets. `web/nature/props.ts` draws it |
 | `land/` | `tools/assets/terrain` |
 | `sky/` | `tools/assets/skies.py`, `tools/assets/places/skies.py` |
 | `places/` | `tools/assets/places/survey.py` |

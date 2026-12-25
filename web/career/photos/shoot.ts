@@ -5,20 +5,24 @@
 // sees the canvas (see desk.ts), and the tool of the pictures runs the same code.
 import {Mesh,PerspectiveCamera,Vector3,type Object3D} from 'three'
 import type {gameView} from '../../scene'
+import {Happens as H} from '../../../content/ride-events'
 import {empty} from '../../sim'
 import {Run} from '../../run'
 import type {Ride} from '../../vault'
 import type {At} from '../../show/replay/stock'
 import type {Shot} from './moments'
-import {frame,placeFor,rails,widened,type Horse,type Place,type Style} from './places'
+import {RideOut} from '../../show/way-out'
+import {frame,placeApart,placeFor,rails,widened,type Horse,type Place,type Style} from './places'
 type View=Awaited<ReturnType<typeof gameView>>
 // Large enough to fill a page of the album (web/career/album) from edge to edge.
 export const size={w:1440,h:960}
 // A print may weigh this much, in bytes. Eighty of them are fifteen megabytes.
 export const heaviest=190e3
 export type Taken={shot:Shot,place:Place,blob:Blob,fov:number}
-// The opening of a long lens for sport, 85 millimetres across: what is behind him goes soft.
-const pupil=.085
+// The lens that a print of this angle would need, in metres, on a full frame 24 mm high, and
+// how wide it opens: a zoom at f/2.8, from 250 mm on f/4. The stand goes soft and can be read.
+export const longOf=(fov:number)=>.012/Math.tan(fov*Math.PI/360)
+export const pupilOf=(fov:number)=>longOf(fov)/(longOf(fov)<.25?2.8:4)
 // Pictures that are gathered into one, each a part of a pixel beside the last.
 export const gather=9
 const eyesOf=(view:View)=>{
@@ -31,12 +35,16 @@ export const horseOf=(s:Float32Array):Horse=>({x:s[1],y:s[33],z:-s[2],up:s[17],y
 // there with the forehand up. Everywhere else the tick is the fact.
 const about=240,arc=12
 const forehand=(s:Float32Array)=>s[53]+s[61]
-// A rail that was called down still lies in its cups for a moment, and a print of it there
-// shows nothing. He waits until it hangs this far below them, and no longer than this. But
-// the horse has to be in the air still: a rail that rolls out late is shown under the hind
-// feet that hit it, and not behind a horse that canters away.
-const sunk=.12,patience=60,landing=.24
+// After the blow the pole rocks in its cups, and a print of it there shows nothing. He waits
+// until it hangs this far below them: then the horse is still over the fence, or lands with
+// the pole coming down behind it. No longer than this after the ride has called it down.
+const sunk=.32,patience=46
 export function dropped(run:Run,i:number):number{return run.rails.poles(i).reduce((n,p,k)=>Math.max(n,p.y-(run.rails.at(i,k,run.s[0])?.y??p.y)),0)}
+// Whether he has waited long enough. `since` is the tick of the blow.
+export const sinks=(run:Run,i:number,since:number)=>dropped(run,i)>=sunk||run.s[0]>=patience+(run.rec.events.find(e=>e.type===H.Rail&&e.index===i&&e.tick>=since)?.tick??since)
+// A horse that has cantered home fast takes longer to come back to a walk. `at` and `end` in
+// seconds after the finish.
+export const goes=(run:Run,at:number,end:number)=>at<end||run.s[4]>1.8&&at<end+6
 // One step is one `next()`. It returns early with nothing where no place has a free view.
 export function* develop(view:View,wasm:WebAssembly.Module,ride:Ride,shot:Shot,o:{turn:number,sun?:[number,number],not?:readonly Style[],budget?:number,now?:()=>number,gather?:number}):Generator<undefined,{place:Place,fov:number,cut:[number,number,number,number]}|undefined>{
  const now=o.now??(()=>performance.now()),make=()=>new Run(wasm,ride.c,ride.horse,ride.help,ride.fatigue,ride.start,ride)
@@ -49,27 +57,45 @@ export function* develop(view:View,wasm:WebAssembly.Module,ride:Ride,shot:Shot,o
   for(const [i,[t,,n]] of way.entries())if(bends[i]>=.7*most&&n>up){up=n;tick=t}
   run=make();yield
  }
- yield* until(tick)
- if(shot.kind==='rail'){for(let k=0;k<patience&&!run.finished&&run.s[17]>landing&&dropped(run,shot.gate)<sunk;k++)run.step(empty(),e=>{if(e.type===1)view.land.step(e.u,e.v,run.s[3],e.tick,e.limb,e.value,e.impression)});yield}
- const s=run.s,h=horseOf(s),place=placeFor(ride.c,h,shot.kind,shot.gate,o.turn,o.sun,o.not,view.scene?.userData.onGrass)
- if(place.room<-.35)return
+ yield* until(shot.kind==='walk'||shot.kind==='fall'?Math.min(tick,ride.ticks):tick)
+ // What comes after the clock has stopped is not in the ride. The pair goes on as it does
+ // for whoever watches it, see web/show/way-out.ts, and a horse without a rider by itself.
+ const press=(e:Parameters<Parameters<Run['step']>[1]&object>[0])=>{if(e.type===1)view.land.step(e.u,e.v,run.s[3],e.tick,e.limb,e.value,e.impression)}
+ if(shot.kind==='walk'){
+  const out=new RideOut(run,ride.c),end=(shot.tick-ride.ticks)/120
+  for(let from=now();goes(run,out.at,end);){out.tick(press);if(now()-from>(o.budget??6)){yield;from=now()}}
+ }
+ if(shot.kind==='fall'&&run.s[0]<tick){
+  run.rec={...run.rec,steps:[],marks:[],events:run.rec.events.slice(),result:{...run.rec.result}};run.replaying=false
+  for(let from=now(),k=0;run.s[0]<tick&&k<900;k++){run.s[29]=0;const c=empty();c[6]=run.rec.help;run.step(c,press);if(now()-from>(o.budget??6)){yield;from=now()}}
+  run.s[29]=1
+ }
+ if(shot.kind==='rail'){while(!run.finished&&!sinks(run,shot.gate,shot.tick))run.step(empty(),e=>{if(e.type===1)view.land.step(e.u,e.v,run.s[3],e.tick,e.limb,e.value,e.impression)});yield}
  // The pair stands as it will be drawn, so what has to be in the frame is measured on it.
- const a=view.actor,since=run.sinceTouchdown()
- a.pose(s,s[0]/120,0,since,false,run.prepared,run.leanAt(),run.lookAt(),run.rec.version,run.shoesAt());a.root.updateMatrixWorld(true)
+ const s=run.s,h=horseOf(s),a=view.actor,since=run.sinceTouchdown(),folk=view.scene?.userData.onGrass
+ // The horse and the rider ask the game which ride it is that they are in, for their faces, for a
+ // jolt, for a fall and for the pat on the neck. It does not know this one, so they are told.
+ const mind=a.way as {ride?:unknown,fallen?:{at:Vector3}},told=<R>(what:()=>R):R=>{const was=mind.ride;mind.ride=run.rec;try{return what()}finally{mind.ride=was}}
+ // They hear of it only when the whole picture is drawn.
+ if(shot.kind==='fall'||shot.kind==='walk'){told(()=>view.draw(s,1/120,s[0]/120,3,false,6.1,47,0,0,since,false,false,run.prepared,run.leanAt(),run.lookAt(),run.rec.version,run.travelAt(),run.shoesAt(),run.rails));yield}
+ told(()=>a.pose(s,s[0]/120,0,since,false,run.prepared,run.leanAt(),run.lookAt(),run.rec.version,run.shoesAt()));a.root.updateMatrixWorld(true)
+ const down=shot.kind==='fall'?mind.fallen?.at:undefined,man:At|undefined=down&&[down.x,down.y,down.z];if(shot.kind==='fall'&&!man)return
+ const place=man?placeApart(ride.c,man,h,o.turn,o.sun,folk):placeFor(ride.c,h,shot.kind,shot.gate,o.turn,o.sun,o.not,folk)
+ if(place.room<-.35)return
  const at=(o:unknown):At[]=>{const v=(o as Object3D|undefined)?.getWorldPosition?.(new Vector3());return v?[[v.x,v.y,v.z]]:[]},face=at(a.face),eyes=eyesOf(view)
  const sin=Math.sin(s[3]),cos=Math.cos(s[3]),out=(k:number,side:number,up:number):At=>[h.x+k*sin+side*cos,h.y+up,h.z-k*cos+side*sin]
  const hooves=[0,1,2,3].map(j=>{const f=48+j*4;return [s[1]+s[f]*sin+s[f+2]*cos,s[33]+s[f+1],-(s[2]+s[f]*cos-s[f+2]*sin)] as At})
  const muzzle=eyes.map((e):At=>[e.x+.42*sin,e.y-.34,e.z-.42*cos])
- const all=[...hooves,...muzzle,...face.map(([x,y,z]):At=>[x,y+.24,z]),out(-1.25,0,h.up+1.45),...rails(ride.c,shot.gate,shot.kind,place.style)]
+ const all=[...hooves,...muzzle,...(man?[-.75,.75].flatMap(d=>[-.5,.62].flatMap((up):At[]=>[[man[0]+d,man[1]+up,man[2]],[man[0],man[1]+up,man[2]+d]])).concat(eyes.map((e):At=>[e.x,e.y+.42,e.z])):face.map(([x,y,z]):At=>[x,y+.24,z])),out(-1.25,0,h.up+1.45),...rails(ride.c,shot.gate,shot.kind,place.style)]
  const c=view.r.domElement,aspect=c.width/c.height,ratio=size.w/size.h,wide=aspect>ratio,cw=wide?c.height*ratio:c.width,ch=wide?c.height:c.width/ratio
  // Nobody holds a long lens quite level while a horse comes at him.
- const {to,fov}=frame(place.at,all,ratio,[sin,-cos],shot.kind==='turn'?.79:.84),eye=new PerspectiveCamera(widened(fov,ch/c.height),aspect,.3,1800)
+ const {to,fov}=frame(place.at,all,ratio,[sin,-cos],shot.kind==='turn'||shot.kind==='walk'?.79:.84),eye=new PerspectiveCamera(widened(fov,ch/c.height),aspect,.3,1800)
  eye.position.set(...place.at);eye.lookAt(...to);eye.rotateZ((((o.turn*7+shot.tick)%9)-4)*.0022);eye.updateMatrixWorld()
- const ahead=eye.getWorldDirection(new Vector3()),deep=(eyes.length?eyes:[new Vector3(...to)]).map(e=>e.clone().sub(eye.position).dot(ahead))
- view.lend(eye,{focus:Math.min(...deep),aperture:pupil,travel:undefined})
+ const ahead=eye.getWorldDirection(new Vector3()),deep=(man?[new Vector3(...man)]:eyes.length?eyes:[new Vector3(...to)]).map(e=>e.clone().sub(eye.position).dot(ahead))
+ view.lend(eye,{focus:Math.min(...deep),aperture:pupilOf(fov),travel:undefined})
  const many=o.gather??gather
  for(let i=0;i<many;i++){
-  view.draw(s,1/120,s[0]/120,3,false,6.1,47,0,0,since,false,false,run.prepared,run.leanAt(),run.lookAt(),run.rec.version,run.travelAt(),run.shoesAt(),run.rails)
+  told(()=>view.draw(s,1/120,s[0]/120,3,false,6.1,47,0,0,since,false,false,run.prepared,run.leanAt(),run.lookAt(),run.rec.version,run.travelAt(),run.shoesAt(),run.rails))
   if(i<many-1)yield
  }
  // Now it is on the canvas, and only until this task ends: whoever drives this cuts it out.

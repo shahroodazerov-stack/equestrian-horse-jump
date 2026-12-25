@@ -14,6 +14,7 @@ import {firstView} from '../present'
 import {Run} from '../run'
 import {gameView} from '../scene'
 import {type Line} from '../show'
+import type {Duel} from '../interface/duel'
 import {type Set as StableSet} from '../stable-set'
 import {carried} from '../stride'
 import {el} from '../ui'
@@ -26,9 +27,11 @@ export const endings=[tr`Riding`,tr`Complete`,tr`Disobedience limit`,tr`Wrong fe
 // Where this round leaves the class. A clear first round of a Grand Prix
 // waits for the jump-off. Single rides keep the best place of each class and
 // pay nothing: money is earned in the career.
-export type Outcome={rows:Line[],place:number,waiting:boolean,class:Course}
+// `first` is the round before a jump-off, so that the jump-off can be ridden once more.
+export type Outcome={rows:Line[],place:number,waiting:boolean,class:Course,first?:{course:Course,line:Line,off:Course}}
 // Everything that more than one part of the flow reads or changes.
 export type State={
+ duel:Duel|undefined
  region:number
  withGhost:boolean
  ghost:Ghost|undefined
@@ -203,7 +206,7 @@ export const app:State={
  bowStart:0,
  earned:[],
  outcome:undefined,
- grandPrix:undefined,
+ grandPrix:undefined,duel:undefined,
  ceremony:undefined!,
  ceremonyStart:0,
  reel:undefined,
