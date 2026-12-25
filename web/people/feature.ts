@@ -5,6 +5,7 @@ import type {RideEvent} from '../sim'
 import type {Run} from '../run'
 import {told,type Told} from './crowd-mood'
 import {near} from './crowd-near'
+import {ranked} from './ride-home'
 import {scene} from '../show/scene'
 import {presetOf} from '../view/presets'
 import './cast-lane' // Tomek and Hanneke before the ride and after it
@@ -30,6 +31,8 @@ const placeIn=(run:Run)=>(e:RideEvent)=>{
  return at
 }
 export const tellOf=(run:Run):Told=>({events:run.rec.events,version:run.version,saluted:scene.saluted&&run===game?.app.run,at:placeIn(run)})
+// Whoever was clear and too slow knows it on the way home, once the class is decided.
+ranked.of=()=>{const {screen,outcome}=game?.app??{};return screen==='results'&&outcome&&!outcome.waiting?outcome.place:undefined}
 told.of=s=>{const run=rideOf(s);return run&&tellOf(run)}
 // The pair on its way in is a ride of its own, which has trotted for 420 ticks before it is
 // seen (web/show/ride-in.ts). What the picture is about just then the show writes down in
@@ -38,9 +41,11 @@ const trotted=420
 told.scene=s=>{
  if(!game)return
  const {app,motion}=game,{part,age,seen,greeted}=scene
- if(app.screen==='honour'){const at=honour?.trial.state?.at;return at===undefined?undefined:{what:'prizes',age:at,quiet:part==='hymn',lap:part==='lap'?age:undefined,greeted:part==='lap'?greeted:undefined}}
+ if(app.screen==='honour'){const now=honour?.trial.state;return now&&{what:'prizes',age:now.at,wins:now.wins,quiet:part==='hymn',lap:part==='lap'?age:-1,greeted:part==='lap'?greeted:undefined}}
  if(app.screen==='riding'&&app.opening&&app.run&&!app.run.s[0]&&app.run.s!==s&&motion.display!==s&&s[0]>=trotted){const since=Math.min(seen,(s[0]-trotted)/120);return {what:'arrives',age:since,sees:since,named:part==='named'?age:part==='enters'?0:undefined,bows:part==='bows'?age:undefined}}
 }
 // How many of the public the present setting wants as figures. It may change while a venue stands.
 const crews={performance:0,balanced:200,cinematic:500}
-near.wanted=()=>game?.app.view?crews[presetOf(game.app.cfg.quality,!!game.app.view.software).name as keyof typeof crews]??500:500
+const preset=()=>game?.app.view?presetOf(game.app.cfg.quality,!!game.app.view.software).name:''
+near.wanted=()=>crews[preset() as keyof typeof crews]??500
+near.finest=()=>['','cinematic'].includes(preset())?20:0

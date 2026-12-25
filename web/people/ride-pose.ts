@@ -4,6 +4,8 @@
 // this horse, and here a body is made of it. Everything is a function of that one
 // moment, so a replay or a step back shows the same rider.
 import type {Group,Material,Mesh,Object3D,SkinnedMesh} from 'three'
+import {beside} from '../costume/beside'
+import {sides,type Sides} from './ride-sides'
 import {coated,type Coated} from './ride-spare'
 import {Euler,Matrix4,Quaternion,Vector3} from 'three'
 import {landingFlex,landingPad,riderBack,wristTravel} from '../back'
@@ -48,7 +50,7 @@ const {gripR:{at:GRIP},ironR:{at:IRON},seat:{at:SEAT}}=rigPoints()
 const BAR=[.105,1.598] as const
 // The reins, in metres: between fist and middle, how far they lie
 // round the neck, and how far the hands go along it over a fence.
-const REIN={apart:.092,bow:.006,least:.012,walk:.07,deepest:.075,along:.15,sink:.09}
+const REIN={apart:.092,bow:.006,least:.012,walk:.07,deepest:.075,along:.15,climb:.10,sink:.09}
 // Where a hand pats: on the side of the neck in front of the withers, metres in the frame of
 // the horse at rest, and how a flat hand lies there.
 const NECK=[.63,1.745,.092],FLAT=[-.42,.0,.16]
@@ -68,6 +70,17 @@ function link(g:Object3D,a:Vector3,b:Vector3){
  g.quaternion.setFromUnitVectors(V(0,1,0),d.normalize())
 }
 export type Rein={set(start:Vector3,grip:Vector3,sag:number,bow:number,time?:number,speed?:number,hum?:number,beat?:number):void,along?(u:number,out:Vector3):Vector3}
+// How far along the thigh a hand lies, how high its middle is over the bone, and how far to the outside.
+const LAP=[.60,.105,.012] as const
+// The models stand for their portrait with a long neck. Somebody on a horse has the collar under the jaw: so many metres shorter.
+// From the saddle nobody sees it, and the lens sits where his eyes were.
+const COLLAR=.030
+// Before a fence the chin goes on by so many metres, down by so many, and up by this angle.
+const AHEAD=[.026,-.007,.075] as const
+// The hand that has all the reins: metres higher than beside the neck, and from the middle of the horse.
+const HELD=[.040,.020] as const
+// So many metres are left over at least on a long rein. And the larger of two that goes over into the other within so much.
+const HANGS=.030,softly=(a:number,b:number,over:number)=>.5*(a+b+Math.sqrt((a-b)**2+over*over))
 // What the pair knows about the horse at this moment. The names are those of pair.ts.
 // A place in the world that the eyes rest on, and how much: whoever films a scene puts it into root.userData.sees.
 export type Sees={at:Vector3,much:number}
@@ -81,11 +94,19 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
  const person=dressed(who,mode,low,kit) as ReturnType<typeof dressed>&{grip?:(side:number,closed:number)=>void},build=person.fit,{room}=person
  const rider=group(root),torso=group(rider),back=riderBack(group(torso)),face=group(rider)
  rider.add(person.root)
- let lies_:Coated|undefined
+ let lies_:Coated|undefined,sides_:Sides|undefined
  const spare=dress?undefined:bight(root,horse,low,plaited,leather,person.thumbs)
  // The coat and the plaits know where his hands are, in his own picture: ride-shade.ts.
  const under=dress||Array.isArray(horse.material)?undefined:shade(root),p_=V(),q_=V()
  if(under){under.cover(horse.material as Material);root.getObjectByName('Mane')?.traverse(o=>{const m=(o as Mesh).material as Material|undefined;if(m?.customProgramCacheKey?.().startsWith('hair-'))under.cover(m)})}
+ // Where the rein is buckled to the ring, at rest. The ring is bent to the body of this horse like all of his tack, and stands up to
+ // two and a half centimetres further in or out than on the horse it was drawn for: there the rein ended in the air.
+ type Ring=readonly [number,number,number];const drawn:Ring[]=[[BIT[0]-.024,BIT[1]-.026,.083],[BIT[0]-.008,BIT[1]-.052,.083]];let bent:Ring[]|undefined
+ const ringAt=(x:number,y:number):Ring=>{
+  const p=(root.getObjectByName('Tack metal') as Mesh|undefined)?.geometry.attributes.position;let best=.026,at:Ring=[x,y,.083];if(!p)return at
+  for(let i=0;i<p.count;i++){const z=p.getZ(i),off=Math.hypot(p.getX(i)-x,p.getY(i)-y);if(z>.04&&off<.016&&off+.25*Math.abs(z-.083)<best){best=off+.25*Math.abs(z-.083);at=[p.getX(i),p.getY(i),z]}}
+  return Math.hypot(at[0]-x,at[1]-y,at[2]-.083)>.0025?at:[x,y,.083]
+ }
  const armLength=(build.upper+build.fore+.080)/.588,wristOwn=[0,1].map(j=>person.wristOf({position:V(),quaternion:new Quaternion()} as unknown as Object3D,j,V()))
  const iron=ironOf(room,build,mode,dress?-.010:IRON[0],[SEAT[0],SEAT[1]])
  const limbs=sx.map(()=>({thigh:group(rider),shin:group(rider),shoe:group(rider),arm:group(rider),sleeve:group(rider),hand:group(rider),
@@ -197,7 +218,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   if(half&&act)half.up=Math.max(half.up*(1-.8*act.long),act.up)
   // Across the country he stands up and sits down when the player does it, from version 27 on.
   const light=xc&&revision>=27&&aid?clip(aid.perch):1,crouch=xc&&revision>=25?gait.gallop*light:0,sit=seatOf({half,mode,phase,gaits:gait,active,carriage:revision<25?carriage:carriage*gait.canter,race:crouch,light,loaded:loadBlend,pitch,rocking,bob,sway,air,arc,since,
-   ready:air?prepared:Math.min(s[36],prepared),size:revision<22?clip((s[43]-.79)/.15):clip((s[43]-.62)/.2),deep:form.deep,long:form.long,fold:aid&&(air||since<1)?aid.fold/.83:undefined})
+   ready:air?prepared:Math.min(s[36],prepared),size:revision<22?clip((s[43]-.79)/.15):clip((s[43]-.62)/.2),deep:form.deep,long:form.long,fold:aid&&(air||since<1)?aid.fold/.83:undefined,far:!aid||root.userData.eyes||dress||xc?0:1})
   // ---- Seat ---------------------------------------------------------------------
   // What the player sees of it: ride-behind.ts. Of what he looks at: ride-look.ts.
   const told_=look.rider,sight=told_??{head:0,chest:0,hips:0}
@@ -299,7 +320,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   // The eyes arrive before the helmet. The neck takes up most of what the chest leans, so
   // that the face stays upright and looks to the next fence.
   const scan=look.head*(1-.28*Math.abs(bend)),nape=at(NX,NY,0),nick=.52*(sit.chest+build.fold)
-  const fx=FX-NX,fy=FY-NY
+  const low_=1-(root.userData.eyes?0:COLLAR)/Math.hypot(FX-NX,FY-NY),fx=low_*(FX-NX),fy=low_*(FY-NY)
   face.position.copy(V(fx*cos(nick)-fy*sin(nick),fx*sin(nick)+fy*cos(nick),0).applyMatrix4(back.thoracic.clone().setPosition(0,0,0)).applyQuaternion(torso.quaternion).add(nape))
   face.position.y-=.18*bob*(1-k)
   face.rotation.z=-.035-.05*(sit.chest-.26)+sit.head-.28*salute+mien.nod
@@ -309,6 +330,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   // The eyes stay level: of what the trunk hangs over, the head takes a fifth.
   if(j_){face.rotation.x+=j_.tilt+.20*(j_.tip+j_.bend);face.rotation.y+=j_.face+.25*j_.turn}
   if(does){torso.rotation.x+=does.tilt;torso.rotation.y-=.35*does.turn;face.rotation.x-=.4*does.tilt}
+  if(half){const w=half.reach*(air?1-ramp(arc,.45,.95):1);face.position.x+=AHEAD[0]*w;face.position.y+=AHEAD[1]*w;face.rotation.z+=AHEAD[2]*w}
   // The neck stays with the movement of the horse while the trunk sits against it, and in a good canter it takes the bound.
   if(bears){face.rotation.x+=bears.face;face.position.z+=bears.neck;face.position.y-=bears.rails*bob}
   if(pat){face.rotation.z-=.17*pat.look;face.rotation.y-=by*.20*pat.look;torso.rotation.y-=by*.05*pat.lean}
@@ -323,6 +345,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   const lateral=V(0,0,1).transformDirection(spine),inverse=spine.clone().invert()
   const hipAxis=V(0,0,1).applyQuaternion(hips)
   const light_=xc?gallop:0,contact=dress?0:loadBlend*(1-.68*ready),aids=sx.map(side=>turnAids(side,bend,contact))
+  const laps:Vector3[]=[]
   limbs.forEach(({thigh,shin,shoe,leather:strap},j)=>{
    const side=sx[j],hip=seat.clone().addScaledVector(hipAxis,build.hip*side),h=apply(hip,inverse);h.z*=side
    // The foot stands on the iron with its ball. As the horse comes down the lower leg comes
@@ -355,6 +378,8 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    const flex=Math.atan2(shank.x,shank.y)+sole,excess=Math.max(0,flex-.60)
    shoe.rotation.z=sole-excess+.17*Math.tanh(excess/.17)
    link(thigh,hip,knee);link(shin,knee,heel);shoe.position.copy(heel)
+   // Where a hand that has nothing to do lies on it.
+   if(act?.hands[j].lap){const along=knee.clone().sub(hip).normalize(),up=V(0,1,0);laps[j]=hip.clone().lerp(knee,LAP[0]).addScaledVector(up.addScaledVector(along,-up.dot(along)).normalize(),LAP[1]+(act.hands[j].over??0)).add(V(0,0,side*LAP[2]))}
    const eye=person.eyelet[j].clone().applyQuaternion(shoe.quaternion).add(heel).applyMatrix4(inverse)
    if(gone)hangIron(j,eye,shoe.quaternion,gone,free![j].since,phase,active*(air?.4:1),pitch,spine);else person.iron(j,irons[j]=undefined)
    // A leather is as long as it is. When the boot comes up it bulges.
@@ -379,7 +404,8 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   // On a long rein in the walk, on the bit in the other gaits. Over a fence the hands go
   // along the neck and take the rein back in the first stride.
   const loose=Math.max(act?.long??0,dress?0:walk*ramp(speed,.17,1.18)*(1-clip(k)))
-  const starts=sx.map(side=>apply(V(BIT[0]-.024,BIT[1]-.026,.083*side),headM))
+  const rings=revision<standsFrom?drawn:bent??=[ringAt(BIT[0]-.024,BIT[1]-.026),ringAt(BIT[0]-.008,BIT[1]-.052)]
+  const starts=sx.map(side=>apply(V(rings[0][0],rings[0][1],rings[0][2]*side),headM))
   // The mouth goes round with every stride. Take that out, and there is the place to which
   // the rein leads on the whole. Upper arm nearly hanging, forearm and rein in one line:
   // this is where the fist belongs, for every rider on every horse.
@@ -394,6 +420,8 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   // Over a fence the hands go along the neck by themselves.
   const mine=root.userData.eyes&&!fall&&!stands&&!salute
   if(mine){lies_??=coated(horse,root.getObjectByName('Mane'));lies_.fit()}
+  // Worked out with the first picture, while the ring is still dark, and not in the middle of his first pat.
+  sides_??=sides(horse)
   const own_=mine?fistsOf({skin:lies_,who,tick:s[0],t,phase,canter:gait.canter,walk,active,speed,bend,air,arc,since:touchdown,far:s[21],ready:Math.min(s[36],prepared),horse,h:s[17],starts,face:face.position,
    aid,act,jolt:j_,later:j_&&joltAt(told!.events,s[0]-14,s,told!.version),events:told?.events,slips:left_?.slip,calm:root.userData.eyes===2,coat:coatOf(horse),gone:sx.map((_,j)=>Math.max(pat&&j===patHand?pat.off:0,act?.hands[j].off??0)),wrist:wristOwn,fore:build.fore}):undefined
   const strokes=!own_?NECK:root.userData.eyes===2?CALM:SEEN
@@ -401,7 +429,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    const cue=aids[i],apart=(REIN.apart+his.fist[2]-(xc?.004*gallop:0)+.026*sit.give+.75*cue.handOut)*side
    const grip=apply(V(fist.x-.02*col+cue.handForward+.07*Math.max(0,-side*sight.chest)*(1-sit.give),fist.y+cue.handUp,apart),spine).addScaledVector(stir,follow)
    // Over a fence the hands go along the neck.
-   if(sit.give>0)grip.lerp(apply(V(GRIP[0]+REIN.along*sit.give+.11*sit.catch,GRIP[1]-REIN.sink*sit.low+nod*.076,apart),neckM),ramp(sit.give,0,.8))
+   if(sit.give>0)grip.lerp(apply(V(GRIP[0]+REIN.along*sit.give+REIN.climb*sit.along+.11*sit.catch,GRIP[1]-REIN.sink*sit.low+nod*.076,apart),neckM),ramp(sit.give,0,.8))
    if(does){
     // The hand that takes comes back to the hip, the other one goes to the mouth. Whoever is left
     // behind has his arms pulled out, and whoever lies on the neck props himself on it.
@@ -430,6 +458,12 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    const opens=Math.max(0,side*(way?.opens??0));if(opens){grip.z+=.10*opens*side;grip.x-=.03*opens}
    return grip
   })
+  // Whoever has both reins in one hand carries it over the withers, a hand's breadth above the crest. Beside the neck one of the two reins would
+  // lead through it. In his own picture the fists stay where he sees them: ride-fists.ts.
+  const straps=beside(horse);straps.much=0
+  if(!own_)for(const j of [0,1]){const free=(i:number)=>pat&&i===patHand?pat.off:act?.hands[i].off??0,both=free(1-j)*(1-free(j));straps.much=Math.max(straps.much,both);if(both)targets[j].lerp(V(targets[j].x-.015,targets[j].y+HELD[0],sx[j]*HELD[1]),both)}
+  if(!own_)straps.much=Math.max(straps.much,act?.long??0)
+  if(straps.much){sides_.fit();straps.coat=sides_}
   // Each shoulder goes a little with its own hand. Ribs, head and seat don't.
   const liftArm=air?ramp(arc,0,.14)*(1-ramp(arc,.22,.54)):0,openArm=mix(.45,1,sit.give)
   const sockets=sx.map((side,i)=>clavicle(side,at(SX,SY,SZ*side).distanceTo(targets[i])/armLength,openArm,liftArm,catchUp,shrug))
@@ -454,6 +488,8 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
     // On a bow round the shoulder, never straight past it.
     if(own.air){const bow=sin(pi*own.air);grip.lerp(shoulder.clone().add(V(own.to[0],own.to[1],side*own.to[2])),own.air).add(V(.13*bow,0,side*.07*bow))}
     if(own.apart)grip.z=mix(grip.z,side*own.apart,own.air)
+    // Home from the neck or the reins it comes down on the thigh from above.
+    if(own.lap&&laps[j])grip.lerp(laps[j],own.lap).add(V(0,.05*sin(pi*own.lap),side*.03*sin(pi*own.lap)))
     if(meet)grip.lerp(meet.at,own.held)
    }
    // A fist never comes so close to its own shoulder that the elbow does not know where to go.
@@ -461,6 +497,8 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    // The bit pulls the arms of one who was left behind out until they are straight.
    if(does&&does.stretch)grip.lerp(starts[j].clone().sub(shoulder).setLength(.548*armLength).add(shoulder),.8*does.stretch*(1-(own?.off??0)))
    // The hand that lets the rein run comes back to him, and a little up and out.
+   // Drawn after the horse he puts them down before him on the neck, and not before his chest.
+   if(left_?.comes)grip.add(V(.10*left_.comes,-.11*left_.comes,0))
    if(left_?.slip[j])grip.addScaledVector(starts[j].clone().sub(shoulder).normalize(),-left_.slip[j]).add(V(0,.12*left_.slip[j],.10*side*left_.slip[j]))
    // The elbow keeps a bend, so that it can give.
    {const far=left_?ramp(left_.long,0,.6):0;reach(shoulder,grip,(.560+.014*(own?.far??0)+.014*far)*armLength,.05+.11*ramp(aid?.behind??0,0,.25)*(1-far))}
@@ -475,7 +513,8 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    if(own?.air)guide.lerp(shoulder.clone().add(own.far!==undefined?V(-.15,-.35,side*.25):V(-.20,-.30,side*.10).lerp(V(.25,.05,side*.20),above)),own.air)
    const el=bendJoint(shoulder,grip,build.upper,build.fore+.080,-1,guide,lateral)
    // On a way that goes from the lap to over the head the elbow points to one place all the time, or it snaps through.
-   if(own?.elbow){guide.copy(shoulder).add(V(own.elbow[0],own.elbow[1],side*own.elbow[2]));el.copy(bendJoint(shoulder,grip,build.upper,build.fore+.080,-1,guide,lateral))}
+   const rule=own?.lap?{thumb:[.35,.25,-1],elbow:[-.30,-.22,.16],much:own.lap}:own?.thumb&&own.elbow?{thumb:own.thumb,elbow:own.elbow,much:own.air}:undefined
+   if(rule){guide.lerp(shoulder.clone().add(V(rule.elbow[0],rule.elbow[1],side*rule.elbow[2])),rule.much);el.copy(bendJoint(shoulder,grip,build.upper,build.fore+.080,-1,guide,lateral))}
    hand.position.copy(grip)
    const forearm=grip.clone().sub(el),flat=Math.max(.03,Math.hypot(forearm.x,forearm.z))
    // Forearm, fist and rein are one line: most of it in the forearm, some in the wrist.
@@ -490,8 +529,8 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
     // In the air the wrist is straight: thumb to the head above the shoulder, to the front below it, up in a handshake.
     const free=own.held||own.air;if(meet?.turn)hand.quaternion.slerp(meet.turn,own.held);else if(free){const x=forearm.clone().normalize(),y=own.held?V(0,1,0):V(Math.cos(pi*above),0,-side*(sin(pi*above)+.6*above));y.addScaledVector(x,-y.dot(x)).normalize();hand.quaternion.slerp(new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x,y,x.clone().cross(y))),free)}
    }
-   // Round the ear of a cup the thumb goes where the ear goes.
-   if(own?.thumb&&own.air){const x=forearm.clone().normalize(),y=V(own.thumb[0],own.thumb[1],side*own.thumb[2]);y.addScaledVector(x,-y.dot(x)).normalize();hand.quaternion.setFromRotationMatrix(new Matrix4().makeBasis(x,y,x.clone().cross(y)))}
+   // Round the ear of a cup the thumb goes where the ear goes, and on his thigh it is on the inside.
+   if(rule?.much){const x=forearm.clone().normalize(),y=V(rule.thumb[0],rule.thumb[1],side*rule.thumb[2]);y.addScaledVector(x,-y.dot(x)).normalize();hand.quaternion.slerp(new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x,y,x.clone().cross(y))),rule.much)}
    person.wristOf(hand,j,joinHand)
    el.copy(bendJoint(shoulder,joinHand,build.upper,build.fore,-1,guide,lateral))
    // In his own picture: as ride-fists.ts has it, as far as the hand is at the rein. The upper arm is not seen there.
@@ -509,14 +548,15 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    if(patting){holding.copy(freed!).lerp(grip,1-patting.off).lerp(targets[1-j].clone().add(V(.004,.012,side*.012)),patting.off);idleHands[j].position.copy(hand.position).lerp(holding,patting.off);idleHands[j].quaternion.copy(hand.quaternion)}
    if(own){const other=act!.hands[1-j].off;holding.copy(held_!).lerp(targets[1-j].clone().add(V(.004,.012,side*.012)),own.off*(1-other)).lerp(restOf(j,neckM,phase,99),own.off*other);idleHands[j].position.copy(holding);idleHands[j].quaternion.copy(hand.quaternion)}
    reins[j].forEach(({set},r)=>{
-    const start=r?apply(V(BIT[0]-.008,BIT[1]-.052,.083*side),headM):starts[j],target=r?holding.clone().add(V(-.004,.013,0)):holding
+    const start=r?apply(V(rings[1][0],rings[1][1],rings[1][2]*side),headM):starts[j],target=r?holding.clone().add(V(-.004,.013,0)):holding
     // What hangs through is what the leather is longer than the way. Seen from the saddle it is hardly anything on contact,
     // a little more where the little finger is open. The neck keeps the two apart.
     const out=side*(REIN.bow+.008*r+.077*gatherHands+.017*handoff+.050*letGo),way=start.distanceTo(target)
     // Who gives while the mouth goes forward goes with it, and the rein stays straight. Given against the beat it hangs. And between
     // two beats a fist takes up what the neck brings back: what is left of that is a trembling in the leather.
     const goes=own_?gait.canter*active*(1-flying)*.5*(1+Math.cos(phase-1.7)):0,drops=(does?.hangs[j]??0)*(1-.85*goes),given=long+.004+REIN.walk*loose+.03*r+.055*drops,opens=clip(3.2-(own_?.[j].fingers[4]??3.2))
-    const easy=.003+.012*opens*opens+.020*opens*flying+.3*Math.max(loose,letGo,drops*drops,sit.slack),paid=own_&&given>way?way+easy*Math.tanh((given-way)/easy):given,spareLength=Math.max(0,way*(paid-way)*.405+.0004)
+    // On a long rein the mouth never comes to the end of the leather, or it would drop by a hand's breadth in one picture.
+    const easy=.003+.012*opens*opens+.020*opens*flying+.3*Math.max(loose,letGo,drops*drops,sit.slack),paid=own_?given>way?way+easy*Math.tanh((given-way)/easy):given:softly(given,way+HANGS*loose,.010),spare_=way*(paid-way)*.405+.0004,spareLength=own_?Math.max(0,spare_):softly(spare_,0,.0012)
     // Held, it is as straight as its own weight lets it be, w g L^2 / 8 T, for 120 grams a metre: 8 newtons on a soft contact,
     // 60 when he takes, and in the canter a third more as the leading foreleg stands.
     const pull=60*clip(aid?j?aid.right:aid.left:.36)**2*(1+.3*gait.canter*Math.cos(phase-.56*2*pi)),least=own_?.003+.012*Math.tanh(.178*(way/1.1)**2/Math.max(1,pull)/.012):REIN.least

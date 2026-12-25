@@ -330,6 +330,8 @@ class Person:
                 w = eye + np.array([.015, .105, k * .115]); F, O = np.array([-.35, .55, -k * .75]), np.array([-.3, .7, k * .5]); pole = np.array([.18, S + .05, k * .75]); curl = 14
             elif kind == 'mouth':
                 w = eye + np.array([.085, -.165, k * .035]); F, O = np.array([-.25, 1, -k * .35]), np.array([1, .2, k * .3]); pole = np.array([.25, S - .6, k * .35]); curl = 22
+            elif kind == 'applaud':                           # hands together before the chest, everybody at a height of their own
+                w = np.array([.30, S - .25 + .13 * getattr(self, 'high', .5), k * .034]); F, O = np.array([.62, .82, -k * .10]), np.array([-.7, .6, 0]); pole = np.array([.02, S - .90, k * .30]); curl = 10
             elif kind == 'clapup':
                 w = np.array([.27, S + .035, k * .045]); F, O = np.array([.45, .9, -k * .05]), np.array([-.8, .5, 0]); curl = 10
             elif kind == 'cup':
@@ -577,12 +579,17 @@ def lined(a, b, n): return lambda t: stripes(t, np.full(3, a), np.full(3, b), n)
 def checked(a, b, n): return lambda t: plaid(t, np.full(3, a), np.full(3, b), n)
 
 
+def sewn(t):
+    """The black buttons of a polo shirt are three squares of the figure's picture and become a stain. The game draws them."""
+    t = t.copy(); dark = t[..., :3].max(2) < .02; t[dark, :3] = np.median(t[~dark][:, :3], 0); return t
+
+
 def top(kind, male, under=0xe9e7e0):
     """What is worn above the waist, inner layer first."""
     if kind == 'tee': return [cloth('elvs_crude_t-shirt_male' if male else 'joepal_crude_t-shirt_female', push=.005)]
     if kind == 'tuck': return [cloth('toigo_basic_tucked_t-shirt', push=.005)]
     if kind == 'stripe': return [cloth('elvs_crude_t-shirt_male' if male else 'joepal_crude_t-shirt_female', push=.005, art=lined(.85, .30, 50))]
-    if kind == 'polo': return [cloth('namuhekam_male_polo_shirt', push=.010, fold=.004)]
+    if kind == 'polo': return [cloth('namuhekam_male_polo_shirt', push=.010, fold=.004, art=sewn)]
     if kind == 'shirt': return [cloth('elvs_male_shirt_untucked_bd1', push=.004)] if male else [cloth('female_elegantsuit01', region='high', push=.004, tex=PLAIN)]
     if kind == 'check': return [cloth('male_casualsuit03', region='high', push=.004, art=checked(.85, .36, 54))]
     if kind == 'peasant': return [cloth('elvs_ruffle_sleeve_peasant_blouse_1', push=.004, tex=PLAIN)]
@@ -794,7 +801,7 @@ def dressed(i, row, over=None):
     if isinstance(up, str): up = up.split('+')[0]
     under = [0xb8b0a0, 0x7f91a4, 0x2b3344, 0x8f8878][i % 4] if up in ('gilet', 'coat') else [0x3d3a3a, 0x5a5f68, 0x232c40, 0x2a3f46][i % 4]
     if isinstance(up, tuple):                              # a shirt for the job, and a bib over it for the press
-        w = [dict(name='namuhekam_male_polo_shirt', colour=up[1], push=.010, fold=.004)] + ([dict(name='toigo_keyhole_tank_top', tex=PLAIN, colour=up[2], push=.026, fold=.007)] if up[2] else [])
+        w = [dict(name='namuhekam_male_polo_shirt', colour=up[1], push=.010, fold=.004, art=sewn)] + ([dict(name='toigo_keyhole_tank_top', tex=PLAIN, colour=up[2], push=.026, fold=.007)] if up[2] else [])
     else: w = top(up, male, under)
     w += legs(low, male); boots = 'breeches' in low
     if not boots: w.append(dict(name='shoes04', colour=INK) if up == 'suit' else dict(name=['shoes05', 'shoes06', 'shoes01'][i % 3], colour=[0xc9c4ba, 0x2a2724, 0x4a3526, 0x2c3240][i % 4]))
@@ -842,7 +849,8 @@ def seated(p, i, s, rays=40, az=AZ):
     for k in () if RESTS and 'sit' not in s else (watch, dict(arms='clapA', **clap), dict(arms='clapB', **clap), bad):
         q = p.pose(rng=np.random.default_rng(i), **k); shade(q, rays); out += [picture(q, a, .06, SIT['w'], SIT['h'], SIT['scale'], SIT['base']) for a in az]
     if not RESTS or 'sit' in s:
-        q = p.pose(arms='clapup' if i % 2 else 'raise', legs='stand', lean=-.03, nod=.05, rng=np.random.default_rng(i)); shade(q, rays)
+        p.high = i * .618 % 1 * (.1 if i in (35, 37) else 1)  # broad shoulders rise with the elbows
+        q = p.pose(arms='applaud' if i % 2 else 'raise', legs='stand', lean=-.03, nod=.05, rng=np.random.default_rng(i)); shade(q, rays)
         out += [picture(q, a, .06, UP['w'], UP['h'], UP['scale'], -p.floor + .02) for a in az]
     for k in [settled(i, s, 1)] if 'sit' in s else [sits(i, s)[n] for n in rests(i)]:
         q = p.pose(rng=np.random.default_rng(i), **k); shade(q, rays); out += [picture(q, a, .06, SIT['w'], SIT['h'], SIT['scale'], SIT['base']) for a in az]

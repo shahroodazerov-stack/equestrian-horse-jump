@@ -15,7 +15,7 @@
 .after.word .top{display:block;min-height:0}
 .after.word .large{font-size:7.4rem;letter-spacing:-.04em;line-height:.84}
 .after.word .sum{margin-top:1.3rem}
-.after.word .sum{display:flex;align-items:baseline;gap:0 1.6rem}
+.after.word .sum{display:flex;flex-wrap:wrap;align-items:baseline;gap:.5rem 1.6rem}
 .after.word .sum strong{font-size:2.5rem}
 .after.word .sum>span{font-size:1.9rem;font-weight:680}
 .after.word .sum strong~span{font-size:1.4rem;font-weight:600}
@@ -149,20 +149,25 @@
  .after .note{margin-top:.3rem;font-size:1rem}
 }
 /* 640 by 360 and 568 by 320: everything on one screen, and one row of buttons. */
+.after .legend button{white-space:nowrap}
+/* In a small window five buttons need the whole line. R only says again what one of them does. */
+@media (max-width:1100px) and (min-aspect-ratio:11/10){.after .bar:has(.actions>:nth-child(5)) .legend>:not(.crumb:last-child){display:none}}
 @media (max-height:380px) and (min-aspect-ratio:11/10){
  .after.rank .large{font-size:3.4rem}
  .after .top{margin-top:.3rem}
  .after :is(.why,.tell){max-width:none}
  .after .levelled{width:auto;margin-top:.5rem}
- .after .levelled>div{flex-wrap:nowrap;white-space:nowrap}
+ .after .levelled>div{flex-wrap:nowrap;white-space:nowrap;min-width:0}
+ /* The reason gives way, the two buttons do not. */
+ .after .levelled small{min-width:0;overflow:hidden;text-overflow:ellipsis}.after .levelled p{flex:none}
  .after:is(.word,.time) .large{font-size:3rem}
  .after .bar,.after .bar .actions:not(:has(:nth-child(5))){flex-wrap:nowrap;white-space:nowrap}
  .after .bar .actions{gap:.3rem}
- /* After a jump-off there are six or seven. R only says again what one of them does. */
- .after .bar:has(.actions>:nth-child(6)) .legend>:not(.crumb:last-child){display:none}
+ /* After a jump-off there are six or seven, after the last lesson four. R only says again what one of them does. */
+ .after .bar:has(.actions>:nth-child(4)) .legend>:not(.crumb:last-child){display:none}
  .after .bar .primary{font-size:1.15rem;padding-inline:.8rem 1.1rem}
  .after .bar .secondary{font-size:.95rem;padding-inline:.6rem}
- .after .bar .actions>:nth-child(1):nth-last-child(n+6)~.secondary{font-size:.85rem;padding-inline:.45rem}
+ .after .bar .actions>:nth-child(1):nth-last-child(n+4)~.secondary{font-size:.85rem;padding-inline:.45rem}
 }
 @media (max-height:340px) and (min-aspect-ratio:11/10){.after{padding-block:.25rem}.after :is(.levelled,.note),.after .legend kbd{display:none}.after .bar .secondary{padding-inline:.4rem}}
 @media (prefers-reduced-motion:reduce){.five li{transition:none}.after .top{animation:none!important}}

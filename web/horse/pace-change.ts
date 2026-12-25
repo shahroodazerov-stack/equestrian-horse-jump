@@ -83,13 +83,13 @@ export function wanted({steps,events,start=3}:{steps?:Steps,events:readonly {typ
  })
  return goal
 }
-export type Seen={next?:{p:readonly number[]},steps?:Steps,changed?:number,earlier?:number,stopped?:number,stood?:number,ran?:number,version?:number}
+export type Seen={next?:{p:readonly number[]},other?:number,steps?:Steps,changed?:number,earlier?:number,stopped?:number,stood?:number,ran?:number,version?:number}
 // stood is how many seconds he has stood since he last went, ran how fast he was when he refused.
-export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,earlier=9,stopped=9,stood:stands=9,ran=0,version=25}:Seen={}){
+export function manage(m:Mood,s:Float32Array,free:number,{next,other=0,steps,changed=9,earlier=9,stopped=9,stood:stands=9,ran=0,version=25}:Seen={}){
  if(study.off)return
  const v=s[4],goal=Math.min(4,Math.max(0,Math.round(s[5]))),gait=s[6],w=free,{steer,since,back:hold,sent}=askedFor(steps,s[0],s[14]),asked=eased(since,stopped),change=changeOf(s,version),{goal:to,wish,halts}=heldTo(s,version,asked)
  // He may be at rest for a quarter of a second before the last hoof is down and the core calls it a halt: what follows a halt counts from there.
- const stood=version>=26&&change.halt?Math.min(stands,change.halt.since):stands
+ const stood=version>=26&&change.halt?gait?Math.min(stands,change.halt.since):change.halt.since:stands
  // Up into the canter. The first two strides after 4.32 m/s are over at about 5.6.
  // A slow canter has the same body, and one who refuses out of it loses it in the next strides.
  const still=goal>=3?1:ran?1-smooth(stopped/.40):0,went=goal>=3?v:ran
@@ -130,12 +130,12 @@ export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,e
  if(halts||wish&&v-paceOf(to)>.05){
   // He does not spring up again as the last hoof stops: he sits, and then he lets go. Who has only just walked on (begins)
   // is not stopping, though what he was held to still runs out.
-  const held=w*wish*heldBack(v,to),begins=version>=26&&change.from<gait?smooth((change.since-.5)/.5):1,settle=gait>0?Math.max(begins,version>=26&&change.from===0&&change.halt?1-smooth((change.halt.since-.10)/.60):0):1-smooth((stood-.10)/.60),end=w*halts*settle*(1-ramp(v,.9,2.4)),sum=.75*(held+end),sit=version<26?Math.min(1,sum):sum<.7?sum:.7+.3*Math.tanh((sum-.7)/.3)
+  const held=w*wish*heldBack(v,to),begins=version>=26&&change.from<gait?smooth((change.since-.5)/.5):1,rests=version>=26&&change.halt?smooth((change.halt.went-.5)/.5):1,settle=gait>0?Math.max(begins,version>=26&&change.from===0&&change.halt?rests*(1-smooth((change.halt.since-.10)/.60)):0):rests*(1-smooth((stood-.10)/.60)),end=w*halts*settle*(1-ramp(v,.9,2.4)),sum=.75*(held+end),sit=version<26?Math.min(1,sum):sum<.7?sum:.7+.3*Math.tanh((sum-.7)/.3)
   m.neck+=.17*sit;m.head-=.15*sit;m.tuck+=.23*sit;m.sink+=.080*sit;m.pitch+=.065*sit;m.arch+=.008*sit;m.up-=.012*sit;m.chest+=.018*sit
   // A canter that has to stop at once: he sits down on it with both hocks under him and holds it with his back,
   // and at the halt the neck, which had come up, goes on down past its place, and he blows.
-  const hard=w*halts*smooth((v-1.6)/2.6),down=gait===0?w*halts*bump(stood-.35,.45,.15,1.0):0
-  m.tuck+=.100*hard;m.sink+=.050*hard;m.pitch+=.030*hard;m.under+=.05*hard;m.neck+=.05*hard-.13*down;m.head+=.05*down;m.puff+=.35*bump(stood-.55,.10,.10,.40)*(gait===0?w*halts:0);m.fetlock=Math.max(m.fetlock,.8*hard)
+  const hard=w*halts*smooth((v-1.6)/2.6),rest=version<26?Number(gait===0):change.share[0],since_=version>=26&&change.halt?change.halt.since:stood,down=w*halts*rest*bump(since_-.35,.45,.15,1.0)
+  m.tuck+=.100*hard;m.sink+=.050*hard;m.pitch+=.030*hard;m.under+=.05*hard;m.neck+=.05*hard-.13*down;m.head+=.05*down;m.puff+=.35*bump(since_-.55,.10,.10,.40)*w*halts*rest;m.fetlock=Math.max(m.fetlock,.8*hard)
   // The noseband is closed: he gives in the jaw and does not gape. From .3 on the lips part.
   m.jaw+=.09*sit;m.ears[0]-=.35*sit;m.ears[1]-=.35*sit;m.step+=.10*held;m.clamp+=.2*sit
  }
@@ -148,7 +148,7 @@ export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,e
  // Backwards. The core walks the feet in pairs while the speed stays at nought. The croup
  // stays down for all of it and gives a little with every pair that comes off the ground.
  // Who is let go forwards out of it comes up again over his first step and not in the tick in which he goes.
- const backs=gait===0?1:version<26?0:change.share[0]
+ const backs=version<26?Number(gait===0):change.share[0]
  if(backs){
   let lift=0;for(let i=0;i<4;i++)lift=Math.max(lift,s[49+4*i])
   const back=w*backs*(hold===undefined?(s[10]>.5?smooth(lift/.012):0):smooth(hold)*(1-smooth(v/.4)))*(.8+.2*smooth(lift/.08))
@@ -172,7 +172,7 @@ export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,e
  if(next&&canters){
   const x=next.p[0]-s[1],z=next.p[1]-s[2],far=Math.hypot(x,z);let to=Math.atan2(x,z)-s[3];to-=2*Math.PI*Math.round(to/(2*Math.PI))
   // Nobody looks over his shoulder, and what is straight ahead needs no turn of the head.
-  eye+=.26*canters*Math.tanh(1.1*to)*(1-ramp(Math.abs(to),1.15,1.9))*ramp(far,3,8)*(1-ramp(far,17,27))
+  eye+=.26*(1-other)*canters*Math.tanh(1.1*to)*(1-ramp(Math.abs(to),1.15,1.9))*ramp(far,3,8)*(1-ramp(far,17,27))
  }
  // Turns of the neck count to the left.
  m.bend-=w*.62*eye;m.face-=w*.75*eye;m.tilt+=w*.18*eye

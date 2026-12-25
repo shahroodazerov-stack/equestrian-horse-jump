@@ -1,7 +1,7 @@
 // Against the clock: one number for time and rails, nineteen names that stay, and the best
 // round in the save.
 import assert from 'node:assert/strict'
-import {board,bestOf,clockCourse,fencesOf,keep,lastPlace,nextPlace,nextTo,owed,placeIn,places,total} from '../../web/interface/clock'
+import {board,bestOf,clockCourse,fencesOf,keep,lastPlace,nextPlace,nextTo,owed,placeIn,places,standsAt,total} from '../../web/interface/clock'
 import {roundOf} from '../../web/interface/clock-rider'
 import {newest} from '../../web/riding-core'
 import {Run} from '../../web/run'
@@ -17,6 +17,8 @@ assert.equal(clockCourse(1).id,c.id,'One board for all horses')
 const rows=board(c);assert.equal(rows.length,19);assert.equal(new Set(rows.map(q=>q.name)).size,19)
 assert.ok(rows.every((q,i)=>!i||q.time>rows[i-1].time),'In order, and nobody level')
 assert.ok(rows.slice(1,9).every((q,i)=>q.time-rows[i].time<1.5),'Close together at the top');assert.equal(nextTo(rows)!.time,rows[18].time);assert.equal(nextTo(rows,rows[4].time)!.time,rows[3].time)
+// The place belongs to the best round. A slower one after it takes nothing away.
+assert.deepEqual(standsAt(rows,99,1),{top:1,place:1});assert.deepEqual(standsAt(rows,1,99),{top:1,place:1});assert.deepEqual(standsAt(rows,99),{top:99,place:20})
 assert.equal(nextTo(rows,1),undefined);assert.equal(placeIn(rows,1),1);assert.equal(placeIn(rows,99),20)
 // Rounds of the scripted riders: whoever only gives the legs is on the board, and there is room above a good one.
 const version=newest(0),wasm=new WebAssembly.Module(readFileSync(new URL('../../public/'+coreFile(version),import.meta.url)))

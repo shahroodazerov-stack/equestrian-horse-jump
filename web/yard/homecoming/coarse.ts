@@ -38,19 +38,37 @@ const metres=(o:T.Object3D,c:T.Camera)=>at.setFromMatrixPosition(o.matrixWorld).
 // as it was. They only began to do it too late for a page with a whole herd. They are told that the eye is `more`
 // times as far away as it is.
 const lens={matrixWorld:new T.Matrix4(),projectionMatrix:new T.Matrix4()}
+// The mane of single hairs does the same. It was as dear as the whole rest of him.
 export function sooner(root:T.Object3D,tail:(far:number)=>number,coat:(far:number)=>number){
- for(const [name,more] of [['Tail strands',tail],['Short hair',coat]] as const){
+ for(const [name,more] of [['Tail strands',tail],['Mane strands',tail],['Short hair',coat]] as const){
   const o=root.getObjectByName(name);if(!o)continue
   const own=o.onBeforeRender;o.onBeforeRender=function(r,s,c,...all){
    lens.matrixWorld.copy(c.matrixWorld);lens.projectionMatrix.copy(c.projectionMatrix);lens.projectionMatrix.elements[5]/=more(metres(o,c));own.call(this,r,s,lens as unknown as T.Camera,...all)
   }
  }
 }
+// Where a wisp leaves the dock it bends, and all its hairs mirror the sky at the same place: from five metres away that was
+// one white blot on a black tail, on every horse of the herd. Near the root they shine a quarter as much out here.
+export const CALM='mix(.25,1.,smoothstep(.10,.50,along))'
+export function calm(m:T.Material|undefined){
+ if(!m||m.userData.calm)return
+ m.userData.calm=true;const own=m.onBeforeCompile,key=m.customProgramCacheKey
+ m.onBeforeCompile=(shader,renderer)=>{own.call(m,shader,renderer);shader.fragmentShader=shader.fragmentShader.replace('float gleam=mix(',(shader.fragmentShader.includes('float roll_=')?`roll_*=${CALM};`:'')+`float gleam=${CALM}*mix(`)}
+ m.customProgramCacheKey=()=>key.call(m)+'calm'
+}
 // The short hairs that he has rubbed off on a fence are as pale as straw in the sun, and in the evening they stood on
 // his dock like a white feather. Out here they keep the colour that they have at the root.
-export function tidy(root:T.Object3D){
+// A black tail gives the sun back as white cords from here, so `dark` takes most of the shine off it.
+export function tidy(root:T.Object3D,dark=false){
+ if(dark)for(const name of ['Tail','Tail strands']){const shine=((root.getObjectByName(name) as T.Mesh|undefined)?.material as T.Material|undefined)?.userData?.shine;if(shine)shine.value*=.30}
+ for(const name of ['Tail','Tail strands'])calm((root.getObjectByName(name) as T.Mesh|undefined)?.material as T.Material|undefined)
  const o=root.getObjectByName('Tail strands') as T.Mesh|undefined;if(!o)return
- const {shape,rootDye:a,tipDye:b}=o.geometry.attributes;for(let i=0;i<shape.count;i++){if(shape.getX(i)>.2)continue;for(let k=0;k<3;k++)b.setComponent(i,k,.75*a.getComponent(i,k)+.25*Math.min(b.getComponent(i,k),2*a.getComponent(i,k)));shape.setY(i,Math.max(-.7,Math.min(.7,shape.getY(i))));shape.setW(i,.30)}
+ const {shape,place,rootDye:a,tipDye:b}=o.geometry.attributes
+ for(let i=0;i<shape.count;i++){if(shape.getX(i)>.25)continue
+  // The fourth number of its place says how brightly a hair shines, by what is left over of 13.7 times it. One in five
+  // shines ten times as much as the rest, and on the bend of the dock those few made the white feather.
+  const w=place.getW(i);place.setW(i,w-.62*((w*13.7)%1)/13.7)
+  for(let k=0;k<3;k++)b.setComponent(i,k,.75*a.getComponent(i,k)+.25*Math.min(b.getComponent(i,k),2*a.getComponent(i,k)));shape.setY(i,Math.max(-.7,Math.min(.7,shape.getY(i))));shape.setW(i,.30)}
 }
 // The locks under the single hairs have a long and a short list. The long one is for whoever could count them, and the
 // tail took it up again as soon as the single hairs were gone. `far` says whether this one is that far away.

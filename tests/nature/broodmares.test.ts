@@ -29,7 +29,7 @@ for(const c of trails.filter(c=>c.land==='bluegrass'))for(const low of [false,tr
   // Sod and dust from their hooves: two more calls while they run, none before and after.
   for(const m of flying)if(m.visible){assert.ok(m.count<=m.instanceMatrix.count);thrown=Math.max(thrown,m.count)}
   const now=all(),u=way.metres[k]-lane.from
-  for(const [,p,rows,w] of now){// The boards stand at 17.5 m, along the run at 10.6 m.
+  for(const [,p,rows,w] of now){// Every one is behind the boards of its own stretch (nature/paddocks.ts).
    const away=r.near(p.x,-p.z),m=way.nearest(p.x,-p.z),side=Math.sign((p.x-R[k0(m)][0])*(R[k0(m)+3][1]-R[k0(m)-3][1])-(-p.z-R[k0(m)][1])*(R[k0(m)+3][0]-R[k0(m)-3][0]));assert.ok(away>boards(lane,side,m)+1,`${low?'low ':''}a horse stands ${away.toFixed(1)} m from the track`);assert.ok(Math.abs(p.y-r.height(p.x,-p.z))<.3,'on the ground')
    const full=w.reduce((a,b)=>a+b,0);assert.ok(Math.abs(full-1)<.02,'its poses add up to one: '+full)
    for(const [j,row] of rows.entries())if(w[j]>.3){if(row>=runs[0]&&row<runs[1])galloped++;if(row>=trots[0]&&row<trots[1])trotted++}}
@@ -45,7 +45,8 @@ for(const c of trails.filter(c=>c.land==='bluegrass'))for(const low of [false,tr
  // The stretch may be 118 m long now (it was 92), so they end up to 145 m from where they grazed.
  // Seven run and six graze. It was twelve while only two of them trotted.
  assert.ok(low?!flying.length:flying.length===2&&thrown>10&&flying.every(m=>!m.visible),'turf flies while they run: '+thrown)
- assert.ok(n<=14,'fourteen at most');assert.ok(most<=(low?9000:60000),'triangles '+most);assert.ok(calls<=3,'calls '+calls)
+ // Eight run and twenty-six graze: since December 2026 they stand in all the paddocks along the way. What they may cost is the same.
+ assert.ok(n<=34,'thirty-four at most');assert.ok(most<=(low?9000:60000),'triangles '+most);assert.ok(calls<=3,'calls '+calls)
  console.log(low?'low':'high',n,'horses at',places.map(p=>r.near(p.x,p.v).toFixed(0)+' m').join(', '),'most triangles',most,'calls',calls,'beside him',beside.toFixed(0),'m, moved',far.toFixed(0),'m, fastest',fastest.toFixed(2))
 }
 assert.ok(seen>=9,'a herd and not a few: '+seen)

@@ -61,12 +61,12 @@ export function deciders(c:Course,stride:number,most=3,falls=known(c)?.[1]??''):
 // sentences of the last gates, newest last. She has several for each reason,
 // so that two gates in a row never sound alike.
 const words:Record<Reason,((n:string,horse:string)=>string)[]>={
- double:[n=>tr`Come to number ${n} in balance, you have no time to find it inside.`,n=>tr`Sit up as soon as you land inside number ${n}.`,n=>tr`Jump quietly into number ${n}, then you have room on the way out.`],
- water:[()=>tr`Look at the far edge of the water and keep your leg on.`,()=>tr`Go forward from six strides before the water.`,()=>tr`Don't take a pull in the last strides to the water.`],
- turn:[n=>tr`Look for number ${n} while you are still over the fence before it.`,n=>tr`Stay out in the turn to number ${n}, you need the metres in front of it.`,n=>tr`Outside rein in the turn to number ${n}, or the shoulder goes wide.`],
+ double:[n=>tr`Come to number ${n} in balance, you have no time to find it inside.`,n=>tr`Sit back as soon as you land inside number ${n}.`,n=>tr`Jump quietly into number ${n}, then you have room on the way out.`],
+ water:[()=>tr`Look at the far edge of the water and keep squeezing.`,()=>tr`Go forward from six strides before the water.`,()=>tr`Don't pull in the last strides to the water.`],
+ turn:[n=>tr`Look for number ${n} while you are still over the fence before it.`,n=>tr`Stay out in the turn to number ${n}, you need the metres in front of it.`,n=>tr`Hold the outside rein in the turn to number ${n}, or the horse drifts wide.`],
  distance:[n=>tr`Decide about your strides to number ${n} when you land.`,n=>tr`Count the strides to number ${n} when you walk it, and again when you ride it.`,n=>tr`Choose your strides to number ${n} early and stay with them.`],
- height:[(n,horse)=>tr`Bring ${horse} to number ${n} in balance and sit still.`,n=>tr`A short canter and a lot of leg to number ${n}.`,n=>tr`Keep your shoulders back in front of number ${n}.`],
- wide:[n=>tr`Don't come to number ${n} too slowly.`,n=>tr`Keep the leg on at number ${n}, it is the back rail that falls.`,n=>tr`Open the canter six strides before number ${n}.`],
+ height:[(n,horse)=>tr`Bring ${horse} to number ${n} in balance and sit still.`,n=>tr`Short strides and a lot of squeezing to number ${n}.`,n=>tr`Keep your shoulders back in front of number ${n}.`],
+ wide:[n=>tr`Don't come to number ${n} too slowly.`,n=>tr`Keep squeezing at number ${n}, it is the back rail that falls.`,n=>tr`Ride faster six strides before number ${n}.`],
  often:[n=>tr`Be careful at number ${n}, it falls a lot.`,n=>tr`Ride number ${n} like the big ones.`,n=>tr`Don't switch off at number ${n}.`]
 }
 export type Spoken={id:string,text:string}

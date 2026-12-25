@@ -14,7 +14,7 @@ let cut:[T.Texture,T.Texture]|undefined
 export const loadHouses=()=>going??=Promise.all([twelve('wild/homes'),...(['yew','leaf'].map(n=>picture('trees/near/hedge-'+n,{up:false,repeat:true})))] as const).then(([p,a,b])=>{sheets=p as typeof sheets;cut=[a as T.Texture,b as T.Texture]}).catch(e=>{going=undefined;throw e})
 
 // 20 to 29 belong to the carver's materials, see H in nature/crafted.ts.
-export const L={planks:0,boards:1,black:2,plaster:3,stone:4,stucco:5,rubble:6,thatch:7,tile:8,shingle:9,slats:10,siding:11,glass:12,paper:13,bloom:14,plain:15,hedge:16,wicker:17,cut:18,shoot:19,spray:30,hay:31,timber:32,plume:33}
+export const L={planks:0,boards:1,black:2,plaster:3,stone:4,stucco:5,rubble:6,thatch:7,tile:8,shingle:9,slats:10,siding:11,glass:12,paper:13,bloom:14,plain:15,hedge:16,wicker:17,cut:18,shoot:19,spray:30,hay:31,timber:32,plume:33,ivy:34,gourd:35,ashlar:36,leaded:37}
 export type C=readonly [number,number,number]
 export type P=[number,number,number]
 const R=Math.PI/180
@@ -287,6 +287,8 @@ export function houseMaterial(warm:number){
   s.vertexShader='attribute vec3 matter;varying vec3 mat_,at3,wide3;varying float own;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 w=vec4(transformed,1.);vec3 n=normal;own=0.;\n#ifdef USE_INSTANCING\nw=instanceMatrix*w;n=mat3(instanceMatrix)*n;own=fract(instanceMatrix[3].x*.37+instanceMatrix[3].z*.71);\n#endif\nmat_=matter;at3=vec3(position.x,position.y,position.z);wide3=mat3(modelMatrix)*n;}')
   s.fragmentShader=`varying vec3 mat_,at3,wide3;varying float own;uniform highp sampler2DArray sheet,slopes;uniform sampler2D yew,leafage;${noiseShader}
   // Which plant a hedge is cut from: dark green is yew, brighter green box, everything else beech in its autumn leaf.
+  // Leaves that stay on the twig all winter: most copper, some faded to tan, some dark, a few still green at the rib.
+  vec3 dead(float r){return r<.52?mix(vec3(.72,.66,.62),vec3(1.05,1.,.95),r/.52):r<.80?vec3(1.28,1.52,1.75):r<.92?vec3(.46,.42,.45):vec3(.62,1.12,.72);}
   float plantOf(vec3 t){return t.g>t.r*1.3?t.g>(t.r+t.b)*1.34?1.:0.:2.;}
   const float metres_[12]=float[12](${metres.map(v=>v.toFixed(2)).join(',')});const vec3 mean_[12]=vec3[12](MEANS);
   vec3 bump_;float gloss_,glow_,crev_;
@@ -325,13 +327,17 @@ export function houseMaterial(warm:number){
     vec4 c1=yew_>.5?texture2D(yew,a_):texture2D(leafage,a_),c2=yew_>.5?texture2D(yew,b_):texture2D(leafage,b_);
     float turn_=smoothstep(-.10,.10,(noise(q*2.3+own*7.)-.5)*1.1+(c2.a-c1.a)*.9);vec4 c=mix(c1,c2,turn_);vec2 n_=c.xy*2.-1.;n_.x*=mix(1.,-1.,turn_);
     float high=clamp((c.a-.3)/.7,0.,1.),big=noise(q*1.3+3.+own*5.)*.6+noise(q*4.1+9.)*.4,fresh=smoothstep(.62,.98,high)*smoothstep(.35,.75,noise(q*2.7+21.)),b=c.b/(yew_>.5?.44:.56);
-    diffuseColor.rgb=tint*pow(b,1.45)*(.36+.54*big)*mix(vec3(1.),vec3(1.10,1.,.82),big)*mix(vec3(1.),kind_>1.5?vec3(1.25,1.05,.9):vec3(1.42,1.28,.92),fresh);
+    diffuseColor.rgb=tint*pow(b,1.45)*(.36+.54*big)*mix(vec3(1.),vec3(1.10,1.,.82),big)*mix(vec3(1.),kind_>1.5?vec3(1.12,1.10,1.02):vec3(1.42,1.28,.92),fresh);
+    // No two leaves of a beech turn alike. Both halves of a leaf lie on one axis, so that axis tells the leaves apart.
+    if(kind_>1.5){float leaf_=.5+.5*sin(6.*atan(n_.y,n_.x)+9.*big);diffuseColor.rgb*=mix(vec3(1.),dead(leaf_),min(1.,length(n_)*2.4));}
     bump_=vec3(n_*1.15,1.);crev_=.22+.78*smoothstep(.30,.95,high);gloss_=.96;
    }else if(l==19){
     // A single shoot that stands out from the cut: needles in two ranks, or leaves on a twig. Everything between is air.
     float kind_=plantOf(tint),n_=kind_<.5?9.:kind_<1.5?5.:3.,side=sign(u.x),x=abs(u.x),y=u.y,reach_=min(1.,.35+y*4.)*(1.-.60*y*y*y),v=(y-x*(kind_<.5?.42:.30))*n_+(side>0.?.5:0.),f=abs(fract(v)-.5),t_=clamp(x/reach_,0.,1.);
     float wide_=kind_<.5?.27*(1.-.6*t_*t_):.47*sin(3.1416*pow(t_,.8));if(x>.05*(1.-y*.6)&&(x>reach_||f>wide_||v<0.))discard;
-    float r1=h2(vec2(floor(v),side+mat_.x*.01+floor(at3.x*13.)+floor(at3.z*17.)*7.));diffuseColor.rgb=tint*(.62+.75*r1)*(.70+.55*y)*(kind_>1.5?vec3(.80,.72,.62):vec3(1.35,1.22,.90));bump_=vec3(0.,0.,1.);crev_=.55+.45*y;gloss_=.97;
+    float r1=h2(vec2(floor(v),side+mat_.x*.01+floor(at3.x*13.)+floor(at3.z*17.)*7.)),r2=fract(r1*37.7);diffuseColor.rgb=tint*(.70+.55*y)*(kind_>1.5?dead(r1)*(.80+.35*r2)*(1.-.25*smoothstep(.06,.0,f)):vec3(1.35,1.22,.90)*(.62+.75*r1));
+    // Every leaf looks its own way and is folded along its rib.
+    bump_=kind_>1.5?vec3((r1-.5)*1.3,(r2-.5)*1.1+sign(fract(v)-.5)*.35,1.):vec3((r1-.5)*.5,0.,1.);crev_=.55+.45*y;gloss_=.97;
    }else if(l==30){
     // The end of a spruce branch: twigs in two ranks along a stem, each a brush of needles, paler where this year grew.
     float side=sign(u.x),x=abs(u.x),y=u.y,near_=1.-smoothstep(7.,16.,d),reach_=min(1.,.30+2.3*y)*pow(max(0.,1.-y),.72)*1.35,v=(y-x*.40)*8.+(side>0.?.5:0.),f=abs(fract(v)-.5),t_=clamp(x/max(reach_,.02),0.,1.);
@@ -361,6 +367,23 @@ export function houseMaterial(warm:number){
     float side=sign(u.x),x=abs(u.x),y=u.y,near_=1.-smoothstep(6.,18.,d),v=(y+x*.34)*17.+(side>0.?.5:0.),id=floor(v),r1=h2(vec2(id,side+floor(at3.x*9.)+floor(at3.z*9.)*3.)),reach_=min(1.,.18+2.6*y)*pow(max(0.,1.-y),.62)*1.5*(.62+.48*r1),f=abs(fract(v)-.5),t_=clamp(x/max(reach_,.02),0.,1.);
     float seed_=abs(fract(x*13.+r1*7.)-.5)*2.,wide_=mix(.46,.13+.25*seed_*(1.-t_*.6),near_);if(x>.030&&(x>reach_||f>wide_))discard;
     diffuseColor.rgb=tint*(.66+.60*r1)*(.74+.34*seed_*near_+.16*y);bump_=vec3((fract(v)-.5)*.6*near_,0.,1.);crev_=.6+.4*smoothstep(0.,.4,y);gloss_=.97;
+   }else if(l==34){
+    // Ivy on a wall: leaves with five points that lie over each other like tiles, each turned a little its own way, waxy,
+    // with pale veins. Towards the rim of the mat they thin out.
+    vec2 q=u*12.,base=floor(q);float top=-1.,near_=1.-smoothstep(9.,24.,d);vec3 leaf_=vec3(0.);vec2 lean_=vec2(0.);float who=0.,vein=0.;
+    for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 c=base+vec2(i,j),id=c+floor(at3.xy*.7)*13.;float r1=h2(id),r2=h2(id+7.3),r3=h2(id+19.1);vec2 at_=c+.5+.55*(vec2(r1,r2)-.5);vec2 m_=at_/12.;if(min(min(m_.x,m_.y),1.-max(m_.x,m_.y))<.05+.13*r3)continue;
+     vec2 e=q-at_;float turn_=3.1416+(r2-.5)*1.9,cs=cos(turn_),sn=sin(turn_);e=mat2(cs,-sn,sn,cs)*e;e.y+=.16;float a=abs(atan(e.x,e.y)),len=length(e)/(.62+.34*r1);
+     float lobe=max(max(pow(max(0.,1.-a/.62),1.25),.80*pow(max(0.,1.-abs(a-1.12)/.60),1.25)),.52*pow(max(0.,1.-abs(a-2.15)/.70),1.2)),edge=.50+.50*lobe;
+     if(len<edge&&r3>top){top=r3;who=r1;lean_=(vec2(r2,r1)-.5)*.9+e*.35;float ray=min(min(a,abs(a-1.12)),abs(a-2.15))*len;vein=smoothstep(.055,.012,ray)*near_;leaf_=vec3(1.)*(.70+.55*len);}}
+    if(top<0.)discard;
+    diffuseColor.rgb=tint*(.55+.95*who)*leaf_*mix(vec3(1.),vec3(1.35,1.18,.80),step(.86,top))*(1.+.75*vein);bump_=vec3(lean_,1.);crev_=.45+.55*top;gloss_=.58;
+   }else if(l==35){
+    // The skin of a pumpkin: hard and waxed, with streaks from stalk to blossom, pale pores, and corky scars where it rubbed.
+    float near_=1.-smoothstep(5.,16.,d),mid_=1.-smoothstep(14.,40.,d),streak=noise(vec2(u.x*64.+own*9.,u.y*3.1))*.6+noise(vec2(u.x*151.,u.y*7.7))*.4,blot=noise(u*vec2(7.,3.7)+own*5.)*.6+noise(u*19.)*.4;
+    vec2 g=u*vec2(74.,58.),i_=floor(g),f=fract(g)-.5-.5*(vec2(h2(i_),h2(i_+7.7))-.5);float pore=smoothstep(.20,.07,length(f))*step(.45,h2(i_+3.1)),scar=smoothstep(.022,.004,abs(noise(u*vec2(4.3,6.7)+31.)*.8+noise(u*23.)*.2-.5))*smoothstep(.52,.70,noise(u*vec2(2.3,1.9)+11.));
+    diffuseColor.rgb=tint*mix(1.,.80+.40*streak,mid_)*(.88+.24*blot);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.15+vec3(.07,.06,.03),pore*.55*near_);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.34,.25,.13),scar*.55);
+    float e_=.006,h0=noise(u*38.)*.6+streak*.4,hx=noise((u+vec2(e_,0.))*38.)*.6,hy=noise((u+vec2(0.,e_))*38.)*.6;bump_=vec3(-(hx-noise(u*38.)*.6)*.55*near_+f.x*pore*.5*near_,-(hy-noise(u*38.)*.6)*.55*near_+f.y*pore*.5*near_,1.);
+    crev_=1.;gloss_=mix(.40+.16*blot,.88,scar);
    }else if(l==17){
     // Split willow, woven over and under upright stakes.
     float row=floor(u.y/.036),k=u.x/.115+.5*mod(row,2.),v=fract(u.y/.036)-.5,over=.5+.5*cos(6.2832*k),fine=1.-smoothstep(14.,50.,d),q=noise(vec2(row*7.3,floor(u.x*1.7)));
@@ -370,7 +393,7 @@ export function houseMaterial(warm:number){
     float e=length(u),a=atan(u.y,u.x),wob=.012*sin(a*3.+own*9.)+.02*(noise(u*4.)-.5),ring=.5+.5*sin((e+wob)*260.),slow=noise(vec2((e+wob)*21.,3.3)),fine=1.-smoothstep(5.,20.,d);
     float crack=smoothstep(.10,.0,abs(fract(a*.955+.17*noise(vec2(e*9.,1.)))-.5)*e*5.)*smoothstep(.05,.2,e)*step(.55,noise(vec2(floor(a*.955)*3.7,2.)));
     diffuseColor.rgb=tint*(.80+.34*slow)*mix(1.,.86+.24*ring,fine)*(1.-.55*crack)*(.86+.2*noise(u*11.));gloss_=.8;
-   }else if(l==20){
+   }else if(l==36){
     // Limestone cut square and laid in courses, no two blocks from the same bed. Black runs where the rain comes down.
     float wear=clamp((mat_.z-20.)*2.5,0.,1.),row=floor(u.y/.34),long_=.62+.34*h2(vec2(row,3.1)),x=u.x/long_+h2(vec2(row,8.7))*7.;vec2 id=vec2(floor(x),row),in_=vec2(fract(x)*long_,fract(u.y/.34)*.34);
     float px=max(fwidth(u.x),fwidth(u.y)),e=min(min(in_.x,long_-in_.x),min(in_.y,.34-in_.y)),joint=smoothstep(.006+px*.8,.0,e)*min(1.,.012/max(px,.004)),r1=h2(id+.5),r2=h2(id+17.3),fine=smoothstep(.10,.02,px);
@@ -379,7 +402,7 @@ export function houseMaterial(warm:number){
     float run=noise(vec2(u.x*2.7,u.y*.17+3.))*.6+noise(vec2(u.x*9.1,u.y*.45))*.4,wet_=smoothstep(.62-.42*wear,.86-.30*wear,run)*(.18+.82*wear);diffuseColor.rgb*=mix(vec3(1.),vec3(.44,.43,.41),wet_*.85);
     float lichen=smoothstep(.66,.80,noise(u*3.3+9.)*.6+noise(u*11.)*.4);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.40,.36,.20),lichen*.22*fine);
     bump_=vec3((n.xy*2.-1.)*.7+fine*.5*(vec2(r1,r2)-.5)*.10,1.);crev_=mix(1.,n.z,.6)*(1.-.5*joint);gloss_=.93;
-   }else if(l==21){
+   }else if(l==37){
     // Small panes in lead, each set a little askew, so that one shows the sky and the next one the park. Behind them is
     // a room with walls, a ceiling and a far end, half of them with a blind partly down, and a few with a lamp.
     vec2 wide_=tint.rg*10.;float id=tint.b,bars=step(20.7+.5,mat_.z),k1=fract(id*7.31),k2=fract(id*13.7),k3=fract(id*29.3);
@@ -405,7 +428,7 @@ export function houseMaterial(warm:number){
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=gloss_;')
    .replace('#include <normal_fragment_maps>','{vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);vec2 ux=dFdx(mat_.xy),uy=dFdy(mat_.xy);float det=ux.x*uy.y-ux.y*uy.x;if(abs(det)>1e-12){vec3 t=normalize((px*uy.y-py*ux.y)*sign(det)),b=normalize((py*ux.x-px*uy.x)*sign(det));normal=normalize(normal+(t*bump_.x+b*bump_.y)*.95);}\n#ifdef DOUBLE_SIDED\n// A shoot takes the light of the hedge it grows from, whichever side of it is seen. What one sees of a hedge looks at\n// the lens, so that also settles which way is out where the whole thing has been mirrored.\nif(int(mat_.z+.5)==19||int(mat_.z+.5)==20){normal*=faceDirection;normal*=dot(normal,vViewPosition)<0.?-1.:1.;}\n#endif\n}')
    .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=vec3(1.,.56,.22)*glow_;')
-   .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nif(gloss_>.5)material.specularColor*=gloss_>.95?.18:.45;else if(int(mat_.z+.5)==21){vec3 r_=(vec4(reflect(normalize(-vViewPosition),normal),0.)*viewMatrix).xyz;material.specularColor=vec3(.125)*mix(.16,1.,smoothstep(.015,.075,r_.y-.13*noise(vec2(atan(r_.z,r_.x)*23.,own*7.))));}')
+   .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nif(gloss_>.5)material.specularColor*=gloss_>.95?.18:.45;else if(int(mat_.z+.5)==37){vec3 r_=(vec4(reflect(normalize(-vViewPosition),normal),0.)*viewMatrix).xyz;material.specularColor=vec3(.125)*mix(.16,1.,smoothstep(.015,.075,r_.y-.13*noise(vec2(atan(r_.z,r_.x)*23.,own*7.))));}if(gloss_>.95)material.specularF90=.12;')
    .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=crev_;reflectedLight.indirectSpecular*=crev_;')
  }
  m.customProgramCacheKey=()=>'wild-houses'+warm;return m

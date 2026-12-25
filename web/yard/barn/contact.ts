@@ -24,12 +24,12 @@ const lasts=1.55,shiver=`uniform vec4 jerkAt_;uniform float since_;
    // It starts beside the hand and goes on from there, the second time a little higher.
    float run=min(1.,t/.40),lives=smoothstep(0.,.045,t)*(1.-smoothstep(.30,.86,t));
    vec3 c=jerkAt_.xyz+vec3(.045+.105*run-.05*n,.055+.055*run+.03*n,0.),d=p-c;d.z*=.7;
-   float r=length(d*vec3(1.,.80,1.))/.100,e=lives*exp(-r*r)*(k==0?1.:.78);if(e<.003)continue;
+   float r=length(d*vec3(1.,.80,1.))/.125,e=lives*exp(-r*r)*(k==0?1.:.78);if(e<.003)continue;
    // The folds stand across the pull. They lean, they fork and they end, as folds do.
    // No two are as far apart, and none is a line: it rises out of the skin and goes back into it.
    float w=sn_(p*vec3(8.,5.,8.)+n*5.),q=(p.x+.30*p.y+.085*(w-.5)+.010*sin(t*44.)*(1.-t))/mix(.044,.062,sn_(p*vec3(5.,3.,5.)+11.+n)),f=.5+.5*sin(6.2832*q);
    float b=smoothstep(.18,.80,sn_(p*vec3(15.,9.,15.)+7.+n*3.));
-   o.x+=jerkAt_.w*e*.0038*f*b;o.y+=jerkAt_.w*e*.0075*sin(t*44.);o.z+=jerkAt_.w*e*.05*(1.-f)*b;
+   o.x+=jerkAt_.w*e*.0068*f*b;o.y+=jerkAt_.w*e*.0095*sin(t*44.);o.z+=jerkAt_.w*e*.20*(1.-f)*b;
   }
   return o;
  }
@@ -77,9 +77,12 @@ function teach(m:Loose['material']):Taught{
      vec3 N_=normalize((vec4(normalize(vNormal),0.)*viewMatrix).xyz);float open_=1.,tight_=1.;
      for(int i=0;i<${many};i++){
       float r_=nearA_[i].w;if(r_<=0.)continue;vec3 b_=nearB_[i].xyz-nearA_[i].xyz,p_=P_-nearA_[i].xyz;
-      vec3 d_=b_*clamp(dot(p_,b_)/max(dot(b_,b_),1e-6),0.,1.)-p_;float l_=max(length(d_),1e-4),o_=min(1.,r_*r_/(l_*l_)),f_=clamp(dot(N_,d_)/l_*.62+.38,0.,1.);
+      vec3 d_=b_*clamp(dot(p_,b_)/max(dot(b_,b_),1e-6),0.,1.)-p_;float l_=max(length(d_),1e-4),o_=min(1.,pow(r_/l_,2.6)),f_=clamp(dot(N_,d_)/l_*.62+.38,0.,1.);
       open_*=1.-.86*nearB_[i].w*o_*f_;tight_*=1.-.90*nearB_[i].w*smoothstep(1.65,.95,l_/r_)*f_;
      }
+     // Close under it it is dark and a hand's breadth away there is nothing left. The light that has gone into the hair comes
+     // out again beside it, most of all from pale hair, so it is brown there or grey and never a black cloud.
+     open_=mix(.30+.34*smoothstep(.02,.30,dot(diffuseColor.rgb,vec3(.3,.6,.1))),1.,open_*open_*(3.-2.*open_));tight_=mix(.16,1.,tight_);
      reflectedLight.indirectDiffuse*=open_;reflectedLight.indirectSpecular*=open_*open_;float direct_=mix(1.,open_,.35)*tight_;reflectedLight.directDiffuse*=direct_;reflectedLight.directSpecular*=direct_;
      #ifdef USE_SHEEN
       sheenSpecularDirect*=direct_;sheenSpecularIndirect*=open_;

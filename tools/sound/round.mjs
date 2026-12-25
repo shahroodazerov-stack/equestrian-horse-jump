@@ -9,6 +9,7 @@
 // More to set: "wetness" 0 to 1, "packs":false for the computed sounds alone,
 // "solo":"ground" for one bus, "bare":true without the open air, "rain" 0 to 1, "from" and "to" in seconds for a part of the ride,
 // "end":{"lead":true,"home":true} for what the game adds to the applause,
+// "open":true for a landscape without its woods, lanes and walls.
 // "voices":true lets the commentators speak, as far as public/sound/voice has them.
 // "home":7 for a lesson at home, the last one here.
 // "hand":"good", "idle" or "rush" for a ride of today's riding, "saddle":true for the
@@ -50,7 +51,9 @@ try{
 async function render({ride,site,course,o}){
  const [{ArenaAudio},{Run},{Reader},{empty},{defaults},{coursesAt,visit,stops},{coreFile},{dry},{placeOf}]=await Promise.all(['web/audio','web/run','web/show/moments','web/sim','web/controls','content/circuit','web/riding-core','web/light/conditions','web/sound/place'].map(f=>import(`/${f}.ts`)))
  const {intro,schooling,ring,xc}=await import('/content/courses.ts')
- const c=site<0?ride.c.g?ride.c:[intro,schooling,xc,...ring].find(x=>x.id===ride.c):visit(coursesAt(site)[course],site,0,stops[site].sand)
+ let c=site<0?ride.c.g?ride.c:[intro,schooling,xc,...ring].find(x=>x.id===ride.c):visit(coursesAt(site)[course],site,0,stops[site].sand)
+ // A stored ride does not say where it was ridden. With "site" it goes back to that ring.
+ if(site<0&&!c.circuit&&o.site!==undefined)c={...c,circuit:{site:o.site,mount:0,sand:stops[o.site].sand}}
  const wasm=new WebAssembly.Module(await (await fetch('/'+coreFile(ride.version))).arrayBuffer())
  ride.c=c
  if(o.rain)c.conditions={...dry,rain:o.rain,cloud:1,wet:.5}
@@ -76,6 +79,7 @@ async function render({ride,site,course,o}){
  await audio.build(a)
  if(o.bare){audio.amb.disconnect();audio.nature.ride=()=>{}}
  audio.set(o.solo?{...defaults,...Object.fromEntries(['horse','ground','space','bell','cue'].map(k=>[k+'Mix',k===o.solo?1:0]))}:defaults)
+ if(c.land&&!o.open)audio.places=(await import('/web/nature/rooms.ts')).roomsOf
  audio.enter(c);if(o.saddle)audio.saddle(true)
  const hits=kept(audio.impacts.hits),answers=kept(audio.impacts.answers.list)
  audio.takes.start(signals.find(x=>x.e.type===2)?.e.tick??0)

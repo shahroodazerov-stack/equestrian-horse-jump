@@ -59,6 +59,9 @@ export function ridingLight(volume:Uint32Array,row:number,rays:Path[][],floor:Fo
 
 // Apply the local transfer to indirect diffuse only. The key light,
 // specular lobe and eye highlights already have their own visibility.
+// A rein or a stirrup is one material for every pair. It takes the light once, for as long as
+// anybody has it on: with each new pair on top it would be another shader every time.
+const shared=new WeakMap<T.Material,{map:T.Data3DTexture,by:number,off:()=>void}>()
 export function receiveLight(root:T.Group,map:T.Data3DTexture){
  const altered=new Set<T.Material>(),restore:(()=>void)[]=[]
  root.traverse(o=>{
@@ -66,6 +69,7 @@ export function receiveLight(root:T.Group,map:T.Data3DTexture){
   const m=o.material
   if(!(m instanceof T.MeshLambertMaterial||m instanceof T.MeshStandardMaterial)||altered.has(m))return
   altered.add(m)
+  const had=shared.get(m);if(had?.map===map){had.by++;restore.push(()=>{if(!--had.by)had.off()});return}
   const compile=m.onBeforeCompile,key=m.customProgramCacheKey,id=key.call(m)
   m.customProgramCacheKey=()=>id+'-riding-light'
   m.onBeforeCompile=(shader,renderer)=>{
@@ -86,7 +90,8 @@ export function receiveLight(root:T.Group,map:T.Data3DTexture){
     reflectedLight.indirectDiffuse*=${decode}*(mat3(fetchX,fetchY,fetchZ)*(faceAxis*faceAxis));
    `)
   }
-  restore.push(()=>{m.onBeforeCompile=compile;m.customProgramCacheKey=key})
+  const mine={map,by:1,off(){m.onBeforeCompile=compile;m.customProgramCacheKey=key;if(shared.get(m)===mine)shared.delete(m)}}
+  shared.set(m,mine);restore.push(()=>{if(!--mine.by)mine.off()})
  })
  return ()=>{for(const release of restore)release()}
 }

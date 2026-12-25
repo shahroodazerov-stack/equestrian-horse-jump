@@ -44,7 +44,7 @@ export function furniture(root:T.Object3D,ground:(x:number,z:number)=>number,ski
  wall(0,.34,-.31,1.9,.44,.012);wall(0,.34,.31,1.9,.44,.012);wall(-.95,.34,0,.012,.44,.62);wall(.95,.34,0,.012,.44,.62);wall(0,.13,0,1.9,.012,.62);wall(0,.565,-.32,1.96,.03,.035);wall(0,.565,.32,1.96,.03,.035);wall(-.965,.565,0,.035,.03,.66);wall(.965,.565,0,.035,.03,.66);for(const x of [-.7,.7])wall(x,.06,0,.09,.13,.56)
  const merged=join(tubes);const metal=new T.Mesh(merged,zinc);metal.name='Trough';metal.castShadow=metal.receiveShadow=true;root.add(metal)
  const water=new T.Mesh(new T.PlaneGeometry(1.88,.60).rotateX(-Math.PI/2).translate(tx,ty+.49,tz),new T.MeshStandardMaterial({color:0x141a16,roughness:.04,metalness:0,envMapIntensity:1}));water.name='Water';root.add(water)
- for(const k of ['bark','stone','slab','ends','earth'] as const)skin[k].dispose()
+ for(const k of ['bark','stone','birch','ends','earth'] as const)skin[k].dispose()
  return {trough:V(tx,ty+.49,tz-.1),gate:swing}
 }
 function join(list:T.BufferGeometry[]){

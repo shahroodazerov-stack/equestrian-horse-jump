@@ -45,8 +45,9 @@ let held={x:0,y:0}
 const eye=new PerspectiveCamera(30,1,.04,1800),pan=[carriage(),carriage()],runs=panning()
 
 export const leads=(faults:number,time:number)=>{
- const rows=app.outcome?.rows
- return !!rows&&rows.every(q=>q.you||q.out||q.faults>faults||q.faults===faults&&q.time>time)
+ // In a jump-off only the times of the jump-off count, and whoever is not in it is behind.
+ const o=app.outcome
+ return !!o?.rows.every(q=>{const r=o.first?q.off:q;return q.you||q.out||!r||r.faults>faults||r.faults===faults&&r.time>time})
 }
 // Takes the place of the results for a while. False when this ride has none of it:
 // a rehearsal, an exercise at home, a test, or a round that did not get home. After a lesson he
@@ -123,7 +124,7 @@ onScreen('away',{open:()=>goOn(),frame(now,dt){
  if(out.at>=cuts.end&&!again.coming()){stop();return}
  if(!canDraw())return
  discardDraw()
- const at=motion.sample(s,carry),room=beside()
+ const at=motion.sample(s,carry,run.rec.version),room=beside()
  // Behind the horse the picture moves over before the plate is read.
  moved=app.cfg.reduced?1:Math.min(1,moved+dt*3.5);app.view.optics.side=moved*(room.x-.5)
  const next=out.at>=cuts.face&&out.at<cuts.by&&long?'face':(shot||high)&&out.at>=cuts.by?'by':on,cut=next!==on;if(cut){on=next;app.view.reset()}

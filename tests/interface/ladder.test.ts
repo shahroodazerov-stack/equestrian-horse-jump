@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {schooling} from '../../content/courses'
 import {presets} from '../../content/ride-events'
 import {presetAids,presetOf,type Aids} from '../../web/interface/aids'
-import {helped,nextStep,passes,settled,way,without} from '../../web/interface/ladder'
+import {helped,nextStep,passes,settled,way,without,holdsBack} from '../../web/interface/ladder'
 import {round} from '../../tools/riding/round'
 import {skills} from '../../tools/riding/players'
 let a:Aids={...presetAids.guided},seen:(string|undefined)[]=[],n=0
@@ -19,4 +19,7 @@ const ride=(help:number,score=0,status=1)=>({help,result:{status,score},c:{mode:
 assert.ok(settled([ride(37),ride(5),ride(37)],37));assert.ok(!settled([ride(37),ride(37,4)],37));assert.ok(!settled([ride(37),ride(5)],37))
 // Most rounds of the ride at home end with one rail at most, with every help of the horse and the rider off as well.
 for(const help of [{...presets.club,turn:false},presets.expert]){let got=0;for(let seed=1;seed<=6;seed++){const r=round(schooling,{...skills.keyboard,help},{seed});if(passes({status:r.status,score:r.faults}))got++}assert.ok(got>=4,`${got} of 6`)}
+// Against the clock the turn is offered to who rides clear among the first nine and stands still, and to nobody else.
+const still={owed:0,place:9,by:.1};assert.ok(holdsBack(presetAids.club,still))
+for(const [mine,r] of [[presetAids.novice,still],[presetAids.expert,still],[presetAids.club,{...still,owed:4}],[presetAids.club,{...still,place:10}],[presetAids.club,{...still,by:1.2}],[presetAids.club,{owed:0,place:9}]] as const)assert.ok(!holdsBack(mine,r))
 console.log(`From guided to nothing in ${n} steps, and each can be ridden at home`)

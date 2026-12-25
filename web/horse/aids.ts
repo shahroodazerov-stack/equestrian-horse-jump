@@ -172,7 +172,7 @@ export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number
  // carried and no more: it falls from the dock in an arch, open, and hangs into the swing of the back.
  // Before a fence the croup belongs to the jump, as in quartersOf.
  const bell_=Math.sin(phase-.6),free_=1-.6*round,dips=1-smooth((readiness(s,version)-.35)/.5)
- add(m,flow,{neck:.045+.03*spring,head:.02,up:-.004*round-.022*(1-round),step:.40*(1-.4*round),bounce:.08*(1-.95*round),sink:-.055*high*(1-round)*dips,flag:.36*free_,open:.9,mane:1.1,nostril:.20,lid:-.12,tuck:.03+.012*leaps*reach(phase),under:.10-.05*round,
+ add(m,flow,{neck:.045+.03*spring,head:.02,up:-.004*round-.022*(1-round),step:.40*(1-.4*round),bounce:.08*(1-.95*round),sink:-(version<26?.055*high:.050*Math.tanh(rises/2))*(1-round)*dips,flag:.36*free_,open:.9,mane:1.1,nostril:.20,lid:-.12,tuck:.03+.012*leaps*reach(phase),under:.10-.05*round,
   swish:.56*Math.sin(phase+.4),roll:.010*bell_,yaw:-.012*Math.sin(phase-.2),aside:.014*bell_,swing:-.020*Math.sin(phase-.2),lilt:.14*free_})
  // First one ear goes back to the rider and forward again, a moment later the other, over and over. And now and
  // then, as he lands on the forefeet, he blows softly through the nose.

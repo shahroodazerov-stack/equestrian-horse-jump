@@ -4,7 +4,8 @@
 import assert from 'node:assert/strict'
 import {gallop} from '../../tools/gait/gallop'
 
-const {flat,uphill,downhill,tired}=await gallop({most:6}),all=Object.entries({flat,uphill,downhill,tired})
+// Twelve strides of each: with six, the withers of a tired horse went 1.4 cm more or 2.2, depending on where the rider was on his way.
+const {flat,uphill,downhill,tired}=await gallop({most:12}),all=Object.entries({flat,uphill,downhill,tired})
 const within=(name:string,x:number,a:number,b:number)=>assert(x>=a&&x<=b,`${name}: ${x.toFixed(1)}, should be ${a} to ${b}`)
 for(const [where,r] of all){
  assert(r.n>=5,`${where}: only ${r.n} strides to look at`)

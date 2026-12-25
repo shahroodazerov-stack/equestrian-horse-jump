@@ -16,7 +16,7 @@ import {afterwards} from './afterwards'
 import {answer,kept,neckAfter,ridden as aided} from './aids'
 import {formAt,good} from './jump-form'
 import {country} from './field-form'
-import {since as strides,slack} from '../jump/landing'
+import {runsOut,since as strides,slack} from '../jump/landing'
 import {halt,type Halt} from '../jump/stop'
 import {raises} from '../jump/takeoff'
 import {aims,sent} from '../jump/aims'
@@ -28,7 +28,7 @@ import {bit,restless} from './restless'
 import {sight,sightsOf} from './sights'
 import {quartersOf} from './stride-behind'
 import {schooled} from './schooled'
-import {readiness,slowed,stillThere,watch} from './gait-change'
+import {busyWith,changeOf,readiness,slowed,stillThere,watch} from './gait-change'
 import {unsure} from './doubt'
 import {fights,offended} from './temper'
 import {bell,blank,bounded,moodAt,type Mood,type Rode,type Way} from './reactions'
@@ -139,9 +139,9 @@ export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120,turn=s[32
  way.changed=ago(H.LeadChange);way.earlier=ago(H.LeadChange,1)
  // What the clock of the ground lacks after a landing: jump/landing.ts.
  // In the air: the seconds between the landing before and this take-off.
- way.touched=0;way.stood=Infinity
- if(version>=strides&&s[19]>=0){const off=lastOf(events,H.TakeOff,s[0]),l=off&&lastOf(events,H.Landing,off.tick);if(l)way.stood=(off.tick-l.tick)/120}
- if(version>=strides&&c.mode!==2&&s[19]<0){const l=lastOf(events,H.Landing,s[0]),off=l&&lastOf(events,H.TakeOff,l.tick);if(off)way.touched=slack(off.tick,l.tick,s[43])}
+ way.early=s[19]>=0&&version>=strides?Math.max(0,lastOf(events,H.TakeOff,s[0])?.jump?.off??0):0;way.touched=0;way.runs=0;way.braked=0;way.stood=Infinity;let left:number|undefined
+ if(version>=strides&&s[19]>=0){const off=lastOf(events,H.TakeOff,s[0]),l=off&&lastOf(events,H.Landing,off.tick);if(l){way.stood=(off.tick-l.tick)/120;left=l.index}}
+ if(version>=strides&&s[19]<0){const l=lastOf(events,H.Landing,s[0]),off=l&&lastOf(events,H.TakeOff,l.tick);if(off){way.touched=slack(off.tick,l.tick,s[43]);if(c.mode===2){const flew=off.jump?.forward??0;way.runs=runsOut(s[4],flew,ago(H.Landing));way.braked=version<32?0:Math.max(0,flew-s[4])/2}}}
  // How long he has stood. The core does not tell, so the last picture of him going does,
  // and one from another moment of the ride says nothing.
  const waited=way.went===undefined?9:(s[0]-way.went)/120
@@ -150,7 +150,8 @@ export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120,turn=s[32
  // Whoever was fidgeting when he is sent on ends that within his first step: his head fell by 10 cm in the tick in which he set off.
  if(way.rose&&s[0]<way.rose.tick)way.rose=undefined
  const fidgets=Math.max(stood,way.rose&&s[4]>.05?Math.min(1.4,way.rose.had)-(s[0]-way.rose.tick)/40:0)
- // The last step before a halt runs out of him (gait-change.ts).
+ // The last step before a halt runs out of him, and the next fence is the one that he goes to (gait-change.ts).
+ const due=s[24]
  const refusal=lastOf(events,H.Refusal,s[0]);s=slowed(s,version,version>=26&&refusal?{since:(s[0]-refusal.tick)/120,was:refusal.approach?.[0]??0}:undefined)
  // Up to 22 the speed alone says which gait it is.
  const feet=way as Going
@@ -164,13 +165,16 @@ export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120,turn=s[32
   feet.stop=Math.max(1e-6,smooth(refused/.22)*(1-smooth((refused-1.1)/.6)));const ran=wanted(ride,e.tick)>=3&&(version<26||v>2);feet.ran=ran&&(version<26||refused<1.1);feet.left=refused<.5?Math.max(0,far-1.6)/Math.max(1.5,v/1.6):undefined;fast=ran?v:0
   if(version>=strides&&c.mode!==2&&!e.side&&ran)feet.held=halt(refused,v,far)
  }
+ // Whose turn it is not has his eyes once it is near, and the right one lets go of them.
+ const there=busyWith(s,version),other=there.s[24]===due?0:s[19]>=0?1:there.left*smooth((9-there.s[21])/4)
  way.mood=moodAt(events,s[0],s,version,clock,(m,free)=>{
-  manage(m,s,free,{next:c.mode===1?undefined:c.g[s[24]],steps,changed:way.changed,earlier:way.earlier,stopped:refused,stood,ran:fast,version})
-  country(m,s,free,{c,landed:ago(H.Landing),version})
+  manage(m,s,free,{next:c.mode===1?undefined:c.g[due],other,steps,changed:way.changed,earlier:way.earlier,stopped:refused,stood,ran:fast,version})
+  country(m,s,free,{c,landed:ago(H.Landing),version,runs:way.runs,flies:changeOf(s,version).flies,left,after:way.stood})
   // What it weighs: before the fence, behind it and in the corners (weight.ts).
-  const flying=c.mode!==2&&s[19]>=0,land=flying?(s[19]-1)*s[43]:ago(H.Landing)+(way.touched??0);gathers(m,s,free,c,version,refused,feet.left);lands(m,s,land,flying?c.g[s[46]||s[24]]?.h??1:over(events,s[0],c),version,c.mode!==2);goesOn(m,s,land,version);if(c.mode!==2)jabbed(m,s,version);if(version>=strides&&c.mode===0&&s[St.Down]<=0&&(flying||land<.5))way.opens=aims(m,sent(steps,s[0],looks),free,flying?s[19]*s[43]:-1,land);digs(m,s,free*(version<26?1:1-(feet.stop??0)),turn,version);if(c.mode!==1)quartersOf(m,s,free,version,way.manner.croup);else schooled(m,s,free,version)
+  // Up a step of a bank he is off again before the landing is over, and it runs out in the air.
+  const up=(c.mode!==2||version>=strides)&&s[19]>=0,to=(s[19]-1)*s[43],stays=up&&version>=strides&&(way.stood??9)<.4,flying=up&&!stays,land=flying?to:stays?way.stood!+s[19]*s[43]:ago(H.Landing)+(way.touched??0);gathers(m,s,free,c,version,refused,feet.left,way.early);lands(m,s,land,flying?c.g[s[46]||s[24]]?.h??1:over(events,s[0],c),version,c.mode!==2||version>=strides);if(stays)lands(m,s,to,c.g[s[46]||s[24]]?.h??1,version);goesOn(m,s,land,version);if(c.mode!==2)jabbed(m,s,version);if(version>=strides&&c.mode===0&&s[St.Down]<=0&&(flying||land<.5))way.opens=aims(m,sent(steps,s[0],looks),free,flying?s[19]*s[43]:-1,land);digs(m,s,free*(version<26?1:1-(feet.stop??0)),turn,version);if(c.mode!==1)quartersOf(m,s,free,version,way.manner.croup);else schooled(m,s,free,version)
   const riderless=s[St.Down]>0
-  if(!riderless){const neck=m.neck;aided(m,s,version,free,clock,events,neckAfter(steps,s,version,turn));if(version>=strides&&c.mode!==2)raises(m,neck,readiness(s,version),flying?s[19]*s[43]:-1);answer(m,s,version,steps,free,way.seed??0,way.manner.lash);offended(m,s,free,events,steps,version,way.seed??0,way.manner);if(version>=25){fights(m,s,free,way.manner);unsure(m,s,version,free,clock,way.seed??0)}kept(m)}
+  if(!riderless){const neck=m.neck;aided(m,s,version,free,clock,events,neckAfter(steps,s,version,turn));if(version>=strides)raises(m,neck,readiness(s,version),up?s[19]*s[43]:-1);answer(m,s,version,steps,free,way.seed??0,way.manner.lash);offended(m,s,free,events,steps,version,way.seed??0,way.manner);if(version>=25){fights(m,s,free,way.manner);unsure(m,s,version,free,clock,way.seed??0)}kept(m)}
   ridden(m,clock,way.seed??0,s,riderless?0:free,way.manner,version>=26?{c,stood:fidgets,rung:c.circuit&&c.g.length>2?Math.min(s[0]/120,ago(H.Start)):1e3}:undefined)
   uneven(m,s,free,clock,way.seed??0,c,version)
   afterwards(m,events,s,free,way.seed??0,way.manner.jig,way.manner.glad)

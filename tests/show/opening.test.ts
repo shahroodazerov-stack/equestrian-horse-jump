@@ -9,7 +9,7 @@ import {coreFile,newest} from '../../web/riding-core'
 import {free,open} from '../../web/show/ground'
 import {Arrive} from '../../web/show/opening/arrive'
 import {mark} from '../../web/show/opening/mark'
-import {sightOf} from '../../web/show/opening/sights'
+import {landmark,sightOf} from '../../web/show/opening/sights'
 import {sight} from '../../web/show/replay/shots'
 import {plant} from './planted'
 const last=newest(0),riding=[21,25,last],cores=riding.map(v=>new WebAssembly.Module(readFileSync(new URL('../../public/'+coreFile(v),import.meta.url))))
@@ -33,7 +33,7 @@ for(const site of stops.keys())for(const [k,plain] of coursesAt(site).entries())
  assert.ok(miss<1.5,`${where}: ${miss.toFixed(1)} m beside his place`)
  assert.ok(a.salute>2.2&&a.salute<2.6,`${where}: the bell rings ${a.salute.toFixed(1)} s after his hand left the reins`)
  // What the place is known for is behind him, in the middle of the picture.
- const known=sightOf(c)
+ const known=landmark(c)
  if(known){const to=Math.atan2(known.at[0]-m.lens[0],known.at[2]-m.lens[2]),him=Math.atan2(s[1]-m.lens[0],-s[2]-m.lens[2]);assert.ok(Math.abs(Math.sin(to-him))<.36,`${where}: ${(Math.asin(Math.sin(to-him))*57.3).toFixed(0)} degrees beside it`)}
  assert.equal(JSON.stringify(c),was,`${where}: the course has changed`)
 }
