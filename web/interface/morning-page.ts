@@ -6,7 +6,7 @@ import {satinOf,yearOf} from '../yard/won'
 import {gate} from '../yard/homecoming/rules'
 import {voices} from '../yard/homecoming/voices'
 import {stalls} from '../yard/pages/stalls'
-import {say,tr} from '../../content/text'
+import {tr} from '../../content/text'
 import {stops} from '../../content/circuit'
 import {on} from '../app/actions'
 import {persist} from '../app/apply'
@@ -40,7 +40,7 @@ function morning(){
  const e=app.disk.night;page('morning');app.lessonAt=-1;app.grandPrix=undefined
  const n=nextLesson(),go:Offer=n>=0?{act:'lesson',text:n===1?tr`Lesson 2, you steer`:tr`Lesson ${n+1}`}:{act:'career',text:tr`New career`}
  const words=e?morningWords(e):[]
- ui.innerHTML=`<div class="cover stage panel morning"><i class="dark" aria-hidden="true"></i><header><h1>${e?.horse??stalls().list[0].horse.name}</h1><p class="when">${morningAt}</p></header><div class="tale">${words.map(w=>`<p>${w}</p>`).join('')}</div><footer class="bar"><div class="actions"><button class="primary" data-act="${go.act}" data-first>${go.text}</button><button class="secondary" data-act="morning-show">${tr`${say(stops[nextShow].city)}, against the clock`}</button></div><div class="legend"><span>${legend.more}</span><button class="crumb" data-act="home"><i>${legend.back}</i>${tr`Main menu`}</button></div></footer></div>`
+ ui.innerHTML=`<div class="cover stage panel morning"><i class="dark" aria-hidden="true"></i><header><h1>${e?.horse??stalls().list[0].horse.name}</h1><p class="when">${morningAt}</p></header><div class="tale">${words.map(w=>`<p>${w}</p>`).join('')}</div><footer class="bar"><div class="actions"><button class="primary" data-act="${go.act}" data-first>${go.text}</button><button class="secondary" data-act="morning-show">${tr`${stops[nextShow].city}, against the clock`}</button></div><div class="legend"><span>${legend.more}</span><button class="crumb" data-act="home"><i>${legend.back}</i>${tr`Main menu`}</button></div></footer></div>`
  announce([e?.horse,morningAt,...words].filter(Boolean).join('. '))
  door.barn?.open();fetchPlace(nextShow)
  // He has heard the step on the stones.
