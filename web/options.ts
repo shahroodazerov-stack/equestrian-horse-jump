@@ -12,7 +12,7 @@ export const sections=Object.keys(titles)
 export const lines:Record<string,Line[]>={
  Riding:[
   {key:'sensitivity',name:tr`Steering`,note:tr`How far the horse turns for the same key or stick.`,range:[.55,1.5,.05],show:percent},
-  {key:'hold',name:tr`Tap instead of hold`,note:tr`One press holds a rein or a leg, the next lets go.`},
+  {key:'hold',name:tr`Tap instead of hold`,note:tr`One press holds a rein, the next lets go. A tap is a whole leg.`},
   {key:'beeps',name:tr`Take-off tone`,note:''},
   {key:'dist',name:tr`Camera distance`,note:'',range:[4.8,8,.1],show:v=>v.toFixed(1)+' m'},
   {key:'fov',name:tr`Field of view`,note:'',range:[39,61,1],show:v=>v+'°'}],
@@ -47,7 +47,8 @@ export const lines:Record<string,Line[]>={
   {key:'showGap',name:tr`Gap to the leader`,note:tr`Ahead or behind, at three or four fences.`},
   {key:'showNumber',name:tr`Number at the fence`,note:''},
   {key:'showMap',name:tr`Course in the corner`,note:tr`Lower right.`,items:[tr`Off`,tr`On`]},
-  {key:'showWord',name:tr`Word after a fence`,note:tr`Deep, right, long or rail, and why.`},
+  {key:'showWord',name:tr`Word after a fence`,note:tr`Good spot, too close or rail down, and why.`},
+  {key:'showBeat',name:tr`Beat of the canter`,note:tr`Two bars beside the horse. They meet where the leg belongs.`,items:[tr`Off`,tr`Until I have it`,tr`Always`]},
   {key:'hudSize',name:tr`Size while riding`,note:'',range:[.8,1.5,.05],show:percent},
   {key:'text',name:tr`Text size in menus`,note:'',range:[.95,1.35,.05],show:percent},
   {key:'contrast',name:tr`High contrast`,note:''},

@@ -1,6 +1,7 @@
 // The part of portrait.mjs that runs in the page: one rider in a plain
 // studio, with the skies, the lamps, the shadow map and the camera of the
 // game. No horse and no venue.
+import {faceComes} from '../../web/faces/kin'
 import * as T from 'three'
 import {renderer} from '../../web/render'
 import {broadcast,tagSubject,subject} from '../../web/broadcast'
@@ -29,6 +30,7 @@ const views:Record<string,{eye:number[],at:number[],fov:number,open:number}>={
  nearother:{eye:[.47,-.015,-.17],at:[-.01,-.036,-.004],fov:25,open:.002},
  eyes:{eye:[.40,-.004,.02],at:[0,.0,.0],fov:16,open:.002},
  mouth:{eye:[.245,-.040,.075],at:[.012,-.068,.004],fov:16,open:.002},
+ nose:{eye:[.245,-.010,.075],at:[.012,-.034,.004],fov:16,open:.002},
  chest:{eye:[1.75,-.02,.0],at:[-.03,-.19,0],fov:17,open:.004},side:{eye:[1.25,.0,1.2],at:[-.05,-.19,0],fov:17,open:.004},
  // Hands: counted from the right one. From outside, from above as the rider sees it, from inside, from in front.
  hand:{eye:[.10,.10,.48],at:[.0,.0,0],fov:24,open:.002},handtop:{eye:[.13,.46,-.16],at:[.0,.0,0],fov:24,open:.002},handin:{eye:[.12,.08,-.48],at:[.0,.0,0],fov:24,open:.002},handfront:{eye:[.46,.08,.12],at:[.0,.0,0],fov:24,open:.002},
@@ -51,7 +53,8 @@ export async function open(W:number,H:number,which:number[]){
     d.castShadow=true;d.shadow.mapSize.setScalar(256);Object.assign(d.shadow.camera,{left:-1.17,right:1.17,top:1.17,bottom:-1.17,near:.5,far:12});d.shadow.normalBias=.012;d.shadow.bias=-.00019
    }
   }
-  person=rider(who,Number(kit.mode??0),kit.low==='1',{...riderOf(undefined,who),...kit} as never);const face=new T.Vector3(...person.fit.face)
+  const like=Number(kit.like??0);while(faceComes(who,like))await new Promise(f=>setTimeout(f,20))
+  person=rider(who,Number(kit.mode??0),kit.low==='1',{...riderOf(undefined,who),...kit,like} as never);const face=new T.Vector3(...person.fit.face)
   world.userData.face=face
   if(l.night){
    const env=athensLight(true);world.environment=env;world.add(diffuseProbe(env,1))

@@ -177,7 +177,7 @@ function padArt(k:Kit,cloth:T.Color){
     c.fillStyle='#f7f7f4';c.beginPath();c.roundRect(-62,-40,124,80,9);c.fill();c.lineWidth=2.5;c.strokeStyle='rgba(20,24,34,.85)';c.stroke()
     c.fillStyle='#14171f';c.font='bold 62px "Helvetica Neue",Arial,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(String(k.number),0,4)
    }
-   c.translate(-30,-116);flag(c,k.team)
+   if(k.team){c.translate(-30,-116);flag(c,k.team)}
    c.restore()
   }
  })

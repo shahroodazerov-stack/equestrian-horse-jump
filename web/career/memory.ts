@@ -4,7 +4,7 @@ import {calendar,places,type Show} from '../../content/season-plan'
 import {Ends} from '../../content/ride-events'
 import type {Course,Gate} from '../../content/courses'
 import {answers} from '../../content/story/answers'
-import {asBegun,classes,courseOf,kinds,type Class} from '../contest'
+import {classes,courseOf,kinds,type Class} from '../contest'
 import {pages} from './notebook'
 import {year} from './year'
 import {blank,cast,riders,type Fact,type FactOf,type FenceKind,type Known,type Memory,type Result,type Rider,type Round,type Said,type Spot,type Theirs,type Trade,type Vow,type Who} from './facts'
@@ -39,9 +39,9 @@ export const resultOf=(m:Memory,r:Round)=>results(m,{h:r.h,from:r.at,to:r.at}).f
 export const roundsOf=(m:Memory,q:Result)=>rounds(m,{h:q.h,from:q.at,to:q.at}).filter(f=>same(f,q))
 // The show and the class a fact speaks of. The calendar never changes for a
 // season that has begun, so the course can be built again years later.
-export const showOf=(f:{at:number,place:string,drawn?:1}):Show|undefined=>asBegun(calendar(Math.max(1,seasonOf(f.at))).find(s=>s.week===weekOf(f.at)&&s.place===f.place),f.drawn)
+export const showOf=(f:{at:number,place:string}):Show|undefined=>calendar(Math.max(1,seasonOf(f.at))).find(s=>s.week===weekOf(f.at)&&s.place===f.place)
 export const classOf=(s:Show,cls:string,tall:number):Class|undefined=>{const list=classes(s).filter(c=>c.kind===cls);return list.find(c=>c.tall===tall)??list[0]}
-export function courseFor(f:{at:number,place:string,cls:string,tall:number,stage?:number,drawn?:1}):Course|undefined{
+export function courseFor(f:{at:number,place:string,cls:string,tall:number,stage?:number}):Course|undefined{
  try{const s=showOf(f),c=s&&classOf(s,f.cls,f.tall);return s&&c?courseOf(s,seasonOf(f.at),c,f.stage??0):undefined}catch{return}
 }
 // A round tells what went wrong, not what else stood there. That comes from the course.
@@ -52,8 +52,8 @@ export function spots(c:Course):Spot[]{
 }
 // Asked again and again about the same rounds, so what stood there is remembered.
 const stood=new Map<string,Spot[]>()
-export function has(f:{at:number,place:string,cls:string,tall:number,stage?:number,drawn?:1},kind:FenceKind){
- const key=[f.at,f.place,f.cls,f.tall,f.stage??0,f.drawn??0].join();let list=stood.get(key)
+export function has(f:{at:number,place:string,cls:string,tall:number,stage?:number},kind:FenceKind){
+ const key=[f.at,f.place,f.cls,f.tall,f.stage??0].join();let list=stood.get(key)
  if(!list){const c=f.cls==='ride'?undefined:courseFor(f);list=c&&c.mode!==2?spots(c):[];if(stood.size>4000)stood.clear();stood.set(key,list)}
  return list.filter(s=>s.kind===kind)
 }

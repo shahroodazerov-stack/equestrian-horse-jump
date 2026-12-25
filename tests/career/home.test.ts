@@ -107,9 +107,7 @@ for(const [level,seed] of [['weak',3],['fair',8],['strong',5],['fair',9]] as con
   }
  }}})
 }
-// Somebody comes in 72 of 100 times (often in weeks.ts), and always the first time or after a
-// long while alone. Eight careers come to 73 of 100 with the old courses and to 76 with the new.
-console.log({gaps,guests,lines,later,rides,wide});ok.ok(gaps>50&&lines>gaps*.7&&rides===3&&later>5);ok.ok(guests>gaps*.3&&guests<gaps*.85,'Not every time');ok.ok(sample&&luana)
+console.log({gaps,guests,lines,later,rides,wide});ok.ok(gaps>50&&lines>gaps*.7&&rides===3&&later>5);ok.ok(guests>gaps*.3&&guests<gaps*.75,'Not every time');ok.ok(sample&&luana)
 
 // --- Won, lost, and one more try -------------------------------------------------------------
 {

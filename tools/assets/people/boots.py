@@ -86,7 +86,7 @@ def boots(self, shaft_only=False):
         P = P + n * (.0030 * bone(-.002, .004, .019) - .0034 * bone(-.030, .028, .020) * ramp(abs(f[..., 2]), .010, .020))[..., None]
         hgt = (P - ank) @ up; P = P + n * (.0080 * folds(th[None], hgt, k) * ramp(np.arange(nr), 6, 14)[:, None])[..., None]
         # A turned rim at the top.
-        top = P[:1] + up * .0016; inn = P[:1] - n[:1] * .0034 + up * .0012; deep = P[:1] - n[:1] * .0045 - up * .02
+        top = P[:1] + up * .0016; inn = P[:1] - n[:1] * .0034 + up * .0012; j = int(np.abs(((P - P[:1]) @ up).mean(1) + .02).argmin()); deep = P[j:j + 1] - n[j:j + 1] * .0045
         P = np.concatenate([deep, inn, top, P]); nr = len(P); g = grid(nr, NU, cv=True); m = P.reshape(-1, 3)
         N0 = np.cross(m[g[:, 1]] - m[g[:, 0]], m[g[:, 2]] - m[g[:, 0]]); cc = np.repeat(P.mean(1), NU, 0)
         if (N0 * (m[g[:, 0]] - cc[g[:, 0]])).sum() < 0:

@@ -18,8 +18,11 @@ assert(props(.07,0,1)===1&&props(.07,.2,1)===0&&props(.35,0,1)===0);assert(holds
 // The second forefoot comes down later than in the core and never lower than there.
 for(const seconds of [.55,.70,.85]){assert(late(0,.10,seconds,1)>.01&&late(AFTER,0,seconds,1)===0&&late(0,.10,seconds,0)===0&&late(-.2,.5,seconds,1)===0);for(let t=-.2;t<.1;t+=.01)assert(late(t,.12,seconds,1)>=0)}
 // ---- On the horse ---------------------------------------------------------------
-const run=ridden({rider:'near',seed:1,site:5,tall:150,most:7000}),bodies=await skeleton(run),lands=run.rec.events.filter(e=>e.type===Happens.Landing)
-const changes=lands.filter(e=>{run.seek(e.tick-1);const before=run.s[8];run.seek(e.tick);return run.s[8]!==before})
+// Rounds until he has changed his lead over a fence: that comes once or twice in a round, and not in every one.
+let ride:ReturnType<typeof ridden>,lands:typeof ride.rec.events,changes:typeof lands,seed=1
+do{const run=ride=ridden({rider:'near',seed,site:5,tall:150,most:14000});lands=run.rec.events.filter(e=>e.type===Happens.Landing)
+ changes=lands.filter(e=>{run.seek(e.tick-1);const before=run.s[8];run.seek(e.tick);return run.s[8]!==before})}while(!changes.length&&++seed<5)
+const run=ride,bodies=await skeleton(run)
 console.log(lands.length+' landings, '+changes.length+' on another lead than he took off');assert(lands.length>4&&changes.length)
 for(const e of [lands[0],lands[1],changes[0]]){
  const rows:{j:Joints,x:number}[]=[];let way=0

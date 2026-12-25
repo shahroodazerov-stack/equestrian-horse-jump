@@ -13,7 +13,7 @@ import {levelOf} from '../../content/strength'
 import {cityName} from '../../content/season-wishes'
 import {tongue,type Lang} from '../../content/season-weekend'
 import {castOf,doors,green,injured,keen,newcomer,ranking,round,stamp,travelled,type Lineup,type Mount,type Rival as Rider,type Task} from '../rivals'
-import {along,asBegun,classes,courseOf,phaseEnd,type Class,type Row,type Standing} from '../contest'
+import {along,classes,courseOf,phaseEnd,type Class,type Row,type Standing} from '../contest'
 import type * as K from '../career'
 
 // `lot` are the last meetings, 1 for each that you won. `form` are their places at
@@ -60,7 +60,7 @@ type Gone={k:Class,e:K.Rec,at:readonly Task[],z:number}
 function courses(y:K.State):Gone[]{
  const level=levelOf(y)
  return y.log.filter(e=>counts.includes(e.k)).slice(-back).reverse().flatMap((e,i)=>{
-  const s=asBegun(showOf(e.s,e.w+e.p),e.drawn),k=s&&classes(s).find(k=>k.kind===e.k&&k.tall===e.h);if(!s||!k||places[s.place].land)return []
+  const s=showOf(e.s,e.w+e.p),k=s&&classes(s).find(k=>k.kind===e.k&&k.tall===e.h);if(!s||!k||places[s.place].land)return []
   const at=places[s.place],grass=!at.sand&&!at.indoor,big=s.level===5&&k.kind==='grandprix'||k.kind==='final',race=['speed','clock','derby','phases'].includes(k.kind)
   const task=(stage:number):Task=>{const course=courseOf(s,e.s,k,stage);return {course,tall:k.kind==='derby'?146:k.tall,way:race?'clock':stage?k.kind==='final'?'clock':'jumpoff':'allowed',big,grass,build:0,level,...(k.kind==='phases'?{split:1-(course.g[phaseEnd(course)]?along(course,phaseEnd(course)):.5)}:{}),wear:k.kind==='final'?stage:0,keen:keen(k.kind)}}
   return [{k,e,at:[task(0),...(k.stages>1?[task(1)]:[])],z:.94**i}]

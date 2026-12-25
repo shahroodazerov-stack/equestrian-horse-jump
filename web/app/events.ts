@@ -3,7 +3,7 @@ import {clip} from '../mesh'
 import {find,shown as optionText} from '../options'
 import {icon,panel,ui} from '../ui'
 import {rescued} from '../vault'
-import {quality,settings} from './apply'
+import {other,quality,settings} from './apply'
 import {action,confirmation,page,unlock} from './flow'
 import {primary,toast} from './format'
 import {input} from './input'
@@ -76,8 +76,11 @@ function keyDown(e:KeyboardEvent){
  if(!e.repeat&&e.code==='KeyP'&&app.screen==='pause'){action('photo');return}
  if(!e.repeat&&e.code==='KeyR'&&app.screen==='controls'){action('controls-reset');return}
  if(!e.repeat&&e.code==='KeyT'&&['aids','controls'].includes(app.screen)){action('try-it');return}
- if(!e.repeat&&(e.code==='KeyQ'||e.code==='KeyE')){action(e.code==='KeyQ'?'tab-prev':'tab-next');return}
- if(e.key.startsWith('Arrow')){e.preventDefault();action('go-'+e.key.slice(5).toLowerCase());return}
+ // The hand that rides stays where it is: the keys for the weight and the sides go through a page
+ // as the arrows do, and those of the two reins turn it.
+ const hand=e.key.startsWith('Arrow')?e.key.slice(5).toLowerCase():input.find(e.code),turn=e.code==='KeyQ'||hand==='short'?'tab-prev':e.code==='KeyE'||hand==='long'?'tab-next':''
+ if(!e.repeat&&turn){action(turn);return}
+ if(hand==='up'||hand==='down'||hand==='left'||hand==='right'){e.preventDefault();action('go-'+hand);return}
  if(e.code==='Enter'&&!on?.matches('button,a,summary')){e.preventDefault();action('enter')}
 }
 window.addEventListener('keydown',keyDown)
@@ -117,5 +120,7 @@ function suspend(){
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();else if(app.audio.a)unlock()});
 window.addEventListener('blur',suspend)
+// Somebody comes back to a window whose save is older than the store (./windows.ts). A ride is not taken away.
+window.addEventListener('focus',()=>{if(other.behind()&&!['riding','pause','replay','results'].includes(app.screen))location.reload()})
 window.addEventListener('resize',()=>{app.menuDirty=true;app.lastView=0;if(app.screen==='riding'||app.screen==='replay')quality();if(app.screen==='replay')app.bottomInset=clip(1-ui.querySelector('.ride-ui')!.getBoundingClientRect().top/innerHeight,0,.52)})
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();suspend();page('lost');panel(tr`Display interrupted`,'',`<p>${tr`The graphics card stopped answering. The save is not affected.`}</p>`,primary('gl',tr`Restart`),false,'')})

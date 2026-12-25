@@ -17,7 +17,7 @@ import {dice} from '../../content/people'
 import type {Course} from '../../content/courses'
 import type {Mount} from '../../content/horse'
 import type {Asks,Goal,GoalKind,Lesson,Much,Reason,Role,Sort} from '../../content/season-weekend'
-import {coursesOf,turned,standings,type Class,type Kind,type Row} from '../contest'
+import {groundOf,turned,standings,type Class,type Kind,type Row} from '../contest'
 import {judgeJump} from '../show'
 import type {Round} from './facts'
 import {asks,loads,reasonOf,type Ask} from './ring'
@@ -86,8 +86,8 @@ const strides=(q:Ask)=>Math.max(1,Math.round((q.since-3.6)/3.65))
 // ridden that day: the short track cut from one of its courses, mirrored if need be.
 export function ringOf(show:Show,season:number,k:Class):Course|undefined{
  const at=places[show.place];if(at.land||at.site===undefined||k.kind==='ride'||k.kind==='combined')return
- const [grand,,classic]=coursesOf(show),x=turned(show,season),tall=Math.max(100,Math.min(135,Math.round((Math.min(k.tall,155)-20)/5)*5)),small=k.kind==='grandprix'&&show.level>1?classic:grand
- const base=[small,classic,grand].find(shortened);return base&&raised(cut(base),tall,!((k.upto||k.back)&&!sundayOf(coursesOf(show))?!x:x))
+ const there=groundOf(show,season,k),[grand,,classic]=there,x=turned(show,season),tall=Math.max(100,Math.min(135,Math.round((Math.min(k.tall,155)-20)/5)*5)),small=k.kind==='grandprix'&&show.level>1?classic:grand
+ const base=[small,classic,grand].find(shortened);return base&&raised(cut(base),tall,!((k.upto||k.back)&&!sundayOf(there)?!x:x))
 }
 type Sorts=Record<Sort|'fences'|'doubles'|'lines',number>
 const sortOf=(c:Course,i:number):Sort|undefined=>{const g=c.g[i];return !g?.k||g.alt?undefined:g.k===2||g.k===6?'water':g.k!==1?undefined:g.l?'oxer':'upright'}

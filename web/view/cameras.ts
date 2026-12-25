@@ -2,6 +2,7 @@
 import * as T from 'three'
 import {stops} from '../../content/circuit'
 import type {Course} from '../../content/courses'
+import {floorOf} from '../../content/small'
 import {crane} from '../crane'
 import {type Blow,type Lens,ridingLens,still as steadyLens,strength} from '../feel'
 import {stand,standLens} from '../grandstand'
@@ -9,28 +10,30 @@ import {clip,V} from '../mesh'
 import type {pair} from '../pair'
 import {boom,lensHeight,portraitAngle,portraitFocus,waterLift} from '../portrait-lens'
 import {chaseFrame,pursuit,Spring} from '../pursuit'
+import type {Rails} from '../rail-motion'
 import {angle} from '../sim'
 import {heightOn} from '../wild-relief'
 import {afterFall,type Fallen} from './fallen'
 import {approach,aside,downFor,standing,weight} from './follow'
 import {level,rounded} from './level'
-import {arc,crane as raise,overFences} from './over-fences'
+import {lingers,type Told} from './linger'
+import {arc,crane as raise,overFences,ring} from './over-fences'
 import {saddle,seat} from './saddle'
 import {carriage,television,tilting} from './tv'
 export const cameras=['Follow','Tactical','Rider','Trackside','Overhead','Portrait','Footwork','Grandstand','Close-up']
 const {sin,cos,PI}=Math,smooth=(t:number)=>{t=clip(t);return t*t*(3-2*t)}
 export type Optics={blur:number,shake:number,speed:number,depth:number,side:number,still?:boolean}
-export type Take={s:Float32Array,dt:number,time:number,cam:number,comfort:boolean,dist:number,fov:number,bottomInset:number,touchdown:number,hindLens:boolean,turn:number,look:{head:number,eye:number}}
+export type Take={s:Float32Array,dt:number,time:number,cam:number,comfort:boolean,dist:number,fov:number,bottomInset:number,touchdown:number,hindLens:boolean,turn:number,look:{head:number,eye:number},rails?:Rails}
 // More than nothing, and it begins without a corner: the lens feels a hillside before it would touch it.
 const rises=(d:number,w=.35)=>d<-w?0:d>w?d:(d+w)**2/4/w
 export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
  const chase=pursuit(),carry=weight(),free=aside(),feel=ridingLens(),sit=saddle(),leave=afterFall(),live=television(),operator=carriage()
- const poll=new T.Vector3(),clear=new Spring()
+ const poll=new T.Vector3(),clear=new Spring(),hold=new Spring(),dioptres=new Spring(),along=new Spring(),upward=new Spring(),board=new Spring()
  let lens:Lens=steadyLens
  let seen=-1,filming=-9,yaw=0,reset=true,offset=0,tilt=0,lift=0
- let known:Course|undefined,over:ReturnType<typeof overFences>|undefined
+ let known:Course|undefined,flown=-1,over:ReturnType<typeof overFences>|undefined
  function frame(course:Course,actor:ReturnType<typeof pair>,take:Take){
-  const {dt,time,cam,comfort,dist,bottomInset,touchdown,hindLens,turn,look}=take,optics=settings()
+  const {dt,time,cam,comfort,dist,bottomInset,touchdown,hindLens,turn,look,rails}=take,optics=settings()
   // Whoever films him from outside goes over a bank or a drop on a slope. His own eyes and the lenses at his face and his feet don't.
   const eased=[2,5,6,8].includes(cam)||cam===-1?undefined:level(course,take.s,comfort),s=eased?.s??take.s
   let fov=take.fov,near=.27,armless=false,own:Lens|undefined
@@ -65,19 +68,25 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
     // How near the next fence is: he looks up and the rail stands between the ears.
     // On the way down he lowers his eyes again, all of it before he lands.
     const q=s[20]>=0?clip((9.5-s[21])/6.5):0,e=sit(actor.face.position,{s,turn,gaze:look.head,near:s[19]>=0?1-smooth((s[19]-.4)/.6):smooth(q),down:touchdown,arc:s[19],shake:optics.shake,speed:optics.speed,comfort,cut,knocks})
+    const gone=cut||step<0||step>.55?0:step,half=Math.tan((seat.lens+e.wide)*PI/360),hands=actor.limbs?.map(({hand:{position:p}})=>p)??[]
+    // Where the horse sinks away under him his hands would drop out of the picture. The lens stays behind them.
+    const {at,from,most,rate}=seat.hands,edge=e.down+Math.atan(at*half),late=hands.length?rises(Math.max(...hands.map(p=>(e.up-p.y)/Math.tan(edge)-p.x))+e.forward,from):0
+    e.forward-=hold.track(most*Math.tanh(late/most),gone,comfort?14:rate)
     // When he refuses the neck comes up into the face of the rider, who goes past it. A lens in
     // his place would look through the horse from inside. So it stops an arm's length before the poll.
     if(actor.head){
      poll.set(1.08,1.969,0).applyMatrix4(actor.head.matrix)
-     const lack=clear.track(rises((comfort?seat.calm.neck:seat.neck)-Math.hypot(e.forward-poll.x,e.up-poll.y,e.side-poll.z),.12),cut||step<0||step>.55?0:step,comfort?10:36)
+     const lack=clear.track(rises(seat.neck-Math.hypot(e.forward-poll.x,e.up-poll.y,e.side-poll.z),.12),gone,comfort?10:30)
      e.forward-=lack;e.side+=.35*lack*Math.tanh(actor.face.position.z/.1)
      // Held back like that it is behind his arms, and they would hang before it. They go only while
      // both hands are below the picture: hands that he sees don't vanish.
-     const half=Math.tan((comfort?68:seat.lens+e.wide)*PI/360);armless=lack>.03&&(actor.limbs?.every(({hand:{position:p}})=>Math.tan(Math.atan2(e.up-p.y,p.x-e.forward)-e.down)>1.06*half)??true)
+     armless=lack>.03&&hands.every(p=>Math.tan(Math.atan2(e.up-p.y,p.x-e.forward)-e.down)>1.12*half)
     }
     pos=pt(e.forward,e.up,e.side)
-    target=pt(e.forward+10*cos(e.look),e.up-10*Math.tan(e.down),e.side+10*sin(e.look))
-    fov=comfort?68:seat.lens+e.wide;near=e.near;own={...steadyLens,roll:e.roll}
+    // The picture is sharp where he looks: at the next fence, and in the walk and at the halt at his hands.
+    const {hands:own_,far,pace,rate:turns}=seat.eyes,away=1/dioptres.track(own_+(1/Math.min(far[1],Math.max(far[0],s[20]>=0?s[21]:far[1]))-own_)*smooth((s[4]-pace[0])/(pace[1]-pace[0])),gone,turns)
+    target=pt(e.forward+away*cos(e.look),e.up-away*Math.tan(e.down),e.side+away*sin(e.look))
+    fov=seat.lens+e.wide;near=e.near;own={...steadyLens,roll:e.roll}
    }
    if(cam===3){pos=pt(1,1.25+.41*h,6.4);target=pt(.19,1.26+.74*h);fov=narrow?61:33}
    if(cam===3&&bottomInset>0){
@@ -157,14 +166,34 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
     target=pt(2.5,low.high+follow.h-reach*Math.tan(downFor(low.sky,fov)),low.side+reach*Math.tan(low.pan))
    }
    if(cam===0&&!narrow&&course.mode!==1){
-    // Over a fence the lens rises and looks down on the pair. It begins at the
-    // take-off, so it leaves the hop of the horse out.
+    // Over a fence the lens does what over-fences.ts says, and leaves the hop of the horse out.
     if(known!==course){known=course;over=overFences(course,(x,v)=>course.mode===2?heightOn(course,x,v):0)}
-    const flight=over!(pos.x,-pos.z,x,-z,y+(low?low.high:arena?2.74:2.86),s[24],s[0]/120,s[4]),up=comfort?arc.still:flight.lift,hop=follow.h
+    const wait=low&&course.mode!==2?lingers(course,s,knocks as readonly Told[]|undefined,rails):{back:0,look:0,side:0,up:0}
+    const flight=over!(pos.x,-pos.z,x,-z,y+(low?low.high:arena?2.74:2.86),s[24],s[0]/120,s[4],wait.back),up=comfort?arc.still:flight.lift,hop=follow.h
     pos.y-=hop;target.y-=hop
+    if(low&&course.mode!==2){
+     // In an arena it stays low. He goes up and it goes up with him by a quarter, so he rises
+     // through the horizon, and it tilts up only so far that his helmet stays in the picture.
+     const dt=s[0]/120-flown,jump=cut||flown<0||dt<0||dt>.55?0:dt;flown=s[0]/120
+     const rise=along.track(ring.follows*s[17],jump,ring.soft),more=Math.max(0,up),lifted=rise+up
+     const apart=ring.lands[1]*more-ring.closer*flight.near
+     pos.y+=lifted;target.y+=lifted;pos.x-=dx*apart;pos.z-=dz*apart;target.x-=dx*apart;target.z-=dz*apart
+     const back=Math.hypot(pos.x-x,pos.z-z),ahead=Math.hypot(target.x-pos.x,target.z-pos.z)
+     // In the air the lens opens, so that he and what lies under him have room.
+     const above=upward.track(s[17],jump,ring.looks),keep=Math.tan(downFor(low.sky,fov+ring.opens*above))-Math.tan(downFor(low.sky,fov));fov+=ring.opens*above;target.y-=ahead*keep
+     const top=Math.atan((1-2*ring.air)*Math.tan(fov*PI/360))-Math.atan2(y+ring.helmet[0]+ring.helmet[1]*above-pos.y,back)
+     const pitch=Math.atan2(pos.y-target.y,ahead)-ring.up*flight.ready+ring.lands[0]*more
+     // He lands with his feet in the picture. Where there is no room for both, the helmet counts.
+     const foot=Math.atan2(pos.y-y-above,back-ring.feet[0])-Math.atan((1-2*ring.feet[1])*Math.tan(fov*PI/360)),down=pitch+rises(foot-pitch,.03)*flight.near
+     target.y=pos.y-ahead*Math.tan(down-rises(down-top,.03)+wait.look)
+     // It passes the fence near its middle, clear of the wing.
+     const over=low.side*ring.middle*flight.middle;pos.x-=ox*over;pos.z-=oz*over;target.x-=ox*over;target.z-=oz*over
+     // When a rail goes it stays with the fence, on the line on which he jumped it.
+     if(wait.back){pos.x-=dx*wait.back;pos.z-=dz*wait.back;target.x-=dx*wait.back;target.z-=dz*wait.back;for(const p of [pos,target]){p.x+=ox*wait.side;p.z+=oz*wait.side;p.y+=wait.up}}
+    }
     // Also when it is already down but not yet back at its place beside him.
-    if(up||!comfort&&(flight.share>1e-5||flight.middle>1e-5)){
-     const back=Math.hypot(pos.x-x,pos.z-z),ahead=Math.hypot(target.x-pos.x,target.z-pos.z),to=raise(back,pos.y-y,pos.y-target.y,ahead,up,comfort?0:arc.grow*flight.share,comfort?arc.calm:course.mode===2?arc.steep:arc.tilt)
+    else if(up||!comfort&&(flight.share>1e-5||flight.middle>1e-5)){
+     const back=Math.hypot(pos.x-x,pos.z-z),ahead=Math.hypot(target.x-pos.x,target.z-pos.z),to=raise(back,pos.y-y,pos.y-target.y,ahead,up,comfort?0:arc.grow*flight.share,comfort?arc.calm:arc.steep)
      const nearer=back-to.back
      pos.x+=dx*nearer;pos.z+=dz*nearer;pos.y=y+to.height
      target.y=pos.y-(ahead-nearer)*Math.tan(to.pitch)
@@ -177,10 +206,11 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
     if(low){const over=free(course,s,pos,flight.middle,cut);pos.x+=ox*over;pos.z+=oz*over;target.x+=ox*over*approach.turn;target.z+=oz*over*approach.turn}
    }
    if(cam!==2&&cam!==4&&cam!==8&&cam<9&&course.mode!==2){
-    const xbound=course.mode===1?19.35:44.7,zmin=course.mode===1?-69.45:-59.6,zmax=course.mode===1?9.5:59.6
+    const ring=floorOf(course),xbound=course.mode===1?19.35:ring.half+.7,zmin=course.mode===1?-69.45:-ring.north-.6,zmax=course.mode===1?9.5:ring.south+.6
     // Behind the boards of the ring it has to look over them. The low lens rises on its way there.
-    // It also goes back a little, or the hoofs would leave the picture.
-    if(low){const k=clip(1+Math.max(Math.abs(pos.x)-xbound,zmin-pos.z,pos.z-zmax)/9),lack=2.5-pos.y,up=.5*(lack+Math.hypot(lack,.4))*k*k*k*(k*(k*6-15)+10);pos.y+=up;pos.x-=dx*.7*up;pos.z-=dz*.7*up;target.y+=up*.6}
+    // It also goes back a little, or the hoofs would leave the picture. A horse that runs up against
+    // the boards stops in one instant, and the lens doesn't.
+    if(low){const k=board.track(clip(1+Math.max(Math.abs(pos.x)-xbound,zmin-pos.z,pos.z-zmax)/9),cut||step<0||step>.55?0:step,14),lack=2.5-pos.y,up=.5*(lack+Math.hypot(lack,.4))*k*k*k*(k*(k*6-15)+10);pos.y+=up;pos.x-=dx*.7*up;pos.z-=dz*.7*up;target.y+=up*.6}
     else if(Math.abs(pos.x)>xbound||pos.z<zmin||pos.z>zmax)pos.y=Math.max(cam===7?stand.up:cam?3.69:2.74,pos.y)
    }
    if(own)lens=own

@@ -11,7 +11,8 @@ const {sin,cos,atan2,hypot,min,max,abs,PI}=Math
 export type Mark={at:P,yaw:number,way:P[],lens:At,room:number,cost:number}
 // Metres that he trots in the picture.
 export const run=11
-const rad=PI/180,turn=(a:number)=>a-2*PI*Math.round(a/2/PI)
+// What it costs to see him from the left, where the hand goes down behind the horse.
+const left=.5,rad=PI/180,turn=(a:number)=>a-2*PI*Math.round(a/2/PI)
 const clear=(c:Course,from:At,to:At)=>min(over(c,from,to),open(c,from,to))
 // How far fences stand in the picture, before him or behind him. They hide nobody, but one
 // looks at them. The nearer to the middle, the more.
@@ -26,7 +27,7 @@ function clutter(c:Course,lens:At,p:P,far:number){
 }
 // Where nothing is known the stand on the long side is behind him. `side` 1 is where x is above zero.
 export function mark(c:Course,side:1|-1=1):Mark|undefined{
- const known=c.circuit&&sightOf(c.circuit.site),tall=known?.tall??8,want=tall/3.35
+ const known=sightOf(c),tall=known?.tall??8,want=tall/3.35
  let best:Mark|undefined,price=Infinity
  for(let u=-34;u<=34;u+=2)for(let v=-50;v<=50;v+=2){
   const room=free(c,u,v);if(room<1.5)continue
@@ -36,8 +37,9 @@ export function mark(c:Course,side:1|-1=1):Mark|undefined{
    if(base>=price||free(c,x,y)<.6)continue
    for(const up of [1.35,1.9]){
     const lens:At=[x,up,-y],own=base+(up-1.35)*1.5+clutter(c,lens,[u,v],away+deep);if(own>=price)continue
-    for(const off of [36,-36,26,-26,48,-48]){
-     const cost=own+abs(abs(off)-36)*.02;if(cost>=price)continue
+    // Best from his right: that is the hand which leaves the reins.
+    for(const off of [-36,36,-26,26,-48,48]){
+     const cost=own+abs(abs(off)-36)*.02+(off>0?left:0);if(cost>=price)continue
      const yaw=turn(a+off*rad),way:P[]=[];for(let d=run+2;d>=-6;d-=.5)way.push([u-sin(yaw)*d,v-cos(yaw)*d])
      const least=min(...way.slice(0,-9).map(p=>free(c,p[0],p[1])));if(least<1.05)continue
      const seen=min(...way.filter((_,i)=>i%3===1).slice(0,-3).flatMap(p=>[.7,2.2].map(h=>clear(c,lens,[p[0],h,-p[1]]))));if(seen<.12)continue

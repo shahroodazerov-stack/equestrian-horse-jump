@@ -13,17 +13,18 @@ import {coat} from '../../content/coats'
 import type {Marks} from './marks'
 
 // The share of the strands that is drawn so far from the lens, in metres through that of the game.
-export const nearness=(far:number)=>clip((15.5-far)/11.5)**1.2
+export const nearness=(far:number)=>clip((15.5-far)/11.5)**1.5
 type Locks={locks:readonly {dist:number,long:number}[],full:boolean,thin:{value:number},count:number,n:number,colors:number[],gloss:number,level:boolean,heart:number,combed?:number}
-const steps=[0,1,2,3,4,5,7,9,11,13,15,17,19,21],most=5600
+// Where a strand has its joints, in links of its lock: close up, and from a horse's length behind him on.
+const joints=[[0,1,2,3.5,5.5,8,10.5,13,15.5,18,21],[0,1.5,4,7.5,11,14.5,18,21]],most=5600,CLOSE=6
 export function strands(parent:T.Object3D,{count,n,colors,gloss,level,heart,combed=0,locks,full,thin}:Locks){
  const wide=2*(n+1),data=new Float32Array(4*wide*count),curves=new T.DataTexture(data,wide,count,T.RGBAFormat,T.FloatType)
  curves.name='Tail curves'
  const g=new T.InstancedBufferGeometry(),strip:number[]=[],faces:number[]=[],r=rand(9117)
- steps.forEach((j,i)=>{
-  strip.push(j/n,-1,0,j/n,1,0)
-  if(i)faces.push(2*i-2,2*i-1,2*i,2*i,2*i-1,2*i+1)
- })
+ const blocks=joints.map(steps=>{const from=faces.length;steps.forEach((j,i)=>{
+  const k=strip.length/3;strip.push(j/21,-1,0,j/21,1,0)
+  if(i)faces.push(k-2,k-1,k,k,k-1,k+1)
+ });return [from,faces.length-from] as const})
  g.setIndex(faces);g.setAttribute('position',new T.Float32BufferAttribute(strip,3))
  const place=new Float32Array(4*most),shape=new Float32Array(4*most),root=new Float32Array(3*most),tip=new Float32Array(3*most)
  // Hair has not one length. Every third wisp goes down to the end, the others stop on the way, and so
@@ -43,7 +44,7 @@ export function strands(parent:T.Object3D,{count,n,colors,gloss,level,heart,comb
   for(let k=0;k<3;k++){root[3*i+k]=colors[first+k]*light*(1+.35*(sunned-1));tip[3*i+k]=colors[last+k]*light*(1+(sunned-1)*(pale+(1-pale)*[1.25,1,.72][k]))}
  }
  for(const [name,list,size] of [['place',place,4],['shape',shape,4],['rootDye',root,3],['tipDye',tip,3]] as [string,Float32Array,number][])g.setAttribute(name,new T.InstancedBufferAttribute(list,size))
- g.instanceCount=most
+ g.instanceCount=most;g.setDrawRange(...blocks[0])
  const eye={value:new T.Vector4()},white=new T.Color(1,1,1)
  const m=hairMaterial({root:white,tip:white,own:true,gloss,strand:{curves:{value:curves},eye,last:n}})
  m.addEventListener('dispose',()=>curves.dispose())
@@ -54,7 +55,7 @@ export function strands(parent:T.Object3D,{count,n,colors,gloss,level,heart,comb
   // Seen through a longer lens the horse is nearer.
   const far=at.distanceTo(mid)*3.2/camera.projectionMatrix.elements[5],brief=economy(false);economy(brief)
   const share=brief?0:nearness(far)
-  g.instanceCount=Math.round(most*share)
+  g.instanceCount=Math.round(most*share);g.setDrawRange(...blocks[far<CLOSE?0:1])
   at.applyMatrix4(back.copy(o.matrixWorld).invert())
   eye.value.set(at.x,at.y,at.z,(1/camera.projectionMatrix.elements[5]/900)*(share>0?1/Math.sqrt(Math.max(.25,share)):1))
  }

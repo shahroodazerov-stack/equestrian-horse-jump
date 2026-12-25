@@ -7,12 +7,12 @@ import {designs} from '../../content/designs'
 import {draw,drawnAlone} from '../../content/drawn'
 import {cut} from '../../content/jumpoff'
 import {hasSunday,sunday} from '../../content/sunday'
-import {floors} from '../../content/small'
+import {planned} from '../../content/small'
 import {len,length,type Course} from '../../content/courses'
 
 export function sheet(list:{c:Course,site:number,note?:string}[]){
  const W=150,H=150,out=list.map(({c,site,note},n)=>{
-  const {half,north}=floors[site]??{half:44,north:59},t=(x:number,y:number)=>[(x+W/2-18).toFixed(2),(north-y+12).toFixed(2)]
+  const {half,north}=planned[site]??{half:44,north:59},t=(x:number,y:number)=>[(x+W/2-18).toFixed(2),(north-y+12).toFixed(2)]
   let k=0;const at=c.g.map(g=>{let b=k,m=Infinity;for(let j=k;j<c.route.length;j++){const d=len(c.route[j],g.p);if(d<m-1e-9){m=d;b=j}if(m<.3&&d>3)break}return k=b})
   const fence=(g:Course['g'][number],i:number)=>{const [dx,dy]=g.d,w=g.w/2,bar=(b:number)=>{const x=g.p[0]+dx*b,y=g.p[1]+dy*b;return `<path d="M${t(x-dy*w,y+dx*w)}L${t(x+dy*w,y-dx*w)}" stroke="${g.k?'#111':'#2a7'}" stroke-width="${g.k?.8:.5}"/>`}
    const [lx,ly]=t(g.p[0]+dy*(w+2.2),g.p[1]-dx*(w+2.2)),before=c.g[i-1],m=before&&length(c.route.slice(at[i-1],at[i]+1))-before.l

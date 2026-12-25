@@ -7,6 +7,7 @@
 // every jump-off before it accepts it, and is kept in jumpoffs.json.
 import {plainId} from './opening'
 import {gate,length,len,type Course,type Gate,type P} from './courses'
+import {planned} from './small'
 import plans from './jumpoffs.json'
 
 const pi=Math.PI,round2=2*pi,turnIn=(a:number)=>(a%round2+round2)%round2
@@ -38,9 +39,7 @@ export function groups(c:Course):Group[]{
 }
 const leave=8.5,wing=3.7
 // In a ring that has a size of its own the turns are shorter and the fences narrower.
-// The halls for which the courses were drawn. A course stays inside its own, whatever is built round it later.
-const halls:Record<number,{half:number,north:number}>={5:{half:22,north:41},8:{half:25,north:31}}
-const floorIn=(c:Pick<Course,'id'>)=>/^[a-z]+1\d\d(?!\d)/.test(c.id)?halls[Number(/\d+/.exec(c.id)![0])%100]:undefined
+const floorIn=(c:Pick<Course,'id'>)=>/^[a-z]+1\d\d(?!\d)/.test(c.id)?planned[Number(/\d+/.exec(c.id)![0])%100]:undefined
 const fits=(way:readonly P[],c:Course)=>{const f=floorIn(c);return f?way.every(([x,y])=>Math.abs(x)<f.half-3.2&&y<f.north-3.2&&y>-56):way.every(([x,y])=>Math.abs(x)<41&&Math.abs(y)<54)}
 // Nothing that still stands is ridden into on the way.
 const free=(way:readonly P[],gates:readonly Gate[],small=false)=>gates.every(g=>way.every(p=>small?beside(p,g)>1.7:len(p,g.p)>g.w/2+wing))

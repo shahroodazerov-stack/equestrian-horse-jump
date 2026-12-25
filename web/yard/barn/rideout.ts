@@ -43,7 +43,7 @@ export async function rideOut(set:Stage,models:Models,idle:Float32Array,o:{horse
  // Outside is lit in the units of the ring. Beside it the barn is dark.
  const dark_=()=>set.shine({...d,tone:d.tone.map(x=>x*.10*dim) as never,pane:d.pane.map(x=>x*.9*dim) as never,around:d.around.map(x=>x*.40*dim) as never,lamp:0})
  await loadMorning(there);const hour_=[sun.color.clone(),sun.position.clone(),sun.target.position.clone(),sun.intensity,sun.shadow.radius] as const
- const g=await gate(set,(u,v)=>sunAt(there,u,v)),{u,v,middle,toSun}=g,out_=await morning(set.r,set.world,there,{u,v,middle,...g.size},set.low),actor=withDetail(set.low,()=>pair(set.low&&models.light?models.light:models.full,o.horse.look.mount,0,set.low,undefined,false,o.horse.body?{...o.horse.look,build:o.horse.body}:o.horse.look))
+ const g=await gate(set,(u,v)=>sunAt(there,u,v)),{u,v,middle,toSun}=g,out_=await morning(set.r,set.world,there,{u,v,middle,...g.size},set.low),actor=withDetail(set.low,()=>pair(set.low&&models.light?models.light:models.full,o.horse.look.mount,0,set.low,undefined,false,{...o.horse.look,work:true,...(o.horse.body?{build:o.horse.body}:{})}))
  thrifty(actor.root);subject(actor.root);set.world.add(actor.root)
  // What shines in the air is drawn after the barn and before the horse.
  actor.root.traverse(q=>{const m=(q as T.Mesh).material as T.Material|undefined;if(m&&!m.transparent)q.renderOrder=1})
@@ -122,7 +122,8 @@ export async function rideOut(set:Stage,models:Models,idle:Float32Array,o:{horse
     const b=ease(time/film.girth),r=ease((time-beats.hold-.06)/.35)*(1-.6*ease((time-beats.drop)/.45)),one=ease((time-beats.hold)/.22)
     mind.mood={...calm,neck:.06+.05*r*minds,ears:[mix(.5,-.55-.4*minds,one*(minds>.35?1:.9)),mix(.6,minds>.35?-.5-.45*minds:.45,ease((time-beats.hold-.10)/.25))],bend:side*.34*r*minds,face:side*.30*r*(.25+minds),swish:minds>.35?1.1*sin(PI*clip((time-.55)/.6))*minds:0}
     actor.pose(s,time+3);actor.root.updateMatrixWorld()
-    const eye=[mix(-.36,-.30,b),mix(1.50,1.46,b),mix(-1.20,-1.13,b)+.005*sin(time*5)];lens.from.copy(local(eye[0],eye[1],eye[2]));lens.to.copy(local(eye[0]+.78,eye[1]+mix(.01,-.02,b),eye[2]+mix(.70,.74,b)));lens.fov=mix(56,78,tall);lens.focus=1.15;lens.open=.009;lens.bright=1.8/dim
+    // You bend down to the buckles: leather, steel and hand are the picture, and the door is a light beside them.
+    const eye=[mix(-.30,-.24,b),mix(1.40,1.35,b),mix(-1.06,-.99,b)+.005*sin(time*5)];lens.from.copy(local(eye[0],eye[1],eye[2]));lens.to.copy(local(eye[0]+.78,eye[1]+mix(-.17,-.23,b),eye[2]+mix(.72,.76,b)));lens.fov=mix(52,74,tall);lens.focus=.90;lens.open=.009;lens.bright=1.8/dim
     // Nobody holds the reins. They lie on the neck in front of the saddle.
     rests.forEach((g,j)=>{g.position.set(grip[0]+.05-.02*j,grip[1]-.085,(j?1:-1)*.082);g.quaternion.copy(actor.limbs[j].hand.quaternion)})
     actor.reins.forEach((two,j)=>two.forEach(q=>q.set(q.first.clone(),rests[j].position,.045,(j?1:-1)*.115)));actor.spare?.pose(rests[0],rests[1],time,0,0)

@@ -3,7 +3,6 @@
 // report is left out, so an old ride gives a thinner fact and never a wrong one.
 import {Ends,Happens,type Jump} from '../../content/ride-events'
 import {fordsOf,type Course,type Gate} from '../../content/courses'
-import {isDrawn} from '../../content/drawn'
 import {calendar,inWeek,series,type Show} from '../../content/season-plan'
 import {real} from '../../content/strength'
 import {big} from '../../content/money'
@@ -46,7 +45,7 @@ const classIn=(w:{place:string,level:number,cls:Class})=>({place:w.place,level:w
 const praise=72,extra:Partial<Record<FenceKind,number>>={water:6,combination:4,oxer:3,ford:6,bank:4}
 export function roundFact(w:Where,c:Course,events:readonly Seen[],q:{status:number,score:number,time:number}):Round{
  const flat=c.mode===1,out:Round={k:'round',at:w.at,...classIn(w),stage:w.stage,h:w.h,fresh:w.fresh,end:q.status,
-  faults:flat?Math.round((100-q.score)*15)/10:q.score,time:Math.round(q.time*100)/100,limit:c.limit,...(isDrawn(c)?{drawn:1 as const}:{})}
+  faults:flat?Math.round((100-q.score)*15)/10:q.score,time:Math.round(q.time*100)/100,limit:c.limit}
  if(flat)return out
  const rails:number[]=[],stops:number[]=[],bad:number[]=[],looked:number[]=[],cleared=new Set<number>()
  let late=0,fell=-1,lost=-1,near=-1,best=-1,top=praise

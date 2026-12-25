@@ -2,27 +2,40 @@
 // lessons, on nothing but the words on the screen. And the rides that went back
 // a few seconds are ordinary recordings, which play with the same result.
 import assert from 'node:assert/strict'
-import {formerly,lessons} from '../../content/lessons'
+import {fork} from 'node:child_process'
+import {fileURLToPath} from 'node:url'
+import {formerly,lessons,walkBefore} from '../../content/lessons'
 import {following,learned} from '../../web/interface/lesson-book'
 import {goals,lines} from '../../web/interface/lesson-words'
 import {Run} from '../../web/run'
 import {empty,hash} from '../../web/sim'
 import {school,wasm} from './school'
+// The thirty know nothing of each other, so three processes ride ten of them each.
+const third=process.argv[2]===undefined?-1:+process.argv[2]
+if(third>=0){process.send!(Array.from({length:10},(_,i)=>school(third+3*i+1)),()=>process.exit(0));await new Promise(()=>{})}
 assert.equal(lessons.length,9);assert.equal(lines.length,9);assert.equal(goals.length,9)
-assert.equal(new Set([...lessons,...formerly].map(c=>c.id)).size,13,'No lesson takes the name of an old one')
+assert.equal(new Set([...lessons,...formerly,walkBefore].map(c=>c.id)).size,14,'No lesson takes the name of an old one')
 assert.deepEqual(formerly.map(c=>c.id+' '+hash(c)),['intro 6309419','lesson2 13390747','lesson3 6368315','school 9103089'],'The courses of old recordings stay as they are')
+assert.equal(walkBefore.id+' '+hash(walkBefore),'walk 13660881')
 assert.ok(lessons.flatMap(c=>c.g).every(g=>g.h<=1),'Nothing over one metre');assert.equal(Math.max(...lessons[8].g.map(g=>g.h)),1)
 // Whoever finished the four has finished the nine. Whoever skips goes on.
 const best=(...ids:string[])=>Object.fromEntries(ids.map(i=>[i+'-1-0',21]))
 assert.equal(following({}),0);assert.equal(following(best('intro','lesson2','lesson3','school')),-1);assert.equal(following(best('intro')),1)
-assert.equal(following(best('walk','steer','spot')),5);assert.equal(following(best('walk','rhythm','spot','strides','related','double','course')),1)
+assert.equal(following(best('walkon','steer','spot')),5);assert.equal(following(best('walk')),1);assert.equal(following(best('walkon','rhythm','spot','strides','related','double','course')),1)
 assert.ok(!learned({'walk-1-0':40021},0))
-const all=Array.from({length:30},(_,i)=>school(i+1)),of=(k:string)=>all.map(d=>d.first[k]??Infinity).sort((a,b)=>a-b)
+const thirds=await Promise.all([0,1,2].map(k=>new Promise<ReturnType<typeof school>[]>((done,fail)=>{
+ const p=fork(fileURLToPath(import.meta.url),[String(k)],{serialization:'advanced'});p.on('message',m=>done(m as ReturnType<typeof school>[]));p.on('exit',code=>{if(code)fail(Error('One third of the beginners fell out'))})
+})))
+const all=Array.from({length:30},(_,i)=>thirds[i%3][i/3|0]),of=(k:string)=>all.map(d=>d.first[k]??Infinity).sort((a,b)=>a-b)
 assert.deepEqual(school(3).first,all[2].first,'The same beginner rides the same ride')
 const show=(t:number)=>Math.floor(Math.round(t)/60)+':'+String(Math.round(t)%60).padStart(2,'0')
 // Nine lessons. The turn takes two minutes of them.
-for(const [what,limit] of [['first canter',60],['first jump',120],['clear course',1000]] as const){
- const v=of(what);console.log(what.padEnd(18)+'median '+show(v[15])+', slowest '+show(v[29]));assert.ok(v[29]<limit,what+' within '+limit+' s: '+v[29])
+// The slowest of thirty is chance, as below: of 190 beginners three needed more than 1000 s for the
+// course, whichever way the first lesson began. So the middle has a limit of its own, which a
+// lesson that got harder breaks at once, and one of the thirty may be unlucky, but not very.
+for(const [what,middle,limit,most] of [['first canter',15,60,60],['first jump',25,40,60],['clear course',830,1000,1100]] as const){
+ const v=of(what);console.log(what.padEnd(18)+'median '+show(v[15])+', slowest '+show(v[29]))
+ assert.ok(v[15]<middle,what+', the middle one within '+middle+' s: '+v[15]);assert.ok(v[28]<limit&&v[29]<most,what+' within '+limit+' s: '+v[28]+', '+v[29])
 }
 // Not everybody makes a mistake early. Whoever does hears why at once.
 const why=all.map(d=>d.first['mistake explained']).filter(Boolean).sort((a,b)=>a-b);console.log('mistake explained median '+show(why[why.length>>1])+' for '+why.length+' of 30');assert.ok(why[why.length>>1]<300)

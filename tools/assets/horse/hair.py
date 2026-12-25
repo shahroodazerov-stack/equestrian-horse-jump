@@ -14,7 +14,7 @@ def card(line,width,side,tone,lift0,u0,u1,mat='mane',twist=0.,free=1.):
     """A ribbon along line. side is the direction across it at the root."""
     line=np.asarray(line);n=len(line);t=unit(np.gradient(line,axis=0));c,nn,_=near(line);nn=unit(nn-t*(nn*t).sum(1)[:,None]);b=unit(np.cross(t,nn));k=np.linspace(0,1,n)
     if (b[0]@side)<0:b=-b
-    a=twist*np.sin(k*3.);b2=b*np.cos(a)[:,None]+nn*np.sin(a)[:,None];w=width*(1-.35*k**3)*(np.interp(k,[0,.16],[.22,1]) if mat in('mane','forelock','long','lock') else 1);L=line-b2*w[:,None]/2;R_=line+b2*w[:,None]/2;m=line+nn*(.12*w)[:,None];p_=np.stack([L,m,R_],1).reshape(-1,3);uv=np.stack([np.repeat([[u0,(u0+u1)/2,u1]],n,0),np.repeat(k[:,None],3,1)],-1).reshape(-1,2)
+    a=twist*np.sin(k*3.);b2=b*np.cos(a)[:,None]+nn*np.sin(a)[:,None];loose=mat in('mane','forelock','long','lock');w=width*((1-.80*k**2.2)*np.interp(k,[0,.16],[.22,1]) if loose else 1-.35*k**3);L=line-b2*w[:,None]/2;R_=line+b2*w[:,None]/2;m=line+nn*(.12*w)[:,None];p_=np.stack([L,m,R_],1).reshape(-1,3);uv=np.stack([np.repeat([[u0,(u0+u1)/2,u1]],n,0),np.repeat(k[:,None],3,1)],-1).reshape(-1,2)
     nr=unit(np.stack([nn-b2*.6,nn,nn+b2*.6],1).reshape(-1,3));g=grid(n,3);f0=np.cross(p_[g[0,1]]-p_[g[0,0]],p_[g[0,2]]-p_[g[0,0]])
     if f0@nn[0]<0:g=g[:,::-1]
     col=np.stack([np.full(3*n,tone),np.repeat(k,3),np.ones(3*n),np.repeat(np.clip((k-.12)/.88,0,1)**1.5*free,3)],1);add(mat,p_,g,uv,col,weights(np.repeat(c,3,0),NECK if mat not in('forelock','lock') else HEAD),n=nr)
@@ -29,20 +29,26 @@ def drape(root,d0,length,lift,seg=11,grav=(-.10,-1,.0),stiff=.55,curl=0.):
     return np.array(o)
 # ---- a short pulled mane, lying to the right
 def mane():
-    count=330
+    count=400
     for i in range(count):
         s=TOP*.028+(TOP*.955)*(i+rng.random())/count;layer=rng.random();c=crest(s);e=np.sin(np.pi*np.clip(s/TOP,0,1))**.5;z=rng.uniform(-.016,.010);root=near(np.array([[c[0],c[1]+.004,z]]))[0][0]
-        L=(.112+.030*rng.random())*(.72+.28*e);lift=.0025+.011*layer;tan=unit(crest(min(TOP,s+.01))-crest(max(0,s-.01)));d0=np.array([0,.55,.0])+[0,0,1.0+.5*rng.random()]-tan*rng.uniform(.0,.35)
-        ln=drape(root,d0,L*(1.08 if layer>.8 else 1),lift,11,(-.16+rng.uniform(-.1,.1),-1,.05),.62,rng.normal()*.05);u=rng.random()*.75;w=rng.uniform(.015,.027);card(ln,w,tan,rng.random(),lift,u,u+w/.075,twist=rng.normal()*.25)
+        m=(np.floor(s/TOP*22+.35*np.sin(s*37))+.5)/22*TOP;L=(.095+.055*rng.random()**1.2)*(.72+.28*e)*(.70 if rng.random()<.16 else 1);lift=.0025+.011*layer;tan=unit(crest(min(TOP,s+.01))-crest(max(0,s-.01)));d0=np.array([0,.55,.0])+[0,0,1.0+.5*rng.random()]-tan*rng.uniform(.0,.35)
+        ln=drape(root,d0,L*(1.08 if layer>.8 else 1),lift,11,(-.16+rng.uniform(-.1,.1)+.9*(m-s)/L*rng.uniform(.4,1),-1,.05),.62,rng.normal()*.05);u=rng.random()*.75;w=rng.uniform(.011,.021);card(ln,w,tan,rng.random(),lift,u,u+w/.075,twist=rng.normal()*.25)
     # loose short hairs that stand off the parting
     # A few at a time, thin, and combed the way the mane lies.
     for i in range(170):
         s=TOP*(.03+.95*rng.random());c=crest(s);root=near(np.array([[c[0],c[1]+.004,rng.uniform(-.016,.006)]]))[0][0];tan=unit(crest(min(TOP,s+.01))-crest(max(0,s-.01)))
         ln=drape(root,[rng.normal()*.25,.75,rng.uniform(.15,1.2)],rng.uniform(.022,.055),.008,6,(-.2,-.8,.6),.80);u=rng.random()*.9;card(ln,rng.uniform(.0022,.0042),tan,rng.random(),.01,u,u+.035,free=.5)
 mane()
-def forelock():
-    for i in range(74):
-        z=rng.uniform(-.026,.026);x0=1.125+rng.uniform(-.016,.028);root=near(np.array([[x0,2.12,z]]))[0][0];L=rng.uniform(.13,.215);ln=drape(root,[1.0,.45,z*7+rng.normal()*.1],L,.003+.013*rng.random(),13,(.42,-1,z*3+.10+rng.normal()*.12),.60,rng.normal()*.04);u=rng.random()*.75;w=rng.uniform(.014,.024);card(ln,w,[0,0,1],rng.random(),.01,u,u+w/.075,mat='forelock',twist=rng.normal()*.3)
+def brow(count,lo,hi,wide,seg,mat,lift_,curl):
+    """The forelock grows between the ears and falls to a point: most of it to one side, a thinner wisp to the
+    other with the parting between them, and a few long hairs go their own way across the eye."""
+    for i in range(count):
+        z=(rng.random()+rng.random()-1)*.026;u_=abs(z)/.026;x0=1.125+rng.uniform(-.016,.022);root=near(np.array([[x0,2.12,z]]))[0][0];lone=i%10==4;over=(-1 if i%20==4 else 1) if lone else 1 if rng.random()<.68 else -1
+        aim=over*rng.uniform(.062,.095) if lone else rng.uniform(.010,.026) if over>0 else -rng.uniform(.018,.032)
+        L=(lo+(hi-lo)*rng.random()**.8)*(1-.36*u_)*(1 if over>0 or lone else .82)*(rng.uniform(.6,.8) if rng.random()<.22 else 1)
+        ln=drape(root,[1.0,.45,z*9+rng.normal()*.1],L,.003+lift_*rng.random(),seg,(.42,-1,1.15*(aim-z)/L+rng.normal()*.06),.60,rng.normal()*curl);u=rng.random()*.75;w=rng.uniform(*wide)*(.45 if lone else 1);card(ln,w,[0,0,1],rng.random(),.01,u,u+w/.080,mat=mat,twist=rng.normal()*.3)
+def forelock():brow(88,.145,.255,(.010,.019),13,'forelock',.012,.04)
 forelock()
 # ---- button plaits
 def braid(path,nrm,r,mat,w,tone,turns):
@@ -103,8 +109,7 @@ def long():
     # some of it falls on the near side of the withers
     for i in range(34):
         s=TOP*rng.uniform(.02,.16);c=crest(s);root=near(np.array([[c[0],c[1]+.004,-.010]]))[0][0];tan=unit(crest(min(TOP,s+.01))-crest(max(0,s-.01)));ln=drape(root,np.array([0,.5,-1.])-tan*.2,rng.uniform(.12,.20),.006,13,(-.2,-1,-.05),.62,rng.normal()*.06);u=rng.random()*.72;w=rng.uniform(.015,.024);card(ln,w,tan,rng.random(),.01,u,u+w/.085,mat='long')
-    for i in range(96):
-        z=rng.uniform(-.030,.030);x0=1.125+rng.uniform(-.018,.030);root=near(np.array([[x0,2.12,z]]))[0][0];L=rng.uniform(.20,.315);ln=drape(root,[1.0,.45,z*7+rng.normal()*.1],L,.003+.016*rng.random(),17,(.42,-1,z*3+.10+rng.normal()*.16),.62,rng.normal()*.06);u=rng.random()*.72;w=rng.uniform(.015,.026);card(ln,w,[0,0,1],rng.random(),.01,u,u+w/.085,mat='lock',twist=rng.normal()*.35)
+    brow(104,.21,.36,(.011,.021),17,'lock',.015,.06)
 # ---- a mane shaved to a brush that stands up along the crest
 def hogged():
     for i in range(1500):

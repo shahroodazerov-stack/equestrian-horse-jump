@@ -16,6 +16,10 @@ import {pair} from '../../web/pair'
 import {Run} from '../../web/run'
 import {empty} from '../../web/sim'
 import {schooling} from '../../content/courses'
+import {packAssists,Happens} from '../../content/ride-events'
+import {neutral} from '../../content/horse'
+import {coreFile,newest} from '../../web/riding-core'
+import {Rider,skills} from '../riding/players'
 import {horseOf,riderOf} from '../../content/wardrobe'
 import {loadPlate,plateFor,plate,rigFor,skyProbe,diffuseProbe,shareDiffuse,skyDome} from '../../web/photo-sky'
 import {shareSun} from '../../web/sun-shadow'
@@ -43,6 +47,16 @@ export async function open(W:number,H:number,who:number,low:boolean){
  const loader=new GLTFLoader(),[body,light]=await Promise.all([loader.loadAsync('./horse/body.glb').then(withLite),loader.loadAsync('./horse/body-lite.glb'),loadHide(),loadTack(),loadHair(),loadCloth(),loadWear(),loadRider(who)])
  const run=new Run(await WebAssembly.compile(await (await fetch('/ride.wasm')).arrayBuffer()),schooling,0,1);let made=0
  while(!run.finished&&made<1100){const m=empty();m[6]=0;if(run.s[0]<4)m[5]=1;m[1]=.12;run.step(m);made++}
+ // over=.5 is the middle of the first leap of a rider who jumps the same course.
+ const leap=async()=>{
+  const version=newest(0),core=await WebAssembly.compile(await (await fetch('/'+coreFile(version))).arrayBuffer())
+  const r=new Run(core,schooling,0,packAssists(skills.good.help),0,3,undefined,{version,mount:neutral}),man=new Rider(schooling,skills.good,'1')
+  const at=(type:number)=>r.rec.events.find(e=>e.type===type)?.tick??0
+  while(!r.finished&&!at(Happens.Landing)&&r.s[0]<6000)r.step(man.ride(r.s))
+  const from=at(Happens.TakeOff),to=at(Happens.Landing),done=structuredClone(r.finish(6));done.c=schooling
+  return {run:new Run(core,schooling,0,done.help,0,3,done),from,to}
+ }
+ let jump:Awaited<ReturnType<typeof leap>>|undefined
  const picture=broadcast(r,true),cam=new T.PerspectiveCamera(20,W/H,.02,60)
  let key='',world=new T.Scene(),actor:ReturnType<typeof pair>|undefined
  const build=async(light_:string,mode:number,mount:number,horse:Record<string,unknown>,rider:Record<string,unknown>)=>{
@@ -54,7 +68,7 @@ export async function open(W:number,H:number,who:number,low:boolean){
    const d=new T.DirectionalLight(colour,power);d.position.copy(middle).addScaledVector(dir,8);d.target.position.copy(middle);world.add(d,d.target)
    if(cast){d.castShadow=true;d.shadow.mapSize.setScalar(1024);Object.assign(d.shadow.camera,{left:-2.4,right:2.4,top:2.4,bottom:-2.4,near:.5,far:16});d.shadow.normalBias=.012;d.shadow.bias=-.00019}
   }
-  actor=pair(low?light.scene:body.scene,mount%3,mode,low,undefined,false,{mount,horse:{...horseOf(undefined,mount),...horse} as never,who,rider:{...riderOf(undefined,who),...rider} as never})
+  actor=pair(low?light.scene:body.scene,mount%3,mode,low,undefined,false,{mount,horse:{...horseOf(undefined,mount),...horse} as never,who,rider:{...riderOf(undefined,who),...rider} as never,work:mode===0&&'work' in rider})
   if(l.night){
    const env=athensLight(true);world.environment=env;world.add(diffuseProbe(env,1))
    for(const s of [[1,1],[1,-1],[-1,1],[-1,-1]])lamp(0xe6f1ff,s[0]*s[1]>0&&s[0]>0?2.42:.9,new T.Vector3(50*s[0],19.3,57*s[1]).normalize(),s[0]>0&&s[1]>0)
@@ -68,18 +82,23 @@ export async function open(W:number,H:number,who:number,low:boolean){
   }
   subject(actor.root);world.add(actor.root)
  }
- return async(light_:string,view:string|number[],o:{tick:number,frames:number,mode:number,mount:number,horse:Record<string,unknown>,rider:Record<string,unknown>,hide?:string})=>{
+ return async(light_:string,view:string|number[],o:{tick:number,frames:number,mode:number,mount:number,horse:Record<string,unknown>,rider:Record<string,unknown>,hide?:string,over?:number})=>{
   const next=JSON.stringify([light_,o.mode,o.mount,o.horse,o.rider]),t0=performance.now()
   if(next!==key){await build(light_,o.mode,o.mount,o.horse,o.rider);key=next}
-  run.seek(o.tick);const s=run.s.slice();s[1]=s[2]=0;s[33]=0;s[3]=Math.PI/2
-  actor!.pose(s,o.tick/120,0,Infinity,false,run.prepared,0,{head:0,eye:0},run.rec.version)
+  let ride=run,tick=o.tick;if(o.over!==undefined){jump??=await leap();ride=jump.run;tick=Math.round(jump.from+(jump.to-jump.from)*o.over)}
+  ride.seek(tick);const s=ride.s.slice();s[1]=s[2]=0;s[33]=0;s[3]=Math.PI/2
+  actor!.pose(s,tick/120,0,Infinity,false,ride.prepared,0,{head:0,eye:0},ride.rec.version)
   actor!.root.traverse(q=>{if(o.hide&&new RegExp(o.hide).test(q.name))q.visible=false})
   headless(actor!.person.root,typeof view==='string'&&/^(eyes|fists|sleeve|glove|palm|middle|thumb)$/.test(view))
   world.updateMatrixWorld()
   const v=typeof view==='string'?views[view]:view,spine=actor!.bones[0],rise=spine.matrix.elements[13]
   void rise
-  cam.fov=v[6];cam.position.set(v[0],v[1],v[2]);const to=new T.Vector3(v[3],v[4],v[5]);cam.lookAt(to);cam.updateProjectionMatrix();cam.updateMatrixWorld()
+  cam.fov=v[6];cam.position.set(v[0],v[1],v[2]);const to=new T.Vector3(v[3],v[4],v[5])
+  // In the air the lens rises with the seat of the rider.
+  if(o.over!==undefined){let seat:T.Object3D|undefined;actor!.person.root.traverse(q=>{if(q.name==='Head')seat=q});const y=seat!.getWorldPosition(new T.Vector3()).y-1.78;cam.position.y+=y;to.y+=y}
+  cam.lookAt(to);cam.updateProjectionMatrix();cam.updateMatrixWorld()
   for(let f=0;f<o.frames;f++)picture(world,cam,{focus:cam.position.distanceTo(to)-.02,aperture:v[7]??.003,pair:actor!.root,cut:f===0} as never)
-  return {png:canvas.toDataURL('image/jpeg',.95).split(',')[1],ms:Math.round(performance.now()-t0),at:actor!.root.position.toArray(),turn:actor!.root.rotation.toArray()}
+  let bones:number[]=[];actor!.person.root.traverse(q=>{if(q instanceof T.SkinnedMesh&&q.name==='Rider suit')bones=[...q.skeleton.boneMatrices!]})
+  return {png:canvas.toDataURL('image/jpeg',.95).split(',')[1],bones,ms:Math.round(performance.now()-t0),at:actor!.root.position.toArray(),turn:actor!.root.rotation.toArray()}
  }
 }

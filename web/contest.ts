@@ -1,10 +1,10 @@
 // The classes of a show: what is jumped, how it is judged and what it pays.
 import {coursesAt,formerly} from '../content/circuit'
-import {drawnAt} from '../content/drawn'
 import {raised,sixbars} from '../content/classes'
 import {floors} from '../content/small'
 import {cut as shorter,shortened} from '../content/jumpoff'
 import {sunday,sundayOf} from '../content/sunday'
+import {isDrawn} from '../content/drawn'
 import {trailOf} from '../content/country'
 import {places,type Show,type Tour} from '../content/season-plan'
 import {real} from '../content/strength'
@@ -12,6 +12,7 @@ import {entries,figures,purses,special,starts} from '../content/money'
 import {dice} from '../content/people'
 import type {Course} from '../content/courses'
 import {Happens} from '../content/ride-events'
+import type {Laid} from './career/laid'
 import {eventTest} from './competition'
 import {ability,flat,green,keen,patient,pick,round,sizes,type Lineup,type Rival,type Sheet,type World} from './rivals'
 
@@ -48,25 +49,13 @@ export const days=['Wednesday','Thursday','Friday','Saturday','Sunday']
 // the sport takes more of them, out of longer lists. With 40 of 50 nobody would miss it.
 export const seats=[0,18,19,21,24,27]
 export const turned=(show:Show,season:number)=>(season+show.week)%2===1
-// Whoever is in the middle of a weekend when a place gets its drawn courses ends it on the old
-// ones, against the times that were ridden on them. A visit, a round and a line of the log
-// say `drawn` when they were made on the new ones. Nothing there means the old ones.
-const begun=new WeakMap<Show,Show>()
-export const hasDrawn=(place:string)=>{const site=places[place]?.site;return site!==undefined&&!!drawnAt(site)}
-export function asBegun(show:Show,drawn?:1):Show
-export function asBegun(show:Show|undefined,drawn?:1):Show|undefined
-export function asBegun(show:Show|undefined,drawn?:1){
- if(!show||drawn||show.before||!hasDrawn(show.place))return show
- let old=begun.get(show);if(!old)begun.set(show,old={...show,before:1});return old
-}
-export const coursesOf=(show:Show)=>{const site=places[show.place].site!;return show.before?formerly(site):coursesAt(site)}
 export function classes(show:Show):Class[]{
  const {level,legs}=show,t={...table[level],purse:purses[level],fee:level?[0,0,0]:starts},at=places[show.place],has=(l:Show['legs'][number])=>legs.includes(l),list:Class[]=[]
  if(has('ride')||has('combined')){
   const both=has('combined')
   return [{kind:both?'combined':'ride',name:at.name,day:both?3:4,tall:110,purse:both?special.combined:special.ride,fee:40,points:0,need:110,stages:both?2:1}]
  }
- const names=coursesOf(show),add=(kind:Kind,name:string,day:number,tall:number,purse:number,fee:number,points:number,stages=1,more:Partial<Class>={})=>list.push({kind,name,day,tall,purse,fee,points,need:tall,stages,...more})
+ const names=coursesAt(at.site!),add=(kind:Kind,name:string,day:number,tall:number,purse:number,fee:number,points:number,stages=1,more:Partial<Class>={})=>list.push({kind,name,day,tall,purse,fee,points,need:tall,stages,...more})
  if(has('championship')){
   add('speed',names[1].name,0,145,special.speed,0,40)
   add('championship','The Championship',1,160,special.championship,0,230,3)
@@ -90,20 +79,30 @@ export function classes(show:Show):Class[]{
  if(list.some(k=>k.seats))add('jumpoff','Consolation class',4,t.h[0],t.purse[0],t.fee[0],0,2,{back:1,draw:8})
  return list.sort((a,b)=>a.day-b.day)
 }
+// The courses of the show for this class: those of the venue, or the ones from before, if the
+// career rode it then (web/career/laid.ts). Whoever keeps the career says which one is open.
+export const opened:{laid?:()=>Laid|undefined}={}
+export function groundOf(show:Show,season:number,c:Class,stage=0):Course[]{
+ const site=places[show.place].site!,from=opened.laid?.()?.[site],at=season*52+show.week
+ if(!from||at>from[0]||at===from[0]&&!from[1]&&!from[2])return coursesAt(site)
+ const same=(k:Class)=>k.kind===c.kind&&k.day===c.day&&k.tall===c.tall&&k.upto===c.upto&&k.back===c.back
+ const i=at<from[0]?-1:classes(show).findIndex(same)
+ return i<from[1]||i===from[1]&&stage<from[2]?formerly(site):coursesAt(site)
+}
 // The course of one stage. The jump-off keeps the height of the class and is cut
 // from the round before it.
 export function courseOf(show:Show,season:number,c:Class,stage=0):Course{
  const at=places[show.place]
  if(at.land)return c.kind==='combined'&&!stage?eventTest:trailOf(at.land)!
- const [grand,sprint,classic,derby]=coursesOf(show),off=(q:Course)=>shortened(q)?shorter(q):sprint,x=turned(show,season),build=(q:Course,tall=c.tall,y=x)=>raised(q,tall,y)
+ const list=groundOf(show,season,c,stage),[grand,sprint,classic,derby]=list,off=(q:Course)=>shortened(q)?shorter(q):sprint,x=turned(show,season),build=(q:Course,tall=c.tall,y=x)=>raised(q,tall,y)
  switch(c.kind){
   case 'speed':return build(sprint)
   case 'clock':case 'phases':case 'nations':return build(classic)
   // Sunday's small class has a ground plan of its own, cut from the big one.
-  case 'jumpoff':{const small=c.upto||c.back,own=small?sundayOf(coursesOf(show)):undefined,first=own?sunday(own):classic;return build(stage?off(first):first,c.tall,small&&!own?!x:x)}
+  case 'jumpoff':{const small=c.upto||c.back,own=small?sundayOf(list):undefined,first=own?sunday(own):classic;return build(stage?off(first):first,c.tall,small&&!own?!x:x)}
   case 'grandprix':{const first=show.level<2?classic:grand;return build(stage?off(first):first)}
   case 'derby':return derby
-  case 'bars':return sixbars(Math.min(200,c.tall+stage*10),show.before?undefined:floors[at.site!]?.north)
+  case 'bars':return sixbars(Math.min(200,c.tall+stage*10),isDrawn(grand)?floors[at.site!]?.north:undefined)
   case 'final':return stage?build(classic,c.tall,!x):build(grand)
   case 'championship':return stage===0?build(classic,150):build(grand,stage===1?155:160,stage===2?!x:x)
   default:return grand

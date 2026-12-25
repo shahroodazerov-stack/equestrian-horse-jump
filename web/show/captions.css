@@ -10,7 +10,7 @@ body.hc #spoken{background:#000}
 /* The plate comes with its words. Without them it would stand there black and empty
    for as long as a slow machine takes for one picture. */
 #spoken.in{animation:spoken .3s both cubic-bezier(.2,.7,.2,1)}
-@keyframes spoken{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes spoken{from{clip-path:inset(-.3em 100% -.3em -.1em)}to{clip-path:inset(-.3em -.1em)}}
 /* The caption for sounds has this place. It moves above the voices. */
 .hud:has(>#spoken:not([hidden])) #caption{bottom:calc(var(--foot) + 10.1em + var(--spoken,0px))}
 .hud-off #spoken{display:none}
