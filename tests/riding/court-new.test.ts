@@ -8,9 +8,9 @@ import {presetAids} from '../../web/interface/aids'
 import {Body,noPad} from '../../web/ride/body'
 import {Core} from '../../web/ride/core'
 import {court,helpInTest} from '../../web/ride/court'
-import {module31,rideTest} from '../../tools/riding/dressage'
+import {module29,rideTest} from '../../tools/riding/dressage'
 import {follows} from '../../tools/riding/follows'
-const wasm=module31()
+const wasm=module29()
 // One key at a time: out of the trot into a halt and on again, and from the trot into the walk.
 const ride=(set:'novice'|'club',press:(t:number,s:Float32Array)=>[string[],number])=>{
  const core=new Core(wasm,dressage('test','test'),{start:2}),s=core.state,body=new Body(),held=new Map<string,number>(),help=presetAids[set],gaits:number[]=[]
