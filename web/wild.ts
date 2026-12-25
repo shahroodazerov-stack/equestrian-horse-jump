@@ -21,7 +21,7 @@ import {loadPeaks,peaks,ranged} from './wild-peaks'
 import {sight} from './cells'
 import {gatherPlaces} from './venue/gather'
 import {loadProps} from './nature/props'
-import {loadHorizon} from './land'
+import {horizonReady,loadHorizon} from './land'
 import {loadWalls} from './estate'
 import {loadHouses} from './wild-houses'
 import {loadAnimals,pastures,wildLife} from './wild-life'
@@ -47,9 +47,10 @@ import {lavender,rowAt,tilled,widened} from './lavender'
 const deg=Math.PI/180
 export const landSun=(id:string)=>{const [e,a]=biomes[id].sun;return V(44*Math.cos(e*deg)*Math.sin(a*deg),44*Math.sin(e*deg),-44*Math.cos(e*deg)*Math.cos(a*deg))}
 const ready=new Set<string>(),under=new Map<string,Promise<void>>()
-export const landReady=(id:string)=>ready.has(id)
+const hillsReady=(id:string)=>{const h=biomes[id].horizon;return !h||horizonReady(h)}
+export const landReady=(id:string)=>ready.has(id)&&hillsReady(id)
 export function loadLandscape(id:string){
- if(ready.has(id))return Promise.resolve()
+ if(ready.has(id))return hillsReady(id)?Promise.resolve():loadHorizon(biomes[id].horizon!)
  let going=under.get(id)
  if(!going){
   const b=biomes[id],names=[...new Set(Object.values(b.woods).flat())]
