@@ -13,6 +13,7 @@ import {nations} from '../content/people'
 import {lastEnd,lastHappening,mostHelp,validDetail} from '../content/ride-events'
 import {Mark,scoreMark,test} from '../content/tests'
 import {checkedOwned,checkedYard,highest,plainName,type Yard} from '../content/wardrobe'
+import {asRidden} from './arena/fence-floor'
 import {checkedState,type Career} from './career'
 import {newestJudging} from './dressage'
 import {Result,Session,create,disciplines,programs} from './competition'
@@ -21,8 +22,8 @@ import {eventKey,reduceSheet} from './judging'
 import {checkedConditions,conditionsOf,everWet} from './light/conditions'
 import {RideEvent,Step,hash} from './sim'
 import {supported} from './riding-core'
-import type {Tack,Things} from './ride/core'
-export type Ride={id:string,c:Course,horse:number,help:number,fatigue:number,start:number,version:number,hash:number,steps:Step[],events:RideEvent[],marks:Mark[],time:number,result:Result,ticks:number,follow:boolean,wide?:boolean,choreography?:number,mount?:Mount,ground?:Ground,things?:Things,tack?:Tack,built?:number[][]}
+import {solidGround,type Tack,type Things} from './ride/core'
+export type Ride={id:string,c:Course,horse:number,help:number,fatigue:number,start:number,version:number,hash:number,steps:Step[],events:RideEvent[],marks:Mark[],time:number,result:Result,ticks:number,follow:boolean,wide?:boolean,choreography?:number,mount?:Mount,ground?:Ground,things?:Things,tack?:Tack,built?:number[][],floor?:number[][]}
 // The day of the ride, for revisions that ask: how the ground is, by number of
 // the riding, and the seed of its chances.
 export type Ground={grip:number,deep:number,seed:number}
@@ -114,6 +115,10 @@ function validateRide(r:Ride){
  assert(r.version<26||Array.isArray(r.built)&&r.built.length===c.g.length&&c.g.every((g,i)=>{
   const b=r.built![i];return Array.isArray(b)&&(g.k===1?b.length>=3&&b.length<=15&&b.length%4===3&&int(b[0],1,4)&&int(b[1],0,4)&&b.slice(2).every(x=>finite(x,0,60)):!b.length)
  }),'Invalid poles')
+ assert(r.version<solidGround||Array.isArray(r.floor)&&r.floor.length===c.g.length&&c.g.every((g,i)=>{
+  const b=r.floor![i];return Array.isArray(b)&&(g.k===1?b.length>=3&&b.length<=21&&b.length%6===3&&b.every(x=>finite(x,-60,60))&&b[1]>=0&&b[2]>=0&&
+   Array.from({length:(b.length-3)/6},(_,j)=>b[3+6*j]-b[6+6*j]).every(l=>Math.abs(l)>.5):!b.length)
+ }),'Invalid ground lines')
  assert(r.choreography===undefined||int(r.choreography,1,newestJudging),'Unsupported movement sheet')
  const movements=c.mode===1?test(c.id,r.choreography??1):[]
  assert(r.marks.length<=movements.length,'Invalid marks')
@@ -128,6 +133,8 @@ function validateRide(r:Ride){
   assert(summary.result.status===r.result.status&&Math.abs(summary.result.time-r.result.time)<.001&&
     Math.abs(summary.result.score-r.result.score)<.0001,'Inconsistent total')
  }
+ // Its fences are drawn as they stood then. Rides from before 26 did not say.
+ c=asRidden(c,r.built,r.floor)
  return {...r,c,hash:hash(c),events:summary.events}
 }
 function validCareer(c:Career):Career{

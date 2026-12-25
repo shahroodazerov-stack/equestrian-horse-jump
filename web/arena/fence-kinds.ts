@@ -1,17 +1,19 @@
 // What stands under the poles, lies before them or between the two planes of a spread, for
 // every kind of fence that is not the panel of the place itself (fences-fill.ts). `under`
 // keeps to four hands below the top pole and says with `room` how high it is, as the physics
-// takes it. `ground` is all the rest: what is flat, or stands before the fence, and the upper
+// takes it. The poles that lie on the ground or are crossed there are things of their own
+// (fence-floor.ts), and here is only what holds them. `ground` is all the rest: what is flat, or stands before the fence, and the upper
 // courses of a wall. Nothing lies further than .40 m before the front plane.
 import * as T from 'three'
 import {dyes} from '../flora'
 import {iron,M,painted,type Craft,type Mat,type P3} from './fences-craft'
 import {cos,max,min,PI,round,sin,steel,type Job} from './fences-parts'
 import {masonry,type Tones} from './fence-posts'
+import {casked} from './fence-floor'
 import type {Design} from './fence-style'
 import {identity} from './identity'
 import {twigs,type Sprig} from './planters-leaves'
-export type Under=Job&{d:Design,seed:number,tones:Tones,spread:number,pole:(k:Craft,a:P3,b:P3)=>void}
+export type Under=Job&{d:Design,seed:number,tones:Tones,spread:number}
 const raw=(c=0xa88c66)=>M('wood',c,{rough:.85,wear:.6}),heart=M('oak',0xd9b480,{rough:.8,wear:.3}),soil=M('soil',0x4a3626)
 const each=(w:number,size:number,fn:(x:number,s:number,i:number,n:number)=>void)=>{const n=max(1,round(2*w/size)),s=2*w/n;for(let i=0;i<n;i++)fn(-w+s*(i+.5),s,i,n)}
 // Blocks under a sill, so that rain runs through and a fork gets in.
@@ -60,7 +62,7 @@ export const under:Partial<Record<Design['kind'],(j:Under)=>void>>={
   const m_=round(w*(k.low?5:26));for(let i=0;i<m_;i++){const t=(i*.7548777)%1,x=-w+.05+(2*w-.10)*t,q=z+.17*(((i*.5698403)%1)-.5),y=h+(top-h)*min(1,rise(x)*(.86+.26*((i*.381966)%1)));spike(k,bare[i%3],[x,h-.02,q],[min(w-.01,max(-w+.01,x+.09*sin(i*2.4))),y,q+.03*cos(i*1.7)],.0024+.0022*((i*.7236)%1))}},
  // Five casks that somebody rolled into place. Where there is no wine they are drums, in
  // the woods it is what was felled.
- casks(j){const {k,w,F,site,seed}=j;if([2,3,10,16,18].includes(site)||F<.45){logs(j);return}
+ casks(j){const {k,w,F,site,seed}=j;if(!casked(site,F)){logs(j);return}
   const R=F/2-.006,n=4+(site+seed)%2,L=2*w/n-.05,z=.34-R;for(let i=0;i<n;i++)cask(j,-w+2*w*(i+.5)/n+(k.r()-.5)*.02,L-.02*(i%2),R*(1-.02*((i+seed)%2)),z+(k.r()-.5)*.02,i)},
  // A wall goes up to the pole. This is what of it lies four hands below.
  wall(j){wall(j,0,j.F);blocks(j.k,j.w,-.02,.16,masonry(j.site)[1])}
@@ -72,19 +74,15 @@ function logs(j:Under){const {k,w,F,seed}=j,bark=M('bark',j.site===18?0xa9a298:0
  for(const x of [-w*.66,w*.58]){for(const z of [-.13,.235])k.rod(raw(),[x,0,z],[x+.01,F*.86,z-.01],.024,.020,7);k.rod(raw(0xb59a63),[x,F*.70,-.12],[x,F*.72,.225],.006,.006,4)}}
 export const ground:Partial<Record<Design['kind'],(j:Under)=>void>>={
  wall(j){wall(j,j.F,9);coping(j)},
- // One pole on the ground, a step before the fence, trodden in on one side.
- open(j){const {k,w,seed,pole}=j,e=seed%2?1:-1;pole(k,[-w+.10,.030+.006*e,.300+.02*e],[w-.06,.030-.008*e,.325-.02*e]);for(const x of [-w*.72,w*.66])k.box(raw(0x6b5a48),x,.012,.305,.055,.024,.17,{b:0})},
- poles(j){const {k,w,seed,pole,d}=j;if(d.rails>3||seed%2)return;pole(k,[-w+.16,.030,.215],[w-.10,.028,.235])},
- // A pair of poles crossed in the front of a spread. The upper ends lie in hooks.
- cross(j){const {k,w,seed,d,pole}=j,y=d.level-.20,e=seed%2?1:-1,a:P3=[-e*(w-.015),y,.080],b:P3=[e*(w-.12),.058,.100],c:P3=[e*(w-.015),y-.03,.185],f:P3=[-e*(w-.16),.056,.200];pole(k,a,b);pole(k,c,f);for(const p of [a,c]){const s=Math.sign(p[0]);k.box(steel,s*(w+.004),p[1]-.064,p[2],.075,.012,.080,{b:0});k.box(steel,s*(w+.004),p[1]-.040,p[2]+.052,.075,.050,.010,{b:0});k.box(steel,s*(w+.040),p[1]-.05,p[2]*.5+.02,.012,.055,p[2]+.05,{b:0})}
-  if(seed%2)pole(k,[-w+.13,.030,.345],[w-.22,.028,.325])},
+ // Two flat stones that the pole on the ground was laid upon to keep it from the wet.
+ open(j){const {k,w}=j;for(const x of [-w*.72,w*.66])k.box(raw(0x6b5a48),x,.012,.305,.055,.024,.17,{b:0})},
+ // The hooks for a pair of poles crossed in the front of a spread.
+ cross(j){const {k,w,seed,d}=j,y=d.level-.20,e=seed%2?1:-1;for(const p of [[-e*(w+.028),y,.080],[e*(w+.028),y-.03,.187]] as P3[]){const s=Math.sign(p[0]);k.box(steel,s*(w+.004),p[1]-.064,p[2],.075,.012,.080,{b:0});k.box(steel,s*(w+.004),p[1]-.040,p[2]+.052,.075,.050,.010,{b:0});k.box(steel,s*(w+.040),p[1]-.05,p[2]*.5+.02,.012,.055,p[2]+.05,{b:0})}},
  // A liner as blue as the maker could get it, in a frame of planks, three fingers of water.
  water(j){const {k,w,spread,seed,tones:[A,B]}=j,z0=.33,z1=-max(.55,spread-.12),x=w-.05,m=painted(seed%2?A:B,{wear:.7}),t=.075,h=.052;for(const z of [z0,z1])k.box(m,0,h/2,z,2*x,h,t,{b:.012});for(const e of [-1,1])k.box(m,e*(x-t/2),h/2,(z0+z1)/2,t,h,z0-z1-t,{b:.012});const u=x-t-.004,a=z0-t/2-.003,b=z1+t/2+.003,flat=(mat:Mat,y:number,s:number)=>{const n=k.low?6:16,q=k.low?2:6,pos:number[]=[],nor:number[]=[],idx:number[]=[],sh:number[]=[];for(let i=0;i<=n;i++)for(let g=0;g<=q;g++){const X=-u+2*u*i/n,Z=a+(b-a)*g/q;pos.push(X,y,Z);nor.push(s*sin(X*7+Z*3)+s*.7*sin(X*17-Z*11),1,s*cos(X*5-Z*9)+s*.6*sin(Z*23+X*4));sh.push(.86+.14*sin(X*2.1+Z*3));if(i<n&&g<q){const o=i*(q+1)+g;idx.push(o,o+q+1,o+1,o+1,o+q+1,o+q+2)}}k.raw(mat,pos,nor,idx,undefined,sh)}
   flat(M('glaze',0x0a3d86,{rough:.03,wear:.01}),.036,.045);for(let i=0;i<4;i++)k.ball(painted(0x9a8b62,{rough:.9}),-u+.2+2*u*((i*.618+seed*.17)%1)*.9,.037,a+(b-a)*((i*.41+.2)%1),[.030,.002,.012],5)
   // Folds of the sheet where it goes over the frame, stones that hold its corners.
   if(!k.low)for(const e of [-1,1]){k.in(e*(x-.10),h+.024,z0+.004,()=>k.ball(M('stone',0x9a968c),0,0,0,[.075,.036,.045],8),{ry:e})}},
  // Boards and gates have a light ground line, not all of them.
- planks(j){const {k,w,seed,pole}=j;if(seed%3===0)pole(k,[-w+.09,.030,.26],[w-.13,.029,.245])},
- gate(j){const {k,w,seed,tones:[A,B]}=j;if(seed%2)return;for(const [a,b,s] of [[-w+.03,-.02,1],[.02,w-.08,-1]] as const)k.cut(painted(s>0?A:B,{wear:.7}),[[a,.004],[b,.004],[b,.125-.02*s],[a,.125+.02*s]],.235+.012*s,.045,{b:.008});for(const x of [-w*.7,-w*.2,w*.25,w*.72])k.box(raw(),x,.022,.215,.05,.044,.20,{b:0})},
- sign(j){const {k,w,seed,pole,d}=j;if(d.rails>1&&(d.num??1)%3!==1||seed%4===0)pole(k,[-w+.14,.030,.245],[w-.08,.028,.265])}
+ gate(j){const {k,w,seed,tones:[A,B]}=j;if(seed%2)return;for(const [a,b,s] of [[-w+.03,-.02,1],[.02,w-.08,-1]] as const)k.cut(painted(s>0?A:B,{wear:.7}),[[a,.004],[b,.004],[b,.125-.02*s],[a,.125+.02*s]],.235+.012*s,.045,{b:.008});for(const x of [-w*.7,-w*.2,w*.25,w*.72])k.box(raw(),x,.022,.215,.05,.044,.20,{b:0})}
 }

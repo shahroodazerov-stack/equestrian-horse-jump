@@ -76,7 +76,10 @@ struct State{
  // what he doubts, order of Cause.
  float dressage[7]; //175, empty here: version 28 has its states there
  float since,from,wavers,doubts; //182
- float spare[6]; //186
+ // Seconds since he changed the gait and out of which one, and how near the canter is to dying
+ // under a rider who does not carry it, 0 to 1. A leg brings it back.
+ float changed,before,fades; //186
+ float spare[3]; //189
 };
 // One effort. All of it is fixed when the hind feet come under.
 struct Arc{
@@ -1176,6 +1179,8 @@ void poles(){
    // A pole takes a little of his way, and he feels it in the leg.
    const float a=t.blow.z/590;if(s.air>=0)w.taken+=min(0.f,a);
   }
+  // Something on the ground is no fault of the fence. It holds him up, like the pole does.
+  if(t.low&&!t.touched&&his&&s.air>=0)w.taken+=min(0.f,t.blow.z/590);
   if(t.down){
    const int back=t.down>>1&1;if(!s.rails[i])s.rails[i]=s.tick*(back?1:-1);
    if(his)w.hit=1;
@@ -1274,7 +1279,7 @@ ABI int sim_load_course(int len,int version){
  n=len;memcpy(gates,loadbuf,len*sizeof(Gate));world={};input={};count=0;
  memcpy(&w.t,settings+10,sizeof(Traits));
  w.hash=settings[8];w.grip=settings[18];w.deep=settings[19];w.seed=settings[20];
- s.u=settings[0];s.v=settings[1];s.yaw=settings[2];s.gait=s.target=settings[3];s.mode=settings[4];s.limit=settings[5];
+ s.u=settings[0];s.v=settings[1];s.yaw=settings[2];s.gait=s.target=settings[3];s.before=min(3.f,s.gait);s.changed=9;s.mode=settings[4];s.limit=settings[5];
  if(settings[3]==1&&s.mode!=2){s.u=gates[0].u;s.v=-74;s.yaw=0;}
  s.speed=std::array<float,5>{0,1.5f,3.3f,tune.canter,tune.gallop}[int(s.gait)];
  s.air=s.focus=-1;s.lead=1;s.next=1;s.start=-1;s.dist=999;s.ground=bearing(s.u,s.v);s.rate=s.gait?cadence(int(s.gait),s.speed):tune.cadence;
@@ -1560,7 +1565,7 @@ void minds(){
 // An honest horse locks on to the fence that he is shown, and holds the line by himself for the
 // last strides: the more, the more he trusts this rider, and not while he doubts it.
 float locks(){
- if((s.mode!=2&&!helps(0))||s.air>=0||s.focus<0||s.focus!=s.next||s.dist<1.2f||w.duck!=0)return 0;
+ if(s.mode!=2||s.air>=0||s.focus<0||s.focus!=s.next||s.dist<1.2f||w.duck!=0)return 0;
  const Gate&g=gates[int(s.focus)];
  return -clamp(s.offset/(.4f*min(3.f,g.width)),-1,1)*(helps(0)?ease(34.f,20.f,s.dist)*(1-.5f*clamp(2.5f*s.wavers)):ease(20.f,13.f,s.dist)*clamp(.15f+.85f*s.trust)*(1-clamp(2.5f*s.wavers)))*(1-.7f*s.against);
 }
@@ -1621,6 +1626,8 @@ void carry(float wanted){
  if(w.rounded)minds();
  if(b.gait!=was)w.smooth=b.gait>was;
  if(b.lead!=lead&&b.gait>=3){s.lead=b.lead;if(was>=3)emit(LeadChange);w.word=0;}
+ const float dies=b.gait==3&&s.changed>.8f&&!(s.left>=0&&s.left<1.5f)?ease(.94f,.76f,b.work)*ease(5.8f,5.2f,b.speed):0;
+ s.fades=follow(s.fades,dies,dies>s.fades?5.f:2.5f);
  s.gait=b.gait;s.phase=b.phase;
  if(!helps(0))s.target=max(1.f,s.gait); // nobody asks for a gait: it comes out of the leg
  s.speed=b.speed;s.turn=b.turn;s.lat=b.drift;
@@ -1974,7 +1981,7 @@ ABI int sim_step(){
  count=0;
  if(s.status||n==0)return 0;
  if(input.tick!=s.tick+1||input.assist>47||input.actions>4095||!std::isfinite(input.steer+input.pace+input.stride+input.collection+input.lateral+input.specialty+input.leg[0]+input.leg[1]))return -1;
- s.tick++;
+ s.tick++;const float had=s.gait;
  const unsigned buttons=input.actions;const bool xc=s.mode==2;
  if(s.down<=0&&buttons&1){s.target=min(xc?4.f:3.f,s.target+1);w.backing=0;}
  if(buttons&2)s.target=max(0.f,s.target-1);
@@ -2229,5 +2236,7 @@ s.reach=s.air<0?0:wave(s.air);
   else if(t>=0)emit(EarlyFinish,n-1);
   if(s.elapsed>2*s.limit&&!s.status)end(4,s.tick);
  }
+ // The gallop is a fast canter: nothing changes there. A ride begins with a gait he has had for long.
+ if(min(3.f,s.gait)!=min(3.f,had)){s.before=min(3.f,had);s.changed=0;}else s.changed+=dt;
  return count;
 }

@@ -1,6 +1,6 @@
 // How well a figure is ridden, 0 to 1, read off the horse alone: the length of his steps, how
 // he carries himself, how far he goes to the side and how he is bent. Which key was pressed
-// is not known here. sim/ride29.cpp fills the state, `St` in content/ride-events.ts names it.
+// is not known here. sim/old/29/ride29.cpp fills the state, `St` in content/ride-events.ts names it.
 import type {Movement} from '../../content/tests'
 import {St} from '../../content/ride-events'
 import {angle} from '../sim'

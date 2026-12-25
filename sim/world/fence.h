@@ -22,12 +22,14 @@ constexpr float cupHalf=.037f,wire=.003f; // a cup is 74 mm long
 // deep under the back pole of a spread and 20 mm elsewhere (FEI, article 210), and a
 // safety cup lets go at about 140 kg downwards. The rest is measured against rides
 // in tests/physics or set by judgement, and says so.
-struct Rail{float y,z,half,mass,cup;int plane,flat;float tall,thick;}; // half: half its length. flat 1: a plank, `tall` high
+struct Rail{float y,z,half,mass,cup;int plane,flat;float tall,thick; // half: half its length. flat 1: a plank, `tall` high
+ int loose;V a,b;};                        // loose 1: a pole that lies on the ground from a to b. 2: a hangs in a hook, b stands on the ground
 struct Board{float y,tall,thick,mass;};   // y: its middle
 struct Plan{int rails;float width;Rail rail[most_rails];float top;     // width: between the uprights. top: how high they stand
  float wall,wallZ,wallDeep;                                            // what stands on the ground under the poles
  float depth;                                                          // of a spread, 0 for an upright
  float bounce,rub,roll;                                                // of the ground
+ float bodyZ,bodyDeep,hard;                                            // what stands there as a hoof meets it, 0 high for a fence of an older ride
 };
 struct Knock{float x,z,speed,mass;int what,with;}; // what: a rail. with: a rail, 20 ground, 21 cup, 22 upright, 23 wall, 30+ a leg
 // A wing stands on its feet and is not fixed to the ground. What a pole or its cup gives it
@@ -42,7 +44,8 @@ struct Fence{
  int awake;float calm;
  int quiet[most_rails];    // ticks since the ear heard of it
  Knock knocks[ear];int knocked;
- V press[most_rails];      // what the legs gave each rail in this tick, kg m/s
+ V press[most_rails+1];    // what the legs gave each rail in this tick, kg m/s, and after them what stands on the ground
+ int low[legs];            // 1: the leg met a rail in this tick, 2: something on the ground
  Wing wing[posts];         // left and right of the front, then of the back
 };
 constexpr float muscle=420;               // newtons with which a horse brings a leg back onto its way. Judgement
@@ -67,7 +70,12 @@ inline void rock(Wing&w,float turn){
  if(positive(w.tilt)>=wingMost)w.spin=0;
 }
 
-inline V cupAt(const Fence&f,int e,int side){const Rail&r=f.plan.rail[e];return {side*(f.plan.width*.5f+.027f),r.y,r.z};}
+inline V cupAt(const Fence&f,int e,int side){
+ const Rail&r=f.plan.rail[e];
+ // A crossed pole has one hook, in front of the upright, at the height where it passes it.
+ if(r.loose){const float x=side*(f.plan.width*.5f+.030f);return r.a+(r.b-r.a)*((x-r.a.x)/(r.b.x-r.a.x));}
+ return {side*(f.plan.width*.5f+.027f),r.y,r.z};
+}
 inline void set(Fence&f,const Plan&p){
  f={};f.plan=p;f.held=1;f.still.q={0,0,0,1};
  for(int e=0;e<p.rails;e++){
@@ -75,6 +83,11 @@ inline void set(Fence&f,const Plan&p){
   const float l=4*r.half*r.half,a=r.flat?r.tall*r.tall:3*R*R,c=r.flat?r.thick*r.thick:3*R*R;
   // A plank turns about its middle like a board, a pole like a cylinder.
   b.ii={r.flat?12/(r.mass*(a+c)):2/(r.mass*R*R),12/(r.mass*(l+c)),12/(r.mass*(l+a))};
+  if(r.loose){
+   V d=r.a.x<r.b.x?r.b-r.a:r.a-r.b;d=d*(1/size(d));b.p=(r.a+r.b)*.5f;
+   const float k=1/root(d.z*d.z+d.y*d.y+(1+d.x)*(1+d.x));b.q={0,-d.z*k,d.y*k,(1+d.x)*k};
+   f.open[e]=r.loose==1?3:r.a.x>0?1:2;
+  }
  }
 }
 inline int resting(const Fence&f,int e){
@@ -148,7 +161,8 @@ inline void cups(Heap&k,Fence&f,int e){
   const V c=cupAt(f,o,s?1:-1);const Rail&q=f.plan.rail[o];
   if(f.open[o]>>s&1||positive(b.p.y-c.y)>f.plan.rail[e].half+.1f||(b.p.y-c.y>.2f&&b.p.z-c.z>2.2f))continue;
   const float low=q.flat?q.tall*.5f:R,deep=q.cup,arc=R+.003f;
-  const V d{2*cupHalf,0,0},p{c.x-cupHalf,c.y-low-wire,c.z};
+  V d{2*cupHalf,0,0},p{c.x-cupHalf,c.y-low-wire,c.z};
+  if(q.loose){d=(q.b-q.a)*(cupHalf/q.half);p={c.x-d.x*.5f,c.y-d.y*.5f-low-wire,c.z-d.z*.5f};}
   barRail(k,f,e,f.still,p,d,wire,21,.32f,.18f);
   // The rim on both sides. The pole must climb over it to get out.
   const float away=q.flat?q.thick*.5f+.004f:root(arc*arc-(arc-deep)*(arc-deep));
@@ -161,11 +175,16 @@ inline void cups(Heap&k,Fence&f,int e){
  }
 }
 inline void step(Fence&f){
- f.knocked=0;for(int e=0;e<f.plan.rails;e++)f.press[e]={0,0,0};
+ f.knocked=0;for(int e=0;e<=most_rails;e++)f.press[e]={0,0,0};
+ for(int i=0;i<legs;i++)f.low[i]=0;
  bool near=false;
  for(int i=0;i<legs;i++)if(f.on[i])for(int e=0;e<f.plan.rails&&!near;e++){
   const V q=back(f.rail[e].q,f.leg_[i].p-f.rail[e].p);
   near=positive(q.x)<f.plan.rail[e].half+.4f&&q.y*q.y+q.z*q.z<.36f;
+ }
+ const bool body=f.plan.hard>0;
+ if(body)for(int i=0;i<legs;i++)if(f.on[i]){
+  const V q=f.leg_[i].p;near|=positive(q.x)<f.plan.width*.5f+.3f&&q.y<f.plan.hard+.3f&&positive(q.z-f.plan.bodyZ)<f.plan.bodyDeep*.5f+.4f;
  }
  if(!f.awake&&!near){for(int i=0;i<legs;i++){f.met[i]=0;if(f.on[i])f.leg_[i].p=f.to[i];}return;}
  const Stiff k=stiff(least(200,.25f/h),h);const float width=f.plan.width*.5f;
@@ -200,14 +219,24 @@ inline void step(Fence&f){
    // The uprights, and what stands between them.
    for(int s=-1;s<=1;s+=2)for(int j=0;j<(f.plan.depth>0?2:1);j++)
     barRail(heap,f,e,f.still,{s*(width+.153f),0,j?f.plan.depth:0},{0,f.plan.top,0},.058f,22,.35f,.2f);
-   if(f.plan.wall>0&&b.p.y<f.plan.wall+f.plan.rail[e].half){
-    Body wall={};wall.q={0,0,0,1};const V half{width-.02f,f.plan.wall*.5f,f.plan.wallDeep*.5f};wall.p={0,half.y,f.plan.wallZ};
+   // It is as deep as it is drawn where the ride knows how deep that is.
+   const float high=body?most(f.plan.wall,f.plan.hard):f.plan.wall;
+   if(high>0&&b.p.y<high+f.plan.rail[e].half){
+    Body wall={};wall.q={0,0,0,1};const V half{width-.02f,high*.5f,(body?f.plan.bodyDeep:f.plan.wallDeep)*.5f};wall.p={0,half.y,body?f.plan.bodyZ:f.plan.wallZ};
     const V ax=turned(b.q,{1,0,0});const float r=f.plan.rail[e].flat?f.plan.rail[e].thick*.5f:R,L=f.plan.rail[e].half-r;
     // The distance to a box along a line has one lowest place.
     float a=-L,c=L;for(int i=0;i<18;i++){const float u=a+(c-a)*.382f,v=a+(c-a)*.618f;if(ballBox(b.p+ax*u,r,wall,half).gap<=ballBox(b.p+ax*v,r,wall,half).gap)c=v;else a=u;}
     const float list[3]={.5f*(a+c),-least(L,half.x),least(L,half.x)};
     for(float t:list){const Hit q=ballBox(b.p+ax*t,r,wall,half);meet(heap,b,f.still,q,e,23,.4f,.15f);}
    }
+  }
+  // A hoof does not go through a cask or a box, and those do not give way. The foot, the
+  // fetlock and the middle of the bone stand for the leg.
+  if(body)for(int i=0;i<legs;i++)if(f.on[i]){
+   Body box={};box.q={0,0,0,1};const V half{width-.02f,f.plan.hard*.5f,f.plan.bodyDeep*.5f};box.p={0,half.y,f.plan.bodyZ};
+   Hit q=ballBox(f.leg_[i].p,hoofRound,box,half);
+   for(int j=1;j<3;j++){const Hit o=ballBox(f.leg_[i].p+f.up[i]*(cannon*.5f*(float)j),hoofRound,box,half);if(o.gap<q.gap)q=o;}
+   meet(heap,f.leg_[i],f.still,q,most_rails,30+i,.5f,.1f);
   }
   for(int i=0;i<heap.n;i++)ready(heap.c[i]);
   for(int j=0;j<8;j++)for(int i=0;i<heap.n;i++)solve(heap.c[j&1?heap.n-1-i:i],k,h,true); // from both ends in turn, or one side of a pole would be favoured
@@ -224,7 +253,11 @@ inline void step(Fence&f){
   for(int j=0;j<(f.plan.depth>0?4:2);j++)rock(f.wing[j],turn[j]);
   for(int i=0;i<heap.n;i++){
    const Touch&c=heap.c[i];
-   if(c.with>=30&&c.jn>0){f.met[c.with-30]=6;f.press[c.who]=f.press[c.who]+c.n*c.jn+c.t*c.jt+c.s*c.js;}
+   if(c.with>=30&&c.jn>0){
+    f.met[c.with-30]=6;const V j=c.n*c.jn+c.t*c.jt+c.s*c.js;
+    if(c.who==most_rails){f.press[c.who]=f.press[c.who]-j;f.low[c.with-30]|=2;}
+    else{f.press[c.who]=f.press[c.who]+c.n*c.jn+c.t*c.jt+c.s*c.js;f.low[c.with-30]|=f.plan.rail[c.who].loose==1?2:1;}
+   }
    // A safety cup lets go under 140 kg.
    if(c.with==21&&!f.held&&c.jn/h>1373&&c.n.y>.8f)for(int o=0;o<f.plan.rails;o++)for(int s=0;s<2;s++){
     const V q=cupAt(f,o,s?1:-1);if(positive(c.p.x-q.x)<.05f&&positive(c.p.z-q.z)<.05f&&positive(c.p.y-q.y)<.12f&&f.plan.rail[o].plane)f.open[o]|=1<<s;
