@@ -75,6 +75,18 @@ export const hanneke:Texts={
   {lines:['You did not ride against Halvard this year, so next year we go where he goes.']},
   {lines:['{Met} against Halvard this year, and {ahead} in front.']},
   {lines:['You were in front of Halvard {ahead}, but I don’t count it, he was on the young horse.']}],
+ theday:[
+  {lines:['This is the ring you said. Ride one time round and look at it before you start.']},
+  {lines:['{Horse} started at {tall} with you, and today it is 1.50.']},
+  {lines:['Two times in front of Halvard this year, so today would be the third.']},
+  {lines:['This is the one you said, so I will not talk about anything else today.']},
+  {lines:['You told me you want a medal, and they give three of them today.']}],
+ cametrue:[
+  {lines:['So that was Aachen, and now you get a beer.']},
+  {lines:['Ja, okay. 1.50 and clear, and you made that horse yourself.']},
+  {lines:['Halvard was at our box just now and asked what we feed.']},
+  {lines:['I have something in my eye, so go in without me.']},
+  {lines:['Can I hold it for a minute, because I never got one.']}],
  dreamnext:[
   {lines:['So. What do we want next?'],answers:[
    {say:'Win the Grand Prix in Aachen.',reply:['Then we save the best horse for July.']},

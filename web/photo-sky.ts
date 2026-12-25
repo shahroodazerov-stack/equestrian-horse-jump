@@ -13,6 +13,7 @@ import skies from '../content/skies.json'
 import {biomes} from './wild-lands'
 import {moodFor} from './light/moods'
 import {spotFor} from './light/places'
+import {driftShader} from './light/drift'
 import {skyKind,closed,weatherLight,weatherPlate,weatherTurn} from './light/skies'
 
 const {PI,sin,cos,atan2,sqrt,min,max}=Math
@@ -160,7 +161,7 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
  const mat=new T.ShaderMaterial({
   side:T.BackSide,depthWrite:false,fog:false,
   uniforms:{plate:{value:map},azimuth:{value:p.azimuth},bias:{value:p.bias},gain:{value:rig.sky*1.25*(rig.filter??1)},relief:{value:rig.relief??1},
-   sun:{value:sun.clone().normalize()},disc:{value:rig.disc?rig.sun:0},polar:{value:rig.polar??0},tint:{value:new T.Vector3(...rig.tint)}},
+   sun:{value:sun.clone().normalize()},disc:{value:rig.disc?rig.sun:0},polar:{value:rig.polar??0},tint:{value:new T.Vector3(...rig.tint)},gone:{value:new T.Vector4()},over:{value:0}},
   vertexShader:`varying vec3 ray;
    void main(){ray=mat3(modelMatrix)*position;vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=p.xyww;gl_Position.z*=.99999;}`,
   fragmentShader:`varying vec3 ray;uniform sampler2D plate;uniform float azimuth,bias,gain,relief,disc,polar;uniform vec3 sun,tint;
@@ -172,12 +173,17 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
    #ifdef TURNS
    uniform sampler2D nextPlate;uniform float nextAzimuth,nextBias,nextGain,nextRelief,turned;uniform vec2 upwind;
    #endif
-   void main(){
-    vec3 d=normalize(ray);
+   ${driftShader}
+   vec3 skyAt(vec3 d){
     float t=clamp(asin(clamp(d.y,0.,1.))/1.5707963,0.,1.);
     float e=t/(bias*(1.-t)+1.);
     float u=fract((atan(d.z,d.x)-azimuth)/6.2831853);
-    vec3 c=decode(texture2D(plate,vec2(u,max(.0008,e))).rgb);
+    return decode(texture2D(plate,vec2(u,max(.0008,e))).rgb);
+   }
+   void main(){
+    vec3 d=normalize(ray),s=drifted(d,sun,gone.xy);
+    vec3 c=skyAt(s);
+    if(over>0.)c=mix(c,skyAt(drifted(d,sun,gone.zw)),over);
     // Round the mean of a plate, one over pi: the ground gets the same light.
     c*=gain*shaped(c,relief);
     // A filter on the lens takes the glare out of clear blue air.
@@ -185,7 +191,8 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
     #ifdef TURNS
     // The other sky comes up from where the wind blows.
     float here=smoothstep(0.,1.,turned*1.7-.7*(.5-.5*dot(normalize(d.xz+1e-4),upwind)));
-    vec3 coming=decode(texture2D(nextPlate,vec2(fract((atan(d.z,d.x)-nextAzimuth)/6.2831853),max(.0008,t/(nextBias*(1.-t)+1.)))).rgb);
+    float t=clamp(asin(clamp(s.y,0.,1.))/1.5707963,0.,1.);
+    vec3 coming=decode(texture2D(nextPlate,vec2(fract((atan(s.z,s.x)-nextAzimuth)/6.2831853),max(.0008,t/(nextBias*(1.-t)+1.)))).rgb);
     c=mix(c,coming*nextGain*shaped(coming,nextRelief),here);
     #endif
     #ifdef MISTY

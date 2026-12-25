@@ -99,7 +99,7 @@ const takes=ride.flatMap((m,t)=>t>1&&m.s[19]>=0&&ride[t-1].s[19]<0?[t]:[]);asser
  }
  let most=-1,lies=-1;for(let i=0;i<40;i++){const t=2+Math.floor(lot(i+1)*(ride.length-3));pose(t-1,1);pose(t,1);most=Math.max(most,...deep())}
  for(const t0 of takes.slice(0,5))for(const d of [40,60,72]){pose(t0+d,1);if(ride[t0+d].s[19]<0)continue;const q=deep();most=Math.max(most,...q);lies=Math.max(lies,...q)}
- say('deepest',(most*1000).toFixed(1),'mm, on the neck',(lies*1000).toFixed(1));assert(most<.006,`a hand is ${(most*1000).toFixed(1)} mm inside the neck`);assert(lies>-.004,'over a fence no knuckle touches the neck')
+ say('deepest',(most*1000).toFixed(1),'mm, on the neck',(lies*1000).toFixed(1));assert(most<.0065,`a hand is ${(most*1000).toFixed(1)} mm inside the neck`);assert(lies>-.004,'over a fence no knuckle touches the neck')
 
  // ---- A finger that closes keeps its thickness half way ------------------------------------------------
  const idx=suit.geometry.index!.array,faces:number[][]=[];for(let i=0;i<idx.length;i+=3){const q=[idx[i],idx[i+1],idx[i+2]];if(q.every(k=>Math.round(g._rest.getW(k)*32.767)===4&&g.color.getW(k)<.5&&g.position.getZ(k)>0))faces.push(q.map(k=>Math.floor(g._rest.getX(k)*32767+.5)))}

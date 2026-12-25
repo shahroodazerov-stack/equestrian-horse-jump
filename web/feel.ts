@@ -9,7 +9,7 @@ import {Spring} from './pursuit'
 export type Lens={up:number,back:number,side:number,tilt:number,roll:number,wide:number}
 export const still:Lens={up:0,back:0,side:0,tilt:0,roll:0,wide:0}
 // Riding from version 25 on tells more of the pair (content/ride-events.ts). Nought before.
-export const told={flow:156,weight:160,forehand:162,hang:163,against:164}
+export const told={flow:156,weight:160,forehand:162,hang:163,against:164,wavers:184}
 const {sin,cos,exp,hypot,PI}=Math
 // The setting Camera movement goes from 0 to 1 and comes at .6, where everything is as
 // strong as it is written in the tables. At 0 nothing the horse does moves the picture.
@@ -86,6 +86,20 @@ export const knock=Object.assign((events:readonly Blow[]|undefined,tick:number)=
  // 1 for a hind foot, -1 for a forefoot.
  end:(events:readonly Blow[]|undefined,tick:number)=>{const l=blowAt(events,tick)?.e.limb??-1;return l<0?0:l%2?-1:1}})
 
+// A foot gives way: he drops in front, for as long as it takes him to find his legs again. From 0 to 1.
+const trip=66 // ticks
+export function stumble(events:readonly Blow[]|undefined,tick:number){
+ if(events)for(let i=events.length-1;i>=0;i--){
+  const e=events[i],age=tick-e.tick
+  if(age>600)return 0
+  if(e.type!==25||age<0||age>=trip)continue
+  // Down in a sixth of a second and slowly up again.
+  const t=age/trip,u=t<.3?t/.3:1-(t-.3)/.7
+  return clip(.5+.5*(e.value??0))*u*u*(3-2*u)
+ }
+ return 0
+}
+
 // ---- Behind the horse ---------------------------------------------------------------
 // Metres, radians and degrees at the setting as it comes.
 export type Life={up:number,push:number,sway:number,dip:number,roll:number, // each stride at a canter
@@ -93,8 +107,13 @@ export type Life={up:number,push:number,sway:number,dip:number,roll:number, // e
  hop:number,hang:number,                                                   // metres it stays below him as he goes up, and above him as he comes down; metres he slides out over his shoulder
  rough:number,                                                             // the bumps of open country at a gallop
  wide:number,fall:number,sink:number,lag:number,gather:number,over:number,stop:number,dive:number, // pace: degrees wider, metres back and down, metres for each m/s he is ahead, metres closer on collecting, back in the air; metres it runs on for each m/s that he brakes hard, and radians it looks down for each metre of that
- knock:number}
-export const life:Life={up:.03,push:.045,sway:.013,dip:.005,roll:.0027,land:.17,nod:.013,run:.12,heavy:1.7,hop:.25,hang:.6,rough:.03,wide:8,fall:.25,sink:.16,lag:.44,gather:.3,over:.1,stop:.7,dive:.09,knock:.012}
+ knock:number,
+ trip:number,nose:number,                                                  // a stumble: metres down, radians after him
+ tug:number,low:number,heave:number,                                       // a horse that pulls takes the lens along: metres nearer to him and to the ground, and how much more of each stride it gets
+ waver:number}                                                             // how much more he sways when he doubts the fence
+// His back goes up and down by 22 centimetres in a canter. With 3 of them the lens stood still and watched
+// somebody else being carried. It takes a quarter, which is what the eyes of the rider himself keep of it.
+export const life:Life={up:.055,push:.06,sway:.013,dip:.008,roll:.0027,land:.17,nod:.013,run:.12,heavy:1.7,hop:.25,hang:.6,rough:.03,wide:8,fall:.25,sink:.16,lag:.44,gather:.3,over:.1,stop:.7,dive:.09,knock:.012,trip:.10,nose:.018,tug:.08,low:.06,heave:.9,waver:2.4}
 // 600 kilos stop, and the lens behind them doesn't: it runs on, comes back and settles once.
 // Only braking counts that is harder than what a canter does within its strides.
 const braking={from:2.2,felt:14,spring:4.6,damp:.5}
@@ -112,7 +131,7 @@ export function runsOn(){
 // The ground under a galloping horse is never flat. The bumps belong to the place.
 const bumps=(x:number,v:number)=>.5*sin(1.31*x+.62*v)+.36*sin(-.83*x+1.47*v+1.9)+.3*sin(2.1*x-1.63*v+4.1)
 export function ridingLens(of:Life=life){
- const step=clock(),beat=strides(),on=runsOn(),soft=smoothly(['ground','pace','now','height','drift','hang'] as const);let speed=0
+ const step=clock(),beat=strides(),on=runsOn(),soft=smoothly(['ground','pace','now','height','drift','hang','pull','doubt'] as const);let speed=0
  return {
   sample(s:Float32Array,touchdown:number,shake:number,cut=false,open=false,knocks?:readonly Blow[]):Lens{
    const t=s[0]/120,dt=step(t,cut),v=s[4],k=strength(shake),much=Math.min(1,k)
@@ -120,18 +139,20 @@ export function ridingLens(of:Life=life){
    const b=beat(s,cut,s[told.flow]??0,s[told.forehand]??0),pace=fast(v)
    // How far he runs ahead of it when he lengthens and comes back to it when he collects.
    const g=soft(t,cut,{ground:[s[19]<0?1:0,9],pace:[pace,2.6],now:[clip(s[17]/1.2),45],height:[clip(s[17]/1.2),7],hang:[s[told.hang]??0,2.5],
+    pull:[s[19]<0?s[told.against]??0:0,5],doubt:[s[19]<0?clip(((s[told.wavers]??0)-.2)/.6):0,6],
     drift:[of.lag*clip(v-speed,-1.2,1.2)-of.gather*clip((s[13]-.45)/.5)*(1-pace),5]})
    // The country is rougher.
-   const hard=k*g.ground*(open?1.2:1),rise=b.hang*.35-b.sit*.4-b.pair*.6-b.fore*.25
+   // When he doubts the fence the strides lose their swing, and he sways from side to side before it.
+   const hard=k*g.ground*(open?1.2:1)*(1-.5*g.doubt),fell=k*stumble(knocks,s[0]),drawn=k*g.ground*g.pull,rise=b.hang*.35-b.sit*.4-b.pair*.6-b.fore*.25
    // It sinks into the landing with him, later than he does and for longer.
    const land=k*landing(touchdown,of.heavy)*clip(v/5)*clip(.45+beat.top())
    const rough=open?k*bumps(s[1],s[2])*clip((v-5)/5)*g.ground:0,hit=k*knock(knocks,s[0]),runs=much*of.stop*on(t,v,cut)
    return {
-    up:hard*of.up*rise-k*of.hop*(g.now-g.height)-of.land*land+of.rough*rough-of.knock*hit-of.sink*g.pace*much,
-    back:much*(of.fall*g.pace+g.drift)+hard*of.push*(b.pull-.4)+k*of.over*g.height-of.run*land-runs,
-    side:hard*of.sway*b.sway-much*of.hang*g.hang,
-    tilt:hard*-of.dip*(b.fore-.5*b.sit)-of.dive*runs-of.nod*land+.12*of.rough*rough,
-    roll:hard*of.roll*b.sway,
+    up:hard*of.up*rise-k*of.hop*(g.now-g.height)-of.land*land+of.rough*rough-of.knock*hit-of.sink*g.pace*much-of.trip*fell-of.low*drawn,
+    back:much*(of.fall*g.pace+g.drift)+hard*of.push*(1+of.heave*g.pull)*(b.pull-.4)+k*of.over*g.height-of.run*land-runs-of.tug*drawn,
+    side:hard*of.sway*b.sway*(1+of.waver*g.doubt)-much*of.hang*g.hang,
+    tilt:hard*-of.dip*(1+of.heave*g.pull)*(b.fore-.5*b.sit)-of.dive*runs-of.nod*land-of.nose*fell+.12*of.rough*rough,
+    roll:hard*of.roll*b.sway*(1+of.waver*g.doubt),
     wide:much*(of.wide*g.pace+1.6*g.height)
    }
   }
