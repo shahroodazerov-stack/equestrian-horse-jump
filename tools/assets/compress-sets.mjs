@@ -20,7 +20,7 @@ export const sets={
  'crowd/horses-n':{up:1,how:'small'},
  'arena/craft':{srgb:1,layers:27,repeat:1,how:'small'},
  'arena/craft-n':{layers:27,repeat:1},
- 'arena/greens':{srgb:1,up:1,how:'small'},
+ 'arena/greens':{srgb:1,up:1,loss:2},
  'places/walls':{layers:16,repeat:1,how:'small'},
  'places/walls-n':{layers:16,repeat:1},
  'places/finishes':{layers:12,repeat:1,how:'small'},
@@ -32,12 +32,14 @@ export const sets={
  'footing/turf|sand':{srgb:1,up:1,repeat:1,how:'small',also:1},
  'footing/meadow|dry|trail':{srgb:1,up:1,repeat:1,how:'small'},
  'footing/sand-groomed|sand-ridden':{up:1,repeat:1,how:'small'},
+ 'footing/sand-crumb':{repeat:1},
  'footing/.*-n':{up:1,repeat:1},
  'trees/.*-light':{up:1,how:'small'},
  'trees/.*':{srgb:1,up:1,how:'small'},
  'props/sheet':{srgb:1,layers:8,how:'small'},
  'props/sheet-n':{layers:8,loss:1},
- 'land/glacier':{srgb:1,how:'small'}
+ 'land/glacier':{srgb:1,how:'small'},
+ 'moments/plume':{}
 }
 // Whether the game needs the WebP of a compressed picture as well.
 export const alsoWebp=name=>Object.entries(sets).some(([names,how])=>{

@@ -23,6 +23,7 @@ import {twoRounds} from '../show'
 import {placeOf,smooth} from '../sound/place'
 import {stand} from './away'
 import {Greet} from './opening/greet'
+import {Soft} from './soft'
 import {leader} from './opening/leader'
 import {mark} from './opening/mark'
 import {RivalShot,invite,lasts as looks,waits} from './opening/rival'
@@ -57,7 +58,7 @@ const longer=14,faces=7.5
 // `bell` rings when he has saluted, for a picture that shows it. Without it the bell comes
 // with the start line.
 export const gate:{call?:()=>void,bell?:()=>void,word?:()=>number|undefined,waits:boolean}={waits:false}
-let calls=0,foe:RivalShot|undefined
+let calls=0,foe:RivalShot|undefined,soft:Soft|undefined
 // Whoever leads the jump-off is asked for as soon as the page before the ride is there, and
 // made while the ring is loaded. If the body has not come by then, the lane is as always.
 // The people of the prize-giving are fetched here as well, a round before anybody needs them.
@@ -92,8 +93,8 @@ export function entrance(dt:number):{s:Float32Array,run:Run,salute?:number}|unde
  if(flying())return flightFrame(dt)
  if(!way)return
  if(greet&&!lane)return bow(greet,dt)
- const w=way
- if(foe&&foe.time<looks){goes('lane',0);app.view.actor.root.visible=false;return {s:foe.close(Math.min(dt,.1)+trial.skip/120),run:w.run}}
+ const w=way;soft??=new Soft(app.view.scene);soft.off()
+ if(foe&&foe.time<looks){goes('lane',0);app.view.actor.root.visible=false;return {s:foe.close(Math.min(dt,.1)+trial.skip/120,soft),run:w.run}}
  if(foe){app.view.actor.root.visible=true;foe.plate(false)}
  carry+=Math.min(dt,.1)*120+trial.skip
  for(;carry>=1;carry--)w.tick(e=>{
@@ -123,6 +124,8 @@ function bow(g:Greet,dt:number){
  const s=g.frame(dt,(e,s)=>{app.view.land.step(e.u,e.v,s[3],app.run.s[0],e.limb,e.value,e.impression);app.audio.play({...e,tick:app.run.s[0]},app.course,s,app.horse)},trial.skip)
  goes(g.stands?'bows':g.time>.6?'named':'enters',(way?.ticks??0)/120+g.time)
  if(g.time>.6)air('name')
+ // Nearer to his face the lamp beside the lens opens what the helmet hides.
+ soft?.beside(g.mark.lens,[s[1],2.3,-s[2]],.6+1.6*g.near)
  if(g.stands&&!still){still=true;app.audio.bow(Math.round(app.course.limit*7)+app.horse+1)}
  if(g.salute>=0)moment(app.view.actor,'greet',g.salute)
  if(g.over)app.openUntil=1
@@ -132,7 +135,7 @@ function bow(g:Greet,dt:number){
 function before(s:Float32Array){
  const gone=(s[2]-from+far)/faces,a=s[3],x=Math.sin(a),z=-Math.cos(a),ahead=5.2-.7*gone,side=.75-.3*gone,slim=innerWidth<innerHeight?1.35:1
  const at:At=[s[1]+x*ahead-z*side,1.62,-s[2]+z*ahead+x*side],to:At=[s[1]+x*.7,1.92,-s[2]+z*.7]
- through(eye,{at,to,fov:30*slim,open:.02},0)
+ soft?.beside(at,to,1.1,-.7);through(eye,{at,to,fov:30*slim,open:.02},0)
  app.view.lend(eye,{focus:ahead-1.1,aperture:.02*Number(app.cfg.depth),travel:undefined})
 }
 // Low and close at first, so that he is large against the light, and higher as the hall opens.
@@ -152,7 +155,7 @@ const skip=()=>{
 addEventListener('keydown',e=>{if(!e.repeat&&(e.code==='Enter'||e.code==='Space'))skip()})
 addEventListener('pointerdown',skip)
 export function entered(){
- leave();app.audio.door(1);air('');goes(undefined);if(gate.waits)callIn()
+ leave();soft?.off();soft=undefined;app.audio.door(1);air('');goes(undefined);if(gate.waits)callIn()
  // Not when somebody leaves for another page: then it comes with the start line.
  if(!app.opening)gate.bell?.();gate.bell=undefined
  if(landed())return

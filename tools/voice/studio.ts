@@ -15,6 +15,7 @@ export function fileOf(voice:Voice,id:string,...change:string[]){
 // it comes, how it is said, and how much voice it takes, from 1 (aside) to 5 (a
 // rail in the last line). The day is recorded from the quiet ones to the loud ones.
 export const moments:Record<string,[when:string,how:string,voice:number]>={
+ court:['A dressage test, while it is ridden.','Low, close to the microphone. The ring is quiet and the horse can hear you.',1],
  place:['Before the first rider. The camera shows the arena.','Unhurried. You like being here.',2],
  course:['Before the first rider, walking through the course.','To somebody who knows the sport. Matter of fact.',2],
  who:['A pair rides in.','A name is a name: clear, warm, no hurry.',2],

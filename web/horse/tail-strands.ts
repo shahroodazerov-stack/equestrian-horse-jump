@@ -64,7 +64,8 @@ export function strands(parent:T.Object3D,{count,n,colors,gloss,level,heart,comb
 // The tail of this one horse. On top of the dock, where he has rubbed himself on wood, broken
 // hairs stand off a finger long, and the sun has made the ends as pale as it does with him.
 export function ownTail(parent:T.Object3D,{rubbed,bleach}:Marks,look:string){
- const o=parent.getObjectByName('Tail') as T.Mesh|undefined,fine=parent.getObjectByName('Tail strands') as T.Mesh|undefined,r=rand(3301),sun=new T.Color(coat(look).hair.tip),c=new T.Color()
+ const o=parent.getObjectByName('Tail') as T.Mesh|undefined,fine=parent.getObjectByName('Tail strands') as T.Mesh|undefined,r=rand(3301),{tip:end,rust}=coat(look).hair,sun=new T.Color(end),c=new T.Color()
+ const burnt=new T.Color(rust??end)
  const fade=(a:T.BufferAttribute,i:number,by:number)=>{const l=(a.getX(i)*.3+a.getY(i)*.6+a.getZ(i)*.1)/Math.max(.004,sun.r*.3+sun.g*.6+sun.b*.1);c.setRGB(a.getX(i),a.getY(i),a.getZ(i)).lerp(sun.clone().multiplyScalar(clip(.35+l,.35,1.1)),by);a.setXYZ(i,c.r,c.g,c.b)}
  if(o&&bleach){
   const a=o.geometry.attributes.color as T.BufferAttribute,u=o.geometry.attributes.uv1 as T.BufferAttribute
@@ -73,7 +74,8 @@ export function ownTail(parent:T.Object3D,{rubbed,bleach}:Marks,look:string){
  if(!fine)return
  const shape=fine.geometry.attributes.shape as T.BufferAttribute,tip=fine.geometry.attributes.tipDye as T.BufferAttribute
  for(let i=0;i<shape.count;i++){
-  if(bleach)fade(tip,i,.55*bleach*r()**1.5)
+  // The sun reaches the hairs that lie outside. In a black tail they are rusty and all the others stay black.
+  const by=r()**1.5,outer=Math.abs(shape.getY(i))>.4||r()<.06;if(rust===undefined)fade(tip,i,.55*bleach*by);else if(outer)c.setRGB(tip.getX(i),tip.getY(i),tip.getZ(i)).lerp(burnt,(.12+.60*bleach)*by),tip.setXYZ(i,c.r,c.g,c.b)
   if(r()<.30*rubbed)shape.setXYZW(i,.035+.075*r()*r(),1.2+2.2*r(),shape.getZ(i),shape.getW(i))
  }
 }

@@ -29,6 +29,8 @@ import type {Form,Shape} from './jump-form'
 import type {Style} from './style-table'
 import {Happens as H,St,type Detail} from '../../content/ride-events'
 import type {Course} from '../../content/courses'
+import {since as strides} from '../jump/landing'
+import {halt,hangs,type Halt} from '../jump/stop'
 
 // The turns of Shape (radians, metres) and what goes beyond a jump. Right is above
 // nought for bank and roll (that side sinks), left for every turn about the upright.
@@ -153,12 +155,14 @@ export function buck(t:number,a:number,twist:number):Part{
  }
 }
 // He sits down in front of it and stands. a is how much way he had on.
-export function stop(t:number,a:number):Part{
- const sit=bell(t,.20,.32,.50),high=bell(t,.17,.55,.70),shut=bell(t-.10,.18,.45,.60)
+// held: at speed it lasts as long as he slides (jump/stop.ts), and he hangs back meanwhile.
+export function stop(t:number,a:number,held?:Halt):Part{
+ const sit=bell(t,.20,Math.max(.32,held?held.until-.10:0),.50),high=bell(t,.17,.55,.70),shut=bell(t-.10,.18,.45,.60)
  return {
   tuck:.27*a*sit,sink:.085*a*sit,arch:-.008*a*high,chest:.060*a*high,pitch:.085*a*sit,up:-.020*a*sit,
   neck:.285*a*high,head:.10*a*high,ears:both(a*(-.75*bell(t,.10,.16,.30)+1.2*bell(t-.45,.25,.6,.6))),
-  jaw:.65*a*bell(t-.05,.13,.30,.45),white:.8*a*sit,lid:-.6*a*sit,nostril:.9*a*high,puff:a*bell(t-.95,.05,.12,.35),clamp:a*shut
+  jaw:.65*a*bell(t-.05,.13,.30,.45),white:.8*a*sit,lid:-.6*a*sit,nostril:.9*a*high,puff:a*bell(t-.95,.05,.12,.35),clamp:a*shut,
+  ...held?{ahead:hangs(held)}:{}
  }
 }
 // how runs up while he ducks out and down again when he is past. side is where he goes.
@@ -226,7 +230,7 @@ export function moodAt(events:readonly Told[],tick:number,s:Float32Array,revisio
   else if(e.type===H.Stumble)add(m,stumble(t,v,limb))
   else if(e.type===H.Slip)add(m,slip(t,v,limb,side))
   else if(e.type===H.Buck)add(m,buck(t,v,e.tick%2?1:-1))
-  else if(e.type===H.Refusal&&!side)add(m,stop(t,now?1:.8))
+  else if(e.type===H.Refusal&&!side)add(m,stop(t,now?1:.8,revision>=strides&&e.approach?halt(t,e.approach[0],e.approach[2]??9):undefined))
   else if(e.type===H.RunOut){
    // Past it, or caught: a refusal follows, and he comes back.
    const past=events.find(q=>q.type===H.Refusal&&q.tick>=e.tick&&q.tick<=tick),end=past?(tick-past.tick)/120:t-1.2

@@ -89,7 +89,7 @@ export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,s
  // Up into the canter. The first two strides after 4.32 m/s are over at about 5.6.
  // A slow canter has the same body, and one who refuses out of it loses it in the next strides.
  const still=goal>=3?1:ran?1-smooth(stopped/.40):0,went=goal>=3?v:ran
- if(version>=26&&!ran){
+ if(version>=26){
   // From 26 on that happens at any speed, so there the seconds say it. Leg and hand ask for it a second or two
   // before the hind foot comes on which he can strike off. For so long he gets ready: he grows shorter, the poll comes up and the hind
   // legs step under. Then the outside hind foot carries him alone, the croup sits down on it and withers and neck come up over
@@ -98,7 +98,7 @@ export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,s
   const {share}=change,ready=w*smooth((Math.min(3,steady(s,5))-2.15)/.7)*smooth((3-share[1]-2*share[2]-3*share[3]-.15)/.7)*ramp(v,.5,1.4),up=w*bump(change.struck,.21,.16,.72)*(gait>=3?1:1-smooth(change.fell/.28))
   m.neck+=.15*ready+.20*up;m.head-=.07*ready+.09*up;m.pitch+=.018*ready+.080*up;m.tuck+=.085*ready+.150*up;m.sink+=.030*ready+.055*up;m.chest+=.010*ready+.026*up;m.step+=.10*ready+.18*up
   m.flag+=.12*ready+.30*up;const e=.35*ready-.25*up;m.ears[0]-=e;m.ears[1]-=e
- }else if(still&&(went>2.6&&went<6||version>=26)){
+ }else if(version<26&&still&&went>2.6&&went<6){
   const up=w*still*ramp(went,3.75,4.45)*(1-ramp(went,4.75,5.85))
   m.neck+=.13*up;m.head-=.05*up;m.pitch+=.055*up;m.tuck+=.14*up;m.sink+=.050*up;m.chest+=.02*up;m.step+=.18*up;m.flag+=.25*up;m.ears[0]-=.25*up;m.ears[1]-=.25*up
  }

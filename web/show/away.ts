@@ -24,6 +24,7 @@ import {besides,shownBeside} from './duel/play'
 import {countryCrane,countryLens,crane,face,pullUp,type Crane} from './finish/country'
 import {longPicture,type Long} from './finish/rider'
 import {panning} from './pan'
+import {Soft} from './soft'
 import {through} from './replay/film'
 import {carriage} from '../view/tv'
 import {puffOf} from '../horse/reactions'
@@ -37,6 +38,7 @@ export const stand={home:false}
 // lens has the rider's face, and then a tripod sees the two of them go by.
 const ring={face:.85,by:3.3,end:seconds},wild={face:face[0],by:face[1],end:crane[1]}
 let out:RideOut|undefined,carry=0,shot:Tripod|undefined,long:Long|undefined,high:Crane|undefined,cuts=ring,on='',moved=0,spent=0,left=false
+let soft:Soft|undefined
 const eye=new PerspectiveCamera(30,1,.04,1800),pan=[carriage(),carriage()],runs=panning()
 
 export const leads=(faults:number,time:number)=>{
@@ -56,7 +58,7 @@ export function rideAway(){
  hudView();el('hud').classList.add('away')
  el('hud').insertAdjacentHTML('beforeend',`<div id="verdict"></div><div class="on">${btn('sheet',tr`Continue`)}</div>`)
  app.lastView=0;app.tickTime=performance.now()
- shot=app.cfg.reduced?undefined:out.shot;long=app.cfg.reduced||atHome(app.course)?undefined:land?countryLens(app.course,out.path,land,light(app.course)):out.long;on=''
+ soft=new Soft(app.view.scene);shot=app.cfg.reduced?undefined:out.shot;long=app.cfg.reduced||atHome(app.course)?undefined:land?countryLens(app.course,out.path,land,light(app.course)):out.long;on=''
  high=land&&!app.cfg.reduced?countryCrane(app.course,out.path,land):undefined
  app.audio.farewell({clean:!r.score,faults:r.score,lead:leads(r.score,r.time),home:stand.home})
  return true
@@ -67,7 +69,7 @@ export const since=()=>out?.at??-1
 export const extra=()=>spent
 // Where the sun stands over the country, on the ground plan.
 const light=(c:Course)=>{const q=spotFor(c)?.sun;if(!q)return;const {x,z}=lampTurn(...q),n=Math.hypot(x,z)||1;return [x/n,-z/n] as [number,number]}
-const stop=()=>{again.stop();out=undefined;shot=undefined;high=undefined;app.view.lend();app.view.optics.side=0;results()}
+const stop=()=>{again.stop();soft?.off();soft=undefined;out=undefined;shot=undefined;high=undefined;app.view.lend();app.view.optics.side=0;results()}
 // A press that was still meant for the ride does not take the moment away, unless its key can
 // mean only one thing.
 export const goOn=(sure=false)=>{if(out&&(sure||out.at>.7))stop()}
@@ -110,11 +112,15 @@ onScreen('away',{open:()=>goOn(),frame(now,dt){
  if(on==='face'&&long){
   // The operator holds the rider, not the canter: the picture stays where it is while he goes
   // up and down in it.
-  const x=pan[0].to(at[1]+.3*Math.sin(at[3]),dt,4,cut),z=pan[1].to(-at[2]-.3*Math.cos(at[3]),dt,4,cut),e=longPicture(long,x,z,at[33],innerWidth<innerHeight,!!app.course.land)
+  const x=pan[0].to(at[1]+.3*Math.sin(at[3]),dt,4,cut),z=pan[1].to(-at[2]-.3*Math.cos(at[3]),dt,4,cut),e=longPicture(long,x,z,at[33],innerWidth<innerHeight,!!app.course.land),q=light(app.course),d=[e.at[0]-e.to[0],e.to[2]-e.at[2]],from=q?(q[0]*d[0]+q[1]*d[1])/Math.hypot(...d):0
+  // Where he comes out of the sun his face would be black, and so would a dark horse.
+  soft?.beside(e.at,e.to,2.4+4*Math.max(0,-from))
   through(eye,e,0);app.view.lend(eye,{focus:e.away,aperture:e.open*Number(app.cfg.depth),...runs(eye,at,cut)})
  }else if(on==='by'&&high){
+  soft?.off()
   const e=high.see(out.at,at[1],at[2]);through(eye,{...e,open:.004},0);app.view.lend(eye,{focus:e.away,aperture:.004*Number(app.cfg.depth),...runs(eye,at,cut)})
  }else if(on==='by'&&shot){
+  soft?.off()
   // The lens keeps the pair at the same size and looks a little ahead of them.
   const to:At=[at[1]+.5*Math.sin(at[3]),1.42+at[33],-at[2]-.5*Math.cos(at[3])],away=Math.hypot(to[0]-shot.at[0],to[2]-shot.at[2])
   const e={at:shot.at,to,fov:Math.min(62,2*Math.atan(room.span/2/away)*180/Math.PI),open:.03}

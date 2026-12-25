@@ -7,13 +7,15 @@ import {fordsOf} from '../../content/courses'
 import {ropeOffset} from '../banks'
 import {heightOn} from '../wild-relief'
 import {rand} from '../mesh'
+import {step} from '../show/plan'
+import {pullUp} from '../show/finish/pull-up'
 import type {Person} from '../crowd'
 import type {Guest} from './crowd-parties'
 import {firm,type Solid} from './crowd-ground'
 import {flagged,others as larger} from './crowd-rest'
 import {colourFor,coolness,dressOf,guestList,pale,railKit,seatedKit,standingKit,wool,warmth} from './crowd-wardrobe'
 
-const {sin,cos,atan2,hypot,floor,min,max,abs,PI,sqrt}=Math
+const {sin,cos,atan2,hypot,floor,min,max,abs,round,PI,sqrt}=Math
 export type Thing={kind:'chair'|'stick'|'bale'|'rug'|'dog'|'sits'|'terrier'|'pram'|'board',x:number,y:number,z:number,yaw:number,colour:number,size:number,
  // Where the hand is that holds the lead.
  hand?:[number,number,number]}
@@ -39,7 +41,7 @@ const strollers=new Set([6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]),kids={rail:[
 type Spot={x:number,v:number,yaw:number}
 
 export function fieldPeople(c:Course,others:readonly Person[]=[],low=false,solid?:Solid):Field{
- const people:Guest[]=[],things:Thing[]=[],near=track(c),dress=dressOf(c),cool=coolness(c),cells=new Map<string,{x:number,z:number,r:number,who:number}[]>(),cell=(x:number,z:number)=>floor(x/2)+','+floor(z/2)
+ const people:Guest[]=[],things:Thing[]=[],walkers:Guest[]=[],near=track(c),dress=dressOf(c),cool=coolness(c),cells=new Map<string,{x:number,z:number,r:number,who:number}[]>(),cell=(x:number,z:number)=>floor(x/2)+','+floor(z/2)
  const claim=(x:number,z:number,r:number,who=-1)=>{const k=cell(x,z),l=cells.get(k);if(l)l.push({x,z,r,who});else cells.set(k,[{x,z,r,who}])}
  const about=(x:number,z:number,reach:number)=>{const out:{x:number,z:number,r:number,who:number}[]=[],n=Math.ceil(reach/2);for(let a=-n;a<=n;a++)for(let b=-n;b<=n;b++)out.push(...cells.get(cell(x+2*a,z+2*b))??[]);return out}
  for(const p of others)claim(p.x,p.z,p.stand?.45:1.5)
@@ -122,9 +124,43 @@ export function fieldPeople(c:Course,others:readonly Person[]=[],low=false,solid
    add({x,v,yaw},'seated',r,{who:[10,14,18,19][g.num%4]});put('chair',x,v,yaw,0x26324a);put('board',x,v,yaw,0);const a=yaw+1.5;if(free(x+sin(a)*.95,v-cos(a)*.95))add({x:x+sin(a)*.95,v:v-cos(a)*.95,yaw},'standing',r,{who:24+g.num%3,cloth:0xcfccc3});break
   }
  }
+ // And behind the finish, on both sides of the way on which he comes back to a walk: whoever has
+ // seen the last fence and wants to clap for him, and those to whom he belongs.
+ const end=c.g.at(-1);if(c.land&&end&&!end.k){
+  const height=(x:number,v:number)=>ground(x,v),way=pullUp(c,end.p[0],end.p[1],atan2(end.d[0],end.d[1]),{height,near}),r=rand(6607),plan:{i:number,side:number,row:number,score:number}[]=[]
+  for(const side of [-1,1])for(let row=0;row<3;row++)for(let m=5+3*r();m<34;m+=1.5+1.7*r()*r()+row*.6)plan.push({i:round(m/step),side,row,score:row*.6+abs(m-16)/14+1.3*r()})
+  plan.sort((a,b)=>a.score-b.score);let count=0
+  for(const p of plan){
+   if(count>=(low?14:38))break
+   const [x0,v0]=way[p.i],[x1,v1]=way[p.i+2],l=hypot(x1-x0,v1-v0)||1,a:[number,number]=[p.side*(v1-v0)/l,-p.side*(x1-x0)/l],out=6.7+p.row*.9+.4*r(),x=x0+a[0]*out,v=v0+a[1]*out
+   if(way.some(q=>hypot(q[0]-x,q[1]-v)<6.4))continue
+   // They look towards the line, from which he comes.
+   count+=company(x,v,(px,pv)=>atan2(end.p[0]+.35*(x0-end.p[0])-px,-(end.p[1]+.35*(v0-end.p[1])-pv)),a,r,{row:p.row&&1})
+  }
+  // Two of his own stand further on. Once he is past them they come in from the side and go along
+  // with him, to where he falls into a walk.
+  const from=round(44/step),to=min(way.length-3,round(57/step)),beside=(at:number,side:number,out:number):[number,number]=>{
+   // Between two steps of the way too, or they would come along in jerks.
+   const i=min(way.length-4,Math.floor(at)),q=at-i,on=(a:0|1,o:number)=>way[i+o][a]*(1-q)+way[i+o+1][a]*q,x0=on(0,0),v0=on(1,0),dx=on(0,2)-x0,dv=on(1,2)-v0,l=hypot(dx,dv)||1;return [x0+side*dv/l*out,v0-side*dx/l*out]
+  }
+  // On the side from which the way bends away, so that he does not ride onto them.
+  const bend=(way[to][0]-way[from][0])*(way[from+4][1]-way[from][1])-(way[to][1]-way[from][1])*(way[from+4][0]-way[from][0]),side=(bend>0?[-1,1]:[1,-1]).find(q=>[from,to].every(i=>free(...beside(i,q,6.7),.5)))
+  if(!low&&side)for(const j of [0,1]){
+   const at=(k:number)=>beside(from-2*j+(to-from)*k,side,6.8+.5*j-(4.5-.3*j)*k),long=hypot(at(1)[0]-at(0)[0],at(1)[1]-at(0)[1]),pace=2.25,[x,v]=at(0)
+   const g:Guest={x,y:0,z:-v,yaw:0,phase:1.1+2.3*j,shade:1,stand:true,who:draw(lists.rail,.2+.5*j),sheet:'rail',cloth:colourFor(dress,cool,.3+.4*j,r()),mirror:!!j,tilt:0,size:1+.04*j,packed:0,sky:1,job:'walks',step:0,going:0}
+   g.walk=(now,home=Infinity)=>{
+    // Off slowly, and the last step is a short one.
+    const t=max(0,now-home-3.1-.35*j),end_=long/pace+.7,gone=t<.7?pace*t*t/1.4:t<end_-.7?pace*(t-.35):min(long,long-pace*max(0,end_-t)**2/1.4),k=min(1,gone/long),[x,v]=at(k),[ax,av]=at(max(0,k-.04)),[bx,bv]=at(min(1,k+.04))
+    g.x=x;g.z=-v;g.y=ground(x,v);g.going=max(0,min(1,t/.5,(end_-t)/.5));g.step=gone/1.4*2*PI+g.phase
+    // Standing they look at him: back along the way, and at the end across to his shoulder.
+    const waits=atan2(way[from-24][0]-x,-(way[from-24][1]-v)),goes=atan2(bx-ax,-(bv-av)),done=atan2(way[to][0]-x,-(way[to][1]-v)),turn=(a:number,b:number,q:number)=>{const e=max(0,min(1,q));return a+atan2(sin(b-a),cos(b-a))*e*e*(3-2*e)}
+    g.yaw=turn(turn(waits,goes,t/.6),done,(t-end_+.4)/.7)
+   };g.walk(0);walkers.push(g)
+  }
+ }
  // Some walk on to the next fence, along the rope or against the stream. They set out so that
  // the horse overtakes them on their way: place and step follow from the time alone.
- const r=rand(90001),R=c.route,walkers:Guest[]=[];let gone=0,next=14
+ const r=rand(90001),R=c.route;let gone=0,next=14
  if(!low){
   const far=new Float64Array(R.length);for(let i=1;i<R.length;i++)far[i]=far[i-1]+hypot(R[i][0]-R[i-1][0],R[i][1]-R[i-1][1])
   const pace=far[R.length-1]/c.limit,list=fences(c),idx=(g:Gate)=>{let b=0,d=1e9;for(let i=0;i<R.length;i++){const q=hypot(R[i][0]-g.p[0],R[i][1]-g.p[1]);if(q<d){d=q;b=i}}return b}

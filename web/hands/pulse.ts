@@ -7,13 +7,13 @@
 // A jump that came together is one deep push, nothing in the air, and a soft landing. One that
 // did not lands hard and in two. A canter that is dying grows weak and uneven, and so the hands
 // also hear when a gallop is lost in the open.
-import {Happens,St} from '../../content/ride-events'
+import {Happens,St,tells} from '../../content/ride-events'
 import type {RideEvent} from '../sim'
 import type {Feel} from '../haptics'
 export type Felt={kind:Feel,much:number,hands?:[number,number]}
 // From version 30 on: how near the canter is to dying under a rider who does not carry it, and
 // how well a jump came together, set as he leaves the ground.
-const tells=30,FADES=188,TOGETHER=189
+const FADES=188,TOGETHER=189
 const clip=(x:number,a=0,b=1)=>Math.min(b,Math.max(a,x))
 // From how many strides on the third beat counts him in, and how much stronger the last one is.
 const counts={from:3.6,more:1.7}
@@ -26,7 +26,7 @@ export class Pulse{
  private top=0;private leg=0;private pulls=false;private fades=false;private doubts=false
  private late=0;private odd=false;private speaks=false;private ran=0;private told=-999
  // At the beginning of a ride, with the version of its riding.
- clear(version:number){this.top=this.leg=this.late=this.ran=0;this.told=-999;this.pulls=this.fades=this.doubts=this.odd=false;this.speaks=version>=tells}
+ clear(version:number){this.top=this.leg=this.late=this.ran=0;this.told=-999;this.pulls=this.fades=this.doubts=this.odd=false;this.speaks=tells(version)}
  // `aids`: he rides with the aids of a rider, from version 25 on, and not before a judge.
  event(e:RideEvent,s:Float32Array,aids:boolean,water=false):Felt|undefined{
   switch(e.type){

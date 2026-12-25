@@ -24,7 +24,7 @@ input.saddle=()=>{
  if(!run||run.version<(run.judge?court:realAids))return
  const help=unpackAssists(helpNow(run))
  if(run.judge&&help.takeOff)return
- return {help,test:!!run.judge,target:run.s[5],air:run.s[19]>=0,country:app.course.mode===2,own:run.version>=ownBody}
+ return {help,test:!!run.judge,target:run.s[5],air:run.s[19]>=0,country:app.course.mode===2,own:run.version>=ownBody,power:run.version>=30&&app.course.mode!==2}
 }
 input.changed=()=>relabelPage()
 export function relabelPage(){

@@ -17,11 +17,12 @@ for(const [file,hash] of Object.entries({'public/ride-v4.wasm':'7c6901d626f7ee8e
  'public/ride25.wasm':'a7355fd36a9375be','sim/old/25/going.h':'bd2ffbb11a653715','sim/old/25/ride25.cpp':'ef45c3442207b7d3','sim/old/25/tuning.h':'efab4f04ed1203a7',
  'public/ride26.wasm':'bbf944599adf2cb6','sim/old/26/ride26.cpp':'4510e2e95db78d69','sim/old/26/tuning.h':'f3207ab710d6f337','sim/old/26/going.h':'bd2ffbb11a653715',
  'sim/old/26/world/horse.h':'411b8d5ba576cd28','sim/old/26/world/rider.h':'4f261bdddb4b4f0b','sim/old/26/world/solid.h':'11cc6ba53d918217','sim/old/26/world/fence.h':'243fdaf06056b678','sim/old/26/world/over.h':'881aac42bc469661',
- 'public/ride28.wasm':'bb3db150016b9a8a','sim/old/28/ride28.cpp':'0d3be9a03adaf743','sim/old/28/horse.h':'c5429f631f8784c3'}))assert.equal(sha(file),hash,file+' is finished and must not change')
+ 'public/ride28.wasm':'bb3db150016b9a8a','sim/old/28/ride28.cpp':'0d3be9a03adaf743','sim/old/28/horse.h':'c5429f631f8784c3',
+ 'public/ride29.wasm':'e408aa0c4ccea1bb','sim/old/29/ride29.cpp':'986da0ea0e2cee7a','sim/old/29/world/fence.h':'243fdaf06056b678','sim/old/29/world/horse.h':'e2818afebbef6de7','sim/old/29/world/over.h':'881aac42bc469661','sim/old/29/world/rider.h':'4f261bdddb4b4f0b','sim/old/29/world/solid.h':'11cc6ba53d918217'}))assert.equal(sha(file),hash,file+' is finished and must not change')
 assert.equal(currentRevision,21)
-assert.deepEqual([0,1,2].map(newest),[26,29,27])
+assert.deepEqual([0,1,2].map(newest),[30,31,30])
 assert.deepEqual([4,5,21,22,23,24,25].map(coreFile),['ride-v4.wasm','ride.wasm','ride.wasm','ride22.wasm','ride23.wasm','ride24.wasm','ride25.wasm'])
-assert.deepEqual([26,27,28,29].map(coreFile),['ride26.wasm','ride27.wasm','ride28.wasm','ride29.wasm'])
+assert.deepEqual([26,27,28,29,30,31].map(coreFile),['ride26.wasm','ride27.wasm','ride28.wasm','ride29.wasm','ride30.wasm','ride31.wasm'])
 assert.throws(()=>coreFile(99))
 const core=new WebAssembly.Module(readFileSync('public/ride.wasm'))
 const all:Ride[]=JSON.parse(readFileSync('public/rounds.json','utf8')).slice(0,5)

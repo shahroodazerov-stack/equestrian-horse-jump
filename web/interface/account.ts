@@ -117,7 +117,7 @@ type Leap={tick:number,lift?:{tick:number}}
 const second=120
 export function runUp(jumps:Leap[],at:Leap){
  const up=(j:Leap)=>j.lift?.tick??j.tick,goal=up(at),before=jumps.map(up).filter(t=>t<goal-10)
- const cost=(t:number)=>Math.abs(goal-t-8*second)+before.reduce((n,b)=>n+(t>b-3*second&&t<b+.9*second?6*second+(t-b):0),0)
+ const cost=(t:number)=>Math.abs(goal-t-8*second)+before.reduce((n,b)=>n+(t>b-3*second&&t<b+.9*second?12*second+(t-b):0),0)
  let best=goal-8*second
  for(let t=goal-15*second;t<=goal-5*second;t+=15)if(cost(t)<cost(best))best=t
  return Math.max(1,best)

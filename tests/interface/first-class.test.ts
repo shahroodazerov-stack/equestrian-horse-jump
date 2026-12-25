@@ -9,7 +9,8 @@ import {coursesAt,visit} from '../../content/circuit'
 import {lessons} from '../../content/lessons'
 import {clears,firstClass,isFirstClass,lineLies,neverAtShow,starters} from '../../web/interface/first-class'
 import {placed} from '../../web/interface/rosette-won'
-import {newest} from '../../web/riding-core'
+import {readFileSync} from 'node:fs'
+import {coreFile,newest} from '../../web/riding-core'
 import {Run} from '../../web/run'
 import {groundOf} from '../../web/ride/ground'
 import {field} from '../../web/show.ts'
@@ -17,9 +18,9 @@ import {approach} from '../../web/stride'
 import {checked,fresh} from '../../web/vault'
 import type {Course} from '../../content/courses'
 import {Beginner} from './beginner'
-import {wasm} from './school'
+const wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(newest(0))))
 const c=firstClass(),jumps=c.g.filter(g=>g.k)
-assert.ok(jumps.length===12&&jumps.every(g=>g.k===1&&g.h<=1.1),'Twelve efforts, no water, nothing over 1.10 m');assert.ok(isFirstClass(c)&&!isFirstClass(visit(coursesAt(9)[2],9,0,true)))
+assert.ok(jumps.length===11&&jumps.every(g=>g.k===1&&g.h<=1.1),'Eleven efforts, no water, nothing over 1.10 m');assert.ok(isFirstClass(c)&&!isFirstClass(visit(coursesAt(9)[2],9,0,true)))
 // Which rounds take the line out of the ring.
 const club={cues:true,help:1},best=(...k:[string,number][])=>({best:Object.fromEntries(k)})
 assert.equal(clears(best(['course-a1-0',41],['gp9mh100-1-0',62.1],['gp9mh100-a1-0',61],['gp5sh110-1-0',40055])),1,'One course once, no lesson, and nothing with a fault')
