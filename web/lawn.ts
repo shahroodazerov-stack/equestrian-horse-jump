@@ -138,7 +138,8 @@ function standBlades(sc:T.Scene,site:Site,{span,density,blades}:{span:number,den
 }
 // From the stand a blade is narrower than a dot of the picture. What is still drawn there speckles, and the
 // horse rides on a rug with a round edge. So they go, one after the other, and the photograph of the lawn stays.
-const gone=(own:string)=>`{float dot_=pix*length(cameraPosition-vec3(at.x,0.,at.y));tall*=step(${own},1.-smoothstep(.0085,.0175,dot_));}`
+// A long lens does not bring them back: then the rug would lie in the middle of the picture.
+const gone=(own:string)=>`{float dot_=max(pix,.00095)*length(cameraPosition-vec3(at.x,0.,at.y));tall*=step(${own},1.-smoothstep(.0085,.0175,dot_));}`
 const dots=(m:T.Mesh,pix:{value:number})=>{m.onBeforeRender=(gl,_,lens)=>{const c=lens as T.PerspectiveCamera;if(!c.isPerspectiveCamera)return;const target=gl.getRenderTarget();pix.value=2/(c.projectionMatrix.elements[5]*Math.max(1,target?target.height:gl.domElement.height))}}
 function blades(sc:T.Scene,site:Site,records:Impression[],low:boolean,sun:T.Vector3):Lawn|undefined{
  if(!image||typeof document==='undefined')return
