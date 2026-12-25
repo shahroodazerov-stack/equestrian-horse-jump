@@ -43,10 +43,11 @@ export function swinging(rows:number,n:number){
   }
  }
  function stride({steps,ground,touch,flight,bounce}:Stride){
+  // The foremost locks of the mane are short of weight above them and curled up like a hook: they get half of it.
   // In the air the stride stands still, and weight is gone from the moment the hind feet leave the ground until the forefeet are down.
   const air=touch<0&&flight>0?-touch:0,gone=air?flight+touch:0
   for(let i=0;i<rows;i++){
-   const soft=own![4*i],moment=own![4*i+2],kind=own![4*i+3],free=(kind===3?.04:kind===2?.5:kind===1?.70:1)*(.65+.35*soft),row=i*(n+1),front=kind===1
+   const soft=own![4*i],moment=own![4*i+2],kind=own![4*i+3],free=(kind===3?.04:kind===2?.5:kind===1?.70:1)*(.65+.35*soft)*(kind===1?1:.45+.55*ease(moment/1.9)),row=i*(n+1),front=kind===1
    for(let j=1;j<=n;j++){
     const f=j/n,lag=.75+.9*f+(front?.10:.16)*moment,w=free*(.15+.85*f),k=row+j
     let lift=0,high=0,side=0
