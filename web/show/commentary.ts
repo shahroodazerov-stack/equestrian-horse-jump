@@ -18,7 +18,7 @@ export type Voice='caller'|'expert'
 export type Group='place'|'course'|'who'|'pair'|'task'|'board'
  |'start'|'jump'|'line'|'turn'|'next'|'why'|'later'|'time'|'run'
  |'rail'|'recap'|'rub'|'neat'|'wet'|'foot'|'stop'|'back'|'deep'|'long'|'stumble'|'slip'|'spook'|'look'|'runout'|'stirrup'|'found'|'unseated'|'fall'|'buck'|'empty'|'broke'
- |'end'|'out'|'sum'|'again'
+ |'end'|'out'|'sum'|'again'|'rival'
 type Range=readonly [number,number]
 type Want<K extends Key>=Facts[K]|(NonNullable<Facts[K]> extends number?Range:readonly NonNullable<Facts[K]>[])
 // All of it has to hold. A number wants that number, a pair of numbers a range
