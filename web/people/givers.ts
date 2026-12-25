@@ -37,7 +37,7 @@ export type Givers=ReturnType<typeof givers>
 // Everything that happens has its second here, so that whoever films it can ask.
 export function score({you,next}:Times){
  const long=min(4.2,next-you),pin=you+.20*long+.30,free=pin+.62,up=free+.02,hold=up+.55,down=max(hold+.85,you+long-.10)
- return {take:you-.62,go:you-.34,pin,free,back:down+.62,step:pin-.30,up,hold,down,away:down+.05,clap:down+1.95,word:down+3.4}
+ return {take:you-.62,go:you-.34,pin,free,back:down+.62,step:pin-.30,up,hold,down,away:down+.05,clap:down+2.75,word:down+4.0}
 }
 // Where they stand. The tray keeps clear of the lens at the horse's head.
 const spots={tray:[.74,-2.10],waits:[1.26,-1.34],pins:[1.06,-.475],clear:[1.36,-1.52],his:[-.04,-1.60],hand:[.50,-.92],off:[-.06,-1.70]} as const
@@ -48,8 +48,8 @@ export function givers(world:T.Object3D,{actor,rosette,low=false,times,place:ran
  // They come from his side, across the grass, and not in one line.
  const from=(k:keyof typeof spots,lag:number,d:number):{x:number,z:number,turn:number}=>({x:spots[k][0]+.50*d+lag,z:spots[k][1]-.87*d,turn:toward(-.50*d-lag,.87*d)})
  const P:Record<string,Path>={
-  madame:path([{at:s.take-.70-4.6,...from('waits',.30,5.7)},{at:s.take-.60,go:s.go,...at('waits',faces('waits',.80,-1.75))},{at:s.pin-.36,go:s.back,...at('pins',toward(.86,.50)),soft:.36},{at:s.back+1.2,...at('clear',faces('clear',.05,.15)),back:true}]),
-  president:path([{at:s.take+.10-4.4,...from('his',-.45,5.0)},{at:s.take+.25,go:s.step,...at('his',faces('his',.35,.4))},{at:s.step+1.0,go:s.away,...at('hand',faces('hand',.16,.1)),soft:.36},{at:s.away+1.1,...at('off',faces('off',.75,.45)),back:true}]),
+  madame:path([{at:s.take-.70-4.6,...from('waits',.30,5.7)},{at:s.take-.60,go:s.go,...at('waits',faces('waits',.80,-1.75))},{at:s.pin-.36,go:s.back,...at('pins',toward(.86,.50)),soft:.36},{at:s.back+2.0,...at('clear',faces('clear',.05,.15)),back:true}]),
+  president:path([{at:s.take+.10-4.4,...from('his',-.45,5.0)},{at:s.take+.25,go:s.step,...at('his',faces('his',.35,.4))},{at:s.step+1.0,go:s.away,...at('hand',faces('hand',.16,.1)),soft:.36},{at:s.away+1.7,...at('off',faces('off',.75,.45)),back:true}]),
   steward:path([{at:s.take-1.05-4.6,...from('tray',.05,5.5)},{at:s.take-.85,...at('tray',faces('tray',.98,0)),soft:.7}])}
  const S=Object.fromEntries(Object.entries(P).map(([k,w])=>[k,steps(w,-1.4,times.end+2,k==='steward'?.55:k==='madame'?.47:.58,people[k as 'madame'].wide,k==='president'?1:0)]))
  // ---- What moves while they are there, in the frame of the horse.
