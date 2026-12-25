@@ -88,7 +88,7 @@ export const designs:Record<number,Design[]>={5:[
   [up(3,0),ox(5,1,4,{strides:4})],
   [up(1,6)],
   [ox(3,1.04,2)]]},
- {id:'gp108m',question:'Curves on both hands. Six quiet strides are always better than five hurried ones.',name:'Palexpo Masters',lines:[
+ {id:'gp108m',question:'Curves on both hands. Six quiet strides are always better than five hurried ones.',name:'Palexpo Masters',home:12,lines:[
   [up(12,3)],
   [ox(8,.95,2),up(5,2,{strides:6})],
   [ox(5,1,0)],[up(4,4,{bend:6})],
@@ -96,7 +96,7 @@ export const designs:Record<number,Design[]>={5:[
   [ox(1,1.08,1),up(1,1,{strides:5})],
   [ox(10,.95,6,{part:1}),up(12,6,{strides:1,part:2,more:.35})],
   [up(3,3)],[ox(1,1.08,4,{bend:5})]]},
- {id:'challenge108',question:'Sixteen jumps with hardly a rest. The treble stands at the end, so the horse has to be fresh there.',name:'Lac Léman',home:11,lines:[
+ {id:'challenge108',question:'Sixteen jumps with hardly a rest. The treble stands at the end, so the horse has to be fresh there.',name:'Lac Léman',home:9,lines:[
   [ox(12,.95,6),up(8,6,{strides:5})],
   [up(3,3)],[ox(5,1,1,{bend:6})],
   [ox(10,.95,2,{part:1}),up(12,2,{strides:1,part:2})],
@@ -105,7 +105,7 @@ export const designs:Record<number,Design[]>={5:[
   [up(2,5)],[ox(3,1.04,3,{bend:5})],
   [up(10,1,{part:1}),up(14,1,{strides:1,part:2}),ox(16,.9,1,{strides:2,part:3})],
   [ox(1,1.1,2)]]},
- {id:'masters108s',question:'Kind distances. Sit still on the six strides from 2 to 3, and look early for 7.',name:'Alpine Medal',home:11,lines:[
+ {id:'masters108s',question:'Kind distances. Sit still on the six strides from 2 to 3, and look early for 7.',name:'Alpine Medal',home:9,lines:[
   [ox(14,.9,4)],
   [up(8,2),ox(7,.95,2,{strides:6})],
   [up(5,5)],[ox(5,1,1,{bend:6})],
