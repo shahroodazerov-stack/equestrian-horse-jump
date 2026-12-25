@@ -13,7 +13,7 @@ import {app} from '../app/state'
 import type {Ride} from '../vault'
 import {aidsOf} from './aids'
 import {invite} from './clock-beside'
-import {bestOf,board,clockCourse,fencesOf,keep,lastPlace,nextPlace,nextTo,owed,placeIn,places,total} from './clock'
+import {bestOf,board,clockCourse,fencesOf,keep,lastPlace,nextPlace,nextTo,owed,placeIn,places,standsAt,total} from './clock'
 import type {Two} from './duel-page'
 import type {Row} from './finish-words'
 import {fetchPlace} from './curtain'
@@ -67,14 +67,15 @@ export function clockWords():Two{
  // The turns went wrong without their help: it is one press away.
  if(r.result.status!==1&&lentFor(c)&&!aidsOf(app.cfg).turn)row.splice(1,0,{act:'clock-helped',text:tr`Ride with help for turns`})
  if(r.result.status!==1)return {sum:'',gain:'',note:'',row}
- const rows=board(c),t=total(r),extra=owed(r.events),place=placeIn(rows,t),old=before&&total(before),next=nextTo(rows,t),p=entrant()
- const mine={name:p.name,team:p.team,horse:entryName(c,app.horse),time:t}
- const all=[...rows.slice(0,place-1),mine,...rows.slice(place-1)].map((q,i):Row=>({place:i+1,team:q.team,name:q.name,horse:q.horse,time:q.time,off:false,you:q===mine}))
- const by=old===undefined?0:Math.round((old-t)*100)/100
- const gain=old===undefined?'':by>0?tr`${by.toFixed(2)} s quicker than before`:by<0?tr`${(-by).toFixed(2)} s behind your best`:tr`Level with your best`
+ const rows=board(c),t=total(r),extra=owed(r.events),was=before&&total(before),p=entrant(),by=was===undefined?0:Math.round((was-t)*100)/100
+ // What counts here is his best round, so its place is the large word. A slower one stands beside
+ // it as what it was, a ride, and never as a place that he has lost.
+ const {top,place}=standsAt(rows,t,was),next=nextTo(rows,top),me={name:p.name,team:p.team,horse:entryName(c,app.horse)}
+ const boardWith=(time:number)=>{const n=placeIn(rows,time)-1,mine={...me,time};return [...rows.slice(0,n),mine,...rows.slice(n)].map((q,i):Row=>({place:i+1,team:q.team,name:q.name,horse:q.horse,time:q.time,off:false,you:q===mine}))}
+ const gain=was===undefined?'':by>0?tr`${by.toFixed(2)} s quicker than before`:by<0?tr`This ride ${t.toFixed(2)}, ${(-by).toFixed(2)} s behind`:tr`Level with your best`
  // What was in it: the same round without the rail. Otherwise who comes next.
- const clean=extra&&placeIn(rows,t-extra),note=clean&&clean<place?tr`Rails cost ${extra} s. Without them you are ${ordinal(clean)}.`:next?tr`Next beside you: ${next.name}, ${(t-next.time).toFixed(2)} s ahead.`:tr`Nobody was ever quicker here.`
- const tight=holdsBack(aidsOf(app.cfg),{owed:extra,place,by:old===undefined?undefined:by})
+ const clean=extra&&t-extra<top&&placeIn(rows,t-extra),note=clean&&clean<place?tr`Rails cost ${extra} s. Without them you are ${ordinal(clean)}.`:next?tr`Next beside you: ${next.name}, ${(top-next.time).toFixed(2)} s ahead.`:tr`Nobody was ever quicker here.`
+ const tight=holdsBack(aidsOf(app.cfg),{owed:extra,place:placeIn(rows,t),by:was===undefined?undefined:by})
  if(tight)row.splice(1,0,{act:'clock-turns',text:tr`Ride the turns yourself`})
- return {big:t.toFixed(2),sum:ordinal(place),gain,at:{waiting:false,open:false,rows:all},note:stays(r)||(tight?tr`The help for turns holds the horse back at speed. Without it you can be up to 2 s quicker.`:note),row}
+ return {big:ordinal(place),rank:place,sum:top.toFixed(2)+' s',gain,at:{waiting:false,open:false,rows:boardWith(top)},held:{waiting:false,open:false,beside:nextTo(rows,t)?.name,rows:boardWith(t).map(q=>({...q,faults:0}))},note:stays(r)||(tight?tr`The help for turns holds the horse back at speed. Without it you can be up to 2 s quicker.`:note),row}
 }

@@ -76,7 +76,9 @@ const his=()=>{const d=app.duel!,l=lookOf(d.setup.sides[saddle(d)?0:1].horse);re
 export const against=():Line[]=>{const l=app.duel&&his();return l?[l]:[]}
 export function ridden(r:Ride){put(app.duel!,r)}
 // What the page after the ride says in place of a class.
-export type Two={big?:string,sum:string,gain:string,at?:Standing,note:string,row:[Offer,...Offer[]]}
+// `rank` instead of a name: a place, as large as after a class. `held`: the board that this very
+// ride is held against, where the page shows the best one.
+export type Two={big?:string,rank?:number,sum:string,gain:string,at?:Standing,held?:Standing,note:string,row:[Offer,...Offer[]]}
 export function twoWords():Two{
  const d=app.duel!,[a,b]=d.setup.sides.map(q=>q.name),me=saddle(d),won=winner(d),[most,least]=[Math.max(...d.wins),Math.min(...d.wins)]
  // How the match stands. Before the second round there is nothing to tell but the rule.

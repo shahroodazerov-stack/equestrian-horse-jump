@@ -54,4 +54,6 @@ export function board(c:Course):Name[]{
 }
 // The place of a time, and who is next: the slowest one who is still quicker.
 export const placeIn=(rows:readonly Name[],time:number)=>1+rows.filter(q=>q.time<time).length
+// Where he stands after a ride: with his best round, whether that was this one or not.
+export const standsAt=(rows:readonly {time:number}[],t:number,was?:number)=>{const top=was===undefined?t:Math.min(t,was);return {top,place:placeIn(rows as never,top)}}
 export const nextTo=(rows:readonly Name[],time=Infinity)=>[...rows].reverse().find(q=>q.time<time)
