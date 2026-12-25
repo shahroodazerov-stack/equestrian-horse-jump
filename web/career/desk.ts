@@ -22,6 +22,7 @@ import * as U from './sudden'
 import type {Much} from '../../content/season-weekend'
 import {moved,yours} from './ratings'
 import {treat} from './setback'
+import {learn,type Felt} from './hand/habit'
 import * as H from './home/weeks'
 import * as A from './home/rematch'
 import type {Plan} from './plan'
@@ -91,9 +92,11 @@ export function desk(c:K.Career,m:Memory,o:Options={}){
   // One round. `course`, `events` and `result` are those of the ride, `raw` what
   // web/career.ts wants to know besides. `heard` is told about the round before
   // the class is closed.
-  ridden(course:Course,events:readonly RideEvent[],result:Parameters<typeof N.roundFact>[3],raw?:Partial<Parameters<typeof K.ridden>[1]>,heard?:(f:Round)=>void):Ridden|undefined{
+  ridden(course:Course,events:readonly RideEvent[],result:Parameters<typeof N.roundFact>[3],raw?:Partial<Parameters<typeof K.ridden>[1]>&{felt?:Felt},heard?:(f:Round)=>void):Ridden|undefined{
    const t=K.ticket(c);if(!t)return
-   whose();const where=N.whereOf(c,t),round=N.roundFact(where,course,events,result),was=N.still(c),show=t.show,horse=t.horse.id,from=S.startOf(c),verdict=K.ridden(c,{status:result.status,score:result.score,time:result.time,...(waited(course,events)?{waited:true}:{}),...raw} as Parameters<typeof K.ridden>[1]);if(!verdict)return
+   whose();const where=N.whereOf(c,t),round=N.roundFact(where,course,events,result),was=N.still(c),show=t.show,horse=t.horse.id,from=S.startOf(c),own=t.horse,verdict=K.ridden(c,{status:result.status,score:result.score,time:result.time,...(waited(course,events)?{waited:true}:{}),...raw} as Parameters<typeof K.ridden>[1]);if(!verdict)return
+   // What the round has taught him, whatever came out in the end.
+   if(raw?.felt)own.hand=learn(own.hand,raw.felt,own.age)
    const facts=note([round]);heard?.(round)
    if(verdict.again){facts.push(...note(N.changes(was,N.still(c))));return {verdict,round,facts}}
    const out=N.resultFact({at:where.at,place:show.place,level:show.level,cls:t.cls},{...verdict,horse},m.ids)

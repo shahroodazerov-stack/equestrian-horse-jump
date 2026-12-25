@@ -7,6 +7,7 @@ import {field as forceOf,real} from '../content/strength'
 import {roster} from './show'
 import {riders as named,type Rider} from './career/facts'
 import {loads} from './career/ring'
+import {suits,type Hand} from './career/hand/habit'
 
 export type Mount=[name:string,age:number,quality:number]
 // Skill runs from 0 to 100. Pace, nerve, taste for grass and form run from
@@ -120,7 +121,8 @@ export const patient=(q:Rival,level:number)=>q.cast==='halvard'&&level<2
 export const qualityOf=(h:{scope:number,grade:number})=>clamp(whole(94-(165-h.scope)*1.3-(h.scope-h.grade)*.15),30,96)
 // The horse you could not pay for is in his yard afterwards, and he rides it.
 export const wants=(h:{scope:number,age:number})=>h.scope>=155&&h.age<12
-export function takes(w:World,who:Rider,h:{name:string,age:number,scope:number,grade:number}){const q=castOf(w,who);if(q)stall(q,[h.name,h.age,qualityOf(h)])}
+// He gets it as you have ridden it.
+export function takes(w:World,who:Rider,h:{name:string,age:number,scope:number,grade:number,hand?:Hand}){const q=castOf(w,who);if(q)stall(q,[h.name,h.age,qualityOf(h)+suits(h.hand)])}
 // Winter for the three. Nattergal goes on for two or three seasons and shows
 // his age. Halvard stops at fifty-eight and keeps his place in the memory.
 function older(w:World,q:Rival,seed:number,season:number,taken:Set<string>){
