@@ -46,13 +46,13 @@ export function swinging(rows:number,n:number){
   // In the air the stride stands still, and weight is gone from the moment the hind feet leave the ground until the forefeet are down.
   const air=touch<0&&flight>0?-touch:0,gone=air?flight+touch:0
   for(let i=0;i<rows;i++){
-   const soft=own![4*i],moment=own![4*i+2],kind=own![4*i+3],free=(kind===3?.04:kind===2?.5:kind===1?.85:1)*(.65+.35*soft),row=i*(n+1),front=kind===1
+   const soft=own![4*i],moment=own![4*i+2],kind=own![4*i+3],free=(kind===3?.04:kind===2?.5:kind===1?.70:1)*(.65+.35*soft),row=i*(n+1),front=kind===1
    for(let j=1;j<=n;j++){
     const f=j/n,lag=.75+.9*f+(front?.10:.16)*moment,w=free*(.15+.85*f),k=row+j
     let lift=0,high=0,side=0
     if(ground>.001)for(const {phase,gaits:g} of steps){
      // Floating goes farther than falling: down there is the neck.
-     if(g.canter){const a=phase-highest.canter-lag,c=cos(a);lift+=g.canter*(c>0?.33*c*sqrt(c):.13*c);high+=.20*g.canter*sin(a+.5);side+=.09*g.canter*sin(a+moment*.5)}
+     if(g.canter){const a=phase-highest.canter-lag,c=cos(a);lift+=g.canter*(c>0?.29*c*sqrt(c):.11*c);high+=.17*g.canter*sin(a+.5);side+=.09*g.canter*sin(a+moment*.5)}
      if(g.trot){const c=cos(2*phase-highest.trot-1.3*lag);lift+=g.trot*(c>0?.16*c:.07*c)}
      if(g.walk)lift+=.035*g.walk*cos(2*phase-highest.walk-.8*lag)
     }
