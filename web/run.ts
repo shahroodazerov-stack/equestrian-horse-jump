@@ -189,7 +189,7 @@ export class Run{
    if((this.follow||this.round&&this.back<0)&&Math.abs(cmd[0])<.05&&this.path.length>1){
     cmd[0]=Math.round((judge?.m&&this.version>=court?followTest(s,judge.m,judge.j):followLine(s,this.path,judge?judge.j:this.j))*1000)/1000
    }
-   else if(this.steadies&&this.version>=26&&this.course.mode===0&&!this.round&&s[19]<0&&s[6]>=3&&this.path.length>1){
+   else if(this.steadies&&this.version>=26&&this.course.mode!==1&&!this.round&&s[19]<0&&s[6]>=3&&this.path.length>1){
     const p=this.path[this.j]
     cmd[0]=Math.round(this.steady.hand(cmd[0],followLine(s,this.path,this.j),Math.hypot(p[0]-s[1],p[1]-s[2]))*64)/64
    }

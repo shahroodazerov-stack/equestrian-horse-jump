@@ -7,6 +7,7 @@ import {Run} from '../../web/run'
 import {steer,presetAids,setAids} from '../../web/interface/aids'
 import {defaults} from '../../web/controls'
 import {coursesAt} from '../../content/circuit'
+import {trails} from '../../content/country'
 import {presets,packAssists} from '../../content/ride-events'
 import {empty} from '../../web/sim'
 const h=new Steady()
@@ -20,11 +21,11 @@ assert.equal(h.hand(.3,.7,steady.far),.3,'Far from the line he is on his own')
  for(let i=0;i<300;i++)h.hand(.1,.1,0);assert.ok(h.hand(.3,.7,0)>.3,'And it comes back')}
 // In a ride: the same shaky hand stays nearer to the line, what is written down rides the same again, and without the help nothing is touched.
 const wasm=new WebAssembly.Module(readFileSync(new URL('../../public/ride26.wasm',import.meta.url))),course=coursesAt(5)[0]!
-const ride=(set:'club'|'expert')=>{
+const ride=(set:'club'|'expert',c0=course,seconds=14)=>{
  const cfg={...defaults};setAids(cfg,{...presetAids[set]})
- const run=new Run(wasm,course,0,packAssists({...presets.club,turn:set==='club'} as never,26),0,0,undefined,{version:26} as never);steer(run,cfg)
+ const run=new Run(wasm,c0,0,packAssists({...presets.club,turn:set==='club'} as never,26),0,0,undefined,{version:26} as never);steer(run,cfg)
  let off=0,n=0,given=0;const s=run.s
- for(let t=0;t<120*14&&!run.finished;t++){const c=empty();while(c.length<10)c.push(0)
+ for(let t=0;t<120*seconds&&!run.finished;t++){const c=empty();while(c.length<10)c.push(0)
   if(s[5]!<3&&t%30<2)c[5]=1
   const beat=s[7]!>.48&&s[7]!<.72;c[8]=c[9]=beat?.7:0
   c[0]=Math.round(.7*Math.sin(t/40)*64)/64;const mine=c[0]
@@ -32,6 +33,9 @@ const ride=(set:'club'|'expert')=>{
  return {run,off:off/n,given}}
 const helped=ride('club'),alone=ride('expert')
 assert.equal(alone.given,0);assert.ok(helped.given>100)
+// Across the country a shake on the line costs the gallop, so the hand is there as well.
+const country=ride('club',trails[6]!,20);assert.ok(country.given>100)
+assert.equal(ride('expert',trails[6]!,20).given,0)
 const again=new Run(wasm,course,0,helped.run.rec.help,0,0,{...helped.run.rec,ticks:helped.run.s[0]!,result:undefined} as never,{version:26} as never)
 while(again.s[0]!<helped.run.s[0]!)again.step(empty())
 assert.deepEqual([...again.s.slice(0,8)],[...helped.run.s.slice(0,8)],'Ridden again it is the same ride')
