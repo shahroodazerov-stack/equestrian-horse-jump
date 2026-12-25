@@ -13,13 +13,13 @@ import {rainCurtain,type Shower} from './nature/rain-curtain'
 
 // span: half the view in radians, near and far: the first ring and the last in metres, all three as in the tools.
 // from: the middle of the rings and a point in the direction of the mountain. haze: how thick the air is there.
-// stone: how rough bare ground looks. ends: where the survey, cut off at both sides, begins to sink into the plain (tools/assets/terrain/around.ts). breath: steam that leaves the summit, in metres. rain: a shower over one glen.
-export type Range={file:string,span:number,near:number,far:number,haze:number,stone:number,ends?:number,breath?:{wide:number,high:number},rain?:Shower,from:(r:Relief)=>[[number,number],[number,number]]|undefined}
+// stone: how rough bare ground looks. ends: where the survey, cut off at both sides, begins to sink into the plain (tools/assets/terrain/around.ts). breath: steam that leaves the summit, in metres. rain: a shower over one glen. snow: metres where the last snow of the winter begins and where it is whole.
+export type Range={file:string,span:number,near:number,far:number,haze:number,stone:number,ends?:number,breath?:{wide:number,high:number},rain?:Shower,snow?:readonly [number,number],from:(r:Relief)=>[[number,number],[number,number]]|undefined}
 const middle=(r:Relief):[number,number]=>[r.box.x+r.box.z/2,-(r.box.y+r.box.w/2)],towards=(p:readonly number[],deg:number,far:number):[number,number]=>[p[0]+far*Math.sin(deg*Math.PI/180),p[1]+far*Math.cos(deg*Math.PI/180)]
 export const lands:Record<string,Range>={
  alps:{file:'glacier',span:1.42,near:560,far:3500,haze:6.2,stone:.8,ends:.72,from:r=>{const w=wallOf(r);return w&&[w.at(0,0) as [number,number],w.at(0,-10) as [number,number]]}},
  // Asama stands at the end of the first avenue, a hand's breadth to the right of the rider.
- blossom:{file:'asama-near',span:1.05,near:940,far:4300,haze:3.1,stone:.34,breath:{wide:760,high:430},from:r=>[middle(r),towards(r.c.spawn,328,3000)]},
+ blossom:{file:'asama-near',span:1.05,near:940,far:4300,haze:3.1,stone:.34,snow:[330,500],breath:{wide:760,high:430},from:r=>[middle(r),towards(r.c.spawn,328,3000)]},
  heather:{file:'atholl-near',span:1.15,near:940,far:4200,haze:3.0,stone:.30,rain:{at:324,half:27,far:1900,high:900},from:r=>[middle(r),towards(middle(r),226,2700)]}
 }
 export const ranged=(id?:string)=>!!id&&id in lands
@@ -73,7 +73,8 @@ export function peaks(root:T.Object3D,r:Relief,p:Plate,rig:Rig,sun:T.Vector3,clo
    void main(){
     vec3 col=texture2D(look,at_).rgb,f=texture2D(form,at_).rgb;vec2 q=f.rg*2.-1.;float up=sqrt(max(.02,1.-dot(q,q))),d=length(spot-cameraPosition);
     vec3 N=vec3(valley.x*q.x-valley.y*q.y,up,-(valley.y*q.x+valley.x*q.y)),w=pow(abs(N),vec3(4.));w/=w.x+w.y+w.z;
-    // Leaves have more green than red, snow is as blue as it is red.
+    ${own.snow?`{float lie=spot.y+130.*(noise(spot.xz*.012)-.5)+90.*(noise(spot.xz*.047+9.)-.5);col=mix(col,vec3(.76,.79,.84),.94*smoothstep(${own.snow[0].toFixed(1)},${own.snow[1].toFixed(1)},lie)*smoothstep(.40,.68,up));}
+    `:''}// Leaves have more green than red, snow is as blue as it is red.
     float leaf=smoothstep(1.04,1.28,col.g/max(col.r,.002)),snow=smoothstep(.34,.46,col.b),stone=(1.-leaf)*(1.-snow);
     float grain=dot(side(w,.021),vec3(.33))*dot(side(w,.074),vec3(.33))/.17,crowns=noise(spot.xz*.41)*.55+noise(spot.zx*.93+7.)*.45;
     col*=mix(1.,clamp(.45+.62*grain,.5,1.5),stone*${own.stone.toFixed(2)})*mix(1.,.62+.76*crowns,leaf*smoothstep(3200.,900.,d));

@@ -34,7 +34,7 @@ export const biomes:Record<string,Biome>={
   herbs:[['lupin',.46,1.20,0],['meadow',.42,1.05,0],['green',.30,.95,0],['fern',.26,.8,.8],['wild',.14,.9,.55]],
   canvas:0x7c2420,
   blade:{tall:1.25,cover:.95,base:[.105,.175,.032],ripe:[.20,.20,.075]},drift:'pollen',mist:.15,village:'ranch',style:'alps',falls:{back:120,rise:18,tall:.80},fence:'rail',stones:1.3,span:'timber'},
- jungle:{...landLight('jungle'),horizon:'gericino',murk:2.2,view:[318,58,.25],
+ jungle:{...landLight('jungle'),horizon:'gericino',murk:1.5,view:[272,80,.24],
   hills:{rise:66,near:34,far:330,knoll:4.2,crag:.2},rich:0x7da52c,pale:0xb3b24a,litter:layer.litter,rock:layer.mossy,bank:layer.gravel,trail:layer.trail,trailTint:[1.22,.82,.58],bare:.7,
   water:{deep:0x17382a,shallow:0x5b7b4c,clear:.55,rush:.55},
   woods:{...none,olive:['giant2','giant3','giant4','giant4'],pine:['giant4','giant3','giant5','giant6','giant7'],cypress:['treefern0','banana0','bamboo0'],palm:['palm3'],scrub:['banana1','treefern0','azalea0','banana0','treefern0']},wood:[.018,.040,.010],
@@ -58,8 +58,8 @@ export const biomes:Record<string,Biome>={
   herbs:[['bracken',.40,1,.5],['nettle',.16,1,.4],['dock',.07,.95,.1],['thistle',.045,.95,0],['rush',.14,1,0]],
   canvas:0x5d3a20,
   blade:{tall:1,cover:.9,base:[.110,.145,.036],ripe:[.24,.20,.08]},drift:'leaves',mist:1.25,village:'hamlet',style:'weald',stones:.35,fence:'wall',span:'stone',rows:{kind:'olive',gap:11.5,off:12.5,share:.42,size:17}},
- blossom:{...landLight('blossom'),horizon:'asama',murk:1.25,view:[340,40,.10],own:[338,64],
-  hills:{rise:58,near:52,far:400,knoll:3.2,crag:.1},rich:0x6c9238,pale:0x9aa655,litter:layer.moss,rock:layer.mossy,bank:layer.pebbles,trail:layer.trail,trailTint:[1.0,.94,.86],bare:.45,
+ blossom:{...landLight('blossom'),horizon:'asama',murk:1.0,view:[340,40,.10],own:[338,64],
+  hills:{rise:58,near:52,far:400,knoll:3.2,crag:.1},rich:0x74a03a,pale:0xa3b25a,litter:layer.moss,rock:layer.mossy,bank:layer.pebbles,trail:layer.trail,trailTint:[1.0,.94,.86],bare:.45,
   water:{deep:0x1c4a48,shallow:0x679683,clear:.8,rush:.25},
   woods:{...none,olive:['cherry0','cherry1','cherry2'],pine:['pine2','spruce5'],cypress:['spruce6'],palm:['bamboo0','spruce4!'],scrub:['hazel1','azalea1','hazel0','azalea0']},wood:[.46,.36,.38],
   dense:{near:.52,inside:.22,hills:.55,clear:12,shrubs:.10,size:9.5,mix:[.62,.22,.16]},
@@ -84,11 +84,11 @@ export const biomes:Record<string,Biome>={
   blade:{tall:1,cover:.7,base:[.115,.125,.040],ripe:[.24,.185,.085]},drift:'pollen',mist:.6,village:'croft',style:'weald',stones:1.4,fence:'wall',span:'stone'},
  // The plate of Wellington has a radio mast in it that climbs thirty degrees into the sky. Low woods all round are right for the Bluegrass.
  bluegrass:{...landLight('bluegrass'),horizon:'chantilly',murk:2,
-  hills:{rise:15,near:90,far:480,knoll:2.6,crag:0},rich:0x4d8a42,pale:0x83a45a,litter:layer.moss,rock:layer.mossy,bank:layer.gravel,trail:layer.turf,trailTint:[.80,.86,.72],bare:.2,
+  hills:{rise:15,near:90,far:480,knoll:2.6,crag:0},rich:0x4a8a46,pale:0x78a25a,litter:layer.moss,rock:layer.mossy,bank:layer.gravel,trail:layer.turf,trailTint:[.80,.86,.72],bare:.2,
   water:{deep:0x1b3630,shallow:0x5d7455,clear:.55,rush:.05},
   woods:{...none,olive:['oak0+','maple0+','oak1+','maple1+','oak2+'],pine:['maple2+','oak2+'],cypress:['small0'],palm:['maple3+'],scrub:['hazel0','hazel1','briar0+']},wood:[.026,.044,.014],
   dense:{near:.10,inside:.08,hills:.40,clear:15,shrubs:.03,size:17,mix:[.86,.10,.04]},
   herbs:[['meadow',.22,.95,0],['dock',.04,.95,.1],['thistle',.06,.95,0],['nettle',.12,1,.4],['fern',.16,.85,.7],['wild',.03,.9,.3]],
   canvas:0x1c3a63,
-  blade:{tall:.80,cover:.95,base:[.074,.148,.050],ripe:[.130,.168,.070]},drift:'pollen',mist:.4,village:'farm',style:'cumberland',stones:.12,fence:'board',rows:{kind:'olive',gap:14,off:13.5,share:.40,size:18}}
+  blade:{tall:.80,cover:.95,base:[.062,.150,.056],ripe:[.104,.166,.074]},drift:'pollen',mist:.4,village:'farm',style:'cumberland',stones:.12,fence:'board',rows:{kind:'olive',gap:14,off:13.5,share:.40,size:18}}
 }
