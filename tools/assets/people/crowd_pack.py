@@ -165,9 +165,35 @@ def worn(z, *lists):
     key = [f * 3 + g[:, None] for f, g in zip(lists, out)]; all_ = np.unique(np.concatenate([k.ravel() for k in key])); return all_ // 3, all_ % 3, [np.searchsorted(all_, k) for k in key]
 
 
+def tucked(z):
+    """The dark of a mouth is a strip of three rows behind the lips. In a wide shout its lower rows came through the
+    chin of nearly everybody. They go back, column by column, until the skin is in front of them in every face."""
+    from crowd_near import EYE, SKIN, tracer
+    P, uv, F, kind = z['P'].copy(), z['uv'], z['full'], z['kind']; row = np.array([20 + 17 * t for t in (-1, -.72, -.38, 0, .38, .72, 1)])
+    at = next(k for k in np.flatnonzero(kind == EYE) if k + 21 <= len(P) and (kind[k:k + 21] == EYE).all() and (abs(uv[k:k + 21, 0] - np.tile(row, 3)) < .6).all())
+    head = F[(kind[F] == SKIN).all(1)]; head = head[np.linalg.norm(P[head].mean(1) - P[at:at + 21].mean(0), axis=1) < .09]
+    t, w = (q.ravel() for q in np.meshgrid(np.linspace(0, 1, 9), (0, .25, .5, .75))); deepest = 0; gone = np.zeros((3, 7))
+    for _ in range(40):
+        push = np.zeros((3, 7)); deepest = 0
+        for joy, fright, shout in ((1, 0, 0), (1, 0, .5), (1, 0, 1), (.6, 0, 1), (0, 0, 1), (0, 1, 0), (0, 1, 1)):
+            V = P + z['M0'] * joy + z['M1'] * fright + z['M2'] * shout; s = V[at:at + 21].reshape(3, 7, 3); q = (s[1][:-1, None] * ((1 - t) * (1 - w))[:, None] + s[1][1:, None] * ((1 - t) * w)[:, None] + s[2][:-1, None] * (t * (1 - w))[:, None] + s[2][1:, None] * (t * w)[:, None])
+            ray = tracer(V, head); L, j, f = ray.intersects_location(q.reshape(-1, 3), np.broadcast_to([-1., 0, 0], (q.size // 3, 3)), multiple_hits=True)
+            if not len(j): continue
+            deep = np.linalg.norm(L - q.reshape(-1, 3)[j], axis=1); out = (ray.mesh.triangles_cross[f][:, 0] > 0) & (deep < .0095)
+            for k, d in zip(j[out], deep[out]):
+                c, n = divmod(k, len(t)); deepest = max(deepest, d)
+                for r in (2,) if t[n] > .4 else (1, 2): push[r, c:c + 2] = 1
+        if not push.any(): break
+        # Behind a short chin there is no room: there the lower edge goes up instead of further back.
+        up = push * (gone >= 10); gone += push; P[at + 7:at + 21, 0] -= .001 * (push - up)[1:].ravel(); P[at + 7:at + 21, 1] += .001 * up[1:].ravel()
+    P[at + 7:at + 21, 0] -= .001 * (gone[1:] > 0).ravel(); return P, deepest
+
+
 def one(a):
     from crowd_near import lighter
-    work, kind, i = a; z = np.load(f'{work}/{kind}-{i:02d}.npz'); whole = wisps(z); less = lighter(z); was, wear, lists = worn(z, whole, less[np.isin(less, whole).all(1)]); full, lite = walk(lists)
+    work, kind, i = a; z = dict(np.load(f'{work}/{kind}-{i:02d}.npz')); z['P'], left = tucked(z)
+    assert not left, f'{kind}{i}: the mouth is still {left * 1e3:.1f} mm in front of the chin'
+    whole = wisps(z); less = lighter(z); was, wear, lists = worn(z, whole, less[np.isin(less, whole).all(1)]); full, lite = walk(lists)
     # Vertices in the order in which the triangles ask for them.
     u, first = np.unique(full.ravel(), return_index=True); order = u[np.argsort(first)]; new = np.full(len(was), -1); new[order] = np.arange(len(order)); full, lite = new[full], new[lite]; assert lite.min() >= 0; wear, order = wear[order], was[order]
     P, uv, W, M0, M1, M2, K = (z[k][order] for k in ('P', 'uv', 'W', 'M0', 'M1', 'M2', 'thing'))
