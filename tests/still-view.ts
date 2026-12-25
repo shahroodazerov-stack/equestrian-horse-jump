@@ -31,7 +31,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   actor:{root,torso:{rotation:{z:0}},face:{position:new Vector3()}},
   land:{load:none,board:(clock:string)=>{board.dataset.clock=clock},guide:none,step:none,crossed:none,clear:none,footing:undefined},
   // There is nothing to build, so every step is done.
-  steps:{open:false,done:true,next:none,shaders:none,linked:()=>true,lay:()=>false},
+  steps:{open:false,done:true,next:none,shaders:none,linked:()=>true,share:()=>1,lay:()=>false},
   rotate:none,reset:none,get course(){return course}
  }
  return view
