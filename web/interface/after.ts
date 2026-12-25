@@ -26,7 +26,7 @@ import {walkOn} from './cooldown'
 import {fenced} from './fence-again-page'
 import {standing} from './finish'
 import {boardOf,gained,rankOf,type Row,type Standing} from './finish-words'
-import {lineWords} from './first-class-page'
+import {lineWords,nightWords} from './first-class-page'
 import {levelOffer} from './level-page'
 import {learned} from './lesson-book'
 import {outOf,rider,seconds,timeOf} from './names'
@@ -37,6 +37,7 @@ import {placed} from './rosette-won'
 import {reason,sheetOf,table as lay,type Sheet} from './sheet'
 import {trainer as rail} from '../show/voice/shared'
 import {todayWords} from './today-page'
+import {stays} from './ladder-page'
 import './stage.css'
 import './after.css'
 export const wrong=(j:Jump)=>j.faults>0||['stop','out','hit'].includes(j.word)
@@ -57,12 +58,12 @@ export function five(at:Standing){
  const out=!me.place&&!at.waiting,{shown,mine}=out?{shown:[...all.filter(r=>!r.you).slice(0,4),me],mine:Math.min(4,all.length-1)}:boardOf(all),lead=all.find(r=>r.place===1)
  const mark=(r:Row)=>r.clock||(r.time===undefined?'':app.course.mode===2?timeOf(app.course,r.time):seconds(r.time))
  const gap=(r:Row)=>!lead||r===lead||at.points||at.waiting||r.faults!==lead.faults||!!r.off!==!!lead.off||r.time===undefined||lead.time===undefined?'':'+'+(r.time-lead.time).toFixed(2)
- const n=shown.length,last=shown.at(-1)!.place,no=(k:number)=>at.waiting||!k?'':String(k)
+ const n=shown.length,last=shown.at(-1)!.place,left=shown.map((r,i)=>i&&r.place&&shown[i-1].place&&r.place>shown[i-1].place+1?1:0).map((_,i,all)=>all.slice(0,i+1).reduce<number>((a,b)=>a+b,0)),no=(k:number)=>at.waiting||!k?'':String(k)
  const line=(r:Row,i:number)=>{
   const before=r.you?n-1:i>mine?i-1:i,was=r.you?out?0:last:i>mine&&r.place?r.place-1:r.place
-  return `<li class="${r.you?'mine':i>mine?'below':''}" style="--from:${before};--to:${i}"><i class="no"><u>${no(was)}</u><u>${no(r.place)}</u></i><span class="flag">${r.flag??teamFlag(r.team??'')}</span><b>${rider(r.name)}<small>${r.horse}</small></b><span class="n">${r.faults??(r.toGo?'':tr`EL`)}</span><span class="t">${mark(r)}</span><span class="g">${r.toGo?tr`To go`:gap(r)}</span></li>`
+  return `<li class="${r.you?'mine':i>mine?'below':''}" style="--from:${before};--to:${i};--left:${left[i]}"><i class="no"><u>${no(was)}</u><u>${no(r.place)}</u></i><span class="flag">${r.flag??teamFlag(r.team??'')}</span><b>${rider(r.name)}${r.you?`<small${rider(r.name).length+r.horse.length>27?' class="long"':''}>${r.horse}</small>`:''}</b><span class="n">${r.faults??(r.toGo?'':r.you&&outOf(app.lastResult.result.status)==='RT'?tr`RT`:tr`EL`)}</span><span class="t">${mark(r)}</span><span class="g">${r.toGo?tr`To go`:gap(r)}</span></li>`
  }
- return `<ol class="five" style="--n:${n}">${shown.map(line).join('')}</ol>`
+ return `<ol class="five" style="--n:${n};--left:${left.at(-1)}">${shown.map(line).join('')}</ol>`
 }
 // A lesson stands in the row of the lessons: what is done, and what comes next.
 function ladder(n:number,clear:boolean){
@@ -120,7 +121,7 @@ export function after(){
  const gain=atHome?'':!done?ended(r.status):app.lessonAt>=0?timeOf(c,r.time)+' s':record||gained({score:r.score,time:r.time},c.mode===1?undefined:a.better,a.better?resultOf(a.better.score,a.better.time):'')||(c.mode!==1&&c.limit&&r.time<=c.limit&&!at?.rows.length?tr`${(c.limit-r.time).toFixed(2)} s inside the time allowed`:'')
  // The career pays, and says so in its own words.
  const paid=own?[...plain(own.facts).querySelectorAll('.stat')].map(e=>[e.querySelector('.tiny')?.textContent??'',e.querySelector('strong')?.textContent??'']).filter(([k])=>![tr`Place`,tr`Standing`].includes(k)).map(([k,v])=>`<i>${k}</i>${v}`):[]
- const notes=own?[...plain(own.body).querySelectorAll('.noteline')].map(e=>e.innerHTML):[],note=[again?.text,day?.next,own||q.filed?'':lineWords(a.clear),...notes].filter(Boolean)[0]??''
+ const notes=own?[...plain(own.body).querySelectorAll('.noteline')].map(e=>e.innerHTML):[],note=[stays(ride),again?.text,day?.next,own||q.filed?'':nightWords()||lineWords(a.clear),...notes].filter(Boolean)[0]??''
  const because=atHome?atHome.text:first?.said??reason(q,at),why=because.replace(/^(\d+\.\d\d s|[^.]{1,26}\.(?!\d))/,'<b>$1</b>'),show=at?five(at):app.lessonAt>=0?ladder(app.lessonAt,done&&a.clear):'',list=pressed(q,own,row,at),fresh=last!==ride;last=ride
  ui.innerHTML=`<div class="cover stage panel over after ${head.kind}${out?' out':''}${fresh?'':' settled'}"><div class="body"><p class="where">${whereOf(q)}</p>
  <div class="top"><h1 class="large">${head.big}${head.small?`<sup>${head.small}</sup>`:''}${placed(place,app.outcome?.rows.length)?ribbon(place):''}</h1><div class="sum">${sum?`<strong>${sum}</strong>`:''}${gain?`<span>${gain}</span>`:''}${paid.length?`<p class="paid">${paid.map(p=>`<span>${p}</span>`).join('')}</p>`:''}</div></div>

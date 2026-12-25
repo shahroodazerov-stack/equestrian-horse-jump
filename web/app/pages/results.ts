@@ -1,9 +1,8 @@
 import {say,tr} from '../../../content/text'
-import {coursesAt,visit} from '../../../content/circuit'
 import {Course} from '../../../content/courses'
-import {strength} from '../../interface/level-page'
+import {chosen,strength} from '../../interface/level-page'
 import {todayField} from '../../interface/today-page'
-import {isFirstClass,starters} from '../../interface/first-class'
+import {isFirstClass,isFirstNight,jumpOffOf,others,starters} from '../../interface/first-class'
 import {minutes,rider,seconds} from '../../interface/names'
 import {splitSheet} from '../../field'
 import {coreOf} from '../../riding-core'
@@ -25,12 +24,13 @@ import {onScreen} from '../screens'
 import {app,type Outcome} from '../state'
 import {career} from './career'
 const season=()=>app.disk.career?.season??1
-const jumpOffCourse=(c:Course)=>visit(coursesAt(c.circuit!.site)[1],c.circuit!.site,c.circuit!.mount,c.circuit!.sand,!!c.circuit!.floodlights,!!c.circuit!.hour,c.conditions)
 export const rivals=()=>{
  // The class of the day has a field of its own, drawn from its date.
  const day=todayField();if(day)return field(day.day.course,app.horse,day.day.n,day.day.off,day.level)
  if(isFirstClass(app.course))return starters(strength())
- return app.grandPrix&&!twoRounds(app.course)?field(app.grandPrix.course,app.horse,season(),app.course,strength()):field(app.course,app.horse,season(),twoRounds(app.course)?jumpOffCourse(app.course):undefined,strength())
+ // The first night in Paris, both rounds: riders of a national class for whoever has not chosen.
+ if(isFirstNight(app.course))return others(chosen()?strength():50)
+ return app.grandPrix&&!twoRounds(app.course)?field(app.grandPrix.course,app.horse,season(),app.course,strength()):field(app.course,app.horse,season(),twoRounds(app.course)?jumpOffOf(app.course):undefined,strength())
 }
 export function classResult(r:{status:number,score:number,time:number}):Outcome{
  const p=entrant(),done=r.status===1
