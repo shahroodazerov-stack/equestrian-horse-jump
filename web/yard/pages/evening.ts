@@ -18,6 +18,7 @@ import {gaps} from '../../app/loop'
 import {canDraw,discardDraw} from '../../app/preview'
 import {onScreen,screenOf} from '../../app/screens'
 import {app,canvas} from '../../app/state'
+import {dayAt} from './today'
 import {days} from '../../contest'
 import {land,take} from '../../focus'
 import {firstView} from '../../present'
@@ -154,7 +155,7 @@ onScreen('yard-evening',{open,frame(t,dt){
  if(showing){
   // Whoever reaches for a leg does not have to wait for the greeting.
   if(hands?.hand.down)play.begin()
-  play.step(dt,hands?.hand??none,innerWidth,innerHeight,app.cfg.reduced);runs();hear?.bed('wind',.35);hear?.bed('chew',play.chews?.5:0)
+  play.step(dt,hands?.hand??none,innerWidth,innerHeight,app.cfg.reduced);runs();hear?.air('show',dayAt(starts/60,true),.35);hear?.bed('chew',play.chews?.5:0)
  }else if(!app.pendingDraw){play.step(1e-3,none,innerWidth,innerHeight,app.cfg.reduced);play.draw(innerWidth,innerHeight,true);app.pendingDraw=firstView(app.view.r);return}
  if(!showing){if(!canDraw())return;discardDraw();showing=true;canvas.classList.remove('away');app.lastView=0}
  if(t-app.lastView<(software?40:gaps[app.cfg.fps]-1.5)||!canDraw())return

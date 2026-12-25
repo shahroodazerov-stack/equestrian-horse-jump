@@ -27,7 +27,7 @@ assert(!low.getObjectByName('Short hair'))
 {const o=low.getObjectByName('Tail strands') as T.Mesh,g=o.geometry as T.InstancedBufferGeometry,locks=low.getObjectByName('Tail') as T.Mesh,camera=new T.PerspectiveCamera(50,16/9,.1,100);camera.position.set(-9,2.4,0);camera.updateMatrixWorld()
  for(const q of [o,locks])q.onBeforeRender(undefined as unknown as T.WebGLRenderer,new T.Scene(),camera,q.geometry,q.material as T.Material,undefined as unknown as T.Group)
  let eyes=0;low.traverse(q=>{if(q instanceof T.Mesh&&q.geometry instanceof T.SphereGeometry)eyes+=q.geometry.index!.count/3})
- const all=(g.instanceCount*g.drawRange.count+locks.geometry.drawRange.count)/3+eyes;console.log(`tail and eyes on low ${all} triangles`);assert(g.instanceCount>200&&all<7600)}
+ const all=(g.instanceCount*g.drawRange.count+locks.geometry.drawRange.count)/3+eyes;console.log(`tail and eyes on low ${all} triangles`);assert(g.instanceCount>200&&all<10100)}  // 2,500 more than before slice 19: single hairs at the ends in place of cords cut off hard
 const {horse}=pair(await mare(false),0,0,false,schooling) as unknown as {horse:T.SkinnedMesh},rich=whole(horse)
 const fur=rich.getObjectByName('Short hair') as T.SkinnedMesh,g=fur.geometry as T.InstancedBufferGeometry
 assert(g.instanceCount*g.index!.count/3<=120000)

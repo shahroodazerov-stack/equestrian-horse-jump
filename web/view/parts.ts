@@ -4,7 +4,10 @@
 // takes all parts at once. The order of the work is the same, and so is the picture.
 import {withDetail} from '../mesh'
 export type Parts<T>=Generator<undefined,T,undefined>
-export function whole<T>(work:Parts<T>):T{for(;;){const q=work.next();if(q.done)return q.value}}
+export function whole<T>(work:Parts<T>):T{const was=now;now=true;try{for(;;){const q=work.next();if(q.done)return q.value}}finally{now=was}}
+// Somebody needs the result at once: nobody may wait for the second core then (second.ts).
+let now=false
+export const pressed=()=>now
 // The same course, also when the page has written it down anew.
 export const alike=(a:unknown,b:unknown)=>a===b||!!a&&!!b&&JSON.stringify(a)===JSON.stringify(b)
 // The choice of shapes holds for the parts alone, never for what the page does in between.
@@ -27,5 +30,5 @@ export function bench(){
    next=work;begun=!!old
    left=function*():Parts<void>{if(old)yield* old;const now=next!;next=undefined;yield* now()}()
   },
-  step,finish(){while(left&&!busy)step()},drop(){left=next=undefined},get open(){return !!left}}
+  step,finish(){const was=now;now=true;try{while(left&&!busy)step()}finally{now=was}},drop(){left=next=undefined},get open(){return !!left}}
 }

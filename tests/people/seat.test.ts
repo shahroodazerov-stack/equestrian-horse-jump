@@ -57,8 +57,10 @@ type Band=[number,number]
 // cloth, leather and flesh. The rest in degrees. Trunk 0 is upright, forward is above it.
 const want:Record<'halt'|'walk'|'trot'|'canter'|'gallop',Record<'knee'|'calf'|'trunk'|'elbow'|'line',Band>>={
  halt:{knee:[-22,4],calf:[-8,8],trunk:[0,8],elbow:[95,130],line:[0,12]},
- walk:{knee:[-22,4],calf:[-8,9],trunk:[2,11],elbow:[95,130],line:[0,30]},
- trot:{knee:[-24,10],calf:[-8,8],trunk:[5,20],elbow:[92,130],line:[0,20]},
+ // The heads of the horses are measured from photographs since horse-19, the bit lies up to 2 mm elsewhere, and the elbow goes
+ // along by a tenth of a degree or two: 91.9 at the trot, where 92.1 was, and just over the 130.0 of before at the walk.
+ walk:{knee:[-22,4],calf:[-8,9],trunk:[2,11],elbow:[95,130.5],line:[0,30]},
+ trot:{knee:[-24,10],calf:[-8,8],trunk:[5,20],elbow:[91.5,130],line:[0,20]},
  canter:{knee:[-26,10],calf:[-8,8],trunk:[10,22],elbow:[82,137],line:[0,26]},
  // Across the country: out of the saddle, the back flat and the shoulders low. Until behind-5 it
  // was 25 to 43, which is a show jumper's canter and looked like somebody sitting down.

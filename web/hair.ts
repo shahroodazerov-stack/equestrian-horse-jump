@@ -9,8 +9,9 @@ import {coat} from '../content/coats'
 import type {Horse} from '../content/wardrobe'
 import {filmOf,patchwork,patchesOf} from './hide'
 import {fur} from './horse/coat-fur'
-import {bodyOf,plainBody} from './horse/build'
+import {bodyOf} from './horse/build'
 import {withFace} from './horse/face-skin'
+import {grown} from './horse/whiskers'
 import {marksFor} from './horse/marks'
 import {maneStrands} from './horse/mane-strands'
 import type {Stride} from './horse/hair-swing'
@@ -54,6 +55,7 @@ export function loadHair(){
    scene.traverse(o=>{
     if(!(o instanceof T.Mesh))return
     const {part,base}=o.geometry.userData as {part:Part,base:number}
+    if(part==='whiskers')grown(o.geometry)
     parts.set(part,{geometry:o.geometry,base:/^(plaits|thread|wisps)$/.test(part)?spared(o.geometry,base):base})
    })
    if(file==='plaits')uneven((['plaits','thread','wisps'] as const).flatMap(k=>parts.get(k)?.geometry??[]))
@@ -318,22 +320,23 @@ export function strandDepth(strand:Strand){
 // Single hairs: feelers, and what escapes from a plait. From the rail each is
 // far finer than a pixel. It is drawn a pixel wide, covers only its true
 // share of it and goes before that share is too small to see.
-// kept: how much of their length is left by the scissors.
-export function single(color:T.ColorRepresentation,kept=1){
+// kept: how much of their length is left by the scissors, which take some of them off altogether. glint: how much of the light it
+// throws back; one that shines is drawn to its very end, or a feeler three steps away was a stubble.
+export function single(color:T.ColorRepresentation,kept=1,glint=.5){
  const m=new T.MeshStandardMaterial({color,roughness:.5});m.alphaToCoverage=true
  m.onBeforeCompile=shader=>{
   shader.vertexShader='attribute vec4 color;varying vec2 share;\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
    {
     // Half a pixel at this distance against half the width of the hair.
     float half_=-(modelViewMatrix*vec4(transformed,1.)).z/(projectionMatrix[1][1]*900.),own_=.0006*color.a;
-    transformed+=normal*max(0.,half_*.8-own_);share=vec2(min(1.,own_/(half_*.8))*smoothstep(.0016,.0006,half_),color.g);
+    transformed+=normal*max(0.,half_*.8-own_);share=vec2(min(1.,${glint>.5?'step(1e-6,own_)*max(.36,own_/(half_*.8))':'own_/(half_*.8)'})*smoothstep(.0016,.0006,half_)${kept<1?`*step(color.r,${(.35+kept*.65).toFixed(3)})`:''},color.g);
    }`)
   // Too fine to be seen is decided for each point of the picture. Decided for each corner, a lash
   // whose tip had gone and whose root had not was drawn from the eye to the middle of the picture.
   // A hair is no mirror at a flat angle: with the sun beside it, it stood there as a white dot.
-  shader.fragmentShader='varying vec2 share;\n'+shader.fragmentShader.replace('#include <map_fragment>','if(share.x<.04)discard;'+(kept<1?`if(share.y>${kept.toFixed(3)})discard;`:'')+'diffuseColor.a=share.x*(1.-.55*share.y);diffuseColor.rgb*=1.+.7*share.y;').replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n material.specularColor*=.5;material.specularF90*=.12;')
+  shader.fragmentShader='varying vec2 share;\n'+shader.fragmentShader.replace('#include <map_fragment>','if(share.x<.04)discard;'+(kept<1?`if(share.y>${kept.toFixed(3)})discard;`:'')+'diffuseColor.a=share.x*(1.-.55*share.y);diffuseColor.rgb*=1.+.7*share.y;').replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>\n material.specularColor*=${glint.toFixed(2)};material.specularF90*=${(.24*glint).toFixed(2)};`)
  }
- m.customProgramCacheKey=()=>'single-hair-3'+(kept<1?kept.toFixed(3):'')
+ m.customProgramCacheKey=()=>'single-hair-5-'+glint+(kept<1?kept.toFixed(3):'')
  return m
 }
 // From five metres on (three through the wide lens he is ridden with) nothing of such a hair is left, and still every bundle of them was
@@ -368,7 +371,7 @@ export function crest(root:T.Object3D,horse:T.SkinnedMesh,look:Horse,plaited:boo
   return m
  }
  // Who plaits for a show takes the scissors to the feelers as well. At home they are as long as they grow.
- const own=marksFor(bodyOf(horse.skeleton)),fine=add('whiskers',single(pale?0xa89f95:0x3d3029,plaited?Math.min(.5,own.feelers):own.feelers));if(fine){fine.castShadow=false;unsent(fine,[1.42,1.72,0],.5,horse.skeleton.getBoneByName('Poll'));const film=low?undefined:filmOf(horse.material as T.Material);if(film)withFace(fine.material as T.Material,film,horse.skeleton.bones.findIndex(b=>b.name==='Jaw'),!plainBody(bodyOf(horse.skeleton)))}
+ const own=marksFor(bodyOf(horse.skeleton)),fine=add('whiskers',single(pale?0xc4bbae:dye.clone().lerp(new T.Color(0xc9ab8a),.10+.9*Math.min(.16,dye.r)),plaited?Math.min(.5,own.feelers):own.feelers,.9));if(fine){fine.castShadow=false;unsent(fine,[1.42,1.72,0],.5,horse.skeleton.getBoneByName('Poll'));const film=low?undefined:filmOf(horse.material as T.Material);if(film)withFace(fine.material as T.Material,film,horse.skeleton.bones.findIndex(b=>b.name==='Jaw'),true)}
  if(plaited){
   add('plaits',hairMaterial({root:dye.clone().multiplyScalar(1.15),tip:end.clone().lerp(dye,.6),solid:true,gloss:.7,pied}),!bonnet)
   // Half a millimetre thick, it has no shadow of its own that anybody could see.
@@ -376,6 +379,8 @@ export function crest(root:T.Object3D,horse:T.SkinnedMesh,look:Horse,plaited:boo
   const stray=add('wisps',single(dye.clone().lerp(end,.35)),!bonnet);if(stray){stray.castShadow=false;unsent(stray,[.85,1.88,0],.6,horse.skeleton.getBoneByName('Neck'))}
   return {mane,plaited,set:(_t:number,_speed:number,_sweep:number,_touch:number,_ride?:Stride)=>{}}
  }
+ // The hair that hangs over the forehead keeps the light from it (foretop in web/hide.ts).
+ if(!bonnet&&look.mane!=='hogged')filmOf(horse.material as T.Material)?.foretop.set(own.brow[0],own.brow[1]*(look.mane==='long'?1.2:1),1)
  // Where every detail is drawn, a loose mane hangs hair by hair. On a small machine the forelock does: as cards it was a row of spikes.
  let brow:ReturnType<typeof maneStrands>|undefined
  if((!low||few&&!bonnet&&look.mane!=='hogged')&&horse.geometry.attributes.skinIndex){
