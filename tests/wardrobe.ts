@@ -29,9 +29,9 @@ assert.deepEqual(checked({...fresh(),version:1}).best,{})
 assert.equal(hang(undefined),undefined);assert.deepEqual(lookOf(0).horse,stock.horses[0])
 
 // A save keeps what was changed and nothing that is broken.
-const mixed=checkedYard({horses:[{coat:'palomino',pad:'#123456',mane:'dreadlocks',legs:['sock','none','x','none'],name:'  Ze<b>us  ',rider:7}],riders:[{jacket:'red',team:'XXX',number:0,helmet:'gloss'},{number:77}]},nations)!
+const mixed=checkedYard({horses:[{coat:'palomino',pad:'#123456',mane:'dreadlocks',legs:['sock','none','x','none'],name:'  Ze<b>us  ',rider:7}],riders:[{jacket:'red',team:'XXX',number:0,helmet:'suede'},{number:77}]},nations)!
 assert.deepEqual(mixed.horses[0],{coat:'palomino',pad:'#123456',name:'Zebus'})
-assert.deepEqual(mixed.riders.slice(0,2),[{helmet:'gloss'},{number:77}])
+assert.deepEqual(mixed.riders.slice(0,2),[{helmet:'suede'},{number:77}])
 for(const junk of [null,5,'x',[],{horses:5},{horses:[null],riders:'a'}])assert.equal(checkedYard(junk,nations),undefined)
 const saved=checked({...fresh(),yard:mixed}),again=checked(JSON.parse(JSON.stringify(saved)))
 assert.deepEqual(again.yard,saved.yard);assert.deepEqual(saved.yard,mixed)

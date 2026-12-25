@@ -16,9 +16,10 @@ import {plant,stamp,takes,wants} from '../rivals'
 import type {Fact,Habitual,Memory,Result,Round} from './facts'
 import * as N from './notice'
 import * as S from './showday'
-import {courseOf,waited} from '../contest'
+import {classes,courseOf,standings,waited} from '../contest'
 import * as T from './training'
 import * as U from './sudden'
+import * as Q from './fork'
 import type {Much} from '../../content/season-weekend'
 import {moved,yours} from './ratings'
 import {treat} from './setback'
@@ -83,6 +84,10 @@ export function desk(c:K.Career,m:Memory,o:Options={}){
   // What nobody saw coming: on arrival, before a round, when the show is over.
   sudden(when:U.When){return U.sudden(c,m,when)},
   decide(id:string,i:number){const out=U.decide(c,m,id,i);return {...(out.text?{text:out.text}:{}),facts:note(out.facts)}},
+  // The question of a Sunday evening, its answer, and what somebody says about it at the next show.
+  fork(){return Q.fork(c,m)},
+  answered(i:number){let text='';const {facts}=act(()=>{text=Q.answered(c,m,i)??''});return {text,facts}},
+  echo(){return Q.echo(c)},
   enter(h:number){return K.enter(c,h)},
   // What somebody without money can do. The list is K.ways, the words are in
   // content/season-ledger.ts.
@@ -100,6 +105,7 @@ export function desk(c:K.Career,m:Memory,o:Options={}){
    const habit=raw?.felt?turns(own.hand!,k=>m.facts.filter((f):f is Habitual=>f.k==='habit'&&f.h===horse&&f.what===k).at(-1)).map((q):Fact=>({k:'habit',at:where.at,h:horse,...q})):[]
    const facts=note([round,...habit]);heard?.(round)
    if(verdict.again){facts.push(...note(N.changes(was,N.still(c))));return {verdict,round,facts}}
+   {const cs=classes(show),i=cs.findIndex(k=>k.name===t.cls.name&&k.day===t.cls.day),d=c.state!.visit?.done[i];if(d)Q.settle(c,standings(cs[i],d.rows))}
    const out=N.resultFact({at:where.at,place:show.place,level:show.level,cls:t.cls},{...verdict,horse},m.ids)
    // The first class shows the ring: which fence most had down. The big one has
    // an order of start that you rode for.

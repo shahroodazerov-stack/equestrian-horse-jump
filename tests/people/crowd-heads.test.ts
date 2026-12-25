@@ -33,6 +33,18 @@ for(const p of people.slice(0,40)){let shut=0,times=0,was=false;for(const t of t
 // An eye rests between two jumps. One that swims is that of a doll.
 {let still=0,moves=0;for(const p of people.slice(0,40)){let last=look(0,p);for(const t of ticks.slice(1)){const q=look(t,p);if(Math.abs(q.yaw-last.yaw)<1e-9)still++;else moves++;last=q}}assert(moves>0&&still>20*moves)}
 
+// The game draws the hair on the skin. What the picture has beneath it is skin, or brown hair would show through under white.
+if(process.env.PYTHON!=='0')try{
+ const worst=JSON.parse(execFileSync('python3',['-c',`import numpy as np,json
+from PIL import Image
+a=np.asarray(Image.open('public/crowd/heads.webp').convert('RGBA'))[...,:3]/255.;d=np.asarray(Image.open('public/crowd/heads-slope.webp'))[...,3]/255.;g=(np.arange(256)+.5)/256-.5;x,y=np.meshgrid(g,g);r=np.hypot(x,y);out=[]
+for i in range(${pack.people.size}):
+ q=np.s_[i//4*256:i//4*256+256,i%4*256:i%4*256+256];c=(a[q]**2.2).mean(2);under=(d[q]>.9)&(r<.44)&(y<-.05)&(abs(x)>.15);nose=(abs(x)<.03)&(abs(y+.06)<.03)
+ if under.sum()>150:out.append(float(np.median(c[under])/np.median(c[nose])))
+print(json.dumps([len(out),min(out),max(out)]))`],{encoding:'utf8',stdio:['ignore','pipe','ignore']})) as [number,number,number]
+ assert(worst[0]>60,'Only '+worst[0]+' heads have hair');assert(worst[1]>.45&&worst[2]<1.6,'Under the hair the skin is '+worst.slice(1)+' times as bright as the nose')
+}catch(e){if((e as {code?:string}).code!=='ENOENT'&&(e as {status?:number}).status===undefined)throw e}
+
 // What the builder writes is where the game reads: a few ways there and back.
 if(process.env.PYTHON!=='0')try{
  const said=execFileSync('python3',['-c',`import sys;sys.path.insert(0,'tools/assets/people')

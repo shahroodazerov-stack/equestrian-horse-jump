@@ -26,6 +26,7 @@ import {saddlery} from './tack'
 import {breakover,bearingToe,heelRoll} from './hoof'
 import {quarters} from './pelvis'
 import {levelled,liftOf} from './horse/stride-behind'
+import {bounceOf} from './horse/ring-form'
 import {spot} from './horse/schooled'
 import {begun,contactOf,gaitsOf,ownWave,trunkWave} from './horse/gait-trunk'
 import {underBody,underHoof} from './horse/field-form'
@@ -157,7 +158,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  function pose(s:Float32Array,clock=s[0]/120,salute=0,touchdown=Infinity,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0},revision=currentRevision,shoes?:Shoes){
   way.follow?.(s,revision,clock)
   s=slowed(s,revision)
-  const t=clock,phase=(s[7]+(s[19]>=0&&!xc&&revision>=strides?coasts(s[10],s[19]*s[43]):0))*2*pi,mood=way.mood,breath=breathing(t,s[7],s[4],mood.heave),air=s[19]>=0,k=s[35],speed=s[4],g=s[6],active=Math.max(clip(speed*.57),spot(s,revision)),col=steady(s,13)
+  const t=clock,phase=(s[7]+(s[19]>=0&&!xc&&revision>=strides?coasts(s[10],s[19]*s[43]):0))*2*pi,mood=way.mood,breath=breathing(t,s[7],s[4],mood.heave,revision<26?.98:.80),air=s[19]>=0,k=s[35],speed=s[4],g=s[6],active=Math.max(clip(speed*.57),spot(s,revision)),col=steady(s,13)
   const landing=air?Infinity:touchdown
   coatState.set(breath,clip(s[12]*2+.12*active),speed);dirt(s,way);sweated(s,field,film.sweat);gaze.see(s,t,way)
   root.position.set(s[1],s[33],-s[2]);root.rotation.y=pi/2-s[3]
@@ -460,7 +461,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const cycle=ease(cantering)*(dress?0:1)
   const carriage=cycle*(air?ease(clip(1-arc/.232))*back(.42):ease(clip(resume/.42)))
   const beat=canters*wave.beat,rocking=canters*.044*sin(phase-1.2)+wave.pitch
-  const baseNod=(1-active)*(.036*sin(t*1.7)+.022*breath)
+  const baseNod=(1-active)*(.036*sin(t*1.7)+.022*breath*(revision<26?1:1+1.4*mood.heave))
   const offset=carriageOffset(dress?0:mount,phase,active,stride.walk,stride.canter*(1-.41*gallop),bend,arc,resume,stride.trot)
   // Between two fences the neck of a show jumper stands at 32 to 48 degrees, out of photographs, and not at 25.
   const up_=dress||revision<25?0:.06*(1-gallop)*(xc?1:carries(ebbing,s[7],air,landing,fly*s[43]))
@@ -523,7 +524,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   form.sink-=aft.lift
   const pelvis=quarters(s,loadBlend,push,rounding,bend,stride.canter,aft,form,revision)
   // However much comes together, a canter is no levade (stride-behind.ts).
-  if(!air&&(!xc||revision>=26)||air&&revision>=26&&fly*s[43]<.15){const up=levelled(V(-.540,1.621,0).applyMatrix4(pelvis.local).applyMatrix4(base).y+.540*Math.sin(grade)-lift,s,air?stood:landing,revision,air?fly*s[43]:-1);pelvis.local.elements[13]+=up;pelvis.dock.y+=up}
+  if(!air&&(!xc||revision>=26)||air&&revision>=26&&fly*s[43]<.15){const up=levelled(V(-.540,1.621,0).applyMatrix4(pelvis.local).applyMatrix4(base).y+.540*Math.sin(grade)-lift,s,air?stood:landing,revision,air?fly*s[43]:-1,field&&!xc&&!dress?bounceOf(s,revision):1);pelvis.local.elements[13]+=up;pelvis.dock.y+=up}
   const hind=base.clone().multiply(pelvis.local)
   const inverseSpine=spine.clone().invert()
   move(body,spine);move(head,headM)
@@ -595,6 +596,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    // And one that cannot stand still picks up a foot and scrapes (restless.ts).
    const picks=mood.picks[i]*(1-active),scrapes=mood.reaches[i]*(1-active)
    if(picks||scrapes){flex+=(fore?1.15:.80)*picks;toe.y+=(fore?.17:.10)*picks+.075*sin(Math.min(1,flex))*clip(picks*6);toe.x+=scrapes}
+   // After a halt with his feet all over the place he steps them together, one after the other (feet-square.ts).
+   if(way.square){const {ahead,aside,up}=way.square,lifts=up[i];toe.x+=ahead[i];toe.z+=aside[i];if(lifts){flex+=(fore?.75:.55)*lifts;toe.y+=(fore?.085:.065)*lifts+.075*sin(Math.min(1,flex))*clip(lifts*6)}}
    // The toe stays where it is judged. With less curl the fetlock comes up over it, and
    // the forearm with it, to the horizontal.
    if(air&&fore)flex*=1-form.lift*(side*s[8]>0?1:.8)
@@ -671,7 +674,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    limbsNow.push(chain);shoulders.push(shoulder)
    move(feet[i],sole)
   }
-  flesh(spine,hind,neckM,headM,limbsNow,shoulders,{breath:breath*(1+.55*mood.heave)-.9*mood.puff-1.9*mood.twitch,jaw:.02+.05*lipMotion+.13*mood.jaw,flare,blink:clip(focus.close+mood.lid,-.25),ears,
+  flesh(spine,hind,neckM,headM,limbsNow,shoulders,{breath:breath*(1+(revision<26?.55:1.9)*mood.heave)-.9*mood.puff-1.9*mood.twitch,jaw:.02+.05*lipMotion+.13*mood.jaw,flare,blink:clip(focus.close+mood.lid,-.25),ears,
    work:[0,2].map(i=>active*pushing(s[48+4*i],s[49+4*i],speed))},chest,form.arch,mood.crest)
   // How hard each muscle works and what shakes with the blows (muscles.ts), for the coat.
   exert(work,{phase:s[7],rate:s[10],speed,lead:changeOf(s,revision).led??s[8],gaits:stride,changed:way.changed??Infinity,on:active*astride,since:air?fly*s[43]:s[43]+landing,until:air?(1-fly)*s[43]:-landing,
@@ -690,6 +693,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   fork?.set(chest,slides)
  }
  firstTime(root,pose)
+ // What lies on the coat, on the pad or on a wrist throws its shadow into the shadow of that. Across the country every call counts.
+ if(xc)root.traverse(o=>{if(/^(Tack (rope|knit|fleece)|Rein billet|Stopwatch)$/.test(o.name))o.castShadow=false})
  return {root,pose,way,work,rider,back,face,horse,coatState,head,feet,limbs,torso,saddle,bones,reins,spare,fork,tail,mane,film,person}
 }
 function ease(x:number){return x*x*(3-2*x)}

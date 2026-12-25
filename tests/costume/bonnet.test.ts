@@ -14,7 +14,9 @@ for(const [name,list] of [['full',g.index!.array],['lite',lite?.array??[]]] as c
  // Two edges along the middle of the forehead lie exactly on two shorter ones, which counts as open and is not.
  assert.ok(sum<.06,`${name}: ${sum} m of slits in the bonnet`)
 }
-const hidden=covered(horse.geometry,g),index=horse.geometry.index!;let left=0
+// Every horse has a head of his own now, the first one too, and the yarn went along: both are compared where they lay on the sculpt.
+const flat=g.attributes.rest?g.clone().setAttribute('position',g.attributes.rest):g
+const hidden=covered(horse.geometry,flat),index=horse.geometry.index!;let left=0
 for(let i=0;i<index.count;i+=3)if(hidden[index.getX(i)]&&hidden[index.getX(i+1)]&&hidden[index.getX(i+2)])left++
 assert.equal(left,0,'skin under the bonnet is drawn')
 const under=hidden.reduce((s,v)=>s+v,0);console.log('skin points under the yarn',under);assert.ok(under>300)

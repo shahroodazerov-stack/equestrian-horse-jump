@@ -9,12 +9,13 @@ import {movers} from './people/crowd-motion'
 import {sleeve,type Sleeve} from './people/suit'
 import * as T from 'three'
 import {economy,thrifty} from './lite'
+import {together} from './view/bundle'
 import {airSteps,airScale,type Airlight} from './airlight'
 import type {Mood} from './light/moods'
 import {mistShader,type LowMist} from './light/low-mist'
 import type {Fall} from './light/rain'
 import {presets,type Passes} from './view/presets'
-import {faceIn,nobody,places} from './faces/meter'
+import {faceIn,nobody,places,roof} from './faces/meter'
 
 export type Shot={
  focus:number          // distance to the subject in metres
@@ -329,10 +330,12 @@ export function motion(){
  const field=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,minFilter:T.NearestFilter,magFilter:T.NearestFilter,colorSpace:T.LinearSRGBColorSpace}),scene=new T.Scene()
  scene.matrixWorldAutoUpdate=false
  const clipNow={value:new T.Matrix4()},clipThen={value:new T.Matrix4()}
+ // What bends with the same bones, or is stiff, is one call (view/bundle.ts). `now` and `was` are where each stiff piece stands.
+ type Bundle={owns:T.Mesh[],twin:T.Mesh,shape:ReturnType<typeof together>,anchor:T.Matrix4,bones?:T.DataTexture,now:T.Matrix4[],was:T.Matrix4[]}
  type Part={own:T.Mesh,twin:T.Mesh,anchor:T.Matrix4,bones?:T.DataTexture,last?:T.BufferAttribute}
- let parts:Part[]=[],of:T.Object3D|undefined,and:T.Object3D|undefined
- const material=(anchorThen:T.Matrix4,boneThen?:T.DataTexture,laid=false,strap=false,suit?:Sleeve)=>new T.ShaderMaterial({side:T.DoubleSide,defines:{...(suit?{SUIT:''}:{}),...(laid?{LAID:''}:{}),...(strap?{STRAP:''}:{})},
-  uniforms:{clipNow,clipThen,anchorThen:{value:anchorThen},boneThen:{value:boneThen??null},...suit},
+ let parts:Part[]=[],bundles:Bundle[]=[],of:T.Object3D|undefined,and:T.Object3D|undefined
+ const material=(anchorThen:T.Matrix4,boneThen?:T.DataTexture,laid=false,strap=false,suit?:Sleeve,stiff?:{now:T.Matrix4[],was:T.Matrix4[]})=>new T.ShaderMaterial({side:T.DoubleSide,defines:{...(suit?{SUIT:''}:{}),...(laid?{LAID:''}:{}),...(strap?{STRAP:''}:{}),...(stiff?{PIECES:stiff.now.length}:{})},
+  uniforms:{clipNow,clipThen,anchorThen:{value:anchorThen},boneThen:{value:boneThen??null},...suit,...(stiff?{pieceNow:{value:stiff.now},pieceThen:{value:stiff.was}}:{})},
   vertexShader:`
    #include <common>
    #include <skinning_pars_vertex>
@@ -343,6 +346,9 @@ export function motion(){
    #endif
    #ifdef STRAP
    attribute vec3 core;
+   #endif
+   #ifdef PIECES
+   attribute float piece;uniform mat4 pieceNow[PIECES],pieceThen[PIECES];
    #endif
    #ifdef SUIT
    attribute vec4 color,_rest;varying vec4 trim;flat varying int kind_;
@@ -370,6 +376,8 @@ export function motion(){
       more.xyz=(position-core)*1.6;
      #endif
      world=modelMatrix*(p+more);past=anchorThen*(vec4(before,1.)+more);
+    #elif defined(PIECES)
+     int n_=int(piece+.5);world=pieceNow[n_]*p;past=pieceThen[n_]*p;
     #else
      world=modelMatrix*p;past=anchorThen*p;
     #endif
@@ -394,37 +402,48 @@ export function motion(){
    // Its points belong to the strap. Only the last ones are ours.
    if(p.last){p.twin.geometry.deleteAttribute('position');p.twin.geometry.deleteAttribute('core');p.twin.geometry.setIndex(null);p.twin.geometry.dispose()}
   }
-  parts=[];of=and=undefined
+  for(const b of bundles){(b.twin.material as T.Material).dispose();b.bones?.dispose();b.shape.geometry.dispose();scene.remove(b.twin)}
+  parts=[];bundles=[];of=and=undefined
  }
  // `second` is a pair that goes beside this one. Without a movement of its own it smears.
  const follow=(root:T.Object3D,second?:T.Object3D)=>{
   if(of===root&&and===second)return false
   release();of=root;and=second
-  for(const r of [root,second])r?.traverse(o=>{
-   if(!(o instanceof T.Mesh)||o instanceof T.InstancedMesh||carried.test(o.name)||[o.material].flat()[0].transparent&&!o.userData.through)return
-   const anchor=new T.Matrix4()
-   if(!(o instanceof T.SkinnedMesh)){
-    const points=o.geometry.attributes.position as T.BufferAttribute,laid=points.version>0||points.usage!==T.StaticDrawUsage
-    let last:T.BufferAttribute|undefined,shape=o.geometry
-    if(laid){
-     last=new T.BufferAttribute(points.array.slice(),3).setUsage(T.DynamicDrawUsage)
-     shape=new T.BufferGeometry().setAttribute('position',points).setAttribute('before',last).setIndex(o.geometry.index)
-     shape.drawRange=o.geometry.drawRange // the same one, so that it follows when a tail draws fewer of its hairs
-     if(o.geometry.attributes.core)shape.setAttribute('core',o.geometry.attributes.core)
-    }
-    const twin=new T.Mesh(shape,material(anchor,undefined,laid,laid&&!!o.geometry.attributes.core))
-    twin.frustumCulled=twin.matrixAutoUpdate=twin.matrixWorldAutoUpdate=false
-    scene.add(twin);parts.push({own:o,twin,anchor,last});return
-   }
+  const quiet=(twin:T.Mesh)=>{twin.frustumCulled=twin.matrixAutoUpdate=twin.matrixWorldAutoUpdate=false;scene.add(twin)}
+  const bent=(o:T.SkinnedMesh,shape:T.BufferGeometry,anchor:T.Matrix4,suit?:Sleeve)=>{
    const source=o.skeleton,size=Math.max(4,Math.ceil(Math.sqrt(source.bones.length*4)/4)*4)
    const bones=new T.DataTexture(new Float32Array(size*size*4),size,size,T.RGBAFormat,T.FloatType)
-   const twin=new T.SkinnedMesh(o.userData.whole??o.geometry,material(anchor,bones,false,false,o.userData.sleeve))
+   const twin=new T.SkinnedMesh(shape,material(anchor,bones,false,false,suit))
    // three only sorts by it, and would bend every corner by its bones for that in the first picture of the ride.
-   if(!twin.geometry.boundingSphere)twin.geometry.computeBoundingSphere();twin.boundingSphere=twin.geometry.boundingSphere!.clone()
-   twin.skeleton=source;twin.bindMatrix.copy(o.bindMatrix);twin.bindMode=T.DetachedBindMode
-   twin.frustumCulled=twin.matrixAutoUpdate=twin.matrixWorldAutoUpdate=false
-   scene.add(twin);parts.push({own:o,twin,anchor,bones})
-  })
+   if(!shape.boundingSphere)shape.computeBoundingSphere();twin.boundingSphere=shape.boundingSphere!.clone()
+   twin.skeleton=source;twin.bindMatrix.copy(o.bindMatrix);twin.bindMode=T.DetachedBindMode;quiet(twin)
+   return {twin,bones}
+  }
+  for(const r of [root,second]){
+   const stiff:T.Mesh[]=[],bending:T.SkinnedMesh[][]=[]
+   r?.traverse(o=>{
+    if(!(o instanceof T.Mesh)||o instanceof T.InstancedMesh||carried.test(o.name)||[o.material].flat()[0].transparent&&!o.userData.through)return
+    const anchor=new T.Matrix4()
+    if(!(o instanceof T.SkinnedMesh)){
+     const points=o.geometry.attributes.position as T.BufferAttribute
+     if(!(points.version>0||points.usage!==T.StaticDrawUsage)){stiff.push(o);return}
+     const core=o.geometry.attributes.core,last=new T.BufferAttribute(points.array.slice(),3).setUsage(T.DynamicDrawUsage)
+     const shape=new T.BufferGeometry().setAttribute('position',points).setAttribute('before',last).setIndex(o.geometry.index)
+     shape.drawRange=o.geometry.drawRange // the same one, so that it follows when a tail draws fewer of its hairs
+     if(core)shape.setAttribute('core',core)
+     const twin=new T.Mesh(shape,material(anchor,undefined,true,!!core));quiet(twin);parts.push({own:o,twin,anchor,last});return
+    }
+    // The coat needs its own colours, to leave out what the saddle hides. Everything else that is bound where it
+    // stands goes with its bones alone, whatever it hangs on, and joins the others on the same bones.
+    if(o.userData.sleeve||o.userData.whole||o.bindMode!==T.AttachedBindMode){parts.push({own:o,anchor,...bent(o,o.userData.whole??o.geometry,anchor,o.userData.sleeve)});return}
+    const mates=bending.find(l=>l[0].skeleton===o.skeleton&&l[0].bindMatrix.equals(o.bindMatrix));if(mates)mates.push(o);else bending.push([o])
+   })
+   for(const owns of bending){const shape=together(owns,true),anchor=new T.Matrix4();bundles.push({owns,shape,anchor,now:[],was:[],...bent(owns[0],shape.geometry,anchor)})}
+   if(stiff.length){
+    const now=stiff.map(()=>new T.Matrix4()),was=stiff.map(()=>new T.Matrix4()),shape=together(stiff,false),anchor=new T.Matrix4()
+    const twin=new T.Mesh(shape.geometry,material(anchor,undefined,false,false,undefined,{now,was}));quiet(twin);bundles.push({owns:stiff,twin,shape,anchor,now,was})
+   }
+  }
   thrifty(scene)
   return true
  }
@@ -437,6 +456,12 @@ export function motion(){
   },
   // The pose as it was just drawn becomes the past of the next frame.
   remember(){
+   for(const b of bundles){
+    if(!b.bones){b.owns.forEach((o,k)=>b.was[k].copy(o.matrixWorld));continue}
+    const o=b.owns[0] as T.SkinnedMesh
+    b.anchor.multiplyMatrices(o.matrixWorld,o.bindMatrixInverse)
+    ;(b.bones.image.data as Float32Array).set(o.skeleton.boneMatrices!.subarray(0,o.skeleton.bones.length*16));b.bones.needsUpdate=true
+   }
    for(const p of parts){
     if(!p.bones){p.anchor.copy(p.own.matrixWorld);if(p.last){p.last.array.set(p.own.geometry.attributes.position.array);p.last.needsUpdate=true};continue}
     const o=p.own as T.SkinnedMesh
@@ -447,8 +472,14 @@ export function motion(){
   draw(renderer:T.WebGLRenderer,eye:T.Camera,now:T.Matrix4,then:T.Matrix4){
    clipNow.value.copy(now);clipThen.value.copy(then)
    for(const m of movers){m.clipNow.value.copy(now);m.clipThen.value.copy(then);if(m.mesh.parent!==scene)scene.add(m.mesh)}
+   const seen=(own:T.Mesh)=>own.visible&&shown(own)&&[own.material].flat()[0].colorWrite
+   for(const {owns,twin,shape,bones,now} of bundles){
+    twin.visible=shape.show(k=>seen(owns[k]))
+    if(bones){twin.matrixWorld.copy(owns[0].matrixWorld);(twin as T.SkinnedMesh).bindMatrixInverse.copy((owns[0] as T.SkinnedMesh).bindMatrixInverse)}
+    else owns.forEach((o,k)=>now[k].copy(o.matrixWorld))
+   }
    for(const {own,twin} of parts){
-    twin.visible=own.visible&&shown(own)&&[own.material].flat()[0].colorWrite;twin.matrixWorld.copy(own.matrixWorld)
+    twin.visible=seen(own);twin.matrixWorld.copy(own.matrixWorld)
     if(own instanceof T.SkinnedMesh)(twin as T.SkinnedMesh).bindMatrixInverse.copy((own as T.SkinnedMesh).bindMatrixInverse)
    }
    const alpha=renderer.getClearAlpha(),automatic=renderer.shadowMap.autoUpdate
@@ -676,10 +707,14 @@ const irisShader=`
    }
    ask=KEY/exp(sum/all);ask=clamp(pow(ask,ask>1.?.72:.5),.85,2.4);
    // Somebody's face fills the picture. It gets at least the light of face.y, see web/faces/meter.ts.
+   // Not at any price: four times the light made the lawn behind a dark face white.
    if(face.x>0.){
-    float lit=0.,of=0.;
-    for(int i=0;i<SPOTS;i++){float l=dot(textureLod(near,spots[i].xy,0.).rgb,vec3(.2126,.7152,.0722))*exposure;lit+=spots[i].z*log(clamp(l,.002,4.));of+=spots[i].z;}
-    ask=min(ask*mix(1.,clamp(pow(face.y/(ask*exp(lit/max(of,.001))),.85),1.,1.9),face.x),WHOLE>2.?2.5:4.);
+    float lit=0.,of=0.,top=0.;
+    for(int i=0;i<SPOTS;i++){float l=dot(textureLod(near,spots[i].xy,0.).rgb,vec3(.2126,.7152,.0722))*exposure;lit+=spots[i].z*log(clamp(l,.002,4.));of+=spots[i].z;top=max(top,l*smoothstep(.25,.6,spots[i].z));}
+    ask=min(ask*mix(1.,clamp(pow(face.y/(ask*exp(lit/max(of,.001))),.88),1.,2.5),face.x),2.5);
+    // Nor may the sun wash it out: in photographs of a ride a fair cheek in the sun stands at 120 to 175 of 255. Ours stood at
+    // 195 and looked powdered. The operator closes by up to two thirds of a stop, and the shade under the peak gets deep.
+    ask*=mix(1.,clamp(pow(face.y*ROOF/max(ask*top,.001),.85),.60,1.),face.x);
    }
   }
   float was=texelFetch(past,ivec2(0),0).r*WHOLE,go=ask>was?pace.x:pace.y;
@@ -863,7 +898,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
  const grade=make(gradeShader,{glow:{value:null},exposure:{value:1},aspect:{value:1},overlay:{value:0},meter:{value:null},contrast:{value:1},colour:{value:1},punch:{value:new T.Vector2()},fill:{value:0},leaf:{value:0},toe:{value:0},shade:{value:new T.Vector4()},balance:{value:new T.Vector3(1.045,1,.945)},glass:{value:new T.Vector4()}},{RICH:Number(rich),WHOLE:float?'1.':'2.55',KNEE:`vec2(${knee.join()})`})
  grade.vertexShader=openShader
  // Bytes are too coarse to creep towards a goal. There the iris answers at once.
- const iris=make(irisShader,{glow:{value:null},past:{value:null},exposure:{value:1},fixed_:{value:0},pace:{value:new T.Vector2(1,1)},near:{value:null},face:{value:new T.Vector2()},spots:{value:nobody().spots}},{KEY:'.43',WHOLE:float?'1.':'2.55',SPOTS:String(places)}),seen_=nobody()
+ const iris=make(irisShader,{glow:{value:null},past:{value:null},exposure:{value:1},fixed_:{value:0},pace:{value:new T.Vector2(1,1)},near:{value:null},face:{value:new T.Vector2()},spots:{value:nobody().spots}},{KEY:'.43',ROOF:String(roof),WHOLE:float?'1.':'2.55',SPOTS:String(places)}),seen_=nobody()
  const opening=[0,1].map(()=>own(surface(T.NearestFilter,gl.getExtension('EXT_color_buffer_float')?T.FloatType:type))),cut={lens:undefined as T.Camera|undefined,fov:0,eye:new T.Matrix4()}
  let turned=0
  const finish=make(finishShader,{overlay:{value:0},single:{value:1}},{SHARP:rich?'.15':'.09'})

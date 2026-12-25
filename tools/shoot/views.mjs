@@ -25,6 +25,7 @@ export function parse(v){
   // The hour at home: time of the day, 0 dry to 1 wet, week of the year.
   else if(q.startsWith('hour='))o.hour=list(q).map(Number)
   else if(q==='calm')o.calm=true
+  else if(q.startsWith('without='))o.without=q.slice(8).split(',')
   else if(q.startsWith('scene='))o.scene=q.slice(6).split(',')
   else if(q.startsWith('weather='))o.weather=list(q).map(Number)
   else if(q.startsWith('turn='))o.turn=list(q).map(Number)

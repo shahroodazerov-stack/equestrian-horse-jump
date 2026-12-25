@@ -82,7 +82,7 @@ export function aims(m:Memory,o:Now):Aims{
   const v=vows(m,'hanneke',m.dream).at(-1),end=v&&settled(m,v),best=(l:Result[])=>{const q=l.filter(q=>q.pos>0).sort((a,b)=>a.pos-b.pos)[0];if(q)facts.dream=[...facts.dream,q];return q?{best:q.pos}:{}};if(m.dream&&v)facts.dream=[end??v]
   switch(m.dream){
    case 'aachen':{if(v&&settled(m,v)){facts.dream=[firstHere(m,'aachen')];return {k:'aachendone',h}}return {k:'aachen',h,level:5,left:v?Math.max(0,seasonOf(v.until)-seasonOf(o.at)+(weekOf(o.at)<=27?1:0)):0}}
-   case 'own':{const mine=o.horses.filter(q=>!m.horses[q.h]?.owner).sort((a,b)=>(rounds(m,{h:a.h})[0]?.at??1e9)-(rounds(m,{h:b.h})[0]?.at??1e9))[0]?.h??h,born=horse(m,mine)?.born;if(v&&settled(m,v)){facts.dream=[settled(m,v)!];return {k:'owndone',h:mine}}return {k:'own',h:mine,tall:150,years:born===undefined?0:seasonOf(o.at)-born}}
+   case 'own':{const mine=o.horses.filter(q=>!m.horses[q.h]?.owner).sort((a,b)=>(rounds(m,{h:a.h})[0]?.at??1e9)-(rounds(m,{h:b.h})[0]?.at??1e9))[0]?.h??h,born=horse(m,mine)?.born;if(end){facts.dream=[end];const r=rounds(m,{from:end.at,to:end.at}).find(r=>r.tall>=150&&!r.stage&&done(r)&&!r.faults&&rounds(m,{h:r.h})[0].tall<=130);return {k:'owndone',h:r?.h??mine}}return {k:'own',h:mine,tall:150,years:born===undefined?0:seasonOf(o.at)-born}}
    case 'best':{const s=score(earnest(m,seasonOf(o.at)*52));if(s.you+s.they)facts.dream=earnest(m).slice(-2).map(q=>q.fact);return {k:v&&settled(m,v)?'bestdone':'best',you:s.you,they:s.they}}
    case 'win':return {k:'win',h,...(end?{done:1}:best(results(m,{place:'aachen'}).filter(q=>q.level===5&&q.cls==='grandprix')))}
    case 'medal':return {k:'medal',h,place:championship(o.at),...(end?{done:1}:best(results(m).filter(q=>q.cls==='championship')))}

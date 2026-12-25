@@ -11,6 +11,7 @@ import {groundMaterial,groundTiles,loadWildGround,noiseShader} from './wild-grou
 import {wildWater} from './wild-water'
 import {forest,loadTrees,plantRegion} from './forest'
 import {undergrowth,loadWilds} from './flora'
+import {loadCompany} from './nature/company'
 import {standing} from './nature/grass-tufts'
 import {aged,bays,company,dyeOf,generation,habitOf,opened} from './nature/stand'
 import {trunks} from './nature/trunks'
@@ -48,6 +49,7 @@ import {revetment} from './nature/revetment'
 import {beachHuts,claimHuts} from './nature/beach-huts'
 import {wayOf} from './nature/progress'
 import {dryFeet} from './nature/rooms-things'
+import {startBox} from './nature/start-box'
 import {clearOf,growRooms,hangs,inRoom,narrow,shaftsOf,sown} from './nature/rooms'
 import {roomsInParts} from './nature/rooms-build'
 import {loadBark} from './nature/roots'
@@ -68,7 +70,7 @@ export function loadLandscape(id:string){
  let going=under.get(id)
  if(!going){
   const b=biomes[id],names=[...new Set(Object.values(b.woods).flat())]
-  under.set(id,going=Promise.all([loadWildGround(),loadTrees(names),loadNear(names),loadWilds(),loadPlate(b.plate),b.horizon?loadHorizon(b.horizon):undefined,loadWalls(),loadHouses(),loadProps(),loadAnimals(),loadCarved(id),id==='bluegrass'||id==='alps'?loadMares():undefined,ranged(id)?loadPeaks(id):undefined,loadBark(id)]).then(()=>{plantRegion('wild-'+id,b.woods);ready.add(id)}).finally(()=>{under.delete(id)}))
+  under.set(id,going=Promise.all([loadWildGround(),loadTrees(names),loadNear(names),loadWilds(),loadPlate(b.plate),b.horizon?loadHorizon(b.horizon):undefined,loadWalls(),loadHouses(),loadProps(),loadAnimals(),loadCarved(id),id==='bluegrass'||id==='alps'?loadMares():undefined,ranged(id)?loadPeaks(id):undefined,loadBark(id),loadCompany(id)]).then(()=>{plantRegion('wild-'+id,b.woods);ready.add(id)}).finally(()=>{under.delete(id)}))
  }
  return going
 }
@@ -505,7 +507,7 @@ export function* wildLand(sc:T.Scene,c:Course,low:boolean){
  yield
  const {map,wood}=survey(r,[...plan.map(p=>({x:p.x,z:p.z,w:p.w,h:p.h})),...homes.solid],sun);tread(r);narrow(r);trunks(r,plan);yield;yield* roomsInParts(root,r,clock,low);revetment(root,r,low);beachHuts(root,r,low);yield
  const tiles=groundTiles(root,r,groundMaterial(r,sun,focus,clock,low),low);tiles(c.spawn[0],-c.spawn[1])
- yield;dressFences(root,r,low);yield;dryFeet(r);stones(root,r,homes.keep,sun,key,rig.sky,clock,low);rockWall(root,r,low);yield;const photo=ranged(c.land)?skyPlate(c,sun):undefined,range=photo&&peaks(root,r,photo,rig,sun,clock,low);root.userData.homes=homes.homes;root.userData.herds=meadows
+ yield;dressFences(root,r,low);startBox(root,r,clock,low);yield;dryFeet(r);stones(root,r,homes.keep,sun,key,rig.sky,clock,low);rockWall(root,r,low);yield;const photo=ranged(c.land)?skyPlate(c,sun):undefined,range=photo&&peaks(root,r,photo,rig,sun,clock,low);root.userData.homes=homes.homes;root.userData.herds=meadows
  yield
  const dye=new T.Color(),wave=forest(root as unknown as T.Scene,plan,'wild-'+c.land,false,{name:'Trees',tint:p=>dyeOf(c.land!,p,dye),strand:riverOf(c)!.l.strand})
  yield

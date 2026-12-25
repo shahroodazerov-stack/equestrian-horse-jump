@@ -33,7 +33,7 @@ The groom runs beside the horse and the trainer waits further on (`web/people/ca
 
 The name card comes 0.6 seconds after the first picture in the ring and stands for five. Before that the picture is alone, only the captions stay: `web/show/shot.ts`.
 
-In the jump-off he has greeted them already, and it begins with the face of whoever leads: `web/show/opening/rival.ts`. They wait on horseback in the mouth of the lane with the hall behind them, three seconds with name and time, and they still stand there as you ride by. `post.ts` says where a lane is wide enough for it, which so far is Paris. After the lane a lens in the ring takes over, and he rides towards it (`meets` in `ride-in.ts`). Whoever tries the same course again begins nearer to the gate, and a restart has no opening at all.
+In the jump-off he has greeted them already, and it begins with the face of whoever leads: `web/show/opening/rival.ts`. They wait on horseback in the mouth of the lane with the hall behind them, three seconds with name and time, and they still stand there as you ride by. `post.ts` says where in the lane they stand. After the lane a lens in the ring takes over, and he rides towards it (`meets` in `ride-in.ts`). Whoever tries the same course again begins nearer to the gate, and a restart has no opening at all.
 
 One press goes from the lane into the ring, a second one into the saddle. Any aid goes into the saddle at once.
 

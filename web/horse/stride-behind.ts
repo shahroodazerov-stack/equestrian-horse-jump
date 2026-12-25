@@ -45,7 +45,8 @@ export function quartersOf(m:Mood,s:Float32Array,free:number,version:number,thro
 const stands=1.621,bent=(x:number,free:number,most:number)=>x>free?x-free-most*Math.tanh((x-free)/most):0
 // air is how long he has been off the ground, below nought before that: who goes off without having got ready takes it along
 // and lets go of it there. At a gallop across country the croup fell by up to 10 cm in the tick of the take-off.
-export function levelled(croup:number,s:Float32Array,landing:number,version:number,air=-1){
+// bounce says how much of that wave there is on a long and on a short stride (ring-form.ts).
+export function levelled(croup:number,s:Float32Array,landing:number,version:number,air=-1,bounce=1){
  // In a hurried last stride it let go of him at the moment when the wave of the canter threw the croup up anyway, and that was one jerk: it begins earlier.
  // Who says no to it instead does not get it back at once either: the croup rose by a hand's breadth in a tenth of a second.
  const gone=(ready:number)=>smooth(version<strides?clip(ready-.35)/.5:clip(ready-.10)/.6),no=resigned(s,version),stops=version<26?undefined:changeOf(s,version).no
@@ -53,5 +54,5 @@ export function levelled(croup:number,s:Float32Array,landing:number,version:numb
  const sits=stops?smooth(stops.since/.18)*(1-smooth((stops.since-.6)/.5)):0
  const off=air<0?gone(readiness(s,version)):gone(was(s[36],air))*ebbs(s[36],air,.15),on=version<22?0:begun(s,version)*(1-Math.max(off,no?no.left*gone(no.ready):0))*(1-sits)*(air<0?1:1-smooth(air/.15))*smooth((landing-(version<strides?0:.10))/.36);if(!on)return 0
  if(version<26)return on*(bent(stands-croup,.055,.105)-bent(croup-stands,.045,.070))
- const over=croup-stands,most=over<0?.090:.062;return on*(most*Math.asinh(over/most)-over)
+ const over=croup-stands,most=over<0?.090:.062;return on*(bounce*most*Math.asinh(over/most)-over)
 }

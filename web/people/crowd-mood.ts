@@ -15,12 +15,24 @@ export type Moment={x:number,z:number,age:number,power:number}
 // Hush and breath are levels now.
 export type Mood={hush:number,breath:number,roar:number,polite:number,gasp:Moment&{reach:number},groan:Moment,relief:Moment,
  clap:Moment,       // in the country: a fence is behind the horse, or the finish
- stir:Moment&{hands:number},// in the ring: a fence stayed up that counts, and the share who clap for it
+ by?:{x:number,z:number,dx:number,dz:number,v:number},// in the country: where he is, which way he goes and how fast, for those he comes past
+ // In the ring: a fence stayed up that counts, the share who clap for it, and how much of the joy is `left` as he comes to the next.
+ stir:Moment&{hands:number,left:number},
  early:number,      // seconds in the air over the last fence. Somebody always starts too soon
  fall:Moment,       // the rider lies on the ground, and `sitsUp` seconds later sits up
  irons:number,      // how much of a lost stirrup those have understood who ride themselves
  air:number,landed:number,// seconds in the air and since the last landing, below 0 while there is none
  home:number,       // the second at which he was over the line, for those who go to meet him
+ // What the next fence asks of them, before the breath they still hold from the last one and before the relief of it:
+ // each lets go at a moment of their own (`holding` in crowd-acting.ts). Below 0 there is no such thing, and `hush` counts.
+ ahead:number,
+ over:number,       // seconds since the last fence is behind him, below 0 before
+ hoped:number,      // what `nerve` was before the rail fell, for as long as somebody still sits with folded hands
+ // Applause that ebbs away: how many clapped, since when it does, and in how many seconds.
+ fade?:{from:number,age:number,long:number},
+ // A pair rides in: how many clap for anybody, how many more once they know the name, for how long they have seen him and
+ // known it, how fast he still is from 0 to 1, and the few who clap again as he takes up the reins.
+ comes?:{all:number,more:number,seen:number,known:number,going:number,few:number,bows:number},
  halt:number,       // the second from which nobody walks about any more: the last fence comes
  stride:number,     // how far the horse is in this stride, 0 to 1
  stake:number,      // how much this class means to those who came: a schooling round little, a Grand Prix all
@@ -111,7 +123,7 @@ export function feel(course:Course|undefined){
  }
  return {
   read(s:Float32Array,touchdown=Infinity,ride=told.of(s)):Mood{
-   const m:Mood={hush:0,breath:0,roar:0,polite:0,gasp:{...none(),reach:1},groan:none(),relief:none(),clap:none(),stir:{...none(),hands:0},early:0,fall:none(),irons:0,air:-1,landed:-1,home:Infinity,halt:Infinity,stride:0,eyes:[s[1],-s[2]],stake,nerve:0,claps:0,stands:0,rose:0,lead:0,spread:gather,beat:0,time:0,ola:-1,waves:{...none(),dx:0,dz:0},sits:-1,sees:Infinity,share:.78,board:none()}
+   const m:Mood={hush:0,breath:0,roar:0,polite:0,gasp:{...none(),reach:1},groan:none(),relief:none(),clap:none(),stir:{...none(),hands:0,left:1},early:0,fall:none(),irons:0,air:-1,landed:-1,home:Infinity,halt:Infinity,stride:0,eyes:[s[1],-s[2]],stake,nerve:0,claps:0,stands:0,rose:0,lead:0,spread:gather,beat:0,time:0,ola:-1,waves:{...none(),dx:0,dz:0},ahead:-1,over:-1,hoped:0,sits:-1,sees:Infinity,share:.78,board:none()}
    if(!course||!(jumping||field))return m
    const scene=told.scene(s)
    if(scene&&jumping){
@@ -121,7 +133,8 @@ export function feel(course:Course|undefined){
      // have seen him begin to clap, and more do as soon as everybody knows who it is. They clap while
      // the horse moves. When it stands and the rider salutes, the stand is still, until the bell.
      const moves=ease((s[4]-.4)/1.9),known=scene.named===undefined?1:ease(scene.named/1.2),lane=scene.sees===0
-     m.sees=scene.sees??Infinity;m.claps=welcomes&&!lane?(.26+.12*stake+(.24+.18*stake)*known)*ease((t-.3)/1.5)*moves:0;m.hush=lane?.08:.35+.35*(1-moves)
+     m.sees=scene.sees??Infinity;m.claps=welcomes&&!lane?(.26+.12*stake+(.24+.18*stake)*known)*ease((t-.3)/1.5)*moves:0;m.hush=.08+(.27+.35*(1-moves))*ease((scene.sees??9)/1.6)
+     if(welcomes&&!lane)m.comes={all:.26+.12*stake,more:.24+.18*stake,seen:t,known:scene.named??Infinity,going:min(1,max(0,(s[4]-.4)/1.9)),few,bows:scene.bows??-1}
      // As he takes up the reins there are a few hands, and the sound of them (bow in web/audio.ts).
      if(welcomes&&scene.bows!==undefined)m.claps=max(m.claps,few*ease((scene.bows-1.6)/.4))
      return m
@@ -148,6 +161,7 @@ export function feel(course:Course|undefined){
     const back=s[4]*min(3,max(0,now-e.tick/120));return [s[1]-sin(s[3])*back,-(s[2]-cos(s[3])*back)]
    }
    m.air=air?s[19]:-1;m.stride=s[4]>2?s[7]:0
+   if(field&&!(s[St.Down]>0))m.by={x:s[1],z:-s[2],dx:sin(s[3]),dz:-cos(s[3]),v:s[4]}
    let clear=true,down_=0,latest=-1
    for(let i=0;i<g.length;i++){
     const hit=abs(s[64+i]);if(!hit)continue;clear=false;if(hit<=s[0])down_++
@@ -167,7 +181,7 @@ export function feel(course:Course|undefined){
     if(e.type===H.Landing&&!air&&m.landed<0)m.landed=age
     if(e.type===H.Finish&&shown<0)shown=age
     // What a fence that stayed up adds comes after it, and not while he is in the air.
-    if(e.type===H.Cleared&&e.index===s[24]-1&&passed===1)passed=ease((age-.45)/1.6)
+    if(e.type===H.Cleared&&age<2.05)passed-=1-ease((age-.45)/1.6)
     if(e.type===H.Cleared&&e.index===last-1)past=min(past,age)
     if(e.type===H.Refusal)stops_--
     if(e.type===H.Cleared&&!answered){
@@ -175,7 +189,7 @@ export function feel(course:Course|undefined){
      if(age<lasting.stir){
       const [power,hands]=answer(e.index,k=>{const hit=abs(s[64+k]);return !hit||hit>e.tick&&k!==e.index},stops_>0)
       // A rail or a refusal that comes after it takes the smile away.
-      if(power>0){const [x,z]=place(e);m.stir={x,z,age,power:power*(m.groan.age>=0&&m.groan.age<age?1-ease(m.groan.age/.35):1),hands}}
+      if(power>0){const [x,z]=place(e);m.stir={x,z,age,power:power*(m.groan.age>=0&&m.groan.age<age?1-ease(m.groan.age/.35):1),hands,left:1}}
      }
     }
     if(e.type===H.RiderFall)fell??=e
@@ -202,8 +216,14 @@ export function feel(course:Course|undefined){
    }
    if(jumping&&last>0&&s[24]>=last){m.halt=now;for(let i=list.length-1;i>=0;i--)if(list[i].type===H.Landing&&list[i].index===last-1){m.halt=min(now,list[i].tick/120+.7);break}}
    const over=jumping&&!air&&s[24]===last&&Number.isFinite(touchdown)&&touchdown>=0
+   const hopes=(far:number,riding:number)=>{
+    const whole=stake*ease((far-.30)/.62)*riding,left=.30*stake*ease((far-.5)/.5)*riding,ago=m.groan.age
+    m.nerve=down_>1?0:down_?left+(whole-left)*(ago<0?0:1-ease(ago/1.2)):whole;m.hoped=ago>=0&&ago<1.6?down_>1?left:down_?whole:0:0
+   }
    if(over){
     if(clear)m.roar=touchdown;else m.polite=touchdown
+    // The horse has landed. Nobody lets go of what they held in the same moment as everybody else.
+    m.over=touchdown;m.ahead=0;m.hush=1-ease((touchdown-.05)/1.1);m.breath=1-ease(touchdown/.4);if(last>1&&down_<2)hopes(1,1)
     // Who began too soon goes on until all the others do.
     if(past<4)m.early=past+.12
     // Then the time comes up on the board, and for a moment that is what counts.
@@ -214,18 +234,17 @@ export function feel(course:Course|undefined){
    const d=hypot(next.p[0]-s[1],next.p[1]-s[2]),riding=ease(s[4]/3)
    if(jumping&&air&&s[24]===last)m.early=min(s[19],past+.12)
    if(jumping&&last>1&&down_<2){
-    const far=(s[24]-1+passed)/last,whole=stake*ease((far-.30)/.62)*riding,left=.30*stake*ease((far-.5)/.5)*riding
-    m.nerve=down_?left+(whole-left)*(m.groan.age<0?0:1-ease(m.groan.age/1.2)):whole
-   }
+    hopes((s[24]-1+passed)/last,riding)
+   }else if(down_===2)hopes((s[24]-1+passed)/last,riding)
    // Whoever rides in is greeted. It ebbs away before the first fence.
-   if(welcomes&&now<greets&&!air&&m.landed<0)m.claps=ride?.saluted?few*(1-ease((now-.5)/1.6)):(.50+.30*stake)*(1-ease((now-.3)/(greets-.3)))
-   m.hush=riding*(next.k===1?.30+.70*ease((46-d)/32):.45);m.breath=riding*.6*ease((9-d)/7);if(air){m.hush=max(m.hush,ease(s[19]/.2));m.breath=max(m.breath,ease(s[19]/.12))}
+   if(welcomes&&now<greets&&!air&&m.landed<0){const f=ride?.saluted?{from:few,age:now-.5,long:1.6}:{from:.50+.30*stake,age:now-.3,long:greets-.3};m.fade=f;m.claps=f.from*(1-ease(f.age/f.long))}
+   m.hush=riding*(next.k===1?.30+.70*ease((46-d)/32):.45);m.breath=riding*.6*ease((9-d)/7);m.ahead=max(m.hush,.86*m.nerve);if(air){m.hush=max(m.hush,ease(s[19]/.2));m.breath=max(m.breath,ease(s[19]/.12))}
    // Behind the fence the breath goes out slowly. Nothing in a stand happens from one moment to the next.
    else if(m.landed>=0&&m.landed<1.8){m.hush=1+(m.hush-1)*ease((m.landed-.2)/1.6);m.breath=max(m.breath,1-ease(m.landed/.4))}
    // Nobody chats between the last fences of a clear round, and some forget to breathe.
    m.hush=max(m.hush,.86*m.nerve);m.breath=max(m.breath,.45*max(0,m.nerve-.35)/.65)
    // They let it out as soon as the fence is behind him, and hold it again as he comes to the next.
-   if(m.stir.power>0){const w=ease((d-9)/9),free=w*m.stir.power*ease((m.stir.age-.35)/.95)*(1-ease((m.stir.age-1.5)/1.5));m.stir.power*=w;m.stir.hands*=w;m.hush*=1-.55*free;m.breath*=1-free}
+   if(m.stir.power>0){const w=ease((d-9)/9),free=w*m.stir.power*ease((m.stir.age-.35)/.95)*(1-ease((m.stir.age-1.5)/1.5));m.stir.left=w;m.stir.power*=w;m.hush*=1-.55*free;m.breath*=1-free}
    return m
   }
  }

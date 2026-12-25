@@ -13,6 +13,7 @@ import {gaps} from '../../app/loop'
 import {canDraw,discardDraw} from '../../app/preview'
 import {onScreen,screenOf} from '../../app/screens'
 import {app,canvas} from '../../app/state'
+import {dayAt} from './today'
 import {land} from '../../focus'
 import {firstView} from '../../present'
 import {announce,ui} from '../../ui'
@@ -23,6 +24,7 @@ import {input as handOf,type Input} from '../barn/input'
 import {ears,type Ears} from '../barn/sound'
 import {stage,type Stage} from '../barn/stage'
 import {loadThings,restThings} from '../barn/things'
+import {habitsOf} from '../habits'
 import {did,thisWeek} from '../happens'
 import {didOnce,isNew} from '../known'
 import {weekOf,type Life,type Moment} from '../life'
@@ -51,7 +53,7 @@ async function build(mine:number){
   const v=app.view,cinematic=app.cfg.quality===3||app.cfg.quality!==1&&!v.software,[s]=await Promise.all([stage(v.r,models,app.idle,{low:low(),rich:cinematic,software:v.software}),loadThings()])
   if(mine!==turn){s.dispose();return}
   const m=moodOf(life!,at),look=dressed(who!.horse,at);set=s;horse=s.add(look,{seed:m.seed,lively:m.lively},undefined,0,bodyIn(who!,true));s.shine(daylight({at:8.2,wet:0},weekOf(at)))
-  play=catching(s,horse,{who:{seed:m.seed,lively:m.lively},trust:life!.trust,leather:look.leather==='black'?'black':'oak',still:app.cfg.reduced,say:tells,hears(k,loud,pan){
+  play=catching(s,horse,{who:{seed:m.seed,lively:m.lively},trust:life!.trust,leather:look.leather==='black'?'black':'oak',still:app.cfg.reduced,habit:habitsOf(who!.horse.id),say:tells,hears(k,loud,pan){
    if(k==='hoof')hear?.knock(loud*.7,pan,.6);else if(k==='blow')hear?.play('blow',loud,pan);else if(k==='bolt')hear?.play('bolt2',1,pan);else if(k==='chain')hear?.play('bolt1',.55,pan,1.6);else if(k==='collar')hear?.play('bolt1',.25,0,1.9)}})
   // The cat has seen all of it. A phone held upright does not see that far.
   void loadCat().then(c=>{if(mine!==turn||!play)return;puss=cat(s,c);puss.face(play.box);puss.shown()}).catch(()=>{})
@@ -85,7 +87,7 @@ onScreen(id,{open,frame(t,dt){
  if(!play||!set||!running)return
  const software=app.view.software;hands?.step(dt)
  if(showing){
-  play.step(dt,hands?.hand??none,innerWidth,innerHeight);puss?.step(dt,play.lens.from,play.face,false);clock+=dt;hear?.bed('wind',.45);hear?.bed('chew',play.state.doing==='eat'?.8*(1-Math.min(1,play.state.near/6)):.45)
+  play.step(dt,hands?.hand??none,innerWidth,innerHeight);puss?.step(dt,play.lens.from,play.face,false);clock+=dt;hear?.air('box',dayAt(8.2,true),.45);hear?.bed('chew',play.state.doing==='eat'?.8*(1-Math.min(1,play.state.near/6)):.45)
   if(clock>1.5&&clock-dt<=1.5&&isNew('loose'))speak(looseHint[input.device==='pad'?'pad':input.device==='touch'?'touch':app.byHand?'keys':'mouse'](),6500)
  }else if(!app.pendingDraw){play.step(1e-3,none,innerWidth,innerHeight);play.draw(innerWidth,innerHeight,true);app.pendingDraw=firstView(app.view.r);return}
  if(!showing){if(!canDraw())return;discardDraw();showing=true;canvas.classList.remove('away');document.body.classList.remove('looselead-dark');app.lastView=0}

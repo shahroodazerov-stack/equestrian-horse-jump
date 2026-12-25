@@ -1,7 +1,7 @@
 """Birds that fly up beside the way: their wings, and what they call when they go.
 
 Run by build.py. web/flush.ts says which flock rises and when. The gulls and the rooks
-have their voices in nature.mp3.
+have their voices in nature.mp3. The owl of web/sound/barn.ts is here too.
 """
 import runpy
 
@@ -11,7 +11,7 @@ call = _nature['call']
 RATE_OUT = 24000
 FORM = 'mp3'
 KBIT = 56
-LONG = {g: 300 for g in ('rise', 'whirr', 'raven', 'goose', 'duck', 'egret', 'parakeet', 'starling', 'hawk')}
+LONG = {g: 300 for g in ('rise', 'whirr', 'raven', 'goose', 'duck', 'egret', 'parakeet', 'starling', 'hawk', 'owl')}
 
 PIGEONS = 616623     # TRP: a flock of pigeons flies away
 DUCK = 719107        # OwennewO: a duck beats its wings
@@ -26,6 +26,7 @@ EGRET = 541377       # joericortens: a great egret
 PARAKEETS, KRAMER = 854188, 384525   # GammaGool, UrbanSoundBcn: ring-necked parakeets
 ROOST = 717445       # TRP: a large flock of starlings leaves its trees
 TAILS, CRIES = 616926, 875513        # TRP, loganzsound: red-tailed hawks
+OWL = 202917         # sean.townsend: a male tawny owl, for the nights in the yard
 
 
 def quicker(x, by):
@@ -44,4 +45,6 @@ def groups():
             'parakeet': [call(PARAKEETS, 18.25, 20.6, 900, 0, 6, .03, .4), call(PARAKEETS, 15.3, 16.65, 900, 0, 6, .03, .3), call(KRAMER, 35.9, 37.75, 900, 0, 6, .03, .3)],
             # All of them at once, and the air under their wings.
             'starling': [call(ROOST, 288.7, 291.9, 260, 0, 6, .05, 1.2), call(ROOST, 306.8, 308.9, 260, 0, 6, .05, .9)],
+            # One long call, and the answer that shakes.
+            'owl': [call(OWL, 1.9, 3.25, 350, 0, 6, .04, .3), call(OWL, 6.55, 9.0, 350, 0, 6, .04, .3), call(OWL, 18.4, 20.85, 350, 0, 6, .04, .3)],
             'hawk': [call(TAILS, 6.65, 7.4, 900, 0, 6, .02, .3), call(CRIES, .0, .8, 900, 0, 6, .02, .3), call(TAILS, 4.5, 5.1, 900, 0, 6, .02, .25)]}
