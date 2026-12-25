@@ -49,7 +49,7 @@ export function offTheHair(m:T.Material){
    float most_=max(.004,max(hideDye.r,max(hideDye.g,hideDye.b))),flat_=1.-saturate(dot(normal,normalize(vViewPosition)));
    // Black is hair without a colour of its own: legs, tail and points stay black.
    float ink_=smoothstep(.62,.30,1.-min(hideDye.r,min(hideDye.g,hideDye.b))/most_)*(1.-hideWhite),dyed_=dot(hideDye,vec3(.3,.6,.1));
-   float back_=furry*hideAO*(1.-hideDock)*(1.-.8*hideVelvet)*(1.-.5*hideWhite)*(1.-dyed_)*(1.-dyed_)*mix(.22,1.,smoothstep(.45,1.0,restAt.y))*(1.-.7*ink_)*clamp(1.+.45*hideGlint+.75*hideLock+.80*hideForm,.24,2.0);
+   float back_=furry*hideAO*(1.-hideDock)*(1.-.8*hideVelvet)*(1.-.5*hideWhite)*(1.-dyed_)*(1.-dyed_)*mix(.22,1.,smoothstep(.45,1.0,restAt.y))*(1.-.7*ink_)*clamp(1.+.45*hideGlint+.28*hideLock+.80*hideForm,.24,2.0);
    vec3 tone_=hideDye/most_;
    vec3 up_=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);float high_=dot(normal,up_),lay_=smoothstep(-.45,.85,high_);
    // What lights him from all sides was made half as strong again in bounce.ts, for the way from hair to hair. This light goes no such way.
