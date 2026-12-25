@@ -151,5 +151,14 @@ export function waterMirror(sc:T.Scene,key:T.DirectionalLight,actor:T.Group,ride
    }
   }
  }
- return {update,dispose(){wild?.dispose();for(const {target} of surfaces)target.dispose()}}
+ // The pair in this light has shaders of its own. They are made behind the loading
+ // screen, not when the first water comes into view.
+ function warm(r:Renderer){
+  wild?.warm(r)
+  const parent=actor.parent!,visible=rider.visible,masked=!!rider.userData.headless
+  feed.add(actor);rider.visible=true;if(masked)headless(rider,false)
+  try{for(const {copies,target} of surfaces){for(const c of copies)feed.add(c);r.setRenderTarget(target);r.compile(feed,camera);for(const c of copies)feed.remove(c)}}
+  finally{r.setRenderTarget(null);parent.add(actor);rider.visible=visible;if(masked)headless(rider,true)}
+ }
+ return {update,warm,dispose(){wild?.dispose();for(const {target} of surfaces)target.dispose()}}
 }

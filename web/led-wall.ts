@@ -33,11 +33,17 @@ export function ledWall(c:Course){
    diffuseColor.rgb*=mix(all_,lit*diode,near_)*seam*.94+.018;`)
  }
  mat.customProgramCacheKey=()=>'led-wall'
- let last=''
+ // Painting the wall and sending it to the card takes as long as the whole horse.
+ // While only the clock runs it is painted ten times a second. A clock that
+ // stands still is painted at once, so the last time is always the right one.
+ let last='',but='',at=0,shown='',moved=0
  const draw=(time:string,fault:string,name:string,number:string)=>{
   const key=[time,fault,name,number,live.on.value].join('|')
   if(last===key)return
-  last=key;Object.assign(ctx.canvas.dataset,{clock:time,faults:fault})
+  const rest=[fault,name,number,live.on.value].join('|'),now=performance.now()
+  if(time!==shown){shown=time;moved=now}
+  if(rest===but&&now-moved<50&&now-at<100)return
+  last=key;but=rest;at=now;Object.assign(ctx.canvas.dataset,{clock:time,faults:fault})
   const [team,bib,rider,horse]=name.split(/\s{2,}/),entry=/^[A-Z]{3}$/.test(team),final=time==='FINAL'
   const back=ctx.createLinearGradient(0,0,w,h)
   back.addColorStop(0,hex(stop.trim,.16));back.addColorStop(.55,'#05080f');back.addColorStop(1,hex(stop.trim,.34))
