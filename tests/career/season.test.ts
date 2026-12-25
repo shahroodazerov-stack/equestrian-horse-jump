@@ -211,7 +211,7 @@ said('The three ride in the world, once, and nobody else rides otherwise')
  // The weak one struggles and lives, the strong one goes on wishing. Against the
  // field these sums were made with, which was called True to life and is 99 now.
  // One of them has luck now and then, so they are taken together.
- {const all=[2,5,3].map(seed=>ride('weak',seed,5,false,99)),cash=all.flatMap(r=>r.cash).sort((a,b)=>a-b),sum=(k:'red'|'dealer')=>all.reduce((n,r)=>n+r[k],0);ok.ok(all.every(r=>r.low>=M.limit&&r.horses.every(h=>h)),'Never beyond the bank');ok.ok(cash[7]<8000&&cash[14]<20000,'And never rich: '+cash);ok.ok(all.every(r=>r.red<80)&&sum('red')>5&&sum('dealer')>5,sum('red')+' weeks in the red, '+sum('dealer')+' at the dealer')}
+ {const all=[2,5,3,4].map(seed=>ride('weak',seed,5,false,99)),cash=all.flatMap(r=>r.cash).sort((a,b)=>a-b),sum=(k:'red'|'dealer')=>all.reduce((n,r)=>n+r[k],0);ok.ok(all.every(r=>r.low>=M.limit&&r.horses.every(h=>h)),'Never beyond the bank');ok.ok(cash[10]<8000&&cash[19]<20000,'And never rich: '+cash);ok.ok(all.every(r=>r.red<80)&&sum('red')>5&&sum('dealer')>5,sum('red')+' weeks in the red, '+sum('dealer')+' at the dealer')}
  {const r=ride('strong',3,7,false,99);ok.ok(r.cash[0]<30000,'The first year makes nobody rich');ok.ok(r.next.every(n=>Number.isFinite(n))&&r.left.every((n,i)=>n>r.cash[i]*2),'There is always more to want than money')}
  // From the end of the overdraft back above nothing within a year, with one horse that is never lost.
  for(const seed of [1,4]){let up=0,n=0;const r=play({seed,level:'weak',seasons:1,extra:-17900,on:{week(_,at){n++;if(!up&&at.career.cash>0)up=n}}});ok.ok(up&&r.bank.halves===1&&r.career.state!.horses.some(h=>h.id===1),'Half of the horse is sold and the horse stays')}

@@ -4,7 +4,7 @@
 // ring, kept on this computer, and shown the next time.
 //
 //   before   what the crane sees when it stands: the page before a ride begins with it
-//   pair     horse and rider after the finish, for the evening of a show
+//   pair     horse and rider after the finish or at the prize-giving, for the evening of a show
 //
 // They lie beside the save and never in it. Without a store there are the stills of the game.
 import {version} from '../../package.json'
@@ -58,6 +58,9 @@ export function takeSoon(kind:Kind,place:string,horse:string,after:number,still:
  }
  setTimeout(()=>requestAnimationFrame(look),after)
 }
+// Rides whose picture was taken at the prize-giving, with the rosette on the bridle. The one after the
+// finish does not take its place.
+export const crowned=new WeakSet<object>()
 function put(taken:Taken,blob:Blob){
  forget(taken.key);known.set(taken.key,{...taken,url:URL.createObjectURL(blob)});write(s=>s.put({taken,blob},taken.key))
  for(const k of [...known.values()].sort((a,b)=>a.made-b.made).slice(0,Math.max(0,known.size-most)))forget(k.key)

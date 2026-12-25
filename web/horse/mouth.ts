@@ -92,7 +92,7 @@ function build(line:[number,number,number][],bones:{jaw:number,skull:number}){
    const half=x<CORNER?Math.min(z,.052+.017*ramp(x,1.285,CORNER)):z,h=(low?-(.0095+.0105*ramp(x,1.345,1.300)):.024)*edge*shut*ramp(front-x,-.004,.022)
    // Dark at the back: little light finds its way in between the cheeks.
    const shade=(.05+.95*ramp(x,1.300,1.402)**1.3)*(.26+.58*(1-edge*.85)),rim=Math.max(ramp(Math.abs(s),.80,.93),ramp(x,front-.013,front-.005)),flesh=low||Math.abs(s)>.72?gum:palate,mottle=ramp(Math.sin(x*260+3*Math.sin(s*6))*Math.sin(s*z*330+2*Math.sin(x*190)),.1,.9)*ramp(Math.abs(s),.35,.75)*.55,c=flesh.map((v,q)=>v+(lip[q]-v)*Math.max(rim,mottle))
-   put(x+n.x*h,y+n.y*h,half*s*(.905+.050*ramp(x,1.318,1.346)),c,shade*(low?.8:1)*(low?1:1-.16*Math.max(0,Math.sin(x*900))*edge),own(x,low),low?rim:0,low?-ramp(Math.abs(s),.72,1)*(1+1.2*ramp(x,1.350,1.378))-ramp(x,front-.010,front):Math.max(rim,ramp(x,front-.030,front-.008)),low?.25*rim*ramp(x,1.345,1.365):0)
+   put(x+n.x*h,y+n.y*h,half*s*(.905+.050*ramp(x,1.318,1.346)),c,shade*(low?.8:1)*(low?1:1-.16*Math.max(0,Math.sin(x*900))*edge),own(x,low),low?rim:-rim,low?-ramp(Math.abs(s),.72,1)*(1+1.2*ramp(x,1.350,1.378))-ramp(x,front-.010,front):Math.max(rim,ramp(x,front-.030,front-.008)),low?.25*rim*ramp(x,1.345,1.365):0)
   }
   for(let i=0;i<nx;i++)for(let k=0;k<nz;k++){const a=at+i*(nz+1)+k,b=a+nz+1;if(low)idx.push(a,b,a+1,b,b+1,a+1);else idx.push(a,a+1,b,b,a+1,b+1)}
   // The inner side of the lip goes on behind the skin, all the way round: with the lip
@@ -100,7 +100,7 @@ function build(line:[number,number,number][],bones:{jaw:number,skull:number}){
   // The rim of the lower one lies behind the skin while the lips are shut. The open jaw lays it over the edge (lipLift).
   // Its front piece, marked -3, goes deeper as soon as the lips part, or daylight stands between the gum and the lip.
   const round=[...Array.from({length:nx+1},(_,i)=>[i,0]),...Array.from({length:nz-1},(_,k)=>[nx,k+1]),...Array.from({length:nx+1},(_,i)=>[nx-i,nz])],skirt=pos.length/3,way=low?-1:1
-  for(const [i,k] of round){const q=3*(at+i*(nz+1)+k),x=pos[q],out=k===0||k===nz?1:.6;const ahead=i===nx?(low?-.0060:.0035):0,down=i===nx?(low?.0060:.0010):(low?.0095:.011)*out;put(x+n.x*down*way+t.x*ahead,pos[q+1]+n.y*down*way+t.y*ahead,pos[q+2]*(low?.945-.125*ramp(x,1.338,1.352):.97+.02*(1-ramp(x,1.318,1.346))),lip,low?.8:.45,own(x,low),low?1:0,low?(i===nx?-3:-1.9*ramp(x,1.338,1.352)):1)}
+  for(const [i,k] of round){const q=3*(at+i*(nz+1)+k),x=pos[q],out=k===0||k===nz?1:.6;const ahead=i===nx?(low?-.0060:.0035):0,down=i===nx?(low?.0060:.0010):(low?.0095:.011)*out;put(x+n.x*down*way+t.x*ahead,pos[q+1]+n.y*down*way+t.y*ahead,pos[q+2]*(low?.945-.125*ramp(x,1.338,1.352):.97+.02*(1-ramp(x,1.318,1.346))),lip,low?.8:.45,own(x,low),low?1:-1,low?(i===nx?-3:-1.9*ramp(x,1.338,1.352)):1)}
   if(low)for(const [i,k] of round){const q=3*(at+i*(nz+1)+k),up=.0016*(1-ramp(pos[q],1.336,1.322)),wide=k===0||k===nz?.968-.085*ramp(pos[q],1.350,1.378):1;pos[q]+=n.x*up;pos[q+1]+=n.y*up;pos[q+2]*=wide}
   for(let j=1;j<round.length;j++){const a=at+round[j-1][0]*(nz+1)+round[j-1][1],b=at+round[j][0]*(nz+1)+round[j][1],c=skirt+j-1;idx.push(a,b,c,b,c+1,c)}
  }

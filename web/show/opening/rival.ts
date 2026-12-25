@@ -13,6 +13,7 @@ import {el} from '../../ui'
 import {fetching,friend,type Friend} from '../honour/company'
 import {bare,standing} from '../honour/march'
 import {through} from '../replay/film'
+import type {Soft} from '../soft'
 import type {At} from '../replay/stock'
 import type {Leader} from './leader'
 import {postOf} from './post'
@@ -48,13 +49,14 @@ export class RivalShot{
   actor.pose(s,s[0]/120,0,Infinity,false,1,0,{head:turn,eye:turn*.5},app.run.rec.version);this.shade?.(s);actor.root.updateMatrixWorld(true)
  }
  // The picture of the face. The state of the horse comes back, so that light and shadow are there.
- close(dt:number):Float32Array{
+ close(dt:number,soft?:Soft):Float32Array{
   this.pose(dt);const t=this.time/lasts,s=this.s,face=this.friend.actor.face as Object3D
   face.getWorldPosition(this.face)
   const f=this.face,a=s[3]-round+.05*t,d=away-.10*t,slim=innerWidth<innerHeight?1.5:1
   const at:At=[f.x+sin(a)*d,f.y-under,f.z-cos(a)*d]
   // The face stands a little beside the middle, and looks into the room that is left.
   const r=[cos(a),sin(a)],to:At=[f.x+r[0]*.06,f.y-.015,f.z+r[1]*.06]
+  soft?.beside(at,[f.x,f.y,f.z],2.6,-.75)
   through(this.eye,{at,to,fov:2*Math.atan(half*slim/d)*180/PI,open:.02},0)
   app.view.lend(this.eye,{focus:hypot(at[0]-f.x,at[1]-f.y,at[2]-f.z)-.06,aperture:.02*Number(app.cfg.depth),travel:undefined})
   return s

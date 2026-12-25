@@ -9,8 +9,8 @@
 // (St.Fades). From 25 to 29 it can be seen from a slow pace without a leg, far from a fence. Of the times when that shows,
 // one in three ends in a trot within the next two strides, the others are saved: so it is shown weaker.
 import {clip} from '../mesh'
-import {St} from '../../content/ride-events'
-import {changeOf,steady,tells} from './gait-change'
+import {St,tells} from '../../content/ride-events'
+import {changeOf,steady} from './gait-change'
 import {begun} from './gait-trunk'
 import {add,type Mood} from './reactions'
 

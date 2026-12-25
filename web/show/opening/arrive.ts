@@ -7,6 +7,7 @@ import {PoseBuffer} from '../../pose'
 import {Run} from '../../run'
 import {ownBody} from '../../ride/core'
 import {coreOf} from '../../riding-core'
+import {shows} from '../../nature/run-of'
 import {empty,type RideEvent} from '../../sim'
 import {bare} from '../honour/march'
 import {led} from '../way-out'
@@ -27,7 +28,7 @@ export class Arrive{
  private stood=-1
  constructor(readonly course:Course,horse:number,version:number,readonly mark:Mark,mount?:Run['rec']['mount'],core=coreOf(version)){
   const [from]=mark.way,run=this.run=new Run(core,{...bare(course),spawn:from,yaw:mark.yaw},horse,0,0,0,undefined,{version,mount}),s=run.s
-  run.follow=true;run.line=mark.way
+  run.follow=true;run.line=mark.way;shows(run,this.out)
   // He is trotting when he comes into the picture.
   for(let i=0;i<420;i++){this.ride(2,()=>{});s[1]=from[0];s[2]=from[1];s[3]=mark.yaw}
   run.j=0;this.pose.previous.set(s)

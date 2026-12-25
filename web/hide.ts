@@ -9,7 +9,7 @@ import {still} from './horse/face-life'
 import {earPars,earUniforms,earsOf,upright} from './horse/ears'
 import {haunch,haunchPars,haunchShadow,hinds,sizes} from './horse/haunch'
 import {at as bendAt,creases,fold,foldsOut,smoothSkin,web} from './horse/creases'
-import {faceLines,facePars,feel,gape,slackFace} from './horse/face-skin'
+import {faceLines,facePars,feel,gape,slackFace,slackLips,type Lips} from './horse/face-skin'
 import {markPars,markUniforms,none,type Marks} from './horse/marks'
 import {narrowPars} from './horse/head-form'
 import {clean,soilPars,soilUniforms,type Dirt} from './horse/soil'
@@ -57,7 +57,7 @@ export const workOf=(coat:T.Material)=>works.get(coat)
 // What the ground has left on it, for whatever else gets dirty with it.
 const films=new WeakMap<T.Material,Film>()
 export const filmOf=(coat:T.Material)=>films.get(coat)
-export type Film={soil:T.Vector4,bed:T.Color,water:T.Vector2,dirt:Dirt,motion:T.Vector3,hair:T.Color,long:{value:number},face:T.Vector4,gape:{value:number},sweat:T.Vector3,hind:Float32Array,hindSize:T.Vector2,ears:Float32Array,live:T.Vector4}
+export type Film={soil:T.Vector4,bed:T.Color,water:T.Vector2,dirt:Dirt,motion:T.Vector3,hair:T.Color,long:{value:number},face:T.Vector4,gape:{value:number},lips:Lips,sweat:T.Vector3,hind:Float32Array,hindSize:T.Vector2,ears:Float32Array,live:T.Vector4}
 // The wing of the nostril is two skins with nothing between them, three millimetres at its edge. It was built round and as
 // thick as a finger: here its inner side comes out to the outer one, behind and below. In front lies a soft cushion.
 const rim=`
@@ -108,7 +108,7 @@ function tuft(shader:{vertexShader:string,fragmentShader:string}){
 // own: what makes it this one horse (horse/marks.ts).
 export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Readonly<Care>=usual){
  const c=coatOf(look.coat),pied=c.pied??0
- const work=slack(),bend=smoothSkin(),state=new T.Vector3(),film:Film={soil:new T.Vector4(0,0,0,0),bed:new T.Color(0x694f32),water:new T.Vector2(),dirt:clean(),motion:state,hair:new T.Color().setRGB(...c.coat),long:{value:1},face:slackFace(),gape:{value:0},sweat:new T.Vector3(),hind:hinds(),hindSize:new T.Vector2(),ears:upright(),live:still()}
+ const work=slack(),bend=smoothSkin(),state=new T.Vector3(),film:Film={soil:new T.Vector4(0,0,0,0),bed:new T.Color(0x694f32),water:new T.Vector2(),dirt:clean(),motion:state,hair:new T.Color().setRGB(...c.coat),long:{value:1},face:slackFace(),gape:{value:0},lips:slackLips(),sweat:new T.Vector3(),hind:hinds(),hindSize:new T.Vector2(),ears:upright(),live:still()}
  const joint={value:-1},earJoint={value:-9}  // the lower jaw among the bones, and the left ear
  const material:T.MeshPhysicalMaterial&{defines?:Record<string,unknown>}=new T.MeshPhysicalMaterial({
   color:0xffffff,roughness:.44,ior:1.5,
@@ -124,7 +124,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     dapples:{value:new T.Vector2(c.dapple?.[1]??0,c.dapple?.[2]??0)},mixOf:{value:new T.Vector4(c.roan??0,c.fleck??0,c.line??0,pied)},
     groomed:{value:new T.Vector2(clipOf(look.clip),brushes[look.marks]??0)},patchAt:{value:patchesOf(pied)},
     socks:{value:new T.Vector4(...look.legs.map((l,i)=>(heights[l]??heights.none)[i%2]) as [number,number,number,number])},blaze:{value:new T.Vector4(...faces[look.face]??faces.none)},
-    soil:{value:film.soil},bed:{value:film.bed},...soilUniforms(film.dirt),...markUniforms(own),...careUniforms(care),coatLong:film.long,faceNow:{value:film.face},liveNow:{value:film.live},gapeNow:film.gape,jawBone:joint,...earUniforms(film.ears,earJoint),
+    soil:{value:film.soil},bed:{value:film.bed},...soilUniforms(film.dirt),...markUniforms(own),...careUniforms(care),coatLong:film.long,faceNow:{value:film.face},liveNow:{value:film.live},gapeNow:film.gape,lipNow:{value:film.lips.now},lipOn:{value:film.lips.lies},jawBone:joint,...earUniforms(film.ears,earJoint),
     tailTone:{value:(()=>{const t=new T.Color(0),q=c.hair.tail;for(const h of q)t.add(new T.Color(h));t.multiplyScalar(1/q.length);return new T.Vector4(t.r,t.g,t.b,pied?0:1)})()}})
    const place=built?'rest':'position'
    // _deep: how little open air a point of the head sees, and whether it lies on an edge
@@ -820,7 +820,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     reflectedLight.indirectDiffuse*=mix(vec3(1.),sqrt(hue),.16*furry)*(1.+furry*(.38+.32*hideForm*(1.-smoothstep(.08,.42,dot(hideDye,vec3(.3,.6,.1)))))*(1.-.7*hideWhite));
    `)
   }
-  material.customProgramCacheKey=()=>'hide-35'+(low?'-low':'')+(built?'-built':'')
+  material.customProgramCacheKey=()=>'hide-36'+(low?'-low':'')+(built?'-built':'')
   // The joints stand as they will be drawn when the coat is.
   const read:T.Material['onBeforeRender']=(_r,_s,_c,_g,o)=>{const k=(o as unknown as T.SkinnedMesh).skeleton;if(k){fold(k,bend);const g_=(o as T.Mesh).geometry;haunch(k,g_,film.hind);sizes(g_,film.hindSize);if(o.castShadow&&!(o as T.SkinnedMesh).customDepthMaterial)haunchShadow(o as T.SkinnedMesh);film.gape.value=gape(k);film.ears.set(earsOf(k));if(joint.value<0){joint.value=k.bones.findIndex(b=>b.name==='Jaw');earJoint.value=k.bones.findIndex(b=>b.name==='LEar')}}feel(o as T.Object3D,film.face)}
   material.onBeforeRender=read
@@ -831,7 +831,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
    // two materials later, and the tufts must not get the coat's share as well.
    const paint=material.onBeforeCompile
    hair.onBeforeCompile=(shader,r)=>{paint.call(material,shader,r);shader.uniforms.eye=eye;tuft(shader)}
-   hair.customProgramCacheKey=()=>'hide-35-fur'+(built?'-built':'')
+   hair.customProgramCacheKey=()=>'hide-36-fur'+(built?'-built':'')
    hair.onBeforeRender=read;furs.set(material,{material:hair,eye})
   }
  }

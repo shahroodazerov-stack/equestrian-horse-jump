@@ -2,7 +2,7 @@
 // fences of five metres on straight lines. Nobody rides them any more, but a
 // ride that was saved then carries their fences, and the vault has to know them.
 import {gate,len,length,type Course,type Gate,type P} from './courses'
-import {coast,flat,lands,loop,trailOf,type Land} from './country'
+import {after,bent,brush,built,coast,corner,ditch,drop,either,flat,lands,log,loop,on,one,over,pond,round,table,then,track as lay,trailOf,up,type Land,type Site} from './country'
 
 const rand=(seed:number)=>()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296
 function track(l:Land):Course{
@@ -39,5 +39,27 @@ function track(l:Land):Course{
  const hill=length(route,true)
  return {id:'xc-'+l.id,name:l.name,mode:2,night:false,land:l.id,fords,question:l.line,g,route,spawn:[route[0][0]-14*g[0].d[0],route[0][1]-14*g[0].d[1]],yaw:Math.atan2(...g[0].d),len:hill,limit:Math.ceil(hill/9)}
 }
-// Six of the eight had their ground flat and no corners until 24 December (`flat` in country.ts).
-export const trailsBefore:readonly Course[]=[...lands.map(track),...lands.filter(l=>flat[l.id]).map(l=>trailOf(l.id)!)]
+// The six with steps and corners as they were for a day: the longer way ran beside the straight
+// one and cost a third of a second, so nobody had a reason to dare anything (until 25 December).
+const beside:Record<string,readonly Site[]>={
+ alps:[one(log(.98)),one(table(1.05,1.0)),one(brush(1.08)),built({beside:3,tail:14,back:14},either(up(.9)),after(7.6,either(log(1.0,1.8)))),one(brush(1.10)),one(table(1.10,1.3)),
+  one(log(1.02),on(6,pond()),on(7,either(brush(1.05,1.8)))),one(brush(1.10)),bent(table(1.08),on(6,either(brush(1.06,1.9)))),one(table(1.12,1.3)),round(one(log(1.05),then(2,either(log(1.02,1.7))),then(3,either(brush(1.05,1.7))))),one(brush(1.10)),bent(table(1.10,1.2),on(7,either(log(1.04,1.8)))),one(table(1.08,1.1),then(3,either(brush(1.06,1.6)))),
+  one(log(1.02),on(5,pond()),on(7,either(log(1.02,1.7)))),one(brush(1.10)),one(table(1.10,1.2)),one(brush(1.05))],
+ autumn:[one(log(1.0)),one(brush(1.10)),one(table(1.10,1.1)),one(table(1.08,1.0),then(2,either(brush(1.06,1.6)))),one(brush(1.12)),
+  one(log(1.05)),built({ramp:[20,12,1.05],wide:7},either({...over(log(.85,5,.45),1.05),ford:true},.72),on(7,either(brush(1.06,1.6)))),one(table(1.12,1.3)),bent(table(1.10,1.2),on(6,either(brush(1.08,1.65)))),one(brush(1.12)),one(log(1.05),then(2,ditch(1.8)),then(2,either(log(1.05,1.6)))),one(brush(1.12)),round(one(brush(1.10),then(2,either(brush(1.06,1.6))),then(3,either(brush(1.06,1.6))))),one(table(1.12,1.3)),
+  one(log(1.05),on(5,pond()),on(7,either(log(1.05,1.6)))),bent(brush(1.12),on(6,either(brush(1.08,1.9)))),one(brush(1.05))],
+ lavender:[one(log(.92)),one(brush(1.02)),one(table(1.0,1.0)),one(ditch(1.7),then(3,either(brush(1.0,1.7)))),one(brush(1.04)),one(table(1.04)),
+  one(pond(),on(7,either(log(.98,1.6)))),one(brush(1.05)),bent(table(1.04),on(7,either(brush(1.02,1.6)))),one(log(1.0)),built({wide:10,beside:3,loop:1.22},either(drop(.9)),after(8.2,either(up(.9))),after(7.6,either(brush(1.0,1.6)))),one(brush(1.04)),one(table(1.06,1.2)),bent(brush(1.04),on(6,either(log(1.0,1.6)))),one(table(1.04)),
+  one(log(.98),on(6,pond()),on(8,either(brush(1.0,1.6)))),one(brush(1.04)),one(log(1.0)),one(brush(1.0))],
+ heather:[one(log(.95)),one(brush(1.05)),one(table(1.04,1.0)),one(log(1.0),then(3,either(log(1.0,1.8)))),one(brush(1.06)),built({beside:3,loop:1.05},either(up(.7)),after(4.1,either(up(.7))),after(9.4,either(drop(1.4)))),
+  one(pond(),on(7,either(brush(1.02,1.8)))),one(table(1.06,1.2)),bent(log(1.02),on(7,either(brush(1.04,1.7)))),one(log(1.02)),one(log(1.0),then(2,ditch(1.7)),then(2,either(log(1.0,1.7)))),one(brush(1.08)),one(table(1.08,1.2)),one(brush(1.05),then(3,either(brush(1.02,1.7)))),one(brush(1.06)),
+  one(log(1.0),on(6,pond()),on(7,either(log(1.0,1.8)))),one(brush(1.06)),one(table(1.05)),one(brush(1.02))],
+ bluegrass:[one(log(.90)),one(brush(1.0)),one(table(.98,1.0)),one(log(.95),then(3,either(brush(.95,1.65)))),one(brush(1.0)),one(table(1.0)),
+  one(pond(),on(8,either(brush(.95,1.65)))),one(table(1.02)),one(ditch(1.6)),bent(brush(1.0),on(7,either(log(.95,1.6)))),one(log(.95)),
+  round(one(table(1.0,1.0),then(3,either(corner(1.0,1.4,2.2,1))))),one(brush(1.02)),one(table(1.02,1.2)),one(log(.95),on(6,pond())),one(brush(1.0)),one(log(.98)),bent(log(.95),on(7,either(brush(.95,1.6)))),one(brush(.98))],
+ jungle:[one(log(.96)),one(brush(1.06)),one(table(1.06,1.0)),one(table(1.04,1.0),then(3,either(brush(1.04,1.9)))),one(brush(1.08)),one(table(1.08,1.2)),
+  one(pond(),on(7,either(brush(1.04,1.8)))),one(brush(1.08)),bent(log(1.02),on(6,either(brush(1.04,1.85)))),one(table(1.08,1.2)),one(brush(1.06),then(2,either(brush(1.04,1.9))),then(3,either(brush(1.04,1.9)))),one(brush(1.08)),one(table(1.08,1.3)),bent(brush(1.06),on(6,either(log(1.02,1.65)))),one(log(1.04)),round(one(table(1.06,1.1),then(3,either(corner(1.02,1.4,2.1,1)))),1.05),
+  one(log(1.0),on(5,pond()),on(7,either(brush(1.04,1.8)))),one(table(1.06)),one(log(1.02)),one(brush(1.04))]
+}
+// All eight had their ground flat and no corners before that (`flat` in country.ts).
+export const trailsBefore:readonly Course[]=[...lands.map(track),...lands.map(l=>trailOf(l.id)!),...lands.filter(l=>beside[l.id]).map(l=>lay(l,beside[l.id],'cross-'+l.id))]
