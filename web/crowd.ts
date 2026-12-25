@@ -24,6 +24,7 @@ import {picture} from './view/textures'
 import {atTheOwnersRail,atWork,kit,promoted} from './people/crowd-jobs'
 import {meanCloth,weave} from './people/crowd-cloth'
 import {dressOf,indoors} from './people/crowd-wardrobe'
+import {waiterOf} from './people/crowd-loge'
 import {ringCrew,type Round} from './people/crowd-crew'
 import {inTheWay} from './people/crowd-way-in'
 import {crewColour,crewShirt,crewWho,inLane,passing,starsAt,uniform,uniformed} from './people/crowd-lane'
@@ -38,7 +39,10 @@ export type Person={x:number,y:number,z:number,yaw:number,size:number,phase:numb
  // Seated or standing, and an optional fixed member of the cast.
  stand?:boolean,who?:number,follow?:number,
  // Clothes in other colours, for a fixed member who plays many people.
- dyed?:boolean}
+ dyed?:boolean,
+ // A guest of the boxes, who has dressed for it, or whoever serves there.
+ role?:Role}
+export type Role='loge'|'waiter'
 // Everyone placed while a venue is being built.
 export const roster:Person[]=[]
 // Put someone in the frame of an object that may itself be nested.
@@ -130,7 +134,7 @@ const acting=`
   t=since(groan,.26);if(t>0.&&t<.9+1.6*b&&c<${headsHeld.toFixed(2)}*groan.w+${headsNear.toFixed(2)}*(1.+front)*close_(groan,46.))pose=3.;
   t=mood.w-.45-.7*c-1.1*lag;if(mood.w>0.&&t>0.&&t<2.6+2.2*b&&a<cares.y)pose=beat;
   // Some get up late and some stay up: lateBy and lingers in crowd-acting.ts.
-  float slow=fract(trait.y*8.3)<.13?1.3+2.6*fract(trait.y*6.37):0.,stay=fract(trait.y*4.57)<.02+.09*cares.x?4.5+3.5*fract(trait.y*9.73):0.,sits=both?${staysUp(0).toFixed(2)}+${(staysUp(1)-staysUp(0)).toFixed(2)}*cares.x+3.*c:2.2+2.4*fract(trait.y*4.1);
+  float slow=fract(trait.y*8.3)<.13?1.3+2.6*fract(trait.y*6.37):0.,stay=fract(trait.y*4.57)<.02+.14*cares.x?4.5+5.5*fract(trait.y*9.73):0.,sits=both?${staysUp(0).toFixed(2)}+${(staysUp(1)-staysUp(0)).toFixed(2)}*cares.x+5.2*c-3.4*clamp(.5*(place.y-1.)/7.+.5*(length(place.xz)-26.)/42.,0.,1.):2.2+2.4*fract(trait.y*4.1);
   t=mood.z-.12-1.0*c*c-.45*lag;if(mood.z>0.&&t>0.&&t<max(sits+stay,${lastsFor(0).toFixed(2)}+${(lastsFor(1)-lastsFor(0)).toFixed(2)}*cares.x+3.*b)){pose=a<.93?beat:0.;if(b<${risen(0).toFixed(2)}+${(risen(1)-risen(0)).toFixed(2)}*cares.x&&t<sits+stay&&t>slow){pose=4.;hands_=both&&!odd?step(1.8+2.6*fract(trait.y*4.1),t-slow):0.;up=smoothstep(0.,.40,t-slow)*(1.+.045*abs(sin(t*(6.+2.*a)))*step(c,.5));}}
   // The rider has fallen: hands to the head, then applause when they sit up. See crowd-acting.ts.
   t=since(fall,.22);if(fall.w>0.&&t>0.){
@@ -238,9 +242,9 @@ ${crowdLight}${crewShirt}${trousersGL}
     both=mix(both,trousers_(both,-crew_),(1.-r_.z)*(1.-smoothstep(${seated?'mix(.50,.84,claps_),mix(.60,.94,claps_)':'.84,.94'},around.z)));
     vec3 body=both*mix(vec3(.88),wash,r_.z)*swap.z*mix(.66,1.,smoothstep(.5,.97,solid));
     ${low?'// Without the soft light of the higher settings a white robe would shine.\n    body*=1.-.16*smoothstep(.45,.80,min(body.r,min(body.g,body.b)));':''}
-    // From across the ring a dozen people share a few dots, and blue beside brown makes grey. What the eye
-    // still tells apart there is the red jacket, so cloth grows stronger in colour with the distance, and skin a little.
-    diffuseColor.rgb=max(vec3(.004),mix(vec3(dot(body,vec3(.2126,.7152,.0722))),body,1.+mix(.16,.58,r_.z)*smoothstep(16.,60.,around.w)));`)
+    // From across the ring a dozen people share a few dots. What a camera still tells apart there are the faces, warm
+    // on dark wool, so skin grows a little stronger with the distance. Cloth does not: that made confetti of a stand.
+    diffuseColor.rgb=max(vec3(.004),mix(vec3(dot(body,vec3(.2126,.7152,.0722))),body,1.+mix(.16,-.04,r_.z)*smoothstep(16.,60.,around.w)));`)
    .replace('#include <normal_fragment_maps>',`
     normal=normalize((viewMatrix*vec4(normalize(across*form.x+vec3(0.,form.y,0.)+ahead*form.z),0.)).xyz);`)
    .replace('#include <aomap_fragment>','#include <aomap_fragment>\n'+crowdLit)
@@ -331,6 +335,8 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
   const stars=starsAt(course);if(stars.length)people=people.filter(p=>!inLane(p,floorOf(course))||p.y>1||stars.every(o=>Math.hypot(o.x-p.x,o.z-p.z)>1.25))
   jobs.push(...atWork(course,(sc.userData.ringThings as {things:{x:number,z:number,r:number}[]}|undefined)?.things));if(!low)people=people.filter(p=>{const q=promoted(p,floorOf(course));if(q)jobs.push({...p,sheet:'standing',cloth:0xcfccc3,mirror:false,tilt:0,packed:0,sky:1,...q});return !q})
  }
+ // Whoever waits at the tables of the boxes. Nobody sits on their tray.
+ jobs.push(...people.filter(p=>p.role==='waiter').map(waiterOf));people=people.filter(p=>p.role!=='waiter')
  // The ring crew, who go in when the round is over. Where nobody could be loaded, web/answer.ts sends cards.
  const round:Round={over:-1,down:()=>false,pair:0};if(!low&&hasFigure({figure:'standing'+crewWho[0]} as Guest)){const about=(sc.userData.ringThings as {things:{x:number,z:number,r:number}[]}|undefined)?.things;jobs.push(...ringCrew(course,round,about),...inTheWay(course,round,about).filter(hasFigure))}
  if(uniformed(course?.circuit?.site))for(const [i,j] of jobs.entries())if(j.job==='hand'&&j.figure?.startsWith('standing'))Object.assign(j,uniform(course?.circuit?.site,i))

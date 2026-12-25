@@ -12,7 +12,7 @@ import {cast,type Person} from '../crowd'
 import {peopleAtHome} from '../home/people'
 import {entryOf} from '../arena/entry'
 import type {Bearing,Nature} from './crowd-acting'
-import {sitsUp,type Mood} from './crowd-mood'
+import {sitsUp,stakeOf,type Mood} from './crowd-mood'
 import type {Guest} from './crowd-parties'
 import {staysHere} from '../venue/one-ring'
 import {feels,type Star} from './cast'
@@ -20,9 +20,9 @@ import {atGate,ownersPlace} from './cast-gate'
 import {crewPosts,starsAt,uniform} from './crowd-lane'
 import type {Left} from './crowd-ways'
 
-const {abs,atan2,cos,floor,hypot,max,min,sin,PI}=Math
+const {abs,atan2,cos,floor,hypot,max,min,round,sin,PI}=Math
 const clip=(x:number)=>x<=0?0:x>=1?1:x,ease=(x:number)=>{const k=clip(x);return k*k*(3-2*k)},swell=(t:number,end:number,rise:number,fall:number)=>t<=0||t>=end?0:ease(t/rise)*ease((end-t)/fall)
-export type Job='trainer'|'groom'|'vet'|'builder'|'crew'|'hand'|'press'|'kneels'|'steward'|'lane'|Star
+export type Job='trainer'|'groom'|'vet'|'builder'|'crew'|'hand'|'press'|'kneels'|'steward'|'lane'|'waits'|Star
 type Disc={x:number,z:number,r:number}
 // Ground where somebody may stay during a ride: off the way of the horses, off the
 // take-off and the landing of every fence, clear of what stands in the ring.
@@ -72,6 +72,19 @@ export function atWork(c:Course|undefined,things:readonly Disc[]=[]):Guest[]{
  let view=-1,place:number[]|undefined
  for(let x=8-f.half;x<=f.half-8;x+=3)for(let z=13-f.north;z<=f.south-13;z+=3){const room=free(x,z,.9);if(room<4.6||beside(x,z,9))continue;const score=min(room,7)-.05*hypot(x,z)-.03*abs(z-18);if(score>view){view=score;place=[x,z]}}
  if(place)out.push(worker(place[0],place[1],atan2(-place[0],-place[1]+4),'builder','job1',cast.official[0],5.2,{cloth:0x4a4f38}))
+ // At a Grand Prix the crew stands ready at more than one fence, in twos and threes, and nearly every picture on
+ // television has some of them in it: one looks along the fence, one has the hands behind the back, two talk.
+ const troops=site===undefined?0:round(.4+2.2*stakeOf(c)),stood:number[][]=crew?[at(crew.g,crew.u,0)]:[]
+ for(let n=0;n<troops;n++){
+  let top=-1,troop:{at:number[][],in:number}|undefined
+  for(const {g} of jumps)for(const u of [-1,1])for(const far of [2.5,3.2,4]){
+   const w=u*(g.w/2+far),spots=[at(g,w,-.55),at(g,w+u*.35,.38),at(g,w+u*1.15,-.28)],mid=spots[0],room=min(...spots.map(([x,z])=>free(x,z,.45)));if(room<3.3||spots.some(([x,z])=>beside(x,z,4.5))||stood.some(q=>hypot(q[0]-mid[0],q[1]-mid[1])<17))continue
+   const score=min(room,6)-.3*far-.02*hypot(mid[0],mid[1]);if(score>top){top=score;troop={at:spots,in:atan2(-u*g.d[1],-u*g.d[0])}}
+  }
+  if(!troop)break
+  stood.push(troop.at[0]);const many=(n+(site??0))%3===1?2:3
+  for(const [k,[x,z]] of troop.at.slice(0,many).entries())out.push(worker(x,z,troop.in+[.35,-.5,.15][k],'hand','standing'+cast.crew[k%2],cast.crew[k%2],.9+1.7*k+2.3*n,{...uniform(site,k+2*n+1),size:[1.01,.96,1.04][(k+n)%3]}))
+ }
  return out
 }
 // Philippa has come to see her horse. She stands at the rail by herself, and whoever stood close to her
@@ -140,7 +153,7 @@ export function trade(poses:string[]){
   if(lies>0||fell>0){
    // They all know what a fall looks like. They start, and stop when the rider sits up.
    if(job==='groom'){over(o,N.smouth,swell(fell,sitsUp+1.0,.16,.8));o.lean-=.16*lies;o.lift+=1.2*swell(fell,1.4,.1,.9);over(o,N.shead,.0);o.dismay=max(o.dismay,lies);claps(o,n,now,0)}
-   else if(job!=='crew'&&job!=='hand')over(o,N.ready,lies)
+   else if(job!=='crew'&&job!=='hand'&&job!=='waits')over(o,N.ready,lies)
    if(job!=='groom')o.dismay=max(o.dismay,.45*lies)
    o.lean-=.05*lies;o.lift-=.9*swell(sits,1.6,.3,.9)
   }
