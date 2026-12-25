@@ -32,6 +32,8 @@
 //                                        -1 left), and with each `nth` in another way: a fist thrown up out of the irons, a wave to
 //                                        the last row, both arms, three claps for the mare and then the open hand (it was her), the
 //                                        fist on the heart and then out to them. Which comes first is his own. Big enough for behind.
+//   moment(actor,'cup',t,{hand})         for as long as it takes. The cup stands before him on the saddle, web/show/honour/cup.ts, and
+//                                        at the second `hand` he lifts it over his head with both hands. The lens: low in front of him.
 //
 // After a round of the player the last three come by themselves, from the events of the ride (version 26 on).
 // tools/shoot/rider-clay.ts draws them: '{"moment":"clear"}'.
@@ -46,9 +48,9 @@ const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 const span=(t:number,a:number,up:number,b=Infinity,down=.4)=>smooth((t-a)/up)*(1-smooth((t-b)/down))
 const hit=(t:number,at:number,up=.10,down=.22)=>smooth((t-at+up)/up)*(1-smooth((t-at)/down))
 
-export const moments=['lane','greet','ready','clear','rail','beaten','taken','prize','stand'] as const
+export const moments=['lane','greet','ready','clear','rail','beaten','taken','prize','stand','cup'] as const
 export type Name=typeof moments[number]
-export const lasts:Record<Name,number>={lane:7,greet:2.6,ready:2.6,clear:6,rail:5.4,beaten:5,taken:3.2,prize:26,stand:3.7}
+export const lasts:Record<Name,number>={lane:7,greet:2.6,ready:2.6,clear:6,rail:5.4,beaten:5,taken:3.2,prize:26,stand:3.7,cup:30}
 export type Told={at?:Vector3,to?:Vector3,along?:Vector3,place?:number,hand?:number,nth?:number,side?:1|-1}
 export type Asked=Told&{name:Name,t:number}
 export function moment(actor:{root:Object3D},name?:Name,seconds=0,told:Told={}){
@@ -72,7 +74,9 @@ export function clasp({to,along,t,name,hand=0}:Asked,root:Object3D):{at:Vector3,
 // Where a hand goes that has left its rein. air: metres from its shoulder, forward, up and out. neck: on the side of the neck,
 // along it, up and off the skin, as in ride-pat.ts. thigh: hanging down behind it. held: the hand of somebody else.
 // far: how much of the last bend goes out of the elbow, 0 to 1.
-export type Hand={off:number,air:number,to:[number,number,number],neck:number,on:[number,number,number],held:number,flat:number,shut:number,far?:number}
+export type Hand={off:number,air:number,to:[number,number,number],neck:number,on:[number,number,number],held:number,flat:number,shut:number,far?:number,
+ // Where two hands have one thing between them: metres of each from the middle of him, and where its thumb and its elbow point, forward, up and out.
+ apart?:number,thumb?:[number,number,number],elbow?:[number,number,number]}
 export type Act={
  up:number                                 // stands in the irons, 0 to 1
  pelvis:number,chest:number,lift:number    // on top of his seat
@@ -156,6 +160,8 @@ const greetings:readonly ((a:Act,t:number,g:Joy,s:1|-1,arm:Hand,other:Hand)=>voi
  }
 ]
 
+// The cup: how far its ears are from its middle, web/show/honour/cup.ts. It is up so many seconds after it left the saddle.
+export const ear=.183,raised=.55
 const scores:Record<Name,(a:Act,t:number,who:number,asked?:Asked)=>void>={
  lane(a,t){
   const long=span(t,-1,.5,6.1,.8),breath=span(t,.7,.55,1.35,.9),up=span(t,2.1,.7,3.3,.6),stroke=span(t,3.2,.5,5.0,.5),go=smooth((t-3.75)/1.2),again=span(t,5.4,.6,6.4,.6)
@@ -249,6 +255,18 @@ const scores:Record<Name,(a:Act,t:number,who:number,asked?:Asked)=>void>={
   if(place>1&&asked?.at){const l=span(t,glance,.5,glance+2,.6);a.look+=l;a.nod-=.12*hit(t,glance+1.1,.25,.35)}
   // A hand on the neck, for the one who did the jumping.
   const h=a.hands[1],hand=span(t,pat,.3,pat+1.9,.4);if(hand>0&&!h.held){h.off=hand;h.neck=span(t,pat+.15,.35,pat+1.8,.45);h.on=[.06-.06*sin(2*PI*(t-pat)/.9),.02,.03*abs(sin(PI*(t-pat)/.45))];h.flat=hand;h.shut=.5;a.chest+=.16*h.neck;a.pelvis+=.08*h.neck}
+ },
+ cup(a,t,who,asked){
+  // It stands before him on the saddle, an ear in each hand, for as long as the hymn takes. At `hand` it goes up.
+  const u=t-(asked?.hand??1.5),g=glad[who]??glad[0],p=joy(1.1+max(0,u),who),f=a.face
+  // He looks down at it and breathes in, it sinks a little, and then he is out of the irons and holds it up to the last row.
+  const sees=span(u,-1.0,.40,-.02,.30),breath=span(u,-.75,.50,.05,.35),dip=hit(u,.02,.26,.22),up=span(u,.02,raised,9),over=hit(u,.62,.14,.34);let shake=0;for(let i=0;i<max(2,g.pumps);i++)shake+=hit(u,1.36+.44*i,.17,.21)
+  a.up=up;a.lift=.055*up;a.pelvis=-.03*up;a.chest=.11*dip-.15*up-.04*over+.03*shake;a.breath=breath;a.shoulders=.010*breath-.010*dip+.032*up
+  // First up to the cup, then down to the people behind the lens and along the stand.
+  const there=span(u,.10,.30,1.15,.45),out=span(u,1.25,.5,9);a.nod=-.34*sees+.30*there+.05*out;a.raise=-.24*sees+.24*there;a.look=.34*sin(1.5*(u-1.25))*out;a.gaze=.12*sin(1.9*(u-1.1))*out
+  for(const h of a.hands){h.off=h.air=1;h.to=[mix(.27,.30,up)+.15*sin(PI*up)+.045*shake,mix(-.245,.455,up)-.020*dip+.015*over-.050*shake,0];h.apart=ear;h.thumb=[mix(0,-.45,up),mix(1,.25,up),mix(-.45,-1,up)];h.elbow=[-.05,-.30,mix(.13,.42,up)];h.shut=.95}
+  for(const n in p){const v=p[n as 'jaw'];if(typeof v==='number'&&n!=='jaw'&&n!=='blow'&&n!=='nod')f[n as 'jaw']=v*up}
+  const shout=span(u,.22,.20,1.75,.6);f.jaw=.52*shout+.16*hit(u,2.3,.12,.2);f.browOut=max(f.browOut,.45*shout);f.browIn=max(f.browIn,.20*breath);f.press=.30*breath*(1-shout)
  }
 }
 // Which of the three comes by itself after the last landing: none over the small fences, where a hand on the neck will do.
