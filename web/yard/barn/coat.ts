@@ -36,8 +36,12 @@ export const near:readonly (readonly [string,string])[]=[
      hideAO=mix(hideAO,1.-(1.-hideAO)*.22,trunk_*smoothstep(1.06,1.22,R.y));}`],
  // So did the wrinkles that were cut into the sculpture. The muscles have a picture of their own and stay.
  ['hairN=vec3(m,','m*=1.-.86*trunk_;hairN=vec3(m,'],
- // The folds before the blade and the ribs were made for a horse that is seen across the ring.
- ['float g_=.30*exp(-dot(fold_,fold_));hideRise*=1.-g_;hideForm*=1.-.8*g_;','fold_*=vec2(.70,.78);float g_=.88*exp(-dot(fold_,fold_));hideRise*=1.-g_;hideForm*=1.-.8*g_;{vec2 rib_=(R.xy-vec2(-.02,1.24))*vec2(2.7,4.6);float few_=exp(-dot(rib_,rib_)*dot(rib_,rib_))*clamp(.62+.75*cloud3(R*vec3(2.3,3.,2.3)+cloudOwn),0.,1.);hideRise*=1.-.86*few_;hideForm*=1.-.62*few_;}'],
+ // The folds before the blade and the ribs were made for a horse that is seen across the ring. There he
+ // is looked up in the picture of his muscles as if from farther away: what is large stays, what lies
+ // side by side like the teeth of a comb is gone. Veins lie lower down and are left alone.
+ ['vec3 form=mix(textureGrad(formMap,formAt,dFdx(vNormalMapUv),dFdy(vNormalMapUv)).rgb,textureGrad(workMap,formAt,dFdx(vNormalMapUv),dFdy(vNormalMapUv)).rgb,work_)*2.-1.;',`vec2 rib_=(R.xy-vec2(-.02,1.24))*vec2(2.7,4.6);float ribs_=exp(-dot(rib_,rib_)*dot(rib_,rib_)),broad_=trunk_*max(smoothstep(1.28,1.44,R.y)*smoothstep(.10,.26,R.x),.75*ribs_*smoothstep(1.02,1.14,R.y)),far_=mix(1.,max(1.,.034/max(px,.0002)),broad_);
+    vec2 wideX=dFdx(vNormalMapUv)*far_,wideY=dFdy(vNormalMapUv)*far_;vec3 form=mix(textureGrad(formMap,formAt,wideX,wideY).rgb,textureGrad(workMap,formAt,wideX,wideY).rgb,work_)*2.-1.;`],
+ ['float g_=.30*exp(-dot(fold_,fold_));','hideRise*=1.-.45*ribs_;hideForm*=1.-.45*ribs_;float g_=.30*exp(-dot(fold_,fold_));'],
  // Summer hair is a centimetre long and fine as silk. Drawn as thick as for the show ring it was plush.
  ['size_=clamp(log2(px/.00042),0.,2.)','size_=clamp(log2(px/.00062),0.,1.6)'],
  ['long_=mix(.00100,.00062,','long_=mix(.00074,.00056,'],

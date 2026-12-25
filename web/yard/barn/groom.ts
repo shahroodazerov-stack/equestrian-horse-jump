@@ -69,6 +69,8 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
  // Whoever goes round him has the open door at his shoulder there too: the light goes past his head with
  // you, or one would brush his other side in his own shade.
  let door:T.Vector3|undefined
+ // So low a light runs along him, and with the shade of the ring there were rows of dots in it.
+ const shade=set.sun.shadow,was={normal:shade.normalBias,bias:shade.bias};shade.normalBias=.024;shade.bias=-.0009
  function daylight(dt:number){
   const to=flank<0?0:1;if(s.round===to)return
   door??=set.sun.position.clone();s.round=to>s.round?Math.min(to,s.round+dt/1.7):Math.max(to,s.round-dt/1.7);const u=1-2*ease(s.round)
@@ -89,13 +91,13 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
    tip.set(1.15,2.19,flank*.095).applyMatrix4(pose.face).applyMatrix4(pose.root).sub(lens.from);held.subVectors(lens.to,lens.from);const far=Math.hypot(held.x,held.z),ahead=(tip.x*held.x+tip.z*held.z)/far,side=Math.abs(tip.x*held.z-tip.z*held.x)/far
    // From the ears down to his chin. If both do not find room, one goes back until they do.
    skin.copy(l.lips).applyMatrix4(pose.face).applyMatrix4(pose.root).sub(lens.from);skin.y-=feel.chin;const below=Math.min(0,Math.atan2(skin.y,Math.max(.15,(skin.x*held.x+skin.z*held.z)/far))-Math.atan2(held.y,far)+lens.fov*Math.PI/360*.86)*Math.min(1,says*2)
-   const need=ahead>.15&&side/ahead<Math.tan(lens.fov*Math.PI/360)*width/height*1.45?Math.atan2(tip.y,ahead)-Math.atan2(held.y,far)-lens.fov*Math.PI/360*.87:0,down=ease(s.bent)*mix(mix(.5,1,s.low),s.low,ease(s.wide)),most=mix(.30,.46,ease(s.wide)),room=s.turn>.3?clip((h.y+slip.y+.92)/.26):1,over=side/Math.max(ahead,.1)<2?Math.max(need-most*room*(1-down),below<0?need-below:0):0,goal=below<0&&need>below?mix(need,below,.5+.3*a_.come):need+below
-   s.tilt+=(clip(goal,mix(-.06,-.30,a_.come),most)*room*(1-down)-s.tilt)*(1-Math.exp(-dt*(still?.8:mix(3.4,6.5,a_.come))));lens.to.y+=Math.tan(s.tilt)*far
+   const need=ahead>.15&&side/ahead<Math.tan(lens.fov*Math.PI/360)*width/height*1.45?Math.atan2(tip.y,ahead)-Math.atan2(held.y,far)-lens.fov*Math.PI/360*.87:0,down=ease(s.bent)*mix(mix(.3,1,s.low),s.low,ease(s.wide)),most=mix(.30,.46,ease(s.wide)),room=s.turn>.3?clip((h.y+slip.y+.92)/.26):1,over=side/Math.max(ahead,.1)<2?Math.max(need-most*room*(1-down),below<0?need-below:0):0,goal=below<0&&need>below?mix(need,below,.5+.3*a_.come):need+below
+   s.tilt+=(clip(goal,mix(-.06,-.30,a_.come),most)*room*(1-down)-s.tilt)*(1-Math.exp(-dt*(still?.8:mix(3.4,6.5,Math.max(a_.come,Math.min(1,a_.sore*2))))));lens.to.y+=Math.tan(s.tilt)*far
    // And so does his mouth. A little to the side is enough, for the hand must stay where it is.
    tip.copy(l.lips).applyMatrix4(pose.face).applyMatrix4(pose.root).sub(lens.from);const deep=(tip.x*held.x+tip.z*held.z)/far,off=(tip.z*held.x-tip.x*held.z)/far,edge=Math.atan(Math.tan(lens.fov*Math.PI/360)*width/height)*.84,out=deep>.1?Math.atan2(off,deep):0
    const front=tall(width/height)*ease(((now?.rest.x??0)-.30)/.30),wants=clip(Math.abs(out)-edge*mix(1,.8,front),0,Math.max(mix(.20,.42,s.behind),.25*front))*Math.sign(out)*Math.max(s.wide,front)*(Math.sign(out)*(now?h.x+slip.x:0)<-.70?0:1);s.pan+=(wants-s.pan)*(1-Math.exp(-dt*(still?.6:1.2)));held.subVectors(lens.to,lens.from).applyAxisAngle(up.set(0,1,0),-s.pan);lens.to.copy(lens.from).add(held)
    // Where turning does not help, one goes back another step.
-   const lost=Math.max(over,Math.abs(out)-edge-.12);s.more=clip(s.more+dt*(still?0:lost>.02&&says>.25?mix(.95,1.7,a_.come)*clip(lost*7+.3):lost<-.06||says<.05?-.30:0))
+   const lost=Math.max(over,Math.abs(out)-edge-.12);s.more=clip(s.more+dt*(still?0:lost>.02&&says>.25?1.7*clip(lost*7+.3):lost<-.06||says<.05?-.30:0),0,1+.8*ease(s.bent)*(1-s.low))
   }
   const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=width/height;c.lookAt(lens.to);if(lens.roll)c.rotateZ(lens.roll);c.updateProjectionMatrix();c.updateMatrixWorld()
   // A hand that lies on him goes with his skin and not with the picture. When he leans, or when
@@ -230,6 +232,6 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
   deed():Groomed{
    return {did:'groom',clean:share(),lay:count.all?count.with/count.all:1,gentle:count.soft+count.hard?count.soft/(count.soft+count.hard):1,itched:s.itched,feet:feet.map(f=>f>=1) as Groomed['feet'],felt:felt.filter(y=>y<.22).length>=2,seconds:Math.round(s.time)}
   },
-  dispose(){delete l.root.userData.way;lipsOff(l);hand.dispose();air.dispose();coat.dispose();unshoe()}
+  dispose(){shade.normalBias=was.normal;shade.bias=was.bias;delete l.root.userData.way;lipsOff(l);hand.dispose();air.dispose();coat.dispose();unshoe()}
  }
 }
