@@ -1359,7 +1359,7 @@ float wade(){
 // Pace, bend and the stores: impulsion, balance, heat and strength.
 // Seconds until he meets something on an arc, at most T.
 float freeFor(float turn,float v,float T,const int*by,int b,const int*at,int g){
- float x=s.u,z=s.v,yaw=s.yaw;const bool ring=s.mode!=2&&s.v>-gateEnd-.5f;
+ float x=s.u,z=s.v,yaw=s.yaw;const bool ring=s.mode!=2&&s.v>-gateEnd-.5f; // outside the gate there is no rail yet
  int past=0; // fences he stands in, or that he comes to rightly on this way
  for(int k=0;k<g;k++){const Gate&q=gates[at[k]];const float in=along(q,x,z);if(in>-.5f&&in<q.depth+.5f&&fabsf(across(q,x,z))<q.width*.5f+.7f)past|=1<<k;}
  for(float t=.1f;t<=T;t+=.1f){
