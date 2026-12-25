@@ -37,12 +37,12 @@ export const fine=12
 // The light of the ring on people, from whoever was dressed last: the numbers of the crowd, which go on living.
 export const lit:{live?:Record<string,T.IUniform>}={}
 // How much brown the skin has, and the iris: its edge, its middle and how dark the ring is.
-const looks:Record<string,{deep:number,rim:readonly [number,number,number],heart:readonly [number,number,number],ring:number}>={
+const looks:Record<string,{deep:number,tan?:number,rim:readonly [number,number,number],heart:readonly [number,number,number],ring:number}>={
  tomek:{deep:0,rim:[.046,.021,.008],heart:[.105,.052,.020],ring:.60},                       // light brown
  hanneke:{deep:0,rim:[.105,.125,.140],heart:[.240,.250,.235],ring:.72},                     // pale grey
  philippa:{deep:.78,rim:[.014,.0070,.0040],heart:[.042,.0190,.0080],ring:.45},              // dark brown
  madame:{deep:0,rim:[.050,.066,.040],heart:[.135,.120,.052],ring:.66},                      // green with some brown
- president:{deep:0,rim:[.070,.110,.165],heart:[.200,.245,.290],ring:.60},                   // blue, washed out
+ president:{deep:0,tan:.30,rim:[.070,.110,.165],heart:[.200,.245,.290],ring:.60},                   // blue, washed out
  steward:{deep:.30,rim:[.018,.0090,.0045],heart:[.060,.0270,.0100],ring:.50},               // dark brown
  groom:{deep:0,rim:[.034,.040,.022],heart:[.110,.088,.034],ring:.62}}                       // hazel
 // Where the two balls lie in the resting head, and how large they are.
@@ -210,7 +210,7 @@ export function body(who:string,stage:T.IUniform<T.DataTexture>,live:Record<stri
   let from:TexImageSource=i;if(low){const c=document.createElement('canvas');c.width=c.height=1024;const x=c.getContext('2d')!;x.drawImage(i,0,0,1024,1024);from=c}
   const t=new T.Texture(from as HTMLImageElement);t.flipY=false;t.premultiplyAlpha=false;if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=low?2:8;t.needsUpdate=true;pictures.set(key,{t,of:1});return t}
  const eyes=eyesOf(pack),own=looks[who]??looks.steward
- const uniforms:Record<string,T.IUniform>={...live,stage,row_:{value:0},face_:{value:new Float32Array(6)},colour_:{value:texture(colour,true)},slope_:{value:texture(slope,false)},eyes_:{value:eyes.at},ball_:{value:eyes.r},watch_:{value:new T.Vector4(0,1.6,0,0)},mane_:{value:0},roots_:{value:new T.Vector3(...(manes[who]?.root??[0,0,0])).multiplyScalar(.90)},under_:{value:manes[who]?.under??.40},deep:{value:own.deep},rim_:{value:new T.Vector3(...own.rim)},heart_:{value:new T.Vector3(...own.heart)},ring_:{value:own.ring},dyed_:{value:new T.Vector4(...(pack.dye??[0,0,0]),pack.dye?1:0)},
+ const uniforms:Record<string,T.IUniform>={...live,stage,row_:{value:0},face_:{value:new Float32Array(6)},colour_:{value:texture(colour,true)},slope_:{value:texture(slope,false)},eyes_:{value:eyes.at},ball_:{value:eyes.r},watch_:{value:new T.Vector4(0,1.6,0,0)},mane_:{value:0},roots_:{value:new T.Vector3(...(manes[who]?.root??[0,0,0])).multiplyScalar(.90)},under_:{value:manes[who]?.under??.40},deep:{value:own.deep},tan_:{value:own.tan??0},rim_:{value:new T.Vector3(...own.rim)},heart_:{value:new T.Vector3(...own.heart)},ring_:{value:own.ring},dyed_:{value:new T.Vector4(...(pack.dye??[0,0,0]),pack.dye?1:0)},
   cut_:{value:tailored.has(who)?1:0},skirt_:{value:skirted.has(who)?1:0},legs_:{value:legsOf(pack)},swap_:{value:[0,1,2].map(()=>new T.Vector4(1,1,1,0))},into_:{value:[0,1,2].map(()=>new T.Vector4())},lift_:{value:[new T.Vector4(),new T.Vector4()]},hand_:{value:[new T.Vector2(),new T.Vector2()]},...sleevesOf(pack),ears_:{value:earsOf(pack)}}
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.9,side:T.DoubleSide,alphaToCoverage:!low})
  m.onBeforeCompile=q=>{
@@ -220,7 +220,7 @@ export function body(who:string,stage:T.IUniform<T.DataTexture>,live:Record<stri
  uniform highp sampler2D stage;uniform int row_;uniform sampler2D colour_,slope_;uniform vec4 dyed_,swap_[3],into_[3];uniform vec3 ears_[2];
  ${sewn}
  varying vec3 at_,slant_;varying vec4 turn_;varying vec2 on_;flat varying float kind_;vec3 lean_;float shut_,gloss_,free_,iris_,fuzz_,fold_,ear_,open_;vec3 calm_,strand_;
- uniform vec3 rim_,heart_,roots_,eyes_[2];uniform float deep,ring_,ball_,under_;varying vec3 rest_;flat varying vec3 look_,hole_;varying float below_;
+ uniform vec3 rim_,heart_,roots_,eyes_[2];uniform float deep,tan_,ring_,ball_,under_;varying vec3 rest_;flat varying vec3 look_,hole_;varying float below_;
 ${crowdLight}
  float hh(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
  float nn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -284,6 +284,8 @@ ${crowdLight}
    c_.rgb*=exp(-vec3(.055,.34,.31)*(1.-.45*deep)*blood_-vec3(.22,.36,.53)*brown_*mix(.4,1.,head_))*(1.-.10*fall_);
    // The blue is measured in photographs, as on the riders. A neck was the yellowest of all.
    c_.b*=1.06+.18*(1.-head_*smoothstep(-.145,-.095,y_));c_.rgb*=mix(vec3(1.),vec3(.95,1.03,1.03),deep);
+   // A head without hair has seen every summer. As pale as the picture of his skin it was a lamp under the lights of a hall.
+   c_.rgb*=1.-tan_*mix(vec3(.62,.80,.98),vec3(1.,1.12,1.25),smoothstep(.030,.075,y_)*head_);
   }
   // In the ground of a fold there is less light than on its ridge.
   diffuseColor=vec4(c_.rgb,cover_);
@@ -294,7 +296,8 @@ ${crowdLight}
   // The lower edge of a head of hair is no ledge.
   if(kind_>1.5&&kind_<2.5)lean_=normalize(vec3(lean_.x,max(lean_.y,-.12),lean_.z));
   vec4 e0=SLOT(58),w0=SLOT(59),e1=SLOT(60),w1=SLOT(61),h0=SLOT(62);
-  shut_=(1.-.80*hides(at_,lean_,e0.xyz,w0.xyz,.046))*(1.-.80*hides(at_,lean_,e1.xyz,w1.xyz,.046))*(1.-.55*hides(at_,lean_,h0.xyz,h0.xyz+vec3(0.,.02,0.),.105)*step(at_.y,h0.y-.06));
+  // Two arms before a chest leave it some light from below. With less of it a dark coat had a black hole under the arm.
+  shut_=(1.-.62*hides(at_,lean_,e0.xyz,w0.xyz,.046))*(1.-.62*hides(at_,lean_,e1.xyz,w1.xyz,.046))*(1.-.55*hides(at_,lean_,h0.xyz,h0.xyz+vec3(0.,.02,0.),.105)*step(at_.y,h0.y-.06));
   // Rain lies on hair and shoulders.
   float wet_=SLOT(56).w*(.36+.64*clamp(lean_.y*1.4+.25,0.,1.));if(kind_>.5&&kind_<1.5)wet_*=.35;diffuseColor.rgb*=1.-(kind_>1.5&&kind_<2.5?.55:.42)*wet_;`)
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(gloss_,min(gloss_,.5),wet_);')
@@ -327,6 +330,8 @@ ${crowdLight}
    free_=kind_>1.5&&kind_<2.5?1.:mix(1.,own_,skull)*mix(1.,side_,chest);reflectedLight.directDiffuse*=free_;reflectedLight.directSpecular*=free_;}
   #endif
   reflectedLight.indirectDiffuse*=shut_;reflectedLight.indirectSpecular*=shut_;
+  // Where an arm throws its shadow on a coat, the lit sleeve and the sand beside it still shine into it. In the hall it was a hole.
+  if(kind_<.5){float left_=dot(reflectedLight.directDiffuse,vec3(.33))/max(.004,dot(diffuseColor.rgb,vec3(.33)));reflectedLight.indirectDiffuse+=diffuseColor.rgb*.31831*mix(.62,0.,smoothstep(.0,.45,left_))*shut_*(1.-SLOT(54).x);}
   {float nv=clamp(dot(normal,geometryViewDir),0.,1.);
    // Skin throws light about in its hollows, wool holds it in its nap, tips of hair let it through.
    if(kind_>.5&&kind_<1.5){vec3 k=diffuseColor.rgb;reflectedLight.indirectDiffuse*=mix(vec3(1.05,.985,.95),vec3(1.02,1.,.98),deep)*mix(.40,1.,smoothstep(.05,1.,open_));reflectedLight.indirectDiffuse+=soft_(normal)*pow(1.-nv,3.5)*vec3(.026,.022,.019)*shut_;reflectedLight.indirectSpecular*=.75-.25*deep;}
@@ -334,7 +339,7 @@ ${crowdLight}
    if(kind_<.5&&gloss_>.90)reflectedLight.indirectSpecular*=.35;
    if(kind_>1.5&&kind_<2.5)reflectedLight.indirectSpecular*=.55;}`)
  }
- m.customProgramCacheKey=()=>'cast-body-18'+low
+ m.customProgramCacheKey=()=>'cast-body-19'+low
  const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});depth.onBeforeCompile=q=>dressed(q,uniforms,false);depth.customProgramCacheKey=()=>'cast-shadow-3'
  const mesh=new T.Mesh(g,m);mesh.name=who[0].toUpperCase()+who.slice(1);mesh.customDepthMaterial=depth;mesh.castShadow=mesh.receiveShadow=true;mesh.matrixAutoUpdate=false;mesh.visible=false
  // The points come from the stage, so the frustum is asked about the place.
