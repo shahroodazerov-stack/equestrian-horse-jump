@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import {boardOf,gained,lostWords,meaning,rankOf,type Row} from '../../web/interface/finish-words'
 const row=(place:number,name:string,faults:number|undefined,time:number,you=false):Row=>({place,name,horse:'',...(faults===undefined?{}:{faults}),time,...(you?{you}:{})})
-const say=(rows:Row[],more={})=>{const me=rows.find(r=>r.you)!;return meaning({score:me.faults??0,time:me.time!,limit:70,late:Math.max(0,Math.ceil(me.time!-70)),standing:{rows,open:false,...more}})}
+const say=(rows:Row[],more={},late=0)=>{const me=rows.find(r=>r.you)!;return meaning({score:me.faults??0,time:me.time!,limit:70,late,standing:{rows,open:false,...more}})}
 // In front, and by how much.
 assert.equal(say([row(1,'You',0,60.1,true),row(2,'Clara Heller',0,60.52)]),'0.42 s ahead of Clara Heller.')
 assert.equal(say([row(1,'You',0,60.1,true),row(2,'Clara Heller',4,58)]),'Nobody else clear.')
@@ -10,13 +10,12 @@ assert.equal(say([row(1,'You',4,60,true),row(2,'Clara Heller',8,58)]),'')
 // Behind, by time or by a rail.
 assert.equal(say([row(1,'Clara Heller',0,59),row(2,'Noah Delcourt',0,60),row(3,'You',0,60.5,true)]),'1.50 s behind Clara Heller.')
 assert.equal(say([row(1,'Clara Heller',0,59),row(2,'Noah Delcourt',0,62),row(3,'Iris Vos',0,64),row(4,'You',4,61,true)]),'With one rail less 2nd.')
-// Four faults without a rail down: 83.98 s where 70 are allowed, a fault for every four
-// seconds begun. In a jump-off it is one for every second.
-assert.equal(say([row(1,'Clara Heller',0,59),row(2,'Noah Delcourt',0,62),row(3,'Iris Vos',4,64),row(4,'You',4,83.98,true)]),'Inside the time 3rd.')
-assert.equal(meaning({score:4,time:73.98,limit:70,mode:3,standing:{open:false,rows:[row(1,'Clara Heller',0,59),row(2,'Noah Delcourt',0,62),row(3,'Iris Vos',4,64),row(4,'You',4,73.98,true)]}}),'Inside the time 3rd.')
+// Four faults without a rail down, all of them for the time as the judges counted it. One
+// second may cost one fault or a quarter of one, depending on the riding.
+for(const time of [73.98,83.98])assert.equal(say([row(1,'Clara Heller',0,59),row(2,'Noah Delcourt',0,62),row(3,'Iris Vos',4,64),row(4,'You',4,time,true)],{},4),'Inside the time 3rd.')
 // Six rails and 27.9 s too long are 31 faults, and the time was not what cost the place.
-assert.equal(say([row(1,'Clara Heller',0,59),row(2,'Noah Delcourt',4,62),row(3,'Iris Vos',8,64),row(4,'You',31,97.9,true)]),'')
-assert.equal(say([row(1,'Clara Heller',0,59),row(2,'Noah Delcourt',4,62),row(3,'Iris Vos',5,64),row(4,'You',6,71.5,true)]),'With one rail less 2nd.')
+assert.equal(say([row(1,'Clara Heller',0,59),row(2,'Noah Delcourt',4,62),row(3,'Iris Vos',8,64),row(4,'You',31,97.9,true)],{},7),'')
+assert.equal(say([row(1,'Clara Heller',0,59),row(2,'Noah Delcourt',4,62),row(3,'Iris Vos',5,64),row(4,'You',6,71.5,true)],{},2),'With one rail less 2nd.')
 assert.equal(say([row(1,'Clara Heller',0,59),row(2,'You',1,61,true)]),'')
 assert.equal(say([row(1,'Clara Heller',0,59),row(2,'Noah Delcourt',12,60),row(3,'You',20,61,true)]),'')
 assert.equal(say([row(1,'Clara Heller',0,59),row(2,'Noah Delcourt',1,60),row(3,'You',1,61.25,true)]),'1.25 s behind Noah Delcourt, same faults.')
