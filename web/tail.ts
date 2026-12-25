@@ -66,6 +66,12 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
  // When he tucks his croup under him or lets it up, the flesh below the dock turns with the pelvis, by three
  // centimetres a hand's breadth down. Asked of the standing horse alone, the hair there ran under the skin.
  const pelvis=own?.body.skeleton.getBoneByName('Pelvis'),rest=parent.position.clone(),turned=new T.Matrix4(),spot=new T.Vector3(),seatX=new Float64Array(16),seatY=seatX.slice()
+ // How far the pelvis has rolled against the back, nose up for more.
+ const leans=()=>{
+  if(!pelvis)return 0
+  for(const o of [parent.parent!,parent])if(o.matrixAutoUpdate)o.updateMatrix()
+  const e=turned.multiplyMatrices(parent.parent!.matrix,parent.matrix).invert().multiply(pelvis.matrix).elements;return Math.atan2(e[1],e[0])
+ }
  const settle=(back:number,rise:number,much:number)=>{
   if(!pelvis||!much)return
   for(const o of [parent.parent!,parent])if(o.matrixAutoUpdate)o.updateMatrix()
@@ -198,8 +204,8 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
  }
  // Puts the ropes to the end of the dock, which the lines of the waves have found, and lays the
  // middle of the tail and every bundle along them.
- type Moving={t:number,drive:number,speed:number,phase:number,touch:number,flight:number,gait:Gaits,swish:number,wet:number,turn:number,still:number,open:number}
- function onRopes(ropes_:Hanging,{t,drive,speed,phase,touch,flight,gait,swish,wet,turn,still,open}:Moving,x:number,y:number,z:number){
+ type Moving={t:number,drive:number,speed:number,phase:number,touch:number,flight:number,gait:Gaits,swish:number,wet:number,turn:number,still:number,held:number,open:number}
+ function onRopes(ropes_:Hanging,{t,drive,speed,phase,touch,flight,gait,swish,wet,turn,still,held,open}:Moving,x:number,y:number,z:number){
   const s=DOCK*fine,first=Math.floor(s),long=lowest-DOCK
   asked.at.lerpVectors(guide[first],guide[first+1],s-first);asked.along.subVectors(guide[first+1],guide[first-1]).normalize()
   asked.up.set(asked.along.y,-asked.along.x,0).normalize();x+=DX;y+=DY;asked.at.x+=x;asked.at.y+=y;asked.at.z+=z
@@ -223,7 +229,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
   // A tail that he presses on is held by its muscles and lies between his thighs: there it goes by the
   // line that was worked out, or his hocks kick it about like a rag. The ropes go on all the same.
   for(let j=from;j<=fine;j++){
-   const m=3*j,dx=still*(guide[j].x+x-laid[m]),dy=still*(guide[j].y+y-laid[m+1]),dz=still*(guide[j].z+z-laid[m+2])
+   const m=3*j,firm=Math.max(still,held),dx=firm*(guide[j].x+x-laid[m]),dy=firm*(guide[j].y+y-laid[m+1]),dz=still*(guide[j].z+z-laid[m+2])
    guide[j].set(laid[m]+dx-x,laid[m+1]+dy-y,laid[m+2]+dz-z)
   }
   // Every bundle hangs between its two ropes, where they were a moment ago, and the longer ago the
@@ -353,6 +359,16 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
   // And a dock that is carried by the canter already has little room above it: more than level it does not go, and the hair falls from it.
   const room=1.18-Math.min(.6,carried)
   const cast=(f:number,delay:number)=>{const a=thrown(f,delay)*(strings?.12:1),x=felt(f,delay),b=x>0?room*Math.tanh(x/room):x;return a+b*(b>0?1-.75*clip(a/1.3):1)}
+  // At the canter and over a fence on ropes: how far below level each link points, seen from the ground. A jumper
+  // carries the dock a third of a right angle down in a soft arch. It goes half of the way with the croup that
+  // rocks under it and no more, so that the angle between them hardly changes, and all else is left to the ropes.
+  // The wave without ropes, far away and on LOW, has its own lines over a fence and takes part of this between them.
+  const carries=strings?ease(clip(1.4*Math.max(gait.canter,k))):.7*bound*ease(clip((touch-.55)/.35))*(1-ease(clip(prepare*1.6))),croup=backPitch+(carries?leans():0)
+  const aloft=air?.36*ease((air-.30)/.45)-.16*ease(air/.10)*(1-ease((air-.10)/.35)):0,down_=touch>0&&touch<1?(.36+.12*effort)*(1-ease((touch-.06)/.36)):0
+  const borne=(f:number,delay:number)=>{
+   const x=felt(f,delay),mine=x>0?.68*room*Math.tanh(x/room):x,loose_=ease((f-.10)/.30)
+   return -(.45+.20*(1-carriage))-.62*ease(f/.27)-.16*ease((f-.20)/.5)+(aloft+down_)*(1-.7*loose_)+backPitch-.38*(1-loose_)*croup+(.01+.20*loose_)*bound*waveAt(1.95+5.97*f+.5*delay)+mine+(turn?turn*.5:0)
+  }
   for(const {guide:path,line,lag} of strings?bundles.slice(0,1):bundles){
    const drag=Math.max(0,lag)*hang
    let yaw=0,pitch=0
@@ -390,16 +406,17 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
     const desired=through+carryUp+sweep-.325-1.105*(1-Math.exp(-10*f))-.098*Math.sin(5*f)
        +beat*(.116+.184*f)*(1-release*pulse(touch-.136,.243))+push*(.28+.91*f)+rolling(f,delay)-drape
        +(.68+.73*f-shaft)*lift+stroke+carry-.105*settle+backPitch*(1-Math.exp(-5*f))+cast(f,delay)
+    const wants=carries?desired+(borne(f,delay)-desired)*carries:desired
     const swing=.095*Math.sin(t*2.3-4*f)+.36*waveAt(4.66*f)*beat*f+
        f*(.22*Math.sin(t*2.9-2.4*f)+.66*swish-.95*bend)+.14*delay*(drive+lift)
        +landingLead*(.40*lift-.25*settle)*f
-    pitch=clip(j===1?desired:pitch+clip(desired-pitch,-6/n,6/n),-1.56,1.29)
+    pitch=clip(j===1?wants:pitch+clip(wants-pitch,-6/n,6/n),-1.56,1.29)
     yaw=clip(j===1?swing:yaw+clip(swing-yaw,-4/n,4/n),-.88,.88)
     // The tail swings even when pointing straight down. Rotate the
     // hanging component around the spine after applying the turn.
     // A delayed wave from the pelvis changes sign along the length.
     const side=f*clip((f-.32)/.43)*(1-.96*clip(k+lift*1.8))*(.29*beat*waveAt(5.55*f+.51*delay)+
-      (.085+.15*drive)*Math.sin(2.84*t-2.8*f+which)+.38*swish-.48*bend)+hips(f,delay)+mood.swish*(.16+.80*f-.20*delay)
+      (.085+.15*drive)*Math.sin(2.84*t-2.8*f+which)+.38*swish-.48*bend)-.45*carries*turning*ease(f/.5)+hips(f,delay)+mood.swish*(.16+.80*f-.20*delay)
     const down=Math.sin(pitch),across=Math.cos(pitch)*Math.sin(yaw)
     path[j].set(-Math.cos(pitch)*Math.cos(yaw),down*Math.cos(side)+across*Math.sin(side),
       across*Math.cos(side)-down*Math.sin(side))
@@ -407,9 +424,12 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
    }
    smooth(path,line)
   }
+  // Hair on hair: a real tail of a hundred thousand strands is stiller than nine ropes. A part of its line is the one
+  // that was worked out, most after a landing, or the ends whip up over the croup.
+  const held=carries*(.22+(touch>-.05&&touch<.9?.30*ease((touch+.05)/.15)*(1-ease((touch-.40)/.45)):0))
   const back=dock.x,rise=dock.y,wet=strings?ease((wetNow()-.12)/.48):0
   // One that is pressed on hangs there like a wet one, thin and dead.
-  if(strings)onRopes(strings,{t,drive,speed,phase,touch,flight,gait,swish:mood.swish,wet:Math.max(wet,.85*mood.clamp),turn:turning,still:Math.max(.88*ease((mood.clamp-.15)/.7),.60*(mood.still??0)*grounded),open:mood.open??0},back,rise,dock.z)
+  if(strings)onRopes(strings,{t,drive,speed,phase,touch,flight,gait,swish:mood.swish,wet:Math.max(wet,.85*mood.clamp),turn:turning,still:Math.max(.88*ease((mood.clamp-.15)/.7),.60*(mood.still??0)*grounded),held,open:mood.open??0},back,rise,dock.z)
   settle(back,rise,strings?1:clip(speed/.5))
   // Sweep each actual lock around the curved guide. The cross-section
   // must rotate through the crest of the flick or the fan turns edge-on.
