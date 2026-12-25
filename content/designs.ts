@@ -65,7 +65,52 @@ export const designs:Record<number,Design[]>={5:[
   [ox(12,.95,1)],
   [up(6,4),ox(6,1,6,{strides:4})],
   [ox(5,1,5),up(2,1,{strides:5})],
-  [ox(3,1.04,6)]]}],4:[
+  [ox(3,1.04,6)]]}],8:[
+ {id:'masters108',question:'Planks after the first turn, and the treble already at 4. Then a short four and a long five on one line.',name:'Alpine Medal',lines:[
+  [ox(12,.95,4)],
+  // The careful fence comes early here: planks off the first turn, then six strides to a wide one.
+  [up(3,5),ox(4,1.04,1,{strides:6})],
+  // The treble is the fourth question, uphill for the eye: two strides and then one.
+  [up(9,2,{part:1}),ox(12,.95,2,{strides:2,part:2}),up(12,2,{strides:1,part:3})],
+  [up(2,0)],[ox(3,1.04,6,{bend:5})],
+  // Nobody helps with the canter to the widest one.
+  [ox(0,1.1,3)],
+  // Four strides that are short, then five that are long: first wait, then go.
+  [up(3,4),ox(5,1,5,{strides:4,more:-.35}),up(3,1,{strides:5,more:.4})],
+  [ox(10,.95,0,{part:1}),up(12,0,{strides:2,part:2})],
+  [ox(2,1.08,4)]]},
+ {id:'gp108s',question:'Short lines and three turns inside. The last oxer wants pace, so keep some.',name:'Lac sprint',mode:3,lines:[
+  [ox(12,.95,1)],
+  [up(6,2)],[ox(6,1,3,{bend:5})],
+  [up(8,5,{part:1}),ox(12,.95,5,{strides:1,part:2})],
+  [up(3,0),ox(5,1,4,{strides:4})],
+  [up(1,6)],
+  [ox(3,1.04,2)]]},
+ {id:'gp108m',question:'Curves on both hands. Six quiet strides are always better than five hurried ones.',name:'Palexpo Masters',lines:[
+  [up(12,3)],
+  [ox(8,.95,2),up(5,2,{strides:6})],
+  [ox(5,1,0)],[up(4,4,{bend:6})],
+  [up(10,5,{part:1}),ox(12,.95,5,{strides:2,part:2})],
+  [ox(2,1.04,1),up(3,1,{strides:5})],
+  [ox(10,.95,6,{part:1}),up(12,6,{strides:1,part:2})],
+  [up(3,3)],[ox(3,1.04,4,{bend:5})]]},
+ {id:'challenge108',question:'Sixteen jumps with hardly a rest. The treble stands at the end, so the horse has to be fresh there.',name:'Lac Léman',home:11,lines:[
+  [ox(12,.95,6),up(8,6,{strides:5})],
+  [up(3,3)],[ox(5,1,1,{bend:6})],
+  [ox(10,.95,2,{part:1}),up(12,2,{strides:1,part:2})],
+  [up(4,0),ox(4,1.04,0,{strides:4})],
+  [up(8,4,{part:1}),ox(12,1,4,{strides:2,part:2})],
+  [up(2,5)],[ox(3,1.04,3,{bend:5})],
+  [up(10,1,{part:1}),up(14,1,{strides:1,part:2}),ox(16,.9,1,{strides:2,part:3})],
+  [ox(1,1.1,2)]]},
+ {id:'masters108s',question:'Kind distances. Sit still on the six strides from 2 to 3, and look early for 7.',name:'Alpine Medal',home:11,lines:[
+  [ox(14,.9,4)],
+  [up(8,2),ox(7,.95,2,{strides:6})],
+  [up(5,5)],[ox(5,1,1,{bend:6})],
+  [up(12,3,{part:1}),ox(12,.95,3,{strides:2,part:2})],
+  [up(3,0),up(4,0,{strides:5})],
+  [ox(4,1,6)]]}
+],4:[
  {id:'dash104',question:'Two turns back. Inside to the double and inside to the last is faster. Outside you see them coming.',name:'Pincio dash',mode:3,lines:[
   [up(10,1),ox(8,.95,3,{strides:6})],
   [up(6,5,{part:1}),up(8,5,{strides:1,part:2})],
