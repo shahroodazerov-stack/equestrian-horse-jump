@@ -109,7 +109,7 @@ export class Core{
   if(this.version>=26){const k=o.tack??plainTack;settings.set([k.bit,k.leathers,k.spurs,k.studs],32)}
   // Where the rail stands. Only a course that was drawn for the small ring is ridden in it:
   // in an older one the fences would stand outside.
-  if(this.version>=30&&c.mode===0){
+  if(this.version>=30&&(c.mode===0||c.mode===3)){
    const f=floorOf(c);if(c.g.every(g=>Math.abs(g.p[0])<f.half&&g.p[1]<f.north&&g.p[1]>-f.south))settings.set([f.half,f.north],30)
   }
   const things=this.version>=24?o.things??[]:[]
