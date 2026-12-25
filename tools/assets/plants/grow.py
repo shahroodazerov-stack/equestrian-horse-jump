@@ -688,7 +688,7 @@ def glory(colours, greens):
     return [[broad(660 + 20 * k + i, np.array(g) * f, .40, .85) for i, f in enumerate((1, .82, 1.16, .92, 1.05, .9, 1.1, 1))] + [blossom(680 + 20 * k + i, np.array(colours[i % len(colours)]) * f, .35 * (i % 3)) for i, f in enumerate((1, .86, 1.1, .94, 1.04, .9, 1, 1.08))] for k, g in enumerate(greens)]
 
 
-def quaresmeira_leaves(season): return glory(([.200, .040, .300], [.255, .060, .350], [.310, .105, .330]), ([.040, .070, .022], [.054, .092, .026], [.074, .112, .030]))
+def quaresmeira_leaves(season): return glory(([.290, .055, .420], [.345, .080, .460], [.400, .130, .420]), ([.040, .070, .022], [.054, .092, .026], [.074, .112, .030]))
 def ipe_leaves(season): return [[blossom(720 + 20 * k + i, np.array([.800, .520, .030]) * f, .35 * (i % 3)) for i, f in enumerate((1, .84, 1.1, .94, 1.04, .9, .98, 1.06))] for k in range(2)]
 
 

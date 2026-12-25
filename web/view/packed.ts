@@ -110,7 +110,7 @@ export const packed:Record<string,readonly [number,number,number,0|1,0|1,string]
  'trees/giant4-light':[1600,704,0,1,0,'f2c5f1e542787b42'],
  'trees/giant5':[1344,1360,0,1,1,'445c684ce7816f7c'],
  'trees/giant5-light':[1344,680,0,1,0,'ea8aceffe2559620'],
- 'trees/giant6':[2016,1408,0,1,1,'5c1ccaa00571af61'],
+ 'trees/giant6':[2016,1408,0,1,1,'3a43dd3d2dd612e1'],
  'trees/giant6-light':[2016,704,0,1,0,'c23c212412d05b2a'],
  'trees/giant7':[1568,1408,0,1,1,'e31b9883384b9875'],
  'trees/giant7-light':[1568,704,0,1,0,'35490c7e4d3f1843'],
