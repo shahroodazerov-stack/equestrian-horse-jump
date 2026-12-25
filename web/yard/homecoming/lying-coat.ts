@@ -49,13 +49,12 @@ export function lyingCoat(l:Loose,rain?:T.Vector4){
      // On a dark coat a little of it is seen as much as a lot on a grey, and as a film with soft ends: he is not a pinto.
      // The mane has kept it off the crest: a brown hem came out there when he threw his mane over.
      float dust_=dustyNow*smoothstep(.95,1.45,R.y+.06*cloudA)*smoothstep(.62,.44,R.x)*(.55+.45*smoothstep(-.45,.45,cloudA))*(1.-hideBare),pale_=smoothstep(.03,.30,dot(dye,vec3(.3,.6,.1)));dye=mix(dye,vec3(.36,.275,.165)*(.55+.9*lock_),mix(.048,.40,pale_)*dust_);}
-    // A hoof that has gone about in straw is dry and grey with the dust of it, and paler where the hair ends. It was as black
-    // as the leg over it, and the leg ended like a post.
+    // A hoof that has gone about in straw is dry and has the dust of it on the horn, and is paler where the hair ends.
     if(strawNow.x>0.&&R.y<.24){float grain_=cloud3(vec3(R.x*330.,R.y*26.,R.z*330.))-.5,rings_=cloud3(vec3(R.x*9.,(R.y-.30*R.x)*170.,R.z*9.))-.5;
-     dye=mix(dye,vec3(.330,.272,.200)*(1.+.6*grain_+.8*rings_)*mix(.72,1.12,smoothstep(.0,.07,R.y)),.86*hideHorn);
+     dye=mix(dye,vec3(.330,.272,.200)*(1.+.6*grain_+.8*rings_)*mix(.72,1.12,smoothstep(.0,.07,R.y)),.34*hideHorn);
      // The coronet: where the last hairs end over the horn there is a soft pale hem as wide as a finger, and under it a line of shade.
-     float hem_lc=smoothstep(.02,.35,hideHorn)*smoothstep(.98,.55,hideHorn);dye=mix(dye,vec3(.265,.215,.160)*(1.+.7*grain_),.75*hem_lc);dye*=1.-.35*smoothstep(.55,.85,hideHorn)*smoothstep(1.,.90,hideHorn);
-     dye+=vec3(.040,.031,.021)*(1.-hideHorn)*smoothstep(.235,.09,R.y)*(.35+.9*smoothstep(-.1,.5,cloudA+.6*grain_));}
+     float hem_lc=smoothstep(.02,.35,hideHorn)*smoothstep(.98,.55,hideHorn);dye=mix(dye,vec3(.265,.215,.160)*(1.+.7*grain_),.45*hem_lc);dye*=1.-.35*smoothstep(.55,.85,hideHorn)*smoothstep(1.,.90,hideHorn);
+     dye+=vec3(.014,.011,.0075)*(1.-hideHorn)*smoothstep(.235,.09,R.y)*(.35+.9*smoothstep(-.1,.5,cloudA+.6*grain_));}
     hideDye=dye;diffuseColor.rgb=dye;`)
    // A lamp a man's height over him burnt a white patch into the shoulder of a black horse. The more a place mirrors, the less is added.
    // (Wet hair lies flat and mirrors the white sky as water does, so in the rain more of it is left.)
@@ -85,7 +84,7 @@ export function lyingCoat(l:Loose,rain?:T.Vector4){
      totalDiffuse*=1.+.34*strandNow_*sees_*woolNow;totalSpecular+=woolNow*sees_*ridge_*smoothstep(-.05,.75,strandNow_)*directionalLights[0].color*sqrt(hideDye)*.078;}
     #endif`)
  }
- m.customProgramCacheKey=()=>key.call(m)+'-lying4'+(rain?'-rain':'');m.needsUpdate=true
+ m.customProgramCacheKey=()=>key.call(m)+'-lying5'+(rain?'-rain':'');m.needsUpdate=true
  // The lamp hangs a man's height above him, and a coat that was brushed for a show gives it back.
  const gloss=m.specularIntensity
  // The lamp is nearer to his crest than to anything else on him, and a black mane was brown under it.

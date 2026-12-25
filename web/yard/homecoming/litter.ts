@@ -16,7 +16,7 @@ const h_=(x:number,y:number)=>{const v=sin(x*127.1+y*311.7)*43758.5453;return v-
 const noise=(x:number,y:number)=>{const i=floor(x),j=floor(y),f=x-i,g=y-j,u=f*f*(3-2*f),v=g*g*(3-2*g);return mix(mix(h_(i,j),h_(i+1,j),u),mix(h_(i,j+1),h_(i+1,j+1),u),v)}
 // Banked up along the walls, forked in heaps, and thinner before the door where one goes in and out.
 const high=(x:number,z:number)=>{const wall=min(2.0-abs(x),z+3.44);return .085+.17*exp(-max(0,wall)/.24)+.085*noise(x*1.7+7,z*1.7)+.045*noise(x*4.3,z*4.3+3)+.020*noise(x*11,z*11)-.05*exp(-(((x-.05)/.5)**2+((z+.2)/.5)**2))}
-const thin=.020                                     // what is left of it under six hundred kilos, metres
+const thin=.022                                     // what is left of it under six hundred kilos, metres
 export type Litter=ReturnType<typeof litter>
 export function litter(few:boolean){
  const root=new T.Group(),r=rand(1931),nx=few?52:100,nz=few?44:86,w=nx+1,n=w*(nz+1),dx=box.wide/nx,dz=box.deep/nz,bin:{dispose():void}[]=[];root.name='Litter'
@@ -52,8 +52,10 @@ export function litter(few:boolean){
  const m=new T.Matrix4(),N=V(),A=V(),S=V(),P=V(),feet:[number,number][]=[],basis=(q:Lies,lift:number,tall:number)=>{
   // A tuft is as long as an arm. One that lay beside the hoof reached right over it, and the leg ended in straw as a black post. Where
   // he stands they are pushed aside: none is longer than the way from its middle to the wall of the hoof.
-  let free=9;for(const [x,z] of feet)free=min(free,hypot(q.x-x,q.z-z));const fits=clip(2*max(.01,free-.175)/q.long,.05,1)
-  normal(q.x,q.z,N);const h=at(q.x,q.z),low=clip((base[q.k]-seen[q.k])/.09),up=clip((seen[q.k]-base[q.k])/.06),long=q.long*fits,wide=q.thick*(tall===q.long?fits:1)
+  // One that is trodden flat already may lie right up to the horn, and where only a stump would be left there is none.
+  normal(q.x,q.z,N);const h=at(q.x,q.z),low=clip((base[q.k]-seen[q.k])/.09),wall=mix(.18,tall===q.long?.17:.13,low)
+  let free=9;for(const [x,z] of feet)free=min(free,hypot(q.x-x,q.z-z));let fits=clip(2*max(0,free-wall)/q.long,0,1);if(fits<.16)fits=0
+  const up=clip((seen[q.k]-base[q.k])/.06),long=q.long*fits,wide=q.thick*(tall===q.long?fits:1)
   // What is lain on is flat. What is pushed up at the edge stands on end.
   A.set(cos(q.a),0,sin(q.a));A.addScaledVector(N,-A.dot(N)).normalize().addScaledVector(N,q.tip*(1-.85*low)*(1+1.1*up)).normalize();S.crossVectors(A,N).normalize();N.crossVectors(S,A)
   P.set(q.x,h,q.z).addScaledVector(N,q.off*(1-.85*low)+lift).addScaledVector(A,abs(q.tip)*.35*long*(1-.85*low))
@@ -61,7 +63,7 @@ export function litter(few:boolean){
   const e=m.elements,t=tall===q.long?long*(1-.75*low):tall;e[0]=A.x*long;e[1]=A.y*long;e[2]=A.z*long;e[3]=0;e[4]=N.x*t;e[5]=N.y*t;e[6]=N.z*t;e[7]=0;e[8]=S.x*wide;e[9]=S.y*wide;e[10]=S.z*wide;e[11]=0;e[12]=P.x;e[13]=P.y;e[14]=P.z;e[15]=1;return m}
  function draws(all=false){
   evens()
-  for(let k=0;k<n;k++)p.array[3*k+1]=seen[k]-.012
+  for(let k=0;k<n;k++)p.array[3*k+1]=max(.012,seen[k]-.012)
   for(let j=0,k=0;j<=nz;j++)for(let i=0;i<=nx;i++,k++){const a=(seen[i?k-1:k]-seen[i<nx?k+1:k])/(2*dx),b=(seen[j?k-w:k]-seen[j<nz?k+w:k])/(2*dz),l=1/hypot(a,1,b);no.array[3*k]=a*l;no.array[3*k+1]=l;no.array[3*k+2]=b*l}
   p.needsUpdate=no.needsUpdate=true
   let some=false;tilesAt.forEach((q,i)=>{if(!all&&abs(drawn[q.k]-seen[q.k])<.0025)return;tiles.setMatrixAt(i,basis(q,0,q.long));some=true});if(some)tiles.instanceMatrix.needsUpdate=true
@@ -87,8 +89,9 @@ export function litter(few:boolean){
     // Where he stands he has trodden it flat, as wide as two hands, and it lies up against the wall of the hoof. A leg
     // that went straight down into deep straw ended there like a black post.
     if(foot){if(q.y>.17)continue
-     const i0=max(0,Math.ceil((q.x-.42-box.x)/dx)),i1=min(nx,floor((q.x+.42-box.x)/dx)),j0=max(0,Math.ceil((q.z-.42-box.z)/dz)),j1=min(nz,floor((q.z+.42-box.z)/dz)),fast=min(1,dt*7)
-     for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*w+i,d=hypot(box.x+i*dx-q.x,box.z+j*dz-q.z),u=clip((d-.175-.05*rough[k])/.20),y=mix(.004+.003*rough[k],base[k],u*u*(3-2*u));if(d>.41)continue;held[k]=1;if(y<now[k]-.001){now[k]+=(y-now[k])*fast;most[k]=max(most[k],.7*(base[k]-y));moves=true}}
+     const i0=max(0,Math.ceil((q.x-.48-box.x)/dx)),i1=min(nx,floor((q.x+.48-box.x)/dx)),j0=max(0,Math.ceil((q.z-.48-box.z)/dz)),j1=min(nz,floor((q.z+.48-box.z)/dz)),fast=min(1,dt*7)
+     // Trodden straw is still two fingers thick. Thinner than that, and the stone under it came through.
+     for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*w+i,d=hypot(box.x+i*dx-q.x,box.z+j*dz-q.z),u=clip((d-.17-.06*rough[k])/.24),y=mix(.014+.006*rough[k],base[k],u*u*(3-2*u));if(d>.47)continue;held[k]=1;if(y<now[k]-.001){now[k]+=(y-now[k])*fast;most[k]=max(most[k],.7*(base[k]-y));moves=true}}
      continue}
     const reach=R+.20,sinks=R<.1?.115:R<.16?.15:1,k0=at(q.x,q.z);if(q.y-R>k0+.12)continue
     const i0=max(0,Math.ceil((q.x-reach-box.x)/dx)),i1=min(nx,floor((q.x+reach-box.x)/dx)),j0=max(0,Math.ceil((q.z-reach-box.z)/dz)),j1=min(nz,floor((q.z+reach-box.z)/dz)),into=clip((k0-(q.y-R))/.10)

@@ -87,6 +87,9 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
  // Behind a door it is dark, says the barn, and takes the light off everything that stands there. In here a lamp burns over him.
  const gloom=doorway.value.clone(),coat=lyingCoat(l),moon_=moonlit(l),glows_=strawy.clone().multiplyScalar(near);let soiled=0
  const bed=litter(few);b.root.add(bed.root)
+ // The barn has straw of its own in there, a stiff sheet a hand high, and that one does not give way. It lay on in the trodden place
+ // round each foot, and so all four hooves stood under it: what looked like a black hoof was the pastern.
+ const sheet=b.root.getObjectByName('room-straw');if(sheet)sheet.visible=false
  // Hay in the corner, put there by somebody who knew when the lorry would come.
  const heap=b.at(1.15,.10,-1.05),pile=armful(few),hay=pile.root;hay.position.copy(b.at(1.15,.13,-1.05))
  set.world.add(hay);indoors(hay)
@@ -312,7 +315,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
  them.face(b);them.sit(o.others,true);them.show(false)
  goes('ramp')
  return {
-  horse:l,yard:yd,box:b,lens,row:them,lights:{spot,amber,lamp,aisle},get state(){return s},get run(){return run},get pose(){return pose},
+  horse:l,yard:yd,box:b,bed,lens,row:them,lights:{spot,amber,lamp,aisle},get state(){return s},get run(){return run},get pose(){return pose},
   step(dt:number,hd:Hand,w:number,h:number){wide=w/h;for(let left=min(dt,.25);left>1e-5;left-=1/30)tick(min(left,1/30),hd,w,h);hold();if(pose&&(s.place==='aisle'||s.place==='box'))set.ground(l,pose)},
   // To a place of the way, for pictures.
   to(place:Place,far?:number){goes(place);if(far!==undefined){const a=way.at(far);s.far=far;const n=runner({x:a.x,z:a.z,heading:way.heading(far),k:1,ground:s.place==='yard'?ground:()=>0});n.state.speed=1.2;run=n}},
