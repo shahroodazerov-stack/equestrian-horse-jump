@@ -32,11 +32,16 @@ export function learn(h:Hand|undefined,felt:Felt,age:number):Hand{
 }
 // A good ride at home on what it is bad at takes back what three rounds have done.
 export const mended=.3
-export const mend=(h:Hand|undefined,q:Habit):Hand|undefined=>{
+export const mend=(h:Hand|undefined,q:Habit,by=mended):Hand|undefined=>{
  if(!h)return h
  // To run and to wait are both too much of something. The other three only have one bad end.
- return {...h,[q]:q==='pace'?cent(h.pace-Math.sign(h.pace)*Math.min(mended,Math.abs(h.pace))):cent(h[q]+mended)}
+ return {...h,[q]:q==='pace'?cent(h.pace-Math.sign(h.pace)*Math.min(by,Math.abs(h.pace))):cent(h[q]+by)}
 }
+// For the yard: the four numbers of a horse from -1 to 1, and work of a week that moves one
+// of them by a step towards the good side. A horse that has learned nothing yet stays plain.
+type Taught={hand?:Hand}
+export const handOf=(h:Taught):Readonly<Record<Habit,number>>=>h.hand??plain()
+export const worked=(h:Taught,q:Habit,by=mended)=>{if(h.hand)h.hand=mend(h.hand,q,by)}
 // From here on it can be seen, and from here on nobody misses it.
 export const seen=.35,strong=.7
 export type Trait={k:Habit,z:number}
