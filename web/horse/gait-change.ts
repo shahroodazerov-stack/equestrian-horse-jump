@@ -3,16 +3,15 @@
 // 5 m/s as well as at 3. A back of half a ton does neither. The waves of the old gait run out in the first
 // steps of the new one, each on its own clock, while the new ones come in, and both are nought where they begin.
 //
-// For that the picture has to know when the change was and out of which gait. From version 27 on the core says so
-// (St.Since and St.From). Before that it is counted: whoever draws a ride tick by tick sees the change itself, and what
+// For that the picture has to know when the change was and out of which gait. From version 30 on the core says so
+// (St.Changed and St.Before). Before that it is counted: whoever draws a ride tick by tick sees the change itself, and what
 // has been seen once is kept with the ride, so that a replay, slow motion and a step back show the same horse. After a
 // leap into the middle of a stride nobody knows, and until the next one begins the slow beat of the first stride has to say it (gait-trunk.ts).
 import {clip} from '../mesh'
 import {St} from '../../content/ride-events'
 import {Dev} from '../ride/core'
 import type {Gaits} from './gait-trunk'
-export const Place={Since:175,From:176,Wavers:177,Doubts:178} as const
-export const told=27
+export const told=30
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 // Seconds until the old gait has run out of his back: about half a stride.
 const lasts=.32
@@ -86,9 +85,9 @@ export function watch(eye:object,ride:object,s:Float32Array,version:number):Chan
  if(version>=told)said(c,s)
  now.set(s,c);return c
 }
-// From 27 on the core counts the seconds. Nought at the start of a ride is no change.
+// From 30 on the core counts the seconds. Nought at the start of a ride is no change.
 function said(c:Change,s:Float32Array){
- const gait=kind(s[6]),from=kind(s[Place.From]),since=s[Place.Since],n=since>0||s[0]>1?smooth(since/lasts):1
+ const gait=kind(s[6]),from=kind(s[St.Before]),since=s[St.Changed],n=since>0||s[0]>1?smooth(since/lasts):1
  if(!c.sure||Math.abs(c.since-since)>.05){c.off=[0,0,0,0];c.share=only(from).map((x,g)=>x*(1-n)+(g===gait?n:0))}
  c.since=since;c.from=from;c.sure=true;if(from===3)c.fell=since;if(gait===3)c.struck=since
 }
