@@ -129,7 +129,7 @@ function fleece(tone:T.Color){
  `,'',`normal=trim.g>.5?bend(normal,-vViewPosition,at,lock_*.9+(pm.xy*2.-1.)*.5):bend(normal,-vViewPosition,at,(pl.xy*2.-1.)*1.2+(pm.xy*2.-1.)*.9);`)
 }
 function crochet(tone:T.Color,trimTone:T.Color,jewelled:boolean){
- const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.9,sheen:.14,sheenRoughness:.6,sheenColor:tone.clone().lerp(new T.Color(1,1,1),.12),side:T.DoubleSide})
+ const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.9,specularIntensity:.35,sheen:.14,sheenRoughness:.6,sheenColor:tone.clone().lerp(new T.Color(1,1,1),.12),side:T.DoubleSide})
  return dress(m,'knit',{knitTile:{value:weave('knit')},tone0:{value:tone},tone1:{value:trimTone},jewels:{value:Number(jewelled)}},'uniform sampler2D knitTile;uniform vec3 tone0,tone1;uniform float jewels;vec3 kn;vec4 stone_;',`
   float out_=(trim.r-.5)*${EDGE.toFixed(2)};if(out_<0.)discard;
   // The cap is crocheted, the ears are a fine jersey that is sewn together along the inner rim (tools/assets/horse/earcap.py).
