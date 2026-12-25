@@ -6,8 +6,8 @@ import {rand} from './mesh'
 import {reservation} from './seating'
 type Event={key:number,fill:number,light:number}
 const circuit:Record<string,Event>={
- cable:{key:1,fill:.93,light:.4},alpine:{key:2,fill:.90,light:.28},iron:{key:3,fill:.91,light:.24},villa:{key:4,fill:.86,light:.49},glass:{key:5,fill:.90,light:.32},
- harbour:{key:6,fill:.87,light:.54},crescent:{key:7,fill:.88,light:.43},hall:{key:8,fill:.95,light:.23},royal:{key:9,fill:.91,light:.36}
+ cable:{key:1,fill:.97,light:.4},alpine:{key:2,fill:.96,light:.28},iron:{key:3,fill:.96,light:.24},villa:{key:4,fill:.96,light:.49},glass:{key:5,fill:.97,light:.32},
+ harbour:{key:6,fill:.95,light:.54},crescent:{key:7,fill:.92,light:.43},hall:{key:8,fill:.97,light:.23},royal:{key:9,fill:.96,light:.36}
 }
 
 // Seats on offer. Who of these people comes to a class is decided by
@@ -20,7 +20,7 @@ export function bookings(scene:string,side:number,bay:number,bays:number,rows:nu
  const key=event.key*131+side*31+bay
  const rng=rand(214903*key),wardrobe=rand(711409*key)
  const edge=Math.abs(2*bay+1-bays)/bays
- const fill=event.fill+.05-.20*edge**2+(rng()-.5)*.10-(side===0?.04:0)
+ const fill=event.fill+.05-.09*edge**2+(rng()-.5)*.07-(side===0?.04:0)
  const places=reservation(rows,15,Math.round(rows*15*Math.min(.985,fill)),key)
  const shirt=()=>wardrobe()<event.light?1:wardrobe()<.56?0:2
  return {places,rng,shirt}

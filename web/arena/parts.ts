@@ -116,13 +116,16 @@ export type Work={b:Body,glass:T.Object3D,rooms:T.Object3D,print:Print,low:boole
  // `role`: a guest of the boxes or somebody who waits on them (web/people/crowd-loge.ts). Everybody else is the public.
  person:(x:number,y:number,z:number,sit:boolean,turn?:number,role?:Role)=>void}
 export type Exit={x:number,w:number,from:number,to:number,name?:string,way?:string}
+// What is a good day for a stand is not yet a Grand Prix: there the last seats go too. How many of them come is up to the
+// class (attendance() in season.ts). A stand that is kept half empty on purpose stays so.
+const sold=(full=.74)=>full<.6?full:1-.2*(1-full)
 type Bank={x0:number,x1:number,y:number,z:number,rows:number,up:number,back:number,blocks:number,aisle?:number,pitch?:number,exits?:Exit[],seat:(x:number,row:number)=>number,full?:number,foot?:number,first?:number,rail?:'tube'|'glass',shade?:number,step?:T.Material,wall?:T.Material}
 // Rows of precast steps in units as long as a block, with a stair at every joint.
 const tone=new T.Color(),hsl={h:0,s:0,l:0}
 const fresh=(c:number,t:number)=>{tone.set(c).getHSL(hsl);return tone.setHSL(hsl.h+.018*(t-.4),min(1,hsl.s*(1.02+.12*t)),hsl.l*(t<.5?.84:1.14)).getHex()}
 const faded=(c:number,t:number)=>{if(habit.low)return c;tone.set(c).getHSL(hsl);return tone.setHSL(hsl.h,hsl.s*(1-.22*habit.age*t),min(.97,hsl.l*(1+.10*habit.age*(t-.3)))).getHex()}
 export function bank(k:Work,o:Bank){
- const {b,low}=k,{y,z,rows,up,back,blocks}=o,w=(o.x1-o.x0)/blocks,aisle=o.aisle??1.2,pitch=o.pitch??.56,full=o.full??.74,foot=o.foot??0,step=o.step??P.precast(),dark=deep()
+ const {b,low}=k,{y,z,rows,up,back,blocks}=o,w=(o.x1-o.x0)/blocks,aisle=o.aisle??1.2,pitch=o.pitch??.56,full=sold(o.full),foot=o.foot??0,step=o.step??P.precast(),dark=deep()
  const zf=(j:number)=>z-j*back+back/2,ty=(j:number)=>y+j*up,cut=(j:number)=>(o.exits??[]).filter(e=>j>=e.from&&j<=e.to)
  // What shows in the joints and under the seats of the exits.
  b.quad(dark,[o.x0,y-.5,zf(0)-.03],[o.x1,y-.5,zf(0)-.03],[o.x1,ty(rows-1)-.5,zf(rows)-.03],[o.x0,ty(rows-1)-.5,zf(rows)-.03])
@@ -164,6 +167,11 @@ export function bank(k:Work,o:Bank){
    if(!low&&inner){const f=k.print.face('row'+j,44,32,words(String(j+1),'#d8d4c8','#22303a','700',.8));k.print.board(x-W/2+.16,Y+up/4,Z-back/2+.004,.2,up/2*.8,f)}
   }
   b.hue=undefined
+  // On the steps: two friends or somebody alone, one who waits for the end of the round, and one at the top without a seat.
+  if(inner&&rows>5&&full>.9&&!(o.exits??[]).some(e=>abs(x-e.x)<e.w/2+W/2)){const t=lot([x,rows,z],11),u=lot([z,x,rows],12),j=1+floor(t*(rows-5)),late=2+floor(((t+.45)%1)*(rows-4)),way=u<.5?-1:1
+   if(t<.55)for(const e of t<.30?[-1,1]:[way])k.person(x+.25*e,ty(j)-.04,zf(j+1)-.10,true,-.22*e)
+   if(u<.45&&abs(late-j)>1)k.person(x-.28*way,ty(late),zf(late)-.20,false,.25*way)
+   if(u>.40)k.person(x+.26*way,ty(rows-1),zf(rows-1)-.42,false,-.2*way)}
   if(inner&&!low)for(let j=0;j+2<rows;j+=4){const e=min(rows-1,j+3),A:P3=[x+.06,ty(j),zf(j)-.2],B:P3=[x+.06,ty(e),zf(e)-.2],u=(p:P3,h:number):P3=>[p[0],p[1]+h,p[2]];b.pipe(P.zinc(),[A,u(A,.9),u(along(A,B,.03),.96),u(along(A,B,.97),.96),u(B,.9),B],.022,6);b.pipe(P.zinc(),[u(along(A,B,.01),.5),u(along(A,B,.99),.5)],.014,5)}
  }
  // Front wall with thickness, a coping, and a rail that keeps the front row back.
@@ -334,8 +342,8 @@ export function bend(k:Work,o:{cx:number,cz:number,r0:number,from:number,to:numb
    b.quad(step,at(r,A,w),at(r,C,w),at(r,C,y-.018),at(r,A,y-.018),l);b.quad(step,at(r,A,y-.018),at(r,C,y-.018),at(r+.018,C,y),at(r+.018,A,y),l);b.quad(step,at(r+.018,A,y),at(r+.018,C,y),at(r+back,C,y),at(r+back,A,y),l)
   }
   const mid=r+back*.5,arc=abs(span)*mid/o.blocks,s=floor((arc-aisle)/.56)
-  for(let i=0;i<o.blocks;i++){let here=k.r()<(o.full??.74),left=2
-   for(let q=0;q<s;q++){const a=o.from+span*((i+.5)+((q-(s-1)/2)*.56)/arc)/o.blocks,p=at(mid+.06,a,y);k.seats.push([...p,-a,o.seat(j),k.open(p[0],y+.5,p[2],0,1,0)]);if(--left<0){left=floor(k.r()*3.2);here=k.r()<(o.full??.74)}if(here&&(!low||q%2===0))k.person(p[0],y,p[2],true,-a)}}
+  for(let i=0;i<o.blocks;i++){let here=k.r()<sold(o.full),left=2
+   for(let q=0;q<s;q++){const a=o.from+span*((i+.5)+((q-(s-1)/2)*.56)/arc)/o.blocks,p=at(mid+.06,a,y);k.seats.push([...p,-a,o.seat(j),k.open(p[0],y+.5,p[2],0,1,0)]);if(--left<0){left=floor(k.r()*3.2);here=k.r()<sold(o.full)}if(here&&(!low||q%2===0))k.person(p[0],y,p[2],true,-a)}}
   // Half steps in the aisles.
   for(let i=1;i<o.blocks;i++)if(j<rows-1){const a=o.from+span*i/o.blocks,h=aisle/2/(r+back*.75),q=y+up/2,[A,C]=[a-h,a+h],r1=r+back/2,r2=r+back,l:P3=[cos(a),0,sin(a)];b.quad(step,at(r1,A,y),at(r1,C,y),at(r1,C,q),at(r1,A,q),l);b.quad(step,at(r1,A,q),at(r1,C,q),at(r2,C,q),at(r2,A,q),l);if(!low)for(const [R,Y] of [[r,y],[r1,q]])b.quad(nosing(),at(R+.02,A,Y+.008),at(R+.02,C,Y+.008),at(R+.075,C,Y+.008),at(R+.075,A,Y+.008),l)}
  }
