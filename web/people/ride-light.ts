@@ -22,10 +22,10 @@ const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 type Manner={most:number,least:number,lean:number,gap:number,hinge:number,loin:number,waits:number,back:number}
 const six:readonly Manner[]=[
  {most:.92,least:.02,lean:.26,gap:.034,hinge:1.00,loin:.62,waits:.50,back:0},      // Elena, soft and near the leather
- {most:1.0,least:.10,lean:.41,gap:.056,hinge:1.35,loin:.40,waits:.22,back:.012},   // Marcus, far forward and lively
+ {most:1.0,least:.10,lean:.36,gap:.056,hinge:1.35,loin:.40,waits:.22,back:.012},   // Marcus, far forward and lively
  {most:1.0,least:.12,lean:.29,gap:.070,hinge:.40,loin:.15,waits:.18,back:.004},    // Marta stands on stiff knees
  {most:.90,least:0,lean:.19,gap:.044,hinge:.70,loin:.60,waits:.66,back:.004},      // Halvard, tall, waits for the horse
- {most:1.0,least:.45,lean:.35,gap:.058,hinge:1.20,loin:.50,waits:.12,back:0},      // Luana is never quite in the saddle
+ {most:1.0,least:.45,lean:.29,gap:.058,hinge:1.20,loin:.50,waits:.12,back:0},      // Luana is never quite in the saddle
  {most:1.0,least:0,lean:.31,gap:.047,hinge:.90,loin:.60,waits:.45,back:.004}       // Valentin, as in the book
 ]
 export type Light={up:number}&Omit<Manner,'most'|'least'|'waits'>

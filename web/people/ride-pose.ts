@@ -215,6 +215,8 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    sit.pelvis+=j_.pelvis;sit.chest+=j_.chest;sit.ahead+=j_.ahead;sit.lift+=j_.rise;sit.head+=j_.nod;sit.slack=Math.max(sit.slack,j_.slack)
   }
   if(pat){sit.pelvis+=.17*pat.lean;sit.chest+=.36*pat.lean;sit.slack=Math.max(sit.slack,.5*pat.off)}
+  // A knee keeps a bend to spring with: he never stands higher than that over the saddle.
+  if(light&&sit.lift>.07)sit.lift=mix(.07+.055*Math.tanh((sit.lift-.07)/.055),sit.lift,flying)
   const seat=apply(V(SEAT[0]+sit.ahead,SEAT[1]+sit.lift,across+(j_?.across??0)+(does?.across??0)+(bears?.across??0)),spine)
   // The saddle begins lifting first. Hip and elbows take the rest as the ballistic part
   // of the flight starts.
@@ -455,10 +457,15 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   if(!fall&&!rider.matrixAutoUpdate){rider.matrixAutoUpdate=true;rider.matrix.identity();rider.matrixWorldNeedsUpdate=true}
   // The upper lid goes down with the eye.
   const openUp=air?.75*sin(pi*arc)**1.5:0
+  // Out of the saddle the coat runs up over the seat and hangs free of the cantle: more as he folds, and on the side
+  // whose hip is up. The vents gape and the breeches show white.
+  const out=light?light.up*gait.canter*active*(1-flying)*clip(.35+9*sit.lift)+.8*flying:0,fold_=clip((sit.pelvis-.30)/.35)
+  const hem=light?sx.map(k=>clip(out*(.24+.15*fold_)-k*.7*behind.roll+.06*wave_.hem,0,.44)) as [number,number]:undefined,slit=sx.map(k=>out*(.5+.9*fold_-k*5*behind.roll))
   blink=afoot?afoot.close:clip(Math.max(blink,mien.close)+.8*Math.max(0,-up));person.feel(afoot?.face_??mien)
   person.drive(torso,back.lumbar,back.thoracic,face,limbs as Limb[],{gaze,raise:up,close:blink,stood:afoot?1:0,
    swing:afoot?afoot.sway:-.10*clip(bob,-1,1)-.16*behind.hem-.10*wave_.hem-.22*(air?sin(pi*arc)**2:0)+.10*impact,
-   vents:afoot?[.12,.10,.05,stands!.t]:fall?[.5,.5,.35,9*fall.t]:[clip(behind.vents[0]+.5*wave_.hem+openUp),clip(behind.vents[1]+.5*wave_.hem+.85*openUp),clip(.55*behind.hem+.8*wave_.hem+openUp),behind.flutter],
+   rise:hem,
+   vents:afoot?[.12,.10,.05,stands!.t]:fall?[.5,.5,.35,9*fall.t]:[clip(behind.vents[0]+.5*wave_.hem+openUp)+slit[0],clip(behind.vents[1]+.5*wave_.hem+.85*openUp)+slit[1],clip(.55*behind.hem+.8*wave_.hem+openUp),behind.flutter],
    // Loose hair at the temples and the nape: the wind of the ride, and a hop late in every stride.
    stir:afoot?[.10+.12*sin(.7*t),.16,.05*sin(1.1*t),2.1*t]:fall?[-.4,.5,0,6*fall.t]:[-1.9*clip(speed/9),.55*clip(speed/9)+1.5*clip(.7*behind.hem+wave_.hem+openUp),-14*behind.roll,1.15*behind.flutter],
    // The tails of the coat: up while he goes with the stride, down on the horse when it lands. In the trot

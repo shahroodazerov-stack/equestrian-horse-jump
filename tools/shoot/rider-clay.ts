@@ -10,7 +10,7 @@
 // then the seconds of the loop, views front, quarter, near or numbers.
 // A film of a real ride through the camera that follows, cut to the rider: the first word is then
 // {"ride":"FILE","tick":1500} with a ride as it lies in a save, or {"ride":{"rider":"good"},"tick":900}
-// as in scripted.ts, and the view is "follow". zoom=1 is the size of a 1280 x 720 screen.
+// as in scripted.ts, and the view is "follow". "laid":{"Against":.8} beside it lays a state of horse and aids over the ride. zoom=1 is the size of a 1280 x 720 screen.
 import {readFileSync,writeFileSync} from 'node:fs'
 import {deflateSync} from 'node:zlib'
 import * as T from 'three'
@@ -29,7 +29,7 @@ async function film(){
  const {pair}=await import('../../web/pair'),run=typeof scene.ride==='string'?savedRide(scene.ride):scene.ride.aid?aided(scene.ride.aid):ridden(scene.ride),actor=pair(await mare(!o.high),o.who??0,o.mode??run.course.mode,!o.high,run.course)
  // {"aid":"early"} is a ride of tests/people/aids-kit.ts. It counts from the aid or the take-off.
  if(scene.ride.aid)scene.tick??=begins(run,scene.ride.aid)
- const show=(_:unknown,t:number)=>{const s=poseOf(actor,run,scene.tick+Math.round(t*120));actor.root.updateMatrixWorld(true);return s}
+ const show=(_:unknown,t:number)=>{const s=poseOf(actor,run,scene.tick+Math.round(t*120),scene.laid);actor.root.updateMatrixWorld(true);return s}
  // Where the lens is: it has to have followed for a while.
  const behind=(t:number)=>{const chase=pursuit(),at=scene.tick+Math.round(t*120);let f=chase(run.s,true,false,16/9);for(let k=Math.max(0,at-240);k<=at;k+=4){run.seek(k);f=chase(run.s,k===Math.max(0,at-240),false,16/9)}run.seek(at);return {...chaseFrame(f,6.1,47,16/9),turn:f.look}}
  return {actor,show,behind}
