@@ -26,6 +26,7 @@ import {approach} from '../../stride'
 import {ownBody,realAids} from '../../ride/core'
 import {Coach,type Aid} from '../../interface/court-cue'
 import {Linger} from '../../interface/linger'
+import {Astray} from '../../interface/astray'
 import {Eye,Quiet,cueOf} from '../../ride/cue'
 import {stepOf} from '../../ride/help'
 import {announce,btn,el,only,ui} from '../../ui'
@@ -185,13 +186,14 @@ function testCue():[string,string,boolean?]|undefined{
 }
 let eyes=new Eye(),eyeOf:unknown // sees the distance, one for each round
 // What an aid is called when the rider has not found it yet.
+let lost=new Astray
 let quiet=new Quiet({leg:0,hand:0,turn:0}),quietOf:unknown,word=new Word()
 const line=new Linger
 const better={soon:tr`Later`,late:tr`Sooner`,held:tr`Shorter`}
 function aidCue(g:Course['g'][number]):[string,string,boolean?]|undefined{
  const run=app.run
  if(quietOf!==run){
-  quietOf=run
+  quietOf=run;lost=new Astray
   // A horse with a body of his own is answered in another way, so what was learned before him counts for less.
   const mine=run.version>=ownBody,before=app.disk.rides.filter(r=>r.version>=(mine?ownBody:realAids)&&r.steps.length>200).length
   const country=app.disk.rides.filter(r=>r.version===run.version&&r.c.mode===2&&r.steps.length>200).length
@@ -199,6 +201,8 @@ function aidCue(g:Course['g'][number]):[string,string,boolean?]|undefined{
  }
  // In a lesson that is hers to say.
  if(app.lessonAt>=0)return
+ const astray=run.follow?0:lost.look(run.s,app.course,run.path,run.j,run.rec.steps.at(-1)?.input[0]??0)
+ if(astray)return astray>0?['right',tr`Turn right`]:['left',tr`Turn left`]
  const help=unpackAssists(helpNow(run)),own=run.version>=ownBody&&!help.takeOff,ask=quiet.ask(app.course,run.s,app.course.g.indexOf(g),help),beside=own?word.look(run.s,run.rec.steps):undefined
  if(beside&&(!ask||ask==='hands'))return ['jump',better[beside]]
  switch(ask){
