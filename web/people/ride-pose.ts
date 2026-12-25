@@ -33,7 +33,6 @@ import {leftBehind} from './ride-left'
 import {ironsAt,joltAt} from './ride-jolt'
 import {coatOf,fistsOf} from './ride-fists'
 import {bar,shade} from './ride-shade'
-import {looseIn,spareRein} from './ride-spare'
 import {flap} from './ride-tails'
 import {HIGH,LOW,fallOf,fallenAt,planOf,spineOf,type Body,type Frame,type Seated} from './ride-fall'
 import {standsAt,type Stands} from './afoot'
@@ -79,7 +78,6 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
  const person=dressed(who,mode,low,kit) as ReturnType<typeof dressed>&{grip?:(side:number,closed:number)=>void},build=person.fit,{room}=person
  const rider=group(root),torso=group(rider),back=riderBack(group(torso)),face=group(rider)
  rider.add(person.root)
- let lies_:ReturnType<typeof spareRein>|undefined
  const spare=dress?undefined:bight(root,horse,low,plaited,leather,person.thumbs)
  // The coat and the plaits know where his hands are, in his own picture: ride-shade.ts.
  const under=dress||Array.isArray(horse.material)?undefined:shade(root),p_=V(),q_=V()
@@ -503,9 +501,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   })
   if(letGo)idleHands.forEach((h,j)=>{h.position.copy(limbs[j].hand.position).lerp(restOf(j,neckM,phase,goneFor),letGo);h.quaternion.copy(limbs[j].hand.quaternion).slerp(new Quaternion().setFromRotationMatrix(neckM),letGo)})
   const [holdL,holdR]=letGo?idleHands:limbs.map((l,j)=>pat&&j===patHand||act&&act.hands[j].off>0?idleHands[j]:l.hand);
-  // Under his own eyes the spare rein falls onto the neck and slides to the side that lies lower: ride-spare.ts.
-  if(own_&&spare){lies_??=spareRein(horse,root.getObjectByName('Mane'));Object.assign(lies_.say,looseIn(air,arc,touchdown,phase,gait.canter*active))}
-  spare?.pose(holdL,holdR,t,close,active,own_&&spare?lies_:undefined)
+  spare?.pose(holdL,holdR,t,close,active)
   if(under){
    under.amount=own_?1:0
    if(own_)limbs.forEach(({hand,wrist,sleeve},j)=>{
