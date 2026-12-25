@@ -70,9 +70,10 @@ export function ledWall(c:Course){
   ctx.save();ctx.translate(left+32,28);ctx.scale(.95,.95);flag(ctx,team);ctx.restore()
   text(family.toUpperCase(),left+138,81,66,letters,'left',w-left-170)
   const faulty=!final&&parseFloat(fault)>0&&!fault.includes('%')
-  if(final)text(name.split(/\s{2,}/)[1]?.split(' ')[0]?.toUpperCase()??'',w-34,262,150,'#fff','right',650);else text(time,w-30,280,178,'#fff','right',660,900,'semi-expanded')
-  box(left,h-112,180,112,faulty?'#d61f2c':'#fff');text(fault,left+90,h-24,fault.length>3?62:92,faulty?'#fff':dark,'center',164)
-  box(left+180,h-112,w-left-180,112,'#171b24');text(note,w-32,h-36,58,'#fff','right',480,700,'normal')
+  // At a prize-giving there is no clock: the place is the large thing.
+  if(final)text(fault.toUpperCase(),left+32,280,190,'#fff','left',660)
+  else{text(time,w-30,280,178,'#fff','right',660,900,'semi-expanded');box(left,h-112,180,112,faulty?'#d61f2c':'#fff');text(fault,left+90,h-24,fault.length>3?62:92,faulty?'#fff':dark,'center',164)}
+  box(left+(final?0:180),h-112,w-left-(final?0:180),112,'#171b24');text(note,w-32,h-36,58,'#fff','right',480,700,'normal')
   map.needsUpdate=true
  }
  // Called on the mesh that carries the wall.
