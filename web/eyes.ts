@@ -10,8 +10,9 @@ import {coat as coatOf} from '../content/coats'
 
 // white and bend come from the body (horse/build.ts): how much white always shows, and where a point of the pattern lies on it.
 type Eye=Fit&{gaze:number[],globe:number,white?:number,bend?:(p:number[])=>[number,number,number]}
-function globe(fit:Eye){
- const g=new T.SphereGeometry(fit.globe,40,28)
+function globe(fit:Eye,low:boolean){
+ // Seen from the saddle of a small machine a ball of 500 triangles is as round as one of 2 000. The hair of the tail has them now.
+ const g=low?new T.SphereGeometry(fit.globe,20,14):new T.SphereGeometry(fit.globe,40,28)
  const p=g.attributes.position,v=V()
  // The cornea stands forward of the globe.
  for(let i=0;i<p.count;i++){
@@ -197,7 +198,7 @@ const moved=V()
 // lash: the colour of the lashes. They are dark on most horses and pale on a grey (lashOf).
 export const lashOf=(id:string)=>coatOf(id).coat[1]>.3?0xb4ada2:0x33281f
 export function eyes(head:T.Object3D,skeleton:T.Skeleton,fit:Eye,low:boolean,gaze?:Gaze,lash_=0x33281f){
- const fright={value:0},wide={value:.3},door:Door={room:{value:0},way:{value:V(0,0,1)},glow:{value:new T.Color(1,1,1)}},glass=wet(fright,wide,door),hair=single(lash_),shape=globe(fit)
+ const fright={value:0},wide={value:.3},door:Door={room:{value:0},way:{value:V(0,0,1)},glow:{value:new T.Color(1,1,1)}},glass=wet(fright,wide,door),hair=single(lash_),shape=globe(fit,low)
  // How much of the white shows comes from what the horse feels (reactions.ts).
  const feel=()=>{fright.value=T.MathUtils.clamp((head.parent?.userData.way as {mood?:{white?:number}}|undefined)?.mood?.white??0,fit.white??0,1)}
  return [-1,1].map(side=>{

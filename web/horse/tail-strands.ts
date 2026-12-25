@@ -1,27 +1,32 @@
 // Single strands of the tail. The locks of web/tail.ts are worked out on the
 // processor and laid into a small picture, one row to a lock. Each strand runs
 // along its lock, a little to one side of the middle, and the graphics card
-// bends it. A strand is never drawn thinner than half a pixel. From far away
-// fewer are drawn, each a little wider.
-// What one sees of a tail is these. The broad locks under them only keep the heart dark, and stop
-// where the hair gets thin (thin below): the lower third is single hair, with light between.
+// bends it. A strand is never drawn thinner than a point of the picture. From far away
+// fewer are drawn, each as much wider, so that the tail stays as dense as it was.
+// What one sees of a tail is these, at every distance and on every machine. The broad locks under them only keep the
+// heart dark, and stop where the hair gets thin (thin below): the lower third is single hair, with light between.
+// Until slice 18 the strands were left out from about nine metres on, and wherever economy() was on: the player rode behind
+// a tail of smooth grey bands and saw it turn into hair after each landing. How many are drawn follows from one number
+// alone now, how much of the tail a point of the picture covers, and the last of them grow thin before they go.
 import * as T from 'three'
 import {hairMaterial} from '../hair'
-import {economy} from '../lite'
 import {clip,rand} from '../mesh'
 import {coat} from '../../content/coats'
 import type {Marks} from './marks'
 
-// The share of the strands that is drawn so far from the lens, in metres through that of the game.
-export const nearness=(far:number)=>clip((15.5-far)/11.5)**1.5
-type Locks={locks:readonly {dist:number,long:number,sections:readonly {h:number}[]}[],full:boolean,thin:{value:number},count:number,n:number,colors:number[],gloss:number,level:boolean,heart:number,combed?:number}
-// Where a strand has its joints, in links of its lock: close up, and from a horse's length behind him on.
-const joints=[[0,1,2,3.5,5.5,8,10.5,13,15.5,18,21],[0,1.5,4,7.5,11,14.5,18,21]],most=5600,CLOSE=6,TUFTS=.18
-export function strands(parent:T.Object3D,{count,n,colors,gloss,level,heart,combed=0,locks,full,thin}:Locks){
+// How many strands are drawn when a point of the picture covers so many metres of the tail. All of them up to FINE.
+const FINE=.00134
+export const enough=(point:number,most:number)=>Math.max(Math.min(most,160),Math.min(most,5600*FINE/point))
+type Locks={low?:boolean,locks:readonly {dist:number,long:number,wide:number,sections:readonly {h:number}[]}[],full:boolean,count:number,n:number,colors:number[],gloss:number,level:boolean,heart:number,combed?:number}
+// Where a strand has its joints, in shares of 21: close up, from a horse's length behind him on, as the rider's camera sees
+// him, and on a small machine. BLOCKS: up to so many metres in a point of the picture.
+const joints=[[0,1,2,3.5,5.5,8,10.5,13,15.5,18,21],[0,1.5,4,7.5,11,14.5,18,21],[0,2.5,6.5,11,16,21]],plain=[[0,3,8.5,14.5,21]],BLOCKS=[.0020,.0042],TUFTS=.18
+export function strands(parent:T.Object3D,{count,n,colors,gloss,level,heart,combed=0,locks,full,low=false}:Locks){
+ const most=low?620:5600
  const wide=2*(n+1),data=new Float32Array(4*wide*count),curves=new T.DataTexture(data,wide,count,T.RGBAFormat,T.FloatType)
  curves.name='Tail curves'
  const g=new T.InstancedBufferGeometry(),strip:number[]=[],faces:number[]=[],r=rand(9117)
- const blocks=joints.map(steps=>{const from=faces.length;steps.forEach((j,i)=>{
+ const blocks=(low?plain:joints).map(steps=>{const from=faces.length;steps.forEach((j,i)=>{
   const k=strip.length/3;strip.push(j/21,-1,0,j/21,1,0)
   if(i)faces.push(k-2,k-1,k,k,k-1,k+1)
  });return [from,faces.length-from] as const})
@@ -29,37 +34,40 @@ export function strands(parent:T.Object3D,{count,n,colors,gloss,level,heart,comb
  const place=new Float32Array(4*most),shape=new Float32Array(4*most),root=new Float32Array(3*most),tip=new Float32Array(3*most)
  // Hair has not one length. Every third wisp goes down to the end, the others stop on the way, and so
  // the tail thins out by itself. One that is cut level has the scissors for that.
- const stop=locks.map(({long})=>{const deep=r()<(full?.46:.34),u=r();return level?1:long*(deep?.96+.14*u:.60+.38*u**.8)}),flies=locks.map(({dist},i)=>{const u=r(),v=r();return i>heart&&dist>.8&&u<.085*(1-.6*combed)?-(1.1+1.3*v):0})
+ const stop=locks.map(({long})=>{const deep=r()<(full?.44:.31),u=r();return level?1:long*(deep?.96+.14*u:.55+.42*u**.85)}),flies=locks.map(({dist},i)=>{const u=r(),v=r();return i>heart&&dist>.8&&u<.085*(1-.6*combed)?-(1.1+1.3*v):0})
  // On the dock grows short hair, a finger to a hand and a half long. It covers where the long hair begins, or a tail starts like a brush in its handle.
  const upper=locks.flatMap(({sections},i)=>i>=heart&&sections[0].h<.15?[i]:[])
+ // A broad lock has more hairs than a thin one, not thicker ones.
+ const sums=[0];for(let i=heart;i<count;i++)sums.push(sums[sums.length-1]+locks[i].wide**1.35)
+ const outer=()=>{const x=r()*sums[sums.length-1];let a=0,b=sums.length-1;while(b-a>1){const m=a+b>>1;if(sums[m]<=x)a=m;else b=m}return heart+a}
  for(let i=0;i<most;i++){
   // Most lie on the outer locks, where they are seen. Every strand has a little will of its own, one in
-  // four stands off, and a few fly: they are what makes the outline of a tail soft.
-  const tuft=r()<TUFTS,lock=tuft?upper[Math.floor(upper.length*r())]:Math.floor(r()<.16?heart*r():heart+(count-heart)*r()),w=r(),k_=1-.55*combed,wild=flies[lock]||(w<.09*k_?1.5+2.2*r():w<.24*k_?.45+.8*r():.05+.14*r()),first=9*(n+1)*lock,last=first+9*(tuft?3:n)
+  // seven stands off, and a few fly: they are what makes the outline of a tail soft.
+  const tuft=r()<TUFTS,lock=tuft?upper[Math.floor(upper.length*r())]:r()<.16?Math.floor(heart*r()):outer(),w=r(),k_=1-.55*combed,wild=flies[lock]||(w<.045*k_?1.0+1.5*r():w<.15*k_?.40+.7*r():.04+.12*r()),first=9*(n+1)*lock,last=first+9*(tuft?3:n)
   place.set([lock,2*r()-1,2*r()-1,r()],4*i)
   // How much of the sky reaches it: little between the locks of the heart.
   const open=clip((locks[lock].dist-.25)/.75)
-  shape.set([tuft?.035+.105*r()**1.5+.35*Math.max(0,locks[lock].sections[0].h):level?.93+.07*r():stop[lock]*(Math.abs(wild)>1?.80+.36*r():.68+.40*r()**.45),wild,.65+.75*r()**2,.30+.70*open],4*i)
-  // Hair that lies outside has seen more sun, and no two are alike.
-  // On a black tail these differences are glints, on a pale one they would be grain.
-  const pale=clip(7*(.3*colors[first]+.6*colors[first+1]+.1*colors[first+2])),u=r(),light=(.50+1.0*u**1.7+pale*(.27-.62*u**1.7+.12*u))*(.72+.40*open),sunned=1+(1-.6*pale)*(wild>.4?.5:r()<.15?1.1:.06)
-  for(let k=0;k<3;k++){root[3*i+k]=colors[first+k]*light*(1+.35*(sunned-1));tip[3*i+k]=colors[last+k]*light*(1+(sunned-1)*(pale+(1-pale)*[1.25,1,.72][k]))}
+  shape.set([tuft?.035+.105*r()**1.5+.35*Math.max(0,locks[lock].sections[0].h):level?.93+.07*r():stop[lock]*(Math.abs(wild)>1?.80+.36*r():.62+.45*r()**.5),wild,.65+.75*r()**2,.30+.70*open],4*i)
+  // Hair that lies outside has seen more sun. How light each one is by itself says the shader (tail in web/hair.ts), because from
+  // afar one sees the lock and not the hair. On a black tail these differences are glints, on a pale one they would be grain.
+  const pale=clip(7*(.3*colors[first]+.6*colors[first+1]+.1*colors[first+2])),light=.87*(.72+.40*open),sunned=1+(1-.6*pale)*(wild>.4?.5:r()<.15?.9:.10)
+  for(let k=0;k<3;k++){root[3*i+k]=colors[first+k]*light*(1+.25*(sunned-1));tip[3*i+k]=colors[last+k]*light*(1+(sunned-1)*(pale+(1-pale)*[1.25,.95,.62][k]))}
  }
  for(const [name,list,size] of [['place',place,4],['shape',shape,4],['rootDye',root,3],['tipDye',tip,3]] as [string,Float32Array,number][])g.setAttribute(name,new T.InstancedBufferAttribute(list,size))
  g.instanceCount=most;g.setDrawRange(...blocks[0])
- const eye={value:new T.Vector4()},white=new T.Color(1,1,1)
- const m=hairMaterial({root:white,tip:white,own:true,gloss,strand:{curves:{value:curves},eye,last:n}})
+ const eye={value:new T.Vector4()},shown={value:most},white=new T.Color(1,1,1)
+ const m=hairMaterial({root:white,tip:white,own:true,gloss,strand:{curves:{value:curves},eye,last:n,shown,bare:low}})
  m.addEventListener('dispose',()=>curves.dispose())
  const o=new T.Mesh(g,m);o.name='Tail strands';o.userData.curves=data;o.frustumCulled=false;o.castShadow=false;o.receiveShadow=true;parent.add(o)
- const at=new T.Vector3(),mid=new T.Vector3(),back=new T.Matrix4()
- o.onBeforeRender=(_r,_s,camera)=>{
+ const at=new T.Vector3(),mid=new T.Vector3(),back=new T.Matrix4(),size=new T.Vector2()
+ o.onBeforeRender=(gl,_s,camera)=>{
   at.setFromMatrixPosition(camera.matrixWorld);mid.set(-1.2,1.1,0).applyMatrix4(o.matrixWorld)
-  // Seen through a longer lens the horse is nearer.
-  const far=at.distanceTo(mid)*3.2/camera.projectionMatrix.elements[5],brief=economy(false);economy(brief)
-  const share=brief?0:nearness(far)
-  g.instanceCount=Math.round(most*share);g.setDrawRange(...blocks[far<CLOSE?0:1])
-  at.applyMatrix4(back.copy(o.matrixWorld).invert())
-  eye.value.set(at.x,at.y,at.z,(1/camera.projectionMatrix.elements[5]/900)*(share>0?1/Math.sqrt(Math.max(.25,share)):1))
+  // Half a point of the picture, a metre away: of this picture, whatever its size is. Counted for one of 900 lines, whatever it was,
+  // the hairs fell between the points of a smaller one and stood there as dots.
+  const half=1/camera.projectionMatrix.elements[5]/T.MathUtils.clamp(gl?.getRenderTarget?.()?.height??gl?.getDrawingBufferSize?.(size).y??900,240,2400),point=2*half*at.distanceTo(mid)
+  const all=enough(point,5600),n_=shown.value=Math.min(all,most)
+  g.instanceCount=Math.ceil(n_);g.setDrawRange(...blocks[Math.min(blocks.length-1,BLOCKS.filter(x=>point>x).length)])
+  at.applyMatrix4(back.copy(o.matrixWorld).invert());eye.value.set(at.x,at.y,at.z,half*Math.max(1,(all/n_)**.8))
  }
  return {data,done(){curves.needsUpdate=true}}
 }
