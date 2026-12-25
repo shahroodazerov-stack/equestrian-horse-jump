@@ -8,9 +8,10 @@ import {actor,bearing,natures,tie,toBoard,type Nature} from './crowd-acting'
 import {girth,trousers,trousersGL} from './crowd-bodies'
 import {clothGL,creases} from './crowd-cloth'
 import {crowdLight,crowdLit,toneOf} from './crowd-light'
+import {picture} from '../view/textures'
 import {near,neighbourhood,share,type Lens} from './crowd-near'
 import {handed} from './crowd-rest'
-import {carrier,farTile,unpack,type Couple,type Shape} from './crowd-pack'
+import {carrier,heads,unpack,type Couple,type Shape} from './crowd-pack'
 import type {Mood} from './crowd-mood'
 import {movers} from './crowd-motion'
 import type {Guest} from './crowd-parties'
@@ -24,15 +25,16 @@ import type {Frame} from './cast-pack'
 
 // The switch. Off, everybody stays a card.
 export const nearFigures={on:true}
-type Member={shape:Shape,colour:HTMLImageElement,slope:HTMLImageElement,small:HTMLImageElement}
+type Member={shape:Shape,layer:number}
 let poses:string[]=[],loading:Promise<void>|undefined
 const members=new Map<string,Member>();let couples=new Map<number,Couple>()
+// What they wear: colour, slope, and the small picture for those far away. One layer for everybody.
+let pictures:T.Texture[]=[]
 export function loadFigures(){
  return loading??=(async()=>{
-  const [file]=await Promise.all([fetch('./crowd/near.bin'),loadCast().catch(e=>console.warn('Nobody of the story: '+(e as Error).message))]);if(!file.ok)return
+  const [file,...sheets]=await Promise.all([fetch('./crowd/near.bin'),...['','-slope','-far'].map(n=>picture('crowd/figures'+n,{srgb:n!=='-slope',layers:heads,anisotropy:4,near:true})),loadCast().catch(e=>console.warn('Nobody of the story: '+(e as Error).message))]);if(!file.ok)return
   const pack=await unpack(await file.arrayBuffer());poses=joined(pack.poses);couples=pack.couples;tie(poses)
-  const picture=async(b:Blob)=>{const i=new Image();i.src=URL.createObjectURL(b);await i.decode();return i}
-  await Promise.all([...pack.people.values()].map(async f=>{const [colour,slope,small]=await Promise.all([picture(f.colour),picture(f.slope),picture(f.small)]);members.set(f.key,{shape:f.shape,colour,slope,small})}))
+  pictures=sheets.slice(0,3) as T.Texture[];for(const f of pack.people.values())members.set(f.key,{shape:f.shape,layer:f.layer})
  })().catch(e=>console.warn('No near figures: '+(e as Error).message))
 }
 // The people of the story bring poses of their own, behind those that all others share.
@@ -108,8 +110,7 @@ export function figures(sc:T.Scene,list:Guest[],live:{nearTo:{value:T.Vector4},n
  g.setAttribute('limb',new T.InterleavedBufferAttribute(s,4,0));g.setAttribute('pull',new T.InterleavedBufferAttribute(s,4,4,true));g.setAttribute('faceA',new T.InterleavedBufferAttribute(f,4,0));g.setAttribute('faceB',new T.InterleavedBufferAttribute(f,4,4))
  g.setIndex(new T.BufferAttribute(index,1));g.boundingSphere=new T.Sphere(new T.Vector3(),1e4);g.boundingBox=new T.Box3(new T.Vector3(-1e4,-1e4,-1e4),new T.Vector3(1e4,1e4,1e4))
  const data=new Float32Array(wide*slots*4),stage={value:new T.DataTexture(data,wide,slots,T.RGBAFormat,T.FloatType)};stage.value.needsUpdate=true
- const layers=(size:number,srgb:boolean)=>{const t=new T.DataArrayTexture(null,size,size,team.length);t.format=T.RGBAFormat;t.type=T.UnsignedByteType;if(srgb)t.colorSpace=T.SRGBColorSpace;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.anisotropy=4;t.generateMipmaps=true;t.unpackAlignment=4;t.source.dataReady=false;t.needsUpdate=true;return t}
- const tiles=layers(512,true),slopes=layers(256,false),smalls=layers(farTile,true);let filled=false;const crease=creases()
+ const [tiles,slopes,smalls]=pictures;let filled=false;const crease=creases()
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.9});m.side=T.DoubleSide
  const dress=dressing(m,stage)
  m.onBeforeCompile=q=>{
@@ -200,7 +201,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}
  for(const m of movers.splice(0))m.mesh.removeFromParent()
  movers.push({mesh:stir,clipNow,clipThen})
  const picked=mesh._indirectTexture,cast=order(slots*2),starts=[mesh._multiDrawStarts,new Int32Array(slots)],counts=[mesh._multiDrawCounts,new Int32Array(slots)],shown=[0,0]
- mesh.addEventListener('dispose' as never,()=>{});g.addEventListener('dispose',()=>{for(const t of [tiles,slopes,smalls,crease,stage.value,picked,cast,mesh._matricesTexture,thenStage.value,stirIds,stir._matricesTexture])t.dispose();stir.removeFromParent();(stir.material as T.Material).dispose();depth.dispose()})
+ mesh.addEventListener('dispose' as never,()=>{});g.addEventListener('dispose',()=>{for(const t of [crease,stage.value,picked,cast,mesh._matricesTexture,thenStage.value,stirIds,stir._matricesTexture])t.dispose();stir.removeFromParent();(stir.material as T.Material).dispose();depth.dispose()})
  // Who they are.
  const bodies=stars.map(g=>body(g.job as Star,stage,live,most<=0,g));for(const b of bodies)sc.add(b.mesh)
  const nature=natures(crew,acts,hired),choose=neighbourhood(list),act=actor(poses),o=bearing(),guestOf=new Int32Array(crew.length),tone=new T.Color(),work=trade(poses),goes_=goer(poses),part=play(poses)
@@ -284,14 +285,12 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}
   }
   const moves=!!stir.parent&&(o.count>1||o.bounce>0)
   const put=(t:number,a:number,b:number,c_:number,d:number)=>{const r=row+t*4;D[r]=a;D[r+1]=b;D[r+2]=c_;D[r+3]=d},v_=toneOf(p.phase),soft=(w:number)=>{const x=min(1,max(0,(w-.3)/.35));return x*x*(3-2*x)}
-  tone.setHex(p.cloth);put(52,p.x,p.y,p.z,p.yaw);put(53,tone.r*v_[0],tone.g*v_[1],tone.b*v_[2],p.size*flip);put(54,own[i],p.shade*(rain?1-.34*rain.shaded(p,now):1),p.sky,p.packed);put(55,k,o.cheer,o.dismay,moves?1:0);put(56,soft(phone),n.holds?0:soft(cup),soft(paper),rain?rain.wet(p,now):0)
+  tone.setHex(p.cloth);put(52,p.x,p.y,p.z,p.yaw);put(53,tone.r*v_[0],tone.g*v_[1],tone.b*v_[2],p.size*flip);put(54,team[own[i]]?.layer??0,p.shade*(rain?1-.34*rain.shaded(p,now):1),p.sky,p.packed);put(55,k,o.cheer,o.dismay,moves?1:0);put(56,soft(phone),n.holds?0:soft(cup),soft(paper),rain?rain.wet(p,now):0)
   const h3=(b:number,t:number,out=0,w=0)=>put(t,A[b*3],A[b*3+1]+out,A[b*3+2],w),J=q.joints;put(57,J[39],J[40],J[41],o.held);h3(10,58,0,girth(p.phase));h3(12,59,0,p.job?0:trousers(p.phase));h3(11,60,0,p.cloth!==0xcfccc3&&crewWho.includes(p.who??-1)&&p.figure?.startsWith('standing')?1:0);h3(13,61);h3(5,62,.09);put(63,J[15],J[16],J[17],0)
   tone.setHex(p.alt??0);put(64,tone.r*v_[0],tone.g*v_[1],tone.b*v_[2],p.weave??0);put(65,J[25],abs(J[26]),p.phase*3.31%1,(.75+.5*(p.phase*5.77%1))*(p.job==='hand'||p.job==='crew'?.6:1))
  }
  const fill=(r:T.WebGLRenderer)=>{
-  filled=true;const to=new T.Vector3(),last=team.length-1,back=r.getRenderTarget()
-  for(const [array,name] of [[tiles,'colour'],[slopes,'slope'],[smalls,'small']] as const)team.forEach((q,i)=>{const t=new T.Texture(q[name]);array.generateMipmaps=i===0||i===last;to.z=i;r.copyTextureToTexture(t,array,null,to);t.dispose()})
-  r.setRenderTarget(back)
+  filled=true;for(const t of pictures)r.initTexture(t)
  }
  const storied=crew.length-stars.length,none=[0,0,0,0,0,0],who=new Int32Array(slots),far_=new Float32Array(slots),there=new Float32Array(slots),lineOf=new Int32Array(crew.length).fill(-1),holder=new Int32Array(slots).fill(-1),seen=new Int32Array(slots),posedAt=new Float64Array(slots).fill(-1e9),freeAt=new Float32Array(slots),size_=new T.Vector2();let pass_=0,many=0
  const before=sc.onBeforeRender

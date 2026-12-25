@@ -11,7 +11,8 @@ import {actor,bearing,natures,railActs,seatedActs,standingActs} from '../../web/
 import {near,neighbourhood,share,type Lens} from '../../web/people/crowd-near'
 import {railKit,seatedKit} from '../../web/people/crowd-wardrobe'
 import {others,poseOf,restAt,rests} from '../../web/people/crowd-rest'
-import {carrier,unpack} from '../../web/people/crowd-pack'
+import {carrier,heads,unpack} from '../../web/people/crowd-pack'
+import {packed} from '../../web/view/packed'
 import {feel} from '../../web/people/crowd-mood'
 import {reservation} from '../../web/seating'
 import {rand} from '../../web/mesh'
@@ -47,7 +48,11 @@ assert(most>.95*near.most);assert.equal(choose(lens([0,6000,0],[1,7000,0],50),ne
 {const t=performance.now();const l=lens([43,2.4,-6],[52,3.6,-8],42);for(let i=0;i<200;i++)choose(l,near.most);const ms=(performance.now()-t)/200;assert(ms<.3,'Choosing takes '+ms.toFixed(2)+' ms');console.log({figures:most,choosing:+ms.toFixed(3),slowest:+slowest.toFixed(2)})}
 // The file.
 const raw=readFileSync('public/crowd/near.bin'),pack=await unpack(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.length) as ArrayBuffer)
-assert(statSync('public/crowd/near.bin').size<8e6);assert.equal(carrier.length,26);carrier.forEach((c,i)=>assert(c<i))
+assert(statSync('public/crowd/near.bin').size<4.5e6)
+// One layer of the three sheets for everybody, in the order of the file.
+assert.equal(pack.people.size,heads);assert.deepEqual([...pack.people.values()].map(p=>p.layer).sort((a,b)=>a-b),Array.from({length:heads},(_,i)=>i))
+for(const [name,size,mb] of [['figures',512,6],['figures-slope',256,2.5],['figures-far',128,.7]] as const){assert.deepEqual(packed['crowd/'+name]?.slice(0,3),[size,size,heads],name);assert(statSync(`public/crowd/${name}.ktx2`).size<mb*1e6,name)}
+assert.equal(carrier.length,26);carrier.forEach((c,i)=>assert(c<i))
 for(const [kind,n] of [['seated',41],['standing',32],['rail',24]] as const)for(let i=0;i<n;i++){
  const q=pack.people.get(kind+i);assert(q,'No figure for '+kind+' '+i);const {shape:s}=q
  assert(s.full.length/3<4200&&s.lite.length<s.full.length*.75,kind+i+' has '+s.full.length/3+' triangles');for(const k of s.full)assert(k<s.n);for(const k of s.lite)assert(k<s.n);assert(s.poses[0]===0)

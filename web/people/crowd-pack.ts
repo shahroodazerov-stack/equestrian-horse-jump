@@ -1,6 +1,6 @@
-// Reads public/crowd/near.bin: the shapes, bearings and pictures of the people
-// who are drawn as figures when the camera is close. Written by
-// tools/assets/people/crowd_near.py.
+// Reads public/crowd/near.bin: the shapes and bearings of the people who are drawn as
+// figures when the camera is close. Their pictures are the three sheets public/crowd/figures*,
+// one layer for everybody in the order of the table. Written by tools/assets/people/crowd_near.py.
 export const bones=['pelvis','spine_01','spine_02','spine_03','neck_01','head',...['clavicle','upperarm','lowerarm','hand','fingers','tips','thumb','thigh','calf','foot'].flatMap(b=>[b+'_l',b+'_r'])]
 const at=(n:string)=>bones.indexOf(n)
 // Which bone carries each bone. Every one comes after the one that carries it.
@@ -18,11 +18,12 @@ export type Shape={n:number,position:Int16Array,uv:Int16Array,skin:Uint8Array,fa
 // The third level, for those under ninety pixels: its own points, each with its slope in
 // the fourth number, and its own small picture.
 export type Far={n:number,position:Int16Array,uv:Int16Array,skin:Uint8Array,index:Uint16Array}
-export const farTile=128
+// How many people there are, and so how many layers each of the three sheets has.
+export const heads=105
 // Two people who share a card: which figures they are, how both stand, and the
 // quiet colour of the second.
 export type Couple={of:[number,number],quiet:number,acts:[string,string],turns:[Float32Array,Float32Array]}
-export type Folk={key:string,shape:Shape,colour:Blob,slope:Blob,small:Blob}
+export type Folk={key:string,shape:Shape,layer:number}
 export const unit=6000,shift=2000
 const root=Math.SQRT2
 async function inflate(b:Uint8Array){return new Uint8Array(await new Response(new Blob([b as BlobPart]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer())}
@@ -81,9 +82,9 @@ export async function unpack(file:ArrayBuffer){
  const view=new DataView(file),head=view.getUint32(0,true),table=JSON.parse(new TextDecoder().decode(new Uint8Array(file,4,head))) as {poses:string[],people:Row[],pairs?:{who:number,of:[number,number],quiet:number,acts:[string,string],at:[number,number]}[]},base=4+head
  const part=([a,n]:[number,number])=>new Uint8Array(file,base+a,n)
  const people=new Map<string,Folk>()
- await Promise.all(table.people.map(async row=>{
-  const key=row.kind+row.who,shape=shapeOf(row,await inflate(part(row.at[0])),table.poses.length,farOf(row.far,await inflate(part(row.at[3])))),webp={type:'image/webp'}
-  people.set(key,{key,shape,colour:new Blob([part(row.at[1]) as BlobPart],webp),slope:new Blob([part(row.at[2]) as BlobPart],webp),small:new Blob([part(row.at[4]) as BlobPart],webp)})
+ await Promise.all(table.people.map(async (row,layer)=>{
+  const key=row.kind+row.who,shape=shapeOf(row,await inflate(part(row.at[0])),table.poses.length,farOf(row.far,await inflate(part(row.at[1]))))
+  people.set(key,{key,shape,layer})
  }))
  const couples=new Map((table.pairs??[]).map(p=>[p.who,{of:p.of,quiet:p.quiet,acts:p.acts,turns:[turnsOf(view,base+p.at[0],26),turnsOf(view,base+p.at[0]+104,26)]} as Couple]))
  return {poses:table.poses,people,couples}

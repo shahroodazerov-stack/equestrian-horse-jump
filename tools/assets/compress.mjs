@@ -49,11 +49,11 @@ src,out,up,layers=sys.argv[1],sys.argv[2],sys.argv[3]=='1',int(sys.argv[4])
 im=Image.open(src);im=im if im.mode in('RGB','RGBA') else im.convert('RGBA' if 'A' in im.getbands() else 'RGB')
 if layers:
  n=im.width//4
- for i in range(layers):im.crop((i%4*n,i//4*n,i%4*n+n,i//4*n+n)).save(out+'%02d.png'%i,compress_level=1)
+ for i in range(layers):im.crop((i%4*n,i//4*n,i%4*n+n,i//4*n+n)).save(out+'%03d.png'%i,compress_level=1)
 else:
  w,h=im.width//4*4,im.height//4*4
  if (w,h)!=im.size:im=im.resize((w,h),Image.LANCZOS)
- (im.transpose(Image.FLIP_TOP_BOTTOM) if up else im).save(out+'00.png',compress_level=1)
+ (im.transpose(Image.FLIP_TOP_BOTTOM) if up else im).save(out+'000.png',compress_level=1)
 print(im.mode,im.width,im.height)
 `
 const loss=`
