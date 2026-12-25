@@ -49,7 +49,7 @@ function strandMap(){
  return blank
 }
 export type Breeze={value:T.Vector4}                       // direction in the horse's frame, time
-type Options={root:T.Color,tip:T.Color,own?:boolean,solid?:boolean,scalp?:boolean,sway?:Breeze,cover?:number,gloss?:number,fine?:boolean,pied?:number,strand?:Strand,thin?:{value:number}}
+type Options={root:T.Color,tip:T.Color,own?:boolean,solid?:boolean,scalp?:boolean,below?:string,sway?:Breeze,cover?:number,gloss?:number,fine?:boolean,pied?:number,strand?:Strand,thin?:{value:number}}
 // Single hairs that run along curves kept in a picture: horse/tail-strands.ts and, shorter
 // by scale, horse/mane-strands.ts. ribbon: one broad band for the whole lock, cut into hairs
 // by the picture of strands.
@@ -104,7 +104,8 @@ const strandCurve=({last,scale=1,ribbon}:Strand)=>`
     return p+across*position.y*max(${scale===1&&!ribbon?'.00042':'.00026'}*shape.z*(1.-.7*f*f*f),px*${scale===1&&!ribbon?'.58*(1.+.5*wet)*(1.-.50*smoothstep(.55,1.,position.x))':'.58*(1.+.5*wet)*(1.-.60*smoothstep(.5,1.,position.x))'});}`
 // own: colour comes with the vertices. solid: no gaps between the strands.
 // scalp: every strand starts at its own distance from the hairline, and a net
-// holds the bun. fine: edges fade over a pixel by multisampled coverage.
+// holds the bun. below: single hairs lie on it, so it is the dark ground between them. It says
+// what share of them is drawn (shareIn in people/groom.ts). fine: edges fade over a pixel by multisampled coverage.
 export function hairMaterial(o:Options){
  // The single strands of a tail: no two shine alike, and at the thin end the light comes through, brown even where
  // the hair looks black.
@@ -120,7 +121,7 @@ export function hairMaterial(o:Options){
   if(o.pied)shader.uniforms.patchAt={value:patchesOf(o.pied)}
   if(o.strand)Object.assign(shader.uniforms,{curves:o.strand.curves,eye:o.strand.eye})
   // How far the rain has got (web/light/soak.ts sets it, nought when it is dry).
-  shader.vertexShader=`uniform vec4 soakNow;varying float wet_;varying vec2 lockAt;varying vec4 lockOf;${o.scalp?'varying vec3 netAt;':''}${o.sway?'varying float under_;':''}${o.pied?'varying float bare_;'+patchwork:''}\n${o.own?o.strand?'varying vec3 flowAt;'+strandCurve(o.strand):'attribute vec3 uv1,flow;varying vec3 flowAt;':'attribute vec4 color;'}\n${o.sway?'uniform vec4 sway;':''}\n`+(o.strand?shader.vertexShader.replace('#include <color_vertex>','vColor.rgb=mix(rootDye,tipDye,position.x);').replace('#include <beginnormal_vertex>','vec3 strandP=strandAt();vec3 objectNormal=strandN;'):shader.vertexShader).replace('#include <shadowmap_vertex>',T.ShaderChunk.shadowmap_vertex.replace(/directionalLightShadow\.shadowNormalBias/g,'(directionalLightShadow.shadowNormalBias+.055)')).replace('#include <begin_vertex>',`#include <begin_vertex>
+  shader.vertexShader=`uniform vec4 soakNow;varying float wet_;varying vec2 lockAt;varying vec4 lockOf;${o.scalp?'varying vec3 netAt;':''}${o.below?'varying float bed_;':''}${o.sway?'varying float under_;':''}${o.pied?'varying float bare_;'+patchwork:''}\n${o.own?o.strand?'varying vec3 flowAt;'+strandCurve(o.strand):'attribute vec3 uv1,flow;varying vec3 flowAt;':'attribute vec4 color;'}\n${o.sway?'uniform vec4 sway;':''}\n`+(o.strand?shader.vertexShader.replace('#include <color_vertex>','vColor.rgb=mix(rootDye,tipDye,position.x);').replace('#include <beginnormal_vertex>','vec3 strandP=strandAt();vec3 objectNormal=strandN;'):shader.vertexShader).replace('#include <shadowmap_vertex>',T.ShaderChunk.shadowmap_vertex.replace(/directionalLightShadow\.shadowNormalBias/g,'(directionalLightShadow.shadowNormalBias+.055)')).replace('#include <begin_vertex>',`#include <begin_vertex>
    wet_=smoothstep(.12,.60,soakNow.x);
    ${o.scalp?'netAt=position;':''}
    ${o.sway?'under_=position.x-.497+.2*max(0.,1.65-position.y);':''}
@@ -132,7 +133,8 @@ export function hairMaterial(o:Options){
     float gust=.62+.38*sin(sway.w*7.3+ph)+.22*sin(sway.w*13.1-ph*1.7-2.*color.g);
     transformed+=w*(sway.xyz*gust+vec3(.0025*sin(sway.w*5.1+ph),.0015*sin(sway.w*6.7+ph*1.3),.003*sin(sway.w*4.3-ph)));
    }`:''}`)
-  shader.fragmentShader=`${o.scalp?'varying vec3 netAt;':''}${o.sway?'varying float under_;':''}${o.pied?'varying float bare_;':''}${o.own?'varying vec3 flowAt;':''}varying float wet_;varying vec2 lockAt;varying vec4 lockOf;uniform sampler2D strandMap;uniform vec3 rootTone,tipTone;uniform float coverAt,gloss0;${o.thin?'uniform float thin;':''}
+  if(o.below)shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n bed_='+o.below+';')
+  shader.fragmentShader=`${o.scalp?'varying vec3 netAt;':''}${o.below?'varying float bed_;':''}${o.sway?'varying float under_;':''}${o.pied?'varying float bare_;':''}${o.own?'varying vec3 flowAt;':''}varying float wet_;varying vec2 lockAt;varying vec4 lockOf;uniform sampler2D strandMap;uniform vec3 rootTone,tipTone;uniform float coverAt,gloss0;${o.thin?'uniform float thin;':''}
    vec3 hairDye;float hairSky;
    vec3 fibre(vec3 L,vec3 V,vec3 N,vec3 S,float shift,float tight,float wide){
     vec3 H=normalize(L+V);vec3 a=normalize(S+N*shift);float d=dot(a,H);float s=sqrt(max(0.,1.-d*d));
@@ -179,6 +181,7 @@ export function hairMaterial(o:Options){
     vec2 k_=netAt.zy/.0062+vec2(.06*sin(netAt.y*900.),.06*sin(netAt.z*800.));k_=vec2(k_.x+k_.y,k_.x-k_.y);vec2 e_=abs(fract(k_)-.5),y_=max(fwidth(k_),vec2(1e-4));
     float net=max(smoothstep(.5-.035-y_.x,.5,e_.x)*min(1.,.07/y_.x),smoothstep(.5-.035-y_.y,.5,e_.y)*min(1.,.07/y_.y));dye=mix(dye,rootTone*.45,.75*net);
    }`:''}
+   ${o.below?'dye*=mix(1.,.38,bed_*step(lockOf.a,.5));':''}
    ${o.scalp||o.fine?'':`// Pale hair is full of small shadows. In the sun it is cream and silver, not paper.
    dye/=1.+1.9*max(0.,dot(dye,vec3(.3,.6,.1))-.05);`}
    // A red mane keeps to its coat (hide.ts): brown with red in it, and browner under cold lamps.
@@ -244,7 +247,7 @@ export function hairMaterial(o:Options){
  }
  // A mane lies open to the sky and to every lamp of the ring, with hair beside hair: half
  // of what a single strand would mirror is lost on the next.
- m.customProgramCacheKey=()=>'hair-17'+[!!o.own,!!o.solid,!!o.scalp,!!o.sway,!!o.fine,...(o.pied?['pied']:[]),...(o.thin?['thin']:[]),...(o.strand?['strand'+[o.strand.last,o.strand.scale,!!o.strand.ribbon]]:[])].join()
+ m.customProgramCacheKey=()=>'hair-18'+[!!o.own,!!o.solid,!!o.scalp,!!o.sway,!!o.fine,!!o.below,...(o.pied?['pied']:[]),...(o.thin?['thin']:[]),...(o.strand?['strand'+[o.strand.last,o.strand.scale,!!o.strand.ribbon]]:[])].join()
  return m
 }
 // The hair of a rider far away, as one of the pieces of web/people/suit.ts: the same strands

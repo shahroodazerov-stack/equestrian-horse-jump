@@ -3,7 +3,8 @@
 // the front of the buffer and only those are drawn. The shadow of the sun sees
 // other plants than the lens, so it gets a mesh of its own with the same
 // triangles. In front there stand those whose shadow falls into the picture,
-// then those in the map of the sun. Every other camera (water, big screen, distant shadow) draws all.
+// then those in the map of the sun. Every other camera (water, big screen, distant shadow) draws all, but what
+// stands lower than a knee throws nothing into the distant map: thirty metres away that is less than a line.
 //
 // Whoever fills the buffer needs to know nothing of this: write the rows in any
 // order, set count and needsUpdate as ever. Between two frames count is always
@@ -73,11 +74,14 @@ export function onlySeen(sc:T.Scene,key:T.DirectionalLight,light=false,wanted=wo
    const lighter=light?found.find(o=>o.parent===m.parent&&(o.name===m.name+'-far'||o.name===m.name.replace(/-far$/,'-thin')&&o!==m))?.geometry??m.geometry:m.geometry
    const g=new T.BufferGeometry();for(const [k,a] of Object.entries(lighter.attributes))if(!(a instanceof T.InstancedBufferAttribute))g.setAttribute(k,a)
    g.setIndex(lighter.index);g.boundingSphere=m.geometry.boundingSphere
+   // Whoever has put the faces in a scattered order (flora.ts) says how many of them make a shadow.
+   if(lighter===m.geometry&&m.userData.shadowed)g.setDrawRange(0,m.userData.shadowed as number)
    const o=new T.InstancedMesh(g,m.material,m.instanceMatrix.count),shade:Rows={mesh:o,lists:[o.instanceMatrix],balls:new Float32Array(4*m.instanceMatrix.count),inner:Infinity,front:Infinity,all:0}
    o.name=m.name;o.customDepthMaterial=m.customDepthMaterial;o.frustumCulled=false;o.castShadow=o.receiveShadow=true;o.userData=m.userData
    o.position.copy(m.position);o.quaternion.copy(m.quaternion);o.scale.copy(m.scale);m.parent!.add(o)
    m.castShadow=false;m.userData={...m.userData,noShadow:true}
-   o.onBeforeShadow=(_r,_o,camera,light)=>{o.count=light!==map||!eye?shade.all:Math.min(camera===eye?shade.inner:shade.front,shade.all)}
+   const low=/^(Undergrowth|Wild grass) · |^Planting · (bed\d|pot|urn|patch|green|lavandin)/.test(m.name)
+   o.onBeforeShadow=(_r,_o,camera,light)=>{o.count=light!==map?low?0:shade.all:!eye?shade.all:Math.min(camera===eye?shade.inner:shade.front,shade.all)}
    o.onBeforeRender=()=>{o.count=0}
    plant.shade=shade
   }
