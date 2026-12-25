@@ -86,7 +86,8 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3,stands
      // narrow clods where overlapping hoofprints cut into the bed.
      const pressure=prior!.wear(x,z)
      const churn=clip(pressure*(1+.67*clump+.82*grain))
-     const ridges=rake.tracks(x,z,patch,clump,grain,rail,drifts![i])*(1-.92*churn)
+     // The passes at a third of their strength: a tenth lighter or darker looks like the shadow of something that is not there.
+     const ridges=.36*rake.tracks(x,z,patch,clump,grain,rail,drifts![i])*(1-.92*churn)
      const d=(c.home?atHome(x,z):1)*(1.027+.72*(l-1)+ridges+(.103+.16*churn)*(r()-.5)-.062*boundary
        -.097*moisture+rail*(.054*rut-.091)-churn*(.094+.082*moisture))
      data[n++]=d*(rake.red+dry*5);data[n++]=d*(rake.green+dry*9);data[n++]=d*(rake.blue+dry*14-9*churn)
