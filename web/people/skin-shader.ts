@@ -290,7 +290,7 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
    // found before it. From that light a face takes how much there is, and the ways and the colour from here.
    .replace('#include <lights_fragment_end>',`
     #if defined(USE_LIGHT_PROBES)
-    {const vec3 W=vec3(.30,.55,.15);float here_=clamp(dot(irradiance,W)/max(dot(max(vec3(0.),getLightProbeIrradiance(lightProbe,geometryNormal)),W),1e-4),.85,1.5);
+    {const vec3 W=vec3(.30,.55,.15);float here_=clamp(dot(irradiance,W)/max(dot(max(vec3(0.),getLightProbeIrradiance(lightProbe,geometryNormal)),W),1e-4),mix(.75,.85,clamp((1.-stand_)*2.6,0.,1.)),1.5);
      // The less it sees, the more the light leans away from what stands in the way.
      // Between a face and the bright sand are the neck of the horse and his own chest. What looks down gets most of its light from the side, or the fold of a lid glows white.
      vec3 n1_=aside_(Ng_,mix(.6,.92,lid_)),n2_=aside_(normalize(Nb_+(Nb_-Ng_)*(1.-open2_)*1.3),mix(.6,.92,lid_));irradiance=mix(soft_(n1_),soft_(n2_),clamp(1.45-open2_,0.,1.));
@@ -298,7 +298,12 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      // Under a peak the light comes from the ground, the coat and the neck of the horse, not from the blue of the sky. In the hollow of the eye it has met skin on its way, or a green lawn makes the lids olive.
      irradiance=mix(irradiance,l_*mix(vec3(1.12,.97,.88),g_/max(s_,1e-4),.30-.24*lid_),mix(mix(.78,.66,smoothstep(.45,1.,open2_)),.78,lid_));
      // An ear is a cup of thin flesh. What light there is in it has come through its walls, and the blue sky made it green.
-     irradiance=mix(irradiance,l_*vec3(1.30,.93,.80),ear_*mix(.92,.45,smoothstep(.30,.85,open2_)));irradiance*=here_*stand_;}
+     irradiance=mix(irradiance,l_*vec3(1.30,.93,.80),ear_*mix(.92,.45,smoothstep(.30,.85,open2_)));irradiance*=here_*stand_;
+     // In photographs half of a face in the shade is a seventh as bright as the sand behind it, and its hollows a third of that.
+     // Ours was twice as bright and even, like clay: nine numbers know no neck, no shoulders and no rider's own lap.
+     vec3 top_=(viewMatrix*vec4(0.,1.,0.,0.)).xyz;float mid_=.5*(dot(soft_(top_),W)+s_),down_=max(0.,-dot(mix(Ng_,normal,.5),top_));
+     float turn_=dot(soft_(normalize(mix(Ng_,normal,.7))),W)/max(mid_,1e-4);
+     irradiance*=1.40*pow(clamp(turn_,.35,1.7),1.5)*pow(clamp(open2_,.05,1.),.85)*(1.-.50*down_);}
     #endif
     #include <lights_fragment_end>`)
    .replace('#include <aomap_fragment>',`
@@ -312,15 +317,11 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      // Wet skin seen from the side would mirror the lamps of a hall as a white line round the chin and in the fold of the lid.
      float wet_=(.9+2.6*damp_*(1.-.8*smoothstep(.40,.80,1.-nv)))*mix(1.,.5,lid_);
      reflectedLight.indirectSpecular*=mix(1.,stand_,.6)*seen*wet_*dull_*(under_<-.5?.45*open2_*(1.-.85*wet_back_):1.);
-     // Against a low sun the bright edge of the sky stood as a thin pale line at lids, nostrils and chin. What a face shows at
-     // its outline there is the stand or the lawn behind it, and skin is rough: its sheen stays near what the skin itself gives.
-     {float own_=(1.5+6.*max(damp_,max(red_,run_)))*dot(reflectedLight.indirectDiffuse+reflectedLight.directDiffuse,vec3(.3,.55,.15))+1e-4;
-      reflectedLight.indirectSpecular*=mix(1.,.40,smoothstep(.45,.95,1.-nv));reflectedLight.indirectSpecular/=1.+dot(reflectedLight.indirectSpecular,vec3(.3,.55,.15))/own_;
-      // Below the peak a lid mirrors the lining and the horse, not the blue sky: it was lilac, as if painted.
+     {// Below the peak a lid mirrors the lining and the horse, not the blue sky: it was lilac, as if painted.
       reflectedLight.indirectSpecular=mix(dot(reflectedLight.indirectSpecular,vec3(.3,.55,.15))*vec3(.92,.80,.68),reflectedLight.indirectSpecular,smoothstep(.40,.90,open2_)*(1.-.8*lid_));}
      reflectedLight.indirectDiffuse+=soft_(aside_(normal,.8))*pow(1.-nv,3.5)*a*vec3(.030,.026,.023)*(1.-red_);}
     if(under_>.5){reflectedLight.directDiffuse*=shirt/max(albedo_,vec3(.01));reflectedLight.indirectDiffuse*=shirt/max(albedo_,vec3(.01));}`)
  }
- m.customProgramCacheKey=()=>'living-skin-57'
+ m.customProgramCacheKey=()=>'living-skin-61'
  return m
 }
