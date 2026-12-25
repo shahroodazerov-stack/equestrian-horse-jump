@@ -37,8 +37,9 @@ export const place={
  evenSky:{value:0},
  // Two lights stand for all the lamps of a hall, and each draws one small glint. On a face the
  // others make one broad soft shine over brow, cheekbone and nose, and dark skin lives from it.
- // Times what the mirror gives, in the white of the lamps. Nothing at the outline, or a pale line
- // runs round the face, and nothing under the peak, which hides the lamps from the forehead.
+ // Times what the mirror gives, in the white of the lamps, and only where it looks up at them:
+ // over the whole face it was a grey veil, and dark skin turned pale. Nothing at the outline, or a
+ // pale line runs round the face, and nothing under the peak, which hides the lamps from the brow.
  faceGleam:{value:1}
 }
 const texel=.1875
@@ -87,7 +88,7 @@ export function litByPlace(m:T.Material,env:T.Texture,cloudy:boolean){
    // The older light of a hall by the place, web/riding-light.ts, says the same less exactly.
    .replace(/reflectedLight\.indirectDiffuse\*=[^;]*fetchX[^;]*;/,'')
    .replace('#include <envmap_physical_pars_fragment>',mirror)
-   .replace('*max(0.,sheen_);','*max(0.,sheen_)*mix(vec3(1.),(.22+.24*upward*upward)*sqrt(hideDye/max(.004,max(hideDye.r,max(hideDye.g,hideDye.b)))),evenSky*(1.-hideWhite)*(1.-.6*hideInk));')
+   .replace('*max(0.,sheen_);','*max(0.,sheen_)*mix(vec3(1.),(.13+.25*upward*upward)*pow(hideDye/max(.004,max(hideDye.r,max(hideDye.g,hideDye.b))),vec3(.8)),evenSky*(1.-hideWhite)*(1.-.6*hideInk));')
    .replace('#include <lights_fragment_maps>',`#include <lights_fragment_maps>
     {
      vec3 p_=cameraPosition-vViewPosition*mat3(viewMatrix),n_=inverseTransformDirection(geometryNormal,viewMatrix);
@@ -112,7 +113,7 @@ export function litByPlace(m:T.Material,env:T.Texture,cloudy:boolean){
       edge_*=mix(.25,1.,smoothstep(.9,2.6,PI*dot(radiance,vec3(.33))/max(1e-4,dot(irradiance,vec3(.33)))));
       reflectedLight.indirectDiffuse+=radiance*edge_*smoothstep(.45,.80,material.roughness)*fuzz_*(1.-.75*max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)));
       #endif
-      ${/^living-skin/.test(id)?'radiance+=(faceGleam-1.)*dot(radiance,vec3(.21,.72,.07))*vec3(1.01,1.,.97)*smoothstep(.12,.55,abs(dot(geometryNormal,geometryViewDir)))*mix(.35,1.,smoothstep(-.2,.25,r_.y))*smoothstep(.30,.75,open2_);':''}
+      ${/^living-skin/.test(id)?'radiance+=(faceGleam-1.)*dot(radiance,vec3(.21,.72,.07))*vec3(1.01,1.,.97)*smoothstep(.12,.55,abs(dot(geometryNormal,geometryViewDir)))*smoothstep(.12,.70,r_.y)*smoothstep(.30,.75,open2_);':''}
      #endif
     }
    `)

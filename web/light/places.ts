@@ -68,8 +68,9 @@ export const spots:Record<string,Spot>={
  london:{plate:31,rig:s(.6,[1.0,1,1.0],2.8,1.44,.0006,{relief:1.7}),clouds:false,damp:.34,row:'flat'},
  // Big clouds, sun in between.
  hickstead:{plate:22,sun:[-104,50],rig:s(3.8,[1.04,1,.94],1.8,1.34,.0004,{disc:false}),clouds:[.50,.66],row:'broken',mood:{leaf:.34}},
- // Eleven in the morning in May, white clouds.
- versailles:{plate:18,turn:150,sun:[72,48],rig:s(5.1,[1.05,1,.92],1.30,1.34,.0004),clouds:[.32,.70]},
+ // Eleven in the morning in May, white clouds. The paint of its sand is yellow (b 23 in the picture,
+ // every other ring lies at 14 to 17), and at eleven it looked like seven in the evening.
+ versailles:{plate:18,turn:150,sun:[72,48],rig:s(5.1,[1.05,1,.92],1.30,1.34,.0004),clouds:[.32,.70],sand:[.69,.71,.865]},
  // Nine in the morning in July. The paint of its sand and that of Stockholm is pink.
  chantilly:{plate:1,sun:[-128,39],rig:s(5.4,[1.07,1,.89],1.15,1.34,.0003),clouds:[.28,.66],sand:[.67,.71,.69]},
  // Thin cloud high up, a soft edge on every shadow.
