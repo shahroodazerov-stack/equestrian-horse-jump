@@ -116,7 +116,7 @@ def curve(r,out,cup,want,start,near,face):
 ROUND=[.008,.014,.022,.030,.040,.055,.080];BENT=[.10,.18,.35]
 jobs={'flat':lambda:flat(),'brush':brush,'strap':strap,'clip':clip,
  'pick':lambda:fist(.0125,(0,-1,0,3,5),13,.35,(-.35,-1,-.1),(20,26,14,24,10)),
- 'rope':lambda:fist(.0085,(0,-1,0,4,7),16,.25,(-.35,-1,-.2),(20,26,18,20,10)),
+ 'rope':lambda:fist(.0085,(0,-1,0,4,7),16,0.,(.1,-.75,-.75),(14,18,20,10,-4)),
  'rein':lambda:fist(.0060,(0,-1,0,3,1),12,0.,(.1,-.4,-1),(10,14,18,6,-10)),
  'under':lambda:curve(.066,(0,5,0,-4,-10),6,(.5,1.,2.4),(-6,8,6,6,6),[.045,-.031,-.076],[.35,-1,.3])}
 jobs|={f'wrap{r}':(lambda r=r:wrapped(r)) for r in ROUND};jobs|={f'flat{r}':(lambda r=r:flat(r)) for r in BENT}

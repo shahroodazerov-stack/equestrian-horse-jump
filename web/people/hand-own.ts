@@ -7,6 +7,13 @@
 //   const h=hand(1);world.add(h.root)
 //   h.lay({at,to,out,elbow,shapes:{brush:1},press:.5,seconds})   before each picture
 //
+// `at` is the point where the palm touches: the coat for flat, for everything that
+// is held the point of the thing under the palm (the middle of the top of a brush,
+// the line of a rope or a leg that looks at the palm). Things lie across the
+// fingers, so `to` is square to a rope, a leg or the long side of a brush. The
+// clock `seconds` has to run on, or the hand never gets to its next shape. `calm`
+// takes the small life out of it for those who want less movement.
+//
 // The frame of the hand: +x the fingers, +y the back of the hand, the thumb at -z
 // on a right hand. `forearm` sits at the wrist, its +x runs to the elbow and +y is
 // the side of the back of the hand: hang the sleeve there.
@@ -18,7 +25,7 @@ import {shapes as table,joints,fingers,type Shape,type Pose} from './hand-own-sh
 export type {Shape} from './hand-own-shapes'
 // A weight, or a weight with the radius of the thing in the hand.
 export type Wants=Partial<Record<Shape,number|{by:number,round?:number}>>
-export type Laid={at:T.Vector3,to:T.Vector3,out:T.Vector3,elbow:T.Vector3,shapes:Wants,press?:number,seconds?:number}
+export type Laid={at:T.Vector3,to:T.Vector3,out:T.Vector3,elbow:T.Vector3,shapes:Wants,press?:number,seconds?:number,calm?:boolean}
 type Bone={name:string,parent:number,place:[number,number,number],turn:[number,number,number,number]}
 type Made={geometry:T.BufferGeometry,hair?:T.BufferGeometry,bones:Bone[],bent:Record<string,number>,splay:Record<string,number>,elbow:number}
 let made:Made|undefined,pending:Promise<void>|undefined
@@ -51,7 +58,7 @@ export function hand(side:-1|1,{glove,tone}:{glove?:string,tone?:Tone}={}){
  return {
   root,forearm,
   get ready(){return !!mesh},
-  lay({at,to,out,elbow,shapes,press=0,seconds=0}:Laid){
+  lay({at,to,out,elbow,shapes,press=0,seconds=0,calm=false}:Laid){
    if(!mesh)build()
    // What the joints should do: the mean of the shapes that are asked for.
    let sum=0;goal.fill(0)
@@ -61,7 +68,7 @@ export function hand(side:-1|1,{glove,tone}:{glove?:string,tone?:Tone}={}){
    const dt=last===undefined?1:clamp(seconds-last,0,.1);const first=last===undefined||Math.abs(seconds-last)>.5;last=seconds
    for(let i=0;i<goal.length;i++){const g=goal[i]/sum;if(first){now[i]=g;speed[i]=0;continue}const k=13+(i*7%5)*1.1;const a=(g-now[i])*k*k-2*k*speed[i];speed[i]+=a*dt;now[i]+=speed[i]*dt}
    // Small life: the pulse of the arm, and fingers that never lie quite still.
-   const life=(i:number)=>.9*Math.sin(seconds*(.71+.13*i)+i*1.9)+.5*Math.sin(seconds*(1.63+.09*i)+i*.7)
+   const life=(i:number)=>calm?0:.9*Math.sin(seconds*(.71+.13*i)+i*1.9)+.5*Math.sin(seconds*(1.63+.09*i)+i*.7)
    // The hand in the room.
    x.copy(to);y.copy(out).normalize();x.addScaledVector(y,-x.dot(y)).normalize();z.crossVectors(x,y);root.quaternion.setFromRotationMatrix(m.makeBasis(x,y,z)).multiply(q.setFromAxisAngle(Y,side*n('skew')*rad))
    root.position.copy(at).sub(p.set(n('seatX')/1e3,n('seatY')/1e3,n('seatZ')/1e3*side).applyQuaternion(root.quaternion))
