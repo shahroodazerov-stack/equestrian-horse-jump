@@ -85,9 +85,13 @@ async function one(v,job,tell){
   const how=await game()
   await kept.page.setViewportSize({width:W,height:H})
   await frame.waitForFunction(([w,h])=>innerWidth===w&&innerHeight===h,[W,H])
-  const {png,...info}=await quietly(frame.evaluate(([o,way])=>window.shoot(o,way),[o,way]),900000)
-  mkdirSync(job.out,{recursive:true});writeFileSync(join(job.out,name+'.png'),Buffer.from(png,'base64'))
-  tell({log:name+' '+JSON.stringify(info)+' · '+((Date.now()-t0)/1000).toFixed(1)+' s · '+how})
+  // A view with the name `none` only opens the page for what ASK does there.
+  if(name==='none'&&job.ask)tell({log:how})
+  else{
+   const {png,...info}=await quietly(frame.evaluate(([o,way])=>window.shoot(o,way),[o,way]),900000)
+   mkdirSync(job.out,{recursive:true});writeFileSync(join(job.out,name+'.png'),Buffer.from(png,'base64'))
+   tell({log:name+' '+JSON.stringify(info)+' · '+((Date.now()-t0)/1000).toFixed(1)+' s · '+how})
+  }
   if(job.ask)tell({log:JSON.stringify(await frame.evaluate(job.ask))})
  }catch(e){
   wrong++;tell({log:'FAILED '+v+': '+String(e?.message??e).split('\n').filter(l=>!/^\s+at (eval|UtilityScript|new Promise|<anonymous>)/.test(l)).slice(0,12).join('\n')})
