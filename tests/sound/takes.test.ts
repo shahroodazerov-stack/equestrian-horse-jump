@@ -68,7 +68,9 @@ for(const [site,seed] of [[2,2],[8,2],[3,2]] as const)for(const ride of klass(si
  onWall+=lies.length
  const motion=fell.filter(({e,m})=>m.sounds.length&&e.tick+m.sounds.at(-1)!.age<=ride.ticks)
  const planned=(pick:(n:{age:number}[])=>{age:number}[])=>motion.flatMap(({e,m})=>pick(m.sounds).map(x=>e.tick+x.age)).sort((a,b)=>a-b)
- assert.deepEqual(at('fall'+ground),planned(n=>n.slice(0,1)));assert.deepEqual(at('hop'+ground),planned(n=>n.slice(1)));assert.deepEqual(at('roll'+ground),planned(n=>n.slice(-1)))
+ // A plank lies flat at once: a slap on the ground each time, and it never rolls.
+ const pole=(n:{age:number,flat?:boolean}[])=>n.filter(x=>!x.flat)
+ assert.deepEqual(at('fall'+ground),planned(n=>pole(n.slice(0,1))));assert.deepEqual(at('hop'+ground),planned(n=>n.filter((x,k)=>k||(x as {flat?:boolean}).flat)));assert.deepEqual(at('roll'+ground),planned(n=>pole(n.slice(-1))))
  for(const other of ground==='sand'?['fallgrass','hopgrass','rollgrass']:['fallsand','hopsand','rollsand'])assert.equal(of(other).length,0)
  // One foot for every contact.
  const steps=list.filter(x=>feet.includes(x.h.kind))

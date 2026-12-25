@@ -4,6 +4,7 @@ import {atHome} from '../../content/home'
 import type {RideEvent} from '../sim'
 import {Reader} from '../show/moments'
 import {mix} from './takes'
+import {together} from './ear'
 import {sitsUp} from './place'
 import {St} from '../../content/ride-events'
 // The stand answers a rail: a breath in when it only moved, a groan when it
@@ -87,8 +88,10 @@ export class Answers{
    }
    else if(m.kind==='clear'&&m.jump&&c.mode!==1){
     const j=m.jump,big=m.gate===biggest(c),treble=j.parts===3&&j.part===3&&reader.jumps.slice(-3).every(x=>!x.down&&!x.touched)
-    const off=Math.max(Math.abs(j.spot),Math.abs(j.report?.off??0)),risky=off>.65||j.danger>.62
-    if((big||treble||risky)&&!this.wait&&m.tick-this.last>420){
+    const off=Math.max(Math.abs(j.spot),Math.abs(j.report?.off??0)),risky=off>.65||j.danger>.62,g=c.g[m.gate]
+    // A hard fence that looked easy: they have seen it too. Twice in a round at most.
+    const fine=together(s)>.75&&(j.parts>1&&j.part===j.parts||g.h+.3*g.l>c.g.reduce((n,q)=>Math.max(n,q.k?q.h+.3*q.l:0),0)-.16)&&m.tick-this.last>1500
+    if((big||treble||risky||fine)&&!this.wait&&m.tick-this.last>420){
      this.last=m.tick
      this.wait={tick:m.tick+32+late%26,kind:'ooh',size,force:risky?1:big?.75:.6,again:false}
     }
@@ -107,8 +110,8 @@ export class Answers{
     if(since<110)continue
     // A breath not yet drawn turns into the groan.
     this.groan=this.last=m.tick
-    // The fourth rail is not news any more, and at the sixth they feel sorry.
-    const rails=c.g.reduce((n,_,k)=>n+(s[64+k]?1:0),0),tired=rails>5?.3:rails>3?.6:1
+    // The first one hurts most, and the more the later it comes. The fourth rail is not news any more, and at the sixth they feel sorry.
+    const rails=c.g.reduce((n,_,k)=>n+(s[64+k]?1:0),0),tired=rails>5?.3:rails>3?.6:rails>1?.85:.8+.45*Math.min(1,s[30]/Math.max(1,c.g.length-2))
     this.wait={tick:m.tick+36+late%30,kind:'groan',size,force:m.kind==='stop'?.6:tired,again:m.kind==='knock'&&since<380}
    }
   }

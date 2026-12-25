@@ -154,6 +154,13 @@ export function checked(x:Disk){
  const yard=checkedYard(x.yard,flags),days=checkedDays(x.days),tack=checkedTack(x.tack)
  return {version:2,rides:x.rides.map(validateRide),pacers:pacers.map(validateRide),best:x.best,session:x.session,...(yard?{yard}:{}),...(days?{days}:{}),...(tack.length?{tack:Object.fromEntries(tack)}:{}),...(x.career?{career:validCareer(x.career)}:{}),...(x.parked?.length?{parked:x.parked.slice(0,3).map(validCareer)}:{})}
 }
+// A career that fails only for a horse on the market goes on without that horse: others come
+// in four weeks. Undefined if something else is wrong with it.
+function forSale(c:Career,passes:(c:Career)=>boolean):Career|undefined{
+ const market=c?.state?.market;if(!Array.isArray(market))return
+ const only=(list:typeof market):Career=>({...c,state:{...c.state!,market:list}})
+ if(passes(only([])))return only(market.filter(h=>passes(only([h]))))
+}
 // What can still be read of a save that does not pass as a whole. Each part stands for
 // itself, and in the lists each ride and each career: a round over a course that is no
 // longer built costs that round, and never the career beside it. `lost` says whether
@@ -170,6 +177,7 @@ export function rescued(x:Disk):{disk:Disk,lost:boolean}{
    kept[key]=key==='pacers'?(good as Ride[]).filter((r,i,all)=>all.findIndex(q=>q.c.id===r.c.id)===i):good
   }else if(key==='best')kept.best=typeof v==='object'?Object.fromEntries(Object.entries(v).filter(([k,n])=>alone('best',{[k]:n}))):{}
   else if(alone(key,v))kept[key]=v
+  else if(key==='career'){const c=forSale(v as Career,q=>alone(key,q));if(c)kept[key]=c}
  }
  return {disk:checked(kept as Disk),lost:true}
 }

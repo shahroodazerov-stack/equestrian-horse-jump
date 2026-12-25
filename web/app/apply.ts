@@ -8,6 +8,7 @@ import {toast} from './format'
 import {input} from './input'
 import {app} from './state'
 import {presetOf,sharpness} from '../view/presets'
+import {simpler} from '../view/auto'
 export function persist(){mirror('progress',app.disk);save(app.disk).catch(()=>{app.storeOK=false;toast(tr`Not saved. Export the save in Settings before you close the page.`)})}
 export function settings(){
  input.cfg=app.cfg;app.audio.set(app.cfg)
@@ -21,6 +22,10 @@ export function settings(){
 }
 export const budget=new FrameBudget()
 export function prepareRide(c:Course,h:number){
+ // Six seconds and more under 36 pictures a second at the lowest resolution:
+ // fewer pixels do not help this card, so Auto builds a simpler picture.
+ if(app.cfg.quality===0&&!app.view.software&&budget.worn>=10&&simpler())quality()
+ budget.worn=0
  // What a preset is made of stands in web/view/presets.ts. The frame budget
  // of Auto lowers the resolution if a machine cannot hold the full picture.
  const preset=presetOf(app.cfg.quality,app.view.software)
@@ -29,8 +34,11 @@ export function prepareRide(c:Course,h:number){
 export function low(){return presetOf(app.cfg.quality,app.view.software).low}
 export function quality(menu=false){
  if(!app.view)return
- const s=(app.cfg.quality===0?Math.min(1.25,devicePixelRatio,1740/innerWidth):sharpness(presetOf(app.cfg.quality,app.view.software),devicePixelRatio))*(menu?1:app.cfg.render)
- budget.reset(!menu&&(low()||app.cfg.quality===3&&app.view.software)?Math.min(.72,680/innerWidth):Math.min(2,Math.max(.4,s)),app.view.software)
+ const soft=app.view.software,least=low()
+ const s=(app.cfg.quality===0&&!least?Math.min(1.25,devicePixelRatio,1740/innerWidth):sharpness(presetOf(app.cfg.quality,app.view.software),devicePixelRatio))*(menu?1:app.cfg.render)
+ // 680 pixels are for a computer without a card. A small card can draw more, and
+ // Performance has always promised two thirds.
+ budget.reset(!menu&&soft&&(least||app.cfg.quality===3)?Math.min(.72,680/innerWidth):Math.min(2,Math.max(.4,s)),soft)
  app.view.resize(budget.scale)
  app.view.land?.load(0)
 }

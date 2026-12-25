@@ -1,7 +1,7 @@
 // Photograph saddlery and clothes on the pair in canter, without a venue.
 //   node tools/shoot/kit.mjs OUT.jpg COLS "light:view[:field=value]..." ...
 // light low high cloud night. Views stand in kit-page.ts: whole follow saddle cantle pommel seat girth iron
-// bridle bit poll face breast hands legs hind jacket chest back flank thigh, or x,y,z,x,y,z,fov (ahead, up, off side).
+// bridle bit poll face breast hands legs hind jacket chest back flank thigh eyes, or x,y,z,x,y,z,fov (ahead, up, off side).
 // Fields belong to the horse, with r. in front to the rider: leather=black, r.jacket=101f3d. Also tick=, mode=, mount=,
 // hide=REGEX for meshes that are left out. WHO=0 to 5, LOW=1, W=, H=, FRAMES=, EACH=dir keeps single pictures.
 // It serves itself and keeps the page: `node tools/shoot/kit.mjs --stop` ends that.
