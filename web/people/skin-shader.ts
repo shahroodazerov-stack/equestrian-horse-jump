@@ -238,6 +238,8 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      float cheek=exp(-pow((z_-.045)/.022,2.)-pow((body.y+.036)/.021,2.))*(1.-red_),tip=smoothstep(.016,.006,z_)*smoothstep(-.026,-.036,body.y)*smoothstep(-.052,-.044,body.y);
      blood+=heat*(.50*cheek+.24*tip+.16*front)*(.72+.56*s_.b);oil_=mix(oil_*(1.-.50*heat*cheek),1.,.75*damp_);
     }
+    // However warm a face gets, the red of a cheek stays under 1.5 times its green in photographs. Fair faces went to 1.7.
+    if(meat_<.5)blood-=.62*max(blood-.34,0.)*(1.-deep)*(1.-red_);
     // Eyes that fill: the rims of the lids and the tip of the nose redden and shine. One drop may run down a cheek.
     flood_=min(abs(tears),1.);run_=0.;
     if(flood_>0.&&meat_<.5&&under_>-.5&&under_<.5){
@@ -379,6 +381,6 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      reflectedLight.indirectDiffuse+=soft_(aside_(normal,.8))*pow(1.-nv,3.5)*a*vec3(.030,.026,.023)*(1.-red_)*step(-.5,under_);}
     if(under_>.5){reflectedLight.directDiffuse*=shirt/max(albedo_,vec3(.01));reflectedLight.indirectDiffuse*=shirt/max(albedo_,vec3(.01));}`)
  }
- m.customProgramCacheKey=()=>'living-skin-109'
+ m.customProgramCacheKey=()=>'living-skin-110'
  return m
 }
