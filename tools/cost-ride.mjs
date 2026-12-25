@@ -16,7 +16,8 @@
 //                                                   (some twenty calls), and the ride looks cheaper than it is.
 //   shade=2 with leap                              the large shadow is drawn anew in every second counted picture. In a ride with leaps the
 //                                                   leap always takes it, so that without this word the dearest pictures are never counted.
-//                                                   In the game it is one picture in 150 to 250 (every 31 m of the way across the country).
+//                                                   Across the country it is drawn over a dozen pictures (web/sun-shadow.ts), four or five things in
+//                                                   each: then every second counted picture has one such part in it.
 //                                                   A picture over 2.6 M triangles keeps its list by triangles (`dear` in the file of out=).
 //   Sites 200 to 207 are the courses across the country. One of them takes six minutes in the saddle.
 import {readFileSync,writeFileSync} from 'node:fs'
@@ -28,6 +29,8 @@ const browser=await chromium.launch({executablePath:process.env.CHROME||'/opt/pw
 const t0=Date.now(),[width,height]=(word.size??'1280x720').split('x').map(Number)
 try{
  const c=await browser.newContext({viewport:{width,height}}),p=await c.newPage();p.setDefaultTimeout(400000)
+ // A page that the machine has killed for its memory never answers again.
+ p.on('crash',()=>{console.log('the page was killed, probably for lack of memory');process.exit(1)})
  p.on('pageerror',e=>console.log('PAGE '+(e.stack??e.message).slice(0,600)));p.on('console',m=>{if(m.type()==='log')console.log(((Date.now()-t0)/1000).toFixed(1)+' '+m.text());if(m.type()==='error'&&!/websocket|vite/i.test(m.text()))console.log('error '+m.text().slice(0,300))})
  await p.routeWebSocket(/./,()=>{})
  await p.addInitScript(q=>{localStorage.setItem('last-stride-first','1');localStorage.setItem('athens-04',JSON.stringify({quality:q}))},preset)
@@ -88,7 +91,7 @@ try{
   let after=0,from=0
   for(let n=0;n<most;n++){
    if(leap&&looked&&app.screen==='riding'){tally=undefined;app.lastDisplay=performance.now();window.tick(leap);window.book.close()
-    if(shade&&n%shade===0)app.view.scene.traverse(o=>{if(o.name==='Distant shadow')o.shadow.needsUpdate=true})}
+    if(shade&&n%shade===0)app.view.scene.traverse(o=>{if(o.name==='Distant shadow')if(o.userData.renew)o.userData.renew();else o.shadow.needsUpdate=true})}
    const heap=performance.memory.usedJSHeapSize,t=clock();app.cam=app.screen==='riding'&&!app.opening?cam:app.cam;app.lastDisplay=performance.now();thought=0;tally=draws?new Map():undefined;window.tick(1000/fps);const ms=clock()-t-thought
    const s=app.run?.s;rows.push({...line(n),ms,thought,heap:performance.memory.usedJSHeapSize-heap,tick:s?.[0],clock:s?.[26],fence:s?.[24],air:s?.[19],faults:s?.[9],screen:app.screen,opening:app.opening,wait:!!app.presentation})
    if(tally&&app.screen==='riding'&&s?.[0]>30){
