@@ -27,7 +27,7 @@ try{
  // A finger does the same farther forward, where the mouse has not been.
  const first=await read()
  for(let n=0;n<4;n++){const at=k=>[{x:px(-.60+.06*k),y:py(.10-.12*n-.03*k)}];await wire.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:at(0)});for(let k=1;k<=8;k++){await wire.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:at(k)});await run(.1)}
-  if(n===1){const h=(await read()).hand;assert(h.down&&h.on,'a finger presses');assert(Math.abs(h.x-(-.60+.48))<.02,'and is where it is')}
+  if(n===1){await p.waitForTimeout(120);const h=(await read()).hand;assert(h.down&&h.on,'a finger presses');assert(Math.abs(h.x-(-.60+.48))<.02,'and is where it is')}
   await wire.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await run(.2)}
  const touch=await read();console.log('groom, finger',short(touch));assert(!touch.hand.down);console.log('cleaned',(front(touch.deed)-front(first.deed)).toFixed(3));assert(front(touch.deed)>front(first.deed),'a finger cleans too')
  // Leading with a pad: trigger held, stick a little up, let go when it stares.
