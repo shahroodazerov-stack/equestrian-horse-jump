@@ -10,6 +10,8 @@ import {isles as first} from './isles-a'
 import {isles as second} from './isles-b'
 import {isles as third} from './isles-c'
 import {isles as fourth} from './isles-d'
+import {isles as fifth} from './isles-e'
+import {isles as sixth} from './isles-f'
 import {beside,berth,room,turned,type Disc,type Room} from './ring-plan'
 import type {Body} from './body'
 import type {Prop} from './ring-props'
@@ -20,7 +22,7 @@ import type {Prop} from './ring-props'
 export type Isle={name:string,feet:readonly (readonly [number,number,number,number])[],build?:Prop,raise?:(b:Body,low:boolean)=>void,grown?:readonly (readonly [number,number,number,number,string])[]}
 export type Spot={isle:Isle,x:number,z:number,ry:number}
 const {hypot,atan2,abs,max,min,round,cos,sin}=Math
-export const isles:Record<number,readonly Isle[]>={...first,...second,...third,...fourth}
+export const isles:Record<number,readonly Isle[]>={...first,...second,...third,...fourth,...fifth,...sixth}
 export const plans=new WeakMap<Course,Room>()
 export const planOf=(c:Course)=>{let r=plans.get(c);if(!r)plans.set(c,r=room(c));return r}
 const spots=new WeakMap<Course,readonly Spot[]>()
