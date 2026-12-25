@@ -117,8 +117,10 @@ export const spots:Record<string,Spot>={
  // Half an hour after sunrise. The first sun comes over the ocean from the right onto the pastel fronts,
  // the sky is peach on its side and turquoise above them, and the neon is still lit.
  miami:{plate:29,turn:8,sand:[.62,.62,.625],sun:[66,18],rig:s(5.0,[1.17,1,.80],1.25,1.44,.0006,{pale:-1}),clouds:false,row:'late',lamps:true,mood:{open:1.14,sky:.84}},
- // Half past nine in the morning in September. Its paint is a little yellow, seen best from the saddle.
- newyork:{plate:26,sun:[105,37],rig:s(5.4,[1.07,1,.89],1.05,1.36,.0003),clouds:false,sand:[.70,.71,.785]},
+ // Nine in the morning in September, the north wind of a clear fall day: small white cumulus sails behind the
+ // towers, the sun comes from behind on the right, and each of them has a bright front and a dark side. The paint
+ // of its sand is a little yellow, seen best from the saddle.
+ newyork:{plate:12,turn:60,sun:[112,25],rig:s(5.7,[1.10,1,.85],1.0,1.40,.0010,{relief:1.2,polar:.3}),clouds:[.20,.72],sand:[.70,.715,.80],mood:{fill:.44,contrast:1.20,sky:.88}},
  // Four in the afternoon, two and a half kilometres up: a hard sun from the left, a dark blue sky,
  // and white cloud that builds behind the volcano. His shadow runs ahead of him over the sand.
  mexico:{plate:1,turn:-138,sun:[-62,36],rig:s(6.0,[1.04,1,.94],.95,1.28,.0004,{polar:.8,relief:1.15}),clouds:[.26,.74],mood:{fill:.32,contrast:1.20}},
@@ -131,8 +133,9 @@ export const spots:Record<string,Spot>={
  shanghai:{veil:.08,plate:6,turn:0,sun:[-50,22],rig:s(3.8,[1.03,1,.955],1.50,1.42,.0030,{disc:false,mist:.30,pale:.84,relief:.75}),clouds:false,row:'broken',lamps:true,damp:.10,sand:[.67,.70,.76],mood:{contrast:1.18,sky:.76,balance:[.995,1,1.005]}},
  // Clear winter noon.
  tokyo:{plate:2,sun:[104,30],rig:s(5.0,[1.07,1,.89],1.1,1.42,.0003),clouds:false},
- // Dry and clear, four in the afternoon in October.
- sydney:{plate:0,sun:[-132,34],rig:s(5.4,[1.09,1,.87],1.0,1.32,.0004),clouds:false,mood:{balance:[1.01,1,.99]}},
+ // Dry heat at four in October, a brassy sun ahead on the left. The shells of the opera have a side in the light and
+ // one in the shade, the rock on the way back glows, and what lies far off is a little paler with dust.
+ sydney:{plate:16,turn:0,sun:[-72,31],rig:s(5.8,[1.11,1,.83],1.0,1.38,.0012,{polar:.3}),clouds:false,mood:{fill:.48,contrast:1.20}},
  // The last minutes of sun on the rock. The sky over the desert is violet by then, and so is the
  // shade in the ring: nothing of its colour is lost on the way down. The rock throws the sun back
  // into it, warm, and the bowls of fire (nightfall.ts) light the sand round them.
