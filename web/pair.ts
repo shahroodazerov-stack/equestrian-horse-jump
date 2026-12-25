@@ -45,7 +45,7 @@ import {workHorse,type Dressed} from './costume/everyday'
 import {bodyFor,coatFor,fitOf,shaped,wear,type Build} from './horse/build'
 import {opens,spares,uneven} from './jump/flight'
 import {apart,tips,late,leads,props,reaches,since as strides} from './jump/landing'
-import {bows,carries,coasts} from './jump/takeoff'
+import {bows,carries,coasts,ups} from './jump/takeoff'
 import {tucks} from './jump/stop'
 import {approachShape,good,hoofForm,jumpClock,jumpShape,pushFor,railGap} from './horse/jump-form'
 import {calm,meet,type Mood,type Way} from './horse/reactions'
@@ -153,7 +153,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   root.position.set(s[1],s[33],-s[2]);root.rotation.y=pi/2-s[3]
   // Who comes down in the middle of a fence has cleared none, and the core names none. He lands over a rail all the same: the croup went
   // up by 18 cm in the last four ticks before his feet were on the ground.
-  const kind=revision>=strides&&!xc&&!s[46]&&(air?s[19]>.7:landing<.6)?1:field?.g[s[46]]?.k
+  const kind=revision>=strides&&!xc&&!s[46]&&(air||landing<.6)?field?.g[s[24]]?.k??1:field?.g[s[46]]?.k
   // In a fast combination the next launch can arrive before the
   // neck and rider have finished recovering. Gather both with the
   // actual aid, and the wave of the stride with them. The limbs and
@@ -292,7 +292,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // following toe height through that interval or the croup will dip,
   // then rise again as the canter resumes. Leave older replays before
   // the introduction of the hind tuck (revision 8) alone.
-  if(!xc&&revision>=8&&(kind===1||kind===2)&&incoming>-.185&&incoming<.25){
+  if(!xc&&revision>=8&&(kind===1||kind===2)&&incoming>(revision>=strides?-.33:-.185)&&incoming<.33){
    const duration=s[43]*120
    const over=Math.ceil(duration)-duration
    // From 25 on the clock of the ground is right, and nothing has to be shared out.
@@ -309,7 +309,9 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
     raise=hip+.51*soften
    }
    const drive=kind===1?ease(clip((.275-s[44])/.253)):0
-   const blend=ramp(time,-.18,-.086)*(1-ramp(time,.157,.245))
+   // From 25 on it takes the croup and lets go of it over a quarter of a second, and not in ten ticks. Over a wide fence the croup hung in
+   // the air, dropped by 5 cm a tick and stopped again, and between the two parts of a double it did the same on the ground.
+   const blend=revision>=strides?ramp(time,-.32,-.06)*(1-ramp(time,.10,.33)):ramp(time,-.18,-.086)*(1-ramp(time,.157,.245))
    const size=clip((s[43]-.79)/.16)
    // A longer flight carries more height and downward speed. Round
    // the end of the weight-bearing beat (5.15/s in the riding core).
@@ -432,7 +434,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const offset=carriageOffset(dress?0:mount,phase,active,stride.walk,stride.canter*(1-.41*gallop),bend,arc,resume,stride.trot)
   // Between two fences the neck of a show jumper stands at 32 to 48 degrees, out of photographs, and not at 25.
   const up_=dress||revision<25?0:.06*(1-gallop)*(xc?1:carries(s[36],s[7],air,landing,fly*s[43]))
-  const baseAngle=mix(baseNod,-.016+up_-.091*gallop,carriage)+wave.neck
+  const long=dress||xc||revision<25?1:1-.8*ups(s[36],s[7],air,fly*s[43])
+  const baseAngle=mix(baseNod,-.016+up_-.091*gallop*long,carriage)+wave.neck
   const pollLift=xc?0:turnLift(bend,beat,gallop,col,carriage,mount)
   const {poll:nose}=manner,swinging=manner.nod+mood.nod,proud=manner.neck+manner.rein*stride.walk
   const nod=baseAngle+offset.nod+pollLift+own*(proud+(swinging-1)*wave.neck)+going.neck

@@ -4,7 +4,12 @@ import assert from 'node:assert/strict'
 import {Happens} from '../../content/ride-events'
 import {angle,skeleton} from '../../tools/jump/joints'
 import {ridden} from '../../tools/shoot/scripted'
-import {carries,rears,settles,stretches} from '../../web/jump/takeoff'
+import {carries,crouches,keeps,leans,rears,settles,stretches,ups} from '../../web/jump/takeoff'
+// One quick stride more is a shallow one, and that is over before he goes off. A stride like any other is as deep as it was.
+assert(crouches(-.13,.3,4.3)>.025&&crouches(-.13,.3,4.3)<.05);for(const none of [crouches(-.13,.3,2.2),crouches(-.13,.95,4.3),crouches(.05,.3,4.3)])assert.equal(none,0)
+// The steeper he goes off the more is kept under his croup, and nothing of it is left over the fence. The neck has taken back most of its reach as he goes off.
+assert(keeps(.40,.13)>keeps(.30,.13)&&keeps(.50,.13)<=.14);assert.equal(keeps(.5,0)+keeps(.5,.4)+keeps(.2,.13),0)
+assert(leans(.131,-1)>.004&&leans(.131,.13)===0&&leans(.05,-1)===0);assert(ups(1,1,false,-1)>.95&&ups(.96,1,true,0)>.95&&ups(.1,.5,false,-1)===0)
 assert.equal(rears(0,.99,-1),0);assert.equal(rears(1,.5,-1),0);assert.equal(rears(1,0,.19),0);assert(Math.abs(rears(1,1,-1)-rears(.96,0,0))<.001,'the lift jumps as he goes off')
 for(let t=0;t<.2;t+=.01)assert(rears(1,0,t)>=0&&Math.abs(rears(1,0,t+1/120)-rears(1,0,t))<.02)
 assert.equal(stretches(0,.99,-1),0);assert.equal(stretches(1,.45,-1),0);assert.equal(stretches(1,0,.2),0);assert(Math.abs(stretches(1,1,-1)-stretches(.96,0,0))<.001,'the neck jumps as he goes off')
