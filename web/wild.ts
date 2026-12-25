@@ -20,6 +20,8 @@ import {rigFor,loadPlate,plate as skyPlate} from './photo-sky'
 import {loadPeaks,peaks,ranged} from './wild-peaks'
 import {sight} from './cells'
 import {gatherPlaces} from './venue/gather'
+import {roster} from './crowd'
+import {solids,survey as survey_} from './view/passing'
 import {loadProps} from './nature/props'
 import {horizonReady,loadHorizon} from './land'
 import {loadWalls} from './estate'
@@ -46,7 +48,7 @@ import {revetment} from './nature/revetment'
 import {beachHuts,claimHuts} from './nature/beach-huts'
 import {wayOf} from './nature/progress'
 import {dryFeet} from './nature/rooms-things'
-import {growRooms,inRoom,narrow,shaftsOf,sown} from './nature/rooms'
+import {clearOf,growRooms,hangs,inRoom,narrow,shaftsOf,sown} from './nature/rooms'
 import {roomsInParts} from './nature/rooms-build'
 import {loadBark} from './nature/roots'
 import {petals} from './nature/petals'
@@ -331,6 +333,11 @@ export function woods(r:Relief,keep:readonly Spot[],gardens:readonly {kind:Speci
  }
  for(let j=dead.length-1;j>=0;j--)if(plan.some(p=>p.kind!=='scrub'&&Math.abs(p.x-dead[j].x)<1.5&&Math.abs(p.z+dead[j].v)<1.5))dead.splice(j,1)
  for(const g of gardens)if(!wet(g.x,g.v,2)){if(g.name)clear_(g.x,g.v,3.4);add(g.kind,g.x,g.v,g.h,.12,g.name,g.near)}
+ // No twig hangs into his face: a crown that comes lower than his helmet over the way turns another side to it, and a tree
+ // that has none is not planted. Of all eight woods three trees did, two cherries and an olive.
+ const clear=clearOf(r)
+ for(let k=plan.length-1;k>=0;k--){const t=plan[k];if(t.kind==='scrub'||!t.name||r.near(t.x,-t.z)>14)continue
+  let i=0;while(i<12&&hangs(r,clear,t.name,t.x,-t.z,t.h,1,t.yaw,3.4,1.4)){i++;t.yaw+=6.283/12}if(i>11)plan.splice(k,1)}
  return plan
 }
 
@@ -514,6 +521,8 @@ export function* wildLand(sc:T.Scene,c:Course,low:boolean){
  const flushed=resting(root,r,clock,low,[...homes.keep,...meadows.map(m=>({x:m.x,v:m.v,r:15}))],near.perches),herd=mares(root,r,stud,clock,low);yield;const moment=own?.raise({root,r,way:wayOf(r),sun,key,sky:rig.sky,clock,low});const others=also.map(o=>o.raise({root,r,way:wayOf(r),sun,key,sky:rig.sky,clock,low}));root.userData.moment=moment??herd?.moment;root.userData.band=herd?.moment;life.roam(V(c.spawn[0],2,-c.spawn[1]));herd?.roam(V(c.spawn[0],2,-c.spawn[1]))
  const litter=({autumn:'leaves',blossom:'petals',jungle:'litter',heather:'litter'} as const)[c.land as 'autumn'],kick=litter&&kickUp(root,litter,(x,v)=>r.height(x,v),sun,key,rig.sky,clock,low)
  yield;tiles.join()
+ // While each thing is still a mesh of its own: where the lens beside him has to go round it (web/view/passing.ts).
+ survey_(c,solids(root,c,plan,roster))
  const see=sight(root),drawn=gatherPlaces(root),eye=leafEye(sc,r)
  return {root,blades,wild:plants&&{select:(camera:T.PerspectiveCamera)=>{see(camera.position,camera.projectionMatrix.elements[5]);eye(camera);plants.select(camera);relics?.select(camera);tiles(camera.position.x,camera.position.z);life.roam(camera.position);herd?.roam(camera.position);moment?.roam?.(camera.position);for(const o of others)o?.roam?.(camera.position);drawn()}},
   // Water and air want the fog and sky, which are set up after the ground.

@@ -247,7 +247,9 @@ ${crowdLight}
   vec4 pl_=SLOT(52);float s0_=sin(pl_.w),c0_=cos(pl_.w);
   // The form without its pores, for light that goes under the skin.
   calm_=lean_;if(kind_>.5&&kind_<1.5){// Where a small piece of the picture ends, what lies beside it is of another finger.
-   vec3 m_=texture2D(slope_,on_,3.2).xyz*2.-1.,o_=normalize(dot(n_,n_)<.2?slant_:n_);float l_=length(m_);calm_=normalize(mix(o_,m_/max(l_,1e-3),smoothstep(.35,.85,dot(m_,o_)/max(l_,1e-3))*step(.3,l_)));calm_+=2.*cross(q_.xyz,cross(q_.xyz,calm_)+q_.w*calm_);calm_=normalize(calm_);}
+   // Never coarser than an eighth of its size. From a few metres away the light read the next piece of the
+   // unfolded skin along each seam, and a jagged step ran from the ear to the mouth.
+   vec3 m_=texture2D(slope_,on_,max(0.,3.2-max(0.,.5*log2(max(dot(du_,du_),dot(dv_,dv_)))))).xyz*2.-1.,o_=normalize(dot(n_,n_)<.2?slant_:n_);float l_=length(m_);calm_=normalize(mix(o_,m_/max(l_,1e-3),smoothstep(.35,.85,dot(m_,o_)/max(l_,1e-3))*step(.3,l_)));calm_+=2.*cross(q_.xyz,cross(q_.xyz,calm_)+q_.w*calm_);calm_=normalize(calm_);}
   if(kind_>.5&&kind_<1.5){vec3 e_=(rest_-ears_[rest_.z>0.?1:0])*vec3(1.,.72,1.);ear_=smoothstep(.028,.012,length(e_.xy))*smoothstep(-.016,-.004,(rest_.z>0.?1.:-1.)*e_.z);}
   // No face has one hue, as on the riders (skin-shader.ts): red on cheek, nose and ear, yellow on the brow, brown round the eyes, a hollow
   // below the bone, and none of it even. Who stands beside a ring for years has more of it than the pictures of the skin.
@@ -286,7 +288,10 @@ ${crowdLight}
    .replace('#include <lights_fragment_begin>',lamps(`lamp_(directLight.direction,directionalLight.color.g<0.?vec3(0.):directionalLight.color,directLight.color,geometryViewDir,normal,material.roughness,diffuseColor.rgb,reflectedLight);
    if(!(kind_>.5&&kind_<2.5))RE_Direct(directLight,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);`))
    .replace('#include <aomap_fragment>',`#include <aomap_fragment>
+  // Beside a horse in the ring the light of the place does it (light/bounce.ts), and nobody sits around them.
+  #ifndef PLACED_
   ${crowdLit}
+  #endif
   // Under the roof of a lane the light of the ring is far away, for them as for the pair (light/bounce.ts).
   {float left_=1.-SLOT(54).x;reflectedLight.directDiffuse*=left_;reflectedLight.indirectDiffuse*=left_;reflectedLight.directSpecular*=left_;reflectedLight.indirectSpecular*=left_;}
   #if NUM_DIR_LIGHTS>0
@@ -305,7 +310,7 @@ ${crowdLight}
    if(kind_<.5&&gloss_>.90)reflectedLight.indirectSpecular*=.35;
    if(kind_>1.5&&kind_<2.5)reflectedLight.indirectSpecular*=.55;}`)
  }
- m.customProgramCacheKey=()=>'cast-body-15'+low
+ m.customProgramCacheKey=()=>'cast-body-16'+low
  const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});depth.onBeforeCompile=q=>dressed(q,uniforms,false);depth.customProgramCacheKey=()=>'cast-shadow-3'
  const mesh=new T.Mesh(g,m);mesh.name=who[0].toUpperCase()+who.slice(1);mesh.customDepthMaterial=depth;mesh.castShadow=mesh.receiveShadow=true;mesh.matrixAutoUpdate=false;mesh.visible=false
  // The points come from the stage, so the frustum is asked about the place.

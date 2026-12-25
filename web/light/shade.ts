@@ -21,10 +21,15 @@ export function shadeOf(c:Course){
  const rig=rigFor(c),axis=illumination(c).sun,sun=rig.sun*axis.y/axis.length(),cloth=clothOf(c)
  return sun>.6?{left:(rig.sky+cloth*sun)/(rig.sky+sun),cloth}:undefined
 }
+// A ring of the tour. Across the country and at home the pair rides past what stands anywhere.
+export const shutRing=(c:Course)=>(c.mode===0||c.mode===3)&&!c.land&&!c.home&&!!stops[c.circuit?.site??0].place
 onVenue('shade',({scene,course,low})=>{
  const cloth=clothOf(course),far=scene.getObjectByName('Distant shadow') as T.DirectionalLight|undefined
- if(low||!cloth||!far)return
- // The closer map would lay the same roof over the ring once more, and as black as before.
- ringOnly(scene);far.shadow.intensity=Math.min(far.shadow.intensity,1-cloth)
+ if(low||!far)return
+ // The closer map stands round the pair, the distant one holds every tree and every roof. What stands outside
+ // the ring was drawn into both: eighteen calls in each picture, for nothing anyone could see.
+ if(cloth||shutRing(course))ringOnly(scene)
+ // The closer map would lay a roof of cloth over the ring once more, and as black as before.
+ if(cloth)far.shadow.intensity=Math.min(far.shadow.intensity,1-cloth)
  return undefined
 })

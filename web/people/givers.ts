@@ -53,6 +53,8 @@ export const meets={at:[.32,1.695,-.460],along:[.08,-.50,-.86]} as const
 export function givers(world:T.Object3D,{actor,rosette,low=false,times,place:rank=1}:{actor:{horse:T.SkinnedMesh,way:Way},rosette?:T.Object3D,low?:boolean,times:Times,place?:number}){
  const s=score(times),[lady,his,boy]=crew.map(w=>rig(world,people[w],low)),shadows=[lady,his,boy].map(()=>tread(world)),tray=traySet(rank),poll=actor.horse.skeleton.getBoneByName('Poll')!
  world.add(tray.root)
+ // They stand beside the horse and have the light of the place as it does (web/light/bounce.ts).
+ for(const o of [lady.mesh,his.mesh,boy.mesh,tray.root])o.userData.beside=true
  const at=(k:keyof typeof spots,turn:number)=>({x:spots[k][0],z:spots[k][1],turn}),faces=(k:keyof typeof spots,x:number,z:number)=>toward(x-spots[k][0],z-spots[k][1])
  // They come across the grass from two sides, and not in one line. Where another horse stands at that side they come from ahead,
  // and don't go back so far.

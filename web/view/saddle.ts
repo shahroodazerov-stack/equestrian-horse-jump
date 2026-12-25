@@ -10,13 +10,13 @@ import {Spring} from '../pursuit'
 import {follow} from './follow'
 export const seat={
  lens:66,          // degrees, as much as he takes in without turning his eyes. With 76 one looked down on a model. With 60 the gloves ended without a cuff over a fence. The next fence is a twenty-fifth smaller than with 64
- // Metres from the middle of the horse with the face at rest. It sits a finger above his eyes and a
- // forearm behind them, so that the withers and the front arch of the saddle cloth stand at the lower edge of the picture:
- // the neck grows out of a horse, and one sits on somebody. With -.12 it was a column that began at the edge, with -.36
- // half of the saddle was in the picture and the fists were at the edge. For this picture his hands come up into it
- // (web/people/ride-fists.ts, which reads its place here, as web/costume/beside.ts does). Head and trunk are left out of
- // the picture by name (web/saddle-view.ts), so nothing else has to be cut off.
- forward:-.26,up:2.45,near:.2,
+ // Metres from the middle of the horse with the face at rest. It sits a finger above his eyes and two hands behind them,
+ // so that the front arch of the saddle cloth closes the picture below: the neck grows out of a pair of shoulders, and one
+ // sits on somebody. With -.12 it was a column that began at the edge. The withers rock in every stride: at -.225 the front
+ // edge of the cloth was in the picture for a fifth of a round, at -.37 for nine tenths, here nearly always. For this picture his
+ // hands come up into it (web/people/ride-fists.ts, which reads its place here, as web/costume/beside.ts does). Head and trunk are
+ // left out of the picture by name (web/saddle-view.ts), and so is the fleece under the saddle, whose edge came and went.
+ forward:-.40,up:2.45,near:.2,
  rest:[.10,2.431], // where his face is then, forward and up
  back:.2,ahead:.32,follow:1, // metres it ever goes back when the forehand comes up and forward when he folds, and how much of the way of his face it makes
  rides:1,          // how much of the way of his face up and down a stride. He stands in the irons and takes most of it up in hip and knee himself
@@ -32,16 +32,21 @@ export const seat={
  // them, `most` metres at the most. `at` is their place, 0 the middle and 1 the lower edge, and
  // `from` the metres before that in which it begins.
  hands:{at:.86,from:.08,most:.46,rate:30},
+ // And neither his shoulders nor his belt, `belt` metres ahead of the hip and above it, ever come into it: `below` is their place,
+ // 1 the lower edge, `soft` the metres before that in which it begins, `far` the metres that the lens goes forward for it at the most.
+ own:{below:1.08,soft:.04,far:.8,rate:28,belt:[.04,.15]},
  // What his eyes are set to: 1 through the metres to his hands, the metres to the next fence at the
  // least and at the most, and the pace, metres a second, between which they go from one to the other.
  eyes:{hands:1.18,far:[4,24],pace:[1.8,3.6],rate:3.5},
  // In a turn the horse leans, and his head goes half a metre to the inside with it. The lens goes along all of
  // the way, or it hangs beside the horse and his arms lie across the neck. This heavily, and with reduced motion.
  leans:{rate:16,calm:7},
+ meets:9,          // how quickly his eyes find the height again that is counted anew when the horse lands
  steady:.10,       // how much of the nod of the horse the eyes let through
  // With reduced motion it is the same picture, but nothing of the stride is in it. Before a fence he
- // rises by `stands` metres, slowly, because the neck comes up at the take-off and would hide everything.
- calm:{up:2.47,soft:22,stands:.12,slow:5}
+ // rises by `stands` metres, slowly, because the neck comes up at the take-off and would hide everything, and
+ // goes forward by `goes`, as he folds: from behind his shoulders one saw both sleeves end.
+ calm:{up:2.47,soft:22,stands:.12,goes:.22,slow:5}
 }
 // Metres and radians at the setting as it comes, for a canter of six metres a second.
 export const ride={
@@ -64,13 +69,17 @@ const smooth=(t:number)=>{t=clip(t);return t*t*(3-2*t)}
 export type Said={s:Float32Array,turn:number,gaze:number,near:number,down:number,arc:number,shake:number,speed:number,comfort:boolean,cut:boolean,knocks?:readonly Blow[]}
 export type Eyes={forward:number,side:number,up:number,down:number,look:number,near:number,roll:number,wide:number}
 export function saddle(){
- let last=-1
+ let last=-1,tall=0,falls=0,gap=0
  const high_=new Spring(),side_=new Spring(),far_=new Spring(),near_=new Spring(),round_=new Spring(),beat=strides(),rise=lateRise(),brakes=runsOn(),soft=smoothly(['ground','pace','lean','weight','heavy','pull','flow'] as const)
  return (eye:Vector3,o:Said):Eyes=>{
-  const {s,turn,gaze,comfort,cut}=o,h=s[17]
+  const {s,turn,gaze,comfort,cut}=o
   const t=s[0]/120,step=t-last,dt=cut||last<0||step<0||step>.6?0:step;last=t
-  // Where he lands the height of the horse falls by six centimetres in one tick.
-  if(comfort){const body=high_.track(h,dt,seat.calm.soft);return {forward:seat.forward,side:side_.track(eye.z,dt,seat.leans.calm),up:seat.calm.up+.85*body+seat.calm.stands*near_.track(o.near,dt,seat.calm.slow),down:seat.down,look:0,near:seat.near,roll:0,wide:0}}
+  // As he lands the height of the horse is counted anew and leaps by six centimetres in one tick, up or down, while
+  // his body, his neck and the hands go on as before. The eyes would hang still for a picture in the middle of coming down.
+  // So they keep the height at which he was coming down, and what is missing is made up within a stride's beat.
+  if(dt<=0)gap=falls=0;else{gap*=Math.exp(-dt*seat.meets);const leap=s[17]+gap-tall-falls*dt;if(o.down<.05&&Math.abs(leap)>.03)gap=clip(gap-leap,-.12,.12);falls=(s[17]+gap-tall)/dt}
+  const h=s[17]+gap;tall=h
+  if(comfort){const body=high_.track(h,dt,seat.calm.soft),up=near_.track(o.near,dt,seat.calm.slow);return {forward:seat.forward+seat.calm.goes*up,side:side_.track(eye.z,dt,seat.leans.calm),up:seat.calm.up+.85*body+seat.calm.stands*up,down:seat.down,look:0,near:seat.near,roll:0,wide:0}}
   const k=strength(o.shake),much=Math.min(1,k)
   const g=soft(t,cut,{ground:[s[19]<0?1:0,11],pace:[fast(s[4]),2.6],lean:[balance(s[4],s[32],0,s[19]<0?0:1,s[13]).roll,6],
    weight:[s[told.weight]??0,9],heavy:[s[told.forehand]??0,3],pull:[s[told.against]??0,5],flow:[s[told.flow]??0,1]})

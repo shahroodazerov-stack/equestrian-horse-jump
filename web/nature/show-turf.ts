@@ -32,8 +32,9 @@ const plots:Record<string,Turf>={
  barcelona: row([.099,.154,.049],[.161,.178,.071],.28,.40,.34,.18,.12,.55),
 }
 // Seen in daylight the greens were a shade too emerald: photographs of show rings are more olive.
-// And a third of a step too light: in the sun turf lay beside white rails like straw.
-for(const p of Object.values(plots))for(const c of [p.green,p.pale]){c[0]*=.89;c[1]*=.82;c[2]*=.86}
+// Mown turf gives back a tenth of the light and is yellower than one thinks. A third darker it
+// was the cloth of a billiard table.
+for(const p of Object.values(plots))for(const c of [p.green,p.pale]){c[0]*=1.06;c[1]*=.95;c[2]*=.92}
 export const turfAt=(place?:string):Turf=>plots[place??'']??plots.aachen
 // Two numbers that everybody who draws the sward needs, besides the mower.
 export const turfUniforms=(t:Turf,mower:T.Vector4,sun:T.Vector3)=>({
@@ -88,7 +89,10 @@ export const turfShader=`
  // the eye open the shade between them. So the stripes swap when one turns round.
  vec3 napTint(vec2 at,vec3 eye,float fine){
   float side=layAt(at,fine)*(.86*dot(eye.xy,layDir)+.19*dot(turfSun.xy,layDir))*turfWay.x;
-  return (vec3(1.)-side*vec3(1.12,.94,.98))*mix(vec3(1.),vec3(1.10,.96,.72),.55*layTurn);
+  // A leaf lets a third of the light through. Against the sun one sees that, and the sward glows
+  // yellow-green; with the sun in one's back it is flat and greyer.
+  float against=clamp(-1.25*dot(eye.xy,turfSun.xy),-1.,1.);
+  return (vec3(1.)-side*vec3(1.12,.94,.98))*mix(vec3(1.),vec3(1.10,.96,.72),.55*layTurn)*mix(vec3(1.),against>0.?vec3(1.34,1.22,.78):vec3(.95,.96,1.05),abs(against));
  }
  // The colour of the sward. ring is the map of the ring over its paint: how light
  // it is there, shadows and all, and how far horses have turned it from green.
