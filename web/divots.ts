@@ -1,4 +1,5 @@
 import type {Course} from '../content/courses'
+import {floorOf,inside} from '../content/small'
 import {clip,rand} from './mesh'
 
 // Work in metres in the x,z floor plane. The front of the fence is
@@ -37,7 +38,7 @@ export function priorStrides(course:Course,seed:number,print:Print){
 // so the tighter spacing of the guide points on arcs cannot bunch up
 // the steps. The local right direction in floor coordinates is (-z,x).
 export function canterTracks(course:Course,seed:number,print:Print){
- const r=rand(seed^395121),path=course.route
+ const r=rand(seed^395121),path=course.route,floor=floorOf(course)
  const gates=course.g.filter(g=>g.k)
  for(let rider=0;rider<14;rider++){
   const phase=6.283*r(),bias=(r()+r()-1)*1.46,stride=3.21+.83*r()
@@ -65,7 +66,7 @@ export function canterTracks(course:Course,seed:number,print:Print){
      const along=[-1.11,-.42,.24,1.05][leg]*(1-.17*turn)+.22*(r()-.5)
      const lateral=side*(.115+.077*r())+.038*bend*along*along
      const px=line+a*along-b*lateral,pz=z+b*along+a*lateral
-     if(Math.abs(px)>44.7||Math.abs(pz)>59.7)continue
+     if(inside(floor,px,pz)<.3)continue
      // Take-off and landing already have separate, heavier prints.
      if(gates.some(({p,d,l,w})=>{
       const dx=px-p[0],dz=pz+p[1],at=dx*d[0]-dz*d[1]

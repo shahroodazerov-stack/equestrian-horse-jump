@@ -6,6 +6,8 @@
 // alone, so a replay finds the same ones.
 import type {Course} from '../../content/courses'
 import {stops} from '../../content/circuit'
+import {cross,gallery,onSide as place} from '../arena/palais-form'
+import {lip,step} from '../arena/palais-stair'
 import type {Person} from '../crowd'
 import {rand} from '../mesh'
 import {attendance} from '../season'
@@ -13,22 +15,18 @@ import {drift,pairFrom,type Guest} from './crowd-parties'
 import {childrenOf,colourFor,coolness,dressOf,guestList,pale,railKit,standingKit,warmth,wool} from './crowd-wardrobe'
 
 const {abs,cos,floor,hypot,max,min,sin,sqrt,PI}=Math
-// The slab and its rail as palais-wall.ts builds them: `half` how far a side reaches,
-// `bays` how many arches it has, `d` how far the wall is from the middle of the ring.
-export const gallery={floor:10.42,rail:1.05,half:[63,78,63,78],bays:[14,18,14,18],d:[78,63,78,63]}
 export type Spot={side:number,u:number,o:number}
-// Metres along a side and from its wall towards the ring, as a place in the arena.
-export const onSide=(side:number,u:number,o:number):[number,number]=>{const a=side*PI/2,q=gallery.d[side]-o;return [-q*sin(a)+u*cos(a),-q*cos(a)-u*sin(a)]}
-// Where a rib of the roof comes down through the gallery, and where the great stair arrives.
-const ribs=[0,2,4].map(k=>26+k*156/18)
+// Metres along a side and from its wall towards the ring, as a place in the arena. The hall
+// itself (arena/palais-form.ts) says how large it is and what stands on the slab.
+export const onSide=(side:number,u:number,o:number):[number,number]=>{const [x,,z]=place(side,u,0,o);return [x,z]}
 // Whether somebody has room here: beside the piers, the ribs, the stair and the back of the screen.
 export function room({side,u,o}:Spot,r=.3){
  const half=gallery.half[side],pitch=2*half/gallery.bays[side],v=((u+half)%pitch+pitch)%pitch
  if(abs(u)>half-1.2||o>gallery.rail-.2||o<-2.9)return false
  // In the wide window of the crossing there are no arches, only the slab and its rail.
- if(!(side%2&&abs(u)<25)&&min(v,pitch-v)<(o>.1?.42:.62)+r*.6)return false
- if(side%2&&ribs.some(z=>abs(abs(u)-z)<1.75+r*.5))return false
- if(!side&&(abs(u)<10||abs(u+27)<6.2))return false
+ if(!(side%2&&abs(u)<cross.pier-1)&&min(v,pitch-v)<(o>.1?.42:.62)+r*.6)return false
+ if(side%2){const z=onSide(side,u,o)[1];if(gallery.ribs.some(q=>abs(z-q)<gallery.ribWide/2+.15+r*.5))return false}
+ if(!side&&(abs(u)<gallery.stair||abs(u-gallery.screen.x)<gallery.screen.half))return false
  return true
 }
 const leans=[0,1,2,3,4,5],leaningPairs=[28,29,31],pairs=[24,25,26,27,30],upright=[6,7,8,9,10,11,12,13,14,15,16,17,18,20,21]
@@ -39,16 +37,19 @@ export function galleryPeople(c:Course|undefined,others:readonly Person[]=[],low
  const cells=new Map<string,{x:number,z:number,who:number,pale?:boolean}[]>(),key=(x:number,z:number)=>floor(x/2)+','+floor(z/2)
  const claim=(x:number,z:number,who=-1,light=false)=>{const k=key(x,z),l=cells.get(k),p={x,z,who,pale:light};if(l)l.push(p);else cells.set(k,[p])}
  const about=(x:number,z:number,reach:number)=>{const n=Math.ceil(reach/2),here:{x:number,z:number,who:number,pale?:boolean}[]=[];for(let a=-n;a<=n;a++)for(let b=-n;b<=n;b++)for(const p of cells.get(key(x+2*a,z+2*b))??[])if(hypot(p.x-x,p.z-z)<reach)here.push(p);return here}
- for(const p of others)if(p.y>9.5&&p.y<11.5)claim(p.x,p.z)
+ const [,behind]=onSide(0,0,0);for(const p of others)if(p.y>9.5&&p.y<11.5||abs(p.x)<9&&p.z<behind+18&&p.y>.1&&p.y<7)claim(p.x,p.z)
  const pick=(w:number[],from:readonly number[],r:()=>number)=>{let sum=0;for(const i of from)sum+=w[i]??0;let k=r()*sum;for(const i of from){k-=w[i]??0;if(k<=0&&(w[i]??0)>0)return i}return from[floor(r()*from.length)]}
  // One person, or two who stand arm in arm on one picture.
  const add=(at:Spot,turn:number,from:readonly number[],r:()=>number,sheet:'rail'|'standing'='rail',more:Partial<Guest>={}):boolean=>{
-  const two=from[0]>=pairFrom&&sheet==='rail',[x,z]=onSide(at.side,at.u,at.o);if(!room(at,two?.55:.3)||about(x,z,two?.72:.46).length)return false
+  const [x,z]=onSide(at.side,at.u,at.o);return room(at,from[0]>=pairFrom&&sheet==='rail'?.55:.3)&&put(x,gallery.floor,z,at.side*PI/2+turn,from,r,sheet,more)
+ }
+ const put=(x:number,y:number,z:number,yaw:number,from:readonly number[],r:()=>number,sheet:'rail'|'standing'='rail',more:Partial<Guest>={}):boolean=>{
+  const two=from[0]>=pairFrom&&sheet==='rail';if(about(x,z,two?.72:.46).length)return false
   const base=sheet==='rail'?0:100,met=about(x,z,3.4);let who=from.length===1?from[0]:pick(lists[sheet],from,r)
   for(let i=0;i<8&&from.length>1&&met.some(p=>p.who===base+who);i++)who=pick(lists[sheet],from,r)
   // Quiet colours, and never two pale sleeves side by side: up there everybody stands before a window.
   const shy=r();let cloth=colourFor(dress,cool,shy,r());if(pale(cloth)&&(warmth[sheet].includes(who)||met.some(p=>p.pale)))cloth=wool(shy*3571%1)
-  out.push({x,y:gallery.floor,z,yaw:at.side*PI/2+turn,size:two?1:.93+.13*sqrt(r()),phase:r()*6.283,shade:.92,stand:true,sheet,who,cloth,mirror:r()<.5,tilt:two?0:(r()-.5)*.08,packed:0,sky:1,follow:1,...more})
+  out.push({x,y,z,yaw,size:two?1:.93+.13*sqrt(r()),phase:r()*6.283,shade:.92,stand:true,sheet,who,cloth,mirror:r()<.5,tilt:two?0:(r()-.5)*.08,packed:0,sky:1,follow:1,...more})
   claim(x,z,base+who,pale(cloth));return true
  }
  for(let side=0;side<4;side++){
@@ -56,7 +57,7 @@ export function galleryPeople(c:Course|undefined,others:readonly Person[]=[],low
   for(let bay=0;bay<n;bay++){
    const u0=-half+bay*pitch,mid=u0+pitch/2,r=rand(6151+side*977+bay*131),[mx,mz]=onSide(side,mid,1)
    // The middle of a long side sees every fence, the corners see little. Above the way in one sees who comes next.
-   const best=side===2?1-.35*abs(mid)/half:side?1-.55*(abs(mid)/half)**1.7:.92-.4*max(0,abs(mid)-20)/43
+   const best=side===2?1-.35*abs(mid)/half:side?1-.55*(abs(mid)/half)**1.7:.92-.4*max(0,abs(mid)-20)/(half-20)
    const want=min(1,max(.05,best*(.48+.78*drift(mx+7,mz-11,11))+.16*(r()-.5)))*(.30+.70*sold)*(low?.42:1)
    // The first row: a company, a gap, the next company.
    for(let u=u0+.5+.5*r();u<u0+pitch-.4;){
@@ -81,6 +82,15 @@ export function galleryPeople(c:Course|undefined,others:readonly Person[]=[],low
    else if(q<.80){const m=2+floor(2.4*r()),turn=r()*6.283,wide=.32+.08*m;for(let i=0;i<m;i++){const a=turn+i/m*2*PI+.35*r(),x=wide*cos(a)*1.2,y=wide*sin(a)*.8;add({side,u:u+x,o:o+y},Math.atan2(-x,-y)+(r()-.5)*.5,upright,r,r()<.6?'rail':'standing',{follow:.35})}}
    else add({side,u,o},(r()-.5)*2.4,upright,r,'standing',{follow:.6})
   }
+ }
+ // The great stair looks down the whole ring. Along the balcony where its arms meet they lean
+ // on the rail, and on the steps to both sides of the carpet stand friends, a few steps apart.
+ const r=rand(7219),full=.35+.65*sold
+ for(let x=-8.7+.4*r();x<8.8;x+=.56+.2*r())if(r()<(low?.3:.86)*full){const lean=r()<.72;put(x,gallery.floor,lip(x)-(lean?.46:.62+.2*r()),(r()-.5)*.36,lean?leans:upright,r)}else x+=.5*r()
+ for(let i=1+floor(2*r());i<25;i+=2+floor(1.7*r()))for(const s of [-1,1]){
+  const {y,z,w}=step(i),wide=w-1.9-1.95;if(wide<.3||r()>(low?.24:.86-.012*i)*full)continue
+  const u=1.95+wide*r(),n=1+floor(2.9*r()),turn=(r()-.5)*.5
+  for(let k=0;k<n;k++){const x=u+(k-(n-1)/2)*(.56+.1*r()),down=k%2&&i>2&&r()<.5?step(i-1):{y,z};if(x>1.85&&x<w-1.6)put(s*x,down.y,down.z-.13,turn+(n>1&&r()<.4?s*((n-1)/2-k)*.8:(r()-.5)*.4),upright,r,r()<.6?'rail':'standing',{follow:.8})}
  }
  return out
 }

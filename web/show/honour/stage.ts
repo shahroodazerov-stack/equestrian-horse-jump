@@ -11,6 +11,7 @@ import {PerspectiveCamera} from 'three'
 import type {Mesh,Object3D,InstancedBufferAttribute,DirectionalLight,Data3DTexture} from 'three'
 import {tr} from '../../../content/text'
 import type {Course} from '../../../content/courses'
+import {floorOf} from '../../../content/small'
 import {btn,el,ui} from '../../ui'
 import {coreOf} from '../../riding-core'
 import {lookOf} from '../../wardrobe'
@@ -98,10 +99,13 @@ export function prepare(){
  next=made(due()!);const k=next.ones.findIndex(o=>!o.who.you);if(k>=0&&!fetching(next.ones[k].who,app.course.entry?.rider))join(next,k)
 }
 onRide({begin(){if(next)drop(next);next=undefined},leave(){queueMicrotask(()=>{if(next&&app.screen!=='honour'){drop(next);next=undefined}})}})
+ // If a picture of it cannot be made, the clock of the show stands. The way out stays open.
+ let opened=0
 const start=(w:Show,k:number)=>w.cuts.slice(0,k).reduce((t,c)=>t+c.long,0),riding=(w:Show)=>w.cut>=0&&w.cuts[w.cut].shot==='ride'
 // On: into the saddle for the lap, and from there to the page of the result.
 const go=()=>{
- const w=show;if(!w||w.at<=.7)return
+ const w=show;if(!w)return
+ if(w.at<=.7){if(performance.now()-opened>4000)results();return}
  const k=w.cuts.findIndex(q=>q.shot==='ride');if(k<0||w.cut<0||w.cut>=k){results();return}
  w.at=start(w,k);w.called=w.clapped=w.said.length;announcer.stop()
 }
@@ -124,7 +128,7 @@ on('onward',go)
 const after=74,covers=5.7,begun=42
 function made(honour:Honour):Show{
  const {course:ring}=app,seats=app.view.scene.getObjectByName('Seated public') as Mesh|undefined
- const best=seats?fullest((seats.geometry.getAttribute('place') as InstancedBufferAttribute).array):1
+ const best=seats?fullest((seats.geometry.getAttribute('place') as InstancedBufferAttribute).array,floorOf(ring)):1
  let way=lane(ring,best);if(way.room<1.4){const other=lane(ring,best===1?-1:1);if(other.room>way.room)way=other}
  // Once round the whole ring, wherever a horse gets through. Otherwise the long side has to
  // do. Without a free lane nobody canters, and without a free view the tripod stays at home.
@@ -133,11 +137,11 @@ function made(honour:Honour):Show{
  const ground=parade(track?.course??ring,best,honour.in.length),crew=whole&&cleared(ring,track??{course:ring,lane:whole,gone:[],stuff:[]},ground.slots[0]),course=crew?.course??ring
  const place=post(course,way,26,56),heard=aloud(),said=calls(honour,(c,t)=>heard?announcer.long(c,t):undefined),ride=!slow&&way.room>=enough
  const laps=[...whole&&place.room>=-.15?[off]:[],...whole&&honour.mine<honour.in.length-1?[facing]:[]],own=honour.grand||ride,all=shots(honour,said),names=own?slowly(honour,all,said):all.filter(q=>!lapping(q.shot)),cuts=app.cfg.reduced?still:slow?brief:[...names,...honour.grand?hymn:[],...ride?[...laps,{shot:'ride' as const,long:rides(way.way.length*stride-(whole?after+covers*lasts(laps):begun))}]:[]]
- return {honour,course,cuts,at:0,cut:-1,built:0,painted:0,ticks:app.run.s[0],carry:0,ones:apartAll(honour.in,course.entry?.rider).map((who,i)=>({who,s:new Float32Array(0),seed:i})),ground,lane:way,post:place,eye:new PerspectiveCamera(30,1,.04,1800),loose:[],drawn:false,said:cuts===still||cuts===brief?said.filter(q=>q.who===honour.mine).map(q=>({...q,at:.35,until:q.until-q.at+.35})):said,called:0,clapped:0,waiting:[],round:ride,cam:app.cam,lens:shoulder(),known:course.circuit&&sightOf(course.circuit.site),crew,greeted:-9,times:0}
+ return {honour,course,cuts,at:0,cut:-1,built:0,painted:0,ticks:app.run.s[0],carry:0,ones:apartAll(honour.in,course.entry?.rider).map((who,i)=>({who,s:new Float32Array(0),seed:i})),ground,lane:way,post:place,eye:new PerspectiveCamera(30,1,.04,1800),loose:[],drawn:false,said:cuts===still||cuts===brief?said.filter(q=>q.who===honour.mine).map(q=>({...q,at:.35,until:q.until-q.at+.35})):said,called:0,clapped:0,waiting:[],round:ride,cam:app.cam,lens:shoulder(),known:sightOf(course),crew,greeted:-9,times:0}
 }
 function open(w:Show){
  const {honour,cuts}=w
- void shelf.warm();page('honour','results');show=w;w.ticks=app.run.s[0];for(const o of w.ones)seen(o,true)
+ void shelf.warm();page('honour','results');show=w;opened=performance.now();w.ticks=app.run.s[0];for(const o of w.ones)seen(o,true)
  if(!app.cfg.reduced&&!closing())shut(canvas,honour.class,honour.city?tr`Prize-giving in ${honour.city}`:tr`Prize-giving`)
  ui.innerHTML=`<div class="honour"><div id="plate" role="status"></div><div class="on">${btn('onward',tr`Continue`)}</div></div>`
  for(const k of ['keydown','click'])addEventListener(k,press,{capture:true})

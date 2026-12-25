@@ -46,7 +46,7 @@ const beats=[[],[0,.25,.5,.75],[0,.5,.5,0],[0,.235,.235,.48],[0,.38,.19,.575]]
 // Downhill the ground behind him is higher than the ground under him. As a foot leaves it there, the
 // core counts that height twice and takes a tenth of a second to forget it: at the gallop a hind foot
 // was 12 cm higher from one tick to the next and the stifle shut by 38 degrees. Here are the metres
-// too many. hill is the height of the ground x metres ahead over the ground under him, high the
+// too many, for riding 26 to 29: from 30 on the core has it right. hill is the height of the ground x metres ahead over the ground under him, high the
 // height of the foot over its own ground, stands the share of the stride that this foot stands.
 export function twiceHill(s:Float32Array,i:number,stands:number,high:number,hill:(x:number)=>number){
  const gait=s[6];if(gait<1||s[19]>=0||s[4]<.5||s[15]>>i&1||high<=0)return 0

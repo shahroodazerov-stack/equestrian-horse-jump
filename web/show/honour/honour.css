@@ -23,7 +23,7 @@
 #plate .one+p{max-width:none;border-top:1px solid var(--line);font-size:max(1.4em,16px)}
 #plate :is(.row,.one):not(.called){visibility:hidden}
 #plate .called,#plate p{animation:named .18s both cubic-bezier(.2,.7,.2,1)}
-@keyframes named{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes named{from{clip-path:inset(-.3em 100% -.3em -.1em)}to{clip-path:inset(-.3em -.1em)}}
 .honour .on{display:flex;position:absolute;right:var(--pad,var(--edge));bottom:max(4vh,16px);pointer-events:auto;opacity:0;animation:onward .18s 2s forwards}
 .honour .on :is(button,p){min-height:2.3rem;color:#fff;background:var(--plate);--face:#fff;--mark:#0b0c0d}
 /* While you ride the lap: what the leg does now. */

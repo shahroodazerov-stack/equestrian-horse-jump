@@ -35,7 +35,9 @@ export function openHand(world:T.Object3D,cloth?:Cloth){
    // a little up, so that he finds the flat of the hand with his lips.
    const cam=(x:number,y:number,z:number)=>V(x,y,z).applyQuaternion(eye.quaternion),k=1-ease(out),f=cam(-.80,0,-.62).setY(.10).normalize(),up=V(0,1,0).addScaledVector(cam(0,0,1),.42)
    up.addScaledVector(f,-up.dot(f)).normalize();side.crossVectors(f,up);at.copy(p).add(cam(.02+.16*k,-.045-.60*k,.085+.10*k)).add(V(0,-.028,0)).addScaledVector(f,-.085)
-   own.lay({at,to:f,out:down.copy(up).negate(),shoulder:shoulderAt(eye,1,at,shoulder),body:chestAt(eye,1,body),shapes:{offer:1},press:0,seconds:clock})
+   // The forearm comes along under the fingers and not from straight below, so the wrist hardly bends.
+   shoulder.copy(at).add(cam(.17,0,0)).add(cam(0,0,1).setY(0).setLength(.40)).add(V(0,-.13,0))
+   own.lay({at,to:f,out:down.copy(up).negate(),shoulder,body:chestAt(eye,1,body),pole:V(0,-.8,0).add(cam(.55,0,0)),shapes:{offer:1},press:0,seconds:clock})
   },
   // Another season, another sleeve.
   dress(){own.dispose();own=arm(world,1)},
