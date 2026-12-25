@@ -10,6 +10,7 @@ import {frameOf,weave} from './cloth'
 import {scan} from './ground-scan'
 import {sow} from './flora'
 import {edgeOf} from './nature/ground-steps'
+import {overgrown} from './nature/moss'
 import {crafted,withSolid} from './nature/crafted'
 import {bench,rock,Sheet,type Bench,type Skin} from './nature/fence-bench'
 import {arch,reliefFrom} from './nature/fence-bodies'
@@ -44,6 +45,8 @@ export function loadCarved(land:string){
  let going=cut_.get(n);if(!going)cut_.set(n,going=Promise.all([picture('country/carved-'+n,{srgb:true}),picture('country/carved-'+n+'-o')]).then(([a,b])=>drawn(n,a,b),()=>{cut_.delete(n)}))
  return going
 }
+// How much grows on a trunk that has lain in this land for some winters.
+const damp:Partial<Record<string,number>>={alps:.85,jungle:1.05,shore:.40,autumn:.95,blossom:1.15,lavender:.38,heather:1.0,bluegrass:.62}
 export type Skins=Record<Skin,T.MeshStandardMaterial>
 export function skins():Skins{
  const make=(name:Skin,rough:number,depth:number)=>{
@@ -60,6 +63,7 @@ export function skins():Skins{
    m.customProgramCacheKey=()=>'country-'+depth
   }
   m.customProgramCacheKey=()=>'country-'+(relief?depth:0)
+  if(name==='bark'&&relief)m.userData.moss=overgrown(m)
   return m
  }
  return {bark:make('bark',.93,1.5),stone:make('stone',.94,1.5),timber:make('timber',.86,1.4),birch:make('birch',.74,1.1),ends:make('ends',.92,.9),earth:make('earth',.96,1.6)}
@@ -79,6 +83,7 @@ export function homeOf(g:Gate){
 export const lodNear=42
 export function countryJump(node:T.Group,g:Gate,low:boolean,skin:Skins,course?:Course){
  const {k}=g,c=homeOf(g),at=(x:number,z:number)=>groundAt(g,x,z,c),edge=edgeOf(c,g)
+ const grown=skin.bark.userData.moss as {value:number}|undefined;if(course&&grown)grown.value=damp[course.land??'']??.5
  // A fence on a bank stands on the bank. Whoever set the group down may know only the meadow under it.
  if(c){const lift=built(c,...g.p)-node.position.y;if(Math.abs(lift)>.02){const on=new T.Group();on.position.y=lift;node.add(on);node.updateWorldMatrix(true,true);node=on}}
  const place=course??c,made=(root:T.Object3D,far:boolean,first:boolean)=>{

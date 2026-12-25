@@ -13,6 +13,8 @@ import type {Lens} from '../barn/stage'
 import {lay} from '../barn/rope'
 import {settle} from '../barn/settle'
 import {chin,thing} from '../barn/things'
+import {led,onRope,shownOf,type Habits} from '../habits'
+import {oneSided} from '../homecoming/one-sided'
 import {ring as field} from '../../arena/palais-form'
 import type {Hall} from './hall'
 import {burning,ends,glowOf,outAt,rowOf,stubborn,type Look} from './rules'
@@ -32,14 +34,15 @@ export const from={x:-15.6,z:49}
 const bounds={x:[1.6-field.x,field.x-1.6],z:[field.far+1.6,field.near-1.6]}
 export type Said='stops'|'pulled'|'goes'|'touch'|'seen'|'out'|'end'|'step'
 export type Walk=ReturnType<typeof walking>
-export function walking(h:Hall,o:{looks:Look[],patience:(l:Look)=>number,lively:number,collar?:string,say?:(what:Said,at:T.Vector3,look?:Look,pulled?:number)=>void}){
- const l=h.horse,say=o.say??(()=>{}),calm=settle(5.2,11),ticks=ticking(),rows=h.rows.map(r=>r.light.position.z)
+export function walking(h:Hall,o:{looks:Look[],patience:(l:Look)=>number,lively:number,collar?:string,habit?:Partial<Habits>,seed?:number,say?:(what:Said,at:T.Vector3,look?:Look,pulled?:number)=>void}){
+ const own=shownOf(o.habit),rein=onRope(own),l=h.horse;if(own?.falls)oneSided(l,own.falls)
+ const say=o.say??(()=>{}),calm=settle(5.2,11),ticks=ticking(),rows=h.rows.map(r=>r.light.position.z)
  // --- The way: a line that is laid while one walks ---
  const step=.05,line:{x:number,z:number,h:number}[]=[];let begins=-4
  for(let q=begins;q<=feel.lead;q+=step)line.push({x:from.x,z:from.z-q,h:PI/2})
  const spot=(s:number)=>{const u=(s-begins)/step,i=clip(Math.floor(u),0,line.length-2),a=line[i],b=line[i+1],f=u-i;return V(a.x+(b.x-a.x)*f,0,a.z+(b.z-a.z)*f)}
  const way:Track={get length(){return begins+(line.length-1)*step},at:spot,heading(s){const a=spot(s+.75),b=spot(s-.75);return atan2(-(a.z-b.z),a.x-b.x)}}
- const s={t:0,horse:0,pace:0,stop:-1,going:0,square:1,stood:9,yaw:PI/2,aim:PI/2,head:0,tight:0,mine:0,look:undefined as Look|undefined,phase:'walk' as 'walk'|'looks'|'goes'|'touch'|'back'|'over',since:0,seen:0,pulled:0,near:0,close:0,over:false,sway:0,blew:9,heard:-9,film:0,glance:0,tilt:0,sincePast:9,back:0}
+ const s={t:0,horse:0,pace:0,stop:-1,going:0,square:1,stood:9,yaw:PI/2,aim:PI/2,head:0,tight:0,mine:0,look:undefined as Look|undefined,phase:'walk' as 'walk'|'looks'|'goes'|'touch'|'back'|'over',since:0,seen:0,pulled:0,near:0,close:0,over:false,sway:0,blew:9,heard:-9,film:0,glance:0,tilt:0,sincePast:9,back:0,lead:0}
  const met=new Set<number>(),dark=new Set<number>()
  // The point of a fence that lies in front of him, inside its poles.
  const nearest=(q:Look,x:number,z:number,share=1)=>{const ux=-q.dz,uz=q.dx,a=clip((x-q.x)*ux+(z-q.z)*uz,-q.half*share,q.half*share),b=clip((x-q.x)*q.dx+(z-q.z)*q.dz,-q.deep/2,q.deep/2);return {x:q.x+ux*a+q.dx*b,z:q.z+uz*a+q.dz*b}}
@@ -92,7 +95,7 @@ export function walking(h:Hall,o:{looks:Look[],patience:(l:Look)=>number,lively:
   // Beside his neck, on the left as one leads a horse. On a bend one looks into it.
   const goal=way.heading(s.horse+1.1);s.yaw+=atan2(sin(goal-s.yaw),cos(goal-s.yaw))*(still?1:min(1,dt*2.6));const see=s.yaw+s.glance
   const bob=.014*s.going*sin(s.sway*2)
-  const w=V(at.x+fx*.12+lx*1.12,feel.eyes+bob,at.z+fz*.12+lz*1.12),wt=V(w.x+cos(see)*6,1.36+s.tilt,w.z-sin(see)*6)
+  s.lead+=(rein.ahead*clip(s.pace/.5)-s.lead)*min(1,dt*1.4);const on_=.12-s.lead,w=V(at.x+fx*on_+lx*1.12,feel.eyes+bob,at.z+fz*on_+lz*1.12),wt=V(w.x+cos(see)*6,1.36+s.tilt,w.z-sin(see)*6)
   // To the right stands his head. The look goes past it into the hall.
   {const a=see-.30;wt.set(w.x+cos(a)*6,1.40+s.tilt,w.z-sin(a)*6)}
   let fov=58
@@ -125,8 +128,8 @@ export function walking(h:Hall,o:{looks:Look[],patience:(l:Look)=>number,lively:
     const n=nearest(g,head.x,head.z,.72),dx=n.x-head.x,dz=n.z-head.z,d=hypot(dx,dz),ahead=(dx*cos(h0)-dz*sin(h0))/max(1e-3,d)
     if(d<mix(feel.stops[0],feel.stops[1],g.fear)&&ahead>.80&&s.pace>.4){s.look=g;s.phase='looks';s.since=s.seen=s.pulled=0;thing_.set(n.x,g.kind==='water'?.16:g.high*.55,n.z);say('stops',thing_,g);break}
    }
-   s.tight+=((press&&s.pace<.3&&s.stood<.6?.35:0)-s.tight)*min(1,dt*6)
-   move(dt,press&&!s.look?feel.pace*(1-.12*(1-o.lively)):0)
+   s.tight+=(max(press&&s.pace<.3&&s.stood<.6?.35*(1-rein.slack):0,rein.pull*(s.pace>.2?1:.3))-s.tight)*min(1,dt*6)
+   move(dt,press&&!s.look?feel.pace*(1-.12*(1-o.lively))*rein.pace:0)
    if(s.t>ends){s.phase='over';s.over=true;say('end',head)}
   }else if(s.phase==='looks'){
    const g=s.look!;move(dt,0);s.tight+=((press?1:0)-s.tight)*min(1,dt*7)
@@ -156,7 +159,7 @@ export function walking(h:Hall,o:{looks:Look[],patience:(l:Look)=>number,lively:
   view(dt,still)
  }
  // The body is worked out once for each picture, however many steps it took.
- function stands(dt:number){h.step(s.t);pose=h.pose(s.t,calm(dt,wish()));ring.copy(chin).applyMatrix4(pose.face).applyMatrix4(pose.root)}
+ function stands(dt:number){h.step(s.t);const w_=wish();pose=h.pose(s.t,calm(dt,own&&s.phase==='walk'?led(w_,own,{t:s.t,seed:o.seed??1,going:clip(s.pace/.6),you:lens.from}):w_));ring.copy(chin).applyMatrix4(pose.face).applyMatrix4(pose.root)}
  function hold(){
   camera.position.copy(lens.from);camera.fov=lens.fov;camera.lookAt(lens.to);camera.updateMatrixWorld()
   const cam=(x:number,y:number,z:number)=>V(x,y,z).applyQuaternion(camera.quaternion),k=ease(s.film)

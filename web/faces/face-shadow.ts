@@ -18,7 +18,7 @@ export type FaceShade={map:{value:T.Texture|null},way:{value:T.Matrix4},on:{valu
 export const noShade=():FaceShade=>({map:{value:null},way:{value:new T.Matrix4()},on:{value:0},wide:{value:.01}})
 export const shadeUniforms=(s:FaceShade)=>({faceDark:s.map,faceLamp:s.way,faceOn:s.on,faceWide:s.wide})
 // at: the point as the lens sees it, n: how the surface lies there. Red light creeps under the skin for
-// some millimetres and rounds the edge of a shadow, blue hardly does: scatter in metres, .0034 for skin, 0 for the rest.
+// some millimetres and rounds the edge of a shadow, blue hardly does: scatter in metres, .0021 for skin, 0 for the rest.
 export const shadePars=`
  uniform highp sampler2D faceDark;uniform mat4 faceLamp;uniform float faceOn,faceWide;
  vec3 faceShade(vec3 at,vec3 n,float scatter){
@@ -32,7 +32,7 @@ export const shadePars=`
   for(int i=0;i<10;i++){float r=sqrt((float(i)+.5)/10.)*reach,a=float(i)*2.39996+turn;vec2 d=r*vec2(cos(a),sin(a));
    float z=${DEEP.toFixed(2)}-${(2*DEEP).toFixed(2)}*texture2D(faceDark,(p.xy+d)*${(.5/HALF).toFixed(4)}+.5).r,up=z-p.z-dot(slope,d);if(up>own+.3*r){over+=up;hits++;}}
   if(hits<.5&&scatter==0.)return vec3(1.);
-  float edge=max(.0006,hits>.5?over/hits*faceWide:0.);vec3 wide=sqrt(vec3(edge*edge)+scatter*scatter*vec3(1.,.36,.18)),lit=vec3(0.),sum=vec3(1e-4);float far=wide.r*1.7;
+  float edge=max(.0006,hits>.5?over/hits*faceWide:0.);vec3 wide=sqrt(vec3(edge*edge)+scatter*scatter*vec3(1.,.42,.26)),lit=vec3(0.),sum=vec3(1e-4);float far=wide.r*1.7;
   for(int i=0;i<22;i++){float t=(float(i)+.5)/22.,r=t*far,a=float(i)*2.39996+turn;vec2 d=r*vec2(cos(a),sin(a));
    float z=${DEEP.toFixed(2)}-${(2*DEEP).toFixed(2)}*texture2D(faceDark,(p.xy+d)*${(.5/HALF).toFixed(4)}+.5).r;vec3 w=r*exp(-r*r/(wide*wide));
    lit+=w*step(z-p.z-dot(slope,d),own+.3*r);sum+=w;}

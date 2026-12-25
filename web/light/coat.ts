@@ -1,0 +1,76 @@
+// The light that comes back from the outside of the hair.
+//
+// A hair is a rod of glass with dye in it. A twentieth of the light that meets it never gets as
+// far as the dye: it is thrown back from the outside, in the colour of the light. On a grey nobody sees
+// that. On a dark bay, whose dye gives back two parts in a hundred, it is more than half of all that one
+// sees of him, and it is what shows the muscle under the skin: the broad pale band along back, croup
+// and neck of every horse in a photograph is glass roof or sky.
+//
+// We had thrown it away. The coat (web/hide.ts) takes the mirror of a smooth skin off him, down to six
+// parts in a hundred, for a horse isn't varnished, and lays a shine of its own on the hills of the muscles.
+// That shine is only there where the mirror is brighter than all the light around him, and he is under
+// a bright roof over bright sand, so it nearly never was: on the shoulder in Paris .0045 came back
+// of a light of .42, a hundredth part. What was left was the dye alone, five stops under the sand, and he
+// was a dark hole in the middle of the picture. Here is the rest of it, at every place and every hour.
+//
+// It is no veil: it comes along the cone that each hair mirrors (furRadiance), so roof, stand and sand lie on
+// him where they stand, and move over him as he moves. It lies on the hills of the muscles and breaks up
+// with the hairs, it is several times as strong where the eye skims over them, and black hair, legs and
+// tail keep their black. Straight on nearly all of it has gone through a hair and come back from its far
+// wall: it has the colour of the coat. At a flat angle more of it is sky.
+//
+// And it comes from above. The same on all sides it was powder: from behind the croup lay there like
+// felt, pale all round its edge. Now the back and the top of the croup have the sky, the buttocks and the
+// belly have the ring, and in between the round of the muscle turns from one to the other.
+import * as T from 'three'
+
+export const hair={
+ // Straight on, and what is added where the eye skims along the coat: shares of the light that comes in.
+ // Set so that a dark bay at speed lies where the brown horses in our photographs of shows begin, at a median
+ // of 51 of 255 on shoulder and croup, and the brightest tenth above 110.
+ straight:.150,skim:.37,
+ // Of both: the share on what faces the ground, and on what faces the roof.
+ under:{straight:.54,skim:.15},over:{straight:1.02,skim:1.12},
+ // Under lamps, set by contact.ts for each place: how much of what a lamp throws straight at him comes back in the same way. A
+ // hall or a ring at night has dozens of them in banks, each a little further round. The sun is one, and hide.ts has it.
+ lamps:{value:0},share:.5,
+ // 0 takes it all away, for the picture tools: before and after in one page.
+ much:{value:1}
+}
+const done=new WeakSet<T.Material>(),of=(a:number,b:number)=>a.toFixed(3)+','+b.toFixed(3)
+export function offTheHair(m:T.Material){
+ if(done.has(m)||!(m instanceof T.MeshPhysicalMaterial))return
+ const compile=m.onBeforeCompile,key=m.customProgramCacheKey,id=key.call(m)
+ if(!/^hide-/.test(id)||id.includes('-hair'))return
+ done.add(m);m.customProgramCacheKey=()=>key.call(m)+'-hair'
+ m.onBeforeCompile=(shader,r)=>{
+  compile.call(m,shader,r);shader.uniforms.hairMuch=hair.much;shader.uniforms.hairLamps=hair.lamps
+  shader.fragmentShader='uniform float hairMuch,hairLamps;\n'+shader.fragmentShader.replace('vec3 totalDiffuse =',`{
+   float most_=max(.004,max(hideDye.r,max(hideDye.g,hideDye.b))),flat_=1.-saturate(dot(normal,normalize(vViewPosition)));
+   // Black is hair without a colour of its own: legs, tail and points stay black.
+   float ink_=smoothstep(.62,.30,1.-min(hideDye.r,min(hideDye.g,hideDye.b))/most_)*(1.-hideWhite),dyed_=dot(hideDye,vec3(.3,.6,.1));
+   float back_=furry*hideAO*(1.-hideDock)*(1.-.8*hideVelvet)*(1.-.5*hideWhite)*(1.-dyed_)*(1.-dyed_)*mix(.22,1.,smoothstep(.45,1.0,restAt.y))*(1.-.7*ink_)*clamp(1.+.45*hideGlint+.75*hideLock+.80*hideForm,.24,2.0);
+   vec3 tone_=hideDye/most_;
+   vec3 up_=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);float high_=dot(normal,up_),lay_=smoothstep(-.45,.85,high_);
+   // What lights him from all sides was made half as strong again in bounce.ts, for the way from hair to hair. This light goes no such way.
+   #ifdef PLACE_
+    vec3 all_=irradiance*(RECIPROCAL_PI/PLACE_);float even_=evenSky;
+   #else
+    vec3 all_=(irradiance+iblIrradiance)*RECIPROCAL_PI;float even_=0.;
+   #endif
+   // The sky is blue, and the tone of the picture deepens every colour: as it comes, a bay under a clear sky was lilac.
+   vec3 come_=mix(all_,radiance,.7);come_=mix(come_,vec3(1.02,1.,.97)*dot(come_,vec3(.3,.6,.1)),.65);
+   // Under lamps nobody tells him how bright the ring is: the picture of the surroundings knows only sky and stands. Three
+   // tenths of what the lamps throw on the sand come back from below. A lamp with a colour below nought is no
+   // lamp, it carries the places of the two spots of Paris (web/sun-shadow.ts).
+   #if !defined(PLACE_)&&NUM_DIR_LIGHTS>0
+    vec3 ring_=vec3(0.);for(int i=0;i<NUM_DIR_LIGHTS;i++){vec3 lamp_=directionalLights[i].color;if(min(lamp_.r,min(lamp_.g,lamp_.b))>=0.)ring_+=lamp_*max(0.,dot(directionalLights[i].direction,up_));}
+    come_+=ring_*(.30*RECIPROCAL_PI)*(.5-.5*high_);
+   #endif
+   if(hairLamps>0.)come_+=min(hairLamps*${hair.share.toFixed(2)}*reflectedLight.directDiffuse/max(material.diffuseColor,vec3(.004)),vec3(2.));
+   reflectedLight.indirectSpecular+=hairMuch*back_*come_*(${hair.straight.toFixed(3)}*mix(${of(hair.under.straight,hair.over.straight)},lay_)*tone_+${hair.skim.toFixed(3)}*mix(${of(hair.under.skim,hair.over.skim)},lay_)*flat_*flat_*sqrt(flat_)*mix(vec3(1.),sqrt(tone_),mix(.80,.90,even_)));
+  }
+  vec3 totalDiffuse =`)
+ }
+ m.needsUpdate=true
+}

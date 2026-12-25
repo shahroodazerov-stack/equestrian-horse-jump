@@ -11,9 +11,11 @@ const heads=new Set<WeakRef<T.Object3D>>(),smooth=(a:number,b:number,v:number)=>
 const spots:readonly (readonly [number,number,number,number,number])[]=[
  [.004,-.046,.036,.55,.83],[.004,-.046,-.036,.55,-.83],[.016,-.066,.014,.95,.3],[.016,-.066,-.014,.95,-.3],[.010,-.100,0,1,0]]
 export const places=spots.length
-// How bright fair skin should be at least, before the film: there it stands at 78 to 90 of 255, as cheeks in the shade do
+// How bright fair skin should be at least, before the film: there it stands at 85 to 100 of 255, as cheeks in the shade do
 // in photographs of riders. A dark skin may stay darker, but not by all that it reflects less.
-export const least=.27
+export const least=.33
+// And how many times that the brightest place on it may have. In the sun a fair cheek then stands at about 150.
+export const roof=1.5
 export const floorOf=(skin:readonly number[])=>least*Math.min(1,Math.pow((.2126*skin[0]+.7152*skin[1]+.0722*skin[2])/.42,.24))
 
 export function hasFace(bone:T.Object3D,face:readonly [number,number,number],skin:readonly number[]){
@@ -36,9 +38,11 @@ export function faceIn(world:T.Object3D,eye:T.PerspectiveCamera,out:Seen):Seen{
   // Nineteen centimetres from the hat to the chin. Nearer than a hand are only his own eyes.
   const tall=.19*eye.projectionMatrix.elements[5]/(2*away)
   if(away<.25||tall<.10||!shown(bone,world))continue
-  n.set(1,0,0).applyMatrix3(turn.setFromMatrix4(bone.matrixWorld)).normalize();const front=n.dot(lens.sub(p))/away;lens.setFromMatrixPosition(eye.matrixWorld)
+  n.set(1,0,0).applyMatrix3(turn.setFromMatrix4(bone.matrixWorld)).normalize();const front=n.dot(lens.sub(p))/away
+  // Seen from above, a peak hides the face. Then the light was read on the hat, and the whole picture turned white for it.
+  const above=n.set(0,1,0).applyMatrix3(turn).normalize().dot(lens)/away;lens.setFromMatrixPosition(eye.matrixWorld)
   p.project(eye);if(p.z>1)continue
-  const much=smooth(.10,.30,tall)*smooth(-.15,.25,front)*smooth(1.05,.75,Math.max(Math.abs(p.x),Math.abs(p.y)))
+  const much=smooth(.10,.30,tall)*smooth(-.15,.25,front)*smooth(.68,.42,above)*smooth(1.05,.75,Math.max(Math.abs(p.x),Math.abs(p.y)))
   if(much>out.much){out.much=much;best=head}
  }
  if(!best)return out

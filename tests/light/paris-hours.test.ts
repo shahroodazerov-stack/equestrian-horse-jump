@@ -40,9 +40,14 @@ for(const stage of [0,1]){
  const {slots:[first]}=parade(visit(coursesAt(paris)[2],paris,0,stops[paris].sand,false,false,underGlass(4,stage)),1,3),there=new Float32Array(80);there[1]=first.at[0];there[2]=first.at[1];h.part.update!(there)
  const face=new T.Vector3(Math.sin(first.yaw),0,-Math.cos(first.yaw)),from=(l:T.DirectionalLight)=>l.position.clone().sub(l.target.position).normalize(),way=from(h.sun),left=from(h.sc.getObjectByName('Lamps on the left') as T.DirectionalLight)
  assert.ok(way.dot(face)>.6&&way.dot(face)<.85&&way.y>.35&&way.y<.65,'from the front: '+way.toArray().map(v=>v.toFixed(2)))
+ // At most so far to one side that the peak still lies between the lamp and his eyes, wherever they stand.
+ for(const [x,y,yaw] of [[first.at[0],first.at[1],first.yaw],[0,25,Math.PI],[8,27,2.83]]){
+  const stood=new Float32Array(80);stood[1]=x;stood[2]=y;stood[3]=yaw;h.part.update!(stood)
+  const l=from(h.sun),off=Math.abs(Math.asin((l.x*Math.cos(yaw)+l.z*Math.sin(yaw))/Math.hypot(l.x,l.z)))*180/Math.PI;assert.ok(off<20,`the lamp is ${off.toFixed()} degrees beside his nose`)
+ }
  assert.ok(left.dot(face)<-.6&&left.x*way.x<0,'and one from behind, over the other shoulder: '+left.toArray().map(v=>v.toFixed(2)))
  // Both sit on something that is there: under the vault, on a truss and on a wall.
- for(const [x,y,z] of [operators.front,operators.back])assert.ok(y<height(x)-1&&Math.abs(x)<gallery.d[1]&&z>-gallery.d[0])
+ for(const [x,y,z] of [operators.front,operators.right,operators.back])assert.ok(y<height(x)-1&&Math.abs(x)<gallery.d[1]&&z>-gallery.d[0])
  // On the lap each lamp has one horse: the player, who came second, and the winner in front of him.
  {
   const far=h.far,second=h.sc.getObjectByName('Lamps on the left') as T.DirectionalLight,guest=new T.Object3D(),body=new T.Object3D(),bone=new T.Bone()
