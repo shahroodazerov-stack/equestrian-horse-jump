@@ -45,7 +45,7 @@ import {picturesFor,pictureSize} from './view/textures'
 import {fitting,lookOf} from './wardrobe'
 import {waterMirror} from './water-mirror'
 export {cameras} from './view/cameras'
-export async function gameView(canvas:HTMLCanvasElement,menu=false){
+export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
  const {r,gpu,software,backend}=await renderer(canvas);meet(gpu)
  picturesFor(r)
  // How long the card works on a picture, where the browser says so.
@@ -58,7 +58,7 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false){
  const backdrop=document.createElement('div');canvas.before(backdrop);backdrop.id='behind';backdrop.hidden=true
  let saved=false,masked=0
  const loader=new GLTFLoader()
- const model=await loadModels(loader,menu&&!software)
+ const model=await loadModels(loader,menu&&!software,rider)
  let lightModel:T.Group|undefined
  const optional=loader.loadAsync('./horse/body-lite.glb').then(asset=>{lightModel=asset.scene}).catch(()=>{})
  if(software)await optional

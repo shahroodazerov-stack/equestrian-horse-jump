@@ -59,15 +59,17 @@ function neckTable(){
 type Sheet={colour:T.Texture,relief:T.Texture}
 type Kind='seated'|'standing'|'rail'
 const sheets=new Map<Kind|'upright',Sheet>()
-let pending:Promise<void>|undefined
-export function loadCrowd(){
- return pending??=Promise.all((['seated','standing','rail','upright'] as const).map(async kind=>{
-  // The cards of the seats were drawn for guests in front of the lens. Those are figures now, and the others are half
-  // as tall. Below sixty points for a metre a card has no face any more, so Performance gets as much as that too.
-  const [colour,relief]=await Promise.all([picture('crowd/'+kind,{srgb:true,anisotropy:4,...(kind==='seated'?{side:4096,least:4096}:{least:2048})}),picture('crowd/'+kind+'-relief',{anisotropy:4,least:kind==='seated'?2048:0})])
-  sheets.set(kind,{colour,relief})
- }).concat(loadFigures())).then(()=>{},e=>{pending=undefined;throw e})
-}
+let pending:Promise<void>|undefined,sitting:Promise<void>|undefined
+// Everybody: `standing` alone is enough where nobody sits and nobody leans on a rail.
+export const loadCrowd=()=>Promise.all([loadStanding(),loadSeated()]).then(()=>{})
+const cards_=(kinds:readonly (Kind|'upright')[])=>kinds.map(async kind=>{
+ // The cards of the seats were drawn for guests in front of the lens. Those are figures now, and the others are half
+ // as tall. Below sixty points for a metre a card has no face any more, so Performance gets as much as that too.
+ const [colour,relief]=await Promise.all([picture('crowd/'+kind,{srgb:true,anisotropy:4,...(kind==='seated'?{side:4096,least:4096}:{least:2048})}),picture('crowd/'+kind+'-relief',{anisotropy:4,least:kind==='seated'?2048:0})])
+ sheets.set(kind,{colour,relief})
+})
+export const loadStanding=()=>pending??=Promise.all([...cards_(['standing','upright']),loadFigures()]).then(()=>{},e=>{pending=undefined;throw e})
+export const loadSeated=()=>sitting??=Promise.all(cards_(['seated','rail'])).then(()=>{},e=>{sitting=undefined;throw e})
 export const standees=()=>sheets.get('standing')?.colour
 // Members of the cast with a part to play.
 export const cast={seated:28,flags:[28,29,30],guests:16,country:[0,1,3,4,5,7,8,10,12,13,1,3],wave:[16,17],cheer:[18,19,20],lens:[21,22,23],steward:[24,25,26],crew:[27,28],official:[29,30,31]}
