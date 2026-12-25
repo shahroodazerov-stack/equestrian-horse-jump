@@ -68,6 +68,6 @@ export function digs(m:Mood,s:Float32Array,free:number,turn:number,version:numbe
  // When the outside hind foot is down: at the canter it is the first foot of the stride, if he
  // goes on the inside lead; at walk and trot the left one is phase nought.
  const from=s[6]>=3?(lead>0)===right?0:.235:right?0:.5,q=((p-from)%1+1)%1,load=q<.46?Math.sin(Math.PI*q/.46)**2:0,out=right?-1:1
- m.roll+=out*.070*hard*load;m.sink+=.030*hard*(.35+load);m.tuck+=.055*hard*(.35+load);m.bank-=out*.028*hard*(.4+load);m.neck+=.035*hard*(1-load);m.under+=.035*hard
+ m.roll+=out*(version<25?.070:.030)*hard*load;m.sink+=.030*hard*(.35+load);m.tuck+=.055*hard*(.35+load);m.bank-=out*.028*hard*(.4+load);m.neck+=.035*hard*(1-load);m.under+=.035*hard
  m.dig=hard*load*(right?-1:1)
 }
