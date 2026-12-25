@@ -33,7 +33,7 @@ import {blank as unmoved,endOf,faceAt} from './ride-face'
 import {patAt} from './ride-pat'
 import {actOf,clasp,earned,nothing,smiles,type Asked} from './ride-moments'
 import {leftBehind} from './ride-left'
-import {byHimself,down as sunk,goes,heels,stays,waveOf} from './ride-shape'
+import {byHimself,down as sunk,foldsBy,goes,heels,stays,waveOf} from './ride-shape'
 import {ironsAt,joltAt} from './ride-jolt'
 import {coatOf,fistsOf} from './ride-fists'
 import {ARM,PATS,leansFor,nearFor,touchAt,type Touch} from './ride-touch'
@@ -250,7 +250,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   }
   // Into a turn he goes with the inside first: that hip and that shoulder down, the seat a little over to it, the trunk open to
   // where he looks. The outside elbow stays with the rein that holds the shoulder of the horse, the inside one leaves the ribs.
-  let rides=0,floats=0
+  let rides=0,floats=0,stills=0,stays_=0
   if(does&&shape){
    const i=shape.into,l=Math.abs(i),inner=i>0?1:0
    // A horse that leans takes him along. Of that he does not do the same again: his line goes on from the line of the horse.
@@ -260,12 +260,12 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    for(const j of [0,1]){does.elbow[j]+=.044*g-.026*shape.waits+.030*n;does.hand[j][0]+=.05*n-.080*shape.waits-.012*(1-shape.room);does.hand[j][1]-=.022*shape.waits}
    does.pelvis+=.10*n;does.chest+=.31*n;does.head-=.26*n;does.shoulders[1]+=.018*n
    const up_=stays(touchdown)*(1-(air?ramp(arc,0,.2):0)),heel=heels(touchdown,air?arc:undefined)
-   does.pelvis+=.12*up_;does.chest+=.40*up_;does.head+=.05*up_;does.sole+=.24*heel
+   does.sole+=.24*heel;stays_=up_
    for(const j of [0,1]){does.hand[j][1]-=.05*up_;does.elbow[j]+=.012*up_}
    does.foot[0]+=.045*heel
    // The stride goes through him from below, and arrives at the head last.
    const on=gait.canter*active*(1-flying),through=waveOf(phase,half?clip(half.up):0,g,clip(shape.waits),who)
-   rides=on*through.lift;does.chest+=on*through.chest;does.pelvis+=on*through.pelvis;does.head+=on*through.head;floats=on*through.neck;does.shoulders[1]+=on*through.back
+   rides=on*through.lift;does.chest+=on*through.chest;does.pelvis+=on*through.pelvis;does.head+=on*through.head;floats=on*through.neck;stills=on*through.fore;does.shoulders[1]+=on*through.back
   }
   if(does&&left_){does.pelvis+=left_.pelvis;does.chest+=left_.chest;does.head+=left_.head;does.stretch=Math.max(does.stretch*(1-.8*left_.straight),left_.long);for(const i of [0,1])does.grip[i]=mix(does.grip[i],.10,left_.open[i])}
   if(does){
@@ -286,6 +286,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   if(air&&aid&&!fall){const over=sit.pelvis+sit.chest-1.97;if(over>0)sit.chest-=(over-.15*(1-Math.exp(-over/.15)))*ramp(arc,0,.3)*(1-ramp(arc,.7,1))}
   if(act){sit.pelvis+=act.pelvis;sit.chest+=act.chest;sit.lift+=act.lift;sit.head+=.25*act.nod;sit.slack=Math.max(sit.slack,.6*act.long)}
   if(pat){sit.pelvis+=.17*pat.lean;sit.chest+=.36*pat.lean;sit.slack=Math.max(sit.slack,.5*pat.off)}
+  if(stays_){const more=stays_*foldsBy(sit.pelvis,sit.chest);sit.pelvis+=.48*more;sit.chest+=1.37*more;sit.head+=.15*more}
   // A knee keeps a bend to spring with: he never stands higher than that over the saddle.
   // While he waits he sits: the loin goes with the back of the horse, and no light comes under him.
   if(shape&&sit.lift>0)sit.lift*=1-.8*Math.min(1,shape.waits)*(1-flying)
@@ -362,7 +363,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   const scan=look.head*(1-.28*Math.abs(bend)),nape=at(NX,NY,0),nick=.52*(sit.chest+build.fold)
   const low_=1-(root.userData.eyes?0:COLLAR)/Math.hypot(FX-NX,FY-NY),fx=low_*(FX-NX),fy=low_*(FY-NY)
   face.position.copy(V(fx*cos(nick)-fy*sin(nick),fx*sin(nick)+fy*cos(nick),0).applyMatrix4(back.thoracic.clone().setPosition(0,0,0)).applyQuaternion(torso.quaternion).add(nape))
-  face.position.y-=.18*bob*(1-k)-floats
+  face.position.y-=.18*bob*(1-k)-floats;face.position.x+=stills
   face.rotation.z=-.035-.05*(sit.chest-.26)+sit.head-.28*salute+mien.nod
   face.rotation.y=told_?-sight.head*his.neck-.24*bend*(1-Math.abs(sight.head)):-.396*bend-scan
   // The eyes stay level, whatever the shoulders do.
