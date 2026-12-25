@@ -29,7 +29,7 @@ export async function fixed(set:Stage){
  const world=(p:T.Vector3)=>p.applyAxisAngle(V(0,1,0),h)
  let horse:Loose|undefined,stall:Box|undefined,work:{dispose:()=>void}|undefined
  await Promise.all([loadThings(),loadOwnHands()])
- const manner=(f:Fields):Manner=>({itch:'withers',tickle:'belly',door:(f.door??'comes') as Manner['door'],lively:Number(f.lively??.5),greed:Number(f.greed??.6),pull:.5,ease:.5,startles:f.startles?f.startles.split('+'):[],...(f.pull?{pull:Number(f.pull)}:{}),...(f.itch?{itch:f.itch as Manner['itch']}:{}),...(f.tickle?{tickle:f.tickle as Manner['tickle']}:{})})
+ const manner=(f:Fields):Manner=>({itch:'withers',tickle:'belly',door:(f.door??'comes') as Manner['door'],lively:Number(f.lively??.5),greed:Number(f.greed??.6),pull:.5,ease:.5,startles:f.startles?f.startles.split('+'):[],...(f.pull?{pull:Number(f.pull)}:{}),...(f.ease?{ease:Number(f.ease)}:{}),...(f.itch?{itch:f.itch as Manner['itch']}:{}),...(f.tickle?{tickle:f.tickle as Manner['tickle']}:{})})
  let hay:ReturnType<typeof haystacks>|undefined
  const bring=(look:Horse,f:Fields)=>{
   if(horse){set.world.remove(horse.root);set.horses.length=0}

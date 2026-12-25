@@ -15,6 +15,13 @@ import {out,type Grazer} from '../../web/yard/barn/out'
 import {builds} from '../../web/horse/build'
 import {limber,supple} from '../../web/horse/rig-bend'
 import type {Sheep} from '../../web/yard/barn/herd'
+// What each part of the coat is made of in the shader, and with what it is nought.
+const parts_:Record<string,[string,string]>={
+ cloud:['cloudC=cloud3(R*vec3(110.,60.,110.))-.5','cloudC=0.'],fine:['hideFine=strand*','hideFine=0.*strand*'],tuft:['float tuft_=','float tuft_=0.*'],
+ dye:['hideDye=dye;diffuseColor.rgb=dye;','dye=vec3(.10,.05,.03);hideDye=dye;diffuseColor.rgb=dye;'],spec:['outgoingLight = totalDiffuse + totalSpecular','outgoingLight = totalDiffuse'],diff:['outgoingLight = totalDiffuse + totalSpecular','outgoingLight = totalSpecular'],
+ hanks:['foldUp+=.0016*hanks_','foldUp+=0.*hanks_'],glint:['hairN.y+=.30*hideGlint','hairN.y+=0.*hideGlint'],height:['dFdx(foldUp)*a_+dFdy(foldUp)*b_','vec3(0.)'],
+ flat:['#include <lights_physical_fragment>','normal=normalize(vNormal);\n#include <lights_physical_fragment>'],strand:['strandNow_=','strandNow_=0.*'],shade:['getShadowMask()','1.']
+}
 export async function open(W:number,H:number,low:boolean){
  const canvas=document.querySelector('canvas')!,{r}=await renderer(canvas);r.setSize(W,H,false);tagSubject();r.info.autoReset=false
  const loader=new GLTFLoader(),[body,light]=await Promise.all([loader.loadAsync('./horse/body.glb').then(withLite),loader.loadAsync('./horse/body-lite.glb'),loadHide(),loadTack(),loadHair(),loadThings(),loadOwnHands()])
@@ -33,6 +40,8 @@ export async function open(W:number,H:number,low:boolean){
   const herd=(f.herd??'one').split('+').filter(k=>k!=='none').flatMap(k=>all[k]),t0=performance.now()
   const said:string[]=[],heard:Record<string,number>={};now=await out!(r,{full:body.scene,light:light.scene},new Float32Array(96),{low,rich:!low,software:false},{herd,hour:{at:Number(f.hour??18),wet:Number(f.wet??0)},week:Number(f.week??22),seed:Number(f.seed??5),still:f.still==='1',...(f.free?{free:Number(f.free)}:{}),say:(k,id)=>said.push(clock.toFixed(1)+' '+k+id),hears:k=>{heard[k]=(heard[k]??0)+1}})
   let clock=0;const built=performance.now()-t0,p=(now as unknown as {probe:{herd:Sheep[],place:{world:T.Scene},lens:{from:T.Vector3,to:T.Vector3,fov:number,focus:number},camera:T.PerspectiveCamera}}).probe
+  // off= switches one thing of the coat off, to find out what a grain in the picture comes from: names of `parts_`, with a comma between them.
+  if(f.off)for(const h of p.herd){const m=h.horse.material,own=m.onBeforeCompile,name=m.customProgramCacheKey;m.onBeforeCompile=(s,q)=>{own.call(m,s,q);for(const k of f.off.split(',')){const [a,b]=parts_[k];if(!s.fragmentShader.includes(a))console.log('error','nothing to switch off for '+k);s.fragmentShader=s.fragmentShader.replaceAll(a,b)}};m.customProgramCacheKey=()=>name.call(m)+f.off;m.needsUpdate=true}
   Object.assign(window,{fieldProbe:p});await now.ready();if(f.at)now.look(Number(f.at))
   // hide= takes away whatever has one of these names, to find out what a thing in the picture is.
   if(f.hide)for(const h of p.herd)h.horse.root.traverse(q=>{if(f.hide.split(',').includes(q.name.replace(/ /g,'_')))q.visible=false})
