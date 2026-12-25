@@ -200,7 +200,10 @@ function weigh({c,m,q,taken,goal}:Ask,s:Show,ch:Chapter):Pick|undefined{
  // The second journey of a career goes somewhere else: at the same place a month later stand
  // the same three courses.
  const twice=rode&&!taken.some(p=>p.week<s.week)&&y.log.every(r=>r.s===y.log[0].s&&r.w===y.log[0].w)
- const z=why.reduce((n,p,i)=>n+p.z/(i+1),0)-(goal-s.level)*(s.level<goal?1.5:0)-t.km/1200-cost/Math.max(1500,q.cash*.12)-again*3.5-(twice?6:rode?2:0)
+ // A new year does not open over fences that the horse outgrew, in the hall where the career
+ // began, unless the account is empty.
+ const outgrown=!s.level&&c.season>y.log[0]?.s&&!taken.length&&!y.log.some(r=>r.s===c.season)&&q.rank>0&&q.cash>=3500&&lead.grade-Math.max(...cs.map(k=>k.tall))>=15
+ const z=why.reduce((n,p,i)=>n+p.z/(i+1),0)-(goal-s.level)*(s.level<goal?1.5:0)-t.km/1200-cost/Math.max(1500,q.cash*.12)-again*3.5-(twice?6:rode?2:0)-(outgrown?6:0)
  // A door that is shut today needs another show in the same week that is open.
  const shut=!K.admission(c,s).open,small=shut?inWeek(c.season,s.week).filter(p=>p.level<2&&!wild(p)&&K.admission(c,p).open).sort((a,b)=>road(c,a,q,1).km-road(c,b,q,1).km)[0]?.id:undefined
  return shut&&!small?undefined:{s,z,why:why.map(p=>p.w),...(small?{or:small}:{})}
