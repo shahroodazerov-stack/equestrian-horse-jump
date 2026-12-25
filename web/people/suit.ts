@@ -111,15 +111,24 @@ export function suitMaterial(stuffs:readonly [Piece,Stuff][],extra:string,jaw:{v
    .replace('kind_=int(_rest.w*32.767+.5);','kind_=int(_rest.w*32.767+.5);if(bare_>.5&&kind_=='+pieces.indexOf('linen')+')trim.b=max(trim.b,.72);')
    // From the saddle the head is left out.
    .replace('#include <project_vertex>',`#include <project_vertex>\n if(bare_>.5&&(${head.map(n=>'kind_=='+pieces.indexOf(n)+(n==='linen'?'&&color.a<.5':'')).join('||')}))gl_Position=vec4(2.,2.,2.,1.);`)
-  shader.fragmentShader=drapeOf+'uniform float bare_;varying vec4 trim;varying vec2 at;varying vec3 body;flat varying int kind_;uniform vec4 looks_['+size+'],sheens_['+size+'];uniform vec2 shines_['+size+'];\n'+extra+fallPars+frameOf+'\n'+all.map(q=>q.pars).join('\n')+'\n'+shader.fragmentShader
+  // satin_: how much duller the lacquer is at this place than on the rest of the piece.
+  shader.fragmentShader=drapeOf+'float satin_=0.;uniform float bare_;varying vec4 trim;varying vec2 at;varying vec3 body;flat varying int kind_;uniform vec4 looks_['+size+'],sheens_['+size+'];uniform vec2 shines_['+size+'];\n'+extra+fallPars+frameOf+'\n'+all.map(q=>q.pars).join('\n')+'\n'+shader.fragmentShader
    .replace('#include <map_fragment>',`// The chin strap, which is sewn with the gloves, is left out, too.
     if(bare_>.5&&kind_==${pieces.indexOf('hide')}&&trim.a>.5)discard;
     `+each(q=>q.colour))
+   // Where the sun only grazes the coat, one triangle of the cloth stood in its light and the next in its own shadow: splinters down the
+   // sleeve and on the thigh. Cloth has a nap that stands in the way of such light, so it goes out before that line.
+   .replace('#include <lights_physical_pars_fragment>',`#include <lights_physical_pars_fragment>
+    vec3 plain_;
+    void grazed_(IncidentLight l,vec3 p,vec3 n,vec3 v,vec3 c,PhysicalMaterial m,inout ReflectedLight r){if(kind_==${pieces.indexOf('wool')}||kind_==${pieces.indexOf('jersey')}||kind_==${pieces.indexOf('twill')})l.color*=smoothstep(.03,.34,dot(plain_,l.direction));RE_Direct_Physical(l,p,n,v,c,m,r);}
+    #undef RE_Direct
+    #define RE_Direct grazed_`)
+   .replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nplain_=normal;')
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=looks_[kind_].x;\n'+each(q=>q.bumpy))
    .replace('#include <normal_fragment_maps>',each(q=>q.normal))
    .replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
     material.specularColor*=shines_[kind_].x;material.specularF90*=shines_[kind_].y;material.sheenColor=sheens_[kind_].rgb;material.sheenRoughness=clamp(looks_[kind_].y,.07,1.);
-    material.clearcoat=looks_[kind_].z;material.clearcoatRoughness=min(max(looks_[kind_].w,.0525)+geometryRoughness,1.);`)
+    material.clearcoat=looks_[kind_].z;material.clearcoatRoughness=min(max(looks_[kind_].w+satin_,.0525)+geometryRoughness,1.);`)
    .replace('#include <aomap_fragment>',`
     if(kind_!=${pieces.indexOf('badge')}){
      float open_=clamp(trim.b,0.,1.);reflectedLight.indirectDiffuse*=open_;reflectedLight.indirectSpecular*=clamp(open_*open_*1.1,0.,1.);sheenSpecularIndirect*=open_;
