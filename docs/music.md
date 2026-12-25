@@ -38,6 +38,8 @@ Everything lies in `web/music`.
 
 `hymn()` and `lapMusic()` in `feature.ts` are for whoever films the prize-giving. The first gives back its length and keeps the stand quiet. The second goes round, the stand claps with it for the first minute, and what it gives back ends the lap: the closing bar comes with the next bar line, and its chord rings. The circle is cut where the same four bars stand on both sides, and the player lets them overlap for 0.07 s.
 
+`level` in `times.json` sets each piece against the hall. In Paris the stand claps in time at −27 LUFS and murmurs at −39. The lap lies at −24, the hymn grows from −31 to −21, and only a cheer (−14 to −17) is louder.
+
 Whoever returns to the menu comes in at the next entry of a voice, with a fade of a second. If the file is missing the desk plays its computed chords, as before.
 
 ## Making it

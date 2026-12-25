@@ -57,7 +57,8 @@ export function lapMusic():()=>void{
   if(over||songs.playing!=='lap')return
   hands=app.audio.inTime(course,round.bar/4,Math.round(60/round.bar)*4,Math.round(course.limit),songs.began!+round.lead+round.bar)
  })
- return ()=>{if(over)return;over=true;hands?.();songs?.close()}
+ // They clap for him once more as he leaves, all at once and not in time.
+ return ()=>{if(over)return;over=true;hands?.();songs?.close();setTimeout(()=>{if(songs?.playing==='lap')app.audio.greet(course,true,Math.round(course.limit)+1)},1300)}
 }
 // Two bars cross the picture (web/show/replay/wipe.ts), and three notes of the harp go
 // with them. The third falls where the bars meet.
