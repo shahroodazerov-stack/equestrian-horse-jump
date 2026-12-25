@@ -125,12 +125,15 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
  // An arm is as long as an arm. Whoever holds out a hand, or puts something up on
  // the post, takes a step up to it, and what he looks at stays where it was in the
  // picture, so that nothing runs away from under the pointer.
- const probe=new T.PerspectiveCamera(),goal_=V(),seen_=V(),err=V(),arms=1.18;let steps=0
+ const probe=new T.PerspectiveCamera(),goal_=V(),seen_=V(),err=V(),arms=1.18;const up=V(0,1,0);let steps=0,rests=false,pinned=false
+ // The hand comes up when the step is almost done.
+ const arrived=()=>clip((steps-.42)/.38)
  function nearer(at:Lens,dt:number,calm:boolean){
-  const pins=helps>.02&&prizes?.middle,wants=pins||shown>.05;if(wants)goal_.lerp(pins?prizes!.middle!:meet?.nose??goal_,steps<.02?1:Math.min(1,dt*2.5));steps=calm?+!!wants:clip(steps+(wants?dt/1.25:-dt/1.5));if(steps<=0||close>0)return
+  const pins=helps>.02&&prizes?.middle,wants=pins||shown>.05;if(wants)goal_.lerp(pins?prizes!.middle!:meet?.nose??goal_,steps<.02?1:Math.min(1,dt*2.5));steps=calm?+!!wants:clip(steps+(pins?dt/.8:wants?dt/1.1:-dt/1.5));if(steps<=0)pinned=false;if(steps<=0||close>0)return
+  // His nose is at the ribbon at once, so for that you stand on the side away from him.
   const q=ease(steps),far=at.from.distanceTo(goal_);if(far<arms+.05)return
   const [w,h]=size(),half=Math.tan(at.fov*PI/360),aims=()=>{probe.position.copy(at.from);probe.fov=at.fov;probe.aspect=w/h;probe.lookAt(at.to);probe.updateProjectionMatrix();probe.updateMatrixWorld();return seen_.copy(goal_).project(probe)}
-  const was_=aims().clone();tip.subVectors(at.from,goal_).setLength(arms).add(goal_);tip.y=Math.max(tip.y,1.50);at.from.lerp(tip,q);const now_=at.from.distanceTo(goal_)
+  const was_=aims().clone();tip.subVectors(at.from,goal_);if(pins||pinned){pinned=true;tip.addScaledVector(err.subVectors(at.to,at.from).cross(up).normalize(),.95)}tip.setLength(arms).add(goal_);tip.y=Math.max(tip.y,1.50);at.from.lerp(tip,q);const now_=at.from.distanceTo(goal_)
   at.fov=Math.min(Math.max(at.fov,58),2*Math.atan(half*far/(now_*mix(1,1.26,q)))*180/PI)
   for(let i=0;i<3;i++){const n=aims(),t=Math.tan(at.fov*PI/360),D=at.from.distanceTo(at.to);err.set(-(was_.x-n.x)*t*w/h*D,-(was_.y-n.y)*t*D,0).applyQuaternion(probe.quaternion);at.to.add(err)}
   at.focus=mix(at.focus??far,now_,q)
@@ -157,7 +160,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   if(reads>0&&things){const q=ease(reads),s=things.reading(size()[0]/size()[1]);at.from.lerp(s.from,q);at.to.lerp(s.to,q);at.fov=mix(at.fov,s.fov,q);at.open=mix(at.open,s.open,q);at.bright=mix(at.bright!,s.bright,q)}
   // Sharp is the face that comes towards you, and soon after the slate.
   const plain=at.from.distanceTo(at.to),face=meet&&guest?.mood.manner.door!=='turns'?at.from.distanceTo(meet.nose)+.12:plain;sharp=cut?face:mix(sharp,face,Math.min(1,dt*3));at.focus=mix(mix(plain,sharp,.8),plain,ease(reads))
-  if(steps>0||shown>0||helps>0)nearer(at,dt,calm)
+  rests=calm;if(steps>0||shown>0||helps>0)nearer(at,dt,calm)
   if(close||closer)approach(at,dt,calm)
   Object.assign(lens,at)
  }
@@ -249,7 +252,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   if(rack){if(rack.step(dt))hear?.knock(.10,.1*Math.random()-.05,1);face.aim(rack.middle())}
   // What is on its way up to the nail has a hand on it, and the horse looks.
   prizes?.want(pointed==='won');if(prizes?.step(dt))hear?.knock(.30,.25,1)
-  const moving=prizes&&prizes.fresh===0&&!prizes.hung&&prizes.middle;helps=clip(helps+(moving?dt/.22:-dt/.30));if(prizes?.middle)aid.hold(prizes.middle,helps,c)
+  const moving=prizes&&prizes.fresh===0&&!prizes.hung&&prizes.middle;helps=clip(helps+(moving?dt/.22:-dt/.30));if(prizes?.middle)aid.hold(prizes.middle,Math.min(helps,arrived()),c)
   // If nobody touches it for a while the horse has a look at it, as horses do
   // with everything that is new on their door. A tired one leaves it alone.
   const door=guest?.mood.manner.door,may=prizes?.fresh&&pointed===was.aim&&pointed!=='won'&&!reading&&(!h.on||(meet?.state.off??9)>.7)&&(guest?.back?.tired??0)<.6&&(door==='comes'||door==='looks');quiet=may&&walked>1?quiet+dt:0;was.aim=pointed
@@ -257,7 +260,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   const minded=tries>.01&&prizes?.middle?{at:prizes.middle,kind:'won'}:pointed==='won'||moving?prizes?.middle&&{at:prizes.middle,kind:'won'}:pointed&&things?{at:things.middle(pointed),kind:pointed}:reading&&things?{at:things.slate(),kind:'slate'}:undefined
   if(meet&&horse){
    for(let left=dt;left>1e-5;left-=1/30)set.ground(horse,meet.step(Math.min(left,1/30),lens.from,{ray:ray.ray,on:h.on&&reads<.3,speed,...(minded?{thing:minded}:{}),...(tries>.01?{tries}:{})}))
-   const wants=h.on&&!pointed&&reads<.1&&walked>1&&meet.state.off<.85&&guest?.mood.manner.door!=='turns';shown=clip(shown+(wants?dt/.35:-dt/.3));palm.hold(meet.hand,shown,c)
+   const wants=h.on&&!pointed&&reads<.1&&walked>1&&meet.state.off<.85&&guest?.mood.manner.door!=='turns';shown=clip(shown+(wants?dt/.35:-dt/.3));palm.hold(meet.hand,Math.min(shown,arrived()),c)
    if(meet.state.shy>.9){others.startle();puss?.flee()}else if(meet.state.blew>.9)puss?.flee()
   }
   if(!called&&!narrow&&walked>1.2)call()
@@ -285,7 +288,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   rank(list:readonly Rosette[]|undefined,i=0){closer=!!list;if(list){ranks=list;first_=i;rack?.go(i)}},get rack(){return rack},
   // The rosette that nobody has hung yet, and the hand that does it.
   loose(){const at=!work&&prizes?.fresh?prizes.middle:undefined;return at&&box_(at,prizes!.half)},
-  pin(){prizes?.hang()},get prizes(){return prizes},
+  pin(){prizes?.hang(rests||work?0:.62)},get prizes(){return prizes},
   slate(){return things&&!work?box_(things.slate(),[.24,.33]):undefined},
   // The hand goes down. What was done so far is what was done.
   stop():Deed|undefined{if(!work||work.over)return undefined;work.over=1e-3;palm.hold(V(),0,set.camera);return work.scene.begun?work.scene.deed():undefined},

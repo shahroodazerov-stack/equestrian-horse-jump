@@ -107,7 +107,7 @@ export function dusk(set:Stage,light:T.Object3D,o:{horse:{look:Horse,who:Temper,
   if(s.phase==='film'&&then.over&&s.care==='walk')rests()
   const to_=s.phase!=='legs'?0:s.led>=0?side_[[3,2,1,0][s.led]]:s.grab>=0?side_[s.grab]:s.side;s.side=still?to_:s.side+(to_-s.side)*min(1,dt*2.6)
   const leg_=s.phase!=='legs'?-1:s.led>=0?[3,2,1,0][s.led]:s.grab
-  if(leg_>=0){body.carried(spare.copy(cannon[leg_]).setY(.40)).applyMatrix4(root);if(s.low<.02||still)shin.copy(spare);else shin.lerp(spare,min(1,dt*2.6))}
+  if(leg_>=0){const at=body.carried(spare.copy(cannon[leg_]).setY(.40)).applyMatrix4(root);if(s.low<.02||still)shin.copy(at);else shin.lerp(at,min(1,dt*2.6))}
   s.low=still?+(leg_>=0):clip(s.low+(leg_>=0?dt/1.0:-dt/(s.phase==='legs'?2.6:1.2)))
   const seen_=s.phase==='film'?then.tick(dt,w,H,still):undefined;if(seen_)Object.assign(lens,then.lens,{roll:0});else{view(w,H,still);head.see(dt,lens,{...(now?{hand:at_}:{}),mind:s.press*.7,still})}
   const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=w/H;c.filmOffset=side(w,H,c.fov,seen_?s.care==='peace'?.22:s.care==='walk'?.34:.10:mix(.15,.03,ease(s.bent)));c.lookAt(lens.to);if(lens.roll)c.rotateZ(lens.roll);c.updateProjectionMatrix();c.updateMatrixWorld()

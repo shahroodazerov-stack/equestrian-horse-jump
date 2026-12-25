@@ -121,7 +121,8 @@ export function ribbons(b:Box,list:readonly Rosette[],fresh:number,low=false){
   // Where the newest is: on its nail, or on the ledge if nothing hangs yet.
   get newest(){const q=nails[fresh&&began<0&&fresh<all.length?fresh:0];return all.length?b.root.localToWorld(all.length===fresh&&began<0?new T.Vector3(ledge[0],ledge[1]+.05,ledge[2]):new T.Vector3(q.x,q.y,post(0)+.02)):undefined},
   // One presses, and it goes up. True for each pin that has just gone in.
-  hang(){if(began<0&&fresh)began=t},want(on:boolean){asked=on},
+  // After so many seconds, for whoever has to take a step up first.
+  hang(after=0){if(began<0&&fresh)began=t+after},want(on:boolean){asked=on},
   // A muzzle is at it, from 0 to 1.
   tried(k:number){lips=began<0?k:0},
   step(dt:number){

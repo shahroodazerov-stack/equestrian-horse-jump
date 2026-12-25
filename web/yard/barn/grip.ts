@@ -30,7 +30,7 @@ export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=f
  for(const t of ['dandy','body','pick'] as const){const g=thing(t as Thing);g.visible=false;if(t==='body')g.rotation.y=Math.PI/2+.08 // the hand goes in under the strap from the end
   root.add(g);tools.set(t,g)}
  let tool:Tool='dandy',clock=0,shapes:Shapes|undefined,what:Lies['what']|undefined
- const x=V(),y=V(),z=V(),m=new T.Matrix4(),q=new T.Quaternion(),at=V(),to=V(),out=V(),was=V(),drag=V(),shoulder=V(),body=V(),pole=V();let fresh=true
+ const x=V(),y=V(),z=V(),m=new T.Matrix4(),q=new T.Quaternion(),at=V(),to=V(),out=V(),was=V(),drag=V(),shoulder=V(),body=V(),pole=V();let fresh=true,alone=9
  const other={on:0,held:V(),goal:V(),u:1,from:V(),normal:V(0,0,1),want:V(),to:V(),side:1e9,seek:0,hoof:0}
  function take(t:Tool){
   tool=t;for(const [k,g] of tools)g.visible=k===t
@@ -46,8 +46,9 @@ export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=f
   show(on:boolean){root.visible=on;right.show(on);if(!on){felt?.lay(0);fresh=true}},
   // Laid on the coat at a point, pressed a little into it. `run` is the way the
   // fingers point, if not away from the elbow.
+  // The first touch after a while makes his skin shiver once, as for a fly.
   lay(p:T.Vector3,normal:T.Vector3,press:number,{tilt=0,hit,dt=1/60,run,around=0}:{tilt?:number,hit?:Hit,dt?:number,run?:T.Vector3,around?:number}={}){
-   const h=held[tool];clock+=dt;y.copy(normal)
+   const h=held[tool];clock+=dt;y.copy(normal);if(press>.45){if(alone>4&&hit&&!around)felt?.shiver(hit.rest);alone=0}else alone+=dt
    shoulderAt(camera,1,p,shoulder)
    // The fingers point away from the elbow, and trail a little behind the hand.
    if(fresh){was.copy(p);drag.set(0,0,0)}drag.lerp(at.subVectors(p,was).divideScalar(Math.max(dt,1e-3)).clampLength(0,1.2),Math.min(1,dt*7));was.copy(p)
@@ -67,7 +68,7 @@ export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=f
    felt?.lay(0,{at,to,out,elbow:right.elbow,side:1,press,what:what??h.what,hit});felt?.step(dt);fresh=false
   },
   // Time goes on without a hand on him: the hair stands up again.
-  rest(dt:number){felt?.lay(0);felt?.step(dt)},
+  rest(dt:number){alone+=dt;felt?.lay(0);felt?.step(dt)},
   // The left hand beside the right one, flat on him. It stays where it is and is
   // set down again farther along when the work has gone too far away. `cast` asks
   // the horse what is under a point of the picture.
@@ -82,13 +83,13 @@ export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=f
     const holds=(h:Hit)=>[[0,.105],[-.045,.06],[.045,.07]].every(([a,b])=>{o.to.copy(h.at).add(at.set(e[0],e[1],e[2]).multiplyScalar(a)).add(at.set(e[4],e[5],e[6]).multiplyScalar(b));const q=cast(o.to);return !!q&&q.region!=='face'&&q.at.distanceTo(o.to)<.07})
     if(o.seek<=0&&o.u>=1){o.seek=.14;for(const [a,b] of [[aside,low],[aside*.8,low+.13],[aside*.42,low+.24],[aside*.95,low-.14],[aside*.62,low+.05]]){
     const hit=cast(o.want.copy(near).add(at.set(-e[0],-e[1],-e[2]).multiplyScalar(a+over)).add(at.set(-e[4],-e[5],-e[6]).multiplyScalar(b)))
-    if(hit&&hit.at.distanceTo(shoulderAt(camera,-1,hit.at,shoulder))<.60&&hit.region!=='face'&&hit.region!=='poll'&&(hit.region!=='legs'||hit.rest.y>.80)&&hit.at.distanceTo(o.want)<.30&&hit.normal.dot(at.subVectors(camera.position,hit.at).normalize())>.55&&holds(hit)){wanted=hit;break}
+    if(hit&&hit.at.distanceTo(shoulderAt(camera,-1,hit.at,shoulder))<.60&&hit.region!=='face'&&hit.region!=='poll'&&hit.region!=='legs'&&hit.rest.y>.86&&hit.at.distanceTo(o.want)<.30&&hit.normal.dot(at.subVectors(camera.position,hit.at).normalize())>.55&&holds(hit)){wanted=hit;break}
     }}
    }else o.side=1e9
    const ok=!!wanted
    if(wanted&&(o.on<.02||o.u>=1&&o.held.distanceTo(wanted.at)>.23)){o.from.copy(o.on<.02?wanted.at:o.held);o.goal.copy(wanted.at);o.u=o.on<.02?1:0;o.held.copy(o.from)}
    if(o.u<1){o.u=Math.min(1,o.u+dt/.62);o.held.lerpVectors(o.from,o.goal,soft(o.u))}
-   const lies=o.on>.02||ok?cast(o.held):undefined,stays=!!lies&&lies.region!=='face'&&(!near||o.held.distanceTo(near)<.62)&&lies.normal.dot(at.subVectors(camera.position,lies.at).normalize())>.2;o.on=clip(o.on+(stays&&near?dt/.45:-dt/.35))
+   const lies=o.on>.02||ok?cast(o.held):undefined,stays=!!lies&&lies.region!=='face'&&(!near||o.held.distanceTo(near)<.56)&&lies.normal.dot(at.subVectors(camera.position,lies.at).normalize())>.2;o.on=clip(o.on+(stays&&near?dt/.45:-dt/.35))
    if(o.on<=.02||!lies){left.show(false);felt?.lay(1);o.on=lies?o.on:0;return}
    const up=Math.sin(Math.PI*clip(o.u)),away=1-soft(o.on);o.normal.lerp(lies.normal,o.on<.1?1:Math.min(1,dt*8)).normalize();y.copy(o.normal)
    shoulderAt(camera,-1,lies.at,shoulder);z.subVectors(lies.at,shoulder).addScaledVector(V(0,1,0),.20).addScaledVector(at.set(e[0],e[1],e[2]),.10);z.addScaledVector(y,-z.dot(y)).normalize();x.crossVectors(y,z)
