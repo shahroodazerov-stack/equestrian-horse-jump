@@ -66,9 +66,9 @@ export function flatOut(c:Course,day:Today,early:number,help:Assists=presets.gui
 // is before or behind the time after each fence, and all the way once the last one is
 // behind him. Behind it he lets the horse run where there is room, before it he canters on more
 // quietly, and after the last fence he sits down and brings him home on the second.
-export function clocked(c:Course,day:Today,who:'good'|'near',seed:number):Ride{
+export function clocked(c:Course,day:Today,who:'good'|'near',seed:number,spare=who==='near'?1.6:3):Ride{ // spare: seconds he keeps in hand
  const skill=skills[who],run=new Run(coreAt(day.version),c,0,packAssists(skill.help,day.version),day.fatigue,0,undefined,day),rider=aboard(c,skill,seed),mind=rider as unknown as {think(...a:unknown[]):void,seat:number,idea:{speed:number,gather:number}},think=mind.think.bind(rider);let by=0
- const gap=()=>run.s[26]-progressAt(c,run.j)*c.limit,last=c.g.length-1,spare=who==='near'?1.6:3 // seconds he keeps in hand
+ const gap=()=>run.s[26]-progressAt(c,run.j)*c.limit,last=c.g.length-1
  mind.think=(...a)=>{
   think(...a);const s=run.s,q=mind.idea,home=s[24]>=last;if(home)by=gap()
   if(s[5]<3||q.gather>.3)return

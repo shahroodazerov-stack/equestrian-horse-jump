@@ -14,7 +14,7 @@ import {everWet,conditionsOf} from '../light/conditions'
 import {announce,btn,legend,ui} from '../ui'
 import {on} from '../app/actions'
 import {onScreen} from '../app/screens'
-import {entryName,scenery,tall,titleOf,townOf} from '../app/format'
+import {entryName,roaming,scenery,tall,titleOf,townOf} from '../app/format'
 import {input} from '../app/input'
 import {arrive} from '../app/pages/brief'
 import {career} from '../app/pages/career'
@@ -25,6 +25,7 @@ import {app} from '../app/state'
 import {horseAt} from './pictures'
 import {allowed,minutes,rider,seconds} from './names'
 import {recordOf} from './records'
+import {wildFacts,wildRule} from './wild-page'
 import {dayRidden} from './today-page'
 import {chooses} from './tack'
 import {task} from './ladder-page'
@@ -59,6 +60,7 @@ function leads(c:Course):{name:string,time:number,faults?:number}|undefined{
 function facts():[string,string][]{
  const c=app.course,out:[string,string][]=[]
  if(c.mode===1)out.push([tr`Movements`,String(test(c.id).length)]);else if(c.limit)out.push([tr`Time allowed`,allowed(c).replace(/ s$/,'')])
+ if(roaming(c))return [...out,...wildFacts(c)]
  const first=leads(c);if(first)out.push([tr`Best today, ${rider(first.name)}`,line(first.faults??0,first.time,c.mode===2)])
  else if(c.circuit&&!c.entry&&!app.rehearsal&&twoRounds(c)&&!app.grandPrix)out.push([tr`Clear so far`,String(rivals().filter(q=>q.off).length)])
  const own=mine(c);if(own)out.push([tr`Your best`,own])
@@ -92,7 +94,7 @@ export function before(){
  const c=app.course,pic=scenery(c),town=townOf(c)
  // An arena that is built already stands there with the page. No still between.
  const there=standsBuilt()&&!low(),horse=entryName(c,app.horse),own=seenAt('before',pic,horse),gate=own??gateOf(pic)
- ui.innerHTML=`<div class="cover stage before${there?' alive':''}"><img class="ground" alt="" style="--hx:${gate?.5:horseAt(pic)}" src="${gate??`./venues/${pic}.webp`}"><div id="boards" aria-hidden="true"></div><header><div><h1${town.length>11?' class="long"':''} style="--len:${Math.max(...town.split(/[ -]/).map(w=>w.length))}">${town}</h1><p>${under()}</p>${lastOne()}</div><dl>${facts().map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></header>${c.entry&&app.disk.career?.state?.visit?.live?`<div class="word">${career.word()}</div>`:`<div class="word">${task()}</div>`}<footer class="bar">${foot()}</footer></div>`
+ ui.innerHTML=`<div class="cover stage before${there?' alive':''}"><img class="ground" alt="" style="--hx:${gate?.5:horseAt(pic)}" src="${gate??`./venues/${pic}.webp`}"><div id="boards" aria-hidden="true"></div><header><div><h1${town.length>11?' class="long"':''} style="--len:${Math.max(...town.split(/[ -]/).map(w=>w.length))}">${town}</h1><p>${under()}</p>${lastOne()}${roaming(c)?`<p class="rule">${wildRule(c)}</p>`:''}</div><dl>${facts().map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></header>${c.entry&&app.disk.career?.state?.visit?.live?`<div class="word">${career.word()}</div>`:`<div class="word">${task()}</div>`}<footer class="bar">${foot()}</footer></div>`
  announce(town+'. '+under())
  // The first time here the place has the picture to itself for some seconds.
  if(!low()){expect(c);ask()}
