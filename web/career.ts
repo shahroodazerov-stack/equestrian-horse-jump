@@ -429,7 +429,8 @@ export function mayRide(c:Career,s:Show,list=classes(s)):(i:number)=>boolean{
 // yours.
 export function onward(c:Career){
  const y=c.state!,v=y.visit,s=visiting(c);if(!v||!s||v.live)return
- const list=classes(s),may=mayRide(c,s,list);while(list[v.next]&&!may(v.next))skip(c)
+ // With each class that is passed over it is settled again who rides on Sunday.
+ const list=classes(s);while(list[v.next]&&!mayRide(c,s,list)(v.next))skip(c)
 }
 // The class of the visit that was ridden last. The next one is not always the one after
 // it, because classes are passed over in between.
