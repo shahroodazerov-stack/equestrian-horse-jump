@@ -281,7 +281,7 @@ const scores:Record<Name,(a:Act,t:number,who:number,asked?:Asked)=>void>={
  // The player's own hand on the neck, asked for with a button: it is there at once, and claps twice.
  pat(a,t){
   const down=span(t,0,.24,1.0,.55),n=claps.filter(c=>t>=c).length,high=n===0?.10*(1-smooth((t-.10)/(claps[0]-.10))):n===1?.075*sin(PI*(t-claps[0])/(claps[1]-claps[0]))**1.4:.05*smooth((t-claps[1]-.12)/.3)
-  a.up=.35*down;a.pelvis=.10*down;a.chest=.34*down;a.nod=-.30*down;a.raise=-.18*down
+  a.up=.35*down;a.pelvis=.30*down;a.chest=.56*down;a.turn=-.30*down;a.lean=.22*down;a.nod=-.30*down;a.raise=-.18*down
   const h=a.hands[1];h.off=span(t,0,.12,1.14,.34);h.neck=span(t,.04,.22,1.05,.36);h.on=[.05,.02+.10*high,high];h.flat=span(t,.06,.16,1.1,.3);h.shut=.4
   const f=a.face;f.smileL=f.smileR=.35*down;f.cheekL=f.cheekR=.30*down
  }
