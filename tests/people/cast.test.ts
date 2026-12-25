@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync,statSync} from 'node:fs'
 import {schooling} from '../../content/courses'
-import {stops,visit} from '../../content/circuit'
+import {coursesAt,stops,visit} from '../../content/circuit'
 import {calendar} from '../../content/season-plan'
 import {Happens,St,stateSize} from '../../content/ride-events'
 import {atTheOwnersRail,atWork} from '../../web/people/crowd-jobs'
@@ -11,7 +11,7 @@ import {bearing,natures} from '../../web/people/crowd-acting'
 import type {Guest} from '../../web/people/crowd-parties'
 import {feel,sitsUp,type Told} from '../../web/people/crowd-mood'
 import {climb,isStar,play,present} from '../../web/people/cast'
-import {ways,wayOf} from '../../web/people/cast-gate'
+import {behindFlag,ways,wayOf} from '../../web/people/cast-gate'
 import {moodsOfFace,unpackCast} from '../../web/people/cast-pack'
 import {entryOf} from '../../web/arena/entry'
 
@@ -34,6 +34,8 @@ for(let s=0;s<stops.length;s++){
  assert(s===0||wayOf[s]!==wayOf[s-1],'Two stops that follow each other look the same')
 }
 assert.equal(new Set(wayOf).size,ways.length);assert(ways.filter(w=>w.some(p=>p.job==='hanneke'&&p.rail)).length>=3&&ways.every(w=>w.some(p=>p.job==='tomek'&&!p.rail)),'Hanneke is seen at the start in three of five, Tomek is at the gate')
+// No flag of the start line stands before her in the first picture of a ride, whatever the course.
+for(const k of stops.keys())for(const q of coursesAt(k)){const c=visit(q,k,0,stops[k].sand);if(c.mode!==0&&c.mode!==3||c.land)continue;const h=atWork(c).find(g=>g.job==='hanneke');if(h&&Math.abs(h.x)>45.6)assert(!behindFlag(c,h.x,-h.z),`${stops[k].name} ${c.id}: she stands behind a flag of the start line`)}
 console.log('Hanneke stands beside the first strides at',beside,'of',stops.length,'stops');assert(beside>=stops.length*.5)
 // Whoever has not come is not there.
 const c=visit(schooling,1,0,false);present({hanneke:'cold'});assert.deepEqual(atWork(c).filter(g=>isStar(g.job)).map(g=>g.job),['hanneke']);present()
