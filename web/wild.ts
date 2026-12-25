@@ -356,6 +356,8 @@ function tread(r:Relief){
  }
 }
 // Plants around the rider in three levels of detail.
+// What does not grow in the shade of a room, and two whose smooth leaves are white mirrors where a spot of sun hits them there.
+const sunny=/^(heliconia|campo|lupin|thistle|heather|rush|dock|window|taro)$/,gloss=/^(window|taro)$/
 function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,fields:readonly Field[],low:boolean){
  const {b,c}=r,kinds:string[]=[...new Set(b.herbs.map(h=>h[0])),...(fields.length?['lavandin']:[])],rows=kinds.length-1,width=9,range=low?3:5,grid=2*range+1,amount=low?52:c.land==='shore'?78:c.land==='blossom'?90:116,capacity=grid*grid*amount
  const live=undergrowth(sc,kinds,capacity,low);if(!live)return
@@ -372,7 +374,7 @@ function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,fields:read
     // One kind leads in every drift, others mix in. The straight way to a fence stays as open as the ride.
     x=(a+q())*width;v=(e+q())*width
     const shade=wood(x,v),near_=planned?c.g.reduce((m,g)=>g.k?Math.min(m,Math.hypot(x-g.p[0],v-g.p[1])):m,99):99,lane=planned?c.g.reduce((m,g)=>{if(!g.k)return m;const a=x-g.p[0],e=v-g.p[1],k=-(a*g.d[0]+e*g.d[1]);return k>0&&k<58?Math.min(m,Math.abs(a*g.d[1]-e*g.d[0])+3*smooth(42,58,k)):m},99):99,off=planned?Math.min(r.near(x,v),lane)*smooth(9,17,near_):japan?r.near(x,v):0,wet=planned?high(x,v):0,own_=inRoom(r,x,v),fall=planned?Math.hypot(r.height(x+2,v)-r.height(x-2,v),r.height(x,v+2)-r.height(x,v-2))/4:0
-    const w=b.herbs.map(([kind,share,,at],k)=>habit(kind)?share*1.25*Math.max(habit(kind)!(x,v,shade,off,l.strand?9:wet,fall),own_*smooth(2.6,4.4,off)*(.35+.5*shade)*Number(!/^(heliconia|campo|lupin|thistle|heather|rush|dock)$/.test(kind))):share*Math.max(.04,1-1.5*Math.abs(at-shade))*(.12+2.2*smooth(.36,.74,noise(x*.075+k*31.7,v*.075+k*7.1))));let p=q()*Math.max(w.reduce((m,n)=>m+n,0),planned?.22:0);main=0
+    const w=b.herbs.map(([kind,share,,at],k)=>habit(kind)?share*1.25*Math.max(habit(kind)!(x,v,shade,off,l.strand?9:wet,fall)*(gloss.test(kind)?1-.9*own_:1),own_*smooth(2.6,4.4,off)*(.35+.5*shade)*Number(!sunny.test(kind))):share*Math.max(.04,1-1.5*Math.abs(at-shade))*(.12+2.2*smooth(.36,.74,noise(x*.075+k*31.7,v*.075+k*7.1))));let p=q()*Math.max(w.reduce((m,n)=>m+n,0),planned?.22:0);main=0
     while(main<w.length&&(p-=w[main])>0)main++
     if(main===w.length)main=planned?-1:main-1
    }
