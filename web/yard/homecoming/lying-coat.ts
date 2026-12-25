@@ -56,7 +56,7 @@ export function lyingCoat(l:Loose,rain?:T.Vector4){
        #define LAIN_LC(x_,y_,w_,h_) smoothstep(1.25,.10,length((R.xy-vec2(x_,y_))/vec2(w_,h_))+1.35*rag_lc)
        float lain_lc=max(max(LAIN_LC(.46,.98,.19,.15),.80*LAIN_LC(-.68,1.33,.19,.17)),max(.75*LAIN_LC(-.47,1.02,.12,.12),.45*LAIN_LC(.02,1.02,.30,.10)));
        float joint_lc=max(LAIN_LC(-.83,.55,.10,.12),.7*LAIN_LC(.62,.50,.08,.09));
-       float earth_lc=smoothstep(.20,1.05,max(lain_lc,joint_lc)*side_lc*(1.05+1.1*(.5-thin_lc)))*.66*white_lc*(1.-.8*hideRain);
+       float earth_lc=smoothstep(.12,.72,max(lain_lc,joint_lc)*side_lc*(1.05+1.1*(.5-thin_lc)))*.68*white_lc*(1.-.8*hideRain);
        dye=mix(dye,mix(vec3(.140,.094,.050),vec3(.098,.106,.036),clamp(joint_lc*.75+.5*cloudC,0.,1.))*(1.+.5*hanks_),earth_lc);
        foldUp+=.0012*(disc_lc-.5)*white_lc*where_lc;}}
      // On a dark coat a little of it is seen as much as a lot on a grey, and as a film with soft ends: he is not a pinto.
@@ -97,7 +97,7 @@ export function lyingCoat(l:Loose,rain?:T.Vector4){
      totalDiffuse*=1.+.34*strandNow_*sees_*woolNow;totalSpecular+=woolNow*sees_*ridge_*smoothstep(-.05,.75,strandNow_)*directionalLights[0].color*sqrt(hideDye)*.078;}
     #endif`)
  }
- m.customProgramCacheKey=()=>key.call(m)+'-lying9'+(rain?'-rain':'');m.needsUpdate=true
+ m.customProgramCacheKey=()=>key.call(m)+'-lying10'+(rain?'-rain':'');m.needsUpdate=true
  // The lamp hangs a man's height above him, and a coat that was brushed for a show gives it back.
  const gloss=m.specularIntensity
  // The lamp is nearer to his crest than to anything else on him, and a black mane was brown under it.
