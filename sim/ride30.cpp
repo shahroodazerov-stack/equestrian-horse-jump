@@ -1875,7 +1875,7 @@ void canter(const Gate*g,float runway,float align){
   const float within=g->part>=2&&w.jumped+w.strides<4?tune.eyeWithin*(.7f+.6f*w.t.scope):0;
   // A horse in balance, who is not held and trusts the hand, looks for his own stride. One who is run off his feet does not.
   // At a gallop he has longer strides to play with, and if his head is left alone he plays with them.
-  const float own=max(within,w.carried?(s.mode==2?tune.eyeGallop*ease(.38f,.68f,s.balance):(helps(1)?tune.eyeOwn:tune.eyeReins)*ease(.60f,.88f,s.balance))*(1-min(1.f,s.against))*(.5f+.5f*s.trust)*(1-.6f*w.dull):0);
+  const float own=max(within,w.carried?(s.mode==2?tune.eyeGallop*ease(.38f,.68f,s.balance):(helps(1)?tune.eyeOwn:tune.eyeReins*(1-.7f*ease(1.35f,1.6f,g->h)))*ease(.60f,.88f,s.balance))*(1-min(1.f,s.against))*(.5f+.5f*s.trust)*(1-.6f*w.dull):0);
   // The help with the distance sees well, not perfectly.
   const float aim=eyeLevel()==2?tune.eyeError*(2*chance(g-gates,1)-1):0;
   if(a.k>0&&s.left<7){

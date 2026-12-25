@@ -120,8 +120,8 @@ X(eyeLittle,    .13f,  "share", "the small help with the distance does more") \
 X(eyeFull,      .15f,  "share", "the full help with the distance does more") \
 X(eyeHigh,      .50f,  "share", "the help with the distance does less at high fences") \
 X(eyeOwn,       .03f,  "share", "a horse in balance finds more of the distance by himself") \
-X(lookTurns,    .70f,  "share", "he follows the look of the rider more by himself") \
-X(seatTurns,    .055f, "m",     "and the weight in the saddle") \
+X(lookTurns,    1.0f,  "share", "he follows the look of the rider more by himself") \
+X(seatTurns,    .075f, "m",     "and the weight in the saddle") \
 X(spotLow,      .18f,  "m",     "the best spot for a low fence is farther away from it") \
 X(ideas,        .11f,  "share", "he has ideas of his own more often: he runs on or sucks back for two strides") \
 X(eyeReins,     .10f,  "share", "a horse in balance on his rider's own reins finds more of the distance by himself") \
@@ -130,8 +130,8 @@ X(eyeSoon,      2.5f,   "1/s",   "he changes his stride for the distance sooner"
 X(legKeeps,     .10f,  "share", "with the help for turns the horse goes through them with more pace") \
 X(eyeWithin,    .05f,  "share", "the horse finds the second part of a double by himself") \
 X(poiseCarried, .24f,  "share", "he carries himself on a hind leg that steps under") \
-X(leftFree,     .035f, "m",     "a rider a little behind costs nothing") \
-X(leftFar,      .22f,  "m",     "being left behind counts later") \
+X(leftFree,     .10f, "m",     "a rider a little behind costs nothing") \
+X(leftFar,      .26f,  "m",     "being left behind counts later") \
 X(landKeeps,    .80f,  "share", "who goes with him lands on a canter that goes on as it was") \
 X(eyeError,     .38f,  "m",     "the full help misses by more") \
 X(tooDeep,      .70f,  "m",     "he puts up with a deeper spot before he adds or stops") \
