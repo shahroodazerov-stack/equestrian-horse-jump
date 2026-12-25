@@ -1,8 +1,8 @@
 // Everything a line may lean on, worked out in one place from the course, the
 // situation and the moments. A fact that is not known is left out, and then no
 // line that asks for it or speaks it can be chosen.
-import {label,len,terrain,type Course} from '../../content/courses'
-import {jumpName,narrow} from '../../content/country'
+import {label,len,terrain,type Course,type Gate} from '../../content/courses'
+import {ford,jumpName,narrow} from '../../content/country'
 import {fenceKind,walk,type Jump,type Moment} from './moments'
 import {classOf} from './ring/classes'
 import type {Situation,Weather,Went} from './situation'
@@ -82,6 +82,8 @@ export type Facts={
  halted?:boolean
  // Fences in a row that have stayed up since she asked for three.
  kept?:number
+ // The rounds before this one, and all of them with this one.
+ carry?:number,lie?:number,cushion?:number,chase?:number,total?:number
  // No foot in the water since the last pole fell.
  dryfoot?:boolean
  // Over the round of the one who rides after you: where in it, whether you are in front, whether
@@ -151,6 +153,7 @@ export function boardFacts(s:Situation,all:Way[],limit:number):Facts{
    if(b&&!b.out&&b.faults===a.faults)f.second=Math.round((b.time-a.time)*100)/100}
   f.late=went.filter(q=>!q.out&&q.time>limit).length
  }
+ if(s.timed)for(const k of ['clears','fours','outs','dry','run','prevClear'] as const)delete f[k]
  // Rails at each element. A fence only leads the list when it leads alone.
  const {falls}=s;if(!falls)return f
  const n=all.filter(w=>w.kind!=='water').map(w=>({w,n:falls[w.i]??0})).sort((a,b)=>b.n-a.n),of=(k:(w:Way)=>boolean)=>all.filter(k).reduce((q,w)=>q+(falls[w.i]??0),0)
@@ -190,6 +193,7 @@ export function pairFacts(s:Situation):Facts{
  const {show,rider,horse}=s,cls=s.class,f:Facts={venue:show.venue,city:show.city,land:show.country,indoor:show.indoor,sand:show.sand,light:show.light,sky:show.weather,level:show.level,
   cls:classOf(cls.name),event:cls.kind,part:cls.part,tall:cls.tall,metres:(cls.tall/100).toFixed(2),stage:cls.stage,rider:rider.name,last:family(rider.name),horse:horse.name,nation:rider.nation,country:rider.country,rank:rider.rank,age:rider.age,wins:rider.wins,sex:horse.sex,hage:horse.age,colour:horse.colour?.toLowerCase(),you:!!rider.you}
  if(s.learner)f.learner=true
+ if(s.sum)Object.assign(f,s.sum)
  if(s.duo){f.duo=s.duo;if(s.duo>1)f.lone=!!s.went.at(-1)?.out}
  if(rider.nation&&show.nation)f.home=rider.nation===show.nation
  if(rider.champion!==undefined)f.champion=rider.champion
@@ -247,15 +251,16 @@ const inside=(w:Way,all:Way[]):Facts=>{
 }
 export const sinceFacts=(m:Moment):Facts=>({faults:m.faults,clean:m.faults===0&&!m.stops,stops:m.stops,clock:m.clock,pace:m.pace,ahead:m.pace<0?Math.round(-m.pace):undefined,behind:m.pace>0?Math.ceil(m.pace):undefined})
 // --- Across the country ---------------------------------------------------------
+const slim=(c:Course,g:Gate)=>narrow(g)||!c.land&&g.w<4
 // The cider press, and never the The fox.
 export const named=(c:Course,i:number)=>'the '+jumpName(c,c.g[i]).replace(/^The /,'')
 export const trailFacts=(c:Course):Facts=>({...(c.fords?.length===2?{fordA:c.fords[0],fordB:c.fords[1]}:{}),lmin:Math.floor(c.limit/60),...(c.limit%60>9?{lsec:c.limit%60}:{})})
 // Who takes the longer way jumps a fence of its own, which follows the straight one in the list.
 export const overFacts=(c:Course,j:Jump):Facts=>{
  const g=c.g[j.gate],longer=!!g.alt
- return {at:label({...g,alt:0}),fence:named(c,j.gate),narrow:narrow(g),ford:!!c.fords?.includes(g.num),longer,direct:!longer&&!!c.g[j.gate+1]?.alt,table:g.k===4&&g.l>=1}
+ return {at:label({...g,alt:0}),fence:named(c,j.gate),narrow:slim(c,g),ford:ford(c,g),longer,direct:!longer&&!!c.g[j.gate+1]?.alt,table:g.k===4&&g.l>=1}
 }
 export const aheadFacts=(c:Course,w:Way,all:readonly Way[],from:readonly number[]):Facts=>{
- const g=c.g[w.i],t=all[all.indexOf(w)+1],then=t&&t.room<48?{tfence:named(c,t.i),tnarrow:narrow(c.g[t.i]),tchoice:!!c.g[t.i+1]?.alt}:{tchoice:false}
- return {...then,nfence:named(c,w.i),nnarrow:narrow(g),nford:!!c.fords?.includes(g.num),nchoice:!!c.g[w.i+1]?.alt,nditch:c.g.some(q=>q.num===g.num&&q.k===6),rise:Math.round(terrain(g.p[0],g.p[1])-terrain(from[0],from[1]))}
+ const g=c.g[w.i],t=all[all.indexOf(w)+1],then=t&&t.room<48?{tfence:named(c,t.i),tnarrow:slim(c,c.g[t.i]),tchoice:!!c.g[t.i+1]?.alt}:{tchoice:false}
+ return {...then,nfence:named(c,w.i),nnarrow:slim(c,g),nford:ford(c,g),nchoice:!!c.g[w.i+1]?.alt,nditch:c.g.some(q=>q.num===g.num&&q.k===6),rise:c.land?Math.round(terrain(g.p[0],g.p[1])-terrain(from[0],from[1])):0}
 }
