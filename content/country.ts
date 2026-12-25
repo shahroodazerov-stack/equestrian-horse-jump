@@ -112,16 +112,16 @@ const asked:Record<string,readonly Site[]>={
   round(one(pond(),on(7,either(brush(1.02,1.8)))),-1.08),one(table(1.06,1.2)),bent(log(1.02),on(7,either(brush(1.04,1.95)))),one(log(1.02)),one(log(1.0),then(2,ditch(1.7)),then(2,either(log(1.0,1.7)))),one(brush(1.08)),one(table(1.08,1.2)),one(brush(1.05),then(3,either(brush(1.02,1.7)))),one(brush(1.06)),
   round(one(log(1.0),on(6,pond()),on(7,either(log(1.0,1.8)))),-1.08),one(brush(1.06)),one(table(1.05)),one(brush(1.02))],
  // Deodoro: little room between the trees, and the next element is always there.
- jungle:[one(log(.96)),one(brush(1.06)),one(table(1.06,1.0)),one(table(1.04,1.0),then(3,either(brush(1.02,2.3)))),one(brush(1.08)),one(table(1.08,1.2)),
-  one(pond(),on(7,either(brush(1.04,2.1)))),one(brush(1.08)),bent(log(1.02),on(6,either(brush(1.04,1.85)))),one(table(1.08,1.2)),one(brush(1.06),then(2,either(brush(1.0,2.3))),then(3,either(brush(1.02,2.1)))),one(brush(1.08)),one(table(1.08,1.3)),bent(brush(1.06),on(6,either(log(1.02,2.0)))),one(log(1.04)),round(one(table(1.04,1.1),then(3,either(corner(.98,1.4,2.3,1)))),1.05),
+ jungle:[one(log(.96)),one(brush(1.06)),one(table(1.06,1.0)),one(table(1.04,1.0),then(3,either(brush(1.04,1.9)))),one(brush(1.08)),one(table(1.08,1.2)),
+  one(pond(),on(7,either(brush(1.04,1.8)))),one(brush(1.08)),bent(log(1.02),on(6,either(brush(1.04,1.85)))),one(table(1.08,1.2)),one(brush(1.06),then(2,either(brush(1.04,1.9))),then(3,either(brush(1.04,1.9)))),one(brush(1.08)),one(table(1.08,1.3)),bent(brush(1.06),on(6,either(log(1.02,1.65)))),one(log(1.04)),round(one(table(1.06,1.1),then(3,either(corner(1.02,1.4,2.1,1)))),1.05),
   one(log(1.0),on(5,pond()),on(7,either(brush(1.04,1.8)))),one(table(1.06)),one(log(1.02)),one(brush(1.04))],
  // Kalispell: the timber of a wood yard, high and wide.
  alps:[one(log(.98)),one(table(1.05,1.0)),one(brush(1.08)),built({beside:3,tail:14,back:14},either(up(.9)),after(7.6,either(log(1.0,1.8)))),one(brush(1.10)),one(table(1.10,1.3)),
-  one(log(1.02),on(6,pond()),on(7,either(brush(1.05,1.8)))),one(brush(1.10)),bent(table(1.08),on(6,either(brush(1.04,2.1)))),one(table(1.12,1.3)),round(one(log(1.05),then(2,either(log(1.02,2.1))),then(3,either(brush(1.05,1.9))))),one(brush(1.10)),bent(table(1.10,1.2),on(7,either(log(1.02,2.3)))),one(table(1.08,1.1),then(3,either(brush(1.06,1.6)))),
+  one(log(1.02),on(6,pond()),on(7,either(brush(1.05,1.8)))),one(brush(1.10)),bent(table(1.08),on(6,either(brush(1.06,1.9)))),one(table(1.12,1.3)),round(one(log(1.05),then(2,either(log(1.02,1.7))),then(3,either(brush(1.05,1.7))))),one(brush(1.10)),bent(table(1.10,1.2),on(7,either(log(1.04,1.8)))),one(table(1.08,1.1),then(3,either(brush(1.06,1.6)))),
   one(log(1.02),on(5,pond()),on(7,either(log(1.02,1.7)))),one(brush(1.10)),one(table(1.10,1.2)),one(brush(1.05))],
  // Burghley: everything there is, at full height, and no let-up lasts long.
  autumn:[one(log(1.0)),one(brush(1.10)),one(table(1.10,1.1)),one(table(1.08,1.0),then(2,either(brush(1.06,1.6)))),one(brush(1.12)),
-  one(log(1.05)),built({ramp:[20,12,1.05],wide:7},either({...over(log(.85,5,.45),1.05),ford:true},.72),on(7,either(brush(1.06,1.85)))),one(table(1.12,1.3)),bent(table(1.10,1.2),on(6,either(brush(1.06,2.15)))),one(brush(1.12)),one(log(1.05),then(2,ditch(1.8)),then(2,either(log(1.05,1.6)))),one(brush(1.12)),round(one(brush(1.05),then(2,either(brush(.98,2.2))),then(3,either(brush(1.02,1.9))))),one(table(1.12,1.3)),
+  one(log(1.05)),built({ramp:[20,12,1.05],wide:7},either({...over(log(.85,5,.45),1.05),ford:true},.72),on(7,either(brush(1.06,1.6)))),one(table(1.12,1.3)),bent(table(1.10,1.2),on(6,either(brush(1.08,1.65)))),one(brush(1.12)),one(log(1.05),then(2,ditch(1.8)),then(2,either(log(1.05,1.6)))),one(brush(1.12)),round(one(brush(1.10),then(2,either(brush(1.06,1.6))),then(3,either(brush(1.06,1.6))))),one(table(1.12,1.3)),
   one(log(1.05),on(5,pond()),on(7,either(log(1.05,1.6)))),bent(brush(1.12),on(6,either(brush(1.08,1.9)))),one(brush(1.05))]
 }
 export const plans:Record<string,readonly Site[]>=Object.fromEntries(Object.entries(asked).map(([id,sites])=>[id,paid(sites)]))
