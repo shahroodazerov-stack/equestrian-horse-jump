@@ -10,7 +10,7 @@ export const snowHint:Record<'mouse'|'touch'|'keys'|'pad',()=>string>={
 }
 export const snowWords={
  call:()=>tr`Call`,
- stays:()=>tr`Stays where he is`,
+ stays:()=>tr`Stays put`,
  trust:(now:number,by:number)=>tr`Trust ${now}, +${by.toFixed(1)}`,
  back:()=>tr`Back`,
  done:()=>tr`Done`,
