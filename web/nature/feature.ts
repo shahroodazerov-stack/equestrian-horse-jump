@@ -9,6 +9,7 @@ import {lay,living,rested} from './living-water'
 import {livingPools} from './living-shaders'
 import {runOf} from './run-of'
 import {turfHoles} from './turf-holes'
+import './brushed' // leaves, dust and splinters of a fence that he touched
 
 onVenue('living water',({scene,course,low})=>{
  rested()

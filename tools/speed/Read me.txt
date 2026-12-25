@@ -4,9 +4,9 @@ Showjumper, speed test
 2. Windows: double-click "Speed test (Windows)". If Windows says that it
    protected your PC, choose "More info" and then "Run anyway".
    Mac: right-click "Speed test (Mac and Linux)" and choose Open.
-3. A window opens and rides by itself for about ten minutes. Leave mouse and
+3. A window opens and rides by itself for about twelve minutes. Leave mouse and
    keyboard alone, close other programs, and plug in a laptop.
 4. A file called speed-report-(date).txt appears beside this one. Send it to
-   the project.
+   the project. Its first lines say in plain words what is too slow.
 
 Nothing is installed, and nothing is sent anywhere.

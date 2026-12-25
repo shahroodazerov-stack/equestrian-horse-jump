@@ -63,7 +63,7 @@ async function render({ride,site,course,o}){
   audio.impacts.listen({u:s[1]-o.behind*Math.sin(yaw),v:s[2]-o.behind*Math.cos(yaw),rightX:Math.cos(yaw),rightV:-Math.sin(yaw)})
   run.step(empty(),e=>{
    audio.impacts.event(e,c,s);reader.event(e,s)
-   if([2,9,11,17].includes(e.type))signals.push({e:{...e},s:s.slice()})
+   if([2,3,9,11,12,17].includes(e.type))signals.push({e:{...e},s:s.slice()})
   })
   reader.step(s);audio.impacts.step(c,s,run.rails)
   if(s[0]%12===0)states.push(s.slice())
@@ -84,7 +84,7 @@ async function render({ride,site,course,o}){
  // What follows the clock instead of a tick: beds ten times a second, and the bell.
  const jobs=new Map(),at=(t,f)=>{const frame=Math.ceil(t*rate/128);if(!jobs.has(frame))jobs.set(frame,[]);jobs.get(frame).push(f)}
  for(const x of states)if(x[0]>=o.from*120)at(x[0]/120-o.from,()=>audio.loop(false,x,false,c))
- for(const x of signals)if(x.e.tick>=o.from*120)at(time(x.e),()=>{if([2,9].includes(x.e.type)&&!placeOf(c).alone)note(a.currentTime,'bell'.padEnd(14));audio.signal(x.e,c,x.s);if(o.end&&x.e.type!==2)audio.farewell({clean:x.e.type===9&&!x.s[27],faults:x.s[27],out:x.e.type!==9,...o.end})})
+ for(const x of signals)if(x.e.tick>=o.from*120)at(time(x.e),()=>{if([2,9].includes(x.e.type)&&!placeOf(c).alone)note(a.currentTime,'bell'.padEnd(14));audio.leap(x.e,x.s);if(x.e.type!==3&&x.e.type!==12)audio.signal(x.e,c,x.s);if(o.end&&![2,3,12].includes(x.e.type))audio.farewell({clean:x.e.type===9&&!x.s[27],faults:x.s[27],out:x.e.type!==9,...o.end})})
  if(o.voices){
   const [{Shelf},{comment},{en},{fromSingle}]=await Promise.all(['web/show/voice/shelf','web/show/commentary','web/show/lines/en','web/show/from-single'].map(f=>import('/'+f+'.ts')))
   const shelf=new Shelf('/sound/voice/');await shelf.open()

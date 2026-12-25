@@ -16,9 +16,17 @@ export const size=(seconds:number)=>clip((seconds-.50)/.33)
 export function opens(until:number,gap:number,seconds:number,form:Form,manner:Manner){
  const w=smooth((.44-until)/.30)*smooth((until+.155)/.125)
  if(!w||gap<=.05)return {back:0,up:0,out:0,curl:0}
- const all=(.35+.65*size(seconds))*(.35+.65*manner.fling)*(1-.75*form.tired)*(1+.35*form.over)*(1-.3*form.long)
+ const all=(.35+.65*size(seconds))*(.35+.65*manner.fling)*(1-.75*form.tired)*(1+.35*form.over)*(1-.3*form.long)*(1+(form.free>0?.32:.50)*form.free)
  // Never back into the rail he has just cleared: it moves away faster than the hoof goes back. Behind
  // a wide oxer that is only when the forehand is already coming down, and he kicks out over his own landing.
  const much=w*all*smooth((gap-.05)/(.65*all))
  return {back:.34*much,up:.07*much,out:.085*much,curl:.12*much}
+}
+// No horse folds both forelegs alike. The one he will land on last is carried a little farther out and its
+// hoof is tucked less, the other comes closer to the elbow. Forward and in the curl only, never in the
+// height, because that is what the rail judges. flight is his share of the way through the air, side 1 for the leading leg.
+// habit is a number from 0 to 1 that belongs to the horse: how careless he is with it.
+export function uneven(flight:number,side:number,habit:number){
+ const w=smooth((flight-.10)/.20)*smooth((.74-flight)/.22)*(.6+.8*habit)
+ return {ahead:w*(side>0?.050:-.018),curl:w*(side>0?-.20:.10)}
 }

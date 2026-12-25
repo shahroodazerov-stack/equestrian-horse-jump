@@ -10,7 +10,7 @@ const cell=1.6,wide=170,high=20
 // solid is entered once in a coarse grid. Rays start well clear of the seats.
 // In the rain the highest thing above every spot is kept too, cell by cell.
 export function openness(sc:T.Object3D,people:Guest[],rain=false){
- const grid=new Uint8Array(wide*wide*high),a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),e=new T.Vector3(),f=new T.Vector3(),half=wide/2
+ const grid=new Uint8Array(wide*wide*high),a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),e=new T.Vector3(),f=new T.Vector3(),across=new T.Vector3(),half=wide/2
  let solid=0;const top=rain?new Float32Array(wide*wide):undefined
  sc.updateMatrixWorld(true)
  sc.traverse(o=>{
@@ -19,11 +19,17 @@ export function openness(sc:T.Object3D,people:Guest[],rain=false){
   if(!p||(g as T.InstancedBufferGeometry).isInstancedBufferGeometry||Array.isArray(m)||m.transparent||m instanceof T.ShaderMaterial||p.count>900000)return
   if(!g.boundingBox)g.computeBoundingBox()
   const box=g.boundingBox!.clone().applyMatrix4(o.matrixWorld);if(box.max.y<4||box.max.x-box.min.x>400||box.min.x>half*cell||box.max.x<-half*cell)return
-  const idx=g.index,n=idx?idx.count:p.count
+  const idx=g.index,n=idx?idx.count:p.count,w=o.matrixWorld.elements,at=new Float64Array(3*p.count)
+  // Every corner once, and no objects: a hall has a million of these triangles.
+  for(let i=0;i<p.count;i++){
+   const x=p.getX(i),y=p.getY(i),z=p.getZ(i),d=1/(w[3]*x+w[7]*y+w[11]*z+w[15])
+   at[3*i]=(w[0]*x+w[4]*y+w[8]*z+w[12])*d;at[3*i+1]=(w[1]*x+w[5]*y+w[9]*z+w[13])*d;at[3*i+2]=(w[2]*x+w[6]*y+w[10]*z+w[14])*d
+  }
   for(let i=0;i<n;i+=3){
-   const at=(v:T.Vector3,k:number)=>v.fromBufferAttribute(p,idx?idx.getX(k):k).applyMatrix4(o.matrixWorld)
-   at(a,i);at(b,i+1);at(c,i+2);if(max(a.y,b.y,c.y)<4)continue
-   e.subVectors(b,a);f.subVectors(c,a);const area=e.clone().cross(f).length()/2;if(area<.35)continue
+   const A=3*(idx?idx.getX(i):i),B=3*(idx?idx.getX(i+1):i+1),C=3*(idx?idx.getX(i+2):i+2)
+   if(!(at[A+1]>=4||at[B+1]>=4||at[C+1]>=4))continue
+   a.set(at[A],at[A+1],at[A+2]);b.set(at[B],at[B+1],at[B+2]);c.set(at[C],at[C+1],at[C+2])
+   e.subVectors(b,a);f.subVectors(c,a);const area=across.crossVectors(e,f).length()/2;if(area<.35)continue
    if(top){
     const X0=max(0,floor(min(a.x,b.x,c.x)/cell+half)),X1=min(wide-1,floor(max(a.x,b.x,c.x)/cell+half)),Z0=max(0,floor(min(a.z,b.z,c.z)/cell+half)),Z1=min(wide-1,floor(max(a.z,b.z,c.z)/cell+half)),det=e.x*f.z-e.z*f.x
     if(Math.abs(det)>.05*area)for(let i=X0;i<=X1;i++)for(let k=Z0;k<=Z1;k++){const x=(i+.5-half)*cell-a.x,z=(k+.5-half)*cell-a.z,s=(x*f.z-z*f.x)/det,t=(e.x*z-e.z*x)/det;if(s>-.02&&t>-.02&&s+t<1.02){const y=a.y+e.y*s+f.y*t,n=i+wide*k;if(y>top[n])top[n]=y}}
@@ -39,19 +45,25 @@ export function openness(sc:T.Object3D,people:Guest[],rain=false){
  // Twelve directions at three heights, weighted like light on a shoulder.
  const rays:number[][]=[];for(const [el,w] of [[.62,.9],[1.0,1.1],[1.42,.55]])for(let i=0;i<12;i++){const q=(i+.5*(el>.9?1:0))*PI/6;rays.push([cos(q)*cos(el),sin(el),sin(q)*cos(el),w])}
  const total=rays.reduce((s,r)=>s+r[3],0),known=new Map<number,number>()
+ const reach:number[]=[];for(let t=3.4;t<34;t+=cell*.8)reach.push(t)
+ const steps=reach.length,way=new Float64Array(rays.length*steps*3)
+ rays.forEach(([x,y,z],r)=>reach.forEach((t,i)=>{const k=3*(r*steps+i);way[k]=x*t;way[k+1]=y*t;way[k+2]=z*t}))
+ // Every ray climbs, so above the highest thing that stands there is only sky.
+ let tall=high;while(tall&&!grid.subarray(wide*wide*(tall-1),wide*wide*tall).includes(1))tall--
  for(const p of people){
   // Neighbours share an answer, blended later by their own small differences.
   const key=floor(p.x/1.1)+400+1000*(floor(p.z/1.1)+400)+1e6*floor(p.y/.7);let open=known.get(key)
   if(open===undefined){
+   const px=p.x,py=p.y+1.2,pz=p.z
    let seen=0
-   for(const [x,y,z,w] of rays){
+   for(let r=0;r<rays.length;r++){
     let hit=false
-    for(let t=3.4;t<34;t+=cell*.8){
-     const i=floor((p.x+x*t)/cell+half),j=floor((p.y+1.2+y*t)/cell),k=floor((p.z+z*t)/cell+half)
-     if(i<0||k<0||i>=wide||k>=wide||j>=high)break
+    for(let n=3*r*steps,end=n+3*steps;n<end;n+=3){
+     const i=floor((px+way[n])/cell+half),j=floor((py+way[n+1])/cell),k=floor((pz+way[n+2])/cell+half)
+     if(i<0||k<0||i>=wide||k>=wide||j>=tall)break
      if(grid[i+wide*(k+wide*j)]){hit=true;break}
     }
-    if(!hit)seen+=w
+    if(!hit)seen+=rays[r][3]
    }
    open=seen/total;known.set(key,open)
   }
