@@ -7,13 +7,14 @@
 // Beside OUT.mp3 it writes OUT.txt, one line per sound with time, take, level,
 // place and bus, between the moments of the ride, and OUT.wav with --wav.
 // More to set: "wetness" 0 to 1, "packs":false for the computed sounds alone,
-// "solo":"ground" for one bus, "bare":true without the open air, "rain" 0 to 1, "from" and "to" in seconds for a part of the ride,
+// "solo":"ground" for one bus or "voice" for the commentators, "bare":true without the open air, "rain" 0 to 1, "from" and "to" in seconds for a part of the ride,
 // "end":{"lead":true,"home":true} for what the game adds to the applause,
 // "open":true for a landscape without its woods, lanes and walls.
 // "voices":true lets the commentators speak, as far as public/sound/voice has them.
+// "build":3 for the feet and the breath of another horse, 0 to 5, see web/sound/tread.ts.
 // "home":7 for a lesson at home, the last one here.
 // "hand":"good", "idle" or "rush" for a ride of today's riding, "saddle":true for the
-// mix from the saddle, "behind" for the listener in metres, "round":8 for the ninth of the class
+// mix from the saddle, "stand":true for that of somebody who watches, "behind" for the listener in metres, "round":8 for the ninth of the class
 // whatever happens in it, "trace":"xc" for a ride in tests/traces, "file":"a.json"
 // for any stored ride.
 // A server on port 5181 is used if one runs. To render several at once, start it
@@ -79,15 +80,15 @@ async function render({ride,site,course,o}){
  if(!o.packs)audio.packs.load=()=>Promise.resolve()
  await audio.build(a)
  if(o.bare){audio.amb.disconnect();audio.nature.ride=()=>{}}
- audio.set(o.solo?{...defaults,...Object.fromEntries(['horse','ground','space','bell','cue'].map(k=>[k+'Mix',k===o.solo?1:0]))}:defaults)
+ audio.set(o.solo?{...defaults,...Object.fromEntries(['horse','ground','space','bell','cue'].map(k=>[k+'Mix',k===o.solo?1:0])),voiceMix:o.solo==='voice'?defaults.voiceMix:0}:defaults)
  if(c.land&&!o.open)audio.places=(await import('/web/nature/rooms.ts')).roomsOf
- audio.enter(c);if(o.saddle)audio.saddle(true)
+ audio.enter(c);if(o.build!==undefined){const {treadOf}=await import('/web/sound/tread.ts'),{lungsOf}=await import('/web/sound/lungs.ts');audio.tread=()=>treadOf(o.build,'');audio.whose=()=>lungsOf(o.build,'')}audio.from(o.saddle?'saddle':o.stand?'stand':'mounted')
  const hits=kept(audio.impacts.hits),answers=kept(audio.impacts.answers.list)
  audio.takes.start(signals.find(x=>x.e.type===2)?.e.tick??0)
  audio.schedule(hits,()=>hits.map(time))
  audio.respond(answers,()=>answers.map(time))
  // What follows the clock instead of a tick: beds ten times a second, and the bell.
- const jobs=new Map(),at=(t,f)=>{const frame=Math.ceil(t*rate/128);if(!jobs.has(frame))jobs.set(frame,[]);jobs.get(frame).push(f)}
+ const jobs=new Map(),at=(t,f)=>{if(t>=seconds-.1)return;const frame=Math.ceil(t*rate/128);if(!jobs.has(frame))jobs.set(frame,[]);jobs.get(frame).push(f)}
  for(const x of states)if(x[0]>=o.from*120)at(x[0]/120-o.from,()=>audio.loop(false,x,false,c))
  for(const x of signals)if(x.e.tick>=o.from*120)at(time(x.e),()=>{if([2,9].includes(x.e.type)&&!placeOf(c).alone)note(a.currentTime,'bell'.padEnd(14));audio.leap(x.e,x.s);if(x.e.type!==3&&x.e.type!==12)audio.signal(x.e,c,x.s);if(o.end&&![2,3,12].includes(x.e.type))audio.farewell({clean:x.e.type===9&&!x.s[27],faults:x.s[27],out:x.e.type!==9,...o.end})})
  if(o.voices){

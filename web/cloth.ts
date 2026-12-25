@@ -3,11 +3,15 @@
 import * as T from 'three'
 const names=['leather','hide','wool','knit','twill','plush','linen'] as const
 export type Weave=typeof names[number]
-const maps=new Map<Weave,T.Texture>(),SIDE=512
+// Behind the weaves lie the folds of the coats, five layers for each, see web/costume/falls.ts.
+const coats=['coat-men','coat-women'] as const,FALLS=5
+export const COATS=names.length
+const maps=new Map<Weave,T.Texture>(),SIDE=512,LAYERS=names.length+FALLS*coats.length
 let pending:Promise<void>|undefined
 // The same weaves as the layers of one texture. A card has sixteen places for textures in one
 // draw, and at night the lamps take most of them: the rider's clothes ask for one, not for six.
-const bolt=new T.DataArrayTexture(new Uint8Array(SIDE*SIDE*4*names.length).fill(128),SIDE,SIDE,names.length)
+const bolt=new T.DataArrayTexture(new Uint8Array(SIDE*SIDE*4*LAYERS).fill(128),SIDE,SIDE,LAYERS)
+for(let i=COATS*SIDE*SIDE*4+3;i<bolt.image.data!.length;i+=4)(bolt.image.data as Uint8Array)[i]=255
 bolt.wrapS=bolt.wrapT=T.RepeatWrapping;bolt.minFilter=T.LinearMipmapLinearFilter;bolt.magFilter=T.LinearFilter;bolt.generateMipmaps=true;bolt.anisotropy=8;bolt.needsUpdate=true
 export const weaves={value:bolt}
 export const layer=(name:Weave)=>names.indexOf(name)
@@ -18,13 +22,18 @@ export function loadCloth(){
  const c=document.createElement('canvas');c.width=c.height=SIDE
  const x=c.getContext('2d',{willReadFrequently:true})!
  x.setTransform(1,0,0,-1,0,SIDE) // The first row of a layer is the lowest, as in the single pictures.
- return pending??=Promise.all(names.map(async (name,k)=>{
+ const took=(img:HTMLImageElement,left:number,top:number,w:number,h:number)=>{x.drawImage(img,left,top,w,h,0,0,SIDE,SIDE);return x.getImageData(0,0,SIDE,SIDE).data},bytes=bolt.image.data as Uint8Array,AREA=SIDE*SIDE*4
+ const folds=coats.map(async (name,i)=>{try{const img=new Image();img.src='./cloth/'+name+'.webp';await img.decode();
+  // On the left slope and height, on the right how open a place is to the sky. That one goes into the fourth channel.
+  for(let k=0;k<FALLS;k++){const to=(COATS+i*FALLS+k)*AREA;bytes.set(took(img,0,k*SIDE,SIDE,SIDE),to);const open=took(img,SIDE,k*SIDE,SIDE,SIDE);for(let j=0;j<AREA;j+=4)bytes[to+j+3]=open[j]}
+ }catch{/* The coat stays smooth. */}})
+ return pending??=Promise.all([...folds,...names.map(async (name,k)=>{
   try{
    const img=new Image();img.src='./cloth/'+name+'.webp';await img.decode()
    const t=new T.Texture(img);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;t.needsUpdate=true;maps.set(name,t)
-   x.drawImage(img,0,0,SIDE,SIDE);(bolt.image.data as Uint8Array).set(x.getImageData(0,0,SIDE,SIDE).data,k*SIDE*SIDE*4)
+   bytes.set(took(img,0,0,img.width,img.height),k*AREA)
   }catch{/* A flat neutral tile is used instead. */}
- })).then(()=>{bolt.needsUpdate=true})
+ })]).then(()=>{bolt.needsUpdate=true})
 }
 let flat:T.DataTexture|undefined
 export function weave(name:Weave):T.Texture{

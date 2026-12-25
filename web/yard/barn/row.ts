@@ -6,8 +6,9 @@ import {V,clip,mix} from '../../mesh'
 import type {Horse} from '../../../content/wardrobe'
 import type {Manner} from '../hands'
 import type {Build} from '../../horse/build'
-import {chance,ease,type Loose} from '../loose'
+import {chance,ease,type Loose,type Wish} from '../loose'
 import type {Box} from './door'
+import {atDoor,shownOf,type Habits,type Shown} from '../habits'
 import type {Stage} from './stage'
 import {settle} from './settle'
 import {indoors,thing} from './things'
@@ -15,8 +16,10 @@ import {indoors,thing} from './things'
 // The middle of each door in the frame of your own box, and which way it opens.
 const faces=-.927,doors=[[4.85,-2.0],[7.31,1.28]] as const
 const wide=[1.2,1.95]                                         // wider pictures than this show the first, and the second
-export type Neighbour={look:Horse,body?:Readonly<Build>,mood:{manner:Manner,seed:number,lively:number}}
+export type Neighbour={look:Horse,body?:Readonly<Build>,mood:{manner:Manner,seed:number,lively:number},habit?:Partial<Habits>}
 type Seat={who:Neighbour,horse:Loose,calm:ReturnType<typeof settle>,t:number,up:number,until:number,out:boolean,wait:number,plane:{value:T.Vector4},beside:{value:T.Vector4},n:number,call?:number}
+// So much of it as his head is out. Numb is not among them, that is how seldom he comes.
+const over=(s:Shown,k:number):Shown=>({stirs:s.stirs*k,waits:s.waits*k,starts:s.starts*k,deaf:0,heavy:s.heavy*k,light:s.light*k,falls:.5*s.falls*k})
 export type Row=ReturnType<typeof row>
 export function row(set:Stage){
  const root=new T.Group(),shell=new T.MeshBasicMaterial({color:new T.Color(.0095,.0070,.0050),side:T.BackSide}),inside=new T.BoxGeometry(3.96,2.42,2.1).translate(0,1.23,-1.12)
@@ -42,12 +45,16 @@ export function row(set:Stage){
   const {mood}=s.who,shy=mood.manner.door==='turns'||mood.manner.door==='waits';s.t+=dt;s.until-=dt
   if(s.until<0){
    s.out=!s.out;s.n++;const r=chance(mood.seed+s.n,9.1)
-   s.until=s.out?mix(3.2,7.5,r)*(shy?.6:1):mix(9,24,r)*mix(1.2,.7,mood.lively)
+   s.until=s.out?mix(3.2,7.5,r)*(shy?.6:1):mix(9,24,r)*mix(1.2,.7,mood.lively)*(1+1.2*(shownOf(s.who.habit)?.deaf??0))
   }
+  // He has his habits over there too. A numb one does not come so soon and does not stay, and what the others do at the door they do when
+  // the head is out: half-way it would go through the boards.
+  const own=shownOf(s.who.habit)
   s.up=clip(s.up+(s.out?dt/mix(1.7,1.0,mood.lively):-dt/2.2));const u=ease(s.up),place=at(k,.04,0,-mix(1.62,shy?1.18:.96,u))
   hay.copy(at(k,.22,.42,-.42));look.copy(hay).lerp(you,u);// Up inside first, and only then out over the door. Never through it.
   const out=ease((u-.42)/.58);nose.copy(at(k,mix(.22,-.10,out)+.03*u*Math.sin(s.t*.6),mix(.42,1.56,ease(u/.62))-.05*out+.03*u*Math.sin(s.t*.8),mix(-.42,.90,out)))
-  s.horse.pose(s.t,s.calm(dt,{place,heading:faces-Math.PI/2+home!.root.rotation.y,look,heed:.62*u,level:mix(-.85,mix(-.02,.25,mood.lively),u),reach:nose,near:shy?.96*(1-u):mix(.96,.84,u),hark:u>.3?[you,you]:[u>.05?you:undefined,undefined],...(cry?{open:.42*cry,flare:cry,bend:[.10*cry,0,0,.24*cry+.045*cry*Math.sin(s.t*31)]}:{}),chew:cry?0:u<.3?.9:s.t%9<3?.55:0}))
+  const w:Wish={place,heading:faces-Math.PI/2+home!.root.rotation.y,look,heed:.62*u,level:mix(-.85,mix(-.02,.25,mood.lively),u),reach:nose,near:shy?.96*(1-u):mix(.96,.84,u),hark:u>.3?[you,you]:[u>.05?you:undefined,undefined],...(cry?{open:.42*cry,flare:cry,bend:[.10*cry,0,0,.24*cry+.045*cry*Math.sin(s.t*31)]}:{}),chew:cry?0:u<.3?.9:s.t%9<3?.55:0}
+  const there=cry?0:ease((u-.90)/.10);s.horse.pose(s.t,s.calm(dt,own&&there>0?atDoor(w,over(own,there),{t:s.t,seed:mood.seed,you}):w))
  }
  return {
   root,

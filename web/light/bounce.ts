@@ -20,6 +20,7 @@ import {turf} from '../daylit'
 import {turfAt} from '../nature/show-turf'
 import {equirect} from '../photo-sky'
 import {onVenue} from '../venue/parts'
+import {offTheHair} from './coat'
 import {most,pairIn,shade} from './contact'
 import {openAt} from './nooks'
 
@@ -36,7 +37,7 @@ export const place={
  around:{value:Array.from({length:9},()=>new T.Vector3())}, // light from the sides and above, as nine harmonics
  // Under a closed sky the light comes from everywhere above. What the hairs of a coat hand on at a
  // flat angle was then as bright as the brown itself, and from the saddle the neck of a bay had a
- // pale film. 1 under such a sky: the sheen goes through the brown and stays along the crest.
+ // pale film. 1 under such a sky: what comes off the hair goes through the brown first (coat.ts).
  evenSky:{value:0},
  // Two lights stand for all the lamps of a hall, and each draws one small glint. On a face the
  // others make one broad soft shine over brow, cheekbone and nose, and dark skin lives from it.
@@ -119,7 +120,7 @@ export function past(p:readonly number[],d:readonly number[],a:readonly number[]
 const done=new WeakSet<T.Material>()
 export function litByPlace(m:T.Material,env:T.Texture,cloudy:boolean){
  if(done.has(m)||!(m instanceof T.MeshStandardMaterial||m instanceof T.MeshLambertMaterial))return
- done.add(m)
+ done.add(m);offTheHair(m)
  const standard=m instanceof T.MeshStandardMaterial
  if(standard){m.envMap=env}
  const compile=m.onBeforeCompile,key=m.customProgramCacheKey,id=key.call(m)
@@ -127,15 +128,16 @@ export function litByPlace(m:T.Material,env:T.Texture,cloudy:boolean){
  if(id.includes('-place'))return
  // The people who hand over the prize (web/people/cast-body.ts) stand beside him in the ring.
  const guest=/^cast-body/.test(id)
+ // Light goes from hair to hair and from fold to fold before it is gone.
+ const more=/^hide-|^hair-/.test(id)?'1.5':'1.2'
  m.customProgramCacheKey=()=>id+'-place'+(cloudy?'-clouds':'')
  m.onBeforeCompile=(shader,r)=>{
   compile.call(m,shader,r);Object.assign(shader.uniforms,place,{skyAround:place.around,bodyAt_:underAt,rimA:shade.bodyA,rimB:shade.bodyB})
   const mirror=T.ShaderChunk.envmap_physical_pars_fragment.replaceAll('envMapRotation * reflectVec','envMapRotation * roomRay(cameraPosition-vViewPosition*mat3(viewMatrix),reflectVec)')
-  shader.fragmentShader=(guest?'#define PLACED_\n':'')+pars+shader.fragmentShader
+  shader.fragmentShader=(guest?'#define PLACED_\n':'')+`#define PLACE_ ${more}\n`+pars+shader.fragmentShader
    // The older light of a hall by the place, web/riding-light.ts, says the same less exactly.
    .replace(/reflectedLight\.indirectDiffuse\*=[^;]*fetchX[^;]*;/,'')
    .replace('#include <envmap_physical_pars_fragment>',mirror)
-   .replace('*max(0.,sheen_);','*max(0.,sheen_)*mix(vec3(1.),(.13+.25*upward*upward)*pow(hideDye/max(.004,max(hideDye.r,max(hideDye.g,hideDye.b))),vec3(.8)),evenSky*(1.-hideWhite)*(1.-.6*hideInk));')
    .replace('#include <lights_fragment_maps>',`#include <lights_fragment_maps>
     {
      vec3 p_=cameraPosition-vViewPosition*mat3(viewMatrix),n_=inverseTransformDirection(geometryNormal,viewMatrix);
@@ -144,9 +146,8 @@ export function litByPlace(m:T.Material,env:T.Texture,cloudy:boolean){
      ${cloudy?'#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1\n cloud_=cloudShade(directionalLights[ 1 ].color,p_);\n #endif':''}
      // Straight down he looks at what lies under him, sideways at what lies further out.
      // His legs stand between the belly and the grass, and take a third of it.
-     irradiance=max(vec3(0.),shGetIrradianceAt(n_,skyAround))+PI*(.5-.5*n_.y)*mix(1.,.55,smoothstep(-.2,-.9,n_.y))*groundSeen(p_.xz+n_.xz*high_*1.1,wide_*(1.+.8*length(n_.xz)),cloud_);
-     // Light goes from hair to hair and from fold to fold before it is gone.
-     irradiance*=${/^hide-|^hair-/.test(id)?'1.5':'1.2'};
+     irradiance=max(vec3(0.),shGetIrradianceAt(n_,skyAround))+PI*(.5-.5*n_.y)*mix(1.,.67,smoothstep(-.2,-.9,n_.y))*groundSeen(p_.xz+n_.xz*high_*1.1,wide_*(1.+.8*length(n_.xz)),cloud_);
+     irradiance*=PLACE_;
      ${guest?'float beside_=besidePair(p_,n_);irradiance*=beside_;radiance*=beside_;':''}
      #if defined( RE_IndirectSpecular )
       iblIrradiance=vec3(0.);
