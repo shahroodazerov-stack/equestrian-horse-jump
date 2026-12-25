@@ -30,7 +30,7 @@ export function fence(s:Spot){
  if(s.kind==='water')return 'the water'
  return s.part?s.n+' ABC'[s.part]:'the '+({upright:'upright',oxer:'oxer',timber:'timber',brush:'brush',bank:'bank',ford:'water'} as Record<string,string>)[s.kind]+' at '+s.n
 }
-const ordinal=(n:number):string=>n<13?['','first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth','eleventh','twelfth'][n]:n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]??'th')
+export const ordinal=(n:number):string=>n<13?['','first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth','eleventh','twelfth'][n]:n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]??'th')
 // The number on a fence, a score and strides are read, not spelled out.
 const board=['n','a','b','prev','more','rank']
 const he=[['she','her','her','mare'],['he','him','his','gelding'],['he','him','his','stallion']]

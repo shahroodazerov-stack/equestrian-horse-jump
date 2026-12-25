@@ -43,7 +43,7 @@ export const lines:Record<string,Line[]>={
  Display:[
   {key:'hud',name:tr`Graphics while riding`,note:tr`Minimal: faults, time, number at the fence.`,items:[tr`Full`,tr`Minimal`,tr`Off`]},
   {key:'showStrap',name:tr`Rider, faults and time`,note:tr`Lower left.`},
-  {key:'showNext',name:tr`Next two fences`,note:tr`Upper right. Off in Expert.`},
+  {key:'showNext',name:tr`Next fence`,note:tr`Its kind and height beside the number, for three seconds. Off in Expert.`},
   {key:'showGap',name:tr`Gap to the leader`,note:tr`Ahead or behind, at three or four fences.`},
   {key:'showNumber',name:tr`Number at the fence`,note:''},
   {key:'showMap',name:tr`Course in the corner`,note:tr`Lower right.`,items:[tr`Off`,tr`On`]},
@@ -52,7 +52,8 @@ export const lines:Record<string,Line[]>={
   {key:'hudSize',name:tr`Size while riding`,note:'',range:[.8,1.5,.05],show:percent},
   {key:'text',name:tr`Text size in menus`,note:'',range:[.95,1.35,.05],show:percent},
   {key:'contrast',name:tr`High contrast`,note:''},
-  {key:'commentary',name:tr`Commentary`,note:tr`With captions.`},
+  {key:'commentary',name:tr`Commentary`,note:tr`Two voices from the box.`},
+  {key:'written',name:tr`Commentary in writing`,note:tr`Without sound it is always written.`},
   {key:'captions',name:tr`Captions for sounds`,note:tr`Bell, rail, refusal, applause, strides.`},
   {key:'reduced',name:tr`Reduced motion`,note:tr`Steady camera, sharp background, no opening shots.`}]
 }

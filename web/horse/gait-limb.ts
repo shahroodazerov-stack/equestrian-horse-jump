@@ -22,8 +22,11 @@ export const folding=(x:number)=>1-.72*smooth((x-.72)/.42)
 // stance: while the fetlock is down (fetlock.ts) the leg is long enough for it. From there on the curl of the core takes over.
 // At a gallop he begins sooner, or it would be a snap, and so does a leg that is too short for
 // where its hoof stands (short in fetlock.ts).
-export const rollOver=(fore:boolean,x:number,high:number,flex:number,speed=0,short=0)=>{
+export const rollOver=(fore:boolean,x:number,high:number,flex:number,speed=0,short=0,picks=false)=>{
  const fast=Math.max(smooth((speed-6.3)/3),short)
+ // The fast foreleg of a canter. Off the ground the core curls the hoof in the course of six ticks, and what it had rolled over its toe was gone after two: between
+ // them it tipped back by fifteen degrees, the fetlock went backwards and was then whipped forward by 12 cm in a tick, and the knee with it. Now one goes over into the other.
+ if(fore&&picks)return .88*smooth((.39+.07*fast-x+.5*Math.min(.2,high))/(.47+.04*fast))*(1-smooth(flex/1.05))
  return .88*smooth(((fore?.39+.07*fast:-1.13+.11*fast)-x)/((fore?.47:.45)+(fore?.04:.09)*fast))*(1-smooth((high-.01)/.15))*(1-smooth(flex/1.1))
 }
 // The second forefoot of a landing comes down 25 cm farther on than the first, and from version

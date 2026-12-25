@@ -30,6 +30,9 @@ export const valentin:Texts={
   {lines:['{Horse} does not jump water. You knew that. I have told the others as well.']},
   {lines:['We have built a water jump at home for {horse}, because of what you told me.']},
   {lines:['{Horse} still stops at water. I paid less for that, so I can’t complain.']}],
+ ridden:[
+  {lines:['{Horse} is very easy to ride, and I only paid you for the jump.']},
+  {lines:['{Horse} came with your hands, and my riders hate it.']}],
  looked:[
   {lines:['I have bought {horse}. You looked at {him} too, I heard. You were too slow.']},
   {lines:['{Horse} is in my stable now. What was it that you did not like about {him}?']}],

@@ -58,6 +58,8 @@ m=make();for(let k=0;k<3;k++){show(m,'{up} Canter.',2);show(m,'',9)}assert.equal
 // One after the other, and what is about this stride at once.
 m=make();show(m,'Look at the middle of the fence.',.5);show(m,'Through the flags.',.5);assert.equal(heard.length,1);show(m,'Through the flags.',1);assert.equal(heard.length,2)
 m=make();show(m,'Look at the middle of the fence.',.5);show(m,'And let go.',.1);assert.equal(heard.length,2)
+// With half a second to go she ends her sentence first.
+m=make();show(m,'Look at the middle of the fence.',1);show(m,'And let go.',.3);assert.equal(heard.length,1);show(m,'And let go.',.4);assert.equal(heard.length,2)
 // A sentence that has left the page while she was still speaking is not said late.
 m=make();show(m,'Look at the middle of the fence.',.4);show(m,'Hands still.',.3);show(m,'',2);assert.equal(heard.length,1)
 // She stands in the ring, and he rides round her while she speaks.

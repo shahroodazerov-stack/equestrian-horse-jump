@@ -2,6 +2,9 @@
 // in slow motion, a few seconds after the finish. Everybody sees it at that moment, so these
 // are in the present tense and point at something. `look` is what the fence is shown for,
 // and they have five seconds. A line that knows why goes before one that only says which leg.
+// `short` and `quick` are for the picture with both horses after a jump-off (web/show/both): one
+// of them took a shorter way there, or was quicker on the same one. What is said over it has to be true
+// of either, so there is no name in it and nobody is "he".
 import {caller,expert,type Line} from '../../commentary'
 const rail={look:'rail'} as const,none=(f:{why?:string})=>f.why===undefined
 export const again:Line[]=[
@@ -61,13 +64,13 @@ export const again:Line[]=[
   b1:['{Strides} here, and it walks {walked}. Easy for {him}, with that canter.',{look:'bold',out:[1,2]},'strides'],
   b2:['See how far off {he} takes that. There’s a lot of horse there.',{look:'bold',call:'long'}],
   b3:['{She} never touch{es} {him} the whole way down there.',{look:'bold',out:[1,2]}],
-  b4:['This is where the time comes from. No check anywhere.',{look:'bold',stage:'jumpoff'}],
+  b4:['This is where the time comes from. No check anywhere.',{look:['bold','quick'],stage:'jumpoff'}],
   b5:['One less there than everybody walked, and {he} does it easily.',{look:'bold',out:1,balanced:true}],
   b6:['{She} see{s} that from miles away and just keep{s} coming.',{look:'bold'}],
   b7:['{He} stands off a long way there, and it’s still a good jump.',{look:'bold',call:'long'}],
   c1:['Look how short {she} turn{s} there.',{look:'turn'}],
   c2:['That’s a good turn. {She\'s} looking at the fence the whole way round.',{look:'turn'}],
-  c3:['That’s the turn, right there, and that’s where the time comes from.',{look:'turn',stage:'jumpoff'}],
+  c3:['That’s the turn, right there, and that’s where the time comes from.',{look:['turn','short'],stage:'jumpoff'}],
   c4:['{He} stays up in front all the way round that, and that’s why {he} can jump it.',{look:'turn',balanced:true}],
   c5:['You need a good horse to turn that short and still go up.',{look:'turn',radius:[0,10]}],
   l1:['Look at the room over that.',{look:['last','turn','bold'],daylight:true}],

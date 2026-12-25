@@ -41,5 +41,8 @@ export const career=careerPages({
   if(help)notify(spoken(tr`{jump} Squeeze once in each stride. ${entryName(app.course,app.horse)} keeps to the line.`),6)
  }
 })
-onScreen('career',{open:career.open,frame:doorFrame})
-onScreen('found',{frame:doorFrame})
+// The pages of a career have the music of the other menus, also for somebody who comes home
+// from a show. What still rings from a prize-giving rings to its end first.
+const frame=(now:number,dt:number)=>{const on=app.audio.songs?.playing;if(!on||on==='menu'||on==='arrival')app.audio.loop(true,undefined);doorFrame(now,dt)}
+onScreen('career',{open:career.open,frame})
+onScreen('found',{frame})

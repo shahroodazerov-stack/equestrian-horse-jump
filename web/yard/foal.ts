@@ -3,10 +3,10 @@
 // what they are, and by luck.
 import {dreads as feared,loves as loved} from '../../content/yard/things'
 import {bell,dice,pickOf,type Dice} from '../../content/people'
-import {tr} from '../../content/text'
+import {small,tr} from '../../content/text'
 import {books,heredity,stallions,type Stallion} from '../../content/yard/stallions'
 import {colts,fillies,gifts,inherited,traits} from '../../content/yard/names'
-import {monthOf} from '../../content/season-plan'
+import {dateOf,monthOf} from '../../content/season-plan'
 import {clamp,moment,seasonOf,weekOf,type Five,type Life,type Moment,type Six} from './life'
 import {anyGenes,carries,coatName,copies,crossed,exactCoat,markingsOf,read,write,type AnyCoat} from './genes'
 import {heightOf} from './growth'
@@ -69,12 +69,12 @@ export const inSeason=(at:Moment)=>{const w=weekOf(at);return w>=covering[0]&&w<
 // Black Forest mares (40.9 per cent of all). The paper gives odds against
 // a mare over twelve, a covering in July, and frozen semen. The steps beyond
 // sixteen years are ours. https://pmc.ncbi.nlm.nih.gov/articles/PMC5648486/
-const byAge:[number,number][]=[[5,1.98],[8,1.85],[12,1.5],[16,1],[19,.65],[99,.35]],byMonth:Record<string,number>={Feb:.83,Mar:.83,Apr:1.21,May:1.14,Jun:1.15,Jul:1,Aug:1}
+const byAge:[number,number][]=[[5,1.98],[8,1.85],[12,1.5],[16,1],[19,.65],[99,.35]],byMonth=[1,.83,.83,1.21,1.14,1.15,1,1]
 export type Way='natural'|'chilled'|'frozen'
 export const ways:Record<Way,number>={natural:1,chilled:.81,frozen:.25}
 export function chanceOf(sire:Parent,dam:Parent,at:Moment,way:Way='natural',own:Register={}):number{
  if(!inSeason(at))return 0
- const month=monthOf(clamp(weekOf(at),3,49)).slice(0,3),odds=.41*(byAge.find(q=>(dam.age??8)<=q[0])![1])*(byMonth[month]??1)*ways[way]
+ const {month}=dateOf(clamp(weekOf(at),3,49),3),odds=.41*(byAge.find(q=>(dam.age??8)<=q[0])![1])*(byMonth[month]??1)*ways[way]
  return odds/(1+odds)*(sire.fertile??1)*costOf(inbreeding(sire.key,dam.key,own)).fertile
 }
 // Of the mares that are in foal after two weeks a fifth never foal: 54.7 per
@@ -203,7 +203,7 @@ export const waysOf=(s:Stallion&{born:number},season:number):Way[]=>season-s.bor
 
 // --- In words ----------------------------------------------------------------------------------
 export const clock=(hour:number,minute:number)=>String(hour).padStart(2,'0')+':'+String(minute).padStart(2,'0')
-const plainName=(id:AnyCoat)=>coatName(id).toLowerCase().replace(/ foal$/,'')
+const plainName=(id:AnyCoat)=>small(coatName(id)).replace(/ foal$/,'')
 const capital=(s:string)=>s[0].toUpperCase()+s.slice(1)
 // White legs as the vet writes them into the passport.
 export function sayWhite(l:Pick<Life,'face'|'legs'>):string{

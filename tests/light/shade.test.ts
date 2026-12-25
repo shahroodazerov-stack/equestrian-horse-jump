@@ -6,7 +6,7 @@ import * as T from 'three'
 import {hours,stops,visit} from '../../content/circuit'
 import {schooling} from '../../content/courses'
 import {eveningSpot,spotOf} from '../../web/light/places'
-import {limits,shadeOf,through} from '../../web/light/shade'
+import {limits,shadeOf,shutRing,through} from '../../web/light/shade'
 import {bankBox,ringOnly} from '../../web/light/nightfall'
 import {crosslight} from '../../web/crosslight'
 
@@ -22,11 +22,18 @@ stops.forEach((stop,i)=>{for(const late of [false,true]){
 assert.ok(n>=30)
 for(const place of Object.keys(through))assert.ok(stops.some(s=>s.place===place),place)
 
+// By day it is left to the distant map, but only where the pair stays inside the rail.
+const show=visit(schooling,stops.findIndex(s=>s.place==='athens'),0,false)
+assert.deepEqual([show,{...show,home:true as const},{...show,land:'x'},{...show,mode:2},{...show,mode:1}].map(shutRing),[true,false,false,false,false])
 // A stand outside the ring throws no shadow into it at night, a fence does.
 const sc=new T.Scene(),box=(x:number,y:number,h:number)=>{const m=new T.Mesh(new T.BoxGeometry(3,h,3));m.position.set(x,y,0);m.castShadow=true;sc.add(m);return m}
 const fence=box(10,.8,1.6),stand=box(60,6,12),bridge=box(0,14,2)
 sc.updateMatrixWorld(true);ringOnly(sc)
 assert.deepEqual([fence,stand,bridge].map(o=>o.castShadow),[true,false,false])
+// Trees and horses are cards with their places in an attribute. A wood outside throws nothing into the ring, a tree in it does.
+const cards=(...at:[number,number][])=>{const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([-.5,0,0,.5,0,0,0,1,0],3));g.setAttribute('place',new T.InstancedBufferAttribute(new Float32Array(at.flatMap(([x,z])=>[x,0,z,1])),4));g.instanceCount=at.length;const o=new T.Mesh(g);o.castShadow=true;return o}
+const wood=cards([70,0],[-62,30],[0,-90]),oak=cards([70,0],[20,-20]);sc.add(wood,oak);ringOnly(sc)
+assert.deepEqual([wood,oak].map(o=>o.castShadow),[false,true])
 assert.ok(bankBox.half*2/bankBox.size<.025,'a hoof is five points of the map wide')
 sc.userData.realBanks=true
 assert.equal(crosslight(sc,undefined as never,false),undefined,'drawn shadows come only without the real ones')

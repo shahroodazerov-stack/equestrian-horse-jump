@@ -61,6 +61,8 @@ try{
   const odd=p=>{const a=p.cacheKey.split(',');let best=1e9,said='';for(const q of seen){const b=q.cacheKey?.split(',');if(!b||b.length!==a.length)continue;const d=a.map((v,i)=>v===b[i]?'':i+': '+b[i].slice(0,60)+' > '+v.slice(0,60)).filter(Boolean);if(d.length&&d.length<best){best=d.length;said=d.join('; ')}}return '['+(best>12?'like no other':said)+']'}
   const line=at=>{const names=[];for(const q of r.info.programs)if(!seen.has(q)){names.push(who_(q)+(names.length<2?' '+odd(q):''))}for(const q of r.info.programs)seen.add(q);return {at,...window.book.close(),names}}
   window.book.close();let t=clock();action('start');rows.push({...line('start'),ms:clock()-t})
+  // A place in the country takes longer than an arena until he sits in the saddle.
+  for(let i=0;i<600&&app.screen!=='riding';i++){window.tick(1);await rest(100)}
   // What the rider of the test bench thinks about is not the game's time.
   let thought=0
   const read=input.read;let run,rider;input.read=m=>{if(app.run!==run){run=app.run;rider=new Rider(app.course,skills[who],1)}const from=clock();try{return rider.ride(app.run.s)}finally{thought+=clock()-from}}

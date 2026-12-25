@@ -27,8 +27,10 @@ export function lawn(sc:T.Scene,ring:T.Texture,g:Pick<Ground,'width'|'length'|'c
  for(let j=0;j<mh;j++)for(let i=0;i<mw;i++)cover[j*mw+i]=Math.round(255*Math.min(1,Math.max(0,grows(i*.25-g.width/2,j*.25-g.length/2))))
  const map=new T.DataTexture(cover,mw,mh,T.RedFormat)
  map.minFilter=map.magFilter=T.LinearFilter;map.needsUpdate=true
+ // Not more than this: every blade near him has 14 triangles. With 165 a square metre Calgary was built of 2.09 million, and
+ // one picture of St. Gallen drew 2.25.
  return blades(sc,{height:.056,key:'ring',dispose:[map],short:true,
-  layers:low?[{span:9,density:22,wide:.17,solid:9}]:[{span:11,density:165,wide:.112,solid:14},{span:21,density:26,wide:.125}],
+  layers:low?[{span:9,density:22,wide:.17,solid:9}]:[{span:11,density:130,wide:.126,solid:14},{span:21,density:26,wide:.125}],
   uniforms:{ring:{value:ring},cover:{value:map},extent:{value:new T.Vector2(g.width,g.length)},lawnTint:{value:new T.Vector3(...g.base.map(v=>1/v))},...turfUniforms(g.sward!,g.mower!,sun)},
   declare:`#define STANDS_
    uniform sampler2D ring,cover;uniform vec2 extent;uniform vec3 lawnTint;

@@ -3,7 +3,7 @@
 // two of the cities is asked where, on the page of all of them (cities.ts).
 import {stops} from '../../content/circuit'
 import type {Course} from '../../content/courses'
-import {counted,tr} from '../../content/text'
+import {counted,spelt,tr} from '../../content/text'
 import {answer,on} from '../app/actions'
 import {settings} from '../app/apply'
 import {clocked,entrant,entryName,ordinal} from '../app/format'
@@ -26,7 +26,7 @@ import {nextShow} from './morning'
 import {pausing} from './use-it'
 const course=(site=app.clock?.circuit?.site??lastPlace(app.disk))=>clockCourse(app.horse,site)
 const best=(c=course())=>bestOf(app.disk,c.id)
-const cityOf=(site:number)=>stops[site].city
+const cityOf=(site:number)=>spelt(stops[site].city)
 // The line under the menu: his time, and who is next.
 export function clockLine():{act:string,name:string,fact:string}{
  const c=course(),b=best(c),place=cityOf(c.circuit!.site),rows=board(c),next=b&&nextTo(rows,total(b))

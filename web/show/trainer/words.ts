@@ -48,7 +48,7 @@ export const words:readonly Row[]=[
   'Look for #.':'Look for number #.',
   // Leg in the beat.
   'The turn took the power.':['That turn took a lot out of him.','You lost some canter in that turn.'],
-  'One push a stride.':'Feel that? One push in every stride.',
+  'One squeeze a stride.':'Feel that? One squeeze in every stride.',
   'Good canter. Keep it.':['Good, now he’s pushing. Keep that.','Yes, that’s a canter. Keep it.'],
   // Round the leg.
   'Left turn. Left leg alone, {latL}.':'There’s a left turn coming. Only your left leg in this one.',

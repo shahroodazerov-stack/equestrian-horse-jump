@@ -19,10 +19,12 @@ const kinds=[
  sky,place,dusk(sky),dusk(later),dusk(high),place,dusk(later),dusk({...place,fov:42}),    // St. Gallen, Rotterdam, Falsterbo, Wellington, Miami Beach, New York, Mexico City, Rio
  dusk(high),later,dusk(place),dusk(over),dusk(place),higher,dusk(rise),dusk(place) // Shanghai, then as in content/circuit.ts
 ]
-// Two places have a course of their own, drawn for their ring, and are photographed on it. Paris
+// Three places have a course of their own, drawn for their ring, and are photographed on it. Paris
 // over the fence of the carousels, with the clock and the stairs behind him. New York towards the
 // left, with the towers in the last sun before him and the masts of the ships behind.
-const own={3:{...dusk(over),mount:2},5:{track:0,rider:'good:7',look:0,fence:4,off:-.02,back:7,fov:38,up:.75,foot:.16},21:{track:0,fence:10,off:.02,back:7,up:1.2,evening:true,mount:1}}
+const own={3:{...dusk(over),mount:2},5:{track:0,rider:'good:7',look:0,fence:4,off:-.02,back:7,fov:38,up:.75,foot:.16},21:{track:0,fence:10,off:.02,back:7,up:1.2,evening:true,mount:1},
+ // Geneva has the mountains and the fountain at the far end of its hall, under the ring of light.
+ 8:{track:0,rider:'good:7',look:0,fence:7,off:.02,back:6.4,fov:42,up:.5,foot:.06,mount:0}}
 export const rows=kinds.map((kind,i)=>({name:String(i),site:at(i),mount:(i+Math.floor(i/3))%3,look:25,...own[i]??kind}))
 // The first look into the hall of Paris, before anybody has come in: web/interface/taken.ts.
 rows.push({name:'gate-5',site:5,track:0,rider:'good:7',look:0,fence:4,off:-.6,back:16,fov:44,up:2.3,foot:.2,bare:true})
