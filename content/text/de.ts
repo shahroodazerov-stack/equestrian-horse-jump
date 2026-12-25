@@ -4617,6 +4617,7 @@ export default {
  "treble":"Dreifache",
  "One squeeze a stride":"Einmal treiben pro Galoppsprung",
  "One squeeze a stride.":"Einmal treiben pro Galoppsprung.",
+ "{0} pulls. Let go.":"{0} zieht. Lass los.",
  "{0} runs on. Don’t squeeze.":"{0} wird schnell. Nicht treiben.",
  "In turns":"Nacheinander",
  "Side by side":"Nebeneinander",

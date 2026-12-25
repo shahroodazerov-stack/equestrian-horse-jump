@@ -22,6 +22,7 @@ import {coming,type Coming,type Said} from '../homecoming/coming'
 import {clock,gate,nightOf,type Night} from '../homecoming/rules'
 import {voices} from '../homecoming/voices'
 import {didOnce,isNew} from '../known'
+import {habitsOf} from '../habits'
 import {besides,bodyIn,dressed,lifeIn,moodOf,stalls,type Stall} from './stalls'
 
 const id='yard-homecoming',none={x:0,y:0,on:false,down:false}
@@ -58,6 +59,7 @@ function says(k:Said,loud:number,pan:number){
  else if(k==='bolt')h.play('bolt2',.8,-.2);else if(k==='scrape')h.rustle(1,pan);else if(k==='down')h.thud(loud,pan)
  else if(k==='grunt'){h.rustle(.9*loud,pan);h.play('blow',.45*loud,pan,.72)}else if(k==='up'){h.thud(.7,pan);h.rustle(1,pan)}
  else if(k==='shake'){h.rustle(.7,pan);later(900,()=>hear?.play('blow',.9,pan,.9))}else if(k==='blow')h.play('blow',loud,pan)
+ else if(k==='snap'){h.play('bolt1',.5,pan,1.75);h.click(pan)}
  else if(k==='click')h.click()
  else if(k==='rolls')h.rolls()
  else if(k==='dark'){h.knock(.8,.35);later(130,()=>hear?.play('bolt1',.6,.3,.86));blacken()}
@@ -78,7 +80,7 @@ async function build(mine:number){
   const all=stalls(g===undefined?c:undefined),i=g??all.list.findIndex(s=>s.horse.id===n!.horse.id),me=all.list[i] as Stall,mood=moodOf(lifeIn(me,n!.at),n!.at),look=dressed(me.horse,n!.at)
   const [s]=await Promise.all([stage(v.r,models,app.idle,{low:false,rich:app.cfg.quality===3||app.cfg.quality!==1&&!v.software,software:v.software}),loadThings()])
   if(mine!==turn){s.dispose();return}
-  set=s;const p=await coming(s,{look,who:{seed:mood.seed,lively:mood.lively},body:bodyIn(me,all.saved),others:besides(all,i,q=>dressed(q.horse,all.at)),leather:look.leather==='black'?'black':'oak',won:n!.won,few:v.software,still:app.cfg.reduced,say:(k,l,pan)=>{if(showing)says(k,l,pan)}})
+  set=s;const p=await coming(s,{look,who:{seed:mood.seed,lively:mood.lively},body:bodyIn(me,all.saved),others:besides(all,i,q=>dressed(q.horse,all.at)),leather:look.leather==='black'?'black':'oak',won:n!.won,few:v.software,still:app.cfg.reduced,habit:g===undefined?habitsOf(me.horse.id):undefined,say:(k,l,pan)=>{if(showing)says(k,l,pan)}})
   if(mine!==turn){p.dispose();return}
   play=p;await s.ready().catch(()=>{});if(mine===turn){running=true;app.lastView=0}
  // Without the picture the show is left as it always was.

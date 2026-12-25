@@ -40,6 +40,7 @@ import {Visitor} from './duel/visitor'
 import {lying,wood} from './duel/play'
 import {aim} from '../interface/clock-page'
 import {lungsOf} from '../sound/lungs'
+import {treadOf} from '../sound/tread'
 import {Race} from '../sound/race'
 import {across,fromProgram,inAthens} from './from-program'
 import {gate,muster,walksOut} from './entrance'
@@ -87,6 +88,7 @@ function situation(first=app.grandPrix):Situation|undefined{
 }
 // The gap to whoever rides beside you is told once: to the two at the microphone and to the stand.
 app.audio.whose=()=>lungsOf(mountOf(app.course,app.horse),entryName(app.course,app.horse))
+app.audio.tread=()=>treadOf(mountOf(app.course,app.horse),entryName(app.course,app.horse))
 const race=new Race(),towns=new Set<string>()
 function gap(gate:number){
  const to=against(gate);if(!twoIn())return to

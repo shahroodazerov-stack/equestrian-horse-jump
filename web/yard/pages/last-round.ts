@@ -26,6 +26,7 @@ import {loadThings,restThings} from '../barn/things'
 import {didOnce,isNew} from '../known'
 import {finds,visited,went} from '../lastround'
 import type {Life,Moment} from '../life'
+import {habitsOf} from '../habits'
 import {bodyIn,dressed,front,lifeIn,moodOf,stalls,store,type Stall} from './stalls'
 import {way} from './ways'
 
@@ -52,7 +53,7 @@ async function build(mine:number){
   const v=app.view,cinematic=app.cfg.quality===3||app.cfg.quality!==1&&!v.software,[s]=await Promise.all([stage(v.r,models,app.idle,{low:low(),rich:cinematic,software:v.software}),loadThings()])
   if(mine!==turn){s.dispose();return}
   const m=moodOf(life!,at);set=s
-  play=rest(s,models.light??models.full,{look:dressed(who!.horse,at),who:{seed:m.seed,lively:m.lively},body:bodyIn(who!,true),trust:life!.trust,finds:found,few:low(),say:tells,hears:k=>{if(k==='thump')hear?.thud(1,.1);else if(k==='shake')hear?.play('blow',.5,.1,1.3);else hear?.play('blow',.7,.1,.95)}})
+  play=rest(s,models.light??models.full,{look:dressed(who!.horse,at),who:{seed:m.seed,lively:m.lively},body:bodyIn(who!,true),trust:life!.trust,finds:found,few:low(),habit:habitsOf(who!.horse.id),say:tells,hears:k=>{if(k==='thump')hear?.thud(1,.1);else if(k==='shake')hear?.play('blow',.5,.1,1.3);else hear?.play('blow',.7,.1,.95)}})
   await s.ready().catch(()=>{});if(mine===turn)running=true;app.lastView=0
  }catch(error){console.error(error);if(mine===turn){document.body.classList.remove('round-dark');toast(words.failed())}}
 }

@@ -8,7 +8,6 @@ import {splitSheet} from '../../field'
 import {coreOf} from '../../riding-core'
 import {Run} from '../../run'
 import {field,placed,ranked,twoRounds,type Line} from '../../show'
-import {empty} from '../../sim'
 import {noteOf} from '../../interface/test-words'
 import {lastToGo} from '../../career/watch/page'
 import {after} from '../../interface/after'
@@ -16,6 +15,7 @@ import {walkFrame,walking} from '../../interface/cooldown'
 import {report,reporting} from '../../interface/report'
 import {btn} from '../../ui'
 import {Ride} from '../../vault'
+import * as hear from '../../show/replay/hear'
 import {ceremony} from '../../show/honour/stage'
 import {page} from '../flow'
 import {clocked,dueling,entrant,entryName,table,teamFlag} from '../format'
@@ -95,12 +95,15 @@ export function rollReel(jumps:JumpMark[]){
 }
 function cueReel(){
  const r=app.reel!
- r.at=Math.max(1,r.ticks[r.i]-85);r.run.seek(r.at);app.view.reset();app.view.land.clear()
+ r.at=Math.max(1,r.ticks[r.i]-85);r.run.seek(r.at);hear.hush();app.view.reset();app.view.land.clear()
 }
+// A slow picture is heard as well, deeper and with more time between the feet.
+const slow=.4
 export function drawReel(dt:number){
  const r=app.reel!,s=r.run.s
- r.at+=Math.min(dt,.05)*120*.4;app.view.optics.side=innerWidth/innerHeight<1.1?0:.2
- while(s[0]<r.at&&!r.run.finished&&s[0]<r.run.rec.ticks)r.run.step(empty(),e=>{if(e.type===1)app.view.land.step(e.u,e.v,s[3],e.tick,e.limb,e.value,e.impression)})
+ r.at+=Math.min(dt,.05)*120*slow;app.view.optics.side=innerWidth/innerHeight<1.1?0:.2
+ while(s[0]<r.at&&!r.run.finished&&s[0]<r.run.rec.ticks)hear.step(r.run,e=>{if(e.type===1)app.view.land.step(e.u,e.v,s[3],e.tick,e.limb,e.value,e.impression)})
+ hear.sound(r.run,slow)
  app.view.draw(s,dt,s[0]/120,reelCams[r.i],false,app.cfg.dist,app.cfg.fov,0,innerWidth/innerHeight<1.1?.55:0,r.run.sinceTouchdown(),false,false,r.run.prepared,r.run.leanAt(),r.run.lookAt(),r.run.rec.version,r.run.travelAt(),r.run.shoesAt(),r.run.rails)
  if(r.at>r.ticks[r.i]+125||s[0]>=r.run.rec.ticks||r.run.finished){r.i=(r.i+1)%r.ticks.length;cueReel()}
 }

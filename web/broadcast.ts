@@ -15,7 +15,7 @@ import type {Mood} from './light/moods'
 import {mistShader,type LowMist} from './light/low-mist'
 import type {Fall} from './light/rain'
 import {presets,type Passes} from './view/presets'
-import {faceIn,nobody,places} from './faces/meter'
+import {faceIn,nobody,places,roof} from './faces/meter'
 
 export type Shot={
  focus:number          // distance to the subject in metres
@@ -707,10 +707,14 @@ const irisShader=`
    }
    ask=KEY/exp(sum/all);ask=clamp(pow(ask,ask>1.?.72:.5),.85,2.4);
    // Somebody's face fills the picture. It gets at least the light of face.y, see web/faces/meter.ts.
+   // Not at any price: four times the light made the lawn behind a dark face white.
    if(face.x>0.){
-    float lit=0.,of=0.;
-    for(int i=0;i<SPOTS;i++){float l=dot(textureLod(near,spots[i].xy,0.).rgb,vec3(.2126,.7152,.0722))*exposure;lit+=spots[i].z*log(clamp(l,.002,4.));of+=spots[i].z;}
-    ask=min(ask*mix(1.,clamp(pow(face.y/(ask*exp(lit/max(of,.001))),.85),1.,1.9),face.x),WHOLE>2.?2.5:4.);
+    float lit=0.,of=0.,top=0.;
+    for(int i=0;i<SPOTS;i++){float l=dot(textureLod(near,spots[i].xy,0.).rgb,vec3(.2126,.7152,.0722))*exposure;lit+=spots[i].z*log(clamp(l,.002,4.));of+=spots[i].z;top=max(top,l*smoothstep(.25,.6,spots[i].z));}
+    ask=min(ask*mix(1.,clamp(pow(face.y/(ask*exp(lit/max(of,.001))),.88),1.,2.5),face.x),2.5);
+    // Nor may the sun wash it out: in photographs of a ride a fair cheek in the sun stands at 120 to 175 of 255. Ours stood at
+    // 195 and looked powdered. The operator closes by up to two thirds of a stop, and the shade under the peak gets deep.
+    ask*=mix(1.,clamp(pow(face.y*ROOF/max(ask*top,.001),.85),.60,1.),face.x);
    }
   }
   float was=texelFetch(past,ivec2(0),0).r*WHOLE,go=ask>was?pace.x:pace.y;
@@ -894,7 +898,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
  const grade=make(gradeShader,{glow:{value:null},exposure:{value:1},aspect:{value:1},overlay:{value:0},meter:{value:null},contrast:{value:1},colour:{value:1},punch:{value:new T.Vector2()},fill:{value:0},leaf:{value:0},toe:{value:0},shade:{value:new T.Vector4()},balance:{value:new T.Vector3(1.045,1,.945)},glass:{value:new T.Vector4()}},{RICH:Number(rich),WHOLE:float?'1.':'2.55',KNEE:`vec2(${knee.join()})`})
  grade.vertexShader=openShader
  // Bytes are too coarse to creep towards a goal. There the iris answers at once.
- const iris=make(irisShader,{glow:{value:null},past:{value:null},exposure:{value:1},fixed_:{value:0},pace:{value:new T.Vector2(1,1)},near:{value:null},face:{value:new T.Vector2()},spots:{value:nobody().spots}},{KEY:'.43',WHOLE:float?'1.':'2.55',SPOTS:String(places)}),seen_=nobody()
+ const iris=make(irisShader,{glow:{value:null},past:{value:null},exposure:{value:1},fixed_:{value:0},pace:{value:new T.Vector2(1,1)},near:{value:null},face:{value:new T.Vector2()},spots:{value:nobody().spots}},{KEY:'.43',ROOF:String(roof),WHOLE:float?'1.':'2.55',SPOTS:String(places)}),seen_=nobody()
  const opening=[0,1].map(()=>own(surface(T.NearestFilter,gl.getExtension('EXT_color_buffer_float')?T.FloatType:type))),cut={lens:undefined as T.Camera|undefined,fov:0,eye:new T.Matrix4()}
  let turned=0
  const finish=make(finishShader,{overlay:{value:0},single:{value:1}},{SHARP:rich?'.15':'.09'})

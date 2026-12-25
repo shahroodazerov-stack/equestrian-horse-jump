@@ -43,3 +43,13 @@ const cover=(l:Guest[])=>{const n=l.length,of=(...k:number[])=>l.filter(g=>g.gea
  const dry=stand(on(.6,.7,{from:60,to:72,rain:0,cloud:.5})),his=dry.list.filter(g=>g.gear===Gear.umbrella),still=(t:number)=>his.filter(g=>opening(dry.w!,g.wait!,t)>.5).length/his.length
  assert(still(0)===1&&still(dry.w!.to+9)>.2&&still(dry.w!.to+9)<.9&&still(dry.w!.to+24)===0,'They stay open')
 }
+// On a wet day the shaders of the public are the dry ones with the lines of the umbrellas in front. A name that both use
+// for something else makes no picture at all, and then the stand is empty in the rain and nowhere else.
+{
+ const [{rainGL},{readFileSync}]=await Promise.all([import('../../web/people/crowd-rain'),import('node:fs')])
+ const made=[...rainGL.matchAll(/\b(?:float|vec[234]|void|mat[34])\s+(\w+)\s*\(/g)].map(m=>m[1]);assert(made.length>2,'Where are the lines of the rain?')
+ for(const file of ['web/crowd.ts','web/people/crowd-figures.ts']){
+  const names=[...readFileSync(file,'utf8').matchAll(/\b(?:uniform|varying|attribute)\s+(?:(?:high|medium|low)p\s+)?\w+\s+([\w\s,[\]]+);/g)].flatMap(m=>m[1].split(',').map(v=>v.trim().replace(/\[.*/,'')))
+  assert(names.length>12,file+' has no uniforms');const twice=names.filter(n=>made.includes(n));assert.deepEqual(twice,[],file+' and the rain both use '+twice)
+ }
+}

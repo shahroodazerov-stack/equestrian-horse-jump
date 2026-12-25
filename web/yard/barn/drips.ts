@@ -11,7 +11,9 @@ export function drips(l:Loose){
  const skin=(l.root.getObjectByName('Thalia') as T.Mesh|undefined)?.geometry.attributes,at=(skin?.rest??skin?.position) as T.BufferAttribute|undefined,keel=new Float32Array(24).fill(9)
  if(at)for(let i=0;i<at.count;i++){const x=at.getX(i),y=at.getY(i);if(x<-.46||x>.42||y<.75||y>1.15||Math.abs(at.getZ(i))>.09)continue;const k=min(23,max(0,Math.floor((x+.46)/.88*24)));keel[k]=min(keel[k],y)}
  const under=(x:number)=>{const y=keel[min(23,max(0,Math.floor((x+.46)/.88*24)))];return y<2?y:.95}
- const from=Array.from({length:many},(_,i)=>{const x=i<17?-.42+.82*r():.44+.05*r(),z=i<17?.11*(r()-.5):(r()<.5?-1:1)*(.15+.02*r());return {p:V(x,i<17?under(x)-.004:.93,i<17?z*.4:z),every:1.6+3.4*r(),late:9*r(),big:.0026+.0044*r()**2}})
+ // He is not a gutter. It runs together in three or four places, where a fold or a whorl leads it, and drips there quickly. Elsewhere there is one now and then.
+ const nests=[-.31,.24,-.06,.36].map(x=>x+.07*(r()-.5))
+ const from=Array.from({length:many},(_,i)=>{const nest=nests[Math.floor(r()*r()*nests.length)],x=i<17?i<13?max(-.42,min(.40,nest+.055*(r()+r()-1))):-.42+.82*r():.44+.05*r(),z=i<17?.11*(r()-.5):(r()<.5?-1:1)*(.15+.02*r());return {p:V(x,i<17?under(x)-.004:.93,i<17?z*.4:z),every:i<13?.7+2.2*r()*r()+.5*Math.abs(i%3):3+7*r(),late:9*r(),big:.0018+.0052*r()**2.4}})
  mesh.name='Drops under him';mesh.frustumCulled=false;mesh.castShadow=false
  return {
   mesh,

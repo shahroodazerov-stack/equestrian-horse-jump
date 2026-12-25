@@ -12,7 +12,9 @@ import * as T from 'three'
 import {stops} from '../../content/circuit'
 import {paints} from '../arena/repaint'
 import {onVenue} from '../venue/parts'
+import {hair,offTheHair} from './coat'
 import {footed,footIn,noFeet,soles,treadAt} from './footed'
+import {spotFor} from './places'
 
 // One pair is ridden at a time, so all materials share these numbers.
 export const most=22
@@ -100,10 +102,12 @@ export function lastLight(m:T.Material,name:string,declare:string,line:string,un
  }
  m.needsUpdate=true
 }
-export function grounded(m:T.Material){
+// Across the country nothing hangs low over the ground, no picture of it was ever made, and its shader has better use for the place.
+const openShader=shadeShader.replace('uniform sampler2D openSky;','').replace('texture2D(openSky,at).r','1.')
+export function grounded(m:T.Material,open=false){
  if(worked.has(m)||!(m instanceof T.MeshStandardMaterial||m instanceof T.MeshLambertMaterial))return
  worked.add(m)
- lastLight(m,'-contact',shadeShader,`{vec3 p_=cameraPosition-vViewPosition*mat3(viewMatrix);vec3 h_=besideSole(p_);float t_=underThings(p_),b_=underBody(p_),o_=mix(b_,.78,h_.z)*t_*h_.x;h_.y*=1.-overLamps*(1.-b_);h_.y*=1.-${foot.dark.toFixed(2)}*smoothstep(${foot.from.toFixed(2)},${foot.to.toFixed(2)},1.-t_);
+ lastLight(m,'-contact'+(open?' open':''),open?openShader:shadeShader,`{vec3 p_=cameraPosition-vViewPosition*mat3(viewMatrix);vec3 h_=besideSole(p_);float t_=underThings(p_),b_=underBody(p_),o_=mix(b_,.78,h_.z)*t_*h_.x;h_.y*=1.-overLamps*(1.-b_);h_.y*=1.-${foot.dark.toFixed(2)}*smoothstep(${foot.from.toFixed(2)},${foot.to.toFixed(2)},1.-t_);
   reflectedLight.indirectDiffuse*=o_;reflectedLight.indirectSpecular*=o_;reflectedLight.directDiffuse*=h_.y;reflectedLight.directSpecular*=h_.y;}`,{...shade,soleAt:soles.soleAt})
 }
 
@@ -248,7 +252,10 @@ onVenue('contact',({scene,course,low})=>{
  shade.openBox.value.set(0,0,0,0);shade.openSky.value=null;shade.bodyAt.value.y=-99
  for(const a of shade.bodyA.value)a.set(0,-9,0,0)
  noFeet()
- if(low)return
+ const row=spotFor(course)?.row,offHim=(o:T.Object3D)=>{if(o instanceof T.Mesh)for(const m of [o.material].flat())offTheHair(m)}
+ hair.lamps.value=row==='blue'||row==='final'||course.night&&row==='lamps'?1:0
+ // On a slow machine he has no soft dark under him, but he has his coat.
+ if(low){let him:T.Object3D|undefined;return {update(){if(!him?.parent&&(him=pairIn(scene)))him.traverse(offHim)}}}
  footIn(course)
  const indoor=scene.userData.exposure===1.75,glass=course.mode!==1&&course.mode!==2&&!course.land&&stops[course.circuit?.site??0].scene==='glass',zenith=glass?4:indoor?3:2,box=course.mode===2?undefined:course.mode===1?{x:-20,z:-72,w:40,l:84}:{x:-48,z:-64,w:96,l:128}
  let pair:T.Object3D|undefined,list:Limb[]=[],picture:T.WebGLRenderTarget|undefined,stale=!!box
@@ -265,8 +272,10 @@ onVenue('contact',({scene,course,low})=>{
    const body=pair.getObjectByName('Thalia') as T.SkinnedMesh,suit=pair.getObjectByName('Rider suit') as T.SkinnedMesh|undefined
    // The horse, the short hair at its outline and its shoes. The rider never gets that low.
    pair.traverse(o=>{if(o instanceof T.Mesh&&(o===body||o.geometry.userData.part==='fur'||lowest(o)))for(const m of [o.material].flat())footed(m)})
+   // What comes back from the outside of his hair, by day and under lamps.
+   pair.traverse(offHim)
    list=[...limbs(body,horse),...suit?limbs(suit,rider):[]]
-   scene.traverse(o=>{if(o instanceof T.Mesh&&(floors.test(o.name)||course.mode===2&&o.userData.groundGrid))for(const m of [o.material].flat())grounded(m)})
+   scene.traverse(o=>{if(o instanceof T.Mesh&&(floors.test(o.name)||course.mode===2&&o.userData.groundGrid))for(const m of [o.material].flat())grounded(m,course.mode===2)})
   }
   if(stale&&box){
    stale=false;busy=true

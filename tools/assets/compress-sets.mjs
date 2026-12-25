@@ -9,11 +9,13 @@ import {readFileSync} from 'node:fs'
 //           three times that on the disk and almost no loss. For skin, hair, faces and smooth relief
 //   also    the WebP ships as well, because the game reads it with a canvas
 //   loss    .5 for relief and skin, 1 or 2 for colour. Higher is smaller
-// Not in the table: pictures that the game also reads with a canvas (the maps
+// Not in the table: the weaves of public/cloth, wear/wear and footing/thrown. Their three channels
+// have nothing to do with each other, and packed they lose more than one may see (32 to 38 dB). And pictures that the game also reads with a canvas (the maps
 // of the estates, horizons, skies) and grey ones that take one byte already.
 export const sets={
  'horse/relief|pigment|form|work':{up:1},
  'rider/elena|marcus|marta|halvard|luana|valentin':{up:1},
+ 'rider/glove':{up:1},
  'crowd/figures':{srgb:1,layers:105,how:'small'},
  'crowd/figures-far':{srgb:1,layers:105,how:'small'},
  'crowd/figures-slope|heads-slope':{layers:105,loss:1},
