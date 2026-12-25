@@ -23,7 +23,7 @@ function ride(seed:number,hand:Hand){
   b.look(t,{line,near:approach(c,s),target:s[25]<0?0:s[24],alone:true},c,s)
   const cmd=b.input.read(0);cmd[6]=help
   // Half a second after the word he presses, and holds until the turn is over.
-  const word=/Turn \{(left|right)\}/.exec(line);if(word&&since<0){since=t;way=word[1]==='left'?-1:1}
+  const word=/\{(left|right)\} Turn/.exec(line);if(word&&since<0){since=t;way=word[1]==='left'?-1:1}
   if(since>=0&&a&&a.left<0)went=true;if(went&&(!a||a.left>3)){since=-1;went=false}
   cmd[0]=hand==='none'||since<0||t<since+.5?0:hand==='wrong'&&t<since+1.2?-way:way
   run.step(cmd,e=>l.event(e));if(s[25]>=0){const p=run.path[run.j];wide=Math.max(wide,Math.hypot(p[0]-s[1],p[1]-s[2]))}
@@ -34,7 +34,7 @@ for(const hand of ['none','told','wrong'] as const){
  const all=[1,2,3,4].map(k=>ride(k,hand))
  for(const q of all){
   ok.equal(q.rec.result.status,1);ok.equal(q.rec.result.score,0,hand+' brings a pole down');ok(q.back<2,hand+' is taken back twice')
-  ok(q.said.some(t=>/Turn \{right\}/.test(t)),'He is told to turn')
+  ok(q.said.some(t=>/\{right\} Turn/.test(t)),'He is told to turn')
   ok.equal(q.run.shares!.own,hand==='none'?0:2,hand);ok.equal(q.said.includes('That turn was yours.'),hand!=='none')
   ok(q.wide<4,hand+' leaves the line by '+q.wide.toFixed(1)+' m')
  }

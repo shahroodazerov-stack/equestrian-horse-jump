@@ -94,7 +94,7 @@ export function steerCue(c:Course,g:Course['g'][number]):string{
  if(asks?.turn&&!run.follow)return way(asks.turn,g)+(take?'&emsp;'+take+tr`Follow the line`:'')
  // Three turns of his own, and nobody has to tell him any more.
  const shares=run.follow&&!run.round?run.shares:undefined,turn=shares&&shares.own<3?shares.asks(run.j,s[4]):0
- if(turn)return spoken(turn>0?tr`Turn {right}.`:tr`Turn {left}.`)
+ if(turn)return spoken(turn>0?tr`{right} Turn right.`:tr`{left} Turn left.`)
  if(shares?.just&&shares.own===1)return tr`That turn was yours.`
  if(told(run))return tr`The horse keeps to the line for you.`+'&emsp;'+hint('line')+tr`Steer yourself`
  if(doubts)return hint('jump')+tr`${entryName(c,app.horse)} hesitates. Squeeze.`
