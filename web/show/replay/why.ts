@@ -47,7 +47,8 @@ function causeOf(j:Jump,width:number,trouble:boolean):Why{
  // The two voices beside the ring have their own words for it. They agree.
  const r=reason(j,false),big=largest(j,width)
  if(big.share<.05)return 'none'
- if(big.part==='balance'&&(r==='turn'||j.radius<13&&Math.abs(j.turn)>60))return 'turn'
+ // A bend of seventeen degrees between two fences is no turn, however short it is.
+ if(big.part==='balance'&&(r==='turn'&&Math.abs(j.turn)>35||j.radius<13&&Math.abs(j.turn)>60))return 'turn'
  return big.part
 }
 export function study(c:Course,film:Stock,effort:Effort):Study{

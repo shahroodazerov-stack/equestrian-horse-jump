@@ -83,6 +83,8 @@ import {lastYear,onBoard} from './career/walls'
 import {yearOf} from '../content/season-walls'
 import * as P from './career/photos/page'
 import {albums} from './career/album/books'
+import {stop as noBarn} from './career/grown/develop'
+import {growth} from './career/grown/page'
 import * as D from './career/photos/desk'
 import {forget} from './career/photos/store'
 import {ratingName} from '../content/season-ratings'
@@ -142,7 +144,7 @@ export function careerPages(h:Host){
  const life=()=>h.disk().career!,state=()=>life().state!
  // The memory of the career. One from before there was a memory starts to
  // remember on the day it is opened.
- const memory=()=>{const c=life(),y=state(),old=y.memory;y.looked??=[];const m=y.memory??=blank();if(!old||!m.ids.halvard)join(c,m);return m}
+ const memory=()=>{const c=life(),y=state(),old=y.memory;y.looked??=[];const m=y.memory??=blank();if(!old||!m.ids.halvard)join(c,m);K.noted(c);return m}
  const now=()=>desk(life(),memory(),{looked:state().looked})
  const plan=():Plan=>{const c=life(),y=state();return y.plan=End.kept(c,y.plan?.season===c.season?y.plan:propose(c,memory()))}
  let redraw:()=>void=()=>{}
@@ -157,6 +159,12 @@ export function careerPages(h:Host){
  const drill=(only=0)=>{const y=state(),h=only?[only]:plan().stops.find(q=>q.week>=y.week)?.h??[];for(const id of only?h:[...h,...y.horses.map(q=>q.id)]){const q=now().session(id);if(q)return {q,h:id}}}
  // The year as a book before the winter, and four pages of a horse on the day it leaves.
  const books=albums({life,memory,page:h.page,toast:h.toast})
+ // A horse on the day he came and today, from his page, and by itself before the first
+ // page of a week or in the winter: `turned` says that this press has ended one.
+ const grew=growth({life,page:h.page,store:h.store,back:q=>{own=q.id;ownPage()}})
+ let turned=false
+ // Before a ring is built the barn of those pictures is gone.
+ const ride=h.ride;h.ride=(c,tired,from)=>{noBarn();ride(c,tired,from)}
  // The weeks at home: the trainer, a guest, the line of the next show. See career/home.
  const hosts=atHome({life,memory,plan,desk:now,drill:()=>drill(),flag:t=>fl(t),time:h.time,ride:(c,look,tired)=>{warming=session=trying=undefined;h.store();h.prime(c,look);h.ride(c,tired,0)}})
  planned.of=()=>h.disk().career?.state?hosts.week():[]
@@ -265,6 +273,7 @@ export function careerPages(h:Host){
  function week(){
   const c=life(),y=state();tab=0;redraw=week
   if(y.visit){picked=y.visit.show;show();return}
+  const mon=turned;turned=false;if(mon&&!y.review&&grew.due(false,week))return
   back='home';h.page('career','home')
   if(y.review){review();return}
   hosts.leave()
@@ -733,7 +742,7 @@ export function careerPages(h:Host){
    ${wrongHere?`<div class="wrong">${wayOn(life(),wrongHere,sure,false)}</div>`:''}
    ${open?lastList(life(),plan(),q):`${line_(lastSet(life(),q))}<div class="parts tabs">${[0,...b.years].map(n=>`<button class="tab${n===at?' active':''}" data-act="c-leaf${n}" aria-pressed="${n===at}">${n?tr`Book, season ${n}`:tr`Results`}</button>`).join('')}</div>
    ${at?`<div class="full diary" tabindex="0" role="region" aria-label="${tr`Tomek’s book`}">${b.html}</div>`:last.length?rows_(last.map(r=>line2([`${fl(flagOf(r.p))}${spelt(places[r.p].city)}`,say(kinds[r.k]),m(r.h),r.n?`<b>${ordinal(r.n)}</b>`:tr`Out`,r.k==='bars'?'':String(r.f),r.t?h.time(r.t):''])),tr`Last results`,'lasts'):line_(tr`Not started yet.`)}`}`,
-   actions:primary('yard',tr`To the yard`)+lastAct(life(),m2,q,open)+P.toPictures(life(),q.id)})
+   actions:primary('yard',tr`To the yard`)+lastAct(life(),m2,q,open)+grew.button(q)+P.toPictures(life(),q.id)})
   knock(q,y.seed)
  }
 
@@ -848,7 +857,7 @@ export function careerPages(h:Host){
  // album was closed, so that it doesn't open again when the game is started in the winter.
  function review(){
   const c=life(),y=state(),b=y.books.at(-1)!,prev=y.books.at(-2)
-  if(y.review===1&&books.year(review))return
+  if(y.review===1&&(books.year(review)||grew.due(true,review)))return
   if(y.review===1){y.review=2;h.store()}
   back='home';h.page('career','home');tab=0;redraw=review;memory()
   const winter={at:stamp(c.season-1,50)},voices=[talk.at('winter',winter,'1'),talk.at('winter',winter,'2')].map(v=>quip(v)).filter(Boolean)
@@ -933,15 +942,16 @@ export function careerPages(h:Host){
  }
  function weekEnds(){
   const c=life(),y=state(),was=y.goals.filter(g=>g.done).length,season=c.season,held=y.horses.map(q=>[q.id,q.grade] as const)
-  now().endWeek();weekTurned()
+  now().endWeek();weekTurned();turned=true
   if(c.season===season){const n=state().goals.filter(g=>g.done).length-was;if(n>0)return tr`${many(n,'goal')} reached. The federation pays ${money(n*K.reward(y))}.`
    const up=y.horses.find(q=>held.some(([id,g])=>id===q.id&&q.grade>g));if(up)return tr`${up.name} is ready for ${m(up.grade)} after the work at home.`}
   return ''
  }
  // A horse that has left with this press gets its pages first.
- function act(a:string):boolean{const before=a.startsWith('c-')&&h.disk().career?.state?.memory?books.stock():undefined,ok=press(a);if(before&&h.disk().career?.state)books.left(before,()=>redraw());return ok}
+ function act(a:string):boolean{const before=a.startsWith('c-')&&h.disk().career?.state?.memory?books.stock():undefined,ok=press(a);if(ok&&h.disk().career?.state){if(before)books.left(before,()=>redraw());grew.think(state().review===1)}return ok}
  function press(a:string):boolean{
-  if(books.act(a))return true
+  turned=false
+  if(books.act(a)||grew.act(a))return true
   if(a==='career'){back='home';open();return true}
   if(!a.startsWith('c-'))return false
   // A line that only shows something about itself.
@@ -978,7 +988,7 @@ export function careerPages(h:Host){
    else if(x==='here'){warming=undefined;picked=y.visit?.show??picked;show()}
    else if(x==='list'||x==='short'){whole=x==='list';again2(starting)}
    else if(x==='go')onwards()
-   else if(x==='on'){if(firstHome(c)&&homeAtNight.open?.(()=>{act(a)}))return true;spoken(c,memory());session=undefined;const t=weekEnds();taking=[];picked='';if(state().review){go(week);if(t)h.toast(t)}else{h.store();onwards(t)}}
+   else if(x==='on'){if(firstHome(c)&&homeAtNight.open?.(()=>{act(a)}))return true;spoken(c,memory());session=undefined;const t=weekEnds();taking=[];picked='';if(state().review){go(week);if(t)h.toast(t)}else{h.store();if(!grew.due(false,()=>onwards(t)))onwards(t)}}
    else if(x==='post')desk_()
    else if(is('class'))ui.querySelector<HTMLElement>('.primary')?.focus({preventScroll:true})
    else if(x==='homeagain')hosts.begin(true)

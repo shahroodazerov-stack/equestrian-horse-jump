@@ -147,7 +147,7 @@ assert.equal(inkOf(4,5),'slower');assert.equal(inkOf(5.5,5),'steady');assert.equ
  // not the rails that shook. A stop whose cause nobody knows is named as well.
  const q=rides.find(q=>q.c.limit&&q.result.status===1)!,a=account(q,undefined,wasm),[one,two,three]=a.jumps,lucky={word:'lucky',why:'landing',faults:0,touched:.01} as const
  const said=(why:'distance'|'none')=>speak({...a,done:true,clear:false,timeFaults:0,jumps:[{...one,...lucky},{...two,word:'stop',why,faults:20,off:undefined},{...three,...lucky}]},scene(q))!.text
- assert.equal(said('distance'),`Stop at ${two.fence}. Shorten or lengthen six strides out.`);assert.equal(said('none'),`Stop at ${two.fence}.`)
+ assert.equal(said('distance'),`Stop at ${two.fence}. Make the last six strides shorter or longer.`);assert.equal(said('none'),`Stop at ${two.fence}.`)
  // With faults for the time alone it is the time, however many rails shook.
  const slow={...a,done:true,clear:false,timeFaults:3.6,seconds:q.c.limit+9,jumps:[{...one,...lucky},{...three,...lucky}]};assert.match(speak(slow,scene(q))!.text,/^3\.6 faults for the time/)
  assert.match(speak({...slow,timeFaults:0,seconds:q.c.limit-5},scene(q))!.text,/rattled and stayed/)
@@ -157,9 +157,9 @@ assert.equal(inkOf(4,5),'slower');assert.equal(inkOf(5.5,5),'steady');assert.equ
  const q=rides.find(q=>q.c.limit&&q.result.status===1&&q.c.g.filter(g=>g.k).length>=7)!,a=account(q,undefined,wasm),j=a.jumps,stood=(i:number)=>({...j[i],word:'lucky',why:'landing',faults:0,touched:.01} as const),fell=(i:number,why:'landing'|'deep'|'leg',more={})=>({...j[i],word:'rail',why,faults:4,...more} as const)
  const say=(jumps:unknown[])=>speak({...a,done:true,clear:false,timeFaults:0,jumps:jumps as typeof j},scene(q))!.text,n=j.map(k=>k.fence)
  const evening=say([stood(0),fell(1,'landing'),stood(2),fell(3,'deep',{off:-.87}),fell(4,'landing'),stood(5)])
- assert.equal(evening,`Still flat from the fence before at ${n[1]} and ${n[4]}. Sit up in the first stride. Also down: ${n[3]} (87\u00a0cm too close).`)
+ assert.equal(evening,`Still flat from the fence before at ${n[1]} and ${n[4]}. Sit back as soon as you land. Also down: ${n[3]} (87\u00a0cm too close).`)
  assert.match(say([stood(0),fell(1,'landing',{since:1.2,before:n[0]}),stood(2),stood(3)]),new RegExp(`^Rail at ${n[1]}\\. The canter was still flat`),'One that fell is no pattern, however many shook')
- assert.match(say([fell(0,'leg'),{...fell(1,'deep',{off:-.4}),word:'stop',faults:20}]),new RegExp(`^Stop at ${n[1]}\\..*Also down|^Stop at ${n[1]}\\..*Down: ${n[0]} \\(no leg in the last stride\\)`))
+ assert.match(say([fell(0,'leg'),{...fell(1,'deep',{off:-.4}),word:'stop',faults:20}]),new RegExp(`^Stop at ${n[1]}\\..*Also down|^Stop at ${n[1]}\\..*Down: ${n[0]} \\(no squeeze in the last stride\\)`))
  assert.doesNotMatch(say([fell(1,'deep',{off:-.4}),stood(4)]),/Also/)
 }
 {

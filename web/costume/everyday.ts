@@ -6,7 +6,8 @@ import {Color} from 'three'
 import type {Horse,Rider} from '../../content/wardrobe'
 import type {Cut} from './home-jacket'
 
-export type Dressed=Rider&{work?:boolean}
+// near: his face will fill the picture, however plain the rest of him is drawn.
+export type Dressed=Rider&{work?:boolean,near?:boolean}
 const mixed=(a:string,b:string,by:number)=>'#'+new Color(a).lerp(new Color(b),by).getHexString()
 const bright=(h:string)=>{const c=new Color(h);return .2126*c.r+.7152*c.g+.0722*c.b}
 export function workHorse(h:Horse):Horse{

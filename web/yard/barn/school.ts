@@ -61,7 +61,7 @@ export async function school(r:T.WebGLRenderer,models:Models,quality:Quality,wis
   run(inner,zOf(-25),inner,zOf(-18.6),[1.05],1.12);run(inner,zOf(2.9),inner,zOf(7.6),[1.05],1.12)
   built(b,skin.timber,'Rails of the school')
  }
- for(const n of ['bark','stone','slab','ends','earth'] as const)skin[n].dispose()
+ for(const n of ['bark','stone','birch','ends','earth'] as const)skin[n].dispose()
  // --- Poles, uprights with holes, cups.
  const white=material(0xf4f1e8,.55),blue=material(0x1f4f8f,.5),iron=material(0x2b2f33,.5,.6),length=3.3
  // Every pole is two meshes, its white bands and its blue ones.

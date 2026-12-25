@@ -20,7 +20,7 @@ export function barrelFrame(root:T.Group,panes?:T.Group){
 // ---------------------------------------------------------------- the glass
 // A surface over a grid, cut where another roof begins. uv in metres along and up the pane.
 type Spot={p:P3,uv:[number,number]}
-function sheet(out:{p:number[],uv:number[],rgb:number[],ix:number[]},nu:number,nv:number,at:(u:number,v:number)=>Spot,tint:(i:number,j:number)=>number,keep?:(p:P3)=>number){
+function sheet(out:{p:number[],uv:number[],rgb:number[],ix:number[]},nu:number,nv:number,at:(u:number,v:number)=>Spot,tint:(i:number,j:number)=>number,keep?:(p:P3)=>number,m=6){
  const c=new T.Color(),put=(s:Spot[])=>{const k=out.p.length/3;for(const {p,uv} of s){out.p.push(...p);out.uv.push(...uv);out.rgb.push(c.r,c.g,c.b)}for(let i=2;i<s.length;i++)out.ix.push(k,k+i-1,k+i)}
  // The part of a polygon on the near side of the edge.
  const cut=(s:Spot[])=>{const f=s.map(q=>keep!(q.p)),r:Spot[]=[];s.forEach((q,i)=>{const j=(i+1)%s.length,n=s[j];if(f[i]>=0)r.push(q);if(f[i]>=0!==f[j]>=0){const t=f[i]/(f[i]-f[j]);r.push({p:[0,1,2].map(m=>q.p[m]+(n.p[m]-q.p[m])*t) as unknown as P3,uv:[q.uv[0]+(n.uv[0]-q.uv[0])*t,q.uv[1]+(n.uv[1]-q.uv[1])*t]})}});return r}
@@ -29,26 +29,27 @@ function sheet(out:{p:number[],uv:number[],rgb:number[],ix:number[]},nu:number,n
   if(!keep){put(s);continue}
   const f=s.map(o=>keep(o.p));if(f.every(v=>v>4)){put(s);continue}
   if(f.every(v=>v<-4))continue
-  const m=6;for(let a=0;a<m;a++)for(let b=0;b<m;b++){const r=cut([q(a/m,b/m),q((a+1)/m,b/m),q((a+1)/m,(b+1)/m),q(a/m,(b+1)/m)]);if(r.length>2)put(r)}
+  for(let a=0;a<m;a++)for(let b=0;b<m;b++){const r=cut([q(a/m,b/m),q((a+1)/m,b/m),q((a+1)/m,(b+1)/m),q(a/m,(b+1)/m)]);if(r.length>2)put(r)}
  }
 }
 const tones=[0xe9efec,0xd9e6e4,0xe2e9e2,0xd2e1e2,0xeceee6,0xdde7e6]
-export function vaultGlass(panes:T.Group){
+// The bars between the panes are drawn by the material, so on Performance a field is longer and is cut coarser.
+export function vaultGlass(panes:T.Group,low=false){
  const out={p:[] as number[],uv:[] as number[],rgb:[] as number[],ix:[] as number[]},{PI,cos,sin,asin}=Math,{chords}=nave
  const arc:number[]=[0];for(let i=1;i<=chords;i++){const a=skin((i-1)/chords),b=skin(i/chords);arc.push(arc[i-1]+Math.hypot(b[0]-a[0],b[1]-a[1]))}
  const pick=(i:number,j:number)=>tones[(i*19+j*13+i*j*3)%tones.length]
  // The nave, on straight chords between the purlins.
- sheet(out,chords,34,(u,v)=>{const f=u*chords,i=Math.min(chords-1,Math.floor(f+1e-9)),t=f-i,a=skin(i/chords),b=skin((i+1)/chords),z=nave.length*(v-.5);return {p:[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,z],uv:[z,arc[i]+(arc[i+1]-arc[i])*t]}},pick,p=>roofed(...p))
+ sheet(out,chords,low?14:34,(u,v)=>{const f=u*chords,i=Math.min(chords-1,Math.floor(f+1e-9)),t=f-i,a=skin(i/chords),b=skin((i+1)/chords),z=nave.length*(v-.5);return {p:[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,z],uv:[z,arc[i]+(arc[i+1]-arc[i])*t]}},pick,p=>roofed(...p),low?5:6)
  // Side barrels, from the groin to their window, and the window itself.
  const R=cross.radius,b0=asin((nave.eave-nave.spring)/R)
  for(const s of [-1,1]){
-  sheet(out,28,3,(u,v)=>{const b=b0+(PI-2*b0)*u,y=nave.spring+R*sin(b),x=reach(y)+(cross.plane-reach(y))*v;return {p:[s*x,y,R*cos(b)],uv:[x,b*R]}},pick)
-  sheet(out,20,8,(u,v)=>{const z=(2*u-1)*R,y=nave.spring+Math.max(nave.eave+.1-nave.spring,Math.sqrt(Math.max(0,R*R-z*z)))*v;return {p:[s*cross.plane,y,z],uv:[z,y]}},(i,j)=>tones[(i*7+j*5)%6])
+  sheet(out,low?18:28,low?2:3,(u,v)=>{const b=b0+(PI-2*b0)*u,y=nave.spring+R*sin(b),x=reach(y)+(cross.plane-reach(y))*v;return {p:[s*x,y,R*cos(b)],uv:[x,b*R]}},pick)
+  sheet(out,low?12:20,low?1:8,(u,v)=>{const z=(2*u-1)*R,y=nave.spring+Math.max(nave.eave+.1-nave.spring,Math.sqrt(Math.max(0,R*R-z*z)))*v;return {p:[s*cross.plane,y,z],uv:[z,y]}},(i,j)=>tones[(i*7+j*5)%6])
  }
  // Upstand, dome and lantern.
  const E=1.36,shell=(a:number,t:number):P3=>[dome.radius*cos(t*E)*cos(a),dome.spring+dome.height*sin(t*E),dome.radius*cos(t*E)*sin(a)]
- sheet(out,48,1,(u,v)=>{const a=2*PI*u,x=dome.radius*cos(a),y=height(x);return {p:[x,y+(dome.spring-y)*v,dome.radius*sin(a)],uv:[a*dome.radius,y+(dome.spring-y)*v]}},pick)
- sheet(out,48,9,(u,v)=>{const a=2*PI*u;return {p:shell(a,v),uv:[a*dome.radius*(1-.6*v),v*E*dome.radius]}},pick)
+ sheet(out,low?24:48,1,(u,v)=>{const a=2*PI*u,x=dome.radius*cos(a),y=height(x);return {p:[x,y+(dome.spring-y)*v,dome.radius*sin(a)],uv:[a*dome.radius,y+(dome.spring-y)*v]}},pick)
+ sheet(out,low?24:48,low?4:9,(u,v)=>{const a=2*PI*u;return {p:shell(a,v),uv:[a*dome.radius*(1-.6*v),v*E*dome.radius]}},pick)
  const top=shell(0,1);sheet(out,12,2,(u,v)=>{const a=2*PI*u,r=v>.5?top[0]*(2-2*v):top[0],y=top[1]+(v>.5?3+2*(2*v-1):6*v);return {p:[r*cos(a),y,r*sin(a)],uv:[a,y]}},pick)
  const g=new T.BufferGeometry();for(let i=2;i<out.p.length;i+=3)out.p[i]+=nave.z;g.setAttribute('position',new T.Float32BufferAttribute(out.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(out.uv,2));g.setAttribute('color',new T.Float32BufferAttribute(out.rgb,3));g.setIndex(out.ix);g.computeVertexNormals();g.userData.preserveTint=true
  const n=g.attributes.normal;for(let i=0;i<n.count;i++)if(Math.hypot(n.getX(i),n.getY(i),n.getZ(i))<.01)n.setXYZ(i,0,1,0)

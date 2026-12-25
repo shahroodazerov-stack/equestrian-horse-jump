@@ -4,6 +4,7 @@ import type {Course} from '../../content/courses'
 import {conditionsOf,weather,weatherAt} from '../light/conditions'
 import {atHome} from '../../content/home'
 import {bedsOf,callOf,covered,voicesOf,type Bed} from './air'
+import {free,type Close} from './rooms'
 import type {Packs} from './pack'
 import {awake,release} from './sounding'
 import {beat,yardOf} from './yard'
@@ -43,7 +44,7 @@ export class Nature{
  private turn=0
  constructor(private a:AudioContext,private out:AudioNode,private packs:Packs,private told?:(c:Call,at:number)=>void,private room?:AudioNode){}
  // As often as the picture is drawn, with the state of the ride.
- ride(s:Float32Array,c:Course){
+ ride(s:Float32Array,c:Course,near:Close=free){
   if(!this.packs.count('summer')||!awake(this.a))return
   const now=this.a.currentTime,tick=s[0],v=voicesOf(c),home=atHome(c)
   if(tick!==this.tick){if(tick<this.tick)this.held=0;this.tick=tick;this.moved=now}else if(now-this.moved>.1&&now-this.asked<.4)this.held+=now-this.asked
@@ -51,14 +52,15 @@ export class Nature{
   // Another ride or a jump in time: the birds begin again where the ride is.
   if(this.course!==c||Math.abs(t-now-this.base)>.6){if(this.course!==c)this.clear();else this.hush(.1);this.course=c;this.base=t-now;this.next=v?Math.floor(t/v.every):0;this.work=Math.floor(t/beat);this.given=t;if(tick<600){this.turn++;this.greet(c,now)}}
   const w=weatherAt(conditionsOf(c),tick/120,this.now),on=new Set<Bed>()
-  for(const l of [...bedsOf(c,s,w),...aroundOf(c,.5*covered(s,w),w.rain)]){on.add(l.bed);this.hold(l.bed,l.db,l.pan,now)}
+  for(const l of [...bedsOf(c,s,w,near),...aroundOf(c,.5*covered(s,w),w.rain)]){on.add(l.bed);this.hold(l.bed,l.db,l.pan,now)}
   const big=c.land&&this.sight?.();if(big)this.look(c.land!,big,s,t,now,on);else{this.began=undefined;if(this.flame)this.burn(c.land??'',{level:0,at:{x:0,y:0,z:0}},s,now)}
   const run=c.land?this.band?.():undefined;if(run)this.race(run,s,t,now,on);else this.ran=undefined
   for(const [bed,l] of this.loops)if(!on.has(bed)){this.loops.delete(bed);this.end(l,1.2)}
   if(t+.4>this.given){for(const b of eventsOf(c,this.given,t+.4,this.turn))if(!holds(s,c))this.call(b,now+Math.max(0,b.at-t),false);this.given=t+.4}
   if(v)for(;;this.next++){
    const b=callOf(c,v,this.next,w.rain);if(this.next*v.every>t+.4||b&&b.at>t+.4)break
-   if(b&&b.at>=t)this.call(b,now+b.at-t,!!c.land||home)
+   // In a wood they sit above him.
+   if(b&&b.at>=t)this.call({...b,db:b.db+5*near.wood},now+b.at-t,!!c.land||home)
   }
   if(home)for(;;this.work++){
    const b=yardOf(this.work,s,covered(s,w),w.rain);if(this.work*beat>t+.4||b&&b.at>t+.4)break

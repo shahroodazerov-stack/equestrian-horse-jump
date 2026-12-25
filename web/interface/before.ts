@@ -33,6 +33,7 @@ import {task} from './ladder-page'
 import {isFirstNight,neverAtShow} from './first-class'
 import {gateOf,seenAt,takeSoon} from './taken'
 import {ask,walksOut} from '../show/entrance'
+import {approach} from '../show/arrival/approach'
 import {arriving,expect} from '../show/arrival/play'
 import {air,dark} from '../show/shot'
 import {alive,fly,hold,relay,standsBuilt,stay} from './before-scene'
@@ -104,7 +105,7 @@ export function before(){
  ui.innerHTML=`<div class="cover stage before${there?' alive':''}"><img class="ground" alt="" style="--hx:${gate?.5:horseAt(pic)}" src="${gate??`./venues/${pic}.webp`}"><div id="boards" aria-hidden="true"></div><header><div><h1${town.length>11?' class="long"':''} style="--len:${Math.max(...town.split(/[ -]/).map(w=>w.length))}">${town}</h1><p>${under()}</p>${lastOne()}${roaming(c)?`<p class="rule">${wildRule(c)}</p>`:''}</div><dl>${facts().map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></header>${c.entry&&app.disk.career?.state?.visit?.live?`<div class="word">${career.word()}</div>`:`<div class="word">${task()}</div>`}<footer class="bar">${foot()}</footer></div>`
  announce(town+'. '+under())
  // The first time here the place has the picture to itself for some seconds.
- if(!low()){expect(c);ask()}
+ if(!low()){expect(c);ask();if(!there)approach(c,ui.querySelector<HTMLElement>('.before'))}
  // As soon as the crane stands there, before the line has been drawn, this place has its picture.
  const mine=++seen,stands=()=>alive()&&!arriving(),look=()=>{if(mine!==seen||!ui.querySelector('.before'))return;if(stands())takeSoon('before',pic,horse,0,stands);else setTimeout(look,60)}
  if(!own)look()

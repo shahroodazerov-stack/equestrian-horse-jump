@@ -394,8 +394,10 @@ export function loose(model:T.Object3D,{look,who,low=false,build=grown,shape=0,b
  const {mane,set:setMane}=crest(root,horse,look,false,false,low,look.mane==='long'?4000:5600)
  // A lamp or an open door is much nearer here than the sky over a ring. Black hair gave so much of it back that a bay had a silver mane.
  const dyed=new T.Color(coat(look.coat).hair.mane),black=dyed.r*.3+dyed.g*.6+dyed.b*.1<.03
- mane.traverse(o=>{if(!(o instanceof T.SkinnedMesh))return;
-  const shine=(o.material as T.Material).userData.shine;if(black&&shine)shine.value*=.22
+ mane.traverse(o=>{
+  // The mane of single hairs hangs on no bones, and was passed over here: it was silver again.
+  const shine=o instanceof T.Mesh?(o.material as T.Material).userData?.shine:undefined;if(black&&shine)shine.value*=.22
+  if(!(o instanceof T.SkinnedMesh))return
   // The short hair at the outline was made from the skin as it is now.
   if(o.geometry.userData.part!=='fur')o.geometry=limber(bent(o.geometry,true),from,first,one);o.bind(skeleton,o.bindMatrix)})
  const rump=group(body);rump.position.set(fit_.dock[0]-fit.dock[0],fit_.dock[1]-fit.dock[1],0);const seat=rump.position.clone()

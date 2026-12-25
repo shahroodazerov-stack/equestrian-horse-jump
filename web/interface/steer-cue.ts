@@ -47,7 +47,7 @@ export function sees(run:Run){
  if(s[0]%15)return
  holds(run,15/120)
  asks=watch.look(s,hand,run.path,run.j,c.g[next],c.mode===2)
- if(found.look(asks,!!run.round,{tick:s[0],stops:s[28],follows:run.follow,novice:c.mode!==2&&leads(run)&&mayLead()}))run.follow=true
+ if(found.look(asks,!!run.round,{tick:s[0],stops:s[28],follows:run.follow,novice:leads(run)&&(c.mode===2?aidsOf(app.cfg).takeOff:mayLead()),country:c.mode===2}))run.follow=true
  if(!began&&s[4]>1.5)began=s[0]
  if(leads(run)&&idle.look(s[0],!!asks?.turn,watch.steered,run.follow,.125))run.follow=true
  // On the ground, in a canter, on the sand, with the turn in his own hands.

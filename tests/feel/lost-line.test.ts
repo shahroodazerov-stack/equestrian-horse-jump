@@ -1,7 +1,7 @@
 // The day after the first one of a career, and later without the line on the sand. Somebody who
 // steers for the first time and only does what stands on the page gets home along the line. Once it
 // is gone he gets lost. Then it lies there again to the end of the round, and after a first stop the
-// horse keeps to it until the fence that stopped him is jumped. ROUNDS=30 for a real count.
+// horse keeps to it until the fence that stopped him is jumped. Twelve rounds are too few to tell 28 of 30 from chance.
 import {strict as assert} from 'node:assert'
 import {readFileSync} from 'node:fs'
 import {Happens,packAssists,unpackAssists} from '../../content/ride-events'
@@ -16,7 +16,7 @@ import {Run} from '../../web/run'
 import {approach} from '../../web/stride'
 import {Beginner} from '../interface/beginner'
 const v=newest(0),core=new WebAssembly.Module(readFileSync('public/'+coreFile(v))),help=packAssists(presetAids.novice,v)
-const shows=calendar(1).filter(s=>s.week<8&&!s.level&&!s.land),n=+(process.env.ROUNDS??12)
+const shows=calendar(1).filter(s=>s.week<8&&!s.level&&!s.land),n=+(process.env.ROUNDS??30)
 function home(line:'always'|'never'|'lost'){
  let good=0
  for(let seed=1;seed<=n;seed++){
@@ -48,5 +48,7 @@ function home(line:'always'|'never'|'lost'){
 const [always,never,lost]=[home('always'),home('never'),home('lost')]
 console.log(`Home of ${n}: with the line ${always}, without it ${never}, with the line when he is lost ${lost}`)
 assert.ok(always>=n*.8,'Along the line he gets home')
-// Of 30 it is 25 against 4. With the line for one fence only it was ten more, not enough for this.
+// Of 48 it is 43 with the line and 42 with the one that comes back, and any twelve of them can hold three that
+// do not get home, so twice as many are ridden.
+// Of 30 it was 25 against 4. With the line for one fence only it was ten more, not enough for this.
 assert.ok(lost>=never+n*.4,'The line that comes back helps')

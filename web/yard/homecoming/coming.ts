@@ -50,11 +50,14 @@ export const feel={
 export type Said='call'|'answer'|'step'|'ramp'|'nicker'|'bolt'|'scrape'|'down'|'grunt'|'up'|'shake'|'eats'|'blow'|'click'|'rolls'|'dark'|'home'
 export type Place='ramp'|'yard'|'aisle'|'box'
 const pinned=[1.055,1.665,-.108] as const
+const p_glow=new T.Color()
 const outside:Daylight={tone:[0,0,0],pane:[0,0,0],around:[.080,.104,.165],sun:[0,0,0],from:[0,1],lamp:0}
 const inside:Daylight={tone:[.0085,.0085,.0105],pane:[.0002,.0002,.0003],around:[.175,.168,.195],sun:[0,0,0],from:[0,1],lamp:.62}
 // The one lamp over the straw: where it hangs in the box, where it shines to, its colour and its strength, and
 // how bright dust is in it. `sky` is the night at the window behind him. It is all that draws his back off the dark.
 const over_={at:[.42,2.39,-1.42],to:[-.05,.2,-2.05],tone:[1,.86,.66],power:14,dust:1.5,sky:[.55,.72,1],moon:6} as const
+// What the straw gives back of that, as light from below.
+const strawy=new T.Color(1.55,1.10,.56)
 // What the box has besides it: a little of the aisle, and what the boards give back.
 const night:Daylight={...inside,around:[.030,.027,.026],lamp:.14}
 export type Coming=Awaited<ReturnType<typeof coming>>
@@ -78,7 +81,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
  // The dark behind the doors of the others is a colour and takes no light. When the lamp is out it has to go with it.
  const depths:[T.MeshBasicMaterial,T.Color][]=[[black,black.color.clone()]];them.root.traverse(q=>{const m=(q as T.Mesh).material;if(m instanceof T.MeshBasicMaterial&&!depths.some(d=>d[0]===m))depths.push([m,m.color.clone()])})
  // Behind a door it is dark, says the barn, and takes the light off everything that stands there. In here a lamp burns over him.
- const gloom=doorway.value.clone(),coat=lyingCoat(l);let soiled=0
+ const gloom=doorway.value.clone(),coat=lyingCoat(l),glows_=strawy.clone().multiplyScalar(near);let soiled=0
  const bed=litter(few);b.root.add(bed.root)
  // Hay in the corner, put there by somebody who knew when the lorry would come.
  const heap=b.at(1.15,.10,-1.05),pile=armful(few),hay=pile.root;hay.position.copy(b.at(1.15,.13,-1.05))
@@ -141,7 +144,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
    them.show(true)
   }
   next.visible=lane.root.visible=place==='aisle';if(old&&!yardly)old.visible=place!=='aisle'
-  bed.near(place==='box');coat.box(place==='box')
+  bed.near(place==='box');coat.box(place==='box');coat.bed(place==='box'?glows_:undefined,b.at(0,0,1).sub(b.at(0,0,0)))
   if(place==='box')doorway.value.set(0,0,0,99);else doorway.value.copy(gloom)
   // From in here one sees the bars of the others and nobody behind them.
   if(place==='box')them.show(false)
@@ -243,7 +246,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
   view(w,h)
   if(s.off>=0){
    // The wire glows for a moment longer. Then there is what comes in from the yard, a strip as broad as the door is open.
-   const glow=exp(-s.off*17),gap=1-ease((s.off-feel.moon)/(feel.shuts-feel.moon)),in_=ease((s.off-.10)/.6)*Number(s.off<feel.shuts);spot.intensity=over_.power*near*glow;aisle.intensity=5*meter*glow;hung.burn(.75*glow,glow);last.open(gap);for(const [m,was] of depths)m.color.copy(was).multiplyScalar(mix(.06,1,glow))
+   const glow=exp(-s.off*17),gap=1-ease((s.off-feel.moon)/(feel.shuts-feel.moon)),in_=ease((s.off-.10)/.6)*Number(s.off<feel.shuts);spot.intensity=over_.power*near*glow;coat.bed(p_glow.copy(glows_).multiplyScalar(max(.0001,glow)));aisle.intensity=5*meter*glow;hung.burn(.75*glow,glow);last.open(gap);for(const [m,was] of depths)m.color.copy(was).multiplyScalar(mix(.06,1,glow))
    set.shine({...inside,tone:[.0085*glow,.0085*glow,.0105*glow],pane:[.0002*glow,.0002*glow,.0003*glow],around:[night.around[0]*glow+.010*gap*in_,night.around[1]*glow+.013*gap*in_,night.around[2]*glow+.022*gap*in_],lamp:night.lamp*glow})
    // At night nobody sees that hay is green or leather is red. The moon has a colour and the eye has none left.
    const blind=ease((s.off-.06)/.5);for(const [m,was,at_] of pale)m.setRGB(mix(was.r,at_[0],blind),mix(was.g,at_[1],blind),mix(was.b,at_[2],blind))
@@ -276,7 +279,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
   // Out of the coat all over him at once. It stands round him as one cloud, thickest over the back, and hangs there
   // when he has long stopped.
   if(d==='shakes'){const {sway}=shakes(u),wave=sway[3]/.080,c=cos(run.state.heading),n=sin(run.state.heading),r=run.state
-   for(sheds+=dt*80*(.45+.55*abs(wave))*ease(u/.25)*(1-ease((u-1.35)/.5));sheds>1;sheds-=1){const x=mix(1.0,-1.0,clip(.55*u+1.15*any()-.35)),e=any()<.5?-1:1,neck_=clip((x-.45)/.5),y=mix(.85+.70*any()**.6,1.35+.55*any(),neck_),z=e*mix(.30,.12,neck_)*(.6+.6*any()),at_=V(r.x+x*c+z*n,y,r.z-x*n+z*c),push=V(n*e*.55,.10+.28*any(),c*e*.55);chaff.hang(at_,push,.50+.40*any(),3.6,.017+.010*any(),.62);for(let i=0;i<3;i++)chaff.glint(at_,push.clone().multiplyScalar(1.8),2.5+2*any())}}
+   for(sheds+=dt*80*(.45+.55*abs(wave))*ease(u/.25)*(1-ease((u-1.35)/.5));sheds>1;sheds-=1){const x=mix(1.0,-1.0,clip(.55*u+1.15*any()-.35)),e=any()<.5?-1:1,neck_=clip((x-.45)/.5),y=mix(.85+.70*any()**.6,1.35+.55*any(),neck_),z=e*mix(.30,.12,neck_)*(.6+.6*any()),at_=V(r.x+x*c+z*n,y,r.z-x*n+z*c),push=V(n*e*.55,.10+.28*any(),c*e*.55);chaff.hang(at_,push,.50+.40*any(),3.6,.012+.008*any(),.62);for(let i=0;i<3;i++)chaff.glint(at_,push.clone().multiplyScalar(1.8),2.5+2*any())}}
   loose_.step(d==='shakes'?u:-1)
   stuck.step(p_=>{inBox.copy(p_).applyMatrix4(into);return rolling?bed.at(inBox.x,inBox.z)-inBox.y:-1},d==='shakes'?u:d==='eats'?9:-1,(from,out)=>{bed.toss(inBox.copy(from).applyMatrix4(into),way_.copy(out).transformDirection(into).multiplyScalar(.8+1.4*any()).add(V((any()-.5)*.8,.5+any(),(any()-.5)*.8)))})
  }

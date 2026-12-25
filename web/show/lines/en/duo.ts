@@ -44,5 +44,35 @@ export const duo=[
   dd1:['That was close, and I’d ask for another one.',{duo:2,phase:'after',leads:false,offBy:[.01,1]},'top2',6],
   dd2:['Half a second. That’s one turn.',{duo:2,phase:'after',leads:true,leadBy:[.3,.7]},'top2',6],
   dd3:['Same course again, and I think it goes the other way.',{duo:2,phase:'after',is:home},'top2',5]
+ }),
+ // How the two lie, for the seconds in which it is so. `other` is how far he is behind the other one, below 0 in front.
+ ...caller('beside',{
+  sd1:['Side by side.',{near:true,other:[-.3,.3]},'side1'],
+  sd2:['Stride for stride, the two of them.',{near:true,other:[-.3,.3]},'side2'],
+  sd3:['You could throw a blanket over both of them.',{near:true,other:[-.45,.45]},'side3'],
+  sd4:['In front, and the other one is right behind.',{other:[-1,-.15]},'side4'],
+  sd5:['Behind, but only just.',{other:[.15,.8]},'side5'],
+  sd6:['There’s daylight between them now.',{other:[-9,-1.2]},'side6'],
+  sd7:['The other one is getting away.',{other:[1.1,9],swing:[.15,9]},'side7'],
+  sd8:['Coming back at the other one.',{other:[.1,3],swing:[-9,-.15]},'side8']
+ }),
+ ...expert('beside',{
+  sd1:['Don’t look across. Ride your own line.',{near:true,other:[-.5,.5]},'side9'],
+  sd2:['The horses know it as well. Look at the ears.',{near:true,other:[-.5,.5]},'side10'],
+  sd3:['The other one was shorter round there.',{swing:[.25,9]},'side11'],
+  sd4:['That’s time out of the other one, there.',{swing:[-9,-.25]},'side12'],
+  sd5:['Now you have to go. There’s not much left.',{other:[.3,1.6],left:[2,4],clean:true,is:f=>!f.theirs},'side13'],
+  sd6:['Two left, keep them up and it’s yours.',{other:[-9,-.4],left:2,clean:true},'side14',2]
+ }),
+ // The first pole of the other one, and those after it.
+ ...caller('theirs',{
+  sd1:['And the other one has a rail down.',{theirs:1},'theirs1'],
+  sd2:['That was a pole for the other horse.',{theirs:1},'theirs1'],
+  sd3:['Another one down for the other horse.',{theirs:[2,20]},'theirs2']
+ }),
+ ...expert('theirs',{
+  sd1:['The other one has hit one. Just leave them all up now.',{theirs:1,clean:true},'theirs1',1],
+  sd2:['One each, so it’s the clock again.',{theirs:1,rails:1,faults:4},'theirs1',3],
+  sd3:['It’s falling apart for the other one. No need to rush.',{theirs:[2,20],clean:true},'theirs3']
  })
 ]

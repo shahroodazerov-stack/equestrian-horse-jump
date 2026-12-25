@@ -133,6 +133,7 @@ async function apart(p,name){
    for(let i=1;i<all.length;i++)if(all[i][1].top<all[i-1][1].bottom-2)bad.push(all[i][0]+' on '+all[i-1][0])
    const no=document.querySelector('.after .five .no'),box=document.querySelector('.after>.body')
    if(no&&getComputedStyle(box).overflowX!=='visible'&&no.getBoundingClientRect().left<box.getBoundingClientRect().left)bad.push('places cut off')
+   for(const e of document.querySelectorAll('.after button')){const r=e.getBoundingClientRect();if(r.width&&(r.left<0||r.right>innerWidth))bad.push(e.textContent+' cut off, '+Math.round(r.left)+' to '+Math.round(r.right))}
    // On its side the words are at the top left, and the shade has to be there too.
    if(innerWidth>innerHeight&&!getComputedStyle(document.querySelector('.after'),'::before').backgroundImage.includes('90deg'))bad.push('no shade behind the words')
    return bad
@@ -531,6 +532,12 @@ try{
    row.replaceChildren(first,...more);window.back=()=>{row.replaceChildren(...was);note.replaceWith(offer)}
   })
   await apart(p,'The result of a jump-off');await p.evaluate(()=>window.back())
+  // The same offer after a round with mistakes: its reason is longer, and both buttons are in the line.
+  await p.evaluate(()=>{
+   const row=document.querySelector('.levelled>div'),was=row.innerHTML;row.querySelector('small').textContent='7 of 15 fences right, 2 rails down. Help: Guided.'
+   row.querySelector('p').innerHTML='<button class="link">Set it</button><button class="link">Choose another</button>';window.back=()=>{row.innerHTML=was}
+  })
+  await apart(p,'The offer after a first round');await p.evaluate(()=>window.back())
   assert.match(await p.locator('.levelled').innerText(),/^\d+\n[^]*Other riders/);const offered=parseInt(await p.locator('.levelled').innerText());assert.equal(await p.locator('.after .primary').getAttribute('data-act'),'level-take')
   await act(p,'level');await sound(p,'Other riders');assert.match(await p.locator('#level-does').innerText(),/21 starters/)
   await p.keyboard.press('Escape');await act(p,'level-take');await there(p);assert.match(await p.locator('.before').innerText(),/Classic, 1\.10 m/);assert.equal(await p.locator('.primary').getAttribute('data-act'),'before-ride','The lessons end before a small first class')

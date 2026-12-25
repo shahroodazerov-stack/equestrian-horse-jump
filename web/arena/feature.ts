@@ -5,4 +5,5 @@ import {loadCraft} from './fences-craft'
 import {loadGreens} from './planters-leaves'
 import {loadSurfaces} from './surfaces'
 import './ring-join'
+import './palais-prize'
 onLoad(loadSurfaces);onLoad(loadCraft);onLoad(loadGreens)

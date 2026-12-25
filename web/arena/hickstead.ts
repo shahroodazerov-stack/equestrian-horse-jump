@@ -11,8 +11,10 @@ import {Face,bracket,courses,dial,gable,hip} from './joinery'
 import {downpipe,lot,marquee,motor,stack,washed} from './lived'
 import {P,begin,fence,flank,type Work} from './parts'
 import type {Setting} from './places'
-import {ease,mound,range,turfed} from './sward'
+import {Plan,pasture,type Growth} from './pasture'
+import {ease,mound,turfed} from './sward'
 import {paint,shelter,structure} from './surfaces'
+import {vista} from './vista'
 
 const {sin,cos,PI,abs,round,min,max,hypot,floor}=Math
 const white=()=>paint('timber',0xf3f1e9),cream=()=>paint('timber',0xe9e4d4),tiles=()=>[0x7c4a39,0x86503c,0x6f4334,0x8c5a43,0x7a4d3e].map(c=>paint('brick',c)),navy=()=>paint('steel',0x1b3a63),lead=()=>paint('zinc',0x9aa4a4),oak=()=>paint('timber',0x6d5236)
@@ -71,8 +73,7 @@ function turret(k:Work,x:number,y:number,z:number,low:boolean){
  b.pipe(P.dark(),[[x,y+8.2,z],[x,y+10.1,z]],.035,6);b.turn(paint('zinc',0xd9b45a),x,z,[[0,y+8.62],[.16,y+8.7],[.2,y+8.82],[.16,y+8.94],[0,y+9.02]],low?6:12);for(const a of [0,PI/2])b.pipe(P.dark(),[[x-.55*cos(a),y+9.2,z-.55*sin(a)],[x+.55*cos(a),y+9.2,z+.55*sin(a)]],.02,4)
  horse((p):P3=>[x+p[0]*1.5,y+9.75+p[1]*1.5,z],(p,q,t,e)=>b.leaf(paint('zinc',0xd9b45a),p,q,t,e))
 }
-// A running horse in a few strokes, each a line that swells and thins. The
-// same drawing is the vane on the turret and the chalk on the hill.
+// A running horse in a few strokes, each a line that swells and thins.
 const strokes=[[[-.36,.30,.15],[-.15,.28,.2],[.08,.27,.18],[.24,.31,.17],[.36,.45,.11],[.44,.57,.085],[.52,.6,.075],[.61,.54,.055],[.69,.46,.03]],[[-.36,.35,.06],[-.5,.42,.055],[-.64,.37,.04],[-.76,.25,.008]],
  [[.24,.24,.1],[.36,.165,.052],[.49,.16,.036],[.58,.09,.018]],[[.18,.22,.1],[.28,.08,.05],[.2,0,.036],[.13,-.02,.016]],[[-.3,.25,.13],[-.38,.1,.062],[-.3,-.01,.04],[-.36,-.11,.018]],[[-.28,.25,.13],[-.46,.16,.055],[-.58,.045,.036],[-.7,-.02,.016]],[[.49,.62,.034],[.53,.71,.006]]]
 function horse<Q>(put:(p:number[])=>Q,quad:(a:Q,b:Q,c:Q,d:Q)=>void,n=5){
@@ -87,6 +88,17 @@ const top=9.2
 function bankAt(x:number,z:number){
  const shoulder=4.3*ease(-65.4,-77,z)*ease(-25,-15,x)*ease(68,52,x)*ease(-104,-90,z),wide=ease(-7,-3.2,x)*(x<27?1:max(0,1-(x-27)/28)),great=top*wide*ease(-69.6,-72.4,z)*ease(-94,-86,z)
  const h=max(shoulder,great)+.35*min(shoulder,great)*max(0,1-abs(shoulder-great)/2.2)*.5;return h>.03?h+.06*sin(x*.9+z*.4)*min(1,h):-.4
+}
+const weald:Growth={high:[.150,.158,.060],grazed:[.098,.138,.040],cut:[.115,.158,.048],hay:[.24,.21,.11],bare:[.265,.225,.160],flowers:.4,flower:[.40,.36,.08]}
+// The face is too steep to mow. Hooves have worn the top and the ramp, rugs the shoulder.
+function wear(low:boolean){
+ const p=new Plan({x0:-27,x1:70,z0:-106,z1:-64.6,h:bankAt,low,seed:37}),r=p.r
+ p.field([[-4,-73],[30,-73],[60,-74.6],[60,-85],[30,-85.4],[-4,-85.4]],.74,{angle:3,gap:1.9});p.field([[-4,-69.4],[29,-69.4],[29,-72.6],[-4,-72.6]],.36);p.field([[4,-69.4],[9.5,-69.4],[8,-72.8],[5,-72.8]],0);p.field([[17,-69.4],[26,-69.4],[24,-71.6],[19,-72.8]],.02);p.field([[-26,-86],[-4,-87],[30,-87],[66,-86],[66,-105],[-26,-105]],.04);p.field([[-22,-66],[-9,-66],[-9,-84],[-22,-84]],.5);p.field([[30,-66],[62,-66],[62,-72.4],[30,-72.4]],.42)
+ for(let i=0;i<6;i++)p.tread([[64,-80+.9*i],[44,-79.4+.5*i],[28,-79.2+.3*i],[12,-79+.2*i],[2,-77.5+.5*i],[-1.5,-74.4+.3*i]],.5,.45+.4*r());p.worn(1,-75,2.6,.95);p.worn(10,-78.6,2,.6);p.worn(29,-78.8,2.2,.7);p.worn(52,-79,2.4,.6)
+ p.tread([[-10.6,-65],[-10.6,-76.6],[-7,-80],[-3,-86]],1.5,.75);p.tread([[-21,-70.6],[-15,-71.8],[-9.4,-71.2]],.7,.5);p.tread([[33,-66.4],[38,-69.6],[47,-70.2],[58,-68.6]],.7,.55);for(let i=0;i<16;i++)p.worn(i%2?-20+9*r():33+27*r(),-67.6-9*r()*(i%2?1:.45),.6+.7*r(),.3+.35*r())
+ // Where the turf has slipped off the face, and the scrapes of those who climbed it after all.
+ for(let i=0;i<13;i++){const x=-3+31*r();p.worn(x,-71.9+.5*r(),.35+.75*r(),.45+.5*r());if(i%2)p.tread([[x,-72.6],[x+.5*(r()-.5),-71],[x+1.2*(r()-.5),-69.5]],.28+.3*r(),.4+.4*r())}p.tread([[-3,-72.5],[6,-72.3],[15,-72.6],[28,-72.4]],.5,.8)
+ return p
 }
 function pavilion(k:Work,x:number,z:number,w:number,low:boolean,turret_:boolean){
  // Two floors of white boards, a veranda below and a balcony above it.
@@ -155,7 +167,7 @@ function showground(k:Work,land:T.Object3D,low:boolean){
 function build(m:Making){
  const {k,end}=begin(m,()=>1,313),{b,r}=k,low=m.low,land=group(m.sc),W=white(),turf=turfed('weald',{wild:.12,bare:0x857f55})
  // ---- the far end
- mound(land,turf,{x0:-27,x1:70,z0:-106,z1:-64.6,nx:low?48:130,nz:low?26:72,h:bankAt,name:'Great bank'})
+ mound(land,pasture(wear(low),weald,[-104,50],1,1),{x0:-27,x1:70,z0:-106,z1:-64.6,nx:low?48:130,nz:low?26:72,h:bankAt,name:'Great bank'})
  // Sleepers hold the foot of the face, steps climb beside it.
  for(let j=0;j<4;j++){const y=1.7+j*.3,z=-69.35-j*.05;for(let i=0;i<13;i++)b.slab(oak(),-3.4+i*2.5+(j%2?.6:0),y,z,2.46,.28,.3,'k')}for(let i=0;i<13;i++)b.slab(oak(),-4+i*2.7,1.5,-69.1,.22,2.7,.22,'b')
  for(let i=0,n=low?14:24;i<n;i++){const z=-66.2-i*.44,x=-10.6,y=bankAt(x,z);b.slab(oak(),x,y+.02,z,2.2,.16,.3)}
@@ -177,7 +189,7 @@ function build(m:Making){
  const hedges:number[][]=[];for(const [a,c,h] of [[-59,-56.5,2.2],[15,19.5,1.7],[34,56,2.4]])hedges.push([57.6,a,57.6,c,0,h,1.3]);hedges.push([-24,-66.4,-46,-66.4,0,1.5,1.1],[60,-62,76,-62,0,1.8,1.2]);hedgerow(land,hedges,low)
  members(k,64.2,-37,low);pavilion(k,63.4,26.5,11,low,false);showground(k,land,low)
  for(const [z0,z1] of [[-14.5,-9],[-7.6,-1],[.8,12],[34,41]])fence(b,[58.4,0,z0],[58.4,0,z1],1.05,'tube',low)
- downs(land,low);sussex(land,low);const root=end();root.name='Country houses';return root
+ vista(land,'downs',{name:'South Downs',low,sun:[-104,50],murk:1.7,k:3.4,mist:1.1,damp:40});sussex(land,low);const root=end();root.name='Country houses';return root
 }
 // The board stands in a frame of white boards with a little roof, like the
 // score box of a cricket ground.
@@ -186,21 +198,6 @@ function scoreHouse(k:Work,low:boolean){
  const {b}=k,f=new Face(b,board.x,0,board.z+.1),W=white(),h=9.1,back=new Face(b,board.x,0,board.z-1.5,PI)
  f.boards(W,-h,h,0,2.5,.1,.2);for(const s of [-1,1]){f.box(W,s*h-.32,s*h+.32,0,9.1,-1.5,.55,'b');f.box(navy(),s*h-.4,s*h+.4,0,.6,-1.55,.62,'b')}back.boards(W,-h,h,0,9.1,0,.3)
  hip(f,{u0:-h-.8,u1:h+.8,o0:-2.2,o1:1.35,v:9.15,rise:1.7,tiles:tiles(),trim:W,under:W,step:low?.6:.3,flat:0});f.valance(W,-h,h,9.1,1.1,.42,.4,low);for(const s of [-1,1])for(const o of [.5])bracket(b,W,f.at(s*h,8.1,o),f.at(s*(h-1.2),9,o),.05)
-}
-// ---------------------------------------------------------------- Downs
-function downs(root:T.Object3D,low:boolean){
- const from:[number,number]=[-1050,-560],to:[number,number]=[1150,-600],deep=210,wave=(u:number)=>.5+.26*sin(u*7.1+3.3)+.15*sin(u*16.3+3.7)+.07*sin(u*37+2)
- const h=(u:number,v:number)=>{const R=(76+42*wave(u))*ease(0,.1,u)*ease(1,.9,u),t=v**1.25;return R*(1-(1-t)**1.7)*(1-.1*sin(u*90+v*2)*(1-v)*v*1.5)}
- range(root,{from,to,deep,h,foot:-6,murk:2,k:7,low,name:'South Downs',size:low?[1024,128]:[2048,256],paint(c,w,H){
-  const r=(n=>()=>(n=n*16807%2147483647)/2147483647)(91),g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#707f4a');g.addColorStop(.5,'#5c7038');g.addColorStop(1,'#48592c');c.fillStyle=g;c.fillRect(0,0,w,H)
-  // Corn and pasture on the lower slopes, open sheep walk above them.
-  for(let i=0;i<120;i++){const x=r()*w,y=H*(.5+.5*r()),a=w*(.012+.03*r()),e=H*(.06+.12*r());c.fillStyle=['#94854c','#55692f','#7d7a40','#4d6229','#9c8f58','#435723'][floor(6*r())];c.globalAlpha=.75;c.beginPath();c.moveTo(x,y);c.lineTo(x+a,y+e*.1);c.lineTo(x+a*.94,y+e);c.lineTo(x-a*.05,y+e*.9);c.fill();c.globalAlpha=1;c.strokeStyle='#2c3a1c';c.lineWidth=1.3;c.stroke()}
-  for(let i=0;i<60;i++){const x=r()*w,y=H*(.3+.6*r()*r()+.1),n=10+20*r();c.fillStyle='#2a3a1d';for(let j=0;j<n;j++){c.beginPath();c.arc(x+(r()-.5)*w*.035,y+(r()-.5)*H*.1,1.4+2.6*r(),0,7);c.fill()}}
-  for(let i=0;i<9;i++){c.strokeStyle='rgba(200,194,172,.5)';c.lineWidth=1.2;c.beginPath();let x=r()*w,y=H*.85;c.moveTo(x,y);while(y>H*.06){x+=(r()-.5)*26;y-=H*.09;c.lineTo(x,y)}c.stroke()}}})
- // The horse lies on the slope, cut down to the chalk.
- const size=128,u0=.642,v0=.36,L=hypot(to[0]-from[0],to[1]-from[1]),dx=(to[0]-from[0])/L,dz=(to[1]-from[1])/L,at=(u:number,v:number):P3=>[from[0]+dx*L*u+dz*deep*v,-6+h(u,v)+.9,from[1]+dz*L*u-dx*deep*v+1.2],p:number[]=[]
- horse(q=>at(u0+q[0]*size/L,v0+q[1]*.74),(a,c,d,e)=>p.push(...a,...c,...d,...a,...d,...e),low?3:7)
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.computeVertexNormals();const chalk=new T.Mesh(g,new T.MeshBasicMaterial({color:0xd9dccf,side:T.DoubleSide,fog:false}));chalk.name='Chalk horse';chalk.frustumCulled=false;chalk.userData.noShadow=true;root.add(chalk)
 }
 const oakAt=(x:number,z:number,h:number,w=.95)=>({kind:'olive' as const,x,z,h,w:h*.42*w,yaw:x*1.7,tint:.82+.2*sin(x+z)**2})
 export const hickstead:Setting={

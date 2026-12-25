@@ -46,7 +46,7 @@ export const passages:Record<string,readonly Room[]>={
   near('Way to the gates',1512,1698,{lone:[[1532,-6.9,'cherry1',14,1],[1572,6.8,'cherry1',14,1],[1628,-7.0,'cherry1',13,1]],line:[['bamboo',1,5.6,1586,1636],['bamboo',-1,5.6,1642,1692],['hedge',-1,5.9,1550,1602]],brush:[['azalea1',1.4,1]],things:[['lantern',1548,6.2],['lantern',1640,6.2]],way:3.1}),
   near('Out of the cedars',1846,1994,{lone:[[1874,6.8,'cherry1',14,1],[1906,-6.9,'cherry1',13,1],[1958,7.0,'cherry1',14,1]],line:[['bamboo',-1,5.6,1864,1894],['hedge',1,5.9,1890,1938]],brush:[['azalea1',1.5,1]],way:3.2}),
   near('Lanterns again',2600,2806,{lone:[[2618,-6.8,'cherry1',14,1],[2684,6.9,'cherry1',14,1],[2738,-7.0,'cherry1',13.5,1],[2762,6.8,'cherry1',13,1],[2796,-6.8,'cherry1',13.5,1]],line:[['bamboo',1,5.6,2612,2664],['hedge',-1,5.9,2694,2726]],brush:[['azalea1',1.5,1]],way:3.1}),
-  near('Last blossom',2856,3074,{lone:[[2878,-6.9,'cherry1',14,1],[2858,6.8,'cherry1',14,1],[2904,6.8,'cherry1',14,1],[2966,-7.0,'cherry1',13.5,1],[3044,7,'cherry1',13,1]],line:[['bamboo',1,5.6,2920,2978],['bamboo',-1,5.6,3030,3070]],things:[['jizo',2990,5.9]],way:3.3})
+  near('Last blossom',2978,3074,{lone:[[3044,7,'cherry1',13,1]],line:[['bamboo',-1,5.6,3030,3070]],things:[['jizo',2990,5.9]],way:3.3})
  ],
  lavender:[
   near('Down from the pergola',212,300,{lone:[[228,-6.6,'olive2',9,.9],[258,7.0,'stone2',15,.95]],line:[['dry',1,5.9,232,276]],way:3.3}),
@@ -64,13 +64,14 @@ export const passages:Record<string,readonly Room[]>={
  ],
  heather:[
   near('Before the birches',528,656,{lone:[[548,6.9,'birch1',13,.95],[578,-7.0,'pine3',16,1]],line:[['dry',1,5.9,556,604]],way:3.5}),
-  near('March dyke',98,214,{lone:[[142,6.8,'birch2',10,1]],line:[['dry',-1,5.9,108,170]],way:3.5}),
-  near('Dyke with a gate',286,398,{lone:[[322,-6.8,'birch1',13,.95]],line:[['dry',1,5.9,296,340],['dry',1,5.9,346,376]],things:[['gate',343,6.0]],way:3.3}),
+  near('March dyke',168,214,{line:[['dry',-1,6.1,170,196]],way:3.4}),
+  near('Dyke at the burn',287,310,{line:[['dry',-1,6.1,290,309]],way:3.3}),
+  near('Dyke after the burn',369,398,{line:[['dry',1,5.9,371,385]],way:3.3}),
   near('Peats',404,526,{lone:[[438,7.0,'pine4',13,1.05]],line:[['posts',-1,5.8,412,470]],things:[['peats',494,-6.8],['peats',501,-7.1,.3,.85]],way:3.8}),
   near('Above the glen',792,980,{lone:[[812,-6.8,'birch2',10,1],[892,7.0,'pine3',16,1],[962,-7.0,'birch1',13,.95]],line:[['dry',-1,5.9,872,940],['posts',1,5.8,914,972]],things:[['peats',846,6.9]],way:3.3}),
   near('Old boundary',1402,1512,{lone:[[1420,-6.9,'pine4',13,1.05],[1486,6.8,'birch2',10,1]],line:[['dry',1,5.9,1406,1452],['posts',-1,5.8,1446,1500]],way:3.5}),
-  near('To the fold',1518,1680,{lone:[[1538,6.8,'birch1',13.5,.95],[1582,-7.0,'pine3',16,1]],line:[['dry',-1,5.9,1524,1574]],things:[['peats',1640,6.9],['peats',1648,7.2,.4,.8]],way:3.3}),
-  near('Wet corner',1686,1822,{lone:[[1722,-6.8,'birch2',10.5,1],[1770,7.0,'pine4',13,1.05]],line:[['posts',1,5.8,1694,1762],['rushes',-1,6.4,1690,1750]],way:3.6}),
+  near('To the fold',1632,1680,{things:[['peats',1640,6.9],['peats',1648,7.2,.4,.8]],way:3.3}),
+  near('Wet corner',1764,1822,{lone:[[1772,7.0,'pine4',13,1.05]],line:[['rushes',-1,6.4,1766,1800]],way:3.6}),
   near('Before the drove road',1930,2044,{lone:[[1954,6.8,'birch1',13,.95],[2024,-6.9,'birch2',10,1]],line:[['dry',-1,5.9,1960,2010],['posts',1,5.8,1980,2030]],way:3.3}),
   near('Long dyke',2150,2390,{lone:[[2212,-7.0,'pine3',16,1.05],[2262,6.8,'birch1',13.5,.95],[2318,-6.9,'birch2',10.5,1],[2362,7.0,'pine4',13,1]],line:[['dry',1,5.9,2206,2256],['dry',1,5.9,2272,2316],['posts',-1,5.8,2226,2300]],things:[['gate',2268,6.0],['peats',2176,-6.9]],way:3.2}),
   near('Moor road',2396,2644,{lone:[[2436,6.9,'pine4',13.5,1.05],[2502,-6.8,'birch1',13.5,.95],[2556,7.0,'pine3',16,1],[2618,-6.9,'birch2',10,1]],line:[['dry',-1,5.9,2436,2490],['posts',1,5.8,2460,2540],['dry',-1,6.0,2524,2570]],things:[['peats',2584,6.9],['peats',2592,7.2,.3,.8]],way:3.4}),

@@ -45,7 +45,7 @@ import type {At} from '../replay/stock'
 import {aloud,announcer,shelf} from '../voice/shared'
 import {calls,shots,slowly,type Spoken} from './calls'
 import {brief,cupped,hymn,facing,lapping,lasts,lift as lifting,lifts,off,still,type Cut,type Name} from './cuts'
-import {apartAll,coatOf,fetching,friend,ready,type Friend} from './company'
+import {apartAll,coatOf,fetching,fine,friend,ready,type Friend} from './company'
 import {Reins,greets,hail,hailing,rests,rides,shoulder,type Hail} from './lap'
 import {Marcher,bare,gap,loose,standing} from './march'
 import {along,beside,enough,eyeAt,fullest,infront,lane,parade,post,stride,wide,type Lane,type Parade,type Post} from './place'
@@ -183,9 +183,9 @@ function join(w:Show,k:number){
  const {ones,honour:h,course:c}=w,view=app.view,rec=app.lastResult,o=ones[k]
  o.s=standing(coreOf(rec.version),bare(c),c.entry?0:app.horse,rec.version,w.ground.slots[k])
  if(!o.who.you){
-  const taken=[c.entry?lookOf(c.entry.mount).horse.coat:lookOf(mountOf(c,app.horse)).horse.coat],model=view.models()
+  const taken=[c.entry?lookOf(c.entry.mount).horse.coat:lookOf(mountOf(c,app.horse)).horse.coat],model=view.models(),near=fine(view.actor)
   for(const q of ones.slice(0,k))if(!q.who.you)taken.push(coatOf(q.who,taken))
-  o.friend=friend(view.scene,model.light??model.full,c,o.who,taken,view.land.indirect as Data3DTexture|undefined)
+  o.friend=friend(view.scene,model.light??model.full,c,o.who,taken,view.land.indirect as Data3DTexture|undefined,near&&o.who.place===1&&w.cuts.some(q=>cupped(q.shot)),near)
   const from=view.scene.children.length;o.shade=contactShadows(view.scene,c,c.mode!==2,!!view.land.court)
   o.marks=view.scene.children.slice(from);w.loose.push(()=>{for(const m of o.marks as Mesh[]){view.scene.remove(m);m.geometry.dispose();(m.material as {dispose:()=>void}).dispose()}})
   seen(o,w===show)
@@ -261,8 +261,9 @@ function frame(w:Show,t:number,aspect:number):{at:At,to:At,fov:number,open:numbe
   const q=slots[0],s=t*cut(w).long,k=ease((s-lifts-.05)/.85),near=ease((s-2)/2.4),at=eyeAt(q,5.6+1.2*k,-3.3-.5*k,1.25-.30*k),to=eyeAt(q,.24-.10*k,-.02,1.98+.50*k);return {at,to,fov:lens(at,to,.60+.56*k-.10*near,(slim?.42:.95)+.5*k-.1*near),open:.03}
  }
  if(name==='salute'){
-  // From the right, where the arm goes down.
-  const at=eyeAt(slots[0],6.2,-3.3+.9*u,1.5),to=eyeAt(slots[0],-.75,.25,1.42);return {at,to,fov:lens(at,to,1.75,slim?2.5:3.7),open:.016}
+  // From the right, where the arm goes down. All three are whole in it, the winner right of the middle
+  // and the third left of it: an edge that cuts a horse in two is the first thing one sees.
+  const at=eyeAt(slots[0],6.2,-3.3+.9*u,1.5),to=eyeAt(slots[0],-.75,slim?.25:-.35,1.42);return {at,to,fov:lens(at,to,1.75,slim?2.5:3.9),open:.016}
  }
  if(name==='post'){
   // It goes with the first, lets him leave the picture, and has the others in it at the end.
@@ -367,7 +368,7 @@ function gesture(w:Show,o:One,on:{root:Object3D},name:Name,t:number,since:number
 function draw(w:Show,now:number,dt:number){
  const name=cut(w).shot,begun=w.cuts.slice(0,w.cut).reduce((t,c)=>t+c.long,0),t=w.at-begun,mine=w.ones[w.honour.mine],moving=lapping(name),clock=w.ticks/120
  const ride=name==='ride',salute=name==='salute'?ease((t-.5)*1.25)*ease((4.35-t)*1.2):0,led=w.cuts.findIndex(q=>q.shot==='lead'),since=led<0?-1:w.at-start(w,led)-.2,version=app.lastResult.version
- if(moving)for(const o of w.ones)o.s=o.run!.pose.sample(o.run!.run.s,w.carry)
+ if(moving)for(const o of w.ones)o.s=o.run!.pose.sample(o.run!.run.s,w.carry,o.run!.run.rec.version)
  // One clock for the paper from the rail and the lights of the telephones, and it runs on through the cuts:
  // from the first picture, which is still behind the bars and puts the pigeons up, again when the cup is up,
  // and whenever you greet the stand. During the hymn nothing flies.
@@ -425,7 +426,8 @@ onScreen('honour',{open:go,frame(now,dt){
 // For the pictures of a test: hold the clock, and show one moment.
 export const trial={
  hold(on:boolean){held=on},
- get state(){return show&&{at:show.at,cut:show.cut,shot:show.cuts[show.cut]?.shot}},
+ // `wins`: when he begins to call the winner, and when the name is out and the stand cheers.
+ get state(){const won=show?.said.find(q=>show!.honour.in[q.who].place===1);return show&&{at:show.at,cut:show.cut,shot:show.cuts[show.cut]?.shot,wins:won&&[won.at,won.until-.7] as const}},
  to(t:number){
   const w=show;if(!w||w.cut<0)return
   if(t&&closing()){lift();plate(w)}
