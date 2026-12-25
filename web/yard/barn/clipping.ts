@@ -85,7 +85,7 @@ export function clipping(set:Stage,l:Loose,light:T.Object3D,m:Manner,o:{style:nu
   }
   s.clock-=dt;if(s.clock<=0){s.clock=.25;s.done=share();if(s.done>feel.offer&&!s.over)tell('offer')}
   const shows=(!!now||s.press>.05)&&!s.over;tool.show(shows);if(shows)tool.lay(spot,normal,run,s.press,s.load*1.2,s.time,s.skate,dt,now);else tool.hand.rest(dt)
-  tool.hand.second(shows?spot:undefined,p=>body.hit(beside.set(lens.from,aim.subVectors(p,lens.from).normalize()),stamp),{dt})
+  tool.hand.second(shows?spot:undefined,p=>body.hit(beside.set(lens.from,aim.subVectors(p,lens.from).normalize()),stamp),{dt,carry:p=>body.carried(p).applyMatrix4(l.root.matrix)})
   pose=l.pose(s.time,calm(dt,wish(h)));face.set(1.20,1.80,0).applyMatrix4(pose.face).applyMatrix4(pose.root);nose.set(1.40,1.50,0).applyMatrix4(pose.face).applyMatrix4(pose.root)
   if(s.over){lens.focus=lens.from.distanceTo(world(.2,1.2,-.2))}else if(now)lens.focus=mix(lens.from.distanceTo(lens.to),lens.from.distanceTo(spot),.8)
  }

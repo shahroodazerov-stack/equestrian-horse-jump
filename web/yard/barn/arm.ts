@@ -32,7 +32,7 @@ export function arm(world:T.Object3D,side:1|-1,{cloth,few=false,tone}:{cloth?:Cl
    pole.copy(o.pole??p.set(0,-1,0));e1.copy(pole).addScaledVector(d,-pole.dot(d));if(e1.lengthSq()<1e-6)e1.set(1,0,0).addScaledVector(d,-d.x);e1.normalize();e2.crossVectors(d,e1)
    // Of all places the elbow could have, the one with the straightest wrist that is still near the pole.
    // `off` looks away from him: the elbow stays outside the horse, whatever the wrist would like.
-   let best=0,least=1e9;for(let k=-10;k<=10;k++){const q=k*.15;f.subVectors(wrist,at_(q,r,p)).normalize();const bend=acos(clip(f.dot(to),-1,1)),c=q*q*.22+max(0,bend-.45)**2*2.2+bend*.12+(o.off?max(0,.13-p.sub(o.at).dot(o.off))*9:0);if(c<least){least=c;best=q}}
+   let best=0,least=1e9;for(let k=-10;k<=10;k++){const q=k*.15;f.subVectors(wrist,at_(q,r,p)).normalize();const bend=acos(clip(f.dot(to),-1,1)),c=q*q*.22+max(0,bend-.45)**2*2.2+bend*.12+(o.off?max(0,.09-p.sub(o.at).dot(o.off))*9:0);if(c<least){least=c;best=q}}
    turn=fresh?best:turn+(best-turn)*(1-exp(-dt*7));fresh=false;at_(turn,r,elbow)
    if(o.body)body.copy(o.body);else body.copy(shoulder).addScaledVector(d,-.3).add(p.set(0,-.25,0))
    own.lay({at:o.at,to,out,elbow,shapes:o.shapes,press:o.press??0,seconds:o.seconds})

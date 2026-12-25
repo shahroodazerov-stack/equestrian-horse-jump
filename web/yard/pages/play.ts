@@ -125,7 +125,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
  // An arm is as long as an arm. Whoever holds out a hand, or puts something up on
  // the post, takes a step up to it, and what he looks at stays where it was in the
  // picture, so that nothing runs away from under the pointer.
- const probe=new T.PerspectiveCamera(),goal_=V(),seen_=V(),err=V(),arms=1.18;const up=V(0,1,0);let steps=0,rests=false,pinned=false
+ const probe=new T.PerspectiveCamera(),goal_=V(),seen_=V(),err=V(),arms=1.02;const up=V(0,1,0);let steps=0,rests=false,pinned=false
  // The hand comes up when the step is almost done.
  const arrived=()=>clip((steps-.42)/.38)
  function nearer(at:Lens,dt:number,calm:boolean){
