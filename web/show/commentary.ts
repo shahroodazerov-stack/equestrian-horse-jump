@@ -18,7 +18,7 @@ export type Voice='caller'|'expert'
 export type Group='place'|'course'|'who'|'pair'|'task'|'board'
  |'start'|'jump'|'line'|'turn'|'next'|'why'|'later'|'time'|'run'
  |'rail'|'recap'|'rub'|'neat'|'wet'|'foot'|'stop'|'back'|'deep'|'long'|'stumble'|'slip'|'spook'|'look'|'runout'|'stirrup'|'found'|'unseated'|'fall'|'buck'|'empty'|'broke'
- |'end'|'out'|'sum'|'again'|'rival'
+ |'end'|'out'|'sum'|'again'|'rival'|'face'
 type Range=readonly [number,number]
 type Want<K extends Key>=Facts[K]|(NonNullable<Facts[K]> extends number?Range:readonly NonNullable<Facts[K]>[])
 // All of it has to hold. A number wants that number, a pair of numbers a range
@@ -188,7 +188,7 @@ export class Commentary{
   this.plan('enter',length,n=>{const step=n+Number(called);return step===0?{who:9}:step===1?goal?{task:8,pair:3}:{pair:6,task:4.3,board:3}:step===2?goal?{pair:5,task:4,board:4,course:b.opener?4:1}:{task:6,board:3.4,course:3,pair:2}:{task:4,pair:3,board:3,course:3,place:1}},from)
  }
  // After the finish, until the next pair is called. With `again` the deciding fence is shown
- // once more in between: until then the result and the board, then the expert over the
+ // once more in between: until then the result and the rider's own face, then the expert over the
  // picture, and what is left comes with the page.
  after(length:number,again?:Again){
   // The word about the result comes a moment after the finish. A game that
@@ -197,7 +197,7 @@ export class Commentary{
   const from=Math.max(this.now,this.busy)+30
   if(again){
    const done=this.last?.tick??this.now,at=done+again.from*rate,to=done+again.to*rate
-   this.plan('after',(at-from)/rate,step=>step?{}:{board:7},from)
+   this.plan('after',(at-from)/rate,step=>step?{board:7}:{face:7,board:2},from)
    this.now=Math.max(at,this.busy+20)
    const j=again.jump,f=this.closed();for(const k of ['root','roots','hinds'] as const)delete f[k]
    this.f={...f,...blank,...(j?this.jumped(j):{at:label(this.course.g[again.gate]),num:this.course.g[again.gate].num}),look:again.kind,...(again.why?{why:again.why}:{})}
