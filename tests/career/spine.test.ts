@@ -114,8 +114,7 @@ for(const seed of [1,2,3,4,5,6,7,8,13]){
    whole(then,s,`Seed ${seed} ${s}/${w} ${t.key}`);any=true;told++
    // One card belongs to one day. A gap grows, so what is compared is the day.
    // A year later the same horse may stand at home after the same show again.
-   // He may also be lame twice in a year, for as many weeks each time.
-   const id=s+t.title+t.stands+t.line+(t.key.endsWith('.hurt')?t.at:''),day=t.kind+t.at;ok.ok((lines.get(id)??day)===day,`Seed ${seed}: ${t.line} is told twice`);lines.set(id,day)
+   const id=s+t.title+t.stands+t.line,day=t.kind+t.at;ok.ok((lines.get(id)??day)===day,`Seed ${seed}: ${t.line} is told twice`);lines.set(id,day)
    if(w===28)ok.deepEqual(thread(checkedMemory(JSON.parse(JSON.stringify(then))),s),thread(then,s),'The thread is the same after a save')
   }
   if(any)with_++

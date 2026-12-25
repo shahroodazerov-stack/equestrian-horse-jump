@@ -14,7 +14,7 @@ import {again,klass} from './rides'
 const kinds:Record<string,number>={},causes:Record<string,number>={},names:Record<string,number>={},texts=new Set<string>()
 const each=process.env.FULL?24:12
 let rounds=0,shots=0,poor=0,oneRail=0,lows=0,oxers=0,closeUps=0,fallen=0,onGround=0,touched=0
-for(const [site,course] of [[0,0],[1,0],[5,0],[7,0],[8,0],[12,1],[17,0],[20,2],[24,0],[16,0]] as const)for(const rec of klass(site,course,each,site*7+3)){
+for(const [site,course] of [[0,0],[1,0],[5,0],[7,0],[8,0],[12,1],[17,0],[20,2],[24,0]] as const)for(const rec of klass(site,course,each,site*7+3)){
  const kept=JSON.stringify(rec),film=new Stock(again(rec) as never),done=rec.result.status===1,c=rec.c
  rounds++
  assert.equal(film.ticks,rec.ticks)

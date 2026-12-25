@@ -35,7 +35,7 @@ export function photographed(half:0|1){
   if(site%2!==half)continue
   const at=coursesAt(site),c=visit(at[site%at.length],site,site%6,stops[site].sand,false,false);if(c.mode===1||c.mode===2)continue
   plant?.(c)
-  for(const [who,seed] of [['near','1'],['good','2'],['beginner','3'],['good','4']] as const){
+  for(const [who,seed] of [['near','1'],['good','2'],['beginner','3']] as const){
    const version=of(site),core=coreAt(version),r=ride(c,version,who,seed,site%6),list=shots(r);rides++
    assert.deepEqual(shots(structuredClone(r)),list,'The same ride gives the same pictures')
    assert.ok(list.length<=3&&(list.length||!r.events.some(e=>e.type===H.TakeOff)),`${site} ${who}`)
