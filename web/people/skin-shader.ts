@@ -315,7 +315,8 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      float seen=smoothstep(-.35,.55,dot(r_,Nb_))*mix(pow(a,1.4),1.,.25*a);
      {vec3 near_=besideLens();if(near_.g>0.&&under_>-.5&&under_<.5&&meat_<.5){float w_=pow(clamp(.5+.5*dot(mix(Ng_,normal,.6),normalize(geometryViewDir+(viewMatrix*vec4(0.,.35,0.,0.)).xyz)),0.,1.),1.6)*mix(a,1.,.45);reflectedLight.directDiffuse+=near_*(1.+2.1*deep)*w_*albedo_*.31831;reflectedLight.directSpecular+=near_*w_*(.010+.022*pow(nv,6.)*(oil_+damp_))*dull_;}}
      // Wet skin seen from the side would mirror the lamps of a hall as a white line round the chin and in the fold of the lid.
-     float wet_=(1.25+.95*deep+2.6*damp_*(1.-.8*smoothstep(.40,.80,1.-nv)))*mix(1.,.5,lid_);
+     // Deep skin lives from its sheen, but only where it looks at the sky: brow, cheekbone, bridge of the nose. Everywhere it is a grey veil.
+     float wet_=(mix(1.25,.70+2.3*smoothstep(-.05,.75,(vec4(r_,0.)*viewMatrix).y)*(.45+.55*oil_),deep)+2.6*damp_*(1.-.8*smoothstep(.40,.80,1.-nv)))*mix(1.,.5,lid_);
      reflectedLight.indirectSpecular*=mix(1.,stand_,.6)*seen*wet_*dull_*(under_<-.5?.45*open2_*(1.-.85*wet_back_):1.);
      {// Below the peak a lid mirrors the lining and the horse, not the blue sky: it was lilac, as if painted. The sheen on a cheek
       // keeps half of the colour of what stands round, or dark skin turns grey green beside a lawn.
@@ -323,6 +324,6 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      reflectedLight.indirectDiffuse+=soft_(aside_(normal,.8))*pow(1.-nv,3.5)*a*vec3(.030,.026,.023)*(1.-red_);}
     if(under_>.5){reflectedLight.directDiffuse*=shirt/max(albedo_,vec3(.01));reflectedLight.indirectDiffuse*=shirt/max(albedo_,vec3(.01));}`)
  }
- m.customProgramCacheKey=()=>'living-skin-63'
+ m.customProgramCacheKey=()=>'living-skin-65'
  return m
 }
