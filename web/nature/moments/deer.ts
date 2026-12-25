@@ -72,7 +72,7 @@ export function herdOf(r:Relief,low:boolean):Deer[]{
    const line=new T.CatmullRomCurve3(path,false,'centripetal');line.arcLengthDivisions=320;const long=line.getLength(),m=Math.floor(long/step),X=new Float32Array(m+1),V=new Float32Array(m+1),P=new T.Vector3();for(let j=0;j<=m;j++){line.getPointAt(j/m,P);X[j]=P.x;V[j]=P.z}
    const L=line.getLengths(320),of=(k:number)=>L[Math.round(k/6*320)]
    const seed=q(),fawn=i>4&&i%9===5,buck=!fawn&&!shy&&(i%6===2)?1:0
-   const o:Deer={X,V,long:m*step,over:of(2)*m*step/long,rail:of(3)*m*step/long,when:cross(a)-(shy?18.5:mix(37,21,ease(a/.4))),quick:mix(1.5,1.30,ease(a/.45)),leaps:[],strikes:[],size:fawn?.86:buck?1.22+.07*seed:1.06+.09*seed,buck,seed,late:q(),face:(q()<.5?-1:1)*(.35+1.0*q()),shy:Number(shy)}
+   const o:Deer={X,V,long:m*step,over:of(2)*m*step/long,rail:of(3)*m*step/long,when:cross(a)-(shy?16.4:mix(36,19,ease(a/.4))),quick:mix(1.5,1.30,ease(a/.45)),leaps:[],strikes:[],size:fawn?.86:buck?1.22+.07*seed:1.06+.09*seed,buck,seed,late:q(),face:(q()<.5?-1:1)*(.35+1.0*q()),shy:Number(shy)}
    // One hops over the edge of the bank, one over the trodden ride, all of them over the fence, and some for joy on the lawn.
    if(!shy&&q()<.62)o.leaps.push({s:mix(24,30,q()),long:6.2,high:.42})
    if(q()<.55||shy)o.leaps.push({s:o.over-(shy?6.4:3)+4*(shy?0:q()),long:shy?6.4:5.8,high:shy?.50:.36})
@@ -111,29 +111,29 @@ export function herdAt(r:Relief,all:readonly Deer[],m:number,speed:number):Stand
 function pale(r:Relief,way:Way,low:boolean){
  const k=new Kit(),q=rand(88),p:[number,number,number]=[0,0,0],posts:P[]=[];let m:number=fenced[0]
  while(m<fenced[1]){way.point(m,lawn,p);posts.push([p[0],r.height(p[0],p[1]),-p[1]]);const e:[number,number,number]=[0,0,0];let d=0;while(d<2.7){m+=.1;way.point(m,lawn,e);d=Math.hypot(e[0]-p[0],e[1]-p[1])}}
- const tone=()=>{const g=.20+.10*q();return [g*1.06,g,g*.90] as const}
+ const tone=()=>{const g=.155+.085*q();return [g*1.22,g,g*.72] as const}
  posts.forEach(([x,y,z],i)=>{
-  const h=.98+.10*q(),lean=.05*(q()-.5);k.beam([x,y-.25,z],[x+lean,y+h,z+lean*.6],.125+.03*q(),L.boards,tone(),.10)
+  const h=.95+.17*q(),lean=.13*(q()-.5);k.beam([x,y-.25,z],[x+lean,y+h,z+lean*.6],.125+.03*q(),L.boards,tone(),.10)
   const n=posts[i+1];if(!n)return
-  for(const up of low?[.80]:[.40,.80]){const a:P=[x,y+up+.05*(q()-.5),z],b:P=[n[0],n[1]+up+.05*(q()-.5),n[2]],fell=i===Math.floor(posts.length*.44)&&up>.6
+  for(const up of low?[.80]:[.40,.80]){const a:P=[x,y+up+.10*(q()-.5),z],b:P=[n[0],n[1]+up+.10*(q()-.5),n[2]],fell=i===Math.floor(posts.length*.44)&&up>.6
    if(fell)b[1]=n[1]+.10
    // A rail is split, not sawn: it bends a little and is thickest in the middle.
-   const c:P=[(a[0]+b[0])/2+.05*(q()-.5),(a[1]+b[1])/2+.05*(q()-.6),(a[2]+b[2])/2+.05*(q()-.5)],w=.085+.03*q(),t=tone();k.beam(a,c,.045,L.boards,t,w);k.beam(c,b,.045,L.boards,t,w*.92)}
+   const c:P=[(a[0]+b[0])/2+.05*(q()-.5),(a[1]+b[1])/2+.10*(q()-.6),(a[2]+b[2])/2+.05*(q()-.5)],w=.080+.045*q(),t=tone();k.beam(a,c,.045,L.boards,t,w);k.beam(c,b,.045,L.boards,t,w*.92)}
  })
  const g=k.geometry(),o=new T.Mesh(g,houseMaterial(.25));o.name='Park fence of cleft oak';o.castShadow=!low;o.receiveShadow=true;g.computeBoundingSphere();return o
 }
 // The colours of an English herd: brown with the last of its summer spots, menil (pale, with spots), black, and one white doe.
 const fur=`{float k_=fract(seed*7.77);bool white=seed>.955,black=!white&&k_>.80,menil=!white&&!black&&k_>.58;
- vec2 g=at.xy*11.+1.7*vec2(noise(at.xy*4.1+3.),noise(at.xy*4.1+8.));float spot=smoothstep(.31,.15,length(fract(g)-.5+.34*(vec2(noise(floor(g)*3.1),noise(floor(g)*3.1+7.))-.5)))*step(.36,noise(floor(g)*1.7+seed*9.))*smoothstep(.84,.94,at.y)*step(part,.5)*smoothstep(.55,.35,at.x);
+ vec2 g=at.xy*vec2(15.,17.)+1.9*vec2(noise(at.xy*4.1+3.),noise(at.xy*4.1+8.));float spot=smoothstep(.27,.10,length(fract(g)-.5+.34*(vec2(noise(floor(g)*3.1),noise(floor(g)*3.1+7.))-.5)))*step(.36,noise(floor(g)*1.7+seed*9.))*smoothstep(.84,.94,at.y)*step(part,.5)*smoothstep(.55,.35,at.x);
  fur=black?vec3(.040,.030,.023):menil?vec3(.36,.225,.115):vec3(.205,.105,.047);fur*=(.8+.4*noise(at.xy*6.))*mix(1.14,black?.7:.66,smoothstep(.96,1.13,at.y));
- fur=mix(fur,menil?vec3(.60,.52,.40):vec3(.40,.32,.23),spot*(black?.10:menil?.75:.42));
+ fur=mix(fur,menil?vec3(.60,.52,.40):vec3(.40,.32,.23),spot*(black?.06:menil?.62:.34));
  fur=mix(fur,black?vec3(.075,.058,.045):vec3(.43,.36,.27),smoothstep(.84,.74,at.y)*smoothstep(.40,.22,abs(at.x))*step(part,.5)*.85);
  if(part>.5&&part<1.5)fur=mix(fur,vec3(.20,.145,.095),.5);if(at.x>.36&&at.x<.72&&at.y>1.15)fur*=1.05;
  // The seat is white with a black rim, the long tail black above and white below.
- if(at.x<-.655&&at.y>.80)fur=black?vec3(.05,.042,.034):abs(at.z)>.088?vec3(.03):vec3(.62,.59,.52);if(part>6.5&&part<7.5)fur=under>.5&&!black?vec3(.64,.61,.55):vec3(.030,.025,.021);
+ {float w=smoothstep(-.575,-.655,at.x+.035*(noise(at.zy*19.)-.5))*smoothstep(.79,.87,at.y)*step(part,.5),edge=smoothstep(.066,.092,abs(at.z)+.018*noise(at.yx*23.));fur=mix(fur,black?vec3(.05,.042,.034):mix(vec3(.60,.57,.50),vec3(.032,.024,.018),edge),w*(1.-.6*edge*smoothstep(-.665,-.60,at.x)));}if(part>6.5&&part<7.5)fur=under>.5&&!black?vec3(.64,.61,.55):vec3(.030,.025,.021);
  if(part>1.5&&part<2.5)fur=vec3(.03);if(part>2.5&&part<3.5)fur=black?vec3(.035,.028,.022):vec3(.20,.13,.075);
  if(white){fur=vec3(.62,.565,.47)*(.86+.2*noise(at.xy*7.));if(part>1.5&&part<2.5)fur=vec3(.32,.20,.16);}
- if(part>3.5&&part<4.5)fur=at.y<.1?vec3(.03):mix(vec3(.150,.105,.066),vec3(.40,.33,.235),smoothstep(1.86,2.16,at.y));}`
+ if(part>3.5&&part<4.5)fur=at.y<.1?vec3(.03):mix(vec3(.120,.082,.050),vec3(.250,.190,.122),smoothstep(1.80,2.16,at.y));}`
 // Every hair at the rim of a deer that stands before the sun lets light through: gold round the whole animal.
 const rim=`
  #if NUM_DIR_LIGHTS>0
@@ -163,7 +163,7 @@ function thrown(most:number,sun:T.Vector3,key:T.Vector3,sky:number){
     if(look_.x<.5){if(d>.45+.5*n)discard;a=1.;c=mix(vec3(.050,.034,.020),vec3(.070,.088,.022),step(.55,fract(look_.z*13.)))*.3183*(key*(.35+.6*n)+fill);}
     else{a=smoothstep(1.,.05,d+.9*(n-.5))*look_.y*(1.-look_.w);
      // Drops: grains of light in a veil. Breath: only the veil.
-     if(look_.x<1.5){float s=noise(p_*vec2(15.,11.)+look_.z*170.+look_.w*3.);a*=.45+1.9*smoothstep(.66,.88,s);}
+     if(look_.x<1.5){float s=0.;for(int k=0;k<2;k++){vec2 q=p_*(k<1?6.5:11.)+look_.z*(k<1?71.:133.),i=floor(q),h=fract(sin(vec2(dot(i,vec2(12.9,78.2)),dot(i,vec2(39.3,11.1))))*43758.5);s+=step(.45,fract(h.x*7.+h.y*3.))*smoothstep(.16+.10*h.y,.02,length(fract(q)-.5-.5*(h-.5)));}a*=.40+3.2*s;}
      c=vec3(.86,.89,.92)*.3183*(key*(.16+.22*ahead_*ahead_+.55*pow(ahead_,8.))+fill*.9);if(a<.004)discard;a=min(a,.92);}
     gl_FragColor=vec4(c,1.);
     #include <fog_fragment>
@@ -224,7 +224,7 @@ function raise({root,r,way,sun,key,sky,clock,low}:Stage):Moment|undefined{
      if(!low&&far<60)for(let b=0;b<4;b++){const l=own+b*3.3+40,v=1.6+2.4*luck(l),h=.04+v*t-4.905*t*t;if(h<0)continue;const g=.5+2.4*luck(l+1),e=(luck(l+2)-.5)*2,X=hx-fx*g*t+fz*e*t,Z=hz-fz*g*t-fx*e*t;air.put(X,ground(X,Z)+h,Z,.018+.040*luck(l+3)**2,0,1,luck(l+4),t)}}
     // Breath: with every stride when it runs, now and then when it stands. It stays where it was breathed out.
     const nose=k*1.08,beat=1.5+.5*seed;for(let b=0;b<2;b++){const q=now/beat+seed*9,t=(q-Math.floor(q)+b)*beat,life=1.9;if(t>life)continue;const behind=Math.min(a.s,a.pace*t),w=a.pace>.5?along(o,a.s-behind,[0,0,0]):[a.x,a.v,0],X=w[0]+cs*(nose+.28*Math.min(1,t*2))+breath.value.x*t*.35,Z=-w[1]-sn*(nose+.28*Math.min(1,t*2))+breath.value.y*t*.35
-     air.put(X,r.height(w[0],w[1])+k*1.42+.16*t,Z,.07+.20*Math.sqrt(t),2,.10,luck(Math.floor(q)-b+seed*50),t/life)}
+     air.put(X,r.height(w[0],w[1])+k*1.42+.16*t,Z,.08+.24*Math.sqrt(t),2,.062,luck(Math.floor(q)-b+seed*50),t/life)}
     void d
    }
    air.end();mesh.forEach((o,j)=>{if(warm>0&&!count[j]){o.setMatrixAt(0,M.makeScale(0,0,0));count[j]=1}o.count=count[j];o.visible=count[j]>0;o.instanceMatrix.needsUpdate=true;for(const n of ['row_','mix_','who_'])o.geometry.attributes[n].needsUpdate=true})

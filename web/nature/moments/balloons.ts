@@ -12,17 +12,18 @@ import {cue,type Moment,type Plan,type Stage} from './cue'
 const {sin,cos,PI,min,max,abs,hypot,floor,sqrt}=Math,tau=2*PI,mix=(a:number,b:number,u:number)=>a+(b-a)*u,ease=(x:number)=>{const u=min(1,max(0,x));return u*u*(3-2*u)}
 const begun=1690,pace=10,seen=[1700,2420] as const
 // The meadow where the first one stands: metres of the course and to the left of it. When it is upright, when it leaves.
-const pad={at:1902,off:-31},upright=1784,leaves=1808
+const pad={at:1902,off:-28},upright=1784,leaves=1808
 type C=readonly [number,number,number]
 // Dyes that have been in the sun for some summers.
-const cream:C=[.60,.53,.41],navy:C=[.030,.052,.135],mustard:C=[.52,.305,.050],red:C=[.36,.030,.024],teal:C=[.030,.185,.180],wine:C=[.155,.018,.036],orange:C=[.56,.170,.026],green:C=[.028,.115,.052],sky:C=[.170,.310,.430],plum:C=[.120,.040,.130]
+const cream:C=[.43,.36,.25],navy:C=[.014,.028,.085],mustard:C=[.37,.185,.022],red:C=[.235,.014,.013],teal:C=[.010,.098,.105],wine:C=[.095,.008,.018],orange:C=[.37,.080,.010],green:C=[.012,.062,.026],sky:C=[.070,.165,.270],plum:C=[.062,.016,.070]
 // Where he sees each: at which metre of the course, degrees to the right of his way, how far, how high the basket hangs.
 // Then its cloth: 0 a spiral, 1 chevrons, 2 broad stripes, 3 plain with a band, 4 rings, 5 lozenges, 6 a sunburst from the crown.
 export const fleet:readonly {m:number,right:number,far:number,high:number,size:number,cloth:number,dye:readonly [C,C,C]}[]=[
- {m:1770,right:-17,far:330,high:33,size:1.0,cloth:1,dye:[navy,mustard,cream]},{m:1790,right:13,far:560,high:60,size:1.06,cloth:3,dye:[cream,cream,sky]},{m:1800,right:22,far:1080,high:120,size:1.0,cloth:4,dye:[orange,wine,mustard]},
- {m:2030,right:-6,far:300,high:28,size:.96,cloth:0,dye:[teal,cream,navy]},{m:2060,right:10,far:520,high:58,size:1.04,cloth:3,dye:[red,red,cream]},{m:2080,right:-16,far:1150,high:135,size:1.05,cloth:2,dye:[plum,mustard,cream]},
- {m:2190,right:11,far:360,high:38,size:1.0,cloth:5,dye:[green,cream,mustard]},{m:2230,right:-12,far:680,high:82,size:1.02,cloth:6,dye:[sky,navy,cream]},{m:2260,right:20,far:1300,high:150,size:1.0,cloth:0,dye:[red,mustard,cream]},
- {m:2350,right:-9,far:290,high:31,size:1.0,cloth:2,dye:[mustard,red,cream]},{m:2370,right:8,far:820,high:92,size:1.0,cloth:1,dye:[wine,sky,cream]}
+ {m:1800,right:15,far:240,high:27,size:1.0,cloth:1,dye:[navy,mustard,cream]},
+ {m:1920,right:13,far:250,high:28,size:1.04,cloth:3,dye:[wine,wine,mustard]},{m:1935,right:-13,far:430,high:47,size:1.0,cloth:4,dye:[orange,cream,navy]},
+ {m:2025,right:10,far:245,high:30,size:.98,cloth:0,dye:[teal,cream,navy]},{m:2060,right:15,far:440,high:49,size:1.04,cloth:3,dye:[cream,cream,red]},{m:2085,right:-12,far:760,high:86,size:1.05,cloth:2,dye:[plum,mustard,cream]},
+ {m:2200,right:12,far:235,high:28,size:1.0,cloth:5,dye:[green,cream,mustard]},{m:2225,right:-12,far:430,high:47,size:1.02,cloth:6,dye:[sky,navy,cream]},{m:2250,right:17,far:900,high:104,size:1.0,cloth:0,dye:[red,mustard,cream]},
+ {m:2345,right:-9,far:250,high:29,size:1.0,cloth:2,dye:[red,navy,cream]},{m:2375,right:11,far:480,high:53,size:1.0,cloth:1,dye:[wine,sky,cream]}
 ]
 const hero={cloth:0,dye:[red,mustard,cream] as const,size:1.04}
 export const timeOf=(t:number,way:{at:number})=>{const free=begun+pace*t,d=way.at-free;return free+60*Math.tanh(d/60)}
@@ -104,10 +105,10 @@ function cloth(clock:T.IUniform<number>){
    .replace('#include <aomap_fragment>',`if(cloth_>.5){
      #if NUM_DIR_LIGHTS>0
      // The sun comes in on the other side and shines out here through a second skin.
-     {float through=max(0.,-dot(normal,directionalLights[0].direction));vec3 dye=diffuseColor.rgb;reflectedLight.directDiffuse+=directionalLights[0].color*(.42*through+.075)*pow(dye,vec3(1.12))*(1.-.55*tape_)*(face_.z<.5?1.:.4);}
+     {float through=max(0.,-dot(normal,directionalLights[0].direction));vec3 dye=diffuseColor.rgb;reflectedLight.directDiffuse+=directionalLights[0].color*(.30*through+.035)*pow(dye,vec3(1.12))*(1.-.55*tape_)*(face_.z<.5?1.:.4);}
      #endif
      // And the flame from within: brightest over the mouth.
-     float up_=max(0.,body_.y-5.5);reflectedLight.directDiffuse+=fold_.z*vec3(3.4,1.75,.62)*(diffuseColor.rgb*.9+.012)*exp(-up_*up_*.011)*(1.-.5*tape_)*(.93+.07*sin(clock_*31.+fold_.w*9.));}`)
+     float up_=max(0.,body_.y-5.5);reflectedLight.directDiffuse+=fold_.z*vec3(4.6,2.2,.70)*(diffuseColor.rgb*.8+.010)*exp(-up_*up_*.024)*(1.-.5*tape_)*(.93+.07*sin(clock_*31.+fold_.w*9.));}`)
    .replace('void main() {','uniform float clock;\n#define clock_ clock\nvoid main() {')}
  m.customProgramCacheKey=()=>'balloon-cloth'
  const shade=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});shade.onBeforeCompile=s=>{s.uniforms.clock=clock;s.vertexShader=shape+s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=swollen(position);')};shade.customProgramCacheKey=()=>'balloon-shade'

@@ -42,4 +42,14 @@ for(const low of [false,true]){
  gaps.sort((a,b)=>a-b);console.log('deer',all.length,'nearest to him',nearest.toFixed(1),who,'· to each other',tight.toFixed(2),pair,'· highest leap',highest.toFixed(2),'· fastest',longest.toFixed(1),'· ahead of him when they cross',gaps[0].toFixed(0),gaps[gaps.length>>1].toFixed(0),gaps.at(-1)!.toFixed(0))
  ok(nearest>=14,`one comes to ${nearest.toFixed(1)} m of him: ${who}`);ok(tight>.62,`two stand ${tight.toFixed(2)} m from each other`)
 }
+const {balloons,heroAt,fleetAt,fleet,timeOf:hour}=await import('../../web/nature/moments/balloons')
+for(const low of [false,true]){
+ const {r,way,homes}=held('bluegrass',balloons,low,[1700,2420],low?9000:32000,5),p:[number,number,number]=[0,0,0]
+ // The one in the meadow: clear of the ride while its basket is low, and clear of every building.
+ for(const pace of [6,8.5,10.5,12])for(let t=0;t<760/pace;t+=.25){const at=1690+pace*t,m=hour(t,{at}),h=heroAt(r,m);way.point(at,0,p)
+  ok(h.y>=r.height(h.x,h.v)-.6,'the first balloon is in the ground');if(h.high<14)ok(r.near(h.x,h.v)>18,`the first balloon hangs ${h.high.toFixed(0)} m high over the ride`);if(h.high<20)ok(Math.hypot(h.x-p[0],h.v-p[1])>13||h.high>4,'he rides into it')
+  for(let i=0;i<fleet.length;i++){const f=fleetAt(r,i,m),ground=r.height(f.x,f.v);ok(f.y-ground>19,`balloon ${i} is ${(f.y-ground).toFixed(0)} m over the ground`);ok(Math.hypot(f.x-h.x,f.v-h.v)>30,`balloon ${i} meets the first`);if(f.y-ground<24)ok(r.near(f.x,f.v)>9,`balloon ${i} low over the ride`)
+   for(const s of homes.solid as {x:number,z:number,w:number,h:number}[])if(Math.hypot(s.x-f.x,s.z+f.v)<s.w/2+3)ok(f.y>r.height(s.x,-s.z)+s.h+1,`balloon ${i} in a roof`)
+   for(let j=0;j<i;j++){const g=fleetAt(r,j,m);ok(Math.hypot(g.x-f.x,g.v-f.v)>26,`balloons ${i} and ${j} touch`)}}}
+}
 assert.deepEqual([...wrong],[])
