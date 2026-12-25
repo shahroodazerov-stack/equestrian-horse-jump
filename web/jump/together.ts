@@ -23,9 +23,10 @@ export function goesOn(m:Mood,s:ArrayLike<number>,t:number,version:number){
 }
 // Whoever is left behind falls on the cantle and hangs on the mouth, and the horse says so in the same moment: head up,
 // back hollow, ears flat, jaw open. From riding 26 on the state tells how far behind he is. The farther the more: from the last
-// quarter alone it was gone again within .07 s, while the rider still hung there.
+// quarter alone it was gone again within .07 s, while the rider still hung there. Who was behind him before the fence already gets it with
+// the push: his head flew up by 9 cm in the tick in which he went off.
 export function jabbed(m:Mood,s:ArrayLike<number>,version:number){
  if(version<26||!(s[19]>=0))return
- const k=smooth((-s[WEIGHT]-.60)/.40)*smooth((1-s[19])/.15);if(!k)return
+ const k=smooth((-s[WEIGHT]-.60)/.40)*smooth((1-s[19])/.15)*smooth(s[19]*s[43]/.15);if(!k)return
  m.neck+=.21*k;m.head+=.20*k;m.crest-=.018*k;m.arch-=.016*k;m.ears[0]-=1.1*k;m.ears[1]-=1.1*k;m.jaw+=.55*k;m.white+=.6*k;m.nostril+=.3*k;m.swish+=.25*k
 }
