@@ -14,6 +14,7 @@ const winning=7.4
 export type Spoken={at:number,until:number,call:Call,told:Told,who:number}
 // `long` gives the seconds of a line if it was recorded.
 export function calls(h:Honour,long:(call:Call,told:Told)=>number|undefined):Spoken[]{
+ if(h.alone)return []
  const cls=classOf(h.class),out:Spoken[]=[];let at=first
  const add=(who:number,call:Call)=>{const q=h.in[who],told:Told={cls,country:landOf(q.team),rider:q.name,horse:q.horse},s=long(call,told)??(call==='winner'||call==='winnerTeam'?4.6:2.9);out.push({at,until:at+s,call,told,who});at=Math.max(at+s+.3,at+3.3)}
  // Three riders of one team are one call.
@@ -39,6 +40,7 @@ export function slowly(h:Honour,cuts:readonly Cut[],said:readonly Spoken[]):Cut[
 // The shots before the lap for these calls. Whoever has won waits in a picture of their
 // own while the second is called. The others have it with their own name.
 export function shots(h:Honour,said:readonly Spoken[]):Cut[]{
+ if(h.alone)return [{shot:'you',long:4.4}]
  // Behind the first three you have the first picture for yourself. Then you stand at
  // the end of the line, and on the lap you see all of them in front of you.
  if(h.in.length>3)return [{shot:'you',long:4.4},{shot:'line',long:walk-9},{shot:'salute',long:4.6},...full.filter(q=>q.shot==='lead'||q.shot==='shoulder')]

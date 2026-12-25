@@ -22,7 +22,7 @@ import {ownBody} from '../ride/core'
 import {sum as triesOf} from '../training/words'
 import {goOn} from '../show/away'
 import {ceremony} from '../show/honour/stage'
-import {fromCareer,fromOutcome} from '../show/honour/when'
+import {fromOutcome,inCareer} from '../show/honour/when'
 import {announce,legend,ui} from '../ui'
 import type {Jump} from './account'
 import {walkOn} from './cooldown'
@@ -107,8 +107,8 @@ function pressed(q:Sheet,own:ReturnType<typeof career.after>|undefined,row:Offer
  // The first three may ride in for the prize-giving. It waits until it is asked for,
  // and the next ride stands in its place once it has been.
  // Whoever is among the first three goes there first.
- const stands=at?.rows.find(r=>r.you)?.place||9,due=!q.filed&&!dueling()&&!clocked()&&given!==ride&&!own?.prized&&r.status===Ends.Complete&&!app.rehearsal&&app.lessonAt<0&&!app.course.land&&app.course.mode!==1&&app.course.mode!==2&&(app.course.entry?fromCareer(app.disk.career):fromOutcome(app.outcome))
- if(due&&!at?.waiting){const old=list.findIndex(o=>o.act==='c-prize');if(old>=0)list[old]={...list[old],act:'prizes'};else if(!own&&stands<4)list.unshift({act:'prizes',text:tr`Prize-giving`});else list.splice(own&&!own.title?0:1,own||list.length<2?0:1,{act:'prizes',text:tr`Prize-giving`})}
+ const stands=at?.rows.find(r=>r.you)?.place||9,due=!q.filed&&!dueling()&&!clocked()&&given!==ride&&!own?.prized&&r.status===Ends.Complete&&!app.rehearsal&&app.lessonAt<0&&!app.course.land&&app.course.mode!==1&&app.course.mode!==2&&(app.course.entry?inCareer(app.disk.career):fromOutcome(app.outcome)),named=due&&due.alone?tr`Lap of honour`:tr`Prize-giving`
+ if(due&&!at?.waiting){const old=list.findIndex(o=>o.act==='c-prize');if(old>=0)list[old]={...list[old],act:'prizes'};else if(!own&&stands<4)list.unshift({act:'prizes',text:named});else list.splice(own&&!own.title?0:1,own||list.length<2?0:1,{act:'prizes',text:named})}
  // One row, and on the first evening nothing in it that can wait.
  if((q.account.jumps.length||ride.marks.length||at)&&!(isFirstNight(app.course)&&list.length>3))list.push({act:'whole',text:tr`Report`})
  if(ride.steps.length)list.push({act:'last',text:tr`Replay`})
