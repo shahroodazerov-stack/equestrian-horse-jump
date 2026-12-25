@@ -3,6 +3,8 @@
 import * as T from 'three'
 import {open as reels} from './strip-page'
 // One picture. site: number of the arena, later ones plus 90, landscapes from 200.
+// track: one of the courses of that town. A hall has its own, and without it an older one is ridden
+// that is shown in the open air, see shownIn in content/small.ts.
 // look: where the lens points, degrees from the top of the plan to the right, so 0 is
 // the far side. The fence is the one that he jumps towards the lens at a quarter turn,
 // unless fence says which. off: seconds before (-) or after the middle of the jump.
@@ -11,15 +13,15 @@ import {open as reels} from './strip-page'
 // way: no fence, he canters there. The degrees say where he goes to, seen by the lens: 0 away
 // from it, -90 to the left, 180 towards it. beat: the moment of the stride. nth: the second
 // best moment, the third best and so on. kind: which part of it the lists show, see menu.py. free: metres between him and the next fence.
-export type Row={name:string,site:number,look:number,fence?:number,off?:number,at?:number,back?:number,up?:number,fov?:number,foot?:number,mount?:number,evening?:boolean,night?:boolean,rider?:string,weather?:number[],pupil?:number,way?:number,beat?:number,nth?:number,free?:number,kind?:string}
+export type Row={name:string,site:number,track?:number,look:number,fence?:number,off?:number,at?:number,back?:number,up?:number,fov?:number,foot?:number,mount?:number,evening?:boolean,night?:boolean,rider?:string,weather?:number[],pupil?:number,way?:number,beat?:number,nth?:number,free?:number,kind?:string}
 export async function open(canvas:HTMLCanvasElement){
  await reels(canvas)
  const w=window as any,deg=Math.PI/180
  const turn=(a:number)=>Math.abs(((a%360)+540)%360-180)
  const take=async(row:Row,frames:number)=>{
-  const {site,look,off=-.08,at=.7,back=8,up=.62,fov=36,foot=.17,mount=0,evening,night,rider='good',weather,pupil=.012,way,beat=.28,nth=0,free=9}=row
+  const {site,look,off=-.08,at=.7,back=8,up=.62,fov=36,foot=.17,mount=0,evening,night,rider='good',weather,pupil=.012,way,beat=.28,nth=0,free=9,track}=row
   // Begin anywhere to have the place and the ride.
-  const o={site,cam:0,from:240,every:2,lead:1,mount,evening,night,rider,weather}
+  const o={site,cam:0,from:240,every:2,lead:1,mount,evening,night,rider,weather,track}
   await w.reel(o)
   const run=w.going().run,s=run.s as Float32Array,gates=run.course.g as {k:number,p:number[],d:number[],alt?:number}[]
   const to=[Math.sin(look*deg),-Math.cos(look*deg)]
