@@ -34,7 +34,7 @@ function told(){
  return `<aside class="told"><p class="at">${teamFlag(placeAt(siteOf()).flag)}<b>${stop.name}</b><span>${counted(fencesOf(c),'fence')}</span></p><p class="best">${time===undefined?'':`<b>${tr`${time.toFixed(2)} s, ${ordinal(place)} of ${rows.length+1}`}</b> `}${mine}</p><p class="way">${say(c.question)}</p></aside>`
 }
 const lines=()=>`<div class="body lines">${places.map(({site},i)=>{const {time,place}=standing(site);return `<button data-act="town${i}" aria-pressed="${i===at}">${spelt(stops[site].city)}${time===undefined?'':`<small>${ordinal(place)}</small>`}</button>`}).join('')}</div>`
-const foot=()=>`<footer class="bar"><div class="actions"><button class="primary" data-act="town-ride">${tr`Ride`}</button></div><div class="legend"><span>${legend.more}</span><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Main menu`}</button></div></footer>`
+const foot=()=>`<footer class="bar"><div class="actions"><button class="primary" data-act="town-ride">${tr`Ride`}</button></div><div class="legend"><span>${legend.more}</span><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Back`}</button></div></footer>`
 const stand=()=>{const pic=String(siteOf()),x=horseAt(pic);return `--hx:${x};--ox:${x<.5?0:60}%${isWide(pic)?';--zoom:1':''}`}
 export function cities(){
  page('cities')
