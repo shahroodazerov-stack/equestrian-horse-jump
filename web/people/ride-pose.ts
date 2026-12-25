@@ -426,9 +426,9 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   const liftArm=air?ramp(arc,0,.14)*(1-ramp(arc,.22,.54)):0,openArm=mix(.45,1,sit.give)
   const sockets=sx.map((side,i)=>clavicle(side,at(SX,SY,SZ*side).distanceTo(targets[i])/armLength,openArm,liftArm,catchUp,shrug))
   // An arm above the head takes its shoulder with it, up to the ear, and the other one goes down for it.
-  const highs=[0,1].map(j=>act?act.hands[j].air*ramp(act.hands[j].to[1],.05,.50):0)
+  const highs=[0,1].map(j=>act?act.hands[j].air*ramp(act.hands[j].to[1],.0,.52):0)
   limbs.forEach(({arm,sleeve,hand,wrist:joinHand},j)=>{
-   const side=sx[j],joint=sockets[j],shoulder=at(SX+joint.x+(does?.shoulders[0]??0)+(bears?.shoulders[0]??0),SY+joint.y+(does?.shoulders[1]??0)+(bears?.shoulders[1]??0)+(act?.shoulders??0)+.045*highs[j]-.032*highs[1-j],(SZ-.020*highs[j])*side+joint.z),grip=targets[j]
+   const side=sx[j],joint=sockets[j],shoulder=at(SX+joint.x+(does?.shoulders[0]??0)+(bears?.shoulders[0]??0),SY+joint.y+(does?.shoulders[1]??0)+(bears?.shoulders[1]??0)+(act?.shoulders??0)+.038*highs[j]-.028*highs[1-j],(SZ-.020*highs[j])*side+joint.z),grip=targets[j]
    if(salute){
     // Join above the crest, exchange reins, then swing the free arm clear.
     grip.lerp(seat.clone().add(V(.394,.224,side*.034)),gatherHands)

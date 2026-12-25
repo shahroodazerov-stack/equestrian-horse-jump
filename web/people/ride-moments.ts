@@ -111,7 +111,7 @@ const greetings:readonly ((a:Act,t:number,g:Joy,s:1|-1,arm:Hand,other:Hand)=>voi
  // Out of the irons, and the fist goes up as if it had been held down for the whole round. Two short ones after it.
  (a,t,g,s,h)=>{
   const up=span(t,.06,.30,2.55,.65),arm=span(t,.10,.36,2.45,.46),over=hit(t,.48,.12,.26);let pump=0;for(let i=0;i<max(2,g.pumps);i++)pump+=hit(t,1.02+.34*i,.14,.18)
-  a.up=up;a.lift=.075*up;a.chest=-.16*arm-.05*over+.10*hit(t,.12,.12,.16);a.lean=-.06*s*arm;a.turn=.20*s*arm;a.shoulders=.036*arm
+  a.up=up;a.lift=.075*up;a.chest=-.16*arm-.05*over+.10*hit(t,.12,.12,.16);a.lean=-.03*s*arm;a.turn=.20*s*arm;a.shoulders=.036*arm
   a.look=.80*s*span(t,.55,.35,2.75,.5);a.gaze=.25*s*span(t,.45,.2,2.7,.4);a.nod=.10*arm;a.raise=.16*arm
   h.off=span(t,.02,.14,2.70,.34);h.air=arm;h.far=arm*(1-pump);h.to=[.05+.05*pump,.60+.012*over-.18*pump,.11+.03*pump];h.shut=mix(.62,g.shut?1:.05,arm);h.flat=g.shut?0:.8*arm
   // A shout, long and from below.
