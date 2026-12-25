@@ -8,13 +8,14 @@ import {horseOf} from '../../content/wardrobe'
 import {loadHide} from '../../web/hide'
 import {loadTack} from '../../web/tack'
 import {loadHair} from '../../web/hair'
+import {loadOwnHands} from '../../web/people/hand-own'
 import {loadThings} from '../../web/yard/barn/things'
 import {buildAt} from '../../web/yard/barn/newborn'
 import {out,type Grazer} from '../../web/yard/barn/out'
 import type {Sheep} from '../../web/yard/barn/herd'
 export async function open(W:number,H:number,low:boolean){
  const canvas=document.querySelector('canvas')!,{r}=await renderer(canvas);r.setSize(W,H,false);tagSubject();r.info.autoReset=false
- const loader=new GLTFLoader(),[body,light]=await Promise.all([loader.loadAsync('./horse/body.glb').then(withLite),loader.loadAsync('./horse/body-lite.glb'),loadHide(),loadTack(),loadHair(),loadThings()])
+ const loader=new GLTFLoader(),[body,light]=await Promise.all([loader.loadAsync('./horse/body.glb').then(withLite),loader.loadAsync('./horse/body-lite.glb'),loadHide(),loadTack(),loadHair(),loadThings(),loadOwnHands()])
  let now:Awaited<ReturnType<NonNullable<typeof out>>>|undefined
  // side=left,up,ahead and eye=x,y,z put the camera beside the horse, aim=x,y,z where it looks.
  // f: hour, week, wet, seed, herd=mare+foal+young+old+two, coat=, free=1, do=circle, at=id, t=seconds, call=after.

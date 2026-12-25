@@ -10,7 +10,8 @@ export const brief:Cut[]=[{shot:'line',long:4.5},{shot:'you',long:4.5}],still:Cu
 // In a Grand Prix the hymn follows for whoever has won it, on the face first and then up
 // to the hall, until the last chord. It is as long as the music, see web/music/pieces.ts.
 export const hymn:Cut[]=[{shot:'honoured',long:5.6},{shot:'hall',long:6}]
-// Television has the first picture of the lap, and then the player has the reins.
-export const off:Cut={shot:'post',long:4.6}
+// Television has the first pictures of the lap: all of them go by, and then you from the front
+// with the others behind you. After that the player has the reins and nobody is seen behind him.
+export const off:Cut={shot:'post',long:5.4},facing:Cut={shot:'lead',long:3.4}
 export const lapping=(n:Name)=>n==='post'||n==='lead'||n==='shoulder'||n==='ride'
 export const lasts=(cuts:readonly Cut[])=>cuts.reduce((t,c)=>t+c.long,0)

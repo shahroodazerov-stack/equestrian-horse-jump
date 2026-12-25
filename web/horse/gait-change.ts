@@ -39,7 +39,7 @@ const fenceOf=(s:Float32Array):Had=>({fence:s[20],next:s[24],left:s[21],strides:
 // So does the rein on which he leans: it is taken and given with every beat, and a trunk that tips over does not come back in between: one stride.
 // Whether he is to go at all has a line of its own (GOES), over half a second: three quick asks out of the halt would
 // otherwise take him out of his sit in a tenth.
-const GOES=-1,slow=[5,13,St.Leg,161,163,GOES],bows=[38,40,20,132,70,60],read=(s:Float32Array,place:number)=>place===GOES?clip(s[5]):s[place]
+const GOES=-1,slow=[5,13,St.Leg,161,163,GOES,156],bows=[38,40,20,132,70,60,60],read=(s:Float32Array,place:number)=>place===GOES?clip(s[5]):s[place]
 type Line={seen:Float32Array,sure:Uint8Array}
 const lines=new WeakMap<object,Line[]>(),line=(size:number):Line=>({seen:new Float32Array(size).fill(NaN),sure:new Uint8Array(size)})
 function calmed(ride:object,s:Float32Array,before:number,goes:boolean){

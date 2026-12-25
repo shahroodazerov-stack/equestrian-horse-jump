@@ -32,12 +32,13 @@ export function furniture(root:T.Object3D,ground:(x:number,z:number)=>number,ski
  // --- a gate of galvanised tube, and the trough of the same stuff
  const zinc=new T.MeshStandardMaterial({color:0x8d9492,roughness:.46,metalness:.75}),tubes:T.BufferGeometry[]=[],y=ground(gate,z1),tube=(a:T.Vector3,b:T.Vector3,r:number)=>{const c=new T.CylinderGeometry(r,r,a.distanceTo(b),10,1);c.applyQuaternion(new T.Quaternion().setFromUnitVectors(V(0,1,0),b.clone().sub(a).normalize())).translate((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);tubes.push(c)}
  for(const h of [.18,.42,.66,.90,1.18])tube(V(gate-1.75,y+h,z1),V(gate+1.75,y+h,z1),h>1?.024:.019);for(const x of [-1.75,0,1.75])tube(V(gate+x,y+.18,z1),V(gate+x,y+1.18,z1),.021);tube(V(gate-1.75,y+.18,z1),V(gate,y+1.18,z1),.017)
+ const swing=new T.Group(),bars=new T.Mesh(join(tubes.splice(0)),zinc);swing.position.set(gate-1.75,0,z1);bars.position.set(1.75-gate,0,-z1);bars.name='Gate';bars.castShadow=bars.receiveShadow=true;swing.add(bars);root.add(swing)       // it hangs on its left post and can be opened
  const [tx,tz]=trough,ty=ground(tx,tz),wall=(x:number,h:number,z:number,w:number,t:number,d:number)=>tubes.push(new T.BoxGeometry(w,t,d).translate(tx+x,ty+h,tz+z))
  wall(0,.34,-.31,1.9,.44,.012);wall(0,.34,.31,1.9,.44,.012);wall(-.95,.34,0,.012,.44,.62);wall(.95,.34,0,.012,.44,.62);wall(0,.13,0,1.9,.012,.62);wall(0,.565,-.32,1.96,.03,.035);wall(0,.565,.32,1.96,.03,.035);wall(-.965,.565,0,.035,.03,.66);wall(.965,.565,0,.035,.03,.66);for(const x of [-.7,.7])wall(x,.06,0,.09,.13,.56)
- const merged=join(tubes);const metal=new T.Mesh(merged,zinc);metal.name='Gate and trough';metal.castShadow=metal.receiveShadow=true;root.add(metal)
+ const merged=join(tubes);const metal=new T.Mesh(merged,zinc);metal.name='Trough';metal.castShadow=metal.receiveShadow=true;root.add(metal)
  const water=new T.Mesh(new T.PlaneGeometry(1.88,.60).rotateX(-Math.PI/2).translate(tx,ty+.49,tz),new T.MeshStandardMaterial({color:0x141a16,roughness:.04,metalness:0,envMapIntensity:1}));water.name='Water';root.add(water)
  for(const k of ['bark','stone','slab','ends','earth'] as const)skin[k].dispose()
- return {trough:V(tx,ty+.49,tz-.1)}
+ return {trough:V(tx,ty+.49,tz-.1),gate:swing}
 }
 function join(list:T.BufferGeometry[]){
  const p:number[]=[],n:number[]=[],i:number[]=[];for(const g of list){const o=p.length/3;p.push(...g.attributes.position.array);n.push(...g.attributes.normal.array);for(const k of g.index!.array)i.push(k+o);g.dispose()}
