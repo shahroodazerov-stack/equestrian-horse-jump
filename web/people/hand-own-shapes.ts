@@ -28,7 +28,7 @@ const hook=pose([19,20,14,10,-30],[45,86,44,1],[50,88,50,0],[49,92,46,-1],[36,98
 const beneath=(()=>{const p=with_('under',.7);p[0]=-14;p[1]=6;p[2]=18;return p})()
 // On the back of a brush it bent the end of the thumb by seventy degrees, and from above one saw a stump. A thumb lies along the
 // wood, nearly straight, with its nail to be seen.
-const onWood=(()=>{const p=with_('brush',.85);p[0]=2;p[1]=22;p[2]=16;p[3]=31;p[4]=-20;return p})()
+const onWood=(()=>{const p=with_('brush',.85);p[0]=-15;p[1]=20;p[2]=17;p[3]=13;p[4]=-27;return p})()
 export const shapes:Record<Shape,(round?:number,press?:number)=>Pose>={
  rest:()=>rest,
  // With a radius the fingers follow a round shoulder or neck.

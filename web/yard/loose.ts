@@ -397,6 +397,9 @@ export function loose(model:T.Object3D,{look,who,low=false,build=grown,shape=0,b
  mane.traverse(o=>{
   // The mane of single hairs hangs on no bones, and was passed over here: it was silver again.
   const shine=o instanceof T.Mesh?(o.material as T.Material).userData?.shine:undefined;if(black&&shine)shine.value*=.22
+  // The broad bands under the hairs of the mane begin on the crest, and from the side to which it does not fall their ends
+  // stood up behind it as a row of black crumbs. As far as they stand up there are only single hairs.
+  if(o instanceof T.Mesh&&o.name==='Mane locks'){const m=o.material as T.Material,was=m.onBeforeCompile.bind(m),key=m.customProgramCacheKey.bind(m);m.onBeforeCompile=(s,r)=>{was(s,r);s.fragmentShader=s.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n if(lockAt.y<.36)discard;')};m.customProgramCacheKey=()=>key()+'-combed'}
   if(!(o instanceof T.SkinnedMesh))return
   // The short hair at the outline was made from the skin as it is now.
   if(o.geometry.userData.part!=='fur')o.geometry=limber(bent(o.geometry,true),from,first,one);o.bind(skeleton,o.bindMatrix)})
