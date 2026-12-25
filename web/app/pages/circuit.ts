@@ -87,7 +87,7 @@ export function circuit(){
  ui.innerHTML=`<div class="cover stage panel ${app.wild<0?'tourpage':'lined'} ${air()} arrive"><img class="ground" alt="" style="${stand()}" src="./venues/${picture()}.webp"><header><h1>${title}</h1></header>${foot(inside())}</div>`
  announce(title+(app.wild<0?', '+spelt(stops[app.site].city):''));ahead()
 }
-const foot=(html:string)=>html+`<div class="legend">${app.wild<0?`<span class="turner"><button data-act="other-1" aria-label="${tr`Previous place`}"><i>←</i></button><button data-act="other1" aria-label="${tr`Next place`}"><i>→</i></button>${tr`Place`}</span>`:`<span>${legend.more}</span>`}<button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Main menu`}</button></div></footer>`
+const foot=(html:string)=>html+`<div class="legend">${app.wild<0?`<span class="turner"><button data-act="other-1" aria-label="${tr`Previous place`}"><i>←</i></button><button data-act="other1" aria-label="${tr`Next place`}"><i>→</i></button>${tr`Place`}</span>`:`<span>${legend.more}</span>`}<button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Back`}</button></div></footer>`
 // The pictures of the next two places are there before anybody goes on.
 // And the place itself is built behind its photograph, for the horse that will be ridden there.
 const rides=()=>app.wild<0?{c:enter(),horse:app.mount%3}:{c:withWeather(trails[app.wild]),horse:app.horse}
@@ -124,7 +124,7 @@ ui.addEventListener('laid',e=>{
  choose(m[1],+m[2]);show()
 })
 // What the buttons do.
-on('circuit',()=>{if(app.screen==='home')app.wild=-1;circuit()})
+on('circuit',()=>{if(['home','rides'].includes(app.screen))app.wild=-1;circuit()})
 on('trails',()=>{if(app.wild<0)app.wild=lastTrail(app.disk);circuit()})
 on('city* land*',(id,a)=>{
  const was=order.indexOf(app.site);choose(a.slice(0,4),id)

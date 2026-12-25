@@ -14,6 +14,8 @@ import {aims,said as aimLine,type Now} from './aims'
 import {riders,type Memory,type Rider,type Vow,type Who} from './facts'
 import {all,warmth} from './memory'
 import * as R from './rail'
+import {suits} from './hand/habit'
+import {opens} from './road'
 import {side} from './side'
 import {loud,monday,weekend,type Word} from './monday'
 import {nearest,read,remember,scene,type Coming,type Effect,type Moment,type Told,type Where} from './story'
@@ -46,7 +48,7 @@ export function talker(h:Host){
  const stabled=()=>h.life().state!.horses.map(q=>({h:q.id,fresh:Math.round(q.fresh),ready:q.grade,...(q.owner||q.call||q.lent||q.guest?{}:{worth:K.valueOf(q)})}))
  function moment(where:Where,more:Partial<Moment>):Moment{
   const c=h.life(),y=c.state!,m=h.memory(),v=y.visit,s=v&&showOf(v.season,v.show),soon=v?[]:stops()
-  return {where,at:week(),seed:y.seed,...(y.heard?{heard:y.heard}:{}),horses:stabled(),room:K.boxes(y)-y.horses.length,cash:Math.round(c.cash),...(soon.length?{soon}:{}),
+  return {where,at:week(),seed:y.seed,...(y.heard?{heard:y.heard}:{}),horses:stabled(),rank:K.rankOf(c),room:K.boxes(y)-y.horses.length,cash:Math.round(c.cash),...(soon.length?{soon}:{}),
    ...(s&&v?{show:{place:s.place,level:s.level},here:riders.filter(r=>v.line.riders.includes(m.ids[r]!)),...(v.live?{with:riders.filter(r=>v.live!.rows.some(q=>q.id===m.ids[r]))}:{}),free:free(),...(v.called?{called:true,side:side(c)}:{})}:{}),...more}
  }
  const words=(o:Open)=>read(h.memory(),o.told,lang())
@@ -74,8 +76,9 @@ export function talker(h:Host){
  function carry(e:Effect,vows:Vow[]):boolean{
   const c=h.life(),y=c.state!,m=h.memory(),horse=(id:number)=>y.horses.find(q=>q.id===id)
   switch(e.k){
-   // What you ride for one day stands on the page of the week.
-   case 'dream':return true
+   // What you ride for one day stands among the goals. The page isn't drawn again for it:
+   // that would take away what she says to your answer.
+   case 'dream':return false
    case 'cash':c.cash+=e.n;return true
    case 'fresh':{const q=horse(e.h);if(q)q.fresh=Math.min(100,Math.max(0,q.fresh+e.n));return true}
    case 'scratch':if(y.visit?.live){y.visit.live=undefined;delete y.visit.live}K.skip(c);return true
@@ -106,7 +109,7 @@ export function talker(h:Host){
    const q=y.horses.find(p=>p.id===d.h);if(!q||y.horses.length<2)continue
    const v=q.owner?0:K.saleOf(q);if(!(q.owner?K.handBack:K.sell)(c,q.id))continue
    // The books hold what was paid and not what the horse is worth.
-   c.cash+=d.price-v;y.sums.horses=(y.sums.horses??0)+d.price-v;m.facts.push({k:'trade',at:week(),what:'sold',h:d.h,price:d.price,to:d.to})
+   c.cash+=d.price-v;y.sums.horses=(y.sums.horses??0)+d.price-v;m.facts.push({k:'trade',at:week(),what:'sold',h:d.h,price:d.price,to:d.to,...(q.hand?{hand:suits(q.hand)}:{})})
    if(d.to==='valentin'&&wants(q))takes(y.world,'valentin',q)
   }
   delete y.deals
@@ -162,7 +165,7 @@ export function talker(h:Host){
   one:(who:Who,text:string)=>short(who,[text],'rest'),
   // What you ride for, in three sentences.
   aims(show?:{classes:Now['classes']}){
-   const c=h.life(),y=c.state!,m=h.memory(),soon=stops(),now:Now={at:week(),horses:stabled(),soon,doors:soon.filter(q=>q.first),licensed:K.licensed(y),...show},a=aims(m,now)
+   const c=h.life(),y=c.state!,m=h.memory(),soon=stops(),now:Now={at:week(),horses:stabled(),soon,doors:soon.filter(q=>q.first),licensed:K.licensed(y),rank:K.rankOf(c),...(soon.length?{}:opens(c)),...show},a=aims(m,now)
    return ([[tr`Next`,a.near],[tr`This year`,a.season],[tr`One day`,a.dream]] as const).map(([name,aim])=>[name,aimLine(m,aim,now,lang())] as const).filter(q=>q[1])
   }
  }

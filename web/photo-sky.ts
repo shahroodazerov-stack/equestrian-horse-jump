@@ -26,7 +26,8 @@ for(const [id,s] of Object.entries(newer))photographed[+id]=s.elevation
 // Irradiance of the sun on a surface facing it, colour of that light,
 // irradiance of the sky on level ground and the exposure of the camera.
 // Clear skies keep the measured ratio of about five to one. pale: share of its
-// colour that the light of the sky loses on the way to the ground. relief: how much of
+// colour that the light of the sky loses on the way to the ground, below zero nothing, as in the
+// last minutes of sun, when the shade is as blue as the sky. relief: how much of
 // the shape of its clouds the picture shows, 1 as the plate has it. A plate of a closed
 // sky is softer than a photograph of one, and thin cloud round the sun is so bright that
 // half of the picture would be white: there it is less than 1.
@@ -100,10 +101,13 @@ export function loadPlate(id:number){
 
 // Slide the clouds vertically so the bright part of the sky surrounds
 // the sun of this venue. Schlick's bias keeps the horizon and the
-// zenith fixed with a continuous slope between them.
-function elevationBias(id:number,sun:T.Vector3){
- const a=Math.asin(clip(sun.clone().normalize().y,.02,.999))/(PI/2),b=(photographed[id]??45)/90
- return (a/b-1)/(1-a)
+// zenith fixed with a continuous slope between them. Clear air can be pulled as far as it
+// takes. Clouds can not: under a sun at 74 degrees those of Mexico stood four times as high
+// over the horizon as in the photograph, and the sky was a curtain of smears.
+const cloudless=new Set([0,2,6,7,11,15,16,20,25,26,33,34,37]),pulled=1.6
+export function elevationBias(id:number,sun:T.Vector3){
+ const a=Math.asin(clip(sun.clone().normalize().y,.02,.999))/(PI/2),b=(photographed[id]??45)/90,bias=(a/b-1)/(1-a)
+ return cloudless.has(id)?bias:clip(bias,1/pulled-1,pulled-1)
 }
 
 // Skies without a bright part that would have to follow the sun.
@@ -258,7 +262,7 @@ function palest(p:Plate){
 // a band of stands along the horizon, and footing lit by sun and sky.
 export function skyProbe(p:Plate,rig:Rig,sun:T.Vector3,s:Surround){
  const width=256,height=128,out=new Float32Array(4*width*height),c=[0,0,0]
- const axis=sun.clone().normalize(),lit=s.total/PI,pale=max(rig.pale??0,rig.sun?palest(p):0)
+ const axis=sun.clone().normalize(),lit=s.total/PI,pale=(rig.pale??0)<0?0:max(rig.pale??0,rig.sun?palest(p):0)
  for(let j=0;j<height;j++){
   const el=((j+.5)/height-.5)*PI,y=sin(el),r=cos(el)
   for(let i=0;i<width;i++){

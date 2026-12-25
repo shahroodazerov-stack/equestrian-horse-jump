@@ -3,6 +3,7 @@
 import {rider as listed} from './interface/names'
 import {counted,language,ordinal,say,small,spelt,tr} from '../content/text'
 import './career.css'
+import './career/hand/hand.css'
 import {label,type Course} from '../content/courses'
 import {trails,landOf} from '../content/country'
 import {shortcut} from '../content/jumpoff'
@@ -67,6 +68,8 @@ import * as L from './career/level'
 import {advised,dial,turned as dialled} from './career/pages/strength'
 import {between} from './career/between'
 import {book,horseKeys,riderKeys} from './career/pages/horse'
+import {handPart,handTab} from './career/hand/page'
+import {trace} from './interface/trace'
 import {horseOf,rider as riderRated} from './career/ratings'
 import * as W from './career/showday'
 import {type Much} from '../content/season-weekend'
@@ -515,7 +518,7 @@ export function careerPages(h:Host){
  // How a class is won, before the first one of its kind, unless the page of the show has just
  // said it. Before the very first round it is the one rule that decides them all.
  let ruled=''
- const ruleOf=(k:Class)=>rode(k.kind)||ruled===k.kind?'':state().log.length?say(how[k.kind]):tr`A rail down is four faults. The fewest faults win, then the clock.`
+ const ruleOf=(k:Class)=>rode(k.kind)||ruled===k.kind?'':state().log.length?say(how[k.kind]):tr`Fewest rails down, then time.`
  // On the first day of a career the horse keeps to the line, and on the next one the reins are
  // handed over with the keys for it, once. Whoever knows it hears neither.
  const kept=()=>dayOne(life())&&!!h.led?.()
@@ -561,9 +564,11 @@ export function careerPages(h:Host){
   const seen=D.describe(life());if(seen)D.after(r,seen)
   let part:number|undefined
   if(t.cls.kind==='phases'){const i=phaseEnd(c),e=r.events.filter(q=>q.index===i&&[4,6].includes(q.type)).at(-1);part=e&&r.result.status===1?Math.max(1,Math.round((r.ticks-e.tick)/1.2)/100):r.result.time;if(r.result.status===1)part=Math.min(part,r.result.time)}
-  verdict=now().ridden(c,r.events,r.result,{tired,...(part===undefined?{}:{part})},()=>memory().facts.push(...settle(memory(),K.now(life()))))?.verdict
+  verdict=now().ridden(c,r.events,r.result,{tired,...feltIn(r),...(part===undefined?{}:{part})},()=>memory().facts.push(...settle(memory(),K.now(life()))))?.verdict
   return verdict&&K.feats(verdict)
  }
+ // What he has learned from the round. The trace is there already when the horse has cantered out.
+ const feltIn=(r:Ride)=>{const {felt}=trace(r);return felt?{felt}:{}}
  let tired=0,yardSays='',voiced='',stood_:K.Stood|undefined,opening_:Opened|{text:'',came:false}|undefined
  // What the class that was just ridden has opened. The others ride their week in a copy, so the
  // place in the world is the one of Monday, on this page and on the one of the evening.
@@ -735,13 +740,13 @@ export function careerPages(h:Host){
  function ownPage(){
   const y=state(),q=y.horses.find(h=>h.id===own);if(!q){horses();return}
   tab=2;back='career';h.page('career','c-sub0');redraw=ownPage
-  const wrongHere=wrong(q.id),m2=memory(),known=m2.horses[q.id],last=[...y.log].reverse().filter(r=>r.o===q.name).slice(0,8),r=ratedNow(q),b=book(m2,q.id,y.seed,leaf),at=leaf===0||!b.years.length?0:b.now!
+  const wrongHere=wrong(q.id),m2=memory(),known=m2.horses[q.id],last=[...y.log].reverse().filter(r=>r.o===q.name).slice(0,8),r=ratedNow(q),b=book(m2,q.id,y.seed,leaf),at=leaf===handTab&&q.hand?handTab:leaf===0||!b.years.length?0:b.now!
   const open=picking===q.id,facts=[tr`${q.age} years, ${say(K.sexes[q.sex])}, ${builds[strideOf(q)]}`,known?.owner||q.call?tr`Belongs to ${ownerName(q)??people[known!.owner!].name}`:''].filter(Boolean).join('. ')
   sheet({kind:'atdoor leaf onehorse',picture:'',door:doorOf(q),title:q.name,purse:[],back:tr`Back`,under:`<p class="under">${facts}</p>`,
    body:`${numbers([[tr`Overall`,String(r.all)],...horseKeys.map((k):Num=>[ratingName[k][tongue()],String(r[k])])])}${numbers([[tr`Rounds`,String(q.rides)],q.rides?[tr`Clear`,String(q.clear)]:undefined,q.wins?[tr`Won`,String(q.wins)]:undefined,q.won?[tr`Prize money`,money(q.won)]:undefined])}
    ${wrongHere?`<div class="wrong">${wayOn(life(),wrongHere,sure,false)}</div>`:''}
-   ${open?lastList(life(),plan(),q):`${line_(lastSet(life(),q))}<div class="parts tabs">${[0,...b.years].map(n=>`<button class="tab${n===at?' active':''}" data-act="c-leaf${n}" aria-pressed="${n===at}">${n?tr`Book, season ${n}`:tr`Results`}</button>`).join('')}</div>
-   ${at?`<div class="full diary" tabindex="0" role="region" aria-label="${tr`Tomek’s book`}">${b.html}</div>`:last.length?rows_(last.map(r=>line2([`${fl(flagOf(r.p))}${spelt(places[r.p].city)}`,say(kinds[r.k]),m(r.h),r.n?`<b>${ordinal(r.n)}</b>`:tr`Out`,r.k==='bars'?'':String(r.f),r.t?h.time(r.t):''])),tr`Last results`,'lasts'):line_(tr`Not started yet.`)}`}`,
+   ${open?lastList(life(),plan(),q):`${line_(lastSet(life(),q))}<div class="parts tabs">${[0,...(q.hand?[handTab]:[]),...b.years].map(n=>`<button class="tab${n===at?' active':''}" data-act="c-leaf${n}" aria-pressed="${n===at}">${n===handTab?tr`Habits`:n?tr`Book, season ${n}`:tr`Results`}</button>`).join('')}</div>
+   ${at===handTab?handPart(q):at?`<div class="full diary" tabindex="0" role="region" aria-label="${tr`Tomek’s book`}">${b.html}</div>`:last.length?rows_(last.map(r=>line2([`${fl(flagOf(r.p))}${spelt(places[r.p].city)}`,say(kinds[r.k]),m(r.h),r.n?`<b>${ordinal(r.n)}</b>`:tr`Out`,r.k==='bars'?'':String(r.f),r.t?h.time(r.t):''])),tr`Last results`,'lasts'):line_(tr`Not started yet.`)}`}`,
    actions:primary('yard',tr`To the yard`)+lastAct(life(),m2,q,open)+grew.button(q)+P.toPictures(life(),q.id)})
   knock(q,y.seed)
  }

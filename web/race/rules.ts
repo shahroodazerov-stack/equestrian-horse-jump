@@ -101,5 +101,8 @@ export class Race{
 }
 // A match goes to the first with three races.
 export const champion=(wins:readonly number[]):Lane|undefined=>wins[0]>=enough?0:wins[1]>=enough?1:undefined
+// What the next race starts from: a match that somebody has won is over, and a new one begins where
+// that one did, whether they go on, start again out of the pause or take up another controller.
+export const opens=(wins:readonly number[],now:Which,first:Which):{wins:[number,number],which:Which,fresh:boolean}=>champion(wins)===undefined?{wins:[wins[0],wins[1]],which:now,fresh:false}:{wins:[0,0],which:first,fresh:true}
 export const placeOf=(site:number):number=>(places as readonly number[]).includes(site)?site:places[0]
 export const nextPlace=(site:number)=>places[((places as readonly number[]).indexOf(site)+1)%places.length]

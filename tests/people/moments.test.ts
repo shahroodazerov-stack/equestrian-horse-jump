@@ -18,7 +18,8 @@ const names=['Elena','Marcus','Marta','Halvard','Luana','Valentin'],part=process
 // The six do not depend on each other, so three processes look at two each. In one it took 235 s here and over 240 s on GitHub.
 const others=Promise.all(process.send||process.env.WHO?[]:[1,2].map(i=>new Promise<void>((yes,no)=>{const c=fork(fileURLToPath(import.meta.url),[String(i)],{execArgv:process.execArgv});c.once('error',no);c.once('exit',n=>n===0?yes():no(new Error(`${names[2*i]} or ${names[2*i+1]} failed`)))})))
 const hold=(what:string,v:number,lo:number,hi:number)=>{if(!(v>=lo&&v<=hi))wrong.push(`${what} is ${v.toFixed(1)}, wanted ${lo} to ${hi}`)}
-const run=ridden({rider:'good'}),low=await mare(true),last=run.rec.events.filter(e=>e.type===H.Landing).at(-1)!.tick
+// One ride for good, on the riding it was measured on, as in light-seat.test.ts.
+const run=ridden({rider:'good',version:32}),low=await mare(true),last=run.rec.events.filter(e=>e.type===H.Landing).at(-1)!.tick
 for(const who of who_){
  const still=await stage(true,who,0,true),moving=pair(low,0,0,true,run.course,false,{...lookOf(0),who})
  // The cup is in his hands before it begins and after it ends: tests/show/honour-cup.test.ts. For home see home.test.ts.

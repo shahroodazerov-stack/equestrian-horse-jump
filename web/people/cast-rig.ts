@@ -126,7 +126,7 @@ export function rig(world:T.Object3D,me:Person,low:boolean){
  // Two bones from `a` towards `b`, bent to the side of `pole`. Gives the joint between and moves an end that is too far.
  const between=(a:T.Vector3,b:T.Vector3,u:number,l:number,pole:T.Vector3)=>{const d=b.clone().sub(a),far=min(d.length(),(u+l)*.992),n=d.normalize();b.copy(a).addScaledVector(n,far);const x=(u*u-l*l+far*far)/(2*far),h=sqrt(max(0,u*u-x*x)),out=pole.clone().addScaledVector(n,-pole.dot(n)).normalize();return {joint:a.clone().addScaledVector(n,x).addScaledVector(out,h),out,n}}
  const self={
-  who:me.who,mesh:him.mesh,wears:him.wears,dyes:him.dyes,face:him.face,high,person:me,stage:data,
+  who:me.who,mesh:him.mesh,wears:him.wears,dyes:him.dyes,face:him.face,high,person:me,stage:data,body:him,
   // Of the last pose, in the frame of the world: where the hands, the eyes and a place on the trunk are.
   hands:[V(),V()],elbows:[V(),V()],wrists:[V(),V()],short:[0,0],eye:V(),turns:[new T.Quaternion(),new T.Quaternion()],root:{x:0,z:0,turn:0} as Place,feet:[] as Foot[],
   // From the frame of the person into the world and back.

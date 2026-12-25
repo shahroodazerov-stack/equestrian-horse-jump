@@ -32,5 +32,5 @@ export function longLens(c:Course,path:readonly P[]):Long|undefined{
 // low, and puts its nose down to the knee: it gets a larger picture, from the ground up.
 export function longPicture(l:Long,x:number,z:number,ground:number,slim:boolean,gallop=false){
  const to:At=[x,(gallop?1.46:middle)+ground,z],away=hypot(x-l.at[0],to[1]-l.at[1],z-l.at[2])
- return {at:l.at,to,away,fov:2*atan((gallop?2.9:tall)*(slim?1.1:1)/2/away)*180/PI,open:.05}
+ return {at:l.at,to,away,fov:2*atan((gallop?2.9:tall)*(slim?1.35:1)/2/away)*180/PI,open:.05}
 }

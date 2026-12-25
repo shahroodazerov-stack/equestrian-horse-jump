@@ -5,11 +5,12 @@
 import * as T from 'three'
 import {rand} from '../mesh'
 import {riverOf} from '../../content/country'
-import {noise,type Relief} from '../wild-relief'
+import {noise,smooth,type Relief} from '../wild-relief'
 import {noiseShader} from '../wild-ground'
 import {nearRows} from '../cells'
 import {Kit,L,houseMaterial,type C} from '../wild-houses'
 import {wayOf} from './progress'
+import {wallPiece,yardOf} from './masonry'
 import {blades,fern,stone,tone} from './place-kit'
 import {roomsOf} from './rooms'
 
@@ -120,19 +121,16 @@ function planks(){
  }
  m.customProgramCacheKey=()=>'four-board';return m
 }
-// A yard of wall: beds of grey limestone, no two stones alike, and a row on edge along the top that leans one way.
-function rockFence(fine:boolean,seed:number){
- const k=new Kit(),q=rand(seed),grey=(v:number):C=>[.300*v,.292*v,.268*v],top=.94
- const block=(x0:number,x1:number,y0:number,y1:number,v:number)=>{const a=.29-.10*y0/top,b=.29-.10*y1/top;for(const e of [-1,1]){const j=fine?.030*(q()-.4):0,A=e*(a+j),B=e*(b+j),c=e>0?[[x0,y0,A],[x1,y0,A],[x1,y1,B],[x0,y1,B]]:[[x1,y0,A],[x0,y0,A],[x0,y1,B],[x1,y1,B]];k.face(c[0] as never,c[1] as never,c[2] as never,c[3] as never,L.stucco,grey(v*(.80+.45*q())),1,[q()*9,q()*9])
-  // The upper bed of a stone that stands out catches the light.
-  if(fine&&j>.004)k.face(...(e>0?[[x0,y1,B],[x1,y1,B],[x1,y1,B-.05],[x0,y1,B-.05]]:[[x1,y1,B],[x0,y1,B],[x0,y1,B+.05],[x1,y1,B+.05]]) as [never,never,never,never],L.stucco,grey(v*1.15))}}
- if(fine){
-  // What lies between the stones is dark: a plain core a little behind their faces.
-  for(const e of [-1,1]){const c=[[0,-.35,.255],[1,-.35,.255],[1,top,.155],[0,top,.155]].map(([x,y,z])=>e>0?[x,y,z]:[1-x,y,-z]);k.face(c[0] as never,c[1] as never,c[2] as never,c[3] as never,L.stucco,grey(.16))}
-  let y=-.06;while(y<top-.03){const h=Math.min(top-y,.075+.085*q());let x=0;while(x<1){let w=(.14+.26*q());if(x+w>.90)w=1-x;block(x+.006,x+w-.006,y+.007,y+h-.004,1);x+=w}y+=h}
- }else{let x=0;for(const w of [.31,.40,.29]){block(x,x+w,-.35,.30,.52+.30*q());block(x,x+w,.30,.62,.62+.36*q());block(x,x+w,.62,top,.50+.40*q());x+=w}}
- const n=fine?11:5;for(let i=0;i<n;i++){const h=(fine?.20:.13)+(fine?.10:.17)*q(),w=.92/n;k.box((i+.5)/n,top+h/2-.02,.02*(q()-.5),w*(fine?.86:.92),h,.36+.09*q(),L.stucco,grey((fine?.72:.50)+.55*q()),fine?.10*(q()-.5):0)}
- return k.geometry()
+// The walls of grey limestone, two yards at a time, laid flat with their coping on edge (masonry.ts).
+function rockFence(r:Relief,plan:readonly Panel[],low:boolean){
+ const yard_=yardOf(r,low),{k}=yard_,q=rand(41),up=new T.Vector3(0,1,0),way=wayOf(r),wide=2*yard+.03,p:[number,number,number]=[0,0,0],walls=plan.filter(o=>o.kind==='wall')
+ const whole=(i:number)=>yard_.shape('rock'+i,()=>wallPiece(k,{wide,seed:41+i*59,cope:true,top:x=>k.high+(.5-Math.abs(x)/wide)*(.09*(noise(x*1.1+i*7,3)-.5)-(i>5?.16:0))})),end=(e:number)=>yard_.shape('rock end'+e,()=>wallPiece(k,{wide,seed:77+e,cope:true,ends:[e<0,e>0],top:x=>{const u=(e*x+wide/2)/wide;return k.high*(1-smooth(.30,.97,u)*.95)}}))
+ for(let i=0;i<walls.length;){
+  const o=walls[i],n=walls[i+1],two=n&&Math.hypot(o.x+o.dx-n.x,o.v+o.dv-n.v)<.12,dx=two?n.x+n.dx-o.x:o.dx*2,dv=two?n.v+n.dv-o.v:o.dv*2,dy=two?n.y+n.dy-o.y:o.dy*2,last=walls[i-1],next=walls[i+2],open=(!last||Math.hypot(last.x+last.dx-o.x,last.v+last.dv-o.v)>.12)?-1:!two||!next||Math.hypot(o.x+dx-next.x,o.v+dv-next.v)>.12?1:0
+  const x=new T.Vector3(dx,dy,-dv).normalize(),z=x.clone().cross(up).normalize();way.point(way.nearest(o.x,o.v),0,p);const flip=(p[0]-o.x)*z.x-(p[1]-o.v)*z.z<0?-1:1;if(flip<0){x.negate();z.negate()}
+  yard_.pieces.put(open?end(open*flip):whole(Math.floor(q()*7)),new T.Matrix4().makeBasis(x,z.clone().cross(x),z).setPosition(o.x+dx/2,o.y+dy/2-.02,-(o.v+dv/2)),new T.Color().setScalar(.86+.28*q()))
+  if(open||q()<.3)for(let j=0,m=open?5:1;j<m;j++){const s=.12+.22*q()*q(),u=q(),w=(q()<.7?1:-1)*(k.wide/2+.05+(open?.9:.3)*q()*q()),X=o.x+dx*u+z.x*w,V=o.v+dv*u-z.z*w;if(r.near(X,V)>4.7+s)yard_.loose(X,r.height(X,V)+s*.08,-V,s,q)}
+  i+=two?2:1}
 }
 // Where the ground breaks open: beds of grey limestone lie one behind the other like steps, worn round by the rain,
 // with fern and moss in the seams and water that comes out under the lowest of them.
@@ -173,16 +171,16 @@ function piers(r:Relief,low:boolean){
  const o=new T.Mesh(k.geometry(),houseMaterial(0));o.name='Farm gates';o.castShadow=o.receiveShadow=true;return o
 }
 export function farm(root:T.Object3D,r:Relief,plan:readonly Panel[],beds:T.Matrix4[],low:boolean){
- const planksAt:T.Matrix4[]=[],tones:T.Color[]=[],walls:T.Matrix4[][]=[[],[]],up=new T.Vector3(0,1,0),black=new T.Color(.013,.013,.0145),white=new T.Color(.66,.65,.615),way=wayOf(r)
- plan.forEach((o,i)=>{
+ const planksAt:T.Matrix4[]=[],tones:T.Color[]=[],up=new T.Vector3(0,1,0),black=new T.Color(.013,.013,.0145),white=new T.Color(.66,.65,.615),way=wayOf(r)
+ plan.forEach(o=>{
   const l=Math.hypot(o.dx,o.dv),x=new T.Vector3(o.dx,o.dy,-o.dv),side=new T.Vector3(-o.dv/l,0,-o.dx/l)
   // The boards are on the side of the ride. Uphill and down the panel shears, its posts stay upright.
   const m=way.nearest(o.x,o.v),p:[number,number,number]=[0,0,0];way.point(m,0,p);const to=(p[0]-o.x)*side.x+(p[1]-o.v)*-side.z;const M=new T.Matrix4()
   if(to<0&&o.kind!=='wall'){x.negate();side.negate();M.makeBasis(x,up,side).setPosition(o.x+o.dx,o.y+o.dy,-(o.v+o.dv))}else M.makeBasis(x,up,side).setPosition(o.x,o.y,-o.v)
-  if(o.kind==='wall')walls[i%2].push(M);else{planksAt.push(M);const v=.8+.4*noise(o.x*.13,o.v*.13);tones.push((o.kind==='white'?white:black).clone().multiplyScalar(o.kind==='white'?.92+.10*v:v))}
+  if(o.kind!=='wall'){planksAt.push(M);const v=.8+.4*noise(o.x*.13,o.v*.13);tones.push((o.kind==='white'?white:black).clone().multiplyScalar(o.kind==='white'?.92+.10*v:v))}
  })
  nearRows(root,planks(),planksAt,'Plank fence',low?[{g:panel(false),to:190}]:[{g:panel(true),to:42},{g:panel(false),from:42,to:430}],low?undefined:{g:panel(false),to:125,near:46},tones)
- const lime=houseMaterial(0);walls.forEach((at,i)=>nearRows(root,lime,at,'Limestone wall',low?[{g:rockFence(false,5),to:170}]:[{g:rockFence(true,41+i),to:38},{g:rockFence(false,5+i),from:38,to:320}],low?undefined:{g:new T.BoxGeometry(1,1.45,.44).translate(.5,.42,0),to:110,near:44}))
+ const lime=houseMaterial(0);rockFence(r,plan,low)
  nearRows(root,lime,beds,'Limestone in the grass',low?[{g:ledges(true),to:120}]:[{g:ledges(false),to:52},{g:ledges(true),from:52,to:260}],low?undefined:{g:ledges(true),to:60,near:36})
  root.add(piers(r,low))
 }

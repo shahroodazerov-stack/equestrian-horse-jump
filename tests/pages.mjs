@@ -29,6 +29,8 @@ async function open(size={width:1280,height:720},more={},fresh=false){
   window.ride=()=>{let down=false;const look=()=>{const on=!!document.querySelector('#cue.ready,#mark.ready');if(on!==down){down=on;dispatchEvent(new KeyboardEvent(on?'keydown':'keyup',{code:'Space',key:' ',bubbles:true}))}requestAnimationFrame(look)};look()}
  })
  if(!fresh)await p.addInitScript(()=>localStorage.setItem('last-stride-first','1'))
+ // Longer words need more room: SPEAK=de runs the sizes in that language.
+ if(process.env.SPEAK)await p.addInitScript(l=>localStorage.setItem('last-stride-language',l),process.env.SPEAK)
  await p.goto(base);await p.waitForSelector(fresh?'#first':'.home')
  return p
 }
@@ -43,9 +45,10 @@ const legs=p=>p.evaluate(()=>{const key=t=>dispatchEvent(new KeyboardEvent(t,{co
  const go=()=>{if(!document.querySelector('#hud'))return on&&key('keyup');const now=performance.now()%540<170;if(now!==on)key((on=now)?'keydown':'keyup');requestAnimationFrame(go)};go()})
 const act=(p,a)=>p.locator(`[data-act="${a}"]`).first().click()
 // The way to a page. A new player has only "Ride" on the first page, so there
-// the test hangs up the lines that come later, or only the one that it wants to press.
+// the test hangs up the lines that come later, or only the one that it wants to press. They hang at
+// the right edge, where they are in nobody's way in a low window.
 async function hub(p,only){
- if(await p.locator('.home').count())await p.evaluate(only=>{for(const a of only?[only]:['circuit','trails','comp','train','stable','archive','duel','career','night-home'])if(!document.querySelector(`.home [data-act=${a}]`)){const b=document.createElement('button');b.dataset.act=a;b.textContent=a;document.querySelector('.home nav').append(b)}},only)
+ if(await p.locator('.home').count())await p.evaluate(only=>{for(const a of only?[only]:['rides','circuit','trails','comp','train','stable','archive','duel','career','night-home'])if(!document.querySelector(`.home [data-act=${a}]`)){const b=document.createElement('button');b.className='less';b.dataset.act=a;b.textContent=a;b.style.cssText=`position:fixed;right:0;top:${document.querySelectorAll('.home nav .way').length*1.2}rem;height:1.2rem;z-index:9`;b.classList.add('way');document.querySelector('.home nav').append(b)}},only)
 }
 // A career with one horse, so that the yard has a week to plan. Founded once,
 // then the way leads on through "Everything else". The dice of it are always the
@@ -112,10 +115,13 @@ async function sound(p,name){
    const edge=body.getBoundingClientRect().right+1,over=[...body.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>edge).slice(0,3)
    list.push('body scrolls sideways: '+(over.map(e=>e.tagName.toLowerCase()+'.'+(e.getAttribute('class')||'')+' '+e.textContent.trim().slice(0,40)).join(', ')||body.scrollWidth-body.clientWidth))
   }
-  for(const e of document.querySelectorAll('#ui :is(h1,h2,h3,button,strong,small)')){
+  for(const e of document.querySelectorAll('#ui :is(h1,h2,h3,button,strong,small,dt,dd)')){
    const r=e.getBoundingClientRect()
    if(!r.width||e.closest('.scroll,.towns,.fencerow,.zones,.boxes,.tabs[data-main],.sr'))continue
    if(r.left<-1||r.right>innerWidth+1)list.push('cut off: '+e.textContent.slice(0,30))
+   // The box of a title or a number ends at the edge, its letters may not.
+   const q=document.createRange();q.selectNodeContents(e);const l=q.getBoundingClientRect()
+   if(l.right>innerWidth+1&&e.matches('h1,h2,h3,dt,dd'))list.push('letters cut off: '+e.textContent.slice(0,30))
    if(e.matches('.bar button')&&r.bottom>innerHeight+1)list.push('below the window: '+e.textContent)
   }
   if(document.querySelector('#ui')?.innerText.match(/undefined|NaN|\[object/))list.push('broken text')
@@ -198,7 +204,7 @@ async function reach(p,name,again=2){
 }
 // Pages and the way to each from the main menu.
 const routes={
- 'Main menu':[],Training:['else','train'],'Less help':['else','train','drill2'],'Before a ride with less help':['else','train','drill2','less4'],'Cross-country school':['else','train','drill3','field'],Championships:['else','comp'],'Grand Prix':['else','circuit'],'Cross-country':['else','trails'],'Cities against the clock':['else','cities'],Stable:['else','stable'],Replays:['else','archive'],
+ 'Main menu':[],'All rides':['else','rides'],Training:['else','train'],'Less help':['else','train','drill2'],'Before a ride with less help':['else','train','drill2','less4'],'Cross-country school':['else','train','drill3','field'],Championships:['else','comp'],'Grand Prix':['else','circuit'],'Cross-country':['else','trails'],'Cities against the clock':['else','cities'],Stable:['else','stable'],Replays:['else','archive'],
  'Before a Grand Prix':['else','circuit','enterGP'],'The second row before a ride':['else','circuit','enterGP','before-more'],'Course guide':['else','circuit','enterGP','before-more','guide'],'Plan the turns':['else','circuit','enterGP','before-more','design'],
  Assists:['else','circuit','enterGP','aids'],'Before a dressage test':['else','comp','disc1','quick0'],'Dressage guide':['else','comp','disc1','quick0','guide'],'Before a cross-country ride':['else','train','drill3','school5'],'Before a championship round':['else','comp','disc0','program0'],'Start list':['else','comp','disc0','program0','before-more','draw'],
  'Controls, reins':['else','settings','controls'],...Object.fromEntries(['legs','seat','gaits','camera','game','sticks'].map(g=>['Controls, '+g,['else','settings','controls','group-'+g]])),'Controls of a dressage test':['else','comp','disc1','quick0','before-more','controls'],
@@ -283,7 +289,7 @@ try{
   // Keyboard alone, from the menu to a changed setting and back to the line
   // the player came from.
   const p=await open()
-  assert.deepEqual((await p.locator('.home nav button').allTextContents()).map(t=>t.trim()),['Ride','Settings'],'The first start has one thing to do, and the settings')
+  assert.deepEqual((await p.locator('.home nav button').allTextContents()).map(t=>t.trim()),['Ride','Two riders','Settings'],'The first start has one thing to do, two can sit down together, and the settings')
   assert.equal(await at(p),'lesson','The plate waits on it without a key');await plate(p,'First start')
   for(let i=0;await at(p)!=='settings'&&i<12;i++){await p.keyboard.press('ArrowDown');await plate(p,'First page')}
   await p.keyboard.press('Enter');assert.equal(await heading(p),'Settings')
@@ -380,9 +386,9 @@ try{
   // A championship given up before the first round, by somebody who has not ridden today.
   const given=await open();await visit(given,['else','comp','disc0','program0','before-more','draw','withdraw','withdrawn'])
   assert.equal(await heading(given),'Out');assert.match(await given.locator('.five .mine').innerText(),/WD/);assert.deepEqual(errors,[]);await given.context().close()
-  // Two riders, and both give up: whoever rode first is out as well, and stands there as one who is.
+  // Two riders in turns, and both give up: whoever rode first is out as well, and stands there as one who is.
   const two=await open(),away=async()=>{await two.waitForFunction(()=>window.still.draws>5&&document.querySelector('#hud'));await two.keyboard.press('Escape');await act(two,'retire');await act(two,'retired');await two.waitForSelector('.after')}
-  await visit(two,['else','duel','duel-ride']);await away();await act(two,'duel-next');await away()
+  await visit(two,['else','duel','duel-way','duel-ride']);await away();await act(two,'duel-next');await away()
   const board=await two.locator('.five li').allInnerTexts();assert.equal(board.length,2);assert.ok(board.every(t=>/RT/.test(t)&&!/undefined|false/.test(t)),board.join(' | '));assert.deepEqual(errors,[]);await two.context().close()
  }
  if(!only||only==='pad'){
@@ -431,6 +437,8 @@ try{
   const p=await open(undefined,{},true),note=()=>p.locator('#note').innerText(),told=async(words,name)=>{await p.waitForFunction(w=>document.querySelector('#note')?.innerText.includes(w),words,{timeout:20000}).catch(async()=>assert.fail(name+': '+await note()))}
   assert.equal(await p.locator('.home').count(),0,'A menu before the horse');assert.match(await note(),/Start riding/)
   assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('#goal,#card,#mark,.strap')].filter(e=>e.checkVisibility()).map(e=>e.id)),[],'More than one thing to look at')
+  // The other language of the row, where there is one, on the button that is written there.
+  if(await p.locator('[data-act=first-language]').count())for(const l of ['de','en']){await tap(p,4).catch(()=>{});await p.waitForFunction(l=>document.documentElement.lang===l&&document.querySelector('#first'),l,{timeout:20000});await p.waitForTimeout(300)}
   const size=()=>p.evaluate(()=>getComputedStyle(document.documentElement).fontSize),small=await size()
   await p.keyboard.press('2');await p.waitForTimeout(80);assert.notEqual(await size(),small,'The text does not grow');assert.match(await note(),/Start riding/)
   await p.keyboard.press('2');await p.keyboard.press('2');await sound(p,'First minute')
@@ -446,7 +454,8 @@ try{
   await p.reload();await p.waitForSelector('.home')
   // It comes back when it is asked for, and a controller can leave it too.
   await hub(p);await act(p,'train');await act(p,'first');await told('Start riding','The first minute again')
-  await tap(p,0);await told('walks on','A press of the controller takes the reins');await tap(p,8);await p.waitForSelector('.home')
+  const letters=await size()
+  await tap(p,0);await told('walks on','A press of the controller takes the reins');assert.equal(await size(),letters,'The press that takes the reins presses the row as well');await tap(p,8);await p.waitForSelector('.home')
   // Clear in Paris, and then the game was left before the jump-off: the menu leads into it,
   // and after it the second lesson comes.
   const evening=JSON.parse(spawnSync('node_modules/.bin/tsx',['tests/evening-save.ts'],{encoding:'utf8',maxBuffer:1e8}).stdout),main=()=>p.locator('.home .modes button').first()
@@ -546,7 +555,8 @@ try{
   assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('athens-04')).level),offered,'The number is kept')
   assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('last-stride-awards')).sort()),['first','lesson'])
   await visit(p,[]);assert.equal(await p.locator('[data-act=lesson]').count(),0,'The lesson leaves the menu once it is done')
-  assert.equal(await p.locator('.home nav button').count(),12,'All that one can do, as a list, two riders and the short course among it, and the settings')
+  assert.deepEqual(await p.locator('.home nav button').evaluateAll(l=>l.map(b=>b.dataset.act)),['first-class','career','rides','duel','stable'],'Five things, and no more')
+  await act(p,'rides');assert.deepEqual(await p.locator('.home nav button').evaluateAll(l=>l.map(b=>b.dataset.act)),['today','clock','circuit','trails','comp','train','archive'],'Everything that can be ridden, one step deeper');await p.keyboard.press('Escape');assert.equal(await at(p),'rides','And back to its line')
   assert.match(await p.locator('[data-act=first-class]').getAttribute('data-fact'),/London, 1\.10 m/)
   console.log('Lesson: nine clear rounds on the marks')
   // Restarting is immediate and costs one key.

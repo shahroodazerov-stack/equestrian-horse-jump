@@ -55,6 +55,7 @@ async function render({ride,site,course,o}){
  // A stored ride does not say where it was ridden. With "site" it goes back to that ring.
  if(site<0&&!c.circuit&&o.site!==undefined)c={...c,circuit:{site:o.site,mount:0,sand:stops[o.site].sand}}
  const wasm=new WebAssembly.Module(await (await fetch('/'+coreFile(ride.version))).arrayBuffer())
+ await (await import('/web/physics/module.ts')).loadWorld()
  ride.c=c
  if(o.rain)c.conditions={...dry,rain:o.rain,cloud:1,wet:.5}
  const run=new Run(wasm,c,ride.horse,ride.help,ride.fatigue,ride.start,ride),s=run.s,audio=new ArenaAudio(),reader=new Reader(c)

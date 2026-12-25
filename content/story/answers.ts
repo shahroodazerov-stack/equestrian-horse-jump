@@ -7,6 +7,7 @@ import type {Who} from '../../web/career/facts'
 export type Cost='money'|'fresh'|'horse'|'warmth'|'promise'|'chance'
 export type Weight={cost:Cost,warm?:Partial<Record<Who,number>>,half?:number}
 export const answers:Record<string,Weight[]>={
+ dreamnext:[{cost:'promise'},{cost:'promise'},{cost:'promise'}],
  dream:[{cost:'promise'},{cost:'promise',warm:{tomek:1}},{cost:'promise'}],
  water:[{cost:'promise',warm:{hanneke:1.2,tomek:.6}},{cost:'fresh',warm:{hanneke:2}},{cost:'warmth',warm:{hanneke:-1.4,tomek:-1}}],
  double:[{cost:'fresh',warm:{hanneke:1.2}},{cost:'fresh',warm:{hanneke:2}},{cost:'warmth',warm:{hanneke:-1.2,tomek:-.8}}],

@@ -20,7 +20,7 @@ export function hazed(m:T.MeshStandardMaterial,murk:number,k:number,rock=false){
 function figure(root:T.Object3D,rows:number[][],paint:T.Material,seg=22,fold=0){
  const p:number[]=[],i:number[]=[]
  rows.forEach(([y,w,d,o=0,side=0],j)=>{for(let k=0;k<=seg;k++){const a=2*PI*k/seg,f=1+fold*sin(a*9+j*.35)*(1-j/rows.length);p.push(side+w*f*cos(a),y,o+d*f*sin(a));if(j&&k){const t=j*(seg+1)+k;i.push(t-seg-2,t-1,t-seg-1,t-seg-1,t-1,t)}}})
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(i);g.computeVertexNormals()
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(p.length/3*2,2));g.setIndex(i);g.computeVertexNormals()
  const m=new T.Mesh(g,paint);root.add(m);return m
 }
 function liberty(root:T.Object3D,air:Air,k:number){
@@ -200,7 +200,7 @@ export function landmarks(root:T.Object3D,marks:Mark[],air:Air,sheet:[T.DataArra
   else if(m.k==='moorings')moorings(g,low)
   else if(m.k==='shell')shells(g,night,low)
   // One mesh for each colour, however many beams it has.
-  if(['pavilion','battersea'].includes(m.k)){bake(g);for(const o of g.children)o.castShadow=k===1}
+  if(['pavilion','battersea','liberty'].includes(m.k)){bake(g);for(const o of g.children)o.castShadow=k===1}
   if(k<1)g.traverse(o=>{if(o instanceof T.Mesh)o.frustumCulled=false})
  }
  if(rocks.length)outcrops(root,rocks,air,sheet,low,'Sandstone')

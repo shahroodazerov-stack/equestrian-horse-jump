@@ -3,7 +3,7 @@ import {bridgeFooting} from './hall-floor'
 import {courtTraffic,courtShadow,previousTests} from './court-bed'
 import {bankFooting} from './fence-light'
 import {fenceContact} from './fence-contact'
-import {divots,rootWear} from './divots'
+import {divots} from './divots'
 import {railShade} from './rail-shadow'
 import {sward} from './sward'
 import {harrow} from './harrow'
@@ -14,6 +14,7 @@ import {groundOf,paintGround,seedOf,sizeOf} from './soil-paint'
 import {trackWear} from './track-wear'
 import {rollPattern} from './mowing'
 import {turfAt} from './nature/show-turf'
+import {treads} from './nature/treads'
 import type {Course} from '../content/courses'
 
 // A single map covers the entire arena. Both the floor and the
@@ -31,7 +32,6 @@ export function* ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3,stand
  const plot=turfAt(stops[c.circuit?.site??0].place)
  const seed=seedOf(c),rake=harrow(c.circuit?.site??0),{cut}=rollPattern(c.circuit?.site??0,!!c.night)
  const {density,width,length,w,h}=sizeOf(c,low)
- const roots=grass?rootWear(density):undefined
  const {data,prior}=yield* painted?painted():paintGround(groundOf(c,low,sun),court?courtTraffic():undefined,court?courtShadow(scene,sun,w,h):undefined)
  if(prior){
   const {pixels,w,h}=prior
@@ -42,7 +42,8 @@ export function* ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3,stand
  }
  const map=canvasTexture(w,h,ctx=>{
   const buffer=ctx.createImageData(w,h),show=()=>{buffer.data.set(data);ctx.putImageData(buffer,0,0)}
-  if(court||!sand)divots(data,w,h,c,seed,sand,sun,roots,court?previousTests:undefined)
+  // On grass the prints of the others are drawn one by one by the ground itself (nature/treads.ts).
+  if(court)divots(data,w,h,c,seed,sand,sun,undefined,previousTests)
   if(court){show();return}
   const bare=stands&&data.slice()
   const paint=()=>{
@@ -51,7 +52,7 @@ export function* ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3,stand
   if(c.night&&!c.circuit?.site)bankFooting(scene,ctx)
   if(c.circuit?.site===8)bridgeFooting(scene,ctx,low)
   ctx.save();ctx.scale(density,density);ctx.translate(45,60)
-  trackWear(ctx,c,seed,sand)
+  if(sand)trackWear(ctx,c,seed,sand)
   railShade(ctx,c,sun)
   function shadow(x:number,z:number,u:number,v:number,opacity:number,angle=0){
    ctx.save();ctx.translate(x,z);ctx.rotate(angle);ctx.scale(u,v)
@@ -93,13 +94,15 @@ export function* ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3,stand
  // Its leaves carry more yellow than the paint: scale red up, blue down.
  const colour=paint.map((v,i)=>v*(sand?1:[1.26,1,.60][i])).map(v=>sand?.86*v:1.16*(level+(v-level)*.84)) as [number,number,number]
  const history=rakedWear.get(mat)
+ const tread=grass&&treads(c,seed)
+ if(tread)mat.addEventListener('dispose',()=>tread.dispose())
  const ground={width,length,mid:court?-30:0,sand,base:paint,colour,history,
-  mower:sand?undefined:new T.Vector4(cut.x,cut.z,cut.rate,cut.phase),sward:sand?undefined:{...turfAt(stops[c.circuit?.site??0].place),half:[width/2,length/2] as const},sun,
+  mower:sand?undefined:new T.Vector4(cut.x,cut.z,cut.rate,cut.phase),sward:sand?undefined:{...turfAt(stops[c.circuit?.site??0].place),half:[width/2,length/2] as const,tread},sun,
   harrow:sand?new T.Vector2(rake.x,-rake.z):undefined,
   lamps:c.night&&c.mode!==1&&!!stops[c.circuit?.site??0].place}
  photographGround(mat,ground)
  mat.addEventListener('dispose',()=>detail.dispose())
  const renew=repaint&&(()=>{repaint!();map.needsUpdate=true})
  // Sand has no sods and nothing to mow, but its shade at the fences moves with them too.
- return {renew,turf:grass&&{...grass,torn:roots?.at,map,ground,plot}}
+ return {renew,turf:grass&&{...grass,map,ground,plot}}
 }
