@@ -34,11 +34,6 @@ export const seat={
  // them, `most` metres at the most. `at` is their place, 0 the middle and 1 the lower edge, and
  // `from` the metres before that in which it begins.
  hands:{at:.86,from:.08,most:.46,rate:30},
- // The eye for which web/people/ride-fists.ts lays out his fists on the neck, a hand's breadth higher in the picture than it
- // asks for. It looks for the place on the crest that stands at a height of the picture, and from the real eye, which looks
- // down further, there are two or three such places as soon as the neck comes up: the fists leapt from one to the other,
- // 6 % of the picture in one tick. From here there is only one, and they lie before the withers.
- fists:{forward:-.24,up:2.45,down:.28,lens:66},
  // What his eyes are set to: 1 through the metres to his hands, the metres to the next fence at the
  // least and at the most, and the pace, metres a second, between which they go from one to the other.
  eyes:{hands:1.18,far:[4,24],pace:[1.8,3.6],rate:3.5},

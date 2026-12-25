@@ -13,7 +13,7 @@ export type Cut=0|1|2
 const UNDER=(.2*(1-.0165/.035)).toFixed(4)
 export function homeJacket(cut:Cut,part:'wool'|'stand',tone:T.Color,side:T.Color,fit:Build,front:[number,number]){
  const s=new T.Vector3(...fit.shoulderR),c=Math.cos(-fit.fold),n=Math.sin(-fit.fold),up=part==='stand'
- const look=[{rough:.70,sheen:.16,sheenRough:.5,sheenTone:pale(tone,.25)},{rough:.60,sheen:.20,sheenRough:.5,sheenTone:pale(tone,.3)},{rough:.88,sheen:.35,sheenRough:.6,sheenTone:pale(tone,.35)}][cut]
+ const look=[{rough:.74,shine:.6,sheen:.10,fibres:.25,sheenRough:.5,sheenTone:pale(tone,.25)},{rough:.62,shine:.8,sheen:.12,fibres:.25,sheenRough:.5,sheenTone:pale(tone,.3)},{rough:.88,shine:.5,sheen:.22,fibres:.5,sheenRough:.6,sheenTone:pale(tone,.35)}][cut]
  return stuff({...look,key:`${cut}${part}`},{tone0:{value:tone},tone1:{value:side},joint:{value:new T.Vector2(s.x*n+s.y*c,s.z)},opening:{value:new T.Vector2(...front)},elbow:{value:fit.upper}},`
   uniform vec3 tone0,tone1;uniform float elbow;uniform vec2 joint,opening;vec3 tl;float relief_,rub_,metal_,satin_,knit_;
  `,`

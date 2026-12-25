@@ -12,7 +12,6 @@ import {Run} from '../../web/run'
 import {schooling} from '../../content/courses'
 import {blank,type Mood} from '../../web/horse/reactions'
 import {feel,gape,slackFace} from '../../web/horse/face-skin'
-import {threaded} from '../../web/horse/worn'
 
 const root=new T.Group(),skin=new T.Object3D();root.add(new T.Group().add(skin))
 const face=(m:Partial<Mood>)=>{root.userData.way={mood:{...blank(),...m}};return feel(skin,slackFace()).toArray()}
@@ -36,7 +35,7 @@ assert.ok(loose>60&&loose<hangs.count*.5)
 const b=readFileSync('public/horse/tack.glb'),loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder)
 const {scene}=await loader.parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.length) as ArrayBuffer,'')
 let metal:T.BufferGeometry|undefined;scene.traverse(o=>{if((o as T.Mesh).isMesh&&(o as T.Mesh).geometry.userData.part==='metal')metal=(o as T.Mesh).geometry})
-const p=threaded(metal!).attributes.position
+const p=metal!.attributes.position
 for(const side of [-1,1]){
  // The wire of the ring goes round a middle, and the end of the mouthpiece holds it in front.
  let near=9,within=0

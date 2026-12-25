@@ -60,12 +60,23 @@ def bridle():
     return b
 BROW=bridle()
 def bit():
-    w=weights(RING[None],HEAD)[0];ax=unit(RN*[.6,.2,1])
-    ring(RING,ax,.0355,.0033,w=w,n=48)
-    # the hollow mouthpiece passes the corner of the lips
-    a=RING+ax*.001;e=np.array([1.332,1.512,0.]);tube([a+[-.001,0,-.004],a+[.001,0,.006],a+[.006,0,.022],e+[0,0,-.02],e],.0068,'metal',False,12,w,step=.004)
-    tube([a+[-.001,0,-.0075],a+[0,0,.0075]],.0092,'metal',False,14,w,step=.003)
-    # cheek and rein billets folded round the ring
+    w=weights(RING[None],HEAD)[0];R,wire=.0355,.0033;th=np.linspace(0,2*np.pi,48,endpoint=False)[:,None]
+    # The ring hangs on cheek and lip: of all ways to lean it, the one that lies closest, is nowhere in the skin and
+    # goes through the place where the game fastens the rein (web/people/ride-pose.ts: starts).
+    rein=np.array(fit['bit'])+[-.024,-.026,0];rein[2]=-.083
+    best=None
+    for f in np.linspace(-.5,.5,21):
+        for h in np.linspace(-.5,.5,21):
+            ax=unit(RN+[f,h,0]);a=unit(np.cross([0,1,0],ax));b=np.cross(ax,a);x=RING+R*(a*np.cos(th)+b*np.sin(th));d=near(x)[2]
+            out=max(0,wire+.0006-d.min());far=d.mean()+out+4*max(0,out-.004)+2*np.linalg.norm(x+ax*out-rein,axis=1).min()
+            if best is None or far<best[0]:best=(far,ax,out)
+    _,ax,out=best;c=RING+ax*out;print('bit ring leans',ax.round(3),'out',round(out,4),'cost',round(best[0],4));ring(c,ax,R,wire,w=w,n=48)
+    # Loose ring: it runs through a hole in the end of the mouthpiece, and with the reins behind it the end comes
+    # out between the lips where the ring is in front. The end is a barrel with a rounded cap, thinner in the mouth.
+    front=np.array([.0300,-.0174,0]);front=c+R*unit(front-ax*(front@ax));e=np.array([1.332,1.512,0.])
+    cap=np.linspace(0,np.pi/2,6);x=[front+ax*(.0030+.0058*np.cos(q)) for q in cap];r=[max(.0004,.0088*np.sin(q)) for q in cap]
+    for u,k in ((-.004,.0091),(-.0085,.0088),(-.013,.0076),(-.018,.0064)):x.append(front+ax*u);r.append(k)
+    x=np.array(x);rest=spline([x[-1],x[-1]-ax*.012,e+[0,0,-.02],e],None,.005)[1:];tube(np.vstack([x,rest]),np.r_[r,np.full(len(rest),.0064)],'metal',False,16,w,smooth_=False)
 both(bit)
 # ---- breastplate, carried by the skin of the shoulder as it slides
 piece('breast',1)
