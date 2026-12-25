@@ -55,7 +55,7 @@ import {about} from './round'
 import {carry} from './carry'
 import {also,cleared,emptied,type Emptied} from './crew'
 import {rug} from './rug'
-import {ended,fromCareer,fromOutcome,holds,takes,waits,type Honour} from './when'
+import {ended,fromOutcome,holds,inCareer,takes,waits,type Honour} from './when'
 import './honour.css'
 
 // The music of the prize-giving goes here. It gets the seconds that it has, and gives
@@ -88,7 +88,7 @@ function due():Honour|undefined{
  const r=app.lastResult;if(!r||!fits(app.course))return
  // Whoever came off in the jump-off does not ride in with the others.
  if([5,8].includes(r.result.status))return
- return app.course.entry?fromCareer(app.disk.career):fromOutcome(app.outcome)
+ return app.course.entry?inCareer(app.disk.career):fromOutcome(app.outcome)
 }
 // Called before the page of the result opens. True while the ceremony takes its place.
 export function ceremony():boolean{
@@ -145,13 +145,13 @@ function made(honour:Honour):Show{
  const ground=parade(track?.course??ring,best,honour.in.length),room=whole&&cleared(ring,track??{course:ring,lane:whole,gone:[],stuff:[]},ground.slots[0]),place=post(room?.course??ring,way,...opens)
  const crew=room&&also(ring,room,infront(room.course,place,way,...opens)),course=crew?.course??ring
  const heard=aloud(),said=calls(honour,(c,t)=>heard?announcer.long(c,t):undefined),ride=!slow&&way.room>=enough
- const laps=[...whole&&place.room>=-.15?[off]:[],...whole&&honour.mine<honour.in.length-1?[facing]:[]],own=honour.grand||ride,all=shots(honour,said),names=own?slowly(honour,all,said):all.filter(q=>!lapping(q.shot)),cuts=app.cfg.reduced?still:slow?brief:[...names,...honour.grand?[...hymn,lifting]:[],...ride?[...laps,{shot:'ride' as const,long:rides(way.way.length*stride-(whole?after+covers*lasts(laps):begun))}]:[]]
+ const laps=[...whole&&place.room>=-.15?[off]:[],...whole&&honour.mine<honour.in.length-1?[facing]:[]],own=honour.grand||ride,all=shots(honour,said),names=own&&!honour.alone?slowly(honour,all,said):all.filter(q=>!lapping(q.shot)),cuts=app.cfg.reduced?still:slow?honour.alone?all:brief:[...names,...honour.grand?[...hymn,lifting]:[],...ride?[...laps,{shot:'ride' as const,long:rides(way.way.length*stride-(whole?after+covers*lasts(laps):begun))}]:[]]
  return {soft:new Soft(app.view.scene),honour,course,cuts,at:0,cut:-1,built:0,painted:0,ticks:app.run.s[0],carry:0,ones:apartAll(honour.in,course.entry?.rider).map((who,i)=>({who,s:new Float32Array(0),seed:i})),ground,lane:way,post:place,eye:new PerspectiveCamera(30,1,.04,1800),loose:[],drawn:false,said:cuts===still||cuts===brief?said.filter(q=>q.who===honour.mine).map(q=>({...q,at:.35,until:q.until-q.at+.35})):said,called:0,clapped:0,waiting:[],names:[],round:ride,cam:app.cam,lens:shoulder(),known:sightOf(course),crew,greeted:-9,times:0}
 }
 function open(w:Show){
  const {honour,cuts}=w
  void shelf.warm();page('honour','results');show=w;opened=performance.now();w.ticks=app.run.s[0];for(const o of w.ones)seen(o,true)
- if(!app.cfg.reduced&&!closing())shut(canvas,honour.class,honour.city?tr`Prize-giving in ${honour.city}`:tr`Prize-giving`)
+ if(!app.cfg.reduced&&!closing())shut(canvas,honour.class,honour.alone?tr`Lap of honour in ${honour.city}`:honour.city?tr`Prize-giving in ${honour.city}`:tr`Prize-giving`)
  ui.innerHTML=`<div class="honour"><div id="plate" role="status"></div><div class="on">${btn('onward',tr`Continue`)}</div></div>`
  for(const k of ['keydown','click'])addEventListener(k,press,{capture:true})
  const names=cuts.findIndex(q=>q.shot==='honoured'||cuts.at(-1)!.shot==='ride'&&lapping(q.shot));w.music=anthem(lasts(names<0?cuts:cuts.slice(0,names)));w.loose.push(()=>w.music?.())
@@ -174,7 +174,7 @@ function build(w:Show){
  if(ones[k]){if(!ones[k].s.length&&(w.cuts!==still||ones[k].who.you))join(w,k);return true}
  // The people who hand over the prize, beside your horse. Nobody looks at the title for longer
  // than this because of them: then they come in with a later picture.
- if(!w.people&&(!app.view.software||held)){if(giversPending()&&performance.now()-(w.asked??=performance.now())<2500)return true;hosts(w)}
+ if(!w.people&&!w.honour.alone&&(!app.view.software||held)){if(giversPending()&&performance.now()-(w.asked??=performance.now())<2500)return true;hosts(w)}
  if(w.cuts.some(q=>lapping(q.shot)))for(const [i,q] of ones.entries())q.run??=new Marcher(coreOf(rec.version),bare(c),q.who.you?app.horse:(app.horse+1+i)%3,rec.version,rec.help,w.lane,16+ones.slice(i+1).reduce((n,_,k)=>n+(w.round?loose(!!ones[i+k].who.you):gap),0),i*23)
  return false
 }
@@ -191,7 +191,7 @@ function join(w:Show,k:number){
   seen(o,w===show)
  }
  const actor=o.friend?.actor??view.actor
- o.ribbon=rosette(actor,o.who.place)
+ if(!h.alone)o.ribbon=rosette(actor,o.who.place)
  if(o.who.place===1){o.rug=rug(actor.horse,h.class,h.city,c.circuit?.site??0);if(o.rug)actor.root.add(o.rug.root);if(w.cuts.some(q=>cupped(q.shot))){o.cup=cup(actor);o.cup.root.visible=false}}
 }
 // Whoever is made ahead of time is not in the picture yet.
@@ -201,7 +201,7 @@ const cut=(w:Show)=>w.cuts[w.cut],lap=(w:Show)=>w.cuts.find(q=>lapping(q.shot))?
 function plate(w:Show){
  const h=w.honour,me=h.in[h.mine],box=el('plate'),name=cut(w).shot,first=lap(w)
  // Names as the sport writes them: the family name in capitals.
- const at=(q:Honour['in'][number])=>ordinal(q.place).toLocaleUpperCase()
+ const at=(q:Honour['in'][number])=>q.place?ordinal(q.place).toLocaleUpperCase():''
  // A name comes when it is called: so many seconds after the change to this shot. One
  // that is called later than this shot lasts has no place in it.
  const from=w.cuts.slice(0,w.cut).reduce((t,c)=>t+c.long,0),plain=w.cuts===still||w.cuts===brief||!!h.side
@@ -327,7 +327,7 @@ const billed=(w:Show,who:number)=>{const q=w.honour.in[who];app.view.land.board(
 // What begins with a shot: the hymn, the music of the lap, and the reins for the player.
 function turned(w:Show){
  const {shot}=cut(w)
- if(shot==='you'&&(!app.view.software||held))hosts(w)
+ if(shot==='you'&&!w.honour.alone&&(!app.view.software||held))hosts(w)
  // With the rosette on, and before the next cut: that is the picture of this evening.
  if(shot==='you'&&app.run){const now=w.cut;crowned.add(app.run);takeSoon('pair',scenery(app.course),entryName(app.course,app.horse),max(0,cut(w).long-.9)*1000,()=>show===w&&w.cut===now)}
  if(shot==='honoured'){w.music=undefined;pieces.hymn();billed(w,0)}

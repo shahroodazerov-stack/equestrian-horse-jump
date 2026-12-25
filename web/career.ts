@@ -33,7 +33,9 @@ import * as O from './career/owners'
 import {asHolder,bonus,isFour,run} from './career/four'
 import {checkedWalls,has as hasBoard,onBoard,write,type Walls} from './career/walls'
 import {aged,checkedLast,type Last} from './career/last/keep'
-import {lineups,type Lineup,newYear,people,ranking,stamp,travelled,weather,worth,type Rank,type Sheet,type World} from './rivals'
+import {checkedParis,knownIn,type Paris} from './career/start'
+import type {Evening} from './evening'
+import {injured,lineups,type Lineup,newcomer,newYear,people,ranking,stamp,travelled,weather,worth,type Rank,type Sheet,type World} from './rivals'
 
 // Ready for `grade` centimetres, able to learn up to `scope`. `good` counts
 // the good rounds towards the next height. Plans: rest, work, jumping school.
@@ -68,6 +70,11 @@ export type Live={i:number,horse:number,at:number,rows:Row[],me:Sheet[],carry:nu
  // The riding it was started on, and is finished on. Not there in older saves.
  v?:number}
 export type Done={rows:Row[],horse:number,place:number,prize:number,points:number,team?:number,falls:Record<number,number>[]}
+// How it stood on arrival: the licence, the place in the world, height and good rounds of
+// each horse, and the invitations. See web/career/opened.ts.
+export type Stood={l:number,r:number,h:[id:number,grade:number,good:number][],i?:string[]}
+export const stood=(c:Career):Stood=>{const y=c.state!;return {l:y.licence,r:rankOf(c),h:y.horses.map(h=>[h.id,h.grade,h.good]),...(y.invites.length?{i:y.invites.map(q=>q.show)}:{})}}
+const checkedStood=(q?:Stood)=>q===undefined||int(q.l,0,3)&&int(q.r)&&Array.isArray(q.h)&&q.h.length<9&&q.h.every(h=>Array.isArray(h)&&h.length===3&&h.every(n=>int(n)))&&(q.i===undefined||Array.isArray(q.i)&&q.i.every(s=>text(s,40)))
 export type Visit={
  // The day on which you fell. No more starts on it.
  fell?:number,
@@ -76,13 +83,20 @@ export type Visit={
  cut?:1,
  // What the way there, the boxes and the entries have cost so far.
  paid?:number,
+ // Ridden for the prizes of today. A weekend that was begun before ends on the old ones,
+ // see `former` in web/contest.ts, and pays no tax.
+ pay?:2,was?:Stood,
  // What nobody saw coming, see web/career/sudden.ts, and what came of it: a class that
  // is cancelled, the order of start turned round, a horse without a shoe, and one that
  // is sold when the show is over.
  odd?:Happened,off?:number,turn?:1,bare?:number,sale?:{h:number,n:number,to:number},
  // How much of it is ridden, nothing for everything, and the warm-ups: day,
  // horse, goals met and goals set.
- much?:Much,warm?:{day:number,h:number,n:number,of:number}[]}
+ much?:Much,
+ // The first weekend of the career, and that its first round was taken off the list, see
+ // web/career/start.ts. Not there in older saves.
+ first?:1,struck?:1,
+ warm?:{day:number,h:number,n:number,of:number}[]}
 export type Goal={k:string,n:number,l?:number,done?:1}
 export type Sponsor={name:string,trade:string,week:number,podium:number,starts:number,until:number,seen:number}
 export type Winner={w:number,p:string,l:number,c:string,i:number,n:string,t:string,h:string}
@@ -122,6 +136,8 @@ export type State={v:1,seed:number,name:string,team:string,rider:number,
  call?:O.Call,calls?:O.Calls,
  // The last shows that were chosen for horses, see web/career/last.
  last?:Last[],
+ // The first evening in Paris, if this career began after it.
+ paris?:Paris,
  memory?:Memory,plan?:Plan,looked?:number[],heard?:string[],deals?:{h:number,price:number,to:Who}[]}
 export type Career={season:number,cash:number,places:Record<string,number>,owned?:string[],state?:State}
 
@@ -152,7 +168,7 @@ export const bodyOf=(y:State,h:Horse):Mount=>{const m=aged(flawed(mountOf(record
 // into the record.
 export const absent=(y:State,h:Horse,at:number)=>!!(h.hurt&&h.hurt.until>at)||!!recordFor(y,h).health.hurts?.some(q=>q.until>at)
 export type Setup={name:string,team:string,rider:number,look:number,horse:string,hard:number,level?:number,seed:number}
-export function found(o:Setup,cash=0,owned?:string[],places:Record<string,number>={}):Career{
+export function found(o:Setup,cash=0,owned?:string[],places:Record<string,number>={},paris?:Evening):Career{
  const world=people(o.seed,[o.name]),blank=()=>({bronze:{},silver:{},gold:{}})
  const y:State={v:1,seed:o.seed,name:o.name,team:o.team,rider:o.rider,hard:o.hard,...(o.level===undefined?{}:{level:levelOf(o)}),week:opening,horses:[newHorse(1,o.look,1,{name:o.horse,sex:Math.floor(dice(o.seed,'sex')()*2),age:8,grade:120,scope:150})],works:{},gone:[],nextHorse:2,market:[],world,p:[],tours:blank(),rep:0,licence:0,log:[],goals:[],sponsors:[],invites:[],books:[],duels:{},news:[],honours:{},finals:{},medals:[0,0,0],titles:[],sums:{},was:0,table:2,laid:laidNew(),started:Date.now()}
  // Ride the season before, so that the lists mean something on the first day.
@@ -160,6 +176,7 @@ export function found(o:Setup,cash=0,owned?:string[],places:Record<string,number
  y.news=y.news.filter(q=>q.w===closing);y.books.push(book(y,0,0));y.tours=blank();y.finals={}
  for(const q of world.riders)q.m=[0,0,0]
  newYear(world,o.seed,0,[o.name])
+ if(paris){const id=knownIn(world.riders,paris,o.name);y.paris={...paris,...(id?{id}:{})}}
  y.market=market(y,1);y.goals=goalsFor(y,1)
  const c:Career={season:1,cash:cash+start,places,...(owned?{owned}:{}),state:y}
  y.was=rankOf(c);y.open=c.cash;wanted(c)
@@ -411,7 +428,9 @@ export function lineOf(c:Career,s:Show):Lineup{
  const y=c.state!,team=called(c,s),line=lineups(y.world,y.seed,c.season,y.week,ranks(c),team?y.team:undefined)[s.id]
  // You take the seat of the fourth rider of your team.
  if(team){const mates=line.riders.filter(q=>teamOf(y,q)===y.team);if(mates.length>3)line.riders=line.riders.filter(q=>q!==mates[3])}
- return brings(y,s,line,now(c),id=>ranks(c).find(q=>q.id===id)?.place)
+ const all=brings(y,s,line,now(c),id=>ranks(c).find(q=>q.id===id)?.place),known=y.log.length?undefined:riderOf(y,y.paris?.id??0)
+ // Whoever you know from Paris is at your first show.
+ return known&&!newcomer(known,now(c))&&!injured(known,now(c))?{...all,riders:all.riders.includes(known.id)?all.riders:[...all.riders,known.id],known:known.id}:all
 }
 // Why a horse has to stay at home in a week of this season, such as a mare in foal, or nothing.
 export const stays=(c:Career,h:Horse,week=c.state!.week)=>yard.barred?.(week===c.state!.week?c.state!:{...c.state!,week},h,c.season)??''
@@ -425,7 +444,7 @@ export function arrive(c:Career,id:string,horses:number[],much?:Much):string{
  c.cash-=t.cost;tally(y,'travel',-t.road);tally(y,'stable',-t.stable)
  for(const h of go)h.fresh=clamp(h.fresh-t.tired,0,100)
  const team=called(c,s),line=lineOf(c,s)
- y.visit={show:s.id,season:c.season,from:t.from,horses:go.map(h=>h.id),line,...(team?{called:1 as const}:{}),done:classes(s).map(()=>null),next:0,...(lineIn(classes(s))?{cut:1 as const}:{}),paid:t.cost,...(much&&much!=='all'?{much}:{})}
+ y.visit={show:s.id,season:c.season,from:t.from,horses:go.map(h=>h.id),line,...(team?{called:1 as const}:{}),done:classes(s).map(()=>null),next:0,...(lineIn(classes(s))?{cut:1 as const}:{}),paid:t.cost,pay:2,was:stood(c),...(much&&much!=='all'?{much}:{}),...(y.log.length?{}:{first:1 as const})}
  y.invites=y.invites.filter(q=>q.show!==s.id)
  return ''
 }
@@ -475,7 +494,7 @@ export function enter(c:Career,horse:number):string{
   const q=list[before],had=boardOf(c,s,list,before),o=lineUp(rows,had,q,lot)
   v.live.rows=o.rows;v.live.at=o.at;v.live.q=o.place
  }
- else Object.assign(v.live,ahead(v.live.rows,v.live.at,v.line.foe,lot))
+ else{Object.assign(v.live,ahead(v.live.rows,v.live.at,v.line.foe,lot));Object.assign(v.live,ahead(v.live.rows,v.live.at,v.line.known,lot))}
  if(v.turn){v.live.rows.reverse();v.live.at=v.live.rows.length-v.live.at}
  return ''
 }
@@ -528,7 +547,9 @@ export function chase(y:State,k:Class,l:Live,stage:number):{id:number,time:numbe
 export type Ridden={status:number,score:number,time:number,tired:number,part?:number,
  // He waited for the clock between the last fence and the finish, see `waited` in contest.ts.
  waited?:boolean}
-export type Verdict={cls:Class,stage:number,rows:Row[],board:Standing[],place:number,prize:number,points:number,again:boolean,teams?:Team[],team?:number,notes:string[]}
+export type Verdict={cls:Class,stage:number,rows:Row[],board:Standing[],place:number,prize:number,points:number,again:boolean,teams?:Team[],team?:number,notes:string[],
+ // Those of the notes that are about a rule and not about what has opened.
+ rules?:string[]}
 // What a round of the career adds to the achievements of the player.
 export function feats(v:Verdict){
  if(v.again)return []
@@ -538,7 +559,7 @@ export function feats(v:Verdict){
 // The arenas where a class was finished, in single rides and in every career.
 export const arenasOf=(all:Career[])=>new Set(all.flatMap(c=>[...Object.keys(c.places).map(k=>Number(k.replace(/\D/g,''))),...(c.state?.log??[]).filter(q=>q.n).map(q=>places[q.p]?.site)]).filter(n=>n!==undefined))
 export function ridden(c:Career,ride:Ridden):Verdict|undefined{
- const t=ticket(c);if(!t)return
+ const t=ticket(c),rules:string[]=[];if(!t)return
  // Times are taken to the hundredth, as those of the others are.
  const y=c.state!,v=y.visit!,l=v.live!,late=ride.waited&&ride.status===1&&t.course.mode===2&&(l.v??older)>=byTheClock
  const q={...ride,time:whole(ride.time*100)/100,score:ride.score+(late?waiting:0)}
@@ -551,7 +572,7 @@ export function ridden(c:Career,ride:Ridden):Verdict|undefined{
  if(!out&&!flatwork){worked(horse);if(q.score<=4)delete horse.shaken}
  if(q.status===8||q.status===5)down(c,horse,cls.day,q.status===5)
  const good=!out&&q.score<=4&&!flatwork,notes:string[]=[]
- if(late)notes.push(tr`${waiting} penalties for waiting between the last fence and the finish.`)
+ if(late){rules.push(tr`${waiting} penalties for waiting between the last fence and the finish.`);notes.push(rules[0])}
  if(!flatwork&&course.mode!==2){
   if(good){
    if(!q.score)horse.clear++
@@ -565,7 +586,7 @@ export function ridden(c:Career,ride:Ridden):Verdict|undefined{
   const board=standings(cls,rows,stage)
   return {cls,stage,rows,board,place:board.find(b=>!b.row.id)!.place,prize:0,points:0,again,notes,...(cls.kind==='nations'||cls.kind==='championship'?{teams:teams(cls,rows,id=>teamOf(y,id),stage)}:{})}
  }
- return {...close(c,notes),notes}
+ return {...close(c,notes,rules),notes,...(rules.length?{rules}:{})}
 }
 // The show that would hear of a win in this class: the nearest one a star higher in the
 // weeks after, if its door is shut today. A national Grand Prix is no reason to ring.
@@ -574,7 +595,7 @@ export function invitation(c:Career,show:Show,cls:Class):Show|undefined{
  const to=calendar(c.season).filter(s=>s.week>show.week+1&&s.week<show.week+9&&s.level===show.level+1&&!s.legs.some(q=>['championship','worldFinal','nationsFinal','ride','combined'].includes(q))&&!y.invites.some(q=>q.show===s.id)).sort((a,b)=>distance(places[a.place],places[show.place])-distance(places[b.place],places[show.place]))[0]
  return to&&!admission(c,to).open?to:undefined
 }
-function close(c:Career,notes:string[]):Verdict{
+function close(c:Career,notes:string[],rules:string[]):Verdict{
  const y=c.state!,v=y.visit!,l=v.live!,show=visiting(c)!,list=classes(show),cls=list[l.i],horse=y.horses.find(h=>h.id===l.horse)!
  const rows=settle(cls,rowsOf(y,l)),board=standings(cls,rows),mine=board.find(b=>!b.row.id)!,place=mine.place
  const side=cls.kind==='nations'||cls.kind==='championship'?teams(cls,rows,id=>teamOf(y,id)):undefined,team=side?.find(q=>q.team===y.team)?.place
@@ -595,7 +616,7 @@ function close(c:Career,notes:string[]):Verdict{
  }
  // Two, three and four of the great ones in a row are paid beside the prize.
  if(place===1&&cls.kind==='grandprix'&&isFour(show.id)){
-  const n=run(c),sum=bonus(n);if(n>1){c.cash+=sum;tally(y,'prize',sum);notes.push(tr`${['','','Two','Three','Four'][n]} of the four in a row: €${sum.toLocaleString('en-US').replace(/,/g,'\u00a0')}.`)}
+  const n=run(c),sum=bonus(n);if(n>1){c.cash+=sum;tally(y,'prize',sum);const said=tr`${['','','Two','Three','Four'][n]} of the four in a row: €${sum.toLocaleString('en-US').replace(/,/g,'\u00a0')}.`;notes.push(said);rules.push(said)}
  }
  met(y,board,{p:show.place,w:show.week,s:v.season},!rows.some(toTheTime)||cls.kind==='phases')
  for(const s of y.sponsors){s.seen++;if(place&&place<4){c.cash+=s.podium;tally(y,'sponsors',s.podium)}}
@@ -662,7 +683,10 @@ function finish(y:State,season:number,week:number,played:Played[]){
 // The yard itself is not among them: it does not wear out. Nor does a groom.
 export const built=(y:State)=>works.filter(w=>w.id!=='own'&&w.id!=='groom').reduce((n,w)=>n+w.cost.slice(0,step(y,w.id)).reduce((a,b)=>a+b,0),0)
 // The bills of this week, line by line, and their sum.
-export const billsOf=(y:State,week=y.week)=>M.bills(week,y.horses.filter(h=>!h.owner).length,y.horses.length,built(y),step(y,'own')>0,step(y,'groom')>0)
+export const billsOf=(y:State,week=y.week)=>M.bills(week,y.horses.filter(h=>!h.owner).length,y.horses.length,built(y),step(y,'own')>0,step(y,'groom')>0,dearOf(y))
+// What your horses are worth above the sum that every horse is insured for. One that is lame
+// stays insured for what it was worth, and of half a horse half is yours to insure.
+export const dearOf=(y:State)=>y.horses.reduce((n,h)=>n+(h.owner?0:Math.max(0,valueOf({...h,hurt:undefined})-M.covered)*(y.half?.h===h.id?1-M.ways.half.share:1)),0)
 export const upkeep=(y:State)=>M.total(billsOf(y))
 // A rider at home teaches, a known one is paid better, and with a show in the week
 // there is time for half of it.
@@ -704,6 +728,7 @@ export function endWeek(c:Career){
  for(const s of y.sponsors)pay('sponsors',s.week)
  // Every bill is paid, below nothing as well: a debt costs what it costs.
  for(const b of billsOf(y))if(b.sum)pay(b.what,-b.sum)
+ const due=v?.pay?M.taxOf(v.done.reduce((n,d)=>n+(d?.prize??0),0)):0;if(due)pay('tax',-due)
  // And one that nobody planned. A horse that started tired needs the vet more often.
  for(const h of y.horses)if(!h.owner){const r=dice(y.seed,'vet',c.season,y.week,h.id),{week,tired,from,to}=M.trouble;if(r()<week*(y.worn?.includes(h.id)?tired:1))pay('vet',-whole((from+(to-from)*r()**2)/10)*10,h.id)}
  const ground=v&&places[showOf(v.season,v.show)!.place],sand=ground&&(ground.sand||ground.indoor)?'sand' as const:'grass' as const
@@ -926,15 +951,15 @@ export function checkedState(y:State):State{
  must(Array.isArray(y.p)&&y.p.every(p=>int(p))&&y.tours&&['bronze','silver','gold'].every(t=>y.tours[t as Tour]&&Object.values(y.tours[t as Tour]).every(a=>Array.isArray(a)&&a.every(n=>num(n)))),'points')
  must(num(y.rep,0,100)&&int(y.licence,0,3)&&Array.isArray(y.log)&&y.log.every(q=>int(q.s)&&int(q.w)&&places[q.p]&&text(q.o)&&num(q.f)&&num(q.t)&&num(q.e)&&int(q.n)),'results')
  must(Array.isArray(y.goals)&&Array.isArray(y.sponsors)&&y.sponsors.every(s=>text(s.name)&&num(s.week))&&Array.isArray(y.invites)&&Array.isArray(y.books)&&y.duels&&Array.isArray(y.news)&&y.honours&&Array.isArray(y.titles)&&Array.isArray(y.medals)&&y.sums&&Array.isArray(y.gone)&&y.works&&works.every(w=>int(y.works[w.id]??0,0,w.cost.length)),'records')
- const visit=(v?:Visit)=>!v||!!showOf(v.season,v.show)&&Array.isArray(v.horses)&&(v.fell===undefined||int(v.fell,0,9))&&(v.cut===undefined||v.cut===1)&&(v.paid===undefined||num(v.paid,0))&&(v.odd===undefined||checkedHappened(v.odd))&&(v.off===undefined||int(v.off,0,9))&&(v.turn===undefined||v.turn===1)&&(v.bare===undefined||int(v.bare))&&(v.sale===undefined||int(v.sale.h)&&int(v.sale.to)&&num(v.sale.n,0))&&v.line&&Array.isArray(v.line.riders)&&int(v.next,0,9)&&Array.isArray(v.done)&&v.done.every(d=>!d||cleanRows(d.rows))&&(v.much===undefined||muches.includes(v.much))&&(v.warm===undefined||Array.isArray(v.warm)&&v.warm.length<40&&v.warm.every(q=>int(q?.day,0,6)&&int(q.h)&&int(q.of,0,9)&&int(q.n,0,q.of)))&&(!v.live||int(v.live.i,0,9)&&int(v.live.at,0,99)&&(v.live.q===undefined||int(v.live.q,0,99))&&(v.live.v===undefined||int(v.live.v,older,99))&&cleanRows(v.live.rows)&&v.live.me.every(cleanSheet)&&y.horses.some(h=>h.id===v.live!.horse))
+ const visit=(v?:Visit)=>!v||!!showOf(v.season,v.show)&&Array.isArray(v.horses)&&(v.fell===undefined||int(v.fell,0,9))&&(v.cut===undefined||v.cut===1)&&(v.paid===undefined||num(v.paid,0))&&(v.pay===undefined||v.pay===2)&&checkedStood(v.was)&&(v.odd===undefined||checkedHappened(v.odd))&&(v.off===undefined||int(v.off,0,9))&&(v.turn===undefined||v.turn===1)&&(v.bare===undefined||int(v.bare))&&(v.sale===undefined||int(v.sale.h)&&int(v.sale.to)&&num(v.sale.n,0))&&v.line&&Array.isArray(v.line.riders)&&int(v.next,0,9)&&Array.isArray(v.done)&&v.done.every(d=>!d||cleanRows(d.rows))&&(v.first===undefined||v.first===1)&&(v.struck===undefined||v.struck===1)&&(v.much===undefined||muches.includes(v.much))&&(v.warm===undefined||Array.isArray(v.warm)&&v.warm.length<40&&v.warm.every(q=>int(q?.day,0,6)&&int(q.h)&&int(q.of,0,9)&&int(q.n,0,q.of)))&&(!v.live||int(v.live.i,0,9)&&int(v.live.at,0,99)&&(v.live.q===undefined||int(v.live.q,0,99))&&(v.live.v===undefined||int(v.live.v,older,99))&&cleanRows(v.live.rows)&&v.live.me.every(cleanSheet)&&y.horses.some(h=>h.id===v.live!.horse))
  // A later version may move a show to another week. The rider is then at home
  // in that week, with everything won so far.
- const {visit:v,past:p,invites,yard,horses,market,memory,plan,looked,heard,deals,asks,foe,foes,near,odd,later,told:heardOf,call,calls,guess,walls,last:lastOnes,...rest}=y,ends=checkedLast(lastOnes),board=checkedWalls(walls),rung=O.checkedCalls(calls),rings=O.checkedCall(call,horse),want=checkedAsks(asks),other=checkedFoe(foe),odds=checkedOdds(odd),due=checkedLater(later),news=checkedTold(heardOf),shelf=checkedSlot(yard),told=checkedMemory(memory),year=checkedPlan(plan,(plan as Plan|undefined)?.season??0),own=({record,...h}:Horse):Horse=>{const kept=checkedRecord(record);return kept?{...h,record:kept}:h},on=(q?:Visit)=>q&&!!showOf(q.season,q.show),seat=(q:Visit):Visit=>{
+ const {visit:v,past:p,invites,yard,horses,market,memory,plan,looked,heard,deals,asks,foe,foes,near,odd,later,told:heardOf,call,calls,guess,walls,last:lastOnes,paris,...rest}=y,evening=checkedParis(paris),ends=checkedLast(lastOnes),board=checkedWalls(walls),rung=O.checkedCalls(calls),rings=O.checkedCall(call,horse),want=checkedAsks(asks),other=checkedFoe(foe),odds=checkedOdds(odd),due=checkedLater(later),news=checkedTold(heardOf),shelf=checkedSlot(yard),told=checkedMemory(memory),year=checkedPlan(plan,(plan as Plan|undefined)?.season??0),own=({record,...h}:Horse):Horse=>{const kept=checkedRecord(record);return kept?{...h,record:kept}:h},on=(q?:Visit)=>q&&!!showOf(q.season,q.show),seat=(q:Visit):Visit=>{
   // National shows had three classes once. The fourth came in as the third. Star
   // shows got their last one later.
   const list=classes(showOf(q.season,q.show)!),at=list.findIndex(k=>k.upto||k.back);if(at<0||!Array.isArray(q.done)||q.done.length!==list.length-1)return q
   return {...q,done:[...q.done.slice(0,at),null,...q.done.slice(at)],next:q.next>at?q.next+1:q.next,...(q.live&&q.live.i>=at?{live:{...q.live,i:q.live.i+1}}:{})}
- },kept={...rest,horses:horses.map(own),market:market.map(own),...(shelf?{yard:shelf}:{}),...(told?{memory:told}:{}),...(board?{walls:board}:{}),...(year?{plan:year}:{}),...(want?{asks:want}:{}),...(Array.isArray(guess)&&guess.length===3&&guess.every(n=>num(n,0,999))?{guess}:{}),...(rung?{calls:rung}:{}),...(rings?{call:'h' in rings?{...rings,h:own(rings.h)}:rings}:{}),...(other?{foe:other}:{}),...(odds?{odd:odds}:{}),...(due?{later:due}:{}),...(ends?{last:ends}:{}),...(news?{told:news}:{}),...(Array.isArray(foes)&&foes.every(n=>int(n,1))?{foes}:{}),...(near&&Object.values(near).every(v=>Array.isArray(v)&&v.length===2&&v.every(n=>num(n,0,99)))?{near}:{}),...(Array.isArray(looked)?{looked:looked.filter(n=>int(n,0,9))}:{}),...(Array.isArray(heard)?{heard:heard.filter(t=>text(t,40)).slice(-160)}:{}),...(Array.isArray(deals)&&deals.every(d=>int(d?.h)&&num(d.price,0)&&cast.includes(d.to))?{deals}:{}),invites:invites.filter(q=>calendar(1).some(s=>s.id===q.show)),...(on(v)?{visit:seat(v!)}:{}),...(on(p)?{past:seat(p!)}:{})} as State
+ },kept={...rest,horses:horses.map(own),market:market.map(own),...(shelf?{yard:shelf}:{}),...(told?{memory:told}:{}),...(evening?{paris:evening}:{}),...(board?{walls:board}:{}),...(year?{plan:year}:{}),...(want?{asks:want}:{}),...(Array.isArray(guess)&&guess.length===3&&guess.every(n=>num(n,0,999))?{guess}:{}),...(rung?{calls:rung}:{}),...(rings?{call:'h' in rings?{...rings,h:own(rings.h)}:rings}:{}),...(other?{foe:other}:{}),...(odds?{odd:odds}:{}),...(due?{later:due}:{}),...(ends?{last:ends}:{}),...(news?{told:news}:{}),...(Array.isArray(foes)&&foes.every(n=>int(n,1))?{foes}:{}),...(near&&Object.values(near).every(v=>Array.isArray(v)&&v.length===2&&v.every(n=>num(n,0,99)))?{near}:{}),...(Array.isArray(looked)?{looked:looked.filter(n=>int(n,0,9))}:{}),...(Array.isArray(heard)?{heard:heard.filter(t=>text(t,40)).slice(-160)}:{}),...(Array.isArray(deals)&&deals.every(d=>int(d?.h)&&num(d.price,0)&&cast.includes(d.to))?{deals}:{}),invites:invites.filter(q=>calendar(1).some(s=>s.id===q.show)),...(on(v)?{visit:seat(v!)}:{}),...(on(p)?{past:seat(p!)}:{})} as State
  must(visit(kept.visit)&&visit(kept.past),'show')
  return kept
 }

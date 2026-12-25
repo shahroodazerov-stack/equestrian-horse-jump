@@ -50,8 +50,7 @@ for(const [level,seed,seasons,field] of [['weak',3,1,20],['fair',4,2,50],['stron
  careers++;if(won.length)own++;if(won.some(w=>w.s===1))first++
  // What was ridden is on the board afterwards, whoever has won it.
  for(const s of shows){const list=winners(c,s);ok.ok(list.length>=12&&list.every((w,i)=>!i||w.s<=list[i-1].s),s.id);const w=c.state!.walls?.[s.id];if(s.week<50)ok.ok(w&&w.some(q=>q[0]>0),`${s.id} is written down`)}
- for(const w of won){const s=showOf(c.season,w.id)??showOf(w.s,w.id)!;ok.ok(winners(c,s).some(q=>q.you&&q.s===w.s&&!!q.small===w.small),`The name stays on ${w.id}`);// Out in the country there is a board as well, but no ring.
-  ok.equal(rings(c).includes(s.place),places[s.place].site!==undefined,s.place)}
+ for(const w of won){const s=showOf(c.season,w.id)??showOf(w.s,w.id)!;ok.ok(winners(c,s).some(q=>q.you&&q.s===w.s&&!!q.small===w.small),`The name stays on ${w.id}`);ok.equal(rings(c).includes(s.place),places[s.place].site!==undefined,'A ring, and a course over land is none')}
  ok.equal(new Set(rings(c)).size,rings(c).length);ok.ok(rings(c).length<=allRings)
  for(const w of won.filter(w=>w.s===c.season-1)){const s=showOf(c.season,w.id);if(s)ok.ok(lastYear(c,s,w.small?{kind:'jumpoff',upto:120}:{kind:'grandprix'})?.you,'Last year it was you')}
  // The save opens with all of it, and without it, and what is broken in it costs nothing else.

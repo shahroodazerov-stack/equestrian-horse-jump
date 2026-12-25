@@ -33,7 +33,7 @@ const about=():Record<Name,Switch>=>({
  eye:{name:tr`Eye`,keys:old()?['short','long']:['collect','jump'],yours:old()?tr`Shorten and lengthen until the distance fits.`:tr`Hand shortens the stride, leg lengthens it.`,values:[tr`Off`,tr`Half`,tr`Full`],
   does:['',tr`The horse makes up half a metre before a fence.`,tr`The horse makes each distance fit.`]},
  takeOff:old()?{name:tr`Take-off`,keys:['jump'],yours:tr`Ask for the jump.`,values:[tr`Off`,tr`On`],does:['',tr`The horse takes off alone.`]}:
-  {name:tr`Leg`,keys:own()?['latL','latR']:['jump'],yours:tr`Close the leg once in each stride.`,values:[tr`Off`,tr`On`],does:['',career()?tr`The rider closes the leg in each stride. Over 1.30 m the horse is then less careful.`:tr`The rider closes the leg in each stride.`]},
+  {name:tr`Leg`,keys:own()?['latL','latR']:['jump'],yours:tr`Close the leg once in each stride.`,values:[tr`Off`,tr`On`],does:['',tr`The rider closes the leg in each stride.`]},
  balance:old()?{name:tr`Balance`,keys:['collect'],yours:tr`Close both hands before the fence, then let go.`,values:[tr`Off`,tr`On`],does:['',tr`The rider closes both hands before the fence.`]}:
   {name:tr`Hands`,keys:['short','long'],yours:tr`Take with each rein, and give.`,values:[tr`Off`,tr`On`],does:['',tr`The rider takes and gives.`]},
  seat:{name:tr`Seat`,keys:['up'],yours:tr`Go forward at take-off.`,values:[tr`Off`,tr`On`],does:['',tr`The rider goes with the jump.`]},
@@ -46,14 +46,12 @@ const names=():Record<Preset,string>=>({guided:tr`Guided`,novice:tr`Novice`,club
 let from='settings',at:Name|'set'='set'
 // Before a ride the page shows the switches that its riding knows: a weekend of a career
 // that was begun on an older one is finished on it.
-// A round of the career, where the leg help has its price over 1.30 m.
-const career=()=>from==='brief'&&!!app.course.entry
 const version=()=>from==='pause'?app.run.version:from==='brief'?ridingOn(app.course):newest(0)
 const own=()=>version()>=ownBody
 const valueOf=(a:Aids,k:Name)=>about()[k].values[Number(a[k])]
 const mine=()=>aidsOf(app.cfg)
 // Before a dressage test it also says that the help costs marks, as long as there is some.
-const judged=(list:readonly unknown[],works:readonly Name[])=>(from==='pause'||from==='brief'&&!career())&&app.course.mode===1&&version()>=court&&list.length<hold().filter(([k])=>works.includes(k)).length
+const judged=(list:readonly unknown[],works:readonly Name[])=>(from==='pause'||from==='brief'&&!app.course.entry)&&app.course.mode===1&&version()>=court&&list.length<hold().filter(([k])=>works.includes(k)).length
 function yours(a:Aids){
  const works=working(version()) as readonly Name[],list=hold().filter(([k])=>works.includes(k)&&!a[k]).map(q=>q[1])
  const said=!list.length?tr`You set the pace.`:list.length===1?tr`You ride ${list[0]}.`:tr`You ride ${list.slice(0,-1).join(', ')} and ${list.at(-1)!}.`
