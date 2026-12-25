@@ -188,11 +188,14 @@ export function stretch(dye:T.Color,mended?:Build){
   tl=woven(${layer('twill')},at*13.).rgb;vec3 q=body;float side=sign(q.z),leg=abs(q.z)-.093;
   float in_=atan(leg,q.x),px_=max(length(fwidth(at)),1e-5);  // -90 degrees faces the saddle
   float edge_=abs(in_+1.45)-1.02-.35*smoothstep(-.30,-.42,q.y);
-  grip_=smoothstep(.03,-.03,edge_)*smoothstep(.02,-.04,q.y);
+  // Between the legs in front there is neither grip nor inset, but the fly: one seam down the middle, and the stitches that hold its flap on the left.
+  float fly_=smoothstep(.0,.03,q.x)*smoothstep(.075,.045,abs(q.z))*smoothstep(-.12,-.09,q.y);
+  grip_=smoothstep(.03,-.03,edge_)*smoothstep(.02,-.04,q.y)*(1.-fly_);
   // Seams: down the outside with two rows of stitches, round the inset that grips, and a pocket on the hip.
-  float outer=(in_-1.45)*.075,inset=edge_*.070+step(.0,q.y),pocket=max(abs((q.y-.030)+.55*(q.x-.035)),step(.050,abs(q.x-.035))+step(leg,.0));
-  float seam=min(min(abs(outer),abs(inset)),pocket),line_=smoothstep(.0011+px_,.0002,seam)*min(1.,.0015/px_);
-  float sew_=min(abs(abs(outer)-.0032),min(abs(inset-.0030),abs(pocket-.0036))),way_=abs(inset-.0030)<sew_+1e-5?at.x+at.y:q.y,on_=smoothstep(.00042+px_*.6,.00008,sew_)*min(1.,.0010/px_),stitch_=on_*mix(smoothstep(.40,.28,abs(fract(way_/.0030)-.5)),.6,smoothstep(.0005,.0013,px_));
+  float outer=(in_-1.45)*.075,inset=edge_*.070+step(.0,q.y)+fly_,pocket=max(abs((q.y-.030)+.55*(q.x-.035)),step(.050,abs(q.x-.035))+step(leg,.0));
+  float middle_=abs(q.z)+step(q.x,.02),flap_=abs(length(vec2(q.z+.030-.030*smoothstep(-.03,-.075,q.y),0.)))+step(q.x,.02)+step(q.y,-.074);
+  float seam=min(min(abs(outer),abs(inset)),min(pocket,middle_)),line_=smoothstep(.0011+px_,.0002,seam)*min(1.,.0015/px_);
+  float sew_=min(abs(abs(outer)-.0032),min(min(abs(inset-.0030),abs(pocket-.0036)),min(flap_,abs(middle_-.0030)))),way_=abs(inset-.0030)<sew_+1e-5?at.x+at.y:q.y,on_=smoothstep(.00042+px_*.6,.00008,sew_)*min(1.,.0010/px_),stitch_=on_*mix(smoothstep(.40,.28,abs(fract(way_/.0030)-.5)),.6,smoothstep(.0005,.0013,px_));
   // The grip is printed in small rounds of silicone.
   vec2 g_=vec2(at.x+at.y,at.x-at.y)*95.;float dots=smoothstep(.32,.20,length(fract(g_)-.5))*exp(-length(fwidth(at))*260.);
   diffuseColor.rgb=tone0*(1.+.22*(tl.b-.5))*(1.-.09*grip_-.13*grip_*dots)*(1.-.30*line_)*(1.-.22*on_*(1.-stitch_))*(.97+.06*nn(q*21.));
@@ -200,11 +203,13 @@ export function stretch(dye:T.Color,mended?:Build){
   // Worn all day. The lap breaks where the hip closes, long pulls run from there down the thigh, the hollow
   // of the knee lies in deep rings, and above the boot the cloth is pushed together.
   float un=nn(q*vec3(17.,9.,17.)),front_=smoothstep(-.02,.04,q.x),behind_=smoothstep(.03,-.03,q.x),wide_=abs(leg);
-  float hip_=front_*exp(-sq_((q.y+.030+.32*leg)/.046)),thigh_=exp(-sq_((q.y+.20)/.12))*smoothstep(-.10,-.05,-abs(q.y+.20)+.10),bow_=(.25+.75*behind_)*exp(-sq_((q.y+.425)/.050)),boot_=exp(-sq_((q.y+.505)/.036)),seat_=behind_*exp(-sq_((q.y+.075-.30*wide_)/.040));
+  // Sitting, the cloth is drawn from the fork up to both hips: a fan of soft pulls, the same way on both sides, none over the fly.
+  vec2 fork_=vec2(abs(q.z),q.y+.125);float fan_=atan(fork_.y,fork_.x),out_=length(fork_);
+  float hip_=front_*smoothstep(.028,.075,out_)*smoothstep(.215,.12,out_)*smoothstep(1.42,1.02,fan_)*smoothstep(-.30,.10,fan_),thigh_=exp(-sq_((q.y+.20)/.12))*smoothstep(-.10,-.05,-abs(q.y+.20)+.10),bow_=(.25+.75*behind_)*exp(-sq_((q.y+.425)/.050)),boot_=exp(-sq_((q.y+.505)/.036)),seat_=behind_*exp(-sq_((q.y+.075-.30*wide_)/.040));
   float turn_=in_*.075;
-  float f1=ridge(vec3(turn_*9.,(q.y+.32*leg)*44.,3.+sign(q.z)),1.6),f2=ridge(vec3((turn_+.20*q.y)*34.,q.y*7.,11.+sign(q.z)),1.5),f3=ridge(vec3(turn_*13.,(q.y+.12*q.x)*58.,17.+sign(q.z)),1.4),f4=ridge(vec3(turn_*17.,q.y*80.,23.+sign(q.z)),1.4),f5=ridge(vec3(turn_*10.,(q.y-.55*wide_)*40.,29.),1.6);
-  float cut_=hip_*(1.-f1)*.9+thigh_*(1.-f2)*.34+bow_*(1.-f3)+boot_*(1.-f4)*.7+seat_*(1.-f5)*.8;
-  relief_+=.0120*hip_*f1+.0070*thigh_*f2+.0120*bow_*f3+.0070*boot_*f4+.0085*seat_*f5;diffuseColor.rgb*=1.-.36*min(1.,cut_);shut_=min(1.,cut_);
+  float f1=ridge(vec3(fan_*4.6+.6*out_,out_*6.5,3.+sign(q.z)),1.35),f2=ridge(vec3((turn_+.20*q.y)*34.,q.y*7.,11.+sign(q.z)),1.5),f3=ridge(vec3(turn_*13.,(q.y+.12*q.x)*58.,17.+sign(q.z)),1.4),f4=ridge(vec3(turn_*17.,q.y*80.,23.+sign(q.z)),1.4),f5=ridge(vec3(turn_*10.,(q.y-.55*wide_)*40.,29.),1.6);
+  float cut_=hip_*(1.-f1)*.8+thigh_*(1.-f2)*.34+bow_*(1.-f3)+boot_*(1.-f4)*.7+seat_*(1.-f5)*.8;
+  relief_+=.0130*hip_*f1+.0070*thigh_*f2+.0120*bow_*f3+.0070*boot_*f4+.0085*seat_*f5;diffuseColor.rgb*=1.-.36*min(1.,cut_);shut_=min(1.,cut_);
   // Whoever has groomed and ridden carries it on the leg: short hairs of the horse, and dust where the thigh meets the flap.
   float lies_=.62*smoothstep(.05,-.10,q.y)*smoothstep(1.9,.2,edge_+1.)+.10,coat_=0.;
   HAIRS(at,58.) HAIRS(at+.31,83.)
