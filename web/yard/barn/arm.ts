@@ -8,7 +8,7 @@ import type {Tone} from '../../people/hand-own-skin'
 import {bones,sleeve,type Cloth} from './sleeve'
 
 export type {Shapes}
-export type Place={at:T.Vector3,to:T.Vector3,out:T.Vector3,shoulder:T.Vector3,shapes:Shapes,press?:number,body?:T.Vector3,pole?:T.Vector3,seconds:number}
+export type Place={at:T.Vector3,to:T.Vector3,out:T.Vector3,shoulder:T.Vector3,shapes:Shapes,press?:number,body?:T.Vector3,pole?:T.Vector3,off?:T.Vector3,seconds:number}
 const most=(bones.upper+bones.fore)*.965,{PI,cos,sin,max,min,sqrt,exp,acos}=Math
 // Which jumper it is tonight. The page says it once, for both arms.
 let worn:Cloth='wool'
@@ -31,7 +31,8 @@ export function arm(world:T.Object3D,side:1|-1,{cloth,few=false,tone}:{cloth?:Cl
    d.divideScalar(far);const a=(bones.upper**2-bones.fore**2+far*far)/(2*far),r=sqrt(max(1e-5,bones.upper**2-a*a));mid.copy(shoulder).addScaledVector(d,a)
    pole.copy(o.pole??p.set(0,-1,0));e1.copy(pole).addScaledVector(d,-pole.dot(d));if(e1.lengthSq()<1e-6)e1.set(1,0,0).addScaledVector(d,-d.x);e1.normalize();e2.crossVectors(d,e1)
    // Of all places the elbow could have, the one with the straightest wrist that is still near the pole.
-   let best=0,least=1e9;for(let k=-10;k<=10;k++){const q=k*.15;f.subVectors(wrist,at_(q,r,p)).normalize();const bend=acos(clip(f.dot(to),-1,1)),c=q*q*.22+max(0,bend-.45)**2*2.2+bend*.12+max(0,-f.dot(out)*-1)*0;if(c<least){least=c;best=q}}
+   // `off` looks away from him: the elbow stays outside the horse, whatever the wrist would like.
+   let best=0,least=1e9;for(let k=-10;k<=10;k++){const q=k*.15;f.subVectors(wrist,at_(q,r,p)).normalize();const bend=acos(clip(f.dot(to),-1,1)),c=q*q*.22+max(0,bend-.45)**2*2.2+bend*.12+(o.off?max(0,.13-p.sub(o.at).dot(o.off))*9:0);if(c<least){least=c;best=q}}
    turn=fresh?best:turn+(best-turn)*(1-exp(-dt*7));fresh=false;at_(turn,r,elbow)
    if(o.body)body.copy(o.body);else body.copy(shoulder).addScaledVector(d,-.3).add(p.set(0,-.25,0))
    own.lay({at:o.at,to,out,elbow,shapes:o.shapes,press:o.press??0,seconds:o.seconds})

@@ -67,7 +67,7 @@ export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=f
    const turn=h.turn;at.set(...h.palm);if(tool==='pick')at.applyAxisAngle(V(0,1,0),.55);at.applyMatrix4(m)
    if(h.way&&h.back){to.set(...h.way).transformDirection(m);out.set(...h.back).transformDirection(m)}
    else{to.set(Math.sin(turn+(tool==='pick'?.55:0)),0,Math.cos(turn+(tool==='pick'?.55:0))).transformDirection(m);out.copy(y)}
-   right.lay({at,to,out,shoulder,body:chestAt(camera,1,body),pole:pole.set(0,-1,0).addScaledVector(x,-.42),shapes:shapes??h.shapes,press,seconds:clock})
+   right.lay({at,to,out,shoulder,body:chestAt(camera,1,body),pole:pole.set(0,-1,0).addScaledVector(x,-.42).addScaledVector(normal,.55),off:normal,shapes:shapes??h.shapes,press,seconds:clock})
    felt?.lay(0,{at,to,out,elbow:right.elbow,side:1,press,what:what??h.what,hit});felt?.step(dt);fresh=false
   },
   // Time goes on without a hand on him: the hair stands up again.
@@ -108,7 +108,7 @@ export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=f
    const up=Math.sin(Math.PI*clip(o.u)),away=1-soft(o.on);o.normal.lerp(lies.normal,o.on<.1?1:Math.min(1,dt*8)).normalize();y.copy(o.normal)
    shoulderAt(camera,-1,lies.at,shoulder);z.subVectors(lies.at,shoulder).addScaledVector(V(0,1,0),.20).addScaledVector(at.set(e[0],e[1],e[2]),.10);z.addScaledVector(y,-z.dot(y)).normalize();x.crossVectors(y,z)
    at.copy(lies.at).addScaledVector(y,.0005+.045*up+.10*away).add(to.set(0,-.30*away,0));to.copy(z);if(up>.01)to.addScaledVector(y,.25*up).normalize();out.copy(y).addScaledVector(z,-.25*up).normalize()
-   const press=(1-up)*(1-away)*.55;left.show(true);left.lay({at,to,out,shoulder,body:chestAt(camera,-1,body),pole:pole.set(0,-1,0).addScaledVector(x,.35),shapes:{flat:{by:1-.6*up,round:.35},rest:.6*up},press,seconds:clock})
+   const press=(1-up)*(1-away)*.55;left.show(true);left.lay({at,to,out,shoulder,body:chestAt(camera,-1,body),pole:pole.set(0,-1,0).addScaledVector(x,.35).addScaledVector(o.normal,.55),off:o.normal,shapes:{flat:{by:1-.6*up,round:.35},rest:.6*up},press,seconds:clock})
    felt?.lay(1,{at,to,out,elbow:left.elbow,side:-1,press:press*1.7,what:'flat',hit:up<.1&&away<.1?lies:undefined})
   },
   // The left hand round the front of a hoof, from below.

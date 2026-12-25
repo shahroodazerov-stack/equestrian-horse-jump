@@ -136,7 +136,8 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   const was_=aims().clone();tip.subVectors(at.from,goal_);if(pins||pinned){pinned=true;tip.addScaledVector(err.subVectors(at.to,at.from).cross(up).normalize(),.95)}tip.setLength(arms).add(goal_);tip.y=Math.max(tip.y,1.50);at.from.lerp(tip,q);const now_=at.from.distanceTo(goal_)
   at.fov=Math.min(Math.max(at.fov,58),2*Math.atan(half*far/(now_*mix(1,1.26,q)))*180/PI)
   for(let i=0;i<3;i++){const n=aims(),t=Math.tan(at.fov*PI/360),D=at.from.distanceTo(at.to);err.set(-(was_.x-n.x)*t*w/h*D,-(was_.y-n.y)*t*D,0).applyQuaternion(probe.quaternion);at.to.add(err)}
-  at.focus=mix(at.focus??far,now_,q)
+  // An eye that is near to two things sees both, so the lens closes.
+  at.focus=mix(at.focus??far,now_,q);at.open=mix(at.open,pins||pinned?.0042:.0085,q)
  }
  function view(dt:number,calm:boolean){
   const at=stand();headroom(at,dt,'',room)
@@ -259,7 +260,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   const turn=quiet%13,tries=ease(clip((turn-5.2)/1.1))*(1-ease(clip((turn-8.6)/.9)));prizes?.tried(ease(clip((turn-6.4)/.5))*(1-ease(clip((turn-8.4)/.5))))
   const minded=tries>.01&&prizes?.middle?{at:prizes.middle,kind:'won'}:pointed==='won'||moving?prizes?.middle&&{at:prizes.middle,kind:'won'}:pointed&&things?{at:things.middle(pointed),kind:pointed}:reading&&things?{at:things.slate(),kind:'slate'}:undefined
   if(meet&&horse){
-   for(let left=dt;left>1e-5;left-=1/30)set.ground(horse,meet.step(Math.min(left,1/30),lens.from,{ray:ray.ray,on:h.on&&reads<.3,speed,...(minded?{thing:minded}:{}),...(tries>.01?{tries}:{})}))
+   for(let left=dt;left>1e-5;left-=1/30)set.ground(horse,meet.step(Math.min(left,1/30),lens.from,{ray:ray.ray,on:h.on&&reads<.3,speed,...(minded?{thing:minded}:{}),...(tries>.01?{tries}:{}),...(pinned?{past:steps}:{})}))
    const wants=h.on&&!pointed&&reads<.1&&walked>1&&meet.state.off<.85&&guest?.mood.manner.door!=='turns';shown=clip(shown+(wants?dt/.35:-dt/.3));palm.hold(meet.hand,Math.min(shown,arrived()),c)
    if(meet.state.shy>.9){others.startle();puss?.flee()}else if(meet.state.blew>.9)puss?.flee()
   }

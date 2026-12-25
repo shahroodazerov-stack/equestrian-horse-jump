@@ -64,7 +64,7 @@ function dressed(material:Loose['material']):Taught{
      hideDye=diffuseColor.rgb;
     #endif
    }`).replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
-   roughnessFactor=clamp(roughnessFactor+.42*dust_+.16*max(0.,-laid_)-.18*max(0.,laid_)*(1.-dust_),.2,1.);
+   roughnessFactor=clamp(roughnessFactor+.42*dust_+.16*max(0.,-laid_)-.04*max(0.,laid_)*(1.-dust_),.2,1.);
    `).replace('#include <clearcoat_normal_fragment_begin>',`
    {
     // Ruffled hair stands in tufts. A twitch runs over the skin in rings.
@@ -77,7 +77,7 @@ function dressed(material:Loose['material']):Taught{
     }
    }
    #include <clearcoat_normal_fragment_begin>`).replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
-   material.specularColor*=(1.-.93*min(1.,1.25*dust_))*(1.+.85*max(0.,laid_))*(1.-.45*max(0.,-laid_));
+   material.specularColor*=(1.-.93*min(1.,1.25*dust_))*(1.+.12*max(0.,laid_))*(1.-.45*max(0.,-laid_));
 #ifdef USE_SHEEN
     material.sheenColor*=1.-.85*dust_;
 #endif
