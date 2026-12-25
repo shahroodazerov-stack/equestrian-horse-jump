@@ -107,7 +107,7 @@ export function worsted(tone:T.Color,fit:Build,front:[number,number],pipe?:T.Col
   }
   // Two vents behind. They stand open as far as the skirts have come up, and one sees the breeches.
   float gape=1.,shadow_=0.;
-  if(trim.a<.25&&q.x<-.01&&q.y<${VENT.top}){
+  if((trim.a<.25||trim.a>.9&&arm<.02&&q.y<-.06)&&q.x<-.01&&q.y<${VENT.top}){
    float open_v=q.z<0.?flap_.x:flap_.y,deep=(${VENT.top}-q.y)/.17,wide=.0005+.010*open_v*pow(deep,1.3);
    gape=abs(az-${VENT.at}-.010*deep)-wide;
    // It opens from a point. Beside the opening and where it hardly opens one sees the layer below, the same cloth in the dark.

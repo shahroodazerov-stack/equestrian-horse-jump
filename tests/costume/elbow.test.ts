@@ -22,6 +22,8 @@ for(const who of process.env.WHO?[+process.env.WHO]:[0,1,2]){
   if(n===10){assert.equal(now,first,'from far away he wears the coat they all share');m.userData.close=true}
   if(n===12){
    assert.notEqual(now,first,'from close by he has one of his own');const own=new Set<number>();for(let i=0;i<now.count;i++)if(now.getX(i)!==first.getX(i)||now.getY(i)!==first.getY(i)||now.getZ(i)!==first.getZ(i))own.add(i)
+   // Only what lies on the arms. The skirts move as well, and skirts.test.ts measures those.
+   for(const i of own)if((m.geometry.attributes.color.getY(i)-.2)*.8<.03)own.delete(i)
    moved=[...own];for(let f=0;f<list.count;f+=3)if([0,1,2].every(k=>own.has(list.getX(f+k))))faces.push(f)
   }
   if(n>=12){
