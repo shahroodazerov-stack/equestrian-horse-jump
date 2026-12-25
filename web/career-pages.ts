@@ -47,7 +47,7 @@ import {prospect} from './career/prospect'
 import {callBox} from './career/pages/owner'
 import {aged} from './career/last/keep'
 import * as End from './career/last/when'
-import {boardNames,eveningLine,lastAct,lastList,lastSet,wordBox} from './career/last/page'
+import {eveningLine,lastAct,lastList,ledOut,lastSet,wordBox} from './career/last/page'
 import {podium} from './career/podium'
 import {costText} from './career/pages/plan'
 import * as M from './career/market'
@@ -743,7 +743,7 @@ export function careerPages(h:Host){
     const b=y.books.find(q=>q.s===s);if(!b)return '';const w=(q?:[string,string,string])=>q&&fl(q[1])+listed(q[0]),f=b.finals
     return numbers([[tr`World number one`,fl(b.world[0][1])+listed(b.world[0][0]),'whom'],...([[tr`World Final`,w(f.gold?.[0])],[tr`The Championship`,w(f.championship?.[0])],[tr`Nations Trophy`,f.nations?.[0]&&fl(f.nations[0][1])+f.nations[0][0].replace(/^the /,'')]] as [string,string|undefined][]).filter(q=>q[1]).slice(0,2).map((q):Num=>[q[0],q[1]!,'whom'])])}
    body=rows_([each(c.season,r.points?r.place:0,r.points,now_.length,now_.filter(q=>q.n===1).length,clear,now_.reduce((a,q)=>a+q.e,0),true),...[...own].reverse().map(b=>each(b.s,b.rank??0,b.points||0,b.starts,b.wins,b.clear,b.prize))],tr`Your seasons`)
-    +`<div class="stake" aria-live="polite">${told(c.season)}</div>${boardNames(y).length?line_(tr`On the stable board: ${boardNames(y).join(', ')}.`):''}${y.gone.some(q=>!q.p)?line_(tr`Sold or gone: ${y.gone.filter(q=>!q.p).slice(-5).map(q=>q.name).join(', ')}.`):''}`
+    +`<div class="stake" aria-live="polite">${told(c.season)}</div>${ledOut(y).slice(0,3).map(line_).join('')}${y.gone.some(q=>!q.p)?line_(tr`Sold or gone: ${y.gone.filter(q=>!q.p).slice(-5).map(q=>q.name).join(', ')}.`):''}`
    tellLine={kind:'seasons',run:e=>{const s=/^c-year_(\d+)$/.exec(e.dataset.act??'')?.[1];if(s)stake(told(+s))}}
   }else{
    const parked=h.disk().parked??[],about=(q:K.Career)=>`${tr`Season ${q.season}, week ${q.state!.week}`}, ${K.rankOf(q)?tr`${ordinal(K.rankOf(q))} in the world`:tr`unranked`}, ${money(q.cash)}`;kind='classlist careers'

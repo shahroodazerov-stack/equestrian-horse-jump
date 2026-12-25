@@ -41,6 +41,9 @@ export const before=(h:Sexed,d:Pick<Deeds,'shows'|'wins'>,final:boolean)=>(final
 export const paid=(h:Sexed,sum:string)=>tr`The show paid ${sum} for the farewell of ${h.name}.`
 
 
+// A horse that had its last show, on the page of the seasons.
+export const boardLine=(rides:number,wins:number,place:string,s?:readonly [number,number])=>tr`${s?s[0]<s[1]?tr`Seasons ${s[0]} to ${s[1]}. `:tr`Season ${s[1]}. `:''}${rides} ${times(rides,tr`round`,tr`rounds`)}, ${wins} ${times(wins,tr`win`,tr`wins`)}. The last show was ${places[place].city}.`
+
 // --- In the ring ------------------------------------------------------------------------
 const classOf=(b:Best)=>b.kind==='grandprix'?tr`Grand Prix of ${places[b.place].city}`:`${say(kinds[b.kind])}, ${places[b.place].city}`
 export const together=(d:Deeds,h:Sexed,rider:string):[string,string]=>[`${d.shows} ${times(d.shows,tr`show`,tr`shows`)}`,d.seasons>1?tr`${rider} and ${h.name}, ${d.seasons} seasons. The first show was ${places[d.first.place].city}.`:tr`${rider} and ${h.name}. The first show was ${places[d.first.place].city}.`]

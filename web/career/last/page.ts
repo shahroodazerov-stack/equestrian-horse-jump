@@ -37,6 +37,5 @@ export function beforeLine(c:K.Career):string{
 // Why this show stands in the plan.
 export function planLine(c:K.Career,show:string):string{const h=c.state!.horses.find(h=>{const q=W.chosen(c.state!,h.id);return q?.show===show&&q.season===c.season});return h?T.planned(h):''}
 export const eveningLine=(h:K.Horse,sum:number)=>sum?`<p class="tell">${clean(T.paid(h,money(sum)))}</p>`:''
-// The names on the board of the stable: every horse that had its last show, for as long as
-// the career lasts.
-export const boardNames=(y:K.State)=>y.gone.filter(g=>g.p&&places[g.p]).map(g=>g.name)
+// Every horse that had its last show, the newest first.
+export const ledOut=(y:K.State)=>y.gone.filter(g=>g.p&&places[g.p]).reverse().map(g=>clean(`${g.name}. ${T.boardLine(g.rides,g.wins,g.p!,g.s)}`))
