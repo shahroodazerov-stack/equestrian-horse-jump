@@ -13,25 +13,26 @@ const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 // place on the skin, plus what a plait stands over it there, and it is carried by the bones of that place.
 const ACROSS=17,ALONG=37,STEP=.025,FIRST=-.29,TURN=14*PI/180,SLOPE=atan2(.63,1),TX=cos(SLOPE),TY=sin(SLOPE),CX=.60+.10*TY,CY=1.845-.10*TX
 type Net={at:Float32Array,bones:Uint16Array,weights:Float32Array}
-const known=new WeakMap<object,Net>()
+const known=[new WeakMap<object,Net>(),new WeakMap<object,Net>()] // with a loose mane, with plaits
 function netOf(horse:SkinnedMesh,mane:Object3D|undefined):Net{
- const g=horse.geometry,had=known.get(g);if(had)return had
+ const plaits=mane?.getObjectByName('Button plaits') as Mesh|undefined,g=horse.geometry,kept=known[plaits?1:0],had=kept.get(g);if(had)return had
  const N=ALONG*ACROSS,far=new Float32Array(N),count=new Float32Array(N),hair=new Float32Array(N),carried=Array.from({length:N},()=>new Map<number,number>()),{position:p,skinIndex:sk,skinWeight:sw}=g.attributes,ix=g.index!.array
  // Which knot a place belongs to, and how far from the line in the neck it is.
  const spot=(x:number,y:number,z:number)=>{const u=(x-CX)*TX+(y-CY)*TY,h=-(x-CX)*TY+(y-CY)*TX;return [(u-FIRST)/STEP,atan2(z,h)/TURN+(ACROSS-1)/2,hypot(h,z)] as const}
- const near=(x:number,y:number,z:number)=>{const [i,j]=spot(x,y,z);return i>-3&&i<ALONG+2&&j>-3&&j<ACROSS+2&&hypot(z)<.24}
+ const near=(x:number,y:number,z:number)=>{if(x<.1||x>1.4||y<1.3)return false;const [i,j]=spot(x,y,z);return i>-3&&i<ALONG+2&&j>-3&&j<ACROSS+2&&hypot(z)<.24}
  for(let t=0;t<ix.length;t+=3){
   const [a,b,c]=[ix[t],ix[t+1],ix[t+2]];if(!near(p.getX(a),p.getY(a),p.getZ(a)))continue
   const long=max(hypot(p.getX(a)-p.getX(b),p.getY(a)-p.getY(b),p.getZ(a)-p.getZ(b)),hypot(p.getX(a)-p.getX(c),p.getY(a)-p.getY(c),p.getZ(a)-p.getZ(c))),m=min(14,max(1,Math.ceil(long/.007)))
+  // The middle of a small triangle is enough.
   for(let u=0;u<=m;u++)for(let v=0;u+v<=m;v++){
-   const s=u/m,q=v/m,r=1-s-q,[i,j,d]=spot(r*p.getX(a)+s*p.getX(b)+q*p.getX(c),r*p.getY(a)+s*p.getY(b)+q*p.getY(c),r*p.getZ(a)+s*p.getZ(b)+q*p.getZ(c)),I=round(i),J=round(j);if(I<0||J<0||I>=ALONG||J>=ACROSS)continue
-   const w=1/(m*m),k=I*ACROSS+J;far[k]+=w*d;count[k]+=w
+   if(m<3&&u+v)break
+   const s=m<3?1/3:u/m,q=m<3?1/3:v/m,r=1-s-q,[i,j,d]=spot(r*p.getX(a)+s*p.getX(b)+q*p.getX(c),r*p.getY(a)+s*p.getY(b)+q*p.getY(c),r*p.getZ(a)+s*p.getZ(b)+q*p.getZ(c)),I=round(i),J=round(j);if(I<0||J<0||I>=ALONG||J>=ACROSS)continue
+   const w=m<3?1:1/(m*m),k=I*ACROSS+J;far[k]+=w*d;count[k]+=w
    for(const [o,part] of [[a,r],[b,s],[c,q]])for(let n=0;n<4;n++){const f=part*w*sw.getComponent(o,n);if(f>0){const e=sk.getComponent(o,n);carried[k].set(e,(carried[k].get(e)??0)+f)}}
   }
  }
  for(let k=0;k<N;k++)if(count[k])far[k]/=count[k]
  // Plaits, or the loose mane that falls to the off side: how far it stands over the skin.
- const plaits=mane?.getObjectByName('Button plaits') as Mesh|undefined
  if(plaits){const q=plaits.geometry.attributes.position as BufferAttribute;for(let v=0;v<q.count;v++){const [i,j,d]=spot(q.getX(v),q.getY(v),q.getZ(v)),I=round(i),J=round(j);if(I<0||J<0||I>=ALONG||J>=ACROSS)continue;const k=I*ACROSS+J;if(count[k])hair[k]=max(hair[k],min(.034,d-far[k]))}}
  else for(let i=0;i<ALONG;i++)for(let j=0;j<ACROSS;j++)hair[i*ACROSS+j]=[0,.004,.016,.022,.020,.012,.004][j-(ACROSS-1)/2+1]??0
  // A strap two centimetres wide goes from plait to plait and not down between them.
@@ -46,7 +47,7 @@ function netOf(horse:SkinnedMesh,mane:Object3D|undefined):Net{
   at.set([CX+u*TX-h*TY,CY+u*TY+h*TX,(r+over)*sin(a)],3*k)
   const list=[...carried[src]].sort((x,y)=>y[1]-x[1]).slice(0,4),sum=list.reduce((s,q)=>s+q[1],0)||1;list.forEach(([b,w],n)=>{bones[4*k+n]=b;weights[4*k+n]=w/sum})
  }
- const out={at,bones,weights};known.set(g,out);return out
+ const out={at,bones,weights};kept.set(g,out);return out
 }
 export type Spare=ReturnType<typeof spareRein>
 const PIECES=16,LONG=.38,THICK=.0035,TURNS=64,LAST=16,KEEP=.5,RUB=.2 // metres of leather between the two fists when they are wide apart, a hand's breadth less when they are together, and from the skin to the middle of the strap. How often it is let fall, the mean of how many of the last, how much of its way it goes on, and how it rubs
