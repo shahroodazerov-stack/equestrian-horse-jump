@@ -5,7 +5,7 @@ import {counted,tr} from '../../content/text'
 import type {Course} from '../../content/courses'
 import {field,par,placed} from '../show'
 import type {Ride} from '../vault'
-import type {Preset} from './aids'
+import {sets,type Preset} from './aids'
 import type {Account} from './account'
 import type {Why} from './verdict'
 export const least=0,most=110,step=5,real=100
@@ -48,11 +48,18 @@ export function propose(q:Seen):Proposal{
  const level=!q.done||worth<.35?10:worth<.6?20:worth<.8?35:worth<1||q.swift<.95?50:q.swift<.99?65:80
  return {level,aids:!q.done||q.stops>1||share<.5?'guided':worth>=1&&q.swift>=.99?'expert':'club'}
 }
+// What to do about the helps. Whoever has just ridden without one of them and stayed clear does not get it
+// back, and nobody loses more than one step for one bad round. A mix of his own is his own after a clear one.
+export function helpsAfter(offered:Preset,now:Preset|undefined,clear:boolean):Preset|undefined{
+ if(!now)return clear?undefined:offered
+ const at=sets.indexOf(now),to=sets.indexOf(offered)
+ return to>at?offered:to<at&&offered==='guided'&&!clear?sets[at-1]:undefined
+}
 // One or two sentences with what was counted. Beside the trainer's own remark
 // the count is enough: she has said already why.
 export function because(q:Seen,why=true):string{
  const {fences,jumped,met,down,stops,cost}=q,first=cost[0]?.[0]
- const count=met<2?tr`${jumped} of ${fences} fences jumped.`:stops?tr`${met} of ${fences} fences right, ${counted(stops,'refusal')}.`:down?tr`${met} of ${fences} fences right, ${counted(down,'rail')} down.`:tr`${met} of ${fences} fences right.`
+ const count=met<2?tr`${jumped} of ${fences} fences jumped.`:stops?tr`${met} of ${fences} fences right, ${counted(stops,'refusal')}.`:down?tr`${met} of ${fences} fences right, ${counted(down,'rail')} down.`:met===fences?tr`All ${fences} fences right.`:q.done?tr`Clear, with ${met} of ${fences} fences met well.`:tr`${met} of ${fences} fences right.`
  const more=!first?q.swift>=.95?tr`${Math.round(q.pace*60)} m/min.`:'':
   ({turn:tr`Work on the turns.`,distance:tr`Work on the distances.`,ask:tr`Work on when to ask.`,line:tr`Work on the line.`,pace:tr`Work on the canter.`})[first]
  return why&&more?count+' '+more:count

@@ -4,10 +4,12 @@
 const comes=.2,stays=.9
 export class Linger{
  private shown='';private since=-99;private wish='';private from=0;private last=0
- // What the page shows of what it would say now. `t` in seconds of the ride.
- look(words:string,t:number):string{
+ // What the page shows of what it would say now. `t` in seconds of the ride. Over a fence nothing is
+ // left standing that was meant for the strides before it.
+ look(words:string,t:number,over=false):string{
   if(t<this.last){this.shown='';this.since=-99;this.wish='';this.from=t}
   this.last=t
+  if(over&&!words){this.shown=this.wish='';this.since=-99;this.from=t;return ''}
   if(words!==this.wish){this.wish=words;this.from=t}
   if(words===this.shown)return words
   // At the very beginning he waits for it, so it is there at once.
