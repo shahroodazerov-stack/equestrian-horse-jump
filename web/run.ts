@@ -12,6 +12,7 @@ import {neutral,type Mount} from '../content/horse'
 import {builtOf,floorsOf} from './physics/over'
 import {Core,coreVersion,ownBody,plainTack,solidGround,type Tack,type Things} from './ride/core'
 import {court,followTest} from './ride/court'
+import {LATER} from './jump/landing'
 import {Steady} from './ride/steady'
 import {roomToTurn,roundAgain} from './ride/round-again'
 import {ratedVersion} from './riding-core'
@@ -220,10 +221,12 @@ export class Run{
     judge?.onStep(e.limb,e.tick,s[10])
     if(e.tick>this.collected){
      const landing=!judge&&!!(e.limb%2)&&(s[19]>.69||this.landingAt()<.16)
-     // The leading forefoot of a landing is drawn a little farther on (web/jump/landing.ts):
+     // The leading forefoot of a landing is drawn a little farther on and later (web/jump/landing.ts):
      // its print, its sound and the sand it throws belong under it.
-     if(landing&&this.rec.version>=25&&this.course.mode!==2&&(e.limb-2)*s[8]>0){e.u+=apart*Math.sin(s[3]);e.v+=apart*Math.cos(s[3])}
+     const second=landing&&this.rec.version>=25&&this.course.mode!==2&&(e.limb-2)*s[8]>0
+     if(second){e.u+=apart*Math.sin(s[3]);e.v+=apart*Math.cos(s[3])}
      const m:Impression={x:e.u,v:e.v,dir:s[3],tick:e.tick,limb:e.limb,speed:e.value}
+     if(second)m.late=LATER
      if(!judge){
       m.landing=landing
       // The hind feet come down a third of a second later, with less.
