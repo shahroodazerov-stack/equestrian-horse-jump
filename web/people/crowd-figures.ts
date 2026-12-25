@@ -33,7 +33,7 @@ const members=new Map<string,Member>();let couples=new Map<number,Couple>()
 let pictures:T.Texture[]=[]
 export function loadFigures(){
  return loading??=(async()=>{
-  const [file,...sheets]=await Promise.all([fetch('./crowd/near.bin'),...['figures','figures-slope','figures-far','heads','heads-slope'].map(n=>picture('crowd/'+n,{srgb:!n.endsWith('-slope'),layers:heads,anisotropy:4,near:true})),loadCast().catch(e=>console.warn('Nobody of the story: '+(e as Error).message))]);if(!file.ok)return
+  const [file,...sheets]=await Promise.all([fetch('./crowd/near.bin'),...['figures','figures-slope','figures-far','heads','heads-slope'].map(n=>picture('crowd/'+n,{srgb:!n.endsWith('-slope'),layers:heads,anisotropy:4,share:true})),loadCast().catch(e=>console.warn('Nobody of the story: '+(e as Error).message))]);if(!file.ok)return
   const pack=await unpack(await file.arrayBuffer());poses=joined(pack.poses);couples=pack.couples;tie(poses)
   pictures=sheets.slice(0,5) as T.Texture[];for(const f of pack.people.values())members.set(f.key,{shape:f.shape,layer:f.layer,eye:f.eye})
  })().catch(e=>console.warn('No near figures: '+(e as Error).message))
