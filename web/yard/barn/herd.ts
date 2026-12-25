@@ -9,22 +9,27 @@ import {ease,grown,shaping,type Loose,type Wish} from '../loose'
 import {runner,type Runner} from './run'
 import {settle} from './settle'
 import type {Grazer,OutSay} from './out'
+import {long as rolled,rolls} from '../homecoming/rolling'
 
 const {PI,sin,cos,atan2,min,max,abs,hypot,exp,floor}=Math
-type Doing='graze'|'stand'|'walk'|'free'|'trot'|'circle'|'buck'|'calm'|'come'|'hand'|'stare'|'follow'|'drink'|'orbit'|'pair'
+type Doing='graze'|'stand'|'walk'|'free'|'trot'|'circle'|'buck'|'calm'|'come'|'hand'|'stare'|'follow'|'drink'|'orbit'|'pair'|'wait'|'path'|'nose'|'roll'
 export type Sheep=ReturnType<typeof animal>
-type Around={ground:(x:number,z:number)=>number,near:(x:number,z:number)=>number,box:{x0:number,x1:number,z0:number,z1:number},trough:T.Vector3,wind:number,gate:number,still:boolean,wet:number,cold:number,others:()=>readonly Sheep[],
+type Around={ground:(x:number,z:number)=>number,near:(x:number,z:number)=>number,box:{x0:number,x1:number,z0:number,z1:number},trough:T.Vector3,wind:number,gate:number,still:boolean,wet:number,cold:number,deep?:number,others:()=>readonly Sheep[],
  say:(k:OutSay,id:number)=>void,hears:(k:'hoof'|'blow'|'tear'|'nicker',loud:number,at:T.Vector3)=>void,print:(at:T.Vector3,yaw:number,speed:number,foot:number)=>void}
 export const trusts=(g:Grazer)=>clip(g.trust>1.5?g.trust/100:g.trust)
 const wrap=(a:number)=>atan2(sin(a),cos(a)),drift=(t:number,s:number)=>.5*sin(t*.61+s*5.1)+.31*sin(t*1.07+s*9.7)+.19*sin(t*1.93+s*2.3)
 export function animal(g:Grazer,horse:Loose,start:{x:number,z:number,heading:number,doing:Doing},w:Around){
  const build=g.build??grown,shape=shaping(build),k=shape.k,q=rand(977+g.id*131+g.who.seed*17),lively=g.who.lively,young=!!g.build&&!g.old,foal=g.dam!==undefined
  const run:Runner=runner({x:start.x,z:start.z,heading:start.heading,k,ground:w.ground,landed(i,at,speed,yaw){w.print(at,yaw,speed,i);w.hears('hoof',clip(.10+speed*.11)*k,at)}})
- const s={doing:start.doing as Doing,t:0,long:4+6*q(),clock:g.id*7.3+q()*20,goal:V(start.x,0,start.z),pace:0,next:3+4*q(),bite:0,step:0,head:0,round:0,centre:V(),r:8,buck:-1,bucked:0,tail:0,blow:9,shiver:9,side:1 as 1|-1,look:V(),told:new Set<string>(),shake:9,hope:0,sated:q()*40,fed:0,mind:0,mouth:0,hand:1.25}
+ const s={doing:start.doing as Doing,t:0,long:4+6*q(),clock:g.id*7.3+q()*20,goal:V(start.x,0,start.z),pace:0,next:3+4*q(),bite:0,step:0,head:0,round:0,centre:V(),r:8,buck:-1,bucked:0,tail:0,blow:9,shiver:9,side:1 as 1|-1,look:V(),told:new Set<string>(),shake:9,hope:0,sated:q()*40,fed:0,mind:0,mouth:0,hand:1.25,was:'',down:0,heave:0}
  const calm=settle(3.4,9),nose=V(start.x,1.5,start.z),face=V(start.x,1.7,start.z),muzzle=V();let eye:T.Vector3|undefined,hand:T.Vector3|undefined,pose:ReturnType<Loose['pose']>|undefined
  const tell=(key:OutSay)=>w.say(key,g.id),go=(d:Doing,long=1e9)=>{s.doing=d;s.t=0;s.long=long;s.bite=0}
  const ahead=(d:number,side=0)=>{const {x,z,heading:h}=run.state;return V(x+d*cos(h)+side*sin(h),0,z-d*sin(h)+side*cos(h))}
  const dam=()=>w.others().find(o=>o.g.id===g.dam),inside=(p:T.Vector3,by=3)=>p.set(clip(p.x,w.box.x0+by,w.box.x1-by),0,clip(p.z,w.box.z0+by,w.box.z1-by))
+ // Where it goes one after the other, how fast, and whether it bucks there. `then` is what it does at the end.
+ type Leg=[x:number,z:number,pace:number,buck?:boolean]
+ const plan={legs:[] as Leg[],then:'graze' as Doing,long:20,after:undefined as undefined|(()=>void)}
+ function along(legs:Leg[],then:Doing,long:number,after?:()=>void){plan.legs=[...legs];Object.assign(plan,{then,long,after});go('path')}
  // To a point, at a pace. Nobody runs into a point: the last metres are slower.
  function towards(p:T.Vector3,pace:number,stop=.05):[number,number,number]{
   const r=run.state,dx=p.x-r.x,dz=p.z-r.z,far=hypot(dx,dz),err=wrap(atan2(-dz,dx)-r.heading);let turn=err*2.0,speed=far<stop?0:min(pace,.12+Math.sqrt(2*.8*max(0,far-stop*.5)))
@@ -51,7 +56,7 @@ export function animal(g:Grazer,horse:Loose,start:{x:number,z:number,heading:num
   else go('graze',14+16*q())
  }
  function tick(dt:number){
-  s.clock+=dt;s.t+=dt;s.blow+=dt;s.shiver+=dt;s.shake+=dt;const r=run.state,t=s.clock;let speed=0,turn=0,up=0,heed=0,near=0,chew=0,flag=0,pin=0,lip=0,flare=0,doze=0,reach:T.Vector3|undefined,look:T.Vector3|undefined,bend:[number,number,number,number]=[0,0,0,0]
+  s.clock+=dt;s.t+=dt;s.blow+=dt;s.shiver+=dt;s.shake+=dt;const r=run.state,t=s.clock;let laid:ReturnType<typeof rolls>|undefined,scrape=0,speed=0,turn=0,up=0,heed=0,near=0,chew=0,flag=0,pin=0,lip=0,flare=0,doze=0,reach:T.Vector3|undefined,look:T.Vector3|undefined,bend:[number,number,number,number]=[0,0,0,0]
   const set=(m:readonly [number,number,number])=>{speed=m[0];turn=m[1];return m[2]},onto=(h:number,rate=1.6)=>{const e=wrap(h-r.heading);turn=e*rate;return abs(e)},on=s.doing
   if(on==='graze'){
    // Two or three mouthfuls in one place, a step, and on.
@@ -83,6 +88,25 @@ export function animal(g:Grazer,horse:Loose,start:{x:number,z:number,heading:num
    s.round+=r.speed*dt/s.r;up=.42;flag=.9;flare=.3;pin=.12
    if(on==='circle'&&s.round>(foal?2:3.6)&&s.bucked===0&&r.speed>3.4){s.bucked=1;s.buck=0;tell('bucks');w.hears('blow',.7,nose)}
    if(s.round>(on==='orbit'?PI*(1.5+1.2*sin(g.id)**2):PI*2.35)&&s.buck<0){if(on==='orbit')go('follow');else{s.goal.copy(ahead(7,-1.5));inside(s.goal,6);go('calm')}}
+  }else if(on==='wait'){
+   // The gate is still shut. It looks over it, puffs, and cannot wait.
+   up=.62+.18*sin(t*.7);look=s.look.set(w.gate-7+3*sin(t*.31+g.id*2),1.2,-6);heed=.80;flare=.35+.3*max(0,sin(t*.9));flag=.15*lively;if(s.t>s.long){s.t=0;s.long=4+4*q();s.blow=0;w.hears('blow',.5,nose)}
+  }else if(on==='path'){
+   const l=plan.legs[0];if(!l)go(plan.then,plan.long);else{
+    const last=plan.legs.length===1,dx=l[0]-r.x,dz=l[1]-r.z,far=hypot(dx,dz),e=wrap(atan2(-dz,dx)-r.heading);turn=e*(r.speed>3?1.7:2.1);speed=last&&['nose','roll','stand','graze'].includes(plan.then)?min(l[2],.15+Math.sqrt(2*.9*max(0,far-.1))):l[2];if(abs(e)>.9)speed=min(speed,mix(max(1.3,r.speed*.8),.5,clip((abs(e)-.9)/1.2)))
+    const fast=clip((r.speed-1.6)/2.6);up=mix(.10,.42,fast);flag=.95*fast;flare=.35+.2*fast;pin=.10*fast;look=s.look.set(l[0],1.2,l[1]);heed=.3*(1-fast)
+    if(l[3]&&s.buck<0&&r.speed>3.2&&far<7){l[3]=false;s.buck=0;tell('bucks');w.hears('blow',.7,nose)}
+    if(far<(last&&speed<1.6?.30:.9+.34*r.speed)){plan.legs.shift();if(!plan.legs.length){const f=plan.after;plan.after=undefined;go(plan.then,plan.long);f?.()}}}
+  }else if(on==='nose'){
+   // Into it with the nose, up to the nostrils, a blow that makes it fly, and the head comes up.
+   const dips=1-ease((s.t-s.long+.9)/.5),push=ease((s.t-1.5)/.6);reach=ahead((1.30+.10*push)*k,.05*sin(s.t*2.1));reach.y=w.ground(reach.x,reach.z)+mix(.20,.075,push);near=ease(s.t/1.5)*dips;lip=.5*push*dips;flare=.4+.5*push*dips;up=mix(-.2,.75,1-dips);heed=0
+   if(s.t>1.6&&s.blow>s.long*.5){s.blow=0;w.hears('blow',1,nose);s.hope=1}
+   if(s.t>s.long){const f=plan.after;plan.after=undefined;s.hope=0;go('stand',3);f?.()}
+  }else if(on==='roll'){
+   // First it smells the place and scrapes at it. Then the knees bend.
+   if(s.t<2.2){reach=ahead(1.16*k,.1);reach.y=w.ground(reach.x,reach.z)+.12;near=ease(s.t/1.2);scrape=s.t>.7?max(0,sin((s.t-.7)*4.2)):0;flare=.4}
+   else if(s.t<2.2+rolled){const u=rolls(s.t-2.2);laid=u;up=mix(-.30,-.1,u.over);flare=.6*u.over;pin=.25*u.over;bend=u.neck;if(u.phase!==s.was&&(u.phase==='side'||u.phase==='over')){s.blow=0;w.hears('blow',.6,nose)}s.was=u.phase}
+   else{if(!s.told.has('rolls')){s.told.add('rolls');s.shake=0;tell('rolls')}up=.35;if(s.t>2.2+rolled+1.6){const f=plan.after;plan.after=undefined;go('stand',5);f?.()}}
   }else if(on==='calm'){const far=set(towards(s.goal,1.35));up=mix(.3,-.5,ease(s.t/4));flag=.4*(1-ease(s.t/3));flare=.4*(1-ease(s.t/6));if(far<.4){if(s.blow>3){s.blow=0;w.hears('blow',.6,nose)}go('graze',26);s.next=5;tell('grazes')}}
   else if(on==='come'){
    // Not in a straight line and not in a hurry. It walks up as if by chance.
@@ -108,11 +132,11 @@ export function animal(g:Grazer,horse:Loose,start:{x:number,z:number,heading:num
     const near=hypot(o.x+.15*c+1.15*n-r.x,o.z-.15*n+1.15*c-r.z)<.45
     const far=near?.1:hypot(s.goal.x-r.x,s.goal.z-r.z)+.5;if(!near)set(towards(s.goal,1.15,.1));else onto(o.heading+PI,1.0);up=-.35;doze=far<.5?.55*ease((s.t-4)/6):0;if(s.t>s.long+(far>.5?20:0))decide()}}
   // And whoever stands in the way is given room, also by one that only eats.
-  if(speed>0&&on!=='come'&&!(on==='follow'&&s.t>5))for(const o of w.others()){if(o.run===run||o.g.id===g.dam||o.g.dam===g.id)continue;const ox=o.run.state.x-r.x,oz=o.run.state.z-r.z,d=hypot(ox,oz),side=wrap(atan2(-oz,ox)-r.heading);if(d<2.7+max(0,r.speed-1.5)*1.1&&abs(side)<(d<2.7?1.15:.6)&&!(on==='pair'&&d>1.0&&abs(side)>.5)){speed=d<(foal?1.35:2.1)?0:min(speed*.6,1.2);if(d<2.4){turn=side>0?-1:1;if(on==='graze')s.hope=-Math.sign(side)*1.4}else if(d>2.7){turn+=side>0?-.9:.9;if(on==='orbit'&&d<5)go('follow')}}}
+  if(speed>0&&on!=='come'&&on!=='path'&&!(on==='follow'&&s.t>5))for(const o of w.others()){if(o.run===run||o.g.id===g.dam||o.g.dam===g.id)continue;const ox=o.run.state.x-r.x,oz=o.run.state.z-r.z,d=hypot(ox,oz),side=wrap(atan2(-oz,ox)-r.heading);if(d<2.7+max(0,r.speed-1.5)*1.1&&abs(side)<(d<2.7?1.15:.6)&&!(on==='pair'&&d>1.0&&abs(side)>.5)){speed=d<(foal?1.35:2.1)?0:min(speed*.6,1.2);if(d<2.4){turn=side>0?-1:1;if(on==='graze')s.hope=-Math.sign(side)*1.4}else if(d>2.7){turn+=side>0?-.9:.9;if(on==='orbit'&&d<5)go('follow')}}}
   // Too close: a step to the side. The feet follow the body by themselves.
   if(r.speed>0)for(const o of w.others()){if(o.run===run||o.g.id===g.dam||o.g.dam===g.id)continue;const ox=r.x-o.run.state.x,oz=r.z-o.run.state.z,d=hypot(ox,oz)||1;if(d<1.35){const b=dt*3.2*(1.35-d)/d;r.x+=ox*b;r.z+=oz*b}}
   // The rails: whoever comes near them turns back into the field, in good time.
-  if(speed>0&&on!=='hand'){const p=ahead((1.5+.3*r.speed*r.speed)*k),b=w.box,m=on==='graze'?1.2:foal?1:1.7;if(p.x<b.x0+m||p.x>b.x1-m||p.z<b.z0+m||p.z>b.z1-m){if(on==='graze'){s.step=speed=0;elsewhere(6);go('walk')}const e=wrap(atan2(r.z+18,-r.x)-r.heading);turn=clip(e*2,-1.5,1.5);speed=min(speed,mix(3,.5,clip(abs(e)/1.6)))}}
+  if(speed>0&&on!=='hand'&&on!=='path'&&!(on==='come'&&w.gate!==undefined)&&r.z<w.box.z1){const p=ahead((1.5+.3*r.speed*r.speed)*k),b=w.box,m=on==='graze'?1.2:foal?1:1.7;if(p.x<b.x0+m||p.x>b.x1-m||p.z<b.z0+m||p.z>b.z1-m){if(on==='graze'){s.step=speed=0;elsewhere(6);go('walk')}const e=wrap(atan2(r.z+18,-r.x)-r.heading);turn=clip(e*2,-1.5,1.5);speed=min(speed,mix(3,.5,clip(abs(e)/1.6)))}}
   // A foal that has lost its mother from its side runs after her.
   if(on==='orbit'){const m=dam();if(!m||hypot(m.run.state.x-r.x,m.run.state.z-r.z)>s.r+5)go('follow')}
   if(foal&&(on==='graze'||on==='stand')){const m=dam();if(m&&hypot(m.run.state.x-r.x,m.run.state.z-r.z)>6.5)go('follow')}
@@ -122,10 +146,11 @@ export function animal(g:Grazer,horse:Loose,start:{x:number,z:number,heading:num
   const legs=run.wish(t,g.who.seed),b=s.buck>=0?kick(legs,s.buck):undefined,go_=clip(r.speed/2.2),fly=max(0,sin(t*.83+.9*sin(t*.37+g.id)))**2*sin(t*6.6)*(1-.7*w.cold)*(1-go_)
   s.tail=mix(s.tail,flag*(r.speed>1.6?1:.6),1-exp(-dt*3));const shook=s.shake<1?sin(PI*s.shake)*sin(s.shake*52):0
   const wish:Wish={...legs,level:clip(up,-1,1),heed,near,chew,lip,pin:max(pin,b?.6:0),flare:flare+.9*exp(-s.blow*s.blow*1.4),blow:.5*go_+.3*flare,doze,
-   ...(reach?{reach}:{}),...(look?{look}:{}),
+   ...(reach?{reach}:{}),...(look?{look}:{}),...(scrape>0?{stamp:[1,scrape] as [number,number]}:{}),
    bend:[legs.bend![0]+bend[0]+(b?.neck??0),bend[1]+.10*r.turning*go_+.16*shook,bend[2]+.45*shook,(legs.bend![3]??0)+bend[3]+(b?.nod??0)],
    wag:[.55*fly+.10*sin(t*1.1+g.id)*(1-s.tail)+(s.hope>.5&&s.doing==='drink'?.7*sin(t*13):0),.62*s.tail+(b?.tail??0)+(s.doing==='drink'?.3*s.hope:0),young?mix(.62,1,clip((k-.8)/.2)):1]}
-  pose=horse.pose(t,calm(dt,wish));muzzle.copy(horse.lips).applyMatrix4(pose.face).applyMatrix4(pose.root);nose.copy(muzzle);face.set(1.20,1.80,0).applyMatrix4(pose.face).applyMatrix4(pose.root)
+  if(laid){wish.place!.y+=(w.deep??0)*(laid.press+.9*laid.over);delete wish.feet;delete wish.sway;wish.body=laid.body;wish.shut=.55*laid.over;wish.open=.10*laid.over;wish.wag=[0,.1,1]}
+  s.down=laid?laid.press:0;s.heave=laid?laid.heave:0;pose=horse.pose(t,calm(dt,wish));muzzle.copy(horse.lips).applyMatrix4(pose.face).applyMatrix4(pose.root);nose.copy(muzzle);face.set(1.20,1.80,0).applyMatrix4(pose.face).applyMatrix4(pose.root)
  }
  const feetBusy=()=>run.feet.some(f=>f.flying)
  // Head down, back up, both hind feet out behind as high as the rump, and down
@@ -137,7 +162,7 @@ export function animal(g:Grazer,horse:Loose,start:{x:number,z:number,heading:num
   for(const i of [1,3]){const f=l.feet![i],a=.9*up,side=(i===3?1:-1)*.12*k,x=(.60+(i===1?.12:-.10))*k,p=V(r.x+x*c+side*n,r.y,r.z-x*n+side*c);p.y=f.at.y*(1-a)+w.ground(p.x,p.z)*a;f.at.lerp(p,a*.8);f.at.y=p.y;f.flex*=1-a}
   return {neck:-.52*low,nod:-.20*low+.25*up,tail:.9*out}
  }
- return {g,horse,run,s,k,foal,young,nose,face,get pose(){return pose},go,tick,
+ return {g,horse,run,s,k,foal,young,nose,face,get pose(){return pose},go,tick,along,
   // Somebody at the fence holds out a hand, or walks in.
   call(from:T.Vector3,at:T.Vector3,to:T.Vector3){eye=from;const trust=trusts(g);if(['free','trot','circle','orbit','drink'].includes(s.doing)&&trust<.8)return false
    if(trust>=.5&&!(foal&&trust<.65)){hand=at;s.goal.copy(to);go('come');tell('comes');return true}

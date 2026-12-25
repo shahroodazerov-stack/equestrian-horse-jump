@@ -13,8 +13,10 @@ import type {Desk} from '../desk'
 import type {Memory} from '../facts'
 import type {Plan} from '../plan'
 import type {Session} from '../training'
-import {duelEnd,homeMet,lineEnd,lineKnown,strip} from '../pages/home'
-import {comes,goes,prepare,type Guest} from './guest'
+import type {Planned} from '../../yard/rides'
+import {duelEnd,homeMet,rematchEnd,lineEnd,lineKnown,ridden,strip} from '../pages/home'
+import {comes,goes,prepare,prepareRound,type Guest} from './guest'
+import {jobOf,type Rematch,type Went} from './rematch'
 import {atHomeWith,knownLine,type Duel,type Entry,type Outcome,type Try,type Waits} from './weeks'
 import {greeting,parting} from './voice'
 import './plate'
@@ -22,11 +24,12 @@ import './home.css'
 
 export type Uses={life():K.Career,memory():Memory,plan():Plan,desk():Desk,drill():{q:Session,h:number}|undefined,flag(team:string):string,time(t:number):string
  ride(c:Course,look:number,fatigue:number):void}
-type Now={k:'guest',d:Duel,g:Guest,out?:Outcome}|{k:'line',w:Waits,out?:Try[]}
+type Now={k:'guest',d:Duel,g:Guest,out?:Outcome}|{k:'line',w:Waits,out?:Try[]}|{k:'rematch',r:Rematch,i:number,out?:Went}
 export function atHome(u:Uses){
  let now:Now|undefined,next:Entry|undefined,busy=false
  // What a ride with the trainer makes easier at the next show.
  const eases=(q:Session)=>{const a=u.desk().ahead(u.plan());return a&&easier(skillOf(q.course) as Skill,q.course.entry!.horse,a.there,a.city)}
+ const look=(r:Rematch)=>{const j=jobOf(u.life(),r);return j&&prepareRound(r.course,r.who,j)}
  const stop=()=>{const y=u.life().state!;return u.plan().stops.find(q=>q.week>=y.week)}
  return {
   // Nothing where there is nothing to ride. Then the page is as it was.
@@ -37,29 +40,53 @@ export function atHome(u:Uses){
    return strip({list:w.list,next,city:line?places[line.show.place].city:duel?.city??place?.city??'',...(q?{drill:q.q,k:skillOf(q.q.course) as Skill,eases:eases(q.q)??q.q.gives}:{}),...(duel?{duel,says:greeting(u.life(),u.memory(),duel)}:{}),...(line?{line}:{})})
   },
   get next(){return next},
+  // The same rides for the week of a horse in the yard, so that both name one plan.
+  week():Planned[]{
+   const y=u.life().state;if(!y||y.visit)return []
+   const p=u.plan(),q=u.drill(),w=u.desk().weeks(p,!!q);if(!w)return []
+   const duel=u.desk().duel(p),line=u.desk().line(p)
+   return w.list.flatMap(e=>{
+    if(e.done||e.week!==y.week||e.k==='show')return []
+    const horse=e.k==='drill'?q?.h:e.k==='guest'?duel?.h.id:line?.h.id
+    return horse===undefined?[]:[{day:(e.day+6)%7,horse,text:ridden(e,{...(q?{k:skillOf(q.q.course) as Skill}:{}),...(duel?{guest:duel.who.n}:{}),...(line?{city:places[line.show.place].city}:{})})}]
+   })
+  },
   eases,
   // Begins the one that is next. The trainer's ride and the show belong to the pages.
   begin(again=false):boolean{
    if(busy)return true
    if(again||next?.k==='guest'){
     const d=u.desk().duel(u.plan(),again);if(!d)return false
-    busy=true;comes(d,g=>{busy=false;now={k:'guest',d,g};u.ride(d.course,d.h.look%3,d.fatigue)});return true
+    busy=true;comes(prepare(d),g=>{busy=false;now={k:'guest',d,g};u.ride(d.course,d.h.look%3,d.fatigue)});return true
    }
    const w=next?.k==='line'?u.desk().line(u.plan()):undefined;if(!w)return false
    now={k:'line',w};goes();u.ride(w.course,w.h.look%3,w.fatigue);return true
   },
+  // The class that was just ridden, once more beside the one in front of you. The search
+  // for their ride begins as soon as the button stands on a page.
+  rematch(i:number):Rematch|undefined{const r=u.desk().rematch(i);if(r&&typeof document!=='undefined')look(r);return r},
+  beside(i:number):boolean{
+   if(busy)return true
+   const r=u.desk().rematch(i),w=r&&look(r);if(!r||!w)return false
+   busy=true;comes(w,()=>{busy=false;now={k:'rematch',r,i};u.ride(r.course,r.h.look%3,r.fatigue)});return true
+  },
   finished(r:Ride):boolean{
    if(!now||now.out)return false
-   if(now.k==='guest')now.out=u.desk().dueled(now.d,{faults:now.g.faults,time:now.g.time},r.result);else now.out=u.desk().lined(now.w,r.events).list
+   if(now.k==='rematch')now.out=u.desk().rematched(now.r,r.result)
+   else if(now.k==='guest')now.out=u.desk().dueled(now.d,{faults:now.g.faults,time:now.g.time},r.result);else now.out=u.desk().lined(now.w,r.events).list
    return true
   },
-  after(){
+  // `onto` is the way back to the show, for the page after a rematch.
+  after(onto=''){
    if(!now?.out)return
+   if(now.k==='rematch'){const y=u.life().state!,next=this.rematch(now.i);return rematchEnd(now.r,now.out as Went,next,now.i,{name:y.name,team:y.team},u.flag,u.time,onto)}
    // The guest's second round is looked for while the first one is read.
    if(now.k==='guest'&&(now.out as Outcome).again){const d=u.desk().duel(u.plan(),true);if(d)prepare(d)}
    const y=u.life().state!;return now.k==='guest'?duelEnd(now.d,now.out as Outcome,{name:y.name,team:y.team},u.flag,u.time,parting(u.memory(),now.d,now.out as Outcome)):lineEnd(now.w,now.out as Try[])
   },
-  target:()=>now?.k==='guest'&&!now.out?now.g.time:undefined,
+  // Whether the ride that ended last was a rematch.
+  get again(){return now?.k==='rematch'},
+  target:()=>!now||now.out?undefined:now.k==='guest'?now.g.time:now.k==='rematch'?now.r.who.time:undefined,
   // In the head to head of the rankings: how often each of you was ahead at home.
   met(id:number):string{const [a,b]=atHomeWith(u.memory(),id);return a+b?homeMet(a,b):''},
   leave(){now=undefined;goes()},

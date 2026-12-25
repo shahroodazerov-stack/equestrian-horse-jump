@@ -33,7 +33,7 @@ export class Greet{
  get stands(){return this.way.stands}
  get over(){return this.way.greeted}
  // About how long the take is, in seconds.
- get lasts(){return this.run.version>=ownBody?7.7:6.3}
+ get lasts(){return this.run.version>=ownBody?8.3:6.9}
  // One picture. `heard` gets the hooves, and `skip` ticks more go by for a test.
  frame(dt:number,heard:(e:RideEvent,s:Float32Array)=>void,skip=0){
   const {way,mark:{lens}}=this,step=min(dt,.1);this.carry+=step*120+skip

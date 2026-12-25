@@ -11,7 +11,7 @@ import {calendar,closing,dateOf,dates,inWeek,levels,monthOf,opening,places,serie
 import {mounts} from '../content/circuit'
 import {pairs} from './competition'
 import * as K from './career'
-import {classes,courseOf,days,how,kinds,phaseEnd,pointsOf,prizeOf,stageName,standings,teams,type Class,type Row} from './contest'
+import {classes,courseOf,days,how,kinds,phaseEnd,pointsOf,prizeOf,stageName,standings,teams,type Class,type Row,toTheTime} from './contest'
 import {stamp} from './rivals'
 import {drawn} from './flags'
 import {money,thousands as metres} from './show'
@@ -28,13 +28,16 @@ import {atStake} from './career/pages/stake'
 import {homecoming,spoken} from './career/evening'
 import {firstShow,inTime,ready,sound,waiting} from './career/onward'
 import {horizons,type Goal} from './career/horizons'
-import {tries} from '../content/exercises'
+import {skillOf,tries,type Skill} from '../content/exercises'
+import {names as skillNames} from '../content/home-words'
 import {doorOf,knock} from './interface/door'
 import {numbers,sheet,short,town,turnTo,whole_,type Num} from './interface/season'
+import {seenAt} from './interface/taken'
 import {ribbon as ribbonOf} from './interface/ribbon'
 import {placed} from './interface/rosette-won'
 import {rankOf} from './interface/finish-words'
 import {rival} from './career/rival'
+import {atGate,atNight,type Said} from './career/foe'
 import {news,type When} from './career/sudden'
 import type {Session,Trained} from './career/training'
 import {high} from './career/leg'
@@ -45,6 +48,9 @@ import {told as wished} from './career/wishes'
 import {calling,news as sent,ownerName} from './career/owners'
 import {prospect} from './career/prospect'
 import {callBox} from './career/pages/owner'
+import {aged} from './career/last/keep'
+import * as End from './career/last/when'
+import {eveningLine,lastAct,lastList,ledOut,lastSet,wordBox} from './career/last/page'
 import {podium} from './career/podium'
 import {costText} from './career/pages/plan'
 import * as M from './career/market'
@@ -64,8 +70,13 @@ import {onRide} from './app/ride/listen'
 import {held} from './show/honour/when'
 import {because} from './yard/effect'
 import {eveningDue} from './yard/evening'
+import {gate as homeAtNight} from './yard/homecoming/rules'
+import {planned} from './yard/rides'
 import {evening as evenings} from '../content/yard/evening'
 import {keep} from './career/memory'
+import {lastHere,mark,named,ringNames,ringsLine} from './career/pages/wall'
+import {lastYear,onBoard} from './career/walls'
+import {yearOf} from '../content/season-walls'
 import * as P from './career/photos/page'
 import {albums} from './career/album/books'
 import * as D from './career/photos/desk'
@@ -74,6 +85,7 @@ import {ratingName} from '../content/season-ratings'
 import {againText} from '../content/season-market'
 import {tongue} from '../content/season-weekend'
 import {atHome} from './career/home/home'
+import {rematchButton} from './career/pages/home'
 import {atHomeWith} from './career/home/weeks'
 import {people} from '../content/story/people'
 import type {Rider as Three,Who} from './career/facts'
@@ -88,12 +100,18 @@ export type Host={
  arrive?(m:ReturnType<typeof blank>,then:()=>void):boolean
  // {jump} and the like as the key or the button that the player has.
  keyed?(text:string):string
+ // The board of winners with the new name on it, on the evening of a win. As above.
+ board?(then:()=>void):boolean
+ // The last classes are over and one of the horses leaves the ring for good.
+ farewell?(h:K.Horse,then:()=>void):boolean
 }
 const ordinal=(n:number)=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]??'th')
 const m=(cm:number)=>K.metres(cm),pct=(n:number)=>Math.round(n)+'%'
 const many=(n:number,one:string,more=one+'s')=>counted(n,one,more)
 const times=(n:number)=>n===1?tr`once`:n===2?tr`twice`:n?tr`${n} times`:tr`never`
 const month=[tr`Jan`,tr`Feb`,tr`Mar`,tr`Apr`,tr`May`,tr`Jun`,tr`Jul`,tr`Aug`,tr`Sep`,tr`Oct`,tr`Nov`,tr`Dec`]
+// What he saw there himself after the finish, on this horse.
+const mineAt=(place:string,horse?:string)=>horse?seenAt('pair',photo(place),horse):undefined
 const photo=(place:string)=>places[place].land?'land-'+places[place].land:String(places[place].site)
 const specials:Record<string,string>={gold:tr`Gold Tour`,derby:tr`Derby`,nations:tr`Nations Trophy`,bars:tr`Six bars`,ride:tr`Cross-country`,combined:tr`Dressage and cross-country`,bronzeFinal:tr`Bronze Tour Final`,silverFinal:tr`Silver Tour Final`,nationsFinal:tr`Nations Trophy Final`,worldFinal:tr`World Final`,championship:tr`The Championship`}
 const surface=(s:Show)=>places[s.place].land?'':places[s.place].sand?tr`Sand`:tr`Grass`
@@ -102,7 +120,7 @@ export function careerPages(h:Host){
  let tab=0,sub:Record<number,number>={},picked='',taking:number[]=[],mount=0,rider=-1,verdict:K.Verdict|undefined,filter=0,sure='',back='home',own=0,leaf:number|undefined
  // The horse of the market that is looked at, what was said about it, what you would
  // offer, and the three fences that are being ridden with it.
- let lot=-1,heard:Told={},bid=0,trying:{i:number,out?:{say:string[]}}|undefined
+ let picking=0,lot=-1,heard:Told={},bid=0,trying:{i:number,out?:{say:string[]}}|undefined
  // How much of the show is ridden, chosen before the journey, and the warm-up that
  // is being ridden or was just ridden.
  let much:Much='all',warming:{w:W.Warm,h:number,met:number,out?:W.Warmed}|undefined
@@ -119,7 +137,7 @@ export function careerPages(h:Host){
  // remember on the day it is opened.
  const memory=()=>{const c=life(),y=state(),old=y.memory;y.looked??=[];const m=y.memory??=blank();if(!old||!m.ids.halvard)join(c,m);return m}
  const now=()=>desk(life(),memory(),{looked:state().looked})
- const plan=():Plan=>{const c=life(),y=state();return y.plan?.season===c.season?y.plan:y.plan=propose(c,memory())}
+ const plan=():Plan=>{const c=life(),y=state();return y.plan=End.kept(c,y.plan?.season===c.season?y.plan:propose(c,memory()))}
  let redraw:()=>void=()=>{}
  // Your numbers, with what the rounds of the last show changed about them.
  const mine=()=>{const all=memory().facts.filter(f=>f.k==='round'),last=all.at(-1);return now().rating(last?all.filter(f=>f.at===last.at).length:0)}
@@ -134,6 +152,7 @@ export function careerPages(h:Host){
  const books=albums({life,memory,page:h.page,toast:h.toast})
  // The weeks at home: the trainer, a guest, the line of the next show. See career/home.
  const hosts=atHome({life,memory,plan,desk:now,drill:()=>drill(),flag:t=>fl(t),time:h.time,ride:(c,look,tired)=>{warming=session=trying=undefined;h.store();h.prime(c,look);h.ride(c,tired,0)}})
+ planned.of=()=>h.disk().career?.state?hosts.week():[]
  // What is wrong and what can be done. An old flaw of a horse is not told every
  // week: it stands on the page of that horse, where `asked` looks at it alone.
  let asked=0
@@ -145,6 +164,8 @@ export function careerPages(h:Host){
  const table=(heads:string[],rows:string[],name:string,kind='')=>`<div class="scroll ${kind}" tabindex="0" role="region" aria-label="${name}"><table class="${heads.map((t,i)=>t[0]==='>'?'r'+(i+1):'').filter(Boolean).join(' ')}"><thead><tr>${heads.map(t=>'<th>'+t.replace(/^>/,'')+'</th>').join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`
  // The canter of the horse itself, 0 even, 1 long, 2 short.
  const strideOf=(q:K.Horse)=>{const n=K.recordFor(state(),q).traits.stride;return n>=60?1:n<=40?2:0}
+ // Its ratings with the years taken off, as it is ridden today.
+ const ratedNow=(q:K.Horse)=>{const r=K.recordFor(state(),q);return horseOf({...r,traits:aged(r.traits,q.age)})}
  const primary=(a:string,text:string)=>btn(a,text,'primary')
 
  // --- Founding -------------------------------------------------------------
@@ -210,11 +231,15 @@ export function careerPages(h:Host){
  const freshNums=(ids:number[]):Num|undefined=>{const list=state().horses.filter(p=>ids.includes(p.id)).slice(0,2);return list.length?[list.map(q=>q.name).join(', '),tr`${list.map(q=>pct(q.fresh)).join(', ')}<small>fresh</small>`,list.some(q=>q.fresh<60)?'low':'']:undefined}
  // Somebody who asks something has the place over the choices. Whoever only says something
  // gets one line, and only if it is short.
- const asks=(html:string)=>/data-act="c-(say|odd)/.test(html)
+ const asks=(html:string)=>/data-act="c-(say|odd|last)/.test(html)
  function quip(html:string,most=96):string{
   const t=document.createElement('template');t.innerHTML=html;const who=t.content.querySelector('h4')?.firstChild?.textContent??'',says=[...t.content.querySelectorAll('.says')].map(e=>e.textContent).join(' ')
-  return says&&says.length<=most?`<p class="tell"><b>${who?listed(who):''}</b>${says}</p>`:''
+  return says&&says.length<=most?`<p class="tell">${who?`<b>${listed(who)}</b> `:''}${says}</p>`:''
  }
+ // Whoever won this Grand Prix a year ago, on the line of its numbers.
+ const lastNum=(s:Show,k:Class):[string,string,string]|undefined=>{const w=onBoard(k)?lastYear(life(),s,k):undefined;return w&&[tr`Won in ${yearOf(w.s)}`,person(w.t,w.n),'whom']}
+ // The rival, who has a family name on every other page as well.
+ const foeSays=(q:Said|undefined)=>q?`<p class="tell"><b>${listed(q.name)}</b>${q.text}</p>`:''
  const line_=(t:string)=>t?`<p class="tell">${t}</p>`:''
  // The page of the week: the place one goes to, what it is good for, one press.
  function week(){
@@ -224,7 +249,7 @@ export function careerPages(h:Host){
   if(y.review){review();return}
   hosts.leave()
   const m2=memory(),p=plan(),goal=horizons(c,m2,'week').season,q=ahead(c,m2,p,goal?.about),{show:s}=q,home=hosts.strip()
-  const voice=once('week',()=>talk.week(),weekend(c)!==undefined),drilled=session?.out&&!session.seen?session.out:undefined,ride=home?undefined:drill()?.q,post=letters().length
+  const stop=weekend(c)===undefined?End.word(c,m2):undefined,voice=stop?wordBox(stop,(who,...lines)=>talk.one(who,lines.join(' '))):once('week',()=>talk.week(),weekend(c)!==undefined),drilled=session?.out&&!session.seen?session.out:undefined,ride=home?undefined:drill()?.q,post=letters().length
   if(session?.out)session.seen=true
   const at=s&&places[s.place],n=goalNum(goal),named=standing(),busy=asks(voice)
   const facts=numbers([q.big&&[tr`Highest class`,m(q.big.tall)],q.big&&[tr`First prize`,money(prizeOf(q.big,[],1))],n,foeNum(),freshNums(q.horses)])
@@ -315,7 +340,7 @@ export function careerPages(h:Host){
   if(!here)tab=tab===1?1:0
   if(!here){visitOf(s);return}
   const live=v!.live;if(live&&(!live.me.length||K.ticket(c))){starting();return}
-  if(v!.next>=cs.length){evening();return}
+  if(v!.next>=cs.length){if(!leads())evening();return}
   // On arrival, in the evening after a class, before a big day.
   const at=places[s.place],q=happens('arrive'),k=cs[v!.next],shut=K.classOpen(c,s,k),able=K.eligible(y,k);if(!able.some(q=>q.id===mount))mount=[...able].sort((a,b)=>b.fresh-a.fresh)[0]?.id??0
   const voice=oddBox(q)||(!q&&!v!.next?once('show',()=>talk.at('arrive')):'')||(q?'':saying(cs,shut?0:mount)),busy=asks(voice)
@@ -323,7 +348,7 @@ export function careerPages(h:Host){
   tellClass=i=>{
    const k=cs[i],d=v!.done[i],no=d?'':i<v!.next?K.classOpen(c,s,k)||tr`Not ridden`:K.classOpen(c,s,k)
    if(d){const r=d.rows.find(q=>!q.id)?.r.at(-1);return numbers([[tr`Place`,d.place?tr`${ordinal(d.place)} of ${d.rows.length}`:tr`Out`],r&&!r[2]?[tr`Faults and time`,`${r[0]} / ${h.time(r[1])}`]:undefined,d.prize?[tr`Prize money`,money(d.prize)]:undefined])}
-   const now_=i===v!.next,facts=numbers([firstOf(k),toBeat(v!.line.riders),now_&&horse&&able.length<2?freshNums([horse.id]):undefined])
+   const now_=i===v!.next,facts=numbers([firstOf(k),lastNum(s,k)??toBeat(v!.line.riders),now_&&horse&&able.length<2?freshNums([horse.id]):undefined])
    if(no)return facts+line_(no+'.')
    if(!now_)return facts+line_(rode(k.kind)?'':say(how[k.kind]))
    // What is asked for in the warm-up stands here once somebody means to go.
@@ -374,22 +399,39 @@ export function careerPages(h:Host){
  const once=(page:string,ask:()=>string,always=false)=>{const n=state().log.length;if(!always&&spoke?.n===n&&spoke.page!==page)return '';const t=ask();if(t)spoke={n,page};return t}
  // Whether a class of this kind has been ridden in this career.
  const rode=(k:Class['kind'])=>state().log.some(q=>q.k===k)
+ // One of the horses had its last class. It is led out in front of everybody, and then
+ // the evening is like any other.
+ let led:{h:K.Horse,sum:number}|undefined
+ function leads():boolean{
+  const q=End.hopes(life());if(!q)return false
+  const then=()=>{const o=now().farewell();led=o.h?{h:o.h,sum:o.sum!}:undefined;h.store();evening()}
+  if(!h.farewell?.(q,then))then()
+  return true
+ }
+ let signed=''
  // The evening after the last class: the best place, one line by somebody who was there,
  // and the way on. One press leads to the next show.
  function evening(){
   const c=life(),y=state(),v=y.visit,s=K.visiting(c);if(!v||!s){week();return}
+  // The new name on the board is seen once, before anything is said about the weekend.
+  const key=y.seed+s.id+c.season;if(signed!==key){signed=key;if(named(c,s,fl)&&h.board?.(evening))return}
   back='home';h.page('career','home');tab=0;redraw=evening
   const m2=memory(),cs=classes(s),last=cs.filter((_,i)=>v.done[i]).reverse().find(k=>greatOf({cls:k.kind,place:s.place,level:s.level})),quiet=greatDay(c,m2,'drive',last,last?v.done[cs.indexOf(last)]!.horse:0)
-  drawUp();const e=homecoming(c,m2),q=happens('after'),voice=oddBox(q)||(K.trip(c,s,1).air?'':once('evening',()=>talk.at('drive')))||(e.who&&e.says&&!quiet.less('closing')?talk.one(e.who,e.says):''),busy=asks(voice)
-  const done=v.done.flatMap((d,i)=>d?[{d,k:cs[i],i}]:[]),top=[...done].filter(q=>q.d.place).sort((a,b)=>a.d.place-b.d.place)[0],won=done.reduce((n,q)=>n+q.d.prize,0),spent_=v.paid??0
+  drawUp();const e=homecoming(c,m2),q=happens('after'),odd=oddBox(q),foe=odd?'':foeSays(atNight(c,s)),voice=odd||foe||(K.trip(c,s,1).air?'':once('evening',()=>talk.at('drive')))||(e.who&&e.says&&!quiet.less('closing')?talk.one(e.who,e.says):''),busy=asks(voice)
+  const done=v.done.flatMap((d,i)=>d?[{d,k:cs[i],i}]:[]),
+  // A Grand Prix with a rosette is the day, whatever was won on Friday. Between two equal
+  // places the higher class is.
+  great=(q:typeof done[number])=>q.d.place<=8&&(['grandprix','final','championship'].includes(q.k.kind)||greatOf({cls:q.k.kind,place:s.place,level:s.level}))?0:1,top=[...done].filter(q=>q.d.place).sort((a,b)=>great(a)-great(b)||a.d.place-b.d.place||b.k.tall-a.k.tall)[0],won=done.reduce((n,q)=>n+q.d.prize,0),spent_=v.paid??0
   const n=e.next,at=n&&places[n.place],gap=n?.rival?.gap,cost=n?K.trip(c,showOf(c.season,n.show)!,1).cost:0
+  // What waits at home before that: the one thing of this show that can be put right on Tuesday.
+  const home=n&&n.week>y.week+1&&top?now().session(top.d.horse,true):undefined,tue=dateOf(y.week+1,2)
   const [big,small]=top?rankOf(top.d.place):['','']
   const list=done.filter(q=>q!==top).map(({d,k,i})=>`<button data-act="c-sheet${i}"><i>${short[k.day]}</i><b>${say(k.name)}</b>${endOf(d)}</button>`).join(''),horse=top&&y.horses.length>1&&y.horses.find(q=>q.id===top.d.horse)?.name
-  sheet({kind:'sunday after '+(top?'rank':'word'),picture:photo(s.place),title:tr`${places[s.place].city}, ${say(days[cs.at(-1)!.day])} evening`,purse:[standing()],reach:.74,back:wayBack(),
+  sheet({kind:'sunday after '+(top?'rank':'word'),picture:photo(s.place),own:mineAt(s.place,top?y.horses.find(q=>q.id===top.d.horse)?.name:undefined),title:tr`${places[s.place].city}, ${say(days[cs.at(-1)!.day])} evening`,purse:[standing()],reach:.74,back:wayBack(),
    body:`<div><div class="top"><p class="large">${top?`${big}<sup>${small}</sup>${placed(top.d.place,top.d.rows.length)?ribbonOf(top.d.place):''}`:done.length?tr`Unplaced`:tr`Not ridden`}</p>${top?`<div class="sum"><strong>${say(top.k.name)}</strong><span>${[heightOf(s,top.k),horse].filter(Boolean).join(', ')}</span>${won&&!quiet.less('sums')?`<p class="paid"><span><i>${tr`Won`}</i>${money(won)}</span>${spent_?`<span><i>${tr`Costs`}</i>${money(spent_)}</span>`:''}</p>`:''}</div>`:''}</div>
    ${list?`<div class="classrows rest">${list}</div>`:''}</div>
-   <div>${busy?voice:quip(voice)}${n&&at&&!busy?numbers([[tr`Week ${n.week}, ${daysOf(showOf(c.season,n.show)!)}`,fl(at.flag)+at.city],n.cls&&n.tall?[say(kinds[n.cls]),m(n.tall)]:undefined,n.rival&&gap?[gap>0?tr`Rival, ${gap.toFixed(2)} s behind you`:tr`Rival, ${(-gap).toFixed(2)} s ahead of you`,person(n.rival.team,n.rival.name),'whom']:undefined]):''}</div>`,
-   actions:y.week>=closing||!n||!at?primary('c-leave',y.week>=closing?tr`Finish the season`:tr`Home`):primary('c-on',`${tr`To ${at.city}`}${cost?`<small>${money(cost)}</small>`:''}`)+btn('c-leave',tr`Home`)})
+   <div>${busy||foe?voice:quip(voice)}${n&&at&&!busy?numbers([home?[tr`Tuesday ${tue.day} ${month[tue.month]}, at home`,skillNames[skillOf(home.course) as Skill]]:undefined,[tr`Week ${n.week}, ${daysOf(showOf(c.season,n.show)!)}`,fl(at.flag)+at.city],n.cls&&n.tall?[say(kinds[n.cls]),m(n.tall)]:undefined,n.rival&&gap?[gap>0?tr`Rival, ${gap.toFixed(2)} s behind you`:tr`Rival, ${(-gap).toFixed(2)} s ahead of you`,person(n.rival.team,n.rival.name),'whom']:undefined]):''}${led&&y.last?.some(q=>q.done&&q.h===led!.h.id)?eveningLine(led.h,led.sum):''}</div>`,
+   actions:(y.week>=closing||!n||!at?primary('c-leave',y.week>=closing?tr`Finish the season`:tr`Home`):primary('c-on',`${tr`To ${at.city}`}${cost?`<small>${money(cost)}</small>`:''}`)+btn('c-leave',tr`Home`))+(done.length?besideOne(done.at(-1)!.i):'')})
  }
  const wants=(w:W.Warm)=>`<div class="wanted"><h3>${tr`In the warm-up`}</h3>${w.say.map(q=>`<p>${q.goal}</p>`).join('')}</div>`
  // Nobody has to be told what cannot be felt.
@@ -406,10 +448,10 @@ export function careerPages(h:Host){
   back=whole?'c-short':'home';h.prime(course,t.horse.look%3);h.page('brief',back);redraw=starting;memory()
   if(!whole){
    // Before the very first round there is the course and the button.
-   const green=!y.log.length&&!stage,voice=green?'':once('start'+stage,()=>talk.at(stage?'gate':['walk','gate'],{h:t.horse.id,day:k.day,cls:{cls:k.kind,tall:k.tall,stage}},String(l.i)),!!greatOf({cls:k.kind,place:s.place,level:s.level}))
+   const green=!y.log.length&&!stage,foe=stage?foeSays(atGate(c,t)):'',voice=green||foe?'':once('start'+stage,()=>talk.at(stage?'gate':['walk','gate'],{h:t.horse.id,day:k.day,cls:{cls:k.kind,tall:k.tall,stage}},String(l.i)),!!greatOf({cls:k.kind,place:s.place,level:s.level}))
    // On the page before the ride there is room for one thing: something to decide, somebody
    // who speaks, or the line of this course that you know from home.
-   word=oddBox(happens('before'))||legs(t.course)||(asks(voice)?voice:quip(voice))||(stage?'':hosts.known(t.course));h.preview(false);return
+   word=oddBox(happens('before'))||foe||legs(t.course)||(asks(voice)?voice:quip(voice))||(stage?'':hosts.known(t.course)||lastHere(c,s,k,fl));h.preview(false);return
   }
   const list=K.order(y,k,l,stage),mine=list.findIndex(q=>!q.id),lead=K.chase(y,k,l,stage)
   // What each rider brings into a later round, and the place in the class of those who have gone.
@@ -435,12 +477,14 @@ export function careerPages(h:Host){
   // classes with faults over several rounds, and of the round before a jump-off.
   const n=Math.min(k.stages,upTo+1),phases=k.kind==='phases',combined=k.kind==='combined',brief=(i:number)=>!full&&(['final','championship','nations'].includes(k.kind)||i<n-1),total=['final','championship','combined','nations'].includes(k.kind),money2=!open&&k.kind!=='nations',pts=!open&&k.points>0
   const heads=combined?n>1?['>'+`${tr`Dressage`}`,'>'+`${tr`Cross-country`}`,'>'+`${tr`Time`}`]:['>'+`${tr`Dressage`}`]:k.kind==='bars'?Array.from({length:n},(_,i)=>'>'+m(Math.min(200,k.tall+i*10))):n>1?Array.from({length:n},(_,i)=>['>'+stageName(k,i),...brief(i)?[]:['>'+`${tr`Time`}`]]).flat():['>'+`${tr`Faults`}`,phases?'>'+`${tr`Second phase`}`:'>'+`${tr`Time`}`]
+  // Where a tie goes to the one nearer to the time allowed, the page shows by how much.
+  const near=(k.kind==='ride'||combined&&n>1)&&rows.some(toTheTime);if(near)heads.push('>'+tr`To the time`)
   const mark=(r:Row,i:number)=>{
-   const q=r.r[i],lone=k.kind==='bars'||combined&&!i||brief(i)
-   if(!q)return lone?'<td></td>':'<td></td><td></td>'
+   const q=r.r[i],own=near&&i===n-1,lone=k.kind==='bars'||combined&&!i||brief(i)
+   if(!q)return (lone?'<td></td>':'<td></td><td></td>')+(own?'<td></td>':'')
    const off=q[2]>1?tr`RT`:tr`EL`
-   if(q[2])return lone?`<td>${off}</td>`:`<td></td><td>${off}</td>`
-   return `<td>${k.kind==='bars'&&!q[0]?tr`Clear`:q[0]}</td>${(lone?'':`<td>${h.time(phases?q[3]??q[1]:q[1])}</td>`)}`}
+   if(q[2])return lone?`<td>${off}</td>`:`<td></td><td>${off}</td>${own?'<td></td>':''}`
+   return `<td>${k.kind==='bars'&&!q[0]?tr`Clear`:q[0]}</td>${(lone?'':`<td>${h.time(phases?q[3]??q[1]:q[1])}</td>`)}${own?`<td>${q[3]===undefined?'':q[3].toFixed(1)+' s'}</td>`:''}`}
   return table(['>',tr`Rider`,tr`Horse`,...heads,...total?['>'+tr`Total`]:[],...money2?['>'+tr`Prize`]:[],...pts?['>'+tr`Points`]:[]],shown.map(({q})=>`<tr class="${q.row.id?'':'me'}"><td>${q.place||''}</td><td>${fl(K.teamOf(y,q.row.id))}${listed(K.nameOf(y,q.row.id))}</td><td>${q.row.h}</td>${Array.from({length:n},(_,i)=>mark(q.row,i)).join('')}${total?`<td>${q.place?q.total:''}</td>`:''}${money2?`<td>${prizeOf(k,board,q.place)?money(prizeOf(k,board,q.place)):''}</td>`:''}${pts?`<td>${pointsOf(k,q.place)||''}</td>`:''}</tr>`),tr`Results`,'leaders'+(full?' tall':''))
  }
  function sides(k:Class,rows:Row[],upTo:number,full=true){
@@ -449,12 +493,12 @@ export function careerPages(h:Host){
   return table(['>',tr`Team`,...full?[tr`Riders`]:[],...t[0].rounds.map((_,i)=>'>'+`${tr`Round ${(i+1)}`}`),'>'+tr`Total`],t.map(q=>`<tr class="${q.team===y.team&&y.visit?.called?'me':''}"><td>${q.place}</td><td>${fl(q.team)}${K.federation(q.team).replace(/^the /,'')}</td>${full?`<td class="mates">${q.riders.map(r=>K.nameOf(y,r.id).split(' ').slice(1).join(' ')+' '+r.scores.join('/')).join(', ')}</td>`:''}${q.rounds.map(n=>`<td>${n}</td>`).join('')}<td>${q.total}</td></tr>`),tr`Teams`,'leaders squads')
  }
  // Called from the results page of the game.
- let rideId=''
+ let rideId='',prized=false
  function finished(r:Ride,c:Course){
-  rideId=r.id
+  prized||=held(rideId);if(hosts.finished(r)){rideId=r.id;return[]}
+  prized=false;rideId=r.id
   if(trying&&!trying.out){trying.out=M.tried(life(),trying.i,r.events)??{say:[]};heard.ride=trying.out.say;return[]}
   if(session&&!session.out){session.out=now().trained(session.h,session.q.id,r.events,r.result)??{n:0,need:session.q.need,done:false};if(session.out.done)session.out.gives=hosts.eases(session.q)??session.out.gives;return[]}
-  if(hosts.finished(r))return[]
   if(warming&&!warming.out){warming.out=now().warmed(warming.h,warming.w,r.events);return[]}
   const t=K.ticket(life());if(!t)return
   if(legs(c))(state().heard??=[]).push('met.leg')
@@ -488,10 +532,10 @@ export function careerPages(h:Host){
   // Whoever can still go to the stable sees for himself how the horse is.
   return (ran&&last&&!eveningDue(life())?once('show',()=>talk.at('evening',{h:last.horse,day:ran.day,cls:{cls:ran.kind,tall:ran.tall,stage:0}})):'')||(k?.day&&h?once('show',()=>talk.at('eve',{h,day:k.day-1,cls:{cls:k.kind,tall:k.tall,stage:0}}),!!greatOf({cls:k.kind,place:K.visiting(life())!.place,level:K.visiting(life())!.level})):'')
  }
- function after(){
+ function after():{title?:string,wide:boolean,facts:string,body:string,voice:string,actions:string,place?:number,prized?:boolean}{
   if(trying?.out)return {title:tr`A first look`,wide:false,facts:'',body:'',voice:`<div class="talk"><div><h4>Hanneke Boswinkel</h4>${trying.out.say.map(l=>`<p class="says">${l}</p>`).join('')}</div></div>`,actions:primary('c-tried',tr`Back to ${state().market[trying.i]?.name??tr`the market`}`)}
   if(session?.out&&!session.seen)return {title:session.q.why,wide:false,facts:'',body:'',voice:sessionEnd(session.out),actions:primary('c-tab0',tr`Back to the week`)}
-  const home=hosts.after();if(home)return home
+  const home=hosts.after(hosts.again?onto():'');if(home)return {...home,...(hosts.again&&(prized||held(rideId))?{prized:true}:{})}
   if(warming?.out){
    const o=warming.out,w=warming.w
    return {title:tr`${o.n} of ${o.of} goals`,wide:false,facts:'',body:'',
@@ -501,13 +545,16 @@ export function careerPages(h:Host){
   const q=verdict;if(!q)return {facts:'',body:'',voice:'',wide:false,actions:primary('c-show',tr`Back to the show`)}
   const y=state(),v=y.visit!,done=v.done[K.latest(v)],stat=(k:string,b:string)=>`<div class="stat"><span class="tiny">${k}</span><strong>${b}</strong></div>`
   redraw=()=>{};const scene=!yardSays&&done&&!q.again?talk.at('after',{h:done.horse,day:q.cls.day,cls:{cls:q.cls.kind,tall:q.cls.tall,stage:0}}):'',quiet=greatDay(life(),memory(),'after',done&&!q.again?q.cls:undefined,done?.horse??0),heard=yardSays?`<p class="says">${yardSays}</p>`:scene||rail(q),voice=(asks(heard)?heard:quip(heard,110))+(y.hurt||v.fell!==undefined&&v.fell===q.cls.day?wentWrong(wrong()):'');voiced=voice
-  const side=sides(q.cls,q.rows,q.stage,false)
+  // Once the class is over its places are those of all its rounds, whoever rode them.
+  const upTo=q.again?q.stage:q.cls.stages-1,side=sides(q.cls,q.rows,upTo,false)
   // Riders and teams beside each other need the whole width.
   return {wide:!!side,place:q.again?0:q.place,facts:(q.again?stat(tr`Standing`,q.place?ordinal(q.place):''):q.place?stat(tr`Place`,ordinal(q.place)):'')+(q.team?stat(tr`Team`,ordinal(q.team)):'')+(q.prize&&!quiet.less('prize')?stat(tr`Prize money`,money(q.prize)):'')+(q.points&&!quiet.less('points')?stat(tr`Ranking points`,String(q.points)):''),
    voice,
-   body:`<div class="classend">${q.again?'':goalNotes(horizons(life(),memory(),'after'))}${q.notes.map(n=>`<p class="noteline">${n}</p>`).join('')}${side?`<div class="duo"><section>${result(q.cls,q.rows,q.stage,q.again,false)}</section><section>${side}</section></div>`:result(q.cls,q.rows,q.stage,q.again,false)}</div>`,
-   actions:q.again?primary('c-next',q.cls.kind==='grandprix'||q.cls.kind==='jumpoff'?tr`To the jump-off`:q.cls.kind==='bars'?tr`Next round, ${m(q.cls.tall+(q.stage+1)*10)}`:q.cls.kind==='combined'?tr`To the cross-country`:tr`To the ${(stageName(q.cls,q.stage+1)||tr`next round`).toLowerCase()}`):stand(q)>0&&stand(q)<4&&!held(rideId)?primary('c-prize',tr`To the prize-giving`)+btn('c-back',onto(),'secondary'):primary('c-back',onto())}
+   body:`<div class="classend">${q.again?'':goalNotes(horizons(life(),memory(),'after'))}${q.notes.map(n=>`<p class="noteline">${n}</p>`).join('')}${side?`<div class="duo"><section>${result(q.cls,q.rows,upTo,q.again,false)}</section><section>${side}</section></div>`:result(q.cls,q.rows,upTo,q.again,false)}</div>`,
+   actions:q.again?primary('c-next',q.cls.kind==='grandprix'||q.cls.kind==='jumpoff'?tr`To the jump-off`:q.cls.kind==='bars'?tr`Next round, ${m(q.cls.tall+(q.stage+1)*10)}`:q.cls.kind==='combined'?tr`To the cross-country`:tr`To the ${(stageName(q.cls,q.stage+1)||tr`next round`).toLowerCase()}`):stand(q)>0&&stand(q)<4&&!held(rideId)?primary('c-prize',tr`Prize-giving`)+besideOne(K.latest(v))+btn('c-back',onto(),'secondary'):primary('c-back',onto())+besideOne(K.latest(v))}
  }
+ // The class once more beside the one in front of you. Whoever has not ridden it has no such button.
+ const besideOne=(i:number)=>rematchButton(hosts.rematch(i),i,h.time)
  // The first three of a class stand in the ring once more.
  function prizeGiving(){
   const q=verdict,y=state(),c=life(),s=K.visiting(c);if(!q||!s||q.again||stand(q)<1||stand(q)>3){show();return}
@@ -516,10 +563,10 @@ export function careerPages(h:Host){
   const told=podiumWords(q,timed&&!mine.row.r.at(-1)![2]?mine.row.r.at(-1)![1]:undefined),n=stand(q),[big,small]=rankOf(n)
   const three=k.kind==='nations'&&q.teams?q.teams.slice(0,3).map(t=>[t.place,fl(t.team)+K.federation(t.team).replace(/^the /,''),'',many(t.total,'fault'),t.team===y.team] as const):board.slice(0,3).map(b=>[b.place,person(K.teamOf(y,b.row.id),K.nameOf(y,b.row.id)),b.row.h,mark(b),!b.row.id] as const)
   const voice=told.says.map(l=>typeof l==='string'?l:l.see).join(' ')
-  sheet({kind:'sunday after rank podium_',picture:photo(s.place),title:tr`${at.city}, prize-giving`,purse:[],reach:.74,back:tr`Back`,
+  sheet({kind:'sunday after rank podium_',picture:photo(s.place),own:mineAt(s.place,mine.row.h),title:tr`${at.city}, prize-giving`,purse:[],reach:.74,back:tr`Back`,
    body:`<div><div class="top"><p class="large">${big}<sup>${small}</sup></p>${ribbonOf(n)}<div class="sum"><strong>${say(k.name)}</strong><span>${[heightOf(s,k),mine.row.h].filter(Boolean).join(', ')}</span>${q.prize?`<p class="paid"><span><i>${tr`Won`}</i>${money(q.prize)}</span></p>`:''}</div></div></div>
    <div>${voice?`<p class="tell">${told.who?`<b>${listed(people[told.who].name)}</b>`:''}${voice}</p>`:''}<div class="full"><table><tbody>${three.map(([p,who,horse,m_,you])=>`<tr class="${you?'me':''}"><td>${p}</td><td>${who}</td><td>${horse}</td><td>${m_}</td></tr>`).join('')}</tbody></table></div></div>`,
-   actions:primary('c-back',onto())+btn('c-sheet'+K.latest(y.visit!),tr`Full result`)})
+   actions:primary('c-back',onto())+besideOne(K.latest(y.visit!))+btn('c-sheet'+K.latest(y.visit!),tr`Full result`)})
   // Everything the speaker reads off the sheet stands here already. Whoever hears the page hears it.
   announce(told.call)
  }
@@ -618,14 +665,14 @@ export function careerPages(h:Host){
  function ownPage(){
   const y=state(),q=y.horses.find(h=>h.id===own);if(!q){horses();return}
   tab=2;back='career';h.page('career','c-sub0');redraw=ownPage
-  const wrongHere=wrong(q.id),m2=memory(),known=m2.horses[q.id],last=[...y.log].reverse().filter(r=>r.o===q.name).slice(0,8),r=horseOf(K.recordFor(y,q)),b=book(m2,q.id,y.seed,leaf),at=leaf===0||!b.years.length?0:b.now!
-  const facts=[tr`${q.age} years, ${say(K.sexes[q.sex])}, ${builds[strideOf(q)]}`,known?.owner||q.call?tr`Belongs to ${ownerName(q)??people[known!.owner!].name}`:''].filter(Boolean).join('. ')
+  const wrongHere=wrong(q.id),m2=memory(),known=m2.horses[q.id],last=[...y.log].reverse().filter(r=>r.o===q.name).slice(0,8),r=ratedNow(q),b=book(m2,q.id,y.seed,leaf),at=leaf===0||!b.years.length?0:b.now!
+  const open=picking===q.id,facts=[tr`${q.age} years, ${say(K.sexes[q.sex])}, ${builds[strideOf(q)]}`,known?.owner||q.call?tr`Belongs to ${ownerName(q)??people[known!.owner!].name}`:''].filter(Boolean).join('. ')
   sheet({kind:'atdoor leaf onehorse',picture:'',door:doorOf(q),title:q.name,purse:[],back:tr`Back`,under:`<p class="under">${facts}</p>`,
    body:`${numbers([[tr`Overall`,String(r.all)],...horseKeys.map((k):Num=>[ratingName[k][tongue()],String(r[k])])])}${numbers([[tr`Rounds`,String(q.rides)],q.rides?[tr`Clear`,String(q.clear)]:undefined,q.wins?[tr`Won`,String(q.wins)]:undefined,q.won?[tr`Prize money`,money(q.won)]:undefined])}
    ${wrongHere?`<div class="wrong">${wayOn(life(),wrongHere,sure,false)}</div>`:''}
-   <div class="parts tabs">${[0,...b.years].map(n=>`<button class="tab${n===at?' active':''}" data-act="c-leaf${n}" aria-pressed="${n===at}">${n?tr`Book, season ${n}`:tr`Results`}</button>`).join('')}</div>
-   ${at?`<div class="full diary" tabindex="0" role="region" aria-label="${tr`Tomek’s book`}">${b.html}</div>`:last.length?rows_(last.map(r=>line2([`${fl(flagOf(r.p))}${places[r.p].city}`,say(kinds[r.k]),m(r.h),r.n?`<b>${ordinal(r.n)}</b>`:tr`Out`,r.k==='bars'?'':String(r.f),r.t?h.time(r.t):''])),tr`Last results`,'lasts'):line_(tr`Not started yet.`)}`,
-   actions:primary('yard',tr`To the yard`)+P.toPictures(life(),q.id)})
+   ${open?lastList(life(),plan(),q):`${line_(lastSet(life(),q))}<div class="parts tabs">${[0,...b.years].map(n=>`<button class="tab${n===at?' active':''}" data-act="c-leaf${n}" aria-pressed="${n===at}">${n?tr`Book, season ${n}`:tr`Results`}</button>`).join('')}</div>
+   ${at?`<div class="full diary" tabindex="0" role="region" aria-label="${tr`Tomek’s book`}">${b.html}</div>`:last.length?rows_(last.map(r=>line2([`${fl(flagOf(r.p))}${places[r.p].city}`,say(kinds[r.k]),m(r.h),r.n?`<b>${ordinal(r.n)}</b>`:tr`Out`,r.k==='bars'?'':String(r.f),r.t?h.time(r.t):''])),tr`Last results`,'lasts'):line_(tr`Not started yet.`)}`}`,
+   actions:primary('yard',tr`To the yard`)+lastAct(life(),m2,q,open)+P.toPictures(life(),q.id)})
   knock(q,y.seed)
  }
 
@@ -719,7 +766,7 @@ export function careerPages(h:Host){
     const b=y.books.find(q=>q.s===s);if(!b)return '';const w=(q?:[string,string,string])=>q&&fl(q[1])+listed(q[0]),f=b.finals
     return numbers([[tr`World number one`,fl(b.world[0][1])+listed(b.world[0][0]),'whom'],...([[tr`World Final`,w(f.gold?.[0])],[tr`The Championship`,w(f.championship?.[0])],[tr`Nations Trophy`,f.nations?.[0]&&fl(f.nations[0][1])+f.nations[0][0].replace(/^the /,'')]] as [string,string|undefined][]).filter(q=>q[1]).slice(0,2).map((q):Num=>[q[0],q[1]!,'whom'])])}
    body=rows_([each(c.season,r.points?r.place:0,r.points,now_.length,now_.filter(q=>q.n===1).length,clear,now_.reduce((a,q)=>a+q.e,0),true),...[...own].reverse().map(b=>each(b.s,b.rank??0,b.points||0,b.starts,b.wins,b.clear,b.prize))],tr`Your seasons`)
-    +`<div class="stake" aria-live="polite">${told(c.season)}</div>${y.gone.length?line_(tr`Sold or gone: ${y.gone.slice(-5).map(q=>q.name).join(', ')}.`):''}`
+    +`<div class="stake" aria-live="polite">${told(c.season)}</div>${ledOut(y).slice(0,3).map(line_).join('')}${y.gone.some(q=>!q.p)?line_(tr`Sold or gone: ${y.gone.filter(q=>!q.p).slice(-5).map(q=>q.name).join(', ')}.`):''}`
    tellLine={kind:'seasons',run:e=>{const s=/^c-year_(\d+)$/.exec(e.dataset.act??'')?.[1];if(s)stake(told(+s))}}
   }else{
    const parked=h.disk().parked??[],about=(q:K.Career)=>`${tr`Season ${q.season}, week ${q.state!.week}`}, ${K.rankOf(q)?tr`${ordinal(K.rankOf(q))} in the world`:tr`unranked`}, ${money(q.cash)}`;kind='classlist careers'
@@ -874,6 +921,7 @@ export function careerPages(h:Host){
    else if(x==='post')desk_()
    else if(is('class'))ui.querySelector<HTMLElement>('.primary')?.focus({preventScroll:true})
    else if(x==='homeagain')hosts.begin(true)
+   else if(x.startsWith('beside'))hosts.beside(Number(x.slice(6)))
    else if(x==='home')toNext()
    else if(is('odd')){const q=odd&&now().sudden(odd),t=q&&now().decide(q.id,n).text;odd=undefined;go(redraw);if(t)h.toast(t)}
    else if(is('session')){const d=drill(n),o=d&&y.horses.find(p=>p.id===d.h);if(!d||!o){week();return true}warming=undefined;trying=undefined;session={...d};h.store();h.prime(d.q.course,o.look%3);h.ride(d.q.course,d.q.fatigue,0)}
@@ -901,16 +949,25 @@ export function careerPages(h:Host){
    else if(x==='tried'){trying=undefined;lotFor()}
    else if(is('own')){own=n;again2(horses)}
    else if(is('horse')){own=n;leaf=undefined;ownPage()}
+   else if(is('last')){
+    // Yes and no to whoever brought it up, then the shows on the page of the horse.
+    const [i,id]=is('lastat')?x.slice(6).split('.').map(Number):[0,n],q=y.horses.find(p=>p.id===id);if(!q){go(redraw);return true}
+    if(is('lastat')){const s=End.stages(c,plan(),q)[i];picking=0;if(s)y.plan=End.choose(c,plan(),id,s.show,s.season)}
+    else if(is('lastoff')){picking=0;End.forget(c,id)}
+    else{if(is('lastyes')||is('lastno'))End.heard(c,id);if(!is('lastno'))picking=id}
+    if(is('lastno'))go(week);else{own=id;leaf=undefined;go(()=>again2(ownPage))}
+   }
    else if(is('leaf')){leaf=n;again2(ownPage)}
    else if(is('mount')){mount=n;again2(show)}
    else if(x==='enter'){whole=warm=false;const why=now().enter(mount);if(why){h.toast(why);show()}else go(starting)}
    else if(x==='skip'){K.skip(c);go(show)}
    else if(x==='scratch'){if(wasSure==='scratch'){const v=y.visit!;v.live=undefined;delete v.live;K.skip(c);go(show)}else{sure='scratch';starting();const b=ui.querySelector<HTMLElement>('[data-act=c-scratch]');if(b){b.textContent=tr`Withdraw? The fee is lost`;b.focus({preventScroll:true})}}}
-   else if(x==='leave'){spoken(c,memory());session=undefined;const t=weekEnds();taking=[];picked='';go(week);if(t)h.toast(t)}
-   else if(x==='ride'||x==='warm'){warming=session=undefined;trying=undefined;const t=K.ticket(c);if(!t){show();return true}h.store();h.ride(K.rideOf(c,t),t.fatigue,x==='warm'?1:0)}
+   // After a big class one sees him come home first, and this press is done afterwards.
+   else if(x==='leave'){if(homeAtNight.open?.(()=>{act(a)}))return true;spoken(c,memory());session=undefined;const t=weekEnds();taking=[];picked='';go(week);if(t)h.toast(t)}
+   else if(x==='ride'||x==='warm'){hosts.leave();warming=session=undefined;trying=undefined;const t=K.ticket(c);if(!t){show();return true}h.store();h.ride(K.rideOf(c,t),t.fatigue,x==='warm'?1:0)}
    else if(x==='next'){whole=false;starting()}
    else if(x==='prize')prizeGiving()
-   else if(x==='back'){const rode=!warming;warming=undefined;picked=y.visit?.show??picked;if(rode)straight();else show()}
+   else if(x==='back'){hosts.leave();const rode=!warming;warming=undefined;picked=y.visit?.show??picked;if(rode)straight();else show()}
    else if(is('sheet'))classSheet(n)
    else if(x==='again'){if(wasSure===x){now().giveBack();go(week)}else{sure=x;again2(week)}}
    else if(x==='keep'){delete y.again;go(week)}

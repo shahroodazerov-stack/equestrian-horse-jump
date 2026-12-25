@@ -31,21 +31,24 @@ export function clear(c:Course,from:At,to:At,floor:Place['floor'],own=-1){
 const room=(c:Course,p:At)=>c.mode===2?4:free(c,p[0],-p[2])
 // Metres that a lens goes sideways at the fence, and forward or up for a view.
 const slides=1.7,goes=3.2
-// How far from the start a fence of the country may be.
-const reach=600
+// How far from the start a fence of the country may be, and what is known from the fence.
+const reach=600,sees=420
 type Found={at:At,to:At,side:At,back:At,cost:number,g:Gate}
 // The fence that stands best before what the place is known for: near, low, and a little from
 // the side, so that its poles lead into the picture.
 export function fenceTake(c:Course,p:Place):Take|undefined{
- const {floor}=p,behind=p.known[0]?.at;let best:Found|undefined,price=1e9
+ const {floor}=p,wild=c.mode===2;let best:Found|undefined,price=1e9
  const lift=(q:At):At=>[q[0],q[1]+floor(q[0],-q[2]),q[2]]
  c.g.forEach((g,i)=>{
   // In the country the fences far from the start are not drawn, and the ground is bare there.
   if(!g.k||g.alt||c.mode===2&&(g.k===7||hypot(g.p[0]-c.spawn[0],g.p[1]-c.spawn[1])>reach))return
-  for(const s of [1,-1])for(const along of [-5.2,-4.2,-6.4])for(const across of [0,.5,1])for(const up of [.95,1.3]){
+  // In a ring it is the first row. In the country it is whatever stands near this fence, and
+  // without anything it is the land.
+  const near=(wild?p.known.filter(q=>{const d=hypot(g.p[0]-q.at[0],g.p[1]+q.at[2]);return d>40&&d<sees}):p.known.slice(0,1)).map(q=>q.at),all:(At|undefined)[]=wild||!near.length?[...near,undefined]:near
+  for(const behind of all)for(const s of [1,-1])for(const along of [-5.2,-4.2,-6.4])for(const across of [0,.5,1])for(const up of [.95,1.3]){
    // Along a little less than square on, from the wing on one side.
    const at=lift(on(g,(along<0?along:along+g.l),s*(g.w/2*across+.4),up)),to=lift(on(g,g.l/2,-s*g.w*.16,max(.7,g.h*.62))),k=behind??lift(on(g,60,0,5)),a=dir(at,to),off=turned(dir(at,k)-a)
-   const cost=off*3+abs(along+5.2)*.12+(1-across)*.35+(up-.95)*.6-min(1.5,g.h)*.8+(g.part>1?.3:0)
+   const cost=off*3+abs(along+5.2)*.12+(1-across)*.35+(up-.95)*.6-min(1.5,g.h)*.8+(g.part>1?.3:0)+(behind?0:1.2)
    if(cost>=price||off>.5)continue
    const d=[to[0]-at[0],to[2]-at[2]],n=hypot(...d),side:At=[-d[1]/n*s,0,d[0]/n*s],end:At=[at[0]+side[0]*slides,at[1],at[2]+side[2]*slides]
    if(min(room(c,at),room(c,end))<.55||min(clear(c,at,to,floor,i),clear(c,end,to,floor,i))<.15)continue
@@ -71,9 +74,15 @@ function usual(c:Course,floor:Place['floor']):Known{
  const g=c.g.find(q=>q.num===(c.fords??[])[0])??c.g.filter(q=>q.k)[1],[x,v]=g.p;return {what:'the water',at:[x,floor(x,v)+1.6,-v],tall:7,half:13,move:'slide'}
 }
 // What the place is known for, for itself, through a free line.
-export function knownTake(c:Course,p:Place,q:Known|undefined=p.known[1]??p.known[0]):Take|undefined{
- const {floor}=p,k:Known=q??usual(c,floor),move:Move=k.move??(k.tall>15?'tilt':'push')
- const fov=slim(move==='tilt'?50:34,p.aspect),half=tan(fov*rad/2),low=k.at[1]-k.tall/2,top=low+k.tall
+export function knownTake(c:Course,p:Place,q:Known|undefined=c.mode===2?p.known[0]:p.known[1]??p.known[0]):Take|undefined{
+ const {floor}=p,k:Known=q??usual(c,floor)
+ // How much of the picture it takes: six tenths of its height or nine of its width.
+ const fills=(away:number)=>2*atan(max(k.tall/.62/2,k.half/.9/p.aspect)/away)/rad
+ // From the near end of a ring. What lies far behind the stands comes close in a long lens, and
+ // the rows in front of it go past.
+ const near=k.from?hypot(k.at[0]-k.from[0],k.at[2]-k.from[2]):max(20,hypot(k.at[0],k.at[2])-45),whole=fills(near)
+ const move:Move=k.move??(c.mode!==2&&near>110&&whole<36?k.half>k.tall?'slide':'rise':k.tall>15&&(k.from||whole>30)?'tilt':'push')
+ const wide=slim(k.fov??(move==='tilt'?50:k.from||c.mode!==2?max(k.from?22:18,min(40,whole)):34),p.aspect),half=tan(wide*rad/2),low=k.at[1]-k.tall/2,top=low+k.tall
  const dolly=(e:At,go:number,by:number,up=0):At=>{const a=dir(e,k.at);return [e[0]+sin(a)*go-cos(a)*by,e[1]+up,e[2]+cos(a)*go+sin(a)*by]}
  const want=max(k.tall/(move==='tilt'?1.1:.62)/2/half,k.half*2/.9/2/half/p.aspect)
  let at=k.from,price=1e9
@@ -93,6 +102,8 @@ export function knownTake(c:Course,p:Place,q:Known|undefined=p.known[1]??p.known
  }
  if(!at)return
  const from=at,a=dir(from,k.at),away=hypot(k.at[0]-from[0],k.at[2]-from[2])
+ // From where the lens has found room it may be longer than was thought.
+ const fov=k.from||k.fov||c.mode===2?wide:min(wide,max(18,fills(away)))
  return {name:'known',long:3.2,see(t){
   const u=smooth(t),go=move==='push'?goes*(u-.5):move==='tilt'?.8*u:0,by=move==='slide'?goes*(u-.5):0,up=move==='rise'?2.6*u:0
   const eye=dolly(from,go,by,up)

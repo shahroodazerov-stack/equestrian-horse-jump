@@ -18,7 +18,7 @@ import {guestIn} from '../career/home/guest'
 import {twoRounds} from '../show'
 import {el} from '../ui'
 import {onRide} from '../app/ride/listen'
-import {entrant,entryName} from '../app/format'
+import {clocked,dueling,entrant,entryName} from '../app/format'
 import {rivals} from '../app/pages/results'
 import {app} from '../app/state'
 import type {Ride} from '../vault'
@@ -32,7 +32,7 @@ import type {Said} from './commentary'
 import {fromCareer} from './from-career'
 import {fromSingle,mares} from './from-single'
 import {fromTrail} from './from-trail'
-import {gate,walksOut} from './entrance'
+import {gate,muster,walksOut} from './entrance'
 import {en} from './lines/en'
 import {read} from './moments'
 import {spokenWhy} from './replay/why'
@@ -65,7 +65,9 @@ function situation(first=app.grandPrix):Situation|undefined{
  if(app.course.entry){const c=app.disk.career;return c?.state&&ticket(c)?fromCareer(c):undefined}
  const p=entrant(),off=!!first&&!twoRounds(app.course),you={name:p.name,team:p.team,horse:entryName(app.course,app.horse)}
  if(app.course.land)return fromTrail(app.course,app.horse,you,rivals())
- return fromSingle(app.course,app.horse,you,rivals(),off?'jumpoff':twoRounds(app.course)?'first':'only',off?{time:first!.line.time,limit:first!.course.limit}:undefined)
+ return fromSingle(app.course,app.horse,you,rivals(),off?'jumpoff':twoRounds(app.course)?'first':'only',off?{time:first!.line.time,limit:first!.course.limit}:undefined,
+  // The first of two riders is not the last, and the short course stays open for the next try.
+  dueling()&&!app.duel!.turn||clocked()?1:0)
 }
 // What Hanneke remembers of this horse, in a career.
 function past():Past|undefined{
@@ -111,11 +113,12 @@ function replayed(r:Ride):readonly Said[]{
  speak(aloud()?shelf.spoken:undefined);void shelf.warm()
  return wordsTo(r.id,r.c,()=>r.c.entry?undefined:situation(undefined),()=>{const run=new Run(coreOf(r.version),r.c,r.horse,r.help,r.fatigue,r.start,r);return read(run,empty).moments})
 }
-welcome.step=at=>{if(inClass())greeting.step(at,app.course,()=>{const s=situation();if(s)void shelf.warm('ring');return s})}
+welcome.step=at=>{if(inClass()&&!app.audio.songs?.arriving)greeting.step(at,app.course,()=>{const s=situation();if(s)void shelf.warm('ring');return s})}
 onRide({
  begin(run,course){
   booth=undefined;words=[];over=0;page='';shown=run;aside.remove();stand.home=false
   if((course.mode===0||course.mode===3)&&!course.land&&!skillOf(course)&&!isLine(course))lookAhead(course)
+  muster()
   // Nobody announces a pair that is already on its way: that is practice.
   announcer.stop();starter.stop();trainer.clear();gate.call=gate.word=gate.bell=undefined;app.audio.rung=false;gate.waits=false;word=[];if(aloud()&&(app.lessonAt>=0||skillOf(course)||guestIn(course))){void shelf.warm('trainer');if(atHome(course))spotIn(course)}
   if(!inClass()||run.s[0]>0)return

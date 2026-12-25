@@ -302,6 +302,11 @@ ok.ok(wet.length>3,JSON.stringify(wet));const water={n:5,kind:'water' as const}
  const c=checkedMemory(JSON.parse(JSON.stringify(m)));ok.equal(c.facts.length,m.facts.length);for(const w of cast)ok.ok(Number.isFinite(warmth(c,w,stamp(2,9)).n))
  for(const where of ['morning','plan','arrive','evening','gate','walk','after','drive','letter','winter'] as const)for(const season of [1,2,6])candidates(c,now({season,where,week:12,show:{place:'rome',level:2},cls:{cls:'grandprix',tall:140,stage:0},here:['luana','halvard','valentin'],cash:5000}));keep(c,stamp(3,1))
 }
+{ // Philippa has heard that the account is in the red. On the evening of a show she only has the first of her two lines.
+ const m=memory();m.horses[1].owner='philippa';m.facts.push({k:'money',at:stamp(1,10),what:'owing',n:900})
+ for(const [where,takes] of [['plan',[0,1]],['evening',[0]]] as const)brings('figure',m,now({where,week:12,cash:-1240,...(where==='evening'?{show:{place:'rome',level:1}}:{})}),[...takes])
+ ok.ok(!candidates(m,now({where:'plan',week:12,cash:-700})).some(t=>t.scene==='figure'),'Not for a small sum')
+}
 { // The last show of an old horse had a name, and then came another one.
  for(const [place,rode,takes] of [['rome',true,[0,1]],['rome',false,[1]],[undefined,true,[2]]] as const){
   const m=memory();m.horses[1].born=-12;round(m,{season:3,week:10,place:'paris'});m.facts.push({k:'vow',at:stamp(3,12),id:1,to:'tomek',what:'last',h:1,until:stamp(3,20),...(place?{place}:{})});m.next=2;if(rode)round(m,{season:3,week:20,place:'rome'});ok.deepEqual(settle(m,stamp(3,20)),[])

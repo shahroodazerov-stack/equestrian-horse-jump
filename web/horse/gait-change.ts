@@ -3,7 +3,7 @@
 // 5 m/s as well as at 3. A back of half a ton does neither. The waves of the old gait run out in the first
 // steps of the new one, each on its own clock, while the new ones come in, and both are nought where they begin.
 //
-// For that the picture has to know when the change was and out of which gait. From version 30 on the core says so
+// For that the picture has to know when the change was and out of which gait. From version 30 on the core of the ring says so
 // (St.Changed and St.Before). Before that it is counted: whoever draws a ride tick by tick sees the change itself, and what
 // has been seen once is kept with the ride, so that a replay, slow motion and a step back show the same horse. After a
 // leap into the middle of a stride nobody knows, and until the next one begins the slow beat of the first stride has to say it (gait-trunk.ts).
@@ -11,13 +11,14 @@ import {clip} from '../mesh'
 import {St} from '../../content/ride-events'
 import {Dev} from '../ride/core'
 import type {Gaits} from './gait-trunk'
-export const told=30
+// The core of the dressage has numbers of its own: 31 is what 29 was, and does not say it.
+export const told=30,tells=(version:number)=>version>=told&&version!==31
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 // Seconds until the old gait has run out of his back: about half a stride.
 const lasts=.32
 // How much of each gait is in him, halt, walk, trot and canter, and for each of them how far its clock is ahead of
 // the one of now, in strides, and the lead it had. since in seconds, from is the gait he came out of. sure is false after a leap in time.
-export type Change={since:number,from:number,share:readonly number[],off:readonly number[],lead:readonly number[],sure:boolean,fell:number,struck:number,lost?:{had:Had,since:number},calm?:readonly number[],was?:number}
+export type Change={since:number,from:number,share:readonly number[],off:readonly number[],lead:readonly number[],sure:boolean,fell:number,struck:number,lost?:{had:Had,since:number},calm?:readonly number[],halt?:{since:number,was:number}}
 // What the core said of the fence while he was still on his way to it.
 type Had={fence:number,next:number,left:number,strides:number,ready:number,spot:number}
 type Fact={tick:number,from:number,to:number,off:number,lead:number,v:number}
@@ -37,22 +38,24 @@ const fenceOf=(s:Float32Array):Had=>({fence:s[20],next:s[24],left:s[21],strides:
 // The neck stands where the hands are over two whole strides, or it would pump: a rider who brings him back on every
 // second stride, and most do that in a turn, had it go up by 13 degrees and down by 10.
 // So does the rein on which he leans: it is taken and given with every beat, and a trunk that tips over does not come back in between: one stride.
-const slow=[5,13,St.Leg,161,163],bows=[38,40,20,132,70]
+// Whether he is to go at all has a line of its own (GOES), over half a second: three quick asks out of the halt would
+// otherwise take him out of his sit in a tenth.
+const GOES=-1,slow=[5,13,St.Leg,161,163,GOES,156],bows=[38,40,20,132,70,60,60],read=(s:Float32Array,place:number)=>place===GOES?clip(s[5]):s[place]
 type Line={seen:Float32Array,sure:Uint8Array}
 const lines=new WeakMap<object,Line[]>(),line=(size:number):Line=>({seen:new Float32Array(size).fill(NaN),sure:new Uint8Array(size)})
 function calmed(ride:object,s:Float32Array,before:number,goes:boolean){
  let known=lines.get(ride);if(!known)lines.set(ride,known=slow.map(()=>line(9000)))
  const tick=Math.round(s[0]);return slow.map((place,i)=>{
   if(tick>=known[i].seen.length){const more=line(tick+9000);more.seen.set(known[i].seen);more.sure.set(known[i].sure);known[i]=more}
-  const {seen,sure}=known[i];if(sure[tick]&&Math.abs(seen[tick]-s[place])>1e-5){seen.fill(NaN);sure.fill(0)}
-  seen[tick]=s[place];sure[tick]=1
+  const {seen,sure}=known[i];if(sure[tick]&&Math.abs(seen[tick]-read(s,place))>1e-5){seen.fill(NaN);sure.fill(0)}
+  seen[tick]=read(s,place);sure[tick]=1
   if(goes&&!Number.isNaN(seen[before]))for(let k=before+1;k<tick;k++)if(!sure[k])seen[k]=seen[before]+(seen[tick]-seen[before])*(k-before)/(tick-before)
   let sum=0,n=0;for(let k=tick;k>Math.max(-1,tick-bows[i])&&!Number.isNaN(seen[k]);k--){sum+=seen[k];n++}
   return sum/n
  })
 }
 // The same number of the state as his body takes it: place is one of slow, any other comes back as it is.
-export const steady=(s:Float32Array,place:number)=>{const c=now.get(s),i=slow.indexOf(place);return c&&c.tick===s[0]&&c.calm&&i>=0?c.calm[i]:s[place]}
+export const steady=(s:Float32Array,place:number)=>{const c=now.get(s),i=slow.indexOf(place);return c&&c.tick===s[0]&&c.calm&&i>=0?c.calm[i]:read(s,place)}
 // Called for every picture before the pose. eye is the horse that is drawn, ride anything that stays the same for one ride.
 export function watch(eye:object,ride:object,s:Float32Array,version:number):Change|undefined{
  if(version<23)return
@@ -74,16 +77,17 @@ export function watch(eye:object,ride:object,s:Float32Array,version:number):Chan
  let i=list.length-1;while(i>=0&&list[i].tick>tick)i--
  const c:Change&{tick:number}={tick,since:9,from:gait,share:only(gait),off:[0,0,0,0],lead:[lead,lead,lead,lead],sure:tick-first>110,fell:9,struck:9,calm}
  // Seconds since he last left the canter and since he last struck off into it.
- for(const f of list)if(f.tick<=tick){if(f.from===3)c.fell=(tick-f.tick)/120;if(f.to===3)c.struck=(tick-f.tick)/120}
+ // And since he last stood still, with how fast he came to it: he may have been sent on again before he had finished stopping.
+ for(const f of list)if(f.tick<=tick){if(f.to===0)c.halt={since:(tick-f.tick)/120,was:f.v};if(f.from===3)c.fell=(tick-f.tick)/120;if(f.to===3)c.struck=(tick-f.tick)/120}
  for(const f of lost)if(f.tick<=tick&&tick-f.tick<120*lasts)c.lost={had:f.had,since:(tick-f.tick)/120}
  if(list[i]?.to===gait){
   // Out of a halt from the canter he goes through three gaits in a second, and one is not over when the next begins.
   let k=i;while(k>0&&list[k-1].to===list[k].from&&list[k].tick-list[k-1].tick<120*lasts)k--
   let share=only(list[k].from);const off=[0,0,0,0],leads=[...c.lead]
   for(let j=k;j<=i;j++){const f=list[j],n=smooth((tick-f.tick)/120/lasts);share=share.map((x,g)=>x*(1-n)+(g===f.to?n:0));leads[f.from]=f.lead;off[f.to]=0;for(let g=0;g<4;g++)if(g!==f.to)off[g]+=f.off}
-  Object.assign(c,{since:(tick-list[i].tick)/120,from:list[i].from,share,off,lead:leads,sure:true,was:list[i].v})
+  Object.assign(c,{since:(tick-list[i].tick)/120,from:list[i].from,share,off,lead:leads,sure:true})
  }
- if(version>=told)said(c,s)
+ if(tells(version))said(c,s)
  now.set(s,c);return c
 }
 // From 30 on the core counts the seconds. Nought at the start of a ride is no change.
@@ -96,9 +100,9 @@ function said(c:Change,s:Float32Array){
 // goes on a little over the feet that already stand, and so do the neck, the tail and everything that is worked out from
 // his speed: here it runs out in less than half a second. Everything else of the state stays as it is.
 export function slowed(s:Float32Array,version:number):Float32Array{
- if(version<25||s[6]||s[4])return s
- const c=now.get(s);if(!c||c.tick!==s[0]||!c.was||c.since>=.45)return s
- const q=s.slice();q[4]=Math.min(.7,c.was)*(1-smooth(c.since/.45));now.set(q,c);return q
+ if(version<25||s[6]>1)return s
+ const c=now.get(s),left=c?.tick===s[0]&&c.halt&&c.halt.since<.45?Math.min(.7,c.halt.was)*(1-smooth(c.halt.since/.45)):0;if(left<=s[4])return s
+ const q=s.slice();q[4]=left;now.set(q,c!);return q
 }
 // What he is held back to, how much he is, and whether that is a halt. Up to 25 the hand asks for a gait, and asked says how
 // far that has arrived. From 26 on nobody asks: s[5] is what comes out of leg and hand, and it jumps before the gait does or
@@ -107,14 +111,14 @@ export type Held={goal:number,wish:number,halts:number}
 export function heldTo(s:Float32Array,version:number,asked:number):Held{
  if(version<26){const goal=Math.min(4,Math.max(0,Math.round(s[5])));return {goal,wish:asked,halts:goal?0:asked}}
  const goal=Math.min(4,Math.max(0,steady(s,5))),{share}=changeOf(s,version),goes=share[1]+2*share[2]+3*share[3]
- return {goal,wish:smooth((goes-goal-.15)/.7),halts:smooth(1-goal)}
+ return {goal,wish:smooth((goes-goal-.15)/.7),halts:smooth(1-steady(s,GOES))}
 }
 // What is known about the state that is being drawn. A tool that makes up a state has no ride behind it: there
 // nothing has changed.
 export function changeOf(s:Float32Array,version:number):Change{
  const c=now.get(s);if(c&&c.tick===s[0])return c
  const gait=kind(s[6]),lead=s[8]<0?-1:1,q:Change={since:9,from:gait,share:only(gait),off:[0,0,0,0],lead:[lead,lead,lead,lead],sure:false,fell:9,struck:9}
- if(version>=told)said(q,s);return q
+ if(tells(version))said(q,s);return q
 }
 // The same state with the fence still in it, for what he had begun to do for it, and how much of that is left.
 export function stillThere(s:Float32Array,version:number):{s:Float32Array,left:number}{

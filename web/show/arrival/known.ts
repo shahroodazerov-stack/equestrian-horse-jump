@@ -9,5 +9,6 @@ export type Known={
  what:string,
  // Its middle, its height and half its width.
  at:At,tall:number,half:number,
- // Where a lens stands best, if somebody knows it. Otherwise a clear view is looked for.
- from?:At,move?:Move}
+ // Where a lens stands best, if somebody knows it. Otherwise a clear view is looked for. From
+ // there the lens is as long as the thing is far, and `fov` says so where more belongs to it.
+ from?:At,fov?:number,move?:Move}

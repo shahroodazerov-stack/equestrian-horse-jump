@@ -86,13 +86,13 @@ export const out:OutOf=async(r,models,_idle,quality,wish)=>{
   aim(w,h);const reach=asked>=0&&answer&&at?ease((asked-.2)/1.2):0
   if(reach>0&&at){
    // It is you it comes to. You stand still and only turn your head.
-   goal.from.copy(stand);goal.to.copy(at.face).lerp(hold,.42).lerp(at.here.add(V(0,1.15,0)),clip((at.face.distanceTo(stand)-1.8)/3))
+   goal.from.copy(stand);goal.to.copy(at.face).lerp(hold,.60).lerp(at.here.add(V(0,1.15,0)),clip((at.face.distanceTo(stand)-1.8)/3))
   }
   if(cut||calm&&came<.05){lens.from.copy(goal.from);lens.to.copy(goal.to)}
   else{const k=1-exp(-dt*(came<3?1.7:2.2)),e=1-exp(-dt*(came<3?2.3:4.2));lens.from.lerp(goal.from,k);lens.to.lerp(goal.to,e)}
   const c=camera;c.position.copy(lens.from);const moving=goal.from.distanceTo(lens.from)
   if(!calm){c.position.add(V(.007*sin(clock*.71),.006*sin(clock*1.13+1)+.020*sin(clock*7.2)*clip(moving/2),.007*sin(clock*.57+2)))}
-  shine=1+.65*reach*clip((3.2-(at?.face.distanceTo(stand)??9))/1.8);c.fov=lens.fov+9*reach;c.aspect=w/h;c.lookAt(lens.to);c.updateMatrixWorld();palm?.hold(hold,asked<0?0:clip((asked-.1)/.7)*(answer&&at?1-ease((at.s.doing==='hand'?at.s.t-at.s.long+.8:0)/.8):1-ease((asked-2.6)/.7)),c)
+  shine=1+.65*reach*clip((3.2-(at?.face.distanceTo(stand)??9))/1.8);c.fov=lens.fov+13*reach;c.aspect=w/h;c.lookAt(lens.to);c.updateMatrixWorld();palm?.hold(hold,asked<0?0:clip((asked-.1)/.7)*(answer&&at?1-ease((at.s.doing==='hand'?at.s.t-at.s.long+.8:0)/.8):1-ease((asked-2.6)/.7)),c)
   lens.focus=at?mix(camera.position.distanceTo(at.face),camera.position.distanceTo(at.here.setY(1.2)),.35):8
  }
  const step=(dt:number)=>{clock+=dt;for(const a of herd){a.watch(camera.position);a.tick(dt)}}

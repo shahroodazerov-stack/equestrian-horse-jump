@@ -4,6 +4,7 @@ import {packAssists,presets,unpackAssists} from '../../content/ride-events'
 import {helpAtHome,skillOf} from '../../content/exercises'
 import type {Course} from '../../content/courses'
 import type {Settings} from '../controls'
+import {ownBody} from '../ride/core'
 import type {Run} from '../run'
 import type {Ease} from './lesson'
 // marks: 0 off, 1 on the approach, 2 from the last fence on
@@ -52,6 +53,9 @@ export const working=(version:number)=>version>=26?names:version>=22?names.filte
 // step keeps its own. The ride as a whole counts with the most help it had.
 const now=new WeakMap<Run,number>()
 export const helpNow=(run:Run)=>now.get(run)??run.rec.help
+// The key that asks for a canter. Whoever has the leg himself gives it with the leg:
+// Forward alone is a walk then.
+export const canterKey=(run:Run,pad:boolean):'jump'|'up'=>pad||run.version>=ownBody&&!unpackAssists(helpNow(run)).takeOff?'jump':'up'
 // For one fence of a lesson the horse may do more by himself. The ride does not
 // count with more help for it.
 export const lendHelp=(run:Run,help:number)=>{now.set(run,help)}
@@ -63,7 +67,10 @@ export function most(a:number,b:number,version:number){
 // The line is the page's own help: it steers where the rider does not.
 export function steer(run:Run,cfg:Held){
  if(run.judge||run.replaying)return
- run.follow=aidsOf(cfg).line&&skillOf(run.course)!=='line'
+ const mine=aidsOf(cfg),line=skillOf(run.course)==='line'
+ run.follow=mine.line&&!line
+ // With the help for the turn a quiet hand takes half of his weaving away (web/ride/steady.ts).
+ run.steadies=!!mine.turn&&!mine.line&&!line
  if(run.follow||!run.s[0])run.rec.follow=run.follow
 }
 export function change(run:Run,cfg:Held){

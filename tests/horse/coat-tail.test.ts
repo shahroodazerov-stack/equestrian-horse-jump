@@ -14,7 +14,9 @@ import {mare} from '../rig-canvas'
  assert(first.every((v,i)=>v===again[i]),'the tail remembers')
  assert(first.every(Number.isFinite))
  const single=root.getObjectByName('Tail strands') as T.Mesh
- assert((single.geometry as T.InstancedBufferGeometry).instanceCount*single.geometry.index!.count/3<=70000)
+ // Drawn strand by strand, with fewer joints from a horse's length behind him on: the index holds both, and the range
+ // says which one is drawn. 112 000 close up (146 000 until round 12), and no strand goes into a shadow or a mirror.
+ const count=(single.geometry as T.InstancedBufferGeometry).instanceCount*single.geometry.drawRange.count/3;assert(count>50000&&count<=115000,`${count} triangles of single strands`);assert(!single.castShadow)
 }
 // Neither single strands nor short hair on low, and on high no more than agreed.
 const whole=(o:T.Object3D)=>{while(o.parent)o=o.parent;return o as T.Group}

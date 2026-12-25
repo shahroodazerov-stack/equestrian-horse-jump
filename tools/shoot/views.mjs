@@ -16,6 +16,9 @@ export function parse(v){
   else if(q==='title')o.title=true
   else if(q==='before')o.before=true
   else if(q.startsWith('feel='))o.feel=list(q).map(Number)
+  else if(q.startsWith('face='))o.prize=list(q).map(Number)
+  else if(q.startsWith('who='))o.who=+q.slice(4)
+  else if(q.startsWith('rival='))o.rival=q.slice(6).replaceAll('_',' ').split(',')
   else if(q==='round')o.round=true
   // A course by its id, where the game itself puts it: a lesson, an exercise, the free ride.
   else if(q.startsWith('course='))o.course=q.slice(7)

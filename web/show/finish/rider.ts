@@ -28,8 +28,9 @@ export function longLens(c:Course,path:readonly P[]):Long|undefined{
  }
  return best
 }
-// What it sees: where to look, how wide, and how far away he is. `s` is the horse as drawn.
-export function longPicture(l:Long,x:number,z:number,ground:number,slim:boolean){
- const to:At=[x,middle+ground,z],away=hypot(x-l.at[0],to[1]-l.at[1],z-l.at[2])
- return {at:l.at,to,away,fov:2*atan(tall*(slim?1.1:1)/2/away)*180/PI,open:.05}
+// What it sees: where to look, how wide, and how far away he is. A horse at a gallop is long and
+// low, and gets a larger picture.
+export function longPicture(l:Long,x:number,z:number,ground:number,slim:boolean,gallop=false){
+ const to:At=[x,(gallop?1.72:middle)+ground,z],away=hypot(x-l.at[0],to[1]-l.at[1],z-l.at[2])
+ return {at:l.at,to,away,fov:2*atan((gallop?2.9:tall)*(slim?1.1:1)/2/away)*180/PI,open:.05}
 }

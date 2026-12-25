@@ -47,6 +47,8 @@ export type Rider={
  name:string,team:string,number:number,skin:string,hair:string
  jacket:string,collar:string,piping:string,pipe:string,buttons:string,breeches:string,legwear:string,boot:string,gloves:string
  helmet:string,shell:string,panel:string,vest:string,silk:string
+ // Which face a rival without a name has on this body, see web/faces/kin.ts. Never one of the player's.
+ like?:number
 }
 export type Yard={horses:Partial<Horse>[],riders:Partial<Rider>[]}
 
@@ -54,7 +56,7 @@ const silks=['#101f3d','#6e1019','#10382f']
 const horse=(i:number,name:string,coat:string,o:Partial<Horse>):Horse=>({
  name,coat,face:'none',legs:['none','none','none','none'],mane:'pulled',tail:'natural',clip:'none',marks:'none',
  leather:'havana',metal:'steel',noseband:'flash',browband:'plain',braid:silks[i%3],breast:'plate',
- pad:silks[i%3],binding:'#f4f3ee',cord:'#b89a5c',quilt:'diamond',bonnet:'none',cap:silks[i%3],edge:'#b89a5c',boots:'open',guard:'#151313',rider:i%3,...o})
+ pad:silks[i%3],binding:'#f4f3ee',cord:'#b89a5c',quilt:'diamond',bonnet:'plain',cap:silks[i%3],edge:'#b89a5c',boots:'open',guard:'#151313',rider:i%3,...o})
 // The horses and riders as they come. Same order as mounts and pairs.
 export const stock:{horses:Horse[],riders:Rider[]}={
  horses:[

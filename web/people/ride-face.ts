@@ -6,8 +6,9 @@
 //
 //  calm       between fences. Lips closed, a small private softness when it goes well.
 //  looking    from six strides out: the eyes on the top rail, brows a little down, the lids
-//             narrow, the lips part. They close in the last stride.
-//  effort     lips pressed and lids narrow from just before the ground is left.
+//             narrow. The lips stay closed, and in the last stride they set.
+//  effort     lips pressed and brows down from just before the ground is left. The eyes stay open
+//             and on the next fence: from five metres a narrow lid is a shut one.
 //  relief     a breath out through the mouth after a clean landing, brows free.
 //  wince      at a rail: one eye narrower than the other, then at once the next fence.
 //  fright     when the horse is suddenly somewhere else. Wide, and never pretty.
@@ -44,19 +45,19 @@ type Part=Partial<Face>
 // tau: seconds until the ground is left. It fades in the first third of a second of the flight,
 // while the effort comes up.
 export function looking(tau:number):Part{
- const from=(t:number)=>smooth((3.7-t)/1.5)*smooth((t+.30)/.25),brow=from(tau-LATE.brow),eyes=from(tau+LATE.eyes),mouth=from(tau+.5)
+ const from=(t:number)=>smooth((3.7-t)/1.5)*smooth((t+.30)/.25),brow=from(tau-LATE.brow),eyes=from(tau+LATE.eyes)
  // In the last stride the lips close and the jaw sets.
  const set=smooth((.55-tau)/.35)*smooth((tau+.30)/.25)
- return {browDownL:.42*brow+.10*set,browDownR:.36*brow+.12*set,cheekL:.26*eyes+.10*set,cheekR:.30*eyes+.10*set,jaw:.075*mouth*(1-set),press:.40*set,noseL:.05*brow,noseR:.05*brow}
+ return {browDownL:.32*brow+.10*set,browDownR:.27*brow+.12*set,cheekL:.17*eyes+.05*set,cheekR:.20*eyes+.05*set,press:.22*set,noseL:.02*brow,noseR:.02*brow}
 }
 // t: seconds since the ground was left. fly: seconds in the air, as far as they are known.
 export function effort(t:number,fly:number):Part{
  const hold=(l:number)=>bell(t-l,.13,max(.08,fly*.72-.13),.26),brow=hold(LATE.brow),eyes=hold(LATE.eyes*.6),mouth=hold(LATE.mouth*.4)
- return {browDownL:.50*brow,browDownR:.40*brow,cheekL:.42*eyes,cheekR:.36*eyes,press:.62*mouth,down:.14*mouth,noseL:.12*mouth,noseR:.09*mouth}
+ return {browDownL:.30*brow,browDownR:.24*brow,cheekL:.18*eyes,cheekR:.14*eyes,wide:.24*eyes,press:.30*mouth,down:.10*mouth,noseL:.12*mouth,noseR:.09*mouth}
 }
 export function relief(t:number,much=1):Part{
  const brow=bell(t-.10,.16,.25,.6),eyes=bell(t-.18,.2,.25,.6),mouth=bell(t-.30,.14,.16,.42)
- return {browIn:.16*much*brow,browOut:.10*much*brow,jaw:.11*much*mouth,blow:.32*much*mouth,cheekL:-.06*eyes,cheekR:-.06*eyes}
+ return {browIn:.16*much*brow,browOut:.10*much*brow,jaw:.036*much*mouth,blow:.15*much*mouth,cheekL:-.06*eyes,cheekR:-.06*eyes}
 }
 export function wince(t:number,a:number,side:number):Part{
  // He hears it before he feels it. Half a second, then it is over.
@@ -73,7 +74,7 @@ export function joy(t:number,who:number):Part{
  const w=tempers[who]??tempers[0],fade=1-.34*smooth((t-4.5)/4),wave=.92+.08*sin(1.9*t+who)
  const brow=bell(t-.25,.45,.4,2.2),eyes=smooth((t-.45)/.95)*fade*wave,mouth=smooth((t-.85)/1.35)*fade,other=smooth((t-1.03)/1.45)*fade,breath=bell(t-.55,.30,.30,.70)
  const left=w.left>w.right?mouth:other,right=w.left>w.right?other:mouth
- return {browOut:.26*brow+.06*eyes,browIn:.12*brow,browDownL:-.03*eyes,browDownR:-.03*eyes,cheekL:.88*w.lids*eyes*(.4+.6*w.left),cheekR:.88*w.lids*eyes*(.4+.6*w.right),smileL:.62*w.much*w.left*left,smileR:.62*w.much*w.right*right,
+ return {browOut:.26*brow+.06*eyes,browIn:.12*brow,browDownL:-.03*eyes,browDownR:-.03*eyes,cheekL:.66*w.lids*eyes*(.4+.6*w.left),cheekR:.66*w.lids*eyes*(.4+.6*w.right),smileL:.62*w.much*w.left*left,smileR:.62*w.much*w.right*right,
   // The lips part last, and then one sees the upper teeth.
   grin:.85*w.much*smooth((t-1.15)/1.2)*fade,jaw:.08*breath*(1-mouth),blow:.22*breath*(1-mouth),nod:.02*eyes}
 }

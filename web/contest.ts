@@ -1,15 +1,18 @@
 // The classes of a show: what is jumped, how it is judged and what it pays.
-import {coursesAt} from '../content/circuit'
+import {coursesAt,formerly} from '../content/circuit'
 import {raised,sixbars} from '../content/classes'
 import {floors} from '../content/small'
 import {cut as shorter,shortened} from '../content/jumpoff'
 import {sunday,sundayOf} from '../content/sunday'
+import {isDrawn} from '../content/drawn'
 import {trailOf} from '../content/country'
 import {places,type Show,type Tour} from '../content/season-plan'
 import {real} from '../content/strength'
 import {entries,figures,purses,special,starts} from '../content/money'
 import {dice} from '../content/people'
 import type {Course} from '../content/courses'
+import {Happens} from '../content/ride-events'
+import type {Laid} from './career/laid'
 import {eventTest} from './competition'
 import {ability,flat,green,keen,patient,pick,round,sizes,type Lineup,type Rival,type Sheet,type World} from './rivals'
 
@@ -34,7 +37,7 @@ export const how:Record<Kind,string>={
  bars:'Six uprights in a line. Clear rounds come back over higher bars.',
  nations:'Four riders a team, two rounds. The best three scores of each round count.',
  final:'Two rounds. The best ten come back with their faults, and the time of the second round decides.',
- ride:'Refusals cost 20, then 40. Each second over the time allowed costs 0.4.',
+ ride:'Refusals cost 20, then 40. Each second over the time allowed costs 0.4. Of two with the same score the one nearer to the time allowed is in front. Walking or waiting after the last fence costs 20.',
  combined:'Dressage penalties carry over to the cross-country the next day.',
  championship:'Speed round, team round and final. Each second behind the leader of the first costs half a fault.'}
 // Height of the speed class, the middle class and the Grand Prix, then points of
@@ -76,20 +79,30 @@ export function classes(show:Show):Class[]{
  if(list.some(k=>k.seats))add('jumpoff','Consolation class',4,t.h[0],t.purse[0],t.fee[0],0,2,{back:1,draw:8})
  return list.sort((a,b)=>a.day-b.day)
 }
+// The courses of the show for this class: those of the venue, or the ones from before, if the
+// career rode it then (web/career/laid.ts). Whoever keeps the career says which one is open.
+export const opened:{laid?:()=>Laid|undefined}={}
+export function groundOf(show:Show,season:number,c:Class,stage=0):Course[]{
+ const site=places[show.place].site!,from=opened.laid?.()?.[site],at=season*52+show.week
+ if(!from||at>from[0]||at===from[0]&&!from[1]&&!from[2])return coursesAt(site)
+ const same=(k:Class)=>k.kind===c.kind&&k.day===c.day&&k.tall===c.tall&&k.upto===c.upto&&k.back===c.back
+ const i=at<from[0]?-1:classes(show).findIndex(same)
+ return i<from[1]||i===from[1]&&stage<from[2]?formerly(site):coursesAt(site)
+}
 // The course of one stage. The jump-off keeps the height of the class and is cut
 // from the round before it.
 export function courseOf(show:Show,season:number,c:Class,stage=0):Course{
  const at=places[show.place]
  if(at.land)return c.kind==='combined'&&!stage?eventTest:trailOf(at.land)!
- const [grand,sprint,classic,derby]=coursesAt(at.site!),off=(q:Course)=>shortened(q)?shorter(q):sprint,x=turned(show,season),build=(q:Course,tall=c.tall,y=x)=>raised(q,tall,y)
+ const list=groundOf(show,season,c,stage),[grand,sprint,classic,derby]=list,off=(q:Course)=>shortened(q)?shorter(q):sprint,x=turned(show,season),build=(q:Course,tall=c.tall,y=x)=>raised(q,tall,y)
  switch(c.kind){
   case 'speed':return build(sprint)
   case 'clock':case 'phases':case 'nations':return build(classic)
   // Sunday's small class has a ground plan of its own, cut from the big one.
-  case 'jumpoff':{const small=c.upto||c.back,own=small?sundayOf(coursesAt(at.site!)):undefined,first=own?sunday(own):classic;return build(stage?off(first):first,c.tall,small&&!own?!x:x)}
+  case 'jumpoff':{const small=c.upto||c.back,own=small?sundayOf(list):undefined,first=own?sunday(own):classic;return build(stage?off(first):first,c.tall,small&&!own?!x:x)}
   case 'grandprix':{const first=show.level<2?classic:grand;return build(stage?off(first):first)}
   case 'derby':return derby
-  case 'bars':return sixbars(Math.min(200,c.tall+stage*10),floors[at.site!]?.north)
+  case 'bars':return sixbars(Math.min(200,c.tall+stage*10),isDrawn(grand)?floors[at.site!]?.north:undefined)
   case 'final':return stage?build(classic,c.tall,!x):build(grand)
   case 'championship':return stage===0?build(classic,150):build(grand,stage===1?155:160,stage===2?!x:x)
   default:return grand
@@ -158,6 +171,22 @@ export function along(c:Course,i:number){
  const v=near?at/d:0;m.set(i,v);return v
 }
 
+// The rule of eventing for a tie: of two with the same score the one whose time was nearer to
+// the optimum is in front (USEF EV106, the rules of the FEI and of the British riding clubs say
+// the same). So a gallop flat out gains nothing over somebody who rode to the clock. The
+// seconds are the fourth number of a round across the country. One from before has none, and
+// a class of those still goes to the faster one.
+export const off=(time:number,limit:number)=>Math.round(Math.abs(time-limit)*100)/100
+export const toTheTime=(q:Row)=>q.r.some(r=>r[3]!==undefined)
+// And its other half: whoever is too early may not wait for the clock in front of the finish.
+// To halt, to walk or to circle between the last fence and the line costs 20 (wilful delay in
+// the rules of USEF). Who trots all of it is not yet punished, and wins a dozen seconds at most.
+export const waiting=20
+const trot=3.2
+export function waited(c:Course,events:readonly {type:number,index:number,tick:number}[]):boolean{
+ const back=[...events].reverse(),end=back.find(e=>e.type===Happens.Finish),last=back.find(e=>e.type===Happens.Landing&&e.index>0);if(c.mode!==2||!end||!last)return false
+ const g=c.g[last.index],line=c.g.at(-1)!;return Math.hypot(line.p[0]-g.p[0],line.p[1]-g.p[1])/((end.tick-last.tick)/120)<trot
+}
 // The order of a class after the given number of stages. Each entry carries
 // the numbers that decide it: smaller is better, in turn.
 export type Standing={row:Row,place:number,key:number[],total:number}
@@ -167,12 +196,13 @@ export function standings(c:Class,rows:readonly Row[],stage=c.stages-1):Standing
   const [a,b,d]=row.r.slice(0,stage+1),[gone,fell,lost]=[a,b,d].map(q=>q?.[2]?1:0)
   let key:number[],total=a?.[0]??0
   switch(c.kind){
-   case 'speed':case 'clock':case 'derby':case 'ride':key=[gone,a[0],a[1]];break
+   case 'ride':key=[gone,a[0],a[3]??a[1]];break
+   case 'speed':case 'clock':case 'derby':key=[gone,a[0],a[1]];break
    case 'phases':key=[gone,a[0],a[3]??a[1]];break
    case 'grandprix':case 'jumpoff':key=b?[gone,0,0,fell,fell?0:b[0],fell?0:b[1]]:[gone,a[0],1,0,0,a[1]];if(b)total=b[0];break
    case 'final':total=a[0]+(b?.[0]??0);key=b?[gone,fell,0,total,b[1]]:[gone,0,1,a[0],a[1]];break
    case 'bars':{const r=row.r.slice(0,stage+1),n=r.filter(q=>!q[0]&&!q[2]).length;total=n;key=[gone&&!n?1:0,-n,r[n]?.[0]??0];break}
-   case 'combined':total=Math.round((a[0]+(b?.[0]??0))*10)/10;key=[gone||fell,total,b?.[1]??a[0]];break
+   case 'combined':total=Math.round((a[0]+(b?.[0]??0))*10)/10;key=[gone||fell,total,b?.[3]??b?.[1]??a[0]];break
    case 'nations':total=a[0]+(b?.[0]??0);key=[gone||fell,stage&&!b?1:0,total,a[1]+(b?.[1]??0)];break
    case 'championship':{
     const first=gone?20:Math.round(((a[1]-lead)*.5+a[0])*100)/100

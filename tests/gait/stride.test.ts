@@ -9,7 +9,7 @@ import {ridden as onTheFlat} from '../../tools/gait/flat'
 
 const middle=(v:number[])=>v.sort((a,b)=>a-b)[v.length>>1]
 // The most that has been measured, and a little on top for a round with turns in it, where nothing is measured on a straight track.
-const most={hips:[9.5,11],trunk:[9,9.8],neck:[11,12],poll:[28,28.5],withers:[23,23],lean:[7.8,8.5]} as const,said:string[]=[]
+const most={hips:[9.5,11],tips:[16,17.5],trunk:[9,9.8],neck:[11,12],poll:[28,28.5],withers:[23,23],lean:[7.8,8.5]} as const,said:string[]=[]
 for(const [ring,seed,style] of [[1,1,0],[2,2,1]]){
  const run=ridden({rider:'good',ring,seed,version:26}),at=await seen(run,{style}),all:Line[]=[]
  for(let t=1850;t<2850;t+=3)all.push(at(t))

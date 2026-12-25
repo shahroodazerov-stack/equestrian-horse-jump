@@ -1,0 +1,87 @@
+// The page for two riders on one computer, and what the ride and the result ask about them.
+import {stops} from '../../content/circuit'
+import type {Course} from '../../content/courses'
+import {tr} from '../../content/text'
+import {on} from '../app/actions'
+import {page} from '../app/flow'
+import {dueling,primary} from '../app/format'
+import {begin as begins} from '../app/ride/ride'
+import {onScreen,screenOf} from '../app/screens'
+import {app} from '../app/state'
+import {bring,type Guest} from '../career/home/guest'
+import {ranked,type Line} from '../show'
+import {announce,btn,legend,ui} from '../ui'
+import type {Ride} from '../vault'
+import {plainName} from '../../content/wardrobe'
+import {headOf} from '../portraits'
+import {lookOf} from '../wardrobe'
+import {presetAids,sets,type Preset} from './aids'
+import {begin,heights,next,other,put,restored,saddle,winner,type Setup,type Who} from './duel'
+import type {Row,Standing} from './finish-words'
+import {lend} from './ladder-page'
+import {rider} from './names'
+import type {Offer} from './offer'
+import {groundOf} from './pictures'
+import {gateOf} from './taken'
+import './stage.css'
+import './after.css'
+import './duel-page.css'
+const shelf='showjumper-two',names=():Record<Preset,string>=>({guided:tr`Guided`,novice:tr`Novice`,club:tr`Club`,expert:tr`Expert`})
+let setup:Setup|undefined
+const chosen=()=>setup??=restored((()=>{try{return localStorage.getItem(shelf)}catch{return null}})(),[tr`Rider 1`,tr`Rider 2`])
+const keep=()=>{try{localStorage.setItem(shelf,JSON.stringify(chosen()))}catch{}}
+const horse=(i:number)=>lookOf(i).horse.name
+const tall=(cm:number)=>tr`${(cm/100).toFixed(2)} m`
+// Each line one rider: his name, his horse, and how much help he gets. A stronger rider takes less.
+const line=(i:Who)=>{const q=chosen().sides[i];return `<div class="side"><span class="face">${headOf(q.horse)}</span><input id="two${i}" aria-label="${tr`Rider ${i+1}`}" maxlength="14" autocomplete="off" spellcheck="false" value="${q.name.replaceAll('"','&quot;')}">${btn('duel-horse'+i,horse(q.horse),'secondary')}${btn('duel-help'+i,names()[q.help],'secondary')}</div>`}
+const chips=()=>{const q=chosen();return primary('duel-ride',tr`Ride`)+btn('duel-place',stops[q.site].city,'secondary')+btn('duel-tall',tall(q.tall),'secondary')}
+const ground=(site:number)=>groundOf(String(site),0,gateOf(String(site)))
+export function duelPage(){
+ page('duel');const q=chosen()
+ ui.innerHTML=`<div class="cover stage panel duelpage">${ground(q.site)}<header><h1>${tr`Two riders`}</h1><p>${tr`In turns over one jump-off. The horse of the first rides beside the second.`}</p></header>
+ <div class="sides">${line(0)}${line(1)}</div>
+ <footer class="bar"><div class="actions">${chips()}</div><div class="legend"><span>${legend.more}</span><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Main menu`}</button></div></footer></div>`
+ ui.querySelectorAll<HTMLInputElement>('.sides input').forEach((e,i)=>e.addEventListener('input',()=>{const n=plainName(e.value);chosen().sides[i as Who].name=n||tr`Rider ${i+1}`;keep()}))
+ announce(tr`Two riders`)
+}
+// Another value behind the same button, without a new page.
+const turned=(act:string,text:string)=>{keep();const b=ui.querySelector<HTMLElement>(`[data-act="${act}"]`);if(b)b.textContent=text;announce(text)}
+const after_=<T,>(list:readonly T[],at:T)=>list[(list.indexOf(at)+1)%list.length]
+on('duel',()=>duelPage())
+on('duel-horse*',i=>{const q=chosen().sides[i as Who];q.horse=(q.horse+1)%3;turned('duel-horse'+i,horse(q.horse));const f=ui.querySelectorAll('.side .face')[i];if(f)f.innerHTML=headOf(q.horse)})
+on('duel-help*',i=>{const q=chosen().sides[i as Who];q.help=after_(sets,q.help);turned('duel-help'+i,names()[q.help])})
+on('duel-place',()=>{const q=chosen();q.site=(q.site+1)%stops.length;turned('duel-place',stops[q.site].city);const g=ui.querySelector('.duelpage>.ground');if(g){ui.querySelectorAll('.duelpage>.ground').forEach(e=>e!==g&&e.remove());g.outerHTML=ground(q.site)}})
+on('duel-tall',()=>{const q=chosen();q.tall=after_(heights,q.tall);turned('duel-tall',tall(q.tall))})
+// --- The rides ---
+function ride(first:boolean){
+ const d=app.duel!,q=d.setup.sides[saddle(d)]
+ Object.assign(app,{lessonAt:-1,round:undefined,grandPrix:undefined,rehearsal:false,course:d.course,horse:q.horse,rideStart:0,wide:false,planned:undefined,withGhost:false,briefFrom:'home',outcome:undefined})
+ lend(presetAids[q.help],dueling);begins(!first)
+ // The card says who has to go now and what there is to beat.
+ const card=document.getElementById('card');if(card)card.hidden=false
+}
+on('duel-ride',()=>{app.duel=begin(structuredClone(chosen()));ride(true)})
+on('duel-next',()=>{if(app.duel){next(app.duel);ride(false)}})
+// The one who has ridden comes as a guest of the one who rides: his horse, his time, the gap at each fence.
+bring((c:Course):Guest|undefined=>{
+ const d=app.duel;if(!d||c!==d.course||d.turn===0)return
+ const who:Who=saddle(d)?0:1,r=d.done[who],q=d.setup.sides[who];if(!r||r.result.status!==1)return
+ const same=q.horse===app.horse,mine=lookOf(app.horse),his=lookOf(q.horse)
+ return {course:c,time:r.result.time,faults:r.result.score,short:rider(q.name),ride:r,who:{place:1,name:q.name,team:his.rider.team,horse:his.horse.name,...(same?{}:{pair:q.horse})},taken:same?[mine.horse.coat,mine.rider.jacket,mine.horse.pad]:[]}
+})
+const his=()=>{const d=app.duel!,l=lookOf(d.setup.sides[saddle(d)?0:1].horse);return other(d,l.rider.team,l.horse.name)}
+// The field of this class: the other one, once he has been round.
+export const against=():Line[]=>{const l=app.duel&&his();return l?[l]:[]}
+export function ridden(r:Ride){put(app.duel!,r)}
+// What the page after the ride says in place of a class.
+export type Two={big?:string,sum:string,gain:string,at?:Standing,note:string,row:[Offer,...Offer[]]}
+export function twoWords():Two{
+ const d=app.duel!,[a,b]=d.setup.sides.map(q=>q.name),me=saddle(d),won=winner(d),score=tr`${a} ${d.wins[0]}, ${b} ${d.wins[1]}`
+ if(won===undefined)return {sum:'',gain:'',note:d.round>1?score:'',row:[{act:'duel-next',text:tr`${d.setup.sides[me?0:1].name} rides`}]}
+ const [x,y]=won===1?[d.done[1]!,d.done[0]!]:[d.done[0]!,d.done[1]!],r=x.result,s=y.result
+ const by=won<0?'':s.status!==1?tr`the only one home`:s.score!==r.score?tr`by ${+(s.score-r.score).toFixed(2)} faults`:tr`by ${(s.time-r.time).toFixed(2)} s`
+ const best=won<0?'':d.setup.sides[won as Who].name,l=his()!,look=lookOf(app.horse),own:Line={name:d.setup.sides[me].name,team:look.rider.team,horse:look.horse.name,faults:app.lastResult.result.score,time:app.lastResult.result.time,you:true,...(app.lastResult.result.status===1?{}:{out:true})}
+ const rows=ranked([l,own]).map((q,i):Row=>({place:q.out?0:won<0?1:i+1,team:q.team,name:q.name,horse:q.horse,faults:q.out?undefined:q.faults,time:q.out?undefined:q.time,off:false,you:q.you,...(q.out&&!q.you?{status:d.done[me?0:1]!.result.status}:{})}))
+ return {big:best||tr`Level`,sum:by,gain:score,at:{waiting:false,open:false,rows},note:best&&tr`${best} goes first in the next round.`,row:[{act:'duel-next',text:tr`Next round`},{act:'duel',text:tr`Change riders`}]}
+}
+onScreen('duel',{open:duelPage,frame:(t,dt)=>screenOf('home')?.frame?.(t,dt)})

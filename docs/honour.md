@@ -19,17 +19,23 @@ After a class in which you won a rosette, the horses come back in. The order aft
 | `honoured` | 5.6 | The hymn: a long lens goes from the ribbon up to the winner's face |
 | `hall` | 6.0 | Back and up over the three, until the whole place stands round them |
 | `post` | 4.6 | The first picture of the lap, from a tripod inside the ring |
+| `off` | 5.4 | The way round begins: a lens beside the track lets the first go by and keeps the others |
+| `lead` | 3.4 | You from the front, low, with whoever rides behind you |
 | `ride` | up to 44 | The lap, and the reins are yours |
 
-These are the times without voices. With them the announcer leads (`calls.ts`): he calls from the third to the first, a name comes on the screen when he says it, and the change to the next shot follows him. The time before the hymn stays 13 seconds, because the music goes over then. If you are fourth to sixth, he calls you first, in a picture of your own, and then the winner. You stand at the end of the line and ride the lap behind the three.
+These are the times without voices. With them the announcer leads (`calls.ts`): he calls from the third to the first, a name comes on the screen when he says it, and the change to the next shot follows him. The time before the lap is 13 seconds where the lap has no music of its own, because the piece goes over then. Before a hymn or a lap that you ride, your own picture gets 5.2 seconds (`slowly`), so that the rosette and the hand of the president have their time, and the last shot waits until the stand has cheered for the winner. If you are fourth to sixth, he calls you first, in a picture of your own, and then the winner. You stand at the end of the line and ride the lap behind the three.
 
 The hymn comes only where `Honour.grand` says so (`when.ts`). Its two shots are as long as the music: everybody comes in at 5.6 seconds, and that is the cut, and the last chord stands at 11.6. `web/music/feature.ts` puts the hymn and the music of the lap into `pieces` of `stage.ts`.
 
-There is no black card before it. While the pair canters out (`web/show/away.ts`), the first of the other two horses is made and stays unseen. Then the two bars of `web/show/replay/wipe.ts` close over the running picture, the white one says which class it is, the rest is made behind them, and they open on the first shot. With reduced motion there are no bars: the last picture stands until the next one is ready.
+There is no black card before it. While the pair canters out (`web/show/away.ts`), the first of the other two horses is made and stays unseen. Then the two bars of `web/show/replay/wipe.ts` close over the running picture, the white one says in which town the prize-giving is and which class it was, the rest is made behind them, and they open on the first shot. With reduced motion there are no bars: the last picture stands until the next one is ready.
 
 The words stand at the lower left on black boards, as on television, your own row on a white one with a red edge. The horses have the rest of the picture.
 
 The table is `cuts.ts`. A slow machine gets the two pictures that stand still, nine seconds. With reduced motion it is one picture of you, seven seconds.
+
+## Who hands it over
+
+A lady of the committee, the president of the show and a young steward with the tray have walked up to your horse when your picture begins: `web/people/givers.ts`, called from `stage.ts`. She pins on the rosette after 1.1 seconds, and the rider leans down to the hand after 2.3. The lens stands on her side. They have left the ring when the canter begins, and they come only on a machine with a graphics card. They are fetched on the page before the ride (`entrance.ts`). Where they are still under way behind the title, they come in with your own picture (`hosts`).
 
 ## The lap
 
@@ -37,11 +43,19 @@ You ride it with the keys, the pad or the finger, as in the round, and the horse
 
 The lens rides over your shoulder on the inside, so that the stand is on the other side of you, and in a bend it looks where you are going. `C` changes to the cameras of the round and back.
 
-`round.ts` looks for the way. It goes along the boards with 2.9 metres between, takes the corners on 17 or 13 metres, and goes round whatever stands there: a search over every two metres of the way and every hand's breadth across. How large the ring is comes from the map of the free ground. A way counts only when three horses fit through: 1.35 metres on both sides, more in a bend and for ten metres behind it, because a horse goes wide there. All courses of Paris have one, and about half of the others. Everywhere else the lap is the long side in front of the stand. The search takes a tenth of a second and is done while the ring is loaded (`lookAhead` in `web/show/way-out.ts`).
+`round.ts` looks for the way. It goes along the boards with 2.9 metres between, takes the corners on 17 or 13 metres, and goes round whatever stands there: a search over every two metres of the way and every hand's breadth across. How large the ring is comes from the map of the free ground. A way counts only when three horses fit through: 1.35 metres on both sides, more in a bend and for ten metres behind it, because a horse goes wide there. About half of all courses have one. On most of the others the crew opens one, see below, and on the rest the lap is the long side in front of the stand. The search takes a tenth of a second and is done while the ring is loaded (`lookAhead` in `web/show/way-out.ts`).
+
+The horse answers a rein after four tenths of a second. `Reins` looks from the place and the direction he will have by then, or he swings out of every bend.
+
+## The crew
+
+Where the fences leave no way round, the crew opens one, as at a real show. `crew.ts` takes the way beside the boards and lifts away whatever stands on it: at most six fences, with their flowers, or none at all if that isn't enough. The ground before and behind the three horses is cleared as well, so that nothing stands in front of a lens. With the crew 112 of the 118 courses that were counted have a lap, and all of Paris.
+
+`carry.ts` takes the things out of the picture behind the title, and puts them back when the ceremony is over, for the replay and the next ride. The sand is raked where a fence has stood. The course itself is not touched: the ceremony has one of its own (`without` in `web/show/ground.ts`), with its own map of the free ground.
 
 ## The ground
 
-`place.ts` is plain geometry. The lane was tried on all 352 courses, and the test takes every ninth. The fences stay where they are. The line stands in front of what the place is known for (`web/show/opening/sights.ts`), and otherwise at the place with the most room before the fullest stand. The lane of the long side follows the boards and bends in where a fence or a box of flowers stands in the way. It has 1.4 m of free ground on 347 courses and more than 1 m on four others. On the last one, a challenge at Spruce Meadows, there is no way for three horses, and the ceremony ends with the salute. Where the flowers stand is worked out by the rule of `web/borders.ts`, so whoever changes that rule changes `beds` in `place.ts` too. The tripod stands where no fence hides a horse and few are in front of it.
+`place.ts` is plain geometry. The lane was tried on all 352 courses, and the test takes every ninth. The line stands in front of what the place is known for (`web/show/opening/sights.ts`), and otherwise at the place with the most room before the fullest stand. The lane of the long side follows the boards and bends in where a fence or a box of flowers stands in the way. It has 1.4 m of free ground on 347 courses and more than 1 m on four others. On the last one, a challenge at Spruce Meadows, there is no way for three horses, and the ceremony ends with the salute. Where the flowers stand is worked out by the rule of `web/borders.ts`, so whoever changes that rule changes `beds` in `place.ts` too. The tripod stands where no fence hides a horse and few are in front of it.
 
 ## The horses
 

@@ -56,7 +56,7 @@ static double whole(const vector<Line>&l){
  static Way w;for(size_t i=0;i<l.size();i++)if(!extend(w,l,i))return 1e9;finish(w,l);
  double c=railAt(w,0);for(int i=0;i<w.m;i++)c+=stands(w,i)+pass(w,w.g[i],0,w.n)-220;for(size_t i=0;i<l.size();i++)c+=join(w,l,i);
  c+=5*over(fabs(w.right-w.left)-2*pi)+3*over(w.right+w.left-rows.size()*2.3)+.8*over(fabs(w.metres-target)-6);
- double x=w.p[w.n-1].x,y=w.p[w.n-1].y,u=cos(l.back().a),v=sin(l.back().a);c+=30*(over(fabs(x+9*u)-half_+2)+over(y+9*v-north+2)+over(-57-y-9*v));
+ double x=w.p[w.n-1].x,y=w.p[w.n-1].y,u=cos(l.back().a),v=sin(l.back().a);c+=30*(over(fabs(x+14*u)-half_+2)+over(y+14*v-north+2)+over(-57-y-14*v));
  int cells[6]={};for(int i=0;i<w.m;i++)cells[(w.g[i].x>0?3:0)+min(2,max(0,(int)floor((w.g[i].y+54)/(north+54)*3)))]++;for(int n:cells)c+=7*over(1.5-n)+2*over(n-5.);return c;}
 static void hands(vector<Line>&l,int i){if(!i||rows[i].bend)return;const Row&o=rows[i-1],&q=rows[i];const Line&b=l[i-1];Line&t=l[i];double out=o.along[o.n-1]+o.deep[o.n-1]+7,into=q.part?13.5:11,least=1e9;int bh=t.h,bk=t.k;
  for(int s:{1,-1})for(int e:{1,-1}){double f,r,a,z;if(between(b.x+cos(b.a)*out,b.y+sin(b.a)*out,b.a,t.x-cos(t.a)*into,t.y-sin(t.a)*into,t.a,t.r,s,e,f,r,a,z)&&(f+z)*t.r+r<least){least=(f+z)*t.r+r;bh=s;bk=e;}}t.h=bh;t.k=bk;}

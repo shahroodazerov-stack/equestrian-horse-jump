@@ -11,13 +11,14 @@
 // Not in the table: pictures that the game also reads with a canvas (the maps
 // of the estates, horizons, skies) and grey ones that take one byte already.
 export const sets={
- 'horse/relief|pigment|form':{up:1},
+ 'horse/relief|pigment|form|work':{up:1},
  'rider/elena|marcus|marta|halvard|luana|valentin':{up:1},
  'crowd/figures':{srgb:1,layers:105,how:'small'},
  'crowd/figures-far':{srgb:1,layers:105,how:'small'},
  'crowd/figures-slope|heads-slope':{layers:105,loss:1},
  'crowd/heads':{srgb:1,layers:105,loss:1},
  'crowd/standing|rail|upright':{srgb:1,up:1,loss:2},
+ 'stable/hand-own.*':{up:1,how:'small'},
  'crowd/.*-relief':{up:1,loss:1},
  'crowd/seated|horses':{srgb:1,up:1,how:'small'},
  'crowd/horses-n':{up:1,how:'small'},
@@ -38,6 +39,8 @@ export const sets={
  'footing/.*-n':{up:1,repeat:1},
  'trees/.*-light':{up:1,how:'small'},
  'trees/.*':{srgb:1,up:1,how:'small'},
+ 'props/sheet':{srgb:1,layers:8,how:'small'},
+ 'props/sheet-n':{layers:8,loss:1},
  'land/glacier':{srgb:1,how:'small'}
 }
 // Whether the game needs the WebP of a compressed picture as well.
