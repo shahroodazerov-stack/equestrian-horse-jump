@@ -293,12 +293,12 @@ export class ArenaAudio{
   this.send!.gain.setTargetAtTime(1,this.a!.currentTime,.04)
  }
  flush(tick:number,c:Course){
-  const a=this.a,list=this.impacts.hits,crowd=this.impacts.answers.list
-  if(!a||a.state!=='running'){list.length=crowd.length=0;return}
+  // Taken out first: should a sound card refuse one of them, the next frame does not try it again.
+  const a=this.a,list=this.impacts.hits.splice(0),crowd=this.impacts.answers.list.splice(0)
+  if(!a||a.state!=='running')return
   this.enter(c)
   if(list.length)this.schedule(list,()=>this.clock.times(list,tick,a.currentTime))
   if(crowd.length&&!atHome(c))this.respond(crowd,()=>crowd.map(x=>a.currentTime+Math.max(.003,.024+(x.tick-tick)/120)))
-  list.length=crowd.length=0
  }
  note(freq:number,gain:number,dur:number,delay=0,noise=false,pan=0,music=false,bus:Bus='cue'){
   const a=this.a;if(!a||a.state!=='running')return
@@ -417,7 +417,9 @@ export class ArenaAudio{
  // it plays for 6 to 9 seconds with the simulation at rest, through any change of
  // page that does not call clear(). The finish itself has already started what it
  // can know, so a call within four seconds only adds the lead and the home rider.
- farewell(o:Farewell){this.applaud(o,this.parting?.seed??mix(Math.round((this.a?.currentTime??0)*120)))}
+ // Later than that it is another moment, and no two of them are cheered alike: at the prize-giving
+ // the third, the second and the winner each have their own.
+ farewell(o:Farewell){const p=this.parting,now=this.a?.currentTime??0;this.applaud(o,p&&now-p.at<4?p.seed:mix(Math.round(now*120)))}
  // Somebody rides in: a few hands, and all of them for one of their own.
  greet(c:Course,home:boolean,seed:number){
   const a=this.a;if(!a||!awake(a)||placeOf(c).alone||!this.packs.count('clap'))return
