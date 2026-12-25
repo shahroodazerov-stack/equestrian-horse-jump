@@ -2,6 +2,7 @@
 // prize-giving and the change to the decisive fence. During a round there is none.
 import {onRide} from '../app/ride/listen'
 import {app,canvas} from '../app/state'
+import {showing} from '../show/again'
 import {setAnthem,trial} from '../show/honour/stage'
 import {placeOf} from '../sound/place'
 import {onLoad} from '../view/load'
@@ -16,7 +17,8 @@ let watching=false,started=false
 function watch(){
  const songs=app.audio.songs,on=app.screen==='riding'&&app.opening&&(!app.openUntil||performance.now()<app.openUntil)
  if(!on||!songs){watching=false;if(started)songs?.end(.45);started=false;return}
- if(!started&&app.openUntil){
+ // In the lane behind the gate it is still. The horns come with the light of the hall.
+ if(!started&&app.openUntil&&app.audio.opened>.35){
   started=true;const name=wanted(),until=app.openUntil
   void songs.play(name,[opening((until-performance.now())/1000,name)],Infinity,()=>app.opening&&app.screen==='riding'&&performance.now()<until-2500)
  }
@@ -42,7 +44,7 @@ const ceremony=(seconds:number)=>{
 // Two bars cross the picture (web/show/replay/wipe.ts), and three notes of the harp go
 // with them. The third falls where the bars meet.
 const crossing=(list:MutationRecord[])=>{
- if(app.screen==='replay'&&list.some(m=>[...m.addedNodes].some(n=>(n as HTMLElement).id==='wipe')))void app.audio.songs?.play('sting',[{at:0,from:0,long:1.5}],0)
+ if((app.screen==='replay'||app.screen==='away'&&!showing())&&list.some(m=>[...m.addedNodes].some(n=>(n as HTMLElement).id==='wipe')))void app.audio.songs?.play('sting',[{at:0,from:0,long:1.5}],0)
 }
 // While the files load only the lists of the game may be filled, see docs/threads.md.
 onLoad(async()=>{setAnthem(ceremony);new MutationObserver(crossing).observe(canvas.parentElement!,{childList:true})})

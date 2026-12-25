@@ -14,6 +14,8 @@ A canter is three beats and a silence, and so is the theme: three steps and a br
 
 The menu has 40 bars: four to begin, the theme in the clarinet, in the horn, the second thought in the cellos over plucked strings, the theme in the violins with richer harmony, and four bars back. The way in leaves its last chord open, and the bell is the answer. In the lap of honour the plucked and struck strings play the three beats and the silence of a canter.
 
+A great class begins in the lane behind the gate, and there it is still: hooves, the hum of the hall and the trainer's voice. The horns come as the hall opens round you. The sting also goes with the bars before the deciding fence is shown again after the finish.
+
 **There is no music during a round or in the warm-up ring.** The computed score of the dressage freestyle is part of the test and stays.
 
 ## In the game
