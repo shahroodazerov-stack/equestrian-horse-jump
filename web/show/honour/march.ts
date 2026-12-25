@@ -14,7 +14,9 @@ export function bare(c:Course):Course{
  return {...c,g:[far(0),far(1)],entry:undefined}
 }
 // Metres between two of them, nose to nose.
-export const gap=6.4,loose=7.8 // and round the whole ring, where one of them is ridden
+export const gap=6.4
+// And round the whole ring, where one of them is ridden: behind him there is a lens as well.
+export const loose=(yours:boolean)=>yours?10.5:7.8
 export class Marcher{
  readonly run:Run
  readonly pose=new PoseBuffer()
@@ -48,10 +50,10 @@ export class Marcher{
  // One tick. `ahead` is where the one in front is, `flow` the pace of the first. On the way
  // round the ring there are `reins`: the turn, the most pace for the place where he is, and
  // the pace a rider asks for. He may close up or hang back, but nobody goes past the winner.
- tick(ahead:number|undefined,heard:(e:RideEvent)=>void,flow=0,reins?:{turn:number,most:number,pace?:number}){
+ tick(ahead:number|undefined,heard:(e:RideEvent)=>void,flow=0,reins?:{turn:number,most:number,pace?:number,gap:number}){
   // How fast the one in front goes, over the last half second.
   if(ahead!==undefined){this.lead+=((ahead-(this.front??ahead))*120-this.lead)*.016;this.front=ahead}
-  const lag=ahead===undefined?0:ahead-this.at-(reins?loose:gap),calm=reins&&ahead!==undefined?.6*Math.max(0,this.run.s[4]-this.lead):0,own=flow+.45*lag-calm,close=ahead===undefined?1:.7*(lag+2)-calm,pace=reins?Math.min(reins.pace??own,reins.most,close):own
+  const lag=ahead===undefined?0:ahead-this.at-(reins?.gap??gap),calm=reins&&ahead!==undefined?.6*Math.max(0,this.run.s[4]-this.lead):0,own=flow+.45*lag-calm,close=ahead===undefined?1:.7*(lag+2)-calm,pace=reins?Math.min(reins.pace??own,reins.most,close):own
   this.step(Math.max(-1,Math.min(1,pace)),heard,undefined,reins?.turn??0,!!reins&&ahead!==undefined&&ahead-this.at<4.9)
   this.at=station(this.lane.way,this.run.s[1],this.run.s[2],this.at)
  }

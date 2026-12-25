@@ -1,6 +1,6 @@
 # The prize-giving
 
-After a class in which you won a rosette, the horses come back in. The order after a ride is: finish, the horse going away, the prize-giving, the page of the result. It takes 26.6 seconds in six shots, 21.8 in five behind the first three, any key, click or button goes on, and it comes once for each ride. Everything lies in `web/show/honour`.
+After a class in which you won a rosette, the horses come back in. The order after a ride is: finish, the horse going away, the prize-giving, the page of the result. It comes once for each ride, and any key, click or button goes on. After a Grand Prix or a nations' cup it is 13 seconds of names, 11.6 of the hymn, and then a lap round the ring that the player rides, up to 44 seconds. Other classes have the names and the lap. Everything lies in `web/show/honour`.
 
 ## When
 
@@ -12,28 +12,40 @@ After a class in which you won a rosette, the horses come back in. The order aft
 
 | Shot | Seconds | What it shows |
 | --- | --- | --- |
-| `line` | 4.4 | All of them in front of the fullest stand, with their names |
+| `line` | 4.4 | All of them in front of what the place is known for, or of the fullest stand, with their names |
 | `you` | 4.0 | Head, rosette and rider, whichever place you took |
-| `salute` | 4.6 | The first salutes with the right hand, and who won by how much |
-| `post` | 4.8 | The lap from a tripod inside the ring, and what it is worth |
-| `lead` | 4.2 | Low in front of you at the canter |
-| `shoulder` | 4.6 | Over your shoulder towards the stand |
+| `winner` | 2.4 | The same picture of the winner, when that is somebody else and the names leave time for it |
+| `salute` | 4.6 | The first salutes with the right hand |
+| `honoured` | 5.6 | The hymn: a long lens goes from the ribbon up to the winner's face |
+| `hall` | 6.0 | Back and up over the three, until the whole place stands round them |
+| `post` | 4.6 | The first picture of the lap, from a tripod inside the ring |
+| `ride` | up to 44 | The lap, and the reins are yours |
 
-These are the times without voices. With them the announcer leads (`calls.ts`): he calls from the third to the first, a name comes on the screen when he says it, and the change to the next shot follows him. The time before the lap stays 13 seconds, because the music goes over to the lap then. If you are fourth to sixth, he calls you first, in a picture of your own, and then the winner. You stand at the end of the line and ride the lap behind the three, without the tripod.
+These are the times without voices. With them the announcer leads (`calls.ts`): he calls from the third to the first, a name comes on the screen when he says it, and the change to the next shot follows him. The time before the hymn stays 13 seconds, because the music goes over then. If you are fourth to sixth, he calls you first, in a picture of your own, and then the winner. You stand at the end of the line and ride the lap behind the three.
+
+The hymn comes only where `Honour.grand` says so (`when.ts`). Its two shots are as long as the music: everybody comes in at 5.6 seconds, and that is the cut, and the last chord stands at 11.6. `web/music/feature.ts` puts the hymn and the music of the lap into `pieces` of `stage.ts`.
 
 There is no black card before it. While the pair canters out (`web/show/away.ts`), the first of the other two horses is made and stays unseen. Then the two bars of `web/show/replay/wipe.ts` close over the running picture, the white one says which class it is, the rest is made behind them, and they open on the first shot. With reduced motion there are no bars: the last picture stands until the next one is ready.
 
-The words stand on the picture itself, at the left, and the horses have the rest. `tone()` in `stage.ts` looks once for each shot at what lies under them and makes the letters white or black. Only your own row lies on a white board.
+The words stand at the lower left on black boards, as on television, your own row on a white one with a red edge. The horses have the rest of the picture.
 
 The table is `cuts.ts`. A slow machine gets the two pictures that stand still, nine seconds. With reduced motion it is one picture of you, seven seconds.
 
+## The lap
+
+You ride it with the keys, the pad or the finger, as in the round, and the horse does the rest. He knows the way and keeps the canter, so whoever does nothing is carried round. `Reins` in `lap.ts` moves the way sideways, up to 2.8 metres, as far as you ask and as far as there is room, and brings him back before a hedge or a fence. The pace is yours too, between the one in front and the bend ahead. Nobody passes the winner. Space, or a tap on the picture, greets the stand, and the stand answers, once every four seconds. Enter goes on to the result.
+
+The lens rides over your shoulder on the inside, so that the stand is on the other side of you, and in a bend it looks where you are going. `C` changes to the cameras of the round and back.
+
+`round.ts` looks for the way. It goes along the boards with 2.9 metres between, takes the corners on 17 or 13 metres, and goes round whatever stands there: a search over every two metres of the way and every hand's breadth across. How large the ring is comes from the map of the free ground. A way counts only when three horses fit through: 1.35 metres on both sides, more in a bend and for ten metres behind it, because a horse goes wide there. All courses of Paris have one, and about half of the others. Everywhere else the lap is the long side in front of the stand. The search takes a tenth of a second and is done while the ring is loaded (`lookAhead` in `web/show/way-out.ts`).
+
 ## The ground
 
-`place.ts` is plain geometry. The lane was tried on all 352 courses, and the test takes every ninth. The fences stay where they are. The line stands at the place with the most room before the fullest stand. The lane of the lap follows the boards and bends in where a fence or a box of flowers stands in the way. It has 1.4 m of free ground on 347 courses and more than 1 m on four others. On the last one, a challenge at Spruce Meadows, there is no way for three horses, and the ceremony ends with the salute. Where the flowers stand is worked out by the rule of `web/borders.ts`, so whoever changes that rule changes `beds` in `place.ts` too. The tripod stands where no fence hides a horse and few are in front of it.
+`place.ts` is plain geometry. The lane was tried on all 352 courses, and the test takes every ninth. The fences stay where they are. The line stands in front of what the place is known for (`web/show/opening/sights.ts`), and otherwise at the place with the most room before the fullest stand. The lane of the long side follows the boards and bends in where a fence or a box of flowers stands in the way. It has 1.4 m of free ground on 347 courses and more than 1 m on four others. On the last one, a challenge at Spruce Meadows, there is no way for three horses, and the ceremony ends with the salute. Where the flowers stand is worked out by the rule of `web/borders.ts`, so whoever changes that rule changes `beds` in `place.ts` too. The tripod stands where no fence hides a horse and few are in front of it.
 
 ## The horses
 
-Each of them is a ride of its own in the simulation, over a course without fences (`march.ts`), so the legs are true. The scored ride is not touched. The others are built like your own pair, with a coat, a kit and a body that follow from the name (`company.ts`). Their hairs and stitches are hidden, and the rest is drawn with fewer triangles over the same vertices. The coats come from different families.
+Each of them is a ride of its own in the simulation, over a course without fences (`march.ts`), so the legs are true. On the way round they keep 7.8 metres from nose to nose, and 10.5 behind you, because your lens is there. The scored ride is not touched. The others are built like your own pair, with a coat, a kit and a body that follow from the name (`company.ts`). Their hairs and stitches are hidden, and the rest is drawn with fewer triangles over the same vertices. The coats come from different families.
 
 They cost about 30 draws and 39,000 triangles each while the ceremony runs, and nothing before and after it. They are made while you canter out and behind the bars, and dropped when the page opens.
 
@@ -45,7 +57,7 @@ The rug (`rug.ts`) is cut from the outline of the horse that wears it, 24 mm awa
 
 ## Sound
 
-The ring announcer speaks through the horns around the ring (`web/show/ring`, `docs/voices.md`), and the two at the microphone are quiet. `app.audio.farewell` gives the applause after each name and at the start of the lap. `setAnthem(play)` in `stage.ts` is the one place for music: `play` gets the seconds and gives back how to end it early.
+The ring announcer speaks through the horns around the ring (`web/show/ring`, `docs/voices.md`), and the two at the microphone are quiet. `app.audio.farewell` gives the applause after each name. `setAnthem(play)` in `stage.ts` is the music under the names: `play` gets the seconds and gives back how to end it early. Then come the hymn and the music of the lap, whose last bar begins 1.9 seconds before the end. `app.audio.greet` is the answer of the stand.
 
 ## To look at it
 

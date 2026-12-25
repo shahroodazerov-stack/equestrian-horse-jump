@@ -8,6 +8,7 @@ import type {Run} from '../run'
 import {empty,type RideEvent} from '../sim'
 import {longLens,type Long} from './finish/rider'
 import {free,open} from './ground'
+import {about} from './honour/round'
 import {beside} from './opening/sights'
 import {home,ways,type Way} from './plan'
 import {sight} from './replay/shots'
@@ -21,6 +22,8 @@ let ready:{c:Course,at:readonly [number,number,number],out:Out}|undefined
 export function lookAhead(c:Course){
  const f=c.g.at(-1);if(!f||f.k||ready?.c===c)return
  const at=[f.p[0],f.p[1],Math.atan2(f.d[0],f.d[1])] as const;ready={c,at,out:look(c,...at)}
+ // And the way round for the lap of honour, wherever there is a prize to win.
+ if(c.entry||c.circuit)for(const side of [1,-1] as const)about(c,side)
 }
 // Of the good ways the first one that a camera on the ground can see.
 export function wayOut(c:Course,u:number,v:number,yaw:number):Out{

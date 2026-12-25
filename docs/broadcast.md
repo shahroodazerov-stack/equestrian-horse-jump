@@ -19,6 +19,19 @@ In the jump-off he has greeted them already. There the lens beside the gate take
 
 One press goes from the lane into the ring, a second one into the saddle. Any aid goes into the saddle at once.
 
+## After the finish
+
+| Shot | Seconds | File |
+|---|---|---|
+| The camera he rode with goes along through the line | 0.85 | `web/show/away.ts` |
+| His face, through a long lens from far down the ring | 2.45 | `web/show/finish/rider.ts` |
+| The two of them go by, from the side | 2.5 | `web/show/way-out.ts` |
+| The fence that decided the round, once more | | `web/show/again.ts` |
+
+The side view takes the place where what the ring is known for stands behind the horse, in Paris the golden staircase. The result comes on the screen after 5.8 seconds, when the pictures have been seen (`comes` in `web/interface/finish.ts`).
+
+A long lens that follows a horse makes the background run. `web/show/pan.ts` measures how fast the lens turns and gives the picture its streaks, here, at the greeting and at the prize-giving.
+
 ## The place in front of the jury
 
 `web/show/opening/mark.ts` looks for it on every course: free ground for eleven metres of trot, a lens that sees all of it, few fences in the picture, and behind the rider what the place is known for, as tall as the picture allows. `tests/show/opening.test.ts` tries it at every show ground.

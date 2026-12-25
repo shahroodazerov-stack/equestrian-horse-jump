@@ -4,6 +4,8 @@
 // into anything: near a fence or the boards the horse takes his own way again.
 import type {Course} from '../../../content/courses'
 import {free} from '../ground'
+import type {At} from '../replay/stock'
+import {carriage} from '../../view/tv'
 import {along,type Lane} from './place'
 const {sin,cos,abs,min,max}=Math
 // How far he may ride beside the way, how fast he gets there with the whole rein, how much
@@ -36,13 +38,28 @@ export class Reins{
  }
  // The most pace for this tick. Before a bend he takes himself back, whatever the hands ask for.
  most(at:number){
-  const from=along(this.lane.way,at+1).yaw,turn=max(...[5,8,11].map(d=>abs(sin(along(this.lane.way,at+d).yaw-from))))
-  return .5-1.9*turn
+  const from=along(this.lane.way,at+1).yaw,turn=max(...[6,10,14].map(d=>abs(sin(along(this.lane.way,at+d).yaw-from))))
+  return .5-2.1*turn
  }
 }
 // Seconds he greets the stand, and how long the next time has to wait.
 export const greets=2.4,rests=4
 // The hand goes down and comes back, as in the salute, from 0 to 1.
 export const hand=(t:number)=>{const u=max(0,min(1,t*2.4)),v=max(0,min(1,(greets-t)*1.9));return u*u*(3-2*u)*v*v*(3-2*v)}
-// How long the ride may take, for a way of so many metres.
-export const rides=(metres:number)=>max(12,min(44,metres/5.7))
+// How many seconds the ride takes on so many metres.
+export const rides=(metres:number)=>min(44,metres/5.7)
+// --- The lens of the lap --------------------------------------------------------------
+// Over the shoulder of the player, a little inside, so that the stand rises on the other
+// side of him and he sees where he rides. It goes round after him with some weight, and
+// not up and down with every stride. In a bend it looks where he is going. Metres behind,
+// inside and up, and the place it looks at.
+const lens={back:2.75,inside:1.05,high:2.5,ahead:11,out:4.6,up:2.35,wide:52}
+export function shoulder(){
+ const x=carriage(),y=carriage(),turn=carriage();let yaw=0
+ return (s:Float32Array,dt:number,cut:boolean,slim:boolean):{at:At,to:At,fov:number,open:number}=>{
+  // Always the short way round, however often he has been round the ring.
+  yaw=cut?s[3]:yaw+Math.atan2(sin(s[3]-yaw),cos(s[3]-yaw))
+  const a=turn.to(yaw,dt,3.4,cut,false),u=x.to(s[1],dt,9,cut),v=y.to(s[2],dt,9,cut),p=(ahead:number,out:number,up:number):At=>[u+sin(a)*ahead+cos(a)*out,up,-(v+cos(a)*ahead-sin(a)*out)]
+  return {at:p(-lens.back,-lens.inside,lens.high),to:p(lens.ahead,lens.out+max(-6,min(2,16*(yaw-a))),lens.up),fov:slim?64:lens.wide,open:.004}
+ }
+}
