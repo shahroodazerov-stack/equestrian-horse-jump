@@ -2,12 +2,17 @@
 // lessons, on nothing but the words on the screen. And the rides that went back
 // a few seconds are ordinary recordings, which play with the same result.
 import assert from 'node:assert/strict'
+import {fork} from 'node:child_process'
+import {fileURLToPath} from 'node:url'
 import {formerly,lessons,walkBefore} from '../../content/lessons'
 import {following,learned} from '../../web/interface/lesson-book'
 import {goals,lines} from '../../web/interface/lesson-words'
 import {Run} from '../../web/run'
 import {empty,hash} from '../../web/sim'
 import {school,wasm} from './school'
+// The thirty know nothing of each other, so three processes ride ten of them each.
+const third=process.argv[2]===undefined?-1:+process.argv[2]
+if(third>=0){process.send!(Array.from({length:10},(_,i)=>school(third+3*i+1)),()=>process.exit(0));await new Promise(()=>{})}
 assert.equal(lessons.length,9);assert.equal(lines.length,9);assert.equal(goals.length,9)
 assert.equal(new Set([...lessons,...formerly,walkBefore].map(c=>c.id)).size,14,'No lesson takes the name of an old one')
 assert.deepEqual(formerly.map(c=>c.id+' '+hash(c)),['intro 6309419','lesson2 13390747','lesson3 6368315','school 9103089'],'The courses of old recordings stay as they are')
@@ -18,7 +23,10 @@ const best=(...ids:string[])=>Object.fromEntries(ids.map(i=>[i+'-1-0',21]))
 assert.equal(following({}),0);assert.equal(following(best('intro','lesson2','lesson3','school')),-1);assert.equal(following(best('intro')),1)
 assert.equal(following(best('walkon','steer','spot')),5);assert.equal(following(best('walk')),1);assert.equal(following(best('walkon','rhythm','spot','strides','related','double','course')),1)
 assert.ok(!learned({'walk-1-0':40021},0))
-const all=Array.from({length:30},(_,i)=>school(i+1)),of=(k:string)=>all.map(d=>d.first[k]??Infinity).sort((a,b)=>a-b)
+const thirds=await Promise.all([0,1,2].map(k=>new Promise<ReturnType<typeof school>[]>((done,fail)=>{
+ const p=fork(fileURLToPath(import.meta.url),[String(k)],{serialization:'advanced'});p.on('message',m=>done(m as ReturnType<typeof school>[]));p.on('exit',code=>{if(code)fail(Error('One third of the beginners fell out'))})
+})))
+const all=Array.from({length:30},(_,i)=>thirds[i%3][i/3|0]),of=(k:string)=>all.map(d=>d.first[k]??Infinity).sort((a,b)=>a-b)
 assert.deepEqual(school(3).first,all[2].first,'The same beginner rides the same ride')
 const show=(t:number)=>Math.floor(Math.round(t)/60)+':'+String(Math.round(t)%60).padStart(2,'0')
 // Nine lessons. The turn takes two minutes of them.
