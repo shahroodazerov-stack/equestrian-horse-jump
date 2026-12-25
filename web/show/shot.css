@@ -3,9 +3,9 @@
 .hud.named>:not(#spoken,#card){visibility:hidden!important}
 #dark{position:fixed;inset:0;background:#000}
 /* Whoever leads the jump-off, under their face. */
-#leads{position:absolute;left:var(--pad,var(--edge));bottom:max(6vh,24px);display:flex;align-items:center;gap:.9em;background:var(--plate);color:#fff;padding:.7em 1.2em;font-stretch:78%;line-height:1}
+#leads{position:absolute;left:var(--pad,var(--edge));bottom:max(6vh,24px);display:flex;align-items:center;gap:.9em;background:var(--plate);color:#fff;padding:.7em 1.2em;font-stretch:92%;line-height:1}
 #leads .fl{width:2.4em;height:1.6em;margin:0;object-fit:cover}
 #leads:has(q){display:grid;grid-template-columns:auto auto auto;row-gap:.55em}
 #leads q{grid-column:1/-1;font-size:1.5em;font-weight:560;font-stretch:84%;line-height:1.2;quotes:none}
 #leads b{font-size:2.3em;font-weight:780}
-#leads span{font-size:2.3em;font-weight:820;font-stretch:90%;font-variant-numeric:tabular-nums;margin-left:.4em}
+#leads span{font-size:2.3em;font-weight:820;font-stretch:100%;font-variant-numeric:tabular-nums;margin-left:.4em}

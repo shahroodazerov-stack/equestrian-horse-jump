@@ -77,16 +77,31 @@ const bind=`
  attribute vec4 limb,pull,faceA,faceB;attribute float tilt;
  vec3 unfold(float n){vec2 o=vec2(floor((n+32768.)/256.),mod(n+32768.,256.))/127.5-1.;float y=1.-abs(o.x)-abs(o.y),t=max(0.,-y);return normalize(vec3(o.x-(o.x>=0.?t:-t),y,o.y-(o.y>=0.?t:-t)));}
  // Centroid: at an outline the middle of a pixel lies beyond the triangle, and its place on the picture on somebody else's sleeve.
- varying vec3 at_,rest_,slant_;varying vec4 turn_;centroid varying vec2 on_;varying vec4 around;flat varying int slot_;flat varying float layer_,what_,wear_;
+ varying vec3 at_,rest_,slant_;varying vec4 turn_;centroid varying vec2 on_;varying vec4 around;flat varying int slot_;flat varying float layer_,what_,wear_;varying vec3 bent_;
  vec3 posed(){
   slot_=int(getIndirectIndex(gl_DrawID));vec4 mood_=SLOT(55),set_=SLOT(54);layer_=set_.x;what_=limb.w;bool light=what_>7.5;on_=light?uv/8192.:uv/1024.;
   rest_=position/6000.;vec3 p=light?rest_:rest_+(faceA.xyz*mood_.y+faceB.xyz*mood_.z+vec3(faceA.w,faceB.w,0.)*mod(mood_.w,2.))/2000.;
   float thing=floor(pull.w*255.+.5);wear_=floor(thing/16.);thing-=16.*wear_;if(thing>.5){vec3 hand=SLOT(57).xyz;p=hand+(p-hand)*(thing<1.5?SLOT(56).x:thing<2.5?SLOT(56).y:SLOT(56).z);}
   // A nose and brows look through glasses that lie close.
   if(limb.w>4.5&&limb.w<5.5&&uv.y>944.&&uv.x>87.&&uv.x<229.)p.x+=.005;
+  // A sleeve. How far its arm is bent, how much this place looks into the bend, and how far above the elbow it lies. Cloth
+  // has nowhere to go in there: it swells beside the crease, and at the point of the elbow it is drawn tight.
+  bent_=vec3(0.);
+  if(!light&&what_<.5&&rest_.y>-.04&&abs(rest_.z)>.20){
+   int arm=rest_.z>0.?18:16;vec4 up=SLOT(arm),fore=SLOT(arm+4),r=vec4(up.w*fore.xyz-fore.w*up.xyz-cross(up.xyz,fore.xyz),dot(up,fore));vec4 cut=SLOT(65);
+   vec3 way=vec3(.36,-.66,.66*sign(rest_.z)),into=2.*cross(r.xyz,cross(r.xyz,way)+r.w*way),n=unfold(tilt);float far=length(into),v=dot(vec2(abs(rest_.z)-cut.y,rest_.y-cut.x),vec2(-.663,.748))+.245;
+   if(far>.05){float in_=dot(n,into)/far,k=smoothstep(.25,1.25,far);bent_=vec3(k,in_,v);p+=n*k*(.011*smoothstep(-.1,.8,in_)*(exp(-pow((v-.036)/.024,2.))+exp(-pow((v+.036)/.024,2.))-.6*exp(-pow(v/.014,2.)))+.005*smoothstep(-.3,-.9,in_)*exp(-pow(v/.035,2.)));}
+  }
   ivec3 b=ivec3(limb.xyz+.5)*2;
   vec4 q=SLOT(b.x)*pull.x+SLOT(b.y)*pull.y+SLOT(b.z)*pull.z,d=SLOT(b.x+1)*pull.x+SLOT(b.y+1)*pull.y+SLOT(b.z+1)*pull.z;float l=1./length(q);q*=l;d*=l;
+  // Turning about a common screw keeps the thickness of a limb, but blows up the joint: with the arms down everybody had the
+  // shoulders of a weightlifter, up beside the chin. The mean of the bones makes it too thin. Between the two lies a shoulder.
+  vec3 mean_=p;float soft_=light?0.:.8*smoothstep(.06,.12,abs(rest_.z))*smoothstep(.18,.27,rest_.y)*step(pull.x,.97);
+  if(soft_>0.){mean_=vec3(0.);for(int i=0;i<3;i++){vec4 a=SLOT(b[i]),e=SLOT(b[i]+1);mean_+=pull[i]*(p+2.*cross(a.xyz,cross(a.xyz,p)+a.w*p)+2.*(a.w*e.xyz-e.w*a.xyz+cross(a.xyz,e.xyz)));}}
   p+=2.*cross(q.xyz,cross(q.xyz,p)+q.w*p);p+=2.*(q.w*d.xyz-d.w*q.xyz+cross(q.xyz,d.xyz));
+  p=mix(p,mean_,soft_);
+  // And they are carried low, as by people who sit and look on: lowest at the shoulder, hands stay where they are.
+  {float z_=abs(rest_.z),k=smoothstep(.05,.16,z_)*(1.-smoothstep(.22,.45,z_))*max(smoothstep(.12,.30,rest_.y),smoothstep(.20,.24,z_));if(what_>4.5&&what_<7.5||rest_.y<-.04)k=0.;p.y-=.034*k;p.z-=.020*k*sign(rest_.z);}
   at_=p;turn_=q;slant_=light?faceA.xyz/127.+2.*cross(q.xyz,cross(q.xyz,faceA.xyz/127.)+q.w*faceA.xyz/127.):unfold(tilt);
   vec4 place=SLOT(52);float s=sin(place.w),c=cos(place.w),size=SLOT(53).w;p.xz*=SLOT(58).w;
   vec3 w=place.xyz+abs(size)*(vec3(s,0.,c)*p.x+vec3(0.,p.y,0.))+size*vec3(-c,0.,s)*p.z;
@@ -158,7 +173,7 @@ export function figures(sc:T.Scene,list:Guest[],live:{nearTo:{value:T.Vector4},n
   q.fragmentShader=`
  #define SLOT(i) texelFetch(stage,ivec2(i,slot_),0)
  uniform highp sampler2D stage;uniform mediump sampler2DArray tiles,slopes,smalls;uniform float grain;
- varying vec3 at_,rest_,slant_;varying vec4 turn_;centroid varying vec2 on_;flat varying int slot_;flat varying float layer_,what_,wear_;
+ varying vec3 at_,rest_,slant_;varying vec4 turn_;centroid varying vec2 on_;flat varying int slot_;flat varying float layer_,what_,wear_;varying vec3 bent_;
  vec3 lean_;float shut_,kind_,shine_,scalp_=0.;vec4 how;
  float grit(vec2 p){return fract(52.9829189*fract(dot(p+grain,vec2(.06711056,.00583715))));}
  // Locks of hair, falling from the crown. The baked picture is too coarse for them.
@@ -178,6 +193,13 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
    vec4 s_=texture(smalls,vec3(on_,layer_)),dye=SLOT(53);if(head_>0.)s_.rgb=mix(s_.rgb,textureGrad(heads,vec3(hu_,layer_),hx_,hy_).rgb,head_);if(kind_>4.5&&hall_>.5)discard;if(SLOT(60).w>.5)s_.rgb=crewShirt(s_.rgb,dye.rgb);float own_=smoothstep(.34,.70,s_.a),dark_=1.;if(rest_.y<-.80&&(kind_<.5||kind_>2.5))s_.rgb=shoes_(s_.rgb,SLOT(59).w);else if(kind_>.5&&kind_<1.5)s_.rgb=skin_(s_.rgb)*sunned;
    if(kind_<.5){if(own_<.5)s_.rgb=rest_.y<-.04||s_.a>.10&&rest_.y<.20?trousers_(s_.rgb,SLOT(59).w):from_.y>.03||from_.x>.08&&from_.y>-.03?cap_(s_.rgb,SLOT(59).w):s_.rgb;vec4 alt=SLOT(64),cut=SLOT(65);float px=length(fwidth(rest_));vec3 q=seam_(rest_,slant_,cut);if(alt.w>.5&&own_>.1)dye.rgb=mix(dye.rgb,alt.rgb,weave_(q,alt.w,cut.z,px));dark_=1.+cut.w*1.35*bunch_(q,rest_,px*.4)*min(0.,crease_(q,rest_,cut.z).z+.06);}
    diffuseColor.rgb=s_.rgb*mix(vec3(.88),dye.rgb,own_)*SLOT(54).y*dark_;
+   // Here too hair begins on the skin and the body of it further in. A wreath around a bald head was a grey box at the temple.
+   if(kind_>.5&&kind_<2.5&&from_.x>-.05){
+    float in_=textureGrad(headSlopes,vec3(hu_,layer_),vec2(.022,0.),vec2(0.,.022)).a,far_=length(fwidth(rest_));
+    if(kind_>1.5){if(from_.y<.10&&in_<.60+.30*(grit(gl_FragCoord.xy+vec2(71.,19.))-.5))discard;}
+    else{float bare_=max(smoothstep(.074,.082,abs(from_.z))*smoothstep(-.050,-.034,from_.x)*smoothstep(.034,.022,from_.x)*smoothstep(.042,.028,from_.y),smoothstep(.026,.038,from_.x)*smoothstep(.066,.054,abs(from_.z))*smoothstep(.054,.043,from_.y));
+     diffuseColor.rgb=mix(diffuseColor.rgb,ink_(SLOT(66).w)*SLOT(54).y*.85,smoothstep(.40,.70,in_)*head_*(1.-bare_));}
+   }
    lean_=normalize(slant_);if(kind_>1.5&&kind_<2.5){vec3 r_=normalize(vec3(from_.x+.014,max(from_.y,0.)*.8,from_.z));vec4 q=normalize(turn_);r_+=2.*cross(q.xyz,cross(q.xyz,r_)+q.w*r_);lean_=normalize(mix(dot(lean_,r_)<0.?-lean_:lean_,r_,.62));}if(head_>0.){vec4 b_=textureGrad(headSlopes,vec3(hu_,layer_),hx_,hy_);float fold=kind_<1.5?laugh_(b_.a)*how.y*head_:0.;vec3 b=b_.xyz*2.-1.;b.y+=.8*fold;diffuseColor.rgb*=1.+.35*min(0.,fold);vec4 q=normalize(turn_);b+=2.*cross(q.xyz,cross(q.xyz,b)+q.w*b);lean_=normalize(mix(lean_,b,head_));}vec4 h0=SLOT(62);shut_=1.-.42*smoothstep(.02,-.10,at_.y-h0.y+.10)*step(.5,1.-lean_.y)*smoothstep(.26,.10,distance(at_.xz,h0.xz))-.25*smoothstep(.1,-1.,lean_.y);
   }else{
   // The picture of a head knows the hair ten times finer than that of the body does.
@@ -224,6 +246,12 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
    vec3 along=torso?vec3(0.,1.,0.):vec3(0.,.748,-.663*sign(rest_.z)),across_=normalize(mix(vec3(1.,0.,0.),vec3(0.,0.,1.),across2_.z));
    lean_=normalize(lean_-bunch*1.6*(g.x*across_+g.y*along));dark_=(1.+1.05*bunch*min(0.,g.z+.06))*yarn_(q,px);
    float knob=SLOT(61).w;if(knob>.5&&own_>.5&&rest_.x>.04&&abs(rest_.z)<.03){vec3 k=button_(rest_,cut.x,knob,px);dye.rgb=mix(dye.rgb,mix(vec3(.50,.47,.42),dye.rgb*.42,step(.45,fract(own*9.7)))*k.y,k.x);dark_=mix(dark_*(1.-k.z),1.,k.x);lean_=normalize(mix(lean_,slant_,k.x));}
+  }
+  // The folds of a bent elbow run together on its inside and open like a fan towards its point.
+  if(kind_<.5&&bent_.x>.02){
+   float px=length(fwidth(rest_)),wob=texture(creased,rest_.zx*3.1+SLOT(65).z*vec2(3.7,5.3)).z-.5,open_=1.-bent_.y,v=bent_.z,t=v/(.0125+.0085*open_)+1.6*wob+2.*SLOT(65).z,
+    much=bent_.x*smoothstep(-.75,.35,bent_.y)*exp(-pow(v/(.052+.018*open_),2.))*smoothstep(.016,.004,px),low=.5-.5*cos(t);
+   lean_=normalize(lean_+1.25*much*sin(t)*vec3(-.36,.66,-.66*sign(rest_.z)));dark_*=1.-.68*much*low*low;
   }
   diffuseColor.rgb=c_.rgb*mix(vec3(.88),dye.rgb,own_)*SLOT(54).y*dark_;
   if(scalp_>0.){

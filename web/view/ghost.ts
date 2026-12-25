@@ -81,8 +81,8 @@ export function ghost(){
   return along>l-1.5||along>3.2&&off>1.15||along<-2
  }
  const keyOf=(guest?:Placed)=>guest?guest.name+'/'+guest.horse:''
- function guestIn(sc:T.Scene,model:T.Object3D,course:Course,guest:Placed,taken:string[]=[],light?:T.Data3DTexture){
-  const who=friend(sc,model,course,guest,taken,light),own:Kept=new Map(),depths:Kept=new Map(),coats:Coat[]=[],{root}=who.actor
+ function guestIn(sc:T.Scene,model:T.Object3D,course:Course,guest:Placed,taken:string[]=[],light?:T.Data3DTexture,close=false){
+  const who=friend(sc,model,course,guest,taken,light,close),own:Kept=new Map(),depths:Kept=new Map(),coats:Coat[]=[],{root}=who.actor
   // What he fades with is his own, because yours must not.
   const parts:T.Mesh[]=[];root.traverse(o=>{if(o instanceof T.Mesh&&!Array.isArray(o.material))parts.push(o)})
   for(const o of parts){
@@ -101,12 +101,12 @@ export function ghost(){
   if(next)leave(next)
   next=guestIn(sc,model,course,guest,taken,light);return next.who.actor.root
  }
- function prepare(sc:T.Scene,model:T.Object3D,course:Course,guest?:Placed,taken:string[]=[],light?:T.Data3DTexture){
+ function prepare(sc:T.Scene,model:T.Object3D,course:Course,guest?:Placed,taken:string[]=[],light?:T.Data3DTexture,close=false){
   const key=keyOf(guest)
   if(comparison&&key===name)return
   gone(true);name=key
   if(guest){
-   const made=next?.name===key?next:guestIn(sc,model,course,guest,taken,light);if(made===next)next=undefined
+   const made=next?.name===key?next:guestIn(sc,model,course,guest,taken,light,close);if(made===next)next=undefined
    who=made.who;own=made.own;depths=made.depths;coats=made.coats;comparison=who.actor;return
   }
   comparison=withDetail(true,()=>pair(model,0,2,true,course))
