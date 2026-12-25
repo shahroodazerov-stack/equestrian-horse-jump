@@ -18,7 +18,7 @@ export const gate:Record<Temper,Record<string,string[]>>={
   hold:['You’d go past me on the list, so excuse me if I try.','I’d like to keep my place on the list a little longer.'],
   long:['I haven’t won for {n} shows, and my owner can count as well.'],
   home:['And this is my home show, so there’s no hiding.'],
-  first:['Everybody I know bought a ticket for this one.']},
+  first:['My mother has bought a ticket for this one, and she never comes.']},
  lorry:{
   'they.close':['{gap} in {place}. I had it written on the lorry.','{gap} in {place}, and you still nodded to me after. Fair play.'],
   'you.close':['{gap} in {place}. That’s one hoof. I drove home with the radio off.','{gap}. In {place} I turned one stride too late, never again.'],

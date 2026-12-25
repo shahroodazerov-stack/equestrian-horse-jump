@@ -42,7 +42,7 @@ export const paid=(h:Sexed,sum:string)=>tr`The show paid ${sum} for the farewell
 
 
 // A horse that had its last show, on the page of the seasons.
-export const boardLine=(rides:number,wins:number,place:string,s?:readonly [number,number])=>tr`${s?s[0]<s[1]?tr`Seasons ${s[0]} to ${s[1]}. `:tr`Season ${s[1]}. `:''}${rides} ${times(rides,tr`round`,tr`rounds`)}, ${wins} ${times(wins,tr`win`,tr`wins`)}. The last show was ${places[place].city}.`
+export const boardLine=(rides:number,wins:number,place:string,s?:readonly [number,number])=>[s?s[0]<s[1]?tr`Seasons ${s[0]} to ${s[1]}.`:tr`Season ${s[1]}.`:'',tr`${rides} ${times(rides,tr`round`,tr`rounds`)}, ${wins} ${times(wins,tr`win`,tr`wins`)}. The last show was ${places[place].city}.`].filter(Boolean).join(' ')
 
 // --- In the ring ------------------------------------------------------------------------
 const classOf=(b:Best)=>b.kind==='grandprix'?tr`Grand Prix of ${places[b.place].city}`:`${say(kinds[b.kind])}, ${places[b.place].city}`
