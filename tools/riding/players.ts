@@ -203,7 +203,8 @@ export class Rider{
    this.soon=this.pace+clip(this.trend*.6,-.8,.8)
    if(tick-this.decided>=skill.think*60){this.decided=tick;this.think(s,o,q)}
    const path=this.way?.path??w.path
-   this.idea.turn=this.lead(s,o,path,nearest(path,s[1],s[2],this.way?.j??this.j,this.way?14:20),this.drift*(c.mode===2?clip(Math.abs(q.at-w.at[this.j])/30,.4):1))
+   // Near a fence he takes care where he goes, also when he comes to it a second time.
+   this.idea.turn=this.lead(s,o,path,nearest(path,s[1],s[2],this.way?.j??this.j,this.way?14:20),this.drift*(c.mode===2?clip((this.way?Math.hypot(q.g.p[0]-s[1],q.g.p[1]-s[2]):Math.abs(q.at-w.at[this.j]))/30,.4):1))
    this.man.ride(s,m,this.idea,this.soon)
    // Longer reins once he is under way: more ground in every stride, and less of the horse in the turns.
    // Who has been told five strides or seven sets them on the way to the line, the long ones when

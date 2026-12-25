@@ -5,8 +5,10 @@ import {stops} from '../../content/circuit'
 import {placeAt} from '../../content/season-plan'
 import {counted,say,tr} from '../../content/text'
 import {on} from '../app/actions'
+import {lookedAt} from '../app/coming'
 import {page} from '../app/flow'
 import {ordinal,teamFlag} from '../app/format'
+import {barn} from '../app/pages/home'
 import {onScreen} from '../app/screens'
 import {app} from '../app/state'
 import {take} from '../focus'
@@ -49,6 +51,7 @@ function show(here=''){
  root.classList.remove('rainy','floodlit','late');const air=airOf(clockCourse(app.horse,siteOf()));if(air)root.classList.add(air)
  if(here)take(ui.querySelector<HTMLElement>(`[data-act="${here}"]`))
  announce(stops[siteOf()].city)
+ lookedAt(()=>({c:clockCourse(app.horse,siteOf()),horse:app.horse}),()=>barn().rest())
  for(const by of [1,places.length-1])new Image().src=`./venues/${places[(at+by)%places.length].site}.webp`
 }
 // With keys or a pad the line under the board is the chosen one. A mouse passes over others on

@@ -60,9 +60,10 @@ export function open(c:Course,from:readonly number[],to:readonly number[]){
  for(const p of folk(c)){
   if(hypot(p.x-from[0],p.z-from[2])<1.1)return -1
   const u=((p.x-from[0])*dx+(p.z-from[2])*dz)/long;if(u<=0||u>=1)continue
-  // Close to the lens a man reaches into the picture long before he stands in the line.
+  // Close to the lens a man reaches into the picture long before he stands in the line, and his head
+  // is at its lower edge when the line goes over him.
   const side=hypot(from[0]+dx*u-p.x,from[2]+dz*u-p.z)-.45-(u<.35?2.4*u:0);if(side>=best)continue
-  best=min(best,max(side,from[1]+(to[1]-from[1])*u-1.95))
+  best=min(best,max(side,from[1]+(to[1]-from[1])*u-1.95-(u<.35?.5:0)))
  }
  return best
 }

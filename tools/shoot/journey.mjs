@@ -51,7 +51,8 @@ async function open(how){
    const {app}=await import(own('/web/app/state.ts'));window.app=app;window.input=(await import(own('/web/app/input.ts'))).input
    const v=app.view,lend=v.lend,draw=v.draw,render=v.r.render,photo=v.photograph;let eye,said
    window.trace=[];window.quiet=false
-   v.r.render=function(...a){if(!window.quiet)render.apply(this,a)}
+   // While a place is new its maps of light are drawn once and never again: without them the sand stays dark.
+   v.r.render=function(...a){if(!window.quiet||v.steps&&!v.steps.done)render.apply(this,a)}
    v.lend=(e,...m)=>{eye=e;lend(e,...m)}
    v.draw=(s,...m)=>{draw(s,...m);const c=eye??v.camera,e=c.matrixWorld.elements;said={at:[e[12],e[13],e[14]],to:[-e[8],-e[9],-e[10]],fov:c.fov,horse:[s[1],s[33]+s[17],-s[2],s[3]],lent:!!eye}}
    v.photograph=(e,...m)=>{photo(e,...m);const q=e.matrixWorld.elements;said={at:[q[12],q[13],q[14]],to:[-q[8],-q[9],-q[10]],fov:e.fov}}

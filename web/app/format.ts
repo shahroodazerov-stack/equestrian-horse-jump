@@ -1,7 +1,7 @@
 import {saddle} from '../interface/duel'
 import {language,say,tr} from '../../content/text'
 import {coursesAt,stops} from '../../content/circuit'
-import {landOf} from '../../content/country'
+import {landOf,trails} from '../../content/country'
 import {atHome} from '../../content/home'
 import {Course,label} from '../../content/courses'
 import {test} from '../../content/tests'
@@ -49,7 +49,7 @@ const notes:Record<string,string>={
 // A fold that opens below the edge of its page comes into view.
 export const reveal=(e:Event)=>{const d=e.target as HTMLDetailsElement;if(d.open)d.scrollIntoView({block:'nearest',behavior:app.cfg.reduced?'auto':'smooth'})}
 // The rules that matter on this course, as the judges would list them.
-export const rules=()=>`<table class="rules"><tbody>${ruleset[Object.keys(ruleset)[app.course.mode===3?0:app.course.mode]].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table><p>${app.course.mode===1?tr`Marks count by their coefficient.${(app.course.id==='music'?` ${tr`Freestyle: 14% of each mark is for the music.`}`:'')}`:tr`Red flag on the right. After a refusal in a combination start again from A. The clock runs on.`}</p>${app.round?`<p>${notes[app.round.id]}</p>`:''}`
+export const rules=()=>`<table class="rules"><tbody>${[...ruleset[Object.keys(ruleset)[app.course.mode===3?0:app.course.mode]],...(roaming()?[[tr`Walking in after the last fence`,'20']]:[])].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table><p>${app.course.mode===1?tr`Marks count by their coefficient.${(app.course.id==='music'?` ${tr`Freestyle: 14% of each mark is for the music.`}`:'')}`:tr`Red flag on the right. After a refusal in a combination start again from A. The clock runs on.`}</p>${app.round?`<p>${notes[app.round.id]}</p>`:''}`
 export function toast(txt:string){
  document.querySelector('.notice')?.remove()
  let d=document.createElement('div');d.className='notice';d.textContent=txt;document.body.append(d)
@@ -67,6 +67,8 @@ export const entryName=(c:Course,h:number)=>c.entry?.horse??lookOf(mountOf(c,h))
 export const dueling=()=>!!app.duel&&app.course===app.duel.course
 // The short course that is ridden again and again, with four seconds for a rail.
 export const clocked=()=>!!app.clock&&app.course===app.clock
+// A cross-country course from the main menu, ridden for itself. It has a board of its own.
+export const roaming=(c:Course=app.course)=>c.mode===2&&!c.entry&&!app.round&&!app.rehearsal&&app.lessonAt<0&&!dueling()&&trails.some(t=>t.id===c.id)
 // A ride of the career names its own rider and horse.
 // Rider, nation and number as entered. A championship keeps the names it began with.
 export const entrant=(q:Session|undefined=app.round,m=mountOf(app.course,app.horse))=>{

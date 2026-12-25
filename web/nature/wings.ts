@@ -7,7 +7,11 @@ import * as T from 'three'
 import {Kit,L,lathe,roof,type C,type P} from '../wild-houses'
 import {noise} from '../wild-relief'
 import {owl} from './carvings'
+import {gourd} from './gourd'
 import {deer} from './stag'
+import {squirrel} from './squirrel'
+import {swan} from './swan'
+import {sheafload} from './sheaves'
 import {H,form} from './crafted'
 import {limb,tone} from './place-kit'
 import type {More} from './props'
@@ -77,8 +81,8 @@ export function hedge(k:Kit,x:number,y0:number,z:number,w:number,h:number,d:numb
  side(nx,nz,(a,b)=>p(2*a-1,1,1-2*b),false,1.12);soft(k,from)
  if(low||k.far)return
  // Most of them along the upper edges and the four corners, where the outline stands against the light, the rest over the faces.
- const post=round(h*30),rim=post+round((w+d)*44),wide=round((w+d)*h*13),out=(a:number,b:number,c:number,n:P):[P,P]=>[p(a,b,c),[n[0]*cs+n[2]*sn,n[1],n[2]*cs-n[0]*sn]]
- shoots(k,rim+wide,(i,q)=>{const long_=q(0)*(w+d)<w,s=!long_&&bare?-bare:q(1)<.5?-1:1,u=(2*q(2)-1)*(bare?.84:1),edge=i<rim,b=edge?.90+.10*q(3):.06+.9*q(3),up=edge?.9:.1,flat=edge&&q(4)<.4
+ const post=round(h*30),rim=post+round((w+d)*44),wide=round((w+d)*h*(t[1]<=t[0]*1.3?44:13)),lid=t[1]<=t[0]*1.3?round(w*d*26):0,out=(a:number,b:number,c:number,n:P):[P,P]=>[p(a,b,c),[n[0]*cs+n[2]*sn,n[1],n[2]*cs-n[0]*sn]]
+ shoots(k,rim+wide+lid,(i,q)=>{if(i>=rim+wide)return out((2*q(2)-1)*(bare?.84:1),1,1.9*q(3)-.95,[.3*(q(4)-.5),1,.3*(q(5)-.5)]);const long_=q(0)*(w+d)<w,s=!long_&&bare?-bare:q(1)<.5?-1:1,u=(2*q(2)-1)*(bare?.84:1),edge=i<rim,b=edge?.90+.10*q(3):.06+.9*q(3),up=edge?.9:.1,flat=edge&&q(4)<.4
   if(i<post){const sx=bare?-bare:q(1)<.5?-1:1,sz=q(2)<.5?-1:1;return out(sx,.05+.93*q(3),sz,[sx*.7,.12,sz*.7])}
   if(flat)return long_?out(u,1,s*(.55+.4*q(5)),[0,1,0]):out(s*(.55+.4*q(5)),1,u,[0,1,0])
   return long_?out(u,b,s,[0,up*.7,s*.8]):out(s,b,u,[s*.8,up*.7,0])},t,x*3+z*7+w)
@@ -96,7 +100,7 @@ const turned=(k:Kit,x:number,z:number,rows:readonly (readonly [number,number])[]
 export const disc=(k:Kit,x:number,y:number,z:number,r:number,n:number,l:number,t:C,back=false)=>{for(let i=0;i<n;i++){const a=i/n*tau,b=(i+1)/n*tau,q=(w:number):P=>[x+r*cos(w),y+r*sin(w),z],u=(w:number)=>[r*cos(w),r*sin(w)];if(back)k.tri([x,y,z],q(b),q(a),l,t,[0,0],u(b),u(a));else k.tri([x,y,z],q(a),q(b),l,t,[0,0],u(a),u(b))}}
 
 // Colours are what a surface gives back of white light, linear.
-const iron:C=[.040,.038,.038],white:C=[.70,.69,.64],oak:C=[.325,.215,.115],fresh:C=[.43,.300,.155],grey:C=[.27,.235,.19],dark:C=[.12,.080,.048],bark:C=[.155,.115,.080],straw:C=[.47,.335,.120],lime:C=[.56,.485,.345],yew:C=[.030,.062,.018],box_:C=[.060,.115,.022],beech:C=[.40,.165,.045],red:C=[.50,.030,.022],cream:C=[.68,.62,.47]
+const iron:C=[.040,.038,.038],white:C=[.70,.69,.64],oak:C=[.325,.215,.115],fresh:C=[.43,.300,.155],grey:C=[.27,.235,.19],dark:C=[.12,.080,.048],bark:C=[.155,.115,.080],straw:C=[.47,.335,.120],lime:C=[.56,.485,.345],yew:C=[.030,.062,.018],box_:C=[.060,.115,.022],beech:C=[.33,.155,.058],red:C=[.50,.030,.022],cream:C=[.68,.62,.47]
 const trunk=(k:Kit,a:P,b:P,r:number,n:number,skin:C=bark,sawn:C=fresh,l:number=L.boards)=>{
  // Along z only. The ends show the year rings with a rim of bark.
  const from=k.p.length/3;for(let i=0;i<n;i++){const u=i/n*tau,v=(i+1)/n*tau,q=(p:P,w:number):P=>[p[0]+r*(1+.03*sin(3*w+a[0]*5))*cos(w),p[1]+r*(1+.03*sin(3*w+a[0]*5))*sin(w),p[2]];k.face(q(a,u),q(b,u),q(b,v),q(a,v),l,skin,.8+.3*(sin(u)*.5+.5),[i*tau*r/n,a[0]])}soft(k,from)
@@ -252,9 +256,10 @@ export const haywagon=(body:C=[.075,.155,.20],wheels:C=[.56,.135,.040],load:C=st
  s.put(1.92,-.15,s.side>0?.05:-.05,k=>{
   k.box(0,.86,0,3.0,.13,1.30,L.boards,dark);for(const e of [-1,1]){k.box(0,1.14,e*.68,3.05,.42,.06,L.boards,body);k.box(0,1.38,e*.71,3.15,.07,.09,L.boards,wheels);for(let i=0;i<5;i++)k.box(-1.3+i*.65,1.12,e*.725,.06,.5,.05,L.boards,wheels)}for(const e of [-1,1]){k.box(e*1.52,1.14,0,.06,.42,1.36,L.boards,body);for(const f of [-.5,-.17,.17,.5])k.beam([e*1.55,1.0,f],[e*1.95,2.55,f*1.15],.06,L.boards,fresh);for(const y of [1.6,2.1,2.5])k.beam([e*(1.55+.26*(y-1)),y,-.62],[e*(1.55+.26*(y-1)),y,.62],.05,L.boards,fresh)}
   for(const [x,r] of [[-1.05,.50],[1.0,.66]] as const)for(const e of [-1,1])wheel(k,x,r+.02,e*.84,r,wheels,10,.09);k.beam([-1.5,.6,0],[-2.05,.18,.1],.09,L.boards,dark)
-  hayload(k,1.86,1.10,1.14,3.30,s.side>0?3:8,load,s.low?300:3400)
+  // What is blue is lavender in sheaves, everything else loose hay.
+  if(load[2]>load[1])sheafload(k,1.90,1.16,1.24,s.side>0?3:8);else hayload(k,1.86,1.10,1.14,3.30,s.side>0?3:8,load,s.low?300:3400)
   // A pole along the top holds it down, tied to the rack with rope in front and behind.
-  peeled(k,[-2.15,3.10,.04],[2.12,3.20,-.03],.055,s.side>0?4:6,[.33,.235,.140]);for(const e of [-1,1]){limb(k,[[e*2.05,3.12,.02],[e*2.10,2.5,.05],[e*1.98,1.55,.02]],.016,.016,k.far?3:6,[.36,.27,.15],.05,L.plain)}
+  if(load[2]<=load[1]){peeled(k,[-2.15,3.10,.04],[2.12,3.20,-.03],.055,s.side>0?4:6,[.33,.235,.140]);for(const e of [-1,1])limb(k,[[e*2.05,3.12,.02],[e*2.10,2.5,.05],[e*1.98,1.55,.02]],.016,.016,k.far?3:6,[.36,.27,.15],.05,L.plain)}
  })
 }
 // The apple store: a long roof carried right over the fence, sheds at both sides.
@@ -333,16 +338,9 @@ export const owls=(barn=true,back?:C,breast?:C):Wing=>s=>{
 }
 const disc_=(k:Kit,y:number,r:number,n:number,t:C)=>{for(let i=0;i<n;i++){const a=i/n*tau,b=(i+1)/n*tau;k.tri([0,y,0],[r*sin(a),y,r*cos(a)],[r*sin(b),y,r*cos(b)],L.cut,t,[0,0],[r*sin(a),r*cos(a)],[r*sin(b),r*cos(b)])}}
 // A red squirrel with its acorn, carved for a giant: the tail is what is seen from far away.
-export const squirrels=(t:C=[.30,.090,.030],belly:C=[.72,.62,.46],tail:C=[.42,.150,.052]):Wing=>s=>{
- const n=n_(s,18,11),m=n_(s,12,8),e_=(k:Kit,x:number,y:number,z:number,a:number,b:number,c:number,q=t)=>round_(k,x,y,z,a,b,c,H.wood,q,n,m),one=(k:Kit)=>{
-  turned(k,0,0,[[1.18,-.35],[1.0,.05],[.90,.46]],n,H.wood,bark);disc_(k,.47,.89,n,fresh)
-  e_(k,.12,.96,0,.52,.50,.44);e_(k,-.08,1.44,0,.35,.62,.34);e_(k,-.20,1.36,0,.30,.52,.355,belly);e_(k,-.27,2.08,0,.34,.28,.26);e_(k,-.55,2.01,0,.19,.15,.15);e_(k,-.53,1.95,0,.15,.12,.13,belly);e_(k,-.73,2.03,0,.045,.045,.06,[.02,.015,.012])
-  for(const z of [-1,1]){turned(k,-.17,z*.14,[[.10,2.28],[.085,2.45],[.012,2.78]],7,H.wood,t);e_(k,-.41,2.13,z*.215,.055,.06,.035,[.008,.007,.007]);e_(k,-.20,.57,z*.24,.44,.11,.14);for(let i=0;i<4;i++){const u=i/4,v=(i+1)/4,q=(u:number):P=>[-.22-.52*u,1.66-.16*sin(u*PI),z*(.30-.17*u)];k.beam(q(u),q(v),.17-.04*u,H.wood,t)}}
-  round_(k,-.86,1.62,0,.17,.25,.17,H.wood,[.50,.30,.075],n,m);turned(k,-.86,0,[[.02,2.02],[.03,1.93],[.14,1.88],[.205,1.76],[.20,1.69],[.12,1.68]],n,H.wood,[.13,.085,.035])
-  // The tail: rings along a line that climbs, leans to the back and rolls over at its tip.
-  const c=[[.42,.66,.14],[.80,.72,.26],[1.08,1.02,.36],[1.12,1.44,.41],[.93,1.84,.42],[.80,2.24,.42],[.90,2.62,.38],[1.20,2.80,.29],[1.45,2.68,.17],[1.52,2.52,.03]] as const,w=n_(s,14,9),ring=(j:number,i:number):P=>{const a=c[max(0,j-1)],b=c[min(c.length-1,j+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1]),g=i/w*tau,[x,y,r]=c[j];return [x+(b[1]-a[1])/l*r*cos(g),y-(b[0]-a[0])/l*r*cos(g),r*.66*sin(g)]}
-  for(let j=0;j<c.length-1;j++)for(let i=0;i<w;i++)k.face(ring(j,i+1),ring(j,i),ring(j+1,i),ring(j+1,i+1),H.wood,tail,.84+.22*((i+j)%2))
- };s.put(1.62,0,.06,k=>one(k));s.put(4.05,-.35,-.10,k=>one(k),{size:.62});s.put(3.0,1.05,1.2,k=>limb(k,[[0,.27,-.85],[.03,.31,0],[0,.29,.8]],.31,.27,s.low?9:16,bark,.10,H.wood,true));for(let i=0;i<4;i++)s.bed(.6+i*.95,1.45,.80)
+export const squirrels=(t:C=[.34,.105,.034],belly:C=[.68,.46,.205],tail:C=[.44,.165,.058]):Wing=>s=>{
+ const one=(k:Kit,d:number,seed:number)=>squirrel(k,k.far||s.low?min(d,k.far&&s.low?0:1):d,{fur:t,belly,tail,bark,seed})
+ s.put(1.62,0,.06,k=>one(k,2,0));s.put(4.05,-.35,-.10,k=>one(k,1,5),{size:.62});s.put(3.0,1.05,1.2,k=>limb(k,[[0,.27,-.85],[.03,.31,0],[0,.29,.8]],.31,.27,s.low?9:16,bark,.10,H.wood,true));for(let i=0;i<4;i++)s.bed(.6+i*.95,1.45,.80)
 }
 // Straw bee skeps the height of a rider.
 export const skeps=(t:C=[.64,.475,.205]):Wing=>s=>{
@@ -396,13 +394,9 @@ export const hut=(paint:C=[.36,.44,.33],tin:C=[.19,.20,.19]):Wing=>s=>{
  s.put(3.25,.55,.25,k=>{for(let j=0;j<4;j++){k.box(0,.12+j*.28,0,1.0,.02,.05,L.wicker,grey)}for(const x of [-.5,-.25,0,.25,.5])k.box(x,.55,0,.05,1.25,.05,L.boards,grey);k.face([-.5,.05,.01],[.5,.05,.01],[.5,1.08,.01],[-.5,1.08,.01],L.wicker,grey)},{tip:-.12});for(let i=0;i<3;i++)s.bed(.7+i*.9,1.55,.75)
 }
 // Swans of painted wood, their necks as high as the horse's ears.
-export const swans=(t:C=[.74,.73,.69]):Wing=>s=>{
- s.put(1.78,0,.10,k=>{
-  const n=n_(s,16,10);sweep(k,[[1.52,1.32],[1.20,1.08],[.55,.86],[-.15,.84],[-.62,1.02],[-.86,1.36],[-.76,1.78],[-.50,2.14],[-.42,2.52],[-.62,2.84],[-.94,2.86],[-1.12,2.70]],[[.03,.03],[.24,.26],[.46,.50],[.50,.52],[.40,.36],[.25,.20],[.165,.145],[.135,.12],[.125,.112],[.135,.115],[.125,.10],[.055,.05]],n,H.paint,t,n_(s,3,2))
-  for(const f of [-1,1]){for(let j=0;j<4;j++)round_(k,.42+.24*j,1.22+.17*j,f*(.42-.045*j),.62-.07*j,.32-.03*j,.13,H.paint,[t[0]*(1-.05*j),t[1]*(1-.05*j),t[2]*(1-.04*j)],10,7);round_(k,-.88,2.86,f*.085,.03,.03,.02,H.glass,[.01,.01,.01],7,5)}
-  k.tri([-1.10,2.77,-.05],[-1.10,2.77,.05],[-1.42,2.54,0],L.plain,[.70,.22,.02]);k.tri([-1.10,2.77,.05],[-1.12,2.62,0],[-1.42,2.54,0],L.plain,[.62,.17,.02]);k.tri([-1.12,2.62,0],[-1.10,2.77,-.05],[-1.42,2.54,0],L.plain,[.62,.17,.02]);round_(k,-1.06,2.78,0,.07,.09,.075,L.plain,[.012,.012,.012],8,6)
-  k.box(.3,.36,0,2.0,.12,1.1,L.boards,grey);for(const a of [-.45,1.05])for(const b of [-.4,.4])k.box(a,-.05,b,.16,1.0,.16,L.boards,grey)
- })
+export const swans=(t:C=[.80,.775,.70]):Wing=>s=>{
+ const one=(k:Kit,d:number,seed:number)=>swan(k,k.far||s.low?min(d,k.far&&s.low?0:1):d,{white:t,seed})
+ s.put(1.86,0,.10,k=>one(k,2,0));s.put(4.55,-1.5,.62,k=>one(k,1,3),{size:.72})
  s.put(3.35,.1,0,k=>{for(let i=0;i<14;i++){const a=i*2.4,x=.42*cos(a)*Math.sqrt(i/14),z=.42*sin(a)*Math.sqrt(i/14),h=1.3+.7*s.q();k.beam([x,-.2,z],[x*1.5,h,z*1.4],.022,L.plain,[.12,.15,.04]);if(i%2)turned(k,x*1.5,z*1.4,[[.035,h-.28],[.045,h-.2],[.045,h-.05],[.02,h]],6,L.plain,[.16,.075,.03])}})
 }
 // Anchors of the old herring fleet, set upright: black iron, an oak stock, a ring as wide as a wheel.
@@ -420,8 +414,8 @@ export const anchors=(t:C=[.022,.024,.028],stock:C=[.40,.27,.14],buoys:readonly 
 }
 // Pumpkins for a giant's harvest supper.
 export const pumpkins=(c:readonly C[]=[[.70,.205,.018],[.74,.30,.030],[.66,.15,.012]]):Wing=>s=>{
- const one=(k:Kit,r:number,t:C)=>{const n=n_(s,40,20),m=n_(s,12,8),from=k.p.length/3,v=(i:number,j:number):P=>{const a=i/n*tau,b=j/m*PI,rib=1-.12*abs(cos(a*5))**1.6,w=max(0,sin(b))**.78*rib*r,h=r*.76*(1-cos(b))*(1-.13*Math.exp(-((b-PI)**2)*4))*(.95+.05*rib);return [w*sin(a),h,w*cos(a)]};for(let i=0;i<n;i++)for(let j=0;j<m;j++)k.face(v(i,j),v(i+1,j),v(i+1,j+1),v(i,j+1),L.plain,t,.66+.44*abs(sin((i+.5)/n*tau*5)));soft(k,from,.3);k.beam([0,r*1.30,0],[r*.05,r*1.56,.03],r*.17,L.boards,[.15,.14,.055]);k.beam([r*.05,r*1.52,.03],[r*.26,r*1.72,.08],r*.12,L.boards,[.15,.14,.055])}
- s.put(1.45,0,.3,k=>one(k,1.28,c[0]));s.put(1.35,-.05,1.2,k=>one(k,.80,c[1]),{up:1.62});s.put(3.15,-.25,.8,k=>one(k,.88,c[2%c.length]));s.put(2.75,1.15,1.9,k=>one(k,.46,c[1]));s.put(.55,1.25,0,k=>one(k,.36,c[2%c.length]));for(let i=0;i<3;i++)s.bed(1.15+i*.8,1.55,.7)
+ let id=0;const one=(k:Kit,r:number,t:C)=>gourd(k,r,t,++id*2.7,k.far?0:s.low?1:2)
+ s.put(1.45,0,.3,k=>one(k,1.28,c[0]));s.put(1.35,-.05,1.2,k=>one(k,.80,c[1]),{up:1.57});s.put(3.15,-.25,.8,k=>one(k,.88,c[2%c.length]));s.put(2.75,1.15,1.9,k=>one(k,.46,c[1]));s.put(.55,1.25,0,k=>one(k,.36,c[2%c.length]));for(let i=0;i<3;i++)s.bed(1.15+i*.8,1.55,.7)
 }
 // A white dovecote on its post, taller than anything near it.
 export const dovecotes=(t:C=[.72,.70,.64],cap:C=[.115,.105,.10]):Wing=>s=>{
@@ -436,7 +430,11 @@ export const dovecotes=(t:C=[.72,.70,.64],cap:C=[.115,.105,.10]):Wing=>s=>{
 // An arch of leaves and flowers over the last fence, between two garden obelisks.
 export const archOver=(leaf:C=[.070,.125,.026],blooms:readonly C[]=[[.70,.68,.62],[.60,.045,.05]],timber:C=white):Wing=>s=>{
  if(s.side>0)s.put(-2.80,0,0,k=>{
-  const n=n_(s,30,18),a=3.46,y0=2.7,b=2.75,e=(u:number):P=>{const w=u*PI;return [-a*cos(w),y0+b*sin(w)**.9,0]};for(let i=0;i<n;i++){const p=e(i/n),q=e((i+1)/n),r=.36+.07*noise(i*.9,2);round_(k,(p[0]+q[0])/2,(p[1]+q[1])/2,0,r,r*.92,r*1.1,L.hedge,leaf,10,7)}
+  const n=n_(s,54,20),m=n_(s,12,8),a=3.46,y0=2.7,b=2.75,e=(u:number):P=>{const w=u*PI;return [-a*cos(w),y0+b*sin(w)**.9,0]},from=k.p.length/3
+  // One rope of twigs from end to end, thick and thin as it grew, and leaves all over it.
+  const skin=(u:number,j:number):[P,P]=>{const p=e(u),w=u*PI,v=j/m*tau,h=u*14,f=(.335+.10*(noise(h*1.3,v>PI?5:9)-.5)+.075*(noise(h*2.9+3*cos(v),7+3*sin(v))-.5)),o:P=[-cos(w)*cos(v),sin(w)*cos(v),sin(v)*1.12];return [[p[0]+o[0]*f,p[1]+o[1]*f,o[2]*f],o]}
+  for(let i=0;i<n;i++)for(let j=0;j<m;j++)k.face(skin(i/n,j+1)[0],skin(i/n,j)[0],skin((i+1)/n,j)[0],skin((i+1)/n,j+1)[0],L.hedge,leaf,.62);soft(k,from,.1)
+  if(!k.far)shoots(k,s.low?420:2100,(_,q)=>skin(q(0),q(1)*m),leaf,3)
   for(let i=0;i<n_(s,64,30);i++){const p=e((i+.5)/n_(s,64,30)),w=s.q()*tau,c=blooms[Math.floor(i/n_(s,64,30)*9)%blooms.length],r=.38;k.tuft(p[0]*(1+.03*cos(w)),p[1]+r*sin(w)*.7,(i%4?1:-1)*(.30+.12*s.q()),.155,c,i*1.7,1)}
   round_(k,0,y0+b+.62,0,.26,.26,.26,L.plain,[.56,.40,.11],14,9);k.box(0,y0+b+.32,0,.14,.3,.14,L.plain,[.56,.40,.11])
  })

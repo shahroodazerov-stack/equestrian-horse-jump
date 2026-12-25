@@ -54,6 +54,9 @@ function measure(horse:T.SkinnedMesh){
  return {
   // Whether the picture is the rider's own.
   eyes:false,
+  // The coat itself, while one hand over the crest has both reins: web/people/ride-sides.ts.
+  // much: how far it is there, 0 to 1.
+  coat:undefined as {wide(x:number,y:number,side:number):[out:number,much:number]}|undefined,much:0,
   // Once for each picture, when the horse stands as it will be drawn, with the place of the lens in the frame of the pair if that is known.
   fit(at?:{x:number,y:number,z:number}){
    for(const [s,list] of now.entries())for(let i=0;i<n;i++){

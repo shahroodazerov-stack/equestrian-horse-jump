@@ -20,7 +20,9 @@ export type Honour={class:string,city:string,nation:string,in:Placed[],mine:numb
  // Three riders of one nation, where the class was between teams.
  side?:string,
  // A Grand Prix or a Nations Cup. Then there is a hymn for the winner.
- grand?:boolean}
+ grand?:boolean,
+ // The first clear round of a career, behind the rosettes: a lap by yourself and no prize.
+ alone?:true}
 const seconds=(n:number)=>tr`${n.toFixed(2)} seconds`
 const points=(n:number)=>counted(+n.toFixed(2),'penalty','penalties')
 // The gap to the next one, from the side of the player. It goes on after the names.
@@ -81,6 +83,16 @@ export function fromCareer(c:Career|undefined):Honour|undefined{
  const two=k.kind==='grandprix'||k.kind==='jumpoff',alone=two&&!mine&&!!rows[0].row.r[1]&&!!next&&!next.row.r[1]
  return {...base,in:all,mine,lines:[told(all,alone?{alone}:next?mine?between(k,next,rows[mine]):between(k,rows[mine],next):{},done.rows.length),worth(done.prize,done.points)]}
 }
+// The first clear round of a career has its lap whatever the show was, also behind the places
+// that get a rosette. It is the same page and the same music, without the others.
+export function firstClear(c:Career|undefined):Honour|undefined{
+ const y=c?.state,v=y?.visit,show=c&&v&&visiting(c);if(!y||!v||!show||v.live)return
+ const i=latest(v),done=v.done[i],k=classes(show)[i],me=done?.rows.find(q=>!q.id);if(!done||!k||!me||!y.log.at(-1)?.c||y.log.filter(q=>q.c).length!==1)return
+ const at=places[show.place],name=nameOf(y,0),place=k.kind==='nations'?0:done.place
+ return {alone:true,class:say(k.name),city:at.city,nation:at.flag,mine:0,in:[{place,name,team:teamOf(y,0),horse:me.h,you:true}],
+  lines:[tr`${name} and ${me.h}, clear for the first time.`,tr`${counted(done.rows.length,'pair')} started.`]}
+}
+export const inCareer=(c:Career|undefined)=>fromCareer(c)??firstClear(c)
 // --- Once ------------------------------------------------------------------------
 // The ride that has just ended. Whoever asks for its page takes it, whether there is
 // a ceremony or not, so coming back to the page never brings the horses in again.
