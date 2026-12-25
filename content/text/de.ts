@@ -4673,4 +4673,9 @@ export default {
  "{0} had {1} on {2}, your horse.":"{0} hatte {1} auf {2}, deinem Pferd.",
  "{0} was clear on {1}, your horse.":"{0} blieb auf {1}, deinem Pferd, ohne Fehler.",
  "Jump-off: {0}.":"Stechen: {0}.",
+ "Watch {0} on {1}":"{0} auf {1} ansehen",
+ "Choose the number of a rival to watch that round.":"Wähle die Zahl eines Gegners, um seinen Ritt zu sehen.",
+ "{0} rode {1} in the same strides as you had in your last round.":"{0} ritt {1} in denselben Galoppsprüngen wie du in deiner letzten Runde.",
+ "{0} on {1}: {2}.":"{0} auf {1}: {2}.",
+ "{0}, you had {1}":"{0}, du hattest {1}",
 }

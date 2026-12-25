@@ -24,8 +24,11 @@ import {hunt,type Job} from './hunt'
 import {against,lastsOf,type Last,type Mine} from './last'
 import {mountOf} from './pair'
 import {shown} from './stretch'
+import type {Horse} from '../../../content/wardrobe'
 
-export type Round={id:number,name:string,team:string,horse:string,job:Job,found?:Found,tried?:boolean}
+export type Round={id:number,name:string,team:string,horse:string,job:Job,found?:Found,tried?:boolean,
+ // From the first stride to the last, and on a horse that is known already: web/four.
+ whole?:true,dress?:{mount:number,horse:Horse}}
 // `winner` when somebody else has won it while he rides.
 export type Open={r:Round,found:Found,mine:Mine,winner?:Round}
 // `lead` has set the time before you, `lasts` are still to go after you, the best first. `open` is answered

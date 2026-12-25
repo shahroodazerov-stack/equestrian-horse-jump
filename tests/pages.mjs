@@ -393,6 +393,9 @@ try{
   await four.waitForFunction(()=>window.still.draws>5&&document.querySelector('#hud'));await four.keyboard.press('Escape');await act(four,'retire');await act(four,'retired');await four.waitForSelector('.after')
   assert.match(await four.locator('.after .sum').innerText(),/20 faults/);assert.match(await four.locator('.after .primary').innerText(),/^ride (?!thalia)/i,'The next horse is not his own');await act(four,'four')
   assert.equal((await table()).filter(t=>t==='RT').length,1);assert.equal((await table())[4],'20');await four.reload();await four.waitForSelector('.home');await visit(four,['else','comp','disc0','four']);assert.equal((await table())[4],'20','It is still there after a restart')
+  // A rival's number opens his ride once it has been found, any key ends it, and one is back at that number.
+  await four.waitForSelector('.swap .see',{timeout:60000});const see=await four.locator('.swap .see').first().getAttribute('data-act');await four.locator('.swap .see').first().click();await four.waitForSelector('#hud');await four.waitForTimeout(700)
+  assert.ok(await four.locator('.onward').count());await four.keyboard.press('Enter');await four.waitForSelector('.fourpage');assert.equal(await four.evaluate(()=>document.activeElement?.dataset.act),see)
   assert.deepEqual(errors,[]);await four.context().close()
  }
  if(!only||only==='pad'){

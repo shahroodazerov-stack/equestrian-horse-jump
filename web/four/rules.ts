@@ -12,7 +12,8 @@ export type Hand={pace:number,leg:number,hand:number,turn:number}
 export type Horse={name:string,mount:Mount,hand?:Hand}
 // `skill` from 0 to 1 as in web/show.ts. The one without is ridden by hand.
 export type Four={id:number,name:string,team:string,skill?:number,horse:Horse}
-export type Round={faults:number,time:number,status:number}
+// `strides` of your own: how many to each fence, see seen.ts.
+export type Round={faults:number,time:number,status:number,strides?:number[]}
 // `mine` are the rounds of whoever rides by hand, in the order in which they were ridden. Everybody
 // else's come out of the seed, so that is all that a save has to keep.
 export type Final={four:readonly Four[],course:Course,seed:number,level?:number,mine:Round[]}
