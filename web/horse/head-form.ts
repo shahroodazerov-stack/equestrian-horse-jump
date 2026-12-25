@@ -45,12 +45,13 @@ export function drawnIn(g:T.BufferGeometry){
 const g_=(x:number,m:number,w:number)=>{const t=(x-m)/w;return t*t>16?0:Math.exp(-t*t)}
 export function lidded(ex:number,ey:number,ez:number,calm:number,to:number[]){
  to[0]=to[1]=to[2]=0
- if(ez<-.014||Math.abs(ex)+Math.abs(ey)>.09)return
+ if(ez<-.030||Math.abs(ex)+Math.abs(ey)>.09)return
  const b=1000*(-.911*ex+.412*ey),u=1000*(.412*ex+.911*ey),p=(b+7)/24.5,q=(u-.5)/17,r=Math.hypot(p,q);if(r>2.6||r<.2)return
  // d: millimetres from the edge of the opening, away from the ball.
  const d=(r-1)*r/Math.max(1e-3,Math.hypot(p/24.5,q/17)),over=S(-1,8,u),under=S(0,7,-u),front=S(-2,22,-b),ends=1-.75*S(16,27,b)
  const up=over*calm*(2.3*S(-1.2,2.3,d)*(1-S(3.4,6.4,d))-2.2*g_(d,7.4,1.7)*ends+1.2*g_(d,10.8,2.7)-(.7+.7*front)*g_(d,14.8,2.2)*ends+.7*g_(d,18.5,3)),down=under*(1.6*S(-1.1,1.8,d)*(1-S(2.8,6.2,d))-1.1*g_(d,8.2,2.2))
- const holds=S(-16,0,d)*(1-S(4,40,d))
+ // It runs out before the inner corner: cut off there it laid six slivers of skin on their backs.
+ const holds=S(-.030,-.010,ez)*S(-16,0,d)*(1-S(4,40,d))
  // The front corner goes down and ahead, the upper edge has its angle and falls off behind it.
  const own=.45+.55*calm,corner=Math.exp(-(((b+30)/14)**2)-((u+3)/14)**2),angle=over*calm*(1.7*g_(b,-13,9)-1.2*g_(b,9,10)),du=holds*(-4.8*own*corner+angle),db=-3.4*own*holds*corner
  to[0]=.001*(-.911*db+.412*du);to[1]=.001*(.412*db+.911*du);to[2]=.001*(up+down)

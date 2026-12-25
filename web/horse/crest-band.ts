@@ -74,9 +74,9 @@ function comb(skin:Skin,crest:readonly (readonly number[])[],knots:readonly Knot
   if(!few)for(let i=0;i<90;i++){const s=r(),a0=b0+wide*s,z=-.0235-.0150*r()**2,L=.012+.016*r();lock(a0,z,a0+(a-a0)*.35+(r()-.5)*.012,z+L,.0008+.0016*r()**2,.0010+.0012*r(),tone-.08+.25*(r()-.5),4,2,(r()-.5)*.004,.10,.0003,.7)}
  }
  // Before the withers it is cut a finger long and falls over to its side and back a little.
- const b0=far(.440),b1=far(.572),n=few?26:210
+ const b0=far(.440),b1=far(.572),n=few?26:290
  for(let i=0;i<n;i++){
-  const s=(i+r())/n,a0=b0+(b1-b0)*s,slim=.25+.75*ease(s*2.2),grown=ease(s*3)*(few?1:.75+.5*r()),z=(-.028+.032*r()**.9*(few?.3:1))*slim,L=(few?.040:.022+.020*r())*(.5+.5*grown);lock(a0,z,a0-(.10+.35*r())*L,z+L,(few?.011:.0044)*(.6+.8*r()),.0016+.0030*r()*grown,.36+.3*r(),few?4:6,3,(r()-.5)*.006,.10)
+  const s=(i+r())/n,a0=b0+(b1-b0)*s,slim=.25+.75*ease(s*2.2),grown=ease(s*3)*(few?1:.75+.5*r()),z=(-.028+.032*r()**.9*(few?.3:1))*slim,L=(few?.030:.016+.013*r())*(.5+.5*grown);lock(a0,z,a0-(.10+.35*r())*L,z+L,(few?.011:.0032)*(.6+.8*r()),.0016+.0030*r()*grown,.36+.3*r(),few?4:6,3,(r()-.5)*.006,.10)
  }
  if(!few)for(let i=0;i<330;i++){const s=r()**.8,a0=b0+(b1-b0)*s,z=-(.0235*(.35+.65*ease(s*2.2))+.0150*r()**2),L=.012+.014*r();lock(a0,z,a0-(.1+.5*r())*L,z+L,.0008+.0016*r()**2,.0010+.0012*r(),.28+.25*r(),4,2,(r()-.5)*.004,.10,.0003,.7)}
  return o
