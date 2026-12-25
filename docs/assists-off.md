@@ -1,31 +1,30 @@
 # With every assist off
 
-What a rider's decision is worth when nothing is ridden for him, measured on revision 30 with the nature switch on.
+What a rider's decision is worth when nothing is ridden for him, measured on revision 32 with the nature switch on.
 
     npx tsx tools/riding/decide.ts n=60 height=160            # what each decision is worth
     npx tsx tools/riding/decide.ts n=100 what=luck who=master # what differs for a faultless rider
 
 A strong rider rides a round, and then the same round again with one thing done otherwise at one fence. Paris, a horse of the top class, 60 fences.
 
-| Done otherwise at one fence | Nearer to the poles, 1.40 m | 1.60 m | More faults there, 1.60 m |
-| --- | --- | --- | --- |
-| Leg on the wrong beat | 13 cm | 27 cm | 58 % |
-| A pull in the last stride * | 16 cm | 17 cm | 93 % |
-| A hard hand to the fence * | 12 cm | 13 cm | 87 % |
-| Leans back over it | 12 cm | 13 cm | 62 % |
-| Up two strides early | 6 cm | 11 cm | 38 % |
-| Stays sitting over it | 10 cm | 11 cm | 38 % |
-| Holds on over it | 9 cm | 8 cm | 2 % |
-| No leg in the last strides | 0 | 3 cm | 8 %, and .8 s |
-| Does nothing for a second after landing | 0 | 0 | 1.7 s |
-
-\* Measured before the pull was softened. `tests/riding/over.test.ts` has it at 14.5 cm now, 18 before.
+| Done otherwise at one fence | Nearer to the poles, 1.40 m | More faults there, 1.40 m | Nearer, 1.60 m | More faults, 1.60 m |
+| --- | --- | --- | --- | --- |
+| Leg on the wrong beat | 13 cm | 32 % | 30 cm | 58 % |
+| A pull in the last stride | 13 cm | 78 % | 13 cm | 85 % |
+| Leans back over it | 12 cm | 77 % | 12 cm | 72 % |
+| Stays sitting over it | 12 cm | 77 % | 12 cm | 72 % |
+| A hard hand to the fence | 9 cm | 38 % | 9 cm | 48 % |
+| Up two strides early | 7 cm | 10 % | 11 cm | 40 % |
+| Holds on over it | 8 cm | 2 % | 8 cm | 3 % |
+| Quicker by leg | 1 cm | 12 % | 6 cm | 22 % |
+| No leg in the last strides | 0 | 2 %, and .6 s | 2 cm | 7 %, and .7 s |
+| Does nothing for a second after landing | 0 | .8 s | 0 | .4 s |
 
 ## What was repaired
 
 - **The hand in the air.** From take-off to landing the hand stood still in the simulation, so holding on or giving the rein changed nothing. Now what the hand holds over the fence is felt.
 - **The pull as he leaves the ground** and **a rider who stays sitting** cost height over the fence.
-- Only without help for hand and seat, and only in rides with the nature switch. All 60 compared rides without it are the same to the last bit.
+- Only without help for hand and seat, and only in rides with the nature switch. Revision 30 stays as it was. What came new with 32: who never folds pays more than before, and who folds and is thrown back all the same pays only for how far he hangs behind.
 
 ## What looked like luck and is none
 
@@ -33,7 +32,7 @@ A faultless rider had 10 poles down in 1500 fences, and 8 of them at the same on
 
 ## What a master can do that a good player cannot yet
 
-Clear rounds out of 16, on three courses in Paris:
+Clear rounds out of 16, on three courses in Paris, still on revision 30:
 
 | | 1.20 m | 1.40 m | 1.60 m |
 | --- | --- | --- | --- |
@@ -54,8 +53,8 @@ Sixteen rounds are few, a difference of two or three says nothing. What holds is
    | Comes back with the horse | 1 | 9 |
    | Drops into the saddle | 15 | 19 |
    | Stays up | 7 | 19 |
-6. **He rides on at once behind the fence.** A second of doing nothing costs 1.7 s at 1.60 m.
-7. **He buys time where it is cheap.** Leg to the fence saves about half a second and costs a pole 15 % more often.
+6. **He rides on at once behind the fence.** A second of doing nothing costs about half a second.
+7. **He buys time where it is cheap.** Leg to the fence saves half a second at 1.60 m and costs a pole 22 % more often.
 
 ## Still without weight
 
