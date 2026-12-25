@@ -27,7 +27,7 @@ function skin(root:T.Object3D){
  root.traverse(o=>{if(o instanceof T.Mesh&&o.visible&&/Thalia|^Rider/i.test(o.name)){const n=o.geometry.attributes.position.count,by=Math.max(1,Math.floor(n/400));list.push({o,at:Array.from({length:Math.ceil(n/by)},(_,i)=>i*by).filter(i=>i<n)})}})
  return list
 }
-export type Row={t:number,j:number,horse:number,ahead:number,up:number,back:number,h:number,size:number,top:number,foot:number,left:number,sky:number,pitch:number,fov:number,pos:T.Vector3,who:string}
+export type Row={t:number,j:number,horse:number,ahead:number,up:number,back:number,h:number,size:number,top:number,foot:number,left:number,near:number,sky:number,pitch:number,fov:number,pos:T.Vector3,who:string}
 export function film(site:number,track:number,tall:number,seed=7,every=6,comfort=false,shake=.6){
  const c=visit(tall?raised(coursesAt(site)[track],tall):coursesAt(site)[track],site,0,stops[site].sand,false,false),skill=skills.near,version=newest(0)
  const run=new Run(wasm,c,0,packAssists(skill.help),0,3,undefined,{version,mount:{...neutral,power:90,scope:90,care:85}}),man=new Rider(c,skill,seed)
@@ -46,8 +46,10 @@ export function film(site:number,track:number,tall:number,seed=7,every=6,comfort
   const e=eye.clone();e.position.copy(pos);e.lookAt(target);e.rotateZ(lens.roll);e.fov=fov;e.updateProjectionMatrix();e.updateMatrixWorld()
   let top=9,foot=-9,left=9,right=-9,who=''
   for(const {o,at} of points)for(const i of at){o.getVertexPosition(i,p).applyMatrix4(o.matrixWorld).project(e);if(p.y>1.5||p.z>1)continue;if(.5-.5*p.y<top)who=o.name;top=Math.min(top,.5-.5*p.y);foot=Math.max(foot,.5-.5*p.y);left=Math.min(left,.5+.5*p.x);right=Math.max(right,.5+.5*p.x)}
+  // How large a metre of him is in the picture, whatever he does with his legs and his back.
+  const middle=p.set(s[1],s[33]+s[17]+1.25,-s[2]).applyMatrix4(e.matrixWorldInverse),near=1/(-2*middle.z*Math.tan(fov*Math.PI/360))
   const d=Math.sin(s[3]),k=Math.cos(s[3]);p.set(pos.x+900*d,pos.y,pos.z-900*k).project(e)
-  rows.push({t:s[0],j:s[24],horse:0,ahead:0,up:pos.y-s[33],back:Math.hypot(pos.x-s[1],pos.z+s[2]),h:s[17],size:foot-top,top,foot,left:(left+right)/2,sky:.5-.5*p.y,pitch:Math.atan2(pos.y-target.y,Math.hypot(target.x-pos.x,target.z-pos.z))*57.3,fov,pos:pos.clone(),who})
+  rows.push({t:s[0],j:s[24],horse:0,ahead:0,up:pos.y-s[33],back:Math.hypot(pos.x-s[1],pos.z+s[2]),h:s[17],size:foot-top,top,foot,left:(left+right)/2,near,sky:.5-.5*p.y,pitch:Math.atan2(pos.y-target.y,Math.hypot(target.x-pos.x,target.z-pos.z))*57.3,fov,pos:pos.clone(),who})
  }
  // Metres past the front rail, for the horse and for the lens.
  const past=(i:number,x:number,v:number)=>{const g=c.g[i];return (x-g.p[0])*g.d[0]+(v-g.p[1])*g.d[1]}
@@ -73,7 +75,7 @@ if(site){
 // and a treble, an open water. The game has no triple bar.
 let fences=0
 for(const [site,tall,track] of [[5,160,0],[1,130,0],[7,110,0],[7,160,0]] as const){
- const f=film(site,track,tall),name=stops[site].city+' '+tall/100,worst={off:9,top:9,land:9,later:9,least:9,air:9,feet:0,rise:9,high:0,back:0,over:9,wing:9,held:0}
+ const f=film(site,track,tall),name=stops[site].city+' '+tall/100,worst={off:9,top:9,land:9,later:9,least:9,fold:9,metre:9,air:9,feet:0,rise:9,high:0,back:0,over:9,wing:9,held:0}
  f.which.forEach((g,n)=>{
   const q=f.c.g[g],off=f.offs[n],land=f.lands[n];if(!q||!land||f.lands[n]-off<60)return
   const at=(t:number)=>f.rows.reduce((a,r)=>Math.abs(r.t-t)<Math.abs(a.t-t)?r:a),last=f.rows.filter(r=>r.t<=off&&r.t>off-54),size=last.reduce((x,y)=>x+y.size,0)/last.length
@@ -88,17 +90,22 @@ for(const [site,tall,track] of [[5,160,0],[1,130,0],[7,110,0],[7,160,0]] as cons
   if(q.k===1){for(const r of [over,back]){w.over=Math.min(w.over,r.up-q.h);w.high=Math.max(w.high,r.up-Math.max(q.h,1.3))}w.wing=Math.min(w.wing,q.w/2-Math.abs((over.pos.x-q.p[0])*q.d[1]+(over.pos.z+q.p[1])*q.d[0]))}
   // In a combination it may still wait for the rail of the fence before: two and a half seconds after the touch it is back.
   const waits=(t:number)=>f.run.rec.events.some(e=>e.type===6&&e.tick<t&&e.tick>t-300)
-  w.later=Math.min(w.later,at(land+120).size/size);w.least=Math.min(w.least,...after.map(r=>r.size/size));w.back=Math.max(w.back,...after.filter(r=>!waits(r.t)).map(r=>r.back)/*metres*/)
+  w.later=Math.min(w.later,at(land+120).size/size);w.least=Math.min(w.least,...after.map(r=>r.size/size));
+  // Where the outline is lowest: how large a metre of him is there. And the least that a metre ever is.
+  const metre=last.reduce((x,y)=>x+y.near,0)/last.length,small=after.reduce((a,r)=>r.size<a.size?r:a);if(small.size/size<.93)w.fold=Math.min(w.fold,small.near/metre);w.metre=Math.min(w.metre,...after.map(r=>r.near/metre));w.back=Math.max(w.back,...after.filter(r=>!waits(r.t)).map(r=>r.back)/*metres*/)
  })
  console.log(name.padEnd(10),Object.entries(worst).map(([k,v])=>k+' '+v.toFixed(2)).join(', '))
  // The outline of a horse breathes by a twelfth within a stride of canter, so a twentieth is no difference.
  // Since the rider stands in his irons between the fences he is a twentieth taller in the last stride, and
  // folds in the first of the landing: for a tenth of a second the pair is a tenth lower, whatever the lens does.
- assert(worst.off>.95&&worst.land>.95&&worst.later>.89&&worst.top>(tall>140?1.03:1.01),name+': he is as large at the take-off, at the landing and a second later as in the last stride, and no smaller at the top, over a high fence larger')
- assert(worst.least>.89,name+': and never clearly smaller in between');assert(worst.air>.035,name+': his helmet keeps its distance from the edge');assert(worst.feet<1.04,name+': he lands with his feet in the picture')
- assert(worst.rise>.01,name+': he goes up through the horizon');assert(worst.back<5.1,name+': the lens stays close')
- assert(worst.over>.38&&worst.high<.8,name+': the lens passes just above the rail')
- // In the narrow ring of Paris the poles are shorter and he turns to them later: a metre is still well clear.
+ assert(worst.off>.95&&worst.land>.95&&worst.later>.92&&worst.top>(tall>140?1.03:1.01),name+': he is as large at the take-off, at the landing and a second later as in the last stride, and no smaller at the top, over a high fence larger')
+ // Until riding 29 the outline alone was asked for, more than .89 of the last stride. On riding 30 a horse who jumps high over
+ // a low fence lands with his hind feet far under him and the rider lies on his neck: the outline is .88 there for a tenth
+ // of a second, while a metre of him is as large as before or larger. The lens answers for the metre, he for the fold.
+ assert(worst.fold>.97,name+': where he folds, the lens is as near as in the last stride: '+worst.fold.toFixed(3));assert(worst.metre>.88,name+': and it never leaves him: '+worst.metre.toFixed(3));assert(worst.least>.87,name+': he is never clearly smaller in between')
+ assert(worst.air>.035,name+': his helmet keeps its distance from the edge');assert(worst.feet<1.02,name+': he lands with his feet in the picture')
+ assert(worst.rise>.01,name+': he goes up through the horizon');assert(worst.back<5,name+': the lens stays close')
+ assert(worst.over>.38&&worst.high<.8,name+': the lens passes just above the rail');// In the narrow ring of Paris the poles are shorter and he turns to them later: a metre is still well clear.
  assert(worst.wing>.9,name+': and between the wings')
  // Where a rail goes it waits, but not so long that he is lost.
  assert(!worst.held||worst.held>6&&worst.held<8.5,name+': it waits for a rail that goes')
