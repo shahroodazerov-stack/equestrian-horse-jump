@@ -28,6 +28,10 @@
 //   moment(actor,'beaten',t)             fence (.5 to 1.5), the head sinks, then he strokes her all the same (2.3). beaten: long rein,
 //                                        eyes down, one breath. The lens for clear: in front, eye=[6,1.8,1.6], fov 24, from 0 on;
 //                                        for rail: eye=[3.5,1.9,2.6]; for beaten: the long lens from behind.
+//   moment(actor,'stand',t,{nth,side})   0 to 3.7 s, on the lap of honour at the canter. He greets the stand on his `side` (1 right,
+//                                        -1 left), and with each `nth` in another way: a fist thrown up out of the irons, a wave to
+//                                        the last row, both arms, three claps for the mare and then the open hand (it was her), the
+//                                        fist on the heart and then out to them. Which comes first is his own. Big enough for behind.
 //
 // After a round of the player the last three come by themselves, from the events of the ride (version 26 on).
 // tools/shoot/rider-clay.ts draws them: '{"moment":"clear"}'.
@@ -42,10 +46,10 @@ const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 const span=(t:number,a:number,up:number,b=Infinity,down=.4)=>smooth((t-a)/up)*(1-smooth((t-b)/down))
 const hit=(t:number,at:number,up=.10,down=.22)=>smooth((t-at+up)/up)*(1-smooth((t-at)/down))
 
-export const moments=['lane','greet','ready','clear','rail','beaten','taken','prize'] as const
+export const moments=['lane','greet','ready','clear','rail','beaten','taken','prize','stand'] as const
 export type Name=typeof moments[number]
-export const lasts:Record<Name,number>={lane:7,greet:2.6,ready:2.6,clear:6,rail:5.4,beaten:5,taken:3.2,prize:26}
-export type Told={at?:Vector3,to?:Vector3,along?:Vector3,place?:number,hand?:number}
+export const lasts:Record<Name,number>={lane:7,greet:2.6,ready:2.6,clear:6,rail:5.4,beaten:5,taken:3.2,prize:26,stand:3.7}
+export type Told={at?:Vector3,to?:Vector3,along?:Vector3,place?:number,hand?:number,nth?:number,side?:1|-1}
 export type Asked=Told&{name:Name,t:number}
 export function moment(actor:{root:Object3D},name?:Name,seconds=0,told:Told={}){
  actor.root.userData.moment=name?{...told,name,t:seconds} satisfies Asked:undefined
@@ -67,7 +71,8 @@ export function clasp({to,along,t,name,hand=0}:Asked,root:Object3D):{at:Vector3,
 // ---- What the body has to do -------------------------------------------------------------
 // Where a hand goes that has left its rein. air: metres from its shoulder, forward, up and out. neck: on the side of the neck,
 // along it, up and off the skin, as in ride-pat.ts. thigh: hanging down behind it. held: the hand of somebody else.
-export type Hand={off:number,air:number,to:[number,number,number],neck:number,on:[number,number,number],held:number,flat:number,shut:number}
+// far: how much of the last bend goes out of the elbow, 0 to 1.
+export type Hand={off:number,air:number,to:[number,number,number],neck:number,on:[number,number,number],held:number,flat:number,shut:number,far?:number}
 export type Act={
  up:number                                 // stands in the irons, 0 to 1
  pelvis:number,chest:number,lift:number    // on top of his seat
@@ -95,6 +100,52 @@ const glad:readonly Joy[]=[
 ]
 const short=[.55,.25,.55,0,1,.55]
 const peak=[false,false,false,true,false,true] // who touches the peak at the salute
+
+// ---- The winner and the stand --------------------------------------------------------------
+// Five ways to greet a full house, each to be read from thirty metres behind him. One hand has the reins, except in the third.
+const orders:readonly (readonly number[])[]=[[0,3,1,4,2],[0,2,3,1,4],[1,0,3,4,2],[1,3,4,0,2],[2,1,0,4,3],[0,1,3,2,4]]
+export const wayOf=(who:number,nth:number)=>{const o=orders[who]??orders[0];return o[(nth%o.length+o.length)%o.length]}
+const greetings:readonly ((a:Act,t:number,g:Joy,s:1|-1,arm:Hand,other:Hand)=>void)[]=[
+ // Out of the irons, and the fist goes up as if it had been held down for the whole round. Two short ones after it.
+ (a,t,g,s,h)=>{
+  const up=span(t,.06,.30,2.55,.65),arm=span(t,.10,.36,2.45,.46),over=hit(t,.48,.12,.26);let pump=0;for(let i=0;i<max(2,g.pumps);i++)pump+=hit(t,1.02+.34*i,.14,.18)
+  a.up=up;a.lift=.075*up;a.chest=-.16*arm-.05*over+.10*hit(t,.12,.12,.16);a.lean=.10*s*arm;a.turn=.20*s*arm;a.shoulders=.036*arm
+  a.look=.80*s*span(t,.55,.35,2.75,.5);a.gaze=.25*s*span(t,.45,.2,2.7,.4);a.nod=.10*arm;a.raise=.16*arm
+  h.off=span(t,.02,.14,2.70,.34);h.air=arm;h.far=arm*(1-pump);h.to=[.05+.05*pump,.60+.012*over-.18*pump,.11+.03*pump];h.shut=mix(.62,g.shut?1:.05,arm);h.flat=g.shut?0:.8*arm
+  a.face.jaw=.50*span(t,.20,.16,1.9,.5);a.face.browDownL=a.face.browDownR=.25*arm
+ },
+ // To the last row under the roof: the arm long, the hand open, and the whole arm goes from side to side.
+ (a,t,g,s,h)=>{
+  const up=span(t,.10,.45,2.75,.6),arm=span(t,.12,.36,2.70,.46),w=sin(2*PI*(t-.50)/.66)*span(t,.42,.2,2.45,.4)
+  a.up=.55*up;a.lift=.02*up;a.chest=-.10*arm;a.lean=(.12+.035*w)*s*arm;a.turn=.34*s*arm;a.shoulders=.030*arm
+  a.look=1.0*s*span(t,.05,.40,2.9,.5);a.gaze=.20*s*arm;a.raise=.20*arm;a.nod=.06*arm
+  h.off=span(t,.04,.18,2.85,.34);h.air=arm;h.far=arm;h.to=[.03,.57-.06*w*w,.19+.21*w];h.flat=.9*arm;h.shut=mix(.62,0,arm)
+ },
+ // Both, wide, the head back. The mare knows the way.
+ (a,t,g,s,h,o)=>{
+  const up=span(t,.04,.34,2.35,.7),arm=span(t,.18,.30,2.30,.48),w=.5+.5*sin(2*PI*(t-.6)/.9)
+  a.up=up;a.lift=.08*up;a.chest=-.26*arm+.10*hit(t,.14,.12,.18);a.pelvis=-.03*arm;a.shoulders=.034*arm;a.nod=.22*arm*(1-span(t,1.45,.4,3,.4));a.raise=.30*arm;a.look=.75*s*span(t,1.40,.45,2.7,.5)
+  for(const [q,late] of [[h,0],[o,.07]] as const){const b=span(t,.12+late,.44,2.30-late,.50);q.off=span(t,.04+late,.16,2.55-late,.34);q.air=b;q.far=b;q.to=[-.02,.51+.05*w,.33-.05*w];q.flat=.85*b;q.shut=mix(.62,.04,b)}
+  a.face.jaw=.55*span(t,.22,.18,1.7,.6);a.face.close=.35*span(t,.35,.3,1.3,.4)
+ },
+ // First her: three claps on the side of the lens, that one hears up there. Then the reins change hands, he sits up and
+ // shows them who it was.
+ (a,t,g,s,h,o)=>{
+  const down=span(t,.04,.34,1.42,.42),show=span(t,1.66,.34,2.95,.46),beat=(t-.46)/.36,n=Math.floor(beat),x=beat-n,high=beat<0?.12*(1-smooth((t-.20)/.24)):n<3?.13*sin(PI*x)**1.5:.06*smooth((t-1.54)/.2)
+  a.up=.55*down+.30*show;a.pelvis=.10*down;a.chest=.46*down-.12*show;a.nod=-.30*down+.08*show;a.raise=-.20*down+.10*show;a.lean=-.05*s*down+.10*s*show;a.turn=.10*s*down+.30*s*show;a.look=-.18*s*down
+  a.look+=.95*s*span(t,1.50,.35,3.05,.45);a.gaze=.25*s*show;a.shoulders=.016*show
+  o.off=span(t,.02,.16,1.52,.30);o.neck=span(t,.06,.28,1.46,.32);o.on=[.06,.05+.06*high,high];o.flat=span(t,.10,.2,1.5,.3);o.shut=.30
+  h.off=span(t,1.58,.16,3.12,.32);h.air=show;h.far=show;h.to=[.24,.10+.12*show,.52];h.flat=show;h.shut=.30
+ },
+ // On the heart, twice, and then it is theirs.
+ (a,t,g,s,h)=>{
+  const here=span(t,.08,.30,1.25,.30),give=span(t,1.24,.36,2.80,.48),knock=hit(t,.50,.12,.16)+hit(t,.90,.12,.16)
+  a.up=.25*here+.70*give;a.lift=.02*give;a.chest=.05*here-.12*give;a.lean=.13*s*give;a.turn=.05*s*here+.36*s*give;a.nod=-.16*here+.08*give;a.raise=.14*give;a.shoulders=.022*give
+  a.look=.55*s*here+.95*s*give;a.gaze=.22*s*give
+  h.off=span(t,.02,.18,2.98,.34);h.air=span(t,.08,.30,2.80,.50);const k=smooth((t-1.14)/.72),x=.05*(1-smooth(knock))*(1-k)
+  h.to=[mix(.25+x,.16,k),mix(-.15,.44,k)+.05*sin(PI*k),mix(-.17,.34,k)];h.far=k*give;h.shut=mix(1,0,k);h.flat=.85*k*give
+ }
+]
 
 const scores:Record<Name,(a:Act,t:number,who:number,asked?:Asked)=>void>={
  lane(a,t){
@@ -168,6 +219,12 @@ const scores:Record<Name,(a:Act,t:number,who:number,asked?:Asked)=>void>={
   // The hand that has all the reins stays low, in front of the pommel.
   a.crawl=[.05*lean,0]
   const smile=span(t,.10,.5,2.9,.7)*(asked?.place===1?1.40:asked?.place===2?.85:1.1),f=a.face;f.smileL=.58*smile;f.smileR=.52*smile;f.grin=.62*smile;f.cheekL=f.cheekR=.66*smile;f.browOut=.20*thanks;f.jaw=.13*thanks*(.5+.5*sin(2*PI*(t-1.2)/.32))
+ },
+ stand(a,t,who,asked){
+  const g=glad[who]??glad[0],s=asked?.side??1,j=s>0?1:0,here=span(t,.05,.5,3.0,.7),f=a.face
+  // The glad face of the finish is under all of them, and what each does with his mouth and eyes comes on top.
+  const p=joy(2.4,who);for(const n in p){const v=p[n as 'jaw'];if(typeof v==='number'&&n!=='jaw'&&n!=='blow'&&n!=='nod')f[n as 'jaw']=v*here}
+  greetings[wayOf(who,asked?.nth??0)](a,t,g,s,a.hands[j],a.hands[1-j])
  },
  prize(a,t,who,asked){
   const place=asked?.place??1,meet=(asked?.hand??1e3)-.75,alone=asked?.hand===undefined,glance=alone?2.3+.7*(who%3):meet+4.4,pat=alone?6.2+.9*(who%4):meet+3.7

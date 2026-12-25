@@ -438,14 +438,16 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    // The bit pulls the arms of one who was left behind out until they are straight.
    if(does&&does.stretch)grip.lerp(starts[j].clone().sub(shoulder).setLength(.548*armLength).add(shoulder),.8*does.stretch*(1-(own?.off??0)))
    // The elbow keeps a bend, so that it can give.
-   reach(shoulder,grip,.560*armLength,.05+.11*ramp(aid?.behind??0,0,.25))
+   reach(shoulder,grip,(.560+.014*(own?.far??0))*armLength,.05+.11*ramp(aid?.behind??0,0,.25))
    // Elbows close to the body and in front of the hip.
    const guide=seat.clone().addScaledVector(lateral,(SZ+.030+.020*sit.give+behind.elbow[j]+wave_.elbow+.08*side*sight.chest+(does?.elbow[j]??0)+(bears?.elbow[j]??0))*side)
    // Since the hands are his own the elbow hangs from the shoulder and goes along with it, in a turn most of all.
    if(aid)guide.addScaledVector(lateral,.7*(shoulder.clone().sub(seat).dot(lateral)-SZ*side))
    // The elbow of a free arm keeps to the outside, or it snaps through when the arm is long.
    if(own)guide.addScaledVector(lateral,.09*side*own.off)
-   if(own?.air)guide.lerp(shoulder.clone().add(own.to[1]>0?V(.25,.05,side*.20):V(-.20,-.30,side*.10)),own.air)
+   const above=own?ramp(own.to[1],-.15,own.far===undefined?.14:.24):0
+   // An arm that goes all the way up or out never passes the place its elbow points to: down, back and away from him.
+   if(own?.air)guide.lerp(shoulder.clone().add(own.far!==undefined?V(-.15,-.35,side*.25):V(-.20,-.30,side*.10).lerp(V(.25,.05,side*.20),above)),own.air)
    const el=bendJoint(shoulder,grip,build.upper,build.fore+.080,-1,guide,lateral)
    hand.position.copy(grip)
    const forearm=grip.clone().sub(el),flat=Math.max(.03,Math.hypot(forearm.x,forearm.z))
@@ -459,7 +461,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    if(own){
     if(own.neck)hand.quaternion.slerp(new Quaternion().setFromRotationMatrix(neckM).multiply(new Quaternion().setFromEuler(new Euler(side*FLAT[0],side*FLAT[1],FLAT[2],'YXZ'))),own.neck)
     // In the air the wrist is straight: thumb to the head above the shoulder, to the front below it, up in a handshake.
-    const free=own.held||own.air;if(meet?.turn)hand.quaternion.slerp(meet.turn,own.held);else if(free){const x=forearm.clone().normalize(),y=own.held?V(0,1,0):own.to[1]>0?V(-1,0,-.6*side):V(1,0,0);y.addScaledVector(x,-y.dot(x)).normalize();hand.quaternion.slerp(new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x,y,x.clone().cross(y))),free)}
+    const free=own.held||own.air;if(meet?.turn)hand.quaternion.slerp(meet.turn,own.held);else if(free){const x=forearm.clone().normalize(),y=own.held?V(0,1,0):V(Math.cos(pi*above),0,-side*(sin(pi*above)+.6*above));y.addScaledVector(x,-y.dot(x)).normalize();hand.quaternion.slerp(new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x,y,x.clone().cross(y))),free)}
    }
    person.wristOf(hand,j,joinHand)
    el.copy(bendJoint(shoulder,joinHand,build.upper,build.fore,-1,guide,lateral))
