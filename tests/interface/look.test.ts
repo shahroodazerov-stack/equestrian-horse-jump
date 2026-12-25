@@ -1,6 +1,6 @@
-// What must not come back. The rules stand in interface/look.md: a black page,
-// a white page, the number board, rows and hairlines, and the words of a show
-// office. This file reads every style sheet and every text of the game and
+// What must not come back. The rules stand in interface/look.md: a dark page with
+// the arena behind it, straight plates, a white cursor, one typeface in two widths,
+// and the words of a show office. This file reads every style sheet and every text of the game and
 // fails on what a machine likes to add: glow, glass, corners, capitals, and
 // sentences that want to be quoted.
 //   npx tsx tests/interface/look.test.ts          the test
@@ -42,13 +42,15 @@ const allowed:[sheet:string,piece:string,why:string][]=[
  ['web/interface/strap.css','text-transform:uppercase','The word for reins and seat stands where the family name stood, in the same capitals'],
  ['web/interface/look.css','text-transform:uppercase','The mark, which the loading page and the main menu share'],
  ['web/show/replay/replay.css','skewX(','The two bars that close over the picture before a replay and a prize-giving'],
+ ['web/interface/look.css','border-radius:.3em','The caps of the keys, as they lie on the desk'],
  ['web/style.css','url(/film/','The first picture of the film: the game opens on it']
 ]
 // What a sheet still has wrong, while somebody is at work on it. It may only fall.
 const open:Record<string,number>={}
-// Colours: black, white and grey, the red of the right flag, and what the sport
-// has: the line that was ridden, slow and fast, and green for a lead.
-const table=new Set(['111315','0b0c0d','ffffff','000000','b9bdc2','54595f','c8102e','1f7a45','2f7fb8','1f6396','d96a14','b04f05'])
+// Colours: the dark of the page, white and grey, red for a fault or the slower time, green
+// for clear or the faster one, the colour of the rider, and what the sport has: the line
+// that was ridden, slow and fast.
+const table=new Set(['111315','0a0c12','090b12','ffffff','000000','b9bdc2','54595f','d61f2c','0a874a','2f6bff','2f7fb8','1f6396','d96a14','b04f05'])
 const own:Record<string,[colours:string[],why:string]>={
  'web/speed/speed.css':[['0b1118'],'The plate of the measuring tool, not part of the game'],
  'web/yard/pages/field.css':[['57683c'],'The grass behind the photograph of the field, until it is there'],
@@ -56,7 +58,7 @@ const own:Record<string,[colours:string[],why:string]>={
  'web/interface/report.css':[['2b6d9c'],'Water on the course plan']
 }
 const full=(c:string)=>{const h=c.slice(1).toLowerCase();return (h.length<5?[...h].map(q=>q+q).join(''):h).slice(0,6)}
-const faces=/Archivo|Arial|sans-serif|inherit|Barlow/
+const faces=/Saira|Arial|sans-serif|inherit|Barlow/
 for(const f of files('web','.css')){
  const css=readFileSync(f,'utf8').replace(/\/\*[\s\S]*?\*\//g,m=>m.replace(/[^\n]/g,' ')),line=(at:number)=>css.slice(0,at).split('\n').length
  for(const m of css.matchAll(/[^{};]+/g)){

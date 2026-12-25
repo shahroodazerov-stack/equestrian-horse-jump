@@ -12,7 +12,7 @@
 /* What is measured on the ground is read from across the room. */
 #lines .size,#lines .bar{stroke-width:calc(10*var(--u));stroke-linecap:butt}
 #lines :is(.size,.bar).under{stroke-width:calc(15*var(--u))}
-#lines .tip{position:absolute;left:0;top:0;display:flex;align-items:stretch;white-space:nowrap;font:700 max(1em,13px)/1 'Archivo Variable',Arial,sans-serif;background:var(--plate);color:var(--white)}
+#lines .tip{position:absolute;left:0;top:0;display:flex;align-items:stretch;white-space:nowrap;font:700 max(1em,13px)/1 'Saira Variable',Arial,sans-serif;background:var(--plate);color:var(--white)}
 #lines .tip>*{padding:.32em .5em .28em}
 #lines .tip b{font-weight:700;background:var(--white);color:var(--ink)}
 #lines .tip.bad b{background:var(--red);color:#fff}

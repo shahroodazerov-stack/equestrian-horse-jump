@@ -13,7 +13,7 @@ body.waiting #note.call{left:var(--pad);top:auto;bottom:max(4vh,16px);transform:
 .first .carded #goal{visibility:visible}
 @media (max-width:900px){#first{right:auto;left:var(--pad);bottom:calc(max(4vh,16px) + 4em);flex-wrap:wrap;height:auto}body.waiting #note.call{bottom:calc(max(4vh,16px) + 8em)}}
 /* From the barn on to the grass: dark for a moment. */
-#dusk{position:fixed;inset:0;z-index:30;background:#0b0c0d;animation:dusk .13s ease-in both;pointer-events:none}
+#dusk{position:fixed;inset:0;z-index:30;background:#0a0c12;animation:dusk .13s ease-in both;pointer-events:none}
 #dusk.gone{animation:dawn .17s ease-out both}
 @keyframes dusk{from{opacity:0}}
 @keyframes dawn{to{opacity:0}}

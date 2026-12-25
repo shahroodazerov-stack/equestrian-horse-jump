@@ -1,28 +1,28 @@
 /* The evening in the show stable. The picture is the page (stage.css): the name
    at the top left, tomorrow's class at the top right, one row along the lower
    edge. Layout and sizes only. */
-body.in-evening{background:#0b0c0d}
+body.in-evening{background:#0a0c12}
 body.in-evening #behind{visibility:hidden}
 .evening.evening{background:none}
 .evening{--flap:20vw;position:absolute;inset:0;isolation:isolate;pointer-events:none;color:#fff;overflow:hidden}
 .evening :is(h1,p){margin:0}
 .evening header{position:absolute;left:var(--edge);top:6vh;max-width:min(34vw,30rem)}
 .evening.stage h1{font-size:min(3.9rem,5.1vw)}
-.evening .when{margin-top:.8rem;font-size:1.5rem;font-weight:640;font-stretch:80%;line-height:1.1;color:#fff;font-variant-numeric:tabular-nums}
-.evening.afterwards .when{font-size:3.4rem;font-weight:720;font-stretch:78%}
-.evening .next{position:absolute;right:var(--edge);top:6.2vh;font-size:1.32rem;font-stretch:80%;line-height:1.1;color:#fff;font-weight:470;text-align:right}
+.evening .when{margin-top:.8rem;font-size:1.5rem;font-weight:640;font-stretch:92%;line-height:1.1;color:#fff;font-variant-numeric:tabular-nums}
+.evening.afterwards .when{font-size:3.4rem;font-weight:720;font-stretch:92%}
+.evening .next{position:absolute;right:var(--edge);top:6.2vh;font-size:1.32rem;font-stretch:92%;line-height:1.1;color:#fff;font-weight:470;text-align:right}
 .evening.afterwards .next{display:none}
 .evening .next b{margin-left:.5em;font-weight:720}
-.evening .felt b{position:absolute;left:0;top:0;padding:.16em .5em;margin:-.8em 0 0 1.1rem;font-size:1.02rem;font-weight:720;font-stretch:86%;line-height:1.2;background:#fff;color:#111315}
+.evening .felt b{position:absolute;left:0;top:0;padding:.16em .5em;margin:-.8em 0 0 1.1rem;font-size:1.02rem;font-weight:720;font-stretch:100%;line-height:1.2;background:#fff;color:#111315}
 .evening .felt :is([data-leg='0'],[data-leg='1']){margin-top:-2.6em}
-.evening .felt .warm{background:#c8102e;color:#fff}
+.evening .felt .warm{background:#d61f2c;color:#fff}
 .evening footer{position:absolute;left:var(--edge);right:var(--edge);bottom:4vh}
-.evening .found{font-size:1.32rem;font-weight:600;font-stretch:80%;line-height:1.2;color:#fff;min-height:1.2em}
+.evening .found{font-size:1.32rem;font-weight:600;font-stretch:92%;line-height:1.2;color:#fff;min-height:1.2em}
 .evening .bar{margin-top:.9rem;align-items:flex-end}
 .evening .actions{gap:.2rem 1rem}
 .evening .pick{display:grid;justify-items:start;gap:.5rem;padding-block:.75rem .7rem}
-.evening .two{display:flex;gap:1.1rem;font-size:1.02rem;font-weight:520;font-stretch:80%;letter-spacing:0;line-height:1;text-transform:none;align-items:baseline;font-variant-numeric:tabular-nums}
-.evening .two i{font-style:normal;font-size:1.7em;font-weight:760;font-stretch:78%}
+.evening .two{display:flex;gap:1.1rem;font-size:1.02rem;font-weight:520;font-stretch:92%;letter-spacing:0;line-height:1;text-transform:none;align-items:baseline;font-variant-numeric:tabular-nums}
+.evening .two i{font-style:normal;font-size:1.7em;font-weight:760;font-stretch:92%}
 .evening .two em{font-style:normal;font-weight:640}
 .evening .worth{margin-top:.5rem;color:#fff}
 .evening .worth .two{font-size:1.5rem;gap:2rem}

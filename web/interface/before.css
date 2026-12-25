@@ -7,8 +7,8 @@
 .before>header{display:flex;justify-content:space-between;align-items:flex-start;gap:3rem}
 .before h1{font-size:min(4.7rem,13.2vw,98vw/var(--len,7));font-weight:850;letter-spacing:-.028em;margin-left:-.05em;line-height:.9}
 .before h1.long{font-size:min(3.6rem,9.6vw,98vw/var(--len,7))}
-.before header p{margin-top:.62em;font-size:1.46rem;font-weight:620;font-stretch:80%;line-height:1.1;color:var(--white)}
-.before dl{margin:.2rem 0 0;display:grid;grid-template-columns:auto auto;gap:.5rem 1.1rem;align-items:baseline;text-align:right;font-size:1.36rem;font-stretch:78%;line-height:1}
+.before header p{margin-top:.62em;font-size:1.46rem;font-weight:620;font-stretch:92%;line-height:1.1;color:var(--white)}
+.before dl{margin:.2rem 0 0;display:grid;grid-template-columns:auto auto;gap:.5rem 1.1rem;align-items:baseline;text-align:right;font-size:1.36rem;font-stretch:92%;line-height:1}
 .before dl div{display:contents}
 .before dt{color:var(--white);font-weight:500}
 .before dd{margin:0;font-weight:760}
@@ -21,10 +21,10 @@
 .before .word :is(p,h4,small,dt,dd){color:var(--white)}
 /* The number boards on their sticks. The point of a mark is where the stick ends. */
 #boards{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-#boards b{position:absolute;left:0;top:0;width:0;height:0;will-change:transform;visibility:hidden;font-stretch:88%;font-weight:800;line-height:1}
+#boards b{position:absolute;left:0;top:0;width:0;height:0;will-change:transform;visibility:hidden;font-stretch:100%;font-weight:800;line-height:1}
 #boards b.up{visibility:visible}
 #boards i{position:absolute;left:-1px;top:0;width:2px;height:var(--stem,0);background:#fff}
-#boards span{position:absolute;bottom:0;left:0;transform:translateX(-50%);height:1em;min-width:1em;padding:0 .2em;display:grid;place-items:center;background:#fff;color:#0b0c0d}
+#boards span{position:absolute;bottom:0;left:0;transform:translateX(-50%);height:1em;min-width:1em;padding:0 .2em;display:grid;place-items:center;background:#fff;color:#0a0c12}
 #boards .key i,#boards .key span{background:var(--red)}
 #boards .key span{color:#fff}
 #boards b.up span{animation:before-up .16s cubic-bezier(.2,.8,.3,1)}
@@ -33,9 +33,9 @@
 .before .bar .actions{display:flex;align-items:center;flex-wrap:wrap;margin-left:0;gap:.2rem .4rem}
 .before .bar .primary{font-size:2.5rem;font-weight:840;letter-spacing:-.022em;min-height:3.9rem;margin-right:.9rem}
 .before .bar .secondary{font-size:1.12rem;min-height:3rem}
-.before .secondary small{margin-left:.5em;font-size:1em;font-weight:560;font-stretch:80%;text-transform:none;color:var(--soft)}
+.before .secondary small{margin-left:.5em;font-size:1em;font-weight:560;font-stretch:92%;text-transform:none;color:var(--soft)}
 .before .bar .legend.prompts{display:flex;align-items:center;align-self:center;margin:0;padding:0;gap:1.5rem;flex:none}
-.before .prompts button{display:flex;align-items:center;font-weight:600;font-stretch:90%;font-size:.88rem;padding:.35em 0;color:var(--white);background:none}
+.before .prompts button{display:flex;align-items:center;font-weight:600;font-stretch:100%;font-size:.88rem;padding:.35em 0;color:var(--white);background:none}
 .before .prompts :is(i.k,i.p){display:contents}
 body:not(.pad) .before i.p,body.pad .before i.k{display:none}
 .before .prompts .here:after{inset:-.1em -.75em}

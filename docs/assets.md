@@ -82,7 +82,7 @@ The horse appears in the stills in `stable/`, `venues/` and `home-*.webp`, so th
 | Music: `sound/music/*.mp3` | Written for the game and played by `tools/music` from recorded notes of [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) by Versilian Studios: Sam Gossner, Simon Dalzell, Elan Hickler (commit 4403009, CC0). The composition is our own. See [music.md](music.md) |
 | Breath, tack, scuffs, and hooves until the packs have loaded | Freesound recordings by craigsmith, gbnelso, Garuda1982 and mrrap4food. See [field-audio.md](field-audio.md) |
 
-Barlow Condensed, Archivo and Besley (`web/arena/besley.woff2`, the painted boards of the arenas) use the SIL Open Font License 1.1. The outlines in `web/arena/numbers-figures.ts` are figures of Barlow Condensed Bold. Three.js and meshoptimizer use the MIT licence.
+Saira (all pages and the ride display), Barlow Condensed, Archivo and Besley (`web/arena/besley.woff2`, the painted boards of the arenas) use the SIL Open Font License 1.1. The outlines in `web/arena/numbers-figures.ts` are figures of Barlow Condensed Bold. Three.js and meshoptimizer use the MIT licence.
 
 ## How they were made
 

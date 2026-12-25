@@ -1,7 +1,7 @@
 /* After the finish only the name, the result and the voices are in the picture. */
 .away :is(.corner,#prompt,#mark,#rating,#radar,#card,#note){display:none}
 .away .on{position:absolute;right:var(--pad);bottom:max(4vh,16px);pointer-events:auto;opacity:0;animation:on .1s 1.2s forwards}
-.away .on button{min-height:2.3rem;color:#fff;background:var(--plate);--face:#fff;--mark:#0b0c0d}
+.away .on button{min-height:2.3rem;color:#fff;background:var(--plate);--face:#fff;--mark:#0a0c12}
 /* In a low window the pair needs the lower corner. */
 @media (max-height:560px){.away .on{bottom:auto;top:max(3vh,12px)}.away .on button{min-height:2.1rem}}
 @keyframes on{to{opacity:1}}

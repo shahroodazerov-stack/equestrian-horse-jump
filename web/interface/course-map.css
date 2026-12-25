@@ -4,7 +4,7 @@
 #radar svg{display:block;overflow:visible;margin:-.7em}
 #radar path{fill:none;stroke:#fff;stroke-width:2.3;stroke-linejoin:round}
 #radar .all{stroke-opacity:.78}
-#radar .under{stroke:#0b0c0d;stroke-width:4.4;stroke-opacity:.42}
+#radar .under{stroke:#0a0c12;stroke-width:4.4;stroke-opacity:.42}
 #radar .ahead{stroke-width:4}
 #radar .ahead.under{stroke-width:7.4;stroke-opacity:.6}
 #radar .bar{stroke-width:4;stroke-opacity:.92}
@@ -13,8 +13,8 @@
 #radar .bar.on{stroke-width:5.4;stroke-opacity:1}
 #radar .bar.bad{stroke:var(--red);stroke-width:5.4;stroke-opacity:1}
 #radar circle{fill:#fff}
-#radar .dot circle:first-child{fill:#0b0c0d}
-#radar .ghost circle{fill:var(--soft);stroke:#0b0c0d;stroke-width:2}
+#radar .dot circle:first-child{fill:#0a0c12}
+#radar .ghost circle{fill:var(--soft);stroke:#0a0c12;stroke-width:2}
 .hud-minimal #radar,.hud-off #radar{display:none}
 /* Where the thumbs need the lower corner it hangs under the next fences. */
 @media (pointer:coarse){#radar{bottom:auto;top:calc(var(--foot) + 8em);font-size:.8em}}

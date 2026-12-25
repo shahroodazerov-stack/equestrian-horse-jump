@@ -5,7 +5,7 @@ import {CanvasTexture,Color,Mesh,MeshBasicMaterial,PlaneGeometry,SRGBColorSpace,
 import {tr} from '../../../content/text'
 import {onRide} from '../../app/ride/listen'
 import {app} from '../../app/state'
-const wide=2048,high=430,face="'Saira Variable',Saira,'Archivo Variable',Arial"
+const wide=2048,high=430,face="'Saira Variable',Arial"
 // Metres behind the pair, the share of the width of the picture, and how far over its middle it stands, as a share of the height.
 const behind=3.2,share=.86,over=.155
 let mesh:Mesh<PlaneGeometry,MeshBasicMaterial>|undefined,drawn='',ratio=1

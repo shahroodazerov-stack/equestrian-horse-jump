@@ -22,7 +22,7 @@ export function creditsPage(){
    tr`And from CC0 recordings on ${to('https://freesound.org','Freesound')} by ${'klakmart, kvgarlic, Duasun, BeeProductive, Alexbuk, tomstales, DanGasior, straget, mike_stranks, rabban625, SamuelGremaud, nathankwright, pmoss2, cyoung510, warukunai, Canardo55, SamsterBirdies, D4XX, TRP, nonamethefish, freemaster2, NapierFreesound, bruno.auzet, gerainsan, Vrymaa, itinerantmonk108, genghisattenborough, richwise, zachrau, craigsmith, selsel, TheKingOfGeeks360'}.`+' '+
    tr`Towns, harbours and nights round the arenas, cut and looped: ${to('https://freesound.org/s/756717/','“Outdoor Night/Evening Far City Skyline Ambience”')} by EvanBoyerman and ${to('https://freesound.org/s/530751/','“200801_1250_FR_NightCrickets.wav”')} by kevp888, ${by()}. From CC0 recordings by ${'monotraum, nathanvladimirovich, gpag1, mikewest, richwise, craigsmith, Danjocross, bruno.auzet, TRP, FunWithSound, DangerLaef, 5ro4'}.`+' '+
    tr`Music written for this game, played with recorded notes from ${to('https://github.com/sgossner/VSCO-2-CE','VSCO 2 Community Edition')} by Versilian Studios: Sam Gossner, Simon Dalzell and Elan Hickler (CC0).`],
-  [tr`Type and software`,tr`Archivo, Barlow Condensed and Besley (SIL Open Font License 1.1). Three.js (MIT).`]
+  [tr`Type and software`,tr`Saira, Archivo, Barlow Condensed and Besley (SIL Open Font License 1.1). Three.js (MIT).`]
  ]
  return `<div class="credits">${parts.map(([head,rest])=>`<section><h4>${head}</h4><p>${rest}</p></section>`).join('')}<p class="own">${tr`Original courses and fictional competitors. Grand Prix arenas are artistic interpretations of real venues. This independent game has no official affiliation.`}</p></div>`
 }

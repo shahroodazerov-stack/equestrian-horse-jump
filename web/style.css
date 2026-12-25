@@ -1,3 +1,5 @@
+@import '@fontsource-variable/saira/wdth.css';
+/* What is painted in the arenas and written in the barn. */
 @import '@fontsource-variable/archivo/wdth.css';
 /* The big screens beside the ring are set in Barlow Condensed. */
 @import '@fontsource/barlow-condensed/latin-600.css';
@@ -36,14 +38,13 @@ canvas#arena,#behind,#ui,.cover{position:fixed;inset:0;width:100%;height:100%;to
 @keyframes page-in{from{transform:translateX(-12%)}}
 /* The game opens on the first picture of the film behind the main menu, so that
    the menu is there before one sees it come. */
-#load{z-index:10;position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:6vh var(--edge) 4vh;color:#fff;background:#0b0c0d url(/film/sun.webp) 78% 50%/cover}
+#load{z-index:10;position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:6vh var(--edge) 4vh;color:#fff;background:#0a0c12 url(/film/sun.webp) 78% 50%/cover}
 #load:before{content:'';position:absolute;inset:0;z-index:-1;background:#0008}
-#load small{color:#fff;font-weight:600;font-stretch:80%;font-size:1.32rem;max-width:34rem;line-height:1.25}
+#load small{color:#fff;font-weight:600;font-stretch:92%;font-size:1.32rem;max-width:34rem;line-height:1.25}
 /* A pole that comes together piece by piece. */
-#pole{display:flex;width:min(27rem,70vw);height:.55rem;margin-top:1.1rem}
+#pole{display:flex;width:min(27rem,70vw);height:.24rem;margin-top:1.1rem}
 #pole i{flex:1;background:#ffffff2e}
 #pole i.on{background:#fff}
-#pole i.on:nth-child(odd){background:var(--red)}
 .foot{display:flex;align-items:center;gap:.3rem 1.5rem;flex-wrap:wrap;color:var(--soft);font-size:.95rem}
 a.kit{color:var(--soft);text-underline-offset:.22em}
 /* Text keeps one left edge; the board reaches past it. */
@@ -73,7 +74,7 @@ a.kit{color:var(--soft);text-underline-offset:.22em}
 .stats,.pairrow,.inline,.strip{display:flex;align-items:center;gap:1em;flex-wrap:wrap}
 .stats{gap:.8em 2.1em;margin-bottom:1.2em}
 .stat .tiny,.stat small{display:block}
-.stat strong,.block strong{display:block;font-size:2em;font-weight:720;font-stretch:82%;line-height:1.1}
+.stat strong,.block strong{display:block;font-size:2em;font-weight:720;font-stretch:92%;line-height:1.1}
 .pairrow{margin:1.1em 0 .5em}
 .pairrow img{width:5.4em;height:3.6em;object-fit:cover}
 .pairrow small{color:var(--soft)}
@@ -83,7 +84,7 @@ a.kit{color:var(--soft);text-underline-offset:.22em}
 .goals{display:grid;max-width:31rem;margin:1em 0 0}
 .goals>div{display:grid;grid-template-columns:auto 1fr auto;gap:.8em;align-items:baseline;padding:.36em 0;border-bottom:1px solid var(--line)}
 .goals>div:first-child{border-top:1px solid var(--line)}
-.goals b,.goals strong{font-weight:680;font-stretch:88%}
+.goals b,.goals strong{font-weight:680;font-stretch:100%}
 .goals strong{font-size:1.18em}
 .goals small{color:var(--soft)}
 .why b{color:var(--white);font-weight:680;margin-right:.6em}
@@ -155,7 +156,7 @@ details p{margin-bottom:.6em}
 .opt.part{min-height:1.95rem}
 .opt.part>span{padding-left:1.1em;color:var(--soft)}
 .opt.part.here>span{color:inherit}
-.opt output{min-width:8.6rem;text-align:right;font-weight:680;font-stretch:88%}
+.opt output{min-width:8.6rem;text-align:right;font-weight:680;font-stretch:100%}
 .opt input[type=range]{width:clamp(5rem,10vw,12rem)}
 .opt input[type=range]+output{min-width:4.6rem}
 .opt:is(button) output{text-align:center}
@@ -174,7 +175,7 @@ details p{margin-bottom:.6em}
 .season{min-height:0;display:flex;flex-direction:column}
 .stop{min-height:0;display:flex;flex-direction:column;gap:1rem;overflow:auto;scrollbar-width:none;margin-inline:calc(-1*var(--in));padding-inline:var(--in)}
 .stop>*{flex:none}
-.stop h3{font-size:2.1rem;font-weight:800;font-stretch:78%;line-height:1}
+.stop h3{font-size:2.1rem;font-weight:800;font-stretch:92%;line-height:1}
 .stop h3+small{display:block;color:var(--soft);margin-top:.2rem}
 .cities{position:relative;flex:1;min-height:0;overflow:auto;margin-left:calc(-1*var(--in));padding-left:0;scrollbar-width:thin;scrollbar-color:var(--soft) transparent;touch-action:pan-y}
 .cities h4{padding:.9rem var(--in) .2rem;color:var(--soft);font-weight:560;font-stretch:100%;font-size:.94rem}
@@ -184,7 +185,7 @@ details p{margin-bottom:.6em}
 .cities button:before{content:'';position:absolute;inset:auto var(--in) 0;border-bottom:1px solid var(--line)}
 .cities button[aria-pressed=true]:before{border-bottom:.14rem solid var(--white)}
 .cities img{width:1.5rem;height:1rem;object-fit:cover}
-.cities b{font-size:1.1rem;font-weight:700;font-stretch:82%;overflow:hidden;text-overflow:ellipsis}
+.cities b{font-size:1.1rem;font-weight:700;font-stretch:92%;overflow:hidden;text-overflow:ellipsis}
 .cities :is(small,span,em){color:var(--soft);overflow:hidden;text-overflow:ellipsis;font-size:.96rem}
 .cities em{text-align:right}
 .classes{display:grid}
@@ -192,7 +193,7 @@ details p{margin-bottom:.6em}
 .classes .head{color:var(--soft);font-size:.94rem;padding-bottom:.2rem;border-bottom:1px solid var(--line)}
 .classes :is(span,em):not(:first-child){text-align:right}
 .classes button{min-height:2.15rem;padding-block:.15rem}
-.classes b{display:block;font-size:1.15rem;font-weight:700;font-stretch:82%;line-height:1.15}
+.classes b{display:block;font-size:1.15rem;font-weight:700;font-stretch:92%;line-height:1.15}
 .classes small{display:block;color:var(--soft);line-height:1.2}
 .classes em{color:var(--soft)}
 .fit{display:grid;gap:.3rem;align-items:start}
@@ -200,7 +201,7 @@ details p{margin-bottom:.6em}
 /* It stays in sight below the choices, also with large letters. */
 .stop .primary{position:sticky;bottom:0;z-index:2;margin-left:calc(-1*var(--in));width:max-content;background:var(--page)}
 .mountchip{display:flex;align-items:center;gap:.75em;width:calc(100% + 2*var(--in));margin-inline:calc(-1*var(--in));padding:.25em var(--in)}
-.mountchip b{font-size:1.2rem;font-weight:700;font-stretch:82%}
+.mountchip b{font-size:1.2rem;font-weight:700;font-stretch:92%}
 .mountchip img{width:3.6em;height:2.4em;object-fit:cover;display:block}
 .zones{display:flex;flex-wrap:wrap;margin-left:-.8rem}
 .zones button,.mounts button{--pad-x:.8rem;padding:.35em .8rem .42em;color:var(--soft);font-weight:620}
@@ -230,7 +231,7 @@ canvas#arena.away{opacity:0}
 .fit-row>button{display:flex;align-items:center;gap:.7em;width:calc(100% + 2*var(--in));margin-inline:calc(-1*var(--in));min-height:2.3em;padding:.2em var(--in)}
 .fit-row>button span{flex:1;color:var(--soft)}
 .fit-row.on>button span{color:inherit;font-weight:660}
-.fit-row>button b{font-weight:660;font-stretch:88%;text-align:right}
+.fit-row>button b{font-weight:660;font-stretch:100%;text-align:right}
 .fit-row i,.coats i,.outfits i{flex:none;width:2.5em;height:1.15em;outline:1px solid var(--line);outline-offset:-1px}
 .edit{padding:.35em 0 1em}
 .edit .tag{margin:.9em 0 .35em;font-weight:470;color:var(--soft)}
@@ -243,7 +244,7 @@ canvas#arena.away{opacity:0}
 .dyes button{height:2.05em;border:1px solid var(--line)}
 .dyes button[aria-pressed=true]{outline:.14rem solid var(--white);outline-offset:.12rem}
 /* A colour has to stay in sight, so here the board is a frame round it. */
-.dyes .here:after{inset:-.4rem;background:none;border:.24rem solid var(--face);border-right:var(--redge) solid var(--red)}
+.dyes .here:after{inset:-.4rem;background:none;border:.24rem solid var(--face)}
 .mix{display:grid;gap:.1em;margin-top:.8em}
 .mix label{display:grid;grid-template-columns:6.4em 1fr;align-items:center;color:var(--soft);padding:0 .6em;margin:0 -.6em}
 .mix input{width:100%;min-height:1.9em}
@@ -267,7 +268,7 @@ canvas#arena.away{opacity:0}
 /* In the ring. Three things at the most: faults and time with one line above them
    (web/interface/strap.css), the number at the next fence (marker.css), and the map
    (course-map.css). */
-.hud{position:absolute;inset:0;pointer-events:none;font-size:calc(.9rem*var(--hud,1));font-weight:600;font-stretch:84%;--pad:clamp(14px,3.75vw,96px);--foot:max(5vh,14px);--white:#fff;--soft:#b9bdc2;--line:#ffffff2e;color:#fff}
+.hud{position:absolute;inset:0;pointer-events:none;font-size:calc(.9rem*var(--hud,1));font-weight:600;font-stretch:92%;--pad:clamp(14px,3.75vw,96px);--foot:max(5vh,14px);--white:#fff;--soft:#b9bdc2;--line:#ffffff2e;color:#fff}
 /* On a very wide screen the corners lie outside of what one glance takes in. */
 @media (min-aspect-ratio:21/10){.hud{--pad:calc((100vw - 200vh)/2 + 2vh)}}
 .hud .corner{position:absolute;top:max(3vh,14px);left:var(--pad);background:var(--plate);opacity:0;transition:opacity .15s}
@@ -275,9 +276,9 @@ canvas#arena.away{opacity:0}
 #caption{position:absolute;left:var(--pad);bottom:calc(var(--foot) + 7.2em);font-size:1.1em;background:var(--plate);padding:.3em .7em}
 #caption:empty{display:none}
 .no-strap .strap,.no-word #word{display:none}
-#count,.box-count{position:absolute;top:32vh;left:50%;transform:translateX(-50%);font-size:5.4rem;font-weight:800;font-stretch:82%;line-height:1;background:var(--plate);padding:.06em .3em;pointer-events:none}
+#count,.box-count{position:absolute;top:32vh;left:50%;transform:translateX(-50%);font-size:5.4rem;font-weight:800;font-stretch:92%;line-height:1;background:var(--plate);padding:.06em .3em;pointer-events:none}
 #count:empty,.box-count:empty{display:none}
-#note{position:absolute;top:9vh;left:50%;transform:translateX(-50%);width:max-content;max-width:min(76vw,44em);font-size:1.15em;font-weight:560;font-stretch:96%;line-height:1.35;background:var(--plate);padding:.45em .8em}
+#note{position:absolute;top:9vh;left:50%;transform:translateX(-50%);width:max-content;max-width:min(76vw,44em);font-size:1.15em;font-weight:560;font-stretch:100%;line-height:1.35;background:var(--plate);padding:.45em .8em}
 #note:empty{display:none}
 #note.call{font-size:1.32em;padding:.5em .85em}
 #note b{margin-left:.6em}
@@ -334,9 +335,9 @@ canvas#arena.away{opacity:0}
  .touch{display:flex;position:absolute;bottom:2.4vh;inset-inline:max(3%,env(safe-area-inset-left));align-items:end;justify-content:space-between}
  .touch>div{display:flex;gap:.3em;flex-wrap:wrap}
  .touch>div:last-child{display:grid;grid-template-columns:auto auto}
- .touch button{padding:.5em .7em;font-weight:680;font-stretch:82%;background:var(--plate);height:54px;min-width:54px;text-align:center;touch-action:none}
- .touch button:active{background:#fff;color:#0b0c0d}
- .touch [data-held=jump]{border-right:.3rem solid var(--red)}
+ .touch button{padding:.5em .7em;font-weight:680;font-stretch:92%;background:var(--plate);height:54px;min-width:54px;text-align:center;touch-action:none}
+ .touch button:active{background:#fff;color:#0a0c12}
+ .touch [data-held=jump]{}
  .touch [data-held=long]{grid-column:1/3}
 }
 @media (pointer:coarse) and (min-aspect-ratio:11/10){.touch>div:nth-child(2){position:absolute;bottom:62px;left:0}}

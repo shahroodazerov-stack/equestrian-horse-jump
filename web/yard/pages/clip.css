@@ -1,12 +1,12 @@
 /* Clipping, on the stage (stage.css): the horse from edge to edge, his name, one line
    while there is something to say, and the three cuts until the first band is off. */
-body.in-shearing{background:#0b0c0d}
+body.in-shearing{background:#0a0c12}
 body.in-shearing #behind{visibility:hidden}
 body.in-shearing canvas#arena{transition:opacity .35s}
 .shearing.shearing{--flap:8vw;position:absolute;inset:0;background:none;pointer-events:none;color:#fff}
 .shearing :is(h1,p){margin:0;color:#fff}
 .shearing header{position:absolute;left:var(--edge);top:6vh;max-width:60vw}
-.shearing .tells{margin-top:.7rem;font-size:1.5rem;font-weight:640;font-stretch:80%;line-height:1.15;opacity:0;transition:opacity .18s;font-variant-numeric:tabular-nums}
+.shearing .tells{margin-top:.7rem;font-size:1.5rem;font-weight:640;font-stretch:92%;line-height:1.15;opacity:0;transition:opacity .18s;font-variant-numeric:tabular-nums}
 .shearing .tells.on{opacity:1}
 .shearing footer{position:absolute;left:var(--edge);right:var(--edge);bottom:4vh}
 .shearing footer button{pointer-events:auto}

@@ -1,8 +1,8 @@
 /* The class of the day: the page after a ride, before it. */
 .after.day .large{font-size:min(7.4rem,51rem/var(--len))}
 .day .numbers{display:flex;gap:0 2.6rem;margin:1.9rem 0 0;line-height:1;white-space:nowrap}
-.day dt{font-size:1.05rem;font-weight:560;font-stretch:80%;color:var(--white)}
-.day dd{margin:.5rem 0 0;font-size:2.4rem;font-weight:760;font-stretch:80%}
+.day dt{font-size:1.05rem;font-weight:560;font-stretch:92%;color:var(--white)}
+.day dd{margin:.5rem 0 0;font-size:2.4rem;font-weight:760;font-stretch:92%}
 .day .five{margin-top:3.4vh}
 .day .why{margin-top:3vh}
 .day .ground{pointer-events:none}
