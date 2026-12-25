@@ -77,15 +77,12 @@ const pars=`
 `
 const underAt={value:new T.Vector3()}
 
-// What has this light already. A copy brings the lines of its original with it, and twice would be once too often:
-// a shader that says everything twice is not drawn at all.
-const done=new WeakSet<T.Material>(),ours=new WeakSet<object>()
+const done=new WeakSet<T.Material>()
 export function litByPlace(m:T.Material,env:T.Texture,cloudy:boolean){
  if(done.has(m)||!(m instanceof T.MeshStandardMaterial||m instanceof T.MeshLambertMaterial))return
  done.add(m)
  const standard=m instanceof T.MeshStandardMaterial
  if(standard){m.envMap=env}
- if(ours.has(m.onBeforeCompile)){m.needsUpdate=true;return}
  const compile=m.onBeforeCompile,key=m.customProgramCacheKey,id=key.call(m)
  // The copy of a coat that has it (web/view/ghost.ts) brings it along. Twice does not compile.
  if(id.includes('-place'))return
@@ -127,7 +124,7 @@ export function litByPlace(m:T.Material,env:T.Texture,cloudy:boolean){
     }
    `)
  }
- ours.add(m.onBeforeCompile);m.needsUpdate=true
+ m.needsUpdate=true
 }
 
 // ---- Looking at the place ---------------------------------------------------
