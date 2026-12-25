@@ -59,9 +59,13 @@ function after(c:K.Career,l:Lang):Goal|undefined{
  const y=c.state!,v=y.visit,s=K.visiting(c);if(!v||!s||v.live)return
  const i=v.done.reduce((n,d,j)=>d?j:n,-1),d=v.done[i],k=K.classes(s)[i];if(!d||!k||['nations','championship','bars'].includes(k.kind))return
  const board=standings(k,d.rows),at=board.findIndex(b=>!b.row.id),mine=board[at],next=mine.place===1?board[at+1]:board.slice(0,at).filter(b=>b.place&&b.place<mine.place).at(-1);if(!mine.place||!next?.place||next.place===mine.place||next.place>8)return
+ // Whoever is in front with one round more was in the jump-off. In a final both had a first round that counts.
+ if(next.row.r.length>mine.row.r.length)return ['jumpoff','grandprix'].includes(k.kind)&&mine.row.r[0][0]?{text:W.out({f:mine.row.r[0][0]},l),need:mine.row.r[0][0],unit:'faults'}:undefined
  const last=(b:Standing)=>{const q=b.row.r.at(-1)!;return k.kind==='phases'?q[3]??q[1]:q[1]},same=next.row.r.length===mine.row.r.length&&next.total===mine.total,gap=same?{s:Math.round(Math.abs(last(next)-last(mine))*100)/100}:next.row.r.length===mine.row.r.length?{f:Math.round(Math.abs(next.total-mine.total)*10)/10}:{f:Math.max(4,mine.row.r[0][0],next.row.r[0][0])}
  // The seconds between the first two stand on the page after the round already.
  if(gap.s!==undefined&&(mine.place===1||next.place===1))return
+ // Nor is a rail told twice: "With one rail less" is the sentence of that page.
+ if(gap.s===undefined&&mine.place>1&&gap.f===mine.total)return
  const o={name:short(K.nameOf(y,next.row.id)),...gap};return {text:mine.place===1?W.won(o,l):W.behind({...o,place:next.place},l),need:gap.s??gap.f,unit:gap.s===undefined?'faults':'s'}
 }
 

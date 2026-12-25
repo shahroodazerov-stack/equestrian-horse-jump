@@ -8,7 +8,7 @@
 .lastring .fact{position:absolute;left:var(--pad);bottom:max(7vh,20px);max-width:min(34em,calc(100vw - 2*var(--pad)));padding:.7em 1.2em .8em 1.1em;background:#0b0c0de6;pointer-events:none;visibility:hidden}
 .lastring .fact.on{visibility:visible;animation:fact .18s both cubic-bezier(.2,.7,.2,1)}
 .lastring .fact b{display:block;font-size:2.7em;font-weight:800;font-stretch:78%;line-height:1.02;letter-spacing:-.005em}
-.lastring .fact span{display:block;margin-top:.35em;font-size:1.15em;font-weight:480;line-height:1.25;color:#d9dcdf;text-wrap:balance}
+.lastring .fact span{display:block;margin-top:.35em;font-size:1.15em;font-weight:480;line-height:1.25;color:#b9bdc2;text-wrap:balance}
 .lastring.still .fact{position:static;padding:.45em 1.1em .5em}
 .lastring .list{position:absolute;left:var(--pad);bottom:max(7vh,20px);pointer-events:none}
 @keyframes fact{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}

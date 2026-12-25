@@ -63,7 +63,7 @@ export function desk(c:K.Career,m:Memory,o:Options={}){
    return {...out,facts:note([{k:'warm',at:stamp(c.season,s.week),day:w.day,place:s.place,level:s.level,h,n:out.n,of:out.of}])}
   },
   // A ride at home for what went wrong at the last show, and what came of it.
-  session(h:number){return T.session(c,m,h)},
+  session(h:number,soon=false){return T.session(c,m,h,undefined,soon)},
   trained(h:number,id:string,events:readonly RideEvent[],result?:unknown){
    const out=T.trained(c,m,h,id,events,result);if(!out)return
    return {...out,facts:note([{k:'drill',at:stamp(c.season,c.state!.week),h,what:id.split('-')[0],n:out.n,need:out.need,ok:out.done?1:0}])}

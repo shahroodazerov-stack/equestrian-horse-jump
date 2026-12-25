@@ -56,8 +56,9 @@ function reason(rounds:readonly Round[],results:readonly Result[]):Reason|undefi
 }
 export type Session={id:string,course:Course,fatigue:number,why:string,goal:string,need:number,gives:string}
 const tallOf=(h:K.Horse)=>Math.min(150,Math.max(100,Math.round(h.grade/5)*5))
-export function session(c:K.Career,m:Memory,h:number,l:Lang=tongue()):Session|undefined{
- const y=c.state!,horse=y.horses.find(q=>q.id===h),now=stamp(c.season,y.week);if(!horse||y.visit||horse.hurt||y.hurt||horse.drill?.ok||y.horses.some(q=>q.drill?.at===now)||horse.fresh<35)return
+// `soon` asks on the evening of the show already.
+export function session(c:K.Career,m:Memory,h:number,l:Lang=tongue(),soon=false):Session|undefined{
+ const y=c.state!,horse=y.horses.find(q=>q.id===h),now=stamp(c.season,y.week);if(!horse||y.visit&&!soon||horse.hurt||y.hurt||horse.drill?.ok&&!soon||y.horses.some(q=>q.drill?.at===now)||horse.fresh<35)return
  const rounds=m.facts.filter((f):f is Round=>f.k==='round'&&f.h===h&&f.at>=now-fades),last=rounds.at(-1);if(!last)return
  // One try for one show. The next show brings its own reason, or none.
  if((horse.drill?.at??-1)>=last.at)return

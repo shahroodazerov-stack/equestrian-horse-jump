@@ -20,6 +20,8 @@ import type * as K from '../career'
 // every show they rode, with you or without. `apart` counts your shows that they could
 // not enter.
 export type Foe={id:number,since:number,lot:number[],form:number[],apart?:number,last?:Met,
+ // And the last time at another show, which is what they still think of in the warm-up.
+ before?:Met,
  // How often you were to be in front of them, as it was reckoned when they were chosen.
  p?:number}
 type Met={p:string,w:number,s:number,won:boolean,gap?:number,faults?:[number,number]}
@@ -131,6 +133,7 @@ export function met(y:K.State,board:readonly Standing[],w:{p:string,w:number,s:n
  const x=front(b);if(x===.5)return
  if(f.p!==undefined){const g=y.guess??[0,0,0];y.guess=[g[0]+f.p,g[1]+x,g[2]+1].map(n=>Math.round(n*970)/1000) as Guess}
  const a=mine.row.r,r=b.row.r,same=mine.place&&b.place&&a.length===r.length&&mine.total===b.total,s=(q:Row['r'])=>q.at(-1)![3]??q.at(-1)![1],gap=same?Math.round((s(r)-s(a))*100)/100:undefined
+ if(f.last&&(f.last.w!==w.w||f.last.s!==w.s))f.before=f.last
  f.lot=[...f.lot,x].slice(-looks);f.last={...w,won:x>0,...(gap?{gap}:!same&&mine.place&&b.place&&a.length===r.length?{faults:[mine.total,b.total] as [number,number]}:{})}
 }
 // The end of a week: their places, their luck, and whether they are still the one.
@@ -161,4 +164,4 @@ const pick=(r:()=>number,used:Set<string>)=>{let n=pickOf(r,horseNames);for(let 
 // --- The save ----------------------------------------------------------------------------
 const int=(n:unknown,a=0,b=1e6)=>Number.isInteger(n)&&(n as number)>=a&&(n as number)<=b
 // What can't be read is left out, and the next week finds somebody.
-export const checkedFoe=(f:unknown):Foe|undefined=>{const q=f as Foe|undefined;return q&&int(q.id,1)&&int(q.since)&&Array.isArray(q.lot)&&q.lot.every(n=>n===0||n===1)&&Array.isArray(q.form)&&q.form.every(n=>int(n,0,99))&&(q.apart===undefined||int(q.apart))&&(q.p===undefined||q.p>=0&&q.p<=1)&&(!q.last||!!places[q.last.p]&&int(q.last.w)&&int(q.last.s)&&typeof q.last.won==='boolean')?q:undefined}
+export const checkedFoe=(f:unknown):Foe|undefined=>{const q=f as Foe|undefined;return q&&int(q.id,1)&&int(q.since)&&Array.isArray(q.lot)&&q.lot.every(n=>n===0||n===1)&&Array.isArray(q.form)&&q.form.every(n=>int(n,0,99))&&(q.apart===undefined||int(q.apart))&&(q.p===undefined||q.p>=0&&q.p<=1)&&(!q.last||!!places[q.last.p]&&int(q.last.w)&&int(q.last.s)&&typeof q.last.won==='boolean')?q.before&&!(places[q.before.p]&&int(q.before.w)&&int(q.before.s)&&typeof q.before.won==='boolean')?(({before:_,...rest})=>rest)(q):q:undefined}
