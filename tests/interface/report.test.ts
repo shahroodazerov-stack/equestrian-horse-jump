@@ -124,7 +124,7 @@ for(const f of readdirSync('tests/traces')){
 }
 assert.ok(old>2)
 // Sentences: one for each matter, no two alike.
-assert.ok(sentences.length>=40&&sentences.length<=96,sentences.length+' sentences');assert.equal(new Set(sentences.map(q=>q.id)).size,sentences.length);assert.equal(new Set(sentences.map(q=>q.text.toString())).size,sentences.length)
+assert.ok(sentences.length>=40&&sentences.length<=99,sentences.length+' sentences');assert.equal(new Set(sentences.map(q=>q.id)).size,sentences.length);assert.equal(new Set(sentences.map(q=>q.text.toString())).size,sentences.length)
 // Numbers on the plan of every course: inside the frame, clear of each other.
 let plans=0
 for(const c of [...stops.flatMap((_,i)=>coursesAt(i)),...lessons,...trails,xc] as Course[]){

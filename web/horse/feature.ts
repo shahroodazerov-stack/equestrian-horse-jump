@@ -11,7 +11,8 @@ import {moment} from '../yard/life'
 import {wornBy} from '../yard/record'
 import {buildOf,onBody,onCoat} from './build'
 import {good} from './jump-form'
-import {follow,idle} from './life'
+import {rideBehind} from '../nature/run-of'
+import {follow,stands} from './life'
 import {calm,onHorse,type Way} from './reactions'
 import {styleOf,styles,plain} from './style-table'
 
@@ -57,11 +58,12 @@ onHorse((way,course)=>{
  let known:Ride|undefined
  way.follow=(s,_,clock)=>{
   if(way.ride){follow(way,way.ride,s,clock);return}
-  const run=rideOf(s)
+  const own=rideOf(s),run=own??rideBehind<Run>(s)
   // At home, on the podium and in the walk round a course he has nothing on his mind and
   // does what horses do when they stand.
-  if(!run){way.told=undefined;way.form=good;way.mood=s[4]<.05?idle(clock,way.seed??0,way.ease??0):calm;return}
-  if(known!==run.rec)mannerOf(way,(known=run.rec).c,run.rec.mount,run.rec.horse)
+  if(!run){way.told=undefined;way.form=good;way.mood=s[4]<.05?stands(clock,way):calm;return}
+  // Whoever only rides in or goes round has nobody's name on his ride: he stays who he was.
+  if(known!==run.rec){known=run.rec;if(own||known.c.entry)mannerOf(way,known.c,known.mount,known.horse)}
   follow(way,run.rec,s,clock,run.leanAt(s))
  }
 })

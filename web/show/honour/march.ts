@@ -3,6 +3,7 @@
 // ride that was scored is never touched, and nobody keeps these.
 import {stateSize} from '../../../content/ride-events'
 import type {Course} from '../../../content/courses'
+import {shows} from '../../nature/run-of'
 import {PoseBuffer} from '../../pose'
 import {Run} from '../../run'
 import {empty,type RideEvent} from '../../sim'
@@ -30,11 +31,13 @@ export class Marcher{
  private first=0
  constructor(wasm:WebAssembly.Module,course:Course,build:number,version:number,help:number,private readonly lane:Lane,start:number,phase:number){
   // Nobody has hands and legs of his own here: the horse is ridden for all of them.
-  this.run=new Run(wasm,course,build,led(version,help),0,0,undefined,{version});this.run.follow=true;this.run.line=lane.way
+  this.run=new Run(wasm,course,build,led(version,help),0,0,undefined,{version});this.run.follow=true;this.run.line=lane.way;shows(this.run,this.run.s,this.pose.display)
   const s=this.run.s,put=along(lane.way,start)
   // He strikes off somewhere else and is set down in his place at the canter, each
-  // of them in another part of the stride.
-  for(let i=0;i<900+phase&&!(this.canters&&i>=520+phase);i++){this.hold(s);this.step(0,()=>{},[...lane.way.slice(0,2)] as [number,number][]);s[1]=put.p[0];s[2]=put.p[1];s[3]=put.yaw}
+  // of them in another part of the stride. The line lies straight ahead of that place, or he
+  // would steer at a point behind him and come into the picture leaning.
+  const ahead=Array.from({length:9},(_,k):[number,number]=>[put.p[0]+4*k*Math.sin(put.yaw),put.p[1]+4*k*Math.cos(put.yaw)])
+  for(let i=0;i<900+phase&&!(this.canters&&i>=520+phase);i++){this.hold(s);this.step(0,()=>{},ahead);s[1]=put.p[0];s[2]=put.p[1];s[3]=put.yaw}
   s[1]=put.p[0];s[2]=put.p[1];s[3]=put.yaw;this.at=start;this.run.j=0;this.first=s[0]
  }
  private hold(s:Float32Array){this.canters=s[6]>=3&&s[4]>4.6;this.speed=s[4]}

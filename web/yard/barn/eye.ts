@@ -33,11 +33,12 @@ export function eye(seed=1){
   // coat under the pointer stays the same one and only comes nearer. It follows a
   // middle that does not stir as long as the strokes are short. `by` 0 to 1 is how
   // much of it is wanted, `keep` may push the eye back out of what it must not enter.
-  close(dt:number,lens:Lens,o:{hand?:T.Vector3,by:number,near:number,fov?:number,turns?:number,still?:boolean,keep?:(p:T.Vector3)=>void}):Lens{
-   const {hand}=o,calm=o.still??steady(),want=hand?o.by:0,w=feel.swift*(calm?.6:1);lean.by+=(want-lean.by)*(1-exp(-dt*(want>lean.by?1.5:.55)))
+  // `quick` is for whoever goes down a leg: the eye comes after the hand at once.
+  close(dt:number,lens:Lens,o:{hand?:T.Vector3,by:number,near:number,fov?:number,turns?:number,quick?:number,still?:boolean,keep?:(p:T.Vector3)=>void}):Lens{
+   const {hand}=o,calm=o.still??steady(),want=hand?o.by:0,soon=calm?0:o.quick??0,w=feel.swift*(calm?.6:1)*(1+.7*soon);lean.by+=(want-lean.by)*(1-exp(-dt*(want>lean.by?1.5+2*soon:.55)))
    if(hand){
     if(!lean.known||lean.by<.02){lean.at.copy(hand);lean.known=true}
-    const d=lean.d.subVectors(hand,lean.at),far=d.length(),rests=feel.rests[calm?1:0];if(far>rests)lean.at.addScaledVector(d,(far-rests)/far*(1-exp(-dt*2.4)))
+    const d=lean.d.subVectors(hand,lean.at),far=d.length(),rests=feel.rests[calm?1:0]*(1-.75*soon);if(far>rests)lean.at.addScaledVector(d,(far-rests)/far*(1-exp(-dt*(2.4+3*soon))))
    }
    if(!lean.known)return lens
    const d=lean.d.subVectors(lean.at,lens.from),far=d.length(),before=hand?hand.distanceTo(lens.from):0;lean.goal.copy(d).multiplyScalar(max(0,far-o.near)/max(far,1e-3)*lean.by);follow(lean.off,lean.v,lean.goal,w,dt)
