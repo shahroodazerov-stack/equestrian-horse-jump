@@ -5,6 +5,7 @@ import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {canvasTexture} from './mesh'
 import {pick,withLite} from './lite'
+import {hanging} from './costume/cheek'
 import {weave} from './cloth'
 import {dress,sewn} from './costume/leather'
 import {bootColours,countryBoot,legBoot} from './costume/leg-boot'
@@ -200,13 +201,14 @@ export function saddlery(horse:T.SkinnedMesh,k:Kit){
   knit:()=>crochet(cap,new T.Color(o.edge),o.bonnet==='silver'),
   braid:()=>plaitedBand(new T.Color(o.braid)),gem:stones,wrap:()=>wound(guards)
  }
- const worn=['','halter',...k.low?[]:['wool'],...o.noseband==='flash'?['cavesson','flash']:[o.noseband],...dress||o.breast==='none'?[]:[o.breast==='martingale'?'martingale':'breast'],...dress?[]:[boots],o.browband]
+ const worn=['','cheek','halter',...k.low?[]:['wool'],...o.noseband==='flash'?['cavesson','flash']:[o.noseband],...dress||o.breast==='none'?[]:[o.breast==='martingale'?'martingale':'breast'],...dress?[]:[boots],o.browband]
  // How well powder clings to each.
  const clings:Partial<Record<Part,number>>={leather:.35,metal:.15,cloth:1,fleece:.8,boot:.5,wrap:1,rope:.8}
  for(const [part,{geometry}] of parts){
   if(part==='knit'&&o.bonnet==='none')continue
   const own=pick(geometry,worn),g=own&&part==='knit'?capOn(own,horse.geometry):own
   if(!g)continue
+  if(part==='leather'||part==='metal')g.userData.hangs=hanging(geometry)
   const skin=horse.material as T.Material,film=filmOf(skin),built=!!horse.geometry.attributes.rest,plain=make[part](),stuff=film&&clings[part]!==undefined?dirty(plain as T.MeshStandardMaterial,film.dirt,built?'rest':'position',clings[part]!,!k.low&&worked[part]?{pars:wornPars,body:worked[part]!,uniforms:{wornHair:{value:film.hair},wornWork:{value:film.motion}}}:undefined):plain,m=new T.SkinnedMesh(g,part==='leather'||part==='metal'?onSkin(stuff,workOf(skin),built):built?withRest(stuff):stuff)
   m.name='Tack '+part;m.bind(horse.skeleton,new T.Matrix4());m.frustumCulled=false
   m.castShadow=m.receiveShadow=true
