@@ -31,7 +31,7 @@ export class Yard{
  private call(sound:string,take:number,db:number,pan:number,cut:number,rate:number,at:number){
   const n=this.packs.count(sound),q=n?this.packs.take(sound,take%n):undefined;if(!q)return
   const a=this.a,node=a.createBufferSource(),air=a.createBiquadFilter(),gain=a.createGain(),side=a.createStereoPanner()
-  node.buffer=q.buffer;node.playbackRate.value=rate;air.type='lowpass';air.Q.value=.4;air.frequency.value=cut;gain.gain.value=amp(db-q.loud);side.pan.value=pan
+  node.buffer=q.buffer;node.playbackRate.value=rate;air.type='lowpass';air.Q.value=.4;air.frequency.value=Math.min(cut,20000);gain.gain.value=amp(db-q.loud);side.pan.value=pan
   node.connect(air).connect(gain).connect(side).connect(this.out);this.calls.set(node,[gain,air,side]);node.onended=()=>{this.calls.delete(node);release(a,[[node,[gain,air,side]]],.3)}
   node.start(at);this.own.told?.(sound)
  }
@@ -41,10 +41,10 @@ export class Yard{
    const hay=b.bed==='hay'?this.own.hay():undefined,q=b.bed==='hay'?undefined:this.packs.take(b.bed,0),buffer=hay?.buffer??q?.buffer;if(!buffer)return false
    const a=this.a,node=a.createBufferSource(),air=a.createBiquadFilter(),gain=a.createGain(),side=a.createStereoPanner();node.buffer=buffer;node.loop=true
    if(hay){node.loopStart=hay.from;node.loopEnd=hay.from+hay.long;node.playbackRate.value=.9}
-   air.type='lowpass';air.Q.value=.4;air.frequency.value=b.cut;gain.gain.value=0;side.pan.value=b.pan;node.connect(air).connect(gain).connect(side).connect(this.out)
+   air.type='lowpass';air.Q.value=.4;air.frequency.value=Math.min(b.cut,20000);gain.gain.value=0;side.pan.value=b.pan;node.connect(air).connect(gain).connect(side).connect(this.out)
    node.start(now,hay?hay.from+hay.long*.45:now*7.3%buffer.duration);this.loops.set(b.bed,l={node,gain,air,more:[air,gain,side],db:-Infinity})
   }
-  if(Math.abs(l.db-b.db)>.2){l.gain.gain.setTargetAtTime(amp(b.db-(b.bed==='hay'?-26:this.packs.take(b.bed,0)!.loud)),now,l.db===-Infinity?.9:.4);l.air.frequency.setTargetAtTime(b.cut,now,.3);l.db=b.db}
+  if(Math.abs(l.db-b.db)>.2){l.gain.gain.setTargetAtTime(amp(b.db-(b.bed==='hay'?-26:this.packs.take(b.bed,0)!.loud)),now,l.db===-Infinity?.9:.4);l.air.frequency.setTargetAtTime(Math.min(b.cut,20000),now,.3);l.db=b.db}
   return true
  }
  private end(l:Loop,seconds:number){l.gain.gain.setTargetAtTime(0,this.a.currentTime,seconds/4);release(this.a,[[l.node,l.more]],seconds)}

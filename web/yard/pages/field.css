@@ -10,18 +10,18 @@ body.meadow-live .meadow.meadow{background:none}
 .meadow :is(h1,p){margin:0}
 .meadow p{max-width:none}
 .meadow header{position:absolute;left:var(--edge);top:6vh;max-width:46vw}
-.meadow header p{margin-top:.7rem;font-size:1.32rem;font-weight:600;font-stretch:80%;line-height:1.2;color:#fff}
-.meadow .names{position:absolute;right:calc(var(--edge) - .6rem);top:5.6vh;max-width:44vw;display:flex;flex-wrap:wrap;justify-content:flex-end;background:var(--plate)}
-.meadow .names button{display:flex;align-items:center;gap:.4em;min-height:2.6rem;padding:.2rem .6rem;font-size:1.2rem;font-weight:560;font-stretch:80%;line-height:1;color:#fff;white-space:nowrap}
+.meadow header p{margin-top:.7rem;font-size:1.32rem;font-weight:600;font-stretch:92%;line-height:1.2;color:#fff}
+.meadow .names{position:absolute;right:calc(var(--edge) - .6rem);top:5.6vh;max-width:44vw;display:flex;flex-wrap:wrap;justify-content:flex-end}
+.meadow .names button{display:flex;align-items:center;gap:.4em;min-height:2.6rem;padding:.2rem .6rem;font-size:1.2rem;font-weight:560;font-stretch:92%;line-height:1;color:#fff;white-space:nowrap}
 .meadow .names [aria-pressed=true]{font-weight:780;border-bottom:3px solid #fff}
-.meadow .names .here{color:#0b0c0d;padding-right:calc(.6rem + var(--redge));margin-right:calc(-1*var(--redge))}
+.meadow .names .here{color:#0a0c12;padding-right:calc(.6rem + var(--redge));margin-right:calc(-1*var(--redge))}
 .meadow .names i{width:.45em;height:.8em;background:#fff}
-.meadow .names .lit{background:#c8102e}
+.meadow .names .lit{background:#d61f2c}
 .meadow footer{position:absolute;left:var(--edge);right:var(--edge);bottom:4vh}
-.meadow .tall{font-size:1.5rem;font-weight:600;font-stretch:78%;line-height:1;color:#fff}
-.meadow .tall b{font-size:5.4rem;font-weight:740;letter-spacing:-.02em;line-height:.95}
+.meadow .tall{font-size:1.5rem;font-weight:600;font-stretch:92%;line-height:1;color:#fff}
+.meadow .tall b{font-size:4.2rem;font-weight:900;font-stretch:125%;letter-spacing:-.02em;line-height:.95}
 .meadow .tall span{margin-left:1rem;font-size:1.2rem;font-weight:520}
-.meadow .line{margin-top:.5rem;font-size:1.32rem;font-weight:560;font-stretch:80%;line-height:1.25;color:#fff;max-width:44rem}
+.meadow .line{margin-top:.5rem;font-size:1.32rem;font-weight:560;font-stretch:92%;line-height:1.25;color:#fff;max-width:44rem}
 .meadow .bar{margin-top:.8rem}
 .meadow .actions{gap:.2rem .6rem}
 /* Three ways to give a lesson stand side by side with the rest of the row. */

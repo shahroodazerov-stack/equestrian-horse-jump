@@ -9,13 +9,15 @@ type Head={bone:T.Object3D,face:T.Vector3,floor:number}
 const heads=new Set<WeakRef<T.Object3D>>(),smooth=(a:number,b:number,v:number)=>{const x=clip((v-a)/(b-a));return x*x*(3-2*x)}
 // Where on a face the light is read, in metres before, over and beside the root of the nose, and which way the skin looks there.
 const spots:readonly (readonly [number,number,number,number,number])[]=[
- [.004,-.046,.036,.55,.83],[.004,-.046,-.036,.55,-.83],[.016,-.066,.014,.95,.3],[.016,-.066,-.014,.95,-.3],[.010,-.100,0,1,0]]
+ [.004,-.046,.036,.55,.83],[.004,-.046,-.036,.55,-.83],[.016,-.066,.014,.95,.3],[.016,-.066,-.014,.95,-.3],[.010,-.100,0,1,0],
+ // Where the sun comes past the peak: the cheek below its bone, half way to the strap.
+ [-.022,-.044,.056,.15,1],[-.022,-.044,-.056,.15,-1]]
 export const places=spots.length
 // How bright fair skin should be at least, before the film: there it stands at 85 to 100 of 255, as cheeks in the shade do
 // in photographs of riders. A dark skin may stay darker, but not by all that it reflects less.
 export const least=.33
-// And how many times that the brightest place on it may have. In the sun a fair cheek then stands at about 150.
-export const roof=1.5
+// And how many times that the brightest place on it may have. In the sun a fair cheek then stands at about 160.
+export const roof=1.35
 export const floorOf=(skin:readonly number[])=>least*Math.min(1,Math.pow((.2126*skin[0]+.7152*skin[1]+.0722*skin[2])/.42,.24))
 
 export function hasFace(bone:T.Object3D,face:readonly [number,number,number],skin:readonly number[]){

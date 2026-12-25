@@ -1,4 +1,4 @@
-#speed{position:fixed;z-index:200;left:50%;top:24px;transform:translateX(-50%);display:grid;gap:4px;padding:14px 22px;background:#0b1118ee;color:#fff;font:15px/1.4 'Archivo Variable',sans-serif;text-align:center}
+#speed{position:fixed;z-index:200;left:50%;top:24px;transform:translateX(-50%);display:grid;gap:4px;padding:14px 22px;background:#0b1118ee;color:#fff;font:15px/1.4 'Saira Variable',sans-serif;text-align:center}
 #speed b{font-size:19px}
 #speed small{opacity:.75}
 #speed.done{background:#0b1118;inset:4vh 4vw auto;transform:none;max-height:92vh;overflow:auto;text-align:left}

@@ -35,6 +35,7 @@ import {JOINTS,layTails,type Cut,type Flying} from './people/ride-tails'
 import {kitOf,standIn} from './people/ride-rivals'
 import {ownCoat,raising} from './costume/raised'
 import {bending} from './costume/elbow'
+import {laid,pressed,shared} from './costume/skirts'
 import {falling,falls} from './costume/falls'
 import type {Rider} from '../content/wardrobe'
 
@@ -84,6 +85,7 @@ export function loadRider(which:number){
   const legs=['twill','boot'].map(n=>parts.get(n)!.geometry);pressLeg(legs,fit);endNeck(parts.get('skin')!.geometry,parts.get('linen')!.geometry,fit);neckwear(parts.get('linen')!.geometry,parts.get('hard')!.geometry,parts.get('skin')!.geometry,['wool','collar'].map(n=>parts.get(n)!.geometry),fit,which%2?'tie':which===2?'stock':'band',which===3?-1:1);const beside=lowRim(parts.get('shell')!.geometry,parts.get('hard')!.geometry,which);harness(parts.get('hide')!.geometry,parts.get('hard')!.geometry,which%2>0,beside)
   pressCheeks(parts.get('skin')!.geometry,parts.get('strand')?.geometry,parts.get('hide')!.geometry,parts.get('hard')?.geometry,fit.face)
   assets[which]={fit,bones,parts,room:roomOf(legs,fit),skin:{pigment,relief,shade,sun},suit:sew(parts),moves:readMoves(face,parts.get('skin')!.geometry,parts.get('strand')!.geometry),hands:readHands(hands),sheet,folds,groom:readGroom(hair),cut}
+  shared(assets[which]!.suit,bones.indexOf('TailL'),bones.indexOf('TailR'));pressed(assets[which]!.suit)
  }).catch(e=>{delete waiting[which];throw e})
 }
 export const riderReady=(which:number)=>!!assets[which]
@@ -161,10 +163,11 @@ function capped(cloth:readonly T.BufferGeometry[],bones:readonly string[],fit:Bu
 const V=(p:P3)=>new T.Vector3(...p),one=new T.Vector3(1,1,1)
 export type Limb={thigh:T.Object3D,shin:T.Object3D,shoe:T.Object3D,arm:T.Object3D,sleeve:T.Object3D,hand:T.Object3D,wrist:T.Vector3}
 // What belongs to a head and not to a wardrobe: 0 no beard, 1 shaved this morning; and the colour of a full one.
-const beards:{shaved:number,full?:P3}[]=[{shaved:0},{shaved:1},{shaved:0},{shaved:0,full:[.215,.180,.138]},{shaved:0},{shaved:.95}]
+const beards:{shaved:number,full?:P3}[]=[{shaved:0},{shaved:1.2},{shaved:0},{shaved:0,full:[.215,.180,.138]},{shaved:0},{shaved:1.15}]
 const WATCH=.074 // metres from the wrist to the middle of the stopwatch
-// How deep the skin folds beside the eyes when they laugh.
-const YEARS=[1.05,1,1.2,1.5,.80,.85]
+// What the years in the wind have done to a face: the fan beside the eyes, the folds beside the nose, the bags. 1 is somebody
+// of thirty, .5 more is ten years more: Elena is 36, Marcus 40, Marta 43, Halvard 57, Luana 27 and Valentin 39.
+const YEARS=[1.4,1.5,1.65,2.3,.95,1.45]
 // Where the lids meet on the outside, from the middle between the eyes.
 const cornerOf=({globe,face,eye_R,lidsR:[at,half,low]}:Build):P3=>{const r=globe*1.06,a=at+half;return [eye_R[0]-face[0]+r*Math.cos(a)*Math.cos(low),eye_R[1]-face[1]+r*Math.sin(low),eye_R[2]-face[2]+r*Math.sin(a)]}
 const LIFT=[0,0,.5,0,0,0],WIDE=shapes.indexOf('wide')
@@ -207,7 +210,7 @@ export function rider(asked:number,mode:number,low:boolean,given:Dressed){
  const crooked:[number,number]=[80,80],raised_:[number,number]=[18,18],DEG_=180/Math.PI
  cut.name='Rider suit';cut.userData.bare=bare;Object.assign(cut.userData,{jaw,open,hands,sleeve});jaw.value.set(...fit.face,0);cut.bind(skeleton,new T.Matrix4());cut.frustumCulled=false;cut.castShadow=cut.receiveShadow=true;root.add(cut)
  const worn_=wears.map(w=>w[0]),hisCoat=ownCoat(suit,cut.userData.apart as ()=>T.BufferGeometry),lifted=raising(suit,worn_,[fit.shoulderL,fit.shoulderR],bones,hisCoat)
- const bent_=bending(suit,worn_,[{shoulder:fit.shoulderL,elbow:fit.elbowL,wrist:fit.wristL},{shoulder:fit.shoulderR,elbow:fit.elbowR,wrist:fit.wristR}],bones,hisCoat,()=>cut.userData.close===true,low)
+ const bent_=bending(suit,worn_,[{shoulder:fit.shoulderL,elbow:fit.elbowL,wrist:fit.wristL},{shoulder:fit.shoulderR,elbow:fit.elbowR,wrist:fit.wristR}],bones,hisCoat,()=>cut.userData.close===true,low),skirts_=laid(suit,worn_,bones,hisCoat,()=>cut.userData.close===true,low)
  const fromSaddle=sleeves(folds,{tone:xc?silk:coat,cloth:xc?'knit':home?'silk':'wool',second:xc?hoop:undefined,pipe:!xc&&kit.piping==='piped'?ink(kit.pipe):undefined,stud:studs[kit.buttons]},low,V(fit.elbowR).distanceTo(V(fit.wristR)));fromSaddle.root.userData.saddle=true;root.add(fromSaddle.root)
  // Across country everybody rides against the clock, and has it on the left arm.
  const clock=xc?stopwatch(hoop.clone().lerp(silk,.35),low):undefined,wrist_=V(fit.wristL),fore_=V(fit.elbowL).sub(wrist_).normalize()
@@ -342,7 +345,7 @@ export function rider(asked:number,mode:number,low:boolean,given:Dressed){
    // The skirts of the coat swing from the small of the back.
    // When he folds the cloth runs up over the seat and is drawn together there: rise, left and right.
    {const up=life.rise?.[i]??0;A.makeRotationZ(life.swing*(1+.12*a.k)).setPosition(0,0,0);if(up)A.multiply(B.makeScale(1+.05*up,1-up,1+.10*up))}n.set(-.07,.09,0);n2.copy(n).applyMatrix4(A);A.setPosition(n.sub(n2));set(at['Tail'+S],B.multiplyMatrices(pelvis,A))
-  });falling(coat_,crooked,raised_)
+  });falling(coat_,crooked,raised_);if(!bare.value)skirts_(life.stood)
   if(dressage&&tailed)layTails(tailed,bones,own.indexOf('TailL1'),life.tails??{lift:[0,0],wind:0,swing:0,beat:0})
   look(crown,life)
  }

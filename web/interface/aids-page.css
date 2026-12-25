@@ -3,16 +3,16 @@
 .aidspage.panel{--flap:40vw;display:flex;flex-direction:column;align-items:stretch;padding:4.6vh var(--edge) 3.6vh}
 .aidspage>:is(header,aside,footer){flex:none}
 .aidspage h1{font-size:min(4.6rem,9.6vh);letter-spacing:-.036em;margin-left:-.04em}
-.aidspage>header p{margin:.7rem 0 0;max-width:none;font-size:1.46rem;font-weight:620;font-stretch:80%;line-height:1.15;color:var(--white)}
+.aidspage>header p{margin:.7rem 0 0;max-width:none;font-size:1.46rem;font-weight:620;font-stretch:92%;line-height:1.15;color:var(--white)}
 .switches{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:safe center;align-items:flex-start;margin-left:-1rem;overflow:hidden auto;scrollbar-width:none}
 .switches button{position:relative;display:flex;align-items:baseline;justify-content:space-between;gap:1.6rem;width:27.5rem;padding:min(.52rem,1.06vh) calc(1rem + var(--redge)) min(.56rem,1.14vh) 1rem;line-height:1;white-space:nowrap;text-align:left;color:var(--white)}
 .switches span{font-size:1.5rem;font-weight:760;font-stretch:125%;letter-spacing:-.018em;text-transform:uppercase}
-.switches output{font-size:1.42rem;font-weight:520;font-stretch:80%;color:var(--soft)}
+.switches output{font-size:1.42rem;font-weight:520;font-stretch:92%;color:var(--soft)}
 .switches .on output{font-weight:760;color:var(--white)}
 .switches .here :is(span,output){color:var(--mark)}
 /* What the rider does with the switch off, and what the value under the board does. */
 .aidspage #aid{height:min(6.2rem,13vh);margin:0 0 min(1.2rem,2.4vh);display:flex;flex-direction:column;justify-content:flex-end;gap:.62rem}
-.aidspage #aid p{display:flex;align-items:center;margin:0;max-width:none;font-size:1.36rem;font-weight:520;font-stretch:80%;line-height:1.1;color:var(--soft);white-space:nowrap}
+.aidspage #aid p{display:flex;align-items:center;margin:0;max-width:none;font-size:1.36rem;font-weight:520;font-stretch:92%;line-height:1.1;color:var(--soft);white-space:nowrap}
 .aidspage #aid .now{font-weight:660;color:var(--white)}
 .aidspage #aid b{min-width:6.3rem;font-weight:760}
 .aidspage #aid span{display:flex;align-items:center}
