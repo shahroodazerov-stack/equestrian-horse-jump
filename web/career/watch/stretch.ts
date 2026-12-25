@@ -12,12 +12,14 @@ import {clockOf,type Found} from './find'
 export const shortest=10,wanted=12.5,longest=15
 // `lifts` are the ticks of the take-offs. As many fences as there are in that time, three
 // if possible. It begins on a cut of the director if there is one at the right time, or
-// else in the middle of the way to a fence, never in the air.
-export function opening(lifts:readonly number[],cuts:readonly Pick<Cut,'from'>[],end:number){
+// else in the middle of the way to a fence, never in the air. `sees` says whether nothing stands
+// before him in that first picture.
+export function opening(lifts:readonly number[],cuts:readonly Pick<Cut,'from'>[],end:number,sees:(t:number)=>boolean=()=>true){
  const left=(t:number)=>(end-t)/120,near=(a:number,b:number)=>Math.abs(left(a)-wanted)-Math.abs(left(b)-wanted)
  const fits=(n:number)=>(t:number)=>left(t)>=shortest&&left(t)<=longest&&lifts.filter(q=>q>t+60).length>=n&&!lifts.some(q=>t>q-70&&t<q+100)
  const free=Array.from({length:24},(_,i)=>Math.round(end-120*(longest-i*(longest-shortest)/23)))
- return [3,2,1].flatMap(n=>[cuts.map(c=>c.from).filter(fits(n)),free.filter(fits(n))]).concat([free]).find(l=>l.length)!.sort(near)[0]
+ const all=[3,2,1].flatMap(n=>[cuts.map(c=>c.from).filter(fits(n)),free.filter(fits(n))])
+ return all.slice(0,4).map(l=>l.filter(sees)).concat(all,[free]).find(l=>l.length)!.sort(near)[0]
 }
 // The tick of the rail or the stop that puts him behind you: from there on nothing can happen to
 // you any more. `his` are the faults that he brings along. Nothing where only the clock decides.
@@ -29,11 +31,11 @@ export function settled<E extends Pick<Effort,'lift'|'jump'|'stop'|'touches'>>(e
 // closer, and leaves him `after` seconds later, never in the air and never just behind a cut.
 // Nothing when the finish is as near: then one sees him home.
 const lead=5,after=3.1,near=4.5
-export function around(fall:number,lifts:readonly number[],cuts:readonly Pick<Cut,'from'>[],end:number):{from:number,to:number}|undefined{
+export function around(fall:number,lifts:readonly number[],cuts:readonly Pick<Cut,'from'>[],end:number,sees:(t:number)=>boolean=()=>true):{from:number,to:number}|undefined{
  if(end-fall<120*near)return
  const calm=(t:number)=>!lifts.some(q=>t>q-70&&t<q+100),all=(a:number,b:number)=>Array.from({length:Math.round((b-a)*10)+1},(_,i)=>Math.round(fall+120*a+12*i))
  const fits=(t:number)=>t>=0&&t>=fall-120*7.5&&t<=fall-120*3.4&&calm(t),off=(t:number)=>Math.abs(fall-120*lead-t)
- const from=[cuts.map(c=>c.from).filter(fits),all(-7.5,-3.4).filter(fits)].find(l=>l.length)?.sort((a,b)=>off(a)-off(b))[0]??Math.max(0,fall-120*lead)
+ const starts=[cuts.map(c=>c.from).filter(fits),all(-7.5,-3.4).filter(fits)],from=[...starts.map(l=>l.filter(sees)),...starts].find(l=>l.length)?.sort((a,b)=>off(a)-off(b))[0]??Math.max(0,fall-120*lead)
  const to=cuts.map(c=>c.from).find(t=>t>=fall+120*2&&t<=fall+120*4&&calm(t))??all(after,5).find(t=>calm(t)&&!cuts.some(c=>c.from<t&&c.from>t-150))??Math.round(fall+120*after)
  return {from,to:Math.min(end,to)}
 }

@@ -14,14 +14,14 @@ import {arrive} from '../../app/pages/brief'
 import {canDraw,discardDraw} from '../../app/preview'
 import {onScreen} from '../../app/screens'
 import {app,motion} from '../../app/state'
-import {cutAt,cuts,plain,undone,type Cut} from '../../director'
+import {cutAt,cuts,plain,shows,undone,type Cut} from '../../director'
 import {restart,strap,strapHtml} from '../../interface/strap'
 import {firstView} from '../../present'
 import {coreOf} from '../../riding-core'
 import {Run} from '../../run'
 import {Verdict} from '../../show/finish/verdict'
 import {Winner} from '../../show/finish/winner'
-import {invite} from '../../show/opening/rival'
+import {invite,waits} from '../../show/opening/rival'
 import {fetching,looksOf} from '../../show/honour/company'
 import * as voices from '../../show/last'
 import {lent} from '../../faces/kin'
@@ -76,7 +76,7 @@ export function show(r:Round,f:Found,done:()=>void,mine?:Mine,won?:Round){
  const own:Own={yard:wardrobe(),course:app.course,horse:app.horse,run:app.run,cam:app.cam};page('watch','watched');hang(yard);lent.clear();lent.set(l.who,{skin:l.rider.skin,...(l.rider.like?{like:l.rider.like}:{})})
  const rec={...f.ride,c:course},make=()=>new Run(coreOf(rec.version),course,rec.horse,rec.help,rec.fatigue,rec.start,rec)
  app.course=course;app.horse=course.entry!.mount%3;app.run=make();app.cam=3
- const reel=new Stock(make() as never),all=app.cfg.reduced?plain({...rec}):cuts(reel,!!mine),lifts=reel.efforts.map(e=>e.lift),rail=mine&&settled(reel.efforts,mine.his,mine.faults),list=rail&&!app.cfg.reduced?undone(reel,all,rail.e):all,part=rail&&around(rail.tick,lifts,list,rec.ticks),start=part?.from??opening(lifts,list,rec.ticks)
+ const reel=new Stock(make() as never),all=app.cfg.reduced?plain({...rec}):cuts(reel,!!mine),lifts=reel.efforts.map(e=>e.lift),rail=mine&&settled(reel.efforts,mine.his,mine.faults),list=rail&&!app.cfg.reduced?undone(reel,all,rail.e):all,sees=(t:number)=>{const {shot}=cutAt(list,t);return !shot||shows(course,shot,reel,t,t+90,6)>.95},part=rail&&around(rail.tick,lifts,list,rec.ticks,sees),start=part?.from??opening(lifts,list,rec.ticks,sees)
  quality();prepareRide(course,app.horse);wear(app.view.actor,leads(app.disk.career,r.id));app.view.reset();app.view.land.clear();motion.reset()
  film={r,f,run:app.run,list,carry:0,done,own,held:true,age:0,strides:new Strides(course),...(mine?{mine}:{}),...(part?{leaves:part.to}:{}),...(winner?{winner}:{})}
  go(start);draw(r)
@@ -132,7 +132,7 @@ export function end(){
 // yet, so the strap goes on to the one who is seen.
 function last(){
  const q=film!,{want}=q.r.job,mine=q.mine!,version=q.run.rec.version,won=!passes({faults:want.faults+mine.his,time:want.time},mine);q.held=true;back(q)
- const coat=lookOf(app.course.entry?.mount??app.horse).horse.coat,first=won&&q.winner&&!invite(q.winner)?q.winner:undefined
+ const coat=lookOf(app.course.entry?.mount??app.horse).horse.coat,first=won&&q.winner&&waits(app.course)&&!invite(q.winner)?q.winner:undefined
  q.you=first?new Winner(app.course,first,coat,version):new Verdict(app.course,won,lookOf(app.horse).rider.name??'you',version);app.lastView=0
  if(q.leaves!==undefined)voices.decided()
  if(q.leaves===undefined&&!first)return
