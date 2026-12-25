@@ -58,8 +58,8 @@ for(const land in growths)if(land in finds)growths[land]={...growths[land],finds
 export type Ring={name:string,kind:'blade'|'stalk'|'leaf'|'thing',reach:number,full:number,cell:number,tufts:number,blades:number,rows:readonly (readonly number[])[],least:number,wide:number}
 export const rings=(low:boolean,g:Growth):Ring[]=>{
  const two=[0,.52,1],one=[0,1],l:Ring[]=low?[
-  {name:'Standing blades',kind:'blade',reach:8,full:4.2,cell:1.6,tufts:62,blades:7,rows:[two,two,one],least:1.15,wide:1.6},
-  {name:'Distant blades',kind:'blade',reach:30,full:7,cell:5,tufts:8.5,blades:6,rows:[two,one],least:1.2,wide:1.8},
+  {name:'Standing blades',kind:'blade',reach:9,full:4.8,cell:1.5,tufts:74,blades:10,rows:[two,one,one,one,one],least:1.05,wide:1.6},
+  {name:'Distant blades',kind:'blade',reach:32,full:9,cell:4,tufts:11,blades:8,rows:[one],least:1.15,wide:1.8},
   {name:'Far tufts',kind:'blade',reach:96,full:22,cell:16,tufts:1,blades:4,rows:[one],least:1.3,wide:2.4}]:[
   {name:'Standing blades',kind:'blade',reach:14.5,full:6,cell:1.45,tufts:122,blades:12,rows:[two,one,one,one,one,one],least:.84,wide:1.76},
   {name:'Distant blades',kind:'blade',reach:36,full:12,cell:3.5,tufts:17,blades:7,rows:[one],least:1.0,wide:1.9},
@@ -240,7 +240,9 @@ const vertex=(ring:Ring,g:Growth,first:boolean,low:boolean)=>`
    tone=mix(leafy,${ring.kind==='stalk'?`mix(${v3(g.straw)},${v3(g.head)},head)`:v3(g.straw)}*(.62+.62*e.y),bleach*${ring.kind==='stalk'?'1.':'.82*(1.-.75*smoothstep(8.,28.,away))'})*mix(1.,gleam,smoothstep(.05,.20,tall_));
    leaf_=vec4(side,t,1.-.7*dead,mix(1.,clamp(up_,0.,1.),smoothstep(.02,.06,tall_)*.85+.15));${first&&!low?`
    // Its neighbours stand in its light.
-   lit_=sunOn(at_,warp_,share_,max(0.,made.y-g_),vec2(tall_*.92+.012,tall_*1.25),toSun.xy,toSun.z);`:''}`}`}
+   lit_=sunOn(at_,warp_,share_,max(0.,made.y-g_),vec2(tall_*.92+.012,tall_*1.25),toSun.xy,toSun.z);`:first&&ring.kind==='blade'?`
+   // What the neighbours take, as it is on the average: dark feet and tips in the sun. Without it every blade is a light speck.
+   lit_=mix(.30,1.,smoothstep(.10,.95,t));`:''}`}`}
    lean_=slope_;air_=vec3(mix(mix(.74,${g.own?'.52':'.24'},wilder_),1.,lit_)*mix(1.,.12+.88*chart4.b,smoothstep(SHADE.x,SHADE.y,distance(at,horse.xy))),mix(1.,.56,chart4.g),smoothstep(6.,24.,away));
   }
  }
