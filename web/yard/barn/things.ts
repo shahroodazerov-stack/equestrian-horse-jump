@@ -138,8 +138,8 @@ function garden(kind:'carrot'|'apple'){
   float a_=atan(on_.z,on_.y),e_=nn_(on_*140.),f_=nn_(on_*620.),near_=1.-smoothstep(.0003,.0012,length(fwidth(on_)));vec2 c_=vec2(cos(a_),sin(a_));
   float ring_=0.;for(int k=0;k<2;k++){float n_=k==0?330.:610.,x_=on_.x*n_+1.6*nn_(vec3(c_*1.3,on_.x*60.)+float(k)*7.),i_=floor(x_),g_=fract(x_)-.5,has_=smoothstep(.52,.70,nn_(vec3(c_*2.1,i_*3.7+float(k)*31.)));ring_+=has_*exp(-g_*g_*(k==0?70.:40.))*(k==0?1.:.55);}
   ring_=min(ring_,1.2);float core_=smoothstep(.0455,.0565,on_.x)*smoothstep(.0125,.0070,length(on_.yz)),end_=smoothstep(-.0555,-.0578,on_.x);
-  vec3 skin_=mix(vec3(.66,.170,.014),vec3(.74,.265,.040),smoothstep(.25,.8,e_))*(.80+.28*f_);skin_=mix(skin_,vec3(.40,.085,.010),ring_*.62);
-  float soil_=smoothstep(.66,.86,.55*e_+.45*f_+.22*ring_+.30*smoothstep(.035,.058,on_.x))*(1.-.5*licked);skin_=mix(skin_,vec3(.105,.066,.036),soil_*.75);
+  vec3 skin_=mix(vec3(.66,.170,.014),vec3(.74,.265,.040),smoothstep(.25,.8,e_))*(.80+.28*f_);skin_=mix(skin_,vec3(.44,.105,.012),ring_*.42);
+  float soil_=smoothstep(.66,.86,.62*e_+.38*f_+.06*ring_+.26*smoothstep(.035,.058,on_.x))*(1.-.5*licked);skin_=mix(skin_,vec3(.105,.066,.036),soil_*.75);
   skin_=mix(skin_,mix(vec3(.155,.150,.040),vec3(.10,.062,.030),e_),core_*.85);skin_=mix(skin_,vec3(.78,.42,.12)*(.8+.3*f_),end_);
   vec3 leaf_=mix(vec3(.150,.215,.045),vec3(.30,.27,.10),f_)*(.55+.45*smoothstep(.057,.062,on_.x));
   diffuseColor.rgb=mix(skin_,leaf_,step(.5,trim.g))*mix(1.,.80,licked);

@@ -50,8 +50,8 @@ export const facePars=`
   float u=smoothstep(.052,.128,ahead_)*smoothstep(.088,.012,off_)*(1.-jaw),v=smoothstep(.055,.120,ahead_)*smoothstep(-.050,-.008,off_)*jaw;
   // The end of the lip goes farthest and the skin behind it follows.
   float tip=u*u;vec3 go=vec3(0.);
-  go.xy+=vec2(.727,-.687)*(.0215*lipNow.y*tip+.006*abs(lipNow.x)*tip)+vec2(-.687,-.727)*(.0165*lipNow.z*tip*smoothstep(.115,.150,ahead_+.25*off_));
-  go.z+=(.0270*lipNow.x-R.z*(.22*lipNow.y+.20*lipNow.z))*tip+.007*lipNow.x*u;
+  go.xy+=vec2(.727,-.687)*(.0185*lipNow.y*tip*(1.-.35*smoothstep(.0,.045,abs(R.z)))+.006*abs(lipNow.x)*tip)+vec2(-.687,-.727)*(.0165*lipNow.z*tip*smoothstep(.115,.150,ahead_+.25*off_));
+  go.z+=(.0270*lipNow.x-R.z*(.07*lipNow.y+.13*lipNow.z))*tip+.007*lipNow.x*u;
   go.xy+=vec2(.727,-.687)*.0125*lipNow.w*v+vec2(-.687,-.727)*.0045*lipNow.w*v;go.z+=(-.0070*lipNow.x-R.z*.12*lipNow.w)*v;
   return go;}
  // What lies under them does not give way as much as they do.

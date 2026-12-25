@@ -11,6 +11,7 @@ import {arm as armOf,chestAt,shoulderAt} from './arm'
 import {eye,steady} from './eye'
 import {motes} from './motes'
 import {settle} from './settle'
+import {feelers} from './feelers'
 import {licked,thing,type Thing} from './things'
 import {act,beats,sizes,type Act,type Sweet} from './treat'
 import {mouth as lipsOf} from '../../horse/mouth'
@@ -21,7 +22,7 @@ export type Load='hay'|'oats'|'balancer'
 const place={
  manger:[1.54,0,0],bench:[2.17,0,.70],turn:-.74,        // the bench stands across the way you look
  oats:[2.21,.52,.735],pellets:[2.46,.52,.965],hay:[1.94,.51,.485],
- beside:[2.10,1.47,-.79],face:[1.68,1.215,-.31],        // where one stands to give it something, and looks
+ beside:[2.045,1.375,-.72],face:[1.69,1.185,-.325],        // where one stands to give it something, and looks
  palm:[1.73,1.105,-.345],                              // and where the open hand is then
  floor:.655,rim:.86                                     // inside of the trough
 } as {manger:number[],bench:number[],turn:number,oats:number[],pellets:number[],hay:number[],beside:[number,number,number],face:[number,number,number],palm:[number,number,number],floor:number,rim:number}
@@ -40,6 +41,7 @@ function parted(l:Loose){
  if(l.horse.userData.parted)return
  l.horse.userData.parted=true;const old=l.horse.geometry,g=new T.BufferGeometry();for(const [k,a] of Object.entries(old.attributes))g.setAttribute(k,k==='skinWeight'?a.clone() as T.BufferAttribute:a)
  g.setIndex(old.index);g.boundingSphere=old.boundingSphere;g.boundingBox=old.boundingBox;g.userData={...old.userData};l.horse.geometry=g;const m=lipsOf(l.horse,!!g.attributes.rest);if(m)l.horse.parent!.add(m)
+ const hairs=feelers(l.horse,/grey|cream|palomino/.test(l.look.coat));if(hairs)l.horse.parent!.add(hairs)
 }
 // Where the front of the mouth is on the standing head, and which way it looks.
 const front={at:V(1.399,1.429,0),out:V(.727,-.687,0)}
@@ -75,7 +77,7 @@ export function feed(set:Stage,l:Loose,m:Manner,{heading=set.heading,at=V(),seed
   const u=ease(s.over),to=V(1.50,.96,.20).lerp(V(1.18,1.02,0),u),a=mix(38,50,u)*PI/180,far=mix(1.40,2.5,u),rise=mix(24,9,u)*PI/180
   // With a treat one steps up to its head, and stays a moment while it chews.
   const v=ease(s.close),from=V(to.x+far*cos(a)*cos(rise),to.y+far*sin(rise),to.z-far*sin(a)*cos(rise)).lerp(V(...place.beside),v);to.lerp(V(...place.face),v)
-  return {from:from.applyMatrix4(root),to:to.applyMatrix4(root),fov:mix(mix(61,37,u),43,v),open:mix(mix(.008,.014,u),.0085,v),bright:mix(1.18,1.3,v)}
+  return {from:from.applyMatrix4(root),to:to.applyMatrix4(root),fov:mix(mix(61,37,u),mix(38,31,ease(s.bite/2.2)*(1-(tells?.up??0))),v),open:mix(mix(.008,.014,u),.0085,v),bright:mix(1.18,1.22,v)}
  }
  function tick(dt:number,h:Hand,width:number,height:number,still:boolean){
   s.time+=dt;s.since=busy()?0:s.since+dt;s.close=clip(s.close+(busy()||s.since<.3?dt/1.3:-dt/1.6));lens=head.see(dt,view(),{...(s.phase==='fill'||s.carry||busy()?{hand}:{}),mind:busy()?.95:.6*(1-s.over),still})
@@ -167,7 +169,7 @@ export function feed(set:Stage,l:Loose,m:Manner,{heading=set.heading,at=V(),seed
   const a=tells??act(0,sweet,m.greed,seed),g=sweets[sweet],{half,high}=sizes[sweet],there=s.carry==='treat'&&a.inside<.97;for(const [k,o] of Object.entries(sweets))o.visible=there&&k===sweet
   const wet=busy()?a.wet:0;licked.value=clip(1.6*wet);arm.hand.wet(wet)
   if(!pose)return
-  const look=basis.multiplyMatrices(pose.root,pose.face),lip=n1.copy(l.lips).applyMatrix4(look),low=V(0,-.012,0).add(lip);arm.hand.under(0,s.treat>.3?low:undefined,.047)
+  const look=basis.multiplyMatrices(pose.root,pose.face),lip=n1.copy(l.lips).applyMatrix4(look),low=V(0,-.012,0).add(lip);arm.hand.under(0,s.treat>.3?low:undefined,.056)
   if(!there){arm.hand.under(1);return}
   const out=front.out.clone().transformDirection(look),by=V().subVectors(l.lips,V(1.405,1.455,0)),mouth=front.at.clone().add(by).applyMatrix4(look).addScaledVector(P.z,.012*a.lip[0]*(1-a.inside))
   // Round on the palm until its thin end lies before his mouth.
