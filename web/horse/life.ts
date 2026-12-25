@@ -205,12 +205,12 @@ export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120,turn=s[32
   uneven(m,s,free,clock,way.seed??0,c,version)
   afterwards(m,events,s,free,way.seed??0,way.manner.jig,way.manner.glad)
   // One thing at a time has his ears (ears-say.ts), and
-  let on=0;if(!riderless)on=says(m,s,{c,version,steps,events,clock,seed:way.seed??0,manner:way.manner,free,felt,cross,raw,weary,land:flying?9:way.stood!==Infinity&&up?way.stood!:ago(H.Landing)+(way.touched??0)}).fence
+  let locked=0;if(!riderless)locked=says(m,s,{c,version,steps,events,clock,seed:way.seed??0,manner:way.manner,free,felt,cross,raw,weary,land:flying?9:way.stood!==Infinity&&up?way.stood!:ago(H.Landing)+(way.touched??0)}).fence
   if(!riderless)thanks(m,raw,{c,version,steps,events,manner:way.manner,free,clock})
   // last of all, for over a fence nothing else moves them, what the jump does with them.
   if(version>=earsSince&&c.mode===0&&!riderless){
    const of=(k=0)=>({fence:k,seed:way.seed??0,high:c.g[k]?.h??1,pricks:way.manner.ears}),down=lastOf(events,H.Landing,s[0])
-   if(up)earsAfter(m,way.stood!+to+s[43],of(left),(1-smooth((to+s[43])/.08))*(1-on*smooth((way.stood!-.75)/.3))),earsOver(m,to+s[43],to,of(lastOf(events,H.TakeOff,s[0])?.index));else if(down)earsAfter(m,ago(H.Landing),of(down.index),1-on*smooth((ago(H.Landing)-.75)/.3))
+   if(up)earsAfter(m,way.stood!+to+s[43],of(left),(1-smooth((to+s[43])/.08))*(1-locked*smooth((way.stood!-.75)/.3))),earsOver(m,to+s[43],to,of(lastOf(events,H.TakeOff,s[0])?.index));else if(down)earsAfter(m,ago(H.Landing),of(down.index),1-locked*smooth((ago(H.Landing)-.75)/.3))
   }
  })
 }
