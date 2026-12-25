@@ -66,11 +66,12 @@ export function ringOnly(sc:T.Scene){
 // Geneva. Two groups of lamps on the bridges reach him wherever he is, one from the right and
 // one from the left. The bridges span the ring forty metres apart, and he rides from one to the
 // next, so the light comes from ahead, from beside him and then from behind, and his two soft
-// shadows turn on the sand. Never steeper than sixty degrees: from overhead a helmet puts
+// shadows turn on the sand. A group is a row of lamps ten metres long: in films of the final there is a grey breath
+// under each horse and never a line, and the ring is one even bright floor from board to board. Never steeper than sixty degrees: from overhead a helmet puts
 // the face in the dark.
 type Group={tone:[number,number,number],strength:number,side:number,lead:number}
 export const fireLight:[number,number,number]=[1.0,.45,.12]
-export const finalLight={right:{tone:[1.04,1,.94],strength:4.8,side:1,lead:3} as Group,left:{tone:[.93,1,1.06],strength:3.0,side:-1,lead:-14} as Group,high:18.6,near:11,far:17,wide:.028}
+export const finalLight={right:{tone:[1.04,1,.94],strength:8.2,side:1,lead:3} as Group,left:{tone:[.93,1,1.06],strength:5.2,side:-1,lead:-14} as Group,high:18.6,near:11,far:17,wide:.09}
 export function bridgeAxis(g:Group,x:number,z:number,out:T.Vector3){
  // The nearer a bridge, the more of its light, and no step where one gives way to the next.
  let sum=0,to=0
@@ -81,7 +82,7 @@ export function bridgeAxis(g:Group,x:number,z:number,out:T.Vector3){
 }
 function bridges(sc:T.Scene,key:T.DirectionalLight,rim:T.DirectionalLight){
  const list=([[key,finalLight.right],[rim,finalLight.left]] as const).map(([l,g])=>{
-  bank(sc,l,bridgeAxis(g,0,0,new T.Vector3()));l.shadow.radius=softRadius(finalLight.wide,l.shadow.camera);l.shadow.intensity=.86
+  bank(sc,l,bridgeAxis(g,0,0,new T.Vector3()));l.shadow.radius=softRadius(finalLight.wide,l.shadow.camera);l.shadow.intensity=.64
   const axis=new T.Vector3()
   return (s:Float32Array)=>{const x=s[1]+5*Math.sin(s[3]),z=-s[2]-5*Math.cos(s[3]);bridgeAxis(g,s[1],-s[2],axis);l.target.position.set(x,s[33],z);l.position.copy(l.target.position).add(axis)}
  })
@@ -124,7 +125,7 @@ export function nightfall(sc:T.Scene,c:Course,key:T.DirectionalLight,rim:T.Direc
  if(row==='lamps'){
   // Four masts. The one behind the television cameras gives two thirds of the light, as at a
   // show that is broadcast: its shadow is what puts a horse on the ground. Two more throw
-  // a weaker one, the last only fills. With four equal ones no shadow was left to see.
+  // one less than half as deep, the last only fills. In films of night classes the ring is one even floor from board to board. With four equal ones no shadow was left to see.
   // Not a fourth shadow map: the rider's coat reads eleven pictures of its own and a
   // graphics card may stop at sixteen.
   const photo=photographed(c)
@@ -139,7 +140,7 @@ export function nightfall(sc:T.Scene,c:Course,key:T.DirectionalLight,rim:T.Direc
   // The key follows the horse already, see web/venue/light.ts.
   for(const [i,[side,end]] of ([[1,-1],[-1,1],[-1,-1],[1,1]] as const).entries()){
    const l=all[i],tone=side<0?[1.02,1,.95]:[.97,1,1.03]
-   lamp(l,tone as [number,number,number],[5.7,1.2,1.1,.4][i])
+   lamp(l,tone as [number,number,number],[5.2,2.2,2.0,.9][i])
    if(!i)continue
    if(!l.target.parent)sc.add(l.target)
    l.position.copy(lampAxis(side,end))
@@ -221,10 +222,10 @@ export function show(sc:T.Scene,c:Course,low:boolean){
  if(turn){delete sc.userData.bridges;ringOnly(sc)}
  return {update:(s:Float32Array)=>{time.value=s[0]/120;turn?.(s)},dispose:()=>{for(const o of [under,phones])if(o){o.geometry.dispose();(o.material as T.Material).dispose()}}}
 }
-// The lamps of the bridges are aimed at the fences: a lighter pool lies under each. The beams
+// The lamps of the bridges are aimed at the fences: a slightly lighter pool lies under each. The beams
 // that were drawn from the lamps down to them are gone. The air of a hall is still and clean,
 // and before the dark stands they looked like panes of glass.
-const pools=(sc:T.Scene,c:Course)=>poolsAt(sc,c.g.flatMap(g=>[g.p[0]-1.5*g.d[0],1.5*g.d[1]-g.p[1],7.5+.5*g.w]),[1.17,1.13,1.08])
+const pools=(sc:T.Scene,c:Course)=>poolsAt(sc,c.g.flatMap(g=>[g.p[0]-1.5*g.d[0],1.5*g.d[1]-g.p[1],7.5+.5*g.w]),[.34,.33,.31])
 // Round pools of light on level ground: x, z and the radius of each, and by how much more light
 // than the place itself gives. What lies there is multiplied, so the pattern of the harrow stays.
 export function poolsAt(sc:T.Scene,list:number[],more:[number,number,number]){
