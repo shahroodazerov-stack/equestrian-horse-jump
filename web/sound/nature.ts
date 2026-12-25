@@ -7,8 +7,9 @@ import {bedsOf,callOf,covered,voicesOf,type Bed} from './air'
 import type {Packs} from './pack'
 import {awake,release} from './sounding'
 import {beat,yardOf} from './yard'
+import {aroundOf,eventsOf,greeting,holds} from './world'
 // A bird, or something that somebody does in the yard.
-type Call={at:number,sound:string,take:number,db:number,pan:number,near:number}
+type Call={at:number,sound:string,take:number,db:number,pan:number,near:number,inside?:boolean}
 type Loop={ears:AudioBufferSourceNode[],both:ChannelMergerNode,gain:GainNode,pan:StereoPannerNode,db:number}
 const db=(v:number)=>10**(v/20)
 export class Nature{
@@ -17,18 +18,29 @@ export class Nature{
  private course?:Course
  private next=0
  private work=0
+ // Up to here the events of the place have been given out.
+ private given=0
+ // Seconds in which the clock of the ride stood still, while somebody rides in.
+ private held=0
+ private tick=-1
+ private moved=0
+ private asked=0
+ private met?:{place:string,at:number}
  private base=0
  private readonly now=weather()
- constructor(private a:AudioContext,private out:AudioNode,private packs:Packs,private told?:(c:Call,at:number)=>void){}
+ constructor(private a:AudioContext,private out:AudioNode,private packs:Packs,private told?:(c:Call,at:number)=>void,private room?:AudioNode){}
  // As often as the picture is drawn, with the state of the ride.
- ride(s:ArrayLike<number>,c:Course){
+ ride(s:Float32Array,c:Course){
   if(!this.packs.count('summer')||!awake(this.a))return
-  const now=this.a.currentTime,t=s[0]/120,v=voicesOf(c),home=atHome(c)
+  const now=this.a.currentTime,tick=s[0],v=voicesOf(c),home=atHome(c)
+  if(tick!==this.tick){if(tick<this.tick)this.held=0;this.tick=tick;this.moved=now}else if(now-this.moved>.1&&now-this.asked<.4)this.held+=now-this.asked
+  this.asked=now;const t=tick/120+this.held
   // Another ride or a jump in time: the birds begin again where the ride is.
-  if(this.course!==c||Math.abs(t-now-this.base)>.6){if(this.course!==c)this.clear();else this.hush(.1);this.course=c;this.base=t-now;this.next=v?Math.floor(t/v.every):0;this.work=Math.floor(t/beat)}
-  const w=weatherAt(conditionsOf(c),t,this.now),on=new Set<Bed>()
-  for(const l of bedsOf(c,s,w)){on.add(l.bed);this.hold(l.bed,l.db,l.pan,now)}
+  if(this.course!==c||Math.abs(t-now-this.base)>.6){if(this.course!==c)this.clear();else this.hush(.1);this.course=c;this.base=t-now;this.next=v?Math.floor(t/v.every):0;this.work=Math.floor(t/beat);this.given=t;if(tick<600)this.greet(c,now)}
+  const w=weatherAt(conditionsOf(c),tick/120,this.now),on=new Set<Bed>()
+  for(const l of [...bedsOf(c,s,w),...aroundOf(c,.5*covered(s,w),w.rain)]){on.add(l.bed);this.hold(l.bed,l.db,l.pan,now)}
   for(const [bed,l] of this.loops)if(!on.has(bed)){this.loops.delete(bed);this.end(l,1.2)}
+  if(t+.4>this.given){for(const b of eventsOf(c,this.given,t+.4))if(!holds(s,c))this.call(b,now+Math.max(0,b.at-t),false);this.given=t+.4}
   if(v)for(;;this.next++){
    const b=callOf(c,v,this.next,w.rain);if(this.next*v.every>t+.4||b&&b.at>t+.4)break
    if(b&&b.at>=t)this.call(b,now+b.at-t,!!c.land||home)
@@ -38,6 +50,13 @@ export class Nature{
    if(b&&b.at>=t)this.call(b,now+b.at-t,b.sound==='neigh'||b.sound==='hammer')
   }
  }
+ // One hears where one is before one has looked round. The same place greets once a while.
+ private greet(c:Course,now:number,soon=.7){
+  const b=greeting(c),place=(c.land??'')+(c.circuit?.site??0);if(!b||this.met?.place===place&&now-this.met.at<240)return
+  this.met={place,at:now};this.call(b,now+soon,false)
+ }
+ // Pictures of the place, before anybody rides.
+ arrive(c:Course){if(this.packs.count('ferry')&&awake(this.a))this.greet(c,this.a.currentTime,.05)}
  private hold(bed:Bed,to:number,pan:number,now:number){
   let l=this.loops.get(bed)
   if(!l){
@@ -56,6 +75,7 @@ export class Nature{
   node.buffer=q.buffer;air.type='lowpass';air.Q.value=.4;air.frequency.value=4200+9000*b.near;gain.gain.value=db(b.db-q.loud);pan.pan.value=b.pan
   node.connect(air).connect(gain).connect(pan).connect(this.out)
   // The woods answer a little later, the more the farther away it is.
+  if(b.inside&&this.room){const wet=a.createGain();wet.gain.value=1.6;pan.connect(wet).connect(this.room);more.push(wet)}
   if(woods){const echo=a.createDelay(1),dull=a.createBiquadFilter(),wet=a.createGain();echo.delayTime.value=.14+.2*(1-b.near);dull.type='lowpass';dull.frequency.value=2600;wet.gain.value=.34-.16*b.near;pan.connect(echo).connect(dull).connect(wet).connect(this.out);more.push(echo,dull,wet)}
   this.calls.set(node,more);node.onended=()=>{this.calls.delete(node);release(a,[[node,more]],.5)}
   node.start(at);this.told?.(b,at)

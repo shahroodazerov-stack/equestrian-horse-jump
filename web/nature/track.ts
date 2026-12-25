@@ -9,8 +9,8 @@ import {goingMap,goingShader} from '../../content/going'
 import type {Relief} from '../wild-relief'
 
 // Rain on the ground from 0 (dry) to 1 (soaked), and the horses that have gone
-// round so far. Whoever keeps the weather sets it; until then the day is dry.
-export const weather={value:new T.Vector2(0,0)}
+// round so far, and how hard it rains now. Whoever keeps the weather sets it; until then the day is dry.
+export const weather={value:new T.Vector3(0,0,0)}
 let made:T.DataTexture|undefined
 // Prints of shoes on 3.1 metres of soil, tiling: slope in red and green, height
 // in blue (untouched soil is .62), crumbs in alpha.
@@ -61,7 +61,7 @@ export const heldShader=`float heldAt(vec2 q){return smoothstep(.40,.60,noise(q*
 // How much wear the turf of a landscape bears before it opens. `bare` stands in wild-lands.ts.
 export const keepsAt=(bare:number)=>(.76-.55*bare).toFixed(3)
 export const trackShader=(r:Relief,low:boolean)=>`
- uniform sampler2D treadMap,lieMap;uniform vec2 weather;
+ uniform sampler2D treadMap,lieMap;uniform vec3 weather;
  ${goingShader(r.c)}
  struct Trod{vec2 lean;float dark,shut,pool,soak,bare_;};
  Trod trodden(vec2 q,vec2 uv,float ridden,vec2 out_,float over,float n1,float d){

@@ -36,7 +36,7 @@ export const coats={
  flaxen:{label:'Flaxen chestnut',group:'Chestnut',coat:[.150,.0555,.0210],pale:[.305,.148,.064],dark:[.098,.036,.0175],points:.6,mealy:.95,gloss:1.02,sheen:.18,hair:flaxHair},
  black:{label:'Black',group:'Black and grey',coat:[.0115,.0088,.0076],pale:[.036,.021,.013],dark:[.0095,.0078,.0072],points:1,mealy:.8,gloss:1.15,sheen:.05,hair:inkHair},
  steel:{label:'Steel grey',group:'Black and grey',coat:[.150,.147,.150],pale:[.270,.262,.252],dark:[.020,.0190,.0200],points:.95,mealy:.7,gloss:.92,sheen:.12,dapple:[1.05,.86,.92],hair:mixed},
- dapple:{label:'Dapple grey',group:'Black and grey',coat:[.40,.385,.365],pale:[.56,.54,.50],dark:[.052,.049,.050],points:.82,mealy:.8,gloss:.72,sheen:.18,dapple:[1,.62,.62],hair:steelHair},
+ dapple:{label:'Dapple grey',group:'Black and grey',coat:[.40,.385,.365],pale:[.56,.54,.50],dark:[.052,.049,.050],points:.82,mealy:.8,gloss:.72,sheen:.18,dapple:[1,.62,.62],fleck:.45,hair:steelHair},
  fleabitten:{label:'Flea-bitten grey',group:'Black and grey',coat:[.60,.575,.535],pale:[.62,.585,.54],dark:[.150,.130,.122],points:.62,mealy:.5,gloss:.62,sheen:.18,fleck:1,hair:{...whiteHair,mane:0xa39c90}},
  white:{label:'White grey',group:'Black and grey',coat:[.655,.635,.60],pale:[.63,.595,.555],dark:[.175,.160,.158],points:.52,mealy:.5,gloss:.60,sheen:.18,hair:whiteHair},
  palomino:{label:'Palomino',group:'Dun and cream',coat:[.445,.248,.094],pale:[.640,.460,.270],dark:[.330,.180,.070],points:.45,mealy:.9,gloss:1,sheen:.2,hair:creamHair},

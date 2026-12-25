@@ -11,9 +11,9 @@ import {conditionsOf,dry,everWet,weather,weatherAt,wetAt} from './conditions'
 import {lowMist} from './low-mist'
 import {moodFor} from './moods'
 import {show} from './nightfall'
-import {dampOf,sandAt} from './places'
+import {dampOf,sandAt,turfTone} from './places'
 import {puddles} from './puddles'
-import {palaceDay,palaceLamps} from './palace'
+import {palace} from './palace'
 import {rainfall} from './rain'
 import {driftClouds,turnLight} from './turn'
 import {soak,soakFor,soakWith,sunOnWet,wetBy,type Kind} from './soak'
@@ -21,13 +21,14 @@ import {soak,soakFor,soakWith,sunOnWet,wetBy,type Kind} from './soak'
 onVenue('mood',({scene,course})=>{
  scene.userData.mood=moodFor(course)
  const floor=(scene.getObjectByName('Competition surface') as T.Mesh|undefined)?.material as T.MeshStandardMaterial|undefined
- if(floor&&course.circuit?.sand)floor.color.setRGB(...sandAt(course))
+ if(floor&&(course.circuit?.sand||course.mode===1))floor.color.setRGB(...sandAt(course))
+ else if(floor&&(course.mode===0||course.mode===3)&&!course.land)floor.color.setRGB(...turfTone)
  return undefined
 })
 // The house lights go down in Geneva, and Doha switches its lamps on.
 onVenue('night',({scene,course,low})=>show(scene,course,low))
-// Paris by day, and on Saturday evening.
-onVenue('palace',({scene,course,sun,rich})=>{palaceDay(scene,course,sun);return palaceLamps(scene,course,sun,rich)})
+// Paris from three in the afternoon to the prize-giving at eight.
+onVenue('palace',({scene,course,sun,rich})=>palace(scene,course,sun,rich))
 // Shadows of clouds drift over the place, wherever a photographed sky lights it.
 onVenue('clouds',({scene,course})=>{
  const light=scene.getObjectByName('Distant shadow') as T.DirectionalLight|undefined,drift=light&&driftClouds(light,course)
@@ -55,7 +56,7 @@ onVenue('wet',({scene,course,low,sun})=>{
  const w=own,now=weather(),floor=course.land||low?undefined:scene.getObjectByName('Competition surface') as T.Mesh|undefined,mirror=floor&&puddles(scene,floor)
  return {dispose:()=>mirror?.dispose(),update:s=>{
   const seconds=s[0]/120
-  weatherAt(w,seconds,now);now.wet=Math.max(now.wet,damp);soakWith(now,seconds);sunOnWet(course.night?.18:(sun.intensity-1)/4);trodden.value.x=now.wet
+  weatherAt(w,seconds,now);now.wet=Math.max(now.wet,damp);soakWith(now,seconds);sunOnWet(course.night?.18:(sun.intensity-1)/4);trodden.value.x=now.wet;trodden.value.z=now.rain
  }}
 })
 onVenue('rain',({scene,course,low,sun})=>rainfall(scene,course,low,sun))

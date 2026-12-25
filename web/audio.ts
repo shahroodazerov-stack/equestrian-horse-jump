@@ -15,7 +15,7 @@ import type {Answer} from './sound/answers'
 import {Bed} from './sound/bed'
 import {Nature} from './sound/nature'
 import {Sounding,awake} from './sound/sounding'
-import {ovation,burst,together,relief,verdict,Ovation,type Farewell} from './sound/ovation'
+import {ovation,burst,stir,together,relief,verdict,Ovation,type Farewell} from './sound/ovation'
 import {together as wellJumped} from './sound/ear'
 import {touches,rest,other,type Touch} from './sound/touch'
 import {placeOf,sitsUp} from './sound/place'
@@ -181,9 +181,9 @@ export class ArenaAudio{
   // Keep procedural audio available offline.
   const field=this.loadField().catch(()=>{}),packs=this.packs.load()
   this.songs=new Programme(a,this.music)
-  this.nature=new Nature(a,this.channels.space,this.packs,(b,at)=>this.heard?.({at,sound:b.sound+' '+b.take,bus:'space',db:b.db,pan:b.pan,rate:1}))
+  this.nature=new Nature(a,this.channels.space,this.packs,(b,at)=>this.heard?.({at,sound:b.sound+' '+b.take,bus:'space',db:b.db,pan:b.pan,rate:1}),this.send=a.createGain())
   this.amb.connect(this.channels.space)
-  const send=this.send=a.createGain();send.gain.value=0
+  const send=this.send!;send.gain.value=0
   this.channels.horse.connect(send);this.channels.ground.connect(send);this.channels.bell.connect(send)
   for(const g of this.loud)g.connect(send)
   // The stand is part of the room. A little of it comes back from the walls.
@@ -251,8 +251,8 @@ export class ArenaAudio{
  }
  // A hit in recorded takes if they are there, otherwise as it is computed.
  private parts(a:BaseAudioContext,h:Hit):Part[]{
-  const found=layers(h,this.takes).flatMap(l=>this.part(h,l))
-  return found.length?found:[{h,buffer:this.buffer(a,h),after:0,name:h.kind+' '+h.sample,db:20*Math.log10(h.level)}]
+  const found=layers(h,this.takes).flatMap(l=>this.part(h,l)),late=h.limb<0?0:h.late??0
+  return found.length?late?found.map(p=>({...p,after:p.after+late})):found:[{h,buffer:this.buffer(a,h),after:late,name:h.kind+' '+h.sample,db:20*Math.log10(h.level)}]
  }
  private sound(a:BaseAudioContext,parts:Part[],at:number,dest:AudioNode,bus:Bus){
   for(const p of parts){
@@ -270,13 +270,15 @@ export class ArenaAudio{
  respond(list:Answer[],when:()=>number[]){
   const all=list.map(x=>chorus(x,this.takes).flatMap(l=>this.part({level:1,rate:1,pan:0},l))),times=when()
   all.forEach((parts,i)=>this.sound(this.a!,parts,times[i],this.stand!,'space'))
-  for(const [i,x] of list.entries())if(x.kind==='cheer'&&this.course){
+  for(const [i,x] of list.entries())if((x.kind==='cheer'||x.kind==='stir')&&this.course){
    const o=new Ovation(this.a!,this.stand!,this.packs)
-   o.play(x.force?burst(x.force===1,placeOf(this.course),mix(x.tick)):relief(placeOf(this.course),mix(x.tick)),times[i],(c,at)=>this.told(c,at))
+   o.play(x.kind==='stir'?stir(x.force,placeOf(this.course),mix(x.tick)):x.force?burst(x.force===1,placeOf(this.course),mix(x.tick)):relief(placeOf(this.course),mix(x.tick)),times[i],(c,at)=>this.told(c,at))
    this.cheers=[...this.cheers.slice(-3),o]
   }
  }
  private told(x:{group:string,take:number,db:number,pan:number,rate:number},at:number){this.heard?.({at,sound:x.group+' '+x.take,bus:'space',db:x.db,pan:x.pan,rate:x.rate})}
+ // Somebody comes to this place: the one sound that it is known by, see web/sound/world.ts.
+ arrive(c:Course){if(this.a?.state==='running'&&this.fx){this.enter(c);this.nature?.arrive(c)}}
  // The echo of this place.
  enter(c:Course){
   this.course=c

@@ -1,6 +1,6 @@
 // From the finish line to the page of the result. In a ring the horse canters on
-// and the stand claps. The lens stays with him for three seconds, a tripod at the rail
-// shows the pair for two more (web/show/away.ts), then the page comes over the same
+// and the stand claps. A long lens has the rider's face, a tripod at the rail shows the
+// pair for two seconds and a half (web/show/away.ts), then the page comes over the same
 // picture: after.ts. At home nobody films from the rail and the page comes sooner.
 // Here also stands who is where, for every kind of ride.
 import {arrive,since} from '../show/away'
@@ -21,8 +21,8 @@ import {timeOf} from './names'
 import {free} from './lens'
 
 // Seconds between the finish line and the page. Whoever has ridden against you at home comes
-// back to you first, and the trainer says who has won.
-export const comes=(c:Course)=>guestIn(c)?6.6:atHome(c)?2.5:5.2
+// back to you first, and the trainer says who has won. After the country a crane goes up.
+export const comes=(c:Course)=>guestIn(c)?6.6:atHome(c)?2.5:c.land?8.8:5.8
 // The standings of this ride, wherever it counts. The career hands out its own
 // table, and what stands in it is read off it.
 export function standing(own?:{body:string,actions:string}):Standing|undefined{
@@ -32,7 +32,7 @@ export function standing(own?:{body:string,actions:string}):Standing|undefined{
   return {waiting:out.waiting,open:false,rows:rows.map((r,i):Row=>({place:r.out?0:i+1,team:r.team,name:r.name,horse:r.horse,faults:r.out||last(r).faults===99?undefined:last(r).faults,time:r.out||last(r).faults===99?undefined:last(r).time,off:!!r.off,you:r.you}))}
  }
  if(q){
-  return {open:!q.ended,points:true,rows:roundRows(q,entryName(app.course,app.horse))}
+  return {open:!q.ended,points:true,...(q.id==='dress'?{high:true}:{}),rows:roundRows(q,entryName(app.course,app.horse))}
  }
  // The one who can still pass you is seen first: until then nobody names a place.
  if(app.course.entry)return held()?undefined:ownStanding(own??career.after())
@@ -46,7 +46,7 @@ export function ownStanding(q:{body:string,actions:string}):Standing|undefined{
  const t=heads.lastIndexOf(tr`Time`),sum=heads.lastIndexOf(tr`Total`);if(sum<0&&t<4||lines.length<2)return
  const next=box.content.querySelector('[data-act="c-next"]'),rows=lines.map((l):Row=>{
   const c=[...l.children],text=(i:number)=>c[i]?.textContent?.trim()??'',img=c[1]?.querySelector('img,svg')
-  let f=sum<0?text(t-1):text(sum);const clock=sum<0?text(t):'',at=/^(?:(\d+):)?(\d+[.,]\d+)$/.exec(clock),more=t>4&&sum<0
+  let f=sum<0?text(t-1):text(sum);const clock=sum<0?text(t):'',at=/^(?:(\d+):(?=\d)|(?=\d+[.,]))(\d+(?:[.,]\d+)?)$/.exec(clock),more=t>4&&sum<0
   // Not in the jump-off: the first round stands.
   if(sum<0&&!f&&!clock)for(let i=t-2;i>2&&!f;i--)f=/^\d/.test(text(i))?text(i):''
   return {place:+text(0)||0,flag:img?img.outerHTML:'',name:text(1),horse:text(2),...(/^\d/.test(f)?{faults:+f}:{}),clock:at?clock:'',...(at?{time:60*+(at[1]??0)+ +at[2].replace(',','.')}:{}),off:more&&!!at,you:l.classList.contains('me')}

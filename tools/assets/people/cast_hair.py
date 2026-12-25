@@ -24,7 +24,7 @@ class Scalp:
         lib = p.lib; z.who, z.eye = who, eye; f = lib.faces[lib.group == 'body']; f = np.concatenate([f[:, [0, 1, 2]], f[:, [0, 2, 3]]]); v = p.h.v; c = v[f].mean(1) - eye; f = f[(c[:, 1] > -.10) & (np.linalg.norm(c - [-.085, .02, 0], axis=1) < .17)]; z.c = eye + [-.085, .02, 0]
         u, i = np.unique(f, return_inverse=True); z.v, z.f = v[u], i.reshape(f.shape); z.n = normals(z.v, z.f); z.weight = lib.W[u]
         # The ear is no scalp: what stands out sideways there is left out.
-        r = z.v - eye; ear = (abs(r[:, 2]) > .062) & (r[:, 0] < -.055) & (r[:, 0] > -.125) & (r[:, 1] < .030) & (r[:, 1] > -.055); d = z.v - z.c; rad = np.linalg.norm(d * [1, .9, 1.12], axis=1); side = ~ear & (abs(r[:, 2]) > .045) & (r[:, 0] < .0) & (r[:, 0] > -.17) & (abs(r[:, 1]) < .075); g = lambda a: np.stack([np.ones(len(a)), a[:, 0], a[:, 1], a[:, 0] ** 2, a[:, 1] ** 2, a[:, 0] * a[:, 1]], 1); w = np.linalg.lstsq(g(r[side]), abs(r[side, 2]), rcond=None)[0]; z.ear = ear & (abs(r[:, 2]) > g(r) @ w + .0045)
+        r = z.v - eye; ear = (abs(r[:, 2]) > .062) & (r[:, 0] < -.055) & (r[:, 0] > -.125) & (r[:, 1] < .030) & (r[:, 1] > -.070); d = z.v - z.c; rad = np.linalg.norm(d * [1, .9, 1.12], axis=1); side = ~ear & (abs(r[:, 2]) > .045) & (r[:, 0] < .0) & (r[:, 0] > -.17) & (abs(r[:, 1]) < .075); g = lambda a: np.stack([np.ones(len(a)), a[:, 0], a[:, 1], a[:, 0] ** 2, a[:, 1] ** 2, a[:, 0] * a[:, 1]], 1); w = np.linalg.lstsq(g(r[side]), abs(r[side, 2]), rcond=None)[0]; z.ear = ear & (abs(r[:, 2]) > g(r) @ w + .0045)
         k = ~z.ear; z.tree = cKDTree(z.v[k]); z.P, z.N = z.v[k], z.n[k]
 
     def line(z, q):
@@ -50,6 +50,10 @@ def comb(x, z, n, look, lower, kind, x0, tiles, seed=1, steps=3, w=56, far=True,
     """`look(root, normal)` says for each root: which way, how long, how wide, how high it lies in the middle and at the tip."""
     r = np.random.default_rng(seed); a, b, c = (z.v[z.f[:, i]] for i in range(3)); area = np.linalg.norm(np.cross(b - a, c - a), axis=1); tri = r.choice(len(z.f), n * 6, p=area / area.sum()); m = r.dirichlet([1, 1, 1], len(tri)); g = z.f[tri]; q = (z.v[g] * m[..., None]).sum(1); nn = unit_((z.n[g] * m[..., None]).sum(1)); ok = ~z.ear[g].any(1) & (cKDTree(z.v[z.ear]).query(q)[0] > .005) & (r.random(len(q)) < z.thick(q, edge)); idx = np.nonzero(ok)[0][:n]; q, nn, g, m = q[idx], nn[idx], g[idx], m[idx]; W0 = (z.weight[g] * m[..., None]).sum(1)
     way, long, wide, mid, tip = look(q, nn, r); long, wide, mid, tip = (np.broadcast_to(np.asarray(e, float), len(q)) for e in (long, wide, mid, tip)); at, no, rows, ns = q.copy(), nn, [], []; d = unit_(way - nn * (way * nn).sum(1, keepdims=True)); y0, h = x.y0, x.c.shape[0] - x.y0 - 3
+    if z.ear.any():                                                                                 # nobody's hair grows through an ear: those bundles are cut shorter
+        lobe = cKDTree(z.v[z.ear]); a_, n_ = q.copy(), nn; d_ = d; free = np.ones(len(q))
+        for k in range(1, steps + 1): a_, n_ = z.onto(a_ + d_ * (long / steps)[:, None]); d_ = unit_(d_ - n_ * (d_ * n_).sum(1, keepdims=True)); hit = (lobe.query(a_ + n_ * mid[:, None])[0] < .0045 + wide / 2) & (free == 1); free[hit] = (k - .7) / steps
+        long = long * np.maximum(free, .22); mid = mid * (.4 + .6 * free); tip = tip * (.4 + .6 * free)
     for k in range(steps + 1):
         t = k / steps; high = np.where(t < .5, mid * (t * 2) ** .7, mid + (tip - mid) * (t * 2 - 1)) - (.0006 if k == 0 else 0); side = unit_(np.cross(no, d)); c = at + no * high[:, None]; wd = wide * (.9 + .25 * np.sin(np.pi * t) - .25 * t); rows += [c - side * wd[:, None] / 2, c + side * wd[:, None] / 2]; rise = (.16 + .34 * t); ns += [unit_(no - side * curl + d * rise), unit_(no + side * curl + d * rise)]
         if k < steps: at, no = z.onto(at + d * (long / steps)[:, None]); d = unit_(d - no * (d * no).sum(1, keepdims=True) + r.normal(0, .035, d.shape))

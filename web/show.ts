@@ -51,7 +51,8 @@ const seeded=(c:Course,season:number)=>{
  return rand(h>>>0)
 }
 const speed=(c:Course)=>challenge(c)||c.mode===3?1:twoRounds(c)?.2:.7
-export const twoRounds=(c:Course)=>/^(masters|night)\d/.test(c.id)
+// The first evening's jump-off has the name of its first round with a j behind the number.
+export const twoRounds=(c:Course)=>/^(masters\d|night\d+(?!\d|j))/.test(c.id)
 // `level` is how strong they are, 100 as in real life: web/interface/level.ts.
 export function field(c:Course,build:number,season=0,off?:Course,level=100):Line[]{
  const r=seeded(c,season),forward=speed(c)
@@ -72,10 +73,11 @@ export function compare(a:Line,b:Line){
 }
 export const ranked=(rows:Line[])=>[...rows].sort(compare)
 export const placed=(rows:Line[])=>1+ranked(rows).findIndex(q=>q.you)
-// The leader's clear time, once a time decides the class.
-export function toBeat(rows:Line[]){
+// The time of the leader, once a time decides the class. In a jump-off it is the one of his
+// second round, with the faults that he had there.
+export function toBeat(rows:Line[]):{time:number,faults:number}|undefined{
  const best=ranked(rows).find(q=>!q.you)
- return best&&!best.out&&!best.faults?best.off&&!best.off.faults?best.off.time:best.time:undefined
+ return best&&!best.out&&!best.faults?best.off?{time:best.off.time,faults:best.off.faults}:{time:best.time,faults:0}:undefined
 }
 export const thousands=(n:number)=>Math.round(n).toLocaleString('en-US').replace(/,/g,'\u00a0')
 export const money=(n:number)=>(n<0?'−€':'€')+thousands(Math.abs(n))

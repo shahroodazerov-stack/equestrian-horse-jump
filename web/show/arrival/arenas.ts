@@ -1,0 +1,127 @@
+// What each show ground is known for, by its city. The best thing comes first: it stands
+// behind the first fence that one sees, and the second one has a picture of its own.
+// The measures were read out of the built scenes by those who built them. In Paris they are
+// those of the great ring, and they move with its far end where the ring is smaller.
+import {floorAt} from '../../../content/small'
+import type {Known} from './known'
+export const arenas:Record<string,readonly Known[]>={
+ Paris:[
+  {what:'the golden staircase with the red carpet',at:[0,7,-floorAt(5).north-11.7],tall:14,half:15},
+  {what:'the glass roof, and the clock below it',at:[0,15,-floorAt(5).north-13],tall:26,half:22,move:'tilt'}],
+ Athens:[
+  {what:'the temple on its hill',at:[40,30,-140],tall:36,half:60},
+  {what:'the ring of standards',at:[60,10,0],tall:20,half:50}],
+ Aachen:[
+  {what:'the great covered stand',at:[72,12,0],tall:27,half:60},
+  {what:'the house with the board',at:[-43,8,-85],tall:16,half:10}],
+ Calgary:[
+  {what:'the clock tower over the bank',at:[0,8,-75],tall:15,half:30},
+  {what:'grain elevators',at:[36,17,162],tall:39,half:42},
+  {what:'the prairie tower',at:[-215,110,690],tall:232,half:30}],
+ Dublin:[
+  {what:'red brick streets behind the far stand',at:[24,20,-110],tall:44,half:50},
+  {what:'the twin chimneys',at:[345,100,-860],tall:209,half:35},
+  {what:'the copper dome',at:[8,30,280],tall:64,half:60}],
+ Rome:[
+  {what:'the pines and the clock house',at:[8,12,-80],tall:25,half:20},
+  {what:'the city of domes',at:[287,60,-420],tall:150,half:140}],
+ Monaco:[
+  {what:'the palace on the rock',at:[0,93,-344],tall:80,half:134},
+  {what:'the great yachts',at:[-60,18,-90],tall:45,half:60},
+  {what:'the casino',at:[-18,22,165],tall:47,half:32}],
+ Doha:[
+  {what:'the star lattice',at:[0,22,-92],tall:28,half:37},
+  {what:'the fort',at:[2,22,165],tall:50,half:80}],
+ Geneva:[
+  {what:'the halo over the ring',at:[0,15,0],tall:6,half:22},
+  {what:'the lake at dusk',at:[0,15,-74],tall:14,half:43}],
+ London:[
+  {what:'the court of the hospital',at:[0,22,-92],tall:48,half:81},
+  {what:'the bridge of lamps',at:[-14,18,196],tall:44,half:150},
+  {what:'the dome',at:[185,52,-300],tall:106,half:40}],
+ Hickstead:[
+  {what:'the great bank',at:[20,5,-86],tall:10,half:48},
+  {what:'the manor house',at:[6,20,185],tall:49,half:98},
+  {what:'the chalk horse',at:[356,70,-706],tall:77,half:93}],
+ Versailles:[
+  {what:'the palace',at:[0,30,-205],tall:65,half:157},
+  {what:'the fountains',at:[0,6,-112],tall:14,half:41},
+  {what:'the great stables of the town',at:[0,12,153],tall:24,half:107}],
+ Chantilly:[
+  {what:'the castle in the lake',at:[12,30,-140],tall:65,half:68},
+  {what:'the great stables',at:[80,25,-50],tall:53,half:60}],
+ 'La Baule':[
+  {what:'the grand hotel over its tents',at:[52,20,-60],tall:42,half:112},
+  {what:'the villas on the dune',at:[17,30,220],tall:70,half:92},
+  {what:'the regatta',at:[220,9,-240],tall:19,half:158}],
+ Hamburg:[
+  {what:'the great bank',at:[35,5,-85],tall:11,half:30},
+  {what:'the ship on the river',at:[22,38,235],tall:80,half:159},
+  {what:'the harbour cranes',at:[112,65,-285],tall:133,half:78}],
+ Stockholm:[
+  {what:'the towers and walls of the stadium',at:[0,27,-87],tall:54,half:62},
+  {what:'the white ship',at:[-8,48,245],tall:98,half:76},
+  {what:'the spires of the old town',at:[108,58,-324],tall:117,half:75}],
+ 'St. Gallen':[
+  {what:'the inns on the meadow',at:[0,18,-150],tall:40,half:90},
+  {what:'the viaduct with its train',at:[0,20,205],tall:54,half:190},
+  {what:'the abbey',at:[269,34,-273],tall:72,half:57}],
+ Rotterdam:[
+  {what:'the canal houses and the drawbridge',at:[-22,12,-87],tall:26,half:41},
+  {what:'the mill by the lake',at:[82,14,-84],tall:31,half:18},
+  {what:'the bridge with the bent mast',at:[380,95,-530],tall:160,half:106}],
+ Falsterbo:[
+  {what:'the lighthouse',at:[-7,28,-97],tall:49,half:17},
+  {what:'the bathing huts',at:[18,7,-65],tall:14,half:78},
+  {what:'the long bridge',at:[312,66,-745],tall:140,half:210}],
+ Wellington:[
+  {what:'the clubhouse',at:[-19,28,-110],tall:60,half:68},
+  {what:'the grand hotel',at:[25,27,200],tall:62,half:78}],
+ 'Miami Beach':[
+  {what:'the hotels with their neon',at:[-15,25,-98],tall:52,half:88},
+  {what:'the white ship',at:[368,22,-560],tall:49,half:98}],
+ 'New York':[
+  {what:'the city across the bay',at:[80,120,-800],tall:260,half:420},
+  {what:'the warehouse',at:[-66,18,0],tall:37,half:58},
+  {what:'the bridge',at:[330,50,-560],tall:100,half:200}],
+ 'Mexico City':[
+  {what:'the mosaic tower',at:[-55,17,-100],tall:34,half:10},
+  {what:'the castle on its hill',at:[128,52,-318],tall:65,half:55},
+  {what:'the cut paper over the ring',at:[0,10,0],tall:9,half:48}],
+ 'Rio de Janeiro':[
+  {what:'the statue on the mountain',at:[-6,281,-700],tall:77,half:27},
+  {what:'the cable way',at:[291,115,-658],tall:202,half:119},
+  {what:'the hill of houses',at:[310,34,-213],tall:72,half:150}],
+ Shanghai:[
+  {what:'the red pavilion',at:[-7,34,-200],tall:68,half:76},
+  {what:'the dragon wall',at:[0,7,-98],tall:14,half:74},
+  {what:'the pagoda',at:[-13,33,178],tall:71,half:48}],
+ Tokyo:[
+  {what:'the tower of five roofs',at:[30,32,-122],tall:65,half:13},
+  {what:'the great gate',at:[-19,17,-92],tall:35,half:21},
+  {what:'the castle keep',at:[33,25,183],tall:55,half:81}],
+ Sydney:[
+  {what:'the white shells',at:[27,30,-366],tall:68,half:90},
+  {what:'the arch of steel',at:[243,60,-530],tall:127,half:297},
+  {what:'the wind pump',at:[70,15,-23],tall:25,half:8}],
+ AlUla:[
+  {what:'the tombs in the cliff',at:[46,16,-90],tall:45,half:60},
+  {what:'the elephant of rock',at:[-12,35,207],tall:78,half:65},
+  {what:'the old town',at:[-46,16,-128],tall:35,half:40}],
+ 'Saint-Tropez':[
+  {what:'the harbour front and the bell tower',at:[-19,24,-124],tall:50,half:60},
+  {what:'the citadel',at:[92,36,-194],tall:70,half:67},
+  {what:'the old racers',at:[250,18,-215],tall:37,half:177}],
+ Cascais:[
+  {what:'the rose palace',at:[-14,22,-133],tall:49,half:33},
+  {what:'the lighthouse and the fort',at:[63,22,-117],tall:49,half:29},
+  {what:'the barque under sail',at:[216,29,-160],tall:50,half:46}],
+ Vejer:[
+  {what:'the white village',at:[34,70,-294],tall:129,half:146},
+  {what:'the mills behind the gate',at:[8,18,201],tall:44,half:70},
+  {what:'the old mill',at:[-144,22,-285],tall:38,half:12}],
+ Barcelona:[
+  {what:'the pavilions of tile',at:[0,20,-86],tall:44,half:64},
+  {what:'the winding bench',at:[0,8,-78],tall:20,half:55},
+  {what:'the church on the hill',at:[31,135,-558],tall:110,half:68}]
+}

@@ -52,8 +52,8 @@ assert.deepEqual(at(before(3)),at(before(3)));const near=at(before(2.2)),up=at({
 assert(near.tomek.w.low>.6,'Tomek does not ride along');assert(up.tomek.w.toes>.8&&!((up.tomek.w.low??0)>.1),'Tomek stays down');for(const p of ['towel','other'])assert(!((at(before(12)).tomek.w[p]??0)>.15),'Tomek fidgets in the approach')
 // One finger for each stride.
 const beats=[.05,.12,.6,.9].map(k=>at({7:k}).hanneke.w.beat??0);assert(Math.max(...beats)>.6&&Math.min(...beats)<.05,'Hanneke does not count')
-// A clear round: he lets go, she nods once and has it in her eyes.
-const nods=Array.from({length:90},(_,i)=>at({24:c.g.length-1},i/10).hanneke),down=nods.map(n=>n.pitch<-.12);assert.equal(down.filter((d,i)=>d&&!down[i-1]).length,1,'She nods once');assert(nods.every(n=>!n.w.clapA),'Hanneke claps');assert(nods[40].face.warm>.8)
+// A clear round: he lets go, she claps once, nods once and has it in her eyes.
+const nods=Array.from({length:90},(_,i)=>at({24:c.g.length-1},i/10).hanneke),down=nods.map(n=>n.pitch<-.12);assert.equal(down.filter((d,i)=>d&&!down[i-1]).length,1,'She nods once');assert.equal(nods.filter((n,i)=>(n.w.clapB??0)>.5&&!((nods[i-1]?.w.clapB??0)>.5)).length,1,'Hanneke claps once, and no more');assert(nods[40].face.warm>.8)
 assert(at({24:c.g.length-1},.9).tomek.w.raise_>.8&&at({24:c.g.length-1},2).tomek.face.joy>.9)
 // A fall: over the rail long before the rider sits up, and nobody claps.
 const fall=(t:number)=>at({[St.Down]:t,[St.DownSide]:1},Infinity,[{type:Happens.RiderFall,tick:6000-t*120,index:-1,value:1,limb:-1,plane:-1,u:0,v:0}])

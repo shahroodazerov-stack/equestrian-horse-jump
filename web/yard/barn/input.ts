@@ -3,7 +3,7 @@ import {clip} from '../../mesh'
 
 export type Hand={x:number,y:number,down:boolean,on:boolean}      // -1 to 1 across and up
 // `by` is what moved it last.
-export type Input={hand:Hand,by:'mouse'|'touch'|'keys'|'pad',step:(dt:number)=>void,dispose:()=>void}
+export type Input={readonly steering:boolean,hand:Hand,by:'mouse'|'touch'|'keys'|'pad',step:(dt:number)=>void,dispose:()=>void}
 const arrows:Record<string,[number,number]>={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1],KeyA:[-1,0],KeyD:[1,0],KeyW:[0,1],KeyS:[0,-1]}
 // With `keys` the arrows move the hand and the space bar presses, and nothing
 // else on the page hears of it. As a question, the arrows are the hand's only
@@ -29,7 +29,7 @@ export function input(canvas:HTMLElement,keys:boolean|(()=>boolean)=false):Input
   }
   addEventListener('keydown',key,{...o,capture:true});addEventListener('keyup',key,{...o,capture:true});addEventListener('blur',()=>{held.clear();hand.down=false},o)
  }
- const self:Input={hand,by:'mouse',
+ const self:Input={hand,by:'mouse',get steering(){return held.size>0},
   // The left stick moves the hand over the horse, the right trigger presses.
   step(dt){
    if(held.size){
@@ -37,7 +37,8 @@ export function input(canvas:HTMLElement,keys:boolean|(()=>boolean)=false):Input
     pace=Math.min(1,pace+dt*2.6);let x=0,y=0;for(const k of held){x+=arrows[k][0];y+=arrows[k][1]}
     hand.x=clip(hand.x+x*(.25+pace)*dt,-1,1);hand.y=clip(hand.y+y*(.25+pace)*dt,-1,1)
    }else pace=0
-   const g=navigator.getGamepads?.().find(q=>q?.connected);if(!g)return
+   // Of several controllers the one that is in use.
+   const all=[...navigator.getGamepads?.()??[]].filter(q=>q?.connected),g=all.find(q=>Math.hypot(q!.axes[0]??0,q!.axes[1]??0)>.2||(q!.buttons[7]?.value??0)>.25||q!.buttons[0]?.pressed)??all[0];if(!g)return
    const dead=(v:number)=>Math.abs(v)<.16?0:(v-Math.sign(v)*.16)/.84,x=dead(g.axes[0]??0),y=dead(g.axes[1]??0),press=(g.buttons[7]?.value??0)>.25||!!g.buttons[0]?.pressed
    if(x||y||press){pad=hand.on=true;self.by='pad'}
    if(!pad)return

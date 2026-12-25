@@ -8,11 +8,12 @@ import {Course,intro} from '../content/courses'
 import {linked,singles} from '../content/field'
 import {checkedMount,type Mount} from '../content/horse'
 import {checkedDays,type Days} from '../content/today'
-import {formerly,lessons} from '../content/lessons'
+import {formerly,lessons,walkBefore} from '../content/lessons'
 import {nations} from '../content/people'
 import {lastEnd,lastHappening,mostHelp,validDetail} from '../content/ride-events'
 import {Mark,scoreMark,test} from '../content/tests'
 import {checkedOwned,checkedYard,highest,plainName,type Yard} from '../content/wardrobe'
+import {asRidden} from './arena/fence-floor'
 import {checkedState,type Career} from './career'
 import {newestJudging} from './dressage'
 import {Result,Session,create,disciplines,programs} from './competition'
@@ -21,15 +22,16 @@ import {eventKey,reduceSheet} from './judging'
 import {checkedConditions,conditionsOf,everWet} from './light/conditions'
 import {RideEvent,Step,hash} from './sim'
 import {supported} from './riding-core'
-import type {Tack,Things} from './ride/core'
-export type Ride={id:string,c:Course,horse:number,help:number,fatigue:number,start:number,version:number,hash:number,steps:Step[],events:RideEvent[],marks:Mark[],time:number,result:Result,ticks:number,follow:boolean,wide?:boolean,choreography?:number,mount?:Mount,ground?:Ground,things?:Things,tack?:Tack,built?:number[][]}
+import {checkedRounds,type Past} from './ride/better'
+import {solidGround,type Tack,type Things} from './ride/core'
+export type Ride={id:string,c:Course,horse:number,help:number,fatigue:number,start:number,version:number,hash:number,steps:Step[],events:RideEvent[],marks:Mark[],time:number,result:Result,ticks:number,follow:boolean,wide?:boolean,choreography?:number,mount?:Mount,ground?:Ground,things?:Things,tack?:Tack,built?:number[][],floor?:number[][]}
 // The day of the ride, for revisions that ask: how the ground is, by number of
 // the riding, and the seed of its chances.
 export type Ground={grip:number,deep:number,seed:number}
 // `parked` holds the careers that are not being played.
-export type Disk={version:number,career?:Career,parked?:Career[],yard?:Yard,session?:Session,rides:Ride[],pacers?:Ride[],best:Record<string,number>,days?:Days,tack?:Record<string,Tack>}
+export type Disk={version:number,career?:Career,parked?:Career[],yard?:Yard,session?:Session,rides:Ride[],pacers?:Ride[],best:Record<string,number>,days?:Days,rounds?:Past[],tack?:Record<string,Tack>}
 export const fresh=():Disk=>({version:2,rides:[],best:{}})
-const known=[...formerly,...lessons,...singles,...linked,...disciplines.flatMap(d=>d.courses),...programs.flatMap(p=>p.stages),...trails,...trailsBefore]
+const known=[...formerly,walkBefore,...lessons,...singles,...linked,...disciplines.flatMap(d=>d.courses),...programs.flatMap(p=>p.stages),...trails,...trailsBefore]
 const finite=(n:number,a=-1e7,b=1e7)=>Number.isFinite(n)&&n>=a&&n<=b
 const int=(n:number,a=0,b=1e7)=>Number.isInteger(n)&&finite(n,a,b)
 const text=(s:string,max=180)=>typeof s==='string'&&s.length<=max&&!/[<>&\0]/.test(s)
@@ -70,8 +72,9 @@ function sameGates(c:Course,saved:Course){
   })
 }
 const validTack=(t:Tack)=>!!t&&finite(t.bit,-1,1)&&finite(t.leathers,-1,1)&&int(t.spurs,0,2)&&int(t.studs,0,2)
-// What each horse goes in, by his number. What cannot be read is left out, and he has the standard.
-const checkedTack=(x:unknown)=>x&&typeof x==='object'?Object.entries(x as Record<string,Tack>).filter(([k,t])=>/^\d{1,3}$/.test(k)&&validTack(t)).map(([k,{bit,leathers,spurs,studs}])=>[k,{bit,leathers,spurs,studs}] as const):[]
+// What each horse goes in, by his number, and a horse of a career by the career and his number
+// there. What cannot be read is left out, and he has the standard.
+const checkedTack=(x:unknown)=>x&&typeof x==='object'?Object.entries(x as Record<string,Tack>).filter(([k,t])=>/^(\d{1,10}-)?\d{1,3}$/.test(k)&&validTack(t)).map(([k,{bit,leathers,spurs,studs}])=>[k,{bit,leathers,spurs,studs}] as const):[]
 function validateRide(r:Ride){
  const found=r.c.circuit?courseAt(r.c.circuit.site,r.c.id):known.find(q=>q.id===r.c.id)??homeCourse(r.c.id)
  // A ride from before the fences stood to the stride has them where they were.
@@ -117,6 +120,10 @@ function validateRide(r:Ride){
  assert(r.version<26||Array.isArray(r.built)&&r.built.length===c.g.length&&c.g.every((g,i)=>{
   const b=r.built![i];return Array.isArray(b)&&(g.k===1?b.length>=3&&b.length<=15&&b.length%4===3&&int(b[0],1,4)&&int(b[1],0,4)&&b.slice(2).every(x=>finite(x,0,60)):!b.length)
  }),'Invalid poles')
+ assert(r.version<solidGround||Array.isArray(r.floor)&&r.floor.length===c.g.length&&c.g.every((g,i)=>{
+  const b=r.floor![i];return Array.isArray(b)&&(g.k===1?b.length>=3&&b.length<=21&&b.length%6===3&&b.every(x=>finite(x,-60,60))&&b[1]>=0&&b[2]>=0&&
+   Array.from({length:(b.length-3)/6},(_,j)=>b[3+6*j]-b[6+6*j]).every(l=>Math.abs(l)>.5):!b.length)
+ }),'Invalid ground lines')
  assert(r.choreography===undefined||int(r.choreography,1,newestJudging),'Unsupported movement sheet')
  const movements=c.mode===1?test(c.id,r.choreography??1):[]
  assert(r.marks.length<=movements.length,'Invalid marks')
@@ -131,6 +138,8 @@ function validateRide(r:Ride){
   assert(summary.result.status===r.result.status&&Math.abs(summary.result.time-r.result.time)<.001&&
     Math.abs(summary.result.score-r.result.score)<.0001,'Inconsistent total')
  }
+ // Its fences are drawn as they stood then. Rides from before 26 did not say.
+ c=asRidden(c,r.built,r.floor)
  return {...r,c,hash:hash(c),events:summary.events}
 }
 function validCareer(c:Career):Career{
@@ -150,9 +159,9 @@ export function checked(x:Disk){
   Object.entries(x.best).every(([key,value])=>/^[a-z0-9]+(?:-[a-z0-9]+)*-(?:[0-2]|a\d{1,2})-[01]$/.test(key)&&finite(value,-101,1e9)),'Broken archive')
  if(x.session)validSession(x.session)
  const pacers=x.pacers??[]
- assert(Array.isArray(pacers)&&pacers.length<=singles.length+linked.length+1&&new Set(pacers.map(r=>r.c.id)).size===pacers.length,'Invalid ghost archive')
- const yard=checkedYard(x.yard,flags),days=checkedDays(x.days),tack=checkedTack(x.tack)
- return {version:2,rides:x.rides.map(validateRide),pacers:pacers.map(validateRide),best:x.best,session:x.session,...(yard?{yard}:{}),...(days?{days}:{}),...(tack.length?{tack:Object.fromEntries(tack)}:{}),...(x.career?{career:validCareer(x.career)}:{}),...(x.parked?.length?{parked:x.parked.slice(0,3).map(validCareer)}:{})}
+ assert(Array.isArray(pacers)&&pacers.length<=singles.length+linked.length+8&&new Set(pacers.map(r=>r.c.id)).size===pacers.length,'Invalid ghost archive')
+ const yard=checkedYard(x.yard,flags),days=checkedDays(x.days),rounds=checkedRounds(x.rounds),tack=checkedTack(x.tack)
+ return {version:2,rides:x.rides.map(validateRide),pacers:pacers.map(validateRide),best:x.best,session:x.session,...(yard?{yard}:{}),...(days?{days}:{}),...(rounds?{rounds}:{}),...(tack.length?{tack:Object.fromEntries(tack)}:{}),...(x.career?{career:validCareer(x.career)}:{}),...(x.parked?.length?{parked:x.parked.slice(0,3).map(validCareer)}:{})}
 }
 // A career that fails only for a horse on the market goes on without that horse: others come
 // in four weeks. Undefined if something else is wrong with it.

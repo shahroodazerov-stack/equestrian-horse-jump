@@ -1,3 +1,4 @@
+import {saddle} from '../interface/duel'
 import {language,say,tr} from '../../content/text'
 import {coursesAt,stops} from '../../content/circuit'
 import {landOf} from '../../content/country'
@@ -24,15 +25,17 @@ export const backHint=()=>hint(input.device==='pad'&&input.saddle()?'back':'down
 // Aids are written into the texts by name or by their first keys. Show the
 // ones that are in force on the player's own device.
 const letters:Record<string,string>={V:'latR',Z:'latL',E:'long',X:'lead',Space:'jump',Shift:'collect'}
-export const spoken=(text:string)=>say(text).replace(/\{(\w+)\}/g,(_,k)=>hint(k)||keys[k as keyof typeof keys][1].split(',')[0].toLowerCase()).replace(/^[a-z]/,c=>c.toUpperCase())
- .replace(/\b(Hold|with|Use|Touch|press|by) (V|Z|E|X|Space|Shift)\b/g,(_,verb,k)=>verb+' '+hint(letters[k]))
+// A comma or a full stop stands close to its key.
+const close=(key:string,mark:string)=>mark&&key.includes('<')?`<span class="close">${key}${mark}</span>`:key+mark
+export const spoken=(text:string)=>say(text).replace(/\{(\w+)\}([,.]?)/g,(_,k,mark)=>close(hint(k)||keys[k as keyof typeof keys][1].split(',')[0].toLowerCase(),mark)).replace(/^[a-z]/,c=>c.toUpperCase())
+ .replace(/\b(Hold|with|Use|Touch|press|by) (V|Z|E|X|Space|Shift)\b([,.]?)/g,(_,verb,k,mark)=>verb+' '+close(hint(letters[k]),mark))
 export const stat=(k:string,v:string)=>`<div class="stat"><span class="tiny">${say(k)}</span><strong>${v}</strong></div>`
 const flag=(on:boolean)=>on?'checked':''
 export const title=(c:Course)=>c.mode===2?tr`Cross-country`:c.mode===1?tr`Dressage`:tr`Show jumping`
 const counted=(c:Course)=>{const n=c.g.filter(g=>g.k&&!g.alt).length;return c.mode===2?tr`${n} fences`:c.id==='intro'?tr`${n} effort`:tr`${n} efforts`}
 export const detail=(c:Course)=>c.mode===1?tr`${test(c.id).length} movements`+' · 20 × 60 m':counted(c)+' · '+thousands(c.len)+' m · '+allowed(c)
 const ruleset:Record<string,[string,string][]>={
- 'Jumping faults':[[tr`Rail down, or a foot in the water`,'4'],[tr`First refusal`,'4'],[tr`Second refusal`,tr`Out`],[tr`Time, each 4 s over`,'1'],[tr`Twice the time allowed`,tr`Out`]],
+ 'Jumping faults':[[tr`Rail down, or a foot in the water`,'4'],[tr`First refusal`,'4'],[tr`Second refusal`,tr`Out`],[tr`Time, each second over`,'1'],[tr`Twice the time allowed`,tr`Out`]],
  'Dressage marks':[[tr`Line`,'30%'],[tr`Rhythm`,'25%'],[tr`Execution`,'20%'],[tr`Balance`,'15%'],[tr`Transitions`,'10%'],[tr`Missed movement`,'0']],
  'Cross-country penalties':[[tr`First refusal`,'20'],[tr`Second refusal`,'40'],[tr`Third refusal`,tr`Out`],[tr`Time, each second over`,'0.4']]
 }
@@ -46,7 +49,7 @@ const notes:Record<string,string>={
 // A fold that opens below the edge of its page comes into view.
 export const reveal=(e:Event)=>{const d=e.target as HTMLDetailsElement;if(d.open)d.scrollIntoView({block:'nearest',behavior:app.cfg.reduced?'auto':'smooth'})}
 // The rules that matter on this course, as the judges would list them.
-export const rules=()=>`<table class="rules"><tbody>${ruleset[Object.keys(ruleset)[app.course.mode===3?0:app.course.mode]].map(([a,b])=>`<tr><td>${app.course.mode===3?a===tr`Time, each 4 s over`?tr`Time, each second over`:a:a}</td><td>${b}</td></tr>`).join('')}</tbody></table><p>${app.course.mode===1?tr`Marks count by their coefficient.${(app.course.id==='music'?` ${tr`Freestyle: 14% of each mark is for the music.`}`:'')}`:tr`Red flag on the right. After a refusal in a combination start again from A. The clock runs on.`}</p>${app.round?`<p>${notes[app.round.id]}</p>`:''}`
+export const rules=()=>`<table class="rules"><tbody>${ruleset[Object.keys(ruleset)[app.course.mode===3?0:app.course.mode]].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table><p>${app.course.mode===1?tr`Marks count by their coefficient.${(app.course.id==='music'?` ${tr`Freestyle: 14% of each mark is for the music.`}`:'')}`:tr`Red flag on the right. After a refusal in a combination start again from A. The clock runs on.`}</p>${app.round?`<p>${notes[app.round.id]}</p>`:''}`
 export function toast(txt:string){
  document.querySelector('.notice')?.remove()
  let d=document.createElement('div');d.className='notice';d.textContent=txt;document.body.append(d)
@@ -60,10 +63,15 @@ export function colours(team:string){
 export const boardLine=()=>{const p=entrant();return p.team+'   '+p.bib+'   '+p.name+'   '+entryName(app.course,app.horse)}
 export const mountOf=(c:Course,h:number)=>c.entry?c.entry.mount:c.circuit?c.circuit.mount:h
 export const entryName=(c:Course,h:number)=>c.entry?.horse??lookOf(mountOf(c,h)).horse.name
+// Two riders on one computer: this ride belongs to one of them and to nobody's career.
+export const dueling=()=>!!app.duel&&app.course===app.duel.course
+// The short course that is ridden again and again, with four seconds for a rail.
+export const clocked=()=>!!app.clock&&app.course===app.clock
 // A ride of the career names its own rider and horse.
 // Rider, nation and number as entered. A championship keeps the names it began with.
 export const entrant=(q:Session|undefined=app.round,m=mountOf(app.course,app.horse))=>{
  const {rider}=lookOf(m)
+ if(dueling())return {name:app.duel!.setup.sides[saddle(app.duel!)].name,team:rider.team,bib:rider.number}
  if(app.course.entry)return {name:app.course.entry.name,team:app.course.entry.team,bib:rider.number}
  return q?.entrant??{name:rider.name,team:rider.team,bib:rider.number}
 }
@@ -79,7 +87,7 @@ const className=(i:number,c:Course)=>classes[i]&&`${classes[i]} ${tall(c)} m`
 const plainName=(c:Course)=>c.circuit&&!c.entry?className(coursesAt(c.circuit.site).slice(0,4).findIndex(q=>c.id.startsWith(q.id)),c):undefined
 // The second round of a Grand Prix is its jump-off, and not the class that is ridden over the same course.
 const ofGrandPrix=(c:Course,first=app.grandPrix?.course)=>first&&c!==first&&!c.entry&&c.circuit?.site===first.circuit?.site?plainName(first):undefined
-export const titleOf=(c:Course,first?:Course)=>(p=>p&&tr`${p}, jump-off`)(ofGrandPrix(c,first))||plainName(c)||(c.name.startsWith(townOf(c)+' · ')?say(c.name.slice(townOf(c).length+3)):say(c.name))
+export const titleOf=(c:Course,first?:Course)=>app.duel&&c===app.duel.course?tr`Jump-off ${tall(c)} m`:app.clock&&c===app.clock?tr`Against the clock`:(p=>p&&tr`${p}, jump-off`)(ofGrandPrix(c,first))||plainName(c)||(c.name.startsWith(townOf(c)+' · ')?say(c.name.slice(townOf(c).length+3)):say(c.name))
 export const classes=[tr`Grand Prix`,tr`Speed class`,tr`Classic`,tr`Speed Derby`]
 // The picture of a place under public/venues. At home it is the horse in its box.
 export const scenery=(c:Course)=>atHome(c)?'../home-wide':c.land?'land-'+c.land:c.mode===2?'country':c.mode===1?'dressage':c.night?c.circuit&&c.circuit.site?String(c.circuit.site):'night':String(c.circuit?.site??0)

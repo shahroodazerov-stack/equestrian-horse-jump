@@ -22,6 +22,8 @@ export const since=25
 // a second already, and in a slow film both are one blow. A real horse has the trunk on the first leg alone for a moment.
 export const AFTER=.052
 const TOLD=.022
+// So its print, its sound and the sand it throws are due this many seconds after the step of the core.
+export const LATER=AFTER-TOLD
 // Metres that the leading foot stands farther on than the core has it.
 const APART=.20
 // Seconds before the touch in which the leg opens forward and comes back.
@@ -36,14 +38,16 @@ const stands=(speed:number)=>TOLD+.92/Math.max(3.5,speed)
 // they come down side by side, and then the core lets the leading one fall behind less.
 export const leads=(air:boolean,lead:number,side:number,ahead:number)=>air?smooth(.5+ahead/.10):Number(side*lead>0)
 // Metres forward for this forefoot. time counts from the touch of the first one, speed in metres a second,
-// leading as above.
-export function reaches(time:number,speed:number,leading:number){
+// leading as above. foot is the height of the leading one in the core once the first one stands. In one landing out of four
+// the core sets it down two ticks later and nine centimetres farther on, and says so only then: it goes on evenly to that place.
+export function reaches(time:number,speed:number,leading:number,foot=0){
  if(time<=-OPENS-TOLD||time>.6)return 0
  const left=leading*TOLD-time
  // Where the core has it down already it only sinks. As fast back as he goes forward, so that the hoof is put down and not pushed along.
  const far=OPENS/6.75*Math.min(6.4,Math.max(3.5,speed))*.92
  const stays=leading*APART*ramp(time,-.24,-.02)*(1-ramp(time,stands(speed),stands(speed)+.13))
- return far*swing(left/OPENS)+stays
+ const still=time>=0&&time<.06?.65*leading*Math.min(foot,.15):0
+ return Math.max(far*swing(left/OPENS),still)+stays
 }
 // Metres that the second foot is still higher than the core has it: it comes down as fast as he falls, and to the same place.
 // foot is the height in the core, seconds the length of the whole jump.

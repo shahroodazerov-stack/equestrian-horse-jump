@@ -68,6 +68,12 @@ function perform(a:string){
  }
  if(app.screen==='away'){
   if(['back','sheet','enter','padstart','pause'].includes(a))goOn()
+  else if(a==='pad-again')answer(a)
+  return
+ }
+ // On the lap of honour the buttons of a controller are the reins, and one of them goes on.
+ if(app.lap&&a!=='cam'){
+  if(['back','enter','padstart','pause','onward'].includes(a))answer('onward')
   return
  }
  if(career.act(a))return
