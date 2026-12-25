@@ -11,7 +11,7 @@ from scipy.optimize import least_squares
 from scipy.spatial import cKDTree
 WORK,OUT=sys.argv[1:3];ONLY=sys.argv[3].split(',') if len(sys.argv)>3 else None
 sys.argv=['','x',WORK,'x','none'];spec=importlib.util.spec_from_file_location('own',os.path.join(os.path.dirname(os.path.abspath(__file__)),'hand-own.py'));H=importlib.util.module_from_spec(spec);spec.loader.exec_module(H)
-P,q=H.form(2);P=H.own(P);fs=H.S['fs2'];F=H.tri(q)[:,::-1] if H.flip else H.tri(q);N=H.normals(P,F);W=H.weights(P,q,fs,F)
+P,q=H.form(2);P=H.bones(H.own(P));fs=H.S['fs2'];F=H.tri(q)[:,::-1] if H.flip else H.tri(q);N=H.normals(P,F);W=H.weights(P,q,fs,F)
 PALM=np.array([.058,-.024,.004]);unit=H.unit;I=H.names.index
 part={}
 for k in H.FINGERS:

@@ -74,7 +74,7 @@ export async function barn(W:number,H:number){
   const heading=-256*Math.PI/180,side=num(f,'flank',-1),a=num(f,'along',.45),b=num(f,'bent',0),root=new T.Matrix4().makeRotationY(heading),world=(x:number,y:number,z:number)=>V(x,y,z).applyMatrix4(root)
   const pose=horse!.pose(num(f,'at',4),{place:V(),heading} as never);set.ground(horse!,pose)
   const c=set.camera;c.position.copy(world(a-.34,1.52-.4*b,side*1.64));c.fov=44;c.aspect=W/H;c.up.set(0,1,0);c.lookAt(world(a-.02,1.24-.74*b,side*.12));c.updateProjectionMatrix();c.updateMatrixWorld()
-  const ray=new T.Raycaster();ray.setFromCamera(new T.Vector2(num(f,'x',0),num(f,'y',0)),c);const hit=skin!.hit(ray.ray,++stamp);if(!hit)return {shot:canvas.toDataURL('image/png').split(',')[1],missed:true}
+  const ray=new T.Raycaster();ray.setFromCamera(new T.Vector2(num(f,'x',0),num(f,'y',0)),c);let hit=skin!.hit(ray.ray,++stamp);if(f.seek)for(let x=-.9;x<.9&&!(hit&&hit.rest.y<.6);x+=.02){ray.setFromCamera(new T.Vector2(x,num(f,'y',0)),c);hit=skin!.hit(ray.ray,stamp)}if(!hit)return {shot:canvas.toDataURL('image/png').split(',')[1],missed:true}
   const out=hit.normal.clone().normalize(),turn=num(f,'up',0)*Math.PI/180,to=V(0,1,0).addScaledVector(V(1,0,0).applyQuaternion(c.quaternion),0);to.addScaledVector(out,-to.dot(out)).normalize().applyAxisAngle(out,turn);const right=to.clone().cross(out)
   put(set.world,{lift:'.002',...f},hit.at,right,to,out);held.clear()
   if(f.thing){const g=thingIn(f),[x,y,z]=(f.hold??'0,0,0').split(',').map(Number);held.add(g);g.position.copy(hit.at).addScaledVector(right,x).addScaledVector(to,y).addScaledVector(out,z);g.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(right,out,to.clone().negate()))}

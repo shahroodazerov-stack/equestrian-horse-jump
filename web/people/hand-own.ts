@@ -20,11 +20,12 @@ export type {Shape} from './hand-own-shapes'
 export type Wants=Partial<Record<Shape,number|{by:number,round?:number}>>
 export type Laid={at:T.Vector3,to:T.Vector3,out:T.Vector3,elbow:T.Vector3,shapes:Wants,press?:number,seconds?:number}
 type Bone={name:string,parent:number,place:[number,number,number],turn:[number,number,number,number]}
-type Made={geometry:T.BufferGeometry,bones:Bone[],bent:Record<string,number>,splay:Record<string,number>,elbow:number}
+type Made={geometry:T.BufferGeometry,hair?:T.BufferGeometry,bones:Bone[],bent:Record<string,number>,splay:Record<string,number>,elbow:number}
 let made:Made|undefined,pending:Promise<void>|undefined
 export function loadOwnHands(){
  return pending??=Promise.all([new GLTFLoader().loadAsync('./stable/hand-own.glb'),loadOwnSkin()]).then(([{scene}])=>{
-  scene.traverse(o=>{if(!(o instanceof T.Mesh))return;const e=o.geometry.userData as {bones:Bone[],bent:Record<string,number>,splay:Record<string,number>,elbow:number[]};made={geometry:o.geometry,bones:e.bones,bent:e.bent,splay:e.splay,elbow:Math.hypot(...e.elbow)}})
+  let hair:T.BufferGeometry|undefined
+  scene.traverse(o=>{if(!(o instanceof T.Mesh))return;if(o.geometry.userData.part==='hair'){hair=o.geometry;return}const e=o.geometry.userData as {bones:Bone[],bent:Record<string,number>,splay:Record<string,number>,elbow:number[]};made={geometry:o.geometry,bones:e.bones,bent:e.bent,splay:e.splay,elbow:Math.hypot(...e.elbow)}});if(made)made.hair=hair
  })
 }
 const slot=new Map(joints.map((k,i)=>[k,i])),rad=Math.PI/180,X=new T.Vector3(1,0,0),Y=new T.Vector3(0,1,0)
@@ -41,6 +42,7 @@ export function hand(side:-1|1,{glove,tone}:{glove?:string,tone?:Tone}={}){
   skin=ownSkin(side,glove,tone);mesh=new T.SkinnedMesh(geometry,skin.material);mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false
   list.forEach((b,i)=>{by.set(b.name,i);if(b.parent>=0)bones[b.parent].add(bones[i]);else mesh!.add(bones[i])})
   mesh.updateMatrixWorld(true);mesh.bind(new T.Skeleton(bones));turned.add(mesh)
+  if(made.hair){const h=new T.SkinnedMesh(made.hair,skin.fluff);h.frustumCulled=false;h.renderOrder=1;h.receiveShadow=true;h.bind(mesh.skeleton,mesh.bindMatrix);turned.add(h)}
  }
  build();if(!mesh)void loadOwnHands().then(build)
  const x=new T.Vector3(),y=new T.Vector3(),z=new T.Vector3(),p=new T.Vector3(),q=new T.Quaternion(),q2=new T.Quaternion(),m=new T.Matrix4(),e=new T.Euler();let last:number|undefined;const bends=new Float32Array(flexed)
@@ -86,7 +88,7 @@ export function hand(side:-1|1,{glove,tone}:{glove?:string,tone?:Tone}={}){
    set('palm-ring',0,0,-n('cup')*.45);set('palm-little',-n('cup')*.5,0,-n('cup'))
    // What the flesh has to know: the bend of each joint, the grip and how far the hand is shut.
    let shut=0;for(let i=0;i<flexed;i++){const [k,j]=[fingers[Math.floor(i/3)],i%3+1],b=n(k+j)/90;bends[i]=clamp(b,-.3,1.25);if(i>2)shut+=b/12}
-   skin?.state(bends,clamp(1.15*shut*(.45+.55*press)+.25*press,0,1),clamp((shut-.22)/.38,0,1))
+   skin?.state(bends,clamp(1.15*shut*(.45+.55*press)+.25*press,0,1),clamp((shut-.22)/.38,0,1),root.parent?y.copy(out).transformDirection(root.parent.matrixWorld):y.copy(out).normalize(),now[slot.get('near')!])
   },
   // Dust from the coat on it, 0 to 1.
   soil(x:number){skin?.dust(x)},
