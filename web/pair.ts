@@ -25,7 +25,7 @@ import {breakover,bearingToe,heelRoll} from './hoof'
 import {quarters} from './pelvis'
 import {levelled} from './horse/stride-behind'
 import {begun,contactOf,gaitsOf,ownWave,trunkWave} from './horse/gait-trunk'
-import {changeOf,parts,steady,stillThere,summed} from './horse/gait-change'
+import {changeOf,parts,slowed,steady,stillThere,summed} from './horse/gait-change'
 import {curl,folding,overshoot,receiving,rollOver,swingLift} from './horse/gait-limb'
 import {lyingIn,pastern,short} from './horse/fetlock'
 import {pushing,rearWave,ribWave,type Ribs} from './horse/gait-rear'
@@ -172,6 +172,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  root.userData.way=way;root.userData.build=build_;meet(way,field)
  function pose(s:Float32Array,clock=s[0]/120,salute=0,touchdown=Infinity,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0},revision=currentRevision,shoes?:number[]){
   way.follow?.(s,revision,clock)
+  s=slowed(s,revision)
   const t=clock,phase=s[7]*2*pi,mood=way.mood,breath=breathing(t,s[7],s[4],mood.heave),air=s[19]>=0,k=s[35],speed=s[4],g=s[6],active=clip(speed*.57),col=steady(s,13)
   const landing=air?Infinity:touchdown
   coatState.set(breath,clip(s[12]*2+.12*active),speed);dirt(s,way);sweated(s,field,film.sweat);gaze.see(s,t,way)
@@ -440,7 +441,9 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const beat=canters*wave.beat,rocking=canters*.044*sin(phase-1.2)+wave.pitch
   const baseNod=(1-active)*(.036*sin(t*1.7)+.022*breath)
   const offset=carriageOffset(dress?0:mount,phase,active,stride.walk,stride.canter*(1-.41*gallop),bend,arc,resume,stride.trot)
-  const baseAngle=mix(baseNod,-.016-.091*gallop,carriage)+wave.neck
+  // Between two fences the neck of a show jumper stands at 32 to 48 degrees, out of photographs, and not at 25.
+  const up_=dress||revision<25?0:.06*(1-gallop)
+  const baseAngle=mix(baseNod,-.016+up_-.091*gallop,carriage)+wave.neck
   const pollLift=xc?0:turnLift(bend,beat,gallop,col,carriage,mount)
   const {poll:nose}=manner,swinging=manner.nod+mood.nod,proud=manner.neck+manner.rein*stride.walk
   const nod=baseAngle+offset.nod+pollLift+own*(proud+(swinging-1)*wave.neck)+going.neck

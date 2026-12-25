@@ -47,6 +47,8 @@ The table above is a horse by himself on a straight line. In a round the wave of
 
 - **What added up.** A horse in flow rolled his hips by 13° on top of the wave of the stride and always to the same side, whatever lead he was on. Now it is 1°, and it shows in his neck, his ears, his tail and his spring.
 - **The neck pumped.** A rider who brings him back on every second stride, and most do that in a turn, had the neck go up by 13° and down by 10. It now stands where the hands are over two strides (`bows` in `web/horse/gait-change.ts`). The jaw and the ears still answer at once.
+- **The neck after a landing.** It hung at 16 to 25° for a second and a half, where photographs show 32 to 48°. It is at 27° after 0.6 s and at 31° after 1.5. Between the fences it stands at 36° on the average, it was 32.
+- **From one gait into the other.** On riding 26 the wish for a gait and the last 0.44 m/s before a halt go from one tick to the next, and the back went with them: the croup fell 3.6 cm faster in one tick than in the one before, the dock 5.1 and the nose 4.2, where a steady canter has 0.2. `heldTo` and `slowed` in `web/horse/gait-change.ts` let both run out over a third of a second, and the most is 0.8 cm now. `tests/gait/steps.test.ts` watches all of them.
 - **Only from riding 25 on**, where the hand, the leg and the weight have a share in it. Rides from before look as they did.
 - `tools/gait/body.ts` measures it, `tools/gait/flat.ts` is a ride with every gait and no fence, `tests/gait/stride.test.ts` watches it.
 

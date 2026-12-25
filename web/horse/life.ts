@@ -20,7 +20,7 @@ import {asking,manage,wanted} from './pace-change'
 import {digs,gathers,lands} from './weight'
 import {uneven} from './odd'
 import {quartersOf} from './stride-behind'
-import {watch} from './gait-change'
+import {slowed,watch} from './gait-change'
 import {unsure} from './doubt'
 import {fights,offended} from './temper'
 import {bell,blank,bounded,moodAt,type Mood,type Rode,type Way} from './reactions'
@@ -113,6 +113,8 @@ export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120,turn=s[32
  // and one from another moment of the ride says nothing.
  if(s[4]>.05)way.went=s[0];else if(way.went!==undefined&&s[0]<way.went)way.went=undefined
  const stood=way.went!==undefined&&s[0]>=way.went?(s[0]-way.went)/120:9
+ // The last step before a halt runs out of him (gait-change.ts).
+ s=slowed(s,version)
  // Up to 22 the speed alone says which gait it is.
  const feet=way as Going
  const refused=ago(H.Refusal);let fast=0
