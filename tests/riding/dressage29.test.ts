@@ -1,7 +1,7 @@
-// Riding 28: every dressage test is ridden to its end, by a rider who asks for the figures and
+// Riding 29: every dressage test is ridden to its end, by a rider who asks for the figures and
 // by one who has only eyes, reins, legs, weight and hip, and the judge tells good aids from bad.
 import assert from 'node:assert/strict'
-import {aids,asks,keyed,module28,rideTest,tests,type Hand} from '../../tools/riding/dressage'
+import {aids,asks,keyed,module29,rideTest,tests,type Hand} from '../../tools/riding/dressage'
 import {Core} from '../../web/ride/core'
 import {dressage} from '../../content/courses'
 import {empty,hash,type Controls} from '../../web/sim'
@@ -9,7 +9,7 @@ import {packAssists,presets,St} from '../../content/ride-events'
 import {newest} from '../../web/riding-core'
 import {Run} from '../../web/run'
 import {checked,fresh} from '../../web/vault'
-const wasm=module28(),said:string[]=[]
+const wasm=module29(),said:string[]=[]
 const ridden=Object.fromEntries(tests.map(id=>[id,[asks(),aids()].map(h=>rideTest(wasm,id,h))]))
 for(const id of tests){
  const [help,own]=ridden[id]
@@ -40,7 +40,7 @@ for(const [name,least,f] of [
 // On a keyboard, in the game itself: he comes through the hardest of the tests, the save takes
 // the ride, and it plays again to the same marks. Guided he rides by the keys of the figures.
 {
- const c=dressage('gp','Grand Prix'),version=newest(1);assert.equal(version,28)
+ const c=dressage('gp','Grand Prix'),version=newest(1);assert.equal(version,29)
  for(const [name,hand,help] of [['keys',keyed(),presets.club],['guided',asks(),presets.guided]] as const){
   const run=new Run(wasm,c,0,packAssists(help,version),0,2,undefined,{version}),j=run.judge!
   while(!run.finished&&run.s[0]<120*600){const x=empty();while(x.length<10)x.push(0);hand(run.s,j,j.m,x,undefined as unknown as Core);x[6]=packAssists(help,version);run.step(x)}

@@ -57,6 +57,7 @@ export function aids(error=0,seed=1):Hand{
     both=clip((high?.72:kind===7?.36:kind===8?.3:kind===4||Math.abs(kind)===5?.25:.06)-slow*(slow<0?.45:.25),0,.95)
     l=rr=slow>.25||high||kind===7||m.gait===3?clip((high?.8:kind===7?.3:m.gait===3?.2:0)+slow*.45):0
    }
+   if(gait===1&&m.gait===1)l=Math.min(l,.5),rr=Math.min(rr,.5)
    if(m.lead&&gait===3&&s[8]!==m.lead&&s[0]-last>240){keep[5]|=16;last=s[0]}
    if(kind===8&&gait===3&&j.changes<4&&j.j>4&&s[0]-last>240){keep[5]|=16;last=s[0]}
    // Round the inner leg, with as much of it as the bend asks for, and the outer rein holds him.
@@ -121,9 +122,9 @@ export function rideTest(wasm:WebAssembly.Module,id:string,hand:Hand,setup={}){
  }
  return {done:j.done,score:j.score,seconds:s[0]/120,lines,state:s}
 }
-export const module28=(file='public/ride28.wasm')=>new WebAssembly.Module(readFileSync(new URL('../../'+file,import.meta.url)))
+export const module29=(file='public/ride29.wasm')=>new WebAssembly.Module(readFileSync(new URL('../../'+file,import.meta.url)))
 if(process.argv[1]?.endsWith('riding/dressage.ts')){
- const [,,who='asks',only]=process.argv,wasm=module28()
+ const [,,who='asks',only]=process.argv,wasm=module29()
  for(const id of only?[only]:tests){
   const r=rideTest(wasm,id,who==='aids'?aids():who==='keys'?keyed():who==='keys0'?keyed(presets.expert):asks())
   if(only)for(const l of r.lines)console.log(l.name.padEnd(35),String(l.kind).padStart(2),l.mark.toFixed(1),l.metrics.map(x=>x.toFixed(2)).join(' '),'|',l.seconds.toFixed(0)+'s',Object.entries(l.means).map(([k,v])=>k+' '+v.toFixed(2)).join(' '))
