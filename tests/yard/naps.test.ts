@@ -9,7 +9,9 @@ const {loose}=await import('../../web/yard/loose'),{lookOf}=await import('../../
 const part=(n:string)=>/Poll|Jaw|Nostril|Lid|Cerv|Neck|Nape/.test(n)?'head':/^[LR][HF]/.test(n)&&!/Blade|Hip|Upper/.test(n)?'legs':/Tail|Dock|Ear/.test(n)?'':'trunk'
 for(const [name,build,more,flat] of [['grown',undefined,{},[5,12]],['foal',buildAt(9),{dam:2},undefined],['yearling',buildAt(60),{},undefined]] as const){
  const h=loose(await mare(true),{look:{...lookOf(0).horse,mane:'long',bonnet:'none',marks:'none'} as never,who:{seed:3,lively:.5},low:true,...(build?{build}:{})}),mesh=h.horse,{position:p,skinIndex:I,skinWeight:W}=mesh.geometry.attributes,v=new Vector3()
- const of=Array.from({length:p.count},(_,i)=>{let b=0,w=-1;for(let k=0;k<4;k++)if(W.getComponent(i,k)>w){w=W.getComponent(i,k);b=I.getComponent(i,k)}return part(mesh.skeleton.bones[b].name)}),marks=of.flatMap((k,i)=>k&&i%41===0?[i]:[])
+ // The light body keeps a few points that no triangle uses, and they lie at nought.
+ const drawn=new Set(mesh.geometry.index!.array)
+ const of=Array.from({length:p.count},(_,i)=>{if(!drawn.has(i))return '';let b=0,w=-1;for(let k=0;k<4;k++)if(W.getComponent(i,k)>w){w=W.getComponent(i,k);b=I.getComponent(i,k)}return part(mesh.skeleton.bones[b].name)}),marks=of.flatMap((k,i)=>k&&i%41===0?[i]:[])
  const herd:Sheep[]=[],around={ground:()=>0,near:()=>9,box:{x0:-30,x1:30,z0:-30,z1:30},trough:new Vector3(-20,.8,20),wind:0,gate:20,still:false,wet:0,cold:0,others:()=>herd,say(){},hears(){},print(){}}
  const a=animal({id:1,look:{},who:{seed:3,lively:.5},trust:.9,...(build?{build}:{}),...more} as never,h,{x:0,z:0,heading:0,doing:'graze'},around);herd.push(a);for(let i=0;i<200;i++)a.tick(1/60)
  a.s.nap={long:17,...(flat?{flat}:{})};a.go('rest');let was:Vector3[]|undefined,fast=0,when='',most=-9,slept=false;const low:Record<string,number>={}

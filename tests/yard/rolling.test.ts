@@ -8,11 +8,13 @@ const {carriage,loose}=await import('../../web/yard/loose'),{lookOf}=await impor
 const who={seed:3,lively:.5},h=loose(await mare(true),{look:{...lookOf(0).horse,mane:'long',bonnet:'none',marks:'none'} as never,who,low:true}),mesh=h.horse,{position:p,skinIndex:I,skinWeight:W}=mesh.geometry.attributes,v=new Vector3(),o=new Vector3()
 const part=(n:string)=>/Ear/.test(n)?'ears':/Poll|Jaw|Nostril|Lid/.test(n)?'head':/Cerv|Neck|Nape/.test(n)?'neck':/^[LR][HF]/.test(n)&&!/Blade|Hip|Upper/.test(n)?'legs':'trunk'
 const of=Array.from({length:p.count},(_,i)=>{let b=0,w=-1;for(let k=0;k<4;k++)if(W.getComponent(i,k)>w){w=W.getComponent(i,k);b=I.getComponent(i,k)}return part(mesh.skeleton.bones[b].name)})
+// The light body keeps a few points that no triangle uses, and they lie at nought.
+const drawn=new Set(mesh.geometry.index!.array)
 const wish=(t:number)=>{const k=rolls(t);return {place:o,heading:0,body:k.body,bend:k.neck,own:k.own,level:-.2}}
 const low:Record<string,[number,number]>={};let floats=0
 for(let t=2.65;t<9.1;t+=.13){
  h.pose(t,wish(t));h.root.updateMatrixWorld(true);mesh.skeleton.update();const now:Record<string,number>={}
- for(let i=0;i<p.count;i+=4){v.fromBufferAttribute(p as never,i);mesh.applyBoneTransform(i,v);v.applyMatrix4(mesh.matrixWorld);if(!(now[of[i]]<=v.y))now[of[i]]=v.y}
+ for(let i=0;i<p.count;i+=4){if(!drawn.has(i))continue;v.fromBufferAttribute(p as never,i);mesh.applyBoneTransform(i,v);v.applyMatrix4(mesh.matrixWorld);if(!(now[of[i]]<=v.y))now[of[i]]=v.y}
  for(const k in now)if(!(low[k]?.[0]<=now[k]))low[k]=[now[k],t]
  floats=Math.max(floats,now.trunk)
 }
