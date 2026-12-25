@@ -98,7 +98,11 @@ export function waveOf(phase:number,stands:number,room:number,waits:number,who:n
   // The back gives a little and the neck too, and the helmet comes last. While the shoulders go forward the neck stays behind,
   // and the helmet goes to and fro by less than they do.
   fore:-r*.034*k*cos(phase-5.55),
-  back:r*.014*k*late,neck:r*.005*(.4+.6*k)*late,
+  // From behind none of this is to be seen, there he was one navy board that went up and down. What one sees there is the shoulder
+  // that goes on with the leading leg while the hips stay with the saddle, the blades that rise as the seat comes up, and the
+  // elbows: they leave the ribs with the hands as the neck stretches, light falls through between arm and waist, and it shuts again.
+  turn:(r+.55*w)*.100*k*cos(phase-4.75),elbow:(r+.7*w)*k*(.044*cos(phase-4.05)+.010),
+  back:r*.021*k*late,neck:r*.005*(.4+.6*k)*late,
   // The chin goes on when the shoulders have stopped.
   head:-(.020*r+.034*w)*k*cos(phase-6.2)
  }

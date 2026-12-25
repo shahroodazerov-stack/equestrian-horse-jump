@@ -45,7 +45,7 @@ import {crowned,takeSoon} from '../../interface/taken'
 import {close as shut,closed,closing,open as lift} from '../replay/wipe'
 import type {At} from '../replay/stock'
 import {aloud,announcer,shelf} from '../voice/shared'
-import {calls,shots,slowly,type Spoken} from './calls'
+import {bowed,calls,shots,slowly,type Spoken} from './calls'
 import {brief,cupped,given as giving,hymn,facing,lapping,lasts,lift as lifting,lifts,off,still,together,type Cut,type Name} from './cuts'
 import {apartAll,coatOf,fetching,fine,friend,looksOf,ready,wornBy,type Friend} from './company'
 import {named} from '../../horse/feature'
@@ -189,7 +189,9 @@ function build(w:Show){
  if(w.cuts.some(q=>lapping(q.shot)))for(const [i,q] of ones.entries())q.run??=new Marcher(coreOf(rec.version),bare(c),q.who.you?app.horse:(app.horse+1+i)%3,rec.version,rec.help,w.lane,16+ones.slice(i+1).reduce((n,_,k)=>n+(w.round?loose(!!ones[i+k].who.you):gap),0),i*23)
  return false
 }
-function hosts(w:Show){const o=w.ones[w.honour.mine];w.people??=attend(app.view.scene,{actor:o.friend?.actor??app.view.actor,ribbon:o.ribbon,place:o.who.place,s:o.s,cuts:w.cuts,all:w.ones})}
+function hosts(w:Show){const o=w.ones[w.honour.mine];w.people??=attend(app.view.scene,{actor:o.friend?.actor??app.view.actor,ribbon:o.ribbon,place:o.who.place,s:o.s,cuts:w.cuts,all:w.ones,...roar(w)})}
+// When the stand is up for the winner: his name is out, and nobody bows any more.
+function roar(w:Show){const won=w.said.find(q=>w.honour.in[q.who].place===1),k=w.cuts.findIndex(q=>q.shot==='salute');if(!won||k<0)return {};const at=max(won.until-.7,start(w,k)+bowed);return start(w,k+1)-at>2?{roar:at}:{}}
 function join(w:Show,k:number){
  const {ones,honour:h,course:c}=w,view=app.view,rec=app.lastResult,o=ones[k]
  o.s=standing(coreOf(rec.version),bare(c),c.entry?0:app.horse,rec.version,w.ground.slots[k])
@@ -428,11 +430,13 @@ function greeting(w:Show,o:One,name:Name,t:number,since:number):readonly ['stand
 // All in the row at once, when the winner has been named. The second thanks the mare and has a word for whoever won, who
 // lays a hand on the heart and gives it back, and the third waves up to the last row. At first everybody only sat there
 // with the right arm down, and for five seconds nothing happened in the widest picture of the evening.
-const row_=[{at:1.2,way:4},{at:.2,way:3},{at:.65,way:1}] as const
+const row_=[{at:1.2,way:4},{at:.2,way:3},{at:.65,way:1}] as const,word=-.2
 // Whether q is to the right or to the left of o.
 const sideOf=(o:One,q:One):1|-1=>cos(o.s[3])*(q.s[1]-o.s[1])-sin(o.s[3])*(q.s[2]-o.s[2])<0?-1:1
-function honours(w:Show,o:One,on:{root:Object3D},t:number){
+function honours(w:Show,o:One,on:{root:Object3D},t:number,cheer?:number){
  const i=w.ones.indexOf(o),q=row_[i],to=w.ones[i?0:1];if(!q||!to?.s.length)return
+ // With time enough all of them bow, and the winner has an arm for the stand (web/people/ride-moments.ts). Then the second has a word for the winner.
+ if(cheer!==undefined){const u=w.at-cheer-word;if(i===1&&u>=0&&u<=gestures.stand)moment(on,'stand',u,{way:q.way,side:sideOf(o,to)});return}
  const u=t-q.at;moment(on,u>=0&&u<=gestures.stand?'stand':undefined,u,{way:q.way,side:sideOf(o,to)})
 }
 function gesture(w:Show,o:One,on:{root:Object3D},name:Name,t:number,since:number){
@@ -450,7 +454,7 @@ function gesture(w:Show,o:One,on:{root:Object3D},name:Name,t:number,since:number
 }
 function draw(w:Show,now:number,dt:number){
  const name=cut(w).shot,begun=w.cuts.slice(0,w.cut).reduce((t,c)=>t+c.long,0),t=w.at-begun,mine=w.ones[w.honour.mine],moving=lapping(name),clock=w.ticks/120
- const ride=name==='ride',all_=name==='salute'&&w.ones.length>1,salute=name==='salute'&&!all_?ease((t-.5)*1.25)*ease((4.35-t)*1.2):0,led=w.cuts.findIndex(q=>q.shot==='lead'),since=led<0?-1:w.at-start(w,led)-.2,version=app.lastResult.version
+ const ride=name==='ride',named_=name==='salute'?roar(w).roar:undefined,all_=name==='salute'&&w.ones.length>1,salute=name==='salute'&&(named_!==undefined||!all_)?ease((t-.2)*1.25)*ease((bowed-t)*1.2):0,led=w.cuts.findIndex(q=>q.shot==='lead'),since=led<0?-1:w.at-start(w,led)-.2,version=app.lastResult.version
  if(moving)for(const o of w.ones)o.s=o.run!.pose.sample(o.run!.run.s,w.carry,o.run!.run.rec.version)
  // One clock for the paper from the rail and the lights of the telephones, and it runs on through the cuts:
  // from the first picture, which is still behind the bars and puts the pigeons up, again when the cup is up,
@@ -470,7 +474,7 @@ function draw(w:Show,now:number,dt:number){
   if(!holding(w,o)&&moving)gesture(w,o,all,name,t,since)
   if(!moving)o.s[0]=w.ticks
   all.way.row=moving?undefined:rowOf(w,o)
-  if(all_)honours(w,o,all,t)
+  if(all_)honours(w,o,all,t,named_)
   const a=o.friend?.actor,r=moving?o.run!.run:undefined;if(!a)continue
   a.pose(o.s,clock+o.seed*1.7,salute,Infinity,false,1,r?.leanAt(o.s)??0,r?.lookAt(o.s)??{head:0,eye:0},version,r?.shoesAt(o.s))
   o.shade?.(o.s,r?.shoesAt(o.s));a.root.updateMatrixWorld(true);o.ribbon?.hang(w.drawn?dt:0)
@@ -488,7 +492,7 @@ function draw(w:Show,now:number,dt:number){
  }
  // They stand beside him until he canters off, and then they have left the ring.
  if(w.people&&moving){w.hands?.drop();w.hands=undefined;w.people.drop();w.people=undefined}
- w.people?.pose(w.at,w.eye.position,!w.hands);holding(w,mine);if(all_)honours(w,mine,app.view.actor,t)
+ w.people?.pose(w.at,w.eye.position,!w.hands);holding(w,mine);if(all_)honours(w,mine,app.view.actor,t,named_)
  app.view.draw(s,dt,clock,ride&&app.cam!==w.cam?app.cam:5,!ride||app.cfg.reduced,app.cfg.dist,app.cfg.fov,salute,0,cheer,false,false,1,r?.leanAt(s)??0,r?.lookAt(s)??{head:0,eye:0},version,r?.travelAt(s)??0,r?.shoesAt(s))
  // Yours is posed inside the picture, so its ribbon is one picture late. Nobody can see that.
  mine.ribbon?.hang(w.drawn?dt:0)
