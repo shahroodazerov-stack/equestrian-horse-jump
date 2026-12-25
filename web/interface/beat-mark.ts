@@ -3,21 +3,23 @@
 import {unpackAssists} from '../../content/ride-events'
 import {tr} from '../../content/text'
 import {settings} from '../app/apply'
-import {hint} from '../app/format'
+import {entryName,hint} from '../app/format'
 import {aids,notify} from '../app/ride/hud'
 import {app} from '../app/state'
 import {ownBody} from '../ride/core'
 import {el} from '../ui'
 import {helpNow} from './aids'
-import {Beat} from './beat'
+import {Beat,runsOn} from './beat'
 import './beat.css'
 const words={met:'',soon:tr`Too soon`,late:tr`Too late`}
-let beat:Beat|undefined,of:unknown,seen=false,said='',owed=false
+let beat:Beat|undefined,of:unknown,seen=false,said='',owed=false,runs=false,times=0
 // Whether the bars are in the picture now. The cue at the strap leaves the beat to them, and the line about
 // the leg does so for as long as they are to come back after the next landing.
 export const beating=()=>seen
+// He runs on by himself: nobody asks for a leg then.
+export const running=()=>runs
 export const teaching=()=>wanted()&&!(app.cfg.showBeat===1&&app.cfg.hasBeat)
-function hide(){const m=el('beat');if(m)m.hidden=true;seen=false}
+function hide(){const m=el('beat');if(m)m.hidden=true;seen=runs=false}
 // The first fence of all has the words for itself, before it and after it.
 const first=()=>{const s=app.run.s,g=app.course.g[s[24]];return app.lessonAt===0&&(s[24]===1?Math.hypot(g.p[0]-s[1],g.p[1]-s[2])<32:s[24]===2&&app.run.sinceTouchdown()<2.6)}
 // Only where the leg is the rider's own and he has not got the beat yet.
@@ -25,13 +27,21 @@ const wanted=()=>{const c=app.cfg,run=app.run;return !run.replaying&&app.screen=
 export function beatMark(){
  const box=el('beat'),run=app.run,s=run.s;if(!box)return
  if(!wanted()||app.photo)return hide()
- if(of!==run){of=run;owed=false;beat=new Beat(run.version,app.cfg.hasBeat)}
+ if(of!==run){of=run;owed=runs=false;times=0;beat=new Beat(run.version,app.cfg.hasBeat)}
  const now=beat!.look(s)
  if(beat!.known!==app.cfg.hasBeat){
   app.cfg.hasBeat=beat!.known;settings()
   owed=app.cfg.showBeat===1&&app.cfg.hasBeat
  }
  if(owed&&s[19]<0&&!first()){owed=false;notify(tr`Eight of ten on the beat. You have it.`,3)}
+ // Who knows the beat is told twice in a ride that this horse wants no leg now.
+ if(now?.runs){
+  if(!runs){runs=true;times++}
+  if(app.cfg.showBeat===1&&app.cfg.hasBeat&&times>2){box.hidden=true;seen=false;return}
+  const text=runsOn(entryName(app.course,app.horse));if(said!==text){box.innerHTML=`<b>${text}</b>`;said=text}
+  box.className='runs';box.hidden=false;seen=true;return
+ }
+ runs=false
  // The last good one is still shown before they go.
  if(!now||app.cfg.showBeat===1&&app.cfg.hasBeat&&now.hit!=='met')return hide()
  const text=now.hit?words[now.hit]:'',key=hint('jump')+text

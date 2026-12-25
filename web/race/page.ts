@@ -24,6 +24,7 @@ import {coreOf} from '../riding-core'
 import {empty,type RideEvent} from '../sim'
 import {announce,btn,panel,ui} from '../ui'
 import type {Run} from '../run'
+import {lookOf} from '../wardrobe'
 import {button} from '../glyph'
 import {keyname} from '../controls'
 import {Half,Learns,halfHtml} from './half'
@@ -53,7 +54,7 @@ function raise(next:Phase){
   page('race');quality();prepareRide(course,app.horse);app.view.together(setup.sides[1].horse)
   race=new Race(coreOf(version),which,[setup.sides[0].horse,setup.sides[1].horse],[presetAids[setup.sides[0].help],presetAids[setup.sides[1].help]],app.view.things)
   ui.innerHTML=`<div class="hud race" id="race" style="--mine:${colours[setup.sides[0].horse]};--his:${colours[setup.sides[1].horse]}">${sides.map(halfHtml).join('')}<div class="middle" aria-hidden="true"><i></i><i></i></div></div>`
-  halves=sides.map(i=>new Half(ui.querySelector('#race')!,i,race!.riders[i],()=>hands[i],learns[i],name(i),wins[i]))
+  halves=sides.map(i=>new Half(ui.querySelector('#race')!,i,race!.riders[i],()=>hands[i],learns[i],name(i),lookOf(setup.sides[i].horse).horse.name,wins[i]))
   sides.forEach(i=>{poses[i].reset();ears[i].clear();pulses[i].clear(version);hands[i]?.input.clear();hands[i]?.forget()})
   phase=next;paused=false;carry=0;ready=[false,false];choice='';said=0;since=performance.now();app.lastView=0;budget.skip()
   if(next==='race')race.count();words()

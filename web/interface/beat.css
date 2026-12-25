@@ -17,6 +17,8 @@
 #beat .run:before{top:0}#beat .run:after{bottom:0}
 #beat b{display:grid;align-items:center;padding:0 .7em;background:var(--red);font-size:1.4em;font-weight:760;font-stretch:84%}
 #beat b:empty{display:none}
+/* No bars and nothing red: he has done nothing wrong, it is the horse. */
+#beat.runs b{background:#fff;color:#0b0c0d}
 #beat.met .run{background:var(--lead)}
 #beat.soon .run,#beat.late .run{background:#0b0c0d}
 /* An upright or a small window has no room in that row: the bars stand above the strap, at the right.

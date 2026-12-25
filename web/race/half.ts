@@ -5,7 +5,7 @@ import {label} from '../../content/courses'
 import type {Lane} from '../../content/parallel'
 import {Happens} from '../../content/ride-events'
 import {Astray} from '../interface/astray'
-import {Beat} from '../interface/beat'
+import {Beat,runsOn} from '../interface/beat'
 import {LostLine} from '../interface/lost-line'
 import {ofHorse} from '../interface/she'
 import {judge,liftOf,phrase,words,falls} from '../interface/verdict'
@@ -26,7 +26,7 @@ export class Half{
  private readonly part:(q:string)=>HTMLElement
  private astray=new Astray(true);private found=new LostLine;private asks:ReturnType<Astray['look']>|undefined
  private until=0;private tick=-1;private late=0
- constructor(root:HTMLElement,readonly side:Lane,readonly rider:Racer,readonly hands:()=>Hands|undefined,private readonly learns:Learns,name:string,wins:number){
+ constructor(root:HTMLElement,readonly side:Lane,readonly rider:Racer,readonly hands:()=>Hands|undefined,private readonly learns:Learns,name:string,private readonly horse:string,wins:number){
   this.at=root.querySelector(`[data-side="${side}"]`)!;this.part=q=>this.at.querySelector<HTMLElement>(q)!
   this.part('.name').textContent=name;this.wins(wins)
  }
@@ -62,7 +62,9 @@ export class Half{
  }
  private bars(hands:Hands|undefined){
   const box=this.part('.beat'),b=hands&&!this.rider.over&&!this.rider.helps.takeOff?this.learns.beat.look(this.rider.run.s):undefined
-  box.hidden=!b||this.learns.beat.known&&b.hit!=='met';if(!b||box.hidden)return
+  box.hidden=!b||this.learns.beat.known&&b.hit!=='met'&&!b.runs;if(!b||box.hidden)return
+  box.classList.toggle('runs',!!b.runs)
+  if(b.runs){put(box.querySelector('b')!,runsOn(this.horse));return}
   const text=b.hit==='soon'?tr`Too soon`:b.hit==='late'?tr`Too late`:'',[x,y]=box.querySelectorAll<HTMLElement>('.run i'),off=b.apart*(b.apart<0?1.5:3.3)
   put(box.querySelector('.key')!,hands!.mark('jump'));put(box.querySelector('b')!,text);box.className='beat '+(b.still?b.hit:'')
   x.style.transform=`translateX(${(-off).toFixed(3)}em)`;y.style.transform=`translateX(${off.toFixed(3)}em)`
