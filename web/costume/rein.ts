@@ -12,18 +12,23 @@ const AIR=.0125 // metres between the middle of the strap and the coat
 // In the picture from the saddle the rider sees both reins down to `far` of the way, counted from the bit, and there
 // each stands `clear` metres beside the outline of the neck. Between that place and the fist it is straight, as
 // leather is that somebody holds. `most` is how far it may stand off the coat for it. From outside it lies on the neck.
-const SEEN={far:.36,clear:.020,most:.12}
-const LIFT=.04 // In that picture the straight way to the mouth lies behind the fist. The strap stands so much higher in the middle of it, and one sees where it goes
+// The mouth lies straight behind the fist for this lens, so that the true line was a short handle that bent in behind the neck.
+// The strap runs as to a horse who carries his nose before him: straight up beside the neck to where the cheek begins, `aims`
+// of the height between fist and poll as he sees it, `up` metres above the true line at the most. It is highest at `top`,
+// where the neck has hidden it already, and goes down to the ring behind it. Where he sees the ring, in a turn, it is the true line.
+const SEEN={far:.28,clear:.010,most:.12,top:.15,aims:.60,up:.40}
 export function rein(parent:T.Object3D,low:boolean,side:number,leather:string,grip:Grip,neck?:Beside){
  const keeper=reinEnd(parent,side,low,leather),next=V(),n=spans
  const {geometry,lay,done,material}=strap(n,leather,grip)
  const band=measured(mesh(parent,geometry,material))
  band.name='Rein';band.frustumCulled=false
  const first=V(),last=V(),tangent=V(),out=V(),point=V(),hang={sag:0,bow:0,time:Infinity,speed:0},hum={much:0,beat:0}
- const off=new Float64Array(n+1),soft=new Float64Array(n+1),top=new Int32Array(n+1)
+ const off=new Float64Array(n+1),soft=new Float64Array(n+1),top=new Int32Array(n+1);let high=0
+ // Straight from the fist to `top`, round over the top, and down to the ring.
+ const rise=(u:number)=>{const a=(1-u)/(1-SEEN.top),b=u/SEEN.top;return .5*(a+b-Math.sqrt((a-b)*(a-b)+.012))}
  const free=(u:number,out:T.Vector3)=>{
   const {sag,bow,time,speed}=hang,arc=sin(u*pi);out.lerpVectors(first,last,u)
-  out.y-=arc*(neck?.eyes?-LIFT:sag)+reinWave(u,time,sag,speed);out.z+=arc*bow;return out
+  out.y+=(neck?.eyes?high*rise(u):-arc*sag)-reinWave(u,time,sag,speed);out.z+=arc*bow;return out
  }
  // Every stride the mouth takes the rein at its furthest, and the straight strap answers like a string: four swings that die away
  // before the next one, and half of that when the leading foot comes down. It is still where the neck holds it and in the fist.
@@ -37,7 +42,14 @@ export function rein(parent:T.Object3D,low:boolean,side:number,leather:string,gr
  // Where the way would lead through the neck the strap is pushed out, and being tight it
  // leaves the neck in a straight line on both sides: the upper hull of what is needed.
  function round(){
-  let size=0
+  let size=0;high=0
+  if(neck?.eyes){
+   const {lens,poll}=neck,x=mix(first.x,last.x,SEEN.top),line=mix(first.y,last.y,SEEN.top),fist=(last.y-lens[1])/(last.x-lens[0]),head=(poll.y-lens[1])/(poll.x-lens[0])
+   const y=line+SEEN.up*Math.tanh(Math.max(0,lens[1]+(x-lens[0])*mix(fist,head,SEEN.aims)-line)/SEEN.up),eye=side*lens[2]
+   // How far beside the middle he sees the outline of the neck there, and how far the ring.
+   const edge=(neck.seen(x,y,side,side*mix(first.z,last.z,SEEN.top))-eye)/(x-lens[0]),ring=(side*first.z-eye)/(first.x-lens[0])
+   high=(y-line)*ramp(edge-ring,-.03,0)
+  }
   for(let i=0;i<=n;i++){
    let need=0
    if(neck&&i&&i<n){
@@ -58,7 +70,7 @@ export function rein(parent:T.Object3D,low:boolean,side:number,leather:string,gr
   for(let i=0;i<=n;i++){
    const t=i/n,rate=pi*cos(t*pi),wave=reinWave(t,time,sag,speed)
    const slope=wave?(reinWave(t+.001,time,sag,speed)-reinWave(t-.001,time,sag,speed))*500:0
-   tangent.subVectors(grip,start);tangent.y-=sag*rate+slope;tangent.z+=bow*rate+side*(off[Math.min(n,i+1)]-off[Math.max(0,i-1)])*n/(Math.min(n,i+1)-Math.max(0,i-1));tangent.normalize()
+   tangent.subVectors(grip,start);tangent.y+=(neck?.eyes?high*(rise(t+.001)-rise(t-.001))*500:-sag*rate)-slope;tangent.z+=bow*rate+side*(off[Math.min(n,i+1)]-off[Math.max(0,i-1)])*n/(Math.min(n,i+1)-Math.max(0,i-1));tangent.normalize()
    along(t,point)
    if(i===1)keeper(start,next.copy(point))
    // Upright at the ring. The fist takes it between two fingers that lie one
