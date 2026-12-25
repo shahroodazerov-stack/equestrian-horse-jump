@@ -98,7 +98,7 @@ function wet(fright:{value:number},wide:{value:number},door:Door){
    diffuseColor.rgb=tone*(.22+.78*lidShade);
    // Tears stand along the lower lid as a rounded edge and gather in the inner corner.
    float below=q.y+16.2*sqrt(max(0.,1.-pow((q.x+1.)/28.,2.)));
-   float tear=smoothstep(-.3,.4,below)*smoothstep(1.15+.5*en(vec2(q.x*.35,2.)),.55,below)*(.25+.75*en(vec2(q.x*.8,5.)))*smoothstep(27.,19.,abs(q.x));
+   float tear=smoothstep(-.3,.3,below)*smoothstep(.95+.6*en(vec2(q.x*.21,2.)),.40,below)*(.45+.55*smoothstep(.25,.7,en(vec2(q.x*.24,5.))))*smoothstep(27.,19.,abs(q.x));
   `).replace('#include <aomap_fragment>',`
    reflectedLight.indirectDiffuse*=.42+.78*lidShade;
    #ifdef USE_CLEARCOAT

@@ -23,7 +23,7 @@ function lay(x:number,y:number,z:number,ny:number,nx:number,feather:number):[num
   // The face is as short as velvet. The jaw is trimmed, but never quite.
   if(y>2.03)return [6,2.2]                                             // the ears
   const chin=ramp(-ny,.35,.85)*ramp(1.42,1.36,x),lip=ramp(x+.12*(1.52-y),1.40,1.45)
-  const jaw=ramp(-ny,.15,.70)*ramp(1.30,1.22,x);return [(5+8*Math.max(chin,.9*jaw))*(1-.6*lip),2.4*(1-.75*lip)+.8*jaw]
+  const jaw=ramp(-ny,.15,.70)*ramp(1.30,1.22,x);return [(6.5+8*Math.max(chin,.9*jaw))*(1-.65*lip),3.4*(1-.8*lip)+1.2*jaw]
  }
  let long=10,thick=1
  // Against bright light nobody is as clean as a cut-out: under throat and lower neck, along the jaw and the belly single
