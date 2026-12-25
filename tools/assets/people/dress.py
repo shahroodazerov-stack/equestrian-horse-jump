@@ -450,7 +450,12 @@ class Outfit(Wardrobe):
         def hole(p):
             i, w, _ = s0.at(p); return .40 - s0.mix(sleeve[:, None], i, w)[:, 0]
         v, f, W = fields(v, f, W, hole)
-        v, f, W = fields(v, f, W, lambda p: C[1] - .006 - .42 * np.clip(p[:, 0] - C[0] + .045, 0, 1) + .06 * abs(p[:, 2]) - p[:, 1])
+        # The neck: a slope down to the breastbone, and round the neck an egg. The slope alone ran level with the shoulders,
+        # and where the one just grazed the other the edge went in and out like a saw.
+        def neck(p):
+            x = p[:, 0] - C[0] + .036; slope = C[1] - .006 - .42 * np.clip(x + .009, 0, 1) + .06 * abs(p[:, 2]) - p[:, 1]
+            egg = (np.hypot(x / np.where(x > 0, .150, .070), p[:, 2] / .080) - 1) * .080; t = np.clip(.5 + .5 * (slope - egg) / .012, 0, 1); return egg + (slope - egg) * t + .012 * t * (1 - t)
+        v, f, W = fields(v, f, W, neck)
         v, f, W = fields(v, f, W, lambda p: p[:, 1] - .062 + .075 * ramp(-p[:, 0], -.08, .05))
         # Even out the cut edges.
         e, n = edges(f); e = e[n == 1]; from scipy.sparse import coo_matrix, diags; from scipy.spatial import cKDTree

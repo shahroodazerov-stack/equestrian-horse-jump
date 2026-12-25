@@ -7,10 +7,10 @@ import {frameOf,weaves} from '../cloth'
 import {handPars,type Hands} from './hands'
 
 // The order is the number in the buffer.
-export const pieces=['wool','collar','linen','twill','hide','badge','vest','boot','shell','hard','hair','skin','tails','stand'] as const
+export const pieces=['wool','collar','linen','twill','hide','badge','vest','boot','shell','hard','hair','skin','tails','stand','jersey'] as const
 export type Piece=typeof pieces[number]
 // What a lens in front of the face must not see, see web/saddle-view.ts.
-const head:readonly Piece[]=['wool','tails','collar','linen','stand','shell','hard','hair','badge','vest']
+const head:readonly Piece[]=['wool','jersey','tails','collar','linen','stand','shell','hard','hair','badge','vest']
 export type Stuff={
  rough:number,shine?:number,sheen?:number,fibres?:number,sheenRough?:number,sheenTone?:T.Color,coat?:number,coatRough?:number
  uniforms:Record<string,{value:unknown}>,pars:string,colour:string,bumpy?:string,normal?:string,after?:string,done?:()=>void
@@ -51,7 +51,11 @@ export function sew(parts:Parts):Suit{
 function wornBy(suit:Suit,names:readonly Piece[],low:boolean):Worn{
  const key=names.join()+low,known=suit.made.get(key);if(known)return known
  const list=(from:Map<Piece,Uint32Array>,of:readonly Piece[])=>{const all=of.filter(n=>from.has(n)).map(n=>from.get(n)!),out=new Uint32Array(all.reduce((s,l)=>s+l.length,0));let i=0;for(const l of all){out.set(l,i);i+=l.length}return new T.BufferAttribute(out,1)}
- const {full,lite}=suit.lists,behind=[...names,'hair'] as Piece[],geometry=new T.BufferGeometry(),whole=new T.BufferGeometry()
+ // A jersey has sleeves of its own, so those of the coat stay away, and without the coat so do its buttons: what is not to
+ // be seen must not throw a shadow either.
+ const c=suit.buffers.color,bare=names.includes('jersey'),plain=!names.includes('collar'),gone=(n:Piece,i:number)=>n==='wool'?bare&&(c.getY(i)-.2)*.8>.10:n==='hard'&&plain&&Math.floor(c.getW(i)*16)===3
+ const kept=(from:Map<Piece,Uint32Array>)=>!plain?from:new Map([...from].map(([n,l])=>[n,(n==='wool'&&bare||n==='hard')&&names.includes(n)?l.filter((_,k)=>{const q=k-k%3;return !(gone(n,l[q])&&gone(n,l[q+1])&&gone(n,l[q+2]))}):l]))
+ const full=kept(suit.lists.full),lite=kept(suit.lists.lite),behind=[...names,'hair'] as Piece[],geometry=new T.BufferGeometry(),whole=new T.BufferGeometry()
  for(const [k,a] of Object.entries(suit.buffers)){geometry.setAttribute(k,a);if(/position|skin/.test(k))whole.setAttribute(k,a)}
  const w:Worn={geometry,whole,near:list(full,names),nearLite:list(lite,names),far:list(full,behind),farLite:list(lite,behind)}
  geometry.setIndex(low?w.far:w.near);geometry.userData={part:'suit'};whole.setIndex(list(lite,[...behind.filter(n=>n!=='badge'),'skin']))
