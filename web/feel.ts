@@ -94,7 +94,7 @@ export type Life={up:number,push:number,sway:number,dip:number,roll:number, // e
  rough:number,                                                             // the bumps of open country at a gallop
  wide:number,fall:number,sink:number,lag:number,gather:number,over:number,stop:number,dive:number, // pace: degrees wider, metres back and down, metres for each m/s he is ahead, metres closer on collecting, back in the air; metres it runs on for each m/s that he brakes hard, and radians it looks down for each metre of that
  knock:number}
-export const life:Life={up:.03,push:.045,sway:.013,dip:.005,roll:.0027,land:.17,nod:.013,run:.12,heavy:1.7,hop:.25,hang:.6,rough:.03,wide:8,fall:.25,sink:.16,lag:.44,gather:.3,over:.1,stop:.7,dive:.09,knock:.012}
+export const life:Life={up:.03,push:.045,sway:.013,dip:.005,roll:.0027,land:.14,nod:.013,run:.12,heavy:1.7,hop:.25,hang:.6,rough:.03,wide:8,fall:.25,sink:.16,lag:.44,gather:.3,over:.1,stop:.7,dive:.09,knock:.012}
 // 600 kilos stop, and the lens behind them doesn't: it runs on, comes back and settles once.
 // Only braking counts that is harder than what a canter does within its strides.
 const braking={from:2.2,felt:14,spring:4.6,damp:.5}
