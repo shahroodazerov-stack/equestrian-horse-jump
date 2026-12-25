@@ -328,7 +328,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     if(mixOf.y>0.){
      vec3 q=R*vec3(118.,96.,112.)+1.4*vec3(cloudB,cloudC,cloudB);vec2 c=cells(q);float pick_=h1(floor(q)+7.);
      float drift_=smoothstep(-.28,.38,cloudA+.45*(cloud3(R*4.3+9.)-.5)+.12*smoothstep(.2,1.1,R.x));
-     float speck=smoothstep(.40,.20,c.x+.10*cloudC)*step(.44,pick_+.25*drift_-.1)*drift_*(1.-dark);
+     float speck=smoothstep(.40,.20,c.x+.10*cloudC)*step(mix(.86,.44,smoothstep(.2,1.,mixOf.y)),pick_+.25*drift_-.1)*drift_*(1.-dark);
      dye=mix(dye,mix(vec3(.150,.058,.026),vec3(.075,.036,.024),h1(floor(q)+3.)),speck*.82*mixOf.y);
     }
     // Sun-bleached tips and shadowed roots along each strand.
@@ -417,7 +417,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     dye=mix(dye,skin,hideBare*.65);
     dye=mix(dye,mix(vec3(.022,.0175,.0170),vec3(.17,.085,.070),hideWhite*.6)*(1.+.5*tone),lids*.80);
     // Peach skin: a bloom of short grey hair over the dark, thinnest on the lips.
-    dye=mix(dye,vec3(.0295,.0245,.0225)*(1.+.7*tone+.55*hideFine+.22*cloudB),muzzle*(1.-hideWhite)*(1.-throat_)*(1.-.45*smoothstep(1.462,1.440,R.y))*mix(.20,.58,smoothstep(.012,.08,dot(coatTone,vec3(.3,.6,.1)))));
+    dye=mix(dye,vec3(.0375,.0315,.0290)*(1.+.7*tone+.75*hideFine+.22*cloudB),muzzle*(1.-hideWhite)*(1.-throat_)*(1.-.45*smoothstep(1.462,1.440,R.y))*mix(.20,.58,smoothstep(.012,.08,dot(coatTone,vec3(.3,.6,.1)))));
     // The lips themselves are naked and grey-brown on every coat, red ones too.
     dye=mix(dye,vec3(.052,.034,.030)*(1.+.6*tone+.3*cloudB),muzzle*(1.-hideWhite)*(1.-greyish)*(1.-pink_)*smoothstep(1.478,1.448,R.y)*.55);
     {
@@ -718,7 +718,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
      // the light that falls on this very place, so in the shade there is little of it.
      vec3 to_=normalize(vViewPosition),sky_=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz),half_=normalize(sky_*1.15+to_),lie_=normalize(strandT-normal*.12);
      float square_=dot(half_,lie_),band_=.12+.88*exp2(-mix(5.,9.,hideInk)*square_*square_),flat_=1.-saturate(dot(normal,to_)),flat2_=flat_*flat_;
-     float sheen_=(.040+.46*flat2_*flat2_)*band_*smoothstep(-.35,.75,dot(normal,sky_))*furry*mix(.35,1.,saturate(reachOf.z))*hideAO*hidePatch*(1.-.7*smoothstep(.0008,.0035,foldUp));
+     float sheen_=(.056+.46*flat2_*flat2_)*band_*smoothstep(-.35,.75,dot(normal,sky_))*furry*mix(.35,1.,saturate(reachOf.z))*hideAO*hidePatch*(1.-.7*smoothstep(.0008,.0035,foldUp));
      sheen_*=(1.-hideDock)*(1.-.45*hideWhite)*(1.-.6*hideShorn)*(1.-.8*hideFoam)*max(.2,1.+1.15*hideGlint)*(1.+.8*hideSweat)*(1.-.88*hideVelvet)*(1.-.6*nose_)*mix(.62,1.,smoothstep(.55,1.05,R.y))*mix(1.,.62,hideInk)*(1.+.35*bloom_)*(1.-.45*face_);
      // Brown hair gives the sky back warm. Blue strokes on a chestnut neck looked like chalk.
      vec3 through=mix(vec3(1.),sqrt(hideDye/max(.004,max(hideDye.r,max(hideDye.g,hideDye.b)))),mix(.72,.25,hideInk));
@@ -729,9 +729,9 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     // paler, broad and broken by the hairs, and at most about twice as bright as what lies beside it. Only black gives
     // back a hard one, and wet hair.
     {float dry_=(1.-.80*rainOn)*(1.-.65*hideSweat)*(1.-hideWhite*.5)*furry,shine_=dot(reflectedLight.directSpecular+reflectedLight.indirectSpecular,vec3(.3,.6,.1)),flesh_=dot(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,vec3(.3,.6,.1));
-     float cap_=1./(1.+dry_*shine_/max(1e-4,flesh_*mix(1.7,9.,hideInk)));reflectedLight.directSpecular*=cap_;reflectedLight.indirectSpecular*=cap_;}
+     float cap_=1./(1.+dry_*shine_/max(1e-4,flesh_*mix(2.1,9.,hideInk)));reflectedLight.directSpecular*=cap_;reflectedLight.indirectSpecular*=cap_;}
     // The down on the muzzle stands off the skin and catches light at its edge, like a peach.
-    {float edge_=1.-saturate(dot(normal,normalize(vViewPosition)));reflectedLight.indirectDiffuse+=irradiance*RECIPROCAL_PI*vec3(.050,.045,.043)*edge_*edge_*hideVelvet*(1.-hideHorn)*smoothstep(1.30,1.40,restAt.x)*step(1.35,restAt.y);}
+    {float edge_=1.-saturate(dot(normal,normalize(vViewPosition)));reflectedLight.indirectDiffuse+=irradiance*RECIPROCAL_PI*vec3(.095,.088,.084)*edge_*edge_*hideVelvet*(1.-hideHorn)*smoothstep(1.30,1.40,restAt.x)*step(1.35,restAt.y);}
     vec3 hue=hideDye/max(.004,max(hideDye.r,max(hideDye.g,hideDye.b)));
     // Light from all sides goes from hair to hair before it comes out again, more
     // so where the hair stands over a muscle, and is lost in the grooves.
