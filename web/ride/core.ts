@@ -31,7 +31,7 @@ export type Things=[number,number,number][]
 // sharp, the leathers from -1 long to 1 short, spurs and studs from 0 to 2.
 export type Tack={bit:number,leathers:number,spurs:number,studs:number}
 export const plainTack:Tack={bit:0,leathers:0,spurs:0,studs:1}
-export type Setup={traits?:Ridden,fatigue?:number,start?:number,ground?:Ground,seed?:number,things?:Things,tack?:Tack,built?:number[][],floor?:number[][],nature?:number,taught?:number[]}
+export type Setup={traits?:Ridden,fatigue?:number,start?:number,ground?:Ground,seed?:number,things?:Things,tack?:Tack,built?:number[][],floor?:number[][],nature?:number,taught?:number[],known?:number[]}
 export type Knob={name:string,unit:string,feel:string,value:number}
 // Values that only the scripts need, behind those of events.ts.
 export const Dev={
@@ -122,6 +122,8 @@ export class Core{
   }
   new Float32Array(this.mem,this.a.sim_course(),c.g.length*12).set(c.g.flatMap(g=>[...g.p,...g.d,g.w,g.h,g.l,g.k,g.num,g.part,g.alt,g.style]))
   if(this.version>=24)new Float32Array(this.mem,this.a.sim_corners(),64).fill(0).set(c.g.map(g=>g.corner??0))
+  // What he remembers of each fence with this rider, from -1 to 1, in the order of the course. See `known` in sim/ride34.cpp.
+  if(this.version>=34)new Float32Array(this.mem,this.a.sim_known(),64).fill(0).set(o.known??[])
   const steps=this.version>=25?c.steps??[]:[]
   if(steps.length){
    if(steps.length>this.a.sim_rises_room())throw Error('Too many steps in the ground')

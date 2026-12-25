@@ -163,6 +163,9 @@ struct World{
  float pace;                   // his speed over the last stride
  float mood,aside,idea,ideaPace,ideaSide;             // what he has in mind in this stride: forwards or not, and to which side
  int stands;                    // he is asked to halt
+ float spin,spinTo,pivot,urged; // turning on the spot: radians a second and those he is on his way to, how far behind his middle he turns round, and what is left of the inside leg
+ int spins,sided;               // he steps round in this tick, and the legs that were put on for it, as bits: they mean that until they are off again
+ float sidedFor;                // seconds that such a leg has been on
  float word;                   // the rider asks for the other lead with everything he has, seconds left
  float wavers,fears;             // how far he is in it, and how much of it one can feel coming, long before the last strides
  float unsure,leansTo;          // how much he doubts this fence in this stride, and to which side he would run past it
@@ -178,11 +181,16 @@ struct World{
 };
 static_assert(sizeof(State)==192*4&&sizeof(Input)==44&&sizeof(Gate)==48&&sizeof(Event)==48&&sizeof(Report)==80);
 static World world,copybuf;static World& w=world;static State& s=world.s;
+// Neither standing nor going on: he steps back, or round.
+int stepping(){return w.backing|w.spins<<1;}
 static Gate gates[64],loadbuf[64];static int n;static over::Gate posts[64];static rider::Move felt; // what the saddle did in the last tick, for the bench
 // A corner in the country: a point on one flag, -1 on the right one and 1 on the left one, and
 // the full depth on the other. `spreads` is that depth. gates[i].depth is what he has to jump
 // where he comes to it.
 static float corners[64],spreads[64];
+// What he remembers of a fence like this one with this rider: -1 it went badly, 0 nothing, 1 it always went well.
+static float known[64];
+float dreads(int i){return min(1.f,1.5f*max(0.f,-known[i]));}
 static float downhill[64]; // from the fence to the landing
 struct Pool{int gate;float from,to;}; // water behind a fence in the country, metres after its front
 static Pool pools[2];
@@ -553,7 +561,7 @@ void tell();
 // How much a fence frightens him before anybody rides at it.
 float fright(int i){
  const Gate&g=gates[i];const bool splash=pools[0].gate==i||pools[1].gate==i;
- const float odd=.08f+.72f*sq(chance(i,2))+(wet(g)||splash?.34f:0)+(g.kind==Bank||g.kind==Edge?.12f:0)+.42f*ease(.3f,1.7f,fallAt[i])+(g.width<3.5f?.12f:0)+(i==1?.06f:0);
+ const float odd=.08f+.72f*sq(chance(i,2))+(wet(g)||splash?.34f:0)+(g.kind==Bank||g.kind==Edge?.12f:0)+.42f*ease(.3f,1.7f,fallAt[i])+(g.width<3.5f?.12f:0)+(i==1?.06f:0)+tune.knownFear*dreads(i);
  return clamp(odd*tune.look*(1.15f-.75f*w.t.courage-.35f*s.trust)-.12f);
 }
 struct Doubt{float sum;int cause;};
@@ -565,11 +573,14 @@ Doubt doubts(const Gate&g,float high,float off,float align){
  const float skinny=ease(4.2f,2.4f,g.width);
  const float part[]={tune.doubtHigh*ease(.86f,1.35f,high),tune.doubtSpot*ease(.55f,1.8f,fabsf(off)),
   tune.doubtLine*(ease(.96f,.62f,align)+(.6f+.5f*skinny+.4f*ease(2.4f,1.6f,g.width))*ease(g.width*.24f,g.width*.5f,beside)),
-  tune.doubtSlow*ease(4.7f,3.4f,s.speed),tune.doubtLook*s.lookHow,
+  tune.doubtSlow*ease(4.7f,3.4f,s.speed),tune.doubtLook*s.lookHow*(1+tune.knownDoubt*dreads(int(&g-gates))),
   tune.doubtFast*puzzle[&g-gates]*ease(6.9f,9.3f,s.speed)};
  static const int names[]={Height,Distance,Line,Slow,Sight,Fast};
+ // A fence that has always gone well with this rider is an old friend.
+ const float old=1-tune.knownLike*max(0.f,known[&g-gates]);
  float sum=0;int most=0;
  for(int k=0;k<6;k++){sum+=part[k];if(part[k]>part[most])most=k;}
+ sum*=old;
  if(!wet(g)&&g.kind!=Bank&&g.kind!=Edge)sum*=ease(.2f,.7f,g.h);
  return {sum,sum<.04f?0:names[most]==Sight&&s.trust<.4f?int(Trust):names[most]};
 }
@@ -946,7 +957,8 @@ Beat footOf(int i,int gait,float phase,float rate,bool right){
  const float open=run?ease(7.1f,7.86f,s.speed):0; // the diagonal parts as the stride opens
  float duty=run?contact(s.speed):gait==2?fore?.49f:.40f:gait==1?.63f:1,amp=run?.25f+.064f*open:gait==2?.204f:gait==1?.115f:0;
  if(w.backing){amp=.1f;duty=.65f;}
- float from=run?mix(beat(3,i,right),beat(4,i,right),open):beat(w.backing?2:gait,i,right);
+ if(w.spins){amp=.085f;duty=.68f;}
+ float from=run?mix(beat(3,i,right),beat(4,i,right),open):beat(w.spins?1:w.backing?2:gait,i,right);
  // Before a fence the second hind foot hurries, so that both push together.
  if(run&&!fore&&from>0)from*=1-.75f*s.prep;
  // And after one the forefeet, which took the landing, come later than usual.
@@ -1014,7 +1026,14 @@ void groundFeet(float dx,float dz){
    k=stance?0:run&&s.phase>from?follow(k,s.prep*ease(0,.42f,(q-duty)/(1-duty)),6):follow(k,0,max(6.f,1.3f*k*s.rate/max(.01f,.97f-q)));
    x+=.75f*k*(foreFolded-x);y+=k*max(0.f,.36f-y);flex+=k*max(0.f,.8f-flex);
   }
-  if(gait==0&&!w.backing){x=home+side*(fore?.033f:-.035f);y=flex=0;stance=true;}
+  if(w.spins){
+   // Round the pivot each foot goes a piece of a circle. While it stands the body turns past it, so it is set down ahead by half of that.
+   const float half=w.spin*duty/(2*max(.7f,s.rate)),on=stance?1-2*q/duty:2*ease(0,1,(q-duty)/(1-duty))-1;
+   z=side*beside(i)+clamp(half*(home+w.pivot),-.25f,.25f)*on;x-=half*side*beside(i)*on;
+   // The outer foreleg steps in front of the inner one, not into it.
+   if(fore&&side*w.spin<0)x+=.15f*min(1.f,fabsf(w.spin))*(stance?1:ease(0,.6f,(q-duty)/(1-duty)));
+  }
+  if(gait==0&&!stepping()){x=home+side*(fore?.033f:-.035f);y=flex=0;stance=true;}
   // The forefeet that took the landing stay down until the body has passed.
   if(fore&&s.tick>0&&w.jumped&&w.strides==0&&prev&(1<<i)&&f.x>base-.62f)stance=true;
   const float swung=(q-duty)/(1-duty);
@@ -1043,7 +1062,7 @@ void groundFeet(float dx,float dz){
    const float a=w.oldU+sinf(w.oldYaw)*f.x+cosf(w.oldYaw)*f.z-s.u,b=w.oldV+cosf(w.oldYaw)*f.x-sinf(w.oldYaw)*f.z-s.v;
    const float oldX=a*dx+b*dz,oldZ=a*dz-b*dx;
    const float oldY=f.y+w.oldGround-terrain(s.u+dx*oldX+dz*oldZ,s.v+dz*oldX-dx*oldZ);
-   const bool change=(!transfer&&w.wasGait!=gait)||s.lead!=w.wasLead||w.wasBacking!=w.backing;
+   const bool change=(!transfer&&w.wasGait!=gait)||s.lead!=w.wasLead||w.wasBacking!=stepping();
    if(!stance||change)w.early&=~bit;
    // A foot that is left too far behind has to come up before its time.
    if(stance&&planted&&gait&&(oldX<base-.74f||fabsf(oldZ-side*wide)>(i==w.slipFoot?.60f:.39f)))w.early|=bit;
@@ -1081,7 +1100,7 @@ void groundFeet(float dx,float dz){
   if(stance){
    s.mask+=bit;
    if(!planted||!s.tick){
-    if(gait||w.backing)emitStep(i,x,z,dx,dz);
+    if(gait||stepping())emitStep(i,x,z,dx,dz);
     if(!fore&&run&&w.slipDue>0&&fabsf(s.turn)>.05f)slip(i);
     else{w.anchor[i][0]=s.u+dx*x+dz*z;w.anchor[i][1]=s.v+dz*x-dx*z;}
    }else{
@@ -1165,7 +1184,7 @@ void feet(){
   f.y+=exact-s.ground;
  }
  if(s.air<0)for(int i=0;i<4;i++)if(w.leg[i]!=2)w.vel[i]=times(minus(s.foot[i],last[i]),1/dt);
- w.wasGait=s.gait;w.wasLead=s.lead;w.wasBacking=w.backing;
+ w.wasGait=s.gait;w.wasLead=s.lead;w.wasBacking=stepping();
  w.oldU=s.u;w.oldV=s.v;w.oldGround=s.ground;w.oldYaw=s.yaw;
 }
 // A leg against a fence that does not give way. It is stopped, and the horse goes on above it: a
@@ -1322,6 +1341,7 @@ ABI int sim_bed_room(){return going::room;}
 // For the test: surface, grip and depth at one place.
 ABI double* sim_going(double u,double v,double wet,double passes){static going::Feel f;f=going::at(u,v,wet,passes);return &f.surface;}
 ABI float* sim_corners(){return corners;}
+ABI float* sim_known(){return known;}
 ABI Rise* sim_rises(){return rises;}
 // The poles of the course, as web/physics/over.ts writes them: filled before the course is loaded.
 ABI over::Gate* sim_posts(){return posts;}
@@ -1356,7 +1376,7 @@ ABI int sim_load_course(int len,int version){
  for(int i=0;i<risen;i++){const Rise&q=rises[i];if(!std::isfinite(q.u+q.v+q.dx+q.dv+q.wide+q.high+q.flat)||!(q.face>=.1f)||!(q.back>=.5f)||q.flat<0||fabsf(q.high)>2.6f||fabsf(q.dx*q.dx+q.dv*q.dv-1)>.003f)return 0;}
  stood=settings[29];half=settings[30]?settings[30]:44;farRail=settings[31]?settings[31]:59;
  for(int i=0;i<stood;i++){Thing&o=things[i];if(!std::isfinite(o.u+o.v+o.r)||o.r<=0||o.r>8)return 0;o.met=0;}
- for(int i=0;i<len;i++)if(!(fabsf(corners[i])<=1))return 0;
+ for(int i=0;i<len;i++)if(!(fabsf(corners[i])<=1&&fabsf(known[i])<=1))return 0;
  n=len;memcpy(gates,loadbuf,len*sizeof(Gate));world={};input={};count=0;
  memcpy(&w.t,settings+10,sizeof(Traits));
  w.hash=settings[8];w.grip=settings[18];w.deep=settings[19];w.seed=settings[20];
@@ -1432,7 +1452,7 @@ float freeFor(float turn,float v,float T,const int*by,int b,const int*at,int g){
 // Where there is none he slows down until there is, or stands.
 float around(float turn){
  w.slow=99;
- if(w.duck!=0||s.down>0||w.backing){w.shun=follow(w.shun,0,9);return turn+w.shun;}
+ if(w.duck!=0||s.down>0||stepping()){w.shun=follow(w.shun,0,9);return turn+w.shun;}
  const float v=max(1.3f,s.speed),T=clamp(5/v,1.2f,2.f),sees=v*T+1.4f;int by[32],b=0,at[16],g=0;
  for(int i=0;i<stood&&b<32;i++)if(sq(things[i].u-s.u)+sq(things[i].v-s.v)<sq(sees+things[i].r))by[b++]=i;
  for(int i=1;i<n-1&&g<16;i++){const Gate&q=gates[i];if(i!=int(s.focus)&&sq(q.u-s.u)+sq(q.v-s.v)<sq(sees+q.width*.5f+q.depth))at[g++]=i;}
@@ -2022,6 +2042,7 @@ void canter(const Gate*g,float runway,float align){
  s.rate=w.carried?w.body.rate:cadence(int(s.gait),s.speed);
  if(s.gait>=3&&!w.carried)s.rate*=(1+.066f*s.pace-.084f*s.collect-.5f*tune.lengthen*w.lengthen);
  if(w.backing)s.rate=1.11f;
+ if(w.spins)s.rate=1.f+.9f*min(1.f,fabsf(w.spin)); // the faster, the quicker he steps, and the wider
  float adjust=0;s.left=-1;s.miss=0;
  if(g&&s.gait>=3){
   w.full=(w.carried?w.pace:s.speed)/s.rate; // over a whole stride: within it he pushes and holds
@@ -2151,6 +2172,29 @@ void tell(){
  w.jumped=0;w.slot^=1;
 }
 
+// ---- Round on the spot ----------------------------------------------------
+// He stands, and one rein is taken. It leads his nose and his shoulders round, and he follows as well as he can: slowly,
+// round his middle, with his weight in front. The leg on the same side at that moment sends his hindquarters under him
+// instead of sending him on, and he turns round his hind feet, up to 60 degrees a second. A leg that stays on says less
+// and less, as everywhere: one press for every step or two. The other leg, or both, still send him forward.
+constexpr float round_=.13f,full_=.55f; // how much of the rein begins it and asks for all of it
+bool stood_(){return s.gait==0&&s.target==0&&s.air<0&&s.down<=0&&w.wait<=0&&w.duck==0;}
+int inner(){return input.steer>0?1:0;}
+bool asksRound(){return stood_()&&fabsf(input.steer)>round_;}
+void pivots(){
+ for(int i=0;i<2;i++)if(input.leg[i]<=0)w.sided&=~(1<<i);
+ w.sidedFor=w.sided?w.sidedFor+dt:0;
+ const bool can=asksRound()&&!w.backing;const float leg=can?helps(0)?1.f:clamp(input.leg[inner()]):0;
+ const float now=helps(0)?leg*.75f:leg*(.30f+.70f*ease(1.5f,.3f,w.sidedFor));
+ w.urged=can?max(now,w.urged-.7f*dt):max(0.f,w.urged-3*dt);
+ const float rein=ease(round_-.06f,full_,fabsf(input.steer)),well=ease(0,.7f,w.urged)*firm();
+ const float want=can?sign(input.steer)*rein*(.36f+.69f*well)*(.8f+.2f*s.trust):0;
+ w.spinTo=follow(w.spinTo,want,3.6f);w.spin+=(w.spinTo-w.spin)*min(1.f,13*dt);
+ if(want==0&&fabsf(w.spin)<.012f)w.spin=w.spinTo=0;
+ w.pivot=follow(w.pivot,mix(.12f,.65f,ease(0,.3f,w.urged)),3.f);
+ w.spins=w.spin!=0&&s.gait==0&&!w.backing;
+}
+
 ABI int sim_step(){
  count=0;
  if(s.status||n==0)return 0;
@@ -2168,7 +2212,10 @@ ABI int sim_step(){
  // Who has the leg ridden for him is taken up into the stirrups and down again as well.
  if(s.mode==2&&helps(0)&&s.air<0){const bool runs=s.target>=4&&across().room>(s.perch>2?50:62);s.perch=runs?3:1;s.rein=runs?-1:0;}
  w.rein=follow(w.rein,reach[int(s.rein)+2],.07f);w.high=follow(w.high,perch[int(s.perch)],.30f);
- const bool pressed=(input.leg[0]>0&&w.press[0]<=0)||(input.leg[1]>0&&w.press[1]<=0);
+ // Beside a rein, the leg of that side turns him where he stands and does not send him on.
+ if(asksRound()&&!helps(0)&&input.leg[inner()]>0&&input.leg[1-inner()]<=0)w.sided|=1<<inner();
+ if(input.leg[0]>0&&input.leg[1]>0)w.sided=0;
+ const bool pressed=(input.leg[0]>0&&w.press[0]<=0&&!(w.sided&1))||(input.leg[1]>0&&w.press[1]<=0&&!(w.sided&2));
  if(pressed&&!helps(0))w.asked=w.prompted=0;
  if(pressed&&s.speed<1.2f)w.sets=1.8f;else w.sets=max(0.f,w.sets-dt);
  w.rounded=0;
@@ -2177,6 +2224,7 @@ ABI int sim_step(){
  if(buttons&4)w.stands=1;
  weight();if(!w.carried){legs(buttons&8);reins();}else if(s.air>=0)gives();
  w.backing=(buttons&64)&&s.gait==0&&s.target==0;
+ pivots();
  w.finding=max(0.f,w.finding-1.3f*dt); // he finds his feet before he picks up speed again
  w.recover=w.recover>0?max(0.f,w.recover-3.2f*dt):0;w.wait=max(0.f,w.wait-dt);
  const float u=s.u,v=s.v,below=s.ground;
@@ -2196,6 +2244,7 @@ ABI int sim_step(){
   w.carried=0; // his body still has the pace of the landing: it begins again from how he goes by then
  }
  if(w.halt.time>=0){w.halt.time+=dt;if(w.halt.time>w.halt.span+1.2f&&w.wait<=0)w.halt.time=-1;}
+ if(w.spin!=0&&s.air<0){s.turn+=w.spin;s.lat+=w.spin*w.pivot;s.yaw+=dt*w.spin;}
  sits();
  const float dx=sinf(s.yaw),dz=cosf(s.yaw),velocity=w.backing?-.92f:s.speed;
  const float ownU=s.u+dt*velocity*dx,ownV=s.v+dt*velocity*dz;
