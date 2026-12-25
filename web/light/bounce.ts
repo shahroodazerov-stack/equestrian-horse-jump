@@ -34,7 +34,11 @@ export const place={
 }
 const texel=.1875
 // Share of the light behind him that the fibres at his outline hand on.
-const fuzz={cloth:'.90',hair:'.36'}
+const fuzz={cloth:'.90',hair:'.36',none:'0.'}
+// Only cloth, velvet and a coat have fibres at the outline. Leather, steel, rubber, the thread round a plait,
+// the plait itself and a single hair don't, and most of their edges lie before the horse and not before the
+// sky: there it drew a light line of dots round every plait, strap and rein, seen from the saddle.
+const plain=/^tack-(leather|steel|rein|rope|shell|guard)|^hair-\d(true|false),true,false|^single-hair|^onBeforeCompile/
 const pars=`
  uniform vec3 bodyAt_;uniform sampler2D groundLight;uniform vec4 groundBox,shadowAt;uniform vec3 groundSky,groundSun,roomEye,roomHalf,around[9];uniform vec2 shadowTurn;
  // How much of a soft round patch of the ground lies in his own shadow.
@@ -76,8 +80,7 @@ export function litByPlace(m:T.Material,env:T.Texture,cloudy:boolean){
    .replace('#include <lights_fragment_maps>',`#include <lights_fragment_maps>
     {
      vec3 p_=cameraPosition-vViewPosition*mat3(viewMatrix),n_=inverseTransformDirection(geometryNormal,viewMatrix);
-     // Rubber and leather are rough too, and have no nap: the grip of the rein turned grey against the sand.
-     const float fuzz_=${/^hide-|^hair-/.test(id)?fuzz.hair:/^tack-(rein|leather)/.test(id)?'0.':fuzz.cloth};
+     const float fuzz_=${plain.test(id)?fuzz.none:/^hide-|^hair-/.test(id)?fuzz.hair:fuzz.cloth};
      float high_=max(.03,p_.y),wide_=.12+.95*high_,cloud_=1.;
      ${cloudy?'#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1\n cloud_=cloudShade(directionalLights[ 1 ].color,p_);\n #endif':''}
      // Straight down he looks at what lies under him, sideways at what lies further out.
