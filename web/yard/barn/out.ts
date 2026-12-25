@@ -2,6 +2,7 @@
 // to know about it stands here first, so that the page and the field can be
 // built at the same time.
 import * as T from 'three'
+import {thinner} from '../homecoming/coarse'
 import {V,clip,mix,rand,withDetail} from '../../mesh'
 import {subject} from '../../broadcast'
 import {thrifty} from '../../lite'
@@ -69,7 +70,7 @@ export const out:OutOf=async(r,models,_idle,quality,wish)=>{
   if(foal){Object.assign(h.material,{specularIntensity:.28,anisotropy:.12,roughness:.60})}
   if(o.wet>.3)h.film.water.set(.55*o.wet,0)
   // Whoever stands seven metres off through this lens needs only every third triangle.
-  thrifty(h.root,()=>at_.setFromMatrixPosition(h.root.matrixWorld).distanceTo(camera.position)*2.4/camera.projectionMatrix.elements[5]>7);subject(h.root);world.add(h.root)
+  thrifty(h.root,()=>at_.setFromMatrixPosition(h.root.matrixWorld).distanceTo(camera.position)*2.4/camera.projectionMatrix.elements[5]>7);thinner(h.root,far=>mix(1,.40,clip((far-3.2)/4)));subject(h.root);world.add(h.root)
   const at=free?{x:field.gate-.6,z:field.z1-3.4,heading:PI/2+.12}:spots.get(g.id)!;herd.push(animal(g,h,{...at,doing:free?'free':foal?'graze':'graze'},around))
  }
  let at=herd.find(a=>a.g.id===(wish.free??first))??herd[0],cut=true,came=9,asked=-1,answer=false,shine=1      // a face against the light is dark until the eye is used to it

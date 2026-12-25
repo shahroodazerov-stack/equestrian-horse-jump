@@ -29,7 +29,7 @@ import {farewell} from './farewell'
 import {chin,doorway,indoors,scanned,thing} from '../barn/things'
 import type {Rosette} from '../won'
 import {clings,reach} from './clings'
-import {plainer} from './coarse'
+import {plainer,thinner} from './coarse'
 import {armful,litter,stalk} from './litter'
 import {lyingCoat} from './lying-coat'
 import {long,rolls,shakes} from './rolling'
@@ -67,7 +67,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
  // The row of boxes goes on to the right, and over it there is only dark. The photograph of the barn is there, and it was taken by day.
  const next=new T.Group(),black=new T.MeshBasicMaterial({color:new T.Color(.0030,.0024,.0020),side:T.DoubleSide}),far=new T.PlaneGeometry(26,7).translate(4,5.86,-.02),within=new T.BoxGeometry(3.96,2.42,2.1).translate(0,1.23,-1.12);next.add(new T.Mesh(far,black))
  for(const k of [1,2]){const g=new T.Group();g.position.set(4.1*k,0,0);g.add(thing('front'),thing('door'),new T.Mesh(within,black));next.add(g)}
- next.position.set(7.31,0,1.28);next.rotation.y=-.927;next.traverse(q=>{q.castShadow=false});b.root.add(next);next.visible=false;plainer(next);plainer(them.root)
+ next.position.set(7.31,0,1.28);next.rotation.y=-.927;next.traverse(q=>{q.castShadow=false});b.root.add(next);next.visible=false;plainer(next);plainer(them.root);thinner(l.root,()=>s.place==='ramp'||s.place==='yard'?1:.55)
  // The walls and the floor of the photograph have the sun of that day on them. For these few seconds the barn has a floor
  // of brick instead, and behind the boxes there is nothing but night.
  const old=set.world.getObjectByName('Barn'),lane=paved(b,few);lane.root.visible=false;set.world.add(lane.root)
@@ -128,6 +128,8 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
   next.visible=lane.root.visible=place==='aisle';if(old&&!yardly)old.visible=place!=='aisle'
   bed.near(place==='box');coat.box(place==='box')
   if(place==='box')doorway.value.set(0,0,0,99);else doorway.value.copy(gloom)
+  // From in here one sees the bars of the others and nobody behind them.
+  if(place==='box')them.show(false)
   if(place==='box'){lamp.intensity=0;spot.position.copy(b.at(...over_.at));spot.target.position.copy(b.at(...over_.to));spot.angle=1.12;spot.color.setRGB(...over_.tone);spot.intensity=over_.power*meter;hung.burn(.75);aisle.position.copy(b.at(-.9,1.9,1.2));aisle.intensity=5*meter;amber.color.setRGB(...over_.sky);amber.position.copy(b.at(-2.7,2.9,-4.3));amber.intensity=over_.moon*meter;// A lamp in a shade is no point. A coarser map makes its shadows soft.
    spot.shadow.map?.dispose();spot.shadow.map=null;spot.shadow.mapSize.setScalar(few?512:832);set.hangLamp(b.at(over_.at[0],2.32,over_.at[2]));set.shine(night);last.show(true)}
  }

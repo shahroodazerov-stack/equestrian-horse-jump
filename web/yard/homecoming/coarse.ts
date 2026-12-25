@@ -20,3 +20,13 @@ export function coarse(g:T.BufferGeometry,cell:number){
 }
 // Everything under it that is made of wood or iron.
 export function plainer(root:T.Object3D){root.traverse(o=>{if(o instanceof T.Mesh&&/^(front|door)-(wood|iron)$/.test(o.name))o.geometry=coarse(o.geometry,o.name.endsWith('iron')?.007:.016)})}
+// The single hairs of a tail lie over a tail of locks that is whole without them. Five thousand of them are for whoever
+// stands right behind it. `share` says how many of those that the tail would draw are enough, by how far off it is in metres.
+const at=new T.Vector3(),eye=new T.Vector3()
+export function thinner(root:T.Object3D,share:(far:number)=>number){
+ const o=root.getObjectByName('Tail strands') as T.Mesh|undefined;if(!o)return
+ const own=o.onBeforeRender;o.onBeforeRender=function(...all){
+  own.apply(this,all);const g=o.geometry as T.InstancedBufferGeometry,c=all[2] as T.PerspectiveCamera
+  at.setFromMatrixPosition(o.matrixWorld);g.instanceCount=round(g.instanceCount*share(at.distanceTo(eye.setFromMatrixPosition(c.matrixWorld))*2.4/c.projectionMatrix.elements[5]))
+ }
+}
