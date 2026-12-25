@@ -96,7 +96,8 @@ export function frame(now:number,dt:number,next:()=>void){
  const pace=speedAt(p.marks,s[0]);p.carry+=Math.min(dt,.1)*120*pace
  for(;p.carry>=1&&s[0]<p.to;p.carry--){if(p.carry<2)motion.previous.set(s);hear.step(run)}
  hear.sound(run,pace)
- ending(p,lasts(p.marks,s[0],p.to),next) if(!canDraw())return
+ ending(p,lasts(p.marks,s[0],p.to),next)
+ if(!canDraw())return
  discardDraw()
  const at=motion.sample(s,p.carry,run.rec.version),cut=cutAt(p.list!,s[0])
  if(cut!==p.cut){p.cut=cut;held=-1e9;app.view.reset()}
