@@ -46,6 +46,7 @@ import {revetment} from './nature/revetment'
 import {beachHuts,claimHuts} from './nature/beach-huts'
 import {wayOf} from './nature/progress'
 import {dryFeet} from './nature/rooms-things'
+import {startBox} from './nature/start-box'
 import {growRooms,inRoom,narrow,shaftsOf,sown} from './nature/rooms'
 import {roomsInParts} from './nature/rooms-build'
 import {loadBark} from './nature/roots'
@@ -498,7 +499,7 @@ export function* wildLand(sc:T.Scene,c:Course,low:boolean){
  yield
  const {map,wood}=survey(r,[...plan.map(p=>({x:p.x,z:p.z,w:p.w,h:p.h})),...homes.solid],sun);tread(r);narrow(r);trunks(r,plan);yield;yield* roomsInParts(root,r,clock,low);revetment(root,r,low);beachHuts(root,r,low);yield
  const tiles=groundTiles(root,r,groundMaterial(r,sun,focus,clock,low),low);tiles(c.spawn[0],-c.spawn[1])
- yield;dressFences(root,r,low);yield;dryFeet(r);stones(root,r,homes.keep,sun,key,rig.sky,clock,low);rockWall(root,r,low);yield;const photo=ranged(c.land)?skyPlate(c,sun):undefined,range=photo&&peaks(root,r,photo,rig,sun,clock,low);root.userData.homes=homes.homes;root.userData.herds=meadows
+ yield;dressFences(root,r,low);startBox(root,r,clock,low);yield;dryFeet(r);stones(root,r,homes.keep,sun,key,rig.sky,clock,low);rockWall(root,r,low);yield;const photo=ranged(c.land)?skyPlate(c,sun):undefined,range=photo&&peaks(root,r,photo,rig,sun,clock,low);root.userData.homes=homes.homes;root.userData.herds=meadows
  yield
  const dye=new T.Color(),wave=forest(root as unknown as T.Scene,plan,'wild-'+c.land,false,{name:'Trees',tint:p=>dyeOf(c.land!,p,dye),strand:riverOf(c)!.l.strand})
  yield

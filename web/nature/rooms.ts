@@ -13,6 +13,7 @@ import type {Dead} from './deadwood'
 import type {Keep} from './moments/cue'
 import {passages} from './beside'
 import {ringKeep} from './gneiss'
+import {boxed,boxKeep} from './box-place'
 
 // A kind of tree, how tall it grows, how often it comes, and how wide its crown is against the usual one.
 export type Stem=readonly [name:string,h:number,share:number,wide?:number]
@@ -280,6 +281,7 @@ function riddenSpots(r:Relief){
 export function growRooms(r:Relief,firm:readonly Keep[],keep:Keep[],low:boolean):Grown{
  const {c}=r,out:Grown={plants:[],dead:[],culms:[],great:[],firm,lost:[]},way=wayOf(r),clear=clearOf(r),list=roomsOf(c);grown.set(r,out);if(!list.length)return out
  for(const k of ringKeep(r))keep.push(k)
+ for(const k of boxKeep(r))keep.push(k)
  const sights=sightsOf(c),{f,r:river,l}=riverOf(c)!,p:[number,number,number]=[0,0,0],own=[...firm,...riddenSpots(r)],taken:[number,number,number][]=[]
  const wet=(x:number,v:number,room:number)=>{if(l.strand)return v>l.strand-14;const [s,t]=f.local(x,v);return Math.abs(t-river.centre(s))<river.wide(s)+room}
  const free=(x:number,v:number,w:number)=>own.every(k=>Math.hypot(k.x-x,k.v-v)>k.r+w),seen=(x:number,v:number,w:number)=>sights.every(s=>!hides(s,x,v,w))
@@ -364,10 +366,13 @@ export const inRoom=(r:Relief,x:number,v:number)=>{const m=roomMap(r).a,i=Math.r
 // there the metres are counted differently: fewer near the middle, more beside it.
 export function narrow(r:Relief){
  const {a,k:all,way}=roomMap(r),{chart}=r,line=wayOf(r),whole=line.metres[line.metres.length-1],seed=riverOf(r.c)!.l.seed*3.7,p:[number,number,number]=[0,0,0]
+ const [sx,sv]=r.c.spawn,pen=(x:number,z:number)=>Math.hypot(x-sx,-z-sv)<12?boxed(r,x,-z):0
  // Which metre of the ride a place lies beside, and on which hand.
  const at=new Float32Array(chart.length/4).fill(-1),far=new Float32Array(at.length).fill(1e9)
  for(let m=0;m<=whole;m+=.9){line.point(m,0,p);const [x,v,t]=p,s=Math.sin(t),c=Math.cos(t);for(let off=-13;off<=13;off+=.9){const i=Math.round((x+s*off-r.x0)/2),j=Math.round((-(v-c*off)-r.z0)/2);if(i<0||j<0||i>=r.cx||j>=r.cz)continue;const n=j*r.cx+i;if(Math.abs(off)<far[n]){far[n]=Math.abs(off);at[n]=off<0?-m-1:m}}}
  for(let n=0;n<a.length;n++){
+  // In the start box nothing grows any more: forty horses have turned round in it since the morning.
+  {const e=pen(r.x0+2*(n%r.cx),r.z0+2*Math.floor(n/r.cx));if(e>0)chart[4*n]*=1-e}
   const d=chart[4*n]*16/255,k=all[n]/255,x=r.x0+2*(n%r.cx),z=r.z0+2*Math.floor(n/r.cx)
   if(far[n]<1e9&&d<15){
    // Nobody has drawn its edge with a ruler: it goes wide where the turf lies open and forty can gallop side by side, narrow
