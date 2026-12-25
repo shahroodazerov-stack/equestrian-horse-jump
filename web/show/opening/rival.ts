@@ -3,8 +3,6 @@
 // come down the lane, and they stand there as you go by.
 import {PerspectiveCamera,Vector3,type Data3DTexture,type Object3D} from 'three'
 import type {Course} from '../../../content/courses'
-import {stops} from '../../../content/circuit'
-import {entryOf} from '../../arena/entry'
 import {contactShadows} from '../../venue/shade'
 import {coreOf} from '../../riding-core'
 import {teamFlag} from '../../app/format'
@@ -16,14 +14,14 @@ import {bare,standing} from '../honour/march'
 import {through} from '../replay/film'
 import type {At} from '../replay/stock'
 import type {Leader} from './leader'
-import {posts} from './post'
+import {postOf} from './post'
 const {sin,cos,atan2,hypot,PI}=Math
 export const lasts=3
 // Metres from the eyes to the lens, how far round it stands from the nose, how far below the
 // eyes, and half the height of the picture where the face is.
 const away=1.42,round=33*PI/180,under=.03,half=.21
 const placed=(q:Leader)=>({place:1,name:q.name,team:q.team,horse:q.horse})
-export const waits=(c:Course)=>c.circuit&&posts[stops[c.circuit.site].city]
+export const waits=(c:Course)=>!!c.circuit
 // The body may have to come over the network first. Asked for early, it is there in time.
 export const invite=(q:Leader|undefined)=>!!q&&fetching(q.name)
 export class RivalShot{
@@ -35,10 +33,10 @@ export class RivalShot{
  private readonly eye=new PerspectiveCamera(16,1,.05,1800)
  private readonly face=new Vector3()
  constructor(c:Course,readonly leader:Leader,own:string,version:number){
-  const view=app.view,q=posts[stops[c.circuit!.site].city],models=view.models(),who=placed(leader)
+  const view=app.view,models=view.models(),who=placed(leader)
   this.friend=friend(view.scene,models.light??models.full,c,who,[own],view.land.indirect as Data3DTexture|undefined,true)
   const from=view.scene.children.length;this.shade=contactShadows(view.scene,c,c.mode!==2,!!view.land.court);this.marks=view.scene.children.slice(from)
-  this.s=standing(coreOf(version),bare(c),0,version,{at:[entryOf(c)+q.side,-60-q.back],yaw:PI})
+  this.s=standing(coreOf(version),bare(c),0,version,{at:postOf(c)!,yaw:PI})
  }
  // Somebody who sits still breathes, and looks at whoever comes.
  private pose(dt:number,to?:readonly number[]){
