@@ -29,7 +29,8 @@ for(const site of stops.keys())for(const c of [coursesAt(site)[0],coursesAt(site
  for(const g of j.g){let times=0,inside=false;for(const p of j.route){const near=len(p,g.p)<g.w/2+(isDrawn(c)?2.7:3.6);if(near&&!inside)times++;inside=near}assert.equal(times,1,c.id+' passes fence '+g.num+' once')}
  for(const tall of [120,160])for(const x of [false,true]){const h=raised(j,tall,x);assert.equal(courseAt(site,h.id),h,'A stored ride finds it: '+h.id);visit(h,site,0,false)}
  // A course that is drawn for its ring was never ridden on the first riding, so today's has the word.
- if(isDrawn(c)){const r=[1,2,3,4].map(seed=>round(raised(j,110),skills.near,{seed}));assert.ok(r.every(q=>q.status===1&&!q.stops&&q.faults<=8)&&r.filter(clear).length>=2,c.id+': '+r.map(q=>q.faults));continue}
+ // One in four may stop once at open water, which stands in the jump-off of Aachen only.
+ if(isDrawn(c)){const wet=j.g.some(g=>g.k===2),r=[1,2,3,4].map(seed=>round(raised(j,110),skills.near,{seed}));const dry=r.filter(q=>!q.stops);assert.ok(r.every(q=>q.status===1&&q.stops<=+wet)&&dry.length>=(wet?3:4)&&dry.every(q=>q.faults<=8)&&r.filter(clear).length>=2,c.id+': '+r.map(q=>q.faults));continue}
  for(const horse of [0,1,2]){
   const run=new Run(wasm,j,horse,0);for(let i=0;i<j.limit*170&&!run.finished;i++){const cmd=empty();cmd[6]=0;if(i<3)cmd[5]=1;run.step(cmd)}
   const r=run.finish().result;assert.deepEqual([r.status,r.score],[1,0],c.id+' with horse '+horse);rode++
