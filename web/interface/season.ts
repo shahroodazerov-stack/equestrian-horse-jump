@@ -14,8 +14,11 @@ import './season.css'
 export type Num=[name:string,value:string,kind?:string]
 export const numbers=(list:(Num|undefined|'')[])=>{const l=list.filter((q):q is Num=>!!q);return l.length?`<dl class="numbers">${l.map(([k,v,c])=>`<div${c?` class="${c}"`:''}><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`:''}
 export const names=[tr`Week`,tr`Calendar`,tr`Horses`,tr`Rankings`,tr`Record`]
-// The page one is on stands first and large, the others follow in their order.
-const chapters=(at:number,title:string)=>`<nav class="chapters tabs" style="--len:${Math.max(8.6,title.length)}" data-main aria-label="${tr`Career`}"><h1><button class="tab active" data-act="c-tab${at}" aria-pressed="true">${title}</button></h1>${[1,2,3,4].map(k=>(at+k)%5).map(i=>`<button class="tab" data-act="c-tab${i}" aria-pressed="false">${names[i]}</button>`).join('')}</nav>`
+// The five pages of the career in one row, always in the same order. A page inside one of them, such
+// as a show in the calendar, has its own title below the row.
+const own=(at:number,title:string)=>title===names[at]||!at&&title.startsWith(names[0])
+const heading=(title:string)=>`<h1 style="--len:${Math.max(8,title.length)}">${title}</h1>`
+const chapters=(at:number,title:string)=>`<nav class="chapters tabs" data-main aria-label="${tr`Career`}">${names.map((name,i)=>{const on=i===at,tab=`<button class="tab${on?' active':''}" data-act="c-tab${i}" aria-pressed="${on}">${on&&own(at,title)?title:name}</button>`;return on&&own(at,title)?`<h1>${tab}</h1>`:tab}).join('')}</nav>`
 export type Sheet={
  // town: the name of a place on the ground. list: lines at the left. leaf: a table or a horse.
  kind:string,picture:string,title:string
@@ -34,7 +37,7 @@ export type Sheet={
  hint?:string}
 export function sheet(q:Sheet){
  const town=q.kind.startsWith('town'),x=horseAt(q.picture)
- ui.innerHTML=`<div class="cover stage panel campaign ${q.kind}">${q.door??(town?`<img class="ground" alt="" style="--hx:${x};--ox:${x<.5?0:60}%" src="./venues/${q.picture}.webp">`:groundOf(q.picture,q.reach??0,q.own))}<header>${q.tab===undefined?`<h1 style="--len:${Math.max(8,q.title.length)}">${q.title}</h1>`:chapters(q.tab,q.title)}${q.purse?.length?`<dl class="account">${q.purse.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`:''}</header>${q.under??''}<div class="body">${q.body}</div>
+ ui.innerHTML=`<div class="cover stage panel campaign ${q.kind}">${q.door??(town?`<img class="ground" alt="" style="--hx:${x};--ox:${x<.5?0:60}%" src="./venues/${q.picture}.webp">`:groundOf(q.picture,q.reach??0,q.own))}<header>${q.tab===undefined?heading(q.title):chapters(q.tab,q.title)}${q.purse?.length?`<dl class="account">${q.purse.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`:''}</header>${q.tab!==undefined&&!own(q.tab,q.title)?heading(q.title):''}${q.under??''}<div class="body">${q.body}</div>
  <footer class="bar"><div class="actions">${q.actions}</div><div class="legend"><span>${legend.more}</span>${q.hint?`<div class="how"><kbd>←</kbd><kbd>→</kbd>${q.hint}</div>`:''}<button class="crumb" data-act="back"><i>${legend.back}</i>${q.back}</button></div></footer></div>`
  announce(q.title)
 }

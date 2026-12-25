@@ -112,7 +112,10 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
     iris_=smoothstep(1.06,.94,th/LIM+.05*(nn(b_*23.)-.5));tone_=mix(white,iris,iris_);
     bowl_=normalize(frame_*normalize(vec3(1.,-i_*.42)));
     // Shade of the upper lid and its lashes, and a little from the lower one.
-    lid_=mix(.05,1.,smoothstep(-.02,.46,du)*.8+.2*smoothstep(.0,.16,du))*mix(.36,1.,smoothstep(-.02,.15,dd));
+    // It goes with how far the eye stands open. Counted from wide open lids, an eye narrowed against the sun was black from
+    // lid to lid, and in photographs its white is nearly as bright as the skin beside it.
+    float narrow_=pow(clamp((up_-down_)/.62,.30,1.),.85),u2=du/narrow_,d2=dd/narrow_;
+    lid_=mix(.05,1.,smoothstep(-.02,.42,u2)*.8+.2*smoothstep(.0,.16,u2))*mix(.42,1.,smoothstep(-.02,.15,d2));
     // The lashes draw a comb of shade below the edge of the lid.
     lid_*=1.-.34*smoothstep(.34,.06,du)*smoothstep(.35,.75,nn(vec3(az*34.+3.*el,2.,side_*5.)))*exp(-fwidth(az)*26.);lid_*=mix(1.,.62,smoothstep(.72,1.,abs(t_)));
     // The inner corner is wet flesh and lies open. In the shade of the lids it was a black wedge.
@@ -138,10 +141,10 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
      #endif
      // How open a place lies follows from the lids and not from the ball: what the ball carried with it came up from behind
      // the lower lid when the eye looked up, as a grey sea with a jagged shore.
-     float open2=mix(.42,1.,smoothstep(-.01,.17,dd));vec3 Nb=normalize(frame_*vec3(1.,-.12,.22*side_)+.35*normalize(vNormal));
+     float open2=mix(.55,1.,smoothstep(-.01,.17,d2));vec3 Nb=normalize(frame_*vec3(1.,-.12,.22*side_)+.35*normalize(vNormal));
      vec3 all_=mix(soft_(Nb),soft_(normalize(vNormal)),open2*.5)*open2*stand_+besideLens()*.55*mix(open2,1.,.5);
      // What enters by the clear front gathers in the iris.
-     reflectedLight.indirectDiffuse+=all_*.31831*tone_*lid_*mix(vec3(.70,.665,.63)*mix(.66,1.,smoothstep(.0,.40,dd)),vec3(1.5),iris_)*mix(1.,mix(.72,.55,iris_),peak_);
+     reflectedLight.indirectDiffuse+=all_*.31831*tone_*lid_*mix(vec3(.76,.69,.63)*mix(.80,1.,smoothstep(.0,.40,d2)),vec3(1.5),iris_)*mix(1.,mix(1.05,.72,iris_),peak_);
      vec3 r=reflect(-geometryViewDir,clear_);float f=.026+.45*pow(1.-max(0.,dot(clear_,geometryViewDir)),5.);
      reflectedLight.indirectSpecular+=mix(1.,stand_,.5)*mirror(r,geometryViewDir,.03)*mix(1.,.30,peak_)*f*wet_*mix(1.2,1.15,iris_)*(1.-.85*exp(-pow((th-LIM-.02)/.075,2.)));
      // The light in the eye: the brightest patch of sky below the peak, on the side of the sun. Where it stands follows
@@ -167,6 +170,6 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
      }`)
    .replace('#include <aomap_fragment>','')
  }
- m.customProgramCacheKey=()=>'living-eye-19'
+ m.customProgramCacheKey=()=>'living-eye-21'
  return m
 }

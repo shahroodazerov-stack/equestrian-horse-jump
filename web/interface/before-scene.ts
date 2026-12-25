@@ -1,12 +1,15 @@
-// The arena before a ride, alive: the crane at the gate, your pair at the start,
-// the course as a line on the ground. And the way from there behind the horse,
-// which is the beginning of the ride. The page over it is before.ts.
-import {PerspectiveCamera} from 'three'
+// The arena before a ride, alive. In a jumping class your pair and the one that has to be beaten
+// stand face to face before a long lens, see face-off.ts. With the first step of the ride the
+// picture cuts to the crane at the gate, with the course as a line on the ground, and goes down
+// from there behind the horse. Across country and in the dressage court the crane has the picture
+// from the start. The page over it is before.ts.
+import {PerspectiveCamera,type DirectionalLight} from 'three'
 import {tr} from '../../content/text'
 import {schoolmaster,traitsOf} from '../../content/horses'
 import {neutral} from '../../content/horse'
 import {suggested,type Course} from '../../content/courses'
 import {test} from '../../content/tests'
+import {mountOf} from '../app/format'
 import {prepareRide,quality} from '../app/apply'
 import {boardLine} from '../app/format'
 import {input} from '../app/input'
@@ -18,14 +21,21 @@ import {Run} from '../run'
 import {empty} from '../sim'
 import {canter} from '../stride'
 import * as arrival from '../show/arrival/play'
+import {fetching,looksOf} from '../show/honour/company'
+import type {Placed} from '../show/honour/when'
 import {welcome} from '../show/ring/welcome'
+import {Soft} from '../show/soft'
 import {ui} from '../ui'
 import {heightOn} from '../wild-relief'
 import {boards,courseLine,place,raise,type Board} from './before-line'
 import {down,drift,lasts,standOf,type Stand,type V3} from './before-view'
+import {shade} from './before-shade'
 import {besideIn} from './clock-beside'
+import {faceOff,type FaceOff,type Spot} from './face-off'
+import {fieldOf,worn} from './opposite'
+import {colourBeside,colourOf} from './team'
 import {deciders} from './gate'
-type Place={c:Course,horse:number,run:Run,rest:Float32Array,stand:Stand,win:{w:number,h:number},line?:ReturnType<typeof courseLine>,list:Board[],lifts:number[],at:number,carry:number,shown:number,drawn:number,ready?:ReturnType<typeof firstView>,on:boolean}
+type Place={c:Course,horse:number,run:Run,rest:Float32Array,stand:Stand,win:{w:number,h:number},line?:ReturnType<typeof courseLine>,list:Board[],lifts:number[],at:number,carry:number,shown:number,drawn:number,ready?:ReturnType<typeof firstView>,on:boolean,face?:FaceOff,him?:Placed,cloth?:ReturnType<typeof shade>,mine:Float32Array,his:Float32Array,cut?:boolean,lamp?:Soft}
 let now:Place|undefined
 // The arena that is built and has been seen, so that a page that comes back does
 // not begin with the still again.
@@ -33,8 +43,8 @@ let built:{c:Course,horse:number,scene:unknown}|undefined
 const eye=new PerspectiveCamera(44,1,.3,1800)
 const floorOf=(c:Course)=>c.mode===2?(x:number,v:number)=>heightOn(c,x,v):()=>0
 const calm=()=>app.cfg.reduced||matchMedia('(prefers-reduced-motion:reduce)').matches
-// For the pictures of a test: seconds more that go by with each picture.
-export const trial={skip:0}
+// For the pictures of a test: seconds more that go by with each picture, and what stands there.
+export const trial={skip:0,get place(){return now}}
 const draws=2.5 // seconds for the line from start to finish
 export const alive=()=>!!now?.on
 // Another page may have had its own place built since.
@@ -64,23 +74,42 @@ let raising=0
 export function raiseCrane(){
  const c=app.course,horse=app.horse,mine=++raising,{steps}=app.view
  quality();prepareRide(c,horse,true)
+ // The one who stands opposite has a face of his own, and it is on its way while the ring is built.
+ const him=opposite(c);if(him)fetching(him,c.entry?.rider)
  const on=()=>{
   if(mine!==raising)return
-  if(steps.open){steps.next();later()}else stand(c,horse)
+  if(steps.open){steps.next();later()}else if(him&&fetching(him,c.entry?.rider))later();else stand(c,horse,him)
  },later=()=>{setTimeout(()=>requestAnimationFrame(on))}
  later()
 }
-function stand(c:Course,horse:number){
+const faced=(c:Course)=>c.mode===0||c.mode===3
+const opposite=(c:Course)=>faced(c)&&innerWidth>=innerHeight?fieldOf(c).him?.who:undefined
+function stand(c:Course,horse:number,him?:Placed){
  app.view.reset()
  app.view.land.board('0.00','0',boardLine(),tr`NEXT   1`)
  now=placeOf(c,horse)
  built={c,horse,scene:app.view.scene}
+ if(faced(c)){now.him=him;face(now)}
  lay(now);app.view.steps.shaders()
+}
+// Where the light comes from, seen from above.
+function sun():[number,number]|undefined{
+ let best:DirectionalLight|undefined;app.view.scene.traverse(o=>{const l=o as DirectionalLight;if(l.isDirectionalLight&&l.visible&&l.castShadow&&l.intensity>(best?.intensity??0))best=l})
+ if(!best)return
+ const x=best.position.x-best.target.position.x,z=best.position.z-best.target.position.z;return Math.hypot(x,z)>.3*Math.abs(best.position.y-best.target.position.y)?[x,-z]:undefined
+}
+// The two take their places. The other one is a whole rider with a horse, as at the prize-giving.
+function face(p:Place){
+ const aspect=p.win.w/p.win.h,white=(app.view.scene.userData.white as number|undefined)??1
+ p.cloth?.dispose();p.cloth=undefined;p.face=faceOff(p.c,aspect,!!p.him,sun());if(!p.face)return
+ const own=colourOf(mountOf(p.c,p.horse));let other:string|undefined
+ if(p.face.his&&p.him){app.view.prepareGhost(p.him,worn(),true);other=colourBeside(looksOf(p.him,worn(),p.c.entry?.rider),own)}
+ p.cloth=shade(p.face.stand,aspect,p.face.back,white,own,other);app.view.scene.add(p.cloth.mesh);p.lamp??=new Soft(app.view.scene)
 }
 function placeOf(c:Course,horse:number):Place{
  const version=newest(c.mode),win={w:innerWidth,h:innerHeight}
  const run=new Run(coreOf(version),c,horse,1,0,0,undefined,{version,mount:{...neutral,...c.entry?schoolmaster:traitsOf(c.circuit?.mount??horse)},ground:groundOf(c),things:app.view.things})
- return {c,horse,run,rest:run.s.slice(),win,stand:standOf(c,win.w/win.h,floorOf(c)),list:[],lifts:[],at:0,carry:0,shown:0,drawn:0,on:false}
+ return {c,horse,run,rest:run.s.slice(),win,stand:standOf(c,win.w/win.h,floorOf(c)),list:[],lifts:[],at:0,carry:0,shown:0,drawn:0,on:false,mine:new Float32Array(run.s.length),his:new Float32Array(run.s.length)}
 }
 // The same out of sight, as long as `on` says so: a ring that will be wanted soon, built and
 // made ready up to its first pictures.
@@ -128,17 +157,20 @@ export function frame(time:number,dt:number){
  if(p.ready){if(p.ready.poll()==='pending')return;p.ready.dispose();p.ready=undefined;if(p.drawn>2&&!p.on&&app.view.steps.done){p.on=true;app.audio.clear();arrival.begin({stand:p.stand,aspect:p.win.w/p.win.h,floor:floorOf(p.c)});label();ui.querySelector('.before')?.classList.add('alive')}}
  const gap=app.cfg.fps?[0,1000/60,25,1000/30][app.cfg.fps]-1.5:0
  if(time-p.drawn<gap)return
- if(innerWidth!==p.win.w||innerHeight!==p.win.h){quality();p.win={w:innerWidth,h:innerHeight};p.stand=standOf(p.c,innerWidth/innerHeight,floorOf(p.c));const s=p.shown;lay(p);p.shown=s;label()}
+ if(innerWidth!==p.win.w||innerHeight!==p.win.h){quality();p.win={w:innerWidth,h:innerHeight};p.stand=standOf(p.c,innerWidth/innerHeight,floorOf(p.c));const s=p.shown;if(p.face||p.cloth)face(p);lay(p);p.shown=s;label()}
  const step=Math.min(dt,.05)+trial.skip
  p.carry+=step*120;for(;p.carry>=1;p.carry--)p.run.step(empty(),()=>{})
  // Whoever is here for the first time sees the place before the letters come.
  const first=p.on?arrival.picture(step):undefined
  if(p.on&&!first){p.at+=step;p.shown=Math.min(1,p.shown+step/draws)}
- const e=first??(calm()?p.stand:drift(p.stand,p.at)),k=p.shown
+ const f=first?undefined:p.face,e=first??(f?near(f,p.at):calm()?p.stand:drift(p.stand,p.at)),k=p.shown
+ // From the last take of the film to the two there is a cut.
+ if(!!f!==!!p.cut){p.cut=!!f;app.view.reset()}
  p.line?.draw(k*k*(3-2*k))
- if(p.line)p.line.mesh.visible=!first
- look(e,first?.06:.3);show(p,step,first);p.drawn=p.on?time:p.drawn+1
- if(p.on){if(!first)put(p,e)}else p.ready=firstView(app.view.r)
+ if(p.line)p.line.mesh.visible=!first&&!f
+ if(p.cloth)p.cloth.mesh.visible=!!f
+ look(e,first?.06:f?.1:.3);if(f)meet(p,f,step);else show(p,step,first);p.drawn=p.on?time:p.drawn+1
+ if(p.on){if(!first&&!f)put(p,e)}else p.ready=firstView(app.view.r)
  if(p.on){app.audio.loop(false,p.run.s,false,p.c);welcome.step?.(arrival.gone()+p.at)}
 }
 const show=(p:Place,dt:number,first?:{focus:number,open:number})=>{
@@ -148,12 +180,32 @@ const show=(p:Place,dt:number,first?:{focus:number,open:number})=>{
  app.view.optics.patient=!p.on
  try{app.view.draw(s,dt,s[0]/120,0,true,app.cfg.dist,app.cfg.fov,0,0,Infinity,false,false,r.prepared,r.leanAt(s),r.lookAt(s),r.rec.version,r.travelAt(s),r.shoesAt(s),r.rails)}finally{app.view.optics.patient=false}
 }
+// The lens before the two leans in by a hand's breadth and back.
+const near=(f:FaceOff,at:number):Stand=>calm()?f.stand:drift(f.stand,at*.8,.2)
+const placeAt=(out:Float32Array,s:Float32Array,q:Spot,later=0)=>{out.set(s);out[0]+=later;out[1]=q.at[0];out[2]=q.at[1];out[3]=q.yaw;return out}
+// Each looks at the lens and now and then at the other: `side` is where the other one stands.
+const gaze=(t:number,side:number)=>{const k=(t%11)/11,over=k>.55&&k<.82?Math.sin((k-.55)/.27*Math.PI):0;return {head:side*(.1+.12*over),eye:side*(.5-.5*over)}}
+function meet(p:Place,f:FaceOff,dt:number){
+ const r=p.run,s=placeAt(p.mine,r.s,f.mine),{at,to}=f.stand
+ // The soft lamp that television carries to a face stands beside the lens.
+ p.lamp?.beside(at,to,3.2,.55)
+ app.view.lend(eye,{focus:f.focus,aperture:.03*Number(app.cfg.depth),travel:undefined});app.view.optics.patient=!p.on
+ try{
+  if(f.his){const h=placeAt(p.his,r.s,f.his,431);app.view.showGhost(h,s,0,{touchdown:Infinity,prepared:1,look:gaze(p.at+4,-1),version:r.rec.version})}
+  app.view.draw(s,dt,s[0]/120,0,true,app.cfg.dist,app.cfg.fov,0,0,Infinity,false,false,r.prepared,0,gaze(p.at,1),r.rec.version,r.travelAt(r.s),r.shoesAt(r.s),r.rails)
+ }finally{app.view.optics.patient=false}
+}
+// The two leave the picture, and whoever stood opposite leaves the ring, unless they ride beside you.
+function part(p:Place){
+ p.cloth?.dispose();p.cloth=undefined;p.lamp?.off();p.lamp=undefined;if(!p.face)return
+ p.face=undefined;app.view.showGhost(undefined);app.view.reset()
+}
 // Another page, or the ride.
 export function strike(){
  raising++;arrival.finish()
  if(!now)return
  if(now.on)app.audio.clear()
- now.ready?.dispose();now.line?.dispose();now=undefined;marks=[];app.view.lend()
+ part(now);now.ready?.dispose();now.line?.dispose();now=undefined;marks=[];app.view.lend()
 }
 // --- The way down ---
 // `held`: the button that pressed RIDE has to be let go before it can skip.
@@ -162,8 +214,9 @@ let flight:Flight|undefined
 // Called before the page of the ride is made: what is up there now goes along.
 export function hold():Flight{
  arrival.finish()
- const p=now,c=app.course,aspect=innerWidth/innerHeight,f:Flight={from:p?.on&&!calm()?drift(p.stand,p.at):standOf(c,aspect,floorOf(c)),t:0,begun:false,held:true}
- if(p?.on){f.line=p.line;f.still=p;p.line=undefined;now=undefined;marks=[];app.view.lend()}
+ const p=now,c=app.course,aspect=innerWidth/innerHeight,two=!!p?.face,f:Flight={from:p?.on&&!two&&!calm()?drift(p.stand,p.at):standOf(c,aspect,floorOf(c)),t:0,begun:false,held:true}
+ if(p)part(p)
+ if(p?.on){f.line=p.line;if(two&&f.line)f.line.mesh.visible=true;f.still=p;p.line=undefined;now=undefined;marks=[];app.view.lend()}
  return f
 }
 export function fly(f:Flight){
@@ -196,6 +249,6 @@ export function flightFrame(dt:number){
  return {s:run.s,run}
 }
 function strapIn(){const h=document.getElementById('hud');if(h?.classList.contains('coming'))h.classList.replace('coming','came')}
-export function landed(){if(!flight)return false;strapIn();flight.line?.dispose();flight=undefined;app.view.lend();return true}
+export function landed(){if(!flight)return false;strapIn();flight.line?.dispose();flight=undefined;app.view.lend();if(!app.ghost)app.view.dropGhost();return true}
 addEventListener('keydown',e=>{if(flight&&!e.repeat&&(e.code==='Enter'||e.code==='Space'))skip()})
 addEventListener('pointerdown',()=>skip())

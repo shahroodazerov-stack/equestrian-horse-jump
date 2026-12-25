@@ -1,42 +1,30 @@
-/* What is said to the rider while he rides stands along the lower edge, beside the strap: the bars
-   in its row, the words above them. Neither lies on a horse. */
-.aside{position:absolute;left:calc(var(--pad) + var(--strap,33.3em) + .5em);right:calc(var(--pad) + 13em);bottom:var(--foot);display:grid;grid-template:auto 3.95em / minmax(0,1fr);row-gap:.28em;justify-items:start;align-items:end}
-.aside #note{position:static;transform:none;grid-area:1 / 1;max-width:min(100%,36em)}
-/* The word after a fence with its next step is longer than the strap: a line beside it goes one row up. */
-@media (min-width:941px) and (min-aspect-ratio:10/11) and (pointer:fine){#hud.telling:has(#word em) .aside #note{transform:translateY(-2.6em)}}
-:is(.lesson,.fencing) .aside{bottom:calc(var(--foot) + 3.7em)}
-/* Until the card has gone the voices have the other corner. */
-.carded .aside{right:calc(var(--pad) + 23em)}
-/* Two bars. They meet where the leg belongs. */
-#beat{--run:10em;grid-area:2 / 1;display:flex;align-items:stretch;height:100%;line-height:1;white-space:nowrap}
+/* The beat of the legs, a narrow lane under the plate of the next fence: two bars come together and
+   meet where the leg belongs. It is as wide as the plate, so that both read as one. */
+#beat{--run:20em;position:relative;align-self:stretch;display:flex;align-items:stretch;justify-content:space-between;height:1.9em;background:var(--plate);line-height:1;white-space:nowrap;overflow:hidden}
 #beat[hidden]{display:none}
-#beat kbd{height:auto;align-self:stretch;display:grid;align-items:center;margin:0;border:0;border-radius:0;background:#fff;color:#0b0c0d;font-size:1.16em;padding:0 .8em}
-#beat .run{position:relative;width:var(--run);background:var(--plate);overflow:hidden}
-#beat .run i{position:absolute;left:50%;top:.62em;bottom:.62em;width:.66em;background:#fff}
-#beat .run i:first-child{margin-left:-.66em}
-/* Where they meet: two small ticks at the edges of the plate. */
-#beat .run:before,#beat .run:after{content:'';position:absolute;left:50%;width:1.32em;height:.26em;margin-left:-.66em;background:#fff}
+#nextup:not([hidden])+#beat{border-top:1px solid var(--line)}
+#beat .run{position:absolute;inset:0}
+#beat .run i{position:absolute;left:50%;top:.32em;bottom:.32em;width:.5em;background:#fff}
+#beat .run i:first-child{margin-left:-.5em}
+/* Where they meet: a short piece in the colour of the rider at both edges. */
+#beat .run:before,#beat .run:after{content:'';position:absolute;left:50%;width:2em;height:.2em;margin-left:-1em;background:var(--team)}
 #beat .run:before{top:0}#beat .run:after{bottom:0}
-#beat b{display:grid;align-items:center;padding:0 .7em;background:var(--red);font-size:1.4em;font-weight:760;font-stretch:84%}
+/* The key stands in the lane while he learns it. Afterwards the lane is all there is. */
+#beat kbd{position:relative;z-index:1;align-self:center;margin:0 0 0 .4em;font-size:.86em}
+#beat:not(.teach) kbd{display:none}
+#beat b{position:relative;z-index:1;margin-left:auto;display:grid;align-items:center;padding:0 .8em;background:var(--red);font-size:1.06em;font-weight:760}
 #beat b:empty{display:none}
 /* No bars and nothing red: he has done nothing wrong, it is the horse. */
-#beat.runs b{background:#fff;color:#0b0c0d}
+#beat.runs b{background:#fff;color:#0a0c12}
 /* The key that he should let go of stands white beside it. */
-#beat.pulls b{background:var(--plate);color:#fff}
+#beat.pulls b{background:none;color:#fff}
+#beat.pulls:not(.teach) kbd{display:revert}
 #beat.met .run{background:var(--lead)}
-#beat.soon .run,#beat.late .run{background:#0b0c0d}
-/* An upright or a small window has no room in that row: the bars stand above the strap, at the right.
-   By touch they stand above the thumb, which knows its button. */
-@media (max-width:940px),(max-aspect-ratio:10/11),(pointer:coarse){
- .aside{display:contents}
- .aside #note{position:absolute;transform:translateX(-50%);max-width:min(76vw,44em)}
- #beat{--run:7em;--under:calc(var(--foot) + 3.58em);position:absolute;right:var(--pad);bottom:var(--under);height:2.4em}
- :is(.lesson,.fencing) #beat{bottom:calc(var(--under) + 3.7em)}
- #beat .run i{top:.4em;bottom:.4em;width:.46em}#beat .run i:first-child{margin-left:-.46em}
- #beat .run:is(:before,:after){width:.92em;margin-left:-.46em;height:.18em}
- #beat b{font-size:1.16em}
-}
-@media (pointer:coarse){#beat,:is(.lesson,.fencing) #beat{bottom:calc(2.4vh + 68px + 3.58em)}#beat kbd{display:none}}
-@media (pointer:coarse) and (min-aspect-ratio:11/10){#beat,:is(.lesson,.fencing) #beat{bottom:calc(2.4vh + 68px)}}
-/* On an upright telephone the map hangs at the right, so the words begin at the left and end before it. */
-@media (max-width:760px) and (max-aspect-ratio:11/10){.aside #note{left:var(--pad);transform:none;max-width:calc(100vw - 2*var(--pad) - 9em)}}
+/* No bars and nothing red: he has done nothing wrong, it is the horse. */
+#beat.runs{justify-content:center;gap:.5em;height:2.3em}
+#beat.runs kbd{display:inline-flex;margin:0;font-size:.96em}
+#beat.runs b{margin:0;padding:0;background:none;color:#fff;font-size:1.14em}
+@media (max-width:1000px){#beat{--run:min(17em,68vw)}}
+/* By touch the thumb knows its button. */
+@media (pointer:coarse){#beat kbd{display:none}}
+body.hc #beat{background:#000;outline:.13rem solid #fff}

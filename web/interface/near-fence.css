@@ -1,0 +1,15 @@
+/* The last strides and the jump. What steps back goes quickly and comes back a little slower. */
+.hud :is(.strap,#radar,#atfence,#nextup){transition:opacity .3s}
+.hud .lower{transition:translate .16s}
+.hud.near :is(.strap,#radar,#atfence,#nextup){opacity:0;transition:opacity .16s}
+.hud.near #beat{--run:15em;transform:translate(var(--x,0),var(--y,0));background:none;overflow:visible}
+.hud.near #nextup:not([hidden])+#beat{border-top-color:transparent}
+.hud.near #beat .run i{outline:1px solid #0a0c1266}
+.hud.near #beat:not(.pulls) kbd{display:none}
+/* A word to the rider goes up into the free place of the plate, so that it is never between beat and fence. */
+.hud.near .lower{translate:0 -5em}
+.hud.near #beat.met .run{background:none}
+.hud.near #beat.met .run i{background:var(--lead)}
+.hud.near #beat b{position:absolute;left:50%;bottom:calc(100% + .3em);height:1.8em;translate:-50% 0}
+body.hc .hud.near #beat{background:#000}
+@media (prefers-reduced-motion:reduce){.hud :is(.strap,#radar,#atfence,#nextup),.hud.near :is(.strap,#radar,#atfence,#nextup){transition:none}}

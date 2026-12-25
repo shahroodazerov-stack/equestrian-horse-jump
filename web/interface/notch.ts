@@ -1,6 +1,5 @@
 // The sign in the saddle. When the reins go a notch shorter or longer, or the seat a notch
-// lighter or deeper, it stands in the strap for a second and a half, in the place of the
-// name: the word, and the notches with the one in use in white. A long rein is a long stroke and a light seat
+// lighter or deeper, it stands at the lower right for a second and a half: the word, and the notches with the one in use in white. A long rein is a long stroke and a light seat
 // a high one, so that the shape says it at the edge of the eye. At the last notch a press
 // only knocks against the end. The first times the keys stand at both ends.
 import {tr} from '../../content/text'
@@ -38,7 +37,7 @@ export function drawSign(s:Sign|undefined,cfg:Settings,cap:(action:string)=>stri
  const is=s?`${s.kind}${s.at}${s.end}${s.until}`:''
  if(is===shown)return
  const old=shown.startsWith(s?.kind??'-');shown=is
- e.hidden=!s;e.closest('.strap')!.classList.toggle('signed',!!s)
+ e.hidden=!s;document.getElementById('hud')?.classList.toggle('signed',!!s)
  if(!s)return
  const [min,max]=range[s.kind]
  if(!old){

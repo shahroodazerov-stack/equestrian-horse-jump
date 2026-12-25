@@ -18,7 +18,7 @@ import {loadCore} from '../riding-core'
 import {announce,legend,ui} from '../ui'
 import type {Ride} from '../vault'
 import type {Account,Jump,Section} from './account'
-import {after,behind,whereOf,wrong} from './after'
+import {after,behind,whereHtml,whereOf,wrong} from './after'
 import {kindOf,sizeOf} from './ahead'
 import {mayFence} from './fence-again-page'
 import {standing} from './finish'
@@ -87,7 +87,7 @@ export function report(){
  const tab=(id:string,name:string,on:boolean)=>`<button class="secondary${on?' active':''}" data-act="${id}" aria-pressed="${on}">${name}</button>`
  const tabs=[hasFences&&(table||hasMarks)?tab('view0',tr`Fences`,view==='fences'):'',hasMarks&&table?tab('view2',tr`Marks`,view==='marks'):'',table&&(hasFences||hasMarks)?tab('view1',tr`Standings`,view==='board'):''].join('')
  const said=sentence(q,standing())?.text??''
- ui.innerHTML=`<div class="cover stage panel over after report by-${view}"><div class="body"><p class="where">${whereOf(q)}</p>${view==='fences'?`<div class="one">${facts(a,j,times.get(c.g[j.index].num),times.who)}</div>${line.length>2?`<figure class="line${c.mode===2?' wild':''}">${ridden(c,line,a.asked,bad,j.index)}<figcaption><i class="slower">${tr`Slow`}</i><i class="faster">${tr`Fast`}</i>${paceOf(line,a.asked)}</figcaption></figure>`:''}`:`<h1 class="large">${view==='marks'?tr`Marks`:tr`Standings`}</h1><div class="full">${view==='marks'?marks(ride):table}</div>`}</div>
+ ui.innerHTML=`<div class="cover stage panel over after report by-${view}"><div class="body">${whereHtml(q)}${view==='fences'?`<div class="one">${facts(a,j,times.get(c.g[j.index].num),times.who)}</div>${line.length>2?`<figure class="line${c.mode===2?' wild':''}">${ridden(c,line,a.asked,bad,j.index)}<figcaption><i class="slower">${tr`Slow`}</i><i class="faster">${tr`Fast`}</i>${paceOf(line,a.asked)}</figcaption></figure>`:''}`:`<h1 class="large">${view==='marks'?tr`Marks`:tr`Standings`}</h1><div class="full">${view==='marks'?marks(ride):table}</div>`}</div>
  ${view==='fences'?strip(a,times):''}<footer class="bar"><div class="actions">${view==='fences'?`<button class="primary" data-act="watch">${tr`Watch fence ${j.fence}`}</button>${more?`<button class="secondary" data-act="fence${at}">${tr`Ride it again`}</button>`:''}`:''}${tabs}${ride.steps.length?`<button class="secondary" data-act="last">${tr`Whole replay`}</button>`:''}</div><div class="legend"><span>${legend.more}</span><button class="crumb" data-act="${filed?'back':'whole'}"><i>${legend.back}</i>${filed?tr`Replays`:tr`Result`}</button></div></footer></div>`
  announce([whereOf(q),said].filter(Boolean).join('. '))
  const row=ui.querySelector<HTMLElement>('.fencerow'),here=row?.querySelector<HTMLElement>('.at');if(row&&here)row.scrollLeft=here.offsetLeft-(row.clientWidth-here.offsetWidth)/2

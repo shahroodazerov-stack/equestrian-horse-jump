@@ -134,6 +134,9 @@ export function invite(people:Person[],course?:Course,chill=0):Guest[]{
     const heed=w_();if(heed<.065)q.follow=.10;else if(heed<.24)q.follow=.45+.4*w_()
     if(kit.includes('K')&&cool<1.9&&!chill&&w_()<.085){q.sheet='rail';q.who=19;q.y+=.45;q.x+=.10*s;q.z+=.10*w;q.stand=true;delete q.rest;q.size=.90+.12*w_()}
     if(studies&&chats){q.tilt+=side*.07;q.yaw-=side*.16}
+    // A third have not put their chairs to use: they sit across them, towards their friend or with an elbow over the back,
+    // and only the head follows the horse. Row after row with the chest to the ring is a choir.
+    const own=rand(place(p)^31337);if(own()<.34)q.yaw+=(side?-side:own()<.5?1:-1)*(.32+.36*own())
    }
    out.push(q)
   })

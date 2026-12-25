@@ -13,6 +13,7 @@ import {soakPair} from '../../light/soak'
 import {separate,withDetail} from '../../mesh'
 import {pair} from '../../pair'
 import {receiveLight} from '../../riding-light'
+import {bright} from '../../interface/team'
 import {riderOf} from '../../people/ride-rivals'
 import {loadRider,riderReady} from '../../rider'
 import {farTack} from '../../costume/far-tack'
@@ -137,3 +138,8 @@ export function fetching(who:Placed,player=-1):boolean{
  return asked.get(n)!
 }
 export const coatOf=(who:Placed,taken:readonly string[])=>looksOf(who,taken).horse.coat
+// The colour of their coat for the plates, or of the horse's things where the coat is black.
+export function wornBy(who:Placed){
+ const {rider,horse}=who.pair===undefined?looksOf(who,[]):lookOf(who.pair)
+ return [rider.jacket,horse.pad,rider.silk].map(bright).find(c=>c)
+}

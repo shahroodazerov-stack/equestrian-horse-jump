@@ -11,21 +11,22 @@
 /* The row of towns runs off the picture at the right. */
 .tourpage>.body{margin-right:calc(-1*var(--edge))}
 .tourpage .towns button{flex:none;font-weight:800;font-stretch:125%;line-height:1;text-transform:uppercase;letter-spacing:-.02em;font-size:1.7rem;padding:.3em 0;color:var(--white)}
-.tourpage .towns [aria-pressed=true]{font-size:min(9.6rem,86rem/var(--len));font-weight:860;letter-spacing:-.05em;line-height:.8;padding:.06em .1em .1em 0;cursor:default}
+.tourpage .towns [aria-pressed=true]{font-size:min(7.6rem,70rem/var(--len));font-weight:900;letter-spacing:-.034em;line-height:.8;padding:.06em .1em .1em 0;cursor:default}
 .tourpage .towns button:not([aria-pressed=true]):hover{text-decoration:underline;text-decoration-thickness:.16rem;text-underline-offset:.3em}
 .tourpage .towns .here{color:var(--mark)}
-.at{display:flex;align-items:center;gap:0 .8rem;margin:.9rem 0 0;font-size:1.4rem;font-stretch:82%;line-height:1.1;color:var(--white);max-width:none}
+.at{display:flex;align-items:center;gap:0 .8rem;margin:.9rem 0 0;font-size:1.3rem;font-stretch:96%;line-height:1.1;color:var(--white);max-width:none}
 .at b{font-weight:640}
 .at .fl{margin:0;width:1.9rem;height:1.27rem;object-fit:cover}
 .at span{color:var(--white);font-weight:480;margin-left:.6rem}
-.events{display:flex;gap:0 .5rem;margin:1.5rem 0 1.4rem -1rem}
-.events button{display:grid;grid-template-columns:repeat(4,auto);justify-content:start;align-items:center;gap:.5rem .9rem;min-width:17.6rem;padding:.7rem calc(1rem + var(--redge)) .75rem 1rem;text-align:left;white-space:nowrap;font-stretch:80%;font-size:1.12rem;font-weight:560;line-height:1.15}
+.events{display:flex;gap:1px;margin:1.3rem 0 1.4rem}
+.events button{display:grid;grid-template-columns:repeat(4,auto);justify-content:start;align-items:center;gap:.5rem .9rem;min-width:17.6rem;padding:.7rem calc(1rem + var(--redge)) .75rem 1rem;text-align:left;white-space:nowrap;font-stretch:92%;font-size:1.12rem;font-weight:560;line-height:1.15}
 .events b{grid-column:1/-1;font-size:1.3rem;font-weight:780;font-stretch:125%;text-transform:uppercase;letter-spacing:-.012em;line-height:1}
 .events em{display:flex;align-items:center;gap:.35rem;font-style:normal;font-weight:740}
 .events .wonribbon{height:1.5em;width:auto}
 .events button:not(.here) :is(span,em){color:var(--white)}
 .events [aria-pressed=true]:not(.here):before{content:'';position:absolute;left:1rem;right:1rem;top:0;height:.22rem;background:var(--white)}
 .events button{position:relative}
+.events button:not(.here){background:var(--plate);border-top:1px solid var(--rim)}
 .tourpage .bar{width:auto}
 .tourpage .bar .primary{min-width:17rem;text-align:left}
 .tourpage .mountchip{width:auto;margin:0;padding-block:0;display:inline-flex}
@@ -42,9 +43,9 @@
 .lines button{flex:none;display:flex;align-items:baseline;gap:1rem;padding:.5rem calc(1.1rem + var(--redge)) .52rem 1rem;font-size:1.6rem;font-weight:760;font-stretch:125%;letter-spacing:-.018em;line-height:1;text-align:left;text-transform:uppercase;white-space:nowrap;color:var(--white)}
 .lines button.here{color:var(--mark)}
 .lines [aria-pressed=true]{font-size:4.5rem;font-weight:840;letter-spacing:-.036em;padding-block:.09em .13em}
-.lines small{font-size:1.1rem;font-weight:600;font-stretch:80%;letter-spacing:0;text-transform:none}
+.lines small{font-size:1.1rem;font-weight:600;font-stretch:92%;letter-spacing:0;text-transform:none}
 .lines [aria-pressed=true] small{font-size:max(1.1rem,.42em);font-weight:680}
-.told{display:flex;align-items:baseline;gap:0 2.6rem;margin:0 0 1.6rem;font-size:1.4rem;font-stretch:82%;line-height:1.1;color:var(--white)}
+.told{display:flex;align-items:baseline;gap:0 2.6rem;margin:0 0 1.6rem;font-size:1.4rem;font-stretch:92%;line-height:1.1;color:var(--white)}
 .told p{margin:0;max-width:none;color:var(--white);line-height:1.1}
 .told .at{margin:0}
 .told .facts{display:flex;gap:0 1.8rem}
