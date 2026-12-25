@@ -25,7 +25,8 @@ export function forelock(i:number,count:number,n:number,lock:readonly [number,nu
  // The parting: hair to the heavy side starts a little on the other one and is combed over.
  // Where it parts in the middle, half of it goes to either side and the skin shows between.
  const end=turn*((.68+.32*thick)*(w.side>0?w.out*much:w.out*(1.25-.35*much))+(parted?.019:0))+.0046*own*(wild?1.9:1),bow=(.35*Math.sin(w.out*400)+.4*(r()-.5))*(wild?.030:.016),wave=6.3*r()
- const side:number[]=[],high:number[]=[],half:number[]=[],tucked=deep<.30&&!lone
+ // One lock is a finger wide and the next a few hairs. All of one width they were a fringe cut from paper.
+ const side:number[]=[],high:number[]=[],half:number[]=[],tucked=deep<.30&&!lone,broad=.55+1.15*((i*.7548777)%1)**1.6
  for(let j=0;j<=n;j++){
   const f=j/n,down=f*reach/.27,far=f*reach
   side.push(root+(end-root)*ease(down*.95+.02)**.85+bow*Math.sin(3.1*f)+.0035*Math.sin(7*f+wave)*f)
@@ -35,7 +36,7 @@ export function forelock(i:number,count:number,n:number,lock:readonly [number,nu
   // It springs up from the skin before it falls: two to four centimetres of air stand under it between the ears. Only so does it have roots, and a shadow.
   const arch=(.013+.021*deep)*(.62+.38*thick)*Math.exp(-(((far-.050)/.042)**2));
   high.push(tucked?.0014+.0016*Math.sin(3.1*f)+.25*arch:(.0035+.0125*(.5+.5*thick)*deep*(1-.45*ease((f-.35)/.6)))*ease(f*3.2+.15)+arch+.0040*Math.sin(3.1*f)*(1+Math.sin(w.out*900))+(lone?.004*f:0));if(!tucked)high[j]=Math.max(.0014,high[j]*round)
-  half.push(lone?.0020:.0048+.0026*ease(f*2.2)-.0050*ease((f-.35)/.65))
+  half.push(lone?.0020:(.0048+.0026*ease(f*2.2)-.0050*ease((f-.35)/.65))*(1+(broad-1)*ease(f*4)))
  }
  return {wisp,long:reach,back:(.004+.052*deep+.012*r())*(1-.5*(root/.019)**2)+.020*r(),side,high,half}
 }
