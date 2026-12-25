@@ -121,7 +121,7 @@ function build(w:Show){
  const {ones,course:c}=w,k=w.built++,rec=app.lastResult
  if(ones[k]){if(!ones[k].s.length&&(w.cuts!==still||ones[k].who.you))join(w,k);return true}
  // The people who hand over the prize, beside your horse.
- if(!w.people&&(!app.view.software||held)){if(giversPending())return true;const o=ones[w.honour.mine];w.people=attend(app.view.scene,{actor:o.friend?.actor??app.view.actor,ribbon:o.ribbon,place:o.who.place,s:o.s,cuts:w.cuts})}
+ if(!w.people&&(!app.view.software||held)){if(giversPending())return true;const o=ones[w.honour.mine];w.people=attend(app.view.scene,{actor:o.friend?.actor??app.view.actor,ribbon:o.ribbon,place:o.who.place,s:o.s,cuts:w.cuts,all:ones})}
  if(w.cuts.some(q=>lapping(q.shot)))for(const [i,q] of ones.entries())q.run??=new Marcher(coreOf(rec.version),bare(c),q.who.you?app.horse:(app.horse+1+i)%3,rec.version,rec.help,w.lane,16+(ones.length-1-i)*gap,i*23)
  return false
 }

@@ -95,7 +95,8 @@ export type Turn=readonly [at:number,long:number,hold:(t:number,me:Rig)=>Hold|un
 export type Look=readonly [at:number,long:number,what:(t:number,me:Rig)=>T.Vector3]
 export type Doing={
  path:Path,steps:Steps,left?:readonly Turn[],right?:readonly Turn[],looks:readonly Look[]
- lean?:number,side?:number,twist?:number,low?:number,sway?:number,chin?:number,tilt?:number,nod?:number
+ lean?:number,side?:number,twist?:number,low?:number,toes?:number,sway?:number,chin?:number,tilt?:number,nod?:number
+ // `toes`: how far the heels are off the ground, in radians, for whoever has to reach up.
  face?:(f:Float32Array)=>void,heed?:number,arms?:number // how far the arms swing at the walk
 }
 export type Person={who:string,heel?:number,ball:number,wide?:number,belly?:number,apart?:number,slack?:number,beat:number}
@@ -137,6 +138,9 @@ export function rig(world:T.Object3D,me:Person,low:boolean){
   held(j:number,reach=.165,off=.013){const R=self.turns[j],a=arm[j],y=a.along.clone().applyQuaternion(R),z=a.palm.clone().applyQuaternion(R),x=V().crossVectors(y,z);return new T.Matrix4().makeBasis(x,y,z).setPosition(self.wrists[j].clone().addScaledVector(y,reach).addScaledVector(z,off))},
   // A place that goes with the breastbone, in the frame of the person at rest and from the ground.
   chest(x:number,y:number,z:number){return V(x,y-high,z).sub(J[3]).applyQuaternion(Q[3]).add(A[3])},
+  // The same with the head, from the joint that carries it, and a way that goes with it: for whatever is held to an ear.
+  skull(x:number,y:number,z:number){return V(x,y,z).applyQuaternion(Q[5]).add(A[5])},
+  skullward(x:number,y:number,z:number){return V(x,y,z).applyQuaternion(Q[5])},
   hang(j:number,swing=0):Hold{
    const s=j?1:-1,a=arm[j],sh=A[a.u],k=.965*a.length,wideOut=(me.apart??.10)
    return {at:sh.clone().add(V(.045+.36*swing*k,-k*cos(.30*swing)-.10+.05*max(0,swing),s*wideOut)),to:V(.16+.55*max(0,swing),-1,.02*s),palm:V(.10,.0,-s),reach:.10,curl:.34,thumb:.35,out:V(-1,-.05,s*.35)}
@@ -151,7 +155,7 @@ export function rig(world:T.Object3D,me:Person,low:boolean){
    const breath=sin(t*(1.25+.3*sin(beat*7))+beat*7)
    Q[0].setFromAxisAngle(Y,-.10*stride*walking).multiply(q.setFromAxisAngle(V(1,0,0),tip)).multiply(q.setFromAxisAngle(V(0,0,1),-.35*lean))
    const ankles=feet.map((f,j)=>{
-    const roll=(lie&&f.roll<0?f.roll*.2:f.roll)+lie,a=near(f.turn-p.turn),c=ahead(a),ball=max(.05,me.ball),pivot=roll>=0?ball:-.045,sx=-pivot,sy=sole,r=roll
+    const roll=(lie&&f.roll<0?f.roll*.2:f.roll)+lie+(d.toes??0)*(1-clip(f.up*20)),a=near(f.turn-p.turn),c=ahead(a),ball=max(.05,me.ball),pivot=roll>=0?ball:-.045,sx=-pivot,sy=sole,r=roll
     // About the ball while the heel is up, about the heel while the toes are.
     const x=pivot+sx*cos(r)+sy*sin(r),y=-sx*sin(r)+sy*cos(r);return {at:V(mine[j].x+c.x*x,y+f.up,mine[j].z+c.z*x),turn:a,roll:r}
    }),hips=leg.map(l=>J[l.u].clone().applyQuaternion(Q[0]).add(hip))
