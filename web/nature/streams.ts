@@ -110,12 +110,12 @@ function water(sc:T.Scene,r:Relief,{key,fill,sun,clock,low}:Air){
     #endif
    }
    void main(){
-    vec3 eye=at3-cameraPosition;float dist=length(eye);eye/=dist;vec2 q=run_;float px=length(fwidth(q)),speed=deed_.y,fall=deed_.w,bank=deed_.z;
+    vec3 eye=at3-cameraPosition;float dist=length(eye);eye/=dist;vec2 q=run_;float px=length(fwidth(q)),speed=max(.1,deed_.y),fall=clamp(deed_.w,0.,1.),bank=clamp(deed_.z,0.,1.);
     // Two copies of the ripples ride down with the current and take turns, so that nothing is ever drawn out for long.
     vec2 s=vec2(0.);float net=0.,body_=0.,fine_=0.,t0=clock*.55;for(int i=0;i<2;i++){float t=fract(t0+.5*float(i)),k=1.-abs(2.*t-1.);vec2 z=vec2(q.x-(t-.5)*speed*1.85,q.y)+float(i)*vec2(7.3,3.1);z.y+=.10*sin(z.x*1.7+float(i));
      vec4 a=texture2D(waves,z*vec2(.21,.33)),b=texture2D(waves,z.yx*vec2(.83,.57)+.4);s+=k*((a.xy-.502)*.75+(b.yx-.502)*.62);vec2 y=z+.16*(texture2D(lace,z*.21).ba-.5);
      net+=k*(texture2D(lace,y*vec2(.62,1.05)).r*.52+texture2D(lace,y*vec2(1.9,2.7)+.3).r*.48);body_+=k*texture2D(lace,z*vec2(.10,.34)+.31).b;fine_+=k*texture2D(lace,y*vec2(4.7,6.1)).r;}
-    s*=(.22+.55*min(1.6,speed))*(1.+1.4*deed_.x);
+    s*=(.22+.55*min(1.6,speed))*(1.+1.4*clamp(deed_.x,0.,1.));
     // Where it falls it is drawn into cords, and each cord breaks up on the way down.
     float cord=noise(vec2(q.y*5.1+.6*noise(vec2(q.x*2.,q.y*2.)),(q.x-clock*2.6)*.55))*.6+noise(vec2(q.y*13.,(q.x-clock*3.1)*1.3))*.4;
     vec2 along=flow_,side=vec2(-flow_.y,flow_.x);vec3 n=normalize(normalize(up3)-vec3(along.x*s.x+side.x*s.y,0.,along.y*s.x+side.y*s.y));
@@ -128,7 +128,7 @@ function water(sc:T.Scene,r:Relief,{key,fill,sun,clock,low}:Air){
     // A clear pool: the deeper, the more of its own colour; at the bank one sees the stones as they are.
     float deep=bank*(1.-.75*clamp(speed*.6-.2,0.,1.));vec3 own=body*(key*.30*open_+fill*.55);float thick=${peat?'.90':'.40'}*smoothstep(.05,1.,deep);col+=own*thick*(1.-f);cover=mix(cover,1.,thick*.72);
     {vec3 hv=normalize(sun-eye);float v2=.0032+.010*min(1.,speed);vec2 gl=hv.xz/max(.05,hv.y)-n.xz/max(.2,n.y);float g=exp(-dot(gl,gl)/(2.*v2))/(6.2832*v2);col+=key*min(g*.010,2.4)*open_*(.25+1.2*smoothstep(.45,.75,fine_))*(.18+.82*smoothstep(.35,1.1,speed));}
-    float white=deed_.x,much=clamp(white*1.34+.30*smoothstep(.62,.95,body_)*smoothstep(.4,.9,speed)+.16*(body_-.5),0.,1.25);
+    float white=clamp(deed_.x,0.,1.),much=clamp(white*1.34+.30*smoothstep(.62,.95,body_)*smoothstep(.4,.9,speed)+.16*(body_-.5),0.,1.25);
     float foam=smoothstep(1.02-.98*much,1.30-.86*much,net*.80+.30*(fine_-.4)+.16*body_);foam=max(foam,smoothstep(.40,.66,cord+.30*white)*smoothstep(.10,.42,fall));
     // Rags of it turn in the pools and gather at the edge.
     foam=max(foam,.60*smoothstep(.80,.95,net*.62+.50*body_+.20*(1.-bank))*smoothstep(.56,.74,noise(vec2(q.x*.21,q.y*.5)+7.)));foam*=smoothstep(.0,.42,bank+.15*(fine_-.5));
@@ -136,7 +136,9 @@ function water(sc:T.Scene,r:Relief,{key,fill,sun,clock,low}:Air){
     // Under the foam the water is full of air and glows green.
     float milk=smoothstep(.25,1.,white)*(1.-foam)*.55*bank;col=mix(col,mix(w,w*vec3(${peat?'1.05,.80,.52':'.62,.92,.86'}),.8)*.62,milk);cover=mix(cover,1.,milk*.85);
     col=mix(col,w,foam*.96);cover=mix(cover,1.,foam*.96);
-    float edge=smoothstep(0.,.16,bank);col*=edge;cover*=edge;float veil=1.-exp(-pow(haze*dist,2.));col=mix(col,air*cover,veil);gl_FragColor=vec4(col,cover);
+    float edge=smoothstep(0.,.16,bank);col*=edge;cover*=edge;float veil=1.-exp(-pow(haze*dist,2.));col=mix(col,air*cover,veil);
+    // At the rim of a triangle a sample can lie outside of it: nothing of that may reach the lens.
+    if(!(dot(col,col)<1e6)){col=air*.2;cover=.5;}gl_FragColor=vec4(max(col,vec3(0.)),clamp(cover,0.,1.));
     #include <colorspace_fragment>
    }`})
  m.userData.emitter=true;return m
