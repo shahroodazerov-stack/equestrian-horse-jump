@@ -379,7 +379,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     // Specks of rust no larger than a lentil, in drifts.
     if(mixOf.y>0.){
      vec3 q=R*vec3(118.,96.,112.)+1.4*vec3(cloudB,cloudC,cloudB);vec2 c=cells(q);float pick_=h1(floor(q)+7.);
-     float drift_=smoothstep(-.28,.38,cloudA+.45*(cloud3(R*4.3+9.)-.5)+.12*smoothstep(.2,1.1,R.x));
+     float drift_=smoothstep(-.06,.46,.8*cloudA+.45*(cloud3(R*4.3+9.)-.5)+1.0*(cloud3(R*15.+cloudOwn)-.5)+.12*smoothstep(.2,1.1,R.x)); // a handful here, none a hand further on
      float speck=smoothstep(.40,.20,c.x+.10*cloudC)*step(mix(.86,.44,smoothstep(.2,1.,mixOf.y)),pick_+.25*drift_-.1)*drift_*(1.-dark);
      dye=mix(dye,mix(vec3(.150,.058,.026),vec3(.075,.036,.024),h1(floor(q)+3.)),speck*.90*(1.-pow2(1.-mixOf.y)));
     }
@@ -508,12 +508,16 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
      dye=mix(dye,vec3(.108,.080,.078)*(1.+.5*tone+.4*cloudC),greyish*motley_*(1.-throat_)*smoothstep(.40,.95,cloud3(R*vec3(61.,47.,55.)+cloudOwn*3.+2.6*vec3(cloudB,cloudC,cloudA))+.7*cloudB)*.42*step(1.2,R.y)*smoothstep(1.35,1.40,R.x));
      dye=mix(dye,vec3(.060,.056,.060)*(1.+.6*hideFine),greyish*inEar*smoothstep(.06,.42,deepAt.x)*.72);
      dye=mix(dye,vec3(.0150,.0135,.0145)*(1.+.8*tone),greyish*lids*.6);
+     // Round the eye the white hair is so thin that slate shows between the tufts, most before the corner and over the lid.
+     dye=mix(dye,vec3(.052,.048,.050)*(1.+.8*tone+.5*hideFine),greyish*step(1.72,R.y)*step(.03,abs(R.z))*(1.-hideWhite)*.62*smoothstep(.34,1.02,thinAt_+.30*cloudC+.55*tuft_+.25*(which_-.5)));
      dye=mix(dye,vec3(.42,.235,.200)*(1.+.5*tone+.4*cloudB),pink_*max(nose_*.80,lids*.75));
     }
     // The harder he blows the wider and redder it stands open.
     dye=mix(dye,mix(mix(vec3(.052,.027,.026),vec3(.200,.046,.041),.85*sweatNow.z),mix(vec3(.020,.0075,.0068),vec3(.066,.012,.0105),sweatNow.z),smoothstep(.42,.84,deepAt.x)),throat_*.92);
     // The rim of the ear is dark on every horse with dark points, and the shell gets darker inwards.
-    {float tip_=inEar*max(smoothstep(.10,.42,deepAt.y),smoothstep(2.115,2.165,R.y))*clamp(reachOf.x*1.4,0.,1.);dye=mix(dye,darkTone*1.6,tip_*.80);dye*=1.-.50*inEar*smoothstep(.08,.60,deepAt.x);}
+    {float tip_=inEar*max(smoothstep(.10,.42,deepAt.y),smoothstep(2.115,2.165,R.y))*clamp(reachOf.x*1.4,0.,1.);dye=mix(dye,darkTone*1.6,tip_*.80);
+     // On a chestnut it is a shade browner, on a grey the slate shows: the short hair stands on edge there and thins out. In the colour of the coat it glowed like a wire.
+     dye*=mix(vec3(1.),vec3(.50,.44,.42),inEar*smoothstep(.10,.50,deepAt.y)*(1.-tip_)*(1.-hideWhite));dye*=1.-.50*inEar*smoothstep(.08,.60,deepAt.x);}
     // The ear wears down as fine as the muzzle: as a mirror its rim was a white line in the sun.
     hideVelvet=max(hideVelvet,max(.8*lids,.86*inEar));
     // He sweats first where skin rubs on skin or leather and where the coat is thin: on the neck,
@@ -777,7 +781,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     // At a flat angle fur is no mirror either, and the down of the muzzle least of all: with
     // the sun from the side it wore a glaze like polished plastic.
     material.specularF90*=mix(1.,.45,furry)*(1.-.85*hideVelvet)*(1.-.8*throat_);
-    float returnWeight=(1.-.5*hideVelvet)*furry*reachOf.z*(.55+.45*hideAO)*(1.-.5*hideWhite)*(1.-.5*hideShorn)*mix(1.,mix(.30,.14,raven_),hideInk)*(1.+.50*bloom_);
+    float returnWeight=(1.-.5*hideVelvet)*furry*reachOf.z*(.55+.45*hideAO)*(1.-.5*hideWhite)*(1.-.5*hideShorn)*mix(1.,mix(.30,.14,raven_),hideInk)*(1.+.50*bloom_)*(1.-.6*inEar);
     material.specularColor*=1.+.42*bloom_*furry;
    `).replace('#include <lights_physical_pars_fragment>',`
     #include <lights_physical_pars_fragment>
@@ -925,7 +929,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     reflectedLight.indirectDiffuse*=mix(vec3(1.),sqrt(hue),.16*furry)*(1.+furry*(.38+.32*hideForm*(1.-smoothstep(.08,.42,dot(hideDye,vec3(.3,.6,.1)))))*(1.-.7*hideWhite));
    `)
   }
-  material.customProgramCacheKey=()=>'hide-62'+(low?'-low':'')+(built?'-built':'')
+  material.customProgramCacheKey=()=>'hide-63'+(low?'-low':'')+(built?'-built':'')
   // The joints stand as they will be drawn when the coat is.
   const read:T.Material['onBeforeRender']=(_r,_s,_c,_g,o)=>{const k=(o as unknown as T.SkinnedMesh).skeleton;if(k){fold(k,bend);const g_=(o as T.Mesh).geometry;haunch(k,g_,film.hind);sizes(g_,film.hindSize);if(o.castShadow&&!(o as T.SkinnedMesh).customDepthMaterial)haunchShadow(o as T.SkinnedMesh);film.gape.value=gape(k);film.ears.set(earsOf(k));if(joint.value<0){joint.value=k.bones.findIndex(b=>b.name==='Jaw');earJoint.value=k.bones.findIndex(b=>b.name==='LEar')}}feel(o as T.Object3D,film.face)}
   material.onBeforeRender=read
@@ -936,7 +940,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
    // two materials later, and the tufts must not get the coat's share as well.
    const paint=material.onBeforeCompile
    hair.onBeforeCompile=(shader,r)=>{paint.call(material,shader,r);shader.uniforms.eye=eye;tuft(shader)}
-   hair.customProgramCacheKey=()=>'hide-62-fur'+(built?'-built':'')
+   hair.customProgramCacheKey=()=>'hide-63-fur'+(built?'-built':'')
    hair.onBeforeRender=read;furs.set(material,{material:hair,eye})
   }
  }

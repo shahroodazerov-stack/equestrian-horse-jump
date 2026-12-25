@@ -19,6 +19,7 @@ import type {Horse} from '../../content/wardrobe'
 import {known,marksOf,owned} from './marks'
 import {careFrom,keptAs} from './care'
 import {mean} from './head-mean'
+import {boned,lidded,winged} from './head-form'
 
 export type Build={
  neck:number      // thicker, deeper at the throat; below 0 slender
@@ -129,7 +130,7 @@ const {SQRT1_2:q2,abs,sign}=Math,long=.735
 // The head. The big forms, how long, deep, broad and dished it is, run over the whole of it. The globe of the eye is a ball
 // and the ear a shell with a bridle behind it: there the big forms only carry them along, by what they do in the middle of
 // the eye and at the root of the ear. So a lid lies on its ball on every head, and then eye and ear get their own size and place.
-const F=[0,0,0],M=[0,0,0],[EX,EY]=fit.eye,EZ=abs(fit.eye[2]),[RX,RY]=fit.ear,RZ=abs(fit.ear[2])
+const F=[0,0,0],M=[0,0,0],L=[0,0,0],[EX,EY]=fit.eye,EZ=abs(fit.eye[2]),[RX,RY]=fit.ear,RZ=abs(fit.ear[2])
 // The ear as in ears.ts: along it, where it opens, and across, which is in towards the other ear.
 const A=[.67159,.686069,.27976],O=[.6419,-.7273,.2428],I=[A[1]*O[2]-A[2]*O[1],A[2]*O[0]-A[0]*O[2],A[0]*O[1]-A[1]*O[0]]
 const seg=(x:number,y:number,a:number,b:number,c:number,d:number)=>{const p=c-a,q=d-b;let t=((x-a)*p+(y-b)*q)/(p*p+q*q);t=t<0?0:t>1?1:t;const u=x-a-p*t,v=y-b-q*t;return Math.sqrt(u*u+v*v)}
@@ -159,6 +160,8 @@ function skull(b:Readonly<Build>,X:number,Y:number,Z:number,side:number,face:num
  // into the lip: the groove fills up, and the edge lies down into the floor of the hole.
  if(x>1.35&&y<1.53){const k=(cx:number,cy:number,cz:number,rx:number,ry:number,rz:number)=>Math.exp(-(((x-cx)/rx)**2)-((y-cy)/ry)**2-((a-cz)/rz)**2),fill=k(1.404,1.4655,.052,.022,.0085,.017),down=k(1.411,1.4835,.052,.017,.0085,.013)
   dx+=.0012*fill-.0008*down;dy+=-.0012*fill+.0002*down;dz+=w*(.0058*fill-.0036*down)}
+ dz+=w*boned(x,y,a)*(1+.45*b.dry)
+ if(X>1.36){winged(X,Y,side,L);dx+=L[0];dz+=w*L[2]}
  if(b.nostril&&x>1.35){const nx=x-1.4135,ny=y-1.512,nz=a-.050,by=b.nostril*(1-S(Math.sqrt(nx*nx+ny*ny+nz*nz),.012,.060));dx+=.30*nx*by;dy+=(.30*ny+.002)*by;dz+=w*(.26*nz+.0035)*by}
  if(place>0){
   const size=.19*b.eye*eye,low=.017*b.low*place;dx+=size*ex+.64*low;dy+=size*ey-.768*low;let out=size*ez+.0095*b.bulge*place
@@ -168,6 +171,7 @@ function skull(b:Readonly<Build>,X:number,Y:number,Z:number,side:number,face:num
     const by=on*((b.lid>0?-.175:-.12)*b.lid+b.worry*(.24*G(back,-.010,.0105)-.13*G(back,.016,.013))),c=Math.cos(by)-1,s=Math.sin(by),du=up*c+ez*s;dx+=.412*du;dy+=.911*du;out+=ez*c-up*s
    }
   }
+  if(er<.075){lidded(ex,ey,ez,1-.85*Math.min(1,abs(b.worry)+.7*abs(b.lid)+.3*Math.max(0,-b.eye)),L);dx+=L[0];dy+=L[1];out+=L[2]}
   dz+=w*out
  }
  if(root>0){
