@@ -66,11 +66,12 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
  // When he tucks his croup under him or lets it up, the flesh below the dock turns with the pelvis, by three
  // centimetres a hand's breadth down. Asked of the standing horse alone, the hair there ran under the skin.
  const pelvis=own?.body.skeleton.getBoneByName('Pelvis'),rest=parent.position.clone(),turned=new T.Matrix4(),spot=new T.Vector3(),seatX=new Float64Array(16),seatY=seatX.slice()
- const settle=(back:number,rise:number)=>{
-  if(!pelvis)return
+ const settle=(back:number,rise:number,much:number)=>{
+  if(!pelvis||!much)return
+  for(const o of [parent.parent!,parent])if(o.matrixAutoUpdate)o.updateMatrix()
   turned.multiplyMatrices(parent.parent!.matrix,parent.matrix).invert().multiply(pelvis.matrix)
   for(let i=0;i<16;i++){spot.set(reachOf[i]+rest.x,.85+.05*i+rest.y,rest.z).applyMatrix4(turned);seatX[i]=spot.x-back;seatY[i]=spot.y-rise}
-  for(let i=0,k=1;i<16;i++){const y=.85+.05*i;while(k<15&&seatY[k]<y)k++;const f=clip((y-seatY[k-1])/Math.max(.01,seatY[k]-seatY[k-1]),-1,2);sits[i]=reachOf[i]+(seatX[k-1]+(seatX[k]-seatX[k-1])*f-reachOf[i])*ease((y-1.10)/.18)}
+  for(let i=0,k=1;i<16;i++){const y=.85+.05*i;while(k<15&&seatY[k]<y)k++;const f=clip((y-seatY[k-1])/Math.max(.01,seatY[k]-seatY[k-1]),-1,2);sits[i]=reachOf[i]+(seatX[k-1]+(seatX[k]-seatX[k-1])*f-reachOf[i])*much*ease((y-1.10)/.18)}
  }
  const random=rand(20542),count=low?60:264,n=low?13:21
  const geo=new T.BufferGeometry(),indices:number[]=[],colors:number[]=[]
@@ -406,7 +407,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
   const back=dock.x,rise=dock.y,wet=strings?ease((wetNow()-.12)/.48):0
   // One that is pressed on hangs there like a wet one, thin and dead.
   if(strings)onRopes(strings,{t,drive,speed,phase,touch,flight,gait,swish:mood.swish,wet:Math.max(wet,.85*mood.clamp),turn:turning,still:Math.max(.88*ease((mood.clamp-.15)/.7),.60*(mood.still??0)*grounded),open:mood.open??0},back,rise,dock.z)
-  if(strings)settle(back,rise)
+  settle(back,rise,strings?1:clip(speed/.5))
   // Sweep each actual lock around the curved guide. The cross-section
   // must rotate through the crest of the flick or the fan turns edge-on.
   // The lateral axis stays well defined even when the hair hangs vertically.
