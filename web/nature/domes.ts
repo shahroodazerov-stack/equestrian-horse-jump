@@ -25,7 +25,7 @@ export function granite(root:T.Object3D,sc:T.Scene,r:Relief,clock:T.IUniform,low
   const a=compass*Math.PI/180,x0=cx+far*Math.sin(a),z0=cz-far*Math.cos(a),rx=Math.cos(a),rz=Math.sin(a),first=at.length/3
   const rise=(q:number)=>q<=1?high*(.20+.80*Math.pow(Math.max(0,1-Math.pow(q,square)),1/Math.max(1.35,square*.62))):high*.20*Math.max(0,1-(q-1)/.9)**1.5
   rings.forEach((q,j)=>{for(let i=0;i<around;i++){
-   const b=i/around*2*Math.PI,own=1+.13*Math.sin(2*b+k*1.7)+.07*Math.sin(3*b+k*4.1)+.045*Math.sin(5*b+k*2.3+q*2.),y=rise(q)*(1+(q>.1?.05*Math.sin(b*2+k)+.035*Math.sin(b*5+q*9+k*3):0)),s=wide*q*own*Math.cos(b)+lean*wide*Math.min(1,y/high),t=wide*q*own*Math.sin(b)*.8
+   const b=i/around*2*Math.PI,own=1+.13*Math.sin(2*b+k*1.7)+.05*Math.sin(3*b+k*4.1)+.014*Math.sin(5*b+k*2.3+q*2),y=rise(q)*(1+(q>.1?.05*Math.sin(b*2+k)+.016*Math.sin(b*4+q*7+k*3):0)),s=wide*q*own*Math.cos(b)+lean*wide*Math.min(1,y/high),t=wide*q*own*Math.sin(b)*.8
    at.push(x0+rx*s+Math.sin(a)*t,y-26,z0+rz*s-Math.cos(a)*t);turn.push(k)
    if(j){const n=first+j*around+i,m=first+j*around+(i+1)%around;index.push(n,n-around,m,m,n-around,m-around)}
   }})
@@ -48,7 +48,7 @@ export function granite(root:T.Object3D,sc:T.Scene,r:Relief,clock:T.IUniform,low
     float lit_=max(0.,dot(N,sun))*smoothstep(-20.,130.,spot.y);vec3 lit=col*.3183*(key*lit_+fill*vec3(.86,1.,1.22)*(.60+.40*N.y));
     // The air is damp: each row stands paler than the one before it, and fog fills the ground between them.
     float foot=smoothstep(-10.,190.,spot.y+90.*(noise(vec2(x*.0042+own_,clock*.012))-.5)+34.*(noise(vec2(x*.017,spot.y*.02+clock*.03))-.5));
-    vec3 through=exp(-d*(vec3(1.55,2.15,3.5)*1.10e-4+thick*1.1))*mix(.08,1.,foot);
+    vec3 through=exp(-d*(vec3(1.55,2.15,3.5)*1.10e-4+thick*2.))*mix(.08,1.,foot);
     vec3 veil=(air(normalize(h+.10*s_),.05)+air(normalize(h-.10*s_),.05)+air(normalize(h+.24*s_),.09)+air(normalize(h-.24*s_),.09))*.225;veil=mix(vec3(dot(veil,vec3(.3,.6,.1))),veil,.75);
     veil*=mix(.80,1.,1.-foot)*(1.+.35*pow(max(0.,dot(way/d,sun)),6.));
     gl_FragColor=vec4(lit*through+veil*(1.-through),1.);

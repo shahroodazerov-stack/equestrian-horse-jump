@@ -16,6 +16,11 @@ if len(sys.argv)>3:
     later=json.load(open('content/skies.json'));plates={int(i):later[i]['name'] for i in sys.argv[3:]}
 info={}
 for i,name in plates.items():
+    if i==42: # 29 again. Round its low sun the sensor saw pure yellow, film goes over peach into white: give it back the blue it lost
+        x=(cv2.imread(f'{out}/29.webp')[:,:,::-1]/255.)**2.2;c=x/(1-np.minimum(x,.9975));g=c[:,:,1]
+        peach=(c@np.array([.2126,.7152,.0722]))[...,None]/.814*np.array([1,.78,.60]);k=np.clip((1.02*g-c[:,:,2])/np.maximum(g,1e-6)/.30-.25,0,1)
+        c+=(peach-c)*cv2.GaussianBlur(k,(0,0),9)[...,None];rng=np.random.default_rng(i);x=(c/(c+1))**(1/2.2)*255+rng.random((H,W,1))-.5
+        cv2.imwrite(f'{out}/42.webp',np.clip(np.round(x),0,255).astype(np.uint8)[:,:,::-1],[cv2.IMWRITE_WEBP_QUALITY,90]);continue
     a=cv2.imread(f'{src}/{name.lstrip("-")}_puresky.hdr',cv2.IMREAD_UNCHANGED)[:,::-1 if name[0]=='-' else 1,::-1].astype(np.float64)
     h,w,_=a.shape
     L=a@np.array([.2126,.7152,.0722])
