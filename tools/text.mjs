@@ -32,7 +32,7 @@ function dataOf(source,file){
 // of classes, the championships. Names of one word are names.
 const whole=['content/courses.ts','content/tests.ts','content/horses.ts','content/circuit.ts','content/yard/work.ts','web/competition.ts','web/contest.ts','web/interface/verdict.ts']
 function sentences(source,file){
- const keys=new Map(),read=n=>{if(ts.isImportDeclaration(n))return;if(ts.isStringLiteralLike(n)&&/^\p{Lu}.*\p{L}{2}.* /u.test(n.text)&&!/https?:|, 20\d\d|summary only| $/.test(n.text))keys.set(n.text,file);ts.forEachChild(n,read)}
+ const keys=new Map(),read=n=>{if(ts.isImportDeclaration(n))return;if(ts.isStringLiteralLike(n)&&/^\p{Lu}.*\p{L}{2}.* /u.test(n.text)&&!/https?:|, 20\d\d|summary only|^Invalid | class here$| $/.test(n.text))keys.set(n.text,file);ts.forEachChild(n,read)}
  read(ts.createSourceFile(file,source,ts.ScriptTarget.Latest,true));return keys
 }
 if(import.meta.url===pathToFileURL(process.argv[1]).href){
