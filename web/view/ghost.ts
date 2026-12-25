@@ -1,5 +1,5 @@
-// A second pair in the ring beside yours. In the country it is your own best ride, drawn
-// pale. At home it is somebody who came to ride against you: a horse and a rider like any
+// A second pair in the ring beside yours. In the country and against the clock it is your
+// own best ride, drawn pale. At home it is somebody who came to ride against you: a horse and a rider like any
 // other, in their own coat and jacket, where they were at this second of their round.
 import * as T from 'three'
 import type {Course} from '../../content/courses'
@@ -18,7 +18,7 @@ export function ghost(){
  // it at overlap so the player and the flags stay legible during a jump.
  function show(sc:T.Scene,model:T.Object3D,course:Course,s?:Float32Array,player?:Float32Array,turn?:number,eye?:T.Vector3){
   const dt=!player||player[0]<then?0:Math.min(1,(player[0]-then)/120);then=player?.[0]??0
-  if(!s||!player||course.mode!==2&&!who){
+  if(!s||!player){
    if(comparison)comparison.root.visible=false
    seen=0;return
   }
