@@ -15,10 +15,10 @@ import type {Mood} from './reactions'
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 // How high the trunk stands in the stride just now, -1 to 1.
 export const highOf=(s:Float32Array)=>Math.tanh((s[16]-s[17])/.070)
-export function quartersOf(m:Mood,s:Float32Array,free:number,version:number){
+export function quartersOf(m:Mood,s:Float32Array,free:number,version:number,throws=1){
  if(version<22||s[19]>=0)return
  const on=free*begun(s,version)*smooth((s[4]-4.3)/.8)*(1-smooth(clip(s[36]-.35)/.5));if(!on||version<23&&s[6]<3)return
- m.sink-=.018*on*highOf(s)
+ m.sink-=.018*(version<26?1:throws)*on*highOf(s)
  m.roll-=(version<25?.026:.008)*on*Math.tanh(9*(s[57]-s[49]))
 }
 // Half a dozen things let the croup down at the canter, each of them right by itself: the wave of the
