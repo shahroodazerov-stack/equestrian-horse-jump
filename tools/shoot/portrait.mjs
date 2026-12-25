@@ -4,7 +4,7 @@
 // profile, near, nearother, eye, eyes, mouth, nape, chest, side (chest from the quarter). Fields: gaze, raise, close and anything of
 // the rider's kit, as in skin=5 or hair=blonde, like=1 to 5 for a face from web/faces/kin.ts, and the movements of face-shapes.ts: jaw=.3.
 // Views hand handtop handin handfront show the right hand: grip=0 to 1, flat=0 to 1. coat back backside show the coat at 2 m, rear and rearside the helmet and the knot from behind, tails and tailside the skirts.
-// browDown, cheek, smile and nose stand for both sides. heat=1 is a face after a long ride. nod=.5 leans the whole person forward, view bow looks at that from above and beside. mode=1 is the tailcoat, mode=2 cross-country, low=1 Performance. EACH=dir keeps single pictures.
+// browDown, cheek, smile and nose stand for both sides. heat=1 is a face after a long ride. nod=.5 leans the whole person forward, view bow looks at that from above and beside. View temple shows the hair round the ear from where its single hairs are drawn: nape stands too near for them. mode=1 is the tailcoat, mode=2 cross-country, low=1 Performance. EACH=dir keeps single pictures.
 import {chromium} from 'playwright'
 import {mkdirSync,writeFileSync} from 'node:fs'
 const shapes=['heat','tears','browDownL','browDownR','browIn','browOut','cheekL','cheekR','wide','smileL','smileR','jaw','press','down','noseL','noseR','blow','grin']
