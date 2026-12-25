@@ -42,7 +42,7 @@ const say=process.env.SAY?console.log:()=>{}
  const crest=(a:T.Vector3,b:T.Vector3)=>a.clone().add(b).multiplyScalar(.5)
  for(let t=1;t<ride.length;t++){
   const m=pose(t,1),see=film(t,false),fingers=[...open_()],now=actor.limbs.map((l,i)=>({at:see(l.hand.position),q:l.hand.quaternion.clone(),bent:l.wrist.clone().sub(l.sleeve.position),el:see(l.sleeve.position),...stands(l.hand.quaternion,i?1:-1),place:l.hand.position.clone()}))
-  // The lens stays in the middle while rider and horse lean into a tight turn: there the neck itself stands at the edge.
+  // The lens goes over with him when rider and horse lean into a tight turn: the neck never stands at the edge.
   const neck=Math.abs(see(crest(actor.limbs[0].hand.position,actor.limbs[1].hand.position))[0])
   now.forEach((n,i)=>{
    // On the neck after the last fence a hand lies flat, and not as at the rein.
@@ -64,7 +64,7 @@ const say=process.env.SAY?console.log:()=>{}
  assert(canters>3000,'too little canter to judge')
  for(const [a,b] of roll)assert(a>=20&&b<=35&&b-a>2,`fists tipped ${a.toFixed(1)} to ${b.toFixed(1)} degrees`)
  assert(alike>1,`the two hands are alike: ${alike.toFixed(2)}`)
- assert(far.side<.95&&far.low<.9&&far.high>.2&&far.edge<1.1&&edge<.06*ride.length,'a hand leaves the picture '+JSON.stringify(far))
+ assert(far.side<.95&&far.low<.9&&far.high>.2&&edge===0,'a hand leaves the picture '+JSON.stringify(far))
  assert(far.elbow>.7,'an elbow stands in the picture '+far.elbow)
  assert(far.wrist<60,'a wrist breaks '+far.wrist)
  assert(far.step<.09&&far.jerk<.09&&far.turn<5&&far.finger<.6,'a hand leaps '+JSON.stringify(far))

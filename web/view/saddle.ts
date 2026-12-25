@@ -38,6 +38,9 @@ export const seat={
  // rises by `stands` metres, slowly, because the neck comes up at the take-off and would hide everything.
  calm:{up:2.43,soft:22,stands:.12,slow:5}
 }
+// How far the lens goes over with his face when he and the horse lean into a turn, metres. With five centimetres of the
+// sixty it stayed behind at the outside, and neck and hands stood at the edge of the picture.
+export const aside=(z:number)=>.50*Math.tanh(z/.62)
 // Metres and radians at the setting as it comes, for a canter of six metres a second.
 export const ride={
  hang:.0065,       // he stays up through the moment in the air and comes down quicker than he went up
@@ -49,6 +52,7 @@ export const ride={
  pull:.05,arms:.4,     // he pulls: the arms draw the lens forward, so much of it all the time and the rest in the stride
  bank:.27,             // how much of the lean of the horse the horizon takes. A third is the most
  heave:.016,           // seconds more that the eyes come up late at the take-off: together a hand's breadth
+ over:22,             // sideways he is softer: when the horse runs out or stops, the eyes come after
  spine:60,             // his spine gives: a third of a tenth of a second passes from the saddle to the eyes. Higher is stiffer
  knees:.105,bow:.012,  // the landing: down through the knees, and the head with it
  stop:.17,dive:.10,    // the horse brakes and his rider doesn't: forward over the neck, and the eyes go down with it, then he sits back
@@ -60,7 +64,7 @@ export type Said={s:Float32Array,turn:number,gaze:number,near:number,down:number
 export type Eyes={forward:number,side:number,up:number,down:number,look:number,near:number,roll:number,wide:number}
 export function saddle(){
  let last=-1
- const high_=new Spring(),far_=new Spring(),near_=new Spring(),round_=new Spring(),beat=strides(),rise=lateRise(),brakes=runsOn(),soft=smoothly(['ground','pace','lean','weight','heavy','pull','flow'] as const)
+ const high_=new Spring(),far_=new Spring(),near_=new Spring(),round_=new Spring(),side_=new Spring(),beat=strides(),rise=lateRise(),brakes=runsOn(),soft=smoothly(['ground','pace','lean','weight','heavy','pull','flow'] as const)
  return (eye:Vector3,o:Said):Eyes=>{
   const {s,turn,gaze,comfort,cut}=o,h=s[17]
   const t=s[0]/120,step=t-last,dt=cut||last<0||step<0||step>.6?0:step;last=t
@@ -86,7 +90,7 @@ export function saddle(){
   const down=seat.down+near_.track(seat.land*(.4+.6*much)*meet-seat.lift*o.near-seat.steady*much*s[18]*(.35+.65*g.ground),dt,seat.lids)
    +much*ride.heavy*g.heavy+hard*(ride.nod*b.fore-ride.push*b.sit)+ride.bow*land+ride.dive*thrown+ride.jar*hit
   return {forward,up,down,near:seat.near,
-   side:.05*Math.tanh(eye.z/.2)*own+hard*ride.sway*b.sway,
+   side:side_.track(aside(eye.z)*own,dt,ride.over)+hard*ride.sway*b.sway,
    // Look a few degrees into the curve, not all the way to a fence behind the horse on a rollback.
    look:seat.into*Math.tanh(.65*turn+1.09*gaze)+seat.round*round_.track(Math.sign(s[32])*smooth((Math.abs(s[32])-follow.tight[0])/(follow.tight[1]-follow.tight[0])),dt,follow.ahead),
    roll:-much*ride.bank*g.lean+hard*ride.roll*b.sway*(1+.4*g.flow)+.5*ride.jar*hit*knock.side(o.knocks,s[0]),
