@@ -15,7 +15,7 @@ export const since=26
 const square:readonly (readonly [number,number])[]=[[-.76,-.17],[.69,-.17],[-.80,.17],[.72,.17]]
 export const steps={waits:1.5,every:.60,takes:.48,gives:.24}
 type Stand={from:number,to:number,feet:number[],way:[number,number][],starts:number[],lifts:number[]}
-type Known={stands:Stand[],tick:number,feet:number[]}
+type Known={stands:Stand[],tick:number,feet:number[],went:number}
 const rides=new WeakMap<object,Known>()
 // Metres ahead and aside for each foot, how high it is just now (0 to 1), and how far he is at it: seconds since he began and until he is done.
 export type Feet={ahead:number[],aside:number[],up:number[],age:number,all:number}
@@ -26,13 +26,16 @@ function plan(feet:number[]){
  for(const k of order)if(far[k])starts[k]=steps.waits+steps.every*n++;else way[k]=[0,0]
  return {way,starts}
 }
+// How many seconds all four feet have stood still. Backing up he has no pace either, and whoever cannot stand still trod from one foot to the other on top of it.
+export const resting=(ride:object,s:Float32Array)=>{const known=rides.get(ride);return known?(s[0]-known.went)/120:9}
 // Called for every picture before the pose. ride is anything that stays the same for one ride.
 export function squared(ride:object,s:Float32Array,version:number):Feet|undefined{
  if(version<since)return
- let known=rides.get(ride);if(!known)rides.set(ride,known={stands:[],tick:-99,feet:[]})
+ let known=rides.get(ride);if(!known)rides.set(ride,known={stands:[],tick:-99,feet:[],went:-9999})
  const tick=s[0],feet=[0,1,2,3].flatMap(k=>[s[48+4*k],s[50+4*k]]),up=[0,1,2,3].map(k=>s[49+4*k]>.006),stands=known.stands
  // Backing up he is in no gait either, but then his feet move.
  const goes=tick-known.tick,on=goes>=0&&goes<=30,moved=on&&feet.some((x,i)=>Math.abs(x-known!.feet[i])>.002*Math.max(1,goes)),still=s[19]<0&&s[6]<1&&s[4]<.05&&!up.includes(true)&&!moved
+ if(!still)known.went=tick;else if(tick<known.went)known.went=-9999
  known.tick=tick;known.feet=feet
  let one:Stand|undefined;for(const q of stands)if(tick>=q.from&&tick<q.to+240)one=q
  if(still){

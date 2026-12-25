@@ -26,7 +26,7 @@ import {digs,gathers,lands} from './weight'
 import {uneven} from './odd'
 import {bit,restless} from './restless'
 import {earsAfter,earsOver,since as earsSince} from './ears-fence'
-import {settles,squared} from './feet-square'
+import {resting,settles,squared} from './feet-square'
 import {onTheRein,opens,ringForm} from './ring-form'
 import {sight,sightsOf} from './sights'
 import {quartersOf} from './stride-behind'
@@ -156,7 +156,7 @@ export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120,turn=s[32
  // Whoever was fidgeting when he is sent on ends that within his first step: his head fell by 10 cm in the tick in which he set off.
  if(way.rose&&s[0]<way.rose.tick)way.rose=undefined
  // And while he steps his feet together he has no other in the air (feet-square.ts).
- const fidgets=Math.min(way.square?Math.max(0,way.square.age-way.square.all):9,Math.max(stood,way.rose&&s[4]>.05?Math.min(1.4,way.rose.had)-(s[0]-way.rose.tick)/40:0))
+ const fidgets=Math.min(way.square?Math.max(0,way.square.age-way.square.all):9,version<26||c.mode===1?9:resting(events,s),Math.max(stood,way.rose&&s[4]>.05?Math.min(1.4,way.rose.had)-(s[0]-way.rose.tick)/40:0))
  // The last step before a halt runs out of him, and the next fence is the one that he goes to (gait-change.ts).
  const due=s[24]
  const refusal=lastOf(events,H.Refusal,s[0]);s=slowed(s,version,version>=26&&refusal?{since:(s[0]-refusal.tick)/120,was:refusal.approach?.[0]??0}:undefined)
