@@ -307,7 +307,7 @@ def coopered(m):
  for a,b in((.005,.075),(.135,.185),(.29,.335),(.665,.71),(.815,.865),(.925,.995)):
   g=lambda v:float(np.interp(v,t,R))+.007;o.add(skin([[(g(v)*math.cos(w),g(v)*math.sin(w),z0+h*v) for w in n] for v in(a,b)],[[(.2,.2)]*15]*2,'flat',tint=(.105,.100,.095)))
  return o
-def basket(far,tris=2000):
+def basket(far,tris=3600):
  m=scan('wicker_basket_01',tris,'basket')
  if not far:return m
  x,y,z=m.P[:,0].max(),m.P[:,1].max(),m.P[:,2].max();ring=lambda f,h:[(sx*x*f,sy*y*f,h) for sx,sy in((-1,-1),(0,-1),(1,-1),(1,0),(1,1),(0,1),(-1,1),(-1,0),(-1,-1))]
@@ -315,13 +315,13 @@ def basket(far,tris=2000):
  return M().add(skin(rows,[[(i/8*2%1.001,w) for i in range(9)] for w in v],'weave',tint=b[0]),skin([ring(.01,.022),ring(.78,.022)],[[(.2,.1)]*9,[(.4,.1)]*9],'weave',tint=b[0]*.6))
 def basketed(name,seed,n,far):
  k,r=fruits(name,far);b=basket(far).at(scale=(1.25,1.25,1.75));q=b.P;x,y,z=q[:,0].max(),q[:,1].max(),q[:,2].max();return join(b,pile(k,n,r,(x-.045,y-.045),z+.005,seed,z=.115,mix=tone[name]),bed(2*x-.10,2*y-.10,.12,far),M() if far else leaves(10,(x-.03,y-.03),z,seed))
-def bottle(far,which='bordeaux',cell='label1',glass=(.022,.040,.018)):
+def bottle(far,which='bordeaux',cell='label1',glass=(.022,.040,.018),t=760):
  def pick(m):
   if 'glass' in m:return ('flat',dict(cell='flat',tint=glass))
   if 'seal' in m:return ('cork',dict(cell='cork'))
   if 'wine_red' in m or 'wine_clear' in m or 'wine_light' in m:return None
   return cell
- m=scan('wine_bottles_01',90 if far else 760,pick,which);l,x,y,s=cells['flat'];w=(m.L==l)&(m.U[:,0]*S>=x)&(m.U[:,0]*S<x+s)&(m.U[:,1]*S>=y)&(m.U[:,1]*S<y+s);m.U[w]=[(x+32)/S,(y+100)/S];return m
+ m=scan('wine_bottles_01',90 if far else t,pick,which);l,x,y,s=cells['flat'];w=(m.L==l)&(m.U[:,0]*S>=x)&(m.U[:,0]*S<x+s)&(m.U[:,1]*S>=y)&(m.U[:,1]*S<y+s);m.U[w]=[(x+32)/S,(y+100)/S];return m
 def tablecloth(far,L=2.30,W=1.85,edge=.625):
  # Linen over a table: flat on the boards with the folds it was ironed in, over the edge in one round, then hanging in
  # shallow waves that grow towards the hem. It has been pulled a little to one side.
@@ -392,14 +392,14 @@ def woven(w,d,far):
  return o
 def hamper(far):
  # A hamper with its lid thrown back: linen inside, two necks, rolls.
- b=basket(far,2300);h=1.72;o=b.at(scale=(1.55,1.45,h));q=o.P;x,y,z=q[:,0].max(),q[:,1].max(),q[:,2].max();lid=woven(2*x+.02,2*y+.02,far).at(y=y+.01).at(tip=1.86).at(y=y+.015,z=z+.005);o.add(lid)
+ b=basket(far,3300);h=1.72;o=b.at(scale=(1.55,1.45,h));q=o.P;x,y,z=q[:,0].max(),q[:,1].max(),q[:,2].max();lid=woven(2*x+.02,2*y+.02,far).at(y=y+.01).at(tip=1.86).at(y=y+.015,z=z+.005);o.add(lid)
  for e in(-1,1):o.add(bar([(e*x*.6,y-.03,z+.012),(e*x*.6,y+.02,z+.02),(e*x*.6,y-.03,z+.11)],.028,.005,(0,1,0),cell='flat',tint=(.16,.07,.03),c=.001))
  n=5 if far else 16;R=np.random.default_rng(3);gx=np.linspace(-1,1,n);G=[]
  for a in gx:
   r=[]
   for c in gx:e=max(abs(a),abs(c));r.append([c*(x-.02)*(1+.10*max(0,e-.86)/.14),a*(y-.02)*(1+.10*max(0,e-.86)/.14),z-.055+.075*max(0,(e-.55)/.45)**1.5-.09*max(0,(e-.93)/.07)+.018*math.sin(c*9+a*4)*(1-e*.6)+.012*math.sin(a*13-c*5)])
   G.append(r)
- o.add(skin(G,[[(.2+.12*c,.3+.16*a) for c in gx] for a in gx],'gingham',cloth=1));w=bottle(far).at(tip=1.25,turn=.6);o.add(w.at(-.17,-.02,z-.03));o.add(bottle(far,'alsace','label2',(.10,.12,.03)).at(tip=1.32,turn=.35).at(-.05,-.05,z-.03));c=scan('croissant',40 if far else 300,'croissant')
+ o.add(skin(G,[[(.2+.12*c,.3+.16*a) for c in gx] for a in gx],'gingham',cloth=1));w=bottle(far,t=1300).at(tip=1.25,turn=.6);o.add(w.at(-.17,-.02,z-.03));o.add(bottle(far,'alsace','label2',(.10,.12,.03),1300).at(tip=1.32,turn=.35).at(-.05,-.05,z-.03));c=scan('croissant',40 if far else 300,'croissant')
  for i,(u,v,a) in enumerate(((.14,-.07,.4),(.17,.05,1.3),(.07,.07,2.6))):o.add(c.at(u,v,z-.04,a,.95))
  k,r=fruits('apples',far,60 if far else 180);[o.add(k[0].at(u,v,z-.015,a,tip=.4)) for u,v,a in((.02,.10,1),(.09,-.02,2),(-.12,.11,3))];return o
 def shut(far):
