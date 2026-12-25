@@ -146,6 +146,8 @@ export function venue(sc:T.Scene,asked:Course,performanceMode=false,cinematic=fa
  }
  function selectSockets(camera:T.PerspectiveCamera,height:number){
   const focal=.5*height*camera.projectionMatrix.elements[5]
+  // In the country the sky and the far hills stand round the lens, not round the horse: seen from far off, their ring would cut through the park.
+  if(c.land)sky.position.set(camera.position.x,0,camera.position.z)
   for(const o of obs)o.range?.(camera.position.distanceTo(o.local.position),focal)
  }
  const added=parts({scene:sc,course:c,low:performanceMode,rich:cinematic,sun:main})

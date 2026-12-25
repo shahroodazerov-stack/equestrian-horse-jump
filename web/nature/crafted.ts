@@ -38,7 +38,9 @@ export function crafted(warm:number){
       float oiled=smoothstep(.66,.78,1.-tint.b/max(tint.r,.001)),silver=(smoothstep(-.25,.85,N.y)*.42+.22*grain3(p*1.7+5.))*(1.-.72*oiled);float grey_=dot(wood,vec3(.3,.5,.2));wood=mix(wood,vec3(1.06,1.,.90)*grey_*1.12,silver);diffuseColor.rgb=wood*(.80+.34*ridge*near_);gloss_=.86;}
      else{
       // Brush strokes that lie across the form, thin on every ridge, gone where hands and weather have been.
-      float stroke=grain3(p*vec3(5.,26.,5.)),off=grain3(p*2.6+1.)*.55+grain3(p*9.7)*.30+.24*ridge+.20*smoothstep(.9,.0,p.y),bare=smoothstep(.735,.775,off),lip=smoothstep(.70,.735,off)-bare;
+      // White is painted afresh every spring: few flakes, no open crack.
+      float cared=smoothstep(.80,.86,tint.b/max(tint.r,.001));crack*=1.-cared;
+      float stroke=grain3(p*vec3(5.,26.,5.)),off=grain3(p*2.6+1.)*.55+grain3(p*9.7)*.30+.24*ridge+.20*smoothstep(.9,.0,p.y)-.085*cared,bare=smoothstep(.735,.775,off),lip=smoothstep(.70,.735,off)-bare;
       vec3 coat=tint*(.80+.30*stroke)*(.86+.28*grain3(p*1.3+7.));coat=mix(coat,vec3(dot(coat,vec3(.3,.5,.2)))*1.25,.16*smoothstep(0.,.9,N.y));diffuseColor.rgb=mix(coat*(1.-.30*lip),wood*.86,bare);gloss_=mix(.60,.88,bare);}
      diffuseColor.rgb*=1.-.80*crack;crev_=(1.-.75*crack)*(.74+.26*mix(1.,ridge,near_));
      // Rain runs down in dark threads; the foot stays wet, and moss has come up from the ground and sits on every ledge.

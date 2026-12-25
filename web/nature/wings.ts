@@ -10,6 +10,7 @@ import {owl} from './carvings'
 import {gourd} from './gourd'
 import {deer} from './stag'
 import {squirrel} from './squirrel'
+import {swan} from './swan'
 import {sheafload} from './sheaves'
 import {H,form} from './crafted'
 import {limb,tone} from './place-kit'
@@ -393,13 +394,9 @@ export const hut=(paint:C=[.36,.44,.33],tin:C=[.19,.20,.19]):Wing=>s=>{
  s.put(3.25,.55,.25,k=>{for(let j=0;j<4;j++){k.box(0,.12+j*.28,0,1.0,.02,.05,L.wicker,grey)}for(const x of [-.5,-.25,0,.25,.5])k.box(x,.55,0,.05,1.25,.05,L.boards,grey);k.face([-.5,.05,.01],[.5,.05,.01],[.5,1.08,.01],[-.5,1.08,.01],L.wicker,grey)},{tip:-.12});for(let i=0;i<3;i++)s.bed(.7+i*.9,1.55,.75)
 }
 // Swans of painted wood, their necks as high as the horse's ears.
-export const swans=(t:C=[.74,.73,.69]):Wing=>s=>{
- s.put(1.78,0,.10,k=>{
-  const n=n_(s,16,10);sweep(k,[[1.52,1.32],[1.20,1.08],[.55,.86],[-.15,.84],[-.62,1.02],[-.86,1.36],[-.76,1.78],[-.50,2.14],[-.42,2.52],[-.62,2.84],[-.94,2.86],[-1.12,2.70]],[[.03,.03],[.24,.26],[.46,.50],[.50,.52],[.40,.36],[.25,.20],[.165,.145],[.135,.12],[.125,.112],[.135,.115],[.125,.10],[.055,.05]],n,H.paint,t,n_(s,3,2))
-  for(const f of [-1,1]){for(let j=0;j<4;j++)round_(k,.42+.24*j,1.22+.17*j,f*(.42-.045*j),.62-.07*j,.32-.03*j,.13,H.paint,[t[0]*(1-.05*j),t[1]*(1-.05*j),t[2]*(1-.04*j)],10,7);round_(k,-.88,2.86,f*.085,.03,.03,.02,H.glass,[.01,.01,.01],7,5)}
-  k.tri([-1.10,2.77,-.05],[-1.10,2.77,.05],[-1.42,2.54,0],L.plain,[.70,.22,.02]);k.tri([-1.10,2.77,.05],[-1.12,2.62,0],[-1.42,2.54,0],L.plain,[.62,.17,.02]);k.tri([-1.12,2.62,0],[-1.10,2.77,-.05],[-1.42,2.54,0],L.plain,[.62,.17,.02]);round_(k,-1.06,2.78,0,.07,.09,.075,L.plain,[.012,.012,.012],8,6)
-  k.box(.3,.36,0,2.0,.12,1.1,L.boards,grey);for(const a of [-.45,1.05])for(const b of [-.4,.4])k.box(a,-.05,b,.16,1.0,.16,L.boards,grey)
- })
+export const swans=(t:C=[.80,.775,.70]):Wing=>s=>{
+ const one=(k:Kit,d:number,seed:number)=>swan(k,k.far||s.low?min(d,k.far&&s.low?0:1):d,{white:t,seed})
+ s.put(1.86,0,.10,k=>one(k,2,0));s.put(4.55,-1.5,.62,k=>one(k,1,3),{size:.72})
  s.put(3.35,.1,0,k=>{for(let i=0;i<14;i++){const a=i*2.4,x=.42*cos(a)*Math.sqrt(i/14),z=.42*sin(a)*Math.sqrt(i/14),h=1.3+.7*s.q();k.beam([x,-.2,z],[x*1.5,h,z*1.4],.022,L.plain,[.12,.15,.04]);if(i%2)turned(k,x*1.5,z*1.4,[[.035,h-.28],[.045,h-.2],[.045,h-.05],[.02,h]],6,L.plain,[.16,.075,.03])}})
 }
 // Anchors of the old herring fleet, set upright: black iron, an oak stock, a ring as wide as a wheel.
