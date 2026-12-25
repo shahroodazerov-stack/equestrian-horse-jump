@@ -29,7 +29,7 @@ import {levelled,liftOf} from './horse/stride-behind'
 import {spot} from './horse/schooled'
 import {begun,contactOf,gaitsOf,ownWave,trunkWave} from './horse/gait-trunk'
 import {underBody,underHoof} from './horse/field-form'
-import {changeOf,notYet,parts,readiness,rearing,resigned,slowed,steady,stillThere,summed} from './horse/gait-change'
+import {changeOf,notYet,parts,readiness,rearing,regained,resigned,slowed,steady,stillThere,summed} from './horse/gait-change'
 import {curl,folding,overshoot,receiving,rollOver,swingLift,twiceHill} from './horse/gait-limb'
 import {lyingIn,pastern,short} from './horse/fetlock'
 import {ownHips,pushing,rearWave,ribWave,type Ribs} from './horse/gait-rear'
@@ -175,7 +175,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // stride is held, so the wave fades there and comes back over the landing.
   // Up a bank he is off again a fifth of a second after he has landed. What had come back of his canter by then goes into the air
   // with him, and what the landing had still bent runs out there. It all came and went in one tick, and the croup fell by 12 cm.
-  const stood=air?way.stood??Infinity:Infinity,rested=related&&!xc?mix(Math.min(stood,.58),.58,ramp(prepared,.30,.99)):stood,back=(span:number)=>ease(clip(rested/span))
+  // It goes on coming back there for a moment, while the flight already takes it away: to stop short in that tick was a jerk of 2 cm.
+  const stood=air?way.stood??Infinity:Infinity,rested=related&&!xc?mix(Math.min(stood,.58),.58,ramp(prepared,.30,.99)):stood,back=(span:number)=>ease(clip((rested+(revision<26?0:fly*s[43]))/span))
   const stay=air?(1-ease(clip(arc/.155)))*back(.32):ease(clip(landing/.32)),astride=air?ease(clip(1-arc/.232))*back(.42):ease(clip(resume/.42))
   const {asked,stop:refusing,ran,left,held}=way as Going,stride=gaitsOf(s,revision,asked,refusing,ran),steps=parts(s,revision,phase,stride),wave=summed(steps,q=>trunkWave(q.phase+mood.late,q.gaits,active*stay,astride,revision))
   // What only the canter has goes by the gait and not by the speed. Up to 22 the two are the same.
@@ -374,12 +375,13 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // whenever it changes its mind, by a third of one in a tick, so the metres say how far it is.
   // Who has run past one fence and goes round sees the next one as he sees any other, although the no is not a second old.
   const jumps=revision<strides?way.manner:bold(way.manner)
-  const shove=pushFor(revision,s[43],s[Dev.Push]),done=!!refusing&&(revision<26||refusing<1||!!resigned(s,revision)),there=air||!field||done?{s,left:1}:stillThere(s,revision),unseen=air||!field||refusing&&revision<26?undefined:notYet(s,revision)
+  const shove=pushFor(revision,s[43],s[Dev.Push]),done=!!refusing&&(revision<26||refusing<1||!!resigned(s,revision)),there=air||!field||done?{s,left:1}:stillThere(s,revision),unseen=air||!field||refusing&&revision<26?[]:notYet(s,revision)
   const readied=ebbing===s[36]?Math.min(s[36],prepared):ebbing
   const goes=({s:q,left}:typeof there)=>{const near=field&&approach(field,q);return approachShape(near?.last?revision<22?near.strides:near.left/Math.max(2.4,.58*speed):Infinity,q===s&&revision>=26?readied:q===s||ebbing===s[36]?Math.min(q[36],prepared):readied,left*ease(clip(landing/.26))*begun(s,revision))}
   const known=refusing&&refusing<1&&revision>=26&&!air&&field?stillThere(s,revision):undefined,kept=known&&known.s!==s?known:undefined
   const form=air?jumpShape(fly*s[43],(1-fly)*s[43],shove,prepared,way.form,jumps,revision<strides?1:ease(clip(stood/.26))):kept?approachShape(Infinity,0):goes(there)
-  if(unseen){const had=goes({s:unseen.s,left:1});for(const k in form)form[k as keyof typeof form]+=unseen.left*(had[k as keyof typeof form]-form[k as keyof typeof form])}
+  if(unseen.length){let had=goes({s:unseen[0].s,left:1});unseen.forEach(({left},i)=>{const next=i<unseen.length-1?goes({s:unseen[i+1].s,left:1}):form;for(const k in form)next[k as keyof typeof form]+=left*(had[k as keyof typeof form]-next[k as keyof typeof form]);had=next})}
+  const again=done?undefined:regained(s,revision);if(again){const had=goes(again);for(const k in form)form[k as keyof typeof form]+=had[k as keyof typeof form]}
   // Who leaves the ground too early still has his neck down for the last stride.
   if(air&&revision>=22&&way.form.long){const had=approachShape((way.early||.95*way.form.long)/Math.max(2.4,.58*speed),0),fades=1-ease(clip(fly*s[43]/.14));for(const k in form)form[k as keyof typeof form]+=fades*had[k as keyof typeof form]}
   // What he had begun for a fence that he then refuses lets go little by little.
@@ -446,7 +448,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // The hind beat is phase zero. The nod of the stride itself comes from
   // the wave above. Here are the bearing of the neck at the canter and the
   // part of the trunk's rocking that the rider does not follow.
-  const cantering=clip((speed-3.7)/1.45)
+  // A no takes a quarter of a metre a second away in one tick, and his nose turned round on it.
+  const cantering=clip(((revision<26?speed:steady(s,4))-3.7)/1.45)
   // Reach lower at speed and open the jaw as the rider rises over the irons.
   const looks=speed+(way.runs??0),gallop=ease(clip((looks-6.55)/2.72))
   const cycle=ease(cantering)*(dress?0:1)
@@ -514,8 +517,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   form.sink-=aft.lift
   const pelvis=quarters(s,loadBlend,push,rounding,bend,stride.canter,aft,form,revision)
   // However much comes together, a canter is no levade (stride-behind.ts).
-  const springs=air&&revision>=strides&&fly*s[43]<.16?{ready:prepared,since:fly*s[43]}:undefined
-  if((!xc||revision>=26)&&(!air||springs)){const up=levelled(V(-.540,1.621,0).applyMatrix4(pelvis.local).applyMatrix4(base).y+.540*Math.sin(grade)-lift,s,landing,revision,springs);pelvis.local.elements[13]+=up;pelvis.dock.y+=up}
+  if(!air&&(!xc||revision>=26)||air&&revision>=26&&fly*s[43]<.15){const up=levelled(V(-.540,1.621,0).applyMatrix4(pelvis.local).applyMatrix4(base).y+.540*Math.sin(grade)-lift,s,air?stood:landing,revision,air?fly*s[43]:-1);pelvis.local.elements[13]+=up;pelvis.dock.y+=up}
   const hind=base.clone().multiply(pelvis.local)
   const inverseSpine=spine.clone().invert()
   move(body,spine);move(head,headM)
@@ -665,7 +667,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const touch=air?(fly-1)*s[43]:landing+lacks
   setMane(t,speed,sway*(1+mood.mane),touch,{steps,ground:active*stay,touch,flight:s[43],bounce:mood.mane})
   // He may land on the other lead than he flew on. The tail went over to that side with it, 15 cm in the tick of the touchdown. It swings through instead.
-  const landedOn=(at?:number)=>Math.abs((at??9)-landing)<.006,swung_=revision>=strides&&touch>0&&touch<.34&&(landedOn(way.changed)||landedOn(way.earlier))?mix(-s[8]*since_(way.changed),s[8],ease(touch/.34)):s[8]
+  const landedOn=(at?:number)=>Math.abs((at??9)-landing)<.006,swung_=revision>=strides&&!air&&touch<.34&&(landedOn(way.changed)||landedOn(way.earlier))?mix(-s[8]*since_(way.changed),s[8],ease(touch/.34)):s[8]
   tail.set(t,speed,phase,k,bend,seek,(g===4?.575:.48)*2*pi,touch,swung_,pitch,pelvis.dock,s[43],s[36],gathering,carriedTail(mood,own*manner.tail,revision<22||xc?0:bend,speed*turn/9.81,revision),stride,turn,revision>=strides)
   neck_.eyes=!!root.userData.eyes;neck_.fit();sit.ride({s,t,salute,touchdown,prepared,look,revision,air,fly,arc,phase,speed,k,col,landing,incoming,resume,kind,active,walk,gallop,carriage,loadBlend,bob,pitch,rocking,sway,bend,roll,shoulderRoll,shift,barrel,drift,sink,soften,raise,yieldSeat,releaseSeat,slideBack,roundPush,interval,age,committed,before,impact,cushionXC,nod,mouth,rebound,wave:{neck:wave.neck*(1+own*(swinging-1)),face:wave.face},form:way.form,spine,neckM,headM})
   fork?.set(chest,slides)
