@@ -70,8 +70,9 @@ function sameGates(c:Course,saved:Course){
   })
 }
 const validTack=(t:Tack)=>!!t&&finite(t.bit,-1,1)&&finite(t.leathers,-1,1)&&int(t.spurs,0,2)&&int(t.studs,0,2)
-// What each horse goes in, by his number. What cannot be read is left out, and he has the standard.
-const checkedTack=(x:unknown)=>x&&typeof x==='object'?Object.entries(x as Record<string,Tack>).filter(([k,t])=>/^\d{1,3}$/.test(k)&&validTack(t)).map(([k,{bit,leathers,spurs,studs}])=>[k,{bit,leathers,spurs,studs}] as const):[]
+// What each horse goes in, by his number, and a horse of a career by the career and his number
+// there. What cannot be read is left out, and he has the standard.
+const checkedTack=(x:unknown)=>x&&typeof x==='object'?Object.entries(x as Record<string,Tack>).filter(([k,t])=>/^(\d{1,10}-)?\d{1,3}$/.test(k)&&validTack(t)).map(([k,{bit,leathers,spurs,studs}])=>[k,{bit,leathers,spurs,studs}] as const):[]
 function validateRide(r:Ride){
  const found=r.c.circuit?courseAt(r.c.circuit.site,r.c.id):known.find(q=>q.id===r.c.id)??homeCourse(r.c.id)
  // A ride from before the fences stood to the stride has them where they were.

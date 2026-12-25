@@ -118,6 +118,22 @@ async function sound(p,name){
  })
  assert.deepEqual(bad,[],name)
 }
+// The result has to fit on small phones too, on their side and upright: nothing on top of
+// something else, and nothing cut off at the edge.
+async function apart(p,name){
+ const was=p.viewportSize()
+ for(const [width,height] of [[640,360],[568,320],[667,375],[844,390],[360,640],[390,844]]){
+  await p.setViewportSize({width,height});await p.waitForTimeout(260)
+  assert.deepEqual(await p.evaluate(()=>{
+   const all=[...document.querySelectorAll('.after :is(.where,.top,.five,.why,.tell,.levelled,.note,.bar)')].map(e=>[e.className,e.getBoundingClientRect()]).filter(([,r])=>r.height).sort((a,b)=>a[1].top-b[1].top),bad=[]
+   for(let i=1;i<all.length;i++)if(all[i][1].top<all[i-1][1].bottom-2)bad.push(all[i][0]+' on '+all[i-1][0])
+   const no=document.querySelector('.after .five .no'),box=document.querySelector('.after>.body')
+   if(no&&getComputedStyle(box).overflowX!=='visible'&&no.getBoundingClientRect().left<box.getBoundingClientRect().left)bad.push('places cut off')
+   return bad
+  }),[],name+' at '+width+' by '+height)
+ }
+ await p.setViewportSize(was);await p.waitForTimeout(260)
+}
 async function reach(p,name,again=2){
  // What is folded away counts as well.
  await p.evaluate(()=>document.querySelectorAll('#ui details').forEach(d=>d.open=true))
@@ -186,9 +202,14 @@ async function foaled(p,which='foaled'){
  }
  await hub(p)
 }
+// Before a ride in a new place one sees the place first, and any key goes on to the page. That key does nothing else.
+async function there(p){
+ if(!await p.locator('.before.arriving').count())return
+ await p.keyboard.press('KeyX');assert.equal(await p.locator('.before.arriving').count(),0,'A key goes on from the arrival');assert.ok(await p.locator('.before .primary').count()&&await at(p),'The page stands there, with the cursor on it')
+}
 async function visit(p,path){
  for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}
- for(const a of path){await (a==='else'?hub(p):a==='found'?found(p):saves[a]?foaled(p,a):act(p,a));await p.waitForTimeout(40)}
+ for(const a of path){await (a==='else'?hub(p):a==='found'?found(p):saves[a]?foaled(p,a):act(p,a));await p.waitForTimeout(40);await there(p)}
  await p.waitForTimeout(240)
 }
 try{
@@ -305,11 +326,13 @@ try{
   await stored(p);await p.reload();await p.waitForSelector('.home');await p.evaluate(()=>{window.founded='foaled'});await visit(p,['foaled','stable']);assert.equal(await p.locator('[data-act=yard-night]').count(),0,'The name is saved')
   for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}
   // RIDE is the first word at the box, and one press is enough. No card, no bell, no result.
-  await visit(p,['raised','stable']);await p.waitForSelector('.yard.box');assert.equal(await at(p),'yard-ride','Riding is the first thing at the box')
+  await visit(p,['raised','stable']);await p.waitForSelector('.yard.box');const first=await at(p)
+  // A quiet week has one thing in it, and that comes before riding, which is the next word then.
+  if(first!=='yard-ride'){assert.ok(['yard-clip','yard-loose'].includes(first),'The week or riding is the first thing at the box, not '+first);await p.keyboard.press('ArrowRight');assert.equal(await at(p),'yard-ride','Riding comes right behind it')}
   await p.keyboard.press('Enter');await p.waitForSelector('#hud',{timeout:90000});await canter(p);await p.waitForFunction(()=>Number(document.querySelector('#hud').dataset.pace)>4)
   assert.equal(await p.locator('#card:visible').count(),0,'No card before it');assert.ok(await p.evaluate(()=>document.body.classList.contains('free-ride')))
   await p.keyboard.press('Escape');await p.waitForSelector('[data-act=ride-home]');for(const a of ['retry','retire','leave'])assert.equal(await p.locator(`[data-act="${a}"]`).count(),0,a+' has no place in it')
-  await p.locator('[data-act=ride-home]').focus();await p.keyboard.press('Enter');await p.waitForSelector('.yard.box');assert.equal(await at(p),'yard-ride','Back in front of the same box')
+  await p.locator('[data-act=ride-home]').focus();await p.keyboard.press('Enter');await p.waitForSelector('.yard.box');assert.equal(await at(p),first,'Back in front of the same box')
   // The years of a youngster: the arrows go along its life, the ends are its first day and today.
   await visit(p,['raised','stable','yard-field-page']);assert.equal(await at(p),'field-ride','A first rider goes before every other word')
   await act(p,'yard-years2');const old=()=>p.locator('.agenow').innerText(),tall=()=>p.locator('.tallness b').innerText().then(Number)
@@ -325,6 +348,9 @@ try{
   await p.locator('.mounts button').nth(0).click();await call('Paperboat');await p.keyboard.press('Escape');await p.waitForSelector('.fitting',{state:'detached'});await dress();assert.equal((await row())[0],'Paperboat','Escape keeps the name')
   console.log('Keyboard: menu, settings, rebinding and reset, a week written in the yard, a foal with a name, a ride at home, and the years of a horse')
   await p.context().close()
+  // A championship given up before the first round, by somebody who has not ridden today.
+  const given=await open();await visit(given,['else','comp','disc0','program0','before-more','draw','withdraw','withdrawn'])
+  assert.equal(await heading(given),'Out');assert.match(await given.locator('.five .mine').innerText(),/WD/);assert.deepEqual(errors,[]);await given.context().close()
  }
  if(!only||only==='pad'){
   // The same with a controller, through the first round.
@@ -426,7 +452,7 @@ try{
     // After the first jump it is Paris that waits, with the line kept by the horse and the leg
     // in the rider's hands. The main menu knows it as well, and the helps go back afterwards.
     const helps=()=>p.locator('[data-act=aids]').innerText()
-    assert.equal(await at(p),'first-night');await p.keyboard.press('Enter');await p.waitForSelector('.before');assert.match(await p.locator('.before header').innerText(),/^Paris\s+Grand Prix, 1\.20 m\s/i)
+    assert.equal(await at(p),'first-night');await p.keyboard.press('Enter');await p.waitForSelector('.before');await there(p);assert.match(await p.locator('.before header').innerText(),/^Paris\s+Grand Prix, 1\.20 m\s/i)
     await p.keyboard.press('Escape');for(let i=0;i<3&&!await p.locator('.home').count();i++)await p.keyboard.press('Escape')
     assert.match(await p.locator('[data-act=first-night]').getAttribute('data-fact'),/^Paris/);await act(p,'first-night');await act(p,'before-ride');await p.waitForFunction(()=>document.querySelector('#hud:not(.coming)'))
     await p.keyboard.press('Escape');assert.match(await helps(),/Your own/);assert.match(await p.locator('[data-act=line]').innerText(),/Steer it yourself/);await act(p,'leave');if(await p.locator('[data-act=home]').count())await act(p,'home');for(let i=0;i<3&&!await p.locator('.home').count();i++)await p.keyboard.press('Escape')
@@ -435,14 +461,15 @@ try{
   }
   // After the first course the strength of the others is offered, once, with
   // what was seen, and one press takes it to the first class.
+  await apart(p,'The first result')
   assert.match(await p.locator('.levelled').innerText(),/^\d+\n[^]*Other riders/);const offered=parseInt(await p.locator('.levelled').innerText());assert.equal(await p.locator('.after .primary').getAttribute('data-act'),'level-take')
   await act(p,'level');await sound(p,'Other riders');assert.match(await p.locator('#level-does').innerText(),/21 starters/)
-  await p.keyboard.press('Escape');await act(p,'level-take');assert.match(await p.locator('.before').innerText(),/Classic, 1\.10 m/);assert.equal(await p.locator('.primary').getAttribute('data-act'),'before-ride','The lessons end before a small first class')
+  await p.keyboard.press('Escape');await act(p,'level-take');await there(p);assert.match(await p.locator('.before').innerText(),/Classic, 1\.10 m/);assert.equal(await p.locator('.primary').getAttribute('data-act'),'before-ride','The lessons end before a small first class')
   // What was offered is what is kept.
   assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('athens-04')).level),offered,'The number is kept')
   assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('last-stride-awards')).sort()),['first','lesson'])
   await visit(p,[]);assert.equal(await p.locator('[data-act=lesson]').count(),0,'The lesson leaves the menu once it is done')
-  assert.equal(await p.locator('.home nav button').count(),10,'All that one can do, as a list, and the settings')
+  assert.equal(await p.locator('.home nav button').count(),11,'All that one can do, as a list, two riders among it, and the settings')
   assert.match(await p.locator('[data-act=first-class]').getAttribute('data-fact'),/London, 1\.10 m/)
   console.log('Lesson: nine clear rounds on the marks')
   // Restarting is immediate and costs one key.
@@ -497,7 +524,7 @@ try{
    // At six times the speed a stall of the machine counts as an interruption, and the game holds the ride.
    while(await p.locator('[data-act=continue]').count()){await act(p,'continue');await p.locator('.after').waitFor()}
   }
-  await visit(p,['else','comp','quick0','aids']);await act(p,'preset-guided');await p.keyboard.press('Escape');await p.locator('.before').waitFor()
+  await visit(p,['else','comp','quick0','aids']);await act(p,'preset-guided');await p.keyboard.press('Escape');await p.locator('.before').waitFor();await there(p)
   await p.evaluate(()=>{window.warp=6})
   // The archive keeps eight rides, so it has to be full before the count.
   for(let i=0;i<10;i++)await round()

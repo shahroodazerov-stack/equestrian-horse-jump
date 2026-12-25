@@ -14,7 +14,7 @@ import {everWet,conditionsOf} from '../light/conditions'
 import {announce,btn,legend,ui} from '../ui'
 import {on} from '../app/actions'
 import {onScreen} from '../app/screens'
-import {scenery,tall,titleOf,townOf} from '../app/format'
+import {entryName,scenery,tall,titleOf,townOf} from '../app/format'
 import {input} from '../app/input'
 import {arrive} from '../app/pages/brief'
 import {career} from '../app/pages/career'
@@ -28,12 +28,16 @@ import {recordOf} from './records'
 import {dayRidden} from './today-page'
 import {chooses} from './tack'
 import {task} from './ladder-page'
-import {walksOut} from '../show/entrance'
-import {fly,hold,relay,standsBuilt} from './before-scene'
+import {gateOf,seenAt,takeSoon} from './taken'
+import {ask,walksOut} from '../show/entrance'
+import {arriving,expect} from '../show/arrival/play'
+import {air,dark} from '../show/shot'
+import {alive,fly,hold,relay,standsBuilt} from './before-scene'
+import {beforeLine} from '../career/last/page'
 import './stage.css'
 import './before.css'
 // The second row of choices is open.
-let more=false
+let more=false,seen=0
 const line=(faults:number,time:number,country:boolean)=>`${faults} / ${country?minutes(time):seconds(time)}`
 // Your best round here, out of the save: ten thousand for each fault and the time.
 function mine(c:Course){
@@ -42,20 +46,20 @@ function mine(c:Course){
  const v=Math.min(...all);if(c.mode===1)return (-v).toFixed(2)+'%'
  const f=Math.floor(v/10000);return line(f,v-f*10000,c.mode===2)
 }
-function leads(c:Course):{name:string,time:number}|undefined{
+function leads(c:Course):{name:string,time:number,faults?:number}|undefined{
  if(c.entry){
   const life=app.disk.career,y=life?.state,t=life&&K.ticket(life),l=y?.visit?.live,q=y&&t&&l?K.chase(y,t.cls,l,t.stage):undefined
   return q&&{name:K.nameOf(y!,q.id),time:q.time}
  }
  if(!c.circuit||app.rehearsal||twoRounds(c)&&!app.grandPrix)return
- const rows=rivals(),time=toBeat(rows),first=ranked(rows).find(q=>!q.you);return time===undefined||!first?undefined:{name:first.name,time}
+ const rows=rivals(),best=toBeat(rows),first=ranked(rows).find(q=>!q.you);return !best||!first?undefined:{name:first.name,...best}
 }
 // At most three, each a fact of this course and this day. The record of the arena stands
 // there as long as nobody has a time to beat today.
 function facts():[string,string][]{
  const c=app.course,out:[string,string][]=[]
  if(c.mode===1)out.push([tr`Movements`,String(test(c.id).length)]);else if(c.limit)out.push([tr`Time allowed`,allowed(c).replace(/ s$/,'')])
- const first=leads(c);if(first)out.push([tr`Best today, ${rider(first.name)}`,line(0,first.time,c.mode===2)])
+ const first=leads(c);if(first)out.push([tr`Best today, ${rider(first.name)}`,line(first.faults??0,first.time,c.mode===2)])
  else if(c.circuit&&!c.entry&&!app.rehearsal&&twoRounds(c)&&!app.grandPrix)out.push([tr`Clear so far`,String(rivals().filter(q=>q.off).length)])
  const own=mine(c);if(own)out.push([tr`Your best`,own])
  else if(!first&&c.circuit&&!twoRounds(c)&&!app.grandPrix&&!everWet(conditionsOf(c))){const r=recordOf(c);if(r)out.push([tr`Record, ${rider(r.name)}`,line(0,r.time,false)])}
@@ -82,12 +86,19 @@ const one=([act,name,state]:Choice)=>btn(act,`${name}${state?`<small>${state}</s
 const keys=(k:string,pad:number)=>`<i class="k">${k?`<kbd>${k}</kbd>`:''}</i><i class="p">${button(input.pad,pad)}</i>`
 const rows=()=>{const [first,rest]=choices();return more?rest.map(one).join(''):btn('before-ride',tr`Ride`,'primary')+first.map(one).join('')}
 const foot=()=>`<div class="actions">${rows()}</div><div class="legend prompts tabs" data-main><button data-act="enter" tabindex="-1">${keys(tr`Enter`,0)}${tr`Select`}</button><button data-act="before-less" class="${more?'':'active'}" aria-pressed="${!more}" tabindex="-1" ${more?'':'hidden'}>${keys('E',5)}${tr`Less`}</button><button data-act="before-more" class="${more?'active':''}" aria-pressed="${more}" tabindex="-1" ${more?'hidden':''}>${keys('E',5)}${tr`More`}</button><button class="crumb" data-act="back" tabindex="-1"><i>${legend.back}</i>${tr`Back`}</button></div>`
+// The last show of a horse is said before the ride in one line, web/career/last.
+const lastOne=()=>{const c=app.disk.career,t=app.course.entry&&c?.state?.visit?.live?beforeLine(c):'';return t?`<p>${t.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</p>`:''}
 export function before(){
  const c=app.course,pic=scenery(c),town=townOf(c)
  // An arena that is built already stands there with the page. No still between.
- const there=standsBuilt()&&!low()
- ui.innerHTML=`<div class="cover stage before${there?' alive':''}"><img class="ground" alt="" style="--hx:${horseAt(pic)}" src="./venues/${pic}.webp"><div id="boards" aria-hidden="true"></div><header><div><h1${town.length>11?' class="long"':''} style="--len:${Math.max(...town.split(/[ -]/).map(w=>w.length))}">${town}</h1><p>${under()}</p></div><dl>${facts().map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></header>${c.entry&&app.disk.career?.state?.visit?.live?`<div class="word">${career.word()}</div>`:`<div class="word">${task()}</div>`}<footer class="bar">${foot()}</footer></div>`
+ const there=standsBuilt()&&!low(),horse=entryName(c,app.horse),own=seenAt('before',pic,horse),gate=own??gateOf(pic)
+ ui.innerHTML=`<div class="cover stage before${there?' alive':''}"><img class="ground" alt="" style="--hx:${gate?.5:horseAt(pic)}" src="${gate??`./venues/${pic}.webp`}"><div id="boards" aria-hidden="true"></div><header><div><h1${town.length>11?' class="long"':''} style="--len:${Math.max(...town.split(/[ -]/).map(w=>w.length))}">${town}</h1><p>${under()}</p>${lastOne()}</div><dl>${facts().map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></header>${c.entry&&app.disk.career?.state?.visit?.live?`<div class="word">${career.word()}</div>`:`<div class="word">${task()}</div>`}<footer class="bar">${foot()}</footer></div>`
  announce(town+'. '+under())
+ // The first time here the place has the picture to itself for some seconds.
+ if(!low()){expect(c);ask()}
+ // As soon as the crane stands there, before the line has been drawn, this place has its picture.
+ const mine=++seen,stands=()=>alive()&&!arriving(),look=()=>{if(mine!==seen||!ui.querySelector('.before'))return;if(stands())takeSoon('before',pic,horse,0,stands);else setTimeout(look,60)}
+ if(!own)look()
 }
 const redo=(act?:string)=>{const f=ui.querySelector('.before>.bar');if(!f)return;f.innerHTML=foot();(act?f.querySelector<HTMLElement>(`[data-act="${act}"]`):f.querySelector<HTMLElement>('.actions button'))?.focus({preventScroll:true})}
 // RIDE. The arena may still be on its way; the page waits for it.
@@ -102,9 +113,11 @@ function ride(walkIn:number){
   // The great classes begin in the lane behind the gate, see web/show/entrance.ts, and there
   // the card says who comes in. In all others the page before the ride has said it.
   const lane=walksOut()&&!low(),card=document.getElementById('card');if(card&&!lane)card.hidden=true
+  if(!up.still||lane)dark()
   // A slow machine and whoever wants no movement get a cut.
   if(low()||app.cfg.reduced||matchMedia('(prefers-reduced-motion:reduce)').matches){app.opening=false;up.line?.dispose();return}
-  if(lane)up.line?.dispose();else{fly(up);document.getElementById('hud')?.classList.add('coming')}
+  // The lane has the picture to itself, from the first moment on.
+  if(lane){air('alone');up.line?.dispose()}else{fly(up);document.getElementById('hud')?.classList.add('coming')}
   // The letters leave the picture while the camera sets off.
   if(cover){cover.classList.add('leaving');cover.querySelector('.ground')?.remove();cover.inert=true;cover.querySelectorAll('[data-act]').forEach(b=>b.removeAttribute('data-act'));document.body.append(cover);setTimeout(()=>cover.remove(),240)}
  })

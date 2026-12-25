@@ -1,13 +1,14 @@
 """python3 plaits.py WORK OUT
 Show plaits, their thread, the hairs that escape from them, and the feelers.
 
-The mane is parted into nineteen bunches. Each is drawn tight over the
-crest to its right side, plaited flat for a finger's breadth, turned up on
-itself and sewn, so that a knot longer than it is wide lies against the edge
-of the neck and shows its weave. Rolled up like a snail and woven four times
-as fine it looked like a string of beads. Between two knots lies a taut fan
-of hair, not a stalk. No two are alike. WORK may be empty: the body is read
-from public/horse/body.glb."""
+The mane is parted into seventeen bunches, from a hand before the saddle pad
+to the ears. Each is plaited, rolled up on itself and sewn to a button the size
+of a walnut that sits on the crest, a little to the right, with its thread
+across it. Hung flat against the neck they were lumps, and the last one lay on
+the pad. Between two buttons lies hair drawn taut, and out of the parting stand
+the short hairs that no plait takes in. The buttons stand evenly, as the groom
+measures them with his comb, and still no two are alike. WORK may be empty: the
+body is read from public/horse/body.glb."""
 import sys,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from fitting import *
@@ -31,7 +32,7 @@ def fan(loop,out,top,ring_,bulge,w,mat='plaits',nv=9):
     q=pos.reshape(-1,3);g=grid(nu,nv);c=q.mean(0)
     f=np.cross(q[g[:,1]]-q[g[:,0]],q[g[:,2]]-q[g[:,0]]);g=g if ((f*(q[g[:,0]]-c)).sum(1)).sum()>0 else g[:,::-1]
     s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(loop,axis=0),axis=1))];uv=np.stack([np.repeat(s/.032,nv),np.tile(.10+.30*k,nu)],1);surface(mat,q,g,uv,np.repeat(.45+.13*lump,nv).clip(.1,.9),w,np.tile(np.interp(k,[0,.25,1],[.55,1,.85]),nu),np.tile(.12+.25*k,nu))
-def braid(path,nrm,r,mat,w,tone,turns,sides=12):
+def braid(path,nrm,r,mat,w,tone,turns,sides=8):
     """Three strands woven flat along the path, each flattened where it dives under."""
     path=np.asarray(path);n=len(path);t=unit(np.gradient(path,axis=0));nn=unit(nrm-t*(nrm*t).sum(1)[:,None]);b=np.cross(t,nn);s=np.linspace(0,1,n);r=np.broadcast_to(r,(n,));th=np.linspace(0,2*np.pi,sides+1);first=2*np.pi*rng.random()
     for k in range(3):
@@ -57,7 +58,7 @@ class Down:
 def button(way,line,size,w,tone,turns,ties,half=.0067):
     """The plait goes down flat, turns up on itself and is tucked in under its own root. line:
     where its middle runs, millimetres down and off the skin. ties: where thread holds it."""
-    q=spline(np.c_[np.array(line,float)*.001*[1,size],np.zeros(len(line))],60);d,h=q[:,0],q[:,1];path=way.at(d,h);t=unit(np.gradient(path,axis=0));s=np.linspace(0,1,60)
+    q=spline(np.c_[np.array(line,float)*.001*[1,size],np.zeros(len(line))],46);d,h=q[:,0],q[:,1];path=way.at(d,h);t=unit(np.gradient(path,axis=0));s=np.linspace(0,1,46)
     out=unit(np.cross(way.tan,t));out*=np.sign((out[0]@(way.at(d[:1],h[:1]+.01)-path[:1])[0]))
     r=half*size*np.interp(s,[0,.12,.42,.55,.80,.94,1],[.86,.93,.90,1.0,1.10,.86,.5])*(1+.05*np.sin(7*s+rng.random()*6))
     for x,_ in ties:r=r*(1-.17*np.exp(-((d-x*.001)/.0028)**2)*(h>.6*h.max()))
@@ -67,24 +68,32 @@ def button(way,line,size,w,tone,turns,ties,half=.0067):
         th=np.linspace(0,2*np.pi,24,endpoint=False);hh=top*.50+top*.455*np.sin(th);x_=x*.001+tilt*np.cos(th)*.006;tube(way.at(x_,hh,np.cos(th)*np.abs(np.cos(th))**-.25*half*size*1.50),.00045,'thread',True,4,w,smooth_=False)
     return path,out,top
 def bunch(i,s,width,size):
+    """The plait stands up out of its square of hair, rolls over to the right, under itself and is sewn there."""
     c=crest(s);tan=unit(crest(s+.008)-crest(s-.008));right=np.array([0,0,1.]);up=unit(np.cross(right,tan));up*=np.sign(up[1]);w=weights(c[None],NECK)[0]
-    # Every hand sews a little differently: some lean, some sit higher, one or two hang.
-    way=Down(c,tan,right,up,rng.normal()*.16);low=rng.normal()*1.6+(3.5 if rng.random()<.14 else 0);a=np.linspace(0,2*np.pi,41);sq=lambda v:np.sign(v)*np.abs(v)**.55
-    root=c+tan*(sq(np.cos(a))*(width*.5-.0011))[:,None]+right*(-.0060+.0150*sq(np.sin(a)))[:,None];q,n_,_=near(root+up*.012);root=q-n_*.0012;root[-1]=root[0]
-    # The hair is drawn from its square of skin to the flat neck of the plait.
-    mid=way.at(.0035,.0060*size)[0];side_=unit(way.at(.0035,.02)[0]-way.at(.0035,0.)[0]);nk=mid[None]+way.tan*(np.cos(a)*.0092*size)[:,None]+up*(np.sin(a)*-.0040*size)[:,None]+side_*(np.sin(a)*.0014)[:,None]
-    out=unit(tan*np.cos(a)[:,None]*.9+right*np.sin(a)[:,None]+up*.45);fan(root,out,up,nk,.0034*size*rng.uniform(.85,1.18),w)
-    b0,b1=10.5+low,34.5+low+rng.normal()*1.6
-    path,o,top=button(way,[(2,6.2),(9,6.6),(b0+9,6.4),(b1-5,6.6),(b1+.5,8.4),(b1+1.6,11.5),(b1-1.5,14.6),((b0+b1)/2,16.2),(b0+3,15.2),(b0-.8,12.6),(b0+1.5,9.6)],size,w,.40+.22*rng.random(),2.35*rng.uniform(.93,1.08),[(b0+3.4,rng.normal()*.25),(b0+5.0,rng.normal()*.35),((b0+b1)/2+3.0,rng.normal()*.45)])
-    # What will not stay in: hairs out of the knot and short new ones along the parting.
-    for _ in range(int(rng.integers(9,17))):
-        k=rng.uniform(b0,b1+1)*.001;x=rng.uniform(-1,1);v=way.at(k,top*(.72+.25*np.sqrt(1-x*x)),x*.0110*size)[0];n0=unit(way.at(k,.03)[0]-way.at(k,0.)[0]);hair(v,n0*.7+way.tan*(x*.9+rng.normal()*.5)+up*rng.normal(.15,.5),rng.uniform(.005,.017),.00012,'wisps',w,.12,rng.normal()*.35)
-    for _ in range(int(rng.integers(12,20))):
-        r_=near((c+tan*(np.sign(rng.normal())*width*.5+rng.normal()*.004)+up*.01+right*rng.uniform(-.014,.012))[None])[0][0];hair(r_,up+right*rng.normal(.25,.40)+tan*rng.normal()*.6,rng.uniform(.005,.019),.00012,'wisps',w,.15,rng.normal()*.30)
-def neck(n=19):
-    a,b=along(.415),along(1.095);cut=np.linspace(0,1,n+1)**.97;cut[1:-1]+=rng.normal(size=n-1)*.0050;cut=a+(b-a)*cut
+    a=np.linspace(0,2*np.pi,25);sq=lambda v:np.sign(v)*np.abs(v)**.55
+    root=c+tan*(sq(np.cos(a))*(width*.5-.0008))[:,None]+right*(-.0020+.0165*sq(np.sin(a)))[:,None];q,n_,_=near(root+up*.012);root=q-n_*.0012;root[-1]=root[0]
+    lean=rng.normal()*.16;axis=unit(tan+up*rng.normal()*.07+right*rng.normal()*.10);out=unit(right*np.cos(lean)-up*np.sin(lean)-axis*(axis@(right*np.cos(lean)-up*np.sin(lean))));top_=np.cross(axis,out);top_*=np.sign(top_@up)
+    ctr=c+up*.0112*size+right*.0055
+    # The roll: from the skin up on the left, over the top, down on the right and in under itself.
+    g=np.linspace(-.62*np.pi,1.62*np.pi,34);k=np.linspace(0,1,34);R0=np.interp(k,[0,.12,.75,1],[.0098,.0090,.0082,.0042])*size
+    path=ctr-out[None]*(np.cos(g)*R0)[:,None]+top_[None]*(np.sin(g)*R0*.94)[:,None]+axis*(np.linspace(-.0012,.0012,34)*rng.normal())[:,None]
+    nr=unit(path-ctr);r=np.interp(k,[0,.10,.30,.80,1],[.0044,.0055,.0064,.0060,.0038])*size*(1+.04*np.sin(9*k+rng.random()*6));for_=.40+.22*rng.random()
+    braid(path,nr,r,'plaits',w,for_,1.9*rng.uniform(.93,1.08),7)
+    nk=ctr-top_*.0052*size+tan*(np.cos(a)*.0088*size)[:,None]+right*(np.sin(a)*.0066*size)[:,None];o=unit(tan*np.cos(a)[:,None]*.9+right*np.sin(a)[:,None]+up*.45);fan(root,o,-up,nk,.0021*size*rng.uniform(.85,1.18),w,nv=5)
+    # Thread: once round the foot of the button, and twice over it.
+    th=np.linspace(0,2*np.pi,18,endpoint=False)
+    for x,t_ in ((.0010,.20),(-.0024,-.35)):
+        e=.0090*size+r.max()*1.14;tube(ctr-out[None]*(np.cos(th)*e)[:,None]+top_[None]*(np.sin(th)*e*.95)[:,None]+axis*(x+.0022*t_*np.cos(th))[:,None],.00042,'thread',True,3,w,smooth_=False)
+    def short(v,d,L):hair(v,d,L*(.55+.9*rng.random()**2),.00012,'wisps',w,.14,rng.normal()*.35,4)
+    for _ in range(int(rng.integers(7,13))):
+        g0=rng.uniform(-.2,1.15)*np.pi;n0=-out*np.cos(g0)+top_*np.sin(g0);x=rng.uniform(-1,1);short(ctr+n0*(R0[12]+r[12]*(1.0-.35*x*x))+axis*x*.0095*size,n0+axis*(x*.9+rng.normal()*.5),.011)
+    # Broken and new hair along the parting, thickest where two bunches meet.
+    for _ in range(int(rng.integers(20,30))):
+        r_=near((c+tan*(np.sign(rng.normal())*width*.5+rng.normal()*.005)+up*.01+right*rng.uniform(-.012,.016))[None])[0][0];short(r_-up*.001,up+right*rng.normal(.30,.42)+tan*rng.normal()*.6-tan*.15,.019)
+def neck(n=17):
+    a,b=along(.475),along(1.092);cut=a+(b-a)*np.linspace(0,1,n+1)**.985;cut[1:-1]+=rng.normal(size=n-1)*.0011
     for i in range(n):
-        k=(i+.5)/n;bunch(i,(cut[i]+cut[i+1])/2,cut[i+1]-cut[i],(.92+.13*np.sin(np.pi*k**.8))*rng.uniform(.86,1.13))
+        k=(i+.5)/n;bunch(i,(cut[i]+cut[i+1])/2+rng.normal()*.0008,cut[i+1]-cut[i],(.98+.16*np.sin(np.pi*k**.8))*rng.uniform(.95,1.05))
 def forelock():
     """Drawn back from between the ears, plaited flat over the forehead and folded under above the browband."""
     w=weights(near(np.array([[1.17,2.09,0]]))[0],HEAD)[0];a=np.linspace(0,2*np.pi,41);sq=lambda v:np.sign(v)*np.abs(v)**.7;x0=1.137+.026*sq(np.cos(a));z0=.031*sq(np.sin(a))*np.interp(np.cos(a),[-1,1],[1.,.72]);root=near(np.c_[x0,np.interp(x0,[1.10,1.15,1.20],[2.10,2.095,2.08])+.01,z0]);loop=root[0]-root[1]*.0012;loop[-1]=loop[0]
@@ -110,7 +119,7 @@ def feelers():
         c,nn,_=near(np.array([[rng.normal(1.318,.030),1.43+rng.normal()*.006,rng.normal()*.020]]))
         if nn[0,1]>-.25:continue
         hair(c[0],nn[0]+rng.normal(size=3)*.25+[-.35,0,0],rng.uniform(.004,.011),.00011,'whiskers',weights(c)[0],.1,rng.normal()*.2,4)
-neck();GROUP[0]=1;forelock();GROUP[0]=0;feelers()
+neck();GROUP[0]=1;forelock();GROUP[0]=0;rng=np.random.default_rng(1912);feelers()
 # Join the many small pieces before they are shaded.
 for k,v in parts.items():
     o=[]

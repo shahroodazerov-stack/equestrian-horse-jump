@@ -78,7 +78,7 @@ export function reasonOf(l:Life,at:Moment,ride:Pick<Ride,'c'|'events'|'mount'>,s
   list.push([.3+.1*poles.length,words.behind(poles.slice(0,2),care==='ice'?'iced':care&&finds[eve![2]]==='leg'?'leg':care==='peace'?'box':'in')])
  }
  const trust=ride.mount?.trust??0,saved=ride.events.find(q=>q.type===Happens.Jumped&&q.jump?.saved)
- if(trust>=65&&saved)list.push([.6,words.helped(num(saved.index),trust)])
+ if(trust>=65&&saved)list.push([.6,words.helped(num(saved.index))])
  if(wentOut(l,at)&&temper(l,'calm')<=42&&!strong.length&&!list.length)list.push([.1,words.quiet(num(shown[n-1][0]))])
  return list.sort((a,b)=>b[0]-a[0])[0]?.[1]??''
 }
