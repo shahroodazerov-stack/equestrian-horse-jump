@@ -33,7 +33,7 @@ import {blank as unmoved,endOf,faceAt} from './ride-face'
 import {patAt} from './ride-pat'
 import {actOf,clasp,earned,nothing,smiles,type Asked} from './ride-moments'
 import {leftBehind} from './ride-left'
-import {byHimself,goes} from './ride-shape'
+import {byHimself,down as sunk,goes} from './ride-shape'
 import {ironsAt,joltAt} from './ride-jolt'
 import {coatOf,fistsOf} from './ride-fists'
 import {bar,shade} from './ride-shade'
@@ -250,7 +250,9 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   if(does&&shape){
    const i=shape.into,l=Math.abs(i),inner=i>0?1:0
    does.sway+=.150*i;does.across+=.030*i;does.turn+=.110*i;does.elbow[inner]+=.050*l;does.shoulders[1]-=.012*l
-   for(const j of [0,1])does.elbow[j]+=.036*goes[who]*shape.room-.014*shape.waits
+   const g=goes[who]*shape.room,n=sunk(since)*(1-(air?ramp(arc,0,.2):0));does.lift+=.034*g
+   for(const j of [0,1]){does.elbow[j]+=.044*g-.026*shape.waits+.030*n;does.hand[j][0]+=.05*n}
+   does.pelvis+=.10*n;does.chest+=.31*n;does.head-=.34*n;does.shoulders[1]+=.018*n
   }
   if(does&&left_){does.pelvis+=left_.pelvis;does.chest+=left_.chest;does.head+=left_.head;does.stretch=Math.max(does.stretch*(1-.8*left_.straight),left_.long);for(const i of [0,1])does.grip[i]=mix(does.grip[i],.10,left_.open[i])}
   if(does){
@@ -272,7 +274,9 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   if(act){sit.pelvis+=act.pelvis;sit.chest+=act.chest;sit.lift+=act.lift;sit.head+=.25*act.nod;sit.slack=Math.max(sit.slack,.6*act.long)}
   if(pat){sit.pelvis+=.17*pat.lean;sit.chest+=.36*pat.lean;sit.slack=Math.max(sit.slack,.5*pat.off)}
   // A knee keeps a bend to spring with: he never stands higher than that over the saddle.
-  if(half&&sit.lift>.055)sit.lift=mix(.055+.055*Math.tanh((sit.lift-.055)/.055),sit.lift,flying)
+  // While he waits he sits: the loin goes with the back of the horse, and no light comes under him.
+  if(shape&&sit.lift>0)sit.lift*=1-.8*shape.waits*(1-flying)
+  if(half){const most=.055+.030*(shape?.room??0);if(sit.lift>most)sit.lift=mix(most+.055*Math.tanh((sit.lift-most)/.055),sit.lift,flying)}
   const seat=apply(V(SEAT[0]+sit.ahead,SEAT[1]+sit.lift,across+(j_?.across??0)+(does?.across??0)+(bears?.across??0)),spine)
   // The saddle begins lifting first. Hip and elbows take the rest as the ballistic part
   // of the flight starts.
@@ -629,7 +633,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   const out=half?half.up*gait.canter*active*(1-flying)*clip(.35+9*sit.lift)+.8*flying:0,fold_=clip((sit.pelvis-.30)/.35)
   // Over the thigh that he has stretched away from himself the front of the coat lies tight and holds the back of it down.
   const aside=(bears?.across??0)+(does?.across??0)
-  const hem=half?sx.map(k=>clip(out*(.22+.13*fold_)-k*.7*behind.roll+.06*wave_.hem,0,.40)*(1-.75*clip(-24*k*aside))) as [number,number]:undefined,slit=sx.map(k=>out*(.25+.6*fold_-k*5*behind.roll))
+  const hem=half?sx.map(k=>clip(out*(.22+.13*fold_+.10*(shape?.room??0))-k*.7*behind.roll+.06*wave_.hem,0,.40)*(1-.75*clip(-24*k*aside))) as [number,number]:undefined,slit=sx.map(k=>out*(.25+.6*fold_-k*5*behind.roll))
   blink=afoot?afoot.close:clip(Math.max(blink,mien.close));person.feel(afoot?.face_??mien)
   person.drive(torso,back.lumbar,back.thoracic,face,limbs as Limb[],{gaze,raise:up,close:blink,stood:afoot?1:0,clock:s[26],
    swing:afoot?afoot.sway:-.10*clip(bob,-1,1)-.16*behind.hem-.10*wave_.hem-.22*(air?sin(pi*arc)**2:0)+.10*impact,

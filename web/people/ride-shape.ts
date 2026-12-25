@@ -6,7 +6,9 @@
 //   waits   the last three strides: he sits down, grows tall, shoulders open, elbows at the ribs, and does nothing
 //   into    a turn: hip and shoulder of the inside go down and in, and the trunk opens to where he looks
 //   folds   over the fence the back is flat and the helmet sinks between the shoulders
-//   lands   both hands on the neck, elbows out, the seat deep, and the head comes after
+//   lands   both hands on the neck, elbows out, the helmet sinks between the shoulders and comes up in the first stride
+// Whoever leans away from the lens shows it little of that: 35 degrees take a fifth off his height. So each of them is made
+// of what one sees from there as well, of the light under the seat, the white of the breeches, the elbows and the helmet.
 // The first two are what he would do with an aid of his own (ride-aids.ts), so each of the six does it in his way, and
 // whoever plays always has the last word: what he asks for goes before what the body does by itself.
 //
@@ -37,7 +39,7 @@ export function shapeAt(s:Float32Array,since:number,leans:number):Shape{
 }
 // What he does by himself, written as aids: with room he goes up to here, and to wait he goes down to there. Whoever plays has
 // the last word: somebody who sits up in earnest is not taken forward, and nobody who stays forward is set down.
-export const goal={room:{hips:.44,chest:.54},waits:{hips:-.66,chest:-.24}}
+export const goal={room:{hips:.60,chest:.60},waits:{hips:-.72,chest:-.42}}
 // Who leans by nature (ride-light.ts) has less of the way to go: Marcus half, and Luana is nearly there already.
 export const goes=[1,.52,.86,.80,.42,.94]
 export function byHimself(a:Aids,who:number):Aids{
@@ -45,3 +47,5 @@ export function byHimself(a:Aids,who:number):Aids{
  const go=(k:'hips'|'chest')=>{const x=a[k]+max(0,goal.room[k]*g-a[k])*a.room*own;return x+min(0,goal.waits[k]-x)*a.waits*asks}
  return {...a,hips:go('hips'),chest:go('chest')}
 }
+// How far the landing has him down, 0 to 1. since: seconds from the first forefoot.
+export const down=(since:number)=>since<=0||since>.54?0:since<.145?smooth(since/.145):1-smooth((since-.145)/.395)
