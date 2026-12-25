@@ -22,7 +22,7 @@ export function sound(c:K.Career,m:Memory):void{
  m.facts=m.facts.filter(f=>f.k!=='body')
 }
 // A show of the plan for which a horse is back in time.
-export const inTime=(c:K.Career,s:Stop)=>c.state!.horses.some(h=>!h.hurt||h.hurt.until<=stamp(c.season,s.week))
+export const inTime=(c:K.Career,s:Stop)=>c.state!.horses.some(h=>(!h.hurt||h.hurt.until<=stamp(c.season,s.week))&&!K.stays(c,h,s.week))
 // Somebody waits for an answer, so the lorry waits too.
 export const waiting=(c:K.Career)=>{const y=c.state!;return !!(y.review||y.offer||y.again||y.hurt||y.horses.some(h=>h.flaw?.out&&h.flaw.at===K.now(c)))}
 // The show that can be driven to now without a question, and what the way costs.
