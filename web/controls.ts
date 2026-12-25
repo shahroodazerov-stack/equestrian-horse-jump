@@ -11,6 +11,13 @@ export const keys={
 export const tested:Record<string,string>={up:tr`More pace`,down:tr`Less pace`,jump:tr`Salute`,collect:tr`Collect`,short:tr`Shorten the stride`,long:tr`Lengthen the stride`,latL:tr`Leg-yield left`,latR:tr`Leg-yield right`}
 export type Settings={bindings:Record<string,string>,help:number,quality:number,render:number,fps:number,blur:number,depth:boolean,shake:number,hud:number,hudSize:number,captions:boolean,commentary:boolean,contrast:boolean,text:number,reduced:boolean,hold:boolean,master:number,fx:number,horseMix:number,groundMix:number,spaceMix:number,bellMix:number,cueMix:number,voiceMix:number,quiet:boolean,rumble:number,layout:number,curve:number,beeps:boolean,offsetMs:number,music:number,mute:boolean,map:boolean,showStrap:boolean,showNext:boolean,showGap:boolean,showNumber:boolean,showMap:number,showWord:boolean,showBeat:number,hasBeat:boolean,cues:boolean,dist:number,fov:number,sensitivity:number,deadzone:number,invert:boolean,aids?:import('./interface/aids').Aids,pad?:Record<string,number>,swap?:boolean,signs?:{rein?:number,seat?:number}}
 export const defaultKeys=()=>Object.fromEntries(Object.entries(keys).map(([a,v])=>[a,v[0]]))
+// The keys lie under the left hand. The other set has all of a ride under the right one, for who
+// has only that, or rides better with it: I, J, K and L in place of W, A, S and D. Esc and the
+// arrows work beside both.
+const rightHand:Record<string,string>={up:'KeyI',down:'KeyK',left:'KeyJ',right:'KeyL',jump:'Space',collect:'Semicolon',short:'KeyU',long:'KeyO',lead:'Period',halt:'KeyH',back:'KeyN',latL:'KeyM',latR:'Comma',reinIn:'Digit7',reinOut:'Digit8',seatUp:'Digit9',seatIn:'Digit0',cam:'KeyP',retry:'Minus',hud:'BracketRight',line:'BracketLeft',map:'Equal'}
+export const keySets=[{name:tr`Left hand`,keys:defaultKeys},{name:tr`Right hand`,keys:()=>({...defaultKeys(),...rightHand})}]
+// Which of the two it is, or -1 for keys of his own.
+export const keySetOf=(cfg:Pick<Settings,'bindings'>)=>keySets.findIndex(q=>Object.entries(q.keys()).every(([k,v])=>cfg.bindings[k]===v))
 export const defaults:Settings={bindings:defaultKeys(),help:1,quality:0,render:1,fps:0,blur:1,depth:true,shake:.6,hud:0,hudSize:1,captions:false,commentary:true,contrast:false,text:1,reduced:false,hold:false,master:1,fx:.8,horseMix:1,groundMix:1,spaceMix:1,bellMix:1,cueMix:1,voiceMix:.9,quiet:false,rumble:.7,layout:0,curve:usual.curve,showBeat:1,hasBeat:false,beeps:false,offsetMs:0,music:.32,mute:false,map:true,showStrap:true,showNext:true,showGap:true,showNumber:true,showMap:1,showWord:true,cues:true,dist:6.1,fov:47,sensitivity:1,deadzone:usual.deadzone,invert:false}
 const named:Record<string,string>={ShiftLeft:tr`Shift`,ShiftRight:'R Shift',ControlLeft:tr`Ctrl`,AltLeft:tr`Alt`,Escape:tr`Esc`,ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Backquote:'`',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',Backslash:'\\',Backspace:'⌫',Enter:'Enter',Tab:tr`Tab`}
 export const keyname=(code:string)=>named[code]??code.replace(/^(Key|Digit)/,'').replace('Numpad','Num ')
@@ -19,12 +26,19 @@ const spare:Record<string,string>={Escape:'pause',ArrowUp:'up',ArrowDown:'down',
 
 // Buttons by their number in the standard layout. "go" and "steady" are
 // read as triggers: a light squeeze gives a light aid.
-type Layout={name:string,buttons:Record<number,string>,go:number,steady:number,steer:number,look:number}
+type Layout={name:string,buttons:Record<number,string>,go:number,steady:number,steer:number,look:number,own?:Record<string,number>,menu?:[number,string][]}
 const common={3:'cam',8:'retry',9:'pause',11:'centre',12:'up',13:'down',14:'latL',15:'latR'}
 export const layouts:Layout[]=[
  {name:tr`Reins on the triggers`,buttons:{...common,0:'jump',1:'stop',2:'lead',4:'short',5:'long'},go:7,steady:6,steer:0,look:2},
  {name:tr`Legs on the triggers`,buttons:{...common,7:'jump',1:'stop',2:'lead',4:'short',5:'long',0:'up'},go:-1,steady:6,steer:0,look:2},
- {name:tr`Left-handed`,buttons:{...common,0:'jump',1:'stop',2:'lead',4:'long',5:'short'},go:6,steady:7,steer:2,look:0}
+ {name:tr`Left-handed`,buttons:{...common,0:'jump',1:'stop',2:'lead',4:'long',5:'short'},go:6,steady:7,steer:2,look:0},
+ // Everything of a ride on one half of the controller: a stick, one trigger for both reins, the
+ // button above it for both legs. What is needed seldom lies on the other half. `menu` is what
+ // these buttons say on the pages, in place of the usual.
+ {name:tr`Left hand only`,buttons:{4:'jump',10:'stop',12:'up',13:'down',14:'latL',15:'latR',8:'pause',9:'retry',3:'cam',11:'centre',0:'lead',2:'short',1:'long'},go:-1,steady:6,steer:0,look:2,
+  own:{jump:4,short:6,long:6,latL:14,latR:15,halt:10,lead:13,pause:8,cam:12,retry:9,centre:11,reinIn:3,reinOut:0,seatUp:1,seatIn:2},menu:[[6,'enter'],[4,'back'],[10,'tab-next']]},
+ {name:tr`Right hand only`,buttons:{5:'jump',11:'stop',3:'up',0:'down',2:'latL',1:'latR',9:'pause',8:'retry',12:'cam',10:'centre',13:'lead',14:'short',15:'long'},go:-1,steady:7,steer:2,look:0,
+  own:{jump:5,short:7,long:7,latL:2,latR:1,halt:11,lead:0,pause:9,cam:3,retry:8,centre:10,reinIn:12,reinOut:13,seatUp:15,seatIn:14}}
 ]
 // The buttons of a controller are the player's own. A layout says where each action lies
 // to begin with, `pad` in the settings what he has moved since. Steering and weight are
@@ -33,6 +47,7 @@ export type Hand=Pick<Settings,'layout'|'pad'|'swap'>
 export const padActions=['jump','latL','latR','short','long','reinIn','reinOut','seatUp','seatIn','lead','halt','cam','retry','pause','centre'] as const
 export function padOf({layout,pad}:Hand):Record<string,number>{
  const swap=(layouts[layout]??layouts[0]).go<0,all:Record<string,number>={jump:0,halt:1,lead:2,cam:3,retry:8,pause:9,centre:11,reinIn:12,reinOut:13,seatUp:15,seatIn:14,latL:swap?6:4,latR:swap?7:5,short:swap?4:6,long:swap?5:7}
+ Object.assign(all,(layouts[layout]??layouts[0]).own)
  for(const k of padActions){const b=pad?.[k];if(Number.isInteger(b)&&b!>=0&&b!<16)all[k]=b!}
  return all
 }
@@ -66,7 +81,7 @@ export function buttonFor(cfg:Hand,aid:string){
 // And from version 25 on: a rein on each trigger and the leg under the thumb, or
 // the other way round. There is one leg, and both buttons of the legs give it.
 export function aidButtons(cfg:Hand,aid:string):number[]{
- const p=padOf(cfg),swap=(layouts[cfg.layout]??layouts[0]).go<0
+ const p=padOf(cfg),l=layouts[cfg.layout]??layouts[0],swap=l.go<0&&!l.own
  if(aid==='jump')return swap?[p.latL,p.latR]:[p.jump]
  return legButtons(cfg,aid)
 }
@@ -74,7 +89,7 @@ export function aidButtons(cfg:Hand,aid:string):number[]{
 // the seat: up and down, right and left.
 export function legButtons(cfg:Hand,aid:string):number[]{
  const p=padOf(cfg)
- return aid==='collect'?[p.short,p.long]:aid==='back'?[p.halt]:aid==='jump'&&(layouts[cfg.layout]??layouts[0]).go<0&&!cfg.pad?.jump?[p.latL,p.latR]:aid in p?[p[aid]]:[buttonFor(cfg,aid)]
+ return aid==='collect'?[...new Set([p.short,p.long])]:aid==='back'?[p.halt]:aid==='jump'&&(layouts[cfg.layout]??layouts[0]).go<0&&!layouts[cfg.layout]?.own&&!cfg.pad?.jump?[p.latL,p.latR]:aid in p?[p[aid]]:[buttonFor(cfg,aid)]
 }
 export type Device='keys'|'pad'|'touch'
 const directions:[number,number,string][]=[[12,-1,'go-up'],[13,1,'go-down'],[14,-1,'go-left'],[15,1,'go-right']]
@@ -83,6 +98,8 @@ const notches:Record<string,number>={reinIn:256,reinOut:512,seatUp:1024,seatIn:2
 // A controller or a keyboard that has not been touched for so long, in milliseconds, rests:
 // before the start line, and after it while two share the computer.
 const rest=1200,rests=4000
+// How long that leg is, in milliseconds: just long enough for all of its strength.
+const legs=165
 export class Input{
  held=new Map<string,number>();steps:number[]=[];queue=0;analog=0;pressure=0;triggers=0;pull=0;pad='';prev:boolean[]=[];capture='';index=-1
  device:Device=globalThis.matchMedia?.('(pointer:coarse)').matches?'touch':'keys'
@@ -126,11 +143,14 @@ export class Input{
   }
   // Keys and mouse of the one who waits. He can always stop the clock.
   if(on&&!force&&k!=='pause'&&this.device==='pad'&&this.shared()&&!this.free(-1))return
-  const toggle=this.cfg.hold&&['short','long','collect','latL','latR','back'].includes(k)&&!force
+  const horse=this.saddle(),leg=['jump','latL','latR'].includes(k)
+  // Whoever taps instead of holding gives a whole leg with each press, however short or long.
+  const whole=this.cfg.hold&&leg&&!!horse?.own&&!horse.help.takeOff&&!horse.test
+  if(whole&&!on){this.held.delete(k);return}
+  const toggle=this.cfg.hold&&!whole&&['short','long','collect','latL','latR','back'].includes(k)&&!force
   if(!on){if(!toggle)this.lift(k,at);return}
   if(toggle&&this.held.has(k)){this.lift(k,at);return}
-  this.held.set(k,at);this.told.push({k,on:true,at})
-  const horse=this.saddle()
+  this.held.set(k,at);this.told.push({k,on:true,at});if(whole)this.told.push({k,on:false,at:at+legs})
   if(horse?.own&&k in notches){this.queue|=notches[k];return}
   if(horse&&['up','down','jump'].includes(k)){
    this.steps.push(...goes(k==='jump'?'leg':k as 'up'|'down',horse,this.ups(),this.held.has('up')||this.pad25.y>.5))
@@ -252,8 +272,10 @@ export class Input{
   }else{
    const [x,y]=this.stick(pad.axes[2]||0,pad.axes[3]||0)
    this.pull=(pad.buttons[7]?.value||0)-(pad.buttons[6]?.value||0);this.steerCam(x*dt*2.3,y*dt*3)
-   for(const [i,k] of [[0,'enter'],[1,'back'],[4,'tab-prev'],[5,'tab-next'],[9,'padstart'],[8,'pad-again'],[3,'pad-y'],[2,'pad-x']] as const)if(v[i]&&!this.prev[i])this.action(k)
-   const sx=pad.axes[0]||0,sy=pad.axes[1]||0
+   const only=layouts[this.cfg.layout],says=new Map<number,string>([[0,'enter'],[1,'back'],[4,'tab-prev'],[5,'tab-next'],[9,'padstart'],[8,'pad-again'],[3,'pad-y'],[2,'pad-x'],...only?.menu??[]])
+   for(const [i,k] of says)if(v[i]&&!this.prev[i])this.action(k)
+   // One hand on the right half has only that stick.
+   const at=only?.own?sticks(this.cfg).steer:0,sx=pad.axes[at]||0,sy=pad.axes[at+1]||0
    const way=directions.find(([i,sign,k])=>v[i]||(k==='go-up'||k==='go-down'?Math.abs(sy)>=Math.abs(sx)&&sy*sign>.55:Math.abs(sx)>Math.abs(sy)&&sx*sign>.55))?.[2]??''
    const now=performance.now()
    if(way!==this.heading){this.heading=way;this.repeat=now+380;if(way)this.action(way)}
