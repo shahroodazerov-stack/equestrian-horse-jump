@@ -10,6 +10,8 @@ import type {Hung,Slate} from '../../../content/yard/box'
 import type {Deed} from '../hands'
 import {ease,type Loose} from '../loose'
 import {box,type Box} from '../barn/door'
+import type {Habits} from '../habits'
+import {trodden} from '../homecoming/trodden'
 import {cat,loadCat,type Cat} from '../barn/cat'
 import {chain} from '../barn/chain'
 import {haystacks} from '../barn/haystack'
@@ -41,7 +43,7 @@ import {wear} from '../barn/arm'
 import type {Mood} from './stalls'
 import type {Build} from '../../horse/build'
 
-export type Guest={look:Horse,mood:Mood,slate:Slate,away?:boolean,dirt:number,shine:number,weight:number,body?:Readonly<Build>,beside?:Neighbour[],hour?:Hour,week?:number,won?:Rosette[],fresh?:number,back?:Back,warm?:number,hot?:number,chain?:boolean}
+export type Guest={look:Horse,mood:Mood,slate:Slate,away?:boolean,dirt:number,shine:number,weight:number,body?:Readonly<Build>,beside?:Neighbour[],hour?:Hour,week?:number,won?:Rosette[],fresh?:number,back?:Back,warm?:number,hot?:number,chain?:boolean,habit?:Partial<Habits>}
 export type Aim=Hung|'won'
 export type Way='in'|'left'|'right'|'back'
 // Where one stands: at the box, or for a page with other words on it.
@@ -176,7 +178,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
  function drop(){unwrap?.();unwrap=undefined;if(horse){set.remove(horse);horse=undefined}}
  const collar=()=>horse?.head.getObjectByName('collar')
  function stood(){
-  const [w,h]=size();narrow=w<h*.95;stall=box(set);if(horse)stall.shade(horse)
+  const [w,h]=size();narrow=w<h*.95;stall=box(set);trodden(stall.root);if(horse)stall.shade(horse)
   stall.open(guest?.away?.85:0);things=hang(stall,narrow,leather());things.write(guest!.slate)
   // What it has won, and what it wore on the road.
   prizes=ribbons(stall,guest?.won??[],guest?.fresh??0,set.low);if(guest?.back&&!narrow)airing=boots(stall,guest.mood.seed);if(guest?.warm!==undefined)cold=ice(stall,narrow,guest.mood.seed);for(const m of [prizes.root,airing?.root,cold?.root])if(m)thrifty(m)
@@ -193,7 +195,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   if(horse)horse.sweat(g.hot??0);unwrap?.();unwrap=horse&&g.warm!==undefined?wrapped(horse,g.warm):undefined;
   if(!horse)set.bare();stood();shine(g.hour??sky);if(!same||from!=='back')others.sit(g.beside??[],!!g.fresh||!!g.away,!!g.away);way=from;tilt={'':0,week:0,stud:0};walked=from==='in'?-.6:0;Object.assign(heard,{bolt:0,blew:0,itched:false,sniff:0,given:'',munch:0,free:false,came:false,blows:0,asked:false,foot:false});reads=0;reading=false;cut=true;shown=0
   // The one you come back to knows already who it is.
-  if(horse)meet=meeting(stall!,horse,g.mood.manner,{seed:g.mood.seed,lively:g.mood.lively},from==='back'?1.6:from==='in'?-.35:.1,g.back?.tired)
+  if(horse)meet=meeting(stall!,horse,g.mood.manner,{seed:g.mood.seed,lively:g.mood.lively},from==='back'?1.6:from==='in'?-.35:.1,g.back?.tired,g.habit)
   set.ready().catch(()=>{});view(0,false)
  }
  async function begin(kind:Hung,say:(key:string)=>void,treats=true){
@@ -206,7 +208,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   if(kind==='groom'||kind==='feed'){set.world.add(hay.root);hay.show(true)}
   if(kind==='groom')work={kind,over:0,scene:groom(set,l,light,m,{open:metered(g.look.coat??'bright').lens,soil:clip(.10+g.dirt/52),shine:clip(g.shine/130),seed:g.mood.seed,say})}
   else if(kind==='feed')work={kind,over:0,scene:feed(set,l,m,{seed:g.mood.seed,say})}
-  else{const scene=await lead(set,l,m,{field:1,say});work={kind,over:0,scene};things=hang(scene.box,false,leather(),'lead');things.write(g.slate);prizes=ribbons(scene.box,g.won??[],g.fresh??0,set.low);thrifty(prizes.root)}
+  else{const scene=await lead(set,l,m,{field:1,say,habit:g.habit,seed:g.mood.seed});work={kind,over:0,scene};things=hang(scene.box,false,leather(),'lead');things.write(g.slate);prizes=ribbons(scene.box,g.won??[],g.fresh??0,set.low);thrifty(prizes.root)}
   // Outside it is day, whatever the hour was. Away from the door the light comes from the window.
   shine(kind==='lead'?outside(sky):sky)
   heard.bolt=0;cut=true;step(1/60,{x:.9,y:-.6,down:false,on:false},false)
@@ -214,10 +216,10 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
  // Whatever the hands and the horse do has its sound, taken from what they do.
  function listen(dt:number){
   if(!hear)return
-  hear.bed('rain',sky.wet)
+  const out=work?.kind==='lead'&&!work.over?clip(((work.scene as Awaited<ReturnType<typeof lead>>).state.horse-3)/6):0,wind=(v:number)=>hear!.air(out>.5?'yard':'box',{...(out>.5?outside(sky):sky),week:guest?.week??24},v)
   const side=(p:T.Vector3)=>clip(p.clone().project(set.camera).x*.6,-1,1)
   if(work){
-   if(work.over){hear.still();return}
+   if(work.over){hear.still();wind(.5);return}
    if(work.kind==='groom'){
     const s=(work.scene as ReturnType<typeof groom>).state,v=clip(s.speed/1.1),busy=s.press*Math.sqrt(v)*(s.region?1:0)
     hear.bed('dandy',s.tool==='dandy'?busy:0,mix(.86,1.14,v));hear.bed('body',s.tool==='body'?busy:0,mix(.90,1.10,v))
@@ -233,12 +235,12 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
    }else{
     const s=(work.scene as Awaited<ReturnType<typeof lead>>).state;if(s.open>.02&&!heard.bolt){heard.bolt=1;hear.play('bolt2',1,.2)}
     if(s.phase==='free'&&!heard.free){heard.free=true;hear.play('blow',.8,.1)}
-    hear.bed('wind',mix(.55,1,clip((s.horse-3)/6)))
+    wind(mix(.55,1,out))
    }
-   if(work.kind!=='lead')hear.bed('wind',.5)
+   if(work.kind!=='lead')wind(.5)
    return
   }
-  hear.still();hear.bed('wind',.55)
+  hear.still();wind(.55)
   if(others.calls>heard.calls){heard.calls=others.calls;hear.play('blow',.85,.45,.72)}
   if(!meet)return
   if(way==='in'&&!heard.bolt&&hear.lately('bolt1'))heard.bolt=1

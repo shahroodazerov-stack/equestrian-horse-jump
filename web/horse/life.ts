@@ -25,7 +25,8 @@ import {asking,manage,wanted} from './pace-change'
 import {digs,gathers,lands} from './weight'
 import {uneven} from './odd'
 import {bit,restless} from './restless'
-import {ringForm} from './ring-form'
+import {earsAfter,earsOver,since as earsSince} from './ears-fence'
+import {onTheRein,opens,ringForm} from './ring-form'
 import {sight,sightsOf} from './sights'
 import {quartersOf} from './stride-behind'
 import {strideOf} from './style-table'
@@ -80,8 +81,12 @@ export function idle(t:number,seed:number,free=1):Readonly<Mood>{
 }
 // A horse that stands and has no ride behind it: at home in the lane with nothing on his mind (ease 1), or with somebody
 // on his back in the row of the prize-giving, where a hot one cannot keep his feet still.
-export function stands(t:number,{seed=0,ease=0,manner}:Pick<Way,'seed'|'ease'|'manner'>):Readonly<Mood>{
- const m=idle(t,seed,ease) as Mood;if(ease<1)restless(m,t,seed,manner.fret,1-ease);return bounded(m)
+export function stands(t:number,{seed=0,ease=0,manner,row}:Pick<Way,'seed'|'ease'|'manner'|'row'>):Readonly<Mood>{
+ const m=idle(t,seed,ease) as Mood;if(ease<1)restless(m,t,seed,clip(manner.fret+(row?.thrill??0)),1-ease,9,row?.rung)
+ // Somebody walks up to him with something that shines. He turns his head to it, and the ear on that side is there first.
+ const keen=row?.keen??0
+ if(keen){const to=Math.max(-1.1,Math.min(1.1,row!.to??0));m.bend=m.bend*(1-keen)+.26*to*keen;m.face=m.face*(1-keen)+.20*to*keen;m.neck+=.045*keen;m.nostril+=.35*keen;m.lid-=.15*keen;for(const i of [0,1]){const e=keen*(i===(to>0?0:1)?1:.65);m.ears[i]=m.ears[i]*(1-e)+.95*e}}
+ return bounded(m)
 }
 // The same in a ride, laid over what he feels. w takes it off over a fence. s is the state
 // of the core: what has been spent so far (12) heaves in his flanks once he walks.
@@ -91,7 +96,9 @@ export type Where={c:Rode['c'],stood:number,rung:number}
 export function ridden(m:Mood,t:number,seed:number,s:Float32Array,w:number,{look,jig,fret=0}:{look:number,jig:number,fret?:number}={look:0,jig:0},where?:Where){
  const v=s[4],still=1-clip(v/.6),slow=1-clip((v-1.7)/1.6),canter=clip((v-3.6)/1.2),prep=where?clip(readiness(s,26)):clip(s[36])
  const blown=smooth((s[12]-.10)/.30)*slow
- m.heave=Math.max(m.heave,blown);m.nostril+=.55*blown;m.neck-=.10*blown*(1-.5*still)
+ // And in the last third of a round already he fills himself with every stride. Up to riding 25 the first of it was seen at the walk.
+ const works=where?.6*smooth((s[12]-.10)/.30)*(1-slow)*canter:0
+ m.heave=Math.max(m.heave,blown,works);m.nostril+=.55*blown+.40*works;m.neck-=.10*blown*(1-.5*still)
  if(still){
   const q=idle(t+3,seed,0)
   for(const k of ['neck','head','bend','face','tilt','bank','nostril','puff','lid','swish'] as const)m[k]+=w*still*q[k]
@@ -174,14 +181,22 @@ export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120,turn=s[32
   country(m,s,free,{c,landed:ago(H.Landing),version,runs:way.runs,flies:changeOf(s,version).flies,left,after:way.stood})
   // What it weighs: before the fence, behind it and in the corners (weight.ts).
   // Up a step of a bank he is off again before the landing is over, and it runs out in the air.
-  const up=(c.mode!==2||version>=strides)&&s[19]>=0,to=(s[19]-1)*s[43],stays=up&&version>=strides&&(way.stood??9)<.4,flying=up&&!stays,land=flying?to:stays?way.stood!+s[19]*s[43]:ago(H.Landing)+(way.touched??0);gathers(m,s,free,c,version,refused,feet.left,way.early);lands(m,s,land,flying?c.g[s[46]||s[24]]?.h??1:over(events,s[0],c),version,c.mode!==2||version>=strides);if(stays)lands(m,s,to,c.g[s[46]||s[24]]?.h??1,version)
+  // On which lead he landed: he may have changed it since, and the sway after a landing does not turn round with it.
+  const on=(t:number)=>s[8]*((way.changed??9)<t-.004?-1:1)*((way.earlier??9)<t-.004?-1:1)
+  const up=(c.mode!==2||version>=strides)&&s[19]>=0,to=(s[19]-1)*s[43],stays=up&&version>=strides&&(way.stood??9)<.4,flying=up&&!stays,land=flying?to:stays?way.stood!+s[19]*s[43]:ago(H.Landing)+(way.touched??0);gathers(m,s,free,c,version,refused,feet.left,way.early);lands(m,s,land,flying?c.g[s[46]||s[24]]?.h??1:over(events,s[0],c),version,c.mode!==2||version>=strides,on(land));if(stays)lands(m,s,to,c.g[s[46]||s[24]]?.h??1,version)
   // Who goes off half a second after a landing, and not ready for it, still has that one in his neck: it went up by three degrees in the tick of the take-off.
-  else if(up&&version>=26&&c.mode!==2&&way.stood!<1.3&&s[19]*s[43]<.15){const left_=blank();lands(left_,s,way.stood!+s[19]*s[43],c.g[left??-1]?.h??1,version);add(m,left_,1-smooth(s[19]*s[43]/.15))}
-  goesOn(m,s,land,version);if(c.mode!==2)jabbed(m,s,version);if(version>=strides&&c.mode===0&&s[St.Down]<=0&&(flying||land<.5))way.opens=aims(m,sent(steps,s[0],looks),free,flying?s[19]*s[43]:-1,land);digs(m,s,free*(version<26?1:1-(feet.stop??0)),turn,version);if(c.mode!==1)ringForm(m,s,free*(1-(feet.stop??0)),version,c.mode===2,events);if(c.mode!==1)quartersOf(m,s,free,version,strideOf(way.manner).croup);else schooled(m,s,free,version)
+  else if(up&&version>=26&&(way.stood??9)<1.3&&s[19]*s[43]<.15){const left_=blank();const was=way.stood!+s[19]*s[43];lands(left_,s,was,c.g[left??-1]?.h??1,version,true,on(was));add(m,left_,1-smooth(s[19]*s[43]/.15))}
+  goesOn(m,s,land,version);if(c.mode!==2)jabbed(m,s,version);if(version>=strides&&c.mode===0&&s[St.Down]<=0&&(flying||land<.5))way.opens=aims(m,sent(steps,s[0],looks),free,flying?s[19]*s[43]:-1,land);digs(m,s,free*(version<26?1:1-(feet.stop??0)),turn,version);if(c.mode!==1)ringForm(m,s,free*(1-(feet.stop??0)),version,c.mode===2,events);if(c.mode===0)opens(m,s,version,land);if(c.mode!==1)quartersOf(m,s,free,version,strideOf(way.manner).croup);else schooled(m,s,free,version)
   const riderless=s[St.Down]>0
   if(!riderless){const neck=m.neck;aided(m,s,version,free,clock,events,neckAfter(steps,s,version,turn));if(version>=strides)raises(m,neck,readiness(s,version),up?s[19]*s[43]:-1);answer(m,s,version,steps,free,way.seed??0,way.manner.lash);offended(m,s,free,events,steps,version,way.seed??0,way.manner);if(version>=25){fights(m,s,free,way.manner);unsure(m,s,version,free,clock,way.seed??0)}kept(m)}
+  if(!riderless&&c.mode===0)onTheRein(m,s,free,version,flying?way.stood??9:land)
   ridden(m,clock,way.seed??0,s,riderless?0:free,way.manner,version>=26?{c,stood:fidgets,rung:c.circuit&&c.g.length>2?Math.min(s[0]/120,ago(H.Start)):1e3}:undefined)
   uneven(m,s,free,clock,way.seed??0,c,version)
   afterwards(m,events,s,free,way.seed??0,way.manner.jig,way.manner.glad)
+  // Last of all, for over a fence nothing else moves them.
+  if(version>=earsSince&&c.mode===0&&!riderless){
+   const of=(k=0)=>({fence:k,seed:way.seed??0,high:c.g[k]?.h??1,pricks:way.manner.ears}),down=lastOf(events,H.Landing,s[0])
+   if(up)earsAfter(m,way.stood!+to+s[43],of(left),1-smooth((to+s[43])/.08)),earsOver(m,to+s[43],to,of(lastOf(events,H.TakeOff,s[0])?.index));else if(down)earsAfter(m,ago(H.Landing),of(down.index))
+  }
  })
 }

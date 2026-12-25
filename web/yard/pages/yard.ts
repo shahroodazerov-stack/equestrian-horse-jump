@@ -26,6 +26,7 @@ import {announce,legend,ui} from '../../ui'
 import {input as handOf,type Input} from '../barn/input'
 import {ears,type Ears} from '../barn/sound'
 import {judge} from '../care'
+import {habitsOf} from '../habits'
 import type {Deed} from '../hands'
 import {weekOf,type Life} from '../life'
 import {treats} from '../care'
@@ -89,7 +90,7 @@ function raise(way:Way){
  if(made)later(200,()=>step_(way));else if(models){void showStill(...hour()).then(()=>build(mine));knock()}
 }
 const hour=()=>[hourOf(weekOf(all.at),spent(all),all.list[0]?.seed),weekOf(all.at)] as const
-function knock(){later(140,()=>hear?.play('bolt1',1,.25));const munch=()=>{if(showing||mode!=='box'||stall().away)return;hear?.bed('chew',.7);hear?.bed('wind',.5);later(200,munch)};later(700,munch)}
+function knock(){later(140,()=>hear?.play('bolt1',1,.25));const munch=()=>{if(showing||mode!=='box')return;if(!stall().away)hear?.bed('chew',.7);{const [h,week]=hour();hear?.air('box',{...h,week},.5)};later(200,munch)};later(700,munch)}
 const light=()=>document.body.classList.remove('yard-dark')
 // The files of the barn come while the first page stands still.
 whileNobodyWaits({home:()=>app.screen==='home'&&!!app.view,heavy:()=>app.cfg.quality!==1,hour:()=>{const all=stalls(app.disk.career);return [hourOf(weekOf(all.at),spent(all),all.list[0]?.seed),weekOf(all.at)]},texture:()=>app.view.r.capabilities.maxTextureSize,low})
@@ -104,7 +105,7 @@ async function build(mine:number){
   made=got;step_('in')
  }catch(error){console.error(error);light();document.body.classList.remove('yard-far');if(mine===turn)toast(tr`The picture of the yard could not be loaded.`)}
 }
-const guest=()=>{const s=stall(),l=now;return {look:looks(s),mood:l?moodOf(l,all.at):{manner:{} as never,seed:1,lively:.5},slate:slate(),away:!l,dirt:l?.body.dirt??0,shine:l?.body.shine??50,weight:l?.body.weight??50,body:bodyIn(s,all.saved),beside:besides(all,at,looks),week:hour()[1],hour:hour()[0],hot:warmOf(s.horse),chain:!!l&&chained(l,all.at),...monday()}}
+const guest=()=>{const s=stall(),l=now;return {look:looks(s),mood:l?moodOf(l,all.at):{manner:{} as never,seed:1,lively:.5},slate:slate(),away:!l,dirt:l?.body.dirt??0,shine:l?.body.shine??50,weight:l?.body.weight??50,body:bodyIn(s,all.saved),beside:besides(all,at,looks),week:hour()[1],hour:hour()[0],hot:warmOf(s.horse),chain:!!l&&chained(l,all.at),habit:all.saved?habitsOf(s.horse.id):undefined,...monday()}}
 // What a career horse has brought home, and what of it nobody has put away yet.
 const own=()=>all.saved?app.disk.career:undefined
 function monday(){const s=stall(),c=own();if(!c||!now)return {};const won=rosettesOf(c,s.horse);return {won,fresh:loose(won,now,all.at,c,s.horse),back:backFrom(c.state,s.horse,now,all.at),warm:warmLeg(now,all.at)}}

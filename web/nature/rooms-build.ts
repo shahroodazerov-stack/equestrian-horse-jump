@@ -10,6 +10,7 @@ import {limb,mix3} from './place-kit'
 import {placeProp} from './props'
 import {breath,windShader} from './wind'
 import {nearRows,plainShade} from '../cells'
+import {raiseCompany} from './company'
 import {wayOf} from './progress'
 import {roots} from './roots'
 import {raiseThings} from './rooms-things'
@@ -18,6 +19,7 @@ import {bank,earth} from './bank'
 import {Pieces} from './batch'
 import {raiseYard,wallPiece,yardOf} from './masonry'
 import {erratic,raiseErratics} from './erratics'
+import {asides} from './beside'
 import {bankAt,clearOf,culmAt,grownOf,roomsOf,sidesOf,type Culm,type Room} from './rooms'
 
 type Q=()=>number
@@ -25,7 +27,7 @@ const {abs,sin}=Math
 export function buildRooms(root:T.Object3D,r:Relief,clock:T.IUniform<number>,low:boolean){for(const part of roomsInParts(root,r,clock,low))void part}
 // Room by room, so that the picture behind which a land is made never stands still for long.
 export function* roomsInParts(root:T.Object3D,r:Relief,clock:T.IUniform<number>,low:boolean):Generator<undefined,void>{
- const list=roomsOf(r.c),g=grownOf(r);if(!list.length||!g)return
+ const rooms=roomsOf(r.c),list=[...rooms,...asides[r.c.land??'']??[]],g=grownOf(r);if(!rooms.length||!g)return
  const clear=clearOf(r),banks=new Pieces('Banks',earth(r))
  for(const [i,o] of list.entries()){
   if(o.bank)bank(root,r,o,i,clear,clock,low,banks)
@@ -40,7 +42,7 @@ export function* roomsInParts(root:T.Object3D,r:Relief,clock:T.IUniform<number>,
  }
  if(g.culms.length)bamboo(root,g.culms,clock,low)
  raiseSites(root,r,clock,low);yield
- banks.raise(root,low);yield;raiseYard(root,r);raiseErratics(root,r,clock)
+ banks.raise(root,low);yield;raiseYard(root,r);raiseErratics(root,r,clock);yield;raiseCompany(root,r,clock,low)
 }
 // The feet of the great trees (roots.ts), and lianas, in curtains beside the way and in short ends above it, where no rider and no lens can reach them.
 function wood(root:T.Object3D,r:Relief,o:Room,no:number,clear:(x:number,v:number)=>number,low:boolean){

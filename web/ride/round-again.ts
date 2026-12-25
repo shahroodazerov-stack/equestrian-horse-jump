@@ -11,8 +11,22 @@ export const roomToTurn=3.2 // metres from the rail
 // fence of the ring, for the one that stands before it on the same line, and that he has jumped.
 // `bend`: the radius that he can turn in at his pace, in the ring. `free`: he goes to where he turns
 // in without a turn before it, because he has just made one.
-export function roundAgain(from:P,to:Fence,field?:readonly Fence[],moving=false,yaw?:number,sand?:readonly Fence[],bend=8,free=false):P[]{
- if(!field)return way(from,to,field,moving,yaw,sand,bend,free,1,14)
+// `ring`: every fence of the ring, for a horse that stands in front of his own after a stop.
+export function roundAgain(from:P,to:Fence,field?:readonly Fence[],moving=false,yaw?:number,sand?:readonly Fence[],bend=8,free=false,ring?:readonly Fence[]):P[]{
+ let bill=Infinity
+ if(!field){
+  // In the ring the usual way led over another fence from more than a third of the places, and he stopped there
+  // once more. Then he goes the other way round, wider or closer, or turns in sooner or later.
+  const usual=way(from,to,field,moving,yaw,sand,bend,free,1,11);if(!ring)return usual
+  const near=ring.filter(o=>o.p[0]!==to.p[0]||o.p[1]!==to.p[1])
+  let best=usual,least=crosses(usual,to,near)
+  if(least)for(const straight of [0,14,20,11,24,9])for(const broad of [11,8,14,18,6,22,27])for(const side of [1,-1] as const){
+   const path=way(from,to,field,moving,yaw,sand,bend,free,side,broad,1,straight)
+   const cost=10*crosses(path,to,near)+squeezed(path)+.3*Math.max(0,8-broad)+(straight?.2*Math.abs(17-straight):0)+(side<0?.5:0)
+   if(cost<least*10-.01&&(best===usual||cost<bill)){best=path;bill=cost}
+  }
+  return best
+ }
  // Another fence may stand in his way, most often the other choice at the same number, and a stop there
  // counts like any other. Then he goes round on the other side, or wider, or turns sooner. And the narrower
  // the fence, the longer he needs straight in front of it to find its middle, out of a bend he can ride.
@@ -58,13 +72,37 @@ const meets=(path:readonly P[],to:Fence,field:readonly Fence[])=>{
  }
  return n
 }
+// How many fences of the ring stand in his way. Coming at one or passing it closely counts for a part.
+// A horse rides up to three metres beside the way that he is shown.
+const room=3.5
+const crosses=(path:readonly P[],to:Fence,fences:readonly Fence[])=>{
+ let n=0
+ for(const o of fences){
+  if(o.k===0)continue
+  const free=(o.w??4)/2;let met=0,at=0
+  for(let i=1;i<path.length;i++){
+   const [a,b]=path[i-1]!,[c,e]=path[i]!,A=(a-o.p[0])*o.d[0]+(b-o.p[1])*o.d[1],B=(c-o.p[0])*o.d[0]+(e-o.p[1])*o.d[1]
+   // A horse that comes at a fence takes it for the next one from nine metres away, also when he only wants to go by.
+   const far=Math.hypot(c-a,e-b)
+   if(o.num!==to.num&&B<0&&B>-9&&B-A>.35*far&&Math.abs((c-o.p[0])*o.d[1]-(e-o.p[1])*o.d[0])<free+room-1)at+=far
+   // The first part of the same combination is jumped again on the way in.
+   if(A*B>0||A===B||o.num===to.num&&B>A)continue
+   const t=A/(A-B),beside=Math.abs((a+(c-a)*t-o.p[0])*o.d[1]-(b+(e-b)*t-o.p[1])*o.d[0])
+   met=Math.max(met,beside<free+.6?1:Math.max(0,.7*(free+room-beside)/room))
+  }
+  n+=Math.max(met,Math.min(1,at/9))
+ }
+ return n
+}
+// Where the boards take the bend out of a way it has points close together or a corner in it.
+const squeezed=(path:readonly P[])=>{let n=0;for(let i=2;i<path.length;i++){const [a,b]=path[i-2]!,[c,e]=path[i-1]!,[u,v]=path[i]!,p=Math.hypot(c-a,e-b),q=Math.hypot(u-c,v-e);if(p>.05&&q>.05){const turn=Math.acos(Math.max(-1,Math.min(1,((c-a)*(u-c)+(e-b)*(v-e))/p/q)))/((p+q)/2);if(i>12&&turn>.22)n+=.4}}return n}
 function way([x,y]:P,{p,d:[dx,dy],num}:Fence,field:readonly Fence[]|undefined,moving:boolean,yaw:number|undefined,sand:readonly Fence[]|undefined,bend:number,free:boolean,turn:1|-1,broad:number,on=1,straight=0):P[]{
  const ring=!field,behind=(field??sand??[]).filter(o=>sand&&ring||o.num!==num).map(o=>[(p[0]-o.p[0])*dx+(p[1]-o.p[1])*dy,Math.abs((o.p[0]-p[0])*dy-(o.p[1]-p[1])*dx)]).filter(([far,side])=>far>0&&side<(ring?4:22)).map(([far])=>ring?far:far-13)
  // In the ring there is seldom room for a turn between two fences of one line. Then he starts
  // behind the other one, goes past it at `gap` metres and takes this one a little from the side.
  const other=ring?Math.min(...behind):Infinity,past=other<27,gap=3.8
- const long=!ring?straight||Math.max(13,Math.min(27,...behind)):past?other+4:17
- const beside=(x-p[0])*dy-(y-p[1])*dx,side=ring?(p[0]*dy-p[1]*dx)>0?-1:1:(beside<0?-1:1)*turn,nx=dy*side,ny=-dx*side,aside=ring?11:broad,r=!moving?1.9:ring?bend:broad,path:P[]=[[x,y]]
+ const long=!ring?straight||Math.max(13,Math.min(27,...behind)):straight||(past?other+4:17)
+ const beside=(x-p[0])*dy-(y-p[1])*dx,side=ring?((p[0]*dy-p[1]*dx)>0?-1:1)*turn:(beside<0?-1:1)*turn,nx=dy*side,ny=-dx*side,aside=broad,r=!moving?1.9:ring?bend:broad,path:P[]=[[x,y]]
  const hold=(v:number,most:number)=>Math.min(most,Math.max(-most,v))
  // Inside the boards of the ring. In the country there is room everywhere.
  const fit=([a,b]:P):P=>ring?[hold(a,41),hold(b,56)]:[a,b]
@@ -81,7 +119,7 @@ function way([x,y]:P,{p,d:[dx,dy],num}:Fence,field:readonly Fence[]|undefined,mo
  }
  const out=off?room:moving?2*r:aside,lane:P=[x+out*nx,y+out*ny],bent:P=[lane[0]-dx*run,lane[1]-dy*run]
  for(let i=1;i<=24;i++)path.push(fit([lane[0]-dx*run*i/24,lane[1]-dy*run*i/24]))
- const slant=past?gap*long/other:0,from:P=[p[0]-dx*(run-back)+slant*nx,p[1]-dy*(run-back)+slant*ny],m:P=[(bent[0]+from[0])/2,(bent[1]+from[1])/2]
+ const slant=past&&!straight?gap*long/other:0,from:P=[p[0]-dx*(run-back)+slant*nx,p[1]-dy*(run-back)+slant*ny],m:P=[(bent[0]+from[0])/2,(bent[1]+from[1])/2]
  const e:P=[bent[0]-m[0],bent[1]-m[1]],wide=Math.hypot(...e)
  for(let i=1;i<=24;i++){
   const t=Math.PI*i/24,c=Math.cos(t),s=wide*Math.sin(t)
