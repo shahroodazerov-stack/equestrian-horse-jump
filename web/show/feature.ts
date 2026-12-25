@@ -37,6 +37,7 @@ import {fromSingle,mares} from './from-single'
 import {fromTrail} from './from-trail'
 import {Happens} from '../../content/ride-events'
 import {Visitor} from './duel/visitor'
+import {aim} from '../interface/clock-page'
 import {Race} from '../sound/race'
 import {across,fromProgram,inAthens} from './from-program'
 import {gate,muster,walksOut} from './entrance'
@@ -78,7 +79,7 @@ function situation(first=app.grandPrix):Situation|undefined{
  const said=fromSingle(app.course,app.horse,you,rivals(),off?'jumpoff':twoRounds(app.course)?'first':'only',off?{time:first!.line.time,limit:first!.course.limit}:undefined,
   // The first of two riders is not the last, and the short course stays open for the next try.
   dueling()&&!app.duel!.turn||clocked()?1:0)
- if(said&&clocked())said.timed=true
+ if(said&&clocked()){said.timed=true;const to=aim();if(to)said.beside={name:to.name,time:to.time}}
  // Two riders on one computer: the class is over when both of them have ridden.
  if(said&&app.duel){said.duo=app.duel.turn?2:1;said.start={pos:said.duo,of:2}}
  return said
