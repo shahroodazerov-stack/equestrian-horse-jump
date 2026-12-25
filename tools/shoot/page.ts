@@ -25,9 +25,11 @@ import {presets} from '../../web/view/presets'
 import {cropper,regionOf} from './crop'
 import * as school from './school'
 import {study} from '../../web/horse/pace-change'
+import {told} from '../../web/people/crowd-mood'
+import {tellOf} from '../../web/people/feature'
 
 type Eye={v:number[],world?:boolean,gate?:boolean,title?:boolean}
-export type Ask={course?:string,hour?:number[],round?:boolean,calm?:boolean,weather?:number[],turn?:number[],feel?:number[],saved?:any,rider?:string[],site:number,tick:number,cam:number,night:boolean,evening:boolean,mount:number,eye?:Eye,near?:number[],ring?:number,title?:boolean,before?:boolean,at?:number[],home?:number[],herd?:number[],flock?:number[],done?:number,crop?:string|number[]}
+export type Ask={scene?:string[],course?:string,hour?:number[],round?:boolean,calm?:boolean,weather?:number[],turn?:number[],feel?:number[],saved?:any,rider?:string[],site:number,tick:number,cam:number,night:boolean,evening:boolean,mount:number,eye?:Eye,near?:number[],ring?:number,title?:boolean,before?:boolean,at?:number[],home?:number[],herd?:number[],flock?:number[],done?:number,crop?:string|number[]}
 export type Way={preset?:keyof typeof presets,frames:number,pace:number,low:boolean,rich:boolean,draft?:boolean,fresh?:boolean,look?:number[],yard?:unknown,crop?:string|number[],times?:number}
 
 // Later versions of the game keep one simulation for each age of a ride.
@@ -142,6 +144,8 @@ export async function open(canvas:HTMLCanvasElement){
   }
   // Falls, spooks and stops are told by the ride. The old rides of the fixed views have none.
   view.actor.way.ride=run.version>=22||site>=200?run.rec:undefined
+  // The public knows the same, and what goes on around the ride.
+  const heard=ask.saved?tellOf(run):undefined,scene=ask.scene?{what:ask.scene[0] as 'arrives'|'prizes',age:Number(ask.scene[1])}:undefined;told.of=()=>heard;told.scene=()=>scene
   run.seek(tick)
   let s=run.s
   study.off=!!ask.before

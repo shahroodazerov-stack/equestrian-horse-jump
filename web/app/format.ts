@@ -77,7 +77,9 @@ export const tall=(c:Course)=>(Math.round(Math.max(...c.g.filter(g=>g.k).map(g=>
 // A course built lower or higher has the letters of its height behind its own.
 const className=(i:number,c:Course)=>classes[i]&&`${classes[i]} ${tall(c)} m`
 const plainName=(c:Course)=>c.circuit&&!c.entry?className(coursesAt(c.circuit.site).slice(0,4).findIndex(q=>c.id.startsWith(q.id)),c):undefined
-export const titleOf=(c:Course)=>plainName(c)||(c.name.startsWith(townOf(c)+' · ')?say(c.name.slice(townOf(c).length+3)):say(c.name))
+// The second round of a Grand Prix is its jump-off, and not the class that is ridden over the same course.
+const ofGrandPrix=(c:Course,first=app.grandPrix?.course)=>first&&c!==first&&!c.entry&&c.circuit?.site===first.circuit?.site?plainName(first):undefined
+export const titleOf=(c:Course,first?:Course)=>(p=>p&&tr`${p}, jump-off`)(ofGrandPrix(c,first))||plainName(c)||(c.name.startsWith(townOf(c)+' · ')?say(c.name.slice(townOf(c).length+3)):say(c.name))
 export const classes=[tr`Grand Prix`,tr`Speed class`,tr`Classic`,tr`Speed Derby`]
 // The picture of a place under public/venues. At home it is the horse in its box.
 export const scenery=(c:Course)=>atHome(c)?'../home-wide':c.land?'land-'+c.land:c.mode===2?'country':c.mode===1?'dressage':c.night?c.circuit&&c.circuit.site?String(c.circuit.site):'night':String(c.circuit?.site??0)

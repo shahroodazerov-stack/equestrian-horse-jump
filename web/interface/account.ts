@@ -6,6 +6,7 @@ import {length,type Course,type P} from '../../content/courses'
 import {challenge,goldTime} from '../../content/pace'
 import {Happens} from '../../content/ride-events'
 import type {Ride} from '../vault'
+import type {Legs} from './legs'
 import {trace,type Point} from './trace'
 import {round,type Judged} from './verdict'
 export type Jump=Judged&{
@@ -23,6 +24,7 @@ export type Ink='slower'|'steady'|'faster'
 export type Account={
  jumps:Jump[],line:Point[],asked:number,sections:Section[],extra:number
  clear:boolean,done:boolean,seconds:number,timeFaults:number,better?:{score:number,time:number}
+ legs?:Legs         // what his legs did in the strides of the round, where they were his own
 }
 // Metres a second the course wants. A class for gold wants the pace of gold.
 // Lessons have time to spare, so they ask what the lowest class would: 325 m/min.
@@ -59,7 +61,7 @@ export function betterOf(r:Ride,rides:readonly Ride[]){
   .sort((a,b)=>a.result.score-b.result.score||a.result.time-b.result.time)[0]
 }
 export function account(r:Ride,rides:readonly Ride[]=[],core?:WebAssembly.Module):Account{
- const c=r.c,{line,room}=core?trace(r,c,core):trace(r,c),asked=askedOf(c,r.horse),start=startOf(r)
+ const c=r.c,{line,room,legs}=core?trace(r,c,core):trace(r,c),asked=askedOf(c,r.horse),start=startOf(r)
  const near=(tick:number)=>{let a=0,b=line.length-1;while(b-a>1){const m=(a+b)>>1;if(line[m].tick<tick)a=m;else b=m}const p=line[a],q=line[b]??p,k=q.tick>p.tick?(tick-p.tick)/(q.tick-p.tick):0;return p.metres+(q.metres-p.metres)*Math.max(0,Math.min(1,k))}
  const zero=start?near(start.tick):0
  let landed:{tick:number,index:number}|undefined,at=0
@@ -105,7 +107,7 @@ export function account(r:Ride,rides:readonly Ride[]=[],core?:WebAssembly.Module
   return {from:p.name,to:q.name,at:p.tick,seconds,ridden:near(q.tick)-near(p.tick),planned,allowed:planned/asked,...(best?{best}:{})}
  })
  const res=r.result,over=r.events.filter(e=>e.type===Happens.TimeFaults).reduce((n,e)=>n+e.value,0)
- return {jumps,line,asked,sections,extra:sections.reduce((n,q)=>n+q.ridden-q.planned,0),clear:res.status===1&&!res.score,done:res.status===1,seconds:res.time,timeFaults:over,...(better?{better:{score:better.result.score,time:better.result.time}}:{})}
+ return {jumps,line,asked,sections,extra:sections.reduce((n,q)=>n+q.ridden-q.planned,0),clear:res.status===1&&!res.score,done:res.status===1,seconds:res.time,timeFaults:over,...(legs?{legs}:{}),...(better?{better:{score:better.result.score,time:better.result.time}}:{})}
 }
 export const nameOf=(c:Course,i:number)=>{const g=c.g[i];return g?g.k?g.num+(['','A','B','C'][g.part]||''):g.num?'finish':'start':''}
 // Where a ride is taken up for one fence: about eight seconds before it, but

@@ -71,11 +71,12 @@ export class Core{
  state:Float32Array
  knobs:Knob[]
  private words:number // of a report
+ private mark:number  // of the course as it stood when he rode in
  private a:any;private mem:ArrayBuffer
  private input:Float32Array;private buttons:Uint32Array;private events:Float32Array;private reports:Float32Array;private values:Float32Array
  constructor(wasm:WebAssembly.Module,public course:Course,public setup:Setup={}){
   const a:any=this.a=new WebAssembly.Instance(wasm,{}).exports;a._initialize();this.mem=a.memory.buffer
-  this.version=a.sim_create()
+  this.mark=hash(course);this.version=a.sim_create()
   if(!(this.version>=coreVersion))throw Error('Incompatible riding module')
   this.state=new Float32Array(this.mem,a.sim_get_state(),stateSize)
   this.input=new Float32Array(this.mem,a.sim_input(),this.version>=26?11:9)
@@ -102,7 +103,7 @@ export class Core{
    new Float64Array(this.mem,this.a.sim_bed(),room).set(all)
    settings.set([g.wet??0,g.passes??0],27)
   }
-  settings.set([...c.spawn,c.yaw,o.start??3,c.mode,c.limit,0,o.fatigue??0,hash(c),this.version,...felt(t),g.grip,g.deep,o.seed??0,...pools(c)])
+  settings.set([...c.spawn,c.yaw,o.start??3,c.mode,c.limit,0,o.fatigue??0,this.mark,this.version,...felt(t),g.grip,g.deep,o.seed??0,...pools(c)])
   if(this.version>=26){const k=o.tack??plainTack;settings.set([k.bit,k.leathers,k.spurs,k.studs],32)}
   const things=this.version>=24?o.things??[]:[]
   if(things.length){
@@ -119,6 +120,9 @@ export class Core{
   if(this.version>=ownBody)new Uint8Array(this.mem).set(new Uint8Array(gatesOf(c,o.built)),this.a.sim_posts())
   if(!this.a.sim_load_course(c.g.length,this.version))throw Error('Invalid course data')
  }
+ // A fence was built in another way while the ride goes on, see setFence in run.ts. The
+ // course is read again and the horse put back into the same instant: he has not moved.
+ rebuilt(built?:number[][]){const at=this.snapshot();if(built)this.setup={...this.setup,built};this.load();this.restore(at)}
  step(c:Controls,cb:(e:RideEvent)=>void){
   this.input[0]=this.state[0]+1;for(let i=1;i<this.input.length;i++)this.input[i]=c[i-1]??0;this.buttons[6]=c[5];this.buttons[7]=c[6]
   const n=this.a.sim_step(),e=this.events

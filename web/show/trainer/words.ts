@@ -195,6 +195,8 @@ export const after:Readonly<Record<string,string|readonly string[]>>={
  'one-leg':'You took your leg off just before the fence. Keep it on until he’s up.',
  'near-leg':'He did that one without you. Keep your leg on in the last stride.',
  'many-leg':'Your leg keeps coming off a stride too soon. Keep it on until he’s up.',
+ 'one-beat':'Your leg and his stride didn’t meet before that one. One, two, leg.',
+ 'many-beat':'Your legs keep missing his stride. Count with him. One, two, leg.',
  'one-behind':'You got left behind. Fold when his shoulders come up.',
  'near-behind':'You were a bit behind him there. Fold when he goes up.',
  'many-behind':'You’re behind him a lot of the time. Look at the next fence, and fold when he goes up.',
@@ -255,7 +257,71 @@ export const after:Readonly<Record<string,string|readonly string[]>>={
  clock:'That took far too long. If one goes wrong, leave it and ride the next.',
  finish:'There were still fences to jump. Count them before you ride.'
 }
-const small=['','one','two','three','four','five','six','seven','eight','nine','ten']
+// When somebody has come to ride against you at home (web/show/duel). She stands in the
+// ring, sees both of you, and has a word for it when there is something to say.
+export const duel={
+ start:['When you’re ready, both of you.','Off you go then, both of you.'],
+ ahead:['You’re in front.','You’re ahead, but not by much.'],
+ clear:['You’re well in front. No need to rush it.'],
+ behind:['You’re a bit behind. Make it up in the turn.','You’re behind. Turn sooner.'],
+ adrift:['You’re a long way behind. Ride on.'],
+ level:['Nothing in it.','You’re level.'],
+ took:['Now you’re in front.'],
+ gave:['You’ve let that go. You’re behind now.'],
+ theirs:['That was a rail, and it isn’t yours. Just stay clear.','Not your pole. Leave yours up and that’s enough.'],
+ mine:['That one’s down. Keep going, it’s not over.','One down. Don’t stop riding.'],
+ each:['That’s one each now.','Now you’ve both had one.'],
+ calm:['You’ve got time. Leave this one up.'],
+ last:['Last one, and it’s close.','One more. It’s close.'],
+ // Both are home.
+ wonNose:['That was close, and it’s yours.','You had that by a nose.'],
+ wonTime:['You won that on the clock.','That’s yours. You were quicker.'],
+ wonFar:['That’s more than a second. You won that easily.'],
+ wonClear:['You left them all up, so it’s yours.'],
+ wonFewer:['You had fewer down, so it’s yours.'],
+ lostNose:['So close. You lost that by a nose.'],
+ lostTime:['You were a bit slow today. That one’s gone.','Beaten on the clock. Have a look where you lost it.'],
+ lostFar:['That’s more than a second. You can ride that a lot tighter.'],
+ lostQuick:['You were quicker, but the rail decides it.'],
+ lostRail:['The rail costs you that one.'],
+ even:['The same time. I don’t think I’ve seen that before.'],
+ // What it was about: the entry of the next show, or who carries the poles.
+ entryWon:['And your entry’s paid.','So that’s your entry paid.'],
+ entryLost:['And you’re paying the entry.','That’ll be the entry, then.'],
+ polesWon:['And you don’t have to carry a single pole.','You can leave the poles where they are.'],
+ polesLost:['So you’re putting the poles away.','And the poles are yours to carry.']
+} as const
+export type DuelWord=keyof typeof duel
+// In the lane behind the gate, before a great class. She walks beside him and has one thing
+// to say, and the rider has to be able to do it. Which one, web/show/trainer/lane.ts decides.
+// The # is the number of a fence.
+export const lane={
+ // What the last round of this horse has shown.
+ fell:['Forget the last one. Sit down, look up, and ride.'],
+ stopped:['He said no last time. Both legs, all the way to the fence.'],
+ last:['You had the last one down last time, so keep riding until it’s behind you.'],
+ late:['You were too slow last time. Don’t wait in the turns.'],
+ combination:['It’s been the combinations lately. Sit up as soon as he lands in the first one.'],
+ oxer:['It’s been the oxers lately, so keep your leg on until he’s in the air.'],
+ upright:['It’s been the uprights lately. Sit up three strides before them.'],
+ water:['You’ve had a foot in the water before. Go forward to it, all the way.'],
+ won:['You won the last one with him, so don’t change anything.'],
+ clear:['He was clear last time, so don’t change anything.'],
+ tired:['He’s a bit tired today. Leave him alone wherever you can.'],
+ // What this course asks.
+ seen:['Number # is the one like the one they all had down. Take your time to it.'],
+ parts:['Number # is where they’ll have it down. Sit up after the first part.','Give him time at number #. In quietly, and then ride.'],
+ big:['Number # is the big one. Leg on, and leave his mouth alone.','Keep something in hand for number #. That’s the big one.'],
+ calm:['You know the course. Breathe out, and then go.','Jump the first one before you think about the rest.'],
+ // The jump-off.
+ lead:['You’re the first one back in. Leave them all up, and then they have to chase you.'],
+ open:['Nobody’s been clear yet. You don’t have to be quick, you have to be clear.'],
+ chase:['Somebody’s clear already. Same canter as before, and turn as soon as he lands.','There’s a time to beat now. Don’t go faster, turn shorter.'],
+ only:['You’re the last one in, and nobody’s clear. Just bring him home.'],
+ final:['You’re the last one in. You know the time, so go and get it.']
+} as const
+export type LaneWord=keyof typeof lane
+const small=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen']
 // The page may call a mare he or she.
 const either:Record<string,string>={he:'s?he',him:'(?:him|her)',his:'(?:his|her)',himself:'(?:him|her)self'}
 const shape=(on:string)=>new RegExp('^'+on.split(/(\*|#)/).map(p=>p==='*'?'.*?':p==='#'?'(\\d+)':p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\b(?:himself|him|his|he)\b/gi,w=>either[w.toLowerCase()])).join('').replace(/\\\.$/,'\\.?')+'$','i')
@@ -263,11 +329,12 @@ const shape=(on:string)=>new RegExp('^'+on.split(/(\*|#)/).map(p=>p==='*'?'.*?':
 export const hers=(s:string)=>s.replace(/\b(himself|him|his|he)\b/gi,w=>{const v=({himself:'herself',him:'her',his:'her',he:'she'} as Record<string,string>)[w.toLowerCase()];return w[0]<'a'?v[0].toUpperCase()+v.slice(1):v})
 const made=words.map(r=>({...r,re:shape(r.on)}))
 const put=(s:string,n:number)=>{const w=small[n],t=s.replace('#',w);return t[0].toUpperCase()+t.slice(1)}
+export const laneWord=(k:LaneWord,which:number,n?:number)=>{const say=lane[k],s=say[which%say.length];return n&&small[n]?put(s,n):s}
 // What she says for a sentence on the page, and whether it is urgent.
 export function aloud(page:string):{key:string,say:string[],now:boolean}|undefined{
  for(const r of made){
   const m=r.re.exec(page);if(!m)continue
-  const n=+(m[1]??0);if(r.say.some(s=>s.includes('#'))&&!small[n])return
+  const n=+(m[1]??0);if(r.say.some(s=>s.includes('#'))&&(n>10||!small[n]))return
   return {key:r.on+(m[1]??''),say:r.say.map(s=>s.includes('#')?put(s,n):s),now:!!r.now}
  }
 }
@@ -281,5 +348,7 @@ export function script():{text:string,on:string,now:boolean}[]{
  // A number is a fence or a count of strides, so it stays small.
  for(const r of words)for(const s of r.say)if(s.includes('#'))for(let n=/number/.test(s)?2:3;n<(/number/.test(s)?8:10);n++)add(put(s,n),r.on,!!r.now);else add(s,r.on,!!r.now)
  for(const [k,say] of Object.entries(after))for(const s of [say].flat())add(s,k,false)
+ for(const [k,say] of Object.entries(duel))for(const s of say)add(s,'duel '+k,k!=='start')
+ for(const [k,say] of Object.entries(lane))for(const s of say)if(s.includes('#'))for(let n=2;n<small.length;n++)add(put(s,n),'lane '+k,false);else add(s,'lane '+k,false)
  return [...out.values()]
 }

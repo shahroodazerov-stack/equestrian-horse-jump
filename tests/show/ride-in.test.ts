@@ -4,32 +4,35 @@ import {strict as assert} from 'node:assert'
 import {readFileSync} from 'node:fs'
 import {isDrawn} from '../../content/drawn'
 import {coursesAt,formerly,stops,visit} from '../../content/circuit'
+import {neutral} from '../../content/horse'
+import {coreFile,newest} from '../../web/riding-core'
 import {entryOf} from '../../web/arena/entry'
 import {RideIn,lasts,porch} from '../../web/show/ride-in'
 import {open} from '../../web/show/ground'
 import {sight} from '../../web/show/replay/shots'
 import {plant} from './planted'
-const core=(f:string)=>new WebAssembly.Module(readFileSync(new URL('../../public/'+f,import.meta.url))),cores=[core('ride.wasm'),core('ride23.wasm')]
+const core=(f:string)=>new WebAssembly.Module(readFileSync(new URL('../../public/'+f,import.meta.url))),last=newest(0),riding=[21,23,last],cores=[core('ride.wasm'),core('ride23.wasm'),core(coreFile(last))]
 let n=0,courses=0,hidden=0,off=0,stopped=0
 // Every eighth course, and each one that was drawn for its own ring.
 for(const site of stops.keys())for(const [k,plain] of [...formerly(site),...coursesAt(site).filter(isDrawn)].entries()){
  if(!isDrawn(plain)&&n++%8)continue
  const c=visit(plain,site,0,stops[site].sand);if(c.mode!==0&&c.mode!==3||c.land)continue
  plant(c);courses++
- const where=`${stops[site].name} ${k}`,fences=JSON.stringify(c),version=courses%2?23:21,r=new RideIn(cores[version>21?1:0],c,site%3,version),at=porch(c),heard:number[]=[]
+ const where=`${stops[site].name} ${k}`,fences=JSON.stringify(c),which=courses%3,far=which===2?14:0,r=new RideIn(cores[which],c,site%3,riding[which],which===2?neutral:undefined,far),at=porch(c),heard:number[]=[]
  let was=r.sample(1)[2],blocked=0
- assert.ok(was<-66&&was>-76,`${where}: he begins at ${was.toFixed(1)}`)
- while(r.ticks<lasts*120){
+ assert.ok(was+far<-66&&was+far>-76,`${where}: he begins at ${was.toFixed(1)}`)
+ while(r.ticks<(lasts+far/3.1)*120){
   r.tick(e=>heard.push(e.type))
   const s=r.sample(1);assert.ok(s[2]>=was-.01&&s[2]-was<.05,`${where}: a jump of ${(s[2]-was).toFixed(2)} m`);was=s[2]
   // Between the posts of the gate, whose opening is 5.4 m wide.
   if(s[2]<-58)assert.ok(Math.abs(s[1]-entryOf(c))<.8,`${where}: beside the gate`)
-  if(r.ticks%30===0){const to=[s[1],1.4,-s[2]] as [number,number,number];if(Math.min(sight(c,at,to),open(c,at,to))<0)blocked++}
+  if(r.ticks%30===0&&s[2]>-76){const to=[s[1],1.4,-s[2]] as [number,number,number];if(Math.min(sight(c,at,to),open(c,at,to))<0)blocked++}
  }
  const s=r.sample(1),by=c.spawn[0]-entryOf(c)
  if(Math.abs(by)<3){
   off=Math.max(off,Math.hypot(s[1]-c.spawn[0],s[2]-c.spawn[1]))
-  assert.ok(s[4]<.4,`${where}: he still goes ${s[4].toFixed(1)} m/s`);stopped++
+  // On his own feet he comes to a halt in three steps and not at once.
+  assert.ok(s[4]<(which===2?1:.4),`${where}: he still goes ${s[4].toFixed(1)} m/s`);stopped++
  }else{
   // On his way to the start line, inside the boards.
   assert.ok(s[4]>2&&s[2]>-58.6&&Math.abs(s[1])<43.7,`${where}: at ${s[1].toFixed(1)}, ${s[2].toFixed(1)} with ${s[4].toFixed(1)} m/s`)
