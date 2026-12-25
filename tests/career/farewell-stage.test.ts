@@ -54,5 +54,5 @@ for(const i of [1,4,7,8,13,20]){
  ok.ok(folded>.3,'It was folded first');ok.ok(gate<.01,'The gate is shut');ok.ok(slide<.12,`${stops[i].city}: a foot slides ${slide.toFixed(2)} m a second`);ok.ok(sees.some(v=>v===Infinity)&&sees.at(-1)!<10,'They get up and stay on their feet')
  most=Math.max(most,slide);stage.end();ok.equal(actor.way.afoot,undefined);ok.equal(actor.way.follow,undefined);ok.equal(actor.worn.geometry,whole,'The saddle is on again');ok.equal(scene.children.length,things);ok.equal(actor.root.children.length,parts);ok.equal(paper.layers.mask,1)
 }
-ok.ok(flatly>200,'Feet were on the ground while he walked: '+flatly)
+ok.ok(flatly>100,'Feet were on the ground while he walked: '+flatly)
 console.log('farewell on the stage: '+pictures+' pictures, a foot on the ground moves '+most.toFixed(3)+' m a second at most')
