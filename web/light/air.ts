@@ -56,7 +56,7 @@ export function houseLights(){
     vec2 q=vec2((p.x-11.)/8.,(mod(p.y-7.,14.)-7.)/6.),k=vec2(at.x/10.,(p.y-35.)/8.);
     // A ring is lit for the cameras: between two pools there is two thirds of the light, and
     // it falls off over the last metres to the rail. A rider's face must not go out on the way.
-    float pool=.62+.44*exp(-dot(q,q))+.30*exp(-dot(k,k)),wall=smoothstep(25.,38.,max(p.x,p.y-28.))*smoothstep(9.,12.,at.y);
+    float pool=.62+.36*exp(-dot(q,q))+.20*exp(-dot(k,k)),wall=smoothstep(25.,38.,max(p.x,p.y-28.))*smoothstep(9.,12.,at.y);
     pool*=1.-.56*smoothstep(-8.,1.,max(p.x-${nave.x},p.y-${nave.l}));
     // The sand lights the vault from below.
     float high=mix(mix(.30,.17,smoothstep(3.,12.,at.y)),.46,smoothstep(15.,26.,at.y));

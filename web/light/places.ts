@@ -57,8 +57,9 @@ export const spots:Record<string,Spot>={
  glass:{plate:5,sun:[50,46],row:'midday',sand:[.634,.591,.543],clouds:false,rig:{sun:5.1,tint:[1.015,1,.975],sky:2.2,pale:.45},mood:{fill:.42,open:.97,toe:2.1}},
  // Two in the afternoon, beside the water.
  monaco:{plate:6,sun:[-112,56],rig:s(5.8,[1.05,1,.93],1.15,1.28,.0003),clouds:false},
- // Twenty minutes after sunset. web/light/nightfall.ts lights the ring.
- doha:{plate:33,rig:{sun:0,sky:.30,haze:.0004,disc:false,polar:0},row:'blue',mood:{open:.85,fill:.32,contrast:1.12}},
+ // Twenty minutes after sunset. web/light/nightfall.ts lights the ring. The paint of its sand was
+ // mustard under white lamps, twice as yellow as that of any other ring.
+ doha:{plate:33,sand:[.70,.725,.84],rig:{sun:0,sky:.30,haze:.0004,disc:false,polar:0},row:'blue',mood:{open:.85,fill:.32,contrast:1.12}},
  // web/light/nightfall.ts lights the hall. The paint of its sand is a deep yellow, made
  // for bluer lamps. In the photographs of the show it is grey, and darker than one thinks:
  // the public sits in the dark, and at .70 the sand was as light as at noon.
@@ -136,9 +137,9 @@ export const evenings:Record<string,Spot>={
 export const lampAxis=(side:number,end:number)=>V(31*side,24,32*end)
 // Paris after dark, web/light/palace.ts: the key light is the row of lamps on the
 // right, the second row is made there. The plate and its sky are never seen.
-const palace:Spot={plate:11,sun:[62,53],rig:s(3.0,[1,.995,.98],.30,1.52,.0003,{disc:false,polar:0}),clouds:false,row:'lamps',sand:[.572,.538,.504],mood:{fill:.38,open:.79,toe:2.5,sky:.03}}
+const palace:Spot={plate:11,sun:[62,53],rig:s(3.0,[1,.995,.98],.30,1.52,.0003,{disc:false,polar:0}),clouds:false,row:'lamps',sand:[.505,.475,.445],mood:{fill:.38,open:.79,toe:2.5,sky:.03}}
 // Half past six, the jump-off: the same lamps, and the sky behind the iron is still blue.
-const palaceBlue:Spot={...palace,mood:{fill:.52,open:.90,toe:2.4,sky:.03}}
+const palaceBlue:Spot={...palace,mood:{fill:.54,open:.86,toe:2.4,sky:.03}}
 export const lampTurn=(right:number,high:number)=>{const [a,e]=[right,high].map(v=>v*Math.PI/180);return V(44*Math.sin(a)*Math.cos(e),44*Math.sin(e),-44*Math.cos(a)*Math.cos(e))}
 export const lateUnderGlass=(c:Course)=>c.mode!==2&&!c.land&&stops[c.circuit?.site??0].scene==='glass'&&(c.conditions?.hour??0)>=blueFrom
 // The lamps are lit from here on, and from here on the glass is black.
