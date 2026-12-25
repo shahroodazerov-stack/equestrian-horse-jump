@@ -1,5 +1,6 @@
 // Whoever runs past a fence with the line lent is led back to that fence, in the ring and across the
 // country, and not on to the next one. There each wrong fence costs 20, and he never came home.
+import {sampleGround} from '../../tools/riding/sample'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {coursesAt} from '../../content/circuit'
@@ -14,7 +15,7 @@ for(const c of [...trails,...rings])for(const side of [-1,1]){
  const version=newest(c.mode),core=new WebAssembly.Module(readFileSync(`public/ride${version}.wasm`)),help=packAssists(presets.guided,version)
  // A fence that stands alone, a while after the start: there he is steered out beside it and then let go.
  const at=c.g.findIndex((g,i)=>i>1&&g.k>0&&c.g.filter(q=>q.num===g.num).length===1),goal=c.g[at]!
- const run=new Run(core,c,0,help,0,0,undefined,{version});run.follow=true
+ const run=new Run(core,c,0,help,0,0,undefined,{version,ground:sampleGround(c)});run.follow=true
  let past=false,wrong=0,cleared=false,asked=-1
  const aside=(goal.w??5)/2+3.5,way=Array.from({length:60},(_,i):[number,number]=>{const f=i/2-15,o=side*aside*Math.min(1,(f+15)/12);return [goal.p[0]+f*goal.d[0]+o*goal.d[1],goal.p[1]+f*goal.d[1]-o*goal.d[0]]})
  while(!run.finished&&!cleared&&run.s[0]!<120*200){

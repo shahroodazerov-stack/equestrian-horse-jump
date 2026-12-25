@@ -1736,7 +1736,9 @@ void carry(float wanted){
  a.rein=w.rein-.030f*before;
  // The weight, the seat, and where he looks. The outer leg lies behind the girth.
  s.steer=follow(s.steer,wanted,10.f*(1-.5f*w.recover)*(.5f+.5f*hold));
- w.wavers=follow(w.wavers,w.unsure,2.5f);{const float fear=foresees();w.fears=follow(w.fears,fear,fear>w.fears?6.f:2.f);}s.wavers=s.speed>.8f?max(w.wavers,w.fears):0;
+ w.wavers=follow(w.wavers,w.unsure,2.5f);{const float fear=foresees();w.fears=follow(w.fears,fear,fear>w.fears?6.f:2.f);}
+ // Where he stands it is over, and it leaves him gently.
+ {const float now=s.speed>.8f?max(w.wavers,w.fears):0;s.wavers=now>s.wavers?now:follow(s.wavers,now,3.f);}
  // The look and the seat tell him where to. Reins and legs are what turns him.
  const float line=(s.mode==2&&helps(0)?1.7f:1.f)*tune.locks*locks();if(helps(1)||turns())s.steer=clamp(s.steer+dt*4*line,-1,1);
  a.look=tune.lookTurns*s.steer+line;a.side=tune.seatTurns*s.steer+.06f*line;a.ahead=w.sat>0?.17f*w.sat:.13f*w.sat*(1-.35f*settings[33]);a.up=w.high;
