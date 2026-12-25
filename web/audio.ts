@@ -155,6 +155,11 @@ export class ArenaAudio{
  // The stand goes on: the applause plays to its end, and the room it rings in stays.
  // Behind the finish the ring opens up again round a rider in the saddle.
  endRide(){this.saddle(false,.5);if(!this.applauding)this.closeRoom();this.nature?.clear();if(this.a)this.amb?.gain.setTargetAtTime(.002,this.a.currentTime,.15)}
+ // The page of a result lies over a ring that is still full: the people go on talking behind it.
+ linger(s:Float32Array,c:Course){
+  if(this.a?.state!=='running'||atHome(c))return
+  this.nature?.ride(s,c);if(!placeOf(c).alone&&c.mode!==2)this.bed?.ride(s,c,.55,.8)
+ }
  clear(){
   this.songs?.clear();this.free?.clear();this.nature?.clear();this.bed?.clear();this.dismiss(.1);this.fallen=false
   this.impacts.clear()

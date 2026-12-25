@@ -83,6 +83,12 @@ It lasts more than five minutes, and it used to keep the same loudness within 2 
 the hooves step back by up to 5 dB, the rider's legs with them, and the wind of his own pace comes forward. Four seconds before the next fence they
 return, so one hears that it is near before it can be read. Measured over 85 seconds of Montana: −15 to −17 dB at the fences, −22 to −23 dB far out, and a splash of −9 dB at the pond.
 
+## After the round
+
+The ring goes on behind the page of the result: `linger` in `web/audio.ts` keeps the air and, softer than in the round, the people. At home nobody watches, so it stays quiet there, and across the country only the air is left. On arrival at a show the place is heard, the sea and the masts in Cascais for one, behind the film and behind the still picture alike.
+
+`node tools/tests.mjs sound/evening`
+
 ## The balance of a whole round
 
 Measured over a minute of a round in Paris with `tools/sound/round.mjs`, whole and bus by bus, as the median of 400 ms in LUFS: hooves and ground −22, leather, bit and breath −27, the hall −32 between its reactions and −26 to −11 in them, the voices −15. Leg and rein lay nearly as high as the hooves in every stride, and a full hall 13 dB under them, which sounds empty. The whole stands at −17.

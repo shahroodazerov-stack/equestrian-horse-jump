@@ -30,6 +30,7 @@ import {app} from '../../app/state'
 import {today} from '../showday'
 import type {Career} from '../../career'
 import {onRide} from '../../app/ride/listen'
+import {stateSize} from '../../../content/ride-events'
 import {leads,wear} from '../armband'
 import type {Memory} from '../facts'
 import {freeze,looked,photograph} from './still'
@@ -47,6 +48,7 @@ type Play={
  still:boolean
  since:number,there:boolean,painted:number,stage?:Stage,first?:ReturnType<typeof firstView>,seen:boolean,clock:number,puff:number,pad:boolean,cut:number
 }
+const here=new Float32Array(stateSize)
 let now_:Play|undefined,stands:Course|undefined,held=false
 export function known(c:Course):Course{return stands&&(stands===c||JSON.stringify(stands)===JSON.stringify(c))?stands:c}
 
@@ -105,6 +107,10 @@ function plate(w:Play){
  w.cut=i;const box=ui.querySelector<HTMLElement>('.arrival');if(!box)return
  box.dataset.cut=w.own?'wall':w.still?'still':w.stage!.part.kind==='wall'?'wall':i===w.stage!.last?'last':i?'':'first'
 }
+// The place is heard as well, behind a photograph of it too. Its clock goes on through the cuts.
+function around(w:Play,at:number){
+ here.set(w.stage!.horse.subarray(0,here.length));here[0]=Math.round(at*120);app.audio.loop(false,here,false,w.a.course)
+}
 function heard(w:Play){
  return (e:Parameters<typeof app.audio.play>[0],s:Float32Array)=>{
   if(e.type===1)app.view.land.step(e.u,e.v,s[3],e.tick,e.limb,e.value,e.impression)
@@ -124,11 +130,12 @@ onScreen('arrival',{open:go,frame(_,dt){
  }
  if(held)return
  const step=Math.min(dt,.1)
- if(w.still){w.clock+=step;if(w.clock>=looked)end();return}
+ if(w.still){w.clock+=step;if(w.clock>=looked)end();else around(w,w.clock);return}
  const {stage}=w
  app.audio.impacts.listen(app.view.listener())
  stage.step(step,heard(w));app.audio.flush(stage.ticks,w.a.course)
  if(stage.at>=stage.seconds){end();return}
+ around(w,stage.at)
  plate(w);if(!canDraw())return
  discardDraw();draw(w,dt)
  // One hears it when he blows.
