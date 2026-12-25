@@ -31,9 +31,9 @@ export class Coach{
   if(gait<m.gait)return m.gait===3?{aids:['lead','legs'],text:tr`Canter`}:{aids:['legs'],text:m.gait===2?tr`Trot`:tr`Walk`}
   if(gait>m.gait)return m.gait===2?{aids:['back','reins'],text:tr`Trot, legs quiet`}:{aids:['reins'],text:tr`Walk, legs quiet`}
   if(m.lead&&gait===3&&s[8]!==m.lead)return {aids:['lead'],text:tr`Change lead`}
-  // Four changes, and he does only those that he is asked for. The first is asked for soon, the others leave him two strides to straighten.
+  // Four changes, and he has done only those that he was asked for. The time counts from the letter anew.
   if(j.changes!==this.changes||this.index!==j.index){this.index=j.index;this.changes=j.changes;this.changed=s[0]}
-  if(kind===8)return j.changes<4&&j.j>3&&s[0]-this.changed>(j.changes?200:60)?{aids:['lead'],text:tr`Change lead, ${j.changes+1} of 4`}:undefined
+  if(kind===8)return j.changes<4&&j.j>3&&s[0]-this.changed>200?{aids:['lead'],text:tr`Change lead, ${j.changes+1} of 4`}:undefined
   // A piaffe is ridden into, and nobody is on the spot at once out of a passage of two metres a second.
   const end=m.path.at(-1)!
   if(kind!==1&&j.moves[j.index+1]?.special===1&&speed>1.1&&Math.hypot(end[0]-s[1],end[1]-s[2])<4.5)return {aids:['legs','reins'],text:tr`Shorter and shorter`}
