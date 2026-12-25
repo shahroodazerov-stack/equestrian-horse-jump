@@ -105,7 +105,7 @@ export const going=[
   go1:['Oxer next.',{nshape:'oxer'},'spread'],
   go2:['Then a wide one, {nat}.',{nshape:'oxer',nwide:[100,200]},'spread'],
   go3:['Oxer off the {nhand} rein.',{nshape:'oxer',nturn:[60,300]},'spread'],
-  go4:['{Nat}, {nhigh}, {nwide} wide.',{nshape:'oxer'},'spread'],
+  go4:['{Nat}, {nhigh}, {nwide} wide.',{nshape:'oxer',nwide:[100,200]},'spread'],
   go5:['Oxer coming, and {she} could do with a bit more canter.',{nshape:'oxer',tempo:'slow'},'spread'],
   go6:['Nobody’s had this oxer down.',{nshape:'oxer',nfell:0,gone:[8,40]},'spread'],
   go7:['{Nnum}, the oxer, {nfell} down so far.',{nshape:'oxer',nfell:[3,40]},'spread'],
