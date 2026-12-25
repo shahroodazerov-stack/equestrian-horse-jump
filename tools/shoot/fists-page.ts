@@ -28,11 +28,12 @@ import {cameraman,type Take} from '../../web/view/cameras'
 import {moment,type Name} from '../../web/people/ride-moments'
 import {prizeFace} from '../../web/faces/prize'
 import '../../web/horse/feature'
+import {RideOut} from '../../web/show/way-out'
 import {loadPlate,plateFor,plate,rigFor,skyProbe,diffuseProbe,shareDiffuse,skyDome} from '../../web/photo-sky'
 import {shareSun} from '../../web/sun-shadow'
 const rad=Math.PI/180
 type Tick={s:Float32Array,down:number,prepared:number,turn:number,look:any,shoes:any}
-export type Shot={tick?:number,fence?:number,off?:number,start?:boolean,moment?:string,at?:number,nth?:number,side?:number,place?:number,face?:number[],eye?:number[],calm?:boolean,laid?:Record<string,number>,feel?:number[],late?:number,hide?:string,fingers?:number[]}
+export type Shot={home?:number,how?:string,tick?:number,fence?:number,off?:number,start?:boolean,moment?:string,at?:number,nth?:number,side?:number,place?:number,face?:number[],eye?:number[],calm?:boolean,laid?:Record<string,number>,feel?:number[],late?:number,hide?:string,fingers?:number[]}
 export async function open(W:number,H:number,who:number,low:boolean,version:number,ring:number,seed:string,skill_:string){
  const canvas=document.querySelector('canvas')!,{r}=await renderer(canvas);r.setSize(W,H,false);tagSubject();shareDiffuse();shareSun()
  const loader=new GLTFLoader(),[body,light]=await Promise.all([loader.loadAsync('./horse/body.glb').then(withLite),loader.loadAsync('./horse/body-lite.glb'),loadHide(),loadTack(),loadHair(),loadCloth(),loadWear(),loadRider(who)])
@@ -41,6 +42,8 @@ export async function open(W:number,H:number,who:number,low:boolean,version:numb
   run.step(man.ride(run.s),e=>events.push({...e}));const s=run.s
   ride[s[0]]={s:s.slice(),down:run.sinceTouchdown(s),prepared:run.prepared,turn:run.leanAt(s),look:structuredClone(run.lookAt(s)),shoes:run.shoesAt(s)?.slice()}
  }
+ // And on, out of the finish and down to a walk: {"home":12} is twelve seconds after it.
+ const finish=run.s[0],out=new RideOut(run,place);for(let i=0;i<120*30;i++){out.tick(e=>events.push({...e}));const s=run.s;ride[s[0]]={s:s.slice(),down:run.sinceTouchdown(s),prepared:run.prepared,turn:run.leanAt(s),look:structuredClone(run.lookAt(s)),shoes:run.shoesAt(s)?.slice()}}
  ride[0]??=ride[1];(window as any).ride=ride;const rec={events,c:place,version}
  const picture=broadcast(r,true),cam=new T.PerspectiveCamera(60,W/H,.02,60),crew=cameraman(cam,()=>({blur:1,shake:.6,speed:1,depth:1,side:0})),world=new T.Scene()
  const el=48*rad,az=48*rad,axis=new T.Vector3(Math.cos(el)*Math.cos(az),Math.sin(el),Math.cos(el)*Math.sin(az)),c={mode:0,g:[],circuit:{site:0,mount:0,sand:true}} as unknown as Course
@@ -61,9 +64,9 @@ export async function open(W:number,H:number,who:number,low:boolean,version:numb
  // The same ride, but nobody folded over that fence: what the springs of his aids do then. How far he is behind, 1 all of it.
  const behindAt=(off:number,much:number)=>{const a=newRegard(),out=new Map<number,any>();for(let t=Math.max(1,off-200);t<off+320&&t<ride.length;t++){const s=ride[t].s.slice();if(s[19]>=0&&t>=off)s[St.Weight]=-Math.min(much,.4+s[19]*4);trackAids(a,s);out.set(t,aidsOf(a))}return out}
  return async(o:Shot,frames:number)=>{
-  const late=o.late?behindAt(takeOff(o.fence??0),o.late):undefined,t0=performance.now(),tick=Math.max(1,Math.min(ride.length-1,(o.fence!==undefined?takeOff(o.fence):0)+(o.off??0)+(o.tick??0)))
+  const late=o.late?behindAt(takeOff(o.fence??0),o.late):undefined,t0=performance.now(),tick=Math.max(1,Math.min(ride.length-1,(o.fence!==undefined?takeOff(o.fence):o.home!==undefined?finish+Math.round(120*o.home):0)+(o.off??0)+(o.tick??0)))
   const way=actor.way as any;way.ride=o.feel?{events:[...events,{type:o.feel[0],value:o.feel[1],side:o.feel[2],limb:1,tick:tick-Math.round(o.feel[3]*120)}].sort((a,b)=>a.tick-b.tick),c:place,version}:rec
-  if(o.moment)moment(actor,o.moment as Name,o.at??0,{nth:o.nth,side:o.side as 1|-1|undefined});else moment(actor)
+  if(o.moment)moment(actor,o.moment as Name,o.at??0,{nth:o.nth,side:o.side as 1|-1|undefined,how:o.how as 'glad'|undefined});else moment(actor)
   // The face of the prize-giving, `place`, eight seconds after the name fell.
   if(o.place)actor.root.userData.mien=prizeFace(11+(o.at??0),8+(o.at??0),o.place,'');else delete actor.root.userData.mien
   const own=!o.eye&&!o.face,cam_=own?2:0;let f:any
