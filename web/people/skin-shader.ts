@@ -17,11 +17,14 @@ export type SkinLook={maps:SkinMaps,tone:readonly [number,number,number],shirt:T
  // Water in the eyes, see ride-face.ts.
  tears?:{value:number}}
 
-// The nine numbers of the light all round, read along any direction.
+// The nine numbers of the light all round, read along any direction. A lawn throws up green light, but between it and a face are
+// the horse, his neck and the rider's own lap. Beside photographs from lawns our skin was olive, on sand it had the colour of
+// real skin. So three quarters of what is greener than sand goes, at the same brightness. Blue sky and sand stay as they are.
 export const around=`
  vec3 soft_(vec3 n){
   #if defined(USE_LIGHT_PROBES)
-   return max(vec3(0.),getLightProbeIrradiance(lightProbe,n));
+   vec3 c=max(vec3(0.),getLightProbeIrradiance(lightProbe,n)),W=vec3(.30,.55,.15);float l=dot(c,W);c.g-=.75*max(0.,c.g-1.02*mix(c.b,c.r,.65));
+   return c*l/max(dot(c,W),1e-5);
   #else
    return vec3(0.);
   #endif
@@ -201,7 +204,7 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      float z_=abs(body.z),front=step(-.03,body.x),fore=smoothstep(.024,.034,body.y)*smoothstep(.062,.044,z_),nose=smoothstep(.0145,.0085,z_)*smoothstep(.010,-.002,body.y)*smoothstep(-.050,-.043,body.y),lip=smoothstep(.030,.014,z_)*smoothstep(-.0470,-.0510,body.y)*smoothstep(-.0660,-.0600,body.y),chin=smoothstep(.022,.010,z_)*smoothstep(-.080,-.086,body.y)*smoothstep(-.108,-.098,body.y),temple=smoothstep(.052,.060,z_)*smoothstep(-.004,.010,body.y);
      float bone=.55*exp(-pow((z_-.046)/.011,2.)-pow((body.y+.019)/.008,2.));damp_=heat*front*max(max(max(fore,nose),bone),max(.85*lip,max(.65*chin,.7*temple)))*(1.-red_)*(.70+.30*s_.b);
      float cheek=exp(-pow((z_-.045)/.022,2.)-pow((body.y+.036)/.021,2.))*(1.-red_),tip=smoothstep(.016,.006,z_)*smoothstep(-.026,-.036,body.y)*smoothstep(-.052,-.044,body.y);
-     blood+=heat*(.80*cheek+.36*tip)*(.88+.24*s_.b);oil_=mix(oil_*(1.-.50*heat*cheek),1.,.75*damp_);
+     blood+=heat*(.50*cheek+.24*tip+.16*front)*(.72+.56*s_.b);oil_=mix(oil_*(1.-.50*heat*cheek),1.,.75*damp_);
     }
     // Eyes that fill: the rims of the lids and the tip of the nose redden and shine. One drop may run down a cheek.
     flood_=min(abs(tears),1.);run_=0.;
@@ -299,6 +302,6 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      reflectedLight.indirectDiffuse+=soft_(aside_(normal,.8))*pow(1.-nv,3.5)*a*vec3(.030,.026,.023)*(1.-red_);}
     if(under_>.5){reflectedLight.directDiffuse*=shirt/max(albedo_,vec3(.01));reflectedLight.indirectDiffuse*=shirt/max(albedo_,vec3(.01));}`)
  }
- m.customProgramCacheKey=()=>'living-skin-50'
+ m.customProgramCacheKey=()=>'living-skin-52'
  return m
 }

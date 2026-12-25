@@ -157,6 +157,6 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
      }`)
    .replace('#include <aomap_fragment>','')
  }
- m.customProgramCacheKey=()=>'living-eye-9'
+ m.customProgramCacheKey=()=>'living-eye-10'
  return m
 }
