@@ -11,6 +11,8 @@ import {village} from './village'
 import {theRock} from './rock'
 import {picture as layered} from './view/textures'
 import {landmarks,beachClub,type Mark} from './landmarks'
+import {raise as raiseCity,type City} from './skyline/city'
+import {across} from './skyline/shade'
 
 export type Building={k:number,h:number,b:number,y:number,r:number,c:string,rc:string,m:string,n:string,p:number[],s?:number[]}
 export type Place={name:string,half:number,grid:number,relief:number[],level:number,sun:[number,number,number],water:{v:number[],i:number[]},buildings:Building[],far:Building[],trees:number[],marks?:Mark[],clear?:number[]}
@@ -389,7 +391,8 @@ export function estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:n
  buildings(root,near,region,axis,murk,lamps,'Near buildings')
  const town=buildings(root,rest,region,axis,murk,lamps,'Town');if(town)town.castShadow=town.receiveShadow=false
  buildings(root,own(d.far,true).concat(region.built??[]),region,axis,murk,lamps,'Skyline',2)
- const water=d.water.i.length?sea(sc,root,d,shade,region,murk,axis,night):undefined
+ const city=region.city&&raiseCity(root,region.city,{sun:axis,night,evening,murk,sc,low})
+ const water=d.water.i.length?sea(sc,root,d,shade,region,murk,axis,night,city):undefined
  // Trees where the map has them. Performance keeps the nearer half.
  const plan:Plant[]=[],r=rand(977),t=d.trees,count=t.length/5
  const shore=d.water.i.length?beach(found.shade,d.half,region.quay):()=>-999,pave=channel(found.cover,d.half,0)
@@ -419,28 +422,31 @@ export function estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:n
  if(region.surf&&region.parasols)beachClub(root,beach(found.shade,d.half,region.quay),low,region.parasols,region.hut_??0)
  const wave=forest(root as unknown as T.Scene,plan,region.woods,false,{name:'Trees'})
  const fete=fair?.finish()
- return {root,plan,step(s:Float32Array){wave(s[0]);stir(s[0]/120);fete?.(s[0]/120);water?.(s[0]/120)},dispose(){cover.dispose();shade.dispose()}}
+ return {root,plan,step(s:Float32Array){wave(s[0]);stir(s[0]/120);fete?.(s[0]/120);water?.(s[0]/120);city?.step(s[0]/120)},dispose(){city?.mirror.dispose();cover.dispose();shade.dispose()}}
 }
 
 // ---------------------------------------------------------------- water
-function sea(sc:T.Scene,root:T.Group,d:Place,shade:T.Texture,region:Region,murk:number,sun:T.Vector3,night:boolean){
+function sea(sc:T.Scene,root:T.Group,d:Place,shade:T.Texture,region:Region,murk:number,sun:T.Vector3,night:boolean,city?:City){
  const g=new T.BufferGeometry(),p:number[]=[],v=d.water.v,H=d.half
  for(let i=0;i<v.length;i+=2)p.push(v[i],d.level,v[i+1])
  const index=d.water.i.slice()
  // Beyond the survey the same water runs on to the horizon.
- {const o=p.length/3,q=[-1700,-H,H,1700];for(const z of q)for(const x of q)p.push(x,d.level,z);for(let j=0;j<3;j++)for(let i=0;i<3;i++)if(i!==1||j!==1){const a=o+4*j+i;index.push(a,a+4,a+1,a+1,a+4,a+5)}}
+ {const o=p.length/3,q=city?[-1700,-1480,-H,H,1480,1700]:[-1700,-H,H,1700],n=q.length,mid=n/2-1;for(const z of q)for(const x of q)p.push(x,d.level,z);for(let j=0;j<n-1;j++)for(let i=0;i<n-1;i++)if(i!==mid||j!==mid){const a=o+n*j+i;index.push(a,a+n,a+1,a+1,a+n,a+n+1)}}
  if(region.quay!==undefined){const o=p.length/3;for(const [x,z] of [[-H,-H],[H,-H],[H,region.quay],[-H,region.quay]])p.push(x,d.level,z);index.push(o,o+1,o+2,o,o+2,o+3)}
  // Triangles may be wound either way. Both faces are the same water.
  g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(index)
  const sky=(sc.getObjectByName('Cloud layer') as T.Mesh<T.BufferGeometry,T.ShaderMaterial>|undefined)?.material.uniforms,hills=(sc.getObjectByName('Surveyed horizon') as T.Mesh<T.BufferGeometry,T.ShaderMaterial>|undefined)?.material.uniforms
  const time={value:0},deep=new T.Color(region.deep??0x0d2a33),shallow=new T.Color(region.shallow??0x3c6a5c),fog=sc.fog as T.FogExp2|null
- const m=new T.ShaderMaterial({name:'Water',side:T.DoubleSide,defines:{...(sky?.plate?{SKY:''}:{}),...(hills?.map?{HILLS:''}:{})},
-  uniforms:{plate:sky?.plate??{value:null},azimuth:sky?.azimuth??{value:0},bias:sky?.bias??{value:1},gain:sky?.gain??{value:1},tint:sky?.tint??{value:V(1,1,1)},key:hills?.key??{value:V(3,3,3)},fill:hills?.fill??{value:1},hillMap:hills?.map??{value:null},hillSpan:hills?.span??{value:new T.Vector2(0,1)},
+ const m=new T.ShaderMaterial({name:'Water',side:T.DoubleSide,defines:{...(sky?.plate?{SKY:''}:{}),...(hills?.map?{HILLS:''}:{}),...(city?{CITY:''}:{})},
+  uniforms:{...(city?{city:{value:city.mirror},dark:{value:night?1:0}}:{}),plate:sky?.plate??{value:null},azimuth:sky?.azimuth??{value:0},bias:sky?.bias??{value:1},gain:sky?.gain??{value:1},tint:sky?.tint??{value:V(1,1,1)},key:hills?.key??{value:V(3,3,3)},fill:hills?.fill??{value:1},hillMap:hills?.map??{value:null},hillSpan:hills?.span??{value:new T.Vector2(0,1)},
    sun:{value:sun},shade:{value:shade},half_:{value:H},time,deep:{value:deep},shallow:{value:shallow},surf:{value:region.surf??0},chop:{value:region.chop??.5},air:{value:fog?.color??new T.Color(.6,.7,.8)},wood:{value:new T.Color(.035,.05,.02)}},
   // The far edge is lifted to the eye, so that the water meets the sky.
   vertexShader:'varying vec3 at3;void main(){vec4 w=modelMatrix*vec4(position,1.);if(max(abs(w.x),abs(w.z))>1690.)w.y=max(w.y,cameraPosition.y-.7);at3=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
   fragmentShader:`varying vec3 at3;uniform sampler2D plate,shade,hillMap;uniform float azimuth,bias,gain,half_,time,surf,chop,fill;uniform vec2 hillSpan;uniform vec3 sun,tint,deep,shallow,air,key,wood;
    ${common}
+   #ifdef CITY
+   uniform sampler2D city;uniform float dark;
+   #endif
    vec3 heavens(vec3 d){
     #ifdef SKY
     float t=clamp(asin(clamp(d.y,0.,1.))/1.5707963,0.,1.),e=t/(bias*(1.-t)+1.),u=fract((atan(d.z,d.x)-azimuth)/6.2831853);
@@ -469,6 +475,17 @@ function sea(sc:T.Scene,root:T.Group,d:Place,shade:T.Texture,region:Region,murk:
     #ifdef HILLS
     {float turn=atan(r.x,-r.z)/6.2831853+.5,e=atan(r.y/length(r.xz)),rise=(e-hillSpan.x)/(hillSpan.y-hillSpan.x);float back=step(.5,turn),u=(fract(turn*2.)*6112.+16.)/6144.;vec4 hc=textureLod(hillMap,vec2(u,1.-(back+1.-clamp(rise,.002,.998))*.5),1.);if(rise<1.)sky_=mix(sky_,mix(pow(hc.rgb,vec3(2.2))/1.6*.3183*(key*.45+fill),air,.35),hc.a);}
     #endif
+    #ifdef CITY
+    // The town across the water, seen from where the eye is and drawn out by the waves.
+    {vec2 o=cameraPosition.xz,k=normalize(r.xz+s*.35);float b=dot(o,k),go=-b+sqrt(max(1.,b*b-dot(o,o)+${(across.reach**2).toFixed(1)}));vec2 t=o+k*go;float az=atan(t.x,-t.y)/6.2831853+.5,e0=max(0.,atan(r.y,length(r.xz))-all_*1.1);vec4 c_=vec4(0.);float all=0.;
+     az+=(noise(vec2(dist*.21-time*.9,az*300.))-.5)*.0030;
+     for(int i=0;i<7;i++){float e=e0+(float(i)+.35+.5*noise(q*vec2(.55,.12)+vec2(float(i)*7.,time*1.3)))*.034,w=exp(-e*7.);c_+=w*textureLod(city,vec2(az,e/${across.top.toFixed(3)}),0.);all+=w;}
+     c_/=all;
+     // Every lamp on the quay draws a line towards the eye. The waves break it.
+     float lane=az*1500.,id=floor(lane),wave=noise(vec2(az*420.,dist*.16-time*.7))*.55+noise(q*vec2(.5,1.1)+time*.5)*.45,broken=smoothstep(.30,.72,wave)*1.7+.12,lamp_=pow(h2(vec2(id,3.)),7.)*smoothstep(.5,.12,abs(fract(lane)-.5));
+     vec3 night_=c_.rgb*c_.rgb*vec3(9.,6.6,4.6)+c_.rgb*vec3(.55,.40,.28)+lamp_*mix(vec3(1.2,.68,.30),vec3(.9,.95,1.),step(.82,h2(vec2(id,9.))))*c_.a*smoothstep(90.,520.,dist)*.9;
+     sky_=mix(sky_*(1.-c_.a)+c_.rgb*(key*.45+fill)*.75,sky_+night_*broken+vec3(.030,.018,.011)*exp(-e0*9.),dark);}
+    #endif
     // What stands on the bank is seen again in the water below it.
     {vec2 dir=normalize(r.xz);float slope=max(.004,r.y/length(r.xz)),step_=3.2,hit=0.,hh=0.;vec2 a=q;
      for(int i=0;i<26;i++){a+=dir*step_;float up=length(a-q)*slope;vec2 w=a/(2.*half_)+.5;if(w.x<0.||w.y<0.||w.x>1.||w.y>1.)break;float t=textureLod(shade,w,0.).g;t=t*t*90.${region.quay===undefined?'':`*step(${region.quay.toFixed(2)},a.y)`};if(t>up+.3){hit=smoothstep(0.,2.5,t-up);hh=up/t;break;}step_*=1.13;}
@@ -489,7 +506,7 @@ function sea(sc:T.Scene,root:T.Group,d:Place,shade:T.Texture,region:Region,murk:
     float far_=max(dist,min(9000.,(cameraPosition.y-(${d.level.toFixed(2)}))/max(-eye.y,2e-4))*smoothstep(half_*.9,half_*1.3,max(abs(q.x),abs(q.y))));vec3 through=exp(-far_*vec3(1.55,2.15,3.6)*1e-5*${murk.toFixed(2)});col=col*through+air*.92*(1.-through);
     gl_FragColor=vec4(col,${region.surf?'smoothstep(-.1,1.2,reach)':'smoothstep(-.2,.6,reach)'});
     #include <colorspace_fragment>
-   }`,transparent:true,depthWrite:false})
+   }`,transparent:true,depthWrite:!!city})
  m.userData.emitter=true
  const mesh=new T.Mesh(g,m);mesh.name='Lake and sea';mesh.frustumCulled=false;mesh.renderOrder=-5;root.add(mesh)
  return (t:number)=>{time.value=t}
