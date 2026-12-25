@@ -8,6 +8,7 @@
 import {Matrix4,Vector3} from 'three'
 import {clip,mix} from '../mesh'
 import {landmarks} from '../anatomy'
+import {AFTER} from '../jump/landing'
 
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)},pi=Math.PI
 // The coffin joint, deep in the hoof. The pastern turns about it.
@@ -41,9 +42,10 @@ export function short(i:number,trunk:Matrix4,toe:Vector3){
  return smooth((Math.hypot(toe.x+C.x-home-top.x,toe.y+C.y-top.y,toe.z-top.z)-far+.05)/.12)
 }
 export type Step={fore:boolean,leading:boolean,x:number,high:number,tip:number,speed:number,stride:number,duty:number,walk:number,canter:number,turn:number,
- short:number,since:number,fall:number,after:number,push:number,soft:number,home:number,core:number}
+ short:number,since:number,fall:number,after:number,push:number,soft:number,home:number,core:number,apart?:boolean}
 // Radians by which this pastern lies lower than in the standing horse. x is where the foot
-// is, since the time from the first touch of a landing, fall how fast he came down.
+// is, since the time from the first touch of a landing, fall how fast he came down, apart whether the
+// second forefoot comes down later than in the core (jump/landing.ts).
 export function lying(o:Step){
  const {fore,leading,speed}=o,bears=smooth(1-o.high/.10)*smooth(1.12-Math.abs(o.tip)/.75)
  if(bears<=0)return 0
@@ -54,8 +56,8 @@ export function lying(o:Step){
   // How far he goes over it and when it comes down depends on the riding: the oldest one takes
   // the first foot up again after a twentieth of a second, and then the second has most of it.
   const old=o.core<22,far=!leading?old?.36:.72:old?1.22:o.core<25?1.10:.80,go=Math.max(3.5,speed)
-  u=(o.since-(leading&&!old?.026:0))*go/far
-  most=(leading?old?.62:.50:old?.36:o.core<25?.70:.58)*o.fall*(1+.12*o.soft)
+  u=(o.since-(leading&&!old?o.apart?AFTER:.026:0))*go/far
+  most=(leading?old?.62:o.core<25?.52:.48:old?.36:o.core<25?.70:.54)*o.fall*(1+.12*o.soft)
  }else{
   // Where the core puts it down and takes it up again: the length of the contact lies about home.
   const reach=Math.max(.30,Math.min(1.40,o.stride*o.duty))

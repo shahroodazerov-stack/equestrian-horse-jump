@@ -16,6 +16,7 @@
 // Pure functions of the state and of the seconds since the landing. By eye, from slow films.
 import {clip} from '../mesh'
 import {holds,since as strides} from '../jump/landing'
+import {rears} from '../jump/takeoff'
 import {St} from '../../content/ride-events'
 import type {Course} from '../../content/courses'
 import {approach} from '../stride'
@@ -40,7 +41,9 @@ export function gathers(m:Mood,s:Float32Array,free:number,c:Course,version:numbe
  const no=stopped<1&&left!==undefined
  if(!air&&!no&&!near?.last)return
  const u=air?0:no?left:near!.left/Math.max(2.4,.58*s[4]),w=free*there.left*begun(s,version)*(stopped<1?1:smooth((s[4]-2.4)/1.6))*(stopped<1?1-smooth(stopped/.45):smooth((stopped-1)/.6))
- const {need,sits}=effort(s,g.h,version),down=w*need*sits*smooth((2.25-u)/1.25),up=w*need*smooth((1.15-u)/.95)
+ const {need,sits}=effort(s,g.h,version)
+ if(version>=strides&&c.mode!==2)m.up+=w/free*need*rears(u,air?s[19]*s[43]:0)
+ const down=w*need*sits*smooth((2.25-u)/1.25),up=w*need*smooth((1.15-u)/.95)
  if(!down)return
  // Phase nought is the first hind foot, the other follows a quarter of a stride later.
  const press=.5-.5*Math.cos(tau*clip((s[7]+.04)/.52)),bent=down*(.72+.45*press)

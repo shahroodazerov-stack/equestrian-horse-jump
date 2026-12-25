@@ -1,0 +1,19 @@
+// How he goes off (web/jump/takeoff.ts): he sinks on bent hind legs and does not sit down, the withers keep
+// what they have won, and both hind hooves stay where they are until they let go.
+import assert from 'node:assert/strict'
+import {Happens} from '../../content/ride-events'
+import {angle,skeleton} from '../../tools/jump/joints'
+import {ridden} from '../../tools/shoot/scripted'
+import {rears} from '../../web/jump/takeoff'
+assert.equal(rears(1,0),0);assert.equal(rears(0,.19),0);for(let t=0;t<.2;t+=.01)assert(rears(0,t)>=0&&Math.abs(rears(0,t+1/120)-rears(0,t))<.02)
+const run=ridden({rider:'near',seed:1,site:5,tall:150,most:4600}),bodies=await skeleton(run),offs=run.rec.events.filter(e=>e.type===Happens.TakeOff)
+assert(offs.length>4)
+for(const e of offs.slice(0,5)){
+ const rows=[];let way=0
+ for(let i=-30;i<=36;i++){const x=run.s[1],y=run.s[2],j=bodies.at(e.tick+i,i/120);if(rows.length)way+=Math.hypot(run.s[1]-x,run.s[2]-y);rows.push({...j,way})}
+ const before=rows.filter(r=>r.t<=0),air=rows.filter(r=>r.t>=0&&r.t<.2),high=Math.max(...before.map(r=>r.withers.y)),low=Math.min(...air.map(r=>r.withers.y)),croup=Math.min(...rows.map(r=>r.croup.y))
+ const stifle=Math.min(...[0,2].flatMap(i=>rows.filter(r=>r.mask>>i&1&&r.t>=0).map(r=>angle(r.legs[i][0],r.legs[i][1],r.legs[i][2]))))
+ const slides=[0,2].map(i=>{const on=rows.filter(r=>r.mask>>i&1&&r.t>=0&&r.legs[i][5].y<.005).map(r=>r.legs[i][5].x+r.way);return Math.max(...on)-Math.min(...on)})
+ console.log(`croup down to ${croup.toFixed(2)} m, stifle ${stifle.toFixed(0)}°, withers ${high.toFixed(2)} and then no lower than ${low.toFixed(2)} m, hind hooves slide ${slides.map(x=>(x*1000).toFixed(0)).join(' ')} mm`)
+ assert(croup>1.27&&croup<1.50,'he sits down, or does not gather at all');assert(high-low<.085,'the forehand falls back after he has thrown it up');assert(slides.every(x=>x<.01))
+}
