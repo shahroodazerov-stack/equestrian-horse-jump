@@ -228,13 +228,13 @@ export const designs:Record<number,Design[]>={5:[
   [ox(0,1.1,4)],
   [up(1,2)]]},
  // Sunday, and for many the first course abroad: one question at a time, and each with room.
- {id:'masters100s',question:'Start slower than you want to. Only the double at 7 asks for anything, and by then you know your horse.',name:'Olive Medal',lines:[
+ {id:'masters100s',question:'Start slower than you want to. Only the double at 7 asks for anything, and by then you know your horse.',name:'Olive Medal',home:20,lines:[
   [up(14,4)],
-  [ox(8,.9,1),up(6,2,{strides:5})],
+  [ox(8,.9,1),up(6,2,{strides:6})],
   [ox(6,1,0)],
   [up(4,3)],[ox(5,1,5,{bend:6})],
   [up(10,6,{part:1}),ox(12,.95,6,{strides:2,part:2})],
-  [up(3,0),ox(3,1.04,4,{strides:5})]]},
+  [up(3,0),ox(3,1.04,4,{strides:6})]]},
  {id:'dash100',question:'Four fences to gallop at, then two turns: inside to 5, inside to the last. All of it is won in the last fifteen seconds.',name:'Markopoulo dash',mode:3,lines:[
   [ox(12,.95,1)],
   [up(7,2)],
@@ -303,7 +303,107 @@ export const designs:Record<number,Design[]>={5:[
   [up(3,4)],
   [up(6,0)],
   [ox(3,1.04,3)]]}
+],2:[
+ // Spruce Meadows, on the plain under the Rockies: grass, room, and the biggest fences of the year. So here
+ // the courses ask for width. A spread needs canter, and the canter has to be there before the turn is over.
+ {id:'masters102',question:'Width. Every line ends on an oxer, and each is wider than the one before. Come out of the turns with canter, or the last one is too far.',name:'Prairie Gold',lines:[
+  [ox(16,.85,1)],
+  [up(8,4),ox(8,.95,5,{strides:6})],
+  // The spreads grow: a metre, four centimetres more, then a metre fifteen, and a metre twenty at the end.
+  [up(5,1),ox(5,1,2,{strides:5})],
+  [up(3,3)],[ox(3,1.04,0,{bend:6})],
+  [up(9,2,{part:1}),ox(11,1,2,{strides:2,part:2})],
+  [ox(1,1.15,6)],
+  [up(9,5,{part:1}),up(11,5,{strides:1,part:2}),ox(12,.95,5,{strides:2,part:3})],
+  // After all the width one thing that is only high, and then the widest.
+  [up(0,4),ox(2,1.2,3,{strides:6,more:.35})]]},
+ {id:'gp102s',question:'Gallop. The lines are long and the turns are wide, and the one that takes a stride less from 6 to 7 has won.',name:'Spruce sprint',mode:3,lines:[
+  [ox(12,.95,1)],
+  [up(6,3),ox(5,1,5,{strides:6})],
+  [ox(8,.95,2,{part:1}),up(11,2,{strides:1,part:2,more:.35})],
+  [up(4,0)],
+  [up(3,4),ox(3,1.04,6,{strides:7})],
+  [ox(1,1.08,1)]]},
+ {id:'gp102m',question:'Three oxers stand by themselves, at 4, 7 and the end. In front of each of them you have time to make a mistake.',name:'Foothills Classic',lines:[
+  [up(12,2)],
+  [ox(8,.95,1),up(5,4,{strides:6})],
+  [ox(4,1.04,5)],
+  [up(9,3,{part:1}),ox(11,.95,3,{strides:2,part:2})],
+  [up(3,0)],
+  [ox(1,1.08,6)],
+  [up(2,1),up(8,2,{strides:5,part:1}),up(11,2,{strides:1,part:2})],
+  [ox(1,1.08,4)]]},
+ {id:'challenge102',question:'From the plain up to the summit: the fences grow all the way round, and the biggest of all is the last.',name:'Foothills Cup',lines:[
+  [ox(22,.85,1)],
+  [up(18,3),ox(16,.9,5,{strides:6})],
+  [up(14,1)],[ox(12,.95,4,{bend:6})],
+  [up(11,2,{part:1}),ox(11,.95,2,{strides:2,part:2})],
+  [ox(8,1,0),up(7,0,{strides:6})],
+  [ox(10,.95,6,{part:1}),up(11,6,{strides:1,part:2,more:.35})],
+  [up(4,3)],[ox(4,1.04,1,{bend:6})],
+  [up(9,5,{part:1}),up(10,5,{strides:1,part:2}),ox(11,.95,5,{strides:2,part:3})],
+  [up(1,2)],
+  [ox(0,1.1,4)]]},
+ {id:'masters102s',question:'Oxers, and time to look at them. Keep him in front of your leg, and they jump themselves.',name:'Prairie Medal',lines:[
+  [up(14,4)],
+  [ox(9,.9,1)],
+  [up(6,2),ox(6,1,0,{strides:6})],
+  [ox(5,1,5)],
+  [up(11,6,{part:1}),ox(12,.95,6,{strides:2,part:2})],
+  [up(4,3)],[ox(4,1.04,4,{bend:6})],
+  [up(3,1)]]},
+ {id:'dash102',question:'Six strides from 1 to 2, or five if you mean it. Then inside to 4, and round to the last there is a great deal of grass to save.',name:'Prairie dash',mode:3,lines:[
+  [up(12,1),ox(8,.95,5,{strides:6})],
+  [ox(6,1,3)],
+  [up(3,4),up(3,2,{strides:5})],
+  [ox(4,1.04,0)]]}
 ],3:[
+ // The Royal Dublin Society, where the Aga Khan is ridden among banks and stone walls. Nothing here is wide.
+ // It is high, and it falls from a look: uprights, planks and walls, and the rider has to wait for them.
+ {id:'masters103',question:'Uprights. Seven of twelve fences are only height, and they fall when you hurry. Sit up after each oxer: the next thing is always an upright.',name:'Shamrock Plate',lines:[
+  [ox(16,.85,1)],
+  // Oxer, then five strides that want to be ridden as six.
+  [ox(8,.95,5),up(4,3,{strides:5,more:-.35})],
+  [up(3,0)],[up(2,4,{bend:6})],
+  [ox(4,1.04,2),up(1,1,{strides:4})],
+  [up(9,3,{part:1}),up(10,3,{strides:1,part:2}),ox(12,.95,3,{strides:2,part:3})],
+  // The planks, alone, on flat cups, off the tightest turn.
+  [up(0,0)],
+  [ox(10,.95,6,{part:1}),up(10,6,{strides:1,part:2,more:.35})],
+  [ox(2,1.04,5),up(0,4,{strides:6})]]},
+ {id:'gp103s',question:'Fast and careful at once. After 3 and after 6 you meet an upright out of a short turn, and there the clock tempts you.',name:'Clover sprint',mode:3,lines:[
+  [ox(12,.95,3)],
+  [up(7,1),ox(6,1,5,{strides:5})],
+  [up(2,0)],
+  [up(9,2,{part:1}),ox(12,.95,2,{strides:1,part:2})],
+  [up(4,6),ox(4,1.04,4,{strides:4})],
+  [up(1,3)]]},
+ {id:'gp103m',question:'Every oxer has an upright behind it. Land, sit up, and count: five, one, six.',name:'Liffey Challenge',lines:[
+  [up(12,2)],
+  [ox(8,.95,1),up(4,4,{strides:5})],
+  [up(4,3)],[ox(4,1.04,0,{bend:6})],
+  [ox(9,.95,6,{part:1}),up(10,6,{strides:1,part:2,more:.35})],
+  [up(1,5)],
+  [ox(3,1.04,3),up(2,1,{strides:6})],
+  [up(9,2,{part:1}),ox(11,.95,2,{strides:2,part:2})],
+  [up(0,0)]]},
+ {id:'challenge103',question:'Walls, planks and two trebles. The first treble opens on an upright, the second on an oxer, and they are not ridden alike.',name:'Liffey Chase',lines:[
+  [ox(16,.9,1)],
+  [up(8,4),up(5,3,{strides:6})],
+  [ox(5,1,5)],
+  [up(9,2,{part:1}),ox(11,.95,2,{strides:2,part:2}),up(12,2,{strides:1,part:3,more:.35})],
+  [up(2,0)],[up(3,1,{bend:6})],
+  [ox(4,1.04,4),up(3,3,{strides:5})],
+  [ox(9,.95,6,{part:1}),up(11,6,{strides:1,part:2,more:.35}),up(11,6,{strides:2,part:3})],
+  [ox(1,1.08,5)],
+  [up(0,0),ox(3,1.04,1,{strides:6})]]},
+ {id:'masters103s',question:'Look up, and wait for each upright. Whoever waits is clear.',name:'Shamrock Medal',home:20,lines:[
+  [ox(14,.9,1)],
+  [up(8,4),up(6,3,{strides:6})],
+  [ox(6,1,5)],
+  [up(4,0)],[up(4,2,{bend:6})],
+  [up(10,6,{part:1}),ox(12,.95,6,{strides:2,part:2})],
+  [ox(4,1,4),up(3,1,{strides:6})]]},
  // The double stands in the middle of the round, so the short way to it is the bold one.
  {id:'dash103',question:'The double decides. Turn short to it and short again to 4, or go round and see it early.',name:'Ballsbridge dash',mode:3,lines:[
   [up(12,3)],
