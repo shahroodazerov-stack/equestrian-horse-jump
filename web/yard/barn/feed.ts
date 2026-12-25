@@ -205,7 +205,7 @@ export function feed(set:Stage,l:Loose,m:Manner,{heading=set.heading,at=V(),seed
    const p=(open?V(0,0,0):scoops?V(.007,-.015,-.027):V(-.035,0,-.006)).applyMatrix4(m)
    // The elbow goes out to the side and over the edge of the trough. Hanging down it went through the board,
    // and the sleeve looked as if it had been cut in two.
-   arm.lay({at:p,to:f,out:open?y.negate():z,shoulder:shoulderAt(c,1,p),body:chestAt(c,1),...(open?{}:{pole:cam(.9,0,.1).setY(.30)}),shapes:open?{offer:1}:scoops?{wrap:{by:1,round:.0125}}:carry==='hay'?{wrap:{by:1-let_,round:.045},rest:let_}:{rest:1},press:open?.25*(tells?.press??0):scoops?.7:carry==='hay'?.6*(1-let_):0,seconds:s.time})
+   arm.lay({at:p,to:f,out:open?y.negate():z,shoulder:open?shoulderAt(c,1,p):cam(.21,-.27,-.10).add(c.position),body:chestAt(c,1),...(open?{}:{pole:cam(.9,0,.1).setY(.30)}),shapes:open?{offer:1}:scoops?{wrap:{by:1,round:.0125}}:carry==='hay'?{wrap:{by:1-let_,round:.045},rest:let_}:{rest:1},press:open?.25*(tells?.press??0):scoops?.7:carry==='hay'?.6*(1-let_):0,seconds:s.time})
    if(open)offered(from)
   }
   // The trough.

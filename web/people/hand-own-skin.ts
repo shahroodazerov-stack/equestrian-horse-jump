@@ -85,7 +85,7 @@ export function ownSkin(_side:-1|1,_glove?:string,tone:Tone=usual){
     // The palm is mottled by itself, the back of the hand needs its reds stronger to be seen in a barn.
     albedo_=tone_*exp(-1.3*brown_*min(brown,2.)-mix(1.55,.72,palm_)*blood_*blood);
     // Nothing dark is laid down in a palm. It is paler and yellower than the back, and its lines are where the red is.
-    albedo_*=mix(vec3(1.),vec3(1.18,1.36,1.42)*(1.+.28*deep_),palm_*(1.-nail_));
+    albedo_*=mix(vec3(1.),vec3(1.18,1.34,1.30)*(1.+.28*deep_),palm_*(1.-nail_));
     // A vein lies deep: red light comes back from above it, so it looks blue green and a little darker.
     albedo_*=mix(vec3(1.),vec3(.70,.90,.965),v_.b*(.60+.35*strain_)*(1.-.5*deep_));
     albedo_=mix(albedo_,tone_*vec3(.98,.98,1.04)*exp(-blood_*blood*.95-vec3(.34,.60,.86)*max(brown+.60,0.)),nail_*.95);
@@ -130,14 +130,14 @@ export function ownSkin(_side:-1|1,_glove?:string,tone:Tone=usual){
      float nv=clamp(dot(normal,geometryViewDir),0.,1.);reflectedLight.indirectSpecular*=mix(a*a,1.,.5*a)*1.35*dull_*mix(.12,1.,free_(reflect(-geometryViewDir,normal),-.25,.55));
      reflectedLight.indirectDiffuse+=soft_(normal)*pow(1.-nv,3.5)*a*vec3(.026,.022,.019)*(1.-nail_)*(1.-.7*deep_);}`)
  }
- m.customProgramCacheKey=()=>'own-hand-10'
+ m.customProgramCacheKey=()=>'own-hand-11'
  // Hairs are finer than a point of the picture, so their width is told by how much they cover.
- const fluff=new T.MeshStandardMaterial({color:new T.Color(...tone).multiply(new T.Color(.62,.50,.40)),roughness:.55,transparent:true,depthWrite:false,side:T.DoubleSide})
+ const fluff=new T.MeshStandardMaterial({color:new T.Color(...tone).multiply(new T.Color(.90,.74,.54)),roughness:.55,transparent:true,depthWrite:false,side:T.DoubleSide})
  fluff.onBeforeCompile=s=>{
   s.vertexShader='varying vec2 hair_;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nhair_=uv;')
-  s.fragmentShader='varying vec2 hair_;\n'+s.fragmentShader.replace('#include <map_fragment>','diffuseColor.a*=(.20+.28*fract(hair_.x*37.))*smoothstep(1.,.55,hair_.y);')
+  s.fragmentShader='varying vec2 hair_;\n'+s.fragmentShader.replace('#include <map_fragment>','diffuseColor.a*=(.32+.36*fract(hair_.x*37.))*smoothstep(1.,.55,hair_.y);')
  }
- fluff.customProgramCacheKey=()=>'own-hair-1'
+ fluff.customProgramCacheKey=()=>'own-hair-2'
  return {material:m as T.Material,fluff:fluff as T.Material,
   // How far each joint is bent (0 to 1), how hard the hand grips and how far it is closed.
   // `out` looks away from what the hand lies on, `near` says how close that is.
