@@ -167,10 +167,11 @@ export function runOut(how:number,side:number):Part{
   ears:both(-.7*how),jaw:.75*how,white:.5*how,clamp:.45*how,nostril:.4*how
  }
 }
-// A leg has touched a rail. Small: he is in the air and has no time.
-export function flinch(t:number,a:number,hind:boolean):Part{
- const go=bell(t,.05,.03,.24),later=bell(t-.10,.10,.04,.30)
- return {tuck:(hind?.09:.03)*a*go,arch:.008*a*go,neck:a*(.05*go+.05*later),head:-.05*a*go,ears:both(-.9*a*bell(t,.05,.10,.30)),
+// A leg has touched a rail. Small: he is in the air and has no time. But the leg that has felt the
+// rail (Rattle, not the fall of it) is snatched away from it, faster than any other movement of him.
+export function flinch(t:number,a:number,hind:boolean,limb=-1):Part{
+ const go=bell(t,.05,.03,.24),later=bell(t-.10,.10,.04,.30),curl=[0,0,0,0];if(limb>=0)curl[limb]=.55*a*bell(t,.045,.05,.20)
+ return {curl,tuck:(hind?.09:.03)*a*go,arch:.008*a*go,neck:a*(.05*go+.05*later),head:-.05*a*go,ears:both(-.9*a*bell(t,.05,.10,.30)),
   clamp:.5*a*go,flag:.35*a*later,white:.4*a*go,lid:.5*a*bell(t,.035,.02,.10)}
 }
 // What stays: how empty he is and how hot. t is the clock, for the tail.
@@ -228,7 +229,7 @@ export function moodAt(events:readonly Told[],tick:number,s:Float32Array,revisio
    // Past it, or caught: a refusal follows, and he comes back.
    const past=events.find(q=>q.type===H.Refusal&&q.tick>=e.tick&&q.tick<=tick),end=past?(tick-past.tick)/120:t-1.2
    add(m,runOut(smooth(t/.24)*(1-smooth(end/.55)),side||1))
-  }else if(e.type===H.Rattle||e.type===H.Rail)add(m,flinch(t,e.type===H.Rail?.9:.55,limb>=0&&limb%2===0))
+  }else if(e.type===H.Rattle||e.type===H.Rail)add(m,flinch(t,e.type===H.Rail?.9:.55,limb>=0&&limb%2===0,now&&e.type===H.Rattle?limb:-1))
   any=true
  }
  // Over a fence every neck does the same: what stays is taken off and comes back.

@@ -40,6 +40,8 @@ import {sweated} from './horse/sweat'
 import {mouth} from './horse/mouth'
 import {heldBack,legLean} from './horse/pace-change'
 import {besideNeck,bodyFor,coatFor,fitOf,shaped,wear,type Build} from './horse/build'
+import {opens} from './jump/flight'
+import {leads,props,reaches,since as strides} from './jump/landing'
 import {approachShape,good,hoofForm,jumpClock,jumpShape,pushFor,railGap} from './horse/jump-form'
 import {calm,meet,type Mood,type Way} from './horse/reactions'
 import type {Going} from './horse/life'
@@ -512,9 +514,11 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const carriedOn=air?0:(manner.step+mood.under)*stay*(.6*stride.walk+stride.trot+stride.canter)*(1-ease(clip((s[36]-.5)/.4)))
   // Both hind feet push him up: from the last half metre before the fence until they let go.
   const heave=air?1-ease(clip((fly*s[43]-.6*shove)/(.5*shove))):ease(clip((Math.min(s[36],prepared)-.3)/.65))
+  const landing_=revision>=strides&&!xc
   const fall=revision>=20?arrivalSpeed(s[43],s[42],incoming,xc?localHeight:undefined):0
   for(let i=0;i<4;i++){
    const fore=!!(i%2),side=i<2?-1:1,z=.167*side,l=48+i*4,toe=V(s[l],s[l+1],s[l+2]);let flex=s[l+3]*(air?1:curl(stride,fore,revision>=23)),carry=0
+   const leadingNow=fore&&landing_?leads(air,s[8],side,(s[60]-s[52])*side):0
    if(fore){
     toe.x+=carryFore
     const high=Math.max(0,xc?toe.y+s[33]-localHeight(toe.x,toe.z):toe.y)
@@ -522,7 +526,9 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
     toe.y+=more*high;flex*=1+.4*more;carry=clip(more/.6)*ease(clip(high/.2))
     toe.x+=thrown*ease(clip((toe.x-.62)/.36))*ease(clip(high/.12))
     if(!air&&hung)toe.x-=overshoot(toe.x,high)
-    if(revision>=23&&side*s[8]>0)toe.x+=receiving(incoming,toe.x,!!(s[15]&1<<i),revision)
+    // The first and the second forefoot of a landing: jump/landing.ts.
+    if(landing_)toe.x+=reaches(incoming,speed,leadingNow)
+    else if(revision>=23&&side*s[8]>0)toe.x+=receiving(incoming,toe.x,!!(s[15]&1<<i),revision)
    }else if(hocks||carriedOn||mood.curl[i]||mood.trail){
     const high=Math.max(0,xc?toe.y+s[33]-localHeight(toe.x,toe.z):toe.y)
     toe.y+=(hocks+.7*Math.min(0,mood.curl[i]))*high;flex*=1+.4*hocks
@@ -535,6 +541,13 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    // The toe stays where it is judged. With less curl the fetlock comes up over it, and
    // the forearm with it, to the horizontal.
    if(air&&fore)flex*=1-form.lift*(side*s[8]>0?1:.8)
+   // The leg that has touched a rail is snatched up and away from it (flinch).
+   if(landing_&&mood.curl[i]>0&&incoming<.2){const quick=mood.curl[i]*(air?1:1-ease(clip(landing/.2)))*ease(clip(toe.y/.35));toe.y+=.24*quick;toe.x-=.10*quick}
+   // Clear of the last rail the hind legs open behind him: jump/flight.ts.
+   if(!fore&&landing_&&field&&incoming>-.5&&incoming<.2){
+    const o=opens(-incoming,railGap([field.g[s[46]],field.g[s[24]]],s[1]+dx*toe.x+dv*toe.z,s[2]+dv*toe.x-dx*toe.z),s[43],way.form,way.manner)
+    toe.x-=o.back;toe.y+=o.up;toe.z+=side*o.out;flex*=1+o.curl
+   }
    if(air&&field){
     // A good and a bad jump differ in the hooves too, but only clear of the rails.
     const gap=railGap([field.g[s[46]],field.g[s[24]]],s[1]+dx*toe.x+dv*toe.z,s[2]+dv*toe.x-dx*toe.z)
@@ -573,10 +586,10 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    const down=fall*(1-shove/Math.max(.2,s[43])),lies=hung?lyingIn(shared,Math.min(3,g),duty,{fore,leading,x:toe.x,high:clearance,tip:flex+over,speed,stride:s[9],duty:duties[fore?0:1],walk:stride.walk,canter:Math.max(stride.canter,stride.gallop),turn,short:lacks,since:incoming,
     fall:down,after:!air&&landing<.6?4.905*Math.max(0,s[43]-shove):0,push:heave,soft:mood.fetlock,home:fore?.699:revision<22?-.71:-.805,core:revision}):0
    const ankle_=lies?pastern(foot,fore,lies,z):foot
-   const unfold=air&&fore?ease(clip((arc-.564)/.149))*ease(clip((1-arc)/.124))*(leading?1:.55):0
+   const unfold=air&&fore?ease(clip((arc-.564)/.149))*ease(clip((1-arc)/.124))*(landing_?.55+.45*leadingNow:leading?1:.55):0
    const gather=air&&fore?ease(clip((arc-.127)/.196))*ease(clip((.742-arc)/.182)):0
    const trailFold=!fore&&fence?.k===1?(leading?.34:.39)*ramp(arc,.154,.426)*(1-ramp(arc,.447,.714)):0
-   const {bind,points}=placeLeg(i,fore?chest:hind,foot,flex,unfold,gather,leading,trailFold,arc,carry,hung,ankle_)
+   const {bind,points}=placeLeg(i,fore?chest:hind,foot,flex,unfold,gather,leading,trailFold,arc,carry,hung,ankle_,fore&&landing_?props(incoming,toe.y,leadingNow):0)
    const [hip,A,B,C]=bind,[shoulder,upper,knee,ankle]=points
    if(!fore){
     rear[0].copy(upper).applyMatrix4(inverseSpine)
