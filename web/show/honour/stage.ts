@@ -402,7 +402,7 @@ function gesture(w:Show,o:One,on:{root:Object3D},name:Name,t:number,since:number
  }
  // The stand is on the side that looks away from the middle of the ring.
  const g=greeting(w,o,name,t,since),s=o.s,f=floorOf(w.course),right=cos(s[3])*s[1]-sin(s[3])*(s[2]-(f.north-f.south)/2)
- moment(on,g&&g[1]<=gestures[g[0]]?g[0]:undefined,g?.[1],{nth:g?.[2],side:right<0?-1:1})
+ moment(on,g&&g[1]<=gestures[g[0]]?g[0]:undefined,g?.[1],{nth:g?.[2],...(name==='together'?{way:o.who.you?0:1}:{}),side:right<0?-1:1})
 }
 function draw(w:Show,now:number,dt:number){
  const name=cut(w).shot,begun=w.cuts.slice(0,w.cut).reduce((t,c)=>t+c.long,0),t=w.at-begun,mine=w.ones[w.honour.mine],moving=lapping(name),clock=w.ticks/120
