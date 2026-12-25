@@ -434,7 +434,7 @@ export class ArenaAudio{
   this.ovation.play(ovation(o,placeOf(c),now.seed),now.at,(x,at)=>this.told(x,at))
   if(same)return
   this.bed?.coast(this.ovation.ends-a.currentTime+16)
-  if(c.mode!==1)this.blow(seed)
+  if(c.mode!==1&&!o.next)this.blow(seed)
  }
  // The horse stretches his neck and blows, twice or three times.
  private blow(seed:number){
@@ -450,7 +450,12 @@ export class ArenaAudio{
  // can know, so a call within four seconds only adds the lead and the home rider.
  // Later than that it is another moment, and no two of them are cheered alike: at the prize-giving
  // the third, the second and the winner each have their own.
- farewell(o:Farewell){const p=this.parting,now=this.a?.currentTime??0;this.applaud(o,p&&now-p.at<4?p.seed:mix(Math.round(now*120)))}
+ // Whoever is called up to the prizes (`next`) has an applause of their own, also when the one before is still being
+ // clapped for. That one runs out under it.
+ farewell(o:Farewell){
+  if(o.next&&this.a&&this.applauding){const was=this.ovation!;was.stop(1.6);this.cheers=[...this.cheers.slice(-3),was];this.ovation=new Ovation(this.a,this.stand!,this.packs);this.parting=undefined}
+  const p=this.parting,now=this.a?.currentTime??0;this.applaud(o,p&&now-p.at<4?p.seed:mix(Math.round(now*120)))
+ }
  // Somebody rides in: a few hands, and all of them for one of their own.
  greet(c:Course,home:boolean,seed:number){
   const a=this.a;if(!a||!awake(a)||placeOf(c).alone||!this.packs.count('clap'))return
@@ -465,14 +470,17 @@ export class ArenaAudio{
  still(seconds:number){if(this.a)this.quiet=this.a.currentTime+seconds}
  // The whole stand claps as one, a clap every `beat` seconds, from now on or from `when`
  // on the clock of the desk. What comes back lets them stop earlier.
+ private measure?:{from:number,beat:number}
  inTime(c:Course,beat:number,count:number,seed:number,when=0):(()=>void)|undefined{
   const a=this.a;if(!a||!awake(a)||placeOf(c).alone||!this.packs.count('clap'))return
   const {claps,pulse}=together(placeOf(c),beat,count,seed),gate=a.createGain(),g=gate.gain,t=Math.max(a.currentTime+.03,when);gate.connect(this.stand!);g.setValueAtTime(.8,a.currentTime)
   for(const {at,low} of pulse){g.setTargetAtTime(1.25,t+at,.006);g.setTargetAtTime(low,t+at+.035,.045)}
   g.setTargetAtTime(0,t+beat*count,.12)
-  const o=new Ovation(a,gate,this.packs);o.play(claps,t);this.cheers=[...this.cheers.slice(-3),o]
-  return ()=>{const n=a.currentTime;g.cancelScheduledValues(n);g.setTargetAtTime(.8,n,.1);o.stop(2.5)}
+  const mine=this.measure={from:t,beat},o=new Ovation(a,gate,this.packs);o.play(claps,t);this.cheers=[...this.cheers.slice(-3),o]
+  return ()=>{if(this.measure===mine)this.measure=undefined;const n=a.currentTime;g.cancelScheduledValues(n);g.setTargetAtTime(.8,n,.1);o.stop(2.5)}
  }
+ // How many of those claps one has heard by now, less than nothing before the first. It is for the eye.
+ get claps(){const m=this.measure,a=this.a;return m&&a?.state==='running'?(a.currentTime-this.advance()-m.from)/m.beat:undefined}
  // Outside the gate the stand is far and dull, and it opens round him as he goes through.
  // From 0 behind the wall to 1 inside, where nothing is changed any more.
  private wall?:{tone:BiquadFilterNode,level:GainNode}
