@@ -52,4 +52,4 @@ for(const who of who_){
  assert.equal(of([],true,schooling),undefined,'Over small fences a hand on the neck will do');assert.equal(earned({events:[],c:big},900,{last:Infinity,clean:true}),undefined)
 }
 assert(!wrong.length,'\n'+wrong.join('\n'))
-console.log('Seven moments of six riders: smooth, whole and back in the plain seat')
+console.log('Eight moments of six riders: smooth, whole and back in the plain seat')

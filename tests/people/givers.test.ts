@@ -15,7 +15,10 @@ for(const p of packs){known(p);assert(p.full.length/3<=28000&&p.lite.length/3<50
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),{hypot,max,min,abs}=Math
 // The second of the picture of the rider and the next one, for each place.
 const plans={first:[4.9,7.7,13],second:[3.4,6.7,13],third:[0,3.4,13],fourth:[0,4.4,13],full:[4.4,8.4,13]} as const
-const poll=new T.Bone();poll.name='Poll';poll.position.set(-.02,-.07,0);const horse={skeleton:new T.Skeleton([poll]),updateWorldMatrix(){}} as unknown as T.SkinnedMesh
+const poll=new T.Bone();poll.name='Poll';
+// Where the head of a real horse is when she comes with the pin: down and round to her (measured in Paris; the rosette
+// lies at 1.295 1.820 -.098 then).
+poll.position.set(-.110,-.008,.027);poll.rotation.set(0,0,-.12);const horse={skeleton:new T.Skeleton([poll]),updateWorldMatrix(){}} as unknown as T.SkinnedMesh
 let when='',longest='';const worst={slide:0,gap:0,wrist:0,step:0}
 for(const [name,[you,next,end]] of Object.entries(plans)){
  poll.updateMatrixWorld();const ribbon=new T.Object3D();ribbon.position.set(1.176,1.983,-.125);ribbon.rotation.set(0,Math.PI-.15,0);poll.add(ribbon);ribbon.updateMatrix()
@@ -36,8 +39,8 @@ for(const [name,[you,next,end]] of Object.entries(plans)){
   last=g.people.map(q=>q.eye.clone())
  }
  // While it is pinned her fingers are at the strap, and his hand is as high as the hand of a rider who leans down.
- g.pose(s.pin+.2,h,eye,face);const seat=V(1.156,1.913,-.125);console.log(name,'her arm is short of it by',lady.short.map(v=>v.toFixed(3)).join(' '));const off=lady.hands[1].distanceTo(seat);assert(off<.13,`${name}: her hand is ${off.toFixed(3)} from the rosette`)
- g.pose((s.hold+s.down)/2,h,eye,face);console.log('his arm is short by',his.short[1].toFixed(3),'at',g.reach.at.toArray().map(v=>v.toFixed(2)).join(' '),'eyes',last.map(q=>q.y.toFixed(2)).join(' '));assert(g.reach.up>.95&&g.reach.at.y>1.5,`${name}: his hand is at ${g.reach.at.y.toFixed(2)}`);if(name==='first')console.log('his hand:',g.reach.at.toArray().map(v=>v.toFixed(2)).join(' '),'eyes',last.map(q=>q.y.toFixed(2)).join(' '))
+ g.pose(s.pin+.2,h,eye,face);const seat=V().setFromMatrixPosition(ribbon.matrixWorld);console.log(name,'her arm is short of it by',lady.short.map(v=>v.toFixed(3)).join(' '));assert(max(...lady.short)<.02,`${name}: her arms are too short, ${lady.short}`);const off=lady.hands[1].distanceTo(seat);assert(off<.13,`${name}: her hand is ${off.toFixed(3)} from the rosette`)
+ g.pose((s.hold+s.down)/2,h,eye,face);console.log('his arm is short by',his.short[1].toFixed(3),'at',g.reach.at.toArray().map(v=>v.toFixed(2)).join(' '),'eyes',last.map(q=>q.y.toFixed(2)).join(' '));assert(his.short[1]<.02,`${name}: his arm is too short`);assert(g.reach.up>.95&&g.reach.at.y>1.5,`${name}: his hand is at ${g.reach.at.y.toFixed(2)}`);if(name==='first')console.log('his hand:',g.reach.at.toArray().map(v=>v.toFixed(2)).join(' '),'eyes',last.map(q=>q.y.toFixed(2)).join(' '))
  // Nobody sets out with another: half a second between any two first steps, a quarter between any two at all.
  ribbon.removeFromParent();g.drop()
 }

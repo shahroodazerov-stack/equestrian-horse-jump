@@ -28,7 +28,7 @@ import {mannered,standing,standsFrom} from './ride-light'
 import {bell} from '../horse/reactions'
 import {blank as unmoved,endOf,faceAt} from './ride-face'
 import {patAt} from './ride-pat'
-import {actOf,earned,type Asked} from './ride-moments'
+import {actOf,clasp,earned,type Asked} from './ride-moments'
 import {ironsAt,joltAt} from './ride-jolt'
 import {flap} from './ride-tails'
 import {HIGH,LOW,fallOf,fallenAt,planOf,spineOf,type Body,type Frame,type Seated} from './ride-fall'
@@ -419,12 +419,12 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    const patting=pat&&j===patHand?pat:undefined,freed=patting?grip.clone():undefined
    if(patting)grip.lerp(apply(V(NECK[0]+patting.along,NECK[1]+patting.up,side*(NECK[2]+patting.out)),neckM),patting.there)
    // A hand that has left its rein in a moment of his own.
-   const does_=act?.hands[j],own=does_&&does_.off>0?does_:undefined,held_=own?grip.clone():undefined
+   const does_=act?.hands[j],own=does_&&does_.off>0?does_:undefined,held_=own?grip.clone():undefined,meet=own?.held&&asked!.to?clasp(asked!,root):undefined
    if(own){
     if(own.neck)grip.lerp(apply(V(NECK[0]+own.on[0],NECK[1]+own.on[1],side*(NECK[2]+own.on[2])),neckM),own.neck)
     // On a bow round the shoulder, never straight past it.
     if(own.air){const bow=sin(pi*own.air);grip.lerp(shoulder.clone().add(V(own.to[0],own.to[1],side*own.to[2])),own.air).add(V(.13*bow,0,side*.07*bow))}
-    if(own.held&&asked!.to)grip.lerp(asked!.to.clone().sub(root.position).applyQuaternion(root.quaternion.clone().invert()).add(V(...own.to)),own.held)
+    if(meet)grip.lerp(meet.at,own.held)
    }
    // A fist never comes so close to its own shoulder that the elbow does not know where to go.
    if(does||bears){const from=grip.clone().sub(shoulder),short=.27-from.length();if(short>-.10)grip.addScaledVector(V(.86,-.50,0),.5*(short+Math.sqrt(short*short+.0016))*ramp(short,-.10,-.02))}
@@ -452,7 +452,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    if(own){
     if(own.neck)hand.quaternion.slerp(new Quaternion().setFromRotationMatrix(neckM).multiply(new Quaternion().setFromEuler(new Euler(side*FLAT[0],side*FLAT[1],FLAT[2],'YXZ'))),own.neck)
     // In the air the wrist is straight: thumb to the head above the shoulder, to the front below it, up in a handshake.
-    const free=own.held||own.air;if(free){const x=forearm.clone().normalize(),y=own.held?V(0,1,0):own.to[1]>0?V(-1,0,-.6*side):V(1,0,0);y.addScaledVector(x,-y.dot(x)).normalize();hand.quaternion.slerp(new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x,y,x.clone().cross(y))),free)}
+    const free=own.held||own.air;if(meet?.turn)hand.quaternion.slerp(meet.turn,own.held);else if(free){const x=forearm.clone().normalize(),y=own.held?V(0,1,0):own.to[1]>0?V(-1,0,-.6*side):V(1,0,0);y.addScaledVector(x,-y.dot(x)).normalize();hand.quaternion.slerp(new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x,y,x.clone().cross(y))),free)}
    }
    person.wristOf(hand,j,joinHand)
    el.copy(bendJoint(shoulder,joinHand,build.upper,build.fore,-1,guide,lateral))
