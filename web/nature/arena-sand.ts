@@ -385,9 +385,19 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
    vec3 ring=texture2D(map,vMapUv,1.1+2.4*sandWin).rgb;`:'vec3 ring=texture2D(map,vMapUv,1.1).rgb;'}
    groundSlope=vec2(0.);groundCavity=.86;float felt=0.,grainy=.5,close=0.;
    ${near?`
+   vec2 fray=vec2(0.);
+   if(px<.03){
+    // Crumbs and grains of a metre and a half, read twice and turned, so that no tile shows. Raked sand is finer.
+    vec2 q2=vec2(.8193*q.x-.5734*q.y,.5734*q.x+.8193*q.y)*.554+.37;
+    vec4 f1=texture2D(sandGrain,q*.66666667),f2=texture2D(sandGrain,q2);
+    float pick=smoothstep(.45,.55,groundNoise(q*1.1+3.)*.7+groundNoise(q*4.3)*.3);close=1.-smoothstep(.010,.03,px);
+    vec2 s1=(f1.xy-.5)*2.,s2=(f2.xy-.5)*2.;s2=vec2(.8193*s2.x+.5734*s2.y,.8193*s2.y-.5734*s2.x);
+    fray=mix(s1,s2,pick)*close;groundSlope+=fray*(.62+.26*worn);grainy=mix(.5,mix(f1.z,f2.z,pick),close*(.55+.45*worn));felt=max(f1.w*(1.-pick),f2.w*pick)*close;
+   }
    if(sandWin>0.){
-    vec4 f=texture2D(sandNear,q*${n(1/span,7)});
-    groundSlope=(f.xy-.5)*2.381*sandWin;groundCavity=mix(groundCavity,f.z,sandWin);sandShade=mix(1.,f.w,sandWin);
+    // A centimetre of the sheet is wider than a crumb. The crumbs fray the edge of every print.
+    vec4 f=texture2D(sandNear,(q+fray*.018)*${n(1/span,7)});
+    groundSlope+=(f.xy-.5)*2.381*sandWin;groundCavity=mix(groundCavity,f.z,sandWin);sandShade=mix(1.,f.w,sandWin);
    }
    if(sandWin<1.){
     // Two turned pieces of trodden sand trade places every few metres.
@@ -395,14 +405,6 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
     vec2 at1=q*${n(1/10.24,6)},at2=vec2(.2588*q.x-.9659*q.y,.9659*q.x+.2588*q.y)*${n(1/11.9,6)}+.41;
     if(swap<1.)f=texture2D(sandWide,at1);if(swap>0.){vec4 b=texture2D(sandWide,at2);b.xy-=.5;b.xy=vec2(.2588*b.x+.9659*b.y,.2588*b.y-.9659*b.x)+.5;f=mix(f,b,swap);}
     groundSlope+=(f.xy-.5)*2.381*far;groundCavity=mix(groundCavity,f.z,far);sandShade*=mix(1.,f.w,far);
-   }
-   if(px<.03){
-    // Crumbs and grains of a metre and a half, read twice and turned, so that no tile shows. Raked sand is finer.
-    vec2 q2=vec2(.8193*q.x-.5734*q.y,.5734*q.x+.8193*q.y)*.554+.37;
-    vec4 f1=texture2D(sandGrain,q*.66666667),f2=texture2D(sandGrain,q2);
-    float pick=smoothstep(.45,.55,groundNoise(q*1.1+3.)*.7+groundNoise(q*4.3)*.3);close=1.-smoothstep(.010,.03,px);
-    vec2 s1=(f1.xy-.5)*2.,s2=(f2.xy-.5)*2.;s2=vec2(.8193*s2.x+.5734*s2.y,.8193*s2.y-.5734*s2.x);
-    groundSlope+=mix(s1,s2,pick)*close*(.50+.20*worn);grainy=mix(.5,mix(f1.z,f2.z,pick),close*(.55+.45*worn));felt=max(f1.w*(1.-pick),f2.w*pick)*close;
    }`:`
    if(worn>0.){vec4 f=texture2D(ridden,vec2(q.x,-q.y)*.25);groundSlope=vec2(1.-f.x*2.,f.y*2.-1.)*worn;groundCavity=mix(groundCavity,f.z,worn);}
    {float fresh=smoothstep(.0004,.004,abs(groundLift));groundSlope*=1.-.7*fresh;groundCavity=mix(groundCavity,.97,fresh);}`}
@@ -425,11 +427,11 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
     diffuseColor.rgb*=1.+kept*(.13*(lane-.5)+.085*dir*dot(eye.xz,vec2(way.y,-way.x)));
     // The water cart: patches of metres, with a soft and crumbly edge.
     float wet=smoothstep(.40,.86,lay.g+.20*(patchy-.5)+.10*(groundNoise(q*11.)-.5)*(1.-smoothstep(.02,.09,px)));
-    diffuseColor.rgb*=mix(vec3(1.035,1.03,1.02),vec3(.76,.742,.72),wet*(.8+.2*lane));
+    diffuseColor.rgb*=mix(vec3(1.035,1.03,1.02),vec3(.76,.718,.655),wet*(.8+.2*lane));
     // The lines everybody rode turn up the damp sand below, and in front of and behind
     // the fences it lies open: dark, torn and with a ragged edge.
     float torn=smoothstep(.20,.95,lay.a+(.42*(groundNoise(q*2.1+51.)-.5)+.34*(groundNoise(q*5.7+13.)-.5))*smoothstep(.0,.25,lay.a));
-    diffuseColor.rgb*=mix(vec3(1.),vec3(.66,.64,.615),worn*(.62+.60*patchy))*mix(vec3(1.),vec3(.74,.72,.70),torn);
+    diffuseColor.rgb*=mix(vec3(1.),vec3(.66,.618,.555),worn*(.62+.60*patchy))*mix(vec3(1.),vec3(.74,.695,.63),torn);
     // Prints and clods too small to resolve still speckle the sand, at any distance.
     float level=log2(max(px*2.6,.03)),whole=floor(level),part=level-whole;
     float crumb=mix(groundNoise(q*exp2(-whole)),groundNoise(q*exp2(-whole-1.)),part)*.55+mix(groundNoise(q*exp2(-whole-2.)+9.),groundNoise(q*exp2(-whole-3.)+9.),part)*.45;
@@ -437,9 +439,9 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
     diffuseColor.rgb*=1.+(crumb-.5)*${near?'(.10+.12*worn)':'(.13+.34*worn)'}*still;
     sheen_=wet;
    }
-   ${near?`diffuseColor.rgb*=.10+1.80*grainy;
+   ${near?`diffuseColor.rgb*=mix(1.,.10+1.80*grainy,1.25);
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.52,.515,.50)*(.7+.6*grainy),felt*.72);`:''}
-   diffuseColor.rgb*=mix(vec3(.84,.828,.81),vec3(1.02),smoothstep(.15,.80,groundCavity));
+   diffuseColor.rgb*=mix(vec3(.80,.772,.725),vec3(1.03,1.02,1.),smoothstep(.15,.80,groundCavity));
   `).replace('#include <normal_fragment_maps>',`
    ${near?`// The floor is level: beside the lens the sheet alone says which way the sand faces.
    {vec3 up_=mix(inverseTransformDirection(normal,viewMatrix),vec3(0.,1.,0.),sandWin);

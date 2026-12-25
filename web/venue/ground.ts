@@ -1,7 +1,7 @@
 // The surface that is ridden on: open country, sand or turf.
-import {railBox} from '../nature/rail-box'
 import * as T from 'three'
 import {Course} from '../../content/courses'
+import {floorOf,inside} from '../../content/small'
 import {arenaLight,projectedRoof} from '../arena-light'
 import {drySoil} from '../dryfield'
 import {courtSurface} from '../footing'
@@ -19,7 +19,7 @@ export function ground(sc:T.Scene,c:Course,performanceMode:boolean,r:()=>number)
  // The projected sunlight pass uses the full cover texture per pixel.
  // Leave vertex colour for surface variation, including the shoe inserts.
  const projected=!c.night&&projectedRoof(c.circuit?.site??0)&&(c.mode===0||c.mode===3)
- const xc=c.mode===2,dress=c.mode===1
+ const xc=c.mode===2,dress=c.mode===1,ring=floorOf(c)
  const [w,l]=xc?[2280,2180]:dress?[40,80]:[90,120]
  let court:ReturnType<typeof courtSurface>|undefined
  let updateGround=(s:Float32Array)=>{},wild:ReturnType<typeof verge>
@@ -31,7 +31,7 @@ export function ground(sc:T.Scene,c:Course,performanceMode:boolean,r:()=>number)
  }else if(dress||c.circuit?.sand){
   const tex=soil(true,false)
   if(performanceMode)tex.anisotropy=1
-  court=courtSurface(sc,tex,performanceMode,!!c.circuit?.sand,dress||projected?undefined:irradiance,railBox(c))
+  court=courtSurface(sc,tex,performanceMode,!!c.circuit?.sand,dress||projected?undefined:irradiance,ring)
   updateGround=s=>court!.update(s[1],s[2],s[0])
   // The sheet of fine relief follows the lens, web/nature/arena-sand.ts.
   const floor=sc.getObjectByName('Competition surface') as T.Mesh,mat=floor.material as T.Material
@@ -44,7 +44,7 @@ export function ground(sc:T.Scene,c:Course,performanceMode:boolean,r:()=>number)
  for(let i=0;i<p.count;i++){
   let x=p.getX(i),z=p.getZ(i);p.setY(i,field(c,x,z))
   let brightness=.925+.012*sin(x*.43)*cos(z*.37)+r()*.020
-  brightness*=1-.08*clip((Math.max(Math.abs(z)-59,Math.abs(x)-44)+1.6)/2.6)
+  brightness*=1-.08*clip((1-inside(ring,x,z)+1.6)/2.6)
   const [red,green,blue]=grassLight(projected?1:irradiance(x,z),response)
   colors.push(brightness*red,brightness*green,brightness*blue)
  }
