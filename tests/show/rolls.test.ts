@@ -25,8 +25,8 @@ for(let q=0;q<17;q++){ // enough rides that twenty poles come down, now that the
  live.enter(9)
  while(!run.finished&&run.s[0]<120*240){
   const hands=rider.ride(run.s)
-  // Riders carry the canter now. In two rides of the seventeen he forgets it for four seconds, twice.
-  if(q%12===0&&run.s[0]%2400>1500&&run.s[0]%2400<1980){hands.fill(0,1,3);hands.fill(0,8)}
+  // Riders carry the canter now. In three rides of the seventeen he forgets it for four seconds, twice.
+  if(q%6===0&&run.s[0]%2400>1500&&run.s[0]%2400<1980){hands.fill(0,1,3);hands.fill(0,8)}
   run.step(hands,e=>reader.event(e,run.s));reader.step(run.s)
   const list=reader.take();all.push(...list);live.hear(list,run.s[0])
  }
