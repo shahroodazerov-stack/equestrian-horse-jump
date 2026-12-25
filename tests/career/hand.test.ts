@@ -3,7 +3,7 @@
 import {deepStrictEqual as same,ok} from 'node:assert/strict'
 import * as K from '../../web/career'
 import {desk} from '../../web/career/desk'
-import {before,checkedHand,eases,habits,learn,mend,plain,pricedBy,seen,suits,traits,type Hand} from '../../web/career/hand/habit'
+import {before,checkedHand,eases,habits,learn,mend,plain,pricedBy,seen,suits,traits,turns,type Hand,type Turn} from '../../web/career/hand/habit'
 import {taught,ways} from '../../tools/career/hands'
 import {blank} from '../../web/career/facts'
 import {handPart} from '../../web/career/hand/page'
@@ -16,6 +16,9 @@ import {handPart} from '../../web/career/hand/page'
  same(learn(h,{},9),h,'A round with every help on says nothing');same(learn(plain(),{leg:NaN},9),plain())
  let back=h!;for(let i=0;i<10;i++)back=learn(back,{pace:0,hand:0},9);ok.ok(Math.abs(back.hand)<Math.abs(h!.hand)/2,'And it goes again')
  const good=mend({...plain(),hand:-.6,pace:.2},'hand')!;ok.equal(good.hand,-.3);ok.equal(mend({...plain(),pace:.2},'pace')!.pace,0,'It never runs over the middle');ok.equal(mend({...plain(),pace:-.8},'pace')!.pace,-.5)
+ // It is said once when it is there, and once when a bad one has gone.
+ const log:Turn[]=[],told=(k:string)=>log.filter(q=>q.what===k).at(-1);let x:Hand|undefined;for(const z of [...Array(12).fill(-1),...Array(12).fill(.6)]){x=learn(x,{hand:z},9);log.push(...turns(x,told))}
+ same(log,[{what:'hand',end:0,did:'came'},{what:'hand',end:0,did:'went'}])
  for(const k of habits)ok.ok(Object.values(eases).includes(k),k+' has a ride at home')
 }
 // --- What a ride teaches ------------------------------------------------------------------

@@ -19,6 +19,6 @@ export const taught:Record<Habit,[string,string]>={
 // What the one before you did, seen from the ground while the horse is tried.
 export const before:Record<Habit,[string,string]>={
  pace:[tr`The last rider held back everywhere.`,tr`The last rider rode everything fast.`],
- leg:[tr`The last rider kicked in every stride.`,tr`The last rider was good with the leg.`],
+ leg:[tr`The last rider kicked all the time.`,tr`The last rider was good with the leg.`],
  hand:[tr`The last rider had a heavy hand.`,tr`The last rider had a light hand.`],
  turn:[tr`The last rider turned with one rein.`,tr`The last rider used both reins in the turns.`]}

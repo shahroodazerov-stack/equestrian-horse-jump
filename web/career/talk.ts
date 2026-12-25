@@ -14,6 +14,7 @@ import {aims,said as aimLine,type Now} from './aims'
 import {riders,type Memory,type Rider,type Vow,type Who} from './facts'
 import {all,warmth} from './memory'
 import * as R from './rail'
+import {suits} from './hand/habit'
 import {opens} from './road'
 import {side} from './side'
 import {loud,monday,weekend,type Word} from './monday'
@@ -108,7 +109,7 @@ export function talker(h:Host){
    const q=y.horses.find(p=>p.id===d.h);if(!q||y.horses.length<2)continue
    const v=q.owner?0:K.saleOf(q);if(!(q.owner?K.handBack:K.sell)(c,q.id))continue
    // The books hold what was paid and not what the horse is worth.
-   c.cash+=d.price-v;y.sums.horses=(y.sums.horses??0)+d.price-v;m.facts.push({k:'trade',at:week(),what:'sold',h:d.h,price:d.price,to:d.to})
+   c.cash+=d.price-v;y.sums.horses=(y.sums.horses??0)+d.price-v;m.facts.push({k:'trade',at:week(),what:'sold',h:d.h,price:d.price,to:d.to,...(q.hand?{hand:suits(q.hand)}:{})})
    if(d.to==='valentin'&&wants(q))takes(y.world,'valentin',q)
   }
   delete y.deals

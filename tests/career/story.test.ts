@@ -240,6 +240,9 @@ ok.ok(wet.length>3,JSON.stringify(wet));const water={n:5,kind:'water' as const}
  const w=structuredClone(m);for(const q of [wet[0],wet[1]])round(w,{...q,stops:[water],faults:4});w.facts.sort((a,b)=>a.at-b.at)
  const q=brings('question',w,o);ok.equal(q.effects![0][0].k==='sell'&&q.effects![1][0].k==='sell'&&q.effects![0][0].price<q.effects![1][0].price,true,'The truth costs a quarter')
  for(const yes of [0,1]){const n:Memory=structuredClone(w);n.facts.push(remember(n,q,yes).said,{k:'trade',at:stamp(1,27),what:'sold',h:1,price:30000,to:'valentin'});brings('ditch',n,now({where:'letter',week:36,h:2,horses:[{h:2,fresh:90,ready:120}]}),yes?[0,1]:[2,3]);const v=warmth(n,'valentin',stamp(1,36)).n;ok.ok(yes?v<0:v>0,'He does not forget what he was not told: '+v)}
+ // How he goes now, after how you rode him. And Hanneke says it the week it is there, and only then.
+ for(const hand of [2,-2])for(const n of [structuredClone(w)]){n.facts.push({k:'trade',at:stamp(1,27),what:'sold',h:1,price:30000,to:'valentin',hand});brings('ridden',n,now({where:'letter',week:31,h:2,horses:[{h:2,fresh:90,ready:120}]}),hand>0?[0]:[1])}
+ for(const [what,end,did,take] of [['pace',0,'came',0],['pace',1,'came',1],['turn',0,'came',4],['leg',0,'came',2],['hand',0,'came',3],['hand',1,'came',6],['turn',0,'went',5]] as const){const n=structuredClone(w);n.facts.push({k:'habit',at:stamp(1,27),h:2,what,end,did});brings('hand',n,now({where:'plan',week:28,h:2,horses:[{h:2,fresh:90,ready:120}]}),[take])}
  ok.ok(warmth(w,'tomek',stamp(1,30)).n>warmth({...w,facts:[...w.facts,{k:'trade',at:stamp(1,27),what:'sold',h:1}]},'tomek',stamp(1,30)).n)
 }
 { // Dublin, promised and kept, or not.

@@ -61,6 +61,7 @@ export type Theirs=When&Class&{k:'theirs',who:Rider,pos:number,of:number,horse:s
 export type Home=When&{k:'home',rested?:number[],open?:string}
 export type Trade=When&{k:'trade',what:'bought'|'sold'|'gone'|'offer'|'refused'|'retired'|'returned',h:number,price?:number,to?:Who,from?:Who
  place?:string                 // retired: where it was led out of the ring for the last time
+ hand?:number                  // sold: how you had ridden it, from -3 to 3, see suits() in web/career/hand/habit.ts
  first?:1}                    // gone: a horse you had looked at and could not or would not pay for
 export type Raised=When&{k:'raised',h:number,tall:number}
 // Doors: licence, 1 to 5 the first show of that many stars, a final, the team.
@@ -88,6 +89,9 @@ export type Wished=When&{k:'wish',who:'federation'|'owner'|'sponsor',what:string
 // One ride at home between two shows. `what` is a Drill of content/exercises.ts, `n` of
 // `need` were reached.
 export type Drilled=When&{k:'drill',h:number,what:string,n:number,need:number,ok:0|1}
+// A habit that a horse has from you, see web/career/hand: it is there, or a bad one has gone
+// again. `end` is the end of it, 0 for the left one.
+export type Habitual=When&{k:'habit',h:number,what:'pace'|'leg'|'hand'|'turn',end:0|1,did:'came'|'went'}
 // Something nobody saw coming at a show. `what` is an Odd of content/season-sudden.ts,
 // `did` the answer counted from 0, `who` a rider of the world list by number, `h` a horse:
 // the one that was ridden for somebody, or yours.
@@ -103,7 +107,7 @@ export type Rang=When&{k:'call',who:string,did:'took'|'let'|'kept'|'lost'|'sold'
 export type Ring=When&{k:'ring',what:'asked'|'guest'|'line'|'rematch',h?:number,who?:number,horse?:string,plan?:string,
  mine?:[number,number],theirs?:[number,number],won?:0|1|2,stake?:string,sum?:number,tries?:number,
  place?:string,course?:string,from?:number,to?:number,n?:number,of?:number}
-export type Fact=Ring|Rang|Sudden|Drilled|Wished|Round|Result|Theirs|Home|Trade|Raised|Door|Money|Body|Care|Vow|Kept|Said|Year|Warmed|Found|Off
+export type Fact=Habitual|Ring|Rang|Sudden|Drilled|Wished|Round|Result|Theirs|Home|Trade|Raised|Door|Money|Body|Care|Vow|Kept|Said|Year|Warmed|Found|Off
 export type FactOf<K extends Fact['k']>=Extract<Fact,{k:K}>
 
 // What is remembered of a horse after it has left.

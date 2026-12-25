@@ -210,7 +210,7 @@ function lasting(m:Memory){
   case 'said':mark(f,f.answer!==undefined?8:0);break
   case 'trade':mark(f,f.what==='offer'?0:8);break
   case 'body':mark(f,f.what==='hurt'?6:0);break
-  case 'raised':mark(f,3);break
+  case 'raised':case 'habit':mark(f,3);break
   // Who won at home is counted as long as the two of you know each other.
   case 'ring':mark(f,f.what==='guest'?3:0);break
   case 'wish':mark(f,f.who==='owner'?6:2);break
@@ -270,7 +270,8 @@ const fine:Record<Fact['k'],(f:any)=>boolean>={
  result:(f:Result)=>inClass(f as unknown as Round)&&int(f.h,-1e9)&&int(f.pos,0,200)&&int(f.of,0,200)&&num(f.prize)&&num(f.points)&&maybe(f.with,v=>!!v&&int((v as {id:number}).id)&&gap(v as {}))&&maybe(f.cast,v=>Array.isArray(v)&&v.length<4&&v.every(c=>!!c&&(riders as readonly unknown[]).includes(c.who)&&int(c.pos,0,200)&&gap(c)))&&maybe(f.team,v=>int(v,0,40)),
  theirs:(f:Theirs)=>inClass(f as unknown as Round)&&(riders as readonly unknown[]).includes(f.who)&&int(f.pos,0,200)&&int(f.of,0,200)&&text(f.horse),
  home:f=>maybe(f.rested,v=>Array.isArray(v)&&v.every(n=>int(n)))&&maybe(f.open,v=>text(v)),
- trade:f=>one('bought','sold','gone','offer','refused','retired','returned')(f.what)&&int(f.h,-1e9)&&maybe(f.price,v=>num(v,0))&&maybe(f.to,person)&&maybe(f.from,person)&&maybe(f.place,v=>text(v)&&!!places[v as string]),
+ trade:f=>one('bought','sold','gone','offer','refused','retired','returned')(f.what)&&int(f.h,-1e9)&&maybe(f.price,v=>num(v,0))&&maybe(f.to,person)&&maybe(f.from,person)&&maybe(f.place,v=>text(v)&&!!places[v as string])&&maybe(f.hand,v=>num(v,-3,3)),
+ habit:f=>int(f.h)&&one('pace','leg','hand','turn')(f.what)&&int(f.end,0,1)&&one('came','went')(f.did),
  raised:f=>int(f.h)&&num(f.tall,50,260),door:f=>one('licence','stars','final','team','rank')(f.what)&&num(f.n),money:f=>one('owing','even','lift','big')(f.what)&&num(f.n),
  body:f=>int(f.h)&&one('hurt','sound','shoe','sour')(f.what)&&maybe(f.weeks,v=>num(v,0,500)),care:f=>int(f.h)&&text(f.what)&&maybe(f.n,v=>num(v)),
  vow:f=>int(f.id)&&person(f.to)&&text(f.what)&&int(f.until)&&maybe(f.h,v=>int(v))&&maybe(f.place,v=>text(v)&&!!places[v as string])&&maybe(f.n,v=>num(v)),

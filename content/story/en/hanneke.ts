@@ -29,6 +29,14 @@ export const hanneke:Texts={
    {say:'Okay, build it. (€200)',reply:['Low, two strides. Every day before you do anything else.']},
    {say:'That was me, I’ll practise alone.',reply:['With your leg on, please, and I look at it on Friday.']},
    {say:'Not before the next show.',reply:['They will have one there too, you know that.']}]}],
+ hand:[
+  {lines:['More canter in the turns with {horse}, please.']},
+  {lines:['You rush {horse} through every turn, try one slowly.']},
+  {lines:['Your leg is late on {horse}. Press when the front foot comes down.']},
+  {lines:['You hold {horse} the whole round. After each fence, give the reins for one stride.']},
+  {lines:['You pull {horse} round with the inside rein only.']},
+  {lines:['You ride {horse} much better than before.']},
+  {lines:['You have a light hand on {horse} now, that took a while.']}],
  healed:[
   {lines:['Good. The last stop there was {weeks} ago. Next week we do it again.']},
   {lines:['{First} no, {second} no, today {he} jumps it. Have you got a carrot?']}],
@@ -73,9 +81,9 @@ export const hanneke:Texts={
    {say:'A medal for my country.',reply:['They pick four riders in summer.']},
    {say:'The first ten in the world.',reply:['Okay. I fill the calendar.']}]},
   {lines:['I need something new for the wall.'],answers:[
-   {say:'Aachen, the Grand Prix, first place.',reply:['Good. That is every July.']},
-   {say:'A medal in the summer.',reply:['For that we need 1.60.']},
-   {say:'First ten of the world list.',reply:['That is a lot of motorway.']}]},
+   {say:'First place in Aachen.',reply:['Good. That is every July.']},
+   {say:'A medal.',reply:['For that we need 1.60.']},
+   {say:'The first ten.',reply:['That is a lot of motorway.']}]},
   {lines:['You have been in the first ten. So what is left?'],answers:[
    {say:'To win in Aachen.',reply:['Me too.']},
    {say:'A medal.',reply:['Yes. I never got one.']},

@@ -43,6 +43,14 @@ export const scenes:Scene[]=[
     return {facts:[a,b],h:q.h,times:f.stops.length,then:b,places:{first:a.place,second:b.place},only:a.place===b.place?[0]:undefined}
    }},
   effects:(m,o,f)=>[[{k:'fresh',h:f.h!,n:-8},{k:'cash',n:-200}],[{k:'fresh',h:f.h!,n:-6}],[]]},
+ // What she sees in the way you ride, once the horse has it from you. Never what the horse does.
+ {id:'hand',who:'hanneke',where:['morning','plan'],often:'season',weight:73,
+  find:(m,o)=>{
+   for(const q of o.horses){
+    const f=all(m,'habit').filter(f=>f.h===q.h).at(-1);if(!f||o.at-f.at>3||said(m,'hand').some(s=>s.h===q.h&&s.at>=f.at))continue
+    const i=f.did==='went'?5:f.what==='pace'?f.end:f.end?f.what==='hand'?6:-1:['leg','hand','turn'].indexOf(f.what)+2;if(i<0)continue
+    return {facts:[f],h:q.h,only:[i]}
+   }}},
  {id:'healed',who:'hanneke',where:['after','evening'],often:'horse',weight:92,
   find:(m,o)=>{
    const list=todays(m,o),f=list.length?(['water','combination'] as const).map(k=>fear(m,list[0].h,k)).find(f=>f.healed&&list.includes(f.healed)):undefined;if(!f)return
@@ -141,7 +149,7 @@ export const scenes:Scene[]=[
   find:(m,o)=>{
    const t=trades(m).filter(f=>f.what==='sold'&&f.at>=o.at-1).at(-1);if(!t||!rounds(m,{h:t.h}).length)return
    const b=other(m,o,t.h)
-   return {facts:[t],h:t.h,...(b!==undefined?{other:b}:{}),then:t,num:{nth:notebook(m,t.h),pages:23+Math.floor(dice(o.seed,'pages',t.h)()*40)},only:b===undefined?[1,2]:undefined}
+   return {facts:[t],h:t.h,...(b!==undefined?{other:b}:{}),then:t,num:{nth:notebook(m,t.h),pages:23+Math.floor(dice(o.seed,'pages',t.h)()*40)},only:b===undefined?[1]:undefined}
   }},
  {id:'week',who:'tomek',where:['morning','plan'],often:'season',weight:62,
   find:(m,o)=>{
@@ -167,7 +175,7 @@ export const scenes:Scene[]=[
    const list=rounds(m,{stage:0}),shows=new Set(list.map(r=>r.at));if(shows.size<4)return
    const gave=list.filter(r=>r.end===Ends.Retired&&r.at>=o.at-3).at(-1),clean=list.filter(r=>clear(r)&&r.tall>=120&&r.at>=o.at-3).at(-1),r=gave??clean;if(!r)return
    const name=rivers[Math.floor(dice(o.seed,'george')()*rivers.length)]
-   return {facts:[r],h:r.h,then:r,tall:r.tall,name:{mare:name},only:gave?[0]:[1,2]}
+   return {facts:[r],h:r.h,then:r,tall:r.tall,name:{mare:name},only:gave?[0]:[1]}
   },
   effects:(m,o,f)=>{const s=seasonOf(o.at),mare:Effect={k:'horse',from:'philippa',name:f.name!.mare,sex:0,age:7,ready:120,scope:155},vow=(until:number):Effect=>({k:'vow',to:'philippa',what:'clear',until,place:'dublin'});return [[mare,vow(stamp(s,34))],[mare,vow(stamp(s+1,34)),{k:'cash',n:-2400}],[]]}},
  {id:'heard',who:'philippa',where:['letter','arrive'],often:'season',weight:80,
@@ -289,6 +297,10 @@ export const scenes:Scene[]=[
    const t=trades(m).filter(f=>f.what==='sold'&&f.to==='valentin'&&o.at-f.at>5&&o.at-f.at<60).at(-1);if(!t||fear(m,t.h,'water').stops.length<2||fear(m,t.h,'water').healed)return
    const s=said(m,'question').find(s=>s.h===t.h);if(!s||s.answer===undefined)return
    return {facts:[s,t],h:t.h,then:t,only:s.answer===0?[2,3]:[0,1]}
+  }},
+ {id:'ridden',who:'valentin',where:['letter'],often:'horse',weight:66,
+  find:(m,o)=>{
+   const t=trades(m).filter(f=>f.what==='sold'&&f.to==='valentin'&&f.hand&&o.at-f.at>2&&o.at-f.at<30).at(-1);return t&&{facts:[t],h:t.h,then:t,only:[t.hand!>0?0:1]}
   }},
  {id:'looked',who:'valentin',where:['arrive','evening','letter'],often:'season',weight:58,
   find:(m,o)=>{

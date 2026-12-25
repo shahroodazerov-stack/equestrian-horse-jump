@@ -42,6 +42,19 @@ export const seen=.35,strong=.7
 export type Trait={k:Habit,z:number}
 // What is worth a word, the strongest first.
 export const traits=(h?:Hand):Trait[]=>h?habits.map(k=>({k,z:h[k]})).filter(q=>Math.abs(q.z)>=seen).sort((a,b)=>Math.abs(b.z)-Math.abs(a.z)):[]
+// What is written into the memory after a round: a habit that is there now, and a bad one
+// that has gone. `told` says what was written last about each, so nothing comes twice.
+export type Turn={what:Habit,end:0|1,did:'came'|'went'}
+const settled=.55,over=.2
+export function turns(h:Hand,told:(k:Habit)=>Turn|undefined):Turn[]{
+ return habits.flatMap((k):Turn[]=>{
+  const z=h[k],was=told(k),there=was?.did==='came'?was:undefined,end=z<0?0:1
+  if(there&&(Math.abs(z)<over||end!==there.end)&&bad(k,there.end))return [{what:k,end:there.end,did:'went'}]
+  return !there&&Math.abs(z)>=settled?[{what:k,end,did:'came'}]:[]
+ })
+}
+// To run and to wait are both bad once they are a habit. Of the others it is the left end.
+export const bad=(k:Habit,end:number)=>k==='pace'||!end
 // What a horse of the market has from the one who rode it before: one or two things, and
 // one of them may be a bad one.
 export function before(seed:number,...of:(string|number)[]):Hand{
