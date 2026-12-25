@@ -19,13 +19,16 @@ export type Group='place'|'course'|'who'|'pair'|'task'|'board'
  |'start'|'jump'|'line'|'turn'|'next'|'why'|'later'|'time'|'run'
  |'rail'|'recap'|'rub'|'neat'|'wet'|'foot'|'stop'|'back'|'deep'|'long'|'stumble'|'slip'|'spook'|'look'|'runout'|'stirrup'|'found'|'unseated'|'fall'|'buck'|'empty'|'broke'
  |'end'|'out'|'sum'|'again'|'rival'|'face'
+ // What a thing costs, for somebody who has never watched this.
+ // `cost` is the call itself, `rule` what the expert says to it.
+ |'cost'|'rule'
 type Range=readonly [number,number]
 type Want<K extends Key>=Facts[K]|(NonNullable<Facts[K]> extends number?Range:readonly NonNullable<Facts[K]>[])
 // All of it has to hold. A number wants that number, a pair of numbers a range
 // with both ends, a list of words one of them. `is` is for the rest.
 export type When={readonly [K in Key]?:Want<K>}&{readonly is?:(f:Facts)=>boolean}
 // `topic` is one word or more. Each is said once in a round, with ! at the end
-// once in a class. A | hands over to the other voice, and both halves are one
+// once in a class and with !! once in an evening. A | hands over to the other voice, and both halves are one
 // unit. A name or a number stands at the start or at the end of a phrase, see
 // voice/pieces.ts.
 export type Line={id:string,voice:Voice,group:Group,text:string,when:When,topic?:string,weight:number}
@@ -42,7 +45,7 @@ export const plain=-20
 // but anything that has not been heard for a while goes first.
 export type Memory={used:string[],old?:string[],topics:string[],heard:[string,number][],clock:number,last?:Voice,streak:number}
 export const fresh=():Memory=>({used:[],topics:[],heard:[],clock:0,streak:0})
-export const nextClass=(m?:Memory):Memory=>({...fresh(),old:[...m?.old??[],...m?.used??[]].slice(-600)})
+export const nextClass=(m?:Memory):Memory=>({...fresh(),topics:m?.topics.filter(q=>q.endsWith('!!'))??[],old:[...m?.old??[],...m?.used??[]].slice(-600)})
 export type Said={id:string,voice:Voice,text:string,at:number,until:number,group:Group,on:Kind|'open'|'enter'|'after',gate:number,cut?:boolean,
  // Of which recordings it is made, if it is more than one. See voice/pieces.ts.
  pieces?:readonly string[]}
@@ -118,7 +121,7 @@ const back=380
 // These cut a sentence short. The others wait for its end, and if that takes too
 // long nobody mentions them.
 const big=new Set<Kind>(['stop','fall','runout','unseated','stumble','slip','spook','stirrup','finish','out'])
-const grave=new Set<Kind>(['stop','fall','runout','finish','out']),fallen=new Set<Group>(['rail','recap','wet'])
+const grave=new Set<Kind>(['stop','fall','runout','finish','out']),fallen=new Set<Group>(['rail','recap','wet','cost'])
 const later=new Set<Kind>(['stumble','slip','spook','look','runout','stirrup','found','unseated','fall','buck','empty','broke'])
 
 export class Commentary{
@@ -185,7 +188,9 @@ export class Commentary{
  // the loudspeakers have just said who it is.
  enter(length:number,from=-length*rate,called=false){
   const b=this.base,off=this.sit.class.stage==='jumpoff',goal=off||b.opener||b.closer
-  this.plan('enter',length,n=>{const step=n+Number(called);return step===0?{who:9}:step===1?goal?{task:8,pair:3}:{pair:6,task:4.3,board:3}:step===2?goal?{pair:5,task:4,board:4,course:b.opener?4:1}:{task:6,board:3.4,course:3,pair:2}:{task:4,pair:3,board:3,course:3,place:1}},from)
+  // Somebody new hears how it is won before anything about the pair.
+  const how=this.sit.learner?{rule:9}:{}
+  this.plan('enter',length,n=>{const step=n+Number(called);return step===0?{who:9}:step===1?{...how,...goal?{task:8,pair:3}:{pair:6,task:4.3,board:3}}:step===2?goal?{pair:5,task:4,board:4,course:b.opener?4:1}:{task:6,board:3.4,course:3,pair:2}:{task:4,pair:3,board:3,course:3,place:1}},from)
  }
  // After the finish, until the next pair is called. With `again` the deciding fence is shown
  // once more in between: until then the result and the rider's own face, then the expert over the
@@ -194,7 +199,7 @@ export class Commentary{
   // The word about the result comes a moment after the finish. A game that
   // stops its clock there still gets it.
   if(this.think<Infinity)this.hear([],this.think)
-  const from=Math.max(this.now,this.busy)+30
+  const from=Math.max(this.now,this.busy)+30,learnt=this.sit.learner?{rule:8}:{}
   if(again){
    const done=this.last?.tick??this.now,at=done+again.from*rate,to=done+again.to*rate
    this.plan('after',(at-from)/rate,step=>step?{board:7}:{face:7,board:2},from)
@@ -202,8 +207,8 @@ export class Commentary{
    const j=again.jump,f=this.closed();for(const k of ['root','roots','hinds'] as const)delete f[k]
    this.f={...f,...blank,...(j?this.jumped(j):{at:label(this.course.g[again.gate]),num:this.course.g[again.gate].num}),look:again.kind,...(again.why?{why:again.why}:{})}
    this.pick({again:9},(to-this.now)/rate)
-   this.plan('after',length,step=>step===0?{board:6,sum:4}:{board:4,place:1.5},Math.max(to,this.busy+30),f)
-  }else this.plan('after',length-(from-this.now)/rate,step=>step===0?{sum:7}:step===1?{board:5,sum:3}:this.base.closer?{board:5}:{board:4,place:1.5},from)
+   this.plan('after',length,step=>step===0?{board:6,sum:4,...learnt}:{board:4,place:1.5},Math.max(to,this.busy+30),f)
+  }else this.plan('after',length-(from-this.now)/rate,step=>step===0?{sum:7,...learnt}:step===1?{board:5,sum:3}:this.base.closer?{board:5}:{board:4,place:1.5},from)
   this.memory.clock+=(Math.max(this.now,this.busy)-this.zero)/rate+4
  }
  private plan(on:Said['on'],length:number,weigh:(step:number)=>Weights,from=-length*rate,f?:Facts){
@@ -338,7 +343,7 @@ export class Commentary{
    const room=left-(cue==='look'?1.1:.65)
    if(cue==='start'){if(this.roll('start',t)<.5)this.pick({start:5},room-.4);this.think=Infinity;return}
    if(cue==='neat'&&!this.wild&&!f.trot&&this.roll('hush',t)<(this.hot()?.86:.62)){this.think=left>4?t+40:Infinity;return}
-   let done=this.pick({[cue]:9},room)
+   let done=this.pick({...(this.sit.learner&&['rail','recap','rub','stop'].includes(cue)?{cost:14}:{}),[cue]:9},room)
    if(!done&&cue==='recap'&&this.owed.includes(this.jump!))done=this.pick({rail:9},room)
    if(done&&cue==='rail'&&this.said.at(-1)!.voice==='expert')this.open_=undefined
    if(done&&(cue==='rail'||cue==='recap'||cue==='wet')){this.owed=[]}
@@ -358,8 +363,10 @@ export class Commentary{
   if(!due&&spent>goal*(.86+.3*this.roll('spent',t))){this.think=t+90;return}
   const water=f.kind==='water'&&!this.halted
   const w:Weights={why:due&&!water?8.5:0,foot:due&&water?8.5:0,jump:ago<3.5?4.6:0,line:ago<3.5?6:0,turn:left>3.2&&ago<7?4.4:0,next:left<11?5:2,time:(f.done??0)<3?0:this.late||(f.pace??-9)>-2.5||(f.over??0)>0?6:3,run:3.7,board:3.2,...(this.hot()||(f.left??9)<4?{}:{pair:3.4,course:2.6,place:.6}),...(this.halted?{back:7,line:0,jump:0,turn:0}:{})}
+  // What it costs, while it can be seen. Three such sentences are enough for one round.
+  if(this.sit.learner&&(this.groups.rule??0)<4)w.rule=this.halted?11:due?10.5:6
   if(this.wild)Object.assign(w,{jump:ago<5?4.6:0,turn:ago>1&&left>6?5:0,next:left<9?5:0,time:(f.done??0)<2?0:3.6,run:3.4,course:2.8,place:0,board:0,line:0,...(this.halted?{back:7,jump:0,turn:0}:{})})
-  for(const k in w){const n=this.groups[k as Group]??0;w[k as Group]!-=n*(k==='next'||k==='turn'?.8:1.5)}
+  for(const k in w){const n=this.groups[k as Group]??0;w[k as Group]!-=n*(k==='next'||k==='turn'?.8:k==='rule'&&!due?1:1.5)}
   const said=this.pick(w,room);if(said&&this.said.at(-1)!.group==='why')this.open_=undefined
   this.think=(said?this.busy:t)+Math.round((said?this.wild?2.5+5*this.roll('then',t):.5+1.3*this.roll('then',t):1)*rate)
  }
@@ -374,6 +381,7 @@ export class Commentary{
   f.faults=(f.faults??0)+this.owe;f.clean=!f.faults&&!m.stops;f.clock=Math.max(0,m.clock+(this.over?0:(t-m.tick)/rate));f.rails=this.rails.length;f.rubs=this.rubs;f.since=this.streak
   const railed=this.rails.at(-1);if(railed)f.railAt=railed.label
   const next=this.over?undefined:this.all.find(w=>w.i>(j&&!this.halted?j.gate:m.gate-1)),halted=!!this.halted
+  if(halted)f.halted=true
   f.left=next?this.all.filter(w=>w.i>=next.i).length:0;f.done=this.all.length-f.left
   if(j&&!halted)Object.assign(f,this.jumped(j),{ago:(t-j.land)/rate})
   if(j&&!halted&&j.part>1&&j.part===j.parts){const n=parseInt(j.label);f.combo=!this.rails.some(q=>parseInt(q.label)===n)}

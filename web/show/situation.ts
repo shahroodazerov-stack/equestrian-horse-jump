@@ -24,6 +24,8 @@ export type Situation={
  falls?:Readonly<Record<number,number>>
  rider:{name:string,nation?:string,country?:string,rank?:number,age?:number,form?:number,wins?:number,champion?:boolean,you?:boolean,pronoun?:Pronoun,quick?:number,grass?:number}
  horse:{name:string,sex?:'mare'|'gelding'|'stallion',age?:number,colour?:string,last?:{city:string,faults:number,out?:boolean,place?:number}}
+ // Whoever is at the screen has ridden only a few such rounds, so what things cost is said.
+ learner?:boolean
  // The clear round that brought this pair back for the jump-off.
  first?:{time:number,limit:number}
 }

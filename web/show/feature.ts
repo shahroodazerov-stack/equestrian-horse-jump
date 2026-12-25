@@ -67,6 +67,12 @@ function situation(first=app.grandPrix):Situation|undefined{
  if(app.course.land)return fromTrail(app.course,app.horse,you,rivals())
  return fromSingle(app.course,app.horse,you,rivals(),off?'jumpoff':twoRounds(app.course)?'first':'only',off?{time:first!.line.time,limit:first!.course.limit}:undefined)
 }
+// Has whoever sits here ridden fewer than six rounds of this kind, in the career or outside it?
+// Then what things cost is said while they happen. Both lists are short, so the longer one counts.
+function isNew(land:boolean){
+ const own=app.disk.career?.state?.log.filter(q=>(q.k==='ride'||q.k==='combined')===land).length??0
+ return Math.max(own,app.disk.rides.filter(r=>r.c.land?land:!land&&!!(r.c.entry||r.c.circuit)).length)<6
+}
 // What Hanneke remembers of this horse, in a career.
 function past():Past|undefined{
  const y=app.disk.career?.state,m=y?.memory,t=app.course.entry&&y&&ticket(app.disk.career!);if(!t||!m)return
@@ -121,6 +127,7 @@ onRide({
   if(!inClass()||run.s[0]>0)return
   gate.bell=()=>{gate.bell=undefined;app.audio.ring();caption(tr`Bell`)}
   const s=situation();if(!s)return
+  if(isNew(!!course.land))s.learner=true
   speak(aloud()?shelf.spoken:undefined);void shelf.warm();stage=s.class.stage
   if(course.land&&!app.again)starter.begin()
   // The loudspeakers say who comes in, once: not when he tries again.
