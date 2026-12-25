@@ -38,6 +38,8 @@ export const packed:Record<string,readonly [number,number,number,0|1,0|1,string]
  'places/finishes-n':[512,512,12,0,0,'ab85b56e295b8a91'],
  'places/walls':[512,512,16,0,0,'d4365ee75e0e72d8'],
  'places/walls-n':[512,512,16,0,0,'cbf6645581a6df63'],
+ 'props/sheet':[1024,1024,8,0,1,'201db2c2f816bf89'],
+ 'props/sheet-n':[512,512,8,0,0,'07644d95e1ec2953'],
  'rider/elena':[2048,1536,0,1,0,'de9cb62198ea48b8'],
  'rider/halvard':[2048,1536,0,1,0,'2975dc0a3c77cf2f'],
  'rider/luana':[2048,1536,0,1,0,'2cf1543a82d16ffe'],

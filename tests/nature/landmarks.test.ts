@@ -8,8 +8,14 @@ import {relief} from '../../web/wild-relief'
 import {landmarks,ideaOf,gap} from '../../web/nature/landmarks'
 import {park,clearings,marks} from '../../web/nature/park'
 import {roster} from '../../web/crowd'
+import {loadProps,propsOf,sizeOf} from '../../web/nature/props'
+import {readFileSync} from 'node:fs'
 import {sown} from '../../web/flora'
 
+// The scanned things beside the fences, corner by corner, from the files the game loads. Their pictures need a browser, their sizes do not.
+const told=JSON.parse(readFileSync('public/props/shapes.json','utf8')).things as Record<string,{near:number[],far:number[],size:number,box:number[][]}>,blob=readFileSync('public/props/shapes.bin'),bytes=new DataView(blob.buffer,blob.byteOffset,blob.length)
+{const fetch_=globalThis.fetch,say=console.warn;globalThis.fetch=(async(u:string)=>new Response(readFileSync('public/'+u.replace('./','')))) as never;console.warn=()=>{};await loadProps().catch(()=>{});for(let i=0;i<50&&!sizeOf('crate');i++)await new Promise(r=>setTimeout(r,20));globalThis.fetch=fetch_;console.warn=say;assert.ok(sizeOf('crate'),'the props have their sizes')}
+const corners=new Map(Object.entries(told).map(([name,{near:[first,n],size}])=>[name,Array.from({length:Math.ceil(n/3)},(_,i)=>new T.Vector3(...[0,2,4].map(e=>bytes.getInt16((first+i*3)*18+e,true)/32767*size) as [number,number,number]))]))
 // Everything that is wrong is said at once.
 const wrong=new Map<string,number>(),ok=(good:boolean,text:string,by=0)=>{if(!good)wrong.set(text,Math.min(wrong.get(text)??1e9,by))}
 const triangles=(o:T.Object3D)=>{let n=0;o.traverse(m=>{if(m instanceof T.Mesh){const p=m.geometry.getAttribute('position');for(let i=0;i<p.array.length;i++)if(!Number.isFinite(p.array[i]))assert.fail(m.name+' has a hole in it');n+=(m.geometry.index?.count??p.count)/3*(m instanceof T.InstancedMesh?m.count:1)}});return n}
@@ -35,6 +41,12 @@ for(const c of trails){
     P.forEach((q,j)=>q.fromBufferAttribute(p,i+j));const n=Math.min(40,Math.max(1,Math.ceil(Math.max(P[0].distanceTo(P[1]),P[1].distanceTo(P[2]),P[2].distanceTo(P[0]))/.25)))
     for(let j=0;j<=n;j++)for(let k=0;k<=n-j;k++){const u=j/n,w=k/n,t=1-u-w,x=P[0].x*u+P[1].x*w+P[2].x*t,v=-(P[0].z*u+P[1].z*w+P[2].z*t),a=side(x,v),f=ahead(x,v);if(a>=half-.02||f<(lone?-32:-6)||f>(lone?26:5))continue
      const h=P[0].y*u+P[1].y*w+P[2].y*t-r.height(x,v);low_=Math.min(low_,h);ok(h>(a<1.8?4.2:3.6),`${c.land} ${g.num} ${name}: solid between the flags, metres from the middle`,a)}
+   }
+   for(const t of propsOf(root)){const q=P[0].setFromMatrixPosition(t.m);const far=Math.hypot(q.x-g.p[0],q.z+g.p[1]);if(far>40)continue
+    // The next fence has its own things. Of those only what stands in the last stride or the landing is in the way.
+    const mine=lone&&jumps.every(o=>o===g||Math.hypot(q.x-o.p[0],q.z+o.p[1])>=far)
+    assert.ok(told[t.name],t.name+' is a prop that exists')
+    for(const k of corners.get(t.name)!){q.copy(k).applyMatrix4(t.m);const a=side(q.x,-q.z),f=ahead(q.x,-q.z);if(a<half-.02&&f>(mine?-32:-6)&&f<(mine?26:5))ok(q.y-r.height(q.x,-q.z)>(a<1.8?4.2:3.6),`${c.land} ${g.num} ${t.name}: a prop between the flags, metres from the middle`,a)}
    }
    for(const p of roster){const a=side(p.x,-p.z),f=ahead(p.x,-p.z);if(lone&&f>(crowded?-18:-45)&&f<(crowded?18:35))ok(a>(crowded?5:6.6),`${c.land} ${g.num}: somebody in the way, metres from the line`,a)}
   }
