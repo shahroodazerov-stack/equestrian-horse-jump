@@ -60,11 +60,11 @@ export class Kit{
   for(const [i0,j0,i1,j1] of [[1,-1,1,1],[-1,1,-1,-1],[1,1,-1,1],[-1,-1,1,-1]]){this.face(q(a,i0,j0),q(b,i0,j0),q(b,i1,j1),q(a,i1,j1),l,t,1);}
   this.face(q(a,-1,-1),q(a,1,-1),q(a,1,1),q(a,-1,1),l,t,.8);this.face(q(b,1,-1),q(b,-1,-1),q(b,-1,1),q(b,1,1),l,t,.8)
  }
- // A tuft of leaves or flowers.
- tuft(x:number,y:number,z:number,r:number,t:C,seed:number,flat=1){
-  if(this.far)return
-  if(r>.16&&r<.7&&flat!==-1){for(let i=0;i<3;i++){const a=seed*2.3+i*2.1,e=r*.42;this.tuft(x+e*Math.cos(a),y+e*.7*Math.sin(a*1.7),z+e*Math.sin(a),r*(.58+.16*Math.sin(seed+i*2)),t,seed+i*3.7,-1)}return}
-  const g=new T.IcosahedronGeometry(1,1),p=g.getAttribute('position'),v:P[]=[]
+ // A tuft of leaves or flowers. `kept`: from afar too, with a quarter of the corners.
+ tuft(x:number,y:number,z:number,r:number,t:C,seed:number,flat=1,kept=false){
+  if(this.far&&!kept)return
+  if(r>.16&&r<.7&&flat!==-1&&!this.far){for(let i=0;i<3;i++){const a=seed*2.3+i*2.1,e=r*.42;this.tuft(x+e*Math.cos(a),y+e*.7*Math.sin(a*1.7),z+e*Math.sin(a),r*(.58+.16*Math.sin(seed+i*2)),t,seed+i*3.7,-1)}return}
+  const g=new T.IcosahedronGeometry(1,this.far?0:1),p=g.getAttribute('position'),v:P[]=[]
   for(let i=0;i<p.count;i++){const a=p.getX(i),b=p.getY(i),c=p.getZ(i),k=r*(.62+.7*noise(a*2.6+seed,b*2.6+c*1.7+seed));v.push([x+a*k,y+b*k*Math.abs(flat),z+c*k])}
   for(let i=0;i<v.length;i+=3)this.tri(v[i],v[i+1],v[i+2],L.bloom,t,[v[i][0]*2+v[i][2],v[i][1]*2],[v[i+1][0]*2+v[i+1][2],v[i+1][1]*2],[v[i+2][0]*2+v[i+2][2],v[i+2][1]*2])
   // It takes its light as one round thing and not as a cut stone.
