@@ -19,6 +19,29 @@ const {abs,max,min,sqrt,PI}=Math,hypot=(x:number,y:number)=>sqrt(x*x+y*y),near=(
 // course stands together in a large ring as well. 99 is the ring at home.
 const box:Record<number,{half:number,north:number}>={...planned,...Object.fromEntries([1,3,4,17].map(n=>[n,{half:34,north:40}])),0:{half:38,north:50},1:{half:40,north:52},2:{half:40,north:52},3:{half:36,north:46},6:{half:31,north:38},7:{half:38,north:50},9:{half:36,north:47},4:{half:36,north:48},19:{half:40,north:52},20:{half:33,north:42},21:{half:36,north:48},22:{half:36,north:48},29:{half:38,north:50},30:{half:38,north:48},31:{half:36,north:46},99:{half:32,north:40}}
 const doors:Record<number,number>={0:-20,1:-20,2:-20,3:-20,6:-18,7:-20,9:-20,4:-20,17:-20,19:-20,20:-20,21:-20,22:-20,29:-20,30:-20,31:-20,5:-12,8:-15,99:-14}
+// What a course asks of its ground plan. Without a word every course comes in at the same
+// corner, meets fence 1 after 20 m and turns for 43 m between two lines, and somebody who
+// rides his third city thinks that he knows it. `door` is where he comes in, in metres from
+// the middle, `first` the way to fence 1, and `ways` the way to a line, counted from 0:
+// under 30 m he has to land turning, over 55 he rides on and pays for it.
+type Asked={door?:number,first?:[least:number,most:number],ways?:Record<number,[least:number,most:number]>}
+const asked:Record<string,Asked>={
+ masters100:{ways:{1:[56,62],5:[26,30]}},
+ masters101:{door:22,first:[32,40],ways:{2:[26,30],3:[56,62]}},
+ masters102:{door:0,first:[24,30],ways:{1:[54,64],6:[26,30]}},
+ masters103:{door:20,ways:{1:[28,42],7:[26,30],8:[56,64]}},
+ masters104:{door:12,ways:{3:[27,30],7:[56,62]}},
+ masters106:{door:14,first:[20,28],ways:{3:[26,30],8:[55,64]}},
+ masters107:{door:-8,ways:{1:[26,30],4:[56,62]}},
+ masters109:{door:0,ways:{1:[26,30],5:[56,62]}},
+ masters119:{ways:{1:[26,30],5:[56,62]}},
+ masters120:{door:22,ways:{2:[56,62],4:[26,30]}},
+ masters122:{door:0,ways:{1:[26,30],4:[56,62]}},
+ masters129:{door:20,first:[30,38],ways:{1:[56,64],2:[26,30]}},
+ masters130:{door:22,ways:{1:[26,30],5:[56,62]}},
+ masters131:{door:0,ways:{1:[26,30],3:[56,62]}}
+}
+const doorOf=(d:Design,site:number)=>asked[d.id]?.door??doors[site],firstOf=(d:Design)=>asked[d.id]?.first??[17,26]
 const wing=3.1 // half a fence with its uprights
 export const ringOf=(site:number)=>box[site]
 export type Look={cost:number,why:Record<string,number>}
@@ -51,8 +74,9 @@ export function judge(c:Course,d:Design,p:Drawn,site:number,target:number,every=
  d.lines.forEach((row,i)=>{
   const from=e;e+=row.length;const metres=length(c.route.slice(at[from],at[from+1]+1))-(i?c.g[from].l:0),[r]=p.turns[i],bend=row[0].bend
   if(bend){add('sharp',9*max(0,13-r));add('straight',60*max(0,.5-(whole[bend-1]-10.5)/r))}
+  else if(i&&asked[d.id]?.ways?.[i]){const [least,most]=asked[d.id].ways![i];add('way',6*max(0,metres-most)+6*max(0,least-metres));add('tight',10*max(0,(most<30?10.2:11)-r))}
   else if(i){add('bare',1.2*max(0,metres-43)+4*max(0,metres-56));add('hurry',20*max(0,27-metres));add('tight',10*max(0,11-r))}
-  else {add('door',10*max(0,abs(p.at[0][0]-doors[site])-5));add('first',5*max(0,17-metres)+3*max(0,metres-26))}
+  else {add('door',10*max(0,abs(p.at[0][0]-doorOf(d,site))-5));const [least,most]=firstOf(d);add('first',5*max(0,least-metres)+3*max(0,metres-most))}
  })
  if(begun)return {cost:Object.values(why).reduce((a,b)=>a+b,0),why}
  const {right,left}=hands(c);add('hand',5*max(0,abs(right-left)-2*PI));add('loops',3*max(0,right+left-d.lines.length*2.3))
@@ -67,7 +91,7 @@ export function judge(c:Course,d:Design,p:Drawn,site:number,target:number,every=
 // The lines as numbers for draw.cpp, and what it found as plans, best first.
 export function search(d:Design,site:number,target:number,seed:number,width=1500,tries=60000):{plan:Drawn,cost:number,why:Record<string,number>}[]{
  const {half,north}=box[site];let num=0
- const text=[[half,north,target,doors[site],d.lines.length],...d.lines.map(row=>{const at=stations(row),b=row[0].bend;return [row.length,b??0,row[0].part?1:0,b?whole[b-1]+(row[0].more??0)-10.5:0,...row.flatMap((f,k)=>{if(!f.part||f.part===1)num++;return [at[k],f.l??0,num]})]})].map(r=>r.join(' ')).join('\n')
+ const text=[[half,north,target,doorOf(d,site),d.lines.length],...d.lines.map((row,i)=>{const at=stations(row),b=row[0].bend,[least,most]=i?asked[d.id]?.ways?.[i]??[27,43]:firstOf(d);return [row.length,b??0,row[0].part?1:0,b?whole[b-1]+(row[0].more??0)-10.5:0,least,most,...row.flatMap((f,k)=>{if(!f.part||f.part===1)num++;return [at[k],f.l??0,num]})]})].map(r=>r.join(' ')).join('\n')
  const out=execFileSync(tool(),[seed,width,tries].map(String),{input:text,encoding:'utf8'}),f=(x:number,m=100)=>Math.round(x*m)/m
  return out.trim().split('\n').map(l=>{
   const v=l.split(' ').map(Number).slice(1),plan:Drawn={at:[],turns:[]}

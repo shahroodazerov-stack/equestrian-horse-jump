@@ -131,10 +131,9 @@ export const designs:Record<number,Design[]>={5:[
  // Piazza di Siena is an oval between two slopes of pines, a place for races before there were
  // fences. So here the way bends: from fence to fence on a curve, right after left, and the
  // strides on it are the rider's to choose.
- {id:'masters104',question:'The curves decide. From 4 to 6 the way bends one way and back again, six strides and five. Whoever cuts the first bend has no room in the second.',name:'Pincio Trophy',lines:[
-  // A small oxer to get going, then one curve alone, wide enough for everybody.
-  [ox(20,.85,1)],
-  [up(7,4)],[ox(5,1,5,{bend:6})],
+ {id:'masters104',question:'The curves decide, and they begin at once: 1 to 3 is half a circle. From 4 to 6 the way bends one way and back again, six strides and five.',name:'Pincio Trophy',lines:[
+  // Off on a curve: seven strides and then six, all on the same hand.
+  [ox(20,.85,1)],[up(8,4,{bend:7})],[ox(5,1,5,{bend:6})],
   // The serpentine: three fences, two curves.
   [up(3,1)],[ox(4,1.04,2,{bend:6})],[up(2,3,{bend:5})],
   [ox(9,.95,3,{part:1}),up(11,3,{strides:1,part:2,more:.35})],
@@ -189,9 +188,9 @@ export const designs:Record<number,Design[]>={5:[
  // Markopoulo lies where the runners of the marathon come from. So these courses are ridden like one: the
  // first half gives, the second half takes, and whoever has spent everything early has nothing left.
  {id:'masters100',question:'A marathon. Up to 7 everything is kind, and it is tempting to hurry. The double, the wide one and the treble all wait after 8.',name:'Olive Crown',lines:[
-  // Kind: an oxer that invites, five even strides, one open curve.
-  [ox(18,.85,1)],
-  [up(8,4),ox(7,.95,5,{strides:5})],
+  // Kind: two fences straight ahead with six even strides between them, and one open curve.
+  [ox(18,.85,1),up(10,4,{strides:6})],
+  [ox(7,.95,5)],
   [up(5,1)],[ox(5,1,2,{bend:6})],
   [up(3,3),ox(4,1.04,0,{strides:6})],
   // From here on it is paid for: planks after a turn, the double, and nobody helps to the widest.
@@ -306,8 +305,9 @@ export const designs:Record<number,Design[]>={5:[
 ],2:[
  // Spruce Meadows, on the plain under the Rockies: grass, room, and the biggest fences of the year. So here
  // the courses ask for width. A spread needs canter, and the canter has to be there before the turn is over.
- {id:'masters102',question:'Width. Every line ends on an oxer, and each is wider than the one before. Come out of the turns with canter, or the last one is too far.',name:'Prairie Gold',lines:[
-  [ox(16,.85,1)],
+ {id:'masters102',question:'Width. Fence 1 is a metre wide already, and every line ends on an oxer that is wider than the one before. Come out of the turns with canter, or the last one is too far.',name:'Prairie Gold',lines:[
+  // Straight at the people from the middle of the ring.
+  [ox(16,1,1)],
   [up(8,4),ox(8,.95,5,{strides:6})],
   // The spreads grow: a metre, four centimetres more, then a metre fifteen, and a metre twenty at the end.
   [up(5,1),ox(5,1,2,{strides:5})],
@@ -360,8 +360,10 @@ export const designs:Record<number,Design[]>={5:[
 ],3:[
  // The Royal Dublin Society, where the Aga Khan is ridden among banks and stone walls. Nothing here is wide.
  // It is high, and it falls from a look: uprights, planks and walls, and the rider has to wait for them.
- {id:'masters103',question:'Uprights. Seven of twelve fences are only height, and they fall when you hurry. Sit up after each oxer: the next thing is always an upright.',name:'Shamrock Plate',lines:[
-  [ox(16,.85,1)],
+ {id:'masters103',question:'Uprights. Eight of twelve fences are only height, and they fall when you hurry. The first is one, and 2 is two of them with one stride between.',name:'Shamrock Plate',lines:[
+  // Height from the first stride: an upright, then two of them close together.
+  [up(16,1)],
+  [up(12,3,{part:1}),up(12,3,{strides:1,part:2})],
   // Oxer, then five strides that want to be ridden as six.
   [ox(8,.95,5),up(4,3,{strides:5,more:-.35})],
   [up(3,0)],[up(2,4,{bend:6})],
@@ -369,7 +371,6 @@ export const designs:Record<number,Design[]>={5:[
   [up(9,3,{part:1}),up(10,3,{strides:1,part:2}),ox(12,.95,3,{strides:2,part:3})],
   // The planks, alone, on flat cups, off the tightest turn.
   [up(0,0)],
-  [ox(10,.95,6,{part:1}),up(10,6,{strides:1,part:2,more:.35})],
   [ox(2,1.04,5),up(0,4,{strides:6})]]},
  {id:'gp103s',question:'Fast and careful at once. After 3 and after 6 you meet an upright out of a short turn, and there the clock tempts you.',name:'Clover sprint',mode:3,lines:[
   [ox(12,.95,3)],
@@ -469,9 +470,10 @@ export const designs:Record<number,Design[]>={5:[
 ],6:[
  // Port Hercule, between the quay and the houses. A ring that feels small, and the street circuit next to it:
  // the courses are all corners. A long canter is no use here, a short one that stays alive wins.
- {id:'masters106',question:'Corners, like the race that is driven round the harbour. No line is longer than five strides. Keep the canter short and alive.',name:'Riviera Masters',lines:[
-  [ox(16,.85,1)],
-  [up(6,4)],[ox(6,1,5,{bend:5})],
+ {id:'masters106',question:'Corners, like the race that is driven round the harbour. From 1 to 2 you are on a curve already, and no line is longer than five strides. Keep the canter short and alive.',name:'Riviera Masters',lines:[
+  // The first corner comes before he has found his canter.
+  [up(16,1)],[ox(8,.95,5,{bend:5})],
+  [up(6,4)],
   [up(3,1),ox(4,1.04,2,{strides:4})],
   [up(1,0)],
   [ox(9,.95,3,{part:1}),up(10,3,{strides:1,part:2,more:.35})],
@@ -517,10 +519,10 @@ export const designs:Record<number,Design[]>={5:[
 ],7:[
  // Al Shaqab by night, under a roof like a dune. The light is even, the ground is even, and the distances are
  // not: each line lies between two numbers, and the rider has to decide before he is in it.
- {id:'masters107',question:'No line is even. From 2 to 3 wait, from 5 to 6 ride on, from 11 to 12 wait again. Decide in the turn, not in the line.',name:'Desert Pearl',lines:[
-  [ox(16,.85,1)],
-  [up(7,4),ox(7,.95,5,{strides:5,more:-.4})],
-  [up(3,1)],
+ {id:'masters107',question:'No line is even. From 1 to 2 wait, from 4 to 5 ride on, from 10 to 11 wait again. Decide in the turn, not in the line.',name:'Desert Pearl',lines:[
+  // The first question is asked at the first fence.
+  [up(16,4),ox(9,.95,5,{strides:5,more:-.4})],
+  [ox(7,1,1)],
   [up(4,3),ox(4,1.04,0,{strides:6,more:.45})],
   [ox(9,.95,3,{part:1}),up(11,3,{strides:1,part:2,more:.35})],
   [up(2,2)],[ox(3,1.04,6,{bend:6})],
@@ -563,8 +565,9 @@ export const designs:Record<number,Design[]>={5:[
  // The Royal Hospital in Chelsea, brick house beside brick house. So the fences stand in rows here:
  // doubles and trebles, and in between hardly anything.
  {id:'masters109',question:'Four combinations: 4, 6, 8 and 10. The way out of one is the way into the next, so never stop riding between them.',name:'Serpentine Stakes',lines:[
-  [ox(16,.85,1)],
-  [up(7,4),ox(7,.95,5,{strides:5})],
+  [up(16,1)],
+  // Four strides across the ring, off a turn that is short for a second fence.
+  [ox(8,.95,5),up(7,4,{strides:4})],
   [up(9,3,{part:1}),ox(11,.95,3,{strides:2,part:2})],
   [up(2,1)],
   [ox(10,.95,2,{part:1}),up(11,2,{strides:1,part:2,more:.35})],
@@ -620,8 +623,8 @@ export const designs:Record<number,Design[]>={5:[
  // The Real Club de Polo, where the Nations Cups of a whole year are decided. After each wide fence stands a high
  // one: he has to open up and to close again, over and over.
  {id:'masters131',question:'Open and close. Three oxers have an upright four strides behind them. Land, sit up, and be shorter before he has noticed.',name:'Copa Montjuïc',lines:[
-  [ox(16,.85,1)],
-  [ox(5,1.04,5),up(4,4,{strides:4})],
+  [ox(14,.95,1),up(9,4,{strides:4})],
+  [ox(5,1.04,5)],
   [ox(9,.95,3,{part:1}),up(11,3,{strides:1,part:2,more:.35})],
   // The water stands alone in the middle: he has to stretch, and the next oxer wants him round again.
   [water()],
@@ -682,9 +685,9 @@ export const designs:Record<number,Design[]>={5:[
 ],19:[
  // The winter circuit: twelve weeks on the same sand, and all the room there is to gallop. The lines are
  // long, and all of them can be ridden with a stride less by a horse that is already going.
- {id:'masters119',question:'Long lines. Whoever carries the canter out of the turn rides each of them a stride shorter. Whoever finds it halfway is too deep.',name:'Palm Trophy',lines:[
-  [ox(16,.85,1)],
-  [up(5,4),ox(4,1.04,5,{strides:6,more:.4})],
+ {id:'masters119',question:'Long lines, and the first begins at fence 1. Whoever carries the canter out of the turn rides each of them a stride shorter. Whoever finds it halfway is too deep.',name:'Palm Trophy',lines:[
+  [ox(16,.85,1),up(8,4,{strides:7,more:.4})],
+  [ox(4,1.04,5)],
   [up(1,3),up(0,0,{strides:7,more:-.5})],
   [ox(9,.95,2,{part:1}),up(11,2,{strides:1,part:2,more:.35})],
   [ox(1,1.08,6)],
@@ -779,8 +782,8 @@ export const designs:Record<number,Design[]>={5:[
  // Campo Marte, 2,200 metres above the sea, where a horse has less air. So the hard part stands at the
  // beginning, while he still has all of it, and the end is long and honest.
  {id:'masters122',question:'Fence 4 is already the treble. There is no time to settle in: ride the first fence as if it were the tenth.',name:'Gran Premio del Bosque',lines:[
-  [ox(14,.9,1)],
-  [up(6,4),ox(6,1,5,{strides:4})],
+  [ox(14,.9,1),up(9,4,{strides:4})],
+  [ox(5,1.04,5)],
   [up(9,2,{part:1}),up(11,2,{strides:1,part:2}),ox(11,.95,2,{strides:2,part:3})],
   [ox(0,1.1,6)],
   [ox(9,.95,3,{part:1}),up(11,3,{strides:1,part:2,more:.35})],
@@ -874,9 +877,9 @@ export const designs:Record<number,Design[]>={5:[
 ],30:[
  // The Sunshine Tour, where young horses are taught their trade among the pines. One number for everything:
  // whoever has found the canter for the first line keeps it to the last.
- {id:'masters130',question:'Every line is five strides. The canter that is right from 2 to 3 is right everywhere. Find it early, and do not touch it.',name:'Montenmedio Grand Prix',lines:[
-  [ox(16,.85,1)],
-  [up(7,4),ox(6,1,5,{strides:5})],
+ {id:'masters130',question:'Every line is five strides, and the first one begins at the first fence. The canter that is right from 1 to 2 is right everywhere. Do not touch it.',name:'Montenmedio Grand Prix',lines:[
+  [up(16,1),ox(9,.95,5,{strides:5})],
+  [ox(6,1,4)],
   [up(3,3)],
   [up(9,2,{part:1}),ox(11,.95,2,{strides:2,part:2})],
   [ox(3,1.04,6),up(2,1,{strides:5})],

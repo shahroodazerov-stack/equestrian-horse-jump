@@ -34,4 +34,5 @@ export function sunday(c:Course):Course{
  made.set(c.id,out);return out
 }
 // The same from a course with its fences as they were drawn, see before.ts.
-export const sundayBefore=(c:Course)=>small(c,(plans as Record<string,number[]>)[c.id])
+// A drawn one has a plan of its own, and that has not changed with the big one.
+export const sundayBefore=(c:Course)=>{const keep=(plans as Record<string,number[]>)[c.id];return keep&&small(c,keep)}
