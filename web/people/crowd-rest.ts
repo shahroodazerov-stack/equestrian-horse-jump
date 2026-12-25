@@ -43,9 +43,10 @@ const turnsOf=(phase:number,now:number,first:number,second:number)=>{
 // How far somebody follows the call. A card changes in the middle of it.
 const called=(phase:number,r:number,hush:number)=>r===3&&part(phase*8.3)>.12?ease((hush-.22-.55*part(phase*5.9))/.16):r===2&&part(phase*6.7)<.42?ease((hush-.64-.2*part(phase*2.3))/.16):0
 // The same for a body that moves from one way to the other: how much of each, all together 1.
-export function restMix(phase:number,now:number,hush:number,first:number,second:number,out:number[]){
+// `held` is how far somebody still sits as they did when it was quiet: they leave that at their own pace.
+export function restMix(phase:number,now:number,hush:number,first:number,second:number,out:number[],held=0){
  const q=turnsOf(phase,now,first,second),k=q.is===q.was?1:ease(q.age/1.3);out[0]=out[1]=out[2]=out[3]=0
- for(const [r,w] of [[q.was,1-k],[q.is,k]]){const c=called(phase,r,hush);out[r]+=w*(1-c);if(c>0)out[r===2?1:0]+=w*c}
+ for(const [r,w] of [[q.was,1-k],[q.is,k]]){const c_=called(phase,r,hush),c=held>0?c_+(called(phase,r,1)-c_)*held:c_;out[r]+=w*(1-c);if(c>0)out[r===2?1:0]+=w*c}
  return out
 }
 // One more pose over those a body holds already. The same pose again gets more of it, and a full list
