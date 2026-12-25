@@ -2,22 +2,22 @@
    and in the pictures of a horse the open one is the page itself. No paper, no border. */
 .shot{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
 .prints{margin:0 0 calc(1.2*var(--big))}
-.prints h3{margin:0 0 calc(.8*var(--big));font-size:1.36rem;font-weight:720;font-stretch:80%;line-height:1.1}
+.prints h3{margin:0 0 calc(.8*var(--big));font-size:1.36rem;font-weight:720;font-stretch:92%;line-height:1.1}
 .prints h3 small{margin-left:.9em;font-size:1em;font-weight:560;color:inherit}
 .prints .lot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(1.1*var(--big));max-width:45rem}
 .prints .lot>*{display:grid;align-content:start;min-width:0;padding:0;text-align:left;background:none;color:inherit}
-.prints .lot span,.strip button span{display:block;margin-top:calc(.1*var(--big));padding:calc(.5*var(--big)) calc(.8*var(--big)) calc(.55*var(--big)) 0;font-size:1.14rem;font-weight:600;font-stretch:80%;line-height:1.12;color:inherit}
-.prints .lot .here span{padding-left:calc(.8*var(--big));color:#0b0c0d}
+.prints .lot span,.strip button span{display:block;margin-top:calc(.1*var(--big));padding:calc(.5*var(--big)) calc(.8*var(--big)) calc(.55*var(--big)) 0;font-size:1.14rem;font-weight:600;font-stretch:92%;line-height:1.12;color:inherit}
+.prints .lot .here span{padding-left:calc(.8*var(--big));color:#0a0c12}
 .campaign.album_ .ground.ground{left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
 .campaign.album_>.body{justify-content:flex-end}
 .album .facts{display:grid;grid-template-columns:auto auto;justify-content:start;align-items:end;gap:calc(.45*var(--big)) calc(2.4*var(--big))}
 .album .town{grid-row:1/3;margin:0;font-size:min(6.4*var(--big),44*var(--big)/var(--len));line-height:.76}
-.album .at{margin:0;font-size:1.46rem;font-weight:560;font-stretch:80%;line-height:1.1;color:var(--white)}
+.album .at{margin:0;font-size:1.46rem;font-weight:560;font-stretch:92%;line-height:1.1;color:var(--white)}
 .album .at b{margin-right:.7em;font-weight:760}
 .album .strip{display:grid;grid-auto-flow:column;grid-auto-columns:8rem;gap:calc(.8*var(--big));margin:calc(1.6*var(--big)) 0 0;overflow-x:auto;scrollbar-width:none}
 .album .strip button{position:relative;padding:0;text-align:left;background:none;color:var(--white);opacity:.72}
 .album .strip button:is([aria-pressed=true],.here){opacity:1}
-.album .strip .here span{padding-left:calc(.8*var(--big));color:#0b0c0d}
+.album .strip .here span{padding-left:calc(.8*var(--big));color:#0a0c12}
 @media (max-width:760px),(max-aspect-ratio:10/11){
  .prints .lot{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(78%,18rem);overflow-x:auto;scrollbar-width:none;gap:calc(.8*var(--big));max-width:none}
  .campaign.album_ .ground.ground{height:64vh}

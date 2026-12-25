@@ -132,7 +132,7 @@ export function ownCoat({buffers:{position:p,normal:q,_rest:r,color:c}}:Suit,apa
    this.coat;if(!cut)return;if(!rest||!tint){rest=r.clone();tint=new T.BufferAttribute(new Uint16Array(c.array),4,true);for(let i=0;i<tint.array.length;i++)tint.array[i]*=257;mine!.setAttribute('_rest',rest).setAttribute('color',tint)}
    corners.forEach((i,e)=>{const k=5*to[e];rest!.setXYZ(i,cut[k],cut[k+1],cut[k+2]);tint!.setY(i,Math.min(1,Math.max(0,cut[k+3])));tint!.setZ(i,Math.min(1,Math.max(0,cut[k+4])))});rest.needsUpdate=tint.needsUpdate=true
   },
-  sent({runs}:Side){const {at,up}=this.coat;for(const [a,b] of runs){at.addUpdateRange(3*a,3*(b-a+1));up.addUpdateRange(4*a,4*(b-a+1))}at.needsUpdate=up.needsUpdate=true}
+  sent({runs}:Pick<Side,'runs'>){const {at,up}=this.coat;for(const [a,b] of runs){at.addUpdateRange(3*a,3*(b-a+1));up.addUpdateRange(4*a,4*(b-a+1))}at.needsUpdate=up.needsUpdate=true}
  }
 }
 export function raising(suit:Suit,names:readonly Piece[],joints:readonly (readonly number[])[],bones:readonly T.Bone[],own:Own){

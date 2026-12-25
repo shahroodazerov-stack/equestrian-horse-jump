@@ -36,8 +36,13 @@ export type Line=string|{now:string}|{stay:string}
 // How to make the strides fit, once both the leg and the hands have been taught.
 const fit=(v:View)=>!v.fit||v.turn?'':v.fit>0?v.legs?tr`Too far off. {jump}, longer.`:tr`Too far off. Hold {up}.`:tr`Too close. {down} and {collect}.`
 const between_=()=>tr`Off the beat. Wait for the third one.`
-// One leg changes nothing that can be seen, so she says that it was right and not yet enough.
-const again=(v:View):Line|undefined=>v.legs&&v.asked&&v.idle<1.3?{now:tr`He felt that. {jump} And again.`}:undefined
+// One leg changes nothing that can be seen, so she says that it was right and not yet enough. The
+// next one brings something new, namely what one can feel of him by then, and after the third she is quiet.
+const felt:Record<number,Line[]>={
+ 1:[{now:tr`He felt that. {jump} And again.`},{now:tr`His steps get longer. Again.`},{now:tr`Now he pushes from behind. Again.`}],
+ 2:[{now:tr`His back swings under you. Again.`},{now:tr`He gathers himself. Again.`},{now:tr`Nearly. Once more.`}]
+}
+const again=(v:View):Line|undefined=>v.legs&&v.asked&&v.idle<1.3?felt[v.gait]?.[Math.round(v.asked)-1]??'':undefined
 export const waits=(horse:string)=>tr`${horse} waits for your legs. {jump} Canter.`
 const canter=(v:View)=>!v.legs?tr`{up} Canter.`:v.fell?waits(v.horse):tr`{jump} Squeeze once in each stride, until he canters.`
 // Two lessons are about stride and seat. There the horse keeps the line whenever nobody steers.

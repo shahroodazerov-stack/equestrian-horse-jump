@@ -57,11 +57,18 @@ function way(c:Course,b:Both,you:Round,rival:Round,p:Part):Lens{
   list.push({at:eye,cost})
  }
  list.sort((a,b)=>a.cost-b.cost)
- let best=list[0]?.at??[0,9,0] as At,room=-9
+ // The legs of both, before and behind: a pillar with flowers that hides them for a moment is as bad as one before the
+ // rider. Where every place has something before the legs, the one with the best view of the bodies is taken.
+ const legs=at.flatMap((q,i)=>q.flatMap((a,j)=>{
+  const u=at[min(n,i+1)][j],w=at[max(0,i-1)][j],dx=u[0]-w[0],dz=u[2]-w[2],l=hypot(dx,dz)||1
+  return [-1,1].map((e):At=>[a[0]+e*dx/l,.45,a[2]+e*dz/l])
+ }))
+ let best=list[0]?.at??[0,9,0] as At,room=-9,whole=-9
  for(const {at:eye} of list){
   const r=min(free(c,eye[0],-eye[2])-.3,...at.flatMap(q=>q.map(a=>{const to:At=[a[0],1.2,a[2]];return min(sight(c,eye,to),open(c,eye,to))})))
-  if(r>room){room=r;best=eye}
-  if(r>.2)break
+  const seen=r>.2?1+max(-.7,min(0,...legs.map(to=>open(c,eye,to)))):min(r,.2)
+  if(seen>whole){whole=seen;room=r;best=eye}
+  if(seen>=1)break
  }
  return {name:'way',room,eye:(k,m,h,aspect)=>{const back=pairAt(b,you,rival,k-tail),to=looks(m,h,back,aspect<1?0:.3);return {at:best,to,fov:crane(best,to,[m,h],back,aspect),open:.006}}}
 }

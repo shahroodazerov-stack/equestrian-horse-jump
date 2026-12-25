@@ -392,7 +392,7 @@ try{
   // Two riders in turns, and both give up: whoever rode first is out as well, and stands there as one who is.
   const two=await open(),away=async()=>{await two.waitForFunction(()=>window.still.draws>5&&document.querySelector('#hud'));await two.keyboard.press('Escape');await act(two,'retire');await act(two,'retired');await two.waitForSelector('.after')}
   await visit(two,['else','duel','duel-way','duel-ride']);await away();await act(two,'duel-next');await away()
-  const board=await two.locator('.five li').allInnerTexts();assert.equal(board.length,2);assert.ok(board.every(t=>/RT/.test(t)&&!/undefined|false/.test(t)),board.join(' | '));assert.deepEqual(errors,[]);await two.context().close()
+  const board=await two.locator('.five li:not(.head)').allInnerTexts();assert.equal(board.length,2);assert.ok(board.every(t=>/RT/.test(t)&&!/undefined|false/.test(t)),board.join(' | '));assert.deepEqual(errors,[]);await two.context().close()
  }
  if(!only||only==='pad'){
   // The same with a controller, through the first round.
@@ -458,7 +458,7 @@ try{
   // It comes back when it is asked for, and a controller can leave it too.
   await hub(p);await act(p,'train');await act(p,'first');await told('Start riding','The first minute again')
   const letters=await size()
-  await hold(p,0);await p.waitForFunction(()=>!document.body.classList.contains('waiting'),null,{timeout:20000}).catch(()=>assert.fail('A press of the controller takes the reins'));assert.equal(await size(),letters,'The press that takes the reins presses the row as well');await hold(p,8);await p.waitForSelector('.home')
+  await hold(p,0);await told('walks on','A press of the controller takes the reins, and is no squeeze as well');assert.equal(await size(),letters,'The press that takes the reins presses the row as well');await hold(p,8);await p.waitForSelector('.home')
   // Clear in Paris, and then the game was left before the jump-off: the menu leads into it,
   // and after it the second lesson comes.
   const evening=JSON.parse(spawnSync('node_modules/.bin/tsx',['tests/evening-save.ts'],{encoding:'utf8',maxBuffer:1e8}).stdout),main=()=>p.locator('.home .modes button').first()
@@ -466,7 +466,7 @@ try{
   await rode('rail');assert.equal(await main().getAttribute('data-act'),'lesson','A rail in the first round, and the class is over')
   await rode('after');assert.equal(await main().getAttribute('data-act'),'lesson','The jump-off is ridden once')
   await rode('clear');assert.equal(await main().getAttribute('data-act'),'night-off');assert.match(await main().getAttribute('data-fact'),/jump-off/)
-  await main().click();await there(p);assert.match(await p.locator('.before').innerText(),/First night[^]*Best today/)
+  await main().click();await there(p);assert.match(await p.locator('.before').innerText(),/First night[^]*Leads/)
   await p.context().close();console.log('The first minute')
  }
  if(!only||only==='lesson'){
@@ -506,7 +506,7 @@ try{
     // After the first jump it is Paris that waits, with the line kept by the horse and the leg
     // in the rider's hands. The main menu knows it as well, and the helps go back afterwards.
     const helps=()=>p.locator('[data-act=aids]').innerText()
-    assert.equal(await at(p),'first-night');await p.keyboard.press('Enter');await p.waitForSelector('.before');await there(p);assert.match(await p.locator('.before header').innerText(),/^Paris\s+First night, 1\.20 m\s/i)
+    assert.equal(await at(p),'first-night');await p.keyboard.press('Enter');await p.waitForSelector('.before');await there(p);assert.match(await p.locator('.before header').innerText(),/^Paris\s+First night\.[^]*\s1\.20\s+metres\s/i)
     await p.keyboard.press('Escape');for(let i=0;i<3&&!await p.locator('.home').count();i++)await p.keyboard.press('Escape')
     assert.match(await p.locator('[data-act=first-night]').getAttribute('data-fact'),/^Paris/);await act(p,'first-night');await act(p,'before-ride');await p.waitForFunction(()=>document.querySelector('#hud:not(.coming)'))
     await heard(p);await p.keyboard.press('Escape');assert.match(await helps(),/Your own/);assert.match(await p.locator('[data-act=line]').innerText(),/Steer it yourself/)
@@ -553,12 +553,13 @@ try{
   await apart(p,'The offer after a first round');await p.evaluate(()=>window.back())
   assert.match(await p.locator('.levelled').innerText(),/^\d+\n[^]*Other riders/);const offered=parseInt(await p.locator('.levelled').innerText());assert.equal(await p.locator('.after .primary').getAttribute('data-act'),'level-take')
   await act(p,'level');await sound(p,'Other riders');assert.match(await p.locator('#level-does').innerText(),/21 starters/)
-  await p.keyboard.press('Escape');await act(p,'level-take');await there(p);assert.match(await p.locator('.before').innerText(),/Chelsea Trophy, 1\.10 m/);assert.equal(await p.locator('.primary').getAttribute('data-act'),'before-ride','The lessons end before a small first class')
+  await p.keyboard.press('Escape');await act(p,'level-take');await there(p);assert.match(await p.locator('.before').innerText(),/Chelsea Trophy[^]*\s1\.10\s+metres/);assert.equal(await p.locator('.primary').getAttribute('data-act'),'before-ride','The lessons end before a small first class')
   // What was offered is what is kept.
   assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('athens-04')).level),offered,'The number is kept')
   assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('last-stride-awards')).sort()),['first','lesson'])
   await visit(p,[]);assert.equal(await p.locator('[data-act=lesson]').count(),0,'The lesson leaves the menu once it is done')
-  assert.deepEqual(await p.locator('.home nav button').evaluateAll(l=>l.map(b=>b.dataset.act)),['first-class','career','rides','duel','stable'],'Five things, and no more')
+  assert.deepEqual(await p.locator('.home nav button:not(.less)').evaluateAll(l=>l.map(b=>b.dataset.act)),['first-class','career','circuit','trails','duel'],'Five things large, and no more')
+  assert.deepEqual(await p.locator('.home nav .less').evaluateAll(l=>l.map(b=>b.dataset.act)),['rides','train','stable','archive','settings'],'Everything else small, under the line')
   await act(p,'rides');assert.deepEqual(await p.locator('.home nav button').evaluateAll(l=>l.map(b=>b.dataset.act)),['today','clock','circuit','trails','comp','train','archive'],'Everything that can be ridden, one step deeper');await p.keyboard.press('Escape');assert.equal(await at(p),'rides','And back to its line')
   assert.match(await p.locator('[data-act=first-class]').getAttribute('data-fact'),/London, 1\.10 m/)
   console.log('Lesson: nine clear rounds on the marks')

@@ -108,16 +108,17 @@ function standBlades(sc:T.Scene,site:Site,{span,density,blades}:{span:number,den
    vec4 h_=fract(sin(vec4(b_*3.17+root.w*61.3,b_*1.73-root.w*17.9+2.,b_*2.9+root.z*7.,b_*.71+root.z*23.))*vec4(4375.85,2215.47,3571.13,5113.71));
    ${site.place}
    float edge=1.-smoothstep(span*.30,span*.495,length(away));tall*=step(root.w*.92+.04*h_.x,edge)*smoothstep(0.,.25,edge);
+   ${gone('root.w*.92+.04*h_.x')}
    float load=0.;vec2 push=vec2(0.);at+=off_;
    for(int i=0;i<${prints};i++){vec2 d=at-steps[i].xy;float w=(1.-smoothstep(.045,.115,length(d)))*steps[i].z;if(w>load){load=w;push=d;}}
    // Now and then a leaf that the mower missed. Some lie flat.
-   float len=${site.height.toFixed(4)}*tall*(.62+.62*h_.x+.55*step(.965,h_.w))*(1.-.80*load),dead=step(h_.y*.9+.1*h_.x,.075),flat_=step(.88,h_.z);
+   float len=${site.height.toFixed(4)}*tall*(.62+.62*h_.x+.55*step(.965,h_.w))*(1.-.80*load),dead=step(h_.y*.9+.1*h_.x,.045),flat_=step(.88,h_.z);
    vec2 B_=layDir*combed*.95+(h_.yz-.5)*1.15+o_*.30;B_*=1.+1.4*flat_;B_+=push*load*9.;float A_=min(length(B_),1.36);B_/=max(length(B_),.001);
    float an=A_*(.45+.55*t_);vec3 T_=vec3(B_.x*sin(an),cos(an),B_.y*sin(an)),stem=vec3(at.x,ground-.003,at.y)+T_*len*t_;
    vec3 look_e=cameraPosition-stem;float far_=length(look_e);look_e/=far_;vec3 W_=normalize(cross(look_e,T_)+vec3(1e-4,0.,0.));
    float w_=max(.0021*(.75+.6*h_.w),.5*pix*far_*${low?'1.25':'.92'});
    vec3 made=stem+W_*position.x*w_;if(tall<.06)made=vec3(0.,-50.,0.);
-   lawnBase*=mix(vec3(.72,.88,.86),vec3(1.30,1.10,.82),h_.y)*(.62+.72*h_.z);
+   lawnBase*=mix(vec3(.78,.91,.92),vec3(1.18,1.07,.92),h_.y)*(.68+.60*h_.z);
    lawnBase=mix(lawnBase,dot(lawnBase,vec3(.3,.6,.1))*vec3(2.05,1.62,.78),dead);lawnBase*=1.-.35*load;
    vec3 N_=normalize(cross(T_,W_));N_*=N_.y<0.?-1.:1.;vec3 objectNormal=normalize(N_*.55+vec3(0.,.75,0.)+W_*position.x*.30);
   `).replace('#include <begin_vertex>','vec3 transformed=made;')
@@ -132,9 +133,14 @@ function standBlades(sc:T.Scene,site:Site,{span,density,blades}:{span:number,den
  }
  mat.customProgramCacheKey=()=>'show-blades-'+site.key+blades+low
  const m=new T.Mesh(geo,mat);m.name='Standing blades';m.frustumCulled=false;m.renderOrder=3;m.receiveShadow=true;m.castShadow=false;m.userData.noShadow=true
- m.onBeforeRender=(gl,_,lens)=>{const c=lens as T.PerspectiveCamera;if(!c.isPerspectiveCamera)return;const target=gl.getRenderTarget();pix.value=2/(c.projectionMatrix.elements[5]*Math.max(1,target?target.height:gl.domElement.height))}
+ dots(m,pix)
  sc.add(m);meshes.push(m)
 }
+// From the stand a blade is narrower than a dot of the picture. What is still drawn there speckles, and the
+// horse rides on a rug with a round edge. So they go, one after the other, and the photograph of the lawn stays.
+// A long lens does not bring them back: then the rug would lie in the middle of the picture.
+const gone=(own:string)=>`{float dot_=max(pix,.00095)*length(cameraPosition-vec3(at.x,0.,at.y));tall*=step(${own},1.-smoothstep(.0085,.0175,dot_));}`
+const dots=(m:T.Mesh,pix:{value:number})=>{m.onBeforeRender=(gl,_,lens)=>{const c=lens as T.PerspectiveCamera;if(!c.isPerspectiveCamera)return;const target=gl.getRenderTarget();pix.value=2/(c.projectionMatrix.elements[5]*Math.max(1,target?target.height:gl.domElement.height))}}
 function blades(sc:T.Scene,site:Site,records:Impression[],low:boolean,sun:T.Vector3):Lawn|undefined{
  if(!image||typeof document==='undefined')return
  if(!cards){
@@ -160,14 +166,14 @@ function blades(sc:T.Scene,site:Site,records:Impression[],low:boolean,sun:T.Vect
   geo.setAttribute('root',new T.InstancedBufferAttribute(root,4))
   geo.setAttribute('look',new T.InstancedBufferAttribute(look,4))
   geo.instanceCount=n
-  const centre=new T.Vector2();centres.push(centre)
+  const centre=new T.Vector2(),pix={value:.001};centres.push(centre)
   const mat=new T.MeshLambertMaterial({map:cards,side:T.DoubleSide,alphaTest:low?.4:.34})
   mat.alphaToCoverage=!low
   mat.onBeforeCompile=shader=>{
-   Object.assign(shader.uniforms,site.uniforms,{centre:{value:centre},steps:{value:steps},toSun:{value:sun.clone().normalize()}})
+   Object.assign(shader.uniforms,site.uniforms,{centre:{value:centre},steps:{value:steps},toSun:{value:sun.clone().normalize()},pix})
    shader.vertexShader=`
     attribute vec4 root,look;
-    uniform vec2 centre;uniform vec4 steps[${prints}];
+    uniform vec2 centre;uniform float pix;uniform vec4 steps[${prints}];
     varying vec3 lawnBase;varying float bladeUp;${site.wild?'varying float lawnAge;':''}
     ${site.declare}
    `+shader.vertexShader.replace('#include <uv_vertex>',`
@@ -185,6 +191,7 @@ function blades(sc:T.Scene,site:Site,records:Impression[],low:boolean,sun:T.Vect
     ${site.place}
     float edge=1.-smoothstep(span*.34,span*.49,length(away));
     tall*=step(root.w,.25+.75*edge)*edge;
+    ${site.short?gone('root.w*.96'):''}
     float load=0.;vec2 push=vec2(0.);
     ${layer?'':`for(int i=0;i<${prints};i++){
      vec2 d=at-steps[i].xy;float q=1.-smoothstep(.045,.115,length(d));
@@ -223,7 +230,7 @@ function blades(sc:T.Scene,site:Site,records:Impression[],low:boolean,sun:T.Vect
   mat.customProgramCacheKey=()=>'lawn-'+site.key+layer+(low?'-low':'')
   const m=new T.Mesh(geo,mat)
   m.name=layer?'Distant blades':'Standing blades';m.frustumCulled=false;m.renderOrder=3;m.receiveShadow=true;m.castShadow=false
-  m.userData.noShadow=true
+  m.userData.noShadow=true;if(site.short)dots(m,pix)
   sc.add(m);meshes.push(m)
  })
  ;(meshes[0].material as T.Material).addEventListener('dispose',()=>site.dispose.forEach(t=>t.dispose()))

@@ -1,30 +1,33 @@
-// The page before a ride. The arena itself is the page, see before-scene.ts: the
-// letters stand on its upper and lower edge and nowhere else. RIDE is not another
-// page but the way down from the crane, at whose end the player has the reins.
-import {tr} from '../../content/text'
+// The page before a ride. The arena itself is the page, see before-scene.ts. In it your pair and
+// the one to beat stand face to face, with the course between them and the figure one rides
+// against below it. RIDE is not another page but the way down from the crane, at whose end the
+// player has the reins.
+import {say,tr} from '../../content/text'
 import {test} from '../../content/tests'
-import type {Course} from '../../content/courses'
-import {theirs} from '../career/start'
+import {suggested,type Course} from '../../content/courses'
 import * as K from '../career'
 import {ready} from '../career/watch/watch'
 import {programs} from '../competition'
 import {personal} from '../field'
 import {button} from '../glyph'
-import {ranked,toBeat,twoRounds} from '../show'
+import {twoRounds} from '../show'
 import {everWet,conditionsOf} from '../light/conditions'
 import {announce,btn,legend,ui} from '../ui'
 import {on} from '../app/actions'
 import {onScreen} from '../app/screens'
-import {entryName,roaming,scenery,tall,titleOf,townOf} from '../app/format'
+import {entrant,entryName,mountOf,roaming,scenery,tall,teamFlag,titleOf,townOf} from '../app/format'
 import {input} from '../app/input'
 import {arrive} from '../app/pages/brief'
 import {career} from '../app/pages/career'
-import {rivals} from '../app/pages/results'
 import {begin} from '../app/ride/ride'
 import {low} from '../app/apply'
 import {app} from '../app/state'
 import {horseAt} from './pictures'
-import {allowed,minutes,rider,seconds} from './names'
+import {allowed,minutes,parts,rider,seconds,surname} from './names'
+import {planHtml} from './course-plan'
+import {fieldOf,worn,type Field} from './opposite'
+import {colourBeside,colourOf,teamStyle} from './team'
+import {looksOf} from '../show/honour/company'
 import {recordOf} from './records'
 import {wildFacts,wildRule} from './wild-page'
 import {dayRidden} from './today-page'
@@ -51,32 +54,36 @@ function mine(c:Course){
  const v=Math.min(...all);if(c.mode===1)return (-v).toFixed(2)+'%'
  const f=Math.floor(v/10000);return line(f,v-f*10000,c.mode===2)
 }
-function leads(c:Course):{name:string,time:number,faults?:number}|undefined{
- if(c.entry){
-  const life=app.disk.career,y=life?.state,t=life&&K.ticket(life),l=y?.visit?.live,q=y&&t&&l?K.chase(y,t.cls,l,t.stage):undefined
-  return q&&{name:K.nameOf(y!,q.id),time:q.time}
- }
- if(!c.circuit||app.rehearsal||twoRounds(c)&&!app.grandPrix)return
- const rows=rivals(),best=toBeat(rows),first=ranked(rows).find(q=>!q.you);return !best||!first?undefined:{name:first.name,...best}
+// The figure that the page is about, large and in the middle: the one to beat, or as long as nobody
+// has one, how many are clear, your own best or the record of the arena.
+function goal(c:Course,f:Field):[string,string]|undefined{
+ const country=c.mode===2,best=f.him?.best;if(best)return [tr`To beat`,line(best.faults,best.time,country)]
+ if(roaming(c))return wildFacts(c)[0]
+ if(f.clear)return [tr`No faults so far`,String(f.clear)]
+ const own=mine(c);if(own)return [tr`Your best`,own]
+ if(c.circuit&&!twoRounds(c)&&!app.grandPrix&&!everWet(conditionsOf(c))){const r=recordOf(c);if(r)return [tr`Record, ${rider(r.name)}`,line(0,r.time,false)]}
 }
-// At most three, each a fact of this course and this day. The record of the arena stands
-// there as long as nobody has a time to beat today.
-function facts():[string,string][]{
- const c=app.course,out:[string,string][]=[]
- if(c.mode===1)out.push([tr`Movements`,String(test(c.id).length)]);else if(c.limit)out.push([tr`Time allowed`,allowed(c).replace(/ s$/,'')])
- if(roaming(c))return [...out,...wildFacts(c)]
- const first=leads(c);if(first)out.push([tr`Best today, ${rider(first.name)}`,line(first.faults??0,first.time,c.mode===2)])
- else if(c.circuit&&!c.entry&&!app.rehearsal&&twoRounds(c)&&!app.grandPrix)out.push([tr`No faults so far`,String(rivals().filter(q=>q.off).length)])
- // And before the first round of a career the one who was next to you in Paris.
- const known=c.entry?theirs(app.disk.career):undefined;if(known&&known.name!==first?.name)out.push([tr`From Paris, ${rider(known.name)}`,line(known.faults,known.time,false)])
- const own=mine(c);if(own)out.push([tr`Your best`,own])
- else if(!first&&c.circuit&&!twoRounds(c)&&!app.grandPrix&&!everWet(conditionsOf(c))){const r=recordOf(c);if(r)out.push([tr`Record, ${rider(r.name)}`,line(0,r.time,false)])}
+// The course in figures, each with what it is counted in.
+function facts(c:Course):[string,string][]{
+ if(c.mode===1)return [[String(test(c.id).length),tr`movements`]]
+ const n=c.g.filter(g=>g.k&&!g.alt).length,out:[string,string][]=[[tall(c),tr`metres`],[String(n),n===1?tr`fence`:tr`fences`]]
+ out.push(c.len>=1500?[(c.len/1000).toFixed(1),tr`kilometres`]:[String(Math.round(c.len)),tr`metres long`])
+ if(c.limit)out.push([allowed(c).replace(/ s$/,''),c.mode===2?tr`minutes`:tr`seconds`])
  return out
 }
-function under(){
- const c=app.course,name=titleOf(c).replace(/ (\d\.\d\d m)$/,', $1'),jumps=c.g.filter(g=>g.k&&!g.alt),with_=c.mode===0||c.mode===3?/\d m\b/.test(name)?'':', '+tall(c)+' m':c.mode===2?', '+tr`${jumps.length} fences`:''
- if(app.round)return tr`${programs.find(a=>a.id===app.round!.id)!.name}, round ${app.round.stage+1}`+with_
- return (name===townOf(c)?tr`Cross-country`:name)+with_
+function under(f:Field){
+ const c=app.course,name=titleOf(c).replace(/,? \d\.\d\d m$/,''),round=app.round?tr`${say(programs.find(a=>a.id===app.round!.id)!.name)}, round ${app.round.stage+1}`:name===townOf(c)?tr`Cross-country`:name
+ return round+(f.ridden&&f.ridden[1]>1?'. '+(f.ridden[0]?tr`${f.ridden[0]} of ${f.ridden[1]} have ridden`:tr`First of ${f.ridden[1]} to go`):'')
+}
+// Flag, horse and the place in the world stand under the name, on the side where it stands.
+const world=(n?:number)=>n?`<span>${tr`World`} ${n}</span>`:''
+function pairHtml(kind:'me'|'him',tag:string,name:string,team:string,horse:string,rank?:number,colour?:string,clear=false){
+ const {first,family}=parts(name)
+ return `<div class="${kind}"${colour?` style="${teamStyle(colour)}"`:''}>${tag?`<i class="team${clear?' clear':''}">${tag}</i>`:''}<h2>${first?`<small>${first}</small>`:''}<b style="--len:${Math.max(7,family.length)}">${surname(name)}</b></h2><p>${teamFlag(team)}<b>${horse}</b>${world(rank)}</p></div>`
+}
+function pairs(c:Course,f:Field){
+ const me=entrant(),life=app.disk.career,own=colourOf(mountOf(c,app.horse)),g=goal(c,f),him=f.him
+ return `<div class="pairs">${pairHtml('me',f.ridden||him?tr`You ride next`:'',me.name,me.team,entryName(c,app.horse),c.entry&&life?.state?K.rankOf(life):0,own)}${g?`<div class="goal"><small>${g[0]}</small><b>${g[1].replace(' / ','<i>/</i>')}</b></div>`:'<div></div>'}${him?pairHtml('him',him.tag,him.who.name,him.who.team,him.who.horse,him.world,colourBeside(looksOf(him.who,worn(),c.entry?.rider),own),him.tag===tr`Clear`):'<div></div>'}</div>`
 }
 type Choice=[act:string,name:string,state?:string]
 function choices():[Choice[],Choice[]]{
@@ -99,11 +106,13 @@ const foot=()=>`<div class="actions">${rows()}</div><div class="legend prompts t
 // The last show of a horse is said before the ride in one line, web/career/last.
 const lastOne=()=>{const c=app.disk.career,t=app.course.entry&&c?.state?.visit?.live?beforeLine(c):'';return t?`<p>${t.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</p>`:''}
 export function before(){
- const c=app.course,pic=scenery(c),town=townOf(c)
+ const c=app.course,pic=scenery(c),town=townOf(c),f=fieldOf(c),faced=c.mode===0||c.mode===3,him=f.him?.who
  // An arena that is built already stands there with the page. No still between.
- const there=standsBuilt()&&!low(),horse=entryName(c,app.horse),own=seenAt('before',pic,horse),gate=own??gateOf(pic)
- ui.innerHTML=`<div class="cover stage before${there?' alive':''}"><img class="ground" alt="" style="--hx:${gate?.5:horseAt(pic)}" src="${gate??`./venues/${pic}.webp`}"><div id="boards" aria-hidden="true"></div><header><div><h1${town.length>11?' class="long"':''} style="--len:${Math.max(...town.split(/[ -]/).map(w=>w.length))}">${town}</h1><p>${under()}</p>${lastOne()}${roaming(c)?`<p class="rule">${wildRule(c)}</p>`:''}</div><dl>${facts().map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></header>${c.entry&&app.disk.career?.state?.visit?.live?`<div class="word">${career.word()}</div>`:`<div class="word">${task()}</div>`}<footer class="bar">${foot()}</footer></div>`
- announce(town+'. '+under())
+ const there=standsBuilt()&&!low(),horse=entryName(c,app.horse)+(faced&&him?'/'+him.name:''),own=seenAt('before',pic,horse),gate=own??gateOf(pic)
+ ui.innerHTML=`<div class="cover stage before${faced?' faced':''}${there?' alive':''}" style="${teamStyle(colourOf(mountOf(c,app.horse)))}"><img class="ground${own?' own':''}" alt="" style="--hx:${gate?.5:horseAt(pic)}" src="${gate??`./venues/${pic}.webp`}"><div id="boards" aria-hidden="true"></div>
+ <header><div><h1${town.length>11?' class="long"':''}>${town}</h1><p>${under(f)}</p>${lastOne()}${roaming(c)?`<p class="rule">${wildRule(c)}</p>`:''}</div><dl>${facts(c).map(([n,unit])=>`<div><dd>${n}</dd><dt>${unit}</dt></div>`).join('')}</dl></header>
+ <div class="mid">${faced?planHtml(c,app.planned||suggested(c,app.wide),app.wide):''}<div class="word">${c.entry&&app.disk.career?.state?.visit?.live?career.word():task()}</div></div>${pairs(c,f)}<footer class="bar">${foot()}</footer></div>`
+ announce(town+'. '+under(f))
  // The first time here the place has the picture to itself for some seconds.
  if(!low()){expect(c);ask();if(!there)approach(c,ui.querySelector<HTMLElement>('.before'))}
  // As soon as the crane stands there, before the line has been drawn, this place has its picture.

@@ -38,6 +38,7 @@ import {announce,btn,el,panel,row,ui} from '../../ui'
 import {on} from '../actions'
 import {offered} from '../../interface/steer-cue'
 import {company} from '../company'
+import {first} from '../../interface/first'
 import {persist,prepareRide,quality} from '../apply'
 import {action,confirmation,page} from '../flow'
 import {minutes,timeOf} from '../../interface/names'
@@ -113,6 +114,8 @@ export function begin(again=false){
 // The aids of this tick. Below Expert an aid that comes too soon is kept for
 // the spot, where it earns a weak push instead of a refusal.
 function aidsNow(at:number){
+ // Nobody has the reins in the first minute until one press has taken them, and that press is no aid.
+ if(first.waiting)input.clear()
  const c=input.read(app.run.judge?.m?.special||0,at)
  c[6]=helpNow(app.run)
  if(app.run.judge&&app.run.version>=court)c[6]=helpInTest(c[6],app.run.s)
@@ -303,6 +306,7 @@ export function advanceRide(live:boolean){
    if(live&&app.run.judge&&app.run.judge.index!==prev){let a=app.run.judge.marks.at(-1)!;notify(say(a.name)+' <b>'+a.mark.toFixed(1)+'</b>',1.9)}
    app.carry--
   }
+  if(live&&app.run.version>=realAids){pulse.heave=heaveOf(app.view.actor);play(pulse.palm(palmOf(app.view.actor)))}
   if(live&&app.run.version>=realAids)reins(input.motor,pulse.reins(s),app.cfg.rumble)
   if(audible){app.audio.impacts.blows(s,puffOf(app.view.actor),heaveOf(app.view.actor));app.audio.impacts.pats(s,palmOf(app.view.actor));app.audio.flush(s[0],app.course,pace);if(pace===1)app.ghost?.flush(app.audio,s,s[0])}
 }
