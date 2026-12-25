@@ -21,30 +21,32 @@ export function raked(sc:T.Object3D){
    // the prints lie in a few tracks that wind along the hall, and beside them there are only some.
    float hoof_(vec2 p){
     float all=0.;for(int k=0;k<4;k++){vec2 c=floor(p/.46-.5)+vec2(float(k&1),float(k>>1)),h=vec2(rh_(c+3.),rh_(c+9.)),m=(c+.5)*.46;
-     float way=abs(fract((m.x+1.9*sin(m.y*.13+1.)+.8*sin(m.y*.31))/6.4)-.5)*6.4;if(rh_(c+17.)>mix(.10,.86,smoothstep(1.15,.25,way)))continue;
-     vec2 d=p-(c+.22+.56*h)*.46;float a=1.57+.9*(h.x-.5)+3.1416*step(.5,h.y),x=d.x*cos(a)+d.y*sin(a),y=-d.x*sin(a)+d.y*cos(a),r_=length(vec2(x*1.06,y));
+     float way=abs(fract((m.x+1.9*sin(m.y*.13+1.)+.8*sin(m.y*.31))/6.4)-.5)*6.4;if(rh_(c+17.)>mix(.16,.92,smoothstep(1.35,.35,way)))continue;
+     vec2 d=p-(c+.22+.56*h)*.46;float a=1.57+.9*(h.x-.5)+3.1416*step(.5,h.y),x=d.x*cos(a)+d.y*sin(a),y=-d.x*sin(a)+d.y*cos(a),r_=length(vec2(x*1.06,y))+.020*(rn_(p*21.)-.5);
      // A wall of iron, open behind, the sole a little higher than it, and the sand that it pushed up in front.
-     all+=-.030*smoothstep(.080,.060,r_)*(.60+.40*smoothstep(.030,.054,r_))*(1.-.6*smoothstep(-.020,-.050,x)*smoothstep(.03,.0,abs(y)))+.013*exp(-pow((r_-.094)/.017,2.))*(.7+.6*smoothstep(-.05,.07,x));}
+     all+=-.030*smoothstep(.080,.060,r_)*(.60+.40*smoothstep(.030,.054,r_))*(1.-.6*smoothstep(-.020,-.050,x)*smoothstep(.03,.0,abs(y)))+.010*exp(-pow((r_-.094)/.017,2.))*(.7+.6*smoothstep(-.05,.07,x));}
     return all;}
    // Which lane of the harrow this is and where in it: the tractor went up and down the hall, a little less straight each time.
-   vec2 lane_(vec2 p){float l=p.x/2.35+.13*rn_(vec2(p.y*.09,3.)),i=floor(l);return vec2(i,p.x+.07*sin(p.y*.19+i*2.)+.016*rn_(p*vec2(1.2,2.6))+.05*rh_(vec2(i,5.)));}
-   // The teeth stand eight centimetres apart. Each cuts as deep as it hangs, and here and there the sand has run back.
-   float teeth_(vec2 p){vec2 l=lane_(p);float t=l.y/.083,n=floor(t),v=.5-.5*cos(6.2832*t);return pow(v,1.35)*(.62+.38*rh_(vec2(n,l.x)))*(.55+.45*smoothstep(.18,.52,rn_(vec2(n*7.3+p.x*2.,p.y*1.15))));}
+   vec2 lane_(vec2 p){float l=p.x/2.35+.13*rn_(vec2(p.y*.09,3.)),i=floor(l);return vec2(i,p.x+.07*sin(p.y*.19+i*2.)+.030*rn_(p*vec2(1.2,2.6))+.016*rn_(p*vec2(7.,5.))+.05*rh_(vec2(i,5.)));}
+   // The teeth stand a hand's breadth apart, no two pairs alike. Each cuts as deep as it hangs, and here and there the
+   // sand has run back into the line.
+   float teeth_(vec2 p){vec2 l=lane_(p);float t=l.y/.088;t+=.55*rn_(vec2(t*.61,l.x));float n=floor(t),v=.5-.5*cos(6.2832*t);return pow(v,1.2)*(.45+.55*rh_(vec2(n,l.x)))*smoothstep(.16,.60,.55*rn_(vec2(n*7.3,p.y*.55))+.45*rn_(p*vec2(2.1,1.9)));}
+   float crumbs_(vec2 p){return .0075*rn_(p*23.)+.0045*rn_(p*51.);}
    float raked_(vec2 p,float fine){float e=abs(fract(p.x/2.35+.13*rn_(vec2(p.y*.09,3.)))-.5);return .021*teeth_(p)*fine+.026*smoothstep(.455,.492,e);}
    void main() {`)
    .replace('#include <lights_physical_fragment>',`{
     // The lines run along the hall, away from whoever walks there, so what counts is how wide the picture has them, and not how long.
-    vec2 q_=groundAt;float px_=length(fwidth(q_)),across_=fwidth(q_.x),near_=1.-smoothstep(.020,.044,across_),see_=1.-smoothstep(.03,.12,min(px_,4.*min(fwidth(q_.y),across_)));
+    vec2 q_=groundAt;float px_=length(fwidth(q_)),across_=fwidth(q_.x),near_=1.-smoothstep(.016,.040,across_),see_=1.-smoothstep(.03,.12,min(px_,4.*min(fwidth(q_.y),across_)));
     float wet_=smoothstep(.46,.66,rf_(q_*vec2(.27,.16)+11.)+.08*(rn_(q_*3.1)-.5)),e_=max(.005,min(across_*.5,.018));
     // Where many have gone the lines are trodden out.
-    float lay_=smoothstep(.30,.52,rf_(q_*vec2(.30,.17)+3.)),grain_=rn_(q_*31.)*.6+rn_(q_*67.)*.4,near2_=smoothstep(.010,.003,px_);
-    float h0=raked_(q_,near_)*lay_+hoof_(q_)*see_+.0030*grain_*near2_,hx=raked_(q_+vec2(e_,0.),near_)*lay_+hoof_(q_+vec2(e_,0.))*see_+.0030*near2_*(rn_((q_+vec2(e_,0.))*31.)*.6+rn_((q_+vec2(e_,0.))*67.)*.4),hz=raked_(q_+vec2(0.,e_),near_)*lay_+hoof_(q_+vec2(0.,e_))*see_+.0030*near2_*(rn_((q_+vec2(0.,e_))*31.)*.6+rn_((q_+vec2(0.,e_))*67.)*.4);
+    float lay_=smoothstep(.30,.52,rf_(q_*vec2(.30,.17)+3.)),fine_=smoothstep(.012,.004,across_);
+    float h0=raked_(q_,near_)*lay_+hoof_(q_)*see_+crumbs_(q_)*fine_,hx=raked_(q_+vec2(e_,0.),near_)*lay_+hoof_(q_+vec2(e_,0.))*see_+crumbs_(q_+vec2(e_,0.))*fine_,hz=raked_(q_+vec2(0.,e_),near_)*lay_+hoof_(q_+vec2(0.,e_))*see_+crumbs_(q_+vec2(0.,e_))*fine_;
     vec3 up_=normalize(vec3(-(hx-h0)/e_,1.,-(hz-h0)/e_)*vec3(1.6,1.,1.6));normal=normalize(normal*.55+(viewMatrix*vec4(up_-vec3(0.,.55,0.),0.)).xyz);
     // Far away the lines are one tone, light and dark by the lane, as on a lawn that was mown.
     float side_=sign(fract(q_.x/4.70+.065*rn_(vec2(q_.y*.09,3.)))-.5);
     // Between two backs it is dark, because no lamp reaches down there, and the back has dried.
-    float deep_=mix(1.,mix(.50,1.30,teeth_(q_)),near_*lay_),print_=hoof_(q_)*see_;
-    diffuseColor.rgb*=mix(1.34,.66,wet_)*(1.+.10*side_*lay_*(1.-near_*.6))*deep_*(1.+34.*clamp(print_,-.021,.012))*(.86+.28*grain_*near2_);
+    float deep_=mix(1.,mix(.66,1.28,teeth_(q_)),near_*lay_),print_=hoof_(q_)*see_;
+    diffuseColor.rgb*=mix(1.34,.66,wet_)*(1.+.10*side_*lay_*(1.-near_*.6))*deep_*(1.+34.*clamp(print_,-.021,.012));
     roughnessFactor=mix(roughnessFactor,roughnessFactor*.70,wet_);
    }
    #include <lights_physical_fragment>`)
