@@ -40,7 +40,7 @@ export type Timbre=typeof timbres[number]
 export type Hit={tick:number,kind:Timbre,level:number,sample:number,pan:number,limb:number,rate:number,light?:boolean,turf?:boolean,grassMix?:number,rolling?:boolean,yielding?:number,
  // For the recorded takes in web/sound: how hard, whether the rail comes down,
  // which rail of the two, which bounce of the pole and what it lands on.
- force?:number,down?:boolean,back?:boolean,nth?:number,last?:boolean,on?:'grass'|'sand',met?:boolean,wet?:number,base?:'bridge'|'road',cut?:number,
+ force?:number,down?:boolean,back?:boolean,nth?:number,last?:boolean,on?:'grass'|'sand',met?:boolean,flat?:boolean,wet?:number,base?:'bridge'|'road',cut?:number,
  // A breath that is something else, how hard the horse is working, 0 to 1, and
  // tack that takes the weight of a landing.
  how?:How,work?:number,landed?:boolean,
@@ -423,7 +423,7 @@ export class Impacts{
      const x=g.p[0]+g.d[0]*d+g.d[1]*hit.across
      const v=g.p[1]+g.d[1]*d-g.d[0]*hit.across
      this.add('pole',s,x,v,.077*hit.speed*(sand?.74:1),-1,(hit===motion.sounds[0]?1:1.13)*(sand?.89:1),false,
-      {nth:motion.sounds.indexOf(hit),last:!!hit.rolls,on,met,back:!!p})
+      {nth:motion.sounds.indexOf(hit),last:!!hit.rolls,on,met,back:!!p,...((hit as {flat?:boolean}).flat?{flat:true}:{})})
     }
     continue
    }
