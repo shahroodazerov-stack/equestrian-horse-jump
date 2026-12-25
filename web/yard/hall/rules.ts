@@ -2,7 +2,7 @@
 // to look at, how long the lights burn, and what a horse remembers of it.
 import type {Course,Gate} from '../../../content/courses'
 import {places,showOf} from '../../../content/season-plan'
-import {classes,courseOf,type Class} from '../../contest'
+import {asBegun,classes,courseOf,type Class} from '../../contest'
 import type {Career} from '../../career'
 import type {Evening} from '../evening'
 import {clamp,feeling,remember,temper,type Life,type Moment} from '../life'
@@ -12,7 +12,7 @@ import {fenceOf,type Fence} from '../rounds'
 // A small show has another class on Sunday morning, and the Grand Prix after it.
 export type Eve={cls:Class,course:Course}
 export function eveOfParis(c:Pick<Career,'state'>,e:Evening):Eve|undefined{
- const v=c.state?.visit,s=v&&showOf(v.season,v.show);if(!v||!s||s.place!=='paris'||places[s.place].land)return
+ const v=c.state?.visit,s=v&&asBegun(showOf(v.season,v.show),v.drawn);if(!v||!s||s.place!=='paris'||places[s.place].land)return
  const cls=classes(s).find((k,i)=>i>=v.next&&(k.kind==='grandprix'||k.kind==='final')&&k.day===e.next)
  return cls&&{cls,course:courseOf(s,v.season,cls)}
 }

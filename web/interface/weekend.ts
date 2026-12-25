@@ -5,7 +5,7 @@
 // who have not started yet are never in it.
 import {places,showOf,type Show} from '../../content/season-plan'
 import * as K from '../career'
-import {classes,courseOf,stageName,standings,through,type Class,type Row,toTheTime} from '../contest'
+import {asBegun,classes,courseOf,stageName,standings,through,type Class,type Row,toTheTime} from '../contest'
 import type {Career,Done,Live,State} from '../career'
 
 export type Pair={id:number,name:string,team:string,horse:string,rank?:number,me?:true}
@@ -88,7 +88,7 @@ function growing(y:State,ahead:readonly Class[]):Need[]{
  return way?[{what:'fit',horse:way.h.name,rounds:way.n,tall:k.need}]:[]
 }
 export function weekend(c:Career):Weekend|undefined{
- const y=c.state,v=y?.visit??y?.past,s=v&&showOf(v.season,v.show);if(!y||!v||!s)return
+ const y=c.state,v=y?.visit??y?.past,s=v&&asBegun(showOf(v.season,v.show),v.drawn);if(!y||!v||!s)return
  const here=v===y.visit,at=places[s.place],list=classes(s),l=here?v.live:undefined,t=l?K.ticket(c):undefined,parts:Part[]=[]
  let now=-1
  for(const [i,k] of list.entries())for(let stage=0;stage<k.stages;stage++){

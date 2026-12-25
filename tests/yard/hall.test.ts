@@ -15,7 +15,7 @@ import {mountFor,shyOn} from '../../web/yard/rounds'
 const at=moment(1,12),horse={id:3,look:3,age:9,scope:160,grade:145,sex:0,coat:'darkbay',face:'none',legs:['none','none','none','none']} as never
 const shy=(...fears:string[])=>{const l=lifeFor(horse,7,at);l.fears=[...fears,'bag','lorry','farrier'].slice(0,3) as typeof l.fears;l.likes=['apple','carrot','roll'];l.memory=[];l.trust=60;return l}
 const paris=calendar(1).filter(s=>s.place==='paris')
-const career=(show:(typeof paris)[number],next:number)=>({state:{visit:{season:1,show:show.id,next}}}) as never
+const career=(show:(typeof paris)[number],next:number)=>({state:{visit:{season:1,show:show.id,next,drawn:1}}}) as never
 const evening=(show:(typeof paris)[number],next:number):Evening=>({h:horse,at,day:classes(show)[next].day-1,next:classes(show)[next].day,to:classes(show)[next],rounds:1,down:0,place:'paris'})
 
 test('The hall is open on the evening before the Grand Prix of Paris, and on no other',()=>{

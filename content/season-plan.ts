@@ -19,7 +19,8 @@ export const placeAt=(site:number)=>Object.values(places).find(p=>p.site===site)
 
 // Level 0 is a national show, 1 to 5 the stars of an international one.
 export type Leg='gold'|'derby'|'nations'|'bars'|'ride'|'combined'|'bronzeFinal'|'silverFinal'|'nationsFinal'|'worldFinal'|'championship'
-export type Show={id:string,week:number,place:string,level:number,legs:Leg[]}
+// `before` on a weekend that was begun when the place did not have its drawn courses yet.
+export type Show={id:string,week:number,place:string,level:number,legs:Leg[],before?:1}
 export const opening=3,closing=49
 const flags:Record<string,Leg>={G:'gold',D:'derby',T:'nations',B:'bars',X:'ride',C:'combined',b:'bronzeFinal',s:'silverFinal',t:'nationsFinal',W:'worldFinal',H:'championship'}
 const plan=`

@@ -12,7 +12,7 @@ import {levelOf,real,strongest} from '../content/strength'
 import * as M from '../content/money'
 import {lines,turnover,type Line,type WayKind} from '../content/season-ledger'
 import {checkedRecord,checkedSlot,mountOf,recordOf,type HorseRecord,type Mount,type Slot} from '../content/horse'
-import {classes,courseOf,phaseEnd,pointsOf,prizeOf,settle,sheets,stageName,standings,teamPrize,teams,through,tourPoints,stableOf,type Class,type Row,type Standing,type Team,off,toTheTime,waiting} from './contest'
+import {asBegun,classes,courseOf,hasDrawn,phaseEnd,pointsOf,prizeOf,settle,sheets,stageName,standings,teamPrize,teams,through,tourPoints,stableOf,type Class,type Row,type Standing,type Team,off,toTheTime,waiting} from './contest'
 import {checkedMemory,checkedPlan} from './career/saved'
 import {forecast,underGlass} from './light/conditions'
 import {cast,type Memory,type Who} from './career/facts'
@@ -60,7 +60,7 @@ export type Horse={id:number,name:string,look:number,sex:number,age:number,grade
 // `small` is the Small Grand Prix, which shares its kind and height with another class.
 export type Rec={s:number,w:number,p:string,l:number,k:Class['kind'],h:number,o:string,n:number,of:number,f:number,t:number,e:number,q:number,j?:1,c?:1,small?:1,
  // Strength of the others in this class. Not there in older saves.
- d?:number}
+ d?:number,drawn?:1}
 export type Live={i:number,horse:number,at:number,rows:Row[],me:Sheet[],carry:number,falls:Record<number,number>[],fee:number,
  // Place in the qualifier that decided the order of start, 0 without one.
  q?:number,
@@ -70,7 +70,9 @@ export type Done={rows:Row[],horse:number,place:number,prize:number,points:numbe
 export type Visit={
  // The day on which you fell. No more starts on it.
  fell?:number,
- show:string,season:number,from:string,horses:number[],line:Lineup,called?:1,done:(Done|null)[],next:number,live?:Live,
+ show:string,season:number,from:string,horses:number[],line:Lineup,
+ // Begun on the drawn courses of the place, see asBegun in contest.ts.
+ drawn?:1,called?:1,done:(Done|null)[],next:number,live?:Live,
  // The line before Sunday counts. Not there in visits from before there was one.
  cut?:1,
  // What the way there, the boxes and the entries have cost so far.
@@ -422,11 +424,11 @@ export function arrive(c:Career,id:string,horses:number[],much?:Much):string{
  c.cash-=t.cost;tally(y,'travel',-t.road);tally(y,'stable',-t.stable)
  for(const h of go)h.fresh=clamp(h.fresh-t.tired,0,100)
  const team=called(c,s),line=lineOf(c,s)
- y.visit={show:s.id,season:c.season,from:t.from,horses:go.map(h=>h.id),line,...(team?{called:1 as const}:{}),done:classes(s).map(()=>null),next:0,...(lineIn(classes(s))?{cut:1 as const}:{}),paid:t.cost,...(much&&much!=='all'?{much}:{})}
+ y.visit={show:s.id,season:c.season,from:t.from,horses:go.map(h=>h.id),line,...(team?{called:1 as const}:{}),done:classes(s).map(()=>null),next:0,...(lineIn(classes(s))?{cut:1 as const}:{}),...(hasDrawn(s.place)?{drawn:1 as const}:{}),paid:t.cost,...(much&&much!=='all'?{much}:{})}
  y.invites=y.invites.filter(q=>q.show!==s.id)
  return ''
 }
-export const visiting=(c:Career)=>{const v=c.state?.visit;return v?showOf(v.season,v.show):undefined}
+export const visiting=(c:Career)=>{const v=c.state?.visit;return v?asBegun(showOf(v.season,v.show),v.drawn):undefined}
 export const eligible=(y:State,k:Class)=>y.horses.filter(h=>y.visit!.horses.includes(h.id)&&!h.hurt&&fits(h,k))
 // Days passed at the show freshen every horse a little.
 function overnight(y:State,days:number){yard.night?.(y);for(const h of y.horses)if(y.visit!.horses.includes(h.id))h.fresh=clamp(h.fresh+(step(y,'groom')?5:3)*days,0,100)}
@@ -584,7 +586,7 @@ function close(c:Career,notes:string[]):Verdict{
  tally(y,'starts',1);if(place&&place<4)tally(y,'top3',1);if(!start[2]&&!start[0])tally(y,'clear',1)
  y.rep=clamp(tenth(y.rep+(place?[2,3,4.5,6,8,11][show.level]*([1,.6,.45,.3,.24,.2,.16,.13,.1,.08][place-1]??.03):-.2)*(cls.kind==='grandprix'||cls.stages>1?1:.45)*(1-y.rep/125)*.62),0,100)
  const last=l.me.at(-1)!
- y.log.push({s:v.season,w:show.week,p:show.place,l:show.level,k:cls.kind,h:cls.tall,o:horse.name,n:place,of,f:mine.total,t:cls.kind==='phases'?last[3]??last[1]:last[1],e:prize,q:points,d:levelOf(y),...(cls.stages>1&&l.me.length>1?{j:1 as const}:{}),...(!start[2]&&!start[0]?{c:1 as const}:{}),...(cls.upto?{small:1 as const}:{})})
+ y.log.push({s:v.season,w:show.week,p:show.place,l:show.level,k:cls.kind,h:cls.tall,o:horse.name,n:place,of,f:mine.total,t:cls.kind==='phases'?last[3]??last[1]:last[1],e:prize,q:points,d:levelOf(y),...(cls.stages>1&&l.me.length>1?{j:1 as const}:{}),...(!start[2]&&!start[0]?{c:1 as const}:{}),...(cls.upto?{small:1 as const}:{}),...(v.drawn?{drawn:1 as const}:{})})
  if(y.log.length>2500)y.log.splice(0,y.log.length-2500)
  for(const b of board){
   if(!b.row.id)continue
@@ -616,8 +618,8 @@ function close(c:Career,notes:string[]):Verdict{
 type Played={show:Show,cls:Class,rows:Row[]}
 function playWeek(y:State,season:number,week:number,v?:Visit):Played[]{
  const list=ranking(y.world,stamp(season,week),season?y.p:undefined),lines=apart(lineups(y.world,y.seed,season,week,list,v?.called?y.team:undefined),v),out:Played[]=[]
- for(const show of inWeek(season,week)){
-  const here=v?.show===show.id,list=classes(show),boards:Row[][]=[],line=here?v!.line:lines[show.id]
+ for(const one of inWeek(season,week)){
+  const here=v?.show===one.id,show=here?asBegun(one,v!.drawn):one,list=classes(show),boards:Row[][]=[],line=here?v!.line:lines[show.id]
   list.forEach((cls,i)=>{
    if(here&&v!.off===i)return
    const done=here?v!.done[i]:undefined
@@ -923,7 +925,7 @@ export function checkedState(y:State):State{
  must(Array.isArray(y.p)&&y.p.every(p=>int(p))&&y.tours&&['bronze','silver','gold'].every(t=>y.tours[t as Tour]&&Object.values(y.tours[t as Tour]).every(a=>Array.isArray(a)&&a.every(n=>num(n)))),'points')
  must(num(y.rep,0,100)&&int(y.licence,0,3)&&Array.isArray(y.log)&&y.log.every(q=>int(q.s)&&int(q.w)&&places[q.p]&&text(q.o)&&num(q.f)&&num(q.t)&&num(q.e)&&int(q.n)),'results')
  must(Array.isArray(y.goals)&&Array.isArray(y.sponsors)&&y.sponsors.every(s=>text(s.name)&&num(s.week))&&Array.isArray(y.invites)&&Array.isArray(y.books)&&y.duels&&Array.isArray(y.news)&&y.honours&&Array.isArray(y.titles)&&Array.isArray(y.medals)&&y.sums&&Array.isArray(y.gone)&&y.works&&works.every(w=>int(y.works[w.id]??0,0,w.cost.length)),'records')
- const visit=(v?:Visit)=>!v||!!showOf(v.season,v.show)&&Array.isArray(v.horses)&&(v.fell===undefined||int(v.fell,0,9))&&(v.cut===undefined||v.cut===1)&&(v.paid===undefined||num(v.paid,0))&&(v.odd===undefined||checkedHappened(v.odd))&&(v.off===undefined||int(v.off,0,9))&&(v.turn===undefined||v.turn===1)&&(v.bare===undefined||int(v.bare))&&(v.sale===undefined||int(v.sale.h)&&int(v.sale.to)&&num(v.sale.n,0))&&v.line&&Array.isArray(v.line.riders)&&int(v.next,0,9)&&Array.isArray(v.done)&&v.done.every(d=>!d||cleanRows(d.rows))&&(v.much===undefined||muches.includes(v.much))&&(v.warm===undefined||Array.isArray(v.warm)&&v.warm.length<40&&v.warm.every(q=>int(q?.day,0,6)&&int(q.h)&&int(q.of,0,9)&&int(q.n,0,q.of)))&&(!v.live||int(v.live.i,0,9)&&int(v.live.at,0,99)&&(v.live.q===undefined||int(v.live.q,0,99))&&(v.live.v===undefined||int(v.live.v,older,99))&&cleanRows(v.live.rows)&&v.live.me.every(cleanSheet)&&y.horses.some(h=>h.id===v.live!.horse))
+ const visit=(v?:Visit)=>!v||!!showOf(v.season,v.show)&&Array.isArray(v.horses)&&(v.fell===undefined||int(v.fell,0,9))&&(v.cut===undefined||v.cut===1)&&(v.drawn===undefined||v.drawn===1)&&(v.paid===undefined||num(v.paid,0))&&(v.odd===undefined||checkedHappened(v.odd))&&(v.off===undefined||int(v.off,0,9))&&(v.turn===undefined||v.turn===1)&&(v.bare===undefined||int(v.bare))&&(v.sale===undefined||int(v.sale.h)&&int(v.sale.to)&&num(v.sale.n,0))&&v.line&&Array.isArray(v.line.riders)&&int(v.next,0,9)&&Array.isArray(v.done)&&v.done.every(d=>!d||cleanRows(d.rows))&&(v.much===undefined||muches.includes(v.much))&&(v.warm===undefined||Array.isArray(v.warm)&&v.warm.length<40&&v.warm.every(q=>int(q?.day,0,6)&&int(q.h)&&int(q.of,0,9)&&int(q.n,0,q.of)))&&(!v.live||int(v.live.i,0,9)&&int(v.live.at,0,99)&&(v.live.q===undefined||int(v.live.q,0,99))&&(v.live.v===undefined||int(v.live.v,older,99))&&cleanRows(v.live.rows)&&v.live.me.every(cleanSheet)&&y.horses.some(h=>h.id===v.live!.horse))
  // A later version may move a show to another week. The rider is then at home
  // in that week, with everything won so far.
  const {visit:v,past:p,invites,yard,horses,market,memory,plan,looked,heard,deals,asks,foe,foes,near,odd,later,told:heardOf,call,calls,guess,walls,last:lastOnes,...rest}=y,ends=checkedLast(lastOnes),board=checkedWalls(walls),rung=O.checkedCalls(calls),rings=O.checkedCall(call,horse),want=checkedAsks(asks),other=checkedFoe(foe),odds=checkedOdds(odd),due=checkedLater(later),news=checkedTold(heardOf),shelf=checkedSlot(yard),told=checkedMemory(memory),year=checkedPlan(plan,(plan as Plan|undefined)?.season??0),own=({record,...h}:Horse):Horse=>{const kept=checkedRecord(record);return kept?{...h,record:kept}:h},on=(q?:Visit)=>q&&!!showOf(q.season,q.show),seat=(q:Visit):Visit=>{

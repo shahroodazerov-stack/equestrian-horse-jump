@@ -100,6 +100,7 @@ export function desk(c:K.Career,m:Memory,o:Options={}){
    // The first class shows the ring: which fence most had down. The big one has
    // an order of start that you rode for.
    if(from)Object.assign(out,{start:from.at,q:from.q})
+   if(round.drawn)out.drawn=1
    const seen=c.state!.visit!.done.filter(d=>d).length===1?S.learned(c):undefined
    if(seen){const track=courseOf(show,c.season,t.cls,0),i=track.g.findIndex(g=>g.k&&g.num===seen.fence&&(g.part||undefined)===seen.part);if(i>0)out.seen={spot:N.spotOf(track,i),down:seen.down,of:seen.of,...(seen.then?{then:seen.then.fence}:{})}}
    facts.push(...note([out,...N.prizeFact(m.facts,out)]));facts.push(...note(N.changes(was,N.still(c))));return {verdict,round,facts,result:out}

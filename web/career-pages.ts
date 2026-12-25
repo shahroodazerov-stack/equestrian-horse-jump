@@ -11,7 +11,7 @@ import {calendar,closing,dateOf,dates,inWeek,levels,monthOf,opening,places,serie
 import {mounts} from '../content/circuit'
 import {pairs} from './competition'
 import * as K from './career'
-import {classes,courseOf,days,how,kinds,phaseEnd,pointsOf,prizeOf,stageName,standings,teams,type Class,type Row,toTheTime} from './contest'
+import {asBegun,classes,courseOf,days,how,kinds,phaseEnd,pointsOf,prizeOf,stageName,standings,teams,type Class,type Row,toTheTime} from './contest'
 import {stamp} from './rivals'
 import {drawn} from './flags'
 import {money,thousands as metres} from './show'
@@ -583,7 +583,7 @@ export function careerPages(h:Host){
   return talk.rail(q,{round,...(result?{result}:{}),again:q.again,land:!!places[s.place].land,...(turn?{off:{...turn,nums:[...new Set(next!.g.filter(g=>g.k).map(g=>g.num))]}}:{}),...(rival!==undefined?{who:K.nameOf(y,rival)}:{})})
  }
  function classSheet(i:number){
-  const y=state(),v=y.visit?.show===picked?y.visit:y.past?.show===picked?y.past:y.visit??y.past,s=v&&showOf(v.season,v.show),k=s&&classes(s)[i],d=v?.done[i]
+  const y=state(),v=y.visit?.show===picked?y.visit:y.past?.show===picked?y.past:y.visit??y.past,s=v&&asBegun(showOf(v.season,v.show),v.drawn),k=s&&classes(s)[i],d=v?.done[i]
   if(!s||!k||!d){show();return}
   picked=s.id;h.page('career','c-show');back='career'
   const all=Object.entries(d.falls[0]??{}).sort((a,b)=>b[1]-a[1]),fell=all.slice(0,3),course=courseOf(s,v!.season,k,0),clear=d.rows.filter(q=>!q.r[0][0]&&!q.r[0][2]).length

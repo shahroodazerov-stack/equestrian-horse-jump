@@ -28,6 +28,7 @@ export type Round=When&Class&{
  fresh:number                 // freshness at the start, 0 to 100
  end:number                   // Ends of content/ride-events.ts
  faults:number,time:number,limit:number
+ drawn?:1                     // over the drawn courses of the place
  rails?:Spot[],stops?:Spot[]  // poles down, refusals and run-outs
  fell?:Spot                   // where the rider came off
  late?:number                 // faults for time
@@ -39,6 +40,7 @@ export type Round=When&Class&{
 export type Result=When&Class&{
  k:'result',h:number,pos:number,of:number   // pos 0: no place
  prize:number,points:number
+ drawn?:1                     // as in the round
  off?:1                       // reached the jump-off or the last round
  clear?:1                     // clear in the first round
  // The one who counted: the winner if you lost, the second if you won.

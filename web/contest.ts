@@ -1,5 +1,6 @@
 // The classes of a show: what is jumped, how it is judged and what it pays.
-import {coursesAt} from '../content/circuit'
+import {coursesAt,formerly} from '../content/circuit'
+import {drawnAt} from '../content/drawn'
 import {raised,sixbars} from '../content/classes'
 import {floors} from '../content/small'
 import {cut as shorter,shortened} from '../content/jumpoff'
@@ -47,13 +48,25 @@ export const days=['Wednesday','Thursday','Friday','Saturday','Sunday']
 // the sport takes more of them, out of longer lists. With 40 of 50 nobody would miss it.
 export const seats=[0,18,19,21,24,27]
 export const turned=(show:Show,season:number)=>(season+show.week)%2===1
+// Whoever is in the middle of a weekend when a place gets its drawn courses ends it on the old
+// ones, against the times that were ridden on them. A visit, a round and a line of the log
+// say `drawn` when they were made on the new ones. Nothing there means the old ones.
+const begun=new WeakMap<Show,Show>()
+export const hasDrawn=(place:string)=>{const site=places[place]?.site;return site!==undefined&&!!drawnAt(site)}
+export function asBegun(show:Show,drawn?:1):Show
+export function asBegun(show:Show|undefined,drawn?:1):Show|undefined
+export function asBegun(show:Show|undefined,drawn?:1){
+ if(!show||drawn||show.before||!hasDrawn(show.place))return show
+ let old=begun.get(show);if(!old)begun.set(show,old={...show,before:1});return old
+}
+export const coursesOf=(show:Show)=>{const site=places[show.place].site!;return show.before?formerly(site):coursesAt(site)}
 export function classes(show:Show):Class[]{
  const {level,legs}=show,t={...table[level],purse:purses[level],fee:level?[0,0,0]:starts},at=places[show.place],has=(l:Show['legs'][number])=>legs.includes(l),list:Class[]=[]
  if(has('ride')||has('combined')){
   const both=has('combined')
   return [{kind:both?'combined':'ride',name:at.name,day:both?3:4,tall:110,purse:both?special.combined:special.ride,fee:40,points:0,need:110,stages:both?2:1}]
  }
- const names=coursesAt(at.site!),add=(kind:Kind,name:string,day:number,tall:number,purse:number,fee:number,points:number,stages=1,more:Partial<Class>={})=>list.push({kind,name,day,tall,purse,fee,points,need:tall,stages,...more})
+ const names=coursesOf(show),add=(kind:Kind,name:string,day:number,tall:number,purse:number,fee:number,points:number,stages=1,more:Partial<Class>={})=>list.push({kind,name,day,tall,purse,fee,points,need:tall,stages,...more})
  if(has('championship')){
   add('speed',names[1].name,0,145,special.speed,0,40)
   add('championship','The Championship',1,160,special.championship,0,230,3)
@@ -82,15 +95,15 @@ export function classes(show:Show):Class[]{
 export function courseOf(show:Show,season:number,c:Class,stage=0):Course{
  const at=places[show.place]
  if(at.land)return c.kind==='combined'&&!stage?eventTest:trailOf(at.land)!
- const [grand,sprint,classic,derby]=coursesAt(at.site!),off=(q:Course)=>shortened(q)?shorter(q):sprint,x=turned(show,season),build=(q:Course,tall=c.tall,y=x)=>raised(q,tall,y)
+ const [grand,sprint,classic,derby]=coursesOf(show),off=(q:Course)=>shortened(q)?shorter(q):sprint,x=turned(show,season),build=(q:Course,tall=c.tall,y=x)=>raised(q,tall,y)
  switch(c.kind){
   case 'speed':return build(sprint)
   case 'clock':case 'phases':case 'nations':return build(classic)
   // Sunday's small class has a ground plan of its own, cut from the big one.
-  case 'jumpoff':{const small=c.upto||c.back,own=small?sundayOf(coursesAt(at.site!)):undefined,first=own?sunday(own):classic;return build(stage?off(first):first,c.tall,small&&!own?!x:x)}
+  case 'jumpoff':{const small=c.upto||c.back,own=small?sundayOf(coursesOf(show)):undefined,first=own?sunday(own):classic;return build(stage?off(first):first,c.tall,small&&!own?!x:x)}
   case 'grandprix':{const first=show.level<2?classic:grand;return build(stage?off(first):first)}
   case 'derby':return derby
-  case 'bars':return sixbars(Math.min(200,c.tall+stage*10),floors[at.site!]?.north)
+  case 'bars':return sixbars(Math.min(200,c.tall+stage*10),show.before?undefined:floors[at.site!]?.north)
   case 'final':return stage?build(classic,c.tall,!x):build(grand)
   case 'championship':return stage===0?build(classic,150):build(grand,stage===1?155:160,stage===2?!x:x)
   default:return grand
