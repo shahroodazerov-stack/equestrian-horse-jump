@@ -252,7 +252,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   // where he looks. The outside elbow stays with the rein that holds the shoulder of the horse, the inside one leaves the ribs.
   let rides=0,floats=0,stills=0,stays_=0
   if(does&&shape){
-   const i=tips(shape.into,sight.head,air?.5:1),l=Math.abs(i),inner=i>0?1:0
+   const i=tips(shape.into,sight.head,air?1-.5*ramp(arc,0,.3)*(1-ramp(arc,.7,1)):1),l=Math.abs(i),inner=i>0?1:0
    // A horse that leans takes him along. Of that he does not do the same again: his line goes on from the line of the horse.
    const under=apply(V(SEAT[0],SEAT[1],0),spine),bends=Math.sign(i),twice=Math.max(0,bends*Math.atan2(under.z,under.y)-.66*Math.atan(.36*l)),less_=l>1e-4?Math.tanh(10*twice/l):0
    does.sway+=(.150-.090*less_)*i;does.across+=(.030-.015*less_)*i;does.turn+=.110*i;does.elbow[inner]+=.050*l;does.shoulders[1]-=.012*l
