@@ -15,6 +15,7 @@ import {Mark,scoreMark,test} from '../content/tests'
 import {checkedOwned,checkedYard,highest,plainName,type Yard} from '../content/wardrobe'
 import {asRidden} from './arena/fence-floor'
 import {checkedState,type Career} from './career'
+import {opens} from './career/laid'
 import {newestJudging} from './dressage'
 import {Result,Session,create,disciplines,programs} from './competition'
 import {nations as flags} from './flags'
@@ -146,7 +147,7 @@ function validCareer(c:Career):Career{
  assert(c&&int(c.season,1,9999)&&int(c.cash,-1e6,1e12)&&c.places&&typeof c.places==='object'&&!Array.isArray(c.places)&&
   Object.entries(c.places).every(([k,v])=>/^[a-z]+\d{1,3}[ms]?$/.test(k)&&int(v,1,99)),'Broken season')
  const owned=checkedOwned(c.owned)
- return {season:c.season,cash:c.cash,places:{...c.places},...(owned?{owned}:{}),...(c.state?{state:checkedState(c.state)}:{})}
+ return {season:c.season,cash:c.cash,places:{...c.places},...(owned?{owned}:{}),...(c.state?{state:opens({...c,state:checkedState(c.state)})}:{})}
 }
 // Where the best result of a ride is kept. Help of the new riding is another
 // number, so it gets a letter and never meets an old best. So does a ride with

@@ -31,6 +31,8 @@ export function strip(q:Strip):string{
  const item=(e:Entry)=>{const [when,what,more]=cell(e),html=`<span>${when}</span><b>${what}</b>${more?`<small>${more}</small>`:''}`;return e===q.next?`<li class="on"><button data-act="c-home">${html}</button></li>`:`<li${e.done?' class="did"':''}>${html}</li>`}
  return `<div class="weeksathome"><ol aria-label="${tr`Until the next show`}">${q.list.map(item).join('')}</ol>${about(q)}</div>`
 }
+// The name of one of these rides, for the day of a horse in the yard.
+export const ridden=(e:Entry,q:{k?:Skill,guest?:string,city?:string}):string=>e.k==='drill'?q.k?names[q.k]:'':e.k==='guest'?q.guest?clean(q.guest):tr`A guest`:q.city?tr`The line for ${q.city}`:''
 // One line about the one that is next, and no more.
 function about(q:Strip):string{
  const k=q.next?.k,say=k==='drill'&&q.drill?tr`${q.drill.why}.`

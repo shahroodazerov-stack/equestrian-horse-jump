@@ -12,8 +12,8 @@ export const clipHint:Record<'mouse'|'touch'|'keys'|'pad',()=>string>={
 export const clipWords={
  against:()=>tr`Wrong way. Towards the head`,
  tickle:()=>tr`Ticklish there. Slower`,
- afraid:()=>tr`Afraid of the clippers. Hold them to his nose`,
- knows:()=>tr`He knows them now`,
+ afraid:()=>tr`Afraid of the clippers. Hold them to the nose`,
+ knows:()=>tr`Knows them now`,
  rest:()=>tr`Tomek does the rest`,
  done:()=>tr`Done`,
  later:()=>tr`Back`,

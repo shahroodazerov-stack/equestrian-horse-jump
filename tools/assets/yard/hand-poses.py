@@ -74,7 +74,9 @@ def row(out=(0,2,0,-2,-6),cup=0,roll=(0,0,0,0)):
 def seated(R,x,y,z=.004,skew=0.):
     """Last in a row: where the thing touches the palm, in millimetres, and how far it lies aslant."""
     return R+[x*1e3,y*1e3,z*1e3,skew]
+def rope(r):return fist(r,(0,-1,0,2,3),14,0.,(.25,-.85,-.55),(22,30,26,20,-4),at=(.092,-.010),skew=7,least=(30,14),want=(.8,1.6,2.6),free=.25)
 def wrapped(r):
+    if r<.010:return rope(r)
     t=float(np.clip((r-.008)/.05,0,1));R=row((0,-1+7*t,0,2-6*t,3-14*t),13-9*t);c=mid(r);skew=float(np.interp(r,[.008,.03,.08],[17,15,8]));B=slant(bar(r),c[0],skew);say=[]
     low=float(np.interp(r,[.008,.03,.06,.08],[44,24,12,4]))
     for k in H.FINGERS[1:]:say.append(finger(R,k,B,want=(1.,1.4,2.6) if k!='little' else (.2,1.,2.4),least=low if k=='little' else -14))
@@ -99,15 +101,20 @@ def clip():
     for k in H.FINGERS[1:]:say.append(finger(R,k,B,want=(1.,1.4,2.6) if k!='little' else (.2,1.,2.4),least=30 if k=='little' else -14))
     # The thumb lies along the side and points to the blades.
     say.append(thumb(R,B,[c[0]-r+.016,c[1]-.001,-.062],(-6,6,4,4,0),face=[1.,.1,.1]));return seated(R,c[0],PALM[1],skew=20),say
-def fist(r,out,cup,over,toward,start):
-    c=np.array([.080,PALM[1]-r+.0025]);R=row(out,cup);B=slant(bar(r,c),c[0],17);say=[]
-    for k in H.FINGERS[1:]:say.append(finger(R,k,B,want=(.3,1.2,2.6) if k!='little' else (.05,.8,2.4),least=dict(ring=58,little=52).get(k,-14)))
+def fist(r,out,cup,over,toward,start,at=(.080,0),skew=17,least=(58,52),want=(.3,1.2,2.6),free=.6,under=0.):
+    """A thin thing in the closed hand. at: how far from the wrist it lies and how deep below the skin of the palm, skew: how much aslant.
+    A rope does not lie in the palm but in the bend of the fingers, or the last two never reach it."""
+    y=PALM[1]+at[1];c=np.array([at[0],y-r+.0025]);R=row(out,cup);B=slant(bar(r,c),c[0],skew);say=[]
+    for k in H.FINGERS[1:]:say.append(finger(R,k,B,want=want if k!='little' or at[1] else (.05,.8,2.4),least=dict(ring=least[0],little=least[1]).get(k,-14),ease_=(.62,1. if at[1] else 3.)))
     m=H.pose(H.turns(R));p,n=carry(m,np.concatenate([part[k+j] for k in('index','middle') for j in '123']));t=cKDTree(p)
     def on(x):
-        e,i=t.query(x);return ((x-p[i])*n[i]).sum(1)
+        e,i=t.query(x);s=((x-p[i])*n[i]).sum(1);return np.minimum(s-under,B(x)) if at[1] else s
     # The thumb lies over the middle bone of the first finger, or between it and the second one.
     a=np.array([m[I(k+'2')]@np.append((H.J[k][1]+H.J[k][2])/2,1) for k in('index','middle')])[:,:3];g=a[0]*(1-over)+a[1]*over;toward=unit(np.array(toward,float));e,b=t.query(g+toward*.03);g=g+toward*((p[b]-g)@toward)
-    say.append(thumb(R,on,g,start,face=-toward,free=.6));return seated(R,c[0],PALM[1],skew=17),say
+    say.append(thumb(R,on,g,start,face=-toward,free=free));return seated(R,c[0],y,skew=skew),say
+def rein():
+    """The rein comes from his mouth between ring and little finger, runs up through the hand and out over the first finger, and the thumb holds it there."""
+    return fist(.0050,(0,-1,0,3,-6),12,0.,(.25,-.85,-.55),(22,30,26,20,-4),at=(.092,-.010),skew=7,least=(30,22),want=(.8,1.6,2.6),free=.25,under=.0025)
 def curve(r,out,cup,want,start,near,face):
     c=(.074,PALM[1]-r+.003);B=bar(r,c);R=row(out,cup);say=[]
     for k in H.FINGERS[1:]:say.append(finger(R,k,B,want=want,start=(16,20,12)))
@@ -116,8 +123,8 @@ def curve(r,out,cup,want,start,near,face):
 ROUND=[.008,.014,.022,.030,.040,.055,.080];BENT=[.10,.18,.35]
 jobs={'flat':lambda:flat(),'brush':brush,'strap':strap,'clip':clip,
  'pick':lambda:fist(.0125,(0,-1,0,3,5),13,.35,(-.35,-1,-.1),(20,26,14,24,10)),
- 'rope':lambda:fist(.0085,(0,-1,0,4,7),16,0.,(.1,-.75,-.75),(14,18,20,10,-4)),
- 'rein':lambda:fist(.0060,(0,-1,0,3,1),12,0.,(.1,-.4,-1),(10,14,18,6,-10)),
+ 'rope':lambda:rope(.0085),
+ 'rein':lambda:rein(),
  'under':lambda:curve(.066,(0,5,0,-4,-10),6,(.5,1.,2.4),(-6,8,6,6,6),[.045,-.031,-.076],[.35,-1,.3])}
 jobs|={f'wrap{r}':(lambda r=r:wrapped(r)) for r in ROUND};jobs|={f'flat{r}':(lambda r=r:flat(r)) for r in BENT}
 def run(k):

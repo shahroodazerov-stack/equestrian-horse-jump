@@ -254,14 +254,16 @@ const halveShader=`
   for(int i=0;i<4;i++){
    vec2 to=at+pixel*.5*vec2(i%2==0?-1.:1.,i<2?-1.:1.);
    vec3 c=texture2D(src,to).rgb;
+   // One point without a value would become a black disc as wide as the blur.
    if(!(dot(c,c)<1e9))continue;
+   c=max(c,0.);
    // Weight by inverse brightness to stop single glints crawling.
    float w=1./(1.+max(c.r,max(c.g,c.b)));
    sum.rgb+=c*w;total+=w;
    float q=circle(distanceAt(to));
-   if(i==0||abs(q)<abs(r))r=q;
+   if(total==w||abs(q)<abs(r))r=q;
   }
-  gl_FragColor=vec4(sum.rgb/max(total,1e-4),r);
+  gl_FragColor=vec4(sum.rgb/max(total,1e-6),r);
  }`
 // A golden spiral over the disc of the pupil. Samples in front of the
 // subject may spread over it. Samples behind it may not.
@@ -283,6 +285,7 @@ const bokehShader=`
    float k=sqrt(float(i)/float(TAPS)),a=float(i)*2.399963+angle;
    float r=k*limit;
    vec4 s=texture2D(src,at+vec2(cos(a),sin(a))*r*pixel);
+   if(!(dot(s,s)<1e9))continue;
    float size=abs(s.a)*.5;
    // A sharp or a nearer background sample does not spill outward.
    if(s.a>0.)size=min(size,max(0.,own)*.5+.35);
@@ -299,6 +302,7 @@ const focusShader=`
  ${lensRadius}
  void main(){
   vec4 c=texture2D(src,at);
+  if(!(dot(c,c)<1e9))c=vec4(0.,0.,0.,1.);
   vec2 q=.5/vec2(textureSize(soft,0));
   vec4 s=.25*(texture2D(soft,at+q)+texture2D(soft,at-q)+texture2D(soft,at+vec2(q.x,-q.y))+texture2D(soft,at+vec2(-q.x,q.y)));
   float r=circle(distanceAt(at));
