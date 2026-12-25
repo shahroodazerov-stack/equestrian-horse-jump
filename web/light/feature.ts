@@ -7,6 +7,7 @@ import './contact'
 import './nooks'
 import './shade'
 import './bounce'
+import {driftSky} from './drift'
 import {conditionsOf,dry,everWet,weather,weatherAt,wetAt} from './conditions'
 import {lowMist} from './low-mist'
 import {moodFor} from './moods'
@@ -33,6 +34,11 @@ onVenue('palace',({scene,course,sun,rich})=>palace(scene,course,sun,rich))
 onVenue('clouds',({scene,course})=>{
  const light=scene.getObjectByName('Distant shadow') as T.DirectionalLight|undefined,drift=light&&driftClouds(light,course)
  drift?.(0)
+ return drift&&{update:s=>drift(s[0]/120)}
+})
+// And the clouds that throw them drift as well.
+onVenue('drift',({scene,course})=>{
+ const drift=driftSky(scene,course);drift?.(0)
  return drift&&{update:s=>drift(s[0]/120)}
 })
 // Mist in the low ground.

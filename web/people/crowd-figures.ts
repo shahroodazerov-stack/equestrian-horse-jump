@@ -152,7 +152,7 @@ export function figures(sc:T.Scene,list:Guest[],live:{nearTo:{value:T.Vector4},n
  #define SLOT(i) texelFetch(stage,ivec2(i,slot_),0)
  uniform highp sampler2D stage;uniform mediump sampler2DArray tiles,slopes,smalls;uniform float grain;
  varying vec3 at_,rest_,slant_;varying vec4 turn_;centroid varying vec2 on_;flat varying int slot_;flat varying float layer_,what_,wear_;
- vec3 lean_;float shut_,kind_,shine_;vec4 how;
+ vec3 lean_;float shut_,kind_,shine_,scalp_=0.;vec4 how;
  float grit(vec2 p){return fract(52.9829189*fract(dot(p+grain,vec2(.06711056,.00583715))));}
  // Locks of hair, falling from the crown. The baked picture is too coarse for them.
  float lock(float x){float i=floor(x),f=x-i;f*=f*(3.-2.*f);return mix(fract(sin(i*91.17)*437.5),fract(sin((i+1.)*91.17)*437.5),f);}
@@ -186,10 +186,18 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
   if(kind_>4.5){vec2 g=on_*512.-vec2(148.,483.);float r=length(g)/9.4;if(r<1.05){c_.rgb=mix(mix(vec3(.007),vec3(.020,.016,.028),smoothstep(-.6,.7,g.y/9.4)),vec3(.014),smoothstep(.62,.74,r));shine_=-2.;}}
   if(kind_>3.5&&kind_<4.5&&on_.y>.92&&on_.x<.08){c_.rgb=mouth_(vec2((on_.x*512.-20.)/17.,(on_.y*512.-474.)/36.),layer_,max(how.y,how.z));shine_=-1.;}
   // The picture of the head looks along an ear and smears it. That of the body has only its tone, and the shape does the rest.
-  if(kind_<1.5)head_*=1.-.9*smoothstep(.066,.074,abs(from_.z))*smoothstep(-.050,-.034,from_.x)*smoothstep(.034,.022,from_.x)*smoothstep(-.030,-.018,from_.y);
-  if(head_>0.){vec4 a=textureGrad(heads,vec3(hu_,layer_),hx_,hy_);c_.rgb=mix(c_.rgb,a.rgb,head_);shine_=mix(shine_,a.a,head_);vec4 b=textureGrad(headSlopes,vec3(hu_,layer_),hx_,hy_);float fold=kind_<1.5?laugh_(b.a)*how.y*head_:0.;s_.xyz=mix(s_.xyz,b.xyz,head_);s_.y+=.4*fold;c_.rgb*=1.+.35*min(0.,fold);
-   // Short hair begins as a shade on the skin, in the colour this guest has and not the one the picture was painted in.
-   if(kind_<1.5&&b.a>.36){vec3 h_=from_;h_.x+=.014;c_.rgb=mix(c_.rgb,ink_(SLOT(66).w)*.8,smoothstep(.40,.78,b.a+.10*(ends_(h_,layer_,.5)-.5))*head_*.94);}
+  float whole_=head_;if(kind_<1.5)head_*=1.-.9*smoothstep(.066,.074,abs(from_.z))*smoothstep(-.050,-.034,from_.x)*smoothstep(.034,.022,from_.x)*smoothstep(-.030,-.018,from_.y)*smoothstep(.046,.030,from_.y);
+  if(head_>0.){
+   vec4 a=textureGrad(heads,vec3(hu_,layer_),hx_,hy_);c_.rgb=mix(c_.rgb,a.rgb,head_);shine_=mix(shine_,a.a,head_);vec4 b=textureGrad(headSlopes,vec3(hu_,layer_),hx_,hy_);float fold=kind_<1.5?laugh_(b.a)*how.y*head_*smoothstep(.050,.025,from_.y)*smoothstep(.068,.052,abs(from_.z)):0.;s_.xyz=mix(s_.xyz,b.xyz,head_);s_.y+=.4*fold;c_.rgb*=1.+.35*min(0.,fold);
+   // Hair begins on the skin, each strand at a place of its own. The body of it, a finger above, begins further in, where
+   // everything beneath it is hair already: so nobody sees where one ends and the other starts.
+   // The line of the picture has teeth as wide as its texels, so this asks a coarser level and lays its own strands over it.
+   if(kind_<1.5){float px=fine_*.0125,rim=textureGrad(headSlopes,vec3(hu_,layer_),vec2(.022,0.),vec2(0.,.022)).a,w=mix(.22,.42,smoothstep(.0004,.0016,px)),
+    // An ear that stands out of the hair is bare. One beneath it is not, and neither is what lies above and behind it.
+    bare_=smoothstep(.074,.082,abs(from_.z))*smoothstep(-.050,-.034,from_.x)*smoothstep(.034,.022,from_.x)*smoothstep(.042,.028,from_.y)*smoothstep(.75,.45,textureLod(headSlopes,vec3(onHead(vec3(-.004,-.012,.086*sign(from_.z))),layer_),2.).a);
+    // A fringe ends at the brows, as below.
+    bare_=max(bare_,smoothstep(.026,.038,from_.x)*smoothstep(.066,.054,abs(from_.z))*smoothstep(.054,.043,from_.y));
+    scalp_=whole_*(1.-bare_)*smoothstep(-w,w,(rim-.52)/.34-ends_(from_+vec3(.014,0.,0.),layer_,px)+.35);}
    if(a.a>.90&&fine_<.9){
     vec4 ey=SLOT(66);vec3 mid=vec3(ey.xy,ey.z*sign(from_.z)),e=normalize(from_-mid);float open_;
     vec3 lid=textureGrad(heads,vec3(onHead(mid+vec3(.0085,.0112,0.)),layer_),hx_,hy_).rgb;
@@ -211,25 +219,31 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
    float knob=SLOT(61).w;if(knob>.5&&own_>.5&&rest_.x>.04&&abs(rest_.z)<.03){vec3 k=button_(rest_,cut.x,knob,px);dye.rgb=mix(dye.rgb,mix(vec3(.50,.47,.42),dye.rgb*.42,step(.45,fract(own*9.7)))*k.y,k.x);dark_=mix(dark_*(1.-k.z),1.,k.x);lean_=normalize(mix(lean_,slant_,k.x));}
   }
   diffuseColor.rgb=c_.rgb*mix(vec3(.88),dye.rgb,own_)*SLOT(54).y*dark_;
+  if(scalp_>0.){
+   vec3 h_=from_;h_.x+=.014;vec3 own=ink_(SLOT(66).w)*SLOT(54).y,round_=normalize(vec3(h_.x,max(h_.y,0.)*.8,h_.z)),hair=hair_(h_,own,own,layer_,round_);
+   diffuseColor.rgb=mix(diffuseColor.rgb,hair,scalp_);lean_=normalize(mix(lean_,round_,scalp_));shine_=mix(shine_,.15,scalp_);
+  }
   if(kind_>1.5&&kind_<2.5){
-   vec3 h_=from_;h_.x+=.014;float dust=grit(gl_FragCoord.xy+vec2(71.,19.)),ends=ends_(h_,layer_,dust);dust-=.5;
+   scalp_=1.;
+   vec3 h_=from_;h_.x+=.014;float dust=grit(gl_FragCoord.xy+vec2(71.,19.))-.5,ends=ends_(h_,layer_,fine_*.0125);
    // Towards the skin the hair thins out into its ends. Without that a wig lies on the forehead like a lid.
    // A plait hangs far outside of the picture of the head. What is there is hair.
-   float thick_=max(textureGrad(headSlopes,vec3(hu_,layer_),hx_,hy_).a,smoothstep(.142,.155,length(from_-vec3(.035,.015,0.))));
-   if(thick_<.50+.42*ends+.06*dust)discard;
+   float brow_=smoothstep(-.045,.010,h_.x),thick_=max(mix(textureGrad(headSlopes,vec3(hu_,layer_),hx_,hy_).a,textureGrad(headSlopes,vec3(hu_,layer_),vec2(.022,0.),vec2(0.,.022)).a,brow_),smoothstep(.142,.155,length(from_-vec3(.035,.015,0.))));
+   if(thick_<mix(.46,.72,brow_)+.24*ends+.04*dust)discard;
    // A fringe ends at the brows, whatever the wig wants. Nobody hides from a camera that close.
    if(h_.x>.040&&abs(h_.z)<.054+.012*ends&&h_.y<.043+.036*ends+.004*dust+.004*h_.z*h_.z/.0025)discard;
    // Hair is one soft body and not a heap of cards: each strand takes most of its light from the round of the head.
-   vec3 round_=normalize(vec3(h_.x,max(h_.y,0.)*.8,h_.z));lean_=normalize(mix(dot(lean_,round_)<0.?-lean_:lean_,round_,.84));
+   vec3 round_=normalize(vec3(h_.x,max(h_.y,0.)*.8,h_.z));lean_=normalize(mix(dot(lean_,round_)<0.?-lean_:lean_,round_,.92));
    diffuseColor.rgb=hair_(h_,diffuseColor.rgb,ink_(SLOT(66).w)*SLOT(54).y,layer_,lean_);
   }
   vec3 smooth_=normalize(s_.xyz*2.-1.);lean_+=2.*cross(q_.xyz,cross(q_.xyz,lean_)+q_.w*lean_);
   if(kind_>1.5&&kind_<2.5){
    // Towards the outline hair thins out into single locks. A hard edge is that of a helmet.
-   smooth_+=2.*cross(q_.xyz,cross(q_.xyz,smooth_)+q_.w*smooth_);comb_+=2.*cross(q_.xyz,cross(q_.xyz,comb_)+q_.w*comb_);vec4 pl=SLOT(52);float s=sin(pl.w),c=cos(pl.w),flip=sign(SLOT(53).w);
-   vec3 n=normalize((viewMatrix*vec4(vec3(s,0.,c)*smooth_.x+vec3(0.,smooth_.y,0.)+vec3(-c,0.,s)*smooth_.z*flip,0.)).xyz),h_=rest_-SLOT(63).xyz;comb_=normalize((viewMatrix*vec4(vec3(s,0.,c)*comb_.x+vec3(0.,comb_.y,0.)+vec3(-c,0.,s)*comb_.z*flip,0.)).xyz);float a_=atan(h_.z,h_.x+.014)+layer_;
+   smooth_+=2.*cross(q_.xyz,cross(q_.xyz,smooth_)+q_.w*smooth_);vec4 pl=SLOT(52);float s=sin(pl.w),c=cos(pl.w),flip=sign(SLOT(53).w);
+   vec3 n=normalize((viewMatrix*vec4(vec3(s,0.,c)*smooth_.x+vec3(0.,smooth_.y,0.)+vec3(-c,0.,s)*smooth_.z*flip,0.)).xyz),h_=rest_-SLOT(63).xyz;float a_=atan(h_.z,h_.x+.014)+layer_;
    float edge_=1.-abs(dot(n,normalize(vViewPosition)));if(edge_>.70&&edge_>.74+.34*lock(a_*37.+2.*h_.y*31.)*lock(h_.y*90.+a_*9.)+.30*lock(a_*11.))discard;
   }
+  if(scalp_>0.){comb_+=2.*cross(q_.xyz,cross(q_.xyz,comb_)+q_.w*comb_);vec4 pl=SLOT(52);float s=sin(pl.w),c=cos(pl.w);comb_=normalize((viewMatrix*vec4(vec3(s,0.,c)*comb_.x+vec3(0.,comb_.y,0.)+vec3(-c,0.,s)*comb_.z*sign(SLOT(53).w),0.)).xyz);}
   vec4 e0=SLOT(58),w0=SLOT(59),e1=SLOT(60),w1=SLOT(61),h0=SLOT(62);
   shut_=(1.-.80*hides(at_,lean_,e0.xyz,w0.xyz,.046))*(1.-.80*hides(at_,lean_,e1.xyz,w1.xyz,.046))*(1.-.55*hides(at_,lean_,h0.xyz,h0.xyz+vec3(0.,.02,0.),.105)*step(at_.y,h0.y-.06));}
   // Hands that clap and arms on a rail are in front of everybody, where the light of the ring reaches them from all sides. Knees stay in the shade of the row in front.
@@ -243,19 +257,21 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
   {vec4 pl=SLOT(52);float s=sin(pl.w),c=cos(pl.w),flip=sign(SLOT(53).w);vec3 n=lean_;normal=normalize((viewMatrix*vec4(vec3(s,0.,c)*n.x+vec3(0.,n.y,0.)+vec3(-c,0.,s)*n.z*flip,0.)).xyz);
    // Along an outline the first triangle behind it still shows for a pixel. That is the outside of a sleeve and not its
    // inside: turned round it caught the light of the other side, and everybody had a string of white dots along the arm.
-   if(gl_FrontFacing==(flip<0.)&&(kind_<.5||kind_>4.5||kind_>2.5&&kind_<3.5)&&dot(normal,normalize(vViewPosition))<-.30)normal=-normal;}`)
+   if(gl_FrontFacing==(flip<0.)&&(kind_<.5||kind_>4.5||kind_>2.5&&kind_<3.5)&&dot(normal,normalize(vViewPosition))<-.30)normal=-normal;
+   // A neck is open where a collar or the hair lies on it. When it turns, one looks at the inside of its other half: that is skin in the shade.
+   vec3 k_=rest_-SLOT(63).xyz;if(gl_FrontFacing==(flip<0.)&&kind_>.5&&kind_<1.5&&k_.y<-.03&&k_.x<.05&&dot(k_,k_)<.06&&dot(normal,normalize(vViewPosition))<-.10){normal=-normal;diffuseColor.rgb*=.85;}}`)
    .replace('#include <aomap_fragment>',`#include <aomap_fragment>
   ${crowdLit}
-  if(!light&&kind_>1.5&&kind_<2.5){
+  if(scalp_>0.){
    vec3 v=normalize(vViewPosition),up_=viewMatrix[1].xyz,all=reflectedLight.indirectDiffuse/max(diffuseColor.rgb,vec3(.02));
-   reflectedLight.indirectSpecular+=all*2.*sheen_(comb_,normal,v,normalize(up_+.35*v),diffuseColor.rgb);
+   reflectedLight.indirectSpecular+=scalp_*all*2.*sheen_(comb_,normal,v,normalize(up_+.35*v),diffuseColor.rgb);
    #if NUM_DIR_LIGHTS>0
-   reflectedLight.directSpecular=reflectedLight.directDiffuse/max(diffuseColor.rgb,vec3(.02))*2.*sheen_(comb_,normal,v,directionalLights[0].direction,diffuseColor.rgb);
+   reflectedLight.directSpecular=mix(reflectedLight.directSpecular,reflectedLight.directDiffuse/max(diffuseColor.rgb,vec3(.02))*2.*sheen_(comb_,normal,v,directionalLights[0].direction,diffuseColor.rgb),scalp_);
    #endif
   }
   #if NUM_DIR_LIGHTS>0
   // Light goes under the skin and comes out red where the sun only grazes it.
-  if(kind_>.5&&kind_<1.5)reflectedLight.directDiffuse*=vec3(1.)+vec3(.38,.08,-.02)*exp(-5.*max(0.,dot(normal,directionalLights[0].direction)));
+  if(kind_>.5&&kind_<1.5)reflectedLight.directDiffuse*=vec3(1.)+vec3(.38,.08,-.02)*(1.-scalp_)*exp(-5.*max(0.,dot(normal,directionalLights[0].direction)));
   #endif
   reflectedLight.indirectDiffuse*=shut_;reflectedLight.indirectSpecular*=shut_;`)
  }

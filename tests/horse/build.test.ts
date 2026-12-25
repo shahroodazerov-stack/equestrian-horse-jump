@@ -11,9 +11,11 @@ import {schooling} from '../../content/courses'
 import {mare} from '../rig-canvas'
 
 const far=(a:readonly number[],b:readonly number[])=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])
-// The horse the game began with: same objects, so the same pixels.
+// The horse the game began with: trunk and legs are the same objects, so the same pixels. Her head has been bent to the mean
+// of living horses since slice 19, by up to two centimetres, as everybody's.
 const box=new T.BoxGeometry()
-assert.equal(shaped(box,standard),box);assert.equal(fitOf(standard),fit);assert.ok(plainBody(builds[0]))
+assert.equal(shaped(box,standard),box);assert.ok(plainBody(builds[0]));assert.deepEqual(fitOf(standard).dock,fit.dock)
+{const by=far(fitOf(standard).eye,fit.eye);assert.ok(by>.003&&by<.025,`the eye of the first horse lies ${(1e3*by).toFixed(1)} mm from that of the sculpture`)}
 assert.equal(builds.length,6)
 const all:[string,Readonly<Build>][]=[...Object.entries(breeds),...builds.map((b,i)=>['mount '+i,b] as [string,Readonly<Build>])]
 for(let i=0;i<60;i++)all.push(['career '+i,buildOf({...recordOf({id:i,name:'x',look:i%6,sex:i%3,age:3+i%24}),health:{condition:i%5*25,soundness:100,feet:100}})])
@@ -64,7 +66,7 @@ for(const [where,p,least] of [['loin',[-.44,1.62,0],.016],['croup',[-.64,1.60,.0
 // On a whole pair: one copy of a geometry for each body, points and eyes go along.
 const {pair}=await import('../../web/pair')
 const [plain,one,two]=[0,4,4].map(i=>pair(model,i,0,true,schooling))
-assert.ok(!plain.horse.geometry.attributes.rest,'the first horse is not a copy');assert.equal(one.horse.geometry,two.horse.geometry);assert.notEqual(one.horse.geometry,plain.horse.geometry)
+assert.ok(plain.horse.geometry.attributes.rest,'the first horse has her own head');assert.equal(one.horse.geometry,two.horse.geometry);assert.notEqual(one.horse.geometry,plain.horse.geometry)
 assert.equal(one.horse.geometry.attributes.skinWeight,plain.horse.geometry.attributes.skinWeight)
 for(const o of [plain,one])o.root.updateMatrixWorld(true)
 const nose=[plain,one].map(o=>pointAt(o.horse.skeleton,'nose')),seat=[plain,one].map(o=>pointAt(o.horse.skeleton,'seat'))

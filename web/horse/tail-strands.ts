@@ -24,7 +24,7 @@ type Locks={low?:boolean,locks:readonly {dist:number,long:number,wide:number,sec
 const joints=[[0,.8,1.7,2.8,4.1,5.5,7,8.6,10.2,11.9,13.6,15.4,17.2,19,21],[0,1,2,3.5,5.5,8,10.5,13,15.5,18,21],[0,1.5,4,7.5,11,14.5,18,21],[0,2.5,6.5,11,16,21]],plain=[[0,3,8.5,14.5,21]],BLOCKS=[.0018,.0032,.0050],TUFTS=.18
 const fract_=(x:number)=>x-Math.floor(x)
 export function strands(parent:T.Object3D,{count,n,colors,gloss,level,heart,combed=0,locks,full,low=false}:Locks){
- const most=low?620:MOST
+ const most=low?930:MOST
  const wide=2*(n+1),data=new Float32Array(4*wide*count),curves=new T.DataTexture(data,wide,count,T.RGBAFormat,T.FloatType)
  curves.name='Tail curves'
  const g=new T.InstancedBufferGeometry(),strip:number[]=[],faces:number[]=[],r=rand(9117)
@@ -36,7 +36,7 @@ export function strands(parent:T.Object3D,{count,n,colors,gloss,level,heart,comb
  const place=new Float32Array(4*most),shape=new Float32Array(4*most),root=new Float32Array(3*most),tip=new Float32Array(3*most)
  // Hair has not one length. Every third wisp goes down to the end, the others stop on the way, and so
  // the tail thins out by itself. One that is cut level has the scissors for that.
- const stop=locks.map(({long,dist},i)=>{const deep=r()<(full?.44:.31),u=r();return level?1:low?long*(.68+.30*u)
+ const stop=locks.map(({long,dist},i)=>{const deep=r()<(full?.44:.31),u=r();return level?1:low?long*(.60+.46*u)
   // Some of the outer ones end a third of the way down, pointed, on top of the rest. Hair falls out and grows again at every length, and a
   // tail in which all of it goes on to the hocks is a broom.
   :i>heart&&dist>.72&&fract_(i*.618+.31)<.30?.20+.36*u:long*(deep?.96+.14*u:.55+.42*u**.85)}),flies=locks.map(({dist},i)=>{const u=r(),v=r();return i>heart&&dist>.8&&u<.085*(1-.6*combed)?-(.7+.8*v):0})
