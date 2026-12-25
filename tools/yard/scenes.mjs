@@ -4,7 +4,7 @@
 //   flock /tmp/render.lock node tools/yard/scenes.mjs OUT-DIR [scene ...]
 // Without names all scenes are opened. Names and ways in stand in scenes-page.ts. BASE is a server
 // that already runs (take a fresh one after editing); without it one is started here and stopped.
-// W, H (640, 360), Q (3), LOG=1 says where the time goes. BREAK=1 spoils the coat on purpose, and then the check has to fail.
+// PAGES (1) is how many of them work side by side. W, H (640, 360), Q (3), LOG=1 says where the time goes. BREAK=1 spoils the coat on purpose, and then the check has to fail.
 import {chromium} from 'playwright'
 import {spawn} from 'node:child_process'
 import {mkdirSync,writeFileSync} from 'node:fs'
@@ -16,9 +16,11 @@ if(!base){
 }
 // What the browser says of itself and not of the game.
 const idle=/GPU stall|\[vite\]|parallel_shader|favicon|AudioContext|willReadFrequently/
-const browser=await chromium.launch({env:{...process.env,SWIFTSHADER_THREADS:process.env.THREADS||'4'},executablePath:process.env.CHROME||'/opt/pw-browsers/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--use-angle=swiftshader']})
-const began=Date.now(),wrong=[],shots=[];let faults=[]
-try{
+const began=Date.now(),wrong=[],shots=[],pages=Math.max(1,Number(process.env.PAGES||1)),browsers=[];let names
+// One page takes every scene that is its turn. With PAGES more of them work side by side, each in a browser of its own.
+async function walk(share){
+ const browser=await chromium.launch({env:{...process.env,SWIFTSHADER_THREADS:process.env.THREADS||String(Math.max(1,Math.round(4/pages)))},executablePath:process.env.CHROME||'/opt/pw-browsers/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--use-angle=swiftshader']})
+ browsers.push(browser);let faults=[]
  const p=await (await browser.newContext({viewport:{width:W,height:H}})).newPage();p.setDefaultTimeout(240000)
  p.on('pageerror',e=>faults.push('page: '+(e.stack??e.message).slice(0,500)))
  p.on('console',m=>{if(['error','warning'].includes(m.type())&&!idle.test(m.text()))faults.push(m.type()+': '+m.text().slice(0,900))})
@@ -34,8 +36,12 @@ try{
  await p.evaluate(async()=>{window.Q=await import('/tools/yard/scenes-page.ts');Q.listen();Q.act('career')})
  if(await p.locator('#horsename').count())await p.locator('#horsename').fill('Bright Harbour')
  await p.evaluate(()=>{Q.act('c-look3');Q.act('c-found');Q.founded();Q.act('back');hold()});await p.waitForTimeout(150)
- const all=await p.evaluate(()=>Object.keys(Q.scenes)),list=only.length?all.filter(n=>only.includes(n)):all
+ const all=await p.evaluate(()=>Object.keys(Q.scenes)),asked=only.length?all.filter(n=>only.includes(n)):all;names=all
  for(const n of only)if(!all.includes(n))throw Error('No scene '+n+'. There are '+all.join(', '))
+ // What belongs together stays on one page: the work in the box is one, and every other scene is one of its own.
+ const heaps=[asked.filter(n=>/^(door|groom)/.test(n)),asked.filter(n=>/^(feed|treat|lead)$/.test(n)),...asked.filter(n=>!/^(door|groom|feed|treat|lead)/.test(n)).map(n=>[n])].filter(h=>h.length),turns=Array.from({length:pages},()=>[])
+ for(const h of heaps)turns.reduce((a,b)=>b.length<a.length?b:a).push(...h)
+ const list=pages>1?all.filter(n=>turns[share].includes(n)):asked;if(!list.length)return
  // Where a scene goes on in the one before it, that one is opened first and not judged.
  const goesOn={treat:['feed']},need=new Set(list);for(const n of list){for(const q of goesOn[n]??(/^groom-/.test(n)?['groom']:[]))need.add(q);if(n==='groom'||n.startsWith('groom-'))need.add('door')}
  for(const n of all.filter(q=>need.has(q))){
@@ -60,9 +66,13 @@ try{
   const bad=[...new Set(faults)];if(bad.length)wrong.push(n)
   console.log((bad.length?'BAD  ':'ok   ')+n.padEnd(17),((Date.now()-t)/1000).toFixed(1).padStart(5)+' s','horses',found.map(q=>`${(q.box*100).toFixed(0)}/${(q.filled*100).toFixed(0)}`).join(' ')||'none','light',lit.join('/'));for(const q of bad.slice(0,4))console.log('     '+q.replace(/\n/g,'\n     '))
  }
+}
+try{
+ const done=await Promise.allSettled(Array.from({length:pages},(_,k)=>walk(k)));for(const d of done)if(d.status==='rejected')throw d.reason
+ shots.sort((a,b)=>names.indexOf(a[0])-names.indexOf(b[0]))
  // All of them on one sheet, to be looked at in one go.
- const {readFileSync}=await import('node:fs'),sheet=await browser.newPage({viewport:{width:W*4/2,height:Math.ceil(shots.length/4)*H/2}})
+ const {readFileSync}=await import('node:fs'),sheet=await browsers[0].newPage({viewport:{width:W*4/2,height:Math.ceil(shots.length/4)*H/2}})
  await sheet.setContent('<body style="margin:0;display:flex;flex-wrap:wrap;font:12px sans-serif;color:#fff">'+shots.map(([n,f])=>`<div style="position:relative;width:${W/2}px;height:${H/2}px"><img style="width:100%;height:100%" src="data:image/png;base64,${readFileSync(f).toString('base64')}"><b style="position:absolute;left:4px;top:4px;background:#000;padding:1px 4px">${n}</b></div>`).join(''))
  writeFileSync(out+'/all.png',await sheet.screenshot())
-}finally{await browser.close();if(server)try{process.kill(-server.pid)}catch{}}
+}finally{for(const b of browsers)await b.close();if(server)try{process.kill(-server.pid)}catch{}}
 console.log(wrong.length?`${wrong.length} broken: ${wrong.join(', ')}`:'Every scene stands',`in ${((Date.now()-began)/1000).toFixed(0)} s, ${out}/all.png`);process.exitCode=wrong.length?1:0
