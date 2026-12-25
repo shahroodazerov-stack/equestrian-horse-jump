@@ -117,7 +117,7 @@ function leafage(map:T.Texture,air:T.IUniform,season=false,fine=false,brush=fals
     #endif
     vec4 c=texture2D(map,vMapUv,-finer);
     vec2 span=fwidth(vMapUv)*vec2(textureSize(map,0));float level=max(0.,log2(max(span.x,span.y))-finer);
-    float solid=c.a*(1.+.2*level),dither=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+    float solid=c.a*(1.+(leafy.g>.5?.07:.2)*level),dither=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
     if(crisp>.5){diffuseColor.a=rim(c.a*(1.+.10*level),.42,rimOwn(vMapUv*vec2(textureSize(map,0)),level));if(diffuseColor.a<.03)discard;}
     else if((solid-.42)/max(fwidth(solid),.1)+.5<.25+.5*dither)discard;
     #ifdef SEASON
@@ -126,8 +126,8 @@ function leafage(map:T.Texture,air:T.IUniform,season=false,fine=false,brush=fals
     // Far off a petal and the leaf behind it share one texel. Keep the petal.
     float off_=clamp((level-1.2)/2.6,0.,1.);
     #endif
-    float bloom=step(.5,leafy.g)*mix(smoothstep(1.45,2.3,c.r/max(c.g,.004)),.94,off_);
-    c.rgb=mix(c.rgb,petal*pow(min(1.,mix(c.r/.80,.86,.62*off_)),.9)*1.12,bloom);
+    float bloom=step(.5,leafy.g)*mix(smoothstep(1.45,2.3,c.r/max(c.g,.004)),.80,off_);
+    c.rgb=mix(c.rgb,petal*pow(min(1.,mix(c.r/.80,.86,.40*off_)),.9)*1.12,bloom);
     #ifdef SEASON
     c.rgb*=petal;
     #endif
@@ -138,18 +138,25 @@ function leafage(map:T.Texture,air:T.IUniform,season=false,fine=false,brush=fals
    .replace('#include <normal_fragment_begin>',`#include <normal_fragment_begin>
     #ifdef SEASON
     {vec3 up_=viewMatrix[1].xyz;normal-=2.*min(0.,dot(normal,up_))*up_;}
+    float waxy=leafy.b;
+    #else
+    float waxy=leafy.g<.5?.55:.30;
+    #endif
     // The ribs of a waxy leaf stand up and break the shine of the sky into fields. They are the pale lines of its picture.
-    if(leafy.b>.02&&level<2.){
-     vec3 x_=dFdx(-vViewPosition),y_=dFdy(-vViewPosition);vec2 h_=vec2(dFdx(c.g),dFdy(c.g))*.022*leafy.b*(1.-.5*level);
+    if(waxy>.02&&level<2.){
+     vec3 x_=dFdx(-vViewPosition),y_=dFdy(-vViewPosition);vec2 h_=vec2(dFdx(c.g),dFdy(c.g))*.022*waxy*(1.-.5*level);
      vec3 a_=cross(y_,normal),b_=cross(normal,x_);float d_=dot(x_,a_);
      normal=normalize(abs(d_)*normal-clamp(sign(d_)*(h_.x*a_+h_.y*b_),-abs(d_)*.6,abs(d_)*.6));
-    }
-    #endif`)
+    }`)
    .replace('#include <roughnessmap_fragment>',season?'float roughnessFactor=mix(mix(.96,.84,thin),.52,leafy.b);':'float roughnessFactor=mix(.92,.58,thin);')
+   // A leaf is no polished plate: hair, veins and dust keep it from turning into a white mirror where light grazes it.
+   .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularF90=.16;')
    .replace('#include <aomap_fragment>',`reflectedLight.indirectDiffuse*=openness;reflectedLight.indirectSpecular*=openness*openness;
     #ifdef SEASON
     // Between other leaves a leaf mirrors mostly green, not the white of the sky. What is left on a waxy one is a glint.
     reflectedLight.indirectSpecular*=mix(.35,.14,leafy.b);reflectedLight.directSpecular*=mix(.60,.42,leafy.b);
+    #else
+    reflectedLight.indirectSpecular*=.40;reflectedLight.directSpecular*=.42;
     #endif`)
  }
  if(season){Object.assign(mat,{defines:{STANDARD:'',SEASON:'',...(brush?{BRUSH:''}:{})}});mat.customProgramCacheKey=()=>'wild-leafage'+fine+brush}
