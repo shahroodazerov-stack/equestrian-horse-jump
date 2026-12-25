@@ -454,7 +454,10 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
  const mean=[.3403,.265,.1567],n=(v:number,d=3)=>v.toFixed(d)
  // Light wanders from grain to grain, so a slope in sand is never as dark as one in chalk. Under a low sun
  // that is the difference between hoofprints and gravel.
- const soft=g.lamps||!g.sun?1:Math.min(1,.40+.68*Math.max(.22,g.sun.y/g.sun.length()))
+ const soft=g.lamps||!g.sun?1:Math.min(1,.26+.68*Math.max(.22,g.sun.y/g.sun.length()))
+ // Under the open sky light falls into every print from all sides, and the shadow in it is thin. Drawn as dark as in a hall,
+ // the rims of a hundred prints join up and the sand looks like mud that has dried and cracked.
+ const open=g.lamps||!g.sun?0:1
  mat.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,{groundColour:{value:albedo},sandLay:{value:lay},sandBase:{value:new T.Vector3(...g.base)},groundTint:{value:new T.Vector3(...g.colour.map((v,i)=>v/g.base[i]))},
    ...(near?{sandNear:{value:near.relief},sandGrain:{value:crumb??null},sandWide:{value:near.wide},sandArea:{value:near.area},sandFine:{value:near.close},sandFineArea:{value:near.closeArea}}:{ridden:{value:ridden}})})
@@ -502,6 +505,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
    }`:`
    if(worn>0.){vec4 f=texture2D(ridden,vec2(q.x,-q.y)*.25);groundSlope=vec2(1.-f.x*2.,f.y*2.-1.)*worn;groundCavity=mix(groundCavity,f.z,worn);}
    {float fresh=smoothstep(.0004,.004,abs(groundLift));groundSlope*=1.-.7*fresh;groundCavity=mix(groundCavity,.97,fresh);}`}
+   ${near&&open?'groundCavity=mix(1.,groundCavity,.52);sandShade=mix(1.,sandShade,.50);':''}
    // The photograph gives the single grains, the ring its colour.
    vec3 photo=texture2D(groundColour,q*.62).rgb,broad=texture2D(groundColour,vec2(.8*q.x+.6*q.y,.8*q.y-.6*q.x)*.137).rgb;
    float speck=dot(photo,vec3(.3,.6,.1))/${n(mean[0]*.3+mean[1]*.6+mean[2]*.1,4)},cloud_=dot(broad,vec3(.3,.6,.1))/${n(mean[0]*.3+mean[1]*.6+mean[2]*.1,4)};
@@ -509,7 +513,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
    // rings the ground is one calm colour from board to board: what has been ridden on shows by its prints,
    // hardly by its shade. Only what is really dark stays, the shadow under a fence and along the boards.
    {float much=dot(ring,vec3(.3,.6,.1))/dot(sandBase,vec3(.3,.6,.1)),less=1.-much;
-    ring=mix(ring/max(much,.02),sandBase,.75)*(1.-less*mix(.24,1.,smoothstep(.56,.84,less)));}
+    ring=mix(ring/max(much,.02),sandBase,.75)*(1.-less*mix(.24,${open?'.62':'1.'},smoothstep(${open?'.72,.95':'.56,.84'},less)));}
    diffuseColor.rgb*=groundTint*ring*mix(1.,speck,.62-.14*close)*mix(1.,cloud_,.18);
    {
     // Each pass of the harrow lies a little differently and was driven the other way.
