@@ -23,7 +23,7 @@ export const fromHere=[
   f3:['That’s the three I asked for, thank you.',won,'dared']
  }),
  ...expert('sum',{
-  h1:['It was never easy after that many, but there’s nothing down after {railAt}.',{you:true,rails:[3,30],kept:[4,30]},'sum',4],
-  h2:['A round like that is hard to finish well, and nothing fell after {railAt}.',{you:true,rails:[3,30],kept:[4,30]},'sum',4]
+  h1:['It was never easy after that many, but there’s nothing down after {railAt}.',{you:true,rails:[3,30],kept:[4,30],dryfoot:true},'sum',4],
+  h2:['A round like that is hard to finish well, and nothing fell after {railAt}.',{you:true,rails:[3,30],kept:[4,30],dryfoot:true},'sum',4]
  })
 ]

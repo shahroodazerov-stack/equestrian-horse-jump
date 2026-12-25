@@ -87,7 +87,7 @@ export function layers(h:Hit,takes:Takes):Layer[]{
  if(kind==='scuff'&&h.how){
   const sand=h.on==='sand',thud=(level:number,rate:number,cut:number,after=0):Layer=>({group:'thud',take:takes.pick('thud',after?at+.25:at,10),level,rate:rate*(.96+.08*near(at)),after,cut})
   // The ground that goes with it.
-  const torn=(level:number,after:number):Layer=>({group:sand?'drag':'brush',take:takes.pick(sand?'drag':'brush',at^4,14),level,rate:.9+.1*near(at+2),after,cut:4200})
+  const torn=(level:number,after:number,part=.1875):Layer=>({group:sand?'drag':'brush',take:takes.pick(sand?'drag':'brush',at+part,14),level,rate:.9+.1*near(at+2),after,cut:4200})
   if(h.how==='scrape')return [{group:sand?'scrapesand':'scrape',take:takes.pick('scrape',at,8),level:-5,rate:.95+.1*near(at),after:0}]
   if(h.how==='skid')return [{group:sand?'skidsand':'skid',take:takes.pick('skid',at,6),level:-5,rate:.95+.1*near(at),after:0}]
   // One long scrape, lower and duller the slower he gets, and then his whole weight comes
@@ -95,7 +95,7 @@ export function layers(h:Hit,takes:Takes):Layer[]{
   if(h.how==='plough'){
    const long=h.late??.4,one=(i:number)=>i%2?takes.pick('scrape',at+i/16,8):takes.pick('skid',at+i/16,6)
    return [...drags(long).map(({after,slow},i):Layer=>({group:i%2?(sand?'scrapesand':'scrape'):sand?'skidsand':'skid',take:one(i),level:-5-9*slow,rate:1-.24*slow,after,cut:6500-4300*slow})),
-    thud(-6,.84,900,long),{...torn(-15,long+.02),take:takes.pick(sand?'drag':'brush',at+.4375,14)}]
+    thud(-6,.84,900,long),torn(-15,long+.02,.4375)]
   }
   if(h.how==='body')return [{group:sand?'fallensand':'fallen',take:takes.pick('fallen',at,5),level:-4,rate:.96+.06*near(at),after:h.late??0}]
   // The knee gives, and the ground takes what the leg did not.
