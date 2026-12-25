@@ -30,9 +30,9 @@ export function raise(root:T.Object3D,plan:Plan,at:Light):City{
   const q=sun===l&&m[0]?m[0]:facade(k,sun,l.night?undefined:sunMap(k.back?k.solids.filter(o=>side(o.c[0][2])):k.solids,sun.sun,l.low?512:1024));m.push(q)
   const o=new T.Mesh(g,q);o.name=name;o.userData.noShadow=true;root.add(o)
  }
- const small=lamps(k,l),air=glow(l),white=k.steam.length?steam(k,l):undefined;root.add(small,air);if(white)root.add(white)
+ const small=k.lamps.length?lamps(k,l):undefined,air=k.plain&&!l.night?undefined:glow(l),white=k.steam.length?steam(k,l):undefined,more=[small,air,white].filter(o=>o!==undefined);if(more.length)root.add(...more)
  // The painted hills would stand in the middle of the bay. This town has its own far shore.
- const hills=l.sc.getObjectByName('Surveyed horizon');if(hills)hills.visible=false
- const times=[...m,...[small,air,...(white?[white]:[])].map(o=>o.material as T.ShaderMaterial)].map(q=>q.uniforms.time)
+ const hills=l.sc.getObjectByName('Surveyed horizon');if(hills&&!k.plain)hills.visible=false
+ const times=[...m,...more.map(o=>o.material as T.ShaderMaterial)].map(q=>q.uniforms.time)
  return {mirror:reflection(k,l.night),step(t){for(const q of times)q.value=t}}
 }

@@ -81,7 +81,7 @@ function ship(root:T.Object3D,low:boolean){
  for(const [u,h] of [[-24,40],[0,47],[23,43]]){const x=x0+u;b.pipe(O,[[x,10,z],[x,10+h,z]],.5,6,.16);for(const [v,w] of [[.3,13],[.5,11],[.68,8.6],[.84,6.4]]){b.pipe(O,[[x,10+h*v,z-w*.3],[x,10+h*v,z+w*.3]],.2,5);b.bar(O,[x-w*.75,10+h*v,z+.3],[x+w*.75,10+h*v,z+.3],.34,.34);b.pipe(paint('canvas',0xf4efe2),[[x-w*.7,10+h*v+.5,z+.4],[x,10+h*v+.7,z+.5],[x+w*.7,10+h*v+.5,z+.4]],.42,5)}for(const s of [-1,1])for(const e of [-1,1]){b.bar(K,[x+e*7,10.4,z+s*5],[x,10+h*.56,z],.09,.09,false);b.bar(K,[x+e*3.4,10.4,z+s*5],[x,10+h*.82,z],.09,.09,false)}}
  for(const [a,c] of [[[-24,50],[-40,12]],[[-24,50],[0,40]],[[0,57],[23,40]],[[23,53],[60,18]],[[23,40],[48,15]]])b.bar(K,[x0+a[0],a[1],z],[x0+c[0],c[1],z],.1,.1,false)
  const S=paint('stone',0xd8c39a),X=-74,Z=290;b.slab(paint('render',0xb9764e),X,24,Z,16,48,16,'b');b.slab(S,X,48,Z,18,1.4,18);b.turn(copper()[0],X,Z,[[9.6,48.6],[8.4,52],[4.6,56],[4.2,63],[5,64],[2.4,68],[.8,82],[.1,92]],8);b.turn(gold(),X,Z,[[.1,91],[.9,93],[.1,95],[.05,98]],6);void column
- far(root,b,'White ship',1.1,1.2);ridge(root,{name:'Södermalm',h:40,z:600,low,wave:2.9,seed:57,cloth:['#6c7d4a','#7a8650','#8a8a5a','#5c6f42'],wood:['#2f4330','#3a5037','#27382a'],trees:7000})
+ far(root,b,'White ship',1.1,1.2);ridge(root,{name:'Södermalm',h:40,z:600,low,wave:2.9,seed:57,cloth:['#6c7d4a','#7a8650','#8a8a5a','#5c6f42']})
 }
 function build(m:Making){
  const {k,end}=begin(m,()=>1,1201),low=m.low,land=group(m.sc);land.name='Stadium of 1912';castle(k,low);city(land,low);ship(land,low);const root=end();root.name='Towers and walls';void sash;return root

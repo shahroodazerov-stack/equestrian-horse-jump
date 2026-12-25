@@ -11,6 +11,7 @@ const tree=(kind,near)=>{
 export default id=>{
  if(/^footing\/sand-(bed|prints|ridden)\./.test(id))return {author:`${ours} (hoofprints), Amal Kumar (crumbs of soil)`,source:haven('farm_soil')+' tools/assets/ridden.py',rights:cc0,modification:'Hoofprints worked out one after the other, with the relief of a scanned soil in them'}
  if(/^footing\/sand-crumb\./.test(id))return {author:ours,source:'tools/assets/ridden.py',rights:'Original work',modification:'Crumbs, grains and felt strewn by random numbers'}
+ if(/^land\/vista-/.test(id))return {author:ours,source:'tools/assets/vistas',rights:'Original work',modification:'Land lifted, worn by water and planted by tools/assets/vistas/make.py'}
  if(/^land\/glacier/.test(id))return {author:'U.S. Geological Survey (elevation), U.S. Department of Agriculture, National Agriculture Imagery Program (aerial pictures), Mapzen/Tilezen (tiles), '+ours,
   source:'https://registry.opendata.aws/terrain-tiles https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer',rights:'Public domain; Terrain Tiles attribution',
   modification:'The head of Lake McDonald in Glacier National Park, laid out for the lens and dressed for June by tools/assets/terrain/glacier.py'}

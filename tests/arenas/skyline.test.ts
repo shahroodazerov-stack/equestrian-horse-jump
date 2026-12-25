@@ -1,6 +1,6 @@
 // The cities round the ring in New York and in Shanghai. Every building stands on land and clear of its
 // neighbours, nothing of it is in the ring or in the harbour, it costs what it may cost,
-// and it is the same city each time. The other places keep the old way of building.
+// and it is the same city each time. The smaller towns are in towns.test.ts.
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {settings} from '../../web/arena/places'
@@ -73,7 +73,7 @@ for(const [c,dry_] of [[k,dry],[river,east.dry]] as const)for(const [x,y,z,,dx,,
 // --- The same each time, and only here ----------------------------------------------
 const again=plan(false);for(const n of ['p','n','at','tint','kind','i'] as const)assert.deepEqual(again[n],k[n],n)
 assert.deepEqual(again.lamps,k.lamps);assert.deepEqual(again.movers,k.movers);assert.deepEqual(again.steam,k.steam)
-assert.deepEqual(Object.keys(settings).filter(n=>settings[n].land?.city).sort(),['newyork','shanghai'])
+assert.deepEqual(Object.keys(settings).filter(n=>settings[n].land?.city).sort(),['calgary','doha','miami','newyork','shanghai','sydney'])
 const far=(JSON.parse(readFileSync('public/places/newyork.json','utf8')) as {far:never[]}).far
 assert(far.every(b=>settings.newyork.land!.town!(b,true)===undefined),'the surveyed boxes are gone')
 console.log(`skyline ok: ${k.feet.length} buildings, ${Math.round(tris/1000)} k triangles, ${Math.round(small.i.length/3000)} k on Performance, ${k.lamps.length} lamps, ${peaks} peaks. Shanghai: ${river.feet.length}, ${Math.round(river.i.length/3000)} k and ${Math.round(smallRiver.i.length/3000)} k`)

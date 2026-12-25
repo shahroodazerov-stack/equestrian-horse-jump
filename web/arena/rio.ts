@@ -14,8 +14,9 @@ import {herd,loft,onlookers,tables} from './far-end'
 import {Face,hip,limb,membrane,plan,towers,type Tier} from './joinery'
 import {P,begin,dice,words} from './parts'
 import type {Setting} from './places'
-import {aired,ease,massif,range,ripple,wilds} from './sward'
+import {aired,ease,massif,ripple,wilds} from './sward'
 import {paint,settle,shelter} from './surfaces'
+import {vista} from './vista'
 
 const {sin,cos,PI,abs,exp,hypot,max,min,pow,round,floor}=Math
 const cast=()=>paint('render',0xf6f3ea),board=()=>paint('render',0xfffdf6)
@@ -59,48 +60,40 @@ function wavy(c:CanvasRenderingContext2D,w:number,h:number,across:number,bands:n
 }
 
 // ---------------------------------------------------------------- the mountains
-const peak:[number,number]=[-6,-700],loaf:[number,number]=[400,-706]
-const heights=(x:number,z:number)=>{
- const dx=x-peak[0],dz=z-peak[1],a=ripple(x*.013+4,z*.013),c=ripple(x*.041,z*.041+9),e=ripple(x*.11,z*.11)
- // A long wooded back that climbs from the left, steep again on the right.
- const w=ease(-46,46,dx),mix=(p:number,q:number)=>p+(q-p)*w
- const back=mix(92+30*sin(x*.012+1)+16*sin(x*.031),78*exp(-pow(max(0,dx-60)/190,2))),t=ease(-500,-705,z)*ease(-880,-760,z),far=ease(-560,-400,x)
- const lean=hypot(dx/mix(92,54),dz/70),top=158*exp(-pow(lean,mix(1.5,2.05)))
- const knee=46*exp(-pow((x+118)/46,2)-pow((z+640)/60,2))+34*exp(-pow((x-88)/36,2)-pow((z+640)/46,2))
- let h=(back*pow(t,1.25)*(.72+.56*a)+top+knee*t)*far;h+=(26*(a-.5)+15*(c-.5)+5*(e-.5))*min(1,h/70)*(1-exp(-pow(lean*2.4,2)))
- // The dome of rock and the lower one before it.
- const d=hypot((x-loaf[0])/80,(z-loaf[1])/74),D=214*exp(-pow(d,3.4))*(1+.05*(c-.5)),u=hypot((x-292)/92,(z+712)/70),U=84*exp(-pow(u,2.7))*(1+.16*(a-.5)),strip=13*ease(-545,-600,z)*ease(150,210,x)*(.6+.8*a)
- return max(h,D,U,strip)-3
-}
+// The land comes from tools/assets/vistas/rio.py, which prints how high these three tops are.
+const peak:P3=[-6,262.6,-700],loaf:P3=[400,208.6,-706],urca:P3=[292,79.4,-712]
 const hill=(x:number,z:number)=>{const d=hypot((x-292)/112,(z+196)/84);return 66*exp(-pow(d,2.3))*(.86+.3*ripple(x*.03,z*.03))-2.5}
 function mountains(root:T.Group,low:boolean){
- massif(root,wilds(2.2,3.4,{rock:0x857b6e,rock2:0x37332f,wood:0x17331a,wood2:0x41622a,steep:.5,crown:8}),{x0:-560,x1:560,z0:-880,z1:-500,nx:low?110:290,nz:low?36:92,h:heights,name:'Mountain'})
- massif(root,wilds(1.6,1.6,{rock:0xa89b87,wood:0x24431f,wood2:0x55762f,steep:.5,crown:6}),{x0:160,x1:460,z0:-330,z1:-96,nx:low?30:70,nz:low?20:50,h:hill,name:'Hill of houses'})
- // Blue behind blue: the range at the head of the bay.
- range(root,{from:[-1000,-1080],to:[1100,-1080],deep:200,foot:-6,murk:2,k:4.6,low,name:'Range',size:low?[512,64]:[1024,128],h:(u,v)=>{const s=(c:number,w:number,h:number,q:number)=>h*exp(-pow(abs(u-c)/w,q));return max(s(.16,.09,150,2),s(.33,.05,210,2.4),s(.56,.07,120,2),s(.7,.035,205,2.6),s(.765,.05,165,2.2),s(.92,.09,140,2),60)*(1-(1-v)**1.8)},
-  paint(c,w,h){c.fillStyle='#3e5a3a';c.fillRect(0,0,w,h);for(let i=0;i<900;i++){c.fillStyle=['#4a6640','#35503a','#5d6f4c','#6d6f5c'][i%4];c.beginPath();c.ellipse(spread(i)*w,spread(i+900)*h,3+9*spread(i+3),2+5*spread(i+5),0,0,7);c.fill()}}})
+ vista(root,'rio',{name:'Mountain',low,sun:[-112,58],murk:2.2,k:3.1,mist:2.6,damp:34})
+ massif(root,wilds(1.6,1.6,{rock:0x8d8373,wood:0x1c3419,wood2:0x3f5a28,steep:.5,crown:6}),{x0:160,x1:460,z0:-330,z1:-96,nx:low?30:70,nz:low?20:50,h:hill,name:'Hill of houses'})
  statue(root,low);cable(root,low)
 }
-// Thirty metres of soapstone: a robe that falls in folds, sleeves that hang
-// from level arms, the head a little bowed over the city.
+// Thirty metres of soapstone: a robe that hangs from the chest in deep folds, a mantle thrown over it
+// from one shoulder to the other hip, sleeves that open under level arms, the head bowed over the city.
 function statue(root:T.Group,low:boolean){
- const b=new Body(),S=paint('stone',0xc9c5b6),n=low?14:30,top=heights(...peak)
- const row=(y:number,w:number,d:number,o=0)=>({y,w,d,o}),robe=[row(8,3.9,3.5),row(9,4.1,3.6),row(13,3.5,3.1),row(19,3.1,2.7),row(24,2.95,2.45),row(27.6,3.15,2.3),row(30.4,3.5,2.05),row(31.9,2.9,1.75),row(32.8,1.5,1.3,.1),row(33.3,1.15,1.15,.15)]
- membrane(b,S,(u,v)=>{const t=(1-v)*(robe.length-1),i=min(robe.length-2,floor(t)),f=t-i,p=robe[i],q=robe[i+1],a=2*PI*(1-u),fold=1+(.07*sin(a*8+.6)+.035*sin(a*17))*ease(31,20,p.y+(q.y-p.y)*f),w=(p.w+(q.w-p.w)*f)*fold,d=(p.d+(q.d-p.d)*f)*fold;return [w*sin(a),p.y+(q.y-p.y)*f,(p.o+(q.o-p.o)*f)+d*cos(a)]},n*2,low?14:30)
- // Head: hair to the shoulders, beard, the chin down.
- membrane(b,S,(u,v)=>{const a=2*PI*(1-u),t=PI*v,r=max(.03,sin(t)),y=35.4+2.15*cos(t),face=cos(a)>.35?.12:0;return [1.36*r*sin(a)*(1+.16*ease(.4,.75,v)),y,.35+(1.55+face)*r*cos(a)+.5*(1-v)*0-.35*(v-.5)]},n,low?8:16);b.turn(S,0,.9,[[.05,32.7],[.75,33.7],[.9,34.6]],8)
+ const b=new Body(),S=paint('render',0xc4c0b0),n=low?18:40,top=peak[1]
+ const row=(y:number,w:number,d:number,o=0)=>({y,w,d,o}),robe=[row(8,4.0,3.5),row(8.8,4.15,3.65),row(13,3.45,3.1),row(19,3.0,2.7),row(24,2.85,2.4),row(27.6,3.1,2.3),row(30.4,3.5,2.05),row(31.9,2.9,1.75),row(32.8,1.5,1.3,.1),row(33.3,1.15,1.15,.15)]
+ // A fold is a narrow ridge between two broad hollows. They fan out from the belt and gather towards the hem.
+ const pleat=(q:number)=>1-2*pow(abs(sin(q/2)),.62),knee=(a:number,y:number)=>.34*exp(-pow((a-.42)/.34,2)-pow((y-15.5)/3.6,2))
+ membrane(b,S,(u,v)=>{const t=(1-v)*(robe.length-1),i=min(robe.length-2,floor(t)),f=t-i,p=robe[i],q=robe[i+1],a=2*PI*(1-u),y=p.y+(q.y-p.y)*f,A=((a+PI)%(2*PI))-PI,deep=ease(31.4,18,y)*ease(7.6,8.6,y),belt=ease(23,25,y)*ease(27.4,25.4,y),fold=1+deep*(.085*pleat(a*9+.8*sin(a*2+y*.11)+.05*(24-y)*sin(a))+.035*pleat(a*19+y*.2))-.05*belt+knee(A,y)*.35,w=(p.w+(q.w-p.w)*f)*fold,d=(p.d+(q.d-p.d)*f)*fold;return [w*sin(a),y+.12*sin(a*9)*ease(9.4,8,y),(p.o+(q.o-p.o)*f)+d*cos(a)]},n*3,low?16:44)
+ // The mantle: a broad cloth across the front whose lower edge falls in steps.
+ membrane(b,S,(u,v)=>{const a=-1.75+3.5*u,y=31.6-(2.2+9.4*(1-u)+.7*abs(sin(u*17)))*v-.9*sin(PI*u)*(1-v),t=min(1,max(0,(31-y)/12)),r=3.3-.35*sin(PI*t)+.28*pleat((v*5.2+u*3.1)*2*PI*.75)*sin(PI*min(1,v*1.15));return [(r+.18)*sin(a),y,(r*.74+.35)*cos(a)+.1]},low?14:44,low?8:26)
+ // Head: hair parted and falling to the shoulders, brow, nose and beard, the chin down.
+ membrane(b,S,(u,v)=>{const a=2*PI*(1-u),t=PI*v,r=max(.03,sin(t)),y=35.4+2.15*cos(t),A=((a+PI)%(2*PI))-PI,front=exp(-pow(A/.30,2)),hair=ease(.62,1.0,abs(A)),nose=.30*exp(-pow(A/.13,2)-pow((v-.52)/.09,2)),brow=.12*exp(-pow((v-.42)/.05,2))*ease(.8,.3,abs(A)),eye=-.13*exp(-pow((abs(A)-.34)/.14,2)-pow((v-.47)/.045,2)),beard=.20*front*ease(.60,.74,v);return [1.30*r*sin(a)*(1+.20*hair*ease(.35,.75,v)+.03*pleat(v*26+a*2)*hair),y-.22*front*(v-.5),.35+(1.50+nose+brow+eye+beard)*r*cos(a)-.42*(v-.5)]},n+6,low?10:26);b.turn(S,0,.9,[[.05,32.7],[.75,33.7],[.9,34.6]],8)
  for(const s of [-1,1]){
-  // The arm, and under it the wide sleeve that thins towards the hand.
-  const L=(t:number)=>s*(2+12.2*t);membrane(b,S,(u,v)=>{const a=2*PI*(s>0?1-u:u),t=v,r=1.18-.42*t,drop=2.6*(1-t)**.8+.5,y=30.9-.35*t,c=cos(a),w=sin(a);return [L(t),y+(c>0?r*c:(r+drop*(.9+.1*sin(t*31)))*c),.1+r*1.05*w*(c<0?1-.35*-c:1)]},low?10:18,low?8:22)
-  limb(b,S,[[s*13.9,30.65,.1],[s*15,30.6,.12],[s*16.4,30.5,.2],[s*17,30.45,.24]],[[.9,.9],[1.15,.6],[.9,.34],[.4,.2]],[0,0,1])
+  // The arm, and under it the wide sleeve that thins towards the hand, its folds hanging from the wrist.
+  const L=(t:number)=>s*(2+12.2*t);membrane(b,S,(u,v)=>{const a=2*PI*(s>0?1-u:u),t=v,r=1.16-.40*t,drop=2.9*(1-t)**.8+.62+.30*exp(-pow((t-.93)/.06,2)),y=30.9-.30*t,c=cos(a),w=sin(a),hang=.5*pleat(t*23+1.4*c+.8*sin(t*9))*(c<0?-c:.25);return [L(t)+.10*hang,y+(c>0?r*c:(r+drop*(.95+.10*hang))*c),.1+r*1.05*w*(c<0?1-.35*-c:1)+.17*hang*w]},low?12:26,low?12:46)
+  limb(b,S,[[s*13.9,30.65,.1],[s*14.9,30.62,.12],[s*15.9,30.55,.2],[s*16.5,30.5,.26]],[[.82,.82],[.95,.5],[1.0,.34],[.7,.28]],[0,0,1]);for(let i=0;i<4;i++)b.pipe(S,[[s*16.3,30.95-.29*i,.28],[s*(17.25-.10*abs(i-1.4)),30.98-.31*i,.36],[s*(17.75-.16*abs(i-1.4)),30.94-.32*i,.44]],.15,low?4:6,.10);b.pipe(S,[[s*15.3,31.05,.3],[s*15.9,31.5,.5],[s*16.3,31.62,.62]],.17,low?4:6,.11)
  }
- // The plinth of dark stone on its terrace, with the parapet round it.
- b.slab(paint('stone',0x6f675d),0,4,0,8.6,8,8.6,'b');b.slab(S,0,8.1,0,9.4,.5,9.4);b.turn(paint('stone',0x8a8073),0,0,[[8.6,-12],[9,1.2],[9.6,1.3],[9.6,2.3],[9.2,2.3],[9.2,1.4],[0,1.4]],low?10:22)
- const g=group(root,peak[0],top-.5,peak[1]);b.into(g);settle(g,{cast:false});g.scale.setScalar(1.55);g.rotation.y=.02;aired(g,1.9,2);g.name='Statue'
+ // Eight metres of dark granite with a chapel in it, on a terrace that was cut from the top of the rock.
+ const D=paint('stone',0x57524b),E=paint('stone',0x6b645b),f=new Face(b,0,0,4.3);b.slab(E,0,.9,0,11.4,1.8,11.4,'b');b.slab(D,0,4.2,0,8.6,5.2,8.6,'b');b.slab(E,0,7,0,9.7,.5,9.7);b.slab(D,0,7.6,0,8.9,.8,8.9);b.slab(S,0,8.12,0,8.3,.3,8.3)
+ for(const u of [-3.7,-1.9,1.9,3.7])f.box(E,u-.34,u+.34,1.8,6.7,0,.24,'kb');f.box(paint('render',0x1f1c1a),-1.05,1.05,1.8,5.2,.02,.08,'k');for(const s of [-1,1])f.box(S,s*1.2-.16,s*1.2+.16,1.8,5.4,0,.3,'k');f.box(S,-1.5,1.5,5.4,5.8,0,.36,'k')
+ const W=paint('stone',0x8a8073);b.turn(W,0,0,[[7.6,-9],[8.1,-2],[8.2,.1],[8.45,.2],[8.45,1.2],[8.15,1.2],[8.15,.4],[0,.4]],low?12:28);for(let i=0;i<9;i++)b.slab(W,0,.4+.16*i,7.6-.24*i,3.4,.18,.3,'b');for(let i=0,c=low?4:16;i<c;i++){const a=-1.1+2.2*spread(i+3);b.slab(paint('canvas',[0xb23a3a,0x2f5b86,0xe6d9b0,0x47744e][i%4]),7.5*sin(a),1.0,7.5*cos(a),.42,1.35,.3,'b')}
+ const g=group(root,peak[0],top-.5,peak[2]);b.into(g);settle(g,{cast:false});g.scale.setScalar(1.55);g.rotation.y=.02;aired(g,1.9,2);g.name='Statue'
 }
 // Two cars on a cable from the lower dome to the high one.
 function cable(root:T.Group,low:boolean){
- const b=new Body(),D=paint('steel',0x33383a),W=paint('render',0xe8e2d2),A:P3=[292,heights(292,-712)+4,-712],C:P3=[loaf[0],heights(...loaf)+4,loaf[1]],E:P3=[172,14,-600],sag=(p:P3,q:P3,t:number,d:number):P3=>{const o=along(p,q,t);return [o[0],o[1]-d*4*t*(1-t),o[2]]}
+ const b=new Body(),D=paint('steel',0x33383a),W=paint('render',0xe8e2d2),A:P3=[urca[0],urca[1]+4,urca[2]],C:P3=[loaf[0],loaf[1]+4,loaf[2]],E:P3=[172,14,-600],sag=(p:P3,q:P3,t:number,d:number):P3=>{const o=along(p,q,t);return [o[0],o[1]-d*4*t*(1-t),o[2]]}
  for(const [p,q,d] of [[E,A,7],[A,C,9]] as [P3,P3,number][])for(const s of [-1.6,1.6])b.pipe(D,Array.from({length:17},(_,i)=>{const o=sag(p,q,i/16,d);return [o[0],o[1],o[2]+s] as P3}),.32,3)
  for(const [x,y,z] of [A,C]){b.slab(W,x,y-1,z,17,7,12,'b');b.slab(D,x,y+3,z,19,.8,14);b.slab(paint('glass',0x3b474c),x,y,z+6.1,15,2.4,.2)}
  for(const [p,q,t,d] of [[E,A,.45,7],[A,C,.55,9]] as [P3,P3,number,number][]){const o=sag(p,q,t,d);b.slab(paint('steel',0xe3b43a),o[0],o[1]-5.4,o[2]+1.6,7.4,3.6,4);b.slab(paint('glass',0x2b363b),o[0],o[1]-4.9,o[2]+1.6,7.5,1.7,4.1,'tb');b.bar(D,[o[0],o[1]-3.6,o[2]+1.6],[o[0],o[1],o[2]+1.6],.4,.4)}

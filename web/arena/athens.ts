@@ -1,7 +1,7 @@
 // Athens, Markopoulo in the Mesogeia. Behind the far terraces rises a hill of
 // limestone and dry gold grass, with olives between stone walls. On its brow
 // stand a white chapel and what is left of a temple. Two columns of marble
-// flank the way in.
+// flank the way in. Left of it the town climbs its slope, street over street.
 import type {Making} from '../tribunes'
 import {group} from '../mesh'
 import {attica,town} from './behind'
@@ -9,6 +9,7 @@ import {Body,type P3} from './body'
 import {Face,courses} from './joinery'
 import {begin} from './parts'
 import type {Setting} from './places'
+import {polis,taken} from './polis'
 import {ease,mound,turfed} from './sward'
 import {paint} from './surfaces'
 
@@ -29,13 +30,13 @@ function crag(b:Body,x:number,z:number,s:number,r:()=>number,low:boolean){
 }
 // Walls of field stone laid dry along the slope hold the soil for the olives.
 function terraces(b:Body,r:()=>number,low:boolean){
- for(const [z,x0,x1] of [[-103,-58,36],[-110,-66,24],[-117,-60,14],[-104,72,132],[-112,66,138],[-121,98,142]])for(let x=x0,n=low?2.4:.85;x<x1;x+=n){const w=(z0:number)=>z0+1.6*sin(x*.07+z0),y=hillAt(x,w(z));if(y<.4)continue;const u:P3=[x,y+.25,w(z)],v:P3=[x+n*.97,hillAt(x+n,w(z))+.25,z+1.6*sin((x+n)*.07+z)];for(let j=0;j<(low?1:3);j++)b.bar(paint('stone',rock[floor(r()*3)]),[u[0]+(j%2?.3:0),u[1]-.35+j*.34,u[2]],[v[0]+(j%2?.3:0),v[1]-.35+j*.34,v[2]],.55+.1*r(),low?1.3:.35)}
+ for(const [z,x0,x1] of [[-103,-58,36],[-110,-66,24],[-117,-60,14],[-104,72,132],[-112,66,138],[-121,98,142]])for(let x=x0,n=low?3.6:.85;x<x1;x+=n){const w=(z0:number)=>z0+1.6*sin(x*.07+z0),y=hillAt(x,w(z));if(y<.4)continue;const u:P3=[x,y+.25,w(z)],v:P3=[x+n*.97,hillAt(x+n,w(z))+.25,z+1.6*sin((x+n)*.07+z)];for(let j=0;j<(low?1:3);j++)b.bar(paint('stone',rock[floor(r()*3)]),[u[0]+(j%2?.3:0),u[1]-.35+j*.34,u[2]],[v[0]+(j%2?.3:0),v[1]-.35+j*.34,v[2]],.55+.1*r(),low?1.3:.35)}
 }
 
 // ---------------------------------------------------------------- marble
 // A Doric column of drums. Broken ones stop where they stop. n flutes.
 function doric(b:Body,x:number,y:number,z:number,h:number,r0:number,low:boolean,full=1,m=marble()){
- const n=low?10:20,R=(t:number)=>r0*(1-.24*t+.03*sin(PI*t)),q=low?4:9,top=h*.93*full,flute=(k:number,r:number,s:number):P3=>[x+r*sin(k),y+s,z+r*cos(k)]
+ const n=low?8:20,R=(t:number)=>r0*(1-.24*t+.03*sin(PI*t)),q=low?2:9,top=h*.93*full,flute=(k:number,r:number,s:number):P3=>[x+r*sin(k),y+s,z+r*cos(k)]
  // Two faces to a flute meet in a hollow, so the sun draws every one of them.
  for(let j=0;j<q;j++){const s0=j/q,s1=(j+1)/q;for(let i=0;i<n;i++){const a=2*PI*i/n,c=2*PI*(i+1)/n,g=(a+c)/2;for(const [p,o,kp,ko] of [[a,g,1,.9],[g,c,.9,1]])b.quad(m,flute(p,R(s0*full)*kp,top*s0),flute(o,R(s0*full)*ko,top*s0),flute(o,R(s1*full)*ko,top*s1),flute(p,R(s1*full)*kp,top*s1))}}
  const c=R(full);if(full<1){b.turn(m,x,z,[[c*.96,y+top],[0,y+top+.12]],n);return}
@@ -74,7 +75,7 @@ function build(m:Making){
  for(let i=0,n=low?26:110;i<n;i++){const a=2*PI*i/(n*.62),on=i<n*.62,x=on?temple.x+(37+5*r())*cos(a)*1.05:-70+210*r(),z=on?temple.z+(26+4*r())*sin(a):-104-46*r();if(hillAt(x,z)>1.5)crag(b,x,z,on?1.8+2.6*r():.5+1.3*r()*r(),r,low)}
  terraces(b,r,low);ruin(b,r,low);church(b,low);propylon(b,low)
  for(let i=0,n=low?4:14;i<n;i++){const x=temple.x-24+34*r(),z=temple.z+19+6*r();k.person(x,hillAt(x,z),z,false,(r()-.5)*2)}
- attica(land,low);const root=end();root.name='Temple hill';return root
+ attica(land,low);polis(land,low);const root=end();root.name='Temple hill';return root
 }
 const olive=(x:number,z:number,h:number)=>({kind:'olive' as const,x,z,h,w:h*.52,yaw:x*1.3+z,tint:.9+.25*sin(x*3+z)**2}),spire=(x:number,z:number,h:number)=>({kind:'cypress' as const,x,z,h,w:h*.18,yaw:x+z,tint:.8+.2*sin(x*5)**2})
 // Trees on the hill grow from its slope.
@@ -82,5 +83,5 @@ const grove=[...Array.from({length:34},(_,i)=>{const row=i%4,x=-60+((i*29.7)%196
 export const athens:Setting={
  build,
  // The hall behind the warm-up stands in a pit of its own, so it stays.
- land:{keep:(x,z,h)=>!(z<-90&&z>-262&&x>-104&&x<186)&&!(z>190&&abs(x)<330&&!(h>7.5&&abs(x-25)<4)),built:town,plants:grove.map(p=>({...p,up:max(0,hillAt(p.x,p.z)-.1)}))}
+ land:{keep:(x,z,h)=>!taken(x,z,h)&&!(z<-90&&z>-262&&x>-104&&x<186)&&!(z>190&&abs(x)<330&&!(h>7.5&&abs(x-25)<4)),built:town,plants:grove.map(p=>({...p,up:max(0,hillAt(p.x,p.z)-.1)}))}
 }

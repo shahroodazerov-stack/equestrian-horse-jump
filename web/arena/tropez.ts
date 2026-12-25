@@ -14,8 +14,9 @@ import {arches,ball,dice,parapet,pool,sash,swag} from './masonry'
 import {P,begin,flank,type Work} from './parts'
 import type {Setting} from './places'
 import {cam,citadel,growth} from './tropez-hill'
-import {ease,massif,mound,ripple,strand,wilds} from './sward'
+import {ease,mound,ripple,strand} from './sward'
 import {paint,settle,shelter} from './surfaces'
+import {vista} from './vista'
 
 const {sin,cos,PI,abs,exp,hypot,max,min,round,floor}=Math
 type M=T.Material
@@ -109,7 +110,7 @@ function bastide(root:T.Object3D,low:boolean){
  const b=new Body(),f=new Face(b,0,16,178,PI-.05),W=paint('render',0xeac391),S=stone(),R=clay(),B=paint('timber',0x7fa6ae);f.box(paint('stone',0xc9b48e),-54,54,-20,0,-26,12,'b');parapet(f,S,-54,54,0,11.6,1.1,low,6);for(const [u0,u1,h,o] of [[-19,19,16,0],[-37,-19,10.5,-2],[19,37,10.5,-2]]){f.box(W,u0,u1,0,h,-17,o,'b');f.box(S,u0-.3,u1+.3,h-.5,h+.1,-17.3,o+.5);hip(f,{u0:u0-.9,u1:u1+.9,o0:-17.9,o1:o+.9,v:h+.1,rise:(u1-u0)*.13+1.4,tiles:R,trim:S,step:low?1.4:.55});const n=round((u1-u0)/5);for(let i=0;i<n;i++)for(let e=0;e<(h>12?3:2);e++){const u=u0+(i+.5)*(u1-u0)/n,v=[1.2,6.2,11.4][e],t=[3,3,2][e];if(!e&&!o&&i===(n>>1))continue;sash(f,u,v,1.4,t,o,S,glass(),low,2,4,.18);leaves(f,u,v,1.7,t,B,o+.09,!low)}}arches(new Face(b,...f.at(2.6,0,.2),f.yaw),S,{u0:-2.2,u1:2.2,n:1,v0:0,v1:5,w:2.4,spring:3,deep:.4,glass:paint('timber',0x5f8a94),low})
  // An iron bell on the roof ridge and a dovecote at the end of the wall.
  const p=f.at(0,16,-8.5);for(const s of [-1,1])b.pipe(iron(),[[p[0]+s*1.1,p[1]+5,p[2]],[p[0]+s*1.1,p[1]+9,p[2]],[p[0],p[1]+11,p[2]]],.12,5);b.turn(paint('zinc',0x8a7a4e),p[0],p[2],[[.8,p[1]+6.8],[.5,p[1]+8.2],[.1,p[1]+8.8]],10);const q=f.at(-47,0,-4);b.turn(W,q[0],q[2],[[4.2,14],[4.2,29],[4.6,29.3],[4.6,29.9]],low?10:20);b.turn(R[0],q[0],q[2],[[5,29.8],[.2,34]],low?10:20)
- far(root,b,'Bastide',1,1.05);const vines=(low?0:1);void vines;hills(root,{name:'Hills of vines',h:88,z:430,k:4,murk:1.5,low,wave:2.2,seed:37,cloth:['#6d7f3c','#7f8f48','#5f7236','#a39a5c','#8c9a4a'],wood:['#2c4627','#385230','#253d20','#476034'],trees:7800})
+ far(root,b,'Bastide',1,1.05);const vines=(low?0:1);void vines;hills(root,{name:'Hills of vines',dry:true,h:88,z:430,k:4,murk:1.5,low,wave:2.2,seed:37,cloth:['#6d7f3c','#7f8f48','#5f7236','#a39a5c','#8c9a4a']})
 }
 const spread=(i:number)=>{const s=sin(i*127.1+15)*43758.5453;return s-floor(s)}
 function build(m:Making){
@@ -123,7 +124,7 @@ function build(m:Making){
  mound(land,strand({sand:0xf1e0b8,sand2:0xe6d0a0,grass:0x8c9452,grass2:0xb5a86c,cover:.04,rib:15}),{x0:46,x1:90,z0:-76,z1:118,nx:low?24:48,nz:low?50:110,h:sands,name:'Sand'})
  citadel(land,k,low)
  // The Maures: old worn mountains, dark with cork oak and chestnut.
- massif(land,wilds(1.7,3,{rock:0x9a8468,wood:0x24401f,wood2:0x4d6a35,steep:.36,crown:5}),{x0:-900,x1:1500,z0:-1080,z1:-640,nx:low?100:250,nz:low?20:48,h:(x,z)=>{const n=ripple(x*.0042+2,z*.0042),q=ripple(x*.014,z*.014),t=(-660-z)/400;return (70+92*n+34*(q-.5)+50*exp(-(((x-40)/260)**2)))*max(0,1-abs(2*t-1)**2.2)-6},name:'The Maures'});bastide(land,low)
+ vista(land,'maquis',{name:'The Maures',low,murk:1.7,k:2.6,mist:1.6,damp:40,turn:12,rise:1.15,away:1.12,tint:[.82,.92,.86]});bastide(land,low)
  const root=end();root.name='Beach club';return root
 }
 const pine=(x:number,z:number,h:number,i:number,w=.74)=>({kind:'pine' as const,x,z,h,w:h*w,yaw:i*2.1,tint:.86+.24*spread(i)})

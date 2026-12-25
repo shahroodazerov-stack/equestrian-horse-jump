@@ -10,6 +10,7 @@ import {aired,ease,massif,range,ripple,sandstone,skins,wilds} from './sward'
 import {washed} from './lived'
 import {arches,statue} from './masonry'
 import {paint,settle} from './surfaces'
+import {vista} from './vista'
 
 const {sin,cos,PI,abs,floor,max,sqrt}=Math
 const dice=(n:number)=>()=>(n=n*16807%2147483647)/2147483647
@@ -17,15 +18,15 @@ const dice=(n:number)=>()=>(n=n*16807%2147483647)/2147483647
 const seen=(o:T.Object3D)=>o.traverse(q=>{q.frustumCulled=true})
 // One mesh, seen through k times the air of its distance.
 export function stand(root:T.Object3D,b:Body,name:string,murk=1,k=1){const g=group(root);b.into(g);settle(g,{cast:false});aired(g,murk,k);seen(g);g.name=name}
-// Hills across the whole back, h metres at the most. cloth are the colours of the ground, wood those of its trees.
-type Ridge={name:string,h:number,z?:number,deep?:number,k?:number,murk?:number,low:boolean,wave?:number,seed?:number,cloth:string[],wood:string[],trees:number,top?:string}
+// Hills across the whole back, h metres at the most: farmland and woods, in the south pines and
+// pale ledges. cloth is the colour of the ground there, wave says which part of them one sees.
+type Ridge={name:string,h:number,z?:number,k?:number,murk?:number,low:boolean,wave?:number,seed?:number,cloth:string[],dry?:boolean}
+const mean=(l:string[])=>l.reduce((a,c)=>a.add(new T.Color(c)),new T.Color(0)).multiplyScalar(1/l.length).toArray()
 export function ridge(root:T.Object3D,o:Ridge){
- const q=o.wave??0,z=o.z??560,w=(u:number)=>.5+.27*sin(u*7.3+q)+.14*sin(u*17+2.3*q)+.06*sin(u*39+q)
- seen(range(root,{from:[1050,z],to:[-1050,z+50],deep:o.deep??240,h:(u,v)=>o.h*(.45+.55*w(u))*ease(0,.09,u)*ease(1,.91,u)*(1-(1-v)**1.7)*(1-.1*sin(u*80+v*2)*(1-v)*v*1.6),foot:-8,murk:o.murk??2,k:o.k??5,low:o.low,name:o.name,size:o.low?[1024,128]:[2048,256],paint(c,W,H){
-  const r=dice(o.seed??61);c.fillStyle=o.cloth[0];c.fillRect(0,0,W,H)
-  for(let i=0;i<260;i++){const x=r()*W,y=H*r(),a=W*(.01+.026*r()),e=H*(.05+.12*r());c.globalAlpha=.7;c.fillStyle=o.cloth[floor(r()*o.cloth.length)];c.beginPath();c.moveTo(x,y);c.lineTo(x+a,y+e*.12);c.lineTo(x+a*.94,y+e);c.lineTo(x-a*.05,y+e*.9);c.fill()}
-  c.globalAlpha=1;if(o.top){const g=c.createLinearGradient(0,0,0,H*.6);g.addColorStop(0,o.top);g.addColorStop(1,o.top+'00');c.fillStyle=g;c.fillRect(0,0,W,H*.6)}
-  for(let i=0;i<o.trees;i++){const x=r()*W,y=H*r();if(sin(x*.011+q)+sin(x*.029+y*.05)+1.9*r()<.6)continue;c.fillStyle=o.wood[floor(r()*o.wood.length)];c.beginPath();c.ellipse(x,y,2+4*r(),2+3*r(),0,0,7);c.fill()}}}))
+ const z=o.z??560,south=!!o.dry,up=o.h/(z+150),flat=!south&&up<.065,c=mean(o.cloth),b=south?[.17,.18,.07]:[.13,.17,.055],tint=[0,1,2].map(i=>max(.8,Math.min(1.45,.45+.55*c[i]/b[i]))) as [number,number,number]
+ // Low land is the front row of the farmland alone.
+ const away=flat?z/330:max(1,z/560),rise=flat?max(.7,up/.034):max(.55,up/(south?.17:.150))
+ vista(root,south?'maquis':'weald',{name:o.name,low:o.low,murk:o.murk??2,k:(o.k??5)*.8/away,mist:.7,damp:30,turn:180+14*sin((o.wave??0)*2.1),mirror:(o.seed??0)%4<2,rise,away,tint,only:flat?[1]:undefined,behind:true})
 }
 // A window in a stone surround with its bars.
 function light(f:Face,u:number,v:number,w:number,h:number,o:number,trim:T.Material,glass:T.Material,low:boolean){
@@ -53,7 +54,7 @@ export function sussex(root:T.Object3D,low:boolean){
  const S=paint('stone',0xa09a8a),x=-88,z=214;b.slab(S,x,9,z,7.4,22,7.4,'b');b.slab(S,x+14,5,z,21,12,9,'b');const n=new Face(b,x+3.6,11,z,0);courses(b,tiles,n.at(0,0,5),n.at(21.5,0,5),n.at(21.5,7,0),n.at(0,7,0),low?2:.9);courses(b,tiles,n.at(21.5,0,-5),n.at(0,0,-5),n.at(0,7,0),n.at(21.5,7,0),low?2:.9)
  b.turn(paint('timber',0x8c7a62),x,z,[[4.1,20],[2.7,24],[.12,43]],8,[1,0,0]);b.bar(paint('zinc',0xb99a52),[x,43,z],[x,45.6,z],.12,.12)
  stand(root,b,'Manor house',1.2,1.5)
- ridge(root,{name:'The Weald',h:74,k:6,low,wave:1.1,cloth:['#5d7038','#6d7f42','#8c8a4e','#54692f','#a09658'],wood:['#33452a','#3d5130','#2b3b24','#4a5c33'],trees:5200})
+ ridge(root,{name:'The Weald',h:74,k:6,low,wave:1.1,cloth:['#5d7038','#6d7f42','#8c8a4e','#54692f','#a09658']})
 }
 
 // ---------------------------------------------------------------- boxes of a far town
@@ -62,8 +63,8 @@ const spread=(n:number)=>abs(sin(n*12.9898)*43758.5453)%1
 const plain=(deg:number,d:number,w:number,h:number,c:string)=>box(d*sin(deg*PI/180),-d*cos(deg*PI/180),w,w*.85,h,c)
 
 // ---------------------------------------------------------------- Alberta
-// Three grain elevators of red planks beside the line, a slim tower with a
-// round deck over the glass of the city, and the open prairie.
+// Three grain elevators of red planks beside the line, and the open prairie. The
+// city behind it is web/skyline/calgary.ts.
 export function prairie(root:T.Object3D,low:boolean){
  const b=new Body(),R=paint('timber',0x8f3527),W=paint('timber',0xece5d4),K=paint('sheet',0x6e7274),x0=62,z=160
  for(let i=0;i<3;i++){
@@ -75,17 +76,15 @@ export function prairie(root:T.Object3D,low:boolean){
   f.box(m,-w-7,-w,0,6.4,-4.4,3.4,'b');b.quad(K,f.at(-w-7.4,6.3,4),f.at(-w,6.3,4),f.at(-w,9.4,-.5),f.at(-w-7.4,9.4,-.5),[1,0,0]);b.quad(K,f.at(-w,6.3,-5),f.at(-w-7.4,6.3,-5),f.at(-w-7.4,9.4,-.5),f.at(-w,9.4,-.5),[1,0,0]);b.tri(m,f.at(-w-7,6.3,3.4),f.at(-w-7,9.3,-.5),f.at(-w-7,6.3,-4.4));f.box(paint('timber',0x4a3a2c),-w-5.4,-w-1.6,0,4.8,3.4,3.5,'k');b.pipe(K,[f.at(1,H*.86,w),f.at(1.6,H*.7,w+2.4),f.at(1.8,H*.45,w+3)],.3,6);f.box(i===1?R:W,-w-.03,w+.03,H*.8,H*.8+1.5,w,w+.05,'k')
  }
  stand(root,b,'Grain elevators')
- const t=new Body(),C=paint('concrete',0xd6cfc2),r2=paint('sheet',0xb23a2c),X=-215,Z=690,n=low?14:28;t.turn(C,X,Z,[[13,-4],[8,14],[5.4,60],[4.6,140],[5.2,158],[13,170],[13.4,172]],n);t.turn(paint('glass',0x4c6470),X,Z,[[13.4,172],[14.6,181]],n);t.turn(r2,X,Z,[[15.4,181],[15.4,184.5],[12,187]],n);t.turn(C,X,Z,[[12,187],[8,190],[7,196],[2,198],[1.2,214],[0,232]],n);stand(root,t,'Prairie tower',1.2,1.6)
- ridge(root,{name:'Prairie',h:34,z:470,k:5,murk:1.8,low,wave:2.4,seed:17,cloth:['#a89a58','#c2ab62','#8d8f4e','#b7a058','#7f8748'],wood:['#4d5c38','#5b683d','#b48f3a'],trees:900})
+ ridge(root,{name:'Prairie',h:34,z:470,k:5,murk:1.8,low,wave:2.4,seed:17,cloth:['#a89a58','#c2ab62','#8d8f4e','#b7a058','#7f8748']})
 }
-export const uptown:Building[]=Array.from({length:30},(_,i)=>{const a=183+34*(i/29)+1.2*spread(i),k=1-abs(i-15)/17;return plain(a,640+170*spread(i+7),24+16*spread(i+3),40+(60+90*spread(i+19))*k,['#6f8f9e','#9fb0b4','#c9b795','#54707f','#86a0a8','#b08a68'][i%6])})
 
 // ---------------------------------------------------------------- Attica
 // A white town climbs the first slope. Behind it the marble mountain.
 const slope=(u:number,v:number)=>47*ease(0,.16,u)*ease(1,.84,u)*(.8+.2*sin(u*11+.6))*(1-(1-v)**1.5)
 export function attica(root:T.Object3D,low:boolean){
  seen(range(root,{from:[420,196],to:[-420,206],deep:170,h:slope,foot:-3,murk:1.2,k:1.6,low,name:'Town slope',size:low?[1024,128]:[2048,256],paint(c,W,H){const r=dice(23);c.fillStyle='#a8925e';c.fillRect(0,0,W,H);for(let i=0;i<300;i++){c.fillStyle=['#b9a26c','#97854f','#c7b484','#8c8450'][floor(4*r())];c.fillRect(r()*W,r()*H,20+70*r(),3+9*r())}for(let i=0;i<2300;i++){c.fillStyle=['#5c6b45','#6f7d56','#475636'][floor(3*r())];c.beginPath();c.ellipse(r()*W,r()*H,1.5+3*r(),2+3.4*r(),0,0,7);c.fill()}}}))
- ridge(root,{name:'Marble mountain',h:150,z:640,deep:330,k:5,murk:1.7,low,wave:4.1,seed:31,top:'#a39a8c',cloth:['#7d7557','#8f8566','#6e6a4c','#9a8e70'],wood:['#59613f','#666c48','#4c5638'],trees:2600})
+ ridge(root,{name:'Marble mountain',dry:true,h:150,z:640,k:5,murk:1.7,low,wave:4.1,seed:31,cloth:['#7d7557','#8f8566','#6e6a4c','#9a8e70']})
 }
 export const town:Building[]=Array.from({length:120},(_,i)=>{
  const v=.04+.8*spread(i+4)**.9,x=-190+390*spread(i+77),u=(420-x)/840,z=196+10*u+170*v,w=8+7*spread(i+2),d=8+5*spread(i+8),h=5.5+3.2*floor(2.6*spread(i+15)),a=(spread(i+6)-.5)*.7,c=cos(a),s=sin(a)
@@ -99,10 +98,10 @@ export function liffey(root:T.Object3D,low:boolean){
  f.box(S,-46,46,-3,17,-24,0,'b');f.box(S,-46.6,46.6,16.6,17.6,-24.6,.7);f.balustrade(S,-46,46,17.6,.2,1.3,low,.7,5);for(let i=-9;i<=9;i++)if(abs(i)>2){light(f,i*4.7,3,1.7,4,0,S,G,low);light(f,i*4.7,10.4,1.7,3.2,0,S,G,low);f.box(S,i*4.7-2.35-.35,i*4.7-2.35+.35,1,16.6,0,.3,'kb')}
  f.box(S,-11,11,-3,17.6,0,1,'bk');for(let i=0;i<6;i++){const p=f.at(-9.5+i*3.8,0,4);b.turn(S,p[0],p[2],[[1.05,1],[.9,1.4],[.86,6],[.72,14.4],[1.05,15.2]],low?8:14)}f.box(S,-11.4,11.4,-1,1,0,5.6,'kb');f.box(S,-11.4,11.4,15.2,17.8,0,5.4,'k');const P=(u:number,h:number,o:number)=>f.at(u,17.8+h,o);b.tri(S,P(-12,0,5),P(12,0,5),P(0,4.6,5));for(const s of [-1,1])b.bar(S,P(s*12.2,.1,5.3),P(0,4.9,5.3),.9,.7);courses(b,C,P(-12.2,0,-4),P(-12.2,0,5.4),P(0,4.8,5.4),P(0,4.8,-4),2);courses(b,C,P(12.2,0,5.4),P(12.2,0,-4),P(0,4.8,-4),P(0,4.8,5.4),2)
  b.turn(S,cx,cz,[[9.4,17],[9.4,21],[8,21.3],[8,30.6],[9.2,31],[9.2,31.9],[7.9,32.2],[7.9,33.4]],n);for(let i=0;i<16;i++){const a=2*PI*(i+.5)/16,x=cx+8.9*sin(a),y=cz+8.9*cos(a);b.turn(S,x,y,[[.55,21.2],[.46,30.6]],low?5:8);const g=new Face(b,cx+8*sin(a+PI/16),0,cz+8*cos(a+PI/16),a+PI/16);g.box(G,-.7,.7,23,28.6,0,.06,'k')}
- b.turn(C,cx,cz,Array.from({length:11},(_,i)=>{const t=i/10*1.42;return [8*cos(t),33.4+9.4*sin(t)]}),n);for(let i=0;i<16;i++){const a=2*PI*i/16;b.pipe(C,Array.from({length:7},(_,j)=>{const t=j/6*1.36;return [cx+8.1*cos(t)*sin(a),33.4+9.5*sin(t),cz+8.1*cos(t)*cos(a)] as P3}),.16,4)}b.turn(S,cx,cz,[[1.7,42.4],[1.7,46.4],[2.1,46.6],[1.7,47]],low?8:12);b.turn(C,cx,cz,[[1.7,47],[1.2,48.6],[.2,49.8],[.12,53],[0,53.1]],low?8:12)
+ b.turn(C,cx,cz,Array.from({length:11},(_,i)=>{const t=i/10*1.42;return [8*cos(t),33.4+9.4*sin(t)]}),n);for(let i=0;i<16;i++){const a=2*PI*i/16;b.pipe(C,Array.from({length:low?5:7},(_,j)=>{const t=j/(low?4:6)*1.36;return [cx+8.1*cos(t)*sin(a),33.4+9.5*sin(t),cz+8.1*cos(t)*cos(a)] as P3}),.16,low?3:4)}b.turn(S,cx,cz,[[1.7,42.4],[1.7,46.4],[2.1,46.6],[1.7,47]],low?8:12);b.turn(C,cx,cz,[[1.7,47],[1.2,48.6],[.2,49.8],[.12,53],[0,53.1]],low?8:12)
  for(const [x,Z,h] of [[-96,268,58],[112,300,64]]){const Q=paint('stone',0x8f8878);b.slab(Q,x,h*.24,Z,8,h*.48+4,8,'b');for(const i of [-1,1])for(const j of [-1,1])b.turn(Q,x+i*3.7,Z+j*3.7,[[.9,h*.46],[.8,h*.54],[0,h*.63]],4);b.turn(Q,x,Z,[[4.3,h*.48],[.1,h]],8);for(let a=0;a<4;a++){const g=new Face(b,x,0,Z,a*PI/2);g.box(paint('render',0x34332f),-1.1,1.1,h*.33,h*.44,4,4.05,'k')}b.slab(Q,x,6,Z+18,11,18,30,'b')}
  stand(root,b,'Copper dome',1.3,1.5)
- ridge(root,{name:'Head of the bay',h:88,z:620,k:6,murk:2,low,wave:3.2,seed:47,top:'#6f5a62',cloth:['#5f7a3c','#6f8c46','#54703a','#84934f','#6a5f4c'],wood:['#34482c','#3f5533','#2e4029'],trees:2400})
+ ridge(root,{name:'Head of the bay',h:88,z:620,k:6,murk:2,low,wave:3.2,seed:47,cloth:['#5f7a3c','#6f8c46','#54703a','#84934f','#6a5f4c']})
 }
 
 // ---------------------------------------------------------------- Rio
@@ -147,18 +146,7 @@ export function parish(root:T.Object3D,low:boolean){
  // Drum and dome over the crossing: stars of blue and yellow tile.
  {const c=f.at(0,0,-29);b.turn(S,c[0],c[2],[[8,20],[8,30],[8.8,30.4],[8.8,31.2]],8);for(let i=0;i<8;i++)hole(new Face(b,c[0]+7.4*sin(PI/8+i*PI/4),0,c[2]+7.4*cos(PI/8+i*PI/4),PI/8+i*PI/4),0,23,1.8,5.4);const N=low?6:11;for(let j=0;j<N;j++){const t0=j/N*1.42,t1=(j+1)/N*1.42;for(let i=0;i<16;i++){const zig=(i%2?j:j+1)%4;b.turn(tiles[zig<2?0:zig===2?1:2],c[0],c[2],[[8.2*cos(t0),31.2+9.6*sin(t0)],[8.2*cos(t1),31.2+9.6*sin(t1)]],2,[0,1,0],undefined,i*PI/8,(i+1)*PI/8)}}for(let i=0;i<8;i++){const a=i*PI/4;b.pipe(L,Array.from({length:7},(_,j)=>{const t=j/6*1.4;return [c[0]+8.35*cos(t)*sin(a),31.2+9.75*sin(t),c[2]+8.35*cos(t)*cos(a)] as P3}),.26,4)}b.turn(L,c[0],c[2],[[1.6,40.4],[1.5,44],[2,44.3],[1.4,45.6],[.15,46.6],[.1,49.6]],8)}
  stand(root,b,'Parish church',2,1.4)
- ridge(root,{name:'Ridge of the south',h:128,z:640,k:7,murk:2.4,low,wave:5.3,seed:83,cloth:['#4c5f3c','#5b6c44','#435536','#6f7450','#7d7a58'],wood:['#2c3f2a','#354a30','#273824'],trees:4200})
-}
-
-// ---------------------------------------------------------------- Miami Beach
-// A great hotel swept in a curve round its garden, fourteen floors, with the
-// towers of the lower beach behind it.
-export function crescent(root:T.Object3D,low:boolean){
- const [cx,cz]=[-14,330],R=132,D=15,n=low?14:34,a0=PI-.62,a1=PI+.5,at=(r:number,a:number):[number,number]=>[cx+r*sin(a),cz+r*cos(a)],arc=(r0:number,r1:number)=>[...Array.from({length:n+1},(_,i)=>at(r0,a0+(a1-a0)*i/n)),...Array.from({length:n+1},(_,i)=>at(r1,a1-(a1-a0)*i/n))].flat(),list:Tier[]=[],W=0xfaf3e4
- list.push({p:arc(R,R-D),b:-2,h:7,glass:0x4f8f98,wall:0xf6c6b8,way:0,storey:9,bay:3},{p:arc(R,R-D),b:7,h:47,glass:0x5a9aa4,wall:W,way:1,storey:3.35,bay:3.6},{p:arc(R+1.2,R-D-1),b:47,h:48.4,glass:0,wall:0xffffff,way:4})
- for(const [q,h,w] of [[.5,62,7],[.12,54,5]]){const p=at(R-D/2,a0+(a1-a0)*q);list.push({p:plan(p[0],p[1],w,w+3,4,0),b:0,h,glass:0x7fc4c2,wall:0xf9c4b4,way:3,storey:3.35,bay:2.4},{p:plan(p[0],p[1],w*.6,w*.7,4,0),b:h,h:h+6,glass:0,wall:W,way:4},{p:plan(p[0],p[1],.5,.5,6),b:h+6,h:h+17,glass:0,wall:W,way:4})}
- for(const [x,z,w,h,c] of [[-168,430,15,92,0xf6e4d0],[-120,520,17,118,0xf4f1e6],[86,430,15,84,0xf2d3c4],[128,540,16,108,0xf7f0e0],[-226,460,17,76,0xdcebe4],[40,560,14,128,0xe9efec]])list.push({p:plan(x,z,w,w*.7,16),b:-2,h,glass:0x5f9aa6,wall:c,way:1,round:true,storey:3.4},{p:plan(x,z,w*.5,w*.35,12),b:h,h:h+6,glass:0,wall:c,way:4,round:true})
- seen(towers(root,list,{murk:1.4,k:1.8,name:'Crescent hotel'}))
+ ridge(root,{name:'Ridge of the south',dry:true,h:128,z:640,k:7,murk:2.4,low,wave:5.3,seed:83,cloth:['#4c5f3c','#5b6c44','#435536','#6f7450','#7d7a58']})
 }
 
 // ---------------------------------------------------------------- Shanghai

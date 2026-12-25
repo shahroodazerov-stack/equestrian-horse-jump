@@ -82,11 +82,11 @@ function racecourse(root:T.Object3D,low:boolean){
  bell(b,slates()[1],6,z+6,[[3,27],[2.8,29],[1.6,31],[1.5,34],[2.1,34.3],[1.2,36],[.1,40]],lead(),.2);b.turn(gold(),6,z+6,[[.1,39.8],[.5,40.6],[.05,41.4],[.04,44]],6)
  // The finish of the race: rail, post with its red disc.
  const W=paint('steel',0xf6f3ea);for(let i=0;i<=(low?20:50);i++){const x=-110+i*220/(low?20:50);b.bar(W,[x,0,136],[x,1.2,136],.1,.1)}b.bar(W,[-110,1.25,136],[110,1.25,136],.16,.12);b.pipe(W,[[-22,0,137],[-22,10,137]],.22,6);const q=new Face(b,-22,0,136.7,PI);disc(b,q,paint('steel',0xc2262d),0,10.6,1.6,.1,16);disc(b,q,W,0,10.6,.8,.16,12)
- far(root,b,'Racecourse lodge',1.2,1.3);ridge(root,{name:'Forest',h:58,low,wave:2.2,seed:83,z:430,cloth:['#4f6632','#5c7539','#47602f'],wood:['#2f4427','#3a5230','#28391f','#45602f','#4f6a35'],trees:9000})
+ far(root,b,'Racecourse lodge',1.2,1.3);ridge(root,{name:'Forest',h:58,low,wave:2.2,seed:83,z:430,cloth:['#4f6632','#5c7539','#47602f']})
 }
 function build(m:Making){
  const {k,end}=begin(m,()=>1,1013),{b,r}=k,low=m.low,land=group(m.sc);land.name='Domain of the prince';stables(k,low);castle(land,low);racecourse(land,low)
- const lake=pool(land,{x0:-92,x1:92,z0:-143,z1:-79,y:.3,colour:0x1c302e,name:'Castle lake'});void lake;kerb(b,pale(),-92.4,92.4,-143.4,-78.6,.6,1);const w=group(land);w.rotation.y=PI;ridge(w,{name:'Forest of the hunt',h:64,low,wave:.4,seed:19,z:470,cloth:['#4f6632','#5c7539','#47602f'],wood:['#2f4427','#3a5230','#28391f','#45602f'],trees:9000})
+ const lake=pool(land,{x0:-92,x1:92,z0:-143,z1:-79,y:.3,colour:0x1c302e,name:'Castle lake'});void lake;kerb(b,pale(),-92.4,92.4,-143.4,-78.6,.6,1);const w=group(land);w.rotation.y=PI;ridge(w,{name:'Forest of the hunt',h:64,low,wave:.4,seed:19,z:470,cloth:['#4f6632','#5c7539','#47602f']})
  const hedges:number[][]=[];for(let i=0;i<4;i++)hedges.push([-14+i*14.4,-76,-3+i*14.4,-76,0,.9,.9],[-76+i*11,-76.4,-68+i*11,-76.4,0,.9,.9]);hedgerow(land,hedges,low);for(let i=0;i<9;i++){const x=-15.4+i*7.2;b.slab(pale(),x,.6,-74.6,1,1.2,1,'b');urn(b,pale(),x,1.2,-74.6,.95,low);ball(b,paint('render',0x3a5a2e),x,2.7,-74.6,.62,low?6:9)}
  for(let i=0,n=low?22:92;i<n;i++)if(i%3)k.person(-42+85*r(),.03,-62.2-1.2*r(),false,(r()-.5)*.5);else k.person(-40+84*r(),.05,-66-7*r(),false,(r()-.5)*5)
  const root=end();root.name='Great stables';return root

@@ -45,7 +45,7 @@ export class Face{
  window(k:Work,u:number,v:number,w:number,h:number,o:{frame?:T.Material,bars?:[number,number],out?:number,wide?:number,sill?:boolean,head?:number,clear?:boolean}={}){
   const m=o.frame??paint('timber',0xf1efe7),z=o.out??.03,t=o.wide??.09,[nx,ny]=o.bars??[2,2]
   const g=new T.Group();g.position.set(...this.at(u,v+h/2,z-.02));g.rotation.y=this.yaw;(o.clear?k.glass:k.rooms).add(g);pane(g,0x5d747c,0,0,0,w,h,.02)
-  this.box(m,u-w/2-t,u-w/2,v-t,v+h+t,0,z+.05,'k');this.box(m,u+w/2,u+w/2+t,v-t,v+h+t,0,z+.05,'k');this.box(m,u-w/2,u+w/2,v+h,v+h+t+(o.head??0),0,z+.05,'klr');this.box(m,u-w/2,u+w/2,v-t,v,0,z+.05,'klr')
+  const side=habit.low?'ktb':'k';this.box(m,u-w/2-t,u-w/2,v-t,v+h+t,0,z+.05,side);this.box(m,u+w/2,u+w/2+t,v-t,v+h+t,0,z+.05,side);this.box(m,u-w/2,u+w/2,v+h,v+h+t+(o.head??0),0,z+.05,'klr');this.box(m,u-w/2,u+w/2,v-t,v,0,z+.05,'klr')
   for(let i=1;i<nx;i++)this.box(m,u-w/2+i*w/nx-.018,u-w/2+i*w/nx+.018,v,v+h,z,z+.035,'ktb');for(let i=1;i<ny;i++)this.box(m,u-w/2,u+w/2,v+i*h/ny-.018,v+i*h/ny+.018,z,z+.035,'klr')
   if(o.sill!==false)this.box(m,u-w/2-t-.06,u+w/2+t+.06,v-t-.07,v-t,0,z+.14,'k')
   if(!o.clear)lived(this,u,v,w,h,z,true)

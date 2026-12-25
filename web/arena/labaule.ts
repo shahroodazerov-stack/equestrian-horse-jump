@@ -121,7 +121,7 @@ function bay_(root:T.Object3D,low:boolean){
 // Behind the gate: villas on the old dune, a slate spire, the wood of pines that holds the sand.
 function dunes(root:T.Object3D,low:boolean){
  const b=new Body();for(let i=0;i<6;i++)villa(b,-62+i*31,7+1.5*sin(i*2),168+9*abs(sin(i*2.2)),PI+.22*sin(i*1.7),1.65,i+1,low);const S=stone(),x=-14,z=236;b.slab(S,x,16,z,11,46,11,'b');for(const v of [24,38])b.slab(paint('stone',0xc4b697),x,v,z,12,1,12);for(let i=0;i<4;i++){const f=new Face(b,x,0,z,i*PI/2);for(const u of [-2,2])f.box(paint('render',0x3a3f45),u-1,u+1,27,36,5.4,5.6,'k');b.turn(S,x+(i%2?5:-5),z+(i>1?5:-5),[[1.1,38],[1,43],[0,48]],5)}b.turn(paint('stone',0x56616d),x,z,[[6,39],[.15,68]],8);b.slab(S,x,8,z+22,15,20,34,'b');far(root,b,'Villas on the dune',1.2,1.2)
- const g=new Body();void g;hills(root,{name:'Wood of pines',h:44,z:430,k:4,murk:1.7,low,wave:5.1,seed:71,cloth:['#5b7046','#6b7d4c','#4f653d','#7f8553'],wood:['#2f4a2c','#3b5634','#294226','#4a6238'],trees:8000})
+ const g=new Body();void g;hills(root,{name:'Wood of pines',h:44,z:430,k:4,murk:1.7,low,wave:5.1,seed:71,cloth:['#5b7046','#6b7d4c','#4f653d','#7f8553']})
 }
 function build(m:Making){
  const {k,end}=begin(m,()=>1,1311),{b}=k,low=m.low,land=group(m.sc);land.name='The bay';hotel(k,-16,-90,.3,low);beach(k,low);bay_(land,low);dunes(land,low)

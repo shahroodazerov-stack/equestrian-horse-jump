@@ -113,7 +113,7 @@ function river(root:T.Object3D,low:boolean){
   for(let i=1;i<=(low?4:7);i++)for(const s of [-1,1]){const q=s*i*(low?14:8.2);b.bar(C,f.at(u,Y+18,o*.93),f.at(u+q,Y+2.6,o*.93),.2,.24,false)}}
  for(const u of [-62,62]){f.box(C,u-1.4,u+1.4,Y+14.5,Y+17,-half,half);for(let i=0;i<5;i++)f.box(R,u-1.5,u+1.5,Y+14.9,Y+16.6,-7+i*3.5-.7,-7+i*3.5+.7)}
  const lamp=paint('glass',0xfff2cf);for(const o of [half])for(const [a,c] of [[-150,-62],[-62,62],[62,150]])for(let i=0;i<(low?10:26);i++){const t=i/(low?10:26),u=a+(c-a)*t,m=abs(a)>100?t:abs(c)>100?1-t:max(1-2*t,2*t-1);const v=Y+4+14*m*m;const p=f.at(u,v,o);ball(b,lamp,...p,.3,5)}
- far(root,b,'Bridge of lamps',1.4,1.4);ridge(root,{name:'Surrey hills',h:46,low,wave:1.9,seed:47,z:620,cloth:['#6b7a45','#7b8650','#8d8b56','#5f7040'],wood:['#3a4a30','#445637','#303f29'],trees:5200})
+ far(root,b,'Bridge of lamps',1.4,1.4);ridge(root,{name:'Surrey hills',h:46,low,wave:1.9,seed:47,z:620,cloth:['#6b7a45','#7b8650','#8d8b56','#5f7040']})
 }
 function build(m:Making){
  const {k,end}=begin(m,()=>1,907),{b,r}=k,low=m.low,land=group(m.sc);land.name='Royal hospital';hospital(k,low);skyline(land,low);river(land,low)

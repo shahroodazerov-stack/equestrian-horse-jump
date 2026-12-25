@@ -1,16 +1,17 @@
 // Sydney, gum trees and corrugated iron. A long veranda of tin with iron lace
 // between its posts and a rising sun in every gable shelters the rows. A wind
-// pump turns on the ochre paddock beside the ring. Across the harbour the great
-// arch of steel between four pylons of stone, and the white shells of a hall.
+// pump turns on the ochre paddock beside the ring. Across the harbour the white
+// shells of a hall; the town, the great arch of steel and the ferries are in web/skyline/sydney.ts.
 import * as T from 'three'
 import {group} from '../mesh'
+import {plan as city} from '../skyline/sydney'
 import type {Making} from '../tribunes'
 import {ridge as hills,stand as far} from './behind'
 import {bleacher,herd,loft,marquee_,onlookers,schooling,stall,tables} from './far-end'
 import {lot,washed} from './lived'
 import {lorries} from './lorries'
 import {Body,type P3} from './body'
-import {Face,bracket,gable,hip,membrane,plan,towers,turning,type Tier} from './joinery'
+import {Face,bracket,gable,hip,membrane,turning} from './joinery'
 import {beneath,covered,sash,shadeOf,type Shape} from './masonry'
 import {P,begin,type Work} from './parts'
 import type {Setting} from './places'
@@ -83,39 +84,33 @@ function rails(b:Body,pts:[number,number][],low:boolean){const G=paint('timber',
 
 // ---------------------------------------------------------------- the harbour
 const cam=(deg:number,d:number):[number,number]=>[-30+d*sin(deg*PI/180),66-d*cos(deg*PI/180)]
-// The arch: two curved chords with a web between them, the road hung below.
-function arch(root:T.Object3D,low:boolean){
- const b=new Body(),S=paint('steel',0x5f6d75),G=paint('stone',0xd6bf9c),A=cam(9.5,700),B=cam(41,660),L=hypot(B[0]-A[0],B[1]-A[1]),q=(t:number,y:number,o:number):P3=>[A[0]+(B[0]-A[0])*t-(B[1]-A[1])/L*o,y,A[1]+(B[1]-A[1])*t+(B[0]-A[0])/L*o],n=low?16:28,deck=39,lo=(t:number)=>10+84*4*t*(1-t),hi=(t:number)=>44+64*(4*t*(1-t))**.92
- for(const o of [-9,9])for(let i=0;i<n;i++){const s=i/n,t=(i+1)/n;b.bar(S,q(s,lo(s),o),q(t,lo(t),o),2.6,3.0,false);b.bar(S,q(s,hi(s),o),q(t,hi(t),o),2.4,2.6,false);b.bar(S,q(s,lo(s),o),q(s,hi(s),o),1.3,1.4,false);b.bar(S,i<n/2?q(s,hi(s),o):q(s,lo(s),o),i<n/2?q(t,lo(t),o):q(t,hi(t),o),1.2,1.2,false);if(lo(s)>deck+3)b.bar(S,q(s,lo(s),o),q(s,deck,o),.7,.7,false);else if(i)b.bar(S,q(s,lo(s),o),q(s,deck,o),1.1,1.1,false)}
- for(let i=0;i<=n;i++){const t=i/n;for(const y of [lo(t),hi(t)])b.bar(S,q(t,y,-9),q(t,y,9),1.1,1.1,false);if(i<n&&!low){b.bar(S,q(t,hi(t),-9),q((i+1)/n,hi((i+1)/n),9),.7,.7,false);b.bar(S,q(t,hi(t),9),q((i+1)/n,hi((i+1)/n),-9),.7,.7,false)}}
- b.bar(S,q(-.42,deck,0),q(1.4,deck,0),21,3.4);b.bar(paint('steel',0x8b979c),q(-.42,deck+2.4,0),q(1.4,deck+2.4,0),22,.7);for(let i=0;i<6;i++)for(const s of [-1,1]){const t=s<0?-.09-i*.065:1.09+i*.065;for(const o of [-7,7])b.bar(G,q(t,-3,o),q(t,deck-1,o),4,4)}
- // Four towers of granite in steps, a cornice under the crown of each.
- for(const t of [-.026,1.026])for(const o of [-15.5,15.5])for(const [w,y0,y1] of [[14,-4,deck-3],[11.4,deck-3,70],[12.6,70,72],[9.8,72,77]])b.bar(G,q(t,y0,o),q(t,y1,o),w,w);for(const t of [-.026,1.026])for(const o of [-15.5,15.5])for(const v of [50,60])b.bar(paint('render',0x5b5146),q(t,v,o+5.6),q(t,v+5,o+5.6),2.2,.8);for(const o of [-9,9]){b.bar(S,q(.5,hi(.5),o),q(.5,hi(.5)+15,o),.5,.5);const p=q(.5,hi(.5)+14.6,o),e=q(.53,hi(.5)+14.2,o);b.leaf(paint('canvas',o<0?0x27407a:0xb6402c),[p[0],p[1]-5.4,p[2]],[e[0],e[1]-5.4,e[2]],e,p)}
- far(root,b,'Arch of steel',1.6,1.05)
-}
 // A roof of shells: each is two leaves cut from one sphere that meet on a ridge
 // and stand on two points. Glass closes the mouths.
 function shells(root:T.Object3D,low:boolean){
- const b=new Body(),W=paint('render',0xfbf7ea),E=paint('concrete',0xd9d0bd),G=paint('glass',0x4a4238),Q=paint('stone',0xc79f86),[x,z]=cam(6.4,440),f=new Face(b,x,0,z,.94)
+ const b=new Body(),Z=paint('render',0xe3dac6),E=paint('concrete',0xd9d0bd),G=paint('glass',0x8a7c60),Q=paint('precast',0xb98d76),[x,z]=cam(6.4,440),f=new Face(b,x,0,z,.94)
  const shell=(u:number,o:number,H:number,w:number,s:number,back:number,lean:number)=>{const y0=15,n=low?6:14,m=low?6:12,ridge=(t:number):[number,number]=>{const a=t*PI/2*.98;return [y0+H*sin(a)**.86,o+s*(-back+(back+lean)*(1-cos(a))**.72)]},foot=(e:number)=>[u+e*w,y0,o+s*lean*.12] as const
   const P=(e:number,t:number,q:number):P3=>{const [y,d]=ridge(t),F=foot(e),k=sin(PI*q)*.17*H*(.5+.6*t),l=q*.982;return f.at(u+(F[0]-u)*l+e*k*.72,F[1]+(y-F[1])*(1-l)+k*.62,d+(F[2]-d)*l-s*k*.12)}
-  for(const e of [-1,1]){const way=e*s>0;membrane(b,W,(a,c)=>way?P(e,1-a,1-c):P(e,a,1-c),n,m,false,'v');membrane(b,E,(a,c)=>{const p=way?P(e,a,1-c):P(e,1-a,1-c);return [p[0],p[1]-.7,p[2]]},n,low?4:8,false,'v');for(let j=0;j<m;j++)b.bar(E,P(e,1,j/m),P(e,1,(j+1)/m),1.5,1.7,false)}
+  // Tiles in lids that fan out from the foot between the ribs. Matt cream shows in the joints, the glaze takes the sun.
+  const N=low?6:H>30?12:8,J=low?6:H>30?10:7,lid=(e:number,way:boolean)=>{const at=(t:number,q:number):P3=>{const p=P(e,min(1,max(0,t)),min(1,max(0,q))),o=f.way(e*.62,.74);return [p[0]+o[0]*.28,p[1]+o[1]*.28,p[2]+o[2]*.28]},j0=low?.015:.03,flat=(t:number)=>paint('fibre',t<.4?0xfffdf6:t<.8?0xfbf7ec:0xf5efe1)
+   for(let i=0;i<N;i++)for(let j=0;j<J;j++){const a=(i+j0)/N,c=(i+1-j0)/N,h=(a+c)/2,q0=(j+.035)/J*.97,q1=(j+.965)/J*.97,V=low?0:.42/J,M=flat(lot([i,j,H+e*u])),g=.965+.055*lot([j,i,u])-.08*(q0>.75?(q0-.75)*4:0),put=(A:P3,B:P3,C:P3,D:P3)=>way?b.quad(M,B,A,D,C):b.quad(M,A,B,C,D);washed(b,[g,g*.995,g*.975],()=>{if(low)put(at(c,q0),at(a,q0),at(a,q1),at(c,q1));else{put(at(h,q0+V),at(a,q0),at(a,q1),at(h,q1+V));put(at(c,q0),at(h,q0+V),at(h,q1+V),at(c,q1))}})}}
+  for(const e of [-1,1]){const way=e*s>0;lid(e,way);membrane(b,Z,(a,c)=>way?P(e,1-a,1-c):P(e,a,1-c),n,m,false,'v');membrane(b,E,(a,c)=>{const p=way?P(e,a,1-c):P(e,1-a,1-c);return [p[0],p[1]-.7,p[2]]},n,low?4:8,false,'v');for(let j=0;j<m;j++)b.bar(E,P(e,1,j/m),P(e,1,(j+1)/m),1.5,1.7,false)}
   // A leaf that ran to a point would have no normal there: it stops just short.
   // The glass hangs a little behind the lip, bent like a fan.
-  for(let j=0;j<m;j++){const g=(e:number,q:number):P3=>{const p=P(e,.93,q),c=f.at(u,0,o);void c;return p},a=g(-1,j/m),c=g(-1,(j+1)/m),d=g(1,(j+1)/m),h=g(1,j/m);b.quad(G,...(s>0?[c,d,h,a]:[d,c,a,h]) as [P3,P3,P3,P3]);if(j&&j%2===0)b.bar(paint('zinc',0x9a7f55),a,h,.35,.35,false)}for(const e of low?[]:[-.5,0,.5])b.bar(paint('zinc',0x9a7f55),f.at(u+e*w*1.2,y0,o+s*lean*.1),f.at(u+e*w*.5,y0+H*.8*(1-abs(e)*.5),o+s*(lean*.80)),.5,.5,false)}
+  for(let j=0;j<m;j++){const g=(e:number,q:number):P3=>{const p=P(e,.93,q),c=f.at(u,0,o);void c;return p},a=g(-1,j/m),c=g(-1,(j+1)/m),d=g(1,(j+1)/m),h=g(1,j/m);const t=.62+.75*lot([j,H,u]);washed(b,[t,t*.97,t*.9],()=>b.quad(G,...(s>0?[c,d,h,a]:[d,c,a,h]) as [P3,P3,P3,P3]));if(j&&j%2===0)b.bar(paint('zinc',0x9a7f55),a,h,.35,.35,false)}
+  // The two leaves meet under a cap of plain tiles.
+  for(let i=0;i<n;i++){const [a,c]=[i/n,(i+1)/n].map(t=>{const p=P(-1,t,1),q=P(1,t,1);return [(p[0]+q[0])/2,(p[1]+q[1])/2+.12,(p[2]+q[2])/2] as P3});b.bar(paint('fibre',0xefe8d6),a,c,1.5,.7,false)}
+  for(const e of low?[.3,.68]:[.12,.26,.4,.55,.7,.86])b.pipe(paint('zinc',0x8a6f49),Array.from({length:m+1},(_,j)=>{const a=P(-1,.93,j/m),c=P(1,.93,j/m);return [a[0]+(c[0]-a[0])*e,a[1]+(c[1]-a[1])*e,a[2]+(c[2]-a[2])*e] as P3}),.17,3)}
  f.box(Q,-46,50,-4,9,-62,84,'b');f.box(Q,-40,44,9,15,-54,64,'b');f.box(E,-46.6,50.6,8.6,9.4,-62.6,84.6);for(let i=0;i<12;i++)f.box(Q,-38,42,9+i*.5,9.5+i*.5,-54-(12-i)*1.6,-54,'b');for(let i=0;i<18;i++)f.box(G,-46.3,-46,2,6.4,-56+i*7.6,-51+i*7.6,'r')
  for(const [u,k] of [[-20,1],[22,.86]]){shell(u,8,48*k,19*k,1,30*k,26*k);shell(u,34,37*k,16*k,1,21*k,20*k);shell(u,54,27*k,13*k,1,15*k,17*k);shell(u,-20,33*k,15*k,-1,20*k,18*k)}shell(-36,-44,15,8,-1,9,8);shell(-36,-36,12,7,1,8,7)
  far(root,b,'White shells',1.4,1.1)
 }
-// Green and cream ferries, and whoever took the afternoon off to sail.
+// Whoever took the afternoon off to sail. The ferries and the boats under way are in web/skyline/sydney.ts.
 function boats(root:T.Object3D,low:boolean){
- const b=new Body(),W=paint('steel',0xf6eed6),G=paint('steel',0x1f5a42);for(const [deg,d,a] of [[17,300,.2],[29,430,-.35],[45,330,.5],[3,250,-.2]]){const [x,z]=cam(deg,d),f=new Face(b,x,-1,z,a),H=(m:M,v0:number,v1:number,l:number,w:number)=>{const n=low?6:14,q=(i:number,s:number,v:number):P3=>{const t=-1+2*i/n;return f.at(t*l,v,s*w*sqrt(max(0,1-t**4)))};for(let i=0;i<n;i++)for(const s of [-1,1]){const c=[q(i,s,v0),q(i+1,s,v0),q(i+1,s,v1),q(i,s,v1)] as P3[];b.leaf(m,c[0],c[1],c[2],c[3])}for(let i=0;i<n;i++)b.quad(W,q(i,1,v1),q(i+1,1,v1),q(i+1,-1,v1),q(i,-1,v1))};H(G,0,2.6,18,4.6);H(W,2.6,3.1,18.3,4.8);H(W,3.1,5.4,14.5,4);H(G,5.4,5.7,15.4,4.6);H(W,5.7,7.6,10,3.4);H(G,7.6,7.9,11,4);for(const s of [-1,1])f.box(glass(),-12,12,3.8,4.9,s*4.1-.1,s*4.1+.1);f.box(W,-2.6,2.6,7.9,10,-1.4,1.4,'b');b.turn(G,...((p:P3)=>[p[0],p[2]] as [number,number])(f.at(0,0,0)),[[1,9.6],[1,12.4]],8)}
- for(let i=0;i<17;i++){const [x,z]=cam(1+i*3.4+1.3*sin(i*7),210+300*abs(sin(i*2.1+1))),h=11+3*sin(i*2),c=paint('canvas',[0xffffff,0xfaf6ea,0xffffff,0xe8543c,0xffffff,0x3f8fc4][i%6]);b.bar(paint('steel',0xf4f1e6),[x-3.4,-.6,z],[x+3.6,-.6,z],1.7,.9);b.pipe(P.zinc(),[[x+.6,-.8,z],[x+.6,h,z]],.09,4);b.leaf(c,[x+.5,.7,z],[x-3.5,.8,z+.8],[x-1.8,h*.62,z+.5],[x+.5,h-.3,z]);b.leaf(c,[x+3.6,.3,z],[x+.9,.7,z+.5],[x+.85,h*.72,z+.15],[x+.8,h*.76,z])}
+ const b=new Body();for(let i=0;i<13;i++){const [x,z]=cam(1+i*4.4+2.6*sin(i*7),200+230*abs(sin(i*2.1+1))),h=9+5*abs(sin(i*2.3)),c=paint('canvas',[0xf4f0e4,0xe9e2d0,0xf7f4ec,0xc9523c,0xefe9da,0x4f86ad][i%6]),t=.9+.5*sin(i*3.7),q=(u:number,y:number,o=0):P3=>[x+u*cos(t)+(o+y*.10)*sin(t),y,z-u*sin(t)+(o+y*.10)*cos(t)],n=low?3:6
+  for(const [w,y0,m] of [[.95,-.7,paint('steel',i%4===2?0x24405c:0xf1ede0)],[.6,.12,paint('timber',0xb79a6e)]] as [number,number,M][])for(let j=0;j<8;j++){const e=(k:number)=>{const a=k*PI/4+PI/8;return [3.9*cos(a)*(cos(a)>0?1.15:.95),w*sin(a)] as const},[a0,a1]=e(j),[c0,c1]=e(j+1);b.leaf(m,q(a0*.8,y0,a1*.6),q(c0*.8,y0,c1*.6),q(c0,y0+.85,c1),q(a0,y0+.85,a1));b.tri(m,q(0,y0+.8),q(a0,y0+.85,a1),q(c0,y0+.85,c1));b.tri(m,q(0,y0+.8),q(c0,y0+.85,c1),q(a0,y0+.85,a1))}
+  b.pipe(P.zinc(),[q(.7,.3),q(.7,h)],.07,4);for(let j=0;j<n;j++){const a=j/n,e=(j+1)/n,g=.88+.14*sin(j*1.9+i);washed(b,[g,g,g],()=>{const B=(k:number)=>.5-3.6*(1-k)**.8,f=(k:number)=>.55*sin(PI*min(1,k*1.05));b.leaf(c,q(B(a),.9+(h-1.2)*a,f(a)),q(.6,.9+(h-1.2)*a),q(.6,.9+(h-1.2)*e),q(B(e),.9+(h-1.2)*e,f(e)));b.leaf(c,q(.9,.7+h*.72*a),q(.9+3.2*(1-a),.4+h*.74*a,f(a)*.7),q(.9+3.2*(1-e),.4+h*.74*e,f(e)*.7),q(.9,.7+h*.72*e))})}}
  far(root,b,'Boats in the harbour',1.2,1)
 }
-function city():Tier[]{const list:Tier[]=[],r=(i:number)=>{const s=sin(i*127.1+9)*43758.5453;return s-floor(s)};for(let i=0;i<34;i++){const left=i<15,deg=left?-14+14.5*(i/14)+r(i):43.5+16*((i-15)/18)+r(i),d=640+200*r(i+9),[x,z]=cam(deg,d),q=10+7*r(i+3),h=(left?64:36)+(left?96:42)*r(i+21);list.push({p:plan(x,z,q,q*.8,i%4?4:14,.4*r(i+5)),b:-2,h,glass:[0x6f93a3,0x86a3ad,0x5d8193][i%3],wall:[0xe9e2d3,0xd9c9ae,0xcfd6d8][i%3],way:([0,1,2,3] as const)[i%4],storey:4,bay:2.6,round:i%4===0});if(i%3===0)list.push({p:plan(x,z,q*.5,q*.45,4),b:h,h:h+9,glass:0,wall:0xd9d2c2,way:4})}
- {const [x,z]=cam(-3.2,600);list.push({p:plan(x,z,2.6,2.6,10),b:-2,h:140,glass:0,wall:0xd8c594,way:4,round:true},{p:plan(x,z,6,6,16),q:plan(x,z,12,12,16),b:134,h:142,glass:0x6f6a50,wall:0xd6a94a,way:1,round:true,storey:2.6},{p:plan(x,z,12,12,16),q:plan(x,z,8,8,16),b:142,h:153,glass:0x6f6a50,wall:0xd6a94a,way:1,round:true,storey:2.6},{p:plan(x,z,1.2,1.2,6),b:153,h:182,glass:0,wall:0xd8c594,way:4})}
- return list}
 
 // ---------------------------------------------------------------- behind the gate
 // The woolshed where the horses were once fed, silos, and the cliffs of the
@@ -126,7 +121,7 @@ function outback(root:T.Object3D,low:boolean){
  for(let i=0;i<4;i++){const p=f.at(-60-i*11,0,-10);b.turn(I[i%3],p[0],p[2],[[4.8,-2],[4.8,24],[4.9,24.2],[1,28],[0,28.4]],low?10:22);for(let v=3;v<24;v+=3)b.turn(P.zinc(),p[0],p[2],[[4.82,v],[4.92,v+.1],[4.82,v+.2]],low?8:18)}b.bar(P.zinc(),f.at(-56,30,-10),f.at(-98,30,-10),1.4,1.6);b.bar(P.zinc(),f.at(-54,0,-6),f.at(-56,30,-10),1.2,1.2)
  far(root,b,'Woolshed',1.3,1.2)
  const h=(x:number,z:number)=>{const a=ripple(x*.006+3,z*.006),c=ripple(x*.021,z*.021),e=ripple(x*.06,z*.06);return (62*ease(.34,.42,a+.14*(c-.5)+.05*(e-.5))+58*ease(.55,.60,a+.1*(c-.5)+.05*(e-.5))+14*c)*ease(540,640,z)*ease(1080,940,z)*ease(-980,-820,x)*ease(980,820,x)-3}
- massif(root,sandstone(1.5,2.6,{bed:7,light:0xdc9a5e,deep:0x9c5333}),{x0:-1000,x1:1000,z0:530,z1:1090,nx:low?90:230,nz:low?20:52,h,name:'Ranges behind'});hills(root,{name:'Gum forest',h:24,z:420,k:3,murk:1.5,low,wave:4.4,seed:53,cloth:['#b98f55','#c79d5c','#a5824c','#8c8450'],wood:['#5b6b48','#6b7a52','#4d5d40','#7d8a60'],trees:9000})
+ massif(root,sandstone(1.5,2.6,{bed:7,light:0xdc9a5e,deep:0x9c5333}),{x0:-1000,x1:1000,z0:530,z1:1090,nx:low?90:230,nz:low?20:52,h,name:'Ranges behind'});hills(root,{name:'Gum forest',h:24,z:420,k:3,murk:1.5,low,wave:4.4,seed:53,cloth:['#b98f55','#c79d5c','#a5824c','#8c8450']})
 }
 // Between the rail and the sea wall: red sand to school on, a bar under old iron, a bank of planks, the rigs.
 function harbourSide(k:Work,land:T.Group,m:Making){
@@ -145,7 +140,7 @@ function harbourSide(k:Work,land:T.Group,m:Making){
  lorries(land,m.site,low,[{make:'gooseneck',x:46,z:-86,yaw:.22,paint:0xe6e0d0,band:0x8a4a2a,open:true},{make:'trailer',x:-41,z:-86.5,yaw:-.4,paint:0x9aa3a0,band:0x3a6b52}]);herd(land,[...ride,{x:-31.6,y,z:-71.8,yaw:1.4,coat:.6,gait:'stand'},{x:11.2,y,z:-73,yaw:-1.9,coat:.25,gait:'stand'},{x:30.6,y,z:-75,yaw:-.7,coat:.85,gait:'stand'}]);k.person(-30.2,y,-71.2,false,-1.6);k.person(10,y,-72.4,false,1.2)
 }
 function build(m:Making){
- const {k,end}=begin(m,()=>1,2621),{b,r}=k,low=m.low,land=group(m.sc);land.name='The harbour';arch(land,low);shells(land,low);boats(land,low);towers(land,city(),{murk:1.8,k:1.9,lit:0,name:'City across the water'});outback(land,low)
+ const {k,end}=begin(m,()=>1,2621),{b,r}=k,low=m.low,land=group(m.sc);land.name='The harbour';shells(land,low);boats(land,low);outback(land,low)
  mound(land,strand({sand:0xc8824a,sand2:0xb36a3a,grass:0xc7a75c,grass2:0xdcc27c,cover:.52,rib:7}),{x0:49,x1:154,z0:-104,z1:80,nx:low?36:84,nz:low?60:120,h:land_,name:'Ochre paddock'})
  massif(land,wilds(1.5,1.5,{rock:0xcaa273,rock2:0x8a6a4c,wood:0x3a4f33,wood2:0x6b7a4e,steep:.55,crown:7}),{x0:-900,x1:1100,z0:-960,z1:-690,nx:low?90:240,nz:low?14:34,h:(x,z)=>(16+34*ripple(x*.008+2,z*.008)+9*ripple(x*.04,z*.04))*ease(-700,-740,z)*ease(-955,-860,z)-3,name:'North shore'})
  pump(land,69,-22,1.32,-.75,low);homestead(k,92,-60,-1.05,low);rails(b,[[55,-60],[55,58]],low);rails(b,[[55,-60],[82,-82]],low)
@@ -160,6 +155,6 @@ const gum=(x:number,z:number,h:number,i:number,w=.44)=>({kind:'olive' as const,x
 export const sydney:Setting={
  roofs:{1:{build:stand,way:'white',open:shadeOf(shape),full:.84}},build,
  fair:{open:[false,false,true,false],clear:[70,34,30,70],halls:2,shops:2,lorries:6,cars:30,rows:[],cameras:[[51.8,68.5,0]]},
- land:{quay:-95.6,keep:(x,z)=>!(z<-60)&&!(x>46&&x<170&&z<84)&&!(x<-44&&x>-82&&abs(z)<70)&&!(z>112&&z<190&&abs(x-10)<110),
+ land:{quay:-95.6,city,keep:(x,z)=>!(z<-60)&&!(x>46&&x<170&&z<84)&&!(x<-44&&x>-82&&abs(z)<70)&&!(z>112&&z<190&&abs(x-10)<110),
   plants:[...[[-70,-84,21],[-60,-88,18],[-36,-86,20],[-52,-84,16],[-80,-74,23],[-25.6,-93.4,15],[35.6,-92.6,19],[41,-94,14]].map(([x,z,h],i)=>gum(x,z,h,i)),...[[64,-68,20],[78,-44,22],[84,-26,21],[100,-34,24],[72,6,20],[86,14,23],[64,30,19],[80,40,22],[98,6,24],[106,-62,25],[112,-84,22],[96,-88,21],[120,-40,26],[68,52,20]].map(([x,z,h],i)=>gum(x,z,h,i+9))]}
 }

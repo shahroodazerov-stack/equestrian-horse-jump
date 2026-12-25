@@ -54,7 +54,7 @@ export function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boo
  const posts:T.Vector3[]=[]
  const chairs:number[][]=[],boundary=dress?undefined:perimeter(sc,c,performanceMode,sun,guests,chairs,bays)
  // The buildings that stand in this place alone.
- if(!dress)settings[stop.place??stop.scene]?.build?.({sc,at:new T.Object3D(),w:0,side:4,low:performanceMode,night:!!c.night,trim:stop.trim,gold:stop.gold,seat:stop.seat,site:c.circuit?.site??0,guests,chairs,bays})
+ if(!dress)settings[stop.place??stop.scene]?.build?.({sc,at:new T.Object3D(),w:0,side:4,low:performanceMode,night:!!c.night,evening:c.circuit?.hour==='evening',trim:stop.trim,gold:stop.gold,seat:stop.seat,site:c.circuit?.site??0,guests,chairs,bays})
  for(let side=0;side<4;side++){
   const long=side%2>0,ang=side*pi/2,edge=sideOf(ring,side),w=dress?long?L:W:edge.half,d=dress?long?W:L:edge.d
   // local Z points inwards

@@ -97,7 +97,7 @@ function heath(root:T.Object3D,low:boolean){
  far(root,b,'Mill and church',1.2,1.2)
  const s=new Body();for(let i=0;i<4;i++){const c=cos(i*PI/2),e=sin(i*PI/2),q=(u:number,v:number,o=0):P3=>[u*c-v*e,u*e+v*c,o];s.bar(W,q(0,0),q(13.6,0),.34,.34);s.bar(W,q(3,2.4),q(13.6,2.4),.12,.12);for(let j=0;j<=(low?6:14);j++)s.bar(W,q(3+j*10.6/(low?6:14),0),q(3+j*10.6/(low?6:14),2.4),.1,.1,false);if(i%2===0)s.leaf(paint('canvas',0xefe6cf),q(3.2,.1,-.06),q(13.4,.1,-.06),q(13.4,2.3,-.06),q(3.2,2.3,-.06))}s.bar(K,[0,0,-1.6],[0,0,.6],.8,.8)
  const p=f.at(0,15.4,d+1.5);turning(root,s,p,f.yaw,.42,'Sails of the mill',g2=>{settle(g2,{cast:false})})
- hills(root,{name:'Heath',h:17,z:470,k:4,murk:1.8,low,wave:.7,seed:39,cloth:['#7f8050','#8f8a5a','#85607a','#9a915f','#6f7a48'],wood:['#33452f','#3d5136','#2b3b28'],trees:7000})
+ hills(root,{name:'Heath',h:17,z:470,k:4,murk:1.8,low,wave:.7,seed:39,cloth:['#7f8050','#8f8a5a','#85607a','#9a915f','#6f7a48']})
 }
 // A lifeboat on its trailer, oars and all.
 function lifeboat(b:Body,x:number,z:number,yaw:number,low:boolean){

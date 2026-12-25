@@ -14,8 +14,10 @@ import {Face,bracket,courses} from './joinery'
 import {arches,ball,beneath,covered,sash,shadeOf,type Shape} from './masonry'
 import {P,begin,type Work} from './parts'
 import type {Setting} from './places'
-import {aired,ease,massif,mound,ripple,summit,turfed,wilds} from './sward'
+import {Plan,alpine,pasture} from './pasture'
+import {aired,ease,mound,ripple} from './sward'
 import {paint,settle,structure} from './surfaces'
+import {vista} from './vista'
 
 const {sin,cos,PI,abs,hypot,max,min,round,floor,exp,pow,sqrt}=Math
 type M=T.Material
@@ -73,7 +75,27 @@ function stand(m:Making){
 function sawnRail(k:Work,half:number,low:boolean){const f=new Face(k.b,0,0,-3.38);for(let i=0;i<11;i++){const c=-half+(i+.5)*2*half/11;flowers(f,c-4.2,c+4.2,2.02,.06,low,i*7)}}
 
 // ---------------------------------------------------------------- the meadow
-const slope=(x:number,z:number)=>{const a=ripple(x*.021+3,z*.021),c=ripple(x*.07,z*.07+5),y=(34*pow(ease(-64,-205,z),1.15)*(.68+.62*a)+2.2*(c-.5)*ease(-66,-90,z))*ease(-330,-250,z)*ease(-215,-150,x)*ease(104,28,x+.18*(z+66)),r=4.6*ease(54,80,x)*ease(-84,-60,z)*ease(78,52,z)*ease(150,118,x)*(.8+.4*a),e=max(y,r);return e<.03?-.4:e-.05}
+const slope=(x:number,z:number)=>{const a=ripple(x*.021+3,z*.021),c=ripple(x*.07,z*.07+5),g=ease(-92,-128,z),
+ // A little valley where the spring runs off, terraces that the ground slipped into, knolls.
+ draw=4.6*exp(-(((x+44+.22*(z+110)+9*sin(z*.045))/8.5)**2)),steps=1.5*(ripple(x*.035+9,z*.115)-.5)+1.6*(ripple(x*.05,z*.05+3)-.5),
+ y=(34*pow(ease(-64,-205,z),1.15)*(.68+.62*a)+2.2*(c-.5)*ease(-66,-90,z)+g*(steps-draw*(.35+.65*ease(-100,-180,z))))*ease(-330,-250,z)*ease(-215,-150,x)*ease(104,28,x+.18*(z+66)),r=4.6*ease(54,80,x)*ease(-84,-60,z)*ease(78,52,z)*ease(150,118,x)*(.8+.4*a),e=max(y,r);return e<.03?-.4:e-.05}
+// Where the sun of the show stands: degrees to the right and up.
+const light:[number,number]=[112,54]
+// What the farmer does with it. The fences divide it: hay that lies in rows, a field cut on Monday,
+// high grass that waits, and the slope where the cattle go.
+function plan(trees:number[][],low:boolean){
+ const p=new Plan({x0:-218,x1:152,z0:-332,z1:80,h:slope,low,seed:23})
+ p.field([[-40,-73],[44,-73],[38,-112],[-6,-116],[-37,-108]],.42);p.field([[45,-73],[66,-73],[88,-66],[96,-104],[60,-139],[36,-139]],.96,{angle:12,gap:3.1,hay:true})
+ p.field([[-71,-73],[-41,-73],[-37,-124],[-62,-131],[-90,-131],[-96,-92]],.80,{angle:-14,gap:2.7});p.field([[-88,-134],[-30,-136],[-34,-172],[-58,-190],[-104,-178]],.05);p.field([[36,-142],[60,-142],[104,-158],[96,-214],[52,-196],[40,-168]],.10)
+ p.field([[-24,-196],[14,-190],[30,-206],[22,-250],[-40,-252]],.88,{angle:4,gap:2.9});p.field([[-150,-120],[-112,-108],[-100,-134],[-120,-196],[-176,-190]],.74,{angle:-32,gap:3.2});p.field([[60,-60],[148,-52],[142,70],[82,60]],.86,{angle:84,gap:3})
+ p.threads(low?160:420,(x,z)=>z<-74&&!(x<-40&&z>-134&&z<-73)&&!(x>45&&z>-139)&&!(x<-26&&x>-108&&z<-134&&z>-190),.62)
+ // The way up: from the gate by the board to the hay barn, round the knoll to the upper houses.
+ p.track([[-38,-66],[-34,-82],[-24,-97],[-13,-108],[2,-112],[16,-122],[25,-140],[30,-158],[27,-168]],.85);p.track([[27,-166],[14,-184],[-4,-196],[-18,-206],[-25,-210]],.7);p.track([[-24,-97],[-38,-93],[-48,-90]],.8);p.track([[16,-122],[34,-126],[50,-123]],.55)
+ p.worn(-5,-99,5,.8);p.worn(-50,-90,6,.8);p.worn(28,-171,6,.75);p.worn(56,-122,5,.7);p.worn(-84,-164,5,.6);p.worn(-25,-208,5,.6);p.worn(-39,-73,3,.9);p.worn(42,-74,3,.8);p.worn(54,14,4,.8)
+ for(const [x,z,h,w] of [[-6,-107,6,9],[-86,-173,5.4,8],[58,-131,5,8],[-52,-104,12,17],[30,-184,11,16],[-26,-222,10.5,15],[84,-42,12,16],[86,-4,12,17],[86,33,12,16]])p.shade(x,z,h,w,light,.7,.8)
+ for(const [x,,z,h] of trees)p.shade(x,z,h*.92,h*.40,light,.06,.78)
+ return p
+}
 function cow(b:Body,x:number,z:number,yaw:number,i:number,low:boolean){
  const y=slope(x,z),C=cos(yaw),S=sin(yaw),s=1.05,at=(f:number,u:number,q=0):P3=>[x+s*(f*S+q*C),y+s*u,z+s*(f*C-q*S)],m=paint('fibre',[0x8d7f72,0x7a5a42,0x9a8c7d,0x6e5444][i%4]),n=low?5:8,down=i%3!==0,h=down?.55:1.5;b.pipe(m,[at(-.95,1.1),at(-.8,1.12),at(0,1.06),at(.7,1.12),at(.95,1.15)],.34,n,.3,true);ball(b,m,...at(-.85,1.1),.36*s,n);ball(b,m,...at(.85,1.12),.36*s,n);b.pipe(m,[at(.85,1.2),at(1.25,down?.95:1.45),at(1.45,h)],.2,n,.14);b.pipe(m,[at(1.4,h+.08),at(1.75,h-.16)],.15,n,.1,true);b.slab(paint('fibre',0xe9e2d4),...at(1.78,h-.18),.2,.14,.2);for(const q of [-.2,.2]){for(const f of [-.8,.78])b.pipe(m,[at(f,.9,q),at(f+.03,.02,q)],.1,low?4:5,.06);b.pipe(paint('fibre',0xe9e2d4),[at(1.42,h+.18,q*.6),at(1.44,h+.34,q*1.2)],.035,4,.01);b.pipe(m,[at(1.38,h+.12,q*.7),at(1.34,h+.1,q*1.7)],.06,4,.02)}b.pipe(m,[at(-1.1,1.2),at(-1.24,.9),at(-1.22,.4)],.035,4);ball(b,m,...at(-.45,.76),.17*s,5);b.turn(paint('zinc',0xc99a45),at(1.24,0)[0],at(1.24,0)[2],[[.15,y+(down?.52:.98)],[.11,y+(down?.72:1.18)],[.03,y+(down?.78:1.24)]],low?5:8)
 }
@@ -83,33 +105,15 @@ function hay(b:Body,x:number,z:number,yaw:number,s:number,low:boolean){
 }
 // Firs: boughs in whorls that hang and lift again at the tip. One tree, planted many times.
 function firs(root:T.Object3D,list:number[][],low:boolean){
- const b=new Body(),G=[0x1f3820,0x29452a,0x182f1b].map(c=>paint('canvas',c)),N=low?6:12;b.pipe(paint('timber',0x54402f),[[0,-.05,0],[0,.9,0]],.018,5,.003);for(let j=0;j<N;j++){const t=j/N,y=.10+.86*t**.92,r=.21*(1-t)**.82+.012,n=low?5:8;for(let i=0;i<n;i++){const a=2*PI*(i+.5*(j%2))/n+.4*spread(j*9+i),R=r*(.8+.4*spread(j*31+i)),w=R*.58,s=sin(a),c=cos(a),p=(q:number,u:number,h:number):P3=>[q*s+u*c,y+h,q*c-u*s],m=G[(i+j)%3],A=p(0,0,.045),B=p(R*.62,w,-.02-.16*R),E=p(R,0,-.05*R/.2),D=p(R*.62,-w,-.02-.16*R),K=p(R*.6,0,.012);b.tri(m,A,D,K);b.tri(m,A,K,B);b.tri(m,K,D,E);b.tri(m,K,E,B);b.tri(m,A,B,D);b.tri(m,B,E,D)}}b.turn(G[0],0,0,[[.012,.93],[0,1]],4)
+ const b=new Body(),G=[0x1f3820,0x29452a,0x182f1b].map(c=>paint('canvas',c)),N=low?6:12;b.pipe(paint('timber',0x54402f),[[0,-.05,0],[0,.9,0]],.018,5,.003);for(let j=0;j<N;j++){const t=j/N,y=.10+.86*t**.92,r=.21*(1-t)**.82+.012,n=low?5:8;for(let i=0;i<n;i++){const a=2*PI*(i+.5*(j%2))/n+.4*spread(j*9+i),R=r*(.8+.4*spread(j*31+i)),w=R*.58,s=sin(a),c=cos(a),p=(q:number,u:number,h:number):P3=>[q*s+u*c,y+h,q*c-u*s],m=G[(i+j)%3],A=p(0,0,.045),B=p(R*.62,w,-.02-.16*R),E=p(R,0,-.05*R/.2),D=p(R*.62,-w,-.02-.16*R),K=p(R*.6,0,.012);b.tri(m,A,D,K);b.tri(m,A,K,B);b.tri(m,K,D,E);b.tri(m,K,E,B);if(!low){b.tri(m,A,B,D);b.tri(m,B,E,D)}}}b.turn(G[0],0,0,[[.012,.93],[0,1]],4)
  const h=new T.Group();b.into(h);settle(h);const e=new T.InstancedMesh((h.children[0] as T.Mesh).geometry,structure(low),list.length),m4=new T.Matrix4(),q=new T.Quaternion(),up=new T.Vector3(0,1,0),c=new T.Color();list.forEach(([x,y,z,H],i)=>{e.setMatrixAt(i,m4.compose(new T.Vector3(x,y,z),q.setFromAxisAngle(up,i*2.4),new T.Vector3(H*(.9+.3*spread(i)),H,H*(.9+.3*spread(i+4)))));e.setColorAt(i,c.setHSL(.27+.06*spread(i+7),.12*spread(i+2),.78+.2*spread(i+3)))})
- const g=e.geometry.clone();g.setAttribute('dim',new T.InstancedBufferAttribute(new Float32Array(list.length),1));e.geometry=g;e.name='Firs';e.castShadow=true;e.receiveShadow=true;e.computeBoundingSphere();root.add(e)
+ const g=e.geometry.clone();g.setAttribute('dim',new T.InstancedBufferAttribute(new Float32Array(list.length),1));e.geometry=g;e.name='Firs';e.castShadow=!low;e.receiveShadow=true;e.computeBoundingSphere();root.add(e)
 }
 
 // ---------------------------------------------------------------- mountains
 const cam=(deg:number,d:number):[number,number]=>[-30+d*sin(deg*PI/180),66-d*cos(deg*PI/180)]
-const rid=(x:number,y:number)=>1-abs(2*ripple(x,y)-1)
-// The chain bends round the valley. Beds of limestone lie one on another and dip
-// to the west: a cliff, a ledge that holds the snow, the next cliff. Gullies of
-// every width cut through them, lean the way the joints run, and drop their
-// stones in cones on the meadows.
-const gullies=[[-262,15,30,.5],[-172,34,46,-.3],[-88,11,26,.2],[-22,22,40,.55],[62,12,24,-.45],[128,40,52,.25],[232,10,22,.6],[296,17,34,-.2],[402,46,60,.35],[486,11,28,-.5],[538,19,36,.1],[655,38,54,-.35],[716,10,24,.4],[812,24,42,.3],[905,13,26,-.4],[985,36,50,.2]]
-const alp=(x:number,z:number)=>{
- const zc=-905+.42*max(0,x-330)+44*(ripple(x*.0046,3)-.5)+16*(ripple(x*.021,8)-.5),wx=x+58*(ripple(x*.0072,z*.0095)-.5)+20*(ripple(x*.026,z*.03)-.5),d=zc-z,k=d/210,t=max(0,min(1,1+(k<0?k:-k*1.15))),g=(c:number,w:number)=>exp(-pow(abs((x-c)/w),1.5))
- const crest=128+96*g(270,120)+58*g(30,90)+66*g(560,95)+44*g(800,110)+40*g(-190,120)+50*g(1010,120)+(34*rid(wx*.0125,1.3)+22*rid(wx*.031,4.7)+12*rid(wx*.075,8.1)-20),p=t<.42?.30*pow(t/.42,1.15):.30+.70*pow((t-.42)/.58,.86)
- let cut=0,cone=0;for(const [c,w,e,lean] of gullies){const u=wx-c+lean*d*.55,q=w*(.45+.9*t);cut+=e*exp(-pow(abs(u)/q,1.7));const v=abs(x-c+lean*115)/(w*1.1+95*(1-t)*.62+6);cone+=e*.62*max(0,1-v)}
- const butt=(rid(wx*.0092+d*.0011,z*.0034+2)-.5)*64+(ripple(wx*.027,z*.024)-.5)*30+(ripple(wx*.07,z*.06)-.5)*12,rock=ease(.36,.56,t),raw=crest*1.16*p+(butt-cut*1.05)*p*(1-.5*p)*1.2
- // The beds: thick and thin, never level, thrown a little at every fault.
- const bed=(y:number,h:number,o:number)=>{const s=y/h+o,f=s-floor(s);return h*(floor(s)+ease(.38,.97,f)-o)},fault=.35*floor(3*ripple(x*.0052+9,1.5)),o=x*.0062+fault+.9*ripple(x*.011,z*.012),y=raw+rock*(1-.8*ease(.74,.98,t))*(.46*(bed(raw,46,o)-raw)+.26*(bed(raw,17,o*2.1+3)-raw))
- return max(-4,y+cone*(1-rock)*ease(.05,.3,t)+9*(ripple(x*.03,z*.03)-.5)*t-4)
-}
-function mountains(root:T.Object3D,low:boolean){
- summit(root,{x0:-720,x1:1330,z0:-1130,z1:-430,nx:low?150:400,nz:low?46:128,h:alp,name:'Alpstein',murk:1.2,k:1.5,mist:1.7,damp:46,rock:0x9d978b,rock2:0x63625f,line:150,soft:24,gully:1.05,steep:.66,tree:72,wood:0x2f4b2e,wood2:0x7b9a4c,grain:1.9,run:.3})
- // Foothills with woods and clearings between.
- massif(root,wilds(1.25,1.4,{rock:0x7f9a4e,rock2:0x6b8742,wood:0x25412a,wood2:0x5f8040,steep:.4,crown:7}),{x0:-640,x1:900,z0:-560,z1:-350,nx:low?80:220,nz:low?14:36,h:(x,z)=>(24+44*ripple(x*.0085+4,z*.0085)+12*ripple(x*.03,z*.03))*ease(-352,-440,z)*ease(-558,-500,z)*(.55+.45*ease(420,120,abs(x-300)))-3,name:'Foothills'})
-}
+// Walls of limestone in folds with grass on every ledge, and the alps before them (tools/assets/vistas/stgallen.py).
+const mountains=(root:T.Object3D,low:boolean)=>vista(root,'stgallen',{rise:1.32,name:'Alpstein',low,sun:light,murk:1.2,k:4.4,mist:1.3,damp:46})
 // The abbey: two towers with helmets of green copper, the curved front between them.
 function abbey(root:T.Object3D,low:boolean){
  const b=new Body(),[x,z]=cam(41,400),f=new Face(b,x,-2,z,-.42),S=paint('stone',0xd9c9a6),L=paint('stone',0xe9dcc0),C=paint('zinc',0x6f9c88),D=paint('render',0x4a4238),n=low?10:20,T0=[0x9a5540,0xa66048].map(c=>paint('brick',c))
@@ -130,11 +134,10 @@ function viaduct(root:T.Object3D,low:boolean){
  // The iron span hangs like a fish's belly between two towers of stone.
  for(const u of [-41,40])f.box(S,u-4,u+4,-10,H+1.1,-4.6,4.6,'b');const N=10;for(const o of [-2.6,2.6])for(let i=0;i<N;i++){const a=i/N,c=(i+1)/N,U=(t:number)=>-37+73*t,y=(t:number)=>H-2-12*4*t*(1-t);b.bar(I,f.at(U(a),H-.6,o),f.at(U(c),H-.6,o),.9,1,false);b.bar(I,f.at(U(a),y(a),o),f.at(U(c),y(c),o),.8,.9,false);if(i)b.bar(I,f.at(U(a),y(a),o),f.at(U(a),H-.6,o),.5,.5,false);b.bar(I,f.at(U(a),i<N/2?H-.6:y(a),o),f.at(U(c),i<N/2?y(c):H-.6,o),.4,.4,false)}f.box(L,-37,36,H,H+1.1,-4,4)
  const R=paint('steel',0xc32a28),W=paint('steel',0xf2eee2);for(let i=0;i<5;i++){const u=-64+i*20.4;f.box(R,u,u+19.6,H+1.9,H+5.2,-1.5,1.5,'');f.box(glass(),u+1.2,u+18.4,H+3.3,H+4.5,-1.55,1.55,'tb');f.box(W,u,u+19.6,H+2.7,H+2.95,-1.56,1.56,'tb');f.box(paint('sheet',0x8e9492),u+.3,u+19.3,H+5.2,H+5.6,-1.35,1.35,'b');f.box(P.dark(),u+1,u+18.6,H+1.1,H+1.9,-1.1,1.1,'')}
- far(root,b,'Viaduct',1.2,1.3);hills(root,{name:'Hills towards the lake',h:92,z:540,k:5,murk:1.8,low,wave:3.7,seed:19,cloth:['#6f9444','#7fa450','#64893e','#8fae5a'],wood:['#2c4a2e','#375a38','#234026','#48683f'],trees:6200})
+ far(root,b,'Viaduct',1.2,1.3);hills(root,{name:'Hills towards the lake',h:92,z:540,k:5,murk:1.8,low,wave:3.7,seed:19,cloth:['#6f9444','#7fa450','#64893e','#8fae5a']})
 }
 function build(m:Making){
  const {k,end}=begin(m,()=>1,1611),{b,r}=k,low=m.low,land=group(m.sc);land.name='Alpine meadow';mountains(land,low);abbey(land,low);viaduct(land,low)
- mound(land,turfed('alps',{wild:.42}),{x0:-218,x1:152,z0:-332,z1:80,nx:low?66:148,nz:low?74:164,h:slope,name:'Meadow'})
  // Three farms far up the slope are drawn with fewer boards.
  const h=new Body();chalet(h,70,slope(70,-40)-.5,-42,-PI/2+.22,1.05,0,low);chalet(h,71,slope(71,-4)-.4,-4,-PI/2,1.12,1,low);chalet(h,72,slope(72,34)-.4,33,-PI/2-.16,1.05,2,low);chalet(h,-52,slope(-52,-96)-.6,-96,.2,1.05,1,true);chalet(h,30,slope(30,-176)-.8,-176,-.2,1.0,0,true);chalet(h,-26,slope(-26,-214)-.8,-214,.1,.95,2,true);hay(h,-6,-104,.35,1.3,low);hay(h,-86,-170,.5,1.2,low);hay(h,58,-128,-.5,1.1,low);const v=group(land);h.into(v);settle(v);v.name='Inns and huts'
  for(let i=0;i<(low?16:34);i++){const x=i<12?-27+5.6*i+3*spread(i):-46+112*spread(i+5),z=i<12?-73-15*spread(i+61):-84-92*spread(i+77);if(hypot(x+6,z+104)<9||hypot(x+52,z+102)<13||slope(x,z)<1)continue;cow(b,x,z,6.28*spread(i+13),i,low)}
@@ -144,7 +147,7 @@ function build(m:Making){
  // A tall pole with the flag of the country, and benches before the inns.
  {const x=22,z=-86,y=slope(x,z),q=(u:number,h_:number):P3=>[x+u,y+15+h_,z+.35*sin(u*1.3)];b.pipe(P.white(),[[x,y-.5,z],[x,y+20,z]],.13,7,.08);for(let i=0;i<6;i++)b.leaf(paint('canvas',0xc8202c),q(.1+i*.75,0),q(.1+(i+1)*.75,0),q(.1+(i+1)*.75,4.5),q(.1+i*.75,4.5));for(const [u0,u1,v0,v1] of [[1.8,2.9,.8,3.7],[.9,3.8,1.75,2.75]])for(let i=0;i<4;i++){const a=u0+(u1-u0)*i/4,c=u0+(u1-u0)*(i+1)/4,o=(p:P3,s:number):P3=>[p[0],p[1],p[2]+s];b.quad(cream(),o(q(a,v0),.05),o(q(c,v0),.05),o(q(c,v1),.05),o(q(a,v1),.05));b.quad(cream(),o(q(c,v0),-.05),o(q(a,v0),-.05),o(q(a,v1),-.05),o(q(c,v1),-.05))}}
  for(let i=0;i<14;i++){const z=-52+i*7.4,x=54.5;b.slab(larch(),x,.76,z,.8,.07,4.4);for(const s of [-.75,.75])b.slab(larch(),x+s,.46,z,.3,.06,4.4);for(const e of [-1.7,1.7])b.slab(brown(),x,.38,z+e,1.3,.76,.12,'b')}for(let i=0,c=low?20:96;i<c;i++)k.person(52+7*r(),.02,-56+108*r(),false,-PI/2+(r()-.5)*4);for(let i=0,c=low?12:70;i<c;i++){const x=-46+104*r(),z=-64-6*r();k.person(x,max(0,slope(x,z)),z,i%3===0,(r()-.5)*.8)}
- const list:number[][]=[],put=(x:number,z:number,H:number)=>list.push([x,max(0,slope(x,z))-.3,z,H]);for(const [cx,cz,n,R] of [[-88,-96,14,18],[-120,-150,20,30],[66,-108,11,14],[-62,-196,16,26],[46,-206,14,20],[6,-228,12,24],[88,-88,9,13],[-96,-230,16,26],[100,-60,8,12],[104,0,9,14],[100,44,8,14],[92,-28,5,8]])for(let i=0;i<(low?round(n/2):n);i++){const a=2.4*i+cx,q=R*sqrt((i+.5)/n);put(cx+q*sin(a),cz+q*cos(a)*.8,13+10*spread(cx+i*3))}for(let i=0;i<(low?20:60);i++){const x=-150+380*spread(i+200),z=-268-50*spread(i+300);put(x,z,15+9*spread(i))}firs(land,list,low)
+ const list:number[][]=[],put=(x:number,z:number,H:number)=>list.push([x,max(0,slope(x,z))-.3,z,H]);for(const [cx,cz,n,R] of [[-88,-96,14,18],[-120,-150,20,30],[66,-108,11,14],[-62,-196,16,26],[46,-206,14,20],[6,-228,12,24],[88,-88,9,13],[-96,-230,16,26],[100,-60,8,12],[104,0,9,14],[100,44,8,14],[92,-28,5,8]])for(let i=0;i<(low?round(n/2):n);i++){const a=2.4*i+cx,q=R*sqrt((i+.5)/n);put(cx+q*sin(a),cz+q*cos(a)*.8,13+10*spread(cx+i*3))}for(let i=0;i<(low?20:60);i++){const x=-150+380*spread(i+200),z=-268-50*spread(i+300);put(x,z,15+9*spread(i))}firs(land,list,low);mound(land,pasture(plan(list,low),alpine,light,1.2,6),{x0:-218,x1:152,z0:-332,z1:80,nx:low?56:148,nz:low?62:164,h:slope,name:'Meadow'})
  const root=end();root.name='Cows and rails';return root
 }
 export const stgallen:Setting={

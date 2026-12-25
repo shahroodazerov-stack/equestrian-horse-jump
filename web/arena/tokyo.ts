@@ -11,8 +11,9 @@ import {Body,along,type P3} from './body'
 import {Face,membrane,plan,towers,type Tier} from './joinery'
 import {P,begin,flank,type Work} from './parts'
 import type {Setting} from './places'
-import {aired,ripple,summit} from './sward'
+import {aired,ripple} from './sward'
 import {paint,settle,shelter} from './surfaces'
+import {vista} from './vista'
 
 const {sin,cos,PI,abs,hypot,max,min,pow,round,floor,exp}=Math
 type M=T.Material
@@ -149,9 +150,6 @@ function garden(k:Work,low:boolean){
 
 // ---------------------------------------------------------------- far away
 const cam=(deg:number,d:number):[number,number]=>[-30+d*sin(deg*PI/180),66-d*cos(deg*PI/180)]
-const [fx,fz]=cam(31,1240)
-// Snow to the waist, the crater broken on one side, gullies that fan out from the top.
-const mountain=(x:number,z:number)=>{const dx=x-fx,dz=z-fz,r=hypot(dx,dz*2.2),a=Math.atan2(dx,dz*2.2),c=ripple(a*7+20+.002*r,r*.004),e=ripple(a*17+40,r*.007),H=248,y=H*1.075*exp(-pow(r/318,.94)),lip=H*(.965+.035*ripple(a*2.2+9,1)),gully=(1-abs(2*c-1))*13*min(1,r/110)*exp(-r/420)+5*(e-.5)*min(1,r/80)*exp(-r/500);return min(y,lip)-gully-6-7*max(0,1-r/24)}
 function city():Tier[]{
  const list:Tier[]=[],r=(i:number)=>{const s=sin(i*127.1+4)*43758.5453;return s-floor(s)};for(let i=0;i<46;i++){const deg=i<30?41+19*(i/29)+1.2*r(i):-9+17*((i-30)/15)+r(i),d=640+330*r(i+9),[x,z]=cam(deg,d),q=9+9*r(i+3),h=(38+62*r(i+21)*(i%4?.7:1.15))*(i<30?1:.62);list.push({p:plan(x,z,q,q*.8,4,.2*r(i+5)),b:-2,h,glass:[0x7e98a4,0x8aa1a8,0x6e8894][i%3],wall:[0xe6e3db,0xd6d0c4,0xcfd3d3,0xe0d6c6][i%4],way:([1,0,3,2] as const)[i%4],storey:4,bay:2.6});if(i%3===0)list.push({p:plan(x,z,q*.4,q*.4,4),b:h,h:h+5,glass:0,wall:0xd9d6cc,way:4})}
  return list
@@ -175,12 +173,13 @@ function keep(root:T.Object3D,low:boolean){
   y+=h+(i<3?2.0:0)}
  // A long white wall with loopholes on the bank, a turret at its end.
  for(const [u,l] of [[-52,30],[50,28]]){f.box(S,u-l-1,u+l+1,-3,7,-12,4,'b');f.box(W,u-l,u+l,7,10.4,2,3,'b');f.box(tile(),u-l-.4,u+l+.4,10.4,11,1.3,3.7)}{const g=new Face(b,...f.at(-74,0,-3),f.yaw);g.box(W,-7,7,7,13,-6,6,'b');skirt(g,{w:9,d:8,w1:5,d1:4.2,v:12.8,rise:2.2,lift:.7,low,wood:W,gap:.9,raft:9});g.box(W,-5,5,14.6,19.4,-4.4,4.4,'b');irimoya(g,{w:7.2,d:6.6,v:19.2,rise:4.6,lift:.8,low,wood:W,gap:.9,raft:9})}
- far(root,b,'Castle keep',1.6,1.3);hills(root,{name:'Hills of the west',h:58,z:640,k:7,murk:2.4,low,wave:2.7,seed:29,cloth:['#5c6f56','#6b7b5c','#4f6350','#7b8263'],wood:['#36493a','#435640','#2f4034'],trees:3600})
+ far(root,b,'Castle keep',1.6,1.3);hills(root,{name:'Hills of the west',h:58,z:640,k:7,murk:2.4,low,wave:2.7,seed:29,cloth:['#5c6f56','#6b7b5c','#4f6350','#7b8263']})
 }
 function build(m:Making){
  const {k,end}=begin(m,()=>1,2511),low=m.low,land=group(m.sc);land.name='Garden of the gate'
  garden(k,low);gate(land,-19,-92,1.12,low);pagoda(land,30,-122,1.28,.2,low);towers(land,city(),{murk:3,k:3.6,lit:m.night?.5:0,name:'City in the haze'});mast(land,low);keep(land,low)
- summit(land,{x0:fx-820,x1:fx+820,z0:fz-150,z1:fz+345,nx:low?120:300,nz:low?26:80,h:mountain,name:'The white mountain',murk:2.2,k:3.6,mist:1.9,damp:48,rock:0x6f7186,rock2:0x3f445c,line:138,soft:40,gully:.7,steep:.30,grain:3,tree:20,wood:0x3f5650,wood2:0x5d6f62})
+ // It floats: the air is thickest where the plain ends.
+ vista(land,'tokyo',{name:'The white mountain',low,sun:[104,30],murk:2.1,k:3.4,mist:2.6,damp:42})
  const root=end();root.name='White wall';return root
 }
 const pine=(x:number,z:number,h:number,i:number,w=.62)=>({kind:'pine' as const,x,z,h,w:h*w,yaw:i*2.1,tint:.8+.2*sin(i*3)**2})

@@ -26,6 +26,8 @@ export class Kit{
  steam:number[][]=[]
  // The bearing of the sun for the half behind the gate, by day and in the evening. See aside in city.ts.
  back?:[day:number,evening:number]
+ // A town on dry land that is only a part of the view: the hills and the sky of the place stay as they are.
+ plain=false
  rows:number[][]=[];solids:Solid[]=[];lamps:number[][]=[];feet:{name:string,c:[number,number][]}[]=[]
  constructor(readonly low:boolean){}
  skin(s:Skin){
