@@ -4,7 +4,6 @@
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {withLite} from './lite'
-import {rand} from './mesh'
 import {coat} from '../content/coats'
 import type {Horse} from '../content/wardrobe'
 import {filmOf,patchwork,patchesOf} from './hide'
@@ -14,43 +13,15 @@ import {withFace} from './horse/face-skin'
 import {grown} from './horse/whiskers'
 import {marksFor} from './horse/marks'
 import {maneStrands} from './horse/mane-strands'
-import {banded,type Knot} from './horse/crest-band'
+import {plaited as sewn,type Sewn} from './horse/crest-band'
 import {fit} from './fit'
 import type {Stride} from './horse/hair-swing'
 
 type Part='mane'|'forelock'|'plaits'|'thread'|'wisps'|'whiskers'|'long'|'lock'|'hogged'
 const parts=new Map<Part,{geometry:T.BufferGeometry,base:number}>()
 let strands:T.Texture|undefined,pending:Promise<void>|undefined
-// Where leather and cloth lie nobody sews a plait: two of them stood on the saddle cloth in front of
-// the rider's hands, and one came through the headpiece. The last three on the withers went, too: over a fence the skin
-// under them stretches, and each stood alone. Gives the number of corners before the forelock.
-function spared(g:T.BufferGeometry,base:number){
- const p=g.attributes.position,clear=(list:ArrayLike<number>,to=list.length)=>{const out:number[]=[];for(let i=0;i<to;i+=3){const x=(p.getX(list[i])+p.getX(list[i+1])+p.getX(list[i+2]))/3;if(x>.572&&(x<1.056||x>1.100))out.push(list[i],list[i+1],list[i+2])}return out}
- const all=g.index!.array,left=clear(all,base).length,lite=g.userData.lite as T.BufferAttribute|undefined
- g.setIndex(new T.BufferAttribute(new Uint32Array(clear(all)),1));if(lite){g.userData.liteBase=clear(lite.array,g.userData.liteBase).length;g.userData.lite=new T.BufferAttribute(new Uint32Array(clear(lite.array)),1)}
- return left
-}
-// Fifteen plaits by one hand are alike, and by no hand the same: one thick and one thin, one turned in too far, one that has slipped a
-// little, one that sits lower. Towards the poll the hair is thinner, and so are they. As they come from the file they were beads on a string. Each is changed round its own middle, most at its
-// head and not at all where its hair leaves the neck, so nothing opens.
-let knots:Knot[]=[]
-function uneven(list:T.BufferGeometry[]){
- const n=15,a=.507,b=1.030,at=(i:number)=>a+(b-a)*(i/(n-1))**.97,of=(x:number)=>{let i=0;while(i<n-1&&x>(at(i)+at(i+1))/2)i++;return i},mid=Array.from({length:n},()=>[0,0,0,0]),main=list[0].attributes.position
- const r=rand(1733),own=mid.map((_,i)=>({size:(.93+.36*r()**.9)*(1.06-.20*(i/(n-1))**1.6),deep:1.45+.70*r(),turn:(r()+r()-1)*1.7,along:(r()+r()-1)*.0080,down:(r()+r()-1)*.0060+.0070,in_:-.0025+.0035*r()}))
- for(let i=0;i<main.count;i++){const x=main.getX(i),y=main.getY(i),z=main.getZ(i);if(x>1.05||z<.008)continue;const m=mid[of(x)];m[0]+=x;m[1]+=y;m[2]+=z;m[3]++}
- for(const g of list){const p=g.attributes.position
-  for(let i=0;i<p.count;i++){
-   const x=p.getX(i);if(x>1.05)continue
-   const k=of(x),m=mid[k],o=own[k];if(!m[3])continue
-   const cx=m[0]/m[3],cy=m[1]/m[3],cz=m[2]/m[3],dx=x-cx,dy=p.getY(i)-cy,dz=p.getZ(i)-cz,far=Math.hypot(dx,dy)/.0205,held=Math.max(0,1-far**3)
-   if(!held)continue
-   const s=1+(o.size-1)*held,u=o.turn*held,c=Math.cos(u),q=Math.sin(u)
-   p.setXYZ(i,cx+s*(dx*c-dy*q)+o.along*held,cy+s*(dx*q+dy*c)+o.down*held,cz-o.in_*held+dz*(dz>0?1+(o.deep-1)*held:1))
-  }
-  p.needsUpdate=true
- }
- knots=mid.flatMap((m,i)=>m[3]&&m[0]/m[3]>.572?[{x:m[0]/m[3]+own[i].along,z:m[2]/m[3]-.007,size:own[i].size}]:[])
-}
+// Of the plaits in the file only the one on the forehead is taken; those of the crest are made on the skin (horse/crest-band.ts). from: where it begins.
+const foretop=(g:T.BufferGeometry,base:number)=>{g.userData.from=base;g.userData.liteFrom=g.userData.liteBase??0;return g}
 export function loadHair(){
  return pending??=Promise.all([
   // The loose hair, and what is sewn or grows singly: plaits, thread, feelers.
@@ -60,9 +31,8 @@ export function loadHair(){
     if(!(o instanceof T.Mesh))return
     const {part,base}=o.geometry.userData as {part:Part,base:number}
     if(part==='whiskers')grown(o.geometry)
-    parts.set(part,{geometry:o.geometry,base:/^(plaits|thread|wisps)$/.test(part)?spared(o.geometry,base):base})
+    parts.set(part,{geometry:/^(plaits|thread|wisps)$/.test(part)?foretop(o.geometry,base):o.geometry,base})
    })
-   if(file==='plaits')uneven((['plaits','thread','wisps'] as const).flatMap(k=>parts.get(k)?.geometry??[]))
   }),
   (async()=>{
    const img=new Image();img.src='./horse/strands.webp';await img.decode()
@@ -232,7 +202,7 @@ export function hairMaterial(o:Options){
    // At the edge of a thin strand the colour is carried on past its end and falls below nought.
    // A power of that is no number, and the picture had black squares there.
    ${o.own?'dye=max(vColor.rgb,vec3(0.));dye*=.34+1.3*dot(dye,vec3(.3,.6,.1));dye*=.62+.85*st.r;diffuseColor.rgb=vec3(1.);':''}
-   ${o.solid&&!o.scalp?'// The band under the plaits is hair packed on hair. What shines is the plait, and between them it is black.\n   dye*=1.-.50*lockOf.a*smoothstep(.16,.03,dot(dye,vec3(.3,.6,.1)));':''}
+   ${o.solid&&!o.scalp?'// The band under the plaits is hair packed on hair, darker than the plait.\n   dye*=1.-.30*lockOf.a*smoothstep(.16,.03,dot(dye,vec3(.3,.6,.1)));':''}
    ${o.scalp?`if(lockOf.a>.5){
     // The knot is a rope of two strands laid round one and a half times. Between its turns no light comes, and seen from the
     // rail that is all one sees of it: without it a ball sat on the nape. At its outline single hairs stand off.
@@ -282,19 +252,27 @@ export function hairMaterial(o:Options){
    vec3 inner_=pow(max(hairDye,vec3(0.)),vec3(.58));
    ${o.scalp?'':'{float l_=dot(hairDye,vec3(.3,.6,.1)),k_=smoothstep(.010,.055,l_);inner_=mix(vec3(1.08,.98,.93)*pow(max(l_,0.),.58)*.72,inner_,k_);}'}
    #undef RE_Direct
-   #define RE_Direct(L,P,N,V,C,M,R) RE_Direct_Physical(L,P,N,V,C,M,R);{vec3 f0=fibre(L.direction,V,N,hairT,-.10+glint*(1.-.5*wet_),130.+190.*wet_,20.),f1=fibre(L.direction,V,N,hairT,.16+glint,30.,9.);R.directSpecular+=L.color*gloss0*gleam*${o.solid&&!o.scalp?'(1.-lockOf.a)*':''}(${loose?'mix(.14+3.9*pow(lockOf.r,6.),.38+.80*lockOf.r*lockOf.r,lockOf.a)*.5*':o.strand?.scale?'.3*':''}${tail?'roll_*mix(.55+7.*pow(lockOf.r,4.5),.80+2.2*lockOf.r*lockOf.r,many_.x)*1.05*':''}(1.+2.4*wet_)*${o.strand?.scale&&!o.strand.ribbon?'vec3(.0104,.0086,.0079)*(1.+3.2*tinted_(hairDye))':'vec3(.0112,.0102,.0092)'}*(f0.x+.2*f0.y)*f0.z+inner_*${o.own?'mix(.55,1.,smoothstep(.0,.05,dot(hairDye,vec3(.3,.6,.1))))*':''}(.066*f1.x+.018*f1.y)*f1.z)*(.35+.65*hairSky);R.directDiffuse+=L.color*hairDye*.318*.35*max(0.,.55-max(0.,dot(N,L.direction)))*hairSky;${o.strand?'R.directDiffuse+=L.color*'+(tail?'(hairDye*.42+(1.-wet_)*vec3(.0170,.0088,.0044)*smoothstep(.22,1.,lockOf.g)*(.35+1.5*lockOf.r))':'hairDye*.36')+'*pow(saturate(-dot(L.direction,V)),3.)*(.25+.75*smoothstep(.15,.95,lockOf.g));':''}}
+   #define RE_Direct(L,P,N,V,C,M,R) RE_Direct_Physical(L,P,N,V,C,M,R);{vec3 f0=fibre(L.direction,V,N,hairT,-.10+glint*(1.-.5*wet_),130.+190.*wet_,20.),f1=fibre(L.direction,V,N,hairT,.16+glint,30.,9.);R.directSpecular+=L.color*gloss0*gleam*${o.solid&&!o.scalp?'(1.-.6*lockOf.a)*':''}(${loose?'mix(.14+3.9*pow(lockOf.r,6.),.38+.80*lockOf.r*lockOf.r,lockOf.a)*.5*':o.strand?.scale?'.3*':''}${tail?'roll_*mix(.55+7.*pow(lockOf.r,4.5),.80+2.2*lockOf.r*lockOf.r,many_.x)*1.05*':''}(1.+2.4*wet_)*${o.strand?.scale&&!o.strand.ribbon?'vec3(.0104,.0086,.0079)*(1.+3.2*tinted_(hairDye))':'vec3(.0112,.0102,.0092)'}*(f0.x+${o.solid&&!o.scalp?'mix(.2,.5,lockOf.a)':'.2'}*f0.y)*f0.z+inner_*${o.own?'mix(.55,1.,smoothstep(.0,.05,dot(hairDye,vec3(.3,.6,.1))))*':''}(.066*f1.x+.018*f1.y)*f1.z)*(.35+.65*hairSky);R.directDiffuse+=L.color*hairDye*.318*.35*max(0.,.55-max(0.,dot(N,L.direction)))*hairSky;${o.strand?'R.directDiffuse+=L.color*'+(tail?'(hairDye*.42+(1.-wet_)*vec3(.0170,.0088,.0044)*smoothstep(.22,1.,lockOf.g)*(.35+1.5*lockOf.r))':'hairDye*.36')+'*pow(saturate(-dot(L.direction,V)),3.)*(.25+.75*smoothstep(.15,.95,lockOf.g));':''}}
    #include <lights_fragment_begin>
    #undef RE_Direct
-  `).replace('#include <opaque_fragment>',(o.solid&&!o.scalp?'outgoingLight*=1.-.50*lockOf.a*smoothstep(.10,.02,dot(diffuseColor.rgb,vec3(.3,.6,.1)));\n   ':'')+'#include <opaque_fragment>').replace('#include <aomap_fragment>',`
+  `).replace('#include <opaque_fragment>','#include <opaque_fragment>').replace('#include <aomap_fragment>',`
    ${o.strand?.scale?`// In the shadow of the lock above, pale hair still glows with what its neighbours hand on.
    {float pale_=dot(hairDye,vec3(.3,.6,.1));reflectedLight.indirectDiffuse*=(1.+2.6*sqrt(pale_))*pow(hairDye/max(pale_,1e-3),vec3(.20));}`:''}
-   reflectedLight.indirectDiffuse*=hairSky;reflectedLight.indirectSpecular*=hairSky*.6;${o.solid&&!o.scalp?'reflectedLight.indirectSpecular*=1.-.8*lockOf.a;':''}
+   reflectedLight.indirectDiffuse*=hairSky;reflectedLight.indirectSpecular*=hairSky*.6;${o.solid&&!o.scalp?`reflectedLight.indirectSpecular*=1.-.4*lockOf.a;
+   #if NUM_HEMI_LIGHTS>0||defined(USE_ENVMAP)
+   {
+    // Wetted and combed flat it has one long soft shine from the sky or the roof, that runs down the crest across the hair; on a plait the
+    // same light is a bright bow on every turn, and between the turns it is black.
+    vec3 up_=normalize((viewMatrix*vec4(.12,1.,.10,0.)).xyz);vec4 f_=vec4(fibre(up_,normalize(vViewPosition),normal,hairT,(st.r-.5)*.30,mix(26.,9.,lockOf.a),4.),0.);
+    reflectedLight.indirectSpecular+=irradiance*mix(vec3(.0125,.0120,.0118),hairDye*.42+.0035,smoothstep(.02,.12,dot(hairDye,vec3(.3,.6,.1))))*f_.x*f_.z*mix(3.2,.32,lockOf.a)*hairSky*(.55+.9*st.r);
+   }
+   #endif`:''}
    ${veil?`// Alone before the light a black hair is brown: day comes through it where it is thin.
    #if NUM_HEMI_LIGHTS>0||defined(USE_ENVMAP)
    reflectedLight.indirectDiffuse+=irradiance*vec3(.0062,.0034,.0018)*(1.-wet_)*smoothstep(.45,1.,along)*(.3+1.5*lockOf.r);
    #endif`:''}
    #if NUM_HEMI_LIGHTS>0||defined(USE_ENVMAP)
-   reflectedLight.indirectSpecular+=reflectedLight.indirectDiffuse*pow(max(hairDye,vec3(.004)),vec3(-.42))*.055${o.solid&&!o.scalp?'*(1.-.8*lockOf.a)':''};
+   reflectedLight.indirectSpecular+=reflectedLight.indirectDiffuse*pow(max(hairDye,vec3(.004)),vec3(-.42))*.055${o.solid&&!o.scalp?'*(1.-.4*lockOf.a)':''};
    #endif
    ${o.own?`#if defined(USE_ENVMAP)&&defined(ENVMAP_TYPE_CUBE_UV)
    {
@@ -312,7 +290,7 @@ export function hairMaterial(o:Options){
  }
  // A mane lies open to the sky and to every lamp of the ring, with hair beside hair: half
  // of what a single strand would mirror is lost on the next.
- m.customProgramCacheKey=()=>'hair-32'+[!!o.own,!!o.solid,!!o.scalp,!!o.sway,!!o.fine,!!o.below,...(o.pied?['pied']:[]),...(o.thin?[o.bare?'thin-bare':'thin']:[]),...(o.strand?['strand'+[o.strand.last,o.strand.scale,!!o.strand.ribbon,!!o.strand.bare,veil]]:[])].join()
+ m.customProgramCacheKey=()=>'hair-33'+[!!o.own,!!o.solid,!!o.scalp,!!o.sway,!!o.fine,!!o.below,...(o.pied?['pied']:[]),...(o.thin?[o.bare?'thin-bare':'thin']:[]),...(o.strand?['strand'+[o.strand.last,o.strand.scale,!!o.strand.ribbon,!!o.strand.bare,veil]]:[])].join()
  return m
 }
 // The hair of a rider far away, as one of the pieces of web/people/suit.ts: the same strands
@@ -391,9 +369,9 @@ export function crest(root:T.Object3D,horse:T.SkinnedMesh,look:Horse,plaited:boo
  const mane=new T.Group();mane.name='Mane';root.add(mane);fur(mane,horse)
  const {pied,hair}=coat(look.coat),{mane:base,tip}=hair,pale=new T.Color(base).getHSL({h:0,s:0,l:0}).l>.2
  const dye=new T.Color(base),end=new T.Color(tip).lerp(dye,pale?.35:.6),sway:Breeze={value:new T.Vector4()}
- let laid:ReturnType<typeof banded>|undefined
+ let laid:Sewn|undefined
  const add=(part:Part,mat:T.Material,all=true)=>{
-  const found=part==='plaits'&&laid||parts.get(part)
+  const own=laid&&(part==='plaits'||part==='wisps'||part==='thread')?laid[part]:undefined,found=own?{geometry:own,base:own.userData.base as number}:parts.get(part)
   if(!found)return
   let g=found.geometry
   if(!all){g=g.clone();g.setDrawRange(0,found.base)}
@@ -405,10 +383,10 @@ export function crest(root:T.Object3D,horse:T.SkinnedMesh,look:Horse,plaited:boo
  // the skin they stand in: in the colour of straw he had straw sticking to him under the eye.
  const own=marksFor(bodyOf(horse.skeleton)),fine=add('whiskers',single(pale?0x8d867d:dye.clone().lerp(new T.Color(0x9c8266),.03+.6*Math.min(.16,dye.r)),plaited?Math.min(.5,own.feelers):own.feelers,.9));if(fine){fine.castShadow=false;unsent(fine,[1.42,1.72,0],.5,horse.skeleton.getBoneByName('Poll'));const film=low?undefined:filmOf(horse.material as T.Material);if(film)withFace(fine.material as T.Material,film,horse.skeleton.bones.findIndex(b=>b.name==='Jaw'),true)}
  if(plaited){
-  const sewn=parts.get('plaits');if(sewn){const band=banded(sewn.geometry,horse.geometry,fit.crest,knots,sewn.base,low);laid=band}
+  laid=sewn(horse.geometry,fit.crest,low,{plaits:parts.get('plaits')?.geometry,wisps:parts.get('wisps')?.geometry,thread:parts.get('thread')?.geometry})
   add('plaits',hairMaterial({root:dye.clone().multiplyScalar(pale?1.15:.85),tip:end.clone().lerp(dye,.6),solid:true,gloss:1.35,pied}),!bonnet)
-  // Half a millimetre thick, it has no shadow of its own that anybody could see.
-  const thread=add('thread',new T.MeshStandardMaterial({color:pale?0xb9b4aa:0x231d1a,roughness:1}),!bonnet);if(thread)thread.castShadow=false
+  // The thread of the crest is part of the plaits. That of the forehead is half a millimetre thick and has no shadow that anybody could see.
+  const thread=bonnet?undefined:add('thread',new T.MeshStandardMaterial({color:pale?0xb9b4aa:0x231d1a,roughness:1}));if(thread)thread.castShadow=false
   const stray=add('wisps',single(dye.clone().lerp(end,.35)),!bonnet);if(stray){stray.castShadow=false;unsent(stray,[.85,1.88,0],.6,horse.skeleton.getBoneByName('Neck'))}
   return {mane,plaited,set:(_t:number,_speed:number,_sweep:number,_touch:number,_ride?:Stride)=>{}}
  }
