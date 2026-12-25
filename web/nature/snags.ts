@@ -45,7 +45,7 @@ export const silverShader=`
   vec3 c=mix(vec3(.150,.142,.132),vec3(.475,.462,.435),clamp(.12+.62*wide+.42*grain,0.,1.));c=mix(c,vec3(.30,.215,.135),.55*smoothstep(.60,.78,noise(vec2(q.x*5.,q.y*.7+w_.x*7.))));c*=1.-.78*crack;
   // Charcoal: from the foot up in tongues, and one whole side of some. It breaks into small shining blocks.
   float tongue=y+1.4*(noise(vec2(q.x*4.3,w_.x*13.+y*.16))-.5)*4.,coal=smoothstep(.5,-.5,tongue-w_.y*11.)*step(.02,w_.y);coal=max(coal,smoothstep(.62,.70,noise(vec2(q.x*2.1+w_.x*21.,y*.21)))*step(.35,w_.y));coal*=mix(1.,.55,step(.6,b_.z));
-  vec2 k=q*vec2(17.,9.)+noise(q*6.)*.9;vec2 f=abs(fract(k+vec2(.5*step(1.,mod(k.y,2.)),0.))-.5);float block=smoothstep(.36,.49,max(f.x,f.y));vec3 black=mix(vec3(.026,.024,.024),vec3(.004),block)*(.6+.8*grain);
+  vec2 k=q*vec2(31.,19.)+vec2(noise(q*9.),noise(q*9.+5.))*2.6+vec2(noise(q*23.),noise(q*23.+3.))*.8;vec2 f=abs(fract(k+vec2(.5*step(1.,mod(k.y,2.)),0.))-.5);float block=smoothstep(.34,.50,max(f.x,f.y))*(.35+.65*noise(q*4.+w_.x*9.));vec3 black=mix(vec3(.024,.022,.022),vec3(.005),block)*(.5+1.*grain);
   // The edge of the burn is brown, and ash clings above it.
   c=mix(c,vec3(.115,.070,.040),.7*smoothstep(0.,.5,coal)*smoothstep(1.,.5,coal));c=mix(c,black,smoothstep(.35,.8,coal));
   if(w_.z>0.){float s=y-w_.z;c*=mix(.34,1.,smoothstep(-.02,.34,s+.12*(grain-.5)));c=mix(c,vec3(.055,.070,.022),.7*smoothstep(.16,.02,abs(s-.07))*wide);}

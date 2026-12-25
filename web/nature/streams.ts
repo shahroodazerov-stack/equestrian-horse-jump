@@ -12,7 +12,7 @@ import {placeProp} from './props'
 import {wayOf} from './progress'
 import {waterSheets} from './waves'
 import {breath,windShader} from './wind'
-import {clearOf,creekAt,creekTop,roomsOf,stepsOf,type Room} from './rooms'
+import {clearOf,creekAt,creekTop,roomsOf,stepsOf,type Room,pondTop} from './rooms'
 
 type Stone={m:number,d:number,s:number}      // metre, how far from the middle of the stream, its size
 const beds=new WeakMap<Relief,Map<Room,Stone[]>>()
@@ -35,7 +35,7 @@ export function inStream(r:Relief,x:number,v:number,room=1.6){
 export function bedOf(root:T.Object3D,r:Relief,o:Room,low:boolean){
  const way=wayOf(r),c=o.creek!,p:[number,number,number]=[0,0,0],q=rand(3100+Math.round(o.from)),clear=clearOf(r),brown=r.c.land==='heather'
  for(const s of stonesIn(r,o)){if(low&&s.s<.34)continue;const [mid]=creekAt(o,s.m);way.point(s.m,c.side*(mid+s.d),p);const top=creekTop(r.c,way,o,s.m+.6);if(clear(p[0],p[1])<4.5+s.s*.7)continue
-  placeProp(root,'boulder',p[0],Math.min(top-.10,r.height(p[0],p[1])+.25)-.30*s.s,-p[1],q()*6.283,{size:[s.s*(1+.35*q()),s.s*(.78+.36*q()),s.s*(1+.2*q())],dye:brown?[.42,.52,.58]:[.44,.70,.88]})}
+  placeProp(root,'boulder',p[0],Math.min(top-.10,r.height(p[0],p[1])+.25)-.30*s.s,-p[1],q()*6.283,{size:[s.s*(1+.35*q()),s.s*(.78+.36*q()),s.s*(1+.2*q())],dye:brown?[.36,.47,.56]:[.33,.60,.82]})}
  // Shingle: stones from a fist to a head, wet and dark at the water, dry and pale above it.
  const at:T.Matrix4[]=[],tones:T.Color[]=[],turn=new T.Quaternion(),e=new T.Euler();for(let i=0,n=Math.round((o.to-o.from)*(low?5:17));i<n;i++){
   const m=o.from+4+(o.to-o.from-8)*q(),[mid,half]=creekAt(o,m),side=q()<.5?-1:1,d=q()<.42?(2*q()-1)*half:side*(half*.80+1.55*q()*q()+.1),s=.050+.15*q()**2.2;way.point(m,c.side*(mid+d),p);if(clear(p[0],p[1])<4.6)continue
@@ -52,6 +52,12 @@ function pebble(){
   s.fragmentShader=`varying vec3 l_;varying float o_;uniform highp sampler2DArray sheet;${noiseShader}\n`+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
    {vec4 a=texture(sheet,vec3(l_.xz*.09+l_.y*.07+o_*9.,${layer.cliff}.));float l=dot(a.rgb,vec3(.3,.6,.1))/.40,band=noise(vec2(dot(l_,vec3(2.1,5.3,1.4))+o_*40.,o_*9.));diffuseColor.rgb*=(.45+.62*l)*mix(.72,1.35,band)*mix(vec3(1.),o_>.72?vec3(1.18,.92,.72):o_>.45?vec3(.86,1.,1.04):vec3(1.),.8);}`)}
  m.customProgramCacheKey=()=>'shingle';return m
+}
+// Still water beside the way is one more piece of the sheet that the river has: it mirrors as the river does.
+export function pondSheets(r:Relief,p:number[],along:number[],index:number[]){
+ const way=wayOf(r),e:[number,number,number]=[0,0,0]
+ for(const o of roomsOf(r.c)){const w=o.pond;if(!w)continue;const y=pondTop(r.c,o),S=w.shore,a=S[0][0]-5,b=S[S.length-1][0]+5,n=Math.ceil((b-a)/3),off0=Math.min(...S.map(v=>v[1]))-1.5,off1=Math.max(...S.map(v=>v[2]))+5,k=14,at=p.length/3
+  for(let i=0;i<=n;i++)for(let j=0;j<=k;j++){way.point(a+(b-a)*i/n,w.side*(off0+(off1-off0)*(j/k)**1.4),e);p.push(e[0],y,-e[1]);along.push(0,0);if(i&&j){const t=at+i*(k+1)+j;index.push(t-k-2,t-k-1,t-1,t-1,t-k-1,t)}}}
 }
 // The surface. Attributes: `run` metres along and across, `deed` how white it is made here, how fast it goes, how near the
 // bank, and how steep it falls.
@@ -84,7 +90,7 @@ export function streams(sc:T.Scene,root:T.Object3D,r:Relief,{key,fill,sun,clock,
 function water(sc:T.Scene,r:Relief,{key,fill,sun,clock,low}:Air){
  const sky=(sc.getObjectByName('Cloud layer') as T.Mesh<T.BufferGeometry,T.ShaderMaterial>|undefined)?.material.uniforms,fog=sc.fog as T.FogExp2|null,{waves,lace}=waterSheets(),peat=r.c.land==='heather',w=r.b.wood,l=.3*w[0]+.59*w[1]+.11*w[2],k=Math.min(1,.06/l)
  const m=new T.ShaderMaterial({name:'Stream',transparent:true,depthWrite:false,premultipliedAlpha:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,defines:{...(sky?.plate?{SKY:''}:{}),...(low?{PLAIN:''}:{})},
-  uniforms:{plate:sky?.plate??{value:null},azimuth:sky?.azimuth??{value:0},bias:sky?.bias??{value:1},gain:sky?.gain??{value:1},key:{value:key},fill:{value:fill},sun:{value:sun},clock,breath,waves:{value:waves},lace:{value:lace},wood:{value:new T.Vector3(w[0]*k,w[1]*k,w[2]*k)},chart:{value:r.map??null},box:{value:r.box},air:{value:fog?.color??new T.Color(.6,.7,.8)},haze:{value:fog?.density??0},body:{value:new T.Vector3(...(peat?[.040,.0165,.0045]:[.012,.032,.027]) as [number,number,number])}},
+  uniforms:{plate:sky?.plate??{value:null},azimuth:sky?.azimuth??{value:0},bias:sky?.bias??{value:1},gain:sky?.gain??{value:1},key:{value:key},fill:{value:fill},sun:{value:sun},clock,breath,waves:{value:waves},lace:{value:lace},wood:{value:new T.Vector3(w[0]*k,w[1]*k,w[2]*k)},chart:{value:r.map??null},box:{value:r.box},air:{value:fog?.color??new T.Color(.6,.7,.8)},haze:{value:fog?.density??0},body:{value:new T.Vector3(...(peat?[.040,.0165,.0045]:[.010,.027,.022]) as [number,number,number])}},
   vertexShader:`attribute vec2 run,flow;attribute vec4 deed;varying vec2 run_,flow_;varying vec4 deed_;varying vec3 at3,up3;void main(){run_=run;flow_=flow;deed_=deed;at3=position;up3=normal;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,
   fragmentShader:`varying vec2 run_,flow_;varying vec4 deed_;varying vec3 at3,up3;uniform sampler2D plate,waves,lace,chart;uniform vec4 box;uniform float azimuth,bias,gain,clock,fill,haze;uniform vec3 key,sun,wood,air,body;${noiseShader}${windShader}
    vec3 heavens(vec3 d){
@@ -111,12 +117,12 @@ function water(sc:T.Scene,r:Relief,{key,fill,sun,clock,low}:Air){
     float open_=textureLod(chart,(at3.xz-box.xy)/box.zw,0.).b,lum=1.;
     vec3 col=sky_*f;float cover=f;
     // A clear pool: the deeper, the more of its own colour; at the bank one sees the stones as they are.
-    float deep=bank*(1.-.75*clamp(speed*.6-.2,0.,1.));vec3 own=body*(key*.30*open_+fill*.55);float thick=.52*smoothstep(.05,1.,deep);col+=own*thick*(1.-f);cover=mix(cover,1.,thick*.72);
-    {vec3 hv=normalize(sun-eye);float v2=.0032+.010*min(1.,speed);vec2 gl=hv.xz/max(.05,hv.y)-n.xz/max(.2,n.y);float g=exp(-dot(gl,gl)/(2.*v2))/(6.2832*v2);col+=key*min(g*.010,3.2)*open_*(.3+1.4*smoothstep(.45,.75,fine_));}
-    float white=deed_.x,much=clamp(white*1.18+.30*smoothstep(.62,.95,body_)*smoothstep(.4,.9,speed)+.16*(body_-.5),0.,1.25);
+    float deep=bank*(1.-.75*clamp(speed*.6-.2,0.,1.));vec3 own=body*(key*.30*open_+fill*.55);float thick=${peat?'.62':'.40'}*smoothstep(.05,1.,deep);col+=own*thick*(1.-f);cover=mix(cover,1.,thick*.72);
+    {vec3 hv=normalize(sun-eye);float v2=.0032+.010*min(1.,speed);vec2 gl=hv.xz/max(.05,hv.y)-n.xz/max(.2,n.y);float g=exp(-dot(gl,gl)/(2.*v2))/(6.2832*v2);col+=key*min(g*.010,2.4)*open_*(.25+1.2*smoothstep(.45,.75,fine_))*(.18+.82*smoothstep(.35,1.1,speed));}
+    float white=deed_.x,much=clamp(white*1.34+.30*smoothstep(.62,.95,body_)*smoothstep(.4,.9,speed)+.16*(body_-.5),0.,1.25);
     float foam=smoothstep(1.02-.98*much,1.30-.86*much,net*.80+.30*(fine_-.4)+.16*body_);foam=max(foam,smoothstep(.40,.66,cord+.30*white)*smoothstep(.10,.42,fall));
     // Rags of it turn in the pools and gather at the edge.
-    foam=max(foam,.72*smoothstep(.80,.95,net*.62+.50*body_+.20*(1.-bank)));foam*=smoothstep(.0,.42,bank+.15*(fine_-.5));
+    foam=max(foam,.60*smoothstep(.80,.95,net*.62+.50*body_+.20*(1.-bank))*smoothstep(.56,.74,noise(vec2(q.x*.21,q.y*.5)+7.)));foam*=smoothstep(.0,.42,bank+.15*(fine_-.5));
     float shade=.58+.55*(fine_*.5+net*.5)+.24*cord*step(.1,fall);vec3 w=vec3(.78,.83,.84)*.3183*(key*(.52*open_+.06)*(.74+.4*dot(n,sun))+fill*1.05)*shade;
     // Under the foam the water is full of air and glows green.
     float milk=smoothstep(.25,1.,white)*(1.-foam)*.55*bank;col=mix(col,mix(w,w*vec3(${peat?'1.05,.80,.52':'.62,.92,.86'}),.8)*.62,milk);cover=mix(cover,1.,milk*.85);

@@ -33,6 +33,7 @@ import {kickUp} from './kick-up'
 import {dressFences} from './fence-dress'
 import {skylights,sunbeams} from './sunbeams'
 import {stones} from './nature/stones'
+import {driftOf} from './nature/drifts'
 import {haze} from './nature/haze'
 import {wayside} from './nature/wayside'
 import type {Impression} from './footing'
@@ -391,6 +392,7 @@ function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,fields:read
  const matrix=new T.Matrix4(),size=new T.Vector3(),lean=new T.Matrix4(),seen=new T.Vector3(Infinity,0,0);let hx=0,hv=0,rx=0,rv=0,away=false,oa=Infinity,ob=Infinity,stale=true
  const {r:river,f,l}=riverOf(c)!,reeds=kinds.indexOf(kinds.includes('rush')?'rush':'tall'),moor=c.land==='heather',west=c.land==='alps',japan=c.land==='blossom',habit=(k:string)=>japan?underCherries[k]:k==='heather'&&!moor?undefined:stand[k],planned=!japan&&b.herbs.some(h=>habit(h[0])),
   high=(x:number,v:number)=>r.height(x,v)-r.level[Math.min(r.h.length-1,Math.max(0,Math.round((-v-r.z0)/step)*r.nx+Math.round((x-r.x0)/step)))]
+ const drift=driftOf(r)
  // Beside the way through the lavender it stands nearer than in the other fields.
  const own=fields.filter(f=>'berth' in f),near_=(x:number,v:number)=>own.length>0&&r.near(x,v)>4.9&&rowAt(own,x,v)!==undefined
  function fill(a:number,e:number){
@@ -402,7 +404,7 @@ function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,fields:read
     // One kind leads in every drift, others mix in. The straight way to a fence stays as open as the ride.
     x=(a+q())*width;v=(e+q())*width
     const shade=wood(x,v),near_=planned?c.g.reduce((m,g)=>g.k?Math.min(m,Math.hypot(x-g.p[0],v-g.p[1])):m,99):99,lane=planned?c.g.reduce((m,g)=>{if(!g.k)return m;const a=x-g.p[0],e=v-g.p[1],k=-(a*g.d[0]+e*g.d[1]);return k>0&&k<58?Math.min(m,Math.abs(a*g.d[1]-e*g.d[0])+3*smooth(42,58,k)):m},99):99,off=planned?Math.min(r.near(x,v),lane)*smooth(9,17,near_):japan?r.near(x,v):0,wet=planned?high(x,v):0,own_=inRoom(r,x,v),fall=planned?Math.hypot(r.height(x+2,v)-r.height(x-2,v),r.height(x,v+2)-r.height(x,v-2))/4:0
-    const w=b.herbs.map(([kind,share,,at],k)=>habit(kind)?share*1.25*Math.max(habit(kind)!(x,v,shade,off,l.strand?9:wet,fall)*(gloss.test(kind)?1-.9*own_:1),own_*smooth(2.6,4.4,off)*(.35+.5*shade)*Number(!sunny.test(kind))):share*Math.max(.04,1-1.5*Math.abs(at-shade))*(.12+2.2*smooth(.36,.74,noise(x*.075+k*31.7,v*.075+k*7.1))));let p=q()*Math.max(w.reduce((m,n)=>m+n,0),planned?.22:0);main=0
+    const w=b.herbs.map(([kind,share,,at],k)=>habit(kind)?share*1.25*Math.max(drift?drift(kind,x,v,off):0,habit(kind)!(x,v,shade,off,l.strand?9:wet,fall)*(gloss.test(kind)?1-.9*own_:1),own_*smooth(2.6,4.4,off)*(.35+.5*shade)*Number(!sunny.test(kind))):share*Math.max(.04,1-1.5*Math.abs(at-shade))*(.12+2.2*smooth(.36,.74,noise(x*.075+k*31.7,v*.075+k*7.1))));let p=q()*Math.max(w.reduce((m,n)=>m+n,0),planned?.22:0);main=0
     while(main<w.length&&(p-=w[main])>0)main++
     if(main===w.length)main=planned?-1:main-1
    }

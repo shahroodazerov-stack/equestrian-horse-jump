@@ -1,6 +1,7 @@
 import {cast,roster} from './crowd'
 import {fordsOf,type Course,type Gate} from '../content/courses'
-import {heightOn} from './wild-relief'
+import {heightOn,relief} from './wild-relief'
+import {inStream} from './nature/streams'
 import {waterAt} from '../content/country'
 import {rand} from './mesh'
 const {atan2}=Math
@@ -11,7 +12,7 @@ export function ropeOffset(c:Course,g:Gate){
  return c.g.some(q=>q.num===g.num&&q.alt)?15.25:fordsOf(c).includes(g.num)?9:6.7
 }
 export function audience(c:Course){
- const seats=[]
+ const seats=[],land=c.land?relief(c):undefined
  for(const g of c.g.filter(q=>q.k&&!q.alt)){
   const river=fordsOf(c).includes(g.num),rope=ropeOffset(c,g)
   const random=rand(13877*g.num+456)
@@ -30,7 +31,7 @@ export function audience(c:Course){
     const d=(rope+margin)*side
     const x=g.p[0]+g.d[0]*f+g.d[1]*d,z=-g.p[1]-g.d[1]*f+g.d[0]*d
     // Nobody stands in the river.
-    if(c.land&&heightOn(c,x,-z)<(waterAt(c,x,-z)??-99)+.12){random();random();random();random();random();continue}
+    if(c.land&&heightOn(c,x,-z)<(waterAt(c,x,-z)??-99)+.12||land&&inStream(land,x,-z,1.2)){random();random();random();random();random();continue}
     const width=.87+.22*random(),height=.873+.17*random()
     const angle=atan2(g.p[0]-x+(river?5:1)*g.d[0],-g.p[1]-z-(river?5:1)*g.d[1])+(random()-.5)*.46
     kind=(kind+1+Math.floor(random()*6))%8

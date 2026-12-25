@@ -10,20 +10,25 @@ import {inStream} from './streams'
 import {growStems,type Spot,type Stem} from './stems'
 import {raiseSnags,type Snag} from './snags'
 import {ringKeep,rings,slabs,standing} from './gneiss'
+import {clachan,clapper,peatbank} from './clachan'
+import {beaver} from './beaver'
 
 export type Ground={root:T.Object3D,r:Relief,o:Room,no:number,clock:T.IUniform<number>,low:boolean,q:()=>number,
  // The place at a metre and so far to the side: x, v, height, metres to the nearer way, and whether something of a height may stand there.
- at:(m:number,off:number)=>{x:number,v:number,y:number,free:number,seen:boolean}}
+ at:(m:number,off:number)=>{x:number,v:number,y:number,free:number,seen:boolean},
+ // Metres to the nearer way, and whether something so high at a point leaves the fences in sight.
+ free:(x:number,v:number)=>number,clear:(x:number,v:number,tall:number)=>boolean}
 export function groundOf(root:T.Object3D,r:Relief,o:Room,no:number,clock:T.IUniform<number>,low:boolean):Ground{
  const way=wayOf(r),clear=clearOf(r),sights=sightsOf(r.c),p:[number,number,number]=[0,0,0]
- return {root,r,o,no,clock,low,q:rand(8800+Math.round(o.from)*3),at:(m,off)=>{way.point(m,off,p);const [x,v]=p;return {x,v,y:r.height(x,v),free:clear(x,v),seen:sights.every(s=>!hides(s,x,v,.3))}}}
+ return {root,r,o,no,clock,low,q:rand(8800+Math.round(o.from)*3),free:clear,clear:(x,v,tall)=>tall<.8||sights.every(s=>!hides(s,x,v,.5)),at:(m,off)=>{way.point(m,off,p);const [x,v]=p;return {x,v,y:r.height(x,v),free:clear(x,v),seen:sights.every(s=>!hides(s,x,v,.3))}}}
 }
 // Clumps strewn over a strip beside the way, thick where `full` says so (0 to 1), as many for a square metre as `dense`.
 export function strew(g:Ground,kind:Stem,from:number,to:number,near:number,far:number,sides:readonly number[],dense:number,size:number,full:(m:number,off:number)=>number,name=kind as string,reach=1,least=4.7){
- const out:Spot[]=[],n=Math.round((to-from)*(far-near)*sides.length*dense*(g.low?.45:1));for(let i=0;i<n;i++){const m=from+(to-from)*g.q(),off=sides[Math.floor(g.q()*sides.length)]*(near+(far-near)*g.q());if(g.q()>full(m,off))continue;const e=g.at(m,off);if(e.free<least||inStream(g.r,e.x,e.v,.35)||!e.seen)continue;out.push({x:e.x,y:e.y-.02,z:-e.v,s:size*(.72+.5*g.q()),tone:.9+.25*(noise(e.x*.21,e.v*.21)-.5)})}
+ const out:Spot[]=[],n=Math.round((to-from)*(far-near)*sides.length*dense*(g.low?.45:1));for(let i=0;i<n;i++){const m=from+(to-from)*g.q(),off=sides[Math.floor(g.q()*sides.length)]*(near+(far-near)*g.q());if(g.q()>full(m,off))continue;const e=g.at(m,off);if(e.free<least||inStream(g.r,e.x,e.v,.35)||!e.seen)continue;const wide=noise(e.x*.13+9,e.v*.13),own=g.q();out.push({x:e.x,y:e.y-.02,z:-e.v,s:size*(.72+.5*g.q()),tone:.62+.62*wide+.18*(own-.5),hue:kind==='fireweed'?[1+.18*(own-.5),1+1.5*smooth(.5,.8,noise(e.x*.31,e.v*.31+4))*g.q(),.86+.34*wide]:undefined})}
  growStems(g.root,kind,out,g.clock,g.low,name,reach);return out.length
 }
 const builders:Record<string,(g:Ground)=>void>={
+ clachan,clapper,peatbank,pond:beaver,
  // Callanish, on a moor of our own: the slabs, wool of the bog cotton in their lee, moor grass at their feet.
  ring(g){
   const {r,root,low,clock,q}=g,o=rings[r.c.land!]!;standing(root,r,low);const tuft:Spot[]=[],wool:Spot[]=[]
@@ -41,6 +46,9 @@ const builders:Record<string,(g:Ground)=>void>={
   // Beside the way every few steps one, behind them the burnt wood stands in ranks up the slope.
   for(const side of [-1,1])for(let m=from;m<to;m+=3.1+6.5*q())put(m,side*(side*1>0?(q()<.35?5.7+.5*q():12.6+3*q()):5.7+2.2*q()),7+7*q(),true)
   for(let i=0,n=low?90:230;i<n;i++){const side=q()<.5?-1:1;put(from-6+(to-from+12)*q(),side*(9+37*q()**.85),q()<.16?3+3*q():8+8*q())}
+  // What has come down lies where it fell, and the short stumps between are black through and through.
+  for(let i=0,n=low?14:46;i<n;i++){const side=q()<.5?-1:1,m=from+(to-from)*q(),off=side*(side>0?13+16*q():5.6+20*q()**1.4),e=g.at(m,off);if(e.free<(i%2?9.5:5.2)||inStream(g.r,e.x,e.v,.8)||!e.seen)continue
+   if(i%2)list.push({x:e.x,y:e.y+.16,z:-e.v,h:6.5+4*q(),kind:q()<.5?0:1,turn:q()*6.283,lean:1.50+.10*q(),burnt:.3+.6*q()});else list.push({x:e.x,y:e.y-.25,z:-e.v,h:1.5+1.6*q(),kind:2,turn:q()*6.283,lean:.1*(q()-.5),burnt:1})}
   raiseSnags(g.root,list,low)
   const drift=(m:number,off:number)=>{const n=noise(m*.052+3,off*.09)*.62+noise(m*.17,off*.21+5)*.38;return smooth(.36,.52,n)};
   strew(g,'fireweed',from-4,to+4,4.9,15,[-1],2.3,1.0,(m,off)=>drift(m,off)*(1-.25*smooth(9,15,-off)),'Fireweed by the way')

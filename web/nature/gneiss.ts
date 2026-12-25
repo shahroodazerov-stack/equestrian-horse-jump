@@ -13,7 +13,7 @@ import {clearOf} from './rooms'
 export type Ring={m:number,off:number,r:number}
 // Where a ring stands: metre of its middle, how far the middle lies beside the way, its radius.
 export const rings:Partial<Record<string,Ring>>={heather:{m:137,off:1.1,r:15.4}}
-type Slab={x:number,v:number,y:number,turn:number,h:number,wide:number,thick:number,lean:readonly [number,number],seed:number,down?:boolean}
+export type Slab={x:number,v:number,y:number,turn:number,h:number,wide:number,thick:number,lean:readonly [number,number],seed:number,down?:boolean}
 const plans=new WeakMap<Relief,Slab[]>()
 // Height, width, thickness and place of each: angle round the ring from straight ahead (degrees), and a little in or out.
 const ring:readonly (readonly [angle:number,out:number,h:number,wide:number,thick:number,down?:1])[]=[
@@ -64,12 +64,14 @@ function carve(s:Slab,low:boolean,out:{p:number[],own:number[],axis:number[],idx
   }
  }
 }
-export function standing(root:T.Object3D,r:Relief,low:boolean){
- const list=slabs(r);if(!list.length)return
+export const standing=(root:T.Object3D,r:Relief,low:boolean)=>rocks(root,slabs(r),low,'Standing stones')
+// Slabs of any size as one body: `down` lie on their broad face with `y` at the underside.
+export function rocks(root:T.Object3D,list:readonly Slab[],low:boolean,name:string){
+ if(!list.length)return
  const o={p:[] as number[],own:[] as number[],axis:[] as number[],idx:[] as number[]};for(const s of list)carve(s,low,o)
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(o.p,3));g.setAttribute('own',new T.Float32BufferAttribute(o.own,4));g.setAttribute('axis',new T.Float32BufferAttribute(o.axis,2));g.setIndex(o.idx);g.computeVertexNormals()
  {const a=g.getAttribute('normal'),P=g.getAttribute('position'),s=list[0];let sum=0;for(let i=0;i<34;i++)sum+=a.getX(i+340)*(P.getX(i+340)-s.x)+a.getZ(i+340)*(P.getZ(i+340)+s.v);if(sum<0){for(let i=0;i<o.idx.length;i+=3){const t=o.idx[i];o.idx[i]=o.idx[i+1];o.idx[i+1]=t}g.setIndex(o.idx);g.computeVertexNormals()}}
- g.computeBoundingSphere();const e=new T.Mesh(g,gneiss());e.name='Standing stones';e.castShadow=e.receiveShadow=true;e.userData.far=low?320:620;root.add(e)
+ g.computeBoundingSphere();const e=new T.Mesh(g,gneiss());e.name=name;e.castShadow=e.receiveShadow=true;e.userData.far=low?320:620;root.add(e)
 }
 // Grey gneiss: dark and pale layers that were folded while the rock was soft, a scan for its broken skin, and all that has
 // settled on it since: crusts of lichen in rounds, grey-green beards on the weather side, moss at the foot and in the clefts.
@@ -83,25 +85,25 @@ export function gneiss(){
    vec3 lean_;float open_;
    vec4 tri_(sampler2DArray s,vec3 p,vec3 w,float l,vec3 dx,vec3 dy){return textureGrad(s,vec3(p.zy,l),dx.zy,dy.zy)*w.x+textureGrad(s,vec3(p.xz,l),dx.xz,dy.xz)*w.y+textureGrad(s,vec3(p.xy,l),dx.xy,dy.xy)*w.z;}
    // Rounds of lichen: how deep inside one a point lies, 0 to 1, and a number of its own.
-   vec2 rounds(vec2 q,float share){vec2 i=floor(q),b=vec2(0.);for(int k=0;k<4;k++){vec2 c=i+vec2(k&1,k>>1)-step(fract(q),vec2(.5))*1.;float a=h2(c),e=h2(c+17.);if(a>share)continue;vec2 o=c+.5+.42*(vec2(e,h2(c+41.))-.5)-q;float r=.20+.34*h2(c+71.),d=1.-length(o)/r;d+=.36*(noise(q*7.+c*3.)-.5)+.16*(noise(q*21.)-.5);if(d>b.x)b=vec2(d,e);}return b;}
+   vec2 rounds(vec2 q,float share){q+=.55*(vec2(noise(q*.9+5.),noise(q*.9+27.))-.5);vec2 i=floor(q),b=vec2(0.);for(int k=0;k<4;k++){vec2 c=i+vec2(k&1,k>>1)-step(fract(q),vec2(.5))*1.;float a=h2(c),e=h2(c+17.);if(a>share)continue;vec2 o=c+.5+.80*(vec2(e,h2(c+41.))-.5)-q;float z=h2(c+71.),r=.10+.42*z*z,d=1.-length(o*vec2(1.,.8+.5*a))/r;d+=.75*(noise(q*5.+c*3.)-.5)+.40*(noise(q*17.)-.5);if(d>b.x)b=vec2(d,e);}return b;}
 `+s.fragmentShader.replace('#include <map_fragment>',`{
     vec3 N=normalize(up3),nl=vec3(N.x*axis_.x+N.z*axis_.y,N.y,N.x*axis_.y-N.z*axis_.x),w=pow(abs(nl),vec3(4.));w/=w.x+w.y+w.z;float seed=own_.w;vec3 p=own_.xyz+vec3(seed*3.1,seed*1.7,seed*.9),dx=dFdx(own_.xyz),dy=dFdy(own_.xyz);float near_=smoothstep(26.,5.,length(vViewPosition));
     float a=1./2.7,b=1./.95;vec4 big=tri_(sheet,p*a,w,10.,dx*a,dy*a),fine=tri_(sheet,p.zyx*b+.37,w.zyx,10.,dx.zyx*b,dy.zyx*b);vec3 n1=tri_(slopes,p*a,w,10.,dx*a,dy*a).xyz,n2=tri_(slopes,p.zyx*b+.37,w.zyx,10.,dx.zyx*b,dy.zyx*b).xyz;float l=dot(big.rgb,vec3(.3,.6,.1))/.40,l2=dot(fine.rgb,vec3(.3,.6,.1))/.40;
     vec2 f=w.x>w.z?p.zy:p.xy;
     // The layers stand on edge as the stone does, and wander.
-    float fold=1.5*noise(f*vec2(.55,.34)+seed)+.42*noise(f*vec2(1.9,1.1)+3.),lay=(f.x*1.05+f.y*.22)*3.3+fold*3.6+nl.z*.6,b1=noise(vec2(lay,seed)),b2=noise(vec2(lay*3.7+f.y*.3,seed+9.)),b3=noise(vec2(lay*11.,f.y*1.3+seed));
+    float fold=1.5*noise(f*vec2(.55,.34)+seed)+.42*noise(f*vec2(1.9,1.1)+3.),lay=(f.x*.95+f.y*.34)*2.1+fold*4.6+nl.z*.6+.35*noise(f*4.3),b1=noise(vec2(lay,seed+f.y*.23)),b2=noise(vec2(lay*3.1+f.y*.9,seed+9.+f.y*.41)),b3=noise(vec2(lay*8.3+f.y*2.,f.y*1.9+seed));
     float pale=clamp(.50+1.15*(b1-.5)+.62*(b2-.5)+.34*(b3-.5),0.,1.);vec3 c=mix(vec3(.082,.084,.088),vec3(.345,.338,.318),smoothstep(.10,.92,pale));c=mix(c,vec3(.40,.335,.285),.32*smoothstep(.62,.80,noise(vec2(lay*.8+31.,f.y*.4))));
     c=mix(c,vec3(.56,.55,.52),.75*smoothstep(.915,.96,1.-abs(2.*noise(vec2(lay*.42+60.,seed+f.y*.15))-1.))*smoothstep(.35,.6,b2));
     float salt=noise(f*74.)-.5;c*=(.52+.52*l*mix(1.,l2,.6))*(1.+.34*salt*near_);
     // Rain has bleached the upper edges, and it runs down in dark threads.
-    float run=noise(vec2(f.x*4.7,f.y*.32+seed))*.6+noise(vec2(f.x*13.,f.y*.7))*.4;c*=1.-.46*smoothstep(.54,.76,run)*smoothstep(.1,1.2,own_.y);
+    float run=noise(vec2(f.x*3.1+.8*noise(f*1.3+seed),f.y*.40+seed))*.55+noise(vec2(f.x*9.7+1.3*noise(f*2.2),f.y*.9))*.45;c*=1.-.34*smoothstep(.56,.82,run)*smoothstep(.1,1.2,own_.y);
     float weather=.55*nl.z+.30*nl.y+.9*(noise(f*.75+seed*2.)-.5)+.5*(noise(f*3.1+7.)-.5);
     // Grey-green leaves of lichen in a felt, thick on the side from which the rain comes.
     float felt=smoothstep(.10,.52,weather+.30*(l2-.8)),tuft=noise(f*26.)*.6+noise(f*61.)*.4;c=mix(c,mix(vec3(.155,.178,.128),vec3(.37,.40,.315),tuft),felt*.66);
-    vec2 r1=rounds(f*2.3+seed,.55),r2=rounds(f*5.1+seed+9.,.50),r3=rounds(f*3.4+seed+31.,.20);
-    float crust=smoothstep(.02,.12,r1.x),rim=smoothstep(.02,.10,r1.x)*smoothstep(.34,.12,r1.x);vec3 white=mix(vec3(.43,.44,.41),vec3(.55,.56,.52),r1.y)*(.72+.45*tuft);c=mix(c,mix(white,vec3(.30,.33,.27),rim*.5),crust*.80);
+    float set_=noise(f*.9+seed*1.7)*.65+noise(f*2.7+seed)*.35;vec2 g_=mat2(.84,.54,-.54,.84)*f;vec2 r1=rounds(f*2.0+seed,.62),r2=rounds(g_*6.3+seed+9.,.46),r3=rounds(g_*5.2+seed+31.,.55);r1.x*=smoothstep(.40,.58,set_);r2.x*=smoothstep(.36,.52,noise(f*1.6+seed+40.));
+    float crust=smoothstep(.02,.12,r1.x),rim=smoothstep(.02,.10,r1.x)*smoothstep(.34,.12,r1.x);vec3 white=mix(vec3(.43,.44,.41),vec3(.55,.56,.52),r1.y)*(.72+.45*tuft);c=mix(c,mix(white,vec3(.30,.33,.27),rim*.5),crust*.62);
     c=mix(c,vec3(.050,.050,.048),smoothstep(.0,.10,r2.x)*step(r2.y,.36)*.72);c=mix(c,vec3(.36,.395,.28)*(.7+.5*tuft),smoothstep(.0,.10,r2.x)*step(.58,r2.y)*.72);
-    float gold=smoothstep(.0,.14,r3.x)*smoothstep(1.5,2.8,own_.y);c=mix(c,vec3(.47,.215,.030)*(.6+.7*tuft),gold*.66);
+    float gold=smoothstep(.0,.30,r3.x)*smoothstep(.62,.74,noise(f*1.15+seed*2.3+71.))*smoothstep(1.2,2.6,own_.y);c=mix(c,vec3(.36,.205,.055)*(.55+.7*tuft),gold*.60);
     float foot=own_.y+.55*(noise(f*2.1+seed)-.5)+.22*(noise(f*8.)-.5),moss=max(smoothstep(.62,.05,foot),smoothstep(.45,.80,nl.y+.5*(noise(f*3.7)-.5))*.8)*smoothstep(.25,.6,noise(f*5.3+2.)+.25);
     c=mix(c,vec3(.040,.060,.012)*(.5+1.5*tuft),moss*.92);c*=mix(.50,1.,smoothstep(-.05,.50,own_.y+.12*(noise(f*6.)-.5)));
     diffuseColor.rgb=c;vec3 t1=n1*2.-1.,t2=n2*2.-1.;vec3 k=(vec3(0.,t1.y,t1.x)*w.x+vec3(t1.x,0.,-t1.y)*w.y+vec3(t1.x,t1.y,0.)*w.z)*.95+(vec3(t2.x,t2.y,0.)*w.x+vec3(t2.y,0.,t2.x)*w.y+vec3(0.,t2.y,t2.x)*w.z)*.75*smoothstep(40.,8.,length(vViewPosition));k*=1.-.55*max(moss,crust*.6);
@@ -113,8 +115,8 @@ export function gneiss(){
 // Mist that lies in the ring to the height of a horse's knees and higher, in sheets that drift. He tears a lane into it.
 export function lowMist(root:T.Object3D,r:Relief,fog:T.Color,sun:T.Vector3,key:T.Vector3,clock:T.IUniform,low:boolean){
  const o=rings[r.c.land??''];if(!o)return
- const way=wayOf(r),p:[number,number,number]=[0,0,0],q=rand(77123),n=low?26:84,at:number[]=[]
- for(let i=0;i<n;i++){const a=q()*6.283,l=(o.r+9)*Math.sqrt(q());way.point(o.m+l*Math.cos(a)*1.25,o.off+l*Math.sin(a),p);const w=5+7*q(),h=.55+1.25*q()*q();at.push(p[0],r.height(p[0],p[1])-.12,-p[1],w,h,q(),.30+.42*q()*(1-.5*l/(o.r+9)),0)}
+ const way=wayOf(r),p:[number,number,number]=[0,0,0],q=rand(77123),n=low?30:112,at:number[]=[]
+ for(let i=0;i<n;i++){const a=q()*6.283,l=(o.r+9)*Math.sqrt(q());way.point(o.m+l*Math.cos(a)*1.25,o.off+l*Math.sin(a),p);const w=4.5+6*q(),h=.85+1.75*q()*q();at.push(p[0],r.height(p[0],p[1])-.12,-p[1],w,h,q(),(.23+.33*q())*(1-.45*l/(o.r+9)),0)}
  const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([-.5,0,0,.5,0,0,-.5,1,0,.5,1,0],3));g.setIndex([0,1,2,1,3,2]);const data=new T.InstancedInterleavedBuffer(new Float32Array(at),8);g.setAttribute('spot',new T.InterleavedBufferAttribute(data,4,0));g.setAttribute('kind',new T.InterleavedBufferAttribute(data,4,4));g.instanceCount=n
  way.point(o.m,o.off,p);g.boundingSphere=new T.Sphere(new T.Vector3(p[0],r.height(p[0],p[1]),-p[1]),o.r+18)
  const m=new T.ShaderMaterial({name:'Mist in the ring',transparent:true,depthWrite:false,uniforms:{clock,breath,wake,sun:{value:sun},key:{value:key},air:{value:fog}},
@@ -127,8 +129,8 @@ export function lowMist(root:T.Object3D,r:Relief,fog:T.Color,sun:T.Vector3,key:T
    void main(){
     // Where he has just been the sheet is torn open, and its edges curl back.
     float torn=0.;vec2 push=vec2(0.);for(int i=0;i<6;i++){vec4 w=wake[i];if(w.z<.002)continue;vec2 d=at3.xz-w.xy;float l=length(d),k=smoothstep(3.4,.7,l)*exp(-w.w*.8)*min(1.,w.z*exp(1.5*w.w));torn=max(torn,k);push+=d/max(l,.3)*k;}
-    vec2 q=m_*vec2(.16,.62)+own*47.+vec2(clock*.03,-clock*.045)-push*.35;q+=.6*(vec2(noise(q*1.7+3.),noise(q*1.7+19.))-.5);
-    float n=noise(q)*.52+noise(q*2.3+9.)*.30+noise(q*5.1)*.18,x=abs(p_.x*2.-1.),need=.16+.60*pow(p_.y,1.2)+.40*x*x,a=smoothstep(need-.08,need+.34,n)*smoothstep(0.,.35,m_.y)*(1.-smoothstep(.76,1.,x))*(1.-smoothstep(.80,1.,p_.y))*dens*(1.-.94*torn);
+    vec2 q=m_*vec2(.24,.50)+own*47.+vec2(clock*.03,-clock*.045)-push*.35;q+=.6*(vec2(noise(q*1.7+3.),noise(q*1.7+19.))-.5);
+    float n=noise(q)*.52+noise(q*2.3+9.)*.30+noise(q*5.1)*.18,x=abs(p_.x*2.-1.),need=.12+.66*pow(p_.y,.9)+.46*x*x,a=smoothstep(need-.14,need+.46,n)*smoothstep(0.,.55,m_.y)*(1.-smoothstep(.60,1.,x))*(1.-smoothstep(.66,1.,p_.y))*dens*(1.-.94*torn);
     if(a<.004)discard;gl_FragColor=vec4(air*1.04+key*glow*.12,a);
     #include <colorspace_fragment>
    }`})
