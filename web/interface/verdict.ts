@@ -21,7 +21,7 @@ export const whys:Record<Why,[string,string]>={
  inside:['Too close in the combination','Ride forward into it.'],
  long:['Too far off','Lengthen six strides out, or add one.'],
  impulsion:['No power','Leg and hand before the turn.'],
- balance:['On the forehand','Half-halt three strides out.'],
+ balance:['Heavy in front','Close both hands three strides out, then let go.'],
  turn:['Unbalanced in the turn','Sit up before you turn.'],
  landing:['Flat after the last fence','Sit up in the first stride.'],
  line:['Off the middle','Look at the fence while you turn.'],

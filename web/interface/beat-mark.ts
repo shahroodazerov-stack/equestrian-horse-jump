@@ -16,21 +16,24 @@ import {Beat} from './beat'
 import './beat.css'
 const words={met:'',soon:tr`Too soon`,late:tr`Too late`}
 const at=new Vector3(),saddle=2
-let beat:Beat|undefined,of:unknown,x=0,y=0,seen=false,said=''
+let beat:Beat|undefined,of:unknown,x=0,y=0,seen=false,said='',owed=false
 // Whether the bars are in the picture now. The cue at the strap leaves the beat to them.
 export const beating=()=>seen
 function hide(){const m=el('beat');if(m)m.hidden=true;seen=false}
+// The first fence of all has the words for itself, before it and after it.
+const first=()=>{const s=app.run.s,g=app.course.g[s[24]];return app.lessonAt===0&&(s[24]===1?Math.hypot(g.p[0]-s[1],g.p[1]-s[2])<32:s[24]===2&&app.run.sinceTouchdown()<2.6)}
 // Only where the leg is the rider's own and he has not got the beat yet.
 const wanted=()=>{const c=app.cfg,run=app.run;return !run.replaying&&app.screen==='riding'&&app.hud&&c.hud===0&&!!c.showBeat&&aids()<2&&!run.judge&&run.version>=ownBody&&!unpackAssists(helpNow(run)).takeOff}
 export function beatMark(){
  const box=el('beat'),run=app.run,s=run.s;if(!box)return
  if(!wanted()||app.photo)return hide()
- if(of!==run){of=run;beat=new Beat(run.version,app.cfg.hasBeat)}
+ if(of!==run){of=run;owed=false;beat=new Beat(run.version,app.cfg.hasBeat)}
  const now=beat!.look(s)
  if(beat!.known!==app.cfg.hasBeat){
   app.cfg.hasBeat=beat!.known;settings()
-  if(app.cfg.showBeat===1&&app.cfg.hasBeat)notify(tr`Eight of ten on the beat. You have it.`,3)
+  owed=app.cfg.showBeat===1&&app.cfg.hasBeat
  }
+ if(owed&&s[19]<0&&!first()){owed=false;notify(tr`Eight of ten on the beat. You have it.`,3)}
  // The last good one is still shown before they go.
  if(!now||app.cfg.showBeat===1&&app.cfg.hasBeat&&now.hit!=='met')return hide()
  const h=s[3],f=.5,r=1.05,u=s[1]+f*Math.sin(h)+r*Math.cos(h),v=s[2]+f*Math.cos(h)-r*Math.sin(h),eye=app.view.camera,w=innerWidth,t=innerHeight

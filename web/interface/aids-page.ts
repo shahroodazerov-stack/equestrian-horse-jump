@@ -33,7 +33,7 @@ const about=():Record<Name,Switch>=>({
   does:['',tr`The horse makes up half a metre before a fence.`,tr`The horse makes each distance fit.`]},
  takeOff:old()?{name:tr`Take-off`,keys:['jump'],yours:tr`Ask for the jump.`,values:[tr`Off`,tr`On`],does:['',tr`The horse takes off alone.`]}:
   {name:tr`Leg`,keys:own()?['latL','latR']:['jump'],yours:tr`Close the leg once in each stride.`,values:[tr`Off`,tr`On`],does:['',career()?tr`The rider closes the leg in each stride. Over 1.30 m the horse is then less careful.`:tr`The rider closes the leg in each stride.`]},
- balance:old()?{name:tr`Balance`,keys:['collect'],yours:tr`Half-halt before the fence.`,values:[tr`Off`,tr`On`],does:['',tr`The rider half-halts before the fence.`]}:
+ balance:old()?{name:tr`Balance`,keys:['collect'],yours:tr`Close both hands before the fence, then let go.`,values:[tr`Off`,tr`On`],does:['',tr`The rider closes both hands before the fence.`]}:
   {name:tr`Hands`,keys:['short','long'],yours:tr`Take with each rein, and give.`,values:[tr`Off`,tr`On`],does:['',tr`The rider takes and gives.`]},
  seat:{name:tr`Seat`,keys:['up'],yours:tr`Go forward at take-off.`,values:[tr`Off`,tr`On`],does:['',tr`The rider goes with the jump.`]},
  turn:{name:tr`Turns`,keys:['latR','short'],yours:tr`To the right: right leg, left rein.`,values:[tr`Off`,tr`On`],does:['',tr`The rider gives inside leg and outside rein, and steadies your line.`]},

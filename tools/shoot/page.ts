@@ -18,7 +18,7 @@ import {schooling as source,dressage,xc,terrain,type Course} from '../../content
 import {trails} from '../../content/country'
 import {freeId,freeRide} from '../../content/home'
 import {homeCourse} from '../../content/exercises'
-import {formerly,lessons} from '../../content/lessons'
+import {formerly,lessons,walkBefore} from '../../content/lessons'
 import {yard} from '../../web/home/light'
 import {neutral} from '../../content/horse'
 import {traitsOf} from '../../content/horses'
@@ -97,7 +97,7 @@ export async function open(canvas:HTMLCanvasElement){
  }
  // What is ridden at home, by its id. The newest riding makes the round.
  // Or a course of a venue, site 0 to 9: 5:0:0:course=masters105h150.
- const homely=(id:string,site=-1):Course=>site>=0&&site<10&&courseAt(site,id)?visit(courseAt(site,id)!,site,0,stops[site].sand):id===freeId?freeRide():homeCourse(id)??[...lessons,...formerly].find(c=>c.id===id)??(()=>{throw Error('There is no course '+id+' at home.')})()
+ const homely=(id:string,site=-1):Course=>site>=0&&site<10&&courseAt(site,id)?visit(courseAt(site,id)!,site,0,stops[site].sand):id===freeId?freeRide():homeCourse(id)??[...lessons,...formerly,walkBefore].find(c=>c.id===id)??(()=>{throw Error('There is no course '+id+' at home.')})()
  let field:Run|undefined,key='',run=arena,hung:string|undefined
  const rings:Run[]=[],rides_:Record<string,Run>={},visited=new Set<string>()
  // One pixel read back waits for everything that was asked before it.
