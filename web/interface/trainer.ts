@@ -16,7 +16,7 @@ export type Facts={
  what:string,fence:string,fences:string,horse:string,why:string
  before?:string,after?:string,pace?:string,asked?:string,side?:string,where?:string,straight?:string,out?:string,soon?:string,close?:string,since?:string,touched?:string,height?:string,spread?:string,far?:string,half?:string
  gap?:string,seconds?:string,metres?:string,extra?:string,mean?:string,loss?:string,over?:string,stops?:string,spare?:string
- met?:string,all?:string,sooner?:string,later?:string,shorter?:string,often?:string // his legs in the strides of the round
+ met?:string,all?:string,most?:string // his legs in the strides of the round, and what was wrong with most of the others
  alone?:string // the horse found the distance, because the rider left it to him
 }
 type Kind='one'|'many'|'near'|'luck'|'lucks'|'behind'|'clear'|'open'|'once'|'out'|'wrong'|'finish'|'clock'|'overtime'
@@ -50,14 +50,8 @@ add('near','mouth','',f=>tr`Your hand held over ${f.fence}. Give both reins.`)
 add('many','mouth','',f=>tr`Your hand held in the air at ${f.fences}. Give both reins.`)
 // His legs beside the beat: what is behind most of the rest, where they were his own.
 const legs=(f:Record<keyof Facts,string>)=>tr`Your legs met ${f.met} of ${f.all} strides.`
-add('one','beat','met later',f=>tr`${f.what} at ${f.fence}. ${legs(f)} Mostly too soon: wait for the third beat.`)
-add('one','beat','met sooner',f=>tr`${f.what} at ${f.fence}. ${legs(f)} Mostly too late: one beat sooner.`)
-add('one','beat','met shorter',f=>tr`${f.what} at ${f.fence}. ${legs(f)} Mostly held too long: a short tap.`)
-add('one','beat','met often',f=>tr`${f.what} at ${f.fence}. ${legs(f)} Once in every stride.`)
-add('many','beat','met later',f=>tr`${legs(f)} Mostly too soon: wait for the third beat.`)
-add('many','beat','met sooner',f=>tr`${legs(f)} Mostly too late: one beat sooner.`)
-add('many','beat','met shorter',f=>tr`${legs(f)} Mostly held too long: a short tap.`)
-add('many','beat','met often',f=>tr`${legs(f)} Once in every stride.`)
+add('one','beat','met most',f=>tr`${f.what} at ${f.fence}. ${legs(f)} ${f.most}`)
+add('many','beat','met most',f=>`${legs(f)} ${f.most}`)
 // The canter: the turn, the landing before, balance, pace.
 add('one','turn','straight',f=>tr`${f.what} at ${f.fence}. Only ${f.straight} m straight after the turn. Ride deeper into the corner.`)
 add('one','turn','',f=>tr`${f.what} at ${f.fence}. You lost the balance in the turn. Sit up before you turn.`)
@@ -191,7 +185,7 @@ export function weigh(a:Account){
  // The dearest first, and in a tie the one that comes first.
  return [...by].map(([matter,q])=>({matter,...q,jumps:[...q.jumps].sort((x,y)=>y.faults-x.faults||Number(y.word==='lucky')-Number(x.word==='lucky')||x.tick-y.tick),cost:q.cost*(new Set(q.jumps.map(j=>j.index)).size>1?1.6:1)})).sort((x,y)=>y.cost-x.cost)
 }
-const canters=new Set<Matter|''>(['impulsion','slow','deep','long','leg','balance','tired']),asks={soon:'later',late:'sooner',held:'shorter',none:'often'} as const
+const canters=new Set<Matter|''>(['impulsion','slow','deep','long','leg','balance','tired']),most={soon:tr`Mostly too soon: wait for the third beat.`,late:tr`Mostly too late: one beat sooner.`,held:tr`Mostly held too long: a short tap.`,none:tr`Most of the others had no leg.`}
 // Every way to say the thing that matters, best kind first.
 export function choices(a:Account,s:Scene):{kinds:[Kind,Matter|''][],facts:Facts,jumps:Jump[]}[]{
  const out:{kinds:[Kind,Matter|''][],facts:Facts,jumps:Jump[]}[]=[],last=a.jumps.at(-1),room=(j:Jump)=>Math.min(j.fore??9,j.hind??9)
@@ -222,7 +216,7 @@ export function choices(a:Account,s:Scene):{kinds:[Kind,Matter|''][],facts:Facts
  }
  // Legs that miss the stride leave the canter empty, and an empty canter finds no distance.
  const l=a.legs,flat=l&&l.strides>20&&l.met<.7*l.strides?fault.filter(q=>canters.has(q.matter)).flatMap(q=>q.jumps):[]
- if(l&&flat.length)plain(flat,{met:String(l.met),all:String(l.strides),[asks[mostly(l)]]:'1'},[new Set(flat.map(j=>j.index)).size>1?'many':'one','beat'])
+ if(l&&flat.length)plain(flat,{met:String(l.met),all:String(l.strides),most:most[mostly(l)]},[new Set(flat.map(j=>j.index)).size>1?'many':'one','beat'])
  const pattern=(q:ReturnType<typeof weigh>[number])=>new Set(q.jumps.map(j=>j.index)).size
  for(const q of fault){
   const first=q.jumps[0],n=pattern(q)
