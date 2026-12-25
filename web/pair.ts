@@ -40,6 +40,7 @@ import {sweated} from './horse/sweat'
 import {mouth} from './horse/mouth'
 import {heldBack,legLean} from './horse/pace-change'
 import {besideNeck,bodyFor,coatFor,fitOf,shaped,wear,type Build} from './horse/build'
+import {opens} from './jump/flight'
 import {leads,props,reaches,since as strides} from './jump/landing'
 import {approachShape,good,hoofForm,jumpClock,jumpShape,pushFor,railGap} from './horse/jump-form'
 import {calm,meet,type Mood,type Way} from './horse/reactions'
@@ -537,6 +538,11 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    // The toe stays where it is judged. With less curl the fetlock comes up over it, and
    // the forearm with it, to the horizontal.
    if(air&&fore)flex*=1-form.lift*(side*s[8]>0?1:.8)
+   // Clear of the last rail the hind legs open behind him: jump/flight.ts.
+   if(!fore&&landing_&&field&&incoming>-.5&&incoming<.2){
+    const o=opens(-incoming,railGap([field.g[s[46]],field.g[s[24]]],s[1]+dx*toe.x+dv*toe.z,s[2]+dv*toe.x-dx*toe.z),s[43],way.form,way.manner)
+    toe.x-=o.back;toe.y+=o.up;toe.z+=side*o.out;flex*=1+o.curl
+   }
    if(air&&field){
     // A good and a bad jump differ in the hooves too, but only clear of the rails.
     const gap=railGap([field.g[s[46]],field.g[s[24]]],s[1]+dx*toe.x+dv*toe.z,s[2]+dv*toe.x-dx*toe.z)
