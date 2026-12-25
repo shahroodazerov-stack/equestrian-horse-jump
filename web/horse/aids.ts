@@ -108,7 +108,7 @@ export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number
  // sight before the rider, the hind feet are left behind and drag out from under the tail, which is a dead rope between the quarters.
  // With the rider up off his back the neck does not sink as far: his hands go forward with it, and there they end.
  // Not so at the walk: on a long rein he walks with a back that swings more than ever, and the tail swings with it.
- const fast=1-.85*runs.walk
+ const fast=1-runs.walk
  add(m,long,{neck:-.240+.110*clip(s[Aid.Weight]),head:.270,chest:-.040,up:-.095,pitch:-.006,tuck:-.200,sink:.012+.085*high,arch:-.006,step:-.30,under:-.12,trail:.17,ahead:.085,bounce:-.20,crest:-.010,clamp:.55*fast,lilt:-.60*fast})
  m.curl[0]-=.25*long;m.curl[2]-=.25*long
  // On the forehand. He runs away downhill, flat and hasty: withers and rider have sunk in front and hardly go up and
