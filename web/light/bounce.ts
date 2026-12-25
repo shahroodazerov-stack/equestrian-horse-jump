@@ -212,6 +212,10 @@ onVenue('bounce',({scene,course,low,sun})=>{
    skyOnly.dispose();both.dispose();r.shadowMap.autoUpdate=automatic;r.setClearColor(clear,alpha);r.setRenderTarget(target)
   }
  }
+ const lit=(root:T.Object3D,list:T.Material[])=>root.traverse(o=>{if(o instanceof T.Mesh)for(const m of [o.material].flat())if(!list.includes(m)&&!(m instanceof T.ShaderMaterial)){list.push(m);litByPlace(m,mirror!.texture,cloudy)}})
+ // The second and the third come in for the prize-giving (web/show/honour/company.ts). They
+ // stand beside him on the same sand. Without this the ground gave them no light at all.
+ const guests=new Map<T.Object3D,T.Material[]>();let many=-1
  const before=scene.onBeforeRender
  scene.onBeforeRender=(...all)=>{
   before.apply(scene,all);const [r,,lens]=all
@@ -224,7 +228,12 @@ onVenue('bounce',({scene,course,low,sun})=>{
    stale=false;busy=true
    try{capture(r);before.apply(scene,all)}finally{busy=false}
    place.groundLight.value=ground!.texture;place.groundBox.value.set(box.x,box.z,box.w,box.l);place.roomEye.value.copy(eye);place.roomHalf.value.set(dress?25:50,40,dress?46:64)
-   if(!coat.length)pair.traverse(o=>{if(o instanceof T.Mesh)for(const m of [o.material].flat())if(!coat.includes(m)&&!(m instanceof T.ShaderMaterial)){coat.push(m);litByPlace(m,mirror!.texture,cloudy)}})
+   if(!coat.length)lit(pair,coat)
+  }
+  if(scene.children.length!==many){
+   many=scene.children.length
+   for(const [o,own] of guests)if(o.parent!==scene){guests.delete(o);coat=coat.filter(m=>!own.includes(m))}
+   for(const o of scene.children)if(o.name.startsWith('Placed ')&&!guests.has(o)){const own:T.Material[]=[];lit(o,own);guests.set(o,own);coat.push(...own)}
   }
   const at=shade.bodyAt.value,now=sky()/base;underAt.value.set(at.x,at.y,at.z)
   place.groundSky.value.setScalar(now)
