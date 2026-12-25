@@ -17,7 +17,7 @@ import {plant} from '../show/planted'
 import {shots,type Kind,type Shot} from '../../web/career/photos/moments'
 import {caption} from '../../web/career/photos/words'
 import {RideOut} from '../../web/show/way-out'
-import {dropped,sinks} from '../../web/career/photos/shoot'
+import {dropped,goes,sinks} from '../../web/career/photos/shoot'
 import {frame,placeFor} from '../../web/career/photos/places'
 import type {Ride} from '../../web/vault'
 
@@ -53,7 +53,7 @@ for(const site of stops.keys()){
    // The pole is on its way down when the print is made, and the horse has not gone on yet.
    if(s.kind==='rail'){while(!sinks(run,s.gate,s.tick)&&!run.finished)run.step(empty());if(version===26){const g=c.g[s.gate],past=(run.s[1]-g.p[0])*g.d[0]+(run.s[2]-g.p[1])*g.d[1];rails.push([dropped(run,s.gate),past])}}
    // On a long rein: the hand is at the neck and the horse walks, or is about to.
-   if(s.kind==='walk'){const out=new RideOut(run,r.c);while(out.at<(s.tick-r.ticks)/120)out.tick();walks.push(run.s[4])}
+   if(s.kind==='walk'){const out=new RideOut(run,r.c);while(goes(run,out.at,(s.tick-r.ticks)/120))out.tick(()=>{});walks.push(run.s[4])}
    const q=run.s,h={x:q[1],y:q[33],z:-q[2],up:q[17],yaw:q[3]},p=placeFor(c,h,s.kind,s.gate,taken)
    if(p.room>.12)free++;else if(p.room<-.35)tight++
    const f=frame(p.at,[[h.x,h.up,h.z],[h.x,h.up+2.6,h.z]],1.5,[0,1]);assert.ok(f.fov>3&&f.fov<=48)

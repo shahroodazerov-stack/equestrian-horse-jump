@@ -42,6 +42,9 @@ const sunk=.32,patience=30
 export function dropped(run:Run,i:number):number{return run.rails.poles(i).reduce((n,p,k)=>Math.max(n,p.y-(run.rails.at(i,k,run.s[0])?.y??p.y)),0)}
 // Whether he has waited long enough. `since` is the tick of the blow.
 export const sinks=(run:Run,i:number,since:number)=>dropped(run,i)>=sunk||run.s[0]>=patience+(run.rec.events.find(e=>e.type===H.Rail&&e.index===i&&e.tick>=since)?.tick??since)
+// A horse that has cantered home fast takes longer to come back to a walk. `at` and `end` in
+// seconds after the finish.
+export const goes=(run:Run,at:number,end:number)=>at<end||run.s[4]>1.8&&at<end+3
 // One step is one `next()`. It returns early with nothing where no place has a free view.
 export function* develop(view:View,wasm:WebAssembly.Module,ride:Ride,shot:Shot,o:{turn:number,sun?:[number,number],not?:readonly Style[],budget?:number,now?:()=>number,gather?:number}):Generator<undefined,{place:Place,fov:number,cut:[number,number,number,number]}|undefined>{
  const now=o.now??(()=>performance.now()),make=()=>new Run(wasm,ride.c,ride.horse,ride.help,ride.fatigue,ride.start,ride)
@@ -60,7 +63,7 @@ export function* develop(view:View,wasm:WebAssembly.Module,ride:Ride,shot:Shot,o
  const press=(e:Parameters<Parameters<Run['step']>[1]&object>[0])=>{if(e.type===1)view.land.step(e.u,e.v,run.s[3],e.tick,e.limb,e.value,e.impression)}
  if(shot.kind==='walk'){
   const out=new RideOut(run,ride.c),end=(shot.tick-ride.ticks)/120
-  for(let from=now();out.at<end;){out.tick(press);if(now()-from>(o.budget??6)){yield;from=now()}}
+  for(let from=now();goes(run,out.at,end);){out.tick(press);if(now()-from>(o.budget??6)){yield;from=now()}}
  }
  if(shot.kind==='fall'&&run.s[0]<tick){
   run.rec={...run.rec,steps:[],marks:[],events:run.rec.events.slice(),result:{...run.rec.result}};run.replaying=false
