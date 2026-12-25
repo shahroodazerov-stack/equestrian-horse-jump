@@ -4,7 +4,7 @@
 import {readFileSync,writeFileSync} from 'node:fs'
 import {coursesAt,formerly} from '../../content/circuit'
 import {designs} from '../../content/designs'
-import {draw} from '../../content/drawn'
+import {draw,drawnAlone} from '../../content/drawn'
 import {cut} from '../../content/jumpoff'
 import {hasSunday,sunday} from '../../content/sunday'
 import {floors} from '../../content/small'
@@ -25,7 +25,7 @@ if(process.argv[1]?.endsWith('plan.ts')){
  const [,,file,...ids]=process.argv,list=ids.flatMap(id=>{
   const drawn=/\.json$/.exec(id)?readFileSync(id,'utf8').trim().split('\n').map(l=>JSON.parse(l)):undefined
   if(drawn)return drawn.map(q=>{const site=Number(/\d+/.exec(q.id)![0])%100;return {c:draw(designs[site].find(d=>d.id===q.id)!,q.plan)!,site,note:'seed '+q.seed+' cost '+q.cost.toFixed(0)}})
-  const m=/^([a-z]+)(\d+)(m?)(s?)(j?)$/.exec(id)!,site=+m[2]%100,all=[...coursesAt(site),...formerly(site)];let c=all.find(q=>q.id===id.replace(/j$/,''))??all.find(q=>q.id===m[1]+m[2]+m[3])!
+  const m=/^([a-z]+)(\d+)(m?)(s?)(j?)$/.exec(id)!,site=+m[2]%100,all=[...coursesAt(site),...formerly(site)];let c=all.find(q=>q.id===id.replace(/j$/,''))??drawnAlone(id)??all.find(q=>q.id===m[1]+m[2]+m[3])!
   if(m[4]&&c.id!==id.replace(/j$/,'')&&hasSunday(c))c=sunday(c)
   return [{c:m[5]?cut(c):c,site}]})
  writeFileSync(file,sheet(list))
