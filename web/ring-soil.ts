@@ -62,7 +62,7 @@ export function* ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3,stand
  const width=court?40:90,length=court?80:120,w=width*density,h=length*density,ring=floorOf(c),arc=bend(ring)
  const shade=court?courtShadow(scene,sun,w,h):undefined
  const roots=grass?rootWear(density):undefined
- const buffer=new ImageData(w,h),data=buffer.data
+ const data=new Uint8ClampedArray(4*w*h)
  // Everything that a whole column of the ring has in common is worked out before the rows.
  const xs=Float64Array.from({length:w},(_,i)=>(i+.5)/density-width/2)
  const [wide,middle,fine]=[.23,1.8,6.5].map(s=>noiseRow(seed,xs.map(x=>x*s))),drift=sand?rake.drift(xs):undefined
@@ -127,12 +127,13 @@ export function* ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3,stand
   }
  }
  const map=canvasTexture(w,h,ctx=>{
+  const buffer=ctx.createImageData(w,h),show=()=>{buffer.data.set(data);ctx.putImageData(buffer,0,0)}
   divots(data,w,h,c,seed,sand,sun,roots,court?previousTests:undefined)
-  if(court){ctx.putImageData(buffer,0,0);return}
+  if(court){show();return}
   const bare=stands&&data.slice()
   const paint=()=>{
   fenceContact(scene,data,w,h)
-  ctx.putImageData(buffer,0,0)
+  show()
   if(c.night&&!c.circuit?.site)bankFooting(scene,ctx)
   if(c.circuit?.site===8)bridgeFooting(scene,ctx,low)
   ctx.save();ctx.scale(density,density);ctx.translate(45,60)
