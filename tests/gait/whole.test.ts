@@ -24,7 +24,7 @@ await Promise.all([[4,7850,8000],[1,6560,6680]].map(async ([horse,from,to])=>{
 // Up the two steps of a bank in the Highlands. The ground goes up by two thirds of a metre within a hand's breadth there, and trunk, neck and head
 // went with it in two ticks: 14 cm at the poll. Between the landing on the upper step and the edge that he jumps down from he goes on quietly.
 {
- const {steps}=await whole(ridden({land:206,rider:'good',seed:2,horse:3,version:27}),{style:3,from:9060,to:9260}),on=steps.filter(q=>q.air<0&&q.landed>.02)
+ const {steps}=await whole(ridden({land:206,before:true,rider:'good',seed:2,horse:3,version:27}),{style:3,from:9060,to:9260}),on=steps.filter(q=>q.air<0&&q.landed>.02)
  for(const q of on)for(const k of names)assert((q.by[k]??0)<most[k],`${k} makes a step of ${q.by[k]?.toFixed(2)} in tick ${q.tick} on the bank`)
  console.log(`on the bank: ${on.length} small steps`)
 }
