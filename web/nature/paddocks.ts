@@ -10,6 +10,7 @@ import {noiseShader} from '../wild-ground'
 import {nearRows} from '../cells'
 import {Kit,L,houseMaterial,type C} from '../wild-houses'
 import {wayOf} from './progress'
+import {blades,fern,stone,tone} from './place-kit'
 import {roomsOf} from './rooms'
 
 type Kind='black'|'white'|'wall'
@@ -127,9 +128,34 @@ function rockFence(fine:boolean,seed:number){
   // What lies between the stones is dark: a plain core a little behind their faces.
   for(const e of [-1,1]){const c=[[0,-.35,.255],[1,-.35,.255],[1,top,.155],[0,top,.155]].map(([x,y,z])=>e>0?[x,y,z]:[1-x,y,-z]);k.face(c[0] as never,c[1] as never,c[2] as never,c[3] as never,L.stucco,grey(.16))}
   let y=-.06;while(y<top-.03){const h=Math.min(top-y,.075+.085*q());let x=0;while(x<1){let w=(.14+.26*q());if(x+w>.90)w=1-x;block(x+.006,x+w-.006,y+.007,y+h-.004,1);x+=w}y+=h}
- }else block(0,1,-.35,top,.80)
- const n=fine?11:3;for(let i=0;i<n;i++){const h=(fine?.20:.17)+.10*q(),w=.92/n;k.box((i+.5)/n,top+h/2-.02,.02*(q()-.5),w*(fine?.86:1.08),h,.36+.09*q(),L.stucco,grey(.72+.55*q()),fine?.10*(q()-.5):0)}
+ }else{let x=0;for(const w of [.31,.40,.29]){block(x,x+w,-.35,.30,.52+.30*q());block(x,x+w,.30,.62,.62+.36*q());block(x,x+w,.62,top,.50+.40*q());x+=w}}
+ const n=fine?11:5;for(let i=0;i<n;i++){const h=(fine?.20:.13)+(fine?.10:.17)*q(),w=.92/n;k.box((i+.5)/n,top+h/2-.02,.02*(q()-.5),w*(fine?.86:.92),h,.36+.09*q(),L.stucco,grey((fine?.72:.50)+.55*q()),fine?.10*(q()-.5):0)}
  return k.geometry()
+}
+// Where the ground breaks open: beds of grey limestone lie one behind the other like steps, worn round by the rain,
+// with fern and moss in the seams and water that comes out under the lowest of them.
+function ledges(low:boolean){
+ const k=new Kit(),q=rand(6113),grey:C=[.335,.325,.295],moss:C=[.075,.105,.022];k.far=low
+ for(let row=0;row<4;row++){const n=[7,8,6,4][row],y=[.05,.50,.98,1.42][row];for(let i=0;i<n;i++){const u=(i+.5)/n*2-1,x=u*(5.4-.75*row)+.5*(q()-.5),zz=1.7-1.25*row-.9*u*u+.45*(q()-.5),w=11/n*(.88+.4*q())*(1-.1*row),t=.50+.22*q();if(row&&q()<.13)continue
+  stone(k,x,y-.22,zz,w,t+.18,1.7+.7*q(),tone(grey,.74+.42*q()),i*2.7+row*5.1,.22*(q()-.5)-.25*u,0,low?6:11)
+  if(!low&&q()<.24)k.tuft(x+.5*(q()-.5),y+t-.10,zz-.2,.20,moss,i*1.7+row,.35)
+  if(!low&&q()<.55)fern(k,x+w*.5,y+.06,zz+.75,.36+.26*q(),[.070,.135,.034],q,8)}}
+ for(let i=0;i<(low?3:12);i++){const x=(q()-.5)*11,zz=2.9+2.2*q();stone(k,x,-.13,zz,.5+.8*q(),.24+.2*q(),.45+.5*q(),tone(grey,.7+.4*q()),i*3.1,q()*6,0,low?5:8);blades(k,x+.3,-.04,zz+.25,.5,[.09,.16,.045],q,9)}
+ for(let i=0;i<(low?0:26);i++){const x=(q()-.5)*11.5,zz=2.4-1.3*Math.abs(x)/6+1.2*q();blades(k,x,-.05,zz,.45+.35*q(),[.075,.145,.045],q,8)}
+ return k.geometry()
+}
+// Metres along the course, side: places where nobody stands and the way is free of jumps.
+const breaks:readonly (readonly [number,1|-1])[]=[[256,-1],[336,1],[556,-1],[625,1],[982,-1],[1112,1],[1296,-1],[1300,1],[1536,1],[1684,-1],[1762,1],[1900,1],[2112,-1],[2374,-1],[2590,1],[2738,-1],[2804,1],[3036,1],[3104,-1]]
+export function broken(r:Relief,keep:readonly {x:number,v:number,r:number}[]){
+ const way=wayOf(r),p:[number,number,number]=[0,0,0],q=rand(977),{f,r:river}=riverOf(r.c)!,out:T.Matrix4[]=[]
+ for(const [m,side] of breaks)for(let i=0;i<5;i++){
+  const line=lineAt(side,m),off=(line>17.5?11.5:line+5.5)+i*2.2,size=.95+.5*q();way.point(m+(q()-.5)*7,off*side,p);const [x,v,a]=p,[s,t]=f.local(x,v);if(line>17.5&&off>line-5)break
+  if(r.near(x,v)<7.6||Math.abs(t-river.centre(s))<river.wide(s)+8||keep.some(k=>Math.hypot(k.x-x,k.v-v)<k.r+3))continue
+  // The beds dip with the ground. Their steps look to the ride and a little towards him who comes.
+  const e=3,nx=-(r.height(x+e,v)-r.height(x-e,v))/(2*e),nz=(r.height(x,v+e)-r.height(x,v-e))/(2*e),up=new T.Vector3(nx,1,nz).normalize(),b=a+side*(Math.PI/2+.45),z=new T.Vector3(Math.cos(b),0,-Math.sin(b)).projectOnPlane(up).normalize(),X=up.clone().cross(z)
+  out.push(new T.Matrix4().makeBasis(X.multiplyScalar(size),up.clone().multiplyScalar(size*.9),z.multiplyScalar(size)).setPosition(x,r.height(x,v)-.06,-v));keep=[...keep,{x,v,r:7}];break
+ }
+ return out
 }
 // The pairs of piers, all in one mesh, each where its own ground is.
 function piers(r:Relief,low:boolean){
@@ -144,7 +170,7 @@ function piers(r:Relief,low:boolean){
  }
  const o=new T.Mesh(k.geometry(),houseMaterial(0));o.name='Farm gates';o.castShadow=o.receiveShadow=true;return o
 }
-export function farm(root:T.Object3D,r:Relief,plan:readonly Panel[],low:boolean){
+export function farm(root:T.Object3D,r:Relief,plan:readonly Panel[],beds:T.Matrix4[],low:boolean){
  const planksAt:T.Matrix4[]=[],tones:T.Color[]=[],walls:T.Matrix4[][]=[[],[]],up=new T.Vector3(0,1,0),black=new T.Color(.013,.013,.0145),white=new T.Color(.66,.65,.615),way=wayOf(r)
  plan.forEach((o,i)=>{
   const l=Math.hypot(o.dx,o.dv),x=new T.Vector3(o.dx,o.dy,-o.dv),side=new T.Vector3(-o.dv/l,0,-o.dx/l)
@@ -154,6 +180,7 @@ export function farm(root:T.Object3D,r:Relief,plan:readonly Panel[],low:boolean)
   if(o.kind==='wall')walls[i%2].push(M);else{planksAt.push(M);const v=.8+.4*noise(o.x*.13,o.v*.13);tones.push((o.kind==='white'?white:black).clone().multiplyScalar(o.kind==='white'?.92+.10*v:v))}
  })
  nearRows(root,planks(),planksAt,'Plank fence',low?[{g:panel(false),to:190}]:[{g:panel(true),to:42},{g:panel(false),from:42,to:430}],low?undefined:{g:panel(false),to:125,near:46},tones)
- const stone=houseMaterial(0);walls.forEach((at,i)=>nearRows(root,stone,at,'Limestone wall',low?[{g:rockFence(false,5),to:170}]:[{g:rockFence(true,41+i),to:38},{g:rockFence(false,5+i),from:38,to:320}],low?undefined:{g:new T.BoxGeometry(1,1.45,.44).translate(.5,.42,0),to:110,near:44}))
+ const lime=houseMaterial(0);walls.forEach((at,i)=>nearRows(root,lime,at,'Limestone wall',low?[{g:rockFence(false,5),to:170}]:[{g:rockFence(true,41+i),to:38},{g:rockFence(false,5+i),from:38,to:320}],low?undefined:{g:new T.BoxGeometry(1,1.45,.44).translate(.5,.42,0),to:110,near:44}))
+ nearRows(root,lime,beds,'Limestone in the grass',low?[{g:ledges(true),to:120}]:[{g:ledges(false),to:52},{g:ledges(true),from:52,to:260}],low?undefined:{g:ledges(true),to:60,near:36})
  root.add(piers(r,low))
 }

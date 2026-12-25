@@ -7,6 +7,7 @@ import type {Course,P} from '../../content/courses'
 import {riverOf} from '../../content/country'
 
 export type Cascade={
+ pool:{x:number,v:number,r:number},
  half:number,rise:number,ends:readonly [number,number],low:number   // half the width of the lip, its height, the reach of the rock to his left and right of it
  at:(a:number,d:number)=>P                                          // a metres along the rock, d metres out from its line towards him
  up:(x:number,v:number)=>number                                     // metres of rock that stand on a place
@@ -15,7 +16,7 @@ export type Cascade={
 // side: which way along the river it stands from the crossing. line: the rock from left to right as he sees it, the lip in the middle point.
 const falls:Partial<Record<string,{side:1|-1,half:number,rise:number,crest:number,lip:number,line:readonly (readonly [number,number])[],bay:readonly [number,number,number]}>>={
  jungle:{side:1,half:9.5,rise:21,crest:.34,lip:5,line:[[86,60],[70,49],[57,42],[46,35.5],[35,30.5],[25,31.2],[19,34.8],[18.7,43],[19.6,54],[21.5,66],[26,79],[34,92]],bay:[23.5,21.5,10.5]},
- alps:{side:-1,half:8.5,rise:18,crest:.55,lip:5,line:[[88,72],[73,60],[59,49],[46,38],[35,31],[25,31],[17.6,34.5],[17.2,43],[18.2,54],[20.5,66],[25,79],[34,92]],bay:[23.5,21.5,10.5]}
+ alps:{side:-1,half:8.5,rise:18,crest:.40,lip:5,line:[[88,72],[73,60],[59,49],[46,38],[35,31],[25,31],[17.6,34.5],[17.2,43],[18.2,54],[20.5,66],[25,79],[34,92]],bay:[23.5,21.5,10.5]}
 }
 const smooth=(a:number,b:number,x:number)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)}
 const made=new Map<string,Cascade>()
@@ -46,7 +47,7 @@ export function cascadeOf(c:Course):Cascade|undefined{
   return o.rise*smooth(-1.6,-7,d)*smooth(78,36,Math.sqrt(best))*smooth(reach-3,reach*.42,e)*(1+o.crest*(a>0?.45:1)*smooth(o.half+2,o.half+20,e)*(.35+wave))
  }
  const [bs,bt,br]=o.bay,[px,pv]=world([bs,bt])
- const out:Cascade={half:o.half,rise:o.rise,ends:[from,to],low:r.level(-f.half+o.side*bs),at,up,bay:(x,v)=>Math.hypot(x-px,v-pv)-br};made.set(c.land!,out);return out
+ const out:Cascade={pool:{x:px,v:pv,r:br},half:o.half,rise:o.rise,ends:[from,to],low:r.level(-f.half+o.side*bs),at,up,bay:(x,v)=>Math.hypot(x-px,v-pv)-br};made.set(c.land!,out);return out
 }
 // What the houses and the trees have to know. The rock itself, and the lines from the ride to the falling water.
 export function cascadeKeep(c:Course):{rock:{x:number,v:number,r:number}[],view:{x:number,v:number,r:number}[]}{
@@ -54,5 +55,5 @@ export function cascadeKeep(c:Course):{rock:{x:number,v:number,r:number}[],view:
  const rock:{x:number,v:number,r:number}[]=[],view:{x:number,v:number,r:number}[]=[];for(let a=o.ends[0];a<=o.ends[1];a+=9)for(const d of [6,-6,-20,-36]){const [x,v]=o.at(a,d);rock.push({x,v,r:9})}
  const {f}=riverOf(c)!,[X,V]=o.at(0,5),R=c.route;let k=0,best=1e9;R.forEach((p,i)=>{const [s,t]=f.local(...p as [number,number]),e=Math.hypot(s+f.half,t);if(e<best){best=e;k=i}})
  for(let i=k,m=0;i>0&&m<82;i--){m+=Math.hypot(R[i][0]-R[i-1][0],R[i][1]-R[i-1][1]);if(i%14)continue;const dx=X-R[i][0],dv=V-R[i][1],l=Math.hypot(dx,dv);for(let d=10;d<l-3;d+=6)view.push({x:R[i][0]+dx/l*d,v:R[i][1]+dv/l*d,r:4+d/l*5})}
- return {rock,view}
+ view.push({...o.pool,r:o.pool.r+1});return {rock,view}
 }

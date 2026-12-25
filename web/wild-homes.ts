@@ -17,7 +17,7 @@ import {park,clearings,parish} from './nature/park'
 import {boards,inLane,laneKeep,laneOf} from './nature/broodmares'
 import {wayOf} from './nature/progress'
 import {wallAway,walled} from './nature/walls'
-import {farm,farmKeep,planFarm} from './nature/paddocks'
+import {broken,farm,farmKeep,planFarm} from './nature/paddocks'
 import {cascadeKeep} from './nature/cascade'
 
 type Spot={x:number,v:number,r:number,field?:boolean}
@@ -122,7 +122,8 @@ export function settle(root:T.Object3D,r:Relief,sun:T.Vector3,low:boolean){
  // The boards run through what was held for the mares.
  for(const o of held)keep.splice(keep.indexOf(o),1)
  // Kentucky is a horse farm: its fences are planned one by one (nature/paddocks.ts).
- const plan_=c.land==='bluegrass'?planFarm(r,keep):undefined;if(plan_)farm(root,r,plan_,low)
+ const beds=c.land==='bluegrass'?broken(r,keep):[];for(const m of beds)keep.push({x:m.elements[12],v:-m.elements[14],r:4.6,field:true})
+ const plan_=c.land==='bluegrass'?planFarm(r,keep):undefined;if(plan_)farm(root,r,plan_,beds,low)
  // Fences and walls keep an even distance from the track for long stretches.
  if(b.fence&&!plan_){
   const posts:T.Matrix4[]=[],bars:T.Matrix4[]=[],R=c.route,away=wallAway(r),gap=b.fence==='board'?2.5:b.fence==='wall'?1.15:2.9,
