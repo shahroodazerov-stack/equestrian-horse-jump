@@ -14,14 +14,14 @@ import {roster} from '../../crowd'
 import {cue,type Moment,type Plan,type Stage} from './cue'
 
 export const herdSize=(low:boolean)=>low?16:44
-const from=1896,to=2236,pace=9.5,quick=1.32,lawn=-26.5,fenced=[2006,2090] as const,rally={x:163,v:1080}
+const from=1908,to=2236,pace=9.5,lawn=-26.5,begun=1928,fenced=[2006,2090] as const,rally={x:174,v:1066}
 const ease=(x:number)=>{const u=Math.min(1,Math.max(0,x));return u*u*(3-2*u)},mix=(a:number,b:number,u:number)=>a+(b-a)*u
 // Leaps of one deer: where the middle of it is on its way, how long and how high.
 type Leap={s:number,long:number,high:number}
 export type Deer={
  X:Float32Array,V:Float32Array,long:number   // its way, a point every half metre
  over:number,rail:number                     // metres along it: the middle of the ride, the fence
- when:number                                 // where he is when it crosses the ride
+ when:number,quick:number                    // where he is when it crosses the ride, and how many metres it runs for one of his
  leaps:Leap[],strikes:number[],size:number,buck:number,seed:number,late:number,face:number,shy:number
 }
 const step=.5
@@ -33,7 +33,7 @@ export function along(o:Deer,s:number,out:[number,number,number]){
 // Metres it has run when the time of the herd is m, and how fast it goes for each metre of his. A soft start, a softer end.
 const on=8,off=16
 export function ran(o:Deer,m:number):[number,number]{
- let x:number
+ const {quick}=o;let x:number
  if(o.shy){// These two come down to the ride, stand there with their heads up, and leap away when he is almost there.
   const rest=o.over-15,stop=o.when-34,go=o.when-13.5
   if(m<go){x=rest-quick*(stop-m);const z=rest-x,B=7;const s=z>B?x:z<-B?rest:rest-(z+B)*(z+B)/(4*B);return [Math.max(0,s),z>B?quick:z<-B?0:quick*(z+B)/(2*B)]}
@@ -60,9 +60,9 @@ const herds=new WeakMap<Relief,Map<boolean,Deer[]>>()
 export function herdOf(r:Relief,low:boolean):Deer[]{
  let known=herds.get(r);if(!known)herds.set(r,known=new Map());const made=known.get(low);if(made)return made
  const way=wayOf(r),N=herdSize(low),q=rand(1577),all:Deer[]=[],p:[number,number,number]=[0,0,0],at=(m:number,o:number)=>{way.point(m,o,p);return new T.Vector3(p[0],0,p[1])}
- const from_=1912,span=236,every=1.6,tracks:Float32Array[]=[],n=Math.ceil(span/every),spot:[number,number,number]=[0,0,0]
+ const from_=1924,span=236,every=1.6,tracks:Float32Array[]=[],n=Math.ceil(span/every),spot:[number,number,number]=[0,0,0]
  // Leaders in a bunch and far ahead of him, a gap, the many close before him, a gap, the late ones.
- const cross=(a:number)=>2008+62*a
+ const cross=(a:number)=>2014+58*a
  const place=(i:number)=>{const a=i/(N-3);return a<.20?a*.80:a<.72?.215+(a-.20)*.98:.785+(a-.72)*.768}
  for(let i=0;i<N;i++){
   const shy=i>=N-2,a=shy?1.02+.05*(i-N+2):place(i);let best:Deer|undefined,score=-1,track=best as unknown as Float32Array
@@ -72,7 +72,7 @@ export function herdOf(r:Relief,low:boolean):Deer[]{
    const line=new T.CatmullRomCurve3(path,false,'centripetal');line.arcLengthDivisions=320;const long=line.getLength(),m=Math.floor(long/step),X=new Float32Array(m+1),V=new Float32Array(m+1),P=new T.Vector3();for(let j=0;j<=m;j++){line.getPointAt(j/m,P);X[j]=P.x;V[j]=P.z}
    const L=line.getLengths(320),of=(k:number)=>L[Math.round(k/6*320)]
    const seed=q(),fawn=i>4&&i%9===5,buck=!fawn&&!shy&&(i%6===2)?1:0
-   const o:Deer={X,V,long:m*step,over:of(2)*m*step/long,rail:of(3)*m*step/long,when:cross(a)-(shy?18.5:mix(50,22.5,ease(a/.34))),leaps:[],strikes:[],size:fawn?.86:buck?1.22+.07*seed:1.06+.09*seed,buck,seed,late:q(),face:(q()<.5?-1:1)*(.35+1.0*q()),shy:Number(shy)}
+   const o:Deer={X,V,long:m*step,over:of(2)*m*step/long,rail:of(3)*m*step/long,when:cross(a)-(shy?18.5:mix(37,21,ease(a/.4))),quick:mix(1.5,1.30,ease(a/.45)),leaps:[],strikes:[],size:fawn?.86:buck?1.22+.07*seed:1.06+.09*seed,buck,seed,late:q(),face:(q()<.5?-1:1)*(.35+1.0*q()),shy:Number(shy)}
    // One hops over the edge of the bank, one over the trodden ride, all of them over the fence, and some for joy on the lawn.
    if(!shy&&q()<.62)o.leaps.push({s:mix(24,30,q()),long:6.2,high:.42})
    if(q()<.55||shy)o.leaps.push({s:o.over-(shy?6.4:3)+4*(shy?0:q()),long:shy?6.4:5.8,high:shy?.50:.36})
@@ -87,7 +87,7 @@ export function herdOf(r:Relief,low:boolean):Deer[]{
  known.set(low,all);return all
 }
 // The time of the herd in metres of his way: it runs by the clock and yields to him. Whoever stands still sees them go on.
-export const timeOf=(t:number,way:{at:number})=>{const free=from+pace*t,d=way.at-free;return free+70*Math.tanh(d/70)}
+export const timeOf=(t:number,way:{at:number})=>{const free=begun+pace*t,d=way.at-free;return free+70*Math.tanh(d/70)}
 // Where one of them is, everything together: place, way, height over the ground, speed.
 export type Stand={x:number,y:number,v:number,turn:number,lift:number,pace:number,s:number,f:number,leap?:Leap,u:number}
 const spot_:[number,number,number]=[0,0,0]
@@ -176,10 +176,10 @@ function thrown(most:number,sun:T.Vector3,key:T.Vector3,sky:number){
 const luck=(a:number)=>{const v=Math.sin(a*12.9898)*43758.5453;return v-Math.floor(v)}
 function raise({root,r,way,sun,key,sky,clock,low}:Stage):Moment|undefined{
  const body=bodyOf('deer');if(!body?.form.fallow0)return
- const all=herdOf(r,low),since=cue(from,pace),group=new T.Group();group.name='Deer of the park';root.add(group,pale(r,way,low))
+ const all=herdOf(r,low),since=cue(begun,pace),group=new T.Group();group.name='Deer of the park';root.add(group,pale(r,way,low))
  // Nobody has come to watch from where the herd runs.
- const near:[number,number,number]=[0,0,0];for(let i=roster.length-1;i>=0;i--){const p=roster[i];if(Math.hypot(p.x-262,-p.z-1060)<95&&all.some(o=>{for(let s=0;s<o.long;s+=2){along(o,s,near);if(Math.hypot(near[0]-p.x,near[1]+p.z)<2.6)return true}return false}))roster.splice(i,1)}
- const {mat,shade}=skinOf('deer','park herd',body,clock,{fur,rim}),forms=low?['fallow2']:['fallow0','fallow1','fallow2'],reach=[19,40]
+ const near:[number,number,number]=[0,0,0];for(let i=roster.length-1;i>=0;i--){const p=roster[i];if(Math.hypot(p.x-262,-p.z-1060)<95&&all.some(o=>{for(let s=0;s<o.long;s+=2){along(o,s,near);if(Math.hypot(near[0]-p.x,near[1]+p.z)<4.5)return true}return false}))roster.splice(i,1)}
+ const {mat,shade}=skinOf('deer','park herd',body,clock,{fur,rim}),forms=low?['fallow2']:['fallow0','fallow1','fallow2'],reach=[17,31]
  const mesh=forms.map((name,k)=>{
   const own=body.form[name],cast=body.form.fallow3,a=own.index!.array as Uint16Array,b=cast.index!.array as Uint16Array,both=new Uint16Array(a.length+b.length);both.set(a);both.set(b,a.length)
   const g=new T.BufferGeometry();for(const [n,at] of Object.entries(own.attributes))g.setAttribute(n,at);g.setIndex(new T.BufferAttribute(both,1));g.setDrawRange(0,a.length)
@@ -196,7 +196,7 @@ function raise({root,r,way,sun,key,sky,clock,low}:Stage):Moment|undefined{
   step(t,s){
    now=t;rider.set(s[1],0,-s[2]);open=way.at>from&&way.at<to;m=timeOf(since(t,way),way);if(!open){moment.level=0;return}
    let n=0,x=0,y=0,z=0;for(const o of all){const [a,k]=ran(o,m);if(k<.1&&n)continue;along(o,a,spot_);const w=k+.001;n+=w;x+=spot_[0]*w;z-=spot_[1]*w}
-   x/=n;z/=n;y=r.height(x,-z)+1;moment.at.set(x,y,z);const share=n/(quick*all.length),d=Math.hypot(x-rider.x,z-rider.z);moment.level=Math.min(1,1.5*share)*Math.min(1,55/Math.max(55,d))},
+   x/=n;z/=n;y=r.height(x,-z)+1;moment.at.set(x,y,z);const share=n/(1.35*all.length),d=Math.hypot(x-rider.x,z-rider.z);moment.level=Math.min(1,1.5*share)*Math.min(1,55/Math.max(55,d))},
   roam(eye){
    // The first pictures behind the loading screen draw one of each, so that no shader is made on the way.
    if(warm>0)warm--;group.visible=open||warm>0;if(!group.visible)return
@@ -206,7 +206,7 @@ function raise({root,r,way,sun,key,sky,clock,low}:Stage):Moment|undefined{
     const rx=rider.x-a.x,rz=rider.z-z,running=ease((a.pace-.25)/1.4),end=a.s>o.long-9?ease((a.s-o.long+9)/8.6):0,d=Math.hypot(rx,rz)
     // At the end they turn round, each as it likes, and look at him.
     let turn=a.turn;const back=Math.atan2(-rz,rx)+o.face-turn;turn+=Math.atan2(Math.sin(back),Math.cos(back))*end
-    const cs=Math.cos(turn),sn=Math.sin(turn),b=Math.atan2(rx*sn+rz*cs,rx*cs-rz*sn),seed=o.late,watch=a.s<1?ease((m-1908-14*seed)/5):1,look=Math.max(-1,Math.min(1,b/1.15))*ease((Math.PI-Math.abs(b))/.7),west=Math.max(0,-look),east=Math.max(0,look)
+    const cs=Math.cos(turn),sn=Math.sin(turn),b=Math.atan2(rx*sn+rz*cs,rx*cs-rz*sn),seed=o.late,watch=a.s<1?ease((m-1914-14*seed)/5):1,look=Math.max(-1,Math.min(1,b/1.15))*ease((Math.PI-Math.abs(b))/.7),west=Math.max(0,-look),east=Math.max(0,look)
     const head=(w:number):[string,number][]=>[['up',w*(1-west-east)],['west',w*west],['east',w*east]]
     if(a.leap){const u=a.u*4,i=Math.min(3,Math.floor(u)),k=ease(a.u/.10)*ease((1-a.u)/.12)*Math.min(1,a.leap.high/.36);parts([...stride('run',10,a.f,1-k),['leap'+i,k*(1-u+i)],['leap'+(i+1),k*(u-i)]])}
     else if(running>.001){const fast=ease((a.pace-3.4)/2.4);parts([...stride('run',10,a.f,fast),...stride('trot',8,a.s/(body.trot!*o.size)+seed,(1-fast)*running),...(running<.999?head((1-fast)*(1-running)):[])])}
