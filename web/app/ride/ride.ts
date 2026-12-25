@@ -1,4 +1,5 @@
 import {say,tr} from '../../../content/text'
+import {atHome} from '../../../content/home'
 import {schoolmaster,traitsOf} from '../../../content/horses'
 import {neutral} from '../../../content/horse'
 import {Happens,St} from '../../../content/ride-events'
@@ -143,7 +144,7 @@ function record(e:RideEvent){
  if(!app.run.replaying){
   if(e.type===1&&app.run.version>=realAids&&!app.run.judge)footfall(e)
   else if(e.type===1&&s[6]>=3&&e.limb%2){rumble(input.index,(e.limb===3)===(s[8]>0)?'lead':'hoof',app.cfg.rumble);if((e.limb===3)===(s[8]>0))pulse()}
-  if(e.type===2||e.type===9){caption(e.type===2?tr`Bell`:tr`Bell and applause`);rumble(input.index,'bell',app.cfg.rumble)}
+  if((e.type===9||e.type===2&&!app.audio.rung)&&!atHome(app.course)){caption(e.type===2?tr`Bell`:tr`Bell and applause`);rumble(input.index,'bell',app.cfg.rumble)}
   if(e.type===3&&app.course.mode!==1){
    app.streak=wellMet(e)?app.streak+1:0
    rumble(input.index,'takeoff',app.cfg.rumble)
