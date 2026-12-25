@@ -18,6 +18,7 @@ import {mireShader} from './nature/mire'
 import {ringKeep} from './nature/gneiss'
 import {churnShader,heldShader,keepsAt,lieMap,trackShader,treads,weather} from './nature/track'
 import {laidMap,laidShader} from './nature/treads'
+import {rainedShader} from './nature/rained'
 
 let sheets:[T.DataArrayTexture,T.DataArrayTexture]|undefined,going:Promise<void>|undefined
 // Colour and slopes of twelve scans.
@@ -77,14 +78,14 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
   :ring?`{float l_=distance(q,vec2(${ring.x.toFixed(2)},${(-ring.v).toFixed(2)})),in_=smoothstep(${ring.r.toFixed(1)},${(ring.r*.72).toFixed(1)},l_+5.*(mid-.5))*g_;col=mix(col,vec3(.055,.075,.022)*(.55+.55*noise(q*3.1)+.5*noise(q*11.)),.78*in_);}`:''
  const own_soil=soils[r.c.land!],m=new T.MeshStandardMaterial({roughness:.95}),far=low?46:92,sandy=b.bank===layer.sand,soil=own_soil?own_soil.map(v=>v.toFixed(3)).join():(b.trailTint.map((v,i)=>(v*(r.c.land==='autumn'?[.76,.87,.94][i]:1)*mean[b.trail===layer.turf?layer.trail:b.trail][i]*(b.trail===layer.turf?.75:.62)).toFixed(3))).join(','),wild=grazed[r.c.land!];setWind(r.c.land);seat.at=focus;const lawn=aprons(r.c,r.box),under=floorOf(r),needle=needles[r.c.land!],chips=(strewn[r.c.land!]?.tint??[.40,.275,.150]).map(v=>v.toFixed(3)).join()
  const uniforms={sheet:{value:pic},slopes:{value:rel},chart:{value:r.map!},relief_:{value:r.ground},box:{value:r.box},cells:{value:new T.Vector2(r.nx,r.nz)},rich:{value:living(b.rich,r.c.land)},pale:{value:living(b.pale,r.c.land)},
-  deep:{value:colour(b.water.deep)},shallow:{value:colour(b.water.shallow)},sunAt:{value:sun},sheen_:{value:swardLight(sun)*(r.c.land==='alps'?.84:1)},focus,clock,breath,pack_:{value:packed()},laidMap:{value:laidMap(r)},...(sandy?{ribMap:{value:ribs()},...pairMirror}:{}),...(wild?{lieMap:{value:lieMap(r)},weather}:{}),...lawn.uniforms,...under.uniforms,means:{value:mean.map(v=>new T.Vector3(...v))}}
+  deep:{value:colour(b.water.deep)},shallow:{value:colour(b.water.shallow)},sunAt:{value:sun},sheen_:{value:swardLight(sun)*(r.c.land==='alps'?.84:1)},focus,clock,breath,pack_:{value:packed()},laidMap:{value:laidMap(r)},weather,...(sandy?{ribMap:{value:ribs()},...pairMirror}:{}),...(wild?{lieMap:{value:lieMap(r)}}:{}),...lawn.uniforms,...under.uniforms,means:{value:mean.map(v=>new T.Vector3(...v))}}
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,uniforms)
   // The tiles of a batch stand where they stand. Without a place for each of them the shader reads two pictures fewer.
   s.vertexShader='varying vec3 at3,up3;\n'+s.vertexShader.replace('#include <batching_pars_vertex>','').replace('#include <batching_vertex>','#ifdef USE_BATCHING\n mat4 batchingMatrix=mat4(1.);\n#endif').replace('#include <project_vertex>','#include <project_vertex>\nat3=(modelMatrix*vec4(transformed,1.)).xyz;up3=normal;')
   s.fragmentShader=`varying vec3 at3,up3;uniform highp sampler2DArray sheet,slopes;uniform sampler2D chart,relief_,laidMap;uniform vec4 box;uniform vec2 cells;uniform vec3 rich,pale,deep,shallow,sunAt,focus,means[12];uniform float clock,sheen_;
    ${low?'#define PLAIN':''}
-   ${noiseShader}${windShader}${waveShader}${sandy?surfShader+mirrorShader+'uniform sampler2D ribMap;float mirror_;':''}${heldShader}${laidShader}${churnShader(wild?r.c.land:undefined)}${wild?moorShader(low)+trackShader(r,low):''}${lawn.shader}${under.shader}${tussockShader(r.c.land)}${r.c.land==='jungle'?'\n   // How much red earth lies open here. Against a low sun it would else shine as pale as skin.\n   float red_=0.;':''}
+   ${noiseShader}${windShader}${waveShader}${sandy?surfShader+mirrorShader+'uniform sampler2D ribMap;float mirror_;':''}${wild?'':'uniform vec3 weather;'}${heldShader}${laidShader}${churnShader(wild?r.c.land:undefined)}${wild?moorShader(low)+trackShader(r,low):''}${lawn.shader}${under.shader}${tussockShader(r.c.land)}${r.c.land==='jungle'?'\n   // How much red earth lies open here. Against a low sun it would else shine as pale as skin.\n   float red_=0.;':''}
    const float size_[12]=float[12](${size.map(v=>v.toFixed(1)).join(',')});
    vec3 lay_,sumC,dx3,dy3;vec2 sumN;float sumW,sumA,open_,shine,cavity,still_,sward_=0.,lean_=1.,high_=.5,mire_=0.,leaves_=0.;
    void lay(float w,int l,vec2 p,vec2 px,vec2 py,vec3 tint,float flat_){
@@ -311,6 +312,7 @@ ${groves}${r.c.land==='blossom'?`     for(int i=0;i<2;i++){vec2 g=(i==0?q:vec2(q
      float mark=smoothstep(.045,.0,abs(up-.115-.05*(texture2D(laceMap,q*.071).b-.5)))*smoothstep(.42,.62,texture2D(laceMap,q*.37).r+.25*texture2D(laceMap,q*.05).b)*(1.-away)*(1.-rock)*step(-.5,still);
      col=mix(col,${r.c.land==='autumn'?'mix(vec3(.16,.085,.035),vec3(.36,.17,.04),noise(q*31.))':r.c.land==='blossom'?'vec3(.66,.50,.52)':'mix(vec3(.11,.08,.05),vec3(.34,.31,.25),noise(q*37.))'},mark*.75);
      damp=max(damp,worn*.5*smoothstep(.62,.8,noise(q*.13+40.)));${wild?'damp=max(damp,max(trod.soak*mix(line_*.9,1.,own_),trod.pool));film=max(film,trod.pool);puddle_=trod.pool;mire_=own_*trod.soak*(1.-trod.pool)*(1.-.6*away);damp=min(1.,damp+.35*brim_*own_);mire_=max(mire_,brim_*own_);slope_+=drops_*.22*trod.pool*own_;':''}}`}
+    ${rainedShader(r.c.land,sandy)}
     if(depth>0.)damp=1.;col*=mix(vec3(1.),${sandy?'vec3(.55,.565,.60)':'vec3(.41,.402,.355)'},damp);shine=film*(1.-.5*away);still_=puddle_;
     // What stands in a hole is thin mud, dark and closed.
     ${b.trail===layer.trail?`col=mix(col,vec3(${soil})*.24,(1.-exp(-wade_*75.))*puddle_*own_);col*=1.-.30*brim_*own_;`:''}
