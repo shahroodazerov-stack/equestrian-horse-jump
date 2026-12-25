@@ -27,6 +27,8 @@ export class Greet{
  // Seconds since the first picture.
  time=0
  private since=-1
+ // How far the lens has gone in on the man on the horse, from 0 to 1.
+ near=0
  constructor(course:Course,horse:number,version:number,readonly mark:Mark,mount?:Run['rec']['mount']){this.way=new Arrive(course,horse,version,mark,mount)}
  get run(){return this.way.run}
  get salute(){return this.way.salute}
@@ -41,7 +43,7 @@ export class Greet{
   const s=way.sample(this.carry),cut=!this.time;this.time+=step+skip/120
   if(way.stands&&this.since<0)this.since=this.time
   // While he bows, the picture goes to the man on the horse and stays there.
-  const k=this.since<0?0:ease((this.time-this.since-.15)/sure),lead=.25+.35*k
+  const k=this.since<0?0:ease((this.time-this.since-.15)/sure),lead=.25+.35*k;this.near=k
   const x=this.pan[0].to(s[1]+lead*sin(s[3]),step+skip/120,3.2,cut),z=this.pan[1].to(-s[2]-lead*cos(s[3]),step+skip/120,3.2,cut)
   const away=hypot(x-lens[0],z-lens[2]),rest=hypot(this.mark.at[0]-lens[0],this.mark.at[1]+lens[2]),slim=innerWidth<innerHeight?1.12:1
   const tall=(wide+(near-wide)*k)*slim,to:[number,number,number]=[x,1.42+.58*k,z]
