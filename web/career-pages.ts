@@ -498,11 +498,11 @@ export function careerPages(h:Host){
  // How a class is won, before the first one of its kind, unless the page of the show has just
  // said it. Before the very first round it is the one rule that decides them all.
  let ruled=''
- const ruleOf=(k:Class)=>rode(k.kind)||ruled===k.kind?'':state().log.length?say(how[k.kind]):tr`A rail down is 4 faults, fewest win, then time.`
+ const ruleOf=(k:Class)=>rode(k.kind)||ruled===k.kind?'':state().log.length?say(how[k.kind]):tr`Fewest faults win, then time.`
  // On the first day of a career the horse keeps to the line, and on the next one the reins are
  // handed over with the keys for it, once. Whoever steers alone already hears neither.
  const kept=()=>dayOne(life())&&!h.alone?.()
- const steering=(horse:string)=>kept()?tr`${horse} keeps to the line.`:dayTwo(life())&&!h.line?.()&&!h.alone?.()?h.keyed?.(tr`From today you steer, with {left} and {right}.`)??'':''
+ const steering=(horse:string)=>kept()?tr`${horse} steers.`:dayTwo(life())&&!h.line?.()&&!h.alone?.()?h.keyed?.(tr`From today you steer, with {left} and {right}.`)??'':''
 
  // --- After the round -----------------------------------------------------------
  // Rounds, faults and prizes of one class.
