@@ -35,11 +35,14 @@ export function closeUp(t:number,name:string):Face{
 // can't help. long: how many seconds the picture stands.
 export function hymnFace(t:number,name:string,long=5.6):Face{
  const f=blank(),n=natureOf(name),lead=n.left?1:.70,other=n.left?.70:1;alive(f,t,n.beat)
- const gulp=bell(t-.34*long,.16,.10,.34),late=smooth((t-.60*long)/(.24*long)),wet=smooth((t-.42*long)/(.3*long))
+ const gulp=bell(t-.34*long,.16,.10,.34),late=smooth((t-.60*long)/(.24*long)),wet=smooth((t-.42*long)/(.3*long)),spill=n.much>1.08?smooth((t-.72*long)/(.42*long)):0
  f.raise+=.20+.012*sin(.9*t+n.beat);f.gaze+=.03*sin(.45*t+n.beat)
  // Swallowing: the lips close, the chin comes up a little and sinks again.
  f.press+=.34*gulp;f.jaw+=.02*gulp;f.down+=.10*gulp;f.nod+=.022*gulp
  f.browIn+=.16*n.much*wet;f.browOut+=.05*wet
+ // The eyes fill while the anthem plays. Who shows more than others lets one drop run, on the right
+ // cheek, where the lens is (stage.ts). The lip gives a little.
+ f.tears=(wet*(.75+.25*n.much)+spill);f.press+=.05*wet*sin(9.3*t)*sin(2.1*t+n.beat);f.cheekL+=.10*wet;f.cheekR+=.10*wet
  f.cheekL+=.46*n.much*lead*late;f.cheekR+=.46*n.much*other*late;f.smileL+=.40*n.much*lead*late;f.smileR+=.40*n.much*other*late;f.press+=.10*late
  f.close=max(f.close,blink(t,.14*long),blink(t,.34*long+.30),blink(t,.78*long));f.blinks=false
  return f

@@ -30,8 +30,11 @@ export type Face=Record<Shape,number>&{
  nod:number,turn:number       // the head goes a little way with them
  blinks:boolean               // the usual blink may come
  heat:number                  // how hot the ride has made him, 0 to 1
+ // Water in the eyes: 1 when it stands on the lower lids, up to 2 while a drop runs down the right cheek. Below
+ // nought the same with the drop on the left one.
+ tears:number
 }
-export const blank=():Face=>({...Object.fromEntries(shapes.map(n=>[n,0])) as Record<Shape,number>,gaze:0,raise:0,close:0,nod:0,turn:0,heat:0,blinks:true})
+export const blank=():Face=>({...Object.fromEntries(shapes.map(n=>[n,0])) as Record<Shape,number>,gaze:0,raise:0,close:0,nod:0,turn:0,heat:.35,tears:0,blinks:true})
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)},{exp,sin,min,max,hypot}=Math
 // Which side of the mouth goes first, how much each of the three shows, and how far the
 // lids may close: Marcus looks out of narrow eyes as it is.

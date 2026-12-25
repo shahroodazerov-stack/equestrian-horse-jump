@@ -7,7 +7,7 @@
 // browDown, cheek, smile and nose stand for both sides. heat=1 is a face after a long ride. mode=1 is the tailcoat, mode=2 cross-country, low=1 Performance. EACH=dir keeps single pictures.
 import {chromium} from 'playwright'
 import {mkdirSync,writeFileSync} from 'node:fs'
-const shapes=['heat','browDownL','browDownR','browIn','browOut','cheekL','cheekR','wide','smileL','smileR','jaw','press','down','noseL','noseR','blow','grin']
+const shapes=['heat','tears','browDownL','browDownR','browIn','browOut','cheekL','cheekR','wide','smileL','smileR','jaw','press','down','noseL','noseR','blow','grin']
 const [out,cols,...shots]=process.argv.slice(2),W=Number(process.env.W||640),H=Number(process.env.H||640),frames=Number(process.env.FRAMES||8)
 const browser=await chromium.launch({executablePath:process.env.CHROME||'/opt/pw-browsers/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--use-angle=swiftshader']})
 try{

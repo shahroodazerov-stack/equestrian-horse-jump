@@ -113,12 +113,12 @@ export function rider(asked:number,mode:number,low:boolean,given:Dressed){
  if(dressage){const l=Math.max(coat.r,coat.g,coat.b);coat.lerp(rgb(0x0c0d12),.45).multiplyScalar(Math.min(1,.030/Math.max(.001,l)))}
  const silk=ink(kit.silk),collar=dressage?coat.clone().multiplyScalar(.6):ink(kit.collar).multiplyScalar(.58),fair=hairTone.r+hairTone.g>.12
  const shirt=xc?silk.clone().multiplyScalar(1.15):home?ink(home.shirt):new T.Color(.80,.80,.785),gloss=fair?.55:kit.hair==='black'?.4:.8
- const stir={value:new T.Vector4()},tone=fleshOf(kit.skin),sight=eyeState(),felt=still(),heat={value:0},shade=noShade()
+ const stir={value:new T.Vector4()},tone=fleshOf(kit.skin),sight=eyeState(),felt=still(),heat={value:0},tears={value:0},shade=noShade()
  // The sun that has crossed a hair comes out redder than it went in. Even a red head is not as red as that.
  const brunette=(c:T.Color)=>{const v=.3*c.r+.6*c.g+.1*c.b;return c.clone().lerp(new T.Color(v*1.08,v,v*.90),kit.hair==='auburn'?.28:.45)}
  // Skin, eyes and hair are living things with a light of their own.
  const alive:Record<string,()=>T.Material>={
-  skin:()=>skinMaterial({maps:skin,tone,shirt,roots:fair?.35:1,beard:own_face?.shaved??beards[which].shaved,full:beards[which].full,drawn:low,moves,felt,shade,heat,years:YEARS[which],corner:cornerOf(fit)}),eye:()=>eyeMaterial({iris:irises[own_face?.iris??which],lids:[fit.lidsL,fit.lidsR],globe:fit.globe,brim:fit.brim,skin:tone,state:sight,shade}),
+  skin:()=>skinMaterial({maps:skin,tone,shirt,roots:fair?.35:1,beard:own_face?.shaved??beards[which].shaved,full:beards[which].full,drawn:low,moves,felt,shade,heat,tears,years:YEARS[which],corner:cornerOf(fit)}),eye:()=>eyeMaterial({iris:irises[own_face?.iris??which],lids:[fit.lidsL,fit.lidsR],globe:fit.globe,brim:fit.brim,skin:tone,state:sight,shade,tears}),
   strand:()=>strandMaterial(hairTone.clone().multiplyScalar(fair?.45:.85),tip.clone().multiplyScalar(fair?.6:.9),low,moves,felt,stir,shade),
   hair:()=>hairMaterial({root:brunette(hairTone),tip:brunette(tip),solid:true,scalp:true,gloss,below:low?undefined:shareIn})
  }
@@ -188,7 +188,7 @@ export function rider(asked:number,mode:number,low:boolean,given:Dressed){
  // How much of each movement in web/people/face-shapes.ts the face shows.
  // Marta's scan has heavy lids. She holds them a little higher, except when she blinks.
  const lift=LIFT[which];let given_=lift
- function feel(f:Partial<Record<Shape|'heat',number>>){heat.value=f.heat??0;given_=lift+(1-lift)*(f.wide??0);cut.userData.jaw.value.w=f.jaw??0;shapes.forEach((n,i)=>felt.value[i>>2].setComponent(i&3,i===WIDE?given_:f[n]??0))}
+ function feel(f:Partial<Record<Shape|'heat'|'tears',number>>){heat.value=f.heat??0;tears.value=f.tears??0;given_=lift+(1-lift)*(f.wide??0);cut.userData.jaw.value.w=f.jaw??0;shapes.forEach((n,i)=>felt.value[i>>2].setComponent(i&3,i===WIDE?given_:f[n]??0))}
  // The fist round the rein: 0 the fingers open as when one gives it, .5 the soft fist of every
  // stride, 1 closed hard. And the hand that lets go of it altogether and lies flat, 0 to 1.
  const fist=[.5,.5],straight=[0,0],held=(side:number)=>{open.value.setComponent(side,stateOf(fist[side],straight[side]))}
