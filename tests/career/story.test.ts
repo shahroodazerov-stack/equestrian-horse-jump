@@ -148,7 +148,7 @@ ok.ok(wet.length>3,JSON.stringify(wet));const water={n:5,kind:'water' as const}
  const m=memory(),at={place:'hickstead',at:stamp(1,20)},all_:Aim[]=[...(['water','combination','oxer','upright','timber','brush','bank','ford'] as const).map(kind=>({k:'over' as const,h:1,kind,...at})),{k:'finish',h:1,...at},{k:'back',h:1,...at},
   ...[undefined,-.19,-1.4].flatMap(s=>(['halvard','luana','valentin'] as const).map(who=>({k:'ahead' as const,who,h:1,s,...at}))),{k:'height',h:1,tall:130,...at},...(['combination','oxer','upright'] as const).map(kind=>({k:'leave' as const,h:1,kind,...at})),{k:'new',h:2,...at},{k:'home',h:2},{k:'start',h:1,...at},{k:'start',h:2,...at,row:3},{k:'none',h:1},...([{n:7,kind:'oxer'},{n:2,kind:'combination',part:2},{n:5,kind:'water'},{n:9,kind:'upright',last:1}] as const).flatMap(spot=>['hickstead','rome'].map(place=>({k:'start' as const,h:1,...at,was:{spot,place,at:stamp(1,3)}}))),
   {k:'dublin',h:2,at:stamp(1,34)},{k:'dublin',h:2,at:stamp(1,34),tall:140},{k:'even',at:stamp(1,34)},{k:'licence',h:1},{k:'level',h:1,level:2,...at},{k:'summer',h:1,tall:145},...[[3,3],[2,4],[4,2]].flatMap(([you,they])=>(['luana','halvard'] as const).map(who=>({k:'duel' as const,who,you,they}))),
-  ...[0,1,2,3].map(left=>({k:'aachen' as const,h:1,level:5,left})),{k:'aachendone',h:1},{k:'own',h:1,tall:150,years:9},{k:'own',h:2,tall:150,years:0},{k:'owndone',h:1},{k:'best',you:0,they:0},{k:'best',you:1,they:4},{k:'bestdone',you:3,they:1},{k:'bestdone',you:0,they:0},{k:'none'}]
+  ...[0,1,2,3].map(left=>({k:'aachen' as const,h:1,level:5,left})),{k:'aachendone',h:1},{k:'own',h:1,tall:150,years:9},{k:'own',h:2,tall:150,years:0},{k:'owndone',h:1},{k:'best',you:0,they:0},{k:'best',you:1,they:4},{k:'bestdone',you:3,they:1},{k:'bestdone',you:0,they:0},{k:'win',h:1},{k:'win',h:1,best:7},{k:'win',h:1,done:1},{k:'medal',h:1,place:'rotterdam'},{k:'medal',h:1,place:'rotterdam',best:13},{k:'medal',h:1,place:'rotterdam',done:1},...([10,1] as const).flatMap(to=>[{k:'rank' as const,h:1,to},{k:'rank' as const,h:1,to,rank:34},{k:'rank' as const,h:1,to,rank:1,done:1 as const}]),{k:'opens',h:1,place:'aachen',at:stamp(2,3)},{k:'none'}]
  for(const a of all_)for(const l of ['en'] as const){const line=aimLine(m,a,{at:stamp(1,10),horses:[]},l);ok.ok(line.length>12&&line.length<=120&&/^[A-ZÄÖÜ]/.test(line)&&line.endsWith('.')&&!/undefined|NaN|[{}!]/.test(line)&&/Paperboat|Quiet Lantern|Hickstead|Aachen|Halvard|Hanneke|Philippa|Luana|Valentin|Dublin/.test(line),`${l} ${a.k}: ${line}`)}
 }
 { // The horse that stops at water, and one day does not.
@@ -170,12 +170,32 @@ ok.ok(wet.length>3,JSON.stringify(wet));const water={n:5,kind:'water' as const}
 }
 { // The dream of Aachen is late and not broken.
  // Hanneke asks what it is for once you have ridden, not before, and not after months.
- const m=memory(),ask=(m:Memory,week:number)=>candidates(m,now({where:'morning',week})).some(t=>t.scene==='dream');ok.ok(!ask(m,1));round(m,{week:2,place:'cascais'})
+ const m=memory(),ask=(m:Memory,week:number)=>candidates(m,now({where:'morning',week})).some(t=>t.scene==='dream');ok.ok(!ask(m,1));round(m,{week:1,place:'paris'});ok.ok(!ask(m,2),'The first show is there to ride');round(m,{week:2,place:'cascais'})
  {const late=structuredClone(m);for(let w=3;w<15;w++)round(late,{week:w,place:'cascais'});ok.ok(!ask(late,16))}
  const t=scene(m,now({where:'morning',week:3}))!;ok.equal(t.scene,'dream')
  const r=remember(m,t,0);m.facts.push(r.said,...r.vows);m.dream=r.dream;ok.equal(m.dream,'aachen');ok.equal(r.vows[0].until,stamp(3,27))
  round(m,{week:9,place:'london'})
  ok.deepEqual(settle(m,stamp(4,30)),[],'A dream is late and not broken');round(m,{season:4,week:27,place:'aachen',level:5,tall:145});m.facts.push(...settle(m,stamp(4,27)));ok.equal(all(m,'kept','broke').length,1)
+}
+{ // After the first dream there is a bigger one, whether it came true or its time is over.
+ const start=(until:number)=>{const m=memory();m.dream='own';round(m,{week:2,place:'cascais'});m.facts.push({k:'vow',at:stamp(1,3),id:1,to:'hanneke',what:'own',until});m.next=2;return m}
+ const asks=(m:Memory,season:number,week:number,rank=0)=>candidates(m,now({where:'morning',season,week,rank})).find(t=>t.scene==='dreamnext')
+ const late=start(stamp(3,49));ok.ok(!asks(late,3,50),'Its time is not over');ok.ok(asks(late,4,2))
+ const done=start(stamp(6,49));done.facts.push({k:'kept',at:stamp(2,20),vow:1});ok.ok(!asks(done,2,21));ok.ok(asks(done,2,24))
+ // Whoever is among the first ten is not asked to get there.
+ ok.deepEqual(asks(done,2,24,8)!.found.only,[2]);ok.deepEqual(asks(done,2,24,11)!.found.only,[0,1])
+ for(const [answer,rank,dream] of [[0,40,'win'],[1,40,'medal'],[2,40,'ten'],[2,4,'first']] as const){
+  const m=structuredClone(done),t=scene(m,now({where:'morning',season:2,week:24,rank}))!;ok.equal(t.scene,'dreamnext')
+  const r=remember(m,t,answer);m.facts.push(r.said,...r.vows);m.next+=r.vows.length;m.dream=r.dream;ok.equal(m.dream,dream)
+  ok.ok(!asks(m,2,30));ok.equal(checkedMemory(JSON.parse(JSON.stringify(m))).dream,dream,'It is still there after a save')
+  const line=()=>aimLine(m,aims(m,{at:stamp(3,40),horses:[{h:1,fresh:90,ready:150}],rank}).dream,{at:stamp(3,40),horses:[]},'en'),first=line()
+  // Nearly is not enough.
+  const near:Fact[]=dream==='win'?[{k:'result',at:stamp(3,27),day:3,place:'aachen',level:5,cls:'grandprix',tall:160,h:1,pos:2,of:40,prize:0,points:0}]:dream==='medal'?[{k:'result',at:stamp(3,34),day:3,place:'rotterdam',level:5,cls:'championship',tall:160,h:1,pos:4,of:40,prize:0,points:0}]:[{k:'year',at:stamp(3,1),season:2,rank:dream==='ten'?11:2,starts:9,wins:0}]
+  m.facts.push(...near);ok.deepEqual(settle(m,stamp(3,40)),[],dream+' nearly');if(dream==='win'||dream==='medal')ok.match(line(),dream==='win'?/second/:/fourth/)
+  m.facts.push(near[0].k==='result'?{...near[0],at:stamp(3,40),pos:1}:{k:'door',at:stamp(3,40),what:'rank',n:dream==='ten'?10:1})
+  const kept=settle(m,stamp(3,40));ok.equal(kept.length,1,dream);ok.equal(kept[0].k,'kept');m.facts.push(...kept);ok.notEqual(line(),first)
+  ok.ok(!asks(m,3,41));ok.ok(asks(m,4,dream==='first'?33:2),'And then she asks again, not in the same words within two years')
+ }
 }
 { // Halvard walks a line, and asks what you saw.
  let lines_=0
@@ -220,6 +240,9 @@ ok.ok(wet.length>3,JSON.stringify(wet));const water={n:5,kind:'water' as const}
  const w=structuredClone(m);for(const q of [wet[0],wet[1]])round(w,{...q,stops:[water],faults:4});w.facts.sort((a,b)=>a.at-b.at)
  const q=brings('question',w,o);ok.equal(q.effects![0][0].k==='sell'&&q.effects![1][0].k==='sell'&&q.effects![0][0].price<q.effects![1][0].price,true,'The truth costs a quarter')
  for(const yes of [0,1]){const n:Memory=structuredClone(w);n.facts.push(remember(n,q,yes).said,{k:'trade',at:stamp(1,27),what:'sold',h:1,price:30000,to:'valentin'});brings('ditch',n,now({where:'letter',week:36,h:2,horses:[{h:2,fresh:90,ready:120}]}),yes?[0,1]:[2,3]);const v=warmth(n,'valentin',stamp(1,36)).n;ok.ok(yes?v<0:v>0,'He does not forget what he was not told: '+v)}
+ // How he goes now, after how you rode him. And Hanneke says it the week it is there, and only then.
+ for(const hand of [2,-2])for(const n of [structuredClone(w)]){n.facts.push({k:'trade',at:stamp(1,27),what:'sold',h:1,price:30000,to:'valentin',hand});brings('ridden',n,now({where:'letter',week:31,h:2,horses:[{h:2,fresh:90,ready:120}]}),hand>0?[0]:[1])}
+ for(const [what,end,did,take] of [['pace',0,'came',0],['pace',1,'came',1],['turn',0,'came',4],['leg',0,'came',2],['hand',0,'came',3],['hand',1,'came',6],['turn',0,'went',5]] as const){const n=structuredClone(w);n.facts.push({k:'habit',at:stamp(1,27),h:2,what,end,did});brings('hand',n,now({where:'plan',week:28,h:2,horses:[{h:2,fresh:90,ready:120}]}),[take])}
  ok.ok(warmth(w,'tomek',stamp(1,30)).n>warmth({...w,facts:[...w.facts,{k:'trade',at:stamp(1,27),what:'sold',h:1}]},'tomek',stamp(1,30)).n)
 }
 { // Dublin, promised and kept, or not.
@@ -297,6 +320,17 @@ ok.ok(wet.length>3,JSON.stringify(wet));const water={n:5,kind:'water' as const}
 { // Three summers for Aachen, and Hanneke counts what is left of them.
  const m=memory();m.dream='aachen';m.facts.push({k:'said',at:stamp(1,3),scene:'dream',who:'hanneke',answer:0,take:0},{k:'vow',at:stamp(1,3),id:1,to:'hanneke',what:'aachen',until:stamp(3,27)});m.next=2;for(const w of [8,12])round(m,{week:w,place:'rome'})
  for(const season of [1,2,3])brings('dreamyear',m,now({season,where:'winter',week:50}),[season-1])
+}
+{ // The class in which it can come true, and the hour after it. Aachen, the win there and the medal
+  // are rarer than ten careers.
+ const yard=(what:'aachen'|'win'|'medal',answer:number)=>{const m=memory(),scene=what==='aachen'?'dream':'dreamnext';m.dream=what;for(const w of [8,12])round(m,{week:w,place:'rome'});m.facts.push({k:'said',at:stamp(1,14),scene,who:'hanneke',answer,take:0},{k:'vow',at:stamp(1,14),id:1,to:'hanneke',what,until:stamp(3,49),...(what==='win'?{place:'aachen'}:{})});m.next=2;return m}
+ for(const [what,answer,cls,place,theday,true_] of [['aachen',0,'speed','aachen',0,0],['win',0,'grandprix','aachen',3,3],['medal',1,'championship','rome',4,4]] as const){
+  const m=yard(what,answer),show={place,level:5},of={cls,tall:150,stage:0,day:3} as unknown as Moment['cls'],o={week:27,show,cls:of}
+  ok.ok(!candidates(m,now({...o,where:'gate',show:{place:'rome',level:2},cls:{...of!,cls:'speed'}})).some(t=>t.scene==='theday'),'Only there')
+  brings('theday',m,now({...o,where:'gate'}),[theday]);ok.ok(!candidates(m,now({...o,where:'after'})).some(t=>t.scene==='cametrue'),'Not before it is true')
+  result(m,round(m,{week:27,place,level:5,cls,tall:150}),{pos:1});m.facts.push(...settle(m,stamp(1,27)));ok.equal(all(m,'kept').length,1,what)
+  brings('cametrue',m,now({...o,where:'after'}),[true_]);ok.ok(!candidates(m,now({...o,where:'gate'})).some(t=>t.scene==='theday'),'And not again')
+ }
 }
 { // A winter with a year behind it.
  const oxer={n:3,kind:'oxer' as const},two=(a:number,b:number)=>{const m=memory();for(const [s,down] of [[1,a],[2,b]] as const)for(let i=0;i<9;i++)result(m,round(m,{season:s,week:4+i*4,place:'rome',...(i<down?{faults:4,rails:[oxer]}:{})}),{pos:5});return m}

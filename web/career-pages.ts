@@ -3,6 +3,7 @@
 import {rider as listed} from './interface/names'
 import {counted,language,ordinal,say,small,spelt,tr} from '../content/text'
 import './career.css'
+import './career/hand/hand.css'
 import {label,type Course} from '../content/courses'
 import {trails,landOf} from '../content/country'
 import {shortcut} from '../content/jumpoff'
@@ -67,6 +68,8 @@ import * as L from './career/level'
 import {advised,dial,turned as dialled} from './career/pages/strength'
 import {between} from './career/between'
 import {book,horseKeys,riderKeys} from './career/pages/horse'
+import {handPart,handTab} from './career/hand/page'
+import {trace} from './interface/trace'
 import {horseOf,rider as riderRated} from './career/ratings'
 import * as W from './career/showday'
 import {type Much} from '../content/season-weekend'
@@ -83,6 +86,10 @@ import {lastYear,onBoard} from './career/walls'
 import {yearOf} from '../content/season-walls'
 import * as P from './career/photos/page'
 import {albums} from './career/album/books'
+import {theWay} from './career/way/page'
+import {theWish} from './career/way/wish'
+import {ways} from './career/way/rules'
+import {listed as cameTrue} from './career/way/words'
 import {stop as noBarn} from './career/grown/develop'
 import {growth} from './career/grown/page'
 import * as D from './career/photos/desk'
@@ -159,6 +166,11 @@ export function careerPages(h:Host){
  const drill=(only=0)=>{const y=state(),h=only?[only]:plan().stops.find(q=>q.week>=y.week)?.h??[];for(const id of only?h:[...h,...y.horses.map(q=>q.id)]){const q=now().session(id);if(q)return {q,h:id}}}
  // The year as a book before the winter, and four pages of a horse on the day it leaves.
  const books=albums({life,memory,page:h.page,toast:h.toast})
+ // What somebody has ridden for has come true: the way there in their own pictures, on the
+ // evening it happened, and later from the goals on the calendar.
+ const film=theWay({life,memory,page:h.page,store:h.store})
+ // And the question it all began with has a page of its own.
+ const wish=theWish({life,memory,page:h.page,asked:()=>talk.asked(),answer:n=>talk.apart(n)})
  // A horse on the day he came and today, from his page, and by itself before the first
  // page of a week or in the winter: `turned` says that this press has ended one.
  const grew=growth({life,page:h.page,store:h.store,back:q=>{own=q.id;ownPage()}})
@@ -273,7 +285,8 @@ export function careerPages(h:Host){
  function week(){
   const c=life(),y=state();tab=0;redraw=week
   if(y.visit){picked=y.visit.show;show();return}
-  const mon=turned;turned=false;if(mon&&!y.review&&grew.due(false,week))return
+  const mon=turned;turned=false;if(!y.review&&film.due(week))return
+  if(mon&&!y.review&&grew.due(false,week))return
   back='home';h.page('career','home')
   if(y.review){review();return}
   hosts.leave()
@@ -281,6 +294,7 @@ export function careerPages(h:Host){
   const stop=weekend(c)===undefined?End.word(c,m2):undefined,voice=stop?wordBox(stop,(who,...lines)=>talk.one(who,lines.join(' '))):once('week',()=>talk.week(),weekend(c)!==undefined),drilled=session?.out&&!session.seen?session.out:undefined,ride=home?undefined:drill()?.q,post=letters().length
   if(session?.out)session.seen=true
   const at=s&&places[s.place],way=road(c,m2,p,s),n:Num|undefined=way?[way.to,way.far]:goalNum(goal),named=standing(),busy=asks(voice)
+  if(busy&&!stop&&wish.asks(week))return
   // The rule of the next door is said once, on the first page that has it.
   const key=way&&'met.way.'+way.k,rule=way&&key&&!busy&&!q.off&&!drilled&&!heardOf(key)?way.how:'';if(rule)mark_(key!)
   const first=q.big?prizeOf(q.big,[],1):0,spend=s?showCost(c,s,q.horses,q.cost):0
@@ -334,7 +348,7 @@ export function careerPages(h:Host){
   const goals_=filter===4
   tellLine={kind:'year',run:e=>{const s=e.dataset.show&&season_.find(q=>q.id===e.dataset.show);if(!s)return;picked=s.id;const box=ui.querySelector('.year .chosen');if(box)box.innerHTML=told(s);turnTo(photo(s.place))}}
   sheet({kind:goals_?'leaf year aims_':'town year',picture:photo(lead.place),title:tr`Calendar`,tab:1,purse:[account(),standing()],back:wayBack(),under:parts([tr`Your plan`,tr`All shows`,tr`Open to you`,tr`Cross-country`,tr`Goals`],filter,'c-filter'),
-   body:goals_?`<div class="goals_">${talk.aims().filter(([,v])=>!/^No show planned/.test(v)).map(([k,v])=>`<p><b>${k}</b>${v}</p>`).join('')}${atStake(c,memory()).wishes.slice(0,4).map(w=>`<p><b>${w.who}</b>${w.wants.replace(/\.$/,'')}.${/\d of \d/.test(w.stands)?` ${tr`${w.stands} so far.`}`:''}</p>`).join('')}</div>`
+   body:goals_?`<div class="goals_">${talk.aims().filter(([,v])=>!/^No show planned/.test(v)).map(([k,v])=>`<p><b>${k}</b>${v}</p>`).join('')}${atStake(c,memory()).wishes.slice(0,4).map(w=>`<p><b>${w.who}</b>${w.wants.replace(/\.$/,'')}.${/\d of \d/.test(w.stands)?` ${tr`${w.stands} so far.`}`:''}</p>`).join('')}${ways(memory()).reverse().slice(0,5).map((w,i)=>`<p class="came"><b>${i?'':tr`Came true`}</b><button data-act="c-wayto-${w.id}">${cameTrue(memory(),w)}</button></p>`).join('')}</div>`
     :`<div class="chosen" aria-live="polite">${told(lead)}</div><div class="line_" style="--n:${weeks.length}">${weeks.map(w=>{const shows=inWeek(c.season,w).filter(s=>bright(s)||filter<2||filter===3&&land(s)).filter(s=>filter||bright(s)).sort((a,b)=>Number(onPlan.has(a.id)||!!result_(a))-Number(onPlan.has(b.id)||!!result_(b))||a.level-b.level);return `<div class="wk${w===y.week?' now':''}${w<y.week?' gone':''}${w===weeks[0]||group(w)!==group(w-1)?' first':''}">${shows.map(flag_).join('')}<i>${w===weeks[0]||group(w)!==group(w-1)?say(month[dateOf(w,6).month]):''}</i></div>`}).join('')}</div>`,
    actions:!goals_&&p.stops.some(q=>q.mine)?btn('c-replan',tr`Hanneke’s plan again`):''})
   const on=ui.querySelector<HTMLElement>('.line_ [data-first]'),box=ui.querySelector('.line_');if(on&&box&&box.scrollWidth>box.clientWidth)box.scrollLeft+=on.getBoundingClientRect().left-box.getBoundingClientRect().left-box.clientWidth/2
@@ -376,6 +390,7 @@ export function careerPages(h:Host){
   // On arrival, in the evening after a class, before a big day.
   const at=places[s.place],q=happens('arrive'),k=cs[v!.next],shut=K.classOpen(c,s,k),able=K.eligible(y,k);if(!able.some(q=>q.id===mount))mount=[...able].sort((a,b)=>b.fresh-a.fresh)[0]?.id??0
   const voice=oddBox(q)||(!q&&!v!.next?once('show',()=>talk.at('arrive')):'')||(q?'':saying(cs,shut?0:mount)),busy=asks(voice)
+  if(busy&&!q&&wish.asks(show))return
   const horse=y.horses.find(q=>q.id===mount),ring=shut?undefined:now().warmUp(mount),less=greatDay(c,memory(),'eve',shut?undefined:k,mount),done=v!.warm?.find(q=>q.day===k.day&&q.h===mount),plan_=W.timetable(c)
   tellClass=i=>{
    const k=cs[i],d=v!.done[i],no=d?'':i<v!.next?K.classOpen(c,s,k)||tr`Not ridden`:K.classOpen(c,s,k)
@@ -450,6 +465,7 @@ export function careerPages(h:Host){
   const c=life(),y=state(),v=y.visit,s=K.visiting(c);if(!v||!s){week();return}
   // The new name on the board is seen once, before anything is said about the weekend.
   const key=y.seed+s.id+c.season;if(signed!==key){signed=key;if(named(c,s,fl)&&h.board?.(evening))return}
+  if(film.due(evening))return
   back='home';h.page('career','home');tab=0;redraw=evening
   const m2=memory(),cs=classes(s),last=cs.filter((_,i)=>v.done[i]).reverse().find(k=>greatOf({cls:k.kind,place:s.place,level:s.level})),quiet=greatDay(c,m2,'drive',last,last?v.done[cs.indexOf(last)]!.horse:0)
   drawUp();const e=homecoming(c,m2),q=happens('after'),odd=oddBox(q),foe=odd?'':foeSays(atNight(c,s)),voice=odd||foe||(K.trip(c,s,1).air?'':once('evening',()=>talk.at('drive')))||(e.who&&e.says&&!quiet.less('closing')?talk.one(e.who,e.says):''),busy=asks(voice)
@@ -515,7 +531,7 @@ export function careerPages(h:Host){
  // How a class is won, before the first one of its kind, unless the page of the show has just
  // said it. Before the very first round it is the one rule that decides them all.
  let ruled=''
- const ruleOf=(k:Class)=>rode(k.kind)||ruled===k.kind?'':state().log.length?say(how[k.kind]):tr`A rail down is four faults. The fewest faults win, then the clock.`
+ const ruleOf=(k:Class)=>rode(k.kind)||ruled===k.kind?'':state().log.length?say(how[k.kind]):tr`Fewest rails down, then time.`
  // On the first day of a career the horse keeps to the line, and on the next one the reins are
  // handed over with the keys for it, once. Whoever knows it hears neither.
  const kept=()=>dayOne(life())&&!!h.led?.()
@@ -561,9 +577,11 @@ export function careerPages(h:Host){
   const seen=D.describe(life());if(seen)D.after(r,seen)
   let part:number|undefined
   if(t.cls.kind==='phases'){const i=phaseEnd(c),e=r.events.filter(q=>q.index===i&&[4,6].includes(q.type)).at(-1);part=e&&r.result.status===1?Math.max(1,Math.round((r.ticks-e.tick)/1.2)/100):r.result.time;if(r.result.status===1)part=Math.min(part,r.result.time)}
-  verdict=now().ridden(c,r.events,r.result,{tired,...(part===undefined?{}:{part})},()=>memory().facts.push(...settle(memory(),K.now(life()))))?.verdict
+  verdict=now().ridden(c,r.events,r.result,{tired,...feltIn(r),...(part===undefined?{}:{part})},()=>memory().facts.push(...settle(memory(),K.now(life()))))?.verdict
   return verdict&&K.feats(verdict)
  }
+ // What he has learned from the round. The trace is there already when the horse has cantered out.
+ const feltIn=(r:Ride)=>{const {felt}=trace(r);return felt?{felt}:{}}
  let tired=0,yardSays='',voiced='',stood_:K.Stood|undefined,opening_:Opened|{text:'',came:false}|undefined
  // What the class that was just ridden has opened. The others ride their week in a copy, so the
  // place in the world is the one of Monday, on this page and on the one of the evening.
@@ -735,13 +753,13 @@ export function careerPages(h:Host){
  function ownPage(){
   const y=state(),q=y.horses.find(h=>h.id===own);if(!q){horses();return}
   tab=2;back='career';h.page('career','c-sub0');redraw=ownPage
-  const wrongHere=wrong(q.id),m2=memory(),known=m2.horses[q.id],last=[...y.log].reverse().filter(r=>r.o===q.name).slice(0,8),r=ratedNow(q),b=book(m2,q.id,y.seed,leaf),at=leaf===0||!b.years.length?0:b.now!
+  const wrongHere=wrong(q.id),m2=memory(),known=m2.horses[q.id],last=[...y.log].reverse().filter(r=>r.o===q.name).slice(0,8),r=ratedNow(q),b=book(m2,q.id,y.seed,leaf),at=leaf===handTab&&q.hand?handTab:leaf===0||!b.years.length?0:b.now!
   const open=picking===q.id,facts=[tr`${q.age} years, ${say(K.sexes[q.sex])}, ${builds[strideOf(q)]}`,known?.owner||q.call?tr`Belongs to ${ownerName(q)??people[known!.owner!].name}`:''].filter(Boolean).join('. ')
   sheet({kind:'atdoor leaf onehorse',picture:'',door:doorOf(q),title:q.name,purse:[],back:tr`Back`,under:`<p class="under">${facts}</p>`,
    body:`${numbers([[tr`Overall`,String(r.all)],...horseKeys.map((k):Num=>[ratingName[k][tongue()],String(r[k])])])}${numbers([[tr`Rounds`,String(q.rides)],q.rides?[tr`Clear`,String(q.clear)]:undefined,q.wins?[tr`Won`,String(q.wins)]:undefined,q.won?[tr`Prize money`,money(q.won)]:undefined])}
    ${wrongHere?`<div class="wrong">${wayOn(life(),wrongHere,sure,false)}</div>`:''}
-   ${open?lastList(life(),plan(),q):`${line_(lastSet(life(),q))}<div class="parts tabs">${[0,...b.years].map(n=>`<button class="tab${n===at?' active':''}" data-act="c-leaf${n}" aria-pressed="${n===at}">${n?tr`Book, season ${n}`:tr`Results`}</button>`).join('')}</div>
-   ${at?`<div class="full diary" tabindex="0" role="region" aria-label="${tr`Tomek’s book`}">${b.html}</div>`:last.length?rows_(last.map(r=>line2([`${fl(flagOf(r.p))}${spelt(places[r.p].city)}`,say(kinds[r.k]),m(r.h),r.n?`<b>${ordinal(r.n)}</b>`:tr`Out`,r.k==='bars'?'':String(r.f),r.t?h.time(r.t):''])),tr`Last results`,'lasts'):line_(tr`Not started yet.`)}`}`,
+   ${open?lastList(life(),plan(),q):`${line_(lastSet(life(),q))}<div class="parts tabs">${[0,...(q.hand?[handTab]:[]),...b.years].map(n=>`<button class="tab${n===at?' active':''}" data-act="c-leaf${n}" aria-pressed="${n===at}">${n===handTab?tr`Habits`:n?tr`Book, season ${n}`:tr`Results`}</button>`).join('')}</div>
+   ${at===handTab?handPart(q):at?`<div class="full diary" tabindex="0" role="region" aria-label="${tr`Tomek’s book`}">${b.html}</div>`:last.length?rows_(last.map(r=>line2([`${fl(flagOf(r.p))}${spelt(places[r.p].city)}`,say(kinds[r.k]),m(r.h),r.n?`<b>${ordinal(r.n)}</b>`:tr`Out`,r.k==='bars'?'':String(r.f),r.t?h.time(r.t):''])),tr`Last results`,'lasts'):line_(tr`Not started yet.`)}`}`,
    actions:primary('yard',tr`To the yard`)+lastAct(life(),m2,q,open)+grew.button(q)+P.toPictures(life(),q.id)})
   knock(q,y.seed)
  }
@@ -951,7 +969,8 @@ export function careerPages(h:Host){
  function act(a:string):boolean{const before=a.startsWith('c-')&&h.disk().career?.state?.memory?books.stock():undefined,ok=press(a);if(ok&&h.disk().career?.state){if(before)books.left(before,()=>redraw());grew.think(state().review===1)}return ok}
  function press(a:string):boolean{
   turned=false
-  if(books.act(a)||grew.act(a))return true
+  if(books.act(a)||wish.act(a)||film.act(a)||grew.act(a))return true
+  if(a.startsWith('c-wayto-')){film.again(a.slice(8),calendarPage);return true}
   if(a==='career'){back='home';open();return true}
   if(!a.startsWith('c-'))return false
   // A line that only shows something about itself.

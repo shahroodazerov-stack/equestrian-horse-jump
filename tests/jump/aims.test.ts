@@ -14,7 +14,8 @@ for(const to of [-1,1]){const m=blank(),said=aims(m,to,0,.8,-.01);assert(said===
 for(const [free,air,landed] of [[1,-1,1],[1,0,-.8]]){const m=blank();assert.equal(aims(m,1,free,air,landed),0);assert.deepEqual(m,blank())}
 {const m=blank();aims(m,0,0,.5,-.3);assert.deepEqual(m,blank())}
 // A round in Paris. Where the way bends behind the fence the nose has gone to that side before he lands; and neither nose nor croup jerk sideways, from the end of the push up to a quarter of a second after the landing.
-const run=ridden({rider:'near',seed:7,site:5,tall:140}),bodies=await skeleton(run),events=run.rec.events;let bent=0,straight=0
+// Always the same round, on the riding it was measured on: with three turns in it, for which he uses the rein in the air.
+const run=ridden({rider:'near',seed:7,site:5,tall:140,version:32}),bodies=await skeleton(run),events=run.rec.events;let bent=0,straight=0
 for(const e of events.filter(e=>e.type===Happens.TakeOff)){
  const land=events.find(q=>q.type===Happens.Landing&&q.tick>e.tick);if(!land||land.tick+170>run.rec.ticks)continue
  run.seek(land.tick+1);const was=run.s[3];run.seek(land.tick+170);const turns=run.s[3]-was;

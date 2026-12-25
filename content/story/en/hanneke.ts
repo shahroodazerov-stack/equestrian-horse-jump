@@ -29,6 +29,14 @@ export const hanneke:Texts={
    {say:'Okay, build it. (€200)',reply:['Low, two strides. Every day before you do anything else.']},
    {say:'That was me, I’ll practise alone.',reply:['With your leg on, please, and I look at it on Friday.']},
    {say:'Not before the next show.',reply:['They will have one there too, you know that.']}]}],
+ hand:[
+  {lines:['More canter in the turns with {horse}, please.']},
+  {lines:['You rush {horse} through every turn, try one slowly.']},
+  {lines:['Your leg is late on {horse}. Press when the front foot comes down.']},
+  {lines:['You hold {horse} the whole round. After each fence, give the reins for one stride.']},
+  {lines:['You pull {horse} round with the inside rein only.']},
+  {lines:['You ride {horse} much better than before.']},
+  {lines:['You have a light hand on {horse} now, that took a while.']}],
  healed:[
   {lines:['Good. The last stop there was {weeks} ago. Next week we do it again.']},
   {lines:['{First} no, {second} no, today {he} jumps it. Have you got a carrot?']}],
@@ -67,6 +75,31 @@ export const hanneke:Texts={
   {lines:['You did not ride against Halvard this year, so next year we go where he goes.']},
   {lines:['{Met} against Halvard this year, and {ahead} in front.']},
   {lines:['You were in front of Halvard {ahead}, but I don’t count it, he was on the young horse.']}],
+ theday:[
+  {lines:['This is the ring you said. Ride one time round and look at it before you start.']},
+  {lines:['{Horse} started at {tall} with you, and today it is 1.50.']},
+  {lines:['Two times in front of Halvard this year, so today would be the third.']},
+  {lines:['This is the one you said, so I will not talk about anything else today.']},
+  {lines:['You told me you want a medal, and they give three of them today.']}],
+ cametrue:[
+  {lines:['So that was Aachen, and now you get a beer.']},
+  {lines:['Ja, okay. 1.50 and clear, and you made that horse yourself.']},
+  {lines:['Halvard was at our box just now and asked what we feed.']},
+  {lines:['I have something in my eye, so go in without me.']},
+  {lines:['Can I hold it for a minute, because I never got one.']}],
+ dreamnext:[
+  {lines:['So. What do we want next?'],answers:[
+   {say:'Win the Grand Prix in Aachen.',reply:['Then we save the best horse for July.']},
+   {say:'A medal for my country.',reply:['They pick four riders in summer.']},
+   {say:'The first ten in the world.',reply:['Okay. I fill the calendar.']}]},
+  {lines:['I need something new for the wall.'],answers:[
+   {say:'First place in Aachen.',reply:['Good. That is every July.']},
+   {say:'A medal.',reply:['For that we need 1.60.']},
+   {say:'The first ten.',reply:['That is a lot of motorway.']}]},
+  {lines:['You have been in the first ten. So what is left?'],answers:[
+   {say:'To win in Aachen.',reply:['Me too.']},
+   {say:'A medal.',reply:['Yes. I never got one.']},
+   {say:'Number one.',reply:['Okay. I tell Tomek.']}]}],
  chairs:[
   {lines:['Walk today’s course twice, last year you went out here, at {fence}.']},
   {lines:['Last {month} you got as far as {fence} here, so look at it again.']}],

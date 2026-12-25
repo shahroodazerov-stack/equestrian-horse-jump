@@ -4,7 +4,7 @@
 import {dice} from '../people'
 import {calendar,places} from '../season-plan'
 import {Ends} from '../ride-events'
-import type {Fact,Memory,Round,Trade} from '../../web/career/facts'
+import type {Dream,Fact,Memory,Round,Trade} from '../../web/career/facts'
 import type {Effect,Found,Moment,Scene} from '../../web/career/story'
 import {all,clear,done,earnest,fear,firstStart,has,horse,meetings,notebook,open,railed,results,rounds,said,score,seasonOf,settled,theirs,trades,vows,weekOf} from '../../web/career/memory'
 import {around,bad,build,first,going,good,ground,here,in_,opener,other,rivers,stamp,todays,yours} from './found'
@@ -19,7 +19,8 @@ export const scenes:Scene[]=[
  {id:'dream',who:'hanneke',where:['morning','arrive'],often:'once',weight:100,
   // After the first rounds and not before them: first you ride, then somebody asks
   // what for. Whoever has ridden for weeks without an answer isn't asked any more.
-  find:(m,o)=>m.dream||!rounds(m).length||rounds(m).length>12?undefined:{facts:all(m,'trade').slice(0,1),h:first(m,o)},
+  // After the second show: by then one has seen the others ride and knows who Halvard is.
+  find:(m,o)=>{const shows=new Set(rounds(m).map(r=>r.at)).size;return m.dream||shows<2||shows>6?undefined:{facts:all(m,'trade').slice(0,1),h:first(m,o)}},
   effects:(m,o)=>{const s=seasonOf(o.at),to='hanneke' as const;return [
    [{k:'dream',dream:'aachen'},{k:'vow',to,what:'aachen',until:stamp(s+2,27),place:'aachen'}],
    [{k:'dream',dream:'own'},{k:'vow',to,what:'own',until:stamp(s+5,49)}],
@@ -43,6 +44,14 @@ export const scenes:Scene[]=[
     return {facts:[a,b],h:q.h,times:f.stops.length,then:b,places:{first:a.place,second:b.place},only:a.place===b.place?[0]:undefined}
    }},
   effects:(m,o,f)=>[[{k:'fresh',h:f.h!,n:-8},{k:'cash',n:-200}],[{k:'fresh',h:f.h!,n:-6}],[]]},
+ // What she sees in the way you ride, once the horse has it from you. Never what the horse does.
+ {id:'hand',who:'hanneke',where:['morning','plan'],often:'season',weight:73,
+  find:(m,o)=>{
+   for(const q of o.horses){
+    const f=all(m,'habit').filter(f=>f.h===q.h).at(-1);if(!f||o.at-f.at>3||said(m,'hand').some(s=>s.h===q.h&&s.at>=f.at))continue
+    const i=f.did==='went'?5:f.what==='pace'?f.end:f.end?f.what==='hand'?6:-1:['leg','hand','turn'].indexOf(f.what)+2;if(i<0)continue
+    return {facts:[f],h:q.h,only:[i]}
+   }}},
  {id:'healed',who:'hanneke',where:['after','evening'],often:'horse',weight:92,
   find:(m,o)=>{
    const list=todays(m,o),f=list.length?(['water','combination'] as const).map(k=>fear(m,list[0].h,k)).find(f=>f.healed&&list.includes(f.healed)):undefined;if(!f)return
@@ -88,7 +97,7 @@ export const scenes:Scene[]=[
   find:(m,o)=>{const d=all(m,'door').find(d=>d.what==='licence');return d&&o.at-d.at<2?{facts:[d],h:first(m,o)}:undefined}},
  {id:'dreamyear',who:'hanneke',where:['winter'],often:'season',weight:82,
   find:(m,o)=>{
-   const s=said(m,'dream')[0],v=vows(m,'hanneke').find(v=>v.what===m.dream),y=seasonOf(o.at),now=stamp(y,1);if(!m.dream||!s||!v||settled(m,v))return
+   const s=said(m,'dream')[0],v=vows(m,'hanneke',m.dream).at(-1),y=seasonOf(o.at),now=stamp(y,1);if(!m.dream||!s||!v||settled(m,v)||!['aachen','own','best'].includes(m.dream))return
    if(m.dream==='aachen'){const left=seasonOf(v.until)-y;return left<0?undefined:{facts:[s,v],h:first(m,o),only:[left>1?0:left===1?1:2]}}
    if(m.dream==='own'){
     const q=o.horses.map(q=>({h:q.h,ups:all(m,'raised').filter(f=>f.h===q.h)})).filter(q=>q.ups.length>1).sort((a,b)=>b.ups.length-a.ups.length)[0];if(!q)return
@@ -101,6 +110,33 @@ export const scenes:Scene[]=[
    if(low.length)return easy.length?{facts:easy.slice(-4).map(q=>q.fact),h:first(m,o),num:{ahead:easy.length,met:low.length},only:[7]}:undefined
    return his.length?{facts:[s,...his.slice(-2)],h:first(m,o),only:[5]}:undefined
   }},
+ // The class that can make it true. She has not forgotten what you said, and says it once.
+ {id:'theday',who:'hanneke',where:['walk','gate'],often:'season',weight:97,
+  find:(m,o)=>{
+   const v=m.dream&&vows(m,'hanneke',m.dream).at(-1),s=[...said(m,'dream'),...said(m,'dreamnext')].filter(q=>q.at===v?.at)[0],h=o.h??first(m,o),c=o.cls;if(!v||!s||settled(m,v)||!o.show||!c||c.stage||h===undefined)return
+   if(v.what==='aachen')return o.show.place==='aachen'&&o.show.level===5?{facts:[s,v],h,only:[0]}:undefined
+   if(v.what==='own'){const r=rounds(m,{h})[0];return r&&r.tall<=130&&c.tall>=150&&!['ride','combined'].includes(c.cls)?{facts:[s,v,r],h,tall:r.tall,only:[1]}:undefined}
+   if(v.what==='best'){const n=score(earnest(m,Math.max(v.at,seasonOf(o.at)*52)));return n.you===2&&n.they<3&&o.show.level>1&&(o.with??o.here)?.includes('halvard')?{facts:earnest(m).slice(-2).map(q=>q.fact),h,only:[2]}:undefined}
+   if(v.what==='win')return o.show.place==='aachen'&&o.show.level===5&&c.cls==='grandprix'?{facts:[s,v],h,only:[3]}:undefined
+   return v.what==='medal'&&c.cls==='championship'?{facts:[s,v],h,only:[4]}:undefined
+  }},
+ // And after it. The film of the way there comes on the evening, see web/career/way.
+ {id:'cametrue',who:'hanneke',where:['after','evening'],often:'season',weight:99,
+  find:(m,o)=>{
+   const v=vows(m,'hanneke').filter(v=>{const e=settled(m,v);return e?.k==='kept'&&e.at===o.at&&['aachen','own','best','win','medal'].includes(v.what)}).at(-1);if(!v)return
+   const e=settled(m,v)!;return {facts:[v,e],h:o.h??first(m,o),only:[['aachen','own','best','win','medal'].indexOf(v.what)]}
+  }},
+ // What you rode for is done, or its time is over. Then there is something bigger to want,
+ // and she asks for it at home, where an answer can be given.
+ {id:'dreamnext',who:'hanneke',where:['morning','plan'],often:'season',weight:96,
+  find:(m,o)=>{
+   const v=m.dream&&vows(m,'hanneke',m.dream).at(-1),end=v?settled(m,v):undefined,start=firstStart(m);if(!start||seasonOf(o.at)<2)return
+   if(v&&(end?o.at-end.at<3:seasonOf(v.until)>=seasonOf(o.at)))return
+   const top=!!o.rank&&o.rank<=10||all(m,'door').some(d=>d.what==='rank'&&d.n<=10)
+   // Whoever never said what it is for can be asked in a quiet week.
+   return {facts:[end??v??start],...(v?{}:{much:-36}),h:first(m,o),num:{top:top?1:0},only:top?[2]:[0,1]}
+  },
+  effects:(m,o,f)=>{const to='hanneke' as const,until=stamp(seasonOf(o.at)+2,49),want=(dream:Dream):Effect[]=>[{k:'dream',dream},{k:'vow',to,what:dream,until,...(dream==='win'?{place:'aachen'}:{})}];return [want('win'),want('medal'),want(f.num?.top?'first':'ten')]}},
  // The place remembers. So does she.
  {id:'chairs',who:'hanneke',where:['arrive','walk'],often:'season',weight:66,
   find:(m,o)=>{
@@ -130,7 +166,7 @@ export const scenes:Scene[]=[
   find:(m,o)=>{
    const t=trades(m).filter(f=>f.what==='sold'&&f.at>=o.at-1).at(-1);if(!t||!rounds(m,{h:t.h}).length)return
    const b=other(m,o,t.h)
-   return {facts:[t],h:t.h,...(b!==undefined?{other:b}:{}),then:t,num:{nth:notebook(m,t.h),pages:23+Math.floor(dice(o.seed,'pages',t.h)()*40)},only:b===undefined?[1,2]:undefined}
+   return {facts:[t],h:t.h,...(b!==undefined?{other:b}:{}),then:t,num:{nth:notebook(m,t.h),pages:23+Math.floor(dice(o.seed,'pages',t.h)()*40)},only:b===undefined?[1]:undefined}
   }},
  {id:'week',who:'tomek',where:['morning','plan'],often:'season',weight:62,
   find:(m,o)=>{
@@ -156,7 +192,7 @@ export const scenes:Scene[]=[
    const list=rounds(m,{stage:0}),shows=new Set(list.map(r=>r.at));if(shows.size<4)return
    const gave=list.filter(r=>r.end===Ends.Retired&&r.at>=o.at-3).at(-1),clean=list.filter(r=>clear(r)&&r.tall>=120&&r.at>=o.at-3).at(-1),r=gave??clean;if(!r)return
    const name=rivers[Math.floor(dice(o.seed,'george')()*rivers.length)]
-   return {facts:[r],h:r.h,then:r,tall:r.tall,name:{mare:name},only:gave?[0]:[1,2]}
+   return {facts:[r],h:r.h,then:r,tall:r.tall,name:{mare:name},only:gave?[0]:[1]}
   },
   effects:(m,o,f)=>{const s=seasonOf(o.at),mare:Effect={k:'horse',from:'philippa',name:f.name!.mare,sex:0,age:7,ready:120,scope:155},vow=(until:number):Effect=>({k:'vow',to:'philippa',what:'clear',until,place:'dublin'});return [[mare,vow(stamp(s,34))],[mare,vow(stamp(s+1,34)),{k:'cash',n:-2400}],[]]}},
  {id:'heard',who:'philippa',where:['letter','arrive'],often:'season',weight:80,
@@ -278,6 +314,10 @@ export const scenes:Scene[]=[
    const t=trades(m).filter(f=>f.what==='sold'&&f.to==='valentin'&&o.at-f.at>5&&o.at-f.at<60).at(-1);if(!t||fear(m,t.h,'water').stops.length<2||fear(m,t.h,'water').healed)return
    const s=said(m,'question').find(s=>s.h===t.h);if(!s||s.answer===undefined)return
    return {facts:[s,t],h:t.h,then:t,only:s.answer===0?[2,3]:[0,1]}
+  }},
+ {id:'ridden',who:'valentin',where:['letter'],often:'horse',weight:66,
+  find:(m,o)=>{
+   const t=trades(m).filter(f=>f.what==='sold'&&f.to==='valentin'&&f.hand&&o.at-f.at>2&&o.at-f.at<30).at(-1);return t&&{facts:[t],h:t.h,then:t,only:[t.hand!>0?0:1]}
   }},
  {id:'looked',who:'valentin',where:['arrive','evening','letter'],often:'season',weight:58,
   find:(m,o)=>{
