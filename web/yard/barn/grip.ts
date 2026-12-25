@@ -106,8 +106,9 @@ export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=f
     if(!h||!near||h.region==='poll'||h.region==='legs'||h.rest.y<.80||h.region==='face'&&!cheek(h))return 9
     const slack=kept?.05:0,faces=h.normal.dot(at.subVectors(camera.position,h.at).normalize());if(faces<.46-2*slack)return 9
     const d=h.at.distanceTo(near);if(d<.250-slack||d>.62+3*slack)return 9
-    // Not under the other arm.
-    to.subVectors(right.elbow,near);const along=clip(at.subVectors(h.at,near).dot(to)/Math.max(1e-4,to.lengthSq()));if(at.addScaledVector(to,-along).length()<.150-slack)return 9
+    // Not under the other arm, and not on the far side of it: nobody works with crossed arms.
+    if(at.subVectors(h.at,near).dot(ask.set(e[0],e[1],e[2]))>.07+slack)return 9
+    to.subVectors(right.elbow,near);const along=clip(at.subVectors(h.at,near).dot(to)/Math.max(1e-4,to.lengthSq()));if(at.addScaledVector(to,-along).length()<.175-slack)return 9
     // In the picture, as far as that can be, with some of the wrist.
     at.copy(h.at).project(camera);const out_=Math.max(0,Math.abs(at.x)*wide-Math.max(wide-.30,wide*.66))+Math.max(0,-at.y-.62)+Math.max(0,at.y-.80);if(out_>.22+4*slack)return 9
     const far=h.at.distanceTo(shoulderAt(camera,-1,h.at,shoulder));if(far>.70+slack)return 9
