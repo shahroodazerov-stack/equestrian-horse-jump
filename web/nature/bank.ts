@@ -48,6 +48,7 @@ export function bank(root:T.Object3D,r:Relief,o:Room,no:number,clear:(x:number,v
   const s5=side*5+2,s9=side*9,fallAt=(m:number)=>sandy?0:smooth(.60,.74,noise(m*.062+no*3,side*11+4)),gully=(m:number)=>smooth(.80,.97,1-abs(2*noise(m*.37+no*5,side*7+1)-1))
   const hard=(b:number)=>{const h=Math.sin(b*127.1+no*31.7+side*9)*43758.5453;return h-floor(h)}
   // A place on it: metre along the ride, and 0 at the foot, 8 at the edge, 12 where it has become the land behind.
+  let over=0 // how high the last point asked for lies above the ground that is really there
   const point=(m:number,u:number,lift=0,c=col(m)):P=>{
    const off=at(prof,u,0),up=at(prof,u,1),H=c.H,big=min(1,H/1.3),face=smooth(.8,2.4,u)*(1-smooth(7.2,8.3,u)),shift=.55*(noise(m*.13+no,s5)-.5)+.35*(noise(m*.41,s9)-.5),fall=fallAt(m),g=gully(m)*(1-fall),y=up*H
    let e=off+shift+fall*.75*1.5*min(1,max(0,up)),h=c.foot+y
@@ -68,21 +69,21 @@ export function bank(root:T.Object3D,r:Relief,o:Room,no:number,clear:(x:number,v
    }
    e=max(e,4.86+.05*u);way.point(m,side*e,p);const ground=c.ground(e),sunk=1-smooth(1.0,1.9,H),toe=.02+.14*(1-smooth(.5,1.5,u))
    if(u>9){const w=(u-9)/3,t=h+(min(h,ground+.10)-h)*.62*sunk*smooth(5.6,6.6,off);h=u>10.6?max(ground+(u>11.6?-.06:.05),min(t,ground+.25)):t;void w;h-=c.none*.5}else h=max(h,ground)-toe-c.none*.6
-   return [p[0],h+lift,-p[1]]}
+   over=h-ground;return [p[0],h+lift,-p[1]]}
   const tall=(m:number)=>{const c=col(m);return c.H*(1-c.none)}
   // Lengths of eight metres.
   const rows=[...Array.from({length:31},(_,i)=>i*.3),9.5,10,10.7,11.3,12],some=[0,3,6,9,12,14,16,18,20,22,24,25,26,27,28,30,31,32,33,35],few=[0,4,9,14,19,24,27,30,32,35],R=rows.length,N=round(every/step_)
   for(let a=m0;a<m1-.5;a+=every){
-   const cols=N+1,grid:P[]=[],arc:number[]=[],high:number[]=[],wet:number[]=[],mid=point(min(m1,a+every/2),5)
-   for(let i=-1;i<=cols;i++){const m=min(m1,a+i*step_),c=col(m),t=c.H*(1-c.none),g=gully(m)*(1-fallAt(m));let l=0;for(let j=0;j<R;j++){const e=point(m,rows[j],0,c);if(j){const b=grid.at(-1)!;l+=hypot(e[1]-b[1],(e[0]-b[0]),(e[2]-b[2]))}grid.push(e);arc.push(l);high.push(t);wet.push(max(g*smooth(8.6,6.5,rows[j]),.8*exp(-(((rows[j]-7.1)/.9)**2))*(.3+.9*noise(m*.72,side*6))))}}
+   const cols=N+1,grid:P[]=[],above:number[]=[],arc:number[]=[],high:number[]=[],wet:number[]=[],mid=point(min(m1,a+every/2),5)
+   for(let i=-1;i<=cols;i++){const m=min(m1,a+i*step_),c=col(m),t=c.H*(1-c.none),g=gully(m)*(1-fallAt(m));let l=0;for(let j=0;j<R;j++){const e=point(m,rows[j],0,c);if(j){const b=grid.at(-1)!;l+=hypot(e[1]-b[1],(e[0]-b[0]),(e[2]-b[2]))}grid.push(e);above.push(over);arc.push(l);high.push(t);wet.push(max(g*smooth(8.6,6.5,rows[j]),.8*exp(-(((rows[j]-7.1)/.9)**2))*(.3+.9*noise(m*.72,side*6))))}}
    if(max(...high)<.05)continue
    const w=(i:number,j:number)=>(i+1)*R+j,// How far a place lies behind what is round it: the shade under a bed, the light on its edge.
    hollow=(i:number,j:number,n:number[])=>{const g=grid[w(i,j)];let d=0,k=0;for(const [a,b] of [[0,-2],[0,2],[-3,0],[3,0],[0,-4],[0,4],[-1,-1],[1,1]]){const I=max(-1,min(cols,i+a)),J=max(0,min(R-1,j+b)),e=grid[w(I,J)];d+=(e[0]-g[0])*n[0]+(e[1]-g[1])*n[1]+(e[2]-g[2])*n[2];k++}return d/k},
    mk=(is:number[],js:number[])=>{const pos:number[]=[],nor:number[]=[],lay:number[]=[],dim:number[]=[],idx:number[]=[],J=js.length
     is.forEach((i,I)=>js.forEach((j,J_)=>{const A=grid[w(i-1,j)],B=grid[w(i+1,j)],C_=grid[w(i,max(0,j-1))],D=grid[w(i,min(R-1,j+1))],G=grid[w(i,j)],x=[B[0]-A[0],B[1]-A[1],B[2]-A[2]],y=[D[0]-C_[0],D[1]-C_[1],D[2]-C_[2]];let v=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]];const l=hypot(...v)||1;v=v.map(e=>e/l*side)
-     pos.push(G[0]-mid[0],G[1]-mid[1],G[2]-mid[2]);nor.push(...v);const u=rows[j];lay.push(a+i*step_,arc[w(i,j)],max(at(prof,u,2),sandy?0:.55*fallAt(a+i*step_)*smooth(1.5,4,u)),min(1,at(prof,u,1)));dim.push(wet[w(i,j)],hollow(i,j,v))
+     pos.push(G[0]-mid[0],G[1]-mid[1],G[2]-mid[2]);nor.push(...v);const u=rows[j];lay.push(a+i*step_,arc[w(i,j)],max(at(prof,u,2),sandy?0:.55*fallAt(a+i*step_)*smooth(1.5,4,u)),min(1,at(prof,u,1)));dim.push(wet[w(i,j)],hollow(i,j,v),above[w(i,j)])
      if(I&&J_){const e=I*J+J_;if(side<0)idx.push(e,e-1,e-J,e-1,e-J-1,e-J);else idx.push(e,e-J,e-1,e-1,e-J,e-J-1)}}))
-    const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('normal',new T.Float32BufferAttribute(nor,3));geo.setAttribute('lay',new T.Float32BufferAttribute(lay,4));geo.setAttribute('dim',new T.Float32BufferAttribute(dim,2));geo.setIndex(idx);return geo}
+    const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('normal',new T.Float32BufferAttribute(nor,3));geo.setAttribute('lay',new T.Float32BufferAttribute(lay,4));geo.setAttribute('dim',new T.Float32BufferAttribute(dim,3));geo.setIndex(idx);return geo}
    const st=(s:number)=>Array.from({length:N/s+1},(_,i)=>i*s),all=rows.map((_,j)=>j),forms=low?[{g:mk(st(8),some),to:34},{g:mk(st(16),few),to:150}]:[{g:mk(st(1),all),to:9},{g:mk(st(4),some),to:34},{g:mk(st(16),few),to:260}]
    pieces.put(pieces.shape(forms),new T.Matrix4().setPosition(...mid))
   }
@@ -126,12 +127,12 @@ export function earth(r:Relief){
  const land=r.c.land??'',old=made.get(land);if(old)return old
  const [pic,rel]=wildSheets()??[null,null],t=soils[land]??soils.autumn,f=(v:number)=>v.toFixed(3),v=(c:C)=>`vec3(${c.map(e=>e.toFixed(4)).join(',')})`,sandy=land==='shore',m=new T.MeshStandardMaterial({roughness:.97,name:'Earth of a bank',side:T.DoubleSide});made.set(land,m)
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,{sheet:{value:pic},slopes:{value:rel}})
-  s.vertexShader='attribute vec4 lay;attribute vec2 dim;varying vec4 lay_;varying vec2 dim_;varying vec3 at3,up3;\n'+s.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
+  s.vertexShader='attribute vec4 lay;attribute vec3 dim;varying vec4 lay_;varying vec3 dim_;varying vec3 at3,up3;\n'+s.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
    lay_=lay;dim_=dim;up3=normal;at3=position;
    #ifdef USE_BATCHING
    at3=(batchingMatrix*vec4(position,1.)).xyz;
    #endif`)
-  s.fragmentShader=`varying vec4 lay_;varying vec2 dim_;varying vec3 at3,up3;uniform highp sampler2DArray sheet,slopes;${noiseShader}
+  s.fragmentShader=`varying vec4 lay_;varying vec3 dim_;varying vec3 at3,up3;uniform highp sampler2DArray sheet,slopes;${noiseShader}
    vec3 face_;float dark_,wet_,turf_;\n`+s.fragmentShader.replace('#include <map_fragment>',`{
    vec2 q=lay_.xy;float d=length(vViewPosition),near_=smoothstep(12.,3.,d),mid=noise(q*vec2(.9,2.1))*.6+noise(q*vec2(3.1,4.7)+7.)*.4,fine=noise(q*17.)*.6+noise(q*41.)*.4,crumb=noise(q*73.);
    if(lay_.w<.05*noise(q*7.)+.03*noise(q*19.)-.04)discard;
@@ -154,7 +155,7 @@ export function earth(r:Relief){
    float cav=clamp(dim_.y*11.,-1.,1.)*smoothstep(.02,.24,lay_.w);col*=1.-.62*smoothstep(.0,.9,cav)+.34*smoothstep(.0,.8,-cav);
    vec3 top=${v(t.turf)}*mix(vec3(1.),c.rgb/vec3(.12),.35)*(.30+.80*lc)*(.60+.75*mid)*mix(${sandy?'.85':'.30'},1.,smoothstep(.30,.97,up3.y));col=mix(col,top,turf);
    // Its foot lies under what the wood has shed, so nobody sees where the bank ends and the ground begins.
-   float foot_=smoothstep(.36,.08,lay_.w+.42*(mid-.5)+.22*(fine-.5));vec4 shed=texture(sheet,vec3(q2/1.7,${t.shed?.[0]??layer.litter}.));col=mix(col,shed.rgb*vec3(${t.shed?t.shed.slice(1).join(','):land==='jungle'?'.62,.50,.36':land==='autumn'?'1.05,.72,.42':'.78,.70,.52'})*(.6+.6*fine),foot_);
+   float foot_=max(smoothstep(.36,.08,lay_.w+.42*(mid-.5)+.22*(fine-.5)),smoothstep(.30,.04,dim_.z+.34*(mid-.5)+.20*(fine-.5))*(1.-turf));vec4 shed=texture(sheet,vec3(q2/1.7,${t.shed?.[0]??layer.litter}.));col=mix(col,shed.rgb*vec3(${t.shed?t.shed.slice(1).join(','):land==='jungle'?'.62,.50,.36':land==='autumn'?'1.05,.72,.42':'.78,.70,.52'})*(.6+.6*fine),foot_);
    float hang=smoothstep(.72,.90,lay_.w)*(1.-turf);dark_=mix(.74,1.,smoothstep(0.,.28,lay_.w))*mix(1.,${sandy?'.80':'.42'},hang)*(1.-.45*dim_.x*(1.-turf))${sandy?'':'*(1.-.5*hole)*mix(1.,ng.z,.55*stony)'}*mix(1.,na.z,.45)*(1.-.55*smoothstep(.0,.8,cav));
    vec2 n1=na.xy*2.-1.,n2=na2.xy*2.-1.,n3=ng.xy*2.-1.;vec2 s_=mix(n1*1.0+n2*.8,n3*1.55,stony)*(1.-.4*moss);s_+=near_*vec2(noise(q*47.)-.5,noise(q*47.+19.)-.5)*.9;${sandy?`s_=s_*.55+vec2(.12,.55)*cos((q.y*1.0+.22*q.x+.10*noise(q*1.9)+.05*noise(q*5.))*58.)*calm*.55;`:''}
    face_=vec3(s_*(1.-.35*turf),1.);diffuseColor.rgb=col;}`)
