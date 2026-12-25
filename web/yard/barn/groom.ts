@@ -113,6 +113,9 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
    else slip.multiplyScalar(Math.exp(-moved*1.6))
   }
   ray.setFromCamera(new T.Vector2(clip(h.x+slip.x,-1,1),clip(h.y+slip.y,-1,1)),c);now=h.on&&he.state.gone<.12?body.hit(ray.ray,stamp):undefined
+  // What the pointer itself is on. A brush lies a little beside it where he is round, and if that were taken
+  // for the place of the pointer, the brush would creep on by as much in every picture.
+  const bare=now
   // How fast the hand itself goes. That he moves under it is not a stroke.
   {const half=Math.tan(c.fov*Math.PI/360),v=now&&px.on?Math.hypot((h.x-px.x)*half*c.aspect,(h.y-px.y)*half)*now.far/dt:0;s.mine+=(v-s.mine)*Math.min(1,dt*14);px.still=Math.abs(h.x-px.x)+Math.abs(h.y-px.y)<2e-4;px.x=h.x;px.y=h.y;px.on=!!now}
   if(now&&(tool==='dandy'||tool==='body'||tool==='hand')&&now.region!=='legs')now=bed(now,p=>body.hit(beside.set(lens.from,aim.subVectors(p,lens.from).normalize()),stamp),c,...(tool==='hand'?[.040,.055] as const:[]))
@@ -150,7 +153,7 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
   }else s.speed*=Math.exp(-dt*6)
   // At the end of a stroke the brush leaves him with a flick, and there the dust flies.
   if(s.cloud>.06&&(!h.down||!now||sweep.dot(held.copy(way))<0&&s.speed>.1||s.speed<.05)){air.puff(held.copy(spot).addScaledVector(normal,.03),normal,sweep,8+18*s.cloud,Math.min(1,.35+s.cloud));s.cloud=0}
-  last=h.down?now:undefined;if(last&&(!px.still||!lain)){lain=last.rest.clone();gap.copy(body.carried(lain)).applyMatrix4(l.root.matrix).sub(last.at).negate()}if(!last)lain=undefined
+  last=h.down?now:undefined;if(last&&(!px.still||!lain)){lain=(bare??last).rest.clone();gap.copy(body.carried(lain)).applyMatrix4(l.root.matrix).sub((bare??last).at).negate()}if(!last)lain=undefined
   // What the horse makes of it.
   const a=he.state,strokes=now&&tool!=='pick'&&s.holding<0;he.step(dt,{on:!!strokes,down:h.down,x:now?.rest.x??a.x,y:now?.rest.y??a.y,region:now?.region,speed:s.mine,lay:now?.along??0})
   s.itch=clip(s.itch+(a.there>0&&a.bliss>.2?dt*Math.min(1,a.warm*1.6)/feel.itch:-dt/feel.cool));if(s.itch>.93&&!s.itched){s.itched=true;tell('itch',m.itch)}
