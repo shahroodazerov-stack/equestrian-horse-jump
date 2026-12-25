@@ -17,7 +17,7 @@ export const seat={
  // nearer he fills the picture, and the cloth stays in it because the eyes go with the withers more than they did. For this picture his
  // hands come up into it (web/people/ride-fists.ts, which reads its place here, as web/costume/beside.ts does). Head and trunk are
  // left out of the picture by name (web/saddle-view.ts), and so is the fleece under the saddle, whose edge came and went.
- forward:-.30,up:2.30,near:.2,
+ forward:-.31,up:2.32,near:.2,
  rest:[.10,2.431], // where his face is then, forward and up
  back:.2,ahead:.28,follow:1, // metres it ever goes back when the forehand comes up and forward when he folds, and how much of the way of his face it makes
  surge:-.4,       // how much of its way forward and back in a stride it makes on the ground. The withers go the other way: they come back as they come up, and with him
