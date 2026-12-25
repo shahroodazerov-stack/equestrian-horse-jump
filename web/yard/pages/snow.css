@@ -6,8 +6,6 @@ body.in-firstsnow canvas#arena{transition:opacity .35s}
 .firstsnow.firstsnow{--flap:8vw;position:absolute;inset:0;background:none;pointer-events:none;color:#fff}
 .firstsnow :is(h1,p){margin:0;color:#fff}
 .firstsnow header{position:absolute;left:var(--edge);top:6vh;max-width:60vw}
-/* The sky behind the name is the brightest thing in the picture. */
-.firstsnow header:before{content:'';position:absolute;z-index:-1;inset:-14vh -22vw -9vh -22vw;background:radial-gradient(closest-side,rgba(28,38,54,.62),rgba(28,38,54,.30) 55%,transparent)}
 .firstsnow .tells{margin-top:.7rem;font-size:1.5rem;font-weight:640;font-stretch:80%;line-height:1.15;opacity:0;transition:opacity .18s;font-variant-numeric:tabular-nums}
 .firstsnow .tells.on{opacity:1}
 .firstsnow footer{position:absolute;left:var(--edge);right:var(--edge);bottom:4vh}
