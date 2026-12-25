@@ -20,7 +20,7 @@ const wrap=table(wrapRounds,'wrap'),bent=table(flatRounds,'flat','flat')
 // Pressed on the coat the fingers lie straighter and spread a little.
 const with_=(name:string,near:number):Pose=>[...solved[name],near]
 const pressed=(p:Pose,press:number)=>{const q=[...p];q[8]+=2*press;q[18]-=1.5*press;q[23]-=3*press;return q}
-const rest=pose([6,10,14,-2,-6],[14,26,13,3],[21,32,17,0],[27,37,19,-3],[31,33,15,-8],5),offer=pose([0,5,3,-27,26],[-4,3,1,3],[-3,5,2,0],[-1,6,3,-3],[2,8,3,-8],10)
+const rest=pose([6,10,14,-2,-6],[14,26,13,3],[21,32,17,0],[27,37,19,-3],[31,33,15,-8],5),offer=pose([-2,5,3,-15,16],[-4,3,1,3],[-3,5,2,0],[-1,6,3,-3],[2,8,3,-8],10)
 export const shapes:Record<Shape,(round?:number,press?:number)=>Pose>={
  rest:()=>rest,
  // With a radius the fingers follow a round shoulder or neck.

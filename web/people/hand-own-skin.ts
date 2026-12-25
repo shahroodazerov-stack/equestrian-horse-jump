@@ -23,7 +23,7 @@ const usual:Tone=[.250,.128,.080]
 export const flexed=15                                     // joints whose bend changes the shape of the flesh
 const pars=`
  uniform sampler2D pigment,relief,veins,shade;uniform vec3 tone_;uniform float strain_,deep_,dust_;uniform vec4 away_;uniform vec3 beside_;
- varying vec2 at_;varying float shut_,taut_;varying vec3 body_;
+ varying vec2 at_;varying float shut_,taut_,palm_;varying vec3 body_;
  vec3 albedo_,Ng_;float open_,thin_,oil_,curve_,dull_,nail_,rim_;
  ${around}
  // What the hand lies on takes half the sky away and gives back a little of its own colour.
@@ -58,13 +58,13 @@ export function ownSkin(_side:-1|1,_glove?:string,tone:Tone=usual){
   Object.assign(s.uniforms,{pigment:{value:pigment},relief:{value:relief},veins:{value:veins},shade:{value:shade},tone_:{value:new T.Vector3(...tone)},deep_:{value:deep},strain_:strain,away_:away,beside_:beside,dust_:dust,flex_:flex,closed_:closed})
   s.vertexShader=`#define FLEX ${flexed}
    #define BEND .008
-   attribute vec4 _benda,_bendb;attribute vec3 _turna,_turnb;uniform float flex_[FLEX],closed_;varying vec2 at_;varying float shut_,taut_;varying vec3 body_;
+   attribute vec4 _benda,_bendb;attribute vec3 _turna,_turnb;uniform float flex_[FLEX],closed_;varying vec2 at_;varying float shut_,taut_,palm_;varying vec3 body_;
    // The flesh round a bent joint: the bone pushes out on the back, the inside folds. Each corner knows the two joints that move it most.
    float give_(float k){float x=flex_[int(k+.5)];return sign(x)*pow(abs(x),1.35);}
   `+s.vertexShader.replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
    float ga_=_benda.w<0.?0.:give_(_benda.w*127.),gb_=_bendb.w<0.?0.:give_(_bendb.w*127.);objectNormal=normalize(objectNormal+max(ga_,0.)*_turna*2.+max(gb_,0.)*_turnb*2.);`)
    .replace('#include <begin_vertex>',`#include <begin_vertex>
-   at_=uv;body_=position;
+   at_=uv;body_=position;palm_=smoothstep(.15,-.45,normal.y);
    transformed+=(max(ga_,0.)*_benda.xyz+max(gb_,0.)*_bendb.xyz)*BEND;
    taut_=clamp(max(ga_,0.)*length(_benda.xyz)+max(gb_,0.)*length(_bendb.xyz),0.,1.)*1.6*smoothstep(-.2,.35,normal.y);taut_=min(taut_,1.);
    // The palm and the inside of the fingers lie in the dark when the hand closes.
@@ -78,7 +78,8 @@ export function ownSkin(_side:-1|1,_glove?:string,tone:Tone=usual){
     vec3 brown_=vec3(.30,.56,.88)*(.62+.38*deep_),blood_=vec3(.055,.34,.27)*(1.-.45*deep_);
     // A joint that is bent hard squeezes the blood out of the skin over it.
     blood-=.55*max(taut_,0.);
-    albedo_=tone_*exp(-brown_*min(brown,2.4)-blood_*blood);
+    // The palm is mottled by itself, the back of the hand needs its reds stronger to be seen in a barn.
+    albedo_=tone_*exp(-1.3*brown_*min(brown,2.)-mix(1.55,.72,palm_)*blood_*blood);
     // A vein lies deep: red light comes back from above it, so it looks blue green and a little darker.
     albedo_*=mix(vec3(1.),vec3(.80,.925,.955),v_.b*(.55+.35*strain_)*(1.-.5*deep_));
     albedo_=mix(albedo_,mix(tone_,vec3(.56,.44,.36),.42)*exp(-blood_*blood*.95-vec3(.30,.56,.80)*max(brown+.55,0.)),nail_*.9);
@@ -112,7 +113,7 @@ export function ownSkin(_side:-1|1,_glove?:string,tone:Tone=usual){
      float nv=clamp(dot(normal,geometryViewDir),0.,1.);reflectedLight.indirectSpecular*=mix(a*a,1.,.5*a)*1.35*dull_*mix(.12,1.,free_(reflect(-geometryViewDir,normal),-.25,.55));
      reflectedLight.indirectDiffuse+=soft_(normal)*pow(1.-nv,3.5)*a*vec3(.026,.022,.019)*(1.-nail_);}`)
  }
- m.customProgramCacheKey=()=>'own-hand-4'
+ m.customProgramCacheKey=()=>'own-hand-6'
  // Hairs are finer than a point of the picture, so their width is told by how much they cover.
  const fluff=new T.MeshStandardMaterial({color:new T.Color(...tone).multiply(new T.Color(.62,.50,.40)),roughness:.55,transparent:true,depthWrite:false,side:T.DoubleSide})
  fluff.onBeforeCompile=s=>{
