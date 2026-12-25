@@ -202,7 +202,7 @@ function skin(r:Relief,clock:T.IUniform<number>){
    {mat3 B=mat3(batchingMatrix);vec2 at=batchingMatrix[3].xz;vec3 P=(batchingMatrix*vec4(position,1.)).xyz;float size=length(B[1]),own=fract(at.x*.37+at.y*.71)*6.28,gust=gustAt(P.xz,clock),f=leaf.z*size;
     vec2 push=breath.xy*gust*(.10+.07*sin(clock*2.1+own+position.x*3.))+vec2(sin(clock*3.3+own*1.7+position.z*5.),cos(clock*2.7+own+position.x*4.))*.022*(.3+gust);
     // He comes by: it gives way to him, is dragged along a little by the air behind him, and swings back.
-    vec2 b=bow(P.xz)*(hung?.42:.80),go=wake[0].xy-wake[1].xy;float l=length(go),near_=smoothstep(3.7,.9,distance(P.xz,wake[0].xy-go*.4))*wake[0].z;if(l>.01&&l<6.)b+=go/l*near_*(hung?.40:.30)*(.8+.2*sin(clock*19.+own+position.x*7.));
+    vec2 b=bow(P.xz)*(hung?.60:1.80),go=wake[0].xy-wake[1].xy;float l=length(go),near_=smoothstep(4.4,1.2,distance(P.xz,wake[0].xy-go*.4))*wake[0].z;if(l>.01&&l<6.)b+=go/l*near_*(hung?.46:.62)*(.8+.2*sin(clock*19.+own+position.x*7.));b*=min(1.,.62/max(.62,length(b)));
     push=(push+b)*f;vec3 w=vec3(push.x,-dot(push,push)*.42/max(.4,leaf.z),push.y);transformed+=(transpose(B)*w)/(size*size);
     // Far off it sinks into the grass it stands in.
     if(!hung)transformed.y*=1.-smoothstep(92.,112.,distance(at,cameraPosition.xz));}`)
@@ -238,6 +238,8 @@ function cast(root:T.Object3D,list:readonly Friend[],low:boolean,over:boolean){
  o.userData.select=(eye:T.Vector3)=>{if(Math.hypot(eye.x-last.x,eye.z-last.z)<1.5)return;last.copy(eye);n=0;for(const inner of [true,false]){for(let i=0;i<all.length&&n<most_;i++){const e=all[i].elements,d=Math.hypot(e[12]-eye.x,e[14]-eye.z);if(d>reach||d<24!==inner)continue;o.setMatrixAt(n++,all[i])}if(inner)close=n}o.instanceMatrix.clearUpdateRanges();o.instanceMatrix.addUpdateRange(0,16*n);o.instanceMatrix.needsUpdate=true}
  root.add(o)
 }
+// What an old tree lets fall. Needles are too fine to be seen.
+const leafOf=(name:string):readonly [number,number,number]|undefined=>/^(birch|maple|oak|beech)\d$/.test(name)||name.endsWith('!')&&name.startsWith('maple')?[.50,.27,.05]:/^(birch|maple|oak)/.test(name)?[.30,.36,.08]:name==='giant7'?[.66,.46,.05]:name.startsWith('giant')?[.24,.30,.08]:name.startsWith('olive')?[.30,.34,.22]:undefined
 const up=new T.Vector3(0,1,0),turn=new T.Quaternion(),tip=new T.Quaternion(),axis=new T.Vector3()
 // The lean goes towards the way: `lean` holds the hand, and the ground beside it knows where the way lies.
 function matrixOf(f:Friend,size?:readonly [number,number]){turn.setFromAxisAngle(up,f.yaw);return new T.Matrix4().compose(new T.Vector3(f.x,f.y,-f.v),turn,size?new T.Vector3(size[0],size[1],size[0]):new T.Vector3(f.s,f.s*(f.over?1:.94+.12*((f.x*7.3+f.v*3.1)%1+1)%1),f.s))}
@@ -250,6 +252,8 @@ export function raiseCompany(root:T.Object3D,r:Relief,clock:T.IUniform<number>,l
   const m=matrixOf(f);if(f.lean){way.point(way.nearest(f.x,f.v),0,p);axis.set(p[1]-f.v===0?.001:-(p[1]-f.v),0,-(p[0]-f.x)).normalize();tip.setFromAxisAngle(axis,Math.abs(f.lean));const e=new T.Matrix4().makeRotationFromQuaternion(tip);m.setPosition(0,0,0).premultiply(e).setPosition(f.x,f.y,-f.v)}
   pieces.put(id,m,c.clone().setRGB(f.tone*1.0,f.tone,f.tone*.98))}
  const o=pieces.raise(root,low);if(o)dissolve(o,mat)
- shedding(root,list.flatMap(f=>{const ink=kinds[f.kind].sheds;if(!ink)return [];const k=f.over&&kinds[f.kind].min?3.4:0;return [{x:f.x+k*Math.cos(f.yaw),y:f.y,z:-f.v-k*Math.sin(f.yaw),tall:f.over?4.6:f.tall,over:f.over,ink}]}),clock,low)
+ // Out of the old trees over the way a few leaves come down behind him.
+ const shaken=(grownOf(r)?.reach??[]).flatMap(b=>{const ink=leafOf(b.name!),out:{x:number,y:number,z:number,tall:number,over:boolean,ink:readonly [number,number,number]}[]=[];let n=0;if(ink)twigs(r,b,(x,v,up)=>{if(up>3&&up<7&&n<4&&way.point(way.nearest(x,v),0,p)===undefined&&Math.hypot(p[0]-x,p[1]-v)<2.6){n++;out.push({x,y:r.height(x,v),z:-v,tall:up/.84,over:true,ink})}});return out})
+ shedding(root,[...shaken,...list.flatMap(f=>{const ink=kinds[f.kind].sheds;if(!ink)return [];const k=f.over&&kinds[f.kind].min?3.4:0;return [{x:f.x+k*Math.cos(f.yaw),y:f.y,z:-f.v-k*Math.sin(f.yaw),tall:f.over?4.6:f.tall,over:f.over,ink}]})],clock,low)
  cast(root,list.filter(f=>!f.over),low,false);cast(root,list.filter(f=>f.over&&kinds[f.kind].min>0),low,true)
 }
