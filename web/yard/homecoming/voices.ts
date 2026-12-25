@@ -15,7 +15,8 @@ export function voices(audio:Audio,share:()=>number){
   call:(pan=0)=>sound('neigh',0,{level:-24,pan}),
   // Lower, later in the breath, and without the edge that the wood keeps back.
   answer:(loud=1,pan=-.5)=>sound('neigh',1,{level:-34+4*(loud-1),pan,rate:.93,dull:1500}),
-  hoof(kind:'stone'|'wood',level:number,pan=0){const n=foot++;return near.knock(level*(kind==='wood'?.95:.62),pan,kind==='wood'?.05+.12*(n%3):.75+.1*(n%3))},
+  // Iron on wet stones, and iron on boards with the hollow of the lorry under them.
+  hoof(kind:'stone'|'wood',level:number,pan=0){const n=foot++*7%16;return sound(kind==='wood'?'wood':'road',n,{level:(kind==='wood'?-27:-31)+8*(level-.6),pan,rate:.92+.05*(foot%3),dull:kind==='wood'?5200:6500})},
   dispose(){for(const q of on)try{q.stop()}catch{}near.dispose()}
  }
 }

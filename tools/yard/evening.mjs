@@ -5,7 +5,7 @@
 // PARIS=1 takes the small show in Paris to the evening before its Grand Prix. Then act=eve-hall goes into the hall (with Q=3), and hall waits for its light.
 // SET is run before the horse leaves for the show (with c, h the horse, l its life). Steps:
 //   act=yard-evening, box (waits for light), at=k (the pointer over leg k), to=.5,.4 (the pointer there, in shares of the page), press, release, wait=2.5, real=300, key=ArrowDown,
-//   home (the show ends and it is Monday: act=yard opens the box then, barn waits for light), over=oats (at the bucket, also hay and manger), shot=name, until=... (runs until it is true), eval=... (with c, h, K the career, V the rules, E the page, Y the yard)
+//   last=0 (the rest of the show is ridden with so many faults: act=c-leave leaves it, and night waits for the light in the yard), home (the show ends and it is Monday: act=yard opens the box then, barn waits for light), over=oats (at the bucket, also hay and manger), shot=name, until=... (runs until it is true), eval=... (with c, h, K the career, V the rules, E the page, Y the yard)
 import {chromium} from 'playwright'
 const [out,...steps]=process.argv.slice(2),W=Number(process.env.W||1280),H=Number(process.env.H||720),base=process.env.BASE||'http://127.0.0.1:5183/'
 const browser=await chromium.launch({executablePath:process.env.CHROME||'/opt/pw-browsers/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--use-angle=swiftshader']})
@@ -20,7 +20,7 @@ try{
   window.hold=()=>{mine=clock();held=true};window.tick=ms=>{mine+=ms;const q=queue;queue=[];for(const f of q)f(mine)}
  },Number(process.env.Q||3))
  await p.goto(base);await p.waitForSelector('.home')
- await p.evaluate(async()=>{const own=f=>performance.getEntriesByType('resource').map(e=>e.name).find(u=>u.split('?')[0].endsWith(f))??f;window.s=(await import(own('/web/app/state.ts'))).app;window.K=await import(own('/web/career.ts'));window.C=await import(own('/web/contest.ts'));window.P=await import(own('/content/season-plan.ts'));window.R=await import(own('/web/yard/record.ts'));window.L=await import(own('/web/yard/life.ts'));window.V=await import(own('/web/yard/evening.ts'));window.E=await import(own('/web/yard/pages/evening.ts'));window.Y=await import(own('/web/yard/pages/yard.ts'));window.N=await import(own('/web/yard/pages/hall.ts'));window.H=await import(own('/web/yard/hall/rules.ts'))})
+ await p.evaluate(async()=>{const own=f=>performance.getEntriesByType('resource').map(e=>e.name).find(u=>u.split('?')[0].endsWith(f))??f;window.s=(await import(own('/web/app/state.ts'))).app;window.K=await import(own('/web/career.ts'));window.C=await import(own('/web/contest.ts'));window.P=await import(own('/content/season-plan.ts'));window.R=await import(own('/web/yard/record.ts'));window.L=await import(own('/web/yard/life.ts'));window.V=await import(own('/web/yard/evening.ts'));window.E=await import(own('/web/yard/pages/evening.ts'));window.Y=await import(own('/web/yard/pages/yard.ts'));window.N=await import(own('/web/yard/pages/hall.ts'));window.H=await import(own('/web/yard/hall/rules.ts'));window.M=await import(own('/web/yard/pages/homecoming.ts'));window.G=await import(own('/web/yard/homecoming/rules.ts'))})
  const act=a=>p.evaluate(a=>{let b=document.querySelector(`[data-act="${a}"]`);if(!b){b=document.createElement('button');b.dataset.act=a;document.querySelector('#ui').firstElementChild.append(b)}b.click()},a)
  await act('career');await p.locator('#horsename').fill('Bright Harbour');await act('c-look'+(process.env.LOOK||3));await act('c-found');
 await p.evaluate(([set,faults,paris])=>{
@@ -43,6 +43,9 @@ await p.evaluate(([set,faults,paris])=>{
   else if(k==='box')await lit(()=>{tick(1);return E.peekEvening().showing},'the box')
   else if(k==='hall')await lit(()=>{tick(1);return N.peekHall().showing},'the hall')
   else if(k==='home')await p.evaluate(()=>{while(C.classes(K.visiting(c))[c.state.visit.next])K.skip(c);K.endWeek(c);window.l=R.lifeOf(c.state,h,L.moment(c.season,c.state.week))})
+  // The rest of the show is ridden as well as the first day, and it is the evening after it. night waits for the light in the yard.
+  else if(k==='last')await p.evaluate(score=>{const w=()=>C.classes(K.visiting(c));while(w()[c.state.visit.next]){if(K.enter(c,h.id)){K.skip(c);continue}while(c.state.visit.live)K.ridden(c,{status:1,score,time:60.2})}},+v||0)
+  else if(k==='night')await lit(()=>{tick(1);return M.peekHomecoming().showing},'the yard')
   else if(k==='barn')await lit(()=>{tick(1);return Y.peek().showing},'the barn')
   else if(k==='at'){const q=await p.evaluate(k=>E.peekEvening().play.where(k),+v);await p.mouse.move((q[0]+1)/2*W,(1-q[1])/2*H,{steps:3});await run(.1)}
   else if(k==='over'){const q=await p.evaluate(k=>{const w=Y.peek().made.work.scene;return w.screen(w.spots[k])},v);await p.mouse.move((q[0]+1)/2*W,(1-q[1])/2*H,{steps:4});await run(.25)}

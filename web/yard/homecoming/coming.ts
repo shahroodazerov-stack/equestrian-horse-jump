@@ -46,7 +46,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
  const few=!!o.few,l:Loose=set.add(o.look,o.who,undefined,0,o.body),yd=await yard(set,{few}),b=box(set),them=row(set),meter=metered(o.look)
  const say=(k:Said,loud=1,at?:T.Vector3)=>o.say?.(k,loud,at?clip(at.clone().project(set.camera).x*.6,-1,1):0)
  // --- The lamps. The same ones shine in the yard and in the barn, so that nothing has to be compiled at the cut.
- const spot=new T.SpotLight(new T.Color(...light.warm),light.door,26,light.cone,1,1.55),amber=new T.PointLight(new T.Color(...light.amber),0,16,1.5),lamp=new T.SpotLight(new T.Color(...light.inside),light.lorry,11,1.15,1,1.5),aisle=new T.PointLight(new T.Color(1,.80,.58),0,9,1.6)
+ const spot=new T.SpotLight(new T.Color(...light.warm),light.door,26,light.cone,1,1.55),amber=new T.PointLight(new T.Color(...light.amber),0,16,1.5),lamp=new T.SpotLight(new T.Color(...light.inside),light.lorry,18,1.15,1,1.5),aisle=new T.PointLight(new T.Color(1,.80,.58),0,9,1.6)
  spot.castShadow=true;spot.shadow.mapSize.setScalar(few?1024:2048);spot.shadow.camera.near=.3;spot.shadow.camera.far=22;spot.shadow.bias=-.0008;spot.shadow.normalBias=.022;spot.shadow.radius=few?2:3
  set.world.add(spot,spot.target,amber,lamp,lamp.target,aisle)
  const hung=lantern();hung.root.position.set(.30,2.42,-.95);b.root.add(hung.root);hung.root.traverse(q=>{q.castShadow=false})
@@ -84,9 +84,10 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
    run=runner({x:a.x,z:a.z,heading:home.heading(s.far),k:1,turns:true,ground:()=>0,landed(_i,p,speed){say('step',clip(.22+speed*.3),p)}});run.state.speed=feel.own*.8
    set.shine(inside);set.sun.visible=false;set.world.userData.dark=.05;amber.intensity=0;lamp.intensity=0;spot.color.setRGB(1,.80,.56);b.open(1.42);b.shade(l);indoors(collar)
    spot.position.copy(b.at(3.3,3.0,1.6));spot.target.position.copy(b.at(3.9,0,1.3));spot.angle=1.30;spot.intensity=78*meter;aisle.position.copy(b.at(8.6,2.5,4.6));aisle.intensity=9*meter;set.hangLamp(b.at(3.3,2.95,1.6))
+   lamp.position.copy(b.at(-.6,2.5,3.4));lamp.target.position.copy(b.at(4.2,1.0,2.6));lamp.intensity=16*meter
    them.show(true)
   }
-  if(place==='box'){spot.position.copy(b.at(.30,2.39,-.95));spot.target.position.copy(b.at(.0,.2,-1.85));spot.angle=1.12;spot.intensity=52*meter;hung.burn(.75);aisle.position.copy(b.at(.8,1.95,1.0));aisle.intensity=7*meter;set.hangLamp(b.at(.30,2.32,-.95));set.shine({...inside,lamp:.75})}
+  if(place==='box'){lamp.intensity=0;spot.position.copy(b.at(.30,2.39,-.95));spot.target.position.copy(b.at(.0,.2,-1.85));spot.angle=1.12;spot.intensity=52*meter;hung.burn(.75);aisle.position.copy(b.at(.8,1.95,1.0));aisle.intensity=7*meter;set.hangLamp(b.at(.30,2.32,-.95));set.shine({...inside,lamp:.75})}
  }
  // --- His feet: along the way, or to a point in the box ---
  function follow(dt:number,want:number){
@@ -169,6 +170,8 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
   const outdoors=s.place==='ramp'||s.place==='yard'
   if(outdoors){amber.intensity=light.blink*yd.blinks(s.t);yd.step(s.t,lens.from);yd.ground(l,pose.root);if(s.t>.4)them.step(dt,lens.from,o.few?w/h:2.2,true)
    // The moon goes along with him, or he would walk out of his shadow.
+   // From his shoulder one sees the side that the lamp does not reach. There the moon has to do, and what falls out of the lorry behind him.
+   const by=s.place==='yard'?ease((s.far-starts-1.5)/4):0;set.sun.intensity=light.moonlight*meter*(1+1.5*by);lamp.target.position.copy(inLorry(R-1.1,0,.4)).lerp(p.set(r.x,1.5,r.z),by);lamp.intensity=light.lorry*meter*(1+2.6*by)
    set.sun.target.position.set(r.x,1.2+r.y,r.z);set.sun.position.copy(set.sun.target.position).add(p.set(-6.4,6.2,1.6));set.sun.target.updateMatrixWorld()
   }else{bed.root.visible=true;them.step(dt,face,o.few?w/h:2.2,true)}
   // Warm air, and more of it when he calls.
