@@ -1,6 +1,6 @@
 // Who is there: Hanneke Boswinkel on the sand beside the line, turning with the
-// horse, far off by the barn somebody with a broom, and at the rail two of the yard who have
-// stopped to watch: they hold their breath with him and clap when it goes well.
+// horse, far off by the barn somebody with a broom, at the rail one of the yard who has
+// stopped to watch and one more at the last fence: they hold their breath with him and clap when it goes well.
 import type {Course} from '../../content/courses'
 import {freeId,rising} from '../../content/home'
 import type {Guest} from '../people/crowd-parties'
@@ -27,13 +27,25 @@ export function standsAt(c:Course):Spot{
  return out
 }
 const guest=(x:number,z:number,yaw:number,more:Partial<Guest>):Guest=>({x,y:0,z,yaw,size:1,phase:1.7,shade:1,stand:true,follow:1.3,sheet:'standing',cloth:0xcfccc3,mirror:false,tilt:0,packed:0,sky:1,...more} as Guest)
-let trainer:Guest|undefined
+let trainer:Guest|undefined,near:Guest|undefined
+// And one stands on the sand at the last fence, where he goes by within ten metres, or at the rail if there is no room.
+function beside(c:Course){
+ const g=c.g.filter(q=>q.k).at(-1)??c.g[0],side=g.p[0]<0?-1:1,z=-g.p[1],r=c.route
+ for(const far of [8.4,7.2,9.6]){
+  const x=g.p[0]+side*far;if(abs(x)>ring.x-1.2)continue
+  let room=99;for(let i=1;i<r.length;i++)room=min(room,cut(x,z,r[i-1],r[i]))
+  if(room>6&&c.g.every(q=>hypot(q.p[0]-x,q.p[1]+z)>q.w/2+3))return {x,z,yaw:-side*PI/2}
+ }
+ return {x:side*(ring.x+1.15),z,yaw:-side*PI/2}
+}
 export function peopleAtHome(c:Course):Guest[]{
  const {x,z}=standsAt(c)
  trainer=guest(x,z,atan2(c.spawn[0]-x,-c.spawn[1]-z),{job:'trainer',figure:'job2',who:25,cloth:0x4a5546,phase:4.1} as Partial<Guest>)
  // They lean where he comes by first: at the long side beside the start, some lengths ahead of it.
  const side=c.spawn[0]>0?1:-1,by=max(-ring.z+8,min(ring.z-8,-c.spawn[1]-25)),look=(along:number,out:number,phase:number,more:Partial<Guest>)=>guest(side*(ring.x+out),by+along,-side*PI/2,{job:'groom',phase,...more} as Partial<Guest>)
- return [trainer,look(0,1.15,2.4,{figure:'job0',who:27} as Partial<Guest>),look(1.2,1.1,5.3,{figure:'standing28',who:28} as Partial<Guest>),guest(barn.door+2.9,barn.z1+3.1,.9,{job:'hand',figure:'standing27',who:27,phase:2.2,follow:.5} as Partial<Guest>)]
+ const p=beside(c)
+ near=guest(p.x,p.z,p.yaw,{job:'groom',figure:'standing28',who:28,phase:5.3} as Partial<Guest>)
+ return [trainer,look(0,1.15,2.4,{figure:'job0',who:27} as Partial<Guest>),near,guest(barn.door+2.9,barn.z1+3.1,.9,{job:'hand',figure:'standing27',who:27,phase:2.2,follow:.5} as Partial<Guest>)]
 }
 // She turns on the spot, a little late, and does not spin when he passes close by.
 export function turnToHorse(s:Float32Array){
@@ -41,4 +53,4 @@ export function turnToHorse(s:Float32Array){
  const x=s[1]-1.1*s[4]*sin(s[3])*.5,z=-s[2]+1.1*s[4]*cos(s[3])*.5,dx=x-trainer.x,dz=z-trainer.z
  if(hypot(dx,dz)>1.5)trainer.yaw=atan2(dx,dz)
 }
-export function moveTrainer(c:Course){if(trainer){const p=standsAt(c);trainer.x=p.x;trainer.z=p.z}}
+export function moveTrainer(c:Course){if(near)Object.assign(near,beside(c));if(trainer){const p=standsAt(c);trainer.x=p.x;trainer.z=p.z}}
