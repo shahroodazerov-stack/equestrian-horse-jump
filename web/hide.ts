@@ -332,7 +332,8 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
      dye=mix(dye,mix(vec3(.150,.058,.026),vec3(.075,.036,.024),h1(floor(q)+3.)),speck*.82*mixOf.y);
     }
     // Sun-bleached tips and shadowed roots along each strand.
-    dye*=clamp(1.+.80*tone+.46*hideFine,.4,1.8);
+    // On a pale coat a dark gap between two hairs shows more: clipped hair, not a winter coat.
+    dye*=clamp(1.+.80*tone+mix(.46,.30,greyish)*hideFine,.4,1.8);
     // White markings show pink skin where the hair is thin.
     float limb=front>.5?(side<.5?socks.y:socks.w):(side<.5?socks.x:socks.z),higher_=front>.5?(side<.5?sockOwn.y:sockOwn.w):(side<.5?sockOwn.x:sockOwn.z);limb+=higher_*smoothstep(.09,.24,limb);
     float edge=limb+.016*cloudB+.010*tuft_+.012*cloudA-.02*(R.x-centre)+step(.2,limb)*(.085*(cloud3(R*vec3(26.,6.,26.)+limb*9.)-.5)-.10*(R.x-centre));
