@@ -998,7 +998,8 @@ void groundFeet(float dx,float dz){
     // what is left of the old one is gone in a twelfth of a second.
     const float ahead=s.phase+w.even*dt;const Beat n=footOf(i,gait,ahead<1?ahead:ahead-1,w.even,right);
     const float goes=n.x-planX,rises=n.y-planY;
-    w.splice[i]={f.x-x+goes,max(0.f,f.y)-y+rises,oldZ-z,f.flex-flex};
+    // How high it is over the ground under itself: the height of that ground comes on top again at the end.
+    w.splice[i]={f.x-x+goes,max(0.f,oldY)-y+rises,oldZ-z,f.flex-flex};
     w.swing[i]={w.vel[i].x-goes/dt,planted?0:w.vel[i].y-rises/dt,0,0};
    }
    if(w.bridge[i]>0){
