@@ -21,7 +21,8 @@ export type Turn=[radius:number,first:1|-1,second:1|-1]
 // The first line points up the ring, and the start lies straight in front of it.
 export type Drawn={at:Pose[],turns:Turn[]}
 // `question` is what the player reads about the course before he rides it.
-export type Design={id:string,name:string,question:string,mode?:number,lines:Fence[][]}
+// `home` is how far the finish stands behind the last fence, 16 m where nothing is said.
+export type Design={id:string,name:string,question:string,mode?:number,home?:number,lines:Fence[][]}
 // Metres that stay straight behind a fence and in front of the next. Less on a curve
 // that is itself the question.
 const leave=7,meet=11,meetMore=13.5,curve=[4.5,6]
@@ -67,7 +68,7 @@ export function draw(d:Design,p:Drawn,every?:number):Course|undefined{
   row.forEach((f,k)=>{if(!f.part||f.part===1)num++;g.push(gate(ahead(first,way,at[k]),way,num,(top*100-f.drop)/100,f.l??0,f.style,f.part??0,1,wide))})
   end=last;off=way
  }
- const finish=ahead(end,off,run);route.push(...straight(end,finish,off,every),finish);g.push(gate(finish,off,num+1))
+ const finish=ahead(end,off,d.home??run);route.push(...straight(end,finish,off,every),finish);g.push(gate(finish,off,num+1))
  const clean=route.filter((q,i)=>!i||len(q,route[i-1])>1e-6),metres=length(clean)
  return {id:d.id,name:d.name,question:d.question,mode:d.mode??0,night:false,route:clean,g,spawn:[start[0],-54],yaw:0,len:metres,limit:Math.ceil(metres/5.56)}
 }
@@ -77,13 +78,15 @@ export function draw(d:Design,p:Drawn,every?:number):Course|undefined{
 export const isDrawn=(c:Pick<Course,'id'>)=>/^[a-z]+1\d\d(?!\d)/.test(c.id)
 const made=new Map<number,Course[]>()
 export function drawnAt(site:number):Course[]|undefined{
- const had=made.get(site),list=designs[site];if(had||!list)return had
+ const had=made.get(site),list=designs[site];if(had||!list?.some(d=>!small.test(d.id)))return had
  const out=list.filter(d=>!small.test(d.id)).map(lay);made.set(site,out);return out
 }
 const small=/^(?:masters\d+s|dash\d+)$/
 function lay(d:Design){const p=(plans as unknown as Record<string,Drawn>)[d.id],c=p&&draw(d,p);if(!c)throw Error('No plan for '+d.id);return c}
 // The short course of a venue, to be ridden again and again: every turn has a safe
 // way round the outside and a brave one inside.
+// One course of the list by its id, also one that stands at no show.
+export const drawnAlone=(id:string)=>{const d=designs[Number(/\d+/.exec(id)?.[0])%100]?.find(q=>q.id===id);return d&&lay(d)}
 const quick=new Map<number,Course>()
 export function dash(site:number):Course|undefined{
  const had=quick.get(site),d=designs[site]?.find(q=>q.id.startsWith('dash'));if(had||!d)return had
