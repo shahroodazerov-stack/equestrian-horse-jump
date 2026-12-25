@@ -17,7 +17,7 @@ const boards:Record<string,Board>={
  // Larch slabs from the estate's own saw, tar on whitewash.
  heather:{planks:4,high:.265,gap:.012,wood:[.30,.275,.235],paint:[.72,.71,.655],ink:[.022,.021,.021],post:[.25,.215,.17],foot:.080,kind:'split'},
  // Estate green and cream, posts of cleft oak with a rail to keep the rain out of the ends.
- autumn:{planks:3,high:.350,gap:.006,wood:[.23,.17,.11],paint:[.030,.074,.047],ink:[.80,.745,.58],post:[.27,.215,.145],foot:.085,kind:'hewn',rail:true},
+ autumn:{planks:3,high:.350,gap:.006,wood:[.23,.17,.11],paint:[.017,.043,.024],ink:[.72,.65,.48],post:[.27,.215,.145],foot:.085,kind:'hewn',rail:true},
  // Four planks as every fence of the county has them: black, the arrow in fence white.
  bluegrass:{planks:4,high:.262,gap:.020,wood:[.14,.125,.105],paint:[.024,.024,.026],ink:[.80,.79,.75],post:[.045,.043,.042],foot:.080,kind:'hewn'},
  // Lodgepole with the bark drawn off, brown stain and a routed arrow, like the signs of the parks.

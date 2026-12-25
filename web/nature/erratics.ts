@@ -16,7 +16,7 @@ const tones:Partial<Record<string,C>>={alps:[1.10,1.07,1.0],heather:[1,1,1],jung
 function hewn(no:number,detail:number){
  const q=rand(no*919+41),o=no*17.3,g=new T.IcosahedronGeometry(1,detail),p=g.getAttribute('position'),wide=[.66,.47+.13*q(),.50+.12*q()],turn=q()*6.283,
   // A top, a foot, and six or seven sides at angles as rock breaks, not as a ball is turned.
-  planes=Array.from({length:9},(_,i)=>{const a=turn+i*.92+(q()-.5)*.75,y=i===0?.95:i===1?-.95:.42-.62*q()+(i%3===0?.30:0),s=sqrt(max(0,1-y*y));return [s*cos(a),y,s*sin(a),(i===0?.50:.46)+.26*q()] as const}),
+  planes=Array.from({length:9},(_,i)=>{const a=turn+i*.92+(q()-.5)*.75,y=i===0?.95:i===1?-.95:.50-.46*q()+(i%3===0?.26:0),s=sqrt(max(0,1-y*y));return [s*cos(a),y,s*sin(a),(i===0?.50:.46)+.26*q()] as const}),
   // The layers it was made of lie aslant, and each has broken back a little further or less far than the next.
   slope=[.75*(q()-.5),.8,.75*(q()-.5)],ledge=Array.from({length:32},()=>q()-.5)
  const at=new Map<string,number>(),P:number[]=[],I:number[]=[]
@@ -47,7 +47,7 @@ export function erratic(r:Relief,low:boolean,x:number,v:number,size:number,q:()=
  const e=size*.42,y=min(...[[0,0],[e,0],[-e,0],[0,e],[0,-e]].map(([a,c])=>r.height(x+a,v+c))),k=.78+.44*q(),s=size*(.92+.16*q()),tall=s*flat*(.86+.30*q())
  b.pieces.put(i,new T.Matrix4().compose(new T.Vector3(x,y+.02*size,-v),new T.Quaternion().setFromEuler(new T.Euler((q()-.5)*.34,q()*6.283,(q()-.5)*.34)),new T.Vector3(s,tall,s*(.9+.2*q()))),new T.Color(b.tone[0]*k,b.tone[1]*k,b.tone[2]*k))
  // Nothing grazes or mows right at the stone: the grass stands long round its foot.
- for(let j=0,m=low?2:Math.round(4+7*size);j<m;j++){const a=q()*6.283,d=size*(.44+.12*q()),X=x+d*cos(a),V=v+d*sin(a);if(r.near(X,V)>3.6)b.grass.push({x:X,y:r.height(X,V)-.02,z:-V,s:.55+.55*q()})}
+ for(let j=0,m=low?2:Math.round(5+9*size);j<m;j++){const a=q()*6.283,d=size*(.55+.16*q()),X=x+d*cos(a),V=v+d*sin(a);if(r.near(X,V)>3.6)b.grass.push({x:X,y:r.height(X,V)-.02,z:-V,s:.55+.55*q()})}
  return y+.02*size+b.top[n]*tall
 }
 export function raiseErratics(root:T.Object3D,r:Relief,clock:T.IUniform){const b=beds.get(r);if(!b)return;b.pieces.raise(root,b.low);growStems(root,'sedge',b.grass,clock,b.low,'Grass round the boulders');beds.delete(r)}

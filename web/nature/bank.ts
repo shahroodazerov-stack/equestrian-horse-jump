@@ -22,8 +22,8 @@ const {abs,sin,cos,min,max,hypot,floor,exp,round}=Math
 // metre stick out of it. `grass` dyes the tufts at its edge, `fern` how many ferns lean out on ten metres and their dye.
 type Soil={earth:C,deep:C,turf:C,layer:number,stony:number,grit:C,over:number,shed?:readonly [number,number,number,number],moss:number,run:number,beds:number,stones:number,dye:C,grass:C,fern?:readonly [many:number,dye:C],wet:number}
 const soils:Record<string,Soil>={
- shore:{earth:[.50,.405,.265],deep:[.40,.32,.205],turf:[.36,.31,.19],layer:layer.sand,stony:layer.sand,grit:[.42,.34,.23],over:layer.sand,shed:[layer.sand,1.95,1.95,2.0],moss:0,run:.3,beds:.02,stones:0,dye:[1,1,1],grass:[2.0,1.75,2.2],wet:.1},
- lavender:{earth:[.44,.325,.185],deep:[.29,.200,.110],turf:[.27,.225,.105],layer:layer.cliff,stony:layer.gravel,grit:[.36,.28,.17],over:layer.dry,shed:[layer.trail,1.35,1.20,1.05],moss:.06,run:.5,beds:.16,stones:.5,dye:[1,1,1],grass:[2.7,1.75,1.7],wet:0},
+ shore:{earth:[.50,.405,.265],deep:[.40,.32,.205],turf:[.36,.31,.19],layer:layer.sand,stony:layer.sand,grit:[.42,.34,.23],over:layer.sand,shed:[layer.sand,2.55,2.50,2.45],moss:0,run:.3,beds:.02,stones:0,dye:[1,1,1],grass:[2.0,1.75,2.2],wet:.1},
+ lavender:{earth:[.44,.325,.185],deep:[.29,.200,.110],turf:[.165,.138,.070],layer:layer.cliff,stony:layer.gravel,grit:[.36,.28,.17],over:layer.dry,shed:[layer.trail,1.35,1.20,1.05],moss:.06,run:.5,beds:.16,stones:.5,dye:[1,1,1],grass:[2.7,1.75,1.7],wet:0},
  alps:{earth:[.115,.086,.060],deep:[.045,.035,.026],turf:[.060,.075,.028],layer:layer.trail,stony:layer.pebbles,grit:[.145,.130,.110],over:layer.moss,moss:.75,run:.8,beds:.12,stones:1.6,dye:[1,1,1],grass:[1.15,1.25,1.0],fern:[7,[1,1,1]],wet:.35},
  blossom:{earth:[.150,.105,.066],deep:[.060,.045,.030],turf:[.075,.085,.032],layer:layer.trail,stony:layer.gravel,grit:[.14,.12,.10],over:layer.moss,moss:.75,run:.8,beds:.12,stones:1,dye:[1,1,1],grass:[1.2,1.35,1.0],fern:[7,[1,1.1,1]],wet:.3},
  jungle:{earth:[.215,.064,.024],deep:[.085,.027,.013],turf:[.070,.058,.022],layer:layer.trail,stony:layer.gravel,grit:[.25,.105,.048],over:layer.litter,moss:.80,run:1.1,beds:.15,stones:.35,dye:[1.35,.85,.62],grass:[.95,1.35,.9],fern:[15,[.85,1.15,.7]],wet:.65},
@@ -96,7 +96,7 @@ export function bank(root:T.Object3D,r:Relief,o:Room,no:number,clear:(x:number,v
    yard.loose(a[0]-n[0]*s*in_,a[1]-n[1]*s*in_,a[2]-n[2]*s*in_,s,q,[soil.dye[0]*e[0]*t,soil.dye[1]*e[1]*t,soil.dye[2]*e[2]*t],.38+.55*q())
    if(!low)for(let j=0,many=floor(3*q());j<many;j++){const c=.04+.13*q()**3,b=point(m+1.4*(q()-.5),.15+1.7*q());if(clear(b[0],-b[2])<4.6+c)continue;yard.loose(b[0],b[1]+c*.06,b[2],c,q,[soil.dye[0]*.72,soil.dye[1]*.70,soil.dye[2]*.66],.5+.4*q())}}
   // The edge: tufts that lean out over it, thick here and thin there, ferns, and behind them higher grass.
-  for(let m=m0+3;m<m1-3;m+=(low?.8:sandy?.34:.24)*(.6+.8*q())){const H=tall(m);if(H<.38)continue;const thick=noise(m*.31+no,side*4+1),g=gully(m);if(q()>.35+1.1*thick||g>.7)continue
+  for(let m=m0+3;m<m1-3;m+=(low?.8:sandy?.34:.24)*(.6+.8*q())){const H=tall(m);if(H<.38)continue;const thick=noise(m*.31+no,side*4+1),g=gully(m);if(q()>.60+.8*thick||g>.7)continue
    if(sandy){const u=7.9+2.6*q()*q(),a=point(m,u);tufts.push({x:a[0],y:a[1]-.03,z:a[2],s:.55+.75*thick*q()+.2*q(),tone:.9+.3*q()});continue}
    const u=8.0+.7*q(),a=point(m,u),b=point(m,u-1);way.point(m,0,p);const turn=Math.atan2(-p[1]-a[2],p[0]-a[0]),s=(.62+.75*thick)*(.75+.5*q())*min(1.15,.45+.5*H);void b;lip.push({x:a[0],y:a[1]-.50*s+.01,z:a[2],s,turn:turn+(q()-.5)*1.1,hue:soil.grass,tone:.75+.5*q()})
    // The turf itself is long here, nobody mows it: it covers the sods to their edge.
@@ -151,11 +151,11 @@ export function earth(r:Relief){
    wet_=${f(t.wet)}*clamp(dim_.x*1.2+.75*smoothstep(.56,.74,noise(q*vec2(.7,.35)+50.))+.4*smoothstep(.25,.05,lay_.w),0.,1.)*(1.-turf);col*=1.-.48*wet_;
    ${t.moss?`float tuft=noise(q*33.)*.6+noise(q*67.)*.4,moss=smoothstep(.50,.68,noise(q*vec2(1.3,1.9)+21.)*.58+fine*.22+.16*smoothstep(.6,.2,lay_.w)+.22*up3.y+.12*wet_)*(1.-turf);col=mix(col,mix(vec3(.026,.040,.008),vec3(.105,.135,.026),tuft*tuft*1.5),moss*${f(t.moss)});`:'float moss=0.;'}
    // Shade gathers in the hollows, the edges of the beds are dry and pale.
-   float cav=clamp(dim_.y*11.,-1.,1.);col*=1.-.62*smoothstep(.0,.9,cav)+.34*smoothstep(.0,.8,-cav);
-   vec3 top=${v(t.turf)}*mix(vec3(1.),c.rgb/vec3(.12),.35)*(.30+.80*lc)*(.60+.75*mid)*mix(.30,1.,smoothstep(.30,.97,up3.y));col=mix(col,top,turf);
+   float cav=clamp(dim_.y*11.,-1.,1.)*smoothstep(.02,.24,lay_.w);col*=1.-.62*smoothstep(.0,.9,cav)+.34*smoothstep(.0,.8,-cav);
+   vec3 top=${v(t.turf)}*mix(vec3(1.),c.rgb/vec3(.12),.35)*(.30+.80*lc)*(.60+.75*mid)*mix(${sandy?'.85':'.30'},1.,smoothstep(.30,.97,up3.y));col=mix(col,top,turf);
    // Its foot lies under what the wood has shed, so nobody sees where the bank ends and the ground begins.
-   float foot_=smoothstep(.27,.03,lay_.w+.30*(mid-.5)+.16*(fine-.5));vec4 shed=texture(sheet,vec3(at3.xz/2.1,${t.shed?.[0]??layer.litter}.));col=mix(col,shed.rgb*vec3(${t.shed?t.shed.slice(1).join(','):land==='jungle'?'.62,.50,.36':land==='autumn'?'1.05,.72,.42':'.78,.70,.52'})*(.6+.6*fine),foot_);
-   float hang=smoothstep(.72,.90,lay_.w)*(1.-turf);dark_=mix(.60,1.,smoothstep(0.,.28,lay_.w))*mix(1.,${sandy?'.80':'.42'},hang)*(1.-.45*dim_.x*(1.-turf))${sandy?'':'*(1.-.5*hole)*mix(1.,ng.z,.55*stony)'}*mix(1.,na.z,.45)*(1.-.55*smoothstep(.0,.8,cav));
+   float foot_=smoothstep(.36,.08,lay_.w+.42*(mid-.5)+.22*(fine-.5));vec4 shed=texture(sheet,vec3(q2/1.7,${t.shed?.[0]??layer.litter}.));col=mix(col,shed.rgb*vec3(${t.shed?t.shed.slice(1).join(','):land==='jungle'?'.62,.50,.36':land==='autumn'?'1.05,.72,.42':'.78,.70,.52'})*(.6+.6*fine),foot_);
+   float hang=smoothstep(.72,.90,lay_.w)*(1.-turf);dark_=mix(.74,1.,smoothstep(0.,.28,lay_.w))*mix(1.,${sandy?'.80':'.42'},hang)*(1.-.45*dim_.x*(1.-turf))${sandy?'':'*(1.-.5*hole)*mix(1.,ng.z,.55*stony)'}*mix(1.,na.z,.45)*(1.-.55*smoothstep(.0,.8,cav));
    vec2 n1=na.xy*2.-1.,n2=na2.xy*2.-1.,n3=ng.xy*2.-1.;vec2 s_=mix(n1*1.0+n2*.8,n3*1.55,stony)*(1.-.4*moss);s_+=near_*vec2(noise(q*47.)-.5,noise(q*47.+19.)-.5)*.9;${sandy?`s_=s_*.55+vec2(.12,.55)*cos((q.y*1.0+.22*q.x+.10*noise(q*1.9)+.05*noise(q*5.))*58.)*calm*.55;`:''}
    face_=vec3(s_*(1.-.35*turf),1.);diffuseColor.rgb=col;}`)
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.97,.42,wet_*.85);')
