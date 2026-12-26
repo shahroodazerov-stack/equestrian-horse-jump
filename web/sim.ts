@@ -42,8 +42,8 @@ export function nearest(p:P[],u:number,v:number,index:number,span=54){
 export function ahead(p:P[],i:number,dist:number){while(i<p.length-1&&dist>0){dist-=len(p[i],p[i+1]);i++}return p[i]}
 export function angle(x:number){return Math.atan2(Math.sin(x),Math.cos(x))}
 export function followLine(s:Float32Array,path:P[],j:number){
- const d=Math.max(2,s[4]*(s[4]>8?1.12:.9)),p=ahead(path,j,d)
- const yaw=angle(Math.atan2(p[0]-s[1],p[1]-s[2])-s[3])
+ const Z=(globalThis as any).Z??[0,1.12,1],lag=Z[0],d=Math.max(2,s[4]*(s[4]>8?Z[1]:.9)),p=ahead(path,j,d+s[4]*lag),h=s[3]+s[32]*lag,m=s[3]+s[32]*lag*.5
+ const yaw=angle(Math.atan2(p[0]-s[1]-s[4]*lag*Math.sin(m),p[1]-s[2]-s[4]*lag*Math.cos(m))-h)
  const k=2*Math.sin(yaw)/d
- return Math.max(-1,Math.min(1,k*s[4]/Math.min(1.21,5.95/Math.max(1,s[4]))))
+ return Math.max(-1,Math.min(1,Z[2]*k*s[4]/Math.min(1.21,5.95/Math.max(1,s[4]))))
 }

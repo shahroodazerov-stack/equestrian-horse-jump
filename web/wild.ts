@@ -24,6 +24,7 @@ import {sight} from './cells'
 import {gatherPlaces} from './venue/gather'
 import {roster} from './crowd'
 import {solids,survey as survey_} from './view/passing'
+import {forgets,peopleOf,stands,trunksOf} from './ride/solid'
 import {loadProps} from './nature/props'
 import {horizonReady,loadHorizon} from './land'
 import {loadWalls} from './estate'
@@ -530,6 +531,8 @@ export function* wildLand(sc:T.Scene,c:Course,low:boolean){
  // While each thing is still a mesh of its own: where the lens beside him has to go round it (web/view/passing.ts).
  // The plants beside the way (nature/company.ts) lie in one batch, so their places are told: each one mass, as a shrub is.
  survey_(c,solids(root,c,[...plan,...beside(r,low)],roster))
+ // And what the horse has to go round himself (web/ride/solid.ts).
+ forgets(c);stands(c,[...trunksOf(plan),...peopleOf(roster)])
  const see=sight(root),drawn=gatherPlaces(root),eye=leafEye(sc,r)
  return {root,blades,wild:plants&&{select:(camera:T.PerspectiveCamera)=>{see(camera.position,camera.projectionMatrix.elements[5]);eye(camera);plants.select(camera);relics?.select(camera);tiles(camera.position.x,camera.position.z);life.roam(camera.position);herd?.roam(camera.position);moment?.roam?.(camera.position);for(const o of others)o?.roam?.(camera.position);drawn()}},
   // Water and air want the fog and sky, which are set up after the ground.

@@ -16,6 +16,8 @@ import {court,followTest} from './ride/court'
 import {LATER} from './jump/landing'
 import {SharedTurn} from './ride/shared-turn'
 import {Steady,steady} from './ride/steady'
+import {sitsUp,Wary} from './ride/solid'
+import {Settled} from './ride/settle'
 import {roomToTurn,roundAgain,skirt,wheelAway} from './ride/round-again'
 import {ratedVersion} from './riding-core'
 import {Sim,Controls,RideEvent,empty,hash,nearest,followLine} from './sim'
@@ -71,6 +73,7 @@ export class Run{
   const tack=this.version<ownBody?undefined:ride?ride.tack:{...plainTack,...day.tack},built=this.version<ownBody?undefined:ride?.built??day.built??builtOf(course),floor=this.version<solidGround?undefined:ride?.floor??day.floor??floorsOf(course)
   // Whether the horse shows his nature, see `Nature` in sim/ride30.cpp. A ride from before says nothing.
   const nature=this.version<solidGround||course.mode===1?undefined:ride?ride.nature:day.nature??(this.version<32?undefined:1)
+  this.wary=new Wary(course,this.version)
   this.rails=new Rails(course,this.version>=ownBody&&course.mode!==1,built,floor)
   this.ground=new Footing(course,ground);this.water=new Water(course);this.brush=new Brush(course);belongs(this.rails,this)
   this.sim=this.version<coreVersion?new Sim(wasm,course,horse,start,fatigue,this.version):new Core(wasm,course,{traits:mount,ground,seed:ground?.seed,fatigue,start,things,tack,built,floor,nature})
@@ -92,6 +95,8 @@ export class Run{
  // Two short responses at the 120 Hz simulation cadence. The horse's
  // lean follows the turn without changing the actual path or foot anchors.
  // Save both stages and the prior output so seeking can also interpolate.
+ private settled=new Settled()
+ readonly wary:Wary
  readonly rails:Rails
  // What the hoofs have done to the ground so far, see physics/ground.ts.
  readonly ground:Footing
@@ -277,6 +282,12 @@ export class Run{
    // With all the help on somebody new holds on to the reins until he is over the fence, and that costs
    // him a pole. The help gives them for him in the last strides. What he meant with it was said before.
    if(this.gives&&this.version>=30&&this.course.mode!==1&&this.course.mode!==2&&(s[19]>=0||s[St.Left]>=0&&s[St.Left]<4))cmd[3]=0
+   // And in the country he does not swing to and fro in front of a fence (ride/settle.ts).
+   if(!judge&&this.version>=33)this.settled.hand(cmd,s,this.course)
+   // Whatever the hand asks for, he does not run into a tree (ride/solid.ts).
+   const way=this.path[this.j],led=this.follow&&!this.round&&Math.abs(this.hand)<.05&&!!way&&Math.hypot(way[0]-s[1],way[1]-s[2])<3
+   if(!judge)this.wary.hand(cmd,s,led)
+   if(this.course.mode===2&&this.version>=30)sitsUp(cmd,s)
    const prev=rec.steps.at(-1)
    if(!prev||cmd.some((v,j)=>v!==prev.input[j]))rec.steps.push({tick:s[0]+1,input:[...cmd]})
    if(this.follow)rec.follow=true
