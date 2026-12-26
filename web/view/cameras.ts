@@ -145,8 +145,10 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
    }
    // On which side of him it stands, and how high, is said by what stands beside the next fence.
    if(arena&&(cam===3||cam===7)){
-    const q=flanks(course,s,cut||cam!==was),on=cam===3?1:stand.ahead,up=pos.y-y
-    pos=pt(on+q.lead+flank.away*cos(q.round),up+q.lift,flank.away*sin(q.round))
+    const q=flanks(course,s,cut||cam!==was,cam===3?0:1),on=cam===3?1:stand.ahead,up=pos.y-y
+    pos=pt(on+q.lead+q.away*cos(q.round),up+q.lift,q.away*sin(q.round))
+    // Nearer to him it opens a little, but not so much that the ring would bend.
+    if(q.away<flank.away-.01)fov=2*Math.atan((flank.away/q.away)**.7*Math.tan(fov*PI/360))*180/PI
    }
    // In the country it passes between him and what stands beside the way, and opens so that he stays as large.
    if(course.mode===2&&(cam===3||cam===7)){
