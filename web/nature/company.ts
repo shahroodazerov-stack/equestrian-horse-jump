@@ -67,7 +67,7 @@ export const gusts:Record<string,readonly Gust[]>={
   {name:'Spindle and old man\u2019s beard',in:'open',of:[['bracken',.5],['spindle',.8],['clematis',.8]],share:1.2},
   {name:'Nettles, rushes, a few thistles',in:'open',of:[['rush',.8],['nettle',.8],['bracken',.6],['thistle',.28]],share:.8},
   {name:'Under the beeches',in:'open',of:[['bracken',.9],['beech',.7]],long:[20,34],share:1.3},
-  {name:'Garlands of the trials',in:'open',of:[['bracken',.9],['spindle',.4]],over:[['garland',3]],long:[26,36],share:.35},
+  {name:'Spindle beside the ride',in:'open',of:[['bracken',.9],['spindle',.4]],long:[26,36],share:.35},
   {name:'Low bracken before the house',in:'view',of:[['rush',.7],['nettle',.4]]},
   {name:'Bracken in the ride',in:'wood',of:[['bracken',1.4],['nettle',.2]]},
   {name:'Grey beards',in:'wood',of:[['bracken',1],['clematis',.5]],long:[22,32]},
