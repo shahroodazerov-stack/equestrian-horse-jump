@@ -46,6 +46,8 @@ export function shapeAt(s:Float32Array,since:number,leans:number):Shape{
 export const goal={room:{hips:1.05,chest:.85},waits:{hips:-.72,chest:-.42}}
 // Who leans by nature (ride-light.ts) has less of the way to go: Marcus half, and Luana is nearly there already.
 export const goes=[1,.52,.86,.80,.42,.94]
+// How far his elbows come to the ribs while he waits, in metres. Marcus carries them widest and has the longest way.
+export const tucks=[.050,.095,.055,.050,.070,.045]
 export function byHimself(a:Aids,who:number):Aids{
  const g=goes[who]??1,own=1-smooth((max(-a.hips,.62*clip(a.both))-.35)/.40),asks=1-smooth((a.hips-.35)/.40)
  const go=(k:'hips'|'chest',room:number,waits:number)=>{const x=a[k]+max(0,goal.room[k]*g-a[k])*room*own;return x+min(0,goal.waits[k]-x)*waits*asks}
@@ -94,15 +96,17 @@ export function waveOf(phase:number,stands:number,room:number,waits:number,who:n
   lift:r*(.034*k*late-.009*top),
   // He folds as the back of the horse comes up, and so the shoulders stay where the hips do not. The hips fold first and the
   // chest a tenth of a second later: between them the back bends at the belt, and it is that what one sees from the side.
-  chest:r*.190*k*(cos(phase-5.70)-.50)+w*.100*k*cos(phase-6.0),pelvis:r*.060*k*cos(phase-5.35)+w*.085*k*top,
+  chest:r*.190*k*(cos(phase-5.70)-.50)+w*.055*k*cos(phase-6.0),pelvis:r*.060*k*cos(phase-5.35)+w*.085*k*top,
   // The back gives a little and the neck too, and the helmet comes last. While the shoulders go forward the neck stays behind,
   // and the helmet goes to and fro by less than they do.
   fore:-(r*.050*k+w*.018*k+(who===1?.012*r:0))*cos(phase-5.75),
   // From behind none of this is to be seen, there he was one navy board that went up and down. What one sees there is the shoulder
   // that goes on with the leading leg while the hips stay with the saddle, the blades that rise as the seat comes up, and the
   // elbows: they leave the ribs with the hands as the neck stretches, light falls through between arm and waist, and it shuts again.
-  turn:(r+.55*w)*.100*k*cos(phase-4.75),elbow:(r+.7*w)*k*(.044*cos(phase-4.05)+.010),
-  back:r*.021*k*late,neck:r*.005*(.4+.6*k)*late,
+  turn:(r+.25*w)*.100*k*cos(phase-4.75),elbow:(r+.20*w)*k*(.044*cos(phase-4.05)+.010),
+  // To wait is to be still. Hips and thighs go on with the horse, and above the belt nothing moves: the shoulders come down and
+  // back and the neck comes out of the collar, so that from behind he is taller and narrower than the rider of the stride before.
+  back:r*.021*k*late-.026*w,neck:r*.005*(.4+.6*k)*late+.010*w,
   // The chin goes on when the shoulders have stopped.
   head:-(.020*r+.034*w)*k*cos(phase-6.2)
  }
