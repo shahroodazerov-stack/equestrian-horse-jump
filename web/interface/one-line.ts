@@ -17,3 +17,5 @@ export function lineOf(q:Asked,still:ReturnType<typeof quiet>):Line{
  if(still)return ''
  return q.note?'note':q.word?'word':q.cue?'cue':''
 }
+// In the first lesson only the first fence has its line, before it and after it. From then on it is quiet there as in every ride.
+export const trains=(lesson:number,next:number,still:ReturnType<typeof quiet>)=>lesson===0?next<=1||next===2&&still==='after':lesson>0&&still==='before'
