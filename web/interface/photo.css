@@ -7,7 +7,7 @@
 .photo .dials{display:flex}
 .photo .dial{position:relative;display:grid;gap:.3em;justify-items:center;width:6.7rem;min-width:0;padding:.58em .2em .5em;background:none;color:var(--soft);line-height:1;touch-action:pan-y;cursor:ew-resize}
 .photo .dial span{font-size:.88rem;font-weight:460}
-.photo .dial b{font-size:1.26rem;font-weight:620;font-stretch:92%;font-variant-numeric:tabular-nums;color:var(--white);white-space:nowrap}
+.photo .dial b{font-size:1.26rem;font-weight:620;font-stretch:100%;font-variant-numeric:tabular-nums;color:var(--white);white-space:nowrap}
 /* The scale. Marks are 11 pixels apart, every fifth is longer. */
 .photo .dial i{position:relative;display:block;width:100%;height:.72rem;overflow:hidden;opacity:.5}
 .photo .dial u{position:absolute;left:50%;top:0;height:100%;display:flex;transform:translateX(calc(-11px*var(--at,0)));transition:transform .13s cubic-bezier(.2,.75,.3,1);text-decoration:none}

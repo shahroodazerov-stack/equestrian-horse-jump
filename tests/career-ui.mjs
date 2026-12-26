@@ -155,13 +155,14 @@ try{
  await act('career')
  assert.equal(await title(),town)
  assert.ok(await saved()<+cash.replace(/\D/g,''),'The journey and the entry were paid')
- // From here to the ring of the next show nobody has to choose anything: the evening,
+ // From here to the ring of the next show nobody has to look for anything: the evening,
  // the weeks at home, the classes, the start list.
  for(let i=0;i<9&&await p.locator('[data-act=c-skip]').count();i++)await act('c-skip')
- let pages=0;read=0
- for(;pages<9&&!await p.locator('.before [data-act=before-ride]').count();pages++){read+=await words();await p.locator('#ui .primary').first().click();await p.waitForTimeout(150)}
+ // Only the question of the evening wants an answer.
+ let pages=0,asked=0;read=0
+ for(;pages<9&&!await p.locator('.before [data-act=before-ride]').count();pages++){read+=await words();if(await p.locator('[data-act=c-fork0]').count()){asked++;assert.equal(await p.locator('#ui .primary').count(),0,'The answers are the way on');await act('c-fork0');assert.equal(await p.locator('[data-act=c-fork0]').count(),0)}await p.locator('#ui .primary').first().click();await p.waitForTimeout(150)}
  read+=await words();pages++
- assert.ok(pages<=4,pages+' pages from one ring to the next');assert.ok(read<=160,read+' words from one ring to the next')
+ assert.ok(asked<2);assert.ok(pages<=4,pages+' pages from one ring to the next');assert.ok(read<=160,read+' words from one ring to the next')
  await p.screenshot({path:out+'/next.jpg',quality:88})
  // One round of it, and then straight to the start list of the next class. The page of the
  // show comes between them only with somebody who has something to say, or with the evening

@@ -1,6 +1,8 @@
 // The first weekend of a career: who keeps to the line and when, the first round that may be
 // ridden again, the evening in Paris, and the first clear round.
 // Run: npx tsx tests/career/start.test.ts
+import {again,inLane} from '../../content/season-again'
+import {parisAgain} from '../../web/career/foe'
 import {strict as ok} from 'node:assert'
 import {packAssists} from '../../content/ride-events'
 import {coreAt} from '../../tools/career/saddle'
@@ -9,7 +11,7 @@ import {blank} from '../../web/career/facts'
 import {desk} from '../../web/career/desk'
 import {firstShow,sound} from '../../web/career/onward'
 import {today} from '../../web/career/showday'
-import {dayOne,dayTwo,evening,onceMore,theirs} from '../../web/career/start'
+import {dayOne,dayTwo,evening,onceMore,theirs,waiting} from '../../web/career/start'
 import {classes} from '../../web/contest'
 import {defaults} from '../../web/controls'
 import type {Evening} from '../../web/evening'
@@ -60,6 +62,12 @@ for(let seed=1;seed<13;seed++){
  const foe=(c:K.Career)=>c.state!.visit!.line.foe;ok.equal(foe(b.c),foe(a.c),'The rival of the story stays who it was')
  const line=evening(b.c,clock);ok.match(line,/^You were 2nd in Paris, 0\.82 s behind Theo Berger, who .+\.$/);ok.equal(evening(a.c,clock),'')
  ok.deepEqual(K.checkedState(copy(y)).paris,copy(y.paris))
+ // Whoever has ridden before you waits in the lane: he after an evening in Paris, Luana without one, and only once.
+ const his_=waiting(b.c),hers=waiting(a.c);ok.equal(his_?.name,his?'Theo Berger':undefined);if(his_)ok.deepEqual([his_.word,his_.time],[inLane.they,l.rows[row].r[0][1]]);if(hers)ok.deepEqual([hers.name,hers.word],['Luana Prates',inLane.luana])
+ l.me.push([0,50,0] as never);ok.equal(waiting(b.c),undefined);l.me.pop()
+ // He has something to say once both have ridden, and only after the very first class.
+ ok.equal(parisAgain(b.c,[{row:{id:0},place:9},{row:{id},place:3}]),undefined);y.log.push({} as never);const said=parisAgain(b.c,[{row:{id:0},place:9},{row:{id},place:3}])!;ok.equal(said.name,'Theo Berger');ok.ok(again['they.they'].includes(said.text))
+ ok.ok(again['they.you'].includes(parisAgain(b.c,[{row:{id:0},place:1},{row:{id},place:3}])!.text));ok.equal(parisAgain(a.c,[]),undefined);y.log.pop()
 }
 {
  const say=(e:Partial<Evening>)=>{const o=begun(3,{...paris,...e});o.arrive();return evening(o.c,clock)}

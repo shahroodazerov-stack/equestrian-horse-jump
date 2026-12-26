@@ -138,8 +138,8 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     float hideHorn,hideBare,hideSweat,hideWhite,hideFine,hideAO,hideShorn,hideBrush,hideForm,hideThin,hideVelvet,hidePatch,hideFoam,hideClump,hideTuft,hideInk,hideRing,hideDock,hideGlint,hideRain,hideRun,hideLock;vec3 hideDye;vec2 hideRise;vec3 hideCalm;${patchwork}
     float h1(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
     float cloud3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
-     return mix(mix(mix(h1(i),h1(i+vec3(1,0,0)),f.x),mix(h1(i+vec3(0,1,0)),h1(i+vec3(1,1,0)),f.x),f.y),
-      mix(mix(h1(i+vec3(0,0,1)),h1(i+vec3(1,0,1)),f.x),mix(h1(i+vec3(0,1,1)),h1(i+vec3(1,1,1)),f.x),f.y),f.z);}
+      vec4 s=(i.x+vec4(0,1,0,1))*127.1+(i.y+vec4(0,0,1,1))*311.7,a=fract(sin(s+i.z*74.7)*43758.5453),b=fract(sin(s+(i.z+1.)*74.7)*43758.5453);
+      a=mix(a,b,f.z);a.xy=mix(a.xz,a.yw,f.x);return mix(a.x,a.y,f.y);}
     ${creases}
     ${soilPars}
     ${markPars}${shornPars}

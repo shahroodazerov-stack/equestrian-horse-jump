@@ -92,13 +92,19 @@ export const softFrom=32
 export const softRadius=(spread:number,c:{left:number,right:number,near:number,far:number})=>softFrom+Math.min(2.1,Math.max(.02,spread*(c.far-c.near)/(c.right-c.left)))
 const filterHead='float getShadow( sampler2D shadowMap, vec2 shadowMapSize, float shadowIntensity, float shadowBias, float shadowRadius, vec4 shadowCoord ) {'
 function softly(chunk:string){
+ // A shadow map has one size only. Whoever says so spares Microsoft's compiler the question which
+ // size a look needs, for which it writes every loop below out in full.
+ for(const look of ['depths, uv','shadow, uv']){
+  if(!chunk.includes(`texture2D( ${look} )`))throw Error('Unexpected look at a shadow map')
+  chunk=chunk.replace(`texture2D( ${look} )`,`textureLod( ${look}, 0. )`)
+ }
  const at=chunk.indexOf(filterHead);if(at<0)throw Error('Unexpected shadow filter')
  return chunk.slice(0,at)+`
  float softShade(sampler2D map,vec2 size,float lamp,vec3 at){
   float turn=${turnOf},near_=0.,hits=0.;
   // The ground itself rises towards the lamp by up to .45 of the way.
   for(int i=0;i<${looks.search};i++){
-   float r=(float(i)+.5)/${looks.search}.*lamp*.034,a=float(i)*2.39996+turn,z=unpackRGBAToDepth(texture2D(map,at.xy+r*vec2(cos(a),sin(a))));
+   float r=(float(i)+.5)/${looks.search}.*lamp*.034,a=float(i)*2.39996+turn,z=unpackRGBAToDepth(textureLod(map,at.xy+r*vec2(cos(a),sin(a)),0.));
    if(z<at.z-r*.45){near_+=z;hits+=1.;}
   }
   if(hits<.5)return 1.;
@@ -107,7 +113,7 @@ function softly(chunk:string){
   float wide=clamp((at.z-near_/hits)*lamp,1.4/size.x,lamp*.034),lit=0.;
   for(int i=0;i<${looks.blur};i++){
    float r=sqrt((float(i)+.5)/${looks.blur}.)*wide,a=float(i)*2.39996+turn;
-   lit+=step(at.z-r*.45,unpackRGBAToDepth(texture2D(map,at.xy+r*vec2(cos(a),sin(a)))));
+   lit+=step(at.z-r*.45,unpackRGBAToDepth(textureLod(map,at.xy+r*vec2(cos(a),sin(a)),0.)));
   }
   return lit/${looks.blur}.;
  }
@@ -241,14 +247,14 @@ export function windowShade(low:boolean,half:readonly [number,number]=[2.3,2.4])
    for(int i=0;i<${search};i++){
     // Closest together in the middle, where a peak shades the eyes below it.
     float t=(float(i)+.5)/${search}.,r=t*t*lamp*.055,a=float(i)*2.39996+turn;
-    float z=unpackRGBAToDepth(texture2D(map,at.xy+r*vec2(cos(a),sin(a))));
+    float z=unpackRGBAToDepth(textureLod(map,at.xy+r*vec2(cos(a),sin(a)),0.));
     if(z<at.z-r*.22){near_+=z;hits+=1.;}
    }
    if(hits<.5)return 1.;
    float wide=clamp((at.z-near_/hits)*lamp,1.3/size.x,lamp*.07),lit=0.;
    for(int i=0;i<${taps};i++){
     float r=sqrt((float(i)+.5)/${taps}.)*wide,a=float(i)*2.39996+turn;
-    lit+=step(at.z-r*.22,unpackRGBAToDepth(texture2D(map,at.xy+r*vec2(cos(a),sin(a)))));
+    lit+=step(at.z-r*.22,unpackRGBAToDepth(textureLod(map,at.xy+r*vec2(cos(a),sin(a)),0.)));
    }
    return lit/${taps}.;
   }

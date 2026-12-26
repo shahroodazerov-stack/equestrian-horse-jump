@@ -12,6 +12,7 @@ import {places,showOf} from '../../../content/season-plan'
 import type {Career} from '../../career'
 import {wardrobe} from '../../wardrobe'
 import {moment,seasonOf,type Life,type Moment} from '../life'
+import {seedOf} from '../habits-kept'
 import {noteOn} from '../../../content/yard/box'
 import {mannerOf} from '../manner'
 import type {Manner} from '../hands'
@@ -53,7 +54,7 @@ export const bornWith=(h:Kept|undefined,at:Moment):Born|undefined=>{const l=h?.r
 export const home:{horse?:Kept,line:string,warm:number,since:number}={line:'',warm:0,since:0}
 export const warmOf=(h:Kept)=>home.horse===h?home.warm*Math.exp((home.since-Date.now())/4e5):0
 export type Mood={manner:Manner,seed:number,lively:number}
-export function moodOf(l:Life,at:Moment):Mood{const manner=mannerOf(l,at);return {manner,seed:Math.abs(l.seed)%997,lively:manner.lively}}
+export function moodOf(l:Life,at:Moment):Mood{const manner=mannerOf(l,at);return {manner,seed:seedOf(l),lively:manner.lively}}
 // What stands under the name: the note of the groom, if there is one.
 export const firstLine=(all:Stalls,i:number,_worked=false):string=>all.list[i].away?'':noteOn(lifeIn(all.list[i],all.at),all.at)
 // Whoever else stands in the yard: your own horses first, the next boxes before

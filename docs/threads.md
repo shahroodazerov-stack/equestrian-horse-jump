@@ -110,7 +110,7 @@ A new test goes to `tests/<department>/<name>.test.ts`. It is found by itself.
 | --- | --- |
 | `npm test` | Types and all tests, several at a time |
 | `PASSED=/tmp/passed npm test` | The same, and from the second time on only the tests for which a file they read has changed |
-| `node tools/tests.mjs yard` | Only tests with that word in the name |
+| `node tools/tests.mjs yard` | Only tests with that word in the name. What has passed and reads nothing that has changed since is left out, `ALL=1` runs it again |
 | `CHROME=… node tools/pages.mjs` | Every page by keyboard, controller and touch, on a still picture |
 | `npm run build`, then `CHROME=… node tests/start.mjs /tmp/pictures` | The packed game opens and a round begins, without a graphics card |
 | `npm run build`, then `node tools/speed/pack.mjs speed-test.zip` | The speed test for a computer with a graphics card: one click, about ten minutes, and a report as a text file. In a browser it is the page `?speed` |

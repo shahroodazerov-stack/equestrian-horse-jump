@@ -6,4 +6,4 @@ import {loadGreens} from './planters-leaves'
 import {loadSurfaces} from './surfaces'
 import './ring-join'
 import './palais-prize'
-forRing(loadSurfaces);forRing(loadCraft);forRing(loadGreens)
+forRing(loadSurfaces);forRing(loadCraft,true);forRing(loadGreens)
