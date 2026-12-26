@@ -35,7 +35,7 @@ export const moods={
  land:[-.6,2.2,4.5,9.5],   // to the canter within a stride and a half
  // He goes up through a fifth of the picture in a third of a second, and a lens that tilted after him would throw the horizon about.
  // So it looks up before he is there, as slowly as it comes down, and lowers its look only when he is down.
- look:[-14,-2.8,1.2,13],
+ look:[-13,-2.8,1.2,10],
  near:[-14,-10,0,2],      // where he stands before a fence, and the lens stays as it is in a canter also when he walks
  tall:[.55,1.4],          // the height of the rail between which it holds its breath, from not at all to altogether
  rise:[.3,1.25],          // and between which it looks up
