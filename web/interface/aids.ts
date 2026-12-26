@@ -71,6 +71,9 @@ export function steer(run:Run,cfg:Held){
  run.follow=mine.line&&!line
  // With the help for the turn a quiet hand takes half of his weaving away (web/ride/steady.ts).
  run.steadies=!!mine.turn&&!mine.line&&!line
+ // Not finished, so it is off: at a gallop the horse goes where he was steered (web/ride/straight.ts).
+ // Meant is run.straight=mine.turn?1:.7
+ run.straight=0
  run.starts=mine.line&&!mine.takeOff&&!skillOf(run.course)
  run.gives=!!mine.takeOff&&!skillOf(run.course)
  if(run.follow||!run.s[0])run.rec.follow=run.follow
