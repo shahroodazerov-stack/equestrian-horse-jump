@@ -33,7 +33,7 @@ import {wildFacts,wildRule} from './wild-page'
 import {dayRidden} from './today-page'
 import {chooses} from './tack'
 import {task} from './ladder-page'
-import {isFirstNight,neverAtShow} from './first-class'
+import {neverAtShow} from './first-class'
 import {gateOf,seenAt,takeSoon} from './taken'
 import {ask,walksOut} from '../show/entrance'
 import {approach} from '../show/arrival/approach'
@@ -63,20 +63,23 @@ function goal(c:Course,f:Field):[string,string]|undefined{
  const own=mine(c);if(own)return [tr`Your best`,own]
  if(c.circuit&&!twoRounds(c)&&!app.grandPrix&&!everWet(conditionsOf(c))){const r=recordOf(c);if(r)return [tr`Record, ${rider(r.name)}`,line(0,r.time,false)]}
 }
+// Somebody who has never ridden at a show reads who, where and how high, and then he rides. All the rest is
+// one press further, under More, but for the assists: they are his first question.
+const newcomer=()=>neverAtShow(app.disk)
 // The course in figures, each with what it is counted in.
 function facts(c:Course):[string,string][]{
  if(c.mode===1)return [[String(test(c.id).length),tr`movements`]]
  const n=c.g.filter(g=>g.k&&!g.alt).length,out:[string,string][]=[[tall(c),tr`metres`],[String(n),n===1?tr`fence`:tr`fences`]]
- out.push(c.len>=1500?[(c.len/1000).toFixed(1),tr`kilometres`]:[String(Math.round(c.len)),tr`metres long`])
+ if(!newcomer())out.push(c.len>=1500?[(c.len/1000).toFixed(1),tr`kilometres`]:[String(Math.round(c.len)),tr`metres long`])
  if(c.limit)out.push([allowed(c).replace(/ s$/,''),c.mode===2?tr`minutes`:tr`seconds`])
  return out
 }
 function under(f:Field){
  const c=app.course,name=titleOf(c).replace(/,? \d\.\d\d m$/,''),round=app.round?tr`${say(programs.find(a=>a.id===app.round!.id)!.name)}, round ${app.round.stage+1}`:name===townOf(c)?tr`Cross-country`:name
- return round+(f.ridden&&f.ridden[1]>1?'. '+(f.ridden[0]?tr`${f.ridden[0]} of ${f.ridden[1]} have ridden`:tr`First of ${f.ridden[1]} to go`):'')
+ return round+(!newcomer()&&f.ridden&&f.ridden[1]>1?'. '+(f.ridden[0]?tr`${f.ridden[0]} of ${f.ridden[1]} have ridden`:tr`First of ${f.ridden[1]} to go`):'')
 }
 // Flag, horse and the place in the world stand under the name, on the side where it stands.
-const world=(n?:number)=>n?`<span>${tr`World`} ${n}</span>`:''
+const world=(n?:number)=>n&&!newcomer()?`<span>${tr`World`} ${n}</span>`:''
 function pairHtml(kind:'me'|'him',tag:string,name:string,team:string,horse:string,rank?:number,colour?:string,clear=false){
  const {first,family}=parts(name)
  return `<div class="${kind}"${colour?` style="${teamStyle(colour)}"`:''}>${tag?`<i class="team${clear?' clear':''}">${tag}</i>`:''}<h2>${first?`<small>${first}</small>`:''}<b style="--len:${Math.max(7,family.length)}">${surname(name)}</b></h2><p>${teamFlag(team)}<b>${horse}</b>${world(rank)}</p></div>`
@@ -90,11 +93,11 @@ function choices():[Choice[],Choice[]]{
  const c=app.course,d=c.mode===1,xc=c.mode===2,list=!!(c.entry||app.round),sheet=c.entry?'before-list':'draw'
  const horse:Choice[]=c.entry||app.round&&app.round.stage||dayRidden(c)?[]:[[c.circuit&&!app.round?'circuit':'pair',tr`Horse`]]
  const life=c.entry?app.disk.career:undefined,y=life?.state,seen=life&&(y!.log.length||y!.visit?.live?.me.length)?ready(life):undefined,aids:Choice=['aids',tr`Assists`]
- // On the first evening the horse and the tack are given, and both can be changed on the second page.
- const plain=isFirstNight(c)&&neverAtShow(app.disk),tack:Choice[]=chooses(c)?[['tack',tr`Equipment`]]:[]
+ // At the first show the horse and the tack are given, and all of it can be changed on the second page.
+ const plain=newcomer(),tack:Choice[]=chooses(c)?[['tack',tr`Equipment`]]:[]
  // Whoever has to be beaten can be watched, and that stands beside the ride.
- const first:Choice[]=[...(seen?[['watch-lead',seen.text] as Choice]:[]),d?['guide',tr`The test`]:['walk',tr`Walk the course`],...(plain?[]:horse),...(list&&!horse.length?[[sheet,tr`Start list`] as Choice]:[]),...(plain?[]:tack),...(seen?[]:[aids])]
- const rest:Choice[]=[...(plain?[...horse,...tack]:[]),...(seen?[aids]:[]),...(list&&horse.length?[[sheet,tr`Start list`] as Choice]:[]),...(d?[]:[['guide',tr`Course guide`] as Choice]),
+ const first:Choice[]=[...(seen?[['watch-lead',seen.text] as Choice]:[]),d?['guide',tr`The test`]:['walk',tr`Walk the course`],...(plain?[]:horse),...(list&&!horse.length&&!plain?[[sheet,tr`Start list`] as Choice]:[]),...(plain?[]:tack),...(seen?[]:[aids])]
+ const rest:Choice[]=[...(plain?[...horse,...tack]:[]),...(seen?[aids]:[]),...(list&&(horse.length||plain)?[[sheet,tr`Start list`] as Choice]:[]),...(d?[]:[['guide',tr`Course guide`] as Choice]),
   ...(xc&&c.g.some(g=>g.alt)?[['before-way',tr`Route`,app.wide?longer(c)>1?tr`Wide, ${longer(c)} s longer`:tr`Wide`:tr`Direct`] as Choice]:[]),...(d||xc?[]:[['design',tr`Plan the turns`] as Choice]),
   ...(app.rehearsal&&xc&&personal(app.disk,c)?[['before-ghost',tr`Best ride`,app.withGhost?tr`On`:tr`Off`] as Choice]:[]),...(d||xc?[]:[['before-walkin',tr`Walk in`] as Choice]),['controls',tr`Controls`]]
  return [first,rest]
@@ -102,7 +105,7 @@ function choices():[Choice[],Choice[]]{
 const one=([act,name,state]:Choice)=>btn(act,`${name}${state?`<small>${state}</small>`:''}`,'secondary')
 const keys=(k:string,pad:number)=>`<i class="k">${k?`<kbd>${k}</kbd>`:''}</i><i class="p">${button(input.pad,pad)}</i>`
 const rows=()=>{const [first,rest]=choices();return more?rest.map(one).join(''):btn('before-ride',tr`Ride`,'primary')+first.map(one).join('')}
-const foot=()=>`<div class="actions">${rows()}</div><div class="legend prompts tabs" data-main><button data-act="enter" tabindex="-1">${keys(tr`Enter|key`,0)}${tr`Select`}</button><button data-act="before-less" class="${more?'':'active'}" aria-pressed="${!more}" tabindex="-1" ${more?'':'hidden'}>${keys('E',5)}${tr`Less`}</button><button data-act="before-more" class="${more?'active':''}" aria-pressed="${more}" tabindex="-1" ${more?'hidden':''}>${keys('E',5)}${tr`More`}</button><button class="crumb" data-act="back" tabindex="-1"><i>${legend.back}</i>${tr`Back`}</button></div>`
+const foot=()=>`<div class="actions">${rows()}</div><div class="legend prompts tabs" data-main>${newcomer()?'':`<button data-act="enter" tabindex="-1">${keys(tr`Enter|key`,0)}${tr`Select`}</button>`}<button data-act="before-less" class="${more?'':'active'}" aria-pressed="${!more}" tabindex="-1" ${more?'':'hidden'}>${keys('E',5)}${tr`Less`}</button><button data-act="before-more" class="${more?'active':''}" aria-pressed="${more}" tabindex="-1" ${more?'hidden':''}>${keys('E',5)}${tr`More`}</button><button class="crumb" data-act="back" tabindex="-1"><i>${legend.back}</i>${tr`Back`}</button></div>`
 // The last show of a horse is said before the ride in one line, web/career/last.
 const lastOne=()=>{const c=app.disk.career,t=app.course.entry&&c?.state?.visit?.live?beforeLine(c):'';return t?`<p>${t.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</p>`:''}
 export function before(){
@@ -111,7 +114,7 @@ export function before(){
  const there=standsBuilt()&&!low(),horse=entryName(c,app.horse)+(faced&&him?'/'+him.name:''),own=seenAt('before',pic,horse),gate=own??gateOf(pic)
  ui.innerHTML=`<div class="cover stage before${faced?' faced':''}${there?' alive':''}" style="${teamStyle(colourOf(mountOf(c,app.horse)))}"><img class="ground${own?' own':''}" alt="" style="--hx:${gate?.5:horseAt(pic)}" src="${gate??`./venues/${pic}.webp`}"><div id="boards" aria-hidden="true"></div>
  <header><div><h1${town.length>11?' class="long"':''}>${town}</h1><p>${under(f)}</p>${lastOne()}${roaming(c)?`<p class="rule">${wildRule(c)}</p>`:''}</div><dl>${facts(c).map(([n,unit])=>`<div><dd>${n}</dd><dt>${unit}</dt></div>`).join('')}</dl></header>
- <div class="mid">${faced?planHtml(c,app.planned||suggested(c,app.wide),app.wide):''}<div class="word">${c.entry&&app.disk.career?.state?.visit?.live?career.word():task()}</div></div>${pairs(c,f)}<footer class="bar">${foot()}</footer></div>`
+ <div class="mid">${faced?planHtml(c,app.planned||suggested(c,app.wide),app.wide):''}<div class="word">${newcomer()?'':c.entry&&app.disk.career?.state?.visit?.live?career.word():task()}</div></div>${pairs(c,f)}<footer class="bar">${foot()}</footer></div>`
  announce(town+'. '+under(f))
  // The first time here the place has the picture to itself for some seconds.
  if(!low()){expect(c);ask();if(!there)approach(c,ui.querySelector<HTMLElement>('.before'))}

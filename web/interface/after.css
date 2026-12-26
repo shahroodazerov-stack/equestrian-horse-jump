@@ -14,7 +14,7 @@
 .after.time .large{font-size:7.6rem}
 .after .large sup{display:inline-block;vertical-align:top;font-size:.36em;line-height:.8;margin-left:.12em}
 /* The place stands behind the rider. Where the ring is not alive it stands above his name. */
-.after .top.me{position:absolute;right:var(--edge);bottom:calc(3.4vh + 5.4rem);margin:0;text-align:right;display:grid;justify-items:end;line-height:1}
+.after .top.me{position:absolute;right:var(--edge);bottom:max(3.4vh + 5.4rem,var(--low,0px) + 1rem);margin:0;text-align:right;display:grid;justify-items:end;line-height:1}
 .after .me .large{font-size:13rem;line-height:.76;margin-bottom:1.5rem}
 .after.towers .me .large{visibility:hidden;height:0;margin:0}
 .after .me .who{padding:.95rem 1.3rem 1.05rem}
@@ -139,7 +139,7 @@
  .after .where span{font-size:1.02rem;margin-top:.3rem}
  .after .top{margin-top:.8rem}
  .after .large,.after.time .large{font-size:3.6rem}
- .after .top.me{bottom:calc(2.4vh + 3.6rem)}
+ .after .top.me{bottom:max(2.4vh + 3.6rem,var(--low,0px) + .8rem)}
  .after .me .large{font-size:5.6rem;margin-bottom:.8rem}
  .after .me h2{font-size:1.15rem}
  .after .me .who{padding:.6rem .9rem .7rem}

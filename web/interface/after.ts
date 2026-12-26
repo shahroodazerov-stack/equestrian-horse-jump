@@ -52,7 +52,7 @@ import {clockWords} from './clock-page'
 import {twoWords} from './duel-page'
 import {betterOver} from '../ride/better'
 import './stage.css'
-import {fitNames} from './fit'
+import {fitNames,overLines} from './fit'
 import './after.css'
 export const wrong=(j:Jump)=>j.faults>0||['stop','out','hit'].includes(j.word)
 // Where it was ridden and what: the first line of the page and of the report.
@@ -185,6 +185,7 @@ export function after(){
  // what comes next.
  if(fresh&&!q.filed&&!atHome&&!first?.said)rail.after(app.lessonAt>=0&&a.done?a.clear?'lesson'+app.lessonAt:'fallen':q.said?.id??'')
  // The place is taken in one move, as soon as the page has been seen.
+ overLines(ui.querySelector<HTMLElement>('.after')!,ui.querySelector<HTMLElement>('.after>.bar')!)
  const box=ui.querySelector<HTMLElement>('.five');if(box)fitNames(box,'.name,.rode');if(box)if(fresh&&!app.cfg.reduced)setTimeout(()=>box.classList.add('placed'),260);else box.classList.add('placed')
  behind(q)
 }
