@@ -3,6 +3,7 @@ import {schooling} from '../../content/courses'
 import {recall,rides} from '../disk'
 import {liveCore,openCores} from '../riding-core'
 import {Run} from '../run'
+import {aloneWhile} from '../home/at-work'
 import {first} from '../interface/first'
 import {readSettings} from '../interface/kept-settings'
 import {gameView} from '../scene'
@@ -20,7 +21,7 @@ async function init(){
   try{
    await recall()
    app.cfg=readSettings(localStorage.getItem('athens-04'))
-   app.disk=await openVault();app.disk=await rides(app.disk)
+   app.disk=await openVault();app.disk=await rides(app.disk);aloneWhile(()=>!app.disk.rides.length)
   }catch{app.storeOK=false}
   hang(app.disk.yard)
   settings()

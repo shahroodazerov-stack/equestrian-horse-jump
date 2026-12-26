@@ -32,7 +32,7 @@ import {standsAt} from './people'
 // --- what has to be loaded first --------------------------------------------------------
 let going:Promise<void>|undefined,there=false
 export const homeReady=(c:Course)=>!!lookOut()&&there&&plateReady(plateFor(asHome(c)))
-export const loadHome=(c:Course)=>lookOut()&&Promise.all([going??=Promise.all([loadLand(),loadCountry(),loadCraft(),loadDoorHorses(),loadHomeCat(),loadAtWork()]).then(()=>{there=true}).catch(e=>{going=undefined;throw e}),loadPlate(plateFor(asHome(c)))]).then(()=>{})
+export const loadHome=(c:Course)=>lookOut()&&Promise.all([going??=Promise.all([loadLand(),loadCountry(),loadCraft(),loadDoorHorses(),loadHomeCat()]).then(()=>{there=true}).catch(e=>{going=undefined;throw e}),loadAtWork(),loadPlate(plateFor(asHome(c)))]).then(()=>{})
 
 // Another yard has other names on its slates, so it gets a sheet of its own.
 let edition=900,written=''

@@ -58,11 +58,18 @@ export function circleIn(c:Course,radius:number):{x:number,z:number,r:number}|un
 // --- and who it is --------------------------------------------------------------------------
 const who:Placed={place:0,name:'Femke Bosman',team:'NED',horse:'Juniper'}
 let beat:Beat|undefined,going_:Promise<void>|undefined
-export const loadAtWork=()=>going_??=(typeof document==='undefined'?Promise.resolve():Promise.all([loadCore(newest(0)),ready()]).then(()=>{beat=beatOf(coreOf(newest(0)),newest(0));fetching(who)})).catch(e=>{going_=undefined;console.warn('Nobody else rides today: '+e)})
+// He takes forty more shaders, and on Windows that is half as long again before the first ride of all begins. So nobody is there
+// until one ride has been ridden. The game tells whether that is so (app/boot.ts).
+let first=()=>false
+export const aloneWhile=(asks:()=>boolean)=>{first=asks}
+export const loadAtWork=()=>first()?Promise.resolve():going_??=(typeof document==='undefined'?Promise.resolve():Promise.all([loadCore(newest(0)),ready()]).then(()=>{beat=beatOf(coreOf(newest(0)),newest(0));fetching(who)})).catch(e=>{going_=undefined;console.warn('Nobody else rides today: '+e)})
 export const circleAt=(c:Course)=>beat&&circleIn(c,beat.radius)
 export function atWork(sc:T.Scene,c:Course,low:boolean){
- const model=lightHorse();if(low||!beat||!model)return {step(_:Float32Array){},change(_:Course){},dispose(){}}
- const pair=friend(sc,model,c,who,[],undefined),{root}=pair.actor,state=new Float32Array(beat.frames[0].length);root.name='Somebody at work'
+ const model=lightHorse();if(!low&&!beat)void loadAtWork()
+ if(low||!beat||!model||first())return {step(_:Float32Array){},change(_:Course){},dispose(){}}
+ const pair=friend(sc,model,c,who,[],undefined),{root}=pair.actor,state=new Float32Array(beat.frames[0].length)
+ // Under this name nobody takes him for the pair of the player (light/contact.ts), and the light of the place reaches him.
+ root.name='Placed at work'
  let at=circleIn(c,beat.radius),idle=0,then=0
  const step=(s:Float32Array)=>{
   root.visible=!!at;if(!at)return
