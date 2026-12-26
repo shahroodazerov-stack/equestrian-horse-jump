@@ -9,6 +9,12 @@ function fit(e:HTMLElement){
  if(first?.nodeType===Node.TEXT_NODE&&first.nextSibling&&first.textContent!.trim().length>1){box.first??=first.textContent!;first.textContent=box.first.trim()[0]+'. ';if(!over())return}
  e.style.fontSize=Math.max(least,e.clientWidth/e.scrollWidth-.01).toFixed(3)+'em'
 }
+// The lines along the lower edge need a second row in a small window. What stands over them at the right
+// is told how high they reach.
+export function overLines(page:HTMLElement,lines:HTMLElement){
+ const set=()=>page.style.setProperty('--low',(page.getBoundingClientRect().bottom-lines.getBoundingClientRect().top).toFixed(1)+'px')
+ set();const watch=new ResizeObserver(()=>page.isConnected?set():watch.disconnect());watch.observe(page);watch.observe(lines)
+}
 export function fitNames(list:HTMLElement,which:string){
  const all=()=>list.querySelectorAll<HTMLElement>(which).forEach(fit)
  all();void document.fonts?.ready.then(all)
