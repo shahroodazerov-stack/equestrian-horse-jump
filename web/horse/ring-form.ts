@@ -15,7 +15,7 @@
 // By eye, from photographs of show jumpers. Pure functions of the state. Bend and face are above nought to the left.
 import {St} from '../../content/ride-events'
 import {clip} from '../mesh'
-import {AWAY,LONG,SHORT,changeOf,steady} from './gait-change'
+import {AWAY,LONG,SHORT,changeOf,readiness,steady} from './gait-change'
 import {study} from './pace-change'
 import {taught} from './schooled'
 import {bell,type Mood} from './reactions'
@@ -51,13 +51,15 @@ export function ringForm(m:Mood,s:Float32Array,free:number,version:number,field=
 export const worn=(s:Float32Array)=>smooth((.96-s[St.Tank])/.44)
 export function wears(m:Mood,s:Float32Array,free:number,version:number){
  if(study.off||version<since||taught(s,version))return
- const {share,led}=changeOf(s,version),w=free*share[3]*worn(s),p=s[7];if(!w)return
- m.neck-=.150*w;m.head+=.058*w;m.chest-=.016*w;m.tuck-=.016*w;m.step-=.15*w;m.jaw+=.08*w
+ const {share,led}=changeOf(s,version),w=free*share[3]*worn(s)*(1-.45*smooth(readiness(s,version)/.4)),p=s[7];if(!w)return
+ // For a fence he pulls himself together. And who has nothing left hangs his head by himself (state in reactions.ts): that takes over from here.
+ const own=w*(1-clip((.46-s[St.Tank])/.34))
+ m.neck-=.150*own;m.head+=.058*own;m.chest-=.016*w;m.tuck-=.016*w;m.step-=.15*w;m.jaw+=.08*own
  // From behind the rider is in front of all of that. There it is the croup: it goes from one side to the other over legs that no longer hold it,
  // lowest on the side and in the moment of the stride in which it is lowest in a fresh horse too. The lead
  // changes where the phase wraps, and there it is nought.
  m.lilt+=.15*w;m.roll+=.029*w*(led??s[8])*smooth(Math.min(p,1-p)/.10)*Math.cos(2*Math.PI*(p+.35))
- m.flag-=.60*w;m.ears[0]-=.26*w;m.ears[1]-=.26*w;m.nostril+=.25*w
+ m.flag-=.60*w;m.ears[0]-=.26*own;m.ears[1]-=.26*own;m.nostril+=.25*own
 }
 // How far the croup goes up and down. A real horse bounces on a short stride and stays flat on a long one. Here every stride between 5
 // and 7 metres a second had the same 19 to 20 cm, and seen from behind, where the croup is most of the horse, one pace looked like the other.

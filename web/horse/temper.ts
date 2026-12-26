@@ -12,7 +12,7 @@
 // What counts as a mistake is what the riding core or the controls call one: a leg off the beat, a
 // jump with the rider left behind, thrown forward or hanging in the mouth, a take-off from the wrong
 // place, and a hand that he has to fight. Pure functions of the seconds since then, as in reactions.ts.
-import {steady} from './gait-change'
+import {readiness,steady} from './gait-change'
 import {clip} from '../mesh'
 import {Happens as H} from '../../content/ride-events'
 import {Aid,heard,since} from './aids'
@@ -27,14 +27,17 @@ export type Wrong={t:number,a:number,side:number,leg?:boolean}
 // How bad the rider was over that fence, for the one who carried him: 0 to 1.
 export const blunder=({off=0,fold=0,mouth=0}:{off?:number,fold?:number,mouth?:number})=>
  Math.max(smooth((mouth-.15)/.45),.9*smooth((Math.abs(fold)-.25)/.50),.75*smooth((Math.abs(off)-.50)/.45))
-export function wrongs(s:Float32Array,events:readonly Told[],steps:Parameters<typeof heard>[0],version:number,seed:number):Wrong[]{
+export function wrongs(s:Float32Array,events:readonly Told[],steps:Parameters<typeof heard>[0],version:number,seed:number,legs=true):Wrong[]{
  const list:Wrong[]=[]
  if(version<since)return list
  for(let i=events.length-1;i>=0;i--){
   const e=events[i],t=(s[0]-e.tick)/120;if(t<0)continue;if(t>2.8)break
   if(e.type===H.Jumped&&e.jump){const a=blunder(e.jump);if(a>.05)list.push({t,a,side:die(seed,e.tick)<.5?-1:1})}
  }
- for(const {t,beat} of heard(steps,s,version).leg)if(beat!==undefined){const a=.8*smooth((.42-beat)/.34);if(a>.05)list.push({t,a,side:seed%2?1:-1,leg:true})}
+ // In front of a fence he has no time for a leg: he looks at what he has to jump, and only a little of it is left as he goes off.
+ // And heard() forgets a leg after 1.4 seconds: up to then he has got over it, or his neck comes up by 3 cm in that tick.
+ const minds=version<26?1:1-.85*smooth(readiness(s,version)/.6)
+ for(const {t,beat} of heard(steps,s,version,legs).leg)if(beat!==undefined){const a=.8*minds*smooth((.42-beat)/.34)*(version<26?1:1-smooth((t-1.05)/.35));if(a>.05)list.push({t,a,side:seed%2?1:-1,leg:true})}
  return list
 }
 export function takes(m:Mood,{t,a,side,leg}:Wrong,of:Taken,free:number){
@@ -57,8 +60,8 @@ export function takes(m:Mood,{t,a,side,leg}:Wrong,of:Taken,free:number){
   const over=q*at(.55,.22,.35,.50);m.ears[0]+=.7*over;m.ears[1]+=.7*over;m.puff+=.45*q*at(.42,.08,.14,.34);m.neck-=.035*q*at(.42,.20,.20,.60)
  }
 }
-export function offended(m:Mood,s:Float32Array,free:number,events:readonly Told[],steps:Parameters<typeof heard>[0],version:number,seed:number,of:Taken){
- const list=wrongs(s,events,steps,version,seed);if(!list.length)return
+export function offended(m:Mood,s:Float32Array,free:number,events:readonly Told[],steps:Parameters<typeof heard>[0],version:number,seed:number,of:Taken,legs=true){
+ const list=wrongs(s,events,steps,version,seed,legs);if(!list.length)return
  // Two at once are not twice as bad: each counts for what the others have left over, and a new one
  // pushes the old one aside as fast as it comes itself.
  let rest=1;for(const q of list.sort((x,y)=>y.a-x.a)){takes(m,q,of,free*rest);rest*=1-.75*q.a*smooth(q.t/.3)*(1-smooth((q.t-1.8)/1))}
