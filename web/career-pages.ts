@@ -73,7 +73,7 @@ import {between} from './career/between'
 import {book,horseKeys,riderKeys} from './career/pages/horse'
 import {handPart,handTab} from './career/hand/page'
 import {trace} from './interface/trace'
-import {horseOf,rider as riderRated} from './career/ratings'
+import {horseOf,plainly,rider as riderRated} from './career/ratings'
 import * as W from './career/showday'
 import {type Much} from '../content/season-weekend'
 import {onRide} from './app/ride/listen'
@@ -97,7 +97,7 @@ import {stop as noBarn} from './career/grown/develop'
 import {growth} from './career/grown/page'
 import * as D from './career/photos/desk'
 import {faceOf,forget} from './career/photos/store'
-import {ratingName} from '../content/season-ratings'
+import {ratingName,ratingPlain} from '../content/season-ratings'
 import {againText} from '../content/season-market'
 import {tongue} from '../content/season-weekend'
 import {atHome} from './career/home/home'
@@ -110,7 +110,7 @@ import type {Disk,Ride} from './vault'
 
 export type Host={
  disk():Disk,store():void,page(name:string,back?:string):void,home():void,toast(text:string):void
- time(t:number):string,colours(team:string):string,head(mount:number):string,coat(mount:number):string,help():number,setHelp(n:number):void,aids:string[]
+ time(t:number):string,colours(team:string):string,head(mount:number):string,coat(mount:number):string,shade(mount:number):string,help():number,setHelp(n:number):void,aids:string[]
  ride(c:Course,fatigue:number,from:number):void,tell(text:string,seconds:number):void,prime(c:Course,horse:number):void,preview(list:boolean):void
  // The first look at a show. False where there is none, otherwise `then` comes after it.
  arrive?(m:ReturnType<typeof blank>,then:()=>void):boolean
@@ -201,21 +201,18 @@ export function careerPages(h:Host){
  // --- Founding -------------------------------------------------------------
  // One line with a few things to choose from: left and right go through them, a press takes
  // the next one, and the mouse the one it is on.
- const pick=(key:string,name:string,list:[act:string,text:string][],at:number)=>`<button class="pickrow" data-step="pick" data-row="${key}" aria-label="${name}: ${(list[at]?.[1]??'').replace(/<[^>]*>/g,' ')}">${list.map(([a,t],i)=>`<i data-act="${a}"${i===at?' class="now"':''}>${t}</i>`).join('')}</button>`
+ const pick=(key:string,name:string,list:[act:string,text:string,name?:string][],at:number)=>`<button class="pickrow" data-step="pick" data-row="${key}" aria-label="${name}: ${(list[at]?.[2]??list[at]?.[1]??'').replace(/<[^>]*>/g,' ')}">${list.map(([a,t],i)=>`<i data-act="${a}"${i===at?' class="now"':''}>${t}</i>`).join('')}</button>`
  // The name of a horse, as large as its longest word allows. It breaks at a word.
  const large=(name:string)=>{const words=name.split(' '),rows=words.reduce<string[]>((all,w)=>{const last=all.at(-1);if(last!==undefined&&(last+' '+w).length<=Math.max(7,...words.map(q=>q.length)))all[all.length-1]=last+' '+w;else all.push(w);return all},[]);return `<h2 class="big" style="--len:${Math.max(6,...rows.map(q=>q.length))};--rows:${rows.length}">${rows.join('<br>')}</h2>`}
  const builds=[tr`even stride`,tr`long stride`,tr`short stride`]
- // A stride like any other is nothing that somebody has to read on the first page of all.
- const strideWord=(look:number)=>look%3?', '+builds[look%3]:''
- // What it does best, and what it does worst.
- function nature(r:ReturnType<typeof horseOf>):Num[]{
-  const by=[...horseKeys].sort((a,b)=>r[b]-r[a]),one=(k:typeof by[number]):Num=>[ratingName[k][tongue()],String(r[k])];return [one(by[0]),one(by.at(-1)!)]
- }
+ // What it has more of than the other five in the row, and what less, in words: whoever has never sat on
+ // a horse chooses one here. Beside its own numbers alone all six would be the same horse.
+ const nature=(look:number)=>{const q=plainly(mounts.map((_,i)=>horseOf(K.recordFor({seed:draft.seed,week:opening,books:[]} as unknown as K.State,newcomer(i)))),look),l=tongue();return `<p class="nature">${ratingPlain[q.most].most[l]}<br>${ratingPlain[q.least].least[l]}</p>`}
  // The evening in Paris before there was a career. It belongs to the first one after it, which
  // is offered the horse of that evening before any other.
  const last_=()=>{const d=h.disk(),e=d.night;return e&&![d.career,...d.parked??[]].some(c=>c?.state?.paris?.at===e.at)?e:undefined}
  // The horse of a new career as it will be, before there is a career.
- const newcomer=()=>K.newHorse(1,draft.look,1,{name:draft.horse,sex:Math.floor(dice(draft.seed,'sex')()*2),age:8,grade:120,scope:150})
+ const newcomer=(look=draft.look)=>K.newHorse(1,look,1,{name:draft.horse,sex:Math.floor(dice(draft.seed,'sex')()*2),age:8,grade:120,scope:150})
  function founding(from='home'){
   back=from;h.page('found',more?'c-less':from);redraw=()=>founding(from)
   layAhead(()=>!!document.querySelector('[data-act=c-found]'))
@@ -226,8 +223,8 @@ export function careerPages(h:Host){
     body:`<div class="naming"><label><span>${tr`Horse`}</span><input id="horsename" maxlength="26" autocomplete="off" spellcheck="false" value="${draft.horse}"></label><label><span>${tr`Rider`}</span><input id="ridername" maxlength="26" autocomplete="off" spellcheck="false" value="${draft.name}"></label></div>
     <div class="lands" role="group" aria-label="${tr`Nation`}">${Object.keys(nations).map(t=>`<button data-act="c-nation${t}" aria-pressed="${t===draft.team}" aria-label="${say(nations[t].country)}">${fl(t)}<small>${t}</small></button>`).join('')}</div>${dial(draft.level??50)}`,actions:go_})
   }else sheet({kind:'atdoor founding',picture:'',door:doorOf(q),title:tr`Career`,purse:[],back:wayBack(),hint:tr`Choose`,
-   body:`<div>${large(q.name)}<p class="at">${tr`${q.age} years, ${say(K.sexes[q.sex])}`+strideWord(draft.look)}</p>${numbers([[tr`Jumps`,m(q.grade)],...nature(horseOf(K.recordFor({seed:draft.seed,week:opening,books:[]} as unknown as K.State,q)))])}
-   <div class="picks">${pick('look',tr`Horse`,mounts.map((_,i)=>['c-look'+i,h.coat(i)]),draft.look)}${pick('rider',tr`Rider`,pairs.map((p,i)=>['c-rider'+i,i===draft.rider?person(draft.team,draft.name):person(p.team,p.name)]),draft.rider)}</div></div>`,
+   body:`<div>${large(q.name)}<p class="at">${tr`${q.age} years, ${say(K.sexes[q.sex])}`}</p>${nature(draft.look)}
+   <div class="picks">${pick('look',tr`Horse`,mounts.map((_,i)=>['c-look'+i,`<span class="shade" style="background:${h.shade(i)}"></span>`,h.coat(i)]),draft.look)}${pick('rider',tr`Rider`,pairs.map((p,i)=>['c-rider'+i,i===draft.rider?person(draft.team,draft.name):person(p.team,p.name)]),draft.rider)}</div></div>`,
    actions:go_+btn('c-more',tr`Name, nation`)})
   knock(q,draft.seed)
  }
