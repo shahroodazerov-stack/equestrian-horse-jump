@@ -47,7 +47,7 @@ export type Reach={at:T.Vector3,up:number,held:number,place:T.Vector3,along:T.Ve
 export type Givers=ReturnType<typeof givers>
 // Everything that happens has its second here, so that whoever films it can ask.
 export function score({you,next}:Times){
- const long=min(5.2,next-you),pin=you+.16*long+.10,free=pin+1.10,hold=max(pin+1.15,you+.47*long),up=hold-.55,down=hold+1.55,back=max(free+.80,next-.65)
+ const long=min(5.2,next-you),pin=you+.16*long+.10,free=pin+1.10,hold=max(pin+1.15,you+.47*long),up=hold-.55,down=hold+1.55,back=free+.90
  return {take:you-1.15,go:you-.87,pin,free,back,step:pin-.55,up,hold,down,away:down+.05,clap:max(back+2.2,down+1.6),word:max(back+3.6,down+3.0)}
 }
 // Where they stand: she and the tray on the far side of the horse, he at the knee of the rider.

@@ -3686,7 +3686,8 @@ export default {
  "Last fence":"Letztes Hindernis",
  "Turned on {0} m. The track gives {1} m.":"Auf {0} m gewendet. Der Weg gibt {1} m.",
  "{0} strides where the course walks {1}.":"{0} Galoppsprünge, wo der Parcours {1} vorsieht.",
- "Long take-off.":"Weit weg abgesprungen.",
+ "Long take-off":"Weit weg abgesprungen",
+ "Takes off {0} m in front of it.":"Springt {0} m davor ab.",
  // web/show/replay/film.ts
  "Decisive fence":"Entscheidendes Hindernis",
  "Slow motion":"Zeitlupe",

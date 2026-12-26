@@ -97,9 +97,11 @@ Dressage, cross-country and little motion keep the simple rule `plain`.
 
 ## Shown again after the finish
 
-At a show the fence that decided the round comes again by itself, about five seconds after the finish and in slow motion, before the page with the result. `web/show/again.ts` decides whether there is one and plays it: the same reason and cameras as on the replay page. The cut to it is a hard one: a plate with the number of the fence fills the picture (`wipe.ts`) and shrinks into the label at the upper left (`label.ts`), which has the number, what went wrong, the sentence and *Replay*. That is all the writing there is. The film is ready because `web/show/replay/live.ts` keeps it while the round is ridden. Enter, Space or a click goes on to the page.
+At a show the fence that decided the round comes again by itself, about five seconds after the finish and in slow motion, before the page with the result. `web/show/again.ts` decides whether there is one and plays it: the same reason and cameras as on the replay page. The cut to it is a hard one: a plate with the number of the fence fills the picture (`wipe.ts`) and shrinks into the label at the lower left (`label.ts`), on the line of the plates before it: at the highest point of a jump the head of the rider is in the upper half of the picture, which has the number, what went wrong, the sentence and *Replay*. That is all the writing there is. The film is ready because `web/show/replay/live.ts` keeps it while the round is ridden. Enter, Space or a click goes on to the page.
 
 A bold take-off (`bold`) has a lens of its own there: `spring` in `shots.ts`, 75 cm above the ground beside the place where he leaves it, from the last stride to the landing. It is slowed down once, at the take-off, and the metres from there to the fence lie on the ground with the number beside them.
+
+Nothing is praised where the horse jumped without the rider. A long take-off, a short turn or the last fence counts only if the two were together over it (`together` in `decisive.ts`, with the limits of `web/interface/verdict.ts`). Otherwise the next best fence comes. If there was none in the whole round, there is no replay.
 
 There is none for a second try, a rehearsal, a lesson, at home, with little motion or on a computer without a graphics card. While it runs, the clock of the commentary goes on (`extra()` in `web/show/away.ts`), so that the two at the microphone can speak over it. Their words for it are in `web/show/lines/en/again.ts`, chosen by the reason that stands in the picture.
 

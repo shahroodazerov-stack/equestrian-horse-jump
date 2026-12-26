@@ -52,7 +52,7 @@ export class Lines{
  draw(eye:PerspectiveCamera,tick:number,shot:string,bar:number){
   const d=this.d;if(!d)return
   const {effort:e,take,apex,hoof}=d.study,g=this.film.course.g[e.gate],film=this.film
-  this.speak(tick);const words=this.label.box.getBoundingClientRect(),high=this.mute,told=high?document.getElementById('spoken')?.getBoundingClientRect():undefined
+  this.speak(tick);const words=this.label.box.getBoundingClientRect(),tv=this.mute,told=tv?document.getElementById('spoken')?.getBoundingClientRect():undefined
   const line=(id:string,cls:string,on:boolean,pts:()=>At[])=>{
    let pair=this.strokes.get(id)
    if(!pair){if(!on)return;pair=['under '+cls.replace(/gold|red|dash/g,''),cls].map(c=>{const p=document.createElementNS(xml,'path');p.setAttribute('class',c);this.svg.append(p);return p}) as [SVGPathElement,SVGPathElement];this.strokes.set(id,pair)}
@@ -65,15 +65,15 @@ export class Lines{
    if(!t){if(!p)return;t=document.createElement('span');this.label.box.before(t);this.tips.set(id,t)}
    t.hidden=!p;if(!p)return
    t.className='tip '+cls;if(t.dataset.html!==html)t.innerHTML=t.dataset.html=html
-   // A plate never leaves the window and never lies under the bar or the words.
-   const w=t.offsetWidth,h=t.offsetHeight,free=cls.includes('size')?26:14,left=Math.max(8,Math.min(innerWidth-w-8,p[0]-w*(1-x)/2+x*free)),beside=left<words.right+6,under=told?.height&&left<told.right+6?told.top:innerHeight-bar,most=beside&&!high?Math.min(words.top,under):under
-   const top=Math.max(beside&&high?words.bottom+6:8,Math.min(most-h-6,p[1]-h*(1-y)/2+y*free))
+   // A plate never leaves the window and never lies under the bar or the words, wherever those stand.
+   const w=t.offsetWidth,h=t.offsetHeight,free=cls.includes('size')?26:14,left=Math.max(8,Math.min(innerWidth-w-8,p[0]-w*(1-x)/2+x*free)),beside=left<words.right+6,meets=told?.height&&left+w>told.left-6&&left<told.right+6?told:undefined,high=!!meets&&meets.top<innerHeight/2,under=meets&&!high?meets.top:innerHeight-bar,most=beside?Math.min(words.top,under):under
+   const top=Math.max(high?meets!.bottom+6:8,Math.min(most-h-6,p[1]-h*(1-y)/2+y*free))
    t.style.transform=`translate(${left.toFixed(1)}px,${top.toFixed(1)}px)`
   }
   const near=shot==='close',from=e.lift,past=tick>=from&&!e.stop
   // After a clear round it is shown again because it was good. Then nothing red stands beside her
   // "That's really good". The page of the replay still tells all of it.
-  const praise=high&&['turn','bold','last'].includes(d.kind)
+  const praise=tv&&['turn','bold','last'].includes(d.kind)
   // The turn: the way that was ridden, and the track as it was measured.
   if(d.bend){
    const on=tick<from-50,c=film.course.route,[a,b]=[film.body(d.from),film.body(from-50)]
@@ -86,9 +86,9 @@ export class Lines{
   // it, and red from there to the bar where his hind feet stood. After the finish it goes when the rail has been touched.
   if(take){
    const yaw=film.yaw(from),x=Math.cos(yaw),z=Math.sin(yaw),bar=(p:At,w=.62):At[]=>[[p[0]-x*w,p[1]+.02,p[2]-z*w],[p[0]+x*w,p[1]+.02,p[2]+z*w]],low=(p:At):At=>[p[0],p[1]+.02,p[2]]
-   const [,side]=over(g,take.at),foot=on(g,0,side,take.at[1]+.02),right=take.call==='right',show=past&&!near&&!(high&&(right||hoof?.touched&&tick>hoof.tick+10))&&!praise
+   const [,side]=over(g,take.at),foot=on(g,0,side,take.at[1]+.02),right=take.call==='right',show=past&&!near&&!(tv&&(right||hoof?.touched&&tick>hoof.tick+10))&&!praise
    // What was bold is measured too, from the fence to where he left the ground, and nothing about it is red.
-   const bold=high&&d.kind==='bold'&&past&&!near
+   const bold=tv&&d.kind==='bold'&&past&&!near
    line('metres','size',show||bold,()=>[low(bold||take.call==='deep'?take.at:take.ideal),foot])
    line('best','bar',show||bold,()=>bar(bold?take.at:take.ideal))
    line('miss','size red',show&&!right,()=>[low(take.at),low(take.ideal)])
@@ -96,21 +96,21 @@ export class Lines{
    tip('take',bold?'good size':right?'':'bad size',show||bold,take.at,bold?`<b>${take.metres.toFixed(2)} m</b>`:right?`<b>${tr`Take-off right`}</b><span>${take.metres.toFixed(2)} m</span>`:`<b>${Math.abs(take.off).toFixed(2)} m</b>`,0,right?1:-1)
   }
   // The way of the middle of the body, as far as it has come. After the finish the measure is enough.
-  line('arc','',past&&!near&&!high,()=>{const t=Math.min(tick,e.down),l:At[]=[];for(let k=from;k<t;k+=3)l.push(film.body(k));l.push(film.body(t));return l})
+  line('arc','',past&&!near&&!tv,()=>{const t=Math.min(tick,e.down),l:At[]=[];for(let k=from;k<t;k+=3)l.push(film.body(k));l.push(film.body(t));return l})
   if(apex){
-   const late=apex.past>.12,early=apex.past<-.12,off=(late||early)&&!(high&&take&&take.call!=='right')
+   const late=apex.past>.12,early=apex.past<-.12,off=(late||early)&&!(tv&&take&&take.call!=='right')
    line('top','fine dash',past&&!near&&!praise&&tick>=apex.tick&&off,()=>[apex.at,[apex.at[0],apex.at[1]-1.2,apex.at[2]]])
    // Straight above the place and over the head of the rider: this is the picture that everybody waits for.
-   tip('top',late||early?'bad':'',past&&!near&&!praise&&tick>=apex.tick&&(off||!high),high?apex.at:[apex.at[0],apex.at[1]+overHead,apex.at[2]],`<b>${tr`Highest point`}</b><span>${late?tr`${apex.past.toFixed(2)} m behind`:early?tr`${(-apex.past).toFixed(2)} m too early`:tr`over the middle`}</span>`,0,-1)
+   tip('top',late||early?'bad':'',past&&!near&&!praise&&tick>=apex.tick&&(off||!tv),tv?apex.at:[apex.at[0],apex.at[1]+overHead,apex.at[2]],`<b>${tr`Highest point`}</b><span>${late?tr`${apex.past.toFixed(2)} m behind`:early?tr`${(-apex.past).toFixed(2)} m too early`:tr`over the middle`}</span>`,0,-1)
   }
   // The hoof at the rail, and how far it was from going clear.
   if(hoof){
    const cls=hoof.touched?'red':'gold',at=hoof.at,there=tick>=hoof.tick-.5
    // After the finish the side view has the measure of the take-off, and the close one the hoof.
-   line('hoof',(high?'way ':'fine ')+cls,past&&tick>=from+12&&(near||!high&&tick<hoof.tick+60),()=>{const t=Math.min(tick,hoof.tick+(near?14:26)),l:At[]=[];for(let k=near?hoof.tick-26:from+12;k<t;k+=2)l.push(film.hoof(k,hoof.limb));l.push(film.hoof(t,hoof.limb));return l})
-   line('ring',(high?'way ':'')+cls,there&&(near||!high),()=>ring(at,eye,near?.085:.14))
-   line('gap',(high?'way ':'fine ')+cls,there&&near,()=>[[at[0],at[1]-.046,at[2]],[at[0],at[1]-.046-hoof.air,at[2]]])
-   tip('hoof',hoof.touched?high?'bad size':'bad':'gold',there&&(near||!high),at,high?`<b>${sum(hoof.air)}</b><span>${limbs[hoof.limb]()}</span>`:`<b>${limbs[hoof.limb]()}</b><span>${sum(hoof.air)}</span>`,1,near?-1:1)
+   line('hoof',(tv?'way ':'fine ')+cls,past&&tick>=from+12&&(near||!tv&&tick<hoof.tick+60),()=>{const t=Math.min(tick,hoof.tick+(near?14:26)),l:At[]=[];for(let k=near?hoof.tick-26:from+12;k<t;k+=2)l.push(film.hoof(k,hoof.limb));l.push(film.hoof(t,hoof.limb));return l})
+   line('ring',(tv?'way ':'')+cls,there&&(near||!tv),()=>ring(at,eye,near?.085:.14))
+   line('gap',(tv?'way ':'fine ')+cls,there&&near,()=>[[at[0],at[1]-.046,at[2]],[at[0],at[1]-.046-hoof.air,at[2]]])
+   tip('hoof',hoof.touched?tv?'bad size':'bad':'gold',there&&(near||!tv),at,tv?`<b>${sum(hoof.air)}</b><span>${limbs[hoof.limb]()}</span>`:`<b>${limbs[hoof.limb]()}</b><span>${sum(hoof.air)}</span>`,1,near?-1:1)
   }
  }
  // The words come one after the other, each when the picture shows it.
