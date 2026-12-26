@@ -18,6 +18,8 @@ const {sin,cos,PI,abs,hypot,max,min,floor}=Math
 type What='stand'|'marquee'|'screen'|'tower'|'food'|'lorry'|'car'|'loos'|'flags'|'hoard'|'feather'|'bins'|'table'
 // How much room one of them wants: metres round its middle, how steep it may stand there, and how tall it is.
 const room:Record<What,readonly [r:number,fall:number,tall:number]>={stand:[3.1,1.0,4.4],marquee:[9,1.9,5],screen:[5,1.5,7],tower:[2.6,1.0,6.6],food:[5.6,1.3,4],lorry:[4.8,1.3,3.8],car:[2.4,1.0,1.8],loos:[2.9,.9,2.4],flags:[3.4,1.6,9],hoard:[3.4,.9,1],feather:[.7,.5,4.2],bins:[1.2,.6,1.2],table:[1.9,.7,2.6]}
+// Half of the floor of a thing, in metres.
+const decks:Partial<Record<What,readonly [number,number]>>={marquee:[8.2,3.9],stand:[2.3,2.0],screen:[3.6,1.3],food:[2.9,1.5],loos:[2.7,.8],tower:[1.7,1.5]}
 export type Put={what:What,x:number,v:number,face:number,place:number,no:number}
 // Rows behind the rope, from the public outwards: metres behind it, what stands there in which order, and how far apart.
 type Row=readonly [deep:number,gap:number,of:readonly What[]]
@@ -34,7 +36,7 @@ export function eventOf(r:Relief,keep?:{x:number,v:number,r:number}[]):readonly 
   if(r.near(x,v)<max(9.5,R+7.5)||keep.some(k=>hypot(k.x-x,k.v-v)<min(k.r,16)*.92+R*.8)||taken.some(k=>hypot(k.x-x,k.v-v)<k.r+R)||inRoom(r,x,v)>.12)return false
   let lo=1e9,hi=-1e9;for(let i=0;i<9;i++){const e=i?R*.95:0,X=x+e*cos(i*PI/4),V=v+e*sin(i*PI/4),h=r.height(X,V),a=above(r,X,V);if(a!==undefined&&a<.45||inStream(r,X,V,1))return false;lo=min(lo,h);hi=max(hi,h)}
   if(c.land==='shore'&&lo<1.1)return false
-  return hi-lo<=fall*(1+.12*R)&&!(tall>1.4&&sights.some(s=>hides(s,x,v,R*.7)))}
+  return hi-lo<=min(fall*(1+.12*R),c.land==='shore'?1.7:9)&&!(tall>1.4&&sights.some(s=>hides(s,x,v,R*.7)))}
  for(const [place,o] of spots.entries()){
   const q=rand(7100+place*331+id.charCodeAt(0)*97+id.charCodeAt(1)*1013),rows=place?fence:start
   // No two places alike: one side is the full one, with the cars behind it, on the other the land shows through between a few
@@ -68,6 +70,9 @@ export function raiseEvent(root:T.Object3D,r:Relief,clock:T.IUniform<number>,low
  const skin=eventSkin(id,r.c.name,clock),set=sets[id]
  const draw=(k:Fair,p:Put,y0:number)=>{
   const q=rand(p.no),y=r.height(p.x,p.v)-y0,e=1.6,fx=cos(p.face),fv=sin(p.face),pitch=(r.height(p.x+fx*e,p.v+fv*e)-r.height(p.x-fx*e,p.v-fv*e))/(2*e);k.stand(p.x,y,-p.v,p.face)
+  // What has a floor stands level. On a slope it gets a deck of boards that reaches down to the ground on the low side.
+  const deck=decks[p.what];if(deck){const [a,b]=deck,at=(u:number,w:number)=>r.height(p.x+fx*u+fv*w,p.v+fv*u-fx*w)-y0;let lo=1e9,hi=-1e9;for(let i=-2;i<=2;i++)for(let j=-1;j<=1;j++){const h=at(i*a/2,j*b);lo=min(lo,h);hi=max(hi,h)}
+   if(hi-lo>.22){k.stand(p.x,hi+.03,-p.v,p.face);k.box(0,(lo-hi-.35)/2,0,2*a+.5,hi-lo+.35,2*b+.5,[.23,.18,.125],{rough:.9});if(!k.low)for(let i=0,n=Math.round(a/.9);i<=n;i++)for(const f of [-1,1])k.box(-a+2*a*i/n,(lo-hi-.35)/2-.04,f*(b+.27),.09,hi-lo+.30,.05,[.30,.24,.165],{rough:.9})}}
   switch(p.what){
    case 'stand':standOf(k,set,q);if(q()<.35)bunting(k,[-2.6,2.7,2.1],[2.6,2.7,2.1],.25,set.trim);break
    case 'marquee':marquee(k,set,q,4,6.6+1.4*q());hoarding(k,-8,-1.6,6.4,floor(q()*8));break
