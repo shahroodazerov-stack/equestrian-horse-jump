@@ -171,7 +171,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // the landing itself stay on the real clock.
   const related=(field?.g[s[46]+1]?.part??0)>1
   const gathering=related&&!xc&&kind===1&&landing<.58&&s[36]>0
-  const resume=gathering?mix(landing,.58,ramp(s[36],.30,.99)):landing
+  // Whoever gets ready less than a third of a second after the landing cannot hurry that along: his neck flew up by 6 cm in a tick.
+  const resume=gathering?mix(landing,.58,ramp(s[36],.30,.99)*(revision<strides?1:ramp(landing,.14,.40))):landing
   // Two arcs, one pose: arc counts as the first arc of the game did, fly is the clock
   // of the simulation. They are the same up to revision 21.
   const fly=s[19],arc=jumpClock(fly,s[43],revision,s[Dev.Push])
@@ -313,11 +314,14 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // following toe height through that interval or the croup will dip,
   // then rise again as the canter resumes. Leave older replays before
   // the introduction of the hind tuck (revision 8) alone.
-  if(!xc&&revision>=8&&(kind===1||kind===2)&&incoming>(revision>=strides?-.33:-.185)&&incoming<.33){
+  // Who goes off again within a third of a second, most of a stride too early in a double, still has the end of the last landing in his back. It was gone in the
+  // tick of the take-off, and he tipped over by seven degrees: it runs out in the air. Seconds since that landing, and the share that is left.
+  const hurried=air&&revision>=strides&&stood+fly*s[43]<.33&&fly*s[43]<.16,ago_=hurried?stood+fly*s[43]:incoming,keeps_=hurried?1-ease(clip(fly*s[43]/.16)):1
+  if(!xc&&revision>=8&&(kind===1||kind===2)&&ago_>(revision>=strides?-.33:-.185)&&ago_<.33){
    const duration=s[43]*120
    const over=Math.ceil(duration)-duration
    // From 25 on the clock of the ground is right, and nothing has to be shared out.
-   const tick=receivingTick(s[0],incoming,over),time=revision>=strides?incoming:tick/120
+   const tick=receivingTick(s[0],incoming,over),time=revision>=strides?ago_:tick/120
    // The contact tick ends a fractional ballistic step. The next
    // tick still holds the core height while stride motion restarts.
    // Blend into the receiving stride across the
@@ -356,7 +360,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
     const slope=.45+.39*sin(q)+.735*cos(q)
     offset+=(target-croup)/slope
    }
-   transfer+=blend*offset
+   transfer+=blend*offset*keeps_
    // The saddle rotates under the rider. Distribute the slide across
    // both ticks at the join, including a fractional last flight sample.
    const spread=(x:number)=>.048*.25*clip(1-Math.abs(x)/.048)**2
@@ -391,7 +395,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // What he had begun for a fence that he then refuses lets go little by little.
   if(refusing&&refusing<1){const had=kept?goes({s:kept.s,left:1}):approachShape(left??Infinity,0);for(const k in form)form[k as keyof typeof form]+=(1-refusing)*had[k as keyof typeof form]}
   if(!air&&landing<.36){const after=jumpShape(s[43]+landing+lacks,-landing-lacks,shove,prepared,way.form,jumps);for(const k in form)form[k as keyof typeof form]+=after[k as keyof typeof form]}
-  const bent=stood<.36?1-ease(clip(fly*s[43]/.12)):0;if(bent){const after=jumpShape(1+stood,-stood-fly*s[43],shove,0,way.form,jumps);for(const k in form)form[k as keyof typeof form]+=bent*after[k as keyof typeof form]}
+  const bent=stood<.36?1-ease(clip(fly*s[43]/.12)):0;if(bent){const after=jumpShape(1+stood,-stood-fly*s[43],shove,0,way.lately??way.form,jumps);for(const k in form)form[k as keyof typeof form]+=bent*after[k as keyof typeof form]}
   // What it feels goes on top of that, through the same joints (reactions.ts).
   for(const k in form)form[k as keyof typeof form]+=mood[k as keyof typeof form]
   pitch+=form.pitch;sink-=mood.up
@@ -462,7 +466,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const carriage=cycle*(air?ease(clip(1-arc/.232))*back(.42):ease(clip(resume/.42)))
   const beat=canters*wave.beat,rocking=canters*.044*sin(phase-1.2)+wave.pitch
   const baseNod=(1-active)*(.036*sin(t*1.7)+.022*breath*(revision<26?1:1+1.4*mood.heave))
-  const offset=carriageOffset(dress?0:mount,phase,active,stride.walk,stride.canter*(1-.41*gallop),bend,arc,resume,stride.trot)
+  const offset=carriageOffset(dress?0:mount,phase,active*(air&&revision>=strides?back(.42):1),stride.walk,stride.canter*(1-.41*gallop),bend,arc,resume,stride.trot)
   // Between two fences the neck of a show jumper stands at 32 to 48 degrees, out of photographs, and not at 25.
   const up_=dress||revision<25?0:.06*(1-gallop)*(xc?1:carries(ebbing,s[7],air,landing,fly*s[43]))
   const long=dress||xc||revision<25?1:1-.8*ups(ebbing,s[7],air,fly*s[43])

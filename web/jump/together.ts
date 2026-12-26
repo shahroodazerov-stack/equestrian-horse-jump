@@ -20,7 +20,7 @@ export const goesInto=(ready:number,t:number)=>t<.1?1:1-smooth((ready-.05)/.80)
 export function goesOn(m:Mood,s:ArrayLike<number>,t:number,version:number){
  if(!(t>.1&&t<3))return
  // Where nothing came together the landing throws the rider on his neck a quarter of a second after the touch: it gives way under him, and the nose flies up.
- const falls=smooth((-freed(s,version)-.55)/.40)*smooth((t-.12)/.13)*(1-smooth((t-.28)/.26))
+ const falls=smooth((-freed(s,version)-.55)/.40)*smooth((t-.12)/.13)*(1-smooth((t-.28)/.26))*goesInto(readiness(s as Float32Array,version),t)
  m.neck-=.10*falls;m.head+=.17*falls;m.jaw+=.25*falls
  const k=Math.max(0,freed(s,version))*smooth((t-.1)/.45)*goesInto(readiness(s as Float32Array,version),t);if(!k)return
  m.neck-=.095*k;m.head+=.055*k;m.ears[0]+=.75*k;m.ears[1]+=.75*k;m.step+=.14*k;m.under+=.03*k;m.flag+=.50*k;m.open+=.35*k;m.nostril+=.10*k
