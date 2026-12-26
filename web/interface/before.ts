@@ -45,7 +45,7 @@ import {longer} from '../ride/brave'
 import './stage.css'
 import './before.css'
 // The second row of choices is open.
-let more=false,seen=0
+let more=false,seen=0,of=''
 const line=(faults:number,time:number,country:boolean)=>`${faults} / ${country?minutes(time):seconds(time)}`
 // Your best round here, out of the save: ten thousand for each fault and the time.
 function mine(c:Course){
@@ -110,6 +110,8 @@ const foot=()=>`<div class="actions">${rows()}</div><div class="legend prompts t
 const lastOne=()=>{const c=app.disk.career,t=app.course.entry&&c?.state?.visit?.live?beforeLine(c):'';return t?`<p>${t.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</p>`:''}
 export function before(){
  const c=app.course,pic=scenery(c),town=townOf(c),f=fieldOf(c),faced=c.mode===0||c.mode===3,him=f.him?.who
+ // Another ride begins with the first row, where RIDE stands.
+ if(of!==town+c.id){of=town+c.id;more=false}
  // An arena that is built already stands there with the page. No still between.
  const there=standsBuilt()&&!low(),horse=entryName(c,app.horse)+(faced&&him?'/'+him.name:''),own=seenAt('before',pic,horse),gate=own??gateOf(pic)
  ui.innerHTML=`<div class="cover stage before${faced?' faced':''}${there?' alive':''}" style="${teamStyle(colourOf(mountOf(c,app.horse)))}"><img class="ground${own?' own':''}" alt="" style="--hx:${gate?.5:horseAt(pic)}" src="${gate??`./venues/${pic}.webp`}"><div id="boards" aria-hidden="true"></div>
