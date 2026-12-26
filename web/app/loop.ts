@@ -103,8 +103,8 @@ function picture(now:number){
    if(live)drawMarks(dt);else mark()
    if(rep&&(app.run.rec.id==='rise'||app.run.rec.id==='rise-old')){
     const t=s[0],step=t<721?tr`Canter`:t<781?tr`Approach`:t===781?tr`Takeoff`:t<800?tr`Fold`:t<828?tr`Rein release`:t<849?tr`Crest`:t<875?tr`Descent`:tr`Landing`
-    el('moment').textContent=t+' · '+step
-    const msg=tr`Forward lean · ${(-app.view.actor.torso.rotation.z*180/Math.PI).toFixed(1)}°`
+    el('moment').textContent=t+', '+step
+    const msg=tr`Forward lean, ${(-app.view.actor.torso.rotation.z*180/Math.PI).toFixed(1)}°`
     const badge=el('insight')
     if(badge&&badge.textContent!==msg)badge.textContent=msg
    }

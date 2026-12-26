@@ -17,12 +17,16 @@ export function pace(d:Decisive):Mark[]{
 // The same fence a few seconds after the finish, while two people talk over it: half as
 // long, and it does not stop to be read. `starts` and `ends` are its first and last tick. Of a
 // short turn one sees the turn, and then the fence behind it.
-export const starts=(d:Decisive)=>Math.max(d.from,d.bend?Math.max(d.bend.from-20,d.bend.tight-120):d.study.effort.lift-(d.study.effort.stop?100:74))
+// A bold take-off begins with the last stride before it: so many ticks.
+export const bolder=104
+export const starts=(d:Decisive)=>Math.max(d.from,d.kind==='bold'?d.study.effort.lift-bolder:d.bend?Math.max(d.bend.from-20,d.bend.tight-120):d.study.effort.lift-(d.study.effort.stop?100:74))
 export const ends=(d:Decisive)=>Math.min(d.to,d.study.effort.stop?d.study.effort.lift+80:d.study.effort.down+(d.kind==='rail'?52:34))
 export function brisk(d:Decisive):Mark[]{
  const {lift,down}=d.study.effort,h=d.study.hoof?.tick
  if(d.study.effort.stop)return [[lift-90,1],[lift-46,.5],[lift-4,.2],[lift+10,.2],[lift+40,.5],[lift+90,.7]]
  if(d.bend){const {from,tight,to}=d.bend;return apart([[from,1],[tight,.7],[Math.max(tight,to),.95],[lift-40,.95],[lift+30,.62],[down+20,.62]],tight)}
+ // It is slowed down once, where he leaves the ground.
+ if(d.kind==='bold')return apart([[lift-bolder,1],[lift-50,.62],[lift-16,.3],[lift,.14],[lift+10,.16],[lift+34,.42],[down,.5],[down+40,.7]],lift)
  const mid=h??d.study.apex?.tick??lift+55,close=h?.125:.3
  return apart([[lift-70,1],[lift-26,.46],[lift,.35],[Math.min(lift+18,mid-24),.36],[mid-12,.27],[mid,close],[mid+8,close*1.3],[mid+20,.34],[down,.38],[down+40,.6]],mid)
 }

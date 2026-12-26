@@ -25,9 +25,19 @@ export const ready:Promise<void>=typeof indexedDB==='undefined'?Promise.resolve(
  try{
   const q=indexedDB.open(drawer,1);q.onerror=()=>done()
   q.onupgradeneeded=()=>{q.result.createObjectStore(shelf)}
-  q.onsuccess=()=>{db=q.result;const all=db.transaction(shelf).objectStore(shelf).getAll();all.onsuccess=()=>{list=[...(all.result as Kept[]).filter(k=>k?.print?.id&&k.blob instanceof Blob).map(k=>{urls.set(k.print.id,URL.createObjectURL(k.blob));return k.print}),...list];done()};all.onerror=()=>done()}
+  q.onsuccess=()=>{db=q.result;const all=db.transaction(shelf).objectStore(shelf).getAll();all.onsuccess=()=>{for(const m of all.result as (Mug&{blob:Blob})[])if(typeof m?.mug==='string'&&m.blob instanceof Blob)mugs.set(m.mug,{mug:m.mug,made:m.made,url:URL.createObjectURL(m.blob)});list=[...(all.result as Kept[]).filter(k=>k?.print?.id&&k.blob instanceof Blob).map(k=>{urls.set(k.print.id,URL.createObjectURL(k.blob));return k.print}),...list];done()};all.onerror=()=>done()}
  }catch{done()}
 })
+// The face of a rival, one for each: taken once in the ring, and shown beside what they say.
+type Mug={mug:string,made:number}
+const mugs=new Map<string,Mug&{url:string}>(),fewest=12
+const mugOf=(career:number,id:number)=>'mug.'+career+'.'+id
+export const faceOf=(c:Career,id:number)=>mugs.get(mugOf(c.state!.seed,id))?.url
+function lose(key:string){const m=mugs.get(key);if(m)URL.revokeObjectURL(m.url);mugs.delete(key);write(s=>s.delete(key))}
+export function putFace(career:number,id:number,blob:Blob){
+ const mug=mugOf(career,id);lose(mug);const one={mug,made:Date.now()};mugs.set(mug,{...one,url:URL.createObjectURL(blob)});write(s=>s.put({...one,blob},mug))
+ for(const m of [...mugs.values()].sort((a,b)=>a.made-b.made).slice(0,Math.max(0,mugs.size-fewest)))lose(m.mug)
+}
 const write=(f:(s:IDBObjectStore)=>void)=>{try{if(db)f(db.transaction(shelf,'readwrite').objectStore(shelf))}catch{}}
 // Forty that were bought, and beside them those of the weekend until Monday. When the
 // drawer is full the oldest goes, and one with a rosette goes last. Those for the album have
@@ -48,7 +58,7 @@ export function drop(ids:readonly string[]){
  list=list.filter(p=>!ids.includes(p.id))
 }
 // A career that is given up takes its pictures along.
-export const forget=(c:Career)=>drop(all(c).map(p=>p.id))
+export const forget=(c:Career)=>{drop(all(c).map(p=>p.id));for(const k of [...mugs.keys()])if(k.startsWith(`mug.${c.state?.seed}.`))lose(k)}
 export function put(print:Print,blob:Blob){
  drop([print.id]);list.push(print);urls.set(print.id,URL.createObjectURL(blob));write(s=>s.put({print,blob} satisfies Kept,print.id))
  drop(goes(list).map(p=>p.id))

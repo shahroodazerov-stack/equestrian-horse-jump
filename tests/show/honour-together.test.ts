@@ -34,8 +34,9 @@ for(const site of stops.keys())for(const [k,plain] of coursesAt(site).entries())
   const hands=all.map(()=>new Reins(on,l));let back=0
   for(const [i,m] of all.entries()){const q=who.indexOf(i);hands[i].aside=q<0?0:-apart*q;m.put(q<0?i<first?at+follows*(first-i)+needs:at-late-follows*++back:i===first?at:at-late,hands[i].aside)}
   for(let i=0;i<together.long*120;i++){
-   const most=Math.min(...all.map((m,j)=>hands[j].most(m.at)))
-   for(const [j,m] of all.entries()){const q=who.indexOf(j);m.tick(q>=0?j===first?undefined:all[first].at:j?all[j-1].at:undefined,()=>{},0,{turn:hands[j].turn(m.at,m.run.s,0,1/120,q>=0?-apart*q:undefined),...(q>=0?abreast(j===first,most,-apart*q):{most,gap:loose(j-1===mine)})})}
+   // Whoever follows them may still be in the bend. That is no reason for these to wait.
+   const slowest=(of:number[])=>Math.min(...of.map(j=>hands[j].most(all[j].at))),level=slowest(who),every=slowest([0,1,2])
+   for(const [j,m] of all.entries()){const q=who.indexOf(j);m.tick(q>=0?j===first?undefined:all[first].at:j?all[j-1].at:undefined,()=>{},0,{turn:hands[j].turn(m.at,m.run.s,0,1/120,q>=0?-apart*q:undefined),...(q>=0?abreast(j===first,level,-apart*q):{most:every,gap:loose(j-1===mine)})})}
    const t=i/120
    for(const j of who){const s=all[j].run.s;off=Math.min(off,free(on,s[1],s[2]));slow=Math.min(slow,s[4]);fast=Math.max(fast,s[4]);assert.ok(free(on,s[1],s[2])>.7,`${name}, ${mine}: ${free(on,s[1],s[2]).toFixed(2)} m after ${t.toFixed(1)} s`)}
    const lens=picture(l,all[first].at,who.map(j=>all[j].run.s),16/9,t/together.long,inside);assert.ok(free(on,lens.at[0],-lens.at[2])>.4,`${name}: the lens after ${t.toFixed(1)} s`);wide=Math.max(wide,lens.fov)
@@ -50,4 +51,4 @@ for(const site of stops.keys())for(const [k,plain] of coursesAt(site).entries())
  }
 }
 console.log(`${rings} rings, ${pairs} pairs, ${threes} threes, ${near.toFixed(2)} m apart, ${far.toFixed(2)} m behind after 3 s, free ${off.toFixed(2)}, ${slow.toFixed(1)}-${fast.toFixed(1)} m/s, the others ${wait.toFixed(1)} m away, fov ${wide.toFixed(0)}, looked for ${spent.toFixed(0)} ms`)
-assert.ok(pairs+threes>rings*1.5&&threes>5&&paris===halls*3,`${pairs} and ${threes} in ${rings} rings, ${paris} of ${halls*3} in Paris`);assert.ok(wait>4.6,`${wait}`);assert.ok(far<2.4,`${far}`)
+assert.ok(pairs+threes>rings*1.5&&threes>5&&paris===halls*3,`${pairs} and ${threes} in ${rings} rings, ${paris} of ${halls*3} in Paris`);assert.ok(wait>4.6,`${wait}`);assert.ok(far<1.8,`${far}`)

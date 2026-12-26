@@ -4,7 +4,7 @@
 import {dice} from '../../content/people'
 import {bell} from '../horse/reactions'
 import {clip} from '../mesh'
-import {blank,type Face} from '../people/ride-face'
+import {blank,followed,type Face} from '../people/ride-face'
 
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)},{sin,max,PI}=Math
 // What is his alone: which side goes first, how much he shows, and when he blinks.
@@ -49,5 +49,5 @@ export function hymnFace(t:number,name:string,long=5.6):Face{
  f.tears=(wet*(.75+.25*n.much)+spill);f.press+=.05*wet*sin(9.3*t)*sin(2.1*t+n.beat);f.cheekL+=.10*wet;f.cheekR+=.10*wet
  f.cheekL+=.46*n.much*lead*late;f.cheekR+=.46*n.much*other*late;f.smileL+=.40*n.much*lead*late;f.smileR+=.40*n.much*other*late;f.grin+=.14*n.much*late
  f.close=max(f.close,blink(t,.14*long),blink(t,.34*long+.30),blink(t,.63*long));f.blinks=false
- return f
+ return followed(f)
 }

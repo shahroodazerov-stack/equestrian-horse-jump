@@ -6,8 +6,9 @@ import type {Course} from '../content/courses'
 import type {Ride} from './vault'
 import {open} from './show/ground'
 import type {Decisive} from './show/replay/decisive'
+import {bolder} from './show/replay/pace'
 import type {At,Effort,Stock} from './show/replay/stock'
-import {bend,close,corner,head,homeward,low,on,over,posted,riding,row,side,sight,wide,type Found,type Look,type Shot} from './show/replay/shots'
+import {bend,close,corner,head,homeward,low,on,over,posted,riding,row,side,sight,spring,wide,type Found,type Look,type Shot} from './show/replay/shots'
 import {stateSize} from '../content/ride-events'
 import {besideHim,flank} from './view/flank'
 import {television,tv} from './view/tv'
@@ -237,6 +238,9 @@ export function analysis(film:Stock,d:Decisive,brief=false):Cut[]{
  }
  else put(d.from,riding.follow)
  const way={lift,land:e.stop?on(c.g[e.gate],2,0,0):land,see},across=side(c,e.gate,way)
+ // What is praised is the take-off, so after the finish the lens is there and nowhere else.
+ const bold=brief&&d.kind==='bold'?spring(c,e.gate,way):undefined
+ if(bold&&bold.room>.05){put(e.lift-bolder,bold.shot);return list}
  put(e.lift-58,across.shot)
  // Where a rail comes down is hidden from the camera at the take-off.
  const g=c.g[e.gate],hold=over(g,across.shot.eye!(lift,16/9,.2).at)[1]>0?1:-1

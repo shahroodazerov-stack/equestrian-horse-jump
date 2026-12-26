@@ -24,6 +24,15 @@ export function left(tick:number,events:readonly Told[]=[]){
  }
  return {body:1-.85*body,neck:1-.85*neck}
 }
+// 1 for who comes down on his feet, down to 0 for who has just gone on his nose: he can't sit down behind, nor throw up his neck, while he is down in front.
+export function upright(tick:number,events:readonly Told[]=[]){
+ let on=1
+ for(let i=events.length-1;i>=0;i--){
+  const e=events[i],t=(tick-e.tick)/120;if(t<0)continue;if(t>1.2)break
+  if(e.type===Happens.Stumble&&(e.limb??1)%2)on=Math.min(on,1-smooth((e.value??0)/.35)*smooth((t+.03)/.05)*(1-smooth((t-.8)/.4)))
+ }
+ return on
+}
 // ---- What it does to him ---------------------------------------------------------------
 // The body goes down by the size of the stumble. The fright does not: a nose at the sand is a fright, however small the core calls
 // it. Both ears fall back while he hangs there, and the everyday life of his ears is out of it: one of them stood pricked before.
