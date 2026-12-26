@@ -3,6 +3,7 @@
 // a rug, a chair, a shooting stick, and stroll on to the next one. They follow
 // from the fences and the track alone, so every course has them.
 import type {Course,Gate} from '../../content/courses'
+import {riverOf} from '../../content/country'
 import {fordsOf} from '../../content/courses'
 import {ropeOffset} from '../banks'
 import {heightOn} from '../wild-relief'
@@ -12,7 +13,7 @@ import {beside,friends,pullUp} from '../show/finish/pull-up'
 import type {Person} from '../crowd'
 import type {Guest} from './crowd-parties'
 import {stature} from './crowd-bodies'
-import {firm,type Solid} from './crowd-ground'
+import {dry,firm,type Solid} from './crowd-ground'
 import {flagged,others as larger} from './crowd-rest'
 import {colourFor,coolness,dressOf,guestList,pale,railKit,seatedKit,standingKit,wool,warmth} from './crowd-wardrobe'
 
@@ -43,6 +44,8 @@ export function track(c:Course){
  const cells=new Map<string,number[]>(),S=12,key=(x:number,v:number)=>floor(x/S)+','+floor(v/S);c.route.forEach((p,i)=>{const k=key(p[0],p[1]),l=cells.get(k);if(l)l.push(i);else cells.set(k,[i])})
  return (x:number,v:number)=>{let d=99;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const i of cells.get(key(x+a*S,v+b*S))??[])d=min(d,hypot(c.route[i][0]-x,c.route[i][1]-v));return d}
 }
+// Where somebody may stand as far as the horses are concerned.
+export const offTheTrack=(c:Course)=>{const near=track(c);return (x:number,z:number)=>near(x,-z)>=6&&!onTheLine(c,x,-z)}
 // Nobody leans on a rope, and suits and robes stay in town.
 // Folding chairs come in the colours of the shop.
 const canvas=[0x27432f,0x26324a,0x9a2f2b,0x3a3c3f,0x23579b,0x1f7f86,0x9a2f2b,0x2c2e33,0x5a3f86,0xb9b4a6]
@@ -61,6 +64,7 @@ export function fieldPeople(c:Course,others:readonly Person[]=[],low=false,solid
   return about(x,-v,2).every(o=>hypot(o.x-x,o.z+v)>o.r+r-.12)
  }
  const weigh=(kit:string[],may:(i:number)=>boolean)=>guestList(kit,c).map((w,i)=>may(i)&&!kit[i].match(/[GK]/)?w*(kit[i].includes('F')?0:1):0)
+ const shore=!!riverOf(c)?.l.strand
  const lists={rail:weigh(railKit,i=>strollers.has(i)),standing:weigh(standingKit,i=>i<14),seated:weigh(seatedKit,i=>i<flagged||i>=larger)},kitOf={rail:railKit,standing:standingKit,seated:seatedKit}
  const draw=(w:number[],r:number)=>{let s=0;for(const v of w)s+=v;r*=s;for(let i=0;i<w.length;i++){r-=w[i];if(r<=0)return i}return 0}
  const add=(at:Spot,sheet:'rail'|'standing'|'seated',r:()=>number,more:Partial<Guest>={}):Guest=>{
@@ -128,8 +132,11 @@ export function fieldPeople(c:Course,others:readonly Person[]=[],low=false,solid
    for(let z=from+way*r()*1.6;way>0?z<end:z>end;z+=way*((loved?1.05+1.4*r()*r():1.25+1.6*r()*r())+row*(loved?.35:.5)))plan.push({side,z,row,out:rope+.62+row*.86+.34*r()+(row===3&&!loved?1.3:0),score:(loved?row*.34:row<3?row*.62:1.1)+abs(z-(way>0?8:-9))/7.5+(side===better?0:.55)+1.5*r()})
   }
   plan.sort((a,b)=>a.score-b.score);let count=0
+  // On a beach they stand where the sand stays dry, all rows together and as far away as that asks for.
+  const back=(side:number,z:number)=>{if(!shore)return 0;for(let k=0;k<20;k+=.5){const a=side*(rope+.62+k);if(dry(c,g.p[0]+a*g.d[1]-z*g.d[0],g.p[1]-a*g.d[0]-z*g.d[1]))return k}return 0}
   for(const p of plan){
    if(count>=want)break
+   p.out+=back(p.side,p.z)
    const x=g.p[0]+p.side*p.out*g.d[1]-p.z*g.d[0],v=g.p[1]-p.side*p.out*g.d[0]-p.z*g.d[1]
    // At a tent of the officials there is no view.
    if((c.land?[17,24,-24,-30]:[-11]).some(z=>abs(p.z-z)<3.6)&&p.out>8.4&&(c.land?river||g.num===2:true))continue

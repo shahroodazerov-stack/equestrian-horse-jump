@@ -134,6 +134,10 @@ export const springs=(answer:number,metres:number,b:number)=>b<min(.7,2.2*answer
 export const answerOf=(m:Mood)=>m.stir.hands*(.55+(m.stir.left>0?m.stir.power/m.stir.left:0)*.8)
 // How far somebody has joined those who clap, when `share` of all do.
 export const joins=(share:number,own:number)=>ease((share-own)/.07)
+// Behind a rope in the country nobody has a seat that holds them. As the horse gallops past they turn with their whole
+// body and not only the head, one further than the other. `seen` is where he is, less than nothing on the left, and the
+// same stands in crowd.ts for those who are pictures.
+export const swings=(seen:number,gap:number,phase:number)=>Math.max(-1.5,Math.min(1.5,seen))*(1-ease((Math.abs(seen)-2.1)/.8))*(.42+.40*part(phase*3.37))*ease((70-gap)/42)
 // Somebody comes in at the gate. Each notices it at a moment of their own, and those who are near before the others.
 export const notices=(m:Mood,g:{x:number,z:number,phase:number})=>m.sees>9?1:ease((m.sees-.15-1.1*part(g.phase*6.91)-.006*hypot(m.eyes[0]-g.x,m.eyes[1]-g.z))/.55)
 // On the lap of honour the stand answers him, and the answer goes along with him. The rows get up just before

@@ -4,7 +4,7 @@
 // posed only every second or third frame, each time for the tick of that frame. A figure is the person on the card: the same face, the same clothes in
 // the same colour, the same bearing at the distance where one becomes the other.
 import * as T from 'three'
-import {actor,bearing,natures,restless,tie,toBoard,type Nature,notices} from './crowd-acting'
+import {actor,bearing,natures,restless,swings as comesRound,tie,toBoard,type Nature,notices} from './crowd-acting'
 import {girth,trousers,trousersGL} from './crowd-bodies'
 import {closed} from './crowd-hands'
 import {buttons,clothGL,creases} from './crowd-cloth'
@@ -132,7 +132,7 @@ class Company extends T.Mesh{
 }
 const order=(n:number)=>{const w=Math.ceil(sqrt(n)),t=new T.DataTexture(new Uint32Array(w*w),w,w,T.RedIntegerFormat,T.UnsignedIntType);t.needsUpdate=true;return t}
 
-export function figures(sc:T.Scene,list:Guest[],live:{nearTo:{value:T.Vector4},nearEdge:{value:T.Vector2},grain:{value:number},seatGlow:{value:T.Vector3},ringGlow:{value:T.Vector3},beamed:{value:number},ringed:{value:number}},most:number,rain?:Rain,jobs:Guest[]=[],hall=false,worn:{seat(lines:number,who:(row:number)=>number):void}[]=[]){
+export function figures(sc:T.Scene,list:Guest[],live:{nearTo:{value:T.Vector4},nearEdge:{value:T.Vector2},grain:{value:number},seatGlow:{value:T.Vector3},ringGlow:{value:T.Vector3},beamed:{value:number},ringed:{value:number},turns:{value:number}},most:number,rain?:Rain,jobs:Guest[]=[],hall=false,worn:{seat(lines:number,who:(row:number)=>number):void}[]=[]){
  // A card with two people on it becomes two figures, each at half an arm from the middle.
  const crew:Guest[]=[],turnsOf:(Float32Array|undefined)[]=[],acts:(string|undefined)[]=[],firstOf=new Int32Array(list.length+1)
  list.forEach((g,i)=>{
@@ -375,6 +375,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
   // Where the horse is, as on the cards: shoulders give way a little, the head does the rest.
   const s=sin(p.yaw),c=cos(p.yaw),dx=state.x-p.x,dz=state.z-p.z,gap=hypot(dx,dz)||1,to_=(x:number,z:number)=>atan2(-x*c+z*s,x*s+z*c)
   let seen=to_(dx,dz)*flip;const reads=toBoard(m_,p);if(reads>0){const x=m_.board.x-p.x,z=m_.board.z-p.z,there=to_(x,z);if(abs(there)<1.9&&hypot(x,z)>6)seen+=(there*flip-seen)*reads}
+  const swing=live.turns.value&&!n.seated&&!p.job?comesRound(seen,gap,p.phase)*notices(m_,p):0;seen-=swing
   const e4=p.phase*4.7-Math.floor(p.phase*4.7),keen=(.30+.55*e4)*(1-m_.hush)+(.94+.12*e4)*m_.hush,heed=min(1,max(0,(150-gap)/115)),reach=(p.follow??1)*keen*heed*heed*(3-2*heed)*(1-.78*o.away)*(p.job?1:notices(m_,p)),aim=min(1.3,max(-1.3,seen))
   const tied=min(1,o.tied),idle=.055*(1-m_.hush)*sin(now*.7+p.phase*9)*flip,turned=aim*(.24+((n.seated?.66:.80)-.24)*tied)*reach+idle,lift=o.lift,t0=S[0]
   const breath=sin(now*(1.1+.5*(p.phase*2-Math.floor(p.phase*2)))+p.phase*7)*(1-.75*m_.breath)
@@ -392,7 +393,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
     A[i3]=A[u3]+vx+aw*cx+ay*cz-az*cy;A[i3+1]=A[u3+1]+vy+aw*cy+az*cx-ax*cz;A[i3+2]=A[u3+2]+vz+aw*cz+ax*cy-ay*cx
    }
    // Turning to the right means less than nothing about the axis upwards.
-   if(b===0){twist(0,2,o.lean*.2);twist(0,0,o.sway*.6)}
+   if(b===0){twist(0,1,-swing);twist(0,2,o.lean*.2);twist(0,0,o.sway*.6)}
    else if(b>=20){if(legs>0&&(bend>0||heel>0||over||rock)){
     // Even bones are those of the left leg. The one without weight bends a little, on its toes.
     const free_=over*(b&1?1:-1)<0?idles:0,tilt=over/leg,back=rock/leg
@@ -408,7 +409,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
    else if(b===6||b===7){const up=(.012*breath+.05*max(0,lift)-.045*max(0,-lift))*(b===6?1:-1);twist(b,0,up)}
    else if(b===5){
     // The head looks where the card looks, or at a friend, and now also down into the ring.
-    const h=20,fx=1-2*(Q[h+1]*Q[h+1]+Q[h+2]*Q[h+2]),fy=2*(Q[h]*Q[h+1]+Q[h+3]*Q[h+2]),fz=2*(Q[h]*Q[h+2]-Q[h+3]*Q[h+1]),is=atan2(fz,fx),k_=min(1,reach),base=turned+min(1.02,max(-1.02,is-turned)*(1-k_)+(aim-turned)*k_)
+    const h=20,fx=1-2*(Q[h+1]*Q[h+1]+Q[h+2]*Q[h+2]),fy=2*(Q[h]*Q[h+1]+Q[h+3]*Q[h+2]),fz=2*(Q[h]*Q[h+2]-Q[h+3]*Q[h+1]),is=atan2(fz,fx)-swing,k_=min(1,reach),base=turned+min(1.02,max(-1.02,is-turned)*(1-k_)+(aim-turned)*k_)
     // What the eyes leave over the head takes on: nobody watches a horse out of the corner of an eye.
     const left=aim-base,most_=base+(left-max(-.28,min(.28,left)))*min(1,1.7*reach),want=max(-1.35,min(1.35,most_*(1-o.look)+(o.yaw*flip+turned)*o.look)),turn=max(-1.15,min(1.15,want-is))*(1-.88*tied),down=max(-.42,min(.12,atan2(1.55-(p.y+A[16]*p.size),gap)))*.85,nod=((down*(1-o.look)+o.pitch*o.look+o.pitch*(1-o.look))*free+.05*max(0,lift))*(1-.85*max(tied,min(1,paper)))
     // A third of it in the neck. Nobody gets the chin down through a thick scarf.

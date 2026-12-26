@@ -1,11 +1,13 @@
 // The public on every cross-country course: somebody at each fence, a crowd at
 // the famous ones, and nobody where a horse gallops, takes off or lands.
 import assert from 'node:assert/strict'
-import {trails,inWater} from '../../content/country'
+import {trails,inWater,riverOf} from '../../content/country'
 import {schooling,xc} from '../../content/courses'
 import {Happens,stateSize} from '../../content/ride-events'
 import {feel,told} from '../../web/people/crowd-mood'
 import {across,famous,fences,opening,fieldPeople,onTheLine,track} from '../../web/people/crowd-field'
+import {swings} from '../../web/people/crowd-acting'
+import {dry} from '../../web/people/crowd-ground'
 import {ropeOffset} from '../../web/banks'
 import {heightOn} from '../../web/wild-relief'
 
@@ -17,6 +19,8 @@ for(const c of [xc,...trails]){
   const v=-p.z,d=near(p.x,v);closest=Math.min(closest,d)
   assert(d>5.6,`${name}: somebody stands ${d.toFixed(1)} m from the track`)
   assert(!inWater(c,p.x,v),`${name}: somebody stands in the water`)
+  // The waves run up the beach. Whoever watches there stands above the wet sand.
+  if(riverOf(c)?.l.strand)assert(dry(c,p.x,v),`${name}: somebody stands where the waves reach`)
   // Nobody and nothing in front of a fence or behind it, between the ropes.
   for(const g of c.g){const [x,z]=across(g,p.x,v);assert(!(z<26&&z>-21&&Math.abs(x)<(g.k?ropeOffset(c,g):6)),`${name}: somebody stands in the way at fence ${g.num}: ${x.toFixed(1)}, ${z.toFixed(1)}`)}
  }
@@ -52,4 +56,11 @@ for(const c of [xc,...trails]){
  const of=told.of;told.of=()=>({events:[event as never]})
  const c=trails[3],m=feel(c).read(s);assert(Math.abs(m.clap.age-1.25)<1e-6);assert.deepEqual([m.clap.x,m.clap.z],[c.g[5].p[0],-c.g[5].p[1]])
  assert(feel(schooling).read(s).clap.age<0);s[0]=5990;assert(feel(c).read(s).clap.age<0,'Applause before the fence');s[0]=6000+8*120;assert(feel(c).read(s).clap.age<0,'Applause without an end');told.of=of
+}
+// At the rope they turn after the horse as it gallops past: towards it, one further than the other, in one smooth
+// movement, not for a horse far away and not for one behind their backs.
+{
+ const passing=(phase:number)=>Array.from({length:241},(_,i)=>{const x=(i-120)/2;return swings(Math.atan2(x,7),Math.hypot(x,7),phase)}),rows=[.3,1.4,2.6,4.1,5.7].map(passing)
+ for(const row of rows)row.forEach((v,i)=>{const x=(i-120)/2;assert(v*x>=0,'They turn away from the horse');assert(Math.abs(v)<1.24);assert(!i||Math.abs(v-row[i-1])<.08,'Somebody jumps round')})
+ const most=rows.map(row=>Math.max(...row));assert(Math.min(...most)>.4&&Math.max(...most)-Math.min(...most)>.15,'All turn alike');assert(swings(1,75,1)===0&&swings(3,10,1)===0)
 }
