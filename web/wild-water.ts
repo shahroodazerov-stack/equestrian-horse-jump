@@ -192,7 +192,7 @@ vec2 a=q;
     vec3 col=sky_*f;float cover=f;
     #ifdef TARN
     // Water off the peat is as brown as tea: a hand deep one still sees the stones, a yard deep nothing at all.
-    {float tea=(1.-exp(-max(0.,depth)*4.6))*smoothstep(1.25,.70,length(q-tarn_.xy)/tarn_.z)*(1.-f);vec3 brew=mix(peat_*3.4,peat_,smoothstep(.05,.75,depth))*(key*max(.25,sun.y)+fill)*.3183;col+=brew*tea;cover+=tea;}
+    {float tea=(1.-exp(-max(0.,depth)*3.4))*smoothstep(1.25,.70,length(q-tarn_.xy)/tarn_.z)*(1.-f);vec3 brew=mix(peat_*2.4,peat_,smoothstep(.05,.60,depth))*(key*max(.25,sun.y)+fill)*.3183;col+=brew*tea;cover+=tea;}
     #endif
     {vec3 hv=normalize(sun-eye);float v2=.0008+all_*1.4;vec2 gl=hv.xz/hv.y+s;float glint=exp(-dot(gl,gl)/(2.*v2))/(6.2832*v2*pow(hv.y,4.))*(.02+.98*pow(1.-clamp(dot(hv,sun),0.,1.),5.));float open_=here?textureLod(chart,uv,0.).b:1.;
      // Facets that catch the sun come and go. Each lives in a cell of the water that
