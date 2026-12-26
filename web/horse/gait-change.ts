@@ -109,7 +109,9 @@ export const letGo=(s:Float32Array)=>{const c=now.get(s);return c?.tick===s[0]&&
 // The fence that he goes to or over, if it is not the one whose turn it is: who has lost his way may jump another and go on, for eight
 // faults. The core keeps the number of the next one all the while (24). To his back it was no fence at all until he was off the
 // ground, and then the whole horse was thrown up by 14 cm in one tick.
-function facing(s:Float32Array,flies?:number){const i=s[19]>=0?flies===s[46]?undefined:flies:s[20];return i!==undefined&&i>0&&i!==s[24]?i:undefined}
+// Nobody jumps out of a walk: who has said no and is sent on right in front of the wall sees the one that he has just jumped for eight ticks each
+// time, and his neck went up for it by three degrees in one tick and came down again in another.
+function facing(s:Float32Array,flies?:number){const i=s[19]>=0?flies===s[46]?undefined:flies:s[20];return i!==undefined&&i>0&&i!==s[24]&&(s[19]>=0||s[6]>1)?i:undefined}
 // The one that he is in the air over: the core counts on in the middle of the flight. Between two ticks he is off already before the
 // tick of the take-off is over.
 function overOf(s:Float32Array,ride:object){

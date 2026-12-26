@@ -34,7 +34,7 @@ import {sight,sightsOf} from './sights'
 import {quartersOf} from './stride-behind'
 import {strideOf} from './style-table'
 import {schooled} from './schooled'
-import {busyWith,changeOf,readiness,slowed,stillThere,watch} from './gait-change'
+import {busyWith,changeOf,readiness,slowed,steady,stillThere,watch} from './gait-change'
 import {unsure} from './doubt'
 import {fights,offended} from './temper'
 import {add,bell,blank,bounded,moodAt,type Mood,type Rode,type Way} from './reactions'
@@ -96,7 +96,7 @@ export function stands(t:number,{seed=0,ease=0,manner,row}:Pick<Way,'seed'|'ease
 // c is the ring he is in, since riding 26: then what he looks at is there. stood is how long he has been standing, rung
 // how long ago the bell was.
 export type Where={c:Rode['c'],stood:number,rung:number}
-export function ridden(m:Mood,t:number,seed:number,s:Float32Array,w:number,{look,jig,fret=0}:{look:number,jig:number,fret?:number}={look:0,jig:0},where?:Where){
+export function ridden(m:Mood,t:number,seed:number,s:Float32Array,w:number,{look,jig,fret=0,sways=0}:{look:number,jig:number,fret?:number,sways?:number}={look:0,jig:0},where?:Where){
  const v=s[4],still=1-clip(v/.6),slow=1-clip((v-1.7)/1.6),canter=clip((v-3.6)/1.2),prep=where?clip(readiness(s,26)):clip(s[36])
  const blown=smooth((s[12]-.10)/.30)*slow
  // And in the last third of a round already he fills himself with every stride. Up to riding 25 the first of it was seen at the walk.
@@ -131,6 +131,9 @@ export function ridden(m:Mood,t:number,seed:number,s:Float32Array,w:number,{look
  if(stare){const side=seen.b*7%1>.5?1:-1;m.bend+=side*.19*stare;m.face+=side*.15*stare;m.neck+=.075*stare;m.head+=.03*stare;for(const i of [0,1])m.ears[i]=m.ears[i]*(1-stare)+.85*stare}
  // A hot one that may not go throws its head up against the hand.
  const toss=turnOf(t,8.9,1,seed,8);if(toss.a<.7*jig){const a=calmly*jig*(1-.6*canter)*bell(toss.age,.13,.03,.42);m.neck+=.11*a;m.head+=.14*a;m.jaw+=.3*a;m.ears[0]-=.4*a;m.ears[1]-=.4*a}
+ // A back that swings has a tail that swings with it, once to each side in every stride. It hangs still in front of a fence, on a hard hand and as
+ // soon as something has offended her: whoever rides her sees in it whether she is content.
+ if(where&&sways)m.swish+=w*sways*.70*(1-smooth(Math.abs(m.swish)/.6))*smooth((v-1.2)/1.2)*(1-smooth(prep/.35))*(1-smooth(m.clamp/.45))*(1-smooth(steady(s,St.Against)/.4))*Math.cos(2*Math.PI*s[7])
  // In the canter he blows the dust out with the beat.
  const blow=turnOf(t,17,1.6,seed,4);if(blow.a>.35)snort(m,blow.age,w*(1-still)*(1-prep)*.7)
  return bounded(m)
