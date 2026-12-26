@@ -222,6 +222,8 @@ export function linen(tone:T.Color,pipe=tone){
 export function stretch(dye:T.Color,mended?:Build){
  // White cloth throws back somewhat more than half of the light. What is brighter loses its folds in the sun.
  const tone=dye.clone().multiplyScalar(Math.min(1,.56/Math.max(.001,dye.r,dye.g,dye.b)))
+ // White sports cloth is washed with a brightener that gives back blue. Without it it stands there like chalk.
+ const white=Math.max(0,Math.min(1,(Math.min(tone.r,tone.g,tone.b)-.30)/.16));tone.multiply(new T.Color(1-.025*white,1-.008*white,1+.035*white))
  const at=mended?new T.Vector3(.018,-mended.thigh+.004,-mended.hip-.042):undefined
  return stuff({key:at?'mended':'',rough:.80,shine:.6,sheen:.25,fibres:.35,sheenRough:.5,sheenTone:pale(tone,.12)},{tone0:{value:tone},...(at?{knee:{value:at}}:{})},'uniform vec3 tone0;vec3 tl;float grip_,relief_,shut_,dots_;vec2 slope_;'+(at?'uniform vec3 knee;':'')+`
  // How high the cloth lies in its folds, in metres, and how much light they shut out.
@@ -258,7 +260,7 @@ export function stretch(dye:T.Color,mended?:Build){
   // the seat of the breeches frayed into grey dots. So each pixel asks for itself, and where a fold is narrower than three it fades.
   float cut_,h0_=pulled_(q,cut_),less_;vec3 across_=dFdx(q),upward_=dFdy(q);float gone_=exp(-sq_(max(length(across_),length(upward_))/.011));
   slope_=gone_>.01?gone_*(vec2(pulled_(q+across_,less_),pulled_(q+upward_,less_))-h0_):vec2(0.);
-  diffuseColor.rgb*=1.-.36*min(1.,cut_);shut_=min(1.,cut_);
+  diffuseColor.rgb*=1.-.20*min(1.,cut_);shut_=min(1.,cut_);
   // Whoever has groomed and ridden carries it on the leg: short hairs of the horse, and dust where the thigh meets the flap.
   float lies_=.62*smoothstep(.05,-.10,q.y)*smoothstep(1.9,.2,edge_+1.)+.10,coat_=0.;
   HAIRS(at,58.) HAIRS(at+.31,83.)
@@ -276,10 +278,12 @@ export function stretch(dye:T.Color,mended?:Build){
   vec3 flat_=normal,see_=normalize(vViewPosition);normal=relief(normal,-vViewPosition,relief_,slope_);
   float away_=dot(normal,see_),least_=min(.16,max(.02,dot(flat_,see_)));if(away_<least_)normal=normalize(normal+see_*(least_-away_)*1.02);
   normal=bend(normal,-vViewPosition,at,(tl.xy*2.-1.)*.40*exp(-length(fwidth(at))*420.));`,`
-  reflectedLight.indirectDiffuse*=1.-.38*shut_;reflectedLight.directDiffuse*=1.-.16*shut_;`)
+  reflectedLight.indirectDiffuse*=1.-.34*shut_;reflectedLight.directDiffuse*=1.-.16*shut_;
+  // A leg is round. Where the cloth turns away it lies against saddle, boot and coat, and less of the hall reaches it.
+  {float turns_=1.-smoothstep(.0,.62,dot(nonPerturbedNormal,normalize(vViewPosition)));reflectedLight.indirectDiffuse*=1.-vec3(.40,.37,.31)*turns_;sheenSpecularIndirect*=1.-.8*turns_;}`)
 }
 export function polished(tone:T.Color,finish:string){
- return stuff({rough:.40,coat:.62,coatRough:.15},{tone0:{value:tone},tone1:{value:new T.Color().setRGB(.150,.060,.0235)},topped:{value:finish==='tops'?1:0},lacquer:{value:finish==='patent'?1:0}},'uniform vec3 tone0,tone1;uniform float topped,lacquer;float turned;vec3 tl;float dust,relief_,worn,shine_,fold,dent_,stem_;vec2 sk;',`
+ return stuff({rough:.38,coat:.8,coatRough:.18},{tone0:{value:tone},tone1:{value:new T.Color().setRGB(.150,.060,.0235)},topped:{value:finish==='tops'?1:0},lacquer:{value:finish==='patent'?1:0}},'uniform vec3 tone0,tone1;uniform float topped,lacquer;float turned;vec3 tl;float dust,relief_,worn,shine_,fold,dent_,stem_;vec2 sk;',`
   sk=vec2(at.x*.36,at.y);tl=woven(${layer('leather')},sk*13.).rgb;float hgt=body.x,rear=abs(at.x-.5)*.36;
   float shaft=smoothstep(.02,.05,hgt);stem_=smoothstep(.05,.13,hgt);float px_=length(fwidth(sk)),near_=1.-smoothstep(.0006,.0022,px_);
   // Zip and its facing down the back, a turned band at the top.
@@ -313,7 +317,17 @@ export function polished(tone:T.Color,finish:string){
  `,'roughnessFactor+=.30*dust+.12*(tl.b-.5)+.10*(worn-.5)-.14*lacquer-.13*shine_-.10*clamp(fold,-1.,1.);roughnessFactor=clamp(roughnessFactor,.12,.95);',`
   normal=relief(normal,-vViewPosition,relief_);normal=bend(normal,-vViewPosition,sk,(tl.xy*2.-1.)*.24*(1.-.9*lacquer));`,`
   reflectedLight.indirectSpecular*=mix(.62,1.,stem_)*(1.+.8*clamp(fold,-.8,0.));
-  clearcoatSpecularDirect*=1.-dust;clearcoatSpecularIndirect*=(1.-dust)*mix(.7,1.25,stem_)*(1.+.8*clamp(fold,-.8,0.));`)
+  clearcoatSpecularDirect*=1.-dust;clearcoatSpecularIndirect*=(1.-dust)*mix(.7,1.25,stem_)*(1.+.8*clamp(fold,-.8,0.));
+  // Seen from the height of a face a shaft mirrors the sand, all of it the same brown, and stood there as a sock. What makes it leather
+  // is the streak: the light runs down the whole length of the shaft, whatever its height, and breaks in every dent.
+  reflectedLight.indirectSpecular*=1.-.45*stem_*(1.-turned);clearcoatSpecularIndirect*=1.-.25*stem_*(1.-turned);
+#if NUM_DIR_LIGHTS>0
+  {vec3 up_=viewMatrix[1].xyz,to_=normalize(vViewPosition),half_=normalize(to_-dot(to_,up_)*up_)+.85*normalize(directionalLights[0].direction-dot(directionalLights[0].direction,up_)*up_),round_=normal-dot(normal,up_)*up_;
+   float turn_=dot(normalize(round_+1e-4),normalize(half_+1e-4)),much_=nn(vec3(sk.x*21.,body.x*13.,4.+sign(body.z))),streak_=.13*smoothstep(.45,1.,turn_)+(.80+1.0*much_)*pow(smoothstep(.915,.998,turn_),1.2);
+   vec3 light_=reflectedLight.indirectDiffuse/max(diffuseColor.rgb,vec3(.004));light_=mix(light_,vec3(dot(light_,vec3(.2126,.7152,.0722))),.75);
+   clearcoatSpecularIndirect+=light_*stem_*(1.-turned)*(1.-dust)*(.070+.035*shine_)*streak_*(1.+.8*clamp(fold,-.8,.5));}
+#endif
+`)
 }
 // A riding glove: goat leather, a back of stretch cloth, ribs over the knuckles and thread that can be
 // seen. All of it is drawn in one pattern (gloves.py): below the slopes and the wear, above the thread,
