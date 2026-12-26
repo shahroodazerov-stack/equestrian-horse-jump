@@ -41,11 +41,11 @@ export function opened(c:K.Career,was:Stood,on:K.Career,o:{rank?:number,invited?
  if(up){const open=calendar(c.season).some(s=>s.week>y.week&&s.level<=(K.licensed(y)?stars:0)&&ordinary(s)&&classes(s).some(k=>k.need===up.h.grade));return yes(open?tr`${K.metres(up.h.grade)} is open to ${up.h.name} now.`:tr`${up.h.name} is ready for ${K.metres(up.h.grade)}.`)}
  if(lic>was.l&&lic<3)return yes(tr`Licence ${lic} of 3.`)
  const climb=before-rank
- if(rank&&!before)return yes(tr`On the world list, ${ordinal(rank)}.`)
- if(rank&&climb>4)return yes(tr`${climb} places up in the world, ${ordinal(rank)}.`)
+ if(rank&&!before)return yes(tr`On the world list from Monday, ${ordinal(rank)}.`)
+ if(rank&&climb>4)return yes(tr`${ordinal(rank)} in the world on Monday, ${counted(climb,'place')} up.`)
  const step=pairs.filter(q=>q.h.grade===q.grade&&q.h.good>q.good).sort((a,b)=>K.roundsFor(a.grade)-a.h.good-K.roundsFor(b.grade)+b.h.good)[0]
  if(step)return yes(tr`${step.h.name}: ${step.h.good} of ${K.roundsFor(step.grade)} good rounds for ${K.metres(step.grade+5)}.`)
- if(rank&&climb>0)return yes(tr`${counted(climb,'place')} up in the world, ${ordinal(rank)}.`)
+ if(rank&&climb>0)return yes(tr`${ordinal(rank)} in the world on Monday, ${counted(climb,'place')} up.`)
  return missing(c,rank,o.horse)
 }
 // The nearest thing that is still shut, and what it takes. The horse that has just been ridden

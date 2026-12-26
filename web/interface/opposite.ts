@@ -19,7 +19,7 @@ export type Field={him?:Opposite,ridden?:[number,number],clear?:number}
 export const worn=(mount=mountOf(app.course,app.horse))=>{const l=lookOf(mount);return [l.horse.coat,l.rider.jacket,l.horse.pad]}
 function inCareer():Field{
  const life=app.disk.career,y=life?.state,t=life&&K.ticket(life),l=y?.visit?.live;if(!y||!t||!l)return {}
- const all=K.order(y,t.cls,l,t.stage),at=all.findIndex(q=>!q.id),ran=all.slice(0,Math.max(0,at)),world=new Map(K.ranks(life).map(q=>[q.id,q.place]))
+ const all=K.order(y,t.cls,l,t.stage),at=all.findIndex(q=>!q.id),ran=all.slice(0,Math.max(0,at)),world=new Map(K.official(life).map(q=>[q.id,q.place]))
  const as=(id:number,tag:string,best?:Opposite['best']):Opposite=>({who:{place:1,name:K.nameOf(y,id),team:K.teamOf(y,id),horse:all.find(q=>q.id===id)?.h??''},tag,...(world.has(id)?{world:world.get(id)}:{}),...(best?{best}:{})})
  const out:Field={ridden:[ran.length,all.length]},q=K.chase(y,t.cls,l,t.stage);if(q)return {...out,him:as(q.id,tr`Leads`,{faults:0,time:q.time})}
  const strongest=(ids:number[])=>[...ids].sort((a,b)=>(world.get(a)??9999)-(world.get(b)??9999))[0]

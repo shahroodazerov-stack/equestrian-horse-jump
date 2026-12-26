@@ -83,7 +83,7 @@ function pairHtml(kind:'me'|'him',tag:string,name:string,team:string,horse:strin
 }
 function pairs(c:Course,f:Field){
  const me=entrant(),life=app.disk.career,own=colourOf(mountOf(c,app.horse)),g=goal(c,f),him=f.him
- return `<div class="pairs">${pairHtml('me',f.ridden||him?tr`You ride next`:'',me.name,me.team,entryName(c,app.horse),c.entry&&life?.state?K.rankOf(life):0,own)}${g?`<div class="goal"><small>${g[0]}</small><b>${g[1].replace(' / ','<i>/</i>')}</b></div>`:'<div></div>'}${him?pairHtml('him',him.tag,him.who.name,him.who.team,him.who.horse,him.world,colourBeside(looksOf(him.who,worn(),c.entry?.rider),own),him.tag===tr`Clear`):'<div></div>'}</div>`
+ return `<div class="pairs">${pairHtml('me',f.ridden||him?tr`You ride next`:'',me.name,me.team,entryName(c,app.horse),c.entry&&life?.state?K.placeOf(life):0,own)}${g?`<div class="goal"><small>${g[0]}</small><b>${g[1].replace(' / ','<i>/</i>')}</b></div>`:'<div></div>'}${him?pairHtml('him',him.tag,him.who.name,him.who.team,him.who.horse,him.world,colourBeside(looksOf(him.who,worn(),c.entry?.rider),own),him.tag===tr`Clear`):'<div></div>'}</div>`
 }
 type Choice=[act:string,name:string,state?:string]
 function choices():[Choice[],Choice[]]{

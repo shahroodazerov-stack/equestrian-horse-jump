@@ -12,6 +12,7 @@ import {isDrawn} from '../../content/drawn'
 import {cut,shortened} from '../../content/jumpoff'
 import {calendar,places} from '../../content/season-plan'
 import {classes,courseOf,turned} from '../../web/contest'
+import {faceOff,sameRing} from '../../web/interface/face-off'
 import {skills} from '../../tools/riding/players'
 import {clear,round} from '../../tools/riding/round'
 import {empty} from '../../web/sim'
@@ -58,3 +59,17 @@ for(const s of calendar(1).filter(s=>!places[s.place].land)){
  }
 }
 console.log(`${n} jump-offs, ${Math.round(share/n*100)}% of the first round on average, ${rode} rides clear`)
+// --- The page before it ----------------------------------------------------------------
+// The ring of the first round still stands there, and the two meet in it for the first picture. So
+// it has to be known as the same place, and there has to be room for both between its fences.
+{
+ let pairs=0
+ for(const s of calendar(2)){const at=places[s.place];if(at.land)continue
+  for(const k of classes(s))if(k.kind==='grandprix'||k.kind==='jumpoff'){
+   const [a,b]=[0,1].map(i=>visit(courseOf(s,2,k,i),at.site!,0,at.sand,at.site===0&&k.kind==='grandprix'))
+   assert.ok(sameRing(a,b),s.id+' '+k.id+': the jump-off is in the ring of its round')
+   if(pairs++%12===0)assert.ok(faceOff(a,16/9,true)?.his,s.id+' '+k.id+': room for the two')
+  }}
+ assert.ok(pairs>100)
+ const other=visit(coursesAt(1)[0],1,0,stops[1].sand);assert.ok(!sameRing(other,visit(coursesAt(2)[0],2,0,stops[2].sand)),'Another town is another ring')
+}

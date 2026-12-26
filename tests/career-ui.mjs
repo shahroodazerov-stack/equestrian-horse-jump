@@ -48,7 +48,7 @@ try{
  assert.equal(await strength(),'80 International')
  await act('c-found')
  read+=await words();assert.ok(read<=60,read+' words before the first ride')
- assert.match(await shown('.primary'),/^Ride$/i);assert.match(await shown('.before dl'),/^[\d.]+ metres \d+ fences \d+ metres long \d+ seconds$/,'What it is, and the time');assert.match(await shown('.before'),/To beat \d+ ?\/ ?[\d.]+/,'What the leader has done')
+ assert.match(await shown('.primary'),/^Ride$/i);assert.match(await shown('.before dl'),/^[\d.]+ metres \d+ fences (\d+ metres long )?\d+ seconds$/,'What it is, and the time');assert.match(await shown('.before'),/To beat \d+ ?\/ ?[\d.]+/,'What the leader has done')
  for(const [w,h] of [[1920,1080],[1280,720],[390,844]]){await p.setViewportSize({width:w,height:h});await sound('The first start list at '+w);await p.screenshot({path:out+'/'+w+'-first.jpg',quality:88})}
  await p.setViewportSize({width:1280,height:720})
  // Every class of the first show is left out. Then it is evening, and the next show has

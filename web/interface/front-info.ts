@@ -21,7 +21,7 @@ import {todayLine} from './today-page'
 const mine=()=>app.disk.career?.state?app.disk.career:undefined
 // Flag, name, and in a career the place in the world and the money.
 export function whoHtml(){
- const c=mine(),p=c?{name:c.state!.name,team:c.state!.team}:entrant(),rank=c?K.rankOf(c):0
+ const c=mine(),p=c?{name:c.state!.name,team:c.state!.team}:entrant(),rank=c?K.placeOf(c):0
  return `<p class="pair">${teamFlag(p.team)}<b>${rider(p.name)}</b>${rank?`<span>${tr`World`} <b>${rank}</b></span>`:''}${c?`<span>${money(c.cash)}</span>`:''}</p>`
 }
 type Next={act:string,when:string,place:string,what:string,prize?:string,pic:string}
