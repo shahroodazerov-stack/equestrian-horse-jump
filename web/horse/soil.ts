@@ -43,7 +43,8 @@ const colourOf=(c:Course,to:T.Color)=>{
 // much: dust, drops, grass, mud. marks: scraped by a fall on the knees and by a slip on the
 // quarters, left and right each. more: how wet the dirt still is, how high the last water
 // stood, how much came through it, and a number of this ride, so that no two look alike.
-export type Dirt={much:{value:T.Vector4},marks:{value:T.Vector4},more:{value:T.Vector4},tone:{value:T.Color}}
+// ride: what can come to him on this ride at all, known before it begins and the same to its end. Without it he stands at home and stays clean.
+export type Dirt={much:{value:T.Vector4},marks:{value:T.Vector4},more:{value:T.Vector4},tone:{value:T.Color},ride?:{soil:boolean,grass:boolean,rain:boolean}}
 // Four noughts written out: a Vector4 of its own accord ends in a 1, and that is mud up to the elbow.
 export const clean=():Dirt=>({much:{value:new T.Vector4(0,0,0,0)},marks:{value:new T.Vector4(0,0,0,0)},more:{value:new T.Vector4(0,0,0,0)},tone:{value:new T.Color(...turf)}})
 const smooth=(x:number)=>{const t=clip(x);return t*t*(3-2*t)}
@@ -87,7 +88,7 @@ export function soilAt(c:Course,events:readonly Told[],tick:number,spent:number,
 }
 // Made with the horse, asked before every picture. Outside a ride nothing is on him.
 export function soiling(c:Course|undefined,dirt:Dirt,water?:T.Vector2){
- if(c)colourOf(c,dirt.tone.value)
+ if(c){colourOf(c,dirt.tone.value);dirt.ride={soil:c.mode!==1,grass:groundOf(c,0).grass>0,rain:everWet(conditionsOf(c))}}
  return (s:Float32Array,way:Way)=>{
   const ride=way.told??way.ride
   if(!c||!ride||c.mode===1){dirt.much.value.set(0,0,0,0);dirt.marks.value.set(0,0,0,0);return}
@@ -193,6 +194,7 @@ export const soilPars=`
   soilWet*=thick*(1.-dryish);
   soilHigh=max(max(.0011*sqrt(max(0.,a.y))*a.x,.0004*b.x),mud*(.0008+.0022*clamp(here*3.,0.,1.)*(.4+torn))+.0006*press);
   // The juice of the grass on horn and pastern, and bits of it that stick there.
+  #ifndef SAND_
   if(dirtMuch.z>.01&&y_<.42){
    float at_=atan(R.z-sign(R.z)*.167,R.x-(ahead?.66:-.745)),juice=dirtMuch.z*kept*smoothstep(.30,.03,y_+.10*mid)*clamp(.45+1.1*mid+.8*small+.4*low,0.,1.);
    soilDye=mix(soilDye,vec3(.070,.074,.024)*(1.+.5*small),juice*(1.-.7*thick)/max(.001,max(juice,soilCover))*step(.001,juice));soilCover=max(soilCover,juice*.62);
@@ -207,6 +209,7 @@ export const soilPars=`
     }
    }
   }
+  #endif
  }
 `
 export const soilUniforms=(d:Dirt)=>({rounds:{value:1},dirtMuch:d.much,dirtMarks:d.marks,dirtMore:d.more,dirtTone:d.tone})
