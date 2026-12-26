@@ -57,8 +57,8 @@ export function standOf(c:Course,aspect:number,floor:Floor=()=>0):Stand{
  return arena(c,aspect)
 }
 // He hangs on a long arm: half a metre to and fro in most of a minute.
-export function drift(e:Stand,seconds:number):Stand{
- const t=seconds*.15,dx=e.to[0]-e.at[0],dz=e.to[2]-e.at[2],n=hypot(dx,dz)||1,a=.8*sin(t),b=.22*(1-cos(t*.8)),d=.7*(1-cos(t*.6))
+export function drift(e:Stand,seconds:number,much=1):Stand{
+ const t=seconds*.15,dx=e.to[0]-e.at[0],dz=e.to[2]-e.at[2],n=hypot(dx,dz)||1,a=.8*much*sin(t),b=.22*much*(1-cos(t*.8)),d=.7*much*(1-cos(t*.6))
  return {...e,at:[e.at[0]-dz/n*a+dx/n*d,e.at[1]-b,e.at[2]+dx/n*a+dz/n*d]}
 }
 // The way down: one arm movement. He goes forward first and is level with the

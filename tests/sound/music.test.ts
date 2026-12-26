@@ -30,10 +30,10 @@ for(const hz of [44100,48000])for(const t of [circle.long,circle.margin])assert.
 assert.ok(circle.long>=100&&circle.long<=140&&circle.starts.every((t,i,a)=>t<circle.long&&(!i||t>a[i-1]+10)))
 
 // --- The score, in its own words. The wipe brings a style sheet, so it is read and not loaded.
-const meets=+readFileSync('web/show/replay/wipe.ts','utf8').match(/meets=(\d+)/)![1]
+const meets=+readFileSync('web/show/replay/wipe.ts','utf8').match(/stays=(\d+)/)![1]
 const score=readFileSync('tools/music/score.py','utf8')
 assert.ok(score.includes('lap = 13.9 / 8')&&score.includes("[13.0 + lap * k for k in range(8)]")&&Math.abs(lap-13.9/8)<1e-9&&start===13)
-assert.ok(score.includes("'at': [.12, .66]")&&Math.abs(.12+.54/2-meets/1000)<1e-9,'The third note falls where the bars meet')
+assert.ok(score.includes("'at': [.12, .66]")&&Math.abs(.12+.54/2-meets/1000)<1e-9,'The third note falls where the plate gets small')
 assert.equal(start,full.slice(0,3).reduce((t,c)=>t+c.long,0),'The lap begins with its first picture');assert.ok(lapping(full[3].shot))
 assert.ok(opening(rideIn).from===0&&opening(rideIn).long<rideIn+1&&opening(3.6).long<3.6)
 

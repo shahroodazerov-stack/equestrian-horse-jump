@@ -61,7 +61,7 @@ export const fallPars=`
  }
 `
 // How much of it there is. The folds run out before the hem of the skirts, where coat and lining meet, and before the cuff with its buttons.
-const ends=(edge:string,y:string,arm:string)=>`(${edge}>0.?(${arm}<0?max(smoothstep(.02,.18,${edge}),smoothstep(-.06,-.02,${y})):smoothstep(.55,1.,${edge})):1.)`
+const ends=(edge:string,y:string,arm:string)=>`(${arm}<0?max(smoothstep(.02,.18,${edge}),smoothstep(.02,.06,${y}))*smoothstep(-.02,.06,${y}):smoothstep(.55,1.,${edge}))`
 export const fallEnds=ends('trim.r','q.y','arm_')
 // In the vertex shader: along its normal, after the skirts of one who stands.
 export const fallMove=`if(fall_.x>0.&&int(_rest.w*32.767+.5)==0&&color.a<.75){

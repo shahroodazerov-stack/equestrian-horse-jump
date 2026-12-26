@@ -63,3 +63,8 @@ export function ringCrew(c:Course|undefined,round:Round,things?:readonly {x:numb
  }})
  return out
 }
+// Two more of them for the pictures of television, web/show/foreground.ts says where.
+export const crewShown=(c:Course|undefined):Guest[]=>!c?.circuit||c.home||c.mode!==0&&c.mode!==3?[]:[0,1].map(i=>{
+ const site=c.circuit!.site,n=i+site
+ return {x:0,y:-9,z:0,yaw:0,size:.98+.05*i,phase:2.3*i+site,shade:1,stand:true,who:27+n%2,follow:.6,sheet:'standing',mirror:false,tilt:0,packed:0,sky:1,job:'hand',...uniform(site,n),going:0,step:0,bends:0}
+})

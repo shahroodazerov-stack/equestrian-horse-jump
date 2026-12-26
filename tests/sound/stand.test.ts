@@ -156,7 +156,9 @@ for(const [name,p] of Object.entries({arena,hall,small}))for(let seed=1;seed<40;
  const l=Object.fromEntries(Object.entries(results).map(([k,o])=>[k,ovation(o,p,seed*977)])),loud=Object.fromEntries(Object.entries(l).map(([k,x])=>[k,total(x,1,5)]))
  assert.deepEqual(ovation(results.clear,p,seed*977),l.clear)
  assert.ok(loud.clear>loud.four+3&&loud.four>loud.eight+1&&loud.eight>loud.many+1&&loud.many>loud.out+1.5,JSON.stringify(loud))
- for(const k of ['clear','four','eight','many'])assert.ok(end(l[k])>=6&&end(l[k])<=9,`${name} ${k} lasts ${end(l[k])}`)
+ // A clear round is clapped as far as the gate, wherever there is a stand.
+ assert.ok(p.size>.2?end(l.clear)>13&&end(l.clear)<16:end(l.clear)>=6&&end(l.clear)<=9,`${name} clear lasts ${end(l.clear)}`)
+ for(const k of ['four','eight','many'])assert.ok(end(l[k])>=6&&end(l[k])<=9,`${name} ${k} lasts ${end(l[k])}`)
  assert.ok(end(l.out)<4.5&&l.out.every(c=>c.group==='one'))
  assert.ok(end(l.clear)>end(l.four)&&end(l.four)>end(l.many))
  // It dies one by one: the blocks have stopped, single hands go on, and no two of
@@ -172,7 +174,7 @@ for(const [name,p] of Object.entries({arena,hall,small}))for(let seed=1;seed<40;
  // A lead and a home rider only add. What sounds already is not touched.
  for(const more of [{lead:true},{home:true},{lead:true,home:true}]){
   const big=ovation({...results.clear,...more},p,seed*977);assert.deepEqual(big.slice(0,l.clear.length),l.clear)
-  assert.ok(big.length>l.clear.length&&total(big,1,6)>total(l.clear,1,6)+.5&&end(big)<=9.1)
+  assert.ok(big.length>l.clear.length&&total(big,1,6)>total(l.clear,1,6)+.5&&end(big)<=Math.max(9.1,end(l.clear)))
  }
  table[name]=Object.entries(loud).map(([k,v])=>`${k} ${v.toFixed(0)} dB ${end(l[k]).toFixed(1)} s`).join(', ')
 }

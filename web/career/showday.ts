@@ -22,6 +22,7 @@ import * as K from '../career'
 import {courseOf,type Class} from '../contest'
 import type {Memory,Round} from './facts'
 import * as W from './weekend'
+import {floorAt,floorOf} from '../../content/small'
 import {older,strain,versionFor} from './riding'
 import {drilled} from './training'
 
@@ -73,6 +74,9 @@ export function mountFor(c:K.Career,h:number):Mount{
  const day=o.list[o.v.live?.i??o.v.next]?.day,met=o.v.warm?.find(q=>q.day===day&&q.h===h)?.n,been=o.v.done.some(d=>d?.horse===h)
  return drilled(W.today(m,{met,been}),y.horses.find(q=>q.id===h)!.drill)
 }
+// Before riding 30 every ring ended at 44 m. In a hall that is as narrow as it looks the horse went on
+// through the rail and the wall there, so a class that is under way in one goes on with the riding of today.
+const walled=30,narrow=(t:K.Ticket)=>{const site=places[t.show.place]?.site;return site!==undefined&&(t.course.mode===0||t.course.mode===3)&&floorOf({id:t.course.id,home:t.course.home,circuit:{site,mount:0,sand:true}}).half<floorAt().half}
 // What a ride gets from the career, in the terms of web/run.ts: the riding of its
 // class, the horse as it is today and how tired it is. Between two classes, for the
 // warm-up and for a horse of the market that is tried, `name` says which horse.
@@ -80,7 +84,7 @@ export function mountFor(c:K.Career,h:number):Mount{
 export type Today={version:number,mount:Mount,fatigue:number}
 export function today(c:K.Career,name?:string):Today|undefined{
  const y=c.state,t=y&&K.ticket(c);if(!y)return
- if(t){const version=Math.min(versionFor(t.course.mode),y.visit!.live!.v??older);return {version,mount:mountFor(c,t.horse.id),fatigue:version===older?t.fatigue:strain(t.fatigue)}}
+ if(t){const own=versionFor(t.course.mode),begun=Math.min(own,y.visit!.live!.v??older),version=begun<walled&&narrow(t)?own:begun;return {version,mount:mountFor(c,t.horse.id),fatigue:version===older?t.fatigue:strain(t.fatigue)}}
  const own=y.horses.find(h=>h.name===name),h=own??y.market.find(h=>h.name===name)
  return h&&{version:versionFor(0),mount:own?mountFor(c,own.id):K.bodyOf(y,h),fatigue:own?strain(K.fatigueOf(own)):0}
 }

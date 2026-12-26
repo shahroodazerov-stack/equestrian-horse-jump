@@ -68,7 +68,7 @@ export class RivalShot{
  stand(dt:number,you:Float32Array){this.pose(dt,[you[1],you[2]])}
  plate(on:boolean){
   document.getElementById('leads')?.remove();if(!on)return
-  const q=this.leader;el('hud').insertAdjacentHTML('beforeend',`<div id="leads" role="status">${teamFlag(q.team)}<b>${named(q.name)}</b><span>${q.faults?q.faults+" / ":""}${seconds(q.time)}</span></div>`)
+  const q=this.leader;el('hud').insertAdjacentHTML('beforeend',`<div id="leads" role="status">${teamFlag(q.team)}<b>${named(q.name)}</b><span>${q.faults?q.faults+" / ":""}${seconds(q.time)}</span>${q.word?`<q>${q.word}</q>`:''}</div>`)
  }
  drop(){this.plate(false);this.friend.drop();for(const m of this.marks as (Object3D&{geometry?:{dispose():void},material?:{dispose():void}})[]){app.view.scene.remove(m);m.geometry?.dispose();m.material?.dispose()}}
 }

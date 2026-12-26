@@ -30,6 +30,8 @@ async function walk(share){
   performance.setResourceTimingBufferSize(6000);localStorage.setItem('last-stride-first','1');localStorage.setItem('athens-04',JSON.stringify({quality:q}))
   const real=requestAnimationFrame.bind(window),clock=performance.now.bind(performance);let mine=0,held=false,queue=[]
   performance.now=()=>held?mine:clock();window.requestAnimationFrame=f=>{if(!held)return real(f);queue.push(f);return queue.length}
+  // The clock is held here, and the answer of the second core would never come: the page does that work itself.
+  const Core=Worker;window.Worker=class extends Core{constructor(url,o){if(String(url).includes('second-core'))throw Error('No second core here');super(url,o)}}
   window.hold=()=>{mine=clock();held=true};window.tick=ms=>{mine+=ms;const q=queue;queue=[];for(const f of q)f(mine)}
  },Number(process.env.Q||3))
  await p.goto(base);await p.waitForSelector('.home')
@@ -48,7 +50,7 @@ async function walk(share){
   const t=Date.now();faults=[];let found=[],lit=[0,0]
   try{
    await p.evaluate(n=>Q.scenes[n].open(),n)
-   for(let i=0;;i++){if(await p.evaluate(n=>{tick(4);return Q.scenes[n].up()},n))break;if(Date.now()-t>90000)throw Error('It does not come to light in 90 s');await p.waitForTimeout(40)}
+   for(let i=0;;i++){if(await p.evaluate(n=>{tick(4);return Q.scenes[n].up()},n))break;if(Date.now()-t>200000)throw Error('It does not come to light in 200 s');await p.waitForTimeout(40)}
    // The pointer is over him before anybody asks where he is, as it is when a player begins.
    await p.mouse.move(W/2-3,H/2);await p.mouse.move(W/2,H/2);const light=Date.now()
    const s=await p.evaluate(n=>{const s=Q.scenes[n];Q.goes(s.first??.6);return {runs:s.runs??0,hand:s.hand?.(),to:s.to?.()}},n),at=Date.now()

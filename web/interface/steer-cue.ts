@@ -13,11 +13,13 @@ import {followLine,type RideEvent} from '../sim'
 import type {Ride} from '../vault'
 import {aidsOf,presetOf} from './aids'
 import {Astray,type Asks} from './astray'
-import {learned,own} from './lesson-book'
+import {learned,led,own} from './lesson-book'
 import {holds} from './lent-line'
 import {IdleHand} from './idle-hand'
 import {LostLine} from './lost-line'
 import {OwnTurn} from './own-turn'
+import {SharedTurn} from '../ride/shared-turn'
+import {isFirstNight} from './first-class'
 import {BeforeWide,takeBack} from './before-wide'
 import {DyingCanter} from './dying-canter'
 import {InsideLine} from './inside-line'
@@ -36,6 +38,7 @@ const told=(run:Run)=>run.follow&&(idle.led&&run.s[0]-idle.since<720||found.lent
 // The page names the key for the line, to follow it or to steer.
 export const offered=()=>app.run.follow?told(app.run):!!asks?.turn&&!asks.back
 let watch=new Astray(),asks:Asks|undefined,fresh=false,began=0
+let slow=0,cantered=false
 const beside=new WeakMap<Ride,number>()
 // Seconds that a round went beside the line, as far as this page has seen it.
 export const strayed=(ride:Ride)=>beside.get(ride)??0
@@ -47,8 +50,10 @@ export const lineFound=()=>found.on&&!app.run.replaying&&leads(app.run)&&app.cfg
 const mayLead=()=>{const mine=aidsOf(app.cfg);return mine.line||presetOf(mine)==='novice'}
 export function sets(run:Run){
  found.begin();turns.begin();doubts=0;dies=false;canter.begin();wide.begin();shorter.begin();won=undefined;fallen=0;inside=0;back=false
- asks=undefined;began=0;idle.begin()
+ asks=undefined;began=slow=0;cantered=false;idle.begin()
  if(idle.led&&leads(run)&&!run.follow){run.follow=run.rec.follow=true;idle.since=run.s[0]}
+ // While the line is lent to somebody new, the turns are asked of him.
+ if(app.lessonAt<0)run.shares=run.follow&&leads(run)&&run.course.mode!==2&&(led(app.disk)||isFirstNight(run.course))?new SharedTurn(run.path):undefined
  fresh=!learned(app.disk.best,1)&&!app.disk.rides.some(r=>own(r)&&r.version>=ownBody&&r.steps.length>200);watch=new Astray(fresh)
 }
 export function sees(run:Run){
@@ -61,13 +66,16 @@ export function sees(run:Run){
  shorter.look(s[1],s[2],run.j,run.path,c.mode!==2&&!run.follow&&!run.round&&s[19]<0&&s[25]>=0)
  asks=watch.look(s,hand,run.path,run.j,c.g[next],c.mode===2)
  if(found.look(asks,!!run.round,{tick:s[0],stops:s[28],follows:run.follow,novice:leads(run)&&(c.mode===2?aidsOf(app.cfg).takeOff:mayLead()),country:c.mode===2}))run.follow=true
- if(!began&&s[4]>1.5)began=s[0]
+ // Until his first canter the row at the strap asks for it, and one thing at a time is enough. After three
+ // seconds of walk or trot he is told all the same that the turns are his.
+ if(s[6]>=3)cantered=true;else if(s[4]>1.5)slow+=15
+ if(!began&&(cantered||slow>360))began=s[0]
  if(leads(run)&&idle.look(s[0],!!asks?.turn,watch.steered,run.follow,.125))run.follow=true
  // He doubts the fence. Of 17 scripted beginners who rode on as before 6 got over it, of 16 who gave a
  // leg in every stride from then on 13. The hands alone changed nothing.
  // Also in a trot: a horse without a leg falls out of the canter first, and then he stops.
  // It stands for a second at least, so that it can be read, and goes when he has jumped.
- if(leads(run)&&run.version>=33&&s[6]>=2&&s[St.Wavers]>(doubts?.15:.35))doubts=s[0]+120
+ if(leads(run)&&run.version>=33&&cantered&&s[6]>=2&&s[St.Wavers]>(doubts?.15:.35))doubts=s[0]+120
  if(s[19]>=0||s[0]>doubts)doubts=0
  dies=leads(run)&&tells(run.version)&&canter.look(s)&&!doubts
  back=holdsBack(run)&&wide.look(c,s,app.disk.rides.length<=4)
@@ -93,6 +101,10 @@ export function steerCue(c:Course,g:Course['g'][number]):string{
  if(asks?.back)return (asks.turn?hint(asks.turn<0?'left':'right'):'')+tr`Past fence ${label(g)}. Ride back and jump it.`
  if(inside)return legOf(inside)
  if(asks?.turn&&!run.follow)return way(asks.turn,g)+(take?'&emsp;'+take+tr`Follow the line`:'')
+ // Three turns of his own, and nobody has to tell him any more.
+ const shares=run.follow&&!run.round?run.shares:undefined,turn=shares&&shares.own<3?shares.asks(run.j,s[4]):0
+ if(turn)return spoken(turn>0?tr`{right} Turn right.`:tr`{left} Turn left.`)
+ if(shares?.just&&shares.own===1)return tr`That turn was yours.`
  if(told(run))return tr`The horse keeps to the line for you.`+'&emsp;'+hint('line')+tr`Steer yourself`
  // Held back like that he can't go forward. First the rein, which the row beside it says.
  if((dies||doubts)&&leaning())return ''

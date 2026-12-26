@@ -29,7 +29,7 @@ import {shapes as table,joints,fingers,type Shape,type Pose} from './hand-own-sh
 export type {Shape} from './hand-own-shapes'
 // A weight, or a weight with the radius of the thing in the hand.
 export type Wants=Partial<Record<Shape,number|{by:number,round?:number}>>
-export type Laid={at:T.Vector3,to:T.Vector3,out:T.Vector3,elbow:T.Vector3,shapes:Wants,press?:number,seconds?:number,calm?:boolean}
+export type Laid={at:T.Vector3,to:T.Vector3,out:T.Vector3,elbow:T.Vector3,shapes:Wants,press?:number,seconds?:number,calm?:boolean,yields?:readonly number[]}
 type Bone={name:string,parent:number,place:[number,number,number],turn:[number,number,number,number]}
 type Made={geometry:T.BufferGeometry,gloved?:{glove:T.BufferGeometry,arm:T.BufferGeometry},hair?:T.BufferGeometry,bones:Bone[],bent:Record<string,number>,splay:Record<string,number>,elbow:number}
 let made:Made|undefined,pending:Promise<void>|undefined
@@ -75,7 +75,7 @@ export function hand(side:-1|1,{glove,tone,colour}:{glove?:GloveKind,tone?:Tone,
  return {
   root,forearm,
   get ready(){return !!mesh},
-  lay({at,to,out,elbow,shapes,press=0,seconds=0,calm=false}:Laid){
+  lay({at,to,out,elbow,shapes,press=0,seconds=0,calm=false,yields}:Laid){
    if(!mesh)build()
    const thick=cover?.thick??0
    // What the joints should do: the mean of the shapes that are asked for.
@@ -85,6 +85,8 @@ export function hand(side:-1|1,{glove,tone,colour}:{glove?:GloveKind,tone?:Tone,
    // It follows with a little weight, each finger in its own time.
    const dt=last===undefined?1:clamp(seconds-last,0,.1);const first=last===undefined||Math.abs(seconds-last)>.5;last=seconds
    for(let i=0;i<goal.length;i++)goal[i]/=sum
+   // What is under it is never as round as the table thinks: each finger closes or opens by so many degrees more, most of it in the knuckle.
+   if(yields)for(let f=0;f<5;f++){const y=yields[f]??0;goal[f*5]=clamp(goal[f*5]+(f?.62:.5)*y,f?-14:-24,88);goal[f*5+1]=clamp(goal[f*5+1]+(f?.26:.3)*y,f?-5:-10,105);goal[f*5+2]=clamp(goal[f*5+2]+(f?.12:.2)*y,f?-7:-20,70)}
    // In a glove a closed hand stays open by as much as the leather is thick.
    if(thick){goal[0]-=1400*thick;for(let f=1;f<5;f++){goal[f*5]-=500*thick*clamp(goal[f*5]/60,0,1);goal[f*5+1]-=1400*thick*clamp(goal[f*5+1]/70,0,1)}}
    // Is it closing? A hand that closes begins with the first finger and the thumb comes last and lies on top. One that
@@ -153,6 +155,12 @@ export function hand(side:-1|1,{glove,tone,colour}:{glove?:GloveKind,tone?:Tone,
    wide[0].set(0,1,0);wide[1].set(-.2,1,0).normalize();wide[2].set(.8,.6,0).normalize();wide[3].set(1,0,0);wide[4].set(1,0,0)
    for(let i=0;i<8;i++){at[i].applyMatrix4(root.matrix);wide[i].applyQuaternion(root.quaternion)}
    return {at,wide}
+  },
+  // The pad of a finger, thumb first, in the frame of the parent of root, after `lay`: the spot with which one feels.
+  pad(k:number,o:T.Vector3){
+   if(!mesh)return o.copy(root.position)
+   let b:T.Object3D=bones[by.get(fingers[k]+'3')!];o.set(k?.0115:.0118,k?-.0070:-.0082,0);while(b!==turned){b.updateMatrix();o.applyMatrix4(b.matrix);b=b.parent!}
+   turned.updateMatrix();root.updateMatrix();return o.applyMatrix4(turned.matrix).applyMatrix4(root.matrix)
   },
   // Dust from the coat on it, 0 to 1.
   soil(x:number){skin?.dust(x);cover?.dust(x)},
