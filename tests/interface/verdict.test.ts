@@ -74,9 +74,13 @@ console.log(`${jumps} jumps with mistakes, ${rails} rails, ${saved} of them stay
 {// Where the horse chooses the distance nobody is blamed for it, and what is said can be done with the leg.
  const j=(why:string,fault=false,word='deep')=>({index:1,fence:'1',tick:9,word:fault?'rail':word,why,faults:fault?4:0,good:why==='none',...(fault?{fault:{}}:{})}) as unknown as Parameters<typeof kindly>[0],blame=/Too|Off|Bad|No |Heavy|Crooked/
  for(const why of Object.keys(whys))for(const leg of [true,false]){
-  const up=kindly(j(why),leg);assert.ok(up.one&&!blame.test(up.one)&&!up.next,why+': '+up.one)
+  const up=kindly(j(why),leg);assert.ok(up.one&&!blame.test(up.one)&&(why==='behind'||!up.next),why+': '+up.one)
   const down=kindly(j(why,true),leg);assert.equal(down.one,words.rail);if(leg&&why!=='none')assert.ok(down.next?.endsWith('.'),why)
   if(['deep','long','wide','inside','distance'].includes(why)){assert.doesNotMatch(down.why??'',/close|far/);if(leg)assert.match(down.next!,/^Squeeze/)}
  }
+ assert.deepEqual(kindly(j('behind'),true),{one:'Left behind',next:'Lean forward as he takes off.'})
+ // A long take-off that leaves the rider behind says so, unless the rail fell: then it was the distance.
+ const lift={tick:900,type:Happens.TakeOff,index:2,value:2,limb:-1,plane:-1,u:0,v:0},far=(fold:number,rail=false)=>judge({steps:[],fatigue:0,version:33,events:[lift,...(rail?[{...lift,tick:940,type:Happens.Rail,value:4}]:[]),{...lift,tick:1000,type:Happens.Jumped,jump:{call:'long',cause:'distance',off:.8,fold,mouth:0}}] as never},c,lift as never).why
+ assert.equal(far(-.9),'behind');assert.equal(far(0),'long');assert.equal(far(-.9,true),'long')
  assert.equal(kindly(j('leg'),true).one,'Keep squeezing until take-off');assert.equal(kindly(j('leg'),false).one,'Clear')
 }

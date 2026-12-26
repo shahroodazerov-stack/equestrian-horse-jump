@@ -4545,7 +4545,7 @@ export default {
  "Jump an easy one first.":"Spring erst ein leichtes.",
  "A lower jump without your leg":"Flacher Sprung ohne dein Bein",
  "Keep squeezing until he takes off.":"Treib weiter, bis er abspringt.",
- "Leaned forward too late":"Zu spät vorgebeugt",
+ "Left behind":"Hinter der Bewegung",
  "Lean forward as he takes off.":"Beug dich vor, wenn er abspringt.",
  "Leaned forward too soon":"Zu früh vorgebeugt",
  "Wait until the horse leaves the ground.":"Warte, bis das Pferd vom Boden abhebt.",
