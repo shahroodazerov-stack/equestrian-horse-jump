@@ -72,14 +72,16 @@ export function natures(list:Guest[],acts:(string|undefined)[]=[],alone=list.len
    const dx=q.x-g.x,dz=q.z-g.z,d=hypot(dx,dz),across=-dx*c+dz*s;if(d<near&&abs(across)>.72*d&&cos(q.yaw-g.yaw)>.4){near=d;best=j;way=across>0?1:-1}
   }
   if(best<0)return
-  n.side=way;all[best].side=-way;n.close=all[best].close=near<.66;n.mate=list[best];all[best].mate=g;all[best].pair=n.pair;all[best].first=false;n.shows=!n.child&&all[best].child;all[best].shows=n.child&&!all[best].child
+  // Close enough for an arm around each other, and both of them square to it: whoever sits across the chair would reach past.
+  const o=list[best],line=(q:Guest)=>abs((o.x-g.x)*sin(q.yaw)+(o.z-g.z)*cos(q.yaw))
+  n.side=way;all[best].side=-way;n.close=all[best].close=near<.66&&max(line(g),line(o))<.14;n.mate=list[best];all[best].mate=g;all[best].pair=n.pair;all[best].first=false;n.shows=!n.child&&all[best].child;all[best].shows=n.child&&!all[best].child
  })
  // Whoever is within an arm of them on either side, whether they came together or not.
  for(const n of all){
   const g=n.guest,s=sin(g.yaw),c=cos(g.yaw)
   for(let u=-1;u<=1;u++)for(let v=-1;v<=1;v++)for(const j of cells.get(key(g.x+u,g.z+v))??[]){
    const q=list[j];if(q===g||abs(q.y-g.y)>.25)continue
-   const dx=q.x-g.x,dz=q.z-g.z,across=-dx*c+dz*s,ahead=dx*s+dz*c;if(abs(ahead)<.34&&abs(across)>.2){const k=across>0?1:0;n.room[k]=min(n.room[k],abs(across))}
+   const dx=q.x-g.x,dz=q.z-g.z,across=-dx*c+dz*s,ahead=dx*s+dz*c;if(abs(ahead)<.46&&abs(across)>.2){const k=across>0?1:0;n.room[k]=min(n.room[k],abs(across))}
   }
  }
  return all

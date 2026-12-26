@@ -18,7 +18,7 @@ function now(path){
  seen.set(path,d);return d
 }
 // Whatever decides how a test runs, without being read by it.
-const ground=digest(process.version+['package-lock.json','package.json','tsconfig.json','tools/touched.mjs','tools/passed.mjs'].map(now).join())
+const ground=digest(process.version+['package-lock.json','package.json','tsconfig.json','tools/touched.mjs','tools/quick.mjs','tools/passed.mjs'].map(now).join())
 export class Passed{
  constructor(folder){
   this.folder=folder;this.known=new Map;this.fresh=[]
@@ -28,8 +28,10 @@ export class Passed{
   }catch(e){console.log('Not read: '+f+' '+e.message)}
  }
  same(cmd){return (this.known.get(cmd)??[]).some(r=>r.list.every(([p,d])=>now(p)===d))}
- add(cmd,note){
+ add(cmd,note,began=Infinity){
   if(note.lost||!note.files.length)return
+  // Somebody has worked on one of them while the test ran: nobody knows which state it has seen.
+  if(note.files.some(p=>(statSync(p,{throwIfNoEntry:false})?.mtimeMs??0)>began))return
   const list=[...note.files,...note.lists].map(p=>[p,now(p)])
   const all=this.known.get(cmd)??[];all.push({at:Date.now(),list});this.known.set(cmd,all)
  }

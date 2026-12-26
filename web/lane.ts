@@ -1,12 +1,43 @@
 import * as T from 'three'
 import type {P} from '../content/courses'
 import {canvasTexture,clip} from './mesh'
+import {chalk,pressed,strip,type Earth} from './pressed'
 
-// Pairs of chalk marks measured in course metres. The active section
+// The way to ride, for whoever still needs it: a strip of the ground itself, raked or trodden, that
+// begins some metres ahead of the horse. With the high contrast it is pairs of white marks. The active section
 // follows the planner's route index so a crossing never shows two lines.
 // `ground` is the height of open country at a place. Out there one looks further ahead, and the
-// marks are larger and lie on the grass and not in it.
-export function lane(sc:T.Scene,ground?:(x:number,v:number)=>number){
+// strip is wider and lies on the grass and not in it.
+type Ground=(x:number,v:number)=>number
+export function lane(sc:T.Scene,ground?:Ground,earth:Earth=ground?'grass':'sand'){
+ const own=trodden(sc,earth,ground),white=marks(sc,ground)
+ return (p?:P[],j=0)=>{own(chalk.on?undefined:p,j);white(chalk.on?p:undefined,j)}
+}
+const across=4
+function trodden(sc:T.Scene,earth:Earth,ground?:Ground){
+ // Metres from one row to the next, how far one sees it, how broad it is, and after how many metres the canvas begins again.
+ const step=ground?1.5:.7,far=ground?72:38,broad=ground?2.3:1.34,tile=2*broad,rows=Math.ceil((far+4)/step)+2,n=(across+1)*(rows+1)
+ const g=new T.PlaneGeometry(1,1,across,rows),pos=g.attributes.position as T.BufferAttribute,uv=g.attributes.uv as T.BufferAttribute,fade=new T.BufferAttribute(new Float32Array(n),1);g.setAttribute('fade',fade)
+ const map=strip(earth);map.wrapT=T.RepeatWrapping
+ const mesh=new T.Mesh(g,pressed(map));mesh.name='The way';mesh.visible=false;mesh.frustumCulled=false;mesh.renderOrder=1;sc.add(mesh)
+ let path:P[]|undefined,length:number[]=[]
+ return (p?:P[],j=0)=>{
+  mesh.visible=!!p;if(!p)return
+  if(path!==p){path=p;length=[0];for(let i=1;i<p.length;i++)length.push(length[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]))}
+  const base=length[j]||0,end=length[length.length-1],first=Math.floor(base/step)*step;let i=Math.max(1,j),k=0
+  for(let r=0;r<=rows;r++){
+   const d=Math.min(end,Math.max(0,first+r*step));while(i<p.length-1&&length[i]<d)i++
+   const a=p[i-1],b=p[i],l=length[i]-length[i-1]||1,t=(d-length[i-1])/l,x=a[0]+(b[0]-a[0])*t,v=a[1]+(b[1]-a[1])*t
+   // The direction of a longer piece, so that no corner of the line folds the strip.
+   const q=p[Math.max(0,i-3)],e=p[Math.min(p.length-1,i+2)],m=Math.hypot(e[0]-q[0],e[1]-q[1])||1,dx=(e[0]-q[0])/m,dv=(e[1]-q[1])/m
+   // It comes in the distance, and is gone when he is on it.
+   const seen=first+r*step>end?0:clip((base+far-d)/16)*clip((d-base-2.2)/3.4)
+   for(let c=0;c<=across;c++,k++){const o=(c/across-.5)*broad,u=x+dv*o,w=v-dx*o;pos.setXYZ(k,u,ground?ground(u,w)+.07:.01,-w);uv.setXY(k,c/across,d/tile);fade.setX(k,seen)}
+  }
+  pos.needsUpdate=uv.needsUpdate=fade.needsUpdate=true
+ }
+}
+function marks(sc:T.Scene,ground?:Ground){
  const step=ground?2.4:1.17,far=ground?72:35,big=ground?1.9:1,beside=ground?1.25:.96
  const stamp=canvasTexture(64,96,c=>{
   c.fillStyle='#fffad7'

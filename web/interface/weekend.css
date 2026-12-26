@@ -13,7 +13,7 @@
 .weekend .round i{font-style:normal;color:var(--soft)}
 .weekend .round b{font-weight:600}
 .weekend .round small{display:block;color:var(--soft)}
-.weekend .round.big>span:nth-of-type(1)>b{font-size:min(1.24rem,2.9vh);font-weight:700;font-stretch:82%;line-height:1.15}
+.weekend .round.big>span:nth-of-type(1)>b{font-size:min(1.24rem,2.9vh);font-weight:700;font-stretch:92%;line-height:1.15}
 .weekend .round .end{text-align:right;max-width:8rem}
 .weekend .round:is(.shut,.left,.missed)>span:nth-of-type(1)>b{color:var(--soft);font-weight:500}
 .weekend .round.now{border-bottom:2px solid var(--red)}

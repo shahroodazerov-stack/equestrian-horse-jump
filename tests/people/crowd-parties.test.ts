@@ -59,3 +59,11 @@ for(const q of [0,.3,.7,.999])for(const r of [0,.5,.99])assert(Number.isFinite(c
  assert.equal(feel(xc).read(s,2).roar,0)
 }
 console.log('Loudest stand',Math.round(100*brightest)+'%')
+// No choir: about a third sit across their chairs, to either side, and nobody with their back to the ring.
+{
+ const row:Person[]=Array.from({length:600},(_,i)=>({x:(i%30)*.55-8,y:1.6+.4*Math.floor(i/30),z:-30-.84*Math.floor(i/30),yaw:0,size:1,phase:i*.7%6.283,shade:1,stand:false,seated:true}) as unknown as Person)
+ const sat=invite(row,visit(coursesAt(5)[0],5,0,stops[5].sand)).filter(q=>q.sheet==='seated'),across=sat.filter(q=>Math.abs(q.yaw)>.32)
+ assert(sat.length>400&&across.length>.18*sat.length&&across.length<.45*sat.length,`${across.length} of ${sat.length} sit across their chair`)
+ assert(across.some(q=>q.yaw>0)&&across.some(q=>q.yaw<0)&&sat.every(q=>Math.abs(q.yaw)<1.25),'Somebody has turned away from the ring')
+ console.log('Across their chairs',Math.round(100*across.length/sat.length)+'%')
+}
