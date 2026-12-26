@@ -40,10 +40,10 @@ export function strands(parent:T.Object3D,{count,n,colors,gloss,level,heart,comb
  const more=low?0:Math.round(MORE*most),all_=most+more,place=new Float32Array(4*all_),shape=new Float32Array(4*all_),root=new Float32Array(3*all_),tip=new Float32Array(3*all_)
  // Hair has not one length. Every third wisp goes down to the end, the others stop on the way, and so
  // the tail thins out by itself. One that is cut level has the scissors for that.
- const stop=locks.map(({long,dist},i)=>{const deep=r()<(full?.44:.31),u=r();return level?1:low?long*(.60+.46*u)
+ const stop=locks.map(({long,dist},i)=>{const deep=r()<(full?.40:.24),u=r();return level?1:low?long*(.60+.46*u)
   // Some of the outer ones end a third of the way down, pointed, on top of the rest. Hair falls out and grows again at every length, and a
   // tail in which all of it goes on to the hocks is a broom.
-  :i>heart&&dist>.72&&fract_(i*.618+.31)<.30?.20+.36*u:long*(deep?.96+.14*u:.55+.42*u**.85)}),flies=locks.map(({dist},i)=>{const u=r(),v=r();return i>heart&&dist>.8&&u<.085*(1-.6*combed)?-(.7+.8*v):0})
+  :i>heart&&dist>.72&&fract_(i*.618+.31)<.30?.20+.36*u:long*(deep?.94+.10*u:.52+.40*u**.85)}),flies=locks.map(({dist},i)=>{const u=r(),v=r();return i>heart&&dist>.8&&u<.085*(1-.6*combed)?-(.7+.8*v):0})
  // On the dock grows short hair, a finger to a hand and a half long. It covers where the long hair begins, or a tail starts like a brush in its handle.
  const upper=locks.flatMap(({sections},i)=>i>=heart&&sections[0].h<.15?[i]:[])
  // A broad lock has more hairs than a thin one, not thicker ones.

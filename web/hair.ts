@@ -265,6 +265,9 @@ export function hairMaterial(o:Options){
     // same light is a bright bow on every turn, and between the turns it is black.
     vec3 up_=normalize((viewMatrix*vec4(.12,1.,.10,0.)).xyz);vec4 f_=vec4(fibre(up_,normalize(vViewPosition),normal,hairT,(st.r-.5)*.30,mix(26.,9.,lockOf.a),4.),0.);
     reflectedLight.indirectSpecular+=irradiance*mix(vec3(.0125,.0120,.0118),hairDye*.42+.0035,smoothstep(.02,.12,dot(hairDye,vec3(.3,.6,.1))))*f_.x*f_.z*mix(3.2,.32,lockOf.a)*hairSky*(.55+.9*st.r);
+    // And each knob is a small wet ball that shows the lamp or the sky once, as one bright point on its shoulder: that is what counts the plaits for whoever sits behind them.
+    float knob_=pow(clamp(dot(normal,normalize(up_+normalize(vViewPosition))),0.,1.),26.);
+    reflectedLight.indirectSpecular+=irradiance*vec3(.62,.61,.59)*knob_*(1.-smoothstep(.02,.30,lockOf.a))*sqrt(hairSky)*(.6+.8*st.r);
    }
    #endif`:''}
    ${veil?`// Alone before the light a black hair is brown: day comes through it where it is thin.
@@ -290,7 +293,7 @@ export function hairMaterial(o:Options){
  }
  // A mane lies open to the sky and to every lamp of the ring, with hair beside hair: half
  // of what a single strand would mirror is lost on the next.
- m.customProgramCacheKey=()=>'hair-34'+[!!o.own,!!o.solid,!!o.scalp,!!o.sway,!!o.fine,!!o.below,...(o.pied?['pied']:[]),...(o.thin?[o.bare?'thin-bare':'thin']:[]),...(o.strand?['strand'+[o.strand.last,o.strand.scale,!!o.strand.ribbon,!!o.strand.bare,veil]]:[])].join()
+ m.customProgramCacheKey=()=>'hair-35'+[!!o.own,!!o.solid,!!o.scalp,!!o.sway,!!o.fine,!!o.below,...(o.pied?['pied']:[]),...(o.thin?[o.bare?'thin-bare':'thin']:[]),...(o.strand?['strand'+[o.strand.last,o.strand.scale,!!o.strand.ribbon,!!o.strand.bare,veil]]:[])].join()
  return m
 }
 // The hair of a rider far away, as one of the pieces of web/people/suit.ts: the same strands

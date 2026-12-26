@@ -80,8 +80,8 @@ ${lobes.filter(l=>l[1]<0).map(lobe).join('')}  }
   if(R.x>.44&&R.x<.80&&R.y>1.42){vec2 d=R.xy-vec2(.600,1.620);float a=dot(d,vec2(.72,.69)),b=dot(d,vec2(-.69,.72)),
     g=muscleWork[${shakeAt('fold')}]*exp(-a*a/.0062-b*b/.0110)*smoothstep(.012,.050,abs(R.z)),w=a*150.+9.*b*b/.02+1.3*sin(b*23.+right*2.1);
    flexUp+=.35*g*sin(w);flexSlope+=g*cos(w)*150.*vec2(.72,.69);} // mostly light: as high as they look they made waves in his outline
-  // The groove along the middle of the breast stays.
-  float mid=R.x>.38?smoothstep(.004,.045,abs(R.z)):1.;flexUp*=free*mid;flexSlope*=free*mid;flexAt=min(1.,flexAt*free);
+  // The groove along the middle of the breast stays, and so does the crest: the plaits lie on it and do not rise with a muscle.
+  float crest_=smoothstep(1.45,1.62,R.y),mid=R.x>.38?smoothstep(.004+.029*crest_,.045+.023*crest_,abs(R.z)):1.;flexUp*=free*mid;flexSlope*=free*mid;flexAt=min(1.,flexAt*free);
   flexMove=N*flexUp;
   vec3 s=vec3(flexSlope,0.);flexN=leather?flexN:normalize(N-s+N*dot(N,s));
   float belly=smoothstep(1.17,.96,R.y)*smoothstep(-.56,-.34,R.x)*smoothstep(.30,.12,R.x)*(1.-smoothstep(-.34,-.46,R.x)*smoothstep(.08,.15,abs(R.z)));
