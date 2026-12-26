@@ -150,7 +150,7 @@ const pars=`
   // Beside a mouth that laughs the cheek bulges over its own fold, and there the picture drew a brown scab.
   float bulge_=smoothstep(.2,.7,body.z>0.?faceNow[2].x:faceNow[1].w)*exp(-pow((abs(body.z)-.047)/.018,2.)-pow((body.y-fold.w-.002)/.018,2.));
   vec3 way_=normalize(L-Ng_*dot(Ng_,L)+1e-6)*(3.4*dent_+.0016*mott_*(1.-bulge_)+.0060*bulge_)*(1.-.8*scalp_)*max(smoothstep(.15,.50,dot(Ng_,L)),bulge_);
-  vec3 own=lamp_==0&&faceOn>.5&&HALL<.5&&meat_<.5?faceShade(-vViewPosition+way_,Ng_,.0021*(1.-.35*deep)*(1.-.8*scalp_)):vec3(reach(L));
+  vec3 own=lamp_==0&&faceOn>.5&&HALL<.5&&meat_<.5?faceShade(-vViewPosition+way_,Ng_,.0017*(1.-.35*deep)*(1.-.8*scalp_)):vec3(reach(L));
   // The fold over a lid is thin skin that lets light through. In a low sun it drew a dark bow from the nose to the temple.
   // Further out the same cheek, pushed up, laid a stain with a hard edge on the skin between mouth and strap.
   float stain_=smoothstep(.2,.7,body.z>0.?faceNow[2].x:faceNow[1].w)*smoothstep(.022,.034,abs(body.z))*smoothstep(-.050,-.034,body.x)*smoothstep(.026,.014,body.y-fold.w)*smoothstep(-.030,-.016,body.y-fold.w);
@@ -165,8 +165,10 @@ const pars=`
   vec3 wrap=mix(vec3(max(dot(N,L),0.)),terminator(c,w),smoothstep(.10,.55,open2_));
   // Fair skin in the open sun is peach and not chalk: riders in photographs have about .55 parts of green and .37 of blue to
   // one of red there, and stay well below the white of their shirts. What the lamps of the evening do: below.
-  vec3 tan_=besideLens().g>0.?vec3(1.):mix(vec3(.745,.60,.495),vec3(1.),deep);
-  sum.directDiffuse+=full*soft*wrap*albedo_*tan_*.31831*mix(.06,1.,smoothstep(.08,.44,open2_));
+  vec3 tan_=besideLens().g>0.?vec3(1.):mix(vec3(.80,.72,.595),vec3(1.),deep);
+  // A red cheek is less red in the full sun: there one sees the skin and not the blood below it.
+  vec3 lit_=albedo_+vec3(0.,1.,.72)*.6*max(0.,.50*albedo_.r-albedo_.g)*(1.-red_)*(1.-deep)*step(tan_.r,.99);
+  sum.directDiffuse+=full*soft*wrap*lit_*tan_*.31831*mix(.06,1.,smoothstep(.08,.44,open2_));
   // Light that has crossed an ear or the wing of the nose.
   float back=max(0.,-dot(Ng_,L))*mix(1.,.45,ear_);float out_=smoothstep(-.45,.15,dot(normalize(vec3(L.x,L.y,L.z)),normalize(bent_)));
   // Behind a lid lies the eye and not the sky: nothing comes through there.
@@ -420,6 +422,6 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      reflectedLight.indirectDiffuse+=soft_(aside_(normal,.8))*pow(1.-nv,3.5)*a*vec3(.030,.026,.023)*(1.-red_)*step(-.5,under_);}
     if(under_>.5){reflectedLight.directDiffuse*=shirt/max(albedo_,vec3(.01));reflectedLight.indirectDiffuse*=shirt/max(albedo_,vec3(.01));}`)
  }
- m.customProgramCacheKey=()=>'living-skin-135'
+ m.customProgramCacheKey=()=>'living-skin-137'
  return m
 }
