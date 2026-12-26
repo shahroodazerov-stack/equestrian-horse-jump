@@ -38,10 +38,11 @@ type Seen={eye:PerspectiveCamera,s:Float32Array,mood:Readonly<Mood>,focus:number
 function film(c:Course,scene:Scene,aspect:number,each:(q:Seen,stage:Stage)=>void,rate=1/30){
  let last:Partial<Seen>={}
  const way:{mood:Readonly<Mood>,follow?:(s:Float32Array,revision:number,clock:number)=>void}={mood:calm()}
- const view={scene:{children:[],add(){}},actor:{way},reset(){},lend(eye?:PerspectiveCamera,shot?:{focus:number}){if(eye)last={eye,focus:shot!.focus}},draw(s:Float32Array){way.mood=calm();way.follow?.(s,21,s[0]/120);last.s=s;last.mood=way.mood}}
+ const view={scene:{children:[],add(){}},actor:{way,root:{userData:{} as {moment?:{name:string,t:number}}}},reset(){},lend(eye?:PerspectiveCamera,shot?:{focus:number}){if(eye)last={eye,focus:shot!.focus}},draw(s:Float32Array){way.mood=calm();way.follow?.(s,21,s[0]/120);last.s=s;last.mood=way.mood}}
  const stage=new Stage(view as never,c,{wasm,horse:0,version:21},scene)
  while(stage.at<stage.seconds-1e-6){stage.draw(rate,{calm:false,depth:1,aspect});each(last as Seen,stage);stage.step(rate)}
  stage.end();ok.equal(way.follow,undefined,'The mind of the horse is given back')
+ ok.equal(view.actor.root.userData.moment,undefined,'And the rider is given back as well')
 }
 const put=new Vector3()
 // Where a point stands in the frame: -1 to 1 from left to right and from below to above.

@@ -1,13 +1,13 @@
 /* The farewell in the ring. The words of the announcer stand on the picture itself, at the
    left and low, one fact at a time, and leave with him. The picture is the page: anywhere on
    it goes on. */
-.lastring{position:absolute;inset:0;overflow:hidden;color:#fff;--pad:clamp(16px,4vw,90px);font-family:'Archivo Variable',Arial,sans-serif;font-size:clamp(14px,1.04vw + 4px,26px)}
+.lastring{position:absolute;inset:0;overflow:hidden;color:#fff;--pad:clamp(16px,4vw,90px);font-family:'Saira Variable',Arial,sans-serif;font-size:clamp(14px,1.04vw + 4px,26px)}
 .lastring .ground{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .lastring .all{position:absolute;inset:0;width:100%;height:100%;font-size:0;outline:0!important;z-index:0!important}
 .lastring .all:before,.lastring .all:after{content:none!important}
-.lastring .fact{position:absolute;left:var(--pad);bottom:max(7vh,20px);max-width:min(34em,calc(100vw - 2*var(--pad)));padding:.7em 1.2em .8em 1.1em;background:#0b0c0de6;pointer-events:none;visibility:hidden}
+.lastring .fact{position:absolute;left:var(--pad);bottom:max(7vh,20px);max-width:min(34em,calc(100vw - 2*var(--pad)));padding:.7em 1.2em .8em 1.1em;background:#0a0c12e6;pointer-events:none;visibility:hidden}
 .lastring .fact.on{visibility:visible;animation:fact .18s both cubic-bezier(.2,.7,.2,1)}
-.lastring .fact b{display:block;font-size:2.7em;font-weight:800;font-stretch:78%;line-height:1.02;letter-spacing:-.005em}
+.lastring .fact b{display:block;font-size:2.7em;font-weight:800;font-stretch:92%;line-height:1.02;letter-spacing:-.005em}
 .lastring .fact span{display:block;margin-top:.35em;font-size:1.15em;font-weight:480;line-height:1.25;color:#b9bdc2;text-wrap:balance}
 .lastring.still .fact{position:static;padding:.45em 1.1em .5em}
 .lastring .list{position:absolute;left:var(--pad);bottom:max(7vh,20px);pointer-events:none}

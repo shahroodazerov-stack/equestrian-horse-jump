@@ -1,7 +1,6 @@
 // The name card at the entrance, before the round: who comes in, on which
-// horse, what the two have done, and what they need now. It is the strap in
-// large. When the horse walks on, or after five seconds, the picture cuts to the
-// strap. Every line is a fact out of the save, or it is not there.
+// horse, what the two have done, and what they need now. The number on the cloth is
+// the one beside the clock. When the horse walks on, or after five seconds, it goes. Every line is a fact out of the save, or it is not there.
 import './card.css'
 import {counted,language,say,tr} from '../../content/text'
 import {coat} from '../../content/coats'
@@ -16,7 +15,7 @@ import {onAir} from '../show/shot'
 import {watch} from './ahead'
 import {moment,type Moment} from './decides'
 import {leader,type Leader} from './gap'
-import {allowed,rider} from './names'
+import {allowed,parts,surname} from './names'
 import {weekend} from './weekend'
 const small=(t:string)=>language!=='en'?t:t.replace(/^\p{Lu}(?!\p{Lu})/u,c=>c.toLowerCase())
 // The pair, in one line under the name.
@@ -68,7 +67,7 @@ export function cardHtml(){
  const c=app.course,p=entrant()
  if(app.lessonAt>=0)return `<div id="card" class="lesson"><div class="main"><b>${lessonTitle(app.lessonAt)}</b><span>${titleOf(c)}</span></div></div>`
  const town=c.mode===2&&!c.land?tr`Attica`:townOf(c),{horse,done}=pair()
- return `<div id="card"><div class="top">${titleOf(c).startsWith(town)?'':`<span>${town}</span>`}<span>${titleOf(c)}</span></div><div class="main"><img src="${colours(p.team)}" alt="" width="60" height="40"><i>${p.team}</i><b>${rider(p.name)}</b><span>${horse}</span></div><div class="facts" data-done="${done.replace(/"/g,'')}"></div></div>`
+ return `<div id="card"><div class="top">${titleOf(c).startsWith(town)?'':`<span>${town}</span>`}<span>${titleOf(c)}</span></div><div class="main"><strong>${p.bib}</strong><p><i>${parts(p.name).first}</i><b>${surname(p.name)}</b></p><span><img src="${colours(p.team)}" alt="${p.team}" width="60" height="40">${horse}</span></div><div class="facts" data-done="${done.replace(/"/g,'')}"></div></div>`
 }
 let since=0
 export function freshCard(){since=0}

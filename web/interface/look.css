@@ -1,40 +1,44 @@
-/* The look of the game: a black page, a white page and the number board that
-   stands at every fence, white with a red edge on the right. Rows, columns and
-   hairlines as on a start list. Nothing else. The rules stand in
-   interface/look.md, and tests/interface/look.test.ts holds every sheet to them.
+/* The look of the game, as on the television of a big show: the arena behind the
+   page, straight dark plates with one light line on top, wide heavy capitals for
+   what one chooses, and a white plate that is the cursor. A rider has the colour
+   of her coat. Red is a fault or the slower time, green is clear or the faster
+   one. The rules stand in interface/look.md, and tests/interface/look.test.ts
+   holds every sheet to them.
 
    --white is the text of the page it stands on, --ink the ground under it. Black
    and white pages set both, so every part of a page fits on either. */
 :root{color-scheme:dark;
- --page:#111315;--plate:#0b0c0de6;--white:#fff;--ink:#0b0c0d;--soft:#b9bdc2;--dim:#b9bdc2;--line:#ffffff2e;--tint:#ffffff14;
- --red:#c8102e;--lead:#1f7a45;--slow:#2f7fb8;--fast:#d96a14;
- /* The board: its face, what is written on it, and its second text. */
- --face:#fff;--mark:#0b0c0d;--mark2:#54595f;--redge:.42rem;
+ --page:#0a0c12;--plate:#090b12d9;--white:#fff;--ink:#0a0c12;--soft:#b9bdc2;--dim:#b9bdc2;--line:#ffffff2e;--tint:#ffffff14;
+ --red:#d61f2c;--lead:#0a874a;--team:#2f6bff;--onteam:#fff;--slow:#2f7fb8;--fast:#d96a14;
+ /* The cursor and the number on the saddle cloth: the face, what is written on it, and its second text. */
+ --face:#fff;--mark:#0a0c12;--mark2:#54595f;--redge:0rem;--rim:#ffffff3d;
  --edge:clamp(20px,4.6vw,15rem);--in:.8rem;--flap:29rem;
- font:470 calc(clamp(14px,min(1.172vw,2.084vh),44px)*var(--text,1))/1.4 'Archivo Variable',Arial,sans-serif;color:var(--white);font-variant-numeric:tabular-nums}
+ font:470 calc(clamp(14px,min(1.172vw,2.084vh),44px)*var(--text,1))/1.4 'Saira Variable',Arial,sans-serif;color:var(--white);font-variant-numeric:tabular-nums}
 .paper{
- --page:#fff;--white:#0b0c0d;--ink:#fff;--soft:#54595f;--dim:#54595f;--line:#0b0c0d2e;--tint:#0b0c0d0f;--slow:#1f6396;--fast:#b04f05;
- --face:#0b0c0d;--mark:#fff;--mark2:#b9bdc2;color:var(--white);background:var(--page)}
+ --page:#fff;--white:#0a0c12;--ink:#fff;--soft:#54595f;--dim:#54595f;--line:#0a0c122e;--tint:#0a0c120f;--slow:#1f6396;--fast:#b04f05;
+ --face:#0a0c12;--mark:#fff;--mark2:#b9bdc2;color:var(--white);background:var(--page)}
 /* A black page inside another place, as in the yard. */
 .leather{background:var(--page)}
-/* Letters. Titles are narrow and heavy as on a board, names a little wider. */
+/* A plate over a picture, with its one light line. A cell in it: the number on the saddle cloth, the
+   colour of the rider, clear, a fault. */
+.plate{background:var(--plate);border-top:1px solid var(--rim)}
+.cloth{background:#fff;color:#0a0c12;font-weight:800;font-stretch:125%}
+.team{background:var(--team);color:var(--onteam)}
+/* Letters. Titles and large figures are wide and heavy, what one reads is narrower. */
 h1,h2,h3,h4,p{margin:0}
-h1,h2{font-size:2.7rem;font-weight:800;font-stretch:78%;line-height:1}
-/* The mark: the name of the game between the white flag and the red one, as a
-   horse goes between them at every fence. */
-.mark.mark{display:flex;align-items:center;font-size:clamp(1.4rem,min(2.1rem,4.7vh),6vw);font-weight:900;font-stretch:125%;letter-spacing:-.028em;text-transform:uppercase;line-height:1;white-space:nowrap}
-.mark i{width:.52em;height:.72em;background:#fff;clip-path:polygon(100% 0,100% 100%,0 0);margin-right:.17em}
-.mark span+i{background:var(--red);clip-path:polygon(0 0,100% 0,0 100%);margin:0 0 0 .2em}
-h3{font-size:1.25rem;font-weight:700;font-stretch:82%;line-height:1.2}
-h4{font-size:1.05rem;font-weight:700;font-stretch:82%}
+h1,h2{font-size:2.21rem;font-weight:900;font-stretch:125%;line-height:1}
+/* The mark: the name of the game in the widest letters. */
+.mark.mark{font-size:clamp(1.4rem,min(2.15rem,4.8vh),6vw);font-weight:900;font-stretch:125%;letter-spacing:-.012em;text-transform:uppercase;line-height:1;white-space:nowrap}
+h3{font-size:1.25rem;font-weight:700;font-stretch:92%;line-height:1.2}
+h4{font-size:1.05rem;font-weight:700;font-stretch:92%}
 cite{font-style:normal}
 p{line-height:1.42;color:var(--soft);max-width:60ch}
 small{font-size:.94em}
-/* The board is the cursor. One stands on every page, on the control that a press
+/* The white plate is the cursor. One stands on every page, on the control that a press
    would reach. plate.ts moves it by giving that control the class. */
 .here{position:relative;z-index:1;isolation:isolate;outline:0!important;color:var(--mark);--white:var(--mark);--soft:var(--mark2);--dim:var(--mark2);--ink:var(--face);--line:#0000;--tint:#0000}
-.here:after{content:'';position:absolute;z-index:-1;inset:0;background:var(--face);border-right:var(--redge) solid var(--red);pointer-events:none}
-.here.here.here:is(select,input){background:var(--face);border-color:var(--face);border-right:var(--redge) solid var(--red)}
+.here:after{content:'';position:absolute;z-index:-1;inset:0;background:var(--face);pointer-events:none}
+.here.here.here:is(select,input){background:var(--face);border-color:var(--face)}
 .here :focus,.here:focus{outline:0}
 .here.here:is(tr) td{background:none}
 /* What scrolls and what slides gets a frame instead. */
@@ -51,32 +55,32 @@ input.rim{outline:0}
 .choice,.selectrow{display:flex;align-items:center;gap:.8em;padding-block:.5rem}
 .choice>div,.selectrow>div{display:grid;min-width:0}
 :is(.choice,.selectrow) small{color:var(--soft);line-height:1.3}
-.selectrow strong{font-size:1.2rem;font-weight:700;font-stretch:82%;line-height:1.25}
+.selectrow strong{font-size:1.2rem;font-weight:700;font-stretch:92%;line-height:1.25}
 .list .selectrow{padding-block:.36rem}
 .list .selectrow:before{content:none}
-.list .selectrow strong{font-size:1.35rem}
+.list .selectrow strong{font-size:1.16rem;font-weight:800;font-stretch:125%;text-transform:uppercase;line-height:1.3}
 :is(.choice,.selectrow) em{margin-left:auto;white-space:nowrap;color:var(--soft);font-weight:600}
 table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:.96em;text-align:left}
 td,th{padding:.42em .8em;border-bottom:1px solid var(--line)}
 td:first-child,th:first-child{padding-left:0}
 th{font-weight:470;color:var(--soft);font-size:.94em}
-td b,td strong{font-weight:680;font-stretch:88%}
+td b,td strong{font-weight:680;font-stretch:100%}
 /* Your own line. */
 tr.me td{background:var(--tint);font-weight:700}
 tr.here:after{inset:0 -.3rem}
 .scroll{overflow:auto;max-height:40vh;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:var(--soft) transparent}
 .scroll th{position:sticky;top:0;background:var(--page);z-index:1}
-/* Keys are square caps. */
-kbd{display:inline-flex;min-width:1.7em;height:1.6em;justify-content:center;align-items:center;padding:0 .4em;font:680 .84em/1 'Archivo Variable',Arial,sans-serif;font-stretch:86%;border:.09em solid currentColor;margin:0 .45em 0 0;vertical-align:.04em;white-space:nowrap}
+/* Keys are caps: white with a dark letter, and the other way round on a white plate. */
+kbd{display:inline-flex;min-width:1.7em;height:1.66em;justify-content:center;align-items:center;padding:0 .42em;font:800 .8em/1 'Saira Variable',Arial,sans-serif;font-stretch:100%;border-radius:.3em;background:var(--white);color:var(--ink);margin:0 .5em 0 0;vertical-align:.08em;white-space:nowrap}
 :is(p,td) kbd{margin:0 .1em}
 kbd.face{padding:0;width:1.7em}
 kbd svg{width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:2.6}
 /* Buttons are words. The one that leads on is large, and the board begins on it. */
 .primary,.secondary,.iconbtn,.link,.crumb,.plain{display:flex;align-items:center;gap:.7em}
 .primary,.secondary{min-height:2.7rem;padding:.3em calc(var(--in) + .2rem) .3em var(--in);white-space:nowrap}
-.primary{font-size:1.36rem;font-weight:800;font-stretch:80%;line-height:1.1}
+.primary{font-size:1.36rem;font-weight:800;font-stretch:92%;line-height:1.1}
 .primary svg{display:none}
-.secondary{font-weight:620;font-stretch:92%}
+.secondary{font-weight:620;font-stretch:100%}
 .iconbtn{justify-content:center;width:2.7em;height:2.7em}
 .link{text-decoration:underline;text-underline-offset:.24em;text-decoration-color:var(--line);text-decoration-thickness:1px}
 .link.here{text-decoration:none}
@@ -84,14 +88,14 @@ kbd svg{width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:2.6}
 .plain{padding:.4em .7em}
 /* Fields and scales. The number beside a scale says how far it is. */
 select{padding:.36em .6em;border:1px solid var(--line);background:none;color:var(--white)}
-select option{background:#fff;color:#0b0c0d}
+select option{background:#fff;color:#0a0c12}
 input[type=range]{appearance:none;width:clamp(6rem,15vw,14rem);height:1.5rem;background:none;margin:0}
 input[type=range]::-webkit-slider-runnable-track{height:.12rem;background:var(--soft)}
 input[type=range]::-moz-range-track{height:.12rem;background:var(--soft)}
-input[type=range]::-webkit-slider-thumb{appearance:none;width:.5rem;height:1.2rem;margin-top:-.54rem;background:var(--white);border:0;border-right:.16rem solid var(--red)}
-input[type=range]::-moz-range-thumb{width:.5rem;height:1.2rem;background:var(--white);border:0;border-right:.16rem solid var(--red);border-radius:0}
-input[type=range].rim::-webkit-slider-thumb{width:.8rem;height:1.6rem;margin-top:-.74rem;border-right-width:.26rem}
-input[type=range].rim::-moz-range-thumb{width:.8rem;height:1.6rem;border-right-width:.26rem}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:.5rem;height:1.2rem;margin-top:-.54rem;background:var(--white);border:0}
+input[type=range]::-moz-range-thumb{width:.5rem;height:1.2rem;background:var(--white);border:0;border-radius:0}
+input[type=range].rim::-webkit-slider-thumb{width:.8rem;height:1.6rem;margin-top:-.74rem}
+input[type=range].rim::-moz-range-thumb{width:.8rem;height:1.6rem}
 input[type=checkbox]{width:1.24rem;height:1.24rem}
 ::selection{background:var(--face);color:var(--mark)}
 /* High contrast: no plate lets the picture through, and no grey. */

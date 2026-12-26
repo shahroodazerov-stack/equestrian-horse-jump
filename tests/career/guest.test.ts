@@ -1,5 +1,6 @@
 // Somebody whom you know gets off after the jump-off at home. Who it is, what they show, which
 // seconds of it are seen, what they say, and that there is a place for it in every one of the rings.
+import {busy} from '../cpu'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {duelRide,duels} from '../../content/home-duel'
@@ -98,7 +99,7 @@ test('there is room for it in every ring at home, at any hour, with nothing befo
  for(let p=0;p<duels;p++)for(const turned of [false,true]){
   const c=duelRide(p,turned,115);survey(c,new Scene())
   for(const [lenses,light] of sets)for(const sun of [undefined,...[7.6,12,18].map(h=>outside({at:h,wet:0},24).sun),outside({at:9,wet:0},50).sun]){
-   const t=performance.now(),q=spotOf(c,lenses,light,sun);slow=Math.max(slow,performance.now()-t);least=Math.min(least,q.room)
+   const t=busy(),q=spotOf(c,lenses,light,sun);slow=Math.max(slow,busy()-t);least=Math.min(least,q.room)
    assert.ok(q.room>0,`course ${p} ${turned} ${lenses} ${light}: ${q.room.toFixed(2)}`)
    if(sun){
     // The sun is where the light was asked for: beside the lens, behind them or before them.

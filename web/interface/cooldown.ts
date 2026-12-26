@@ -3,6 +3,7 @@
 // the letters leave free, and change every ten seconds or when a fence or a tree
 // would come between: web/show/finish/walk.ts. Where he goes: web/show/finish/stroll.ts.
 import {PerspectiveCamera} from 'three'
+import {Happens} from '../../content/ride-events'
 import {canDraw,discardDraw} from '../app/preview'
 import {onRide} from '../app/ride/listen'
 import {app,motion} from '../app/state'
@@ -12,14 +13,16 @@ import type {Run} from '../run'
 import {besides,gone,shownBeside} from '../show/duel/play'
 import {Stroll} from '../show/finish/stroll'
 import {next,seat,type Place,type Shown} from '../show/finish/walk'
+import {meets,parted} from '../people/cast-lane'
 import {moment} from '../people/ride-moments'
 import {through} from '../show/replay/film'
 import {Soft} from '../show/soft'
 import {sight} from '../show/replay/shots'
 import type {At} from '../show/replay/stock'
 import {ui} from '../ui'
+import {numeral} from './numeral'
 const {sin,cos,hypot,atan,exp,PI}=Math
-type Walk={run:Run,goes:Stroll,carry:number,yaw:number,shown?:Shown,since:number,drawn:number,soft:Soft}
+type Walk={run:Run,goes:Stroll,carry:number,yaw:number,shown?:Shown,since:number,drawn:number,soft:Soft,rank?:ReturnType<typeof numeral>}
 let w:Walk|undefined
 const eye=new PerspectiveCamera(27,1,.04,1800)
 const inRing=()=>(app.course.mode===0||app.course.mode===3)&&!app.course.land
@@ -34,11 +37,20 @@ export function walkOn():boolean{
  run.replaying=false;run.follow=true
  w={run,goes:new Stroll(run),carry:0,yaw:run.s[3],since:0,drawn:0,soft:new Soft(app.view.scene)}
  motion.reset()
+ // The groom sets out for where the pair would have gone. Whoever turns to the page before he is there goes
+ // another way, and he would end up on one knee under the horse: so he stays at the gate, from this cut on.
+ const end=run.rec.events.find(e=>e.type===Happens.Finish)
+ parted.on=!!end&&run.s[0]-end.tick<meets*120
  return true
 }
 export function stop(){
  if(!w)return
- w.goes.over=true;w.soft.off();moment(app.view.actor);w=undefined;app.view.lend();gone()
+ parted.on=false;w.goes.over=true;w.soft.off();w.rank?.off();moment(app.view.actor);w=undefined;app.view.lend();gone()
+}
+// The place he has ridden to stands behind him, taller than horse and rider: numeral.ts.
+export function towers(rank:string){
+ if(!w||w.rank?.text===rank)return
+ w.rank?.off();w.rank=rank&&!app.view.software?numeral(app.view.scene,rank):undefined
 }
 // One hears him, too: his feet, the leather, and how his breath gets longer.
 function tick(q:Walk){
@@ -71,6 +83,7 @@ export function walkFrame(now:number,dt:number){
  eye.setViewOffset(innerWidth,innerHeight,(.5-room.x)*innerWidth,(.5-room.y)*innerHeight,innerWidth,innerHeight);eye.updateProjectionMatrix()
  app.view.lend(eye,{focus:away,aperture:view.open*Number(app.cfg.depth),travel:undefined})
  shownBeside(at)
+ if(q.rank){q.rank.stand(eye,away,innerWidth/innerHeight<1.1?{x:.5,y:.2,high:.3,wide:.8}:{x:.75,y:.345,high:.55,wide:.4});if(q.drawn>1)ui.querySelector('.after.rank')?.classList.add('towers')}
  app.view.draw(at,dt,at[0]/120,3,app.cfg.reduced,app.cfg.dist,app.cfg.fov,0,0,run.sinceTouchdown(at),false,false,run.prepared,run.leanAt(at),run.lookAt(at),run.rec.version,run.travelAt(at),run.shoesAt(at),run.rails)
  q.drawn++;app.lastView=now
  if(app.view.software)app.pendingDraw=firstView(app.view.r)

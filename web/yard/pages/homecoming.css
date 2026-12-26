@@ -12,9 +12,9 @@ body.nightyard-black .nightyard{visibility:hidden}
 .nightyard.panel:before{opacity:.55}
 .nightyard :is(h1,p){margin:0;color:#fff}
 .nightyard header{position:absolute;left:var(--edge);top:6vh;max-width:60vw}
-.nightyard .when{margin-top:.7rem;font-size:1.5rem;font-weight:640;font-stretch:80%;line-height:1.1;font-variant-numeric:tabular-nums}
+.nightyard .when{margin-top:.7rem;font-size:1.5rem;font-weight:640;font-stretch:92%;line-height:1.1;font-variant-numeric:tabular-nums}
 .nightyard footer{position:absolute;left:var(--edge);right:var(--edge);bottom:4vh}
-.nightyard .tells{font-size:1.5rem;font-weight:640;font-stretch:80%;line-height:1.15;min-height:1.15em;opacity:0;transition:opacity .3s}
+.nightyard .tells{font-size:1.5rem;font-weight:640;font-stretch:92%;line-height:1.15;min-height:1.15em;opacity:0;transition:opacity .3s}
 .nightyard .tells.on{opacity:1}
 .nightyard .bar{margin-top:.8rem}
 .nightyard :is(header,.actions){transition:opacity .9s}

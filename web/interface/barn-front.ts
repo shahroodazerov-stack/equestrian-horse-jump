@@ -41,8 +41,13 @@ export type BarnFront={
 }
 // Who looks over the door: the horse that a page of the career is about (door.ts), the
 // first horse of the career that is at home, the horse of the last ride, or Thalia.
+const boxes=()=>stalls(app.disk.career)
+export function atDoor(all=boxes()){
+ const last=app.disk.rides.find(q=>q.c!==intro)
+ return door.met&&['career','found'].includes(app.screen)?door.met:all.saved?all.list.find(q=>!q.away)??all.list[0]:all.list[last?.c.circuit?.mount??last?.horse??0]??all.list[0]
+}
 export function guest():Guest&{key:string}{
- const all=stalls(app.disk.career),last=app.disk.rides.find(q=>q.c!==intro),s=door.met&&['career','found'].includes(app.screen)?door.met:all.saved?all.list.find(q=>!q.away)??all.list[0]:all.list[last?.c.circuit?.mount??last?.horse??0]??all.list[0]
+ const all=boxes(),s=atDoor(all)
  const life=lifeIn(s,all.at),look=dressed(s.horse),mood=moodOf(life,all.at),ribbons=won(app.disk,s.horse)
  // The papers remember before whose box one stands, and that is the yard's to say.
  const before=front.horse,slate=slateOf(s.horse,life,all.at,papersIn(s,all.at));front.horse=before

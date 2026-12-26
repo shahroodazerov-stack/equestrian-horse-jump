@@ -8,7 +8,7 @@ import type {Tone} from '../../people/hand-own-skin'
 import {bones,sleeve,type Cloth} from './sleeve'
 
 export type {Shapes}
-export type Place={at:T.Vector3,to:T.Vector3,out:T.Vector3,shoulder:T.Vector3,shapes:Shapes,press?:number,body?:T.Vector3,pole?:T.Vector3,off?:T.Vector3,beside?:T.Vector3,over?:{at:T.Vector3,normal:T.Vector3},seconds:number}
+export type Place={at:T.Vector3,to:T.Vector3,out:T.Vector3,shoulder:T.Vector3,shapes:Shapes,press?:number,body?:T.Vector3,pole?:T.Vector3,off?:T.Vector3,beside?:T.Vector3,over?:{at:T.Vector3,normal:T.Vector3},yields?:readonly number[],seconds:number}
 const most=(bones.upper+bones.fore)*.965,{PI,cos,sin,max,min,sqrt,exp,acos}=Math
 // Which jumper it is tonight. The page says it once, for both arms.
 let worn:Cloth='wool'
@@ -40,7 +40,7 @@ export function arm(world:T.Object3D,side:1|-1,{cloth,few=false,tone,up}:{cloth?
    // Where no turn of the elbow is enough, the whole body stands a little farther from him.
    if(o.off){let lacks=.085-p.subVectors(elbow,o.beside??o.at).dot(o.off);if(o.over)lacks=max(lacks,.095-p.lerpVectors(elbow,shoulder,.5).sub(o.over.at).dot(o.over.normal));away=clip(away+clip(lacks,-.05,.12)*(1-exp(-dt*9)),0,.26)}
    if(o.body)body.copy(o.body);else body.copy(shoulder).addScaledVector(d,-.3).add(p.set(0,-.25,0))
-   own.lay({at:o.at,to,out,elbow,shapes:o.shapes,press:o.press??0,seconds:o.seconds})
+   own.lay({at:o.at,to,out,elbow,shapes:o.shapes,press:o.press??0,seconds:o.seconds,...(o.yields?{yields:o.yields}:{})})
    // Where the wrist is depends on what the fingers do, and only the hand knows that.
    wrist.copy(own.root.position);p.subVectors(wrist,o.at);seat.set(p.dot(to),p.dot(out),p.dot(side_))
    if(!known){known=true;this.lay(o);return}
@@ -85,6 +85,12 @@ export function shoulderAt(camera:T.PerspectiveCamera,side:1|-1,hand:T.Vector3,o
  const edge=Math.tan(camera.fov*PI/360),beside=clip((drop.x*side+.30)/.75),x=side*(.17+.16*beside)+drop.x*.42;let z=.06,least=1e9,best=z
  for(let k=0;k<=16;k++){z=.05+k*.045;const y=-edge*z-.115,far=Math.hypot(drop.x-x,drop.y-y,drop.z+z),c=Math.abs(far-easy)+.05*z;if(c<least){least=c;best=z}}
  return out.set(x,-edge*best-.115,-best).applyQuaternion(camera.quaternion).add(camera.position)
+}
+// Out of the picture, over its lower edge and on its own side: so far down that no finger is left in it. An arm that is not
+// needed goes there in one reach, and it comes from there.
+export function belowAt(camera:T.PerspectiveCamera,side:1|-1,hand:T.Vector3,out=V()){
+ drop.copy(hand).applyMatrix4(camera.matrixWorldInverse);const edge=Math.tan(camera.fov*PI/360),far=Math.max(.34,Math.min(.62,-drop.z*.72))
+ return out.set(side*.11+.5*drop.x*far/Math.max(.2,-drop.z),-edge*far-.26,-far).applyMatrix4(camera.matrixWorld)
 }
 export const chestAt=(camera:T.PerspectiveCamera,side:1|-1,out=V())=>{const e=camera.matrixWorld.elements;right.set(e[0],0,e[2]).normalize();flat.set(right.z,0,-right.x);return out.copy(camera.position).addScaledVector(right,side*.10).addScaledVector(flat,-.06).add(drop.set(0,-.62,0))}
 void PI;void min

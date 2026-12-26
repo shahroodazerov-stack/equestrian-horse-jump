@@ -10,6 +10,9 @@
 //   moment(actor,'lane',t)               0 to 7 s, at the walk or standing. Long reins, a breath (1.0), the eyes up to the
 //                                        light at the end of the lane (2.4), one stroke on the neck (3.4 to 5.2). The lens: in
 //                                        front, eye=[5,1.9,.7] looking at [.3,1.9,0], fov 24, or behind him, eye=[-5,2.4,.5].
+//   moment(actor,'arrive',t,{side})      The first time that he rides into the place, before the show. -5 to 0 s from afar, 0 to 4.6 s from close by, at
+//                                        the walk or standing. He has it all to himself: up into the roof, a breath that comes back out,
+//                                        a stroke on the neck, and then ahead, and one sees that he means it. side: where the lens is, 1 on his right.
 //   moment(actor,'greet',t)              0 to 2.6 s, standing or at the walk. Reins in the left hand, the right goes down (or to
 //                                        the peak), a nod at .9 to 1.5, back to the reins. The lens where the jury sits:
 //                                        eye=[4.5,2.1,2.2], fov 22.
@@ -47,7 +50,7 @@
 // tools/shoot/rider-clay.ts draws them: '{"moment":"clear"}'.
 import {Matrix4,Quaternion,Vector3,type Object3D} from 'three'
 import {clip,mix} from '../mesh'
-import {blank,joy,type Face} from './ride-face'
+import {blank,followed,joy,type Face} from './ride-face'
 import {home,ranked,went,type Went} from './ride-home'
 import {Happens as H} from '../../content/ride-events'
 import type {Course} from '../../content/courses'
@@ -57,12 +60,14 @@ const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 const span=(t:number,a:number,up:number,b=Infinity,down=.4)=>smooth((t-a)/up)*(1-smooth((t-b)/down))
 const hit=(t:number,at:number,up=.10,down=.22)=>smooth((t-at+up)/up)*(1-smooth((t-at)/down))
 
-export const moments=['lane','greet','ready','clear','rail','beaten','taken','prize','stand','cup','given','home','pat'] as const
+export const moments=['arrive','lane','greet','ready','clear','rail','beaten','taken','prize','stand','cup','given','home','pat'] as const
 export type Name=typeof moments[number]
-export const lasts:Record<Name,number>={lane:7,greet:2.6,ready:2.6,clear:6,rail:5.4,beaten:5,taken:3.2,prize:40,stand:3.7,cup:30,given:14,home:60,pat:1.6}
+// The second at which one begins that is under way before the lens is close.
+export const begins:Partial<Record<Name,number>>={arrive:-5.7}
+export const lasts:Record<Name,number>={arrive:4.6,lane:7,greet:2.6,ready:2.6,clear:6,rail:5.4,beaten:5,taken:3.2,prize:40,stand:3.7,cup:30,given:14,home:60,pat:1.6}
 // When the palm of 'pat' meets the neck, in seconds.
 export const claps=[.34,.70] as const
-export type Told={at?:Vector3,to?:Vector3,along?:Vector3,place?:number,hand?:number,ears?:readonly [Vector3,Vector3],nth?:number,way?:number,side?:1|-1,how?:Went,sees?:readonly number[]}
+export type Told={at?:Vector3,to?:Vector3,along?:Vector3,place?:number,hand?:number,ears?:readonly [Vector3,Vector3],nth?:number,way?:number,side?:1|-1,how?:Went,sees?:readonly number[],roar?:number}
 export type Asked=Told&{name:Name,t:number}
 export function moment(actor:{root:Object3D},name?:Name,seconds=0,told:Told={}){
  actor.root.userData.moment=name?{...told,name,t:seconds} satisfies Asked:undefined
@@ -178,6 +183,18 @@ const greetings:readonly ((a:Act,t:number,g:Joy,s:1|-1,arm:Hand,other:Hand)=>voi
 ]
 
 const scores:Record<Name,(a:Act,t:number,who:number,asked?:Asked)=>void>={
+ arrive(a,t,who,asked){
+  const s=asked?.side??1,late=[.10,0,.18,.28,.05,.22][who]??0,u=t-late,there=span(t,-5.6,.8,4.1,.7),far=1-smooth((t+.5)/.6)
+  // From afar one sees that he looks round: the one stand, the other, and up.
+  const turns=far*there*(.62*sin(1.15*(t+5)+who)),roof=span(u,-.7,.8,1.15,.85),breath=span(u,.55,.75,1.45,1.0),her=span(u,1.75,.55,3.0,.6),ahead=smooth((u-3.05)/.6),go=smooth((u-2.05)/.95)
+  a.long=1.05*there*(1-.8*ahead);a.pelvis=-.05*there+.11*her;a.chest=.10*there*(1-roof)-.10*roof-.06*breath+.24*her-.07*ahead*there;a.breath=breath;a.shoulders=.032*breath-.018*span(u,1.7,.4,3,.5)
+  // Up there, along the ribs of the roof and away from the lens, so that one has his face from below.
+  a.look=turns-.50*s*roof*(1-.55*smooth((u-.1)/1.2))+.16*her;a.turn=.35*turns-.10*s*roof;a.gaze=.30*turns-.22*s*roof;a.raise=.12*far*there+.30*roof-.22*her+.08*ahead*there;a.nod=.10*far*there+.40*roof-.44*her+.04*ahead
+  a.hands[1]={off:her,air:0,to:[0,0,0],neck:her,on:[mix(.08,-.12,go),mix(.02,-.03,go),.05*(1-smooth((u-1.85)/.4))+.05*smooth((u-2.9)/.4)],held:0,flat:span(u,1.8,.25,3.05,.3),shut:.5}
+  // The mouth opens a little without his knowing it. Then lips and brows come down, and he is here to ride.
+  const f=a.face,means=ahead*there;f.browOut=.42*roof;f.browIn=.16*roof;f.jaw=.12*roof;f.blow=.45*span(u,1.45,.25,1.75,.4);f.close=.5*span(u,1.25,.14,1.5,.24)
+  f.smileL=.34*span(u,.2,.7,2.9,.8);f.smileR=.26*span(u,.3,.7,2.9,.8);f.cheekL=f.cheekR=.26*span(u,.3,.7,2.9,.8);f.press=.30*means;f.browDownL=.22*means;f.browDownR=.18*means
+ },
  lane(a,t){
   const long=span(t,-1,.5,6.1,.8),breath=span(t,.7,.55,1.35,.9),up=span(t,2.1,.7,3.3,.6),stroke=span(t,3.2,.5,5.0,.5),go=smooth((t-3.75)/1.2),again=span(t,5.4,.6,6.4,.6)
   a.long=1.15*long;a.pelvis=-.06*long+.16*stroke;a.chest=.13*(1-breath)*span(t,-1,.5,6.2,.7)*(1-up)-.09*breath+.34*stroke-.07*up
@@ -253,14 +270,15 @@ const scores:Record<Name,(a:Act,t:number,who:number,asked?:Asked)=>void>={
  stand(a,t,who,asked){
   const g=glad[who]??glad[0],s=asked?.side??1,j=s>0?1:0,here=span(t,.05,.5,3.0,.7),f=a.face
   // The glad face of the finish is under all of them, and what each does with his mouth and eyes comes on top.
-  const p=joy(2.4,who);for(const n in p){const v=p[n as 'jaw'];if(typeof v==='number'&&n!=='jaw'&&n!=='blow'&&n!=='nod')f[n as 'jaw']=v*here}
+  const p=joy(1.6+max(0,t),who);for(const n in p){const v=p[n as 'jaw'];if(typeof v==='number'&&n!=='jaw'&&n!=='blow'&&n!=='nod')f[n as 'jaw']=v*here}
   greetings[asked?.way??wayOf(who,asked?.nth??0)](a,t,g,s,a.hands[j],a.hands[1-j]);for(const n of smiles)f[n]*=1-(a.hush??0)
  },
  prize(a,t,who,asked){
-  const place=asked?.place??1,meet=(asked?.hand??1e3)-.75,alone=asked?.hand===undefined,glance=alone?2.3+.7*(who%3):meet+4.4,pat=alone?6.2+.9*(who%4):meet+3.7
-  scores.taken(a,t-meet,who,asked)
+  const place=asked?.place??1,meet=(asked?.hand??1e3)-.75,alone=asked?.hand===undefined,glance=alone?2.3+.7*(who%3):meet+4.4,roar=place===1?asked?.roar:undefined,pat=roar!==undefined?roar+3.75:alone?6.2+.9*(who%4):meet+3.7
+  // The name of the winner is out and the stand gets up: an arm goes up to it, and then a hand down to the horse.
+  if(roar!==undefined&&t>roar&&t<=roar+lasts.stand)scores.stand(a,t-roar,who,asked);else scores.taken(a,t-meet,who,asked)
   // The winner beams, whoever is second is content, and whoever is third is glad to be there at all.
-  const here=span(t,0,.9,lasts.prize-1.2,1.1),free=here*(1-span(t,meet-.1,.4,meet+2.7,.5)),much=here*(place===1?1:place===2?.46:.95),p=joy(min(1.2+t*1.4,place===2?5.8:4.4),who),f=a.face,sway=.06*sin(.9*t+who),beam=(place===1?1.42:place===2?1:1.18)*(.95+.05*sin(.7*t+who))
+  const here=span(t,0,.9,lasts.prize-1.2,1.1),free=here*(1-span(t,meet-.1,.4,meet+2.7,.5)),much=here*(place===1?1:place===2?.46:.95),p=joy(min(1.2+t*1.4,2.1+t),who),f=a.face,sway=.06*sin(.9*t+who),beam=(place===1?1.24:place===2?1:1.12)*(.95+.05*sin(.7*t+who))
   for(const n in p){const v=p[n as 'jaw'];if(typeof v==='number'&&n!=='jaw'&&n!=='blow'&&n!=='nod')f[n as 'jaw']=min(.94,max(f[n as 'jaw'],v*much*beam))}
   // Down to the mare, up to the stand, and a breath that has waited since the last fence.
   const breath=span(t,1.0,.6,1.9,.9),down=span(t,meet-2.6,.5,meet-1.3,.5)+span(t,meet+3.5,.5,meet+5.4,.6)
@@ -308,7 +326,7 @@ const scores:Record<Name,(a:Act,t:number,who:number,asked?:Asked)=>void>={
  // The player's own hand on the neck, asked for with a button: it is there at once, and claps twice.
  pat(a,t){
   const down=span(t,0,.24,1.0,.55),n=claps.filter(c=>t>=c).length,high=n===0?.10*(1-smooth((t-.10)/(claps[0]-.10))):n===1?.075*sin(PI*(t-claps[0])/(claps[1]-claps[0]))**1.4:.05*smooth((t-claps[1]-.12)/.3)
-  a.up=.35*down;a.pelvis=.10*down;a.chest=.34*down;a.nod=-.30*down;a.raise=-.18*down
+  a.up=.35*down;a.pelvis=.30*down;a.chest=.56*down;a.turn=-.30*down;a.lean=.22*down;a.nod=-.30*down;a.raise=-.18*down
   const h=a.hands[1];h.off=span(t,0,.12,1.14,.34);h.neck=span(t,.04,.22,1.05,.36);h.on=[.05,.02+.10*high,high];h.flat=span(t,.06,.16,1.1,.3);h.shut=.4
   const f=a.face;f.smileL=f.smileR=.35*down;f.cheekL=f.cheekR=.30*down
  }
@@ -323,6 +341,6 @@ export function earned({events,c}:{events:readonly {type:number,tick:number}[],c
  return over>0&&done<Infinity?{name:'home',t:over,how:went(clean,wrong,ranked.of?.())}:undefined
 }
 export function actOf(asked:Asked,who:number):Act|undefined{
- const {name,t}=asked;if(!(t>=0)||name!=='home'&&t>lasts[name]+1.2)return
- const a=nothing();scores[name](a,t,who,asked);return a
+ const {name,t}=asked;if(!(t>=(begins[name]??0))||name!=='home'&&t>lasts[name]+1.2)return
+ const a=nothing();scores[name](a,t,who,asked);followed(a.face);return a
 }

@@ -14,6 +14,9 @@ import {courseMap,mapHtml} from '../../interface/course-map'
 import {mapOn,shows} from '../../interface/shown'
 import {Notches,drawSign} from '../../interface/notch'
 import {restart,strap,strapHtml,type Line} from '../../interface/strap'
+import {forgetNext,nextHtml,nextMove,nextUp} from '../../interface/next-up'
+import {fenceHtml} from '../../interface/at-fence'
+import {wearTeam} from '../../interface/team'
 import {clip} from '../../mesh'
 import {canterKey,helpNow} from '../../interface/aids'
 import {ownTurn,steerCue} from '../../interface/steer-cue'
@@ -36,8 +39,9 @@ import {trainer} from '../../show/voice/shared'
 import {on} from '../actions'
 import {settings} from '../apply'
 import {onRide} from './listen'
-import {boardLine,clocked,colours,entrant,entryName,eventLabel,hint,spoken,titleOf,townOf} from '../format'
+import {boardLine,clocked,colours,entrant,entryName,eventLabel,hint,mountOf,spoken,titleOf,townOf} from '../format'
 import {Word} from '../../interface/legs'
+import {nearFence} from '../../interface/near-fence'
 import {beatMark,beating,running,teaching} from '../../interface/beat-mark'
 import {allowed,minutes,rider,timeOf} from '../../interface/names'
 import {owed} from '../../interface/clock'
@@ -55,16 +59,17 @@ export function hudView(replay=false){
  const p=entrant(),rec=app.run.rec,end=Math.max(1,rec.ticks)
  const buttons=app.run.version<realAids&&challenge(app.course)?[...touch().slice(0,4),['long',tr`Lengthen`],...touch().slice(4)]:touch(),button=([id,name]:string[])=>`<button data-held="${id}">${name}</button>`
  const info=`<div class="hud" id="hud">${replay?'':`<div class="corner">${only('pause','pause',tr`Pause`)}</div>${cardHtml()}`}
- <div id="mark" hidden aria-hidden="true"></div><div class="aside"><div id="note"></div><div id="beat" hidden aria-hidden="true"></div></div>
- ${strapHtml(colours(p.team),p.team,p.name,entryName(app.course,app.horse),!!app.run.judge)}
- <div id="caption" aria-hidden="true"></div>${mapHtml}</div>`
+ <div id="mark" hidden aria-hidden="true"></div>
+ <div class="overhead">${nextHtml}<div id="beat" hidden aria-hidden="true"></div><div class="lower" id="lower"><div id="prompt"><div id="cue"></div></div></div><div id="note"></div></div>
+ ${strapHtml(colours(p.team),p.team,p.name,entryName(app.course,app.horse),!!app.run.judge,p.bib)}${fenceHtml}
+ <div id="caption" aria-hidden="true"></div>${mapHtml}<div class="sign" id="sign" hidden></div></div>`
  const ticks=rec.events.filter(e=>e.type===3||e.type===7).map(e=>`<i style="left:${(100*e.tick/end).toFixed(2)}%"${rec.events.some(q=>[6,7,8,14].includes(q.type)&&q.index===e.index&&Math.abs(q.tick-e.tick)<140)?' class="bad"':''}>${app.course.g[e.index]?.part<2?app.course.g[e.index].num||'':''}</i>`).join('')
  ui.innerHTML=(replay?`<div class="ride-ui"><div class="inline"><b id="moment"></b><span class="tiny">${titleOf(app.course)}</span><span class="push" id="replayclock"></span></div>
  <div class="track">${ticks}<input id="seek" aria-label="${tr`Replay position`}" type="range" min="0" max="${rec.ticks}" value="0"></div>
  <div class="inline">${only('prev','prev',tr`Previous tick`)}${only('play','pause',tr`Play or pause`)}${only('next','next',tr`Next tick`)}
  <select id="speedplay" aria-label="${tr`Playback speed`}">${[.05,.25,.5,1,2].map(v=>'<option '+(v===1?'selected':'')+' value="'+v+'">'+v+'×</option>').join('')}</select>${btn('cam','<kbd>C</kbd><span id="camname">'+camName()+'</span>','plain')}${btn('hud',`<kbd>U</kbd>${tr`Graphics|hud`}`,'plain')}${btn('photo',`<kbd>P</kbd>${tr`Photo`}`,'plain')}${canFilm()?btn('clip',tr`Save clip`,'plain'):''}
  <select class="push" aria-label="${tr`Jump to moment`}" id="bookmark"><option value="-1">${tr`Moments`}</option>${rec.id==='salute'?[tr`Gather reins`,tr`Hand over`,tr`Salute`,tr`Retake`].map((m,i)=>'<option value="'+(rec.marks[1].tick+[0,34,86,161][i])+'">'+m+'</option>').join(''):''}${rec.events.filter(e=>[2,3,5,6,7,8,9,12,15].includes(e.type)).map(e=>'<option value="'+Math.max(0,e.tick-(e.type===12?4:45))+'">'+eventLabel(e)+'</option>').join('')}${rec.marks.map(m=>'<option value="'+Math.max(0,m.tick-300)+'">'+say(m.name)+'</option>').join('')}</select>${btn('back',`<kbd>${tr`Esc`}</kbd>${tr`Back`}`,'plain')}</div></div>`:'')+info+(replay?'':`<div class="touch"><div>${buttons.slice(0,2).map(button).join('')}</div><div>${buttons.slice(2,4).map(button).join('')}</div><div>${buttons.slice(4).map(button).join('')}</div></div>`)
- replaySize.disconnect();app.bottomInset=0;app.shown='';hideMark();restart()
+ replaySize.disconnect();app.bottomInset=0;app.shown='';hideMark();restart();forgetNext();wearTeam(mountOf(app.course,app.horse))
  if(replay)replaySize.observe(ui.querySelector('.ride-ui')!)
  canvas.style.cursor='grab'
  updateHud()
@@ -108,12 +113,13 @@ export function updateHud(){
  if(app.screen==='replay')replayMoment()
  near=j?undefined:approach(app.course,s)
  if(screenHud.hidden)return
- screenHud.classList.toggle('no-strap',!shows('strap',app.cfg));screenHud.classList.toggle('no-word',!shows('word',app.cfg))
+ screenHud.classList.toggle('no-strap',!shows('strap',app.cfg));screenHud.classList.toggle('no-next',!shows('next',app.cfg));screenHud.classList.toggle('no-word',!shows('word',app.cfg))
  // Whoever reads what is said, because he does not hear it, reads all of it.
  screenHud.classList.toggle('read',app.cfg.captions||app.cfg.mute||!app.cfg.voiceMix)
  const limit=!j&&s[31]>0&&!clocked()?s[31]:0,late=limit?courseTime-limit:0,going=s[25]>=0
  strap({seconds:courseTime+extra,running:!s[29]&&going,minutes:app.course.mode===2,fault,points:j?0:clocked()?extra:s[27],score:!!j,brief:live&&going&&!j&&!s[29],
   late:late>0,...(j?{letter:letterAhead()}:{}),line:above(limit)})
+ nextPlate(next)
  notches()
  card()
  const call=live&&app.lessonAt>=0?coach(app.lessonAt,app.course,s).replace(/[.。]$/,''):''
@@ -134,23 +140,29 @@ export function updateHud(){
  const radar=el('radar'),plan=mapOn(app.course.mode,app.cfg)&&aids()<2&&app.lessonAt<0
  radar.hidden=!plan
  if(plan&&j)testPlan(j,s,letterAhead())
- else if(plan)courseMap(app.course,app.run.path,s,app.run.rec.events,next,!!app.run.rec.wide,live?app.ghostPose:undefined)
+ else if(plan)courseMap(app.course,app.run.path,s,app.run.rec.events,next,!!app.run.rec.wide,live?app.ghostPose:undefined,app.run.j)
 }
 // The marks that live in the picture: the number over the next fence and the
 // take-off spot. They are set after the frame is drawn, from its own camera.
 export function drawMarks(dt:number){
- stand(dt);beatMark()
+ stand(dt);beatMark();nearFence(app.view.camera)
  const s=app.run.s,on=app.screen==='riding'&&app.hud&&app.cfg.cues&&aids()<2&&!app.run.judge&&!app.photo
  const wide=app.opening&&s[5]===0
  app.view.takeOff(app.course,s,on&&aids()===1?near:undefined,dt)
- const number=shows('number',app.cfg),what=shows('next',app.cfg)&&app.course.g.length>4&&app.lessonAt!==0
- if(!on||!number&&!what||wide||s[29]||app.cam===4){hideMark();return}
+ const number=shows('number',app.cfg)
+ if(!on||!number||wide||s[29]||app.cam===4){hideMark();return}
  const split=s[25]>=0&&app.course.g[s[24]+1]?.alt
  const i=s[25]<0?0:s[24]+(split&&(app.run.rec.wide||s[20]===s[24]+1)?1:0)
  if(s[19]>.05&&s[19]<.75&&s[24]===s[34]){hideMark();return}
- mark(app.course,i,s,app.view.camera,near&&near.index===i?near:undefined,what,number)
+ mark(app.course,i,s,app.view.camera,near&&near.index===i?near:undefined)
 }
 let shownNote=''
+// The plate for the next fence. In a replay, behind the finish and in the first lesson there is none.
+function nextPlate(next:number){
+ const s=app.run.s,j=app.run.judge,e=el('nextup');if(!e)return
+ if(app.run.replaying||s[29]||app.course.g.length<5&&!j||app.lessonAt===0||!shows('next',app.cfg)){e.hidden=true;return}
+ if(j)nextMove(j,letterAhead());else nextUp(app.course,app.run.path,app.run.j,s,next,!!app.run.rec.wide,near)
+}
 // Where a dressage test goes next: the letter at the end of this movement.
 function letterAhead(){
  const m=app.run.judge!.m,end=m?.path.at(-1);if(!end)return 'X'
@@ -165,7 +177,7 @@ function above(limit:number):Line|undefined{
  const s=app.run.s,j=app.run.judge,live=!app.run.replaying,xc=app.course.mode===2
  if(j){
   if(app.course.id==='music'&&s[25]>=0)return {text:parts[partOf(j.index)].title,value:'96 BPM'}
-  return {text:say((j.m?.name||tr`Salute`).replace(/^.* · /,'')),value:Math.min(j.index+1,j.moves.length)+'/'+j.moves.length}
+  return {text:tr`Movement`,value:Math.min(j.index+1,j.moves.length)+'/'+j.moves.length}
  }
  // While he pulls up the strap says what the time is worth.
  if(live&&s[29]===1)return shows('gap',app.cfg)&&homeLine(app.run)||(limit&&xc?{text:tr`Time allowed`,value:allowed(app.course).replace(/ s$/,'')}:undefined)
@@ -174,9 +186,10 @@ function above(limit:number):Line|undefined{
  const turn=live&&shows('gap',app.cfg)?ownTurn():undefined
  if(turn)return turn
  if(limit&&limit-s[26]<10&&s[26]<limit+3&&!s[29])return {text:tr`Time allowed`,value:allowed(app.course).replace(/ s$/,'')}
- if(!live||s[26]>4)return
+ if(!live||s[29])return
+ // It stays there for the whole round. Whose it is stands there until the start line.
  const first=leader()
- if(first)return {text:first.own?tr`Your best round`:tr`To beat: ${rider(first.name)}`,value:(first.faults?first.faults+' / ':'')+watch(first.time,xc)}
+ if(first)return {text:first.own?tr`Your best round`:s[25]>=0&&s[26]>4?tr`To beat`:tr`To beat: ${rider(first.name)}`,value:(first.faults||!xc&&!clocked()&&!first.own?(first.faults??0)+' / ':'')+watch(first.time,xc)}
 }
 onRide({begin:openGap,event:(e,run,live)=>{if(live)hearGap(e,run)}})
 // The keys of the aids that the coach of a dressage test names, web/interface/court-cue.ts.
@@ -190,9 +203,9 @@ function testCue():[string,string,boolean?]|undefined{
  let cue:[string,string]=['',spoken(j.m.aid)]
  // Too far from the letter nobody counts, so he is told to go back to it.
  const past=j.still&&figureFree(j.m.special)?(s[1]-j.m.path[0][0])*Math.sin(s[3])+(s[2]-j.m.path[0][1])*Math.cos(s[3]):0
- if(j.still)cue=j.hold>=j.holdGoal?['jump',tr`Salute`]:past>9?['',tr`Past X. Ride round and halt there`]:past>(j.revision<4?1.7:4.8)?[input.device==='pad'?'back':'down',tr`Hold to step back to X`]:s[4]>.01?['halt',tr`Halt at X`]:['',tr`Hold still · ${Math.ceil(3-j.hold/120)} s`]
+ if(j.still)cue=j.hold>=j.holdGoal?['jump',tr`Salute`]:past>9?['',tr`Past X. Ride round and halt there`]:past>(j.revision<4?1.7:4.8)?[input.device==='pad'?'back':'down',tr`Hold to step back to X`]:s[4]>.01?['halt',tr`Halt at X`]:['',tr`Hold still, ${Math.ceil(3-j.hold/120)} s`]
  const own=input.saddle()?.test,figure=j.m.special
- if(figure===1){const n=Math.max(0,Math.ceil((j.holdGoal-j.hold)/120));cue=own?['',tr`Piaffe ${n} s`]:['jump',tr`Hold · Piaffe ${n} s`]}
+ if(figure===1){const n=Math.max(0,Math.ceil((j.holdGoal-j.hold)/120));cue=own?['',tr`Piaffe ${n} s`]:['jump',tr`Hold, Piaffe ${n} s`]}
  const away=own&&j.still&&figure!==1?coachOf.ask(s,j):undefined
  if(away)cue=['',away.aids.map(k=>hint(presses[k])).join('')+away.text]
  if(own&&(!j.still||figure===1&&s[45]!==1)){
@@ -263,26 +276,26 @@ function replayMoment(){
  const s=app.run.s,j=app.run.judge
  let at:RideEvent|undefined
  for(let i=app.run.rec.events.length-1;i>=0;i--){const e=app.run.rec.events[i];if(e.tick<=s[0]&&[3,4,5,6,7,8,9,12,14,15,16].includes(e.type)){at=e;break}}
- el('moment').textContent=at&&s[0]-at.tick<165?eventLabel(at):gait[s[6]]+' · '+s[4].toFixed(1)+' m/s'
+ el('moment').textContent=at&&s[0]-at.tick<165?eventLabel(at):gait[s[6]]+', '+s[4].toFixed(1)+' m/s'
  if((app.run.rec.id==='push'||app.run.rec.id==='stance'||app.run.rec.id==='extension')&&el('insight')){
   const t=s[0],mask=s[15]&5
   const support=mask===5?tr`Both hind feet`:mask===1?tr`Left hind`:mask===4?tr`Right hind`:tr`Hind feet clear`
   el('insight').textContent=mask?tr`${support} grounded`:support
   if(app.run.rec.id==='extension'){
    const step=t<355?gait[s[6]]:t<368?tr`Extend`:t<420?tr`Gallop`:t<425?tr`Last stride`:t===425?tr`Takeoff`:t<429?tr`Push off`:t<476?tr`Rise`:t<527?tr`Over fence 1`:tr`Landing`
-   el('moment').textContent=t+' · '+step
+   el('moment').textContent=t+', '+step
   }else if(app.run.rec.id==='stance'){
    const step=t<721?tr`Canter`:t<781?tr`Approach`:t===781?tr`Takeoff`:t<790?tr`Push off`:t<828?tr`Rise`:t<875?tr`Over the vertical`:tr`Landing`
-   el('moment').textContent=t+' · '+step
+   el('moment').textContent=t+', '+step
   }else if(t>=990&&t<1160){
    const step=t<1018?tr`Approach`:t===1018?tr`Jump aid`:t<1050?tr`Final stride`:t===1050?tr`Takeoff`:t<1056?tr`Push off`:t<1096?tr`Rising`:t<1138?tr`Over fence 5`:tr`Landing`
-   el('moment').textContent=t+' · '+step
+   el('moment').textContent=t+', '+step
   }
  }
  if(app.run.rec.id==='orion'){
   const t=s[0]
   const step=t<1014?tr`Approach`:t<1023?tr`Right fore down`:t<1029?tr`Heel rising`:t===1029?tr`Toe support`:t<1044?tr`Release`:t<1073?tr`Gather`:tr`Takeoff`
-  if(t>=985&&t<1083)el('moment').textContent=t+' · '+step
+  if(t>=985&&t<1083)el('moment').textContent=t+', '+step
  }
  if(j&&j.saluteTick>=0){
   const age=s[0]-j.saluteTick

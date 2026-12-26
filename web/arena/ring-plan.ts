@@ -41,8 +41,10 @@ export function room(c:Course){
  const from=[c.g[0].p[0],54],lead=jumps[0]?[jumps[0].p[0],-jumps[0].p[1]]:[gx,20]
  // Where he goes after the finish, and the lap of honour.
  // A little more than he needs, or what stands there pushes him against the boards.
- const after=tracks(c).map(t=>[t.at[0],-t.at[1],t.half+1.2])
+ const rest=Float64Array.from(tracks(c).flatMap(t=>[t.at[0],-t.at[1],t.half+1.2]))
  const px=Float64Array.from(way,p=>p[0]),pz=Float64Array.from(way,p=>p[1])
+ // The sight lines as plain numbers. There are dozens for each of eleven thousand places, and most lie far off.
+ const sights=Float64Array.from(lines.flatMap(([a,b,w])=>{const dx=b[0]-a[0],dz=b[1]-a[1];return [a[0],a[1],dx,dz,dx*dx+dz*dz||1,w]}))
  // The widest step along the line: from a point far off, that many steps cannot come near.
  let wide=1e-6;for(let k=1;k<px.length;k++)wide=max(wide,hypot(px[k]-px[k-1],pz[k]-pz[k-1]))
  for(let j=0;j<H;j++)for(let i=0;i<W;i++){
@@ -50,11 +52,20 @@ export function room(c:Course){
   // The corners have their own gardens, the gate its swing and its way in.
   d=min(d,hypot(cx-abs(x),(z>0?cz:cn)-z)-2.7,near(x,z,[gx,60],[gx,50])-3.4,hypot(x-gx+1,z-58)-5,near(x,z,from,lead)-5.5,near(x,z,[gx,54.5],from)-2.8)
   for(const [a,b] of stations)d=min(d,hypot(x-a,z-b)-4.6)
-  let q2=1e9,q1=sqrt(q2);for(let k=0;k<px.length;){const u=x-px[k],v=z-pz[k],q=u*u+v*v;if(q<q2){q2=q;q1=sqrt(q);k++}else k+=max(1,(sqrt(q)-q1)/wide*.999|0)}
-  d=min(d,sqrt(q2)-berth)
-  for(const [a,b,w] of after){const q=hypot(x-a,z-b)-w;if(q<d)d=q}
   for(const b of boxes){const u=abs((x-b.x)*b.dx+(z-b.z)*b.dz)-b.l,v=abs((x-b.x)*b.dz-(z-b.z)*b.dx)-b.w,q=u>0&&v>0?hypot(u,v):max(u,v);if(q<d)d=q}
-  low[j*W+i]=d;for(const [a,b,w] of lines)d=min(d,near(x,z,a,b)-w);tall[j*W+i]=d
+  // What is farther off than the nearest thing so far changes nothing, and that is seen without a root.
+  for(let k=0;k<rest.length;k+=3){const u=x-rest[k],v=z-rest[k+1],w=rest[k+2],q=u*u+v*v,reach=d+w+1e-6;if(reach>0&&q<reach*reach)d=min(d,sqrt(q)-w)}
+  let q1=max(0,d+berth+1e-6),q2=q1*q1
+  const reach=q1
+  for(let k=0;k<px.length&&q2;){const u=x-px[k],v=z-pz[k],q=u*u+v*v;if(q<q2){q2=q;q1=sqrt(q);k++}else k+=max(1,(sqrt(q)-q1)/wide*.999|0)}
+  if(reach)d=min(d,sqrt(q2)-berth)
+  low[j*W+i]=d
+  for(let k=0;k<sights.length;k+=6){
+   const ax=x-sights[k],az=z-sights[k+1],dx=sights[k+2],dz=sights[k+3],w=sights[k+5],t=max(0,min(1,(ax*dx+az*dz)/sights[k+4])),u=ax-t*dx,v=az-t*dz,q=u*u+v*v,reach=d+w+1e-6
+   if(reach<=0||q>reach*reach)continue
+   d=min(d,sqrt(q)-w)
+  }
+  tall[j*W+i]=d
  }
  const at=(m:Float32Array,x:number,z:number)=>{const u=max(0,min(W-1.001,x+sheet.x)),v=max(0,min(H-1.001,z+sheet.z)),i=u|0,j=v|0,a=u-i,b=v-j,k=j*W+i;return (m[k]*(1-a)+m[k+1]*a)*(1-b)+(m[k+W]*(1-a)+m[k+W+1]*a)*b}
  return {gx,deep:floor.north+67,free:(d:Disc)=>at(d.h>.95?tall:low,d.x,d.z)-d.r}

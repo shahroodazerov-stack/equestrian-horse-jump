@@ -19,7 +19,7 @@ export function preferences(){
  page('settings',app.settingFrom)
  const name=sections[app.settingTab],list=lines[name]
  // The assists and the controls have pages of their own, and these lines lead to them.
- const way=(act:string,what:string,is:string,about:string)=>`<button class="opt way" data-act="${act}" data-about="${about}"><span>${what}</span><output>${is}</output></button>`
+ const way=(act:string,what:string,is:string,about:string)=>`<button class="opt leads" data-act="${act}" data-about="${about}"><span>${what}</span><output>${is}</output></button>`
  const rows=(name==='Riding'?way('aids',tr`Assists`,aidsName(),tr`What the rider does alone and what you ride.`)+way('controls',tr`Controls`,layoutName(),tr`Keys, buttons and sticks.`):name==='Display'&&languages.length>1&&app.settingFrom!=='pause'?way('language',tr`Language`,languages.find(l=>l.code===language)?.name??'',tr`The commentary, the letters and what people say stay in English.`):'')+(list?.map((l,i)=>optionRow(app.cfg,l,i)).join('')??'')
  const extra=name==='Sound'?`<label class="opt" data-delay><span>${tr`Freestyle music advance`}</span><input type="range" data-pref="offsetMs" aria-label="${tr`Freestyle music advance`}" min="-100" max="100" step="5" value="${app.cfg.offsetMs}"><output>${tr`${app.cfg.offsetMs} ms`}</output></label><div class="opt"><span>${tr`Four beats to compare`}</span>${btn('calibrate',tr`Play`,'keycap')}<output id="pulse" role="status">${tr`Ready`}</output></div>`:
  name==='Save data'?savePage():name==='Credits'?creditsPage():''
@@ -49,7 +49,7 @@ export function applied(key:string){
  }
 }
 const savePage=()=>`<div class="grid"><section><h3>${app.storeOK?window.desktop?tr`Saved on this computer`:tr`Saved in this browser`:tr`Not saved`}</h3><p>${app.storeOK?tr`Settings, results, championship and the last eight rides.`:tr`This browser keeps nothing. Export the save before you close the page.`}</p><div class="pairrow">${btn('export',tr`Export save`)}${btn('import',tr`Import save`)}<input id="file" hidden type="file" accept=".json"></div></section><section>
- ${import.meta.env.PROD&&!window.desktop?`<h3>${tr`Play offline`}</h3>${btn('offline',tr`Install or check`,'secondary')}<p id="pack" role="status">${tr`Checking the size`}</p>`:''}${filesLink()}<p>${tr`Version ${buildVersion} · ${app.view.backend}`}</p></section></div>`
+ ${import.meta.env.PROD&&!window.desktop?`<h3>${tr`Play offline`}</h3>${btn('offline',tr`Install or check`,'secondary')}<p id="pack" role="status">${tr`Checking the size`}</p>`:''}${filesLink()}<p>${tr`Version ${buildVersion}, ${app.view.backend}`}</p></section></div>`
 export async function calibrate(){
  await unlock()
  if(app.screen!=='settings'||!el('pulse'))return

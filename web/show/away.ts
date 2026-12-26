@@ -19,7 +19,7 @@ import {hudView} from '../app/ride/hud'
 import {onScreen} from '../app/screens'
 import {input} from '../app/input'
 import {app,motion} from '../app/state'
-import {entryName,hint} from '../app/format'
+import {entrant,entryName,hint} from '../app/format'
 import {canDraw,discardDraw} from '../app/preview'
 import {firstView} from '../present'
 import {lampTurn,spotFor} from '../light/places'
@@ -27,12 +27,16 @@ import {relief} from '../wild-relief'
 import {beside} from '../interface/finish'
 import {ahead} from '../interface/trace'
 import * as again from './again'
+import {chased} from './both/lead'
 import {besides,shownBeside} from './duel/play'
 import {countryCrane,countryLens,crane,face,pullUp,type Crane} from './finish/country'
 import {hold,outline,spanFor,type Box} from './finish/hold'
+import {plates,wins,worth} from './finish/plates'
 import {longPicture,type Long} from './finish/rider'
+import {word,wordless} from './finish/word'
 import {panning} from './pan'
 import {Soft} from './soft'
+import {onWall} from './wall'
 import {through} from './replay/film'
 import {seen} from './replay/lines'
 import {carriage} from '../view/tv'
@@ -41,8 +45,9 @@ import type {At} from './replay/stock'
 import {RideOut,seconds,step,type Tripod} from './way-out'
 import './away.css'
 
-// What the stand knows about the rider. The commentary fills it in at the start.
-export const stand={home:false}
+// What the stand knows about the rider: whether he is at home here, and whether nobody rides after him. The
+// commentary fills it in at the start.
+export const stand={home:false,last:false}
 // Seconds after the finish. The camera of the ride goes along through the line, then the long
 // lens has the rider's face, and then a tripod sees the two of them go by.
 const ring={face:.85,by:3.3,end:seconds},wild={face:face[0],by:face[1],end:crane[1]}
@@ -81,6 +86,12 @@ export function rideAway(){
  hudView();el('hud').classList.add('away');el('hud').classList.remove('carded');el('card').hidden=true
  el('hud').insertAdjacentHTML('beforeend',`<div id="verdict"></div><div class="on asks">${btn('sheet',tr`Pat ${entryName(app.course,app.horse)}`)}</div>`)
  ui.querySelector('.on.asks button')?.insertAdjacentHTML('afterbegin',input.device==='pad'?button(input.pad,0)+' ':hint('jump')+' ')
+ app.view.scene.userData.paper=undefined
+ if(app.course.circuit||app.course.entry){
+  const p=entrant(),led=chased(app.course),first=leads(r.score,r.time)
+  plates(app.course,el('hud'),{no:String(p.bib),name:p.name,team:p.team,horse:entryName(app.course,app.horse),faults:r.score,time:r.time,worth:worth(app.course,r,led,first,stand.last)})
+  if(wins(app.course,led,first,stand.last))app.view.scene.userData.paper=run.sinceTouchdown(s)
+ }
  app.lastView=0;app.tickTime=performance.now()
  soft=new Soft(app.view.scene);shot=app.cfg.reduced?undefined:out.shot;long=app.cfg.reduced||atHome(app.course)?undefined:land?countryLens(app.course,out.path,land,light(app.course)):out.long;on=''
  high=land&&!app.cfg.reduced?countryCrane(app.course,out.path,land):undefined
@@ -93,7 +104,7 @@ export const since=()=>out?.at??-1
 export const extra=()=>spent
 // Where the sun stands over the country, on the ground plan.
 const light=(c:Course)=>{const q=spotFor(c)?.sun;if(!q)return;const {x,z}=lampTurn(...q),n=Math.hypot(x,z)||1;return [x/n,-z/n] as [number,number]}
-const stop=()=>{again.stop();reins(input.motor,undefined,0);moment(app.view.actor);soft?.off();soft=undefined;out=undefined;shot=undefined;high=undefined;app.view.lend();app.view.optics.side=0;results()}
+const stop=()=>{again.stop();wordless();reins(input.motor,undefined,0);moment(app.view.actor);soft?.off();soft=undefined;out=undefined;shot=undefined;high=undefined;app.view.lend();app.view.optics.side=0;results()}
 // A press that was still meant for the ride does not take the moment away, unless its key can
 // mean only one thing.
 export const goOn=(sure=false)=>{if(out&&(sure||out.at>.7))stop()}
@@ -101,7 +112,10 @@ export const goOn=(sure=false)=>{if(out&&(sure||out.at>.7))stop()}
 export function press(){
  if(!out||out.at<.35)return
  if(patted!==undefined||left||app.run.version<realAids){goOn();return}
- patted=app.run.s[0]
+ patted=app.run.s[0];onward()
+}
+// From here on the button leads to the page: after the hand on his neck, and in a replay, where there is nobody to pat.
+function onward(){
  const on=ui.querySelector('.away .on'),b=on?.querySelector('button');on?.classList.remove('asks');if(b)b.textContent=tr`Continue`
 }
 
@@ -113,7 +127,7 @@ function goingBy(q:Tripod,x:number,v:number,yaw:number,ground:number,span:number
 // Where in the picture the pair stays clear of the plates on the whole way that this lens sees: from fifteen metres
 // behind the line to twenty-six. It is decided with the cut and holds as long as the picture does.
 function heldFor(q:Tripod,path:readonly P[],ground:number,span:number){
- const plates=['.hud .strap','#clocktag','#spoken'].flatMap(n=>{const b=document.querySelector(n)?.getBoundingClientRect();return b?.width?[{l:b.left/innerWidth,t:b.top/innerHeight,r:b.right/innerWidth,b:b.bottom/innerHeight} satisfies Box]:[]})
+ const plates=['.hud .strap','#clocktag','.ends .who','.ends .got','.away .on button','#spoken'].flatMap(n=>{const b=document.querySelector(n)?.getBoundingClientRect();return b?.width?[{l:b.left/innerWidth,t:b.top/innerHeight,r:b.right/innerWidth,b:b.bottom/innerHeight} satisfies Box]:[]})
  const dots=[15,17,19,21,22.6,24,26].flatMap(m=>{
   const i=Math.min(path.length-2,Math.round(m/step)),[x,v]=path[i],yaw=Math.atan2(path[i+1][0]-x,path[i+1][1]-v);through(eye,goingBy(q,x,v,yaw,ground,span).e,0)
   return outline.flatMap(([on,up])=>{const d=seen([x+on*Math.sin(yaw),ground+up,-v-on*Math.cos(yaw)],eye);return d?[[d[0]/innerWidth,d[1]/innerHeight] as const]:[]})})
@@ -122,7 +136,7 @@ function heldFor(q:Tripod,path:readonly P[],ground:number,span:number){
 // The time for the page has come. In a class the fence that decided the round comes first.
 export function arrive(){
  if(!out||left)return
- left=true
+ left=true;onward()
  if(again.coming())again.enter(()=>!!out);else stop()
 }
 onScreen('away',{open:()=>goOn(),frame(now,dt){
@@ -157,7 +171,7 @@ onScreen('away',{open:()=>goOn(),frame(now,dt){
  const at=motion.sample(s,carry,run.rec.version),room=beside()
  // Behind the horse the picture moves over before the plate is read.
  moved=app.cfg.reduced?1:Math.min(1,moved+dt*3.5);app.view.optics.side=moved*(room.x-.5)
- const next=app.cam===2?'':out.at>=cuts.face&&out.at<cuts.by&&long?'face':(shot||high)&&out.at>=cuts.by?'by':on,cut=next!==on;if(cut){on=next;app.view.reset()}
+ const next=app.cam===2?'':out.at>=cuts.face&&out.at<cuts.by&&long?'face':(shot||high)&&out.at>=cuts.by?'by':on,cut=next!==on;if(cut){on=next;wordless();app.view.reset()}
  if(on==='face'&&long){
   // The operator holds the rider, not the canter: the picture stays where it is while he goes
   // up and down in it.
@@ -166,7 +180,9 @@ onScreen('away',{open:()=>goOn(),frame(now,dt){
   const x=pan[0].to(at[1]+fore*Math.sin(at[3]),dt,4,cut),z=pan[1].to(-at[2]-fore*Math.cos(at[3]),dt,4,cut),e=longPicture(long,x,z,at[33],slim,!!app.course.land),q=light(app.course),d=[e.at[0]-e.to[0],e.to[2]-e.at[2]],from=q?(q[0]*d[0]+q[1]*d[1])/Math.hypot(...d):0
   // Where he comes out of the sun his face would be black, and so would a dark horse.
   soft?.beside(e.at,e.to,1.45+2.4*Math.max(0,-from))
-  through(eye,e,0);app.view.lend(eye,{focus:e.away,aperture:e.open*Number(app.cfg.depth),...runs(eye,at,cut)})
+  through(eye,e,0);if(!app.lastResult.result.score&&!app.course.land)word(eye,e.away)
+  onWall(eye)
+  app.view.lend(eye,{focus:e.away,aperture:e.open*Number(app.cfg.depth),...runs(eye,at,cut)})
  }else if(on==='by'&&high){
   soft?.off()
   const e=high.see(out.at,at[1],at[2]);through(eye,{...e,open:.004},0);app.view.lend(eye,{focus:e.away,aperture:.004*Number(app.cfg.depth),...runs(eye,at,cut)})

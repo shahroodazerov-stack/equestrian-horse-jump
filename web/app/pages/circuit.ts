@@ -15,6 +15,7 @@ import {lookedAt} from '../coming'
 import {action,page,unlock} from '../flow'
 import {classes,ordinal,tall,teamFlag} from '../format'
 import {minutes,seconds} from '../../interface/names'
+import {fencesOf} from '../../interface/clock'
 import {bestLine,lastTrail,rankOn,toBeatLine} from '../../interface/wild-page'
 import {airOf,horseAt,isWide} from '../../interface/pictures'
 import {placeAt,places} from '../../../content/season-plan'
@@ -39,7 +40,6 @@ function challengeBest(c:Course,mount:number,wet=''){
  return Math.min(...Object.entries(app.disk.best).filter(([k,v])=>k.startsWith(prefix)&&v>0&&v<10000).map(([,v])=>v))
 }
 // As they are numbered on the course: a double is one fence.
-const fences=(c:Course)=>new Set(c.g.filter(g=>g.k&&!g.alt).map(g=>g.num)).size
 // The season in one line, by parts of the world. A place that counts twice stands once.
 const order=[...new Set(zones.flatMap(q=>q[1]))]
 const press=(act:string,on:boolean,kind='')=>`<button${kind?` class="${kind}"`:''} data-act="${act}" aria-pressed="${on}">`
@@ -53,7 +53,7 @@ function done(c:Course){
 const turn=(act:string,at:number,names:string[])=>names.length<2?'':`<button class="secondary" data-act="${act}${(at+1)%names.length}" aria-label="${names[at]}">${names[at]}</button>`
 function classRow(){
  const tracks=coursesAt(app.site)
- return `<div class="events" role="group" aria-label="${tr`Class`}">${[0,2,1,3].map(i=>{const c=tracks[i],q=done(c);return `${press('class'+i,i===app.track)}<b>${classes[i]}</b><span>${tall(c)} m</span><span>${tr`${fences(c)} fences`}</span>${q.place?`<em>${ribbon(q.place)}${ordinal(q.place)}</em>`:''}${q.best?`<em>${q.best}</em>`:''}</button>`}).join('')}</div>`
+ return `<div class="events" role="group" aria-label="${tr`Class`}">${[0,2,1,3].map(i=>{const c=tracks[i],q=done(c);return `${press('class'+i,i===app.track)}<b>${classes[i]}</b><span>${tall(c)} m</span><span>${tr`${fencesOf(c)} fences`}</span>${q.place?`<em>${ribbon(q.place)}${ordinal(q.place)}</em>`:''}${q.best?`<em>${q.best}</em>`:''}</button>`}).join('')}</div>`
 }
 // The name of the place, as large as it goes, and after it the names of the next ones.
 function names(){
@@ -69,7 +69,7 @@ function place(){
 function lands(){
  const trail=trails[app.wild],land=landOf(trail)!,best=bestLine(trail),beat=toBeatLine(trail)
  return `<div class="body lines">${byEase.map(i=>`${press('land'+i,i===app.wild)}${say(landOf(trails[i])!.name)}${rankOn(trails[i])?`<small>${rankOn(trails[i])}</small>`:''}</button>`).join('')}</div>
- <aside class="told"><p class="at">${teamFlag(places[land.id].flag)}<b>${say(land.city)}</b><span>${say(land.region)}</span></p><p class="facts"><b>${thousands(trail.len)} m</b><b>${tr`${fences(trail)} fences`}</b><b>${minutes(trail.limit)}</b></p>${[beat,best].map(q=>q?`<p class="best">${q[0]} <b>${q[1]}</b></p>`:'').join('')}${underSky(trail)&&toRider(withWeather(trail))?`<p class="best">${toRider(withWeather(trail))}</p>`:''}</aside>
+ <aside class="told"><p class="at">${teamFlag(places[land.id].flag)}<b>${say(land.city)}</b><span>${say(land.region)}</span></p><p class="facts"><b>${thousands(trail.len)} m</b><b>${tr`${fencesOf(trail)} fences`}</b><b>${minutes(trail.limit)}</b></p>${[beat,best].map(q=>q?`<p class="best">${q[0]} <b>${q[1]}</b></p>`:'').join('')}${underSky(trail)&&toRider(withWeather(trail))?`<p class="best">${toRider(withWeather(trail))}</p>`:''}</aside>
  <footer class="bar"><div class="actions"><button class="primary" data-act="enterLand">${tr`Ride`}</button>${underSky(trail)?turn('weather',chosen.sky,skies):''}</div>`
 }
 const picture=()=>app.wild>=0?'land-'+landOf(trails[app.wild])!.id:app.site===0&&light()==='night'?'night':String(app.site)

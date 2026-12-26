@@ -38,9 +38,13 @@ const told=(run:Run)=>run.follow&&(idle.led&&run.s[0]-idle.since<720||found.lent
 // The page names the key for the line, to follow it or to steer.
 export const offered=()=>app.run.follow?told(app.run):!!asks?.turn&&!asks.back
 let watch=new Astray(),asks:Asks|undefined,fresh=false,began=0
+let slow=0,cantered=false
 const beside=new WeakMap<Ride,number>()
 // Seconds that a round went beside the line, as far as this page has seen it.
 export const strayed=(ride:Ride)=>beside.get(ride)??0
+// Turns he has ridden himself while the horse knew the line, or nothing where he wasn't asked.
+const rode=new WeakMap<Ride,number>()
+export const turnsOf=(ride:Ride)=>rode.get(ride)
 // The marks on the page are the rider's wish to be told. Without them nobody is led either.
 const leads=(run:Run)=>!run.replaying&&!run.judge&&app.lessonAt<0&&aidsOf(app.cfg).marks>0
 // Whether the line lies on the sand for him, because he has lost it.
@@ -49,7 +53,7 @@ export const lineFound=()=>found.on&&!app.run.replaying&&leads(app.run)&&app.cfg
 const mayLead=()=>{const mine=aidsOf(app.cfg);return mine.line||presetOf(mine)==='novice'}
 export function sets(run:Run){
  found.begin();turns.begin();doubts=0;dies=false;canter.begin();wide.begin();shorter.begin();won=undefined;fallen=0;inside=0;back=false
- asks=undefined;began=0;idle.begin()
+ asks=undefined;began=slow=0;cantered=false;idle.begin()
  if(idle.led&&leads(run)&&!run.follow){run.follow=run.rec.follow=true;idle.since=run.s[0]}
  // While the line is lent to somebody new, the turns are asked of him.
  if(app.lessonAt<0)run.shares=run.follow&&leads(run)&&run.course.mode!==2&&(led(app.disk)||isFirstNight(run.course))?new SharedTurn(run.path):undefined
@@ -62,16 +66,20 @@ export function sees(run:Run){
  // Eight times a second is often enough.
  if(s[0]%15)return
  holds(run,15/120)
+ if(run.shares)rode.set(run.rec,run.shares.own)
  shorter.look(s[1],s[2],run.j,run.path,c.mode!==2&&!run.follow&&!run.round&&s[19]<0&&s[25]>=0)
  asks=watch.look(s,hand,run.path,run.j,c.g[next],c.mode===2)
  if(found.look(asks,!!run.round,{tick:s[0],stops:s[28],follows:run.follow,novice:leads(run)&&(c.mode===2?aidsOf(app.cfg).takeOff:mayLead()),country:c.mode===2}))run.follow=true
- if(!began&&s[4]>1.5)began=s[0]
+ // Until his first canter the row at the strap asks for it, and one thing at a time is enough. After three
+ // seconds of walk or trot he is told all the same that the turns are his.
+ if(s[6]>=3)cantered=true;else if(s[4]>1.5)slow+=15
+ if(!began&&(cantered||slow>360))began=s[0]
  if(leads(run)&&idle.look(s[0],!!asks?.turn,watch.steered,run.follow,.125))run.follow=true
  // He doubts the fence. Of 17 scripted beginners who rode on as before 6 got over it, of 16 who gave a
  // leg in every stride from then on 13. The hands alone changed nothing.
  // Also in a trot: a horse without a leg falls out of the canter first, and then he stops.
  // It stands for a second at least, so that it can be read, and goes when he has jumped.
- if(leads(run)&&run.version>=33&&s[6]>=2&&s[St.Wavers]>(doubts?.15:.35))doubts=s[0]+120
+ if(leads(run)&&run.version>=33&&cantered&&s[6]>=2&&s[St.Wavers]>(doubts?.15:.35))doubts=s[0]+120
  if(s[19]>=0||s[0]>doubts)doubts=0
  dies=leads(run)&&tells(run.version)&&canter.look(s)&&!doubts
  back=holdsBack(run)&&wide.look(c,s,app.disk.rides.length<=4)

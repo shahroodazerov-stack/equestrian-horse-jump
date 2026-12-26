@@ -55,6 +55,14 @@ function gone():Gone[]{
  if(!app.course.circuit||app.rehearsal||app.round)return []
  return rivals().flatMap(q=>q.you||q.out?[]:app.grandPrix?q.off?[{name:q.name,faults:q.off.faults,time:q.off.time}]:[]:[{name:q.name,faults:q.faults,time:q.time}])
 }
+// The same with their flags, and how many are entered, for the standings at a fence (at-fence.ts).
+export type Rode=Gone&{team:string}
+export function sofar():{list:Rode[],of:number}{
+ const life=app.disk.career,y=app.course.entry?life?.state:undefined,list=gone()
+ if(!y||!life){const teams=new Map(app.course.circuit&&!app.rehearsal&&!app.round?rivals().map(q=>[q.name,q.team]):[]);return {list:list.map(q=>({...q,team:teams.get(q.name)??''})),of:teams.size+1}}
+ const t=K.ticket(life),l=y.visit?.live,all=t&&l?K.order(y,t.cls,l,t.stage):[],teams=new Map(all.map(q=>[K.nameOf(y,q.id),K.teamOf(y,q.id)]))
+ return {list:list.map(q=>({...q,team:teams.get(q.name)??''})),of:all.length}
+}
 // After a rail there is somebody else to ride against, and the strap says who.
 function turnTo(run:Run,at:number|undefined,now:number){
  faults=run.s[27]

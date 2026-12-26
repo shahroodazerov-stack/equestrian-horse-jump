@@ -1,6 +1,7 @@
 // What is known about a round that is over: its numbers, what the trainer says
 // about it, and where it stands in its class. The page after the ride and the
 // report behind it read the same sheet.
+import {turnsOf} from './steer-cue'
 import {ofHorse} from './she'
 import {strayed} from './steer-cue'
 import {entryName} from '../app/format'
@@ -35,7 +36,8 @@ function rival(at:Standing|undefined):{me:Row,other:Row,first:boolean}|undefined
 function lost(q:Sheet,time:number,name:string):Lost|undefined{
  const theirs=posts(q.ride.c,{name,time})??splitsOf(q.ride.c,{name,time}),mine=splitsIn(q.ride),told=toldOf(q.ride)
  if(!mine.length||mine.length!==theirs.length)return
- const all=mine.map((p,i):Lost=>({from:i?String(mine[i-1].num):'S',to:p.num===Infinity?'F':String(p.num),seconds:p.section-theirs[i].section,turn:!!q.account.jumps.find(j=>j.index===p.gate)?.turn}))
+ // What the horse has turned for him is not his to lose.
+ const his=turnsOf(q.ride)!==0,all=mine.map((p,i):Lost=>({from:i?String(mine[i-1].num):'S',to:p.num===Infinity?'F':String(p.num),seconds:p.section-theirs[i].section,turn:!!q.account.jumps.find(j=>j.index===p.gate)?.turn})).filter(l=>his||!l.turn);if(!all.length)return
  const seen=told&&all.find(l=>l.to===String(told.to));if(seen)return {...seen,seconds:told.seconds}
  return all.reduce((a,b)=>b.seconds>a.seconds?b:a)
 }

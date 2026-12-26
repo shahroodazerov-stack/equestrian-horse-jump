@@ -12,6 +12,8 @@ import type {Plant,Species} from '../groves'
 import type {Dead} from './deadwood'
 import type {Keep} from './moments/cue'
 import {passages} from './beside'
+import {reaching,type Bough} from './boughs'
+import {views} from './close'
 import {ringKeep} from './gneiss'
 import {boxed,boxKeep} from './box-place'
 
@@ -249,7 +251,9 @@ export const windows:Record<string,readonly (readonly [number,number,number,numb
  bluegrass:[[884.6,-1162.5,790.3,-1210.4],[1578,-1313.4,1539.5,-1255.3],[1310.8,-1390.7,1243.3,-1411.5]]}
 export const inWindow=(c:Course,x:number,v:number,wide:number)=>(windows[c.land??'']??[]).some(([ex,ez,ax,az])=>{const a=ax-ex,b=az-ez,l=a*a+b*b,t=((x-ex)*a+(-v-ez)*b)/l;return t>-.03&&t<1.05&&Math.hypot(ex+a*t-x,ez+b*t+v)<1.6+.03*t*Math.sqrt(l)+wide})
 export type Culm={x:number,v:number,y:number,h:number,lean:number,turn:number,kind:number,tone:number}
-export type Grown={plants:Plant[],dead:Dead[],culms:Culm[],great:{x:number,v:number,h:number,name:string,wide:number,room:Room}[],firm:readonly Keep[],lost:string[]}
+export type Grown={plants:Plant[],dead:Dead[],culms:Culm[],great:{x:number,v:number,h:number,name:string,wide:number,room:Room}[],firm:readonly Keep[],lost:string[],
+ // Old trees that hold a limb over the way between the rooms (boughs.ts). They lean, so whoever asks for their twigs asks there.
+ reach:Bough[]}
 const grown=new WeakMap<Relief,Grown>()
 export const grownOf=(r:Relief)=>grown.get(r)
 const kindOf=(name:string):Species=>/^(hazel|briar|azalea|banana|treefern|bush)/.test(name)?'scrub':name.startsWith('pine')?'pine':name.startsWith('cypress')?'cypress':name.startsWith('palm')?'palm':'olive'
@@ -279,7 +283,7 @@ export function riddenSpots(r:Relief){
 // land keeps before a fence and towards a landmark are not among them: a wood hides, and what it must not hide is in
 // `sightsOf`. `keep` is what everybody else asks; the ground of the rooms is written into it.
 export function growRooms(r:Relief,firm:readonly Keep[],keep:Keep[],low:boolean):Grown{
- const {c}=r,out:Grown={plants:[],dead:[],culms:[],great:[],firm,lost:[]},way=wayOf(r),clear=clearOf(r),list=roomsOf(c);grown.set(r,out);if(!list.length)return out
+ const {c}=r,out:Grown={plants:[],dead:[],culms:[],great:[],firm,lost:[],reach:[]},way=wayOf(r),clear=clearOf(r),list=roomsOf(c);grown.set(r,out);if(!list.length)return out
  for(const k of ringKeep(r))keep.push(k)
  for(const k of boxKeep(r))keep.push(k)
  const sights=sightsOf(c),{f,r:river,l}=riverOf(c)!,p:[number,number,number]=[0,0,0],own=[...firm,...riddenSpots(r)],taken:[number,number,number][]=[]
@@ -347,6 +351,10 @@ export function growRooms(r:Relief,firm:readonly Keep[],keep:Keep[],low:boolean)
   for(let m=o.from-6;m<=o.to+6;m+=6)for(const side of sides)for(let off=7;off<deep;off+=6.5){way.point(m,side*off,p);keep.push({x:p[0],v:p[1],r:4.4})}
   void first
  }
+ // What stands between the rooms and reaches over him. Closed rooms, places of their own and the great views stay as they are.
+ const whole=way.metres[way.metres.length-1],shut=(m:number)=>list.some(o=>(o.kind!=='open'||o.place!==undefined||o.rank!==undefined||o.pond!==undefined||o.creek!==undefined)&&m>o.from-5&&m<o.to+5)||(views[c.land!]??[]).some(([a,b])=>m>a-5&&m<b+5)
+ const jumps=c.g.filter(g=>g.k).map(g=>way.nearest(g.p[0],g.p[1]))
+ out.reach=reaching(r,{way,whole,low,seed:l.seed,clear,wet,free,seen,crowded,window:(x,v,w)=>inWindow(c,x,v,w),shut,jumps,take:(x,v,room)=>{taken.push([x,v,room]);keep.push({x,v,r:2.4})}})
  return out
 }
 // The line of a bamboo culm: straight below, then it bows. u runs from 0 at the ground to 1.

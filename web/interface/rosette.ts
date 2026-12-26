@@ -37,7 +37,7 @@ function merge(all:T.BufferGeometry[]){
 function card(place:number){
  const c=document.createElement('canvas');c.width=c.height=192;const x=c.getContext('2d')!
  x.fillStyle='#b9ae95';x.fillRect(0,0,192,192);x.strokeStyle='#6d4710';x.lineWidth=3;x.beginPath();x.arc(96,96,80,0,7);x.stroke()
- x.fillStyle='#4a2c08';x.textAlign='center';x.textBaseline='alphabetic';x.font="800 118px 'Archivo Variable',Arial,sans-serif";x.fillText(String(place),96,138)
+ x.fillStyle='#4a2c08';x.textAlign='center';x.textBaseline='alphabetic';x.font="800 118px 'Saira Variable',Arial,sans-serif";x.fillText(String(place),96,138)
  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t
 }
 // Three of them, one below the other on the post of the door, the newest on top.

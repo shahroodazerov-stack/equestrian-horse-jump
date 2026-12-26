@@ -8,7 +8,7 @@ show the way are not in the game any more.
     python3 tools/assets/people/groom.py public/rider wisps [elena marta ...]
 
 lays only the wisps anew, and the parted riders are enough for that: hairs that have slipped out from under
-the helmet in front of the ear, behind it and in the nape, and short ones past the hairline. No rider comes
+the helmet in front of the ear, behind it and in the nape, short ones past the hairline, and a thin fringe on the temple before the strap. No rider comes
 out of a round without them. The locks stand first in the file, and as many as `first` says are always drawn.
 The short ones go among the others.
 
@@ -117,9 +117,9 @@ def net(skin, K):
 # What has slipped out from under the helmet: how many locks before the ear, behind it and in the nape on each side, how long they are,
 # how many hairs in one, how much of a wave they keep, how much the wind of the ride has laid them back, and how many short hairs
 # grow on the skin past the hairline. A man's hair is cut there, and stands out in ruffled ends.
-FREE = dict(elena=dict(locks=(3, 4, 5), long=(.034, .072), many=(28, 60), wave=.26, back=.34, down=1500), marta=dict(locks=(4, 4, 6), long=(.030, .064), many=(26, 56), wave=.38, back=.20, down=1700),
-            luana=dict(locks=(3, 3, 3), long=(.026, .056), many=(24, 50), wave=.75, back=.16, down=1500), marcus=dict(locks=(5, 5, 6), long=(.011, .022), many=(18, 34), wave=.10, back=.42, down=1900),
-            valentin=dict(locks=(6, 6, 7), long=(.013, .028), many=(18, 36), wave=.24, back=.40, down=1900), halvard=dict(locks=(6, 6, 6), long=(.012, .025), many=(18, 34), wave=.14, back=.40, down=1900))
+FREE = dict(elena=dict(locks=(3, 4, 5), long=(.034, .072), many=(28, 60), wave=.26, back=.34, down=1500, fringe=420, hangs=72), marta=dict(locks=(4, 4, 6), long=(.030, .064), many=(26, 56), wave=.38, back=.20, down=1560, fringe=460, hangs=88),
+            luana=dict(locks=(3, 3, 3), long=(.026, .056), many=(24, 50), wave=.75, back=.16, down=1500, fringe=420, hangs=72), marcus=dict(locks=(5, 5, 6), long=(.011, .022), many=(18, 34), wave=.10, back=.42, down=1650, fringe=520, hangs=0),
+            valentin=dict(locks=(6, 6, 7), long=(.013, .028), many=(18, 36), wave=.24, back=.40, down=1650, fringe=520, hangs=0), halvard=dict(locks=(6, 6, 6), long=(.012, .025), many=(18, 34), wave=.14, back=.40, down=1650, fringe=520, hangs=0))
 
 
 def wisps(folder, name):
@@ -168,6 +168,17 @@ def wisps(folder, name):
     for k in range(K):
         x = over(x, .0001 + .0007 * k / (K - 1)); run.append(x); d = unit(d + rng.normal(0, .10, (n, 3))); x = x + d * (long / (K - 1))[:, None]
     lines_.append(np.stack(run, 1)); wide.append(rng.uniform(44, 74, n))
+    # Before the strap the helmet hides the hairline, and the temple came out of it as bare as a doll's. A thin fringe of fine hairs
+    # comes out from under its edge there and lies back towards the ear, and on a woman a few long ones hang from it.
+    # The front edge of the strap, from below the temple up to the helmet.
+    v = skin.v - face; ahead = v[:, 0] + .0288 - .78 * v[:, 1]; at = np.flatnonzero((v[:, 1] > .022) & (v[:, 1] < .047) & (abs(v[:, 2]) > .046) & (ahead > .0015) & (ahead < .015)); near = np.exp(-ahead[at] / .0065); near /= near.sum()
+    for many, lengths, thick in ((look['fringe'], (.006, .017), (66, 104)), (look['hangs'], (.022, .046), (84, 126))):
+        if not many or not len(at): continue
+        pick = rng.choice(at, many, p=near) if lengths[1] < .02 else np.concatenate([np.repeat(rng.choice(at[(np.sign(v[at, 2]) == o) & (v[at, 1] > .034) & (ahead[at] < .008)], 2), many // 4) for o in (-1, 1)]); n = len(pick)
+        x = skin.v[pick] + rng.normal(0, .0019, (n, 3)); L_ = rng.uniform(*lengths, n); d = unit(np.stack([np.full(n, -.30), np.full(n, -.85), np.zeros(n)], 1) + rng.normal(0, .20, (n, 3))); run = []; sway = rng.normal(0, .10, (n, 3)) if lengths[1] < .02 else np.repeat(rng.normal(0, .12, (4, 3)), n // 4, 0) + rng.normal(0, .03, (n, 3))
+        for k in range(K):
+            x = over(x, .0002 + (.0006 if lengths[1] < .02 else .0016) * k / (K - 1)); run.append(x); d = unit(d + rng.normal(0, .05, (n, 3)) + .5 * sway + np.array([-.02, -.10, 0])); x = x + d * (L_ / (K - 1))[:, None]
+        lines_.append(np.stack(run, 1)); wide.append(rng.uniform(*thick, n))
     L, wide = np.concatenate(lines_), np.concatenate(wide); n = len(L); L = over(L.reshape(-1, 3), .0003).reshape(n, K, 3); L[:, 1:-1] = .5 * L[:, 1:-1] + .25 * (L[:, :-2] + L[:, 2:]); free = (worn.query(L[:, 1:].reshape(-1, 3))[0].reshape(n, -1) > .0010).all(1); locks = int(free[:locks].sum()); L, wide = L[free], wide[free]; n = len(L)
     # They may hang further down than the middle and the scale of the file reach.
     all_ = np.concatenate([L.reshape(-1, 3), pts[..., :3].reshape(-1, 3) * scale + mid]); lo, hi = all_.min(0), all_.max(0); mid1 = np.round((lo + hi) / 2, 5); scale1 = float(abs(all_ - mid1).max() / 32700); was = pts.copy(); was[..., :3] = np.round((pts[..., :3] * scale + mid - mid1) / scale1)

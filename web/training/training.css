@@ -1,13 +1,12 @@
 /* A ride at home. Flat plates as in the ring, and nothing in the middle of the picture. */
-.athome :is(.strap,#radar,#word,#card){display:none!important}
-#tries{position:absolute;left:var(--pad);bottom:max(4vh,16px);display:flex;align-items:center;gap:1em;height:3.3em;padding:0 1.15em;background:var(--plate);font-size:1.08em;font-weight:600}
+.athome :is(.strap,#nextup,#radar,#word,#card){display:none!important}
+#tries{position:absolute;right:var(--pad);top:var(--foot);display:flex;align-items:center;gap:1em;height:3.3em;padding:0 1.15em;background:var(--plate);font-size:1.08em;font-weight:600}
 #tries i{display:flex;gap:.42em}
 #tries u{width:.55em;height:1.35em;background:#ffffff2e}
 #tries u.on{background:var(--white)}
 #tries u.off{background:none;border:.13em solid #ffffff70}
 #tries u.now{background:#ffffff70}
-#try{position:absolute;top:9vh;left:50%;transform:translateX(-50%);width:max-content;max-width:min(80vw,40em);padding:.6em 1.2em;background:var(--plate);border-left:.26em solid var(--white);font-size:1.3em;text-align:center}
-#try.wrong{border-color:var(--red)}
+#try{position:absolute;top:calc(var(--foot) + 6.4em);left:50%;transform:translateX(-50%);width:max-content;max-width:min(80vw,40em);padding:.6em 1.2em;background:var(--plate);font-size:1.3em;text-align:center}
+#try.wrong{border-top:.2em solid var(--red)}
 #try b{font-weight:600}
-@media (max-width:760px){#try{width:92vw;max-width:none;top:6vh;font-size:1.05em}#tries{font-size:.95em;bottom:calc(2.4vh + 68px)}}
-@media (pointer:coarse){#tries{bottom:auto;top:max(3vh,12px);left:max(3vw,12px)}#try{top:15vh}}
+@media (max-width:760px){#try{width:92vw;max-width:none;font-size:1.05em}#tries{font-size:.95em}}

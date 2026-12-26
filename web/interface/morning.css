@@ -1,12 +1,12 @@
 /* The morning after the first evening: his name and the hour where they stood at night, and
    at the foot what is open. It comes out of the dark. */
 .morning{--flap:34vw;display:flex;flex-direction:column;padding:6vh var(--edge) 4vh}
-.morning .when{margin-top:.7rem;font-size:1.5rem;font-weight:640;font-stretch:80%;line-height:1.1;font-variant-numeric:tabular-nums;color:#fff}
-.morning .tale{margin-top:auto;max-width:40rem;text-wrap:balance;font-size:1.75rem;font-weight:680;font-stretch:78%;line-height:1.14;color:var(--white)}
+.morning .when{margin-top:.7rem;font-size:1.5rem;font-weight:640;font-stretch:92%;line-height:1.1;font-variant-numeric:tabular-nums;color:#fff}
+.morning .tale{margin-top:auto;max-width:40rem;text-wrap:balance;font-size:1.75rem;font-weight:680;font-stretch:92%;line-height:1.14;color:var(--white)}
 .morning .tale p{margin:0;color:#fff}
 .morning .tale p+p{margin-top:.45em}
 .morning .bar{margin-top:3.2vh}
-.morning .dark{position:fixed;inset:0;z-index:-1;background:#0b0c0d;pointer-events:none;animation:daybreak 1.9s .5s ease-in-out both}
+.morning .dark{position:fixed;inset:0;z-index:-1;background:#0a0c12;pointer-events:none;animation:daybreak 1.9s .5s ease-in-out both}
 .morning .tale{animation:tale .3s 1.7s ease-out both}
 @keyframes daybreak{to{opacity:0}}
 @keyframes tale{from{opacity:0}}

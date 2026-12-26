@@ -115,7 +115,7 @@ Nothing here is written back to the simulation, and a replay shows the same answ
 - The flags at the jumps are cloth. They stream after the horse and snap when it lands (`web/jump-flags.ts`), and the flowers beside the fence shake with them (`web/flora.ts`).
 - Four pairs of the ring crew stand at the rail. After the round they jog to the fences that are down.
 - At Versailles jets play on the canal, higher for every clear fence and at full height for a clear round (`web/fountains.ts`). The palace at its far end is drawn twice as large as it is, the way a long lens shows it, and no marquee stands on that axis.
-- For a clear round paper flies from cannons at the rail. At night fireworks go up behind the far stand, and at night or in a hall the show lights sweep the ring and find the pair (`web/celebrate.ts`).
+- For the winner, once nobody can beat him any more, and in the prize-giving paper flies from cannons at the rail (`paper` in the scene is the second from which it falls). At night fireworks go up behind the far stand, and at night or in a hall the show lights sweep the ring and find the pair (`web/celebrate.ts`).
 - Gulls by the sea and swallows inland circle above the ring in daylight (`web/answer.ts`).
 
 Each corner of the ring has a small garden, where no course ever goes (`web/corners.ts`). Five gardens of clipped hedge, urns and flowers stand inside the ring as well, more than eight metres from every line and turn of the course that is built (`gardens`, `islands`).

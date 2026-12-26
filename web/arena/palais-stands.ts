@@ -135,6 +135,12 @@ export function scaffold(s:Side,o:Block,i:number){
    b.quad(tape,[x-stair/2+.02,y+.007,z-.008],[x+stair/2-.02*t,y+.007,z-.008],[x+stair/2-.02,y+.007,z-.055],[x-stair/2+.02+.1*(t>.8?1:0),y+.007,z-.055],[1,0,0])
    b.hue=[1.16,1.15,1.12];b.quad(step(),[x-.24-.1*t,y+.004,z-.06],[x+.21,y+.004,z-.06],[x+.17+.1*t,y+.004,z-.36],[x-.2,y+.004,z-.36],[1,0,0]);b.hue=undefined
    if(j<o.last){b.quad(tape,[x-stair/2+.02,y+up/2+.006,z-back/2-.0],[x+stair/2-.02,y+up/2+.006,z-back/2-.0],[x+stair/2-.02,y+up/2+.006,z-back/2-.05],[x-stair/2+.02,y+up/2+.006,z-back/2-.05],[1,0,0]);const f=k.print.face('row'+(j+1),44,32,words(String(j+1),'#d9d6ca','#1f2b2c','700',.82));if(t<.94)k.print.board(x-stair/2+.15+.02*t,y+up/4,z-back/2+.016,.19,.13,f)}}
+  // Nobody has a stair to himself on a Grand Prix afternoon. Two friends sit on the steps, somebody has come late and
+  // waits for the end of the round, and at the top one stands who would not have a seat.
+  if(!rowsOf(x)&&o.last-o.first>5&&!o.unsold){const t=lot([x,seed,77]),u=lot([seed,x,31]),n=o.last-o.first,j=o.first+1+floor(t*(n-5)),late=o.first+3+floor(((t+.45)%1)*(n-4)),side=u<.5?-1:1
+   if(t<.72)for(const e of t<.44?[-1,1]:[side])k.person(x+.25*e,tread(j)-.04,edge(j+1)-.10,true,-.22*e)
+   if(u<.80&&abs(late-j)>1)k.person(x-.27*side,tread(late),edge(late)-.20,false,.25*side)
+   if(u>.30)k.person(x+.24*side,tread(o.last),edge(o.last)-.42,false,-.2*side);if(u>.62)k.person(x-.22*side,tread(o.last),edge(o.last)-.36,false,.35*side)}
   // A tube to hold on to, in lengths of four rows.
   for(let j=o.first+1;j+2<o.last;j+=5){const e=min(o.last-1,j+3);if(h&&rowsOf(x))continue;const A:P3=[x+.05,tread(j),edge(j)-.2],B:P3=[x+.05,tread(e),edge(e)-.2],q=(p:P3,v:number):P3=>[p[0],p[1]+v,p[2]];b.pipe(I0,[A,q(A,.88),q(along(A,B,.04),.95),q(along(A,B,.96),.95),q(B,.88),B],.021,low?4:6)}}
  // Guard rails: in front, on the slopes, and above the last row. Some crews hang one sheet from the rail to
@@ -220,7 +226,7 @@ function seat(s:Side,o:Block,seed:number,r:()=>number){
  let from=o.u0+.12;const runs:[number,number][]=[];for(const [p,q] of cuts){if(p-from>.6)runs.push([from,p]);from=max(from,q)}if(o.u1-.12-from>.6)runs.push([from,o.u1-.12])
  const tone=new T.Color(),base=new T.Color(o.seat)
  for(const [v,[p,q]] of runs.entries()){
-  const pitch=.614,n=floor((q-p)/pitch),rows=o.last-o.first+1,c0=(p+q)/2-(n-1)*pitch/2;if(n<1)continue
+  const n=floor((q-p)/.545),pitch=(q-p)/n,rows=o.last-o.first+1,c0=(p+q)/2-(n-1)*pitch/2
   // The hole is shorter than the stand: above and below it the seats go on.
   const [wx,wz]=at((p+q)/2,-8.84),bay:Bay={x:wx,z:wz,people:[]},count=round(rows*n*min(.97,o.full)),sold=new Set(o.unsold||!count?[]:reservation(rows,n,count,seed*7+v+400).map(e=>e.row*n+e.col))
   for(let i=0;i<rows;i++){const j=o.first+i,y=tread(j),z=-4-back*j
