@@ -32,6 +32,7 @@ import {resting,settles,squared} from './feet-square'
 import {onTheRein,opens,ringForm,wears,worn} from './ring-form'
 import {thanks} from './thanks'
 import {since as wearySince,wearies,wearyOf} from './weary'
+import {scared} from '../jump/peck'
 import {breathing} from '../coat'
 import {sight,sightsOf} from './sights'
 import {quartersOf} from './stride-behind'
@@ -205,7 +206,8 @@ export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120,turn=s[32
   goesOn(m,s,land,version);if(c.mode!==2)jabbed(m,s,version);if(version>=strides&&c.mode===0&&s[St.Down]<=0&&(flying||land<.5))way.opens=aims(m,sent(steps,s[0],looks),free,flying?s[19]*s[43]:-1,land);digs(m,s,free*(version<26?1:1-(feet.stop??0)),turn,version);if(c.mode!==1)ringForm(m,s,free*(1-(feet.stop??0)),version,c.mode===2,events);if(c.mode===0){wears(m,s,free*(1-(feet.stop??0)),version);opens(m,s,version,land)}if(c.mode!==1)quartersOf(m,s,free,version,strideOf(way.manner).croup);else schooled(m,s,free,version)
   const riderless=s[St.Down]>0
   if(!riderless){const neck=m.neck;aided(m,s,version,free,clock,events,neckAfter(steps,s,version,turn));if(version>=strides)raises(m,neck,readiness(s,version),up?s[19]*s[43]:-1);answer(m,s,version,steps,free,way.seed??0,way.manner.lash);const calm_=[...m.ears];offended(m,s,free,events,steps,version,way.seed??0,way.manner);cross=Math.max(0,Math.min(calm_[0]-m.ears[0],calm_[1]-m.ears[1]));if(version>=25){fights(m,s,free,way.manner);unsure(m,s,version,free,clock,way.seed??0)}kept(m)}
-  if(!riderless&&c.mode!==1&&weary)wearies(m,weary,free*smooth((s[4]-1)/2),readiness(s,version),c.mode===0?worn(s):0)
+  // With his nose at the sand a stumble has his neck, and nothing else pulls at it.
+  if(!riderless&&c.mode!==1&&weary)wearies(m,weary,free*(1-(scared(s[0],events)?.much??0))*smooth((s[4]-1)/2),readiness(s,version),c.mode===0?worn(s):0)
   if(!riderless&&c.mode===0)onTheRein(m,s,free,version,flying?way.stood??9:land)
   ridden(m,clock,way.seed??0,s,riderless?0:free,way.manner,version>=26?{c,stood:fidgets,rung:c.circuit&&c.g.length>2?Math.min(s[0]/120,ago(H.Start)):1e3,gasp:way.gasp}:undefined)
   settles(m,way.square,free)
