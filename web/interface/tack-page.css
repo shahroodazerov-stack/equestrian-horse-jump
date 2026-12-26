@@ -4,7 +4,7 @@
 .tackpage .switches{gap:min(.5rem,.55vh)}
 .tackpage .switches button{display:block;width:auto;min-width:21rem;padding:min(.62rem,1.2vh) calc(1.4rem + var(--redge)) min(.7rem,1.3vh) 1rem}
 .tackpage .switches span{display:block;font-size:min(2.3rem,4.9vh);font-weight:830;letter-spacing:-.03em}
-.tackpage .switches output{display:flex;gap:1.5rem;margin-top:min(.55rem,1.1vh);font-size:min(1.36rem,3.2vh);font-weight:520;font-stretch:80%;color:var(--soft)}
+.tackpage .switches output{display:flex;gap:1.5rem;margin-top:min(.55rem,1.1vh);font-size:min(1.36rem,3.2vh);font-weight:520;font-stretch:92%;color:var(--soft)}
 .tackpage .switches i{position:relative;font-style:normal;padding-bottom:.24rem;cursor:pointer}
 .tackpage .switches .now{font-weight:760;color:var(--white)}
 .tackpage .switches .now:after{content:'';position:absolute;left:0;right:0;bottom:0;height:.16rem;background:currentColor}

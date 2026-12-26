@@ -16,7 +16,7 @@ import {clear,words,type Work} from './parts'
 import {paint} from './surfaces'
 
 const {sin,cos,PI,floor,round,max,min,abs,hypot}=Math
-const linen=()=>paint('canvas',0xf0ece1),chair=()=>paint('timber',0x9a7a45),chrome=()=>paint('zinc',0xcdd2d3),glass=()=>paint('glass',0xdfe8e5),black=()=>paint('fibre',0x191c1e),white=()=>paint('steel',0xe9e6db)
+const linen=()=>paint('canvas',0xd3ccbc),chair=()=>paint('timber',0x9a7a45),chrome=()=>paint('zinc',0xcdd2d3),glass=()=>paint('glass',0xdfe8e5),black=()=>paint('fibre',0x191c1e),white=()=>paint('steel',0xe9e6db)
 // ---------------------------------------------------------------- light of their own
 type Glow={p:number[],c:number[],n?:number[]}
 const lights:Glow={p:[],c:[],n:[]}
@@ -54,10 +54,10 @@ export function stool(b:Body,x:number,y:number,z:number,t:number,low:boolean,c=c
 }
 function cloth(b:Body,x:number,y:number,z:number,R:number,h:number,low:boolean,m=linen(),seed=0){
  const n=low?10:26,p=(j:number,v:number):P3=>{const a=2*PI*j/n,r=R*(1+v*(.05+.10*(.5+.5*sin(j*2.51+seed))));return [x+r*sin(a),y+h*(1-v)+(v===1?.035*sin(j*1.3+seed):0),z+r*cos(a)]}
- for(let j=0;j<n;j++){b.tri(m,[x,y+h+.003,z],p(j,0),p(j+1,0));hue(b,.86+.14*(.5+.5*sin(j*2.51+seed+.7)),()=>b.quad(m,p(j,1),p(j+1,1),p(j+1,0),p(j,0),[0,1,0]))}
+ for(let j=0;j<n;j++){b.tri(m,[x,y+h+.003,z],p(j,0),p(j+1,0));hue(b,.68+.28*(.5+.5*sin(j*2.51+seed+.7)),()=>b.quad(m,p(j,1),p(j+1,1),p(j+1,0),p(j,0),[0,1,0]))}
 }
 const goblet=(b:Body,x:number,y:number,z:number,full:boolean)=>{b.turn(glass(),x,z,[[.030,y],[.005,y+.008],[.005,y+.085],[.034,y+.125],[.029,y+.19]],6);if(full)b.turn(paint('glass',0xd9b866),x,z,[[.026,y+.115],[.030,y+.155],[0,y+.156]],6)}
-function bucket(b:Body,x:number,y:number,z:number,tilt:number){b.turn(chrome(),x,z,[[0,y+.004],[.085,y+.004],[.115,y+.20],[.12,y+.205],[.10,y+.20],[.085,y+.10],[0,y+.10]],10);b.pipe(paint('glass',0x1f3a26),[[x,y+.08,z],[x+tilt*.11,y+.27,z+.03],[x+tilt*.14,y+.33,z+.035],[x+tilt*.19,y+.42,z+.05]],.037,6,.012);b.pipe(paint('zinc',0xcfae5a),[[x+tilt*.155,y+.36,z+.04],[x+tilt*.19,y+.425,z+.05]],.0165,6)}
+function bucket(b:Body,x:number,y:number,z:number,tilt:number){b.turn(chrome(),x,z,[[0,y+.004],[.062,y+.004],[.088,y+.17],[.094,y+.175],[.078,y+.17],[.066,y+.10],[0,y+.10]],10);b.pipe(paint('glass',0x1f3a26),[[x,y+.08,z],[x+tilt*.11,y+.27,z+.03],[x+tilt*.14,y+.33,z+.035],[x+tilt*.19,y+.42,z+.05]],.037,6,.012);b.pipe(paint('zinc',0xcfae5a),[[x+tilt*.155,y+.36,z+.04],[x+tilt*.19,y+.425,z+.05]],.0165,6)}
 function posy(b:Body,x:number,y:number,z:number,k:number,low:boolean){b.turn(paint('stone',0xdedacb),x,z,[[.045,y],[.07,y+.07],[.045,y+.14]],7);const c=[[0xf1ece0,0xd98b94,0x55723f],[0xb8434a,0xf3e6d0,0x4c6a3d],[0xe9c66a,0xf4efe4,0x5b7a45]][k%3];for(let j=0;j<(low?4:11);j++){const a=j*2.4+k,R=.022*Math.sqrt(j)*1.6;b.turn(paint('fibre',c[j%3]),x+R*sin(a),z+R*cos(a),[[0,y+.13+.02*(j%4)],[.036,y+.17+.02*(j%4)],[0,y+.21+.02*(j%4)]],5)}}
 function lampOn(s:Side,x:number,y:number,z:number,low:boolean){const {b}=s.k;b.turn(paint('zinc',0xb08f4e),x,z,[[.055,y],[.055,y+.014],[.010,y+.03],[.010,y+.24]],7);b.turn(paint('canvas',0xf3e2bb),x,z,[[.105,y+.225],[.066,y+.36]],low?6:10);const n=6,ring=(r:number,h:number):P3[]=>Array.from({length:n},(_,i)=>[x+r*sin(2*PI*i/n),y+h,z+r*cos(2*PI*i/n)]);shine(s,ring(.095,.235),warm);const lo=ring(.108,.228),hi=ring(.069,.357);for(let i=0;i<n;i++){const j=(i+1)%n;shine(s,[lo[i],lo[j],hi[j],hi[i]],[1.25,.93,.50])};pool(s,[x,y+.006,z],[.34,0,0],[0,0,-.34],[.42,.27,.10])}
 // A case with corners of steel, as every rigger owns forty of them.
@@ -77,28 +77,54 @@ const rail=(b:Body,p:P3,q:P3,h:number,low:boolean,every=2.07)=>{const l=hypot(q[
 const cable=(b:Body,p:P3[],r=.014)=>b.pipe(paint('fibre',0x16181a),p,r,3)
 
 // ---------------------------------------------------------------- the boxes at the ring
+// Where a florist may set something, in the frame of this side: low in the middle of a table, tall beside a front post.
+export const bouquets:{at:P3,tall:boolean}[]=[]
+// How much higher the back half of the boxes is.
+const step=.27
+// A long table under linen that falls to the floor in folds.
+function board(b:Body,x:number,y:number,z:number,w:number,d:number,h:number,low:boolean,seed:number){
+ const m=linen(),n=low?max(3,round(w*3)):round(w*11),f=(u:number)=>.018*sin(u*21+seed)+.012*sin(u*8.3+seed*2),X=(i:number)=>x-w/2+w*i/n;b.quad(m,[x-w/2,y+h+.003,z+d/2],[x+w/2,y+h+.003,z+d/2],[x+w/2,y+h+.003,z-d/2],[x-w/2,y+h+.003,z-d/2],[1,0,0])
+ for(let i=0;i<n;i++){const u=X(i),v=X(i+1);hue(b,.66+.30*(.5+.5*sin(u*21+seed+1.2)),()=>b.quad(m,[u,y+.01,z+d/2+.03+f(u)],[v,y+.01,z+d/2+.03+f(v)],[v,y+h+.003,z+d/2],[u,y+h+.003,z+d/2],[1,0,0]))}
+ for(const q of [-1,1])hue(b,.90,()=>b.leaf(m,[x+q*w/2,y+.01,z-d/2],[x+q*w/2,y+.01,z+d/2],[x+q*w/2,y+h,z+d/2],[x+q*w/2,y+h,z-d/2],[0,0,1]))
+}
+// What stands before each guest: a plate with something sweet, wine and water, a napkin that has been used.
+function laid(s:Side,at:number[][],y:number,seed:number,low:boolean){
+ if(low)return;const {b}=s.k
+ for(const [e,[x,z,q]] of at.entries()){const t=lot([e,seed,5]),c=cos(q),n=sin(q),p=(u:number,v:number)=>[x-u*c+v*n,z+u*n+v*c]
+  {const [X,Z]=p(0,0);b.turn(paint('stone',0xf3f0e8),X,Z,[[.115,y+.012],[.075,y+.004],[0,y+.004]],10);if(t<.7)b.turn(paint('fibre',[0x6b3a26,0xe7d3a2,0xb23a3f,0x3a2219][floor(t*5.7)]),X,Z,[[.034,y+.008],[.036,y+.034],[0,y+.045]],7)}
+  {const [X,Z]=p(.13,-.10);goblet(b,X,y,Z,t<.75)}{const [X,Z]=p(.055,-.15);goblet(b,X,y,Z,lot([e,seed,2])<.3)}
+  if(t>.4){const [X,Z]=p(-.17,.02);b.slab(linen(),X,y+.014,Z,.10,.025,.13,'b')}}
+}
+// A candle in a glass.
+function candle(s:Side,x:number,y:number,z:number,low:boolean){const {b}=s.k;if(!low)b.turn(glass(),x,z,[[.032,y],[.036,y+.085]],8);const n=5,R=.024;shine(s,Array.from({length:n},(_,i):P3=>[x+R*sin(2*PI*i/n),y+.055,z+R*cos(2*PI*i/n)]),[2.6,1.7,.7]);shine(s,[[x-.008,y+.055,z],[x+.008,y+.055,z],[x,y+.092,z]],[4.2,3.0,1.4]);pool(s,[x,y+.005,z],[.24,0,0],[0,0,-.24],[.40,.25,.09])}
 function ringside(s:Side){
  const {k}=s,{b,low}=k,r=k.r,Y=1.34,z0=-3.52,z1=edge(6)+.06,X0=-14.4,X1=5.1
  deck(k,X0,X1,z0,z1,Y,plank())
  // Carpet that has been walked on since Thursday.
  {const c=paint('canvas',0x5b2429);for(let i=0;i<14;i++){const a=X0+.1+(X1-X0-.2)*i/14,e=a+(X1-X0-.2)/14,g=.82+.3*lot([i,3,9]);hue(b,g,()=>b.quad(c,[a,Y+.008,z0-.1],[e,Y+.008,z0-.1],[e,Y+.008,z1+.1],[a,Y+.008,z1+.1],[1,0,0]))}}
+ // The back half is a step higher, so that whoever dines there sees the fences over the heads of the front tables.
+ const zs=-6.56;b.slab(paint('canvas',0x5b2429),(X0+X1)/2,Y+step/2,(zs+z1)/2,X1-X0-.1,step,zs-z1);b.slab(paint('zinc',0xb99550),(X0+X1)/2,Y+step-.012,zs+.006,X1-X0-.1,.03,.02,'k');bouquets.length=0
  const cuts=[X0];while(cuts.at(-1)!<X1-2.4)cuts.push(min(X1,cuts.at(-1)!+2.55+1.75*r()**1.4));if(X1-cuts.at(-1)!<1.2)cuts[cuts.length-1]=X1;else if(cuts.at(-1)!<X1)cuts.push(X1)
  const cream=paint('timber',0xe6dfcb),gold=paint('zinc',0xb99550),cap=paint('timber',0x3b4a42),panel=(x0:number,x1:number,z:number,g:number)=>{hue(b,g,()=>b.slab(cream,(x0+x1)/2,Y+.33,z,x1-x0,.66,.04));b.slab(cap,(x0+x1)/2,Y+.68,z,x1-x0+.02,.045,.11);b.slab(cap,(x0+x1)/2,Y+.05,z+.012,x1-x0,.10,.04,'k');if(!low){const n=max(1,round((x1-x0)/1.1));for(let i=0;i<n;i++){const c=x0+(x1-x0)*(i+.5)/n,w=(x1-x0)/n-.18;for(const [y,h] of [[.14,.012],[.58,.012]])b.slab(gold,c,Y+y,z+.023,w,h,.012,'k');for(const q of [-1,1])b.slab(gold,c+q*w/2,Y+.36,z+.023,.012,.45,.012,'k')}}}
  for(let i=1;i<cuts.length;i++){
-  const a=cuts[i-1],c=cuts[i],w=c-a,x=(a+c)/2,t=lot([a,c,1]),j=i%7;panel(a+.03,c-.03,z0,.92+.12*t)
+  const a=cuts[i-1],c=cuts[i],w=c-a,x=(a+c)/2,t=lot([a,c,1]);panel(a+.03,c-.03,z0,.92+.12*t)
   b.pipe(gold,[[a+.05,Y+.84,z0],[c-.05,Y+.84,z0]],.018,low?4:6);for(const e of [a+.08,c-.08])b.pipe(gold,[[e,Y+.68,z0],[e,Y+.84,z0]],.014,4)
   // The wall to the neighbours, knee high, open where one walks in.
   const zb=-6.35-.3*t;if(i<cuts.length-1){hue(b,.88+.12*t,()=>b.leaf(cream,[c,Y,z0],[c,Y,zb],[c,Y+.62,zb],[c,Y+.62,z0],[0,0,1]));b.slab(cap,c,Y+.64,(z0+zb)/2,.09,.045,z0-zb);b.slab(cap,c,Y+.46,zb,.10,.92,.10,'b')}
-  if(j===4){ // Nobody has come yet. The chairs still lean against the table, and the card stands on it.
-   const z=-5.1;cloth(b,x,Y,z,.52,.74,low,linen(),i);for(const [q,o] of [[-.62,1.7],[.55,-1.4]] as const)stool(b,x+q,Y,z+.12*q,o,low);b.leaf(paint('render',0xf6f2e6),[x-.09,Y+.745,z+.1],[x+.09,Y+.745,z+.1],[x+.09,Y+.86,z+.06],[x-.09,Y+.86,z+.06]);continue}
-  const z=-4.78-.5*t,long=w>3.6,seats=long?5:t<.35?3:4,R=long?.62:.50,cx=x+(t-.5)*.5;cloth(b,cx,Y,z,R,.75,low,t>.86?paint('canvas',0x2b4a44):linen(),i*1.7);const y=Y+.755
-  lampOn(s,cx-.08+.2*t,y,z+.05,low);if(!low){for(let e=0;e<seats+1;e++){const q=e*1.27+i,R1=R*(.50+.28*lot([e,i,5]));goblet(b,cx+R1*sin(q),y,z+R1*cos(q),lot([e,i,2])<.6)}if(t>.3)bucket(b,cx+R*.45*cos(i),y,z-R*.45*sin(i),t>.6?1:-1);if(j%3!==1)posy(b,cx-R*.42,y,z-.12,i,low)
-   // Programmes, one on the table, one on the floor.
-   b.slab(paint('render',0xf2ede0),cx+.1,y+.004,z+R*.62,.15,.006,.21,'b');if(t>.7)b.slab(paint('render',0xe6dcc4),cx+.8,Y+.014,z+.7,.21,.004,.15,'b')}
-  for(let e=0;e<seats;e++){const q=-1.25+e*2.5/(seats-1)+.24*(r()-.5)+PI,D=R+.36+.30*r()*r(),px=cx+D*sin(q),pz=z+D*cos(q);if(px<a+.25||px>c-.25)continue
+  const z=-4.78-.42*t,long=w>3.6,seats=long?5:w>3?4:3,R=long?.64:.54,cx=x+(t-.5)*.3;cloth(b,cx,Y,z,R,.75,low,linen(),i*1.7);const y=Y+.755
+  lampOn(s,cx-.20+.1*t,y,z+.20,low);laid(s,Array.from({length:seats},(_,e)=>{const q=-1.2+e*2.4/(seats-1)+PI;return [cx+R*.66*sin(q),z+R*.66*cos(q),q]}),y,i,low)
+  if(!low){if(t>.3)bucket(b,cx+R*.5,y,z+.12,t>.6?1:-1);b.slab(paint('render',0xf2ede0),cx+.1,y+.004,z+R*.70,.15,.006,.21,'b')}
+  posy(b,cx,y,z,0,low);bouquets.push({at:[cx,y,z],tall:false},{at:[a+.42,Y,z0-.42],tall:true})
+  for(let e=0;e<seats;e++){const q=-1.25+e*2.5/(seats-1)+.16*(r()-.5)+PI,D=R+.36+.16*r(),px=min(c-.32,max(a+.32,cx+D*sin(q))),pz=z+D*cos(q)
    // Pushed back and turned as people leave them.
-   const turn=.6*sin(-q)*.8+(r()-.5)*.55,there=r()<.72&&!(j===2&&e>1)||lot([e,i,6])<.7;stool(b,px,Y,pz,turn,low,t>.5?chair():paint('timber',0xd8d2c1),t>.5?0x7c2b33:0x39544b);if(there)k.person(px,Y+.03,pz,true,turn);else if(!low&&lot([e,i,8])<.4)thrown(b,px-.24*sin(turn),Y+.93,pz-.24*cos(turn),.42,[0x2d3a4c,0x8b7a58,0x3a3f3b,0x6e2c2e][floor(4*lot([e,i,9]))],lot([i,e,3]))}
-  if(t>.72)k.person(cx+(t>.85?.8:-.8),Y+.02,z0-.45,false,(r()-.5)*.7)}
+   const turn=.6*sin(-q)*.8+(r()-.5)*.5;stool(b,px,Y,pz,turn,low,chair(),0xd9d2c0);if(r()<.95)k.person(px,Y+.03,pz,true,turn,'loge');else if(!low)thrown(b,px-.24*sin(turn),Y+.93,pz-.24*cos(turn),.42,[0x2d3a4c,0x8b7a58,0x3a3f3b,0x6e2c2e][floor(4*lot([e,i,9]))],lot([i,e,3]))}
+  // At the sideboard nobody sits. That is where one stands about with a glass, in twos and threes.
+  if(c>2.6){for(const [u,v,q,who] of [[-.62,-7.05,.9,'loge'],[-.12,-7.32,-.5,'loge'],[.42,-6.98,-.9,'loge'],[-1.12,-7.42,.4,'loge']] as const)if(x+u>a+.3&&x+u<c-.3)k.person(x+u,Y+step+.02,v,false,q,who);continue}
+  // Behind them, a step higher, the long table of the same house, elbow to elbow.
+  const wide=w-.34,n=max(3,floor(wide/.60)),zt=-7.13-.06*t,Yt=Y+step,yt=Yt+.755;board(b,x,Yt,zt,wide,.70,.75,low,i);laid(s,Array.from({length:n},(_,e)=>[x-wide/2+wide*(e+.5)/n,zt-.16,PI]),yt,i+3,low)
+  if(!low)posy(b,x,yt,zt+.06,0,low);bouquets.push({at:[x,yt,zt+.06],tall:false});candle(s,x-wide*.27,yt,zt+.10,low);candle(s,x+wide*.24,yt,zt+.12,low);if(!low)bucket(b,x+wide*(t>.5?.38:-.36),yt,zt+.14,t>.5?1:-1)
+  for(let e=0;e<n;e++){const px=x-wide/2+wide*(e+.5)/n+.05*(r()-.5),pz=zt-.70-.07*r(),turn=(r()-.5)*.5;if(!low)stool(b,px,Yt,pz,turn,true,chair(),0xd9d2c0);if(r()<.94)k.person(px,Yt+.03,pz,true,turn,'loge')}
+  if(t>.45)k.person(t>.7?c-.36:a+.36,Y+.02,-6.05,false,(t>.7?-1:1)*.35,i%2?'waiter':'loge')}
  behind(s,X0,Y,z1)
  // Behind the steps stands what the kitchen sent up and nobody has taken back: crates, linen in a cage, a tray of glasses.
  for(const [i,[c,g]] of ([[0x7a3b2c,0],[0x7a3b2c,.03],[0x3d5a46,-.04],[0x2f4a63,.05]] as const).entries()){const y=.14+.31*i;b.slab(paint('fibre',c),X1+.62+g,y+.14,-8.2+g,.62,.27,.42,'b');b.slab(black(),X1+.62+g,y+.17,-7.985+g,.20,.06,.012)}b.slab(old(),X1+.62,.09,-8.2,.70,.05,.5);b.slab(paint('render',0xb99a6c),X1+.60,1.56,-8.18,.5,.32,.36,'b')
@@ -125,12 +151,12 @@ function behind(s:Side,X0:number,Y:number,z1:number){
  {const Z=z1-.70,top=Y+2.42;b.quad(plank(),[-6.4,Y,z1+.02],[2.3,Y,z1+.02],[2.3,Y,Z],[-6.4,Y,Z],[1,0,0]);const g0=z1-.52;b.pipe(tube(),[[-6.3,top+.03,g0],[2.2,top+.03,g0]],.0242,low?4:6)
   for(const [a,c,e] of [[-6.2,-3.4,0],[-3.36,-1.7,1],[-.8,2.1,2]] as const){const l=c-a,m=paint('canvas',[0xcfc3a6,0xc9bea4,0xd2c6aa][e]),n=low?round(l*3):round(l*13);membrane(b,m,(u,v)=>{const f=l*u*9.2+1.1*sin(l*u*1.7+e);return [a+l*u+.02*sin(f*.5+e),Y+.03+.02*sin(u*31+e)+(top-Y-.03)*v,g0+(.055-.02*v)*sin(f)+.02*sin(f*2.3+e)*(1-v)]},n,2,true,'v')}
   for(const x of [-4.8,-2.6,.9])pool(s,[x,Y+1.7,g0+.10],[1.25,0,0],[0,1.35,0],[.20,.13,.05]);if(!low)for(const x of [-4.8,-2.6,.9]){wire(b,[x,top+.1,g0+.2],[x,Y+2.0,g0+.3],0,.006)}for(const x of [-4.8,-2.6,.9]){b.turn(gold,x,g0+.3,[[.11,Y+1.86],[.06,Y+1.98],[.02,Y+2.02]],low?6:10);shine(s,Array.from({length:6},(_,e):P3=>[x+.095*sin(e*PI/3),Y+1.87,g0+.3+.095*cos(e*PI/3)]),[3,2.2,1.2])}
-  k.person(-1.25,Y+.02,g0+.35,false,-.5)}
+  k.person(-1.25,Y+step+.02,g0+.35,false,-.5,'loge')}
  // The sideboard, a stack of chairs too many, and a man who waits to be asked.
- for(const [x,wd] of [[3.95,1.8]] as const){b.slab(cap,x,Y+.43,z1+.42,wd,.86,.5,'b');cloth_(b,x,Y+.865,z1+.42,wd+.06,.56,low);if(!low){for(let e=0;e<wd*4;e++)goblet(b,x-wd/2+.14+e*.235,Y+.88,z1+.33+.15*(e%2),false);bucket(b,x+wd*.3,Y+.88,z1+.52,1)}}
- if(!low)for(let i=0;i<6;i++){const y=Y+.12*i,c=paint('timber',0xd8d2c1);b.slab(c,2.68+.012*i,y+.47,z1+.42,.42,.05,.42);if(!i)for(const u of [-.17,.17])for(const v of [-.17,.17])b.pipe(c,[[2.68+u,Y,z1+.42+v],[2.68+u,Y+.45,z1+.42+v]],.016,4);b.bar(c,[2.50+.012*i,y+.86,z1+.24],[2.88+.012*i,y+.86,z1+.24],.03,.10)}
+ const F=Y+step;for(const [x,wd] of [[3.95,1.8]] as const){b.slab(cap,x,F+.43,z1+.42,wd,.86,.5,'b');cloth_(b,x,F+.865,z1+.42,wd+.06,.56,low);if(!low){for(let e=0;e<wd*4;e++)goblet(b,x-wd/2+.14+e*.235,F+.88,z1+.33+.15*(e%2),false);bucket(b,x+wd*.3,F+.88,z1+.52,1)}}
+ if(!low)for(let i=0;i<6;i++){const y=F+.12*i,c=paint('timber',0xd8d2c1);b.slab(c,2.68+.012*i,y+.47,z1+.42,.42,.05,.42);if(!i)for(const u of [-.17,.17])for(const v of [-.17,.17])b.pipe(c,[[2.68+u,F,z1+.42+v],[2.68+u,F+.45,z1+.42+v]],.016,4);b.bar(c,[2.50+.012*i,y+.86,z1+.24],[2.88+.012*i,y+.86,z1+.24],.03,.10)}
  for(const x of [3.1,4.75])sconce(x,Y+1.72,z1+.16,.8)
- k.person(3.7,Y+.02,z1+.95,false,.2+(r()-.5)*.6);k.person(-12.9,Y+.02,z1+1.0,false,-.7)
+ k.person(4.70,Y+step+.02,z1+.98,false,-.25+(r()-.5)*.3,'waiter')
 }
 // A runner of linen over a sideboard, longer at one end.
 function cloth_(b:Body,x:number,y:number,z:number,w:number,d:number,low:boolean){const m=linen(),h=.34,n=low?2:9;b.quad(m,[x-w/2,y+.006,z+d/2],[x+w/2,y+.006,z+d/2],[x+w/2,y+.006,z-d/2],[x-w/2,y+.006,z-d/2],[1,0,0]);for(let i=0;i<n;i++){const u=x-w/2+w*i/n,v=u+w/n,f=(j:number)=>z+d/2+.012+.016*sin(j*2.4),l=(j:number)=>y-h-.07*j/n+.012*sin(j*3);hue(b,.88+.12*lot([i,x,1]),()=>b.quad(m,[u,l(i),f(i)],[v,l(i+1),f(i+1)],[v,y+.006,z+d/2],[u,y+.006,z+d/2],[1,0,0]))}}

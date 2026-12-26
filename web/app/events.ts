@@ -66,6 +66,8 @@ function keyDown(e:KeyboardEvent){
   if(k){e.preventDefault();if(!e.repeat)input.press(k,true,false,e.timeStamp)}
   return
  }
+ // Behind the finish the leg is still a leg's key, and there it gives him a pat.
+ if(app.screen==='away'&&input.find(e.code)==='jump'){e.preventDefault();if(!e.repeat)action('enter');return}
  const on=document.activeElement as HTMLElement|null
  if(e.key!=='Escape'&&on?.matches('input:not([type=range]):not([type=checkbox]),textarea'))return
  if(e.key==='Escape'||e.code==='Backspace'){e.preventDefault();if(!e.repeat){app.byHand=true;if(app.screen!=='pause'||app.photo)action('back');else action('continue')}return}

@@ -36,7 +36,7 @@ export function shaped(canvas:HTMLCanvasElement,c:Course,most:number){
 // to the left is a line to the left. North does not help anybody at a gallop.
 const track=new WeakMap<P[],{at:number,index:number}>()
 let facing=0,drawnAt=0
-const chalk='#ffffff',night='#0b0c0d'
+const chalk='#ffffff',night='#0a0c12'
 export function pocket(canvas:HTMLCanvasElement,c:Course,s:Float32Array,route:P[],ghost?:Float32Array,wide=false){
  const ctx=canvas.getContext('2d')!,w=canvas.width,h=canvas.height,k=w/300,cx=w*.5,cy=h*.74
  const small=c.len<700,scale=(small?2.4:1.8)*k
@@ -68,7 +68,7 @@ export function pocket(canvas:HTMLCanvasElement,c:Course,s:Float32Array,route:P[
  for(const i of [then,next]){
   if(i<0)continue
   const g=c.g[i],first=i===next,q=to(g.p),[a,b]=[g.d[0]*co-g.d[1]*si,g.d[0]*si+g.d[1]*co],d=16*k
-  ctx.font=`680 ${(first?34:27)*k}px 'Archivo Variable',Arial,sans-serif`
+  ctx.font=`680 ${(first?34:27)*k}px 'Saira Variable',Arial,sans-serif`
   const name=g.k?label(g).replace(' • wide',''):g.num?tr`Finish`:tr`Start`,wide=ctx.measureText(name).width+20*k,high=(first?42:34)*k
   const seen=q[0]>4&&q[1]>4&&q[0]<w-4&&q[1]<h-4
   if(seen){ctx.beginPath();ctx.moveTo(q[0]-b*d,q[1]-a*d);ctx.lineTo(q[0]+b*d,q[1]+a*d);ctx.strokeStyle=night;ctx.lineWidth=15*k;ctx.stroke();ctx.strokeStyle=chalk;ctx.lineWidth=8*k;ctx.stroke()}
@@ -80,8 +80,7 @@ export function pocket(canvas:HTMLCanvasElement,c:Course,s:Float32Array,route:P[
   if(Math.hypot(x-cx,y-cy)<34*k){x=cx+(x<cx?-1:1)*(wide*.5+22*k)}
   ctx.fillStyle=first?chalk:night;ctx.fillRect(x-wide*.5,y-high*.5,wide,high)
   if(!first){ctx.strokeStyle=chalk;ctx.lineWidth=2.4*k;ctx.strokeRect(x-wide*.5,y-high*.5,wide,high)}
-  ctx.fillStyle='#c8102e';ctx.fillRect(x+wide*.5-(first?6:4)*k,y-high*.5,(first?6:4)*k,high)
-  ctx.fillStyle=first?night:chalk;ctx.fillText(name,x-2*k,y+2*k)
+  ctx.fillStyle=first?night:chalk;ctx.fillText(name,x,y+2*k)
  }
  ctx.translate(cx,cy);ctx.rotate(Math.atan2(Math.sin(s[3]-facing),Math.cos(s[3]-facing)))
  ctx.beginPath();ctx.moveTo(0,-25*k);ctx.lineTo(17*k,17*k);ctx.lineTo(0,8*k);ctx.lineTo(-17*k,17*k);ctx.closePath()
@@ -172,7 +171,7 @@ export function map(canvas:HTMLCanvasElement,c:Course,s?:Float32Array,route=c.ro
    }
   }
  }
- ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold '+(full?17:15)+"px 'Archivo Variable',Arial,sans-serif"
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold '+(full?17:15)+"px 'Saira Variable',Arial,sans-serif"
  if(dress){
   for(let [t,x,y] of letters){ctx.fillStyle='#fff';ctx.fillText(t,px(x*1.2),py(30+(y-30)*1.078))}
   ctx.fillStyle='#fff';ctx.fillText('X',px(0),py(30))
@@ -191,7 +190,7 @@ export function map(canvas:HTMLCanvasElement,c:Course,s?:Float32Array,route=c.ro
   const put:number[][]=[],rails=c.g.flatMap((g,j)=>selected(j)?[-.8,0,.8].map(t=>[px(g.p[0]+g.d[1]*g.w*.5*t),py(g.p[1]-g.d[0]*g.w*.5*t)]):[])
   const line=route.filter((_,i)=>i%2===0).map(a=>[px(a[0]),py(a[1])])
   const small=xc||c.g.length>18,tall=small?17:20
-  ctx.font=`680 ${small?13:15}px 'Archivo Variable',Arial,sans-serif`
+  ctx.font=`680 ${small?13:15}px 'Saira Variable',Arial,sans-serif`
   c.g.forEach((g,j)=>{
    if(!selected(j)||g.alt&&xc)return
    const text=g.k?label(g).replace(' • wide',''):g.num?tr`Finish`:tr`Start`,wide=ctx.measureText(text).width+(g.k?10:4)

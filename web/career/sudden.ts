@@ -88,15 +88,17 @@ function bits(o:Here,q:Happened,l:Lang):Bits{
  return {name:n(p),horse:q.name,own:y.horses.find(h=>h.id===q.h)?.name,foe:q.id==='ride'?foeHere(o)&&n(foe):n(p),sum:to?classes(to).length&&K.trip(o.c,to,1).stable:q.n,extra:q.id==='shoe'?live?.fee:q.x,day:q.i===undefined?undefined:dayName(o.list[q.i].day,l),of:live&&live.rows.length+1,
   ...(to?{city:cityName(places[to.place].city,l),stars:to.level,weeks:to.week-y.week}:{})}
 }
+// Whatever has been asked once this year is not asked again, answered or not.
 export function sudden(c:K.Career,_m:Memory,when:When,l:Lang=tongue()):Sudden|undefined{
  const o=here(c),q=o?.v.odd&&ready(o,o.v.odd,when);if(!o||!q)return
+ const seen=o.y.odd?.seen;if(seen&&!seen.includes(q.id))seen.push(q.id)
  const w=words(q.id,bits(o,q,l),l);return {id:q.id,text:w.text,choices:w.choices.map(({say,note})=>note?{say,note}:{say})}
 }
 export type Decided={text?:string,facts:Fact[]}
 export function decide(c:K.Career,m:Memory,id:string,i:number,l:Lang=tongue()):Decided{
  const o=here(c),kept=o?.v.odd,q=o&&kept&&kept.id===id?ready(o,kept,kept.when):undefined;if(!o||!q||!kept)return {facts:[]}
  const b=bits(o,q,l),w=words(q.id,b,l);if(!w.choices[i])return {facts:[]}
- const h=o.y.horses.find(h=>h.id===q.h),guest=acts[q.id](o,q,i,h,m);Object.assign(kept,q,{did:i});o.y.odd!.seen.push(q.id)
+ const h=o.y.horses.find(h=>h.id===q.h),guest=acts[q.id](o,q,i,h,m);Object.assign(kept,q,{did:i})
  return {text:w.after[i],facts:[{k:'odd',at:o.now,place:o.s.place,what:q.id,did:i,...(q.who?{who:q.who}:{}),...(guest??q.h?{h:guest??q.h}:{})}]}
 }
 const book=(o:Here,line:'farrier'|'travel'|'horses',n:number)=>{o.c.cash+=n;o.y.sums[line]=(o.y.sums[line]??0)+n}

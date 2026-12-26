@@ -29,8 +29,9 @@ export function savedRide(file:string){const d=JSON.parse(readFileSync(file,'utf
 // The same words to horse and rider as in the game. The events come with it. laid is a state of the horse and of
 // the aids that is laid over the ride, {"Against":.8,"ReinL":1}, as if it had been so for two seconds. alone: without what
 // he does by himself because of where he is in the round (web/people/ride-shape.ts), only his seat between the fences.
+// other: single aids of the ride as they were not (web/people/ride-aids.ts).
 const calm={Flow:0,ReinL:.5,ReinR:.5,Leg:0,Weight:0,Frame:.47,Forehand:0,Hang:0,Against:0,Perch:0}
-export function poseOf(actor:Actor,run:Run,tick:number,laid?:Partial<Record<keyof typeof St,number>>&{alone?:boolean}){
+export function poseOf(actor:Actor,run:Run,tick:number,laid?:Partial<Record<keyof typeof St,number>>&{alone?:boolean},other?:Partial<ReturnType<typeof aidsOf>>){
  if(run.s[0]!==tick)run.seek(tick)
  let s=run.s,look=run.lookAt(s);if(run.version>=22)follow(actor.way,run.rec,s)
  if(laid){
@@ -38,6 +39,7 @@ export function poseOf(actor:Actor,run:Run,tick:number,laid?:Partial<Record<keyo
   const a:number[]=Array(aidsLength).fill(0);for(let i=0;i<240;i++)trackAids(a,s)
   look={...look,rider:{...look.rider!,aids:{...aidsOf(a)!,...alone?{room:0,leans:0,waits:0,grows:0}:{}}}}
  }
+ if(other&&look.rider?.aids)look={...look,rider:{...look.rider,aids:{...look.rider.aids,...other}}}
  actor.pose(s,tick/120,0,run.sinceTouchdown(run.s),false,run.prepared,run.leanAt(run.s),look,run.version,run.shoesAt(run.s))
  return s
 }

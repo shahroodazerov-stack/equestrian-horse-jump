@@ -38,7 +38,8 @@ export function weave(list:Guest[],dress:Dress){
   if(g.job||g.weave!==undefined||g.cloth===0xcfccc3)continue
   const top=tops[g.sheet]?.[g.who??-1];if(!top)continue
   const r=(k:number)=>part(sin(g.phase*(12.9898+k*7.13)+k*4.1)*43758.5453)
-  let q=r(1),kind:number=plain;for(const [k,w] of cuts[top]){if(q<w){kind=k;break}q-=w}
+  // Where people dress up they leave the checks at home. A padded vest is a padded vest everywhere.
+  let q=r(1)/(top==='gilet'?1:dress.calm??1),kind:number=plain;for(const [k,w] of cuts[top]){if(q<w){kind=k;break}q-=w}
   if(kind===print&&men[g.sheet]?.includes(g.who??-1))kind=r(5)<.5?band:breton
   if(kind===plain)continue
   const dark=light(g.cloth)<.34,pick=(a:readonly number[])=>a[floor(r(2)*a.length)]

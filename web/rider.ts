@@ -165,17 +165,18 @@ function capped(cloth:readonly T.BufferGeometry[],bones:readonly string[],fit:Bu
 const V=(p:P3)=>new T.Vector3(...p),one=new T.Vector3(1,1,1)
 export type Limb={thigh:T.Object3D,shin:T.Object3D,shoe:T.Object3D,arm:T.Object3D,sleeve:T.Object3D,hand:T.Object3D,wrist:T.Vector3}
 // What belongs to a head and not to a wardrobe: 0 no beard, 1 shaved this morning; and the colour of a full one.
-const beards:{shaved:number,full?:P3}[]=[{shaved:0},{shaved:1},{shaved:0},{shaved:0,full:[.215,.180,.138]},{shaved:0},{shaved:.95}]
+const beards:{shaved:number,full?:P3}[]=[{shaved:0},{shaved:1.2},{shaved:0},{shaved:0,full:[.215,.180,.138]},{shaved:0},{shaved:1.15}]
 const WATCH=.074 // metres from the wrist to the middle of the stopwatch
-// How deep the skin folds beside the eyes when they laugh.
-const YEARS=[1.05,1,1.2,1.5,.80,.85]
+// What the years in the wind have done to a face: the fan beside the eyes, the folds beside the nose, the bags. 1 is somebody
+// of thirty, .5 more is ten years more: Elena is 36, Marcus 40, Marta 43, Halvard 57, Luana 27 and Valentin 39.
+const YEARS=[1.4,1.5,1.65,2.3,.95,1.45]
 // Where the lids meet on the outside, from the middle between the eyes.
 const cornerOf=({globe,face,eye_R,lidsR:[at,half,low]}:Build):P3=>{const r=globe*1.06,a=at+half;return [eye_R[0]-face[0]+r*Math.cos(a)*Math.cos(low),eye_R[1]-face[1]+r*Math.sin(low),eye_R[2]-face[2]+r*Math.sin(a)]}
 const LIFT=[0,0,.5,0,0,0],WIDE=shapes.indexOf('wide')
 export function rider(asked:number,mode:number,low:boolean,given:Dressed){
  const plain=low&&!given.near
  // Nobody waits in the ring for a rival who is still on the way: until then somebody else rides in his clothes.
- const own_=kitOf(asked),show=own_?{...given,...own_}:{...given,...lent.get(asked)},which=assets[asked]?asked:standIn(asked);if(which!==asked)loadRider(asked).catch(()=>{waiting[asked]=undefined})
+ const own_=kitOf(asked),show=own_?{...given,...own_}:{...given,...lent.get(asked)},which=[asked,standIn(asked),0,1,2].find(i=>assets[i])!;if(which!==asked)loadRider(asked).catch(()=>{waiting[asked]=undefined})
  const {fit,bones:own,parts,room,skin,suit,moves,hands,sheet,folds,groom,cut:tailed}=assets[which]!,names=own,root=new T.Group();root.name='Rider'
  const bones=names.map(n=>{const b=new T.Bone();b.name=n;b.matrixAutoUpdate=false;root.add(b);return b})
  const at=Object.fromEntries(names.map((n,i)=>[n,bones[i]])) as Record<string,T.Bone>

@@ -24,9 +24,11 @@ let sheets:[T.DataArrayTexture,T.DataArrayTexture]|undefined,going:Promise<void>
 export const twelve=(name:string)=>Promise.all([picture(name,{srgb:true,layers:12,repeat:true}),picture(name+'-n',{layers:12,repeat:true})]) as Promise<[T.DataArrayTexture,T.DataArrayTexture]>
 export const loadWildGround=()=>going??=twelve('wild/ground').then(p=>{sheets=p}).catch(e=>{going=undefined;throw e})
 export const wildSheets=()=>sheets
+// h2 at the four corners at once: the same sums, and Windows takes a third less time for the grass,
+// which asks for this noise sixty times (tools/windows-shaders).
 export const noiseShader=`
  float h2(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*13.7);}
- float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+1.),f.x),f.y);}
+ float noise(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);vec4 x=fract((i.x+vec4(0.,1.,0.,1.))*.1031),y=fract((i.y+vec4(0.,0.,1.,1.))*.1030),d=x*(y+33.33)+y*(x+33.33);x+=d;y+=d;x=fract((x+y)*x*13.7);vec2 r=mix(x.xz,x.yw,f.x);return mix(r.x,r.y,f.y);}
  vec3 pn(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*f*(f*(f*6.-15.)+10.),d=30.*f*f*(f*(f-2.)+1.);float a=h2(i),b=h2(i+vec2(1,0)),c=h2(i+vec2(0,1)),e=h2(i+1.);
   return vec3(a+(b-a)*u.x+(c-a)*u.y+(a-b-c+e)*u.x*u.y,d*(vec2(b-a,c-a)+(a-b-c+e)*u.yx));}
 `

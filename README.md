@@ -76,4 +76,4 @@ The horse is adapted from [1801005 - Ping Pong](https://sketchfab.com/3d-models/
 
 People come from MakeHuman, skies, plants and surfaces from Poly Haven and ambientCG, all CC0. Hooves, breath, crowds, birds, water and wind are field recordings from Freesound. The music is our own, played with recorded notes from VSCO 2 Community Edition (CC0). [The full list](docs/assets.md) names every author and file.
 
-Three.js is under the MIT licence, Archivo, Barlow Condensed and Besley under the SIL Open Font License 1.1. Their texts are in [licenses](licenses). The game itself is not under an open licence.
+Three.js is under the MIT licence, Saira, Archivo, Barlow Condensed and Besley under the SIL Open Font License 1.1. Their texts are in [licenses](licenses). The game itself is not under an open licence.
