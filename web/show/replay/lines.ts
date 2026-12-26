@@ -40,10 +40,10 @@ export class Lines{
   this.end();this.d=d;this.film=film;this.shown=''
   this.label.set({no:d.label,head:d.what,...(tv?{tag:tv.tag}:{})});this.mute=!!tv;this.box.classList.toggle('tv',!!tv)
   if(tv)this.label.say(brief(d))
-  hud.prepend(this.box);hud.classList.toggle('told',!tv||tv.words)
+  hud.prepend(this.box);hud.classList.toggle('explains',!tv||tv.words)
  }
  end(){
-  this.box.parentElement?.classList.remove('told');this.box.remove();this.d=undefined
+  this.box.parentElement?.classList.remove('explains');this.box.remove();this.d=undefined
   for(const [a,b] of this.strokes.values()){a.remove();b.remove()}
   for(const t of this.tips.values())t.remove()
   this.strokes.clear();this.tips.clear()
