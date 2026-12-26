@@ -34,16 +34,15 @@ function ground(c:C2,h:House,row:number){
  const r=dice(row*3+7),{skin}=h,dark=light(h.paper)<.25
  c.fillStyle=h.paper;c.fillRect(0,0,1536,128)
  const blot=(x:number,y:number,a:number,b:number,rgb:string,k:number)=>{const g=c.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,`rgba(${rgb},${k})`);g.addColorStop(1,`rgba(${rgb},0)`);c.save();c.translate(x,y);c.scale(a,b);c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()}
- if(skin==='leather'){
-  // Three hides, no two from one animal. Pulled over the edge they go lighter there.
-  for(let i=0;i<3;i++){c.fillStyle=r()<.5?`rgba(255,214,170,${.05*r()})`:`rgba(0,0,0,${.16*r()})`;c.fillRect(i*512,0,512,128)}
-  for(let i=0;i<60;i++)blot(1536*r(),128*r(),50+130*r(),16+40*r(),r()<.4?'128,88,60':'10,6,4',.03+.06*r())
-  // The second row behind the lane is of the same hide, darker and without a seam.
-  if(row===plain){c.fillStyle='rgba(10,6,4,.34)';c.fillRect(0,0,1536,128);return}
-  for(const [y,e] of [[0,1],[128,-1]] as const){const g=c.createLinearGradient(0,y,0,y+e*13);g.addColorStop(0,'rgba(196,142,96,.30)');g.addColorStop(1,'rgba(196,142,96,0)');c.fillStyle=g;c.fillRect(0,min(y,y+e*13),1536,13)}
-  // Two rows of saddle stitch, a little slanted, with the hole at either end of each.
-  for(const [y,e] of [[12,1],[114,-1]] as const){c.fillStyle='rgba(8,4,2,.42)';c.fillRect(0,y-2.2,1536,4.6)
-   for(let i=0;i<90;i++){const x=i*1536/90+2.5;c.save();c.translate(x,y);c.transform(1,-.035*e,0,1,0,0);c.fillStyle='rgba(6,3,2,.75)';c.fillRect(-1.4,-1,14.2,2.8);const v=round(226-26*r());c.fillStyle=`rgb(${v},${v-6},${v-19})`;c.fillRect(0,-1.1,11.4,2);c.fillStyle='rgba(120,100,76,.55)';c.fillRect(0,.5,11.4,.45);c.restore()}}
+ if(skin==='lacquer'){
+  // Three panels, rubbed down between the coats. The polish has gone where people lean.
+  for(let i=0;i<3;i++){c.fillStyle=r()<.5?`rgba(120,160,210,${.05*r()})`:`rgba(0,0,0,${.14*r()})`;c.fillRect(i*512,0,512,128)}
+  for(let i=0;i<40;i++)blot(1536*r(),128*r(),60+150*r(),14+34*r(),r()<.5?'92,124,164':'2,5,10',.02+.045*r())
+  // The second row behind the lane is of the same blue, darker and without a line.
+  if(row===plain){c.fillStyle='rgba(3,6,11,.36)';c.fillRect(0,0,1536,128);return}
+  for(const x of [0,512,1024,1536]){c.fillStyle='rgba(2,4,8,.8)';c.fillRect(x-1.1,0,2.2,128);c.fillStyle='rgba(190,214,240,.20)';c.fillRect(x+1.2,0,.9,128)}
+  // A broad line and a fine one inside it, drawn with a long brush: they swell and thin out a little.
+  for(const [y,w,k] of [[9,2.6,.92],[14.4,.8,.75],[119,2.6,.92],[113.6,.8,.75]] as const)for(let i=0;i<256;i++){const v=k*(.90+.10*sin(i*.37+y)+.05*(r()-.5)),t=w*(1+.10*sin(i*.21+y*2));c.fillStyle=`rgba(${round(204*v)},${round(168*v)},${round(98*v)},.96)`;c.fillRect(i*6,y-t/2,6.2,t)}
  }else if(skin==='paint'||skin==='enamel'){
   const n=skin==='paint'?3:6,w=1536/n
   // One board had its second coat from the next tin.
@@ -94,7 +93,7 @@ function sheet(site:number,low:boolean){
    ctx.save();ctx.translate(0,row*128);ctx.beginPath();ctx.rect(0,0,1536,128);ctx.clip()
    if(row===8){reverse(ctx,own,site,parseInt((light(h.ink)<light(h.paper)?h.ink:h.paper).slice(1),16),wide);ctx.restore();continue}
    ground(ctx,h,row)
-   if(row<town)wide(0,1536,(w,q)=>letter(ctx,h,w,q,places[row],h.skin==='leather'?.80:1))
+   if(row<town)wide(0,1536,(w,q)=>letter(ctx,h,w,q,places[row],h.skin==='lacquer'?.86:1))
    else if(row===show)wide(0,1536,(w,q)=>{ctx.translate(w*.09,q*.13);paintShow(ctx,site,w*.82,q*.76,h.ink)})
    else if(row<show)for(const i of [0,1])wide(i*768,768,(w,q)=>{ctx.translate(w*.08,q*.23);const f=firms[(row-town)*2+i];paintBoard(ctx,{...f,line:undefined},w*.84,q*.54,true)})
    wear(ctx,h,row,tone(h.paper,.35,1));ctx.restore()
@@ -111,11 +110,8 @@ function relief(skin:Skin){
  const N=512,h=new Float32Array(N*N),grid=(q:number,seed:number)=>{const r=dice(seed),v=Float32Array.from({length:q*q},r);return (x:number,y:number)=>{x*=q;y*=q;const i=floor(x),j=floor(y);let a=x-i,b=y-j;a*=a*(3-2*a);b*=b*(3-2*b);const at=(i:number,j:number)=>v[(j%q)*q+i%q];return (at(i,j)*(1-a)+at(i+1,j)*a)*(1-b)+(at(i,j+1)*(1-a)+at(i+1,j+1)*a)*b}}
  const a=grid(96,3),b=grid(200,5),c=grid(18,9),d=grid(6,4),dent=(v:number,w:number)=>exp(-v*v/(w*w))
  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=i/N,y=j/N;let q=0
-  if(skin==='leather'){
-   // Pores and creases, softer in the middle of the hide; it rolls over the edge, and the thread pulls it in.
-   q=.55*abs(a(x,y)-.5)+.40*b(x,y)+.5*c(x,y);for(const e of [12/128,114/128]){const t=y-e,u=x*15%1;q-=2.6*dent(t,.020);q+=(u>.02&&u<.70?1:0)*2.9*max(0,1-(t/.0105)**2)*min(1,min(u-.02,.70-u)*14)-1.2*dent(t,.05)*(.5+.5*cos(2*PI*(u-.36)))}
-   q-=3.2*(dent(y,.026)+dent(1-y,.026))
-  }else if(skin==='paint')q=.30*c(x*3%1,y*2%1)+.42*a(x,y)+.8*d(x,y)-3*(dent(y,.018)+dent(1-y,.018))
+  if(skin==='lacquer')q=.10*c(x*3%1,y*2%1)+.9*d(x,y)-3*(dent(y,.018)+dent(1-y,.018))
+  else if(skin==='paint')q=.30*c(x*3%1,y*2%1)+.42*a(x,y)+.8*d(x,y)-3*(dent(y,.018)+dent(1-y,.018))
   else if(skin==='enamel')q=1.1*d(x,y)+.5*c(x,y)-4*(dent(y,.03)+dent(1-y,.03))-3.5*(dent(x%.5,.010)+dent(.5-x%.5,.010))
   else if(skin==='cloth')q=.26*(sin(x*2*PI*170)*sin(y*2*PI*170)>0?1:0)+2.4*d(x,y)+.8*c(x,y)-1.8*(dent(y-.075,.010)+dent(y-.925,.010))
   else if(skin==='oak')q=.7*a(x*.08%1,y)+.5*b(x*.05%1,y)-2.6*dent((y*4)%1,.03)-2.6*dent(1-(y*4)%1,.03)
@@ -127,7 +123,7 @@ function relief(skin:Skin){
  const flip=new Uint8Array(data.length),line=4*N;for(let j=0;j<N;j++)flip.set(data.subarray(j*line,(j+1)*line),(N-1-j)*line)
  const t=new T.DataTexture(flip,N,N);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(6,bands);t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.anisotropy=4;t.needsUpdate=true;reliefs.set(skin,t);return t
 }
-const rough:Record<Skin,number>={leather:.56,paint:.46,cloth:.9,oak:.62,enamel:.22,plank:.6,wall:.95},deep:Record<Skin,number>={leather:.9,paint:.42,cloth:.6,oak:.6,enamel:.30,plank:.7,wall:.8}
+const rough:Record<Skin,number>={lacquer:.27,paint:.46,cloth:.9,oak:.62,enamel:.22,plank:.6,wall:.95},deep:Record<Skin,number>={lacquer:.34,paint:.42,cloth:.6,oak:.6,enamel:.30,plank:.7,wall:.8}
 const coats=new WeakMap<T.Object3D,T.Material>()
 // One for the whole ring, whoever asks first.
 export function boardCoat(sc:T.Object3D,site:number,low:boolean){

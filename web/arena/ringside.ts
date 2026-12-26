@@ -34,7 +34,7 @@ export function ringRail(sc:T.Object3D,site:number,entry:number,runs:{side:numbe
  }
  k.fine=low?.3:.55;k.in(entry,0,gate,()=>{laneOn(k,site,low);railOut(k,site,low,(postReach(site)-2.72)/2-.02,open,r,(x0,z0,x1,z1,y,h,w)=>green.push([entry+x0,gate+z0,entry+x1,gate+z1,y,h,w]))})
  // In Paris the boards of the show stand here and not behind the lane.
- if(row.kind==='leather'){const board=sandBoards(site,runs.map(({side,start,finish})=>{const {from,to}=sideOf(floor,side),end=(x:number)=>x<from+.01||x>to-.01?side%2?0:.066:-reach;return {side,start:start-end(start),finish:finish+end(finish)}}),(side,x,z)=>{const a=side*PI/2,{d}=sideOf(floor,side);return [cos(a)*x+sin(a)*(z-d),-sin(a)*x+cos(a)*(z-d)]},boardCoat(sc,site,low),low);sc.add(board)}
+ if(row.kind==='lacquer'){const board=sandBoards(site,runs.map(({side,start,finish})=>{const {from,to}=sideOf(floor,side),end=(x:number)=>x<from+.01||x>to-.01?side%2?0:.066:-reach;return {side,start:start-end(start),finish:finish+end(finish)}}),(side,x,z)=>{const a=side*PI/2,{d}=sideOf(floor,side);return [cos(a)*x+sin(a)*(z-d),-sin(a)*x+cos(a)*(z-d)]},boardCoat(sc,site,low),low);sc.add(board)}
  // Whatever leans or sags, nothing of it hangs over the line of the ring.
  const wide=floor.half+1,far=floor.north+1;for(let i=0;i<k.pos.length;i+=3){const u=k.pos[i],v=k.pos[i+2],x=Math.abs(u)-wide,z=v<0?-v-far:v-gate;if(max(x,z)<.056&&max(x,z)>-.2)if(x>z)k.pos[i]=Math.sign(u)*(wide+.056);else k.pos[i+2]=v<0?-far-.056:gate+.056}
  // Little light comes down to the foot.

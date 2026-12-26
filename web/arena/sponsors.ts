@@ -8,10 +8,10 @@ export type Sponsor={name:string,line?:string,paper:string,ink:string,
  mark?:number,
  // The hand: narrow capitals, a book face, a wide one, a slanted one.
  face?:0|1|2|3}
-// What the boards are made of. leather: brown hide with a white seam. paint: board with a
+// What the boards are made of. lacquer: many thin coats, lined by hand. paint: board with a
 // coat from the roller. cloth: pulled over a frame. oak: planed. enamel: fired on steel.
 // planks and wall as they stand at the place all year (ring-boards.ts).
-export type Skin='leather'|'paint'|'cloth'|'oak'|'enamel'|'plank'|'wall'
+export type Skin='lacquer'|'paint'|'cloth'|'oak'|'enamel'|'plank'|'wall'
 export type House=Sponsor&{skin:Skin}
 // name | small line | board | ink | hand | made of. In the order of `stops`.
 const houses=[
@@ -25,8 +25,8 @@ const houses=[
  'QUILLINAN|Dublin|1f1a18|ead7ac|1|plank',
  // Travertine, the letters laid out in red.
  'BANCA ORSATTI||cdbf9f|6b221d|1|paint',
- // A saddler.
- 'TESSIER  PARIS||30201a|f3ede0|1|leather',
+ // The hall at dusk: a carriage builder's blue, lined in brass.
+ 'Maison Tessier||101c2c|e6d3a4|1|lacquer',
  // A hull with nine coats on it.
  'RIVAROLA YACHTS||14233c|f0ede4|2|enamel',
  // Limestone, and the wine red of the flag.

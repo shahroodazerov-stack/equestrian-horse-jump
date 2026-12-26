@@ -451,7 +451,7 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
  const cloths:Piece[]=[],flags:Piece[]=[],solid=group(sc),land=group(sc),r=rand(903)
  const room=stops[course.circuit?.site??0].scene
  const indoor=room==='hall'||room==='glass'
- const entry=entryOf(course),athens=!course.circuit?.site,made=stock(course.circuit?.site??0),skirt=course.circuit?.site===5?0x1c1310:0x485361,hedges:number[][]=[]
+ const entry=entryOf(course),athens=!course.circuit?.site,made=stock(course.circuit?.site??0),skirt=course.circuit?.site===5?0x0d131b:0x485361,hedges:number[][]=[]
  if(indoor)salons(sc,enclosure(2,entry,floor),room==='glass',low,guests)
  const soil=athens?plantedSoil(garden(0)):undefined
  const grass=indoor?undefined:canvasTexture(256,256,ctx=>{

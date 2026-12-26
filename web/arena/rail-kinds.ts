@@ -1,7 +1,7 @@
 // How each kind of rail is put together, joint by joint. A maker fills one side of the
 // ring, or the piece of it on one side of the gate. Nothing here comes nearer to the ring
 // than z=-.056, and what a horse meets ends between 1.05 and 1.25 m.
-import {arc,iron,M,painted,type Craft,type Mat,type P3} from './fences-craft'
+import {arc,gilt,iron,M,painted,type Craft,type Mat,type P3} from './fences-craft'
 import {between,bent,hat,lengths,limb,paced,posts,slab,slack,stick,type Run} from './rail-parts'
 import type {Kind,Row} from './rail-table'
 const {PI,sin,cos,max,min,round,abs}=Math
@@ -19,11 +19,11 @@ const closing=(r:Run,m:()=>Mat,h:number,d:number,cap?:Mat)=>{for(const [x,e] of 
 const makes:Record<Exclude<Kind,'tube'>,(r:Run)=>void>={
  // What carries the boards of show-boards.ts: a rolled edge along the top, a batten in the sand,
  // legs with a strut behind. Outside the ring and on the leaf of the gate the boards are here too, without a name.
- leather(r){
-  const {k,row}=r,hide=()=>M('canvas',shade(row.a,.94+.12*r.r()),{rough:.55,wear:r.side===4?.06:.35}),wood=oak(row.b,.6),seam=M('canvas',row.c,{rough:.8,wear:.3}),n=max(1,round((r.b-r.a)/3)),w=(r.b-r.a)/n
+ lacquer(r){
+  const {k,row}=r,coat=()=>painted(row.a,{rough:.30,wear:r.side===4?.06:.35}),wood=oak(row.b,.6),line=gilt({wear:.3}),n=max(1,round((r.b-r.a)/3)),w=(r.b-r.a)/n
   for(let i=0;i<n;i++){const a=r.a+i*w,x=a+w/2,t=r.r()-.5;r.at(x);const y=1.090+.006*t,z=-.094-.004*r.r()
-   limb(k,hide(),[[a+.003,y,z],[a+w-.003,y+.004*t,z-.003*t]],.031,r.low?5:k.fine>.9?12:8,k.fine>.9);slab(k,wood,x,.035,-.096,w-.008,.075,.035,'kb')
-   if(r.side===4){slab(k,hide(),x,.565,-.086,w-.008,1.02,.018,'tb');for(const y of [.12,.985])slab(k,seam,x,y,-.0765,w-.04,.012,.002,'ktblr')}
+   limb(k,coat(),[[a+.003,y,z],[a+w-.003,y+.004*t,z-.003*t]],.031,r.low?5:k.fine>.9?12:8,k.fine>.9);slab(k,wood,x,.035,-.096,w-.008,.075,.035,'kb')
+   if(r.side===4){slab(k,coat(),x,.565,-.086,w-.008,1.02,.018,'tb');for(const y of [.12,.985])slab(k,line,x,y,-.0765,w-.04,.012,.002,'ktblr')}
    for(const [u,e] of i?[[a,1]]:[[a,1],[r.b,-1]]){if(u===r.a&&r.shutA||u===r.b&&r.shutB)continue;const X=u+e*(u===r.a||u===r.b?.05:0);slab(k,wood,X,.54,-.140,.07,1.04,.055,'b');if(!r.low&&r.side!==4){stick(k,wood,[X,.86,-.165],[X,.02,-.60],.020,4);slab(k,wood,X,.02,-.38,.06,.035,.52,'b')}}}
  },
  // Two brown boards low before a clipped hedge. One plant came last autumn and is behind.

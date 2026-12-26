@@ -27,9 +27,9 @@ export const rake=(z:number)=>tread(0)+up*(-z+edge(0))/back
 export const tube=()=>paint('zinc',0xb9bec0),old=()=>paint('zinc',0x8d9291),dark=()=>paint('steel',0x24282a)
 export const ply=()=>paint('timber',0xa98a5f),plank=()=>paint('timber',0x937651),batten=()=>paint('timber',0x6f5636)
 // What the public sees of a block: grey film ply, darker under it, iron that a hand has blackened.
-// One cloth goes along all the fronts, in the brown of the boards round the sand.
+// One cloth goes along all the fronts, in the blue of the boards round the sand.
 const step=()=>paint('fibre',0x4b5053),riser=()=>paint('fibre',0x353a3d),under=()=>paint('fibre',0x24282b),panel=()=>paint('steel',0xe8e6df)
-export const hide=0x33201a,night=hide,pine=hide,slate=hide
+export const hide=0x16212f,night=hide,pine=hide,slate=hide
 
 // How the side of a block is closed. panel: white board to the floor. half: only along the rail. work: palais-ends.ts.
 type End='panel'|'half'|'work'

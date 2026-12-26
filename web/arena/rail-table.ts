@@ -1,7 +1,7 @@
 // Which rail stands at which show, one row per arena in the order of `stops`.
 // Construction first: no neighbour in the calendar and no two places of one country have
 // the same. Where a kind comes twice, its proportions, its wood and its age differ.
-export type Kind='tube'|'hedge'|'ranch'|'pickets'|'cross'|'hoops'|'teak'|'kerb'|'hall'|'baluster'|'planks'|'troughs'|'running'|'pales'|'brick'|'boards'|'lattice'|'gates'|'roundpole'|'deck'|'quay'|'render'|'blocks'|'fret'|'bamboo'|'mortise'|'rammed'|'cane'|'saddle'|'piers'|'mosaic'|'leather'
+export type Kind='tube'|'hedge'|'ranch'|'pickets'|'cross'|'hoops'|'teak'|'kerb'|'hall'|'baluster'|'planks'|'troughs'|'running'|'pales'|'brick'|'boards'|'lattice'|'gates'|'roundpole'|'deck'|'quay'|'render'|'blocks'|'fret'|'bamboo'|'mortise'|'rammed'|'cane'|'saddle'|'piers'|'mosaic'|'lacquer'
 // a and b: the two paints or woods, c: what is small on it. `bars` are the heights that the
 // eye and the shadow find, with their thickness; `solid` what lets no light through.
 export type Row={kind:Kind,a:number,b:number,c:number,pitch:number,post:readonly [number,number],bars:readonly (readonly [number,number])[],solid?:readonly [number,number],thin?:number}
@@ -18,7 +18,7 @@ export const rows:readonly Row[]=[
  // Rome. Chestnut poles with a St Andrew's cross in every bay: so it stands in the Villa Borghese.
  row('cross',0x6e5640,0x7a604a,0x3c3630,2.25,[.12,1.12],[[1.04,.09],[.22,.08]],{thin:.3}),
  // Paris. No rail: the boards of the show are the edge of the sand, brown hide with a white seam.
- row('leather',0x33221b,0x241710,0xf0e8d8,3,[.08,1.06],[[1.098,.05]],{solid:[0,1.08]}),
+ row('lacquer',0x15212f,0x0d141d,0xc2a05e,3,[.08,1.06],[[1.098,.05]],{solid:[0,1.08]}),
  // Monaco. A ship's rail: teak and white rope.
  row('teak',0x80603f,0x735334,0xf1ece0,2.15,[.10,1.12],[[1.13,.05],[.78,.034],[.44,.034]]),
  // Doha. Limestone with a line of light under the coping, bronze above it.

@@ -28,7 +28,7 @@ export function railOut(k:Craft,site:number,low:boolean,from:number,open:boolean
  }
 }
 // Where a jacket hangs on it: how far from the middle, how high.
-export const hangs=(site:number):[number,number]=>goesOut(site)?({leather:[2.85,1.122],running:[2.85,1.178],boards:[2.88,1.142]} as Partial<Record<string,[number,number]>>)[railOf(site).kind]??[2.86,1.12]:[2.82,1.135]
+export const hangs=(site:number):[number,number]=>goesOut(site)?({lacquer:[2.85,1.122],running:[2.85,1.178],boards:[2.88,1.142]} as Partial<Record<string,[number,number]>>)[railOf(site).kind]??[2.86,1.12]:[2.82,1.135]
 // The leaf along +x from its hinge, 5.3 m, a hand above the ground.
 export function railLeaf(k:Craft,site:number){
  const row=railOf(site);if(row.kind==='tube')return
