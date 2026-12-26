@@ -16,9 +16,9 @@ const plain:Turf={kept:.78,red:.93,blue:.42,gain:.96,near:1,dusk:[1,1,1]}
 export const turfs:Record<string,Turf>={
  bluegrass:{kept:.18,red:.80,blue:.46,gain:.93,near:1.72,dusk:[1.34,1.32,1.24]},
  alps:{...plain,kept:.40,red:.88,blue:.36,near:1.10,dusk:[1.26,1.24,1.12]},
- blossom:{...plain,kept:.45,red:.86,blue:.36,near:1.25,dusk:[1.26,1.24,1.12]},
+ blossom:{...plain,kept:.30,red:.88,blue:.44,gain:.90,near:1.20,dusk:[1.26,1.24,1.12]},
  jungle:{...plain,kept:.50,red:.80,near:1.25,dusk:[1.24,1.20,1.10]},
- autumn:{...plain,kept:.55,red:.88,near:1.12,dusk:[1.28,1.24,1.08]},
+ autumn:{...plain,kept:.55,red:.88,near:1.15,dusk:[1.62,1.54,1.34]},
  heather:{...plain,kept:.60,blue:.52,gain:1.16,near:1.20,dusk:[1.22,1.18,1.08]}
 }
 export const turfOf=(land?:string)=>turfs[land??'']??plain
