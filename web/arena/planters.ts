@@ -40,12 +40,12 @@ const thin=(l:Leaves)=>l.low
 export const heart=(l:Leaves)=>thin(l)?leafy:deep
 export const ball=(g:G,x:number,y:number,z:number,r:number)=>{
  const {k,l}=g,on=(from:number)=>(a:number,b:number):{p:P3,n:P3}=>{const h=1-(1+from)*b,c=sqrt(1-h*h),t=a*2*PI;return {p:[x+r*c*cos(t),y+r*h,z+r*c*sin(t)],n:[c*cos(t),h,c*sin(t)]}}
- k.ball(heart(l),x,y,z,r*(thin(l)?.95:.89),thin(l)?10:9);coat(g,12*r*r,min(.28,.10+.50*r),on(.92));shoots(g,round(5+80*r*r),on(.3))
+ k.ball(heart(l),x,y,z,r*(thin(l)?.95:.92),thin(l)?10:12);coat(g,12*r*r,min(.17,.075+.26*r),on(.92));shoots(g,round(5+80*r*r),on(.3))
 }
 export const cone=(g:G,x:number,y:number,z:number,r:number,h:number,leaf:Sprig='box',m?:Mat)=>{
  const {k,l}=g,in_=leaf==='box'&&!thin(l)?.86:1;k.turn(m??(leaf==='box'?heart(l):leafy),[[r*.90*in_,0],[r*.98*in_,.05],[r*.84*in_,h*.2],[.03*in_,h*.96*in_],[0,h*.985*in_]],x,y,z,{n:leaf==='box'?9:16});const s=sqrt(h*h+r*r),box=leaf==='box',on=(a:number,b:number):{p:P3,n:P3}=>{const t=1-sqrt(1-b*.98),q=r*(1-t),g=a*2*PI;return {p:[x+q*cos(g),y+.03+t*h,z+q*sin(g)],n:[cos(g)*h/s,r/s,sin(g)*h/s]}}
  if(leaf==='cypress'){for(let i=0,n=round((l.low?40:110)*r*h/.2);i<n;i++){const {p,n:m}=on((i*.754877)%1,(i*.569840)%1),f=.9+.3*g.r();l.twig('cypressT',p[0]-m[0]*.10,p[1]-.10,p[2]-m[2]*.10,[m[0]*.5,1,m[2]*.5],.62*(.8+.4*g.r()),(g.r()-.5)*2,{ao:.6+.4*g.r(),sway:.1,n:[m[0]*.9,.3,m[2]*.9],tint:new T.Color(f,f,f*.9)})};return}
- if(box){coat(g,PI*r*s,min(.22,.08+.42*r),on);shoots(g,round(6+20*r*h),on);return}
+ if(box){coat(g,PI*r*s,min(.16,.065+.26*r),on);shoots(g,round(6+20*r*h),on);return}
  l.skin(leaf,round(60+190*r*h),.12,on)
 }
 export const clipped=(g:G,x:number,y:number,z:number,w:number,h:number,d:number,ry=0,m?:Mat,leaf:Sprig='box',n=1)=>{
@@ -60,7 +60,7 @@ export const clipped=(g:G,x:number,y:number,z:number,w:number,h:number,d:number,
  for(const e of [-1,1]){rim(P(-w/2,h,e*d/2),P(w/2,h,e*d/2),[e*s*f,f,e*c*f]);rim(P(e*w/2,h,-d/2),P(e*w/2,h,d/2),[e*c*f,f,-e*s*f]);for(const o of [-1,1])rim(P(e*w/2,0,o*d/2),P(e*w/2,h,o*d/2),[(e*c+o*s)*f,0,(o*c-e*s)*f])}
  // Along the upper edge stand short shoots: from beside it one looks into them, not over a flat top.
  shoots(g,round(34*(w+d)),(a,b)=>{const t=a*(w+d)*2,q=b<.5?1:-1,o=.03*(b*2%1);return t<2*w?{p:P(t/2-w/2,h-.02,q*(d/2-o)),n:[q*s*.45,.9,q*c*.45]}:{p:P(q*(w/2-o),h-.02,(t-2*w)/2-d/2),n:[q*c*.45,.9,-q*s*.45]}})
- coat(g,S*n*.16,.15,on);shoots(g,round(16*S*n),on)
+ shoots(g,round(24*S*n),on)
 }
 // Leaves below, flowers above: density 1 covers about two thirds.
 export const bush=(g:G,p:P3,q:P3,leaf:Sprig,flower:Sprig|undefined,d:T.Color[]|undefined,n:number,ls:number,fs=ls,k=1,tint?:T.Color)=>{
@@ -86,7 +86,7 @@ export const tree=(g:G,x:number,y:number,z:number,h:number,r:number,leaf:Sprig,o
   if(!l.low)for(let i=0;i<5;i++){const a=i*2.4;limb(k,wood,[[x,c-r*(.62-.08*i),z],[x+r*.42*cos(a),c-r*.22,z+r*.42*sin(a)],[x+r*.72*cos(a),c+r*(.1*i-.1)*f,z+r*.72*sin(a)]],w*.55,.004,4)}
   head(g,[x,c,z],r,f,kind[0],{size:kind[1],tint:o.tint??(kind[2]?C(kind[2]):undefined),core:o.core})
  }else{if(o.core!==false)k.ball(deep,x,c,z,[r*.70,r*.70*f,r*.70],10);l.dome(leaf,[x,c,z],[r,r*f,r],o.n??round(110*(r/.35)**2),o.size??.20,{from:-.8,shade:.42,tint:o.tint})}
- if(o.flower)l.dome(o.flower[0],[x,c,z],[r*1.0,r*f*1.0,r*1.0],round(34*(r/.4)**1.6),min(.19,o.size??.18),{from:-.55,bloom:true,tints:o.flower[1],shade:.55})
+ if(o.flower)l.dome(o.flower[0],[x,c,z],[r*1.0,r*f*1.0,r*1.0],round(34*(r/.4)**1.6),min(.19,o.size??.18),{from:-.55,bloom:true,tints:o.flower[0]==='roses'?[o.flower[1][(g.r()*o.flower[1].length)|0]]:o.flower[1],shade:.55})
  // No two fruits hang at the same depth: most look out between the leaves, a
  // few sit deep, and each is darker on the side of the crown.
  if(o.fruit)for(let i=0,n=round(12*(r/.35)**1.5);i<n;i++){const h=-.80+1.4*(i+.5)/n,a=i*2.4+g.r(),q=sqrt(1-h*h)*r*(.74+.20*g.r());fruit(k,o.fruit,[x+q*cos(a),c+h*r*f*.92,z+q*sin(a)],.027+.008*g.r(),[cos(a),sin(a)],l.low)}
@@ -112,7 +112,7 @@ export const tufts=({l,r}:G,name:Sprig,x:number,y:number,z:number,w:number,d:num
 const bells=[C(0x5670d6),C(0x8ea2ee)]
 export const lilies=(g:G,x:number,y:number,z:number,w:number,d:number,n:number,s:number)=>{
  const {k,l,r}=g;tufts(g,'strap',x,y,z,w,d,max(3,round(n*.5)),.62*s,.46*s,{},3)
- for(let i=0;i<n;i++){const u=x+((i*.618)%1-.5)*w,v=z+((i*.755)%1-.5)*d,h=s*(.62+.30*r()),a=(u-x)*.5+.10*(r()-.5),b=(v-z)*.5+.08*(r()-.5),q=s*(.082+.024*r());k.rod(M('glaze',0x5f7f3a,{rough:.6,wear:0}),[u,y,v],[u+a,y+h,v+b],.006,.005,5);l.knob('geraniums',u+a,y+h+q*.3,v+b,q,[a*1.5,1,b*1.5+.25],{tint:bells[i%3===1?1:0],sway:.4,whole:true})}
+ for(let i=0;i<n;i++){const u=x+((i*.618)%1-.5)*w,v=z+((i*.755)%1-.5)*d,h=s*(.62+.30*r()),a=(u-x)*.5+.10*(r()-.5),b=(v-z)*.5+.08*(r()-.5),q=s*(.082+.024*r());k.rod(M('glaze',0x5f7f3a,{rough:.6,wear:0}),[u,y,v],[u+a,y+h,v+b],.006,.005,5);l.umbel(u+a,y+h+q*.3,v+b,q,[a*1.5,1,b*1.5+.25],{tint:bells[i%3===1?1:0],sway:.4})}
 }
 
 // ---- what is planted where ----

@@ -93,20 +93,30 @@ def oak_shoot(r):
 
 
 def maple_shoot(r):
-    """Acer platanoides: everything in opposite pairs, broad blades on long stalks laid flat to the light."""
-    s = Shoot(r); main = s.twig([0, 0, 0], [0, 1, 0], r.uniform(.68, .80), .007, .07, 7); up = np.array([0, 0, 1.])
-    def pair(p, d, size, flat=.8):
-        d = unit(np.array(d, float))
-        side = unit(np.cross(d, up)); turn = r.uniform(-.5, .5)
-        for q in (-1, 1): e = side * q * r.uniform(.8, 1.05) + d * r.uniform(.25, .75) + up * (.25 * np.sin(turn) * q + r.normal() * .18); s.leaf(p, e, up * flat + r.normal(size=3) * .28 - unit(e) * .30, size * r.uniform(.6, 1.2))
-    for i in (1, 2, 4, 5):
-        t = i / 7
+    """Acer platanoides: everything in opposite pairs, broad blades on long stalks laid flat to the light.
+
+    No two side twigs reach equally far, and the sky shows between them. When they filled an even oval, a crown
+    looked as if it were made of petals from ten steps on."""
+    s = Shoot(r); main = s.twig([0, 0, 0], [0, 1, 0], r.uniform(.62, .78), .007, .11, 8); up = np.array([0, 0, 1.])
+    def blade(p, e, size, flat=.8):
+        """A leaf at the end of its stalk, which is as long as the leaf is wide."""
+        e = unit(np.array(e, float)); q = p + e * size * r.uniform(.25, .75); s.twigs.append((np.array([p, (p + q) / 2 + up * r.normal() * .006, q]), np.array([.0022, .0018, .0014]))); s.leaf(q, e + r.normal(size=3) * .22, up * flat + r.normal(size=3) * .34 - e * .30, size)
+    def pair(p, d, size, gone=.16):
+        d = unit(np.array(d, float)); side = unit(np.cross(d, up)); turn = r.uniform(-.6, .6)
         for q in (-1, 1):
-            a = np.radians(r.uniform(38, 52)); k = s.twig(main[i], [q * np.sin(a), np.cos(a), r.uniform(-.35, .35)], (.38 - .22 * t) * r.uniform(.5, 1.3), .004, .08, 3); e = unit(k[-1] - k[0]); pair(k[2], e, .168); pair((k[2] + k[3]) / 2, e, .160); pair(k[3], e, .160); s.leaf(k[3], e + up * r.normal() * .2, up - .3 * e, .145)
-            if i < 4: pair(k[1], e, .165)
-    for i in (3, 6, 7): pair(main[i], [0, 1, 0], .180)
-    for i in (2, 3, 4, 4, 5, 5, 6): s.leaf(main[i], [r.normal() * .7, .8, .5], [r.normal() * .5, -.35, 1], .16 * r.uniform(.6, 1.1))           # some lean over the middle, or a spray is a ring
-    s.leaf(main[-1], [0, 1, .1], [0, -.3, 1], .16); return s
+            if r.random() > gone: blade(p, side * q * r.uniform(.7, 1.05) + d * r.uniform(.25, .95) + up * (.35 * np.sin(turn) * q + r.normal() * .22), size * r.uniform(.55, 1.15))
+    def tip(k, size): e = unit(k[-1] - k[-2]); pair(k[-1], e, size, .05); blade(k[-1], e + up * r.normal() * .25, size * r.uniform(.8, 1.1))
+    long = r.permutation([1.35, 1.15, .95, .80, .60, .35, 1.0, .5])
+    for n, (i, q) in enumerate((i, q) for i in (1, 3, 4, 6) for q in (-1, 1)):
+        t = i / 8; a = np.radians(r.uniform(34, 66)); L = (.44 - .24 * t) * long[n]; k = s.twig(main[i], [q * np.sin(a), np.cos(a), r.uniform(-.5, .5)], L, .004, .14, 4); e = unit(k[-1] - k[0]); tip(k, .166)
+        if L > .20: pair(k[2], e, .162)
+        if L > .30: b = s.twig(k[2], e * .8 + unit(np.cross(e, up)) * r.choice((-1, 1)) * .8 + up * r.normal() * .3, L * .5, .003, .12, 3); tip(b, .148)
+    for i in (3, 5, 7): pair(main[i], [0, 1, 0], .165, .25)
+    tip(main, .172)
+    # The picture of a spray is one metre wide: draw the longest twigs in until their leaves are whole.
+    at = np.array([a + d * n for a, d, _, n, _ in s.leaves]); k = np.array([min(1, .44 / np.abs(at[:, 0]).max()), min(1, .90 / at[:, 1].max()), 1])
+    # What hangs below the foot of the picture is left out, stalk and all.
+    s.leaves = [(a * k, d, *q) for a, d, *q in s.leaves if min(a[1], a[1] + d[1] * q[1]) > .02]; s.twigs = [(P * k, w) for P, w in s.twigs if P[:, 1].min() > -.02]; return s
 
 
 def beech_shoot(r):

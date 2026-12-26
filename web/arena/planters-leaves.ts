@@ -30,7 +30,7 @@ let waiting:Promise<void>|undefined
 export const loadGreens=()=>waiting??=picture('arena/greens',{srgb:true}).then(t=>{sheet.dispose();sheet=t;for(const m of early)m.map=t;early.clear()},e=>{waiting=undefined;throw e})
 
 // Heads that are balls, not discs: where they lie in their cell, and how large.
-const heads:Partial<Record<Sprig,[number,number,number][]>>={hydrangeas:[[.31,.34,.27],[.72,.38,.26],[.43,.77,.24]],marigolds:[[.5,.52,.19],[.23,.23,.18],[.64,.19,.18]],rhodos:[[.26,.29,.24],[.72,.36,.23],[.45,.74,.21]],geraniums:[[.27,.32,.18],[.71,.28,.19],[.48,.65,.19]]}
+const heads:Partial<Record<Sprig,[number,number,number][]>>={hydrangeas:[[.31,.34,.27],[.72,.38,.26],[.43,.77,.24]],marigolds:[[.5,.52,.19],[.23,.23,.18],[.64,.19,.18]],rhodos:[[.26,.29,.24],[.72,.36,.23],[.45,.74,.21]],geraniums:[[.27,.32,.18],[.71,.28,.19],[.48,.65,.19]],roses:[[.27,.28,.20],[.70,.27,.21],[.83,.66,.155]]}
 const domed=new Set<Sprig>(['hydrangeas','marigolds','rhodos'])
 
 export const air={value:new T.Vector4(0,.5,1,0)}
@@ -148,7 +148,8 @@ export class Leaves{
  }
  // One head of flowers, round, with its own shade at the rim. `whole` closes
  // it to a ball for a head that stands free on its stalk.
- knob(name:Sprig,x:number,y:number,z:number,r:number,n:P3,o:Card&{whole?:boolean}={}){
+ knob(name:Sprig,x:number,y:number,z:number,r:number,n:P3,o:Card&{whole?:boolean,many?:boolean}={}){
+  if(name==='marigolds'&&!this.low){this.pompon(x,y,z,r,n,{many:true,...o});return}
   const [cx,cy,cr]=heads[name]![(this.r()*3)|0],[X0,Y0,S0]=at.get(name)!,base=this.pos.length/3,N=this.fine<.9?5:7,c=o.tint??white,ao=o.ao??1,turn=this.r()*6.3,[F,H,U]=o.whole?[[0,.72,1,.62],[1,.68,-.02,-.76],[0,.52,.80,1]]:[[0,.62,1],[.92,.70,.05],[0,.62,1]],L=F.length
   q.setFromUnitVectors(v.set(0,0,1),w.set(...n).normalize())
   for(let j=0;j<L;j++)for(let k=0;k<(j?N:1);k++){
@@ -162,12 +163,59 @@ export class Leaves{
  }
  // The picture of a whole head on a card that bulges in the middle, light above and dark
  // below, where the next head stands: what the plain setting shows of a hydrangea.
- private puff(x:number,y:number,z:number,r:number,n:P3,o:Card){
-  const [cx,cy,cr]=heads.hydrangeas![(this.r()*3)|0],[X0,Y0,S0]=at.get('hydrangeas')!,base=this.pos.length/3,c=o.tint??white,turn=this.r()*6.3
+ private puff(x:number,y:number,z:number,r:number,n:P3,o:Card,name:'hydrangeas'|'roses'='hydrangeas'){
+  const [cx,cy,cr]=heads[name]![(this.r()*3)|0],[X0,Y0,S0]=at.get(name)!,base=this.pos.length/3,c=o.tint??white,turn=this.r()*6.3
   q.setFromUnitVectors(v.set(0,0,1),w.set(...n).normalize())
   for(let k=0;k<5;k++){const a=turn+k*PI/2,R=k<4?1.40:0;v.set(r*R*cos(a),r*R*sin(a),k<4?-r*.12:r*.52).applyQuaternion(q);this.pos.push(x+v.x,y+v.y,z+v.z);const up=max(-1,min(1,v.y/r)),l=.80+.24*up,g=(o.ao??1)*(.72+.26*up);v.multiplyScalar(.7/r);this.nor.push(v.x+n[0]*.4,v.y+n[1]*.4+.15,v.z+n[2]*.4);const e=k*PI/2;this.uv.push((X0+(cx+cr*R*.96*cos(e))*S0)/wide,1-(Y0+(cy+cr*R*.96*sin(e))*S0)/high);this.col.push(c.r*l,c.g*l,c.b*l);this.leaf.push(g,o.sway??.25,1,o.dull??0)}
   for(let k=0;k<4;k++)this.idx.push(base+4,base+k,base+(k+1)%4)
   if(this.casts)this.cast.push(base,base+1,base+2,base,base+2,base+3)
+ }
+ // An African lily or an ornamental onion: every small flower on a stalk of its own, all from one point, and one sees
+ // through between them.
+ umbel(x:number,y:number,z:number,r:number,n:P3,o:Card={}){
+  if(this.low){this.knob('geraniums',x,y,z,r,n,{...o,whole:true});return}
+  const m=this.fine>.75?30:20,was=this.casts,l=Math.hypot(...n)||1,c=o.tint??white,Q=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(n[0]/l,n[1]/l,n[2]/l)),D=new T.Vector3()
+  this.knob('geraniums',x,y,z,r*.52,n,{...o,tint:new T.Color(c.r*.34+.03,c.g*.38+.06,c.b*.30+.02),ao:.6,whole:true});this.casts=false
+  for(let i=0;i<m;i++){const h=1-1.72*(i+.5)/m,a=i*2.39996+.5*this.r(),e=sqrt(1-h*h),q=r*(.86+.24*this.r()),t=.84+.26*this.r();D.set(e*cos(a),h,e*sin(a)).applyQuaternion(Q);this.face(this.r()<.3?'gentians':'floretA',x+D.x*q,y+D.y*q,z+D.z*q,[D.x+.5*(this.r()-.5),D.y+.5*(this.r()-.5)+.1,D.z+.5*(this.r()-.5)],r*(.72+.24*this.r()),this.r()*6.3,{sway:o.sway??.4,bloom:true,ao:.62+.38*(h*.5+.5),tint:new T.Color(c.r*t,c.g*t,c.b*t),n:[D.x*.8,D.y*.8+.2,D.z*.8]})}
+  this.casts=was
+ }
+ // The head of a marigold: crowded petals in rings, each ring over the next and none quite in line. A smooth dome with
+ // the picture of one looked like a gold coin from the side, and on a stalk like a golf ball.
+ private pompon(x:number,y:number,z:number,r:number,n:P3,o:Card&{whole?:boolean,many?:boolean}){
+  const c=o.tint??white,ao=o.ao??1,turn=this.r()*6.3,[X0,Y0,S0]=at.get('hibiscus')!,Q=new T.Quaternion().setFromUnitVectors(v.set(0,0,1),w.set(...n).normalize()),fine=this.fine>.75&&!o.many,mid=this.fine>.5&&!o.many
+  const put=(a:number,th:number,R:number,u:number,t:number,l:number)=>{const S=sin(th),D=v.set(S*cos(a),S*sin(a),cos(th)).applyQuaternion(Q);this.pos.push(x+D.x*R*r,y+D.y*R*r,z+D.z*R*r);this.nor.push(D.x,D.y+.15,D.z);this.uv.push((X0+(.293+.07*u)*S0)/wide,1-(Y0+(.25-.13*t)*S0)/high);this.col.push(c.r*l,c.g*l**1.35,c.b*l**1.3);this.leaf.push(min(1,ao*(.46+.66*l)),o.sway??.25,1,o.dull??0)}
+  const rings:[number,number,number][]=fine?[[.30,4,.72],[.72,6,.90],[1.18,8,1.0],[1.62,8,1.02]]:mid?[[.40,4,.80],[.95,6,.98],[1.50,7,1.02]]:[[.58,4,.86],[1.28,5,1.0]];if(o.whole)rings.push([2.15,7,.96])
+  for(const [i,[th,m,R]] of rings.entries())for(let j=0;j<m;j++){
+   const a=turn+i*1.1+(j+.3*this.r())*2*PI/m,W=(i?1.25:1.5)*PI/m,q=R*(.90+.20*this.r()),l=(.82+.22*this.r())*(i?1:.86),b=this.pos.length/3
+   put(a,max(0,th-.42),q*.62,0,0,l*.40);for(const u of [-1,0,1])put(a+u*W*.8,th+.13+.09*(u?-1:1)+.10*(this.r()-.5),q*(u?.95:1.06),u*.8,1,l*(u?.86:1));this.idx.push(b,b+1,b+2,b,b+2,b+3)
+   if(this.casts&&i===rings.length-1&&j%2)this.cast.push(b,b+1,b+3)
+  }
+ }
+ // One garden rose, petal by petal: a heart that is still rolled up, three petals close round it, then those that
+ // have opened, each over the gap between two others and folded back at its rim. `open` runs from bud 0 to full 1.
+ // Five of them on one flat card looked like paper stickers on the crown of a rose tree.
+ // `rank` 2 is for a few beside the lens, 1 for a bush, 0 for a wall of them: there a picture holds the heart.
+ rose(x:number,y:number,z:number,r:number,n:P3,open:number,o:Card={},rank=this.fine>.75?2:1){
+  const c=o.tint??white
+  if(this.low){this.puff(x,y,z,r*.86,n,{...o,ao:(o.ao??1)*(.72+.28*open)},'roses');return}
+  let near=false;const turn=this.r()*6.3,[X0,Y0,S0]=at.get('hibiscus')!,ao=o.ao??1,Q=new T.Quaternion().setFromUnitVectors(v.set(0,0,1),w.set(...n).normalize())
+  const put=(a:number,R:number,h:number,out:number,u:number,t:number,l:number)=>{
+   v.set(R*cos(a),R*sin(a),h).multiplyScalar(r).applyQuaternion(Q);this.pos.push(x+v.x,y+v.y,z+v.z);v.set(out*cos(a),out*sin(a),1).normalize().applyQuaternion(Q);this.nor.push(v.x,v.y+.12,v.z)
+   // The colour lies deeper between the petals than on their rims. The veins come from the picture of a petal.
+   this.uv.push((X0+(.293+.07*u)*S0)/wide,1-(Y0+(.25-.13*t)*S0)/high);this.col.push(c.r*l,c.g*l**1.22,c.b*l**1.18);this.leaf.push(ao*(.35+.65*l),o.sway??.25,1,o.dull??0)}
+  // From the foot to the belly of the petal and on to its rim; R how far it reaches, h how high it stands, w half its width.
+  const petal=(a:number,R:number,h:number,W:number,fold:number,l0:number,l1:number)=>{
+   const b=this.pos.length/3,q=.96+.08*this.r();put(a,R*.16,.04,-.2,0,0,l0*.62)
+   if(near){for(const u of [-1,0,1])put(a+u*W,R*.74*q,h*(u?1:.86),-.35,u,.5,(l0+l1)/2);for(const u of [-1,0,1])put(a+u*W*.74,R*q*(u?.99:1.05),h-fold*(u?.8:1.15),.30+3.2*fold,u*.8,1,l1*(u?.93:1.04));this.idx.push(b,b+1,b+2,b,b+2,b+3,b+1,b+4,b+5,b+1,b+5,b+2,b+2,b+5,b+6,b+2,b+6,b+3)}
+   else{for(const u of [-1,0,1])put(a+u*W*.9,R*q*(u?.90:1.04),h-fold*(u?.6:1),.1+fold,u,1,l1);this.idx.push(b,b+1,b+2,b,b+2,b+3)}}
+  if(rank){for(let i=0;i<3;i++){const a=turn+i*2.094,b=this.pos.length/3;put(a-1.15,.20,.62,.1,-1,.4,.50);put(a+1.15,.24,.60,.1,1,.4,.66);put(a+.1,.05,.84,.1,0,1,.88);this.idx.push(b,b+1,b+2)}
+  for(let i=0;i<3;i++)petal(turn+.5+i*2*PI/3,.36+.12*open,.74-.05*(i%2),1.1,.03,.30,.84)}
+  else{const was=this.casts,t=v.set(0,0,.34*r).applyQuaternion(Q),[a,b,d]=[x+t.x,y+t.y,z+t.z];this.casts=false;this.puff(a,b,d,r*.46,n,{...o,ao:ao*.9},'roses');this.casts=was}
+  near=rank>1;
+  for(let i=0;i<5;i++)petal(turn+i*1.2566,.52+.24*open,.60-.10*open+.04*(i%2),.80,.05+.04*open,.34,.95)
+  if(open>.6&&rank)for(let i=0;i<5;i++)petal(turn+.62+i*1.2566,.90+.16*this.r(),.34+.06*(i%2)-.10*open,.78,.11+.08*open,.38,1.02)
+  // Its shadow: the outer petals as one plate.
+  if(this.casts){const e=this.pos.length/3,k=near?7:4;for(let i=1;i<4;i++)this.cast.push(e-5*k+k-2,e-5*k+i*k+k-2,e-5*k+(i+1)*k+k-2)}
  }
  // A card that looks along `d`, turned about it by `roll`.
  face(name:Sprig,x:number,y:number,z:number,d:P3,s:number,roll:number,o:Card={}){
@@ -206,13 +254,25 @@ export class Leaves{
  // Sprigs over a ball or a dome, faces outward, tips up. `from` is the lowest
  // latitude: -1 the whole ball, 0 half of it.
  dome(name:Sprig,[x,y,z]:P3,[rx,ry,rz]:P3,n:number,size:number,o:Card&{from?:number,tints?:T.Color[],lift?:number,shade?:number}={}){
-  const from=o.from??-.2,balls=this.fine>.5&&domed.has(name);if(this.low)n=round(n*.45);else if(balls){n=round(n*1.5);size*=.34}else if(this.fine<=.5){n=round(n*.75);size*=1.12}
+  const from=o.from??-.2,balls=domed.has(name)&&(this.fine>.5||name==='marigolds'&&!this.low)
+  if(name==='roses'){
+   // Roses do not lie on a crown like tiles: they stand in twos and threes, some deep, some still in bud, and none in another.
+   const set:[P3,number][]=[];n=max(1,this.low?round(n*.6):round(min(n*1.55,24+n*.55)));const rank=this.fine<.75?n>30?0:1:n>44?0:n>20?1:2
+   for(let i=0,k=0;k<n&&i<n*5;i++){
+    const h=from+(1-from)*(1-this.r()**1.15),a=this.r()*2*PI,c=sqrt(max(0,1-h*h)),d=.93+.14*this.r(),open=this.r()<.16?.25:.55+.45*this.r(),R=size*(.215+.085*this.r())*(open<.5?.68:1),p:P3=[x+rx*c*cos(a)*d,y+ry*h*d,z+rz*c*sin(a)*d]
+    if(set.some(([e,s])=>Math.hypot(e[0]-p[0],e[1]-p[1],e[2]-p[2])<(R+s)*.80))continue
+    set.push([p,R]);k++;v.set(c*cos(a)/rx,h/ry,c*sin(a)/rz).normalize();const shade=o.shade??.45
+    this.rose(p[0],p[1],p[2],R,[v.x+.5*(this.r()-.5),v.y+.18+.4*(this.r()-.5),v.z+.5*(this.r()-.5)],open,{sway:.35,...o,ao:min(1,(shade+(1-shade)*(h-from)/(1-from))*(.86+.24*this.r()))*(o.ao??1),tint:o.tints?o.tints[(this.r()*o.tints.length)|0]:o.tint},rank)
+   }
+   return
+  }
+  if(this.low)n=round(n*.45);else if(balls){n=round(n*(this.fine>.5?1.5:1.25));size*=name==='marigolds'?.27:.34}else if(this.fine<=.5){n=round(n*.75);size*=1.12}
   for(let i=0;i<n;i++){
    const h=from+(1-from)*(1-(i+.5)/n),a=i*2.39996+this.r()*.7,c=sqrt(max(0,1-h*h)),d=.90+.16*this.r()
    const nx=c*cos(a),nz=c*sin(a),yaw=atan2(nx,nz)+(this.r()-.5)*.9,tilt=-Math.asin(h)*.8+(this.r()-.5)*.6,s=size*(.78+.44*this.r()),up=upright.has(name)
    const shade=o.shade??.45,ao=min(1,(shade+(1-shade)*(h-from)/(1-from))*(.86+.24*this.r()))
    v.set(nx/rx,h/ry,nz/rz).normalize()
-   if(balls){this.knob(name,x+rx*nx*(d-.04),y+ry*h*(d-.04),z+rz*nz*(d-.04),s,[v.x,v.y,v.z],{...o,ao,tint:o.tints?o.tints[(this.r()*o.tints.length)|0]:o.tint});continue}
+   if(balls){this.knob(name,x+rx*nx*(d-.04),y+ry*h*(d-.04),z+rz*nz*(d-.04),s,[v.x,v.y,v.z],{...o,many:n>20,ao,tint:o.tints?o.tints[(this.r()*o.tints.length)|0]:o.tint});continue}
    this.card(name,x+rx*nx*d,y+ry*h*d-(up?s*.35:0),z+rz*nz*d,s,s,{sway:.35,...o,yaw,pitch:up?tilt+.7:tilt,roll:up?(this.r()-.5)*.6:this.r()*6.3,ao:ao*(o.ao??1),tint:o.tints?o.tints[(this.r()*o.tints.length)|0]:o.tint,n:[v.x*.75,v.y*.75+.35,v.z*.75]})
   }
  }
@@ -220,7 +280,8 @@ export class Leaves{
  skin(name:Sprig,n:number,size:number,place:(a:number,b:number)=>{p:P3,n:P3},o:Card={}){
   if(this.low)n=round(n*.4)
   for(let i=0;i<n;i++){
-   const {p,n:m}=place((i*.754877)%1,(i*.569840)%1),yaw=atan2(m[0],m[2])+(this.r()-.5)*.8,s=size*(.8+.4*this.r())
+   const {p,n:m}=place((i*.754877)%1,(i*.569840)%1);if(name==='roses'){this.rose(p[0],p[1],p[2],size*(.24+.10*this.r()),[m[0]+.4*(this.r()-.5),m[1]+.15+.3*(this.r()-.5),m[2]+.2],.5+.5*this.r(),{sway:.1,...o,ao:(o.ao??1)*(.72+.28*this.r())},n>14?0:1);continue}
+   const yaw=atan2(m[0],m[2])+(this.r()-.5)*.8,s=size*(.8+.4*this.r())
    this.card(name,p[0],p[1],p[2],s,s,{sway:.1,...o,yaw,pitch:-Math.asin(max(-1,min(1,m[1])))*.9+(this.r()-.5)*.5,roll:this.r()*6.3,ao:(o.ao??1)*(.72+.28*this.r()),n:[m[0]*.8,m[1]*.8+.25,m[2]*.8]})
   }
  }
