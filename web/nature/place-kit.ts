@@ -25,6 +25,8 @@ export type Place={name:string,part:number,room:number,build:Build,tall:number,f
  gate?:number,
  // The one the eye finds on the horizon.
  great?:true,
+ // It takes what the others leave, and rough ground will do: each of its parts stands on its own height.
+ rough?:true,
  // At the first or the second ford (0 or 1), metres along the river from the ride. `bank` metres beyond the edge, without it in the middle.
  ford?:readonly [which:0|1,along:number],bank?:number,
  // It spans the river, or it stands with its left side to the stream.

@@ -16,6 +16,7 @@ import {pondSheets,streams} from './nature/streams'
 import {pondGlass} from './nature/beaver'
 import {lowMist} from './nature/gneiss'
 import {mirrorShader,pairMirror} from './nature/mirror'
+import {mirrored,mirroredShader} from './nature/mirrored'
 import {liveFlow,liveLevel,liveShader} from './nature/living-water'
 import {cell,cells} from './physics/water'
 import {livingBed,patch,spared,patchUniforms,patchVertex,ringShader} from './nature/living-shaders'
@@ -44,10 +45,10 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
  if(!sea)pondSheets(r,p,along,index)
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('along',new T.Float32BufferAttribute(along,2));g.setIndex(index)
  setWind(r.c.land);const sheets=waterSheets()
- const sky=(sc.getObjectByName('Cloud layer') as T.Mesh<T.BufferGeometry,T.ShaderMaterial>|undefined)?.material.uniforms,hills=(sc.getObjectByName('Surveyed horizon') as T.Mesh<T.BufferGeometry,T.ShaderMaterial>|undefined)?.material.uniforms,fog=sc.fog as T.FogExp2|null,w=r.b.water
+ const sky=(sc.getObjectByName('Cloud layer') as T.Mesh<T.BufferGeometry,T.ShaderMaterial>|undefined)?.material.uniforms,hills=(sc.getObjectByName('Surveyed horizon') as T.Mesh<T.BufferGeometry,T.ShaderMaterial>|undefined)?.material.uniforms,fog=sc.fog as T.FogExp2|null,w=r.b.water,built=mirrored(r)
  const mat=new T.ShaderMaterial({name:'Living water',side:T.DoubleSide,transparent:true,depthWrite:false,premultipliedAlpha:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,
-  defines:{...(sky?.plate?{SKY:''}:{}),...(sea?{SEA:''}:{}),...(range?{PEAKS:''}:{}),...(hills?.map?{HILLS:''}:{}),...(low?{PLAIN:''}:{}),MARCH:low?12:26},
-  uniforms:{hillMap:hills?.map??{value:null},hillForm:hills?.slope??{value:null},hillSpan:hills?.span??{value:new T.Vector2(0,1)},murk:hills?.murk??{value:1},skyline:{value:range?.map??null},plate:sky?.plate??{value:null},azimuth:sky?.azimuth??{value:0},bias:sky?.bias??{value:1},gain:sky?.gain??{value:1},relief_:{value:r.ground},chart:{value:r.map!},box:{value:r.box},cells:{value:new T.Vector2(r.nx,r.nz)},
+  defines:{...built.defines,...(sky?.plate?{SKY:''}:{}),...(sea?{SEA:''}:{}),...(range?{PEAKS:''}:{}),...(hills?.map?{HILLS:''}:{}),...(low?{PLAIN:''}:{}),MARCH:low?12:26},
+  uniforms:{...built.uniforms,hillMap:hills?.map??{value:null},hillForm:hills?.slope??{value:null},hillSpan:hills?.span??{value:new T.Vector2(0,1)},murk:hills?.murk??{value:1},skyline:{value:range?.map??null},plate:sky?.plate??{value:null},azimuth:sky?.azimuth??{value:0},bias:sky?.bias??{value:1},gain:sky?.gain??{value:1},relief_:{value:r.ground},chart:{value:r.map!},box:{value:r.box},cells:{value:new T.Vector2(r.nx,r.nz)},
    sun:{value:sun},key:{value:key},fill:{value:fill},clock,touch:wakeUniform,air:{value:fog?.color??new T.Color(.6,.7,.8)},haze:{value:fog?.density??0},wood:{value:crowns(r.b.wood)},bank:{value:new T.Color(r.b.rich).multiplyScalar(.6)},rush:{value:w.rush},breath,waveMap:{value:sheets.waves},laceMap:{value:sheets.lace},...pairMirror,...patchUniforms()},
   vertexShader:`attribute vec2 along;varying vec3 at3;varying vec2 flow_;uniform sampler2D relief_;uniform vec4 box;uniform vec2 cells;uniform float clock;
    ${windShader}${surfShader}${liveShader}${patchVertex}
@@ -58,7 +59,7 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
    #endif
    at3=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
   fragmentShader:`varying vec3 at3;varying vec2 flow_;uniform sampler2D plate,relief_,chart,skyline,hillMap,hillForm;uniform vec2 hillSpan;uniform float murk;uniform vec4 box;uniform vec2 cells;uniform float azimuth,bias,gain,clock,fill,haze,rush;uniform vec3 sun,key,air,wood,bank;
-   ${noiseShader}${wakeShader}${windShader}${waveShader}${surfShader}${mirrorShader}${liveShader}${ringShader}varying float patch_;
+   ${noiseShader}${wakeShader}${windShader}${waveShader}${surfShader}${mirrorShader}${mirroredShader}${liveShader}${ringShader}varying float patch_;
    vec3 heavens(vec3 d){
     #ifdef SKY
     float t=clamp(asin(clamp(d.y,0.,1.))/1.5707963,0.,1.),e=t/(bias*(1.-t)+1.),u=fract((atan(d.z,d.x)-azimuth)/6.2831853);vec3 x=min(pow(textureLod(plate,vec2(u,max(.004,e)),0.).rgb,vec3(2.2)),.9975);return x/(1.-x)*gain;
@@ -136,6 +137,8 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
     s+=wake.xy;all_+=.004*turned;vec3 n=normalize(vec3(-s.x,1.,-s.y));
     float c=clamp(-dot(eye,n),.02,1.),rough_=sqrt(all_);vec3 r=reflect(eye,n);r.y=abs(r.y)+rough_*1.2;r=normalize(r);
     float f=.02+.98*pow(1.-c,5.*exp(-2.69*rough_))/(1.+22.7*pow(rough_,1.5));vec3 sky_=heavens(r);
+    // A pond gives the blue of the zenith back through its own silt and a thousand small slopes: it is never as deep as the sky above it.
+    {float deep_=max(0.,sky_.b-1.50*sky_.g);sky_+=deep_*vec3(.10,.14,-.72);}
     #ifdef HILLS
     // The surveyed hills behind the land, lit as they are there.
     {float e=atan(r.y/length(r.xz)),rise=(e-hillSpan.x)/(hillSpan.y-hillSpan.x);if(rise<1.){float turn=atan(r.x,-r.z)/6.2831853+.5,back=step(.5,turn);vec2 at=vec2((fract(turn*2.)*6112.+16.)/6144.,1.-(back+1.-clamp(rise,.002,.998))*.5);vec4 hc=textureLod(hillMap,at,1.);vec3 hf=textureLod(hillForm,at,1.).rgb,hn=vec3(hf.x*2.-1.,0.,hf.y*2.-1.)*.8;hn.y=sqrt(max(.02,1.-dot(hn.xz,hn.xz)));
@@ -148,8 +151,15 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
      sky_=mix(sky_,mix(stone*.3183*(key*.62+fill*.8),air,.34),smoothstep(top+.006,top-.006,e)*step(.03,top));}
     #endif
     // The far bank and its trees, upside down.
-    {vec2 dir=normalize(r.xz);float slope=max(.003,r.y/length(r.xz)),go=1.6,hit=0.,up=0.,kind=0.,far=0.;vec2 a=q;
+    {vec2 dir=normalize(r.xz);float slope=max(.003,r.y/length(r.xz)),go=1.6,hit=0.,up=0.,kind=0.,far=0.;
+     #ifdef BUILT
+     float house_;vec4 built_=builtIn(q,r,sun,key,fill,house_);
+     #endif
+vec2 a=q;
      for(int i=0;i<MARCH;i++){a+=dir*go;up=at3.y+length(a-q)*slope;vec2 w=(a-box.xy)/box.zw;if(w.x<0.||w.y<0.||w.x>1.||w.y>1.)break;float ground=textureLod(relief_,(w*(cells-1.)+.5)/cells,0.).r,wide_=max(0.,log2(go*.30)),t=textureLod(chart,w,wide_).a*40.*(1.+.28*wide_);
+      // The map knows a tree by its height on squares of two metres. Its outline in the water is that of a crown all the same:
+      // boughs of three metres, sprays of one, and holes where the sky comes through, all of them fixed to the place and the height.
+      if(t>.5&&up>ground){vec2 e_=vec2(dot(a,vec2(.83,.55)),up);float bough=noise(e_*vec2(.36,.44)+11.),spray_=noise(e_*vec2(1.15,1.3)+3.);t*=1.12-.62*smoothstep(.15,.85,bough*.62+spray_*.38)-.30*smoothstep(.72,.98,(up-ground)/max(t,1.))*spray_;}
       if(ground+t>up){float blur=.25+length(a-q)*rough_*1.1,m=t>.5?smoothstep(-blur,1.2+blur,ground+t-up+.6*(noise(a*1.7)-.4)):smoothstep(-blur,blur*.5+.01,ground-up);if(m>hit){hit=m;kind=step(ground,up);far=length(a-q);}
        // Close in on the edge between the last two steps.
        if(hit>.97){float lo=far-go,hi=far;for(int k=0;k<4;k++){float d=.5*(lo+hi);vec2 b=(q+dir*d-box.xy)/box.zw;if(textureLod(relief_,(b*(cells-1.)+.5)/cells,0.).r+textureLod(chart,b,0.).a*40.>at3.y+d*slope)hi=d;else lo=d;}far=hi;a=q+dir*far;up=at3.y+far*slope;break;}}go=min(go*1.19,${low?'22.':'11.'});}
@@ -165,7 +175,12 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
      vec2 w=clamp((q+dir*(far+1.5)-box.xy)/box.zw,0.,1.),e_=1./cells;float gx=textureLod(relief_,w+vec2(e_.x,0.),0.).r-textureLod(relief_,w-vec2(e_.x,0.),0.).r,gz=textureLod(relief_,w+vec2(0.,e_.y),0.).r-textureLod(relief_,w-vec2(0.,e_.y),0.).r,steep=(1.-kind)*smoothstep(4.5,9.,length(vec2(gx,gz)))*hit;
      // Crowns differ, and each is dark below and bright where the sun strikes it.
      float own_=noise(a*.052+3.),low_=smoothstep(.2,.9,noise(vec2(dot(a,vec2(.7,-.7)),up)*.42));vec3 crown_=wood*mix(vec3(.62,1.05,1.1),vec3(1.35,.88,.8),own_)*(.45+1.1*low_);${r.c.land==='autumn'?'\n     // Every second oak is green still.\n     crown_=mix(crown_,vec3(.040,.050,.015)*(.45+1.1*low_),smoothstep(.30,.50,noise(a*.047+11.)));':''}
-     vec3 tree=mix(mix(bank,crown_,kind),vec3(.25,.235,.21)*(.55+.9*noise(vec2(a.x+a.y,up*.5)*.6)),steep)*.3183*(key*(.10+.62*side)*(.55+.9*noise(a*.8))+fill*.6);sky_=mix(sky_,mix(tree,air,1.-exp(-far*haze)),hit*.94);}
+     vec3 tree=mix(mix(bank,crown_,kind),vec3(.25,.235,.21)*(.55+.9*noise(vec2(a.x+a.y,up*.5)*.6)),steep)*.3183*(key*(.10+.62*side)*(.55+.9*noise(a*.8))+fill*.6);
+     #ifdef BUILT
+     // Whatever stands behind it is hidden, what stands before it hides it.
+     if(built_.a>.5&&(hit<.5||house_<far+7.)){tree=built_.rgb;hit=1.;far=house_;}
+     #endif
+     sky_=mix(sky_,mix(tree,air,1.-exp(-far*haze)),hit*.94);}
     {vec4 own=pairAt(q,s);sky_=mix(sky_,own.rgb,own.a);}
     vec3 col=sky_*f;float cover=f;
     {vec3 hv=normalize(sun-eye);float v2=.0008+all_*1.4;vec2 gl=hv.xz/hv.y+s;float glint=exp(-dot(gl,gl)/(2.*v2))/(6.2832*v2*pow(hv.y,4.))*(.02+.98*pow(1.-clamp(dot(hv,sun),0.,1.),5.));float open_=here?textureLod(chart,uv,0.).b:1.;

@@ -81,7 +81,9 @@ export function turfHoles(sc:T.Scene,c:Course,sun:T.DirectionalLight){
    water_=smoothstep(-.0006,.0010+far_*.0002,wade)*smoothstep(.30,.5,wet)*smoothstep(.55,.9,cut);col=mix(col*mix(1.,.62,smoothstep(-.012,0.,wade)*wet*cut),soil*.30,water_*(1.-exp(-max(0.,wade)*150.)));cover=max(cover,water_);
    diffuseColor=vec4(col,cover);if(cover<.02)discard;
   `).replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(.96,kind>1.5&&kind<2.5?.26+.22*n1:.42,wet*max(cut,.8*step(1.5,kind)*step(kind,2.5))),.06,water_);')
-   .replace('#include <normal_fragment_maps>','{vec2 sl=slope*(1.-water_);vec3 b=vec3(lie.x*sl.x-lie.y*sl.y,0.,lie.y*sl.x+lie.x*sl.y);normal=normalize(normal-mat3(viewMatrix)*b*.9);}')
+   .replace('#include <normal_fragment_maps>',`{// A cut edge is steeper than a normal can say: beyond it the light turned over, and where one hoof slid through the print of another
+    // two streaks of black and white lay on the pale earth of Burghley. The low sun makes a wall of any slope above a half.
+    vec2 sl=slope*min(1.,.48/max(.001,length(slope)))*(1.-water_);vec3 b=vec3(lie.x*sl.x-lie.y*sl.y,0.,lie.y*sl.x+lie.x*sl.y);normal=normalize(normal-mat3(viewMatrix)*b*.9);}`)
    .replace('#include <aomap_fragment>',`float deep_=clamp(-h/max(.012,pit),0.,1.)*cut;reflectedLight.directDiffuse*=mix(1.,(.22+.78*sun_)*(1.-.55*deep_*(1.-water_)),cut);reflectedLight.directSpecular*=mix(1.,sun_,cut);reflectedLight.indirectDiffuse*=1.-.72*deep_*(1.-.5*water_);reflectedLight.indirectSpecular*=mix(mix(.25,1.,wet*.4*cut),1.75,water_);`)
  }
  mat.customProgramCacheKey=()=>'turf holes'

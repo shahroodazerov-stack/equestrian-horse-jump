@@ -196,8 +196,10 @@ export function flora(sc:T.Scene,low:boolean,wind:boolean){
   // Thirty metres away what stands lower than a knee throws less than a line. The near shape was left out of the large shadow for that
   // (in-sight.ts), the plain one was drawn there with all beds of the course: 200,000 triangles.
   if(/^(bed\d|pot|urn|patch|green|lavandin)$/.test(kind))pair[1].m.userData.noShadow=true
-  // How large each one stands: the flowers in a tub at the start are a bed of half a metre.
-  const wide=all.map(p=>Math.min(1.15,Math.hypot(p.at.elements[0],p.at.elements[2])))
+  // How large each one stands: the flowers in a tub at the start are a bed of half a metre. Across the country the small ones keep
+  // their full shape further out than their size alone asks for (a bed of .6 m to 14 m instead of 10): the plain shape has its
+  // blossoms elsewhere, and beside a fence that was a change to be seen.
+  const wide=all.map(p=>{const w=Math.min(1.15,Math.hypot(p.at.elements[0],p.at.elements[2]));return land?Math.sqrt(w*1.15):w})
   return [{all,wide,pair,near:new Uint8Array(all.length).fill(9),reach:kind.startsWith('bed')?1.2:kind==='date'?4.5:kind==='cane'?1.6:kind==='patch'?.6:kind==='brush'?.8:rural(kind)?.55:.35}]
  })
  return {
