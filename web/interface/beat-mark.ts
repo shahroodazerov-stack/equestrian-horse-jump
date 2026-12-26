@@ -44,7 +44,8 @@ export function beatMark(){
   // Once is praise. Every time the bars go it would be noise.
   if(app.cfg.showBeat===1&&app.cfg.hasBeat&&!praised)owed=praised=true
  }
- if(owed&&s[19]<0&&!first()){owed=false;notify(tr`Eight of ten on the beat. You have it.`,3)}
+ // Praise can wait until nobody asks him for anything, least of all for a turn.
+ if(owed&&s[19]<0&&!first()&&!speaking()&&!el('hud')?.classList.contains('quiet')){owed=false;notify(tr`Eight of ten on the beat. You have it.`,3)}
  // Who knows the beat is told twice in a ride that this horse wants no leg now.
  if(now?.runs){
   if(!runs){runs=true;times++}
