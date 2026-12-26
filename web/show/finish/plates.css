@@ -24,6 +24,8 @@
 .hud:has(.ends):not(:has(#lines)) .on{right:5vw;bottom:var(--over)}
 .hud:has(.ends) #spoken{right:5vw;bottom:calc(var(--over) + 2.8rem)}
 .hud:has(#lines) .ends{display:none}
-@media (max-width:760px) and (max-aspect-ratio:11/10){.hud:has(.ends){--over:calc(204*max(.92px,min(100vh/720,100vw/1000)))}.hud:has(.ends) #spoken{bottom:auto}}
+@media (max-width:760px) and (max-aspect-ratio:11/10){.hud:has(.ends){--over:calc(204*max(.92px,min(100vh/720,100vw/1000)))}.hud:has(.ends) #spoken{bottom:auto}
+ /* In a replay they stand over its label: at the top is the rider's head. */
+ .hud:has(.ends):has(#lines) #spoken{top:auto;bottom:calc(128*max(.92px,min(100vh/720,100vw/1000)))}}
 /* In a low window the button is in the upper corner. */
 @media (max-height:560px){.hud:has(.ends):not(:has(#lines)) .on{bottom:auto}.hud:has(.ends) #spoken{bottom:var(--over)}}
