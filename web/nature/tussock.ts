@@ -5,14 +5,26 @@
 // own dark foot and throws its shadow where the ground draws it.
 import * as T from 'three'
 
-// The leaves of a real pasture hold more blue and less light than paint. The
-// two greens of a landscape are drawn towards what photographs of turf show.
-const kept:Record<string,number>={bluegrass:.40,alps:.55,blossom:.55,jungle:.50,autumn:.62,heather:.60}
+// THE TURF OF EACH LAND, held against photographs of its own cross-country (Kentucky, Burghley, Rebecca Farm, Blair, Rio). There a mown
+// way in the sun is yellow green and light, (120,147,61) in Lexington, with two thirds as much red as green and a sixth as much blue, and
+// in the shade of a tree it is the same green at a fifth of the light, never black.
+// `kept` how much of the hue of the land is left, `red` and `blue` the hue of its turf over its own light, `gain` how light the meadow is.
+// `near` how much more the blades and what lies between them give back within twenty metres of the lens, where one would else look down
+// into their shade, and `dusk` what the open sky adds under a tree, in red, green and blue.
+type Turf={kept:number,red:number,blue:number,gain:number,near:number,dusk:readonly [number,number,number]}
+const plain:Turf={kept:.78,red:.93,blue:.42,gain:.96,near:1,dusk:[1,1,1]}
+export const turfs:Record<string,Turf>={
+ bluegrass:{kept:.18,red:.80,blue:.46,gain:.93,near:1.72,dusk:[1.34,1.32,1.24]},
+ alps:{...plain,kept:.40,red:.88,blue:.36,near:1.10,dusk:[1.26,1.24,1.12]},
+ blossom:{...plain,kept:.45,red:.86,blue:.36,near:1.25,dusk:[1.26,1.24,1.12]},
+ jungle:{...plain,kept:.50,red:.80,near:1.25,dusk:[1.24,1.20,1.10]},
+ autumn:{...plain,kept:.55,red:.88,near:1.12,dusk:[1.28,1.24,1.08]},
+ heather:{...plain,kept:.60,blue:.52,gain:1.16,near:1.20,dusk:[1.22,1.18,1.08]}
+}
+export const turfOf=(land?:string)=>turfs[land??'']??plain
 export function living(hex:number,land?:string){
- const c=new T.Color(hex),l=c.r*.2126+c.g*.7152+c.b*.0722,k=kept[land??'']??.78
- // Hue of turf at arm's length, over its own luminance.
- const red=land==='autumn'?.84:land==='bluegrass'?.86:.93,blue=land==='heather'?.60:land==='bluegrass'?.54:.42
- return new T.Color(l*red+(c.r-l*red)*k,l*1.07+(c.g-l*1.07)*k,l*blue+(c.b-l*blue)*k).multiplyScalar(land==='bluegrass'?.86:land==='heather'?1.16:.96)
+ const c=new T.Color(hex),l=c.r*.2126+c.g*.7152+c.b*.0722,{kept:k,red,blue,gain}=turfOf(land)
+ return new T.Color(l*red+(c.r-l*red)*k,l*1.07+(c.g-l*1.07)*k,l*blue+(c.b-l*blue)*k).multiplyScalar(gain)
 }
 // A sward is no floor: its leaves stand upright. A low sun meets them face on, a high one falls between them. So much of the
 // light that would fall on level ground comes back from it. Ground and distant blades both use it, or they part at a ring.
@@ -55,13 +67,17 @@ ${land==='shore'?` // Marram needs sand that is still arriving, but not the wind
  // and leaves the windward side bare. crest: metres above the ground around, lee: how much the slope turns away from the wind.
  float marramAt(vec2 q,float crest,float lee){return smoothstep(.30,.62,noise(q*.10+4.)*.46+noise(q*.42)*.30+.40*smoothstep(-.10,.75,crest)+.24*smoothstep(-.02,.16,lee)-.34*smoothstep(.02,.15,-lee));}`:''}
  // Where forty horses went the grass is bruised and lies flat: the same green, paler, a ribbon and not a road (treads.ts knows where).
- vec3 bruised(vec3 c,float k){return mix(c,mix(vec3(dot(c,vec3(.3,.6,.1))),c,.62)*vec3(1.42,1.33,1.12),.84*k);}
+ vec3 bruised(vec3 c,float k){return mix(c,mix(vec3(dot(c,vec3(.3,.6,.1))),c,.62)*vec3(1.32,1.25,1.08),.62*k);}
+ // Clover holds in places as wide as a table, low, full and a little bluer; elsewhere feet have thinned the sward and last year's straw
+ // and a little earth look through. Both are few, and neither has an edge. x clover, y thin.
+ vec2 weedsAt(vec2 q){float a=noise(q*.43+140.)*.56+noise(q*1.7+8.)*.30+noise(q*5.3+2.)*.14,b=noise(q*.37+211.)*.52+noise(q*1.5+71.)*.30+noise(q*4.9+6.)*.18;return vec2(smoothstep(.60,.74,a),smoothstep(.64,.80,b));}
+ // What the blades beside the lens give back more than the shade between them would leave.
+ float closeBy(float d){return mix(${turfOf(land).near.toFixed(3)},1.,smoothstep(9.,34.,d));}
  // A coarse tussock is the same grass, longer and fuller: a shade deeper, and no other colour.
  vec3 turfTone(vec2 q,vec3 c,float coarse){
   c*=mix(vec3(1.),vec3(.80,.87,.86),.50*coarse);
-${land==='bluegrass'?`  // Kentucky in August is watered every night. Its grass never goes brown.
-  c.r=mix(c.r,min(c.r,c.g*.60),.88);c.b=mix(c.b,max(c.b,c.g*.46),.9);
-`:''}  // Long grass that a gust bows turns its undersides up, pale and a little grey. The mown ride hardly shows it, and near the lens it is left to the blades.
+  vec2 weeds_=weedsAt(q);c=mix(c,c*vec3(.74,.93,.98),.55*weeds_.x);c=mix(c,dot(c,vec3(.3,.6,.1))*vec3(1.34,1.05,.52),.28*weeds_.y);
+  // Long grass that a gust bows turns its undersides up, pale and a little grey. The mown ride hardly shows it, and near the lens it is left to the blades.
   float off_=distance(cameraPosition.xz,q);if(off_>11.){float tall_=smoothstep(3.4,7.5,textureLod(${ride},(q-${field}.xy)/${field}.zw,0.).r*16.),rank=ranksAt(q,clock)*smoothstep(11.,30.,off_)*(.16+.84*tall_);float bright=dot(c,vec3(.3,.6,.1));c=mix(c,bright*vec3(1.36,1.40,.98),.48*rank)*(1.-.10*(1.-rank)*tall_*smoothstep(11.,30.,off_));}
   return c;
  }

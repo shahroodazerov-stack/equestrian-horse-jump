@@ -157,3 +157,30 @@ export const laidShader=`
   float own=noise(vec2(laneU_*2.6+1.6*noise(q*.13+4.),noise(q*.045+31.)*9.))*.62+noise(vec2(laneU_*7.1+2.3*noise(q*.21+40.),noise(q*.09+3.)*11.))*.38;
   return vec4(k*mix(.58,1.,smoothstep(.26,.60,own)),m.a*smoothstep(1.75,.70,a)*gate_,normalize(m.gb*2.-1.+vec2(1e-3,0.)));
  }`
+
+// BEFORE AND BEHIND EVERY FENCE the course is written into the ground: six metres in front of it and five behind it three hundred
+// horses have pushed off and come down in the same few strides. The sod is gone where most of them went and holds on in islands
+// further out; round it the grass is trodden short and pale, and at the sides lie the sods they threw. There is no border: how often a
+// place was used falls off gently, and the noise of single hooves decides where it still shows earth. The ground and the blades ask this.
+// It reads the two small maps of apron.ts. Bark or stone lies only where a builder puts it, at water and at banks and drops.
+// x earth lies open, y how much the place was used, z bark (above 0) or stone (below 0), w 1 where one rides up or off a bank.
+export const poachShader=(box:{x:number,y:number},strewn:number)=>`
+ vec4 poachAt(vec2 q,float n1){
+  ivec2 i=ivec2(floor((q-vec2(${box.x.toFixed(1)},${box.y.toFixed(1)}))/4.)),n=textureSize(apronMap,0);if(i.x<0||i.y<0||i.x>=n.x||i.y>=n.y)return vec4(0.);
+  vec4 k=texelFetch(apronMap,i,0)*255.+.5;if(k.x<1.)return vec4(0.);
+  float use=0.,laid=0.,bank=0.;
+  for(int j=0;j<4&&k[j]>=1.;j++){
+   int o=int(k[j]);vec4 a=texelFetch(apronList,ivec2(2*o,0),0),b=texelFetch(apronList,ivec2(2*o+1,0),0);if(b.y>4.5)continue;
+   vec2 e=q-a.xy;float z=-dot(e,a.zw),x=dot(e,vec2(-a.w,a.z));if(z>9.||z<-b.z-8.||abs(x)>b.x)continue;
+   float id=fract(sin(dot(a.xy,vec2(12.9898,78.233)))*4375.85),i2=fract(id*57.31),i3=fract(id*911.7),front=step(-.5*b.z,z),u=mix(-z-b.z,z,front);
+   // They come a little from one side and leave towards the next fence.
+   float mid_=(mix(i2,id,front)-.5)*b.x*.22+(mix(i3,i2,front)-.5)*.16*u,wide=clamp(b.x*.40,.95,1.75)*(1.+.10*u*mix(1.,-.45,front))+.35*(noise(vec2(u*.55+id*40.,front*9.+step(x,mid_)*5.))-.5);
+   float along=mix(smoothstep(.15,1.3,u)*smoothstep(7.2+1.2*i3,1.4,u),smoothstep(-.05,.55,u)*smoothstep(8.4+1.2*i2,1.3,u),front),across=smoothstep(1.55,.10,abs(x-mid_)/wide);
+   float f=along*across*(.86+.22*i3);if(f>use){use=f;bank=step(3.5,b.y);}
+   if(b.y>2.5)laid=max(laid,f);
+  }
+  if(use<.01)return vec4(0.);
+  // Hoof by hoof: large lumps, then prints, then crumbs.
+  float hoof=.5+2.1*(noise(q*1.15+21.)*.30+noise(q*3.3+4.)*.34+noise(q*8.7+13.)*.24+noise(q*23.)*.12-.5),open=smoothstep(-.10,.17,use*1.22-.24-hoof*.95+.05*(n1-.5));
+  return vec4(open,use,${strewn.toFixed(1)}*smoothstep(.30,.85,laid)*.80,bank);
+ }`

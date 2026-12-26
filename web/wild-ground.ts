@@ -13,11 +13,11 @@ import {mirrorShader,pairMirror} from './nature/mirror'
 import {bend,grazed,moorShader,tussocks} from './nature/moor'
 import {aprons,strewn} from './nature/apron'
 import {floorOf} from './nature/trunks'
-import {living,swardLight,tussockShader} from './nature/tussock'
+import {living,swardLight,turfOf,tussockShader} from './nature/tussock'
 import {mireShader} from './nature/mire'
 import {ringKeep} from './nature/gneiss'
 import {churnShader,heldShader,keepsAt,lieMap,trackShader,treads,weather} from './nature/track'
-import {laidMap,laidShader} from './nature/treads'
+import {laidMap,laidShader,poachShader} from './nature/treads'
 import {rainedShader} from './nature/rained'
 
 let sheets:[T.DataArrayTexture,T.DataArrayTexture]|undefined,going:Promise<void>|undefined
@@ -87,7 +87,7 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
   s.vertexShader='varying vec3 at3,up3;\n'+s.vertexShader.replace('#include <batching_pars_vertex>','').replace('#include <batching_vertex>','#ifdef USE_BATCHING\n mat4 batchingMatrix=mat4(1.);\n#endif').replace('#include <project_vertex>','#include <project_vertex>\nat3=(modelMatrix*vec4(transformed,1.)).xyz;up3=normal;')
   s.fragmentShader=`varying vec3 at3,up3;uniform highp sampler2DArray sheet,slopes;uniform sampler2D chart,relief_,laidMap;uniform vec4 box;uniform vec2 cells;uniform vec3 rich,pale,deep,shallow,sunAt,focus,means[12];uniform float clock,sheen_;
    ${low?'#define PLAIN':''}
-   ${noiseShader}${windShader}${waveShader}${sandy?surfShader+mirrorShader+'uniform sampler2D ribMap;float mirror_;':''}${wild?'':'uniform vec3 weather;'}${heldShader}${laidShader}${churnShader(wild?r.c.land:undefined)}${wild?moorShader(low)+trackShader(r,low):''}${lawn.shader}${under.shader}${tussockShader(r.c.land)}${r.c.land==='jungle'?'\n   // How much red earth lies open here. Against a low sun it would else shine as pale as skin.\n   float red_=0.;':''}
+   ${noiseShader}${windShader}${waveShader}${sandy?surfShader+mirrorShader+'uniform sampler2D ribMap;float mirror_;':''}${wild?'':'uniform vec3 weather;'}${heldShader}${laidShader}${churnShader(wild?r.c.land:undefined)}${wild?moorShader(low)+trackShader(r,low):''}${lawn.shader}${poachShader(r.box,strewn[r.c.land!]?.kind===2?-1:1)}${under.shader}${tussockShader(r.c.land)}${r.c.land==='jungle'?'\n   // How much red earth lies open here. Against a low sun it would else shine as pale as skin.\n   float red_=0.;':''}
    const float size_[12]=float[12](${size.map(v=>v.toFixed(1)).join(',')});
    vec3 lay_,sumC,dx3,dy3;vec2 sumN;float sumW,sumA,open_,shine,cavity,still_,sward_=0.,lean_=1.,high_=.5,mire_=0.,leaves_=0.;
    void lay(float w,int l,vec2 p,vec2 px,vec2 py,vec3 tint,float flat_){
@@ -120,7 +120,7 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
      vec2 there=texture2D(relief_,((q-box.xy)/box.zw*(cells-1.)+.5)/cells).rg;n=clamp(mix(top-there.r,depth,.15),.0,30.);q=S+down.xz/max(.3,-down.y)*n;depth=max(.001,n);px*=k;py*=k;path=n/max(.35,-down.y)+n*1.15;
     }
     open_=1.;float n1=noise(q*.93)*.5+noise(q*3.1)*.3+noise(q*9.7)*.2,big=noise(q*.021+7.)*.5+noise(q*.083)*.3+noise(q*.31)*.2,mid=noise(q*.37+23.)*.55+noise(q*1.3+5.)*.45;
-    vec3 N=normalize(up3);float tilt=1.-N.y;vec4 kept=apron(q,n1,mid);float fresh=fresh_;float mown=kept.x*step(depth,-.02);wood*=1.-mown;
+    vec3 N=normalize(up3);float tilt=1.-N.y;vec4 kept=apron(q,n1,mid),poach_=poachAt(q,n1);kept.z=poach_.z;kept.w=max(poach_.x*1.7,kept.w*poach_.w);float fresh=fresh_;float mown=kept.x*step(depth,-.02);wood*=1.-mown;
     // No mower drives along the side of a bank.
     {float side=1.-smoothstep(.06,.19,tilt+.13*(noise(q*.83+3.)-.5)+.07*(n1-.5));mown*=side;kept.w*=side;}
     sumC=vec3(0.);sumN=vec2(0.);sumW=sumA=1e-4;${wild?.hang?'float hang_=0.,sageK=0.,sageS=0.;vec3 sage_=vec3(0.);':''}
@@ -135,7 +135,7 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
     // Laid grass has two sides. Looked at the way they galloped it turns its broad back to the lens and is light, against it one
     // looks between the leaves and it is dark; and with a low sun behind them it shines.
     float along_=dot(normalize(q-cameraPosition.xz),laid_.zw),sunward_=dot(laid_.zw,normalize(sunAt.xz));
-    grass*=1.+ribbon_*smoothstep(2.,12.,d)*(.17*along_+.08*along_*sunward_);
+    grass*=1.+ribbon_*smoothstep(2.,12.,d)*(.08*along_+.05*along_*sunward_);
     ${low&&!sandy?`// Few blades stand here, and the drawn ground alone was greyer than a sward that is made of leaves: as deep as that one, then.
     grass*=mix(${r.c.land==='bluegrass'?'vec3(.68,.88,.84)':'vec3(1.,1.02,.80)'},vec3(1.),smoothstep(20.,70.,d));`:''}
     float rock=smoothstep(${(.40-.16*b.hills.crag).toFixed(3)},${(.52-.16*b.hills.crag).toFixed(3)},tilt+.16*(n1-.5)+.05*(big-.5));
@@ -188,7 +188,7 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
      }}`:''}
     lay(shore,${b.bank},q,px,py,${b.bank===layer.sand?'vec3(.62,.495,.340)/means['+layer.sand+']':'vec3(1.14)'}*(.86+.28*mid),1.);
     float own_=${b.trail===layer.trail?'worn*(1.-shore)':'0.'};
-    ${b.trail===layer.trail?`mire(own_,q,uv,px,py,depth,d,at3,sunAt,vec3(${soil})/means[${layer.trail}]*(1.02+.36*mid));`:`${b.trail===layer.turf?`float open_earth=smoothstep(.06,.50,torn)*smoothstep(.15,.6,churn_);lay(worn*open_earth*(1.-shore),${layer.trail},q,px,py,vec3(.132,.088,.052)/means[${layer.trail}]*(.94+.24*mid),1.);`:''}lay(worn*(1.-shore)${b.trail===layer.turf?'*(1.-open_earth)':''},${b.trail},q,px,py,vec3(${b.trailTint.map(v=>v.toFixed(3)).join(',')})${b.bank===layer.sand?`*vec3(.350,.316,.264)/means[${layer.sand}]`:''}*(.86+.28*mid)${b.trail===layer.turf?'*grass/means[0]*1.05':''},1.);`}
+    ${b.trail===layer.trail?`mire(own_,q,uv,px,py,depth,d,at3,sunAt,vec3(${soil})/means[${layer.trail}]*(1.02+.36*mid));`:`${b.trail===layer.turf?`float open_earth=smoothstep(.06,.50,torn)*smoothstep(.15,.6,churn_);open_earth=max(open_earth*(1.-mown),poach_.x*mown);lay(worn*open_earth*(1.-shore),${layer.trail},q,px,py,vec3(.132,.088,.052)/means[${layer.trail}]*(.94+.24*mid),1.);`:''}lay(worn*(1.-shore)${b.trail===layer.turf?'*(1.-open_earth)':''},${b.trail},q,px,py,vec3(${b.trailTint.map(v=>v.toFixed(3)).join(',')})${b.bank===layer.sand?`*vec3(.350,.316,.264)/means[${layer.sand}]`:''}*(.86+.28*mid)${b.trail===layer.turf?'*grass/means[0]*1.05':''},1.);`}
     vec3 col=sumC/sumW;vec2 slope_=sumN/sumW*(1.-.75*away);${sandy?'':'slope_+=laid_.zw*vec2(-1.,1.)*.20*ribbon_*g_;'}cavity=mix(sumA/sumW,1.,.6*away);${wild?.hang?'\n    col=mix(col*(1.-sageS),sage_,sageK);cavity*=1.-.25*sageK;':''}
     // Roots come out of the soil beside the trunk. Bark is grey where feet and rain have polished it.
     {float k=root_.y*(1.-worn)*(1.-mown);col=mix(col*(1.-.45*root_.x*(1.-root_.y)),vec3(.118,.098,.076)*(.55+.8*noise(q*vec2(19.,23.))),k*.85);slope_+=vec2(root_.z,-root_.w)*k*1.3;cavity*=1.-.40*root_.x*(1.-root_.y);}
@@ -224,7 +224,7 @@ ${dews[r.c.land!]?`    {vec2 e_=9./(box.zw*cells/(cells-1.));float low_=.25*(tex
      ${sandy?'':`vec3 cut_=cutAt(q,min(1.,ribbon_*(${r.c.land==='jungle'?'.30':'.15'}+.40*churn_)*(.45+.75*smoothstep(.28,.66,noise(q*.43+61.)))),laid_.zw)*(1.-worn)*(1.-shore)*(1.-rock)*(1.-leafy)*step(depth,-.02)*(1.-smoothstep(16.,36.,d));if(cut_.x+abs(cut_.y)>.01){float sunny_=dot(cut_.yz,normalize(sunAt.xz));col=mix(col,vec3(${soil})*(.62+.70*fine2_),.86*cut_.x);cavity*=1.-.30*cut_.x;open_*=1.-.45*max(0.,sunny_)*cut_.x;slope_+=cut_.yz*vec2(-1.,1.)*.9+(vec2(noise(q*29.),noise(q*29.+9.))-.5)*1.1*cut_.x;}`}
      // The marks of shoes point along the line, lie thickest where every horse goes and over each other: the toe digs in, the soil
      // rises in front of it, and the wall towards the sun throws its shade on the floor.
-     float reach=max(max(laid_.x*${sandy?'.62':'.40'},side_*(.25+.75*churn_)*mix(.04,.42,smoothstep(2.8,.4,off_way+.8*(n1-.5)))),max((worn-own_)*mix(.45,1.,smoothstep(1.5,.2,route)),max(kept.w*mown,grit_*grit_*mix(.22,.92,smoothstep(.36,.62,noise(q*.71+3.)*.65+noise(q*1.9+8.)*.35)))))*(1.-smoothstep(16.,34.,d))*(1.-smoothstep(.035,.10,max(length(dx3),length(dy3))));
+     float reach=max(max(laid_.x*${sandy?'.62':'.40'},side_*(.25+.75*churn_)*mix(.04,.42,smoothstep(2.8,.4,off_way+.8*(n1-.5)))),max((worn-own_)*mix(.45,1.,smoothstep(1.5,.2,route)),max(min(kept.w,1.)*.42*mown,grit_*grit_*mix(.22,.92,smoothstep(.36,.62,noise(q*.71+3.)*.65+noise(q*1.9+8.)*.35)))))*(1.-smoothstep(16.,34.,d))*(1.-smoothstep(.035,.10,max(length(dx3),length(dy3))));
      if(reach>.02){vec2 sun_=normalize(sunAt.xz);float soft_=mix(.45,1.,max(max(worn,kept.w*mown),grit_*.8)),goes=mix(atan(out_.x,-out_.y),atan(laid_.w,laid_.z),step(.01,laid_.x));for(int i=0;i<2;i++){vec2 z=(i==0?q:vec2(q.x*.8-q.y*.6,q.y*.8+q.x*.6)+3.7)/.36,cell=floor(z);float h=h2(cell+float(i)*19.);if(h>reach*.86)continue;
       vec2 o=(fract(z)-.5-.30*(vec2(h2(cell+3.1),h2(cell+5.3))-.5))*.36,L=sun_;if(i==1){o=vec2(o.x*.8+o.y*.6,o.y*.8-o.x*.6);}float a=goes+1.1*(h2(cell+4.4)-.5)*(.4+h2(cell+6.1)),ca=cos(a),sa=sin(a);o=vec2(o.x*ca+o.y*sa,o.y*ca-o.x*sa);L=vec2(L.x*ca+L.y*sa,L.y*ca-L.x*sa);
       // Pressed by a shod foot: the iron cuts a horseshoe, open at the heel, the sole between it stays higher, the edge breaks as
@@ -234,6 +234,19 @@ ${dews[r.c.land!]?`    {vec2 e_=9./(box.zw*cells/(cells-1.));float low_=.25*(tex
       float iron_=smoothstep(R*.56,R*.70,l)*smoothstep(R*1.06,R*.92,l)*smoothstep(-.72,-.18,o.x/R),sole=smoothstep(R*.50,R*.60,l)*smoothstep(R*.78,R*.66,l)*smoothstep(-.72,-.18,o.x/R);
       col*=1.-in_*deep_*(.10+.14*toe)-iron_*deep_*.20;col=mix(col,col*1.22,rim*deep_*soft_);open_*=1.-.62*shade_*deep_*mix(.55,1.,toe)*(1.-.45*(in_-iron_)*step(l,R*.6));cavity*=1.-.30*in_*deep_-.16*iron_*deep_;
       vec2 n_=(o/max(l,.01))*(wall*-1.15+rim*.60+sole*.55)*deep_+vec2(-.30,0.)*in_*deep_+(vec2(noise(q*43.),noise(q*43.+9.))-.5)*in_*deep_*.55;n_=vec2(n_.x*ca-n_.y*sa,n_.x*sa+n_.y*ca);slope_+=n_*vec2(1.,-1.);}}}
+    // Three hundred horses in the same few strides: print cut into print until nothing is level. Every edge that looks to the sun is
+    // light and dry, every hole is dark and damp, and the wall between them throws its shade into it.
+    float deep_=poach_.x*mown*(1.-shore)*(1.-rock)*(1.-smoothstep(22.,52.,d));
+    if(deep_>.01){vec2 L=normalize(sunAt.xz),q2=vec2(q.x*.743+q.y*.669,q.y*.743-q.x*.669),L2=vec2(L.x*.743+L.y*.669,L.y*.743-L.x*.669);vec4 a=texture2D(treadMap,q/3.1),b_=texture2D(treadMap,q2/4.3+.37);
+     float h=min(a.z,b_.z+.05),up_=min(texture2D(treadMap,(q+L*.055)/3.1).z,texture2D(treadMap,(q2+L2*.055)/4.3+.37).z+.05),grain=noise(q*37.)*.6+noise(q*83.)*.4;vec2 s=(a.xy-.502)+(b_.xy-.502)*mat2(.743,-.669,.669,.743)*.8;
+     float soft_=1.-.6*grit_;col*=mix(vec3(1.),mix(vec3(.60,.575,.55),vec3(1.20,1.18,1.12),smoothstep(.28,.72,h+.16*(grain-.5)))*mix(vec3(1.),vec3(.78,1.06,.66),.55*smoothstep(.50,.72,noise(q*2.1+51.)*.6+noise(q*7.7)*.4)),deep_*soft_);slope_+=s*vec2(-1.,1.)*3.7*deep_*soft_;cavity*=mix(1.,.58+.68*h,deep_*soft_);open_*=1.-.50*smoothstep(.02,.18,up_-h)*deep_*soft_;}
+    // What the shoes tore out lies at the sides: sods as large as a hand, some with the grass still up, most of them earth upwards.
+    if(poach_.y>.03&&d<26.&&mown>.2){vec2 L=normalize(sunAt.xz);float far_=1.-smoothstep(16.,26.,d),many=.34*smoothstep(.04,.30,poach_.y)*smoothstep(1.,.45,poach_.y);
+     for(int i=0;i<2;i++){float cw=i==0?.46:.27;vec2 z=(i==0?q:vec2(q.x*.8-q.y*.6,q.y*.8+q.x*.6)+5.3)/cw,cell=floor(z);float h=h2(cell+float(i)*23.+.7);if(h>many)continue;
+      vec2 o=(fract(z)-.5-.36*(vec2(h2(cell+3.1),h2(cell+5.3))-.5))*cw,S=i==0?L:vec2(L.x*.8-L.y*.6,L.y*.8+L.x*.6);float a=h2(cell+1.9)*6.283,ca=cos(a),sa=sin(a),R=cw*(.13+.11*h2(cell+8.4)),rag=.42*(noise(q*17.+h*50.)-.5)+.26*(noise(q*47.)-.5);
+      vec2 t=vec2(o.x*ca+o.y*sa,(o.y*ca-o.x*sa)*(1.2+.7*h2(cell+6.6)))/R,g_o=o+S*R*.75;float l=length(t)+rag,sod=smoothstep(1.,.80,l)*far_,shade_=smoothstep(1.5,.75,length(g_o)/R+rag*.5)*(1.-sod)*far_;
+      float turned=step(.30,h2(cell+2.7)),lit_=.72+.55*clamp(dot(o/R,S),-1.,1.);open_*=1.-.60*shade_;cavity*=1.-.30*shade_;
+      col=mix(col,mix(col*vec3(.92,.90,.86),vec3(${soil})*(.60+.75*noise(q*61.)),turned)*lit_,sod);slope_=mix(slope_,o/R*vec2(.8,-.8)+(vec2(noise(q*39.),noise(q*39.+7.))-.5)*1.1,sod);g_*=1.-sod*turned;}}
     // Chips that lie on top, each with a lit side and its own small shade.
     if(loose_>.02&&d<11.){vec2 L=normalize(sunAt.xz);float far_=1.-smoothstep(6.,11.,d);for(int i=0;i<3;i++){float cw=i==0?.052:i==1?.031:.083;vec2 z=(i==1?vec2(q.x*.8-q.y*.6,q.y*.8+q.x*.6):i==2?q.yx+1.7:q)/cw,cell=floor(z);float h=h2(cell+float(i)*13.+.5),many=.20+.55*smoothstep(.35,.7,noise(q*1.3+31.));if(h>many)continue;
      vec2 o=(fract(z)-.5-.44*(vec2(h2(cell+3.1),h2(cell+5.3))-.5))*cw,S=i==1?vec2(L.x*.8-L.y*.6,L.y*.8+L.x*.6):i==2?L.yx:L;float a=h*61.,R=cw*(.10+.20*h2(cell+8.4)*h2(cell+1.6)),b=cos(a),c=sin(a);vec2 t=vec2(o.x*b+o.y*c,(o.y*b-o.x*c)*(1.25+.6*h2(cell+6.6)));
@@ -270,7 +283,7 @@ ${dews[r.c.land!]?`    {vec2 e_=9./(box.zw*cells/(cells-1.));float low_=.25*(tex
      vec3 look_=normalize(at3-cameraPosition);float thru=pow(max(0.,dot(normalize(look_.xz),normalize(sunAt.xz))),3.)*(1.-abs(look_.y))*(1.-.6*sunAt.y);col*=1.+vec3(.95,.85,.25)*thru*g_*smoothstep(4.,30.,d);}
     // Mown short: paler than the meadow, each lane leaning the other way.
     // A longer way was cut this morning: pale stubble, and the hay lies in a row along both edges.
-    {float k=mown*g_,hay=fresh*4.*mown*(1.-mown)*(.55+.6*n1);vec3 cut=green_*vec3(1.04,1.05,.98);cut=mix(cut,vec3(dot(cut,vec3(.34,.56,.10)))*vec3(1.62,1.50,.80),.62*fresh);cut*=(1.+.115*kept.y*(1.-.3*smoothstep(60.,220.,d)))*(.80+.40*fine2_);cut=bruised(cut,ribbon_*smoothstep(3.,14.,d))*(1.+ribbon_*smoothstep(2.,12.,d)*.14*along_);${sandy?'col*=1.+.06*kept.y*k*(1.-worn);':`col=mix(col,mix(cut,col*1.16,.42-.22*fresh),k*.84*(1.-.8*worn));col=mix(col,vec3(.30,.245,.125)*(.55+.75*mid)*(.75+.5*n1),hay*.62*g_);`}slope_*=1.-.55*k;open_=mix(open_,1.,k);cavity=mix(cavity,1.,.6*k);}
+    {float k=mown*g_,hay=fresh*4.*mown*(1.-mown)*(.55+.6*n1);vec3 cut=green_*vec3(1.04,1.05,.98);cut=mix(cut,vec3(dot(cut,vec3(.34,.56,.10)))*vec3(1.62,1.50,.80),.62*fresh);cut*=(1.+.025*kept.y)*(.80+.40*fine2_);cut=bruised(cut,ribbon_*smoothstep(3.,14.,d));cut=mix(cut,dot(cut,vec3(.3,.6,.1))*vec3(1.30,1.02,.52),.55*smoothstep(.04,.55,poach_.y))*(1.+ribbon_*smoothstep(2.,12.,d)*.14*along_);${sandy?'col*=1.+.06*kept.y*k*(1.-worn);':`col=mix(col,mix(cut,col*1.16,.42-.22*fresh),k*.84*(1.-.8*worn));col=mix(col,vec3(.30,.245,.125)*(.55+.75*mid)*(.75+.5*n1),hay*.62*g_);`}slope_*=1.-.55*k;open_=mix(open_,1.,k);cavity=mix(cavity,1.,.6*k);}
     ${sandy?'':`// Turf is closed. The shade at its feet belongs to all of it: where the blades of grass-tufts.ts stand, the
     // ground between them lies in their shade, and as they thin out with the distance it takes over their light.
     {float turf_=g_*(1.-smoothstep(60.,130.,d))*step(depth,-.02);
@@ -280,7 +293,7 @@ ${dews[r.c.land!]?`    {vec2 e_=9./(box.zw*cells/(cells-1.));float low_=.25*(tex
       col=mix(col,turfTone(q,col,crown.y*wide_),turf_);
       // Tufts a hand and a stride wide, soft, for the middle distance.
       float soft_=noise(q*3.7+vec2(4.,9.))*.36+noise(q*8.9+31.)*.36+noise(q*19.+77.)*.28;col*=mix(1.,.72+.56*soft_,turf_*wide_*mix(.95,.35,near_));
-      col*=mix(1.,${low?'.84':r.c.land==='alps'?'.70':r.c.land==='jungle'?'.40+.34*fine2_':'.60'},near_*turf_);
+      col*=mix(1.,${low?'.84':r.c.land==='alps'?'.70':r.c.land==='jungle'?'.40+.34*fine2_':r.c.land==='bluegrass'?'.78':'.66'},near_*turf_);col*=mix(1.,closeBy(d),turf_);
       ${low?'':`if(d<26.&&crown.y>.001)cavity*=1.-.25*crown.y*turf_*(1.-smoothstep(14.,26.,d));`}
      }}
     // The sod breaks off a hand high: roots and dark soil under its rim, its shade on the earth, crumbs that fell off it.
@@ -339,7 +352,7 @@ ${groves}${r.c.land==='blossom'?`     for(int i=0;i<2;i++){vec2 g=(i==0?q:vec2(q
    .replace('#include <roughnessmap_fragment>',`float roughnessFactor=mix(mix(.95,.40,mire_),${sandy?'.055':'mix(.34,.03,still_)'},shine);`)
    .replace('#include <normal_fragment_maps>','normal=normalize(normal+mat3(viewMatrix)*vec3(sumN.x,0.,-sumN.y));')
    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=mix(.42,mix(.9,1.,still_),shine);material.specularF90=mix(mix(.14,.46,mire_),mix(.8,1.,still_),shine);')
-   .replace('#include <aomap_fragment>',`reflectedLight.directDiffuse*=open_*mix(vec3(1.),vec3(.86,.89,.66)*sheen_*lean_,sward_);reflectedLight.directSpecular*=open_*(1.-.8*sward_);reflectedLight.indirectDiffuse*=cavity*mix(vec3(1.),vec3(.84,.88,.70),sward_)*mix(vec3(1.),${sandy?'vec3(1.,.985,.94)':r.c.land==='bluegrass'?'vec3(1.04,1.,.70)':r.c.land==='lavender'?'vec3(.96,1.02,.93)':'vec3(1.06,1.03,.72)'},leaves_);reflectedLight.indirectSpecular*=cavity*mix(.45,1.,shine);${r.c.land==='jungle'?'reflectedLight.directSpecular*=mix(vec3(1.),vec3(.36,.15,.09),red_);reflectedLight.indirectSpecular*=mix(vec3(1.),vec3(.55,.30,.20),red_);':''}${sandy?'':'{\n    // A film on mud is no mirror: what the sky gives it comes back muddy. Blue on red earth would be violet.\n    vec3 sky_=reflectedLight.indirectSpecular;reflectedLight.indirectSpecular=mix(sky_,dot(sky_,vec3(.28,.60,.12))*vec3(1.,.95,.76),min(1.,shine*3.)*(1.-.75*still_));reflectedLight.directSpecular*=mix(vec3(1.),vec3(.62,.56,.44),min(1.,shine*3.)*(1.-still_));float shade_=dot(reflectedLight.indirectDiffuse,vec3(.28,.60,.12));reflectedLight.indirectDiffuse=mix(reflectedLight.indirectDiffuse,shade_*vec3(1.04,1.,.78),.70*shine);}'}${sandy?`{vec4 own=pairAt(at3.xz,sumN);float k=own.a*mirror_;reflectedLight.indirectSpecular=mix(reflectedLight.indirectSpecular,own.rgb*(.03+.85*pow(1.-abs(normalize(at3-cameraPosition).y),4.)),k);reflectedLight.directSpecular*=1.-k;}`:''}`)
+   .replace('#include <aomap_fragment>',`reflectedLight.directDiffuse*=open_*mix(vec3(1.),vec3(.86,.89,.66)*sheen_*lean_,sward_);reflectedLight.directSpecular*=open_*(1.-.8*sward_);reflectedLight.indirectDiffuse*=cavity*mix(vec3(1.),vec3(${turfOf(r.c.land).dusk.map((v,i)=>(v*[.84,.88,.70][i]).toFixed(3)).join()}),sward_)*mix(vec3(1.),${sandy?'vec3(1.,.985,.94)':r.c.land==='bluegrass'?'vec3(1.04,1.,.70)':r.c.land==='lavender'?'vec3(.96,1.02,.93)':'vec3(1.06,1.03,.72)'},leaves_);reflectedLight.indirectSpecular*=cavity*mix(.45,1.,shine);${r.c.land==='jungle'?'reflectedLight.directSpecular*=mix(vec3(1.),vec3(.36,.15,.09),red_);reflectedLight.indirectSpecular*=mix(vec3(1.),vec3(.55,.30,.20),red_);':''}${sandy?'':'{\n    // A film on mud is no mirror: what the sky gives it comes back muddy. Blue on red earth would be violet.\n    vec3 sky_=reflectedLight.indirectSpecular;reflectedLight.indirectSpecular=mix(sky_,dot(sky_,vec3(.28,.60,.12))*vec3(1.,.95,.76),min(1.,shine*3.)*(1.-.75*still_));reflectedLight.directSpecular*=mix(vec3(1.),vec3(.62,.56,.44),min(1.,shine*3.)*(1.-still_));float shade_=dot(reflectedLight.indirectDiffuse,vec3(.28,.60,.12));reflectedLight.indirectDiffuse=mix(reflectedLight.indirectDiffuse,shade_*vec3(1.04,1.,.78),.70*shine);}'}${sandy?`{vec4 own=pairAt(at3.xz,sumN);float k=own.a*mirror_;reflectedLight.indirectSpecular=mix(reflectedLight.indirectSpecular,own.rgb*(.03+.85*pow(1.-abs(normalize(at3-cameraPosition).y),4.)),k);reflectedLight.directSpecular*=1.-k;}`:''}`)
   s.fragmentShader=unpack(s.fragmentShader)
  }
  m.customProgramCacheKey=()=>'wild-ground-'+r.c.land+low
