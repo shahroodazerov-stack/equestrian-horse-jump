@@ -12,6 +12,7 @@ import {homeJacket} from './costume/home-jacket'
 import {endNeck} from './costume/neck'
 import {lowRim} from './costume/helmet'
 import {harness} from './costume/strap'
+import {lies} from './costume/lie'
 import {softShade} from './costume/soft-shade'
 import {neckwear} from './costume/neckwear'
 import {readFolds,sleeves,type Folds} from './costume/sleeve'
@@ -86,7 +87,7 @@ export function loadRider(which:number){
   const legs=['twill','boot'].map(n=>parts.get(n)!.geometry);pressLeg(legs,fit);endNeck(parts.get('skin')!.geometry,parts.get('linen')!.geometry,fit);neckwear(parts.get('linen')!.geometry,parts.get('hard')!.geometry,parts.get('skin')!.geometry,['wool','collar'].map(n=>parts.get(n)!.geometry),fit,which%2?'tie':which===2?'stock':'band',which===3?-1:1);softShade(parts.get('linen')!.geometry);const beside=lowRim(parts.get('shell')!.geometry,parts.get('hard')!.geometry,which);harness(parts.get('hide')!.geometry,parts.get('hard')!.geometry,which%2>0,beside)
   pressCheeks(parts.get('skin')!.geometry,parts.get('strand')?.geometry,parts.get('hide')!.geometry,parts.get('hard')?.geometry,fit.face)
   assets[which]={fit,bones,parts,room:roomOf(legs,fit),skin:{pigment,relief,shade,sun},suit:sew(parts),moves:readMoves(face,parts.get('skin')!.geometry,parts.get('strand')!.geometry),hands:readHands(hands),sheet,folds,groom:readGroom(hair),cut}
-  shared(assets[which]!.suit,bones.indexOf('TailL'),bones.indexOf('TailR'));pressed(assets[which]!.suit)
+  shared(assets[which]!.suit,bones.indexOf('TailL'),bones.indexOf('TailR'));pressed(assets[which]!.suit);lies(assets[which]!.suit)
  }).catch(e=>{delete waiting[which];throw e})
 }
 export const riderReady=(which:number)=>!!assets[which]

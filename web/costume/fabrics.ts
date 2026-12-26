@@ -84,7 +84,7 @@ export function worsted(tone:T.Color,fit:Build,front:[number,number],pipe?:T.Col
  const s=new T.Vector3(...fit.shoulderR),c=Math.cos(-fit.fold),n=Math.sin(-fit.fold)
  const shoulder=new T.Vector2(s.x*n+s.y*c,s.z)
  return stuff(look,{tone0:{value:tone},pipe:{value:pipe??tone},piped:{value:pipe?1:0},joint:{value:shoulder},opening:{value:new T.Vector2(...front)},elbow:{value:fit.upper}},`
-  uniform vec3 tone0,pipe;uniform float piped,elbow;uniform vec2 joint,opening;vec3 tl;float relief_,rub_,sand_,deep_,under_;vec2 slope_;
+  uniform vec3 tone0,pipe;uniform float piped,elbow;uniform vec2 joint,opening;vec3 tl;float relief_,rub_,sand_,deep_,under_;vec2 run_,slope_;
   // How the upper half lies, in metres. A sleeve is wider than the hole it is sewn into: its head is eased in, and stands off the seam in
   // small soft gathers. From the point of the shoulder the cloth is drawn towards the chest and the armpit, and nowhere is it quite flat.
   float hung_(vec3 q){
@@ -131,7 +131,10 @@ export function worsted(tone:T.Color,fit:Build,front:[number,number],pipe?:T.Col
   vec2 fold;float sunk=exp(-seam*seam/.000050);
   // The folds of trunk and sleeves were found by cloth (falls.ts): how steep it is here, and how much light the cloth beside it takes away.
   int arm_=trunk?-1:q.z>0.?1:0;vec2 p_=placed_(q,arm_),a_=placed_(q+dFdx(q),arm_)-p_,b_=placed_(q+dFdy(q),arm_)-p_;a_.x-=floor(a_.x+.5);b_.x-=floor(b_.x+.5);
-  vec4 h_=fallen_(p_,arm_,a_,b_);float hem_=${fallEnds};slope_=hem_*vec2(dot(h_.xy,a_),dot(h_.xy,b_));
+  vec4 h_=fallen_(p_,arm_,a_,b_);float hem_=${fallEnds};slope_=hem_*vec2(dot(h_.xy,a_),dot(h_.xy,b_));run_=vec2(0.);
+  if(arm_>=0&&dot(lie_.xyz,lie_.xyz)>.2){
+   int k_=7*arm_;vec3 r_=q-way_[k_],d_=way_[k_+1];float s_=dot(r_,d_),u_=clamp(s_,.08,.50);r_-=s_*d_+way_[k_+2]+u_*(way_[k_+3]+u_*way_[k_+4]);
+   run_=hem_*vec2(h_.x/(6.2831853*max(.02,length(r_)))*(arm_>0?1.:-1.),h_.y/.52)*(gl_FrontFacing?1.:-1.);slope_=vec2(0.);}
   if(trim.a<.25){float o_=hung_(q);slope_+=vec2(hung_(q+dFdx(q)),hung_(q+dFdy(q)))-o_;}
   fold=vec2(0.);deep_=hem_*min(1.,2.6*h_.w);
   if(!trunk)rub_=.8*smoothstep(.0,.006,h_.z);
@@ -154,7 +157,9 @@ export function worsted(tone:T.Color,fit:Build,front:[number,number],pipe?:T.Col
  `,'roughnessFactor+=.10*(tl.b-.5)-.15*rub_+.10*sand_;',`
   // Behind the crest of a fold the cloth turns away. What is still seen there is its edge, and an edge does not shine. And where it turns
   // down, the next fold lies below and not the bright sand.
-  vec3 flat_=normal,see_=normalize(vViewPosition);normal=relief(normal,-vViewPosition,relief_,slope_);
+  vec3 flat_=normal,see_=normalize(vViewPosition);normal=relief(normal,-vViewPosition-vNormal*lie_.w,relief_,slope_);
+  // On a sleeve the folds run by the arm and not by the triangle (web/costume/lie.ts).
+  if(dot(run_,run_)>0.){vec3 up_=normalize(lie_.xyz-flat_*dot(lie_.xyz,flat_));normal=normalize(normal-run_.x*cross(up_,flat_)-run_.y*up_);}
   float away_=dot(normal,see_),least_=min(.16,max(.02,dot(flat_,see_)));if(away_<least_)normal=normalize(normal+see_*(least_-away_)*1.02);
   under_=dot(flat_-normal,viewMatrix[1].xyz);
   normal=bend(normal,-vViewPosition,at,(tl.xy*2.-1.)*.27*(1.-.5*rub_)*exp(-length(fwidth(at))*560.));
