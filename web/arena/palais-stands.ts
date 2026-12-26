@@ -222,7 +222,7 @@ function bill(k:Work,x:number,y:number,z:number,w:number,h:number){
 
 // ---------------------------------------------------------------- seats, and who has come
 function seat(s:Side,o:Block,seed:number,r:()=>number){
- const {k,m,a,d}=s,{b,low}=k,at=(x:number,z:number):[number,number]=>[x*cos(a)+(z-d)*sin(a),-x*sin(a)+(z-d)*cos(a)],cuts=[...o.aisles.map(x=>[x-.52,x+.52]),...(o.hole?[[o.hole.u0-.08,o.hole.u1+.08]]:[])].sort((p,q)=>p[0]-q[0]),wear=rand(977+seed)
+ const {k,m,a,d}=s,{b,low}=k,at=(x:number,z:number):[number,number]=>[x*cos(a)+(z-d)*sin(a),-x*sin(a)+(z-d)*cos(a)],cuts=[...o.aisles.map(x=>[x-.56,x+.56]),...(o.hole?[[o.hole.u0-.08,o.hole.u1+.08]]:[])].sort((p,q)=>p[0]-q[0]),wear=rand(977+seed)
  let from=o.u0+.12;const runs:[number,number][]=[];for(const [p,q] of cuts){if(p-from>.6)runs.push([from,p]);from=max(from,q)}if(o.u1-.12-from>.6)runs.push([from,o.u1-.12])
  const tone=new T.Color(),base=new T.Color(o.seat)
  for(const [v,[p,q]] of runs.entries()){
