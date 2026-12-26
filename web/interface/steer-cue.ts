@@ -18,6 +18,7 @@ import {holds} from './lent-line'
 import {IdleHand} from './idle-hand'
 import {LostLine} from './lost-line'
 import {OwnTurn} from './own-turn'
+import {doubtOf} from '../ride/doubt'
 import {SharedTurn} from '../ride/shared-turn'
 import {isFirstNight} from './first-class'
 import {BeforeWide,takeBack} from './before-wide'
@@ -79,7 +80,8 @@ export function sees(run:Run){
  // leg in every stride from then on 13. The hands alone changed nothing.
  // Also in a trot: a horse without a leg falls out of the canter first, and then he stops.
  // It stands for a second at least, so that it can be read, and goes when he has jumped.
- if(leads(run)&&run.version>=33&&cantered&&s[6]>=2&&s[St.Wavers]>(doubts?.15:.35))doubts=s[0]+120
+ const doubt=doubtOf(s)
+ if(leads(run)&&run.version>=33&&cantered&&s[6]>=2&&doubt>(doubts?.15:.35))doubts=s[0]+120
  if(s[19]>=0||s[0]>doubts)doubts=0
  dies=leads(run)&&tells(run.version)&&canter.look(s)&&!doubts
  back=holdsBack(run)&&wide.look(c,s,app.disk.rides.length<=4)

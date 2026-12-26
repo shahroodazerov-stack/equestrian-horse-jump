@@ -1,5 +1,6 @@
 import {St,type Jump} from '../../content/ride-events'
 import {smooth} from './place'
+import {doubtOf} from '../ride/doubt'
 // The ride for somebody with closed eyes. A canter that is carried has a deep soft
 // first beat: the hind foot comes under and pushes. One that has fallen apart lands
 // on the third, on the leading foreleg, and the hind toes drag. One that runs away
@@ -30,7 +31,7 @@ export function strain(s:Float32Array):{all:number,side:number}{
  return {all:Math.max(smooth(.62,1,most),smooth(.1,.8,s[St.Against]||0)),side:Math.max(-1,Math.min(1,(r-l)*2.5))}
 }
 // He is about to say no, or to go his own way: 0 to 1, strides before he does it.
-export const tense=(s:Float32Array)=>told(s)?Math.max(smooth(.1,.5,s[St.Wavers]||0),smooth(.15,.8,s[St.Against]||0)):0
+export const tense=(s:Float32Array)=>told(s)?Math.max(smooth(.1,.5,doubtOf(s)),smooth(.15,.8,s[St.Against]||0)):0
 // The canter is dying under him, 0 to 1. A leg now, and he goes on.
 export const fading=(s:Float32Array)=>told(s)&&s[6]===3?Math.min(1,s[St.Fades]||0):0
 // How good a take-off was, from the first half of its report: the spot, the push
@@ -88,7 +89,7 @@ export class Ear{
   this.leg=leg
   // He is not sure of that fence. There is less than a second left for it, so he says it at once and
   // not with the next stride.
-  const doubt=s[St.Wavers]||0
+  const doubt=doubtOf(s)
   if(this.sure&&doubt>.12&&s[19]<0){this.sure=false;list.push({kind:'doubt',at:1})}else if(doubt<.03)this.sure=true
   // The reins: the hand closes. One rein each from revision 25, both together before.
   const each=s[St.ReinL]||s[St.ReinR]?[s[St.ReinL],s[St.ReinR]]:[s[St.Hand]]
