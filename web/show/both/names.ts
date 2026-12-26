@@ -19,9 +19,9 @@ export class Names{
  }
  begin(hud:Element,q:{tag:string,no:string,head:string,mine:string,his:string,colour:string}){
   this.label.set(q);this.tips[0].name.textContent=q.mine;this.tips[1].name.textContent=q.his;this.tips[1].tip.style.cssText=teamStyle(q.colour)
-  hud.prepend(this.box);hud.classList.add('told')
+  hud.prepend(this.box);hud.classList.add('explains')
  }
- end(){this.box.parentElement?.classList.remove('told');this.box.remove()}
+ end(){this.box.parentElement?.classList.remove('explains');this.box.remove()}
  // `late` are the seconds of the one behind, `sure` when he has taken off as well.
  draw(eye:PerspectiveCamera,mine:At,his:At,won:boolean,late:number|undefined,sure:boolean,words:string){
   this.label.say(words)

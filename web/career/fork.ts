@@ -11,7 +11,7 @@
 import {dice} from '../../content/people'
 import {places,showOf} from '../../content/season-plan'
 import {cityName} from '../../content/season-wishes'
-import {forks,words,type Asker,type Fork} from '../../content/season-fork'
+import {forks,paidAgain,words,type Asker,type Fork} from '../../content/season-fork'
 import type {Line} from '../../content/season-ledger'
 import * as K from '../career'
 import {injured,stamp} from '../rivals'
@@ -98,10 +98,11 @@ export function settle(c:K.Career,table:readonly {row:{id:number},place:number}[
  const won=!!place&&place<they,n=won?q.n!:-q.n!;c.cash+=n;if(won)y.sums.prize=(y.sums.prize??0)+n
  q.paid=K.now(c);if(!won)q.bad=1
 }
-// What is said about it that evening.
-export function settled(c:K.Career):string{
- const y=c.state!,q=y.forks?.at(-1);if(q?.id!=='bet'||q.paid!==K.now(c))return ''
- return said(c,{id:'bet',foe:q.who,n:q.n,told:true}).paid![q.bad?1:0]
+// What the rival says about it, on the page of that class and on the evening: `n` is what it brought, below nothing if it is lost.
+export function settled(c:K.Career):{foe:number,text:string,n:number}|undefined{
+ const y=c.state!,l=(y.forks??[]).filter(q=>q.id==='bet'),q=y.forks?.at(-1);if(q?.id!=='bet'||q.paid!==K.now(c)||!q.who)return
+ const often=l.length-1,all=[said(c,{id:'bet',foe:q.who,n:q.n,told:true}).paid!,...paidAgain]
+ return {foe:q.who,text:all[often%all.length][q.bad?1:0],n:q.bad?-q.n!:q.n!}
 }
 // At the next show, once: before the first class that has nothing more important to say.
 export function echo(c:K.Career):{who:Asker,foe?:number,text:string}|undefined{
