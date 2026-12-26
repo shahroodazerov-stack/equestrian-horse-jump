@@ -16,7 +16,7 @@
 // Pure functions of the state and of the seconds since the landing. By eye, from slow films.
 import {clip} from '../mesh'
 import {loads,low,sways,holds,since as strides} from '../jump/landing'
-import {coasts,crouches,ebbs,keeps,leans,rears,settles,stretches,was} from '../jump/takeoff'
+import {coasts,crouches,ebbs,keeps,leans,rears,settles,squats,stretches,was} from '../jump/takeoff'
 import {freed,goesInto} from '../jump/together'
 import {St} from '../../content/ride-events'
 import type {Course} from '../../content/courses'
@@ -52,7 +52,7 @@ export function gathers(m:Mood,s:Float32Array,free:number,c:Course,version:numbe
  // A horse that has made up his mind to stop forgets the fence, and the core shows it to him once more two ticks before he does: nobody gathers himself in those.
  const knows=version<strides?1:1-smooth((.40-u)/.12)*(1-(air?Math.max(smooth(was(s[36],s[19]*s[43])/.45)*ebbs(s[36],s[19]*s[43],.14),smooth(s[19]*s[43]/.14)):smooth(readiness(s,version)/.45)))
  // The push counts seconds and not shares of the flight: over a low fence, taken fast, it lasts longer than free.
- if(version>=strides){const t=air?s[19]*s[43]:-1,ready=readiness(s,version);m.up+=here*need*(rears(ready,s[7],t,s[10])+keeps(s[18],t)+(air?0:crouches(s[16],s[7],s[10])));m.neck-=here*need*stretches(ready,s[7],t,s[10]);m.pitch-=here*need*leans(s[18],t)}
+ if(version>=strides){const t=air?s[19]*s[43]:-1,ready=readiness(s,version);m.up+=here*need*(rears(ready,s[7],t,s[10])+keeps(s[18],t)+(air?0:crouches(s[16],s[7],s[10])));m.neck-=here*need*stretches(ready,s[7],t,s[10]);m.pitch-=here*need*leans(s[18],t);const load=here*need*squats(ready,t,s[4]);m.sink+=.12*load;m.tuck+=.05*load}
  if(free<=0)return
  const down=w*need*sits*knows*smooth((2.25-u)/1.25),up=w*need*knows*smooth((1.15-u)/.95)
  if(!down)return
