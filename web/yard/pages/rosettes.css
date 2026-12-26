@@ -2,8 +2,8 @@
    else that a list of results says about it stands under it in narrow letters. */
 .satin.satin{--flap:29vw}
 .satin h1[style]{font-size:10.5rem;line-height:.86;margin-left:-.04em;font-variant-numeric:lining-nums}
-.satin header p:first-of-type{margin-top:1.5rem;font-size:1.75rem;font-weight:680;font-stretch:78%}
-.satin header .ran{margin-top:.5rem;font-size:3.3rem;font-weight:740;font-stretch:77%;line-height:1;font-variant-numeric:lining-nums tabular-nums}
+.satin header p:first-of-type{margin-top:1.5rem;font-size:1.75rem;font-weight:680;font-stretch:92%}
+.satin header .ran{margin-top:.5rem;font-size:2.71rem;font-weight:900;font-stretch:125%;line-height:1;font-variant-numeric:lining-nums tabular-nums}
 .satin header p{margin-top:.7rem}
 .satin .count{margin-top:0;white-space:nowrap}
 .satin .actions{overflow-x:auto;scrollbar-width:none}

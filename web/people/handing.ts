@@ -18,7 +18,7 @@ import {given as giving,hymn,lifts} from '../show/honour/cuts'
 
 const {PI,sin,cos,max}=Math,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 // In the frame of the horse: x ahead, z to its right. He stands behind the table, and the lens is on the other side of it.
-const table={x:2.55,z:-3.10,turn:toward(.72,.69),high:.775},far_=.48,spot={knee:[.33,-.93],aside:[-.10,-1.62],lady:[-.62,-1.98],boy:[2.66,-3.99]} as const
+const table={x:2.55,z:-3.10,turn:toward(.72,.69),high:.775},far_=.46,spot={knee:[.33,-.93],aside:[-.10,-1.62],lady:[-.62,-1.98],boy:[2.66,-3.99]} as const
 // The foot of the cup when both have it, and how far round it is turned to the hands of the rider.
 export const meet={at:[.285,1.615,-.505],yaw:.36} as const
 const GRIP=.196
@@ -31,7 +31,7 @@ export function handing(world:T.Object3D,{people:[lady,his,boy],shadows,tray}:Pe
  board.root.position.set(table.x,0,table.z).applyMatrix4(frame);board.root.rotation.y=h.turn+table.turn;world.add(board.root)
  const start={x:table.x-dx*far_,z:table.z-dz*far_},[kx,kz]=spot.knee,off_=table.turn+near(toward(kx-start.x,kz-start.z)-table.turn),[ax,az]=spot.aside
  const P:Record<'lady'|'his'|'boy',Path>={
-  his:path([{at:-20,go:-19,...start,turn:table.turn},{at:-18,go:when.lift+.22,...start,turn:table.turn},{at:when.lift+.72,...start,turn:mix(table.turn,off_,.45)},{at:when.lift+3.6,go:when.let+.45,x:kx,z:kz,turn:toward(.02,1),soft:.5},{at:when.let+1.65,x:ax,z:az,turn:toward(.10-ax,-.05-az),back:true}]),
+  his:path([{at:-20,go:-19,...start,turn:table.turn},{at:-18,go:when.lift+.22,...start,turn:table.turn},{at:when.lift+.72,...start,turn:mix(table.turn,off_,.45)},{at:when.lift+3.6,go:when.let+.45,x:kx,z:kz,turn:toward(.30,.95),soft:.5},{at:when.let+1.65,x:ax,z:az,turn:toward(.10-ax,-.05-az),back:true}]),
   lady:()=>({x:spot.lady[0],z:spot.lady[1],turn:toward(.15-spot.lady[0],-spot.lady[1]-.2)}),
   boy:()=>({x:spot.boy[0],z:spot.boy[1],turn:toward(.1-spot.boy[0],-.3-spot.boy[1])})}
  const S={his:steps(P.his,-1.4,30,.52,.105,1),lady:steps(P.lady,-1.4,30,.47,.066),boy:steps(P.boy,-1.4,30,.55,.085)}
@@ -47,22 +47,26 @@ export function handing(world:T.Object3D,{people:[lady,his,boy],shadows,tray}:Pe
  }
  const X=V(),Y=V(),Z=V(),cup={at:new T.Matrix4(),his:1},ears:[T.Vector3,T.Vector3]=[V(),V()]
  // ---- His hands. First both round the bowl, then the right one goes under the foot, and there the weight is.
- const round=(j:number)=>(t:number,me:Rig):Hold=>{const {p}=own(me,t),s=j?1:-1,a=V(-.42,0,s*.91).normalize();return {at:p.clone().add(V(a.x*.114,.158,a.z*.114)),to:V(.86,.30,-s*.10),palm:a.clone().negate().setY(.12),reach:.105,off:.006,curl:.20,thumb:.30,out:V(-.30,-.8,s*.62)}}
+ const round=(j:number)=>(t:number,me:Rig):Hold=>{const {p}=own(me,t),s=j?1:-1,a=V(-.42,0,s*.91).normalize();return {at:p.clone().add(V(a.x*.114,.158,a.z*.114)),to:V(.86,.30,-s*.10),palm:a.clone().negate().setY(.12),reach:.105,off:.006,curl:.27,thumb:.34,out:V(-.30,-.8,s*.62)}}
  const under=(t:number,me:Rig):Hold=>{const {p}=own(me,t);return {at:p.clone().add(V(.004,-.002,.004)),to:V(.80,.10,-.58),palm:V(-.06,1,.06),reach:.088,off:.008,curl:.16,thumb:.25,out:V(-.35,-1,.45)}}
  // Then they are empty, and stay open for a moment, in case.
  const open=(j:number)=>(t:number,me:Rig):Hold=>({at:me.own(V(meet.at[0]+(j?-.13:.15),meet.at[1]-.09,meet.at[2]-.10)),to:V(.72,.52,j?-.20:.20),palm:V(-.35,.80,j?-.45:.45),reach:.09,curl:.18,thumb:.1,out:V(-.3,-1,j?.5:-.5)})
- const his_=(j:number):Turn[]=>[[-9,1,round(j)],...j?[[when.lift+.62,.55,under] as Turn]:[],[when.let,.30,open(j)],[when.let+.62,.75,()=>undefined],[when.let+1.75,.6,(t,me)=>clap(t,2.05,j,me,1.38,1.1)],[quiet,.8,()=>undefined],[again,.6,(t,me)=>clap(t,2.05,j,me,1.38,1.1)]]
+ // Open hands on both sides of it first, then they close, and only then it rises.
+ const near_=(j:number)=>(t:number,me:Rig):Hold=>{const h=round(j)(t,me),s=j?1:-1;h.at.add(V(-.02,.012,s*.045));return {...h,curl:.06,thumb:.12,open:.35}}
+ const his_=(j:number):Turn[]=>[[-9,1,near_(j)],[when.lift-.42,.30,round(j)],...j?[[when.lift+.62,.55,under] as Turn]:[],[when.let,.30,open(j)],[when.let+.62,.75,()=>undefined],[when.let+1.75,.6,(t,me)=>clap(t,2.05,j,me,1.38,1.1)],[quiet,.8,()=>undefined],[again,.6,(t,me)=>clap(t,2.05,j,me,1.38,1.1)]]
  const saddle=V(-.02,2.42,0),mid=V(),lens=V()
  const hisLooks:Look[]=[[-9,.4,()=>mid],[when.lift+.75,.55,()=>saddle],[when.lift+2.6,.4,()=>mid],[when.raise+.25,.4,()=>saddle],[when.meet+.05,.3,()=>mid],[when.let+.25,.4,()=>saddle]]
  const folds=(j:number)=>(t:number,me:Rig):Hold=>({at:me.chest(.215,1.10+.004*sin(t*1.7),j?.035:-.030),to:V(.25,.12,j?-1:1),palm:j?V(-1,.10,0):V(-1,-.1,0),reach:.10,off:.012,curl:.38,thumb:.4,out:V(-.4,-1,j?.7:-.7)})
  const hers=(j:number):Turn[]=>[[-9,1,folds(j)],[when.let+.15,.55,(t,me)=>clap(t,2.55,j,me,1.40)],[quiet+.3,.7,folds(j)],[again+.2,.5,(t,me)=>clap(t,2.55,j,me,1.40)]]
- const boys=(j:number):Turn[]=>[[-9,1,()=>undefined],[when.let+.75,.6,(t,me)=>clap(t,2.3,j,me,1.36)],[quiet+.2,.7,()=>undefined],[again+.1,.5,(t,me)=>clap(t,2.3,j,me,1.36)]]
+ // An arm that hangs is never straight, and its fingers are not in a row.
+ const idle=(j:number)=>(t:number,me:Rig):Hold=>{const h=me.hang(j,.05+.02*sin(t*.6+j*2));h.at.add(V(.035,.045,0));return {...h,curl:.30+.05*j,open:.4,thumb:.28,to:h.to.add(V(.16,0,0))}}
+ const boys=(j:number):Turn[]=>[[-9,1,idle(j)],[when.let+.75,.6,(t,me)=>clap(t,2.3,j,me,1.36)],[quiet+.2,.7,idle(j)],[again+.1,.5,(t,me)=>clap(t,2.3,j,me,1.36)]]
  const doing=(t:number):[Rig,Doing][]=>{
   const lifts=ease((t-when.raise)/.9)*(1-ease((t-when.let-.2)/.9)),bends=1-ease((t-when.lift)/.8),glad=ease((t-when.let)/.7),care=ease((t-when.lift)/.4)*(1-ease((t-when.let-.1)/.5))
   return [
    [lady,{path:P.lady,steps:S.lady,right:hers(1),left:hers(0),looks:[[-9,.5,()=>mid],[when.meet-.9,.5,()=>saddle],[when.meet,.4,()=>mid],[when.let+.35,.5,()=>saddle]],side:.018*sin(t*.31+1),chin:.02,tilt:.05,arms:.8,face:f=>{f[Warm]=.55+.40*glad;f[Joy]=.75*glad}}],
-   [his,{path:P.his,steps:S.his,right:his_(1),left:his_(0),looks:hisLooks,lean:.21*bends-.03+.07*lifts,side:.010*sin(t*.23+2),toes:.30*lifts,chin:.02,arms:.1,face:f=>{f[Worry]=.30*care*(1-lifts);f[Warm]=.45+.50*glad;f[Joy]=max(.35*swell(t-when.raise,1.6,.4,.5),.85*glad);talks(f,t,when.raise+.25,.95,2);talks(f,t,when.let+.35,.6,3)}}],
-   [boy,{path:P.boy,steps:S.boy,right:boys(1),left:boys(0),looks:[[-9,.4,()=>mid],[when.let+.5,.4,()=>saddle]],lean:-.02,side:.012*sin(t*.27+3),arms:0,sway:.5,face:f=>{f[Worry]=.55*(1-ease((t-when.let-.1)/.6));f[Warm]=.8*ease((t-when.let-.2)/.7);f[Joy]=.45*glad}}]]
+   [his,{path:P.his,steps:S.his,right:his_(1),left:his_(0),looks:hisLooks,lean:.21*bends-.03+.07*lifts,side:.010*sin(t*.23+2),toes:.30*lifts,chin:.02,arms:.1,face:f=>{f[Worry]=.30*care*(1-lifts);f[Warm]=.45+.50*glad;f[Joy]=max(.55*ease((t-when.raise)/.8),.95*glad);talks(f,t,when.raise+.15,1.1,2);talks(f,t,when.let+.35,.6,3)}}],
+   [boy,{path:P.boy,steps:S.boy,right:boys(1),left:boys(0),looks:[[-9,.4,()=>mid],[when.let+.5,.4,()=>saddle]],lean:-.02,side:.012*sin(t*.27+3),arms:0,sway:1,nod:-.13*swell(t-when.lift-.35,.22,.06,.38),face:f=>{f[Worry]=.55*(1-ease((t-when.let-.1)/.6));f[Warm]=.8*ease((t-when.let-.2)/.7);f[Joy]=.45*glad}}]]
  }
  return {
   cup,ears,

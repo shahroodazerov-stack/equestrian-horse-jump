@@ -5,6 +5,6 @@
 .clocktour .told{flex-direction:column;gap:.45rem;margin-top:1.2rem}
 .clocktour .best{display:block}
 .clocktour .best b{margin-right:.9rem}
-.clocktour .way{max-width:min(33rem,46vw);font-weight:500;line-height:1.28;opacity:.86}
-@media(max-width:620px){.clocktour .way{max-width:none}.clocktour .lines [aria-pressed=true]{font-size:1.5rem}}
-@media(max-height:590px) and (min-aspect-ratio:11/10){.clocktour .lines button{padding-block:.2rem}.clocktour .lines [aria-pressed=true]{font-size:1.45rem}.clocktour .told{margin-top:.4rem}.clocktour .way{display:none}}
+.clocktour .asks{max-width:min(33rem,46vw);font-weight:500;line-height:1.28;opacity:.86}
+@media(max-width:620px){.clocktour .asks{max-width:none}.clocktour .lines [aria-pressed=true]{font-size:1.5rem}}
+@media(max-height:590px) and (min-aspect-ratio:11/10){.clocktour .lines button{padding-block:.2rem}.clocktour .lines [aria-pressed=true]{font-size:1.45rem}.clocktour .told{margin-top:.4rem}.clocktour .asks{display:none}}

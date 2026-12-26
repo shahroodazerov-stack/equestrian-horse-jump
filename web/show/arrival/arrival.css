@@ -5,7 +5,7 @@
 .before.arriving:before{clip-path:inset(50% 0 0);opacity:.66}
 .before .place{position:absolute;left:var(--edge);bottom:5.4vh;display:grid;justify-items:start;color:var(--white)}
 .before .place b{font-size:min(6.6rem,13vw);font-weight:860;font-stretch:125%;letter-spacing:-.03em;line-height:.86;margin-left:-.05em}
-.before .place span{margin-top:.5rem;font-size:1.7rem;font-weight:640;font-stretch:90%;line-height:1}
+.before .place span{margin-top:.5rem;font-size:1.7rem;font-weight:640;font-stretch:100%;line-height:1}
 .before.arrived>header{animation:arrive-down .3s cubic-bezier(.16,.84,.3,1)}
 .before.arrived>.bar{animation:arrive-up .3s cubic-bezier(.16,.84,.3,1)}
 @keyframes arrive-down{from{transform:translateY(-32vh)}}

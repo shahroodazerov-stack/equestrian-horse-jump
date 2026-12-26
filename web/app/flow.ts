@@ -1,7 +1,7 @@
 import {tr} from '../../content/text'
 import {land,leave,move,tab as turnTab} from '../focus'
 import {pressed} from '../tackroom'
-import {goOn} from '../show/away'
+import {goOn,press} from '../show/away'
 import {entered} from '../show/entrance'
 import {btn,panel,ui} from '../ui'
 import {answer,on} from './actions'
@@ -72,7 +72,8 @@ function perform(a:string){
   return
  }
  if(app.screen==='away'){
-  if(['back','sheet','enter','padstart','pause'].includes(a))goOn()
+  if(a==='sheet'||a==='enter')press()
+  else if(['back','padstart','pause'].includes(a))goOn()
   else if(a==='pad-again')answer(a)
   return
  }

@@ -23,7 +23,7 @@ export const lap=(x:number,y:number)=>{const f=fract(x+.5*(floor(y)%2))-.5;retur
 // The foot of a trunk that has been left to stand: buttresses that run out into the ground, bark in long plates.
 export const stump=(k:Kit,d:number,r:number,h:number,t:C,seed:number,flare=1,deep=1.4,arms=6)=>{
  const nu=of(d,10,30,64),nv=of(d,4,12,26),R=(a:number,y:number)=>{const arm=max(0,cos(arms*a/2+.9*sin(a+seed)+seed))**2.2,out=exp(-max(0,y+.25)*2.1/r*.8);return r*(1+.05*noise(cos(a)*2+seed,sin(a)*2+y*.6)+flare*out*(.16+.78*arm))+.05*(noise(a*5.5+seed+20,y*1.1+seed)-.5)*(d?1:0)}
- form(k,nu,nv,(u,v)=>{const y=-deep+(h+deep)*v,a=u*tau;return [R(a,y)*sin(a),y,R(a,y)*cos(a)]},H.wood,(u,v)=>tone(t,.62+.75*noise(cos(u*tau)*6+seed,sin(u*tau)*6+v*3)))
+ form(k,nu,nv,(u,v)=>{const y=-deep+(h+deep)*v,a=u*tau;return [R(a,y)*sin(a),y,R(a,y)*cos(a)]},H.bark,(u,v)=>tone(t,.62+.75*noise(cos(u*tau)*6+seed,sin(u*tau)*6+v*3)))
  for(let i=0;i<nu;i++){const a=i/nu*tau,b=(i+1)/nu*tau,q=(a:number):P=>[R(a,h)*sin(a),h,R(a,h)*cos(a)],e=(p:P)=>[p[0]*.8,p[2]*.8];k.tri([0,h+.01,0],q(a),q(b),L.cut,[.40,.29,.165],[0,0],e(q(a)),e(q(b)))}
 }
 const toe=(k:Kit,d:number,p:readonly P[],r:number,skin:C,claw:C,l:number=H.wood)=>{limb(k,p,r,r*.72,of(d,4,7,11),skin,.10,l);if(!d)return;const a=p.at(-2)!,b=p.at(-1)!,v=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],w=hypot(...v)||1;limb(k,[b,[b[0]+v[0]/w*r*1.2,b[1]+v[1]/w*r*1.2-r*.35,b[2]+v[2]/w*r*1.2],[b[0]+v[0]/w*r*1.8,b[1]+v[1]/w*r*1.8-r*1.5,b[2]+v[2]/w*r*1.8]],r*.60,r*.08,of(d,3,6,8),claw,.02,H.horn)}

@@ -30,10 +30,12 @@ function put(j:Judged){
  // On his first evenings nobody is told what was bad, only what fell and what to do next.
  const young=app.lessonAt<0&&app.disk.rides.length<=4
  const bad=!!j.fault,off=j.why==='none'||app.lessonAt===0&&!bad?'':phrase(j.why),hit=bad||j.word==='lucky'
+ // Behind the last fence there is no next one to do better at. What it was about stands on the page of the result.
+ const over=app.lessonAt<0&&!app.course.g.slice(j.index+1).some(g=>g.k);if(over&&!hit&&off)return
  // Whoever rides with the marks also reads what to do the next time, a little longer.
  // Where the horse chooses the distance (`soft`) no spot is blamed at all: verdict.ts, kindly().
  const near=holdsBack(app.run)&&tooNear.includes(j.why);if(near&&j.word==='rail'&&j.why!=='deep')wide.fell()
- const next=near&&bad?spoken(wideStep(j.why)):bad&&(young||aidsOf(app.cfg).marks)&&app.lessonAt<0?instead(j.why):''
+ const next=over?'':near&&bad?spoken(wideStep(j.why)):bad&&(young||aidsOf(app.cfg).marks)&&app.lessonAt<0?instead(j.why):''
  const kind=!soft&&young&&!hit&&off?instead(j.why):undefined;if(kind==='')return
  const one=kind??(!hit&&off||say(words[j.word])),why=hit&&!young&&off!==one?off:''
  const told=soft?young?{...soft,why:''}:soft:{one,why,next}

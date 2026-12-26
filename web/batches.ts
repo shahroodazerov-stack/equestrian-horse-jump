@@ -32,7 +32,7 @@ export function sections(g:T.BufferGeometry,metres:number){
 export function chair(low:boolean){
  const rows:[number,number,number,number][]=low?[[.20,.40,0,1],[-.12,.395,.02,.9],[-.20,.50,.03,.8],[-.27,.80,.012,1.2]]
   :[[.215,.375,0,.7],[.20,.405,0,1.05],[.05,.395,.016,1],[-.12,.392,.022,.86],[-.185,.43,.03,.72],[-.215,.55,.034,.9],[-.25,.72,.024,1.1],[-.268,.79,.010,1.3],[-.285,.785,.006,.6]]
- const across=low?[-1,-.55,.55,1]:[-1,-.80,-.4,0,.4,.80,1],p:number[]=[],c:number[]=[],idx:number[]=[],n=across.length
+ const across=low?[-1,0,1]:[-1,-.74,-.27,.27,.74,1],p:number[]=[],c:number[]=[],idx:number[]=[],n=across.length
  for(const [z,y,dish,light] of rows)for(const u of across){
   // The sides turn up round the pan and forward round the back.
   const edge=u*u,upright=clip((y-.41)/.12)

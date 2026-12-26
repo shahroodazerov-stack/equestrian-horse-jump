@@ -53,6 +53,18 @@ export function ovation(o:Farewell,p:Place,seed:number):Clap[]{
  }
  // In a small place the same people are there from the first clap.
  if(p.near>.3)for(let k=0;k<6;k++)for(let t=.25+.5*r()+.2*k;t<until-3;t+=2.1+.3*r())add('one',t,2.6,.02,.3,full-12-5*r(),1.5*(k/5)-.75)
+ // A clear round is clapped out of the ring: when he takes the reins in one hand they cheer once more, and
+ // the hands go with him to the gate and get fewer behind his back.
+ if(kind==='clean'&&p.size>.2){
+  const m=Math.min(4,zones),away=until+6.2
+  for(let k=0;k<m;k++){
+   const pan=seats(m,k)
+   if(p.mass>.03)block('clap',until-3+.3*k,until+2.4+.9*k,2.2,each+10*Math.log10(p.mass)-3.5-.8*k,pan)
+   if(p.mass<.97)block('some',until-2.6+.3*k,until+3+.8*k,1.4,full-10-4*p.mass-.8*k,pan)
+  }
+  for(let k=0;k<2;k++)add('roar',until-1.7+.5*k+.2*r(),5.4,.7,2.4,full-4.5-(p.near>.5?5:0),(k-.5)*corner)
+  for(let k=0;k<6;k++)add('one',away-3.6+.32*k,2.4-.1*k,.03,.35,full-15-3*r()-2*p.mass,corner*(1.3*r()-.3))
+ }
  // What is added comes last, so that the rest stays as it was: the game knows of a
  // lead or a home rider a moment after the finish.
  if(o.lead){

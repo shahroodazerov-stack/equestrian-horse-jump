@@ -7,7 +7,9 @@ import {Happens,St,packAssists,presets,unpackAssists,type Assists} from '../../c
 import type {Run} from '../run'
 import {angle,type RideEvent} from '../sim'
 import {approach} from '../stride'
+import {bendsOf,metres,type Bend} from '../ride/bends'
 import {Eye} from '../ride/cue'
+import {SharedTurn,lesson as sharedAtFirst} from '../ride/shared-turn'
 import {ownBody} from '../ride/core'
 import {schoolVersion} from '../riding-core'
 import {placeBefore,rideFrom} from './lesson-again'
@@ -97,20 +99,22 @@ export class Lesson{
  private tries=new Map<number,number>();private helped?:{index:number,line:boolean,ask:boolean}
  private beaten=0          // how often in a row the horse failed where he did it alone
  private gait=0;private fell=false;private from=0;private landing=-999;private progress=0;private moved=0;private own=false
- private bends:{at:number,to:number,way:-1|1}[];private far:number[]
+ private bends:Bend[];private far:number[]
  constructor(public run:Run,public course:Course,public number:number,public horse='Orion',private look:()=>string=()=>'',private lend:(ask:boolean,turning?:boolean)=>void=()=>{},public ease:Ease='some'){
-  this.plan=plans[number];run.follow=this.own=this.line
-  this.far=[0];for(let i=1;i<course.route.length;i++)this.far.push(this.far[i-1]+Math.hypot(course.route[i][0]-course.route[i-1][0],course.route[i][1]-course.route[i-1][1]))
+  this.plan=plans[number];run.follow=this.own=this.line;this.shares()
+  this.far=metres(course.route)
   this.bends=bendsOf(course.route,this.far)
   if(ease==='all'){lend(true);run.quiet=calm}
  }
  // Who keeps to the line when nothing is lent. A rein always comes first: he only goes back to it by himself.
  private get line(){return this.ease==='all'||!!this.plan.line}
+ // In the first lesson the turns are asked of him already, with a hand underneath.
+ private shares(){this.run.shares=this.number===0&&this.ease!=='all'?this.run.shares??new SharedTurn(this.run.path,sharedAtFirst):undefined}
  // More help or less, from this stride on. Says what is different now.
  help(ease:Ease):string{
   const said=eased[ease](this.horse)
   if(ease!==this.ease){
-   this.ease=ease;this.helped=undefined;this.run.follow=this.own=this.line
+   this.ease=ease;this.helped=undefined;this.run.follow=this.own=this.line;this.shares()
    this.lend(ease==='all');this.run.quiet=ease==='all'?calm:0
    this.note={text:said,until:this.t+3.2};this.words=said;this.since=this.t
   }
@@ -244,6 +248,7 @@ export class Lesson{
   const next=c.g[i]?.k?i:c.g.length-1,fences=c.g.filter(g=>g.k).length
   const held=this.run.rec.steps.at(-1)?.input??[],help=unpackAssists(held[6]??run.rec.help)
   return {horse:this.horse,look:this.look(),back:this.back,legs:run.version>=ownBody&&!help.takeOff,fell:this.fell,gait:s[5],canter:s[5]>=3,in:this.t-this.from,started:s[25]>=0,next:s[25]<0?1:next,last:fences,
+   asks:run.shares?.asks(run.j,s[4])??0,yours:!!run.shares?.just,
    round:bend&&this.round.to===bend.to?this.round:undefined,rest:bend?bend.to-at:0,over:bend?bend.way*this.off(at):0,both:i>2,turned:this.round.to>0&&at>this.round.to-7&&at<this.round.to+14&&!this.round.fault(i>2),ahead:bend?.way??0,strides:mine&&s[25]>=0?mine.strides:Infinity,landed:this.t-this.landing,turn:bend&&far<3.5?bend.way:0,far,
    fit:this.eye.look(s,Math.sign((held[4]??0)-.6*(held[3]??0)),this.number<7?0:help.eye),
    beats:this.beats,idle:this.last,asked:this.asked,missed:this.missed>0,power:s[St.Impulsion],balance:s[11],against:s[St.Against],took:this.took,gave:this.gave}
@@ -273,18 +278,4 @@ export class Lesson{
   return base
  }
  get done(){return this.run.s[29]===1&&!this.run.s[27]}
-}
-
-
-// Where the line bends, from and to, in metres along it. A gentle curve counts
-// as one bend.
-function bendsOf(route:P[],far:number[]){
- const all:{at:number,to:number,way:-1|1}[]=[]
- for(let i=1;i<route.length-1;i++){
-  const [a,b,d]=[route[i-1],route[i],route[i+1]],cross=(b[0]-a[0])*(d[1]-b[1])-(b[1]-a[1])*(d[0]-b[0]),size=Math.hypot(b[0]-a[0],b[1]-a[1])*Math.hypot(d[0]-b[0],d[1]-b[1])
-  if(!size||Math.abs(cross)/size<.012)continue
-  const way=cross<0?1:-1,last=all.at(-1)
-  if(last&&last.way===way&&far[i]-last.to<4)last.to=far[i];else all.push({at:far[i],to:far[i],way})
- }
- return all
 }

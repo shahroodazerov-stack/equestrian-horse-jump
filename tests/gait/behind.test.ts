@@ -2,8 +2,9 @@
 // withers and the neck stood at the same height at every speed of a round, and in a turn of eleven metres he leaned by half of what he
 // needs: six moments of one round showed six times the same back (web/horse/ring-form.ts). A whole round on Selene.
 import assert from 'node:assert/strict'
-import {seen,strides,type Line} from '../../tools/gait/body'
+import {seen,strides,travel,type Line} from '../../tools/gait/body'
 import {ridden} from '../../tools/shoot/scripted'
+import {Happens} from '../../content/ride-events'
 
 const mean=(l:readonly number[])=>l.reduce((a,b)=>a+b,0)/l.length,deg=180/Math.PI
 // Of seven courses on riding 33 this, as it was before its own was drawn, is one with long and short strides, see `ridden`.
@@ -31,4 +32,12 @@ for(const [name,way] of [['left',-1],['right',1]] as const){
 const rein=straight.flat().map(({points:{withers:w,croup:c,bit}})=>{const l=Math.hypot(w.x-c.x,w.y-c.y),x=(w.x-c.x)/l,y=(w.y-c.y)/l;return 100*Math.hypot(bit.x-w.x+.05*x+.20*y,bit.y-w.y+.05*y-.20*x)}).sort((a,b)=>a-b),way=rein[Math.floor(rein.length*.95)]-rein[Math.floor(rein.length*.05)]
 assert(way<32,`the way from the hand to the bit changes by ${way.toFixed(0)} cm between two fences`)
 said.push(`the rein ${way.toFixed(0)} cm longer and shorter`)
-console.log(`From behind: the neck ${down.toFixed(0)}° lower on a long stride than on a short one; ${said.join('; ')}`)
+// A short stride bounces and a long one stays flat. Every one of them had the same 20 cm at the croup, and from behind the croup is the horse.
+// The strides of a round are too much alike for that, and the first one behind a fence is lower by itself (web/jump/landing.ts). So these are the
+// same strides twice, clear of every fence: once as short as he goes in a ring and once as long.
+const fell=run.rec.events.filter(e=>e.type===Happens.Landing).map(e=>e.tick),clear=(l:Line[])=>l.every(q=>q.air<0&&!fell.some(t=>q.tick>=t&&q.tick<t+130)&&(q.left<0||q.left>1.2))
+const told=new Float32Array(run.sim.state.length);let pace=5;Object.defineProperty(run,'s',{get(){told.set(run.sim.state);told[4]=pace;return told}})
+const slow:Line[]=[],fast:Line[]=[];for(const [v,to] of [[5,slow],[6.9,fast]] as const){pace=v;for(let t=1860;t<2940;t+=3)to.push(at(t))}
+const [high,flatly]=[slow,fast].map(l=>{const q=strides(l).filter(q=>q[0].gait===3&&clear(q));assert(q.length>8,`${q.length} strides are too few`);return mean(q.map(q=>travel(q,p=>p.croup)))})
+assert(high>flatly+3&&high<27&&flatly>14,`the croup goes up and down by ${high.toFixed(1)} cm on a short stride and by ${flatly.toFixed(1)} on a long one`)
+console.log(`From behind: the neck ${down.toFixed(0)}° lower on a long stride than on a short one, the croup ${flatly.toFixed(0)} cm up and down and ${high.toFixed(0)}; ${said.join('; ')}`)
