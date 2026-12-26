@@ -13,7 +13,7 @@ import {mountOf} from '../app/format'
 import {prepareRide,quality} from '../app/apply'
 import {boardLine} from '../app/format'
 import {input} from '../app/input'
-import {app} from '../app/state'
+import {app,canvas} from '../app/state'
 import {firstView} from '../present'
 import {groundOf} from '../ride/ground'
 import {coreOf,newest} from '../riding-core'
@@ -31,7 +31,7 @@ import {boards,courseLine,place,raise,type Board} from './before-line'
 import {down,drift,lasts,standOf,type Stand,type V3} from './before-view'
 import {shade} from './before-shade'
 import {besideIn} from './clock-beside'
-import {faceOff,type FaceOff,type Spot} from './face-off'
+import {faceOff,sameRing,type FaceOff,type Spot} from './face-off'
 import {fieldOf,worn} from './opposite'
 import {colourBeside,colourOf} from './team'
 import {deciders} from './gate'
@@ -72,10 +72,42 @@ export function relay(){if(now?.on){lay(now);now.shown=calm()?1:.001;now.at=Math
 // drawn again and answers between two parts of the work.
 let raising=0
 export function raiseCrane(){
- const c=app.course,horse=app.horse,mine=++raising,{steps}=app.view
- quality();prepareRide(c,horse,true)
+ const c=app.course,horse=app.horse,mine=++raising
  // The one who stands opposite has a face of his own, and it is on its way while the ring is built.
- const him=opposite(c);if(him)fetching(him,c.entry?.rider)
+ const him=opposite(c),old=him&&ringOf(c,horse),until=performance.now()+wait
+ const first=()=>{
+  if(mine!==raising)return
+  // The files lie on this computer: a moment, and no more than that.
+  if(old&&him&&fetching(him,c.entry?.rider)&&performance.now()<until){setTimeout(first,30);return}
+  if(old&&him&&!fetching(him,c.entry?.rider))ahead(old,c,horse,him)
+  build(c,horse,mine,him)
+ }
+ first()
+}
+const wait=600
+// BEFORE A JUMP-OFF THE RING OF THE FIRST ROUND STILL STANDS, and the shorter course is built from
+// the ground. That takes seconds, and in them the page had two names and a dark hall. So the two
+// meet in the old ring first, for one photograph, and it stands behind the page until the new one is there.
+function ringOf(c:Course,horse:number){
+ const r=app.run?.rec,old=r?.c
+ return old&&old!==c&&!app.view.stands(c,horse)&&sameRing(old,c)&&app.view.stands(old,horse)?old:undefined
+}
+function ahead(old:Course,c:Course,horse:number,him:Placed){
+ const page=ui.querySelector<HTMLElement>('.before'),ground=page?.querySelector<HTMLImageElement>('.ground');if(!ground)return
+ app.view.dropGhost();app.view.reset();const p=placeOf(old,horse),{optics}=app.view,was=optics.still
+ try{
+  p.him=him;face(p,c.entry?.rider);const f=p.face;if(!f?.his)return
+  optics.still=true;look(f.stand,.1);for(let i=0;i<gathered;i++)meet(p,f,1/60)
+  const w=Math.min(1600,canvas.width),copy=document.createElement('canvas');copy.width=w;copy.height=Math.round(w*canvas.height/canvas.width)
+  copy.getContext('2d')!.drawImage(canvas,0,0,copy.width,copy.height)
+  copy.toBlob(b=>{if(!b||!ground.isConnected)return;const url=URL.createObjectURL(b);ground.onload=()=>URL.revokeObjectURL(url);ground.style.setProperty('--hx','.5');ground.src=url;ground.classList.add('own')},'image/jpeg',.9)
+ }catch(e){console.error(e)}finally{optics.still=was;part(p);app.view.lend();app.view.reset()}
+}
+// Pictures that are laid over each other for the photograph, so that its edges are smooth.
+const gathered=6
+function build(c:Course,horse:number,mine:number,him?:Placed){
+ const {steps}=app.view
+ quality();prepareRide(c,horse,true)
  const on=()=>{
   if(mine!==raising)return
   if(steps.open){steps.next();later()}else if(him&&fetching(him,c.entry?.rider))later();else stand(c,horse,him)
@@ -99,11 +131,11 @@ function sun():[number,number]|undefined{
  const x=best.position.x-best.target.position.x,z=best.position.z-best.target.position.z;return Math.hypot(x,z)>.3*Math.abs(best.position.y-best.target.position.y)?[x,-z]:undefined
 }
 // The two take their places. The other one is a whole rider with a horse, as at the prize-giving.
-function face(p:Place){
+function face(p:Place,rider=p.c.entry?.rider){
  const aspect=p.win.w/p.win.h,white=(app.view.scene.userData.white as number|undefined)??1
  p.cloth?.dispose();p.cloth=undefined;p.face=faceOff(p.c,aspect,!!p.him,sun());if(!p.face)return
  const own=colourOf(mountOf(p.c,p.horse));let other:string|undefined
- if(p.face.his&&p.him){app.view.prepareGhost(p.him,worn(),true);other=colourBeside(looksOf(p.him,worn(),p.c.entry?.rider),own)}
+ if(p.face.his&&p.him){app.view.prepareGhost(p.him,worn(),true);other=colourBeside(looksOf(p.him,worn(),rider),own)}
  p.cloth=shade(p.face.stand,aspect,p.face.back,white,own,other);app.view.scene.add(p.cloth.mesh);p.lamp??=new Soft(app.view.scene)
 }
 function placeOf(c:Course,horse:number):Place{
