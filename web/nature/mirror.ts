@@ -5,6 +5,7 @@
 import * as T from 'three'
 import {economy} from '../lite'
 import {headless} from '../saddle-view'
+import {alone,still} from '../view/feed'
 import type {Renderer} from '../render'
 
 // spot: middle of the patch (x and z of the world), half its size, strength.
@@ -33,27 +34,28 @@ export function under(camera:T.PerspectiveCamera,eye:T.Vector3,level:number,spot
  camera.position.set(eye.x,level-h,eye.z);camera.quaternion.set(0,0,0,1);camera.rotateX(Math.PI/2);camera.near=h;camera.far=h+8
  camera.projectionMatrix.makePerspective(-s-x,s-x,s-z,-s-z,h,h+8,camera.coordinateSystem);camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();camera.updateMatrixWorld();return camera
 }
-export function pairReflection(sc:T.Scene,key:T.DirectionalLight,actor:T.Group,rider:T.Group){
+export function pairReflection(sc:T.Scene,actor:T.Group,rider:T.Group){
  const level=sc.getObjectByName('Living water')?.userData.level as ((x:number,z:number)=>number|undefined)|undefined;if(!level)return
- const target=new T.WebGLRenderTarget(512,512,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter}),feed=new T.Scene(),camera=new T.PerspectiveCamera(),sun=new T.DirectionalLight(key.color,key.intensity),spot=pairMirror.spot.value,small:T.Object3D[]=[]
- feed.add(sun,sun.target,new T.HemisphereLight(0xe0edff,0xbca588,1.45));pairMirror.pairMap.value=target.texture;spot.w=0
+ const target=new T.WebGLRenderTarget(512,512,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter}),camera=new T.PerspectiveCamera(),spot=pairMirror.spot.value,small:T.Object3D[]=[]
+ pairMirror.pairMap.value=target.texture;spot.w=0
  // What the hooves throw up is mirrored too: the same drops, seen from below.
  const spray=sc.getObjectByName('Thrown footing') as T.Mesh|undefined,twin=spray&&new T.Mesh(spray.geometry,spray.material)
- if(twin){twin.frustumCulled=false;twin.matrixAutoUpdate=false;feed.add(twin)}
+ if(twin){twin.frustumCulled=false;twin.matrixAutoUpdate=false}
+ const mirrored=twin?[twin,actor]:[actor]
  return {
   update(r:Renderer,lens:T.PerspectiveCamera){
    spot.w=0;const {x,y,z}=actor.position,top=level(x,z);if(top===undefined||!actor.visible||y-top>1.2||lens.position.y-top<.06||lens.position.distanceToSquared(actor.position)>60*60||r.getRenderTarget())return
-   patchFor(lens.position,x,z,top,spot);under(camera,lens.position,top,spot);sun.position.copy(key.position);sun.target.position.copy(key.target.position)
-   const parent=actor.parent!,shown=rider.visible,masked=!!rider.userData.headless,clear=r.getClearColor(Object.assign(new T.Color(),{a:0})),alpha=r.getClearAlpha()
+   patchFor(lens.position,x,z,top,spot);under(camera,lens.position,top,spot)
+   const shown=rider.visible,masked=!!rider.userData.headless,clear=r.getClearColor(Object.assign(new T.Color(),{a:0})),alpha=r.getClearAlpha()
    try{
-    r.info.render.frame++;if(twin)twin.visible=spray!.visible;feed.add(actor);rider.visible=true;if(masked)headless(rider,false);actor.traverseVisible(o=>{if(o instanceof T.Mesh&&fine.test(o.name||o.parent?.name||''))small.push(o)});for(const o of small)o.visible=false;r.setRenderTarget(target);r.setClearColor(0,0)
-    const brief=economy(true);try{r.render(feed,camera)}finally{economy(brief)}
-   }finally{for(const o of small)o.visible=true;small.length=0;r.setClearColor(clear,alpha);r.setRenderTarget(null);parent.add(actor);rider.visible=shown;if(masked)headless(rider,true)}
+    r.info.render.frame++;if(twin)twin.visible=spray!.visible;rider.visible=true;if(masked)headless(rider,false);actor.traverseVisible(o=>{if(o instanceof T.Mesh&&fine.test(o.name||o.parent?.name||''))small.push(o)});for(const o of small)o.visible=false;r.setRenderTarget(target);r.setClearColor(0,0)
+    const brief=economy(true);try{alone(sc,mirrored,()=>still(r,()=>r.render(sc,camera)))}finally{economy(brief)}
+   }finally{for(const o of small)o.visible=true;small.length=0;r.setClearColor(clear,alpha);r.setRenderTarget(null);rider.visible=shown;if(masked)headless(rider,true)}
   },
   warm(r:Renderer){
-   const parent=actor.parent!,shown=rider.visible,masked=!!rider.userData.headless
-   feed.add(actor);rider.visible=true;if(masked)headless(rider,false)
-   try{r.setRenderTarget(target);r.compile(feed,camera)}finally{r.setRenderTarget(null);parent.add(actor);rider.visible=shown;if(masked)headless(rider,true)}
+   const shown=rider.visible,masked=!!rider.userData.headless
+   rider.visible=true;if(masked)headless(rider,false)
+   try{r.setRenderTarget(target);alone(sc,mirrored,()=>r.compile(sc,camera))}finally{r.setRenderTarget(null);rider.visible=shown;if(masked)headless(rider,true)}
   },
   dispose(){target.dispose();if(pairMirror.pairMap.value===target.texture){pairMirror.pairMap.value=null;spot.w=0}}
  }

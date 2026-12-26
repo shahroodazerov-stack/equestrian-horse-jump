@@ -190,7 +190,7 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
    // A buckle in the shade of the body needs no shadow of its own.
    if(tier.casters)actor.root.traverse(o=>{if(o instanceof T.Mesh&&o.castShadow){if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();o.castShadow=o.geometry.boundingSphere!.radius>=tier.casters}})
    land.relay?.track(actor)
-   if(cinematic)reflection=waterMirror(sc,land.key,actor.root,actor.rider)
+   if(cinematic)reflection=waterMirror(sc,actor.root,actor.rider)
    if(cinematic&&land.relay)land.relay.bind(actor.horse,(model.getObjectByName('Thalia') as T.SkinnedMesh).geometry)
    const marks=land.turfLayer?.records??land.court?.grid.impressions
    const pickup=marks&&deposit(actor.film,!!land.court,c.circuit?.site??0,c.home)

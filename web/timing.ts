@@ -12,6 +12,7 @@ import * as T from 'three'
 import {economy} from './lite'
 import {glance} from './arena/glance'
 import {bake,box,canvasTexture,group,mesh,rand,rod,V} from './mesh'
+import {alone,still} from './view/feed'
 import type {Renderer} from './render'
 import type {Course} from '../content/courses'
 
@@ -110,12 +111,11 @@ function stair(g:T.Group,x:number){
 // A miniature broadcast set. Keep the real skinned horse, rider, tack and
 // lighting independent of the chase camera, with no recursive stadium pass.
 function relay(sc:T.Scene,c:Course,low:boolean){
- const feed=new T.Scene(),set=group(feed)
+ const set=new T.Group()
  const camera=new T.PerspectiveCamera(32,1.5,.1,35)
  set.add(camera)
  const night=c.night,sand=c.circuit?.sand
- const target=new T.WebGLRenderTarget(low?192:384,low?128:256,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})
- target.texture.colorSpace=T.SRGBColorSpace
+ const target=new T.WebGLRenderTarget(low?192:384,low?128:256,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})
  const display=mesh(sc,new T.PlaneGeometry(10.5,7),new T.MeshBasicMaterial({map:target.texture,toneMapped:false}),screenX,screenY,screenZ)
  display.name='Athens live relay';display.castShadow=display.receiveShadow=false
  const backdrop=canvasTexture(1536,512,ctx=>{
@@ -123,13 +123,11 @@ function relay(sc:T.Scene,c:Course,low:boolean){
   relayStand(ctx,!!night)
  })
  backdrop.wrapS=T.RepeatWrapping
- mesh(set,new T.PlaneGeometry(24,8),new T.MeshBasicMaterial({map:backdrop,color:night?0x959fb1:0xffffff}),0,4,-6)
+ mesh(set,new T.PlaneGeometry(24,8),new T.MeshBasicMaterial({map:backdrop,color:night?0x959fb1:0xffffff,fog:false}),0,4,-6)
  const floor=relayFloor(!!sand,!!night),shade=relayShade()
  mesh(set,new T.PlaneGeometry(28,28),floor.material).rotation.x=-Math.PI/2
  mesh(set,new T.PlaneGeometry(6.4,3.2),shade.material,-.65,.008,-1.1).rotation.x=-Math.PI/2
  let subject:Parameters<typeof shade.paint>[0]|undefined
- const key=new T.DirectionalLight(night?0xe7efff:0xfff4da,2.48)
- key.position.set(4,7,4);set.add(key,key.target,new T.HemisphereLight(0xebf3ff,0xd3c398,1.69))
  const frustum=new T.Frustum(),clip=new T.Matrix4()
  let last=-1
  // Cinematic subdivision keeps the sculpt's vertices first. Use its
@@ -149,7 +147,7 @@ function relay(sc:T.Scene,c:Course,low:boolean){
   frustum.setFromProjectionMatrix(clip.multiplyMatrices(lens.projectionMatrix,lens.matrixWorldInverse),lens.coordinateSystem)
   if(lens.position.z<screenZ||!frustum.intersectsObject(display))return false
   if(r.getRenderTarget())return false
-  const parent=actor.parent!,visible=rider.visible,masked=!!rider.userData.headless,full=body?.geometry
+  const visible=rider.visible,masked=!!rider.userData.headless,full=body?.geometry
   set.position.copy(actor.position);set.quaternion.copy(actor.quaternion)
   camera.position.set(1.2,1.55+.55*height,6.28)
   camera.quaternion.setFromRotationMatrix(clip.lookAt(camera.position,V(.11,1.4+.63*height,0),camera.up))
@@ -163,22 +161,22 @@ function relay(sc:T.Scene,c:Course,low:boolean){
    // shadow pass. A new pose must upload both bones and dynamic meshes
    // before this camera draws, even after a long or backwards seek.
    if(r instanceof T.WebGLRenderer)r.info.render.frame++
-   rider.visible=true;if(masked)headless(rider,false);feed.add(actor)
+   rider.visible=true;if(masked)headless(rider,false)
    if(body&&proxy)body.geometry=proxy
    r.setRenderTarget(target)
    const brief=economy(true)
-   try{r.render(feed,camera)}finally{economy(brief)}
+   try{alone(sc,[set,actor],()=>still(r,()=>r.render(sc,camera)))}finally{economy(brief)}
    last=tick
   }finally{
    if(body&&full)body.geometry=full
-   parent.add(actor);rider.visible=visible;if(masked)headless(rider,true);r.setRenderTarget(null)
+   rider.visible=visible;if(masked)headless(rider,true);r.setRenderTarget(null)
   }
   return true
  }
  function dispose(){
   proxy?.dispose()
   target.dispose()
-  feed.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();o.material.map?.dispose();o.material.dispose()}})
+  set.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();o.material.map?.dispose();o.material.dispose()}})
  }
  return {bind,update,dispose,display,track:(actor:typeof subject)=>{subject=actor}}
 }
