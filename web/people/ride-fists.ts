@@ -173,7 +173,7 @@ export function fistsOf(q:Said):[Fist,Fist]{
   const meets=(y:number)=>{const want=row(y);let q=.20;for(let k=0;k<45;k++)q+=.02/(1+exp((want-lies_[k])/.022));return q},soft_=(v:number)=>.5*(v+sqrt(v*v+.0006))
   // They lie low in the picture, fists and cuffs and a piece of sleeve from the lower corners. Only where he has something to do with them, as when
   // he claps the neck, they come up into it.
-  {const does=act?ramp(max(...act.hands.map(q=>max(q.off,q.air,q.neck)),act.long),0,.5):0,near=meets(.55*lets+mix(mix(.85,.80,does)+.01*take-.06*Math.tanh(max(0,-side*lens.z)/.3),mix(.85,.83,does),crest)),most=max(near+.02,meets(.75*lets+mix(mix(.83,.74,does),mix(.77,.734,does),crest)));x=near+soft_(x-near);x=most-soft_(most-x)}
+  {const does=act?ramp(max(...act.hands.map(q=>max(q.off,q.air,q.neck)),act.long),0,.5):0,lower=.02*tall*ground*(1-does),near=meets(.55*lets+mix(mix(.85,.80,does)+lower+.01*take-.06*Math.tanh(max(0,-side*lens.z)/.3),mix(.85,.83,does),crest)),most=max(near+.02,meets(.75*lets+mix(mix(.83,.74,does)+lower,mix(.77,.734,does),crest)));x=near+soft_(x-near);x=most-soft_(most-x)}
   // Where the neck still stands beside the middle of the picture, with reduced motion most of all, because that lens does
   // not go over with him in a turn:
   // the hand on that side goes a little further along it and nearer to the mane, no further out than the edge.
