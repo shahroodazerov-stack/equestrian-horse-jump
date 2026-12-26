@@ -174,26 +174,27 @@ export class Leaves{
  // through between them.
  umbel(x:number,y:number,z:number,r:number,n:P3,o:Card={}){
   if(this.low){this.knob('geraniums',x,y,z,r,n,{...o,whole:true});return}
-  const m=this.fine>.75?30:20,was=this.casts,l=Math.hypot(...n)||1,c=o.tint??white,Q=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(n[0]/l,n[1]/l,n[2]/l)),D=new T.Vector3()
+  const m=this.fine>.75?24:18,was=this.casts,l=Math.hypot(...n)||1,c=o.tint??white,Q=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(n[0]/l,n[1]/l,n[2]/l)),D=new T.Vector3()
   this.knob('geraniums',x,y,z,r*.52,n,{...o,tint:new T.Color(c.r*.34+.03,c.g*.38+.06,c.b*.30+.02),ao:.6,whole:true});this.casts=false
   for(let i=0;i<m;i++){const h=1-1.72*(i+.5)/m,a=i*2.39996+.5*this.r(),e=sqrt(1-h*h),q=r*(.86+.24*this.r()),t=.84+.26*this.r();D.set(e*cos(a),h,e*sin(a)).applyQuaternion(Q);this.face(this.r()<.3?'gentians':'floretA',x+D.x*q,y+D.y*q,z+D.z*q,[D.x+.5*(this.r()-.5),D.y+.5*(this.r()-.5)+.1,D.z+.5*(this.r()-.5)],r*(.72+.24*this.r()),this.r()*6.3,{sway:o.sway??.4,bloom:true,ao:.62+.38*(h*.5+.5),tint:new T.Color(c.r*t,c.g*t,c.b*t),n:[D.x*.8,D.y*.8+.2,D.z*.8]})}
   this.casts=was
  }
- // A marigold in a bed: three frilled layers one over the other, each with the picture of a whole head, turned and
+ // A marigold in a bed: two frilled layers one over the other, each with the picture of a whole head, turned and
  // tilted its own way. The rims are cut out petal by petal, so the outline is ragged and the shade between is real.
  private frilled(x:number,y:number,z:number,r:number,n:P3,o:Card&{whole?:boolean}){
-  const [cx,cy,cr]=this.r()<.6?[.225,.225,.185]:[.17,.68,.152],[X0,Y0,S0]=at.get('marigolds')!,c=o.tint??white,ao=o.ao??1,N=6,ripe=.90+.18*this.r(),Q=new T.Quaternion(),lean=.22
+  const [cx,cy,cr]=this.r()<.6?[.225,.225,.185]:[.17,.68,.152],[X0,Y0,S0]=at.get('marigolds')!,c=o.tint??white,ao=o.ao??1,N=5,two=this.r()<.26,ripe=.90+.18*this.r(),Q=new T.Quaternion(),lean=.22
   // How wide, how high its middle and its rim, how light.
-  for(const [i,[R,mid,rim,l]] of ([[1.14,.22,o.whole?-.74:-.48,.60],[1.08,.62,-.10,.84],[.88,.82,.30,1.04]] as const).entries()){
+  // Of a bed full of them more than half stand behind others: one layer that falls down all round is enough there.
+  for(const [i,[R,mid,rim,l]] of (two?[[1.18,.34,o.whole?-.70:-.42,.66],[1.0,.84,.12,1.0]] as const:[[1.16,.66,-.30,.92]] as const).entries()){
    const base=this.pos.length/3,turn=this.r()*6.3,own=this.r()*6.3
    Q.setFromUnitVectors(v.set(0,0,1),w.set(n[0]+lean*(this.r()-.5),n[1]+lean*(this.r()-.5),n[2]+lean*(this.r()-.5)).normalize())
    for(let k=0;k<=N;k++){
-    const a=turn+k*2*PI/N,f=k?R*(.93+.14*this.r()):0,h=k?rim+.16*(this.r()-.5):mid,e=k?1.10*(i===2?.90:1):0,g=l*ripe*(k?1:.80)
+    const a=turn+k*2*PI/N,f=k?R*(.93+.14*this.r()):0,h=k?rim+.16*(this.r()-.5):mid,e=k?1.16*(i?.92:1):0,g=l*ripe*(k?1:.80)
     v.set(f*cos(a),f*sin(a),h).applyQuaternion(Q);this.pos.push(x+v.x*r,y+v.y*r,z+v.z*r);v.set(.9*f*cos(a),.9*f*sin(a),.55+.45*h).normalize().applyQuaternion(Q);this.nor.push(v.x,v.y+.12,v.z)
     this.uv.push((X0+(cx+cr*e*cos(own+a))*S0)/wide,1-(Y0+(cy+cr*e*sin(own+a))*S0)/high);this.col.push(c.r*g,c.g*g**1.3,c.b*g**1.3);this.leaf.push(ao*(k?.62+.38*l:.72),o.sway??.25,1,o.dull??0)
    }
    for(let k=1;k<=N;k++)this.idx.push(base,base+k,base+k%N+1)
-   if(this.casts&&i===1)for(let k=2;k<N;k++)this.cast.push(base+1,base+k,base+k+1)
+   if(this.casts&&!i)for(let k=2;k<N;k++)this.cast.push(base+1,base+k,base+k+1)
   }
  }
  // One garden rose, petal by petal: a heart that is still rolled up, three petals close round it, then those that
@@ -271,7 +272,7 @@ export class Leaves{
    }
    return
   }
-  if(this.low)n=round(n*.45);else if(balls){n=round(n*(this.fine>.5?1.5:1.25));size*=name==='marigolds'?.27:.34}else if(this.fine<=.5){n=round(n*.75);size*=1.12}
+  if(this.low)n=round(n*.45);else if(balls){const gold=name==='marigolds';n=round(n*(gold?.86:this.fine>.5?1.5:1.25));size*=gold?.325:.34}else if(this.fine<=.5){n=round(n*.75);size*=1.12}
   for(let i=0;i<n;i++){
    const h=from+(1-from)*(1-(i+.5)/n),a=i*2.39996+this.r()*.7,c=sqrt(max(0,1-h*h)),d=.90+.16*this.r()
    const nx=c*cos(a),nz=c*sin(a),yaw=atan2(nx,nz)+(this.r()-.5)*.9,tilt=-Math.asin(h)*.8+(this.r()-.5)*.6,s=size*(.78+.44*this.r()),up=upright.has(name)
