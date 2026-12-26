@@ -104,7 +104,10 @@ try{
  await act('c-tab1')
  const stops=()=>p.locator('.year .stop').evaluateAll(l=>l.map(e=>e.dataset.show)),drawn=await stops();assert.ok(drawn.length>3)
  await p.locator('[data-act="c-show'+drawn[1]+'"]').click();await act('c-unplan'+drawn[1]);await act('c-tab1');assert.deepEqual(await stops(),drawn.filter((_,i)=>i!==1))
- await act('c-filter2');const other=await p.locator('.year [data-show]').evaluateAll((l,had)=>l.map(e=>e.dataset.show).find(id=>!had.includes(id)),drawn);await act('c-show'+other);await act('c-plan'+other);await act('c-tab1');await act('c-filter0');assert.ok((await stops()).includes(other))
+ // Every career is drawn anew, and some of these shows do not take a beginner yet.
+ await act('c-filter2');const others=await p.locator('.year [data-show]').evaluateAll((l,had)=>l.map(e=>e.dataset.show).filter(id=>!had.includes(id)),drawn);
+ let other;for(const id of others){await act('c-show'+id);if(await p.locator('[data-act="c-plan'+id+'"]').count()){other=id;break}await act('c-tab1');await act('c-filter2')}
+ assert.ok(other,'A show that is open and not in the plan');await act('c-plan'+other);await act('c-tab1');await act('c-filter0');assert.ok((await stops()).includes(other))
  await act('c-replan');assert.deepEqual(await stops(),drawn)
  // A horse for sale: the question, the papers, an offer nobody takes seriously.
  await act('c-tab2');await act('c-sub1');await act('c-lot0')

@@ -210,6 +210,8 @@ function fill(m:Memory,e:Entry,lang:Lang,l:Line,old?:Page):Line{
 }
 const placeOf=(p:Page)=>{const f=[...p.facts].reverse().find(f=>'place' in f&&f.place);return f&&'place' in f?f.place:undefined}
 // What stands on the cover: the name that is on no start list, once he has told it.
+// What he wrote last that mattered: the newest of the last three lines, unless only little happened.
+export const lately=(m:Memory,h:number,lang:Lang='en'):Page|undefined=>{const l=pages(m,h,lang).slice(-3).reverse();return l.find(p=>p.z>=60)??l[0]}
 export function cover(m:Memory,h:number,seed:number,lang:Lang='en'):{name:string,means?:string,horse:string}{
  const k=m.horses[h],[name,en,de]=nick(m,h,seed),told=said(m,'notebook').some(s=>s.h===h);return {name:told?name:k.name,...(told?{means:lang==='de'?de:en}:{}),horse:k.name}
 }
