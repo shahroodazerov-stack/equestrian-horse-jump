@@ -1,7 +1,8 @@
 // DOES ANYTHING DRAW BEFORE ITS SHADERS ARE READY? A driver on Linux has every shader at once, so
 // nobody sees it there; on Windows such a picture stops the screen until the driver is done. Here
 // each shader pretends to need some seconds, and everything that draws with one before is named.
-//   node tools/windows/slow-driver.mjs GAME [stop...]     stops: ride lesson yard (all of them)
+//   node tools/windows/slow-driver.mjs GAME [stop...]     stops: ride lesson yard stable (all of them)
+// The two halves of the packed game are one with a comma: 'Showjumper/resources/game,Showjumper 2/game'.
 //   SECONDS=4 ...                                         how long a shader takes
 // A short shader, such as that of a blur, is only counted: Windows has it in a few hundredths of a second.
 // Nothing is really drawn. The game takes the computer for one with a real card.
@@ -9,12 +10,12 @@ import {createServer} from 'node:http'
 import {readFile} from 'node:fs/promises'
 import {extname,join} from 'node:path'
 import {chromium} from 'playwright'
-const [game,...asked]=process.argv.slice(2),stops=asked.length?asked:['ride','lesson','yard'],slow=+(process.env.SECONDS??4)*1000
+const [game,...asked]=process.argv.slice(2),stops=asked.length?asked:['ride','lesson','yard','stable'],slow=+(process.env.SECONDS??4)*1000
 if(!game)throw Error('node tools/windows/slow-driver.mjs GAME')
 const kinds={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.wasm':'application/wasm','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2'}
 const server=createServer(async(q,r)=>{
  const name=decodeURIComponent(q.url.split('?')[0]).replace(/\/$/,'/index.html')
- try{if(name.includes('..'))throw 0;const body=await readFile(join(game,name));r.writeHead(200,{'content-type':kinds[extname(name)]??'application/octet-stream'}).end(body)}catch{r.writeHead(404).end()}
+ try{if(name.includes('..'))throw 0;let body;for(const part of game.split(','))body??=await readFile(join(part,name)).catch(()=>undefined);if(!body)throw 0;r.writeHead(200,{'content-type':kinds[extname(name)]??'application/octet-stream'}).end(body)}catch{r.writeHead(404).end()}
 })
 await new Promise(go=>server.listen(0,'127.0.0.1',go))
 function driver(slow){
@@ -43,6 +44,6 @@ try{
  await settle();await tell('first page')
  if(stops.includes('ride')){await page.keyboard.press('KeyW');await settle();await page.keyboard.down('KeyW');await page.waitForTimeout(3000);await page.keyboard.up('KeyW');await tell('ride')}
  await page.keyboard.press('Escape');await page.waitForTimeout(300);await press('home');await settle();await tell('menu')
- for(const [stop,act] of [['lesson','lesson3'],['yard','yard']])if(stops.includes(stop)){await press(act);await page.waitForTimeout(700);await settle();await tell(stop);await press('home');await page.waitForTimeout(400)}
+ for(const [stop,act] of [['lesson','lesson3'],['yard','yard'],['stable','circuit stable']])if(stops.includes(stop)){for(const a of act.split(' ')){await press(a);await page.waitForTimeout(700)}await settle();await tell(stop);await press('home');await page.waitForTimeout(400)}
 }finally{await browser.close();server.close()}
 console.log(bad?bad+' pictures come before their shaders':'Nothing is drawn before its shaders are ready');process.exitCode=bad?1:0

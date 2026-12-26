@@ -57,9 +57,9 @@ export function move(way:Way){
  if(first&&box(first).top>a.bottom)best=first
  const body=ui.querySelector('.body')
  if(!flat&&!(best&&body?.contains(best))&&(body?.contains(from)||sign<0)&&scroll(body,sign))return
- // Off the end of a column, start again at the other side.
+ // Off the end of a column, start again at the other side, as the eye sees it: the main button comes last in the text.
  if(!best&&!flat){
-  const column=list.filter(e=>{const b=box(e);return b.left<a.right&&b.right>a.left})
+  const column=list.filter(e=>{const b=box(e);return b.left<a.right&&b.right>a.left}).sort((p,q)=>box(p).top-box(q).top)
   best=sign>0?column[0]:column.at(-1)
  }
  take(best)
