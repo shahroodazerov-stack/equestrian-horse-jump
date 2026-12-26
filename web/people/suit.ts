@@ -144,7 +144,8 @@ export function suitMaterial(stuffs:readonly [Piece,Stuff][],extra:string,jaw:{v
     // fibres catch what comes from the open sky behind the lens and hand it on whatever their dye is, so shoulders, blades and
     // creases stand out of it. Of a light cloth that is nothing.
     if(sheens_[kind_].w>0.){
-     vec3 dye_=max(diffuseColor.rgb,vec3(.004));float dark_=1.-smoothstep(.03,.16,dot(dye_,vec3(.2126,.7152,.0722))),from_=clamp(.5+.5*dot(normal,vec3(-.42,.78,.46)),0.,1.);
+     // Scarlet is dark to the eye too, and is no board: a strong dye counts as light, or red cloth in the shade goes grey.
+     vec3 dye_=max(diffuseColor.rgb,vec3(.004));float dark_=1.-smoothstep(.03,.16,dot(dye_,vec3(.2126,.7152,.0722))+.5*(max(dye_.r,max(dye_.g,dye_.b))-min(dye_.r,min(dye_.g,dye_.b)))),from_=clamp(.5+.5*dot(normal,vec3(-.42,.78,.46)),0.,1.);
      reflectedLight.indirectDiffuse+=reflectedLight.indirectDiffuse/dye_*vec3(.048,.052,.060)*dark_*from_*from_*from_;
     }`)
  }

@@ -146,10 +146,13 @@ export function worsted(tone:T.Color,fit:Build,front:[number,number],pipe?:T.Col
    // How many metres one turn round it and the whole way along it are at this place, on the coat as it was sewn.
    vec2 far_;if(arm_<0){vec2 r_=vec2((q.x-.03)/.13,q.z/.20);far_=vec2(6.2831853*max(.05,length(vec2(.13*r_.y,.20*r_.x))),-.80);}
    else{int k_=7*arm_;vec3 r_=q-way_[k_],d_=way_[k_+1];float s_=dot(r_,d_),u_=clamp(s_,.08,.50);r_-=s_*d_+way_[k_+2]+u_*(way_[k_+3]+u_*way_[k_+4]);far_=vec2(6.2831853*max(.02,length(r_))*(arm_>0?1.:-1.),.52);}
-   run_=hem_*h_.xy/far_*(gl_FrontFacing?1.:-1.);slope_=vec2(0.);}
+   // Sleeve and trunk each have pictures of their own. At the armhole both are sewn flat.
+   run_=hem_*smoothstep(.0,.028,abs(set_))*h_.xy/far_*(gl_FrontFacing?1.:-1.);slope_=vec2(0.);}
   if(trim.a<.25){float o_=hung_(q);slope_+=vec2(hung_(q+dFdx(q)),hung_(q+dFdy(q)))-o_;}
   fold=vec2(0.);deep_=hem_*min(1.,2.6*h_.w);
   if(trunk&&trim.a<.25){vec3 x_=dFdx(q),y_=dFdy(q);vec2 l_=loin_(q);float gone_=exp(-sq_(max(length(x_),length(y_))/.014));slope_+=gone_*(vec2(loin_(q+x_).x,loin_(q+y_).x)-l_.x);deep_=min(1.,deep_+l_.y);}
+  // In the pit of the arm the cloth lies folded against itself. Little light gets in there.
+  {float pit_=exp(-sq_(set_/.050)-sq_(max(0.,abs(sl.y+.105)-.030)/.040));deep_=max(deep_,.58*pit_);}
   if(!trunk)rub_=.8*smoothstep(.0,.006,h_.z);
   else if(trim.a<.25){
    // Sitting closes the hip: in front the coat breaks over the lap, and it is drawn to its buttons.
