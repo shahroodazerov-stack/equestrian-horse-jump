@@ -14,7 +14,7 @@ import {pace} from '../../content/classes'
 import {places} from '../../content/season-plan'
 import type {HorseRecord} from '../../content/horse'
 import type {HorseKey,RiderKey,Why} from '../../content/season-ratings'
-import {riderKeys} from '../../content/season-ratings'
+import {horseKeys,riderKeys} from '../../content/season-ratings'
 import {gainOf,swingOf,natureOf,railOf,seenOf,type Mount,type Rival} from '../rivals'
 import type {Round} from './facts'
 
@@ -31,6 +31,11 @@ export const horse=(h:Mount):HorseRating=>({...natureOf(h),all:within(h[2])})
 export function horseOf(h:Pick<HorseRecord,'traits'|'training'|'trust'>):HorseRating{
  const t=h.traits,w=h.training,r={power:within(.62*t.power+.26*t.scope+.12*w.strength),care:within(.88*t.care+.12*w.technique),courage:within(.8*t.courage+.2*h.trust),stamina:within(.82*t.stamina+.18*w.strength),rideability:within(.45*w.rideability+.4*(100-t.temper)+.15*h.trust)}
  return {...r,all:within(.32*r.power+.26*r.care+.18*r.courage+.12*r.stamina+.12*r.rideability)}
+}
+
+// Of several horses in a row, what this one has more of than the others, and what less.
+export function plainly(all:readonly HorseRating[],at:number):{most:HorseKey,least:HorseKey}{
+ const off=(k:HorseKey)=>all[at][k]-all.reduce((n,r)=>n+r[k],0)/all.length,by=[...horseKeys].sort((a,b)=>off(b)-off(a));return {most:by[0],least:by.at(-1)!}
 }
 
 // --- You -------------------------------------------------------------------------

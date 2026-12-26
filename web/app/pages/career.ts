@@ -1,5 +1,5 @@
 import {say,tr} from '../../../content/text'
-import {coat} from '../../../content/coats'
+import {coat,css} from '../../../content/coats'
 import {former,opened} from '../../contest'
 import {careerPages} from '../../career-pages'
 import {arrival,known,signed} from '../../career/arrival/play'
@@ -25,7 +25,8 @@ former.of=()=>app.disk?.career?.state
 export const career=careerPages({
  disk:()=>app.disk,store:persist,page,home:goHome,toast,
  // Jumping rounds end before three minutes, a ride across country takes longer.
- time:s=>s<180?seconds(s):minutes(s),colours,head:headOf,coat:i=>say(coat(lookOf(i).horse.coat).label),aids:assists,help:()=>app.cfg.help,preview(list){previewArena(list);offer(app.disk.career!)},
+ time:s=>s<180?seconds(s):minutes(s),colours,head:headOf,coat:i=>say(coat(lookOf(i).horse.coat).label),
+ shade:i=>{const c=coat(lookOf(i).horse.coat);return `linear-gradient(90deg,${css(c.pale,1.3)} 0 16%,${css(c.coat,1.6)} 48% 72%,${css(c.dark,1.2)} 72%)`},aids:assists,help:()=>app.cfg.help,preview(list){previewArena(list);offer(app.disk.career!)},
  tell:notify,keyed:t=>spoken(t),
  setHelp(n){app.cfg.help=n;settings()},
  led:()=>leads(app.disk,app.cfg),untold:()=>mustBeTold(app.disk,app.cfg),
