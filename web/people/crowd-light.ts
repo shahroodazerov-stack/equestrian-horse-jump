@@ -139,7 +139,7 @@ export const crowdLight=`
   ambient*=mix(.42+.16*ahead_,1.30,side_)*(1.-.66*gap_)*open_*1.27*(vec3(1.)+ringGlow*(.55-.45*up_+1.45*roofed));
   // Behind a rope in a park the whole meadow shines from below and half the sky from behind: whoever has the sun at the
   // back is still as bright as the grass he stands on.
-  ambient*=mix(1.55-.25*up_,1.,ringed);ambient+=ambient*seatGlow*deep*.55;
+  ambient*=mix(1.45-.25*up_,1.,ringed);ambient+=ambient*seatGlow*deep*.55;
   // A roof over a stand has one open side, and that is where everybody looks. The sunlit ring and the low sky stand in
   // it, so faces, shirt fronts and hands have light while backs, laps and the gaps between two people have none. In
   // photographs of such stands the first rows have most of it, every tenth thing is as bright as the ground outside, and half of them lie in the dark.
@@ -147,8 +147,10 @@ export const crowdLight=`
   float side2_=opened*ringed*(1.-smoothstep(.45,1.,around.x))*mix(.70,1.30,smoothstep(.02,.35,around.x))*smoothstep(0.,.85,dot(slope,normalize(ring_+up3*.22)))*(1.-.92*deep)*(1.-.80*gap_);
   // Lamps and a sun without a shadow map still stand above the heads.
   // Out in the country the whole sun falls on them from behind the lens, and their faces would be white paper.
-  direct*=mix(1.,1.-.80*deep,beamed)*(1.-.52*gap_)*mix(.66,1.,ringed);shine*=open_*.7*side_;
+  direct*=mix(1.,1.-.80*deep,beamed)*(1.-.52*gap_)*mix(.60,1.,ringed);shine*=open_*.7*side_;
   direct+=side2_*(noon_*mix(ringGlow,vec3(dot(ringGlow,vec3(.333))),.5)*.52+whole_*mix(2.1,1.35,smoothstep(.4,2.,dot(noon_,vec3(1.))/max(1e-4,dot(whole_,vec3(1.))))));
+  // A low sun and a bright sky together would bleach faces and pale shirts: beside grass the lens closes a little for them.
+  float full_=dot(direct+ambient,vec3(.2126,.7152,.0722));float held_=mix(1./(1.+1.7*max(0.,full_-.20)),1.,ringed);direct*=held_;ambient*=held_;
  }`
 export const crowdLit=`{vec3 sun_=vec3(0.),noon_=vec3(0.);
  #if NUM_DIR_LIGHTS>0
