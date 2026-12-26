@@ -49,6 +49,29 @@ export function waterSheets(){
  const lace=new Uint8Array(4*n*n);for(let i=0;i<n*n;i++){lace[4*i]=clip(net[i])*255;lace[4*i+1]=clip(light[i]/4*.25)*255;lace[4*i+2]=clip((soft[i]-.28)/.5)*255;lace[4*i+3]=q()*255}
  return made={waves:finish(wave,n),lace:finish(lace,n)}
 }
+// Froth. What is white on water is a skin of bubbles, and it goes as they burst: round holes of all sizes open in it, grow and
+// run together until only strands and knots are left. Red says how far a spot lies from the nearest hole, as the
+// share of the whole that lies nearer to one: cut at nought it is a dense skin, cut higher it is torn lace, cut higher still a few crumbs. Green is
+// the same for small bubbles, blue a slow cloud that lets one place burst before the other.
+let froth_:T.DataTexture|undefined
+export function frothSheet(){
+ if(froth_)return froth_
+ const n=512,m=n-1,q=rand(60607),holes=(many:number,r0:number,r1:number,p:number)=>{const f=new Float32Array(n*n).fill(3);for(let k=0;k<many;k++){const u=(k+.5)/many,r=r1*(r0/r1)**(u**p),X=q()*n,Y=q()*n,squash=.72+.56*q(),turn=q()*3.14,c=Math.cos(turn),s=Math.sin(turn),e=q()*6.28,R=Math.ceil(r*2.5);for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++){const a=(x*c+y*s)*squash,b=(y*c-x*s)/squash,w=1+.16*Math.sin(3*Math.atan2(b,a)+e),d=Math.hypot(a,b)/(r*w)-1,i=(Math.floor(Y+y)&m)*n+(Math.floor(X+x)&m);if(d<f[i])f[i]=d}}return f}
+ const even=(f:Float32Array)=>{const many=new Uint32Array(4096),at=(v:number)=>Math.min(4095,Math.max(0,Math.floor((v+1)*1024)));for(const v of f)many[at(v)]++;for(let i=1;i<4096;i++)many[i]+=many[i-1];for(let i=0;i<f.length;i++)f[i]=many[at(f[i])]/f.length;return f}
+ const big=even(holes(420,7,62,.75)),small=even(holes(2600,2.6,15,.8)),soft=new Float32Array(n*n)
+ for(let o=0,cells=3,w=.55;o<4;o++,cells*=2,w*=.52){const v=Array.from({length:cells*cells},q);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const X=x/n*cells,Y=y/n*cells,a=Math.floor(X),b=Math.floor(Y),f=X-a,g=Y-b,u=f*f*(3-2*f),t=g*g*(3-2*g),c=(b+1)%cells*cells,d=(a+1)%cells;soft[y*n+x]+=w*((v[b*cells+a]*(1-u)+v[b*cells+d]*u)*(1-t)+(v[c+a]*(1-u)+v[c+d]*u)*t)}}
+ const out=new Uint8Array(4*n*n);for(let i=0;i<n*n;i++){out[4*i]=big[i]*255;out[4*i+1]=small[i]*255;out[4*i+2]=clip((soft[i]-.28)/.52)*255;out[4*i+3]=255}
+ return froth_=finish(out,n)
+}
+// far: how many metres a pixel covers. gone: 0 a skin that has just been made, 1 crumbs. It gives the cover and its thickness.
+export const frothShader=`
+ uniform sampler2D frothMap;
+ vec2 frothAt(vec2 z,float gone,float px){
+  vec4 a=texture2D(frothMap,z*.36),b=texture2D(frothMap,vec2(z.y,-z.x)*.97+.37);float cut=mix(.02,1.02,gone)+.46*(a.b-.5),soft_=.06+.9*px;
+  float skin=smoothstep(cut-soft_,cut+.05+soft_,a.r),few=.10+.38*gone,fine=smoothstep(few-.12,few+.14,b.g);
+  return vec2(skin*mix(1.,fine,.70*(1.-smoothstep(.04,.2,px))),clamp((a.r-cut)*1.5+.30*b.g,0.,1.));
+ }
+`
 // `sea(q,t,amp)` adds three sizes of waves that run with the wind. amp holds the
 // slope of the swell, the wavelets and the fine ripples. It returns the slope
 // in x and z and the variance of all that is too small to see from here.

@@ -9,8 +9,10 @@ import type {Skyline} from './wild-peaks'
 import {riverOf,tide,waterAt} from '../content/country'
 import {wakeShader,wakeUniform} from './shallows'
 import {breath,setWind,windShader} from './nature/wind'
-import {waterSheets,waveShader} from './nature/waves'
+import {waterSheets,waveShader,frothSheet,frothShader} from './nature/waves'
 import {surfShader} from './nature/strand'
+import {footRings} from './nature/foot-rings'
+import {tarnOf} from './nature/tarn'
 import {breaker} from './nature/breaker'
 import {pondSheets,streams} from './nature/streams'
 import {pondGlass} from './nature/beaver'
@@ -46,10 +48,11 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('along',new T.Float32BufferAttribute(along,2));g.setIndex(index)
  setWind(r.c.land);const sheets=waterSheets()
  const sky=(sc.getObjectByName('Cloud layer') as T.Mesh<T.BufferGeometry,T.ShaderMaterial>|undefined)?.material.uniforms,hills=(sc.getObjectByName('Surveyed horizon') as T.Mesh<T.BufferGeometry,T.ShaderMaterial>|undefined)?.material.uniforms,fog=sc.fog as T.FogExp2|null,w=r.b.water,built=mirrored(r)
+ const tarn=tarnOf(r.c)
  const mat=new T.ShaderMaterial({name:'Living water',side:T.DoubleSide,transparent:true,depthWrite:false,premultipliedAlpha:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,
-  defines:{...built.defines,...(sky?.plate?{SKY:''}:{}),...(sea?{SEA:''}:{}),...(range?{PEAKS:''}:{}),...(hills?.map?{HILLS:''}:{}),...(low?{PLAIN:''}:{}),MARCH:low?12:26},
+  defines:{...built.defines,...(sky?.plate?{SKY:''}:{}),...(sea?{SEA:''}:{}),...(tarn?{TARN:''}:{}),...(range?{PEAKS:''}:{}),...(hills?.map?{HILLS:''}:{}),...(low?{PLAIN:''}:{}),MARCH:low?12:26},
   uniforms:{...built.uniforms,hillMap:hills?.map??{value:null},hillForm:hills?.slope??{value:null},hillSpan:hills?.span??{value:new T.Vector2(0,1)},murk:hills?.murk??{value:1},skyline:{value:range?.map??null},plate:sky?.plate??{value:null},azimuth:sky?.azimuth??{value:0},bias:sky?.bias??{value:1},gain:sky?.gain??{value:1},relief_:{value:r.ground},chart:{value:r.map!},box:{value:r.box},cells:{value:new T.Vector2(r.nx,r.nz)},
-   sun:{value:sun},key:{value:key},fill:{value:fill},clock,touch:wakeUniform,air:{value:fog?.color??new T.Color(.6,.7,.8)},haze:{value:fog?.density??0},wood:{value:crowns(r.b.wood)},bank:{value:new T.Color(r.b.rich).multiplyScalar(.6)},rush:{value:w.rush},breath,waveMap:{value:sheets.waves},laceMap:{value:sheets.lace},...pairMirror,...patchUniforms()},
+   sun:{value:sun},key:{value:key},fill:{value:fill},clock,touch:wakeUniform,air:{value:fog?.color??new T.Color(.6,.7,.8)},haze:{value:fog?.density??0},wood:{value:crowns(r.b.wood)},bank:{value:new T.Color(r.b.rich).multiplyScalar(.6)},rush:{value:w.rush},breath,waveMap:{value:sheets.waves},laceMap:{value:sheets.lace},...(tarn?{tarn_:{value:new T.Vector3(tarn.x,-tarn.v,tarn.half)},peat_:{value:new T.Color(...tarn.peat)}}:{}),...(sea?{frothMap:{value:frothSheet()}}:{}),...pairMirror,...patchUniforms()},
   vertexShader:`attribute vec2 along;varying vec3 at3;varying vec2 flow_;uniform sampler2D relief_;uniform vec4 box;uniform vec2 cells;uniform float clock;
    ${windShader}${surfShader}${liveShader}${patchVertex}
    void main(){vec4 w=modelMatrix*vec4(position,1.);flow_=along;patchAt(w);
@@ -59,7 +62,10 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
    #endif
    at3=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
   fragmentShader:`varying vec3 at3;varying vec2 flow_;uniform sampler2D plate,relief_,chart,skyline,hillMap,hillForm;uniform vec2 hillSpan;uniform float murk;uniform vec4 box;uniform vec2 cells;uniform float azimuth,bias,gain,clock,fill,haze,rush;uniform vec3 sun,key,air,wood,bank;
-   ${noiseShader}${wakeShader}${windShader}${waveShader}${surfShader}${mirrorShader}${mirroredShader}${liveShader}${ringShader}varying float patch_;
+   ${noiseShader}${wakeShader}${windShader}${waveShader}${surfShader}${mirrorShader}${mirroredShader}${liveShader}${ringShader}${sea?frothShader:''}varying float patch_;
+   #ifdef TARN
+   uniform vec3 tarn_,peat_;
+   #endif
    vec3 heavens(vec3 d){
     #ifdef SKY
     float t=clamp(asin(clamp(d.y,0.,1.))/1.5707963,0.,1.),e=t/(bias*(1.-t)+1.),u=fract((atan(d.z,d.x)-azimuth)/6.2831853);vec3 x=min(pow(textureLod(plate,vec2(u,max(.004,e)),0.).rgb,vec3(2.2)),.9975);return x/(1.-x)*gain;
@@ -96,7 +102,8 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
      // The rim is a hand wide on a slope. On flat sand the same rim would be metres wide, so there it is torn and thin.
      float slant=length(vec2(dFdx(D),dFdy(D)))/max(1e-4,length(fwidth(q))*.045),wide_=texture2D(laceMap,q*.071+.4).b;
      float s_=sheet_.z*smoothstep(.02,-.02,D)*mix(.52*smoothstep(.42,.66,wide_),1.,smoothstep(.35,.95,slant));if(s_<.04)discard;
-     float net_=texture2D(laceMap,q*.83).r*.52+texture2D(laceMap,q*2.6+.3).r*.36+.34*texture2D(laceMap,q*.19).b,a_=smoothstep(1.02-.80*s_,1.16-.52*s_,net_)*min(1.,s_*1.5)*.86;if(a_<.02)discard;
+     // It lies as the sheet let it down: a skin that holes eat up, then knots, then nothing. It is a film of bubbles, so the sand shows through.
+     vec2 lies_=ridesOf(q,clock),fr_=frothAt(vec2(q.x,q.y+${(l.strand??0).toFixed(1)}-.35*lies_.x*step(lies_.y,.0)),1.-min(1.,s_*1.12),length(fwidth(q)));float net_=fr_.y,a_=fr_.x*smoothstep(.04,.30,s_)*(.42+.44*fr_.y);if(a_<.02)discard;
      float far_=length(at3-cameraPosition),veil_=1.-exp(-pow(haze*far_,2.));vec3 c_=vec3(.76,.78,.77)*(key*max(.25,sun.y)*(.72+.42*net_)+fill)*.3183;gl_FragColor=vec4(mix(c_,air,veil_)*a_,a_);
      #include <colorspace_fragment>
      return;}
@@ -183,6 +190,10 @@ vec2 a=q;
      sky_=mix(sky_,mix(tree,air,1.-exp(-far*haze)),hit*.94);}
     {vec4 own=pairAt(q,s);sky_=mix(sky_,own.rgb,own.a);}
     vec3 col=sky_*f;float cover=f;
+    #ifdef TARN
+    // Water off the peat is as brown as tea: a hand deep one still sees the stones, a yard deep nothing at all.
+    {float tea=(1.-exp(-max(0.,depth)*4.6))*smoothstep(1.25,.70,length(q-tarn_.xy)/tarn_.z)*(1.-f);vec3 brew=mix(peat_*3.4,peat_,smoothstep(.05,.75,depth))*(key*max(.25,sun.y)+fill)*.3183;col+=brew*tea;cover+=tea;}
+    #endif
     {vec3 hv=normalize(sun-eye);float v2=.0008+all_*1.4;vec2 gl=hv.xz/hv.y+s;float glint=exp(-dot(gl,gl)/(2.*v2))/(6.2832*v2*pow(hv.y,4.))*(.02+.98*pow(1.-clamp(dot(hv,sun),0.,1.),5.));float open_=here?textureLod(chart,uv,0.).b:1.;
      // Facets that catch the sun come and go. Each lives in a cell of the water that
      // stays a few pixels wide at any distance, so the glitter neither boils nor blurs.
@@ -199,17 +210,21 @@ vec2 a=q;
      // where it is, tears into a net and thins until the next one comes.
      vec2 roll=vec2(q.x*.23,ph*3.1+q.x*.02);float tumble=texture2D(laceMap,roll+vec2(0.,clock*.23)).r*.55+texture2D(laceMap,roll*vec2(3.1,2.3)-clock*.11).b*.45;
      float front=swell.y*smoothstep(.0,.030,since)*exp(-since*8.5)*surfSize(ph,q);foam=smoothstep(.40,.86,front*(.20+1.45*tumble));
-     vec2 z=q*.31+.05*vec2(texture2D(laceMap,q*.05+clock*.011).b,texture2D(laceMap,q*.05-clock*.009+.5).b);float net=texture2D(laceMap,z).r*.62+texture2D(laceMap,z*2.7+.2).r*.38;
      float left=swell.y*exp(-since*2.3)*(.55+.75*clouds)+.10*clouds*smoothstep(2.4,.6,D);
      // On the sand a lip of foam runs ahead of the sheet and strands of it stay behind.
-     float lip=max(smoothstep(.34+.5*texture2D(laceMap,q*.37).b,.03,sheet_.x),.62*exp(-max(0.,sheet_.x-.1)*.55))*smoothstep(.13,-.01,D+.07*(texture2D(laceMap,q*.45+.2).b-.5)),skin=smoothstep(.10,-.05,D)*(.34+.4*clouds),
+     float lip=max(smoothstep(.34+.5*texture2D(laceMap,q*.37).b,.03,sheet_.x),.62*exp(-max(0.,sheet_.x-.1)*.55))*smoothstep(.13,-.01,D+.07*(texture2D(laceMap,q*.45+.2).b-.5)),skin=smoothstep(.10,-.05,D)*(.08+.62*smoothstep(.50,.80,.62*texture2D(laceMap,vec2(q.x*.021+.3,(q.y+.35*sheet_.x)*.085)).b+.38*texture2D(laceMap,vec2(q.x*.07,q.y*.21)+.6).b)),
       // Where the sand lies flat the lip would be metres wide and one white floor from afar: there it is torn into islands.
-      flat_=1.-smoothstep(.30,.95,length(vec2(dFdx(D),dFdy(D)))/max(1e-4,px*.045)),isle=smoothstep(.40,.66,texture2D(laceMap,q*vec2(.09,.17)+.4).b);lip*=mix(1.,.16+.62*isle,max(flat_,smoothstep(.03,.14,px)));left=max(left*smoothstep(-.12,.05,D),skin);
-     foam=max(foam,smoothstep(1.-.86*left,1.18-.70*left,net+.14*(grain-.5))*.92);foam=max(foam,lip*smoothstep(.70-.42*lip,1.02-.44*lip,mix(net,texture2D(laceMap,q*1.15+.6).r,.45)+.22*clouds+.14*grain));
-     // Foam has a body: darker in its holes and where it leans away from the sun, brightest on the lumps.
-     float lump=texture2D(laceMap,q*vec2(.62,.47)+.2*since).b*.5+texture2D(laceMap,q*1.9-.1*since).r*.5;white*=mix(1.,.46+.90*lump,smoothstep(.16,.03,px)*.9+.1);foam*=mix(1.,smoothstep(.10,.46,lump+.22*foam),smoothstep(.10,.03,px)*.75);
+      flat_=1.-smoothstep(.30,.95,length(vec2(dFdx(D),dFdy(D)))/max(1e-4,px*.045)),isle=smoothstep(.40,.66,texture2D(laceMap,q*vec2(.09,.17)+.4).b);lip*=mix(1.,.16+.62*isle,max(flat_,smoothstep(.03,.14,px)));left*=smoothstep(-.12,.05,D);
+     // The sheet takes its froth up the sand and drags it back: there it is drawn out into streaks, and it bursts on the way.
+     vec2 rides=ridesOf(q,clock),onto=vec2(q.x+.5*(clouds-.5),(q.y+${(l.strand??0).toFixed(1)})*mix(1.,.50,rides.y)-.9*rides.x*mix(1.,.62,rides.y));
+     vec2 warp=.8*vec2(texture2D(laceMap,q*.05+clock*.011).b,texture2D(laceMap,q*.05-clock*.009+.5).b);
+     vec2 fa=frothAt(q*vec2(.62,.86)+warp,1.-min(.80,left*.92),px),fb=frothAt(onto,1.-min(1.,max(lip*1.1,skin*(1.-.55*rides.y))),px);
+     fa.x*=smoothstep(.05,.28,left);fb.x*=smoothstep(.06,.26,max(lip,skin));float body_=mix(fa.y,fb.y,step(fa.x,fb.x)),film_=max(fa.x,fb.x),net=texture2D(laceMap,q*.31).b;
+     foam=max(foam,film_*mix(.40+.60*body_,1.,smoothstep(.4,1.2,D)));
+     // Froth has a body: thin and grey where it frays, white on its knots, and shaded where it leans away from the sun.
+     float lump=texture2D(laceMap,q*vec2(.62,.47)+.2*since).b*.5+.5*body_;white*=mix(1.,.52+.72*lump,smoothstep(.16,.03,px)*.9+.1);
      // Far out the wind tips a crest over here and there.
-     foam=max(foam,.8*smoothstep(1.2,2.4,D)*smoothstep(.80,.96,texture2D(laceMap,vec2(q.x*.011,q.y*.027)+clock*vec2(.002,.012)).b+.35*(gust-.8))*smoothstep(.35,.8,net));}
+     foam=max(foam,.8*smoothstep(1.2,2.4,D)*smoothstep(.80,.96,texture2D(laceMap,vec2(q.x*.011,q.y*.027)+clock*vec2(.002,.012)).b+.35*(gust-.8))*smoothstep(.35,.7,net));}
     #else
     {float fast=.6+1.4*rush_,shoal=smoothstep(.62,.12,depth)*smoothstep(.0,.05,depth),t0=fract(clock*.21),net=0.,body=0.,grain=texture2D(laceMap,q*1.9).a;
      // White water breaks over the shallows. What it leaves drifts on in rafts that
@@ -237,8 +252,9 @@ vec2 a=q;
    }`})
  mat.userData.emitter=true
  const m=new T.Mesh(g,mat);m.name='Living water';m.frustumCulled=false;m.renderOrder=2;root.add(m)
+ footRings(root,r,{sun,key,fill,clock})
  if(sea)breaker(root,mat,l.strand!,sands,low)
- livingBed(root,new T.Color(...(sea?[.34,.285,.20]:[.205,.142,.080]) as [number,number,number]))
+ livingBed(root,new T.Color(...(sea?[.34,.285,.20]:[.205,.142,.080]) as [number,number,number]),sea?.38:1)
  // The sheet around the horse. The physics says where it lies, the river how high.
  if(!low&&!sea){
   const near=new T.Mesh(patch(),mat);near.name='River around the horse';near.frustumCulled=false;near.renderOrder=2;near.visible=false;root.add(near)

@@ -50,6 +50,7 @@ import {revetment} from './nature/revetment'
 import {beachHuts,claimHuts} from './nature/beach-huts'
 import {eventOf,raiseEvent} from './nature/event'
 import {raiseBeds} from './nature/deep-beds'
+import {raiseTarn,tarnWall} from './nature/tarn'
 import {wayOf} from './nature/progress'
 import {dryFeet} from './nature/rooms-things'
 import {startBox} from './nature/start-box'
@@ -145,6 +146,8 @@ export const planters:Record<string,(s:Site)=>readonly [string,number]>={
  },
  // The Bluegrass: bur oaks two hundred years old alone in the pasture, sugar maples in stands behind them, a white-limbed sycamore where the ground falls to the creek.
  bluegrass:({x,v,edge,crest,d,q})=>{
+  // At the edge of the wood, and wherever the light gets in between the great trees, redbud and dogwood are in flower.
+  if(edge>.30&&edge<.72&&d<150&&noise(x*.043+61,v*.043+9)>.58)return deal(q(),['cherry2',.60,6.8],['cherry1',.40,7.4])
   if(edge<.46||d<42)return deal(q(),['oak0+',.52,17.5],['oak1+',.26,18.5],['oak2+',.10,12.5],['maple3+',.12,20])
   if(noise(x*.018+27,v*.018+5)*.7+noise(x*.06+2,v*.06)*.3-.04*clip(crest)>.52)return deal(q(),['maple1+',.44,17.5],['maple0+',.30,15],['maple2+',.14,12],['oak1+',.12,18])
   return deal(q(),['oak0+',.30,16.5],['oak1+',.28,18],['maple3+',.18,21],['oak2+',.12,12.5],['maple1+',.12,16])
@@ -155,7 +158,7 @@ export const planters:Record<string,(s:Site)=>readonly [string,number]>={
 // How a shrub grows against the common measure: hazel over a rider's knee and more, bramble never.
 const grows:Record<string,number>={hazel0:1.42,briar0:.80,'briar0+':.80}
 // How much room a tree keeps for itself, in metres from its trunk. Without it the crowns of a wood run into one hedge.
-const room:Record<string,(n:string)=>number>={autumn:n=>n.startsWith('oak')?2.9:n.startsWith('maple')?2.5:n.startsWith('beech')?2.2:n.startsWith('pine')?1.6:1.2,shore:n=>n==='pine2'?1.5:1.7,blossom:n=>n.startsWith('cherry')?3.7:n.startsWith('bamboo')?.9:n==='spruce5'?2.2:n.startsWith('spruce')?1.8:2.1,alps:n=>n==='spruce0'||n==='spruce2'?2.4:n==='spruce3'?1.5:n.startsWith('birch')?1.25:1.9,heather:n=>n.startsWith('pine')?2.3:1.4,bluegrass:n=>n==='oak2+'||n==='maple2+'?2.9:3.9,jungle:n=>/^giant[4-7]/.test(n)?2.3:n.startsWith('giant')?4.4:1.5,lavender:n=>n.startsWith('stone')?3.9:n.startsWith('olive')?2.9:n.startsWith('cypress')?1.35:2.6}
+const room:Record<string,(n:string)=>number>={autumn:n=>n.startsWith('oak')?2.9:n.startsWith('maple')?2.5:n.startsWith('beech')?2.2:n.startsWith('pine')?1.6:1.2,shore:n=>n==='pine2'?1.5:1.7,blossom:n=>n.startsWith('cherry')?3.7:n.startsWith('bamboo')?.9:n==='spruce5'?2.2:n.startsWith('spruce')?1.8:2.1,alps:n=>n==='spruce0'||n==='spruce2'?2.4:n==='spruce3'?1.5:n.startsWith('birch')?1.25:1.9,heather:n=>n.startsWith('pine')?2.3:1.4,bluegrass:n=>n.startsWith('cherry')?2.1:n==='oak2+'||n==='maple2+'?2.9:3.9,jungle:n=>/^giant[4-7]/.test(n)?2.3:n.startsWith('giant')?4.4:1.5,lavender:n=>n.startsWith('stone')?3.9:n.startsWith('olive')?2.9:n.startsWith('cypress')?1.35:2.6}
 // Trees along the water.
 const banks:Record<string,readonly (readonly [string,number,number])[]>={autumn:[['birch1',.45,14],['oak1+',.2,15],['birch2',.2,11.5],['maple1!',.15,14]],bluegrass:[['maple3+',.66,20],['oak1+',.20,16],['maple0+',.14,14]],heather:[['birch1',.46,10.5],['birch2',.36,8.5],['birch1+',.18,10]],alps:[['birch1+',.55,13],['birch2+',.30,10],['spruce0',.15,14]],blossom:[['cherry2',.36,8.2],['cherry0',.40,8.8],['cherry1',.24,9.6]]}
 // One old tree alone on a rise, seen from the ride a hundred metres before: where along the route (0..1), which side.
@@ -344,6 +347,12 @@ export function woods(r:Relief,keep:readonly Spot[],gardens:readonly {kind:Speci
  const clear=clearOf(r)
  for(let k=plan.length-1;k>=0;k--){const t=plan[k];if(t.kind==='scrub'||!t.name||r.near(t.x,-t.z)>14)continue
   let i=0;while(i<12&&hangs(r,clear,t.name,t.x,-t.z,t.h,1,t.yaw,3.4,1.4)){i++;t.yaw+=6.283/12}if(i>11)plan.splice(k,1)}
+ // April in Kentucky: before the great trees stand redbud and dogwood, small and in full flower, two or three together, on the side of the light.
+ if(c.land==='bluegrass')for(const t of plan.slice()){
+  if(t.kind==='scrub'||!/^(oak|maple)/.test(t.name??''))continue;const x=t.x,v=-t.z,d=r.near(x,v);if(d<18||d>82||noise(x*.021+61,v*.021+9)<.44||q()>.55)continue
+  const e=4,gx=r.near(x+e,v)-r.near(x-e,v),gv=r.near(x,v+e)-r.near(x,v-e),l_=Math.hypot(gx,gv);if(l_<.5)continue
+  for(let i=0,n=q()<.35?2:1;i<n;i++){const a=5.6+3.4*q(),s_=(i?1:-1)*(1+3*q()),X=x-gx/l_*a+gv/l_*s_,V=v-gv/l_*a-gx/l_*s_;if(r.near(X,V)<14.5||wet(X,V,2)||!firm(X,V,1.6)||crowded(X,V,1.5)||runIn(X,V))continue
+   taken(X,V,2.2);const red=noise(X*.05+7,V*.05)>.43;add(kindOf(red?'cherry2':'cherry1'),X,V,red?5.4+1.8*q():6.0+1.8*q(),.12,red?'cherry2':'cherry1')}}
  return plan
 }
 
@@ -505,7 +514,7 @@ export const beside=(r:Relief,low:boolean)=>companyOf(r,low).filter(f=>!f.over).
 export function* wildLand(sc:T.Scene,c:Course,low:boolean){
  const r=relief(c)!,{b}=r,root=new T.Group(),sun=landSun(c.land!).normalize(),rig=rigFor(c),key=V(...rig.tint).multiplyScalar(rig.sun),clock={value:0},focus={value:V()};root.name='Countryside';sc.add(root)
  // People first, then the woods around them.
- const homes=settle(root,r,sun,low),own=planOf(c.land),also=alsoOf(c.land),before=homes.keep.length;for(const o of [own,...also])o?.claim?.(r,homes.keep,homes.trees,low);claimHuts(r,homes.keep);eventOf(r,homes.keep);yield;const grown=growRooms(r,[...homes.solid.map(o=>({x:o.x,v:-o.z,r:o.w+1})),...homes.keep.slice(before),...homes.keep.filter(k=>(k as Spot).field)],homes.keep,low)
+ const homes=settle(root,r,sun,low),own=planOf(c.land),also=alsoOf(c.land),before=homes.keep.length;for(const o of [own,...also])o?.claim?.(r,homes.keep,homes.trees,low);claimHuts(r,homes.keep);eventOf(r,homes.keep);tarnWall(r,homes.keep);yield;const grown=growRooms(r,[...homes.solid.map(o=>({x:o.x,v:-o.z,r:o.w+1})),...homes.keep.slice(before),...homes.keep.filter(k=>(k as Spot).field)],homes.keep,low)
  yield
  const fields=[...widened(r,homes.fields,homes.keep),...through(r,sown[c.land!]??[],wayOf(r).point,homes.keep)],yard=plantVines(r,[...homes.solid.map(o=>({x:o.x,v:-o.z,r:o.w+1})),...homes.keep.slice(before),...[...grown.plants,...grown.reach].filter(p=>p.kind!=='scrub').map(p=>({x:p.x,v:-p.z,r:1.5}))],homes.keep,fields),meadows=pastures(r,homes.keep),stud=c.land==='bluegrass'||c.land==='alps'?paddocks(r,homes.keep):[]
  yield
@@ -513,7 +522,7 @@ export function* wildLand(sc:T.Scene,c:Course,low:boolean){
  yield
  const {map,wood}=survey(r,[...plan.map(p=>({x:p.x,z:p.z,w:p.w,h:p.h})),...homes.solid],sun);tread(r);narrow(r);trunks(r,plan);yield;yield* roomsInParts(root,r,clock,low);revetment(root,r,low);beachHuts(root,r,low);raiseEvent(root,r,clock,low);yield
  const tiles=groundTiles(root,r,groundMaterial(r,sun,focus,clock,low),low);tiles(c.spawn[0],-c.spawn[1])
- yield;raiseBeds(root,r,clock,low);yield;dressFences(root,r,low);startBox(root,r,clock,low);yield;dryFeet(r);stones(root,r,homes.keep,sun,key,rig.sky,clock,low);rockWall(root,r,low);yield;const photo=ranged(c.land)?skyPlate(c,sun):undefined,range=photo&&peaks(root,r,photo,rig,sun,clock,low);root.userData.homes=homes.homes;root.userData.herds=meadows
+ yield;raiseBeds(root,r,clock,low);raiseTarn(root,r,clock,low);yield;dressFences(root,r,low);startBox(root,r,clock,low);yield;dryFeet(r);stones(root,r,homes.keep,sun,key,rig.sky,clock,low);rockWall(root,r,low);yield;const photo=ranged(c.land)?skyPlate(c,sun):undefined,range=photo&&peaks(root,r,photo,rig,sun,clock,low);root.userData.homes=homes.homes;root.userData.herds=meadows
  yield
  const dye=new T.Color(),wave=forest(root as unknown as T.Scene,plan,'wild-'+c.land,false,{name:'Trees',tint:p=>dyeOf(c.land!,p,dye),strand:riverOf(c)!.l.strand})
  yield

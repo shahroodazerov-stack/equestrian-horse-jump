@@ -101,11 +101,11 @@ export const gusts:Record<string,readonly Gust[]>={
   {name:'One rowan',in:'set',of:[['heath',1]],over:[['rowanbow',1]]}],
  bluegrass:[
   {name:'Seed heads',in:'open',of:[['seedgrass',1.9]],share:1.1},
-  {name:'Goldenrod and ironweed',in:'open',of:[['seedgrass',.6],['goldenrod',1],['ironweed',.7]],share:1.4},
-  {name:'Wild roses of the fence row',in:'open',of:[['seedgrass',.7],['rose',.8],['goldenrod',.3]],share:.9},
-  {name:'Ironweed at the boards',in:'open',of:[['seedgrass',1],['ironweed',.9]],share:1.1},
-  {name:'Seed heads under the sky',in:'view',of:[['seedgrass',1.7],['goldenrod',.25]]},
-  {name:'Under the creek wood',in:'wood',of:[['seedgrass',1],['ironweed',.4],['rose',.3]]},
+  {name:'Phlox and buttercups',in:'open',of:[['seedgrass',.45],['phlox',1.2],['buttercup',.7],['violet',.4]],share:1.4},
+  {name:'Wild roses of the fence row',in:'open',of:[['seedgrass',.6],['rose',.8],['violet',.6],['buttercup',.3]],share:.9},
+  {name:'Buttercups at the boards',in:'open',of:[['seedgrass',.8],['buttercup',1.3],['violet',.3]],share:1.1},
+  {name:'Seed heads under the sky',in:'view',of:[['seedgrass',1.4],['buttercup',.7]]},
+  {name:'Bluebells under the creek wood',in:'wood',of:[['bluebell',1.5],['violet',.7],['phlox',.4],['seedgrass',.3]]},
   {name:'One sycamore',in:'set',of:[['seedgrass',1]],over:[['sycamorebow',1]]}]
 }
 export type Friend={kind:string,no:number,m:number,x:number,v:number,y:number,yaw:number,s:number,lean:number,tall:number,over:boolean,tone:number}

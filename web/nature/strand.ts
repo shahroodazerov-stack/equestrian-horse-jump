@@ -71,6 +71,8 @@ export const surfShader=`
  }
  // How far up from the still water the sheet reaches at x, in the same metres.
  float swashEnd(float x,float t){float ph=surfPhase(0.,vec2(x,0.),t),e=0.;for(int i=0;i<2;i++){float n=floor(ph)-float(i),s=(ph-n)*${every.toFixed(1)}/${lies.toFixed(1)},L=5.2+12.2*windPatch(vec2(x*.027+n*5.3,n*3.7))+2.1*windPatch(vec2(x*.31,n)),u=s<.34?s/.34:1.-(s-.34)/.66;if(s<1.)e=max(e,L*(s<.34?1.-(1.-u)*(1.-u):u*u*(3.-2.*u)));}return e;}
+ // What the sheet carries with it: metres that it has come up the sand since the wave broke, and how far it is on its way back (0 to 1).
+ vec2 ridesOf(vec2 q,float t){float ph=surfPhase(0.,q,t),n=floor(ph),s=(ph-n)*${every.toFixed(1)}/${lies.toFixed(1)},L=5.2+12.2*windPatch(vec2(q.x*.027+n*5.3,n*3.7)),u=s<.34?s/.34:1.-min(1.,(s-.34)/.66);return vec2(L*(s<.34?1.-(1.-u)*(1.-u):u*u*(3.-2.*u)),smoothstep(.34,1.,s));}
  vec2 swashAt(float D,vec2 q,float t){return swashOf(D,q,t).xy;}
  #endif
 `

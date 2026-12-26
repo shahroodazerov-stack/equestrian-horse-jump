@@ -27,14 +27,16 @@ export const bedChanges:Change=[
      vec3 body=mix(shallow*.22,deep*.55,1.-exp(-depth*1.1));
      {vec2 z=at3.xz*.37+breath.yx*clock*.012;float curl=texture2D(laceMap,z+.06*texture2D(laceMap,z*.6).bb).b,mud_=smoothstep(.10,.95,stir_.x*(.62+.9*curl));body=mix(body,muddy_,mud_);through*=exp(-mud_*(2.2+26.*path));}`]
 ]
-export function livingBed(root:T.Object3D,mud:T.Color){
+// net: how much of the net of light on the bed is left. Over a shallow beach the sun is broken by many small waves at once.
+export function livingBed(root:T.Object3D,mud:T.Color,net=1){
+ const changes=net===1?bedChanges:bedChanges.map(([line,then])=>[line,then.replace('     web*=1.',`     web=1.+(web-1.)*${net.toFixed(2)};web*=1.`)] as const)
  const seen=new Set<T.Material>()
  root.traverse(o=>{if(o instanceof T.Mesh&&!Array.isArray(o.material))seen.add(o.material)})
  for(const m of seen){
   const mat=m as T.Material
   if(!mat.customProgramCacheKey().startsWith('wild-ground-')||mat.userData.living)continue
   mat.userData.living=true
-  rework(mat,'living',{...living,muddy_:{value:mud}},`${liveShader}float lift_=0.;uniform vec3 muddy_;\n`,bedChanges)
+  rework(mat,'living'+(net===1?'':net),{...living,muddy_:{value:mud}},`${liveShader}float lift_=0.;uniform vec3 muddy_;\n`,changes)
  }
 }
 // The patch of river around the horse: one point for every cell of the physics, but for

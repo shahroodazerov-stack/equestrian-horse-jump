@@ -30,19 +30,22 @@ export function haze(root:T.Object3D,r:Relief,sc:T.Scene,sun:T.Vector3,key:T.Vec
  const wall=wallOf(r);if(wall)for(let i=0;i<34;i++){const [x,v]=wall.at((q()-.5)*wall.W*2.1,2.5+5*q());put(x,v,5+7*q(),3+7*q()*q(),wall.low-.7,.55,.8)}
  const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([-.5,0,0,.5,0,0,-.5,1,0,.5,1,0],3));g.setIndex([0,1,2,1,3,2])
  const data=new T.InstancedInterleavedBuffer(new Float32Array(at),8);g.setAttribute('spot',new T.InterleavedBufferAttribute(data,4,0));g.setAttribute('kind',new T.InterleavedBufferAttribute(data,4,4));g.instanceCount=at.length/8
- const fog=sc.fog as T.FogExp2,m=new T.ShaderMaterial({name:'Mist',transparent:true,depthWrite:false,uniforms:{clock,breath,sun:{value:sun},key:{value:key},air:{value:fog?.color??V(.6,.65,.7)}},
-  vertexShader:`attribute vec4 spot,kind;varying vec2 p_,m_;varying float own,dens,glow,foot;uniform vec3 sun;uniform float clock;uniform vec4 breath;
+ const fog=sc.fog as T.FogExp2,m=new T.ShaderMaterial({name:'Mist',transparent:true,depthWrite:false,uniforms:{clock,breath,sun:{value:sun},key:{value:key},air:{value:fog?.color??V(.6,.65,.7)},relief_:{value:r.ground},chart:{value:r.map!},box:{value:r.box},cells:{value:new T.Vector2(r.nx,r.nz)}},
+  vertexShader:`attribute vec4 spot,kind;varying vec2 p_,m_;varying vec3 w_;varying float own,dens,glow,foot;uniform vec3 sun;uniform float clock;uniform vec4 breath;
   void main(){vec3 at=spot.xyz;at.xz+=breath.xy*(mod(clock*.35+kind.y*24.,24.)-12.);float life=1.-abs(mod(clock*.35+kind.y*24.,24.)/12.-1.);
    vec3 e=cameraPosition-at;float d=length(e.xz);vec3 side=normalize(vec3(e.z,0.,-e.x));vec3 w=at+side*position.x*spot.w+vec3(0.,position.y*kind.x,0.);
    p_=vec2(position.x+.5,position.y);m_=vec2(position.x*spot.w,position.y*kind.x);own=kind.y;foot=kind.w;dens=kind.z*smoothstep(0.,.35,life)*smoothstep(9.,34.,d)*smoothstep(620.,300.,d);
-   glow=pow(max(0.,dot(normalize(w-cameraPosition),sun)),4.);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
-  fragmentShader:`varying vec2 p_,m_;varying float own,dens,glow,foot;uniform float clock;uniform vec3 key,air;${noiseShader}
+   w_=w;glow=pow(max(0.,dot(normalize(w-cameraPosition),sun)),4.);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
+  fragmentShader:`varying vec2 p_,m_;varying vec3 w_;varying float own,dens,glow,foot;uniform sampler2D relief_,chart;uniform vec4 box;uniform vec2 cells;uniform float clock;uniform vec3 key,air;${noiseShader}
    void main(){
     // The rags are the same size on every wisp, in metres, and they climb slowly while they turn.
     vec2 q=m_*vec2(.085,.24)+own*47.+vec2(clock*.018,-clock*.05);q+=.55*(vec2(noise(q*1.7+3.),noise(q*1.7+19.))-.5);
     float n=noise(q)*.52+noise(q*2.3+9.)*.30+noise(q*5.1)*.18,x=abs(p_.x*2.-1.);
     // The further up and out, the thicker a rag has to be to stay: no edge follows the shape of the sheet.
     float need=.14+.62*pow(p_.y,1.25)+.44*x*x,a=smoothstep(need-.06,need+.30,n)*smoothstep(0.,foot,m_.y)*(1.-smoothstep(.80,1.,x))*(1.-smoothstep(.82,1.,p_.y))*dens;
+    // Where the sheet comes near ground or a crown it thins out. Otherwise whatever is solid cuts it, and a cut is a line.
+    if(a>.003){vec2 uv=(w_.xz-box.xy)/box.zw;if(uv.x>0.&&uv.y>0.&&uv.x<1.&&uv.y<1.){float over=w_.y-textureLod(relief_,(uv*(cells-1.)+.5)/cells,0.).r;
+     float tall=40.*max(textureLod(chart,uv,1.5).a,1.25*textureLod(chart,uv,3.).a);a*=smoothstep(0.,min(2.5,foot),over)*mix(1.,smoothstep(-.12,.30,over/max(tall,.1)-.85),smoothstep(1.2,4.,tall));}}
     if(a<.003)discard;gl_FragColor=vec4(air*1.05+key*glow*.16,a);
    #include <colorspace_fragment>
    }`})

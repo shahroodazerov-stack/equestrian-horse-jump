@@ -86,7 +86,7 @@ export const biomes:Record<string,Biome>={
  bluegrass:{...landLight('bluegrass'),horizon:'chantilly',murk:2,
   hills:{rise:15,near:90,far:480,knoll:2.6,crag:0},rich:0x5c9455,pale:0x7ca35f,litter:layer.moss,rock:layer.mossy,bank:layer.gravel,trail:layer.turf,trailTint:[.66,.86,.70],bare:.06,
   water:{deep:0x1b3630,shallow:0x5d7455,clear:.55,rush:.05},
-  woods:{...none,olive:['oak0+','maple0+','oak1+','maple1+','oak2+'],pine:['maple2+','oak2+'],cypress:['small0'],palm:['maple3+'],scrub:['hazel0','hazel1','briar0+']},wood:[.026,.044,.014],
+  woods:{...none,olive:['oak0+','maple0+','oak1+','maple1+','oak2+'],pine:['maple2+','oak2+'],cypress:['small0','cherry1','cherry2'],palm:['maple3+'],scrub:['hazel0','hazel1','briar0+']},wood:[.040,.062,.016],
   dense:{near:.10,inside:.08,hills:.40,clear:15,shrubs:.03,size:17,mix:[.86,.10,.04]},
   herbs:[['meadow',.22,.95,0],['dock',.04,.95,.1],['thistle',.06,.95,0],['nettle',.12,1,.4],['fern',.16,.85,.7],['wild',.03,.9,.3]],
   canvas:0x1c3a63,

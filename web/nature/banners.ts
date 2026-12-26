@@ -111,7 +111,10 @@ function weft(n:number,m:number,room:number){
 const lens=new T.Frustum(),grid=new T.Matrix4(),ball=new T.Sphere()
 // Hangs all of them. Those near the lens get a fine mesh, the rest a coarse one; what nobody sees is left out.
 export const close=4
+// Where the masts of a land stand, for whoever asks what is in the water (foot-rings.ts).
+export const masts=new WeakMap<T.Object3D,readonly Banner[]>()
 export function hang(root:T.Object3D,land:string,all:readonly Banner[],low:boolean){
+ masts.set(root,all)
  if(!all.length)return
  const {lit,cast}=material(land,low),fine=weft(low?6:12,low?10:26,close),plain=weft(low?4:6,low?4:7,all.length)
  const middle=new T.Box3().setFromPoints(all.map(b=>new T.Vector3(b.x,b.y,b.z))).getBoundingSphere(new T.Sphere());middle.radius+=long+2
