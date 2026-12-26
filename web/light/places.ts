@@ -72,7 +72,7 @@ export const spots:Record<string,Spot>={
  // The paint of the sand is a warm cream (red to blue 1.46 in light), and photographs of the
  // show have it pale grey with a trace of beige. So the blue is multiplied most. In the sun it is no
  // lighter than 180 of 255: it is his ring, and the lens is open for him.
- glass:{plate:5,sun:[50,46],row:'midday',sand:[.690,.680,.685],clouds:false,rig:{sun:5.4,tint:[1.05,1,.95],sky:2.8,pale:.60},mood:{fill:.54,open:.97,toe:2.3}},
+ glass:{plate:5,sun:[50,46],row:'midday',sand:[.690,.680,.685],clouds:false,rig:{sun:5.4,tint:[1.05,1,.95],sky:2.8,pale:.60},mood:{fill:.54,open:.87,toe:2.3}},
  // Ten in the morning in June, beside the water. The sun comes from the left over the harbour and makes the hulls
  // almost too white, and the face of the Rock stands in clean blue shade. His shadow is longer than he is high.
  monaco:{plate:2,turn:0,sun:[-78,34],rig:day(6.0,[1.05,1,.92],1.0,1.30,.0007,{polar:.6}),clouds:false,mood:{sky:.90,contrast:1.20,fill:.46}},
