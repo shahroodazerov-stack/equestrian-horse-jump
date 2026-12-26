@@ -1,3 +1,4 @@
+import {breathing} from './coat'
 import {clip} from './mesh'
 import {doubtOf} from './ride/doubt'
 import {Spring} from './pursuit'
@@ -88,17 +89,31 @@ export const knock=Object.assign((events:readonly Blow[]|undefined,tick:number)=
  end:(events:readonly Blow[]|undefined,tick:number)=>{const l=blowAt(events,tick)?.e.limb??-1;return l<0?0:l%2?-1:1}})
 
 // A foot gives way: he drops in front, for as long as it takes him to find his legs again. From 0 to 1.
-const trip=66 // ticks
-export function stumble(events:readonly Blow[]|undefined,tick:number){
+// Mostly it happens as he lands, and then it drowned in the landing. So it waits until the knees have given, and is a second
+// drop of its own. `down` are the seconds since he landed.
+const trip=66,after=34 // ticks
+const tripAt=(events:readonly Blow[]|undefined,tick:number,down:number)=>{
  if(events)for(let i=events.length-1;i>=0;i--){
-  const e=events[i],age=tick-e.tick
-  if(age>600)return 0
-  if(e.type!==25||age<0||age>=trip)continue
-  // Down in a sixth of a second and slowly up again.
-  const t=age/trip,u=t<.3?t/.3:1-(t-.3)/.7
-  return clip(.5+.5*(e.value??0))*u*u*(3-2*u)
+  const e=events[i],since=tick-e.tick
+  if(since>600)return
+  if(e.type!==25||since<0)continue
+  const from=e.tick-tick+down*120,age=since-(from>-12&&from<after?after-from:0) // ticks from the landing to the foot that gives way
+  return age>=0&&age<trip?{e,age}:undefined
  }
- return 0
+}
+export const stumble=Object.assign((events:readonly Blow[]|undefined,tick:number,down=9)=>{
+ const b=tripAt(events,tick,down);if(!b)return 0
+ // Down in a sixth of a second and slowly up again.
+ const t=b.age/trip,u=t<.3?t/.3:1-(t-.3)/.7
+ return clip(.5+.5*(b.e.value??0))*u*u*(3-2*u)
+},{side:(events:readonly Blow[]|undefined,tick:number)=>{if(events)for(let i=events.length-1;i>=0;i--){const e=events[i];if(e.type===25&&e.tick<=tick)return (e.limb??-1)<0?0:e.limb!<2?-1:1}return 0}})
+// How much he doubts the fence before him, 0 to 1. Once he stands it is over.
+export const doubts=(s:Float32Array)=>s[19]<0?clip((doubtOf(s)-.2)/.6)*clip((s[4]-.8)/1.6):0
+// He stands: his breath goes in and out, and every six or seven seconds he takes his weight from one side to the other. From -1 to 1.
+const lot=(n:number)=>{const q=sin(n*127.1+3.7)*43758.5453;return q-Math.floor(q)}
+export function halted(t:number){
+ const n=Math.floor(t/6.5),at=(i:number)=>6.5*i+1.4*lot(i),on=(i:number)=>(i%2?1:-1)*(.65+.35*lot(i+.5)),go=clip((t-at(n))/1.3)
+ return {breath:breathing(t,0,0),weight:on(n-1)+(on(n)-on(n-1))*go*go*(3-2*go)}
 }
 
 // ---- Behind the horse ---------------------------------------------------------------
@@ -109,12 +124,13 @@ export type Life={up:number,push:number,sway:number,dip:number,roll:number, // e
  rough:number,                                                             // the bumps of open country at a gallop
  wide:number,fall:number,sink:number,lag:number,gather:number,over:number,stop:number,dive:number, // pace: degrees wider, metres back and down, metres for each m/s he is ahead, metres closer on collecting, back in the air; metres it runs on for each m/s that he brakes hard, and radians it looks down for each metre of that
  knock:number,
- trip:number,nose:number,                                                  // a stumble: metres down, radians after him
+ trip:number,nose:number,aside:number,tips:number,                          // a stumble: metres down, radians after him, and to the side of the leg that gave way
  tug:number,low:number,heave:number,                                       // a horse that pulls takes the lens along: metres nearer to him and to the ground, and how much more of each stride it gets
- waver:number}                                                             // how much more he sways when he doubts the fence
+ waver:number,shy:number,rocks:number,                                     // he doubts the fence: metres to each side with every stride, metres that the lens comes nearer, radians
+ breath:number,shifts:number,leans:number}                                  // at a halt: metres, metres and radians
 // His back goes up and down by 22 centimetres in a canter. With 3 of them the lens stood still and watched
 // somebody else being carried. It takes a quarter, which is what the eyes of the rider himself keep of it.
-export const life:Life={up:.055,push:.06,sway:.013,dip:.008,roll:.0027,land:.17,nod:.013,run:.12,heavy:1.7,hop:.25,hang:.6,rough:.03,wide:8,fall:.25,sink:.16,lag:.44,gather:.3,over:.1,stop:.7,dive:.09,knock:.012,trip:.10,nose:.018,tug:.08,low:.06,heave:.9,waver:2.4}
+export const life:Life={up:.055,push:.06,sway:.013,dip:.008,roll:.0027,land:.14,nod:.013,run:.12,heavy:1.7,hop:.25,hang:.6,rough:.03,wide:8,fall:.25,sink:.16,lag:.44,gather:.3,over:.1,stop:.7,dive:.09,knock:.012,trip:.19,nose:.03,aside:.10,tips:.035,tug:.08,low:.06,heave:.9,waver:.10,shy:.5,rocks:.012,breath:.004,shifts:.03,leans:.006}
 // 600 kilos stop, and the lens behind them doesn't: it runs on, comes back and settles once.
 // Only braking counts that is harder than what a canter does within its strides.
 const braking={from:2.2,felt:14,spring:4.6,damp:.5}
@@ -132,29 +148,29 @@ export function runsOn(){
 // The ground under a galloping horse is never flat. The bumps belong to the place.
 const bumps=(x:number,v:number)=>.5*sin(1.31*x+.62*v)+.36*sin(-.83*x+1.47*v+1.9)+.3*sin(2.1*x-1.63*v+4.1)
 export function ridingLens(of:Life=life){
- const step=clock(),beat=strides(),on=runsOn(),soft=smoothly(['ground','pace','now','height','drift','hang','pull','doubt'] as const);let speed=0
+ const step=clock(),beat=strides(),on=runsOn(),soft=smoothly(['ground','pace','now','height','drift','hang','pull','doubt','halts'] as const);let speed=0
  return {
-  sample(s:Float32Array,touchdown:number,shake:number,cut=false,open=false,knocks?:readonly Blow[]):Lens{
+  sample(s:Float32Array,touchdown:number,shake:number,cut=false,open=false,knocks?:readonly Blow[],time=s[0]/120):Lens{
    const t=s[0]/120,dt=step(t,cut),v=s[4],k=strength(shake),much=Math.min(1,k)
    speed=dt<0?v:ease(speed,v,1.5,dt)
    const b=beat(s,cut,s[told.flow]??0,s[told.forehand]??0),pace=fast(v)
    // How far he runs ahead of it when he lengthens and comes back to it when he collects.
    const g=soft(t,cut,{ground:[s[19]<0?1:0,9],pace:[pace,2.6],now:[clip(s[17]/1.2),45],height:[clip(s[17]/1.2),7],hang:[s[told.hang]??0,2.5],
     // Who pulls takes the lens along as long as he goes: when he comes to a halt it is back at its place.
-    pull:[s[19]<0?(s[told.against]??0)*clip(s[4]/3):0,5],doubt:[s[19]<0?clip((doubtOf(s)-.2)/.6):0,6],
+    pull:[s[19]<0?(s[told.against]??0)*clip(s[4]/3):0,5],doubt:[doubts(s),5],halts:[s[19]<0?1-clip(s[4]/.6):0,3],
     drift:[of.lag*clip(v-speed,-1.2,1.2)-of.gather*clip((s[13]-.45)/.5)*(1-pace),5]})
    // The country is rougher.
    // When he doubts the fence the strides lose their swing, and he sways from side to side before it.
-   const hard=k*g.ground*(open?1.2:1)*(1-.5*g.doubt),fell=k*stumble(knocks,s[0]),drawn=k*g.ground*g.pull,rise=b.hang*.35-b.sit*.4-b.pair*.6-b.fore*.25
+   const hard=k*g.ground*(open?1.2:1)*(1-.5*g.doubt),fell=k*stumble(knocks,s[0],touchdown),gives=fell*stumble.side(knocks,s[0]),rests=halted(time),halts=much*g.halts,wavers=k*g.ground*g.doubt*sin(2*PI*s[7]),drawn=k*g.ground*g.pull,rise=b.hang*.35-b.sit*.4-b.pair*.6-b.fore*.25
    // It sinks into the landing with him, later than he does and for longer.
    const land=k*landing(touchdown,of.heavy)*clip(v/5)*clip(.45+beat.top())
    const rough=open?k*bumps(s[1],s[2])*clip((v-5)/5)*g.ground:0,hit=k*knock(knocks,s[0]),runs=much*of.stop*on(t,v,cut)
    return {
-    up:hard*of.up*rise-k*of.hop*(g.now-g.height)-of.land*land+of.rough*rough-of.knock*hit-of.sink*g.pace*much-of.trip*fell-of.low*drawn,
-    back:much*(of.fall*g.pace+g.drift)+hard*of.push*(1+of.heave*g.pull)*(b.pull-.4)+k*of.over*g.height-of.run*land-runs-of.tug*drawn,
-    side:hard*of.sway*b.sway*(1+of.waver*g.doubt)-much*of.hang*g.hang,
+    up:hard*of.up*rise-k*of.hop*(g.now-g.height)-of.land*land+of.rough*rough-of.knock*hit-of.sink*g.pace*much-of.trip*fell-of.low*drawn+of.breath*halts*rests.breath,
+    back:much*(of.fall*g.pace+g.drift)+hard*of.push*(1+of.heave*g.pull)*(b.pull-.4)+k*of.over*g.height-of.run*land-runs-of.tug*drawn-much*of.shy*g.doubt*g.ground,
+    side:hard*of.sway*b.sway-much*of.hang*g.hang+of.waver*wavers+of.aside*gives+of.shifts*halts*rests.weight,
     tilt:hard*-of.dip*(1+of.heave*g.pull)*(b.fore-.5*b.sit)-of.dive*runs-of.nod*land-of.nose*fell+.12*of.rough*rough,
-    roll:hard*of.roll*b.sway*(1+of.waver*g.doubt),
+    roll:hard*of.roll*b.sway-of.rocks*wavers-of.tips*gives-of.leans*halts*rests.weight,
     wide:much*(of.wide*g.pace+1.6*g.height)
    }
   }

@@ -103,12 +103,15 @@ function framed(ride:ReturnType<typeof guided>,path:Path){
  }
  return {low,high}
 }
+// In an arena the lens stays low until he is over the top and then hops over the rail after him, in eight tenths of a second. The owner of
+// the game chose that on 26 December, with the limit of 13 m/s2 that it needs. Until then it rose early and was
+// held to 3.2 and 4.5. Across country, and with reduced motion everywhere, the old limits stay.
 // Before the arc: 1.26 m and 3.67 m/s2 in Athens, 1.50 m and 18.05 m/s2 at Burghley.
 const athens=guided(visit(tracks[3],0,0,false)),burghley=guided(trailOf('autumn')!),drops=(land:string)=>ridden(trails.find(t=>t.land===land)!)
 // A horse with a body of his own heaves himself up when he is wrong: a second in the air and a
 // metre higher where he needs two thirds of it. The lens goes up with him, faster and from closer,
 // and his rider cuts past other fences on the way, where the calm lens stays low.
-for(const [name,ride,force,clear,past] of [['Athens',athens,3.2,.5,1.8],['Athens, new riding',ridden(athens.course),4.5,.5,1.3],['Burghley',burghley,3.2,2.1,1.8],
+for(const [name,ride,force,clear,past] of [['Athens',athens,13,.5,1.8],['Athens, new riding',ridden(athens.course),13,.5,1.3],['Burghley',burghley,3.2,2.1,1.8],
  // With banks and drops: a log 1.05 m above the water, 1.40 m down from the bank in the Highlands. The lens fell with the horse at 7 m/s.
  ['Burghley, drops',drops('autumn'),3.2,2.1,1.5],['Highlands, drops',drops('heather'),3.2,2.1,1.7],
  // On riding 33 the same rider brings the lens to 1.77 m from the rail of fence 8, and the line of the lens there is still to be looked at.
@@ -138,7 +141,7 @@ for(const [name,ride,force,clear,past] of [['Athens',athens,3.2,.5,1.8],['Athens
 // A player who changes the mind on the approach, over the fence or after it.
 for(const at of [480,560,640,900])for(const way of [-.8,.8]){
  const ride=guided(athens.course,s=>s[0]>at&&s[0]<at+240?way:undefined as any,1700),r=measure(ride,film(ride))
- assert(r.force<6&&r.tilt<46&&r.least>.45,'steers away at '+at+': '+[r.force,r.tilt,r.least].map(v=>v.toFixed(2)))
+ assert(r.force<13&&r.tilt<46&&r.least>.45,'steers away at '+at+': '+[r.force,r.tilt,r.least].map(v=>v.toFixed(2)))
 }
 // A replay that seeks to any moment finds the lens at the same height, but for the hand's breadth that its weight
 // keeps it behind while he goes up or comes down.

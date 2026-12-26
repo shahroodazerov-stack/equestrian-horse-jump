@@ -1,12 +1,13 @@
-// The air of a surveyed venue is true to scale: over 90 metres of ring it hides
-// nothing. But dust, pollen and warm turf hang low over a show ground, and a
-// long lens looks through all of it. This adds a thin veil that is there after
-// a hundred metres and then grows no more, so the hills behind keep their own
-// haze. It lifts the dark stands behind a dark horse.
+// The air of a surveyed venue is true to scale: over the ring it hides nothing, and the space under the
+// roof of a stand is as dark as it is. Dust, pollen and warm turf hang low over a show ground, and
+// what stands behind it, the town and the wood, is a little paler for it: a thin veil that begins behind
+// the stands, three hundred metres away, and then grows no more, so the hills keep their own haze.
+// Until slice 25 it was there from sixty metres on. A fiftieth of a bright sky is as much as all the light
+// under a roof: nothing in the picture was dark any more.
 import * as T from 'three'
 import {floorAt,sideOf} from '../../content/small'
 
-const veil={share:215,most:.022,reach:75}
+const veil={share:215,most:.022,from:240,to:480}
 // A scene asks for it with a density below zero. The haze itself squares it, so
 // the sign changes nothing else. Landscapes have mist of their own.
 export const veiled=(haze:number)=>-haze
@@ -18,7 +19,7 @@ export function nearAir(){
  const chunk=T.ShaderChunk.fog_fragment
  if(!chunk.includes(line))throw Error('Unexpected fog shader')
  T.ShaderChunk.fog_fragment=chunk.replace(line,`${line}
-  if(fogDensity<0.)fogFactor=1.-(1.-fogFactor)*(1.-min(-fogDensity*${veil.share}.,${veil.most.toFixed(2)})*(1.-exp(-vFogDepth*${(1/veil.reach).toFixed(5)})));`)
+  if(fogDensity<0.)fogFactor=1.-(1.-fogFactor)*(1.-min(-fogDensity*${veil.share}.,${veil.most.toFixed(3)})*smoothstep(${veil.from}.,${veil.to}.,vFogDepth));`)
 }
 // The ring under lamps and what lies round it in the dark, for nightfall.ts. A
 // density above one is the number of the place plus its haze.
@@ -44,12 +45,12 @@ export function houseLights(){
    // there (nightfall.ts) run into each other. Between them the sand is half dark, a little lighter
    // under each bridge. A horse and a fence stand in the light of several lamps from the side, so
    // they lose little of it. The house lights are down: the first rows have what comes off the
-   // sand, warm, and those behind them a cool rest.
+   // sand, warm, and those behind them a cool rest: enough that one sees a full house from the far end.
    if(fogDensity<1.5){
     vec2 q=vec2(at.x,at.z-${final.z});out_=length(max(abs(q)-vec2(${final.x},${final.l}),0.));
     float pool=.40+.14*cos(.31416*q.y)*cos(.2856*q.x);
     pool=mix(pool,.86+.5*(pool-.40),smoothstep(.08,.45,at.y));
-    vec3 house=mix(vec3(.085,.105,.155)+vec3(.62,.54,.44)*exp(-out_/3.6),vec3(.085,.10,.14),up);
+    vec3 house=mix(vec3(.120,.140,.195)+vec3(1.02,.86,.66)*exp(-out_/4.4),vec3(.085,.10,.14),up);
     gl_FragColor.rgb*=mix(vec3(pool),house,max(smoothstep(0.,5.,out_),up*.9));
    }
    // Paris, the prize-giving. The beams are in web/sun-shadow.ts and stay as they are. What
@@ -85,7 +86,7 @@ export function houseLights(){
    // side and loses little. The last metres to the rail are left to the shells, and gold.
    else{
     float c_=.5+.5*cos(3.14159*(at.x+at.z)/30.)*cos(3.14159*(at.x-at.z)/30.),pool=c_*sqrt(c_)*(1.-.45*smoothstep(.55,1.15,length(at.xz/vec2(46.,62.))));
-    vec3 ring=mix(vec3(.34,.41,.58),vec3(1.12,1.08,1.),pool);ring=mix(ring,.62+.40*ring,smoothstep(.10,.60,at.y));
+    vec3 ring=mix(vec3(.15,.19,.30),vec3(1.34,1.27,1.14),pool);ring=mix(ring,.62+.40*ring,smoothstep(.10,.60,at.y));
     gl_FragColor.rgb*=mix(ring,vec3(.62,.50,.40),smoothstep(-2.,7.,out_-2.*(1.-up)));
    }
   }

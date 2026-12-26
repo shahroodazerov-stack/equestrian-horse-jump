@@ -12,8 +12,10 @@ import * as T from 'three'
 import {stops} from '../../content/circuit'
 import {paints} from '../arena/repaint'
 import {onVenue} from '../venue/parts'
+import {aim} from '../broadcast'
 import {hair,offTheHair} from './coat'
 import {footed,footIn,noFeet,soles,treadAt} from './footed'
+import {inDaylight,type Mood} from './moods'
 import {spotFor} from './places'
 
 // One pair is ridden at a time, so all materials share these numbers.
@@ -253,9 +255,15 @@ onVenue('contact',({scene,course,low})=>{
  for(const a of shade.bodyA.value)a.set(0,-9,0,0)
  noFeet()
  const row=spotFor(course)?.row,offHim=(o:T.Object3D)=>{if(o instanceof T.Mesh)for(const m of [o.material].flat())offTheHair(m)}
- hair.lamps.value=row==='blue'||row==='final'||course.night&&row==='lamps'?1:0
+ hair.lamps.value=row==='final'?.12:row==='blue'||course.night&&row==='lamps'?1:row==='lamps'||row==='barn'?0:hair.sun
+ // The strength of it is set for the lens of the day, which is shut by a stop. Under lamps the lens is open and he needs less
+ // than half: with all of it a bay in Geneva was a pink horse. The prize-giving in Paris changes the hour in one scene.
+ // In Geneva the lamps are twice as strong as elsewhere at night, and an eighth of it is enough: a brown horse there is brown.
+ // Grass gives back a third of what sand does, so the lens is further open on a lawn, and there he needs less.
+ const lawn=course.circuit&&!course.circuit.sand&&!course.home?.46:1
+ const lens=()=>{hair.lens.value=(inDaylight.aim[0]/((scene.userData.mood as Mood|undefined)?.aim??aim)[0])**1.21*lawn};lens()
  // On a slow machine he has no soft dark under him, but he has his coat.
- if(low){let him:T.Object3D|undefined;return {update(){if(!him?.parent&&(him=pairIn(scene)))him.traverse(offHim)}}}
+ if(low){let him:T.Object3D|undefined;return {update(){lens();if(!him?.parent&&(him=pairIn(scene)))him.traverse(offHim)}}}
  footIn(course)
  const indoor=scene.userData.exposure===1.75,glass=course.mode!==1&&course.mode!==2&&!course.land&&stops[course.circuit?.site??0].scene==='glass',zenith=glass?4:indoor?3:2,box=course.mode===2?undefined:course.mode===1?{x:-20,z:-72,w:40,l:84}:{x:-48,z:-64,w:96,l:128}
  let pair:T.Object3D|undefined,list:Limb[]=[],picture:T.WebGLRenderTarget|undefined,stale=!!box
@@ -264,7 +272,7 @@ onVenue('contact',({scene,course,low})=>{
  scene.userData.contact=true
  const before=scene.onBeforeRender
  scene.onBeforeRender=(...all)=>{
-  before.apply(scene,all);const [r,,eye]=all
+  before.apply(scene,all);lens();const [r,,eye]=all
   // The distant shadow aims at empty sky, with half of the place put away.
   if(busy||(eye as T.PerspectiveCamera).far<=1)return
   if(!pair?.parent){
