@@ -86,7 +86,7 @@ export const tree=(g:G,x:number,y:number,z:number,h:number,r:number,leaf:Sprig,o
   if(!l.low)for(let i=0;i<5;i++){const a=i*2.4;limb(k,wood,[[x,c-r*(.62-.08*i),z],[x+r*.42*cos(a),c-r*.22,z+r*.42*sin(a)],[x+r*.72*cos(a),c+r*(.1*i-.1)*f,z+r*.72*sin(a)]],w*.55,.004,4)}
   head(g,[x,c,z],r,f,kind[0],{size:kind[1],tint:o.tint??(kind[2]?C(kind[2]):undefined),core:o.core})
  }else{if(o.core!==false)k.ball(deep,x,c,z,[r*.70,r*.70*f,r*.70],10);l.dome(leaf,[x,c,z],[r,r*f,r],o.n??round(110*(r/.35)**2),o.size??.20,{from:-.8,shade:.42,tint:o.tint})}
- if(o.flower)l.dome(o.flower[0],[x,c,z],[r*1.0,r*f*1.0,r*1.0],round(34*(r/.4)**1.6),min(.19,o.size??.18),{from:-.55,bloom:true,tints:o.flower[1],shade:.55})
+ if(o.flower)l.dome(o.flower[0],[x,c,z],[r*1.0,r*f*1.0,r*1.0],round(34*(r/.4)**1.6),min(.19,o.size??.18),{from:-.55,bloom:true,tints:o.flower[0]==='roses'?[o.flower[1][(g.r()*o.flower[1].length)|0]]:o.flower[1],shade:.55})
  // No two fruits hang at the same depth: most look out between the leaves, a
  // few sit deep, and each is darker on the side of the crown.
  if(o.fruit)for(let i=0,n=round(12*(r/.35)**1.5);i<n;i++){const h=-.80+1.4*(i+.5)/n,a=i*2.4+g.r(),q=sqrt(1-h*h)*r*(.74+.20*g.r());fruit(k,o.fruit,[x+q*cos(a),c+h*r*f*.92,z+q*sin(a)],.027+.008*g.r(),[cos(a),sin(a)],l.low)}
