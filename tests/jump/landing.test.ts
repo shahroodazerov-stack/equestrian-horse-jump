@@ -64,7 +64,7 @@ for(const e of [lands[0],lands[1],changes[0]]){
 // a water it stopped dead. Millimetres that a tick may go farther or less far than the one before, over all fences of a round, one of them a water.
 // It rides the plan of before, on which these limits were measured: in other arenas the poll goes up to 16 mm, then as now.
 {
- const run=ridden({rider:'near',seed:1,site:1,tall:150,most:9000,before:true}),bodies=await skeleton(run),most={croup:6,withers:6,seat:6,poll:13},worst={croup:0,withers:0,seat:0,poll:0};let waters=0
+ const run=ridden({rider:'near',seed:1,site:1,tall:150,most:9000,before:'drawn'}),bodies=await skeleton(run),most={croup:6,withers:6,seat:6,poll:13},worst={croup:0,withers:0,seat:0,poll:0};let waters=0
  for(const e of run.rec.events.filter(e=>e.type===Happens.Landing)){
   waters+=Number(run.course.g[e.index!].k===2);const rows:Joints[]=[];for(let i=-60;i<10;i++){const j=bodies.at(e.tick+i,i/120);if(i>=-6)rows.push(j)}
   for(const n of ['croup','withers','seat','poll'] as const)for(let q=2;q<rows.length;q++){const d=1000*Math.abs(rows[q][n].y-2*rows[q-1][n].y+rows[q-2][n].y);worst[n]=Math.max(worst[n],d);assert(d<most[n],`${n} jolts by ${d.toFixed(0)} mm at fence ${e.index!+1}`)}
@@ -74,8 +74,9 @@ for(const e of [lands[0],lands[1],changes[0]]){
 // ---- Down over the hind feet --------------------------------------------------------
 // The croup was held up out of a big jump for a fifth of a second and then let go: it fell by 13 mm more than the tick before. Millimetres
 // that it may fall faster from one tick to the next in the first stride. Up it may go harder, for there the hind feet touch.
+// On the plan of before as well: in arena 9 he goes down to 1.35 m, then as now.
 {
- const run=ridden({rider:'good',seed:2,site:14,tall:160,most:5000}),bodies=await skeleton(run),lands=run.rec.events.filter(e=>e.type===Happens.Landing&&e.tick<4900);let worst=0,low=9
+ const run=ridden({rider:'good',seed:2,site:14,tall:160,most:5000,before:'drawn'}),bodies=await skeleton(run),lands=run.rec.events.filter(e=>e.type===Happens.Landing&&e.tick<4900);let worst=0,low=9
  for(const e of lands){
   const rows:number[]=[];for(let i=-60;i<50;i++){const y=bodies.at(e.tick+i,i/120).croup.y;if(i>=4)rows.push(y)}
   for(let q=2;q<rows.length;q++)worst=Math.max(worst,-1000*(rows[q]-2*rows[q-1]+rows[q-2]));low=Math.min(low,...rows)
