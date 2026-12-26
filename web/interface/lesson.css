@@ -1,18 +1,17 @@
-/* The goal of a lesson, in the place of the name and the clock. Television:
-   flat, white on black. */
+/* The goal of a lesson, in the place of the clock. */
 .lesson .strap{display:none!important}
 /* The name of the lesson first, then in the same place its goal. */
 .lesson .carded #goal{visibility:hidden}
-/* What there is to do, and how often it is done, in the place and the size of the strap. */
-.task{position:absolute;left:var(--pad);bottom:var(--foot);display:flex;align-items:stretch;height:3.4em;background:var(--plate);line-height:1;white-space:nowrap}
+/* What there is to do, and how often it is done, in the place of the clock. */
+.task{position:absolute;right:var(--pad);top:var(--foot);display:flex;align-items:stretch;height:3.6em;background:var(--plate);border-top:1px solid var(--rim);line-height:1;white-space:nowrap}
 .task span{display:grid;align-items:center;padding:0 1.2em;font-size:1.26em;font-weight:620}
-.task strong{display:grid;place-items:center;min-width:3.2em;border-left:1px solid var(--line);font-size:1.7em;font-weight:720;font-stretch:80%}
-.task strong.enough{color:#0b0c0d;background:#fff}
-.task b{display:grid;place-items:center;min-width:2.6em;font-size:1.9em;font-weight:760;font-stretch:84%;background:#fff;color:#0b0c0d;border-right:.3em solid var(--red)}
+.task strong{display:grid;place-items:center;min-width:3.2em;border-left:1px solid var(--line);font-size:1.7em;font-weight:800;font-stretch:112%}
+.task strong.enough{color:#0a0c12;background:#fff}
+.task b{display:grid;place-items:center;min-width:2.6em;font-size:1.9em;font-weight:800;font-stretch:125%;background:#fff;color:#0a0c12}
 .task b.done{background:var(--lead);border-color:var(--lead);color:#fff}
 /* A blink of dark between now and a few seconds ago. */
 #dip{position:absolute;inset:0;z-index:-1;background:var(--plate);pointer-events:none;animation:dip .34s ease-out both}
 @keyframes dip{0%{opacity:.92}35%{opacity:.8}to{opacity:0}}
 body.hc .task{background:#000}
-@media (max-width:760px){.task{font-size:.86em;bottom:calc(2.4vh + 68px)}.task span{padding:0 .8em}}
+@media (max-width:1000px){.task{font-size:.86em}.task span{padding:0 .8em}}
 @media (prefers-reduced-motion:reduce){#dip{animation-duration:.01s}}

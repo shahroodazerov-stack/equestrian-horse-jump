@@ -1,6 +1,6 @@
 /* The night of the foal on the stage (stage.css): the name of the mare, and the
    clock as the one large figure. Nothing stands over the two in the straw. */
-body.in-night{background:#0b0c0d}
+body.in-night{background:#0a0c12}
 body.in-night #behind{visibility:hidden}
 body.in-night canvas#arena{transition:opacity .9s}
 .night.night{background:none}
@@ -8,14 +8,14 @@ body.in-night canvas#arena{transition:opacity .9s}
 .night :is(h1,p){margin:0;max-width:none;color:#fff}
 .night :is(button,input){pointer-events:auto}
 .night header{position:absolute;left:var(--edge);top:6vh;max-width:60vw}
-.night header p{margin-top:.7rem;font-size:1.5rem;font-weight:640;font-stretch:80%;line-height:1.15}
+.night header p{margin-top:.7rem;font-size:1.5rem;font-weight:640;font-stretch:92%;line-height:1.15}
 .night header .said{font-size:1.32rem;font-weight:600;opacity:0;transition:opacity .18s}
 .night header .said.on{opacity:1}
 .night footer{position:absolute;left:var(--edge);right:var(--edge);bottom:4vh}
-.night .watch{font-size:7.4rem;font-weight:740;font-stretch:76%;line-height:.92;letter-spacing:-.02em}
+.night .watch{font-size:5.62rem;font-weight:900;font-stretch:125%;line-height:.92;letter-spacing:-.02em}
 .night .bar{margin-top:.8rem}
-.night input{width:min(34rem,100%);padding:.3rem 0;border:0;border-bottom:var(--redge) solid #fff;border-radius:0;background:none;color:#fff;font:inherit;font-size:3.4rem;font-weight:740;font-stretch:78%;line-height:1.1;outline:0}
-.night input:focus{border-color:#c8102e}
+.night input{width:min(34rem,100%);padding:.3rem 0;border:0;border-bottom:.3rem solid #fff;border-radius:0;background:none;color:#fff;font:inherit;font-size:3.4rem;font-weight:740;font-stretch:92%;line-height:1.1;outline:0}
+.night input:focus{border-color:#d61f2c}
 @media(max-width:760px),(max-aspect-ratio:10/11){
  /* The foal lies in the middle of a tall picture, so the shade begins below it. */
  .night.panel:before{inset:0 0 -52vh}

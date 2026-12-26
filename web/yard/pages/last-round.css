@@ -1,12 +1,12 @@
 /* The last round at night on the stage (stage.css): the box from edge to edge,
    the name of the horse, one line while there is something to say, the switch. */
-body.in-round{background:#0b0c0d}
+body.in-round{background:#0a0c12}
 body.in-round #behind{visibility:hidden}
 body.in-round canvas#arena{transition:opacity .8s}
 .lastly.lastly{--flap:10vw;position:absolute;inset:0;background:none;pointer-events:none;color:#fff}
 .lastly :is(h1,p){margin:0;color:#fff}
 .lastly header{position:absolute;left:var(--edge);top:6vh;max-width:60vw}
-.lastly .tells{margin-top:.7rem;font-size:1.5rem;font-weight:640;font-stretch:80%;line-height:1.15;opacity:0;transition:opacity .18s;font-variant-numeric:tabular-nums}
+.lastly .tells{margin-top:.7rem;font-size:1.5rem;font-weight:640;font-stretch:92%;line-height:1.15;opacity:0;transition:opacity .18s;font-variant-numeric:tabular-nums}
 .lastly .tells.on{opacity:1}
 .lastly footer{position:absolute;left:var(--edge);right:var(--edge);bottom:4vh}
 .lastly footer button{pointer-events:auto}

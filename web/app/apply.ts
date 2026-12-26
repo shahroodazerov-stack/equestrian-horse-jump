@@ -6,6 +6,7 @@ import {save} from '../vault'
 import {company} from './company'
 import {toast} from './format'
 import {input} from './input'
+import {chalk} from '../pressed'
 import {app} from './state'
 import {presetOf,sharpness} from '../view/presets'
 import {mayRebuild,simpler} from '../view/auto'
@@ -18,7 +19,7 @@ export function persist(){
 export function settings(){
  input.cfg=app.cfg;app.audio.set(app.cfg)
  if(app.view)Object.assign(app.view.optics,{blur:app.cfg.blur,shake:app.cfg.shake,depth:Number(app.cfg.depth)})
- document.body.classList.toggle('hc',app.cfg.contrast)
+ document.body.classList.toggle('hc',app.cfg.contrast);chalk.on=app.cfg.contrast
  document.body.style.setProperty('--hud',String(app.cfg.hudSize))
  for(const [i,name] of ['full','minimal','off'].entries())document.body.classList.toggle('hud-'+name,app.cfg.hud===i)
  document.documentElement.style.setProperty('--text',String(app.cfg.text))

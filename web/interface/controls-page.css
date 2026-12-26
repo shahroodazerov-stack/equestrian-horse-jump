@@ -12,7 +12,7 @@
 .bindpage .more:before{border-width:.4rem 0 .4rem .52rem;border-left-color:currentColor}
 .bindpage .switches .ask{grid-column:2/4;font-weight:760;color:var(--red)}
 .bindpage .switches .waits .ask{color:var(--red)}
-.bindpage .cols{display:grid;grid-template-columns:minmax(0,1fr) var(--keys,6.2rem 6rem);width:var(--row,34rem);margin:0 0 .3rem;max-width:none;padding:0 calc(1rem + var(--redge)) 0 1rem;font-size:1.1rem;font-weight:560;font-stretch:80%;line-height:1;color:var(--soft)}
+.bindpage .cols{display:grid;grid-template-columns:minmax(0,1fr) var(--keys,6.2rem 6rem);width:var(--row,34rem);margin:0 0 .3rem;max-width:none;padding:0 calc(1rem + var(--redge)) 0 1rem;font-size:1.1rem;font-weight:560;font-stretch:92%;line-height:1;color:var(--soft)}
 .bindpage .cols span{font:inherit;text-transform:none;letter-spacing:0}
 .bindpage #aid{height:min(5.2rem,11vh)}
 .bindpage #aid b{min-width:9.4rem}

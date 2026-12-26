@@ -12,6 +12,7 @@
 //  he pulls    arms drawn straight, shoulders forward, feet braced. Let go, he falls back
 //  left behind the horse goes and he does not: shoulders back, arms stretched to the bit, feet
 //              in front, down on the cantle, and two strides until he has found his seat
+//  other lead  weight over to the new side, shoulders and look go there, the outer leg back behind the girth
 //  too early   on the neck before the horse has left the ground, lower leg behind him
 //  on the neck still folded when the forefeet land: he props himself on both hands
 import {clip} from '../mesh'
@@ -31,6 +32,7 @@ const springs={
  takes:[30,.90],both:[8.5,.90],                  // a half-halt: hands at once, and the back grows after them. Not once a stride with every squeeze
  yields:[8.5,.90],                              // both hands give: he goes with them
  turns:[15,.80],side:[41,.80],                  // the hand that steers, and which of the two legs it was, right above nought
+ swaps:[21,.78],                                // the other lead, asked for with the right leg above nought
  pull:[13,.9],loose:[11,.6],                    // the horse against the hand, and when he lets go
  perch:[7.5,.9],                                // up in the stirrups or down in the saddle, a third for each notch
  early:[15,.85],behind:[16.5,.62],arms:[12,.9],prop:[21,.8], // what goes wrong at a fence
@@ -41,8 +43,8 @@ const springs={
 type Part=keyof typeof springs
 const parts=Object.keys(springs) as Part[]
 // Where they lie in the list of ride-look.ts: first what the last tick was, then place and speed of each.
-const FROM=10,OLD=9,SPRINGS=FROM+OLD
-const [ON,WAS_W,WAS_L,WAS_R,WAS_LEG,TAP,LATE,SOON,SINCE]=Array.from({length:OLD},(_,i)=>FROM+i)
+const FROM=10,OLD=12,SPRINGS=FROM+OLD
+const [ON,WAS_W,WAS_L,WAS_R,WAS_LEG,TAP,LATE,SOON,SINCE,ASKED,OUTER,LED]=Array.from({length:OLD},(_,i)=>FROM+i)
 export const aidsLength=SPRINGS+2*parts.length
 // The fold that goes with the horse, as the riding counts it (fold() in sim/ride25.cpp).
 const right=(x:number)=>.8*ramp(x,.02,.34)*(1-ramp(x,.66,.98))
@@ -87,12 +89,16 @@ export function trackAids(a:number[],s:Float32Array,said?:readonly number[]){
  if(air&&body)a[LATE]=max(lost(s[St.Weight])*ramp((1-x)*total,.10,.30),a[LATE]-dt*(x>.5?2.6:.6));
  else if(air&&x<.72)a[LATE]=min(1,a[LATE]+dt*gap/(.27*total));else if(!air)a[LATE]=max(0,a[LATE]-.95*dt)
  const near=!air&&s[6]>=3&&s[21]>0&&a[SINCE]>.5?1-ramp(s[21],4.5,8.5):0
+ // The other lead is one press of a key, and the horse does it with the end of the stride. He asks until then, and a moment longer.
+ if((said?.[5]??0)&16&&s[6]>=2){a[ASKED]=.75;a[OUTER]=(a[LED]||s[8])>0?1:-1}
+ else a[ASKED]=max(0,(a[LED]*s[8]<0?min(a[ASKED],.14):a[ASKED])-dt)
+ a[LED]=s[8]
  const squeeze=air?0:clip(said?said[3]:(min(l,r)-.5)/.42)*(1-clip(1.4*s[St.Against]))*(1-clip(w))
  const to:Record<Part,number>={
   calf:press,heel:press,loin:press,hips:weight,chest:weight,fold:air||a[SINCE]<.5?w:max(0,w),left:hand[0],right:hand[1],
   yields:air?0:clip((.40-max(l,r))/.22),takes:squeeze,both:smooth((squeeze-.25)/.65),
   turns:said&&!air?clip(said[0],-1,1):0,side:said&&(said[8]||said[9])?clip(said[9]-said[8],-1,1):a[SPRINGS+2*parts.indexOf('side')],
-  pull:s[St.Against],loose:0,perch:s[St.Perch]/3,
+  swaps:a[ASKED]>0?a[OUTER]:0,pull:s[St.Against],loose:0,perch:s[St.Perch]/3,
   early:air?a[SOON]*(1-ramp(x,.30,.72)):clip((w-.30)/.6)*near,
   // The push goes through him before the riding has counted it as a mistake. But whoever answers it
   // a sixth of a second later is right, and so he is let off as soon as his weight begins to go.
@@ -145,6 +151,7 @@ export type Answer={
  hand:[number,number][],turned:number[]     // each hand forward and up, and how far the fist turns in
  elbow:number[],back:number                 // out, and behind the ribs
  grip:[number,number],hangs:[number,number] // closed fist, and a rein that hangs
+ swaps:number,outer:[number,number]         // the other lead: how much of him goes over, right leg above nought, and how far each leg goes behind the girth
  prop:number,hug:number,give:number,stretch:number // hands on the neck: at the withers, half way up
 }
 const EASY=.46
@@ -183,6 +190,7 @@ export function answerOf(a:Aids,who:number,phase:number,air:number,canter:number
   hand:takes.map((t,i)=>[h.fist*(-.060*t*(1-.35*p)-.018*sitC)-.046*one*alone[i]+.140*p+.040*gives[i]+.036*alone[1-i]+.055*work+.036*fC,h.fist*(.014*t+.010*sitC)-.012*p+.035*fC+.055*b*(.4+.6*ramp(a.since<.6?a.since+.4:0,.4,.5))] as [number,number]),
   turned:takes.map(t=>h.fist*.34*t),elbow,back:.060*max(sitC,both)-.02*p,
   grip:hold.map((x,i)=>clip(.62+.75*(takes[i])-.55*gives[i]+.25*p+.3*b-.25*n)) as [number,number],hangs:gives.map(x=>x*(1-b)) as [number,number],
+  swaps:(.75+.25*h.seat)*a.swaps,outer:[h.calf*max(0,-a.swaps),h.calf*max(0,a.swaps)],
   prop:n,hug:e,give:max(.42*fC,.95*e),stretch:clip(a.arms)
  }
 }

@@ -1,18 +1,18 @@
 /* The arrival at a show. Two plates, as television sets them: flat, black, square, in
    the lower left. The picture is the page, so the whole of it is the button. */
-.arrival{position:absolute;inset:0;overflow:hidden;color:#fff;--pad:clamp(16px,4vw,90px);font-family:'Archivo Variable',Arial,sans-serif;font-size:clamp(14px,1.04vw + 4px,26px)}
+.arrival{position:absolute;inset:0;overflow:hidden;color:#fff;--pad:clamp(16px,4vw,90px);font-family:'Saira Variable',Arial,sans-serif;font-size:clamp(14px,1.04vw + 4px,26px)}
 .arrival .ground{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .arrival .all{position:absolute;inset:0;width:100%;height:100%;font-size:0;outline:0!important;z-index:0!important}
 .arrival .all:before,.arrival .all:after{content:none!important}
-.arrival .lower{position:absolute;left:var(--pad);bottom:max(6vh,18px);width:max-content;max-width:calc(100vw - 2*var(--pad));background:#0b0c0de6;pointer-events:none}
+.arrival .lower{position:absolute;left:var(--pad);bottom:max(6vh,18px);width:max-content;max-width:calc(100vw - 2*var(--pad));background:#0a0c12e6;pointer-events:none}
 .arrival .place{padding:.75em 1.3em .85em 1.1em}
-.arrival h2{margin:0;font-family:inherit;font-size:2.7em;font-weight:800;font-stretch:78%;line-height:1;letter-spacing:-.005em;color:#fff}
+.arrival h2{margin:0;font-family:inherit;font-size:2.7em;font-weight:800;font-stretch:92%;line-height:1;letter-spacing:-.005em;color:#fff}
 .arrival p{margin:.42em 0 0;max-width:none;line-height:1.25;color:#fff}
-.arrival p b{font-weight:600;font-stretch:88%}
+.arrival p b{font-weight:600;font-stretch:100%}
 .arrival p span{margin-left:.9em;color:#b9bdc2;font-variant-numeric:tabular-nums}
 .arrival .goal{color:#b9bdc2}
 .arrival .horse{display:flex;align-items:baseline;flex-wrap:wrap;gap:.1em .8em;padding:.6em 1.1em .65em;line-height:1.2}
-.arrival .horse b{font-size:1.5em;font-weight:700;font-stretch:82%}
+.arrival .horse b{font-size:1.5em;font-weight:700;font-stretch:92%}
 .arrival .horse span{font-size:1.15em;font-weight:480}
 /* While the photograph stands and in the first shot the place, in the last one the horse. */
 .arrival .horse,.arrival[data-cut] .place{display:none}
