@@ -11,7 +11,7 @@ import {girthGL,trousersGL,trousersOf} from './people/crowd-bodies'
 import {crowdLight,crowdLit,openness,shadeOf,shadowOf,ringLight,toneOf} from './people/crowd-light'
 import {figures,hasFigure,loadFigures} from './people/crowd-figures'
 import {feel,gather,sitsUp} from './people/crowd-mood'
-import {fieldPeople} from './people/crowd-field'
+import {fieldPeople,offTheTrack} from './people/crowd-field'
 import {galleryPeople} from './people/crowd-gallery'
 import {fieldThings} from './people/crowd-things'
 import {onTheirFeet,solids} from './people/crowd-ground'
@@ -89,7 +89,7 @@ const shapes={
 const onFeet={cell:[64/2048,88/2048],columns:32,metres:[64/40.5,88/40.5],of:{standing:(who:string)=>`(${who}<15.5?${who}+32.:-1.)`,rail:(who:string)=>who}}
 // Waving arms and two people in one cell were pictured from further away.
 const scaleOf=(p:Guest)=>p.size*(p.sheet==='standing'&&p.who!>=16&&p.who!<21||p.sheet==='rail'&&p.who!>=pairFrom?131/112:1)
-const calm=()=>({ride:{value:new T.Vector4(0,0,0,99)},waves:{value:new T.Vector4()},mood:{value:new T.Vector4()},gasp:{value:new T.Vector4(0,0,-1,0)},groan:{value:new T.Vector4(0,0,-1,0)},relief:{value:new T.Vector4(0,0,-1,0)},stir:{value:new T.Vector4(0,0,-1,0)},clap:{value:new T.Vector4(0,0,-1,0)},fall:{value:new T.Vector4(0,0,-1,0)},wide:{value:1},ola:{value:-1},ebbing:{value:1},goes:{value:new T.Vector3(0,0,-1)},given:{value:new T.Vector4()},cares:{value:new T.Vector4(.2,.78,gather,0)},board:{value:new T.Vector4()},seatGlow:{value:new T.Vector3()},ringGlow:{value:new T.Vector3()},beamed:{value:1},ringed:{value:1},opened:{value:0},nearTo:{value:new T.Vector4(0,1e9,0,1)},nearEdge:{value:new T.Vector2(0,1)},grain:{value:0}})
+const calm=()=>({ride:{value:new T.Vector4(0,0,0,99)},waves:{value:new T.Vector4()},mood:{value:new T.Vector4()},gasp:{value:new T.Vector4(0,0,-1,0)},groan:{value:new T.Vector4(0,0,-1,0)},relief:{value:new T.Vector4(0,0,-1,0)},stir:{value:new T.Vector4(0,0,-1,0)},clap:{value:new T.Vector4(0,0,-1,0)},fall:{value:new T.Vector4(0,0,-1,0)},wide:{value:1},ola:{value:-1},ebbing:{value:1},turns:{value:0},goes:{value:new T.Vector3(0,0,-1)},given:{value:new T.Vector4()},cares:{value:new T.Vector4(.2,.78,gather,0)},board:{value:new T.Vector4()},seatGlow:{value:new T.Vector3()},ringGlow:{value:new T.Vector3()},beamed:{value:1},ringed:{value:1},opened:{value:0},nearTo:{value:new T.Vector4(0,1e9,0,1)},nearEdge:{value:new T.Vector2(0,1)},grain:{value:0}})
 export type Live=ReturnType<typeof calm>
 const common=(kind:Kind)=>`
  attribute vec4 place;  // where, and which way they face
@@ -100,11 +100,13 @@ const common=(kind:Kind)=>`
 // What each person does now. One picture for each: watch, clap, clap, take it
 // badly, stand and cheer. Nobody starts on the same beat.
 const acting=`
- uniform vec4 ride,mood,gasp,groan,relief,stir,clap,fall,given,board,waves;uniform vec4 cares;uniform float wide,ola,ebbing;float hands_=0.;uniform vec3 goes; // where all look, time, and since when somebody comes in; hush, breath, roar, polite; where, how long ago, how much; who claps and gets up for a welcome or a prize, since the winner has a name, and the claps since all clap as one; the board; what is at stake, how many clap for a rail, how long it takes until all are up, and how long before the name it begins; which way he rides on the lap of honour, and since when they sit again
+ uniform vec4 ride,mood,gasp,groan,relief,stir,clap,fall,given,board,waves;uniform vec4 cares;uniform float wide,ola,ebbing,turns;float hands_=0.;uniform vec3 goes; // where all look, time, and since when somebody comes in; hush, breath, roar, polite; where, how long ago, how much; who claps and gets up for a welcome or a prize, since the winner has a name, and the claps since all clap as one; the board; what is at stake, how many clap for a rail, how long it takes until all are up, and how long before the name it begins; which way he rides on the lap of honour, and since when they sit again
  float since(vec4 e,float slow){return e.z-.10-distance(e.xy,place.xz)*.005-slow*fract(trait.y*3.3);}
  float close_(vec4 e,float reach){vec2 d=(e.xy-place.xz)/reach;return e.w*exp(-dot(d,d));}
  // They notice one after the other who comes in, and answer him on the lap of honour: see notices, hails, raises and seatedAgain in crowd-acting.ts.
  float notices(){return smoothstep(0.,.55,ride.w-.15-1.1*fract(trait.y*6.91)-.006*distance(ride.xz,place.xz));}
+ // At a rope in the country the whole person turns after the horse: swings in crowd-acting.ts.
+ float swings(float seen,float gap){return turns*clamp(seen,-1.5,1.5)*(1.-smoothstep(2.1,2.9,abs(seen)))*(.42+.40*fract(trait.y*3.37))*smoothstep(70.,28.,gap)*notices();}
  float hails(){
   vec2 way=place.xz-waves.xy;float far=length(way),ahead=dot(way,goes.xy),aside=abs(way.x*goes.y-way.y*goes.x),q=fract(trait.y*2.93),r=fract(trait.y*8.3),t=waves.z-.15-.35*q;
   float passes=step(r,.88)*smoothstep(0.,4.,14.-5.*q-ahead)*smoothstep(0.,4.,ahead+6.+5.*q)*smoothstep(0.,8.,30.-8.*q-aside);
@@ -180,6 +182,7 @@ function cards(kind:Kind,list:Guest[],live:Live,low:boolean,throws=true,shower?:
     vec2 horse=ride.xz-place.xz;float gap=length(horse),flip=sign(trait.z);
     // Heads and shoulders come round after the horse, all of them in the approach.
     float seen=atan(dot(horse,right.xz),dot(horse,facing.xz));
+    ${seated?'':'float swing_=swings(seen,gap);seen-=swing_;facing=vec3(sin(place.w-swing_),0.,cos(place.w-swing_));right=vec3(-facing.z,0.,facing.x);'}
     // The time comes up on the board. Whoever has it in sight looks there, each at a moment of their own.
     if(board.w>0.){vec2 wall=board.xy-place.xz;float there=atan(dot(wall,right.xz),dot(wall,facing.xz)),q=fract(trait.y*8.71),timed_=step(q,.80)*smoothstep(0.,.5,board.z-.45-1.06*q)*(1.-smoothstep(0.,.6,board.z-2.8-1.1*fract(trait.y*5.77)));seen=mix(seen,there,timed_*step(abs(there),1.9)*step(6.,length(wall)));}
     float keen=mix(.30+.55*fract(trait.y*4.7),.94+.12*fract(trait.y*4.7),mood.x);
@@ -346,7 +349,7 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  // In the ring at home Hanneke stands on the sand in person, wherever she could be loaded.
  if(!low&&course?.home&&hasFigure({job:'hanneke'} as Guest))for(const j of jobs)if(j.job==='trainer')Object.assign(j,{job:'hanneke',figure:'hanneke',who:0,phase:.61,cloth:0xcfccc3})
  // Nobody stands in the lake, in a hedge or inside a stone, whoever put them there.
- const land=course?.mode===2&&course.land?sc.getObjectByName('Countryside'):undefined,solid=land&&solids(course!,land);if(course?.mode===2)people=onTheirFeet(course,people,solid)
+ const land=course?.mode===2&&course.land?sc.getObjectByName('Countryside'):undefined,solid=land&&solids(course!,land);if(course?.mode===2)people=onTheirFeet(course,people,solid,offTheTrack(course))
  const placed=new Set(people.filter(p=>p.stand&&p.who!==undefined).map(p=>p.x+','+p.z)),shower=showerOf(course),asked=invite(people,course,shower?shower.during?.45:.95:0);let list=[...asked,...passing(course,shower?.during?.3:1),...galleryPeople(course,asked,low)];const field=course?.mode===2?fieldPeople(course,list,low,solid):undefined;if(field){list.push(...field.people);if(!low)jobs.push(...field.walkers.filter(hasFigure));if(field.things.length)sc.add(fieldThings(field.things,(x,z)=>heightOn(course!,x,-z)))}
  // Whoever comes late, fetches something to drink or takes a child by the hand, and what lies on the empty seats.
  const come=comers(people.filter(p=>!p.stand),list,course);list=come.list;const goers=low?[]:come.walkers.filter(hasFigure)
@@ -372,7 +375,7 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  if(course?.night)for(const p of list)p.shade*=stops[course.circuit?.site??0].scene==='crescent'?1.25:.92
  for(const p of [...list,...jobs]){p.shade*=shadeOf(p.phase);p.near=!low&&hasFigure(p)}
  const seen:{stage?:{value:T.DataTexture}}={},wet=shower&&rain(sc,[...list,...jobs],shower,course,low,live,actsWet('hold.w'),neckTable,seen)
- live.seatGlow.value.set(tint.r,tint.g,tint.b);live.ringGlow.value.copy(ringLight(!!stops[course?.circuit?.site??0].sand,!!sun,!!course?.night));live.beamed.value=fixed?0:1;live.ringed.value=course?.mode===2?0:1;live.opened.value=(indoors(course)?.45:shower?.62:sun&&!course?.night?stops[course?.circuit?.site??0].scene==='cable'&&course?.mode!==2?.16:.55:1)*(low?.65:1)
+ live.seatGlow.value.set(tint.r,tint.g,tint.b);live.ringGlow.value.copy(ringLight(!!stops[course?.circuit?.site??0].sand,!!sun,!!course?.night));live.beamed.value=fixed?0:1;live.ringed.value=course?.mode===2?0:1;live.turns.value=course?.mode===2&&!shower?1:0;live.opened.value=(indoors(course)?.45:shower?.62:sun&&!course?.night?stops[course?.circuit?.site??0].scene==='cable'&&course?.mode!==2?.16:.55:1)*(low?.65:1)
  for(const kind of ['seated','standing','rail'] as const){
   const some=list.filter(p=>p.sheet===kind);if(!some.length)continue
   const mesh=cards(kind,some,live,low,true,wet?.shower);mesh.userData.above=above;sc.add(mesh)

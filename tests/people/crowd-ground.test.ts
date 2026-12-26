@@ -9,19 +9,21 @@ import {roster} from '../../web/crowd'
 import {landmarks} from '../../web/nature/landmarks'
 import {stones} from '../../web/nature/stones'
 import {park} from '../../web/nature/park'
-import {fieldPeople} from '../../web/people/crowd-field'
+import {fieldPeople,offTheTrack} from '../../web/people/crowd-field'
 import {firm,onTheirFeet,solids} from '../../web/people/crowd-ground'
 import {heightOn,relief} from '../../web/wild-relief'
 
 let saved=0
 for(const c of [xc,...trails]){
  roster.length=0;fieldAudience(audience(c));const root=new T.Group();if(c.land){const r=relief(c)!;const keep:never[]=[];landmarks(root,r,false);park(root,r,keep,[],[],false);try{stones(root,r,keep,new T.Vector3(.4,.7,.3),new T.Vector3(1,1,1),1,{value:0},false)}catch{/* stones that need a canvas are left out here */}}
- const t0=performance.now(),solid=c.land?solids(c,root):undefined,ms=performance.now()-t0,asked=roster.length,all=onTheirFeet(c,[...roster],solid),wet=roster.filter(p=>heightOn(c,p.x,-p.z)<(waterAt(c,p.x,-p.z)??-99)).length
+ const t0=performance.now(),solid=c.land?solids(c,root):undefined,ms=performance.now()-t0,asked=roster.length,open=offTheTrack(c),all=onTheirFeet(c,[...roster],solid,open),wet=roster.filter(p=>heightOn(c,p.x,-p.z)<(waterAt(c,p.x,-p.z)??-99)).length
  const field=fieldPeople(c,all,false,solid),name=c.land??'attica'
  for(const p of [...all,...field.people,...field.things]){
   assert(firm(c,p.x,-p.z),`${name}: somebody stands in the water or on a slope at ${p.x.toFixed(1)}, ${p.z.toFixed(1)}`)
   assert(heightOn(c,p.x,-p.z)>(waterAt(c,p.x,-p.z)??-99)+.05)
  }
+ // Whoever has stepped back from the waves has not stepped before a horse, nor on somebody's feet.
+ const moved=all.filter(p=>!roster.includes(p));assert(c.land==='shore'?moved.length>8:!moved.length,`${name}: ${moved.length} stepped back`);for(const p of moved)assert(open(p.x,p.z)&&all.every(q=>q===p||Math.hypot(q.x-p.x,q.z-p.z)>.45),`${name}: stepped back to a bad place`)
  for(const p of field.people)assert(!solid?.(p.x,p.z,.1),`${name}: somebody stands inside something at ${p.x.toFixed(1)}, ${p.z.toFixed(1)}`)
  // Those who walk to the next fence keep dry feet as well.
  for(const g of field.walkers)for(let t=0;t<c.limit;t+=4){g.walk!(t);assert(heightOn(c,g.x,-g.z)>(waterAt(c,g.x,-g.z)??-99)+.02,`${name}: somebody walks into the water`)}
