@@ -9,6 +9,7 @@
 /* The one photograph of a place, printed for the weather and the hour of the ride. */
 .panel .ground{transition:filter .3s}
 .rainy .ground{filter:saturate(.42) brightness(.74) contrast(.92)}
+.early .ground{filter:sepia(.16) hue-rotate(-8deg) saturate(1.02) brightness(.98) contrast(.92)}
 .late .ground{filter:sepia(.42) hue-rotate(-14deg) saturate(1.45) brightness(.8) contrast(1.08)}
 .floodlit .ground{filter:saturate(.7) brightness(.46) contrast(1.22)}
 :is(.panel,.home):before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;

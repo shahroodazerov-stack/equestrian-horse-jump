@@ -1,6 +1,6 @@
 import {homeCourse} from '../content/exercises'
 import {challenge} from '../content/pace'
-import {courseAt,visit} from '../content/circuit'
+import {courseAt,hourOf,visit} from '../content/circuit'
 import {courseBefore} from '../content/before'
 import {trails} from '../content/country'
 import {trailsBefore} from '../content/country-before'
@@ -91,7 +91,7 @@ function validateRide(r:Ride){
  if(r.c.circuit){
   const {site,mount,sand}=r.c.circuit
   assert(mount%3===r.horse,"Grand Prix horse mismatch")
-  c=visit(c,site,mount,sand,r.c.circuit.floodlights,r.c.circuit.hour==='evening')
+  c=visit(c,site,mount,sand,hourOf(r.c.circuit))
   if(old)c={...c,g:old.g,route:old.route,len:old.len,limit:old.limit}
  }
  if(r.c.entry){

@@ -1,7 +1,7 @@
 // The row along the lower edge after a round: what a press begins at once, and
 // the one ride that comes next, by its name. A class that is ridden once goes on
 // to its next step instead.
-import {coursesAt,firstHour,stops,visit} from '../../content/circuit'
+import {coursesAt,firstHour,hourOf,stops,visit} from '../../content/circuit'
 import {harder,trails} from '../../content/country'
 import type {Course} from '../../content/courses'
 import {lessons} from '../../content/lessons'
@@ -35,7 +35,7 @@ function enter(c:Course,first?:typeof app.grandPrix,again=false){
  app.rideStart=0;app.wide=false;app.planned=undefined;app.withGhost=false
  begin(again)
 }
-const twin=(c:Course,site=c.circuit!.site,like=c)=>visit(c,site,like.circuit!.mount,site===like.circuit!.site?like.circuit!.sand:stops[site].sand,site===like.circuit!.site&&!!like.circuit!.floodlights,(site===like.circuit!.site?like.circuit!.hour:firstHour(site))==='evening')
+const twin=(c:Course,site=c.circuit!.site,like=c)=>visit(c,site,like.circuit!.mount,site===like.circuit!.site?like.circuit!.sand:stops[site].sand,site===like.circuit!.site?hourOf(like.circuit!):firstHour(site))
 // The same class one stop further. The pages of the shows go along.
 function travelOn(site:number,track:number,like:Course){
  const c=twin(coursesAt(site)[track],site,like)

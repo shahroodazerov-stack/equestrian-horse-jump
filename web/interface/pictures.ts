@@ -7,7 +7,7 @@ import {conditionsOf,everFalls} from '../light/conditions'
 const at=.7
 // These are still to be taken again. In them the pair stands wherever it stood, and they are half as wide.
 const old:Record<string,number>={
- night:.7,champions:.5,dressage:.5,'land-alps':.5,'land-autumn':.46,'land-blossom':.45,'land-bluegrass':.5,'land-heather':.5,'land-jungle':.42,'land-lavender':.46,'land-shore':.5}
+ dressage:.5,'land-alps':.5,'land-autumn':.46,'land-blossom':.45,'land-bluegrass':.5,'land-heather':.5,'land-jungle':.42,'land-lavender':.46,'land-shore':.5}
 const others:Record<string,number>={...old,'../home-wide':.64}
 // Taken 2560 by 1080 with the pair in the right half. They need no closer look on the page that turns
 // from place to place.
@@ -36,8 +36,8 @@ const aside=.17
 export const lateAlready:readonly number[]=[3,6,9,11,13,15,18,19,20,21,22,23,24,26,27,28,30,31]
 export function airOf(c:Course){
  const q=c.circuit;if(everFalls(conditionsOf(c)))return 'rainy'
- if(!q||!hours(q.site).includes('day'))return ''
- return q.floodlights?q.site?'floodlit':'':q.hour==='evening'&&!(lateAlready.includes(q.site)&&isWide(String(q.site)))?'late':''
+ if(!q)return ''
+ return q.floodlights?q.site?'floodlit':'':q.hour==='evening'&&!(lateAlready.includes(q.site)&&isWide(String(q.site)))?'late':q.hour==='morning'?'early':''
 }
 export function groundOf(name:string,to=0,own?:string){
  if(own)return `<img ${ownGround(own,paired)} alt="" src="${own}">`

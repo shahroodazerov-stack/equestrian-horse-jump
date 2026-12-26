@@ -17,6 +17,8 @@ import {on} from '../app/actions'
 import {onScreen} from '../app/screens'
 import {entrant,entryName,mountOf,roaming,scenery,tall,teamFlag,titleOf,townOf} from '../app/format'
 import {input} from '../app/input'
+import {hourOf,hours} from '../../content/circuit'
+import {times} from './times'
 import {arrive} from '../app/pages/brief'
 import {career} from '../app/pages/career'
 import {begin} from '../app/ride/ride'
@@ -95,9 +97,11 @@ function choices():[Choice[],Choice[]]{
  const life=c.entry?app.disk.career:undefined,y=life?.state,seen=life&&(y!.log.length||y!.visit?.live?.me.length)?ready(life):undefined,aids:Choice=['aids',tr`Assists`]
  // At the first show the horse and the tack are given, and all of it can be changed on the second page.
  const plain=newcomer(),tack:Choice[]=chooses(c)?[['tack',tr`Equipment`]]:[]
+ // A free ride can be at any time of the day.
+ const time:Choice[]=app.briefFrom==='circuit'&&c.circuit&&!app.round&&!app.grandPrix&&hours(c.circuit.site).length>1?[['before-time',tr`Time of day`,times[hourOf(c.circuit)]]]:[]
  // Whoever has to be beaten can be watched, and that stands beside the ride.
- const first:Choice[]=[...(seen?[['watch-lead',seen.text] as Choice]:[]),d?['guide',tr`The test`]:['walk',tr`Walk the course`],...(plain?[]:horse),...(list&&!horse.length&&!plain?[[sheet,tr`Start list`] as Choice]:[]),...(plain?[]:tack),...(seen?[]:[aids])]
- const rest:Choice[]=[...(plain?[...horse,...tack]:[]),...(seen?[aids]:[]),...(list&&(horse.length||plain)?[[sheet,tr`Start list`] as Choice]:[]),...(d?[]:[['guide',tr`Course guide`] as Choice]),
+ const first:Choice[]=[...(seen?[['watch-lead',seen.text] as Choice]:[]),d?['guide',tr`The test`]:['walk',tr`Walk the course`],...(plain?[]:horse),...(list&&!horse.length&&!plain?[[sheet,tr`Start list`] as Choice]:[]),...(plain?[]:[...tack,...time]),...(seen?[]:[aids])]
+ const rest:Choice[]=[...(plain?[...horse,...tack,...time]:[]),...(seen?[aids]:[]),...(list&&(horse.length||plain)?[[sheet,tr`Start list`] as Choice]:[]),...(d?[]:[['guide',tr`Course guide`] as Choice]),
   ...(xc&&c.g.some(g=>g.alt)?[['before-way',tr`Route`,app.wide?longer(c)>1?tr`Wide, ${longer(c)} s longer`:tr`Wide`:tr`Direct`] as Choice]:[]),...(d||xc?[]:[['design',tr`Plan the turns`] as Choice]),
   ...(app.rehearsal&&xc&&personal(app.disk,c)?[['before-ghost',tr`Best ride`,app.withGhost?tr`On`:tr`Off`] as Choice]:[]),...(d||xc?[]:[['before-walkin',tr`Walk in`] as Choice]),['controls',tr`Controls`]]
  return [first.slice(0,room),[...first.slice(room),...rest]]

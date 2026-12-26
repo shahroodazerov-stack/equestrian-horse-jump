@@ -19,6 +19,12 @@
 .at .fl{margin:0;width:1.9rem;height:1.27rem;object-fit:cover}
 .at span{color:var(--white);font-weight:480;margin-left:.6rem}
 .events{display:flex;gap:1px;margin:1.3rem 0 1.4rem}
+/* The times of day, open in one row. */
+.tourpage .tabs{flex-wrap:nowrap;margin:1.1rem 0 0 -.9rem;gap:0 .4rem;font-size:1rem}
+.tourpage .tabs .tab{padding:.5rem .9rem;font-size:1.25rem;font-weight:740;font-stretch:125%;line-height:1;text-transform:uppercase;letter-spacing:-.012em;border:0;color:var(--white)}
+.tourpage .tabs .tab.here{color:var(--mark)}
+.tourpage .tabs .active:not(.here):before{content:'';position:absolute;left:.9rem;right:.9rem;bottom:0;height:.2rem;background:var(--white)}
+.tourpage .tabs+.events{margin-top:.8rem}
 .events button{display:grid;grid-template-columns:repeat(4,auto);justify-content:start;align-items:center;gap:.5rem .9rem;min-width:17.6rem;padding:.7rem calc(1rem + var(--redge)) .75rem 1rem;text-align:left;white-space:nowrap;font-stretch:92%;font-size:1.12rem;font-weight:560;line-height:1.15}
 .events b{grid-column:1/-1;font-size:1.3rem;font-weight:780;font-stretch:125%;text-transform:uppercase;letter-spacing:-.012em;line-height:1}
 .events em{display:flex;align-items:center;gap:.35rem;font-style:normal;font-weight:740}
@@ -32,6 +38,10 @@
 .tourpage .mountchip{width:auto;margin:0;padding-block:0;display:inline-flex}
 .turner{display:flex;align-items:center;gap:.35rem!important}
 .turner i{font-style:normal}
+.turner :is(i.k,i.p){display:contents}
+/* A finger has the row itself. */
+@media (pointer:coarse){body:not(.pad) .turner:has(i.k){display:none}}
+body:not(.pad) .turner i.p,body.pad .turner i.k{display:none}
 .turned .towns,.turned .at{animation:turned .18s cubic-bezier(.2,.8,.3,1)}
 @keyframes turned{from{transform:translateX(calc(5rem*var(--from,1)))}}
 /* A choice of a few things: their names in one list at the left, in wide letters,
@@ -66,6 +76,8 @@
  .events button{min-width:0;width:49%;padding:.45rem .8rem;font-size:1rem;gap:.2rem .6rem}
  .events b{font-size:1rem}
  .at{font-size:1.1rem}
+ .tourpage .tabs .tab{font-size:1rem;padding:.6rem .7rem}
+ .tourpage .tabs{margin:.5rem 0 0 -.7rem;gap:0}
  .tourpage .bar .primary{min-width:0}
  .lines button{font-size:1.2rem}
  .lines [aria-pressed=true]{font-size:1.5rem}
@@ -79,6 +91,9 @@
  .events button{min-width:11rem;padding-block:.35rem;gap:.2rem .7rem;font-size:1rem}
  .events b{font-size:1rem}
  .at{margin-top:.4rem;font-size:1.05rem}
+ .tourpage .tabs{margin-top:.2rem}
+ .tourpage .tabs .tab{font-size:1rem;padding-block:.35rem}
+ .tourpage .tabs+.events{margin-top:.3rem}
  .tourpage .bar .primary{min-width:9rem}
  .lines button{font-size:1.15rem;padding-block:.24rem}
  .lines [aria-pressed=true]{font-size:1.45rem}

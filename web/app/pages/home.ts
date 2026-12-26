@@ -1,5 +1,5 @@
 import {tr} from '../../../content/text'
-import {coursesAt} from '../../../content/circuit'
+import {coursesAt,hourOf} from '../../../content/circuit'
 import {Course,intro,schooling} from '../../../content/courses'
 import {lessons as courses8} from '../../../content/lessons'
 import {rideOf,ticket} from '../../career'
@@ -75,7 +75,7 @@ export function resumable(){
 on('mute',()=>{app.cfg.mute=!app.cfg.mute;settings();front();ui.querySelector<HTMLElement>('[data-act=mute]')?.focus()})
 on('ride',()=>{
  const c=quickCourse(),at=c.circuit
- if(at){({site:app.site,mount:app.mount,sand:app.sand}=at);app.hour=at.floodlights?'night':at.hour??'day';app.track=Math.max(0,coursesAt(app.site).findIndex(q=>q.id===c.id));app.horse=app.mount%3}
+ if(at){({site:app.site,mount:app.mount,sand:app.sand}=at);app.hour=hourOf(at);app.track=Math.max(0,coursesAt(app.site).findIndex(q=>q.id===c.id));app.horse=app.mount%3}
  pick(c,'home',!at)
 })
 on('lesson',()=>startLesson(Math.max(0,nextLesson())))
