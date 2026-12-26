@@ -93,7 +93,8 @@ export function pastLeaf(course:Course,s:Float32Array,side:number){
  if(course.mode!==0&&course.mode!==3||!course.circuit)return 0
  const [a,b]=gate.from,z=-s[2];if(z<=a)return 0
  const off=(entryOf(course)+gate.leaf-s[1])*Math.cos(s[3])
- return -2*side*smooth((off*Math.sign(side)+.3)/.5)*smooth((z-a)/(b-a))*smooth((gate.reach-Math.abs(off))/.8)*smooth((Math.cos(s[3])-.7)/.2)
+ // A leaf nearly two metres off leaves room: there the lens goes only straight behind him, a tree of the gate stands on the other side.
+ return -(2-smooth((Math.abs(off)-1.2)/.6))*side*smooth((off*Math.sign(side)+.3)/.5)*smooth((z-a)/(b-a))*smooth((gate.reach-Math.abs(off))/.8)*smooth((Math.cos(s[3])-.7)/.2)
 }
 // mood says what is going on, see states.ts. The far end of the setting and the old stand have less of it.
 export function standing(f:ReturnType<ReturnType<typeof pursuit>>,dist:number,fov:number,speed:number,gaze:number,walk=0,inner=0,lead=0,mood:Moods={...calm,walk}){
