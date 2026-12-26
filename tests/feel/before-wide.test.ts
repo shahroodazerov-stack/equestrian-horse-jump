@@ -3,6 +3,8 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {calendar,opening} from '../../content/season-plan'
+import {raised} from '../../content/classes'
+import {drawnBefore} from '../../content/drawn-before'
 import {packAssists,unpackAssists} from '../../content/ride-events'
 import * as K from '../../web/career'
 import {classes} from '../../web/contest'
@@ -19,7 +21,9 @@ const c=K.found({name:'Robin Sample',team:'GRE',rider:1,look:2,horse:'Paperboat'
 // The first class of the second day, the first one on his own reins.
 const list=classes(K.visiting(c)!);let horse
 for(;;){const k=list[c.state!.visit!.next]!;horse=K.eligible(c.state!,k)[0]!;const no=K.enter(c,horse.id);if(!no&&k.day!==list[0]!.day)break;if(no)K.skip(c);else K.ridden(c,{status:1,score:4,time:K.ticket(c)!.course.limit-5,tired:.05})}
-const {course}=K.ticket(c)!
+// It is ridden as it was laid out when the words were written, with three times five strides between wide
+// fences. The kinder one of today asks less: there 29 of 96 are clear without the words and 30 with them.
+const today=K.ticket(c)!.course,course={...raised({...drawnBefore(30).find(q=>today.id.startsWith(q.id+'h'))!,id:'before130'},120),circuit:today.circuit}
 function ride(seed:number,told:boolean,young=true,fell=false){
  const run=new Run(wasm,course,0,help,0,0,undefined,{version,ground:groundOf(course),mount:K.bodyOf(c.state!,horse)}),s=run.s,b=new Beginner(seed,1,true),wide=new BeforeWide,at=new Set<number>()
  run.steadies=true;if(fell)wide.fell();wide.begin()

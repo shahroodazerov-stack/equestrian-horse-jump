@@ -826,7 +826,7 @@ export const designs:Record<number,Design[]>={5:[
   [up(9,3,{part:1}),ox(12,.95,3,{strides:2,part:2})],
   [ox(10,.95,2,{part:1}),up(11,2,{strides:1,part:2,more:.35})],
   [up(1,4)]]},
- {id:'challenge114',question:'The three hardest questions are the last three: a double, the treble and a great oxer. What you save on the way is all you have there.',name:'Klein Flottbek Derby',lines:[
+ {id:'challenge114',question:'The three hardest questions are the last three: a double, the treble and a wide oxer. What you save on the way is all you have there.',name:'Klein Flottbek Derby',lines:[
   [ox(16,.9,1)],
   [up(8,3),ox(6,1,5,{strides:5})],
   [up(4,1)],
@@ -1240,7 +1240,7 @@ export const designs:Record<number,Design[]>={5:[
   [up(9,5,{part:1}),up(11,5,{strides:1,part:2}),ox(13,.9,5,{strides:2,part:3,more:-.25})],
   [up(4,3),ox(3,1.04,3,{strides:5})],
   [ox(0,1.1,4)]]},
- {id:'masters125s',question:'Five strides from 3 to 4, and the same from 7 to 8. What you learn in the first line you need in the second.',name:'Zelkova Medal',lines:[
+ {id:'masters125s',question:'Five strides from 3 to 4, and the same from 7 to 8. The first line is the rehearsal for the second.',name:'Zelkova Medal',lines:[
   [up(14,4)],
   [ox(9,.9,3)],
   [up(8,1),ox(7,.95,1,{strides:5})],

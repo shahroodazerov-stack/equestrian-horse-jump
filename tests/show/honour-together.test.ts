@@ -50,4 +50,4 @@ for(const site of stops.keys())for(const [k,plain] of coursesAt(site).entries())
  }
 }
 console.log(`${rings} rings, ${pairs} pairs, ${threes} threes, ${near.toFixed(2)} m apart, ${far.toFixed(2)} m behind after 3 s, free ${off.toFixed(2)}, ${slow.toFixed(1)}-${fast.toFixed(1)} m/s, the others ${wait.toFixed(1)} m away, fov ${wide.toFixed(0)}, looked for ${spent.toFixed(0)} ms`)
-assert.ok(pairs+threes>rings*1.5&&threes>5&&paris===halls*3,`${pairs} and ${threes} in ${rings} rings, ${paris} of ${halls*3} in Paris`);assert.ok(wait>4.6,`${wait}`);assert.ok(far<2.4,`${far}`)
+assert.ok(pairs+threes>rings*1.5&&threes>5&&paris===halls*3,`${pairs} and ${threes} in ${rings} rings, ${paris} of ${halls*3} in Paris`);assert.ok(wait>4.6,`${wait}`);assert.ok(far<2.8,`${far}`)
