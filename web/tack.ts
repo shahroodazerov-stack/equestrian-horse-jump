@@ -33,10 +33,12 @@ export function loadTack(){
  })
 }
 // Breastplate, martingale and their buckles ride on the muscles of shoulder and breast.
-function onSkin(m:T.Material,work:Float32Array|undefined,built:boolean){
+// rim: how far the front edge of the saddle cloth lies above the shoulder that swings back under it, in metres. Further ahead
+// everything lies close again.
+function onSkin(m:T.Material,work:Float32Array|undefined,built:boolean,rim=0){
  if(!work)return m
- const old=m.onBeforeCompile.bind(m),key=m.customProgramCacheKey()+'-skin'+(built?'-built':''),place=built?'rest':'position'
- m.onBeforeCompile=(shader,r)=>{old(shader,r);shader.uniforms.muscleWork={value:work};shader.vertexShader=(built?'attribute vec3 rest;':'')+swell+'\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>\n swell(${place},vec3(0.));transformed+=flexMove;`)}
+ const old=m.onBeforeCompile.bind(m),key=m.customProgramCacheKey()+'-skin'+(built?'-built':'')+(rim?'-rim':''),place=built?'rest':'position'
+ m.onBeforeCompile=(shader,r)=>{old(shader,r);shader.uniforms.muscleWork={value:work};shader.vertexShader=(built?'attribute vec3 rest;':'')+swell+'\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>\n swell(${place},vec3(0.));transformed+=flexMove;${rim?`\n {float rim_=${rim.toFixed(4)}*smoothstep(.33,.44,${place}.x)*(1.-smoothstep(.50,.64,${place}.x))*smoothstep(1.02,1.14,${place}.y);transformed+=vec3(.45*rim_,.25*rim_,(${place}.z<0.?-1.:1.)*rim_*smoothstep(.0,.06,abs(${place}.z)));}`:''}`)}
  m.customProgramCacheKey=()=>key
  return m
 }
@@ -235,13 +237,15 @@ export function saddlery(horse:T.SkinnedMesh,k:Kit){
  }
  const worn=['','cheek','halter',...k.low?[]:['wool'],...o.noseband==='flash'?['cavesson','flash']:[o.noseband],...dress||o.breast==='none'?[]:[o.breast==='martingale'?'martingale':'breast'],...dress?[]:[boots],o.browband]
  // How well powder clings to each.
+ // What lies on the muscles moves with them. The cloth did not, and at landing the shoulder came through its white edge in dashes.
+ const lies=new Set<Part>(['leather','metal','cloth','rope','fleece'])
  const clings:Partial<Record<Part,number>>={leather:.35,metal:.15,cloth:1,fleece:.8,boot:.5,wrap:1,rope:.8}
  for(const [part,{geometry}] of parts){
   if(part==='knit'&&o.bonnet==='none')continue
   const own=pick(geometry,worn),g=own&&part==='knit'?capOn(own,horse.geometry):own
   if(!g)continue
   if(part==='leather'||part==='metal')g.userData.hangs=hanging(geometry)
-  const skin=horse.material as T.Material,film=filmOf(skin),built=!!horse.geometry.attributes.rest,plain=make[part](),stuff=film&&clings[part]!==undefined?dirty(plain as T.MeshStandardMaterial,film.dirt,built?'rest':'position',clings[part]!,!k.low&&worked[part]?{pars:wornPars,body:worked[part]!,uniforms:{wornHair:{value:film.hair},wornWork:{value:film.motion}}}:undefined):plain,m=new T.SkinnedMesh(g,part==='leather'||part==='metal'?onSkin(stuff,workOf(skin),built):built?withRest(stuff):stuff)
+  const skin=horse.material as T.Material,film=filmOf(skin),built=!!horse.geometry.attributes.rest,plain=make[part](),stuff=film&&clings[part]!==undefined?dirty(plain as T.MeshStandardMaterial,film.dirt,built?'rest':'position',clings[part]!,!k.low&&worked[part]?{pars:wornPars,body:worked[part]!,uniforms:{wornHair:{value:film.hair},wornWork:{value:film.motion}}}:undefined):plain,m=new T.SkinnedMesh(g,lies.has(part)?onSkin(stuff,workOf(skin),built,part==='leather'||part==='metal'?.013:part==='fleece'?0:.011):built?withRest(stuff):stuff)
   m.name='Tack '+part;m.bind(horse.skeleton,new T.Matrix4());m.frustumCulled=false
   m.castShadow=m.receiveShadow=true
   root.add(m)
