@@ -596,8 +596,10 @@ export function careerPages(h:Host){
  const opening__=(q:K.Verdict,horse:number):Opened|{text:'',came:false}=>{
   if(opening_)return opening_
   const c=life(),y=state(),v=y.visit!,was=stood_??v.was??K.stood(c),on=settled(c)
+  // What the class gained, counted from the place that stood on the page before it, never from a worse one.
+  const [then_,monday_]=[c,on].map(k=>rankWithout(k,v.season,y.week,q.points)),rank=then_&&Math.min(then_,monday_||then_)
   // Of the horses only the one that was ridden is meant.
-  return opening_=opened(c,{...was,h:was.h.filter(h=>h[0]===horse)},on,{rank:rankWithout(on,v.season,y.week,q.points),invited:was.i??[],horse})??{text:'',came:false}
+  return opening_=opened(c,{...was,h:was.h.filter(h=>h[0]===horse)},on,{rank,invited:was.i??[],horse})??{text:'',came:false}
  }
  // Where the report of a class leads: to the next class, or into the evening.
  const onto=()=>{
