@@ -94,6 +94,9 @@ export function past(e:RideEvent,run:Run){
   if(e.type===Happens.Landing&&found.landed(!!run.round)&&run.follow){run.follow=false;notify(tr`You have the reins`)}
  }
 }
+// Whether he doubts the fence that comes, for the word beside the beat.
+export const goBack=()=>!!asks?.back
+export const doubting=()=>!!doubts&&!leaning()
 const way=(turn:-1|1,g:Course['g'][number])=>!g.k?turn<0?hint('left')+tr`Turn left, to the flags`:hint('right')+tr`Turn right, to the flags`:turn<0?hint('left')+tr`Turn left to fence ${label(g)}`:hint('right')+tr`Turn right to fence ${label(g)}`
 const legOf=(turn:number)=>turn<0?hint('left')+hint('latL')+tr`Left turn. Left leg once in each stride.`:hint('right')+hint('latR')+tr`Right turn. Right leg once in each stride.`
 export function steerCue(c:Course,g:Course['g'][number]):string{

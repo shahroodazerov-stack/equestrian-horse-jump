@@ -3,18 +3,17 @@
 // worth. Only the beat of the legs stays, with no plate behind it and right over the helmet, so that
 // whoever looks at it sees the ears and the top rail as well.
 import {Vector3,type PerspectiveCamera} from 'three'
-import {St} from '../../content/ride-events'
 import {app} from '../app/state'
 import {clip} from '../mesh'
 import {el} from '../ui'
+import {near} from './one-line'
 import './near-fence.css'
+import './one-line.css'
 const from=3.2,helmet=2.66 // strides, and metres over the ground in a canter
 const head=new Vector3()
-// In the air, or close enough to it. A test and a lesson before the first fence keep their words.
-export const near=(s:ArrayLike<number>)=>s[19]>=0||s[St.Left]>=0&&s[St.Left]<=from&&s[6]>=2
 export function nearFence(eye:PerspectiveCamera){
  const box=el('hud');if(!box)return
- const run=app.run,s=run.s,on=app.screen==='riding'&&!run.replaying&&!run.judge&&!s[29]&&near(s);box.classList.toggle('near',on)
+ const run=app.run,s=run.s,on=app.screen==='riding'&&!run.replaying&&!run.judge&&!s[29]&&near(s,from);box.classList.toggle('near',on)
  const beat=el('beat');if(!on||!beat||beat.hidden)return
  // A camera that does not see the rider has the beat in the middle, a third down.
  head.set(s[1],s[33]+helmet,-s[2]).applyMatrix4(eye.matrixWorldInverse);const seen=head.z<-1.5;head.applyMatrix4(eye.projectionMatrix)

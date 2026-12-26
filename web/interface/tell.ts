@@ -70,7 +70,8 @@ export function stand(dt:number){
  const hud=document.getElementById('hud')
  if(!hud||hud.hidden)return
  // A picture that hangs for a second does not take the word with it.
- if(left>0){left-=Math.min(dt,.1);if(left<=0)hush()}
+ // Nor does the second in which nobody speaks.
+ if(left>0&&!hud.classList.contains('quiet')){left-=Math.min(dt,.1);if(left<=0)hush()}
  // In a lesson she says what to do. Over the strap only the word to jump.
  const cue=document.getElementById('cue')?.innerHTML??''
  // What the next fence needs comes before the last one.
