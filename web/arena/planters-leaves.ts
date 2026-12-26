@@ -148,8 +148,8 @@ export class Leaves{
  }
  // One head of flowers, round, with its own shade at the rim. `whole` closes
  // it to a ball for a head that stands free on its stalk.
- knob(name:Sprig,x:number,y:number,z:number,r:number,n:P3,o:Card&{whole?:boolean,many?:boolean}={}){
-  if(name==='marigolds'&&!this.low){this.pompon(x,y,z,r,n,{many:true,...o});return}
+ knob(name:Sprig,x:number,y:number,z:number,r:number,n:P3,o:Card&{whole?:boolean}={}){
+  if(name==='marigolds'&&!this.low){this.frilled(x,y,z,r,n,o);return}
   const [cx,cy,cr]=heads[name]![(this.r()*3)|0],[X0,Y0,S0]=at.get(name)!,base=this.pos.length/3,N=this.fine<.9?5:7,c=o.tint??white,ao=o.ao??1,turn=this.r()*6.3,[F,H,U]=o.whole?[[0,.72,1,.62],[1,.68,-.02,-.76],[0,.52,.80,1]]:[[0,.62,1],[.92,.70,.05],[0,.62,1]],L=F.length
   q.setFromUnitVectors(v.set(0,0,1),w.set(...n).normalize())
   for(let j=0;j<L;j++)for(let k=0;k<(j?N:1);k++){
@@ -179,16 +179,21 @@ export class Leaves{
   for(let i=0;i<m;i++){const h=1-1.72*(i+.5)/m,a=i*2.39996+.5*this.r(),e=sqrt(1-h*h),q=r*(.86+.24*this.r()),t=.84+.26*this.r();D.set(e*cos(a),h,e*sin(a)).applyQuaternion(Q);this.face(this.r()<.3?'gentians':'floretA',x+D.x*q,y+D.y*q,z+D.z*q,[D.x+.5*(this.r()-.5),D.y+.5*(this.r()-.5)+.1,D.z+.5*(this.r()-.5)],r*(.72+.24*this.r()),this.r()*6.3,{sway:o.sway??.4,bloom:true,ao:.62+.38*(h*.5+.5),tint:new T.Color(c.r*t,c.g*t,c.b*t),n:[D.x*.8,D.y*.8+.2,D.z*.8]})}
   this.casts=was
  }
- // The head of a marigold: crowded petals in rings, each ring over the next and none quite in line. A smooth dome with
- // the picture of one looked like a gold coin from the side, and on a stalk like a golf ball.
- private pompon(x:number,y:number,z:number,r:number,n:P3,o:Card&{whole?:boolean,many?:boolean}){
-  const c=o.tint??white,ao=o.ao??1,turn=this.r()*6.3,[X0,Y0,S0]=at.get('hibiscus')!,Q=new T.Quaternion().setFromUnitVectors(v.set(0,0,1),w.set(...n).normalize()),fine=this.fine>.75&&!o.many,mid=this.fine>.5&&!o.many
-  const put=(a:number,th:number,R:number,u:number,t:number,l:number)=>{const S=sin(th),D=v.set(S*cos(a),S*sin(a),cos(th)).applyQuaternion(Q);this.pos.push(x+D.x*R*r,y+D.y*R*r,z+D.z*R*r);this.nor.push(D.x,D.y+.15,D.z);this.uv.push((X0+(.293+.07*u)*S0)/wide,1-(Y0+(.25-.13*t)*S0)/high);this.col.push(c.r*l,c.g*l**1.35,c.b*l**1.3);this.leaf.push(min(1,ao*(.46+.66*l)),o.sway??.25,1,o.dull??0)}
-  const rings:[number,number,number][]=fine?[[.30,4,.72],[.72,6,.90],[1.18,8,1.0],[1.62,8,1.02]]:mid?[[.40,4,.80],[.95,6,.98],[1.50,7,1.02]]:[[.58,4,.86],[1.28,5,1.0]];if(o.whole)rings.push([2.15,7,.96])
-  for(const [i,[th,m,R]] of rings.entries())for(let j=0;j<m;j++){
-   const a=turn+i*1.1+(j+.3*this.r())*2*PI/m,W=(i?1.25:1.5)*PI/m,q=R*(.90+.20*this.r()),l=(.82+.22*this.r())*(i?1:.86),b=this.pos.length/3
-   put(a,max(0,th-.42),q*.62,0,0,l*.40);for(const u of [-1,0,1])put(a+u*W*.8,th+.13+.09*(u?-1:1)+.10*(this.r()-.5),q*(u?.95:1.06),u*.8,1,l*(u?.86:1));this.idx.push(b,b+1,b+2,b,b+2,b+3)
-   if(this.casts&&i===rings.length-1&&j%2)this.cast.push(b,b+1,b+3)
+ // A marigold in a bed: three frilled layers one over the other, each with the picture of a whole head, turned and
+ // tilted its own way. The rims are cut out petal by petal, so the outline is ragged and the shade between is real.
+ private frilled(x:number,y:number,z:number,r:number,n:P3,o:Card&{whole?:boolean}){
+  const [cx,cy,cr]=this.r()<.6?[.225,.225,.185]:[.17,.68,.152],[X0,Y0,S0]=at.get('marigolds')!,c=o.tint??white,ao=o.ao??1,N=6,ripe=.90+.18*this.r(),Q=new T.Quaternion(),lean=.22
+  // How wide, how high its middle and its rim, how light.
+  for(const [i,[R,mid,rim,l]] of ([[1.14,.22,o.whole?-.74:-.48,.60],[1.08,.62,-.10,.84],[.88,.82,.30,1.04]] as const).entries()){
+   const base=this.pos.length/3,turn=this.r()*6.3,own=this.r()*6.3
+   Q.setFromUnitVectors(v.set(0,0,1),w.set(n[0]+lean*(this.r()-.5),n[1]+lean*(this.r()-.5),n[2]+lean*(this.r()-.5)).normalize())
+   for(let k=0;k<=N;k++){
+    const a=turn+k*2*PI/N,f=k?R*(.93+.14*this.r()):0,h=k?rim+.16*(this.r()-.5):mid,e=k?1.10*(i===2?.90:1):0,g=l*ripe*(k?1:.80)
+    v.set(f*cos(a),f*sin(a),h).applyQuaternion(Q);this.pos.push(x+v.x*r,y+v.y*r,z+v.z*r);v.set(.9*f*cos(a),.9*f*sin(a),.55+.45*h).normalize().applyQuaternion(Q);this.nor.push(v.x,v.y+.12,v.z)
+    this.uv.push((X0+(cx+cr*e*cos(own+a))*S0)/wide,1-(Y0+(cy+cr*e*sin(own+a))*S0)/high);this.col.push(c.r*g,c.g*g**1.3,c.b*g**1.3);this.leaf.push(ao*(k?.62+.38*l:.72),o.sway??.25,1,o.dull??0)
+   }
+   for(let k=1;k<=N;k++)this.idx.push(base,base+k,base+k%N+1)
+   if(this.casts&&i===1)for(let k=2;k<N;k++)this.cast.push(base+1,base+k,base+k+1)
   }
  }
  // One garden rose, petal by petal: a heart that is still rolled up, three petals close round it, then those that
@@ -272,7 +277,7 @@ export class Leaves{
    const nx=c*cos(a),nz=c*sin(a),yaw=atan2(nx,nz)+(this.r()-.5)*.9,tilt=-Math.asin(h)*.8+(this.r()-.5)*.6,s=size*(.78+.44*this.r()),up=upright.has(name)
    const shade=o.shade??.45,ao=min(1,(shade+(1-shade)*(h-from)/(1-from))*(.86+.24*this.r()))
    v.set(nx/rx,h/ry,nz/rz).normalize()
-   if(balls){this.knob(name,x+rx*nx*(d-.04),y+ry*h*(d-.04),z+rz*nz*(d-.04),s,[v.x,v.y,v.z],{...o,many:n>20,ao,tint:o.tints?o.tints[(this.r()*o.tints.length)|0]:o.tint});continue}
+   if(balls){this.knob(name,x+rx*nx*(d-.04),y+ry*h*(d-.04),z+rz*nz*(d-.04),s,[v.x,v.y,v.z],{...o,ao,tint:o.tints?o.tints[(this.r()*o.tints.length)|0]:o.tint});continue}
    this.card(name,x+rx*nx*d,y+ry*h*d-(up?s*.35:0),z+rz*nz*d,s,s,{sway:.35,...o,yaw,pitch:up?tilt+.7:tilt,roll:up?(this.r()-.5)*.6:this.r()*6.3,ao:ao*(o.ao??1),tint:o.tints?o.tints[(this.r()*o.tints.length)|0]:o.tint,n:[v.x*.75,v.y*.75+.35,v.z*.75]})
   }
  }
