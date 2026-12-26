@@ -69,7 +69,9 @@ function keyDown(e:KeyboardEvent){
  // Behind the finish the leg is still a leg's key, and there it gives him a pat.
  if(app.screen==='away'&&input.find(e.code)==='jump'){e.preventDefault();if(!e.repeat)action('enter');return}
  const on=document.activeElement as HTMLElement|null
- if(e.key!=='Escape'&&on?.matches('input:not([type=range]):not([type=checkbox]),textarea'))return
+ // A name has one line: up and down mean nothing in it, and lead out of it as from any other row.
+ const line=!e.isComposing&&(e.key==='ArrowUp'||e.key==='ArrowDown')&&on?.matches('input:not([type=number])')
+ if(e.key!=='Escape'&&!line&&on?.matches('input:not([type=range]):not([type=checkbox]),textarea'))return
  if(e.key==='Escape'||e.code==='Backspace'){e.preventDefault();if(!e.repeat){app.byHand=true;if(app.screen!=='pause'||app.photo)action('back');else action('continue')}return}
  if(on?.matches('select')&&!e.key.startsWith('Arrow'))return
  if(app.screen==='replay'&&!app.photo&&!on?.matches('select')&&(!app.byHand||!on||on===document.body||on.id==='seek'||!e.key.startsWith('Arrow')&&!(on.matches('button')&&e.code==='Space'))){

@@ -322,6 +322,8 @@ try{
   // One key from there to the training ring, and in its pause both pages again.
   await act(p,'preset-club');await p.keyboard.press('KeyT');await p.waitForSelector('#hud');await p.waitForFunction(()=>window.still.draws>5);await p.keyboard.press('Escape');await p.waitForSelector('[data-act=continue]')
   await act(p,'aids');assert.equal(await p.locator('[data-act=try-it]').count(),0,'The ride is one press away');await p.keyboard.press('Escape');await act(p,'controls');assert.equal(await heading(p),'Controls');await p.keyboard.press('Escape');assert.equal(await at(p),'controls')
+  // From the first line of the pause up round to the last one, as the eye sees them.
+  await p.locator('[data-act=continue]').focus();await p.keyboard.press('ArrowUp');assert.equal(await at(p),'leave','Up from the first line of the pause');await p.keyboard.press('ArrowDown');assert.equal(await at(p),'continue')
   await act(p,'leave');if(await p.locator('[data-act=home]').count())await act(p,'home');for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}
   // Through the second page and back out the same way. A page opens on its
   // main control, and the way back leads to where one was.
@@ -329,6 +331,9 @@ try{
   await p.keyboard.press('Enter');assert.equal(await at(p),'enterGP');assert.match(await p.locator('.events [aria-pressed=true]').innerText(),/Grand Prix/i,'Grand Prix opens a Grand Prix')
   await act(p,'class2');assert.equal(await at(p),'class2');await plate(p,'After a choice on the same page')
   await p.keyboard.press('Escape');assert.equal(await p.locator('.home').count(),1)
+  // Up and down lead out of the field for a name, which has one line.
+  await hub(p);await act(p,'duel');await p.locator('#two0').focus();await p.keyboard.press('ArrowDown');assert.notEqual(await p.evaluate(()=>document.activeElement.id),'two0','A name holds the arrows fast')
+  await p.keyboard.press('Escape');await p.waitForSelector('.home')
   // The mouse takes the same plate along, but only when it moves.
   await hub(p);await still(p)
   const box=await p.locator('[data-act=train]').boundingBox()
