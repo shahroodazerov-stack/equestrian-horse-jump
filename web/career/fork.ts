@@ -15,7 +15,8 @@ import {forks,paidAgain,words,type Asker,type Fork} from '../../content/season-f
 import type {Line} from '../../content/season-ledger'
 import * as K from '../career'
 import {injured,stamp} from '../rivals'
-import type {Memory} from './facts'
+import type {Memory,Result} from './facts'
+import {results} from './memory'
 import {homecoming} from './evening'
 
 // `h` the horse, `who` the rival, `n` the money. `bad` if it went wrong, `told` the class before which it was spoken of.
@@ -117,4 +118,11 @@ const int=(n:unknown,a=0,b=1e7)=>Number.isInteger(n)&&(n as number)>=a&&(n as nu
 export const checkedForks=(x:unknown):Forked[]|undefined=>{
  if(!Array.isArray(x))return
  const l=(x as Forked[]).filter(q=>q&&forks.includes(q.id)&&int(q.s)&&int(q.w,0,60)&&int(q.did,0,1)&&int(q.h,-9)&&[q.who,q.n,q.told,q.paid].every(v=>v===undefined||int(v))&&(q.bad===undefined||q.bad===1)).slice(-most);return l.length?l:undefined
+}
+// Whether this was the best day so far: more money than any class before it, and clearly so, or a place among the
+// first five over fences so high that there has never been one. Then somebody has to say something.
+export function bestYet(m:Memory,r:Result|undefined):boolean{
+ if(!r||!r.pos||r.pos>5)return false
+ const before=results(m).filter(q=>q!==r&&(q.at<r.at||q.at===r.at&&(q.day??0)<(r.day??0)));if(!before.length)return false
+ return r.prize>=300&&before.every(q=>r.prize>=1.25*q.prize)||r.tall>=130&&before.every(q=>!q.pos||q.pos>5||q.tall<r.tall)
 }

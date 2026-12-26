@@ -44,8 +44,8 @@ import {rankOf} from './interface/finish-words'
 import {rival} from './career/rival'
 import {atGate,atNight,parisAgain,type Said} from './career/foe'
 import {news,type When} from './career/sudden'
-import {echo,settled as betPaid} from './career/fork'
-import {consoles} from '../content/season-fork'
+import {bestYet,echo,settled as betPaid} from './career/fork'
+import {consoles,delights} from '../content/season-fork'
 import type {Asker} from '../content/season-fork'
 import type {Session,Trained} from './career/training'
 import {forkBox,oddBox,sessionEnd} from './career/pages/goals'
@@ -83,7 +83,7 @@ import {eveningDue} from './yard/evening'
 import {gate as homeAtNight} from './yard/homecoming/rules'
 import {planned} from './yard/rides'
 import {evening as evenings} from '../content/yard/evening'
-import {keep} from './career/memory'
+import {keep,results} from './career/memory'
 import {lastHere,mark,named,ringNames,ringsLine} from './career/pages/wall'
 import {lastYear,onBoard} from './career/walls'
 import {yearOf} from '../content/season-walls'
@@ -290,7 +290,7 @@ export function careerPages(h:Host){
  // What a show costs before anything is won: the way there and the entries of these horses.
  const showCost=(c:K.Career,s:Show,ids:number[],trip:number)=>{const y=c.state!,go=y.horses.filter(h=>ids.includes(h.id));return trip+classes(s).filter(k=>!K.classOpen(c,s,k)&&go.some(h=>K.fits(h,k))).reduce((n,k)=>n+K.feeOf(c,s,k),0)}
  // After three rails or a round that did not get home somebody has a human word, if nobody else had one.
- const comfort=()=>{const y=state(),h=y.horses.find(h=>h.id===y.visit?.done.filter(Boolean).at(-1)?.horse),n=y.horses.reduce((n,h)=>n+h.rides,0);return h?line_(`<b>${listed(people.tomek.name)}</b>${consoles[(y.seed+n)%consoles.length].replace('{own}',h.name).replace('{her}',h.sex?'him':'her')}`):''}
+ const comfort=(says=consoles)=>{const y=state(),h=y.horses.find(h=>h.id===y.visit?.done.filter(Boolean).at(-1)?.horse),n=y.horses.reduce((n,h)=>n+h.rides,0);return h?line_(`<b>${listed(people.tomek.name)}</b>${says[(y.seed+n)%says.length].replaceAll('{own}',h.name).replace('{her}',h.sex?'him':'her')}`):''}
  const line_=(t:string)=>t?`<p class="tell">${t}</p>`:''
  // The page of the week: the place one goes to, what it is good for, one press.
  function week(){
@@ -647,7 +647,7 @@ export function careerPages(h:Host){
   if(restart)return {facts:'',body:'',wide:false,voice:`<p class="says">${tr`At a small show the judge lets a new pair go in again, and this round is off the list.`}</p>`,actions:primary('c-ride',tr`Ride again`)}
   const q=verdict;if(!q)return {facts:'',body:'',voice:'',wide:false,actions:primary('c-show',tr`Back to the show`)}
   const y=state(),v=y.visit!,done=v.done[K.latest(v)],stat=(k:string,b:string)=>`<div class="stat"><span class="tiny">${k}</span><strong>${b}</strong></div>`
-  redraw=()=>{};const scene=!yardSays&&done&&!q.again?talk.at('after',{h:done.horse,day:q.cls.day,cls:{cls:q.cls.kind,tall:q.cls.tall,stage:0}}):'',quiet=greatDay(life(),memory(),'after',done&&!q.again?q.cls:undefined,done?.horse??0),heard=yardSays?`<p class="says">${yardSays}</p>`:scene||rail(q),said_=asks(heard)?heard:bet_||foeSays(q.again||yardSays?undefined:parisAgain(life(),standings(q.cls,q.rows,q.cls.stages-1)))||quip(heard,110),harm=y.hurt||v.fell!==undefined&&v.fell===q.cls.day?wentWrong(wrong()):'',voice=(said_||(rough&&!q.again&&!harm?comfort():''))+harm;voiced=voice
+  redraw=()=>{};const scene=!yardSays&&done&&!q.again?talk.at('after',{h:done.horse,day:q.cls.day,cls:{cls:q.cls.kind,tall:q.cls.tall,stage:0}}):'',quiet=greatDay(life(),memory(),'after',done&&!q.again?q.cls:undefined,done?.horse??0),heard=yardSays?`<p class="says">${yardSays}</p>`:scene||rail(q),said_=asks(heard)?heard:bet_||foeSays(q.again||yardSays?undefined:parisAgain(life(),standings(q.cls,q.rows,q.cls.stages-1)))||quip(heard,110),harm=y.hurt||v.fell!==undefined&&v.fell===q.cls.day?wentWrong(wrong()):'',voice=(said_||(q.again||harm?'':rough?comfort():done&&bestYet(memory(),results(memory(),{h:done.horse,from:K.now(life()),to:K.now(life())}).find(r=>r.day===q.cls.day))?comfort(delights):''))+harm;voiced=voice
   // Once the class is over its places are those of all its rounds, whoever rode them.
   const upTo=q.again?q.stage:q.cls.stages-1,opens=!q.again&&done?opening__(q,done.horse).text:'',honoured=!q.again&&stand(q)>0&&stand(q)<4&&!held(rideId),side=sides(q.cls,q.rows,upTo,false)
   // Riders and teams beside each other need the whole width.

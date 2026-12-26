@@ -1,10 +1,10 @@
 // The question of a Sunday evening: it is there when there is something true to ask, both answers do what stands under
 // them, none comes twice in a year, and somebody comes back to it. Run: npx tsx tests/career/fork.test.ts
 import {strict as ok} from 'node:assert'
-import {consoles,forks,words} from '../../content/season-fork'
+import {consoles,delights,forks,words} from '../../content/season-fork'
 import * as K from '../../web/career'
 import {blank} from '../../web/career/facts'
-import {echo,settle,settled,type Forked} from '../../web/career/fork'
+import {bestYet,echo,settle,settled,type Forked} from '../../web/career/fork'
 import {desk,join} from '../../web/career/desk'
 import {homecoming} from '../../web/career/evening'
 import {play} from '../../tools/career/play'
@@ -57,4 +57,10 @@ for(const [me,they,n] of [[3,5,100],[5,3,-100],[4,4,0]]){const c=K.found({name:'
 {const c=K.found({name:'Robin Sample',team:'BEL',rider:0,look:0,horse:'Paperboat',hard:1,seed:5}),y=c.state!,who=y.world.riders[0].id,words=new Set<string>();y.forks=[]
  for(const me of [3,8,3,8]){y.forks.push({id:'bet',s:c.season,w:y.week-1,did:0,h:1,who,n:150});ok.equal(settled(c),undefined,'Not before it is decided');settle(c,[{row:{id:0},place:me},{row:{id:who},place:5}]);const q=settled(c)!;ok.equal(q.n,me<5?150:-150);ok.equal(q.foe,who);plain(q.text,14);words.add(q.text)}
  ok.equal(words.size,4);y.week++;ok.equal(settled(c),undefined,'Not a week later')}
-for(const t of consoles)plain(t.replace('{own}','Paperboat').replace('{her}','her'),16)
+// The best day so far: once for each step up, never on the first day of all, and never for a place further back.
+{
+ const m=blank(),r=(at:number,day:number,pos:number,prize:number,tall=120)=>{const q={k:'result',at,day,pos,of:20,prize,points:0,h:1,place:'paris',level:0,cls:'grandprix',name:'x',tall,season:1} as unknown as Parameters<typeof bestYet>[1]&object;m.facts.push(q);return q}
+ ok.ok(!bestYet(m,r(60,1,1,400)),'Nothing to compare it with');ok.ok(bestYet(m,r(61,2,2,600)));ok.ok(!bestYet(m,r(61,3,2,650)),'Hardly more');ok.ok(!bestYet(m,r(62,1,9,5000)),'Ninth');ok.ok(!bestYet(m,r(63,1,1,5100)));ok.ok(bestYet(m,r(64,1,3,9000)));ok.ok(!bestYet(m,undefined))
+ ok.ok(!bestYet(m,r(65,1,6,100,140)),'Sixth at a new height');ok.ok(bestYet(m,r(66,1,5,100,140)));ok.ok(!bestYet(m,r(67,1,4,100,140)),'Only once')
+}
+for(const t of [...consoles,...delights])plain(t.replace('{own}','Paperboat').replace('{her}','her'),16)
