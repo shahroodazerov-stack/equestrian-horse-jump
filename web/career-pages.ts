@@ -1123,5 +1123,5 @@ export function careerPages(h:Host){
   finished(r:Ride,c:Course,end:number){tired=end;return finished(r,c)??[]},
   // Time to beat in the round, for the strap.
   target(){const own=hosts.target();if(own!==undefined)return own;const t=life()?.state&&K.ticket(life()),l=life()?.state?.visit?.live;return t&&l&&t.cls.kind!=='phases'?K.chase(life().state!,t.cls,l,t.stage)?.time:undefined},
-  note(){const c=h.disk().career;if(!c?.state)return tr`Start your first season`;const v=K.visiting(c);return tr`${c.state.name} · Season ${c.season}, ${(v?places[v.place].city:tr`week ${c.state.week}`)}`}}
+  note(){const c=h.disk().career;if(!c?.state)return tr`Start your first season`;const v=K.visiting(c);return tr`${c.state.name}, Season ${c.season}, ${(v?places[v.place].city:tr`week ${c.state.week}`)}`}}
 }

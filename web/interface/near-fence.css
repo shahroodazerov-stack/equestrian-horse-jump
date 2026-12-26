@@ -1,5 +1,6 @@
 /* The last strides and the jump. What steps back goes quickly and comes back a little slower. */
 .hud :is(.strap,#radar,#atfence,#nextup){transition:opacity .3s}
+.hud.near #mark{opacity:0!important}
 .hud .lower{transition:translate .16s}
 .hud.near :is(.strap,#radar,#atfence,#nextup){opacity:0;transition:opacity .16s}
 .hud.near #beat{--run:15em;transform:translate(var(--x,0),var(--y,0));background:none;overflow:visible}
