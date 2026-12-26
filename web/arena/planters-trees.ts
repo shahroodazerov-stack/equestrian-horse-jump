@@ -29,8 +29,8 @@ export const limb=(k:Craft,m:Mat,p:readonly P3[],r0:number,r1:number,n=6,o:{root
 type Habit={a:Twig,b:Twig,size:number,dense:number,up:number,hang:number,loose:number,bark:Mat,tint:P3,ry?:number}
 const pale=M('plaster',0xb9b4a8,{wear:.95,rough:.9})
 const habits={
- olive:{a:'oliveT',b:'oliveS',size:1.0,dense:1.06,up:.38,hang:.04,loose:.75,bark:M('bark',0x8d8577,{wear:.1}),tint:[1,1,1]},
- willow:{a:'oliveS',b:'oliveT',size:1.30,dense:1.02,up:-.35,hang:.35,loose:.5,bark:M('bark',0x7a6a55,{wear:.1}),tint:[1.05,1.22,.72]},
+ olive:{a:'oliveT',b:'oliveS',size:.92,dense:1.10,up:.38,hang:.04,loose:.75,bark:M('bark',0x8d8577,{wear:.1}),tint:[1,1,1]},
+ willow:{a:'oliveS',b:'oliveT',size:1.15,dense:1.10,up:-.35,hang:.35,loose:.5,bark:M('bark',0x7a6a55,{wear:.1}),tint:[1.05,1.22,.72]},
  lime:{a:'limeT',b:'limeS',size:.86,dense:1.35,up:.22,hang:.08,loose:.75,bark:M('bark',0x75685a,{wear:.1}),tint:[1,1,1]},
  birch:{a:'birchT',b:'birchS',size:.88,dense:1.25,up:.10,hang:.16,loose:.7,bark:pale,tint:[1,1,1]},
  thorn:{a:'roseT',b:'roseT',size:1.1,dense:1.5,up:.25,hang:.05,loose:.85,bark:M('bark',0x5f5448,{wear:.1}),tint:[1.02,1.06,.9]},
