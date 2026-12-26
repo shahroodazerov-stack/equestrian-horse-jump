@@ -10,6 +10,7 @@ import {skep} from './skep'
 import {heap,pumpkin} from './fence-fruit'
 import {hen,litter} from './fence-hen'
 import {lashed} from './fence-rope'
+import {tornRoot} from './torn-root'
 import {holeOf,opening,roofing,siding,stacked,type Hole} from './fence-house'
 const {sin,cos,PI,abs,hypot,sqrt}=Math,V=(x:number,y:number,z:number)=>new T.Vector3(x,y,z)
 export type Body=(b:Bench)=>void
@@ -87,11 +88,7 @@ export const fallen=(roots=true):Body=>b=>{
  // It lies on its own broken boughs.
  const g=(y-R-low0)/2;for(const e of [-1,1])b.log(parts.bark,V(-w-.2,low0+g,z+e*l*.42),V(w+.35,low0+g*.92,z+e*l*.40),g*1.02,.08,.98,.86,.02)
  if(!b.slim)for(const q of [-.62,.10,.70]){const x=(q+.34*(r()-.5))*w;b.log(parts.bark,V(x,low0,z+l*.75),V(x+.7*(r()-.5),y-R*(.35+.5*r()),z+R*(.45+.2*r())),.034+.042*r(),.2,.6,.9,.01)}
- if(roots){const X=-w-.62,n=low?7:15,o=b.k
-  // The plate: earth and stones held in a net of roots.
-  b.patch(low?8:18,low?2:5,(u,v)=>{const a=u*2*PI,q=v*(.50+.17*sin(a*3+1)+.09*sin(a*7));return [X-.10-.13*(1-v)+.05*sin(a*5+v*9),y+.03+q*cos(a)*.86,z+q*sin(a)*1.12]},L.thatch,(u,v)=>dim([.085,.050,.028],.65+.6*r()+.2*v*u),3,1,[-1,0,0])
-  b.patch(low?8:18,2,(u,v)=>{const a=u*2*PI,q=(.50+.17*sin(a*3+1)+.09*sin(a*7))*(1-.35*v);return [X-.10+.30*v+.05*sin(a*5+9)*(1-v),y+.03+q*cos(a)*.86,z+q*sin(a)*1.12]},L.thatch,[.075,.046,.026],3,.4,[.2,.6,.4])
-  for(let i=0;i<n;i++){const a=i/n*2*PI+.3*r(),q=.42+.13*r(),e=.30+.28*r(),p=V(X-.02,y+q*cos(a)*.8,z+q*sin(a)),t=V(X-.14-.30*r(),y+(q+e)*cos(a)*.80,z+(q+e)*sin(a));if(t.y<low0)t.y=low0+.05;if(t.y>top+.30)t.y=top+.30;b.log(parts.bark,p,t,.032+.03*r(),.7,.5,.72,.03,false)};void o}
+ if(roots)tornRoot(b,-w-.62,y,z,R,top+.30)
 }
 // Half-round poles, birch or lodgepole, over an arch from front to back.
 export const arch=(b:Bench)=>{const {l,top,low0}=b,R=l/2+.10,rise=Math.min(top-low0-.12,Math.max(.42,l*.62));return {R,rise,y0:top-rise,at:(t:number):readonly [number,number]=>[top-rise+rise*Math.max(0,sin(t))**.78,-l/2+R*cos(t)]}}

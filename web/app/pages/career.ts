@@ -39,7 +39,7 @@ export const career=careerPages({
   giveBack();if(asNovice(app.disk,app.cfg))settings()
   const help=lentAtFirst(app.disk,app.cfg);if(help)lend(help,course=>course===app.course)
   begin()
-  if(help)notify(spoken(tr`{jump} Squeeze once in each stride. ${entryName(app.course,app.horse)} keeps to the line.`),6)
+  if(help)notify(spoken(tr`{jump} Squeeze once in each stride. Turn with {left} and {right}.`),6)
  }
 })
 // The pages of a career have the music of the other menus, also for somebody who comes home

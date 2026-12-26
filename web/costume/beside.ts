@@ -31,12 +31,20 @@ function net(horse:T.SkinnedMesh){
  })
  known.set(g,spots);return spots
 }
+// The highest place of the skin that goes with the poll alone, without the ears.
+const crowns=new WeakMap<T.BufferGeometry,T.Vector3>()
+function crown(horse:T.SkinnedMesh,bone:number){
+ const g=horse.geometry,had=crowns.get(g);if(had)return had
+ const {position:p,skinIndex:j,skinWeight:w}=g.attributes,at=new T.Vector3(0,-9,0)
+ for(let i=0;i<p.count;i++)if(p.getY(i)>at.y&&Math.abs(p.getZ(i))<.03)for(let k=0;k<4;k++)if(j.getComponent(i,k)===bone&&w.getComponent(i,k)>.9)at.set(p.getX(i),p.getY(i),0)
+ crowns.set(g,at);return at
+}
 export type Beside=ReturnType<typeof measure>
 // One for each horse: the reins and their loose end ask the same one, and it is fitted once for a picture.
 const measured=new WeakMap<T.SkinnedMesh,Beside>()
 export function beside(horse:T.SkinnedMesh){const had=measured.get(horse)??measure(horse);measured.set(horse,had);return had}
 function measure(horse:T.SkinnedMesh){
- const spots=net(horse),n=spots.length,now=[new Float32Array(n*3),new Float32Array(n*3)],p=new T.Vector3(),q=new T.Vector3(),stands=horse.skeleton.bones[0].position.y,lens=[seat.forward,seat.up as number,0]
+ const spots=net(horse),n=spots.length,now=[new Float32Array(n*3),new Float32Array(n*3)],p=new T.Vector3(),q=new T.Vector3(),stands=horse.skeleton.bones[0].position.y,lens=[seat.forward,seat.up as number,0],head=horse.skeleton.getBoneByName('Poll')!,top=crown(horse,horse.skeleton.bones.indexOf(head)),poll=new T.Vector3()
  // How far out the skin lies on that side at this length and height. Softly above the crest and under
  // the throat, where there is no neck, it goes over into what the leather does by itself.
  // For the eye the widest place near by counts and not the middle of all.
@@ -59,6 +67,7 @@ function measure(horse:T.SkinnedMesh){
   coat:undefined as {wide(x:number,y:number,side:number):[out:number,much:number]}|undefined,much:0,
   // Once for each picture, when the horse stands as it will be drawn, with the place of the lens in the frame of the pair if that is known.
   fit(at?:{x:number,y:number,z:number}){
+   poll.copy(top).applyMatrix4(head.matrix)
    for(const [s,list] of now.entries())for(let i=0;i<n;i++){
     const {bind,bones,weights}=spots[i];q.set(0,0,0)
     for(let k=0;k<bones.length;k++){p.copy(bind);if(!s)p.z*=-1;q.addScaledVector(p.applyMatrix4(horse.skeleton.bones[bones[k]].matrix),weights[k])}
@@ -69,6 +78,6 @@ function measure(horse:T.SkinnedMesh){
    let z=0;for(const list of now)for(let i=0;i<n;i++)z+=list[i*3+2]/2/n
    lens[0]=seat.forward;lens[1]=seat.up+.85*Math.max(0,horse.skeleton.bones[0].matrix.elements[13]-stands);lens[2]=z
   },
-  out,seen
+  out,seen,lens,poll // the lens of the rider and the poll of the horse, in the frame of the pair
  }
 }

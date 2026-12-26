@@ -2,7 +2,7 @@
 import {natureOf} from '../../faces/close-up'
 import {bell} from '../../horse/reactions'
 import {clip} from '../../mesh'
-import {blank,type Face} from '../../people/ride-face'
+import {blank,followed,wells,type Face} from '../../people/ride-face'
 const {sin,max,PI}=Math
 // Seconds until it has arrived.
 export const knows=.75
@@ -15,8 +15,8 @@ export function verdictFace(t:number,won:boolean,name:string):Face{
  // The breath that was held goes out in both cases, and only then the two faces part.
  f.jaw+=.13*out;f.blow+=.34*out;f.browIn+=.16*out
  if(won){
-  // The eyes shut for a moment. Then it is all over the face, and it stays there.
-  const eyes=smooth((own-.12)/.4),mouth=smooth((own-.38)/.7)*n.much,up=bell(own,.14,.3,.8)
+  // The eyes shut for a moment. Then it is all over the face. It sinks to a smile and wells up again.
+  const stays=1-.34*smooth((own-2.4)/1.2)*(1-wells(own-3,n.beat)),eyes=smooth((own-.12)/.4)*(.5+.5*stays),mouth=smooth((own-.38)/.7)*n.much*stays,up=bell(own,.14,.3,.8)
   f.close=max(f.close,bell(own-.10,.12,.24,.22));f.cheekL+=.66*eyes*lead;f.cheekR+=.66*eyes*other;f.smileL+=.64*mouth*lead;f.smileR+=.64*mouth*other;f.grin+=.92*max(0,mouth-.25)/.75
   f.browOut+=.24*up;f.nod-=.07*bell(own-.1,.18,.3,.6);f.jaw+=.03*mouth
  }else{
@@ -27,7 +27,7 @@ export function verdictFace(t:number,won:boolean,name:string):Face{
  // Nobody looks at a board for four seconds without a blink.
  if(t>.3&&t<.54)f.close=max(f.close,sin(PI*(t-.3)/.24)**.7)
  f.blinks=t>2.6
- return f
+ return won?followed(f):f
 }
 // Second is no tragedy among people who meet again on Sunday: after the nod comes half a smile.
 export function passedFace(t:number,name:string):Face{

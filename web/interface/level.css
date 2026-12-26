@@ -1,5 +1,4 @@
-/* The number of the other riders: on paper after the first course, on leather
-   under Training. */
+/* How strong the other riders are: one line after the first course, a page of its own under Training. */
 .levelled{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 1.2rem;align-items:center;margin-top:1rem;padding-top:.9rem;border-top:1px solid var(--line)}
 .levelled>strong{font-size:2.54rem;font-weight:900;font-stretch:125%;line-height:1;font-variant-numeric:lining-nums}
 .levelled>div{font-weight:600;font-size:1.1rem}
@@ -10,13 +9,15 @@
 .scale i{position:absolute;inset:0 auto 0 0;width:var(--at);background:currentColor}
 .scale u{position:absolute;top:-.2rem;bottom:-.2rem;width:.12rem;background:var(--line)}
 .scale u.on{background:currentColor}
-.levels{max-width:38rem}
+.sheet:has(.levels){--face:#fff;width:min(46rem,100%);max-width:none}
+.levels{max-width:none;margin-top:1.4rem;padding:1.5rem 1.7rem .7rem;background:var(--plate);border-top:1px solid var(--rim)}
+.levels .big :is(strong,b){color:var(--white)}
 .levels .big{display:flex;align-items:baseline;gap:1.1rem;margin:0 0 1rem}
 .levels .big strong{font-size:3.8rem;font-weight:900;font-stretch:125%;line-height:1;font-variant-numeric:lining-nums tabular-nums}
 .levels .big b{font-size:1.7rem;font-weight:700;font-stretch:92%;line-height:1.1}
 .levels input[type=range]{width:100%}
-.levels .ticks{position:relative;height:5.5rem;margin-top:.3rem}
-.levels .ticks span:nth-child(even){top:2.5rem}
+.levels .ticks{position:relative;height:3.6rem;margin-top:.3rem}
 .levels p{margin:0 0 .7rem}
 .levels .ticks span{position:absolute;transform:translateX(-50%);display:grid;justify-items:center;font-size:.95rem;color:var(--soft);white-space:nowrap}
 .levels .ticks b{font-weight:640;color:var(--white)}
+@media (max-width:760px),(max-aspect-ratio:10/11){.levels .ticks{height:5.8rem}.levels .ticks span:nth-child(even){top:2.6rem}}

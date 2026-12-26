@@ -36,9 +36,12 @@ for(const [site,track,who,seed] of [[5,3,'near',3],[5,2,'good',4],[7,1,'near',5]
  const m=brisk(d),s=lasts(m,at,ends(d));ok.ok(s>(d.bend?4:4.4)&&s<8,`${d.head} lasts ${s.toFixed(1)} s`)
  // A short turn is shown whole, slowest where it is tightest, and nothing hides him there.
  if(d.bend){bends++;ok.ok(at<d.bend.tight-60&&ends(d)>d.bend.to,`${d.head}: the picture begins at ${at}, the turn at ${d.bend.from}`);ok.ok(speedAt(m,d.bend.tight)<speedAt(m,at))}
+ // A bold take-off is slowest where he leaves the ground, and the lens there is low.
+ else if(d.kind==='bold')for(const t of [at,e.lift-40,e.lift+40,e.down])ok.ok(speedAt(m,t)>speedAt(m,e.lift))
  else if(d.study.hoof)for(const t of [e.lift,e.down,at])ok.ok(t===d.study.hoof.tick||speedAt(m,t)>speedAt(m,d.study.hoof.tick))
  // Every picture has its tripod.
  const list=analysis(live,d,true);ok.ok(list.filter((q,i)=>q.shot?.eye&&(list[i+1]?.from??1e9)>at+60)[0].from<e.lift)
+ if(d.kind==='bold')ok.ok(list.length===2&&list[1].shot!.eye!(live.body(e.lift),16/9,0).at[1]<1.6,d.head)
  // Her words begin with the picture and end with it, before anybody talks about the board.
  for(let k=0;k<6;k++){
   const talk=new Commentary(en,c,fromSingle(c,0,you,field(c,0,1),'only')!,seed*100+k,fresh()),reason=spokenWhy(d.study),a:Again={from:5.9,to:6.1+s,kind:d.kind,gate:d.gate,why:reason,...(e.jump?{jump:e.jump}:{})},end=live.reader.moments.at(-1)!.tick
