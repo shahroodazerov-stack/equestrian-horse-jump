@@ -53,12 +53,13 @@ function groomed(skin:Skin,crest:readonly (readonly number[])[],fine:Fine,o:List
  const firm=(a:number)=>.0010*Math.sin(a*97)+.0007*Math.sin(a*231+2)
  // A cloth of hair over a net of points: its light is that of its own form.
  function cloth(rows:number,cols:number,of:(i:number,j:number)=>{a:number,z:number,h:number,u:number,v:number,tone:number,sky:number}){
-  const first=o.pos.length/3,n=new Float32Array(3*rows*cols)
-  for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){const q=of(i,j),b=at(q.a,q.z);o.pos.push(P[0]+N[0]*q.h,P[1]+N[1]*q.h,P[2]+N[2]*q.h);o.uv.push(q.u,q.v);o.col.push(q.tone,q.v,q.sky,dull);hold(o,b)}
+  const first=o.pos.length/3,n=new Float32Array(3*rows*cols),under=new Float32Array(3*rows*cols)
+  for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){const q=of(i,j),b=at(q.a,q.z);o.pos.push(P[0]+N[0]*q.h,P[1]+N[1]*q.h,P[2]+N[2]*q.h);o.uv.push(q.u,q.v);o.col.push(q.tone,q.v,q.sky,dull);hold(o,b);under.set(N,3*(i*cols+j))}
   const p=o.pos,of_=(i:number,j:number)=>3*(first+i*cols+j)
   for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){
    const i0=of_(Math.max(0,i-1),j),i1=of_(Math.min(rows-1,i+1),j),j0=of_(i,Math.max(0,j-1)),j1=of_(i,Math.min(cols-1,j+1)),m=unit(cross([p[i1]-p[i0],p[i1+1]-p[i0+1],p[i1+2]-p[i0+2]],[p[j1]-p[j0],p[j1+1]-p[j0+1],p[j1+2]-p[j0+2]])),s=m[0]*-S+m[1]*C<0?-1:1
-   for(let c=0;c<3;c++)n[3*(i*cols+j)+c]=m[c]*s
+   // Hair hands its light on: a face that is turned away a little is no roof with a dark side.
+   const l=3*(i*cols+j),e_=unit([.55*m[0]*s+.45*under[l],.55*m[1]*s+.45*under[l+1],.55*m[2]*s+.45*under[l+2]]);n.set(e_,l)
    if(i&&j){const e=first+i*cols+j;o.faces.push(e-cols-1,e-1,e-cols,e-cols,e-1,e)}
   }
   for(const c of n)o.nor.push(c)
@@ -90,7 +91,7 @@ function groomed(skin:Skin,crest:readonly (readonly number[])[],fine:Fine,o:List
  }
  // Twelve by one hand, and no two the same: one a little thicker, one turned a little, one a finger's breadth nearer to the next. To the
  // poll the hair is thinner, and so are they.
- const many=12,a0=far(.538),a1=far(1.038),spots=Array.from({length:many},(_,i)=>{const f=i/(many-1);return {a:a0+(a1-a0)*f+(i&&i<many-1?.0075*(r()-.5):0),z:SEAM+.0030*(r()-.5),size:(1.14+.24*r())*(1.06-.16*f),turn:(r()+r()-1)*.42,tip:(r()+r()-1)*.22,tone:.40+.16*r()}})
+ const many=12,a0=far(.538),a1=far(1.028),spots=Array.from({length:many},(_,i)=>{const f=i/(many-1);return {a:a0+(a1-a0)*f+(i&&i<many-1?.0075*(r()-.5):0),z:SEAM+.0030*(r()-.5),size:(1.14+.24*r())*(1.06-.16*f),turn:(r()+r()-1)*.42,tip:(r()+r()-1)*.22,tone:.40+.16*r()}})
  const start=far(.516),end=far(1.064)
  spots.forEach((k,i)=>{
   const b0=i?(spots[i-1].a+k.a)/2:start,b1=i<many-1?(spots[i+1].a+k.a)/2:end,W=b1-b0,D=RIGHT-LEFT,round=2*(W+D),turns=Math.round(round/.034)
@@ -106,8 +107,8 @@ function groomed(skin:Skin,crest:readonly (readonly number[])[],fine:Fine,o:List
   })
   if(fine>1){
    // A few locks lie on top of it, and along its edges it is hair and no cut.
-   for(let n=0;n<6;n++){const s=(n+.2+.6*r())/6,a=b0+W*s;lock(a,LEFT+.001+.004*r(),k.a+(2*s-1)*.0070*k.size,k.z-.004+.003*r(),.0024*(.6+.9*r()),.0062*k.size,k.tone+.16*(r()-.5),7,3,(r()-.5)*.003,.55)}
-   for(let n=0;n<44;n++){const s=(n+r())/44,a=b0+W*s,near=n%4===2,z=near?RIGHT+.0004+.0026*r()**2+firm(a):LEFT-.0004-.0042*r()**2+firm(a);lock(a,z,a+(k.a-a)*.22+(r()-.5)*.003,z+(near?-1:1)*(.009+.007*r()),.0009+.0012*r(),.0012+.0008*r(),k.tone-.06+.16*(r()-.5),3,2,(r()-.5)*.002,.10,.0003,.75)}
+   for(let n=0;n<6;n++){const s=(n+.2+.6*r())/6,a=b0+W*s;lock(a,LEFT+.003+.004*r(),k.a+(2*s-1)*.0070*k.size,k.z-.004+.003*r(),.0024*(.6+.9*r()),.0034*k.size,k.tone+.16*(r()-.5),7,3,(r()-.5)*.003,.55)}
+   for(let n=0;n<44;n++){const s=(n+r())/44,a=b0+W*s,near=n%4===2,z=near?RIGHT+.0004+.0026*r()**2+firm(a):LEFT-.0004-.0042*r()**2+firm(a);lock(a,z,a+(k.a-a)*.22+(r()-.5)*.003,z+(near?-1:1)*(.009+.007*r()),.0008+.0009*r(),.0006+.0005*r(),k.tone-.06+.16*(r()-.5),3,2,(r()-.5)*.002,.10,.0003,.75)}
   }
   // The knot: a plait of three, rolled up away from the skin and sewn. It stands up, straighter than the skin under it does.
   const bone=at(k.a,k.z),foot:V3=[P[0],P[1],P[2]],A_:V3=[C,S,0],n0=unit([N[0]-.55*S,N[1]+.55*C,N[2]*.80]),q0=unit(cross(A_,n0)),q1=q0[2]<0?[-q0[0],-q0[1],-q0[2]] as V3:q0
@@ -124,7 +125,7 @@ function groomed(skin:Skin,crest:readonly (readonly number[])[],fine:Fine,o:List
   }),fine>1?7:fine?5:6,k.tone+.05+.28*(r()-.5),bone,0,r())
   if(fine>1){
    // The thread goes round its middle, twice, and disappears between the strands.
-   for(const y of [-.0010,.0012])cord(Array.from({length:15},(_,j)=>{const w=2*Math.PI*j/14,g=Math.cos(w),h=Math.sin(w),l=(g**4+h**4)**-.25,p=spot(.0066*g*l,y,HIGH+.0125*h*l);return {p,x:q,y:unit([t[0]*g+n1[0]*h,t[1]*g+n1[1]*h,t[2]*g+n1[2]*h]),r:.0005,sky:()=>.06}}),3,.2,bone,1,0)
+   for(const y of [-.0010,.0012])cord(Array.from({length:15},(_,j)=>{const w=2*Math.PI*j/14,g=Math.cos(w),h=Math.sin(w),l=(g**4+h**4)**-.25,p=spot(.0066*g*l,y,HIGH+.0119*h*l);return {p,x:q,y:unit([t[0]*g+n1[0]*h,t[1]*g+n1[1]*h,t[2]*g+n1[2]*h]),r:.0005,sky:()=>.06}}),3,.2,bone,1,0)
    // Two or three hairs that did not want to go in.
    for(let m=0;m<3+Math.floor(2*r());m++){
     const w=Math.PI*(.05+.9*r()),x=.010*(r()-.5),L=.007+.011*r(),dir=[(r()-.5)*1.1,Math.cos(w)+(r()-.5)*.6,Math.sin(w)*.8],own_=r(),first=stray.pos.length/3
