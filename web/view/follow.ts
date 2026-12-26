@@ -87,7 +87,7 @@ export function aside(){
 }
 // One leaf of the gate stands open into the ring beside him when he comes in (web/venue/ring.ts), and the lens stood on its side: the leaf lay
 // between them. There it goes to his other side, and comes back when he has left it behind.
-export const gate={leaf:-2.71,reach:3.4,from:[46.5,52.5]} // metres from the middle of the gate to the leaf, how far from him it still counts, and how far up the ring the lens has changed over, and begins to
+export const gate={leaf:-2.71,reach:3.4,from:[37,49]} // metres from the middle of the gate to the leaf, how far from him it still counts, and how far up the ring the lens has changed over, and begins to. The lens is five metres behind him: it goes over when the leaf, 54.6 to 60, is behind it too
 // Answers in metres to add to `side`, which it has now.
 export function pastLeaf(course:Course,s:Float32Array,side:number){
  if(course.mode!==0&&course.mode!==3||!course.circuit)return 0
