@@ -28,7 +28,7 @@ export function relayFloor(sand:boolean,night:boolean){
  })
  map.wrapS=map.wrapT=T.RepeatWrapping
  map.repeat.set(28/period,84/period)
- const material=new T.MeshBasicMaterial({map,color:night?0xacb9ce:0xffffff})
+ const material=new T.MeshBasicMaterial({map,color:night?0xacb9ce:0xffffff,fog:false})
  return {material,pan:(distance:number)=>{map.offset.x=(distance/period)%1}}
 }
 
@@ -37,7 +37,7 @@ export function relayFloor(sand:boolean,night:boolean){
 export function relayShade(){
  const map=canvasTexture(256,128,ctx=>ctx.scale(40,40))
  const ctx=map.image.getContext('2d') as CanvasRenderingContext2D
- const material=new T.MeshBasicMaterial({map,transparent:true,depthWrite:false})
+ const material=new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,fog:false})
  const legs=[0,1,2,3].map(landmarks)
  const p=V(),q=V(),a=V(),b=V()
  function project(v:T.Vector3){
