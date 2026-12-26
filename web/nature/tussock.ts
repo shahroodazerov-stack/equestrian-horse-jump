@@ -14,7 +14,7 @@ import * as T from 'three'
 type Turf={kept:number,red:number,blue:number,gain:number,near:number,dusk:readonly [number,number,number]}
 const plain:Turf={kept:.78,red:.93,blue:.42,gain:.96,near:1,dusk:[1,1,1]}
 export const turfs:Record<string,Turf>={
- bluegrass:{kept:.18,red:.80,blue:.46,gain:.93,near:1.72,dusk:[1.34,1.32,1.24]},
+ bluegrass:{kept:.18,red:.84,blue:.45,gain:.92,near:1.58,dusk:[1.34,1.32,1.24]},
  alps:{...plain,kept:.40,red:.88,blue:.36,near:1.10,dusk:[1.26,1.24,1.12]},
  blossom:{...plain,kept:.30,red:.88,blue:.44,gain:.90,near:1.20,dusk:[1.26,1.24,1.12]},
  jungle:{...plain,kept:.50,red:.80,near:1.25,dusk:[1.24,1.20,1.10]},

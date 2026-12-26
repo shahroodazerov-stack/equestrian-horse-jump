@@ -31,13 +31,13 @@ rows.push({name:'gate-5',site:5,track:0,rider:'good:7',look:0,fence:4,off:-.6,ba
 // Athens under its lamps, and in the last light for the page of the championships.
 rows.push({name:'night',site:0,look:25,...night(higher)},{name:'champions',site:0,look:25,mount:2,...dusk(sky)})
 // The eight landscapes, each where it can be told from the seven others, horse and rider towards the lens: the great
-// peak, the red track, the wrecks in the surf, the log above the lake, the old cherry, the lavender, the castle, the
+// peak, the red track, the wrecks in the surf, the tubs before the golden trees of the park, the old cherry, the lavender, the castle, the
 // covered bridge. They name the second, because seeking by metre takes minutes late in a course, or a fence.
 rows.push(
  {name:'land-alps',site:200,fence:20,off:-.25,beside:22,mount:2,back:6.8,fov:36,up:.8,foot:.12},
  {name:'land-jungle',site:201,second:79.783,beside:-35,mount:2,back:6.8,fov:36,up:.8,foot:.12},
  {name:'land-shore',site:202,second:50.45,beside:25,mount:1,back:6.8,fov:36,up:.8,foot:.12},
- {name:'land-autumn',site:203,second:242.8,beside:-40,mount:2,back:6.8,fov:36,up:.8,foot:.12},
+ {name:'land-autumn',site:203,second:190.5,beside:26,mount:2,back:6.4,fov:36,up:.8,foot:.12},
  {name:'land-blossom',site:204,second:92.467,beside:40,mount:2,back:6.8,fov:36,up:.8,foot:.12},
  {name:'land-lavender',site:205,second:246.567,beside:45,mount:1,back:6.8,fov:36,up:.8,foot:.12},
  {name:'land-heather',site:206,second:255.067,beside:-43,mount:2,back:6.2,fov:36,up:1.4,foot:.14},
