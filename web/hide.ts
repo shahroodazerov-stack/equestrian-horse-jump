@@ -879,7 +879,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     vec3 strandReturn(vec3 L,vec3 V,vec3 N,vec3 S,vec3 dye,float weight){
      vec3 H=normalize(L+V);float along=dot(H,normalize(S-N*.16)),across=dot(H,cross(N,S));
      float lobe=exp2(-22.*along*along-5.5*across*across);
-     return (pow(max(dye,vec3(0.)),vec3(.62))*lobe*.235+.11*exp2(-150.*along*along-70.*across*across))*weight*saturate(dot(N,L)*1.15+.05);
+     return (pow(max(dye,vec3(0.)),vec3(.62))*lobe*.235+.11*exp2(-150.*along*along-70.*across*across)*(1.-.85*smoothstep(1.02,1.18,restAt.x)*step(1.4,restAt.y)))*weight*saturate(dot(N,L)*1.15+.05);
     }
    `).replace('#include <lights_fragment_begin>',`
     #undef RE_Direct
@@ -949,13 +949,13 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
      for(int i=0;i<4*rounds;i++){vec3 w_=(i<2?viewMatrix[0].xyz:viewMatrix[2].xyz)*(i%2==0?1.:-1.);side_=max(side_,dot(edge2_,normalize(up2_*.55+to_+w_)));}
      // Every tuft leans a few degrees its own way: the light is broken into strokes where it begins and ends, and whole in the middle.
      float tuft2_=(1.4*hideLock+1.2*close_h*hideGlint)*(1.-.5*black_);
-     vec2 satin_=vec2(mix(.16,.07,black_)*exp2(-20.*(1.-dot(relief_,roof_))),(.88*exp2(-240.*(1.-dot(edge2_,roof_))+tuft2_)+.30*exp2(-260.*(1.-side_)+tuft2_))*(1.-.55*face_));
+     vec2 satin_=vec2(mix(.16,.07,black_)*exp2(-20.*(1.-dot(relief_,roof_)))*(1.-.6*face_),(.88*exp2(-240.*(1.-dot(edge2_,roof_))+tuft2_)+.30*exp2(-260.*(1.-side_)+tuft2_))*(1.-.8*face_)); // the hair of the face is short and stands steeper: at the door his forehead was a white sheet
      satin_*=furry*mix(.45,1.,saturate(reachOf.z))*hideAO*(1.-.7*smoothstep(.0008,.0035,foldUp))*(1.-hideDock)*(1.-.45*hideWhite)*(1.-.6*hideShorn)*(1.-.8*hideFoam)
       *(1.+.10*hideSweat+hideRain*(.55+.75*clump_.x+1.5*hideRun))*(1.-.88*hideVelvet)*(1.-.6*nose_)*mix(.35,1.,smoothstep(.55,1.05,restAt.y))*(1.+.35*bloom_)*(1.+.28*fit_)*(1.-.62*felt_)*(1.-.45*pale_);
      // The narrow one has the colour of what it mirrors, the broad one has been through the hair. The sky is blue, and the tone of the picture deepens every colour.
      // The picture of the surroundings knows no lamps: in a hall they are nearly all the light there is, and they hang where the roof is.
      vec3 lamps_=reflectedLight.directDiffuse/max(material.diffuseColor,vec3(.004)),from_=radiance+.26*lamps_;float lit_=dot(from_,vec3(.3,.6,.1));vec3 come_=mix(from_,lit_*mix(vec3(1.02,1.,.97),vec3(.95,1.,1.09),black_),.70),through_=mix(sqrt(hideDye/most_),vec3(1.),black_);lit_*=satin_.x+satin_.y;
-     reflectedLight.indirectSpecular+=come_*(satin_.x*mix(vec3(1.),through_,.8)+satin_.y*mix(vec3(1.),through_,.2))/(1.+lit_/max(1e-4,dot((irradiance+iblIrradiance)*RECIPROCAL_PI+lamps_,vec3(.3,.6,.1))));
+     reflectedLight.indirectSpecular+=come_*(satin_.x*mix(vec3(1.),through_,.8)+satin_.y*mix(vec3(1.),through_,.2+.30*close_h+.45*smoothstep(.03,.08,dot(hideDye,vec3(.3,.6,.1)))*(1.-pale_)))/(1.+lit_/max(1e-4,dot((irradiance+iblIrradiance)*RECIPROCAL_PI+lamps_,vec3(.3,.6,.1))));
      // The sky lies on his back and he stands in his own shade: towards the belly and between the legs a dark horse falls almost to black.
      hideDay=mix(1.,mix(.32,1.4,smoothstep(-.7,1.,dot(relief_,up2_))),furry*(1.-.6*pale_));reflectedLight.indirectDiffuse*=hideDay;reflectedLight.directDiffuse*=mix(1.,min(hideDay,1.1),.6);}
     // The down on the muzzle stands off the skin and catches light at its edge, like a peach.
