@@ -24,7 +24,7 @@
 #lines .tip.pair b{background:var(--team);color:var(--onteam);font-weight:900;font-stretch:125%}
 #lines .tip.size b{padding:.2em .32em .24em;font-size:calc(42*var(--u));font-weight:900;font-stretch:125%;line-height:1}
 #lines .tip.size span{display:grid;align-content:center;font-size:calc(20*var(--u));font-weight:800;font-stretch:112%}
-.told #spoken,.told #caption{display:none}
+.explains #spoken,.explains #caption{display:none}
 /* Nobody needs the buttons while the replay runs. See rest() in film.ts. */
 .ride-ui{transition:opacity .35s}
 .ride-ui.asleep{opacity:0}
