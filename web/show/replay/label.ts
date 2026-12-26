@@ -1,4 +1,4 @@
-// What stands at the top left of a replay: the number of the fence in white, what happened there and why, and
+// What stands at the lower left of a replay: the number of the fence in white, what happened there and why, and
 // that it is a replay. The plate that fills the screen before it ends up exactly here (wipe.ts).
 import {capitals} from '../../interface/names'
 import './label.css'

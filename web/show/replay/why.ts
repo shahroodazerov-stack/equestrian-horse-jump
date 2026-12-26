@@ -130,7 +130,7 @@ export const endWords:Row[]=[
 // The fences of open country are built to stay.
 const solid=(f:Facts)=>f.j.kind!=='oxer'&&f.j.kind!=='vertical'
 const rail=(f:Facts)=>f.j.kind!=='oxer'?tr`rail`:f.s.hoof!.plane?tr`back rail`:tr`front rail`
-// The reason in a few words, for the label at the top: it is read in the time of one stride.
+// The reason in a few words, for the label: it is read in the time of one stride.
 export function brief(d:{study:Study,kind:string,say:Said[]}):string{
  const {take,why,effort:{jump}}=d.study,bad=take&&take.call!=='right'&&!['turn','bold','last','lost'].includes(d.kind)
  if(bad&&(why==='distance'||Math.abs(take.off)>=seenFar))return take.call==='deep'?tr`Took off too close`:tr`Took off too far away`

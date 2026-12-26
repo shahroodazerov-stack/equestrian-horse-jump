@@ -1,5 +1,5 @@
 // Who is who in the picture of the two, and by how much: a name over each of them, and at the
-// one behind the seconds, which stop when he takes off as well. At the top stands which fences these are and
+// one behind the seconds, which stop when he takes off as well. At the lower edge stands which fences these are and
 // what the one did better. It looks like the lines of every replay (replay/replay.css).
 import type {PerspectiveCamera} from 'three'
 import {tr} from '../../../content/text'
@@ -25,12 +25,12 @@ export class Names{
  // `late` are the seconds of the one behind, `sure` when he has taken off as well.
  draw(eye:PerspectiveCamera,mine:At,his:At,won:boolean,late:number|undefined,sure:boolean,words:string){
   this.label.say(words)
-  const {right,bottom}=this.label.box.getBoundingClientRect()
+  const {right,top}=this.label.box.getBoundingClientRect()
   const put=this.tips.map((t,i)=>{
    const p=i?his:mine,at=seen([p[0],p[1]+over,p[2]],eye),shows=late!==undefined&&late>=.05&&!!i===won,text=shows?'+'+(sure?tr`${late!.toFixed(2)} s`:late!.toFixed(1)):''
    t.by.hidden=!shows;if(t.by.textContent!==text)t.by.textContent=text
    t.tip.hidden=!at||at[0]<-20||at[0]>innerWidth+20;if(!at||t.tip.hidden)return
-   const w=t.tip.offsetWidth,h=t.tip.offsetHeight,x=Math.max(8,Math.min(innerWidth-w-8,at[0]-w/2)),y=Math.max(x<right+6?bottom+6:8,at[1]-h-4)
+   const w=t.tip.offsetWidth,h=t.tip.offsetHeight,x=Math.max(8,Math.min(innerWidth-w-8,at[0]-w/2)),y=Math.max(8,Math.min((x<right+6?top:innerHeight)-h-6,at[1]-h-4))
    return {x,y,w,h,far:Math.hypot(...p.map((v,j)=>v-eye.position.getComponent(j)))}
   }),[a,b]=put
   // Two plates never lie on each other. The one of the horse further off goes up.

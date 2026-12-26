@@ -66,8 +66,8 @@ export class Lines{
    t.hidden=!p;if(!p)return
    t.className='tip '+cls;if(t.dataset.html!==html)t.innerHTML=t.dataset.html=html
    // A plate never leaves the window and never lies under the bar or the words.
-   const w=t.offsetWidth,h=t.offsetHeight,free=cls.includes('size')?26:14,left=Math.max(8,Math.min(innerWidth-w-8,p[0]-w*(1-x)/2+x*free)),beside=left<words.right+6,under=told?.height&&left<told.right+6?told.top:innerHeight-bar,most=beside&&!high?Math.min(words.top,under):under
-   const top=Math.max(beside&&high?words.bottom+6:8,Math.min(most-h-6,p[1]-h*(1-y)/2+y*free))
+   const w=t.offsetWidth,h=t.offsetHeight,free=cls.includes('size')?26:14,left=Math.max(8,Math.min(innerWidth-w-8,p[0]-w*(1-x)/2+x*free)),beside=left<words.right+6,under=told?.height&&left<told.right+6?told.top:innerHeight-bar,most=beside?Math.min(words.top,under):under
+   const top=Math.max(8,Math.min(most-h-6,p[1]-h*(1-y)/2+y*free))
    t.style.transform=`translate(${left.toFixed(1)}px,${top.toFixed(1)}px)`
   }
   const near=shot==='close',from=e.lift,past=tick>=from&&!e.stop

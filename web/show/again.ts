@@ -22,7 +22,7 @@ import {duel,type Duel} from './both/scene'
 import type {Again} from './commentary'
 import {atGate,type AtGate} from './finish/at-gate'
 import {measure} from './replay/against'
-import {decisive,type Decisive} from './replay/decisive'
+import {decisive,together,type Decisive} from './replay/decisive'
 import {through} from './replay/film'
 import * as hear from './replay/hear'
 import {Lines} from './replay/lines'
@@ -47,6 +47,8 @@ export function prepare(r:Ride,last=false):{from:number,seconds:number,say:Omit<
  q=undefined;const t=wanted(r)?taken(r):undefined,foe=t&&measure(r),d=t&&decisive(t.film,true,foe);if(!t||!d)return
  if(d.kind==='lost'){const l=foe!.legs.get(d.gate)!;tells(r,{to:r.c.g[d.gate].num,seconds:l.mine-l.his})}
  const two=duel(r,t.run,t.film),gate=atGate(r,last),marks=brisk(d),from=starts(d),to=ends(d),seconds=two?.seconds??lasts(marks,from,to)
+ // A clear round in which the two were together over no fence has nothing to be proud of, and nothing that decided it.
+ if(d.kind==='last'&&!two&&!gate&&!together(d.study.effort))return
  q={d,film:t.film,own:t.run,ride:r,marks,from,to,seconds,carry:0,on:false,...(two?{two}:{}),...(gate?{gate}:{})}
  // Behind the bars the other pair is brought in.
  return two?{from:brings,seconds,say:two.say}:{from:before,seconds,say:{kind:d.kind,gate:d.gate,jump:d.study.effort.jump,why:spokenWhy(d.study)}}
