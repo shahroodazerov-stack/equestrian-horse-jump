@@ -290,6 +290,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    // The stride goes through him from below, and arrives at the head last.
    const on=gait.canter*active*(1-flying),through=waveOf(phase,half?clip(half.up):0,g,clip(shape.waits),who)
    rides=on*through.lift;does.chest+=on*through.chest;does.pelvis+=on*through.pelvis;does.head+=on*through.head;floats=on*through.neck;stills=on*through.fore;does.shoulders[1]+=on*through.back
+   does.turn+=on*through.turn*(s[8]<0?-1:1);for(const j of [0,1])does.elbow[j]+=on*through.elbow
   }
   if(does&&left_){does.pelvis+=left_.pelvis;does.chest+=left_.chest;does.head+=left_.head;does.stretch=Math.max(does.stretch*(1-.8*left_.straight),left_.long);for(const i of [0,1])does.grip[i]=mix(does.grip[i],.10,left_.open[i])}
   if(does){

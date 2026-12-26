@@ -6,7 +6,7 @@ export type Asker='foe'|'hanneke'|'tomek'
 // `low` and `high` are heights as they are written, `n` money, `she` and the like belong to the horse.
 export type Bits={own:string,she:string,her:string,foe:string,theirs:string,city:string,n:string,low:string,high:string}
 type Answer={say:string,note:string,after:string,later:string,by:Asker}
-// `went` is for an answer that can go two ways: what is said if it went wrong. `paid` is said on the evening a bet is settled.
+// `went` is for an answer that can go two ways: what is said if it went wrong. `paid` is what the rival says as soon as a bet is settled: when the rival has to pay, and when you have to.
 export type Words={who:Asker,text:string,yes:Answer,no:Answer,went?:string,paid?:[string,string]}
 const cap=(s:string)=>s[0].toUpperCase()+s.slice(1)
 function first(k:Fork,o:Bits):Words{
@@ -39,7 +39,7 @@ function first(k:Fork,o:Bits):Words{
   case 'bet':return {who:'foe',text:`${o.n} says I’m in front of you in ${o.city}. First class we both ride.`,
    yes:{say:'You’re on',note:`${o.n}, one way or the other`,after:'You shake hands over a bucket.',later:`I’ve got your ${o.n} spent already.`,by:'foe'},
    no:{say:'I don’t bet',note:'Everybody hears about it',after:'The whole yard knows before you reach the lorry.',later:'Still not betting? The whole warm-up is asking.',by:'foe'},
-   paid:[`${o.foe} pays you ${o.n}, in fives and coins.`,`${o.foe} holds out a hand. ${o.n}.`]}
+   paid:['Here. Fives and coins, the tack stall had nothing bigger.','I’ll take it in tens.']}
   case 'lorry':return {who:'tomek',text:'The lorry makes a noise in third. A small noise. I don’t like it.',
    yes:{say:'Have it looked at',note:o.n,after:'The garage finds a bearing and a mouse nest.',later:'No noise the whole way. I missed it a little.',by:'tomek'},
    no:{say:'Turn the radio up',note:'1 in 4 it costs three times that',after:'Tomek turns the radio up.',later:'She made it. I drove the last hour in fourth.',by:'tomek'},
@@ -101,3 +101,11 @@ export function words(k:Fork,o:Bits,n=0):Words{
  const w=first(k,o),all=turns(k,o),t=n&&all.length?all[(n-1)%(all.length+1)]:undefined;if(!t)return w
  const [text,yes,done,no,left,went]=t;return {...w,text,yes:{...w.yes,after:yes,later:done},no:{...w.no,after:no,later:left},...(went?{went}:{})}
 }
+// The same bet a second, third and fourth time: what the rival says when it is settled, as `paid` above.
+export const paidAgain:readonly [string,string][]=[
+ ['Count it. I did, twice, and it doesn’t get more.','Tens or twenties, I’m not fussy today.'],
+ ['So much for my sleep. Take it before I change my mind.','I dreamt it the other way round. This is better.'],
+ ['I had it in this pocket all week. It was happy there.','You pay like my aunt, very slowly.']]
+// What the groom says after a round that went badly wrong, where nobody else has a word for it. The page has the faults
+// already, so nothing here counts them again.
+export const consoles:readonly string[]=['Come here. Hold this bucket. You don’t have to say anything.','I’ve seen worse from better, and I’ve driven them home as well.','There’s soup. It’s bad soup, but it’s hot.','{own} has forgotten it already. Look at that face.','I’ll walk {her}. You go and shout at something behind the lorry.','We’ve all had this one. Mine was in front of my mother.','Boots off, sit down. We talk about it tomorrow or never.','Nobody was hurt, and the lorry starts. That’s a fine day, half of it.','I didn’t look. If anybody asks, I was filling the hay net.']

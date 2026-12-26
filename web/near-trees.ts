@@ -53,14 +53,17 @@ export const rocked=windShader+`
  float rocking(float q,vec4 shape,float t,float gust){return q*q*(sin(t*(.9+.3*shape.z)+shape.z*9.)+.4*sin(t*2.3+shape.z*31.))*(.0030+.0072*gust)*shape.x;}
  vec3 leaning(float q,vec4 shape,float t,float gust){return vec3(breath.x,0.,breath.y)*q*q*shape.x*.017*gust*(1.+.22*sin(t*1.7+shape.z*17.));}
  uniform vec4 grown;vec3 blown(float q,vec4 shape,vec2 at){return grown.x<.001?vec3(0.):vec3(breath.x,0.,breath.y)*pow(max(0.,q),1.5)*shape.x*grown.x*(.7+.6*shape.z)*smoothstep(grown.z,25.,at.y-grown.y);}
+ // A tree that leans says so in whole turns below nought (web/nature/boughs.ts): it is bent as a whole, more at the foot than above.
+ float yawOf(float w){return w<0.?mod(w,6.2831853):w;}
+ vec3 leant(vec3 p,float w,float h){if(w>=0.)return p;float turns=ceil(-w/6.2831853),to=mod(turns,32.)*.19634954,a=floor(turns/32.)*.05*(1.12-.24*clamp(p.y/h,0.,1.));vec2 d=vec2(cos(to),sin(to));float on=dot(p.xz,d);p.xz+=d*(on*(cos(a)-1.)+p.y*sin(a));p.y=p.y*cos(a)-on*sin(a);return p;}
 `
 const stage=rocked+`
  attribute vec4 place,shape,glow0,glow1;attribute vec3 dye0;attribute float kind;uniform vec4 box,crown;uniform float breeze,reach;
  flat varying float shown;varying vec4 g0;varying vec2 g1;varying vec3 dye,across,above,ahead,nrm;varying vec3 own_;
  float gust_=0.;
- vec3 turned(vec3 p){float c=cos(place.w),s=sin(place.w);return vec3(p.x*c+p.z*s,p.y,p.z*c-p.x*s);}
+ vec3 turned(vec3 p){float w_=yawOf(place.w),c=cos(w_),s=sin(w_);return vec3(p.x*c+p.z*s,p.y,p.z*c-p.x*s);}
  vec3 stood(out vec3 k){k=vec3(shape.y/crown.x,shape.x/crown.y,shape.y/crown.x);vec3 own=(position*box.y+box.x)*k;float q=max(0.,own.y)/shape.x;
-  gust_=gustAt(place.xz,breeze);float bend=rocking(q,shape,breeze,gust_);return place.xyz+turned(own)+vec3(cos(shape.z*6.28),0.,sin(shape.z*6.28))*bend+leaning(q,shape,breeze,gust_)+blown(q,shape,place.xz);}
+  gust_=gustAt(place.xz,breeze);float bend=rocking(q,shape,breeze,gust_);return place.xyz+leant(turned(own),place.w,shape.x)+vec3(cos(shape.z*6.28),0.,sin(shape.z*6.28))*bend+leaning(q,shape,breeze,gust_)+blown(q,shape,place.xz);}
  void common_(){g0=glow0*glow0;g1=glow1.xy*glow1.xy;dye=dye0;shown=clamp((reach*.995-distance(cameraPosition.xz,place.xz))/(reach*.135),0.,1.);own_=position*box.y+vec3(0.,box.x,0.);
   across=(viewMatrix*vec4(turned(vec3(1.,0.,0.)),0.)).xyz;above=(viewMatrix*vec4(0.,1.,0.,0.)).xyz;ahead=(viewMatrix*vec4(turned(vec3(0.,0.,1.)),0.)).xyz;}
 `

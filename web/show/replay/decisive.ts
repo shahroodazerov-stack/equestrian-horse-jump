@@ -68,7 +68,7 @@ function about(film:Stock,e:Effort,kind:Kind,r:Round):Decisive{
  const start=Math.max(0,bend?Math.max(landing(film,e),Math.min(e.lift-600,bend.tight-200)):e.lift-runIn)
  const plus=e.jump?gained[kind]?.(e.jump,r):undefined,leg=kind==='lost'?r.foe!.legs.get(e.gate)!:undefined
  const what=leg?tr`${(leg.mine-leg.his).toFixed(2)} s lost`:kind==='touch'&&film.course.mode===2?tr`Touched`:names[kind as Exclude<Kind,'lost'>]()
- return {gate:e.gate,label:name,what,kind,from:start,to:Math.min(film.ticks,e.down+(e.stop?110:land)),study:s,head:tr`Fence ${name}`+' · '+what,say:leg?[{when:'before',text:tr`${leg.mine.toFixed(2)} s from fence ${leg.from}. ${r.foe!.name} needs ${leg.his.toFixed(2)} s.`}]:[...plus?[{when:'before' as const,text:plus}]:[],...s.say],...bend?{bend}:{}}
+ return {gate:e.gate,label:name,what,kind,from:start,to:Math.min(film.ticks,e.down+(e.stop?110:land)),study:s,head:tr`Fence ${name}`+', '+what,say:leg?[{when:'before',text:tr`${leg.mine.toFixed(2)} s from fence ${leg.from}. ${r.foe!.name} needs ${leg.his.toFixed(2)} s.`}]:[...plus?[{when:'before' as const,text:plus}]:[],...s.say],...bend?{bend}:{}}
 }
 // Whether the turn leads to the fence.
 const near=(film:Stock,e:Effort)=>e.lift-bendOf(film,landing(film,e),e.lift-40).tight<500

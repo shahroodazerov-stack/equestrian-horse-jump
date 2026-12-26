@@ -161,7 +161,9 @@ export function answers(sc:T.Scene,c:Course,at:{press:Spot[],crowd:Spot[],night:
   stirred.landed.value.set(x,z,now-landed<3?now-landed:-1,1);stirred.passing.value.set(s[1],-s[2],sin(s[3])*s[4],-cos(s[3])*s[4])
   if(flash){const t=now-up,busy=t<1.6||done&&clear;flash.show(busy);if(busy){flash.live.press.value.set(t,which<0?0:prized(c)[which]);flash.live.phones.value=done&&clear?touchdown:-1}}
   birds?.(s[0])
-  party?.(done&&clear?touchdown-.8:-1)
+  // Paper falls for the winner alone, once nobody can beat him any more, and in the prize-giving: `paper` is the second
+  // after the last fence from which it falls. Whoever is only clear has the stand.
+  party?.(done&&clear?touchdown-((sc.userData.paper as number|undefined)??Infinity):-1)
   jets?.(s,fence<0?-1:age,done&&clear?touchdown:-1)
   crew?.(s,done&&touchdown>1.4?touchdown-1.4:-1)
   flock?.(s,done&&clear&&touchdown>.6&&touchdown<.8)
