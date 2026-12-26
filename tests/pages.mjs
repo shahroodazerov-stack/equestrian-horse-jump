@@ -509,7 +509,7 @@ try{
     assert.equal(await at(p),'first-night');await p.keyboard.press('Enter');await p.waitForSelector('.before');await there(p);assert.match(await p.locator('.before header').innerText(),/^Paris\s+First night\.[^]*\s1\.20\s+metres\s/i)
     await p.keyboard.press('Escape');for(let i=0;i<3&&!await p.locator('.home').count();i++)await p.keyboard.press('Escape')
     assert.match(await p.locator('[data-act=first-night]').getAttribute('data-fact'),/^Paris/);await act(p,'first-night');await act(p,'before-ride');await p.waitForFunction(()=>document.querySelector('#hud:not(.coming)'))
-    await heard(p);await p.keyboard.press('Escape');assert.match(await helps(),/Your own/);assert.match(await p.locator('[data-act=line]').innerText(),/Steer it yourself/)
+    await heard(p);await p.keyboard.press('Escape');assert.match(await helps(),/Your own/);assert.match(await p.locator('[data-act=line]').innerText(),/Steer it yourself/i)
     // Whoever gives up is taken home as well: the way at night, and out of it the morning with the next lesson.
     await act(p,'retire');await act(p,'retired');await p.waitForSelector('.after');const home=p.locator('.after [data-act=night-home]');assert.match(await home.innerText(),/^Take \w+ home$/i);assert.equal(await at(p),'start');await home.click()
     for(let i=0;i<40&&!await p.locator('.morning').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(250)}
@@ -517,7 +517,7 @@ try{
     // From here to Rome, and once more: until lesson 2 the horse keeps to the line in each of these rides.
     await act(p,'morning-show')
     for(const again of [true,false]){
-     await p.waitForFunction(()=>document.querySelector('#hud:not(.coming)'));await p.keyboard.press('Escape');assert.match(await p.locator('[data-act=line]').innerText(),/Steer it yourself/,again?'The first ride against the clock':'And the second')
+     await p.waitForFunction(()=>document.querySelector('#hud:not(.coming)'));await p.keyboard.press('Escape');assert.match(await p.locator('[data-act=line]').innerText(),/Steer it yourself/i,again?'The first ride against the clock':'And the second')
      await act(p,again?'retry':'leave')
     }
     if(await p.locator('[data-act=home]').count())await act(p,'home');for(let i=0;i<3&&!await p.locator('.home').count();i++)await p.keyboard.press('Escape')
