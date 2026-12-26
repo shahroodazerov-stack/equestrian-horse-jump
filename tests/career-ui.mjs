@@ -53,13 +53,13 @@ try{
  await p.setViewportSize({width:1280,height:720})
  // Every class of the first show is left out. Then it is evening, and the next show has
  // a name and a date.
- const rowsOf=()=>p.locator('.campaign .full tbody tr').count();await act('before-more');await act('before-list');assert.ok(await rowsOf()>9)
+ const rowsOf=()=>p.locator('.campaign .full tbody tr').count();await act('before-list');assert.ok(await rowsOf()>9)
  // Escape closes the list, then leads out to the main menu, and "Career" comes back here.
  await p.keyboard.press('Escape');await p.waitForSelector('.before')
  await p.keyboard.press('Escape');await p.waitForSelector('.home')
  await p.evaluate(()=>{const b=document.createElement('button');b.dataset.act='career';b.textContent='Career';document.querySelector('.home nav').append(b)})
  await act('career');assert.match(await shown('.primary'),/^Ride$/i)
- await act('before-more');await act('before-list');await act('c-scratch');await act('c-scratch')
+ await act('before-list');await act('c-scratch');await act('c-scratch')
  for(let i=0;i<9&&await p.locator('[data-act=c-skip]').count();i++)await act('c-skip')
  assert.match(await title(),/^.+, \w+day evening$/i)
  // The town of the next show stands large, and under it the day and who waits there.
