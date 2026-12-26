@@ -40,7 +40,7 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
   const {dt,time,cam,comfort,dist,bottomInset,touchdown,hindLens,turn,look,rails}=take,optics=settings()
   // Whoever films him from outside goes over a bank or a drop on a slope. His own eyes and the lenses at his face and his feet don't.
   const eased=[2,5,6,8].includes(cam)||cam===-1?undefined:level(course,take.s,comfort),s=eased?.s??take.s
-  let fov=take.fov,near=.27,armless=false,own:Lens|undefined,close=0,hurry=0,stays=0
+  let fov=take.fov,near=.27,armless=false,own:Lens|undefined,close=0,hurry=0,stays=0,rides:Lens|undefined
   // What has happened in this ride so far. The knock of a rail comes from here, so a replay has it too.
   const knocks=(actor?.way as {told?:{events:readonly Blow[]}}|undefined)?.told?.events
   // The riding knows the track and not the hills beside it. Whoever has left the track can stand up to thirty metres under
@@ -198,7 +198,9 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
     // Over a fence the lens does what over-fences.ts says, and leaves the hop of the horse out.
     if(known!==course){known=course;over=overFences(course,(x,v)=>course.mode===2?heightOn(course,x,v):0)}
     const wait=low&&course.mode!==2?lingers(course,s,knocks as readonly Told[]|undefined,rails):{back:0,look:0,side:0,up:0}
-    const flight=over!(pos.x,-pos.z,x,-z,y+(low?low.high:arena?2.74:2.86),s[24],s[0]/120,s[4],wait.back),up=comfort?arc.still:flight.lift,hop=follow.h
+    // What the horse does to the lens in the ring goes into its way over the fence, so that both together have one weight.
+    if(low&&course.mode!==2){rides=feel.sample(s,touchdown,optics.shake,cut,false,knocks,time)}
+    const flight=over!(pos.x,-pos.z,x,-z,y+(low?low.high:arena?2.74:2.86),s[24],s[0]/120,s[4],wait.back,(rides?.up??0)+wait.up),up=comfort?arc.still:flight.lift,hop=follow.h
     pos.y-=hop;target.y-=hop
     if(low&&course.mode!==2){
      // In an arena it stays low until he is up and only passes over the rail, so he rises
@@ -221,7 +223,7 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
      // It passes the fence near its middle, clear of the wing.
      const over=low.side*ring.middle*flight.middle;pos.x-=ox*over;pos.z-=oz*over;target.x-=ox*over;target.z-=oz*over
      // When a rail goes it stays with the fence, on the line on which he jumped it.
-     if(wait.back){pos.x-=dx*wait.back;pos.z-=dz*wait.back;target.x-=dx*wait.back;target.z-=dz*wait.back;for(const p of [pos,target]){p.x+=ox*wait.side;p.z+=oz*wait.side;p.y+=wait.up}}
+     if(wait.back){pos.x-=dx*wait.back;pos.z-=dz*wait.back;target.x-=dx*wait.back;target.z-=dz*wait.back;for(const p of [pos,target]){p.x+=ox*wait.side;p.z+=oz*wait.side}}
     }
     // Also when it is already down but not yet back at its place beside him.
     else if(up||!comfort&&(flight.share>1e-5||flight.middle>1e-5)){
@@ -255,7 +257,7 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
    if(own)lens=own
    else if(cam===0){
     // Behind the horse the lens opens and drops back with the pace.
-    lens=comfort?steadyLens:feel.sample(s,touchdown,optics.shake,cut,course.mode===2,knocks,time)
+    lens=comfort?steadyLens:rides?{...rides,up:0}:feel.sample(s,touchdown,optics.shake,cut,course.mode===2,knocks,time)
     const wide=lens.wide*optics.speed,back=lens.back*optics.speed,long=Math.hypot(target.x-pos.x,target.z-pos.z)
     // The horizon keeps its height in the picture while the lens opens.
     if(low&&wide)target.y+=long*(Math.tan(downFor(low.sky,fov))-Math.tan(downFor(low.sky,fov+wide)))
