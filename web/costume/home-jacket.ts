@@ -36,14 +36,17 @@ export function homeJacket(cut:Cut,part:'wool'|'stand',tone:T.Color,side:T.Color
   float calm_=max(collar_,smoothstep(.045,.135,length(q.xz+vec2(.02,0.))));un_*=calm_*exp(-near_*near_*6.);fine_*=calm_*exp(-near_*near_*50.);
   puff=down_*(.0050*(1.-pow(d_,2.6))+(.0021*un_+.0013*fine_)*smoothstep(.05,.8,d_)*(1.-smoothstep(.93,1.,d_)));dip=down_*max(smoothstep(.72,1.,d_),4.*collar_*(1.-collar_));satin_=down_;knit_=1.-down_;`:`knit_=max(knit_,rib_);`}
   tl=mix(woven(${layer('linen')},at*${cut===1?'31.':'17.'}).rgb,woven(${layer('knit')},at*${cut===2?'17.':'26.'}).rgb,knit_);
-  float w_=max(fwidth(seam),1e-5),line_=smoothstep(.0011+w_,.0002,seam)*min(1.,.0016/w_);
+  // On a seam its distance turns round within one dot of the picture and says nothing about how large that is on the cloth.
+  float dot_=.7*max(length(dFdx(q)),length(dFdy(q)))+1e-5,w_=max(fwidth(seam),dot_),line_=smoothstep(.0011+w_,.0002,seam)*min(1.,.0016/w_);
   // Two rows of stitches beside each seam, and one along the edge of the yoke.
-  float px=max(fwidth(seam),1e-5),stitch=smoothstep(.0005+px,.0,abs(seam-.0032))*min(1.,.0008/px)*(1.-knit_);
+  float px=w_,stitch=smoothstep(.0005+px,.0,abs(seam-.0032))*min(1.,.0008/px)*(1.-knit_);
   ${up?'float pe=max(fwidth(edge),1e-5);stitch=smoothstep(.0005+pe,.0,abs(edge-.0045))*min(1.,.0008/pe);':''}
   float broad=nn(q*vec3(26.,17.,26.))-.5,sunk=exp(-seam*seam/.000040);
   vec2 fold=trunk?creased(q,${cut===1?'.45':'1.'}):vec2(0.);
   ${up?'fold=vec2(0.);':`if(!trunk){
    ${crook}
+   // Knitted and soft: it folds rounder than worsted, and in low sun a steep fold had an edge like foil.
+   slope_*=.58;
   }else{
    float front_=smoothstep(.0,.04,q.x),un=nn(q*vec3(17.,23.,17.)),at_=exp(-sq_((q.y-.100+.10*az)/.036))*smoothstep(.012,.07,az)*front_*(1.-stood_.x),f=folds((q.y+.30*az)/.029+1.1*un);
    fold+=vec2(.0052*f*at_,.62*(1.-f)*at_)*${cut===1?'.4':'1.'};

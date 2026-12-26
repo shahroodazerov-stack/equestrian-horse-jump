@@ -100,7 +100,7 @@ export function worsted(tone:T.Color,fit:Build,front:[number,number],pipe?:T.Col
    float head_=smoothstep(.0,.006,d)*exp(-sq_(max(0.,d-.008)/.020)),up_=smoothstep(.12,.26,q.y);
    return .0046*head_*(nn(vec3(q.x*62.,l.y*62.,q.z*6.))-.5)+.0024*head_
     // Across the upper arm lie a few long creases: there the sleeve is drawn to the armpit when the hands are in front.
-    +.0190*smoothstep(.004,.03,d)*exp(-sq_((r-.090)/.062))*(nn(vec3(r*34.+22.*q.x,q.x*9.,q.z*5.))-.5)
+    +.0130*smoothstep(.004,.03,d)*exp(-sq_((r-.090)/.062))*(nn(vec3(r*34.+22.*q.x,q.x*9.,q.z*5.))-.5)
     +up_*(.0110*(nn(vec3(q.x*15.,q.y*9.+q.x*9.,q.z*15.)+4.)-.5)+.0050*(nn(vec3(q.x*31.-q.y*17.,q.y*19.,q.z*29.)+9.)-.5));
   }
  `,`
@@ -147,7 +147,7 @@ export function worsted(tone:T.Color,fit:Build,front:[number,number],pipe?:T.Col
    vec2 far_;if(arm_<0){vec2 r_=vec2((q.x-.03)/.13,q.z/.20);far_=vec2(6.2831853*max(.05,length(vec2(.13*r_.y,.20*r_.x))),-.80);}
    else{int k_=7*arm_;vec3 r_=q-way_[k_],d_=way_[k_+1];float s_=dot(r_,d_),u_=clamp(s_,.08,.50);r_-=s_*d_+way_[k_+2]+u_*(way_[k_+3]+u_*way_[k_+4]);far_=vec2(6.2831853*max(.02,length(r_))*(arm_>0?1.:-1.),.52);}
    // Sleeve and trunk each have pictures of their own. At the armhole both are sewn flat.
-   run_=hem_*smoothstep(.0,.028,abs(set_))*h_.xy/far_*(gl_FrontFacing?1.:-1.);slope_=vec2(0.);}
+   run_=hem_*smoothstep(.0,.028,abs(set_))*h_.xy/far_*(gl_FrontFacing?1.:-1.)*(1.-.45*smoothstep(.04,.22,dot(tone0,vec3(.2126,.7152,.0722))));slope_=vec2(0.);}   // light goes round a fold in pale wool, so it looks shallower there
   if(trim.a<.25){float o_=hung_(q);slope_+=vec2(hung_(q+dFdx(q)),hung_(q+dFdy(q)))-o_;}
   fold=vec2(0.);deep_=hem_*min(1.,2.6*h_.w);
   if(trunk&&trim.a<.25){vec3 x_=dFdx(q),y_=dFdy(q);vec2 l_=loin_(q);float gone_=exp(-sq_(max(length(x_),length(y_))/.014));slope_+=gone_*(vec2(loin_(q+x_).x,loin_(q+y_).x)-l_.x);deep_=min(1.,deep_+l_.y);}
@@ -163,7 +163,7 @@ export function worsted(tone:T.Color,fit:Build,front:[number,number],pipe?:T.Col
   }
   // A morning at the show: a pale bloom of dust along the very hem.
   sand_=trim.a<.25&&arm<.02&&q.y<.03?smoothstep(.020,.002,edge)*step(.0001,trim.r)*(.55+.45*nn(q*vec3(210.))):0.;
-  diffuseColor.rgb=tone0*(1.+.55*(tl.b-.5)+.10*broad)*(1.-.24*line_)*(1.-.16*hem)*(1.-.36*fold.y)*(1.-.30*deep_)*(1.-.26*sunk)*(1.-.55*shadow_);
+  diffuseColor.rgb=tone0*(1.+.55*(tl.b-.5)+.10*broad)*(1.-.24*line_)*(1.-.16*hem)*(1.-.36*fold.y)*(1.-.30*deep_*(1.-.6*smoothstep(.04,.22,dot(tone0,vec3(.2126,.7152,.0722)))))*(1.-.26*sunk)*(1.-.55*shadow_);
   diffuseColor.rgb=mix(diffuseColor.rgb,mix(tone0,vec3(.30,.25,.19),.5),.10*sand_);${tailed?'\n  diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.5*smoothstep(.0035,.0,abs(cut_-.0045))*min(1.,.001/max(fwidth(cut_),1e-5))),vec3(.60,.43,.13)*(1.+.3*(tl.b-.5))*(.45+.55*smoothstep(.0,-.008,cut_))*(1.-.35*smoothstep(.0012,.0,abs(cut_+(.011+.030*max(0.,1.-abs(az-.040)/.036))-.0035))),vest_);':''}
   relief_=lap*.0007*sharp_(w_)-.0004*line_*sharp_(w_)-.0004*hem*sharp_(fwidth(edge))+fold.x-.0013*sunk+built(q)*smoothstep(.0,-.05,set_);
   // A corded edge along the hems, the cuffs and the front.
@@ -179,7 +179,8 @@ export function worsted(tone:T.Color,fit:Build,front:[number,number],pipe?:T.Col
   float away_=dot(normal,see_),least_=min(.16,max(.02,dot(flat_,see_)));if(away_<least_)normal=normalize(normal+see_*(least_-away_)*1.02);
   under_=dot(flat_-normal,viewMatrix[1].xyz);
   normal=bend(normal,-vViewPosition,at,(tl.xy*2.-1.)*.27*(1.-.5*rub_)*exp(-length(fwidth(at))*560.));
- `,'float lit_=1.-.75*max(deep_,.6*smoothstep(.15,.95,under_)),edge_=lit_*(1.-.9*smoothstep(.05,.45,under_));reflectedLight.indirectDiffuse*=lit_;reflectedLight.indirectSpecular*=edge_;sheenSpecularIndirect*=edge_;')
+ `,`// Pale cloth hands the light on from one side of a fold to the other. As deep as in navy, the folds of a grey coat were stains.
+  float pale_=smoothstep(.04,.22,dot(diffuseColor.rgb,vec3(.2126,.7152,.0722))),lit_=1.-mix(.75,.26,pale_)*max(deep_,.6*smoothstep(.15,.95,under_)),edge_=lit_*(1.-.9*smoothstep(.05,.45,under_));reflectedLight.indirectDiffuse*=lit_;reflectedLight.indirectSpecular*=edge_;sheenSpecularIndirect*=edge_;`)
 }
 // The tails of a dressage coat: the same cloth outside, a light satin inside, lead in the corners.
 export function tailcloth(tone:T.Color){
