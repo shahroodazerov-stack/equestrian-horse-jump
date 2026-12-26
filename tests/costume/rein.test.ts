@@ -2,19 +2,21 @@
 // it does not jump from one tick to the next. Before this it ran through the neck as soon as
 // the hands went forward, and from the saddle no rein could be seen. In a turn his eyes are up to nine centimetres
 // beside the middle of the neck, and the rein on the other side has to be seen from there as well.
+// And it leads toward the head, or it is a handle that bends in behind the neck beside each fist.
 //   npx tsx tests/costume/rein.test.ts     WHO=1 for one rider
 import assert from 'node:assert/strict'
 import {Vector3,type SkinnedMesh} from 'three'
 import {gaits,ride} from '../people/seat-kit'
 const {seat}=await import('../../web/view/saddle')
 const {loadRider}=await import('../../web/rider');await Promise.all([0,1,2].map(loadRider))
-const wrong:string[]=[],LEAST=30
-console.log('horse gait      in the neck   seen from the saddle   step')
+const wrong:string[]=[],LEAST=30,LEADS=.37
+console.log('horse gait      in the neck   seen from the saddle   step     leads')
 for(const who of process.env.WHO?[+process.env.WHO]:[0,1,2])for(const gait of gaits){
  if(gait==='small')continue
  const r=await ride(who,gait),a=r.actor,horse=a.horse as SkinnedMesh,g=horse.geometry,p=g.attributes.position,poll=horse.skeleton.bones.findIndex(b=>b.name==='Poll'),near:number[]=[]
  for(let i=0;i<p.count;i++){let head=0;for(let k=0;k<4;k++)if(g.attributes.skinIndex.getComponent(i,k)>=poll)head+=g.attributes.skinWeight.getComponent(i,k);if(head<.5&&p.getX(i)>.40&&p.getY(i)>1.3)near.push(i)}
- let deep=-9,step=0,n=0,shown=99;const was=[new Float64Array(3*21),new Float64Array(3*21)],q=new Vector3(),v=new Vector3(),t=new Vector3(),m=new Vector3()
+ const crown=new Vector3(0,-9,0);for(let i=0;i<p.count;i++)if(p.getY(i)>crown.y&&Math.abs(p.getZ(i))<.03)for(let k=0;k<4;k++)if(g.attributes.skinIndex.getComponent(i,k)===poll&&g.attributes.skinWeight.getComponent(i,k)>.9)crown.set(p.getX(i),p.getY(i),0)
+ let leads=0,count=0,deep=-9,step=0,n=0,shown=99;const was=[new Float64Array(3*21),new Float64Array(3*21)],q=new Vector3(),v=new Vector3(),t=new Vector3(),m=new Vector3()
  // In that view his hands come up into the picture.
  a.root.userData.eyes=true
  for(const beside of gait==='canter'?[0,.09]:[0]){
@@ -42,13 +44,16 @@ for(const who of process.env.WHO?[+process.env.WHO]:[0,1,2])for(const gait of ga
     // From the eyes of the rider: how many centimetres of rein, counted from the fist, stand beside the neck before it goes behind it. What lies under the fist itself doesn't count.
     rein.along(.98,v);for(let i=97;i>0;i--){rein.along(i/100,q);let free=true;for(let u=.35;u<.99&&free;u+=.02){m.lerpVectors(eye,q,u);const w=field.get(Math.round(m.x/.015)+','+Math.round(m.y/.015));if(w&&m.z<w[1]-.004&&m.z>.004-w[0])free=false}if(!free){if(seen||i<82)break;v.copy(q);continue}seen+=q.distanceTo(v)*100;v.copy(q)}
     shown=Math.min(shown,seen)
+    // How far up the picture it leads before that: 0 the fist, 1 the poll of the horse.
+    const high=(q:Vector3)=>(q.y-eye.y)/(q.x-eye.x),fist=high(rein.along(1,m));leads+=(high(v)-fist)/(high(t.copy(crown).applyMatrix4(horse.skeleton.bones[poll].matrix))-fist);count++
    }
   });n++
  })
  }
- console.log(`${who} ${gait}`.padEnd(14),deep.toFixed(1).padStart(8),shown.toFixed(0).padStart(16)+' cm',step.toFixed(1).padStart(14))
+ console.log(`${who} ${gait}`.padEnd(14),deep.toFixed(1).padStart(8),shown.toFixed(0).padStart(16)+' cm',step.toFixed(1).padStart(14),(leads/count).toFixed(2).padStart(10))
  if(deep>4)wrong.push(`${who} ${gait}: the rein is ${deep.toFixed(1)} mm in the neck`)
  if(shown<LEAST)wrong.push(`${who} ${gait}: from the saddle only ${shown.toFixed(0)} cm of the rein can be seen before the neck hides it`)
+ if(gait!=='jump'&&leads/count<LEADS)wrong.push(`${who} ${gait}: from the saddle the rein leads ${(leads/count*100).toFixed(0)} % of the way to the head and bends away`)
  if(gait!=='halt'&&step>8)wrong.push(`${who} ${gait}: the rein runs ${step.toFixed(1)} mm in a tick ahead of mouth and hand`)
 }
 assert(!wrong.length,'\n'+wrong.join('\n'))

@@ -29,7 +29,8 @@ export const nowAtHome=()=>held
 const seen:Partial<Record<Outside['kind'],{rig:Partial<Rig>,mood?:Spot['mood'],sand?:[number,number,number]}>>={
  grey:{rig:{haze:.0034},mood:{open:.86,sky:.8},sand:[.55,.53,.45]},
  dusk:{rig:{pale:.86},mood:{cool:0}},
- evening:{rig:{pale:.5},mood:{cool:0}},
+ // The paint that cools dry sand under a low sun made asphalt of it. In the last hour sand is the colour of a crust of bread.
+ evening:{rig:{pale:.5},mood:{cool:0},sand:[1.0,.93,.79]},
  // At eight the sun has stood over the wood for two hours and most of the mist is gone. With the haze
  // of the field the hills were flat grey cards behind the ring, and nothing in the picture was dark.
  dawn:{rig:{pale:.4,haze:.0027}},

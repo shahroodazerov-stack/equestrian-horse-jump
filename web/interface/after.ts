@@ -27,6 +27,7 @@ import {ceremony} from '../show/honour/stage'
 import {fromOutcome,inCareer} from '../show/honour/when'
 import {announce,legend,ui} from '../ui'
 import type {Jump} from './account'
+import {given} from './legs'
 import {towers,walkOn} from './cooldown'
 import {fenced} from './fence-again-page'
 import {standing} from './finish'
@@ -52,7 +53,10 @@ import {clockWords} from './clock-page'
 import {twoWords} from './duel-page'
 import {betterOver} from '../ride/better'
 import './stage.css'
+import {fitNames} from './fit'
 import './after.css'
+// What a lesson leaves behind it: the fences that still have all their rails.
+const upright=(q:Sheet)=>{const all=new Set(app.course.g.filter(g=>g.k).map(g=>g.num)).size;return {up:Math.max(0,all-new Set(q.account.jumps.filter(wrong).map(j=>j.fence)).size),all}}
 export const wrong=(j:Jump)=>j.faults>0||['stop','out','hit'].includes(j.word)
 // Where it was ridden and what: the first line of the page and of the report.
 function placeOf(q:Sheet):[string,string]{
@@ -119,20 +123,20 @@ function headOf(q:Sheet,at:Standing|undefined,place:number):Head{
  }
  if(place){const [big,small]=rankOf(place);return {big,small,kind:'rank'}}
  if(at?.waiting)return r.score?{big:tr`Jump-off`,kind:'word'}:{big:tr`No faults`,kind:'word'}
- if(app.lessonAt>=0)return {big:r.score?counted(r.score,'fault'):tr`No faults`,kind:'word'}
+ if(app.lessonAt>=0){const {up,all}=upright(q);return {big:tr`${up} of ${all} standing`,kind:'word'}}
  if(c.mode===1)return {big:r.score.toFixed(2),small:'%',kind:'time'}
  return {big:timeOf(c,r.time),kind:'time'}
 }
 const plain=(html:string)=>{const t=document.createElement('template');t.innerHTML=html;return t.content}
 // --- The row along the lower edge ------------------------------------------------------
 const press=(o:Offer,main=false)=>`<button class="${main?'primary':'secondary'}" data-act="${o.act}"${main?' data-first':''}>${o.text}</button>`
-let given:object|undefined
+let honoured:object|undefined
 function pressed(q:Sheet,own:ReturnType<typeof career.after>|undefined,row:Offer[],at:Standing|undefined){
  const {ride}=q,r=ride.result,list:Offer[]=own?[...plain(own.actions).querySelectorAll<HTMLElement>('button')].map((b):Offer=>({act:b.dataset.act!,text:b.textContent!.trim()})):[...row]
  // The first three may ride in for the prize-giving. It waits until it is asked for,
  // and the next ride stands in its place once it has been.
  // Whoever is among the first three goes there first.
- const stands=at?.rows.find(r=>r.you)?.place||9,due=!q.filed&&!dueling()&&!clocked()&&given!==ride&&!own?.prized&&r.status===Ends.Complete&&!app.rehearsal&&app.lessonAt<0&&!app.course.land&&app.course.mode!==1&&app.course.mode!==2&&(app.course.entry?inCareer(app.disk.career):fromOutcome(app.outcome)),named=due&&due.alone?tr`Lap of honour`:tr`Prize-giving`
+ const stands=at?.rows.find(r=>r.you)?.place||9,due=!q.filed&&!dueling()&&!clocked()&&honoured!==ride&&!own?.prized&&r.status===Ends.Complete&&!app.rehearsal&&app.lessonAt<0&&!app.course.land&&app.course.mode!==1&&app.course.mode!==2&&(app.course.entry?inCareer(app.disk.career):fromOutcome(app.outcome)),named=due&&due.alone?tr`Lap of honour`:tr`Prize-giving`
  if(due&&!at?.waiting){const old=list.findIndex(o=>o.act==='c-prize');if(old>=0)list[old]={...list[old],act:'prizes'};else if(!own&&stands<4)list.unshift({act:'prizes',text:named});else list.splice(own&&!own.title?0:1,own||list.length<2?0:1,{act:'prizes',text:named})}
  // One row, and on the first evening nothing in it that can wait.
  if((q.account.jumps.length||ride.marks.length||at)&&!(isFirstNight(app.course)&&list.length>3))list.push({act:'whole',text:tr`Report`})
@@ -166,7 +170,7 @@ export function after(){
  // Beside the large word: the result, and what it gained.
  const done=r.status===Ends.Complete,record=done&&a.clear&&c.circuit&&!c.entry&&!at?.waiting&&c.mode===0&&!everWet(conditionsOf(c))&&beats(c,r.time)?tr`Course record by ${(recordOf(c)!.time-r.time).toFixed(2)} s`:''
  const opens=own?.opens??'',sum=!done||atHome||app.lessonAt>=0?'':head.kind==='time'?c.mode===1?timeOf(c,r.time):r.score?counted(+r.score.toFixed(2),'fault'):tr`No faults`:resultOf(r.score,r.time)
- const gain=atHome?'':!done?ended(r.status,c.mode===2):app.lessonAt>=0?r.score?timeOf(c,r.time)+' s':tr`${counted(new Set(c.g.filter(g=>g.k).map(g=>g.num)).size,'fence')}, all of them standing`:record||gained({score:r.score,time:r.time},c.mode===1?undefined:a.better,a.better?resultOf(a.better.score,a.better.time):'')||(c.mode!==1&&c.limit&&!ownRing(c)&&r.time<=c.limit&&!at?.rows.length?tr`${(c.limit-r.time).toFixed(2)} s inside the time allowed`:'')
+ const gain=atHome?'':!done?ended(r.status,c.mode===2):app.lessonAt>=0?a.legs&&given(a.legs)>3&&q.said?.matter!=='beat'?tr`${a.legs.met} of ${given(a.legs)} squeezes on the beat`:timeOf(c,r.time)+' s':record||gained({score:r.score,time:r.time},c.mode===1?undefined:a.better,a.better?resultOf(a.better.score,a.better.time):'')||(c.mode!==1&&c.limit&&!ownRing(c)&&r.time<=c.limit&&!at?.rows.length?tr`${(c.limit-r.time).toFixed(2)} s inside the time allowed`:'')
  // The career pays, and says so in its own words.
  const paid=own?[...plain(own.facts).querySelectorAll('.stat')].map(e=>[e.querySelector('.tiny')?.textContent??'',e.querySelector('strong')?.textContent??'']).filter(([k])=>![tr`Place`,tr`Standing`].includes(k)).map(([k,v])=>`<i>${k}</i>${v}`):[]
  const notes=own?[...plain(own.body).querySelectorAll('.noteline')].map(e=>e.innerHTML):[],note=two?two.note:trail?trail.note||(app.disk.rides.filter(k=>k.c.land&&k.result.status===1).length<4?wildRule(c):''):[stays(ride),again?.text,day?.next,q.filed?'':(own?'':nightWords())||betterOver(ride)||(own?'':lineWords(a.clear)),...notes].filter(Boolean)[0]??''
@@ -184,7 +188,7 @@ export function after(){
  // what comes next.
  if(fresh&&!q.filed&&!atHome&&!first?.said)rail.after(app.lessonAt>=0&&a.done?a.clear?'lesson'+app.lessonAt:'fallen':q.said?.id??'')
  // The place is taken in one move, as soon as the page has been seen.
- const box=ui.querySelector<HTMLElement>('.five');if(box)if(fresh&&!app.cfg.reduced)setTimeout(()=>box.classList.add('placed'),260);else box.classList.add('placed')
+ const box=ui.querySelector<HTMLElement>('.five');if(box)fitNames(box,'.name,.rode');if(box)if(fresh&&!app.cfg.reduced)setTimeout(()=>box.classList.add('placed'),260);else box.classList.add('placed')
  behind(q)
 }
 // The living ring. Where there is none, the fences that decided run once more.
@@ -211,5 +215,5 @@ window.addEventListener('keydown',e=>{
  e.preventDefault();e.stopImmediatePropagation();rideAgain()
 },true)
 on('pad-again',rideAgain)
-on('prizes',()=>{given=app.lastResult;if(!ceremony())action(app.course.entry?'c-prize':'whole')})
+on('prizes',()=>{honoured=app.lastResult;if(!ceremony())action(app.course.entry?'c-prize':'whole')})
 export const cursor=()=>take(ui.querySelector<HTMLElement>('.after [data-first]'))

@@ -23,8 +23,8 @@ const birds=sc.getObjectByName('Pigeons') as T.Mesh<T.BufferGeometry,T.ShaderMat
 const s=new Float32Array(400);s[19]=-1;s[24]=1;s[4]=6;s[1]=spots[0].x+60;s[2]=-spots[0].z;step(s);assert.equal(birds.material.uniforms.up.value.x,-1);assert.equal(flash.visible,false)
 s[0]=120;s[1]=spots[0].x+9;step(s);assert.equal(birds.material.uniforms.up.value.x,0);s[0]=240;step(s);assert.equal(birds.material.uniforms.up.value.x,1)
 s[0]=250;s[19]=.1;step(s);assert.equal(flash.visible,true);s[0]=320;s[19]=-1;step(s);assert.equal(stirred.landed.value.z,0);s[0]=332;step(s);assert(Math.abs(stirred.landed.value.z-.1)<1e-6)
-// Paper flies for a clear round only, and not before the finish.
-const paper=sc.getObjectByName('Paper')!;step(s,2);assert.equal(paper.visible,false);s[24]=c.g.length-1;s[0]=400;step(s,2);assert.equal(paper.visible,true);s[64+3]=300;step(s,2.1);assert.equal(paper.visible,false);s[64+3]=0
+// Paper flies for the winner only, not before the finish and not for a clear round that somebody can still beat.
+const paper=sc.getObjectByName('Paper')!;s[24]=c.g.length-1;step(s,2);assert.equal(paper.visible,false);s[24]=1;sc.userData.paper=.8;step(s,2);assert.equal(paper.visible,false);s[24]=c.g.length-1;s[0]=400;step(s,2);assert.equal(paper.visible,true);s[64+3]=300;step(s,2.1);assert.equal(paper.visible,false);s[64+3]=0
 // Winding a replay back puts the flock on the sand again.
 s[0]=60;s[1]=spots[0].x+60;step(s);assert.equal(birds.material.uniforms.up.value.x,-1);assert.equal(stirred.landed.value.z,-1)
 console.log('answers',spots,(birds.geometry as T.InstancedBufferGeometry).instanceCount)
