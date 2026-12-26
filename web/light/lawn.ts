@@ -22,15 +22,18 @@ const row=(sun:number,shade=1.1):Lawn=>({toward:[.50*sun,.50*sun,.60*sun],away:[
 // which the lens closes.
 export const lawns:Record<string,Lawn>={
  aachen:row(.95),
- hamburg:row(.80),
+ hamburg:row(.77),
  labaule:row(1),
  dublin:row(1.30,1.2),
- hickstead:row(1.25)
+ hickstead:row(1.25),
+ falsterbo:row(1)
 }
 export const between=(a:number)=>{const t=Math.min(1,Math.max(0,(a+.9)/1.6));return t*t*(3-2*t)}
 // Only under the sun of a day. Lamps and the last sun have been set with the paint as it is.
 export const lawnFor=(c:Course):Lawn|undefined=>c.mode===1||c.mode===2||c.land||c.home||c.night||!c.circuit||c.circuit.sand||c.circuit.floodlights||c.circuit.hour==='evening'?undefined:lawns[stops[c.circuit.site].place??'']
 export const lawnLight={lawnToward:{value:new T.Vector3(1,1,1)},lawnAway:{value:new T.Vector3(1,1,1)},lawnRest:{value:new T.Vector2(1,1)}}
+// The share of the sun that a lens gets from it from the side, for sums without a picture.
+export const fromTheSide=(l?:Lawn):Three=>l?l.toward.map((v,i)=>l.away[i]+(v-l.away[i])*between(0)) as Three:[1,1,1]
 const done=new WeakSet<T.Material>()
 onVenue('lawn',({scene,course})=>{
  const l=lawnFor(course),{lawnToward,lawnAway,lawnRest}=lawnLight
