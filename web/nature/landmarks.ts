@@ -18,7 +18,7 @@ import {breadth} from './ground-steps'
 import * as Q from './low-wings'
 import * as N from './true-wings'
 import {greats} from './great-fences'
-import {ashore,bank,dry} from './ashore'
+import {ashore,bank,dry,soaked} from './ashore'
 import {breadthOf,placeProp} from './props'
 import {inStream,streamy} from './streams'
 import {ringKeep} from './gneiss'
@@ -181,14 +181,16 @@ function frame(all:Kit,r:Relief,g:Gate,low:boolean){
 // Who is there: a judge on a chair under an umbrella with a table for the
 // clipboard, a photographer beyond the landing, a couple with a rug on the grass.
 function people(r:Relief,g:Gate,low:boolean,q:()=>number,world:(x:number,z:number)=>readonly [number,number],add:(side:number,x:number,z:number,spin:number,build:(k:Kit)=>void,more?:{up?:number,tip?:number,size?:number})=>void){
- const {c}=r,brook=streamy(r),hallowed=ringKeep(r),side=g.num%2?1:-1,edge=g.w/2+gap,from=roster.length,pair=pairOf(c,g)
+ const {c}=r,brook=streamy(r),hallowed=ringKeep(r),own=g.num%2?1:-1,edge=g.w/2+gap,from=roster.length,pair=pairOf(c,g)
  // Room to stand: dry to the soles and a step and a half further, off the ride, and not among what has been built there.
  const clear=(x:number,z:number,room=bank)=>{const [X,Z]=world(x,z);return r.near(X,-Z)>5.2&&(Math.abs(z)>4.4||Math.abs(x)>edge+(pair[x<0?0:1]==='G'?13:9))&&dry(r,X,-Z,room)&&!(brook&&inStream(r,X,-Z,room+.6))&&hallowed.every(o=>Math.hypot(o.x-X,o.v+Z)>o.r)}
  const alone=(x:number,z:number,d:number)=>{const [X,Z]=world(x,z);return roster.slice(from).every(p=>Math.hypot(p.x-X,p.z-Z)>d)}
  const face=(X:number,Z:number)=>Math.atan2(g.p[0]-X,-g.p[1]-Z)
  const stand=(x:number,z:number,who:number,more={})=>{const [X,Z]=world(x,z);roster.push({x:X,y:r.height(X,-Z),z:Z,yaw:face(X,Z)+(q()-.5)*.3,size:1,phase:q()*6.28,shade:1,stand:true,who,dyed:true,...more})}
  // The judge looks for the driest place in reach. Umbrella, chair and table need three metres of it, and the steward stands beside.
- const desk=ashore(side,9.6,g.num%3?6.6+3*q():-7.5,(x,z)=>clear(x,z)&&clear(x+side*1.4,z,1)&&clear(x+side*.9,z-.75)&&[0,.55,1.45].every(a=>clear(x+side*a,z-.1,.6)));
+ // On a beach the last sheet of a wave runs far up the sand, so there it may be the other side.
+ const along=g.num%3?6.6+3*q():-7.5,sit=(side:number,high:boolean,far=1)=>ashore(side,9.6,along,(x,z)=>{const [X,Z]=world(x,z);return !(high&&soaked(r,X,-Z))&&clear(x,z)&&clear(x+side*1.4,z,1)&&clear(x+side*.9,z-.75)&&[0,.55,1.45].every(a=>clear(x+side*a,z-.1,.6))},far);
+ let side=own,desk=sit(own,true);if(!desk){desk=sit(-own,true);if(desk)side=-own;else for(const far of [2,3.4,5])for(const s of [own,-own])if(!desk){desk=sit(s,true,far);if(desk)side=s}desk??=sit(own,false)}
  if(desk){
   const [px,z]=desk,out=px-edge
   const paint:readonly [C,C]=([[[.70,.68,.62],[.055,.20,.12]],[[.70,.68,.62],[.52,.045,.03]],[[.70,.68,.62],[.045,.11,.30]],[[.72,.52,.07],[.70,.68,.62]]] as const)[g.num%4]

@@ -10,6 +10,8 @@ import {borders} from './borders'
 import {clippings} from './clippings'
 import {corners,islands} from './corners'
 import {skins} from './country-fence'
+import {relief} from './wild-relief'
+import {dryShod} from './nature/ashore'
 import {cast,crowd,roster} from './crowd'
 import {exposed,lightVenue,photographed} from './daylit'
 import {fieldMargin} from './dressing'
@@ -142,6 +144,7 @@ export function* venueInParts(sc:T.Scene,asked:Course,performanceMode=false,cine
  sc.add(flung.mesh)
  // Every contact marks the ground and throws some of it up.
  const footing=print&&{stepAt(m:Impression){print.stepAt(m);flung.strike(m);open?.tread(m)},clear(){print.clear();flung.clear();open?.settle()}}
+ if(c.land){const land=relief(c);if(land)dryShod(land,roster)}
  const lenses=roster.filter(p=>p.stand&&cast.lens.includes(p.who??-1)),seats=roster.filter(p=>!p.stand)
  const reply=home?()=>{}:answers(sc,c,{press:lenses.map(p=>({x:p.x,y:p.y+1.52,z:p.z})),crowd:seats.filter((_,i)=>i%Math.max(1,Math.round(seats.length/260))===0).map(p=>({x:p.x,y:p.y+.95,z:p.z})),night:c.night,low:performanceMode,open:!c.night&&!['hall','glass'].includes(stops[c.circuit?.site??0].scene),light:(sc.userData.white as number|undefined)??1,late:c.circuit?.hour==='evening'})
  yield
