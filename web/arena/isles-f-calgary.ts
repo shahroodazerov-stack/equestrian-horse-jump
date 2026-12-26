@@ -112,6 +112,6 @@ const pump=(g:G)=>{
  fallen(g,'oldleaf',90,i=>{const a=i*2.4,q=sqrt(r());return [.25+4.4*q*cos(a),.08,2.3*q*sin(a)]},.09,[C(0xe0b84a),C(0xc99a3a),C(0xa8782f)])
 }
 export const calgary:readonly Isle[]=[
- {name:'The gate of six brands',feet:[[-3.6,0,2.4,9],[0,0,2.4,9],[3.6,0,2.4,9]],build:gate,grown:[[4.75,-1.0,13.8,6.4,'pine0']]},
- {name:'The wind pump',feet:[[-1.8,0,2.9,12],[2.4,0,2.8,5]],build:pump,grown:[[4.3,-1.75,14.2,8.4,'leaf0']]}
+ {name:'The gate of six brands',out:true,feet:[[-3.6,0,2.4,9],[0,0,2.4,9],[3.6,0,2.4,9]],build:gate,grown:[[4.75,-1.0,13.8,6.4,'pine0']]},
+ {name:'The wind pump',out:true,feet:[[-1.8,0,2.9,12],[2.4,0,2.8,5]],build:pump,grown:[[4.3,-1.75,14.2,8.4,'leaf0']]}
 ]

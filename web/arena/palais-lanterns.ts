@@ -1,23 +1,22 @@
 // Paper lanterns under the glass, as somebody hangs them who has a boom lift for one night:
-// a cloud that is dense on the right of the crossing and frays towards both ends, three sizes,
-// no two at one height. Each is a balloon of white paper over hoops of cane with one lamp in it.
+// three loose clusters, one over the sand on the right of the crossing, one that drifts over the
+// stand on the left, one far up on the right. In each a giant, and round it what was in the van.
+// Each is a balloon of white paper over hoops of cane with one lamp in it.
 import * as T from 'three'
 import {blueFrom} from '../light/places'
 import type {Body} from './body'
 import {height} from './palais-form'
 import {paint} from './surfaces'
 const {sin,cos,PI}=Math
-// x, height of the middle, z, breadth. The cable camera has the air up to ten metres and the
-// trusses of the lamps begin at 27; the clock and the screen at the far end stay free.
+// x, height of the middle, z, breadth. The lowest ends nine metres over the sand, the trusses of
+// the lamps begin at 27; the clock and the screen at the far end stay free.
 const hung:readonly [number,number,number,number][]=[
- [11.6,18.9,-12.4,3.2],[15.3,16.4,-7.9,2.4],[8.9,15.6,-17.2,1.6],[14.2,21.6,-17.8,2.4],[18.7,19.7,-13.1,1.6],
- [-9.3,20.6,3.4,3.2],[-13.8,17.7,-1.2,2.4],[-7.1,17.1,8.3,1.6],
- [6.2,23.3,8.8,3.2],[10.4,19.2,14.7,2.4],[2.8,18.3,19.6,1.6],
- [-16.9,22.4,-21.7,2.4],[-19.6,18.4,-26.3,1.6],[-11.7,16.9,-32.8,2.4],
- [7.4,14.6,-30.2,2.4],[-22.6,20.9,-30.8,1.6],[17.4,17.6,31.2,2.4],[-14.6,20.1,35.7,3.2],[-10.2,16.7,30.4,1.6]
+ [9.8,14.1,-7.4,4.5],[14.9,18.3,-4.1,3.4],[5.7,19.2,-12.3,2.6],[13.6,10.1,-13.2,2.1],[18.6,14.7,-11.0,2.8],[11.2,21.9,-16.4,3.2],
+ [-14.9,14.6,16.8,4.4],[-21.3,18.1,12.2,3.3],[-26.9,16.2,18.9,2.4],[-10.8,20.0,21.7,2.7],[-18.4,11.3,22.9,1.8],
+ [20.9,15.4,-35.1,3.5],[26.2,18.0,-29.9,2.5],[16.1,20.1,-38.8,2.7],[23.7,12.4,-40.3,1.9]
 ]
 export function lanterns(b:Body,low:boolean){
- const g=new T.SphereGeometry(.5,low?14:32,low?8:20),lit={value:0},m=new T.MeshBasicMaterial({color:0xffffff})
+ const g=new T.SphereGeometry(.5,low?12:26,low?7:15),lit={value:0},m=new T.MeshBasicMaterial({color:0xffffff})
  // By day the paper is lit from above and lets a little of its lamp through. After dark it is
  // the lamp: warm in the middle, where one looks through the least paper, dimmer to the rim.
  m.onBeforeCompile=s=>{s.uniforms.lit=lit

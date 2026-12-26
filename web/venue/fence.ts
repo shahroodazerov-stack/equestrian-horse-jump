@@ -124,7 +124,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
    if(design==='aqueduct')box(p,metal,side*(w+.039),level-.075,z,.155,.048,.18)
   }
   if(!design)pot(p,X,.43,style)
-  if(side===1&&c.mode!==2)numberMarker(local,site,label(g),site&&own?w+1.42+.11*(g.num%3):X+.36+(own?.12:0),site&&own?.30+.17*(g.num%2):own?.62:1.05,low)
+  if(side===1&&c.mode!==2)numberMarker(local,site,label(g),site&&own?w+(own.giant?1.76:1.42)+.11*(g.num%3):X+.36+(own?.12:0),site&&own?.30+.17*(g.num%2):own?.62:1.05,low)
   else if(side===1){
    const z=design?.968:.85
    plaque(local,label(g),X+.36,.28,z,.52);box(p,navy,X+.36,.28,z-.035,.654,.559,.058)

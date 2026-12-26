@@ -117,5 +117,5 @@ const court=(g:G)=>{
 void pantiles;void (0 as unknown as P2);void (0 as unknown as Mat);void rope
 export const wellington:readonly Isle[]=[
  {name:'The banyan in the fence',feet:[[-2.8,0,3.4,9],[0,0,3.6,9],[2.8,0,3.4,9]],build:manned(banyan,[-.95,3.08,2.95,13],[3.55,2.72,2.5,9]),grown:[[0,0,13.2,17,'leaf2']]},
- {name:'The gate of the polo club',feet:[[-3.3,0,2.6,4],[0,0,3.0,5],[3.3,0,2.6,4]],build:manned(court,[-.05,1.95,2.9,7]),grown:[[-3.9,-1.35,9.4,6.2,'palm1'],[4.45,-.55,11.4,7,'palm1']]}
+ {name:'The gate of the polo club',out:true,feet:[[-3.3,0,2.6,4],[0,0,3.0,5],[3.3,0,2.6,4]],build:manned(court,[-.05,1.95,2.9,7]),grown:[[-3.9,-1.35,9.4,6.2,'palm1'],[4.45,-.55,11.4,7,'palm1']]}
 ]

@@ -136,5 +136,5 @@ const door=(g:G)=>{
 const moved_=({k,l}:G,x:number,y:number,z:number,fn:()=>void,o:{rx?:number,ry?:number,rz?:number}={})=>{const a=l.pos.length;k.in(x,y,z,fn,o);const q=new T.Quaternion().setFromEuler(new T.Euler(o.rx??0,o.ry??0,o.rz??0,'YXZ')),v=new T.Vector3();for(let i=a;i<l.pos.length;i+=3){v.set(l.pos[i],l.pos[i+1],l.pos[i+2]).applyQuaternion(q);l.pos[i]=v.x+x;l.pos[i+1]=v.y+y;l.pos[i+2]=v.z+z}}
 export const shanghai:readonly Isle[]=[
  {name:'The garden on the water',feet:[[-3.7,0,3.3,6.6],[0,0,3.4,5.4],[3.7,0,3.3,5.4]],build:manned(garden,[px+.25,pz+W-.12,PI+.2,24,py+.02])},
- {name:'The round door',feet:[[-3.0,0,2.3,5],[0,0,2.5,6],[3.0,0,2.3,5]],build:manned(door,[-1.9,1.35,.5,2],[.35,1.55,-.6,21])}
+ {name:'The round door',out:true,feet:[[-3.0,0,2.3,5],[0,0,2.5,6],[3.0,0,2.3,5]],build:manned(door,[-1.9,1.35,.5,2],[.35,1.55,-.6,21])}
 ]

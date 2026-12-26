@@ -1,8 +1,10 @@
-// Something large stands in the ring itself, and the rider goes past it at three
-// metres: a bank, a broken arch, an old tree. The first one meets him on the way
-// back to the gate, where there was only a rail and a sky. Where it stands is
-// another place on every course, always clear of the line and of the next fence.
-// What it is comes from isles-a.ts to isles-d.ts.
+// Something large stands beside the way, and the rider goes past it close: a bank, a
+// broken arch, an old tree. In the ring itself only what belongs into one: water, banks,
+// trees, rocks, old stone. What is a house, a cart, a boat or has guests in it (`out`)
+// stands right behind the boards, as near to his line as the ground there lets it. The first one meets him on the way back to the gate.
+// Where it stands is another place on every course. If the boards leave no ground the piece
+// stays away, and if he does not come close past one a planted bed is there in the ring.
+// What it is comes from isles-a.ts to isles-f.ts.
 import type {Course} from '../../content/courses'
 import {floorOf} from '../../content/small'
 import type {Plant} from '../groves'
@@ -14,17 +16,29 @@ import {isles as fifth} from './isles-e'
 import {isles as sixth} from './isles-f'
 import {beside,berth,room,turned,type Disc,type Room} from './ring-plan'
 import type {Body} from './body'
-import type {Prop} from './ring-props'
+import {put,type Prop} from './ring-props'
+import {ringSets} from './ring-sets'
+import {behind} from './verge'
 // Metres about its own middle, +z is the side that he sees first. feet are the ground it
 // covers, as [x, z, radius, height]. grown are real trees, as [x, z, height, width, name].
 // build works with the craft of the ring's fences and its leaves and costs no draw of its own; raise,
 // for bronze and masonry, is one more mesh with the finishes of the stands.
-export type Isle={name:string,feet:readonly (readonly [number,number,number,number])[],build?:Prop,raise?:(b:Body,low:boolean)=>void,grown?:readonly (readonly [number,number,number,number,string])[]}
+export type Isle={name:string,out?:boolean,feet:readonly (readonly [number,number,number,number])[],build?:Prop,raise?:(b:Body,low:boolean)=>void,grown?:readonly (readonly [number,number,number,number,string])[]}
 export type Spot={isle:Isle,x:number,z:number,ry:number}
 const {hypot,atan2,abs,max,min,round,cos,sin}=Math
+// The planted one: three trees of the place that are not of one age, and round their feet what
+// the gardener has most of. Longer than deep, one end fuller than the other.
+export const garden:Isle={name:'The planted bed',feet:[[-1.75,0,1.75,3],[0,.1,1.85,3],[1.8,0,1.65,3]],build:g=>{
+ const {trees,low}=ringSets(g.site).bed
+ for(const [i,[x,z,ry,s]] of ([[-1.15,-.35,.4,1.32],[.75,-.55,2.1,1.08],[1.75,.05,4.0,.84]] as const).entries())if(!g.k.low||i<2)put(g,trees[i%trees.length],x,z,ry,s)
+ for(const [i,[x,z,ry,s]] of ([[-1.55,.75,.15,1.12],[.55,.70,-.12,1.05],[-2.35,-.55,1.5,.9],[1.95,-.55,-.5,.86]] as const).entries())if(!g.k.low||i<3)put(g,low[i%low.length],x,z,ry,s)
+}}
 export const isles:Record<number,readonly Isle[]>={...first,...second,...third,...fourth,...fifth,...sixth}
 export const plans=new WeakMap<Course,Room>()
 export const planOf=(c:Course)=>{let r=plans.get(c);if(!r)plans.set(c,r=room(c));return r}
+// Nearer than this he passes a piece close, from his line to its foot; what stands behind the
+// boards may be a little further off, but then it is not the one that he passes.
+export const passing=9,reach=24
 const spots=new WeakMap<Course,readonly Spot[]>()
 export const footOf=(s:Spot):Disc[]=>turned(s.isle.feet.map(([x,z,r,h])=>({x,z,r,h})),s.x,s.z,s.ry)
 // How long and how close he has it before him: the canter covers seven metres in a second.
@@ -39,7 +53,22 @@ export function islesFor(c:Course):readonly Spot[]{
  const out:Spot[]=[],site=c.circuit?.site,list=site===undefined||c.home||c.mode!==0&&c.mode!==3?[]:isles[site]??[]
  if(list.length){
   const at=planOf(c),way=looks(c),floor=floorOf(c)
-  for(const isle of list){
+  // Behind the boards: as near to his line as it gets, and where he has it before him longest.
+  const edge=(isle:Isle)=>{
+   const discs=isle.feet.map(([x,z,r,h])=>({x,z,r,h})),R=max(...discs.map(d=>hypot(d.x,d.z)+d.r));let best=-1e9,near=99,spot:Spot|undefined
+   for(const p of behind(c,discs)){
+    if(out.some(o=>hypot(o.x-p.x,o.z-p.z)<34))continue
+    const far=hypot(at.gx-p.x,64-p.z);if(p.side!==2&&abs(beside(at,p.x,p.z))*far<R*.7+4)continue
+    let gap=99,seen=0;const feet=turned(discs,p.x,p.z,p.ry)
+    for(const l of way){for(const f of feet)gap=min(gap,hypot(f.x-l.x,f.z-l.z)-f.r);const ex=p.x-l.x,ez=p.z-l.z,d=hypot(ex,ez),on=(ex*l.dx+ez*l.dz)/d;if(d<60&&on>.7)seen+=(on-.7)*3.3*(d<26?1:26/d)}
+    if(gap>reach)continue
+    const s=min(seen,7)-.55*gap;if(s>best){best=s;near=gap;spot={isle,x:p.x,z:p.z,ry:p.ry}}
+   }
+   if(spot)out.push(spot);return near<=passing
+  }
+  // Those outside first: what he does not come close to leaves its place in the ring to the bed.
+  const away=list.filter(i=>i.out).filter(i=>!edge(i)).length,inner=list.filter(i=>!i.out)
+  for(const isle of away&&inner.length<2?[...inner,garden]:inner){
    const R=max(...isle.feet.map(([x,z,r])=>hypot(x,z)+r)),wide=min(...isle.feet.map(f=>f[2])),tall=max(...isle.feet.map(f=>f[3])),discs=isle.feet.map(([x,z,r,h])=>({x,z,r,h}))
    let best=-1e9,spot:Spot|undefined
    for(let z=4-floor.north;z<floor.south-4;z+=1.5)for(let x=4-floor.half;x<floor.half-4;x+=1.5){
@@ -67,4 +96,5 @@ export function islesFor(c:Course):readonly Spot[]{
 export const isleTrees=(c:Course):Plant[]=>islesFor(c).flatMap(s=>(s.isle.grown??[]).map(([x,z,h,w,name],i)=>{
  const a=cos(s.ry),b=sin(s.ry);return {kind:'olive' as const,x:s.x+x*a+z*b,y:0,z:s.z-x*b+z*a,h,w,yaw:s.ry+i*2.1,tint:1,name}
 }))
-export const isleCost={high:78000,low:11000}
+// With the bed, which any course may ask for: what it adds the small things of the ring gave up (`share`).
+export const isleCost={high:94000,low:16500}

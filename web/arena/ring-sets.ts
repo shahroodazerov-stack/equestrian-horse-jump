@@ -2,36 +2,37 @@
 // middle: [piece, x, z, turn, size], +z faces the gate. The most telling group
 // comes first, because it gets the best ground. `fill` takes what is left: tall
 // and light. `flank` stands beside the fences, `edge` along the rail.
-import {bougainvillea,bower,pittosporum} from './isles-c-bloom'
+import {bougainvillea,bower as hut_,pittosporum} from './isles-c-bloom'
 import {gilt,iron,M,painted} from './fences-craft'
 import {pic} from './fences-paint'
 import {manned} from './ring-life'
 import {extra} from './clutter'
-import {broms,cocos,thicket} from './forest'
-import {golfCart,ladder,quad,wetWing} from './gate-things'
-import {silkPole} from './isles-d-shanghai'
+import {broms,cocos as cocos_,thicket as thicket_} from './forest'
+import {wetWing} from './gate-things'
+import {silkPole as pole} from './isles-d-shanghai'
 import * as P from './ring-props'
-import type {Prop} from './ring-props'
+import {is,kin,potted,type Prop} from './ring-props'
 export type Item=[Prop,number,number,number?,number?]
 export type Sets={groups:Item[][],fill:Item[][],flank:Prop[],edge:Prop[],more?:number,pace?:number,part?:number}
+// `bed` are the trees and the low things a planted bed is made of (isle.ts), `outside` what is behind the boards.
+export type Whole=Sets&{bed:{trees:Prop[],low:Prop[]},outside:Prop[]}
 const {spruces,palms,cypresses,umbrella,crown,standard,topiary,hedge,hedgeArc,hedgeCorner,bank,drift,rocks,agaves,wagon,boat,basin,pond,arbour,stage,banner,parasol,planted,bales,casks,logs,barrow,hut,lampPost,gardenGate,blockWall,limeWall,dryWall,columns,balustrade,obelisk,oak,stone}=P
+const silkPole=(...a:Parameters<typeof pole>)=>is('out',pole(...a)),bower=(...a:Parameters<typeof hut_>)=>is('out',hut_(...a)),cocos=(...a:Parameters<typeof cocos_>)=>is('tree',cocos_(...a)),thicket=(...a:Parameters<typeof thicket_>)=>is('low',thicket_(...a))
 const marble=M('marble',0xf0ece2,{wear:.3}),travertine=M('travertine',0xe2d2b2,{wear:.5}),coral=M('coral',0xe9dcc0,{wear:.3}),brick=M('brick',0xa96a55,{wear:.5}),sandstone=M('sandstone',0xc4764a,{wear:.3}),pale=stone(0xe6dcc4)
 // What the course builder needs for the jump-off, and who is at it: at one show two
 // people load the trolley, at the next a wing dries in the sun and nobody is there.
 let here=0
-const gear='ladder wings quiet heap water phone paint quiet trolley heap wings ladder quad quiet phone water trolley paint quiet wings phone quad quiet water ladder quiet cart quiet heap quad paint trolley'.split(' ')
+// Carts and ladders wait outside while somebody rides.
+const gear='quiet wings quiet heap water phone paint quiet trolley heap wings quiet heap quiet phone water trolley paint quiet wings phone quiet quiet water quiet quiet wings quiet heap quiet paint trolley'.split(' ')
 const own=(p:Prop):Prop=>g=>p(g)
 const work=():Item[]=>({
  trolley:()=>[[P.spare(0),0,0,.5],[manned(P.trolley(),[-1.55,.25,1.3,27],[.45,.85,.1,28]),-.3,2.6,.1]],
- wings:()=>[[P.wingRow(0,3),0,0,.7],[manned(own(extra.pails),[-.55,.35,1.9,12],[.75,.45,-1.6,6]),1.5,1.7,.2]],
- quiet:()=>[[P.spare(1),0,0,.35],[own(extra.chair),1.1,1.9,-.5]],
- heap:()=>[[manned(P.poleHeap(),[.35,.05,.25,17,-.06]),0,.9,.15],[own(extra.pail),2.1,1.6,.4]],
- water:()=>[[P.planted('bed'),0,.6,.2],[manned(own(extra.can),[-.50,.25,1.2,9]),.9,1.8,-.4],[P.spare(0),.6,-1.9,.1]],
- phone:()=>[[P.spare(0),0,0,.5],[manned(P.poleHeap(),[-1.2,1.15,.6,5]),.3,2.5,-.2]],
- paint:()=>[[manned(own(wetWing),[1.35,.35,-1.5,4]),0,1.4,.25],[P.wingRow(1,2),-2.2,.1,.6]],
- ladder:()=>[[manned(own(ladder),[.95,.30,-1.7,28]),1.5,.5,.5],[own(extra.rake),-.2,2.2,.3]],
- quad:()=>[[manned(own(quad),[.6,1.35,-2.9,27]),0,1.2,.25]],
- cart:()=>[[manned(own(golfCart),[1.7,.9,-1.2,10]),0,1.3,.9],[own(extra.wheel),1.6,2.6,.4]]
+ wings:()=>[[P.wingRow(0,3),0,0,.7],[manned(own(extra.pails),[-.55,.35,1.9,27],[.75,.45,-1.6,28]),1.5,1.7,.2]],
+ quiet:()=>[[P.spare(1),0,0,.35]],
+ heap:()=>[[manned(P.poleHeap(),[.35,.05,.25,27,-.06]),0,.9,.15],[own(extra.pail),2.1,1.6,.4]],
+ water:()=>[[P.planted('bed'),0,.6,.2],[manned(own(extra.can),[-.50,.25,1.2,28]),.9,1.8,-.4],[P.spare(0),.6,-1.9,.1]],
+ phone:()=>[[P.spare(0),0,0,.5],[manned(P.poleHeap(),[-1.2,1.15,.6,27]),.3,2.5,-.2]],
+ paint:()=>[[manned(own(wetWing),[1.35,.35,-1.5,28]),0,1.4,.25],[P.wingRow(1,2),-2.2,.1,.6]]
 } as Record<string,()=>Item[]>)[gear[here]??'quiet']()
 const store=(back:Prop,at:[number,number]=[2.9,-1.6]):Item[][]=>[[...work(),[back,...at]],[[P.wingRow(here%2,2+here%3),0,0,.8-.2*(here%4)],...here%3?[[P.poleHeap(),2.3,.7,.2+.15*(here%5)]] as Item[]:[],[back,-1.7,-1.1]]]
 const three=(p:Prop,step=1.3):Item[]=>[-1,0,1].map(i=>[p,i*step,i?0:-.35,i*.15] as Item)
@@ -48,15 +49,14 @@ const make:(()=>Sets)[]=[
   ],fill:[[[olive,0,0],[lav,.4,1.4,.1],[agaves(3,.6),-1.4,.9]],[[cy,0,0],[rose,.3,1.0]],[[young,-1,0],[olive,1.2,-.5],[lav,0,1.2]]],flank:[one,young,cypresses([-.35,0,2.6],[.35,-.1,3.3])],edge:[lav,hedge(3.4,.7),bed,rose]}
  },
  ()=>{
-  // Aachen: a lake in a lawn, white troughs, box cut round, yellow in lines.
-  const box=standard('box',1.95,.46,'box'),gold=bank('feather','marigolds',1.6,.7),willow=crown('olive',2.7,1.35,{tint:0xd6f0a0,size:.5}),bed=planted('bed'),H=hedge(3.6,1.05,'balls')
+  // Aachen: a lake in a lawn, young willows, yellow in thick banks, nothing cut into a shape.
+  const gold=bank('feather','marigolds',2.2,.8,0),loose=bank('broad','roses',1.4,1.0),fern=drift('fern',2.6,.8,.7,12),willow=crown('olive',2.7,1.35,{tint:0xd6f0a0,size:.5}),young=crown('olive',1.9,.8,{tint:0xc4e08c,size:.4})
   return {groups:[
-   [[pond(2.7,1.6,0x9a968c),0,.2],[willow,-2.6,-2.0],[hedgeArc(3.4,1.5,.95),0,-2.3],[gold,-3.3,.9,.9],[gold,3.3,.7,-.9]],
-   [[basin(stone(0xb9b3a4),1.1),0,0],[H,-2.9,-.4,.5],[H,2.9,-.4,-.5],[bed,0,2.0]],
-   ...store(box),
-   [[planted('corner'),0,.5],[hedge(4.4,1.25,'piers'),0,-1.4]],
-   [[stage(painted(0xf4f1e4),3,2.6),0,0],[banner(3.6),-2.1,-.6],[banner(3.6,true),2.1,-.6],[box,-3.0,.5],[box,3.0,.5]]
-  ],fill:[three(box),[[hedge(4.6,1.1),0,-.3],[gold,-1.1,.6],[gold,1.4,.6]],[[willow,0,0],[gold,.4,1.3]],[[hedgeCorner(3.2,1.15),0,0],[gold,.7,.6]]],flank:[topiary('balls',1.8,'box'),box,topiary('cone',1.7,'box')],edge:[hedge(4.2,.8,'balls'),bed,hedge(4.2,.8),box]}
+   [[pond(2.7,1.6,0x9a968c),0,.2],[willow,-2.6,-2.0],[hedgeArc(3.4,1.5,.8),0,-2.3],[gold,-3.3,.9,.9],[loose,3.2,.6,-.9]],
+   [[willow,-.4,-.3],[gold,-1.3,.9,-.25],[gold,1.1,1.0,.3],[loose,1.9,-.5,1.3],[loose,-2.1,-.4,-1.2]],
+   ...store(young),
+   [[young,.9,-.5],[gold,-1.2,.3],[loose,1.0,.6,.2],[fern,-.1,-.6,.3],[gold,2.6,.1,.5]]
+  ],fill:[[[young,-.8,-.2],[gold,-1.1,.6],[loose,1.0,.5,.3],[fern,.3,-.3,.2]],[[willow,0,0],[gold,.4,1.3],[loose,-1.1,.7,-.4]],[[gold,0,0],[loose,1.6,-.4,.7]]],flank:[loose,gold,young],edge:[gold,fern,loose],pace:16}
  },
  ()=>{
   // Calgary: a farm on a feast day. Red, and more red, and spruce behind it.
@@ -94,15 +94,13 @@ const make:(()=>Sets)[]=[
   ],fill:[[[pine,0,0],[bloom,.6,1.3]],[[cy,0,0],[bed,.2,1.3]],three(lemon,1.5),[[hedge(4.2,.95,'plain','citrus'),0,-.3],[ole,-1.2,.8],[ole,1.4,.8]]],flank:[lemon,one,ole],edge:[hedge(4.0,.7),lemon,bloom,hedge(4.0,.7),one]}
  },
  ()=>{
-  // Paris: the orangery brought in for the winter, under the glass.
-  const orange=standard('citrus',2.05,.48,'box',{fruit:0xe8791b}),lilac=bank('broad','lilacs',1.4,.75),low=hedge(3.2,.55),green=iron(0x5f8a7c),bed=planted('bed'),lamp=lampPost(3.5,iron(0x33564c),2)
+  // Paris: young trees out of the city's own nursery with the frost still off, and white in heaps at their feet.
+  const tree=crown('olive',2.6,.95,{tint:0xa9bd8c,size:.40,stems:2}),lilac=bank('broad','hydrangeas',1.45,.72)
   return {groups:[
-   [[basin(pale,1.3),0,0],[orange,-2.3,1.1],[lilac,2.2,.7,-.3],[hedgeArc(3.6,1.2,.55),0,-2.6],[low,3.4,-.4,Math.PI/2]],
-   [[arbour(green,'rose','roses',0,2.7),0,0],[lilac,-2.4,.4,.2],[bed,2.6,.5,-.3]],
-   ...store(lilac),
-   [[lamp,0,0],[hedgeCorner(2.6,.6),-1.7,-.2],[hedgeCorner(2.6,.6),1.7,-.2,-Math.PI/2],[lilac,0,1.5]],
-   [[planted('corner'),0,.4],[gardenGate(pale,green,true,2.4),0,-1.6]]
-  ],fill:[[[orange,-1.6,0],[low,.4,.0]],[[planted('bed'),0,0],[lilac,1.7,.5,-.2]],[[lamp,0,-.2],[bed,-.2,.7,.1]]],flank:[orange,lilac,planted('bed')],edge:[low,lilac,low,bed]}
+   [[basin(pale,1.3),0,0],[tree,-2.2,-.6],[lilac,-2.5,.5,.5],[lilac,1.9,.7,-.3]],
+   ...store(tree),
+   [[tree,-.5,-.1],[lilac,.5,.5,.2],[lilac,-1.3,.45,-.4]]
+  ],fill:[[[tree,0,-.1],[lilac,.75,.5,-.2],[lilac,-.7,.45,.3]],[[lilac,0,0]]],flank:[lilac,tree],edge:[lilac],pace:19,part:.55}
  },
  ()=>{
   // Monaco: varnish, white cubes, everything sharp-edged but the bougainvillea.
@@ -392,6 +390,19 @@ const make:(()=>Sets)[]=[
  }
 ]
 function black(){return iron(0x1d2124)}
-const kept=new Map<number,Sets>()
+const kept=new Map<number,Whole>()
+// The rule of every steward: in the ring stands what is a fence, carries one or is planted. The rest
+// of a group goes, and a tree of the place takes the middle that a cart or a tent had.
+function sort(s:Sets):Whole{
+ const all=[...new Set([...s.groups.flat(),...s.fill.flat()].map(i=>i[0]).concat(s.flank,s.edge))],of=(k:string)=>all.filter(p=>kin.get(p)===k),grown=of('tree'),trees=[...grown.filter(p=>!potted.has(p)),...grown.filter(p=>potted.has(p))],loose=trees.some(p=>!potted.has(p))&&![5,8,11,25].includes(here),low=of('low'),stays=(p:Prop)=>kin.get(p)!=='out'
+ const inner=(list:Item[][])=>list.flatMap((g,n):Item[][]=>{
+  const left=g.filter(i=>stays(i[0]));if(left.length===g.length)return [g]
+  if(!left.length)return []
+  const lead=g.some(([p,x,z])=>!stays(p)&&Math.hypot(x,z)<.7)&&!left.some(([,x,z])=>Math.hypot(x,z)<1)&&trees.length
+  // Closer together, now that nothing keeps them apart, and larger.
+  return [[...lead?[[trees[n%trees.length],0,-.1,n*1.3,1.3] as Item]:[],...left.map(([p,x,z,ry,q]):Item=>[p,x*.72,z*.72,ry,(q??1)*1.15])]]
+ })
+ return {...s,groups:inner(s.groups),fill:inner(s.fill),flank:s.flank.filter(p=>stays(p)&&!(loose&&potted.has(p))).concat(loose&&s.flank.every(p=>potted.has(p))?trees[0]:[]),edge:s.edge.filter(stays),bed:{trees:trees.length?trees:s.flank,low:low.length?low:[P.planted('bed')]},outside:of('out')}
+}
 // One place at a time: its pieces keep their identity from ring to ring.
-export const ringSets=(site:number)=>{let s=kept.get(site);if(!s){here=site;s=make[site]();kept.clear();kept.set(site,s)}return s}
+export const ringSets=(site:number)=>{let s=kept.get(site);if(!s){here=site;s=sort(make[site]());kept.clear();kept.set(site,s)}return s}

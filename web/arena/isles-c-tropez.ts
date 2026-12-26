@@ -90,6 +90,6 @@ const pigeons=(g:G)=>{
  fallen(g,'oliveT',60,()=>[4.0+1.6*(r()-.5),.045,-.1+2.2*(r()-.5)],.13,[0xa9ab7e,0x8f9468].map(C));tuftsAlong(g,'dune',low?10:36,t=>{const a=2*PI*t;return [-.3+5.2*cos(a),2.25*sin(a)]},.32,.32,{gap:.5,tint:C(0xd8cfa0)});tuftsAlong(g,'grass',low?5:18,t=>[-1.6+6.2*t,wz+.36],.24,.22,{gap:.45,tint:C(0xc6c68e)});for(let i=0;i<(low?3:9);i++)l.tuft('poppies',-1.9+.30*i+.2*r(),.03,1.0+.5*r(),.26,.34,2,{bloom:true,tint:C(0xc23a26),sway:.5})
 }
 export const tropez:readonly Isle[]=[
- {name:'The square under the plane',feet:[[-2.9,0,3.4,4],[.3,0,3.6,4],[3.2,0,3.3,4]],grown:[[PX,PZ,15.2,14.2,'leaf1']],build:manned((g:G)=>{square(g);g.k.in(.62,.05,1.98,()=>dog(0x5a4632,0xd9cdb8,true)(g),{ry:.9})},[-1.45,1.55,1.35,27],[1.35,1.28,.95,4],[2.75,1.18,-.75,8])},
- {name:'The pigeon house',feet:[[-3.2,0,2.6,8],[0,0,2.4,3],[3.1,0,2.6,3]],grown:[[4.35,-1.05,5.2,4.4,'olive1']],build:manned(pigeons,[3.05,.86,PI+.35,28])}
+ {name:'The square under the plane',out:true,feet:[[-2.9,0,3.4,4],[.3,0,3.6,4],[3.2,0,3.3,4]],grown:[[PX,PZ,15.2,14.2,'leaf1']],build:manned((g:G)=>{square(g);g.k.in(.62,.05,1.98,()=>dog(0x5a4632,0xd9cdb8,true)(g),{ry:.9})},[-1.45,1.55,1.35,27],[1.35,1.28,.95,4],[2.75,1.18,-.75,8])},
+ {name:'The pigeon house',out:true,feet:[[-3.2,0,2.6,8],[0,0,2.4,3],[3.1,0,2.6,3]],grown:[[4.35,-1.05,5.2,4.4,'olive1']],build:manned(pigeons,[3.05,.86,PI+.35,28])}
 ]

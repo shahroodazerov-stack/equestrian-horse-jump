@@ -136,5 +136,5 @@ const lodge=(g:G)=>{
 }
 export const chantilly:readonly Isle[]=[
  {name:'The arch of the old park',feet:[[-3.3,0,2.6,9],[.4,0,2.4,9],[3.9,0,2.5,5]],build:arch},
- {name:'The hunting lodge',feet:[[-2.6,0,3.0,6],[1.6,0,3.0,6]],build:lodge,grown:[[-5.05,-1.6,15.4,6.6,'leaf1'],[3.85,-1.9,13.4,7.2,'leaf1']]}
+ {name:'The hunting lodge',out:true,feet:[[-2.6,0,3.0,6],[1.6,0,3.0,6]],build:lodge,grown:[[-5.05,-1.6,15.4,6.6,'leaf1'],[3.85,-1.9,13.4,7.2,'leaf1']]}
 ]

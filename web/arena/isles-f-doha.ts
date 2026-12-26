@@ -154,6 +154,6 @@ const tower=(g:G)=>{
 }
 const turned=(f:readonly (readonly [number,number,number,number])[],a:number)=>f.map(([x,z,r,h])=>[x*cos(a)+z*sin(a),-x*sin(a)+z*cos(a),r,h] as [number,number,number,number])
 export const doha:readonly Isle[]=[
- {name:'The dhow',feet:turned([[-4.75,.1,2.35,6],[-1.75,0,2.6,8],[1.6,0,2.6,9],[4.4,0,2.25,5]],.30),build:g=>swung(g,.30,()=>dhow(g))},
- {name:'The wind tower',feet:[[-1.55,.1,2.75,9],[2.35,.1,2.7,5]],build:tower,grown:[[3.35,-1.15,8.4,5.2,'palm2'],[1.05,-1.55,6.7,4.6,'palm2'],[4.05,-.35,5.4,4.2,'palm2']]}
+ {name:'The dhow',out:true,feet:turned([[-4.75,.1,2.35,6],[-1.75,0,2.6,8],[1.6,0,2.6,9],[4.4,0,2.25,5]],.30),build:g=>swung(g,.30,()=>dhow(g))},
+ {name:'The wind tower',out:true,feet:[[-1.55,.1,2.75,9],[2.35,.1,2.7,5]],build:tower,grown:[[3.35,-1.15,8.4,5.2,'palm2'],[1.05,-1.55,6.7,4.6,'palm2'],[4.05,-.35,5.4,4.2,'palm2']]}
 ]

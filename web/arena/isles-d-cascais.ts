@@ -105,6 +105,6 @@ const wall=(g:G)=>{
  fallen(g,'floretA',46,i=>i%3?[1.7+2.1*r(),.045,.5+1.0*r()]:[1.2+2.0*r(),.465,th+.08+.42*r()],.06,[0xe87a9c,0xc9809a,0x9a7a6a].map(C),true)
 }
 export const cascais:readonly Isle[]=[
- {name:'The boat of the oxen',feet:[[-3.3,.25,2.4,4],[0,0,2.7,9],[3.3,.25,2.4,5]],build:manned(boat,[-2.62,2.12,.75,18,.02]),grown:[[1.05,-1.65,13.8,11.5,'stone0']]},
+ {name:'The boat of the oxen',out:true,feet:[[-3.3,.25,2.4,4],[0,0,2.7,9],[3.3,.25,2.4,5]],build:manned(boat,[-2.62,2.12,.75,18,.02]),grown:[[1.05,-1.65,13.8,11.5,'stone0']]},
  {name:'The wall of the bay',feet:[[-2.8,.2,2.0,4],[0,.2,2.2,4],[2.8,.2,2.0,4]],build:manned(wall,[-2.35,th+.42,.05,9,0]),grown:[[-2.95,-.95,8.8,1.9,'cypress0'],[-1.95,-1.15,7.1,1.7,'cypress1']]}
 ]

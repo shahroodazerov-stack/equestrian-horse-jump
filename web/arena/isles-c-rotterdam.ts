@@ -113,6 +113,6 @@ const field=(g:G)=>{
  const rim=round_(X,0,A+.05,Z+.05,34).map(([x,z])=>[X+(x-X),z] as [number,number]);fringe(g,rim,{h:.24,gap:.24,tint:0xb4c884,loose:true,out:-.12});tuftsAlong(g,'grass',k.low?5:16,t=>{const a=2*PI*t;return [wx+.62*cos(a),wz+.60*sin(a)]},.34,.40,{gap:.2,tint:C(0xb4c884)});if(!k.low)for(let i=0;i<14;i++){const a=i*2.4;l.tuft('daisies',wx+(.6+.4*r())*cos(a),0,wz+(.6+.4*r())*sin(a),.16,.18,2,{sway:.3})}
 }
 export const rotterdam:readonly Isle[]=[
- {name:'The drawbridge',feet:[[-5.1,0,2.5,4],[-1.9,0,3.2,9],[1.9,0,3.2,9],[5.1,0,2.5,4]],build:manned(drawbridge,[-3.25,1.98,.9,28,.60])},
+ {name:'The drawbridge',out:true,feet:[[-5.1,0,2.5,4],[-1.9,0,3.2,9],[1.9,0,3.2,9],[5.1,0,2.5,4]],build:manned(drawbridge,[-3.25,1.98,.9,28,.60])},
  {name:'The bulb field',feet:[[-3.9,0,3.0,1],[-.8,0,3.1,1.2],[2.4,0,3.1,2],[4.1,-.2,1.9,6]],build:manned(field,[2.35,.62,-1.4,27])}
 ]

@@ -3,6 +3,7 @@
 import type {Course,Gate} from '../../content/courses'
 import {apart,palette} from './fence-colours'
 import {risingHere,risingPoles} from '../../content/home-fence'
+import {giantOf} from './fence-giants'
 import {identities,identity} from './identity'
 
 // What a course designer has on his lorry. Two fences in a row are never of one kind, and a
@@ -17,7 +18,9 @@ export type Wing='S'|'o'|'v'|'s'|'b'|'f'|'a'|'t'|'p'|'l'|'n'|'h'|'w'|'r'|'1'|'2'
 // `hue` is one of the four paints of the course (fence-colours.ts).
 // `num` tells a place that has more than three wings which one this fence wears, `part`
 // which of the two or three fences of a combination it is.
-export type Design={site:number,v:number,name:string,rails:number,room:number,num?:number,part?:number,kind:Kind,wing:Wing,hung:Hung[],make:number,level:number,hue?:number}
+export type Design={site:number,v:number,name:string,rails:number,room:number,num?:number,part?:number,kind:Kind,wing:Wing,hung:Hung[],make:number,level:number,hue?:number,
+ // The sculpture of the show (fence-giants.ts).
+ giant?:boolean}
 // One row for each place, in the order of `stops`: how its first fence is put together, the
 // wings on the lorry in the order in which they come down, and the kinds that this designer
 // likes best. The first fence of a show wears the wing of the place and nothing else does,
@@ -75,7 +78,7 @@ const uprights:string[]=['b','xntb','kxnb','bnxi','pnxb','ixnb','xtab','xbit',
  'xint','nxbk','tnbk','pxnb','bntx','xbnt','bxnt','xtnb'
 ]
 export const makeOf=(d:Design):Make=>{
- const u=uprights[d.site]??'b';if(d.wing==='S')return u[0] as Make
+ const u=uprights[d.site]??'b';if(d.giant)return 'b';if(d.wing==='S')return u[0] as Make
  const own=({t:'k',p:'p',a:'a',f:'t',h:'t',w:'n','2':'x'} as Partial<Record<Wing,Make>>)[d.wing];return own??u[1+d.make%(u.length-1)] as Make
 }
 const {min,max,floor}=Math
@@ -165,7 +168,7 @@ export function asBuilt(c:Course,built?:readonly (readonly number[])[]):Course{
 // there, or nothing but that, gives way to one that fits.
 const filled:Kind[]=['sign','box','flowers','brush','casks','wall']
 export function design(c:Course,g:Gate):Design|undefined{
- const own=designToday(c,g),row=stood.get(g);if(!own||!row)return own
+ const own=designToday(c,g),row=stood.get(g);if(own&&!g.part&&g===giantOf(c,a=>designToday(c,a)))own.giant=true;if(!own||!row)return own
  const {front,room,hung=[]}=polesOf(row),kind=room>0===filled.includes(own.kind)?own.kind:room>0?'box':'poles'
  return {...own,kind,rails:front,room,hung}
 }

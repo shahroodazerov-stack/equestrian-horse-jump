@@ -15,9 +15,11 @@ export type Hand=[x:number,z:number,yaw:number,who:number,seat?:number]
 const hands=new WeakMap<Prop,Hand[]>()
 export const manned=(p:Prop,...at:Hand[])=>{hands.set(p,at);return p}
 export const crewOf=(p:Prop)=>hands.get(p)??[]
-export function call(sc:T.Object3D,p:Prop,x:number,z:number,ry:number,s=1){
+// Whoever has no work in the ring: the first of the cast are the guests.
+export const guests=(h:Hand)=>h[3]<cast.lens[0]
+export function call(sc:T.Object3D,p:Prop,x:number,z:number,ry:number,s=1,may:(h:Hand)=>boolean=()=>true){
  const c=cos(ry),q=sin(ry)
- for(const [u,v,yaw,who,seat] of crewOf(p))attend(sc,new T.Vector3(x+(u*c+v*q)*s,seat??0,z+(v*c-u*q)*s),ry+yaw,{who,dyed:seat!==undefined||who<16,phase:(x*1.7+z*.9+u)%6.3,stand:seat===undefined})
+ for(const [u,v,yaw,who,seat] of crewOf(p).filter(may))attend(sc,new T.Vector3(x+(u*c+v*q)*s,seat??0,z+(v*c-u*q)*s),ry+yaw,{who,dyed:seat!==undefined||who<16,phase:(x*1.7+z*.9+u)%6.3,stand:seat===undefined})
 }
 const black=painted(0x1b1d20,{wear:.3}),steel=iron(0x8f979b,{metal:.6})
 // The press in the grass. Three with long lenses behind a rope under one umbrella, or two
@@ -33,7 +35,7 @@ export const lenses=(v=0)=>manned(({k,paint})=>{
  // A lens on its one leg.
  k.rod(black,[.62,0,.42],[.62,1.22,.42],.014,.014,5);k.rod(black,[.62,1.27,.20],[.62,1.27,.58],.045,.062,10);k.rod(painted(0xf0ede4),[.62,1.27,.58],[.62,1.27,.74],.068,.075,10)
  k.rod(steel,[-1.3,0,-.62],[-1.3,2.42,-.62],.018,.014,6);const n=8;for(let i=0;i<n;i++)k.skin(M('canvas',i%2?0xf4f1e8:paint[0],{rough:.8}),2,2,(u,v)=>{const g=(i+u)*2*PI/n,R=1.15*v;return [-1.3+R*cos(g),2.42-.42*v*v,-.62+R*sin(g)]},{t:.01})
-},...v===2?[[0,0,.05,4,0] as Hand]:v===1?[[-.55,.20,.35,cast.lens[1]],[.70,.45,-.25,cast.lens[2]]] as Hand[]:[[-.95,.35,.1,cast.lens[0]],[.12,.30,-.15,cast.lens[1]],[.98,.32,.2,cast.lens[2]]] as Hand[])
+},...v===2?[[0,0,.05,cast.lens[1],0] as Hand]:v===1?[[-.55,.20,.35,cast.lens[1]],[.70,.45,-.25,cast.lens[2]]] as Hand[]:[[-.95,.35,.1,cast.lens[0]],[.12,.30,-.15,cast.lens[1]],[.98,.32,.2,cast.lens[2]]] as Hand[])
 // The prizes on the day of the final: prize-table.ts.
 export const prizes=()=>manned(({k,site,paint})=>{
  clubTable(k,site,paint)

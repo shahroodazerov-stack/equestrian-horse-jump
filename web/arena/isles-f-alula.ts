@@ -106,5 +106,5 @@ const camp=(g:G)=>{
 }
 export const alula:readonly Isle[]=[
  {name:'The pinnacle',feet:[[0,0,3.6,9]],build:pinnacle},
- {name:'The black tent',feet:[[-2.4,0,2.9,4],[2.2,0,2.9,4]],build:camp}
+ {name:'The black tent',out:true,feet:[[-2.4,0,2.9,4],[2.2,0,2.9,4]],build:camp}
 ]

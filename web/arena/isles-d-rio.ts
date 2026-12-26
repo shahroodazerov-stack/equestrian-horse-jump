@@ -115,5 +115,5 @@ const kiosk=(g:G)=>{
 const ring_=(n:number,q:number):P2[]=>Array.from({length:n},(_,i)=>[q*cos(2*PI*i/n),q*sin(2*PI*i/n)] as P2)
 export const rio:readonly Isle[]=[
  {name:'The rocks of the spring',feet:[[-3.9,0,3.2,6],[0,0,3.4,9],[3.9,.1,3.1,6]],build:manned(boulders,[2.42,2.02,.35,6,.12]),grown:[[4.35,-1.55,14.5,9.5,'palm1'],[-5.7,-1.25,10.4,7.6,'palm1']]},
- {name:'The coconut kiosk',feet:[[-1.3,0,3.0,6.4],[2.6,0,2.5,4]],build:manned(kiosk,[kx-.15,kz-.35,.05,26,.30],[.95,2.12,2.6,11]),grown:[[3.85,.66,11.2,7.6,'palm1'],[2.75,-1.75,13.4,8.4,'palm1']]}
+ {name:'The coconut kiosk',out:true,feet:[[-1.3,0,3.0,6.4],[2.6,0,2.5,4]],build:manned(kiosk,[kx-.15,kz-.35,.05,26,.30],[.95,2.12,2.6,11]),grown:[[3.85,.66,11.2,7.6,'palm1'],[2.75,-1.75,13.4,8.4,'palm1']]}
 ]

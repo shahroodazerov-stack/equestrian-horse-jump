@@ -58,7 +58,6 @@ function cloth(b:Body,x:number,y:number,z:number,R:number,h:number,low:boolean,m
 }
 const goblet=(b:Body,x:number,y:number,z:number,full:boolean)=>{b.turn(glass(),x,z,[[.030,y],[.005,y+.008],[.005,y+.085],[.034,y+.125],[.029,y+.19]],6);if(full)b.turn(paint('glass',0xd9b866),x,z,[[.026,y+.115],[.030,y+.155],[0,y+.156]],6)}
 function bucket(b:Body,x:number,y:number,z:number,tilt:number){b.turn(chrome(),x,z,[[0,y+.004],[.062,y+.004],[.088,y+.17],[.094,y+.175],[.078,y+.17],[.066,y+.10],[0,y+.10]],10);b.pipe(paint('glass',0x1f3a26),[[x,y+.08,z],[x+tilt*.11,y+.27,z+.03],[x+tilt*.14,y+.33,z+.035],[x+tilt*.19,y+.42,z+.05]],.037,6,.012);b.pipe(paint('zinc',0xcfae5a),[[x+tilt*.155,y+.36,z+.04],[x+tilt*.19,y+.425,z+.05]],.0165,6)}
-function posy(b:Body,x:number,y:number,z:number,k:number,low:boolean){b.turn(paint('stone',0xdedacb),x,z,[[.045,y],[.07,y+.07],[.045,y+.14]],7);const c=[[0xf1ece0,0xd98b94,0x55723f],[0xb8434a,0xf3e6d0,0x4c6a3d],[0xe9c66a,0xf4efe4,0x5b7a45]][k%3];for(let j=0;j<(low?4:11);j++){const a=j*2.4+k,R=.022*Math.sqrt(j)*1.6;b.turn(paint('fibre',c[j%3]),x+R*sin(a),z+R*cos(a),[[0,y+.13+.02*(j%4)],[.036,y+.17+.02*(j%4)],[0,y+.21+.02*(j%4)]],5)}}
 function lampOn(s:Side,x:number,y:number,z:number,low:boolean){const {b}=s.k;b.turn(paint('zinc',0xb08f4e),x,z,[[.055,y],[.055,y+.014],[.010,y+.03],[.010,y+.24]],7);b.turn(paint('canvas',0xf3e2bb),x,z,[[.105,y+.225],[.066,y+.36]],low?6:10);const n=6,ring=(r:number,h:number):P3[]=>Array.from({length:n},(_,i)=>[x+r*sin(2*PI*i/n),y+h,z+r*cos(2*PI*i/n)]);shine(s,ring(.095,.235),warm);const lo=ring(.108,.228),hi=ring(.069,.357);for(let i=0;i<n;i++){const j=(i+1)%n;shine(s,[lo[i],lo[j],hi[j],hi[i]],[1.25,.93,.50])};pool(s,[x,y+.006,z],[.34,0,0],[0,0,-.34],[.42,.27,.10])}
 // A case with corners of steel, as every rigger owns forty of them.
 export function flight(b:Body,x:number,y:number,z:number,w:number,h:number,d:number,yaw:number,c=0x23282b){
@@ -114,7 +113,7 @@ function ringside(s:Side){
   const z=-4.78-.42*t,long=w>3.6,seats=long?5:w>3?4:3,R=long?.64:.54,cx=x+(t-.5)*.3;cloth(b,cx,Y,z,R,.75,low,linen(),i*1.7);const y=Y+.755
   lampOn(s,cx-.20+.1*t,y,z+.20,low);laid(s,Array.from({length:seats},(_,e)=>{const q=-1.2+e*2.4/(seats-1)+PI;return [cx+R*.66*sin(q),z+R*.66*cos(q),q]}),y,i,low)
   if(!low){if(t>.3)bucket(b,cx+R*.5,y,z+.12,t>.6?1:-1);b.slab(paint('render',0xf2ede0),cx+.1,y+.004,z+R*.70,.15,.006,.21,'b')}
-  posy(b,cx,y,z,0,low);bouquets.push({at:[cx,y,z],tall:false},{at:[a+.42,Y,z0-.42],tall:true})
+  bouquets.push({at:[cx,y,z],tall:false},{at:[a+.42,Y,z0-.42],tall:true})
   for(let e=0;e<seats;e++){const q=-1.25+e*2.5/(seats-1)+.16*(r()-.5)+PI,D=R+.36+.16*r(),px=min(c-.32,max(a+.32,cx+D*sin(q))),pz=z+D*cos(q)
    // Pushed back and turned as people leave them.
    const turn=.6*sin(-q)*.8+(r()-.5)*.5;stool(b,px,Y,pz,turn,low,chair(),0xd9d2c0);if(r()<.95)k.person(px,Y+.03,pz,true,turn,'loge');else if(!low)thrown(b,px-.24*sin(turn),Y+.93,pz-.24*cos(turn),.42,[0x2d3a4c,0x8b7a58,0x3a3f3b,0x6e2c2e][floor(4*lot([e,i,9]))],lot([i,e,3]))}
@@ -122,7 +121,7 @@ function ringside(s:Side){
   if(c>2.6){for(const [u,v,q,who] of [[-.62,-7.05,.9,'loge'],[-.12,-7.32,-.5,'loge'],[.42,-6.98,-.9,'loge'],[-1.12,-7.42,.4,'loge']] as const)if(x+u>a+.3&&x+u<c-.3)k.person(x+u,Y+step+.02,v,false,q,who);continue}
   // Behind them, a step higher, the long table of the same house, elbow to elbow.
   const wide=w-.34,n=max(3,floor(wide/.60)),zt=-7.13-.06*t,Yt=Y+step,yt=Yt+.755;board(b,x,Yt,zt,wide,.70,.75,low,i);laid(s,Array.from({length:n},(_,e)=>[x-wide/2+wide*(e+.5)/n,zt-.16,PI]),yt,i+3,low)
-  posy(b,x,yt,zt+.06,0,low);bouquets.push({at:[x,yt,zt+.06],tall:false});candle(s,x-wide*.27,yt,zt+.10,low);candle(s,x+wide*.24,yt,zt+.12,low);if(!low)bucket(b,x+wide*(t>.5?.38:-.36),yt,zt+.14,t>.5?1:-1)
+  bouquets.push({at:[x,yt,zt+.06],tall:false});candle(s,x-wide*.27,yt,zt+.10,low);candle(s,x+wide*.24,yt,zt+.12,low);if(!low)bucket(b,x+wide*(t>.5?.38:-.36),yt,zt+.14,t>.5?1:-1)
   for(let e=0;e<n;e++){const px=x-wide/2+wide*(e+.5)/n+.05*(r()-.5),pz=zt-.70-.07*r(),turn=(r()-.5)*.5;stool(b,px,Yt,pz,turn,true,chair(),0xd9d2c0);if(r()<.94)k.person(px,Yt+.03,pz,true,turn,'loge')}
   if(t>.45)k.person(t>.7?c-.36:a+.36,Y+.02,-6.05,false,(t>.7?-1:1)*.35,i%2?'waiter':'loge')}
  behind(s,X0,Y,z1)

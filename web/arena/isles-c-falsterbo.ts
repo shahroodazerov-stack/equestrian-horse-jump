@@ -115,6 +115,6 @@ const lookout=(g:G)=>{
  for(let i=0;i<(low?46:170);i++){const a=r()*2*PI,q=Math.sqrt(r()),x=4.35*q*cos(a),z=2.35*q*sin(a);if(x<-3.7&&z>-.3&&z<1.8||hypot(x-2.9,z-2.0)<.75||x>.2&&x<2.2&&z>1.55)continue;if(noise(x*1.1,8,z*1.1)<.42&&i%3)continue;l.tuft('dune',x,bank(x,z,4.72,2.72,.22)-.03,z,.40+.2*r(),.36+.34*r(),3,{sway:.7,tint:C([0xd5cfa2,0xbfc48e,0xe2d6ac][i%3])})}
 }
 export const falsterbo:readonly Isle[]=[
- {name:"The fisherman's hut",feet:[[-4.7,0,2.5,5],[-2.0,0,3.2,6],[1.6,0,3.2,6],[4.6,0,2.7,5]],grown:[[-5.0,-.7,6.4,6.8,'pine0']],build:manned((g:G)=>{hut(g);g.k.in(-1.45,.30,1.55,()=>dog(0x3a3028,0xd9cdb8,false)(g),{ry:.5})},[3.62,1.78,PI*.93,28],[.98,1.42,.25,27,.36])},
- {name:'The lookout',feet:[[-2.2,0,2.9,4],[1.35,0,3.4,8]],build:manned(lookout,[.42,-.42,.30,5,Y],[1.72,-.42,-.42,9,Y],[2.35,2.35,PI-.25,3])}
+ {name:"The fisherman's hut",out:true,feet:[[-4.7,0,2.5,5],[-2.0,0,3.2,6],[1.6,0,3.2,6],[4.6,0,2.7,5]],grown:[[-5.0,-.7,6.4,6.8,'pine0']],build:manned((g:G)=>{hut(g);g.k.in(-1.45,.30,1.55,()=>dog(0x3a3028,0xd9cdb8,false)(g),{ry:.5})},[3.62,1.78,PI*.93,28],[.98,1.42,.25,27,.36])},
+ {name:'The lookout',out:true,feet:[[-2.2,0,2.9,4],[1.35,0,3.4,8]],build:manned(lookout,[.42,-.42,.30,5,Y],[1.72,-.42,-.42,9,Y],[2.35,2.35,PI-.25,3])}
 ]

@@ -112,5 +112,5 @@ const letting=(g:G)=>{
 }
 export const stockholm:readonly Isle[]=[
  {name:'The midsummer pole',feet:[[-2.9,0,2.65,2],[-.4,0,3.0,2],[1.6,0,3.0,11],[3.2,0,1.75,1]],build:manned(pole,[-3.35,.55,.15,7,.45])},
- {name:'The boats under the birches',feet:[[-3.5,0,2.6,3],[-.7,0,2.9,4],[2.3,0,2.9,4],[4.55,0,2.1,4]],build:letting,grown:[[-1.95,-1.55,12.8,6.4,'birch0'],[3.55,-1.45,11.6,5.7,'birch0'],[4.95,-.75,9.8,4.6,'birch0']]}
+ {name:'The boats under the birches',out:true,feet:[[-3.5,0,2.6,3],[-.7,0,2.9,4],[2.3,0,2.9,4],[4.55,0,2.1,4]],build:letting,grown:[[-1.95,-1.55,12.8,6.4,'birch0'],[3.55,-1.45,11.6,5.7,'birch0'],[4.95,-.75,9.8,4.6,'birch0']]}
 ]

@@ -124,6 +124,6 @@ const rail=(g:G)=>{
 }
 
 export const newyork:readonly Isle[]=[
- {name:'The tank',feet:[[-.6,0,3.1,13],[3.0,.4,2.0,4]],build:manned(tank,[-1.55,2.35,.55,14,.0],[.25,2.30,-.65,22,.0],[2.35,-.45,-.35,8])},
- {name:'The end of the line',feet:[[-4.3,0,2.45,8],[0,0,2.45,8],[4.3,0,2.45,8]],build:manned(rail,[-.35,.62,.5,3,0])}
+ {name:'The tank',out:true,feet:[[-.6,0,3.1,13],[3.0,.4,2.0,4]],build:manned(tank,[-1.55,2.35,.55,14,.0],[.25,2.30,-.65,22,.0],[2.35,-.45,-.35,8])},
+ {name:'The end of the line',out:true,feet:[[-4.3,0,2.45,8],[0,0,2.45,8],[4.3,0,2.45,8]],build:manned(rail,[-.35,.62,.5,3,0])}
 ]

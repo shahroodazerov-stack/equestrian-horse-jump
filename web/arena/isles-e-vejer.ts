@@ -93,6 +93,6 @@ const cork=(g:G)=>{
  fallen(g,'oldleaf',k.low?14:60,()=>{const a=r()*6.3,q=sqrt(r());return [4*q*cos(a),.16,2.3*q*sin(a)]},.10,[C(0x9a7a48),C(0x7d6238),C(0xb5945a)])
 }
 export const vejer:readonly Isle[]=[
- {name:'The windmill',feet:[[0,.05,3.35,12],[-3.95,-.05,2.35,3.4],[3.9,.05,2.3,5.4]],build:manned(mill,[-.95,2.86,.25,7,.52])},
+ {name:'The windmill',out:true,feet:[[0,.05,3.35,12],[-3.95,-.05,2.35,3.4],[3.9,.05,2.3,5.4]],build:manned(mill,[-.95,2.86,.25,7,.52])},
  {name:'The cork oak',feet:[[-2.3,0,2.75,4],[.1,0,2.9,10.8],[2.5,0,2.6,4]],build:manned(cork,[1.35,1.55,-.6,13])}
 ]

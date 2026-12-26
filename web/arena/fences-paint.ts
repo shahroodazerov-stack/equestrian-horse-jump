@@ -41,10 +41,43 @@ const aged=(c:Pen,r:()=>number,H:number)=>{for(const y of [H/3,2*H/3]){c.globalA
 // Vitreous enamel: a rim, a shine, rust at the holes.
 const plate=(c:Pen,r:()=>number,k:string,rim:string)=>{c.fillStyle=rim;c.fillRect(0,0,1,1);c.fillStyle=k;c.fillRect(.022,.044,.956,.912);c.strokeStyle='#f3efe2';c.lineWidth=.006;c.strokeRect(.034,.068,.932,.864);const g=c.createLinearGradient(0,1,.3,0);g.addColorStop(0,'rgba(255,255,255,.16)');g.addColorStop(.5,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(0,0,20,.18)');c.fillStyle=g;c.fillRect(0,0,1,1);for(const x of [.055,.945])for(const y of [.11,.89]){c.globalAlpha=.7;disc(c,'#6d351a',x,y,.016,.032);c.globalAlpha=.35;line(c,'#6d351a',.006,[[x,y],[x+.003,y-.10-.12*r()]]);c.globalAlpha=1}for(let i=0;i<4;i++)disc(c,'#23201c',.03+.94*r(),r()<.5?.03:.965,.010+.010*r(),.018+.02*r())}
 
+// Morning in Alberta, two halves of a board 4.3 m long and 1.3 m high. x runs from 0 to 2, y from 0 to .5.
+const prairie=(c:Pen,r:()=>number,half:0|1)=>{
+ c.save();c.scale(1,2);c.translate(-half,0);const Y=.5,g=c.createLinearGradient(0,.22,0,Y);for(const [t,k] of [[0,'#f0c98f'],[.35,'#e9b98a'],[.7,'#9fb3b4'],[1,'#5f8797']] as const)g.addColorStop(t,k);c.fillStyle=g;c.fillRect(-.1,0,2.2,Y)
+ const ridge=(n:number,f:(x:number)=>number):P[]=>Array.from({length:n+1},(_,i)=>{const x=-.05+2.1*i/n;return [x,f(x)]}),saw=(x:number,s:number)=>{const q=(a:number)=>Math.abs(((x*a+s)%1+1)%1-.5)*2;return q(2.3)*.55+q(5.1)*.28+q(11.7)*.12+q(27)*.05}
+ // Clouds first, long and level.
+ for(const [x,y,w] of [[.30,.435,.26],[.52,.418,.15],[1.12,.452,.22],[1.62,.425,.30],[1.80,.405,.14]] as const){fill(c,'#f3dcb8',[[x-w,y],...wave(14,t=>[x-w+2*w*t,y+.016*sin(PI*t)*(1+.5*sin(t*19))]),[x+w,y]]);line(c,'#d99f78',.0025,[[x-w*.9,y-.001],[x+w*.9,y-.001]])}
+ // The front range: blue shade, the side to the sun in rose, snow in the gullies.
+ const top=(x:number)=>.225+.175*saw(x,.13)*(.75+.25*sin(x*3.1+.6)),p=ridge(170,top);fill(c,'#4f6577',[...p,[2.05,.1],[-.05,.1]])
+ for(let i=2;i<p.length-1;i++){const [x,y]=p[i],b=p[i-1][1],v=p[i+1][1];if(y>b&&y>=v&&y>.27){const h=y-.20;fill(c,'#c98d78',[[x,y],[x-.02-.30*h,y-.55*h],[x-.42*h,y-h],[x-.12*h,y-h],[x-.02*h,y-.5*h]]);fill(c,'#f4ead8',[[x,y+.002],[x-.13*h,y-.30*h],[x-.09*h,y-.24*h],[x-.05*h,y-.42*h],[x+.01,y-.26*h],[x+.09*h,y-.40*h],[x+.07*h,y-.20*h],[x+.12*h,y-.22*h]]);line(c,'#33475a',.003,[[x,y],[x+.02*h,y-.5*h],[x-.04*h,y-h]])}}
+ line(c,'#2f4152',.0045,p)
+ // Foothills, spruce, then the wheat.
+ const hill=(k:string,b:number,s:number,e:string)=>{const q=ridge(60,x=>b+.026*sin(x*4.3+s)+.014*sin(x*9.7+s*2));fill(c,k,[...q,[2.05,0],[-.05,0]]);line(c,e,.004,q);return q};hill('#5c7567',.215,1,'#33463f');const q=hill('#3f5a48',.185,2.6,'#263a30');for(let i=0;i<190;i++){const [x,y]=q[Math.floor(r()*60)],h=.016+.022*r(),X=x+.035*r(),b=y-.022*r();fill(c,r()<.5?'#243a30':'#31493a',[[X-h*.24,b],[X,b+h],[X+h*.24,b]])}
+ hill('#c99a45',.135,4.1,'#7d5a24');fill(c,'#d8ae55',[[-.05,.118],...ridge(40,x=>.118+.006*sin(x*7)),[2.05,0],[-.05,0]])
+ // The furrows run to one point behind the train.
+ for(let i=-40;i<60;i++){c.globalAlpha=.5;line(c,i%3?'#b98933':'#9c6d28',.0035,[[.86+i*.012,.118],[.86+i*.075,0]]);c.globalAlpha=1}
+ // The line, and a freight: engine, boxcars in four paints, a caboose.
+ fill(c,'#6d5f52',[[-.05,.098],[2.05,.098],[2.05,.116],[-.05,.116]]);line(c,'#2d2724',.0035,[[-.05,.1165],[2.05,.1165]]);const dark='#201d1c',car=(x:number,w:number,k:string,h=.052)=>{c.fillStyle=dark;c.fillRect(x+.004,.117,w-.008,.010);for(const e of [.018,.034,w-.034,w-.018])disc(c,dark,x+e,.1225,.0068);c.fillStyle=k;c.fillRect(x,.127,w,h);line(c,dark,.003,[[x,.127],[x+w,.127],[x+w,.127+h],[x,.127+h],[x,.127]]);for(let i=1;i<9;i++){c.globalAlpha=.25;line(c,dark,.0018,[[x+w*i/9,.129],[x+w*i/9,.125+h]]);c.globalAlpha=1}c.globalAlpha=.8;fill(c,'#efe4cc',[[x+w*.42,.133],[x+w*.58,.133],[x+w*.58,.121+h],[x+w*.42,.121+h]]);c.globalAlpha=1;line(c,dark,.002,[[x+w*.5,.131],[x+w*.5,.123+h]])}
+ const paints=['#8c3a26','#3f5e58','#b27a2c','#8c3a26','#5b5347','#8c3a26','#2f4a63','#a8562b'];let x=.22;for(let i=0;i<9;i++){car(x,.128,paints[i%8]);x+=.138}
+ // The engine is black, with a red cab, and a cloud goes back over the whole train.
+ fill(c,dark,[[x,.127],[x,.186],[x+.055,.186],[x+.055,.168],[x+.190,.168],[x+.200,.150],[x+.215,.127]]);c.fillStyle='#8f2f22';c.fillRect(x+.004,.140,.046,.040);c.fillStyle='#e9c98d';c.fillRect(x+.018,.156,.018,.016);for(const [a,s] of [[.075,.018],[.115,.018],[.155,.018],[.198,.010]] as const){disc(c,dark,x+a,.117+s*.95,s);ring(c,'#a43a2a',.0028,x+a,.117+s*.95,s*.72)}line(c,'#b8b2a4',.004,[[x+.07,.133],[x+.16,.133]]);fill(c,dark,[[x+.165,.168],[x+.162,.196],[x+.186,.196],[x+.180,.168]]);disc(c,'#c9a24a',x+.105,.171,.008,.007);disc(c,'#f3dcb8',x+.206,.158,.007)
+ for(let i=0;i<46;i++){const t=i/46,X=x+.17-1.05*t,s=.012+.030*Math.sqrt(t)*(.7+.5*r());c.globalAlpha=.85*(1-t*.75);disc(c,i%3?'#efe3cf':'#d3c3ae',X+.02*r(),.205+.045*Math.sqrt(t)+.018*(r()-.5),s*1.5,s*.62)}c.globalAlpha=1
+ // Telegraph poles, a gate, cattle, and the ears that stand in front of everything.
+ for(let i=0;i<9;i++){const X=.10+i*.235;line(c,'#3a2c20',.005,[[X,.085],[X,.205]]);line(c,'#3a2c20',.004,[[X-.016,.194],[X+.016,.194]]);c.globalAlpha=.7;line(c,'#3a2c20',.0014,wave(8,t=>[X+.235*t,.194-.012*sin(PI*t)]));c.globalAlpha=1}
+ for(const [X,y,s] of [[.16,.062,1],[.25,.052,1.1],[.32,.070,.9],[1.72,.060,1.05],[1.84,.050,1.15]] as const){const k=y===.052||X>1.8?'#5a2f20':'#2b2220';disc(c,k,X,y,.020*s,.010*s);for(const e of [-.014,-.009,.009,.014])line(c,k,.0034*s,[[X+e*s,y],[X+e*s,y-.017*s]]);disc(c,k,X+.023*s,y+(X<.3?-.004:.006),.007*s,.005*s)}
+ for(let i=0;i<520;i++){const X=-.03+2.06*r(),h=.030+.042*r(),b=.012*(r()-.5),k=['#e9c26a','#c4923c','#9a6a26','#f0d58c'][floor(r()*4)];line(c,k,.0030,[[X,-.004],[X+b,h]]);fill(c,k,[[X+b-.0032,h-.002],[X+b,h+.019],[X+b+.0032,h-.002]])}
+ // A sheaf in a ring, for the elevator: it lies in the sky of the right half, where no board reaches.
+ if(half){c.fillStyle='#6f2a1f';c.fillRect(1.055,.427,.19,.073);c.save();c.translate(1.15,.4635);ring(c,'#ecdfc2',.0042,0,0,.031);for(let i=0;i<15;i++){const a=(i-7)*.085,l=.022+.004*(i%2);line(c,'#e2b64e',.0016,[[a*.018,-.019],[a*.006,-.004],[l*sin(a*1.25),l*cos(a)-.002]]);disc(c,'#f0cd74',l*sin(a*1.25),l*cos(a),.0016,.0036,-a)}line(c,'#ecdfc2',.0032,[[-.0055,-.005],[.0055,-.005]]);c.restore()}
+ c.restore()
+}
+
 // Column, row, width and height in eighths of the sheet, then the brush in a
 // unit square.
 type Cell=[number,number,number,number,(c:Pen,r:()=>number,w:number,h:number)=>void]
 const sheets:Record<number,Record<string,Cell>>={
+ // Calgary: one picture for a whole fence, in two halves, as a sign painter does it: flat inks,
+ // one light, a dark line where two of them meet. The sky stands on the upper edge.
+ 2:{west:[0,4,8,4,(c,r)=>prairie(c,r,0)],east:[0,0,8,4,(c,r)=>prairie(c,r,1)]},
  // Paris: bills, enamel and a pane of a café. Flat inks laid one over the other, a line
  // round everything, letters cut by the man who cut the rest.
  5:{
@@ -125,7 +158,7 @@ export const hasArt=(site:number)=>!!sheets[site]
 const standing=new Map<string,T.CanvasTexture>()
 export function artwork(site:number,low=false){
  const key=site+(low?' low':''),had=standing.get(key);if(had)return had
- const px=low?512:site===5?2*S:S
+ const px=low?512:site===5||site===2?2*S:S
  const t=canvasTexture(px,px,c=>{
   for(const [i,[x,y,w,h,paint]] of Object.values(sheets[site]).entries()){
    c.save();c.setTransform(px/8*w,0,0,-px/8*w,px/8*x,px-px/8*y);c.beginPath();c.rect(0,0,1,h/w);c.clip()

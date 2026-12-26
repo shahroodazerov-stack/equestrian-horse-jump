@@ -126,5 +126,5 @@ const shed=(g:G)=>{
 }
 export const sydney:readonly Isle[]=[
  {name:'The fig tree',feet:[[0,0,4.1,4]],build:figTree},
- {name:'The boat shed',feet:[[-3.4,0,3.0,6],[-.4,0,2.9,6],[2.6,0,2.6,3],[4.9,.2,1.9,2]],build:shed}
+ {name:'The boat shed',out:true,feet:[[-3.4,0,3.0,6],[-.4,0,2.9,6],[2.6,0,2.6,3],[4.9,.2,1.9,2]],build:shed}
 ]

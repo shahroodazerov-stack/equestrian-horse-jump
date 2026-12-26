@@ -92,6 +92,6 @@ const hut=(g:G)=>{
  tuftsAlong(g,'dune',k.low?12:54,t=>{const a=t*2*PI;return [4.75*cos(a),2.55*sin(a),.05]},.42,.46,{gap:.45,tint:C(0xb3b294)});fallen(g,'oldleaf',26,()=>{const a=r()*6.3,q=.5+.45*r();return [4.6*q*cos(a),.20,2.4*q*sin(a)]},.16,[C(0xd9684a),C(0xb08a4a)])
 }
 export const miami:readonly Isle[]=[
- {name:'The motel sign',feet:[[-2.55,0,2.3,11.9],[1.0,0,2.35,9.8],[3.35,0,2.1,9.8]],build:manned(motel,[1.1,.80,.25,11,.13],[-.15,.80,-.2,26,.13])},
- {name:'The hut of the lifeguards',feet:[[-2.9,0,2.7,5.6],[.3,0,2.85,6],[3.1,-.1,2.35,3.4]],build:manned(hut,[1.0,1.35,.1,28,1.62]),grown:[[-4.35,-.35,9.8,7.6,'palm0'],[1.75,-1.5,8.6,7.0,'palm0']]}
+ {name:'The motel sign',out:true,feet:[[-2.55,0,2.3,11.9],[1.0,0,2.35,9.8],[3.35,0,2.1,9.8]],build:manned(motel,[1.1,.80,.25,11,.13],[-.15,.80,-.2,26,.13])},
+ {name:'The hut of the lifeguards',out:true,feet:[[-2.9,0,2.7,5.6],[.3,0,2.85,6],[3.1,-.1,2.35,3.4]],build:manned(hut,[1.0,1.35,.1,28,1.62]),grown:[[-4.35,-.35,9.8,7.6,'palm0'],[1.75,-1.5,8.6,7.0,'palm0']]}
 ]
