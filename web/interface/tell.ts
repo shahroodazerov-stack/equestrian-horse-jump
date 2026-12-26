@@ -48,6 +48,8 @@ function put(j:Judged){
 }
 export function hear(e:RideEvent,run:Run){
  if(run.judge||run.replaying)return
+ // Whoever leaves the ground again has heard enough about the fence before: in a double its word would come back after the second part.
+ if(e.type===Happens.TakeOff&&shown&&shown.index!==e.index)hush()
  const c=run.course,all=run.rec.events
  let j:Judged|undefined
  if(e.type===Happens.Refusal)j=judge(run.rec,c,e)
@@ -70,7 +72,8 @@ export function stand(dt:number){
  const hud=document.getElementById('hud')
  if(!hud||hud.hidden)return
  // A picture that hangs for a second does not take the word with it.
- if(left>0){left-=Math.min(dt,.1);if(left<=0)hush()}
+ // Nor does the second in which nobody speaks.
+ if(left>0&&!hud.classList.contains('quiet')){left-=Math.min(dt,.1);if(left<=0)hush()}
  // In a lesson she says what to do. Over the strap only the word to jump.
  const cue=document.getElementById('cue')?.innerHTML??''
  // What the next fence needs comes before the last one.

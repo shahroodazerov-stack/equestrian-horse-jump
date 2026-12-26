@@ -2481,6 +2481,7 @@ export default {
  "All at once":"Alles auf einmal",
  // web/interface/beat-mark.ts
  "Too soon":"Zu früh",
+ "Doubts":"Zweifelt",
  "Too late":"Zu spät",
  "Eight of ten on the beat. You have it.":"Acht von zehn im Takt. Du hast es.",
  // web/interface/before-scene.ts

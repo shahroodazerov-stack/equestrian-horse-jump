@@ -1,0 +1,5 @@
+/* One line at a time: web/interface/one-line.ts says which. */
+.hud[data-line]:not([data-line=note]) #note,.hud[data-line]:not([data-line=word]) #word,.hud[data-line]:not([data-line=cue]) #prompt{display:none}
+.hud[data-line=cue].telling #prompt{display:revert}
+#beat.doubts:not(:has(.run)){background:none;height:auto;justify-content:center}
+#beat.doubts:not(:has(.run)) b{margin:0}
