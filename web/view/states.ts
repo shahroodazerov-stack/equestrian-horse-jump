@@ -18,9 +18,9 @@ export const states={
  // Across country nothing holds his helmet in the picture (over-fences.ts), and a lens so near to the grass would go up and down with every fold in it.
  open:{high:.03,back:-.45,wide:3,sky:.04} as State,
  turn:{high:0,back:.1,wide:4,sky:0} as State,
- hold:{high:-.72,back:-.28,wide:7.4,sky:.14} as State,
+ hold:{high:-.72,back:-.28,wide:7.4,sky:.16} as State,
  fly:{high:0,back:.08,wide:6.4,sky:0} as State,
- land:{high:0,back:.12,wide:4,sky:-.09} as State,
+ land:{high:0,back:.12,wide:4,sky:-.055} as State,
  walk:{high:.42,back:.53,wide:-5.6,sky:.03} as State
 }
 export type Mood=keyof typeof states
@@ -35,7 +35,7 @@ export const moods={
  land:[-.6,2.2,4.5,9.5],   // to the canter within a stride and a half
  // He goes up through a fifth of the picture in a third of a second, and a lens that tilted after him would throw the horizon about.
  // So it looks up before he is there, as slowly as it comes down, and lowers its look only when he is down.
- look:[-14,-2.8,.3,12],
+ look:[-14,-2.8,1.2,13],
  near:[-14,-10,0,2],      // where he stands before a fence, and the lens stays as it is in a canter also when he walks
  tall:[.55,1.4],          // the height of the rail between which it holds its breath, from not at all to altogether
  rise:[.3,1.25],          // and between which it looks up

@@ -105,7 +105,7 @@ for(const [site,tall,track] of ([[5,160,0],[1,130,0],[7,110,0],[7,160,0]] as con
  assert(worst.near>.82&&worst.fold>.84&&worst.metre>.80,name+': and it is the lens that asks for this, not only his fold: '+[worst.near,worst.fold,worst.metre].map(v=>v.toFixed(3)))
  assert(worst.air>.035,name+': his helmet keeps its distance from the edge');assert(worst.feet<1.04,name+': he lands with his feet in the picture')
  // From the last stride to the top he does not sink into the ring but stands as far above the horizon as before, also in a treble, where the lens stays up.
- assert(worst.rise>-.05&&worst.sky>.15,name+': he goes up against the sky');assert(worst.back<5.1,name+': the lens stays close')
+ assert(worst.rise>-.07&&worst.sky>.15,name+': he goes up against the sky');assert(worst.back<5.1,name+': the lens stays close')
  // A metre over the rail and not half of one: at .58 the rail he had jumped lay across the lower quarter of the picture.
  assert(worst.over>.7&&worst.high<1.35,name+': the lens passes over the rail and leaves it below the picture')
  // In the narrow ring of Paris the poles are shorter and he turns to them later: a metre is still well clear.

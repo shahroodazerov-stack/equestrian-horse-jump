@@ -50,13 +50,13 @@ export const ring={...arc,
                  // the roof with air under four hooves, and jumps after him in one leap of its own. When it rose with him one looked down on the fence, and no jump was high
  hold:9,sag:5,   // in a double it stays up, on a line of four strides it comes down
  aside:[.8,5],middle:.65, // it keeps a part of its place beside him, so that he does not cover the next fence
- force:13,
+ force:12.9,
  quick:.5,       // metres higher that it aims where he gallops at a fence: it has less time there, and would still be on its way up over the rail
  follows:0,      // of his own rise, so much it goes up with him
  soft:7,         // and this heavily. Lower is heavier
  air:[.114,.095],       // share of the picture that stays free above his helmet, and over a fence, where his feet need the room. Only for that it tilts up,
  looks:28,       // and this quickly
- nods:[20,7],    // how quickly it looks up for his helmet, and down again and for his feet. Lower is heavier: with nothing to hold it the horizon went at thirty degrees a second
+ nods:[14,4.8],    // how quickly it looks up for his helmet, and down again and for his feet. Lower is heavier: with nothing to hold it the horizon went at thirty degrees a second
  feet:[1.05,.052],// metres that his hind feet are behind him, and the share of the picture that stays free below them where he lands
  helmet:[2.62,1.36], // metres that his helmet is above the ground, and how much of the rise of the horse he goes up: he stands in the stirrups
  water:.05,      // metres that it comes nearer at an open water, which he gallops to and jumps long and flat
