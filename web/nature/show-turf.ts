@@ -8,6 +8,7 @@ import {treadShader} from './treads'
 // pale   the same where it drains and the sun has bleached the tips
 // dry    how much of the ring is pale: 0 none, 1 half of it
 // nap    how strongly the stripes stand out
+//        (little: in films of real rings one hardly sees them from the saddle, and only just from the stand)
 // gang   the fine lines that the separate reels of a wide mower leave
 // lumps  0 a bowling green, 1 an old pasture
 // cross  a second set of stripes from the day before, across the first
@@ -20,19 +21,19 @@ export type Turf={green:[number,number,number],pale:[number,number,number],dry:n
 const row=(green:[number,number,number],pale:[number,number,number],dry:number,nap:number,gang:number,lumps:number,cross:number,worn:number):Turf=>({green,pale,dry,nap,gang,lumps,cross,worn})
 const plots:Record<string,Turf>={
  //              green              pale              dry  nap  gang lump cross worn
- athens:    row([.108,.156,.056],[.185,.184,.087],.42,.37,.20,.34,.10,.70),
- aachen:    row([.088,.156,.045],[.136,.182,.062],.16,.52,.50,.14,.12,.60),
- calgary:   row([.080,.138,.047],[.130,.164,.064],.16,.50,.25,.20,.16,.55),
- dublin:    row([.081,.148,.045],[.119,.170,.056],.08,.34,.12,.42,.20,.60),
- rome:      row([.080,.147,.058],[.128,.170,.080],.12,.35,.16,.28,.12,.50),
- hickstead: row([.084,.144,.038],[.125,.164,.050],.14,.31,.10,.85,.08,.75),
- labaule:   row([.095,.148,.052],[.155,.172,.074],.26,.35,.20,.26,.18,.60),
- hamburg:   row([.086,.140,.045],[.134,.162,.062],.20,.28,.10,.62,.10,.75),
- stgallen:  row([.084,.154,.045],[.123,.174,.056],.08,.35,.15,.42,.14,.60),
- rotterdam: row([.081,.148,.052],[.123,.170,.062],.10,.38,.30,.24,.10,.55),
- falsterbo: row([.101,.146,.063],[.167,.174,.090],.36,.31,.14,.48,.08,.65),
- cascais:   row([.106,.154,.049],[.174,.180,.078],.36,.38,.24,.24,.14,.50),
- barcelona: row([.099,.154,.049],[.161,.178,.071],.28,.40,.34,.18,.12,.55),
+ athens:    row([.108,.156,.056],[.185,.184,.087],.42,.17,.20,.34,.10,.70),
+ aachen:    row([.088,.156,.045],[.136,.182,.062],.16,.20,.50,.14,.12,.60),
+ calgary:   row([.080,.138,.047],[.130,.164,.064],.16,.21,.25,.20,.16,.55),
+ dublin:    row([.081,.148,.045],[.119,.170,.056],.08,.15,.12,.42,.20,.60),
+ rome:      row([.080,.147,.058],[.128,.170,.080],.12,.16,.16,.28,.12,.50),
+ hickstead: row([.084,.144,.038],[.125,.164,.050],.14,.14,.10,.85,.08,.75),
+ labaule:   row([.095,.148,.052],[.155,.172,.074],.26,.16,.20,.26,.18,.60),
+ hamburg:   row([.086,.140,.045],[.134,.162,.062],.20,.13,.10,.62,.10,.75),
+ stgallen:  row([.084,.154,.045],[.123,.174,.056],.08,.16,.15,.42,.14,.60),
+ rotterdam: row([.081,.148,.052],[.123,.170,.062],.10,.17,.30,.24,.10,.55),
+ falsterbo: row([.101,.146,.063],[.167,.174,.090],.36,.14,.14,.48,.08,.65),
+ cascais:   row([.106,.154,.049],[.174,.180,.078],.36,.17,.24,.24,.14,.50),
+ barcelona: row([.099,.154,.049],[.161,.178,.071],.28,.18,.34,.18,.12,.55),
 }
 // Seen in daylight the greens were a shade too emerald: photographs of show rings are more olive.
 // Mown turf gives back a tenth of the light and is yellower than one thinks. A third darker it
@@ -75,7 +76,7 @@ export const turfShader=`
   // that one lane is broad here and narrow there, and where two passes overlap a strip is cut twice.
   float u0=(across*mower.z+mower.w)/3.14159265,seam=floor(u0+.5),own=laneOf(seam+7.);
   float off=(groundNoise(vec2(along*.047+seam*17.3,seam*3.7))-.5)*wide*.30+(groundNoise(vec2(along*.33,seam*9.1+40.))-.5)*.20+(groundNoise(vec2(along*2.7,seam*5.3))-.5)*.07*fine;
-  float s=(u0-seam)*wide-off,lane=seam-step(s,0.),lay=(1.-2.*mod(lane,2.))*min(1.,abs(s)/mix(.30,.09,fine));
+  float s=(u0-seam)*wide-off,lane=seam-step(s,0.),lay=(1.-2.*mod(lane,2.))*smoothstep(0.,1.,abs(s)/mix(.55,.34,fine));
   // One driver sits heavier than the other, and the roller bites less where the ground is hard.
   lay*=(.40+.80*laneOf(lane))*(.62+.76*groundNoise(vec2(along*.030+lane*5.1,lane*2.3)));
   lay-=.55*sign(s)*(1.-2.*mod(lane,2.))*smoothstep(.34*own+.04,.0,abs(s-.10))*step(.35,own)*fine;
