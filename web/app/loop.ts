@@ -12,18 +12,17 @@ import {aim,mark} from '../show/replay/film'
 import {el,ui} from '../ui'
 import {budget} from './apply'
 import {input} from './input'
+import {gaps,tick} from './pace'
 import {canDraw,discardDraw,finishPresentation} from './preview'
 import {drawMarks,updateHud} from './ride/hud'
 import {actionStop} from './ride/replay'
 import {advanceRide,endRide,pause,startPulse} from './ride/ride'
 import {screenOf} from './screens'
 import {app,motion} from './state'
-// Shortest time between frames for each frame limit, in milliseconds.
-// A limit that does not divide the rate of the display still gives its frames
-// on average: the next one is counted from when this one was due.
-export const gaps=[0,1000/60,25,1000/30]
+export {gaps}
+// The next picture is counted from when this one was due, see pace.ts.
 export const dueFrame=(now:number)=>now-app.lastView>=gaps[app.cfg.fps]-1.5
-export const drawn=(now:number)=>{const g=gaps[app.cfg.fps],late=now-app.lastView-g;app.lastView=late<1.5||late>g?now:now-late}
+export const drawn=(now:number)=>{const g=gaps[app.cfg.fps],late=now-app.lastView-g;app.lastView=!app.cfg.fps||late<1.5||late>g?now:now-late}
 // The ring that nobody has made ready beforehand: a lesson, a replay, a round in another place. Its
 // shaders are named to the driver, and nothing is drawn with one that is not there yet, see building.ts.
 function ringMade(){
@@ -38,9 +37,12 @@ function ringMade(){
  building(steps.share());return false
 }
 // One picture that fails must not be the last one: the next is asked for whatever happens.
-export function loop(now:number){try{picture(now)}finally{requestAnimationFrame(loop)}}
+// A beat of a fast display that gets no picture is left out as a whole, so the time that has gone by is
+// right for the next one. With a limit that somebody chose the ride goes on in between, and `owed` adds up.
+let owed=0
+export function loop(now:number){tick(now);try{if(app.cfg.fps||now-app.prevClock>=gaps[0]-1.5)picture(now)}finally{requestAnimationFrame(loop)}}
 function picture(now:number){
- let dt=Math.max(.001,(now-app.prevClock)/1000);app.prevClock=now
+ let dt=Math.max(.001,(now-app.prevClock)/1000);app.prevClock=now;owed=Math.min(.1,owed+dt)
  if(!screenOf(app.screen)?.rides?.())input.poll((app.screen==='riding'||!!app.lap)&&!app.photo,Math.min(dt,.09));let live=app.screen==='riding',rep=app.screen==='replay'
  if(app.photo){
   const pad=input.index>=0?navigator.getGamepads()[input.index]:null
@@ -73,13 +75,13 @@ function picture(now:number){
   if(rep&&(s[0]>=app.run.rec.ticks||app.run.finished)&&app.play)actionStop()
   if(live&&app.run.finished){updateHud();app.view.draw(s,dt,s[0]/120,app.cam,app.cfg.reduced,app.cfg.dist,app.cfg.fov,0,0,app.run.sinceTouchdown(),false,false,app.run.prepared,app.run.leanAt(),app.run.lookAt(),app.run.rec.version,app.run.travelAt(),app.run.shoesAt(),app.run.rails);endRide();return}
   if(app.startWait||!app.lastView||((!rep||app.play)&&dueFrame(now)&&canDraw())){
-   discardDraw()
+   discardDraw();dt=owed;owed=0
    if(live&&app.ghost){
     app.ghostPose=app.ghost.at(s[25]<0?-1:s[26])
     app.view.showGhost(app.ghostPose,s,app.ghost.leanAt())
    }
    if(live&&!app.startWait&&app.cfg.quality===0){
-    const next=budget.frame(now,app.cfg.fps>1,s[19]>=0||app.run.landingAt()<.38,app.view.card)
+    const next=budget.frame(now,app.cfg.fps===2||app.cfg.fps===3,s[19]>=0||app.run.landingAt()<.38,app.view.card)
     if(next){
      app.view.land.load(next.level)
      if(Math.abs(app.view.scale-next.scale)>.001)app.view.resize(next.scale)

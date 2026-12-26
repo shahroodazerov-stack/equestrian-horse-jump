@@ -99,7 +99,7 @@ async function machine(){
 async function test(){
  box.id='speed';document.body.append(box)
  const only=new URLSearchParams(location.search).get('speed'),before={...app.cfg}
- Object.assign(app.cfg,{help:0,render:1,fps:0,reduced:false,mute:true,hud:0});app.audio.set(app.cfg)
+ Object.assign(app.cfg,{help:0,render:1,fps:4,reduced:false,mute:true,hud:0});app.audio.set(app.cfg)
  document.addEventListener('visibilitychange',()=>{hidden||=document.hidden})
  const list=places().slice(0,only==='short'?1:7),cells:Cell[]=[],failed:string[]=[]
  const about=await machine();let n=0
