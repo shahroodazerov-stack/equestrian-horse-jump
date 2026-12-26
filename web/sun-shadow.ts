@@ -43,11 +43,12 @@ export function shareSun(){
 // round beam. Where it stands travels in the colour of the distant light, as clouds do: red
 // and blue are the metres along x and z, green is minus ten less the half width of the beam.
 // Round it lies the ring of the second operator, who has the whole line in his: wider, much
-// weaker, with the same clean edge.
+// weaker. An operator sets a follow spot a little out of focus, so its rim is a soft band of .8 metres (twice 'edge') and
+// not a line. It was a twentieth of the width before and looked cut out of paper.
 // On the lap of honour each lamp goes with a horse of its own and has no ring round it. The
 // place of the second one travels in the two offsets of the distant shadow, which has nothing to
 // throw while the house lights are down.
-export const beams={high:1.25,wide:5.4,share:.30,edge:.045}
+export const beams={high:1.25,wide:5.4,share:.30,edge:.40}
 export const spotAt=(light:T.DirectionalLight,x:number,z:number,half:number,other:readonly [number,number]=[x,z],lap=false)=>{light.intensity=1;light.color.setRGB(x,(lap?-20:-10)-half,z);light.shadow.bias=other[0];light.shadow.normalBias=other[1]}
 // One field of sun, under the glass roof in Paris. The panes are old and dull and most of what comes through them is
 // spread, so the whole ring lies under one great soft lamp; over a few bays the glass is clear, and there the sun itself
@@ -68,8 +69,8 @@ const followShader=`
   if(where.g>=-8.)return 1.;
   vec3 v=at-vec3(where.r,${beams.high},where.b);v-=lamp*dot(v,lamp);
   float r=length(v),half_=-10.-where.g,ring_=half_>9.?0.:${beams.share.toFixed(2)};if(half_>9.)half_-=10.;
-  float in_=1.-smoothstep(half_*(1.-${beams.edge}),half_*(1.+${beams.edge}),r);
-  return max(in_*(1.-.22*r*r/(half_*half_)),ring_*(1.-smoothstep(${(beams.wide*(1-beams.edge)).toFixed(3)},${(beams.wide*(1+beams.edge)).toFixed(3)},r)));
+  float in_=1.-smoothstep(half_-${beams.edge.toFixed(2)},half_+${beams.edge.toFixed(2)},r);
+  return max(in_*(1.-.22*r*r/(half_*half_)),ring_*(1.-smoothstep(${(beams.wide-beams.edge).toFixed(3)},${(beams.wide+beams.edge).toFixed(3)},r)));
  }
 `
 
