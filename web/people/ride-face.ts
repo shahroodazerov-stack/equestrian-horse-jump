@@ -9,6 +9,9 @@
 //  calm       between fences. Lips closed, a small private softness when it goes well.
 //  looking    from six strides out: the eyes on the top rail, brows a little down, the lids
 //             narrow. The lips stay closed, and in the last stride they set.
+//  found      the next fence comes into sight, after a landing or out of a turn: the brows go up for half a second.
+//  dazzled    the sun stands before him: brows, cheeks and lids close against it, one eye more than the other.
+//  habit      on a long way, every few seconds: the one small thing that this rider does and nobody else.
 //  effort     one of nine faces, each rider has some of his own, from just before the ground is left. The eyes are on the
 //             next fence and as narrow as the light and the mouth make them.
 //  relief     a breath out through the mouth after a clean landing, brows free.
@@ -26,6 +29,7 @@ import {bell,type Told} from '../horse/reactions'
 import {Happens as H,St} from '../../content/ride-events'
 import type {Course} from '../../content/courses'
 import {shapes,type Shape} from './face-shapes'
+import {spotFor,veilOf} from '../light/places'
 
 export type Face=Record<Shape,number>&{
  gaze:number,raise:number     // the eyes to the right and up, beyond where they look anyway
@@ -53,9 +57,9 @@ type Part=Partial<Face>
 // while the effort comes up.
 export function looking(tau:number):Part{
  const from=(t:number)=>smooth((3.7-t)/1.5)*smooth((t+.30)/.25),brow=from(tau-LATE.brow),eyes=from(tau+LATE.eyes)
- // In the last stride the lips close and the jaw sets.
- const set=smooth((.55-tau)/.35)*smooth((tau+.30)/.25)
- return {browDownL:.46*brow+.14*set,browDownR:.40*brow+.16*set,cheekL:.10*eyes+.03*set,cheekR:.12*eyes+.03*set,press:.22*set,down:.10*brow,noseL:.02*brow,noseR:.02*brow}
+ // Over the last three strides the lips are pressed together, and in the last one the jaw sets.
+ const set=smooth((.55-tau)/.35)*smooth((tau+.30)/.25),lips=smooth((1.65-tau)/.55)*smooth((tau+.11)/.15)
+ return {browDownL:.46*brow+.14*set,browDownR:.40*brow+.16*set,cheekL:.10*eyes+.03*set,cheekR:.12*eyes+.03*set,press:.34*lips+.12*set,down:.10*brow+.06*lips,noseL:.02*brow,noseR:.02*brow}
 }
 // t: seconds since the ground was left. fly: seconds in the air, as far as they are known. open: 0 with the lips pressed, 1 with
 // the teeth set and the lips apart. side: which corner of the mouth pulls, 1 the right one. In photographs taken over a fence
@@ -94,6 +98,35 @@ export const sideOver=(fence:number,who:number)=>lag(2*fence+3*who+1)>.5?1:-1
 export function relief(t:number,much=1):Part{
  const brow=bell(t-.10,.16,.25,.6),eyes=bell(t-.18,.2,.25,.6),mouth=bell(t-.30,.14,.16,.42)
  return {browIn:.22*much*brow,browOut:.26*much*brow,jaw:.20*much*mouth,blow:.44*much*mouth,down:.08*much*mouth,cheekL:-.06*eyes,cheekR:-.06*eyes}
+}
+// There it is: the brows lift and the lids open a little, before he narrows his eyes at it. t: seconds since the last landing.
+export function found(t:number):Part{
+ const brow=bell(t-.62,.16,.22,.55),eyes=bell(t-.68,.14,.20,.45)
+ return {browOut:.34*brow,browIn:.16*brow,browDownL:-.20*brow,browDownR:-.24*brow,wide:.10*eyes,cheekL:-.08*eyes,cheekR:-.08*eyes}
+}
+// a: how much of the sun stands in his eyes. Nobody shuts both alike.
+export function dazzled(a:number,who:number):Part{
+ const l=lag(who+2)>.5?1:.72,r=1.72-l
+ return {browDownL:.38*l*a,browDownR:.38*r*a,cheekL:.26*l*a,cheekR:.26*r*a,noseL:.13*a,noseR:.13*a,smileL:.08*a,smileR:.08*a}
+}
+// How far he looks into the sun, 0 to 1. Higher than the peak reaches it is no trouble, and behind thick cloud there is none.
+const suns=new WeakMap<Course,{at:number,much:number}>()
+export function sunAhead(c:Course,yaw:number){
+ let own=suns.get(c);if(!own){const sun=c.night||c.circuit?.floodlights?undefined:spotFor(c)?.sun;suns.set(c,own=sun?{at:sun[0]*Math.PI/180,much:smooth((52-sun[1])/16)*smooth((.30-(veilOf(c)??0))/.2)}:{at:0,much:0})}
+ return own.much*smooth((Math.cos(yaw-own.at)-.40)/.45)
+}
+// t: seconds since it began, all of it is over in a second and a half. Elena draws the lips in, Marcus blows out his cheeks, Marta
+// lifts one brow, Halvard works his jaw, Luana says two words to the horse, Valentin has the corner of a smile and takes it back.
+export function habit(t:number,who:number):Part{
+ const on=bell(t,.20,.55,.40),slow=bell(t,.32,.45,.60)
+ switch(who){
+  case 0:return {press:.52*on,down:.16*on,cheekL:.10*on,cheekR:.06*on,smileL:.10*on}
+  case 1:return {blow:.50*slow,browIn:.14*slow,browOut:.10*slow}
+  case 2:return {browOut:.34*slow,browDownL:-.46*slow,browDownR:.26*slow,cheekR:.18*slow,smileR:.24*slow,press:.24*slow}
+  case 3:return {jaw:.064*on*(1+sin(15*t)),press:.20*on,smileL:.10*on*(1+sin(15*t))}
+  case 4:return {jaw:.055*on*(1-Math.cos(21*t)),wide:.05*on,smileL:.18*slow,smileR:.16*slow,blow:.10*on*(1+sin(10*t))}
+  default:return {smileL:.22*slow,cheekL:.16*slow,press:.18*slow,browOut:.10*slow}
+ }
 }
 // The ground comes. Lips and lids shut for a tenth of a second, or the teeth meet between parted lips, and the brows go down with
 // it. From the front, at the size a rider has in the ring, less than this is no movement at all.
@@ -203,6 +236,9 @@ export function faceAt(scene:Scene,tick:number,s:Float32Array,who:number,t=tick/
   const glare=(1-.22*(air?smooth(jumped/.35):1-smooth(landed/.5)))*(.92+.08*stir(.37,.61))*(1-.8*shock),{lids}=tempers[who]??tempers[0]
   f.cheekL+=.30*lids*glare;f.cheekR+=.26*lids*glare;f.browDownL+=.17*glare;f.browDownR+=.20*glare;f.down+=.07*glare;f.close+=.07*lids*glare
  }
+ const into=sunAhead(c,s[3])*(1-shock);if(into>0){
+  // One gets used to it, blinks into it and closes up again: it never stands still.
+  const gives=.76+.26*stir(1.3,2.1)+.18*wells(t,who+1);add(f,dazzled(into,who),(tempers[who]??tempers[0]).lids*(1-.4*(air?smooth(jumped/.35):1-smooth(landed/.5)))*gives)}
  const next=c.g[min(c.g.length-1,max(0,s[24]))],end=endOf(scene,tick,s)
  // ---- The next fence. Once the last one lies behind him, there is none.
  if(!air&&next?.k&&end.last===Infinity){
@@ -216,6 +252,16 @@ export function faceAt(scene:Scene,tick:number,s:Float32Array,who:number,t=tick/
   // In the last stride he is already looking past it.
   f.raise+=-near*smooth((tau-.08)/.5)*Math.atan2(2.35-(next.h??1.2),max(2.5,far))*.55-.36*glance;f.close+=.10*glance
   if(tau<1.9&&seen>.3)f.blinks=false
+  // Between two fences a face works on. It did nothing for two seconds, at a gallop.
+  const free=(1-smooth((3.1-tau)/.9)*seen)*(1-shock)*smooth((s[4]-2.5)/2)*smooth(landed/.4),out=seen*(1-shock)*smooth(landed/.4);add(f,found(landed),free)
+  const long=3.5+.31*who,turn_=Math.floor(t/long+lag(who)),since=t-(turn_-lag(who)+.18+.30*lag(turn_+3*who))*long
+  // Air goes in through the nose, and some four strides before the fence it goes out between the lips.
+  const nose=smooth(sin(2.3*t+who)*1.6-.5)*free;f.noseL+=.13*nose;f.noseR+=.11*nose;f.browIn+=.10*smooth(sin(.9*t+2*who)*1.5-.4)*free
+  f.blow+=(.20+.16*lag(s[24]+2*who))*out*bell(2.75-tau,.22,.16,.40);f.browDownL-=.10*out*bell(2.75-tau,.3,.2,.5);f.browDownR-=.12*out*bell(2.75-tau,.3,.2,.5)
+  const does=habit(since,who),so=(1-shock)*smooth((s[4]-2.5)/2)*(1-smooth(((does.jaw===undefined?3.7:5)-tau)/(does.jaw===undefined?.8:1))*seen)*smooth((landed-1.3)/.6),talks=1-min(1,30*so*(does.jaw??0));add(f,does,so)
+  // Halfway to the next habit a breath through the mouth: the lips part, the air goes out, the brows let go and come down again.
+  const beat=Math.round(t/long+lag(who)),half=t-(beat-lag(who))*long+1.1,puff=so*(.8+.2*lag(beat+who));f.blow+=.32*puff*bell(half-.45,.2,.16,.4);f.browOut+=.18*puff*bell(half-.2,.3,.2,.6)
+  f.browDownL-=.13*puff*bell(half-.2,.3,.2,.6);f.browDownR-=.14*puff*bell(half-.2,.3,.2,.6);f.press+=.24*puff*bell(half-1.35,.25,.3,.4)
   // Eyes are never quite at rest.
   f.gaze+=.018*sin(3.1*t)*sin(1.27*t+1)*(1-near)
   // When it goes well one sees it only between the fences, and in the eyes alone: with the corners of the mouth up she
@@ -223,7 +269,7 @@ export function faceAt(scene:Scene,tick:number,s:Float32Array,who:number,t=tick/
   // On a long way to the next fence the lips part for the breath, a finger wide and dark between them, more towards the end of
   // the round. Riders at work have it in most photographs, and ours had the mouth of a passport.
   const good=clip((s[St.Trust]??.5)*1.4-.4)*(end.clean?1:.3)*(1-near)*(landed<9?1:0),work=smooth((s[4]-2)/2)
-  if(scene.version>=22){f.cheekL+=.10*good*much;f.cheekR+=.08*good*much;f.down+=.12*work;f.browDownL+=.10*work;f.browDownR+=.08*work;f.press-=.05*work;f.jaw+=.105*work*(.45+.55*f.heat)*(1-seen*smooth((5.6-tau)/1.2))*(.75+.25*sin(4.4*t))}
+  if(scene.version>=22){f.cheekL+=.10*good*much;f.cheekR+=.08*good*much;f.down+=.12*work;f.browDownL+=.10*work;f.browDownR+=.08*work;f.press-=.05*work;f.jaw+=.105*work*talks*(.45+.55*f.heat)*(1-seen*smooth((5.6-tau)/1.2))*(.35+.95*smooth(.5+.8*sin(1.25*t+2.1*who)))*(.75+.25*sin(4.4*t))}
  }
  if(air)f.blinks=false
  if(jumped<.5)add(f,looking(-jumped))
@@ -233,7 +279,7 @@ export function faceAt(scene:Scene,tick:number,s:Float32Array,who:number,t=tick/
   add(f,inAir(jumped,fly,wayOver(off,who),side),.9*own);add(f,effort(jumped,fly,0,side),.9*(1-own))
  }
  if(landed<1.8&&end.last===Infinity){
-  if(!touched)add(f,relief(landed,.8+.2*lag(over+3)))
+  if(!touched)add(f,relief(landed,1.05+.25*lag(over+3)))
   // Who came over with his lips apart lands with his teeth between them.
   add(f,struck(landed,.55+.45*clip(((s[43]||.6)-.5)/.4),['set','grit','calm'].includes(wayOver(off,who))?0:1))
  }

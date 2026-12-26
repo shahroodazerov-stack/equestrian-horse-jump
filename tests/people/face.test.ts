@@ -2,7 +2,7 @@
 // before, nothing leaps from one tick to the next, no face is even or beyond what the
 // movements can bear, and brows, eyes and mouth do not start at once.
 import assert from 'node:assert/strict'
-import {blank,endOf,faceAt,fright,honest,inAir,joy,sideOver,wayOver,wince,type Face,type Scene,type Way} from '../../web/people/ride-face'
+import {blank,endOf,faceAt,fright,habit,honest,inAir,joy,looking,sideOver,sunAhead,wayOver,wince,type Face,type Scene,type Way} from '../../web/people/ride-face'
 import {patAt,CLEAR,QUIET} from '../../web/people/ride-pat'
 import {shapes} from '../../web/people/face-shapes'
 import {schooling} from '../../content/courses'
@@ -78,8 +78,19 @@ for(const who of [0,1,2,3,4,5]){
 // By day everybody rides with narrow eyes, at night nobody has to. A mouth that breathes between two fences is open a finger wide.
 for(const who of [0,1,2,3,4,5]){
  const at=(night:boolean)=>faceAt({events:[],c:{...schooling,night},version:22},300,state(300,{1:schooling.g[first].p[0]-60}),who),day=at(false),dark=at(true)
- assert(sum(day,'cheekL','cheekR','browDownL','browDownR')-sum(dark,'cheekL','cheekR','browDownL','browDownR')>.5,'round eyes in the sun');assert(day.close<.2,'eyes shut in the sun '+day.close);
+ assert(sum(day,'cheekL','cheekR','browDownL','browDownR')-sum(dark,'cheekL','cheekR','browDownL','browDownR')>.5,'round eyes in the sun');
+ // With the sun beside or behind them the lids stay up. Whoever rides into it narrows them further, by brows, cheeks and lids, and still sees the way.
+ const towards=(yaw:number)=>faceAt({events:[],c:schooling,version:22},300,state(300,{1:schooling.g[first].p[0]-60,3:yaw}),who),ways=Array.from({length:24},(_,i)=>i*Math.PI/12),into=ways.reduce((a,b)=>sunAhead(schooling,b)>sunAhead(schooling,a)?b:a),away=into+Math.PI,dazed=towards(into),free=towards(away)
+ assert(sunAhead(schooling,into)>.9&&sunAhead(schooling,away)===0&&sunAhead({...schooling,night:true},into)===0,'no sun to ride into');assert(free.close<.2,'eyes shut in the sun '+free.close)
+ assert(dazed.close>free.close+.03&&dazed.close<.30&&sum(dazed,'browDownL','browDownR')>sum(free,'browDownL','browDownR')+.2,'the sun in the eyes: '+dazed.close+' and beside it '+free.close);
  let open=0;for(let n=300;n<900;n+=6)open=Math.max(open,faceAt({events:[],c:schooling,version:22},n,state(n,{1:schooling.g[first].p[0]-90}),who).jaw);assert(open>.045&&open<.14,'the mouth on a long way '+open)
+}
+// Between two fences a face works on: every rider has a habit, no two the same, and it is over before the next one. The lips are pressed in the
+// last three strides and not eight strides out, and no blink falls into the last two.
+{
+ const own=both.map(who=>shapes.map(k=>Math.round(20*((habit(.6,who) as Record<string,number>)[k]??0))).join());assert.equal(new Set(own).size,6)
+ for(const who of both){assert(shapes.some(k=>Math.abs((habit(.6,who) as Record<string,number>)[k]??0)>.09),'a habit that nobody sees');for(const v of Object.values(habit(1.7,who)))assert(Math.abs(v as number)<.01,'a habit without an end')}
+ assert(looking(1).press!>.25&&looking(4).press!<.01&&looking(-.30).press!<.01,'the lips before a fence')
 }
 // A round with one refusal is not clear, and its rider does not grin.
 {const scene={events:cases['a round with faults'].map((e,i)=>({...e,tick:570+30*i})) as Scene['events'],c:schooling,version:22};assert.equal(endOf(scene,900,state(900)).clean,false);assert(faceAt(scene,900,state(900),0).grin<.01)}
