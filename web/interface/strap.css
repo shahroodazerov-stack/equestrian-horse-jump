@@ -1,79 +1,37 @@
-/* The strap and the one line over it. Flat boards on a common left edge. Only the
-   time is white, and a red edge closes the row. */
-.lower{position:absolute;left:var(--pad);bottom:var(--foot);display:flex;flex-direction:column;align-items:flex-start;gap:.28em;line-height:1;white-space:nowrap}
-.strap{display:grid;justify-items:start;gap:.28em}
+/* The upper right corner: the number on the saddle cloth on white, faults, the time, and one row
+   under it. Straight plates on a common right edge. */
+.strap{position:absolute;right:var(--pad);top:var(--foot);width:var(--right);display:grid;gap:.24em;line-height:1;white-space:nowrap}
 .strap .sr{position:absolute}
-.strap .me{display:flex;height:3.95em;background:var(--plate)}
-.strap .who{display:flex;align-items:center;gap:.85em;padding:0 1.45em 0 1.1em}
-.strap .who img{width:2em;height:1.34em;object-fit:cover}
-.strap .who b{font-size:1.84em;font-weight:800;font-stretch:125%;letter-spacing:-.012em}
-.strap .who b.long{font-size:1.5em;font-stretch:108%}
-.strap .who small{font-size:1.14em;font-weight:520;font-stretch:80%;color:var(--soft);max-width:11em;overflow:hidden;text-overflow:ellipsis;padding-block:.1em}
-.strap .pens{display:grid;place-items:center;min-width:3.95em;padding:0 .6em;border-left:1px solid var(--line)}
-.strap .pens b{font-size:2.15em;font-weight:720;font-stretch:80%}
-.strap .time{display:grid;align-items:center;justify-items:end;min-width:9.9em;padding:0 1.15em 0 .9em;background:#fff;color:#0b0c0d;border-right:.6em solid var(--red)}
-.strap .time b{font-size:2.5em;font-weight:760;font-stretch:84%;letter-spacing:-.01em}
+.strap .me{display:flex;height:4.3em;background:var(--plate);border-top:1px solid var(--rim)}
+.strap .bib{display:grid;place-items:center;min-width:2.5em;padding:0 .28em;margin-top:-1px;background:#fff;color:#0a0c12;font-size:2em;font-weight:800;font-stretch:112%;letter-spacing:-.03em}
+.strap .bib img{width:1.5em;height:1em;object-fit:cover}
+.strap .pens{display:grid;place-items:center;min-width:3em;padding:0 .7em}
+.strap .pens b{font-size:2.3em;font-weight:800;font-stretch:125%}
+.strap .time{flex:1;display:grid;align-items:center;justify-items:end;padding:0 1em 0 .2em}
+.strap .time b{font-size:2.3em;font-weight:800;font-stretch:125%;letter-spacing:-.02em}
 .strap .time.late{background:var(--red);color:#fff}
-/* A dressage test: percent, and the letter it goes to. */
-.strap.test .time{min-width:4.6em;justify-items:center;padding:0 .6em}
-/* The line over it, and the one over that. */
-.strap .above,#cue,#word{display:flex;align-items:stretch;height:2.4em;background:var(--plate);font-weight:620}
-.strap .above[hidden],#cue:empty{display:none}
-.strap .above span{display:grid;align-items:center;font-size:1.16em;padding:0 .95em}
-.strap .above b{display:grid;align-items:center;font-size:1.4em;font-weight:760;font-stretch:82%;padding:0 .78em 0 0}
+/* A dressage test has percent, and the letter stands at the top in the middle. */
+.strap.test .time{display:none}
+.strap.test .pens{flex:1;justify-items:end;padding:0 1em}
+/* Who rides which horse: until the start line and from the finish on. */
+.strap .who{display:flex;align-items:center;gap:.6em;height:2.2em;padding:0 .8em;background:var(--plate)}
+.strap .who img{width:1.8em;height:1.2em;object-fit:cover}
+.strap .who b{font-size:1.14em;font-weight:800;overflow:hidden;text-overflow:ellipsis;padding-block:.15em}
+.strap .who b i{font-style:normal;font-weight:520}
+.strap .who b.long i{display:none}
+.strap .who small{margin-left:auto;font-size:1.08em;font-weight:540;color:var(--soft);max-width:8em;overflow:hidden;text-overflow:ellipsis;padding-block:.15em}
+.strap.brief .who{display:none}
+/* The row under it: what there is to beat. Faster stands on green, slower on red. */
+.strap .above{display:flex;align-items:center;justify-content:space-between;gap:.8em;height:2.2em;padding:0 .95em;background:var(--plate);font-weight:600}
+.strap .above[hidden]{display:none}
+.strap .above span{font-size:1.06em;overflow:hidden;text-overflow:ellipsis;padding-block:.2em}
+.strap .above b{font-size:1.14em;font-weight:760}
 .strap .above b:empty{display:none}
-.strap .above:is(.ahead,.behind) b{padding:0 .72em}
-.strap .ahead b{background:var(--lead)}
-.strap .behind b{background:var(--red)}
-/* Reins and seat, a notch at a time, in the place of the name for a second and a half. */
-/* The strap keeps its width when the sign comes and goes, so that the clock stands still. */
-.strap .who{position:relative}
-.strap:not(.test,.brief) .who{min-width:18.8em}
-/* From the start line to the finish only what counts is there, faults and time, and the plate of the
-   name closes. Reins and seat then stand on the line above. */
-.strap.brief .who{width:0;padding-inline:0;overflow:hidden;transition:width .3s cubic-bezier(.5,0,.2,1),padding .3s}
-.strap.brief .pens{border-left:0}
-.strap.brief.signed .who{position:absolute;left:0;bottom:4.23em;width:18.8em;height:2.9em;background:var(--plate);transition:none}
-.lower:has(.brief.signed) :is(.above,#prompt,#word){visibility:hidden}
-.strap.signed .who>:not(.sign){visibility:hidden}
-.strap .sign{position:absolute;inset:0;display:flex;align-items:center;padding:0 1.1em}
-.strap .sign[hidden]{display:none}
-.strap .sign em{flex:1;font-style:normal;font-size:1.34em;font-weight:800;font-stretch:125%;letter-spacing:-.012em;text-transform:uppercase}
-.strap .sign kbd{margin:0 .6em 0 0;font-size:1.04em}
-.strap .sign i+kbd{margin:0 0 0 .6em}
-.strap .sign i{display:flex;gap:.5em;height:2.5em}
-.strap .sign i b{font-size:1em;width:.34em;background:var(--soft)}
-.strap .sign i .now{width:1.8em;background:#fff}
-.strap .sign .seat{align-items:flex-end}
-.strap .sign .rein b:nth-child(2){height:85%}.strap .sign .rein b:nth-child(3){height:70%}.strap .sign .rein b:nth-child(4){height:55%}.strap .sign .rein b:nth-child(5){height:40%}
-.strap .sign .seat b:nth-child(1){height:28%}.strap .sign .seat b:nth-child(2){height:52%}.strap .sign .seat b:nth-child(3){height:76%}.strap .sign .seat b:nth-child(4){height:100%}
-.strap .sign .left{animation:strap-left .16s}.strap .sign .right{animation:strap-right .16s}
-@keyframes strap-left{40%{transform:translateX(-.5em)}}@keyframes strap-right{40%{transform:translateX(.5em)}}
-.no-strap .strap.signed{display:grid}
-.no-strap .strap.signed .me>:not(.who){display:none}
-#cue{align-items:center;height:2.07em;font-size:1.16em;padding:0 .95em 0 .7em}
-#cue>*{flex:none}
-/* A sentence with a key in it runs on as a sentence. */
-#cue:has(.said){padding-inline:.95em}
-#cue .said kbd{margin:0 .3em 0 .1em}
-#cue .said .close kbd{margin-right:.08em}
-#cue:not(:has(kbd)){padding-inline:.95em}
-#cue.ready{background:#fff;color:#0b0c0d}
-#cue kbd{font-size:.9em;margin:0 .6em 0 0}
-/* A word after a fence, on the same line. A fault stands on red. */
-#word{visibility:hidden;order:-1}
-#word.show{visibility:visible}
-#word b,#word span{display:grid;align-items:center;padding:0 .85em}
-#word b{font-size:1.3em;font-weight:760;font-stretch:84%}
-#word span{font-size:1.16em;padding-left:0}
-#word.fault b{background:var(--red)}
-#word.fault span{padding-left:.95em}
-/* What to do the next time. */
-#word em{display:grid;align-items:center;font-style:normal;font-size:1.16em;padding:0 .95em;background:#fff;color:#0b0c0d}
-#word em i{white-space:nowrap}#word em kbd{margin:0 .3em 0 .1em;color:inherit;border-color:currentColor}
-/* They take turns. */
-#word:not(.show),.telling #prompt,#prompt.hers,.telling .strap:not(.test) .above,.lower:has(#cue:not(:empty)) .strap:not(.test) .above{display:none}
-.hud-off #word{display:none}
+.strap .above:is(.ahead,.behind){height:2.75em;font-weight:700}
+.strap .above:is(.ahead,.behind) b{font-size:1.75em;font-weight:800;font-stretch:112%;letter-spacing:-.02em}
+.strap .above.ahead{background:var(--lead)}
+.strap .above.behind{background:var(--red)}
+.no-strap .strap{display:none}
 /* A rail: the number jumps once, on red. A cut, no fade. */
 .strap .pens.hit{animation:strap-red 1.4s step-end}
 .strap .pens.hit b{animation:strap-jump .42s cubic-bezier(.3,0,.3,1)}
@@ -81,22 +39,24 @@
 @keyframes strap-jump{35%{transform:translateY(-.42em) scale(1.16)}70%{transform:none}}
 /* Faults and time alone. */
 .hud-minimal .strap .who,.hud-minimal .strap .above:not(.ahead,.behind){display:none}
-/* In a lesson and at one fence again something else stands in the corner. */
-.lesson .lower,.fencing .lower{bottom:calc(var(--foot) + 3.7em)}
-/* A replay has its buttons along the lower edge. */
-.ride-ui~.hud .lower{bottom:auto;top:var(--foot)}
-.ride-ui~.hud .strap .above{order:2}
-body.hc .strap{outline:.13rem solid #fff}
-@media (prefers-reduced-motion:reduce){.strap :is(.pens.hit b,.sign i){animation:none}.strap.brief .who{transition:none}}
-/* A narrow picture has the horse nearer to the corner. */
-@media (max-aspect-ratio:29/20){.strap .who small{display:none}}
-@media (max-width:760px),(max-aspect-ratio:10/11){
- .strap .who{padding:0 .9em 0 .8em;gap:.6em}
- .strap .who b{font-size:1.45em}
- .strap .time{min-width:7.4em;padding-right:.8em}
- .strap .time b{font-size:2em}
- .strap .me{height:3.3em}
-}
-/* On a telephone the thumbs have the corners. */
-@media (pointer:coarse){.hud .lower{bottom:calc(2.4vh + 68px)}}
-@media (pointer:coarse) and (min-aspect-ratio:11/10){.hud .lower{bottom:2.4vh;left:50%;transform:translateX(-50%);align-items:center}.hud .strap{justify-items:center}.hud .strap .who :is(img,small){display:none}}
+/* Reins and seat, a notch at a time, at the lower right for a second and a half. The voices give way. */
+.hud>.sign{position:absolute;right:var(--pad);bottom:var(--foot);display:flex;align-items:center;height:3.4em;padding:0 1.1em;background:var(--plate);border-top:1px solid var(--rim);line-height:1;white-space:nowrap}
+.hud>.sign[hidden]{display:none}
+.hud>.sign em{margin-right:1.2em;font-style:normal;font-size:1.22em;font-weight:800;font-stretch:125%;text-transform:uppercase}
+.hud>.sign kbd{margin:0 .6em 0 0;font-size:1.04em}
+.hud>.sign i+kbd{margin:0 0 0 .6em}
+.hud>.sign i{display:flex;gap:.5em;height:2em}
+.hud>.sign i b{font-size:1em;width:.34em;background:#b9bdc2}
+.hud>.sign i .now{width:1.8em;background:#fff}
+.hud>.sign .seat{align-items:flex-end}
+.hud>.sign .rein b:nth-child(2){height:85%}.hud>.sign .rein b:nth-child(3){height:70%}.hud>.sign .rein b:nth-child(4){height:55%}.hud>.sign .rein b:nth-child(5){height:40%}
+.hud>.sign .seat b:nth-child(1){height:28%}.hud>.sign .seat b:nth-child(2){height:52%}.hud>.sign .seat b:nth-child(3){height:76%}.hud>.sign .seat b:nth-child(4){height:100%}
+.hud>.sign .left{animation:strap-left .16s}.hud>.sign .right{animation:strap-right .16s}
+@keyframes strap-left{40%{transform:translateX(-.5em)}}@keyframes strap-right{40%{transform:translateX(.5em)}}
+.hud.signed #spoken{visibility:hidden}
+@media (pointer:coarse){.hud>.sign{bottom:calc(2.4vh + 68px)}}
+body.hc :is(.strap>div,.hud>.sign){outline:.13rem solid #fff}
+@media (prefers-reduced-motion:reduce){.strap .pens.hit b,.hud>.sign i{animation:none}}
+/* A small window: smaller figures. An upright one has no row for the name, the card had it. */
+@media (max-width:1000px){.strap .me{height:3.7em}.strap .bib{font-size:1.7em}.strap .pens{min-width:2.4em;padding:0 .5em}.strap .pens b,.strap .time b{font-size:1.9em}.strap .who small{display:none}}
+@media (max-width:760px) and (max-aspect-ratio:11/10),(max-aspect-ratio:10/11){.strap .who{display:none}}

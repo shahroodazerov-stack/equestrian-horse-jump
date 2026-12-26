@@ -45,12 +45,12 @@ export const ring={...arc,
  clear:1.18,     // metres of air over the top rail, less the few that the landing takes. With .58 the rail he had just jumped lay blurred across the lower part of the picture after every fence, over a quarter of it at the worst
  wing:2.75,      // how high it goes where it swings past a wing from the outside
  pass:4,
- long:8.2,after:1.05,behind:4.5,stays:2,
- waits:[1.43,-.02],// seconds before the rail lies below it in which it begins to rise, for a metre that it has to go up, and for each metre that
-                 // the fence is deep. In step with him it would hide less of his jump, but then the rail lies across the picture for a second of each round
+ long:8.2,after:1.05,behind:4.5,stays:2.6,
+ hop:[.78,1.06],     // seconds that its own way up takes, and how much of it lies before the rail. It stays down while he goes up, so that he stands against
+                 // the roof with air under four hooves, and jumps after him in one leap of its own. When it rose with him one looked down on the fence, and no jump was high
  hold:9,sag:5,   // in a double it stays up, on a line of four strides it comes down
  aside:[.8,5],middle:.65, // it keeps a part of its place beside him, so that he does not cover the next fence
- force:3.02,
+ force:13,
  quick:.5,       // metres higher that it aims where he gallops at a fence: it has less time there, and would still be on its way up over the rail
  follows:0,      // of his own rise, so much it goes up with him
  soft:7,         // and this heavily. Lower is heavier
@@ -65,7 +65,7 @@ export const ring={...arc,
  leaves:[1.5,4,7,13], // over this stretch he gallops off from the landing,
  next:20,        // where the next fence is not nearer than this, or the lens would come close in the last stride before it,
  runs:.9,        // and where he gets further ahead than that the lens hurries after him, by so many metres at the most
- lands:[.1,.05],// radians that it looks down and metres that it stays back for each metre that the rail raises it, or his feet would leave the picture just when he lands
+ lands:[.1,.03],// radians that it looks down and metres that it stays back for each metre that the rail raises it, or his feet would leave the picture just when he lands
  opens:3.8       // degrees that the lens opens while he is in the air, for each metre of it
 }
 // Neither speed nor force jumps at the ends of this step.
@@ -132,12 +132,12 @@ export function overFences(course:Course,ground:(x:number,v:number)=>number){
  // the highest one counts for all, or the lens would go up and down with the ground.
  const crest=({list,top:most}:Line,at:number)=>{if(course.mode===2)return most;let top=list[0].top;for(let i=1;i<list.length;i++)top+=(list[i].top-list[i-1].top)*step((at-list[i-1].at-list[i-1].deep)/(list[i].at-list[i-1].at-list[i-1].deep));return top}
  // How high it is by the metres that the lens is past the first rail.
- const way=({list,down}:Line,at:number,long:number,pace:number,rise:(top:number)=>number)=>{
+ const way=({list,down}:Line,at:number,long:number,pace:number)=>{
   const end=list.at(-1)!
   if(course.mode!==2){
-   // In a ring it waits until he is nearly over the top, and that is a place on his way and not on its own. Behind the
+   // In a ring it waits until he is over the top. Behind the
    // fence it comes down again, also for the next one on the same line, unless that stands so near that it stays up.
-   const up=(f:Fence)=>heave((at-f.at+pace*(ring.waits[0]*Math.sqrt(rise(f.top))+ring.waits[1]*f.deep))/long),off=(f:Fence)=>1-heave((at-f.at-f.deep-ring.stays)/long/ring.after)
+   const up=(f:Fence)=>heave((at-f.at)/pace/ring.hop[0]+ring.hop[1]),off=(f:Fence)=>1-heave((at-f.at-f.deep-ring.stays)/long/ring.after)
    let k=up(list[0])*off(end);for(let i=1;i<list.length;i++)k*=1-down[i-1]*(1-off(list[i-1]))*(1-up(list[i]))
    return k
   }
@@ -181,7 +181,7 @@ export function overFences(course:Course,ground:(x:number,v:number)=>number){
      for(const f of line.list){away*=1-by*there(at-f.at,ring.closes,f.deep);if(!line.list.some(o=>o.at>f.at&&o.at-f.at-f.deep<ring.next))left*=1-by*there(at-f.at,ring.leaves,f.deep);if(gates[f.gate].k===2)flat=Math.max(flat,by*there(at-f.at,ring.closes,f.deep))}
     }
     outside*=1-goes*stays*inward(line,at-own.behind-late)*(1-step(room/own.out))
-    return {share:goes*stays*way(line,at-own.behind-late,long,Math.min(8,Math.max(4,going.x)),rise)*(1-step(room/own.out)),up}
+    return {share:goes*stays*way(line,at-own.behind-late,long,Math.min(8,Math.max(4,going.x)))*(1-step(room/own.out)),up}
    })
    const top=Math.max(0,...all.map(q=>q.share));if(!top)continue
    let sum=0,share=0,up=0

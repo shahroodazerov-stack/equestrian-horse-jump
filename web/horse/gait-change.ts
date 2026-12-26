@@ -11,13 +11,14 @@ import {clip} from '../mesh'
 import {Happens,St,tells} from '../../content/ride-events'
 import {Dev} from '../ride/core'
 import type {Gaits} from './gait-trunk'
+import type {Feet} from './feet-square'
 export const told=30 // the first that does, see tells
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 // Seconds until the old gait has run out of his back: about half a stride.
 const lasts=.32
 // How much of each gait is in him, halt, walk, trot and canter, and for each of them how far its clock is ahead of
 // the one of now, in strides, and the lead it had. since in seconds, from is the gait he came out of. sure is false after a leap in time.
-export type Change={since:number,from:number,share:readonly number[],off:readonly number[],lead:readonly number[],sure:boolean,fell:number,struck:number,sprang?:number,lost?:{had:Had,since:number,no?:boolean,grew?:number,gap?:number},faces?:number,flies?:number,led?:number,again?:{rears:number,tips:number,ready:number,grew:number,since:number,gap:number},sees?:{had:Had,since:number},sights?:readonly {had:Had,since:number}[],calm?:readonly number[],let?:{ready:number,ticks:number},halt?:{since:number,was:number,went:number},no?:{since:number,was:number},falls?:number}
+export type Change={square?:Feet,since:number,from:number,share:readonly number[],off:readonly number[],lead:readonly number[],sure:boolean,fell:number,struck:number,sprang?:number,lost?:{had:Had,since:number,no?:boolean,grew?:number,gap?:number},faces?:number,flies?:number,led?:number,again?:{rears:number,tips:number,ready:number,grew:number,since:number,gap:number},sees?:{had:Had,since:number},sights?:readonly {had:Had,since:number}[],calm?:readonly number[],let?:{ready:number,ticks:number},halt?:{since:number,was:number,went:number},no?:{since:number,was:number},falls?:number}
 // What the core said of the fence while he was still on his way to it.
 type Had={fence:number,next:number,left:number,strides:number,ready:number,spot:number,v:number}
 type Fact={tick:number,from:number,to:number,off:number,lead:number,v:number}
@@ -86,7 +87,8 @@ function calmed(ride:object,s:Float32Array,before:number,goes:boolean){
 export const hindsOf=(s:Float32Array,version:number)=>version<26?s[57]-s[49]:steady(s,57)-steady(s,49)
 // How far ahead they are, for the hips that tuck under with both and turn with the one in front. When the core gives him one more short
 // stride before a fence, both feet lose two thirds of their speed in one tick, and the croup stopped dead as it tipped.
-export const hindsAhead=(s:Float32Array,version:number)=>version<26?[s[48],s[56]]:[steady(s,48),steady(s,56)]
+// Where he has stepped them together after a halt (feet-square.ts) they stand there, and not where the core has them: he sat over them for as long as he stood.
+export const hindsAhead=(s:Float32Array,version:number)=>{const own=now.get(s)?.square?.ahead;return version<26?[s[48],s[56]]:[steady(s,48)+(own?.[0]??0),steady(s,56)+(own?.[2]??0)]}
 // The same number of the state as his body takes it: place is one of slow, any other comes back as it is.
 export const steady=(s:Float32Array,place:number)=>{const c=now.get(s),i=slow.indexOf(place);return c&&c.tick===s[0]&&c.calm&&i>=0?c.calm[i]:read(s,place)}
 // How far he had got ready for a fence when he let go of it again on the ground, because one more short stride still fits in, and how many ticks ago.

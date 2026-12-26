@@ -74,7 +74,7 @@ async function render({ride,site,course,o}){
   if(s[0]%12===0)states.push(s.slice())
  }
  const kept=list=>list.filter(x=>x.tick>=o.from*120),time=x=>x.tick/120-o.from
- const seconds=s[0]/120-o.from+(run.finished?11:1),rate=44100,a=new OfflineAudioContext(2,Math.ceil(seconds*rate),rate),lines=[]
+ const seconds=s[0]/120-o.from+(run.finished?17:1),rate=44100,a=new OfflineAudioContext(2,Math.ceil(seconds*rate),rate),lines=[]
  const note=(at,...cells)=>lines.push([at,cells.join('  ')])
  audio.heard=h=>note(h.at,h.sound.padEnd(14),(h.db.toFixed(1)+' dB').padStart(9),('pan '+h.pan.toFixed(2)).padStart(10),h.bus.padEnd(7),'rate '+h.rate.toFixed(2))
  if(!o.packs)audio.packs.load=()=>Promise.resolve()

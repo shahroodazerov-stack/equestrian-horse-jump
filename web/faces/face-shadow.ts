@@ -30,11 +30,11 @@ export const shadePars=`
   vec2 slope=-m.xy/max(m.z,.22);slope*=min(1.,1.6/max(length(slope),1e-3));float own=.0005+.0008*smoothstep(.42,.0,m.z),turn=6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
   float reach=clamp(.16*faceWide,.0014,.034),over=0.,hits=0.;
   for(int i=0;i<10;i++){float r=sqrt((float(i)+.5)/10.)*reach,a=float(i)*2.39996+turn;vec2 d=r*vec2(cos(a),sin(a));
-   float z=${DEEP.toFixed(2)}-${(2*DEEP).toFixed(2)}*texture2D(faceDark,(p.xy+d)*${(.5/HALF).toFixed(4)}+.5).r,up=z-p.z-dot(slope,d);if(up>own+.3*r){over+=up;hits++;}}
+   float z=${DEEP.toFixed(2)}-${(2*DEEP).toFixed(2)}*textureLod(faceDark,(p.xy+d)*${(.5/HALF).toFixed(4)}+.5,0.).r,up=z-p.z-dot(slope,d);if(up>own+.3*r){over+=up;hits++;}}
   if(hits<.5&&scatter==0.)return vec3(1.);
   float edge=max(.0006,hits>.5?over/hits*faceWide:0.);vec3 wide=sqrt(vec3(edge*edge)+scatter*scatter*vec3(1.,.42,.26)),lit=vec3(0.),sum=vec3(1e-4);float far=wide.r*1.7;
   for(int i=0;i<22;i++){float t=(float(i)+.5)/22.,r=t*far,a=float(i)*2.39996+turn;vec2 d=r*vec2(cos(a),sin(a));
-   float z=${DEEP.toFixed(2)}-${(2*DEEP).toFixed(2)}*texture2D(faceDark,(p.xy+d)*${(.5/HALF).toFixed(4)}+.5).r;vec3 w=r*exp(-r*r/(wide*wide));
+   float z=${DEEP.toFixed(2)}-${(2*DEEP).toFixed(2)}*textureLod(faceDark,(p.xy+d)*${(.5/HALF).toFixed(4)}+.5,0.).r;vec3 w=r*exp(-r*r/(wide*wide));
    lit+=w*step(z-p.z-dot(slope,d),own+.3*r);sum+=w;}
   return lit/sum;
  }`

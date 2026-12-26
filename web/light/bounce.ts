@@ -283,7 +283,8 @@ onVenue('bounce',({scene,course,low,sun})=>{
  const beam=new T.Vector3(),up=new T.Vector3(),cloudy=!!(scene.getObjectByName('Distant shadow') as T.DirectionalLight|undefined)
  // The sky over open ground now, against the one of the pictures.
  const sky=()=>scene.userData.ambient as number??1
- function capture(r:T.WebGLRenderer){
+ // With `only` nothing is drawn: the driver hears which shaders these pictures will need.
+ function capture(r:T.WebGLRenderer,only=false){
   const far_=scene.getObjectByName('Distant shadow') as T.DirectionalLight|undefined,colour=far_?.color.clone(),power=sun.intensity,tone=sun.color.clone()
   const target=r.getRenderTarget(),clear=r.getClearColor(new T.Color()),alpha=r.getClearAlpha(),automatic=r.shadowMap.autoUpdate,hidden:T.Object3D[]=[],cap=shade.bodyA.value[0].w
   const probes=scene.children.filter((o):o is T.LightProbe=>o instanceof T.LightProbe).map(o=>[o,o.intensity] as const),env=scene.environmentIntensity
@@ -293,6 +294,11 @@ onVenue('bounce',({scene,course,low,sun})=>{
   try{
    shade.bodyA.value[0].w=0;far_?.color.setRGB(0,0,0);r.setClearColor(0,0);r.shadowMap.autoUpdate=true
    const above=new T.OrthographicCamera(-box.w/2,box.w/2,box.l/2,-box.l/2,.01,12);above.position.set(box.x+box.w/2,6,box.z+box.l/2);above.up.set(0,0,-1);above.lookAt(above.position.x,0,above.position.z);above.updateMatrixWorld()
+   if(only){
+    const all=scene.children;r.setRenderTarget(skyOnly)
+    try{scene.children=all.filter(o=>!hidden.includes(o));r.compile(scene,above)}finally{scene.children=all}
+    return
+   }
    sun.intensity=0;r.setRenderTarget(skyOnly);r.clear();r.render(scene,above);r.shadowMap.autoUpdate=false
    // A white sun of one on top. Its own colour comes back in below, also while the weather turns.
    sun.intensity=1;sun.color.setRGB(1,1,1);r.setRenderTarget(both);r.clear();r.render(scene,above)
@@ -329,6 +335,7 @@ onVenue('bounce',({scene,course,low,sun})=>{
  // stand beside him on the same sand. Without this the ground gave them no light at all.
  // So do the three who hand over the prize (`beside`, web/people/givers.ts).
  const guests=new Map<T.Object3D,T.Material[]>();let many=-1,youngest:T.Object3D|undefined
+ scene.userData.nameLight=(r:T.WebGLRenderer)=>{pair??=pairIn(scene);if(stale&&pair)capture(r,true)}
  const before=scene.onBeforeRender
  scene.onBeforeRender=(...all)=>{
   before.apply(scene,all);const [r,,lens]=all

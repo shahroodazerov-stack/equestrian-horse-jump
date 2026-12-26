@@ -40,12 +40,12 @@ import {presetFor,type Preset} from './view/presets'
 import {meet} from './view/auto'
 import {loadModels} from './view/load'
 import {alike,bench,detailed,type Parts} from './view/parts'
-import {early,hold,letGo,linked,naming,picturesOf,settled,unpack,warm} from './view/warm'
+import {early,hold,letGo,linked,naming,picturesOf,settled,share,unpack,warm} from './view/warm'
 import {picturesFor,pictureSize} from './view/textures'
 import {fitting,lookOf} from './wardrobe'
 import {waterMirror} from './water-mirror'
 export {cameras} from './view/cameras'
-export async function gameView(canvas:HTMLCanvasElement,menu=false){
+export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
  const {r,gpu,software,backend}=await renderer(canvas);meet(gpu)
  picturesFor(r)
  // How long the card works on a picture, where the browser says so.
@@ -58,7 +58,7 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false){
  const backdrop=document.createElement('div');canvas.before(backdrop);backdrop.id='behind';backdrop.hidden=true
  let saved=false,masked=0
  const loader=new GLTFLoader()
- const model=await loadModels(loader,menu&&!software)
+ const model=await loadModels(loader,menu&&!software,rider)
  let lightModel:T.Group|undefined
  const optional=loader.loadAsync('./horse/body-lite.glb').then(asset=>{lightModel=asset.scene}).catch(()=>{})
  if(software)await optional
@@ -68,7 +68,8 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false){
  let reflection:ReturnType<typeof waterMirror>
  const rival=ghost()
  // `who` is somebody who rides at your home, and `taken` the coat of your own horse.
- const prepareGhost=(who?:Parameters<typeof rival.prepare>[3],taken?:string[])=>{works.finish();return rival.prepare(sc,lightModel||model,course,who,taken,land.indirect)}
+ // `close`: one looks him in the face, so he has every triangle and every hair.
+ const prepareGhost=(who?:Parameters<typeof rival.prepare>[3],taken?:string[],close=false)=>{works.finish();return rival.prepare(sc,close?model:lightModel||model,course,who,taken,land.indirect,close)}
  // Who will ride beside you in the ring that is being built. They wait in it, hidden, and their shaders are
  // made with the others, so that nobody waits for them at the start.
  let second:{who?:Parameters<typeof rival.prepare>[3],taken?:string[]}|undefined
@@ -201,7 +202,7 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false){
    }
    if(land.indirect)restoreIndirect=receiveLight(actor.root,land.indirect)
    if(smooth&&light&&!land.distant)restoreSun=daylight(sc)
-   mark=c.mode===1?undefined:spot(sc)
+   mark=c.mode===1?undefined:spot(sc,c.mode===2||!c.circuit?.sand&&!c.home?'grass':'sand')
    subject(actor.root)
    exposeUnlit(sc)
    sight=onlySeen(sc,land.key,tier.leafShade)
@@ -263,7 +264,7 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false){
   // The first shadow of a place takes everything that throws one to the card. Then its light is
   // measured, and the pair names its shaders. Whoever is patient gets each with a call of its own.
   const wait=optics.patient&&fresh&&shaded<2?++shaded:0
-  if(wait===1)return
+  if(wait===1){sc.userData.nameLight?.(r);return}
   // Software GL cannot develop the stadium on every frame of the menu.
   // It shows the same portrait, photographed beforehand at full quality.
   const still=home&&software
@@ -325,7 +326,7 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false){
  return {optics,stands,iris:()=>picture?.iris()??[1,1],jolt:crew.jolt,takeOff:(...of:Parameters<NonNullable<typeof mark>>)=>mark?.(...of),get camera(){return camera},photograph,lend,models:()=>({full:model as T.Object3D,light:lightModel as T.Object3D|undefined}),backend,gpu,software,r,get reflection(){works.finish();return reflection},listener:()=>({u:camera.position.x,v:-camera.position.z,rightX:camera.matrixWorld.elements[0],rightV:-camera.matrixWorld.elements[2]}),prepare,prepareInParts,
   // The building in parts, see view/parts.ts: whether some is left, the next part, the shaders
   // named to the driver, whether it has them all, the way of the place to the card, and whether all is ready for the ride.
-  steps:{get open(){return works.open},next:()=>{const from=performance.now();do works.step();while(works.open&&performance.now()-from<12)},shaders,linked:()=>linked(r),lay,get done(){return !works.open&&!fresh&&!ready.open}},
+  steps:{get open(){return works.open},next:()=>{const from=performance.now();do works.step();while(works.open&&performance.now()-from<12)},shaders,linked:()=>linked(r),share:()=>share(r),lay,get done(){return !works.open&&!fresh&&!ready.open}},
   prepareGhost,nextGhost,showGhost,dropGhost,expectGhost(v:typeof second){second=v},card,draw:(...of:Parameters<typeof draw>)=>card.of(()=>draw(...of)),together,alone,drawTwo:(...of:Parameters<typeof drawTwo>)=>card.of(()=>drawTwo(...of)),get two(){return two},syncInstances,resize,get scale(){return scale},get scene(){works.finish();return sc},
   // What stands in the ring, as the riding takes it: hedges, tables, tubs of flowers.
   get things():Things{works.finish();return ((sc?.userData.ringThings?.things??[]) as {x:number,z:number,r:number}[]).filter(t=>t.r>.05).map(t=>[t.x,-t.z,t.r].map(n=>Math.round(n*100)/100) as Things[number])},

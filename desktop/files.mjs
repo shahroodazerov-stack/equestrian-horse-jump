@@ -1,12 +1,15 @@
 // The game's own files, served under a private scheme. Nothing outside the
 // folder of the game can be read, and nothing is listening on the network.
 import {readFile} from 'node:fs/promises'
-import {extname,join,normalize,sep} from 'node:path'
+import {existsSync,readFileSync,readdirSync} from 'node:fs'
+import {dirname,extname,join,normalize,sep} from 'node:path'
 export const scheme='stride',home=scheme+'://game/index.html'
 const kinds={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',json:'application/json',wasm:'application/wasm',webp:'image/webp',png:'image/png',jpg:'image/jpeg',svg:'image/svg+xml',woff2:'font/woff2',woff:'font/woff',mp3:'audio/mpeg',wav:'audio/wav',txt:'text/plain; charset=utf-8',hdr:'application/octet-stream',bin:'application/octet-stream'}
 // Everything the page runs comes from the game itself. Pictures and clips made
-// while playing are blobs.
-const policy="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'"
+// while playing are blobs. The part that unpacks the compressed pictures
+// (basis_transcoder.js) writes its own small functions, hence 'unsafe-eval':
+// without it every surface of the game stays black.
+const policy="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'"
 export function locate(root,address){
  let url
  try{url=new URL(address)}catch{return}
@@ -17,11 +20,24 @@ export function locate(root,address){
  const base=normalize(root.endsWith(sep)?root:root+sep),file=normalize(join(base,name==='/'?'index.html':name))
  return file.startsWith(base)?file:undefined
 }
-export async function answer(root,request){
- const file=locate(root,request.url)
- if(!file||request.method!=='GET')return new Response('Not found',{status:404})
- try{
+// Where a file may not be as large as the whole game, it comes in two (SPLIT in build.mjs).
+// Whoever unpacks them has two folders beside each other, or each in a folder of its own.
+export const secondName='Showjumper 2',inSecond=['trees','crowd','sound','rider']
+// Both carry the same mark, so that an old second part is never taken for the new one.
+const mark=at=>{try{return readFileSync(join(at,'part.txt'),'utf8')}catch{return ''}}
+export function second(program){
+ const own=mark(join(program,'resources/game'))
+ for(const base of [program,dirname(program),dirname(dirname(program))]){
+  let all=[];try{all=readdirSync(base,{withFileTypes:true}).filter(d=>d.isDirectory()&&d.name.startsWith('Showjumper')).map(d=>join(base,d.name))}catch{}
+  for(const d of [base,...all])for(const at of [join(d,'game'),join(d,secondName,'game')])if(own&&mark(at)===own&&inSecond.every(n=>existsSync(join(at,n))))return at
+ }
+}
+export async function answer(roots,request){
+ const files=[roots].flat().map(root=>locate(root,request.url))
+ if(!files[0]||request.method!=='GET')return new Response('Not found',{status:404})
+ for(const file of files)try{
   const body=await readFile(file)
   return new Response(body,{headers:{'content-type':kinds[extname(file).slice(1)]??'application/octet-stream','content-length':String(body.length),'content-security-policy':policy,'x-content-type-options':'nosniff','cache-control':'no-cache'}})
- }catch{return new Response('Not found',{status:404})}
+ }catch{}
+ return new Response('Not found',{status:404})
 }

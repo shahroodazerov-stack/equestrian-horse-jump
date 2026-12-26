@@ -28,12 +28,14 @@ if(part){
 }
 if(!all.length){console.error('No such test');process.exit(1)}
 if(process.env.LIST){console.log(all.map(short).join('\n'));process.exit()}
-// With PASSED=<folder> a test is left out if nothing it reads has changed since it
-// last passed (tools/passed.mjs). ALL=1 runs every one and still writes the list.
-const passed=process.env.PASSED?new Passed(process.env.PASSED):undefined,notes=passed&&mkdtempSync(tmpdir()+'/touched-')
+// A test is left out if nothing it reads has changed since it last passed (tools/passed.mjs).
+// The list lies in node_modules/.cache, or in the folder of PASSED. ALL=1 runs every one and
+// still writes the list. PASSED= (empty) knows nothing and notes nothing.
+const folder=process.env.PASSED??(process.env.CI?'':'node_modules/.cache/passed-tests'),passed=folder?new Passed(folder):undefined,notes=passed&&mkdtempSync(tmpdir()+'/touched-')
 if(passed&&!process.env.ALL){
  const before=all.length;all=all.filter(c=>!passed.same(short(c)))
- console.log(`${before-all.length} of ${before} tests are left out: nothing they read has changed since they passed`)
+ console.log(`${before-all.length} of ${before} tests are left out: nothing they read has changed since they passed. ALL=1 runs them too`)
+ if(!all.length){rmSync(notes,{recursive:true,force:true});process.exit()}
 }
 const count=all.length,failed=[],slow=[],begun=Date.now(),limit=+(process.env.LIMIT||240)
 let begin=0
@@ -42,7 +44,7 @@ const keepPassed=()=>{if(passed){passed.save(process.env.PASSED_AS||'passed');rm
 // A newer push stops the checks: what has passed until then still counts.
 for(const s of ['SIGINT','SIGTERM'])process.once(s,()=>{for(const c of alive)try{process.kill(-c.pid,'SIGKILL')}catch{};keepPassed();process.exit(130)})
 const one=cmd=>new Promise(done=>{
- const start=Date.now(),note=notes&&notes+'/'+begin+++'.json',run=note?cmd.replace(/^node_modules\/\.bin\/tsx /,'node --import tsx ').replace(/^node /,'node --import ./tools/touched.mjs '):cmd,child=spawn(run,{shell:true,detached:true,env:{...process.env,FORCE_COLOR:'0',...(note?{TOUCHED:note}:{})}})
+ const start=Date.now(),note=notes&&notes+'/'+begin+++'.json',quick=cmd.replace(/^node_modules\/\.bin\/tsx /,'node --import tsx --import ./tools/quick.mjs '),run=note?quick.replace(/^node /,'node --import ./tools/touched.mjs '):quick,child=spawn(run,{shell:true,detached:true,env:{...process.env,FORCE_COLOR:'0',...(note?{TOUCHED:note}:{})}})
  let out='',late=false;alive.add(child)
  child.stdout.on('data',d=>out+=d);child.stderr.on('data',d=>out+=d)
  const clock=setTimeout(()=>{late=true;try{process.kill(-child.pid,'SIGKILL')}catch{}},limit*1000)
@@ -51,7 +53,7 @@ const one=cmd=>new Promise(done=>{
   const time=(Date.now()-start)/1000,name=short(cmd)
   slow.push([time,name])
   if(code!==0){failed.push(name);console.log(`\nFAILED ${name}${late?` after ${limit} s`:''}\n${out.slice(-4000)}`)}
-  else{console.log('ok',time.toFixed(1).padStart(6),name);if(note&&existsSync(note))passed.add(name,JSON.parse(readFileSync(note,'utf8')))}
+  else{console.log('ok',time.toFixed(1).padStart(6),name);if(note&&existsSync(note))passed.add(name,JSON.parse(readFileSync(note,'utf8')),start)}
   done()
  })
 })

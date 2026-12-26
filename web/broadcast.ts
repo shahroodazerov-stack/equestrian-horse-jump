@@ -718,8 +718,8 @@ const irisShader=`
     for(int i=0;i<SPOTS;i++){float l=dot(textureLod(near,spots[i].xy,0.).rgb,vec3(.2126,.7152,.0722))*exposure;lit+=spots[i].z*log(clamp(l,.002,4.));of+=spots[i].z;top=max(top,l*smoothstep(.25,.6,spots[i].z));}
     ask=min(ask*mix(1.,clamp(pow(face.y/(ask*exp(lit/max(of,.001))),.88),1.,2.5),face.x),2.5);
     // Nor may the sun wash it out: in photographs of a ride a fair cheek in the sun stands at 120 to 175 of 255. Ours stood at
-    // 195 and looked powdered. The operator closes by up to two thirds of a stop, and the shade under the peak gets deep.
-    ask*=mix(1.,clamp(pow(face.y*ROOF/max(ask*top,.001),.85),.60,1.),face.x);
+    // 195 and looked powdered. The operator closes by up to a stop, and the shade under the peak gets deep.
+    ask*=mix(1.,clamp(pow(face.y*ROOF/max(ask*top,.001),.85),.52,1.),face.x);
    }
   }
   float was=texelFetch(past,ivec2(0),0).r*WHOLE,go=ask>was?pace.x:pace.y;
@@ -914,6 +914,8 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
  const last={frames:0,clip:new T.Matrix4()},still=new T.Matrix4(),seen=new T.Matrix4()
  const limbs=settle&&float?motion():undefined
  const chain=Array.from({length:light?4:levels},()=>own(surface())),rise=chain.slice(1).map(()=>own(surface()))
+ // A piece of the finished picture for the big screens, web/show/wall.ts.
+ const clip=make('varying vec2 at;uniform sampler2D src;uniform vec4 part;void main(){gl_FragColor=texture2D(src,part.xy+at*part.zw);}',{part:{value:new T.Vector4()}}),kept=own(surface(T.LinearFilter,T.UnsignedByteType))
  const picture=own(surface(T.LinearFilter,T.UnsignedByteType))
  const run=(m:T.ShaderMaterial,to:T.WebGLRenderTarget|null)=>{tri.material=m;renderer.setRenderTarget(to);renderer.render(scene,cam)}
  let across=0,down_=0
@@ -1086,6 +1088,13 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
    g.fill.value=mood?.fill??0;g.leaf.value=mood?.leaf??0;g.toe.value=mood?2**-(mood.toe??1.7):0;g.shade.value.set(mood?.calm??0,mood?.cool??0,0,Number(!!mood));g.balance.value.fromArray(mood?.balance??warm).multiplyScalar(mood?.open??1)
    if(fall)g.glass.value.copy(fall.glass);else g.glass.value.set(0,0,0,0)
    run(grade,picture)
+   // The face of a rider stays on the big screens until the next one comes: 560 by 436 lamps of them.
+   const whom=world.userData.faced as {who:string,x:number,y:number,tall:number}|undefined
+   if(whom&&!shot.overlay){
+    const part=560/436*height/width,tall=Math.min(1,1/part,whom.tall),wide=tall*part,at=(p:number,n:number)=>Math.max(0,Math.min(1-n,p-n/2))
+    kept.setSize(560,436);clip.uniforms.src.value=picture.texture;clip.uniforms.part.value.set(at(whom.x,wide),at(whom.y,tall),wide,tall);run(clip,kept)
+    world.userData.kept={who:whom.who,map:kept.texture};world.userData.faced=undefined
+   }
    finish.uniforms.src.value=picture.texture;texel(finish,picture)
    run(finish,null)
   }finally{
@@ -1096,7 +1105,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
  // Compile what the first picture did not need: the blur of a longer lens, the
  // beams, the pass that follows the limbs. Otherwise they come during the ride.
  render.warm=()=>{
-  for(const m of materials){tri.material=m;renderer.setRenderTarget(m===finish?null:m===grade?picture:full[0]);renderer.compile(scene,cam)}
+  for(const m of materials){tri.material=m;renderer.setRenderTarget(m===finish?null:m===grade||m===clip?picture:full[0]);renderer.compile(scene,cam)}
   limbs?.warm(renderer);renderer.setRenderTarget(null)
  }
  // What the iris is open and what the meter asks for, for the tools.

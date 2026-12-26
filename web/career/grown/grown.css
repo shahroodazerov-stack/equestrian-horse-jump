@@ -13,8 +13,8 @@
 .grown_ .days{display:flex;align-items:flex-end;gap:calc(1.2*var(--big));margin:0 0 calc(1.4*var(--big)) calc(-1.2*var(--big))}
 .grown_ .days button{position:relative;display:grid;justify-items:start;padding:calc(.9*var(--big)) calc(1.2*var(--big) + var(--redge)) calc(1*var(--big)) calc(1.2*var(--big));text-align:left;white-space:nowrap;line-height:1;color:var(--white);background:none;border:0}
 .grown_:not(:has(.primary)) .days{margin-bottom:-2.3rem;position:relative;z-index:1;width:max-content}
-.grown_ .days span{font-size:1.32rem;font-weight:640;font-stretch:80%}
-.grown_ .days i{margin-top:calc(1.1*var(--big));font-style:normal;font-size:1.06rem;font-weight:540;font-stretch:80%}
+.grown_ .days span{font-size:1.32rem;font-weight:640;font-stretch:92%}
+.grown_ .days i{margin-top:calc(1.1*var(--big));font-style:normal;font-size:1.06rem;font-weight:540;font-stretch:92%}
 .grown_ .days b{margin-top:calc(.35*var(--big));font-size:calc(3.5*var(--big));font-weight:840;font-stretch:125%;letter-spacing:-.045em;line-height:.86}
 .grown_ .days .here{color:var(--mark)}
 .grown_ .days [aria-pressed=false]:not(.here)>*{opacity:.62}

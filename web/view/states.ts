@@ -18,9 +18,9 @@ export const states={
  // Across country nothing holds his helmet in the picture (over-fences.ts), and a lens so near to the grass would go up and down with every fold in it.
  open:{high:.03,back:-.45,wide:3,sky:.04} as State,
  turn:{high:0,back:.1,wide:4,sky:0} as State,
- hold:{high:-.78,back:-.35,wide:2,sky:.154} as State,
- fly:{high:0,back:.05,wide:1.9,sky:0} as State,
- land:{high:0,back:.05,wide:3.4,sky:-.09} as State,
+ hold:{high:-.72,back:-.28,wide:7.4,sky:.14} as State,
+ fly:{high:0,back:.08,wide:6.4,sky:0} as State,
+ land:{high:0,back:.12,wide:4,sky:-.09} as State,
  walk:{high:.42,back:.53,wide:-5.6,sky:.03} as State
 }
 export type Mood=keyof typeof states
@@ -30,14 +30,14 @@ export const moods={
  turn:[.15,.68],          // radians a second between which a bend becomes a turn
  // Metres that the middle of the horse is past the first rail: from where to where each of them comes, and from where to where it goes.
  hold:[-14,-3.2,-2,2.4],  // the last three strides
- low:[-14,-1.5,1,9],     // and so long it stays down for it. What it needs to pass over the rail is in over-fences.ts
+ low:[-14,-1.5,4,11],     // and so long it stays down for it. What it needs to pass over the rail is in over-fences.ts
  fly:[-2.2,.9,2.5,8],
  land:[-.6,2.2,4.5,9.5],   // to the canter within a stride and a half
  // He goes up through a fifth of the picture in a third of a second, and a lens that tilted after him would throw the horizon about.
  // So it looks up before he is there, as slowly as it comes down, and lowers its look only when he is down.
  look:[-14,-2.8,.3,12],
  near:[-14,-10,0,2],      // where he stands before a fence, and the lens stays as it is in a canter also when he walks
- tall:[.55,1.5],          // the height of the rail between which it holds its breath, from not at all to altogether
+ tall:[.55,1.4],          // the height of the rail between which it holds its breath, from not at all to altogether
  rise:[.3,1.25],          // and between which it looks up
  line:[.5,3.5],           // metres beside the lane of a fence at which it is no longer his
  heavy:{gallop:2.4,turn:3.6,place:9,stop:3} // how quickly each of them answers. Lower is heavier
