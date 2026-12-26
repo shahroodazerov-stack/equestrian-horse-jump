@@ -237,7 +237,7 @@ export function saddlery(horse:T.SkinnedMesh,k:Kit){
  }
  const worn=['','cheek','halter',...k.low?[]:['wool'],...o.noseband==='flash'?['cavesson','flash']:[o.noseband],...dress||o.breast==='none'?[]:[o.breast==='martingale'?'martingale':'breast'],...dress?[]:[boots],o.browband]
  // How well powder clings to each.
- // What lies on the muscles moves with them. The cloth did not, and at landing the shoulder came through its white edge in dashes.
+ // What lies on the muscles moves with them. The cloth did not, and at the take-off the shoulder came through its white edge in dashes.
  const lies=new Set<Part>(['leather','metal','cloth','rope','fleece'])
  const clings:Partial<Record<Part,number>>={leather:.35,metal:.15,cloth:1,fleece:.8,boot:.5,wrap:1,rope:.8}
  for(const [part,{geometry}] of parts){
