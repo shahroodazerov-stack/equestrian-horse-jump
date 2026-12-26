@@ -31,7 +31,7 @@ import {chased} from './both/lead'
 import {besides,shownBeside} from './duel/play'
 import {countryCrane,countryLens,crane,face,pullUp,type Crane} from './finish/country'
 import {hold,outline,spanFor,type Box} from './finish/hold'
-import {plates,worth} from './finish/plates'
+import {plates,wins,worth} from './finish/plates'
 import {longPicture,type Long} from './finish/rider'
 import {word,wordless} from './finish/word'
 import {panning} from './pan'
@@ -86,9 +86,11 @@ export function rideAway(){
  hudView();el('hud').classList.add('away');el('hud').classList.remove('carded');el('card').hidden=true
  el('hud').insertAdjacentHTML('beforeend',`<div id="verdict"></div><div class="on asks">${btn('sheet',tr`Pat ${entryName(app.course,app.horse)}`)}</div>`)
  ui.querySelector('.on.asks button')?.insertAdjacentHTML('afterbegin',input.device==='pad'?button(input.pad,0)+' ':hint('jump')+' ')
+ app.view.scene.userData.paper=undefined
  if(app.course.circuit||app.course.entry){
-  const p=entrant(),led=chased(app.course)
-  plates(app.course,el('hud'),{no:String(p.bib),name:p.name,team:p.team,horse:entryName(app.course,app.horse),faults:r.score,time:r.time,worth:worth(app.course,r,led,leads(r.score,r.time),stand.last)})
+  const p=entrant(),led=chased(app.course),first=leads(r.score,r.time)
+  plates(app.course,el('hud'),{no:String(p.bib),name:p.name,team:p.team,horse:entryName(app.course,app.horse),faults:r.score,time:r.time,worth:worth(app.course,r,led,first,stand.last)})
+  if(wins(app.course,led,first,stand.last))app.view.scene.userData.paper=run.sinceTouchdown(s)
  }
  app.lastView=0;app.tickTime=performance.now()
  soft=new Soft(app.view.scene);shot=app.cfg.reduced?undefined:out.shot;long=app.cfg.reduced||atHome(app.course)?undefined:land?countryLens(app.course,out.path,land,light(app.course)):out.long;on=''

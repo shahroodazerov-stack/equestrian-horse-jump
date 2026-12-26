@@ -38,7 +38,7 @@ export function spot(sc:T.Scene,earth:Earth='sand'){
   const side=clip(s[22],-(g.w-w)/2,(g.w-w)/2),p=flat.attributes.position as T.BufferAttribute,hills=c.mode===2
   let i=0
   for(let r=0;r<=deep;r++)for(let k=0;k<=across;k++){
-   const d=near-.2+a.zone*1.16*(1-r/deep),o=side+w*(k/across-.5)
+   const d=near-.2-(chalk.on?0:.07*a.zone)+a.zone*1.16*(1-r/deep),o=side+w*(k/across-.5)
    const u=g.p[0]-du*d+dv*o,v=g.p[1]-dv*d-du*o
    p.setXYZ(i++,u,hills?groundAt(c,u,v)+.03:.012,-v)
   }

@@ -48,7 +48,7 @@ try{
  assert.equal(await strength(),'80 International')
  await act('c-found')
  read+=await words();assert.ok(read<=60,read+' words before the first ride')
- assert.match(await shown('.primary'),/^Ride$/i);assert.match(await shown('.before dl'),/Time allowed \d+ Best today, .+ \d+ \/ [\d.]+/,'Whoever leads, and the time')
+ assert.match(await shown('.primary'),/^Ride$/i);assert.match(await shown('.before dl'),/^[\d.]+ metres \d+ fences \d+ metres long \d+ seconds$/,'What it is, and the time');assert.match(await shown('.before'),/To beat \d+ ?\/ ?[\d.]+/,'What the leader has done')
  for(const [w,h] of [[1920,1080],[1280,720],[390,844]]){await p.setViewportSize({width:w,height:h});await sound('The first start list at '+w);await p.screenshot({path:out+'/'+w+'-first.jpg',quality:88})}
  await p.setViewportSize({width:1280,height:720})
  // Every class of the first show is left out. Then it is evening, and the next show has
@@ -124,7 +124,7 @@ try{
  assert.ok(await p.locator('.classrows [data-act^=c-class]').count()>2,'The classes of the show')
  await act('c-travel');await act('c-enter')
  // In short first, then the whole list.
- assert.match(await shown('.before dl'),/Time allowed/);await act('before-list');assert.ok(await rowsOf()>9)
+ assert.match(await shown('.before dl'),/ \d+ seconds$/);await act('before-list');assert.ok(await rowsOf()>9)
  assert.match(await shown('.full .me'),/Test BRIDER\/B Bright Harbour/i)
  await sound('Start list')
  // The longest names of the world list still leave room for the places.
@@ -151,7 +151,7 @@ try{
  // Every step is saved, so a reload comes back to the same show.
  const town=await title()
  await p.waitForTimeout(600);await p.reload()
- assert.match(await p.locator('[data-act=career]').getAttribute('data-fact'),/Test bRider\/b/)
+ assert.match((await p.locator('.card[data-act=career]').innerText()).toLowerCase(),new RegExp(town.toLowerCase()),'The start page names the show the rider is at')
  await act('career')
  assert.equal(await title(),town)
  assert.ok(await saved()<+cash.replace(/\D/g,''),'The journey and the entry were paid')

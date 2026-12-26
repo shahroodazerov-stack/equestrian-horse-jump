@@ -12,6 +12,8 @@ export type SkinLook={maps:SkinMaps,tone:readonly [number,number,number],shirt:T
  hair?:T.Color,roots:number,beard:number,full?:readonly [number,number,number],drawn?:boolean,moves:Moves,felt:Felt,shade:FaceShade,
  // Where the lids meet on the outside, from the middle between the eyes: forward, up, out. How deep the skin folds, 1 at thirty.
  corner?:readonly [number,number,number],years?:number,
+ // The curves of the lids at rest as in eye-shader.ts, left and right, the middle of the right eye from the face, and how big it is.
+ rims?:{lids:readonly number[],eye:readonly [number,number,number],globe:number,shut:{value:number}},
  // How hot the ride has made him, 0 to 1.
  heat?:{value:number},
  // Water in the eyes, see ride-face.ts.
@@ -74,9 +76,9 @@ const pars=`
  #else
   #define HALL 0.
  #endif
- uniform sampler2D pigment,relief,shade,sun;varying mat3 frame_;uniform vec3 tone_,shirt,mane_;uniform vec4 grown;uniform float deep,roots,beard,drawn,years,heat,tears;uniform vec3 corner;uniform vec4 faceNow[4],fold;
+ uniform sampler2D pigment,relief,shade,sun;varying mat3 frame_;uniform vec3 tone_,shirt,mane_;uniform vec4 grown;uniform float deep,roots,beard,drawn,years,heat,tears;uniform vec3 corner;uniform vec4 faceNow[4],fold,ball;uniform float rims[20],lidsNow;
  varying vec2 at_;varying vec3 bent_;varying float under_,meat_,round_,slid_;
- float wet_back_,rose_,dent_,mott_,ear_,pit_,flood_,run_,scalp_,damp_,red_,open2_,thin_,oil_,curve_,shut_,dull_,lid_,covered_;vec3 Ng_,Nb_,albedo_;vec2 tilt_;
+ float wet_back_,rose_,dent_,mott_,ear_,pit_,flood_,run_,scalp_,damp_,red_,open2_,thin_,oil_,curve_,shut_,dull_,lid_,covered_,nape_;vec3 Ng_,Nb_,albedo_;vec2 tilt_;
  ${around}
  ${footing}
  ${shadePars}
@@ -117,8 +119,8 @@ const pars=`
   bool r=p.z>0.;float much=smoothstep(.12,.95,(r?faceNow[2].x:faceNow[1].w)+.30*(r?faceNow[1].y:faceNow[1].x)+.45*(r?faceNow[3].y:faceNow[3].x)+.55*faceNow[2].y+.30*faceNow[3].w),t=(fold.y-p.y)/(fold.y-fold.w);
   // Even at rest it is there in a grown face, broad and soft. Only a laugh makes a line of it.
   much=max(much,.44*min(years,1.8));if(t<-.3||t>1.5||p.x<-.06)return 0.;
-  float u=max(t,0.),lean=(fold.z-fold.x)/(fold.y-fold.w),d=(abs(p.z)-fold.x-(fold.z-fold.x)*pow(max(u,1e-3),.72))/sqrt(1.+lean*lean),w=max(mix(.0017,.0034,clamp(t,0.,1.))*mix(2.3,1.35,smoothstep(.25,.9,much)),wide);
-  return much*smoothstep(-.16,.12,t)*smoothstep(1.42,.80,t)*exp(-d*d/(w*w));
+  float u=max(t,0.),lean=(fold.z-fold.x)/(fold.y-fold.w),d=(abs(p.z)-fold.x-(fold.z-fold.x)*pow(max(u,1e-3),.72))/sqrt(1.+lean*lean),w=max(mix(.0018,.0044,clamp(t,0.,1.))*mix(2.3,1.35,smoothstep(.25,.9,much)),wide);
+  return much*smoothstep(-.16,.12,t)*smoothstep(1.30,.55,t)*exp(-d*d/(w*w));
  }
  float dice(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
  // The skin between an eye and its brow, out to the temple.
@@ -145,9 +147,14 @@ const pars=`
   // On a hollow a shadow from above reaches further down than on a bone. The model is smoother than a cheek, and the peak drew a
   // line on it as with a ruler. So the shade is looked up a little nearer to the lamp where the skin lies deeper.
   // Where the lamp only grazes, as on a neck in a low sun, that made brown patches like a pelt.
-  vec3 way_=normalize(L-Ng_*dot(Ng_,L)+1e-6)*(3.4*dent_+.0016*mott_)*(1.-.8*scalp_)*smoothstep(.15,.50,dot(Ng_,L));
+  // Beside a mouth that laughs the cheek bulges over its own fold, and there the picture drew a brown scab.
+  float bulge_=smoothstep(.2,.7,body.z>0.?faceNow[2].x:faceNow[1].w)*exp(-pow((abs(body.z)-.047)/.018,2.)-pow((body.y-fold.w-.002)/.018,2.));
+  vec3 way_=normalize(L-Ng_*dot(Ng_,L)+1e-6)*(3.4*dent_+.0016*mott_*(1.-bulge_)+.0060*bulge_)*(1.-.8*scalp_)*max(smoothstep(.15,.50,dot(Ng_,L)),bulge_);
   vec3 own=lamp_==0&&faceOn>.5&&HALL<.5&&meat_<.5?faceShade(-vViewPosition+way_,Ng_,.0021*(1.-.35*deep)*(1.-.8*scalp_)):vec3(reach(L));
   // The fold over a lid is thin skin that lets light through. In a low sun it drew a dark bow from the nose to the temple.
+  // Further out the same cheek, pushed up, laid a stain with a hard edge on the skin between mouth and strap.
+  float stain_=smoothstep(.2,.7,body.z>0.?faceNow[2].x:faceNow[1].w)*smoothstep(.022,.034,abs(body.z))*smoothstep(-.050,-.034,body.x)*smoothstep(.026,.014,body.y-fold.w)*smoothstep(-.030,-.016,body.y-fold.w);
+  own=mix(own,vec3(1.),max(.75*bulge_,.85*stain_)*smoothstep(.0,.25,dot(Ng_,L)));
   float fold_=lidded();own=mix(own,vec3(1.),.60*fold_*smoothstep(.25,.75,own.g));lit*=own.g;
   // Where a lamp only grazes the cheek, pores and fine lines would each catch it alone: pale flecks.
   N=normalize(mix(Ng_,N,mix(.30,1.,smoothstep(.05,.50,dot(Ng_,L)))));
@@ -175,11 +182,11 @@ const pars=`
   sum.directDiffuse+=lit*rim*vec3(.050,.042,.036)*(1.-red_)*step(-.5,under_);
  }`
 
-export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),roots,beard,full,drawn,moves,felt,shade,corner=[.006,-.002,.0445],years=1,heat={value:0},tears={value:0}}:SkinLook){
+export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),roots,beard,full,drawn,moves,felt,shade,corner=[.006,-.002,.0445],rims,years=1,heat={value:0},tears={value:0}}:SkinLook){
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.5,metalness:0})
  const deep=T.MathUtils.clamp((.53-tone[0])/.43,0,1)
  m.onBeforeCompile=shader=>{
-  Object.assign(shader.uniforms,{pigment:{value:maps.pigment},relief:{value:maps.relief},shade:{value:maps.shade},sun:{value:maps.sun},tone_:{value:new T.Vector3(...tone)},shirt:{value:shirt},mane_:{value:hair},deep:{value:deep},roots:{value:roots},beard:{value:beard},grown:{value:new T.Vector4(...(full??[0,0,0]),full?1:0)},/* Without single hairs the brow is only this ground, so it is drawn stronger. */drawn:{value:drawn?1.5:0},corner:{value:new T.Vector3(...corner)},fold:{value:new T.Vector4(...moves.fold)},years:{value:years},heat,tears},uniformsOf(moves,felt),shadeUniforms(shade))
+  Object.assign(shader.uniforms,{pigment:{value:maps.pigment},relief:{value:maps.relief},shade:{value:maps.shade},sun:{value:maps.sun},tone_:{value:new T.Vector3(...tone)},shirt:{value:shirt},mane_:{value:hair},deep:{value:deep},roots:{value:roots},beard:{value:beard},grown:{value:new T.Vector4(...(full??[0,0,0]),full?1:0)},/* Without single hairs the brow is only this ground, so it is drawn stronger. */drawn:{value:drawn?1.5:0},corner:{value:new T.Vector3(...corner)},rims:{value:rims?[...rims.lids]:Array(20).fill(0)},ball:{value:new T.Vector4(...(rims?.eye??[0,0,0]),rims?.globe??0)},lidsNow:rims?.shut??{value:0},fold:{value:new T.Vector4(...moves.fold)},years:{value:years},heat,tears},uniformsOf(moves,felt),shadeUniforms(shade))
   shader.vertexShader='attribute vec3 _rest,_bent;attribute vec4 color;varying vec3 body,bent_;varying vec2 at_;varying float under_,meat_,round_,slid_;varying mat3 frame_;\n'+movesPars+shader.vertexShader
    .replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n feel();objectNormal=normalize(objectNormal+faceTurn);')
    .replace('#include <defaultnormal_vertex>',`#include <defaultnormal_vertex>
@@ -215,7 +222,7 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
     {float s0=smoothstep(.86,.60,s_.r)*slid_;s_.r=mix(s_.r,.84,s0);covered_=s0;}
     // The shade that is drawn at the collar ends in teeth. The way down behind it is smooth (web/costume/neckwear.ts).
     if(meat_<.5&&under_>0.)s_.r=max(s_.r,1.-1.5*under_);
-    open2_=s_.r*(1.-.34*groove_);thin_=s_.g;oil_=s_.b;shut_=0.;dull_=1.;wet_back_=rose_=dent_=mott_=0.;
+    open2_=s_.r*(1.-.34*groove_);thin_=s_.g;oil_=s_.b;shut_=nape_=0.;dull_=1.;wet_back_=rose_=dent_=mott_=0.;
     lid_=(1.-step(.5,meat_))*smoothstep(.009,.014,abs(body.z))*smoothstep(.056,.048,abs(body.z))*smoothstep(-.020,-.012,body.y)*smoothstep(.026,.016,body.y)*smoothstep(-.05,-.03,body.x);
     // From five metres the fold over a lid is a soft shade. As deep as it was scanned it looked like a line drawn round the eye.
     open2_=mix(open2_,max(open2_,.84),.80*max(lid_*smoothstep(.0,.004,body.y+.002),lidded()));
@@ -225,8 +232,10 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
     if(meat_<.5&&under_>-.5&&under_<.5){
      float face_=step(-.055,body.x),cheek_=exp(-pow((z0_-.044)/.020,2.)-pow((y0_+.034)/.019,2.))*face_,tip_=smoothstep(.018,.007,z0_)*smoothstep(-.020,-.034,y0_)*smoothstep(-.054,-.045,y0_),brow_=smoothstep(.018,.034,y0_)*face_,jaw_=smoothstep(-.056,-.074,y0_)*smoothstep(-.112,-.100,y0_)*smoothstep(-.060,-.035,body.x);
      // Nor is any of them even: blood stands in patches as wide as a finger, and outdoors for years they stay.
-     {vec3 q=body*vec3(1.,1.,.93)+vec3(0.,0.,.004*sign(body.z));mott_=.62*sin(q.x*395.+1.9*sin(q.z*310.+q.y*120.))*sin(q.y*345.+1.7*sin(q.x*260.+1.))+.38*sin(q.z*890.+1.6*sin(q.y*610.))*sin(q.y*760.+q.x*540.+1.5*sin(q.z*480.+2.));}
-     blood+=.21*mott_*(1.-red_)*(.5+.5*min(years,1.4))*(.55+.45*cheek_);brown+=.08*mott_*(1.-red_);
+     vec3 q_=body*vec3(1.,1.,.93)+vec3(0.,0.,.004*sign(body.z));{vec3 q=q_;mott_=.62*sin(q.x*395.+1.9*sin(q.z*310.+q.y*120.))*sin(q.y*345.+1.7*sin(q.x*260.+1.))+.38*sin(q.z*890.+1.6*sin(q.y*610.))*sin(q.y*760.+q.x*540.+1.5*sin(q.z*480.+2.));}
+     // And under those, stains as wide as two fingers, so that no cheek, brow or neck is one paint with light on it.
+     float stain_=sin(q_.x*118.+1.7*sin(q_.y*96.+.7)+2.)*sin(q_.y*104.+1.4*sin(q_.z*88.+1.3))+.55*sin(q_.z*171.+1.5*sin(q_.y*143.)+.4);
+     blood+=(.24*mott_+.13*stain_)*(1.-red_)*(.5+.5*min(years,1.4))*(.55+.45*cheek_);brown+=.05*stain_*(1.-red_);brown+=.08*mott_*(1.-red_);
      // Below the bone the cheek of somebody who rides six horses a day falls in, from the ear down to the corner of the mouth.
      {vec2 a_=vec2(.0620,-.0330),b_=vec2(.0385,fold.w+.0045)-a_,c_=vec2(z0_,y0_)-a_;float t_=clamp(dot(c_,b_)/dot(b_,b_),0.,1.),d_=length(c_-b_*t_),fall_=exp(-d_*d_/(.0082*.0082))*face_*smoothstep(-.05,.25,t_)*mix(.55,1.,min(years,1.));
       dent_=.0010*fall_-.0009*exp(-pow((z0_-.0465)/.0135,2.)-pow((y0_+.0175)/.0095,2.))*face_;brown+=.11*fall_*(1.-red_);open2_*=1.-.09*fall_;}
@@ -236,8 +245,11 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      // The lower lip looks up at the sky. Pale and shining it was a shelf below a line, and every mouth sulked. Below it lies a hollow.
      rose_=red_*smoothstep(fold.w+.0008,fold.w-.0032,y0_);open2_*=1.-.22*rose_;
      {float sulk_=exp(-pow((y0_-fold.w+.0158)/.0046,2.))*smoothstep(.021,.007,z0_)*step(-.02,body.x)*(1.-red_);open2_*=1.-.26*sulk_;brown+=.12*sulk_;dent_+=.0007*sulk_;}
-     float orbit_=exp(-pow((z0_-.031)/.0185,2.)-pow((y0_-.0015)/.0135,2.))*face_,ear0_=smoothstep(.050,.060,z0_)*smoothstep(-.040,-.052,body.x)*smoothstep(-.054,-.044,y0_)*smoothstep(.040,.030,y0_),neck_=smoothstep(-.095,-.115,y0_-.35*min(0.,body.x+.05));
-     blood+=((.38*cheek_*(1.+.75*mott_)+.44*tip_)*(1.-.75*heat)+.20*ear0_+(.30+.22*clamp(years-1.,0.,1.))*neck_*(.4+1.2*s_.b)-.42*brow_-.22*jaw_+.10*orbit_)*(1.-red_);brown+=(.34*orbit_+.16*brow_+.12*jaw_-.12*cheek_)*(1.-red_)*mix(1.,1.35,deep);open2_*=(1.-.24*orbit_)*(1.-.14*ear0_);
+     float orbit_=exp(-pow((z0_-.031)/.0185,2.)-pow((y0_-.0015)/.0135,2.))*face_,ear0_=smoothstep(.050,.060,z0_)*smoothstep(-.040,-.052,body.x)*smoothstep(-.054,-.044,y0_)*smoothstep(.040,.030,y0_),neck_=smoothstep(-.095,-.115,y0_-.35*min(0.,body.x+.05)),
+      // Between nose and mouth there is little blood. Outside the eye the skin is pale, because in the sun it lies in folds.
+      lip0_=smoothstep(.026,.014,z0_)*smoothstep(-.0440,-.0480,y0_)*smoothstep(fold.w-.004,fold.w+.003,y0_)*face_*(1.-red_),squint_=exp(-pow((z0_-.0535)/.0075,2.)-pow((y0_+.0005)/.0095,2.))*face_;
+     nape_=neck_*(1.-red_);
+     blood+=((.46*cheek_*(1.+.75*mott_)+.60*tip_)*(1.-.75*heat)+.46*ear0_+(.30+.22*clamp(years-1.,0.,1.))*neck_*(.4+1.2*s_.b)-.46*brow_-.36*jaw_-.26*lip0_+.10*orbit_-.30*squint_)*(1.-red_);brown+=(.30*orbit_+.18*brow_+.10*jaw_-.12*cheek_-.20*squint_)*(1.-red_)*mix(1.,1.35,deep);open2_*=(1.-.24*orbit_)*(1.-.14*ear0_)*(1.-.17*lip0_);
     }
     // After a round forehead, nose and upper lip are damp. The cheeks stay matt and burn from within.
     damp_=0.;
@@ -249,7 +261,7 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      blood+=heat*(.44*cheek+.24*tip+.16*front)*(.72+.56*s_.b);oil_=mix(oil_*(1.-.50*heat*cheek),1.,.75*damp_);
     }
     // However warm a face gets, the red of a cheek stays under 1.5 times its green in photographs. Fair faces went to 1.7.
-    if(meat_<.5)blood-=.62*max(blood-.34,0.)*(1.-deep)*(1.-red_);
+    if(meat_<.5)blood-=.50*max(blood-.36,0.)*(1.-deep)*(1.-red_);
     // Eyes that fill: the rims of the lids and the tip of the nose redden and shine. One drop may run down a cheek.
     flood_=min(abs(tears),1.);run_=0.;
     if(flood_>0.&&meat_<.5&&under_>-.5&&under_<.5){
@@ -271,10 +283,12 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
     // Brown pigment takes blue first, blood takes green. Deep skin shows its
     // blood less and its lips keep more brown.
     vec3 brown_=vec3(.36,.58,.86)*(.62+.38*deep),blood_=vec3(.055,.34,.31)*(1.-.45*deep);
+    // The upper lip looks down and has more colour than the lower one. In a laugh it was as pale as the skin above it.
+    float upper_=1.+(beard>0.||grown.a>.5?.20:.55)*smoothstep(fold.w-.0010,fold.w+.0014,body.y);
     vec3 lips=mix(vec3(.27,1.02,.76),vec3(.05,.30,.19),deep);
     // Past a certain depth it is no longer pigment but the roots of hairs, and those are plain dark.
     // The blue is measured: in photographs of riders under an open sky the green of a cheek is 1.11 to 1.17 times its blue, never 1.3.
-    albedo_=tone_*vec3(1.,1.,mix(1.15-.06*smoothstep(.55,.63,tone_.r),1.07,deep))*exp(-brown_*min(brown,1.4)-1.5*roots*max(brown-1.2,0.)-blood_*blood-.62*lips*red_*(1.+.35*brown))*(1.-.13*rose_);
+    albedo_=tone_*vec3(1.,1.,mix(1.15-.06*smoothstep(.55,.63,tone_.r),1.07,deep))*exp(-brown_*min(brown,1.4)-1.5*roots*max(brown-1.2,0.)-blood_*blood-.62*lips*red_*(1.+.35*brown)*upper_-.15*brown_*nape_)*(1.-.13*rose_);
     // Below the hair of the head it is not brown skin either: through the roots of grey hair it looked orange.
     ear_=(1.-step(.5,meat_))*smoothstep(.06,.24,thin_)*smoothstep(.050,.060,abs(body.z))*smoothstep(-.040,-.052,body.x)*smoothstep(-.054,-.044,body.y)*smoothstep(.040,.030,body.y);
     {scalp_=(1.-ear_)*max(smoothstep(.12,.60,brown),smoothstep(.62,.30,open2_)*smoothstep(0.,.012,body.y+mix(.042,.067,smoothstep(-.09,-.12,body.x))))*smoothstep(-.030,-.055,body.x)*(1.-step(.5,meat_));
@@ -287,7 +301,7 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
     // Under the hairs of a brow the ground is plain dark, not brown.
     if(body.y>.004&&body.y<.056){float b_=max(brown-.50,0.)*(1.-scalp_)*smoothstep(.004,.012,body.y)*smoothstep(.056,.046,body.y);albedo_*=exp(vec3(1.,.96,.88)*(brown_*b_-(drawn>0.?1.9*roots+drawn:1.2*roots)*b_));}
     // Shaved this morning: the stubs under the skin are plain dark, and through skin that looks blue.
-    if(beard>0.&&meat_<.5){float z_=beard*smoothstep(-.040,-.056,body.y)*smoothstep(.066,.050,abs(body.z))*smoothstep(-.02,.02,body.x)*(1.-red_)*(1.+.85*(dice(floor(vec2(atan(body.z,body.x+.09)*.075,body.y)/.0010)+floor(body.y*9.))-.5)*smoothstep(.0016,.0006,length(fwidth(body)))),b_=max(brown-.05,0.);albedo_*=exp(z_*(brown_*min(b_,1.4)*.85-vec3(.60,.56,.50)*min(b_,1.6)));albedo_=mix(albedo_,dot(albedo_,vec3(.3,.55,.15))*vec3(.94,.92,.90),.34*z_*(.85+.15*mott_));}
+    if(beard>0.&&meat_<.5){float z_=beard*smoothstep(-.040,-.056,body.y)*smoothstep(.066,.050,abs(body.z))*smoothstep(-.02,.02,body.x)*(1.-red_)*(1.+1.25*(dice(floor(vec2(atan(body.z,body.x+.09)*.075,body.y)/.0010)+floor(body.y*9.))-.5)*smoothstep(.0016,.0006,length(fwidth(body)))),b_=max(brown-.05,0.);albedo_*=exp(z_*(brown_*min(b_,1.4)*.85-vec3(.60,.56,.50)*min(b_,1.6)));albedo_=mix(albedo_,dot(albedo_,vec3(.3,.55,.15))*vec3(.94,.92,.90),.23*z_*(.85+.15*mott_));}
     // A beard that stands: beyond a half it is hair, and what is drawn here is its ground, darker towards the skin.
     if(grown.a>.5&&meat_<.5){float z_=smoothstep(-.026,-.036,body.y)*smoothstep(-.100,-.084,body.x),b_=smoothstep(.22,1.25,brown)*z_;albedo_=mix(mix(albedo_,tone_*exp(-brown_*.45-blood_*blood-.78*lips*red_),z_),grown.rgb*vec3(1.10,.96,.82)*(.20+.24*smoothstep(.75,1.75,brown)),b_*.86);
      // Fair hair shows what lies under it: no black hole there, but its own shade.
@@ -295,12 +309,17 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
     // Behind the lips and in the nose it is dark.
     if(meat_<.5)albedo_*=mix(.30,1.,smoothstep(.02,.14,open2_));
     // Gum that comes down between two teeth is lit through them. Dark, it looked like a gap. And behind the teeth it is dark red, never black.
-    if(under_<-.5){float white_=-1.-under_,ajar_=smoothstep(.02,.12,faceNow[2].y);open2_=clamp(round_*mix(mix(2.3,1.,ajar_),1.08-.52*ajar_*smoothstep(.012,.030,abs(body.z)),white_),mix(.08,.03,white_),1.);red_=0.;oil_=.7;shut_=.5;albedo_=mix(mix(vec3(.60,.255,.215),vec3(.40,.165,.13),deep)*mix(.30,1.,smoothstep(-.036,.004,body.x)),vec3(.55,.518,.46),white_);
+    if(under_<-.5){float white_=-1.-under_,ajar_=smoothstep(.02,.12,faceNow[2].y);open2_=clamp(round_*mix(mix(2.3,1.,ajar_),1.08-.52*ajar_*smoothstep(.012,.030,abs(body.z)),white_),mix(.08+.10*ajar_,.03,white_),1.);red_=0.;oil_=.7;shut_=.5;
+     // No two teeth have one shade: the one beside the middle is a little darker, the dog tooth yellower. They hang in the shade of the lip,
+     // and towards the corners in that of the cheek. As bright all along as a collar they were a white bar.
+     float side_=abs(body.z),lip_=mix(.62,1.,smoothstep(fold.w+.0040,fold.w-.0050,body.y))*mix(1.,.80,smoothstep(fold.w-.012,fold.w-.018,body.y))*mix(1.,.52,smoothstep(.011,.027,side_));
+     vec3 enamel_=mix(mix(vec3(.475,.440,.378),vec3(.430,.392,.325),smoothstep(.0083,.0093,side_)),vec3(.405,.352,.268),smoothstep(.0147,.0159,side_))*lip_;
+     albedo_=mix(mix(vec3(.61,.285,.270),vec3(.45,.200,.185),deep)*mix(.62,1.,smoothstep(-.036,.004,body.x)),enamel_,white_);
      // In an open mouth it is red all round. The teeth at the back have their light from there, and the lamps outside hardly reach them.
      float back_=ajar_*smoothstep(.016,.038,abs(body.z)+.5*max(0.,-.004-body.x))*white_;albedo_*=mix(vec3(1.),vec3(.50,.35,.30),back_);wet_back_=back_;
      // The tongue lies behind them and shines a little. In there red light meets red skin again and again: it is redder than a lip,
      // and dark towards the throat. With the paint of a gum it was grey.
-     open2_=min(1.,open2_*(1.+1.5*smoothstep(.12,.40,faceNow[2].y)*(1.-white_)));}
+     open2_=min(mix(.32,1.,white_),open2_*(1.+2.0*smoothstep(.10,.36,faceNow[2].y)*(1.-white_)));}
     albedo_=clamp(albedo_,0.,.92);
     // Little light finds its way out of a pore, and none of the oil shines in it.
     pit_*=1.-step(.5,meat_);albedo_*=exp(-pit_*vec3(.10,.22,.25));dull_=(1.-.55*pit_)*(1.-.55*rose_);
@@ -308,6 +327,14 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
     if(under_<-.5)dull_*=smoothstep(.10,.42,open2_);
     // Lids are thin and pale brown. In the shade of the peak their colour would add up to orange.
     albedo_=mix(albedo_,vec3(dot(albedo_,vec3(.35,.50,.15)))*vec3(1.21,.955,.86),.46*lid_*(1.-deep));
+    // The edge of a lid is the darkest line in a face: the lashes grow there, so close that from two metres one sees no single one.
+    // Above it is dark and soft, below it is thin. When the women looked down there were only two dents in the colour of the cheek.
+    if(ball.w>0.&&meat_<.5&&under_>-.5&&under_<.5&&body.x>-.03){
+     float side_=body.z>0.?1.:-1.;int k_=side_>0.?10:0;vec3 b_=body-ball.xyz*vec3(1.,1.,side_);float az_=atan(b_.z*side_,b_.x),el_=asin(clamp(b_.y/length(b_),-1.,1.)),t_=(az_-rims[k_])/rims[k_+1],w_=sqrt(max(0.,1.-t_*t_)),line_=mix(rims[k_+2],rims[k_+3],t_*.5+.5);
+     float up_=(el_-line_-w_*(rims[k_+4]+rims[k_+5]*t_+rims[k_+6]*t_*t_))*ball.w,low_=(line_+w_*(rims[k_+7]+rims[k_+8]*t_+rims[k_+9]*t_*t_)-el_)*ball.w,px_=length(fwidth(body)),in_=smoothstep(1.12,.92,abs(t_))*smoothstep(1.38,1.22,length(b_)/ball.w);
+     // Shut, the upper edge goes in behind the lower one, and the lashes of both lie on that.
+     float shuts_=smoothstep(.30,.62,lidsNow),a_=max(.0010,1.35*px_),c_=max(mix(.0005,.0011,shuts_),mix(.8,1.4,shuts_)*px_),lash_=in_*max((beard>0.||grown.a>.5?.62:.93)*smoothstep(-.0012,.0,up_)*exp(-max(up_,0.)*max(up_,0.)/(a_*a_)),mix(.46,.90,shuts_)*smoothstep(-.0010,.0,low_)*exp(-max(low_,0.)*max(low_,0.)/(c_*c_))*mix(smoothstep(-.75,.25,t_),1.,shuts_));
+     albedo_*=mix(vec3(1.),vec3(.13,.095,.085),lash_);dull_*=1.-.8*lash_;}
     diffuseColor.rgb=albedo_;`)
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.70,.345,oil_);roughnessFactor=mix(roughnessFactor,.36,red_*.8);if(shut_>0.)roughnessFactor=.30;roughnessFactor=mix(roughnessFactor,.21,.9*damp_);')
    .replace('#include <normal_fragment_maps>',`
@@ -333,7 +360,7 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
       float down0_=clamp((-.055-body.y)/.145,0.,1.),cord_=smoothstep(-.056,-.082,body.y)*(1.-step(.0,body.x))*(1.-scalp_),off_=(atan(abs(body.z),body.x+.088)-mix(1.45,.22,down0_))*.041;
       deep_-=cord_*.0022*exp(-pow(off_/.0075,2.));open2_*=1.-cord_*.30*(exp(-pow((off_+.0145)/.0080,2.))+.6*exp(-pow((off_-.0145)/.0080,2.)));vec2 slope=vec2(dFdx(deep_),dFdy(deep_));
       vec3 r1=cross(q1,Ng_),r2=cross(Ng_,q0);float d_=dot(q0,r1);vec3 g_=sign(d_)*(slope.x*r1+slope.y*r2);
-      normal=normalize(normal+g_/max(abs(d_),1e-12));float full_=min(1.,1.4*line_/.00026);open2_*=(1.-.42*full_)*(1.-.62*laugh_);albedo_*=mix(vec3(1.),vec3(.88,.73,.67),laugh_);dull_*=1.-.5*full_;albedo_*=mix(vec3(1.),vec3(.87,.75,.70),full_);
+      normal=normalize(normal+g_/max(abs(d_),1e-12));float full_=min(1.,1.4*line_/.00026);open2_*=(1.-.42*full_)*(1.-.40*laugh_);albedo_*=mix(vec3(1.),vec3(.92,.81,.77),laugh_);dull_*=1.-.5*full_;albedo_*=mix(vec3(1.),vec3(.87,.75,.70),full_);
       // Drops as fine as a pin's head, only where one is near enough to see them.
       float near_=smoothstep(.00050,.00022,w_);
       if(damp_>.25&&near_>0.){vec2 c_=vec2(body.z,body.y)/.00125,k_=floor(c_);float n_=dice(k_),big=.22+.20*dice(k_+7.);vec2 f_=fract(c_)-.5-.22*(vec2(dice(k_+3.),dice(k_+5.))-.5);float l_=length(f_)/big;
@@ -367,7 +394,8 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      // Ours was twice as bright and even, like clay: nine numbers know no neck, no shoulders and no rider's own lap.
      vec3 top_=(viewMatrix*vec4(0.,1.,0.,0.)).xyz;float mid_=.5*(dot(soft_(top_),W)+s_),down_=max(0.,-dot(mix(Ng_,normal,.5),top_));
      float turn_=dot(soft_(normalize(mix(Ng_,normal,.7))),W)/max(mid_,1e-4);
-     irradiance*=1.40*pow(clamp(turn_,.35,1.7),1.5)*pow(clamp(open2_,.05,1.),.85)*(1.-.50*down_);
+     // Grass and sand in the sun throw their light up under the peak, on chin, jaw and the lower half of a cheek.
+     irradiance*=1.40*pow(clamp(turn_,.35,1.7),1.5)*pow(clamp(open2_,.05,1.),.85)*(1.-.50*down_)*mix(vec3(1.),vec3(1.30,1.28,1.05),down_*smoothstep(.30,.75,s_/max(mid_,1e-4)));
      // Where the light is brightest, at the gate of Paris under the glass, the same as in the sun: peach and not chalk.
      irradiance*=mix(vec3(1.),vec3(.76,.68,.59),smoothstep(.95,1.4,here_)*(1.-deep)*(1.-away_));}
     #endif
@@ -392,6 +420,6 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      reflectedLight.indirectDiffuse+=soft_(aside_(normal,.8))*pow(1.-nv,3.5)*a*vec3(.030,.026,.023)*(1.-red_)*step(-.5,under_);}
     if(under_>.5){reflectedLight.directDiffuse*=shirt/max(albedo_,vec3(.01));reflectedLight.indirectDiffuse*=shirt/max(albedo_,vec3(.01));}`)
  }
- m.customProgramCacheKey=()=>'living-skin-122'
+ m.customProgramCacheKey=()=>'living-skin-135'
  return m
 }

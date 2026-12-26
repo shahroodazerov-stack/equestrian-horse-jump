@@ -1,7 +1,7 @@
 // The question of a Sunday evening: it is there when there is something true to ask, both answers do what stands under
 // them, none comes twice in a year, and somebody comes back to it. Run: npx tsx tests/career/fork.test.ts
 import {strict as ok} from 'node:assert'
-import {forks,words} from '../../content/season-fork'
+import {consoles,forks,words} from '../../content/season-fork'
 import * as K from '../../web/career'
 import {blank} from '../../web/career/facts'
 import {echo,settle,settled,type Forked} from '../../web/career/fork'
@@ -53,3 +53,8 @@ ok.ok(first/firsts>=.95);ok.ok(asked/evenings>=.7);ok.ok(had.size===forks.length
 // A bet: the better place takes it, once, and never in the week in which it was made.
 for(const [me,they,n] of [[3,5,100],[5,3,-100],[4,4,0]]){const c=K.found({name:'Robin Sample',team:'BEL',rider:0,look:0,horse:'Paperboat',hard:1,seed:5}),y=c.state!,cash=c.cash,rows=[{row:{id:0},place:me},{row:{id:7},place:they}]
  y.forks=[{id:'bet',s:c.season,w:y.week,did:0,h:1,who:7,n:100}];settle(c,rows);ok.equal(c.cash,cash);y.forks[0].w--;settle(c,rows);settle(c,rows);ok.equal(c.cash,cash+n);ok.equal(!!settled(c),!!n)}
+// The rival says so on the page of the class that settled it, with the money, and the words turn from bet to bet.
+{const c=K.found({name:'Robin Sample',team:'BEL',rider:0,look:0,horse:'Paperboat',hard:1,seed:5}),y=c.state!,who=y.world.riders[0].id,words=new Set<string>();y.forks=[]
+ for(const me of [3,8,3,8]){y.forks.push({id:'bet',s:c.season,w:y.week-1,did:0,h:1,who,n:150});ok.equal(settled(c),undefined,'Not before it is decided');settle(c,[{row:{id:0},place:me},{row:{id:who},place:5}]);const q=settled(c)!;ok.equal(q.n,me<5?150:-150);ok.equal(q.foe,who);plain(q.text,14);words.add(q.text)}
+ ok.equal(words.size,4);y.week++;ok.equal(settled(c),undefined,'Not a week later')}
+for(const t of consoles)plain(t.replace('{own}','Paperboat').replace('{her}','her'),16)

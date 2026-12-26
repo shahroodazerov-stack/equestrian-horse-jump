@@ -15,11 +15,12 @@ const small=()=>new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,colorSpace:T.L
 export function naming(r:T.WebGLRenderer,sc:T.Scene,camera:T.Camera,of:T.Object3D){const was=r.getRenderTarget(),room=small();r.setRenderTarget(room);r.compile(of,camera,sc);r.setRenderTarget(was);room.dispose()}
 export function early(r:T.WebGLRenderer,sc:T.Scene,camera:T.Camera,pair:T.Object3D){
  const name=(of:T.Object3D)=>naming(r,sc,camera,of)
- const all=sc.children,before=sc.onBeforeRender;let depth=0
- try{sc.children=all.filter(o=>o!==pair);name(sc)}finally{sc.children=all}
+ // Whoever else rides here is lit like the pair, and would be named twice.
+ const all=sc.children,before=sc.onBeforeRender,late=all.filter(o=>o===pair||o.name.startsWith('Placed ')||o.userData.beside);let depth=0
+ try{sc.children=all.filter(o=>!late.includes(o));name(sc)}finally{sc.children=all}
  sc.onBeforeRender=(...about)=>{
   depth++;try{before.apply(sc,about)}finally{depth--}
-  if(!depth&&about[2]===camera){sc.onBeforeRender=before;name(pair)}
+  if(!depth&&about[2]===camera){sc.onBeforeRender=before;late.forEach(name)}
  }
 }
 // The pictures that a pair wears.

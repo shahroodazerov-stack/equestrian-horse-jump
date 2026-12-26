@@ -9,7 +9,7 @@ import {dice} from '../../content/people'
 import {places,type Show} from '../../content/season-plan'
 import {cityName} from '../../content/season-wishes'
 import {evening,gate,type Temper} from '../../content/story/en/foe'
-import {again} from '../../content/season-again'
+import {again,nights} from '../../content/season-again'
 import * as K from '../career'
 import {pointsOf} from '../contest'
 import {stamp,worth} from '../rivals'
@@ -68,5 +68,5 @@ export function atNight(c:K.Career,s:Show):Said|undefined{
  const y=c.state!,f=rival(c,'en'),l=y.foe?.last;if(!f?.last||!l||l.p!==s.place||l.w!==s.week||y.world.riders.find(q=>q.id===f.id)?.cast)return
  const v=temperOf(f.id),k=endOf(f.last),slots:Slots={gap:f.last.gap!==undefined?gap(f.last.gap):undefined,horse:f.horse,you:word(f.you),they:word(f.they)}
  if(!k.includes('.')&&dice('foe leaves',y.seed,c.season,s.id)()<.5)return
- const text=say(evening[v][f.you===f.they&&f.you>1&&!k.includes('.')?'even':k],slots,f.id,showsOf(y));return text?{id:f.id,name:f.name,text}:undefined
+ const text=say(f.you===f.they&&f.you>1&&!k.includes('.')?evening[v].even:[...evening[v][k]??[],...nights[v][k]??[]],slots,f.id,showsOf(y));return text?{id:f.id,name:f.name,text}:undefined
 }

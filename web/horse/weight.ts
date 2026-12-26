@@ -80,9 +80,9 @@ export function lands(m:Mood,s:Float32Array,t:number,h:number,version:number,pro
   // the fall of his forehand he throws up his neck. That began when he was at the bottom already, two tenths of a second late.
   m.sink-=.085*steady*size*bell(t-.02,.11,.02,.14);m.neck+=.20*steady*size*bell(t,.10,.02,.16)
   // The player sits behind him and sees none of that. After a landing the croup sank exactly as low as in every plain stride, to 1.45 m. The hind feet
-  // take over what is left of the fall: the quarters sit down on them, up to seven centimetres lower, come up again, and the hips give way to one side and the other.
-  const sits=steady*size*bell(t-.24,.11,.03,.18);m.sink+=.13*sits;m.tuck+=.14*sits
-  m.bank+=side*ribs;m.roll+=1.7*side*hips;m.aside+=side*over;m.step-=.13*size*bell(t-.10,.12,.35,.30)
+  // take over what is left of the fall: the quarters sit down on them, some five centimetres lower, come up again, and only then the hips give way to one side and the other.
+  const sits=steady*size*bell(t-.24,.14,.03,.18);m.sink+=.10*sits;m.tuck+=.07*sits
+  m.bank+=side*ribs;m.roll+=(1+.7*smooth((t-.3)/.15))*side*hips;m.aside+=side*over;m.step-=.13*size*bell(t-.10,.12,.35,.30)
  }
  // A jump that came together goes on without a jolt.
  const {empty}=effort(s,h,version),on=version<strides||!propped?1:goesInto(readiness(s,version),t),big=on*(.45+.75*clip((h-.60)/.90))*(1+.25*clip((s[4]-6)/3))*(1-.35*Math.max(0,freed(s,version))),soft=1+.55*empty
