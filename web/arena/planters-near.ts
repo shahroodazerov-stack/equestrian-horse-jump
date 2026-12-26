@@ -72,7 +72,7 @@ export const recipes={
  agapanthus(g,p,d){
   const {k,l,r}=g,[x,y,z,w,q]=p,n=round(w*8.5),s=side(r);mulch(g,p);clump(g,'sedge',x-s*w*1.5,y,z,.5,.44,{tint:C(.9,1,1.05)})
   for(let i=0;i<round(w*3.4);i++)l.tuft('strap',x+((i+.5)/(w*3.4)-.5)*w*.92,y,z+(r()-.5)*q*.4,.52,.36+.12*r(),3,{tint:greens[i%3]})
-  for(let i=0;i<n;i++){const u=x+((i*.618+.1*r())%1-.5)*w*.9,v=z+(r()-.5)*q*.5,h=.52+.36*r(),a=(u-x)*.30+.14*(r()-.5),b=(v-z)*.6+.10*(r()-.5)+.05,R=(.035+.052*r())*(r()<.15?.5:1);k.rod(stalk,[u,y,v],[u+a,y+h,v+b],.0056,.0042,5);l.knob('geraniums',u+a,y+h+R*.3,v+b,R,[a*1.5,1,b*1.5+.25],{tint:i%7===6?antique:d[0][i%3===1?1:0],sway:.4,whole:true})}
+  for(let i=0;i<n;i++){const u=x+((i*.618+.1*r())%1-.5)*w*.9,v=z+(r()-.5)*q*.5,h=.52+.36*r(),a=(u-x)*.30+.14*(r()-.5),b=(v-z)*.6+.10*(r()-.5)+.05,R=(.035+.052*r())*(r()<.15?.5:1);k.rod(stalk,[u,y,v],[u+a,y+h,v+b],.0056,.0042,5);l.umbel(u+a,y+h+R*.3,v+b,R,[a*1.5,1,b*1.5+.25],{tint:i%7===6?antique:d[0][i%3===1?1:0],sway:.4})}
  },
  // The north side of a wall: fern, hosta, ivy, and nothing in flower but what fell in.
  shade(g,p,d){

@@ -148,7 +148,8 @@ export class Leaves{
  }
  // One head of flowers, round, with its own shade at the rim. `whole` closes
  // it to a ball for a head that stands free on its stalk.
- knob(name:Sprig,x:number,y:number,z:number,r:number,n:P3,o:Card&{whole?:boolean}={}){
+ knob(name:Sprig,x:number,y:number,z:number,r:number,n:P3,o:Card&{whole?:boolean,many?:boolean}={}){
+  if(name==='marigolds'&&!this.low){this.pompon(x,y,z,r,n,{many:true,...o});return}
   const [cx,cy,cr]=heads[name]![(this.r()*3)|0],[X0,Y0,S0]=at.get(name)!,base=this.pos.length/3,N=this.fine<.9?5:7,c=o.tint??white,ao=o.ao??1,turn=this.r()*6.3,[F,H,U]=o.whole?[[0,.72,1,.62],[1,.68,-.02,-.76],[0,.52,.80,1]]:[[0,.62,1],[.92,.70,.05],[0,.62,1]],L=F.length
   q.setFromUnitVectors(v.set(0,0,1),w.set(...n).normalize())
   for(let j=0;j<L;j++)for(let k=0;k<(j?N:1);k++){
@@ -168,6 +169,27 @@ export class Leaves{
   for(let k=0;k<5;k++){const a=turn+k*PI/2,R=k<4?1.40:0;v.set(r*R*cos(a),r*R*sin(a),k<4?-r*.12:r*.52).applyQuaternion(q);this.pos.push(x+v.x,y+v.y,z+v.z);const up=max(-1,min(1,v.y/r)),l=.80+.24*up,g=(o.ao??1)*(.72+.26*up);v.multiplyScalar(.7/r);this.nor.push(v.x+n[0]*.4,v.y+n[1]*.4+.15,v.z+n[2]*.4);const e=k*PI/2;this.uv.push((X0+(cx+cr*R*.96*cos(e))*S0)/wide,1-(Y0+(cy+cr*R*.96*sin(e))*S0)/high);this.col.push(c.r*l,c.g*l,c.b*l);this.leaf.push(g,o.sway??.25,1,o.dull??0)}
   for(let k=0;k<4;k++)this.idx.push(base+4,base+k,base+(k+1)%4)
   if(this.casts)this.cast.push(base,base+1,base+2,base,base+2,base+3)
+ }
+ // An African lily or an ornamental onion: every small flower on a stalk of its own, all from one point, and one sees
+ // through between them.
+ umbel(x:number,y:number,z:number,r:number,n:P3,o:Card={}){
+  if(this.low){this.knob('geraniums',x,y,z,r,n,{...o,whole:true});return}
+  const m=this.fine>.75?30:20,was=this.casts,l=Math.hypot(...n)||1,c=o.tint??white,Q=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(n[0]/l,n[1]/l,n[2]/l)),D=new T.Vector3()
+  this.knob('geraniums',x,y,z,r*.52,n,{...o,tint:new T.Color(c.r*.34+.03,c.g*.38+.06,c.b*.30+.02),ao:.6,whole:true});this.casts=false
+  for(let i=0;i<m;i++){const h=1-1.72*(i+.5)/m,a=i*2.39996+.5*this.r(),e=sqrt(1-h*h),q=r*(.86+.24*this.r()),t=.84+.26*this.r();D.set(e*cos(a),h,e*sin(a)).applyQuaternion(Q);this.face(this.r()<.3?'gentians':'floretA',x+D.x*q,y+D.y*q,z+D.z*q,[D.x+.5*(this.r()-.5),D.y+.5*(this.r()-.5)+.1,D.z+.5*(this.r()-.5)],r*(.72+.24*this.r()),this.r()*6.3,{sway:o.sway??.4,bloom:true,ao:.62+.38*(h*.5+.5),tint:new T.Color(c.r*t,c.g*t,c.b*t),n:[D.x*.8,D.y*.8+.2,D.z*.8]})}
+  this.casts=was
+ }
+ // The head of a marigold: crowded petals in rings, each ring over the next and none quite in line. A smooth dome with
+ // the picture of one looked like a gold coin from the side, and on a stalk like a golf ball.
+ private pompon(x:number,y:number,z:number,r:number,n:P3,o:Card&{whole?:boolean,many?:boolean}){
+  const c=o.tint??white,ao=o.ao??1,turn=this.r()*6.3,[X0,Y0,S0]=at.get('hibiscus')!,Q=new T.Quaternion().setFromUnitVectors(v.set(0,0,1),w.set(...n).normalize()),fine=this.fine>.75&&!o.many,mid=this.fine>.5&&!o.many
+  const put=(a:number,th:number,R:number,u:number,t:number,l:number)=>{const S=sin(th),D=v.set(S*cos(a),S*sin(a),cos(th)).applyQuaternion(Q);this.pos.push(x+D.x*R*r,y+D.y*R*r,z+D.z*R*r);this.nor.push(D.x,D.y+.15,D.z);this.uv.push((X0+(.293+.07*u)*S0)/wide,1-(Y0+(.25-.13*t)*S0)/high);this.col.push(c.r*l,c.g*l**1.35,c.b*l**1.3);this.leaf.push(min(1,ao*(.46+.66*l)),o.sway??.25,1,o.dull??0)}
+  const rings:[number,number,number][]=fine?[[.30,4,.72],[.72,6,.90],[1.18,8,1.0],[1.62,8,1.02]]:mid?[[.40,4,.80],[.95,6,.98],[1.50,7,1.02]]:[[.58,4,.86],[1.28,5,1.0]];if(o.whole)rings.push([2.15,7,.96])
+  for(const [i,[th,m,R]] of rings.entries())for(let j=0;j<m;j++){
+   const a=turn+i*1.1+(j+.3*this.r())*2*PI/m,W=(i?1.25:1.5)*PI/m,q=R*(.90+.20*this.r()),l=(.82+.22*this.r())*(i?1:.86),b=this.pos.length/3
+   put(a,max(0,th-.42),q*.62,0,0,l*.40);for(const u of [-1,0,1])put(a+u*W*.8,th+.13+.09*(u?-1:1)+.10*(this.r()-.5),q*(u?.95:1.06),u*.8,1,l*(u?.86:1));this.idx.push(b,b+1,b+2,b,b+2,b+3)
+   if(this.casts&&i===rings.length-1&&j%2)this.cast.push(b,b+1,b+3)
+  }
  }
  // One garden rose, petal by petal: a heart that is still rolled up, three petals close round it, then those that
  // have opened, each over the gap between two others and folded back at its rim. `open` runs from bud 0 to full 1.
@@ -232,7 +254,7 @@ export class Leaves{
  // Sprigs over a ball or a dome, faces outward, tips up. `from` is the lowest
  // latitude: -1 the whole ball, 0 half of it.
  dome(name:Sprig,[x,y,z]:P3,[rx,ry,rz]:P3,n:number,size:number,o:Card&{from?:number,tints?:T.Color[],lift?:number,shade?:number}={}){
-  const from=o.from??-.2,balls=this.fine>.5&&domed.has(name)
+  const from=o.from??-.2,balls=domed.has(name)&&(this.fine>.5||name==='marigolds'&&!this.low)
   if(name==='roses'){
    // Roses do not lie on a crown like tiles: they stand in twos and threes, some deep, some still in bud, and none in another.
    const set:[P3,number][]=[];n=max(1,this.low?round(n*.6):round(min(n*1.55,24+n*.55)));const rank=this.fine<.75?n>30?0:1:n>44?0:n>20?1:2
@@ -244,13 +266,13 @@ export class Leaves{
    }
    return
   }
-  if(this.low)n=round(n*.45);else if(balls){n=round(n*1.5);size*=.34}else if(this.fine<=.5){n=round(n*.75);size*=1.12}
+  if(this.low)n=round(n*.45);else if(balls){n=round(n*(this.fine>.5?1.5:1.25));size*=name==='marigolds'?.27:.34}else if(this.fine<=.5){n=round(n*.75);size*=1.12}
   for(let i=0;i<n;i++){
    const h=from+(1-from)*(1-(i+.5)/n),a=i*2.39996+this.r()*.7,c=sqrt(max(0,1-h*h)),d=.90+.16*this.r()
    const nx=c*cos(a),nz=c*sin(a),yaw=atan2(nx,nz)+(this.r()-.5)*.9,tilt=-Math.asin(h)*.8+(this.r()-.5)*.6,s=size*(.78+.44*this.r()),up=upright.has(name)
    const shade=o.shade??.45,ao=min(1,(shade+(1-shade)*(h-from)/(1-from))*(.86+.24*this.r()))
    v.set(nx/rx,h/ry,nz/rz).normalize()
-   if(balls){this.knob(name,x+rx*nx*(d-.04),y+ry*h*(d-.04),z+rz*nz*(d-.04),s,[v.x,v.y,v.z],{...o,ao,tint:o.tints?o.tints[(this.r()*o.tints.length)|0]:o.tint});continue}
+   if(balls){this.knob(name,x+rx*nx*(d-.04),y+ry*h*(d-.04),z+rz*nz*(d-.04),s,[v.x,v.y,v.z],{...o,many:n>20,ao,tint:o.tints?o.tints[(this.r()*o.tints.length)|0]:o.tint});continue}
    this.card(name,x+rx*nx*d,y+ry*h*d-(up?s*.35:0),z+rz*nz*d,s,s,{sway:.35,...o,yaw,pitch:up?tilt+.7:tilt,roll:up?(this.r()-.5)*.6:this.r()*6.3,ao:ao*(o.ao??1),tint:o.tints?o.tints[(this.r()*o.tints.length)|0]:o.tint,n:[v.x*.75,v.y*.75+.35,v.z*.75]})
   }
  }
