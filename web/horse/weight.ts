@@ -52,7 +52,7 @@ export function gathers(m:Mood,s:Float32Array,free:number,c:Course,version:numbe
  // A horse that has made up his mind to stop forgets the fence, and the core shows it to him once more two ticks before he does: nobody gathers himself in those.
  const knows=version<strides?1:1-smooth((.40-u)/.12)*(1-(air?Math.max(smooth(was(s[36],s[19]*s[43])/.45)*ebbs(s[36],s[19]*s[43],.14),smooth(s[19]*s[43]/.14)):smooth(readiness(s,version)/.45)))
  // The push counts seconds and not shares of the flight: over a low fence, taken fast, it lasts longer than free.
- if(version>=strides){const t=air?s[19]*s[43]:-1,ready=readiness(s,version);m.up+=here*need*(rears(ready,s[7],t,s[10])+keeps(s[18],t)+(air?0:crouches(s[16],s[7],s[10])));m.neck-=here*need*stretches(ready,s[7],t,s[10]);m.pitch-=here*need*leans(s[18],t);const load=here*need*squats(ready,t,s[4]);m.sink+=.12*load;m.tuck+=.05*load}
+ if(version>=strides){const t=air?s[19]*s[43]:-1,ready=readiness(s,version);m.up+=here*need*(rears(ready,s[7],t,s[10])+keeps(s[18],t)+(air?0:crouches(s[16],s[7],s[10])));m.neck-=here*need*stretches(ready,s[7],t,s[10]);m.pitch-=here*need*leans(s[18],t);const load=here*need*squats(ready,t,s[4]);m.sink+=.105*load;m.tuck+=.05*load}
  if(free<=0)return
  const down=w*need*sits*knows*smooth((2.25-u)/1.25),up=w*need*knows*smooth((1.15-u)/.95)
  if(!down)return
@@ -70,7 +70,7 @@ export const steeply=(s:Float32Array)=>{const x=4.905*s[43]/Math.max(3.5,s[4]);r
 // t is counted from the first forefoot, below nought in the air. h is the fence he jumps or has just jumped,
 // propped whether the picture sets his forelegs straight (jump/landing.ts); it does not in the country. lead: the one he landed on, he may have changed it since. steady: 1, and less for who pecks (jump/peck.ts), he is down in front already.
 export function lands(m:Mood,s:Float32Array,t:number,h:number,version:number,propped=true,lead=s[8],steady=1){
- if(study.off||version<22||!(t>-.1&&t<1.3))return
+ if(study.off||version<22||!(t>-.17&&t<1.3))return
  if(propped&&version>=strides)m.up+=holds(t,clip((h-.80)/.70))
  if(t<0)return
  if(propped&&version>=strides){
@@ -78,7 +78,7 @@ export function lands(m:Mood,s:Float32Array,t:number,h:number,version:number,pro
   m.up-=(.02+.06*Math.max(0,steep))*deep+low(t,size);m.pitch-=.07*deep;m.chest-=.05*deep
   // The heaviest moment has to be seen: the croup stays up while the forehand sinks, and only then the hind legs swing through under him. Against
   // the fall of his forehand he throws up his neck. That began when he was at the bottom already, two tenths of a second late.
-  m.sink-=.085*steady*size*bell(t-.02,.11,.02,.14);m.neck+=.20*steady*size*bell(t,.09,.03,.16)
+  m.sink-=.085*steady*size*bell(t-.02,.11,.02,.14);m.neck+=.20*steady*size*bell(t,.10,.02,.16)
   // The player sits behind him and sees none of that. After a landing the croup sank exactly as low as in every plain stride, to 1.45 m. The hind feet
   // take over what is left of the fall: the quarters sit down on them, up to seven centimetres lower, come up again, and the hips give way to one side and the other.
   const sits=steady*size*bell(t-.24,.11,.03,.18);m.sink+=.13*sits;m.tuck+=.14*sits

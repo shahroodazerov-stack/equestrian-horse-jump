@@ -22,7 +22,7 @@ assert.equal(carries(0,.9,false,Infinity),1);assert.equal(carries(1,1,false,9),0
 assert.equal(squats(.4,-1,5.5),0);assert(squats(.80,-1,5.5)>.8&&squats(1,-1,5.5)>.5&&squats(1,-1,5.5)<squats(.80,-1,5.5));assert.equal(squats(.2,.17,5.5),0);assert.equal(squats(1,-1,8),0)
 // However far he had got ready: the core has let go of it within a fifth of a second, and nothing that hangs on it may be cut off then. And who was still
 // getting ready in the tick before does not stop dead as he goes off: from there on, over the take-off, that was three times as hard (.0145, .0277 and .1384).
-for(let had=.3;had<=1.001;had+=.05)for(const [name,f,most] of [['forehand',(r,t)=>rears(r,1,t),.010],['neck',(r,t)=>stretches(r,1,t),.011],['quarters',(r,t)=>.12*squats(r,t,5.5),.010],['carriage',(r,t)=>carries(r,1,t>=0,Infinity,t),.05]] as [string,(ready:number,time:number)=>number,number][]){
+for(let had=.3;had<=1.001;had+=.05)for(const [name,f,most] of [['forehand',(r,t)=>rears(r,1,t),.010],['neck',(r,t)=>stretches(r,1,t),.011],['quarters',(r,t)=>.105*squats(r,t,5.5),.010],['carriage',(r,t)=>carries(r,1,t>=0,Infinity,t),.05]] as [string,(ready:number,time:number)=>number,number][]){
  const v=Array.from({length:36},(_,k)=>k<6?f(Math.min(1,Math.max(0,had+(k-5)/24)),-1):f(Math.max(0,had-(k-5)/24),(k-6)/120))
  for(let k=2;k<36;k++)assert(Math.abs(v[k]-2*v[k-1]+v[k-2])<most,`${name}, ready for ${had.toFixed(2)}: cut off ${k-6} ticks after he went off, by ${(v[k]-2*v[k-1]+v[k-2]).toFixed(4)}`)
 }

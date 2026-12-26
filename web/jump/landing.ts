@@ -91,7 +91,8 @@ export function props(time:number,high:number,leading:number,speed=5){
 // size is how big the jump was, 0 to 1.
 // Only until the second foot stands too: held up for a tenth of a second longer the withers stopped at 1.68 m, as high as at the top of a stride, and both forelegs
 // stood like columns under a horse that weighed nothing (found by the critic).
-export const holds=(time:number,size:number)=>(.075+.05*size)*ramp(time,-.09,.045)*(1-ramp(time,.03,.17))
+// It comes with the last sixth of a second of the flight: begun later, it stopped his fall in the air, with five times his weight and before a foot was on the ground.
+export const holds=(time:number,size:number)=>(.075+.05*size)*ramp(time,-.16,.08)*(1-ramp(time,.03,.17))
 // How deep he goes into the two forelegs, 0 to 1: the chest drops between the shoulder blades and the elbows close, while knee and hoof stay. Deepest an eighth of a
 // second after the touch, 23 cm below where he was in it. He comes up again as the hind feet take over.
 export const loads=(time:number,size:number)=>size*ramp(time,.02,.14)*(1-ramp(time,.12,.29))
