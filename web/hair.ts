@@ -169,7 +169,7 @@ export function hairMaterial(o:Options){
    // Hold the coverage as the strands shrink below a pixel, and let them
    // merge into one soft sheen in place of a glitter of separate hairs.
    float lod=clamp(log2(max(length(dFdx(lockAt)*vec2(1.,.4)),length(dFdy(lockAt)*vec2(1.,.4)))*512.),0.,6.),merge=smoothstep(1.2,3.6,lod);
-   ${o.strand?o.strand.ribbon?'if(st.g*(1.+.22*lod)+merge*.30*smoothstep(0.,.12,st.g)<coverAt+.42*smoothstep(.45,1.,lockAt.y))discard;':'':o.own?`{
+   ${o.strand?o.strand.ribbon?'// Out of the skin it comes hair by hair: with whole ends side by side the parting was a saw.\n   if(st.g*(1.+.22*lod)+merge*.30*smoothstep(0.,.12,st.g)<coverAt+.42*smoothstep(.45,1.,lockAt.y)+(.62-.30*merge)*smoothstep(.17,.01,lockAt.y))discard;':'':o.own?`{
     // Near the dock single hairs come out of the coat.
     float a=st.g*(1.+.22*lod)+merge*.5*smoothstep(0.,.12,st.g),cut_=coverAt+(.52-.30*merge)*smoothstep(.118,.062,lockAt.y);
     ${o.thin?`// Under strands the locks are only what is dark between those. Cut out hard, their gaps stood in the outline as rows of dots.
@@ -290,7 +290,7 @@ export function hairMaterial(o:Options){
  }
  // A mane lies open to the sky and to every lamp of the ring, with hair beside hair: half
  // of what a single strand would mirror is lost on the next.
- m.customProgramCacheKey=()=>'hair-33'+[!!o.own,!!o.solid,!!o.scalp,!!o.sway,!!o.fine,!!o.below,...(o.pied?['pied']:[]),...(o.thin?[o.bare?'thin-bare':'thin']:[]),...(o.strand?['strand'+[o.strand.last,o.strand.scale,!!o.strand.ribbon,!!o.strand.bare,veil]]:[])].join()
+ m.customProgramCacheKey=()=>'hair-34'+[!!o.own,!!o.solid,!!o.scalp,!!o.sway,!!o.fine,!!o.below,...(o.pied?['pied']:[]),...(o.thin?[o.bare?'thin-bare':'thin']:[]),...(o.strand?['strand'+[o.strand.last,o.strand.scale,!!o.strand.ribbon,!!o.strand.bare,veil]]:[])].join()
  return m
 }
 // The hair of a rider far away, as one of the pieces of web/people/suit.ts: the same strands

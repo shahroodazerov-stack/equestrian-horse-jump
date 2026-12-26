@@ -36,7 +36,8 @@ for(const head of [-.38,-.25,-.15,0,.15,.3]){
 // Every horse carries them his own way: Mistral hangs them out, Orion has them up, Vesper keeps one behind her. Laid flat they are alike.
 {const of_=(n:number,e:number,k=1)=>{const now=carried(upright(),fit.ear,builds[n]);lay(now,k,e,0);return new T.Vector3(...folded(now,k,[tip.x,tip.y,k?tip.z:-tip.z]))},plain=at(tip,0,0).sub(root)
  // Whoever sits on her looks into a wide V (slice 22): the sculpture held the tips a hand apart, films from a helmet show them nearly two breadths of the neck apart.
- const out=of_(0,0).z-plain.z,pair=of_(0,0,0);assert.ok(out>.010&&out<.035&&of_(4,0).z>of_(0,0).z+.015&&of_(1,0).z<of_(0,0).z-.008,`out ${out}, ${of_(4,0).z-of_(0,0).z}, ${of_(1,0).z-of_(0,0).z}`);assert.ok(Math.hypot(pair.x-of_(0,0).x,-pair.z-of_(0,0).z)>.004,'two ears like twins');const l=of_(5,0,0),r=of_(5,0);assert.ok(l.x<r.x-.012,'she listens with neither');for(const n of [1,2,3,4,5])assert.ok(of_(n,-1).distanceTo(of_(0,-1))<1e-3)}
+ // Five centimetres on each side while he is calm (slice 23), so the one who hangs them out has less far to go; over a fence they come together.
+ const out=of_(0,0).z-plain.z,pair=of_(0,0,0);assert.ok(out>.040&&out<.062&&of_(4,0).z>of_(0,0).z+.008&&of_(1,0).z<of_(0,0).z-.008,`out ${out}, ${of_(4,0).z-of_(0,0).z}, ${of_(1,0).z-of_(0,0).z}`);assert.ok(Math.hypot(pair.x-of_(0,0).x,-pair.z-of_(0,0).z)>.004,'two ears like twins');assert.ok(of_(0,1).z<of_(0,0).z-.030,'pricked they stay apart');const l=of_(5,0,0),r=of_(5,0);assert.ok(l.x<r.x-.012,'she listens with neither');for(const n of [1,2,3,4,5])assert.ok(of_(n,-1).distanceTo(of_(0,-1))<1e-3)}
 // One ear alone is at the rider: it stands, however far it has gone back, and leans by 34 degrees. By 22 one could not
 // tell it from a pricked ear from in front.
 {const now=upright();lay(now,1,-1,0,.2);assert.ok(now[7]===0&&now[4]>.55&&now[4]<.62);lay(now,1,-1,0,-.95);assert.ok(now[7]>.9)}

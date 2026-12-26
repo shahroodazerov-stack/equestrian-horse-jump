@@ -26,13 +26,14 @@ export type Ears=Float32Array
 export const upright=():Ears=>new Float32Array([0,along[2],0,0,0,along[2],0,0,fit.ear[0],fit.ear[1],Math.abs(fit.ear[2]),0,0,0,0,0,0])
 // The ears of one body. One hangs them out to the side like a mule, one has them straight up, one keeps the left ear with whoever stands
 // behind her. Pricked ears are nearly alike on all of them, and so are flat ones.
-// leans: how far the tips stand out beyond that of the sculpture.
-const leans=.17
+// leans: how far the tips stand out beyond that of the sculpture as long as nothing is the matter: in films from a helmet 1.7 breadths of the
+// neck lie between them. On a fence they come together.
+const leans=.31
 export function carried(now:Ears,root:readonly number[],b:Readonly<Build>):Ears{
  // The sculpture held them like a rabbit, side by side. From the saddle a living horse shows a wide V, and no two ears of one stand alike.
  const own_=Math.sin(1.3+9.7*b.ear+5.3*b.shell+3.1*b.apart+2*b.tips)
  now.set([root[0],root[1],Math.abs(root[2])],8)
- for(let j=0;j<2;j++){const behind=Math.max(0,j?-b.listens:b.listens),lop=b.lop,odd=(j?1:-1)*own_;now.set([(lop>0?.04:.10)*lop+.22*behind+.035*odd,leans+(lop>0?.32-.6*leans:.17)*lop+.05*behind+.030*odd,(b.turned>0?-.65:-.40)*b.turned-.60*behind-.13*odd-.05],11+3*j);lay(now,j,0,0)}
+ for(let j=0;j<2;j++){const behind=Math.max(0,j?-b.listens:b.listens),lop=b.lop,odd=(j?1:-1)*own_;now.set([(lop>0?.04:.10)*lop+.30*behind+.035*odd,leans+(lop>0?.32-.6*leans:.17)*lop+.05*behind+.030*odd,(b.turned>0?-.65:-.40)*b.turned-.60*behind-.13*odd-.05],11+3*j);lay(now,j,0,0)}
  return now
 }
 const known=new WeakMap<T.Skeleton,Ears>()
@@ -48,7 +49,7 @@ export function lay(now:Ears,j:number,e:number,head:number,other=e){
  now[4*j]=Math.min(160*deg,crest-PHI)*flat+34*deg*smooth(t/.55)*(1-flat)
  now[4*j+1]=along[2]+(.19+.40*Math.max(0,-head-.10)-along[2])*flat+.10*smooth(t/.5)*(1-flat)
  now[4*j+2]=-85*deg*smooth(t/.62);now[4*j+3]=flat
- const own=(1-smooth(t/.62))*(1-.6*Math.max(0,e));for(let k=0;k<3;k++)now[4*j+k]+=own*now[11+3*j+k]
+ const own=(1-smooth(t/.62))*(1-.78*smooth(Math.max(0,e)*1.15));for(let k=0;k<3;k++)now[4*j+k]+=own*now[11+3*j+k]
 }
 const t_={x:0,y:0}
 // The angle of the head against the neck out of two matrices.
