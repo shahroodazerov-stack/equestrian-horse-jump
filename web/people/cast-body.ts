@@ -37,12 +37,12 @@ export const fine=12
 // The light of the ring on people, from whoever was dressed last: the numbers of the crowd, which go on living.
 export const lit:{live?:Record<string,T.IUniform>}={}
 // How dark the line is where the upper lashes grow, how much brown the skin has, and the iris: its edge, its middle and how dark the ring is.
-const looks:Record<string,{deep:number,line?:number,tan?:number,shaves?:number,rim:readonly [number,number,number],heart:readonly [number,number,number],ring:number}>={
- tomek:{line:.85,deep:0,rim:[.046,.021,.008],heart:[.105,.052,.020],ring:.60},                       // light brown
+const looks:Record<string,{deep:number,line?:number,tan?:number,shaves?:number,lined?:number,rim:readonly [number,number,number],heart:readonly [number,number,number],ring:number}>={
+ tomek:{line:.85,lined:.35,deep:0,rim:[.046,.021,.008],heart:[.105,.052,.020],ring:.60},                       // light brown
  hanneke:{deep:0,rim:[.105,.125,.140],heart:[.240,.250,.235],ring:.72},                     // pale grey
  philippa:{deep:.78,rim:[.014,.0070,.0040],heart:[.042,.0190,.0080],ring:.45},              // dark brown
  madame:{line:.7,deep:0,tan:.12,rim:[.050,.066,.040],heart:[.135,.120,.052],ring:.66},                      // green with some brown
- president:{line:.4,deep:0,tan:.30,rim:[.070,.110,.165],heart:[.200,.245,.290],ring:.60},                   // blue, washed out
+ president:{line:.4,lined:1,deep:0,tan:.30,rim:[.070,.110,.165],heart:[.200,.245,.290],ring:.60},                   // blue, washed out
  steward:{line:.8,deep:.30,tan:.24,shaves:1,rim:[.018,.0090,.0045],heart:[.060,.0270,.0100],ring:.50},               // dark brown
  groom:{line:.7,deep:0,rim:[.034,.040,.022],heart:[.110,.088,.034],ring:.62}}                       // hazel
 // Where the two balls lie in the resting head, and how large they are.
@@ -227,7 +227,7 @@ export function body(who:string,stage:T.IUniform<T.DataTexture>,live:Record<stri
   let from:TexImageSource=i;if(low){const c=document.createElement('canvas');c.width=c.height=1024;const x=c.getContext('2d')!;x.drawImage(i,0,0,1024,1024);from=c}
   const t=new T.Texture(from as HTMLImageElement);t.flipY=false;t.premultiplyAlpha=false;if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=low?2:8;t.needsUpdate=true;pictures.set(key,{t,of:1});return t}
  const eyes=eyesOf(pack);lashesOf(pack,eyes);const own=looks[who]??looks.steward
- const uniforms:Record<string,T.IUniform>={...live,stage,row_:{value:0},face_:{value:new Float32Array(6)},colour_:{value:texture(colour,true)},slope_:{value:texture(slope,false)},eyes_:{value:eyes.at},ball_:{value:eyes.r},watch_:{value:new T.Vector4(0,1.6,0,0)},mane_:{value:0},roots_:{value:new T.Vector3(...(manes[who]?.root??[0,0,0])).multiplyScalar(.90)},under_:{value:manes[who]?.under??.40},rim_l:{value:own.line??0},deep:{value:own.deep},tan_:{value:own.tan??0},shaves_:{value:own.shaves??0},rim_:{value:new T.Vector3(...own.rim)},heart_:{value:new T.Vector3(...own.heart)},ring_:{value:own.ring},dyed_:{value:new T.Vector4(...(pack.dye??[0,0,0]),pack.dye?1:0)},
+ const uniforms:Record<string,T.IUniform>={...live,stage,row_:{value:0},face_:{value:new Float32Array(6)},colour_:{value:texture(colour,true)},slope_:{value:texture(slope,false)},eyes_:{value:eyes.at},ball_:{value:eyes.r},watch_:{value:new T.Vector4(0,1.6,0,0)},mane_:{value:0},roots_:{value:new T.Vector3(...(manes[who]?.root??[0,0,0])).multiplyScalar(.90)},under_:{value:manes[who]?.under??.40},rim_l:{value:own.line??0},deep:{value:own.deep},tan_:{value:own.tan??0},shaves_:{value:own.shaves??0},lined_:{value:own.lined??0},rim_:{value:new T.Vector3(...own.rim)},heart_:{value:new T.Vector3(...own.heart)},ring_:{value:own.ring},dyed_:{value:new T.Vector4(...(pack.dye??[0,0,0]),pack.dye?1:0)},
   cut_:{value:tailored.has(who)?1:0},skirt_:{value:skirted.has(who)?1:0},legs_:{value:legsOf(pack)},swap_:{value:[0,1,2].map(()=>new T.Vector4(1,1,1,0))},into_:{value:[0,1,2].map(()=>new T.Vector4())},lift_:{value:[new T.Vector4(),new T.Vector4()]},hand_:{value:[new T.Vector2(),new T.Vector2()]},...sleevesOf(pack),ears_:{value:earsOf(pack)}}
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.9,side:T.DoubleSide,alphaToCoverage:!low})
  m.onBeforeCompile=q=>{
@@ -237,7 +237,7 @@ export function body(who:string,stage:T.IUniform<T.DataTexture>,live:Record<stri
  uniform highp sampler2D stage;uniform int row_;uniform sampler2D colour_,slope_;uniform vec4 dyed_,swap_[3],into_[3];uniform vec3 ears_[2];
  ${sewn}
  varying vec3 at_,slant_;varying vec4 turn_;varying vec2 on_;flat varying float kind_;vec3 lean_;float mouth_=1.,shut_,gloss_,free_,iris_,fuzz_,fold_,ear_,open_;vec3 calm_,strand_;
- uniform vec3 rim_,heart_,roots_,eyes_[2];uniform float deep,tan_,shaves_,rim_l,ring_,ball_,under_;varying vec3 rest_;flat varying vec3 look_,hole_;varying float below_;
+ uniform vec3 rim_,heart_,roots_,eyes_[2];uniform float deep,tan_,shaves_,lined_,rim_l,ring_,ball_,under_;varying vec3 rest_;flat varying vec3 look_,hole_;varying float below_;
 ${crowdLight}
  float hh(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
  float nn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -261,7 +261,9 @@ ${crowdLight}
   #define HALL_ 0.
  #endif
  // Where hair begins there are single roots, not a grey haze that gets thicker.
- float rooted_(float a){vec3 e_=(rest_-ears_[rest_.z>0.?1:0])*vec3(1.,.72,1.);a*=1.-smoothstep(.030,.018,length(e_.xy))*smoothstep(-.016,-.004,(rest_.z>0.?1.:-1.)*e_.z);if(a<=0.)return 0.;float s_=.65*nn(rest_*vec3(420.,360.,1900.))+.35*nn(rest_*1700.+3.);return clamp(mix(a,mix(a,smoothstep(.30,1.,a+.8*(s_-.5)),.75),smoothstep(.0030,.0008,length(fwidth(rest_)))),0.,1.);}
+ float rooted_(float a){vec3 e_=(rest_-ears_[rest_.z>0.?1:0])*vec3(1.,.72,1.);a*=1.-smoothstep(.030,.018,length(e_.xy))*smoothstep(-.016,-.004,(rest_.z>0.?1.:-1.)*e_.z);if(shaves_>0.){vec3 r_=rest_-vec3(eyes_[0].x+.012,eyes_[0].y,0.);a*=1.-exp(-pow((abs(r_.z)-.041)/.013,2.))*smoothstep(.071,.060,r_.y)*smoothstep(.034,.044,r_.y);}if(a<=0.)return 0.;float s_=.65*nn(rest_*vec3(420.,360.,1900.))+.35*nn(rest_*1700.+3.);return clamp(mix(a,mix(a,smoothstep(.30,1.,a+.8*(s_-.5)),.75),smoothstep(.0030,.0008,length(fwidth(rest_)))),0.,1.);}
+ // Furrows across a brow, from between the eyes: long, soft, none of them straight and none whole.
+ float furrow_(vec3 p){if(lined_<.8)return 0.;float h_=0.,z_=abs(p.z);for(int i=0;i<3;i++){float f=float(i),y_=.0285+.0098*f+.0022*sin(p.z*70.+f*2.1)-1.1*p.z*p.z+.0008*sin(p.z*330.+f*4.),d_=(p.y-y_)/.00125;h_-=.00042*exp(-d_*d_)*smoothstep(.050-.006*f,.026,z_)*(.55+.45*sin(p.z*95.+f*3.7));}return h_*step(-.055,p.x);}
  // The skin of a face from near by, in metres: pores a millimetre apart, and under them the unevenness of what lies below.
  float grain_(vec3 p,float fine_){return -.000055*fine_*smoothstep(.52,.86,nn(p*1250.))+.00007*nn(p*410.+5.)+.00010*nn(p*170.+9.);}
  float hides(vec3 p,vec3 n,vec3 a,vec3 b,float r){vec3 k=b-a,d=a+k*clamp(dot(p-a,k)/max(1e-5,dot(k,k)),0.,1.)-p;float l=length(d);return max(0.,dot(n,d)/l)*min(1.,r/l)*smoothstep(r*1.02,r*1.45,l)*smoothstep(.42,.10,l);}
@@ -296,6 +298,9 @@ ${crowdLight}
   // below the bone, and none of it even. Who stands beside a ring for years has more of it than the pictures of the skin.
   if(flesh_){
    vec3 r_=rest_-vec3(eyes_[0].x+.012,eyes_[0].y,0.);float z_=abs(r_.z),y_=r_.y,on=step(-.055,r_.x)*step(-.13,y_)*step(z_,.09),head_=step(-.17,y_)*step(-.20,r_.x)*step(z_,.10);
+   // The photograph of an old skin has short dark scratches on brow and temple. Three long soft furrows are what stays of them.
+   if(lined_>0.){float old_=min(1.,lined_*2.)*head_*max(smoothstep(.016,.026,y_),smoothstep(.050,.058,z_)*smoothstep(-.050,-.030,y_));vec3 far_=texture2D(colour_,on_,3.2).rgb;c_.rgb=mix(c_.rgb,mix(far_,c_.rgb,.18),old_*step(.35,open_));
+    vec3 m_=texture2D(slope_,on_,3.).xyz*2.-1.;if(dot(m_,m_)>.3&&dot(n_,n_)>.2){m_=normalize(m_);m_+=2.*cross(q_.xyz,cross(q_.xyz,m_)+q_.w*m_);lean_=normalize(mix(lean_,m_,.85*old_));}}
    vec3 b_=r_*vec3(1.,1.,.93)+vec3(0.,0.,.004*sign(r_.z));float patch_=.62*sin(b_.x*395.+1.9*sin(b_.z*310.+b_.y*120.))*sin(b_.y*345.+1.7*sin(b_.x*260.+1.))+.38*sin(b_.z*890.+1.6*sin(b_.y*610.))*sin(b_.y*760.+b_.x*540.+1.5*sin(b_.z*480.+2.));
    float cheek_=exp(-pow((z_-.044)/.020,2.)-pow((y_+.034)/.019,2.))*on,tip_=smoothstep(.018,.007,z_)*smoothstep(-.020,-.034,y_)*smoothstep(-.054,-.045,y_)*on,brow_=smoothstep(.018,.034,y_)*on,orbit_=exp(-pow((z_-.031)/.0185,2.)-pow((y_-.0015)/.0135,2.))*on;
    vec2 l_=vec2(-.0235,-.0265),q0_=vec2(z_-.062,y_+.033);float t_=clamp(dot(q0_,l_)/dot(l_,l_),0.,1.),d_=length(q0_-l_*t_),fall_=exp(-d_*d_/(.0082*.0082))*on*smoothstep(-.05,.25,t_);
@@ -312,12 +317,12 @@ ${crowdLight}
    gloss_=mix(gloss_,max(.33,gloss_-.18),grease_);
    // A brow in the picture is a patch with an edge, as if stuck on. Skin shows between its hairs, which lie outwards and up.
    {float side_=rest_.z>0.?1.:-1.,l_=dot(c_.rgb,vec3(.35,.50,.15)),in_=smoothstep(.006,.011,y_)*smoothstep(.050,.044,y_)*smoothstep(.066,.058,z_)*on*(1.-smoothstep(.2,.5,deep))*smoothstep(.0011,.0005,px_);
-    float gap_=nn(vec3((y_-.42*z_)*2300.,(z_+.42*y_)*260.,3.*side_)),dark_=smoothstep(.20,.09,l_);c_.rgb*=1.+in_*dark_*(1.5*smoothstep(.46,.84,gap_)-.12);}
+    float lie_=.10+.55*nn(vec3(y_*210.,z_*170.,side_*2.)),gap_=.6*nn(vec3((y_-lie_*z_)*3300.,(z_+lie_*y_)*330.,3.*side_))+.4*nn(vec3((y_-(lie_-.25)*z_)*4600.,z_*420.,5.*side_)),dark_=smoothstep(.20,.09,l_);c_.rgb*=1.+in_*dark_*(1.35*smoothstep(.44,.74,gap_)-.10);}
    // The edge of a lid is the darkest line in a face: there the lashes grow (skin-shader.ts).
    {vec3 g_=rest_-eyes_[rest_.z>0.?1:0];float out_=length(g_)-ball_,edge_l=smoothstep(.0030+px_,.0016,out_)*step(.25*ball_,g_.x)*step(abs(g_.z),ball_*1.15)*smoothstep(-.35,.25,g_.y/ball_+.35);c_.rgb*=mix(vec3(1.),vec3(.16,.115,.10),rim_l*edge_l);}
    if(mid_>0.){
     const float E=.00022;float fine_=near_*(.45+.55*clamp(tip_+cheek_+.7*brow_+.6*crown_,0.,1.))*(1.-.6*orbit_);vec3 a_=abs(lean_.y)<.9?normalize(cross(lean_,vec3(0.,1.,0.))):vec3(1.,0.,0.),o_=cross(lean_,a_);
-    float h0_=grain_(rest_,fine_),h1_=grain_(rest_+a_*E,fine_),h2_=grain_(rest_+o_*E,fine_);lean_=normalize(lean_-mid_*((h1_-h0_)*a_+(h2_-h0_)*o_)/E);c_.rgb*=1.+clamp(h0_/.00006,-1.,0.)*.16*fine_;}
+    float h0_=grain_(rest_,fine_)+furrow_(r_),h1_=grain_(rest_+a_*E,fine_)+furrow_(r_+a_*E),h2_=grain_(rest_+o_*E,fine_)+furrow_(r_+o_*E);c_.rgb*=exp(vec3(330.,430.,470.)*min(0.,furrow_(r_)));lean_=normalize(lean_-mid_*((h1_-h0_)*a_+(h2_-h0_)*o_)/E);c_.rgb*=1.+clamp(h0_/.00006,-1.,0.)*.16*fine_;}
    c_.rgb*=exp(-vec3(.055,.34,.31)*(1.-.75*deep)*blood_-mix(vec3(.22,.36,.53),vec3(.33,.37,.42),deep)*brown_*mix(.4,1.,head_))*(1.-.10*fall_);
    // The blue is measured in photographs, as on the riders. A neck was the yellowest of all.
    c_.b*=1.06+.18*(1.-head_*smoothstep(-.145,-.095,y_));c_.rgb*=mix(vec3(1.),vec3(.94,1.15,1.38),deep);
@@ -332,7 +337,7 @@ ${crowdLight}
   if(kind_>3.5&&kind_<4.5&&hole_.x>8.){
    float side_=abs(rest_.z),white_=smoothstep(.42,.60,min(c_.r,min(c_.g,c_.b))/max(max(c_.r,max(c_.g,c_.b)),1e-3))*smoothstep(.06,.20,c_.r),row_=mix(1.,.16,smoothstep(.0135,.0265,side_));
    float which_=side_<.0084?0.:side_<.0148?1.:side_<.0220?2.:3.,odd_=hh(vec3(which_,rest_.z>0.?1.:2.,3.));
-   vec3 enamel_=mix(1.,.74,deep)*mix(vec3(.36,.348,.322),vec3(.32,.297,.255),which_<.5?0.:which_<1.5?.35:1.)*(.86+.22*odd_);
+   vec3 enamel_=mix(1.,.50,deep)*mix(vec3(.62,.595,.545),vec3(.55,.505,.430),which_<.5?0.:which_<1.5?.35:1.)*(.86+.22*odd_);
    c_.rgb*=mix(vec3(.80)*mix(1.,.45,smoothstep(.010,.026,side_)),enamel_*row_,white_);mouth_=mix(1.,row_,.8);}
   // In the ground of a fold there is less light than on its ridge.
   diffuseColor=vec4(c_.rgb,cover_);
@@ -387,7 +392,7 @@ ${crowdLight}
    if(kind_<.5&&gloss_>.90)reflectedLight.indirectSpecular*=.35;
    if(kind_>1.5&&kind_<2.5)reflectedLight.indirectSpecular*=.55;}`)
  }
- m.customProgramCacheKey=()=>'cast-body-30'+low
+ m.customProgramCacheKey=()=>'cast-body-31'+low
  const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});depth.onBeforeCompile=q=>dressed(q,uniforms,false);depth.customProgramCacheKey=()=>'cast-shadow-3'
  const mesh=new T.Mesh(g,m);mesh.name=who[0].toUpperCase()+who.slice(1);mesh.customDepthMaterial=depth;mesh.castShadow=mesh.receiveShadow=true;mesh.matrixAutoUpdate=false;mesh.visible=false
  // The points come from the stage, so the frustum is asked about the place.
