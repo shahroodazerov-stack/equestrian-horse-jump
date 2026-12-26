@@ -186,7 +186,7 @@ function skull(b:Readonly<Build>,X:number,Y:number,Z:number,side:number,face:num
  // Before all of that the head of living horses. Round the eye its bend is one push, so the lids lie as they did; the ear goes along with its root.
  const near=1-S(er,.036,.052);mean(X-near*ex-root*rx,Y-near*ey-root*ry,side-near*ez-root*rz,M);F[0]=(dx+M[0])*face;F[1]=(dy+M[1])*face;F[2]=(dz+w*M[2])*face
 }
-const waist=.13,opens=.27
+const waist=.13,opens=.26
 // Moves one point. Neck and head first, in frames of their own, then the trunk, then
 // the legs. All parts read the place in the standing horse, so their order is no matter.
 export function displace(b:Readonly<Build>,x:number,y:number,z:number,out:number[]|Float64Array){
@@ -205,7 +205,8 @@ export function displace(b:Readonly<Build>,x:number,y:number,z:number,out:number
    dz+=waist*z*G(s,.77,.19)*(1-S(h,.115,.190))*on
    // And at its foot the neck opens into the shoulders. Whoever sits behind it sees it grow towards him to twice of what it is behind
    // the ears, and past it on both sides the blades: here it came as a plank, 25 cm from the headpiece to the cloth.
-   dz+=opens*z*G(s,.13,.22)*S(x,.43,.56)*(1-S(h,.100,.200))*S(h,-.10,.04)
+   // It ends above the folds of skin at the back of the blade (y 1.34 to 1.40): widened as well, those stood on edge, black from the side.
+   dz+=opens*z*G(s,.13,.22)*S(x,.43,.56)*(1-S(h,.100,.200))*S(h,-.16,0)*S(y,1.42,1.56)
    dx-=q2*(up+base);dy+=q2*(up+base);dz+=.30*b.crest*z*G(s,.56,.32)*S(h,.06,.17)*rise+.20*b.work*z*G(s,.26,.26)*S(h,-.02,.14)*rise
   }
   // Behind the ears and under the throat, where the head is set on.

@@ -16,14 +16,14 @@ export const lobes:readonly Lobe[]=[
  // the upper end of the blade, before the cloth: whoever looks down between his hands sees it come up on one side and then on the other,
  // by as much as the trunk sinks between the two blades
  ['shoulder',.575,1.520,.150,.092,-52,24,.1,.45,1],
- ['shoulder',.830,1.570,.250,.078,58,11,.45,-.2,1],
+ ['shoulder',.835,1.555,.245,.074,58,9,.45,-.2,1],
  // from the back of the blade to the point of the elbow, and the front of the forearm
  ['triceps',.505,1.195,.175,.098,-68,12,0,0,1],
  ['triceps',.630,.890,.130,.044,88,3.5,.5,0,1],
  ['breast',.785,1.155,.130,.098,76,11,1,-.15,.6],
  // splenius along the upper half of the neck
- // From the saddle one looks down on it: there it is a long swell left and right of the crest.
- ['neck',.795,1.735,.285,.080,42,15,0,.25,1],
+ // From the saddle one looks down on it: there it is a long swell left and right of the crest. It ends above the rein, which would vanish in it.
+ ['neck',.775,1.765,.285,.062,42,15,0,.25,1],
  // and the upper edge of it, a hand under the band of the mane, where the light from above runs along it
  ['neck',.735,1.812,.250,.058,44,19,-.2,.7,1],
  ['loin',-.450,1.520,.150,.080,4,8,0,.8,.8],
