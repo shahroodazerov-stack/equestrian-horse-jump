@@ -457,9 +457,11 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
  const soft=g.lamps||!g.sun?1:Math.min(1,.23+.812*Math.max(.22,g.sun.y/g.sun.length()))
  // Under the open sky light falls into every print from all sides, and the shadow in it is thin. Drawn as dark as in a hall,
  // the rims of a hundred prints join up and the sand looks like mud that has dried and cracked.
- const open=g.lamps||!g.sun?0:1
+ // A hall at night has a hundred lamps on all sides, and it is the same there. Only under the glass roof of Paris the light
+ // comes from one side and every print has its shadow.
+ const open=g.lamps||g.sun?1:0
  mat.onBeforeCompile=shader=>{
-  Object.assign(shader.uniforms,{groundColour:{value:albedo},sandLay:{value:lay},sandBase:{value:new T.Vector3(...g.base)},groundTint:{value:new T.Vector3(...g.colour.map((v,i)=>v/g.base[i]))},
+  Object.assign(shader.uniforms,{groundColour:{value:albedo},sandLay:{value:lay},sandBase:{value:new T.Vector3(...g.base)},groundTint:{value:new T.Vector3(...g.colour.map((v,i)=>v/g.base[i]*(g.lamps?1.16:1)))},
    ...(near?{sandNear:{value:near.relief},sandGrain:{value:crumb??null},sandWide:{value:near.wide},sandArea:{value:near.area},sandFine:{value:near.close},sandFineArea:{value:near.closeArea}}:{ridden:{value:ridden}})})
   shader.vertexShader='varying vec2 groundAt;varying float groundLift;\n'+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n groundAt=(modelMatrix*vec4(transformed,1.)).xz;groundLift=transformed.y;')
   shader.fragmentShader=`
