@@ -28,6 +28,9 @@ const known:Record<string,number[]>={autumn:[13],alps:[14],jungle:[13],shore:[8]
 // Everybody wants to see him go. From the box to the third fence they stand as deep as at the water, and
 // that is what a rider remembers of a great event: a lane of people, and then the park.
 export const opening=3
+// After that one fence is full and the next nearly empty: people stand where they see two at once, near the way in,
+// or where somebody has just fallen, and never the same number everywhere.
+const drawOf=(q:number)=>q<.30?30+60*q:q<.60?72+110*(q-.30):138+80*(q-.60)
 export const fences=(c:Course)=>c.g.filter(g=>g.k&&!g.alt&&g.num>0)
 export function famous(c:Course,g:Gate){return fordsOf(c).includes(g.num)||g.num===fences(c).at(-1)!.num||!!known[c.land??'']?.includes(g.num)}
 // Metres before the fence (z) and to the side of it (x), as seen from the track.
@@ -116,7 +119,7 @@ export function fieldPeople(c:Course,others:readonly Person[]=[],low=false,solid
   return people.length-before
  }
  for(const g of fences(c)){
-  const rope=ropeOffset(c,g),river=fordsOf(c).includes(g.num),r=rand(g.num*7717+g.part*389+31),loved=famous(c,g)||!!c.land&&g.num<=opening,want=(famous(c,g)?225+50*r():loved?205+45*r():100+34*r())*(g.part?.45:1)*(low?.42:1),wings=c.land&&!river,plan:{side:number,z:number,out:number,row:number,score:number}[]=[]
+  const rope=ropeOffset(c,g),river=fordsOf(c).includes(g.num),r=rand(g.num*7717+g.part*389+31),loved=famous(c,g)||!!c.land&&g.num<=opening,want=(famous(c,g)?225+50*r():loved?205+45*r():c.land?drawOf((g.num*.618034+c.g.length*.37)%1):100+34*r())*(g.part?.45:1)*(low?.42:1),wings=c.land&&!river,plan:{side:number,z:number,out:number,row:number,score:number}[]=[]
   // Most of them stand where he takes off and where he lands, one side is always fuller than the other.
   const better=r()<.5?-1:1
   // At those everybody wants to have seen they stand in twice as many rows.
