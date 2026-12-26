@@ -36,7 +36,7 @@ for(const [version,light] of [[25,false],[26,false],[26,true]] as const){
  let high=-9,wide=0,late=-9,leap=0
  for(const e of lands)for(let t=e.tick-120;t<=e.tick+60;t+=2){
   run.seek(t);const s=run.s;follow(a.way,{events:run.rec.events,c:run.course,version,steps:run.rec.steps},s)
-  a.pose(s,s[0]/120,0,run.landingAt(),false,run.prepared,run.leanAt(),run.lookAt(),version,run.shoesAt());if(t<e.tick)continue
+  a.pose(s,s[0]/120,0,run.sinceTouchdown(run.s),false,run.prepared,run.leanAt(),run.lookAt(),version,run.shoesAt());if(t<e.tick)continue
   a.root.updateMatrixWorld(true);const m=a.root.matrixWorld.elements,k=a.horse.skeleton,p=k.bones.findIndex(b=>b.name==='Pelvis');croup.set(-.55,1.62,0).applyMatrix4(k.boneInverses[p]).applyMatrix4(k.bones[p].matrixWorld)
   let top=-9,aside=0;for(const x of a.tail.ends){v.copy(x).applyMatrix4(a.tail.mesh.matrixWorld).sub(croup);top=Math.max(top,v.y);aside+=(v.x*m[8]+v.y*m[9]+v.z*m[10])/a.tail.ends.length}
   high=Math.max(high,top);wide=Math.max(wide,Math.abs(aside));if(t>e.tick+42)late=Math.max(late,top)
@@ -45,7 +45,7 @@ for(const [version,light] of [[25,false],[26,false],[26,true]] as const){
  {const e=lands[2],F=(run.seek(e.tick-10),run.s[43]),top=Math.round(e.tick-.45*F*120),out:number[]=[],down:number[]=[]
   let last:Vector3[]=[],far=0
   for(let t=top-90;t<=e.tick;t++){
-   run.seek(t);const s=run.s;follow(a.way,{events:run.rec.events,c:run.course,version,steps:run.rec.steps},s);a.pose(s,s[0]/120,0,run.landingAt(),false,run.prepared,run.leanAt(),run.lookAt(),version,run.shoesAt())
+   run.seek(t);const s=run.s;follow(a.way,{events:run.rec.events,c:run.course,version,steps:run.rec.steps},s);a.pose(s,s[0]/120,0,run.sinceTouchdown(run.s),false,run.prepared,run.leanAt(),run.lookAt(),version,run.shoesAt())
    a.tail.ends.forEach((x,i)=>{if(last[i])far=Math.max(far,last[i].distanceTo(x))});last=a.tail.ends.map(x=>x.clone())
    if(t===top)for(const x of a.tail.ends){out.push(-.905-x.x);down.push(1.49-x.y)}
   }
@@ -54,7 +54,7 @@ for(const [version,light] of [[25,false],[26,false],[26,true]] as const){
   assert(mean(out)>.6&&mean(down)<.75,'over the fence the tail hangs like a broom');assert(mean(down)>.35&&Math.min(...down)>.05,'over the fence the tail stands up like a plume, and from the riding camera it hides the rider');assert(far<.10,`on the way over the fence the tail leaps by ${(100*far).toFixed(0)} cm in a tick`)}
  // From the landing until the hold has let go no end of a lock leaps: 25 cm in one tick once, where a piece came past the plumb line.
  {const {tick}=lands[0];let last:Vector3[]=[];for(let t=tick-30;t<tick+145;t++){
-  run.seek(t);const s=run.s;follow(a.way,{events:run.rec.events,c:run.course,version,steps:run.rec.steps},s);a.pose(s,s[0]/120,0,run.landingAt(),false,run.prepared,run.leanAt(),run.lookAt(),version,run.shoesAt())
+  run.seek(t);const s=run.s;follow(a.way,{events:run.rec.events,c:run.course,version,steps:run.rec.steps},s);a.pose(s,s[0]/120,0,run.sinceTouchdown(run.s),false,run.prepared,run.leanAt(),run.lookAt(),version,run.shoesAt())
   a.tail.ends.forEach((x,i)=>{if(last[i])leap=Math.max(leap,last[i].distanceTo(x))});last=a.tail.ends.map(x=>x.clone())
  }}assert(leap<.10,`the tail leaps by ${(100*leap).toFixed(0)} cm in a tick`)
  console.log(`riding ${version}${light?', light':''}: the ends at most ${(100*high).toFixed(0)} cm over the croup, ${(100*wide).toFixed(0)} cm to the side, and ${(100*late).toFixed(0)} cm from .35 s on. ${(100*leap).toFixed(0)} cm in the fastest tick`)

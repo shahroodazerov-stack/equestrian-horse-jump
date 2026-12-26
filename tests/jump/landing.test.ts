@@ -85,7 +85,7 @@ for(const e of [lands[0],lands[1],changes[0]]){
 // Who comes down inside an oxer has cleared nothing, and the core names no fence then. The croup went up by 18 cm in the last four ticks.
 {
  const run=ridden({rider:'near',seed:1,site:5,tall:150,most:1500}),bodies=await skeleton(run),e=run.rec.events.find(e=>e.type===Happens.Landing)!,rows:number[]=[]
- for(let i=-60;i<12;i++){bodies.at(e.tick+i);const s=run.s;s[46]=0;bodies.actor.pose(s,s[0]/120,0,run.landingAt(),false,run.prepared,run.leanAt(),run.lookAt(),run.rec.version,run.shoesAt());if(i>=-20)rows.push(bodies.read(0,s).croup.y)}
+ for(let i=-60;i<12;i++){bodies.at(e.tick+i);const s=run.s;s[46]=0;bodies.actor.pose(s,s[0]/120,0,run.sinceTouchdown(run.s),false,run.prepared,run.leanAt(),run.lookAt(),run.rec.version,run.shoesAt());if(i>=-20)rows.push(bodies.read(0,s).croup.y)}
  const worst=1000*Math.max(...rows.slice(2).map((y,q)=>Math.abs(y-2*rows[q+1]+rows[q])));console.log(`and in the middle of a fence, where none is named, by ${worst.toFixed(1)} mm`);assert(worst<14,'the croup flies up before he lands in a fence')
 }
 // ---- Low fences ---------------------------------------------------------------------
