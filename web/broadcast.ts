@@ -694,8 +694,12 @@ const warm=[1.045,1,.945]
 // keeps the opening, and it goes towards what the meter asks in its own time,
 // so a white fence that crosses the middle doesn't make the picture blink.
 export const irisTime={open:.5,close:.25} // seconds for two thirds of the way
+// Where the meter puts the middle of a picture under lamps, and how far it shuts there. Middle grey is .18. These are
+// for a hall and a floodlit ring, where half of the picture is black. By day they made every place a stop and
+// a quarter too bright, and the shade grey: the day has its own in web/light/moods.ts.
+export const aim=[.43,.85]
 const irisShader=`
- uniform sampler2D glow,past,near;uniform float exposure,fixed_;uniform vec2 pace,face;uniform vec3 spots[SPOTS];
+ uniform sampler2D glow,past,near;uniform float exposure,fixed_;uniform vec2 pace,face,aim;uniform vec3 spots[SPOTS];
  void main(){
   float ask=1.;
   if(fixed_<.5){
@@ -705,7 +709,8 @@ const irisShader=`
     float l=dot(textureLod(glow,q,0.).rgb,vec3(.2126,.7152,.0722))*exposure,w=exp(-2.2*dot(d,d));
     sum+=w*log(clamp(l,.004,.9));all+=w;
    }
-   ask=KEY/exp(sum/all);ask=clamp(pow(ask,ask>1.?.72:.5),.85,2.4);
+   // aim.x is where the middle of the picture shall lie, aim.y how far the lens shuts at most, see web/light/moods.ts.
+   ask=aim.x/exp(sum/all);ask=clamp(pow(ask,ask>1.?.72:.5),aim.y,2.4);
    // Somebody's face fills the picture. It gets at least the light of face.y, see web/faces/meter.ts.
    // Not at any price: four times the light made the lawn behind a dark face white.
    if(face.x>0.){
@@ -724,11 +729,12 @@ const openShader=`
  varying vec2 at;varying float iris;
  uniform sampler2D meter;uniform float overlay;
  void main(){at=position.xy*.5+.5;gl_Position=vec4(position,1.);iris=overlay<.5?texelFetch(meter,ivec2(0),0).r*WHOLE:1.;}`
-// Stops over the middle where the knee begins, and the share that it holds back.
-export const knee=[3,.6]
+// Stops over the middle where the knee begins, and the share that it holds back. It began at three, with
+// six tenths, and towards the sun a cloud was white paper.
+export const knee=[2.3,.69]
 const gradeShader=`
  varying vec2 at;varying float iris;
- uniform float contrast,colour,fill,leaf,toe;uniform vec2 punch;uniform vec4 shade;uniform vec3 balance;
+ uniform float contrast,colour,fill,leaf,toe;uniform vec3 punch;uniform vec4 shade;uniform vec3 balance;
  uniform sampler2D src,glow;
  uniform float exposure,aspect,overlay;uniform vec4 glass;
  ${filmCurve}
@@ -778,7 +784,7 @@ const gradeShader=`
   // The camera opens the shade, most of it two and a half stops under the
   // middle. What is really black, a coat or the space under a roof, stays so.
   if(overlay<.5&&fill>0.){float e=log2(max(dot(c.rgb,vec3(.2126,.7152,.0722)),1e-6)/.18)+2.6;c.rgb*=exp2(fill*exp(-e*e*(e<0.?.34:.17)));}
-  // The knee of a television camera. From three stops over the middle on it hands on
+  // The knee of a television camera. From a little over two stops over the middle on it hands on
   // only a part of what comes in, so a bright sky keeps its clouds. The film alone
   // presses the last three stops into three hundredths of the picture.
   if(overlay<.5&&shade.w>.5){float over=max(log2(max(dot(c.rgb,vec3(.2126,.7152,.0722)),1e-6)/.18)-KNEE.x,0.);c.rgb*=exp2(-KNEE.y*over*over/(over+.5));}
@@ -787,13 +793,13 @@ const gradeShader=`
   // Deep shade and clear whites, as far as the place asks for them.
   if(overlay<.5){
    o=clamp(o,0.,1.);
-   if(shade.w<.5){o=mix(o,o*o*(3.-2.*o),punch.x);o=max(o-punch.y,0.)/(1.-punch.y);}
+   if(shade.w<.5){o=mix(o,o*o*(3.-2.*o),punch.x);o=max(o-punch.y,0.)/(punch.z-punch.y);}
    else{
     // The same curve on the brightness alone. Channel by channel it would
     // drive the colour of dark grass up to pure green.
     float l=max(dot(o,vec3(.2126,.7152,.0722)),1e-4),k=mix(l,l*l*(3.-2.*l),punch.x);
-    k=max(k-punch.y,0.)/(1.-punch.y);
-    vec3 even=o*(k/l);o=mix(o,o*o*(3.-2.*o),punch.x);o=max(o-punch.y,0.)/(1.-punch.y);
+    k=max(k-punch.y,0.)/(punch.z-punch.y);
+    vec3 even=o*(k/l);o=mix(o,o*o*(3.-2.*o),punch.x);o=max(o-punch.y,0.)/(punch.z-punch.y);
     o=mix(even,o,.25);
     // Shade sees only the sky: less colour, and a trace of blue.
     // A brown coat keeps its warmth, or the horse turns grey with the grass.
@@ -895,10 +901,10 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
  const shutter=make(shutterShader,{travel:{value:travel},swung:{value:swung},longest:{value:26}})
  const settle=steady?make(settleShader,{fine:{value:new T.Vector2()},zoom:{value:1},past:{value:null},shake:{value:new T.Vector2()},moves:{value:null},before:{value:new T.Matrix4()},gain:{value:1},keep:{value:0}}):undefined
  const down=make(downShader,{}),up=make(upShader,{wide:{value:null},share:{value:.5}})
- const grade=make(gradeShader,{glow:{value:null},exposure:{value:1},aspect:{value:1},overlay:{value:0},meter:{value:null},contrast:{value:1},colour:{value:1},punch:{value:new T.Vector2()},fill:{value:0},leaf:{value:0},toe:{value:0},shade:{value:new T.Vector4()},balance:{value:new T.Vector3(1.045,1,.945)},glass:{value:new T.Vector4()}},{RICH:Number(rich),WHOLE:float?'1.':'2.55',KNEE:`vec2(${knee.join()})`})
+ const grade=make(gradeShader,{glow:{value:null},exposure:{value:1},aspect:{value:1},overlay:{value:0},meter:{value:null},contrast:{value:1},colour:{value:1},punch:{value:new T.Vector3(0,0,1)},fill:{value:0},leaf:{value:0},toe:{value:0},shade:{value:new T.Vector4()},balance:{value:new T.Vector3(1.045,1,.945)},glass:{value:new T.Vector4()}},{RICH:Number(rich),WHOLE:float?'1.':'2.55',KNEE:`vec2(${knee.join()})`})
  grade.vertexShader=openShader
  // Bytes are too coarse to creep towards a goal. There the iris answers at once.
- const iris=make(irisShader,{glow:{value:null},past:{value:null},exposure:{value:1},fixed_:{value:0},pace:{value:new T.Vector2(1,1)},near:{value:null},face:{value:new T.Vector2()},spots:{value:nobody().spots}},{KEY:'.43',ROOF:String(roof),WHOLE:float?'1.':'2.55',SPOTS:String(places)}),seen_=nobody()
+ const iris=make(irisShader,{glow:{value:null},past:{value:null},exposure:{value:1},fixed_:{value:0},pace:{value:new T.Vector2(1,1)},near:{value:null},face:{value:new T.Vector2()},aim:{value:new T.Vector2(...aim)},spots:{value:nobody().spots}},{ROOF:String(roof),WHOLE:float?'1.':'2.55',SPOTS:String(places)}),seen_=nobody()
  const opening=[0,1].map(()=>own(surface(T.NearestFilter,gl.getExtension('EXT_color_buffer_float')?T.FloatType:type))),cut={lens:undefined as T.Camera|undefined,fov:0,eye:new T.Matrix4()}
  let turned=0
  const finish=make(finishShader,{overlay:{value:0},single:{value:1}},{SHARP:rich?'.15':'.09'})
@@ -1065,6 +1071,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
     const u=iris.uniforms,dt=shot.dt??0,from=opening[turned%2],to=opening[++turned%2]
     u.glow.value=source.texture;u.past.value=from.texture
     u.exposure.value=(world.userData.exposure??1)*(shot.exposure??1)
+    u.aim.value.fromArray((world.userData.mood as Mood|undefined)?.aim??aim)
     // In a studio the lens stays put, so that a black coat stays black.
     u.fixed_.value=Number(!!world.userData.studio)
     faceIn(world,eye,seen_);u.near.value=chain[Math.min(2,chain.length-1)].texture;u.face.value.set(seen_.much,seen_.floor);u.spots.value=seen_.spots
@@ -1077,7 +1084,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
    grade.uniforms.aspect.value=width/height
    grade.uniforms.overlay.value=finish.uniforms.overlay.value=Number(!!shot.overlay)
    const mood=world.userData.mood as Mood|undefined,g=grade.uniforms
-   g.contrast.value=look.contrast*(mood?.contrast??1);g.colour.value=look.colour*(mood?.colour??1);g.punch.value.fromArray(mood?.punch??(world.userData.punch as number[]|undefined)??[0,0])
+   g.contrast.value=look.contrast*(mood?.contrast??1);g.colour.value=look.colour*(mood?.colour??1);g.punch.value.set(...(mood?.punch??(world.userData.punch as [number,number]|undefined)??[0,0]) as [number,number],mood?.white??1)
    g.fill.value=mood?.fill??0;g.leaf.value=mood?.leaf??0;g.toe.value=mood?2**-(mood.toe??1.7):0;g.shade.value.set(mood?.calm??0,mood?.cool??0,0,Number(!!mood));g.balance.value.fromArray(mood?.balance??warm).multiplyScalar(mood?.open??1)
    if(fall)g.glass.value.copy(fall.glass);else g.glass.value.set(0,0,0,0)
    run(grade,picture)

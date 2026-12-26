@@ -16,6 +16,8 @@ export function plates(c:Course,host:Element,q:Ends){
 }
 const by=(n:number)=>(n<0?'−':'+')+seconds(Math.abs(n))
 type Score={score:number,time:number}
+// Whether nobody can beat this round any more. The three are the same as below.
+export const wins=(c:Course,led:unknown,leads:boolean,last:boolean)=>leads&&last&&(!!led||!twoRounds(c))
 // What your round is worth. `led` is whoever led before it in a jump-off, `leads` whether nobody is in front of you now, and
 // `last` whether nobody rides after you.
 export function worth(c:Course,you:Score,led:{name:string,faults:number,time:number}|undefined,leads:boolean,last:boolean):Worth|undefined{

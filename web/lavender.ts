@@ -57,6 +57,17 @@ export function tilled(r:Relief,fields:readonly Field[]){
 }
 // Across one row: from the middle of the earth on one side to the middle on the other.
 const side:readonly (readonly [number,number,number])[]=[[-.925,0,0],[-.50,.02,-.9],[-.43,.25,-2.6],[-.23,.46,-1.0],[0,.52,0],[.23,.46,1.0],[.43,.25,2.6],[.50,.02,.9],[.925,0,0]]
+// The same rows for whoever stands more than a hundred metres away: every second step along the row and six faces across it in
+// place of eight. A row is five points of the picture high there. Nine tenths of what is planted lie so far off.
+const kept=[0,1,2,4,6,7,8]
+function fromAfar(p:number[],n:number[],h:number[],w:number[],spans:readonly number[][]){
+ const P:number[]=[],N:number[]=[],H:number[]=[],W:number[]=[],idx:number[]=[],K=kept.length
+ for(const span of spans){let old=-1;for(let i=0;i<span.length;i+=i+2>=span.length&&i+1<span.length?1:2){
+  const k=P.length/3;for(const j of kept){const a=span[i]+j;P.push(p[3*a],p[3*a+1],p[3*a+2]);N.push(n[3*a],n[3*a+1],n[3*a+2]);H.push(h[4*a],h[4*a+1],h[4*a+2],h[4*a+3]);W.push(w[3*a],w[3*a+1],w[3*a+2])}
+  if(old>=0)for(let j=0;j<K-1;j++){const a=old+j,b=k+j;idx.push(a,b,a+1,a+1,b,b+1)}old=k}}
+ if(!idx.length)return
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('hump',new T.Float32BufferAttribute(H,4));g.setAttribute('across',new T.Float32BufferAttribute(W,3));g.setIndex(idx);g.computeBoundingSphere();return g
+}
 export function lavender(root:T.Object3D,r:Relief,fields:readonly (Field&{berth?:number})[],clock:T.IUniform,low:boolean,sun=new T.Vector3(-.7,.67,-.2)){
  const old=root.getObjectByName('Lavender rows') as T.Mesh|undefined;if(old){old.removeFromParent();old.geometry.dispose();(old.material as T.Material).dispose()}
  if(!fields.length)return
@@ -98,22 +109,23 @@ export function lavender(root:T.Object3D,r:Relief,fields:readonly (Field&{berth?
    .replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\n   normal=normalize(normal-mat3(viewMatrix)*nap_);')
  }
  m.customProgramCacheKey=()=>'lavender field in rows '+low
- const beds:T.BufferGeometry[]=[]
+ const beds:T.BufferGeometry[]=[],afar:(T.BufferGeometry|undefined)[]=[]
  for(const f of fields){
-  const p:number[]=[],n:number[]=[],h:number[]=[],w_:number[]=[],idx:number[]=[],gap=low?1.7:1.15,rows=Math.floor((f.w-.4)/rowGap),part='berth' in f
+  const p:number[]=[],n:number[]=[],h:number[]=[],w_:number[]=[],idx:number[]=[],spans:number[][]=[],gap=low?1.7:1.15,rows=Math.floor((f.w-.4)/rowGap),part='berth' in f
   for(let row=-rows;row<=rows;row++){
-   const o=row*rowGap,N=Math.ceil(2*f.l/gap);let old_=-1
+   const o=row*rowGap,N=Math.ceil(2*f.l/gap);let old_=-1,span:number[]=[]
    for(let i=0;i<=N;i++){
-    const a=-f.l+2*f.l*i/N,[mx,mv]=place(f,a,o);if(r.near(mx,mv)<(f.berth??berth)){old_=-1;continue}
+    const a=-f.l+2*f.l*i/N,[mx,mv]=place(f,a,o);if(r.near(mx,mv)<(f.berth??berth)){old_=-1;if(span.length>1)spans.push(span);span=[];continue}
     const k0=p.length/3,end=i<1||i===N?.35:1,alive=missing(f,row,a)?.12:1,big=(.78+.46*noise(a*1.1+row*9.7,row*3.3))*end*alive,e=.10*(noise(a*.5+row*3.1,row*7.7)-.5)
     for(const [w,y,s] of side){const [x,v]=place(f,a,o+w+(y?e:0));p.push(x,r.height(x,v),-v);h.push(y*big,w,a+row*137,alive);w_.push(-f.s,-f.c,Math.abs(w)>.9&&Math.abs(row+Math.sign(w))>rows||!part&&(i<1||i===N)||r.near(x,v)<(f.berth??berth)-.35?1:0);const nx=-f.s*s,nz=-f.c*s,l=Math.hypot(1,s);n.push(nx/l,1/l,nz/l)}
     if(old_>=0)for(let j=0;j<side.length-1;j++){const a0=old_+j,b0=k0+j;idx.push(a0,b0,a0+1,a0+1,b0,b0+1)}
-    old_=k0
+    old_=k0;span.push(k0)
    }
+   if(span.length>1)spans.push(span)
   }
   if(!idx.length)continue
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('hump',new T.Float32BufferAttribute(h,4));g.setAttribute('across',new T.Float32BufferAttribute(w_,3));g.setIndex(idx);g.computeBoundingSphere();m.side=T.DoubleSide
-  beds.push(g)
+  beds.push(g);afar.push(low?undefined:fromAfar(p,n,h,w_,spans))
  }
- if(beds.length)group.add(oneCall(beds,m,'Lavender field'))
+ if(beds.length)group.add(oneCall(beds,m,'Lavender field',Infinity,low?undefined:{from:105,list:afar}))
 }

@@ -23,7 +23,7 @@ export function shareSun(){
  T.ShaderChunk.lights_fragment_begin=lead.replace(ask,'( directLight.visible && receiveShadow && directLight.color != vec3( 0. ) ) ? getShadow( directionalShadowMap[ i ]')+`
   #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1
    #if UNROLLED_LOOP_INDEX == 0
-   directLight.color*=cloudShade(directionalLights[ 1 ].color,cameraPosition-vViewPosition*mat3(viewMatrix));
+   directLight.color*=cloudShade(directionalLights[ 1 ].color,cameraPosition-vViewPosition*mat3(viewMatrix))*fieldShade(directionalLights[ 1 ].color,cameraPosition-vViewPosition*mat3(viewMatrix));
    if(receiveShadow&&directionalLights[ 1 ].color.g<=0.)directLight.color*=highShade(directionalShadowMap[ 1 ],directionalLightShadows[ 1 ].shadowMapSize,directionalLightShadows[ 1 ].shadowIntensity,directionalLightShadows[ 1 ].shadowBias,directionalLightShadows[ 1 ].shadowRadius,vDirectionalShadowCoord[ 1 ]);
    #if NUM_DIR_LIGHT_SHADOWS > 2
    directLight.color*=followSpot(directionalLights[ 1 ].color,cameraPosition-vViewPosition*mat3(viewMatrix),inverseTransformDirection(directLight.direction,viewMatrix));
@@ -49,7 +49,21 @@ export function shareSun(){
 // throw while the house lights are down.
 export const beams={high:1.25,wide:5.4,share:.30,edge:.045}
 export const spotAt=(light:T.DirectionalLight,x:number,z:number,half:number,other:readonly [number,number]=[x,z],lap=false)=>{light.intensity=1;light.color.setRGB(x,(lap?-20:-10)-half,z);light.shadow.bias=other[0];light.shadow.normalBias=other[1]}
+// One field of sun, under the glass roof in Paris. The panes are old and dull and most of what comes through them is
+// spread, so the whole ring lies under one great soft lamp; over a few bays the glass is clear, and there the sun itself
+// lies on the sand. Where it is travels in the colour of the distant light as well: red and blue are the metres along x and z,
+// and green is below minus one and over minus three, two less the share of the sun that is left outside the field. 'half' is its size along
+// x and z, 'edge' how many metres its border is wide, and 'lean' how far the light goes sideways for each metre down.
+export const field={half:[27,12.5],edge:5.5,lean:[.740,-.621],turn:.16} as const
+export const fieldAt=(light:T.DirectionalLight,x:number,z:number,outside:number)=>{light.intensity=1;light.color.setRGB(x,-2-outside,z)}
 const followShader=`
+ float fieldShade(vec3 kind,vec3 at){
+  if(kind.g>-1.||kind.g<-3.)return 1.;
+  vec2 p=at.xz-at.y*vec2(${field.lean.map(v=>v.toFixed(3))})-kind.rb;
+  p=vec2(p.x*${Math.cos(field.turn).toFixed(4)}+p.y*${Math.sin(field.turn).toFixed(4)},p.y*${Math.cos(field.turn).toFixed(4)}-p.x*${Math.sin(field.turn).toFixed(4)});p.y+=.9*sin(p.x*.17+1.);
+  vec2 in_=1.-smoothstep(vec2(${field.half.map(v=>(v-field.edge).toFixed(2))}),vec2(${field.half.map(v=>(v+field.edge).toFixed(2))}),abs(p));
+  return mix(-2.-kind.g,1.,in_.x*in_.y);
+ }
  float followSpot(vec3 where,vec3 at,vec3 lamp){
   if(where.g>=-8.)return 1.;
   vec3 v=at-vec3(where.r,${beams.high},where.b);v-=lamp*dot(v,lamp);

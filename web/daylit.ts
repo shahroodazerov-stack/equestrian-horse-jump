@@ -53,7 +53,7 @@ export function lightVenue(sc:T.Scene,c:Course,{plate:p,rig}:Photo,low:boolean,r
  const distant=distantSun(sc,axis,low?1536:rich?4096:wide?3072:2048,xc?{x:85,z:85,mid:0,moving:true}:dress?{x:42,z:62,mid:-30,moving:false}:wide?{...shadeReach,mid:0,moving:false}:{x:74,z:88,mid:0,moving:false})
  if(rig.sun<1.2)distant.light.shadow.radius=3
  // Ribs and glass bars, 35 metres up.
- if(!low&&stops[c.circuit?.site??0].scene==='glass'){const s=distant.light.shadow;s.radius=highFrom+.24*s.mapSize.x/(s.camera.right-s.camera.left)}
+ if(!low&&stops[c.circuit?.site??0].scene==='glass'){const s=distant.light.shadow;s.radius=highFrom+.17*s.mapSize.x/(s.camera.right-s.camera.left)}
  const air=horizonColour(p,rig.sky)
  sc.userData.exposure=rig.exposure
  // Beams between trees and stands need a low sun and moist air. Without both there are none.

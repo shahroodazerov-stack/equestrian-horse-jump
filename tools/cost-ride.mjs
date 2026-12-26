@@ -14,6 +14,10 @@
 //                                                   one picture as a player has it. Never count with a low fps alone: an eye that
 //                                                   leaps is a cut for web/broadcast.ts, which then leaves out the picture of movements
 //                                                   (some twenty calls), and the ride looks cheaper than it is.
+//   shade=2 with leap                              the large shadow is drawn anew in every second counted picture. In a ride with leaps the
+//                                                   leap always takes it, so that without this word the dearest pictures are never counted.
+//                                                   In the game it is one picture in 150 to 250 (every 31 m of the way across the country).
+//                                                   A picture over 2.6 M triangles keeps its list by triangles (`dear` in the file of out=).
 //   Sites 200 to 207 are the courses across the country. One of them takes six minutes in the saddle.
 import {readFileSync,writeFileSync} from 'node:fs'
 import {root,serve,start} from './shoot/host.mjs'
@@ -41,7 +45,7 @@ try{
   if(look==='heap'){await eye.send('HeapProfiler.enable');await eye.send('HeapProfiler.startSampling',{samplingInterval:8192,includeObjectsCollectedByMajorGC:true,includeObjectsCollectedByMinorGC:true})}
   if(look==='time'){await eye.send('Profiler.enable');await eye.send('Profiler.setSamplingInterval',{interval:500});await eye.send('Profiler.start')}
  })
- const {rows:got,from,heavy,mean}=await p.evaluate(async([site,cam,who,setup,fps,most,draws,leap])=>{
+ const {rows:got,from,heavy,mean}=await p.evaluate(async([site,cam,who,setup,fps,most,draws,leap,shade])=>{
   const own=f=>performance.getEntriesByType('resource').map(e=>e.name).find(u=>u.split('?')[0].endsWith(f))??f
   const {app}=await import(own('/web/app/state.ts')),{input}=await import(own('/web/app/input.ts')),{pick}=await import(own('/web/app/pages/brief.ts')),{visit,coursesAt}=await import(own('/content/circuit.ts')),{trails}=await import(own('/content/country.ts')),{Rider,skills}=await import('/tools/riding/players.ts')
   const {action}=await import(own('/web/app/flow.ts'))
@@ -83,12 +87,14 @@ try{
   window.gc?.()
   let after=0,from=0
   for(let n=0;n<most;n++){
-   if(leap&&looked&&app.screen==='riding'){tally=undefined;app.lastDisplay=performance.now();window.tick(leap);window.book.close()}
+   if(leap&&looked&&app.screen==='riding'){tally=undefined;app.lastDisplay=performance.now();window.tick(leap);window.book.close()
+    if(shade&&n%shade===0)app.view.scene.traverse(o=>{if(o.name==='Distant shadow')o.shadow.needsUpdate=true})}
    const heap=performance.memory.usedJSHeapSize,t=clock();app.cam=app.screen==='riding'&&!app.opening?cam:app.cam;app.lastDisplay=performance.now();thought=0;tally=draws?new Map():undefined;window.tick(1000/fps);const ms=clock()-t-thought
    const s=app.run?.s;rows.push({...line(n),ms,thought,heap:performance.memory.usedJSHeapSize-heap,tick:s?.[0],clock:s?.[26],fence:s?.[24],air:s?.[19],faults:s?.[9],screen:app.screen,opening:app.opening,wait:!!app.presentation})
    if(tally&&app.screen==='riding'&&s?.[0]>30){
     let calls=0,triangles=0,dim=0;for(const [k,[c,t]] of tally){calls+=c;triangles+=t;if(k.endsWith("(shadow)"))dim+=c;const m=mean.get(k)??[0,0];m[0]+=c;m[1]+=t;mean.set(k,m)}
     rows.at(-1).all=calls;rows.at(-1).allTriangles=triangles;rows.at(-1).shade=dim;rows.at(-1).at=[s[1],-s[2]].map(v=>Math.round(v));if(calls>245)rows.at(-1).list=[...tally].sort((a,b)=>b[1][0]-a[1][0]).slice(0,40).map(([k,v])=>[k,...v])
+    if(triangles>2.6e6)rows.at(-1).dear=[...tally].sort((a,b)=>b[1][1]-a[1][1]).slice(0,40).map(([k,v])=>[k,...v])
     // The large shadow is drawn anew in one picture of eighty. That is no picture to judge a place by.
     const all=[...tally.values()].reduce((n,[c])=>n+c,0),own=[...tally].filter(([k])=>k.endsWith('(shadow)')).reduce((n,[,[c]])=>n+c,0),was=heavy.get(s[24]),least=Math.min(own,was?.least??own)
     if(!was||was.own>least*1.5||all>was.all&&own<=least*1.5)heavy.set(s[24],{all,own,least,triangles:[...tally.values()].reduce((n,[,t])=>n+t,0),at:[s[1],-s[2]].map(v=>Math.round(v)),list:[...tally].sort((a,b)=>b[1][0]-a[1][0]).slice(0,draws)})
@@ -102,7 +108,7 @@ try{
    if(app.screen!=='riding'&&++after>fps*1.5)break
   }
   input.read=read;rows.from=from;return {rows,from,heavy:[...heavy],mean:[...mean]}
- },[site,+(word.view??0),word.who??'good',word.setup??'',fps,+(word.most??9000),+(word.draws??0),+(word.leap??0)])
+ },[site,+(word.view??0),word.who??'good',word.setup??'',fps,+(word.most??9000),+(word.draws??0),+(word.leap??0),+(word.shade??0)])
  if(look){
   // By function. What three does counts for the function of the game that asked for it.
   const sum=new Map(),of=f=>f.functionName+' '+f.url.replace(/^.*?\/(?=web\/|node_modules|content)/,'').replace(/\?.*/,'').replace(/node_modules.*\//,'')+':'+f.lineNumber,ours=f=>/\/(web|content)\//.test(f.url)
@@ -122,6 +128,7 @@ try{
   for(const [k,[c,t]] of mean.sort((a,b)=>b[1][0]-a[1][0]).slice(0,60))console.log(`  ${(c/told.length).toFixed(1).padStart(6)} ${String(Math.round(t/told.length/1000)).padStart(5)} k  ${k}`)
  }
  if(told.length)writeFileSync((word.out??'/tmp/ride.json').replace(/\.json$/,'')+'-things.txt',mean.map(([k,[c,t]])=>`${(c/told.length).toFixed(2)} ${Math.round(t/told.length)} ${k}`).join('\n'))
+ {const q=told.filter(q=>q.dear).sort((a,b)=>b.allTriangles-a.allTriangles)[0];if(q)console.log(`\nmost triangles, tick ${q.tick} at ${q.at}: ${q.all} calls, ${(q.allTriangles/1e6).toFixed(2)} M\n`+q.dear.slice(0,30).map(([k,c,t])=>`  ${String(c).padStart(4)} ${String(Math.round(t/1000)).padStart(5)} k  ${k}`).join('\n'))}
  writeFileSync(word.out??'/tmp/ride.json',JSON.stringify(got))
  console.log(got.length+' pictures, last page '+got.at(-1).screen)
 }catch(e){console.error(e.message);process.exitCode=1}

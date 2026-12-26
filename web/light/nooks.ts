@@ -9,6 +9,7 @@
 // in the ring gets a dark foot from the picture from above in contact.ts.
 import * as T from 'three'
 import {stops} from '../../content/circuit'
+import {ring} from '../arena/palais-form'
 import {openness} from '../people/crowd-light'
 import type {Guest} from '../people/crowd-parties'
 import {onVenue} from '../venue/parts'
@@ -27,11 +28,13 @@ export const deepest={side:.16,under:.30,people:.30}
 // The vault in Paris is glass from end to end. The iron and the walls under it have the
 // light of its panes and of the bright sand on them. In photographs the pale wall
 // behind the gallery is a third as bright as the floor, and here it was a tenth.
-const cloth:Record<string,number>={mexico:.5,rio:.5,miami:.5,glass:.55}
+const cloth:Record<string,number>={mexico:.5,rio:.5,miami:.5,glass:.26}
 const open={
  nookLeft:{value:new T.Vector3(deepest.side,deepest.under,deepest.people)},
  nookSky:{value:null as T.Data3DTexture|null},
- nookAt:{value:new T.Vector4(0,0,0,0)}
+ nookAt:{value:new T.Vector4(0,0,0,0)},
+ // Half of the ring along x and z under a roof that is a lamp, and what is left of its light behind the rail (palace.ts).
+ nookRing:{value:new T.Vector3(1e4,1e4,1)}
 }
 const at=(i:number,n:number)=>(i-(n-1)/2)*step
 export function countSky(sc:T.Object3D){
@@ -43,7 +46,7 @@ export function countSky(sc:T.Object3D){
  return data
 }
 export const nookShader=`
- uniform highp sampler3D nookSky;uniform vec4 nookAt;uniform vec3 nookLeft;uniform sampler2D openSky;uniform vec4 openBox;
+ uniform highp sampler3D nookSky;uniform vec4 nookAt;uniform vec3 nookLeft,nookRing;uniform sampler2D openSky;uniform vec4 openBox;
  float nookOpen(vec3 p,vec3 n,float side_,float under_){
   float k=1.;
   if(nookAt.w>0.){
@@ -58,6 +61,7 @@ export const nookShader=`
      k=mix(k,1.,max(smoothstep(mix(.42,.84,smoothstep(.1,.5,-n.y)),.97,q.y),1.-smoothstep(0.,9.,min(rim_.x,rim_.y))));
     }
   }
+  if(nookRing.z<1.){vec2 o_=max(abs(p.xz)-nookRing.xy,0.);k*=mix(1.,nookRing.z,smoothstep(.5,4.,length(o_))*smoothstep(16.,9.,p.y));}
   // The foot of what stands in the ring.
   if(openBox.z>0.&&p.y<.8&&n.y<.7){
    vec2 a=(p.xz+n.xz*.10-openBox.xy)/openBox.zw;
@@ -86,10 +90,10 @@ export function openAt(x:number,y:number,z:number){
 // The same for the light of another hour. After dark the panes give nothing.
 let ofRoof=0
 const leave=(thin:number)=>open.nookLeft.value.set(deepest.side,deepest.under,deepest.people).multiplyScalar(1-thin).addScalar(thin)
-export function underRoof(thin=ofRoof){leave(thin)}
+export function underRoof(thin=ofRoof,behind=1){leave(thin);open.nookRing.value.set(ring.x+.8,ring.near+.8,behind)}
 onVenue('nooks',({scene,course,low})=>{
  counted=undefined
- open.nookAt.value.w=0
+ open.nookAt.value.w=0;open.nookRing.value.z=1
  if(low||course.mode===2)return
  const stop=stops[course.circuit?.site??0],thin=lateUnderGlass(course)?0:cloth[stop.place??stop.scene]??0
  ofRoof=thin;leave(thin)
@@ -104,7 +108,7 @@ onVenue('nooks',({scene,course,low})=>{
  const map=new T.Data3DTexture(data,nx,nz,ny);map.format=T.RedFormat;map.minFilter=map.magFilter=T.LinearFilter;map.unpackAlignment=1;map.needsUpdate=true
  open.nookSky.value=map;open.nookAt.value.set(at(0,nx),.4,at(0,nz),step)
  scene.traverse(o=>{if(o instanceof T.Mesh&&!never.test(o.name))for(const m of [o.material].flat())nooked(m,people.test(o.name))})
- return {dispose(){map.dispose();if(open.nookSky.value===map){open.nookSky.value=null;open.nookAt.value.w=0}}}
+ return {dispose(){map.dispose();if(open.nookSky.value===map){open.nookSky.value=null;open.nookAt.value.w=0;open.nookRing.value.z=1}}}
 })
 
 // A trunk stands under its own crown. What lights its shaded side has come off leaves

@@ -23,6 +23,7 @@ import {aims,sent} from '../jump/aims'
 import {freed,goesOn,jabbed} from '../jump/together'
 import {asking,manage,wanted} from './pace-change'
 import {digs,gathers,lands} from './weight'
+import {upright} from '../jump/peck'
 import {uneven} from './odd'
 import {bit,box,restless} from './restless'
 import {count} from '../show/ring/box'
@@ -200,7 +201,7 @@ export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120,turn=s[32
   // Up a step of a bank he is off again before the landing is over, and it runs out in the air.
   // On which lead he landed: he may have changed it since, and the sway after a landing does not turn round with it.
   const on=(t:number)=>s[8]*((way.changed??9)<t-.004?-1:1)*((way.earlier??9)<t-.004?-1:1)
-  const up=(c.mode!==2||version>=strides)&&s[19]>=0,to=(s[19]-1)*s[43],stays=up&&version>=strides&&(way.stood??9)<.4,flying=up&&!stays,land=flying?to:stays?way.stood!+s[19]*s[43]:ago(H.Landing)+(way.touched??0);gathers(m,s,free,c,version,refused,feet.left,way.early);lands(m,s,land,flying?c.g[s[46]||s[24]]?.h??1:over(events,s[0],c),version,c.mode!==2||version>=strides,on(land));if(stays)lands(m,s,to,c.g[s[46]||s[24]]?.h??1,version)
+  const up=(c.mode!==2||version>=strides)&&s[19]>=0,to=(s[19]-1)*s[43],stays=up&&version>=strides&&(way.stood??9)<.4,flying=up&&!stays,land=flying?to:stays?way.stood!+s[19]*s[43]:ago(H.Landing)+(way.touched??0);gathers(m,s,free,c,version,refused,feet.left,way.early);lands(m,s,land,flying?c.g[s[46]||s[24]]?.h??1:over(events,s[0],c),version,c.mode!==2||version>=strides,on(land),upright(s[0],events));if(stays)lands(m,s,to,c.g[s[46]||s[24]]?.h??1,version)
   // Who goes off half a second after a landing, and not ready for it, still has that one in his neck: it went up by three degrees in the tick of the take-off.
   else if(up&&version>=26&&(way.stood??9)<1.3&&s[19]*s[43]<.15){const left_=blank();const was=way.stood!+s[19]*s[43];lands(left_,s,was,c.g[left??-1]?.h??1,version,true,on(was));add(m,left_,1-smooth(s[19]*s[43]/.15))}
   goesOn(m,s,land,version);if(c.mode!==2)jabbed(m,s,version);if(version>=strides&&c.mode===0&&s[St.Down]<=0&&(flying||land<.5))way.opens=aims(m,sent(steps,s[0],looks),free,flying?s[19]*s[43]:-1,land);digs(m,s,free*(version<26?1:1-(feet.stop??0)),turn,version);if(c.mode!==1)ringForm(m,s,free*(1-(feet.stop??0)),version,c.mode===2,events);if(c.mode===0){wears(m,s,free*(1-(feet.stop??0)),version);opens(m,s,version,land)}if(c.mode!==1)quartersOf(m,s,free,version,strideOf(way.manner).croup);else schooled(m,s,free,version)

@@ -49,12 +49,14 @@ function film(o:{shake?:number,knocks?:readonly Blow[],comfort?:boolean,with?:Re
   return {t:s[0],ends,cloth:Math.min(...m.cloth.map(c=>y(c.clone()))),eye:pos.y-s[33],back:-root.worldToLocal(pos.clone()).x,hand:Math.max(...m.hands.map(h=>y(h.clone()))),poll:y(m.poll.clone()),sky:50-50*new T.Vector3(pos.x+1e5*Math.sin(s[3]),pos.y,pos.z-1e5*Math.cos(s[3])).project(e).y,roll:lens.roll*180/Math.PI}
  })
 }
-// The front arch of the saddle cloth closes the picture below, or the neck is a column that begins at the edge. However low the
+// He sits as close over the withers as the eyes in films from a helmet: the neck grows out of the lower edge and the head of the horse
+// stands in the upper half of the picture. (Until 25 December the front of the saddle cloth had to be seen in it. In no film it is, and for
+// it the eyes were so far back that the neck was a post.) How wide the neck is, saddle-neck.test.ts measures. However low the
 // hands go and however high the neck comes up, no sleeve is seen to end: both are closed at the shoulder, behind him it would show.
 for(const comfort of [false,true]){
  const shots=film({comfort}),share=(f:(q:Shot)=>boolean)=>shots.filter(f).length/shots.length,ends=Math.max(...shots.map(q=>q.ends))
  console.log((comfort?'reduced motion: ':'')+'the cloth is in the picture for',(100*share(q=>q.cloth<100)).toFixed(1)+'% of the round, the end of a sleeve for',(100*share(q=>q.ends>0)).toFixed(1)+'%, at most',ends.toFixed(1)+'% high; the lens is at most',Math.max(...shots.map(q=>q.back)).toFixed(2),'m behind the middle of the horse')
- assert(share(q=>q.cloth<100)>(comfort?.9:.95),'one sits on somebody');assert(share(q=>q.ends>0)<.01&&ends<8,'no sleeve ends in the picture')
+ console.log('the poll stands from',...[.02,.5,.98].map(k=>shots.map(q=>q.poll).sort((a,b)=>a-b)[Math.floor(k*(shots.length-1))].toFixed(0)),'% from the top');assert(share(q=>q.poll>8&&q.poll<68)>.95&&Math.max(...shots.map(q=>q.back))<.15,'one sits on somebody');assert(share(q=>q.ends>0)<.01&&ends<8,'no sleeve ends in the picture')
 }
 const now=film(),span=(l:number[])=>Math.max(...l)-Math.min(...l)
 // Straight canter away from the fences, stride by stride.
