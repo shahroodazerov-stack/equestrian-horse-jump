@@ -37,8 +37,8 @@ function put(j:Judged){
  // Whoever rides with the marks also reads what to do the next time, a little longer.
  // Where the horse chooses the distance (`soft`) no spot is blamed at all: verdict.ts, kindly().
  const near=holdsBack(app.run)&&tooNear.includes(j.why);if(near&&j.word==='rail'&&j.why!=='deep')wide.fell()
- const next=over?'':near&&bad?spoken(wideStep(j.why)):bad&&(young||aidsOf(app.cfg).marks)&&app.lessonAt<0?instead(j.why):''
- const kind=!soft&&young&&!hit&&off?instead(j.why):undefined;if(kind==='')return
+ const next=over?'':near&&bad?spoken(wideStep(j.why)):(bad||j.why==='behind')&&(young||aidsOf(app.cfg).marks)&&app.lessonAt<0?instead(j.why):''
+ const kind=!soft&&young&&!hit&&off&&j.why!=='behind'?instead(j.why):undefined;if(kind==='')return
  const one=kind??(!hit&&off||say(words[j.word])),why=hit&&!young&&off!==one?off:''
  const told=soft?young?{...soft,why:''}:soft:{one,why,next}
  w.innerHTML=`<b>${told.one}</b>${told.why?`<span>${told.why}</span>`:''}${told.next?`<em><i>${told.next}</i></em>`:''}`
