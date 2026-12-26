@@ -16,7 +16,7 @@ import {heightOn} from '../wild-relief'
 import {overFlags} from './above-flags'
 import {afterFall,type Fallen} from './fallen'
 import {besideHim,flank} from './flank'
-import {approach,aside,downFor,standing,weight} from './follow'
+import {approach,aside,downFor,pastLeaf,standing,weight} from './follow'
 import {level,rounded} from './level'
 import {lingers,type Told} from './linger'
 import {arc,crane as raise,overFences,ring} from './over-fences'
@@ -192,7 +192,7 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
    }
    if(low){
     // He looks into the turn, so the lens pans about itself and the horse moves over.
-    fov=low.fov;pos=pt(-low.back,low.high+follow.h,low.side)
+    fov=low.fov;low.side+=pastLeaf(course,s,low.side);pos=pt(-low.back,low.high+follow.h,low.side)
     const reach=low.back+2.5
     target=pt(2.5,low.high+follow.h-reach*Math.tan(downFor(low.sky,fov)),low.side+reach*Math.tan(low.pan))
    }
