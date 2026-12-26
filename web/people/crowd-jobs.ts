@@ -140,7 +140,10 @@ export function trade(poses:string[]){
    // A rail is down: up from the stool, ready to go, and down again when the horse comes on.
    const close=rail>0&&far(m.groan)<48,t=rail-.2*h[6],busy=close?ease(t/.85)*(1-ease((t-2.0)/1.05)):0,end=over_>0?ease((over_-.9-.4*h[6])/.9):0,up=max(busy,fell>0?ease((fell-.1)/.75):0,end)
    if(job==='crew'){over(o,N.stand,up*up*(3-2*up));o.lean-=.45*up*(1-up)*2}
-   over(o,N.ready,(job==='crew'?ease(up*2-1):1)*max(busy*.85,lies))
+   // At their own fence they go down in the knees as the horse comes, look for the rail while it is in the air,
+   // and straighten up when nothing has fallen.
+   const beside=ease((19-far({x:m.eyes[0],z:m.eyes[1]}))/7),held=max(min(1,1.5*m.breath),m.landed>=0?1-ease((m.landed-.35-.4*h[6])/.8):0),set=job==='hand'?beside*ease(held)*(1-end):0
+   over(o,N.ready,max((job==='crew'?ease(up*2-1):1)*max(busy*.85,lies),.78*set));o.pitch-=.24*set*(1-busy);o.lean-=.05*set
    if(rail>0)o.dismay=.25*swell(rail,1.6,.2,.8)
   }
   else if(job==='lane'){

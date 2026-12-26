@@ -72,7 +72,7 @@ function body(kinds:HatKind[],rings:number[],n:number){
 // Whom the sheets show without anything on the head, whose hair a hat can hold, and how large that hat is:
 // measured on the figures, so that no more than a strand comes through.
 export const size:Record<Guest['sheet'],Record<number,number>>={
- seated:{4:.97,5:.92,6:1.01,7:.92,8:.92,10:.99,11:.93,12:.92,14:.98,15:.97,16:.98,17:1.04,19:.95,20:.94,23:1.04,25:.92,27:.96,31:.92,32:.98,33:.99,36:.92,37:1.06,39:.96,40:1.05},
+ seated:{4:.97,5:.92,6:1.01,7:.92,8:.92,10:.99,11:.93,12:1,14:.98,15:1,16:.98,17:1.04,19:.95,20:.94,23:1.04,25:.98,27:.96,31:.92,32:.98,33:.99,36:.92,37:1.06,39:.96,40:1.05},
  standing:{1:.93,2:.92,3:.92,6:.99,7:.93,9:.96,11:.92,12:1.06,13:.92},
  rail:{0:.92,2:.93,6:1.02,7:1.02,8:.94,9:.92,10:1.10,14:.99,15:1.01,16:.94,18:.92,19:.92,21:.92}}
 export const bare=Object.fromEntries(Object.entries(size).map(([k,v])=>[k,Object.keys(v).map(Number)])) as Record<Guest['sheet'],number[]>

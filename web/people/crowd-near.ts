@@ -59,7 +59,8 @@ export function neighbourhood(people:{x:number,y:number,z:number}[]){
   // The distance within which the wanted number stands. It moves as smoothly as the camera,
   // also when the last of them leaves the picture and all the rest have a place.
   const within=(wanted:number)=>{let sum=0,last=0;for(let b=0;b<192;b++){if(sum+bins[b]>wanted)return step*(b+(wanted-sum)/bins[b]);sum+=bins[b];if(bins[b])last=step*(b+1)}return last+(limit-last)*Math.min(1,(wanted-sum)/(.2*wanted))}
-  const edge=Math.min(within(most),metres*zoom);out.edge=edge;out.sharp=Math.min(near.sharp,within(near.fine));out.round=Math.min(near.beside,within(near.finest()));out.light=Math.min(reachOf(near.light,lens.tall),within(near.close));out.band=bandOf(edge)
+  // Full rows have many people at nearly the same distance, and the line falls among them: so it aims a few lower.
+  const edge=Math.min(within(Math.max(1,most-6)),metres*zoom);out.edge=edge;out.sharp=Math.min(near.sharp,within(near.fine));out.round=Math.min(near.beside,within(near.finest()));out.light=Math.min(reachOf(near.light,lens.tall),within(near.close));out.band=bandOf(edge)
   for(let k=0;k<m;k++)if(far[k]<edge){out.who[out.count]=found[k];out.distance[out.count++]=far[k]}
   return out
  }

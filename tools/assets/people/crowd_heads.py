@@ -150,7 +150,9 @@ def head(kind, i, shop, ss=3):
         from scipy.spatial import cKDTree
         rim = cover_.reshape(n, n); edge = np.zeros_like(rim); edge[1:-1, 1:-1] = ~rim[1:-1, 1:-1] & (rim[:-2, 1:-1] | rim[2:, 1:-1] | rim[1:-1, :-2] | rim[1:-1, 2:]); edge = edge.ravel()
         inside = np.zeros(len(D)); inside[cover_] = np.minimum(cKDTree(D[edge]).query(D[cover_], distance_upper_bound=.3)[0], .3) * .10 if edge.any() else .03
-        starts = strands(inside.reshape(n, n), at.reshape(n, n, 3)).ravel(); deep = np.clip(.5 + (inside - starts) / .032, 0, 1) * cover_
+        starts = strands(inside.reshape(n, n), at.reshape(n, n, 3)).ravel(); worn = next((w.get('style') for w in s['wear'] if isinstance(w, dict) and w['name'] == wig['name']), None); fade, lag = {'bald': (.085, .010), 'thin': (.055, .006)}.get(worn, (.032, 0.))
+        # Where hair has gone it gets thinner over two fingers, and nowhere along a line: a wreath with an edge was a cap.
+        deep = np.clip(.5 + (inside - starts - lag * (1 + noise(at * 55, 37))) / fade, 0, 1) * cover_
         # The game draws the hair on the skin itself, in the colour each guest has. So what lies beneath it here is clean skin:
         # the caps that some skins wear stood out at the temple and in the neck as brown stains.
         tone = np.median(rgb[ref], 0) if ref.any() else rgb[skin].mean(0); j = at - p.rest['head']

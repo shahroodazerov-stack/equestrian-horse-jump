@@ -35,4 +35,14 @@ for(const q of fallen){
 }
 // A fall ends the round: the crew stays on its feet, but at ease.
 for(const q of at(sitsUp+4,true))if(q.job==='crew')assert((q.w.stool??0)<.1&&(q.w.ready??0)<.1,'The crew still leans in when the rider is up')
+// Beside a fence the crew goes down in the knees with the horse in the air, bit by bit, and nobody at the other end of the ring does.
+{
+ const crew=all.filter(n=>n.guest.job==='hand');assert(crew.length>1,'Nobody stands beside a fence')
+ const mine=(n:typeof crew[number])=>c.g.map((g,i)=>({i,d:Math.hypot(g.p[0]-n.guest.x,g.p[1]+n.guest.z)})).sort((a,b)=>a.d-b.d)[0].i
+ const crouch=(n:typeof crew[number],metres:number,air:number)=>{const k=mine(n),g=c.g[k],s=new Float32Array(stateSize);s[0]=3000+metres*24;s[1]=g.p[0]+metres;s[2]=g.p[1];s[4]=5;s[19]=air;s[24]=k;act(n,s[0]/120,soul.read(s),o);let w=0;for(let i=0;i<o.count;i++)if(poses[o.pose[i]]==='ready')w+=o.weight[i];return w}
+ for(const n of crew){
+  assert(crouch(n,0,.3)>.6,'The crew stands about while the horse is over their fence');assert(crouch(n,40,.3)<.05,'The crew crouches for a fence at the other end')
+  let was=crouch(n,-20,-1);for(let x=-20;x<2;x+=.2){const w=crouch(n,x,x<-2?-1:(x+2)/6);assert(Math.abs(w-was)<.34,'The crew drops into its knees at once');was=w}
+ }
+}
 console.log(l.map(g=>g.job).join(' '))
