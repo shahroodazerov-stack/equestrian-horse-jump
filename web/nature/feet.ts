@@ -39,6 +39,8 @@ export function feetOf(r:Relief):readonly Foot[]{
   const q=rand(g.num*6551+(g.part||0)*389+g.alt*97+c.land!.length*7),turn=Math.atan2(-g.d[0],g.d[1]),cs=Math.cos(turn),sn=Math.sin(turn),wet=c.fords?.includes(g.num),great=greatOf(c,g)
   const add=(kind:string,x:number,z:number,s:number,lean=0)=>{
    const X=g.p[0]+x*cs+z*sn,v=g.p[1]+x*sn-z*cs,wide=kinds[kind].wide*s
+   // The plate with the number stands on the right, a third of a metre beside the flag (web/venue/fence.ts), and is read from sixty metres.
+   if(x>0&&z>-.10-wide*.5&&Math.abs(x-g.w/2-.64)<.26+wide*.5)return false
    // Never in the line of any fence, of this one or its neighbour, and never in water.
    if(r.near(X,v)<g.w/2+.22+wide*.35||!dry(r,X,v,.25)||c.g.some(o=>o!==g&&o.k&&Math.abs((X-o.p[0])*o.d[1]-(v-o.p[1])*o.d[0])<o.w/2+wide*.6&&Math.abs((X-o.p[0])*o.d[0]+(v-o.p[1])*o.d[1])<9))return false
    out.push({kind,no:Math.floor(q()*3),x:X,v,yaw:q()*6.283,s,tone:.84+.30*q(),lean,g});return true}
@@ -47,7 +49,7 @@ export function feetOf(r:Relief):readonly Foot[]{
    const edge=Math.max(g.w/2+.30,breadth(c,g)),[kind,,a,b]=pick(own.tall,q()),tall=(a+(b-a)*q())*Math.min(1.12,Math.max(.72,g.h/1.08)),w=kinds[kind].wide*tall
    // The one that hides the end of the timber, and on a deep or broad fence a second one, half a head lower, at its back corner.
    // Where another way runs past the flag it goes a step farther out.
-   for(let i=0;i<5&&!add(kind,side*(edge+.10+w*.62+.5*i),-g.l*.15+.10*(q()-.5),tall,.05*(q()-.5));i++);
+   for(let i=0;i<5&&!add(kind,side*(edge+.10+w*.62+.5*i),(side>0?-.22-w*.52:-g.l*.15)+.10*(q()-.5),tall,.05*(q()-.5));i++);
    if(!wet&&(g.l>.75||g.w>5.2)&&q()<.72)add(kind,side*(edge+.22+w*.70+.2*q()),-g.l-.25-.3*q(),tall*(.68+.2*q()),.06*(q()-.5))
    if(!wet&&q()<.34)add(kind,side*(edge+1.0+w*1.1+.3*q()),.25-.6*q(),tall*(.58+.24*q()),.07*(q()-.5))
    for(let i=0,n=2+Math.floor(q()*3);i<n;i++){const [k,,l,h]=pick(own.low,q()),s=l+(h-l)*q();add(k,side*(edge+.15+1.25*q()),.30+.5*q()-(i%2)*(g.l+.9),s)}

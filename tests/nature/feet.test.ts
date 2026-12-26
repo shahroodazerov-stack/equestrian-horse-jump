@@ -14,6 +14,7 @@ for(const c of trails){
  for(const f of list){
   const say=`${c.land} fence ${f.g.num}: ${f.kind}`;assert.ok(kinds[f.kind],say)
   assert.ok(!inWater(c,f.x,f.v),say+' stands in the water');assert.ok(kinds[f.kind].tall*f.s<2.3,say+' is too tall')
+  {const g=f.g,x=(f.x-g.p[0])*g.d[1]-(f.v-g.p[1])*g.d[0],z=-((f.x-g.p[0])*g.d[0]+(f.v-g.p[1])*g.d[1]),r=kinds[f.kind].wide*f.s*.5;assert.ok(x<0||z<-.09-r||Math.abs(x-g.w/2-.64)>.25+r,say+' hides the number')}
   for(const g of c.g)if(g.k){const x=f.x-g.p[0],v=f.v-g.p[1];assert.ok(Math.abs(x*g.d[1]-v*g.d[0])>=g.w/2||Math.abs(x*g.d[0]+v*g.d[1])>=(g===f.g?.1:6),say+' in the line of fence '+g.num)}
  }
 }
