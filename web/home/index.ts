@@ -12,6 +12,8 @@ import {loadPlate,plateFor,plateReady} from '../photo-sky'
 import {soil} from '../venue/soil'
 import {buildBarn} from './barn'
 import {gear,things} from './gear'
+import {atWork,circleAt,loadAtWork} from './at-work'
+import {middle} from './middle'
 import {puddle} from './puddle'
 import {country,loadLand} from './land'
 import {airAt,asItWas,daylightAtHome,hazeAt,lampsOn,lookOut} from './light'
@@ -30,7 +32,7 @@ import {standsAt} from './people'
 // --- what has to be loaded first --------------------------------------------------------
 let going:Promise<void>|undefined,there=false
 export const homeReady=(c:Course)=>!!lookOut()&&there&&plateReady(plateFor(asHome(c)))
-export const loadHome=(c:Course)=>lookOut()&&Promise.all([going??=Promise.all([loadLand(),loadCountry(),loadCraft(),loadDoorHorses(),loadHomeCat()]).then(()=>{there=true}).catch(e=>{going=undefined;throw e}),loadPlate(plateFor(asHome(c)))]).then(()=>{})
+export const loadHome=(c:Course)=>lookOut()&&Promise.all([going??=Promise.all([loadLand(),loadCountry(),loadCraft(),loadDoorHorses(),loadHomeCat()]).then(()=>{there=true}).catch(e=>{going=undefined;throw e}),loadAtWork(),loadPlate(plateFor(asHome(c)))]).then(()=>{})
 
 // Another yard has other names on its slates, so it gets a sheet of its own.
 let edition=900,written=''
@@ -50,6 +52,7 @@ export function homeland(sc:T.Scene,c:Course,low:boolean,photo:Photo|undefined){
  const posts=rails(land.root,near,land.ground,land.skin.timber,low)
  gear(near,far,land.ground,low,posts,lampsOn());winter(near,far,land.ground,low,lampsAt,lampsOn(),land.root,o.cold);strip(far,land.ground,low,lampsOn(),o.wet>.3);buildBarn(far,land.ground,low)
  for(const [k,name,depth] of [[near,'Gear at the ring',true],[far,'Barn and yard',false]] as const){const m=k.build(material,depth);m.name=name;m.userData.courtCaster=true;land.root.add(m)}
+ const about=[...things],stands=middle(land.root,material,c,low,about,circleAt),other=atWork(sc,c,low)
  // Who begins inside the ring finds the gate shut.
  const gate=gateAtHome(sc,material,low,()=>c.spawn[1]>-62)
  // What never moves is in the shadow map of the whole place. The one that goes with
@@ -57,16 +60,16 @@ export function homeland(sc:T.Scene,c:Course,low:boolean,photo:Photo|undefined){
  land.root.traverse(q=>{if(q.castShadow&&!['Rail of the ring','Gear at the ring'].includes(q.name)){q.castShadow=false;q.userData.castFar=true}})
  const wet=puddle(land.root,{wood:land.wood,air,trainer:standsAt(c)},low)
  const door=doorHorses(land.root,low),puss=catAtHome(land.root,c,low)
- sc.userData.ringThings={things:[...things]}
+ sc.userData.ringThings={things:about}
  return {
   sky:land.sky,court,crowns:undefined,
-  updateGround(s:Float32Array){land.step(s);court.update(s[1],s[2],s[0]);turnToHorse(s);door.step(s);wet.step(s);puss.step(s)},
+  updateGround(s:Float32Array){land.step(s);court.update(s[1],s[2],s[0]);turnToHorse(s);door.step(s);wet.step(s);puss.step(s);other.step(s)},
   grove:(s:Float32Array)=>land.wave(s[0]),
   select:land.select,blades:land.blades,enter:gate,
   // Called when the lamps are up: the haze has the colour of this hour.
   lit(){homeFooting(bed,o,weathered(o,lampsOn()),lampsAt);const fog=sc.fog as T.FogExp2|null;if(fog){fog.color.copy(air);fog.density=hazeAt(o)}},
   stale(){lookOut();return asItWas()!==built},
-  change(next:Course){moveTrainer(next);const p=standsAt(next);wet.stand(p.x,p.z);puss.change(next)},
-  dispose(){land.dispose();door.dispose();puss.dispose()}
+  change(next:Course){moveTrainer(next);const p=standsAt(next);wet.stand(p.x,p.z);puss.change(next);stands.change(next);other.change(next)},
+  dispose(){land.dispose();door.dispose();puss.dispose();other.dispose()}
  }
 }

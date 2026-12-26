@@ -180,6 +180,8 @@ export function flora(sc:T.Scene,low:boolean,wind:boolean){
  const mat=leafage(map,air),needles=wild&&leafage(wild,air,true),hedge=wild&&list.some(p=>p.kind==='brush')&&leafage(wild,air,true,false,true),field=warm&&list.some(p=>rural(p.kind))&&leafage(warm,air,true,true),fronds=exotic&&leafage(exotic,air)
  const cut=(map:T.Texture)=>new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map,alphaTest:.4,side:T.DoubleSide})
  const cast=cut(map),fine=wild&&cut(wild),feather=exotic&&cut(exotic),tilth=field&&warm&&cut(warm)
+ // Across the country he comes past dozens of them. There the full shape (45,000 triangles) begins at fifteen metres and not at eighteen.
+ const land=!!sc.getObjectByName('Countryside')
  const beds=kinds.flatMap(kind=>{
   const all=list.filter(p=>p.kind===kind)
   if(!all.length||rural(kind)&&!field)return []
@@ -191,18 +193,23 @@ export function flora(sc:T.Scene,low:boolean,wind:boolean){
    const m=new T.InstancedMesh(g,palms(kind)?fronds:rural(kind)&&field?field:kind==='brush'&&hedge?hedge:seasonal(kind)&&needles?needles:mat,n);m.count=0;m.name='Planting · '+kind+end;m.frustumCulled=false;m.receiveShadow=true;m.castShadow=!end||palms(kind);m.customDepthMaterial=palms(kind)?feather:rural(kind)?tilth||cast:seasonal(kind)?fine:cast
    if(!end&&!palms(kind))thinShadow(m,.38);sc.add(m);return {m,main,other}
   })
-  return [{all,pair,near:new Uint8Array(all.length).fill(9),reach:kind.startsWith('bed')?1.2:kind==='date'?4.5:kind==='cane'?1.6:kind==='patch'?.6:kind==='brush'?.8:rural(kind)?.55:.35}]
+  // Thirty metres away what stands lower than a knee throws less than a line. The near shape was left out of the large shadow for that
+  // (in-sight.ts), the plain one was drawn there with all beds of the course: 200,000 triangles.
+  if(/^(bed\d|pot|urn|patch|green|lavandin)$/.test(kind))pair[1].m.userData.noShadow=true
+  // How large each one stands: the flowers in a tub at the start are a bed of half a metre.
+  const wide=all.map(p=>Math.min(1.15,Math.hypot(p.at.elements[0],p.at.elements[2])))
+  return [{all,wide,pair,near:new Uint8Array(all.length).fill(9),reach:kind.startsWith('bed')?1.2:kind==='date'?4.5:kind==='cane'?1.6:kind==='patch'?.6:kind==='brush'?.8:rural(kind)?.55:.35}]
  })
  return {
   select(camera:T.PerspectiveCamera,height:number){
    camera.updateMatrixWorld()
    const focal=height*.5*camera.projectionMatrix.elements[5],m=camera.matrixWorld.elements
-   for(const {all,pair,near,reach} of beds){
-    let moved=false
+   for(const {all,wide,pair,near,reach} of beds){
+    let moved=false;const bed=reach===1.2,sharp=low?.012:bed?land?.0155:.0185:.026
     // A plant a few pixels wide, or well behind the lens, is not drawn at all.
     const sight=Math.max(low?70:110,focal*reach*(low?.15:.27))
     all.forEach((p,i)=>{
-     const d=Math.hypot(p.x-camera.position.x,p.z-camera.position.z,camera.position.y)-reach,limit=focal*reach*(low?.012:reach===1.2?.0185:.026)*(near[i]?1.06:1)
+     const d=Math.hypot(p.x-camera.position.x,p.z-camera.position.z,camera.position.y-(land?p.at.elements[13]:0))-reach,limit=focal*reach*(bed?wide[i]:1)*sharp*(near[i]===1?1.06:1)
      const gone=d>sight*(near[i]===2?.95:1)||d>34&&-(p.x-camera.position.x)*m[8]-(p.z-camera.position.z)*m[10]<-(near[i]===2?.12:.25)*d
      const v=gone?2:Number(d<limit);if(v!==near[i]){near[i]=v;moved=true}
     })
