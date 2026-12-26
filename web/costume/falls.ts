@@ -64,9 +64,10 @@ export const fallPars=`
 const ends=(edge:string,y:string,arm:string)=>`(${arm}<0?max(smoothstep(.02,.18,${edge}),smoothstep(.02,.06,${y}))*smoothstep(-.02,.06,${y}):smoothstep(.55,1.,${edge}))`
 export const fallEnds=ends('trim.r','q.y','arm_')
 // In the vertex shader: along its normal, after the skirts of one who stands.
-export const fallMove=`if(fall_.x>0.&&int(_rest.w*32.767+.5)==0&&color.a<.75){
+// `lift_` is how far, for whoever has to know where the cloth lay without its folds.
+export const fallMove=`float lift_=0.;if(fall_.x>0.&&int(_rest.w*32.767+.5)==0&&color.a<.75){
   int a_=(color.g-.2)*.8>.035?(_rest.z>0.?1:0):-1;float e_=${ends('color.r','_rest.y*2.','a_')};
-  transformed+=objectNormal*(e_*fallen_(placed_(_rest.xyz*2.,a_),a_,vec2(.002,0.),vec2(0.,.002)).z+(color.a>.25&&_rest.y<.2?.0022:0.));}`   // the flaps of the pockets lie on it
+  lift_=e_*fallen_(placed_(_rest.xyz*2.,a_),a_,vec2(.002,0.),vec2(0.,.002)).z+(color.a>.25&&_rest.y<.2?.0022:0.);transformed+=objectNormal*lift_;}`   // the flaps of the pockets lie on it
 // The shadow falls from the same folds.
 export function fallShade(f:Falls){
  const m=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide})
