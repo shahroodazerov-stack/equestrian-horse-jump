@@ -87,18 +87,22 @@ export const heels=(since:number,arc?:number)=>arc===undefined?down_(since):down
 // and the head comes last and least. Whoever sits goes with the leather, and only loin, neck and chin are late.
 // Measured before: hips, shoulders and helmet all at the top within eight thousandths of a second. phase: the stride in
 // radians, and the saddle is highest at 5.08 (web/horse/gait-trunk.ts). stands: how far he is out of the saddle, 0 to 1.
-const supple=[1,.55,.55,.9,1.06,1]
+const supple=[1,.55,.55,.82,1.03,1]
 export function waveOf(phase:number,stands:number,room:number,waits:number,who:number){
  const top=cos(phase-5.08),late=sin(phase-5.08),k=supple[who]??1,u=stands*(1-waits),r=u*(.45+.55*room),w=waits
  return {
   lift:r*(.034*k*late-.009*top),
   // He folds as the back of the horse comes up, and so the shoulders stay where the hips do not. The hips fold first and the
   // chest a tenth of a second later: between them the back bends at the belt, and it is that what one sees from the side.
-  chest:r*.137*k*(cos(phase-5.55)-.32)+w*.045*k*late,pelvis:w*.055*k*top,
+  chest:r*.190*k*(cos(phase-5.70)-.50)+w*.100*k*cos(phase-6.0),pelvis:r*.060*k*cos(phase-5.35)+w*.085*k*top,
   // The back gives a little and the neck too, and the helmet comes last. While the shoulders go forward the neck stays behind,
   // and the helmet goes to and fro by less than they do.
-  fore:-r*.034*k*cos(phase-5.55),
-  back:r*.014*k*late,neck:r*.005*(.4+.6*k)*late,
+  fore:-(r*.050*k+w*.018*k+(who===1?.012*r:0))*cos(phase-5.75),
+  // From behind none of this is to be seen, there he was one navy board that went up and down. What one sees there is the shoulder
+  // that goes on with the leading leg while the hips stay with the saddle, the blades that rise as the seat comes up, and the
+  // elbows: they leave the ribs with the hands as the neck stretches, light falls through between arm and waist, and it shuts again.
+  turn:(r+.55*w)*.100*k*cos(phase-4.75),elbow:(r+.7*w)*k*(.044*cos(phase-4.05)+.010),
+  back:r*.021*k*late,neck:r*.005*(.4+.6*k)*late,
   // The chin goes on when the shoulders have stopped.
   head:-(.020*r+.034*w)*k*cos(phase-6.2)
  }
