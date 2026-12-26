@@ -102,7 +102,9 @@ export function worsted(tone:T.Color,fit:Build,front:[number,number],pipe?:T.Col
   ${tailed?`// A tailcoat ends at the waist in front and over the hips. Two points of the waistcoat look out below it.
   float cut_=1.,vest_=0.;
   if(arm<.02&&trim.a<.75||trim.a>.75&&q.y<.3){float point_=max(0.,1.-abs(az-.040)/.036)*smoothstep(.02,.05,q.x),from_=mix(.082,.074,smoothstep(-.06,.09,q.x));cut_=q.y-from_+.008*point_;if(cut_<-(.011+.030*point_)*smoothstep(.02,.05,q.x))discard;vest_=step(cut_,0.);}`:''}
-  float seam=1.,lap=0.;
+  // How large a dot of the picture is on the cloth. On a seam its distance turns round within one dot and says nothing about
+  // that, and the edge in front stood there in black dashes from three metres.
+  float seam=1.,lap=0.,dot_=.7*max(length(dFdx(q)),length(dFdy(q)))+1e-5,step_=max(.0005,2.*dot_);
   if(trim.a<.25){
    // All of it is drawn on the flat pattern and ends round: a seam that stopped at a triangle would show the triangle.
    {
@@ -111,7 +113,7 @@ export function worsted(tone:T.Color,fit:Build,front:[number,number],pipe?:T.Col
     seam=min(seam,length(vec2(panel,max(0.,q.y-joint.x+.055))));
     if(q.x<0.)seam=min(seam,length(vec2(az,max(0.,.06-q.y))));
     // Left over right, closed by the buttons.
-    if(q.x>.02&&az<.05){float up_=max(0.,max(q.y-opening.y+.003,opening.x-.03-q.y));lap=smoothstep(-.0135,-.0125,q.z)*smoothstep(.022,-.004,q.z)*smoothstep(.012,.0,up_);seam=min(seam,length(vec2(max(0.,abs(q.z+.0130)-.0002),up_)));}
+    if(q.x>.02&&az<.05){float up_=max(0.,max(q.y-opening.y+.003,opening.x-.03-q.y));lap=smoothstep(-.0130-step_,-.0130+step_,q.z)*smoothstep(.022,-.004,q.z)*smoothstep(.012,.0,up_);seam=min(seam,length(vec2(max(0.,abs(q.z+.0130)-.0002),up_)));}
    }
    seam=min(seam,length(vec2(set_,max(0.,max(-.10-sl.y,sl.y-.075)))));
   }
@@ -124,7 +126,7 @@ export function worsted(tone:T.Color,fit:Build,front:[number,number],pipe?:T.Col
    if(gape+wide<1.3*(wide-.0030))discard;
    shadow_=max(smoothstep(.0085,.0,gape)*(.35+.65*smoothstep(.0,.3,deep)),1.5*step(gape,0.));
   }
-  float w_=max(fwidth(seam),1e-5),line_=smoothstep(.0011+w_,.0002,seam)*min(1.,.0016/w_);
+  float w_=max(fwidth(seam),dot_),line_=smoothstep(.0011+w_,.0002,seam)*min(1.,.0016/w_);
   float hem=smoothstep(.0007+fwidth(edge),.0,abs(edge-.0060))*min(1.,.0010/max(fwidth(edge),1e-5))*step(.0001,trim.r);
   float broad=nn(q*vec3(26.,17.,26.))-.5;
   // Cloth sinks towards a seam on both sides. That is what one sees of it from ten metres.
@@ -132,9 +134,11 @@ export function worsted(tone:T.Color,fit:Build,front:[number,number],pipe?:T.Col
   // The folds of trunk and sleeves were found by cloth (falls.ts): how steep it is here, and how much light the cloth beside it takes away.
   int arm_=trunk?-1:q.z>0.?1:0;vec2 p_=placed_(q,arm_),a_=placed_(q+dFdx(q),arm_)-p_,b_=placed_(q+dFdy(q),arm_)-p_;a_.x-=floor(a_.x+.5);b_.x-=floor(b_.x+.5);
   vec4 h_=fallen_(p_,arm_,a_,b_);float hem_=${fallEnds};slope_=hem_*vec2(dot(h_.xy,a_),dot(h_.xy,b_));run_=vec2(0.);
-  if(arm_>=0&&dot(lie_.xyz,lie_.xyz)>.2){
-   int k_=7*arm_;vec3 r_=q-way_[k_],d_=way_[k_+1];float s_=dot(r_,d_),u_=clamp(s_,.08,.50);r_-=s_*d_+way_[k_+2]+u_*(way_[k_+3]+u_*way_[k_+4]);
-   run_=hem_*vec2(h_.x/(6.2831853*max(.02,length(r_)))*(arm_>0?1.:-1.),h_.y/.52)*(gl_FrontFacing?1.:-1.);slope_=vec2(0.);}
+  if(dot(lie_.xyz,lie_.xyz)>.2){
+   // How many metres one turn round it and the whole way along it are at this place, on the coat as it was sewn.
+   vec2 far_;if(arm_<0){vec2 r_=vec2((q.x-.03)/.13,q.z/.20);far_=vec2(6.2831853*max(.05,length(vec2(.13*r_.y,.20*r_.x))),-.80);}
+   else{int k_=7*arm_;vec3 r_=q-way_[k_],d_=way_[k_+1];float s_=dot(r_,d_),u_=clamp(s_,.08,.50);r_-=s_*d_+way_[k_+2]+u_*(way_[k_+3]+u_*way_[k_+4]);far_=vec2(6.2831853*max(.02,length(r_))*(arm_>0?1.:-1.),.52);}
+   run_=hem_*h_.xy/far_*(gl_FrontFacing?1.:-1.);slope_=vec2(0.);}
   if(trim.a<.25){float o_=hung_(q);slope_+=vec2(hung_(q+dFdx(q)),hung_(q+dFdy(q)))-o_;}
   fold=vec2(0.);deep_=hem_*min(1.,2.6*h_.w);
   if(!trunk)rub_=.8*smoothstep(.0,.006,h_.z);
@@ -149,7 +153,7 @@ export function worsted(tone:T.Color,fit:Build,front:[number,number],pipe?:T.Col
   sand_=trim.a<.25&&arm<.02&&q.y<.03?smoothstep(.020,.002,edge)*step(.0001,trim.r)*(.55+.45*nn(q*vec3(210.))):0.;
   diffuseColor.rgb=tone0*(1.+.55*(tl.b-.5)+.10*broad)*(1.-.24*line_)*(1.-.16*hem)*(1.-.36*fold.y)*(1.-.30*deep_)*(1.-.26*sunk)*(1.-.55*shadow_);
   diffuseColor.rgb=mix(diffuseColor.rgb,mix(tone0,vec3(.30,.25,.19),.5),.10*sand_);${tailed?'\n  diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.5*smoothstep(.0035,.0,abs(cut_-.0045))*min(1.,.001/max(fwidth(cut_),1e-5))),vec3(.60,.43,.13)*(1.+.3*(tl.b-.5))*(.45+.55*smoothstep(.0,-.008,cut_))*(1.-.35*smoothstep(.0012,.0,abs(cut_+(.011+.030*max(0.,1.-abs(az-.040)/.036))-.0035))),vest_);':''}
-  relief_=lap*.0007-.0004*line_*sharp_(w_)-.0004*hem*sharp_(fwidth(edge))+fold.x-.0013*sunk+built(q)*smoothstep(.0,-.05,set_);
+  relief_=lap*.0007*sharp_(w_)-.0004*line_*sharp_(w_)-.0004*hem*sharp_(fwidth(edge))+fold.x-.0013*sunk+built(q)*smoothstep(.0,-.05,set_);
   // A corded edge along the hems, the cuffs and the front.
   float cord_=piped*smoothstep(.0030+fwidth(edge),.0028,edge)*step(.0001,trim.r);
   if(piped>.5&&trim.a<.25&&arm<.02&&q.x>.02&&q.y<opening.y&&q.y>opening.x-.03)cord_=max(cord_,smoothstep(.0014+w_,.0010,abs(q.z+.0130)));
@@ -158,7 +162,7 @@ export function worsted(tone:T.Color,fit:Build,front:[number,number],pipe?:T.Col
   // Behind the crest of a fold the cloth turns away. What is still seen there is its edge, and an edge does not shine. And where it turns
   // down, the next fold lies below and not the bright sand.
   vec3 flat_=normal,see_=normalize(vViewPosition);normal=relief(normal,-vViewPosition-vNormal*lie_.w,relief_,slope_);
-  // On a sleeve the folds run by the arm and not by the triangle (web/costume/lie.ts).
+  // The folds run by arm and trunk and not by the triangle (web/costume/lie.ts).
   if(dot(run_,run_)>0.){vec3 up_=normalize(lie_.xyz-flat_*dot(lie_.xyz,flat_));normal=normalize(normal-run_.x*cross(up_,flat_)-run_.y*up_);}
   float away_=dot(normal,see_),least_=min(.16,max(.02,dot(flat_,see_)));if(away_<least_)normal=normalize(normal+see_*(least_-away_)*1.02);
   under_=dot(flat_-normal,viewMatrix[1].xyz);
