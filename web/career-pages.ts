@@ -247,7 +247,7 @@ export function careerPages(h:Host){
   ...news(c).map(mail),...sent(c).map(mail),...wished(c).map(mail),P.monday(c,memory())].filter(Boolean)}
  // --- Names and numbers for every page ----------------------------------------
  const account=():Num=>[tr`Account`,money(life().cash)]
- const standing=():Num=>{const c=life(),y=state(),r=y.review?y.books.at(-1)!.rank:K.rankOf(c);return K.licensed(y)?[tr`World ranking`,r?ordinal(r):tr`None yet`]:[tr`Licence`,tr`${y.licence} of 3`]}
+ const standing=():Num=>{const c=life(),y=state(),r=y.review?y.books.at(-1)!.rank:K.placeOf(c);return K.licensed(y)?[tr`World ranking`,r?ordinal(r):tr`None yet`]:[tr`Licence`,tr`${y.licence} of 3`]}
  // On Sunday evening the others have ridden as well, at this show and at every other one of the
  // week. So the place in the world is the one that stands there on Monday.
  const monday=(on:K.Career):Num=>{if(!K.licensed(state())||state().week>=closing)return standing();const n=K.rankOf(on);return [tr`World ranking`,n?ordinal(n):tr`None yet`]}
@@ -265,7 +265,7 @@ export function careerPages(h:Host){
  // The rider who is nearest to you: where they stand, and how often each was in front.
  function foeNum():Num|undefined{
   const c=life(),q=rival(c);if(!q)return
-  const r=K.ranks(c).find(p=>p.id===q.id);return [r?.points?tr`Rival, ${ordinal(r.place)} in the world`:tr`Rival`,person(q.team,q.name)+(q.back?`<small>${tr`back in week ${q.back}`}</small>`:q.you+q.they?`<small>${q.you} : ${q.they}</small>`:''),'whom']
+  const r=K.official(c).find(p=>p.id===q.id);return [r?.points?tr`Rival, ${ordinal(r.place)} in the world`:tr`Rival`,person(q.team,q.name)+(q.back?`<small>${tr`back in week ${q.back}`}</small>`:q.you+q.they?`<small>${q.you} : ${q.they}</small>`:''),'whom']
  }
  const freshNums=(ids:number[]):Num|undefined=>{const list=state().horses.filter(p=>ids.includes(p.id)).slice(0,2);return list.length?[list.map(q=>q.name).join(', '),tr`${list.map(q=>pct(q.fresh)).join(', ')}<small>fresh</small>`,list.some(q=>q.fresh<60)?'low':'']:undefined}
  // Somebody who asks something has the place over the choices. Whoever only says something
@@ -386,7 +386,7 @@ export function careerPages(h:Host){
  // The rider to beat: the rival, if they are here, or whoever stands highest in the world.
  function toBeat(riders:readonly number[]):Num|undefined{
   const c=life(),y=state(),on=new Set(riders);if(y.foe&&on.has(y.foe.id))return foeNum()
-  const top=K.ranks(c).find(q=>q.id&&on.has(q.id)&&q.points);return top&&[tr`Best here, ${ordinal(top.place)} in the world`,person(K.teamOf(y,top.id),K.nameOf(y,top.id)),'whom']
+  const top=K.official(c).find(q=>q.id&&on.has(q.id)&&q.points);return top&&[tr`Best here, ${ordinal(top.place)} in the world`,person(K.teamOf(y,top.id),K.nameOf(y,top.id)),'whom']
  }
  const firstOf=(k:Class):Num=>[tr`First prize`,money(prizeOf(k,[],1))+(k.points?`<small>${tr`${k.points} points`}</small>`:'')]
  // From the first class to the last one.
@@ -606,9 +606,11 @@ export function careerPages(h:Host){
  // place in the world is the one of Monday, on this page and on the one of the evening.
  const opening__=(q:K.Verdict,horse:number):Opened|{text:'',came:false}=>{
   if(opening_)return opening_
-  const c=life(),y=state(),v=y.visit!,was=stood_??v.was??K.stood(c),on=settled(c)
+  const c=life(),y=state(),v=y.visit!,was=stood_??v.was??K.stood(c),on=settled(c),monday_=K.rankOf(on),without=rankWithout(on,v.season,y.week,q.points)
+  // The climb is counted from the place that stood on every page before the ride. If this class did
+  // nothing for it, it is not this class that says so.
   // Of the horses only the one that was ridden is meant.
-  return opening_=opened(c,{...was,h:was.h.filter(h=>h[0]===horse)},on,{rank:rankWithout(on,v.season,y.week,q.points),invited:was.i??[],horse})??{text:'',came:false}
+  return opening_=opened(c,{...was,h:was.h.filter(h=>h[0]===horse)},on,{rank:without&&without<=monday_?monday_:K.placeOf(c),invited:was.i??[],horse})??{text:'',came:false}
  }
  // Where the report of a class leads: to the next class, or into the evening.
  const onto=()=>{
@@ -807,7 +809,7 @@ export function careerPages(h:Host){
  // Points as they stand on a board: whole ones.
  const round_=(n:number)=>String(Math.round(n))
  function rankings(){
-  const c=life(),y=state(),n=sub[3]??0,now_=K.ranks(c),you=now_.find(q=>!q.id)!,horse=[...y.horses].sort((a,b)=>b.grade-a.grade)[0]?.name??''
+  const c=life(),y=state(),n=sub[3]??0,now_=K.official(c),you=now_.find(q=>!q.id)!,horse=[...y.horses].sort((a,b)=>b.grade-a.grade)[0]?.name??''
   tab=3;back='home';h.page('career','home');redraw=rankings
   const who=(id:number)=>person(K.teamOf(y,id),K.nameOf(y,id)),mount_=(id:number)=>K.riderOf(y,id)?.h[0][0]??horse
   const ahead_=(list:{id:number,place:number,points:number}[],mine_?:{place:number,points:number})=>{const i=mine_?list.findIndex(q=>!q.id):-1,q=list[i-1];return q&&mine_?[tr`${ordinal(q.place)}, ${many(Math.max(1,Math.round(q.points-mine_.points)),'point')} ahead`,who(q.id),'whom'] as Num:undefined}

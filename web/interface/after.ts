@@ -10,7 +10,7 @@ import {counted,say,tr} from '../../content/text'
 import {on} from '../app/actions'
 import {action} from '../app/flow'
 import {clocked,dueling,entrant,entryName,hint,mountOf,roaming,scenery,teamFlag,titleOf,townOf} from '../app/format'
-import {rankOf as rankOfWorld} from '../career'
+import {placeOf as placeInWorld} from '../career'
 import {colourOf,teamStyle} from './team'
 import {rollReel} from '../app/pages/results'
 import {career} from '../app/pages/career'
@@ -146,7 +146,7 @@ const anew=(list:Offer[])=>{const o=list.find(q=>['start','again'].includes(q.ac
 let last:object|undefined
 // Who that is, under the large number: the name, the horse, and in a career the place in the world.
 function meHtml(horse:number,won:string){
- const c=app.course,p=entrant(),{first}=parts(p.name),life=c.entry?app.disk.career:undefined,world=life?.state?rankOfWorld(life):0,name=surname(p.name)
+ const c=app.course,p=entrant(),{first}=parts(p.name),life=c.entry?app.disk.career:undefined,world=life?.state?placeInWorld(life):0,name=surname(p.name)
  return `<div class="plate who"><h2>${first?`<small>${first}</small>`:''}<b style="--len:${Math.max(7,name.length)}">${name}</b></h2><p class="rides">${won}${teamFlag(p.team)}<b>${entryName(c,horse)}</b>${world?`<span>${tr`World`} ${world}</span>`:''}</p></div>`
 }
 export function after(){

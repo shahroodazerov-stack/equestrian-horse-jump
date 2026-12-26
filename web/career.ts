@@ -209,6 +209,13 @@ export function ranks(c:Career):Rank[]{
  return memo.list
 }
 export const rankOf=(c:Career)=>worth(c.state!.p,now(c))?ranks(c).find(q=>q.id===0)!.place:0
+// THE LIST THAT HANGS OUT. The world ranking is new on Mondays. What was won this week is not in it
+// yet, so everybody keeps their place for the whole weekend, on every page of it.
+export function official(c:Career):Rank[]{
+ const y=c.state!,at=now(c),p=y.p.filter(q=>Math.floor(q/10000)!==at)
+ return p.length===y.p.length?ranks(c):ranking(y.world,at,p)
+}
+export const placeOf=(c:Career)=>{const you=official(c).find(q=>!q.id);return you?.points?you.place:0}
 export type Seat={id:number,points:number,starts:number,place:number}
 export function tourTable(y:State,t:Tour):Seat[]{
  const rows=Object.entries(y.tours[t]).map(([id,p])=>({id:+id,starts:p.length,points:[...p].sort((a,b)=>b-a).slice(0,series[t].best).reduce((n,v)=>n+v,0),place:0})).filter(q=>q.points)

@@ -108,7 +108,7 @@ export function weekend(c:Career):Weekend|undefined{
   parts.push(part)
  }
  const next=now<0?undefined:list[parts[now].at],horse=t?.horse??(next&&[...K.eligible(y,next)].sort((a,b)=>b.fresh-a.fresh)[0])
- const rank=new Map(K.ranks(c).filter(q=>q.points).map(q=>[q.id,q.place]))
+ const rank=new Map(K.official(c).filter(q=>q.points).map(q=>[q.id,q.place]))
  let order:Turn[]=[],needs:Need[]=[],table:Weekend['table']
  if(l&&t){
   const list=K.order(y,t.cls,l,t.stage),me=list.findIndex(q=>!q.id),rows=known(y,t.cls,l),board=new Map(standings(t.cls,rows,t.stage).map(q=>[q.row.id,q.place]))
