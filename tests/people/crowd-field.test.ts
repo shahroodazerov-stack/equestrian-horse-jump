@@ -5,7 +5,7 @@ import {trails,inWater} from '../../content/country'
 import {schooling,xc} from '../../content/courses'
 import {Happens,stateSize} from '../../content/ride-events'
 import {feel,told} from '../../web/people/crowd-mood'
-import {across,famous,fences,fieldPeople,onTheLine,track} from '../../web/people/crowd-field'
+import {across,famous,fences,opening,fieldPeople,onTheLine,track} from '../../web/people/crowd-field'
 import {ropeOffset} from '../../web/banks'
 import {heightOn} from '../../web/wild-relief'
 
@@ -30,8 +30,14 @@ for(const c of [xc,...trails]){
  assert(tight<field.people.length*.01,`${name}: ${tight} people stand in each other`)
  const counts=fences(c).map(g=>({g,n:field.people.filter(p=>{const [x,z]=across(g,p.x,-p.z);return Math.abs(x)<ropeOffset(c,g)+9&&z<30&&z>-26}).length}))
  for(const {g,n} of counts){assert(n>=12,`${name}: only ${n} at fence ${g.num}`)}
- const mean=(f:boolean)=>{const l=counts.filter(q=>famous(c,q.g)===f);return l.reduce((a,q)=>a+q.n,0)/l.length}
+ const early=(g:{num:number})=>!!c.land&&g.num<=opening,mean=(f:boolean)=>{const l=counts.filter(q=>famous(c,q.g)===f&&(f||!early(q.g)));return l.reduce((a,q)=>a+q.n,0)/l.length}
  assert(mean(true)>mean(false)*1.2,`${name}: no more at the water and the last fence than elsewhere`)
+ // From the box to the third fence he rides through a lane of people, some of them on chairs they brought.
+ if(c.land){
+  const [sx,sv]=c.spawn,box=field.people.filter(p=>Math.hypot(p.x-sx,-p.z-sv)<17).length,rows=counts.filter(q=>early(q.g)&&!q.g.part).map(q=>q.n)
+  assert(box>=45,`${name}: only ${box} at the start box`);for(const n of rows)assert(n>=95,`${name}: only ${n} at one of the first fences`)
+  console.log('           at the box',box,'at the first fences',rows.join(' '))
+ }
  const way=field.people.filter(p=>c.g.every(g=>Math.hypot(g.p[0]-p.x,g.p[1]+p.z)>26)).length
  assert(way>40,`${name}: nobody between the fences`)
  assert(!field.people.some(p=>onTheLine(c,p.x,-p.z)))

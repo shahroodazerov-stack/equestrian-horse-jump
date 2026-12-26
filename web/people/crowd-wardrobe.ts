@@ -17,8 +17,10 @@ const navy=0x202b41,ink=0x1b1c20,coal=0x32373f,grey=0x5e6773,ash=0x858d98,denim=
 const dresses:Record<string,Dress>={
  north:{most:[navy,denim,coal,steel,grey,sky,stone,ink],some:[chalk,powder,sky,white,wine,bottle,blush,linen,olive],rare:[red,mustard,teal,fuchsia,sun,aqua],share:[.575,.38,.045],white:.18},
  isles:{most:[navy,olive,bark,denim,moss,steel,stone,ink],some:[chalk,cream,sky,powder,wine,bottle,sand,blush],rare:[mustard,red,rust,fuchsia,royal,pistachio],share:[.585,.37,.045],white:.17},
- // Waxed jackets, tweed and fleece: who walks a mile across a wet park leaves the pale things at home.
- park:{most:[olive,navy,bottle,bark,denim,moss,coal,navy],some:[steel,wine,sand,linen,rust,stone,sky,cream],rare:[red,mustard,royal,chalk],share:[.62,.335,.045],white:.08},
+ // Waxed jackets and tweed, and between them everything that keeps the rain off in red, blue and turquoise.
+ park:{most:[olive,navy,bottle,denim,moss,coal,navy,steel],some:[red,wine,royal,teal,sand,powder,rust,cream,sky,blush],rare:[fuchsia,mustard,coral,sun,aqua,chalk],share:[.50,.38,.12],white:.13},
+ // Kentucky in April: shirts and fleeces in the colours of the colleges and of the tack shop.
+ spring:{most:[denim,chalk,navy,grey,teal,sky,ash,royal],some:[red,fuchsia,aqua,powder,blush,coral,chalk,pistachio,lavender],rare:[sun,orange,lemon,red,fuchsia,teal],share:[.45,.42,.13],white:.24},
  france:{most:[navy,denim,ink,sky,stone,chalk,grey,navy],some:[chalk,linen,powder,sand,blush,steel,lavender,straw],rare:[red,coral,bottle,lemon,aqua],share:[.52,.435,.045],white:.26},
  // A Grand Prix indoors in March. Two thirds of the hall is black, navy and charcoal, in between camel, grey and
  // ivory, and one in thirty has come in red.
@@ -100,8 +102,8 @@ const places:Record<string,Place>={
 }
 // The countryside: rain jackets and tweed in Burghley in October, shirts under the pines of Lazio.
 const fields:Record<string,Place>={
- attica:{dress:'south',cool:.35,draw:1,brim:.7},alps:{dress:'prairie',cool:1.5,draw:1,brim:.4},jungle:{dress:'latin',cool:.35,draw:1,who:{b:.34},brim:.5},shore:{dress:'park',cool:1.7,draw:1},autumn:{dress:'park',cool:1.95,draw:1},
- blossom:{dress:'asia',cool:1.35,draw:1,who:{a:.88,b:.01}},lavender:{dress:'south',cool:.5,draw:1,brim:.7},heather:{dress:'park',cool:1.9,draw:1},bluegrass:{dress:'prairie',cool:1.1,draw:1,brim:.4,who:{b:.10,a:.05}}
+ attica:{dress:'south',cool:.35,draw:1,brim:.7},alps:{dress:'spring',cool:1.5,draw:1,brim:.4},jungle:{dress:'latin',cool:.35,draw:1,who:{b:.34},brim:.5},shore:{dress:'park',cool:1.7,draw:1},autumn:{dress:'park',cool:1.95,draw:1},
+ blossom:{dress:'asia',cool:1.35,draw:1,who:{a:.88,b:.01}},lavender:{dress:'south',cool:.5,draw:1,brim:.7},heather:{dress:'park',cool:1.9,draw:1},bluegrass:{dress:'spring',cool:1.1,draw:1,brim:.4,who:{b:.10,a:.05}}
 }
 for(const all of [places,fields])for(const [name,p] of Object.entries(all))p.hats=hats[name]
 export function placeOf(c?:Course):Place{
