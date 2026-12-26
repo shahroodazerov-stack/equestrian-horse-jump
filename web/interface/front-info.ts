@@ -4,10 +4,13 @@
 import {tr,say,spelt} from '../../content/text'
 import {coat} from '../../content/coats'
 import {dayOf,today} from '../../content/today'
-import {places as grounds,showOf} from '../../content/season-plan'
+import {dateOf,places as grounds,showOf} from '../../content/season-plan'
 import {stops} from '../../content/circuit'
 import {classes} from '../contest'
 import * as K from '../career'
+import {weekOf} from '../career/memory'
+import {lately} from '../career/notebook'
+import {horseNamed} from '../../content/horses'
 import {nextOf} from '../career/evening'
 import {entrant,teamFlag} from '../app/format'
 import {app} from '../app/state'
@@ -18,6 +21,7 @@ import {horseAt} from './pictures'
 import {rider} from './names'
 import {todayLine} from './today-page'
 
+const months=[tr`Jan`,tr`Feb`,tr`Mar`,tr`Apr`,tr`May`,tr`Jun`,tr`Jul`,tr`Aug`,tr`Sep`,tr`Oct`,tr`Nov`,tr`Dec`]
 const mine=()=>app.disk.career?.state?app.disk.career:undefined
 // Flag, name, and in a career the place in the world and the money.
 export function whoHtml(){
@@ -37,13 +41,21 @@ function next():Next|undefined{
 const picOf=(at:{site?:number,land?:string})=>at.land?'land-'+at.land:String(at.site)
 export function nextHtml(){
  const c=mine(),n=next();if(!n)return ''
- const own=c&&K.ranks(c).find(q=>!q.id)?.points
+ const own=c&&K.official(c).find(q=>!q.id)?.points
  return `<div class="soon">${c?`<p><b>${tr`Season ${c.season}`}</b><span>${tr`Week ${c.state!.week}`}</span>${own?`<span><b>${thousands(own)}</b> ${tr`points`}</span>`:''}</p>`:''}
  <button data-act="${n.act}" class="card"><img alt="" src="./venues/${n.pic}-small.webp" style="object-position:${100*horseAt(n.pic)}% 50%"><span><i>${n.when}</i><b>${n.place}</b><small>${n.what}</small>${n.prize?`<small>${n.prize}</small>`:''}</span></button></div>`
 }
+// Why one cares about this one: what Tomek wrote about him last, and before there is a career what a
+// rider says who knows him.
+function wrote(h?:K.Horse,name=''){
+ const m=mine()?.state?.memory,p=h&&m&&lately(m,h.id)
+ if(p){const d=dateOf(weekOf(p.at),6),x=p.line;return `<p class="wrote">${plain(typeof x==='string'?x:x.see)}<small>Tomek, ${tr`${d.day} ${months[d.month]}`}</small></p>`}
+ const says=h?undefined:horseNamed(name)?.says;return says?`<p class="wrote">${say(says)}</p>`:''
+}
+const plain=(t:string)=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;')
 // The horse at the door.
 export function horseHtml(){
  const c=mine(),s=atDoor(),h=c?.state?.horses.find(q=>q.id===s.horse.id),form=(h?.form??'').split(' ').filter(Boolean).slice(-5)
  const skin=say(coat(dressed(s.horse).coat).label),facts=[h?tr`${skin}, ${say(K.sexes[h.sex])}, ${h.age}`:skin,h?`${tr`Fitness`} <b>${Math.round(h.fit)}</b>`:'',form.length?`${tr`Last rounds`} <span class="form">${form.map(q=>`<i${q==='0'?' class="clear"':''}>${q}</i>`).join('')}</span>`:'']
- return `<div class="his"><h2>${s.horse.name}</h2><p>${facts.filter(Boolean).map(t=>`<span>${t}</span>`).join('')}</p></div>`
+ return `<div class="his"><h2>${s.horse.name}</h2><p>${facts.filter(Boolean).map(t=>`<span>${t}</span>`).join('')}</p>${wrote(h,s.horse.name)}</div>`
 }
