@@ -48,6 +48,8 @@ function put(j:Judged){
 }
 export function hear(e:RideEvent,run:Run){
  if(run.judge||run.replaying)return
+ // Whoever leaves the ground again has heard enough about the fence before: in a double its word would come back after the second part.
+ if(e.type===Happens.TakeOff&&shown&&shown.index!==e.index)hush()
  const c=run.course,all=run.rec.events
  let j:Judged|undefined
  if(e.type===Happens.Refusal)j=judge(run.rec,c,e)
