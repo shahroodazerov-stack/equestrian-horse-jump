@@ -1,6 +1,6 @@
 /* The way there: one picture after the other at the full height of the window, so that nobody
    loses a helmet or a fence, and beside it in the dark what the day was. Nothing lies on it. */
-.way{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) min(73vw,150vh);background:#000;color:#fff;overflow:hidden;--pad:clamp(16px,2.6vw,60px);font-family:'Archivo Variable',Arial,sans-serif;font-size:clamp(13px,.92vw + 4px,25px)}
+.way{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) min(73vw,150vh);background:#000;color:#fff;overflow:hidden;--pad:clamp(16px,2.6vw,60px);font-family:'Saira Variable',Arial,sans-serif;font-size:clamp(13px,.92vw + 4px,25px)}
 .way .film{position:relative;overflow:hidden;min-height:0;grid-area:1/2}
 .way .film img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 30%;animation:push var(--long,4s) linear both}
 .way .film img.out{animation-direction:reverse}

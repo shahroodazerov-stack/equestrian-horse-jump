@@ -28,7 +28,8 @@ export function wearyOf(events:Rode['events'],s:Float32Array,c:Course){
  return clip((all-.10)/.72)
 }
 // near is how ready he is for a take-off, 0 to 1: he still pulls himself together for it, only not all the way any more.
-export function wearies(m:Mood,weary:number,w:number,near:number){
+// empty is how far the core itself has him empty: wears() in ring-form.ts has let neck and nose down for that already, and only what is left comes on top.
+export function wearies(m:Mood,weary:number,w:number,near:number,empty=0){
  const on=w*weary*(1-.30*near);if(on<=0)return
- m.neck-=.115*on;m.head+=.070*on;m.nod+=.42*on;m.crest-=.006*on;m.lid+=.10*on;m.mane+=.25*on
+ m.neck-=Math.max(0,.115*on-.150*w*empty);m.head+=Math.max(0,.070*on-.058*w*empty);m.nod+=.42*on;m.crest-=.006*on;m.lid+=.10*on;m.mane+=.25*on
 }

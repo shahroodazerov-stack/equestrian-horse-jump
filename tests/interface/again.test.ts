@@ -1,5 +1,6 @@
 // One press after a rail and he is in the saddle again: the same way in, all at once, and the
 // reins a few strides in front of the start line. What comes out is a ride like any other.
+import {busy} from '../cpu'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {neutral} from '../../content/horse'
@@ -16,7 +17,7 @@ const ride=(run:Run,seed:number)=>{const who=new Rider(course,skills.good,seed);
 const first=ride(make(),1),start=first.events.find(e=>e.type===2)!.tick
 assert.equal(first.result.status,1)
 const run=make();assert.ok(mayRoll(run,first))
-const from=performance.now();assert.ok(rollIn(run,first));const took=performance.now()-from
+const from=busy();assert.ok(rollIn(run,first));const took=busy()-from
 assert.ok(run.s[5]>=3,'in canter');assert.ok(run.s[25]<0,'the clock stands');const left=(start-run.s[0])/120
 assert.ok(left<=3.5&&left>=.5,'seconds to the start line: '+left);assert.ok(took<400,'at once: '+took)
 // It is ridden to the end with other hands, and the recording gives the same result.

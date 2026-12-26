@@ -1,18 +1,19 @@
 /* Settings: the groups at the left in wide letters, the rows of one group beside them,
    and at the right, once, what the row under the board does. */
 .setuppage.panel{--flap:92vw}
-.cover.setuppage .sheet.sheet>header h2{font-size:4.6rem;letter-spacing:-.036em}
+.cover.setuppage .sheet.sheet>header h2{font-size:3.6rem;font-weight:880;letter-spacing:-.024em}
 .setuppage .sheet.sheet{width:calc(100vw - 2*var(--edge));max-width:none}
 .setuppage .body.body{max-width:none;width:auto;margin-right:0}
-.setup{display:grid;grid-template-columns:auto minmax(0,38rem) minmax(0,1fr);gap:0 3.6rem;align-items:start;height:100%;min-height:0}
+.setup{display:grid;grid-template-columns:auto minmax(0,38rem) minmax(0,1fr);gap:0 2.4rem;align-items:start;height:100%;min-height:0}
 .setup .tabs{flex-direction:column;align-items:stretch;gap:0;margin:0 0 0 -.9rem;border:0;position:sticky;top:0}
 .setup .tab{position:relative;padding:.46rem calc(1rem + var(--redge)) .48rem .9rem;border:0;font-size:1.3rem;font-weight:760;font-stretch:125%;letter-spacing:-.014em;line-height:1;text-align:left;text-transform:uppercase;white-space:nowrap;color:var(--white)}
 .setup .tab.here{color:var(--mark)}
 .setup .tab:not(.active,.here){opacity:.78}
-.setup .tabs .tab.active.active:not(.here):before{content:'';position:absolute;inset:.36rem auto .36rem 0;width:.26rem;height:auto;border:0;background:var(--red)}
+.setup .tabs .tab.active.active:not(.here):before{content:'';position:absolute;inset:auto .9rem 0;height:.18rem;border:0;background:var(--white)}
 .setup .tabs .tab.active.active:not(.here):after{content:none}
-.setup .rows{font-stretch:82%;font-size:1.18rem;padding:0 var(--in);min-width:0}
-.setup .opt{min-height:2.5rem;padding-block:.24rem;font-size:1.18rem}
+.setup .rows{font-stretch:96%;font-size:1.14rem;padding:0 var(--in);min-width:0;background:var(--plate);border-top:1px solid var(--rim)}
+.setup .opt{min-height:2.5rem;padding-block:.24rem;font-size:1.14rem}
+.setup .opt:last-child:before{content:none}
 .setup .opt>span{font-weight:600}
 .setup .opt.part{min-height:2.2rem}
 .setup .opt.part>span{color:var(--white)}
@@ -20,9 +21,9 @@
 .setup .opt output{min-width:10rem;font-weight:720}
 .setup .rows .grid{grid-template-columns:minmax(0,1fr);gap:1.6rem}
 .setup .rows p{color:var(--white)}
-.setup #about{padding:.2rem 0 0;max-width:24rem}
-.setup #about h3{margin:0;font-size:1.9rem;font-weight:780;font-stretch:80%;line-height:1.05}
-.setup #about p{margin-top:.8rem;font-size:1.22rem;font-weight:520;font-stretch:84%;line-height:1.36;color:var(--white)}
+.setup #about{padding:1rem 1.2rem 1.1rem;max-width:24rem;background:var(--plate);border-top:1px solid var(--rim)}
+.setup #about h3{margin:0;font-size:1.3rem;font-weight:800;font-stretch:125%;line-height:1.1}
+.setup #about p{margin-top:.6rem;font-size:1.12rem;font-weight:540;font-stretch:96%;line-height:1.34;color:var(--white)}
 @media (max-width:1100px){.setup{grid-template-columns:auto minmax(0,1fr);gap:0 1.8rem}.setup #about{display:none}}
 @media (max-width:760px),(max-aspect-ratio:10/11){
  .setuppage.panel{--flap:100vw}
@@ -30,7 +31,7 @@
  .setup{display:block;height:auto}
  .setup .tabs{flex-direction:row;position:static;overflow:auto hidden;scrollbar-width:none;margin-bottom:.8rem}
  .setup .tab{font-size:1rem;padding:.5rem .7rem}
- .setup .tabs .tab.active.active:not(.here):before{inset:auto .7rem 0;width:auto;height:.18rem}
+ .setup .tabs .tab.active.active:not(.here):before{inset:auto .7rem 0}
  .setup .opt{font-size:1.05rem}
  .setup .opt output{min-width:5.4rem}
 }

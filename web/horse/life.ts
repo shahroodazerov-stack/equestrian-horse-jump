@@ -28,9 +28,11 @@ import {bit,box,restless} from './restless'
 import {count} from '../show/ring/box'
 import {earsAfter,earsOver,since as earsSince} from './ears-fence'
 import {says} from './ears-say'
-import {onTheRein,opens,ringForm} from './ring-form'
+import {resting,settles,squared} from './feet-square'
+import {onTheRein,opens,ringForm,wears,worn} from './ring-form'
 import {thanks} from './thanks'
 import {since as wearySince,wearies,wearyOf} from './weary'
+import {breathing} from '../coat'
 import {sight,sightsOf} from './sights'
 import {quartersOf} from './stride-behind'
 import {strideOf} from './style-table'
@@ -96,13 +98,16 @@ export function stands(t:number,{seed=0,ease=0,manner,row}:Pick<Way,'seed'|'ease
 // of the core: what has been spent so far (12) heaves in his flanks once he walks.
 // c is the ring he is in, since riding 26: then what he looks at is there. stood is how long he has been standing, rung
 // how long ago the bell was.
-export type Where={c:Rode['c'],stood:number,rung:number}
+export type Where={c:Rode['c'],stood:number,rung:number,gasp?:number}
 export function ridden(m:Mood,t:number,seed:number,s:Float32Array,w:number,{look,jig,fret=0}:{look:number,jig:number,fret?:number}={look:0,jig:0},where?:Where){
  const v=s[4],still=1-clip(v/.6),slow=1-clip((v-1.7)/1.6),canter=clip((v-3.6)/1.2),prep=where?clip(readiness(s,26)):clip(s[36])
  const blown=smooth((s[12]-.10)/.30)*slow
  // And in the last third of a round already he fills himself with every stride. Up to riding 25 the first of it was seen at the walk.
  const works=where?.6*smooth((s[12]-.10)/.30)*(1-slow)*canter:0
  m.heave=Math.max(m.heave,blown,works);m.nostril+=.55*blown+.40*works;m.neck-=.10*blown*(1-.5*still)
+ // From behind his flanks are the edge of a wide belly, and nobody saw them go. What one sees there is that all of him breathes: the croup rocks
+ // and the dock lifts with every breath.
+ if(where&&blown){const air=breathing(t,s[7],v,blown,.80,where.gasp);m.tuck-=.045*blown*air;m.flag+=.34*blown*air;m.up+=.011*blown*air}
  if(still){
   const q=idle(t+3,seed,0)
   for(const k of ['neck','head','bend','face','tilt','bank','nostril','puff','lid','swish'] as const)m[k]+=w*still*q[k]
@@ -148,7 +153,7 @@ export type Going=Way&{asked?:number,stop?:number,ran?:boolean,left?:number,held
 // turn is how fast he goes round, evened out where somebody has it so (Run.leanAt): the core's own shakes with every hand.
 // looks is where his rider looks, in radians to the right (Run.lookAt).
 export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120,turn=s[32],looks=0){
- const {events,c,version,steps}=ride;way.told=ride;way.opens=0;watch(way,events,s,version)
+ const {events,c,version,steps}=ride;way.told=ride;way.opens=0;const change=watch(way,events,s,version);way.square=c.mode===1?undefined:squared(events,s,version);if(change)change.square=way.square
  way.form=version<22?good:formAt(events,s[0],i=>c.g[i]?.h??1,s[St.Tank],freed(s,version))
  const ago=(type:number,nth=0)=>{let i=events.length-1;while(i>=0&&(events[i].type!==type||events[i].tick>s[0]||nth-->0))i--;return i<0?Infinity:(s[0]-events[i].tick)/120}
  way.changed=ago(H.LeadChange);way.earlier=ago(H.LeadChange,1)
@@ -164,7 +169,8 @@ export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120,turn=s[32
  const stood=way.went!==undefined&&s[0]>=way.went?(s[0]-way.went)/120:9
  // Whoever was fidgeting when he is sent on ends that within his first step: his head fell by 10 cm in the tick in which he set off.
  if(way.rose&&s[0]<way.rose.tick)way.rose=undefined
- const fidgets=Math.max(stood,way.rose&&s[4]>.05?Math.min(1.4,way.rose.had)-(s[0]-way.rose.tick)/40:0)
+ // And while he steps his feet together he has no other in the air (feet-square.ts).
+ const fidgets=Math.min(way.square?Math.max(0,way.square.age-way.square.all):9,version<26||c.mode===1?9:resting(events,s),Math.max(stood,way.rose&&s[4]>.05?Math.min(1.4,way.rose.had)-(s[0]-way.rose.tick)/40:0))
  // The last step before a halt runs out of him, and the next fence is the one that he goes to (gait-change.ts).
  const due=s[24],raw=s
  const refusal=lastOf(events,H.Refusal,s[0]);s=slowed(s,version,version>=26&&refusal?{since:(s[0]-refusal.tick)/120,was:refusal.approach?.[0]??0}:undefined)
@@ -196,12 +202,13 @@ export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120,turn=s[32
   const up=(c.mode!==2||version>=strides)&&s[19]>=0,to=(s[19]-1)*s[43],stays=up&&version>=strides&&(way.stood??9)<.4,flying=up&&!stays,land=flying?to:stays?way.stood!+s[19]*s[43]:ago(H.Landing)+(way.touched??0);gathers(m,s,free,c,version,refused,feet.left,way.early);lands(m,s,land,flying?c.g[s[46]||s[24]]?.h??1:over(events,s[0],c),version,c.mode!==2||version>=strides,on(land));if(stays)lands(m,s,to,c.g[s[46]||s[24]]?.h??1,version)
   // Who goes off half a second after a landing, and not ready for it, still has that one in his neck: it went up by three degrees in the tick of the take-off.
   else if(up&&version>=26&&(way.stood??9)<1.3&&s[19]*s[43]<.15){const left_=blank();const was=way.stood!+s[19]*s[43];lands(left_,s,was,c.g[left??-1]?.h??1,version,true,on(was));add(m,left_,1-smooth(s[19]*s[43]/.15))}
-  goesOn(m,s,land,version);if(c.mode!==2)jabbed(m,s,version);if(version>=strides&&c.mode===0&&s[St.Down]<=0&&(flying||land<.5))way.opens=aims(m,sent(steps,s[0],looks),free,flying?s[19]*s[43]:-1,land);digs(m,s,free*(version<26?1:1-(feet.stop??0)),turn,version);if(c.mode!==1)ringForm(m,s,free*(1-(feet.stop??0)),version,c.mode===2,events);if(c.mode===0)opens(m,s,version,land);if(c.mode!==1)quartersOf(m,s,free,version,strideOf(way.manner).croup);else schooled(m,s,free,version)
+  goesOn(m,s,land,version);if(c.mode!==2)jabbed(m,s,version);if(version>=strides&&c.mode===0&&s[St.Down]<=0&&(flying||land<.5))way.opens=aims(m,sent(steps,s[0],looks),free,flying?s[19]*s[43]:-1,land);digs(m,s,free*(version<26?1:1-(feet.stop??0)),turn,version);if(c.mode!==1)ringForm(m,s,free*(1-(feet.stop??0)),version,c.mode===2,events);if(c.mode===0){wears(m,s,free*(1-(feet.stop??0)),version);opens(m,s,version,land)}if(c.mode!==1)quartersOf(m,s,free,version,strideOf(way.manner).croup);else schooled(m,s,free,version)
   const riderless=s[St.Down]>0
   if(!riderless){const neck=m.neck;aided(m,s,version,free,clock,events,neckAfter(steps,s,version,turn));if(version>=strides)raises(m,neck,readiness(s,version),up?s[19]*s[43]:-1);answer(m,s,version,steps,free,way.seed??0,way.manner.lash);const calm_=[...m.ears];offended(m,s,free,events,steps,version,way.seed??0,way.manner);cross=Math.max(0,Math.min(calm_[0]-m.ears[0],calm_[1]-m.ears[1]));if(version>=25){fights(m,s,free,way.manner);unsure(m,s,version,free,clock,way.seed??0)}kept(m)}
-  if(!riderless&&c.mode!==1&&weary)wearies(m,weary,free*smooth((s[4]-1)/2),readiness(s,version))
+  if(!riderless&&c.mode!==1&&weary)wearies(m,weary,free*smooth((s[4]-1)/2),readiness(s,version),c.mode===0?worn(s):0)
   if(!riderless&&c.mode===0)onTheRein(m,s,free,version,flying?way.stood??9:land)
-  ridden(m,clock,way.seed??0,s,riderless?0:free,way.manner,version>=26?{c,stood:fidgets,rung:c.circuit&&c.g.length>2?Math.min(s[0]/120,ago(H.Start)):1e3}:undefined)
+  ridden(m,clock,way.seed??0,s,riderless?0:free,way.manner,version>=26?{c,stood:fidgets,rung:c.circuit&&c.g.length>2?Math.min(s[0]/120,ago(H.Start)):1e3,gasp:way.gasp}:undefined)
+  settles(m,way.square,free)
   uneven(m,s,free,clock,way.seed??0,c,version)
   afterwards(m,events,s,free,way.seed??0,way.manner.jig,way.manner.glad)
   // One thing at a time has his ears (ears-say.ts), and

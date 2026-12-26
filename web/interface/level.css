@@ -1,7 +1,7 @@
 /* The number of the other riders: on paper after the first course, on leather
    under Training. */
 .levelled{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 1.2rem;align-items:center;margin-top:1rem;padding-top:.9rem;border-top:1px solid var(--line)}
-.levelled>strong{font-size:3.1rem;font-weight:800;font-stretch:78%;line-height:1;font-variant-numeric:lining-nums}
+.levelled>strong{font-size:2.54rem;font-weight:900;font-stretch:125%;line-height:1;font-variant-numeric:lining-nums}
 .levelled>div{font-weight:600;font-size:1.1rem}
 .levelled small{display:block;font-size:.95rem;font-weight:450;color:var(--soft);line-height:1.4}
 .levelled p{display:flex;gap:1.25rem;margin:.1rem 0 0;font-size:.95rem;font-weight:450}
@@ -12,8 +12,8 @@
 .scale u.on{background:currentColor}
 .levels{max-width:38rem}
 .levels .big{display:flex;align-items:baseline;gap:1.1rem;margin:0 0 1rem}
-.levels .big strong{font-size:5rem;font-weight:800;font-stretch:78%;line-height:1;font-variant-numeric:lining-nums tabular-nums}
-.levels .big b{font-size:1.7rem;font-weight:700;font-stretch:82%;line-height:1.1}
+.levels .big strong{font-size:3.8rem;font-weight:900;font-stretch:125%;line-height:1;font-variant-numeric:lining-nums tabular-nums}
+.levels .big b{font-size:1.7rem;font-weight:700;font-stretch:92%;line-height:1.1}
 .levels input[type=range]{width:100%}
 .levels .ticks{position:relative;height:5.5rem;margin-top:.3rem}
 .levels .ticks span:nth-child(even){top:2.5rem}

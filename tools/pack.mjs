@@ -7,7 +7,7 @@ import {lighterModels} from './speed/models.mjs'
 // GAME names another folder for a build that is not to be shipped.
 const dist=process.env.GAME||'dist'
 let hash=d=>createHash('sha256').update(d).digest('hex')
-for(let [source,name] of [['@fontsource/barlow-condensed/LICENSE','Barlow'],['@fontsource-variable/archivo/LICENSE','Archivo'],['three/LICENSE','Three']])copyFileSync('node_modules/'+source,dist+'/'+name+'-license.txt')
+for(let [source,name] of [['@fontsource/barlow-condensed/LICENSE','Barlow'],['@fontsource-variable/archivo/LICENSE','Archivo'],['@fontsource-variable/saira/LICENSE','Saira'],['three/LICENSE','Three']])copyFileSync('node_modules/'+source,dist+'/'+name+'-license.txt')
 copyFileSync('node_modules/typescript/LICENSE.txt',dist+'/Basis-license.txt') // Apache 2.0, the licence of the part that unpacks pictures
 // A picture that stays compressed on the card ships once. Its WebP is the master
 // and stays here, except where the game also paints with it.
@@ -33,7 +33,7 @@ let manifest=files.map(id=>{
  if(/^(sky|footing|country|trees|flora|wear|cloth|wild|land|horse|rider|crowd|stable|venues|places)\//.test(id))throw Error('Missing credit '+id)
  if(id==='sound/stride.wav')return {id,author:'craigsmith, gbnelso, Garuda1982 and mrrap4food',source:'Freesound CC0 recordings via tools/field_audio.py, see docs/field-audio.md',rights:'CC0 1.0',status:'runtime',bytes:buf.length,gzip:gzipSync(buf).length,sha256:hash(buf),modification:'Forty trimmed, filtered and faded mono cues at 24 kHz',clips:[{duration:10.72}],estimatedResident:buf.length}
  if(id.startsWith('sound/'))throw Error('Missing credit '+id)
- const author=id.includes('barlow')||id.includes('Barlow')?'Barlow Project Authors':id.includes('archivo')||id.includes('Archivo')?'Archivo Project Authors':id.includes('Three')?'Three.js authors':'Showjumper'
+ const author=id.includes('barlow')||id.includes('Barlow')?'Barlow Project Authors':id.includes('archivo')||id.includes('Archivo')?'Archivo Project Authors':id.includes('saira')||id.includes('Saira')?'Saira Project Authors':id.includes('Three')?'Three.js authors':'Showjumper'
  const source=id==='extension.json'?'tests/studies/extension.ts':id==='thalia.json'?'tests/push-off.ts':id==='orion.json'?'tests/orion.ts':id.endsWith('wasm')?'sim/'+id.slice(0,-5)+'.cpp':id.includes('woff')?'npm / Fontsource':'Vite / web and content'
  const rights=author.includes('Project')?'OFL 1.1':author.includes('Three')?'MIT':'Original work with bundled dependencies credited in licenses'
  return {id,author,source,rights,status:'runtime',bytes:buf.length,gzip:gzipSync(buf).length,sha256:hash(buf),modification:'See build recipe',estimatedResident:buf.length}

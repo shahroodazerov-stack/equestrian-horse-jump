@@ -1,0 +1,61 @@
+/* The middle of the upper edge. The plate of the next fence, the beat of the legs under it, and
+   under that what is said to the rider. All of it stands over the place he looks at. */
+.hud{--mid:27.6em;--right:19.6em}
+.overhead{position:absolute;top:var(--foot);left:50%;width:var(--mid);margin-left:calc(var(--mid)/-2);display:flex;flex-direction:column;align-items:center;line-height:1}
+#nextup{align-self:stretch;display:flex;height:4.3em;background:var(--plate);border-top:1px solid var(--rim)}
+#nextup[hidden]{display:none}
+#nextup .no{display:grid;place-items:center;min-width:2em;padding:0 .3em;margin-top:-1px;background:var(--team);color:var(--onteam);font-size:2.2em;font-weight:800;font-stretch:125%}
+#nextup .no.long{font-size:1.7em;min-width:2.6em}
+#nextup .no:empty{display:none}
+#nextup .what{flex:1;min-width:0;align-self:center;display:grid;gap:.42em;padding:0 1em;white-space:nowrap}
+#nextup strong{display:flex;align-items:center;gap:.5em;font-size:1.22em;font-weight:800;font-stretch:125%;text-transform:uppercase;letter-spacing:-.005em}
+#nextup small{font-size:1.02em;font-weight:560;color:var(--soft)}
+#nextup small:empty{display:none}
+#nextup .sign{flex:none;height:1.02em;width:auto;fill:none;stroke:currentColor;stroke-width:2.6}
+#nextup .far{align-self:center;display:flex;align-items:baseline;gap:.5em;padding-right:1.1em;white-space:nowrap}
+#nextup .far b{font-size:2.6em;font-weight:800;font-stretch:125%;letter-spacing:-.02em}
+#nextup .far b:empty,#nextup .far b:empty+small{display:none}
+/* One line of words at a time under it: what to do, or how the last fence was. */
+.lower{display:flex;flex-direction:column;align-items:center;white-space:nowrap}
+.lower:has(>:is(#word.show,#prompt)){margin-top:.35em}
+#cue,#word{display:flex;align-items:stretch;height:2.4em;background:var(--plate);font-weight:620}
+#cue{align-items:center;height:2.07em;font-size:1.16em;padding:0 .95em 0 .7em}
+#cue:empty{display:none}
+/* A line that explains a key says it with the same cap, so the key stands there once. */
+.overhead:has(#note kbd) #cue:not(.ready){display:none}
+#cue>*{flex:none}
+/* A sentence with a key in it runs on as a sentence. */
+#cue:has(.said){padding-inline:.95em}
+#cue .said kbd{margin:0 .3em 0 .1em}
+#cue .said .close kbd{margin-right:.08em}
+#cue:not(:has(kbd)){padding-inline:.95em}
+#cue.ready{background:#fff;color:#0a0c12;--white:#0a0c12;--ink:#fff}
+#cue kbd{font-size:.9em;margin:0 .6em 0 0}
+/* A word after a fence, on the same line. A fault stands on red. */
+#word{visibility:hidden}
+#word.show{visibility:visible}
+#word b,#word span{display:grid;align-items:center;padding:0 .85em}
+#word b{font-size:1.3em;font-weight:760}
+#word span{font-size:1.16em;padding-left:0}
+#word.fault b{background:var(--red)}
+#word.fault span{padding-left:.95em}
+/* What to do the next time. */
+#word em{display:grid;align-items:center;font-style:normal;font-size:1.16em;padding:0 .95em;background:#fff;color:#0a0c12;--white:#0a0c12;--ink:#fff}
+#word em i{font-style:normal;white-space:nowrap}#word em kbd{margin:0 .3em 0 .1em}
+/* They take turns. */
+#word:not(.show),.telling #prompt,#prompt.hers{display:none}
+.hud-off #word,.no-word #word,.no-next #nextup,.hud-minimal #nextup{display:none}
+.overhead #note{position:static;transform:none;margin-top:.35em;width:max-content;max-width:min(52em,100vw - 2*(var(--pad) + 20.6em));text-align:center;text-wrap:balance}
+/* A small window: shorter plates, and the same places. */
+@media (max-width:1000px){
+ .hud{--mid:23em;--right:16.4em}
+ #nextup{height:3.7em}
+ #nextup .no{font-size:1.9em}#nextup .no.long{font-size:1.4em}
+ #nextup .what{padding:0 .8em}
+ #nextup strong{font-size:1.02em;font-stretch:112%}
+ #nextup small{font-size:.96em}
+ #nextup .far b{font-size:2em}
+}
+/* An upright window has the clock in the first row and the next fence in the second. */
+@media (max-width:760px) and (max-aspect-ratio:11/10),(max-aspect-ratio:10/11){.hud{--mid:min(27.6em,100vw - 2*var(--pad))}.overhead{top:calc(var(--foot) + 7em)}.overhead #note{max-width:calc(100vw - 2*var(--pad))}.lower{white-space:normal}}
+body.hc :is(#nextup,#cue,#word){background:#000;outline:.13rem solid #fff}
