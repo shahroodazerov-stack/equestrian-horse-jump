@@ -154,7 +154,7 @@ function frame(now:number,dt:number){
  if(app.lastView)advance(Math.min(dt,r.going?3:.1))
  if(race!==r||paused)return
  if(app.cfg.quality===0&&app.lastView){
-  const next=budget.frame(now,app.cfg.fps>1,r.riders.some(q=>q.run.s[19]>=0),app.view.card);if(next){app.view.land.load(next.level);if(Math.abs(app.view.scale-next.scale)>.001)app.view.resize(next.scale)}
+  const next=budget.frame(now,app.cfg.fps===2||app.cfg.fps===3,r.riders.some(q=>q.run.s[19]>=0),app.view.card);if(next){app.view.land.load(next.level);if(Math.abs(app.view.scale-next.scale)>.001)app.view.resize(next.scale)}
  }
  const show=(i:Lane)=>{const {run}=r.riders[i];return {run,s:poses[i].sample(run.s,carry),line:!r.riders[i].over&&setup.sides[i].help!=='expert',cam:app.cam}}
  app.view.drawTwo([show(0),show(1)],dt)

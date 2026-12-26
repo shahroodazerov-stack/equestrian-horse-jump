@@ -4,7 +4,7 @@
 // On the software renderer, with "Performance" and with reduced motion the
 // still stays.
 import {low} from '../app/apply'
-import {gaps} from '../app/loop'
+import {calm,gaps} from '../app/pace'
 import {ringReady,stopReady} from '../app/coming'
 import {canDraw,discardDraw} from '../app/preview'
 import {app,canvas} from '../app/state'
@@ -98,7 +98,8 @@ function drop(){
 }
 // These pages show the photograph of a place over everything.
 const covered=['circuit','cities','rides']
-let resting=false,waking=0
+let resting=false,waking=0,stirred=0
+if(typeof addEventListener==='function')for(const e of ['pointermove','pointerdown','keydown','wheel'])addEventListener(e,()=>{stirred=performance.now()},{passive:true})
 // The place that is still being built is left at its next pause, and then the canvas is his again.
 async function wake(){
  const mine=++waking;stopReady();await ringReady();if(mine!==waking||!scene)return
@@ -138,10 +139,10 @@ const barn:BarnFront={
    discardDraw();alive=true;last=now;document.body.classList.add('barn-alive')
   }
   void dt
-  if(now-last<gaps[app.cfg.fps]-1.5||!canDraw())return
+  if(now-last<(now-stirred>6000&&!scene.walking?calm(gaps[app.cfg.fps]):gaps[app.cfg.fps])-1.5||!canDraw())return
   discardDraw()
   const here=ui.querySelector('.here')
-  if(here&&here!==plate){if(plate){const b=here.getBoundingClientRect();scene.notice((b.left+b.right)/2/innerWidth,(b.top+b.bottom)/2/innerHeight)}plate=here}
+  if(here&&here!==plate){stirred=now;if(plate){const b=here.getBoundingClientRect();scene.notice((b.left+b.right)/2/innerWidth,(b.top+b.bottom)/2/innerHeight)}plate=here}
   const took=Math.min(.1,(now-last)/1000);last=now;since+=took
   scene.step(took,innerWidth,innerHeight);scene.draw(innerWidth,innerHeight)
   if(since>4&&spot==='face'&&!scene.walking&&kept!==key&&since<1e6){since=1e6;remember()}
@@ -155,7 +156,7 @@ const barn:BarnFront={
  page(){
   if(open&&resting&&!covered.includes(app.screen)){resting=false;if(scene)void wake();this.open();return}
   const to=stands[app.screen]??spot;if(!open||to===spot)return
-  const long=alive?pace(spot,to):0;spot=to;document.body.dataset.stand=to;scene?.go(to,long);hangStill(to)
+  const long=alive?pace(spot,to):0;spot=to;document.body.dataset.stand=to;stirred=performance.now();scene?.go(to,long);hangStill(to)
   // A page with a photograph of its own shows it when one has come to the door.
   if(long){document.body.classList.add('barn-walk');clearTimeout(walks);walks=window.setTimeout(()=>document.body.classList.remove('barn-walk'),1000*long+250)}
  },
