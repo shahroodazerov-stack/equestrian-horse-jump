@@ -17,6 +17,7 @@ import {Happens,St,tells} from '../../content/ride-events'
 import type {RideEvent} from '../sim'
 import {breathing} from '../coat'
 import type {Feel} from '../haptics'
+import {doubtOf} from '../ride/doubt'
 export type Felt={kind:Feel,much:number,hands?:[number,number]}
 // From version 30 on: how near the canter is to dying under a rider who does not carry it, and
 // how well a jump came together, set as he leaves the ground.
@@ -31,7 +32,7 @@ const good=.6,split=.12,apart=17
 // Ticks from the leg that gives way to the neck in the hand, and from the stop to the rider's own weight.
 const neck=22,gather=42,falter=9
 // How much he doubts, felt from a fifth on and whole at four.
-const doubtOf=(s:Float32Array)=>clip((s[St.Wavers]!-.2)/.6)
+const sucks=(s:Float32Array)=>clip((doubtOf(s)-.2)/.6)
 // How much of him lies on his forelegs: at the end of a long day, and when he has lost his balance. The hind
 // foot no longer pushes, the forefeet come down heavy, and that is what one feels before he stumbles.
 const frontOf=(s:Float32Array)=>Math.max(.8*clip((.6-s[St.Tank]!)/.45),clip((.55-s[11]!)/.3))
@@ -87,7 +88,7 @@ export class Pulse{
   // As the canter dies the beats grow weak, and every other time one of them is missing. The third
   // stays the clearest, for that is where the leg can still save it.
   const dies=this.speaks&&canter?clip(s[FADES]!):0
-  const doubt=doubtOf(s),front=this.speaks?frontOf(s):0
+  const doubt=sucks(s),front=this.speaks?frontOf(s):0
   if(!leads){
    if(!hind){this.odd=!this.odd;if(dies>.4&&this.odd)return}
    if(hind&&doubt>.25&&!this.late)this.after(falter,{kind:'hoof',much:.7+.6*doubt})
@@ -105,7 +106,7 @@ export class Pulse{
   const much=.6+4*this.high;this.high=0;return {kind:'pat',much}
  }
  // What the fingers feel between the footfalls, left and right. Older riding does not know it.
- reins(s:Float32Array):[number,number]|undefined{return s[6]!>0&&s[PULL[0]]!+s[PULL[1]]!>.02?[s[PULL[0]]!*(1-.5*doubtOf(s)),s[PULL[1]]!*(1-.5*doubtOf(s))]:undefined}
+ reins(s:Float32Array):[number,number]|undefined{return s[6]!>0&&s[PULL[0]]!+s[PULL[1]]!>.02?[s[PULL[0]]!*(1-.5*sucks(s)),s[PULL[1]]!*(1-.5*sucks(s))]:undefined}
  // After every step: what no event tells.
  step(s:Float32Array):Felt|undefined{
   const air=s[19]>=0,leg=s[St.Leg],was=this.leg;this.leg=leg
@@ -119,7 +120,7 @@ export class Pulse{
   if(leg>.95&&was<=.95){const met=s[St.Beat];return met>.55?{kind:'leg',much:.55+.45*clip((met-.55)/.4)}:{kind:'dull',much:1}}
   // Each of these is told once, when it begins, and again only after it was over.
   const begins=(on:boolean,v:number,from:number,to:number)=>on?v>to:v>from
-  const pulls=begins(this.pulls,s[St.Against],.45,.2),fades=begins(this.fades,s[FADES],.5,.2),doubts=begins(this.doubts,s[St.Wavers],.35,.15)
+  const pulls=begins(this.pulls,s[St.Against],.45,.2),fades=begins(this.fades,s[FADES],.5,.2),doubts=begins(this.doubts,doubtOf(s),.35,.15)
   const felt:Felt|undefined=pulls&&!this.pulls?{kind:'pull',much:1}:doubts&&!this.doubts?{kind:'doubt',much:1}:fades&&!this.fades?{kind:'fade',much:1}:undefined
   this.pulls=pulls;this.fades=fades;this.doubts=doubts
   return felt

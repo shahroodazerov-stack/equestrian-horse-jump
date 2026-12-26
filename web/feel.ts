@@ -1,4 +1,5 @@
 import {clip} from './mesh'
+import {doubtOf} from './ride/doubt'
 import {Spring} from './pursuit'
 
 // What the horse does to the lens that rides with him. The parts are here: the beats of a
@@ -9,7 +10,7 @@ import {Spring} from './pursuit'
 export type Lens={up:number,back:number,side:number,tilt:number,roll:number,wide:number}
 export const still:Lens={up:0,back:0,side:0,tilt:0,roll:0,wide:0}
 // Riding from version 25 on tells more of the pair (content/ride-events.ts). Nought before.
-export const told={flow:156,weight:160,forehand:162,hang:163,against:164,wavers:184}
+export const told={flow:156,weight:160,forehand:162,hang:163,against:164}
 const {sin,cos,exp,hypot,PI}=Math
 // The setting Camera movement goes from 0 to 1 and comes at .6, where everything is as
 // strong as it is written in the tables. At 0 nothing the horse does moves the picture.
@@ -140,7 +141,7 @@ export function ridingLens(of:Life=life){
    // How far he runs ahead of it when he lengthens and comes back to it when he collects.
    const g=soft(t,cut,{ground:[s[19]<0?1:0,9],pace:[pace,2.6],now:[clip(s[17]/1.2),45],height:[clip(s[17]/1.2),7],hang:[s[told.hang]??0,2.5],
     // Who pulls takes the lens along as long as he goes: when he comes to a halt it is back at its place.
-    pull:[s[19]<0?(s[told.against]??0)*clip(s[4]/3):0,5],doubt:[s[19]<0?clip(((s[told.wavers]??0)-.2)/.6):0,6],
+    pull:[s[19]<0?(s[told.against]??0)*clip(s[4]/3):0,5],doubt:[s[19]<0?clip((doubtOf(s)-.2)/.6):0,6],
     drift:[of.lag*clip(v-speed,-1.2,1.2)-of.gather*clip((s[13]-.45)/.5)*(1-pace),5]})
    // The country is rougher.
    // When he doubts the fence the strides lose their swing, and he sways from side to side before it.

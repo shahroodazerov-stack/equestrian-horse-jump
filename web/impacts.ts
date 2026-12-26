@@ -11,6 +11,7 @@ import {atHome} from '../content/home'
 import type {RideEvent} from './sim'
 import {Answers,biggest} from './sound/answers'
 import {smooth} from './sound/place'
+import {doubtOf} from './ride/doubt'
 import {St,Happens as H} from '../content/ride-events'
 import {mix as shuffle} from './sound/takes'
 import {Beats,Ear,against,between,fading,going,leap,strain,tense,together,told} from './sound/ear'
@@ -435,7 +436,7 @@ export class Impacts{
   }
   // Before he falls out of it the three beats get alike, flat and without a spring, and the toes trail behind. And
   // who doubts the fence sucks back: there is no push under him any more.
-  const fades=fading(s),holds=Math.max(fades,tense(s)*(s[St.Wavers]>.1?1:0))
+  const fades=fading(s),holds=Math.max(fades,tense(s)*(doubtOf(s)>.1?1:0))
   if(holds){foot.deep=(foot.deep??0)*(1-holds);if(foot.beat!==2)foot.level*=1-.38*fades;if(fore)foot.dull=.7*fades}
   if(!g.drive&&!g.heavy&&!g.rush)return
   foot.level*=10**((fore?3.2*g.heavy*(lead?1:.4)-1.8*g.drive:2.6*g.drive*(lead?.5:1)-3.8*g.heavy)/20)
@@ -505,7 +506,7 @@ export class Impacts{
  // who doubts, whose canter dies under him, or who stands and shall go.
  private spoke=-Infinity
  private cluck(s:Float32Array){
-  const need=Math.max(clamp(3*(s[St.Wavers]||0)),fading(s),s[6]<2?.5:0)
+  const need=Math.max(clamp(3*doubtOf(s)),fading(s),s[6]<2?.5:0)
   if(!told(s)||need<.3||s[19]>=0||s[St.Down]>0||s[0]>=this.spoke&&s[0]-this.spoke<300)return
   this.spoke=s[0];this.say('leather','cluck',s,strength.cluck,need,0,{late:.03})
  }
