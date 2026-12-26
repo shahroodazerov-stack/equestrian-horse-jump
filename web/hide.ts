@@ -343,7 +343,9 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
      hideForm*=firm_.x;hideCalm*=vec3(firm_.ww,firm_.y);calm2_.xy*=firm_.w;form.xy*=firm_.z;}
     // Skin and sinew lie tight over knee and hock, and on black hair a bone needs more of a slope to be seen. Pale hair scatters
     // the light and does it everywhere.
-    float light_=dot(coatTone,vec3(.3,.6,.1));
+    float light_=dot(coatTone,vec3(.3,.6,.1)),straw_=step(.8,reachOf.x)*smoothstep(.09,.16,light_)*(1.-greyish);
+    // On straw every groove is seen twice, as a slope and as soot: with all of it he had lumps on the croup and smears on the thigh.
+    form.xy*=1.-.45*straw_;hideForm*=1.-.5*straw_;
     // In the armpit two skins lie on each other, and the maps have teeth along that fold: with the foreleg ahead it opens, and
     // there was a dark notch with a torn edge. Where no air is, no muscle has a slope.
     if(R.x>.3&&R.x<.8&&R.y<1.12)form.xy*=smoothstep(.30,.72,hideAO);
@@ -381,7 +383,6 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
      dye*=mix(vec3(1.),mix(vec3(1.05,1.08,1.08),vec3(.66,.63,.64),clamp(.85*front_+.55*low_-.55*smoothstep(-.02,.45,hideForm)+.75*smoothstep(.0,.42,-hideForm),0.,1.)),face_*calm_);
     }
     // A buckskin is straw with soot in it and no custard: seen beside photographs he was too yellow and too clean.
-    float straw_=step(.8,reachOf.x)*smoothstep(.09,.16,light_)*(1.-greyish);
     {dye=mix(dye,dot(dye,vec3(.3,.6,.1))*vec3(1.24,.96,.63),.45*straw_);dye*=1.-straw_*(.30*smoothstep(.10,.75,sooty)+.10*smoothstep(-.1,.4,cloudA)+.16*smoothstep(.05,-.45,hideForm));}
     // Pale hair is thin on the head and lies on dark skin: a white horse is grey there beside a white wall, and only so is there
     // room left above it for the light on brow, cheek and nose. It was one white sheet.
@@ -878,7 +879,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     vec3 strandReturn(vec3 L,vec3 V,vec3 N,vec3 S,vec3 dye,float weight){
      vec3 H=normalize(L+V);float along=dot(H,normalize(S-N*.16)),across=dot(H,cross(N,S));
      float lobe=exp2(-22.*along*along-5.5*across*across);
-     return pow(max(dye,vec3(0.)),vec3(.62))*lobe*weight*.235*saturate(dot(N,L)*1.15+.05);
+     return (pow(max(dye,vec3(0.)),vec3(.62))*lobe*.235+.11*exp2(-150.*along*along-70.*across*across))*weight*saturate(dot(N,L)*1.15+.05);
     }
    `).replace('#include <lights_fragment_begin>',`
     #undef RE_Direct
@@ -911,7 +912,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
      // On a dark brown horse that was still milk poured over the shoulder. There the light goes through
      // more pigment before it comes back, and there is less of it: brown on brown.
      float bay_=smoothstep(.075,.022,dot(hideDye,vec3(.3,.6,.1)))*(1.-hideInk)*(1.-hideWhite)*(1.-.15*hideSweat)*furry;hue_=mix(hue_,hue_*sqrt(hue_),bay_);
-     reflectedLight.directSpecular*=mix(vec3(1.),hue_,(.84-.50*hideInk-.30*raven_+.14*bay_)*(1.-hideWhite)*furry)/(1.+s_/mix(mix(mix(.46,.22,bay_),.24,hideInk),1.6,raven_))*(1.-.30*bay_)*mix(1.,clamp(1.+mix(.75,.45,raven_)*hideGlint+(.3-.2*raven_)*hideLock+.35*fit_,.20,2.4)*(1.-.5*felt_),furry);
+     reflectedLight.directSpecular*=mix(vec3(1.),hue_,(.84-.50*hideInk-.30*raven_+.14*bay_)/(1.+8.*s_)*(1.-hideWhite)*furry)/(1.+s_/mix(mix(.90,.60,hideInk),1.6,raven_))*mix(1.,clamp(1.+mix(.75,.45,raven_)*hideGlint+(.3-.2*raven_)*hideLock+.35*fit_,.20,2.4)*(1.-.5*felt_),furry);
      // Wet hair stands together in tufts, and each of them has a small light of its own with dark beside it. Without
      // this the sun lay beside the dock of a wet bay as one pale flat spot, like a plaster.
      reflectedLight.directSpecular*=mix(1.,clamp(.46+1.5*hideClump+.5*tuft_+.9*hideFine+.4*cloudB,.05,1.4),hideSweat*furry*(1.-hideInk)*(1.-hideWhite));
@@ -937,7 +938,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     // paler, broad and broken by the hairs, and at most about twice as bright as what lies beside it. Only black gives
     // back a hard one, and wet hair.
     {float dry_=(1.-.85*hideRain)*(1.-.65*hideSweat)*(1.-hideWhite*.5)*furry,shine_=dot(reflectedLight.directSpecular+reflectedLight.indirectSpecular,vec3(.3,.6,.1)),flesh_=dot(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,vec3(.3,.6,.1));
-     float cap_=1./(1.+dry_*shine_/max(1e-4,flesh_*mix(mix(2.9,9.,hideInk),60.,raven_)));reflectedLight.directSpecular*=cap_;reflectedLight.indirectSpecular*=cap_;
+     float cap_=1./(1.+dry_*shine_/max(1e-4,flesh_*mix(mix(9.,14.,hideInk),60.,raven_)));reflectedLight.directSpecular*=cap_;reflectedLight.indirectSpecular*=cap_;
      // THE SHINE. A groomed horse is satin: a narrow light, nearly white, along the top of the croup, on the round of the shoulder and on the edge
      // of each muscle, over a broad soft one, and right beside it he is deep and dark. A light laid over all of him evenly is plush, however strong.
      // relief_ is the skin with its muscles and without the hairs. The roof lies over him; the four sides of the place stand lower and give the
@@ -948,7 +949,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
      for(int i=0;i<4*rounds;i++){vec3 w_=(i<2?viewMatrix[0].xyz:viewMatrix[2].xyz)*(i%2==0?1.:-1.);side_=max(side_,dot(edge2_,normalize(up2_*.55+to_+w_)));}
      // Every tuft leans a few degrees its own way: the light is broken into strokes where it begins and ends, and whole in the middle.
      float tuft2_=(1.4*hideLock+1.2*close_h*hideGlint)*(1.-.5*black_);
-     vec2 satin_=vec2(.16*exp2(-20.*(1.-dot(relief_,roof_))),(.88*exp2(-240.*(1.-dot(edge2_,roof_))+tuft2_)+.30*exp2(-260.*(1.-side_)+tuft2_))*(1.-.55*face_));
+     vec2 satin_=vec2(mix(.16,.07,black_)*exp2(-20.*(1.-dot(relief_,roof_))),(.88*exp2(-240.*(1.-dot(edge2_,roof_))+tuft2_)+.30*exp2(-260.*(1.-side_)+tuft2_))*(1.-.55*face_));
      satin_*=furry*mix(.45,1.,saturate(reachOf.z))*hideAO*(1.-.7*smoothstep(.0008,.0035,foldUp))*(1.-hideDock)*(1.-.45*hideWhite)*(1.-.6*hideShorn)*(1.-.8*hideFoam)
       *(1.+.10*hideSweat+hideRain*(.55+.75*clump_.x+1.5*hideRun))*(1.-.88*hideVelvet)*(1.-.6*nose_)*mix(.35,1.,smoothstep(.55,1.05,restAt.y))*(1.+.35*bloom_)*(1.+.28*fit_)*(1.-.62*felt_)*(1.-.45*pale_);
      // The narrow one has the colour of what it mirrors, the broad one has been through the hair. The sky is blue, and the tone of the picture deepens every colour.
