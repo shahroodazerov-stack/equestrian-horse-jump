@@ -186,7 +186,7 @@ function skull(b:Readonly<Build>,X:number,Y:number,Z:number,side:number,face:num
  // Before all of that the head of living horses. Round the eye its bend is one push, so the lids lie as they did; the ear goes along with its root.
  const near=1-S(er,.036,.052);mean(X-near*ex-root*rx,Y-near*ey-root*ry,side-near*ez-root*rz,M);F[0]=(dx+M[0])*face;F[1]=(dy+M[1])*face;F[2]=(dz+w*M[2])*face
 }
-const waist=.13
+const waist=.13,opens=.27
 // Moves one point. Neck and head first, in frames of their own, then the trunk, then
 // the legs. All parts read the place in the standing horse, so their order is no matter.
 export function displace(b:Readonly<Build>,x:number,y:number,z:number,out:number[]|Float64Array){
@@ -203,6 +203,9 @@ export function displace(b:Readonly<Build>,x:number,y:number,z:number,out:number
    const base=.028*b.work*G(s,.24,.24)*S(h,.03,.19)*rise
    // From the saddle he had a waist behind the jaw: 14 cm where a living neck has 16 to 18. The crest stays an edge.
    dz+=waist*z*G(s,.77,.19)*(1-S(h,.115,.190))*on
+   // And at its foot the neck opens into the shoulders. Whoever sits behind it sees it grow towards him to twice of what it is behind
+   // the ears, and past it on both sides the blades: here it came as a plank, 25 cm from the headpiece to the cloth.
+   dz+=opens*z*G(s,.13,.22)*S(x,.43,.56)*(1-S(h,.100,.200))*S(h,-.10,.04)
    dx-=q2*(up+base);dy+=q2*(up+base);dz+=.30*b.crest*z*G(s,.56,.32)*S(h,.06,.17)*rise+.20*b.work*z*G(s,.26,.26)*S(h,-.02,.14)*rise
   }
   // Behind the ears and under the throat, where the head is set on.
@@ -319,7 +322,8 @@ export function besideNeck(g:T.BufferGeometry){
  for(let i=0;i<is.count;i++){
   // The edge of the jaw is of the head, and that carries the bit with it.
   if(was.getX(i)+.35*(was.getY(i)-1.75)>1)continue
-  const x=was.getX(i)-gx,y=was.getY(i)-gy,u=(x*dx+y*dy)/long;if(u<.18||u>.76||Math.abs(x*dy-y*dx)>.10*Math.sqrt(long))continue
+  // Near the hand it hangs well outside of the neck, and the foot of the neck that opens there needs no room from it.
+  const x=was.getX(i)-gx,y=was.getY(i)-gy,u=(x*dx+y*dy)/long;if(u<.36||u>.76||Math.abs(x*dy-y*dx)>.10*Math.sqrt(long))continue
   room=Math.max(room,(Math.abs(is.getZ(i))-Math.abs(was.getZ(i)))/Math.sin(Math.PI*u))
  }
  beside.set(g,room);return room

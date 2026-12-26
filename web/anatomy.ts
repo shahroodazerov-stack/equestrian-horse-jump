@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {V} from './mesh'
 import {CHEST,PASTERN,limber} from './horse/rig-bend'
+import type {Neck} from './horse/muscles'
 
 // Joint centres of the fitted body, in metres. +X to the nose, +Y up and
 // +Z to the horse's right. tools/assets/horse/body.py shares this table.
@@ -58,14 +59,16 @@ export function articulate(skeleton:T.Skeleton,fit:Fit){
  const rib=[-1,1].map(s=>V(.10,1.2,.30*s))
  // The upper lid turns about the line between the corners of the eye.
  const corner=V(fit.lid[0],fit.lid[1],0).normalize(),lift=new T.Matrix4()
- return function set(trunk:T.Matrix4,hips:T.Matrix4,crest:T.Matrix4,face:T.Matrix4,limbs:T.Matrix4[][],shoulders:T.Vector3[],life:Life,chest=trunk,arch=0,crown=0){
-  place(spine,trunk);place(front,chest);place(pelvis,hips);place(neck,crown?raised.makeTranslation(-.70*crown,.71*crown,0).premultiply(crest):crest);place(head,face)
+ return function set(trunk:T.Matrix4,hips:T.Matrix4,crest:T.Matrix4,face:T.Matrix4,limbs:T.Matrix4[][],shoulders:T.Vector3[],life:Life,chest=trunk,arch=0,crown=0,shape?:Neck){
+  place(spine,trunk);place(front,chest);place(pelvis,hips);place(neck,shape||crown?raised.makeTranslation(-.70*(crown+(shape?.up??0)),.71*(crown+(shape?.up??0)),shape?.side??0).premultiply(crest):crest);place(head,face)
   between(loin.matrix,trunk,hips,lumbar,.62,.95);between(root.matrix,chest,neck.matrix,neckRoot)
   // crown: the neck between withers and poll is carried up into an arch, or the throat stands
   // out below it. Its two ends stay where they are.
   // A back that rounds stands higher between its two ends than a hinge would, by arch a hand's breadth or two behind the saddle.
   if(arch){scratch.makeRotationZ(arch/ROUND);p.copy(lumbar).applyMatrix4(scratch);scratch.setPosition(q.copy(lumbar).sub(p));loin.matrix.multiply(scratch)}
   between(nape.matrix,neck.matrix,face,poll)
+  // Thick when it is short and thin when it is long (neckOf in horse/muscles.ts). Skin, mane, plaits and straps hang on these joints and go along.
+  if(shape){neck.matrix.multiply(raised.makeScale(1,1,shape.wide));root.matrix.multiply(raised.makeScale(1,1,1+.5*(shape.wide-1)))}
   for(const o of [loin,root,nape])o.matrixWorldNeedsUpdate=true
   inverse.copy(chest).invert()
   limbs.forEach((m,i)=>{

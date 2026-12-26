@@ -39,8 +39,10 @@ for(const [e,a,b] of [[{speed:1.5,rate:.95},1,8],[{speed:3.3,rate:1.38},6,22],[{
  const run=ridden({rider:'good',seed:1,ring:0,most:4400}),actor=pair(await mare(true),0,0,true,run.course),events=run.rec.events
  const look=(tick:number)=>{run.seek(tick);follow(actor.way,{events,c:run.course,version:22},run.s);actor.pose(run.s,run.s[0]/120,0,run.landingAt(),false,run.prepared,run.leanAt(),run.lookAt(),22,run.shoesAt());return Float32Array.from(actor.work)}
  const seen=new Map<number,Float32Array>();let last:Float32Array|undefined,before:Float32Array|undefined,most=0,kick=0;const far=new Array(size).fill(0),names=[...groups.flatMap(g=>[g+' left',g+' right']),...shakes];let where='',at_=''
+ const neck={least:{side:0,up:0,wide:1},most:{side:0,up:0,wide:1},tick:{side:0,up:0,wide:0}};let bent:{side:number,up:number,wide:number}|undefined
  for(let tick=1;tick<4300;tick++){
   const w=look(tick);assert(w.every(Number.isFinite))
+  {const n={...actor.necks};for(const k of ['side','up','wide'] as const){neck.least[k]=Math.min(neck.least[k],n[k]);neck.most[k]=Math.max(neck.most[k],n[k]);if(bent)neck.tick[k]=Math.max(neck.tick[k],Math.abs(n[k]-bent[k]))}bent=n}
   w.forEach((x,i)=>{
    far[i]=Math.max(far[i],Math.abs(x))
    if(i<2*groups.length)assert(x>=0&&x<=1)
@@ -55,6 +57,10 @@ for(const [e,a,b] of [[{speed:1.5,rate:.95},1,8],[{speed:3.3,rate:1.38},6,22],[{
  // The last stride before a fence may take .3 s, and there a muscle is hard within .06 s of it.
  // No flesh is faster than 1 m/s.
  assert(most<.30,`a muscle jumps by ${most.toFixed(2)}: ${where}`);assert(kick<.0085,`flesh jumps by ${(1000*kick).toFixed(1)} mm: ${at_}`)
+ // The neck itself: seen from the saddle it grows and shrinks by a fifth and bends to both sides, and never faster than half a metre a second.
+ console.log('neck',JSON.stringify(neck,(_,x)=>typeof x==='number'?+x.toFixed(4):x))
+ assert(neck.most.wide>1.06&&neck.most.wide<1.13&&neck.least.wide<.90&&neck.least.wide>.84&&neck.most.side>.02&&neck.least.side<-.02&&Math.max(neck.most.side,-neck.least.side)<.045,'the neck is a plank or a hose')
+ assert(neck.tick.side<.0042&&neck.tick.up<.0042&&neck.tick.wide<.018,'the neck leaps')
  for(const [tick,w] of [...seen].reverse())look(tick).forEach((x,i)=>assert(Math.abs(x-w[i])<1e-6,`${names[i]} at ${tick} remembers`))
 }
 console.log('muscles work and rest where wires on real horses find it, and shake without a memory')

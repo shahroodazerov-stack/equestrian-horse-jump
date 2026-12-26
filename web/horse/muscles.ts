@@ -16,10 +16,10 @@ export const groups=[
 export type Group=typeof groups[number]
 // Two for each group, then the shakes.
 export const at=(g:Group,right:boolean)=>2*groups.indexOf(g)+ +right
-export const shakes=['bellyUp','bellySide','quartersLeft','quartersRight','armLeft','armRight','throat','breast'] as const
+export const shakes=['bellyUp','bellySide','quartersLeft','quartersRight','armLeft','armRight','throat','breast','fold'] as const // fold: how deep the skin before the withers lies in folds
 export type Shake=typeof shakes[number]
 export const shakeAt=(k:Shake)=>2*groups.length+shakes.indexOf(k)
-export const size=2*groups.length+shakes.length // 24
+export const size=2*groups.length+shakes.length // 25
 export const slack=()=>new Float32Array(size)
 
 // ---- How hard each one works ------------------------------------------------------
@@ -98,7 +98,7 @@ function work(out:Float32Array,e:Effort){
   const over=smooth(e.changed/.12),late=.067*(e.lead*sign>0?over:1-over),lands=jumps?smooth((.10-u-late)/.11)*(1-smooth((-u-late-.09)/.20))*big:0
   const under=jumps?smooth((-.13-u-late)/.12)*(1-smooth((-u-late-.32)/.25)):0
   // On the inside of a turn neck and loin are short and hold it there.
-  const inside=clip(sign*e.turn*1.2)*clip(e.speed/3)
+  const inside=clip(sign*e.turn*1.2)*clip(e.speed/3),outside=clip(-sign*e.turn*1.2)*clip(e.speed/3)
   const turn_=.07*(e.lead*sign>0?1:-1)*(2*over-1),hold=smooth((clip((e.rein?.[side]??.5)-.5)-.04)/.34)
   // The waves of the stride, which stand still in the air, and what the jump asks for.
   const wave=[
@@ -107,7 +107,7 @@ function work(out:Float32Array,e:Effort){
    drive*.90*breast,
    // One after the other: the side of the leading foreleg, which stands last and has the neck to catch, comes .14 of a stride later.
    // Both at once, as the wires say of the mean of many horses, was one swell across the whole crest for whoever sits behind it.
-   canter*(.36+.50*drive)*burst(p,.37+turn_,.57+turn_,.80+turn_)+trot*.26*twice(p,.02,.18,.40)+walk*.22*twice(p,.10,.27,.45),
+   canter*(1-.5*outside)*(.36+.50*drive)*burst(p,.37+turn_,.57+turn_,.80+turn_)+trot*.26*twice(p,.02,.18,.40)+walk*.22*twice(p,.10,.27,.45),
    (canter*(.35+.65*drive)*burst(p,-.22,-.02,.24)+trot*.34*twice(p,.10,.28,.46)+walk*.20*twice(p,.08,.24,.45))*(1+.35*near)+.8*up*moving,
    (drive*1.05*(1+2.2*up)*pull+.30*near)*croup,
    drive*.95*thigh*(1+1.2*up+1.2*down)*pull,
@@ -115,7 +115,7 @@ function work(out:Float32Array,e:Effort){
   ],jump=[
    .55*fold+.35*open,.95*lands+.35*open,.70*lands,.85*held,.45*near+.90*shove+.40*open,
    .22*near+shove+.45*under,.28*near+.85*shove+.45*under+.18*fold,.12*near+.95*shove+.28*open+.35*under
-  ],stance=[0,0,.20*inside*moving,1.7*Math.max(0,e.held)+.28*inside*moving+.42*hold,.12*inside*moving,0,0,0]
+  ],stance=[0,0,.20*inside*moving,1.7*Math.max(0,e.held)+.44*inside*moving+.42*hold,.12*inside*moving,0,0,0]
   for(let i=0;i<wave.length;i++){
    const x=tone[i]*rest+on*(moving*between*even[i]+wave[i])+jump[i]+stance[i]
    // The last tenth is hard to reach.
@@ -163,6 +163,34 @@ function tremble(out:Float32Array,e:Effort){
  out[first+shakes.indexOf('throat')]=-.60*blow*on*fores(5,.15)-(jumps?.0110*big*swing(-u-.01,5,.14):0)
  out[first+shakes.indexOf('breast')]=-.75*blow*on*fores(6,.15)-(jumps?.0130*big*swing(-u,6,.14):0)
 }
-// Both into the 24 numbers. A pure function of this one moment.
-export function exert(out:Float32Array,e:Effort){work(out,e);tremble(out,e)}
+// Both into the 25 numbers. A pure function of this one moment.
+export function exert(out:Float32Array,e:Effort){work(out,e);tremble(out,e);out[shakeAt('fold')]=.0030*Math.max(0,shortened(e))}
+
+// ---- The neck between withers and poll ----------------------------------------------
+// Two joints alone made a plank of it, that nods. A living one is long and thin as it reaches down and away over the first
+// hind foot, short, thick and round as it comes back up at the rider over the leading foreleg; it shrinks before the fence,
+// stretches over it, and is caught at the landing. In a turn it is a bow and not a hinge: its middle stays outside.
+//  side  metres that the middle of the neck stands to the right of the line from the withers to the poll
+//  up    metres that the crest stands above it
+//  wide  its breadth, 1 at rest
+// How short he is: 1 at the end of a stride of the canter, below nought as he reaches.
+function shortened(e:Effort){
+ const {walk,trot,canter,gallop}=e.gaits,a=tau*e.phase,jumps=Math.abs(e.since)<9,s=e.since,u=e.until,flies=jumps&&u>0
+ const strides=-e.on*(canter*(1-.25*gallop)*(Math.cos(a-2.1)+.18*Math.cos(2*a-3.6))+.30*trot*Math.cos(2*a-.9)+.40*walk*Math.cos(2*a-2.4))
+ // The core lets go of its readiness in the first fifth of a second in the air: until then he was as ready as this.
+ const ready=smooth((Math.min(1,e.ready+(flies?5*s:0))-.12)/.75)*(flies?1-smooth(s/.24):1)
+ const big=.75+.25*clip(e.size),far=flies?smooth((s-.02)/.30)*smooth((u-.02)/.24):0,caught=jumps?smooth((.05-u)/.17)*(1-smooth((-u-.16)/.40)):0
+ return strides*(1-.75*ready)*(1-caught)+.80*ready-1.35*big*far+1.05*big*caught
+}
+export type Neck={side:number,up:number,wide:number}
+export function neckOf(e:Effort,to:Neck={side:0,up:0,wide:1}):Neck{
+ const {canter}=e.gaits,k=shortened(e),moving=smooth(e.speed/1.2),jumps=Math.abs(e.since)<9
+ // For a third of a second after a change he goes over from the one side to the other.
+ const lead=(e.lead||1)*(2*smooth(e.changed/.34)-1),pull=e.rein?e.rein[1]-e.rein[0]:0
+ const bend=moving*1.15*Math.tanh(1.3*e.turn)+.75*Math.tanh(2.6*pull),free=jumps&&e.until>0?smooth(1-e.since/.25)+smooth(1-e.until/.2):1
+ to.side=-(.031*Math.tanh(bend)*Math.min(1,free)+canter*e.on*lead*(.003+.007*Math.cos(tau*(e.phase-.62))))
+ to.up=k>0?.016*k:.007*k
+ to.wide=1+(k>0?.095:.10)*k
+ return to
+}
 

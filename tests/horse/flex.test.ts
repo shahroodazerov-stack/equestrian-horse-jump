@@ -21,7 +21,8 @@ for(let i=0;i<skin.count;i++){
  assert.ok(Math.abs(swelling(slack(),x,y,right))<1e-9)
  if(x>-.36&&x<.41&&y>1.06||x>.21&&x<.41)assert.ok(Math.abs(h)<1e-9,`the skin under the saddle moves at ${x.toFixed(2)},${y.toFixed(2)}`)
 }
-assert.ok(most>.011&&most<.0165,`all muscles at once rise by ${(1e3*most).toFixed(1)} mm`);assert.ok(least>-.004,'a groove is too deep')
+// Two to three centimetres on neck and blade since slice 24: with one nobody in the saddle saw them work. All at once they never do.
+assert.ok(most>.018&&most<.034,`all muscles at once rise by ${(1e3*most).toFixed(1)} mm`);assert.ok(least>-.004,'a groove is too deep')
 // One side works without the other.
 const left=slack();for(let i=0;i<groups.length;i++)left[2*i]=1
 assert.equal(swelling(left,-.64,1.47,true),0);assert.ok(swelling(left,-.64,1.47,false)>.008)
