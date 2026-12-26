@@ -10,6 +10,7 @@ import {rigFor} from '../../web/photo-sky'
 import {aim,knee,look} from '../../web/broadcast'
 import {harrow} from '../../web/harrow'
 import {moodFor} from '../../web/light/moods'
+import {between,lawnFor} from '../../web/light/lawn'
 import {sandAt} from '../../web/light/places'
 import {illumination} from '../../web/venue/illumination'
 
@@ -40,7 +41,9 @@ export function sandOf(c:Course){
 }
 export function toneOf(c:Course,ground=sandOf(c)){
  const rig=rigFor(c),axis=illumination(c).sun.clone().normalize(),level=rig.sun*axis.y
- const sun=ground.map((v,i)=>v*(level*rig.tint[i]+rig.sky)/Math.PI),shade=ground.map(v=>v*rig.sky/Math.PI)
+ // A lawn has its own share of the sun, web/light/lawn.ts. Here it is seen from the side.
+ const lawn=lawnFor(c),by=lawn?lawn.toward.map((v,i)=>lawn.away[i]+(v-lawn.away[i])*between(0)):[1,1,1],rest_=rig.sky*(lawn?.shade??1)
+ const sun=ground.map((v,i)=>v*(level*rig.tint[i]*by[i]+rest_)/Math.PI),shade=ground.map(v=>v*rest_/Math.PI)
  // The rest of the picture is about a sixth as light as white paper in the sun.
  const rest=.17*(level+rig.sky)/Math.PI,sum=.5*Math.log(min(.9,bright(sun)*rig.exposure))+.5*Math.log(min(.9,rest*rig.exposure))
  const [middle,least]=moodFor(c)!.aim??aim;let iris=middle/exp(sum);iris=min(2.4,max(least,iris**(iris>1?.72:.5)))
