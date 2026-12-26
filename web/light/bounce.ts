@@ -281,7 +281,8 @@ onVenue('bounce',({scene,course,low,sun})=>{
   const far_=scene.getObjectByName('Distant shadow') as T.DirectionalLight|undefined,colour=far_?.color.clone(),power=sun.intensity,tone=sun.color.clone()
   const target=r.getRenderTarget(),clear=r.getClearColor(new T.Color()),alpha=r.getClearAlpha(),automatic=r.shadowMap.autoUpdate,hidden:T.Object3D[]=[],cap=shade.bodyA.value[0].w
   const probes=scene.children.filter((o):o is T.LightProbe=>o instanceof T.LightProbe).map(o=>[o,o.intensity] as const),env=scene.environmentIntensity
-  scene.traverse(o=>{if(o.visible&&(o===pair||o.userData.beside||skyThings.test(o.name)||o instanceof T.Sprite)){hidden.push(o);o.visible=false}})
+  // Nor anybody else who rides here: he has his light from this picture, and moves on.
+  scene.traverse(o=>{if(o.visible&&(o===pair||o.userData.beside||o.name.startsWith('Placed ')||skyThings.test(o.name)||o instanceof T.Sprite)){hidden.push(o);o.visible=false}})
   const size=[Math.round(box.w/texel),Math.round(box.l/texel)] as const,half=()=>new T.WebGLRenderTarget(...size,{type:T.HalfFloatType,colorSpace:T.LinearSRGBColorSpace,minFilter:T.LinearFilter,magFilter:T.LinearFilter})
   const skyOnly=half(),both=half()
   try{
@@ -289,7 +290,8 @@ onVenue('bounce',({scene,course,low,sun})=>{
    const above=new T.OrthographicCamera(-box.w/2,box.w/2,box.l/2,-box.l/2,.01,12);above.position.set(box.x+box.w/2,6,box.z+box.l/2);above.up.set(0,0,-1);above.lookAt(above.position.x,0,above.position.z);above.updateMatrixWorld()
    if(only){
     const all=scene.children;r.setRenderTarget(skyOnly)
-    try{scene.children=all.filter(o=>!hidden.includes(o));r.compile(scene,above)}finally{scene.children=all}
+    // Naming also takes what is hidden, and somebody without the light of the place is never drawn.
+    try{scene.children=all.filter(o=>!hidden.includes(o)&&!o.name.startsWith('Placed '));r.compile(scene,above)}finally{scene.children=all}
     return
    }
    sun.intensity=0;r.setRenderTarget(skyOnly);r.clear();r.render(scene,above);r.shadowMap.autoUpdate=false
