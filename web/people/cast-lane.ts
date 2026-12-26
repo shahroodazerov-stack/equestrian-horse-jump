@@ -72,6 +72,8 @@ export function gotTo(way:readonly (readonly [number,number])[],x:number,y:numbe
  return best
 }
 export const meets=6.1
+// On while the pair goes another way than the one he set out for (web/interface/cooldown.ts): then he does not come.
+export const parted={on:false}
 // The horse is where it is, and from there it goes on for a while as planned: along the path while it canters and trots, then
 // straight on at a walk. `side` is 1 if Tomek comes to its right, `from` the angle at which he comes, and `much` how fast it goes.
 export type Goes={way:readonly (readonly [number,number])[],side:number,from:number,much?:number}
@@ -200,7 +202,7 @@ export function team(world:T.Object3D,course:Course,low:boolean){
        if(best){out.side=best[0];out.way=wayOf({way:w.path,side:best[0],from:best[1],much})}
       }
      }
-     if(out.way&&t>=2.95&&t<9.4&&feels('tomek')&&packOf('tomek')&&s[4]<4.6)return meet(t,s,s[27],eye)
+     if(!parted.on&&out.way&&t>=2.95&&t<9.4&&feels('tomek')&&packOf('tomek')&&s[4]<4.6)return meet(t,s,s[27],eye)
     }
    }else{out=undefined;done=0}
    rest()

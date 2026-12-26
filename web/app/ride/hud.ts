@@ -203,9 +203,9 @@ function testCue():[string,string,boolean?]|undefined{
  let cue:[string,string]=['',spoken(j.m.aid)]
  // Too far from the letter nobody counts, so he is told to go back to it.
  const past=j.still&&figureFree(j.m.special)?(s[1]-j.m.path[0][0])*Math.sin(s[3])+(s[2]-j.m.path[0][1])*Math.cos(s[3]):0
- if(j.still)cue=j.hold>=j.holdGoal?['jump',tr`Salute`]:past>9?['',tr`Past X. Ride round and halt there`]:past>(j.revision<4?1.7:4.8)?[input.device==='pad'?'back':'down',tr`Hold to step back to X`]:s[4]>.01?['halt',tr`Halt at X`]:['',tr`Hold still · ${Math.ceil(3-j.hold/120)} s`]
+ if(j.still)cue=j.hold>=j.holdGoal?['jump',tr`Salute`]:past>9?['',tr`Past X. Ride round and halt there`]:past>(j.revision<4?1.7:4.8)?[input.device==='pad'?'back':'down',tr`Hold to step back to X`]:s[4]>.01?['halt',tr`Halt at X`]:['',tr`Hold still, ${Math.ceil(3-j.hold/120)} s`]
  const own=input.saddle()?.test,figure=j.m.special
- if(figure===1){const n=Math.max(0,Math.ceil((j.holdGoal-j.hold)/120));cue=own?['',tr`Piaffe ${n} s`]:['jump',tr`Hold · Piaffe ${n} s`]}
+ if(figure===1){const n=Math.max(0,Math.ceil((j.holdGoal-j.hold)/120));cue=own?['',tr`Piaffe ${n} s`]:['jump',tr`Hold, Piaffe ${n} s`]}
  const away=own&&j.still&&figure!==1?coachOf.ask(s,j):undefined
  if(away)cue=['',away.aids.map(k=>hint(presses[k])).join('')+away.text]
  if(own&&(!j.still||figure===1&&s[45]!==1)){
@@ -276,26 +276,26 @@ function replayMoment(){
  const s=app.run.s,j=app.run.judge
  let at:RideEvent|undefined
  for(let i=app.run.rec.events.length-1;i>=0;i--){const e=app.run.rec.events[i];if(e.tick<=s[0]&&[3,4,5,6,7,8,9,12,14,15,16].includes(e.type)){at=e;break}}
- el('moment').textContent=at&&s[0]-at.tick<165?eventLabel(at):gait[s[6]]+' · '+s[4].toFixed(1)+' m/s'
+ el('moment').textContent=at&&s[0]-at.tick<165?eventLabel(at):gait[s[6]]+', '+s[4].toFixed(1)+' m/s'
  if((app.run.rec.id==='push'||app.run.rec.id==='stance'||app.run.rec.id==='extension')&&el('insight')){
   const t=s[0],mask=s[15]&5
   const support=mask===5?tr`Both hind feet`:mask===1?tr`Left hind`:mask===4?tr`Right hind`:tr`Hind feet clear`
   el('insight').textContent=mask?tr`${support} grounded`:support
   if(app.run.rec.id==='extension'){
    const step=t<355?gait[s[6]]:t<368?tr`Extend`:t<420?tr`Gallop`:t<425?tr`Last stride`:t===425?tr`Takeoff`:t<429?tr`Push off`:t<476?tr`Rise`:t<527?tr`Over fence 1`:tr`Landing`
-   el('moment').textContent=t+' · '+step
+   el('moment').textContent=t+', '+step
   }else if(app.run.rec.id==='stance'){
    const step=t<721?tr`Canter`:t<781?tr`Approach`:t===781?tr`Takeoff`:t<790?tr`Push off`:t<828?tr`Rise`:t<875?tr`Over the vertical`:tr`Landing`
-   el('moment').textContent=t+' · '+step
+   el('moment').textContent=t+', '+step
   }else if(t>=990&&t<1160){
    const step=t<1018?tr`Approach`:t===1018?tr`Jump aid`:t<1050?tr`Final stride`:t===1050?tr`Takeoff`:t<1056?tr`Push off`:t<1096?tr`Rising`:t<1138?tr`Over fence 5`:tr`Landing`
-   el('moment').textContent=t+' · '+step
+   el('moment').textContent=t+', '+step
   }
  }
  if(app.run.rec.id==='orion'){
   const t=s[0]
   const step=t<1014?tr`Approach`:t<1023?tr`Right fore down`:t<1029?tr`Heel rising`:t===1029?tr`Toe support`:t<1044?tr`Release`:t<1073?tr`Gather`:tr`Takeoff`
-  if(t>=985&&t<1083)el('moment').textContent=t+' · '+step
+  if(t>=985&&t<1083)el('moment').textContent=t+', '+step
  }
  if(j&&j.saluteTick>=0){
   const age=s[0]-j.saluteTick

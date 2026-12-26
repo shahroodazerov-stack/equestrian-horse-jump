@@ -10,6 +10,7 @@ import {Lesson,helpOf} from '../../web/interface/lesson'
 import {coreFile,schoolVersion} from '../../web/riding-core'
 import {Run,again as back} from '../../web/run'
 import {approach} from '../../web/stride'
+import {SharedTurn} from '../../web/ride/shared-turn'
 import {Beginner} from '../interface/beginner'
 const wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(schoolVersion))),c=lessons[0]
 type Hand='none'|'told'|'wrong'
@@ -41,4 +42,10 @@ for(const hand of ['none','told','wrong'] as const){
  // What is kept of the ride is what the horse was told, so it plays back the same.
  const again=back(wasm,all[0].rec,all[0].rec.ticks);ok.deepEqual([...again.s],[...all[0].run.s])
  console.log(hand.padEnd(6),'home and clear, at most',Math.max(...all.map(q=>q.wide)).toFixed(1),'m beside the line')
+}
+// A line that only comes straight to a fence is no turn. On the first Friday "Turn right" flashed up for 13 degrees, and the way goes left.
+{
+ const path:[number,number][]=[[0,0]],add=(deg:number,n:number)=>{for(let i=0;i<n;i++){at+=deg/n*Math.PI/180;const [x,y]=path.at(-1)!;path.push([x+Math.sin(at),y+Math.cos(at)])}};let at=0
+ add(0,20);add(13,4);add(0,10);add(-94,20);add(0,20)
+ const turn=new SharedTurn(path);for(let j=0;j<40;j++)ok.notEqual(turn.asks(j,6),1);ok.equal(turn.asks(32,6),-1)
 }

@@ -13,6 +13,8 @@ export const flights:Readonly<Record<string,Voice>>={
  grouse:{wings:['whirr',0,-30],calls:[]},
  parakeet:{wings:['rise',1,-40],calls:[[.1,'parakeet',-33],[1.2,'parakeet',-36],[2.9,'parakeet',-42]]},
  starling:{wings:['starling',0,-34],calls:[]},
+ // Twenty small ones off the edge of the water: all one hears over the waves is the rush of their wings.
+ sanderling:{wings:['starling',1,-37],calls:[]},
  rook:{wings:['rise',0,-37],calls:[[.3,'rook',-34],[2.8,'rook',-39]]},
  gull:{wings:['rise',1,-40],calls:[[.2,'gull',-35],[2.4,'gull',-41]]},
  egret:{wings:['rise',2,-38],calls:[[.5,'egret',-37]]},

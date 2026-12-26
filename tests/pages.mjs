@@ -433,7 +433,7 @@ try{
   await p.waitForFunction(()=>Number(document.querySelector('#hud').dataset.pace)>4)
   // The lesson lasts a minute. The clock may run faster from here.
   await p.evaluate(()=>{window.warp=4})
-  await p.locator('.after').waitFor();await p.evaluate(()=>{window.warp=1});assert.match(await heading(p),/^No faults$/i)
+  await p.locator('.after').waitFor();await p.evaluate(()=>{window.warp=1});assert.match(await heading(p),/^(\d+) of \1 standing$/i)
   assert.ok((await p.evaluate(()=>window.buzz.length))>8,'Footfalls, take-off and landing are felt')
   const names=await p.evaluate(()=>[...window.named]);assert.ok(names.includes('X')&&!names.includes('A'),'The ring names the button of the player: '+names)
   await p.evaluate(()=>{pad.connected=false});await p.waitForTimeout(80)
@@ -492,7 +492,7 @@ try{
    await p.waitForFunction(on=>document.querySelectorAll('#goal').length===on,n<8?1:0,{timeout:5000}).catch(()=>assert.fail('The goal of lesson '+(n+1)));assert.ok(await p.locator('.strap').isVisible()===(n===8))
    await p.evaluate(()=>{window.warp=5})
    await p.locator('.after').waitFor({timeout:240000});await p.evaluate(()=>{window.warp=1})
-   assert.match(await heading(p),/^No faults$/i,'Lesson '+(n+1));assert.match(await p.locator('.five .mine').innerText(),new RegExp('^'+(n+1)+'\\b'),'Its line in the row of the lessons')
+   assert.match(await heading(p),/^(\d+) of \1 standing$/i,'Lesson '+(n+1));assert.match(await p.locator('.five .mine').innerText(),new RegExp('^'+(n+1)+'\\b'),'Its line in the row of the lessons')
    await sound(p,'Lesson result '+(n+1))
    // She says something about a fence, or nothing. One press for the rest of
    // it, and every fence on it.
@@ -514,7 +514,7 @@ try{
     assert.equal(await at(p),'first-night');await p.keyboard.press('Enter');await p.waitForSelector('.before');await there(p);assert.match(await p.locator('.before header').innerText(),/^Paris\s+First night\.[^]*\s1\.20\s+metres\s/i)
     await p.keyboard.press('Escape');for(let i=0;i<3&&!await p.locator('.home').count();i++)await p.keyboard.press('Escape')
     assert.match(await p.locator('[data-act=first-night]').getAttribute('data-fact'),/^Paris/);await act(p,'first-night');await act(p,'before-ride');await p.waitForFunction(()=>document.querySelector('#hud:not(.coming)'))
-    await heard(p);await p.keyboard.press('Escape');assert.match(await helps(),/Your own/);assert.match(await p.locator('[data-act=line]').innerText(),/Steer it yourself/)
+    await heard(p);await p.keyboard.press('Escape');assert.match(await helps(),/Your own/);assert.match(await p.locator('[data-act=line]').innerText(),/Steer it yourself/i)
     // Whoever gives up is taken home as well: the way at night, and out of it the morning with the next lesson.
     await act(p,'retire');await act(p,'retired');await p.waitForSelector('.after');const home=p.locator('.after [data-act=night-home]');assert.match(await home.innerText(),/^Take \w+ home$/i);assert.equal(await at(p),'start');await home.click()
     for(let i=0;i<40&&!await p.locator('.morning').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(250)}
@@ -522,7 +522,7 @@ try{
     // From here to Rome, and once more: until lesson 2 the horse keeps to the line in each of these rides.
     await act(p,'morning-show')
     for(const again of [true,false]){
-     await p.waitForFunction(()=>document.querySelector('#hud:not(.coming)'));await p.keyboard.press('Escape');assert.match(await p.locator('[data-act=line]').innerText(),/Steer it yourself/,again?'The first ride against the clock':'And the second')
+     await p.waitForFunction(()=>document.querySelector('#hud:not(.coming)'));await p.keyboard.press('Escape');assert.match(await p.locator('[data-act=line]').innerText(),/Steer it yourself/i,again?'The first ride against the clock':'And the second')
      await act(p,again?'retry':'leave')
     }
     if(await p.locator('[data-act=home]').count())await act(p,'home');for(let i=0;i<3&&!await p.locator('.home').count();i++)await p.keyboard.press('Escape')
