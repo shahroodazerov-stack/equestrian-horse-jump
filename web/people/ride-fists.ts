@@ -134,11 +134,13 @@ export function fistsOf(q:Said):[Fist,Fist]{
  const meet=air?ramp(arc,.55,.95):1-ramp(since,.12,.52),comes=air?1-ramp(arc,.4,.9):Math.max(past,ramp(near,9.5,3)*ramp(since,0,.3)),tall=air?comes:Math.max(past,ramp(near,seat.tall[0],seat.tall[1])*ramp(since,0,.4))
  // It makes most of the way of his face, but where he folds down onto the neck it goes down by a third of it only.
  const share=air?.84:.70,on=share*(q.face.x-seat.rest[0])*(calm?1:.25+.75*aloft),to=.16*Math.tanh(share*1.05*(q.face.y-q.h-seat.rest[1])/.16)
- const folds=air?ramp(arc,seat.over[0]+.08,seat.over[1]+.10):1-ramp(since,seat.after[0],seat.after[1]),rears=air?ramp(arc,0,.22)*(1-ramp(arc,.26,.5)):0
+ const folds=air?ramp(arc,seat.over[0]+.08,seat.over[1]+.10):1-ramp(since,seat.after[0],seat.after[1]),rears=air?ramp(arc,0,.22)*(1-ramp(arc,.30,.44)):0
  const z_=beside(q.face.z,mid.z),on_=air?.035*(1-ramp(arc,0,.12)):.035*smooth(q.ready)*ramp(since,.6,.9)+.06*ramp(since,.02,.16)*(1-ramp(since,.26,.5))
  // The lens is a thirtieth of a second behind the body, up and down, and goes through the knees when he lands.
- // From so near he rides more of the way of his face (seat.rides): as the horse goes up it is a hand's breadth late, and over the top it stays up.
- const late=.135*ramp(arc,.10,.165)*(1-ramp(arc,.19,.27))+.045*ramp(arc,.20,.27)*(1-ramp(arc,.38,.47))-.065*ramp(arc,.44,.56)*(1-ramp(arc,.74,.84))
+ // From so near he rides more of the way of his face (seat.rides): as the horse goes up it is a hand's breadth late.
+ const late=.04*ramp(arc,.10,.165)*(1-ramp(arc,.19,.27))+.045*ramp(arc,.20,.27)*(1-ramp(arc,.38,.47))
+ // While the neck comes up to him his hands go on along it, and over the top it is his body that takes them down.
+ const up_=air?ramp(arc,.10,.20)*(1-ramp(arc,.30,.44)):0
  const behind=air?.12*ramp(arc,.17,.30)*(1-ramp(arc,.55,.70))-.05*ramp(arc,.04,.12)*(1-ramp(arc,.17,.26))-.08*ramp(arc,.72,.86)+late:-.08*(1-ramp(since,.02,.10))+.10*ramp(since,.06,.14)*(1-ramp(since,.28,.5))
  // Where the horse stumbles his eyes drop by a foot, and hands and elbows go down with them: from below one would look into the open end of a sleeve.
  const fell=calm||air?0:stumble(q.events,tick-rides.late,since-rides.late/120)
@@ -184,7 +186,7 @@ export function fistsOf(q:Said):[Fist,Fist]{
   const meets=(y:number)=>{const want=row(y);let q=.20;for(let k=0;k<45;k++)q+=.02/(1+exp((want-lies_[k])/.022));return q},soft_=(v:number)=>.5*(v+sqrt(v*v+.0006))
   // They lie low in the picture, fists and cuffs and a piece of sleeve from the lower corners. Only where he has something to do with them, as when
   // he claps the neck, they come up into it.
-  {const does=act?ramp(max(...act.hands.map(q=>max(q.off,q.air,q.neck)),act.long),0,.5):0,lower=.02*tall*ground*(1-does),near=meets(.55*lets+mix(mix(.846,.80,does)+lower+.01*take+.008*home-.06*Math.tanh(max(0,-side*lens.z)/.3),mix(.74,.74,does),crest)),most=max(near+.02,meets(.75*lets+mix(mix(.83,.74,does)+lower,mix(.66,.66,does),crest)));x=near+soft_(x-near);x=most-soft_(most-x)}
+  {const does=act?ramp(max(...act.hands.map(q=>max(q.off,q.air,q.neck)),act.long),0,.5):0,lower=.02*tall*ground*(1-does),near=meets(.55*lets+mix(mix(.846,.80,does)+lower+.01*take+.008*home-.06*Math.tanh(max(0,-side*lens.z)/.3),mix(mix(.85,.71,up_),mix(.83,.71,up_),does),crest)),most=max(near+.02,meets(.75*lets+mix(mix(.83,.74,does)+lower,mix(mix(.77,.63,up_),mix(.734,.63,up_),does),crest)));x=near+soft_(x-near);x=most-soft_(most-x)}
   // Where the neck still stands beside the middle of the picture, with reduced motion most of all, because that lens does
   // not go over with him in a turn:
   // the hand on that side goes a little further along it and nearer to the mane, no further out than the edge.
