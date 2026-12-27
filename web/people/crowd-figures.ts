@@ -118,7 +118,9 @@ const dressing=(m:T.Material,stage:{value:T.DataTexture})=>(s:T.WebGLProgramPara
   // of the cloth it falls on what it should, and no longer in shards on whoever throws it.
   .replace('#include <shadowmap_vertex>',`
   #ifdef USE_SHADOWMAP
-  {vec3 n=normalize(slant_);if(what_<7.5)n+=2.*cross(turn_.xyz,cross(turn_.xyz,n)+turn_.w*n);vec4 pl=SLOT(52);float s=sin(pl.w),c=cos(pl.w);worldPosition.xyz+=.024*(vec3(s,0.,c)*n.x+vec3(0.,n.y,0.)+vec3(-c,0.,s)*n.z*sign(SLOT(53).w));}
+  // Half the triangles of a wig look inwards. For them outside is away from the middle of the head, or bald men had black
+  // patches of shadow in their wreath.
+  {vec3 n=normalize(slant_);float k_=what_>7.5?what_-8.:what_;if(k_>1.5&&k_<2.5){n=normalize(rest_-SLOT(63).xyz+vec3(.014,0.,0.));n*=1.5;}if(what_<7.5)n+=2.*cross(turn_.xyz,cross(turn_.xyz,n)+turn_.w*n);vec4 pl=SLOT(52);float s=sin(pl.w),c=cos(pl.w);worldPosition.xyz+=.024*(vec3(s,0.,c)*n.x+vec3(0.,n.y,0.)+vec3(-c,0.,s)*n.z*sign(SLOT(53).w));}
   #endif
   #include <shadowmap_vertex>`).replace('#include <uv_vertex>','').replace('#include <uv_pars_vertex>','')
 }
@@ -132,7 +134,7 @@ class Company extends T.Mesh{
 }
 const order=(n:number)=>{const w=Math.ceil(sqrt(n)),t=new T.DataTexture(new Uint32Array(w*w),w,w,T.RedIntegerFormat,T.UnsignedIntType);t.needsUpdate=true;return t}
 
-export function figures(sc:T.Scene,list:Guest[],live:{nearTo:{value:T.Vector4},nearEdge:{value:T.Vector2},grain:{value:number},seatGlow:{value:T.Vector3},ringGlow:{value:T.Vector3},beamed:{value:number},ringed:{value:number},turns:{value:number}},most:number,rain?:Rain,jobs:Guest[]=[],hall=false,worn:{seat(lines:number,who:(row:number)=>number):void}[]=[]){
+export function figures(sc:T.Scene,list:Guest[],live:{nearTo:{value:T.Vector4},nearEdge:{value:T.Vector2},grain:{value:number},seatGlow:{value:T.Vector3},ringGlow:{value:T.Vector3},beamed:{value:number},ringed:{value:number},turns:{value:number},browns:{value:number}},most:number,rain?:Rain,jobs:Guest[]=[],hall=false,worn:{seat(lines:number,who:(row:number)=>number):void}[]=[]){
  // A card with two people on it becomes two figures, each at half an arm from the middle.
  const crew:Guest[]=[],turnsOf:(Float32Array|undefined)[]=[],acts:(string|undefined)[]=[],firstOf=new Int32Array(list.length+1)
  list.forEach((g,i)=>{
@@ -200,6 +202,9 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
     else{float bare_=max(smoothstep(.074,.082,abs(from_.z))*smoothstep(-.050,-.034,from_.x)*smoothstep(.034,.022,from_.x)*smoothstep(.042,.028,from_.y),smoothstep(.026,.038,from_.x)*smoothstep(.066,.054,abs(from_.z))*smoothstep(.054,.043,from_.y));
      diffuseColor.rgb=mix(diffuseColor.rgb,ink_(SLOT(66).w)*SLOT(54).y*.85,smoothstep(.40,.84,in_)*head_*(1.-bare_));}
    }
+   // Hair and the scalp beneath it are of one colour, or a wreath around a bald head has dark patches where one comes through the other.
+   if(kind_>1.5&&kind_<2.5){vec3 ink=ink_(SLOT(66).w)*SLOT(54).y;const vec3 eye=vec3(.2126,.7152,.0722);float a_=atan(from_.z,from_.x+.014);
+    diffuseColor.rgb=ink*mix(1.,clamp(dot(diffuseColor.rgb,eye)/max(dot(ink,eye),.004),.4,1.6),.25)*(.90+.34*(lock_(a_*11.+layer_+.55*sin(from_.y*34.))-.5)*(1.-smoothstep(.35,1.1,fwidth(a_*11.))));}
    lean_=normalize(slant_);if(kind_>1.5&&kind_<2.5){vec3 r_=normalize(vec3(from_.x+.014,max(from_.y,0.)*.8,from_.z));vec4 q=normalize(turn_);r_+=2.*cross(q.xyz,cross(q.xyz,r_)+q.w*r_);lean_=normalize(mix(dot(lean_,r_)<0.?-lean_:lean_,r_,.62));}if(head_>0.){vec4 b_=textureGrad(headSlopes,vec3(hu_,layer_),hx_,hy_);float fold=kind_<1.5?laugh_(b_.a)*how.y*head_:0.;vec3 b=b_.xyz*2.-1.;b.y+=.8*fold;diffuseColor.rgb*=1.+.35*min(0.,fold);vec4 q=normalize(turn_);b+=2.*cross(q.xyz,cross(q.xyz,b)+q.w*b);lean_=normalize(mix(lean_,b,head_));}vec4 h0=SLOT(62);shut_=1.-.42*smoothstep(.02,-.10,at_.y-h0.y+.10)*step(.5,1.-lean_.y)*smoothstep(.26,.10,distance(at_.xz,h0.xz))-.25*smoothstep(.1,-1.,lean_.y);
   }else{
   // The picture of a head knows the hair ten times finer than that of the body does.
@@ -330,7 +335,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
  mesh.addEventListener('dispose' as never,()=>{});g.addEventListener('dispose',()=>{for(const t of [crease,stage.value,picked,cast,mesh._matricesTexture,thenStage.value,stirIds,stir._matricesTexture])t.dispose();stir.removeFromParent();(stir.material as T.Material).dispose();depth.dispose()})
  // Who they are.
  const bodies=stars.map(g=>body(g.job as Star,stage,live,most<=0,g));for(const b of bodies)sc.add(b.mesh)
- const nature=natures(crew,acts,hired),choose=neighbourhood(list),act=actor(poses),wrapped=crew.map(g=>scarves.has(keyOf(g))),o=bearing(),guestOf=new Int32Array(crew.length),tone=new T.Color(),work=trade(poses),eyes_:Sight={yaw:0,pitch:0,lid:0},hair_=crew.map((g,i)=>hairOf(team[own[i]]?.eye[4]??0,g.phase)),goes_=goer(poses),part=play(poses)
+ const nature=natures(crew,acts,hired),choose=neighbourhood(list),act=actor(poses),wrapped=crew.map(g=>scarves.has(keyOf(g))),o=bearing(),guestOf=new Int32Array(crew.length),tone=new T.Color(),work=trade(poses),eyes_:Sight={yaw:0,pitch:0,lid:0},hair_=crew.map((g,i)=>hairOf(team[own[i]]?.eye[4]??0,g.phase,g.job?0:live.browns.value)),goes_=goer(poses),part=play(poses)
  list.forEach((g,i)=>guestOf.fill(i,firstOf[i],firstOf[i+1]))
  if(rain)crew.forEach((g,i)=>{const n=nature[i],second=i>firstOf[guestOf[i]];if(g.gear||g.under)n.b=.9;if(g.gear===Gear.umbrella&&!second){n.a=n.c=.99;n.holds=rain.open(g)}if(g.gear===Gear.paper)n.covers=rain.open(g)})
  const has=(n:string)=>poses.indexOf(n),phones=new Set([has('phone'),has('sphone'),has('text')]),cups=new Set([has('cup'),has('drink'),has('sdrink')]),papers=new Set([has('read')]),trays=has('tray'),applause=new Set(['clapA','clapB','sclapA','sclapB'].map(has)),aloft=new Set(['raise_','pump','one','wave','shead'].map(has)),upright=new Set(['up','stand','sclapA','sclapB','highA','highB','raise_','pump','one','shout','shead','smouth','sphone','hug','wave','sfold','stalk','spoint','sdrink','lead','led','tray'].map(has)),risen=has('rise'),standing=has('stand'),hugs=has('hug'),stool=has('stool'),kneel=has('kneel')

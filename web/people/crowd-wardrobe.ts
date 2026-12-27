@@ -24,7 +24,7 @@ const dresses:Record<string,Dress>={
  france:{most:[navy,denim,ink,sky,stone,chalk,grey,navy],some:[chalk,linen,powder,sand,blush,steel,lavender,straw],rare:[red,coral,bottle,lemon,aqua],share:[.52,.435,.045],white:.26},
  // A Grand Prix indoors in March. Two thirds of the hall is black, navy and charcoal, in between camel, grey and
  // ivory, and one in thirty has come in red.
- gala:{most:[soot,navy,smoke,midnight,ink,navy,coal,cocoa,midnight,soot],some:[camel,grey,taupe,ivory,claret,ash,denim,stone,steel,camel],rare:[red,powder,red,blush,bottle],share:[.665,.30,.035],white:.085,calm:.42},
+ gala:{most:[soot,navy,smoke,midnight,ink,navy,coal,cocoa,midnight,soot],some:[camel,grey,taupe,ivory,claret,ash,denim,stone,steel,camel],rare:[red,powder,red,blush,bottle],share:[.715,.255,.03],white:.06,calm:.42},
  // The Soers in July, sold out to the last seat: white shirts and linen, pale blue and rose, and the navy blazer over the arm.
  soers:{most:[chalk,navy,linen,denim,sky,chalk,stone,ink],some:[chalk,powder,blush,cream,sand,steel,lavender,linen],rare:[red,coral,bottle,royal,straw],share:[.50,.46,.04],white:.40,calm:.7},
  south:{most:[denim,stone,navy,chalk,sky,ink,linen,navy],some:[chalk,linen,powder,cream,blush,olive,straw,aqua],rare:[coral,tomato,teal,lemon,royal],share:[.495,.455,.05],white:.33},
