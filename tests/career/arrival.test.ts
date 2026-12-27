@@ -160,7 +160,7 @@ ok.ok(moodOf('walks',4,-1,1).neck<-.05&&moodOf('blows',5,2,1).neck>.15,'Low wher
 // --- Whole careers ----------------------------------------------------------------------------
 let arrivals=0,few=0,same=0,rides=0;const behaves=new Map<Does,number>(),lines=new Set<string>()
 for(const [level,seed,seasons] of [['weak',4,3],['fair',9,3],['strong',2,2],['weak',7,3]] as const){
- let a:Arrival|undefined,visits=new Map<string,number>(),lastTurn=-1
+ let a:Arrival|undefined,visits=new Map<string,number>(),lastTurn=-1,lastLog=-1
  play({level,seed,seasons,on:{
   arrive(at,show){
    a=arrivalOf(at.career,at.memory,show,undefined,'en');const n=visits.get(show.place)??0;visits.set(show.place,n+1)
@@ -186,7 +186,8 @@ for(const [level,seed,seasons] of [['weak',4,3],['fair',9,3],['strong',2,2],['we
    if(/stopped|fall/.test(fact))ok.ok(a.scene.does!=='walks','Nobody forgets a stop: '+a.says)
    // Eight to twelve seconds, five for whoever has been here three times, never the same view twice running.
    ok.ok(a.scene.cuts.length<=3);ok.ok(n>3?a.seconds===5:a.seconds>=5&&a.seconds<=12,`${n} visits, ${a.seconds} s`)
-   ok.ok(a.scene.turn!==lastTurn,'Another place to stand each time');lastTurn=a.scene.turn
+   // He is seen from the same place again only if he went home from the last show without a round.
+   const ridden=y.log.length;ok.ok(a.scene.turn!==lastTurn||ridden===lastLog,'Another place to stand each time');lastTurn=a.scene.turn;lastLog=ridden
   },
   gate(at,t){
    // The ride finds the ring that the arrival has built.

@@ -38,12 +38,14 @@ for(const c of trails){
  const r=ride(c);assert.ok(r.led&&r.next>=c.g.length-1,`${c.name}: not home, next fence ${r.next}, ${r.faults} faults`)
 }
 const rings=[...stops.keys()].flatMap(site=>coursesAt(site).filter(c=>c.mode===0||c.mode===3).slice(0,2))
-// Not everybody comes home, because a crooked jump costs a stop and two are the end. But all
-// of these missed the second or third fence, and none may circle there until the time is up.
-const names=['Olive Crown','Laurel sprint','Hudson Masters','Atlantic Grand Prix','Shamrock Plate','Riviera Masters','Date Palm sprint']
-for(const c of rings.filter(c=>names.includes(c.name))){
- const r=ride(c);assert.ok(r.led&&r.next>=6,`${c.name}: not home, next fence ${r.next}, ${r.faults} faults`)
+// Not everybody comes home, because a crooked jump costs a stop and two are the end, and a long way
+// back costs time. But most do, and nobody rides round before the first fence until he is rung out.
+let back=0
+for(const c of rings){
+ const r=ride(c);assert.ok(r.led&&r.next>=2,`${c.name}: not home, next fence ${r.next}, ${r.faults} faults`)
+ if(r.next>=c.g.length-1)back++
 }
+assert.ok(back>=.75*rings.length,`Only ${back} of ${rings.length} come home`)
 // Lending the line works with every help switched off too. The reins alone turned him in a circle of
 // thirty metres, and nobody came home.
 let home=0
@@ -60,4 +62,4 @@ for(const c of first){
  if(run.s[29]===1)home++
 }
 assert.ok(home>=first.length-1,`With every help off the lent line brings ${home} of ${first.length} home`)
-console.log(`Led without a hand on the reins: ${trails.length} courses across the country, ${names.length} in the ring`)
+console.log(`Led without a hand on the reins: ${trails.length} courses across the country, ${back} of ${rings.length} in the ring`)

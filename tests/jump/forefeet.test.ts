@@ -54,8 +54,8 @@ const kink=(rows:number[][],k:number)=>1000*Math.hypot(rows[k][0]-2*rows[k-1][0]
 }
 // Flying changes, as a beginner needs them in every other turn: both hocks turned round within three ticks, by up to 80 mm in one of them.
 {
- const run=ridden({rider:'beginner',seed:2,site:0,tall:100,most:5200}),body=await skeleton(run,5),at:number[]=[];let lead=0,worst=0
- for(let t=200;t<5180;t++){run.seek(t);if(run.s[6]===3&&run.s[19]<0&&lead&&run.s[8]!==lead)at.push(t);lead=run.s[8]}
+ const run=ridden({rider:'beginner',seed:2,site:0,tall:100,most:8400}),body=await skeleton(run,5),at:number[]=[];let lead=0,worst=0
+ for(let t=200;t<8380;t++){run.seek(t);if(run.s[6]===3&&run.s[19]<0&&lead&&run.s[8]!==lead)at.push(t);lead=run.s[8]}
  for(const t of at)for(const i of [0,2]){const rows=[];for(let k=-3;k<=9;k++){const L=body.at(t+k).legs[i][3];rows.push([L.x,L.y])}for(let k=2;k<rows.length;k++)worst=Math.max(worst,kink(rows,k))}
  console.log(`${at.length} changes of lead: a hind fetlock changes its way by ${worst.toFixed(0)} mm at most`);assert(at.length>5&&worst<62,'the hind legs are whipped round in a change of lead')
 }

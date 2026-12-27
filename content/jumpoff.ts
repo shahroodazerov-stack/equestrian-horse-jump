@@ -108,7 +108,9 @@ export function cut(c:Course):Course{
  const out=lay(c,(plans as Record<string,number[]>)[c.id]??(plans as Record<string,number[]>)[plainId(c.id)]);made.set(c.id,out);return out
 }
 // Before their plan was changed some jump-offs kept other fences of them.
-const drawn:Record<string,number[]>={gp108m:[0,1,3,4,5],masters0:[0,1,5,8,12,15],gp17m:[0,1,4,6,8],masters21:[0,2,6,10,12],gp23m:[0,1,4,8,11,12],masters27:[0,1,4,6,7,9],gp28m:[0,1,3,5,7],masters6s:[0,2,5,8,9]}
+const drawn:Record<string,number[]>={gp108m:[0,1,3,4,5],masters0:[0,1,5,8,12,15],gp17m:[0,1,4,6,8],masters21:[0,2,6,10,12],gp23m:[0,1,4,8,11,12],masters27:[0,1,4,6,7,9],gp28m:[0,1,3,5,7],masters6s:[0,2,5,8,9],
+ masters100:[0,1,5,6,8],masters101:[0,1,3,4,6,7],masters102:[0,1,8,9,11],masters103:[0,1,3,4,9],masters104:[0,2,4,6,7],masters106:[0,4,5,6,8],masters107:[0,1,2,6,8],masters109:[0,1,3,4,10],masters119:[0,1,4,5,9],masters120:[0,1,3,9,11],masters122:[0,1,3,6,7],masters129:[0,2,3,4,11],masters130:[0,1,4,10,11],masters131:[0,1,3,9,11],
+ gp100m:[0,1,3,5,6],gp101m:[0,2,3,6,7,8],gp102m:[0,1,4,6,7],gp103m:[0,1,3,9,10],gp104m:[0,1,3,5,6],gp106m:[0,2,5,6,7],gp107m:[0,1,3,5,6],gp109m:[0,1,2,4,5],gp119m:[0,1,3,4,8],gp120m:[0,1,3,4,9],gp122m:[0,1,2,3,6],gp129m:[0,2,3,7,8],gp130m:[0,4,5,6,8],gp131m:[0,1,2,3,9]}
 export const cutBefore=(c:Course)=>lay(c,drawn[c.id]??(plans as Record<string,number[]>)[c.id])
 // The turn that saves the most ground against the round before.
 export function shortcut(c:Course,j:Pick<Course,'g'|'route'>):{from:number,to:number,metres:number}|undefined{

@@ -87,7 +87,8 @@ for(const [site,tall,track] of ([[5,160,0],[1,130,0],[7,110,0],[7,160,0]] as con
   w.off=Math.min(w.off,at(off).size/size);w.top=Math.min(w.top,apex.size/size);w.land=Math.min(w.land,at(land).size/size)
   w.air=Math.min(w.air,...after.map(r=>r.top));w.feet=Math.max(w.feet,at(land+4).foot,at(land+24).foot)
   // He goes up through the horizon: so much more of the pair stands above it at the highest point than before the fence.
-  const above=(r:Row)=>(r.sky-r.top)/r.size;w.rise=Math.min(w.rise,above(apex)-above(last[0]));w.sky=Math.min(w.sky,above(apex))
+  // Against the whole last stride: in one moment of it he may be high or low.
+  const above=(r:Row)=>(r.sky-r.top)/r.size;w.rise=Math.min(w.rise,above(apex)-last.reduce((x,y)=>x+above(y),0)/last.length);w.sky=Math.min(w.sky,above(apex))
   if(q.k===1){for(const r of [over,back]){w.over=Math.min(w.over,r.up-q.h);w.high=Math.max(w.high,r.up-Math.max(q.h,1.3))}w.wing=Math.min(w.wing,q.w/2-Math.abs((over.pos.x-q.p[0])*q.d[1]+(over.pos.z+q.p[1])*q.d[0]))}
   // In a combination it may still wait for the rail of the fence before: two and a half seconds after the touch it is back.
   const waits=(t:number)=>f.run.rec.events.some(e=>e.type===6&&e.tick<t&&e.tick>t-300)

@@ -81,6 +81,7 @@ for(const l of ['en'] as const){
 }
 // --- Somebody rides who does not listen ----------------------------------------------------------
 {
- let clash=0,years=0,done=0,missed=0;for(const seed of [4,7])play({level:'fair',seed,seasons:3,on:{week(_,at){const c=at.career;for(const q of c.state!.asks?.list??[])if(q.at===K.now(c)-1){done+=+(q.end==='done');missed+=+(q.end==='missed')}if(c.state!.week===30){years++;clash+=+wishes(c).some(w=>w.clash)}}}})
- ok.ok(done>2&&missed>2,`${done} done, ${missed} missed`);ok.ok(clash>=years/2);console.log(`Wishes: ${done} fulfilled and ${missed} missed in ${years} years of two riders, in ${clash} of them two stood against each other`)
+ // Of ten careers 34 wishes came true and 20 did not. Two careers were too few to ask for three of each.
+ let clash=0,years=0,done=0,missed=0;for(const seed of [4,5,6,7])play({level:'fair',seed,seasons:3,on:{week(_,at){const c=at.career;for(const q of c.state!.asks?.list??[])if(q.at===K.now(c)-1){done+=+(q.end==='done');missed+=+(q.end==='missed')}if(c.state!.week===30){years++;clash+=+wishes(c).some(w=>w.clash)}}}})
+ ok.ok(done>5&&missed>5,`${done} done, ${missed} missed`);ok.ok(clash>=years/2);console.log(`Wishes: ${done} fulfilled and ${missed} missed in ${years} years of four riders, in ${clash} of them two stood against each other`)
 }

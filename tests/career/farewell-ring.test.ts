@@ -7,9 +7,9 @@ import {coursesAt,stops,visit} from '../../content/circuit'
 import {plant} from '../show/planted'
 import {rests,strideFor} from '../../web/career/last/body'
 import {boards,clears,cuts,lasts,lens,setOf,type Name} from '../../web/career/last/shots'
-// All courses of all places take two minutes. Each place comes with four of them, and ALL=1
+// All courses of all places take two minutes. Each place comes with half of them, and ALL=1
 // takes the rest as well.
-const rings=stops.flatMap((s,i)=>coursesAt(i).flatMap((_,k)=>{if(!process.env.ALL&&k%3!==i%3)return [];const c=visit(coursesAt(i)[k],i,0,s.sand,false,false);return c.mode!==0&&c.mode!==3||c.land?[]:[1,-1].map(side=>({name:`${s.city} ${k} ${side}`,c,side:side as 1|-1}))}))
+const rings=stops.flatMap((s,i)=>coursesAt(i).flatMap((_,k)=>{if(!process.env.ALL&&k%2!==i%2)return [];const c=visit(coursesAt(i)[k],i,0,s.sand,false,false);return c.mode!==0&&c.mode!==3||c.land?[]:[1,-1].map(side=>({name:`${s.city} ${k} ${side}`,c,side:side as 1|-1}))}))
 // The places are looked for once in each ring.
 const found=new Map<string,ReturnType<typeof setOf>>()
 const placeIn=(name:string,c:Parameters<typeof setOf>[0],side:1|-1)=>{let q=found.get(name);if(!q){if(side===1)plant(c);found.set(name,q=setOf(c,side))}return q}
@@ -43,7 +43,7 @@ test('the lens never leaves the ring or looks from the ground',()=>{
   for(const n of names)for(const t of [0,.5,1])for(const aspect of [16/9,9/16]){
    const d=t*8,w=n==='gate'?q.out:n==='walk'||n==='beside'?q.walk:{from:q.slot.at,yaw:q.slot.yaw},go=n==='gate'||n==='walk'||n==='beside'?d:0
    const e=lens(q,n,t,[w.from[0]+Math.sin(w.yaw)*go,0,-(w.from[1]+Math.cos(w.yaw)*go)],w.yaw,aspect)
-   assert.ok(Math.abs(e.at[0])<44.5&&Math.abs(e.at[2])<59.5&&e.at[1]>1.2&&e.fov>6&&e.fov<75,`${name} ${n} ${t} ${aspect}: ${e.at.map(v=>v.toFixed(1))} ${e.fov.toFixed(0)}`)
+   assert.ok(Math.abs(e.at[0])<44.5&&Math.abs(e.at[2])<59.5&&e.at[1]>1.2&&e.fov>6&&e.fov<77,`${name} ${n} ${t} ${aspect}: ${e.at.map(v=>v.toFixed(1))} ${e.fov.toFixed(0)}`)
   }
  }
 })

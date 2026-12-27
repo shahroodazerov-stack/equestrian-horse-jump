@@ -34,9 +34,9 @@ export class Sim{
  snapshot(){const n=this.a.sim_snapshot();return new Uint8Array(this.mem,this.a.sim_buffer(),n).slice()}
  restore(buf:Uint8Array){if(buf.length!==this.a.sim_snapshot())throw Error('Incompatible ride (Snapshot length)');new Uint8Array(this.mem,this.a.sim_buffer(),buf.length).set(buf);if(!this.a.sim_restore(buf.length))throw Error('Incompatible ride')}
 }
-export function nearest(p:P[],u:number,v:number,index:number,span=54){
+export function nearest(p:P[],u:number,v:number,index:number,span=54,back=span){
  let j=index,d=Infinity
- for(let i=Math.max(0,index-span);i<Math.min(index+span+1,p.length);i++){const a=p[i][0]-u,b=p[i][1]-v,r=a*a+b*b;if(r<d){d=r;j=i}}
+ for(let i=Math.max(0,index-back);i<Math.min(index+span+1,p.length);i++){const a=p[i][0]-u,b=p[i][1]-v,r=a*a+b*b;if(r<d){d=r;j=i}}
  return j
 }
 export function ahead(p:P[],i:number,dist:number){while(i<p.length-1&&dist>0){dist-=len(p[i],p[i+1]);i++}return p[i]}

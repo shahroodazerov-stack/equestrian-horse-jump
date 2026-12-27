@@ -1,16 +1,16 @@
 // A pair is let get going: one low fence, two more by themselves, and only then a double
 // or a treble. The ground plan and every fence that stays are those of the course before.
 import assert from 'node:assert/strict'
-import {courseAt,coursesAt,formerly,stops} from '../../content/circuit'
+import {courseAt,formerly,groundsAt,stops} from '../../content/circuit'
 import {off} from '../../content/distances'
-import {drawnAt} from '../../content/drawn'
 import {cut,shortened} from '../../content/jumpoff'
 import {alone,early,opened,plainId} from '../../content/opening'
 import {sunday,sundayOf} from '../../content/sunday'
 
-let kinder=0,same=0
+let kinder=0,same=0,sites=0
 for(const site of stops.keys()){
- const now=coursesAt(site),was=formerly(site);if(drawnAt(site))continue
+ const was=formerly(site),now=groundsAt(site).slice(1,-1)[0];if(!now)continue
+ sites++
  for(const [k,c] of now.slice(0,4).entries()){
   assert.ok(!early(c.g),`${stops[site].city}, ${c.name} begins with a combination`)
   if(c===was[k]){same++;continue}
@@ -26,6 +26,7 @@ for(const site of stops.keys()){
  for(const c of [now[0],now[2]])if(shortened(c))assert.ok(cut(c).g.length-2>5,c.id+' has a jump-off')
  const big=sundayOf(now);assert.ok(big,stops[site].city+' has a small course');const s=sunday(big);assert.ok(s.g.length-2>8&&cut(s).g.length-2>4,s.id);if(big.id!==plainId(big.id))assert.ok(!early(s.g),s.id)
 }
-// Seventeen of the 32 venues have drawn courses by now, which begin kindly of themselves.
-assert.ok(kinder+same===4*[...stops.keys()].filter(s=>!drawnAt(s)).length&&kinder>same*2,`${kinder} and ${same}`)
-console.log(`${kinder} courses begin more kindly, ${same} did already`)
+// Every venue has drawn courses by now, which begin kindly of themselves. A career that
+// began before that still rides these.
+assert.ok(kinder+same===4*sites&&sites>=20&&kinder>same*2,`${kinder} and ${same}`)
+console.log(`${sites} venues: ${kinder} courses begin more kindly, ${same} did already`)

@@ -16,7 +16,7 @@ const last=newest(0),riding=[21,25,last],cores=riding.map(v=>new WebAssembly.Mod
 let n=0,courses=0,slowest=0,off=0,long=0,least=9
 for(const site of stops.keys())for(const [k,plain] of coursesAt(site).entries()){
  // Every course of a place that is known for something, and some of all others.
- const c=visit(plain,site,0,stops[site].sand);if(n++%6&&!sightOf(c))continue
+ const c=visit(plain,site,0,stops[site].sand);if(n++%3&&!sightOf(c))continue
  if(c.mode!==0&&c.mode!==3||c.land)continue
  plant(c);courses++
  const where=`${stops[site].name} ${k}`,was=JSON.stringify(c),t0=performance.now(),m=mark(c)!;slowest=Math.max(slowest,performance.now()-t0)
@@ -38,5 +38,5 @@ for(const site of stops.keys())for(const [k,plain] of coursesAt(site).entries())
  assert.equal(JSON.stringify(c),was,`${where}: the course has changed`)
 }
 console.log(`opening ${courses} courses, at most ${off.toFixed(2)} m beside the place, ${least.toFixed(2)} m free, ${long.toFixed(1)} s, slowest search ${slowest.toFixed(0)} ms`)
-// Seventeen venues have four drawn courses where there were more.
-assert.ok(courses>=40&&long<9.5,`${courses} courses, ${long.toFixed(1)} s`)
+// Every venue has four drawn courses where there were more, so every third is looked at instead of every sixth.
+assert.ok(courses>=36&&long<9.5,`${courses} courses, ${long.toFixed(1)} s`)

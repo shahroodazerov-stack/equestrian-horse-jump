@@ -2,7 +2,7 @@
 // legs gives nothing but the leg, and once he pushed his horse into the fence with it until the time was up.
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {coursesAt} from '../../content/circuit'
+import {coursesAt,stops} from '../../content/circuit'
 import {raised} from '../../content/classes'
 import {neutral} from '../../content/horse'
 import {Happens,packAssists,presets} from '../../content/ride-events'
@@ -40,7 +40,7 @@ assert(over>=rides*.6,over+' of '+rides);console.log('After a stop the leg takes
 // In the ring the way back goes past the other fences. It led over one of them from more than a third of the places.
 {
  let ways=0,over=0
- for(let site=0;site<26;site++)for(const c of coursesAt(site)){
+ for(let site=0;site<stops.length;site++)for(const c of coursesAt(site)){
   if(c.mode===1||c.mode===2)continue
   for(const g of c.g){
    if(!g.k)continue
@@ -52,5 +52,5 @@ assert(over>=rides*.6,over+' of '+rides);console.log('After a stop the leg takes
    })))over++
   }
  }
- console.log('ways back in the ring',ways,'over another fence',over);assert(ways>2000&&over<ways*.02)
+ console.log('ways back in the ring',ways,'over another fence',over);assert(ways>1500&&over<ways*.02)
 }

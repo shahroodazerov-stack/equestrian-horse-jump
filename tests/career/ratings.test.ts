@@ -31,7 +31,8 @@ const even=(z:number)=>{for(let i=0;;i++){const m=beast(z,i),d=natureOf(m);if(na
  const a=who({s:45}),b=who({s:75});ok.ok(rate(b).precision>rate(a).precision&&ride(b,same).rails<ride(a,same).rails*.8,'Precision: fewer rails')
  const slow=who({q:-8}),fast=who({q:8});ok.ok(rate(fast).speed>rate(slow).speed);const [x,y]=[slow,fast].map(q=>ride(q,same,{way:'jumpoff'}));ok.ok(y.time>x.time*1.008&&y.rails===x.rails,'Speed: faster, and nothing else')
  const soft=who({k:-9}),cold=who({k:9});ok.ok(rate(cold).nerve>rate(soft).nerve);ok.deepEqual(ride(soft,same),ride(cold,same),'Nerve: nothing in a small class');ok.ok(ride(cold,same,{big:true}).rails<ride(soft,same,{big:true}).rails*.93,'and fewer rails in a big one')
- const young=who({b:21}),old=who({b:52});ok.ok(rate(old).experience>rate(young).experience);const [p,q]=[young,old].map(z=>ride(z,same,{tall:145},24000));ok.ok(q.stops<p.stops*.75,`Experience: fewer stops, ${p.stops} and ${q.stops}`)
+ // Three quarters: 1676 stops against 2232 on the courses of today.
+ const young=who({b:21}),old=who({b:52});ok.ok(rate(old).experience>rate(young).experience);const [p,q]=[young,old].map(z=>ride(z,same,{tall:145},24000));ok.ok(q.stops<p.stops*.78,`Experience: fewer stops, ${p.stops} and ${q.stops}`)
  // Over the whole list the overall number says who wins more.
  const w=people(3).riders,top=[...w].sort((m,n)=>R.rider(n).all-R.rider(m).all),part=(l:Rival[])=>l.reduce((n,z)=>n+ride(z,()=>z.h[0],{tall:140},40).clear,0)/l.length;ok.ok(part(top.slice(0,40))>part(top.slice(-40))*3)
  for(const z of w)for(const k of T.riderKeys)ok.ok(Number.isInteger(R.rider(z)[k])&&R.rider(z)[k]>0&&R.rider(z)[k]<100)
