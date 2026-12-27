@@ -21,7 +21,7 @@ import {level,rounded} from './level'
 import {lingers,type Told} from './linger'
 import {arc,crane as raise,overFences,ring} from './over-fences'
 import {passing,roomBeside} from './passing'
-import {beside,saddle,seat} from './saddle'
+import {beside,ride as beats,saddle,seat} from './saddle'
 import {feels} from './states'
 import {carriage,television,tilting} from './tv'
 export const cameras=['Follow','Tactical','Rider','Trackside','Overhead','Portrait','Footwork','Grandstand','Close-up']
@@ -32,7 +32,7 @@ export type Take={s:Float32Array,dt:number,time:number,cam:number,comfort:boolea
 const rises=(d:number,w=.35)=>d<-w?0:d>w?d:(d+w)**2/4/w
 export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
  const chase=pursuit(),carry=weight(),mood=feels(),free=aside(),feel=ridingLens(),sit=saddle(),leave=afterFall(),live=television(),operator=carriage(),flanks=besideHim(),squeeze=roomBeside(),flags=overFlags()
- const poll=new T.Vector3(),clear=new Spring(),hold=new Spring(),bends=new Spring(),dioptres=new Spring(),along=new Spring(),upward=new Spring(),nodding=new Spring(),board=new Spring(),crag=new Spring(),land=new Spring()
+ const poll=new T.Vector3(),clear=new Spring(),hold=new Spring(),bends=new Spring(),sits=new Spring(),dioptres=new Spring(),along=new Spring(),upward=new Spring(),nodding=new Spring(),board=new Spring(),crag=new Spring(),land=new Spring()
  let lens:Lens=steadyLens
  let seen=-1,filming=-9,climbed=-1,yaw=0,reset=true,offset=0,tilt=0,lift=0
  let known:Course|undefined,flown=-1,over:ReturnType<typeof overFences>|undefined
@@ -90,6 +90,11 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
     const {below,soft,far:reach,rate:quick,belt}=seat.own,low=Math.tan(e.down+Math.atan(below*half)),at_=(x:number,y:number)=>x-(e.up-y)/low
     const edge_=(actor.limbs??[]).flatMap(({arm,thigh})=>[...arm?[at_(arm.position.x,arm.position.y)]:[],...thigh?[at_(thigh.position.x+belt[0],thigh.position.y+belt[1])]:[]])
     e.forward+=bends.track(edge_.length?reach*Math.tanh(rises(Math.max(...edge_)-e.forward,soft)/reach):0,gone,comfort?5:quick)
+    // Where he goes off so close to the fence that the neck comes up straight before him, his hands on it come up to his eyes. He sits
+    // up over them then: they stay below the middle of the picture, and nobody looks at a fence
+    // between two sleeves. A knock of a rail is over in a tenth of a second and has no part in it.
+    {const {row,most:top,soft:from_,rate:quick_}=seat.above,struck=e.knock??0,line=Math.tan(e.down-beats.jar*struck+Math.atan((2*row-1)*half)),lack=!comfort&&s[19]>=0&&hands.length?Math.max(...hands.map(p=>p.y+Math.max(.12,p.x-e.forward)*line))-e.up-beats.knock*struck:-1
+    e.up+=sits.track(lack>-from_?top*Math.tanh(rises(lack,from_)/top):0,gone,quick_)}
     // When he refuses the neck comes up into the face of the rider, who goes past it. A lens in
     // his place would look through the horse from inside. So it stops an arm's length before the poll.
     if(actor.head){

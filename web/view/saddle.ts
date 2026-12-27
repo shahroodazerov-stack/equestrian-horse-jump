@@ -40,6 +40,8 @@ export const seat={
  // And neither his shoulders nor his belt, `belt` metres ahead of the hip and above it, ever come into it: `below` is their place,
  // 1 the lower edge, `soft` the metres before that in which it begins, `far` the metres that the lens goes forward for it at the most.
  own:{below:1.08,soft:.04,far:.8,rate:28,belt:[.04,.15]},
+ // Over a fence the hands are never higher in the picture than `row`, 0 the upper edge and 1 the lower: the lens goes up for it, `most` metres.
+ above:{row:.60,most:.36,soft:.06,rate:55},
  // What his eyes are set to: 1 through the metres to his hands, the metres to the next fence at the
  // least and at the most, and the pace, metres a second, between which they go from one to the other.
  eyes:{hands:1.18,far:[4,24],pace:[1.8,3.6],rate:3.5},
@@ -86,7 +88,7 @@ const off=.12
 export const beside=(face:number,neck:number,most=off)=>neck+most*Math.tanh((face-neck)/most)
 const smooth=(t:number)=>{t=clip(t);return t*t*(3-2*t)}
 export type Said={time?:number,aids?:{room:number,waits:number},s:Float32Array,turn:number,gaze:number,near:number,rises?:number,down:number,arc:number,shake:number,speed:number,comfort:boolean,cut:boolean,knocks?:readonly Blow[]}
-export type Eyes={forward:number,side:number,up:number,down:number,look:number,near:number,roll:number,wide:number}
+export type Eyes={forward:number,side:number,up:number,down:number,look:number,near:number,roll:number,wide:number,knock?:number}
 export function saddle(){
  let last=-1,tall=0,falls=0,gap=0
  const high_=new Spring(),side_=new Spring(),mid_=new Spring(),grows=new Spring(),leans=new Spring(),far_=new Spring(),near_=new Spring(),round_=new Spring(),beat=strides(),rise=lateRise(),brakes=runsOn(),soft=smoothly(['ground','pace','lean','weight','heavy','pull','flow','walk','trot','short','room','waits','canters','folds','rears','halts','doubt','dies'] as const);let cos_=0,sin_=0,phase=0
@@ -125,7 +127,7 @@ export function saddle(){
   const meet=o.arc>=0?smooth((o.arc-.55)/.4):1-smooth((o.down-.12)/.6)
   const down=seat.down+near_.track(seat.land*(.4+.6*much)*meet-seat.lift*o.near-seat.steady*much*s[18]*(.35+.65*g.ground),dt,seat.lids)
    +much*ride.heavy*g.heavy+hard*(ride.nod*b.fore-ride.push*b.sit)+ride.bow*land+ride.dive*thrown+ride.jar*hit+ride.falls*fell
-  return {forward,up,down,near:seat.near,
+  return {forward,up,down,near:seat.near,knock:hit,
    side:side_.track(aside,dt,seat.leans.rate)+hard*sways*ride.sway*b.sway+ride.wavers*wavers+ride.aside*gives+halts*ride.shifts*rests.weight,
    // Look a few degrees into the curve, not all the way to a fence behind the horse on a rollback.
    look:seat.into*Math.tanh(.65*turn+1.09*gaze)+seat.round*round_.track(Math.sign(s[32])*smooth((Math.abs(s[32])-follow.tight[0])/(follow.tight[1]-follow.tight[0])),dt,follow.ahead),
