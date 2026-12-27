@@ -4793,4 +4793,5 @@ export default {
  "She waits":"Sie wartet",
  "Everybody hears about it":"Alle erfahren davon",
  "1 in 4 it costs three times that":"In 1 von 4 Fällen kostet es das Dreifache",
+ "Time of day":"Tageszeit",
 }

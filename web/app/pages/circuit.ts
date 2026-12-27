@@ -1,13 +1,14 @@
 import {say,spelt,tr} from '../../../content/text'
-import {coursesAt,firstHour,floodlit,hours,stops,visit,zones} from '../../../content/circuit'
+import {coursesAt,firstHour,hourOf,hours,stops,visit,zones} from '../../../content/circuit'
 import {byEase,landOf,trails} from '../../../content/country'
 import {Course} from '../../../content/courses'
 import {challenge} from '../../../content/pace'
 import {chosen,draw,skies,toRider,underSky,withWeather} from '../../light/choose'
 import {conditionsOf,everWet} from '../../light/conditions'
 import {thousands} from '../../show'
-import {announce,btn,legend,ui} from '../../ui'
+import {announce,btn,legend,tabs,ui} from '../../ui'
 import {take} from '../../focus'
+import {button} from '../../glyph'
 import {ribbon} from '../../interface/ribbon'
 import {lookOf} from '../../wardrobe'
 import {on} from '../actions'
@@ -18,9 +19,11 @@ import {minutes,seconds} from '../../interface/names'
 import {fencesOf} from '../../interface/clock'
 import {bestLine,lastTrail,rankOn,toBeatLine} from '../../interface/wild-page'
 import {airOf,horseAt,isWide} from '../../interface/pictures'
+import {times} from '../../interface/times'
 import {placeAt,places} from '../../../content/season-plan'
 import {onScreen} from '../screens'
 import {app} from '../state'
+import {input} from '../input'
 import {pick} from './brief'
 import {barn} from './home'
 import '../../interface/stage.css'
@@ -29,7 +32,7 @@ import '../../interface/place.css'
 // it is known for, until the player has turned the light himself. Then his holds everywhere.
 let turned=false
 const light=()=>hours(app.site).includes(app.hour)?app.hour:firstHour(app.site)
-const fair=()=>visit(coursesAt(app.site)[app.track],app.site,app.mount,app.sand,light()==='night'&&floodlit(app.site),light()==='evening')
+const fair=()=>visit(coursesAt(app.site)[app.track],app.site,app.mount,app.sand,light())
 export const enter=()=>withWeather(fair())
 // A ride with water in it has a best of its own, see bestKey in web/vault.ts.
 const wetKey=(c:Course)=>everWet(conditionsOf(c))?'w':''
@@ -49,7 +52,10 @@ function done(c:Course){
  const time=challenge(c)?challengeBest(c,app.mount,wetKey(enter())):Infinity
  return {place,best:best?`${+best.score.toFixed(2)} / ${seconds(best.time)}`:isFinite(time)?`0 / ${seconds(time)}`:''}
 }
-// One press takes the next one of a few: horse, ground, light and weather.
+// The time of day stands open under the name of the place, and Q and E or the shoulders of the pad turn it
+// from anywhere on the page. A hall without daylight has no time to choose.
+const clock=(h=hours(app.site))=>h.length<2?'':tabs(h.map(k=>times[k]),h.indexOf(light()),'lights',true)
+// One press takes the next one of a few: horse, ground and weather.
 const turn=(act:string,at:number,names:string[])=>names.length<2?'':`<button class="secondary" data-act="${act}${(at+1)%names.length}" aria-label="${names[at]}">${names[at]}</button>`
 function classRow(){
  const tracks=coursesAt(app.site)
@@ -61,9 +67,9 @@ function names(){
  return `<div class="towns">${turned.map((i,k)=>`<button data-act="city${i}" aria-pressed="${!k}"${k?'':` style="--len:${stops[i].city.length}"`}${k>6?' tabindex="-1"':''}>${spelt(stops[i].city)}</button>`).join('')}</div>`
 }
 function place(){
- const q=stops[app.site],p=placeAt(app.site),c=fair(),h=hours(app.site),dampened=underSky(c)?toRider(withWeather(c)):''
- return `<div class="body place">${names()}<p class="at">${teamFlag(p.flag)}<b>${q.name}</b>${dampened?`<span aria-live="polite">${dampened}</span>`:''}</p>${classRow()}</div>
- <footer class="bar"><div class="actions"><button class="primary" data-act="enterGP" data-step="place" data-first>${tr`Ride`}</button>${btn('stable',lookOf(app.mount).horse.name,'secondary mountchip')}${turn('footing',+app.sand,[tr`Grass`,tr`Sand`])}${turn('lights',h.indexOf(light()),h.map(k=>({day:tr`Day`,evening:tr`Evening`,night:tr`Floodlights`})[k]))}${underSky(c)?turn('weather',chosen.sky,skies):''}</div>`
+ const q=stops[app.site],p=placeAt(app.site),c=fair(),dampened=underSky(c)?toRider(withWeather(c)):''
+ return `<div class="body place">${names()}<p class="at">${teamFlag(p.flag)}<b>${q.name}</b>${dampened?`<span aria-live="polite">${dampened}</span>`:''}</p>${clock()}${classRow()}</div>
+ <footer class="bar"><div class="actions"><button class="primary" data-act="enterGP" data-step="place" data-first>${tr`Ride`}</button>${btn('stable',lookOf(app.mount).horse.name,'secondary mountchip')}${turn('footing',+app.sand,[tr`Grass`,tr`Sand`])}${underSky(c)?turn('weather',chosen.sky,skies):''}</div>`
 }
 // Open country: one list at the left, and the picture changes with the line.
 function lands(){
@@ -87,7 +93,7 @@ export function circuit(){
  ui.innerHTML=`<div class="cover stage panel ${app.wild<0?'tourpage':'lined'} ${air()} arrive"><img class="ground" alt="" style="${stand()}" src="./venues/${picture()}.webp"><header><h1>${title}</h1></header>${foot(inside())}</div>`
  announce(title+(app.wild<0?', '+spelt(stops[app.site].city):''));ahead()
 }
-const foot=(html:string)=>html+`<div class="legend">${app.wild<0?`<span class="turner"><button data-act="other-1" aria-label="${tr`Previous place`}"><i>←</i></button><button data-act="other1" aria-label="${tr`Next place`}"><i>→</i></button>${tr`Place`}</span>`:`<span>${legend.more}</span>`}<button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Back`}</button></div></footer>`
+const foot=(html:string)=>html+`<div class="legend">${app.wild<0?`<span class="turner"><button data-act="other-1" aria-label="${tr`Previous place`}"><i>←</i></button><button data-act="other1" aria-label="${tr`Next place`}"><i>→</i></button>${tr`Place`}</span>${app.wild<0&&hours(app.site).length>1?`<span class="turner"><i class="k"><kbd>Q</kbd><kbd>E</kbd></i><i class="p">${button(input.pad,4)}${button(input.pad,5)}</i>${tr`Time of day`}</span>`:''}`:`<span>${legend.more}</span>`}<button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Back`}</button></div></footer>`
 // The pictures of the next two places are there before anybody goes on.
 // And the place itself is built behind its photograph, for the horse that will be ridden there.
 const rides=()=>app.wild<0?{c:enter(),horse:app.mount%3}:{c:withWeather(trails[app.wild]),horse:app.horse}
@@ -102,7 +108,7 @@ function show(by=0){
  for(const e of [...root.children])if(e!==ground&&e.tagName!=='HEADER')e.remove()
  root.insertAdjacentHTML('beforeend',foot(inside()))
  ground.src=`./venues/${picture()}.webp`;ground.style.cssText=stand()
- root.classList.remove('rainy','floodlit','late');const now=air();if(now)root.classList.add(now)
+ root.classList.remove('rainy','floodlit','late','early');const now=air();if(now)root.classList.add(now)
  root.style.setProperty('--from',String(by));root.classList.remove('turned');void root.offsetWidth;if(by)root.classList.add('turned')
  take(ui.querySelector<HTMLElement>(`[data-act="${at}"]`)??ui.querySelector<HTMLElement>('.events [aria-pressed=true]')??ui.querySelector<HTMLElement>('.primary'))
  announce(app.wild<0?spelt(stops[app.site].city):say(landOf(trails[app.wild])!.name));ahead()
@@ -118,8 +124,9 @@ ui.addEventListener('click',e=>{const b=(e.target as HTMLElement).closest<HTMLEl
 // With keys or a pad the line under the board is the chosen one. With a mouse one
 // passes over other lines on the way, so there a press chooses.
 ui.addEventListener('laid',e=>{
- const at=(e as CustomEvent<HTMLElement>).detail,m=/^(land|class)(\d+)$/.exec(at.dataset?.act??'')
+ const at=(e as CustomEvent<HTMLElement>).detail,m=/^(land|class|lights)(\d+)$/.exec(at.dataset?.act??'')
  if(app.screen!=='circuit'||!m||!app.byHand||at.getAttribute('aria-pressed')==='true')return
+ if(m[1]==='lights'){at.click();return}
  if(m[1]==='class'){app.track=+m[2];for(const q of ui.querySelectorAll('.events button'))q.setAttribute('aria-pressed',String(q===at));ahead();return}
  choose(m[1],+m[2]);show()
 })
@@ -137,18 +144,24 @@ on('class* footing* lights* weather* mount*',(id,a)=>{
  else if(a.startsWith('weather'))chosen.sky=id
  else if(a.startsWith('lights')){app.hour=hours(app.site)[id];turned=true}
  else app.mount=id
- // Horse, ground, light and weather stand under the same name with another value.
- show();const kind=a.replace(/\d+$/,'');take(ui.querySelector<HTMLElement>(kind==='class'?`[data-act="${a}"]`:`.actions [data-act^="${kind}"]`))
+ // Horse, ground and weather stand under the same name with another value. Whoever turns the time from
+ // another button stays on that one.
+ const kind=a.replace(/\d+$/,''),from=ui.querySelector<HTMLElement>('.here')?.dataset.act??'';show()
+ if(kind==='lights'&&!from.startsWith(kind))return
+ take(ui.querySelector<HTMLElement>(kind!=='footing'&&kind!=='weather'&&kind!=='mount'?`[data-act="${a}"]`:`.actions [data-act^="${kind}"]`))
 })
 on('jumpOff',()=>{
 if(!app.course.circuit)return
  // The class goes on in the weather that it began in.
  const {conditions}=app.course
  ;({site:app.site,mount:app.mount,sand:app.sand}=app.course.circuit)
- app.hour=app.course.circuit.hour??(app.course.circuit.floodlights?'night':'day')
+ app.hour=hourOf(app.course.circuit)
  app.track=1;app.horse=app.mount%3
  pick({...fair(),...(conditions?{conditions}:{})},'circuit')
 })
 on('enterLand',()=>pick(withWeather(trails[app.wild]),'circuit'))
+// Another time on the page before the ride: the same class once more, in the next light.
+on('before-time',()=>{const h=hours(app.site);app.hour=h[(h.indexOf(light())+1)%h.length];turned=true;pick(enter(),'circuit')
+ const now=()=>ui.querySelector<HTMLElement>('[data-act=before-time]');if(!now())action('before-more');take(now())})
 on('enterGP',()=>{app.horse=app.mount%3;pick(enter(),'circuit')})
 onScreen('circuit',{open:circuit})

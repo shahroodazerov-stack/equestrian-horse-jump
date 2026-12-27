@@ -17,6 +17,8 @@ import {on} from '../app/actions'
 import {onScreen} from '../app/screens'
 import {entrant,entryName,mountOf,roaming,scenery,tall,teamFlag,titleOf,townOf} from '../app/format'
 import {input} from '../app/input'
+import {hourOf,hours} from '../../content/circuit'
+import {times} from './times'
 import {arrive} from '../app/pages/brief'
 import {career} from '../app/pages/career'
 import {begin} from '../app/ride/ride'
@@ -95,12 +97,14 @@ function choices():[Choice[],Choice[]]{
  const life=c.entry?app.disk.career:undefined,y=life?.state,seen=life&&(y!.log.length||y!.visit?.live?.me.length)?ready(life):undefined,aids:Choice=['aids',tr`Assists`]
  // At the first show the horse and the tack are given, and all of it can be changed on the second page.
  const plain=newcomer(),tack:Choice[]=chooses(c)?[['tack',tr`Equipment`]]:[]
+ // A free ride can be at any time of the day.
+ const time:Choice[]=app.briefFrom==='circuit'&&c.circuit&&!app.round&&!app.grandPrix&&hours(c.circuit.site).length>1?[['before-time',tr`Time of day`,times[hourOf(c.circuit)]]]:[]
  // Whoever has to be beaten can be watched, and that stands beside the ride.
- const first:Choice[]=[...(seen?[['watch-lead',seen.text] as Choice]:[]),d?['guide',tr`The test`]:['walk',tr`Walk the course`],...(plain?[]:horse),...(list&&!horse.length&&!plain?[[sheet,tr`Start list`] as Choice]:[]),...(plain?[]:tack),...(seen?[]:[aids])]
- const rest:Choice[]=[...(plain?[...horse,...tack]:[]),...(seen?[aids]:[]),...(list&&(horse.length||plain)?[[sheet,tr`Start list`] as Choice]:[]),...(d?[]:[['guide',tr`Course guide`] as Choice]),
+ const first:Choice[]=[...(seen?[['watch-lead',seen.text] as Choice]:[]),d?['guide',tr`The test`]:['walk',tr`Walk the course`],...(plain?[]:horse),...(list&&!horse.length&&!plain?[[sheet,tr`Start list`] as Choice]:[]),...(plain?[]:[...tack,...time]),...(seen?[]:[aids])]
+ const rest:Choice[]=[...(plain?[...horse,...tack,...time]:[]),...(seen?[aids]:[]),...(list&&(horse.length||plain)?[[sheet,tr`Start list`] as Choice]:[]),...(d?[]:[['guide',tr`Course guide`] as Choice]),
   ...(xc&&c.g.some(g=>g.alt)?[['before-way',tr`Route`,app.wide?longer(c)>1?tr`Wide, ${longer(c)} s longer`:tr`Wide`:tr`Direct`] as Choice]:[]),...(d||xc?[]:[['design',tr`Plan the turns`] as Choice]),
   ...(app.rehearsal&&xc&&personal(app.disk,c)?[['before-ghost',tr`Best ride`,app.withGhost?tr`On`:tr`Off`] as Choice]:[]),...(d||xc?[]:[['before-walkin',tr`Walk in`] as Choice]),['controls',tr`Controls`]]
- return [first,rest]
+ return [first.slice(0,room),[...first.slice(room),...rest]]
 }
 const one=([act,name,state]:Choice)=>btn(act,`${name}${state?`<small>${state}</small>`:''}`,'secondary')
 const keys=(k:string,pad:number)=>`<i class="k">${k?`<kbd>${k}</kbd>`:''}</i><i class="p">${button(input.pad,pad)}</i>`
@@ -112,19 +116,29 @@ export function before(){
  const c=app.course,pic=scenery(c),town=townOf(c),f=fieldOf(c),faced=c.mode===0||c.mode===3,him=f.him?.who
  // Another ride begins with the first row, where RIDE stands.
  if(of!==town+c.id){of=town+c.id;more=false}
+ if(!more)room=Infinity
  // An arena that is built already stands there with the page. No still between.
  const there=standsBuilt()&&!low(),horse=entryName(c,app.horse)+(faced&&him?'/'+him.name:''),own=seenAt('before',pic,horse),gate=own??gateOf(pic)
  ui.innerHTML=`<div class="cover stage before${faced?' faced':''}${there?' alive':''}" style="${teamStyle(colourOf(mountOf(c,app.horse)))}"><img class="ground${own?' own':''}" alt="" style="--hx:${gate?.5:horseAt(pic)}" src="${gate??`./venues/${pic}.webp`}"><div id="boards" aria-hidden="true"></div>
  <header><div><h1${town.length>11?' class="long"':''}>${town}</h1><p>${under(f)}</p>${lastOne()}${roaming(c)?`<p class="rule">${wildRule(c)}</p>`:''}</div><dl>${facts(c).map(([n,unit])=>`<div><dd>${n}</dd><dt>${unit}</dt></div>`).join('')}</dl></header>
  <div class="mid">${faced?planHtml(c,app.planned||suggested(c,app.wide),app.wide):''}<div class="word">${newcomer()?'':c.entry&&app.disk.career?.state?.visit?.live?career.word():task()}</div></div>${pairs(c,f)}<footer class="bar">${foot()}</footer></div>`
- announce(town+'. '+under(f))
+ even();announce(town+'. '+under(f))
  // The first time here the place has the picture to itself for some seconds.
  if(!low()){expect(c);ask();if(!there)approach(c,ui.querySelector<HTMLElement>('.before'))}
  // As soon as the crane stands there, before the line has been drawn, this place has its picture.
  const mine=++seen,stands=()=>alive()&&!arriving(),look=()=>{if(mine!==seen||!ui.querySelector('.before'))return;if(stands())takeSoon('before',pic,horse,0,stands);else setTimeout(look,60)}
  if(!own)look()
 }
-const redo=(act?:string)=>{const f=ui.querySelector('.before>.bar');if(!f)return;f.innerHTML=foot();(act?f.querySelector<HTMLElement>(`[data-act="${act}"]`):f.querySelector<HTMLElement>('.actions button'))?.focus({preventScroll:true})}
+// What finds no room in the first row stands under More. A row there that breaks does so in its middle, so
+// that no button ever stands alone under the others. A phone has its buttons in rows anyway.
+let room=Infinity
+function even(){
+ const box=ui.querySelector<HTMLElement>('.before .bar .actions');if(!box||innerWidth<700)return
+ const all=[...box.children] as HTMLElement[],mid=(e:HTMLElement)=>e.offsetTop+e.offsetHeight/2,over=all.findIndex(e=>Math.abs(mid(e)-mid(all[0]))>8);if(over<0)return
+ if(!more&&over>1){room=over-1;box.closest('.bar')!.innerHTML=foot();return}
+ const gap=document.createElement('i');gap.className='turn';all[Math.ceil(all.length/2)].before(gap)
+}
+const redo=(act?:string)=>{const f=ui.querySelector('.before>.bar');if(!f)return;if(!more)room=Infinity;f.innerHTML=foot();even();(act?f.querySelector<HTMLElement>(`[data-act="${act}"]`):f.querySelector<HTMLElement>('.actions button'))?.focus({preventScroll:true})}
 // RIDE. The arena may still be on its way; the page waits for it.
 function ride(walkIn:number){
  more=false

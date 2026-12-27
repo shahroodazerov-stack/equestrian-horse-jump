@@ -329,6 +329,9 @@ try{
   // main control, and the way back leads to where one was.
   await hub(p);await p.locator('.home [data-act=circuit]').focus()
   await p.keyboard.press('Enter');assert.equal(await at(p),'enterGP');assert.match(await p.locator('.events [aria-pressed=true]').innerText(),/Grand Prix/i,'Grand Prix opens a Grand Prix')
+  // The time of day turns from RIDE, which keeps the frame, and goes along to the page before the ride.
+  const hour=()=>p.locator('.tourpage .tab.active').innerText(),morning=await hour();await p.keyboard.press('e');assert.notEqual(await hour(),morning);assert.equal(await at(p),'enterGP')
+  await p.keyboard.press('q');assert.equal(await hour(),morning)
   await act(p,'class2');assert.equal(await at(p),'class2');await plate(p,'After a choice on the same page')
   await p.keyboard.press('Escape');assert.equal(await p.locator('.home').count(),1)
   // Up and down lead out of the field for a name, which has one line.
