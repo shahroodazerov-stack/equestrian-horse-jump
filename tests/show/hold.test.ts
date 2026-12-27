@@ -24,7 +24,7 @@ for(const [plates,aspect] of [[wide,16/9],[upright,430/932]] as const){
    return outline.map(([on,up]):Dot=>{const q=eye.position.clone().set(x+on*Math.sin(yaw),up,-v-on*Math.cos(yaw)).project(eye);return [q.x/2+.5,.5-q.y/2]})})
   const h=hold(plates,dots);before+=hidden(dots);after+=hidden(dots,h.x,h.y);most=Math.max(most,Math.hypot(h.x,h.y))
   // The tip of the nose may touch the edge for a step: three of 77 points, at one of the 64 ways out.
-  const out=dots.filter(([a,b])=>a+h.x<0||a+h.x>1||b-h.y<0||b-h.y>1).length/dots.length;assert.ok(out<=.04,`${name}, ${aspect.toFixed(2)}: ${(100*out).toFixed(0)}% of the pair is outside`)
+  const out=dots.filter(([a,b])=>a+h.x<0||a+h.x>1||b-h.y<0||b-h.y>1).length/dots.length;assert.ok(out<=.03,`${name}, ${aspect.toFixed(2)}: ${(100*out).toFixed(0)}% of the pair is outside`)
  }
  const n=ways.length;console.log(`${aspect.toFixed(2)}: ${n} ways out, behind a plate ${(100*before/n).toFixed(1)}% of the outline before, ${(100*after/n).toFixed(1)}% now, the frame moves by ${(100*most).toFixed(0)}% at most`)
  assert.ok(aspect<1?after/n<.01:after<.35*before&&after/n<.03)

@@ -43,7 +43,7 @@ test('the lens never leaves the ring or looks from the ground',()=>{
   for(const n of names)for(const t of [0,.5,1])for(const aspect of [16/9,9/16]){
    const d=t*8,w=n==='gate'?q.out:n==='walk'||n==='beside'?q.walk:{from:q.slot.at,yaw:q.slot.yaw},go=n==='gate'||n==='walk'||n==='beside'?d:0
    const e=lens(q,n,t,[w.from[0]+Math.sin(w.yaw)*go,0,-(w.from[1]+Math.cos(w.yaw)*go)],w.yaw,aspect)
-   assert.ok(Math.abs(e.at[0])<44.5&&Math.abs(e.at[2])<59.5&&e.at[1]>1.2&&e.fov>6&&e.fov<77,`${name} ${n} ${t} ${aspect}: ${e.at.map(v=>v.toFixed(1))} ${e.fov.toFixed(0)}`)
+   assert.ok(Math.abs(e.at[0])<44.5&&Math.abs(e.at[2])<59.5&&e.at[1]>1.2&&e.fov>6&&e.fov<75,`${name} ${n} ${t} ${aspect}: ${e.at.map(v=>v.toFixed(1))} ${e.fov.toFixed(0)}`)
   }
  }
 })

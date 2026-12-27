@@ -25,9 +25,9 @@ let own=0,helped=0,falls=0,fewer=0,n=0,one:Run|undefined
 for(let site=0;site<stops.length;site++)for(const seed of [1,2,3,4,5,6,7,8]){const a=round(site,seed,false),b=round(site,seed,true);own+=clear(a);helped+=clear(b);falls+=poles(a);fewer+=poles(b);n++;one??=b}
 console.log(`Clear rounds of somebody new at 1.20 m with all the help on: ${own} of ${n} when he holds on, ${helped} when the help gives for him, and ${falls} poles become ${fewer}`)
 // It was four of five poles until seven arenas got courses with more turns and combinations in them. There more
-// of the poles come from where he goes off, which no rein can help. With first lines that ask something, 214 poles
-// become 183 in 256 rounds, and 128 are clear. In 64 rounds the dice decide.
-assert(helped>own&&fewer<.9*falls&&helped>=.45*n,'the help does not catch what his hands do')
+// of the poles come from where he goes off, which no rein can help. With first lines that ask something, 252 poles
+// become 162 in 256 rounds, and 137 are clear. In 64 rounds the dice decide.
+assert(helped>own&&fewer<.9*falls&&helped>=.5*n,'the help does not catch what his hands do')
 // What the help did is in the ride itself, so a replay needs to know nothing of it.
 const ride=one!.finish(0),back=again(wasm,ride,ride.ticks)
 assert.deepEqual([...back.s],[...one!.s],'a saved ride plays as it was ridden')
