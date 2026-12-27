@@ -15,7 +15,8 @@
 //  a mistake        they hold on to the mane and let go one after the other
 //  at rest          one of them settles the spare rein, strokes the mane with the thumb, opens and closes once
 // All of it is a function of the state at one tick. Which hand begins and how often comes from the tick of the landing.
-import {beside,seat} from '../view/saddle'
+import {beside,ride as rides,seat} from '../view/saddle'
+import {stumble} from '../feel'
 import {Matrix4,Quaternion,Vector3} from 'three'
 import type {SkinnedMesh} from 'three'
 import {V,clip,mix} from '../mesh'
@@ -136,7 +137,9 @@ export function fistsOf(q:Said):[Fist,Fist]{
  const z_=beside(q.face.z,mid.z),on_=air?.035*(1-ramp(arc,0,.12)):.035*smooth(q.ready)*ramp(since,.6,.9)+.06*ramp(since,.02,.16)*(1-ramp(since,.26,.5))
  // The lens is a thirtieth of a second behind the body, up and down, and goes through the knees when he lands.
  const behind=air?.12*ramp(arc,.17,.30)*(1-ramp(arc,.55,.70))-.05*ramp(arc,.04,.12)*(1-ramp(arc,.17,.26))-.08*ramp(arc,.72,.86):-.08*(1-ramp(since,.02,.10))+.10*ramp(since,.06,.14)*(1-ramp(since,.28,.5))
- const lens=calm?{x:seat.forward+seat.calm.goes*comes,y:seat.calm.up+.85*q.h+seat.calm.stands*comes,z:z_,down:seat.down,half:(seat.lens+seat.calm.wide)*PI/360}:{x:seat.forward+(.045+.055*(aid?.room??0))*ground+on_-seat.sits*tall-seat.rears[1]*rears+seat.folds[1]*folds+(on<0?seat.back*Math.tanh(on/seat.back):seat.ahead*Math.tanh(on/seat.ahead)),y:seat.up+.97*q.h+seat.stands*tall-seat.folds[0]*folds+seat.rears[0]*rears-behind+to*mix(seat.rides,to<0?seat.sinks:1,aloft),z:z_,down:seat.down-seat.lift*comes+seat.land*meet,half:seat.lens*PI/360}
+ // Where the horse stumbles his eyes drop by a foot, and hands and elbows go down with them: from below one would look into the open end of a sleeve.
+ const fell=calm||air?0:stumble(q.events,tick-rides.late,since-rides.late/120)
+ const lens=calm?{x:seat.forward+seat.calm.goes*comes,y:seat.calm.up+.85*q.h+seat.calm.stands*comes,z:z_,down:seat.down,half:(seat.lens+seat.calm.wide)*PI/360}:{x:seat.forward+.5*rides.trip*fell+(.045+.055*(aid?.room??0))*ground+on_-seat.sits*tall-seat.rears[1]*rears+seat.folds[1]*folds+(on<0?seat.back*Math.tanh(on/seat.back):seat.ahead*Math.tanh(on/seat.ahead)),y:seat.up-rides.trip*fell+.97*q.h+seat.stands*tall-seat.folds[0]*folds+seat.rears[0]*rears-behind+to*mix(seat.rides,to<0?seat.sinks:1,aloft),z:z_,down:seat.down+rides.falls*fell-seat.lift*comes+seat.land*meet,half:seat.lens*PI/360}
  // So far below his horizon a thing lies that is at this height of the picture, from the top. In a turn the picture tips
  // with him by a part of the lean, and the outer hand goes down in it.
  const tips=calm?0:.28

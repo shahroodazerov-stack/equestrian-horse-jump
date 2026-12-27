@@ -18,9 +18,9 @@ export const states={
  // Across country nothing holds his helmet in the picture (over-fences.ts), and a lens so near to the grass would go up and down with every fold in it.
  open:{high:.03,back:-.45,wide:3,sky:.04} as State,
  turn:{high:0,back:.1,wide:4,sky:0} as State,
- hold:{high:-.72,back:-.28,wide:7.4,sky:.16} as State,
+ hold:{high:-.78,back:-.28,wide:7.4,sky:.16} as State,
  fly:{high:0,back:.08,wide:6.4,sky:0} as State,
- land:{high:0,back:.12,wide:4,sky:-.055} as State,
+ land:{high:0,back:.17,wide:4,sky:-.055} as State,
  walk:{high:.42,back:.53,wide:-5.6,sky:.03} as State
 }
 export type Mood=keyof typeof states
@@ -37,7 +37,7 @@ export const moods={
  // So it looks up before he is there, as slowly as it comes down, and lowers its look only when he is down.
  look:[-13,-2.8,1.2,10],
  near:[-14,-10,0,2],      // where he stands before a fence, and the lens stays as it is in a canter also when he walks
- tall:[.55,1.4],          // the height of the rail between which it holds its breath, from not at all to altogether
+ tall:[.55,1.5],          // the height of the rail between which it holds its breath, from not at all to altogether
  rise:[.3,1.25],          // and between which it looks up
  line:[.5,3.5],           // metres beside the lane of a fence at which it is no longer his
  heavy:{gallop:2.4,turn:3.6,place:9,stop:3} // how quickly each of them answers. Lower is heavier
@@ -49,7 +49,7 @@ const step=(t:number)=>{t=clip(t);return t*t*t*(t*(t*6-15)+10)}
 const there=(at:number,[a,b,c,d]:readonly number[],deep:number)=>step((at-a)/(b-a))*(1-step((at-deep-c)/(d-c)))
 export function feels(){
  const fast=new Spring(),bend=new Spring(),held=new Spring(),down=new Spring(),eyes=new Spring(),flown=new Spring(),landed=new Spring(),faced=new Spring(),going=new Spring()
- let last=-1
+ let last=-1,came=-1
  return (course:Course,s:Float32Array,cut:boolean,walk=0):Moods=>{
   const time=s[0]/120,gone=time-last,dt=cut||last<0||gone<0||gone>.55?0:gone;last=time
   const country=course.mode===2,[slow,quick]=country?moods.country:moods.gallop
@@ -64,7 +64,9 @@ export function feels(){
   if(walk>.01)for(let i=0;i<course.g.length;i++)if(course.g[i].k){const {g,at,lane}=place(i);near=Math.max(near,lane*there(at,moods.near,g.l))}
   // The fence before him, and the one that he has just jumped. In open country the crane of over-fences.ts tells it.
   // Who stands before a fence or steps back from it holds no breath.
-  if(!country&&s[24]>=0)for(const i of [s[24]-1,s[24]]){
+  // Who refuses inside a combination is sent back to its first fence at once. He still stands before the other one.
+  if(cut||dt===0||s[24]>=came||came-s[24]>3)came=s[24]
+  if(!country&&s[24]>=0)for(const i of came>s[24]?[s[24]-1,s[24],came]:[s[24]-1,s[24]]){
    if(!course.g[i]?.k)continue
    const {g,at,lane}=place(i),his=lane*goes;if(!his)continue
    const share=([a,b]:readonly number[])=>clip((Math.max(g.h,g.k===2?.9:0)-a)/(b-a)),tall=share(moods.tall)

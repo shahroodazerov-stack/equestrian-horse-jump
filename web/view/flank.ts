@@ -15,6 +15,7 @@ import {Spring} from '../pursuit'
 import {angle} from '../sim'
 import {things} from '../show/ground'
 import {onVenue} from '../venue/parts'
+import {stand} from '../grandstand'
 export const flank={
  away:6.4,            // metres beside him
  ahead:1,             // and before the middle of the horse
@@ -31,44 +32,72 @@ export const flank={
  rest:.55,            // radians a second that it still goes round when he has stopped turning
  room:.9              // metres it keeps from the boards
 }
+// Between the fences it went through the crowns of trees and through wings that he passes, for up to seven seconds of a round
+// in Rome. So before the round somebody walks along the line of the course and writes down for each metre what the
+// lens has to do besides, for Trackside and for Grandstand.
+export const past={
+ away:[6.4,5.4,4.5,3.7], // metres beside him,
+ up:[[0,.6,1.2,1.9,2.7],[0,-.9,-1.8,.9,1.8,2.8]], // metres higher or lower,
+ lead:[0,1.6,-1.6],      // and metres further forward or back
+ nearer:.03,higher:.03,ahead:.02, // what each metre of that costs, as a share of the pair that is hidden,
+ hurry:.09,              // and each metre by which it moves on the way
+ beside:[-.6,0,.6],      // he never rides the line itself: so many metres to its side nothing may be in the way either
+ clear:1.5,              // metres before the lens in which nothing may hang
+ skin:.45,               // and round it
+ pace:6.2,               // metres a second at which he is thought to go
+ holds:3,soft:5,         // metres that it is there before the thing begins, and over which that is drawn out into a slope, to both sides
+ off:[2.5,5.5],          // metres from the line between which it no longer holds
+ weight:6                // how heavily it goes where he leaves the line
+}
 const {abs,max,min,hypot,sin,cos,PI}=Math
 const smooth=(t:number)=>{t=clip(t);return t*t*t*(t*(t*6-15)+10)}
 // --- What stands where ---------------------------------------------------------
 // The height of all that stands in the ring, four numbers to a metre.
 const fine=4,W=2*sheet.x*fine,H=2*sheet.z*fine,none=new Float32Array(0)
 const name=(c:Course)=>c.id+' '+(c.circuit?.site??'')+' '+c.g.length
-let built:{of:string,map:Float32Array}={of:'',map:none}
+const nothing=new Uint32Array(0)
+let built:{of:string,map:Float32Array,bits:Uint32Array}={of:'',map:none,bits:nothing}
+// The same with a bit for each quarter of a metre above the ground: under a crown there is room.
+const fill=(m:Uint32Array,x:number,z:number,from:number,to:number)=>{const i=Math.floor((x+sheet.x)*fine),j=Math.floor((z+sheet.z)*fine);if(i>=0&&j>=0&&i<W&&j<H)for(let k=max(0,Math.floor(from*4));k<=min(31,Math.floor(to*4));k++)m[j*W+i]|=1<<k}
 const put=(m:Float32Array,x:number,z:number,h:number)=>{const i=Math.floor((x+sheet.x)*fine),j=Math.floor((z+sheet.z)*fine);if(i>=0&&j>=0&&i<W&&j<H&&m[j*W+i]<h)m[j*W+i]=h}
 const a=new T.Vector3(),b=new T.Vector3()
 type Points=T.BufferAttribute|T.InterleavedBufferAttribute
 // What is planted is made of thousands of small leaves, so its corners are enough.
-const plants=(map:Float32Array,p:Points,at:T.Matrix4)=>{for(let i=0;i<p.count;i++){a.fromBufferAttribute(p,i).applyMatrix4(at);if(a.y>.4)put(map,a.x,a.z,a.y)}}
-const timber=(map:Float32Array,p:Points,index:T.BufferAttribute|null,at:T.Matrix4)=>{
+const plants=(map:Float32Array,bits:Uint32Array,p:Points,index:T.BufferAttribute|null,at:T.Matrix4)=>{
+ for(let i=0;i<p.count;i++){a.fromBufferAttribute(p,i).applyMatrix4(at);if(a.y>.4){put(map,a.x,a.z,a.y);fill(bits,a.x,a.z,a.y,a.y)}}
+ // Trunks and boxes are larger than that.
+ const n=index?.count??p.count
+ for(let i=0;i<n;i+=3)for(let k=0;k<3;k++){
+  a.fromBufferAttribute(p,index?index.getX(i+k):i+k);b.fromBufferAttribute(p,index?index.getX(i+(k+1)%3):i+(k+1)%3);if(a.distanceToSquared(b)<.09)continue
+  a.applyMatrix4(at);b.applyMatrix4(at);const parts=Math.ceil(a.distanceTo(b)*5);for(let q=1;q<parts;q++){const t=q/parts,y=a.y+(b.y-a.y)*t;if(y>.2)fill(bits,a.x+(b.x-a.x)*t,a.z+(b.z-a.z)*t,y,y)}
+ }
+}
+const timber=(map:Float32Array,bits:Uint32Array,p:Points,index:T.BufferAttribute|null,at:T.Matrix4)=>{
  const n=index?.count??p.count
  for(let i=0;i<n;i+=3)for(let k=0;k<3;k++){
   a.fromBufferAttribute(p,index?index.getX(i+k):i+k).applyMatrix4(at);b.fromBufferAttribute(p,index?index.getX(i+(k+1)%3):i+(k+1)%3).applyMatrix4(at)
   if(max(a.y,b.y)<.4)continue
   const parts=Math.ceil(hypot(a.x-b.x,a.z-b.z)*fine)||1
-  for(let q=0;q<parts;q++)put(map,a.x+(b.x-a.x)*q/parts,a.z+(b.z-a.z)*q/parts,a.y+(b.y-a.y)*q/parts)
+  for(let q=0;q<parts;q++){const x=a.x+(b.x-a.x)*q/parts,z=a.z+(b.z-a.z)*q/parts,y=a.y+(b.y-a.y)*q/parts;put(map,x,z,y);if(y>.4)fill(bits,x,z,0,y)}
  }
 }
 // The fences as they are built, without the poles that he jumps, and the flowers and trees.
 export function build(scene:T.Object3D,course:Course){
- const map=new Float32Array(W*H)
+ const map=new Float32Array(W*H),bits=new Uint32Array(W*H)
  for(const o of scene.children)if(o.userData.fence||o.name==='Flower border'){
   o.updateMatrixWorld(true)
   for(const part of o.children)if(!part.userData.jumpingPole)part.traverse(m=>{
    if(!(m instanceof T.Mesh)||m instanceof T.InstancedMesh)return
-   const {position}=m.geometry.attributes;if(o.userData.fence)timber(map,position,m.geometry.index,m.matrixWorld);else plants(map,position,m.matrixWorld)
+   const {position}=m.geometry.attributes;if(o.userData.fence)timber(map,bits,position,m.geometry.index,m.matrixWorld);else plants(map,bits,position,m.geometry.index,m.matrixWorld)
   })
  }
- built={of:name(course),map}
+ built={of:name(course),map,bits}
 }
 onVenue('flank',({scene,course})=>{
  if(course.mode!==0&&course.mode!==3)return
  // Asked behind the loading screen, so that the first picture from the side does not wait for it.
- build(scene,course);planOf(course)
- return {change(){built={of:'',map:none}}}
+ build(scene,course);wayPast(course)
+ return {change(){built={of:'',map:none,bits:nothing}}}
 })
 const across=(g:Gate,x:number,v:number)=>{const u=x-g.p[0],w=v-g.p[1];return [u*g.d[0]+w*g.d[1],u*g.d[1]-w*g.d[0]]}
 function heights(c:Course){
@@ -153,12 +182,86 @@ export function planOf(c:Course):Plan{
  for(let n=jumps.length-1;n>=0;n--){stands[jumps[n]]=best[jumps[n]]![s];s=back[n][s]}
  made={of:c,list,map:built.map,plan:{stands,turns}};return made.plan
 }
+// --- Past what stands between the fences --------------------------------------------
+type Way={x:Float32Array,z:Float32Array,away:Float32Array[],up:Float32Array[],lead:Float32Array[]}
+let walked:{of:Course['route']|undefined,map:Float32Array,way:Way|undefined}={of:undefined,map:none,way:undefined}
+// Trackside and Grandstand: metres ahead of him and above his ground.
+const lenses=[[flank.ahead,1.25],[stand.ahead,stand.up]] as const
+export function wayPast(c:Course):Way|undefined{
+ // Only where the fences stand as they are built. Without them nobody knows what hangs over the way.
+ if(built.of!==name(c)||c.route.length<3)return
+ if(walked.of===c.route&&walked.map===built.map)return walked.way
+ const bits=built.bits,line:number[][]=[[...c.route[0]]]
+ // Every metre of the line.
+ for(const q of c.route){let p=line.at(-1)!,d=hypot(q[0]-p[0],q[1]-p[1]);while(d>=1){p=[p[0]+(q[0]-p[0])/d,p[1]+(q[1]-p[1])/d];line.push(p);d=hypot(q[0]-p[0],q[1]-p[1])}}
+ const m=line.length,yaw=line.map((_,i)=>{const p=line[max(0,i-2)],q=line[min(m-1,i+2)];return Math.atan2(q[0]-p[0],q[1]-p[1])})
+ const solid=(x:number,y:number,z:number)=>{const i=Math.floor((x+sheet.x)*fine),j=Math.floor((z+sheet.z)*fine),k=Math.floor(y*4);return i>=0&&j>=0&&i<W&&j<H&&k>=0&&k<32&&(bits[j*W+i]>>>k&1)>0}
+ // What the lens does at each metre by itself.
+ const s=new Float32Array(64),own=besideHim(false),does:Beside[]=[];let next=0
+ for(let i=0;i<m;i++){
+  while(next<c.g.length&&(()=>{const [on,off]=across(c.g[next],line[i][0],line[i][1]);return on>c.g[next].l+.5&&on<4&&abs(off)<3})())next++
+  s[0]=i/past.pace*120;s[1]=line[i][0];s[2]=line[i][1];s[3]=yaw[i];s[4]=past.pace;s[24]=min(next,c.g.length-1);does.push(own(c,s,!i,0))
+ }
+ const f=floorOf(c),S=past.soft,way:Way={x:Float32Array.from(line,p=>p[0]),z:Float32Array.from(line,p=>-p[1]),away:[],up:[],lead:[]}
+ lenses.forEach(([on,high],which)=>{
+  const K=past.away.flatMap(a=>past.up[which].flatMap(u=>past.lead.map(l=>[a,u,l] as const))),n=K.length,step=K.map(([a,u,l])=>K.map(([b,v,o])=>past.hurry*(abs(a-b)+abs(u-v)+.7*abs(l-o))))
+  const look=(i:number,k:number)=>{
+   const [away,up,lead]=K[k],q=does[i],y=high+q.lift+up;let out=0
+   for(const side of past.beside){
+    const dx=sin(yaw[i]),dz=-cos(yaw[i]),x=line[i][0]-dz*side,z=-line[i][1]+dx*side,d=on+q.lead+lead+away*cos(q.round),r=away*sin(q.round),lx=x+dx*d-dz*r,lz=z+dz*d+dx*r
+    let hit=0;for(const a of [-1,0,1])for(const b of [-1,0,1])if(solid(lx+a*past.skin,y+b*past.skin,lz)||solid(lx,y+b*past.skin,lz+a*past.skin))hit=1
+    out+=hit
+    const wall=inside(f,lx,lz);if(wall<flank.room)out+=min(1,.4*(flank.room-wall))
+    for(const [points,much] of [[seenAt,1],[bodyAt,.35]] as const)for(const [a,h] of points){
+     const px=x+dx*a,pz=z+dz*a,far=hypot(px-lx,pz-lz,h-y);for(let t=0;t<far-.7;t+=.2){const e=t/far;if(solid(lx+(px-lx)*e,y+(h-y)*e,lz+(pz-lz)*e)){out+=much/4.05*(1+max(0,1-t/past.clear));break}}
+    }
+   }
+   return out/past.beside.length
+  }
+  const plain=line.map((_,i)=>look(i,0)),sum=new Float32Array(m*n),from=new Uint8Array(m*n)
+  for(let i=0;i<m;i++){
+   // Nobody has to look further where nothing is in the way for some strides.
+   let near=false;for(let j=max(0,i-14);j<=min(m-1,i+14)&&!near;j++)near=plain[j]>.05
+   for(let k=0;k<n;k++){
+    const [away,up,lead]=K[k];sum[i*n+k]=past.nearer*(past.away[0]-away)+past.higher*abs(up)+past.ahead*abs(lead)+(k?near?look(i,k):0:plain[i])
+    if(!i)continue
+    let least=1e9;for(let o=0;o<n;o++){const v=sum[(i-1)*n+o]+step[o][k];if(v<least){least=v;from[i*n+k]=o}}
+    sum[i*n+k]+=least
+   }
+  }
+  let k=0;for(let q=1;q<n;q++)if(sum[(m-1)*n+q]<sum[(m-1)*n+k])k=q
+  const raw=new Uint8Array(m);for(let i=m-1;i>=0;i--){raw[i]=k;k=from[i*n+k]}
+  // It is there before the thing begins and stays until it has ended, and the slope without corners lies outside.
+  const drawn=(which:0|1|2)=>{
+   const own=K[0][which],held=Float32Array.from(raw,(_,i)=>{let v=K[raw[i]][which];for(let j=-past.holds;j<=past.holds;j++){const q=K[raw[max(0,min(m-1,i+j))]][which];if(abs(q-own)>abs(v-own))v=q}return v})
+   return Float32Array.from(raw,(_,i)=>{let v=0,w=0;for(let j=-S;j<=S;j++){const e=1+cos(PI*j/(S+1));v+=e*held[max(0,min(m-1,i+j))];w+=e}return v/w})
+  }
+  way.away.push(drawn(0));way.up.push(drawn(1));way.lead.push(drawn(2))
+ })
+ walked={of:c.route,map:built.map,way};return way
+}
+// Where he is on that line, and what the lens does there.
+function strolls(){
+ const near=new Spring(),high=new Spring(),far=new Spring();let last=-1,index=0,of:Way|undefined
+ return (c:Course,s:Float32Array,which:0|1,cut:boolean)=>{
+  const way=wayPast(c),time=s[0]/120,dt=time-last,fresh=cut||dt<0||dt>.55||way!==of;last=time;of=way
+  if(!way)return {away:flank.away,up:0,lead:0}
+  const n=way.x.length,x=s[1],z=-s[2],gap=(i:number)=>(way.x[i]-x)**2+(way.z[i]-z)**2
+  // The line crosses itself. He goes on along it and never leaps to the other branch.
+  let best=min(index,n-1);if(!fresh)for(let i=max(0,index-8);i<min(n,index+20);i++)if(gap(i)<gap(best))best=i
+  if(fresh||gap(best)>past.off[1]**2){const on=(i:number)=>{const j=min(n-1,i+1),k=max(0,j-1);return (way.x[j]-way.x[k])*sin(s[3])-(way.z[j]-way.z[k])*cos(s[3])>.3?0:30};for(let i=0;i<n;i++)if(gap(i)+on(i)<gap(best)+on(best))best=i}
+  index=best
+  // The springs come so much later, so it looks ahead by that.
+  const e=max(0,min(n-1,best+((x-way.x[best])*sin(s[3])-(z-way.z[best])*cos(s[3])+1.7*s[4]/past.weight))),i=Math.floor(e),j=min(n-1,i+1),f=e-i,[a,b]=past.off,on=1-smooth((Math.sqrt(gap(best))-a)/(b-a)),step=fresh?0:dt,at=(v:Float32Array)=>v[i]*(1-f)+v[j]*f
+  return {away:flank.away+near.track(on*(at(way.away[which])-past.away[0]),step,past.weight),up:high.track(on*at(way.up[which]),step,past.weight),lead:far.track(on*at(way.lead[which]),step,past.weight)}
+ }
+}
 // --- The way of the lens ----------------------------------------------------------
 // Radians to the right of his heading at which it stands, metres up and metres ahead.
-export type Beside={round:number,lift:number,lead:number}
-export function besideHim(){
- const swing=new Spring(),high=new Spring(),far=new Spring();let last=-1,yaw=0,way=0
- return (c:Course,s:Float32Array,cut:boolean):Beside=>{
+export type Beside={round:number,lift:number,lead:number,away:number}
+export function besideHim(strays=true){
+ const goes=strays?strolls():undefined,swing=new Spring(),high=new Spring(),far=new Spring();let last=-1,yaw=0,way=0
+ return (c:Course,s:Float32Array,cut:boolean,which:0|1=0):Beside=>{
   const {stands,turns}=planOf(c),time=s[0]/120,dt=time-last,fresh=cut||dt<0||dt>.55;last=time
   // The fence before him and the one behind him. Where he is says how much each of them counts.
   let lift=0,lead=0,sum=0,next:Stand|undefined,turning=0,close=false
@@ -183,6 +286,6 @@ export function besideHim(){
    const to=abs(lack)>.8*PI&&turning?-Math.sign(turning)*abs(lack):lack
    way+=Math.sign(to)*min(abs(to),turned*PI/max(1.2,abs(turning))+flank.rest*(fresh?0:dt))
   }
-  const step=fresh?0:dt;return {round:swing.track(way,step,flank.swing),lift:high.track(lift,step,flank.soft),lead:far.track(lead,step,flank.soft)}
+  const step=fresh?0:dt,extra=goes?.(c,s,which,cut);return {round:swing.track(way,step,flank.swing),lift:high.track(lift,step,flank.soft)+(extra?.up??0),lead:far.track(lead,step,flank.soft)+(extra?.lead??0),away:extra?.away??flank.away}
  }
 }

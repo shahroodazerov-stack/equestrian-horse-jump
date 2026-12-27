@@ -8,6 +8,7 @@ import * as T from 'three'
 import {floodlit,stops,tracks,visit} from '../../content/circuit'
 import {aim} from '../../web/broadcast'
 import {nearAir} from '../../web/light/air'
+import {fromTheSide,lawnFor} from '../../web/light/lawn'
 import {moodFor,moods} from '../../web/light/moods'
 import {illumination} from '../../web/venue/illumination'
 import {rigFor} from '../../web/photo-sky'
@@ -19,9 +20,11 @@ const turf=[.094,.106,.062],crowd=[.17,.165,.16],leaves=[.045,.06,.03]
 for(const [site,s] of stops.entries()){
  const c=visit(tracks[0],site,0,s.sand);if(c.night)continue
  const m=moodFor(c)!,rig=rigFor(c),up=illumination(c).sun.clone().normalize().y,ground=s.sand?sandOf(c):turf,t=toneOf(c,ground)
+ // A lawn gives the lens its own share of the sun, web/light/lawn.ts, and the meter above has counted it already.
+ const share=fromTheSide(lawnFor(c)),inSun=ground.map((v,i)=>v*share[i])
  const seen=(paint:readonly number[],sun:number,sky:number)=>lum(lightness(paint.map((v,i)=>v*(sun*rig.sun*up*rig.tint[i]+sky*rig.sky)/PI*rig.exposure*t.iris),c))
  // How much of the picture each of them has, and how light it is there.
- const parts:[number,number][]=[[.26,seen(ground,1,1)],[.15,seen(ground,0,.85)],[.15,seen(crowd,.8,.7)],[.07,seen(crowd,0,.20)],[.05,seen(leaves,.8,.6)],[.05,seen(leaves,0,.4)],[.05,seen([.8,.8,.8],1,1)],[.05,seen([.02,.014,.01],.3,.7)],[.17,seen([1,1,1],0,rig.filter??1)]]
+ const parts:[number,number][]=[[.26,seen(inSun,1,1)],[.15,seen(ground,0,.85)],[.15,seen(crowd,.8,.7)],[.07,seen(crowd,0,.20)],[.05,seen(leaves,.8,.6)],[.05,seen(leaves,0,.4)],[.05,seen([.8,.8,.8],1,1)],[.05,seen([.02,.014,.01],.3,.7)],[.17,seen([1,1,1],0,rig.filter??1)]]
  parts.sort((a,b)=>a[1]-b[1]);const at=(q:number)=>{let n=0;for(const [w,v] of parts)if((n+=w)>=q)return v;return 1},dark=at(.10),middle=at(.5)
  assert.ok(m.aim&&m.aim[0]<=.34,`${s.city}: the meter of the day puts the middle at ${m.aim?.[0]}`)
  // Before slice 25 the same sum gave .05 to .10 and .34 to .44. A drawn picture lies a tenth higher in its darks: hair, haze and the softness of a lens are not in it.

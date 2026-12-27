@@ -39,8 +39,8 @@ export type Stride={hang:number,sit:number,pair:number,fore:number,pull:number,s
 export function strides(){
  const step=clock(),now:Stride={hang:0,sit:0,pair:0,fore:0,pull:0,sway:0};let top=.5,high=.5,lead=1
  return Object.assign((s:Float32Array,cut:boolean,flow=0,dull=0)=>{
-  // A canter that dies in front of a fence has no beats left in it. Slower than this nobody canters.
-  const dt=step(s[0]/120,cut),p=s[7],a=2*PI*p,gait=s[6],run=gait>=3?clip(s[4]/2.5):0,trot=gait===2?1:0,walk=gait===1?1:0
+  // A canter that dies in front of a fence has fewer and fewer beats left in it, and slower than this nobody canters.
+  const dt=step(s[0]/120,cut),p=s[7],a=2*PI*p,gait=s[6],run=gait>=3?clip((s[4]-1.2)/3.2):0,trot=gait===2?1:0,walk=gait===1?1:0
   // How high the last jump was, which says how deep he lands. In a combination he is still in the knees of
   // one landing when he takes off again: that one keeps its depth until the next, or the eyes would drop by it at once.
   if(s[19]>=0)high=Math.max(s[19]<.1?0:high,s[17]);else if(dt<0)high=.5
@@ -88,6 +88,17 @@ export const knock=Object.assign((events:readonly Blow[]|undefined,tick:number)=
  // 1 for a hind foot, -1 for a forefoot.
  end:(events:readonly Blow[]|undefined,tick:number)=>{const l=blowAt(events,tick)?.e.limb??-1;return l<0?0:l%2?-1:1}})
 
+// How heavily he comes down, 0 to 1, by what happened to him on the way over: a rail that he took along, a rail that he
+// knocked, a stride too many before the fence, out of which he goes up late and steeply and comes down the same way.
+export function heavily(events:readonly Blow[]|undefined,tick:number,down:number){
+ let most=0;const at=tick-down*120
+ if(events&&down<2)for(let i=events.length-1;i>=0;i--){
+  const e=events[i],before=at-e.tick;if(before>200)break
+  if(before<0||e.tick>tick)continue
+  most=Math.max(most,e.type===6?1:e.type===5&&before<130?clip(.35+(e.value??0)/.06)*.7:e.type===22?clip(.3+(e.value??0)):0)
+ }
+ return most
+}
 // A foot gives way: he drops in front, for as long as it takes him to find his legs again. From 0 to 1.
 // Mostly it happens as he lands, and then it drowned in the landing. So it waits until the knees have given, and is a second
 // drop of its own. `down` are the seconds since he landed.
@@ -119,7 +130,7 @@ export function halted(t:number){
 // ---- Behind the horse ---------------------------------------------------------------
 // Metres, radians and degrees at the setting as it comes.
 export type Life={up:number,push:number,sway:number,dip:number,roll:number, // each stride at a canter
- land:number,nod:number,run:number,heavy:number,                           // the landing: down, look down, he runs on, and how much later than he does
+ land:number,nod:number,run:number,heavy:number,harder:number,             // the landing: down, look down, he runs on, how much later than he does, and so much deeper after a knock or a late rise
  hop:number,hang:number,                                                   // metres it stays below him as he goes up, and above him as he comes down; metres he slides out over his shoulder
  rough:number,                                                             // the bumps of open country at a gallop
  wide:number,fall:number,sink:number,lag:number,gather:number,over:number,stop:number,dive:number, // pace: degrees wider, metres back and down, metres for each m/s he is ahead, metres closer on collecting, back in the air; metres it runs on for each m/s that he brakes hard, and radians it looks down for each metre of that
@@ -130,7 +141,7 @@ export type Life={up:number,push:number,sway:number,dip:number,roll:number, // e
  breath:number,shifts:number,leans:number}                                  // at a halt: metres, metres and radians
 // His back goes up and down by 22 centimetres in a canter. With 3 of them the lens stood still and watched
 // somebody else being carried. It takes a quarter, which is what the eyes of the rider himself keep of it.
-export const life:Life={up:.055,push:.06,sway:.013,dip:.008,roll:.0027,land:.14,nod:.013,run:.12,heavy:1.7,hop:.25,hang:.6,rough:.03,wide:8,fall:.25,sink:.16,lag:.44,gather:.3,over:.1,stop:.7,dive:.09,knock:.012,trip:.19,nose:.03,aside:.10,tips:.035,tug:.08,low:.06,heave:.9,waver:.10,shy:.5,rocks:.012,breath:.004,shifts:.03,leans:.006}
+export const life:Life={up:.055,push:.06,sway:.013,dip:.008,roll:.0027,land:.14,nod:.013,run:.12,heavy:1.7,harder:.7,hop:.25,hang:.6,rough:.03,wide:8,fall:.25,sink:.16,lag:.44,gather:.3,over:.1,stop:.7,dive:.09,knock:.012,trip:.19,nose:.03,aside:.10,tips:.035,tug:.08,low:.06,heave:.9,waver:.10,shy:.5,rocks:.012,breath:.004,shifts:.03,leans:.006}
 // 600 kilos stop, and the lens behind them doesn't: it runs on, comes back and settles once.
 // Only braking counts that is harder than what a canter does within its strides.
 const braking={from:2.2,felt:14,spring:4.6,damp:.5}
@@ -163,10 +174,11 @@ export function ridingLens(of:Life=life){
    // When he doubts the fence the strides lose their swing, and he sways from side to side before it.
    const hard=k*g.ground*(open?1.2:1)*(1-.5*g.doubt),fell=k*stumble(knocks,s[0],touchdown),gives=fell*stumble.side(knocks,s[0]),rests=halted(time),halts=much*g.halts,wavers=k*g.ground*g.doubt*sin(2*PI*s[7]),drawn=k*g.ground*g.pull,rise=b.hang*.35-b.sit*.4-b.pair*.6-b.fore*.25
    // It sinks into the landing with him, later than he does and for longer.
-   const land=k*landing(touchdown,of.heavy)*clip(v/5)*clip(.45+beat.top())
-   const rough=open?k*bumps(s[1],s[2])*clip((v-5)/5)*g.ground:0,hit=k*knock(knocks,s[0]),runs=much*of.stop*on(t,v,cut)
+   const land=k*landing(touchdown,of.heavy)*clip(v/5)*clip(.45+beat.top())*(1+of.harder*heavily(knocks,s[0],touchdown))
+   // In a ring the lens hops over the rail just when he comes down (web/view/over-fences.ts), and needs no more height for that.
+   const late=g.now-g.height,rough=open?k*bumps(s[1],s[2])*clip((v-5)/5)*g.ground:0,hit=k*knock(knocks,s[0]),runs=much*of.stop*on(t,v,cut)
    return {
-    up:hard*of.up*rise-k*of.hop*(g.now-g.height)-of.land*land+of.rough*rough-of.knock*hit-of.sink*g.pace*much-of.trip*fell-of.low*drawn+of.breath*halts*rests.breath,
+    up:hard*of.up*rise-k*of.hop*(open?late:late-.8*(.5*(late-hypot(late,.1))+.05))-of.land*land+of.rough*rough-of.knock*hit-of.sink*g.pace*much-of.trip*fell-of.low*drawn+of.breath*halts*rests.breath,
     back:much*(of.fall*g.pace+g.drift)+hard*of.push*(1+of.heave*g.pull)*(b.pull-.4)+k*of.over*g.height-of.run*land-runs-of.tug*drawn-much*of.shy*g.doubt*g.ground,
     side:hard*of.sway*b.sway-much*of.hang*g.hang+of.waver*wavers+of.aside*gives+of.shifts*halts*rests.weight,
     tilt:hard*-of.dip*(1+of.heave*g.pull)*(b.fore-.5*b.sit)-of.dive*runs-of.nod*land-of.nose*fell+.12*of.rough*rough,

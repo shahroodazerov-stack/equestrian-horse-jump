@@ -64,7 +64,9 @@ export const looks:Record<Look,Row>={
  night:{air:palaceHaze,key:2.9,second:.90,lamps:1,lampsShade:.80,throws:1.6,over:.5,gleam:5,hall:{roof:[.022,.024,.025],crowd:1,sand:1,salon:1,lamps:1},
   unlit:{'White cloth':.06,'Show lamps':3.2,'Light in the salons':.8,'Dial of the great clock':.75},
   pane:{sun:0,sky:none,zenith:none,horizon:none,west:none,see:0,lamps:1,sand:1}},
- honour:{air:spotHaze,key:2.6,second:2.3,lamps:.18,lampsShade:1,hall:{roof:[.02,.022,.028],crowd:1.2,sand:.8,salon:1.2,lamps:.25},white:.30,
+ // Some lamps stay on at a tenth, so that nobody rides into a fence: the ring outside the spots is a dark brown-grey (lightness 25)
+ // and not black (12), and one sees the fences in it.
+ honour:{air:spotHaze,key:2.6,second:2.3,lamps:.18,lampsShade:1,hall:{roof:[.05,.051,.055],crowd:1.6,sand:1.1,salon:1.2,lamps:.5},white:.30,
   unlit:{'White cloth':.05,'Show lamps':.35,'Light in the salons':1.1,'Dial of the great clock':1.7},
   pane:{sun:0,sky:none,zenith:[.0012,.0016,.0032],horizon:[.002,.0025,.004],west:none,see:1,lamps:.35,sand:.25}}
 }
