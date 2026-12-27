@@ -288,7 +288,7 @@ export type Afoot=(frame:import('../people/ride-fall').Frame,clock:number)=>{bod
 // how much he wants to see it, 0 to 1.
 export type Row={thrill:number,rung:number,to?:number,keen?:number}
 // learns is 1 while the player has not found the beat of the leg yet, and loud what of it the last leg was answered with (aids.ts).
-export type Way={learns?:number,loud?:number,back:Back,form:Readonly<Form>,manner:Readonly<Style>,mood:Readonly<Mood>,ride?:Rode,seed?:number,ease?:number,changed?:number,earlier?:number,opens?:number,touched?:number,early?:number,runs?:number,braked?:number,stood?:number,square?:Feet,went?:number,rose?:{tick:number,had:number},told?:Rode,row?:Row,fallen?:{at:import('three').Vector3,since:number},afoot?:Afoot,follow?:(s:Float32Array,revision:number,clock:number)=>void}
+export type Way={learns?:number,loud?:number,back:Back,form:Readonly<Form>,lately?:Readonly<Form>,manner:Readonly<Style>,mood:Readonly<Mood>,ride?:Rode,seed?:number,ease?:number,changed?:number,earlier?:number,opens?:number,touched?:number,early?:number,runs?:number,braked?:number,stood?:number,square?:Feet,went?:number,rose?:{tick:number,had:number},told?:Rode,row?:Row,fallen?:{at:import('three').Vector3,since:number},afoot?:Afoot,follow?:(s:Float32Array,revision:number,clock:number)=>void}
 // How hard the horse on the picture is blowing out just now, for the ear (Impacts.blows).
 export const puffOf=(actor?:{root:import('three').Object3D}):number=>(actor?.root.userData.way as Way|undefined)?.mood.puff??0
 // And how hard his flanks go, from 0 as ever to 1.

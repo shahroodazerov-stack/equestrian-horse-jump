@@ -19,6 +19,9 @@ export const goesInto=(ready:number,t:number)=>t<.1?1:1-smooth((ready-.05)/.80)
 // The first strides after a jump that was right. t counts from the first forefoot on the ground.
 export function goesOn(m:Mood,s:ArrayLike<number>,t:number,version:number){
  if(!(t>.1&&t<3))return
+ // Where nothing came together the landing throws the rider on his neck a quarter of a second after the touch: it gives way under him, and the nose flies up.
+ const falls=smooth((-freed(s,version)-.55)/.40)*smooth((t-.12)/.13)*(1-smooth((t-.28)/.26))*goesInto(readiness(s as Float32Array,version),t)
+ m.neck-=.10*falls;m.head+=.17*falls;m.jaw+=.25*falls
  const k=Math.max(0,freed(s,version))*smooth((t-.1)/.45)*goesInto(readiness(s as Float32Array,version),t);if(!k)return
  m.neck-=.095*k;m.head+=.055*k;m.ears[0]+=.75*k;m.ears[1]+=.75*k;m.step+=.14*k;m.under+=.03*k;m.flag+=.50*k;m.open+=.35*k;m.nostril+=.10*k
 }
@@ -30,6 +33,11 @@ export function goesOn(m:Mood,s:ArrayLike<number>,t:number,version:number){
 // 7 cm in four ticks. He goes by where his rider was over the last ones (steady).
 export function jabbed(m:Mood,s:ArrayLike<number>,version:number){
  if(version<26||!(s[19]>=0))return
- const k=smooth((-steady(s as Float32Array,WEIGHT)-.60)/.40)*smooth((1-s[19])/.15)*smooth(s[19]*s[43]/.15);if(!k)return
- m.neck+=.21*k;m.head+=.20*k;m.crest-=.018*k;m.arch-=.016*k;m.ears[0]-=1.1*k;m.ears[1]-=1.1*k;m.jaw+=.55*k;m.white+=.6*k;m.nostril+=.3*k;m.swish+=.25*k
+ // The pull is hardest as the push has thrown the rider all the way back, a quarter to a third of a second after the take-off (people/ride-left.ts).
+ const t=s[19]*s[43],k=smooth((-steady(s as Float32Array,WEIGHT)-.60)/.40)*smooth((1-s[19])/.15)*smooth(t/.15)*(.62+.50*smooth((t-.08)/.17)*(1-smooth((t-.33)/.24)));if(!k)return
+ m.neck+=.30*k;m.head+=.26*k;m.crest-=.024*k;m.arch-=.022*k;m.ears[0]-=1.1*k;m.ears[1]-=1.1*k;m.jaw+=.75*k;m.white+=.6*k;m.nostril+=.3*k
+ // Who sits behind him sees none of that past the rider. He wrings himself out of the hand to the side of his lead, so head and neck come out beside
+ // the rider's shoulder, the tail is clamped down and strikes across.
+ const side=s[8]||1,beats=Math.sin(9*t)
+ m.bend+=.30*side*k;m.face+=.20*side*k;m.tilt+=.14*side*k;m.clamp+=.55*k;m.swish-=.85*side*beats*k
 }

@@ -31,7 +31,7 @@ export async function skeleton(run:Run,horse=0){
   at(tick:number,t=0){
    run.seek(tick);const s=run.s
    follow(actor.way,{events:run.rec.events,c:run.course,version:run.rec.version,steps:run.rec.steps},s,undefined,undefined,run.lookAt().rider.head)
-   actor.pose(s,s[0]/120,0,run.landingAt(),false,run.prepared,run.leanAt(),run.lookAt(),run.rec.version,run.shoesAt());return read(t,s)
+   actor.pose(s,s[0]/120,0,run.sinceTouchdown(run.s),false,run.prepared,run.leanAt(),run.lookAt(),run.rec.version,run.shoesAt());return read(t,s)
   }}
 }
 export const angle=(a:Vector3,b:Vector3,c:Vector3)=>a.clone().sub(b).angleTo(c.clone().sub(b))*180/Math.PI

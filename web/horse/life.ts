@@ -157,8 +157,8 @@ export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120,turn=s[32
  way.changed=ago(H.LeadChange);way.earlier=ago(H.LeadChange,1)
  // What the clock of the ground lacks after a landing: jump/landing.ts.
  // In the air: the seconds between the landing before and this take-off.
- way.early=s[19]>=0&&version>=strides?Math.max(0,lastOf(events,H.TakeOff,s[0])?.jump?.off??0):0;way.touched=0;way.runs=0;way.braked=0;way.stood=Infinity;let left:number|undefined
- if(version>=strides&&s[19]>=0){const off=lastOf(events,H.TakeOff,s[0]),l=off&&lastOf(events,H.Landing,off.tick);if(l){way.stood=(off.tick-l.tick)/120;left=l.index}}
+ way.early=s[19]>=0&&version>=strides?Math.max(0,lastOf(events,H.TakeOff,s[0])?.jump?.off??0):0;way.lately=undefined;way.touched=0;way.runs=0;way.braked=0;way.stood=Infinity;let left:number|undefined
+ if(version>=strides&&s[19]>=0){const off=lastOf(events,H.TakeOff,s[0]),l=off&&lastOf(events,H.Landing,off.tick);if(l){way.stood=(off.tick-l.tick)/120;left=l.index;if(way.stood<.36)way.lately=formAt(events,l.tick,i=>c.g[i]?.h??1,s[St.Tank],freed(s,version))}}
  if(version>=strides&&s[19]<0){const l=lastOf(events,H.Landing,s[0]),off=l&&lastOf(events,H.TakeOff,l.tick);if(off){way.touched=slack(off.tick,l.tick,s[43]);if(c.mode===2){const flew=off.jump?.forward??0;way.runs=runsOut(s[4],flew,ago(H.Landing));way.braked=version<32?0:Math.max(0,flew-s[4])/2}}}
  // How long he has stood. The core does not tell, so the last picture of him going does,
  // and one from another moment of the ride says nothing.
