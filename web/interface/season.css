@@ -190,6 +190,8 @@ p.town{margin:calc(2*var(--big)) 0 0 -.04em;font-size:min(8.2*var(--big),64*var(
 .pickrow i{position:relative;font-style:normal;padding-bottom:calc(.3*var(--big));cursor:pointer}
 .pickrow .now{font-weight:760;color:var(--white)}
 .pickrow .now:after{content:'';position:absolute;left:0;right:0;bottom:0;height:.16rem;background:currentColor}
+.pickrow .shade{display:block;width:2.6em;height:1.3em;outline:1px solid #ffffff4d;outline-offset:-1px}.pickrow .now .shade{outline:.16rem solid currentColor;outline-offset:.16rem}.pickrow i:has(.shade):after{display:none}
+.campaign .nature{margin-top:calc(1.1*var(--big));font-size:1.5rem;font-weight:620;line-height:1.35;color:var(--white)}
 .pickrow .fl{margin-right:.5em}
 .pickrow.here i{color:var(--mark2)}.pickrow.here .now{color:var(--mark)}
 /* The parts of a page, under its name. */

@@ -9,9 +9,12 @@ import {app} from '../app/state'
 import {ownBody} from '../ride/core'
 import {el} from '../ui'
 import {helpNow} from './aids'
+import {doubting} from './steer-cue'
 import {Beat,pulls,runsOn} from './beat'
+import {near,strides} from './one-line'
 import './beat.css'
 const words={met:'',soon:tr`Too soon`,late:tr`Too late`}
+const doubted=tr`Doubts`
 const takes=()=>app.run.rec.steps.at(-1)?.input[3]??0
 let beat:Beat|undefined,of:unknown,seen=false,said='',owed=false,runs=false,pulling=false,times=0,praised=false
 // Whether the bars are in the picture now. The cue at the strap leaves the beat to them, and the line about
@@ -41,7 +44,8 @@ export function beatMark(){
   // Once is praise. Every time the bars go it would be noise.
   if(app.cfg.showBeat===1&&app.cfg.hasBeat&&!praised)owed=praised=true
  }
- if(owed&&s[19]<0&&!first()){owed=false;notify(tr`Eight of ten on the beat. You have it.`,3)}
+ // Praise can wait until nobody asks him for anything, least of all for a turn.
+ if(owed&&s[19]<0&&!first()&&!speaking()&&!el('hud')?.classList.contains('quiet')){owed=false;notify(tr`Eight of ten on the beat. You have it.`,3)}
  // Who knows the beat is told twice in a ride that this horse wants no leg now.
  if(now?.runs){
   if(!runs){runs=true;times++}
@@ -51,13 +55,16 @@ export function beatMark(){
   box.className=now.pulls?'runs pulls':'runs';box.hidden=false;seen=true;return
  }
  runs=false
+ // He doubts the fence, and the last strides have no line for it: one word, there where the leg belongs.
+ const doubt=near(s,strides)&&s[19]<0&&doubting()
+ if(doubt&&(!now||app.cfg.showBeat===1&&app.cfg.hasBeat)){if(said!==doubted){box.innerHTML=`<b>${doubted}</b>`;said=doubted}box.className='doubts';box.hidden=false;seen=true;return}
  // The last good one is still shown before they go.
  if(!now||app.cfg.showBeat===1&&app.cfg.hasBeat&&now.hit!=='met'||app.cfg.showBeat===1&&now.own)return hide()
  // Before the first fence nobody has done anything wrong yet, and the bars say it without a word.
  // The word after a fence stands alone. The bars show by themselves how far he was off.
- const text=now.hit&&s[24]>1&&!el('hud')?.classList.contains('telling')&&!speaking()?words[now.hit]:'',key=hint('jump')+text
+ const text=doubt?doubted:now.hit&&s[24]>1&&!el('hud')?.classList.contains('telling')&&!speaking()?words[now.hit]:'',key=hint('jump')+text
  if(key!==said||!box.firstChild){box.innerHTML=`${hint('jump')}<span class="run"><i></i><i></i></span><b>${text}</b>`;said=key}
- box.className=(teaches()?'teach ':'')+(now.still?now.hit!:'');box.hidden=false;seen=true
+ box.className=(doubt?'doubts ':'')+(teaches()?'teach ':'')+(now.still?now.hit!:'');box.hidden=false;seen=true
  // Past each other they are never far apart: half a bar more is late.
  const [a,b]=box.querySelectorAll<HTMLElement>('.run i'),off=now.apart*(now.apart<0?.2:.44)
  a.style.transform=`translateX(calc(var(--run)*${(-off).toFixed(4)}))`;b.style.transform=`translateX(calc(var(--run)*${off.toFixed(4)}))`

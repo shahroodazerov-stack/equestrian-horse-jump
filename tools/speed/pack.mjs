@@ -11,7 +11,10 @@ if(!readFileSync('dist/index.html','utf8').includes('assets/'))throw Error('dist
 mkdirSync(box+'/files',{recursive:true})
 for(const f of ['Speed test (Windows).bat','Speed test (Mac and Linux).command','Read me.txt'])copyFileSync(from+f,box+'/'+f)
 for(const f of ['serve.ps1','serve.py'])copyFileSync(from+f,box+'/files/'+f)
-cpSync('dist',box+'/files/game',{recursive:true})
+// The test rides without sound and never goes to the yard or to the close-ups. One file in
+// the project's folder can hold 524 MB, and the whole game is larger than that.
+const without=['sound/voice','sound/music','sound/freestyle','closeups','stable/yard.glb','stable/loft.webp'].map(d=>resolve('dist',d))
+cpSync('dist',box+'/files/game',{recursive:true,filter:f=>!without.includes(resolve(f))})
 rmSync(target,{force:true})
 execFileSync('zip',['-q','-r','-1',target,name],{cwd:top})
 rmSync(top,{recursive:true})

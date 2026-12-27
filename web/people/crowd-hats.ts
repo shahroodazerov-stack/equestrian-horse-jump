@@ -72,7 +72,7 @@ function body(kinds:HatKind[],rings:number[],n:number){
 // Whom the sheets show without anything on the head, whose hair a hat can hold, and how large that hat is:
 // measured on the figures, so that no more than a strand comes through.
 export const size:Record<Guest['sheet'],Record<number,number>>={
- seated:{4:.97,5:.92,6:1.01,7:.92,8:.92,10:.99,11:.93,12:.92,14:.98,15:.97,16:.98,17:1.04,19:.95,20:.94,23:1.04,25:.92,27:.96,31:.92,32:.98,33:.99,36:.92,37:1.06,39:.96,40:1.05},
+ seated:{4:.97,5:.92,6:1.01,7:.92,8:.92,10:.99,11:.93,12:1,14:.98,15:1,16:.98,17:1.04,19:.95,20:.94,23:1.04,25:.98,27:.96,31:.92,32:.98,33:.99,36:.92,37:1.06,39:.96,40:1.05},
  standing:{1:.93,2:.92,3:.92,6:.99,7:.93,9:.96,11:.92,12:1.06,13:.92},
  rail:{0:.92,2:.93,6:1.02,7:1.02,8:.94,9:.92,10:1.10,14:.99,15:1.01,16:.94,18:.92,19:.92,21:.92}}
 export const bare=Object.fromEntries(Object.entries(size).map(([k,v])=>[k,Object.keys(v).map(Number)])) as Record<Guest['sheet'],number[]>
@@ -150,7 +150,8 @@ export function hats(sc:T.Object3D,all:Guest[],course:Course|undefined,low:boole
   vec3 n0=neckOf(first);
   // Hands at the face or arms in the air: these pictures have no neck of their own, so that of one who claps is taken.
   if(n0.y>1.5&&seated>.5){first=mine<27.5?mine*25.+5.:1156.+(mine-31.)*30.+5.;n0=neckOf(first);}
-  vec2 horse=ride.xz-place.xz;float gap=length(horse),seen_=atan(dot(horse,right.xz),dot(horse,facing.xz)),keen=mix(.30+.55*fract(trait.y*4.7),.94+.12*fract(trait.y*4.7),mood.x),reach=trait.w*keen*smoothstep(150.,35.,gap)*notices(),aim=clamp(seen_,-1.3,1.3);
+  vec2 horse=ride.xz-place.xz;float gap=length(horse),seen_=atan(dot(horse,right.xz),dot(horse,facing.xz)),swing_=swings(seen_,gap)*(1.-seated),keen=mix(.30+.55*fract(trait.y*4.7),.94+.12*fract(trait.y*4.7),mood.x),reach=trait.w*keen*smoothstep(150.,35.,gap)*notices(),aim=clamp(seen_-swing_,-1.3,1.3);
+  facing=vec3(sin(place.w-swing_),0.,cos(place.w-swing_));right=vec3(-facing.z,0.,facing.x);
   float whole=step(1.5,n0.y),turned=aim*mix(.24,mix(.80,.66,seated),whole)*reach,gaze=turned+clamp(mix(-n0.z*flip,aim-turned,min(1.,reach)),-1.02,1.02);
   float view=atan(dot(eye,right),dot(eye,facing)),a=(mod(view-turned+3.14159265,6.2831853)-3.14159265)*flip,turn_=seated>.5?clamp(a/.50615+2.,0.,4.):mod(a/.785398+8.,8.),i0=seated>.5?min(3.,floor(turn_)):floor(turn_),i1=seated>.5?i0+1.:mod(i0+1.,8.);
   vec2 stem=mix(neckOf(first+i0).xy,neckOf(first+i1).xy,smoothstep(.22,.78,turn_-i0));if(stem.y>1.5)stem=vec2(.5,.69);

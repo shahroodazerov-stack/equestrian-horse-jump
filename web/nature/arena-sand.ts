@@ -457,9 +457,11 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
  const soft=g.lamps||!g.sun?1:Math.min(1,.23+.812*Math.max(.22,g.sun.y/g.sun.length()))
  // Under the open sky light falls into every print from all sides, and the shadow in it is thin. Drawn as dark as in a hall,
  // the rims of a hundred prints join up and the sand looks like mud that has dried and cracked.
- const open=g.lamps||!g.sun?0:1
+ // A hall at night has a hundred lamps on all sides, and it is the same there. Only under the glass roof of Paris the light
+ // comes from one side and every print has its shadow.
+ const open=g.lamps||g.sun?1:0
  mat.onBeforeCompile=shader=>{
-  Object.assign(shader.uniforms,{groundColour:{value:albedo},sandLay:{value:lay},sandBase:{value:new T.Vector3(...g.base)},groundTint:{value:new T.Vector3(...g.colour.map((v,i)=>v/g.base[i]))},
+  Object.assign(shader.uniforms,{groundColour:{value:albedo},sandLay:{value:lay},sandBase:{value:new T.Vector3(...g.base)},groundTint:{value:new T.Vector3(...g.colour.map((v,i)=>v/g.base[i]*(g.lamps?1.16:1)))},
    ...(near?{sandNear:{value:near.relief},sandGrain:{value:crumb??null},sandWide:{value:near.wide},sandArea:{value:near.area},sandFine:{value:near.close},sandFineArea:{value:near.closeArea}}:{ridden:{value:ridden}})})
   shader.vertexShader='varying vec2 groundAt;varying float groundLift;\n'+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n groundAt=(modelMatrix*vec4(transformed,1.)).xz;groundLift=transformed.y;')
   shader.fragmentShader=`
@@ -566,13 +568,16 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
      streak+=(i%2==0?vec3(1.,.90,.74):vec3(.82,.93,1.))*f_*(pow(nh,18.)*.42+pow(nh,110.)*.55)*smoothstep(.0,.05,l_.y)*3600./(d_*d_+700.);}
     reflectedLight.directSpecular+=streak*wet*groundCavity*2.6;}`:''}
    reflectedLight.indirectDiffuse*=mix(1.,groundCavity,.55)*1.04;
+   ${g.sun&&!g.lamps?`// In the shade only the blue sky was left and the sand turned to concrete. Light goes from grain to grain before it
+   // comes out, and the sunlit floor beside the shade shines into it: both give the sand its own colour back.
+   reflectedLight.indirectDiffuse*=vec3(1.10,1.01,.83);`:''}
    #ifdef STANDARD
    reflectedLight.indirectSpecular*=groundCavity*groundCavity;
    #endif
   `)
  }
  // The way of the harrow is written into the shader.
- mat.customProgramCacheKey=()=>['arena-sand',rake.x.toFixed(6),rake.width,g.width,box.half,box.long,box.mid,g.lamps?1:0,soft.toFixed(2),standard?1:0,course.night||lateUnderGlass(course)?1:0].join('-')
+ mat.customProgramCacheKey=()=>['arena-sand',rake.x.toFixed(6),rake.width,g.width,box.half,box.long,box.mid,g.lamps?1:0,g.sun?1:0,soft.toFixed(2),standard?1:0,course.night||lateUnderGlass(course)?1:0].join('-')
  mat.needsUpdate=true
  return true
 }

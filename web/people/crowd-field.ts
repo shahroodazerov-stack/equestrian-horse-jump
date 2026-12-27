@@ -3,6 +3,7 @@
 // a rug, a chair, a shooting stick, and stroll on to the next one. They follow
 // from the fences and the track alone, so every course has them.
 import type {Course,Gate} from '../../content/courses'
+import {riverOf} from '../../content/country'
 import {fordsOf} from '../../content/courses'
 import {ropeOffset} from '../banks'
 import {heightOn} from '../wild-relief'
@@ -12,7 +13,7 @@ import {beside,friends,pullUp} from '../show/finish/pull-up'
 import type {Person} from '../crowd'
 import type {Guest} from './crowd-parties'
 import {stature} from './crowd-bodies'
-import {firm,type Solid} from './crowd-ground'
+import {dry,firm,type Solid} from './crowd-ground'
 import {flagged,others as larger} from './crowd-rest'
 import {colourFor,coolness,dressOf,guestList,pale,railKit,seatedKit,standingKit,wool,warmth} from './crowd-wardrobe'
 
@@ -25,6 +26,12 @@ export type Field={people:Guest[],things:Thing[],walkers:Guest[]}
 // The fences everybody wants to have seen: the water, the last one, and what the course is known
 // for, which its own line in content/country.ts names.
 const known:Record<string,number[]>={autumn:[13],alps:[14],jungle:[13],shore:[8],blossom:[4],lavender:[13],heather:[13],bluegrass:[14]}
+// Everybody wants to see him go. From the box to the third fence they stand as deep as at the water, and
+// that is what a rider remembers of a great event: a lane of people, and then the park.
+export const opening=3
+// After that one fence is full and the next nearly empty: people stand where they see two at once, near the way in,
+// or where somebody has just fallen, and never the same number everywhere.
+const drawOf=(q:number)=>q<.30?30+60*q:q<.60?72+110*(q-.30):138+80*(q-.60)
 export const fences=(c:Course)=>c.g.filter(g=>g.k&&!g.alt&&g.num>0)
 export function famous(c:Course,g:Gate){return fordsOf(c).includes(g.num)||g.num===fences(c).at(-1)!.num||!!known[c.land??'']?.includes(g.num)}
 // Metres before the fence (z) and to the side of it (x), as seen from the track.
@@ -37,7 +44,11 @@ export function track(c:Course){
  const cells=new Map<string,number[]>(),S=12,key=(x:number,v:number)=>floor(x/S)+','+floor(v/S);c.route.forEach((p,i)=>{const k=key(p[0],p[1]),l=cells.get(k);if(l)l.push(i);else cells.set(k,[i])})
  return (x:number,v:number)=>{let d=99;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const i of cells.get(key(x+a*S,v+b*S))??[])d=min(d,hypot(c.route[i][0]-x,c.route[i][1]-v));return d}
 }
+// Where somebody may stand as far as the horses are concerned.
+export const offTheTrack=(c:Course)=>{const near=track(c);return (x:number,z:number)=>near(x,-z)>=6&&!onTheLine(c,x,-z)}
 // Nobody leans on a rope, and suits and robes stay in town.
+// Folding chairs come in the colours of the shop.
+const canvas=[0x27432f,0x26324a,0x9a2f2b,0x3a3c3f,0x23579b,0x1f7f86,0x9a2f2b,0x2c2e33,0x5a3f86,0xb9b4a6]
 const strollers=new Set([6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]),kids={rail:[19],seated:[8,9,26]},couples=[24,25,26,27,30]
 type Spot={x:number,v:number,yaw:number}
 
@@ -53,13 +64,14 @@ export function fieldPeople(c:Course,others:readonly Person[]=[],low=false,solid
   return about(x,-v,2).every(o=>hypot(o.x-x,o.z+v)>o.r+r-.12)
  }
  const weigh=(kit:string[],may:(i:number)=>boolean)=>guestList(kit,c).map((w,i)=>may(i)&&!kit[i].match(/[GK]/)?w*(kit[i].includes('F')?0:1):0)
+ const shore=!!riverOf(c)?.l.strand
  const lists={rail:weigh(railKit,i=>strollers.has(i)),standing:weigh(standingKit,i=>i<14),seated:weigh(seatedKit,i=>i<flagged||i>=larger)},kitOf={rail:railKit,standing:standingKit,seated:seatedKit}
  const draw=(w:number[],r:number)=>{let s=0;for(const v of w)s+=v;r*=s;for(let i=0;i<w.length;i++){r-=w[i];if(r<=0)return i}return 0}
  const add=(at:Spot,sheet:'rail'|'standing'|'seated',r:()=>number,more:Partial<Guest>={}):Guest=>{
   const base={rail:0,standing:100,seated:200}[sheet];let who=more.who??draw(lists[sheet],r())
   // Nobody stands near their double.
   if(more.who===undefined){const here=new Set(about(at.x,-at.v,5).map(o=>o.who));for(let i=0;i<12&&here.has(base+who);i++)who=draw(lists[sheet],r())}
-  const kit=kitOf[sheet][who]??'';let cloth=colourFor(dress,cool,r(),r());if(pale(cloth)&&(warmth[sheet].includes(who)||r()<.5))cloth=wool(r())
+  const kit=kitOf[sheet][who]??'';let cloth=colourFor(dress,cool,r(),r());if(pale(cloth)&&(warmth[sheet].includes(who)&&cool>1||r()<(cool>1.5?.5:.15)))cloth=wool(r())
   const child=kit.includes('K'),g:Guest={x:at.x,y:ground(at.x,at.v),z:-at.v,yaw:at.yaw,phase:r()*6.283,shade:1,stand:sheet!=='seated',sheet,cloth,mirror:r()<.5,tilt:(r()-.5)*.09,
    // Broad and slight, tall and short: more of it than among those who sit in rows.
    size:stature(r())*(child?.80+.24*r():1),packed:0,sky:1,...more,who}
@@ -69,7 +81,7 @@ export function fieldPeople(c:Course,others:readonly Person[]=[],low=false,solid
  // No more than a camera could count, wherever it looks.
  let prams=0
  // A company around one place. `see` is where they look, `back` the way out from the rope.
- const company=(x:number,v:number,see:(x:number,v:number)=>number,back:[number,number],r:()=>number,{row=0,strolls=false}={}):number=>{
+ const company=(x:number,v:number,see:(x:number,v:number)=>number,back:[number,number],r:()=>number,{row=0,strolls=false,front=false}={}):number=>{
   const u=r(),before=people.length,along:[number,number]=[-back[1],back[0]],yaw=see(x,v)
   const at=(a:number,b:number):[number,number]=>[x+along[0]*a+back[0]*b,v+along[1]*a+back[1]*b]
   const person=(a:number,b:number,turn=0,more:Partial<Guest>={},sheet?:'rail'|'standing')=>{const [px,pv]=at(a,b);if(!free(px,pv))return;return add({x:px,v:pv,yaw:see(px,pv)+turn+(r()-.5)*.34},sheet??(r()<.62?'rail':'standing'),r,more)}
@@ -78,7 +90,14 @@ export function fieldPeople(c:Course,others:readonly Person[]=[],low=false,solid
    claim(dx,-dv,.35);const coats=kind==='terrier'?[0xb9ad98,0x6d4a2c,0x2a2320]:[0x16130f,0xa98452,0x3b2416,0x8c4f26,0x2a2622]
    put(kind,dx,dv,p.yaw+(r()-.5)*1.5,coats[floor(r()*coats.length)],.9+.2*r(),[p.x+sin(p.yaw-s*-1.35)*.30*p.size,p.y+.86*p.size,p.z+cos(p.yaw-s*-1.35)*.30*p.size])
   }
-  const sit=(a:number,b:number,on:'chair'|'stick'|'bale',more:Partial<Guest>={})=>{const [px,pv]=at(a,b);if(!free(px,pv,.4))return;const p=add({x:px,v:pv,yaw:see(px,pv)+(r()-.5)*.2},'seated',r,more);p.shade=1;if(on!=='bale')put(on,px,pv,p.yaw,on==='chair'?[0x27432f,0x26324a,0x5b2a26,0x3a3c3f][floor(4*r())]:0x5a3b22);return p}
+  const sit=(a:number,b:number,on:'chair'|'stick'|'bale',more:Partial<Guest>={})=>{const [px,pv]=at(a,b);if(!free(px,pv,.4))return;const p=add({x:px,v:pv,yaw:see(px,pv)+(r()-.5)*.2},'seated',r,more);p.shade=1;if(on!=='bale')put(on,px,pv,p.yaw,on==='chair'?canvas[floor(canvas.length*r())]:0x5a3b22);return p}
+  if(front&&!row&&u<.36){
+   // Right behind the rope sit those who came early and carried a chair across the park, two to four side by side.
+   // Whoever stands behind them sees over their heads.
+   const n=2+floor(2.7*r()),wide=.78;for(let i=0;i<n;i++){const a=(i-(n-1)/2)*wide+.08*(r()-.5);if(r()<.86)sit(a,.05+.16*r(),'chair');else person(a,.1,0,{who:kids.rail[0]},'rail')}
+   if(r()<.20)dog(person((n+1)/2*wide,.15))
+   return people.length-before
+  }
   if(row>=2&&u<(row>2?.62:.22)){
    // On the grass behind: a rug, a basket, two low chairs, somebody on their feet beside it.
    const [rx,rv]=at(0,.6);if(free(rx,rv,.9)){put('rug',rx,rv,yaw+(r()-.5)*.6,[0x4a2a22,0x2a3440,0x34402f,0x6b5d43][floor(4*r())]);claim(rx,-rv,.95);const n=r();sit(-1.35,.5,'chair');if(n<.7)sit(1.4,.7,'chair');person(.2,-1.05,(r()-.5)*.8);if(n<.55)person(.75,-.95,.2,{who:kids.rail[0]},'rail');const [px,pv]=at(-2.4,1.1);if(r()<.17&&free(px,pv,.4)&&prams++<18){put('pram',px,pv,yaw+PI/2+(r()-.5)*.8,0);claim(px,-pv,.6)}}
@@ -104,28 +123,48 @@ export function fieldPeople(c:Course,others:readonly Person[]=[],low=false,solid
   return people.length-before
  }
  for(const g of fences(c)){
-  const rope=ropeOffset(c,g),river=fordsOf(c).includes(g.num),r=rand(g.num*7717+g.part*389+31),loved=famous(c,g),want=(loved?165+45*r():58+24*r())*(g.part?.45:1)*(low?.42:1),wings=c.land&&!river,plan:{side:number,z:number,out:number,row:number,score:number}[]=[]
+  const rope=ropeOffset(c,g),river=fordsOf(c).includes(g.num),r=rand(g.num*7717+g.part*389+31),loved=famous(c,g)||!!c.land&&g.num<=opening,want=(famous(c,g)?225+50*r():loved?205+45*r():c.land?drawOf((g.num*.618034+c.g.length*.37)%1):100+34*r())*(g.part?.45:1)*(low?.42:1),wings=c.land&&!river,plan:{side:number,z:number,out:number,row:number,score:number}[]=[]
   // Most of them stand where he takes off and where he lands, one side is always fuller than the other.
   const better=r()<.5?-1:1
   // At those everybody wants to have seen they stand in twice as many rows.
   for(const side of [-1,1])for(let row=0;row<(loved?7:4);row++)for(const way of [1,-1]){
    const from=way>0?wings?4.6:1.2:wings?-6.2:-1.6,end=way>0?26:-23
-   for(let z=from+way*r()*1.6;way>0?z<end:z>end;z+=way*(1.35+1.9*r()*r()+row*.55))plan.push({side,z,row,out:rope+.62+row*.86+.34*r()+(row===3&&!loved?1.3:0),score:(loved?row*.34:row<3?row*.62:1.1)+abs(z-(way>0?8:-9))/7.5+(side===better?0:.55)+1.5*r()})
+   for(let z=from+way*r()*1.6;way>0?z<end:z>end;z+=way*((loved?1.05+1.4*r()*r():1.25+1.6*r()*r())+row*(loved?.35:.5)))plan.push({side,z,row,out:rope+.62+row*.86+.34*r()+(row===3&&!loved?1.3:0),score:(loved?row*.34:row<3?row*.62:1.1)+abs(z-(way>0?8:-9))/7.5+(side===better?0:.55)+1.5*r()})
   }
   plan.sort((a,b)=>a.score-b.score);let count=0
+  // On a beach they stand where the sand stays dry, all rows together and as far away as that asks for.
+  const back=(side:number,z:number)=>{if(!shore)return 0;for(let k=0;k<20;k+=.5){const a=side*(rope+.62+k);if(dry(c,g.p[0]+a*g.d[1]-z*g.d[0],g.p[1]-a*g.d[0]-z*g.d[1]))return k}return 0}
   for(const p of plan){
    if(count>=want)break
+   p.out+=back(p.side,p.z)
    const x=g.p[0]+p.side*p.out*g.d[1]-p.z*g.d[0],v=g.p[1]-p.side*p.out*g.d[0]-p.z*g.d[1]
    // At a tent of the officials there is no view.
    if((c.land?[17,24,-24,-30]:[-11]).some(z=>abs(p.z-z)<3.6)&&p.out>8.4&&(c.land?river||g.num===2:true))continue
    // Everybody looks at the fence, and those beside it along the way he comes.
    const see=(px:number,pv:number)=>{const [a,z]=across(g,px,pv),ahead=z>0?z*.42:z*.55,tx=g.p[0]-ahead*g.d[0],tv=g.p[1]-ahead*g.d[1];return atan2(tx-px,-(tv-pv))+(a>0?.12:-.12)*(z>0?1:-1)}
-   count+=company(x,v,see,[p.side*g.d[1],-p.side*g.d[0]],r,{row:p.row})
+   count+=company(x,v,see,[p.side*g.d[1],-p.side*g.d[0]],r,{row:p.row,front:loved})
   }
   // Without a landscape nobody has put a judge there yet: a chair, a list on a board, and a steward with a whistle.
   if(!c.land&&!g.part)for(const z of [7.5,10.5,-8.5]){
    const side=g.num%2?1:-1,x=g.p[0]+side*(rope+1.6)*g.d[1]-z*g.d[0],v=g.p[1]-side*(rope+1.6)*g.d[0]-z*g.d[1],yaw=atan2(g.p[0]-x,-(g.p[1]-v));if(!free(x,v,.1))continue
    add({x,v,yaw},'seated',r,{who:[10,14,18,19][g.num%4]});put('chair',x,v,yaw,0x26324a);put('board',x,v,yaw,0);const a=yaw+1.5;if(free(x+sin(a)*.95,v-cos(a)*.95))add({x:x+sin(a)*.95,v:v-cos(a)*.95,yaw},'standing',r,{who:24+g.num%3,cloth:0xcfccc3});break
+  }
+ }
+ // The start: on both sides of the box, and along the way from there to where the public of the first fence begins.
+ if(c.land&&fences(c)[0]){
+  const r=rand(4409),R=c.route,first=fences(c)[0],[sx,sv]=c.spawn,fx=sin(c.yaw),fv=cos(c.yaw),plan:{x:number,v:number,back:[number,number],row:number,score:number}[]=[]
+  let i=0;for(let k=1,d=1e9;k<R.length;k++){const q=hypot(R[k][0]-sx,R[k][1]-sv);if(q<d){d=q;i=k}}
+  for(const side of [-1,1])for(let row=0;row<4;row++)for(let b=-5.5+1.5*r();b<9;b+=1.25+1.3*r()*r()+row*.4){const a=side*(6.95+row*.86+.3*r());plan.push({x:sx+fx*b+fv*a,v:sv+fv*b-fx*a,back:[side*fv,-side*fx],row,score:row*.5+abs(b-3)/9+r()})}
+  for(let gone=9,next=9;i<R.length-6&&hypot(R[i][0]-first.p[0],R[i][1]-first.p[1])>27&&gone<120;i++){
+   gone+=hypot(R[i+1][0]-R[i][0],R[i+1][1]-R[i][1]);if(gone<next)continue
+   next=gone+1.4+1.2*r();const dx=R[i+5][0]-R[i][0],dv=R[i+5][1]-R[i][1],l=hypot(dx,dv)||1
+   for(const side of [-1,1])for(let row=0;row<3;row++){const out=6.7+row*.88+.4*r();if(r()<.86-.16*row)plan.push({x:R[i][0]+side*out*dv/l,v:R[i][1]-side*out*dx/l,back:[side*dv/l,-side*dx/l],row,score:row*.7+gone/38+.9*r()})}
+  }
+  plan.sort((a,b)=>a.score-b.score);let count=0
+  for(const p of plan){
+   if(count>=(low?70:230))break
+   // Whoever stands beside the box looks into it, and the others look back along the way.
+   count+=company(p.x,p.v,(px,pv)=>atan2(sx+2*fx-px,-(sv+2*fv-pv)),p.back,r,{row:p.row&&1,front:true})
   }
  }
  // And behind the finish, on both sides of the way on which he comes back to a walk: whoever has
@@ -192,9 +231,11 @@ export function fieldPeople(c:Course,others:readonly Person[]=[],low=false,solid
   }
  }
  // On the way from one to the next: thin, on either side, and with more dogs.
+ // Up to the third fence they stand closer: whoever has seen the first runs to the second.
+ const third=fences(c).find(g=>g.num===opening);let lane=0;if(third)for(let i=0,d=1e9;i<R.length;i++){const q=hypot(R[i][0]-third.p[0],R[i][1]-third.p[1]);if(q<d){d=q;lane=i}}
  for(let i=6;i<R.length-6;i++){
   gone+=hypot(R[i][0]-R[i-1][0],R[i][1]-R[i-1][1]);if(gone<next)continue
-  gone=0;next=(low?26:9)+17*r()
+  gone=0;next=c.land&&i<lane?(low?12:3.5)+6*r():(low?26:8)+14*r()
   const dx=R[i+5][0]-R[i-5][0],dv=R[i+5][1]-R[i-5][1],l=hypot(dx,dv)||1,side=r()<.5?-1:1,back:[number,number]=[side*dv/l,-side*dx/l],out=7.1+2.6*r()*r(),x=R[i][0]+back[0]*out,v=R[i][1]+back[1]*out
   if(c.g.some(g=>hypot(g.p[0]-x,g.p[1]-v)<27))continue
   const strolls=r()<.2,on=atan2(dx,-dv)+(r()<.7?0:PI)

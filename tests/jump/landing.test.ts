@@ -15,7 +15,7 @@ for(const speed of [3,6,9])for(const lead of [0,.5,1]){
 }
 assert(reaches(0,6,0)<.001,'the first foot stands where the core put it');assert(reaches(-.10,6,0)>.2)
 assert.equal(leads(false,1,1,-.1),1);assert.equal(leads(false,1,-1,.1),0);assert.equal(leads(true,1,-1,.14),1);assert.equal(leads(true,1,1,0),.5)
-assert(props(.07,0,1)===1&&props(.07,.2,1)===0&&props(.35,0,1)===0);assert(holds(.045,1)>.1&&holds(-.1,1)===0&&holds(.3,1)===0)
+assert(props(.07,0,1)===1&&props(.07,.2,1)===0&&props(.35,0,1)===0);assert(holds(.045,1)>.1&&holds(-.16,1)===0&&holds(-.07,1)>.03&&holds(.3,1)===0)
 // Where the core itself puts the second forefoot far in front of the first one, the picture does not add its own twenty centimetres to that.
 for(const [far,most] of [[.21,.42],[.30,.51],[.445,.58],[.60,.64]]){const stands=apart(.699+far-7*.1,7,.1);assert(Math.abs(stands-far)<1e-9);assert(far+reaches(.1,7,1,0,stands)<most&&far+reaches(.1,7,1,0,stands)>.40,`${far} m in front of the first one it stands at ${(far+reaches(.1,7,1,0,stands)).toFixed(2)}`)}
 // The knee opens before the leading hoof is lifted, and that is later in a slow landing. It still was locked then, and flew forward by 11 cm.
@@ -85,7 +85,7 @@ for(const e of [lands[0],lands[1],changes[0]]){
 // Who comes down inside an oxer has cleared nothing, and the core names no fence then. The croup went up by 18 cm in the last four ticks.
 {
  const run=ridden({rider:'near',seed:1,site:5,tall:150,most:1500}),bodies=await skeleton(run),e=run.rec.events.find(e=>e.type===Happens.Landing)!,rows:number[]=[]
- for(let i=-60;i<12;i++){bodies.at(e.tick+i);const s=run.s;s[46]=0;bodies.actor.pose(s,s[0]/120,0,run.landingAt(),false,run.prepared,run.leanAt(),run.lookAt(),run.rec.version,run.shoesAt());if(i>=-20)rows.push(bodies.read(0,s).croup.y)}
+ for(let i=-60;i<12;i++){bodies.at(e.tick+i);const s=run.s;s[46]=0;bodies.actor.pose(s,s[0]/120,0,run.sinceTouchdown(run.s),false,run.prepared,run.leanAt(),run.lookAt(),run.rec.version,run.shoesAt());if(i>=-20)rows.push(bodies.read(0,s).croup.y)}
  const worst=1000*Math.max(...rows.slice(2).map((y,q)=>Math.abs(y-2*rows[q+1]+rows[q])));console.log(`and in the middle of a fence, where none is named, by ${worst.toFixed(1)} mm`);assert(worst<14,'the croup flies up before he lands in a fence')
 }
 // ---- Low fences ---------------------------------------------------------------------

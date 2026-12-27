@@ -30,11 +30,11 @@ export const rows=kinds.map((kind,i)=>({name:String(i),site:at(i),mount:(i+Math.
 rows.push({name:'gate-5',site:5,track:0,rider:'good:7',look:0,fence:4,off:-.6,back:16,fov:44,up:2.3,foot:.2,bare:true})
 // Athens under its lamps, and in the last light for the page of the championships.
 rows.push({name:'night',site:0,look:25,...night(higher)},{name:'champions',site:0,look:25,mount:2,...dusk(sky)})
-// The eight landscapes, each where it can be told from the seven others, horse and rider towards the lens: the antler
-// gate, the red track, the wrecks in the surf, the log above the lake, the old cherry, the lavender, the castle, the
-// covered bridge. They name the second, because seeking by metre takes minutes late in a course.
+// The eight landscapes, each where it can be told from the seven others, horse and rider towards the lens: the great
+// peak, the red track, the wrecks in the surf, the log above the lake, the old cherry, the lavender, the castle, the
+// covered bridge. They name the second, because seeking by metre takes minutes late in a course, or a fence.
 rows.push(
- {name:'land-alps',site:200,second:17.95,beside:45,mount:2,back:6.8,fov:36,up:.8,foot:.12},
+ {name:'land-alps',site:200,fence:20,off:-.25,beside:22,mount:2,back:6.8,fov:36,up:.8,foot:.12},
  {name:'land-jungle',site:201,second:79.783,beside:-35,mount:2,back:6.8,fov:36,up:.8,foot:.12},
  {name:'land-shore',site:202,second:50.45,beside:25,mount:1,back:6.8,fov:36,up:.8,foot:.12},
  {name:'land-autumn',site:203,second:242.8,beside:-40,mount:2,back:6.8,fov:36,up:.8,foot:.12},

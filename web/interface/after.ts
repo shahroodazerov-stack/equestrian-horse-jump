@@ -10,7 +10,7 @@ import {counted,say,tr} from '../../content/text'
 import {on} from '../app/actions'
 import {action} from '../app/flow'
 import {clocked,dueling,entrant,entryName,hint,mountOf,roaming,scenery,teamFlag,titleOf,townOf} from '../app/format'
-import {rankOf as rankOfWorld} from '../career'
+import {placeOf as placeInWorld} from '../career'
 import {colourOf,teamStyle} from './team'
 import {rollReel} from '../app/pages/results'
 import {career} from '../app/pages/career'
@@ -53,7 +53,7 @@ import {clockWords} from './clock-page'
 import {twoWords} from './duel-page'
 import {betterOver} from '../ride/better'
 import './stage.css'
-import {fitNames} from './fit'
+import {fitNames,overLines} from './fit'
 import './after.css'
 // What a lesson leaves behind it: the fences that still have all their rails.
 const upright=(q:Sheet)=>{const all=new Set(app.course.g.filter(g=>g.k).map(g=>g.num)).size;return {up:Math.max(0,all-new Set(q.account.jumps.filter(wrong).map(j=>j.fence)).size),all}}
@@ -150,7 +150,7 @@ const anew=(list:Offer[])=>{const o=list.find(q=>['start','again'].includes(q.ac
 let last:object|undefined
 // Who that is, under the large number: the name, the horse, and in a career the place in the world.
 function meHtml(horse:number,won:string){
- const c=app.course,p=entrant(),{first}=parts(p.name),life=c.entry?app.disk.career:undefined,world=life?.state?rankOfWorld(life):0,name=surname(p.name)
+ const c=app.course,p=entrant(),{first}=parts(p.name),life=c.entry?app.disk.career:undefined,world=life?.state?placeInWorld(life):0,name=surname(p.name)
  return `<div class="plate who"><h2>${first?`<small>${first}</small>`:''}<b style="--len:${Math.max(7,name.length)}">${name}</b></h2><p class="rides">${won}${teamFlag(p.team)}<b>${entryName(c,horse)}</b>${world?`<span>${tr`World`} ${world}</span>`:''}</p></div>`
 }
 export function after(){
@@ -188,6 +188,7 @@ export function after(){
  // what comes next.
  if(fresh&&!q.filed&&!atHome&&!first?.said)rail.after(app.lessonAt>=0&&a.done?a.clear?'lesson'+app.lessonAt:'fallen':q.said?.id??'')
  // The place is taken in one move, as soon as the page has been seen.
+ overLines(ui.querySelector<HTMLElement>('.after')!,ui.querySelector<HTMLElement>('.after>.bar')!)
  const box=ui.querySelector<HTMLElement>('.five');if(box)fitNames(box,'.name,.rode');if(box)if(fresh&&!app.cfg.reduced)setTimeout(()=>box.classList.add('placed'),260);else box.classList.add('placed')
  behind(q)
 }

@@ -7,6 +7,7 @@ import {headless} from './saddle-view'
 import {fordPlane} from './ford-plane'
 import type {Renderer} from './render'
 import {pairReflection} from './nature/mirror'
+import {alone,still} from './view/feed'
 
 type Pool=T.Mesh<T.PlaneGeometry,T.MeshStandardMaterial>
 
@@ -34,15 +35,13 @@ export function poolCamera(camera:T.PerspectiveCamera,pool:Pool,eye:T.Vector3,pl
  return true
 }
 
-export function waterMirror(sc:T.Scene,key:T.DirectionalLight,actor:T.Group,rider:T.Group){
+export function waterMirror(sc:T.Scene,actor:T.Group,rider:T.Group){
  const pools:Pool[]=[]
  sc.traverse(o=>{if((o.name==='Open water'||o.userData.crossing)&&o instanceof T.Mesh)pools.push(o as Pool)})
  // Rivers, lakes and the strand of a landscape carry one picture of the pair.
- const wild=pairReflection(sc,key,actor,rider)
+ const wild=pairReflection(sc,actor,rider)
  if(!pools.length)return wild
- const feed=new T.Scene(),camera=new T.PerspectiveCamera()
- const sun=new T.DirectionalLight(key.color,key.intensity)
- feed.add(sun,sun.target,new T.HemisphereLight(0xe0edff,0xbca588,1.45))
+ const camera=new T.PerspectiveCamera()
  const frustum=new T.Frustum(),clip=new T.Matrix4()
  const reflected=new T.Frustum(),body=new T.Sphere(new T.Vector3(),3.6)
  const surfaces=pools.map(pool=>{
@@ -56,7 +55,7 @@ export function waterMirror(sc:T.Scene,key:T.DirectionalLight,actor:T.Group,ride
   const colour=new T.BufferAttribute(new Float32Array(position.count*4),4).setUsage(T.DynamicDrawUsage)
   geometry.setAttribute('uv',uv)
   geometry.setAttribute('color',colour)
-  const target=new T.WebGLRenderTarget(plane?512:384,plane?512:256,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})
+  const target=new T.WebGLRenderTarget(plane?512:384,plane?512:256,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})
   const material=new T.MeshBasicMaterial({map:target.texture,vertexColors:true,transparent:true,depthWrite:false,
    polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})
   const image=new T.Mesh(geometry,material)
@@ -123,8 +122,6 @@ export function waterMirror(sc:T.Scene,key:T.DirectionalLight,actor:T.Group,ride
    if(!frustum.intersectsObject(pool)||!poolCamera(camera,pool,lens.position,plane))continue
    if(r.getRenderTarget())continue
    scatter(lens.position)
-   sun.position.copy(key.position)
-   sun.target.position.copy(key.target.position)
    // The pond is often in view at the far end of the course. Skip
    // the full skinned draw outside its reflected frustum. Keep the
    // banks moving even before the horse reaches the approach.
@@ -132,33 +129,31 @@ export function waterMirror(sc:T.Scene,key:T.DirectionalLight,actor:T.Group,ride
    body.center.copy(actor.position)
    body.center.y+=1.68
    const mounted=actor.visible&&reflected.intersectsSphere(body)
-   const parent=actor.parent!,visible=rider.visible,masked=!!rider.userData.headless
+   const visible=rider.visible,masked=!!rider.userData.headless
    const clear=r.getClearColor(Object.assign(new T.Color(),{a:0})),alpha=r.getClearAlpha()
    try{
     if(r instanceof T.WebGLRenderer)r.info.render.frame++
-    for(const copy of copies)feed.add(copy)
-    if(mounted){feed.add(actor);rider.visible=true;if(masked)headless(rider,false)}
+    if(mounted){rider.visible=true;if(masked)headless(rider,false)}
     r.setRenderTarget(target)
     r.setClearColor(0,0)
     const brief=economy(true)
-    try{r.render(feed,camera)}finally{economy(brief)}
+    try{alone(sc,mounted?[...copies,actor]:copies,()=>still(r,()=>r.render(sc,camera)))}finally{economy(brief)}
     image.visible=true
    }finally{
     r.setClearColor(clear,alpha)
     r.setRenderTarget(null)
-    if(mounted){parent.add(actor);rider.visible=visible;if(masked)headless(rider,true)}
-    for(const copy of copies)feed.remove(copy)
+    if(mounted){rider.visible=visible;if(masked)headless(rider,true)}
    }
   }
  }
- // The pair in this light has shaders of its own. They are made behind the loading
- // screen, not when the first water comes into view.
+ // What is mirrored may still have a shader of its own, such as a flag at a ford. They are made
+ // behind the loading screen, not when the first water comes into view.
  function warm(r:Renderer){
   wild?.warm(r)
-  const parent=actor.parent!,visible=rider.visible,masked=!!rider.userData.headless
-  feed.add(actor);rider.visible=true;if(masked)headless(rider,false)
-  try{for(const {copies,target} of surfaces){for(const c of copies)feed.add(c);r.setRenderTarget(target);r.compile(feed,camera);for(const c of copies)feed.remove(c)}}
-  finally{r.setRenderTarget(null);parent.add(actor);rider.visible=visible;if(masked)headless(rider,true)}
+  const visible=rider.visible,masked=!!rider.userData.headless
+  rider.visible=true;if(masked)headless(rider,false)
+  try{for(const {copies,target} of surfaces){r.setRenderTarget(target);alone(sc,[...copies,actor],()=>r.compile(sc,camera))}}
+  finally{r.setRenderTarget(null);rider.visible=visible;if(masked)headless(rider,true)}
  }
  return {update,warm,dispose(){wild?.dispose();for(const {target} of surfaces)target.dispose()}}
 }

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {Happens} from '../../content/ride-events'
 import {angle,skeleton} from '../../tools/jump/joints'
 import {ridden} from '../../tools/shoot/scripted'
-import {carries,crouches,keeps,leans,rears,settles,stretches,ups} from '../../web/jump/takeoff'
+import {carries,crouches,keeps,leans,rears,settles,squats,stretches,ups} from '../../web/jump/takeoff'
 import {moodAt} from '../../web/horse/reactions'
 // Up a bank he goes off again a fifth of a second after a landing. What has come back of his own way of going by then goes on from there, and not all of it in one tick.
 {const events=[{type:Happens.Landing,tick:100},{type:Happens.TakeOff,tick:123}] as any,free=(tick:number,flight:number)=>{let got=0;const s=new Float32Array(400);s[19]=flight;s[43]=.6;s[9]=1;moodAt(events,tick,s,30,tick/120,(_,f)=>{got=f});return got}
@@ -18,9 +18,11 @@ assert.equal(rears(0,.99,-1),0);assert.equal(rears(1,.5,-1),0);assert.equal(rear
 for(let t=0;t<.2;t+=.01)assert(rears(1,0,t)>=0&&Math.abs(rears(1,0,t+1/120)-rears(1,0,t))<.02)
 assert.equal(stretches(0,.99,-1),0);assert.equal(stretches(1,.45,-1),0);assert.equal(stretches(1,0,.2),0);assert(Math.abs(stretches(1,1,-1)-stretches(.96,0,0))<.001,'the neck jumps as he goes off')
 assert.equal(carries(0,.9,false,Infinity),1);assert.equal(carries(1,1,false,9),0);assert.equal(carries(1,0,true,Infinity),0);assert.equal(carries(1,.3,false,.1),0);assert.equal(carries(1,.3,false,.7),1)
+// From behind one sees him sit down before the push: not one stride too early, most of it while the hind feet reach under him, and nothing is left of it as they let go. At a gallop there is none.
+assert.equal(squats(.4,-1,5.5),0);assert(squats(.80,-1,5.5)>.8&&squats(1,-1,5.5)>.5&&squats(1,-1,5.5)<squats(.80,-1,5.5));assert.equal(squats(.2,.17,5.5),0);assert.equal(squats(1,-1,8),0)
 // However far he had got ready: the core has let go of it within a fifth of a second, and nothing that hangs on it may be cut off then. And who was still
 // getting ready in the tick before does not stop dead as he goes off: from there on, over the take-off, that was three times as hard (.0145, .0277 and .1384).
-for(let had=.3;had<=1.001;had+=.05)for(const [name,f,most] of [['forehand',(r,t)=>rears(r,1,t),.010],['neck',(r,t)=>stretches(r,1,t),.011],['carriage',(r,t)=>carries(r,1,t>=0,Infinity,t),.05]] as [string,(ready:number,time:number)=>number,number][]){
+for(let had=.3;had<=1.001;had+=.05)for(const [name,f,most] of [['forehand',(r,t)=>rears(r,1,t),.010],['neck',(r,t)=>stretches(r,1,t),.011],['quarters',(r,t)=>.105*squats(r,t,5.5),.010],['carriage',(r,t)=>carries(r,1,t>=0,Infinity,t),.05]] as [string,(ready:number,time:number)=>number,number][]){
  const v=Array.from({length:36},(_,k)=>k<6?f(Math.min(1,Math.max(0,had+(k-5)/24)),-1):f(Math.max(0,had-(k-5)/24),(k-6)/120))
  for(let k=2;k<36;k++)assert(Math.abs(v[k]-2*v[k-1]+v[k-2])<most,`${name}, ready for ${had.toFixed(2)}: cut off ${k-6} ticks after he went off, by ${(v[k]-2*v[k-1]+v[k-2]).toFixed(4)}`)
 }

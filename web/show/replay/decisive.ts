@@ -4,6 +4,7 @@
 import type {Course} from '../../../content/courses'
 import {label} from '../../../content/courses'
 import {tr} from '../../../content/text'
+import {allows} from '../../interface/verdict'
 import {ways,type Way} from '../facts'
 import type {Jump} from '../moments'
 import type {Against} from './against'
@@ -20,6 +21,9 @@ const land=70,runIn=170 // ticks of the canter behind the fence and in front of 
 const saved=(r:Round,j:Jump)=>Math.abs(j.turn)>60?(r.way.get(j.gate)?.radius??0)-j.radius:0
 const omitted=(j:Jump)=>j.related&&j.part<2&&j.walked>3?j.walked-j.strides:0
 const far=(j:Jump)=>Math.max(0,(j.report?.off??j.spot)-.3)
+// The rider went with the horse. Where the horse jumped without them (or they went first, or caught it in the mouth) nothing is praised, however
+// far the horse flew: the same limits as the words on the ride have. Rides from before revision 25 say nothing about it.
+export const together=(e:Effort)=>Math.abs(e.jump?.report?.fold??0)<=allows.fold&&(e.jump?.report?.mouth??0)<=allows.mouth
 const hard=(e:Effort)=>Math.max(...e.touches.map(t=>t.depth))
 // Seconds that somebody who was beaten on the clock lost on the way to this fence.
 const lost=(r:Round,e:Effort)=>{const q=e.jump&&r.foe?.legs.get(e.gate);return q&&q.mine-q.his}
@@ -37,16 +41,17 @@ export const rules:Rule[]=[
  {kind:'lost',is:(e,r)=>(lost(r,e)??0)>=.3,best:(e,r)=>lost(r,e)!},
  {kind:'touch',is:e=>!!e.touches.length,best:hard},
  // A clear round is won by a bolder distance or a shorter turn than the track asks for.
- {kind:'bold',is:(e,r)=>!!e.jump&&(omitted(e.jump)>0||far(e.jump)>0)&&won(r,e),best:e=>omitted(e.jump!)+far(e.jump!)},
+ {kind:'bold',is:(e,r)=>!!e.jump&&(omitted(e.jump)>0||far(e.jump)>0)&&together(e)&&won(r,e),best:e=>omitted(e.jump!)+far(e.jump!)},
  // The turn has to lead to the fence. After a gallop of six seconds nobody sees the two together.
- {kind:'turn',is:(e,r)=>!!e.jump&&e.jump.radius<16&&saved(r,e.jump)>.8&&near(r.film,e)&&won(r,e),best:(e,r)=>saved(r,e.jump!)},
- {kind:'last',is:()=>true,best:(e,r)=>r.film.efforts.indexOf(e)}
+ {kind:'turn',is:(e,r)=>!!e.jump&&e.jump.radius<16&&saved(r,e.jump)>.8&&near(r.film,e)&&together(e)&&won(r,e),best:(e,r)=>saved(r,e.jump!)},
+ // The last fence, or the last one at which the two were together.
+ {kind:'last',is:()=>true,best:(e,r)=>r.film.efforts.indexOf(e)+(together(e)?1000:0)}
 ]
 const names:Record<Exclude<Kind,'lost'>,()=>string>={out:()=>tr`Eliminated`,rail:()=>tr`Rail down`,water:()=>tr`Foot in the water`,stop:()=>tr`Refusal`,touch:()=>tr`Touched`,turn:()=>tr`Shortest turn`,bold:()=>tr`Stride left out`,last:()=>tr`Last fence`}
 // What a good fence gained, before the words about the jump itself.
-const gained:Partial<Record<Kind,(j:Jump,r:Round)=>string>>={
+const gained:Partial<Record<Kind,(j:Jump,r:Round,s:Study)=>string>>={
  turn:(j,r)=>tr`Turned on ${j.radius.toFixed(1)} m. The track gives ${r.way.get(j.gate)!.radius.toFixed(1)} m.`,
- bold:j=>omitted(j)>0?tr`${j.strides} strides where the course walks ${j.walked}.`:tr`Long take-off.`
+ bold:(j,_,s)=>omitted(j)>0?tr`${j.strides} strides where the course walks ${j.walked}.`:s.take?tr`Takes off ${s.take.metres.toFixed(1)} m in front of it.`:''
 }
 export function decisive(film:Stock,done:boolean,foe?:Against):Decisive|undefined{
  const course=film.course,r:Round={course,film,done,way:new Map(ways(course).map(w=>[w.i,w])),...(foe?{foe}:{})}
@@ -66,8 +71,8 @@ function about(film:Stock,e:Effort,kind:Kind,r:Round):Decisive{
  // A turn is shown from the landing before it, or not much earlier than it begins.
  const bend=kind==='turn'||kind==='lost'&&Math.abs(e.jump!.turn)>60&&near(film,e)?bendOf(film,landing(film,e),e.lift-40):undefined
  const start=Math.max(0,bend?Math.max(landing(film,e),Math.min(e.lift-600,bend.tight-200)):e.lift-runIn)
- const plus=e.jump?gained[kind]?.(e.jump,r):undefined,leg=kind==='lost'?r.foe!.legs.get(e.gate)!:undefined
- const what=leg?tr`${(leg.mine-leg.his).toFixed(2)} s lost`:kind==='touch'&&film.course.mode===2?tr`Touched`:names[kind as Exclude<Kind,'lost'>]()
+ const plus=e.jump?gained[kind]?.(e.jump,r,s):undefined,leg=kind==='lost'?r.foe!.legs.get(e.gate)!:undefined
+ const what=leg?tr`${(leg.mine-leg.his).toFixed(2)} s lost`:kind==='touch'&&film.course.mode===2?tr`Touched`:kind==='bold'&&!omitted(e.jump!)?tr`Long take-off`:kind==='last'&&!e.jump?.last?tr`Clear`:names[kind as Exclude<Kind,'lost'>]()
  return {gate:e.gate,label:name,what,kind,from:start,to:Math.min(film.ticks,e.down+(e.stop?110:land)),study:s,head:tr`Fence ${name}`+', '+what,say:leg?[{when:'before',text:tr`${leg.mine.toFixed(2)} s from fence ${leg.from}. ${r.foe!.name} needs ${leg.his.toFixed(2)} s.`}]:[...plus?[{when:'before' as const,text:plus}]:[],...s.say],...bend?{bend}:{}}
 }
 // Whether the turn leads to the fence.

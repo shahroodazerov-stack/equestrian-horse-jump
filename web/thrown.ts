@@ -26,7 +26,7 @@ type Kind=keyof typeof cell
 const linear=(r:number,g:number,b:number)=>new T.Color().setRGB(r/255,g/255,b/255,T.SRGBColorSpace)
 
 export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Ground,y:number},loose=false,light:readonly number[]=[.7,.65,.56]){
- const capacity=low?1400:5600
+ const capacity=low?2000:9000
  const g=new T.InstancedBufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,-1,1,0,1,1,0],3))
  g.setAttribute('normal',new T.Float32BufferAttribute([0,0,1,0,0,1,0,0,1,0,0,1],3))
@@ -196,7 +196,7 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
   // What the physics saw this hoof tear loose. Then lumps and sods fly as real ones (web/clods/), and grains and
   // dust are as many as the litres of this print ask for: more out of a deep hole, next to none off firm ground.
   const lost=kick&&ground!=='water'?(mesh.userData.lost as ((m:Impression)=>number|undefined)|undefined)?.(m):undefined
-  const plenty=lost===undefined?1:Math.min(1.9,Math.max(.25,Math.sqrt(lost/(ground==='sand'?.030:.024))))
+  const plenty=lost===undefined?1:ground==='sand'?Math.min(2.2,Math.max(.85,Math.sqrt(lost/.018))):Math.min(1.9,Math.max(.25,Math.sqrt(lost/.024)))
   // ahead and out are metres a second along and across the direction of travel.
   const fly=(kind:Kind,ahead:number,out:number,up:number,drag:number,s0:number,s1:number,life:number,col:T.Color,shade:number,alpha:number,from=.05,lift=.01,wait=1.6)=>{
    if(lost!==undefined&&(kind==='clod'||kind==='torn'))return
@@ -246,12 +246,16 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
     times((hind?3.2+9*h:.8)*e*clip((m.speed-4.2)/3),()=>fly('clod',-(.5+2.2*r()),(r()-.5)*1.7,2.7+2.1*r()**1.5,.2,.006+.010*r()**2,.005,1.2,clump,.8+.4*r(),1.,.05,.02))
     // The toe leaves last and flings a tongue of sand after itself. It opens as it flies.
     const tongue=(r()-.5)*.5
-    times(84*e*n,()=>{const g=r()**1.3;fly('grains',-(.35+3.1*g)*e,(tongue+(r()-.5)*(.5+.6*r()))*(.35+g)*e,(.30+1.9*g+1.3*r()**2)*e,1.2,.014+.012*r(),.07+.17*r()**2+.06*h,.5+.4*g,grain,.62+.62*r(),.46+.44*r(),.03+.08*r(),.01,9)})
+    times(110*e*n,()=>{const g=r()**1.3;fly('grains',-(.35+3.4*g)*e,(tongue+(r()-.5)*(.6+.7*r()))*(.35+g)*e,(.35+2.2*g+1.5*r()**2)*e,1.1,.016+.014*r(),.08+.19*r()**2+.07*h,.6+.4*g,grain,.60+.62*r(),.55+.42*r(),.03+.08*r(),.01,9)})
+    // Around it the single crumbs, flung wide. In a photograph they are what one sees first: a hundred dots, each on
+    // its own arc, as high as his hocks at the canter and over the lowest rail when he takes off.
+    times(90*e*n,()=>{const g=r()**.8;fly('grains',-(.6+4.2*g)*e,(tongue*.6+(r()-.5)*1.5)*(.5+.8*g)*e,(.7+2.9*r()**1.4)*e,.55,.008+.014*r()**2,.016+.026*r()**2,1.2,r()<.3?clump:grain,.62+.55*r(),.85+.15*r(),.04+.08*r(),.02,10)})
     times(44*e*n,()=>fly('clod',-(.3+2.9*r())*e,(r()-.5)*1.3*e,(.7+2.2*r())*e,.6,.003+.013*r()**2.4,.004,.9,clump,.8+.5*r(),1.,.05,.02))
     times((11+16*h)*(1-damp)*e,()=>fly('mist',-(.2+1.5*r())*e,(r()-.5)*.9*e,(.20+.55*r())*e,2.6,.06,.20+.22*r()**2+.22*h*r(),.6+.8*h*r()+.3*r(),grain,.98,.085+.05*r(),.05,.05))
     return
    }
-   times(52*e*n,a=>{const q=(.5+1.7*r())*e;fly('grains',Math.cos(a)*q+.45*e,Math.sin(a)*q,(.28+1.5*r()**1.6)*e,1.7,.014+.010*r(),.06+.13*r()**2+.06*h,.6,grain,.62+.62*r(),.44+.42*r(),.06+.05*r(),.01,4)})
+   times(84*e*n,a=>{const q=(.5+1.7*r())*e;fly('grains',Math.cos(a)*q+.45*e,Math.sin(a)*q,(.28+1.5*r()**1.6)*e,1.7,.014+.010*r(),.06+.13*r()**2+.06*h,.6,grain,.62+.62*r(),.44+.42*r(),.06+.05*r(),.01,4)})
+   times(56*e*n,a=>{const q=(.6+2.6*r())*e;fly('grains',Math.cos(a)*q+.5*e,Math.sin(a)*q,(.6+2.2*r()**1.4)*e,.6,.008+.012*r()**2,.015+.024*r()**2,1.,r()<.3?clump:grain,.62+.55*r(),.85+.15*r(),.07+.05*r(),.02,5)})
    times(26*e*n,a=>{const q=(.3+2.*r())*e;fly('clod',Math.cos(a)*q+.3*e,Math.sin(a)*q,(.5+1.7*r())*e,.6,.0025+.009*r()**2,.0035,.8,clump,.8+.5*r(),1.,.07)})
    times((9+18*h)*(1-damp)*e,a=>{const q=(.25+.9*r()+.4*h)*e;fly('mist',Math.cos(a)*q,Math.sin(a)*q,(.12+.42*r())*e,2.6,.06,.18+.20*r()**2+.24*h*r(),.5+.8*h*r()+.3*r(),grain,.98,.075+.04*r(),.07,.05)})
   }else{

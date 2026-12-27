@@ -67,7 +67,7 @@ export const gusts:Record<string,readonly Gust[]>={
   {name:'Spindle and old man\u2019s beard',in:'open',of:[['bracken',.5],['spindle',.8],['clematis',.8]],share:1.2},
   {name:'Nettles, rushes, a few thistles',in:'open',of:[['rush',.8],['nettle',.8],['bracken',.6],['thistle',.28]],share:.8},
   {name:'Under the beeches',in:'open',of:[['bracken',.9],['beech',.7]],long:[20,34],share:1.3},
-  {name:'Garlands of the trials',in:'open',of:[['bracken',.9],['spindle',.4]],over:[['garland',3]],long:[26,36],share:.35},
+  {name:'Spindle beside the ride',in:'open',of:[['bracken',.9],['spindle',.4]],long:[26,36],share:.35},
   {name:'Low bracken before the house',in:'view',of:[['rush',.7],['nettle',.4]]},
   {name:'Bracken in the ride',in:'wood',of:[['bracken',1.4],['nettle',.2]]},
   {name:'Grey beards',in:'wood',of:[['bracken',1],['clematis',.5]],long:[22,32]},
@@ -190,23 +190,27 @@ export function companyOf(r:Relief,low:boolean):readonly Friend[]{
 
 // THE SKIN. Sprays and fronds are cut from their sheets, stems have a colour in each corner.
 const sheets=new Map<string,readonly (T.Texture|undefined)[]>()
-export async function loadCompany(id:string){
+export async function loadCompany(land:string){await Promise.all([land,land+'-feet'].map(fetched))}
+async function fetched(id:string){
  const l=lands[id];if(!l||sheets.has(id))return
  sheets.set(id,await Promise.all(l.twigs.flatMap(t=>[twigSheet(t.sheet,true),twigSheet(t.sheet+'-n',false)])).catch(()=>[]));void picture
 }
-function skin(r:Relief,clock:T.IUniform<number>){
- const own=sheets.get(r.c.land!)??[],flora=herbSheets()[lands[r.c.land!].herbs],none=new T.DataTexture(new Uint8Array([0,0,0,0]),1,1);none.needsUpdate=true
+export function skin(r:Relief,clock:T.IUniform<number>,feet=false){
+ const own=sheets.get(r.c.land!+(feet?'-feet':''))??[],flora=herbSheets()[lands[r.c.land!].herbs],none=new T.DataTexture(new Uint8Array([0,0,0,0]),1,1);none.needsUpdate=true
  const m=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,name:'Company'}),u={breath,wake,clock,crisp,twig0:{value:own[0]??none},relief0:{value:own[1]??none},twig1:{value:own[2]??none},relief1:{value:own[3]??none},herb:{value:flora??none}}
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,u)
   s.vertexShader=`attribute vec4 leaf;flat varying float skin_;varying float thin_,open_;varying vec2 cut_;varying vec3 along_,over_;uniform float clock;${windShader}${wakeShader}\n`+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
    skin_=leaf.x;thin_=leaf.y;open_=leaf.w;cut_=uv;bool hung=leaf.w>1.5;if(hung)open_-=2.;
+   // The boxes that throw its shadow (batch.ts) carry the same coat and are never drawn with it.
+#ifdef USE_BATCHING
    {mat3 B=mat3(batchingMatrix);vec2 at=batchingMatrix[3].xz;vec3 P=(batchingMatrix*vec4(position,1.)).xyz;float size=length(B[1]),own=fract(at.x*.37+at.y*.71)*6.28,gust=gustAt(P.xz,clock),f=leaf.z*size;
     vec2 push=breath.xy*gust*(.10+.07*sin(clock*2.1+own+position.x*3.))+vec2(sin(clock*3.3+own*1.7+position.z*5.),cos(clock*2.7+own+position.x*4.))*.022*(.3+gust);
     // He comes by: it gives way to him, is dragged along a little by the air behind him, and swings back.
     vec2 b=bow(P.xz)*(hung?.60:1.80),go=wake[0].xy-wake[1].xy;float l=length(go),near_=smoothstep(4.4,1.2,distance(P.xz,wake[0].xy-go*.4))*wake[0].z;if(l>.01&&l<6.)b+=go/l*near_*(hung?.46:.62)*(.8+.2*sin(clock*19.+own+position.x*7.));b*=min(1.,.62/max(.62,length(b)));
     push=(push+b)*f;vec3 w=vec3(push.x,-dot(push,push)*.42/max(.4,leaf.z),push.y);transformed+=(transpose(B)*w)/(size*size);
     // Far off it sinks into the grass it stands in.
-    if(!hung)transformed.y*=1.-smoothstep(92.,112.,distance(at,cameraPosition.xz));}`)
+    if(!hung)transformed.y*=1.-smoothstep(92.,112.,distance(at,cameraPosition.xz));}
+#endif`)
   s.fragmentShader=`flat varying float skin_;varying float thin_,open_;varying vec2 cut_;uniform sampler2D twig0,relief0,twig1,relief1,herb;float deep_=1.;vec3 bump_=vec3(0.,0.,1.);${edges}\n`+s.fragmentShader.replace('#include <map_fragment>',`
     if(skin_>.5){vec4 s_;vec2 wide_=vec2(textureSize(herb,0));
      if(skin_>2.5)s_=texture2D(herb,cut_,-1.1);

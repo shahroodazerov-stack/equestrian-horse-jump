@@ -27,11 +27,25 @@ export function sight(o:Sight,now:number,phase:number,ahead:number,up:number,sid
 // Who wears a scarf around the neck.
 export const scarves=new Set(['seated19','seated20','seated23','seated25','standing6','standing11','rail15','rail16'])
 // The same figure sits in many seats. Its hair is a little darker here and fairer there, and what is grey stays grey.
-export function hairOf(ink:number,phase:number){
- const c=[ink%256,floor(ink/256)%256,floor(ink/65536)],grey=max(...c)-min(...c)<20,t=part(phase*11.3),u=part(phase*5.9)-.5
- const tone=grey?[1+.12*u,1+.12*u,1+.12*u]:t<.30?[.80,.78,.78]:t<.62?[1+.16*u,1+.10*u,1]:t<.86?[1.24,1.18,1.06]:[1.42,1.36,1.18]
+// Half the sheet is ash blonde or silver, and under the lamps of a hall both are white. In a real stand most heads are
+// brown: `brown` is how many of the pale ones are, two in three of them nearly black. The far pictures follow in paleHeads.
+const dark=[46,34,27],chestnut=[74,55,43]
+export function hairOf(ink:number,phase:number,brown=0){
+ let c=[ink%256,floor(ink/256)%256,floor(ink/65536)];const pale=min(...c)>90,was=c
+ if(pale&&part(phase*7.9)<brown)c=part(phase*13.7)<.66?dark:chestnut
+ // Warm light makes red hair of every warm brown, and in a real stand one in thirty has it.
+ if(c!==was||max(...c)<90&&part(phase*17.9)>.12){const m=.3*c[0]+.6*c[1]+.1*c[2];c=c.map(v=>v+.24*(m-v))}
+ const grey=pale&&max(...was)-min(...was)<20&&c===was||max(...was)-min(...was)<20&&!pale,t=part(phase*11.3),u=part(phase*5.9)-.5
+ const tone=grey?[1+.12*u,1+.12*u,1+.12*u]:pale&&c===was?[.96+.12*u,.94+.10*u,.92+.08*u]:t<.30?[.80,.78,.78]:t<.62?[1+.16*u,1+.10*u,1]:t<.86?[1.16,1.13,1.06]:[1.30,1.26,1.16]
  return c.reduce((n,v,i)=>n+min(255,Math.round(v*tone[i]))*256**i,0)
 }
+// The same for the pictures of those further away: pale hair is what has no colour above the nape and is no cloth.
+export const maneOf=(phase:string)=>`(fract(${phase}*7.9)<browns?(fract(${phase}*13.7)<.66?1.:2.):0.)`
+export const paleHeads=`
+ vec3 paleHeads(vec3 c,float cloth,float mane_){
+  if(mane_<.5)return c;float most=max(c.r,max(c.g,c.b)),l=dot(c,vec3(.2126,.7152,.0722)),none=(1.-smoothstep(.38,.50,(most-min(c.r,min(c.g,c.b)))/max(most,.004)))*smoothstep(.06,.10,l)*(1.-cloth);
+  return mix(c,(mane_<1.5?vec3(.0265,.0186,.0145):vec3(.0745,.0502,.0370))*clamp(l/.155,.5,1.5),none);
+ }`
 export const headGL=`
  uniform mediump sampler2DArray heads,headSlopes;
  vec3 ink_(float n){vec3 c=vec3(mod(n,256.),mod(floor(n/256.),256.),floor(n/65536.))/255.;return c*c;}

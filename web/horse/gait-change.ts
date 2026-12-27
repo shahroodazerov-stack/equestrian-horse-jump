@@ -51,8 +51,13 @@ const fenceOf=(s:Float32Array,faces=s[24]):Had=>({fence:s[20],next:faces,left:s[
 // The core steers with every beat, and what bends him for a turn is the turn of a whole stride (32).
 // His doubt of a fence (184) fades by a twentieth in every tick and ends at once, and the neck stood still in the next: a sixth of a second.
 // Whether he is on his way (AWAY) or belongs to the next fence already goes the same way.
-export const GOES=-1,LONG=-2,SHORT=-3,AWAY=-4
-const slow=[5,13,St.Leg,161,162,163,GOES,156,St.Against,4,St.Bend,36,49,57,14,St.Heat,48,56,11,St.Weight,LONG,SHORT,32,AWAY,St.Wavers],bows=[38,40,20,132,24,70,60,60,30,24,12,16,10,10,12,70,10,10,30,18,56,56,60,56,20],read=(s:Float32Array,place:number)=>place===GOES?clip(s[5]):place===LONG?paced(s,1):place===SHORT?paced(s,-1):place===AWAY?paced(s,0):s[place]
+export const GOES=-1,LONG=-2,SHORT=-3,AWAY=-4,DOUBT=-5,PAST=-6
+// The core works a doubt out for whatever fence he has in sight. On the way round a turn that is often one that he has jumped already, crooked and 20
+// metres away: of thirty doubts in 32 rounds one was about the fence he went to, and at the others the whole horse shied from nothing. What is
+// left of such a one when he sees the right fence fades by 2 a second (ride33.cpp). Who has lost his way and goes to another fence may doubt it.
+// PAST is on which side of the fence he comes, in metres. Who comes at the middle of it has a side all the same.
+const his=(s:Float32Array)=>s[20]===s[24]||s[21]<8
+const slow=[5,13,St.Leg,161,162,163,GOES,156,St.Against,4,St.Bend,36,49,57,14,St.Heat,48,56,11,St.Weight,LONG,SHORT,32,AWAY,DOUBT,PAST],bows=[38,40,20,132,24,70,60,60,30,24,12,16,10,10,12,70,10,10,30,18,56,56,60,56,20,60],read=(s:Float32Array,place:number)=>place===GOES?clip(s[5]):place===LONG?paced(s,1):place===SHORT?paced(s,-1):place===AWAY?paced(s,0):place===DOUBT?his(s)?s[St.Wavers]:0:place===PAST?s[20]<0?0:s[22]+(s[20]%2?.35:-.35):s[place]
 // The canter of a ring goes from 4.7 to 7.5 metres a second. Long from 5.95 on and all of it at 6.9, short from 5.7 down and all of it at
 // 4.7. From two and a half strides away he belongs to the fence, but who comes short stays so until the last one.
 function paced(s:Float32Array,way:1|-1|0){
@@ -61,13 +66,18 @@ function paced(s:Float32Array,way:1|-1|0){
  if(!way)return far(.9,2.4)
  return way>0?smooth((s[4]-5.95)/.95)*far(.9,2.4):(1-smooth((s[4]-4.7)/1))*far(.3,1.1)
 }
-type Line={seen:Float32Array,sure:Uint8Array}
+type Line={seen:Float32Array,sure:Uint8Array,others?:Float32Array}
 const lines=new WeakMap<object,Line[]>(),line=(size:number):Line=>({seen:new Float32Array(size).fill(NaN),sure:new Uint8Array(size)})
 function calmed(ride:object,s:Float32Array,before:number,goes:boolean){
  let known=lines.get(ride);if(!known)lines.set(ride,known=slow.map(()=>line(9000)))
  const tick=Math.round(s[0]),under=Math.floor(s[0]),part=s[0]-under;return slow.map((place,i)=>{
   if(tick>=known[i].seen.length){const more=line(tick+9000);more.seen.set(known[i].seen);more.sure.set(known[i].sure);known[i]=more}
-  const {seen,sure}=known[i],own=read(s,place)
+  const {seen,sure}=known[i];let own=read(s,place)
+  if(place===DOUBT){
+   const o=known[i].others??=new Float32Array(9000);if(tick>=o.length){(known[i].others=new Float32Array(tick+9000)).set(o)}
+   const all=known[i].others!,was=Math.round(before);if(!part)all[tick]=his(s)?goes&&tick>was?all[was]*Math.exp(-2*(tick-was)/120):all[tick]:s[St.Wavers]
+   own=his(s)?Math.max(0,own-all[under]-.02*smooth(all[under]/.02)):0
+  }
   // A fast screen and a slow replay draw between two ticks, up to twenty pictures from one to the next. None of them is another ride: each
   // once wiped out all that was known, and withers, croup and neck went by the bare numbers of the core again.
   if(part?!sure[tick]:true){
@@ -99,7 +109,9 @@ export const letGo=(s:Float32Array)=>{const c=now.get(s);return c?.tick===s[0]&&
 // The fence that he goes to or over, if it is not the one whose turn it is: who has lost his way may jump another and go on, for eight
 // faults. The core keeps the number of the next one all the while (24). To his back it was no fence at all until he was off the
 // ground, and then the whole horse was thrown up by 14 cm in one tick.
-function facing(s:Float32Array,flies?:number){const i=s[19]>=0?flies===s[46]?undefined:flies:s[20];return i!==undefined&&i>0&&i!==s[24]?i:undefined}
+// Nobody jumps out of a walk: who has said no and is sent on right in front of the wall sees the one that he has just jumped for eight ticks each
+// time, and his neck went up for it by three degrees in one tick and came down again in another.
+function facing(s:Float32Array,flies?:number){const i=s[19]>=0?flies===s[46]?undefined:flies:s[20];return i!==undefined&&i>0&&i!==s[24]&&(s[19]>=0||s[6]>1)?i:undefined}
 // The one that he is in the air over: the core counts on in the middle of the flight. Between two ticks he is off already before the
 // tick of the take-off is over.
 function overOf(s:Float32Array,ride:object){

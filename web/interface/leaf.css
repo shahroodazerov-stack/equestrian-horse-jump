@@ -11,19 +11,22 @@
 .lined:has(.tabs) .columns{margin:2vh 0 1.8vh}
 .columns .lines{flex:none;justify-content:flex-start;margin-top:0;margin-bottom:0;padding-bottom:.4rem}
 .columns .lines button{font-size:1.32rem;padding-block:.42rem .44rem}
-/* Two groups stand below each other with a line between them, and leave the picture alone. */
+/* Two groups stand below each other with a line between them: the championships large, and the rounds
+   that are ridden on their own small and quiet beneath. */
 .two .columns{flex-direction:column}
-.two .columns .lines button{font-size:1.24rem;padding-block:.28rem .3rem}
+.two .columns .lines button{font-size:1.9rem;padding-block:.3rem .32rem}
+.two .columns .lines+.lines button{font-size:1.06rem;padding-block:.2rem .22rem}
+.two .columns .lines+.lines button:not(.here){color:var(--soft)}
 .two .lines+.lines:before{content:'';width:3.4rem;height:.15rem;margin:.75rem 0 .75rem 1rem;background:var(--white)}
 .lined .told{display:block;margin:0 0 1.5rem;min-height:5.4rem}
 .lined .told:empty{display:none}
 /* One strip of plates, a cell for each number, and what is to be said in the strip below. */
-.told .numbers{display:flex;gap:1px;width:max-content;max-width:100%;margin:0;white-space:nowrap}
-.told .numbers>div{padding:.72rem 1.2rem .8rem;background:var(--plate);border-top:1px solid var(--rim)}
-.told dt{font-size:1rem;font-weight:560;font-stretch:96%;line-height:1;color:var(--soft)}
-.told dd{margin:.5rem 0 0;font-size:1.7rem;font-weight:850;font-stretch:125%;line-height:1;color:var(--white)}
-.told p{width:max-content;margin-top:1px;padding:.56rem 1.2rem .62rem;background:var(--plate);font-size:1.16rem;font-weight:560;font-stretch:96%;line-height:1.24;color:var(--white);max-width:min(100%,44rem)}
-.told p:first-child{border-top:1px solid var(--rim)}
+:where(.stage) .told .numbers{display:flex;gap:1px;width:max-content;max-width:100%;margin:0;white-space:nowrap}
+:where(.stage) .told .numbers>div{padding:.72rem 1.2rem .8rem;background:var(--plate);border-top:1px solid var(--rim)}
+:where(.stage) .told dt{font-size:1rem;font-weight:560;font-stretch:96%;line-height:1;color:var(--soft)}
+:where(.stage) .told dd{margin:.5rem 0 0;font-size:1.7rem;font-weight:850;font-stretch:125%;line-height:1;color:var(--white)}
+:where(.stage) .told p{width:max-content;margin-top:1px;padding:.56rem 1.2rem .62rem;background:var(--plate);font-size:1.16rem;font-weight:560;font-stretch:96%;line-height:1.24;color:var(--white);max-width:min(100%,44rem)}
+:where(.stage) .told p:first-child{border-top:1px solid var(--rim)}
 .lined .was{margin-left:1rem;font-size:1.1rem;font-weight:600;font-stretch:92%;align-self:center}
 @media (max-width:760px),(max-aspect-ratio:10/11){
  /* The longest title in another language is on the page too, at every size of the text. */
@@ -32,18 +35,26 @@
  /* The plate under a line stands out to the left, so the box that scrolls begins there too. */
  .lined .columns.columns{margin:.4rem -1rem .8rem;padding-inline:1rem}
  .lined .columns .lines button{margin-left:-1rem}.two .lines+.lines:before{margin-left:0}
- .columns .lines button,.two .columns .lines button{font-size:1.12rem;padding-block:.36rem}
- .told .numbers{flex-wrap:wrap}.told .numbers>div{padding:.5rem .8rem .56rem}.told dd{font-size:1.2rem;margin-top:.3rem}.told p{font-size:1.02rem;padding-inline:.8rem}
+ .columns .lines button{font-size:1.12rem;padding-block:.36rem}
+ .two .columns .lines button{font-size:1.4rem;padding-block:.34rem}.two .columns .lines+.lines button{font-size:1.02rem;padding-block:.34rem}
+ :where(.stage) .told .numbers{flex-wrap:wrap}:where(.stage) .told .numbers>div{padding:.5rem .8rem .56rem}:where(.stage) .told dd{font-size:1.2rem;margin-top:.3rem}:where(.stage) .told p{font-size:1.02rem;padding-inline:.8rem}
  .lined .told{margin-bottom:.6rem;min-height:0}
 }
 @media (max-height:590px) and (min-aspect-ratio:11/10){
  .lined h1{font-size:2.3rem}
  .lined .tabs{margin-top:.3rem}
  .columns{margin:1.4vh 0 .4rem;gap:0 1.6rem}
- .columns .lines button,.two .columns .lines button{font-size:1.02rem;padding-block:.24rem}
+ .columns .lines button{font-size:1.02rem;padding-block:.24rem}
+ .two .columns .lines button{font-size:1.36rem;padding-block:.24rem}.two .columns .lines+.lines button{font-size:.96rem;padding-block:.22rem}
  .two .columns.columns{overflow:hidden auto;margin-inline:-1rem;padding-inline:1rem}.two .columns .lines{overflow:visible}
  .two .lines+.lines:before{margin-block:.4rem}
- .told .numbers>div{padding:.4rem .9rem .44rem}.told dt{font-size:.94rem}.told dd{margin-top:.2rem;font-size:1.1rem}
- .told p{display:none}
+ :where(.stage) .told .numbers>div{padding:.4rem .9rem .44rem}:where(.stage) .told dt{font-size:.94rem}:where(.stage) .told dd{margin-top:.2rem;font-size:1.1rem}
+ :where(.stage) .told p{display:none}
  .lined .told{margin-bottom:.4rem;min-height:0}
+}
+/* A list that goes on below fades out there, and stands whole when one has come to its end. */
+@property --below{syntax:'<length>';inherits:false;initial-value:0px}
+@supports (animation-timeline:scroll()){
+ .lined :is(.columns,.lines){mask:linear-gradient(#000 calc(100% - var(--below)),#0000) no-clip;animation:below linear both;animation-timeline:scroll(self)}
+ @keyframes below{from,90%{--below:3.4rem}to{--below:0px}}
 }

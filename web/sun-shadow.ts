@@ -23,7 +23,7 @@ export function shareSun(){
  T.ShaderChunk.lights_fragment_begin=lead.replace(ask,'( directLight.visible && receiveShadow && directLight.color != vec3( 0. ) ) ? getShadow( directionalShadowMap[ i ]')+`
   #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1
    #if UNROLLED_LOOP_INDEX == 0
-   directLight.color*=cloudShade(directionalLights[ 1 ].color,cameraPosition-vViewPosition*mat3(viewMatrix));
+   directLight.color*=cloudShade(directionalLights[ 1 ].color,cameraPosition-vViewPosition*mat3(viewMatrix))*fieldShade(directionalLights[ 1 ].color,cameraPosition-vViewPosition*mat3(viewMatrix));
    if(receiveShadow&&directionalLights[ 1 ].color.g<=0.)directLight.color*=highShade(directionalShadowMap[ 1 ],directionalLightShadows[ 1 ].shadowMapSize,directionalLightShadows[ 1 ].shadowIntensity,directionalLightShadows[ 1 ].shadowBias,directionalLightShadows[ 1 ].shadowRadius,vDirectionalShadowCoord[ 1 ]);
    #if NUM_DIR_LIGHT_SHADOWS > 2
    directLight.color*=followSpot(directionalLights[ 1 ].color,cameraPosition-vViewPosition*mat3(viewMatrix),inverseTransformDirection(directLight.direction,viewMatrix));
@@ -43,19 +43,34 @@ export function shareSun(){
 // round beam. Where it stands travels in the colour of the distant light, as clouds do: red
 // and blue are the metres along x and z, green is minus ten less the half width of the beam.
 // Round it lies the ring of the second operator, who has the whole line in his: wider, much
-// weaker, with the same clean edge.
+// weaker. An operator sets a follow spot a little out of focus, so its rim is a soft band of .8 metres (twice 'edge') and
+// not a line. It was a twentieth of the width before and looked cut out of paper.
 // On the lap of honour each lamp goes with a horse of its own and has no ring round it. The
 // place of the second one travels in the two offsets of the distant shadow, which has nothing to
 // throw while the house lights are down.
-export const beams={high:1.25,wide:5.4,share:.30,edge:.045}
+export const beams={high:1.25,wide:5.4,share:.30,edge:.40}
 export const spotAt=(light:T.DirectionalLight,x:number,z:number,half:number,other:readonly [number,number]=[x,z],lap=false)=>{light.intensity=1;light.color.setRGB(x,(lap?-20:-10)-half,z);light.shadow.bias=other[0];light.shadow.normalBias=other[1]}
+// One field of sun, under the glass roof in Paris. The panes are old and dull and most of what comes through them is
+// spread, so the whole ring lies under one great soft lamp; over a few bays the glass is clear, and there the sun itself
+// lies on the sand. Where it is travels in the colour of the distant light as well: red and blue are the metres along x and z,
+// and green is below minus one and over minus three, two less the share of the sun that is left outside the field. 'half' is its size along
+// x and z, 'edge' how many metres its border is wide, and 'lean' how far the light goes sideways for each metre down.
+export const field={half:[27,12.5],edge:5.5,lean:[.740,-.621],turn:.16} as const
+export const fieldAt=(light:T.DirectionalLight,x:number,z:number,outside:number)=>{light.intensity=1;light.color.setRGB(x,-2-outside,z)}
 const followShader=`
+ float fieldShade(vec3 kind,vec3 at){
+  if(kind.g>-1.||kind.g<-3.)return 1.;
+  vec2 p=at.xz-at.y*vec2(${field.lean.map(v=>v.toFixed(3))})-kind.rb;
+  p=vec2(p.x*${Math.cos(field.turn).toFixed(4)}+p.y*${Math.sin(field.turn).toFixed(4)},p.y*${Math.cos(field.turn).toFixed(4)}-p.x*${Math.sin(field.turn).toFixed(4)});p.y+=.9*sin(p.x*.17+1.);
+  vec2 in_=1.-smoothstep(vec2(${field.half.map(v=>(v-field.edge).toFixed(2))}),vec2(${field.half.map(v=>(v+field.edge).toFixed(2))}),abs(p));
+  return mix(-2.-kind.g,1.,in_.x*in_.y);
+ }
  float followSpot(vec3 where,vec3 at,vec3 lamp){
   if(where.g>=-8.)return 1.;
   vec3 v=at-vec3(where.r,${beams.high},where.b);v-=lamp*dot(v,lamp);
   float r=length(v),half_=-10.-where.g,ring_=half_>9.?0.:${beams.share.toFixed(2)};if(half_>9.)half_-=10.;
-  float in_=1.-smoothstep(half_*(1.-${beams.edge}),half_*(1.+${beams.edge}),r);
-  return max(in_*(1.-.22*r*r/(half_*half_)),ring_*(1.-smoothstep(${(beams.wide*(1-beams.edge)).toFixed(3)},${(beams.wide*(1+beams.edge)).toFixed(3)},r)));
+  float in_=1.-smoothstep(half_-${beams.edge.toFixed(2)},half_+${beams.edge.toFixed(2)},r);
+  return max(in_*(1.-.22*r*r/(half_*half_)),ring_*(1.-smoothstep(${(beams.wide-beams.edge).toFixed(3)},${(beams.wide+beams.edge).toFixed(3)},r)));
  }
 `
 
@@ -167,13 +182,12 @@ export function distantSun(sc:T.Scene,axis:T.Vector3,size:number,reach:{x:number
  camera.updateProjectionMatrix()
  sc.add(light,light.target)
  let cx=NaN,cz=NaN
- const centre=(x:number,z:number)=>{
-  cx=x;cz=z
+ const aim=(x:number,z:number)=>{
   light.target.position.set(x,0,z)
   light.position.copy(light.target.position).addScaledVector(sun,230)
   light.updateMatrixWorld();light.target.updateMatrixWorld()
-  light.shadow.needsUpdate=true
  }
+ const centre=(x:number,z:number)=>{cx=x;cz=z;aim(x,z);light.shadow.needsUpdate=true}
  centre(0,reach.mid)
  const casts=(o:T.Object3D)=>{
   if(!(o instanceof T.Mesh)||o.userData.noShadow)return false
@@ -183,37 +197,87 @@ export function distantSun(sc:T.Scene,axis:T.Vector3,size:number,reach:{x:number
   if((o.geometry as T.InstancedBufferGeometry).isInstancedBufferGeometry&&!(o instanceof T.InstancedMesh)&&!o.customDepthMaterial)return false
   return !(m.transparent&&!m.alphaTest)&&m.depthWrite!==false&&!o.userData.groundGrid&&!(m instanceof T.ShaderMaterial)
  }
+ // One picture for the map alone. `only` leaves out what is not of this part, `onto` keeps what is drawn there already.
+ const draw_=(r:T.WebGLRenderer,moving:T.Object3D[],only?:(o:T.Object3D)=>boolean,onto=false)=>{
+  const changed:[T.Object3D,boolean][]=[],seen=moving.map(o=>o.visible)
+  const hidden:T.Object3D[]=[]
+  // This picture is for one map. The others would be drawn along with it, and once more a moment later.
+  const waiting:[T.LightShadow,boolean,boolean][]=[]
+  for(const o of moving)o.visible=false
+  sc.traverse(o=>{
+   if(o.userData.horizon&&o.visible){o.visible=false;hidden.push(o)}
+   const other=o!==light&&(o as T.DirectionalLight).isLight&&o.castShadow?(o as T.DirectionalLight).shadow:undefined;if(other&&(other.autoUpdate||other.needsUpdate)){waiting.push([other,other.autoUpdate,other.needsUpdate]);other.autoUpdate=other.needsUpdate=false}
+   if(o instanceof T.Mesh){const v=casts(o)&&(!only||only(o));if(v!==o.castShadow){changed.push([o,o.castShadow]);o.castShadow=v}}
+  })
+  sc.updateMatrixWorld()
+  // Shadow maps are filled during a frame. Aim at empty sky so that
+  // this one submits nothing else. Whatever is never culled would be drawn all the same.
+  const back=r.getRenderTarget(),draw=r.renderBufferDirect,wipe=r.clear
+  r.renderBufferDirect=(eye,...of)=>{if(eye!==away)draw.call(r,eye,...of)}
+  if(onto)r.clear=(...of)=>{if(r.getRenderTarget()!==light.shadow.map)wipe.apply(r,of)}
+  try{r.setRenderTarget(blind);r.render(sc,away)}
+  finally{
+   r.renderBufferDirect=draw;if(onto)r.clear=wipe
+   r.setRenderTarget(back)
+   for(const [o,v] of changed)o.castShadow=v
+   for(const [q,auto,needs] of waiting){q.autoUpdate=auto;q.needsUpdate=needs}
+   for(const o of hidden)o.visible=true
+   moving.forEach((o,i)=>o.visible=seen[i])
+  }
+ }
+ // ACROSS THE COUNTRY the map goes along with him: every 25 metres it is drawn anew around the place where he is. All of it in one
+ // picture was forty to seventy calls and up to a million triangles more than its neighbours had. So the next map is drawn a few
+ // things at a time over a dozen pictures, onto a second sheet that nobody reads yet, and then the two change places. A tenth of
+ // a second later he has come one metre, and the picture changes in one moment as it did before.
+ type Work={x:number,z:number,k:number,parts:number,part:Map<T.Object3D,number>}
+ let spare:T.WebGLRenderTarget|undefined,work:Work|undefined
+ // Both sheets are there before the ride. They share one depth buffer, which only the drawing needs.
+ const sheets=(r:T.WebGLRenderer)=>{
+  const depthTexture=new T.DepthTexture(light.shadow.mapSize.x,light.shadow.mapSize.y),sheet=()=>{const t=new T.WebGLRenderTarget(light.shadow.mapSize.x,light.shadow.mapSize.y,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthTexture});r.initRenderTarget(t);return t}
+  light.shadow.map=sheet();spare=sheet();light.shadow.map.texture.name=spare.texture.name='Distant shadow.shadowMap'
+ }
+ const end=light.shadow.dispose.bind(light.shadow);light.shadow.dispose=()=>{end();spare?.dispose();light.shadow.map=null;spare=work=undefined}
+ const step=reach.x*.3,old=new T.Matrix4()
+ const plan=(x:number,z:number,moving:T.Object3D[]):Work=>{
+  const part=new Map<T.Object3D,number>(),own=new Set(moving);let k=0,calls=0,faces=0
+  const walk=(o:T.Object3D,seen:boolean)=>{
+   if(own.has(o))return
+   seen&&=o.visible
+   if(casts(o)){
+    // What he does not see now may be there in a moment. It goes with its neighbours and counts for nothing.
+    const m=o as T.InstancedMesh,g=m.geometry,n=seen?Math.min((g.index??g.getAttribute('position')).count,g.drawRange.count)/3*(m.isInstancedMesh?m.count:1):0
+    if(calls&&(calls+Number(seen)>few||faces+n>heavy)){k++;calls=faces=0}
+    part.set(o,k);calls+=Number(seen);faces+=n
+   }
+   for(const q of o.children)walk(q,seen)
+  }
+  walk(sc,true);return {x,z,k:0,parts:k+1,part}
+ }
+ const goOn=(r:T.WebGLRenderer,moving:T.Object3D[])=>{
+  const w=work!,s=light.shadow,front=s.map!,back=spare!
+  old.copy(s.matrix);s.map=back;aim(w.x,w.z);s.needsUpdate=true
+  // A thing that has come into the world meanwhile is drawn last.
+  try{draw_(r,moving,o=>(w.part.get(o)??w.parts-1)===w.k,w.k>0)}finally{s.needsUpdate=false}
+  if(++w.k===w.parts){spare=front;cx=w.x;cz=w.z;work=undefined;return}
+  // Until the new one is complete everything reads the old one, from where that was drawn.
+  s.map=front;aim(cx,cz);s.matrix.copy(old)
+ }
+ // For whoever counts (tools/cost-ride.mjs): begin the next map now.
+ light.userData.renew=()=>{if(reach.moving&&!work)soon=true};let soon=false
  return {light,stale(){light.shadow.needsUpdate=true},
   // Draw everything that stands still. The pair has the closer map.
   render(r:T.WebGLRenderer,moving:T.Object3D[],x=0,z=0){
-   if(reach.moving&&!(Math.hypot(x-cx,z-cz)<reach.x*.3))centre(x,z)
-   if(!light.shadow.needsUpdate)return
-   const changed:[T.Object3D,boolean][]=[],seen=moving.map(o=>o.visible)
-   const hidden:T.Object3D[]=[]
-   // This picture is for one map. The others would be drawn along with it, and once more a moment later.
-   const waiting:[T.LightShadow,boolean,boolean][]=[]
-   for(const o of moving)o.visible=false
-   sc.traverse(o=>{
-    if(o.userData.horizon&&o.visible){o.visible=false;hidden.push(o)}
-    const other=o!==light&&(o as T.DirectionalLight).isLight&&o.castShadow?(o as T.DirectionalLight).shadow:undefined;if(other&&(other.autoUpdate||other.needsUpdate)){waiting.push([other,other.autoUpdate,other.needsUpdate]);other.autoUpdate=other.needsUpdate=false}
-    if(o instanceof T.Mesh){const v=casts(o);if(v!==o.castShadow){changed.push([o,o.castShadow]);o.castShadow=v}}
-   })
-   sc.updateMatrixWorld()
-   // Shadow maps are filled during a frame. Aim at empty sky so that
-   // this one submits nothing else. Whatever is never culled would be drawn all the same.
-   const back=r.getRenderTarget(),draw=r.renderBufferDirect
-   r.renderBufferDirect=(eye,...of)=>{if(eye!==away)draw.call(r,eye,...of)}
-   try{r.setRenderTarget(blind);r.render(sc,away)}
-   finally{
-    r.renderBufferDirect=draw
-    r.setRenderTarget(back)
-    for(const [o,v] of changed)o.castShadow=v
-    for(const [q,auto,needs] of waiting){q.autoUpdate=auto;q.needsUpdate=needs}
-    for(const o of hidden)o.visible=true
-    moving.forEach((o,i)=>o.visible=seen[i])
-   }
+   const gone=Math.hypot(x-cx,z-cz)
+   // After a cut, or where somebody asks for it, all of it at once.
+   if(reach.moving&&(!light.shadow.map||!(gone<step+9))){centre(x,z);if(!light.shadow.map)sheets(r)}
+   if(light.shadow.needsUpdate){work=undefined;draw_(r,moving);return}
+   if(!reach.moving)return
+   if(!work&&(soon||gone>=step)){work=plan(x,z,moving);soon=false}
+   if(work)goOn(r,moving)
   }}
 }
+// How many calls, and how many triangles, one part of the moving map may have.
+const few=4,heavy=140000
 
 // A window is a wide lamp. Its shadow is sharp where a hand rests on a thigh
 // and melts away over the floor. A light asks for this with a shadow radius

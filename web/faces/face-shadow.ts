@@ -9,8 +9,8 @@ import * as T from 'three'
 import {movesPars,uniformsOf,type Felt,type Moves} from '../people/face-shapes'
 import {pieces,type Suit} from '../people/suit'
 
-// The sun is .0093 wide. Haze, and the glass over a hall, make it wider, and a peak then draws a line that has some give.
-const VEIL=.024
+// The sun is .0093 wide, and haze makes it wider. The peak draws one hard line across the cheekbones on a clear day.
+const VEIL=.015
 const HALF=.20,DEEP=.36,SIZE=1024
 // way: from the view to the lamp's own frame, in metres, the middle of the head at nought. wide: how much
 // the edge of a shadow grows for each metre between the thing and the skin.
@@ -18,7 +18,7 @@ export type FaceShade={map:{value:T.Texture|null},way:{value:T.Matrix4},on:{valu
 export const noShade=():FaceShade=>({map:{value:null},way:{value:new T.Matrix4()},on:{value:0},wide:{value:.01}})
 export const shadeUniforms=(s:FaceShade)=>({faceDark:s.map,faceLamp:s.way,faceOn:s.on,faceWide:s.wide})
 // at: the point as the lens sees it, n: how the surface lies there. Red light creeps under the skin for
-// some millimetres and rounds the edge of a shadow, blue hardly does: scatter in metres, .0021 for skin, 0 for the rest.
+// some millimetres and rounds the edge of a shadow, blue hardly does: scatter in metres, .0017 for skin, 0 for the rest.
 export const shadePars=`
  uniform highp sampler2D faceDark;uniform mat4 faceLamp;uniform float faceOn,faceWide;
  vec3 faceShade(vec3 at,vec3 n,float scatter){

@@ -29,6 +29,7 @@ export type Style=Manner&{
  croup:number   // how far the croup is thrown up behind it, 1 as measured
  crook:number   // radians that he goes with the quarters to one side, always the same one, above 0 the right
  jig:number     // at the walk he would rather trot: a quick bounce on each of the four feet, 0 to 1
+ sways:number   // the tail swings from hock to hock with every stride for as long as he is content, 0 to 1
  look:number    // how often he looks about him, 0 to 1
  fret:number    // how hard it is for him to stand still, 0 to 1 (restless.ts)
  // How he takes a mistake of his rider (temper.ts), each from 0 to 1.
@@ -41,7 +42,7 @@ export type Style=Manner&{
  glad:number    // and how he carries his tail when it went well: .3 lets it swing low, 1.2 over his back
  top?:Readonly<Partial<Top>> // what he does over the highest point of a jump and nobody else does (jump-form.ts)
 }
-export const plain:Readonly<Style>=Object.freeze({...steady,knee:0,hock:0,reach:0,neck:0,poll:0,nod:1,back:1,ears:0,rein:0,tail:0,tilt:0,under:0,step:0,bounce:1,roll:1,rock:1,croup:1,crook:0,jig:0,look:.2,fret:.15,pins:0,toss:0,rush:0,sulk:0,lash:.35,mild:.8,glad:.6,
+export const plain:Readonly<Style>=Object.freeze({...steady,knee:0,hock:0,reach:0,neck:0,poll:0,nod:1,back:1,ears:0,rein:0,tail:0,tilt:0,under:0,step:0,bounce:1,roll:1,rock:1,croup:1,crook:0,jig:0,sways:0,look:.2,fret:.15,pins:0,toss:0,rush:0,sulk:0,lash:.35,mild:.8,glad:.6,
  // Over the fence the bow that every book draws: neck and nose go down to the rail and the loin comes up behind the saddle.
  top:Object.freeze({stretch:.38,basket:.60,tucks:.35})})
 const of=(s:Partial<Style>):Readonly<Style>=>Object.freeze({...plain,...s})
@@ -60,9 +61,9 @@ export const styles:readonly Readonly<Style>[]=[
   back:.80,bounce:.95,roll:.7,tilt:.020,under:.03,rock:.70,croup:1.9,crook:-.040,jig:.15,round:1.15,tight:.9,fling:.95,top:{stretch:-.45,holds:1,heels:1,kicks:.4},
   fret:.7,lash:1,pins:.25,mild:0,glad:1.0}),         // says it with the tail, at once and twice
  // Selene, a dressage-bred mare: soft in the poll, sits and swings, a basket over the rail
- of({knee:.35,hock:.30,reach:.03,step:.05,neck:.105,rein:-.030,poll:-.25,nod:1.15,tail:.10,ears:.45,look:.2,
+ of({knee:.35,hock:.30,reach:.03,step:.05,neck:.105,rein:-.030,poll:-.25,nod:1.15,tail:.10,sways:1,ears:.45,look:.2,
   back:1.40,bounce:1.25,roll:1.1,tilt:.016,under:.11,rock:1.17,croup:1.2,round:1.40,tight:.6,fling:1.1,top:{stretch:.10,flex:.25,basket:.9,kicks:.5,holds:.4,tucks:1},
-  fret:.3,pins:1,lash:.15,mild:0,glad:.9}),          // lays back her ears, looks at your boot, and does it all the same
+  fret:.3,pins:1,lash:.15,mild:0,glad:.9}),          // lays back her ears, looks at your boot, and does it all the same. The tail that swung with every stride hangs still then
  // Mistral, a cob: heavy and honest, nose first, rolls like a ship, tail down, ears on the rider
  of({knee:-.10,hock:.15,step:-.04,neck:-.090,rein:-.110,poll:.17,nod:1.35,tail:-.40,ears:-.6,look:.05,
   back:.60,bounce:.70,roll:2,tilt:-.022,under:.02,rock:.80,croup:.9,crook:.045,round:.55,tight:-.25,fling:.70,top:{stretch:.12,hangs:1,trails:.9},
@@ -144,6 +145,8 @@ function going(m:Mount,seed:number){
   rock:within(1+dice(.30)+.15*at('power')-.25*at('stride'),.6,1.17),
   croup:within(1.1+dice(.8)+.8*hot-.4*at('stride'),.6,1.9),
   crook:within(dice(.07)*(1.2-.5*at('rideability')),-.06,.06),
-  fret:clip(.28+dice(.3)+.55*hot-.20*at('trust'))
+  fret:clip(.28+dice(.3)+.55*hot-.20*at('trust')),
+  // Only a supple one that is no hot one, and not all of it.
+  sways:.8*clip((at('suppleness')-.3)/.5)*clip(1-1.5*hot)
  }
 }

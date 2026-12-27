@@ -1,5 +1,5 @@
 // The shots of the prize-giving, in seconds, in the order in which they come.
-export type Name='line'|'you'|'winner'|'salute'|'given'|'honoured'|'hall'|'lift'|'post'|'lead'|'shoulder'|'ride'|'together'
+export type Name='line'|'you'|'salute'|'given'|'honoured'|'hall'|'lift'|'post'|'lead'|'shoulder'|'ride'|'together'
 export type Cut={shot:Name,long:number}
 // All in line, your own face, the salute. Then the lap: from a tripod inside the
 // ring, from low in front, and over the shoulder towards the stand.

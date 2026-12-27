@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url'
 import {notebook as en} from '../../content/story/en/notebook'
 import type {Line,Note} from '../../content/story/text'
 import {keep,rounds,seasonOf} from '../../web/career/memory'
-import {entries,pages,type Page} from '../../web/career/notebook'
+import {entries,lately,pages,type Page} from '../../web/career/notebook'
 import {stamp} from '../../web/rivals'
 import type {Memory} from '../../web/career/facts'
 import {telling} from '../../tools/career/tell'
@@ -29,6 +29,8 @@ const heard=new Set<string>(),counts:number[]=[];let twice=0,all=0
 function check(m:Memory,o:{seed:number,level:string}){
  for(const h of Object.keys(m.horses).map(Number).filter(h=>h>0)){
   const book=pages(m,h,'en'),of=`${o.level} ${o.seed}, horse ${h}`
+  // The start page shows one of them: nothing that mattered may have been written after it.
+  {const top=lately(m,h,'en'),after=top?book.slice(book.findIndex(p=>p.at===top.at&&p.key===top.key)+1):[];ok.equal(!!top,!!book.length,of);ok.ok(after.length<3&&!after.some(p=>p.z>=60),of+': the start page shows an old line')}
   ok.equal(new Set(book.map(p=>p.at)).size,book.length,of+': one line a week');ok.ok(book.every((p,i)=>!i||p.at>book[i-1].at),of+': in the order in which it happened')
   if(book.length)ok.ok(book[0].key.startsWith('came'),of+' begins at the beginning')
   const seen=new Set<string>(),years=new Map<number,number>()

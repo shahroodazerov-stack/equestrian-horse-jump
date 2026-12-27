@@ -156,15 +156,21 @@ export function horizonColour(p:Plate,gain:number){
  return sum.multiplyScalar(gain/288)
 }
 
+// Where the sun stands behind thin cloud the photographs have ten and twenty times the light of a white sheet, and a lens
+// that is open for the ring made one white sheet of it, .99 of 1 over a third of the picture. A man at a camera has a
+// grey filter for that. The brightest cloud comes out as light as a white rail in the sun, and what is darker keeps its
+// form. Without a sun the sky itself is what lights the ring, and there it stays as it is.
+export const brightest=(sun:T.Vector3,rig:Rig)=>rig.sun<2?1e4:.38*(rig.sun*max(.25,sun.clone().normalize().y)+rig.sky)/PI
+
 export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
  const map=plateMap(p)
  const mat=new T.ShaderMaterial({
   side:T.BackSide,depthWrite:false,fog:false,
   uniforms:{plate:{value:map},azimuth:{value:p.azimuth},bias:{value:p.bias},gain:{value:rig.sky*1.25*(rig.filter??1)},relief:{value:rig.relief??1},
-   sun:{value:sun.clone().normalize()},disc:{value:rig.disc?rig.sun:0},polar:{value:rig.polar??0},tint:{value:new T.Vector3(...rig.tint)},gone:{value:new T.Vector4()},over:{value:0}},
+   sun:{value:sun.clone().normalize()},disc:{value:rig.disc?rig.sun:0},most:{value:brightest(sun,rig)},polar:{value:rig.polar??0},tint:{value:new T.Vector3(...rig.tint)},gone:{value:new T.Vector4()},over:{value:0}},
   vertexShader:`varying vec3 ray;
    void main(){ray=mat3(modelMatrix)*position;vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=p.xyww;gl_Position.z*=.99999;}`,
-  fragmentShader:`varying vec3 ray;uniform sampler2D plate;uniform float azimuth,bias,gain,relief,disc,polar;uniform vec3 sun,tint;
+  fragmentShader:`varying vec3 ray;uniform sampler2D plate;uniform float azimuth,bias,gain,relief,disc,polar,most;uniform vec3 sun,tint;
    vec3 decode(vec3 x){x=min(pow(x,vec3(2.2)),.9975);return x/(1.-x);}
    float shaped(vec3 c,float relief){return pow(clamp(dot(c,vec3(.2126,.7152,.0722))*3.14159,.05,60.),relief-1.);}
    #ifdef MISTY
@@ -188,6 +194,8 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
     c*=gain*shaped(c,relief);
     // A filter on the lens takes the glare out of clear blue air.
     c*=mix(vec3(1.),vec3(.46,.76,1.02),polar*clamp((c.b-c.r)/max(c.b,1e-4)*1.15,0.,1.));
+    // And nothing of the sky is lighter than white cloth in the sun.
+    {float y_=dot(c,vec3(.2126,.7152,.0722))/most;c/=sqrt(1.+y_*y_);}
     #ifdef TURNS
     // The other sky comes up from where the wind blows.
     float here=smoothstep(0.,1.,turned*1.7-.7*(.5-.5*dot(normalize(d.xz+1e-4),upwind)));

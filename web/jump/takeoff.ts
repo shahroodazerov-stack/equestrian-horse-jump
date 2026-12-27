@@ -36,7 +36,13 @@ export const leans=(pitch:number,time:number)=>.005*smooth((pitch-.09)/.04)*(1-s
 // long one: up again he was thrown by 25 cm within a tenth of a second. Metres of that which he keeps. height: of the trunk in the core.
 const hurries=(rate:number)=>smooth((rate-3)/1.2)
 export const crouches=(height:number,phase:number,rate:number)=>height<0?.4*height*height/(.06-height)*hurries(rate)*(1-smooth((phase-.55)/.35)):0
-export const rears=(ready:number,phase:number,time:number,rate=3)=>time<0?.128*last(phase,.58-earlier(rate))*smooth((ready-.35)/.55):.128*smooth((was(ready,time)-.35)/.55)*ebbs(ready,time,.19,.055)+.085*smooth(time/.095)*(1-smooth((time-.055)/.135))
+export const rears=(ready:number,phase:number,time:number,rate=3)=>time<0?.128*last(phase,.58-earlier(rate))*smooth((ready-.35)/.55):.128*smooth((was(ready,time)-.35)/.55)*ebbs(ready,time,.19,.055)+.066*smooth(time/.10)*(1-smooth((time-.065)/.125))
+// He sits down before he goes: from behind that is the only thing of the last stride that one sees. The quarters come down early, as the hind
+// feet reach under him, wait there until both stand, and come up with the push, so that it has a way to go. In the core they are high until
+// then and drop within a tenth of a second, and at the bottom of that he needs less of it. A gallop has no time for it, and is low anyway. 0 to
+// 1, time below nought on the ground, speed in metres a second.
+const sunk=(ready:number)=>smooth((ready-.48)/.38)-.46*smooth((ready-.70)/.30)
+export const squats=(ready:number,time:number,speed:number)=>(1-smooth((speed-6)/2))*(time<0?sunk(ready):sunk(was(ready,time))*ebbs(ready,time,.14,.01))
 // The neck comes up while the forelegs throw up the forehand, and goes ahead again as soon as the hind legs push:
 // so it stays a hand's breadth over the line of his back, and he does not go off like a horse that rears. In radians, down.
 const pushes=(ready:number,phase:number,rate=3)=>last(phase,.50-.5*earlier(rate))*smooth((ready-.40)/.45)

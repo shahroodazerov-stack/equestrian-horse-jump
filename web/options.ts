@@ -25,7 +25,7 @@ export const lines:Record<string,Line[]>={
  Graphics:[
   {key:'quality',name:tr`Preset`,note:tr`Auto lowers the resolution when the picture runs late.`,items:[tr`Auto`,tr`Performance`,tr`Balanced`,tr`Cinematic`]},
   {key:'render',name:tr`Resolution scale`,note:tr`70% halves the work of the graphics card.`,range:[.5,1.5,.05],show:percent},
-  {key:'fps',name:tr`Frame limit`,note:tr`40 suits a 120 Hz display.`,items:[tr`Display rate`,'60','40','30']},
+  {key:'fps',name:tr`Frame limit`,note:tr`Automatic draws about 60 a second, evenly. 40 suits a 120 Hz display.`,items:[tr`Automatic`,'60','40','30',tr`Display rate`]},
   {key:'blur',name:tr`Motion blur`,note:'',range:[0,1.5,.25],show:v=>v?percent(v):tr`Off`},
   {key:'depth',name:tr`Depth of field`,note:tr`Blurs near and far in the long lenses.`},
   {key:'shake',name:tr`Camera movement`,note:tr`Sway in the canter, knocks on landing and at a rail.`,range:[0,1,.1],show:v=>v?percent(v):tr`Off`}],

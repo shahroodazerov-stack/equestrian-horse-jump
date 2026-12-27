@@ -7,10 +7,13 @@ import {floorOf} from '../../content/small'
 import {landmark} from '../show/opening/sights'
 import {alone,open} from '../show/ground'
 import {sight} from '../show/replay/shots'
+import {alike} from '../view/parts'
 import type {Stand,V3} from './before-view'
 export type Spot={at:[number,number],yaw:number}
 // `back` is where the shade hangs that takes the light off everything behind the two.
 export type FaceOff={stand:Stand,mine:Spot,his?:Spot,focus:number,yaw:number,back:number}
+// Two jumping courses in one ring on one evening: a round and its jump-off.
+export const sameRing=(a:Course,b:Course)=>[a,b].every(c=>c.mode===0||c.mode===3)&&!!a.circuit&&alike(a.circuit,b.circuit)&&!a.night===!b.night
 const {sin,cos,tan,hypot,abs,min,max,atan2,PI}=Math
 const turned=(a:number)=>abs(atan2(sin(a),cos(a)))
 // Metres from the lens to the line on which the two stand, and how it looks at them. A long lens: the

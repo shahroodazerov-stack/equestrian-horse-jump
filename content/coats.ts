@@ -28,6 +28,8 @@ const creamHair:Hair={mane:0xc9bda4,streak:0xe6dcc6,tip:0xf6efde,tail:[0xd8ccb3,
 const seal:Hair={mane:0x181413,streak:0x231b18,tip:0x2b1f19,rust:0x4e3226,tail:[0x201917,0x181413,0x261d19,0x1c1715,0x151312,0x1a1615]}
 const dusk:Hair={mane:0x161313,streak:0x211b19,tip:0x2e231e,rust:0x614433,tail:[0x1b1717,0x151313,0x231c1a,0x1a1614,0x191614,0x151314]}
 const mixed:Hair={mane:0x3b3a3e,streak:0x7d7b7c,tip:0xb3aea6,tail:[0x55535a,0x3a393f,0x6a686c,0x7c797a,0x2c2b30,0x4a484e],silver:true}
+// A colour of light, for a page.
+export const css=(c:readonly number[],k=1)=>'rgb('+c.map(v=>Math.round(255*Math.pow(Math.min(1,v*k),1/2.2))).join(' ')+')'
 export const coats={
  bright:{label:'Bright bay',group:'Bay',coat:[.160,.0635,.0205],pale:[.345,.178,.066],dark:[.0125,.0092,.0080],points:1,mealy:.8,gloss:1.02,sheen:.18,hair:blackHair},
  darkbay:{label:'Dark bay',group:'Bay',coat:[.0345,.0142,.0086],pale:[.086,.0385,.0195],dark:[.0100,.0080,.0074],points:1,mealy:.75,top:1.7,gloss:1.05,sheen:.18,hair:blackHair},

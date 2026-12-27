@@ -3,13 +3,15 @@
 // a slope one waits on, and not inside a hedge, a stone or a house.
 import * as T from 'three'
 import type {Course} from '../../content/courses'
-import {inWater,waterAt} from '../../content/country'
+import {inWater,riverOf,waterAt} from '../../content/country'
 import {claimed} from '../nature/claimed'
 import {heightOn} from '../wild-relief'
 
-const {abs,ceil,floor,hypot,max,min}=Math
+const {abs,ceil,cos,floor,hypot,max,min,sin}=Math
+// On a strand every wave sends a sheet of water up the sand, most of them to half a metre above the sea.
+export const washed=.45
 // The bed of a river lies deeper than the ground of the simulation says.
-export const dry=(c:Course,x:number,v:number,over=.10)=>heightOn(c,x,v)>=(waterAt(c,x,v)??-99)+over
+export const dry=(c:Course,x:number,v:number,over=riverOf(c)?.l.strand?washed:.10)=>heightOn(c,x,v)>=(waterAt(c,x,v)??-99)+over
 export const steep=(c:Course,x:number,v:number)=>max(abs(heightOn(c,x+.5,v)-heightOn(c,x-.5,v)),abs(heightOn(c,x,v+.5)-heightOn(c,x,v-.5)))
 // Shoes are a hand's breadth away from the place itself, and one steps back from the edge.
 export const firm=(c:Course,x:number,v:number)=>!inWater(c,x,v)&&!claimed(c,x,v)&&dry(c,x,v)&&dry(c,x+.35,v)&&dry(c,x-.35,v)&&dry(c,x,v+.35)&&dry(c,x,v-.35)&&steep(c,x,v)<.45
@@ -40,7 +42,15 @@ export function solids(c:Course,root:T.Object3D):Solid{
  })
  return (x,z,r=.28)=>{const a=ceil(r/cell),i0=floor(x/cell),j0=floor(z/cell);for(let i=i0-a;i<=i0+a;i++)for(let j=j0-a;j<=j0+a;j++)if(full.has(key(i,j))&&hypot((i+.5)*cell-x,(j+.5)*cell-z)<r+.1)return true;return false}
 }
-// Everybody whom somebody else has placed, without those who would stand where nobody can.
-export function onTheirFeet<P extends {x:number,z:number,y:number,stand?:boolean}>(c:Course,people:P[],solid?:Solid):P[]{
- return people.filter(p=>firm(c,p.x,-p.z)&&(p.stand===false||p.stand===undefined||abs(p.y-heightOn(c,p.x,-p.z))>.6||!solid?.(p.x,p.z,.16)))
+// Everybody whom somebody else has placed, without those who would stand where nobody can. Whoever has the waves of the
+// sea at his feet steps back up the beach, away from what he looks at, to where nobody stands already and no horse comes (`open`).
+export function onTheirFeet<P extends {x:number,z:number,y:number,yaw?:number,stand?:boolean}>(c:Course,people:P[],solid?:Solid,open=(_x:number,_z:number)=>true):P[]{
+ const shore=!!riverOf(c)?.l.strand,left:P[]=[]
+ const free=(x:number,z:number)=>!left.some(q=>abs(q.x-x)<.5&&abs(q.z-z)<.5&&hypot(q.x-x,q.z-z)<.5)&&!solid?.(x,z,.28)
+ const goes=(p:P)=>firm(c,p.x,-p.z)&&(p.stand===false||p.stand===undefined||abs(p.y-heightOn(c,p.x,-p.z))>.6||!solid?.(p.x,p.z,.16))
+ for(const p of people)if(goes(p))left.push(p)
+ if(shore)for(const p of people)if(p.stand&&p.yaw!==undefined&&!dry(c,p.x,-p.z)&&dry(c,p.x,-p.z,.10)){
+  for(let k=.5;k<16;k+=.5){const x=p.x-sin(p.yaw)*k,z=p.z-cos(p.yaw)*k;if(firm(c,x,-z)&&open(x,z)&&free(x,z)){left.push({...p,x,z,y:p.y-heightOn(c,p.x,-p.z)+heightOn(c,x,-z)});break}}
+ }
+ return left
 }

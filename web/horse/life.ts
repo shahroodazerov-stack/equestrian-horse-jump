@@ -34,7 +34,7 @@ import {sight,sightsOf} from './sights'
 import {quartersOf} from './stride-behind'
 import {strideOf} from './style-table'
 import {schooled} from './schooled'
-import {busyWith,changeOf,readiness,slowed,stillThere,watch} from './gait-change'
+import {busyWith,changeOf,readiness,slowed,steady,stillThere,watch} from './gait-change'
 import {unsure} from './doubt'
 import {fights,offended} from './temper'
 import {add,bell,blank,bounded,moodAt,type Mood,type Rode,type Way} from './reactions'
@@ -96,7 +96,7 @@ export function stands(t:number,{seed=0,ease=0,manner,row}:Pick<Way,'seed'|'ease
 // c is the ring he is in, since riding 26: then what he looks at is there. stood is how long he has been standing, rung
 // how long ago the bell was.
 export type Where={c:Rode['c'],stood:number,rung:number}
-export function ridden(m:Mood,t:number,seed:number,s:Float32Array,w:number,{look,jig,fret=0}:{look:number,jig:number,fret?:number}={look:0,jig:0},where?:Where){
+export function ridden(m:Mood,t:number,seed:number,s:Float32Array,w:number,{look,jig,fret=0,sways=0}:{look:number,jig:number,fret?:number,sways?:number}={look:0,jig:0},where?:Where){
  const v=s[4],still=1-clip(v/.6),slow=1-clip((v-1.7)/1.6),canter=clip((v-3.6)/1.2),prep=where?clip(readiness(s,26)):clip(s[36])
  const blown=smooth((s[12]-.10)/.30)*slow
  // And in the last third of a round already he fills himself with every stride. Up to riding 25 the first of it was seen at the walk.
@@ -131,6 +131,9 @@ export function ridden(m:Mood,t:number,seed:number,s:Float32Array,w:number,{look
  if(stare){const side=seen.b*7%1>.5?1:-1;m.bend+=side*.19*stare;m.face+=side*.15*stare;m.neck+=.075*stare;m.head+=.03*stare;for(const i of [0,1])m.ears[i]=m.ears[i]*(1-stare)+.85*stare}
  // A hot one that may not go throws its head up against the hand.
  const toss=turnOf(t,8.9,1,seed,8);if(toss.a<.7*jig){const a=calmly*jig*(1-.6*canter)*bell(toss.age,.13,.03,.42);m.neck+=.11*a;m.head+=.14*a;m.jaw+=.3*a;m.ears[0]-=.4*a;m.ears[1]-=.4*a}
+ // A back that swings has a tail that swings with it, once to each side in every stride. It hangs still in front of a fence, on a hard hand and as
+ // soon as something has offended her: whoever rides her sees in it whether she is content.
+ if(where&&sways)m.swish+=w*sways*.70*(1-smooth(Math.abs(m.swish)/.6))*smooth((v-1.2)/1.2)*(1-smooth(prep/.35))*(1-smooth(m.clamp/.45))*(1-smooth(steady(s,St.Against)/.4))*Math.cos(2*Math.PI*s[7])
  // In the canter he blows the dust out with the beat.
  const blow=turnOf(t,17,1.6,seed,4);if(blow.a>.35)snort(m,blow.age,w*(1-still)*(1-prep)*.7)
  return bounded(m)
@@ -154,8 +157,8 @@ export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120,turn=s[32
  way.changed=ago(H.LeadChange);way.earlier=ago(H.LeadChange,1)
  // What the clock of the ground lacks after a landing: jump/landing.ts.
  // In the air: the seconds between the landing before and this take-off.
- way.early=s[19]>=0&&version>=strides?Math.max(0,lastOf(events,H.TakeOff,s[0])?.jump?.off??0):0;way.touched=0;way.runs=0;way.braked=0;way.stood=Infinity;let left:number|undefined
- if(version>=strides&&s[19]>=0){const off=lastOf(events,H.TakeOff,s[0]),l=off&&lastOf(events,H.Landing,off.tick);if(l){way.stood=(off.tick-l.tick)/120;left=l.index}}
+ way.early=s[19]>=0&&version>=strides?Math.max(0,lastOf(events,H.TakeOff,s[0])?.jump?.off??0):0;way.lately=undefined;way.touched=0;way.runs=0;way.braked=0;way.stood=Infinity;let left:number|undefined
+ if(version>=strides&&s[19]>=0){const off=lastOf(events,H.TakeOff,s[0]),l=off&&lastOf(events,H.Landing,off.tick);if(l){way.stood=(off.tick-l.tick)/120;left=l.index;if(way.stood<.36)way.lately=formAt(events,l.tick,i=>c.g[i]?.h??1,s[St.Tank],freed(s,version))}}
  if(version>=strides&&s[19]<0){const l=lastOf(events,H.Landing,s[0]),off=l&&lastOf(events,H.TakeOff,l.tick);if(off){way.touched=slack(off.tick,l.tick,s[43]);if(c.mode===2){const flew=off.jump?.forward??0;way.runs=runsOut(s[4],flew,ago(H.Landing));way.braked=version<32?0:Math.max(0,flew-s[4])/2}}}
  // How long he has stood. The core does not tell, so the last picture of him going does,
  // and one from another moment of the ride says nothing.
@@ -195,7 +198,9 @@ export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120,turn=s[32
   else if(up&&version>=26&&(way.stood??9)<1.3&&s[19]*s[43]<.15){const left_=blank();const was=way.stood!+s[19]*s[43];lands(left_,s,was,c.g[left??-1]?.h??1,version,true,on(was));add(m,left_,1-smooth(s[19]*s[43]/.15))}
   goesOn(m,s,land,version);if(c.mode!==2)jabbed(m,s,version);if(version>=strides&&c.mode===0&&s[St.Down]<=0&&(flying||land<.5))way.opens=aims(m,sent(steps,s[0],looks),free,flying?s[19]*s[43]:-1,land);digs(m,s,free*(version<26?1:1-(feet.stop??0)),turn,version);if(c.mode!==1)ringForm(m,s,free*(1-(feet.stop??0)),version,c.mode===2,events);if(c.mode===0){wears(m,s,free*(1-(feet.stop??0)),version);opens(m,s,version,land)}if(c.mode!==1)quartersOf(m,s,free,version,strideOf(way.manner).croup);else schooled(m,s,free,version)
   const riderless=s[St.Down]>0
-  if(!riderless){const neck=m.neck;aided(m,s,version,free,clock,events,neckAfter(steps,s,version,turn));if(version>=strides)raises(m,neck,readiness(s,version),up?s[19]*s[43]:-1);answer(m,s,version,steps,free,way.seed??0,way.manner.lash);offended(m,s,free,events,steps,version,way.seed??0,way.manner);if(version>=25){fights(m,s,free,way.manner);unsure(m,s,version,free,clock,way.seed??0)}kept(m)}
+  // Whoever finds the beat with this very leg still sees all of its answer: what he has learned counts from the next one on.
+  if(way.loud===undefined||s[St.Leg]<.02)way.loud=way.learns??0
+  if(!riderless){const neck=m.neck;aided(m,s,version,free,clock,events,neckAfter(steps,s,version,turn));if(version>=strides)raises(m,neck,readiness(s,version),up?s[19]*s[43]:-1);answer(m,s,version,steps,free,way.seed??0,way.manner.lash,way.loud,c.mode!==1);offended(m,s,free,events,steps,version,way.seed??0,way.manner,c.mode!==1);if(version>=25){fights(m,s,free,way.manner);unsure(m,s,version,free,clock,way.seed??0)}kept(m)}
   if(!riderless&&c.mode===0)onTheRein(m,s,free,version,flying?way.stood??9:land)
   ridden(m,clock,way.seed??0,s,riderless?0:free,way.manner,version>=26?{c,stood:fidgets,rung:c.circuit&&c.g.length>2?Math.min(s[0]/120,ago(H.Start)):1e3}:undefined)
   settles(m,way.square,free)

@@ -69,24 +69,30 @@ export function formerly(site:number):Course[]{
  if(site>=finals.length)return [...world[site-finals.length].courses,...tracks]
  return [finals[site],tour[site][1],tour[site][0],challenges[site],...tracks]
 }
-// The light a venue can be ridden in. The two halls and the night class in
+// The times of day a venue can be ridden at, in their order. The two halls and the night class in
 // Doha have one light only, and these seven have a night class under floodlights.
+export type Hour='morning'|'day'|'evening'|'night'
 const lit=['athens','wellington','calgary','mexico','sydney','newyork','rome']
 export const floodlit=(site:number)=>lit.includes(stops[site]?.place??'')
-export const hours=(site:number):('day'|'evening'|'night')[]=>stops[site].scene==='crescent'?['night']:!stops[site].place?['day']:floodlit(site)?['day','evening','night']:['day','evening']
+export const hours=(site:number):Hour[]=>stops[site].scene==='crescent'?['night']:!stops[site].place?['day']:floodlit(site)?['day','evening','night']:['day','evening']
 // These are best known in their last light, so they are offered in it first. A place that
 // has the low sun in its day already does not stand here.
 const byEvening=['newyork','ramatuelle']
-export const firstHour=(site:number)=>byEvening.includes(stops[site]?.place??'')?'evening':hours(site)[0]
+export const firstHour=(site:number):Hour=>byEvening.includes(stops[site]?.place??'')?'evening':hours(site)[0]
 // Any course of a venue by its name, whether as planned or built to the
 // height of a career class.
 const named=(id:string,list:readonly Course[])=>list.find(c=>c.id===id)??variant(id,list)
 export const courseAt=(site:number,id:string)=>named(id,coursesAt(site))??named(id,[dash(site),...nightsAt(site)].flatMap(c=>c??[]))??named(id,formerly(site))??(later.includes(site)?named(id,kinder(site)):undefined)
-export function visit(c:Course,site:number,mount:number,sand:boolean,floodlights=false,evening=false,conditions?:Conditions):Course{
+// What the time of a ride is. Doha was a night class before there was a choice, so there the night is
+// what an old ride has without a word, and everywhere else the day.
+const plain=(site:number):Hour=>stops[site].scene==='crescent'?'night':'day'
+export const hourOf=(at:NonNullable<Course['circuit']>):Hour=>at.floodlights?'night':at.hour??plain(at.site)
+// The time is a word, or as it was before: under floodlights or not, and in the evening or not.
+export function visit(c:Course,site:number,mount:number,sand:boolean,time:Hour|boolean=false,evening=false,conditions?:Conditions):Course{
  if(courseAt(site,c.id)!==c||!stops[site]||!Number.isInteger(mount)||!mounts[mount]||typeof sand!=='boolean')throw Error('Invalid Grand Prix entry')
- if(typeof floodlights!=='boolean'||(floodlights&&!floodlit(site)))throw Error('No night class here')
- if(typeof evening!=='boolean'||evening&&(floodlights||!hours(site).includes('evening')))throw Error('No evening class here')
+ const hour:Hour=typeof time==='string'?time:time?'night':evening?'evening':plain(site),floodlights=hour==='night'&&plain(site)!=='night'
+ if(time!==undefined&&!['string','boolean'].includes(typeof time)||typeof evening!=='boolean'||evening&&time||time===true&&!floodlights||!hours(site).includes(hour))throw Error('No class at this time here')
  const place=stops[site]
- const circuit={site,mount,sand,...(floodlights?{floodlights:true as const}:{}),...(evening?{hour:'evening' as const}:{})}
- return {...c,circuit,night:floodlights||['hall','crescent'].includes(place.scene),name:place.city+' · '+c.name,...(conditions?{conditions}:{})}
+ const circuit={site,mount,sand,...(floodlights?{floodlights:true as const}:{}),...(hour!=='night'&&hour!==plain(site)?{hour}:{})}
+ return {...c,circuit,night:hour==='night'||place.scene==='hall',name:place.city+' · '+c.name,...(conditions?{conditions}:{})}
 }

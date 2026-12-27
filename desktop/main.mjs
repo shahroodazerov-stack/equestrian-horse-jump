@@ -38,6 +38,10 @@ async function start(){
  // The very first start builds every shader. A slow driver takes longer for that than the watchdog waits,
  // and then the graphics would be taken away in the middle of it.
  app.commandLine.appendSwitch('disable-gpu-watchdog')
+ // Finished shaders are kept for the next start. The browser has room for 6 MB of them, the game makes several
+ // times that, and what did not fit was built again at every start, minutes of it with the compiler of Windows.
+ app.commandLine.appendSwitch('gpu-program-cache-size-kb',String(256*1024))
+ app.commandLine.appendSwitch('gpu-disk-cache-size-kb',String(256*1024))
  const store=saves(join(data,'saves'))
  let window,leaving=false,awake=-1,crashes=0
  app.on('second-instance',()=>{if(window){if(window.isMinimized())window.restore();window.focus()}})

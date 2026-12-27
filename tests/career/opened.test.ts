@@ -30,7 +30,9 @@ for(const [level,seed] of [['weak',4],['fair',9],['strong',2]] as const)play({le
   const copy=JSON.stringify(c),on=settled(c);ok.equal(JSON.stringify(c),copy,'Looking ahead changes nothing');ok.equal(on.state!.week,y.week+1)
   const real=structuredClone(c);if(real.state!.visit?.live)delete real.state!.visit.live;K.endWeek(real);ok.equal(K.rankOf(on),K.rankOf(real),'Monday says the same')
   const line=opened(c,before,on);if(line){seen[line.came?'came':'not']++;ok.ok(line.text.length<90,line.text);ok.ok(!/undefined|NaN|!/.test(line.text),line.text)
-   const up=/^(\d+) places? up in the world, (\d+)/.exec(line.text);if(up){seen.up++;ok.equal(+up[2],K.rankOf(on));ok.equal(+up[1],before.r-K.rankOf(on))}
+   const up=/^(\d+)\w+ in the world on Monday, (\d+) places? up/.exec(line.text);if(up){seen.up++;ok.equal(+up[1],K.rankOf(on));ok.equal(+up[2],before.r-K.rankOf(on))}
+   // What stands on the plates all weekend is the place he came with, so the two numbers and the climb add up.
+   ok.equal(K.placeOf(c),before.r)
    const lic=/^Licence (\d) of 3\.$/.exec(line.text);if(lic){ok.equal(+lic[1],y.licence);ok.ok(y.licence>before.l)}}
   // Without its points a place is never better.
   const less=rankWithout(on,v.season,y.week);ok.ok(!less||less>=K.rankOf(on),`${less} without, ${K.rankOf(on)} with`)

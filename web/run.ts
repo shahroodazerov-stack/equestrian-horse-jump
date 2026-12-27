@@ -16,6 +16,7 @@ import {court,followTest} from './ride/court'
 import {LATER} from './jump/landing'
 import {SharedTurn} from './ride/shared-turn'
 import {Steady,steady} from './ride/steady'
+import {Straight} from './ride/straight'
 import {roomToTurn,roundAgain,skirt,wheelAway} from './ride/round-again'
 import {ratedVersion} from './riding-core'
 import {Sim,Controls,RideEvent,empty,hash,nearest,followLine} from './sim'
@@ -61,7 +62,7 @@ const closed=(log:readonly RideEvent[])=>{const last=log.at(-1);return !!last&&(
 const apart=.20
 export class Run{
  from=0
- line?:[number,number][];sim:Sim|Core;judge?:Judge;rec:Ride;j=0;snaps:Snapshot[]=[];cursor=0;active:Controls=empty();replaying=false;follow=false;steadies=false;hand=0;gives=false;starts=false;private wished=-1e4;private steady=new Steady();quiet=0 // how much less pace than the rider asks for
+ line?:[number,number][];sim:Sim|Core;judge?:Judge;rec:Ride;j=0;snaps:Snapshot[]=[];cursor=0;active:Controls=empty();replaying=false;follow=false;steadies=false;straight=0;hand=0;gives=false;starts=false;private wished=-1e4;private steady=new Steady();private seat=new Straight();quiet=0 // how much less pace than the rider asks for
  // The turns are asked of him while the line is lent to him.
  shares?:SharedTurn
  readonly version:number;attempt=0
@@ -264,6 +265,10 @@ export class Run{
     const p=this.path[this.j]
     cmd[0]=Math.round(this.steady.hand(cmd[0],followLine(s,this.path,this.j),Math.hypot(p[0]-s[1],p[1]-s[2]),this.course.mode===2?steady.land:steady.share)*64)/64
    }
+   // At a gallop letting go means straight on. Near the fence, and in doubt, the horse has his own way.
+   if(this.straight&&this.version>=30&&this.course.mode===2&&!this.follow&&!this.round&&s[19]<0&&s[6]>=3)
+    cmd[0]=Math.round(this.seat.hand(cmd[0],s[3],s[32],s[4],this.straight*clip(1-2*s[St.Wavers],0,1),s[21])*64)/64
+   else this.seat.clear()
    if(this.quiet)cmd[1]=Math.max(-1,cmd[1]-this.quiet)
    // Who has the line ridden for him says once that he wants to go, and the help goes on asking, every
    // half second, until the horse canters. From then on every leg is his own.

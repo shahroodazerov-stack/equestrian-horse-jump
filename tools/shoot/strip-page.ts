@@ -105,6 +105,9 @@ export async function open(canvas:HTMLCanvasElement){
   }
   return {run,s,from,step,every,track,frame,ride:ride_,played}
  }
+ // Where the sun stands for somebody who rides that way: degrees to the right of where they look, and degrees of height.
+ const sunOn=(yaw:number)=>{let to:T.Vector3|undefined;view.scene.traverseVisible(l=>{if(!to&&l instanceof T.DirectionalLight&&l.castShadow)to=l.position.clone().sub(l.target.position).normalize()});if(!to)return ''
+  const fx=Math.sin(yaw),fz=-Math.cos(yaw);return `  sun ${Math.round(Math.atan2(to.z*fx-to.x*fz,to.x*fx+to.z*fz)*180/Math.PI)}, ${Math.round(Math.asin(to.y)*180/Math.PI)} high`}
  const film=async(o:Reel)=>{
   const {n=12,lead=6,cols=4,wide=480}=o,{s,from,step,every,track,ride,played}=await begin(o,lead)
   const h=Math.round(wide*innerHeight/innerWidth),sheet=document.createElement('canvas'),rows=Math.ceil(n/cols),ink=sheet.getContext('2d')!
@@ -114,7 +117,7 @@ export async function open(canvas:HTMLCanvasElement){
    ride(from+k*step)
    if(k>=0&&k*step%every===0){
     ink.drawImage(canvas,last%cols*wide,Math.floor(last/cols)*h,wide,h)
-    if(o.note!==''){ink.font='12px sans-serif';ink.fillStyle='#fff';ink.strokeStyle='#000';ink.lineWidth=3;const text=(o.note??'')+' '+(played?((s[0]-played.at)/120).toFixed(1)+' s':s[0])+'  '+s[4].toFixed(1)+' m/s';ink.strokeText(text,last%cols*wide+8,Math.floor(last/cols)*h+16);ink.fillText(text,last%cols*wide+8,Math.floor(last/cols)*h+16)}
+    if(o.note!==''){ink.font='12px sans-serif';ink.fillStyle='#fff';ink.strokeStyle='#000';ink.lineWidth=3;const text=(o.note??'')+' '+(played?((s[0]-played.at)/120).toFixed(1)+' s':s[0])+'  '+s[4].toFixed(1)+' m/s'+(o.face?sunOn(s[3]):'');ink.strokeText(text,last%cols*wide+8,Math.floor(last/cols)*h+16);ink.fillText(text,last%cols*wide+8,Math.floor(last/cols)*h+16)}
     last++
    }
    await new Promise(requestAnimationFrame)

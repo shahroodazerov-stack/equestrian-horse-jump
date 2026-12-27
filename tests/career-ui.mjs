@@ -12,6 +12,10 @@ const errors=[]
 p.on('pageerror',e=>errors.push(e.message))
 p.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,300))})
 const act=a=>p.locator('[data-act="'+a+'"]').first().click()
+// A new place is shown for some seconds first, and any key goes on to its page.
+const there=async()=>{await p.waitForSelector('.before');if(await p.locator('.before.arriving').count())await p.keyboard.press('KeyX')}
+// The start list stands beside RIDE, and before somebody's first show under More.
+const list=async()=>{if(!await p.locator('[data-act=before-list]').first().isVisible())await act('before-more');await act('before-list')}
 const title=()=>p.locator('#ui :is(h1,h2)').first().innerText()
 const any=t=>t.replace(/\s+/g,' ').trim(),shown=q=>p.locator(q).first().innerText().then(any)
 const sound=async name=>{
@@ -46,20 +50,22 @@ try{
  assert.equal(await strength(),'50 National')
  await p.locator('#level').focus();for(let i=0;i<30;i++)await p.keyboard.press('ArrowRight')
  assert.equal(await strength(),'80 International')
- await act('c-found')
+ await act('c-found');await there()
  read+=await words();assert.ok(read<=60,read+' words before the first ride')
- assert.match(await shown('.primary'),/^Ride$/i);assert.match(await shown('.before dl'),/^[\d.]+ metres \d+ fences \d+ metres long \d+ seconds$/,'What it is, and the time');assert.match(await shown('.before'),/To beat \d+ ?\/ ?[\d.]+/,'What the leader has done')
+ assert.match(await shown('.primary'),/^Ride$/i);assert.match(await shown('.before dl'),/^[\d.]+ metres \d+ fences (\d+ metres long )?\d+ seconds$/,'What it is, and the time');assert.match(await shown('.before'),/To beat \d+ ?\/ ?[\d.]+/,'What the leader has done')
  for(const [w,h] of [[1920,1080],[1280,720],[390,844]]){await p.setViewportSize({width:w,height:h});await sound('The first start list at '+w);await p.screenshot({path:out+'/'+w+'-first.jpg',quality:88})}
  await p.setViewportSize({width:1280,height:720})
  // Every class of the first show is left out. Then it is evening, and the next show has
  // a name and a date.
- const rowsOf=()=>p.locator('.campaign .full tbody tr').count();await act('before-list');assert.ok(await rowsOf()>9)
+ const rowsOf=()=>p.locator('.campaign .full tbody tr').count();await list();assert.ok(await rowsOf()>9)
  // Escape closes the list, then leads out to the main menu, and "Career" comes back here.
  await p.keyboard.press('Escape');await p.waitForSelector('.before')
- await p.keyboard.press('Escape');await p.waitForSelector('.home')
+ // With the second row open the first press closes that.
+ await p.keyboard.press('Escape');if(await p.locator('.before').count()){assert.match(await shown('.primary'),/^Ride$/i);await p.keyboard.press('Escape')}
+ await p.waitForSelector('.home')
  await p.evaluate(()=>{const b=document.createElement('button');b.dataset.act='career';b.textContent='Career';document.querySelector('.home nav').append(b)})
  await act('career');assert.match(await shown('.primary'),/^Ride$/i)
- await act('before-list');await act('c-scratch');await act('c-scratch')
+ await list();await act('c-scratch');await act('c-scratch')
  for(let i=0;i<9&&await p.locator('[data-act=c-skip]').count();i++)await act('c-skip')
  assert.match(await title(),/^.+, \w+day evening$/i)
  // The town of the next show stands large, and under it the day and who waits there.
@@ -104,7 +110,10 @@ try{
  await act('c-tab1')
  const stops=()=>p.locator('.year .stop').evaluateAll(l=>l.map(e=>e.dataset.show)),drawn=await stops();assert.ok(drawn.length>3)
  await p.locator('[data-act="c-show'+drawn[1]+'"]').click();await act('c-unplan'+drawn[1]);await act('c-tab1');assert.deepEqual(await stops(),drawn.filter((_,i)=>i!==1))
- await act('c-filter2');const other=await p.locator('.year [data-show]').evaluateAll((l,had)=>l.map(e=>e.dataset.show).find(id=>!had.includes(id)),drawn);await act('c-show'+other);await act('c-plan'+other);await act('c-tab1');await act('c-filter0');assert.ok((await stops()).includes(other))
+ // Every career is drawn anew, and some of these shows do not take a beginner yet.
+ await act('c-filter2');const others=await p.locator('.year [data-show]').evaluateAll((l,had)=>l.map(e=>e.dataset.show).filter(id=>!had.includes(id)),drawn);
+ let other;for(const id of others){await act('c-show'+id);if(await p.locator('[data-act="c-plan'+id+'"]').count()){other=id;break}await act('c-tab1');await act('c-filter2')}
+ assert.ok(other,'A show that is open and not in the plan');await act('c-plan'+other);await act('c-tab1');await act('c-filter0');assert.ok((await stops()).includes(other))
  await act('c-replan');assert.deepEqual(await stops(),drawn)
  // A horse for sale: the question, the papers, an offer nobody takes seriously.
  await act('c-tab2');await act('c-sub1');await act('c-lot0')
@@ -124,7 +133,7 @@ try{
  assert.ok(await p.locator('.classrows [data-act^=c-class]').count()>2,'The classes of the show')
  await act('c-travel');await act('c-enter')
  // In short first, then the whole list.
- assert.match(await shown('.before dl'),/ \d+ seconds$/);await act('before-list');assert.ok(await rowsOf()>9)
+ await there();assert.match(await shown('.before dl'),/ \d+ seconds$/);await list();assert.ok(await rowsOf()>9)
  assert.match(await shown('.full .me'),/Test BRIDER\/B Bright Harbour/i)
  await sound('Start list')
  // The longest names of the world list still leave room for the places.

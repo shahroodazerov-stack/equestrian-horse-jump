@@ -32,7 +32,10 @@ class Packed(Scalp):
         f = F[(S[F, 3] == 1).all(1)]; c = P[f].mean(1) - eye; f = f[(c[:, 1] > -.10) & (np.linalg.norm(c - [-.085, .02, 0], axis=1) < .17)]; at, i = np.unique(P[f].reshape(-1, 3), axis=0, return_inverse=True); f = i.reshape(-1, 3); f = f[(f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2])]
         z.v, z.f, z.n = at, f, normals(at, f); r = at - eye; out = ((at - z.c) * z.n).sum(1); z.n = z.n * (1 if np.median(out) > 0 else -1)
         ear = (abs(r[:, 2]) > .062) & (r[:, 0] < -.055) & (r[:, 0] > -.125) & (r[:, 1] < .030) & (r[:, 1] > -.070); side = ~ear & (abs(r[:, 2]) > .045) & (r[:, 0] < 0) & (r[:, 0] > -.17) & (abs(r[:, 1]) < .075); g = lambda a: np.stack([np.ones(len(a)), a[:, 0], a[:, 1], a[:, 0] ** 2, a[:, 1] ** 2, a[:, 0] * a[:, 1]], 1)
-        w = np.linalg.lstsq(g(r[side]), abs(r[side, 2]), rcond=None)[0]; z.ear = ear & (abs(r[:, 2]) > g(r) @ w + .0045); k = ~z.ear; z.tree, z.P, z.N = cKDTree(at[k]), at[k], z.n[k]
+        w = np.linalg.lstsq(g(r[side]), abs(r[side, 2]), rcond=None)[0]; z.ear = ear & (abs(r[:, 2]) > g(r) @ w + .0045); 
+        # A corner of the skin every centimetre is too few to lay a hair on: above the ears it lay under the skin, and a bald patch stood there.
+        g_ = z.f[~z.ear[z.f].any(1)]; a, b, c = (z.v[g_[:, i]] for i in range(3)); area = np.linalg.norm(np.cross(b - a, c - a), axis=1); rs = np.random.default_rng(5); t = rs.choice(len(g_), 60000, p=area / area.sum()); m = rs.dirichlet([1, 1, 1], len(t))[..., None]
+        z.P, z.N = (z.v[g_[t]] * m).sum(1), unit_((z.n[g_[t]] * m).sum(1)); z.tree = cKDTree(z.P)
 
 
 def packed(file):
@@ -75,7 +78,9 @@ def steward(z, r):
     """Cut yesterday because of today, the top pushed over to the right with wet fingers. At the brow it stands up and goes back."""
     q, nn = roots(z, 21000, r, .022); d = q - z.eye; top = ramp(d[:, 1], .045, .085); front = ramp(d[:, 0], -.050, -.006) * ramp(d[:, 1], .035, .055)
     way = np.stack([-.35 - .25 * top - .50 * front, -1.0 * (1 - top) * (1 - front) + 1.1 * front, .75 * np.maximum(top, .8 * front) + .10 * np.sign(d[:, 2]) * (1 - top)], 1) + .24 * np.stack([noise(q * 55, 24), 0 * d[:, 0], noise(q * 55, 25)], 1) + r.normal(0, .10, q.shape)
-    edge = z.thick(q, .030); long = (.0085 + .026 * np.maximum(top, .7 * front)) * (.55 + .7 * r.random(len(q))) * (.5 + .5 * edge); layer = r.random(len(q)); lie = (.0012 + .0110 * top + .0042 * front) * (.25 + .90 * layer) * (.35 + .65 * edge)
+    edge = z.thick(q, .030); uneven = 1 + .55 * noise(q * 95, 27) + .25 * noise(q * 210, 28); long = (.0070 + .0175 * np.maximum(top, .8 * front)) * (.55 + .7 * r.random(len(q))) * (.5 + .5 * edge) * np.clip(uneven, .55, 1.6); layer = r.random(len(q)); lie = (.0012 + .0062 * top + .0034 * front) * (.25 + .90 * layer) * (.35 + .65 * edge) * np.clip(uneven, .6, 1.7)
+    # Some at the front have dried since and fall over the brow, a few together.
+    fell = (noise(q * 130, 29) > .42) & (front > .35) & (r.random(len(q)) < .30); way[fell] = np.array([.55, -.75, .35]) + r.normal(0, .12, (fell.sum(), 3)); long[fell] = .012 + .012 * r.random(fell.sum()); lie[fell] = .0016 + .0016 * r.random(fell.sum())
     return grow(z, r, q, nn, way, long, lambda t: lie * np.where(t < .55, (t / .55) ** .75, 1 + .10 * (t - .55)), K, .035, lock=.50, locks=1400)
 
 

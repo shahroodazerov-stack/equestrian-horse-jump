@@ -45,7 +45,7 @@ import {crowned,takeSoon} from '../../interface/taken'
 import {close as shut,closed,closing,open as lift} from '../replay/wipe'
 import type {At} from '../replay/stock'
 import {aloud,announcer,shelf} from '../voice/shared'
-import {bowed,calls,shots,slowly,type Spoken} from './calls'
+import {bowed,calls,short,shots,slowly,type Spoken} from './calls'
 import {brief,cupped,given as giving,hymn,facing,lapping,lasts,lift as lifting,lifts,off,still,together,type Cut,type Name} from './cuts'
 import {apartAll,coatOf,fetching,fine,friend,looksOf,ready,wornBy,type Friend} from './company'
 import {named} from '../../horse/feature'
@@ -152,8 +152,8 @@ function made(honour:Honour):Show{
  // From here on the ring is what the crew has left of it.
  const ground=parade(track?.course??ring,best,honour.in.length),room=whole&&cleared(ring,track??{course:ring,lane:whole,gone:[],stuff:[]},ground.slots[0]),place=post(room?.course??ring,way,...opens)
  const crew=room&&also(ring,room,infront(room.course,place,way,...opens)),course=crew?.course??ring
- const heard=aloud(),said=calls(honour,(c,t)=>heard?announcer.long(c,t):undefined),ride=!slow&&way.room>=enough
- const laps=[...whole&&place.room>=-.15?[off]:[],...whole&&honour.mine<honour.in.length-1?[facing]:[]],own=honour.grand||ride,all=shots(honour,said),names=own&&!honour.alone?slowly(honour,all,said):all.filter(q=>!lapping(q.shot)),cuts=app.cfg.reduced?still:slow?honour.alone?all:brief:[...names,...honour.grand?[giving,...hymn,lifting]:[],...ride?[...laps,{shot:'ride' as const,long:rides(way.way.length*stride-(whole?after+covers*lasts(laps):begun))}]:[]]
+ const heard=aloud(),said=calls(honour,(c,t)=>heard?announcer.long(c,t):undefined),quick=short(honour),ride=!slow&&!quick&&way.room>=enough
+ const laps=[...whole&&place.room>=-.15?[off]:[],...whole&&honour.mine<honour.in.length-1?[facing]:[]],own=honour.grand||ride||quick,all=shots(honour,said),names=own&&!honour.alone?slowly(honour,all,said):all.filter(q=>!lapping(q.shot)),cuts=app.cfg.reduced?still:slow?honour.alone?all:brief:[...names,...honour.grand&&!quick?[giving,...hymn,lifting]:[],...ride?[...laps,{shot:'ride' as const,long:rides(way.way.length*stride-(whole?after+covers*lasts(laps):begun))}]:[]]
  // They end it side by side, wherever the ring has room for that. An upright screen has room for two.
  const last=cuts.at(-1),end=round||track?[...(innerWidth<innerHeight&&honour.mine>1?[]:[company(honour.mine,honour.in.length)]),[honour.mine-1,honour.mine]].flatMap(who=>{const spot=last?.shot==='ride'&&who.length>1&&who[0]>=0?endAt(course,way,who.length):undefined;return spot?[{who,spot}]:[]})[0]:undefined
  if(end){last!.long=min(last!.long,rode);cuts.push(together)}
@@ -224,7 +224,7 @@ function plate(w:Show){
  const row=(q:Honour['in'][number],i:number)=>`<div class="row${q.you?' me':''}" data-at="${due(i).toFixed(2)}"><i>${at(q)}</i>${teamFlag(q.team)}<b>${rider(q.name)}</b><span>${q.horse}</span></div>`
  const big=(i:number)=>{const q=h.in[i];return soon(i)?`<div class="one${q.you?' me':''}" data-at="${due(i).toFixed(2)}"><i class="big">${at(q)}</i>${teamFlag(q.team)}<b>${rider(q.name)}</b><span>${q.horse}</span></div>`:''}
  const text=name==='line'?`${h.side||w.cuts===still?`<small>${h.side??h.class}</small>`:''}${h.in.map((q,i)=>soon(i)?row(q,i):'').join('')}`:
-  name==='you'?big(h.mine)+(w.cuts.length>2?'':h.lines.map(l=>`<p>${l}</p>`).join('')):
+  name==='you'?big(h.mine)+(w.cuts.length>2||short(h)&&w.cuts!==brief&&w.cuts!==still?'':h.lines.map(l=>`<p>${l}</p>`).join('')):
   name==='salute'?big(0)+(first?'':`<p>${h.lines[0]}</p>`):name===first?`<p>${h.lines[0]}</p>`:name==='lead'?`<p>${h.lines[1]}</p>`:''
  box.className=name;box.innerHTML=text;box.hidden=!text
  w.waiting=[...box.querySelectorAll<HTMLElement>('[data-at]')].map(e=>({el:e,at:+e.dataset.at!}))
@@ -234,7 +234,7 @@ const runs=panning()
 // How strong the soft lamp beside the lens is in each picture, see soft.ts. The spot comes from high up, and
 // under a helmet it leaves the eyes in the dark. They need a hint and no more: with twice as much the
 // shade of the peak was gone, and a fair face was white without eyes.
-const lamps:Partial<Record<Name,number>>={line:1,you:1.3,winner:1.3,given:1.2,honoured:1.4,hall:.7,lift:1.7,salute:1,post:.7,lead:1.2,ride:1,together:1.5}
+const lamps:Partial<Record<Name,number>>={line:1,you:1.3,given:1.2,honoured:1.4,hall:.7,lift:1.7,salute:1,post:.7,lead:1.2,ride:1,together:1.5}
 // Seconds that lens takes from one of them to the next.
 const goes_=1.05
 const heading=(s:Float32Array)=>[sin(s[3]),-cos(s[3])]
@@ -256,10 +256,10 @@ function frame(w:Show,t:number,aspect:number):{at:At,to:At,fov:number,open:numbe
   }
   return {at,to,fov,open}
  }
- if(name==='you'||name==='winner'){
+ if(name==='you'){
   // Head, rosette and rider, yours on the right of the words. The lens rises a little from
   // the horse to the face.
-  const own=name==='you',q=slots[own?w.honour.mine:0],at=eyeAt(q,3.5-.15*u,2.55,1.62+.1*u),aim=eyeAt(q,.62-.12*u,-.02,1.86+.08*u),k=slim||!own?0:.42*1.05/hypot(at[0]-aim[0],at[2]-aim[2]),to:At=[aim[0]+k*(aim[2]-at[2]),aim[1],aim[2]-k*(aim[0]-at[0])];return {at,to,fov:lens(at,to,.80,slim?.62:1.05),open:.022}
+  const q=slots[w.honour.mine],at=eyeAt(q,3.5-.15*u,2.55,1.62+.1*u),aim=eyeAt(q,.62-.12*u,-.02,1.86+.08*u),k=slim?0:.42*1.05/hypot(at[0]-aim[0],at[2]-aim[2]),to:At=[aim[0]+k*(aim[2]-at[2]),aim[1],aim[2]-k*(aim[0]-at[0])];return {at,to,fov:lens(at,to,.80,slim?.62:1.05),open:.022}
  }
  if(name==='given'){
   // It waits at the table until the cup is up, goes along beside him across the sand, and is before the two
@@ -486,7 +486,7 @@ function draw(w:Show,now:number,dt:number){
  if(ride&&app.cam!==w.cam){app.view.lend();w.soft.off()}
  else{
   const aspect=innerWidth/innerHeight,fresh=w.shown!==w.cut,front=ride&&!!w.hail&&w.at-w.greeted<greets,own=ride?w.lens(s,dt,fresh,aspect<1):undefined,e=front?hail(w.lane,mine.run!.at,s,w.hail!,aspect<1):own??frame(w,t/cut(w).long,aspect),turn=fresh||front!==w.front;w.front=front;through(w.eye,e,0)
-  const seen=name==='you'?mine:name==='winner'||name==='honoured'?w.ones[0]:undefined;if(seen)onWall(w.eye,seen.who.name,seen.friend?.actor)
+  const seen=name==='you'?mine:name==='honoured'?w.ones[0]:undefined;if(seen)onWall(w.eye,seen.who.name,seen.friend?.actor)
   w.soft.beside(e.at,e.to,front?1.2:lamps[name]??0,.7)
   app.view.lend(w.eye,{focus:hypot(e.at[0]-e.to[0],e.at[1]-e.to[1],e.at[2]-e.to[2]),aperture:e.open*Number(app.cfg.depth),...runs(w.eye,s,turn)});w.shown=w.cut
  }

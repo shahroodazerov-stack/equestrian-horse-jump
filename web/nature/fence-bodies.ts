@@ -26,12 +26,12 @@ const rope=(b:Bench,p:readonly P[],t:number,c:C=hemp)=>{for(let i=1;i<p.length;i
 // —— Timber ——
 // Round logs, one bedded into the other: the honest fence.
 export const logs=(birch=false):Body=>b=>{
- const {w,l,h,r,top,low0,parts,at}=b,n=Math.max(2,Math.round((top-low0)/.32)),s=(top-low0)/n,big=s/2,put=()=>{for(let i=0;i<n;i++){
+ const {w,l,h,r,top,low0,parts,at}=b,n=Math.max(2,Math.round((top-low0)/.50)),s=(top-low0)/n,big=s/2,R=Math.min(big*1.045,l/2+.24),put=()=>{for(let i=0;i<n;i++){
   const y=low0+big+i*s,flip=r()<.5?1:-1,over=()=>.02+.09*r()
-  b.log(birch?parts.birch:parts.bark,V(-(w+over())*flip,y,-l/2+.008*(r()-.5)),V((w+over())*flip,y,-l/2+.008*(r()-.5)),Math.min(big*1.045,l*.5),.045,.98,.96+.22*r(),i===n-1?.004:.007)
+  b.log(birch?parts.birch:parts.bark,V(-(w+over())*flip,y,-l/2+.008*(r()-.5)),V((w+over())*flip,y,-l/2+.008*(r()-.5)),R,.045,.98,.96+.22*r(),i===n-1?.004:.007)
  }}
  put()
- for(const x of [-w+.26,w-.26,...(b.g.w>4?[0]:[])])for(const z of [.052,-l-.052])b.log(parts.bark,V(x,at(x,z)-.12,z),V(x+.02*(r()-.5),top-.14-.06*r(),z),.052,.07,.6,1.05,.006)
+ for(const x of [-w+.26,w-.26,...(b.g.w>4?[0]:[])])for(const z of [R-l/2+.052,-l/2-R-.052])b.log(parts.bark,V(x,at(x,z)-.12,z),V(x+.02*(r()-.5),top-.20-.06*r(),z),.056,.07,.6,1.05,.006)
  void h
 }
 // Squared sleepers, two lengths to a course.
@@ -70,12 +70,22 @@ export const splitRails=(tint:C=[1,1,1]):Body=>b=>{
 }
 // One great trunk hung between trestles, daylight under it and a second one along the ground.
 export const hung=():Body=>b=>{
- const {w,l,r,low,parts,top,at}=b,R=Math.min(.235,(l+.12)/2),z=-l/2
- b.log(parts.bark,V(-w-.42,top-R,z),V(w+.50,top-R*.97,z),R*.965,.05,.98,1.1,.007);knots(b,top-R,z,R,b.slim?2:5)
+ const {w,l,r,low,parts,top,at}=b,R=Math.min(.40,l/2+.24,top*.37),z=-l/2
+ b.log(parts.bark,V(-w-.25,top-R,z),V(w+.27,top-R*.97,z),R*.965,.05,.98,1.1,.007);knots(b,top-R,z,R,b.slim?2:5)
  const g=.145;b.log(parts.bark,V(-w-.10,Math.max(at(-w,.02),-.05)+g*.8,.0),V(w+.14,Math.max(at(w,.02),-.05)+g*.8,.0),g,.06,.98,.92,.012)
- if(!b.slim){b.log(parts.bark,V(-w-.05,top*.47,z-.02),V(w+.12,top*.45,z-.02),.115,.09,.9,.98,.012)}
+ if(!b.slim&&R<.25){b.log(parts.bark,V(-w-.05,top*.47,z-.02),V(w+.12,top*.45,z-.02),.115,.09,.9,.98,.012)}
  for(const x of [-w-.16,w+.18,...(b.g.w>4?[0]:[])]){for(const e of [-1,1])b.log(parts.timber,V(x+.05*e,low?-.1:at(x,z)-.12,z+e*(l*.5+.10)),V(x-.05*e,top-R*.65-(abs(x)<.2?.16:0),z-e*(abs(x)<.2?.03:R*.9)),.068,.05,1.05,1,.006)
   if(low)rope(b,[[x-.03,top-.02,z+R*.6],[x-.03,top-R,z+R*1.06],[x,top-R*2.0,z+R*.7]],.022);else lashed(b,x-.045,top-R*(abs(x)<.2?.985:1),z,R*.965,3+(r()<.4?1:0))}
+}
+// One giant, peeled, oiled and sawn square at both ends, on two blocks between four short posts. A metre of it in front
+// of the horse is what a fence in Kentucky is remembered by.
+export const giant=(tint:C=[1.5,1.12,.62]):Body=>b=>{
+ const {w,l,r,low,parts,top,at,low0}=b,R=Math.min(.45,l/2+.27,(top-low0)*.46),z=-l/2,y=top-R
+ const wood=(k:number,f:()=>void)=>b.stained(parts.timber,dim(tint,k),()=>b.stained(parts.ends,dim(tint,k*.96),f))
+ wood(1,()=>b.log(parts.timber,V(-w-.10,y,z),V(w+.10,y,z),R*.975,.03,1.05,1.05,.005))
+ // Blocks that are hollowed to its round, and wedges so that it can never roll.
+ for(const x of [-w*.62,w*.62]){const g=low0-.02;wood(.72,()=>{b.beam(x-.17,x+.17,g,y-R*.80,z-R*.74,z+R*.74,.9)})}
+ for(const x of [-w*.62,w*.62])for(const e of [-1,1]){const Z=z+e*(R+.045);wood(.80,()=>b.log(parts.timber,V(x,at(x,Z)-.15,Z),V(x+.015*(r()-.5),y+R*(low?.10:.06+.14*r()),Z-e*.012),.062,.04,.9,1,.004))}
 }
 // Stumps of boughs, sawn or torn, on the sides of a trunk and never on its top.
 function knots(b:Bench,y:number,z:number,R:number,n:number){
@@ -83,8 +93,8 @@ function knots(b:Bench,y:number,z:number,R:number,n:number){
 }
 // A giant that the storm put here, with its root plate standing beside the flag.
 export const fallen=(roots=true):Body=>b=>{
- const {w,l,r,low,parts,top,low0}=b,R=Math.min(.31,(l+.22)/2),z=-l/2,y=top-R
- b.log(parts.bark,V(-w-.55,y,z),V(w+1.15,y-.03,z),R*.97,.10,.98,1.08,.010,!0);knots(b,y,z,R,b.slim?3:9)
+ const {w,l,r,low,parts,top,low0}=b,R=Math.min(.42,l/2+.26,top*.42),z=-l/2,y=top-R
+ b.log(parts.bark,V(-w-.55,y,z),V(w+.26,y-.02,z),R*.97,.08,.98,1.08,.010,!0);knots(b,y,z,R,b.slim?3:9)
  // It lies on its own broken boughs.
  const g=(y-R-low0)/2;for(const e of [-1,1])b.log(parts.bark,V(-w-.2,low0+g,z+e*l*.42),V(w+.35,low0+g*.92,z+e*l*.40),g*1.02,.08,.98,.86,.02)
  if(!b.slim)for(const q of [-.62,.10,.70]){const x=(q+.34*(r()-.5))*w;b.log(parts.bark,V(x,low0,z+l*.75),V(x+.7*(r()-.5),y-R*(.35+.5*r()),z+R*(.45+.2*r())),.034+.042*r(),.2,.6,.9,.01)}

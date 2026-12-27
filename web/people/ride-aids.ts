@@ -35,7 +35,7 @@ const springs={
  swaps:[21,.78],                                // the other lead, asked for with the right leg above nought
  pull:[13,.9],loose:[11,.6],                    // the horse against the hand, and when he lets go
  perch:[7.5,.9],                                // up in the stirrups or down in the saddle, a third for each notch
- early:[15,.85],behind:[16.5,.62],arms:[12,.9],prop:[21,.8], // what goes wrong at a fence
+ early:[15,.85],behind:[13,.62],arms:[12,.9],prop:[21,.8],thrown:[17,.80], // what goes wrong at a fence
  // What he does by himself, see ride-shape.ts. Every small correction of the hand stays out of it. Forward the shoulders go
  // first and the hips come after them, down it is the other way round, and nobody stops dead where he wants to be.
  room:[7.2,.60],leans:[9.5,.70],waits:[12,.72],grows:[8,.60],into:[4.8,.75]
@@ -43,8 +43,8 @@ const springs={
 type Part=keyof typeof springs
 const parts=Object.keys(springs) as Part[]
 // Where they lie in the list of ride-look.ts: first what the last tick was, then place and speed of each.
-const FROM=10,OLD=12,SPRINGS=FROM+OLD
-const [ON,WAS_W,WAS_L,WAS_R,WAS_LEG,TAP,LATE,SOON,SINCE,ASKED,OUTER,LED]=Array.from({length:OLD},(_,i)=>FROM+i)
+const FROM=10,OLD=13,SPRINGS=FROM+OLD
+const [ON,WAS_W,WAS_L,WAS_R,WAS_LEG,TAP,LATE,SOON,SINCE,ASKED,OUTER,LED,WORST]=Array.from({length:OLD},(_,i)=>FROM+i)
 export const aidsLength=SPRINGS+2*parts.length
 // The fold that goes with the horse, as the riding counts it (fold() in sim/ride25.cpp).
 const right=(x:number)=>.8*ramp(x,.02,.34)*(1-ramp(x,.66,.98))
@@ -55,11 +55,12 @@ const right=(x:number)=>.8*ramp(x,.02,.34)*(1-ramp(x,.66,.98))
 // the game calls left behind looks left behind.
 // He is nearly always found behind when the horse is half way up and the fold has begun. It does not go back into an
 // upright seat, that looked like a choice: it stops, the seat falls on the cantle, and over the top the horse pulls him along.
-const lost=(w:number)=>ramp(-w,.80,1)
+// And it is so altogether or not at all: half an arm and half a back looked like somebody who does not know how to ride.
+const lost=(w:number)=>ramp(-w,.80,.92)
 const goes=(x:number)=>.8*ramp(x,-.07,.26)*(1-ramp(x,.66,.98)) // with the forehand that comes up, and not after it
 // left: seconds to the landing. His body in the riding may hang behind until shortly before it (from 33 on), and he sat bolt upright as the
 // first hoof came down. He has to have the horse again by then, so that goes by the time that he has left.
-const over=(w:number,x:number,left:number)=>goes(x)-.17*ramp(-w,.45,.90)-.27*lost(w)*ramp(left,.15,.40)+.45*ramp(w,.24,1)
+const over=(w:number,x:number,left:number)=>goes(x)-.17*ramp(-w,.45,.90)-.27*ramp(-w,.80,1)*ramp(left,.15,.40)+.45*ramp(w,.24,1)
 // At the landing the horse stops under him and his weight goes on ahead: he takes it in knees and
 // hands and opens up. Who lies on the neck there is .9 and more ahead.
 const lands=(w:number,since:number)=>w>0?w*(1-.42*(1-ramp(w,.70,1))*(1-ramp(since,.30,.80))):w
@@ -88,6 +89,8 @@ export function trackAids(a:number[],s:Float32Array,said?:readonly number[]){
  // From 26 on the number says it itself. It comes at once and goes away as he gets hold of the horse again.
  if(air&&body)a[LATE]=max(lost(s[St.Weight])*ramp((1-x)*total,.10,.30),a[LATE]-dt*(x>.5?2.6:.6));
  else if(air&&x<.72)a[LATE]=min(1,a[LATE]+dt*gap/(.27*total));else if(!air)a[LATE]=max(0,a[LATE]-.95*dt)
+ // How late he was over this fence at the worst. The landing pays him back for it, when he has long got hold of the horse again.
+ a[WORST]=air?max(x<.1?0:a[WORST],a[LATE]):a[SINCE]>1.2?0:a[WORST]
  const near=!air&&s[6]>=3&&s[21]>0&&a[SINCE]>.5?1-ramp(s[21],4.5,8.5):0
  // The other lead is one press of a key, and the horse does it with the end of the stride. He asks until then, and a moment longer.
  if((said?.[5]??0)&16&&s[6]>=2){a[ASKED]=.75;a[OUTER]=(a[LED]||s[8])>0?1:-1}
@@ -104,6 +107,8 @@ export function trackAids(a:number[],s:Float32Array,said?:readonly number[]){
   // a sixth of a second later is right, and so he is let off as soon as his weight begins to go.
   behind:body?a[LATE]*(air?1:.8):air?clip(1.9*max(0,.8*ramp(x,.11,.32)-max(0,weight)-.13)*(1-ramp(x,.42,.62))+a[LATE]):a[LATE],arms:a[LATE],
   prop:clip((w-.25)/.5)*(air?ramp(x,.78,.94):a[SINCE]<.8?1-ramp(a[SINCE],.40,.75):0),
+  // After it the landing throws him on the neck. A spring, because in a double the next push comes in the middle of it.
+  thrown:air?0:a[WORST]*ramp(a[SINCE],-.02,.10)*(1-ramp(a[SINCE],.26,.62)),
   ...shapeAt(s,a[SINCE],a[SPRINGS+2*parts.indexOf('into')])
  }
  parts.forEach((k,i)=>{

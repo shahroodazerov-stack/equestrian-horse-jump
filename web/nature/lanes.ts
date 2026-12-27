@@ -1,5 +1,5 @@
 // The longer way where it really goes round: a lane mown through the meadow,
-// with a gate of striped poles where it leaves the line, a board with an arrow
+// with a gate of two flags where it leaves the line, a board with an arrow
 // that a rider reads at a gallop, and stakes with a cord round both its bends.
 // So he sees from far off that there is a way out, and how long it is.
 import * as T from 'three'
@@ -46,10 +46,10 @@ export function markLanes(root:T.Object3D,r:Relief,low:boolean){
   const solid=solidOf(k),foot=(x:number,h:number,v:number)=>{for(let i=solid.length;i<k.p.length;i+=3)solid.push(k.p[i]-x,k.p[i+1]-h,k.p[i+2]+v)}
   // Free of the straight way: nobody who jumps on may ride into a stake.
   const line=suggested(c),clear=(x:number,v:number,d:number)=>dry(r,x,v,.4)&&line.every(p=>Math.hypot(p[0]-x,p[1]-v)>d)&&c.g.every(g=>!g.k||Math.hypot(g.p[0]-x,g.p[1]-v)>g.w/2+1.4)&&l.p.every(p=>Math.hypot(p[0]-x,p[1]-v)>half-.4)
-  // The gate: two poles in black and white, a white flag on the left and a red one on the right, both with a black band.
+  // The gate, as high as any flag of a course and no higher: two white poles with three black rings, a white flag on the left and a red one on the right, both with a black band.
   let mouth=0;while(mouth<n-1&&l.off[mouth]<7.5)mouth++
-  for(const s of [-1,1]){const [x,v]=at(mouth,s*(half+.35)),h=y(x,v),d=l.d[mouth],b=5.5;for(let i=0;i<9;i++)limb(k,[[x,h-.3+i*(b/9+.03),-v],[x,h-.3+(i+1)*(b/9+.03),-v]],.075,.075,low?6:12,i%2?ink:chalk,.0,H.paint);round_(k,x,h+b,-v,.085,.085,.085,L.plain,ink,8,6)
-   const u:P=[d[1]*s,0,d[0]*s],f=(a:number,q:number):P=>[x+u[0]*a+.06*Math.sin(a*6)*d[0],h+b-.12-q-.10*a*a,-v+u[2]*a-.06*Math.sin(a*6)*d[1]],m=low?3:8;for(let i=0;i<m;i++)for(const [q0,q1,t] of [[0,.36,s>0?red:chalk],[.36,.60,ink],[.60,.96,s>0?red:chalk]] as const)k.face(f(i/m*1.45,q1),f((i+1)/m*1.45,q1),f((i+1)/m*1.45,q0),f(i/m*1.45,q0),H.cloth,t);foot(x,h,v)}
+  for(const s of [-1,1]){const [x,v]=at(mouth,s*(half+.35)),h=y(x,v),d=l.d[mouth],b=2.95,rings=[[-.3,1.30],[1.30,1.42],[1.42,1.62],[1.62,1.74],[1.74,1.94],[1.94,2.06],[2.06,b]] as const;rings.forEach(([a,e],i)=>limb(k,[[x,h+a,-v],[x,h+e,-v]],i%2?.033:.030,i%2?.033:.030,low?5:10,i%2?ink:chalk,.0,H.paint));round_(k,x,h+b,-v,.036,.036,.036,L.plain,chalk,8,6)
+   const u:P=[d[1]*s,0,d[0]*s],f=(a:number,q:number):P=>[x+u[0]*a+.06*Math.sin(a*6)*d[0],h+b-.04-q-.10*a*a,-v+u[2]*a-.06*Math.sin(a*6)*d[1]],m=low?3:8;for(let i=0;i<m;i++)for(const [q0,q1,t] of [[0,.17,s>0?red:chalk],[.17,.27,ink],[.27,.44,s>0?red:chalk]] as const)k.face(f(i/m*.66,q1),f((i+1)/m*.66,q1),f((i+1)/m*.66,q0),f(i/m*.66,q0),H.cloth,t);foot(x,h,v)}
   // The board stands on the side of the bend, before it, and looks at whoever is coming.
   for(const back of [2,5,8,11,14]){const e=line.reduce((m,p,i)=>Math.hypot(p[0]-l.p[0][0],p[1]-l.p[0][1])<Math.hypot(line[m][0]-l.p[0][0],line[m][1]-l.p[0][1])?i:m,0),i=Math.max(1,e-back*2+8),a=line[i-1],b=line[i],w=Math.hypot(b[0]-a[0],b[1]-a[1])||1,d=[(b[0]-a[0])/w,(b[1]-a[1])/w],o=5.75*l.side,x=b[0]+o*d[1],v=b[1]-o*d[0]
    if(!dry(r,x,v,.5)||l.p.some(p=>Math.hypot(p[0]-x,p[1]-v)<half-.6)||c.g.some(g=>g.k&&Math.hypot(g.p[0]-x,g.p[1]-v)<2.2))continue

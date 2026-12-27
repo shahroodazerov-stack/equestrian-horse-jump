@@ -21,6 +21,14 @@ export const ratingAbout:Record<RiderKey|HorseKey,Say>={
  courage:{en:'Looks less, stops less.',de:'Guckt weniger, bleibt seltener stehen.'},
  stamina:{en:'Jumps the last fences like the first.',de:'Springt die letzten Sprünge wie die ersten.'},
  rideability:{en:'Easier to shorten and to turn.',de:'Leichter aufzunehmen und zu wenden.'}}
+// The same for somebody who has never sat on a horse: what one has more of than the others in the
+// row, and what it has less of.
+export const ratingPlain:Record<HorseKey,{most:Say,least:Say}>={
+ power:{most:{en:'Plenty of room over high fences.',de:'Viel Luft über hohen Sprüngen.'},least:{en:'High fences are hard work.',de:'Hohe Sprünge kosten viel Kraft.'}},
+ care:{most:{en:'Hates to touch a rail.',de:'Fasst höchst ungern eine Stange an.'},least:{en:'Does not mind a rail.',de:'Eine Stange stört nicht weiter.'}},
+ courage:{most:{en:'Brave at new things.',de:'Mutig bei allem, was neu ist.'},least:{en:'Likes a look at new things first.',de:'Sieht sich Neues lieber erst an.'}},
+ stamina:{most:{en:'Still fresh at the last fence.',de:'Am letzten Sprung noch frisch.'},least:{en:'Not made for long courses.',de:'Nicht für lange Parcours gemacht.'}},
+ rideability:{most:{en:'Easy to turn.',de:'Leicht zu wenden.'},least:{en:'Hard to turn at speed.',de:'Im Tempo schwer zu wenden.'}}}
 export type Why=
  {k:'clean',n:number,of:number,tall:number}|{k:'rails',n:number,of:number,tall:number}
  |{k:'quick'|'slow',place:string,clock:number}|{k:'big',clear:number,of:number}|{k:'bigRails',n:number,of:number}

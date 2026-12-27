@@ -10,7 +10,7 @@
 // one in three ends in a trot within the next two strides, the others are saved: so it is shown weaker.
 import {clip} from '../mesh'
 import {St,tells} from '../../content/ride-events'
-import {changeOf,steady} from './gait-change'
+import {changeOf,DOUBT,PAST,steady} from './gait-change'
 import {begun} from './gait-trunk'
 import {add,type Mood} from './reactions'
 
@@ -25,7 +25,8 @@ export function wavering(s:Float32Array,version:number){
 }
 // It fades by the same amount in every tick, and begins and ends that at once. His neck, which goes with it, would start and
 // stop dead there, so the picture has the mean of it.
-export const doubting=(s:Float32Array,version:number)=>version>=27?clip(steady(s,St.Wavers)):0
+export const doubting=(s:Float32Array,version:number)=>version>=27?smooth(1.35*steady(s,DOUBT)):0
+const past=(s:Float32Array)=>Math.tanh(3*steady(s,PAST))
 // t the clock in seconds, seed the number of the horse: each has an ear of his own for the rider.
 export function unsure(m:Mood,s:Float32Array,version:number,free:number,t:number,seed:number){
  const w=free*wavering(s,version),d=free*doubting(s,version);if(!w&&!d)return
@@ -43,9 +44,11 @@ export function unsure(m:Mood,s:Float32Array,version:number,free:number,t:number
   // Once he stands, nobody asks him any more. His quarters come up from under him and only his eyes stay with the fence: for as long as the
   // rider thought it over he sat there with his croup eleven centimetres low.
   const {halt,share}=changeOf(s,version),rests=halt?share[0]*smooth((halt.since-1)/1.8):0,body=1-.9*rests,mind=1-.5*rests
-  const side=mind*Math.tanh(1.8*Math.sin(4.1*t)),hold=.5+.5*Math.cos(phase-1.2)
-  add(m,{neck:.330*mind,head:.085*mind,chest:.034*body,crest:-.014,pitch:.050*body,tuck:(.165+.035*hold)*body,sink:(.062+.020*hold)*body,ahead:-.075*body,under:-.075*body,step:.24*body,bounce:-.20*body,lilt:-.60*body,bend:.16*side,face:.11*side,swing:-.045*side*body,yaw:-.030*side*body,
-   nostril:.5*mind,white:.35*mind,jaw:.10*mind,lid:-.35*mind,flag:.30*mind,clamp:.25*body},d)
+  // The way past it is on one side, and there he falls out over his shoulder: neck and quarters stay behind on the other. From behind that is what one
+  // sees of him, for as long as he is straight the rider hides his neck and his ears. He sinks behind, and every stride goes up more than on.
+  const shift=Math.sin(3.2*t),side=mind*(past(s)*(1-rests)+rests*Math.tanh(1.8*Math.sin(4.1*t))),hold=.5+.5*Math.cos(phase-1.2)
+  add(m,{neck:.330*mind,head:.085*mind,chest:.034*body,crest:-.014,pitch:.085*body,tuck:(.165+.035*hold)*body,sink:(.125+.040*hold)*body,ahead:-.075*body,under:-.075*body,step:.24*body,bounce:.40*body,lilt:-.60*body,bend:-(.72+.06*shift)*side,face:-.16*side,swing:.19*side*body,yaw:.21*side*body,
+   nostril:.5*mind,white:.35*mind,jaw:.10*mind,lid:-.35*mind,flag:.30*mind,clamp:.25*body,swish:.6*side*body*Math.sin(phase)},d)
   for(const i of [0,1])m.ears[i]=m.ears[i]*(1-d)+1.0*d
  }
 }

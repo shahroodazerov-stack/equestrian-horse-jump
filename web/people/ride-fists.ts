@@ -15,7 +15,8 @@
 //  a mistake        they hold on to the mane and let go one after the other
 //  at rest          one of them settles the spare rein, strokes the mane with the thumb, opens and closes once
 // All of it is a function of the state at one tick. Which hand begins and how often comes from the tick of the landing.
-import {seat} from '../view/saddle'
+import {beside,ride as rides,seat} from '../view/saddle'
+import {stumble} from '../feel'
 import {Matrix4,Quaternion,Vector3} from 'three'
 import type {SkinnedMesh} from 'three'
 import {V,clip,mix} from '../mesh'
@@ -120,8 +121,8 @@ export function fistsOf(q:Said):[Fist,Fist]{
  // At rest one of them always finds something to do. Eleven seconds, and another one.
  const idle=(1-active*canter)*(1-clip(q.speed/3.4))*(q.act?.35:1)*(air?0:1)*(calm?0:1),slot=Math.floor(t/7.3),into=t-7.3*slot,what=lot(slot,7),who_=lot(slot,8)<.5?0:1,busy=idle*ramp(into,1.1,1.8)*(1-ramp(into,3.9,4.7))
  // A rail he has heard: both close, and one holds on to the mane for a moment longer.
- let shock=0,rail=0,railAt=0,wrong=0
- for(let k=(q.events?.length??0)-1;k>=0;k--){const e=q.events![k],a=(tick-e.tick)/120;if(a<0)continue;if(a>4)break;if(!wrong&&(e.type===H.Refusal||e.type===H.RunOut||e.type===H.Unseated||e.type===H.Spook||e.type===H.Buck||e.type===H.Stumble))wrong=e.tick;if(e.type===H.Rail&&!rail){rail=bell(a-.05,.12,.45,.6);railAt=e.tick}}
+ let shock=0,rail=0,railAt=0,wrong=0,past=0
+ for(let k=(q.events?.length??0)-1;k>=0;k--){const e=q.events![k],a=(tick-e.tick)/120;if(a<0)continue;if(a>4)break;if(!wrong&&(e.type===H.Refusal||e.type===H.RunOut||e.type===H.Unseated||e.type===H.Spook||e.type===H.Buck||e.type===H.Stumble))wrong=e.tick;if(!past&&(e.type===H.RunOut||e.type===H.Refusal))past=1-ramp(a,0,.4);if(e.type===H.Rail&&!rail){rail=bell(a-.05,.12,.45,.6);railAt=e.tick}}
  if(!air&&since<1)shock=exp(-since/.10)*sin(min(1,since/.11)*PI*.95)*(since<.5?1:0)
  // The neck. The way of the mouth in a stride, in time with it: it goes away, and it comes back.
  const nod=(late:number)=>cos(phase-late*13-NOD),gait=canter*active*(air?1-ramp(arc,0,.2):ramp(since,.25,.75))
@@ -129,10 +130,21 @@ export function fistsOf(q:Said):[Fist,Fist]{
  // ---- The picture ---------------------------------------------------------------------------
  // Where the lens is and how far it looks down, near enough (web/view/saddle.ts): the hands have to be in it, whatever
  // the neck does, and the elbows below it.
- const meet=air?ramp(arc,.55,.95):1-ramp(since,.12,.52),comes=air?1-ramp(arc,.4,.9):ramp(near,9.5,3)
+ // When the horse has said no or run out the next fence is far away in one tick, and his eyes take their time to come down from the last one.
+ const meet=air?ramp(arc,.55,.95):1-ramp(since,.12,.52),comes=air?1-ramp(arc,.4,.9):Math.max(past,ramp(near,9.5,3)*ramp(since,0,.3)),tall=air?comes:Math.max(past,ramp(near,seat.tall[0],seat.tall[1])*ramp(since,0,.4))
  // It makes most of the way of his face, but where he folds down onto the neck it goes down by a third of it only.
- const share=air?.84:.70,on=share*(q.face.x-seat.rest[0]),to=.16*Math.tanh(share*1.05*(q.face.y-q.h-seat.rest[1])/.16)
- const lens=calm?{x:seat.forward+seat.calm.goes*comes,y:seat.calm.up+.85*q.h+seat.calm.stands*comes,z:q.face.z,down:seat.down,half:seat.lens*PI/360}:{x:seat.forward+(on<0?seat.back*Math.tanh(on/seat.back):seat.ahead*Math.tanh(on/seat.ahead)),y:seat.up+.97*q.h+to*mix(1,to<0?seat.sinks:1,aloft),z:q.face.z,down:seat.down-seat.lift*comes+seat.land*meet,half:seat.lens*PI/360}
+ const share=air?.84:.70,on=share*(q.face.x-seat.rest[0])*(calm?1:.25+.75*aloft),to=.16*Math.tanh(share*1.05*(q.face.y-q.h-seat.rest[1])/.16)
+ const folds=air?ramp(arc,seat.over[0]+.08,seat.over[1]+.10):1-ramp(since,seat.after[0],seat.after[1]),rears=air?ramp(arc,0,.22)*(1-ramp(arc,.30,.44)):0
+ const z_=beside(q.face.z,mid.z),on_=air?.035*(1-ramp(arc,0,.12)):.035*smooth(q.ready)*ramp(since,.6,.9)+.06*ramp(since,.02,.16)*(1-ramp(since,.26,.5))
+ // The lens is a thirtieth of a second behind the body, up and down, and goes through the knees when he lands.
+ // From so near he rides more of the way of his face (seat.rides): as the horse goes up it is a hand's breadth late.
+ const late=.04*ramp(arc,.10,.165)*(1-ramp(arc,.19,.27))+.045*ramp(arc,.20,.27)*(1-ramp(arc,.38,.47))
+ // While the neck comes up to him his hands go on along it, and over the top it is his body that takes them down.
+ const up_=air?ramp(arc,.10,.20)*(1-ramp(arc,.30,.44)):0
+ const behind=air?.12*ramp(arc,.17,.30)*(1-ramp(arc,.55,.70))-.05*ramp(arc,.04,.12)*(1-ramp(arc,.17,.26))-.08*ramp(arc,.72,.86)+late:-.08*(1-ramp(since,.02,.10))+.10*ramp(since,.06,.14)*(1-ramp(since,.28,.5))
+ // Where the horse stumbles his eyes drop by a foot, and hands and elbows go down with them: from below one would look into the open end of a sleeve.
+ const fell=calm||air?0:stumble(q.events,tick-rides.late,since-rides.late/120)
+ const lens=calm?{x:seat.forward+seat.calm.goes*comes,y:seat.calm.up+.85*q.h+seat.calm.stands*comes,z:z_,down:seat.down,half:(seat.lens+seat.calm.wide)*PI/360}:{x:seat.forward+.5*rides.trip*fell+(.045+.055*(aid?.room??0))*ground+on_-seat.sits*tall-seat.rears[1]*rears+seat.folds[1]*folds+(on<0?seat.back*Math.tanh(on/seat.back):seat.ahead*Math.tanh(on/seat.ahead)),y:seat.up-rides.trip*fell+.97*q.h+seat.stands*tall-seat.folds[0]*folds+seat.rears[0]*rears-behind+to*mix(seat.rides,to<0?seat.sinks:1,aloft),z:z_,down:seat.down+rides.falls*fell-seat.lift*comes+seat.land*meet,half:seat.lens*PI/360}
  // So far below his horizon a thing lies that is at this height of the picture, from the top. In a turn the picture tips
  // with him by a part of the lean, and the outer hand goes down in it.
  const tips=calm?0:.28
@@ -167,9 +179,14 @@ export function fistsOf(q:Said):[Fist,Fist]{
   // And not further than an arm goes when the neck comes up to meet him.
   // Where the horse throws his neck up it folds before the withers, and one line of sight meets it in three places. So all of
   // the way is looked at, every two centimetres, and what lies below that line counts: no hand jumps from one place to the next.
-  const lies_=Array.from({length:45},(_,k)=>below(place(.21+.02*k)))
+  // The neck comes up under his hands and sinks away, 20 centimetres of it in a stride. They belong to his body as well: half
+  // of that way they make, forward and down and back again. From this near it counts, so it is in what he sees.
+  const carry=(at:Vector3,x:number)=>{const body=n.set(x+q.face.x-.21,CREST(x)+up+q.face.y-2.445,at.z).sub(at).multiply(way_.set(1,1,0)),far_=body.length();return body.multiplyScalar(far_>1e-6?.17*Math.tanh(far_/.17)/far_*(1-crest)*(1-.8*mane):0)}
+  const lies_=Array.from({length:45},(_,k)=>{const v=place(.21+.02*k);return below(v.addScaledVector(carry(v,.21+.02*k),.52))})
   const meets=(y:number)=>{const want=row(y);let q=.20;for(let k=0;k<45;k++)q+=.02/(1+exp((want-lies_[k])/.022));return q},soft_=(v:number)=>.5*(v+sqrt(v*v+.0006))
-  {const near=meets(.55*lets+mix((calm?.80:.83)+.01*take+.008*home-.06*Math.tanh(max(0,-side*lens.z)/.3),.83,crest)),most=max(near+.02,meets(.75*lets+mix(.74,.734,crest)));x=near+soft_(x-near);x=most-soft_(most-x)}
+  // They lie low in the picture, fists and cuffs and a piece of sleeve from the lower corners. Only where he has something to do with them, as when
+  // he claps the neck, they come up into it.
+  {const does=act?ramp(max(...act.hands.map(q=>max(q.off,q.air,q.neck)),act.long),0,.5):0,lower=.02*tall*ground*(1-does),near=meets(.55*lets+mix(mix(.846,.80,does)+lower+.01*take+.008*home-.06*Math.tanh(max(0,-side*lens.z)/.3),mix(mix(.85,.71,up_),mix(.83,.71,up_),does),crest)),most=max(near+.02,meets(.75*lets+mix(mix(.83,.74,does)+lower,mix(mix(.77,.63,up_),mix(.734,.63,up_),does),crest)));x=near+soft_(x-near);x=most-soft_(most-x)}
   // Where the neck still stands beside the middle of the picture, with reduced motion most of all, because that lens does
   // not go over with him in a turn:
   // the hand on that side goes a little further along it and nearer to the mane, no further out than the edge.
@@ -179,12 +196,10 @@ export function fistsOf(q:Said):[Fist,Fist]{
   const at=place(x).clone();back.copy(neckM).invert()
   // The hands stand above the mane. From a lens that is not above it they would seem to be beside it.
   at.z+=.012*Math.tanh(.18*(lens.z-at.z+side*out)/.012)*(1-crest)+.008*(1-crest)
-  // The neck comes up under his hands and sinks away, 20 centimetres of it in a stride. They belong to his body as well: half
-  // of that way they make, forward and down and back again.
-  const body=n.set(x+q.face.x-.21,CREST(x)+up+q.face.y-2.445,at.z).sub(at).multiply(V(1,1,0)),far_=body.length(),own_=body.multiplyScalar(far_>1e-6?.17*Math.tanh(far_/.17)/far_*(1-crest)*(1-.8*mane):0).clone()
+  const own_=carry(at,x).clone()
   at.addScaledVector(own_,.52);const settled=own_.multiplyScalar(.48*.6)
   // The elbow hangs below the picture, so the forearm rises out of its lower edge: how steep, in radians.
-  const inward=side*(h.bow+.05*inside-.02*outside*ground-.05*crest)+clip(.35*(lens.z-mid.z),-.10,.10),away=(d:number,out=n)=>out.set(-cos(d),-sin(d),inward*cos(d)).normalize().multiplyScalar(q.fore)
+  const inward=side*(h.bow+.24*(1-crest)+.05*inside-.02*outside*ground-.05*crest)+clip(.35*(lens.z-mid.z),-.10,.10),away=(d:number,out=n)=>out.set(-cos(d),-sin(d),inward*cos(d)).normalize().multiplyScalar(q.fore)
   // Lens, wrist and elbow are a triangle, and never more than nearly a right angle at the elbow: there it would tip over.
   const edge=row(1.10),rises=(w:Vector3)=>{const d=hypot(w.x-lens.x,w.y-lens.y),k=d*sin(max(0,edge-below(w)))/q.fore,m=Math.asin(.94*Math.tanh((k/.94)**3)**(1/3))-edge-.12;return .12+.5*(m+sqrt(m*m+.004))}
   // ---- How it is turned -------------------------------------------------------------------
@@ -204,13 +219,13 @@ export function fistsOf(q:Said):[Fist,Fist]{
   // Over a fence and at the mane the knuckles lie on the neck, three millimetres in the hair.
   const lies=max(ramp(crest,.45,1),.9*mane,.9*strokes),onto=new Quaternion().setFromRotationMatrix(back).multiply(turn)
   at.applyMatrix4(back);let least=-1;for(const [a,b,c] of TOUCH){n.set(a,b,side*c).applyQuaternion(onto);const w=widthAt(q.coat.wide,at.x+n.x,at.y+n.y)-side*n.z;least=max(least,w)}
-  out=side*at.z;least+=mix(.016*ramp(abs(bend),.15,.5)-.003,-.007,lies);const gap=out-least,press=.5*(gap+sqrt(gap*gap+.00006));out=least+mix(press,min(press,.0022),lies);at.z=side*out
+  out=side*at.z;least+=mix(.016*ramp(abs(bend),.15,.5)-.003,-.0058,lies);const gap=out-least,press=.5*(gap+sqrt(gap*gap+.00006));out=least+mix(press,min(press,.0022),lies);at.z=side*out
   at.applyMatrix4(neckM)
   // That was the neck at rest, carried along. Where it folds before the withers the coat itself has the last word.
   // Every place of the hand that is in it has its say, the deeper one the more: with the deepest alone the fist leapt to the side
   // where another one became the deepest and its piece of the skin looked another way.
   if(q.skin){
-   const allowed=mix(.002,.003,lies);let sum=0,much=0;way_.set(0,0,0)
+   const allowed=mix(.002,.0015,lies);let sum=0,much=0;way_.set(0,0,0)
    for(const [a,b,c] of TOUCH){const lack=-allowed-q.skin.off(p.set(a,b,side*c).applyQuaternion(turn).add(at),side,n),out_=.5*(lack+sqrt(lack*lack+4e-6)),w=out_**4;sum+=w;much+=w*out_;way_.addScaledVector(n,w)}
    if(sum>0)at.addScaledVector(way_.normalize(),much/sum)
   }

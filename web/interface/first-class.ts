@@ -3,7 +3,7 @@
 // it: a beginner of the tests never gets round. So the first class is a small
 // one, and the line stays in the ring until three courses have been ridden clear
 // at a show. Nothing here knows the page.
-import {coursesAt,groundsAt,stops,visit} from '../../content/circuit'
+import {coursesAt,groundsAt,hourOf,stops,visit} from '../../content/circuit'
 import {raised} from '../../content/classes'
 import {nightAt} from '../../content/drawn'
 import type {Course} from '../../content/courses'
@@ -39,10 +39,10 @@ export function others(level:number,mine?:number,season=22107){
 }
 // The jump-off of a Grand Prix is built to its height, over fences of the round before.
 export function jumpOffOf(c:Course):Course{
- const {site,mount,sand,floodlights,hour}=c.circuit!,tall=/h(\d{3})$/.exec(c.id),[grand,sprint]=coursesAt(site)
+ const {site,mount,sand}=c.circuit!,tall=/h(\d{3})$/.exec(c.id),[grand,sprint]=coursesAt(site)
  const own=c.id.startsWith('night')?nightAt(site):c.id===grand.id&&shortened(grand)?grand:undefined
  const off=own?raised(cut(own),tall?+tall[1]:heightOf(own)):tall?raised(sprint,+tall[1]):sprint
- return visit(off,site,mount,sand,!!floodlights,!!hour,c.conditions)
+ return visit(off,site,mount,sand,hourOf(c.circuit!),false,c.conditions)
 }
 // In steps of five centimetres, as a class is written out.
 const heightOf=(c:Course)=>Math.round(Math.max(...c.g.filter(g=>g.k===1).map(g=>g.h))*20)*5

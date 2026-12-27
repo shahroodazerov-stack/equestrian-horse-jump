@@ -139,7 +139,7 @@ export function* stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:bo
     let y=1.59+j*.386,z=-4-j*.84
     box(st,new T.Color(stone).multiplyScalar(shadeAt(side,x,j)).getHex(),x,y-.22,z,10.49,.416,.87)
     const sunlit=(side===3&&b>=5&&b<=7||side===0&&b<2)
-    const density=tour?0:booth?.67+r()*.14:(c.night?.805:dress?.80:c.circuit?(sunlit?.536:.731):sunlit?.375:.582)+(roof?.07:0)+r()*.147
+    const density=tour?0:booth?.67+r()*.14:(c.night?.805:dress?.80:c.circuit?(sunlit?.78:.84):sunlit?.375:.582)+(roof?.07:0)+r()*.147
     let occupied=false,span=0,kind=tour?last:Math.floor(r()*8)
     for(let k=0;k<cols;k++){
      const X=tierSeat(x,k,booth)

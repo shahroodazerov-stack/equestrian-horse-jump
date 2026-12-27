@@ -1,5 +1,6 @@
-// From the saddle the neck opens towards the rider: narrow behind the ears, wide before his hands. The body has a neck that is as
-// wide at the poll as in its middle, so web/saddle-view.ts draws it together for that one picture.
+// From the saddle the neck opens towards the rider and is a wall in the middle of the picture, as in films from a helmet: 20 to 27 % of its
+// width at the hands and 13 to 17 % behind the ears. Since 25 December the body has that neck itself, and nothing is drawn together
+// for this picture any more (`slim` in web/saddle-view.ts is 1). Should it ever be less, only the width may change.
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import * as T from 'three'
@@ -25,9 +26,9 @@ eye.position.copy(last.pos);eye.lookAt(last.target);eye.fov=last.fov;eye.updateP
 const widths=()=>{actor.root.updateMatrixWorld(true);actor.horse.skeleton.update();return Object.fromEntries(Object.entries(where).map(([k,l])=>{let a=9,b=-9;for(const i of l){const x=actor.horse.getVertexPosition(i,v).applyMatrix4(actor.horse.matrixWorld).project(eye).x;a=Math.min(a,x);b=Math.max(b,x)}return [k,640*(b-a)]}))}
 const plain=widths(),bit=actor.head.matrix.clone();draws(actor.horse.skeleton,actor.head);const now=widths()
 for(const [n,w] of [['the body',plain],['from the saddle',now]] as const)console.log(n.padEnd(16),Object.entries(w).map(([k,x])=>k+' '+x.toFixed(0)).join('  '))
-assert(now.before>1.6*now.high,'it opens towards him');assert(now.high<.85*plain.high&&now.middle<.92*plain.middle,'narrower behind the ears than the body is');assert(now.ears<=now.high+3&&now.middle<=now.low+3&&now.low<now.before,'and wider all the way down')
+assert(now.before>1.6*now.high,'it opens towards him');assert(now.low>.18*1280&&now.high>.125*1280&&now.high<.18*1280,'as wide as in a film from a helmet');assert(now.ears<=now.high+8&&now.middle<=now.low+3&&now.low<now.before,'and wider all the way down')
 assert(Math.abs(now.before-plain.before)<2,'the root of the neck and the blades stay')
 // Only the width: nothing goes up, down or forward, and the next pose begins from the body again.
-const a=bit.elements,b=actor.head.matrix.elements;assert([0,1,2,4,5,6,12,13,14].every(i=>a[i]===b[i])&&b[10]!==a[10])
+const a=bit.elements,b=actor.head.matrix.elements;assert([0,1,2,4,5,6,12,13,14].every(i=>a[i]===b[i]))
 const s=run.s;actor.pose(s,s[0]/120,0,run.sinceTouchdown(),false,run.prepared,run.leanAt(),run.lookAt(),run.rec.version,run.shoesAt(s));const again=widths();for(const k in plain)assert(Math.abs(again[k]-plain[k])<.5,'from outside he is as he was: '+k)
 console.log('neck from the saddle: ok')

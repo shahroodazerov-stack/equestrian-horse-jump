@@ -16,18 +16,25 @@ import {Commentary,fresh,type Again} from '../../web/show/commentary'
 import {fromSingle} from '../../web/show/from-single'
 import {en} from '../../web/show/lines/en'
 import {again as lines} from '../../web/show/lines/en/again'
-import {decisive} from '../../web/show/replay/decisive'
+import {decisive,type Decisive} from '../../web/show/replay/decisive'
 import {brisk,ends,lasts,speedAt,starts} from '../../web/show/replay/pace'
 import {Stock} from '../../web/show/replay/stock'
 import {spokenWhy} from '../../web/show/replay/why'
 const version=newest(0),wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(version))),kinds=new Set<string>(),you={name:'Shahrad Test',team:'CAN',horse:'Thalia'}
-let shown=0,why=0,bends=0
+const praised=new Set(['turn','bold','last'])
+let behind=0,shown=0,why=0,bends=0
 for(const [site,track,who,seed] of [[5,3,'near',3],[5,2,'good',4],[7,1,'near',5],[9,2,'near',10],[12,1,'good',6],[1,1,'keyboard',8],[14,1,'near',3],[2,1,'good',3],[9,1,'good',4]] as const){
  const c=visit(coursesAt(site)[track],site,0,stops[site].sand),run=new Run(wasm,c,0,0,0,0,undefined,{version,mount:neutral,ground:{grip:1,deep:0,seed}}),man=new Rider(c,skills[who],seed),live=new Stock(run as never,c,true)
  while(!run.finished&&run.s[0]<36000){run.step(man.ride(run.s),e=>live.event(e,run as never));live.step(run.s)}
  const ride=run.finish(0);if(ride.result.status!==1)continue
  const stored=new Stock(new Run(wasm,c,0,ride.help,0,0,ride) as never),d=decisive(live,true)!,e=d.study.effort
  ok.equal(live.ticks,stored.ticks);ok.deepEqual(live.efforts,stored.efforts);ok.deepEqual(d,decisive(stored,true));kinds.add(d.kind)
+ // Left behind over the fence that was the best one, he has nothing to be proud of there: another fence comes, or the last one.
+ if(praised.has(d.kind)&&e.jump){
+  const old=e.jump.report,told=(fold:number,mouth=0)=>{e.jump!.report={...old,fold,mouth};const q:Decisive=decisive(live,true)!;if(old)e.jump!.report=old;else delete e.jump!.report;return q}
+  for(const bad of [told(-.6),told(.6),told(0,.6)]){ok.ok(bad.gate!==d.gate,`${d.head}, and the rider was left behind there`);if(bad.kind==='last')ok.equal(bad.what,bad.study.effort.jump!.last?'Last fence':'Clear')}
+  ok.equal(told(-.3).gate,d.gate);behind++
+ }
  // The states that were kept every two seconds lead to the same place as the whole ride does.
  const at=starts(d),quick=new Run(wasm,c,0,ride.help,0,0,ride),whole=new Run(wasm,c,0,ride.help,0,0,ride);quick.snaps=run.snaps.slice();quick.seek(at);whole.seek(at)
  for(let i=0;i<120;i++){ok.deepEqual([...quick.s],[...whole.s]);quick.step(empty());whole.step(empty())}
@@ -53,5 +60,5 @@ for(const [site,track,who,seed] of [[5,3,'near',3],[5,2,'good',4],[7,1,'near',5]
   const l=lines.find(q=>q.id===said[0].id)!;if(reason&&d.kind==='rail'){why++;const w=l.when.why as string|readonly string[]|undefined;ok.ok(w===undefined?!l.when.is:[w].flat().includes(reason),`${reason}, and she says: ${said[0].text}`)}
  }
 }
-ok.ok(bends>0,'no short turn among them');ok.ok(kinds.size>1&&shown>20,'Different kinds of fences: '+[...kinds])
+ok.ok(behind>2,'nothing was praised');ok.ok(bends>0,'no short turn among them');ok.ok(kinds.size>1&&shown>20,'Different kinds of fences: '+[...kinds])
 console.log(`${shown} replays after the finish, shown for ${[...kinds].join(', ')}, ${why} times with a reason`)

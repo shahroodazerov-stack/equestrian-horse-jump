@@ -65,7 +65,7 @@ async function found(p){
    await hub(p);await act(p,'stable');await act(p,'yard-week');assert.equal(await at(p),'week-turn','The sheet of a horse that is away');await plate(p,'The week of a horse that is away')
    for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}
    await p.evaluate(()=>{const b=document.createElement('button');b.dataset.act='career';b.textContent='Career';document.querySelector('.home nav').append(b);b.click()})
-   await act(p,'before-list');await act(p,'c-scratch');await act(p,'c-scratch')
+   await act(p,'before-more');await act(p,'before-list');await act(p,'c-scratch');await act(p,'c-scratch')
    for(let i=0;i<9&&await p.locator('[data-act=c-skip]').count();i++)await act(p,'c-skip')
    await act(p,'c-leave')
   }
@@ -322,13 +322,21 @@ try{
   // One key from there to the training ring, and in its pause both pages again.
   await act(p,'preset-club');await p.keyboard.press('KeyT');await p.waitForSelector('#hud');await p.waitForFunction(()=>window.still.draws>5);await p.keyboard.press('Escape');await p.waitForSelector('[data-act=continue]')
   await act(p,'aids');assert.equal(await p.locator('[data-act=try-it]').count(),0,'The ride is one press away');await p.keyboard.press('Escape');await act(p,'controls');assert.equal(await heading(p),'Controls');await p.keyboard.press('Escape');assert.equal(await at(p),'controls')
+  // From the first line of the pause up round to the last one, as the eye sees them.
+  await p.locator('[data-act=continue]').focus();await p.keyboard.press('ArrowUp');assert.equal(await at(p),'leave','Up from the first line of the pause');await p.keyboard.press('ArrowDown');assert.equal(await at(p),'continue')
   await act(p,'leave');if(await p.locator('[data-act=home]').count())await act(p,'home');for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}
   // Through the second page and back out the same way. A page opens on its
   // main control, and the way back leads to where one was.
   await hub(p);await p.locator('.home [data-act=circuit]').focus()
   await p.keyboard.press('Enter');assert.equal(await at(p),'enterGP');assert.match(await p.locator('.events [aria-pressed=true]').innerText(),/Grand Prix/i,'Grand Prix opens a Grand Prix')
+  // The time of day turns from RIDE, which keeps the frame, and goes along to the page before the ride.
+  const hour=()=>p.locator('.tourpage .tab.active').innerText(),morning=await hour();await p.keyboard.press('e');assert.notEqual(await hour(),morning);assert.equal(await at(p),'enterGP')
+  await p.keyboard.press('q');assert.equal(await hour(),morning)
   await act(p,'class2');assert.equal(await at(p),'class2');await plate(p,'After a choice on the same page')
   await p.keyboard.press('Escape');assert.equal(await p.locator('.home').count(),1)
+  // Up and down lead out of the field for a name, which has one line.
+  await hub(p);await act(p,'duel');await p.locator('#two0').focus();await p.keyboard.press('ArrowDown');assert.notEqual(await p.evaluate(()=>document.activeElement.id),'two0','A name holds the arrows fast')
+  await p.keyboard.press('Escape');await p.waitForSelector('.home')
   // The mouse takes the same plate along, but only when it moves.
   await hub(p);await still(p)
   const box=await p.locator('[data-act=train]').boundingBox()
@@ -506,7 +514,7 @@ try{
     // After the first jump it is Paris that waits, with the line kept by the horse and the leg
     // in the rider's hands. The main menu knows it as well, and the helps go back afterwards.
     const helps=()=>p.locator('[data-act=aids]').innerText()
-    assert.equal(await at(p),'first-night');await p.keyboard.press('Enter');await p.waitForSelector('.before');await there(p);assert.match(await p.locator('.before header').innerText(),/^Paris\s+First night\.[^]*\s1\.20\s+metres\s/i)
+    assert.equal(await at(p),'first-night');await p.keyboard.press('Enter');await p.waitForSelector('.before');await there(p);assert.match(await p.locator('.before header').innerText(),/^Paris\s+First night\s[^]*\s1\.20\s+metres\s/i)
     await p.keyboard.press('Escape');for(let i=0;i<3&&!await p.locator('.home').count();i++)await p.keyboard.press('Escape')
     assert.match(await p.locator('[data-act=first-night]').getAttribute('data-fact'),/^Paris/);await act(p,'first-night');await act(p,'before-ride');await p.waitForFunction(()=>document.querySelector('#hud:not(.coming)'))
     await heard(p);await p.keyboard.press('Escape');assert.match(await helps(),/Your own/);assert.match(await p.locator('[data-act=line]').innerText(),/Steer it yourself/i)

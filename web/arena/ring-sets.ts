@@ -58,7 +58,7 @@ const make:(()=>Sets)[]=[
  ()=>{
   // Calgary: a farm on a feast day. Red, and more red, and spruce behind it.
   const bed=planted('bed'),wing=planted('wing'),reds=bank('geranium','geraniums',1.4,.8),one=spruces([0,0,2.8]),two=spruces([-.4,0,2.3],[.45,-.2,1.6]),grove=spruces([-1.5,.2,2.5],[-.6,-.7,4.0],[.8,-.4,3.3],[1.8,.4,2.0],[.2,.6,1.4])
-  return {groups:[
+  return {part:.98,groups:[
    [[wagon(0x9a7a56,0x8f2c24,'flowers'),0,.2,.25],[grove,-.6,-2.8],[wing,-2.4,1.2,0,1.2],[wing,2.4,1.4,.4,1.2],[reds,3.4,-.9,-.5],[casks(),-3.6,-.6,.5]],
    ...store(one),
    [[wagon(0xa98a60,0x2f4a3b,'hay'),0,0,-.3],[two,-2.8,-1.1],[casks(),2.9,.4,-.4],[bales(4),-2.6,1.4,.4]],
@@ -70,7 +70,7 @@ const make:(()=>Sets)[]=[
  },
  ()=>{
   // Dublin: blue hydrangeas by the armful, stone laid dry, green iron.
-  const blue=bank('broad','hydrangeas',1.6,.95),blue2=bank('broad','hydrangeas',1.6,.95,1),ash=crown('broad',2.6,1.35,{tint:0xc8e0a0}),holly=standard('holly',2.0,.5,'ground'),fern=drift('fern',2.4,.7,.6,10),bed=planted('bed'),wall=dryWall(3.6,1.05)
+  const blue=bank('broad','hydrangeas',1.6,.95),blue2=bank('broad','hydrangeas',1.6,.95,1),ash=crown('broad',2.6,1.35,{tint:0xc8e0a0}),holly=standard('holly',2.2,.5,'clay'),fern=drift('fern',2.4,.7,.6,10),bed=planted('bed'),wall=dryWall(3.6,1.05)
   return {part:.84,groups:[
    [[gardenGate(stone(0xb3ab9a),iron(0x1b5a3f),true),0,0],[dryWall(2.8,1.15),-3.3,-.1,.12],[dryWall(2.8,1.15,0x8f8b80),3.3,-.1,-.12],[blue,-2.8,.95],[blue2,2.8,.95],[ash,-3.2,-1.9]],
    ...store(holly),
@@ -136,7 +136,7 @@ const make:(()=>Sets)[]=[
  },
  ()=>{
   // London: a rose garden that keeps its lines, lead and lavender, black iron.
-  const rose=standard('rose',1.75,.48,'ground',{flower:'roses'}),bush=bank('rose','roses',1.4,.85),lav=drift('lavender',3.0,.5,.5,15,'lavenders'),lamp=lampPost(3.4),bed=planted('bed'),H=hedge(3.6,.95,'balls')
+  const rose=standard('rose',1.95,.44,'box',{flower:'roses'}),bush=bank('rose','roses',1.4,.85),lav=drift('lavender',3.0,.5,.5,15,'lavenders'),lamp=lampPost(3.4),bed=planted('bed'),H=hedge(3.6,.95,'balls')
   return {groups:[
    [[arbour(painted(0xf4f1e6),'rose','roses',0,2.6),0,0],[H,-3.2,-.1,.12],[H,3.2,-.1,-.12],[lav,-2.6,1.0],[lav,2.6,1.0],[bed,0,2.2]],
    [[hut(0x1a2a4f,0xf4efe0,0x5b646a,{w:1.15,h:2.05}),0,0],[lamp,-1.9,.3],[lamp,1.9,.3],[topiary('spiral',1.7,'box'),-3.0,.1],[bush,2.9,.3,-.2],[lav,0,1.7]],
@@ -191,7 +191,7 @@ const make:(()=>Sets)[]=[
  },
  ()=>{
   // Hamburg: a park of rhododendrons, and what came off the ships.
-  const rh=bank('rhodo','rhodos',1.7,1.35),rh2=bank('rhodo','rhodos',1.7,1.15,1),oakT=crown('broad',2.9,1.55,{tint:0xa8c880}),fern=drift('fern',2.6,.8,.7,11),big=standard('rhodo',2.0,.62,'ground',{flower:'rhodos'}),bed=planted('bed')
+  const rh=bank('rhodo','rhodos',1.7,1.35),rh2=bank('rhodo','rhodos',1.7,1.15,1),oakT=crown('broad',2.9,1.55,{tint:0xa8c880}),fern=drift('fern',2.6,.8,.7,11),big=standard('rhodo',2.2,.60,'clay',{flower:'rhodos'}),bed=planted('bed')
   return {groups:[
    [[rh,-1.6,-.4,.2],[rh2,1.7,-.5,-.2],[oakT,0,-2.3],[logs(),-.2,1.4,.1],[fern,-3.0,1.2,.4],[fern,3.0,1.1,-.4]],
    [[blockWall(brick,sandstone,3.6,1.1,['fern','rhodos',0]),0,0],[rh,-3.2,-.3,.4],[rh2,3.2,-.3,-.4],[oakT,.4,-2.0],[bed,.2,1.4]],

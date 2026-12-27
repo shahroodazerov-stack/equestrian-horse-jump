@@ -13,7 +13,7 @@ import {beside} from './beside'
 type Switched={defines?:Record<string,unknown>}
 // A part of the guest: what it is made of, and what it is drawn with while he comes or goes.
 type Kept=Map<T.Material,T.Material>
-type Coat={o:T.Mesh,whole:T.Material,faint:T.Material,much:number,under?:T.Mesh,order:number}
+type Coat={o:T.Mesh,whole:T.Material,faint?:T.Material,much:number,under?:T.Mesh,order:number}
 // What a replay knows of him as it knows it of your own horse.
 export type Ridden={touchdown:number,prepared:number,look:{head:number,eye:number},version:number,shoes?:number[]}
 void ready()
@@ -39,8 +39,8 @@ export function ghost(){
  // How much of the guest is there. All of him wears what everybody wears.
  function wears(much:number,coats:Coat[]){
   for(const c of coats){
-   const all=much>=1;c.o.material=all?c.whole:c.faint;c.o.renderOrder=all?c.order:9;if(c.under)c.under.visible=!all
-   c.faint.opacity=c.much*much
+   const all=much>=1||!c.faint;c.o.material=all?c.whole:c.faint!;c.o.renderOrder=all?c.order:9;if(c.under)c.under.visible=!all
+   if(c.faint)c.faint.opacity=c.much*much
   }
  }
  function show(sc:T.Scene,model:T.Object3D,course:Course,s?:Float32Array,player?:Float32Array,turn?:number,eye?:T.Vector3,ridden?:Ridden){
@@ -83,11 +83,12 @@ export function ghost(){
  const keyOf=(guest?:Placed)=>guest?guest.name+'/'+guest.horse:''
  function guestIn(sc:T.Scene,model:T.Object3D,course:Course,guest:Placed,taken:string[]=[],light?:T.Data3DTexture,close=false){
   const who=friend(sc,model,course,guest,taken,light,close),own:Kept=new Map(),depths:Kept=new Map(),coats:Coat[]=[],{root}=who.actor
-  // What he fades with is his own, because yours must not.
+  // What he fades with is his own, because yours must not. Whoever stands opposite before a round
+  // never fades, and for him that would be every shader of a pair once more, some of them twice.
   const parts:T.Mesh[]=[];root.traverse(o=>{if(o instanceof T.Mesh&&!Array.isArray(o.material))parts.push(o)})
   for(const o of parts){
-   const whole=o.material as T.Material,c:Coat={o,whole,faint:faint(whole,own),much:whole.opacity,order:o.renderOrder};o.userData={...o.userData,through:true,faint:c.faint}
-   if(!whole.transparent){c.under=beneath(o,whole,depths);c.under.visible=false;o.add(c.under)}
+   const whole=o.material as T.Material,c:Coat={o,whole,...(close?{}:{faint:faint(whole,own)}),much:whole.opacity,order:o.renderOrder};o.userData={...o.userData,through:true,...(c.faint?{faint:c.faint}:{})}
+   if(c.faint&&!whole.transparent){c.under=beneath(o,whole,depths);c.under.visible=false;o.add(c.under)}
    coats.push(c)
   }
   subject(root);root.visible=false
@@ -103,7 +104,7 @@ export function ghost(){
  }
  function prepare(sc:T.Scene,model:T.Object3D,course:Course,guest?:Placed,taken:string[]=[],light?:T.Data3DTexture,close=false){
   const key=keyOf(guest)
-  if(comparison&&key===name)return
+  if(comparison&&key===name&&(close||!who||coats[0]?.faint))return
   gone(true);name=key
   if(guest){
    const made=next?.name===key?next:guestIn(sc,model,course,guest,taken,light,close);if(made===next)next=undefined

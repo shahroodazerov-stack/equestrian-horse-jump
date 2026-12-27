@@ -82,10 +82,12 @@ export function invite(people:Person[],course?:Course,chill=0):Guest[]{
  for(const p of seated){const k=side(p),s=stands.get(k)??{u0:1e9,u1:-1e9,y0:1e9,y1:-1e9};s.u0=min(s.u0,along(p));s.u1=max(s.u1,along(p));s.y0=min(s.y0,p.y);s.y1=max(s.y1,p.y);stands.set(k,s)}
  const groups:Party[]=[]
  for(const run of rows(seated))groups.push(...parties(run,rand(place(run[0]))))
+ // At a small show nobody fills the stand. They come down to the ring and sit together, and the empty seats are the upper ones.
+ const few=max(0,min(1,(.93-sold)/.30))
  for(const g of groups){
   const p=g.people[0],s=stands.get(side(p))!,u=abs(2*(along(p)-s.u0)/max(1,s.u1-s.u0)-1),v=(p.y-s.y0)/max(1,s.y1-s.y0),r=rand(place(p)^91)
   // The middle sells first, then the ends, the very front and the top.
-  g.score=1-.50*u**2.4-.34*v**2.2-.12*(v<.05?1:0)+.62*(drift(p.x,p.z,7.5)-.5)+.36*(drift(p.x+31,p.z-17,15)-.5)+.34*(r()-.5)
+  g.score=1-.50*u**2.4-.34*v**2.2-.12*(v<.05?1-few:0)-1.5*few*v**1.2+(.62-.34*few)*(drift(p.x,p.z,7.5)-.5)+(.36-.10*few)*(drift(p.x+31,p.z-17,15)-.5)+(.34-.12*few)*(r()-.5)
  }
  const order=groups.map((g,i)=>({i,s:g.score})).sort((a,b)=>b.s-a.s||a.i-b.i),limit=seated.length*sold;let taken=0
  const stay=new Set<number>();for(const {i} of order){if(taken>=limit)break;taken+=groups[i].people.length;stay.add(i)}

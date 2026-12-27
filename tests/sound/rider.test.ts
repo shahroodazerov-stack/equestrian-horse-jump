@@ -17,9 +17,9 @@ const run=new Run(core,c,0,0,0,0,undefined,{version,mount:neutral,ground:{grip:1
 const clicks=(f:Impacts)=>f.hits.splice(0).filter(h=>h.how==='cluck');let at:number[]=[],ill=0
 while(!run.finished&&s[0]<120*40){
  run.step(man.ride(s) as unknown as Parameters<Run['step']>[0],e=>fx.event(e,c,s));fx.step(c,s,run.rails);for(const h of clicks(fx)){at.push(s[0]/120);assert.ok(s[6]<2||s[St.Wavers]>.1||s[St.Fades]>.3,'a click without a reason');assert.ok(layers(h,takes).every(l=>has.has(l.group)))}
- // The same stride with a horse who doubts, and with a canter that dies.
+ // The same stride with a horse who doubts the next fence, and with a canter that dies.
  if(s[6]===3&&s[19]<0&&s[0]%600===0)for(const k of [St.Wavers,St.Fades]){
-  const other=new Impacts(),q=s.slice();q[k]=.9;let n=0;for(let i=0;i<240;i++){q[0]++;const leg=i%60<30?0:1;q[St.Leg]=leg;other.step(c,q,undefined);n+=clicks(other).length}
+  const other=new Impacts(),q=s.slice();q[k]=.9;q[20]=q[24];let n=0;for(let i=0;i<240;i++){q[0]++;const leg=i%60<30?0:1;q[St.Leg]=leg;other.step(c,q,undefined);n+=clicks(other).length}
   assert.equal(n,1,'once, and then he waits what comes of it');ill++
  }
 }

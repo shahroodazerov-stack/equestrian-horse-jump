@@ -2,11 +2,14 @@
 // riders, for horses and for you. Your own horses are ridden in ratings-jump and ratings-hand. Run: npx tsx tests/career/ratings.test.ts
 import {strict as ok} from 'node:assert'
 import {dice} from '../../content/people'
-import {calendar,places} from '../../content/season-plan'
+import {calendar,opening,places} from '../../content/season-plan'
 import {recordOf} from '../../content/horse'
 import * as T from '../../content/season-ratings'
 import {classes,courseOf} from '../../web/contest'
 import {natureOf,natures,people,round,type Mount,type Rival,type Sheet,type Task} from '../../web/rivals'
+import * as K from '../../web/career'
+import {keep,lifeOf} from '../../web/yard/record'
+import {moment} from '../../web/yard/life'
 import * as R from '../../web/career/ratings'
 import type {Round} from '../../web/career/facts'
 
@@ -65,4 +68,12 @@ const written=(q:Rival,n:number,seed:number,tall=110+.45*q.s):Round[]=>{
  ok.ok(said>45&&seen.size>4,said+' '+[...seen]);ok.equal(R.moved([],1),undefined)
 }
 for(const g of langs)for(const k of [...T.riderKeys,...T.horseKeys])ok.ok(T.ratingName[k][g]&&T.ratingAbout[k][g].endsWith('.'))
+// --- The first horse of a career, in words ---------------------------------------------------
+// The yard makes them, as in web/yard/feature.ts. The six in the row do not read alike, each is told by what sets it apart, and it stays short.
+for(const seed of [5,77,4021,267369068,3166013349,...Array.from({length:60},(_,i)=>i*9973+1)]){
+ const y={seed,week:opening,books:[]} as unknown as K.State,at=moment(1,opening),six=Array.from({length:6},(_,look)=>{const h=K.newHorse(1,look,1,{name:'A',age:8,grade:120,scope:150});return R.horseOf(keep(y,{...h},lifeOf(y,h,at),at).record!)}),said=six.map((_,i)=>R.plainly(six,i))
+ ok.ok(new Set(said.map(q=>q.most+q.least)).size>=4,'Six horses to choose from: '+said.map(q=>q.most+' '+q.least))
+ for(const [i,q] of said.entries()){ok.notEqual(q.most,q.least);ok.ok(six[i][q.most]>=six.reduce((n,r)=>n+r[q.most],0)/6,'More than the others');ok.ok(six[i][q.least]<=six.reduce((n,r)=>n+r[q.least],0)/6,'Less than the others')}
+}
+for(const k of T.horseKeys)for(const w of ['most','least'] as const){for(const g of langs)ok.ok(T.ratingPlain[k][w][g].endsWith('.'));ok.ok(T.ratingPlain[k][w].en.split(' ').length<=7,'Read in one look: '+T.ratingPlain[k][w].en)}
 console.log('Every rating wins more of the thing it is named after')

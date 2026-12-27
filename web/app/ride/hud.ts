@@ -19,7 +19,7 @@ import {fenceHtml} from '../../interface/at-fence'
 import {wearTeam} from '../../interface/team'
 import {clip} from '../../mesh'
 import {canterKey,helpNow} from '../../interface/aids'
-import {ownTurn,steerCue} from '../../interface/steer-cue'
+import {goBack,ownTurn,steerCue} from '../../interface/steer-cue'
 import {ofHorse} from '../../interface/she'
 import {testPlan} from '../../interface/test-plan'
 import {stand} from '../../interface/tell'
@@ -41,6 +41,7 @@ import {settings} from '../apply'
 import {onRide} from './listen'
 import {boardLine,clocked,colours,entrant,entryName,eventLabel,hint,mountOf,spoken,titleOf,townOf} from '../format'
 import {Word} from '../../interface/legs'
+import {lineOf,quiet as silent,trains} from '../../interface/one-line'
 import {nearFence} from '../../interface/near-fence'
 import {beatMark,beating,running,teaching} from '../../interface/beat-mark'
 import {allowed,minutes,rider,timeOf} from '../../interface/names'
@@ -80,6 +81,9 @@ export const camName=()=>app.directed?tr`Director`:cameras[app.cam]
 export function notify(txt:string,seconds=2.2){
  app.modeHint=txt;app.noticeUntil=performance.now()+seconds*1000;announce(txt)
 }
+// The mark of the movement that has just ended stands with the score. The middle belongs to what comes next.
+let marked:{text:string,value:string,until:number}|undefined
+export function markOf(name:string,mark:number){const text=say(name).replace(/^.* · /,'');marked={text,value:mark.toFixed(1),until:performance.now()+2600};announce(text+' '+marked.value)}
 // Names a sound for players who cannot hear it.
 let captionUntil=0
 export function caption(txt:string){
@@ -137,6 +141,10 @@ export function updateHud(){
  const note=performance.now()<app.noticeUntil?app.modeHint:lost||ofHorse(spoken(call))
  if(note!==shownNote){el('note').innerHTML=shownNote=note;el('note').classList.toggle('call',!!(call||lost)&&performance.now()>=app.noticeUntil)}
  if(captionUntil&&performance.now()>captionUntil){el('caption').textContent='';captionUntil=0}
+ // Never two lines on top of each other, and none in the last strides before a fence: one-line.ts.
+ const still=live&&!j?silent(s,app.run.sinceTouchdown()):'',one=live&&!j?lineOf({note:!!note,word:!!el('word')?.classList.contains('show'),cue:!!words,teaches:trains(app.lessonAt,s[24],still),jump:ready,wrong:!!lost&&goBack()},still):undefined
+ if(one===undefined)delete screenHud.dataset.line;else if(screenHud.dataset.line!==one)screenHud.dataset.line=one
+ screenHud.classList.toggle('quiet',!!still)
  const radar=el('radar'),plan=mapOn(app.course.mode,app.cfg)&&aids()<2&&app.lessonAt<0
  radar.hidden=!plan
  if(plan&&j)testPlan(j,s,letterAhead())
@@ -176,6 +184,7 @@ function letterAhead(){
 function above(limit:number):Line|undefined{
  const s=app.run.s,j=app.run.judge,live=!app.run.replaying,xc=app.course.mode===2
  if(j){
+  if(live&&marked&&performance.now()<marked.until)return marked
   if(app.course.id==='music'&&s[25]>=0)return {text:parts[partOf(j.index)].title,value:'96 BPM'}
   return {text:tr`Movement`,value:Math.min(j.index+1,j.moves.length)+'/'+j.moves.length}
  }

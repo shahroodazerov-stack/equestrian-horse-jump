@@ -20,8 +20,8 @@ for(const c of trails){
   for(let i=0;i<b.instanceCount;i++){b.getMatrixAt(i,m);const [x0,z0]=[m.elements[12],m.elements[14]];if(!Number.isFinite(x0+z0))assert.fail(`${c.name}: ${b.name} is nowhere`)
    // Its nearest form: he comes and looks at it.
    b.userData.select?.(p.setFromMatrixPosition(m));const range=b.getGeometryRangeAt(b.getGeometryIdAt(i))!;pieces++
-   // Bracken, barley and twigs may brush his boot (company.test.ts asks them); of what hangs over the way every trunk and mast is wood.
-   const soft=b.name==='Company'?b.geometry.getAttribute('leaf'):undefined
+   // Bracken, barley and twigs may brush his boot (company.test.ts asks them, and feet.test.ts what stands beside the flags of a fence); of what hangs over the way every trunk and mast is wood.
+   const soft=b.name==='Company'||b.name==='At the feet of the fences'?b.geometry.getAttribute('leaf'):undefined
    const step=soft?1:Math.max(1,Math.floor(range.count/900));for(let j=range.start;j<range.start+range.count;j+=step){const k=idx.getX(j);if(soft&&!(soft.getW(k)>1.5&&soft.getX(k)<.5&&soft.getY(k)<.05))continue;p.fromBufferAttribute(pos,k).applyMatrix4(m);const up=p.y-r.height(p.x,-p.z);// The crumbs at the toe of a bank are ground, not a thing one can hit.
     if(up<(b.name==='Banks'?.35:.12)||up>hat)continue;const d=clear(p.x,-p.z);if(d<close){close=d;where=`${b.name} at ${p.x.toFixed(1)}, ${(-p.z).toFixed(1)}, ${up.toFixed(2)} m high`}}}}
  if(process.env.SHOW)console.log(c.land,pieces,'pieces, closest',close.toFixed(2),where)

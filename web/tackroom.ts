@@ -3,7 +3,7 @@
 // yet is tried on first and paid for from the prize money.
 import {say,tr} from '../content/text'
 import {options,dyes,breechDyes,turnouts,listOf,horseOf,riderOf,owns,priceOf,tag,plainName,longest,highest,type Horse,type Rider,type Yard} from '../content/wardrobe'
-import {coat,coats} from '../content/coats'
+import {coat,coats,css} from '../content/coats'
 import {horses} from '../content/horses'
 import {builds} from '../content/circuit'
 import {wardrobe,hang,change,lookOf} from './wardrobe'
@@ -36,7 +36,6 @@ const sections:[string,Field[]][]=[
   f('riders','dye','vest',tr`Body protector`,'rider',{xc:true}),f('riders','dye','silk',tr`Cross-country shirt`,'rider',{xc:true})]]
 ]
 const every=sections.flatMap(s=>s[1])
-const css=(c:readonly number[],k=1)=>'rgb('+c.map(v=>Math.round(255*Math.pow(Math.min(1,v*k),1/2.2))).join(' ')+')'
 const hex=(n:number)=>'#'+n.toString(16).padStart(6,'0')
 // A coat is shown as its body, its points and its mane, side by side.
 const swatch=(id:string)=>{const c=coat(id);return `<i style="background:linear-gradient(90deg,${c.pied?css(c.coat,1.2)+' 0 32%,#e8e2d4 32% 62%':css(c.coat,1.2)+' 0 62%'},${css(c.dark,1.2)} 62% 81%,${hex(c.hair.streak)} 81%)"></i>`}
