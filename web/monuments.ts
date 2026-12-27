@@ -102,7 +102,7 @@ export function hospital(root:T.Object3D,paint:Paint){
 // Battersea Power Station across the river: brick, two turbine halls and
 // four fluted white chimneys.
 export function battersea(root:T.Object3D,paint:Paint){
- const brick=paint(new T.MeshStandardMaterial({color:0x8d5a44,roughness:.9})),white=paint(new T.MeshStandardMaterial({color:0xe9e4d8,roughness:.8})),dark=paint(new T.MeshStandardMaterial({color:0x4a4f52,roughness:.5}))
+ const brick=paint(new T.MeshStandardMaterial({color:0x8d5a44,roughness:.9})),white=paint(new T.MeshStandardMaterial({color:0xc6bda8,roughness:.8})),sooty=paint(new T.MeshStandardMaterial({color:0x7d766a,roughness:.9})),dark=paint(new T.MeshStandardMaterial({color:0x4a4f52,roughness:.5}))
  const put=(m:T.Material,x:number,y:number,z:number,w:number,h:number,d:number)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);root.add(o)}
  put(brick,0,17,0,150,34,90);put(dark,0,36,0,62,6,126);put(brick,0,22,0,60,44,120)
  for(const s of [-1,1]){put(dark,s*60,33,0,26,9,100);for(let i=0;i<9;i++)put(dark,s*75.3,19,-40+i*10,.6,24,4)}
@@ -110,7 +110,9 @@ export function battersea(root:T.Object3D,paint:Paint){
  for(const x of [-1,1])for(const z of [-1,1]){
   put(brick,x*52,20,z*52,25,40,25);put(brick,x*52,44,z*52,21,10,21);put(brick,x*52,50,z*52,17,5,17)
   const g=new T.CylinderGeometry(4.1,4.8,51,24);const p=g.attributes.position;for(let i=0;i<p.count;i++){const a=atan2(p.getZ(i),p.getX(i)),f=1+.02*cos(24*a);p.setX(i,p.getX(i)*f);p.setZ(i,p.getZ(i)*f)}g.computeVertexNormals()
-  const o=new T.Mesh(g,white);o.position.set(x*52,77.5,z*52);root.add(o);const cap=new T.Mesh(new T.CylinderGeometry(4.5,4.3,1.6,24),white);cap.position.set(x*52,102.4,z*52);root.add(cap)
+  const o=new T.Mesh(g,white);o.position.set(x*52,77.5,z*52);root.add(o);const cap=new T.Mesh(new T.CylinderGeometry(4.5,4.3,1.6,24),sooty);cap.position.set(x*52,102.4,z*52);root.add(cap)
+  // Sixty years of smoke round the mouth, and the paint gone again in a band below it.
+  for(const [y,h,r] of [[99.4,4.6,4.24],[90.6,1.1,4.32],[71,.9,4.62]]){const ring=new T.Mesh(new T.CylinderGeometry(r,r+.05,h,24,1,true),sooty);ring.position.set(x*52,y,z*52);root.add(ring)}
  }
 }
 // Doha. Two shells of steel rise from the ground outside the stands, lean

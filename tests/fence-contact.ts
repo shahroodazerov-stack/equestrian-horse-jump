@@ -32,8 +32,13 @@ for(const low of [true,false])withDetail(low,()=>{
   fenceContact(scene,pixels,w,h)
   return pixels
  }
+ // First the fences by themselves, then with the plants at their feet.
+ const beds=scene.children.filter(o=>o.name==='Flower border'&&o.userData.half)
+ for(const o of beds)o.visible=false
+ const alone=bake()
+ for(const o of beds)o.visible=true
  const pixels=bake()
- function sample(root:T.Object3D,x:number,z:number){
+ function sample(root:T.Object3D,x:number,z:number,pixels=alone){
   const p=root.localToWorld(new T.Vector3(x,0,z))
   const k=4*(Math.floor((60+p.z)*d)*w+Math.floor((45+p.x)*d))
   assert.equal(pixels[k+3],255)
@@ -54,11 +59,15 @@ for(const low of [true,false])withDetail(low,()=>{
  assert.equal(sample(first.local,0,.4),255)
  assert(sample(second.local,0,.245)<210)
  assert(sample(first.local,a+.985,.62)<210,'No contact under the marker')
- const bed=scene.children.find(o=>o.name==='Flower border')!
- // The vessels are one mesh for the whole ring and still darken the ground
+ // The pots are one mesh for the whole ring and still darken the ground
  // where each of them stands, and nowhere else.
- assert(sample(bed,.76,.32)<207)
- assert(sample(bed,.76,.62)>251)
+ assert(beds.length>4)
+ for(const bed of beds){
+  const at=bed.userData.planters as T.Vector3[]
+  assert(at.length>0)
+  for(const {x,z} of at)assert(sample(bed,x,z,pixels)<207,'No contact under a pot')
+  for(let x=-3;x<=3;x+=.25)for(let z=-3;z<=3;z+=.25)if(at.every(p=>Math.hypot(p.x-x,p.z-z)>.5)&&beds.every(o=>o===bed||o.position.distanceTo(bed.position)>7))assert.equal(sample(bed,x,z,pixels),sample(bed,x,z),'Shade where no pot stands')
+ }
  // A second identical wing and sign cannot compound the occlusion.
  // The moving pole is handled exclusively by the live and far shadows.
  scene.add(first.local.clone())

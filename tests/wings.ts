@@ -213,7 +213,7 @@ for(const low of [true,false])withDetail(low,()=>{
 // Every bed stands off the riding line and off its neighbours.
 for(const c of tracks){
  const sc=new T.Scene();borders(sc,c)
- const beds=sc.children.filter(m=>m.name==='Flower border')
+ const beds=sc.children.filter(m=>m.name==='Flower border'&&m.userData.half)
  assert.ok(beds.length)
  for(const [i,bed] of beds.entries()){
   // The vessels stand in line with the poles. No corner comes near the line.

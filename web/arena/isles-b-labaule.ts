@@ -112,6 +112,6 @@ const cabins=near(g=>{
  fallen(g,'bracts',24,(a,b)=>{const x=1+3*a,z=-1.4+2.8*b;return [x,sand.h(x,z)+.01,z]},.08,[0x7a5a3a,0x5e4530]);fringe(g,round_(0,0,4.35,2.24,40),{h:.30,gap:.10,tint:0xa3ad98,leaf:'dune',out:-.12,loose:true})
 })
 export const labaule:readonly Isle[]=[
- {name:'The roundabout of 1902',feet:[[0,0,3.85,7]],build:open},
- {name:'The cabins and the bent pine',feet:[[-2.2,-.1,2.7,3],[.6,.1,2.65,3],[2.7,-.1,2.25,3]],build:cabins}
+ {name:'The roundabout of 1902',out:true,feet:[[0,0,3.85,7]],build:open},
+ {name:'The cabins and the bent pine',out:true,feet:[[-2.2,-.1,2.7,3],[.6,.1,2.65,3],[2.7,-.1,2.25,3]],build:cabins}
 ]

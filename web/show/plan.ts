@@ -133,7 +133,7 @@ export function lane(free:Free,side:Side,f=floorAt()):Lane{
 // Two metres on each side of the way out of the finish and of the lap of honour.
 export function tracks(c:Course):{at:P,half:number}[]{
  const f=c.g.at(-1);if(!f||f.k)return []
- const boxes=borderSpots(c).flatMap(({g,x,v})=>[-.65,0,.65].map(d=>({x:x+d*g.d[1],z:-v+d*g.d[0],r:.7}))),plain=chart(c,boxes),[out]=after(plain,f.p[0],f.p[1],Math.atan2(f.d[0],f.d[1])).list
+ const boxes=borderSpots(c).map(({g,side,x,v})=>({x:x+.2*side*g.d[1],z:-v+.2*side*g.d[0],r:.65})),plain=chart(c,boxes),[out]=after(plain,f.p[0],f.p[1],Math.atan2(f.d[0],f.d[1])).list
  const every=(way:readonly P[],half:number)=>way.filter((_,i)=>i%2===0).map(at=>({at,half}))
  return [...every(out.path,2.3),...([1,-1] as const).flatMap(s=>every(lane(plain,s,floorOf(c)).way,1.9))]
 }

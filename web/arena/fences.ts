@@ -14,6 +14,7 @@ import {wingsA} from './fences-a'
 import {wingsB} from './fences-b'
 import {wings as common} from './fence-wings'
 import {seedOf} from './fence-floor'
+import {giants} from './fence-giants-all'
 import {ground,under,type Under} from './fence-kinds'
 import {upright,type Tones} from './fence-posts'
 import type {Span} from './fence-rock'
@@ -72,8 +73,9 @@ const footed=(p:number[])=>{for(let i=1;i<p.length;i+=3)if(p[i]<.001)p[i]=.001}
 // One wing about its own foot, front to +z, drawn outwards and turned round for the left.
 type Sketch={k:Craft,l:Leaves}
 function drawWing(d:Design,side:number,w:number,height:number,low:boolean):Sketch{
- const {site,wing}=d,S=wing==='S',seed=d.make*3+(side>0?1:0)+(d.part??0)*5,j=job(site,low,site*3+side+2+(S?0:d.make*7),w,height-(S?stoop[site]??0:0),0),mir=side<0
+ const {site,wing}=d,giant=d.giant?giants[site]:undefined,S=!giant&&wing==='S',seed=d.make*3+(side>0?1:0)+(d.part??0)*5,j=job(site,low,site*3+side+2+(S?0:d.make*7),w,height-(S?stoop[site]??0:0),0),mir=side<0
  const made=()=>{
+  if(giant){giant[mir?'left':'right'](j);return}
   if(site===5){const own=S?metro:({f:bridge,l:kiosk,n:(q:Job,m:boolean)=>lamppost(q,m,d.part===2)} as Partial<Record<string,(q:Job,m:boolean)=>void>>)[wing];if(own){own(j,mir);return}}
   if(S){wings[site](j);return}
   if(wing==='o'||wing==='v'){(wing==='o'?plain:lowWall)(j,fills[site]);return}
@@ -91,7 +93,8 @@ function drawPost(k:Craft,d:Design,side:number,w:number,z:number,height:number,l
 // under the poles, 1 the rest.
 function drawFloor(d:Design,width:number,spread:number,low:boolean,part:0|1):Sketch{
  const j=job(d.site,low,d.site*5+1+(d.kind==='sign'?0:(d.num??0)*3),width/2-.012,0,d.kind==='wall'?Math.min(d.room,d.level-.415):d.room),u:Under={...j,d,seed:seedOf(d),tones:tonesOf(d),spread}
- if(part)ground[d.kind]?.(u);else if(d.room){if(d.kind==='sign')fills[d.site](j);else under[d.kind]!(u)
+ const giant=d.giant?giants[d.site]:undefined,own=!!d.room&&giant?.filler
+ if(own){if(part)own({...j,F:d.room})}else if(part){ground[d.kind]?.(u);giant?.floor?.(j)}else if(d.room){if(d.kind==='sign')fills[d.site](j);else under[d.kind]!(u)
   // No leaf reaches the poles, and no board does.
   for(const p of [j.l.pos,j.k.pos]){let top=0;for(let i=1;i<p.length;i+=3)top=Math.max(top,p[i]);if(top>d.room)for(let i=1;i<p.length;i+=3)p[i]*=d.room/top}}
  // And none grows through an upright.

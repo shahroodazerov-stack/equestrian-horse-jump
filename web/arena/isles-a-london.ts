@@ -129,5 +129,5 @@ const gate=(g:G)=>{
 }
 export const london:readonly Isle[]=[
  {name:'The troop horse',feet:[[-4,0,3.2,5],[-2,0,3.2,5],[0,0,3.2,6],[2,0,3.2,6],[4,0,3.2,6]],build:mourner,grown:[[-4.35,-.35,15.4,14.5,'leaf1']]},
- {name:'The paddock gate',feet:[[-2.45,0,1.5,6],[-1.0,0,.85,6],[2.35,0,1.35,6],[.6,-.7,1.35,4]],build:gate}
+ {name:'The paddock gate',out:true,feet:[[-2.45,0,1.5,6],[-1.0,0,.85,6],[2.35,0,1.35,6],[.6,-.7,1.35,4]],build:gate}
 ]

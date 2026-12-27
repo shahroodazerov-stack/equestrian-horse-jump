@@ -24,8 +24,8 @@ export const lens={
  // round to so many degrees before him, from so many metres away. It answers a turn of the
  // horse (turning) later than his way (heavy): eleven metres of cable swing slowly.
  wire:{high:8,away:11,from:120,to:50,start:46,end:12,fov:33,heavy:1.8,turning:1,round:1.1},
- // At the rail: metres outside the ring, height, how tall the picture is at the horse in metres.
- rail:{out:1.5,high:1.22,tall:4.6,heavy:3.2,least:7,most:34}
+ // At the rail: metres outside the ring, height, the height where the rail is a closed board, how tall the picture is at the horse in metres.
+ rail:{out:1.5,high:1.22,over:1.78,tall:4.6,heavy:3.2,least:7,most:34}
 }
 export type Seen={pos:Vector3,target:Vector3,fov:number}
 const step=(t:number)=>{t=clip(t);return t*t*(3-2*t)},degrees=180/Math.PI
@@ -113,6 +113,6 @@ export function television(){
   if(cut)hand=x>=0?1:-1
   const far=Math.min(n.most,Math.max(n.least,side+n.out-hand*x))
   const along=a.to(clip(z,first+6,end-6),dt,n.heavy,cut),wide=b.to(fit(n.tall,n.tall*1.2,far),dt,n.heavy,cut),ahead=c_.to(-Math.cos(s[3])*far*.1,dt,n.heavy,cut)
-  return {pos:V(hand*(side+n.out),y+n.high,along+ahead*.4),target:V(x,y+1.35+.55*h,z+ahead),fov:clip(wide,6,46)}
+  return {pos:V(hand*(side+n.out),y+(c.circuit?.site===5?n.over:n.high),along+ahead*.4),target:V(x,y+1.35+.55*h,z+ahead),fov:clip(wide,6,46)}
  }
 }

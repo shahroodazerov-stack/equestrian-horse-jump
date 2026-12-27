@@ -38,8 +38,8 @@ export function scrolls(k:Iron,a:P3,b:P3,h:number,low:boolean){
  const l=hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]),X=[(b[0]-a[0])/l,(b[1]-a[1])/l,(b[2]-a[2])/l] as P3,N=[-X[2],0,X[0]] as P3,m=max(1,round(l/1.35)),w=l/m,at=(u:number,v:number):P3=>[a[0]+X[0]*u,a[1]+X[1]*u+v,a[2]+X[2]*u]
  k.bar(at(0,h),at(l,h),.12,.07);k.bar(at(0,h-.13),at(l,h-.13),.05,.03);k.bar(at(0,.13),at(l,.13),.06,.05)
  for(let i=0;i<=m;i++){k.bar(at(i*w,.0),at(i*w,h),.05,.05);if(!low){k.bar(at(i*w,h*.56),at(i*w,h*.62),.085,.085);k.bar(at(i*w,h*.27),at(i*w,h*.31),.08,.08)}}
- for(let i=0;i<m;i++){const u=(i+.5)*w,n=low?6:9,r=w*.235;for(const s of [-1,1]){const S=[X[0]*s,X[1]*s,X[2]*s] as P3
-  k.ribbon(volute(at(u+s*w*.23,h*.60),S,U,r,r*.22,-.5*PI,1.35,n),.05,.028,N);k.ribbon(volute(at(u+s*w*.27,h*.29),S,U,r*.62,r*.18,.6*PI,-1.1,low?4:6),.045,.024,N)
+ for(let i=0;i<m;i++){const u=(i+.5)*w,n=low?4:7,r=w*.235;for(const s of [-1,1]){const S=[X[0]*s,X[1]*s,X[2]*s] as P3
+  k.ribbon(volute(at(u+s*w*.23,h*.60),S,U,r,r*.22,-.5*PI,1.35,n),.05,.028,N);if(!low||h>1.1)k.ribbon(volute(at(u+s*w*.27,h*.29),S,U,r*.62,r*.18,.6*PI,-1.1,low?3:5),.045,.024,N)
   if(!low)k.ribbon([at(u,.14),at(u+s*.05,h*.3),at(u+s*w*.10,h*.48),at(u+s*w*.05,h*.72),at(u,h*.86)],.05,.028,N)}
   // Where two strips touch the smith has laid a collar round them, and hammered a bud on top.
   if(!low){k.bar(at(u-.055,h*.31),at(u+.055,h*.31),.075,.05);k.bar(at(u-.045,h*.83),at(u+.045,h*.83),.07,.045);k.bar(at(u,h*.86),at(u,h*.93),.06,.05)}}
@@ -49,17 +49,15 @@ function plant(k:Iron,w:Work,x:number,z:number,y0:number,fan:{dir:P3,reach:numbe
  const {b}=w,S=paint('stone',0xd8ccb0),n=low?8:16,shaft=y0+4.35,top=gallery-.72
  b.turn(S,x,z,[[.76,y0],[.76,y0+.5],[.68,y0+.62],[.64,y0+.95],[.56,y0+1.02],[.56,y0+1.12]],n);b.turn(paint('steel',0x4e6858),x,z,[[.44,y0+1.1],[.40,y0+1.35],[.34,shaft]],n)
  k.own=ochre
- const cords=low?4:8;for(let i=0;i<cords;i++){const a=(i+.5)*2*PI/cords,o=(r:number,y:number):P3=>[x+r*cos(a),y,z+r*sin(a)];k.bar(o(.43,y0+1.2),o(.36,shaft),.09,.07);if(!low){const O=[cos(a),0,sin(a)] as P3,N=[-sin(a),0,cos(a)] as P3;k.ribbon(volute(o(.50,shaft+.05),O,U,.15,.05,-PI/2,1.1,7),.10,.03,N);k.ribbon(volute(o(.50,y0+1.42),O,U,.12,.04,PI/2,-1.1,6),.09,.03,N)}}
- for(const [y,r] of [[y0+1.25,.50],[shaft-.12,.42],[shaft+.32,.44],[y0+3.0,.41]]){const m=low?8:14;for(let i=0;i<m;i++){const p=(j:number):P3=>[x+r*cos(2*PI*j/m),y,z+r*sin(2*PI*j/m)];k.bar(p(i),p(i+1),.09,.12)}}
+ const cords=low?3:8;for(let i=0;i<cords;i++){const a=(i+.5)*2*PI/cords,o=(r:number,y:number):P3=>[x+r*cos(a),y,z+r*sin(a)];k.bar(o(.43,y0+1.2),o(.36,shaft),.09,.07);if(!low){const O=[cos(a),0,sin(a)] as P3,N=[-sin(a),0,cos(a)] as P3;k.ribbon(volute(o(.50,shaft+.05),O,U,.15,.05,-PI/2,1.1,7),.10,.03,N);k.ribbon(volute(o(.50,y0+1.42),O,U,.12,.04,PI/2,-1.1,6),.09,.03,N)}}
+ for(const [y,r] of [[y0+1.25,.50],[shaft-.12,.42],[shaft+.32,.44],[y0+3.0,.41]]){const m=low?5:14;for(let i=0;i<m;i++){const p=(j:number):P3=>[x+r*cos(2*PI*j/m),y,z+r*sin(2*PI*j/m)];k.bar(p(i),p(i+1),.09,.12)}}
  // Square stock above the collar, where all ribs are riveted together.
  k.bar([x,shaft,z],[x,top,z],.42,.42)
  for(const {dir:[u,,v],reach,ribs} of fan){const N=[-v,0,u] as P3,D=[u,0,v] as P3;for(let j=0;j<ribs;j++){
   // The outermost leaves first and goes furthest. Each ends in a curl in front of the beam.
-  const f=(j+1)/ribs,R=reach*f,y=shaft+.25+(1-f)*1.75,h=top-y,m=low?5:10,arc=Array.from({length:m+1},(_,i):P3=>{const a=PI/2*.93*i/m,r=.20+.05*j+R*(1-cos(a));return [x+u*r,y+h*sin(a),z+v*r]})
+  const f=(j+1)/ribs,R=reach*f,y=shaft+.25+(1-f)*1.75,h=top-y,m=low?4:8,arc=Array.from({length:m+1},(_,i):P3=>{const a=PI/2*.93*i/m,r=.20+.05*j+R*(1-cos(a));return [x+u*r,y+h*sin(a),z+v*r]})
   k.tone=(.3+.13*j+x*.07+9)%1;k.ribbon(arc,.13,.15,N)
-  if(!low){const e=arc[m];k.ribbon(volute([e[0]+u*.10,e[1]+.27,e[2]+v*.10],D,U,.27,.07,-PI/2,1.2,9),.12,.05,N);const c=arc[2];k.ribbon(volute([c[0]+u*.20,c[1]-.02,c[2]+v*.20],D,U,.19,.05,PI*.9,-1.25,8),.10,.035,N)
-   // Heads of rivets as the hand would feel them.
-   for(let i=1;i<m;i++)for(const s of [-1,1])w.b.turn(paint('steel',0xa38c4e),arc[i][0]+s*N[0]*.066,arc[i][2]+s*N[2]*.066,[[.034,arc[i][1]-.012],[.006,arc[i][1]+.026]],5)}
+  if(!low){const e=arc[m];k.ribbon(volute([e[0]+u*.10,e[1]+.27,e[2]+v*.10],D,U,.27,.07,-PI/2,1.2,9),.12,.05,N);const c=arc[2];k.ribbon(volute([c[0]+u*.20,c[1]-.02,c[2]+v*.20],D,U,.19,.05,PI*.9,-1.25,8),.10,.035,N)}
  }
  // Rings between the ribs tie the branch.
  if(!low){const r=.30,c:P3=[x+u*(reach*.30+.45),shaft+2.55,z+v*(reach*.30+.45)];k.ribbon(volute(c,D,U,r,r,0,1,12),.09,.05,N);k.bar([c[0]-u*.55,c[1]+.1,c[2]-v*.55],[c[0]-u*.3,c[1],c[2]-v*.3],.08,.06)}}
@@ -83,7 +81,7 @@ function arms(w:Work,k:Iron,low:boolean,places:Place[]){
    for(const [m,f,h,v] of [[D,0,.62,.60],[D,.62,.78,.20],[S,.78,1,1.26]] as const){const r=turn([P(t,wide,y+q*f),P(t,-wide,y+q*f),P(t,-wide,y+q*h),P(t,wide,y+q*h)]);b.hue=[g*v,g*v*.98,g*v*.93];b.quad(m,r[3],r[2],r[1],r[0],[1,0,0])}b.hue=undefined
    const e=turn([P(t,wide,y-.28),P(t,-wide,y-.28),P(u,-wide,y-.28-q),P(u,wide,y-.28-q)]);if(y>1)b.quad(under,e[3],e[2],e[1],e[0],[1,0,0])}
   // Strings and balustrades on both sides.
-  k.own=ochre;const m=low?8:16;for(const o of [-wide,wide])for(let i=0;i<m;i++){const t=i/m,u=(i+1)/m;k.tone=(.3+i*.07+o)%1;k.bar(P(t,o,Y(t)-.2),P(u,o,Y(u)-.2),.10,.78);k.bar(P(t,o,Y(t)+.17),P(u,o,Y(u)+.17),.30,.08);k.bar(P(t,o,Y(t)-.58),P(u,o,Y(u)-.58),.26,.07);if(i<m-1||!low)scrolls(k,P(t,o,Y(t)+.2),P(u,o,Y(u)+.2),1.08,low)}
+  k.own=ochre;const m=low?6:16;for(const o of [-wide,wide])for(let i=0;i<m;i++){const t=i/m,u=(i+1)/m;k.tone=(.3+i*.07+o)%1;k.bar(P(t,o,Y(t)-.2),P(u,o,Y(u)-.2),.10,.78);k.bar(P(t,o,Y(t)+.17),P(u,o,Y(u)+.17),.30,.08);k.bar(P(t,o,Y(t)-.58),P(u,o,Y(u)-.58),.26,.07);if(i<m-1||!low)scrolls(k,P(t,o,Y(t)+.2),P(u,o,Y(u)+.2),1.08,low)}
   // Ribs under the arm reach out from two columns, each lower than the last.
   for(const [t,h] of [[.30,0],[.60,1]] as const){const c=arm(t),X=arm(t-.02),Z=arm(t+.02),l=hypot(Z.x-X.x,Z.z-X.z),T=[(Z.x-X.x)/l,(Z.z-X.z)/l],top=Y(t)-.62,x=s*c.x,z=c.z,base=h?.9:1.1,shaft=max(base+.7,top-(h?1.9:3.0)),N=low?8:16
    k.own=undefined;b.turn(paint('stone',0xd8ccb0),x,z,[[.80,0],[.80,.42],[.68,.55],[.56,base-.1],[.56,base]],N);b.turn(paint('steel',0x4e6858),x,z,[[.40,base],[.33,shaft]],N);k.own=ochre;k.bar([x,shaft,z],[x,top,z],.36,.36);for(let i=0;i<(low?4:8);i++){const a=(i+.5)*PI/(low?2:4);k.bar([x+.40*cos(a),base+.1,z+.40*sin(a)],[x+.34*cos(a),shaft,z+.34*sin(a)],.08,.06)}
@@ -142,7 +140,7 @@ export function grandStair(w:Work,k:Iron,low:boolean):Place[]{
  for(let i=0;i<n;i++){const t=i/n,y=.02+(i+1)*rise,W=spread(t),z0=zt(t),z1=zt((i+1)/n)-.02,roof=1-.34*min(1,max(0,(t-.55)/.45))**1.4
   // Four or five stones to a step, the joints never above one another.
   const joints=[-W,W];for(let q=0,c=low?3:4;q<c;q++)joints.push(W*(-.72+(low?.62:.48)*q+.30*(lot([i,q,3])-.5)));joints.sort((a,b)=>a-b)
-  for(let q=1;q<joints.length;q++){const A=joints[q-1],B=joints[q],g=.86+.26*lot([i,q,7]),c=max(1,round((B-A)/(low?2:.72))),gap=low?0:.006
+  for(let q=1;q<joints.length;q++){const A=joints[q-1],B=joints[q],g=.86+.26*lot([i,q,7]),c=max(1,round((B-A)/(low?3:1.6))),gap=low?0:.006
    for(let j=0;j<c;j++){const a=A+gap+(B-A-2*gap)*j/c,e=A+gap+(B-A-2*gap)*(j+1)/c,za=z0+bow(a,t),ze=z0+bow(e,t)
     const w=(x:number)=>exp(-(((abs(x)-2.55)/.75)**2))*(.75+.4*lot([i,x>0?1:0,5])),h=(x:number)=>low?y:y-.016*w(x)-.004*lot([i,q,floor(x*2)]),dim=(x:number)=>roof*(1-.46*exp(-(W-abs(x))/.42))*(1-.20*exp(-max(0,abs(x)-1.6)/.16)),tint=(x:number,v:number,d=0):P3=>{const l=g*v*dim(x);return [l,l*(.985-.03*d),l*(.95-.13*d)]}
     const face=(m:T.Material,z:(p:number)=>P3,x:(p:number)=>P3,v0:number,v1:number,d0=0,d1=0,k0=0,k1=0)=>{const p=z(a),r=z(e),o=x(e),u=x(a),cp=tint(a,v0+k0*w(a),d0),cr=tint(e,v0+k0*w(e),d0),co=tint(e,v1+k1*w(e),d1),cu=tint(a,v1+k1*w(a),d1);b.tri(m,p,r,o,[1,0,0],undefined,undefined,undefined,[cp,cr,co]);b.tri(m,p,o,u,[1,0,0],undefined,undefined,undefined,[cp,co,cu])}

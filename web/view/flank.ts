@@ -88,7 +88,7 @@ export function build(scene:T.Object3D,course:Course){
   o.updateMatrixWorld(true)
   for(const part of o.children)if(!part.userData.jumpingPole)part.traverse(m=>{
    if(!(m instanceof T.Mesh)||m instanceof T.InstancedMesh)return
-   const {position}=m.geometry.attributes;if(o.userData.fence)timber(map,bits,position,m.geometry.index,m.matrixWorld);else plants(map,bits,position,m.geometry.index,m.matrixWorld)
+   const {position}=((m.userData.stand??m.geometry) as T.BufferGeometry).attributes;if(o.userData.fence)timber(map,bits,position,m.geometry.index,m.matrixWorld);else plants(map,bits,position,m.geometry.index,m.matrixWorld)
   })
  }
  built={of:name(course),map,bits}

@@ -6,6 +6,9 @@ import * as T from 'three'
 import {M,type P3} from './fences-craft'
 import {ringLot} from './planters-lot'
 import {step} from './palais-stair'
+import {bouquet} from '../nature/bouquets'
+import {bouquets} from './palais-boxes'
+import {ring} from './palais-form'
 
 const {sin,cos,PI,round,min}=Math
 const C=(r:number,g:number,b:number)=>new T.Color(r,g,b)
@@ -25,10 +28,10 @@ export function florist(root:T.Object3D){
   for(let i=0,n=low?4:round(4+4.2*r()*s);i<n;i++){const a=i*1.7+r()*1.2+out,q=(.24+.17*r())*s;const X=x+q*sin(a),Y=y+(.40-.45*q/s+.12*r())*s,Z_=z+q*cos(a),R=(.115+.055*r())*s**.5,N:P3=[sin(a)*.8,.75,cos(a)*.8],dye=kind===1&&i%3===0?[blush,cream]:i%4===2?[green,pale]:[ivory,cream]
    // Single florets only where somebody can see them: towards the ring.
    if(cos(a)>-.25&&y<3.3)l.mophead(X,Y,Z_,R,N,dye,i%4===2?.10:.20+.62*r());else l.knob('hydrangeas',X,Y,Z_,R,N,{tint:dye[0],ao:.9})}
-  l.dome('roses',[x,y+.06*s,z],[.47*s,.38*s,.44*s],low?6:round(34*s),.17,{from:.04,bloom:true,tints:set,shade:.80});if(r()<.6)l.dome('dahlias',[x+.05,y+.08*s,z+.04],[.48*s,.40*s,.46*s],low?2:round(5*s),.18,{from:.1,bloom:true,tints:[wine,kind===2?blush:wine],shade:.7})
+  l.dome('roses',[x,y+.06*s,z],[.47*s,.38*s,.44*s],low?4:round(26*s),.17,{from:.04,bloom:true,tints:set,shade:.80});if(r()<.6)l.dome('dahlias',[x+.05,y+.08*s,z+.04],[.48*s,.40*s,.46*s],low?2:round(5*s),.18,{from:.1,bloom:true,tints:[wine,kind===2?blush:wine],shade:.7})
  }
  // Left: three heaps that run into one another, and a few stems somebody forgot on the way up.
- for(let i=0;i<25;i++){
+ for(let i=0;i<25;i+=low?2:1){
   const full=.95*Math.exp(-(((i-11.5)/3.4)**2))+.80*Math.exp(-(((i-2.6)/2.1)**2))+.52*Math.exp(-(((i-20.3)/1.6)**2));if(full<.17)continue
   const {y,z,w}=step(i),s=.62+.80*full,n=full>.62?2:1
   for(let q=0;q<n;q++)hand(-(w-.40-.60*q-.16*sin(i*1.9)),y,z-.12+.1*r(),s*(q?.78:1)*(.9+.2*r()),(i*2+q)%7%3,PI*.25)
@@ -43,4 +46,22 @@ export function florist(root:T.Object3D){
  // Petals that fell since, on the steps and on the wool.
  if(!low)for(let i=0;i<46;i++){const q=step(Math.floor(1+16*r()*r())),u=-(q.w-.9-2.2*r()*r());l.card('roses',u,q.y+.018,q.z-.30*r(),.045,.045,{pitch:-PI/2+.2*(r()-.5),yaw:r()*6,bloom:true,tint:i%3?white:blush,ao:.95})}
  l.fine=fine
+ setOut(root,low)
+}
+// What came with the big van: tall ones at the corners of the boxes, low ones on their tables, a
+// border at the foot of the boards beside the way in and before the stair, two clipped trees at the gate.
+function setOut(root:T.Object3D,low:boolean){
+ // Not in every box: whoever took the small one brought his own small vase.
+ let tables=0,posts=0
+ for(const [i,{at:[x,y,z],tall}] of bouquets.entries()){
+  if(tall?posts++%(low?3:9)===1||posts===5:low?tables++%7>0:tables++%5===3)continue
+  bouquet(root,5,tall?'tower':'bowl',{x:ring.x-z,y,z:x,yaw:-PI/2+.5*sin(i*2.1),seed:11+i*3,low,fine:tall?.3:.2,size:tall?1.0+.16*(i*.37%1):1.15})
+ }
+ const X=ring.gate,front=ring.near-.42
+ // Not the same to the left and to the right: there the rail is long, here it soon meets the corner.
+ bouquet(root,5,'border',{x:X+8.1,z:front,yaw:PI,seed:4,low,long:low?3.4:4.8,fine:.3});bouquet(root,5,'border',{x:X-6.9,z:front,yaw:PI,seed:7,low,long:2.4,fine:.3})
+ if(!low)bouquet(root,5,'border',{x:-6.2,z:ring.far+.46,seed:21,low,long:low?2.4:4.2,fine:.2})
+ bouquet(root,5,'sentry',{x:X-4.55,z:ring.near-.95,yaw:PI,seed:3,low,form:'cone',fine:.3});bouquet(root,5,'sentry',{x:X+4.7,z:ring.near-.90,yaw:PI,seed:9,low,form:'cone',fine:.3,size:.95})
+ // In the corners white heaps straight on the sand, no two of one size.
+ for(const [x,z,s,seed] of [[-1,1,1.5,5],[1,1,1.25,8],[1,-1,1.6,17]] as const)if(!low)bouquet(root,5,'group',{x:x*(ring.x-1.5),z:z>0?ring.near-1.5:ring.far+1.5,yaw:Math.atan2(-x,-z)+.2*(s-1.4),seed,low,fine:.2,size:s})
 }

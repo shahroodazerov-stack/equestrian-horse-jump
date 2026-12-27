@@ -11,13 +11,14 @@ import {ridge,stand as far} from './behind'
 import {Body,type P3} from './body'
 import {Face,bracket,dial} from './joinery'
 import {ball,column,covered,gold,parapet,sash,shadeOf,statue,steed,type Shape} from './masonry'
-import {begin,fence,type Work} from './parts'
+import {washed} from './lived'
+import {begin,dice,fence,type Work} from './parts'
 import type {Setting} from './places'
 import {aired,ease,mound} from './sward'
 import {Plan,pasture,type Growth} from './pasture'
 import {paint,settle} from './surfaces'
 
-const {sin,cos,PI,abs,round,max,min,hypot}=Math
+const {sin,cos,PI,abs,floor,round,max,min,hypot}=Math
 const brick=()=>paint('brick',0x95493a),clinker=()=>paint('brick',0x7a3d33),beam=()=>paint('timber',0xf1eee4),green=()=>paint('timber',0x24513f),stone=()=>paint('stone',0xb9b2a3),reeds=()=>[0x75664f,0x716149,0x796a53,0x6e6049].map(c=>paint('timber',c)),cut=()=>paint('timber',0x4f4331),glass=()=>paint('glass',0x2a363c)
 const mid=(a:P3,c:P3,t:number):P3=>[a[0]+(c[0]-a[0])*t,a[1]+(c[1]-a[1])*t,a[2]+(c[2]-a[2])*t]
 // Reed laid half a metre thick, combed down the slope, soft at the eave. Corners as in courses().
@@ -105,20 +106,45 @@ function bank(k:Work,land:T.Group,low:boolean){
 }
 // ---------------------------------------------------------------- the city
 function harbour(root:T.Object3D,low:boolean){
- const g=group(root),b=new Body(),C=paint('sheet',0x6fa38c),B=paint('brick',0x8b5243),S=paint('stone',0xcfc6b0),n=low?10:20,at=(deg:number,d:number):[number,number]=>[-30+d*sin(deg*PI/180),66-d*cos(deg*PI/180)],[x,z]=at(10,440)
+ const g=group(root),b=new Body(),C=paint('sheet',0x7f9f8f),B=paint('brick',0x84564a),S=paint('stone',0xcfc6b0),n=low?10:20,at=(deg:number,d:number):[number,number]=>[-30+d*sin(deg*PI/180),66-d*cos(deg*PI/180)],[x,z]=at(10,440)
  b.slab(B,x,34,z,19,68,19,'b');for(const y of [22,45,66])b.slab(S,x,y,z,21,1.5,21);for(let i=0;i<4;i++){const f=new Face(b,x+9.6*sin(i*PI/2),0,z+9.6*cos(i*PI/2),i*PI/2),N=low?12:22;for(let j=0;j<N;j++){const a=2*PI*j/N,e=2*PI*(j+1)/N;b.tri(paint('render',0x20292b),f.at(0,56,.5),f.at(5.4*cos(a),56+5.4*sin(a),.5),f.at(5.4*cos(e),56+5.4*sin(e),.5));b.bar(gold(),f.at(5.5*cos(a),56+5.5*sin(a),.7),f.at(5.5*cos(e),56+5.5*sin(e),.7),.7,.5,false)}b.bar(gold(),f.at(0,56,1),f.at(0,60.6,1),.6,.3);b.bar(gold(),f.at(0,56,1),f.at(3,57.4,1),.7,.3)}
  b.turn(C,x,z,[[10,68],[9.4,72],[7,73],[7,74]],n);for(let i=0;i<12;i++){const a=i*PI/6;b.pipe(C,[[x+7.6*sin(a),73,z+7.6*cos(a)],[x+7.6*sin(a),89,z+7.6*cos(a)]],.85,5)}b.turn(paint('sheet',0x3f5f53),x,z,[[4.4,73],[4.4,89]],n);b.turn(C,x,z,[[8.6,88.6],[9.2,90],[9,91.4],[8.4,95],[6.4,99.4],[4,102],[3.2,103],[3.2,109],[3.9,109.6],[2.6,112],[1.2,115],[.5,124],[.15,133],[0,133.2]],n);ball(b,gold(),x,132,z,1.1,8)
- // Container cranes, their booms raised, and what they have stacked.
- for(const [i,[deg,d,c]] of ([[19,345,0x2b62a0],[23.5,335,0xc8402f],[28.5,350,0x2b62a0],[33,340,0x3b8a6a]] as [number,number,number][]).entries()){
-  const [X,Z]=at(deg,d),m=paint('steel',c),f=new Face(b,X,0,Z,.35-.12*i),w=13,q=10;for(const u of [-w,w])for(const o of [-q,q]){f.box(m,u-1,u+1,0,44,o-1,o+1,'b');b.bar(m,f.at(u,44,o),f.at(u*.35,64,o*.6),1.3,1.3)}for(const v of [15,43])for(const o of [-q,q])f.box(m,-w,w,v-1,v+1,o-.9,o+.9,'');for(const u of [-w,w])f.box(m,u-.9,u+.9,42,44,-q,q)
-  f.box(m,-w-22,w+4,40,43.2,-2.4,2.4,'');const s=i===1?.5:1.2,tip=f.at(w+3+48*cos(s),42+48*sin(s),0);b.bar(m,f.at(w+3,42,0),tip,3.6,3);b.bar(m,f.at(0,64,0),tip,.7,.7);b.bar(m,f.at(0,64,0),f.at(-w-20,43,0),.7,.7);f.box(paint('steel',0xe9e6dc),-w-14,-w-4,43.2,49,-4,4,'b')}
- const hue=[0xb8392c,0x2d5c96,0xd98a2b,0x3a7a56,0xcfcabd,0x7a2f35].map(c=>paint('sheet',c));for(let i=0;i<(low?30:70);i++){const [X,Z]=at(15.5+20*((i*.618)%1),318+14*(i%3)),h=3+(i*7)%4;for(let j=0;j<h;j++)b.slab(hue[(i*5+j*3)%6],X,9+j*3,Z,13,2.9,3,'b')}
- b.into(g);settle(g,{cast:false});aired(g,1.8,1.9);g.name='Harbour'
+ b.into(g);settle(g,{cast:false});aired(g,3.6,1.9);g.name='Tower by the harbour'
+ // The bridges at the container quay. Salt and sun have taken the shipping line's colours down,
+ // and no two do the same: one waits for a ship with its boom up, two work, one is being mended.
+ const t=group(root),c=new Body(),place=(deg:number,d:number):[number,number]=>[-30+d*sin(deg*PI/180),66-d*cos(deg*PI/180)]
+ for(const [deg,d,colour,yaw,boom,trolley,size] of [[18.2,352,0x4d6f92,.42,1.27,-14,1],[22.6,336,0xa9502f,.30,.05,31,.94],[29.4,362,0x55748f,.16,.04,14,1.07],[34.8,338,0x8d9a95,.05,.62,-20,.9]])crane(c,...place(deg,d),yaw,colour,boom,trolley,size,low)
+ const hue=[0x8f4438,0x40597a,0xb0854f,0x51715b,0xb4b0a4,0x67414a,0x7a8790].map(c=>paint('sheet',c)),lot=dice(77)
+ for(let i=0;i<(low?26:64);i++){const [X,Z]=place(15.5+21*((i*.618)%1),312+15*(i%3)),h=2+floor(5.4*lot());for(let j=0;j<h;j++){const v=.82+.3*lot();washed(c,[v,v,v*1.02],()=>c.slab(hue[floor(lot()*7)],X+.5*(lot()-.5),9+j*3,Z,lot()<.2?6.1:12.6,2.8,3,'b'))}}
+ c.into(t);settle(t,{cast:false});aired(t,11,1.9);t.name='Harbour'
+}
+// A bridge over a ship: two rails apart, girders as long as a street, the house of the winches at
+// the back, stays from the peak, and a man in a glass cab under the trolley.
+function crane(b:Body,X:number,Z:number,yaw:number,colour:number,boom:number,trolley:number,size:number,low:boolean){
+ const m=paint('steel',colour),K=paint('steel',0x3b4347),W=paint('steel',0xc9c6bb),f=new Face(b,X,0,Z,yaw),w=11.5,q=9,H=43*size,top=66*size
+ for(const o of [-q,q]){
+  for(const u of [-w,w]){b.bar(m,f.at(u,1.5,o),f.at(u*.96,H,o*.92),1.5,1.9);f.box(K,u-1.6,u+1.6,0,1.6,o-3.4,o+3.4)}
+  f.box(m,-w,w,14.4,16.2,o-.8,o+.8);b.bar(m,f.at(-w,H-2,o*.92),f.at(w,16.4,o),.55,.55);b.bar(m,f.at(-w*.96,H,o*.92),f.at(w*.96,H,o*.92),1.3,1.6)
+  // The peak: two legs that lean together, and the long back stay.
+  b.bar(m,f.at(w*.96,H,o*.92),f.at(w*.5,top,o*.4),1,1.1);b.bar(m,f.at(-w*.96,H,o*.92),f.at(w*.5,top,o*.4),.7,.7);b.bar(m,f.at(w*.5,top,o*.4),f.at(-w-19,H+1.5,o*.36),.34,.34)
+ }
+ for(const u of [-w,w]){f.box(m,u-.8,u+.8,3.2,5,-q,q);f.box(m,u-.9,u+.9,H-1.4,H+.8,-q,q)}f.box(m,w*.5-.6,w*.5+.6,top-.6,top+.8,-q*.4,q*.4)
+ // Girders behind the hinge, and the boom before it, both of two box beams with a lattice of ties between.
+ const h=w+3,L=49*size,cx=cos(boom),sx=sin(boom),on=(s:number,v:number,o:number)=>s<h?f.at(s,H-1.4+v,o):f.at(h+(s-h)*cx-v*sx,H-1.4+(s-h)*sx+v*cx,o)
+ for(const o of [-3.1,3.1]){b.bar(m,on(-w-21,0,o),on(h,0,o),1,2.3);b.bar(m,on(h,0,o),on(h+L,0,o),.9,2.1);for(const v of low?[2.2]:[1.7,2.2]){b.bar(W,on(-w-21,v,o*1.35),on(h,v,o*1.35),.09,.09,false);b.bar(W,on(h,v,o*1.35),on(h+L,v,o*1.35),.09,.09,false)}
+  for(const s of [.46,.93])b.bar(m,f.at(w*.5,top,o*.6),on(h+L*s,1,o),boom>.9?.24:.36,.36)}
+ for(let i=0,n=low?5:12;i<=n;i++){const s=-w-21+(h+L+w+21)*i/n;b.bar(m,on(s,0,-3.1),on(s,0,3.1),.6,.7);if(!low&&i<n&&i%2)b.bar(m,on(s,0,-3.1),on(s+(h+L+w+21)/n,0,3.1),.3,.3)}
+ // The machine house is painted when the budget allows it.
+ f.box(W,-w-17,-w-4,H+1,H+6.6,-4.2,4.2);f.box(K,-w-17.3,-w-3.7,H+6.6,H+7,-4.5,4.5);if(!low)for(let i=0;i<4;i++)f.box(K,-w-15.6+i*3.1,-w-14.1+i*3.1,H+3.4,H+4.8,4.2,4.26,'k')
+ // Stairs up the back leg, flight by flight.
+ if(!low)for(let i=0;i<9;i++){const y=3+i*(H-5)/9,Y=3+(i+1)*(H-5)/9,s=i%2?1:-1;b.bar(W,f.at(-w-1.6,y,-q-1.4*s),f.at(-w-1.6,Y,-q+1.4*s),.5,.22,false);f.box(W,-w-2.1,-w-.8,Y-.1,Y,-q-2,-q+2)}
+ // Trolley, cab, four falls of rope, and what hangs on them.
+ if(boom<.5){const p=trolley,y=H-3.4+(p>h?(p-h)*sx:0),box_=paint('sheet',trolley>20?0xa9804c:0x51715b),down=trolley>20?19:9;f.box(K,p-2.6,p+2.6,y,y+1.3,-3.6,3.6);f.box(W,p-5.4,p-3,y-2.8,y,1,3.6);f.box(glass(),p-3.02,p-2.94,y-2.5,y-.4,1.2,3.4);for(const u of [-1.4,1.4])for(const o of [-3,3])b.bar(K,f.at(p+u,y,o),f.at(p+u,y-down,o),.13,.13);f.box(paint('steel',0xb99a3a),p-1.2,p+1.2,y-down-.8,y-down,-5.9,5.9);f.box(box_,p-1.25,p+1.25,y-down-3.6,y-down-.8,-6.1,6.1)}
 }
 // Behind the gate the park falls to the river. A ship as long as a street goes
 // down to the sea behind the trees, past white houses and a small lighthouse.
 function elbe(root:T.Object3D,low:boolean){
- const b=new Body(),H=paint('steel',0x1f3a5c),R=paint('steel',0x9c3328),W=paint('steel',0xf1eee4),z=268,f=new Face(b,30,4,z,PI+.05),L=150,hue=[0xb8392c,0x2d5c96,0xd98a2b,0x3a7a56,0xcfcabd,0x7a2f35,0x5a7f9a].map(c=>paint('sheet',c));f.box(R,-L,L-10,-3,6,-22,22,'b');f.box(H,-L,L,6,19,-22,22,'b');b.quad(H,f.at(L,6,22),f.at(L+17,19,0),f.at(L+17,21,0),f.at(L,19,22));b.quad(H,f.at(L+17,19,0),f.at(L,6,-22),f.at(L,19,-22),f.at(L+17,21,0));b.tri(H,f.at(L,19,22),f.at(L+17,21,0),f.at(L,19,-22));f.box(W,-L,L,19,19.7,-22.2,22.2)
+ const b=new Body(),H=paint('steel',0x1f3a5c),R=paint('steel',0x9c3328),W=paint('steel',0xf1eee4),z=268,f=new Face(b,30,4,z,PI+.05),L=150,hue=[0x9a4638,0x40597a,0xb58a50,0x51715b,0xbdb8ab,0x67414a,0x6a8496].map(c=>paint('sheet',c));f.box(R,-L,L-10,-3,6,-22,22,'b');f.box(H,-L,L,6,19,-22,22,'b');b.quad(H,f.at(L,6,22),f.at(L+17,19,0),f.at(L+17,21,0),f.at(L,19,22));b.quad(H,f.at(L+17,19,0),f.at(L,6,-22),f.at(L,19,-22),f.at(L+17,21,0));b.tri(H,f.at(L,19,22),f.at(L+17,21,0),f.at(L,19,-22));f.box(W,-L,L,19,19.7,-22.2,22.2)
  for(let i=0;i<20;i++){const u=-L+8+i*14.4;if(i===5||i===6||i===15)continue;const t=5+round(2.6*sin(i*1.9)**2)+(i>7&&i<15?1:0);for(let j=0;j<t;j++)for(const o of low?[20]:[20,17])f.box(hue[(i*5+j*3+(o>18?0:2))%7],u,u+13.4,19.7+j*3.05,22.6+j*3.05,o-(o>18?2.6:36),o,'b')}
  f.box(W,-66,-52,19,58,-20,20,'b');for(let v=26;v<56;v+=4.4)f.box(glass(),-65,-53,v,v+1.8,20,20.4,'k');f.box(glass(),-65.5,-52.5,58,61,-19,19,'b');f.box(W,-68,-50,61,62.4,-24,24);b.pipe(W,[f.at(-59,62,0),f.at(-59,76,0)],.5,5);f.box(W,58,66,19,52,-16,16,'b');f.box(R,59,65,52,60,-7,7,'b')
  const t=paint('render',0xe9e4d6),c=paint('render',0xb83a2f),X=-66,Z=176;for(let i=0;i<5;i++){const r=(v:number)=>4-1.4*v/30;b.turn(i%2?t:c,X,Z,[[r(i*6),i*6],[r(i*6+6),i*6+6]],low?10:18)}b.turn(paint('steel',0x222a2c),X,Z,[[3.5,30],[3.5,30.6],[2,30.7]],12);b.turn(glass(),X,Z,[[1.9,30.7],[1.9,34]],10);b.turn(c,X,Z,[[2.6,34],[1.8,35.6],[.2,37.4],[0,38.6]],12)

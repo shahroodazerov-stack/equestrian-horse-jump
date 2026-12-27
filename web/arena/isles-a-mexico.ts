@@ -134,5 +134,5 @@ const farm=(g:G)=>{
 }
 export const mexico:readonly Isle[]=[
  {name:'The tree of life',feet:[[0,.55,3.05,8],[-3.0,.5,1.8,2],[-2.7,-1.45,1.05,2],[2.15,-1.8,.85,2],[3.1,1.0,1.75,3]],build:manned(life,[2.35,1.25,-2.2,7])},
- {name:'The farm gate',feet:[[-3.1,.1,1.95,5],[0,0,1.6,6.5],[3.1,.2,1.75,4],[-3.0,-1.9,1.2,8]],build:farm}
+ {name:'The farm gate',out:true,feet:[[-3.1,.1,1.95,5],[0,0,1.6,6.5],[3.1,.2,1.75,4],[-3.0,-1.9,1.2,8]],build:farm}
 ]

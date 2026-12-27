@@ -1,6 +1,6 @@
 // Sydney, gum trees and corrugated iron. A long veranda of tin with iron lace
 // between its posts and a rising sun in every gable shelters the rows. A wind
-// pump turns on the ochre paddock beside the ring. Across the harbour the white
+// pump turns on the dry paddock beside the ring. Across the harbour the white
 // shells of a hall; the town, the great arch of steel and the ferries are in web/skyline/sydney.ts.
 import * as T from 'three'
 import {group} from '../mesh'
@@ -11,11 +11,11 @@ import {bleacher,herd,loft,marquee_,onlookers,schooling,stall,tables} from './fa
 import {lot,washed} from './lived'
 import {lorries} from './lorries'
 import {Body,type P3} from './body'
-import {Face,bracket,gable,hip,membrane,turning} from './joinery'
-import {beneath,covered,sash,shadeOf,type Shape} from './masonry'
+import {Face,bracket,gable,hip,membrane,plan,towers,turning,type Tier} from './joinery'
+import {beneath,covered,pool,sash,shadeOf,swell,type Lift,type Shape} from './masonry'
 import {P,begin,type Work} from './parts'
 import type {Setting} from './places'
-import {aired,ease,massif,mound,ripple,sandstone,strand,wilds} from './sward'
+import {aired,ease,massif,mound,ripple,sandstone,skins,strand,wilds} from './sward'
 import {paint,settle} from './surfaces'
 
 const {sin,cos,PI,abs,hypot,max,min,round,floor,sqrt}=Math
@@ -113,15 +113,39 @@ function boats(root:T.Object3D,low:boolean){
 }
 
 // ---------------------------------------------------------------- behind the gate
-// The woolshed where the horses were once fed, silos, and the cliffs of the
-// ranges, ochre in the low sun with gum forest on the shoulder.
+// The wool stores stand at the water. Over the cove lies a headland of yellow sandstone: caves that the
+// salt has eaten, black tongues where rain comes over the edge, houses in rows above, gums where nobody could build.
+const cove:Lift=[48,300,27],sea=swell(cove)
+const front=(x:number)=>306+34*sin(x*.0105+1.2)+26*sin(x*.031)+34*(ripple(x*.045,3)-.5),gully=(x:number)=>ease(.45,.60,ripple(x*.0165+4,9)),crest=(x:number)=>(9+17*ripple(x*.0135,2)+9*ripple(x*.06,5))*(1-.90*gully(x))
+// How high the ground is behind the edge, e metres from it.
+const over=(x:number,e:number)=>sea(x,front(x))+crest(x)+(26+26*ripple(x*.006+1,e*.006)+7*ripple(x*.03,e*.03))*ease(-20,250,e)*(.55+.45*(1-gully(x)))
+function headland(root:T.Object3D,low:boolean){
+ const L=860,water=group(root);pool(water,{x0:-900,x1:900,z0:176,z1:420,y:.05,colour:0x2c5560,name:'Cove behind the gate',lift:cove});aired(water,2.4,1)
+ const cliff=skins(root,sandstone(1.5,1.3,{bed:3.1,light:0xf0dfba,deep:0xb79a70}),[{nu:low?110:300,nv:low?7:18,P:(u,v)=>{const x=L-2*L*u,z=front(x),H=crest(x),y=sea(x,z)-2+(H+2)*v,cave=ease(.54,.74,ripple(x*.055+7,v*2.6+x*.004))*ease(0,.18,v)*ease(1,.80,v),bed=1.3*(ripple(3,y*.42+.4*sin(x*.03))-.5);return [x+3*(ripple(x*.21,v*3)-.5),y,z+(5.5*cave+bed-2.2*v*v+3.4*(1-v)**4*-1+2.6*(ripple(x*.12,v*1.7)-.5))]}}],'Sandstone cliffs');cliff.castShadow=false
+ const top=skins(root,wilds(1.5,1.3,{rock:0xcaa676,rock2:0x94754e,wood:0x3d4f35,wood2:0x6f7c52,steep:.50,crown:6.5}),[{nu:low?90:240,nv:low?14:34,P:(u,v)=>{const x=-L+2*L*u,e=-2.2+290*(1-v)**1.6;return [x,over(x,max(0,e))+(e>40?3.5*ripple(x*.11,e*.11):0),front(x)+e]}}],'Bush on the headland');top.castShadow=false
+ // On this side the land climbs with the water: a dry bank, steeper the farther it goes from the gate.
+ const near=skins(root,strand({sand:0xb59a70,sand2:0x9f8059,grass:0x74803f,grass2:0xa9a263,cover:.80,rib:9}),[{nu:low?44:120,nv:low?6:14,P:(u,v)=>{const x=L-2*L*u,H=sea(x,178),run=10+1.55*H,z=184-(run+8)*(1-v),s=ease(0,.86,v);return [x,-1.6+(H+1.75+3.2*ease(110,240,abs(x+30)))*s*(1+.10*(ripple(x*.05,v*4)-.5))-1.5*ease(.86,1,v),z]}}],'Bank by the cove');near.castShadow=false
+ // Rows of houses follow the streets along the slope, red tile and white walls, thickest where a tram once ran.
+ const l:Tier[]=[],r=(i:number,k=0)=>{const s=sin(i*127.1+k*311.7)*43758.5453;return s-floor(s)};for(let i=0;i<(low?130:380);i++){const row=floor(6*r(i,1)**1.3),x=-520+1040*((i*.618034)%1)+8*r(i,2),e=22+row*25+7*r(i,3)+9*sin(x*.02),dense=ripple(x*.009+3,row*.7);if(dense<.36||gully(x)>.7)continue;const z=front(x)+e,b=over(x,e),flat=r(i,4)>.965,w=flat?5+2*r(i,5):3.6+2.2*r(i,5),d=flat?5:3.8+1.5*r(i,6),h=flat?9+5*r(i,7):3.4+2.6*floor(1.7*r(i,7)),t=PI+.22*cos(x*.02)+.16*(r(i,8)-.5),wall=[0xe9e0cc,0xdccfb4,0xd9bf98,0xefe9da,0xd2c3a4,0xc99a78][floor(6*r(i,9))]
+  l.push({p:plan(x,z,w,d,4,t),b:b-3,h:b+h,glass:0x51606a,wall,way:3,storey:3,bay:2.6});if(!flat)l.push({p:plan(x,z,w*1.12,d*1.14,4,t),q:plan(x,z,w*.42,d*.16,4,t),b:b+h,h:b+h+2.5+1.1*r(i,10),glass:0,wall:[0xa9553c,0xb4623f,0x9b4b36,0xbb7048,0x7f6a5c][floor(5*r(i,11))],way:4})}
+ towers(root,l,{murk:1.5,k:1.3,name:'Houses on the headland'})
+ // At its foot: a pool that the sea fills twice a day, sheds in two colours, steps down through the rock, and the ferry at its pontoon.
+ const b=new Body(),C=paint('concrete',0xe4ddcb),R=paint('sheet',0x8f3f30),W=paint('timber',0xefe8d8),G=paint('timber',0x2f6b5c),px=-142,pz=front(px)-16,y=sea(px,pz),q=(u:number,v:number,o:number):P3=>[px+u,y+v,pz+o]
+ b.slab(C,px,y+.6,pz,46,4.4,17,'b');b.quad(paint('glass',0x3fa3a6),q(22,2.86,-7.6),q(-22,2.86,-7.6),q(-22,5.0,7.8),q(22,5.0,7.8));for(let i=1;i<(low?3:7);i++)b.bar(paint('steel',0x2c5f8c),q(-22,2.95+2.1*i/7,-7.6+15.4*i/7),q(22,2.95+2.1*i/7,-7.6+15.4*i/7),.22,.1,false)
+ for(let i=0;i<(low?8:23);i++){const u=-22+i*2;b.bar(W,q(u,2.8,-8.3),q(u,3.9,-8.3),.09,.09,false)}for(const v of [3.35,3.9])b.bar(W,q(-22.4,v,-8.3),q(22.4,v,-8.3),.08,.08,false)
+ for(let i=0;i<(low?5:11);i++){const u=-20+i*3.3;b.slab(i%2?G:W,px+u,y+6.6,pz+10.5,3.2,3.6,3.6);}b.slab(R,px-3.4,y+8.7,pz+10.2,38,.35,5.4);for(let i=0;i<(low?6:15);i++)b.slab(C,px+25+i*1.5,y+2.6+i*1.15,pz+6+i*.7,2,.7,2.4,'b')
+ {const fx=-83,fz=222,w=sea(fx,fz),D=paint('steel',0x23513f),Y=paint('timber',0xecdcae),g=paint('glass',0x3b4a50),f=(u:number,v:number,o:number):P3=>[fx+u,w+v,fz+o],N=low?6:12,hull=(u:number)=>3.4*(1-abs(u/14.5)**3.2)**.7;for(let i=0;i<N;i++){const a=-14.5+29*i/N,c=-14.5+29*(i+1)/N;for(const s of [-1,1]){const A=f(a,-.8,s*hull(a)*.7),B=f(c,-.8,s*hull(c)*.7),E=f(c,2.4,s*hull(c)),F=f(a,2.4,s*hull(a));s<0?b.quad(D,A,F,E,B):b.quad(D,A,B,E,F)}}
+  b.slab(D,fx,w+2.35,fz,26,.2,6.4);for(const [v,u,h] of [[3.9,11.5,2.7],[6.7,8.5,2.4]]){b.slab(Y,fx,w+v,fz,2*u,h,5.6);b.slab(g,fx,w+v+.25,fz,2*u-1.2,h*.42,5.7);b.slab(Y,fx,w+v+h/2+.12,fz,2*u+2.2,.22,6.6);if(!low)for(let i=0;i<9;i++)b.slab(Y,fx-u+1+i*(2*u-2)/8,w+v+.25,fz,.35,h*.44,5.75)}for(const s of [-1,1]){b.slab(Y,fx+s*8.6,w+8.7,fz,2.6,2.1,3.2);b.slab(g,fx+s*8.6,w+9,fz,2.7,.8,3.3)}b.turn(D,fx,fz,[[1.1,w+7.9],[1.0,w+11.6],[.95,w+12],[0,w+12]],low?7:14)
+  const T_=paint('timber',0x8d7c62);b.slab(T_,fx+4,w+.9,fz-7.4,24,.4,5);for(let i=0;i<6;i++)b.pipe(T_,[[fx-7+i*4.4,w-2,fz-9.6],[fx-7+i*4.4,w+3.2+.5*sin(i*3),fz-9.6]],.24,5);b.slab(W,fx+5,w+2.6,fz-6.6,9,3,2.6);for(const s of [-1,1])b.leaf(R,[fx-.4,w+4.1,fz-6.6+s*2.2],[fx+10.4,w+4.1,fz-6.6+s*2.2],[fx+10.4,w+5.5,fz-6.6],[fx-.4,w+5.5,fz-6.6])}
+ far(root,b,'Sea pool and ferry',1.3,1.1);hills(root,{name:'Gum forest',h:46,z:640,k:3,murk:1.7,low,wave:4.4,seed:53,cloth:['#8a8f5f','#9c9a62','#7c8455','#8c8450']})
+}
+// Gums stand along the edge as far as it carries them.
+const lookouts=Array.from({length:62},(_,i)=>{const x=-440+14.4*i+12*sin(i*5.3),e=3+11*sin(i*2.7)**2+[0,38,0,74,12][i%5];return {kind:'olive' as const,x,z:front(x)+e,h:11+7*sin(i*3.1)**2,w:9+3*sin(i*1.7)**2,yaw:i*2.1,tint:.9+.2*sin(i*3)**2,up:over(x,e)-.4}})
 function outback(root:T.Object3D,low:boolean){
  const b=new Body(),f=new Face(b,20,-1,150,PI+.1),I=tin(),R=rust(),w=42,d=26,D=paint('render',0x2c2623);f.box(paint('timber',0x7a5f45),-w,w,0,2,-d,0,'t');for(let i=0;i<30;i++)f.box((i*7)%5?I[i%4]:R[i%3],-w+i*w/15,-w+(i+1)*w/15,1.6,10.5,-.2,0,'k');for(const s of [-1,1])f.turned(s*w,0,-d/2,s*PI/2).box(I[1],-d/2,d/2,1.6,10.5,-.2,0,'k');for(let i=0;i<5;i++){const u=-32+i*16;f.box(D,u-2.6,u+2.6,2,8,0,.1,'k');for(const s of [-1,1])f.box(paint('timber',0x8c3f2c),u+s*4-1.3,u+s*4+1.3,1.9,8,.1,.25,'k')}
  const roof=(u0:number,u1:number,v:number,r:number,o0:number,o1:number,cols:M[])=>{const mid=(o0+o1)/2;for(const s of [-1,1])sheets(b,(u,q)=>{const x=s>0?u0+(u1-u0)*u:u1-(u1-u0)*u,o=s>0?o1:o0;return f.at(x,v+r*q,o+(mid-o)*q)},low?20:52,1,cols,true,s+v);for(const x of [u0+1.2,u1-1.2])b.tri(I[2],...(x>0?[f.at(x,v,o1),f.at(x,v,o0),f.at(x,v+r,mid)]:[f.at(x,v,o0),f.at(x,v,o1),f.at(x,v+r,mid)]) as [P3,P3,P3])};roof(-w-1.5,w+1.5,10.3,7.4,-d-1.5,1.8,[...I,...R]);f.box(I[0],-w*.8,w*.8,15,18.6,-d/2-3,-d/2+3,'b');roof(-w*.8-1,w*.8+1,18.4,3,-d/2-4.2,-d/2+4.2,[...R,I[4]])
- for(let i=0;i<4;i++){const p=f.at(-60-i*11,0,-10);b.turn(I[i%3],p[0],p[2],[[4.8,-2],[4.8,24],[4.9,24.2],[1,28],[0,28.4]],low?10:22);for(let v=3;v<24;v+=3)b.turn(P.zinc(),p[0],p[2],[[4.82,v],[4.92,v+.1],[4.82,v+.2]],low?8:18)}b.bar(P.zinc(),f.at(-56,30,-10),f.at(-98,30,-10),1.4,1.6);b.bar(P.zinc(),f.at(-54,0,-6),f.at(-56,30,-10),1.2,1.2)
  far(root,b,'Woolshed',1.3,1.2)
- const h=(x:number,z:number)=>{const a=ripple(x*.006+3,z*.006),c=ripple(x*.021,z*.021),e=ripple(x*.06,z*.06);return (62*ease(.34,.42,a+.14*(c-.5)+.05*(e-.5))+58*ease(.55,.60,a+.1*(c-.5)+.05*(e-.5))+14*c)*ease(540,640,z)*ease(1080,940,z)*ease(-980,-820,x)*ease(980,820,x)-3}
- massif(root,sandstone(1.5,2.6,{bed:7,light:0xdc9a5e,deep:0x9c5333}),{x0:-1000,x1:1000,z0:530,z1:1090,nx:low?90:230,nz:low?20:52,h,name:'Ranges behind'});hills(root,{name:'Gum forest',h:24,z:420,k:3,murk:1.5,low,wave:4.4,seed:53,cloth:['#b98f55','#c79d5c','#a5824c','#8c8450']})
+ headland(root,low)
 }
 // Between the rail and the sea wall: red sand to school on, a bar under old iron, a bank of planks, the rigs.
 function harbourSide(k:Work,land:T.Group,m:Making){
@@ -141,7 +165,7 @@ function harbourSide(k:Work,land:T.Group,m:Making){
 }
 function build(m:Making){
  const {k,end}=begin(m,()=>1,2621),{b,r}=k,low=m.low,land=group(m.sc);land.name='The harbour';shells(land,low);boats(land,low);outback(land,low)
- mound(land,strand({sand:0xc8824a,sand2:0xb36a3a,grass:0xc7a75c,grass2:0xdcc27c,cover:.52,rib:7}),{x0:49,x1:154,z0:-104,z1:80,nx:low?36:84,nz:low?60:120,h:land_,name:'Ochre paddock'})
+ mound(land,strand({sand:0xb59a70,sand2:0x9f8059,grass:0x8f8f52,grass2:0xbfb072,cover:.66,rib:7}),{x0:49,x1:154,z0:-104,z1:80,nx:low?36:84,nz:low?60:120,h:land_,name:'Dry paddock'})
  massif(land,wilds(1.5,1.5,{rock:0xcaa273,rock2:0x8a6a4c,wood:0x3a4f33,wood2:0x6b7a4e,steep:.55,crown:7}),{x0:-900,x1:1100,z0:-960,z1:-690,nx:low?90:240,nz:low?14:34,h:(x,z)=>(16+34*ripple(x*.008+2,z*.008)+9*ripple(x*.04,z*.04))*ease(-700,-740,z)*ease(-955,-860,z)-3,name:'North shore'})
  pump(land,69,-22,1.32,-.75,low);homestead(k,92,-60,-1.05,low);rails(b,[[55,-60],[55,58]],low);rails(b,[[55,-60],[82,-82]],low)
  // A sea wall of cut sandstone, a jetty, bollards and lamps along the water.
@@ -155,6 +179,6 @@ const gum=(x:number,z:number,h:number,i:number,w=.44)=>({kind:'olive' as const,x
 export const sydney:Setting={
  roofs:{1:{build:stand,way:'white',open:shadeOf(shape),full:.84}},build,
  fair:{open:[false,false,true,false],clear:[70,34,30,70],halls:2,shops:2,lorries:6,cars:30,rows:[],cameras:[[51.8,68.5,0]]},
- land:{quay:-95.6,city,keep:(x,z)=>!(z<-60)&&!(x>46&&x<170&&z<84)&&!(x<-44&&x>-82&&abs(z)<70)&&!(z>112&&z<190&&abs(x-10)<110),
-  plants:[...[[-70,-84,21],[-60,-88,18],[-36,-86,20],[-52,-84,16],[-80,-74,23],[-25.6,-93.4,15],[35.6,-92.6,19],[41,-94,14]].map(([x,z,h],i)=>gum(x,z,h,i)),...[[64,-68,20],[78,-44,22],[84,-26,21],[100,-34,24],[72,6,20],[86,14,23],[64,30,19],[80,40,22],[98,6,24],[106,-62,25],[112,-84,22],[96,-88,21],[120,-40,26],[68,52,20]].map(([x,z,h],i)=>gum(x,z,h,i+9))]}
+ land:{quay:-95.6,city,keep:(x,z)=>!(z<-60)&&!(x>46&&x<170&&z<84)&&!(x<-44&&x>-82&&abs(z)<70)&&!(z>112&&z<190&&abs(x-10)<110)&&!(z>168&&z<720&&abs(x)<900),
+  plants:[...lookouts,...[[-70,-84,21],[-60,-88,18],[-36,-86,20],[-52,-84,16],[-80,-74,23],[-25.6,-93.4,15],[35.6,-92.6,19],[41,-94,14]].map(([x,z,h],i)=>gum(x,z,h,i)),...[[64,-68,20],[78,-44,22],[84,-26,21],[100,-34,24],[72,6,20],[86,14,23],[64,30,19],[80,40,22],[98,6,24],[106,-62,25],[112,-84,22],[96,-88,21],[120,-40,26],[68,52,20]].map(([x,z,h],i)=>gum(x,z,h,i+9))]}
 }

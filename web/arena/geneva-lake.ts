@@ -44,14 +44,14 @@ function picture(low:boolean):Picture{
    const sun=max(0,-.80*nx+.34*ny+.49*nz),sky=.55+.45*ny,face=.35+.65*nz
    const warm=min(1,max(0,(y-3.2)/6)),far=d>13.5,edge=noise(x*3.1,d*3.1)*.5+noise(x*9,d*9)*.3
    const snow=far?min(1,max(0,(y-4.4-2.6*edge)*.7))*min(1,max(0,(ny-.17-.12*edge)*7)):0
-   const grain=.72+.56*noise(x*13,y*17),side=.12+.88*min(1,max(0,(33.6-abs(x))/6))
+   const grain=.72+.56*noise(x*13,y*17),side=(()=>{const q=min(1,max(0,(31.2+.05*d+1.6*(noise(d*.6,3)-.5)-abs(x))/8.5));return q*q*(3-2*q)})()
    for(let j=at;j<t;j++){
     let r:number,g:number,b:number
     if(far){const rock=grain*(.10+.05*edge);r=rock*1.0+(.86-rock)*snow;g=rock*.92+(.88-rock)*snow;b=rock*.98+(.95-rock)*snow
      const s=1.55*sun*warm,a=.30*sky*face;r*=s*1.0+a*.34;g*=s*.56+a*.46;b*=s*.40+a*.86
      const m=.74*exp(-max(0,y-1.8)*.33);r=r*(1-m)+.150*m;g=g*(1-m)+.135*m;b=b*(1-m)+.215*m;r*=side;g*=side;b*=side}
     else{const wood=d>7?1:.42,tree=.55+.9*noise(x*8.5,y*11+d*3);r=.018*tree*wood+.03*sun*wood;g=.027*tree*wood+.018*sun*wood;b=.050*tree*wood+.012*sun
-     const m=(d>7?.62:.24)*exp(-max(0,y-.2)*(d>7?.55:1.5));r=r*(1-m)+.085*m;g=g*(1-m)+.088*m;b=b*(1-m)+.155*m}
+     const m=(d>7?.62:.24)*exp(-max(0,y-.2)*(d>7?.55:1.5));r=r*(1-m)+.085*m;g=g*(1-m)+.088*m;b=b*(1-m)+.155*m;r*=side;g*=side;b*=side}
     put(i,j,r,g,b)}
    at=t}
   // The sky behind: a sheet of cloth, lit from below. Above the glow it is as black as the roof.

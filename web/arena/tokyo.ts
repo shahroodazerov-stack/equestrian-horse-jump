@@ -179,7 +179,7 @@ function build(m:Making){
  const {k,end}=begin(m,()=>1,2511),low=m.low,land=group(m.sc);land.name='Garden of the gate'
  garden(k,low);gate(land,-19,-92,1.12,low);pagoda(land,30,-122,1.28,.2,low);towers(land,city(),{murk:3,k:3.6,lit:m.night?.5:0,name:'City in the haze'});mast(land,low);keep(land,low)
  // It floats: the air is thickest where the plain ends.
- vista(land,'tokyo',{name:'The white mountain',low,sun:[104,30],murk:2.1,k:3.4,mist:2.6,damp:42})
+ vista(land,'tokyo',{name:'The white mountain',low,sun:[104,30],murk:1.15,k:3.4,mist:4.6,damp:46})
  const root=end();root.name='White wall';return root
 }
 const pine=(x:number,z:number,h:number,i:number,w=.62)=>({kind:'pine' as const,x,z,h,w:h*w,yaw:i*2.1,tint:.8+.2*sin(i*3)**2})
@@ -187,5 +187,7 @@ export const tokyo:Setting={
  roofs:{1:{build:stand,way:'white',open:shade,full:.86},3:{build:stand,way:'white',open:shade,full:.86}},build,
  fair:{open:[false,false,true,false],clear:[70,34,30,34],halls:1,shops:1,rows:[],cameras:[[51.8,68.5,0]]},
  land:{keep:(x,z,h)=>!(z<-60&&z>-150&&abs(x)<100)&&!(h&&z<-60&&z>-420&&x>-140&&x<330)&&!(h>26&&z<0)&&!(h>0&&z>62&&z<260&&abs(x-10)<170)&&!(z>140&&z<240&&abs(x-20)<110),
-  plants:[...[-72,-62,-50,-41,3,12,20,41,50,59,68].map((x,i)=>pine(x,-84-6*abs(sin(i*3)),10+4*abs(sin(i*2.3)),i)),pine(-44,-104,17,20,.5),pine(4,-108,16,21,.5),pine(48,-116,18,22,.5),pine(62,-124,17,23,.5),pine(12,-138,18,24,.5),pine(-60,-112,18,25,.5),pine(84,-92,15,26),pine(88,-70,14,27),pine(82,-104,17,28)]}
+  // Between the castle and the ring nobody may build higher than a tiled roof.
+  town:b=>b.p[1]>40&&b.p[1]<620&&b.p[0]>-330&&b.p[0]<430&&b.h>6?{...b,k:1,b:0,h:min(9.2,5.6+b.h*.12),r:3.1,rc:b.h>14?'#4a5158':'#565b5c',c:'#e6dfcf'}:b,
+  plants:[...[[58,126,13],[66,134,16],[77,124,12],[88,131,15],[99,122,13],[109,130,17],[121,125,14],[133,133,16],[-34,128,14],[-46,134,16],[-59,126,13]].map(([x,z,h],i)=>pine(x,z,h,i+40,.7)),...[-72,-62,-50,-41,3,12,20,41,50,59,68].map((x,i)=>pine(x,-84-6*abs(sin(i*3)),10+4*abs(sin(i*2.3)),i)),pine(-44,-104,17,20,.5),pine(4,-108,16,21,.5),pine(48,-116,18,22,.5),pine(62,-124,17,23,.5),pine(12,-138,18,24,.5),pine(-60,-112,18,25,.5),pine(84,-92,15,26),pine(88,-70,14,27),pine(82,-104,17,28)]}
 }
