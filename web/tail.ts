@@ -37,7 +37,7 @@ import {wetNow} from './light/soak'
 // That is how it still goes far away, on LOW=1 and without world.wasm. Near the camera the dock
 // alone is worked out, and from its end hang the nine ropes of web/physics/tail.ts
 // (horse/tail-ropes.ts): each bundle of locks lies between the two nearest to it.
-const LONG=1.358,DOCK=.185                       // metres; share of it that is bone
+const LONG=1.265,DOCK=.199                       // metres; share of it that is bone. It ends a hand above the fetlock, as at a show: with 1.36 it swept the ground
 const DX=fit.dock[0]-.012,DY=fit.dock[1]-.022
 const ease=(x:number)=>{const u=clip(x);return u*u*(3-2*u)}
 const quietly={clamp:0,flag:0,swish:0}
@@ -207,7 +207,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
  // One line for each bundle, and the last one for the middle of the tail.
  const stretch=3*(fine+1),middle=new Float64Array(stretch),spun=new Float64Array(stretch*Math.max(clumps.length,bundles.length)),laid=new Float32Array(3*(fine+1)),hung_=new Float32Array(3*points*clumps.length),whole=new Float32Array(3*points*hanks.length),asked={at:V(),along:V(),up:V()};let strungNow=false
  // How far the bundles stand from the core and how much a hank has gathered, at each of the twelve points.
- const wideAt=Array.from({length:points},(_,j)=>{const h=DOCK+(lowest-DOCK)*j/(points-1);return full**.5*(.52+.80*ease((h-.24)/.36)-.42*ease((h-.64)/.36))}),gather=wideAt.map((_,j)=>(level?.30:.74)*ease((j/(points-1)-.34)/.5))
+ const wideAt=Array.from({length:points},(_,j)=>{const h=DOCK+(lowest-DOCK)*j/(points-1);return full**.5*(.30+.42*ease((h-.30)/.34)-.34*ease((h-.64)/.36))}),gather=wideAt.map((_,j)=>(level?.30:.74)*ease((j/(points-1)-.34)/.5))
  // How each wisp differs from the others of its hank, and where it is over a fence, seen from the middle of the tail.
  const wilful=clumps.map((_,c)=>c?2*((c*.618+.37)%1)-1:0),away_=new Float32Array(3*points*clumps.length),rolls=new Float64Array(2*(fine+1))
  const ropedAt=Array.from({length:fine+1},(_,j)=>roped(j/fine)),cross_=new Float64Array(9*(fine+1))
@@ -263,7 +263,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
   // Over a fence the air is thrown into it from below, and after the landing it comes down in pieces.
   const apart=(touch>-.3?.95*Math.exp(-(((touch-.16)/.17)**2)):0)*(1-.8*still)*(1-.8*wet)
   // And there no hank stays long behind the core, or the last of them still stand up when he canters on.
-  const slow=(1-.75*still)*(1-.65*wet)*(1-Math.max(.80*fly,.75*(fence??0))),away=(level?.024:.046)*drive*gait.canter*(1-still)*(1-.8*wet)
+  const slow=(1-.75*still)*(1-.65*wet)*(1-Math.max(.80*fly,.75*(fence??0))),away=(level?.024:.036)*drive*gait.canter*(1-still)*(1-.8*wet)
   // Water draws the hair of a hank together into one string that is pointed at its end. The strings hang closer to each other
   // than dry hair does, with air between them.
   const strings_=ease((wet-.15)/.6),narrow=1-.38*strings_

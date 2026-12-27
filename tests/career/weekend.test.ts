@@ -3,7 +3,7 @@
 import {strict as ok} from 'node:assert'
 import {calendar,places} from '../../content/season-plan'
 import {Happens as H} from '../../content/ride-events'
-import {courseAt} from '../../content/circuit'
+import {courseAt,coursesAt} from '../../content/circuit'
 import {neutral} from '../../content/horse'
 import * as T from '../../content/season-weekend'
 import {classes,courseOf,standings} from '../../web/contest'
@@ -45,6 +45,9 @@ for(const s of shows)for(const k of classes(s)){
   ok.ok(W.count(goals,ring,asks(ring).flatMap(q=>[{type:H.TakeOff,index:q.i,approach:[5.2,.9,0,0,.02,0,0]},{type:H.Cleared,index:q.i}])).every(q=>q.met),'and count as well')
  }
 }
+// Open water stands only where there is room for it, and in no warm-up of this year. Where a ring has it, a horse
+// that stopped at it practises that first.
+{const wet=coursesAt(1)[0],goals=W.goalsOf({ring:wet,course:wet,tall:120,mount:{temper:50,courage:50,care:50} as never,rounds:[{k:'round',place:'rome',stops:[{n:6,kind:'water'}]}] as never[],city:p=>places[p as keyof typeof places].city,seed:1});ok.equal(goals[0].k,'calm');ok.equal(goals[0].of,'water');for(const g of goals){kinds.add(g.k);why.add(g.why.k)}}
 ok.deepEqual([...kinds].sort(),['calm','clean','double','quiet','spot']);ok.ok(rings>100);ok.ok(['stopped','rails','hot','shy','careless','ahead'].every(w=>why.has(w)),[...why].join())
 // It never makes anything worse, and it stays small.
 for(let n=0;n<4;n++)for(const temper of [20,50,56,90]){const m={...neutral,temper},a=W.today(m,{met:n,been:n>1});ok.ok(a.trust>=m.trust&&a.trust<=m.trust+6&&a.courage>=m.courage&&a.temper<=m.temper&&a.temper>=Math.min(50,m.temper)&&(n||a.trust===50&&a.temper===temper));for(const of of [2,3])if(n<=of)for(const l of langs)clean(T.warmText(n,of,W.warmth(n,temper),'Selene',l))}

@@ -7,11 +7,17 @@ import {DyingCanter} from '../../web/interface/dying-canter'
 import {Core} from '../../web/ride/core'
 import {coreFile,newest} from '../../web/riding-core'
 import {Rider,skills} from '../../tools/riding/players'
-import {entitled,rounds} from '../../tools/riding/round'
+import {entitled} from '../../tools/riding/round'
+import {coursesAt} from '../../content/circuit'
+import {drawnBefore} from '../../content/drawn-before'
+import {raised} from '../../content/classes'
 const core=new WebAssembly.Module(readFileSync('public/'+coreFile(newest(0)))),height=110
+// On the plans of before: there he comes to the first fence in a dying canter. On those of today he gets
+// over it and falls into a trot in the first bend, which is another matter.
+const rides=[0,1,2,3,4,5].map(i=>({course:raised(drawnBefore(i)[0]??coursesAt(i)[0],height),seed:1}))
 function ride(who:'beginner'|'good',help:'club'|'expert',heeds:boolean){
  let words=0,fences=0,home=0,stops=0,ahead=0
- for(const e of rounds(height,6)){
+ for(const e of rides){
   const run=new Core(core,e.course,{traits:{...neutral,...entitled(height)},fatigue:0,start:3,ground:{grip:1,deep:0},seed:e.seed,nature:1}),s=run.state
   const rider=new Rider(e.course,{...skills[who],help:presets[help]},e.seed),canter=new DyingCanter;let on=false,since=0
   for(let t=0;!s[29]&&t<120*150;t++){

@@ -12,8 +12,9 @@ import {coreFile,newest} from '../../web/riding-core'
 import {cameraman,type Take} from '../../web/view/cameras'
 import {follow,standing,weight} from '../../web/view/follow'
 import {Rider,skills} from '../../tools/riding/players'
+import {sampleGround} from '../../tools/riding/sample'
 const course=visit(tracks[3],1,0,false),version=newest(course.mode)
-const run=new Run(new WebAssembly.Module(readFileSync('public/'+coreFile(version))),course,0,packAssists(skills.good.help),0,3,undefined,{version,mount:neutral}),rider=new Rider(course,skills.good,1)
+const run=new Run(new WebAssembly.Module(readFileSync('public/'+coreFile(version))),course,0,packAssists(skills.good.help),0,3,undefined,{version,mount:neutral,ground:sampleGround(course)}),rider=new Rider(course,skills.good,1)
 type Frame={s:Float32Array,down:number,look:{head:number,eye:number}}
 const ride:Frame[]=[]
 while(!run.finished&&run.s[0]<120*course.limit*1.8){run.step(rider.ride(run.s));ride.push({s:run.s.slice(),down:run.sinceTouchdown(),look:run.lookAt()})}

@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import {surface} from '../web/open-water'
-import {coursesAt,visit,stops} from '../content/circuit'
+import {groundsAt,visit,stops} from '../content/circuit'
 
+// With the courses that a venue has offered before: an old career still rides through their water.
 let pools=0,peak=0
-for(const [site,stop] of stops.entries())for(const course of coursesAt(site)){
+for(const [site,stop] of stops.entries())for(const course of new Set(groundsAt(site).flat())){
  const c=visit(course,site,0,stop.sand)
  for(const g of c.g.filter(g=>g.k===2))for(const low of [true,false]){
   pools++

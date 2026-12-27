@@ -40,7 +40,7 @@ onRide({
   if(!who||!key||work)return
   const w:Work=work={key,who,course}
   if(course.entry)return
-  w.stop=hunt([{course,want:{faults:0,time:who.time,status:0},mount:able,look:undefined,seed:key,tries:budget,version:run.version,ground:groundOf(course)}],(_,found)=>{w.stop=undefined;if(found)takes(w,found)})
+  w.stop=hunt([{course,want:{faults:0,time:who.time,status:0},mount:able,look:undefined,seed:key,tries:budget,version:run.version,ground:groundOf(course,run.version)}],(_,found)=>{w.stop=undefined;if(found)takes(w,found)})
  },
  // Four ticks of his round with every tick of yours. A film of eighty seconds in one go would be a
  // jolt, and like this it is ready before you are at the third fence.

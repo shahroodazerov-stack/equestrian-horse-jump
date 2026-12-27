@@ -32,7 +32,9 @@ export const veil=`
  // it, and the roofs stand clear of it. Towards the sun it is white, away from him blue.
  vec3 veiled(vec3 c,vec3 p,float dist,vec3 eye){
   float y=max(p.y,0.),low_=exp(-y/75.),d=max(0.,dist-480.)*(.55+1.1*low_)*1.05e-3*damp;
-  if(night<.5)d=max(0.,dist-300.)*(.10+.28*exp(-y/150.)+1.02*exp(-y/36.))*1e-3*damp;
+  if(night<.5){d=max(0.,dist-300.)*(.10+.28*exp(-y/150.)+1.02*exp(-y/36.))*1e-3*damp;
+   // Three depths by day: the first row stands clear, the last one is nearly air.
+   d*=mix(mix(.50,2.35,smoothstep(800.,1260.,dist)),1.,dusk);}
   float glare=.5+.5*dot(normalize(eye.xz),normalize(sun.xz+1e-4));
   vec3 t=exp(-d*mix(vec3(.72,.86,1.12),vec3(.62,.70,.86),night)),day=mix(heavens(normalize(vec3(eye.x,.05,eye.z))),air,.35)*mix(vec3(1.00,1.01,1.02),vec3(1.18,1.08,.96),glare*glare);
   day=mix(day,vec3(dot(day,vec3(.3,.5,.2))),.42)*vec3(1.03,1.,.965);
@@ -106,7 +108,7 @@ const fragment=`
   vec3 eye=vP-cameraPosition,n=normalize(vN);float dist=length(eye);eye/=dist;if(dot(n,eye)>0.)n=-n;
   vec3 right=normalize(vec3(n.z,0.,-n.x)+vec3(1e-5,0.,0.));
   float seed=k4.w,ndl=dot(n,sun),lit=ndl>0.?shaded(vP+n*1.5):0.;
-  vec3 skylight=fill*mix(mix(vec3(.80,.96,1.24),vec3(.66,.90,1.42),dusk),vec3(.99,1.,1.02),night)*mix(mix(.50,.74,dusk),.84,night)*(.52+.48*n.y)*mix(.42,1.,max(step(dist,560.),smoothstep(0.,70.,vP.y)))+(KEY*max(0.,sun.y)+fill)*vec3(.060,.056,.048)*(1.-n.y);
+  vec3 skylight=fill*mix(mix(vec3(.80,.96,1.24),vec3(.66,.90,1.42),dusk),vec3(.99,1.,1.02),night)*mix(mix(.385,.74,dusk),.84,night)*(.52+.48*n.y)*mix(.42,1.,max(step(dist,560.),smoothstep(0.,70.,vP.y)))+(KEY*max(0.,sun.y)+fill)*vec3(.060,.056,.048)*(1.-n.y);
   // Beside the sun the sky is brighter than opposite to it.
   skylight*=1.+.28*dot(n.xz,normalize(sun.xz+1e-4));
   // After dark: lamps in the street, the sky over the town, and a trace of whoever lives across.
@@ -235,7 +237,7 @@ export function borrowed(l:Light,k?:Kit){
   key:l.night?{value:new T.Vector3()}:hills?.key??{value:new T.Vector3(3,3,3)},fill:l.night?{value:.012}:hills?.fill??{value:1},air:{value:fog?.color??new T.Color(.6,.7,.8)},
   night:{value:l.night?1:0},from_:{value:Array.from({length:ways},(_,i)=>new T.Vector4(...(k?.movers[i]?.slice(0,4)??[0,0,0,0])))},by_:{value:Array.from({length:ways},(_,i)=>new T.Vector4(...(k?.movers[i]?.slice(4)??[0,0,0,1])))},lamps:{value:l.night?1:l.evening?.6:.22},damp:{value:(1+Math.min(7,Math.max(0,haze-.0005)*2600))*(l.evening?.9:1)},time:{value:0},sun:{value:l.sun},
    // Late in the day the light that reaches the towers has come through all the air of the river: gold on one side, blue on the other.
-   gild:{value:l.evening?new T.Vector3(1.62,1.02,.50):new T.Vector3(1.06,1,.92)},dusk:{value:l.evening?1:0}}}
+   gild:{value:l.evening?new T.Vector3(1.62,1.02,.50):new T.Vector3(1.40,1.27,1.07)},dusk:{value:l.evening?1:0}}}
 }
 export type Shadow={map:T.Texture,ax:T.Vector3,ay:T.Vector3,frame:T.Vector4}|undefined
 export function facade(k:Kit,l:Light,shadow:Shadow){

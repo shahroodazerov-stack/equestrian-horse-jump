@@ -43,7 +43,7 @@ for(let i=0;i<400;i+=step){
   days++;let done=false,best=99
   for(let k=0;k<4&&!done;k++){
    tried++
-   const run=new Run(core,c,d.mount%3,packAssists(skill.help),0,0,undefined,{version:24,mount:{...neutral,...traitsOf(d.mount)},ground:groundOf(c)}),r=new Rider(c,skill,k+1)
+   const run=new Run(core,c,d.mount%3,packAssists(skill.help),0,0,undefined,{version:24,mount:{...neutral,...traitsOf(d.mount)},ground:groundOf(c,24)}),r=new Rider(c,skill,k+1)
    while(!run.finished&&run.s[0]<c.limit*300)run.step(r.ride(run.s))
    const ride=run.finish();done=ride.result.status===1;if(done){best=ride.result.score;kept??=ride;faults+=best;if(!best)clear++}
   }

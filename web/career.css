@@ -203,3 +203,4 @@ tr.me .mates{color:var(--ink)}
 .steps .says{font-size:1.1rem}
 .steps .two{display:grid;gap:.3rem;justify-items:stretch}
 /* The plan of the year. */
+.campaign td .yours{margin-left:.6em;font-size:.82em;font-weight:560;color:var(--soft)}

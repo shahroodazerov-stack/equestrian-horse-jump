@@ -1,5 +1,6 @@
 // Somebody who rides past a fence, or on into the country, is told which way to turn. Somebody
 // who rides the course is not.
+import {sampleGround} from '../../tools/riding/sample'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {Happens,packAssists,presets} from '../../content/ride-events'
@@ -17,7 +18,7 @@ import {Linger} from '../../web/interface/linger'
 // second late, and has found back when he is on the line again and looks along it.
 function round(c:Course,skill:keyof typeof skills,lets=Infinity,listens=false,fresh=false){
  const version=newest(c.mode),wasm=new WebAssembly.Module(readFileSync(`public/ride${version}.wasm`)),help=packAssists(presets.club,version)
- const run=new Run(wasm,c,0,help,0,0,undefined,{version}),who=new Rider(c,{...skills[skill],help:presets.club},1),lost=new Astray(fresh),line=new Linger
+ const run=new Run(wasm,c,0,help,0,0,undefined,{version,ground:sampleGround(c)}),who=new Rider(c,{...skills[skill],help:presets.club},1),lost=new Astray(fresh),line=new Linger
  let shown=0,first=-1,side:-1|0|1=0;const said:number[]=[]
  for(let k=0;k<120*(lets<Infinity?lets+60:420)&&!run.finished;k++){
   const s=run.s,m=who.ride(s),gone=s[25]!>=0?s[26]!:-1,g=c.g[s[24]!],p=run.path[run.j]!;m[6]=help

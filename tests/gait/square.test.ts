@@ -13,6 +13,7 @@ import {pointAt,type PointName} from '../../web/horse/rig-points'
 import {coreFile,newest} from '../../web/riding-core'
 import {Run} from '../../web/run'
 import {empty} from '../../web/sim'
+import {sampleGround} from '../../tools/riding/sample'
 const {pair}=await import('../../web/pair'),version=newest(0),wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(version)))
 // Through the ring in every gait, and then in the canter askew at a fence, where he says no at 4.3 m/s. From second, bend, asks for a gait.
 const c=groundsAt(5)[0][0],help=packAssists(presets.guided,version),plan=[[0,0,0],[1.5,0,1],[7,.9,0],[10,-.9,0],[13,0,1],[17,.9,0],[20,0,4],[24,0,1],[25,0,1],[26,0,1]] as const
@@ -20,7 +21,7 @@ const horse=await mare(true),hooves:PointName[]=['hindHoofL','foreHoofL','hindHo
 type Seen={tick:number,feet:Vector3[],own:Vector3[],high:number[],croup:number,v:number}
 // waits: seconds from the no until he is sent on. later: the picture begins only then, as after a seek.
 function ridden(waits:number,later=0){
- const run=new Run(wasm,c,0,help,0,0,undefined,{version,mount:neutral}),s=run.s,actor=pair(horse,0,0,true,run.course),out:Seen[]=[];let no=0
+ const run=new Run(wasm,c,0,help,0,0,undefined,{version,mount:neutral,ground:sampleGround(c)}),s=run.s,actor=pair(horse,0,0,true,run.course),out:Seen[]=[];let no=0
  while(!run.finished&&s[0]<9000&&(!no||s[0]<no+120*(waits+3))){
   const m=empty(),t=s[0]/120;m[6]=help;if(!no){const q=plan.filter(p=>p[0]<=t).at(-1)!;m[0]=q[1];m[5]=Math.abs(t-q[0])<.004?q[2]:0}else if(s[0]>=no+120*waits)m[5]=(s[0]-no-120*waits)%60===0&&s[5]<2?1:0
   run.step(m,e=>{if(e.type===7)no||=e.tick});if(!no||s[0]<no+120*later)continue

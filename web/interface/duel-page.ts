@@ -4,7 +4,8 @@ import type {Course} from '../../content/courses'
 import {tr} from '../../content/text'
 import {on} from '../app/actions'
 import {page} from '../app/flow'
-import {dueling,primary} from '../app/format'
+import {dueling,primary,tall as tallOf} from '../app/format'
+import {match} from '../app/match'
 import {begin as begins} from '../app/ride/ride'
 import {onScreen,screenOf} from '../app/screens'
 import {app} from '../app/state'
@@ -85,13 +86,12 @@ bring((c:Course):Guest|undefined=>{
 })
 const his=()=>{const d=app.duel!,l=lookOf(d.setup.sides[saddle(d)?0:1].horse);return other(d,l.rider.team,l.horse.name)}
 // The field of this class: the other one, once he has been round.
-export const against=():Line[]=>{const l=app.duel&&his();return l?[l]:[]}
-export function ridden(r:Ride){put(app.duel!,r)}
+const against=():Line[]=>{const l=app.duel&&his();return l?[l]:[]}
 // What the page after the ride says in place of a class.
 // `rank` instead of a name: a place, as large as after a class. `held`: the board that this very
 // ride is held against, where the page shows the best one.
 export type Two={big?:string,rank?:number,sum:string,gain:string,at?:Standing,held?:Standing,note:string,row:[Offer,...Offer[]]}
-export function twoWords():Two{
+function twoWords():Two{
  const d=app.duel!,[a,b]=d.setup.sides.map(q=>q.name),me=saddle(d),won=winner(d),[most,least]=[Math.max(...d.wins),Math.min(...d.wins)]
  // How the match stands. Before the second round there is nothing to tell but the rule.
  const score=!most?tr`First to three rounds wins the match.`:least===enough-1?tr`Level at ${most}. The next round decides.`:most===least?tr`Level at ${most}. First to three.`:tr`${d.wins[0]>d.wins[1]?a:b} leads ${most} to ${least}. First to three.`,all=champion(d)
@@ -107,4 +107,9 @@ export function twoWords():Two{
  const [far,...near]=choices(d).map((q,i):Offer=>({act:'duel-next'+i,text:tr`${stops[q.site].city}, ${tall(q.tall)}`}))
  return {big:best,sum:by,gain:score,at:{waiting:false,open:false,rows},note:tr`${d.setup.sides[won?0:1].name} chooses the next round. ${best} goes first.`,row:[far,...near.length?near:[change]]}
 }
+match({
+ course:()=>app.duel?.course,title:()=>tr`Jump-off ${tallOf(app.duel!.course)} m`,
+ rider(){const s=app.duel!.setup.sides[saddle(app.duel!)],{rider}=lookOf(s.horse);return {name:s.name,team:rider.team,bib:rider.number}},
+ others:against,ridden:r=>put(app.duel!,r),words:twoWords,start:()=>({pos:app.duel!.turn+1,of:2}),drop(){app.duel=undefined}
+})
 onScreen('duel',{open:duelPage,frame:(t,dt)=>screenOf('home')?.frame?.(t,dt)})

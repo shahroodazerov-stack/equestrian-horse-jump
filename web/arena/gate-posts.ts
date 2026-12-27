@@ -86,6 +86,14 @@ export const postReach=(site:number)=>2.72+(gateMade(site).post==='ball'?.23:2*(
 export const slender=(site:number)=>['iron','bollard','pipe','spar','slim'].includes(gateMade(site).post)
 // Where the top of the posts is, for whoever hangs something over them.
 export const postTop=(site:number)=>({square:1.70,log:1.66,ball:1.86,stone:1.56,pipe:1.54,brick:1.60,lime:1.55,bollard:1.12,iron:1.92,spar:1.66,slim:1.52})[gateMade(site).post]
+// Paris: a leaf in the blue of the boards, with the same line of brass on both sides, a lip
+// of polished wood on top where hands take it, brass at the lock.
+function lacquer(k:Craft){
+ const h=painted(0x15212f,{rough:.28,wear:.2}),deep=painted(0x0d141d,{rough:.3,wear:.35}),brass=M('brass',0xb98d45,{rough:.35,metal:1,wear:.4})
+ for(let i=0;i<3;i++)k.box(h,.10+.866+i*1.732,.615,0,1.726,.95,.078,{b:.012});k.box(deep,2.70,1.105,0,5.24,.05,.10,{b:.012});k.box(deep,2.70,.125,0,5.22,.05,.09,{b:.006})
+ for(const s of [-1,1])for(const [y,h] of [[.205,.020],[.245,.006],[1.025,.020],[.985,.006]] as const)k.box(brass,2.70,y,s*.0405,5.08,h,.004,{b:0})
+ for(const y of [.32,.92])k.box(brass,.13,y,0,.20,.07,.092,{b:.006});for(const s of [-1,1]){k.box(brass,5.20,.86,s*.043,.10,.17,.012,{b:.004});k.rod(brass,[5.13,.88,s*.075],[5.27,.88,s*.075],.010,.010,7)}
+}
 export function gateLeaf(door:T.Object3D,site:number,low:boolean){
- const k=new Craft(low,site+811,low?.35:.75);const q=gateMade(site);q.leaf==='rail'?railLeaf(k,site):leaves[q.leaf](k,q);const m=k.build(craftMaterial(site,low,!!stops[site]?.sand,hasArt(site)?()=>artwork(site,low):undefined));m.name='Gate leaf';door.add(m)
+ const k=new Craft(low,site+811,low?.35:.75);const q=gateMade(site);site===5?lacquer(k):q.leaf==='rail'?railLeaf(k,site):leaves[q.leaf](k,q);const m=k.build(craftMaterial(site,low,!!stops[site]?.sand,hasArt(site)?()=>artwork(site,low):undefined));m.name='Gate leaf';door.add(m)
 }

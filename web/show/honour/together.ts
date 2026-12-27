@@ -37,7 +37,7 @@ export function place(c:Course,l:Lane,n:number):Spot|undefined{
   // In a bend the one outside would have to run, and the one inside to stand.
   const yaw=along(l.way,from).yaw;for(let d=from;d<=from+needs+ahead;d+=3)if(abs(sin(along(l.way,d).yaw-yaw))>.12)return false
   for(let d=from-late;d<=from+needs+2;d+=1)for(let k=1;k<n;k++){const p=spot(d,k*apart);if(free(c,p[0],p[1])<wants)return false}
-  for(let d=from-1;d<=from+needs;d+=1){const [x,v]=spot(d+ahead,(n-1)*apart+inside),p=spot(d,(n-1)*apart/2);if(free(c,x,v)<.55||!(open(c,[x,tall,-v],[p[0],1.9,-p[1]])>.05))return false}
+  for(let d=from-1;d<=from+needs+1;d+=.5){const [x,v]=spot(d+ahead,(n-1)*apart+inside),p=spot(d,(n-1)*apart/2);if(free(c,x,v)<.55||!(open(c,[x,tall,-v],[p[0],1.9,-p[1]])>.05))return false}
   return true
  }
  for(const inside of [1.8,.9])for(let at=late+follows*2+1;at<last;at+=2)if(fits(at,inside))return {at,inside}

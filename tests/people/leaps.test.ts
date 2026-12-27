@@ -13,6 +13,7 @@ import {packAssists,type RideEvent} from '../../content/ride-events'
 import {Rider,skills} from '../../tools/riding/players'
 import {coreFile,newest} from '../../web/riding-core'
 import {Run} from '../../web/run'
+import {sampleGround} from '../../tools/riding/sample'
 // What a mistake does to horse and rider comes to the pose here, and it asks the page for the game.
 ;(document as unknown as {getElementById?:unknown}).getElementById??=()=>null
 await import('../../web/horse/feature')
@@ -23,7 +24,7 @@ type Stretch={skill:keyof typeof skills,seed:string,who:number,from:number,to:nu
 const rides:Stretch[]=SKILL?[{skill:SKILL as keyof typeof skills,seed:SEED??'1',who:+(WHO??0),from:+(FROM??0),to:+(TO??5000)}]:[{skill:'good',seed:'1',who:1,from:1850,to:3500},{skill:'keyboard',seed:'3',who:4,from:2100,to:3400}]
 const wrong:string[]=[]
 for(const {skill,seed,who,from,to} of rides){
- await loadRider(who);const help=packAssists(skills[skill].help),run=new Run(new WebAssembly.Module(readFileSync('public/'+coreFile(version))),course,0,help,0,3,undefined,{version,mount:{...neutral,...traitsOf(0)}}),man=new Rider(course,skills[skill],seed)
+ await loadRider(who);const help=packAssists(skills[skill].help),run=new Run(new WebAssembly.Module(readFileSync('public/'+coreFile(version))),course,0,help,0,3,undefined,{version,mount:{...neutral,...traitsOf(0)},ground:sampleGround(course)}),man=new Rider(course,skills[skill],seed)
  const actor=pair(low,0,course.mode,true,course,false,{...lookOf(0),who}),events:RideEvent[]=[];(actor.way as {ride?:unknown}).ride={events,c:course,version}
  let suit!:SkinnedMesh;actor.person.root.traverse(o=>{if(o.name==='Rider suit')suit=o as SkinnedMesh})
  // Sixteen places of every piece that hangs on one joint more than on any other.

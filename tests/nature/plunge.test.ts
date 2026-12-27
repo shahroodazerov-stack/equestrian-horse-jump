@@ -14,12 +14,13 @@ import {castsOf,lasts,limit,listed,share,slots,way,type Cast} from '../../web/na
 import {coreFile,newest} from '../../web/riding-core'
 import {Run} from '../../web/run'
 import type {Impression} from '../../web/footing'
+import {sampleGround} from '../../tools/riding/sample'
 setWorld(new WebAssembly.Module(readFileSync('public/world.wasm')))
 const version=newest(2),wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(version).replace('./',''))),skill=skills.good
 const steps=(r:Run)=>(r as unknown as {contacts:Impression[]}).contacts
 const same=(a:Cast[],b:Cast[],what:string)=>assert.deepEqual(a,b,what)
 for(const land of ['alps','autumn','shore']){
- const c=trails.find(t=>t.land===land)!,r=new Run(wasm,c,0,packAssists(skill.help),0,3,undefined,{version,mount:{...neutral,...traitsOf(0)}}),rider=new Rider(c,skill,1)
+ const c=trails.find(t=>t.land===land)!,r=new Run(wasm,c,0,packAssists(skill.help),0,3,undefined,{version,mount:{...neutral,...traitsOf(0)},ground:sampleGround(c)}),rider=new Rider(c,skill,1)
  const kept=new Map<number,Cast[]>(),seen=new Map<number,Cast>();let most=0,few=0,draws=0,out=0,walls=0,top=0,shed=0
  while(!r.finished&&r.s[0]<120*c.limit*1.8){
   r.step(rider.ride(r.s));const t=r.s[0],all=castsOf(c,steps(r),t,r.s),l=listed(all,false),low=listed(all,true)

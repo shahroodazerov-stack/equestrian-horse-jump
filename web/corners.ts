@@ -36,7 +36,8 @@ export function islands(sc:T.Scene,c:Course,low:boolean){
 export function corners(sc:T.Scene,c:Course,low:boolean){
  if(c.mode!==0&&c.mode!==3)return
  const site=c.circuit?.site??0
- if(site===5)pierce(sc,entryOf(c))
+ // The corners of Paris are done by its own florist (palais-flowers.ts).
+ if(site===5)return pierce(sc,entryOf(c))
  const f=floorOf(c)
  for(const sx of [-1,1])for(const sz of [-1,1])planter(sc,site,{x:sx*(f.half-2),z:sz>0?f.south-2:2-f.north,yaw:atan2(-sx,-sz),size:'corner',seed:60+sx+2*sz,low,fine:.4})
 }

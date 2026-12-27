@@ -68,7 +68,7 @@ export function hungBoard(d:Design,h:Hung,n:number,width:number,tones:Tones,low:
    (x:number,b:number)=>b===1&&e(x)<w*.70?A:B][n&&style!==1?[3,4,1,1,3,2][style]:style],bands=(n&&style!==1?[3,4,1,1,3,2][style]:style)===1?[0,.24,1]:style===5&&!n?[0,.28,.72,1]:[0,1]
   k.board(cols,lo,hi,t,pick,bands,style===0&&!low?.35:0)
   if(!low)used(k,w,t,lo,hi,seed+n*5,ageOf(d.site),x=>pick(x,bands.length>2?1:0),bands.length>2?[bands[1],bands[2]]:undefined)
-  if(firm&&!n)for(const z of [1,-1])letters(k,'VUILLEMOT',.11,H*.56,z,t/2+.0014,0xf4ead0)
+  if(firm&&!n)for(const z of [1,-1])letters(k,'TESSIER',.11,H*.56,z,t/2+.0014,0xf4ead0)
   // One of the boards has split along the grain and got a batten screwed over it.
   if(!low&&(seed+n)%4===0){const x=w*(.18+.4*((seed*.37)%1))*(seed%2?1:-1);k.bar([x-.0,-H/2+.03],[x+.012,H/2-.015],-t/2-.011,.075,.022,0x9a8262);k.quad([[x-.42,-H*.12,t/2+.0006],[x+.06,-H*.135,t/2+.0006],[x+.30,-H*.09,t/2+.0006],[x+.02,-H*.11,t/2+.0006]],[0,0,1],0x2a1e14)}
   if(!low)for(const x of [-w+.10,-w+.16,w-.16,w-.10])for(const y of H>.25?[-H*.28,H*.28]:[0])k.bar([x-.007,y],[x+.007,y],t/2+.002,.014,.005,steel)
@@ -79,8 +79,8 @@ export function hungBoard(d:Design,h:Hung,n:number,width:number,tones:Tones,low:
 }
 // The firm that pays for the combination in Paris: a sign writer's capitals, thick down and
 // thin across, in the strokes of a flat brush.
-const strokes:Record<string,Q[][]>={V:[[[0,1],[.46,0],[.92,1]]],U:[[[0,1],[0,.24],[.16,.04],[.40,0],[.64,.04],[.80,.24],[.80,1]]],I:[[[0,0],[0,1]]],L:[[[0,1],[0,0],[.62,0]]],E:[[[.66,0],[0,0],[0,1],[.64,1]],[[0,.52],[.50,.52]]],M:[[[0,0],[.06,1],[.52,.22],[.98,1],[1.04,0]]],O:[[[.46,0],[.78,.14],[.92,.5],[.78,.86],[.46,1],[.14,.86],[0,.5],[.14,.14],[.46,0]]],T:[[[-.02,1],[.82,1]],[[.40,1],[.40,0]]]}
-const room:Record<string,number>={V:.92,U:.80,I:0,L:.62,E:.66,M:1.04,O:.92,T:.80}
+const strokes:Record<string,Q[][]>={I:[[[0,0],[0,1]]],S:[[[.66,.86],[.34,1],[.06,.80],[.16,.58],[.54,.42],[.66,.20],[.36,0],[0,.14]]],R:[[[0,0],[0,1],[.40,1],[.62,.76],[.40,.52],[0,.52]],[[.34,.52],[.70,0]]],E:[[[.66,0],[0,0],[0,1],[.64,1]],[[0,.52],[.50,.52]]],T:[[[-.02,1],[.82,1]],[[.40,1],[.40,0]]]}
+const room:Record<string,number>={I:0,S:.68,R:.72,E:.66,T:.80}
 function letters(k:Timber,name:string,gap:number,h:number,side:number,z:number,colour:number){
  const s=h*.92,all=[...name].reduce((a,c)=>a+room[c]*s+gap*h*2.6,-gap*h*2.6);let x=-all/2
  for(const c of name){for(const line of strokes[c])for(let i=1;i<line.length;i++){const [a,b]=line[i-1],[u,v]=line[i],l=hypot(u-a,v-b),fat=h*(.075+.125*abs(v-b)/l),nx=-(v-b)/l*fat/2,ny=(u-a)/l*fat/2,ex=(u-a)/l*fat*.22,ey=(v-b)/l*fat*.22,p=[[a*s-ex-nx,b*h-ey-ny],[u*s+ex-nx,v*h+ey-ny],[u*s+ex+nx,v*h+ey+ny],[a*s-ex+nx,b*h-ey+ny]].map(([X,Y])=>[side*(x+X),Y-h/2,side*z] as const);k.quad(p,[0,0,side],colour)}x+=room[c]*s+gap*h*2.6}
@@ -94,7 +94,7 @@ function balcony(k:Timber,w:number,H:number,t:number,[A,,C]:Tones,named:boolean,
  for(const s of [-1,1])for(let i=0;i<n;i++){const x=s*(half+room*(i+.5)),e=(i%2?-1:1)*s,curve=(p:readonly Q[],a:number,b:number,c:number)=>{for(let j=1;j<p.length;j++)k.bar([x+e*p[j-1][0]*room/2,y0+h*p[j-1][1]],[x+e*p[j][0]*room/2,y0+h*p[j][1]],0,a+(b-a)*(j-.5)/(p.length-1),.014,c)}
   // One long lash, one short that answers it, and a bud where they part.
   const sweep=(a:number,b:number,m:number,f:(u:number)=>Q)=>Array.from({length:m+1},(_,j)=>f(a+(b-a)*j/m));curve(sweep(0,1,low?5:12,u=>[-.86+1.55*u**1.6-.42*sin(PI*u)**2,sin(u*PI*.62)/sin(PI*.62)*1.0]),.030,.018,B);curve(sweep(0,1,low?4:10,u=>{const a=-PI*.45+u*PI*1.45,q=.44*(1-.45*u);return [.34+q*cos(a)*.9,.46+q*sin(a)]}),.024,.012,B);curve(sweep(0,1,low?3:7,u=>[-.80+.62*u,.02+.52*u**.7-.14*u*u]),.020,.012,B);k.bar([x-e*.10*room,y0+h*.56],[x-e*.02*room,y0+h*.72],.004,.045,.020,C,.03);k.bar([s*(half+room*i),y0],[s*(half+room*i),y0+h],0,.022,.022,A)}
- if(named){k.board(line(-half,half,low?2:6),()=>y0-.004,()=>y0+h+.004,t*.72,(_,b)=>b===1?A:C,[0,.09,.91,1]);for(const z of [1,-1])letters(k,'VUILLEMOT',.10,h*.42,z,t*.36+.0014,0xf4ead0)}
+ if(named){k.board(line(-half,half,low?2:6),()=>y0-.004,()=>y0+h+.004,t*.72,(_,b)=>b===1?A:C,[0,.09,.91,1]);for(const z of [1,-1])letters(k,'TESSIER',.10,h*.42,z,t*.36+.0014,0xf4ead0)}
 }
 function gate(k:Timber,w:number,H:number,t:number,seed:number,[A,B,C]:Tones,low:boolean){
  const kind=seed%4,top=H/2,bot=-H/2,r=.070,cols=line(-w,w,low?4:8),W=w-.030,rail=(y:number,c:number,h=r,z=t)=>k.board(cols,()=>y-h/2,()=>y+h/2,z,()=>c)

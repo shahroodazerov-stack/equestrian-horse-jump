@@ -57,7 +57,7 @@ export const GOES=-1,LONG=-2,SHORT=-3,AWAY=-4,DOUBT=-5,PAST=-6
 // left of such a one when he sees the right fence fades by 2 a second (ride33.cpp). Who has lost his way and goes to another fence may doubt it.
 // PAST is on which side of the fence he comes, in metres. Who comes at the middle of it has a side all the same.
 const his=(s:Float32Array)=>s[20]===s[24]||s[21]<8
-const slow=[5,13,St.Leg,161,162,163,GOES,156,St.Against,4,St.Bend,36,49,57,14,St.Heat,48,56,11,St.Weight,LONG,SHORT,32,AWAY,DOUBT,PAST],bows=[38,40,20,132,24,70,60,60,30,24,12,16,10,10,12,70,10,10,30,18,56,56,60,56,20,60],read=(s:Float32Array,place:number)=>place===GOES?clip(s[5]):place===LONG?paced(s,1):place===SHORT?paced(s,-1):place===AWAY?paced(s,0):place===DOUBT?his(s)?s[St.Wavers]:0:place===PAST?s[20]<0?0:s[22]+(s[20]%2?.35:-.35):s[place]
+const slow=[5,13,St.Leg,161,162,163,GOES,156,St.Against,4,St.Bend,36,49,57,14,St.Heat,48,56,11,St.Weight,LONG,SHORT,32,AWAY,DOUBT,PAST,St.LookHow],bows=[38,40,20,132,24,70,60,60,30,24,12,16,10,10,12,70,10,10,30,18,56,56,60,56,20,60,14],read=(s:Float32Array,place:number)=>place===GOES?clip(s[5]):place===LONG?paced(s,1):place===SHORT?paced(s,-1):place===AWAY?paced(s,0):place===DOUBT?his(s)?s[St.Wavers]:0:place===PAST?s[20]<0?0:s[22]+(s[20]%2?.35:-.35):s[place]
 // The canter of a ring goes from 4.7 to 7.5 metres a second. Long from 5.95 on and all of it at 6.9, short from 5.7 down and all of it at
 // 4.7. From two and a half strides away he belongs to the fence, but who comes short stays so until the last one.
 function paced(s:Float32Array,way:1|-1|0){

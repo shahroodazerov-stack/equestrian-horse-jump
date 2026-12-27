@@ -121,6 +121,6 @@ const trough=near(g=>{
  fringe(g,round_(0,0,3.95,2.45,34),{h:.36,tint:0xa8c47c,out:-.05,flower:['gentians',0x3a53b8,.12]});for(const [x,z,s] of [[-3.4,-.9,.7],[3.3,-1.3,.65],[-.2,-2.1,.7]])for(let i=0;i<9;i++)l.frond('fern',x,.04,z,s*(.85+.3*g.r()),s*.55,i*2.4,.95-.35*i/11,1.5,{ao:.8})
 })
 export const stgallen:readonly Isle[]=[
- {name:'The hay barn and the arolla pine',feet:[[-2.75,0,3.3,5],[.4,.1,3.25,5],[3.95,-.1,2.65,5]],build:barn},
+ {name:'The hay barn and the arolla pine',out:true,feet:[[-2.75,0,3.3,5],[.4,.1,3.25,5],[3.95,-.1,2.65,5]],build:barn},
  {name:'The trough and the bells',feet:[[-1.6,0,2.75,3.6],[1.6,-.1,2.7,3.6]],build:trough}
 ]

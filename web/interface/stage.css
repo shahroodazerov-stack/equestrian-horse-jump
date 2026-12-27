@@ -22,6 +22,8 @@
 .cover .sheet.sheet{background:none}
 /* The names of two riders stand across a hall with a glass roof. */
 .duelpage.panel:before{background:linear-gradient(180deg,rgb(var(--night)/.84) 0,rgb(var(--night)/.5) 34%,rgb(var(--night)/.3) 60%),linear-gradient(90deg,rgb(var(--night)/.62) 0,rgb(var(--night)/0) 78%)}
+/* Four riders and four horses are a table over the whole width. */
+.fourpage.panel:before{background:linear-gradient(180deg,rgb(var(--night)/.86) 0,rgb(var(--night)/.62) 60%,rgb(var(--night)/.86) 100%)}
 /* In the career letters stand along the upper edge as well: on a page about a place there
    and at the foot, and nowhere else, so that the horse jumps free between them. */
 .campaign.panel:before{background:linear-gradient(180deg,rgb(var(--night)/.84) 0,rgb(var(--night)/.48) 13vh,rgb(var(--night)/0) 30vh),

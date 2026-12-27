@@ -9,7 +9,8 @@ import type {Making} from '../tribunes'
 import {ridge as hills,stand as far} from './behind'
 import {Body,type P3} from './body'
 import {Face,bracket,courses,gable,turning} from './joinery'
-import {ball,beneath,covered,sash,shadeOf,type Shape} from './masonry'
+import {washed} from './lived'
+import {ball,beneath,covered,pool,sash,shadeOf,swell,type Lift,type Shape} from './masonry'
 import {P,begin,fence,type Work} from './parts'
 import type {Setting} from './places'
 import {aired,ease,mound,ripple,strand,turfed} from './sward'
@@ -45,11 +46,15 @@ function tufts(b:Body,n:number,at:(r:()=>number)=>P3|undefined,h:number,seed:num
 }
 
 // ---------------------------------------------------------------- dunes
-const dune=(x:number,z:number)=>{const w=ripple(x*.09+3,z*.09)-.5,v=ripple(x*.31,z*.31+7)-.5,a=4.4*ease(-65,-77,z)*ease(-110,-95,z)*ease(-66,-50,x)*ease(104,86,x),b=3.1*ease(52,62,x)*ease(88,76,x)*ease(70,52,z)*ease(-92,-72,z),c=3.6*ease(26,10,hypot(x+17,(z+96)*1.1)),y=max(a,b)+c;return y<.02?-.4:y*(1+.5*w+.22*v)-.05}
-const hues=[0xd8453a,0xf3c84b,0x3f8fc4,0xf4f1e6,0x5fae8b,0xef8f6b,0x2f5f96,0xf6b7bd,0x7fc6d6,0xc9433f,0xf0e2b4,0x6f8fc9,0xe9a23b,0x3f9a78,0xb86aa0,0xf4f1e6,0xd2ad76]
+// The wind has blown the crest away in three places. There the saddle looks out over the water.
+const low_=(v:number,a:number,b:number)=>ease(a-6,a+3,v)*ease(b+6,b-3,v)
+const hollow=(x:number,z:number)=>1-.84*max(low_(x,15,45),low_(x,68,82))*ease(-62,-68,z),hollowE=(z:number)=>1-.8*low_(z,-22,22)
+const dune=(x:number,z:number)=>{const w=ripple(x*.09+3,z*.09)-.5,v=ripple(x*.31,z*.31+7)-.5,a=4.4*hollow(x,z)*ease(-65,-77,z)*ease(-110,-95,z)*ease(-66,-50,x)*ease(104,86,x),b=3.1*hollowE(z)*ease(52,62,x)*ease(88,76,x)*ease(70,52,z)*ease(-92,-72,z),c=3.6*ease(26,10,hypot(x+17,(z+96)*1.1)),y=max(a,b)+c;return y<.02?-.4:y*(1+.5*w+.22*v)-.05}
+// Linseed paint after some summers of salt and sun: more chalk in it than colour. The last is new wood.
+const hues=[0xe8e4d6,0x8fa7b0,0xa8574a,0xd9c48a,0xe9e6da,0x7e9486,0xd8aea2,0x9a9486,0x5f7f93,0xe4dfcf,0xb9674f,0xc7cfc8,0xcdb98c,0xe6e2d4,0x86a2a6,0xb0aa9b,0xd2ad76]
 // A hut no wider than its two doors, its gable to the ring, a step of sleepers before it.
 function hut(b:Body,x:number,z:number,yaw:number,i:number,low:boolean,s=1){
- const y=dune(x,z),f=new Face(b,x,y,z,yaw),m=paint('timber',hues[i%hues.length]),W=white(),w=1.75*s,h=(3.0+.35*sin(i*2.3))*s,d=3.6*s,r=(1.35+.2*sin(i*1.7))*s,V=hues[i%hues.length]===0xf4f1e6?paint('timber',0x3f8fc4):W
+ const y=dune(x,z),f=new Face(b,x,y,z,yaw),m=paint('timber',hues[i%hues.length]),W=white(),w=1.75*s,h=(3.0+.35*sin(i*2.3))*s,d=3.6*s,r=(1.35+.2*sin(i*1.7))*s,V=hues[i%hues.length]>=0xe00000?paint('timber',[0x5b7f94,0xa1503f,0x6d8a7a][i%3]):W
  f.box(paint('timber',0x7a6a54),-w,w,-1.6,.28*s,-d,.9*s,'b');for(const k of [1,2,3])f.turned(k===1?w:k===3?-w:0,.28*s,k===2?-d:-d/2,k*PI/2).boards(m,k===2?-w:-d/2,k===2?w:d/2,0,h,0,low?.8:.26)
  const g=new Face(b,...f.at(0,.28*s,0),yaw),half=w,top=(u:number)=>h+r*(1-abs(u)/half);g.boards(m,-w,w,0,h,0,low?.8:.2);gable(g,{u0:-w,u1:w,v:h,rise:r,deep:d,over:.26*s,tiles:i%3?tar():m,trim:W,wall:m,under:W,step:.9});for(const q of [-1,1])g.box(W,q*w-.08*s,q*w+.08*s,0,h,-.02,.07,'kb');void top
  // Doors in planks; every third hut has them in stripes.
@@ -76,14 +81,17 @@ function light(root:T.Object3D,low:boolean){
 
 // ---------------------------------------------------------------- the sea
 const cam=(deg:number,d:number):[number,number]=>[-30+d*sin(deg*PI/180),66-d*cos(deg*PI/180)]
+const strand_:Lift=[185,1100,37],swellAt=swell(strand_)
 function strait(root:T.Object3D,low:boolean){
+ // The Sound, grey green under this sky, from the light round to the heath.
+ const sound=group(root);for(const [i,[x0,x1,z0,z1]] of [[-420,1600,-1500,-113],[109,1600,-113,420]].entries())pool(sound,{x0,x1,z0,z1,y:.05,colour:0x3c5a60,name:'The Sound '+i,lift:strand_});aired(sound,5,1)
  // The bridge: a long ramp on piers, four masts that carry the middle on fans of cable.
- const b=new Body(),C=paint('concrete',0x808c94),D=paint('steel',0x3f4b53),A=cam(6,1300),B=cam(59,640),L=hypot(B[0]-A[0],B[1]-A[1]),at=(t:number,y:number,o=0):P3=>[A[0]+(B[0]-A[0])*t-(B[1]-A[1])/L*o,y,A[1]+(B[1]-A[1])*t+(B[0]-A[0])/L*o],deck=(t:number)=>9+26*ease(.12,.5,t)*ease(1.02,.62,t),n=low?20:44;for(let i=0;i<n;i++){const s=i/n,t=(i+1)/n;b.bar(C,at(s,deck(s)+2.6),at(t,deck(t)+2.6),9,1.7,false);b.bar(D,at(s,deck(s)),at(t,deck(t)),6,2.6,false);const c=(s+t)/2;if(c<.46||c>.68)b.bar(C,at(s,-3),at(s,deck(s)-1),5,3,false)}
+ const b=new Body(),C=paint('concrete',0x808c94),D=paint('steel',0x3f4b53),A=cam(6,1300),B=cam(59,640),L=hypot(B[0]-A[0],B[1]-A[1]),at=(t:number,y:number,o=0):P3=>{const x=A[0]+(B[0]-A[0])*t-(B[1]-A[1])/L*o,z=A[1]+(B[1]-A[1])*t+(B[0]-A[0])/L*o;return [x,y+swellAt(x,z),z]},deck=(t:number)=>9+26*ease(.12,.5,t)*ease(1.02,.62,t),n=low?20:44;for(let i=0;i<n;i++){const s=i/n,t=(i+1)/n;b.bar(C,at(s,deck(s)+2.6),at(t,deck(t)+2.6),9,1.7,false);b.bar(D,at(s,deck(s)),at(t,deck(t)),6,2.6,false);const c=(s+t)/2;if(c<.46||c>.68)b.bar(C,at(s,-3),at(s,deck(s)-1),5,3,false)}
  for(const t of [.505,.625])for(const o of [-8,8]){const H=138;b.bar(C,at(t,-3,o),at(t,H,o*.8),5.6,5.6);if(o>0){b.bar(C,at(t,deck(t)-3,-8),at(t,deck(t)-3,8),3,3);}for(const s of [-1,1])for(let i=1;i<=9;i++)b.bar(paint('steel',0x79858c),at(t,H-4-i*8.6,o*.8),at(t+s*i*.0063,deck(t)+3.6,o*.7),.55,.55,false)}
  far(root,b,'The long bridge',1.5,1.1)
  // A field of windmills in the water, and the boats of the harbour.
- const m=new Body(),W=paint('steel',0xf4f5f2);for(let i=0;i<13;i++){const [x,z]=cam(5.5+i*1.55+.5*sin(i*3),980+70*(i%3)),h=58,a=i*1.7;m.turn(W,x,z,[[1.5,-1],[.8,h]],low?5:8);m.slab(W,x,h+.6,z+.4,1.6,1.7,4.6);for(let j=0;j<3;j++){const q=a+j*2.0944;m.bar(W,[x,h+.6,z+3],[x+25*cos(q),h+.6+25*sin(q),z+3],.5,1.5)}}
- for(let i=0;i<15;i++){const [x,z]=cam(6+i*3.4+1.5*sin(i*5),260+230*abs(sin(i*2.7))),h=11+3*sin(i),c=paint('canvas',[0xffffff,0xf6f2e6,0xffffff,0xe9573f,0x3f8fc4][i%5]),t=.25*sin(i*3);m.bar(W,[x-3.6,-.5,z],[x+3.8,-.5,z+t],1.9,1);m.pipe(P.zinc(),[[x+.6,-.8,z],[x+.6,h,z]],.09,4);m.leaf(c,[x+.5,.8,z],[x-3.6,.9,z+.8],[x-1.8,h*.62,z+.5],[x+.5,h-.3,z]);m.leaf(c,[x+3.7,.3,z],[x+.9,.8,z+.5],[x+.85,h*.72,z+.15],[x+.8,h*.76,z])}
+ const m=new Body(),W=paint('steel',0xf4f5f2);for(let i=0;i<13;i++){const [x,z]=cam(5.5+i*1.55+.5*sin(i*3),980+70*(i%3)),y0=swellAt(x,z),h=58+y0,a=i*1.7;m.turn(W,x,z,[[1.5,y0-1],[.8,h]],low?5:8);m.slab(W,x,h+.6,z+.4,1.6,1.7,4.6);for(let j=0;j<3;j++){const q=a+j*2.0944;m.bar(W,[x,h+.6,z+3],[x+25*cos(q),h+.6+25*sin(q),z+3],.5,1.5)}}
+ for(let i=0;i<15;i++){const [x,z]=cam(6+i*3.4+1.5*sin(i*5),260+230*abs(sin(i*2.7))),h=11+3*sin(i),c=paint('canvas',[0xffffff,0xf6f2e6,0xffffff,0xe9573f,0x3f8fc4][i%5]),t=.25*sin(i*3);const y0=swellAt(x,z);m.bar(W,[x-3.6,y0-.2,z],[x+3.8,y0-.2,z+t],1.9,1);m.pipe(P.zinc(),[[x+.6,y0-.5,z],[x+.6,y0+h,z]],.09,4);m.leaf(c,[x+.5,y0+1.1,z],[x-3.6,y0+1.2,z+.8],[x-1.8,y0+h*.62,z+.5],[x+.5,y0+h-.3,z]);m.leaf(c,[x+3.7,y0+.6,z],[x+.9,y0+1.1,z+.5],[x+.85,y0+h*.72,z+.15],[x+.8,y0+h*.76,z])}
  far(root,m,'Sails',1.3,1)
 }
 // Behind the gate a mill of tarred shingles on its post, four sails of lath
@@ -106,8 +114,9 @@ function lifeboat(b:Body,x:number,z:number,yaw:number,low:boolean){
 function build(m:Making){
  const {k,end}=begin(m,()=>1,1811),{b,r}=k,low=m.low,land=group(m.sc);land.name='The dune';light(land,low);strait(land,low);heath(land,low)
  mound(land,strand({sand:0xe9d9b4,sand2:0xdcc79a,grass:0x8b9558,grass2:0xb7ab6c,cover:.40,high:.022}),{x0:-68,x1:106,z0:-112,z1:72,nx:low?58:116,nz:low?62:124,h:dune,name:'Dunes'})
- // Every family built its own. The sea took two of them; one stands in new wood and waits for its paint.
- for(let i=0;i<12;i++)if(i!==7)hut(b,12+i*7.1+1.1*sin(i*3.7),-78.6-1.5*sin(i*1.3),.11*sin(i*2.1)-.12,i===4?16:i,low,1.62+.32*sin(i*2.9+1));for(let i=0;i<11;i++)if(i!==3)hut(b,66.5+1.1*sin(i*2),-50+i*8.8+1.3*sin(i*4.3),-PI/2+.1*sin(i*1.7),i===8?16:i+5,low,1.5+.27*sin(i*3.3));for(const [i,x] of [-58,-52.6,-47.4].entries())hut(b,x,-79.5,.1,i+9,low,1.3);lifeboat(b,-34,-79,.25,low)
+ // Every family built its own, where the dune was dry that year. One stands in new wood and waits for its paint.
+ const k0=[.90,.97,.84,1,.93,.8];for(const [i,[x,z,t,q]] of ([[48.6,-80.4,-.20,1.78],[54.9,-78.1,-.05,1.52],[61.4,-81.2,-.16,1.94],[67.2,-78.6,.06,1.46],[87.2,-79.4,-.30,1.72],[93.6,-76.4,-.42,1.5],[66.2,-55.4,-1.5,1.62],[68,-46.9,-1.66,1.84],[66.4,-38.6,-1.44,1.42],[67.4,-29.7,-1.6,1.7],[66.6,31.4,-1.62,1.58],[68.3,40.4,-1.5,1.8]] as number[][]).entries()){const k=k0[i%6];washed(b,[k,k*.99,k*.96],()=>hut(b,x,z,t,i===2?16:i,low,q))}
+ for(const [i,x] of [-58,-52.6,-47.4].entries())hut(b,x,-79.5+1.3*sin(i*4),.1-.13*i,i+12,low,1.22+.2*sin(i*5+1));lifeboat(b,-34,-79,.25,low)
  const g=new Body();tufts(g,low?260:1500,q=>{const side=q()<.62,x=side?-60+158*q():55+30*q(),z=side?-67-34*q():-64+120*q(),y=dune(x,z);return y<.5?undefined:[x,y,z]},1.15,11);const h=group(land);g.into(h);settle(h,{cast:false});h.name='Lyme grass'
  // A path of planks between ropes, up to the light. Those who came early sit on the sand.
  for(let i=0;i<12;i++){const z=-66-i*1.9;b.slab(paint('timber',0xb7a27e),-13.5-i*.18,dune(-13.5,z)+.1,z,2.6,.1,1.7,'b')}for(const s of [-1.7,1.7])for(let i=0;i<7;i++){const z=-66-i*3.4,x=-13.5-i*.3+s;b.pipe(paint('timber',0x8d7a5e),[[x,dune(x,z)-.4,z],[x,dune(x,z)+1.1,z]],.07,5);if(i)b.pipe(paint('fibre',0xe9e2cd),[[x+.3,dune(x,z+3.4)+1,z+3.4],[x+.15,dune(x,z+1.7)+.7,z+1.7],[x,dune(x,z)+1,z]],.03,4)}

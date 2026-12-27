@@ -1,42 +1,37 @@
-// The boards round the ring, front and back, in the way of each place: tied
-// cloth, painted planks, a lime-washed wall, or a clipped hedge that leaves
-// room for one board in three. The names are those of sponsors.ts.
+// How the boards round the ring stand, front and back, in the way of each place: tied
+// cloth, boards on posts, a lime-washed wall, or a clipped hedge that leaves room for one
+// board in three. What is on them says show-boards.ts, who pays for them sponsors.ts.
 import * as T from 'three'
 import {box,rod,V} from '../mesh'
 import {paintShow} from './show-name'
-import type {Sponsor} from './sponsors'
+import {houseOf} from './sponsors'
 type C2=CanvasRenderingContext2D
 export type Stock={
  kind:'cloth'|'plank'|'wall'
- // One ground for all names, when a place paints its boards alike.
- paper?:number
  // Two of three boards are a hedge. The cap runs along the top.
  hedge?:boolean,cap:number,post:number
  // Bare back: timber or cloth.
  back:number
 }
 const {abs,sin,floor,PI}=Math
-const cloth=(o:Partial<Stock>={}):Stock=>({kind:'cloth',cap:0x8a9aa4,post:0x8a9aa4,back:0xd9d5c8,...o})
-const plank=(o:Partial<Stock>={}):Stock=>({kind:'plank',cap:0xf1ede0,post:0x6d5a44,back:0xa98a64,...o})
-const wall=(paper:number,cap:number):Stock=>({kind:'wall',paper,cap,post:paper,back:paper})
-// By the row of the arena. Every other place ties its cloth to a steel frame.
-const stocks:Record<number,Stock>={
- 2:plank({cap:0x8f2c24,post:0x4a3527}),3:plank({cap:0x1b5a3f}),4:cloth({paper:0xf1e6d0,cap:0xb7a27c,post:0x7a5b3c,back:0xe6dac0}),
- 6:cloth({cap:0x7a4a28,post:0x7a4a28,back:0xf2efe6}),9:plank({cap:0x1a2a4f,post:0x3a3b40}),
- 10:plank({hedge:true,cap:0xf7f6ee,post:0xf0ede2}),11:cloth({hedge:true,cap:0x1f3f7a,post:0x1f3f7a,back:0xefe6d0}),12:plank({hedge:true,cap:0x6d2238,post:0x59412c}),
- 13:cloth({hedge:true,cap:0xf4f1e8,post:0xf4f1e8,back:0xf2efe6}),14:plank({cap:0x2f4f3a,post:0x4a3a2c}),15:plank({cap:0x7b4638,post:0x5a4030}),
- 16:plank({paper:0xc99a62,cap:0x9b3029,post:0x7a5230,back:0xb98a58}),18:plank({cap:0xc8352e,post:0xb7b1a4,back:0xb7b1a4}),21:plank({cap:0x1c2f4a,post:0x3c3a38}),
- 22:wall(0xf0dcae,0xb5532f),25:plank({paper:0xdcbb86,cap:0x6d4a2c,post:0x8a6238,back:0xc9a26e}),26:plank({cap:0xa9542f,post:0x7c7f7d,back:0x9aa1a0}),
- 27:wall(0xd9a878,0x9a5231),29:wall(0xf7f3e8,0x2456a4),30:wall(0xfaf7ee,0xc4532c)
-}
-export const stock=(site:number)=>stocks[site]??cloth()
-const hex=(c:number,k=1)=>'#'+new T.Color(c).multiplyScalar(k).getHexString()
 const light=(c:string)=>{const q=new T.Color(c);return .3*q.r+.59*q.g+.11*q.b}
-// A house keeps its own ground, or writes its darker colour on the ground of the place.
-export const housed=(s:Sponsor,{paper}:Stock):Sponsor=>paper===undefined?s:{...s,paper:hex(paper),ink:light(s.paper)<light(s.ink)?s.paper:s.ink}
+// By the row of the arena: what is not of the colour of the boards themselves. cap is the
+// edge along the top, post what stands behind them, back the side that the public sees.
+const own:Record<number,Partial<Stock>>={
+ 0:{cap:0x8a9aa4,post:0x8a9aa4},1:{post:0x59606a},2:{post:0x4a3527},4:{post:0x7a5b3c,back:0xc9bda2},5:{post:0x2b2019,back:0x5d4b3a},6:{cap:0xb08a55,post:0x7a4a28},7:{post:0x9a8f78},9:{cap:0xa98a4a,post:0x3a3b40},
+ 10:{hedge:true,cap:0xf7f6ee,post:0xf0ede2},11:{hedge:true,cap:0xe6e6da,post:0xd6d8cc,back:0xc6c4b4},12:{hedge:true,cap:0x2f4033,post:0x59412c},13:{hedge:true,cap:0xf4f1e8,post:0xf4f1e8,back:0xf2efe6},14:{post:0x4a3a2c},15:{cap:0xefe7d2,post:0x5a4030},
+ 16:{cap:0x8a6238,post:0x7a5230,back:0xb98a58},17:{cap:0x9aa2a5,post:0x6b7275,back:0x7d8587},18:{cap:0xe9e6da,post:0xb7b1a4,back:0xb7b1a4},19:{cap:0xf3eee0,post:0xe9e4d6},20:{cap:0xf6efe2,post:0xd8cbb8},21:{post:0x3c3a38},
+ 22:{cap:0xb5532f,post:0x65202b,back:0xc9956e},24:{cap:0xa9853f,post:0x2a1c18},25:{cap:0x6d4a2c,post:0x8a6238,back:0xc9c2b2},26:{cap:0x8d9298,post:0x7c7f7d,back:0x9aa1a0},27:{cap:0x9a5231,post:0xb07f56,back:0xb98a62},28:{cap:0x8a6a48,post:0x7a5b3c},
+ 29:{cap:0xf3f0e4,post:0x8e8f8c,back:0xd9d5c8},30:{cap:0xc4532c,post:0xfaf7ee,back:0xf2eee2}
+}
+export const stock=(site:number):Stock=>{
+ const {skin,paper}=houseOf(site),kind=skin==='cloth'||skin==='wall'?skin:'plank',c=parseInt(paper.slice(1),16)
+ return {kind,cap:new T.Color(c).lerp(new T.Color(0xfff4e0),light(paper)<.25?.16:.35).getHex(),post:0x6d5a44,back:kind==='cloth'?0xd9d5c8:0xa98a64,...own[site]}
+}
+const hex=(c:number,k=1)=>'#'+new T.Color(c).multiplyScalar(k).getHexString()
 // Four planks with their joints, brush marks and nails, or lime wash with
 // patches. The sheet is 1536 by 128, a metre is 170 wide and 88 high.
-export function weather(c:C2,{kind}:Stock,row:number){
+export function weather(c:C2,kind:string,row:number){
  let q=row*977+31;const r=()=>(q=(q*16807)%2147483647)/2147483647
  if(kind==='plank'){
   for(let j=0;j<4;j++){
@@ -54,16 +49,17 @@ export function weather(c:C2,{kind}:Stock,row:number){
 // planks with battens, and the name of the show for those who come in here.
 export function reverse(c:C2,s:Stock,site:number,ink:number,wide:(x:number,w:number,draw:(w:number,h:number)=>void)=>void){
  const g=c.createLinearGradient(0,0,0,128);g.addColorStop(0,hex(s.back));g.addColorStop(1,hex(s.back,.78));c.fillStyle=g;c.fillRect(0,0,1536,128)
- if(s.kind!=='cloth')weather(c,s,8)
+ if(s.kind!=='cloth')weather(c,s.kind,8)
  if(s.kind==='wall'){c.fillStyle=hex(s.cap);c.fillRect(0,10,1536,4);c.fillRect(0,112,1536,16)}
  const dark=light(hex(ink))<.42?hex(ink,.9):hex(ink,.42)
  if(s.kind==='cloth'){c.fillStyle=hex(ink);c.globalAlpha=.9;c.fillRect(0,14,1536,5);c.fillRect(0,109,1536,5);c.globalAlpha=1}
+ // The battens were on before the man with the brush came.
+ if(s.kind==='plank')for(const x of [6,384,768,1152,1530]){c.fillStyle='rgba(20,13,7,.45)';c.fillRect(x-17,0,34,128);c.fillStyle=hex(s.post);c.fillRect(x-13,0,26,128);c.fillStyle='rgba(255,246,226,.18)';c.fillRect(x-13,0,3,128)}
  wide(0,1536,(w,h)=>{
   c.fillStyle=dark;c.globalAlpha=s.kind==='plank'?.82:.92;c.textAlign='center';c.textBaseline='middle'
   for(const x of [0,.5]){c.save();c.translate(w*x,0);paintShow(c,site,w/2,h,dark,.5);c.restore()}
   c.globalAlpha=1
  })
- if(s.kind==='plank')for(const x of [6,384,768,1152,1530]){c.fillStyle='rgba(20,13,7,.45)';c.fillRect(x-17,0,34,128);c.fillStyle=hex(s.post);c.fillRect(x-13,0,26,128);c.fillStyle='rgba(255,246,226,.18)';c.fillRect(x-13,0,3,128)}
  if(s.kind==='cloth'){
   // The hem, its eyelets, and a cord that goes round the frame from one to the next.
   for(const y of [0,120]){c.fillStyle='rgba(40,34,26,.16)';c.fillRect(0,y,1536,8)}

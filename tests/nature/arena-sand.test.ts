@@ -4,19 +4,21 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import {coursesAt,stops,visit} from '../../content/circuit'
 import {dressage} from '../../content/courses'
-import {dyed,harrow} from '../../web/harrow'
+import {dyed,harrow,soil} from '../../web/harrow'
 import {arenaSand,earlier,layFor,layout,rakedOver,sandOf,most} from '../../web/nature/arena-sand'
 
 const bed={width:90,length:120,mid:0,base:[.6,.5,.4] as [number,number,number],colour:[.5,.42,.34] as [number,number,number],sun:new T.Vector3(1,2,1)}
 // Quartz with felt in it is grey-beige. Most places take their light into account,
 // so there the paint is not the colour that is seen.
 stops.forEach((s,i)=>{
- // The sand of AlUla is red by nature.
- if(!s.sand||s.place==='alula')return
+ if(!s.sand)return
  // With its light put back the paint of every ring is judged, the halls and the blue evening as well.
  const paint=harrow(i),by=dyed(i)??[1,1,1],[red,green,blue]=[paint.red,paint.green,paint.blue].map((v,k)=>255*((v/255)**2.2*by[k])**(1/2.2))
  assert.ok(red>=green&&green>=blue,s.city+' is not a warm grey')
- assert.ok(red-green<=22&&red-blue<=52,s.city+' is brown: '+[red,green,blue].map(Math.round))
+ // The earth of some countries has a colour of its own: AlUla is red by nature, the bullrings of
+ // Andalusia are yellow. It has to stay the colour of an earth, and every other ring is grey-beige.
+ const own=soil[s.place??s.scene]
+ assert.ok(red-green<=(own?62:22)&&red-blue<=(own?110:52),s.city+' is brown: '+[red,green,blue].map(Math.round))
 })
 for(const site of [5,7]){
  const c=visit(coursesAt(site)[3],site,0,true)

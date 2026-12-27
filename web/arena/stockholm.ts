@@ -9,15 +9,22 @@ import {group} from '../mesh'
 import {box,ridge,stand as far} from './behind'
 import {Body,type P3} from './body'
 import {Face,courses,dial} from './joinery'
+import {lot,washed} from './lived'
 import {arches,ball,column,covered,gold,sash,shadeOf,statue,type Shape} from './masonry'
 import {begin,type Work} from './parts'
 import type {Setting} from './places'
 import {aired} from './sward'
 import {paint,settle} from './surfaces'
 
-const {sin,cos,PI,abs,round,max}=Math
+const {sin,cos,PI,abs,round,max,min}=Math
 const brick=()=>paint('brick',0x7c4637),dark=()=>paint('brick',0x5f362c),light=()=>paint('brick',0x96584a),granite=()=>paint('stone',0x98948c),copper=()=>[0x5c8a78,0x668f7e,0x548070].map(c=>paint('sheet',c)),deep=()=>paint('sheet',0x3f6759),oak=()=>paint('timber',0x4a3324),pine=()=>paint('timber',0x7a5638),glass=()=>paint('glass',0x202a30),night=()=>paint('render',0x201d1c)
 
+// Five yards sent the bricks and it took two summers: every few courses are of another burning. Under the eaves
+// a hundred winters of coal, below the copper lime and verdigris, and one field that was mended after a frost.
+function walled(f:Face,u0:number,v0:number,u1:number,v1:number,low:boolean,seed:number,mend?:readonly [number,number,number,number]){
+ const {b}=f,B=brick(),N=light(),rows=max(1,round((v1-v0)/(low?3.2:1.1)));for(let j=0;j<rows;j++){const a=v0+(v1-v0)*j/rows,c=v0+(v1-v0)*(j+1)/rows,left=v1-c,row=.86+.32*lot([j,seed,3]);let u=u0,i=0;while(u<u1-.02){const w=min(u1-u,(low?5:1.7)+(low?6:5.2)*lot([j*3.1,i,seed])),e=u1-u-w<.8?u1:u+w,m=(u+e)/2,v=(a+c)/2,q=lot([i,j,seed+1]),new_=!!mend&&m>mend[0]&&m<mend[1]&&v>mend[2]&&v<mend[3]
+  let t=row*(.82+.38*q);t*=1-.50*(1-min(1,left/4.2))**1.3;t*=1-.30*max(0,1-j/2.2);const lime=left<6.4&&q>.72?.95*(1-left/6.4):0,h:P3=new_?[1.12*t,1.02*t,.94*t]:[t*(.96+.20*lot([i,j,9]))+lime*.8,t*(.94+.26*lot([i,j,11]))+lime*1.25,t*(.88+.30*lot([j,i,5]))+lime*1.2];washed(b,h,()=>f.sheet(new_?N:B,u,a,e,c));u=e;i++}}
+}
 // Teeth of brick along a wall, on a row of small corbel arches.
 function crown(f:Face,u0:number,u1:number,v:number,low:boolean,s=1,out=.45){const B=brick(),D=dark(),n=max(2,round((u1-u0)/(1.5*s))),w=(u1-u0)/n;f.box(B,u0-.1,u1+.1,v,v+.7*s,-.6,out,'');f.box(granite(),u0-.15,u1+.15,v+.7*s,v+.86*s,-.65,out+.08,'');for(let i=0;i<n;i++){const u=u0+(i+.5)*w;if(i%2===0)f.box(B,u-w*.5,u+w*.5,v+.86*s,v+1.9*s,-.6,out,'b');if(!low){f.box(D,u-w*.32,u+w*.32,v-.75*s,v,0,.05,'k');f.box(B,u-w*.5,u-w*.32,v-.75*s,v,0,out*.8,'k');f.box(B,u+w*.32,u+w*.5,v-.75*s,v,0,out*.8,'k')}}}
 // ---------------------------------------------------------------- galleries
@@ -38,9 +45,9 @@ function tower(k:Work,x:number,z:number,w:number,h:number,low:boolean,clock:bool
  const {b}=k,B=brick(),D=dark(),L=light(),G=granite();b.slab(G,x,1.2,z,2*w+1.4,2.4,2*w+1.4,'b')
  for(let i=0;i<4;i++){
   const f=new Face(b,x+w*sin(i*PI/2),0,z+w*cos(i*PI/2),i*PI/2),W=w,s=h-13
-  f.sheet(B,-W,2.4,W,s);for(const e of [-1,1]){f.box(B,e>0?W-1.5:-W,e>0?W:1.5-W,2.4,s+7.6,0,.5,'kb');for(let v=5;v<s;v+=low?9:3.1)f.box(G,e>0?W-1.6:-W-.05,e>0?W+.05:1.6-W,v,v+.42,0,.56,'k')}
+  walled(f,-W,2.4,W,s,low,i*7+x);for(const e of [-1,1]){for(let j=0,n=low?3:9;j<n;j++){const a=2.4+(s+5.2)*j/n,c=2.4+(s+5.2)*(j+1)/n,t=(.86+.26*lot([j,i,e+x]))*(j===n-1?.74:j===0?.80:1);washed(b,[t,t*.99,t*.98],()=>f.box(B,e>0?W-1.5:-W,e>0?W:1.5-W,a,c,0,.5,'kb'))}for(let v=5;v<s;v+=low?9:3.1)f.box(G,e>0?W-1.6:-W-.05,e>0?W+.05:1.6-W,v,v+.42,0,.56,'k')}
   // Slits that climb with the stair, a tall blind arch around them.
-  arches(new Face(b,...f.at(0,0,.02),f.yaw),B,{u0:-W+1.5,u1:W-1.5,n:1,v0:13,v1:s,w:2*W-4.6,spring:s-W-.6,deep:.55,glass:D,trim:L,low});for(let v=15;v<s-6;v+=4.6)for(const e of [-1.1,1.1]){f.box(L,e-.5,e+.5,v-.2,v+2.5,-.5,-.38,'k');f.box(night(),e-.3,e+.3,v,v+2.3,-.38,-.34,'k')}
+  washed(b,x<0?[1.10,1.12,1.02]:[.90,.93,.98],()=>arches(new Face(b,...f.at(0,0,.02),f.yaw),B,{u0:-W+1.5,u1:W-1.5,n:1,v0:13,v1:s,w:2*W-4.6,spring:s-W-.6,deep:.55,glass:D,trim:L,low}));for(let v=15;v<s-6;v+=4.6)for(const e of [-1.1,1.1]){f.box(L,e-.5,e+.5,v-.2,v+2.5,-.5,-.38,'k');f.box(night(),e-.3,e+.3,v,v+2.3,-.38,-.34,'k')}
   // Belfry: three open arches on each side.
   f.box(L,-W-.1,W+.1,s,s+.7,0,.6,'k');arches(f,B,{u0:-W+1.5,u1:W-1.5,n:3,v0:s+.7,v1:s+7.6,w:1.75,spring:s+4.6,deep:.8,glass:night(),trim:L,low});for(let j=0;j<3;j++)f.box(oak(),-W+1.5+(j+.5)*(2*W-3)/3-.85,-W+1.5+(j+.5)*(2*W-3)/3+.85,s+1.6,s+1.8,-.5,-.3,'k')
   crown(f,-W-.3,W+.3,s+8.4,low,1.15,.8);if(clock&&i%2===0){f.box(L,-2.2,2.2,s-7.2,s-2.8,-.5,.1,'k');dial(k,new Face(b,...f.at(0,0,.12),f.yaw),0,s-5,1.95,low,gold(),'#1c2f55','#f2ecda')}
@@ -50,7 +57,7 @@ function tower(k:Work,x:number,z:number,w:number,h:number,low:boolean,clock:bool
 function castle(k:Work,low:boolean){
  const {b}=k,B=brick(),G=granite(),L=light(),z=-82.2;for(const s of [-1,1])tower(k,s*29,-88,5,44,low,s<0)
  // The wall between and beside them, an open gallery of small arches along its top.
- for(const [u0,u1] of [[-62,-34],[-24,24],[34,62]]){const f=new Face(b,0,0,z),n=round((u1-u0)/3.1);f.sheet(B,u0,0,u1,13.6);arches(f,B,{u0,u1,n,v0:13.6,v1:18,w:1.9,spring:15.9,deep:.8,glass:night(),trim:L,low});f.box(G,u0,u1,13.3,13.6,0,.25,'k');crown(f,u0,u1,18,low,1.1);b.slab(B,(u0+u1)/2,9,z-3.4,u1-u0,18,5,'b');courses(b,copper(),[u0,18.2,z-.8],[u1,18.2,z-.8],[u1,21,z-3.6],[u0,21,z-3.6],1.3);courses(b,copper(),[u1,18.2,z-6.4],[u0,18.2,z-6.4],[u0,21,z-3.6],[u1,21,z-3.6],1.3)}
+ for(const [u0,u1] of [[-62,-34],[-24,24],[34,62]]){const f=new Face(b,0,0,z),n=round((u1-u0)/3.1);walled(f,u0,0,u1,13.6,low,u0,u0===34?[41,49.5,3,9.4]:u0===-24?[7,12,8.6,12.2]:undefined);washed(b,[.84,.83,.84],()=>arches(f,B,{u0,u1,n,v0:13.6,v1:18,w:1.9,spring:15.9,deep:.8,glass:night(),trim:L,low}));f.box(G,u0,u1,13.3,13.6,0,.25,'k');crown(f,u0,u1,18,low,1.1);b.slab(B,(u0+u1)/2,9,z-3.4,u1-u0,18,5,'b');courses(b,copper(),[u0,18.2,z-.8],[u1,18.2,z-.8],[u1,21,z-3.6],[u0,21,z-3.6],1.3);courses(b,copper(),[u1,18.2,z-6.4],[u0,18.2,z-6.4],[u0,21,z-3.6],[u1,21,z-3.6],1.3)}
  // The board hangs from the wall in a frame of oak and iron.
  for(const s of [-1,1]){b.slab(oak(),s*8.9,18,z+.9,.5,11,.7);statue(b,G,s*11,18.9,z+1.4,3,low,s*.3,s)}b.slab(oak(),0,23.4,z+.7,19,.7,1);courses(b,copper(),[-10,23.6,z+2],[10,23.6,z+2],[10,25,z],[-10,25,z],1)
  // Two athletes of stone, larger than life, stand on the towers' feet and hold the rings of bronze.

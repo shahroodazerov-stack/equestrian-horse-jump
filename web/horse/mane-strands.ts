@@ -23,8 +23,8 @@ const ramp=(x:number,a:number,b:number)=>{const u=clip((x-a)/(b-a));return u*u*(
 // where a strand has its joints, in links of its lock: close up, and from two horses' lengths on.
 // air: how much of the wind it takes. hangs: how gladly it follows its weight and not its root, at the root and at the end.
 const styles={
- pulled:{n:7,crest:104,brow:52,stray:34,long:[.118,.182],front:[.205,.330],wisps:23,most:7600,joints:[[0,1,2,3,4,5,6,7],[0,1.4,3.2,5.2,7]],scale:.42,air:.0052,hangs:[.35,1.5],broad:1.15},
- long:{n:11,crest:112,brow:56,stray:30,long:[.24,.42],front:[.27,.40],wisps:15,most:7600,joints:[[0,1,2,3.5,5,6.5,8,9.5,11],[0,1.5,3.6,6,8.5,11]],scale:.80,air:.0095,hangs:[.45,2.2],broad:1.6},
+ pulled:{n:7,crest:104,brow:66,stray:34,long:[.118,.182],front:[.205,.330],wisps:23,most:7600,joints:[[0,1,2,3,4,5,6,7],[0,1.4,3.2,5.2,7]],scale:.42,air:.0052,hangs:[.35,1.5],broad:1.15},
+ long:{n:11,crest:112,brow:70,stray:30,long:[.24,.42],front:[.27,.40],wisps:15,most:7600,joints:[[0,1,2,3.5,5,6.5,8,9.5,11],[0,1.5,3.6,6,8.5,11]],scale:.80,air:.0095,hangs:[.45,2.2],broad:1.6},
  // Shaved to a brush: short bristles in three uneven rows that stand up along the crest.
  hogged:{n:3,crest:230,brow:0,stray:0,long:[.024,.031],front:[.02,.03],wisps:0,most:9500,joints:[[0,1,2,3],[0,1.4,3]],scale:.62,air:.0004,hangs:[0,0],broad:1}
 } as const
@@ -37,6 +37,7 @@ type Rest={
  half:Float32Array,room:Float32Array                      // half the width, and the air under it
  own:Float32Array                                         // 4 for each lock: how soft, how much air it takes, moment, kind
  wisp:Uint8Array                                          // which strings it joins when it is wet
+ tone:Float32Array,                                       // how light a lock of the forelock is against the others
  pace:number                                              // locks for each metre of the crest
 }
 const rests=new WeakMap<T.BufferGeometry,Map<string,Rest>>()
@@ -65,7 +66,7 @@ function lay(horse:T.SkinnedMesh,style:ManeStyle,front:boolean,grown:number,{oth
   return best
  }
  const rows=crest+(front?brow:0)+stray,knots=rows*(n+1),r=rand(4711)
- const o:Rest={rows,crest,n,step:new Float32Array(rows),at:new Float32Array(3*knots),skin:new Float32Array(3*knots),out:new Float32Array(3*knots),bones:new Uint16Array(4*knots),share:new Float32Array(4*knots),half:new Float32Array(knots),room:new Float32Array(knots),own:new Float32Array(4*rows),wisp:new Uint8Array(rows),pace:0}
+ const o:Rest={rows,crest,n,step:new Float32Array(rows),at:new Float32Array(3*knots),skin:new Float32Array(3*knots),out:new Float32Array(3*knots),bones:new Uint16Array(4*knots),share:new Float32Array(4*knots),half:new Float32Array(knots),room:new Float32Array(knots),own:new Float32Array(4*rows),wisp:new Uint8Array(rows),tone:new Float32Array(rows).fill(1),pace:0}
  // From the front of the pad to a hand behind the headpiece of the bridle.
  const line=fit.crest,a0=.435+(line[3][0]-standing.crest[3][0]),a1=1.050+(line[13][0]-standing.crest[13][0])
  const top=(x:number)=>{let i=1;while(i<line.length-1&&line[i][0]<x)i++;const [u,v]=[line[i-1],line[i]],k=clip((x-u[0])/(v[0]-u[0]));return u[1]+(v[1]-u[1])*k}
@@ -80,7 +81,7 @@ function lay(horse:T.SkinnedMesh,style:ManeStyle,front:boolean,grown:number,{oth
   if(kind===1){
    const f=forelock(i-crest,brow,n,lock,fringe,style==='long',r),x0=1.126+(line[14][0]-standing.crest[14][0])
    o.wisp[i]=100+f.wisp;o.step[i]=f.long/n;{const heavy=Math.max(1,lock[1])**-3;o.own.set([(.60+.9*r())*heavy,(.65+.8*r())*heavy,r()*.9+f.wisp*.8,kind],4*i)} // a long one is heavy and swings no farther
-   p.set(x0-f.back,line[14][1]+.03,f.side[0]);d.set(.80,.62,0).normalize()
+   p.set(x0-f.back,line[14][1]+.03,f.side[0]);d.set(...f.aim).normalize();o.tone[i]=f.tone
    for(let j=0;j<=n;j++){
     const k=i*(n+1)+j,h=o.step[i],dz=j?clip(f.side[j]-p.z,-.72*h,.72*h):0
     if(j){d.multiplyScalar(j<3?.55:.35).add(down.set(.30,-1,0).multiplyScalar(j<3?.34:.65));d.z=0;d.normalize().multiplyScalar(Math.sqrt(h*h-dz*dz));d.z=dz;p.add(d)}
@@ -101,7 +102,8 @@ function lay(horse:T.SkinnedMesh,style:ManeStyle,front:boolean,grown:number,{oth
   }
   {
    way.set(.02,top(x+.01)-top(x-.01),0).normalize()
-   p.set(x,top(x)+.012,left*(r()-.55)*(kind===2||kind===3?.022:.018))
+   // They grow on both sides of the crest, three fingers wide: from the saddle the left ones were missing and one saw grey skin.
+   p.set(x,top(x)+.012,left*(kind===2||kind===3?(r()-.55)*.022:(r()-.62)*.032))
    d.set(0,.55,left*(1+.5*r())).addScaledVector(way,-.32*r());down.set(-.16+(r()-.5)*(style==='long'?.30:.22)+.05*Math.sin(x*37),-1,.05);const drawn=r()
    // Shorter towards both ends, and never cut level.
    const e=Math.sin(Math.PI*clip(.04+.92*at))**.45
@@ -120,7 +122,7 @@ function lay(horse:T.SkinnedMesh,style:ManeStyle,front:boolean,grown:number,{oth
   const first_=near(p.x,p.y,p.z);q.fromBufferAttribute(P,first_);nor.fromBufferAttribute(N,first_);p.addScaledVector(nor,-nor.dot(p.clone().sub(q))-.0015)
   d.normalize();down.normalize()
   // Side by side without a gap where they grow, and from there on one lock broad and the next a few hairs.
-  const wave=r()*6.3,curl=(r()-.5)*.16,flat=.0025+.011*layer,own_=kind===3||kind===2?1:.58+1.08*((i*.7548777)%1)**1.6
+  const wave=r()*6.3,curl=(r()-.5)*.16,flat=style==='hogged'?.0025+.011*layer:.0035+.015*layer,own_=kind===3||kind===2?1:.58+1.08*((i*.7548777)%1)**1.6
   for(let j=0;j<=n;j++){
    const f=j/n
    if(j){
@@ -136,8 +138,9 @@ function lay(horse:T.SkinnedMesh,style:ManeStyle,front:boolean,grown:number,{oth
    let kept=0;for(let c=0;c<4;c++){const b=J.getComponent(v,c),w=b===0&&p.x>.90||ears.includes(b)?0:W.getComponent(v,c);o.bones[4*k+c]=b;o.share[4*k+c]=w;kept+=w}
    for(let c=0;c<4;c++)o.share[4*k+c]=kept>.01?o.share[4*k+c]/kept:W.getComponent(v,c)
    o.room[k]=.0012+want*.45
+   // Each comes to a point in the skin, or on a chestnut the parting was a stair cut out of paper.
    // At the crest the locks stand side by side without a gap. Below they draw together.
-   o.half[k]=kind===3?.0088*(1+.15*f):(kind===2?.004:.0068*(1-ramp(f,0,.5))+(.0062+.0062*r()*(1-f)+.0025*layer)*broad*own_*ramp(f,0,.4))*(1-.62*f**2.2)
+   o.half[k]=kind===3?.0088*(1+.15*f):(kind===2?.004:.0068*(1-ramp(f,0,.5))+(.0062+.0062*r()*(1-f)+.0025*layer)*broad*own_*ramp(f,0,.4))*(1-.62*f**2.2)*(j||kind>1&&kind<4?1:.28)
    if(j)d.copy(p).sub(q.fromArray(o.at,3*k-3)).normalize()
   }
   // Its moment: the wind and the stride run along the crest from the poll to the withers, and no two locks go quite together.
@@ -164,20 +167,22 @@ export function maneStrands(parent:T.Object3D,horse:T.SkinnedMesh,style:ManeStyl
   const place=new Float32Array(4*count),shape=new Float32Array(4*count),root=new Float32Array(3*count),tip=new Float32Array(3*count)
   // A lock on the crest gets a full share, one of the forehead a little more, a stray a few.
   const weight:number[]=[];let sum=0
-  for(let i=0;i<rows;i++){sum+=few&&o.own[4*i+3]!==1?0:o.own[4*i+3]===2?.10:o.own[4*i+3]===1?1.75*own_.brow[1]**1.2:1;weight.push(sum)}
+  for(let i=0;i<rows;i++){sum+=few&&o.own[4*i+3]!==1?0:o.own[4*i+3]===2?.10:o.own[4*i+3]===1?(o.step[i]*n<.15?.45:1.75)*own_.brow[1]**1.2:1;weight.push(sum)}
+  // On a chestnut the hair comes out of a coat of its own colour. With dark roots the parting was a row of scales.
+  const red=ribbon?clip((tones.reduce((q,[a])=>q+.3*a.r+.6*a.g+.1*a.b,0)/rows-.012)/.04):0
   for(let i=0;i<count;i++){
    let lock=ribbon&&few?crest+i:i
    if(!ribbon){const w=r()*sum;lock=0;while(weight[lock]<w)lock++}
    const wild=!ribbon&&r()<(o.own[4*lock+3]===1?.17:.13)?1:0,deep=2*r()-1,brush=style==='hogged'
    place.set([lock,ribbon?0:2*r()-1,ribbon?-.6:deep,r()],4*i)
    // The ends are thin because every hair ends at its own place.
-   shape.set([ribbon?brush?1:.86:wild?.5+.6*r():brush?.72+.32*r()**.7:o.own[4*lock+3]===1?.58+.46*r()**.8:.46+.60*r()**.62,wild*(.4+.8*r()),ribbon?1:.7+.7*r()**2,r()],4*i)
+   shape.set([ribbon?brush?1:.86:wild?.5+.6*r():brush?.72+.32*r()**.7:o.own[4*lock+3]===1?.36+.68*r()**1.1:.46+.60*r()**.62,wild*(.4+.8*r()),ribbon?1:.7+.7*r()**2,r()],4*i)
    // What lies deep in the lock is in the shade of what lies over it.
-   const light=ribbon?o.own[4*lock+3]===1?.44:.56:(.70+.62*r()**1.5)*(.80+.20*deep),[a,b]=tones[lock],[a2,b2]=tones[ribbon||brush?lock:(lock+1+Math.floor(9*r()))%rows],mix=.62
+   const light=o.tone[lock]*(ribbon?o.own[4*lock+3]===1?.44:.56:(.70+.62*r()**1.5)*(.80+.20*deep)),[a,b]=tones[lock],[a2,b2]=tones[ribbon||brush?lock:(lock+1+Math.floor(9*r()))%rows],mix=o.own[4*lock+3]===1?.22:.62
    // Neighbouring locks lend each other their hair. Each in a colour of its own they looked painted.
    // Only the hairs that lie outside have rusted in the sun, and most at their ends.
    const sun=!ribbon&&!brush&&dyes.rust&&(wild||deep>.35)&&r()<(dyes.sunned??0)*(wild?3:2.4)*(o.own[4*lock+3]===1?.45:1)?.25+.50*r():0,odd=!ribbon&&dyes.mixed&&r()<.36?dyes.mixed[Math.floor(r()*dyes.mixed.length)]:undefined
-   for(const q of ['r','g','b'] as const){const k=3*i+(q==='r'?0:q==='g'?1:2),x=odd?odd[q]:a[q]+(a2[q]-a[q])*mix,y=odd?odd[q]*1.06:b[q]+(b2[q]-b[q])*mix,c=dyes.rust?.[q]??0;root[k]=(x+(c-x)*sun*.18)*light*(o.own[4*lock+3]===1?.55:brush?1:.72);tip[k]=(y+(c-y)*sun)*light}
+   for(const q of ['r','g','b'] as const){const k=3*i+(q==='r'?0:q==='g'?1:2),x0=odd?odd[q]:a[q]+(a2[q]-a[q])*mix,y=odd?odd[q]*1.06:b[q]+(b2[q]-b[q])*mix,c=dyes.rust?.[q]??0,x=x0+(1.5*y-x0)*.8*red;root[k]=(x+(c-x)*sun*.18)*light*(o.own[4*lock+3]===1?.55:brush?1:ribbon?.72+.62*red:.72);tip[k]=(y+(c-y)*sun)*light}
   }
   // From farther off a hair is thinner than a point of the picture, and what is drawn there is chance: one pale one among the dark, the next
   // beside it. The forelock was a net of dots. Hairs keep together in tresses, three or four to a lock, so there each takes the light of its

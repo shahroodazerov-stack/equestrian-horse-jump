@@ -144,7 +144,7 @@ export const faceLines=`
   // they would be a shimmer, so from farther away they are broader and flatter.
   if(R.y>1.77&&abs(R.z)>.045&&px<.0036){
    vec2 l_=eyed(R)+vec2(0.,1.3*wave);float r_=length(l_/vec2(29.,17.)),near_=smoothstep(.0036,.0011,px),w_=max(.050,px*62.),over_l=smoothstep(-.20,.30,l_.y/17.),under_l=smoothstep(.10,-.40,l_.y/17.);
-   vec4 at_=(vec4(r_)-vec4(1.33+.0016*l_.x,1.74+.0060*l_.x,2.20-.0030*l_.x,1.60))/(w_*vec4(1.,1.3,1.6,1.4)),in_=exp(-at_*at_)*vec4(1.,.85,.55,.50);
+   vec4 at_=(vec4(r_)-vec4(1.42+.0016*l_.x,1.86+.0060*l_.x,2.28-.0030*l_.x,1.60))/(w_*vec4(1.,1.3,1.6,1.4)),in_=exp(-at_*at_)*vec4(1.,.85,.55,.50);
    in_*=vec4(over_l*smoothstep(-36.,-20.,l_.x)*smoothstep(36.,20.,l_.x),over_l*smoothstep(-34.,-12.,l_.x)*smoothstep(44.,20.,l_.x),over_l*smoothstep(-34.,-16.,l_.x)*smoothstep(14.,-4.,l_.x),under_l*smoothstep(-28.,-10.,l_.x)*smoothstep(30.,10.,l_.x));
    float swell_=exp(-pow(at_.x-2.6,2.)*.4)*over_l*.5+exp(-pow(at_.y-2.6,2.)*.4)*over_l*.4;
    vec2 c_=l_-vec2(-34.,-7.);float fan_=smoothstep(3.,-4.,c_.x)*smoothstep(-20.,-9.,c_.x)*smoothstep(13.,5.,abs(c_.y+.25*c_.x)),ray_=pow(.5+.5*cos((c_.y+.35*c_.x)*(1.15+.02*c_.x)+5.*wave+.06*c_.x*c_.x),3.)*fan_*smoothstep(.0016,.0007,px)*(.35+.65*smoothstep(-.3,.3,wave));

@@ -17,10 +17,11 @@ export const hanks:readonly Hank[]=[
  {from:.86,late:14,beat:2.1,side:-.6,long:.90}
 ]
 export const hankOf=(turn:number)=>{let h=hanks.length-1;for(let i=1;i<hanks.length;i++)if(turn>=hanks[i].from)h=i;return h}
-// Half the width and half the depth of the tail at a share of its length: no thicker than a wrist
-// over the dock, widest beside the gaskin, and thin again where most of the hair has ended.
+// Half the width and half the depth of the tail at a share of its length. Pulled at the dock, as for a show: no thicker than a
+// forearm for the first 40 cm, full only from the stifle down, and thin again where most of the hair has ended. As broad as it was
+// from the dock on it hung before both his hind legs like a curtain, and whoever rides behind him saw neither hock.
 export function shapeOf(h:number,full:number,low:boolean){
- if(low)return {w:full*(.074+.016*ease((h-.2)/.4)),d:full*(.064+.012*ease((h-.2)/.4))}
- const wide=ease((h-.11)/.40),thin=ease((h-.60)/.40)
- return {w:full*(.031+.050*wide-.026*thin),d:full*(.038+.040*wide-.022*thin)}
+ if(low)return {w:full*(.046+.022*ease((h-.28)/.34)),d:full*(.046+.018*ease((h-.28)/.34))}
+ const wide=ease((h-.24)/.36),thin=ease((h-.60)/.40)
+ return {w:full*(.021+.027*wide-.022*thin),d:full*(.028+.024*wide-.020*thin)}
 }

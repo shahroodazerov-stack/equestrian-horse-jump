@@ -16,6 +16,7 @@ import {coreFile,newest} from '../../web/riding-core'
 import {setWorld} from '../../web/physics/module'
 import {Rider,skills} from '../../tools/riding/players'
 import {cameraman,type Take} from '../../web/view/cameras'
+import {sampleGround} from '../../tools/riding/sample'
 ;(document as any).getElementById??=()=>null
 await import('../../web/horse/feature')
 const {pair}=await import('../../web/pair')
@@ -31,7 +32,7 @@ function skin(root:T.Object3D){
 export type Row={t:number,j:number,horse:number,ahead:number,up:number,back:number,h:number,size:number,top:number,foot:number,left:number,near:number,sky:number,pitch:number,fov:number,pos:T.Vector3,who:string}
 export function film(site:number,track:number,tall:number,seed=7,every=6,comfort=false,shake=.6){
  const c=visit(tall?raised(coursesAt(site)[track],tall):coursesAt(site)[track],site,0,stops[site].sand,false,false),skill=skills.near,version=riding
- const run=new Run(wasm,c,0,packAssists(skill.help),0,3,undefined,{version,mount:{...neutral,power:90,scope:90,care:85}}),man=new Rider(c,skill,seed)
+ const run=new Run(wasm,c,0,packAssists(skill.help),0,3,undefined,{version,mount:{...neutral,power:90,scope:90,care:85},ground:sampleGround(c)}),man=new Rider(c,skill,seed)
  const actor=pair(horse,0,0,true,c),eye=new T.PerspectiveCamera(47,16/9,.05,2000),crew=cameraman(eye,()=>({blur:1,shake,speed:1,depth:1,side:0})),p=new T.Vector3(),q=new T.Vector3(),rows:Row[]=[]
  ;(actor as any).way.ride=run.rec;const points=skin(actor.root)
  let air=-1,off=-1e9,down=-1e9
@@ -87,7 +88,8 @@ for(const [site,tall,track] of ([[5,160,0],[1,130,0],[7,110,0],[7,160,0]] as con
   w.off=Math.min(w.off,at(off).size/size);w.top=Math.min(w.top,apex.size/size);w.land=Math.min(w.land,at(land).size/size)
   w.air=Math.min(w.air,...after.map(r=>r.top));w.feet=Math.max(w.feet,at(land+4).foot,at(land+24).foot)
   // He goes up through the horizon: so much more of the pair stands above it at the highest point than before the fence.
-  const above=(r:Row)=>(r.sky-r.top)/r.size;w.rise=Math.min(w.rise,above(apex)-above(last[0]));w.sky=Math.min(w.sky,above(apex))
+  // Against the whole last stride: in one moment of it he may be high or low.
+  const above=(r:Row)=>(r.sky-r.top)/r.size;w.rise=Math.min(w.rise,above(apex)-last.reduce((x,y)=>x+above(y),0)/last.length);w.sky=Math.min(w.sky,above(apex))
   if(q.k===1){for(const r of [over,back]){w.over=Math.min(w.over,r.up-q.h);w.high=Math.max(w.high,r.up-Math.max(q.h,1.3))}w.wing=Math.min(w.wing,q.w/2-Math.abs((over.pos.x-q.p[0])*q.d[1]+(over.pos.z+q.p[1])*q.d[0]))}
   // In a combination it may still wait for the rail of the fence before: two and a half seconds after the touch it is back.
   const waits=(t:number)=>f.run.rec.events.some(e=>e.type===6&&e.tick<t&&e.tick>t-300)

@@ -17,13 +17,13 @@ import type {Setting} from './places'
 import {paint} from './surfaces'
 
 const {sin,cos,PI,abs,sqrt,max}=Math
-const lime=()=>paint('stone',0xe6d3a8),pale=()=>paint('stone',0xf1e6cb),marble=()=>paint('stone',0xf3f0e8),green=()=>paint('timber',0x2f6b52),deep=()=>paint('timber',0x214c3b),lead=()=>paint('sheet',0x74838f),blue=()=>paint('canvas',0x1d3a80),glass=()=>paint('glass',0x3c4b55),slates=()=>[0x4d5a68,0x556271,0x465260].map(c=>paint('stone',c))
+const lime=()=>paint('stone',0xe6d3a8),pale=()=>paint('stone',0xf1e6cb),marble=()=>paint('stone',0xf3f0e8),green=()=>paint('timber',0x3a6636),deep=()=>paint('timber',0x27442a),lead=()=>paint('sheet',0x7f8178),blue=()=>paint('canvas',0x1d3a80),glass=()=>paint('glass',0x3c4b55),slates=()=>[0x4d5a68,0x556271,0x465260].map(c=>paint('stone',c))
 
 // ---------------------------------------------------------------- galleries
 const shape:Shape={eave:[10.3,-2.5],ridge:[12.7,-10.5],tail:[10.7,-19]}
 function gallery(m:Making){
  const low=m.low,royal=m.side===1,G=green(),D=deep(),A=gold(),w=10.5
- return covered(m,{shape,tiles:lead(),lining:paint('timber',0xe9e4d2),beam:paint('timber',0x3d7a60),trim:G,wall:lime(),stone:pale(),bays:11,seed:171,step:1.9,
+ return covered(m,{shape,tiles:lead(),lining:paint('timber',0xe9e4d2),beam:paint('timber',0x4f7a45),trim:G,wall:lime(),stone:pale(),bays:11,seed:171,step:1.9,
   post({b},x,top,z){
    // A pier of trellis on a block of stone, open so that the crowd shows through.
    const f=new Face(b,x,0,z+.36);b.slab(pale(),x,1.05,z,1.15,2.1,.86,'b');for(const s of [-1,1])for(const t of [0,-.72])f.box(G,s*.46-.06,s*.46+.06,2.1,top,t-.05,t+.05,'tb');for(const v of [2.1,4.2,6.3])f.box(D,-.56,.56,v,v+.14,-.8,.09)
@@ -70,6 +70,19 @@ function grille(b:Body,f:Face,w:number,h:number,low:boolean){
  const arc=(c:number,v:number,r:number,a0:number,a1:number)=>b.pipe(A,Array.from({length:low?6:11},(_,i)=>{const a=a0+(a1-a0)*i/(low?5:10),q=r*(1-.55*i/(low?5:10));return f.at(c+q*cos(a),v+q*sin(a),0)}),.07,4)
  for(const s of [-1,1]){arc(s*w*.26,h+.9,w*.2,s>0?-.2:PI+.2,s>0?5.4:PI-5.4);arc(s*w*.08,h+1.5,w*.15,PI/2+s*1.7,PI/2-s*3.6)}sun(b,f,0,h+1.6,0,w*.13,low)
 }
+// The palisade of hornbeam that faces the ring: clipped walls on bare trunks, a niche between two of
+// them with a head of marble in it, no two of one height. On the left four trees had died. New ones
+// stand there on canes, and the gardeners have left their ladder and gone up another one.
+function palisade({b,person}:Work,hedges:number[][],s:number,low:boolean){
+ const bark=paint('timber',0x54473a),lath=paint('timber',0x9a8258),x=(u:number)=>s*(53+u),wall=(u0:number,u1:number,z:number,y:number,h:number,w:number)=>hedges.push(s>0?[x(u0),z,x(u1),z,y,h,w]:[x(u1),z,x(u0),z,y,h,w])
+ for(let i=0;i<6;i++){const u=i*5.9,young=s<0&&i===1,h=young?2.3:7.5+.7*lot([i,s,2])
+  wall(u,u+4,-80,1.7,h,young?1.5:3.1);for(let j=0;j<(low?3:5);j++){const t=u+.45+j*3.1/(low?2:4),e=.10*(lot([i,j,s])-.5);b.pipe(bark,[[x(t),0,-79.3+3*e],[x(t+e),1.1,-79.4],[x(t+2*e),2.1,-79.6]],young?.05:.16,6,young?.04:.12)}
+  if(young){for(const y of [2.4,3.9,5.4,6.9])b.bar(lath,[x(u),y,-79.9],[x(u+4),y+.05,-79.9],.05,.07);for(let j=0;j<4;j++)b.bar(lath,[x(u+.3+1.13*j),0,-79.9],[x(u+.3+1.13*j),7.6,-79.9],.07,.07)}else wall(u,u+4,-81.2,0,1.9,.8)
+  if(i===5)continue;wall(u+4,u+5.9,-81.6,0,6,.9);if(!young&&!(s<0&&i===0))wall(u+4,u+5.9,-80,5.2,h-3.6-.4*lot([i,4,s]),2.7)
+  const c=x(u+4.95);b.slab(pale(),c,.22,-80,1.25,.44,1.1,'b');b.turn(marble(),c,-80,[[.26,.44],[.30,.6],[.34,2.1],[.42,2.25],[.42,2.4]],low?5:9);if(i!==3){b.turn(marble(),c,-80,[[.40,2.4],[.52,2.75],[.40,3.02],[.15,3.12],[.14,3.24]],low?6:11);ball(b,marble(),c,3.48,-80+.04,.27,low?6:10)}}
+ if(s>0||low)return;const X=x(13.6);for(const e of [-1,1])b.pipe(lath,[[X+e*.42,0,-76.6],[X+e*.24,5.6,-78]],.05,5);for(let j=1;j<14;j++)b.bar(lath,[X-.42+.013*j,j*.4,-76.6-.1*j],[X+.42-.013*j,j*.4,-76.6-.1*j],.05,.05);b.pipe(lath,[[X,0,-74.6],[X,5.5,-78]],.05,5);b.slab(lath,X,4.02,-77.4,.9,.06,.5);person(X,4.05,-77.3,false,PI)
+ person(X+2.2,0,-76.5,false,PI*.8);for(let j=0;j<9;j++)ball(b,paint('render',0x4d6632),X-1.8+.9*lot([j,1,1])*3,.12,-77.6+1.4*lot([j,2,1]),.30+.2*lot([j,3,1]),5)
+}
 function gardens(m:Making,k:Work,land:T.Group){
  const {b,r}=k,low=m.low,S=lime(),W=pale(),A=gold()
  // The basin, its kerb of pale stone, and the horses of the sun coming up out of it.
@@ -79,7 +92,7 @@ function gardens(m:Making,k:Work,land:T.Group){
  // Gilded screens between piers that carry a horse each.
  for(const s of [-1,1]){const f=new Face(b,s*33,0,-77);grille(b,f,11,6.6,low);for(const u of [-6.6,6.6]){f.box(W,u-1.25,u+1.25,0,.7,-1.25,1.25,'b');f.box(S,u-1,u+1,.7,7,-1,1,'b');f.box(W,u-1.3,u+1.3,7,7.6,-1.3,1.3);f.box(W,u-.8,u+.8,2,6,1,1.08,'k');const p=f.at(u,0,0);steed(b,marble(),p[0],7.6,p[2],-s*.5+(u<0?.25:-.25),2,low)}}
  // Walls of hornbeam, cut straight, with a figure of marble at each opening.
- const hedges:number[][]=[];for(const s of [-1,1]){for(let i=0;i<4;i++){const z=-84-i*15.4;hedges.push([s*33,z,s*33,z-12,0,8.6,3.2]);hedges.push([s*52,z,s*52,z-14.4,0,11.5,4]);const p=z+1.7;b.slab(W,s*30.6,1,p-1.9,1.5,2,1.5,'b');statue(b,marble(),s*30.6,2,p-1.9,3.2,low,-s*.9,i%2?1:-1)}hedges.push([s*42,-147.5,s*31,-147.5,0,5,2.4],[s*28.5,-76,s*28.5,-142,0,.7,.8],[s*(-3)+s*56,-80,s*88,-80,0,9.5,3.4])}hedgerow(land,hedges,low)
+ const hedges:number[][]=[];for(const s of [-1,1]){for(let i=0;i<4;i++){const z=-84-i*15.4;hedges.push([s*33,z,s*33,z-12,0,8.6,3.2]);const h=[8.9,10.6,9.6,11.5][i];hedges.push([s*52,z,s*52,z-14.4,0,h,4]);for(let j=0;j<(low?2:4);j++)hedges.push([s*49.7,z-(low?1:.3)-j*(low?7:4.1),s*49.7,z-(low?1:.3)-j*(low?7:4.1)-1.5,0,h+.55,1.1]);const p=z+1.7;b.slab(W,s*30.6,1,p-1.9,1.5,2,1.5,'b');statue(b,marble(),s*30.6,2,p-1.9,3.2,low,-s*.9,i%2?1:-1)}hedges.push([s*42,-147.5,s*31,-147.5,0,5,2.4],[s*28.5,-76,s*28.5,-142,0,.7,.8]);palisade(k,hedges,s,low)}hedgerow(land,hedges,low)
  // Cones and round heads along the walk.
  const leaf=[0x31512b,0x3a5c31,0x2a4726].map(c=>paint('render',c));for(const s of [-1,1])for(let i=0;i<9;i++){const z=-80-i*7.4,x=s*27.2;if(i%2){b.turn(leaf[i%3],x,z,[[1.05,.2],[.95,.6],[.12,4],[0,4.1]],low?7:12)}else{b.pipe(paint('timber',0x5c4836),[[x,.2,z],[x,2,z]],.09,5);ball(b,leaf[i%3],x,2.9,z,1.05,low?7:12)}}
  b.slab(paint('concrete',0xd8c6a0),0,.02,-112,64,.06,76,'b')
@@ -107,7 +120,7 @@ function porch(b:Body,f:Face,u:number,w:number,low:boolean){
  for(let i=0;i<n;i++){const p=f.at(u-w/2+.9+i*(w-1.8)/(n-1),0,3.5);column(b,W,p[0],p[1]+9.6,p[2],11.3,.68,low);statue(b,marble(),p[0],p[1]+22.3,p[2],3.6,true,f.yaw+(i-2.5)*.2,i%2?1:-1)}
 }
 function palace(root:T.Object3D,low:boolean){
- const b=new Body(),S=lime(),W=pale(),f=new Face(b,0,Y,-176);wing(b,f,-52,52,25,low);scaffold(f,-51.4,-42.6,27,1.7,0xe4e0d2);for(const u of [-34,0,34])porch(b,f,u,17,low);for(const s of [-1,1]){const g=new Face(b,s*104,Y,-206);wing(b,g,-52,52,21,low);porch(b,g,0,17,low);const e=f.turned(s*52,0,-15,s*PI/2);wing(b,e,-15,15,6,low,20,false)}
+ const b=new Body(),S=lime(),W=pale(),f=new Face(b,0,Y,-176);wing(b,f,-52,52,25,low);scaffold(f,-51.4,-42.6,27,1.7,0x8d947e);for(const u of [-34,0,34])porch(b,f,u,17,low);for(const s of [-1,1]){const g=new Face(b,s*104,Y,-206);wing(b,g,-52,52,21,low);porch(b,g,0,17,low);const e=f.turned(s*52,0,-15,s*PI/2);wing(b,e,-15,15,6,low,20,false)}
  // The chapel rises over the north wing: a tall slate roof, flying figures, gilded lead.
  const c=new Face(b,86,Y,-232);c.box(S,-9,9,0,36,-34,0,'b');for(let i=0;i<4;i++)sash(c,-6.4+i*4.3,16,1.9,14,0,W,glass(),low,2,5);courses(b,slates(),c.at(-10,36,-35),c.at(-10,36,1),c.at(0,50,1),c.at(0,50,-35),1.5);courses(b,slates(),c.at(10,36,1),c.at(10,36,-35),c.at(0,50,-35),c.at(0,50,1),1.5);b.tri(S,c.at(-10,36,.6),c.at(10,36,.6),c.at(0,49.6,.6));b.bar(gold(),c.at(0,50.3,1),c.at(0,50.3,-35),.7,.6);statue(b,gold(),...c.at(0,50.4,0),5,true)
  // Terrace over the orangery, twin stairs, pots along the edge.

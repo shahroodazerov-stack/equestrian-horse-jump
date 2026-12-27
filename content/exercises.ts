@@ -20,7 +20,7 @@ export type Skill='oxer'|'double'|'late'|'water'|'turn'|'calm'|'line'|'distance'
 export const skills:readonly Skill[]=['oxer','double','late','water','turn','calm','line','distance']
 export const tries=5
 // How many of the five are enough.
-export const needs:Record<Skill,number>={oxer:4,double:3,late:3,water:4,turn:4,calm:3,line:3,distance:3}
+export const needs:Record<Skill,number>={oxer:4,double:3,late:3,water:4,turn:4,calm:3,line:3,distance:4}
 export const ownAid:Record<Skill,'takeOff'|'balance'|'seat'>={oxer:'takeOff',double:'seat',late:'takeOff',water:'takeOff',turn:'balance',calm:'balance',line:'balance',distance:'balance'}
 // Where the turn is an aid of its own he rides exactly that one himself, and keeps the help with the balance.
 export const helpAtHome=(skill:Skill,a:Assists):Assists=>({...a,[skill==='turn'&&a.turn?'turn':ownAid[skill]]:false})

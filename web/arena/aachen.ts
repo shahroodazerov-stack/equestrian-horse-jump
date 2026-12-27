@@ -6,6 +6,7 @@
 import * as T from 'three'
 import {group} from '../mesh'
 import {glazing} from '../glazing'
+import {city,roofs as streets} from './aachen-city'
 import {lamp} from '../bulbs'
 import type {Making} from '../tribunes'
 import {Body,along,type P3} from './body'
@@ -17,7 +18,8 @@ import {strip} from './sponsors'
 const {sin,cos,PI,floor,round,max,min,abs,hypot,pow}=Math
 // Set by whole.ts once venue code leaves the lower rows to these stands.
 export const takes={rows:false}
-const blue=0x2a55b8,gold=0xe0b23e,crest=6.96,half=57.75
+// One deep green all the way round, the letters a shade paler.
+const green=0x1d4a37,letter=0x3f6d55,crest=6.96,half=57.75
 // Roofs of the two long stands: nose, crown and tail as [height, depth].
 const roofs={3:{nose:[14.5,-2.0],crown:[18.8,-17.5],tail:[17.2,-27.2],girder:1.35},1:{nose:[11.7,-2.4],crown:[14.9,-15],tail:[13.1,-24.6],girder:1.1}} as const
 export const line=(side:1|3)=>{const {nose,crown,tail}=roofs[side];return arch([...nose],[...crown],[...tail])}
@@ -25,7 +27,7 @@ const overhead=(side:1|3)=>{const f=line(side),{nose,tail}=roofs[side];return (z
 // Feet of the flagpoles on the roofs.
 export const flagline=(side:number)=>{const s=side===3?3:1,z=side===3?-24.8:-22.4;return {y:overhead(s)(z)+.07,z}}
 
-// The name of the town in gold seats among the blue, five dots by seven.
+// The name of the town in paler seats, five dots by seven.
 const letters:Record<string,string>={A:'01110100011000111111100011000110001',C:'01110100011000010000100001000101110',H:'10001100011000111111100011000110001',E:'11111100001000011110100001000011111',N:'10001110011010110011100011000110001'}
 const written=(x:number,row:number)=>{
  const r=10-row,u=(x+50.4)/1.12/2.0,i=floor(u/7.6),c=floor(u-i*7.6),t='AACHEN'[i];if(r<0||r>6||!t||c<0||c>4||x<-50.4)return false
@@ -36,7 +38,7 @@ export function longStand(m:Making){
  const side=m.side===3?3:1,main=side===3,low=m.low,f=line(side),{nose,crown,tail,girder}=roofs[side],head=overhead(side),L=half+1.7,back=tail[1]+.6
  const open=shelter([nose[0],nose[1]],[1.6,-3.3],back-1,half,(_,z)=>head(z)),{k,end}=begin(m,open,side*17),{b,r}=k,white=P.white()
  const exits=[2,5,8].map((i,n)=>({x:-half+(i+.5)*10.5,w:2.5,from:5,to:9,name:(main?'ABC':'FGH')[n],way:'Reihe 1–14'}))
- if(takes.rows)bank(k,{x0:-half,x1:half,y:1.59,z:-4,rows:14,up:.386,back:.84,blocks:11,exits,full:m.night?.8:.76,seat:(x,j)=>!main&&written(x,j)?gold:blue})
+ if(takes.rows)bank(k,{x0:-half,x1:half,y:1.59,z:-4,rows:14,up:.386,back:.84,blocks:11,exits,full:m.night?.92:.9,seat:(x,j)=>!main&&written(x,j)?letter:green})
  // Ends of the terrace.
  for(const s of [-1,1])flank(b,s*half,s,[[-3.25,2.0],[-3.7,2.0],[-15.4,crest+.55],[-15.41,crest+.12]],-19.4,paint('render',0xe6e3da))
  // Promenade behind the last row.
@@ -63,7 +65,7 @@ export function longStand(m:Making){
   const y=10.35,z=-17.65,rows=8,up=.47,run=.84,rear=z-(rows-.5)*run
   commentary(k,{x0:-26.25,x1:26.25,y:crest,z:-18.9,h:2.62,trim:m.trim});for(const s of [-1,1])lounge(k,{x0:s<0?-half:26.25,x1:s<0?-26.25:half,y:crest,h:2.62,z:-19.3,deep:4.4})
   b.slab(P.concrete(),0,crest+2.86,-20.3,2*half,.44,5.4,'',[1,0,0])
-  bank(k,{x0:-half,x1:half,y,z,rows,up,back:run,blocks:11,foot:y-.92,full:m.night?.76:.68,seat:()=>blue,rail:'glass'})
+  bank(k,{x0:-half,x1:half,y,z,rows,up,back:run,blocks:11,foot:y-.92,full:m.night?.9:.86,seat:()=>green,rail:'glass'})
   b.quad(P.concrete(),[-half,y+rows*up-1.1,rear],[half,y+rows*up-1.1,rear],[half,y-.92,z+run/2+.1],[-half,y-.92,z+run/2+.1],[1,0,0])
   for(let i=0;i<=11;i++){const x=-half+.18+i*(2*half-.36)/11;b.bar(P.concrete(),[x,y-1.2,z+.1],[x,y+rows*up-1.45,rear],.36,.62);b.slab(P.concrete(),x,(crest+y)/2-.6,-19.35,.36,y-crest-1,.6,'tb')}
   // Boards along the front of the upper rows.
@@ -105,8 +107,8 @@ export function horseshoe(m:Making){
  // The canvas shades the upper rows, and lets a third of the sky through.
  const under:Open=(x,y,z,nx,ny,nz)=>x>x0-1&&x<x1+1&&y<spring+rise&&z<front&&z>-18?min(1,.42+.4*max(0,nz)+.2*max(0,ny)-.12*max(0,-ny)+.35*max(0,(front-z)<4?1-(front-z)/4:0)):1
  const {k,end}=begin(m,under,91),{b,r}=k,white=P.white(),canvas=paint('canvas',0xfaf9f4)
- if(takes.rows)bank(k,{x0:-42,x1:42,y:1.59,z:-4,rows,up:.386,back:.84,blocks:8,full:m.night?.8:.74,seat:()=>blue,exits:[2,5].map((i,j)=>({x:-42+(i+.5)*10.5,w:2.5,from:5,to:9,name:'DE'[j],way:'Reihe 1–14'}))})
- for(const s of [-1,1])bend(k,{cx:s*42,cz:2.2,r0:5.8,from:s*.02,to:s*(PI/2-.04),y:1.59,rows,up:.386,back:.84,blocks:2,seat:()=>blue,full:.74})
+ if(takes.rows)bank(k,{x0:-42,x1:42,y:1.59,z:-4,rows,up:.386,back:.84,blocks:8,full:m.night?.92:.88,seat:()=>green,exits:[2,5].map((i,j)=>({x:-42+(i+.5)*10.5,w:2.5,from:5,to:9,name:'DE'[j],way:'Reihe 1–14'}))})
+ for(const s of [-1,1])bend(k,{cx:s*42,cz:2.2,r0:5.8,from:s*.02,to:s*(PI/2-.04),y:1.59,rows,up:.386,back:.84,blocks:2,seat:()=>green,full:.88})
  // A walk behind the last row, a wall to the park, and the bend of both.
  b.slab(paint('precast',0x9c978b),0,deck-.35,rear-1.4,84,.24,2.9,'',[1,0,0]);b.slab(P.concrete(),0,(deck+.75)/2,rear-2.95,84,deck+.75,.24,'b',[1,0,0]);b.slab(P.precast(),0,deck+.78,rear-2.95,84,.06,.36,'',[1,0,0]);fence(b,[-42,deck-.23,rear+.3],[42,deck-.23,rear+.3],.95,'tube',low)
  const seg=low?6:14;for(const s of [-1,1])for(let i=0;i<seg;i++){
@@ -141,7 +143,7 @@ export function horseshoe(m:Making){
 }
 const nations=[[0x1c1c1e,0xc02a2a,0xe8bf3a],[0x24407e,0xf2efe6,0xb92f36],[0xb92f36,0xf2efe6,0xb92f36],[0xe07a2a,0xf2efe6,0x2c6b45],[0x2c6b45,0xf2efe6,0xb92f36],[0x2f5f9a,0xe8c23c,0x2f5f9a],[0xf2efe6,0xb92f36],[0xb8262e,0xf2efe6,0x24407e],[0x1f1f22,0xe8c23c,0xb8262e]]
 // Poplars and limes of the Soers park. Their heads look over the vaults.
-export const aachen={land:{plants:[[-88,-98,24],[-80,-107,28],[-73.5,-112,31],[-66,-109,27],[-52,-116,29],[-45,-121,33],[-37,-118,30],[-9,-124,32],[-1,-120,35],[7.5,-126,31],[34,-119,33],[41,-123,29],[56,-114,30],[63,-117,34],[71,-111,28],[82,-106,31],[90,-98,25]].map(([x,z,h],i)=>({kind:(i%5===3?'olive':'cypress') as 'olive'|'cypress',x,z,h,w:h*(i%5===3?.62:.2),yaw:i*2.3,tint:.86+.2*abs(sin(i*4.1))}))}}
+export const aachen={build:city,land:{built:streets,keep:(x:number,z:number)=>!(z>285&&z<500&&abs(x)<330),plants:[[-88,-98,24],[-80,-107,28],[-73.5,-112,31],[-66,-109,27],[-52,-116,29],[-45,-121,33],[-37,-118,30],[-9,-124,32],[-1,-120,35],[7.5,-126,31],[34,-119,33],[41,-123,29],[56,-114,30],[63,-117,34],[71,-111,28],[82,-106,31],[90,-98,25]].map(([x,z,h],i)=>({kind:(i%5===3?'olive':'cypress') as 'olive'|'cypress',x,z,h,w:h*(i%5===3?.62:.2),yaw:i*2.3,tint:.86+.2*abs(sin(i*4.1))}))}}
 // Where the big screen belongs, relative to the end of the ring at z=-60. In content/circuit.ts it is z-60.
 export const board={x:-43,y:5.6,z:-24}
 

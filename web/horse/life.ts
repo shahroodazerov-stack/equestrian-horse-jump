@@ -12,7 +12,7 @@
 // drawn at a fixed early moment stays as it is.
 import {clip} from '../mesh'
 import {Happens as H,St} from '../../content/ride-events'
-import {afterwards} from './afterwards'
+import {afterwards,gasps} from './afterwards'
 import {answer,kept,neckAfter,ridden as aided} from './aids'
 import {formAt,good} from './jump-form'
 import {country} from './field-form'
@@ -25,10 +25,15 @@ import {asking,manage,wanted} from './pace-change'
 import {digs,gathers,lands} from './weight'
 import {upright} from '../jump/peck'
 import {uneven} from './odd'
-import {bit,restless} from './restless'
+import {bit,box,restless} from './restless'
+import {count} from '../show/ring/box'
 import {earsAfter,earsOver,since as earsSince} from './ears-fence'
+import {says} from './ears-say'
 import {resting,settles,squared} from './feet-square'
-import {onTheRein,opens,ringForm,wears} from './ring-form'
+import {onTheRein,opens,ringForm,wears,worn} from './ring-form'
+import {thanks} from './thanks'
+import {since as wearySince,wearies,wearyOf} from './weary'
+import {scared} from '../jump/peck'
 import {breathing} from '../coat'
 import {sight,sightsOf} from './sights'
 import {quartersOf} from './stride-behind'
@@ -95,7 +100,7 @@ export function stands(t:number,{seed=0,ease=0,manner,row}:Pick<Way,'seed'|'ease
 // of the core: what has been spent so far (12) heaves in his flanks once he walks.
 // c is the ring he is in, since riding 26: then what he looks at is there. stood is how long he has been standing, rung
 // how long ago the bell was.
-export type Where={c:Rode['c'],stood:number,rung:number}
+export type Where={c:Rode['c'],stood:number,rung:number,gasp?:number}
 export function ridden(m:Mood,t:number,seed:number,s:Float32Array,w:number,{look,jig,fret=0,sways=0}:{look:number,jig:number,fret?:number,sways?:number}={look:0,jig:0},where?:Where){
  const v=s[4],still=1-clip(v/.6),slow=1-clip((v-1.7)/1.6),canter=clip((v-3.6)/1.2),prep=where?clip(readiness(s,26)):clip(s[36])
  const blown=smooth((s[12]-.10)/.30)*slow
@@ -104,12 +109,14 @@ export function ridden(m:Mood,t:number,seed:number,s:Float32Array,w:number,{look
  m.heave=Math.max(m.heave,blown,works);m.nostril+=.55*blown+.40*works;m.neck-=.10*blown*(1-.5*still)
  // From behind his flanks are the edge of a wide belly, and nobody saw them go. What one sees there is that all of him breathes: the croup rocks
  // and the dock lifts with every breath.
- if(where&&blown){const air=breathing(t,s[7],v,blown,.80);m.tuck-=.045*blown*air;m.flag+=.34*blown*air;m.up+=.011*blown*air}
+ if(where&&blown){const air=breathing(t,s[7],v,blown,.80,where.gasp);m.tuck-=.045*blown*air;m.flag+=.34*blown*air;m.up+=.011*blown*air}
  if(still){
   const q=idle(t+3,seed,0)
   for(const k of ['neck','head','bend','face','tilt','bank','nostril','puff','lid','swish'] as const)m[k]+=w*still*q[k]
   for(const i of [0,1])m.ears[i]+=w*still*q.ears[i]
-  if(where)restless(m,t,seed,fret,w*still,where.stood,where.rung)
+  // The man with the watch counts (web/show/ring/box.ts); a picture or a test can set box.go itself.
+  const called=count.go<0?box.go:count.go
+  if(where)restless(m,t,seed,fret,w*still,where.stood,where.rung,called<0||where.c.mode!==2?1e3:(called-s[0])/120)
  }
  if(where&&slow)bit(m,t,seed,.8*w*slow*(1-still)*(1-smooth(prep/.3)))
  // One ear goes back to the rider who takes him together, but not in front of a fence.
@@ -170,7 +177,7 @@ export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120,turn=s[32
  // And while he steps his feet together he has no other in the air (feet-square.ts).
  const fidgets=Math.min(way.square?Math.max(0,way.square.age-way.square.all):9,version<26||c.mode===1?9:resting(events,s),Math.max(stood,way.rose&&s[4]>.05?Math.min(1.4,way.rose.had)-(s[0]-way.rose.tick)/40:0))
  // The last step before a halt runs out of him, and the next fence is the one that he goes to (gait-change.ts).
- const due=s[24]
+ const due=s[24],raw=s
  const refusal=lastOf(events,H.Refusal,s[0]);s=slowed(s,version,version>=26&&refusal?{since:(s[0]-refusal.tick)/120,was:refusal.approach?.[0]??0}:undefined)
  // Up to 22 the speed alone says which gait it is.
  const feet=way as Going
@@ -186,7 +193,11 @@ export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120,turn=s[32
  }
  // Whose turn it is not has his eyes once it is near, and the right one lets go of them.
  const there=busyWith(s,version),other=there.s[24]===due?0:s[19]>=0?1:there.left*smooth((9-there.s[21])/4)
+ {const end=version>=26?ago(H.Finish):Infinity;way.gasp=end<600?gasps(end):undefined}
+ const weary=version>=wearySince&&c.mode!==1?wearyOf(events,s,c):0
  way.mood=moodAt(events,s[0],s,version,clock,(m,free)=>{
+  // What a look or a fright has laid into them already, and later how cross he is: that comes before anything his ears have to say.
+  const felt=[...m.ears];let cross=0
   manage(m,s,free,{next:c.mode===1?undefined:c.g[due],other,steps,changed:way.changed,earlier:way.earlier,stopped:refused,stood,ran:fast,version})
   country(m,s,free,{c,landed:ago(H.Landing),version,runs:way.runs,flies:changeOf(s,version).flies,left,after:way.stood})
   // What it weighs: before the fence, behind it and in the corners (weight.ts).
@@ -200,16 +211,21 @@ export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120,turn=s[32
   const riderless=s[St.Down]>0
   // Whoever finds the beat with this very leg still sees all of its answer: what he has learned counts from the next one on.
   if(way.loud===undefined||s[St.Leg]<.02)way.loud=way.learns??0
-  if(!riderless){const neck=m.neck;aided(m,s,version,free,clock,events,neckAfter(steps,s,version,turn));if(version>=strides)raises(m,neck,readiness(s,version),up?s[19]*s[43]:-1);answer(m,s,version,steps,free,way.seed??0,way.manner.lash,way.loud,c.mode!==1);offended(m,s,free,events,steps,version,way.seed??0,way.manner,c.mode!==1);if(version>=25){fights(m,s,free,way.manner);unsure(m,s,version,free,clock,way.seed??0)}kept(m)}
+  if(!riderless){const neck=m.neck;aided(m,s,version,free,clock,events,neckAfter(steps,s,version,turn));if(version>=strides)raises(m,neck,readiness(s,version),up?s[19]*s[43]:-1);answer(m,s,version,steps,free,way.seed??0,way.manner.lash,way.loud,c.mode!==1);const calm_=[...m.ears];offended(m,s,free,events,steps,version,way.seed??0,way.manner,c.mode!==1);cross=Math.max(0,Math.min(calm_[0]-m.ears[0],calm_[1]-m.ears[1]));if(version>=25){fights(m,s,free,way.manner);unsure(m,s,version,free,clock,way.seed??0)}kept(m)}
+  // With his nose at the sand a stumble has his neck, and nothing else pulls at it.
+  if(!riderless&&c.mode!==1&&weary)wearies(m,weary,free*(1-(scared(s[0],events)?.much??0))*smooth((s[4]-1)/2),readiness(s,version),c.mode===0?worn(s):0)
   if(!riderless&&c.mode===0)onTheRein(m,s,free,version,flying?way.stood??9:land)
-  ridden(m,clock,way.seed??0,s,riderless?0:free,way.manner,version>=26?{c,stood:fidgets,rung:c.circuit&&c.g.length>2?Math.min(s[0]/120,ago(H.Start)):1e3}:undefined)
+  ridden(m,clock,way.seed??0,s,riderless?0:free,way.manner,version>=26?{c,stood:fidgets,rung:c.circuit&&c.g.length>2?Math.min(s[0]/120,ago(H.Start)):1e3,gasp:way.gasp}:undefined)
   settles(m,way.square,free)
   uneven(m,s,free,clock,way.seed??0,c,version)
   afterwards(m,events,s,free,way.seed??0,way.manner.jig,way.manner.glad)
-  // Last of all, for over a fence nothing else moves them.
+  // One thing at a time has his ears (ears-say.ts), and
+  let locked=0;if(!riderless)locked=says(m,s,{c,version,steps,events,clock,seed:way.seed??0,manner:way.manner,free,felt,cross,raw,weary,land:flying?9:way.stood!==Infinity&&up?way.stood!:ago(H.Landing)+(way.touched??0)}).fence
+  if(!riderless)thanks(m,raw,{c,version,steps,events,manner:way.manner,free,clock})
+  // last of all, for over a fence nothing else moves them, what the jump does with them.
   if(version>=earsSince&&c.mode===0&&!riderless){
    const of=(k=0)=>({fence:k,seed:way.seed??0,high:c.g[k]?.h??1,pricks:way.manner.ears}),down=lastOf(events,H.Landing,s[0])
-   if(up)earsAfter(m,way.stood!+to+s[43],of(left),1-smooth((to+s[43])/.08)),earsOver(m,to+s[43],to,of(lastOf(events,H.TakeOff,s[0])?.index));else if(down)earsAfter(m,ago(H.Landing),of(down.index))
+   if(up)earsAfter(m,way.stood!+to+s[43],of(left),(1-smooth((to+s[43])/.08))*(1-locked*smooth((way.stood!-.75)/.3))),earsOver(m,to+s[43],to,of(lastOf(events,H.TakeOff,s[0])?.index));else if(down)earsAfter(m,ago(H.Landing),of(down.index),1-locked*smooth((ago(H.Landing)-.75)/.3))
   }
  })
 }

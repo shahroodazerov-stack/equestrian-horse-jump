@@ -8,6 +8,12 @@ export type Step={tick:number,input:Controls}
 export const empty=():Controls=>[0,0,0,0,0,0,1,0]
 export const gait=['Halt','Walk','Trot','Canter','Gallop']
 export function hash(c:Course){let h=7;for(let a of JSON.stringify([c.id,c.g,c.limit]))h=Math.imul(h,31)+a.charCodeAt(0)|0;return h&0xffffff}
+// The places of a course are drawn with sines, and those differ in the last of their digits from one
+// browser to the next. To the millimetre they are the same everywhere, and so is the ground that hangs
+// on them, from version 34 on. The odd bit that is added keeps every written place off the edge
+// between two steps.
+const steady=(c:Course)=>hash({...c,g:JSON.parse(JSON.stringify(c.g),(_,v)=>typeof v==='number'?Math.round(v*1000+.1234567):v)})
+export const seedOf=(c:Course,version:number)=>(version<34?hash(c):steady(c))&0xffff
 // The last version of this simulation. A saved ride may be newer, see riding-core.ts.
 export const currentRevision=21
 export class Sim{
@@ -34,9 +40,9 @@ export class Sim{
  snapshot(){const n=this.a.sim_snapshot();return new Uint8Array(this.mem,this.a.sim_buffer(),n).slice()}
  restore(buf:Uint8Array){if(buf.length!==this.a.sim_snapshot())throw Error('Incompatible ride (Snapshot length)');new Uint8Array(this.mem,this.a.sim_buffer(),buf.length).set(buf);if(!this.a.sim_restore(buf.length))throw Error('Incompatible ride')}
 }
-export function nearest(p:P[],u:number,v:number,index:number,span=54){
+export function nearest(p:P[],u:number,v:number,index:number,span=54,back=span){
  let j=index,d=Infinity
- for(let i=Math.max(0,index-span);i<Math.min(index+span+1,p.length);i++){const a=p[i][0]-u,b=p[i][1]-v,r=a*a+b*b;if(r<d){d=r;j=i}}
+ for(let i=Math.max(0,index-back);i<Math.min(index+span+1,p.length);i++){const a=p[i][0]-u,b=p[i][1]-v,r=a*a+b*b;if(r<d){d=r;j=i}}
  return j
 }
 export function ahead(p:P[],i:number,dist:number){while(i<p.length-1&&dist>0){dist-=len(p[i],p[i+1]);i++}return p[i]}

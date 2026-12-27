@@ -31,7 +31,7 @@ function clad({b,print,lamps,low,site,main:body,second,accent,title}:Kit){
   b.slab(trim,x,5.07,0,1.24,.07,1.2);b.slab(pale,x,5.66,0,1.12,1.12,1.1);b.slab(trim,x,6.26,0,1.32,.09,1.3);b.slab(pale,x,6.35,0,1.16,.1,1.16)
   const y=6.4;b.turn(trim,x,0,[[0,y],[.13,y+.02],[.08,y+.1],[.21,y+.22],[.27,y+.38],[.21,y+.54],[.09,y+.63],[0,y+.65]],low?10:20)
   // The house that gives the prize.
-  for(const t of [-1,1]){const k=boardsAt(site)[s>0?3:1],f=print.face('house'+s,200,200,(c,w,h)=>{c.fillStyle=k.paper;c.fillRect(0,0,w,h);c.save();c.translate(0,h*.3);paintBoard(c,{...k,line:undefined},w,h*.4);c.restore()}),z=t*.556;print.quad([x-t*.46,5.18,z],[x+t*.46,5.18,z],[x+t*.46,6.14,z],[x-t*.46,6.14,z],f)}
+  for(const t of [-1,1]){const k=boardsAt(site)[0],f=print.face('house'+s,200,200,(c,w,h)=>{c.fillStyle=k.paper;c.fillRect(0,0,w,h);c.save();c.translate(0,h*.3);paintBoard(c,{...k,line:undefined},w,h*.4);c.restore()}),z=t*.556;print.quad([x-t*.46,5.18,z],[x+t*.46,5.18,z],[x+t*.46,6.14,z],[x-t*.46,6.14,z],f)}
  }
  for(let i=0;i<=8;i++){const x=-L/2+i*L/8,x1=x+L/8;for(const z of [-.36,.36])b.pipe(frame,[[x,H+.1,z],[x,H+1.08,z]],.022,5);b.pipe(frame,[[x,H+.1,-.36],[x,H+.1,.36]],.022,5)
   if(i<8){b.pipe(frame,[[x,H+.1,i%2?-.36:.36],[x1,H+.1,i%2?.36:-.36]],.018,5);for(const h of [.1,1.08])for(const z of [-.36,.36])b.pipe(frame,[[x,H+h,z],[x1,H+h,z]],.035,low?5:8)}}

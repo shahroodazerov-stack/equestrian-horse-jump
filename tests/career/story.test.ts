@@ -7,11 +7,12 @@ import {fileURLToPath} from 'node:url'
 import {calendar} from '../../content/season-plan'
 import {classes} from '../../web/contest'
 import {cast,blank,type Fact,type Memory,type Result,type Round} from '../../web/career/facts'
-import {all,checkedMemory,earnest,fear,has,keep,meetings,most,seasonOf,vows,warmth} from '../../web/career/memory'
+import {all,checkedMemory,courseFor,earnest,fear,has,keep,meetings,most,seasonOf,vows,warmth} from '../../web/career/memory'
 import {candidates,hole,read,remember,scene,settle,type Moment,type Told} from '../../web/career/story'
 import {aims,said as aimLine,type Aim} from '../../web/career/aims'
 import {scenes} from '../../content/story/scenes'
 import {big,bigs} from '../../content/story/found'
+import {question} from '../../content/story/ground'
 import {answers} from '../../content/story/answers'
 import {en} from '../../content/story/en'
 import type {Line} from '../../content/story/text'
@@ -332,6 +333,10 @@ ok.ok(wet.length>3,JSON.stringify(wet));const water={n:5,kind:'water' as const}
   brings('cametrue',m,now({...o,where:'after'}),[true_]);ok.ok(!candidates(m,now({...o,where:'gate'})).some(t=>t.scene==='theday'),'And not again')
  }
 }
+{ // What was said about you and Halvard has come true.
+ const m=memory();m.dream='best';round(m,{week:8,place:'rome'});m.facts.push({k:'vow',at:stamp(1,14),id:1,to:'hanneke',what:'best',until:stamp(3,49)},{k:'kept',at:stamp(1,27),vow:1});m.next=2
+ brings('cametrue',m,now({where:'after',week:27,show:{place:'rome',level:2},cls:{cls:'grandprix',tall:140,stage:0}}),[2])
+}
 { // A winter with a year behind it.
  const oxer={n:3,kind:'oxer' as const},two=(a:number,b:number)=>{const m=memory();for(const [s,down] of [[1,a],[2,b]] as const)for(let i=0;i<9;i++)result(m,round(m,{season:s,week:4+i*4,place:'rome',...(i<down?{faults:4,rails:[oxer]}:{})}),{pos:5});return m}
  for(const [a,b,take] of [[8,3,0],[3,8,1],[5,5,2]] as const)brings('poles',two(a,b),now({season:2,where:'winter',week:50}),[take])
@@ -346,6 +351,15 @@ ok.ok(wet.length>3,JSON.stringify(wet));const water={n:5,kind:'water' as const}
  const m=memory();m.horses[1].owner='philippa';m.facts.push({k:'money',at:stamp(1,10),what:'owing',n:900})
  for(const [where,takes] of [['plan',[0,1]],['evening',[0]]] as const)brings('figure',m,now({where,week:12,cash:-1240,...(where==='evening'?{show:{place:'rome',level:1}}:{})}),[...takes])
  ok.ok(!candidates(m,now({where:'plan',week:12,cash:-700})).some(t=>t.scene==='figure'),'Not for a small sum')
+}
+{ // Luana lent you a rein, and the next time you walk a course with her she gives the way from one fence to the next for it.
+ const s=calendar(1).filter(s=>s.level<2&&s.week>12).flatMap(s=>classes(s).map(c=>({s,c}))).find(({s,c})=>{const g=courseFor({at:stamp(1,s.week),place:s.place,cls:c.kind,tall:c.tall,stage:0});return g&&question(g)})!
+ const m=memory();round(m,{week:s.s.week-6,place:'rome'});m.facts.push({k:'said',at:stamp(1,s.s.week-6),scene:'rein',who:'luana',take:1,answer:0})
+ brings('quits',m,now({where:'walk',week:s.s.week,day:s.c.day,show:s.s,cls:{cls:s.c.kind,tall:s.c.tall,stage:0},here:['luana']}),[2,3])
+}
+{ // The season against Halvard is won. Not every ten careers win one that was asked for.
+ const m=memory();m.dream='best';round(m,{week:27,place:'rome'});m.facts.push({k:'said',at:stamp(1,14),scene:'dream',who:'hanneke',answer:2,take:0},{k:'vow',at:stamp(1,14),id:1,to:'hanneke',what:'best',until:stamp(3,49)},{k:'kept',at:stamp(1,27),vow:1});m.next=2
+ brings('cametrue',m,now({week:27,show:{place:'rome',level:2},where:'after'}),[2])
 }
 { // The last show of an old horse had a name, and then came another one.
  for(const [place,rode,takes] of [['rome',true,[0,1]],['rome',false,[1]],[undefined,true,[2]]] as const){

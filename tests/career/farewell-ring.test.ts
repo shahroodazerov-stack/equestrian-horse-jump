@@ -7,9 +7,9 @@ import {coursesAt,stops,visit} from '../../content/circuit'
 import {plant} from '../show/planted'
 import {rests,strideFor} from '../../web/career/last/body'
 import {boards,clears,cuts,lasts,lens,setOf,type Name} from '../../web/career/last/shots'
-// All courses of all places take two minutes. Each place comes with four of them, and ALL=1
+// All courses of all places take two minutes. Each place comes with half of them, and ALL=1
 // takes the rest as well.
-const rings=stops.flatMap((s,i)=>coursesAt(i).flatMap((_,k)=>{if(!process.env.ALL&&k%3!==i%3)return [];const c=visit(coursesAt(i)[k],i,0,s.sand,false,false);return c.mode!==0&&c.mode!==3||c.land?[]:[1,-1].map(side=>({name:`${s.city} ${k} ${side}`,c,side:side as 1|-1}))}))
+const rings=stops.flatMap((s,i)=>coursesAt(i).flatMap((_,k)=>{if(!process.env.ALL&&k%2!==i%2)return [];const c=visit(coursesAt(i)[k],i,0,s.sand,false,false);return c.mode!==0&&c.mode!==3||c.land?[]:[1,-1].map(side=>({name:`${s.city} ${k} ${side}`,c,side:side as 1|-1}))}))
 // The places are looked for once in each ring.
 const found=new Map<string,ReturnType<typeof setOf>>()
 const placeIn=(name:string,c:Parameters<typeof setOf>[0],side:1|-1)=>{let q=found.get(name);if(!q){if(side===1)plant(c);found.set(name,q=setOf(c,side))}return q}

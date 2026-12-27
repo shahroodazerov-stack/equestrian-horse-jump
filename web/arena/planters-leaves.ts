@@ -42,10 +42,18 @@ function leafage(low:boolean){
   s.vertexShader='attribute vec4 leaf;uniform vec4 air,landed,passing;varying vec4 vLeaf;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
    {
     // Stems bend from the foot. A horse drags its air along.
-    vLeaf=leaf;float loose=leaf.y*leaf.y*.045*air.y,wave=air.x*2.1+dot(position.xz,vec2(.9,1.3));
+    // What is set out many times (fence-plants.ts) asks the wind where it really stands.
+    vec3 at_=position;
+    #ifdef USE_BATCHING
+    at_=(batchingMatrix*vec4(position,1.)).xyz;
+    #endif
+    vLeaf=leaf;float loose=leaf.y*leaf.y*.045*air.y,wave=air.x*2.1+dot(at_.xz,vec2(.9,1.3));
     vec3 push_=vec3(cos(air.z),0.,sin(air.z))*loose*(.6+.4*sin(wave))+vec3(sin(wave*2.7),.35*sin(wave*3.3),cos(wave*2.3))*loose*.18;
-    vec2 r_=position.xz-passing.xy;float k_=leaf.y*leaf.y*exp(-dot(r_,r_)/6.5);push_+=vec3(passing.z,0.,passing.w)*k_*(.013+.007*sin(wave*7.));
-    vec2 g_=position.xz-landed.xy;float d_=length(g_);if(landed.z>=0.)push_+=vec3(g_.x,.35*d_,g_.y)/max(d_,.3)*leaf.y*leaf.y*landed.w*.11*exp(-d_*d_/16.-landed.z*2.5)*sin(landed.z*21.-d_*1.7);
+    vec2 r_=at_.xz-passing.xy;float k_=leaf.y*leaf.y*exp(-dot(r_,r_)/6.5);push_+=vec3(passing.z,0.,passing.w)*k_*(.013+.007*sin(wave*7.));
+    vec2 g_=at_.xz-landed.xy;float d_=length(g_);if(landed.z>=0.)push_+=vec3(g_.x,.35*d_,g_.y)/max(d_,.3)*leaf.y*leaf.y*landed.w*.11*exp(-d_*d_/16.-landed.z*2.5)*sin(landed.z*21.-d_*1.7);
+    #ifdef USE_BATCHING
+    push_=push_*mat3(batchingMatrix)/dot(batchingMatrix[0].xyz,batchingMatrix[0].xyz);
+    #endif
     transformed+=push_;
    }`)
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vLeaf;')
@@ -93,12 +101,17 @@ function leafage(low:boolean){
  return m
 }
 const cloths:({lit:T.MeshStandardMaterial,cast:T.MeshDepthMaterial}|undefined)[]=[]
-const material=(low:boolean)=>{
- const cloth=cloths[Number(low)]??={lit:leafage(low),cast:cloths[Number(!low)]?.cast??new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,alphaTest:.4,side:T.DoubleSide,map:sheet})}
+// `many` is the same for a mesh that is set out many times: a shader of its own, so that the
+// two do not take turns with one material.
+const material=(low:boolean,many=0)=>{
+ const cloth=cloths[Number(low)+2*many]??={lit:leafage(low),cast:cloths[Number(!low)+2*many]?.cast??new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,alphaTest:.4,side:T.DoubleSide,map:sheet})}
  if(!sheet.name){early.add(cloth.lit);early.add(cloth.cast)}
  if(typeof fetch!=='undefined')loadGreens().catch(()=>{})
  return cloth
 }
+export const greens=(low:boolean)=>material(low,1)
+// The breeze runs on the clock of the room. It decides nothing.
+export const breeze=()=>{const t=performance.now()/1000;air.value.set(t,.51+.25*sin(1.92*t)+.09*cos(2.3*t),1.01+.15*sin(1.51*t),0)}
 export type Card={yaw?:number,pitch?:number,roll?:number,tint?:T.Color,ao?:number,sway?:number,bloom?:boolean,n?:P3,dull?:number,bend?:number}
 const unripe=new T.Color(.46,.60,.24),faded=new T.Color(.44,.44,.29)
 const q=new T.Quaternion(),e=new T.Euler(),v=new T.Vector3(),w=new T.Vector3(),white=new T.Color(1,1,1),straw=new T.Color(0xc9b48c),palmGreen=new T.Color(.40,.585,.43)
@@ -319,8 +332,7 @@ export class Leaves{
   const g=new T.BufferGeometry(),f=(a:number[],n:number)=>new T.BufferAttribute(new Float32Array(a),n)
   g.setAttribute('position',f(this.pos,3));g.setAttribute('normal',f(this.nor,3));g.setAttribute('uv',f(this.uv,2));g.setAttribute('color',f(this.col,3));g.setAttribute('leaf',f(this.leaf,4));shadeOf(g,this.idx,this.cast)
   const {lit,cast}=material(this.low),m=new T.Mesh(g,lit);m.customDepthMaterial=cast;m.castShadow=m.receiveShadow=true;m.name='Greens'
-  // The breeze runs on the clock of the room. It decides nothing.
-  m.onBeforeRender=()=>{const t=performance.now()/1000;air.value.set(t,.51+.25*sin(1.92*t)+.09*cos(2.3*t),1.01+.15*sin(1.51*t),0)}
+  m.onBeforeRender=breeze
   return m
  }
 }

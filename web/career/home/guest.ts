@@ -48,7 +48,7 @@ export function prepare(d:Duel,core:(version:number)=>WebAssembly.Module=coreOf)
  const guest=guestOf(d.course,{name:d.who.n,team:d.who.t,horse:d.horse},d.want);guest.stake=d.stake
  return find(keyOf(d),guest,()=>{
   const {entry:_,...course}=d.course
-  return {course,want:{...d.want,status:0},mount:mountOf(d.mount),look:undefined,seed:d.seed,tries:rides,version:versionFor(0),ground:groundOf(course),near}
+  return {course,want:{...d.want,status:0},mount:mountOf(d.mount),look:undefined,seed:d.seed,tries:rides,version:versionFor(0),ground:groundOf(course,versionFor(0)),near}
  },r=>{guest.ride=r;guest.time=cents(r.result.time);guest.faults=r.result.score},core)
 }
 // A round that stands on a sheet, for the rematch. The sheet stays what counts: a ride that

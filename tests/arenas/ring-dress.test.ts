@@ -22,10 +22,12 @@ for(let site=0;site<stops.length;site++)for(const [n,own] of coursesAt(site).ent
  const {things,groups,tris}=sc.userData.ringThings as {things:Disc[],groups:number,tris:number}
  courses++;least=min(least,groups)
  assert(tris<=(low?share.low:share.high),at+': '+tris+' triangles')
- // Tokyo is quiet on purpose, every other ring is full: a smaller one has as much for each acre.
+ // Half as many as before round 21: a real ring is sand and fences, and what stands on it is planted,
+ // larger than it was and in fewer places. Tokyo is quieter still; a smaller ring has as much for each acre.
  const floor=floorOf(c)
- assert(groups>=(stops[site].city==='Tokyo'?6:low?6:18)*partOf(floor),at+': only '+groups+' groups')
+ assert(groups>=(stops[site].city==='Tokyo'?4:low?4:9)*partOf(floor),at+': only '+groups+' groups')
  const jumps=c.g.filter(g=>g.k)
+ assert(groups<=(low?13:22),at+': '+groups+' groups, the ring is full again')
  for(const t of things){
   const p=[t.x,-t.z],where=at+': a thing at '+t.x.toFixed(1)+', '+t.z.toFixed(1)
   assert(inside(floor,t.x,t.z)-t.r>.8,where+' stands in the rail')

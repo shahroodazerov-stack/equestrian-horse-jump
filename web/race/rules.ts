@@ -28,10 +28,10 @@ export class Racer{
  // Seconds with everything that he owes, once he is home.
  home?:number
  private readonly help:number
- constructor(core:WebAssembly.Module,readonly side:Lane,horse:number,aids:Aids,course:Course,things?:Things){
+ constructor(core:WebAssembly.Module,readonly side:Lane,horse:number,aids:Aids,course:Course,ground:Parameters<typeof groundOf>[0],things?:Things){
   this.help=packAssists(aids,version)
-  // Both horses can do the same. Only the riders decide.
-  this.run=new Run(core,course,horse,this.help,0,0,undefined,{version,mount:{...neutral},ground:groundOf(course),things})
+  // Both horses can do the same, on the same ground. Only the riders decide.
+  this.run=new Run(core,course,horse,this.help,0,0,undefined,{version,mount:{...neutral},ground:groundOf(ground,version),things})
   this.rec=this.run.rec;this.run.follow=this.rec.follow=aids.line
   this.run.steadies=!!aids.turn&&!aids.line;this.run.starts=!aids.takeOff;this.run.gives=aids.takeOff
  }
@@ -60,7 +60,7 @@ export class Race{
  // Ticks since both stand there, and when they were sent off.
  ticks=0;private from=-1;private end?:number;private first?:number
  constructor(core:WebAssembly.Module,readonly which:Which,horses:readonly [number,number],aids:readonly [Aids,Aids],things?:Things){
-  const one=(side:Lane)=>new Racer(core,side,horses[side],aids[side],laneOf(side,which.site,which.tall),things)
+  const one=(side:Lane)=>new Racer(core,side,horses[side],aids[side],laneOf(side,which.site,which.tall),laneOf(0,which.site,which.tall),things)
   this.riders=[one(0),one(1)]
  }
  count(){if(this.from<0)this.from=this.ticks+counts*second}

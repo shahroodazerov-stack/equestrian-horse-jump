@@ -18,6 +18,7 @@ import {loadCore,newest} from '../../web/riding-core'
 import {Run} from '../../web/run'
 import {settle} from '../../web/wild-homes'
 import {relief} from '../../web/wild-relief'
+import {sampleGround} from '../../tools/riding/sample'
 
 globalThis.fetch=(async(u:string)=>{const b=readFileSync('public/'+String(u).replace('./',''));return {ok:true,arrayBuffer:async()=>b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),json:async()=>JSON.parse(b.toString())}}) as unknown as typeof fetch;console.warn=()=>{}
 const only=process.argv[2]?.split(','),high=1.9,back=7.2,most=5
@@ -27,7 +28,7 @@ for(const c of trails){
  growRooms(r,[...homes.solid.map(o=>({x:o.x,v:-o.z,r:o.w+1})),...homes.keep.slice(before),...homes.keep.filter(k=>k.field)],homes.keep,false)
  const cells=new Map<string,{x:number,v:number,w:number,t:number,kind:string,m:number}[]>(),key=(x:number,v:number)=>Math.floor(x/4)+','+Math.floor(v/4)
  for(const f of companyOf(r,false)){if(f.over)continue;const k=key(f.x,f.v),o={x:f.x,v:f.v,w:kinds[f.kind].wide*f.s*.8,t:f.tall,kind:f.kind,m:f.m},l=cells.get(k);if(l)l.push(o);else cells.set(k,[o])}
- const version=newest(c.mode),k=skills.prompted,run=new Run(await loadCore(version),c,0,packAssists(k.help),0,3,undefined,{version,mount:{...neutral,...traitsOf(0)}}),rider=new Rider(c,k,'1'),line:[number,number][]=[];let lost=0,longest=0,where='',all=0
+ const version=newest(c.mode),k=skills.prompted,run=new Run(await loadCore(version),c,0,packAssists(k.help),0,3,undefined,{version,mount:{...neutral,...traitsOf(0)},ground:sampleGround(c)}),rider=new Rider(c,k,'1'),line:[number,number][]=[];let lost=0,longest=0,where='',all=0
  while(!run.finished&&run.s[0]<42000){
   run.step(rider.ride(run.s));if(run.s[0]%12)continue
   const x=run.s[1],v=run.s[2];line.push([x,v]);if(run.s[4]<3){lost=0;continue}let j=line.length-1;while(j>0&&Math.hypot(line[j][0]-x,line[j][1]-v)<back)j--

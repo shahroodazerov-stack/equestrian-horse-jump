@@ -40,7 +40,7 @@ const undo:Record<string,number[]>={
  london:[0.84,0.87,1.06],
  versailles:[0.97,1.00,1.15],
  wellington:[1.07,1.11,1.26],
- miami:[1.49,1.64,2.18],
+ miami:[1.20,1.36,1.74],
  newyork:[1.10,1.12,1.34],
  mexico:[1.26,1.23,1.30],
  rio:[1.05,1.07,1.19],
@@ -53,10 +53,26 @@ const undo:Record<string,number[]>={
 }
 // How much of the colour of the sand is the light of the place. Undefined where nothing is taken back.
 export const dyed=(site:number)=>undo[stops[site].place??stops[site].scene] as number[]|undefined
+// Where the earth of a country has a colour of its own, the ring has it too: the yellow
+// marl of Andalusian bullrings, dark volcanic sand round Tokyo, crushed brick, tezontle,
+// honey-coloured sandstone. As it looks in the finished picture, in sRGB.
+export const soil:Record<string,number[]>={
+ vejer:[227,186,120],
+ tokyo:[199,172,145],
+ london:[223,180,151],
+ versailles:[221,188,140],
+ chantilly:[218,183,136],
+ shanghai:[186,166,147],
+ rio:[239,207,166],
+ sydney:[221,180,135],
+ miami:[250,230,210],
+ mexico:[227,180,148],
+ alula:[222,160,116]
+}
 // The surveyed colour of a place keeps its lightness and most of its hue. Seen
 // from the ring sand is far greyer than on a sunny photograph of it.
 function quartz(c:number[],site:number){
- const mid=.3*c[0]+.59*c[1]+.11*c[2],calm=stops[site].footing?c.map(v=>mid+(v-mid)*.62):c
+ const mid=.3*c[0]+.59*c[1]+.11*c[2],own=soil[stops[site].place??stops[site].scene],calm=own??(stops[site].footing?c.map(v=>mid+(v-mid)*.62):c)
  const by=dyed(site)
  return by?calm.map((v,i)=>255*(((v/255)**2.2)/by[i])**(1/2.2)):calm
 }

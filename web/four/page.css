@@ -1,0 +1,49 @@
+/* The final on four horses: a scoreboard of four by four over the arena. Beneath each horse stands
+   what one hears about it, because that is what one looks for between two rides. */
+.fourpage.panel{display:flex;flex-direction:column;align-items:stretch;padding:4.6vh var(--edge) 3.6vh}
+.fourpage>:is(header,footer){flex:none}
+.fourpage>:not(.ground){position:relative}
+.fourpage h1{font-size:min(4.6rem,9.6vh);letter-spacing:-.036em;margin-left:-.04em}
+.fourpage h1 sup{font-size:.42em;letter-spacing:0;vertical-align:.92em;line-height:0}
+.fourpage>header p{margin:.7rem 0 0;max-width:none;font-size:1.46rem;font-weight:620;font-stretch:80%;line-height:1.15;color:var(--white)}
+.fourpage .body{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:min(2rem,3.4vh);max-width:none;width:100%}
+.fourpage .scroll{max-height:none;overflow:auto}
+.fourpage .swap{width:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}
+.fourpage .swap :is(th,td){padding:min(.7rem,1.2vh) .8rem;text-align:left;vertical-align:middle;border:0;background:none;color:var(--white)}
+.fourpage .swap thead th{white-space:normal;vertical-align:top;font-weight:760;font-size:1.3rem;font-stretch:110%;letter-spacing:-.01em}
+.fourpage .swap thead>tr>td{width:22%}
+.fourpage .swap thead .sum{width:8%}
+.fourpage .swap thead .off{width:12.5%}
+.fourpage .swap thead b{white-space:nowrap;font-weight:inherit}
+.fourpage .swap small{display:block;white-space:normal;margin-top:.25rem;font-size:.95rem;font-weight:560;font-stretch:84%;line-height:1.2;letter-spacing:0}
+.fourpage .swap tbody tr{border-top:1px solid rgb(255 255 255/.22)}
+.fourpage .swap tbody th{font-size:1.2rem;font-weight:640;font-stretch:84%}
+.fourpage .swap tbody th .fl{width:1.7rem;height:auto;margin-right:.7rem;vertical-align:-.1em}
+.fourpage .swap tbody td{font-size:min(2.1rem,4.4vh);font-weight:620;font-stretch:80%;line-height:1}
+.fourpage .swap tbody td small{display:inline;margin-left:.5rem}
+.fourpage .swap tbody .sum{font-weight:820}
+.fourpage .swap tbody .me :is(th,td){font-weight:820}
+.fourpage .swap tbody .me{background:rgb(255 255 255/.12)}
+.fourpage .swap tbody td.now{font-size:1.2rem;background:var(--white);color:rgb(var(--night))}
+.fourpage .says{margin:0;max-width:64rem;font-size:1.3rem;line-height:1.3;color:var(--white)}
+@media (max-width:760px),(max-aspect-ratio:10/11){
+ .fourpage.panel{padding:3vh var(--edge) 2vh}
+ #ui[data-page] .fourpage.panel .ground{height:100%}
+ .fourpage h1{font-size:2.3rem}
+ .fourpage>header p{font-size:1.1rem;margin-top:.4rem}
+ .fourpage .swap{min-width:46rem}
+ .fourpage .swap thead>tr>td{width:25%}
+ .fourpage .says{font-size:1.1rem}
+}
+@media (max-height:590px) and (min-aspect-ratio:11/10){
+ .fourpage h1{font-size:min(2.2rem,8.8vh)}
+ .fourpage>header p{font-size:1.1rem;margin-top:.3rem}
+ .fourpage .swap thead th{font-size:1.05rem}
+ .fourpage .swap small{font-size:.86rem}
+ .fourpage .swap tbody th{font-size:1rem}
+ .fourpage .says{font-size:1.05rem}
+ .fourpage .body{gap:1.4vh}
+}
+.fourpage .hint{margin:0;min-height:1.3em;font-size:1.1rem;line-height:1.3;color:rgb(255 255 255/.78)}
+.fourpage .swap .see{all:unset;cursor:pointer;padding:.12em .3em;margin:-.12em -.3em;text-decoration:underline;text-decoration-thickness:.07em;text-underline-offset:.16em}
+.fourpage .swap .see:is(:hover,:focus-visible){background:var(--white);color:rgb(var(--night));text-decoration:none}

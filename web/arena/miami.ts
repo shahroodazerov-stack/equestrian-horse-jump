@@ -12,9 +12,10 @@ import {asleep,hotel,type Hotel} from './hotels'
 import {lot,motor,washed} from './lived'
 import {plan as city} from '../skyline/miami'
 import {Face,limb,membrane,neon,type Tube} from './joinery'
+import {pool} from './masonry'
 import {P,begin,type Work} from './parts'
 import type {Setting} from './places'
-import {aired} from './sward'
+import {aired,ripple} from './sward'
 import {paint,settle,shelter} from './surfaces'
 
 const {sin,cos,PI,abs,hypot,max,min,round,floor}=Math
@@ -71,13 +72,29 @@ function guard(b:Body,x:number,z:number,yaw:number,c:number[],s:number,low:boole
  b.pipe(P.white(),[at(-2.3,2.2,-1.9),at(-2.3,8.4,-1.9)],k(.05),5);b.leaf(paint('canvas',0x2f9e58),at(-2.3,7.4,-1.9),at(-.7,7.3,-1.7),at(-.7,8.2,-1.8),at(-2.3,8.3,-1.9));b.turn(paint('fibre',0xe9572b),...((p:P3)=>[p[0],p[2]] as [number,number])(at(1.7,0,1.25)),[[k(.12),k(2.5)],[k(.2),k(2.7)],[k(.2),k(3.1)],[k(.05),k(3.3)]],8)
 }
 // A white ship on her way south, seven decks and a raked funnel.
+// The sea begins at SHORE and climbs a little with the distance, else no wave of it would show over the boards.
+const SHORE=104,tideAt=(x:number)=>.04+22*(1-Math.exp(-max(0,x-SHORE)/420))+6*(1-Math.exp(-max(0,x-190)/160))
+function sea(root:T.Object3D,low:boolean){
+ const g=group(root),b=new Body(),F=paint('canvas',0xf4f8f4),T_=paint('glass',0x7fcfc0),W=paint('timber',0x6d5f50)
+ // Green over the sand bar, blue behind it, dark where it falls away to the stream.
+ for(const [x0,x1,c] of [[SHORE,150,0x3d8f82],[150,196,0x1f6f7a],[196,1500,0x0d3f5e]] as const){const m=pool(g,{x0,x1,z0:-1000,z1:760,y:0,colour:c,name:'Atlantic',lift:[2000,3000,1]}),p=m.geometry.getAttribute('position') as T.BufferAttribute;for(let i=0;i<p.count;i++)p.setY(i,tideAt(p.getX(i)));p.needsUpdate=true}
+ aired(g,2.2,1.2)
+ // Three lines of surf. Each breaks in pieces, stands up as a green lip with white on it and runs out over the sand.
+ const step=low?14:5;for(const [o,h] of [[4,.55],[17,.90],[41,.60]] as const)for(let z=-330;z<250;z+=step){const f=ripple(z*.021+o,o)*1.9-.95+.3*(lot([z,o,1])-.5);if(f<.12)continue;const at=(q:number)=>SHORE+o+3.4*sin(q*.031+o)+2*sin(q*.11+o*3),H=(q:number)=>h*max(.15,min(1,ripple(q*.021+o,o)*1.5-.3)),e=z+step*(.9+.2*lot([z,2,o])),x0=at(z),x1=at(e),y0=tideAt(x0),y1=tideAt(x1)
+  b.leaf(T_,[x0-.3,y0,z],[x1-.3,y1,e],[x1+.25,y1+H(e)*.7,e],[x0+.25,y0+H(z)*.7,z],[0,0,1]);b.leaf(F,[x0-.15,y0+H(z)*.55,z],[x1-.15,y1+H(e)*.6,e],[x1+.7,y1+H(e),e],[x0+.7,y0+H(z),z],[0,0,1]);b.leaf(F,[x0+.7,y0+H(z),z],[x1+.7,y1+H(e),e],[x1+3.6*f,y1+.10,e],[x0+3.2*f,y0+.10,z],[0,0,1]);if(o<20)b.leaf(F,[x0-1.2-2.2*f,tideAt(x0-2)+.05,z],[x1-1.0-1.6*f,tideAt(x1-2)+.05,e-.6],[x1-.2,y1+.05,e],[x0-.2,y0+.05,z],[0,0,1])}
+ // What a storm has left of the fishing pier. The pelicans hold it now.
+ for(let i=0;i<13;i++)for(const s of [-1,1]){const q=lot([i,s,4]);if(q<.2)continue;const x=SHORE+2+i*4.6,z=-58+s*2.1+.5*q,y=tideAt(x),t=y+1.5+2.4*q-.05*i;b.pipe(W,[[x+.3*(q-.5),y-1,z],[x,t,z]],.24,low?5:8,.20);if(i<8&&q>.62)b.bar(W,[x,t-.5,z-s*4.4],[x,t-.4,z],.24,.24);if(q>.45&&i%2===0){const C=paint('canvas',0x8d8578),D=paint('canvas',0xeee6d2),Y=paint('timber',0xc99a5a);b.pipe(C,[[x-.5,t+.12,z],[x-.2,t+.3,z],[x+.2,t+.42,z],[x+.35,t+.40,z]],.12,6,.22,true);b.pipe(D,[[x+.3,t+.42,z],[x+.46,t+.75,z],[x+.36,t+1.02,z],[x+.44,t+1.16,z]],.10,6,.085,true);b.pipe(Y,[[x+.46,t+1.14,z],[x+.86,t+.82,z]],.07,5,.02)}}
+ const k=group(root);b.into(k);settle(k,{cast:false});aired(k,1,1.1);k.name='Surf and pier'
+}
 function ship(root:T.Group,low:boolean){
  const b=new Body(),W=paint('steel',0xfbf9f2),N=paint('steel',0x1f3f63),G=paint('glass',0x35545f),n=low?14:30,L=96,rim=(t:number,q:number):[number,number]=>{const u=-1+2*t;return [u*L*(u>0?1+.07*q:1),13*(1-max(0,u)**2.6)*(1-.22*max(0,-u)**4)]}
  for(let i=0;i<n;i++)for(const e of [-1,1])for(const [m,y0,y1] of [[N,-1,6],[W,6,14]] as [T.Material,number,number][]){const a=rim(i/n,y0/14),c=rim((i+1)/n,y0/14),d=rim((i+1)/n,y1/14),g=rim(i/n,y1/14),p:P3[]=[[a[0],y0,e*a[1]],[c[0],y0,e*c[1]],[d[0],y1,e*d[1]],[g[0],y1,e*g[1]]];b.quad(m,...(e>0?p:[p[1],p[0],p[3],p[2]]) as [P3,P3,P3,P3])}
  b.slab(W,-2,14,0,170,.6,24);for(let j=0;j<7;j++){const x0=-82+j*3.4,x1=64-j*6.4-(j>4?8:0),y=14.3+j*3;b.slab(W,(x0+x1)/2,y+.6,0,x1-x0,1.3,23-j*.8,'b');b.slab(G,(x0+x1)/2,y+1.9,0,x1-x0-1,1.5,22.2-j*.8,'tb');b.slab(W,(x0+x1)/2,y+2.8,0,x1-x0+1.6,.5,24-j*.8);if(!low)for(let x=x0+2;x<x1;x+=3.6)for(const e of [-1,1])b.slab(W,x,y+1.9,e*(11.2-j*.4),.5,1.6,.4,'tb')}
  for(const x of [-34,-22])limb(b,paint('steel',0xf28f79),[[x,34,0],[x-3.4,46,0]],[[7,9],[6,7.6]],[0,0,1]);b.pipe(W,[[18,35,0],[16,48,0]],.7,6,.2)
- const g=group(root,372,-1.1,-560);g.rotation.y=PI-.36;b.into(g);settle(g,{cast:false});aired(g,1.2,1);g.name='White ship'
- const s=new Body();for(const [x,z,h,c] of [[190,-260,11,0xffffff],[262,-330,12,0xf9a08f],[330,-240,11,0xffffff],[236,-470,12,0x54b9b4],[420,-420,12,0xffffff],[176,-420,11,0xffd36a]]){s.bar(W,[x-3.2,-.6,z],[x+3.4,-.6,z],1.6,.8);s.pipe(P.zinc(),[[x+.6,-.8,z],[x+.6,h,z]],.08,4);s.leaf(paint('canvas',c),[x+.5,.6,z],[x-3.4,.7,z+.6],[x-1.8,h*.6,z+.4],[x+.5,h-.3,z]);s.leaf(paint('canvas',c),[x+3.4,.2,z],[x+.9,.6,z+.4],[x+.85,h*.7,z+.1],[x+.8,h*.74,z])}
+ const g=group(root,372,tideAt(372)-.4,-560);g.rotation.y=PI-.36;b.into(g);settle(g,{cast:false});aired(g,1.2,1);g.name='White ship'
+ const s=new Body();for(const [x,z,h,c] of [[190,-260,11,0xffffff],[262,-330,12,0xf9a08f],[330,-240,11,0xffffff],[236,-470,12,0x54b9b4],[420,-420,12,0xffffff],[176,-420,11,0xffd36a]]){const y=tideAt(x)+.75;s.bar(W,[x-3.2,y-.6,z],[x+3.4,y-.6,z],1.6,.8);s.pipe(P.zinc(),[[x+.6,y-.8,z],[x+.6,y+h,z]],.08,4);s.leaf(paint('canvas',c),[x+.5,y+.6,z],[x-3.4,y+.7,z+.6],[x-1.8,y+h*.6,z+.4],[x+.5,y+h-.3,z]);s.leaf(paint('canvas',c),[x+3.4,y+.2,z],[x+.9,y+.6,z+.4],[x+.85,y+h*.7,z+.1],[x+.8,y+h*.74,z])}
+ // Two close in, seen from the side as they run along the bar.
+ for(const [x,z,h,c] of [[176,34,13,0xf9f4ea],[205,-46,14,0xe8705c],[262,-8,13,0xf4d27a]]){const y=tideAt(x)+.4,q=(u:number,v:number):P3=>[x+.12*v,y+v,z+u];s.bar(paint('steel',0x23435e),q(-4,.3),q(4.2,.45),1.8,.9);s.pipe(P.zinc(),[q(.5,.4),q(.35,h)],.09,4);s.leaf(paint('canvas',c),q(.3,1.4),q(-4.2,1.5),q(-2.1,h*.6),q(.25,h-.2));s.leaf(paint('canvas',c===0xe8705c?0xf9f4ea:c),q(4.2,.9),q(.8,1.3),q(.75,h*.7),q(.7,h*.78))}
  const o=group(root);s.into(o);settle(o,{cast:false});o.name='Sails'
 }
 // The pavement of the drive: cars older than their drivers along the kerb, breakfast under parasols
@@ -97,7 +114,7 @@ function build(m:Making){
  b.slab(paint('stone',0xd9c4b0),-37,.03,-76.5,120,.1,14,'b',[1,0,0]);for(let x=-97,i=0;x<23;i++){const w=min(23-x,3+5*lot([i,3,7]));for(let j=0;j<(low?2:4);j++){const d=14/(low?2:4),t=.82+.24*lot([i,j,2]),c=i%5===2?0x8fb8ae:i%3===1?0xdf9d90:0xf1e2cd;washed(b,[t,t*.99,t*.97],()=>b.slab(paint('stone',c),x+w/2,.085,-83.5+(j+.5)*d,w-.09,.03,d-.09,'b'))}x+=w}
  b.slab(white(),-37,.5,-69.2,118,1,.6,'b',[1,0,0]);b.slab(paint('render',0x67bfb9),-37,1.05,-69.2,118.4,.14,.8,'',[1,0,0])
  for(let i=0,c=low?16:64;i<c;i++)k.person(-90+110*k.r(),.1,-71-10*k.r(),false,(k.r()-.5)*2+(k.r()<.4?PI:0));for(let i=0,c=low?8:34;i<c;i++)k.person(22+54*k.r(),-.05,-66-24*k.r(),k.r()<.3,k.r()*6)
- ship(land,low)
+ sea(land,low);ship(land,low)
  stand({...m,at:side1(),side:1},tubes);{const on=m.night||!!m.evening;neon(land,on?tubes:asleep(tubes),on?3:.62)}const root=end();root.name='Deco hotels';return root
 }
 const side1=()=>{const o=new T.Object3D();o.position.set(-45,0,0);o.rotation.y=PI/2;return o}

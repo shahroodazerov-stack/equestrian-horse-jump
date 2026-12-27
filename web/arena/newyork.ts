@@ -13,11 +13,12 @@ import {along,Body,type P3} from './body'
 import {Face,bracket} from './joinery'
 import {boxes,herd,loft,schooling,strung,tables} from './far-end'
 import {cooler,downpipe,lot,washed} from './lived'
+import {pool} from './masonry'
 import {bark,black,girder,leg,steel,transfer} from './newyork-quay'
 import {officers,storehouse} from './newyork-row'
 import {P,begin,fence,flight,words,type Work} from './parts'
 import type {Setting} from './places'
-import {paintBoard,sponsors} from './sponsors'
+import {houseOf,paintBoard} from './sponsors'
 import {aired} from './sward'
 import {plan as city} from '../skyline/newyork'
 import {paint,settle,shelter} from './surfaces'
@@ -172,6 +173,9 @@ function waterfront(m:Making,k:Work,land:T.Group){
   // Cast lamps with two globes.
   const u=x+5.2;b.turn(black(),u,-79.8,[[.2,.12],[.16,.5],[.08,.75],[.06,3.6],[.09,3.7],[.05,3.9]],low?6:10);b.pipe(black(),[[u-.55,4.05,-79.8],[u-.4,3.75,-79.8],[u,3.65,-79.8],[u+.4,3.75,-79.8],[u+.55,4.05,-79.8]],.035,5);for(const s of [-1,1]){const c=paint('glass',0xf2efe2);b.turn(c,u+s*.55,-79.8,[[.05,4.05],[.2,4.15],[.24,4.32],[.18,4.5],[0,4.58]],low?7:12)}}
  for(let i=0,c=low?26:90;i<c;i++){const x=-24+88*r(),z=-66.5-11*r()**1.6,t=(r()-.5)*1.6+(r()<.3?PI:0);if(x<6||x>17)k.person(x,.12,z,false,t)}
+ // Seen from the saddle the river was as pale as the sky and nobody took it for water. It gets the dark of
+ // deep water by day; between the bar and the carts nothing stands before it. At night the lamps have it.
+ if(!m.night)pool(land,{x0:-900,x1:900,z0:-1300,z1:-82.4,y:level+.12,colour:0x24586a,name:'The river by day',lift:[210,760,1.5]})
  const hedges:number[][]=[];for(let i=0;i<5;i++)if(i!==1)hedges.push([-18+i*19,-68.6,-6+i*19,-68.6,.1,1.05,.9]);hedgerow(land,hedges,low)
  // A pier shed on the left, its front to the water street, a ferry alongside.
  pier(k,-52,-150,17,low);slip(k,79,-190,12,low);workingPier(k,land,m)
@@ -185,9 +189,9 @@ function workingPier(k:Work,land:T.Group,m:Making){
  const {b,r}=k,low=m.low,y=.12,K=black(),Z=paint('zinc',0xb9bfc0)
  // Two boxes below, one across them, a terrace on the rest. Doors open, bulbs along the edge.
  {const crate=(x:number,v:number,z:number,yaw:number,L:number,c:number,open:boolean)=>{const f=new Face(b,x,y+v,z,yaw),C=paint('sheet',c),h=2.59,d=2.44,n=low?10:Math.round(L/.28);for(let i=0;i<n;i++){const u0=-L/2+i*L/n,u1=u0+L/n,o=i%2?.05:0,t=.88+.16*lot([x,i,v]);if(open&&u0>-L*.36&&u1<L*.30)continue;washed(b,[t,t*.99,t*.97],()=>{f.box(C,u0,u1,.12,h-.12,-.1,o,'k')})}f.box(C,-L/2,L/2,0,h,-d,-d+.05,'');for(const s of [-1,1])f.box(C,s*L/2-.06,s*L/2+.06,0,h,-d,.06,'');for(const [a,e] of [[0,.14],[h-.14,h]])f.box(C,-L/2-.04,L/2+.04,a,e,-d-.03,.07,'');f.box(C,-L/2,L/2,h-.06,h,-d,0,'');if(open){f.box(paint('render',0x2e2720),-L*.36,L*.30,.14,h-.14,-1.9,-1.85,'k');f.box(paint('timber',0xa9825a),-L*.34,L*.28,.14,1.12,-.5,.12,'');for(let i=0;i<(low?1:4);i++)k.person(...f.at(-L*.28+L*.5*r(),.14,-1),false,yaw);for(let i=0;i<(low?2:6);i++)k.person(...f.at((r()-.5)*L*.7,0,.9+1.2*r()),false,yaw+PI+(r()-.5));f.box(C,-L*.36,L*.30,h-.1,h-.02,0,1.5,'');for(const s of [-.36,.30])b.pipe(Z,[f.at(L*s,h-.1,1.45),f.at(L*s,h+.55,.05)],.02,4)}}
-  crate(-13.2,0,-75.4,.03,12.2,0x8a3a2c,true);crate(-.2,0,-75.9,-.02,12.2,0x2f5560,false);crate(-10.4,2.62,-76.3,-.05,12.2,0xb08a3a,true)
-  const f=new Face(b,.6,y+2.62,-75.9,-.02);for(const s of [-5.2,5.4])for(const o of [-2.2,-.1])f.box(Z,s-.03,s+.03,0,1.1,o-.03,o+.03,'b');for(const v of [.55,1.08])f.box(Z,-5.2,5.4,v-.02,v+.02,-.12,-.08,'');for(let i=0;i<(low?4:14);i++)k.person(...f.at(-4.8+9.8*r(),0,-.4-1.6*r()),false,(r()-.5)*1.1)
-  tables(k,[[1.6,-76.8],[4.7,-77.2]],y+2.62,[0xefe8d6,0xd9b25f],211)}
+  crate(-21.2,0,-75.4,.03,12.2,0x8a3a2c,true);crate(-8.2,0,-75.9,-.02,12.2,0x2f5560,false);crate(-18.4,2.62,-76.3,-.05,12.2,0xb08a3a,true)
+  const f=new Face(b,-7.4,y+2.62,-75.9,-.02);for(const s of [-5.2,5.4])for(const o of [-2.2,-.1])f.box(Z,s-.03,s+.03,0,1.1,o-.03,o+.03,'b');for(const v of [.55,1.08])f.box(Z,-5.2,5.4,v-.02,v+.02,-.12,-.08,'');for(let i=0;i<(low?4:14);i++)k.person(...f.at(-4.8+9.8*r(),0,-.4-1.6*r()),false,(r()-.5)*1.1)
+  tables(k,[[-6.4,-76.8],[-3.3,-77.2]],y+2.62,[0xefe8d6,0xd9b25f],211)}
  // Carts: a box of quilted steel on two wheels, one umbrella each and never the same one.
  for(const [i,[x,z,yaw,c1,c2]] of ([[13.4,-74.6,.12,0xd9a53a,0xf2ecdc],[20.8,-75.6,-.1,0x2f5f86,0xd9a53a],[29.6,-74.2,.2,0xb8402f,0xf2ecdc],[37.8,-75.8,0,0x3f6b4c,0xf2ecdc]] as [number,number,number,number,number][]).entries()){const f=new Face(b,x,y,z,yaw),lean=.12*Math.sin(i*5);f.box(paint('zinc',0xc9cdcd),-1.1,1.1,.42,1.18,-.42,.42,'');f.box(paint('sheet',c1),-1.02,1.02,.5,.82,.42,.44,'k');f.box(paint('glass',0x87979a),-.9,.3,1.18,1.6,-.3,.3,'b');for(const s of [-.62,.62]){const p=f.at(s,.3,.46);b.pipe(K,[f.at(s,.3,.40),f.at(s,.3,.5)],.3,low?8:14,.3,true);void p}
   b.pipe(paint('timber',0xd9cba8),[f.at(.75,1.1,0),f.at(.75+lean,2.75,0)],.025,5);const n=8,q=(t:number):P3=>f.at(.75+lean+1.25*Math.cos(t),2.3,1.25*Math.sin(t)),top=f.at(.75+lean,2.78,0);for(let j=0;j<n;j++){const a=j*2*PI/n+i,e=(j+1)*2*PI/n+i,M=paint('canvas',j%2?c1:c2);b.tri(M,top,q(e),q(a));b.tri(M,top,q(a),q(e));const l=(v:P3):P3=>[v[0],v[1]-.18,v[2]];b.leaf(M,l(q(e)),l(q(a)),q(a),q(e))}
@@ -220,7 +224,7 @@ function tug(root:T.Group,x:number,z:number,yaw:number,low:boolean){const g=grou
 function build(m:Making){
  const {k,end}=begin(m,()=>1,501),land=group(m.sc);land.name='Harbour';viaduct(m,k,land);waterfront(m,k,land);officers(k,-34.6,92.4,PI-.05,m.low);storehouse(k,-7.6,93,PI+.07,m.low)
  // The board hangs in a frame of riveted steel.
- const {b}=k,S=steel(),{x,z}=board;for(const s of [-1,1]){leg(b,S,x+s*9.6,z-1,0,12.6,1,m.low)}girder(b,S,[x-10.2,12.4,z-1],[x+10.2,12.4,z-1],1.1,m.low);girder(b,S,[x-9.6,2.2,z-1],[x+9.6,2.2,z-1],.7,m.low);for(const s of [-1,1])bracket(b,S,[x+s*9.1,10.6,z-1],[x+s*6.9,12.4,z-1],.09);const p=k.print.face('gantry',900,72,(c,w,h)=>paintBoard(c,sponsors[2],w,h));k.print.board(x,12.95,z-.78,13,1.02,p)
+ const {b}=k,S=steel(),{x,z}=board;for(const s of [-1,1]){leg(b,S,x+s*9.6,z-1,0,12.6,1,m.low)}girder(b,S,[x-10.2,12.4,z-1],[x+10.2,12.4,z-1],1.1,m.low);girder(b,S,[x-9.6,2.2,z-1],[x+9.6,2.2,z-1],.7,m.low);for(const s of [-1,1])bracket(b,S,[x+s*9.1,10.6,z-1],[x+s*6.9,12.4,z-1],.09);const p=k.print.face('gantry',900,72,(c,w,h)=>paintBoard(c,houseOf(21),w,h));k.print.board(x,12.95,z-.78,13,1.02,p)
  const root=end();root.name='Harbour works';return root
 }
 export const board={x:-34,y:.2,z:-67.5}
@@ -239,5 +243,5 @@ export const newyork:Setting={
  roofs:{1:{build:stand,way:'brick',open:shade,full:.8}},build,
  fair:{open:[false,false,true,false],clear:[640,42,30,24],halls:2,shops:1,boxes:1,rows:[],cameras:[[51.8,68.5,0]]},
  land:{keep:(x,z,h)=>z>-63&&(h>0||!felled(x,z))&&!(h>20&&x<-130&&x>-160&&z>80&&z<110)&&!(x>45&&z<8&&x<420&&(h<1||h>9))&&!(x>45&&x<74&&z<64)&&!(x<-44&&x>-84&&abs(z)<66),town,quay,city,mark:m=>m.k==='freedom'?undefined:m,
-  plants:[...elders,...[[-23,-81.5,8.5],[5.2,-81.2,9],[33,-80.8,7.6],[66,-83,9.5]].map(([x,z,h],i)=>({kind:'olive' as const,x,z,h,w:h*.62,yaw:i*2.1,tint:.95+.1*(i%3),up:.3})),...Array.from({length:4},(_,i)=>({kind:'olive' as const,x:80+4*sin(i*3),z:14+i*15,h:12+3*sin(i*7),w:5.4,yaw:i,tint:.9+.2*sin(i*5)}))]}
+  plants:[...elders,...[[-23,-81.5,8.5],[-14.6,-81.2,9],[33,-80.8,7.6],[66,-83,9.5]].map(([x,z,h],i)=>({kind:'olive' as const,x,z,h,w:h*.62,yaw:i*2.1,tint:.95+.1*(i%3),up:.3})),...Array.from({length:4},(_,i)=>({kind:'olive' as const,x:80+4*sin(i*3),z:14+i*15,h:12+3*sin(i*7),w:5.4,yaw:i,tint:.9+.2*sin(i*5)}))]}
 }

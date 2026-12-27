@@ -85,7 +85,7 @@ export class Stroll{
    if(now>rests)c[5]=64
    if(now>rests&&!(floor(s[0])%40)){
     const way=this.look(here,away)
-    if(way.room>leaves||now>rests+steps||free(run.course,s[1]-2.4*sin(s[3]),s[2]-2.4*cos(s[3]))<.8){this.back=false;c[5]=0;run.line=way.path;run.j=0}
+    if(way.room>leaves||now>rests+steps||free(run.course,s[1]-2.4*sin(s[3]),s[2]-2.4*cos(s[3]))<.5){this.back=false;c[5]=0;run.line=way.path;run.j=0}
    }
   }
   if(run.line!.length-run.j<sees&&!this.looking){this.looking=true;if(run.line!.length)later(()=>this.further(later));else this.further(f=>f())}

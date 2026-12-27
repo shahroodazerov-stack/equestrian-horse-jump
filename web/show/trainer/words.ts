@@ -221,6 +221,8 @@ export const after:Readonly<Record<string,string|readonly string[]>>={
  'near-behind':'You were a bit behind him there. Fold when he goes up.',
  'many-behind':'You’re behind him a lot of the time. Look at the next fence, and fold when he goes up.',
  'one-ahead':'You were on his neck before he took off. Wait for him.',
+ // He stopped and you went on over his neck. The same words are true of it.
+ 'one-leaning':'You were on his neck before he took off. Wait for him.',
  'near-ahead':'You went before he did. Wait for his shoulders.',
  'many-ahead':'You keep going before he does. Sit still one beat longer.',
  'one-mouth':'You caught him in the mouth. Give him both reins in the air.',

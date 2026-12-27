@@ -63,6 +63,9 @@ export function cover(sc:T.Scene,actor:T.Group,site:number,night:boolean){
    #ifdef USE_INSTANCING
     canopyVertex=instanceMatrix*canopyVertex;
    #endif
+   #ifdef USE_BATCHING
+    canopyVertex=batchingMatrix*canopyVertex;
+   #endif
    canopyPoint=(modelMatrix*canopyVertex).xyz;
   `)
   shader.fragmentShader=common+shader.fragmentShader.replace('void main() {',`

@@ -6,7 +6,7 @@ import {say,tr} from '../../content/text'
 import {test} from '../../content/tests'
 import {suggested,type Course} from '../../content/courses'
 import * as K from '../career'
-import {ready} from '../career/watch/watch'
+import {old,ready} from '../career/watch/watch'
 import {programs} from '../competition'
 import {personal} from '../field'
 import {button} from '../glyph'
@@ -94,14 +94,15 @@ type Choice=[act:string,name:string,state?:string]
 function choices():[Choice[],Choice[]]{
  const c=app.course,d=c.mode===1,xc=c.mode===2,list=!!(c.entry||app.round),sheet=c.entry?'before-list':'draw'
  const horse:Choice[]=c.entry||app.round&&app.round.stage||dayRidden(c)?[]:[[c.circuit&&!app.round?'circuit':'pair',tr`Horse`]]
- const life=c.entry?app.disk.career:undefined,y=life?.state,seen=life&&(y!.log.length||y!.visit?.live?.me.length)?ready(life):undefined,aids:Choice=['aids',tr`Assists`]
+ const life=c.entry?app.disk.career:undefined,y=life?.state,seen=life&&(y!.log.length||y!.visit?.live?.me.length)?ready(life):undefined,mine=life&&old(life),aids:Choice=['aids',tr`Assists`]
  // At the first show the horse and the tack are given, and all of it can be changed on the second page.
  const plain=newcomer(),tack:Choice[]=chooses(c)?[['tack',tr`Equipment`]]:[]
  // A free ride can be at any time of the day.
  const time:Choice[]=app.briefFrom==='circuit'&&c.circuit&&!app.round&&!app.grandPrix&&hours(c.circuit.site).length>1?[['before-time',tr`Time of day`,times[hourOf(c.circuit)]]]:[]
- // Whoever has to be beaten can be watched, and that stands beside the ride.
- const first:Choice[]=[...(seen?[['watch-lead',seen.text] as Choice]:[]),d?['guide',tr`The test`]:['walk',tr`Walk the course`],...(plain?[]:horse),...(list&&!horse.length&&!plain?[[sheet,tr`Start list`] as Choice]:[]),...(plain?[]:[...tack,...time]),...(seen?[]:[aids])]
- const rest:Choice[]=[...(plain?[...horse,...tack,...time]:[]),...(seen?[aids]:[]),...(list&&(horse.length||plain)?[[sheet,tr`Start list`] as Choice]:[]),...(d?[]:[['guide',tr`Course guide`] as Choice]),
+ const walk:Choice=d?['guide',tr`The test`]:['walk',tr`Walk the course`]
+ // Whoever has to be beaten can be watched, and so can a horse that was yours, and that stands beside the ride.
+ const first:Choice[]=[...(seen?[['watch-lead',seen.text] as Choice]:[]),...(mine?[['watch-old',mine.text] as Choice]:[]),...(mine?[]:[walk]),...(plain?[]:horse),...(list&&!horse.length&&!plain?[[sheet,tr`Start list`] as Choice]:[]),...(plain?[]:[...tack,...time]),...(seen?[]:[aids])]
+ const rest:Choice[]=[...(mine?[walk]:[]),...(plain?[...horse,...tack,...time]:[]),...(seen?[aids]:[]),...(list&&(horse.length||plain)?[[sheet,tr`Start list`] as Choice]:[]),...(d?[]:[['guide',tr`Course guide`] as Choice]),
   ...(xc&&c.g.some(g=>g.alt)?[['before-way',tr`Route`,app.wide?longer(c)>1?tr`Wide, ${longer(c)} s longer`:tr`Wide`:tr`Direct`] as Choice]:[]),...(d||xc?[]:[['design',tr`Plan the turns`] as Choice]),
   ...(app.rehearsal&&xc&&personal(app.disk,c)?[['before-ghost',tr`Best ride`,app.withGhost?tr`On`:tr`Off`] as Choice]:[]),...(d||xc?[]:[['before-walkin',tr`Walk in`] as Choice]),['controls',tr`Controls`]]
  return [first.slice(0,room),[...first.slice(room),...rest]]
@@ -162,8 +163,8 @@ function ride(walkIn:number){
  })
 }
 export const fresh=()=>{more=false}
-// The round of the leader has been found meanwhile: it is one of the choices now.
-export const again=()=>{if(ui.querySelector('.before')&&!ui.querySelector('[data-act=watch-lead]'))redo((document.activeElement as HTMLElement)?.dataset?.act)}
+// The round of the leader or of a horse that was yours has been found meanwhile: it is one of the choices now.
+export const again=()=>{if(ui.querySelector('.before')&&(!ui.querySelector('[data-act=watch-lead]')||!ui.querySelector('[data-act=watch-old]')))redo((document.activeElement as HTMLElement)?.dataset?.act)}
 on('before-ride',()=>ride(0))
 on('before-walkin',()=>ride(1))
 on('before-more',()=>{more=true;redo()})

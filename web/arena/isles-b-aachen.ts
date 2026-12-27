@@ -81,5 +81,5 @@ const glassHouse=near(g=>{
 const timed=manned(glassHouse,[-.75,.50,0,29,.33],[.35,.50,.1,30,.33])
 export const aachen:readonly Isle[]=[
  {name:'The lake and its willow',feet:[[-3.85,0,3.35,4],[-1.95,0,3.25,4],[0,0,3.3,4],[1.95,0,3.25,4],[3.85,0,3.35,4]],build:lake},
- {name:'The glass house of the timekeepers',feet:[[0,0,3.15,7]],build:timed}
+ {name:'The glass house of the timekeepers',out:true,feet:[[0,0,3.15,7]],build:timed}
 ]

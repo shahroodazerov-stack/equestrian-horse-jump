@@ -27,7 +27,7 @@ const seen={came:0,not:0,score:0,first:0,none:0,up:0}
 for(const [level,seed] of [['weak',4],['fair',9],['strong',2]] as const)play({level,seed,seasons:2,on:{leave(at){
   const c=at.career,y=c.state!,v=y.visit!;if(!v.done.some(Boolean))return
   const before=v.was!;ok.ok(before,'A weekend knows how it stood on the way there')
-  const copy=JSON.stringify(c),on=settled(c);ok.equal(JSON.stringify(c),copy,'Looking ahead changes nothing');ok.equal(on.state!.week,y.week+1)
+  const copy=JSON.stringify(c),on=settled(c);ok.equal(JSON.stringify(c),copy,'Looking ahead changes nothing');if(on.season===c.season)ok.equal(on.state!.week,y.week+1);else ok.ok(on.season===c.season+1&&y.week>=48,'After the last show of a year the next one begins')
   const real=structuredClone(c);if(real.state!.visit?.live)delete real.state!.visit.live;K.endWeek(real);ok.equal(K.rankOf(on),K.rankOf(real),'Monday says the same')
   const line=opened(c,before,on);if(line){seen[line.came?'came':'not']++;ok.ok(line.text.length<90,line.text);ok.ok(!/undefined|NaN|!/.test(line.text),line.text)
    const up=/^(\d+)\w+ in the world on Monday, (\d+) places? up/.exec(line.text);if(up){seen.up++;ok.equal(+up[1],K.rankOf(on));ok.equal(+up[2],before.r-K.rankOf(on))}

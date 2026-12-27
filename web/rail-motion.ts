@@ -157,6 +157,8 @@ export class Rails{
     // A pole that lies on the ground settles there as the horse comes near, without a sound.
     const by=met.some(q=>q.k.with>=Met.leg)?'leg':'cup'
     if(by==='cup'&&(met.some(q=>q.k.with===Met.ground)||!part.knocks.some(q=>q.k.with>=Met.leg&&q.tick<=at)))return
+    // As it slips out it may scrape the rim of its cup once more. That is the sound with which it goes over, and no drop into it.
+    if(by==='cup'&&parts.some(p=>p.rail===n&&p.down&&at>=abs(p.down)&&at<abs(p.down)+22))return
     const left=end(k,-1)+end(k+1,-1)+end(k+2,-1),right=end(k,1)+end(k+1,1)+end(k+2,1)
     list.push({...own,by,speed:max(left,right),side:(right-left)/(right+left)})
    })

@@ -66,7 +66,7 @@ const plain=(deg:number,d:number,w:number,h:number,c:string)=>box(d*sin(deg*PI/1
 // Three grain elevators of red planks beside the line, and the open prairie. The
 // city behind it is web/skyline/calgary.ts.
 export function prairie(root:T.Object3D,low:boolean){
- const b=new Body(),R=paint('timber',0x8f3527),W=paint('timber',0xece5d4),K=paint('sheet',0x6e7274),x0=62,z=160
+ const b=new Body(),R=paint('timber',0x9a5226),W=paint('timber',0xece5d4),K=paint('sheet',0x6e7274),x0=62,z=160
  for(let i=0;i<3;i++){
   const f=new Face(b,x0-i*30,-1,z+3*i,PI-.12),s=[1.16,1.04,1.24][i],w=5.8*s,H=20*s,t=3.4*s,h=28.5*s,m=i===1?W:R
   f.boards(m,-w,w,0,H,w,low?1.2:.4);for(const a of [1,2,3])f.turned(w*sin(a*PI/2),0,w*cos(a*PI/2),a*PI/2).boards(m,-w,w,0,H,0,low?1.2:.4)
@@ -75,7 +75,7 @@ export function prairie(root:T.Object3D,low:boolean){
   // The drive shed, its door, and a spout over the track.
   f.box(m,-w-7,-w,0,6.4,-4.4,3.4,'b');b.quad(K,f.at(-w-7.4,6.3,4),f.at(-w,6.3,4),f.at(-w,9.4,-.5),f.at(-w-7.4,9.4,-.5),[1,0,0]);b.quad(K,f.at(-w,6.3,-5),f.at(-w-7.4,6.3,-5),f.at(-w-7.4,9.4,-.5),f.at(-w,9.4,-.5),[1,0,0]);b.tri(m,f.at(-w-7,6.3,3.4),f.at(-w-7,9.3,-.5),f.at(-w-7,6.3,-4.4));f.box(paint('timber',0x4a3a2c),-w-5.4,-w-1.6,0,4.8,3.4,3.5,'k');b.pipe(K,[f.at(1,H*.86,w),f.at(1.6,H*.7,w+2.4),f.at(1.8,H*.45,w+3)],.3,6);f.box(i===1?R:W,-w-.03,w+.03,H*.8,H*.8+1.5,w,w+.05,'k')
  }
- stand(root,b,'Grain elevators')
+ stand(root,b,'Grain elevators',6,3.4)
  ridge(root,{name:'Prairie',h:34,z:470,k:5,murk:1.8,low,wave:2.4,seed:17,cloth:['#a89a58','#c2ab62','#8d8f4e','#b7a058','#7f8748']})
 }
 

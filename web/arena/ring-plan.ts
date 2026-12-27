@@ -10,7 +10,8 @@ const {abs,min,max,atan2,round,sqrt,PI}=Math
 const hypot=(a:number,b:number)=>sqrt(a*a+b*b)
 // A horse on its line keeps this much of the ground for itself.
 export const berth=2.8
-export type Disc={x:number,z:number,r:number,h:number}
+// `foot`: plants at a wing. They are carried by themselves, the wing beside them stays.
+export type Disc={x:number,z:number,r:number,h:number,foot?:boolean}
 const near=(x:number,z:number,a:number[],b:number[])=>{const dx=b[0]-a[0],dz=b[1]-a[1],t=max(0,min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)));return hypot(x-a[0]-t*dx,z-a[1]-t*dz)}
 const W=91,H=121
 // Where the fixed pictures of every ring are taken from, see the notes of the department.
@@ -38,6 +39,7 @@ export function room(c:Course){
  // The way from the gate to the start line, and from there nothing stands before
  // the first question of the course.
  const from=[c.g[0].p[0],54],lead=jumps[0]?[jumps[0].p[0],-jumps[0].p[1]]:[gx,20]
+ const corner=floor.half-abs(gx)<11?-Math.sign(gx):0
  // Where he goes after the finish, and the lap of honour.
  // A little more than he needs, or what stands there pushes him against the boards.
  const rest=Float64Array.from(tracks(c).flatMap(t=>[t.at[0],-t.at[1],t.half+1.2]))
@@ -50,6 +52,8 @@ export function room(c:Course){
   const x=i-sheet.x,z=j-sheet.z;let d=min(floor.half-.3-abs(x),floor.south-.4-z,z+(floor.north-.4))
   // The corners have their own gardens, the gate its swing and its way in.
   d=min(d,hypot(cx-abs(x),(z>0?cz:cn)-z)-2.7,near(x,z,[gx,60],[gx,50])-3.4,hypot(x-gx+1,z-58)-5,near(x,z,from,lead)-5.5,near(x,z,[gx,54.5],from)-2.8)
+  // In a hall with the gate near its corner the board of winners (web/career/arrival/board.ts) has room on one side only.
+  if(corner)d=min(d,near(x,z,[gx+corner*5,55.2],[gx+corner*12,55.2])-1.9)
   for(const [a,b] of stations)d=min(d,hypot(x-a,z-b)-4.6)
   for(const b of boxes){const u=abs((x-b.x)*b.dx+(z-b.z)*b.dz)-b.l,v=abs((x-b.x)*b.dz-(z-b.z)*b.dx)-b.w,q=u>0&&v>0?hypot(u,v):max(u,v);if(q<d)d=q}
   // What is farther off than the nearest thing so far changes nothing, and that is seen without a root.
@@ -70,7 +74,7 @@ export function room(c:Course){
  return {gx,deep:floor.north+67,free:(d:Disc)=>at(d.h>.95?tall:low,d.x,d.z)-d.r}
 }
 export type Room=ReturnType<typeof room>
-export const turned=(items:readonly Disc[],x:number,z:number,ry:number)=>{const c=Math.cos(ry),s=Math.sin(ry);return items.map(d=>({x:x+d.x*c+d.z*s,z:z-d.x*s+d.z*c,r:d.r,h:d.h}))}
+export const turned=(items:readonly Disc[],x:number,z:number,ry:number)=>{const c=Math.cos(ry),s=Math.sin(ry);return items.map(d=>({...d,x:x+d.x*c+d.z*s,z:z-d.x*s+d.z*c}))}
 // How far a place lies beside the line from the gate to the landmark at the far
 // end, in radians: left is negative. `deep` is how far off that end lies.
 export const beside=(at:Room,x:number,z:number)=>{const far=atan2(-at.gx,at.deep);return atan2(x-at.gx,64-z)-far}

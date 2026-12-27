@@ -60,7 +60,7 @@ function check(c:Course,sit:Situation,reader:Reader,memory:ReturnType<typeof fre
   if(k==='u4')ok(!!c.g[c.g.indexOf(ahead!)+1]?.alt,at)
  }
 }
-for(const site of [0,4,6,8,12,14,16,20]){
+for(const site of [0,2,4,6,8,10,12,14,16,18,20,24,26,30]){
  let memory=fresh();const heard=new Set<string>()
  for(const [i,r] of klass(site,site%2+1,5,site+5).entries()){
   const stage=(['first','only','jumpoff'] as const)[i%3],sit=fromSingle(r.c,r.horse,you,field(r.c,r.horse,1),stage)!;check(r.c,sit,read(again(r),empty),memory,site*7+i,`${r.c.name} ${i}`,heard)

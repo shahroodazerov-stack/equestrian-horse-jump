@@ -50,7 +50,7 @@ import {fetchPlace} from './curtain'
 import {nextShow} from './morning'
 import {crowned,takeSoon} from './taken'
 import {clockWords} from './clock-page'
-import {twoWords} from './duel-page'
+import {matchOf} from '../app/match'
 import {betterOver} from '../ride/better'
 import './stage.css'
 import {fitNames,overLines} from './fit'
@@ -154,7 +154,7 @@ function meHtml(horse:number,won:string){
  return `<div class="plate who"><h2>${first?`<small>${first}</small>`:''}<b style="--len:${Math.max(7,name.length)}">${name}</b></h2><p class="rides">${won}${teamFlag(p.team)}<b>${entryName(c,horse)}</b>${world?`<span>${tr`World`} ${world}</span>`:''}</p></div>`
 }
 export function after(){
- const ride=app.lastResult,c=app.course,r=ride.result,q=lay(sheetOf(ride)),a=q.account,session=app.round,own=c.entry?career.after():undefined,two=q.filed?undefined:dueling()?twoWords():clocked()?clockWords():undefined,trail=!two&&!own&&!q.filed&&roaming()&&!practised(ride)?wildWords(q):undefined,at=two?two.at:trail?trail.at:standing(own)
+ const ride=app.lastResult,c=app.course,r=ride.result,q=lay(sheetOf(ride)),a=q.account,session=app.round,own=c.entry?career.after():undefined,two=q.filed?undefined:matchOf(c)?.words()??(clocked()?clockWords():undefined),trail=!two&&!own&&!q.filed&&roaming()&&!practised(ride)?wildWords(q):undefined,at=two?two.at:trail?trail.at:standing(own)
  const final=session?.reason==='Championship complete'?finalRank(session):0,mine=at?.rows.find(k=>k.you),place=at?.waiting||own?.title?0:final&&final<Infinity?final:mine?.place??0
  // Five tries at home with the trainer: how many were right, and what went wrong most.
  const home=tried(ride),atHome=home&&triesOf(c,home,ride.version>=ownBody)
@@ -180,7 +180,7 @@ export function after(){
  const facts=`${opens?`<p class="opens">${opens}</p>`:''}${paid.length?`<p class="paid">${paid.map(p=>`<span>${p}</span>`).join('')}</p>`:''}`,said=two?.big?`<strong>${two.sum}</strong><span>${two.gain}</span>`:trail&&done?`<strong>${trail.sum}</strong><span>${trail.gain}</span>`:`${sum?`<strong>${sum}</strong>`:''}${gain&&!two&&!(opens&&done)?`<span>${gain}</span>`:''}`
  ui.innerHTML=`<div class="cover stage panel over after ${trail?'trail ':''}${head.kind}${out?' out':''}${fresh?'':' settled'}" style="${teamStyle(colourOf(mountOf(c,ride.horse)))}">${whereHtml(q,riders)}<div class="body">
  ${ranks?'':`<div class="top">${large}<div class="sum">${said}${facts}</div></div>`}
- ${show}${ranks&&(said||facts)?`<div class="sum">${said}${facts}</div>`:''}${why?`<p class="why">${why}</p>`:''}${own?.voice??''}${note?`<p class="note">${note}</p>`:''}${first?.text??''}</div>
+ ${show}${ranks&&(said||facts)?`<div class="sum${two?.big?' told':''}">${said}${facts}</div>`:''}${why?`<p class="why">${why}</p>`:''}${own?.voice??''}${note?`<p class="note">${note}</p>`:''}${first?.text??''}</div>
  ${ranks?`<div class="top me">${large}${meHtml(ride.horse,!two&&!trail&&placed(place,app.outcome?.rows.length)?ribbon(place):'')}</div>`:''}
  <footer class="bar"><div class="actions">${list.map((o,i)=>press(o,!i)).join('')}</div><div class="legend"><span>${legend.more}</span>${anew(list)}<button class="crumb" data-act="${q.filed?'back':c.entry?'back':'home'}"><i>${legend.back}</i>${q.filed?tr`Replays`:c.entry?app.disk.career?.state?.visit?tr`The show`:tr`The week`:tr`Main menu`}</button></div></footer></div>`
  announce([whereOf(q),head.big+(head.small??''),trail&&done?trail.sum:sum,trail&&done?trail.gain:opens||gain,because].filter(Boolean).join('. '))

@@ -12,7 +12,7 @@ constexpr double pi=M_PI,every=1.5,wing=3.1;
 static double half_,north,target,startX;static uint32_t seed;
 static double rnd(){seed=seed*1664525u+1013904223u;uint32_t x=seed;x^=x>>15;x*=2246822519u;x^=x>>13;return x/4294967296.;}
 static int pm(){return rnd()<.5?-1:1;}
-struct Row{int n,bend,part;double arc,along[6],deep[6];int num[6];};
+struct Row{int n,bend,part;double arc,along[6],deep[6];int num[6];double least,most;};
 static vector<Row> rows;
 struct Line{double x,y,a,r;int h,k;};
 struct Pt{double x,y;};
@@ -51,8 +51,10 @@ static double pass(const Way&w,const Gate&g,int from,int to){
 static double stands(const Way&w,int i){const Gate&g=w.g[i];double c=0;for(int s:{-1,1}){double x=g.x+s*wing*g.dy,y=g.y-s*wing*g.dx;c+=200*(over(fabs(x)-(half_-.8))+over(y-(north-.8))+over(-56-y));}
  for(int j=0;j<i;j++)if(w.g[j].num!=g.num)c+=60*over(7.6-hypot(g.x-w.g[j].x,g.y-w.g[j].y));return c+8*over(min(11-fabs(g.x),g.y-(north-10)));}
 static double join(const Way&w,const vector<Line>&l,int i){double m=w.gap[i];const Row&q=rows[i];
- if(!i)return 10*over(fabs(l[0].x-startX)-5)+5*over(17-m)+3*over(m-26);
+ if(!i)return 10*over(fabs(l[0].x-startX)-5)+5*over(q.least-m)+3*over(m-q.most);
  if(q.bend)return 9*over(13-l[i].r)+60*over(.5-q.arc/l[i].r);
+ // A way that is meant to be short or long has to be that, any other is no longer than it must be.
+ if(q.most<43||q.least>27)return 6*over(m-q.most)+(q.least>27?6:20)*over(q.least-m)+10*over((q.most<30?10.2:11)-l[i].r);
  return 1.2*over(m-43)+4*over(m-56)+20*over(27-m)+10*over(11-l[i].r);}
 static const int up=getenv("UP")?atoi(getenv("UP")):-1;
 static double whole(const vector<Line>&l){
@@ -70,11 +72,11 @@ static void follow(vector<Line>&l,int i){if(!i||rows[i].bend)return;const Row&o=
  t.x=b.x+out*cos(b.a)+t.r*h*(sin(t.a)-sin(b.a))+go*cos(t.a);t.y=b.y+out*sin(b.a)-t.r*h*(cos(t.a)-cos(b.a))+go*sin(t.a);hands(l,i);}
 int main(int c,char**v){
  int n;seed=atoi(v[1])*7919+17;int width=atoi(v[2]),tries=atoi(v[3]);if(scanf("%lf%lf%lf%lf%d",&half_,&north,&target,&startX,&n)!=5)return 1;rows.resize(n);
- for(auto&q:rows){if(scanf("%d%d%d%lf",&q.n,&q.bend,&q.part,&q.arc)!=4)return 1;for(int k=0;k<q.n;k++)if(scanf("%lf%lf%d",&q.along[k],&q.deep[k],&q.num[k])!=3)return 1;}
+ for(auto&q:rows){if(scanf("%d%d%d%lf%lf%lf",&q.n,&q.bend,&q.part,&q.arc,&q.least,&q.most)!=6)return 1;for(int k=0;k<q.n;k++)if(scanf("%lf%lf%d",&q.along[k],&q.deep[k],&q.num[k])!=3)return 1;}
  struct Try{vector<Line> l;Way w;double c,z;};vector<Try> row(1);row[0].c=0;row[0].l.assign(n,{0,0,0,12,1,1});
  for(int i=0;i<n;i++){vector<Try> next;next.reserve(width*3);double bar=1e18;
   for(auto&o:row)for(int k=0;k<(i?120:width*2);k++){static Way w;static vector<Line> l;l=o.l;if(i)w=o.w;
-   if(!i)l[0]={startX-5+rnd()*10,-29+rnd()*4,pi/2,12,1,1};else if(rows[i].bend){l[i].r=13+rnd()*(rows[i].bend>5?12:7);l[i].h=pm();settle(l,i);}else follow(l,i);
+   if(!i)l[0]={startX-5+rnd()*10,-47+rows[0].least+rnd()*(rows[0].most-rows[0].least),pi/2,12,1,1};else if(rows[i].bend){l[i].r=13+rnd()*(rows[i].bend>5?12:7);l[i].h=pm();settle(l,i);}else follow(l,i);
    {const Line&t=l[i];double m=rows[i].along[rows[i].n-1]+3;if(fabs(t.x)>half_-3||t.y>north-3||t.y<-55||fabs(t.x+m*cos(t.a))>half_-3||t.y+m*sin(t.a)>north-3||t.y+m*sin(t.a)<-55)continue;}
    if(i==up&&sin(l[i].a)<.8)continue;
    int was=i?w.n:0,had=i?w.m:0;if(!extend(w,l,i))continue;double cost=o.c+railAt(w,was)+join(w,l,i);
@@ -89,7 +91,7 @@ int main(int c,char**v){
   for(int i=0;i<tries;i++){double t=double(i)/tries,heat=25*pow(.004,t),big=.03+.5*pow(1-t,1.5),what=rnd();auto q=now;int k=rnd()*n,to=k+1;
    if(what<.5){double u=(rnd()-.5)*12*big,w=(rnd()-.5)*12*big;if(what<.12)to=min(n,k+2);for(int m=k;m<to;m++)q[m].x+=u,q[m].y+=w;}
    else if(what<.78)q[k].a+=(rnd()-.5)*big;else if(what<.92)q[k].r=min(rows[k].bend?30.:16.,max(10.,q[k].r+(rnd()-.5)*8*big));else if(rows[k].bend)q[k].h*=-1;else if(t<.4)follow(q,k);
-   q[0].a=pi/2;q[0].y=min(-21.,max(-31.,q[0].y));for(int m=max(1,k);m<min(n,to+2);m++){settle(q,m);hands(q,m);}
+   q[0].a=pi/2;q[0].y=min(rows[0].most-47,max(rows[0].least-48,q[0].y));for(int m=max(1,k);m<min(n,to+2);m++){settle(q,m);hands(q,m);}
    double z=whole(q);if(z<is||rnd()<exp((is-z)/heat)){now=q;is=z;if(z<least){least=z;top=q;}}}}
  sort(best.begin(),best.end(),[](auto&a,auto&b){return a.first<b.first;});
  for(size_t b=0;b<best.size()&&b<3;b++){printf("%.3f",best[b].first);for(auto&t:best[b].second)printf(" %.4f %.4f %.5f %.4f %d %d",t.x,t.y,90-t.a*180/pi,t.r,t.h,t.k);puts("");}

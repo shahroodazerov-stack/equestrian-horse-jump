@@ -21,9 +21,11 @@ function tread(m:Mood,age:number,limb:number,how:number,takes=.46){
  if(fore){m.bank+=side*.020*over;m.chest-=.006*over}else{m.roll+=side*.045*over;m.swing-=side*.014*over;m.tuck+=.02*over}
 }
 // fret is Style.fret, how hard it is for him to stand: 0 a cob, 1 a mare who dances. w takes it off, rung
-// is seconds since the bell, and stood since he halted.
-export function restless(m:Mood,t:number,seed:number,fret:number,w:number,stood=9,rung=1e3){
- const on=w*smooth((stood-.5)/.9);if(on<=0)return
+// is seconds since the bell, stood since he halted, and left until the word go in a start box.
+export function restless(m:Mood,t:number,seed:number,fret:number,w:number,stood=9,rung=1e3,left=1e3){
+ const there=w*smooth((stood-.5)/.9),boxed=counted(left);if(there<=0)return
+ inTheBox(m,t,seed,fret,there,left);bit(m,t,seed,there*boxed)
+ const on=there*(1-boxed);if(on<=0)return
  // Whoever has been here before knows the bell: up comes the head, both ears are there, and then he wants to go.
  const hears=on*(.45+.55*fret)*bell(rung-.10,.16,.75,1.6),after=bell(rung-.35,.5,5,3)
  m.neck+=.125*hears;m.head+=.030*hears;m.lid-=.30*hears;m.nostril+=.5*hears;m.flag+=.35*hears*fret;for(const i of [0,1])m.ears[i]=m.ears[i]*(1-hears)+hears
@@ -53,3 +55,26 @@ export function bit(m:Mood,t:number,seed:number,w:number){
  const on=w*(1-clip(2*m.puff))*bell(q.age,.30,1.5,.60),beat=.5-.5*Math.cos(2*Math.PI*(1.9+.6*q.b)*q.age);m.jaw+=(.09+.15*q.b)*on*beat;m.head-=.022*on*beat;m.tilt+=(q.b>.5?1:-1)*.030*on*Math.sin(2.4*q.age)
 }
 const mix=(a:number,b:number,t:number)=>a+(b-a)*t
+
+// The start box of a ride across the country. Somebody with a watch stands ahead of him to the left and counts, and he knows
+// what comes at the end of it. go is the tick of the word go, or -1 while nobody counts. Whoever counts sets it,
+// and sets it back when the ride is left; the horse does the rest. A groom has him by the bridle, a hand's reach
+// before his nose, so nothing here goes farther than a horse can on the spot.
+export const box={go:-1}
+// How far he is in it: 0 he stands as he does anywhere, 1 it is all he thinks of. left is seconds to the word.
+const counted=(left:number)=>smooth((5.5-left)/.7)*(1-smooth((-left-.6)/1.4))
+export function inTheBox(m:Mood,t:number,seed:number,fret:number,w:number,left:number){
+ const on=w*counted(left);if(on<=0)return
+ const x=5-left,near=smooth(x/5),a=on*(.40+.60*fret)*(.30+.70*near)
+ // From one hind leg to the other, quicker each time.
+ const turns=.38*x+.03*x*x,over=Math.sin(2*Math.PI*turns)*a
+ m.roll-=.066*over;m.aside+=.030*over;m.swing+=.020*over
+ // The leg that has nothing to carry comes off the ground. A cob does that once, a hot one each time, and the last one higher.
+ for(const [at,limb,from] of [[2.72,0,.55],[3.61,2,-1],[4.42,0,.20]] as const)if(fret>from)tread(m,x-at+.24,limb,on*(.30+.45*fret)*(.55+.45*near)*smooth((fret-from)/.15),.50)
+ // Up comes the head, the quarters under him.
+ m.neck+=.21*a;m.head+=.060*a;m.nostril+=.45*a;m.lid-=.30*a;m.flag+=.40*a*fret;m.tuck+=.035*a*near;m.white+=.25*a*near*fret
+ // Both ears are with the man who counts. At each number he looks across to him, and for the last two straight ahead.
+ const said=x-Math.floor(x),him=x<0||x>5?0:bell(said,.16,.34,.40)*(1-smooth((x-3)/.6)),look=on*him*(.6+.4*die(seed+41,Math.floor(x)))
+ m.bend+=.13*look;m.face+=.15*look
+ const pricked=on*(.70+.30*near);for(const i of [0,1])m.ears[i]=m.ears[i]*(1-pricked)+pricked*(i?1-.45*him:1)
+}

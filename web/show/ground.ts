@@ -27,7 +27,7 @@ export function survey(c:Course,scene:Object3D){
  // The boxes of flowers beside the fences, as a row of circles.
  for(const o of scene.children)if(o.name==='Flower border'&&o.userData.half){
   const [a,b]=o.userData.half as [number,number],n=ceil(a/b),r=b*1.15
-  list.push(...turned(Array.from({length:n},(_,i)=>({x:(i-(n-1)/2)*2*(a-b)/max(1,n-1),z:0,r,h:.95})),o.position.x,o.position.z,o.rotation.y))
+  list.push(...turned(Array.from({length:n},(_,i)=>({x:(i-(n-1)/2)*2*(a-b)/max(1,n-1),z:0,r,h:.95,foot:!!o.userData.foot})),o.position.x,o.position.z,o.rotation.y))
  }
  ground={of:name(c),things:list,folk:scene.userData.onGrass??[],gate:scene.userData.atGate??[]}
 }

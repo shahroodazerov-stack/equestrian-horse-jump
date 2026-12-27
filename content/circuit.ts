@@ -16,7 +16,7 @@ type Stop={city:string,name:string,scene:string,seat:number,trim:number,gold:num
 export const stops:Stop[]=[
  {city:'Athens',name:'Markopoulo',scene:'athens',seat:0x62b4ce,trim:0x0865ac,gold:0xffc044,light:'Attica sun',sand:false,place:'athens',region:'attica',murk:1.35,flag:'athens',sides:[{},{},{},{stand:'markopoulo'}]},
  {city:'Aachen',name:'Hauptstadion',scene:'cable',screen:{x:-43,y:5.6,z:-84},seat:0x2a55b8,trim:0x174c44,gold:0xd2b366,light:'Summer noon',sand:false,place:'aachen',region:'soers',murk:1.7,flag:'cable',sides:[{},{stand:'soers'},{},{stand:'soers'}]},
- {city:'Calgary',name:'Spruce Meadows',scene:'alpine',seat:0x477458,trim:0x862e29,gold:0xe6bd7c,light:'Late sun',sand:false,place:'calgary',region:'foothills',murk:.9,flag:'alpine',screen:{x:0,y:15.4,z:-80},sides:[open,{stand:'spruce'},{},{stand:'spruce'}]},
+ {city:'Calgary',name:'Spruce Meadows',scene:'alpine',seat:0x84583a,trim:0x862e29,gold:0xe6bd7c,light:'Late sun',sand:false,place:'calgary',region:'foothills',murk:.9,flag:'alpine',screen:{x:0,y:15.4,z:-80},sides:[open,{stand:'spruce'},{},{stand:'spruce'}]},
  {city:'Dublin',name:'RDS Main Arena',scene:'iron',seat:0x396651,trim:0x184d38,gold:0xefb958,light:'Irish summer',sand:false,place:'dublin',region:'ballsbridge',murk:1.7,flag:'iron',sky:18,screen:{x:-39,y:.2,z:-69},sides:[terrace,{stand:'anglesea'},{},{stand:'iron'}]},
  {city:'Rome',name:'Piazza di Siena',scene:'villa',seat:0xd3b499,trim:0x74313a,gold:0xe1af66,light:'Golden hour',sand:false,place:'rome',region:'borghese',murk:1.6,flag:'villa',sky:25,screen:{x:-37,y:2.2,z:-69.6},sides:[{stand:'gradoni',rows:5},{stand:'gradoni',rows:5},{},{stand:'gradoni',rows:5}]},
  {city:'Paris',name:'Grand Palais',scene:'glass',seat:0x486966,trim:0x2f5f56,gold:0xd9ac5d,light:'Glass daylight',sand:true,screen:{x:-27,y:8.3,z:-58.2}},
@@ -56,7 +56,7 @@ export function coursesAt(site:number):Course[]{
 const begins=new Map<number,Course[]>()
 const kinder=(site:number)=>{let list=begins.get(site);if(!list)begins.set(site,list=formerly(site).map((c,i)=>i<4?opened(c):c));return list}
 // Venues that got courses of their own after the ones that begin more kindly had been ridden there.
-const later=[0,2,3,4,6,7,9,19,20,22,29,30,31]
+const later=[0,2,3,4,6,7,9,10,11,12,13,14,15,16,17,18,19,20,22,23,24,25,26,27,28,29,30,31]
 // All that a venue has offered, one after the other: the last list is that of today. A career keeps what it
 // has ridden (web/career/laid.ts), so a list that was once in the game stays here.
 export function groundsAt(site:number):Course[][]{

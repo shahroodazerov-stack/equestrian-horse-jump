@@ -113,7 +113,18 @@ export function pool(root:T.Object3D,o:{x0:number,x1:number,z0:number,z1:number,
  const sun=o.gleam,near=m.onBeforeCompile;if(sun)m.onBeforeCompile=(s,r)=>{near.call(m,s,r);s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',`{vec2 q=at3.xz-vec2(-30.,66.);float d=length(q),a=degrees(atan(q.x,-q.y)),px=fwidth(log(d)*22.),e=(a-${sun[0].toFixed(1)})/${sun[1].toFixed(1)},w=exp(-e*e);
    float wave=wn(vec2(a*1.7+3.*wn(vec2(a*.4,log(d)*9.)),log(d)*46.))*.6+wn(vec2(a*5.3,log(d)*120.))*.4;wave=mix(smoothstep(.62-.34*w,.74-.2*w,wave),.26*w,smoothstep(.5,1.6,px));
    totalEmissiveRadiance+=vec3(1.,.955,.86)*w*wave*${sun[2].toFixed(2)};}`)}
- m.customProgramCacheKey=()=>'pool'+(sun??'');const many=o.lift?40:1,g=new T.PlaneGeometry(o.x1-o.x0,o.z1-o.z0,many,many);g.rotateX(-PI/2);g.translate((o.x0+o.x1)/2,o.y,(o.z0+o.z1)/2);if(o.lift){const p=g.getAttribute('position') as T.BufferAttribute,h=swell(o.lift);for(let i=0;i<p.count;i++)p.setY(i,o.y+h(p.getX(i),p.getZ(i)))}
+ // Water that is seen as far as the sky: gusts lie on it as long streaks, here and there a crest breaks,
+ // it is green over the sand of the shore and takes the colour of the air before the horizon.
+ const still=m.onBeforeCompile;if(o.lift)m.onBeforeCompile=(s,r)=>{still.call(m,s,r);s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+  {vec2 q=at3.xz-vec2(-30.,66.);float d=length(q),a=degrees(atan(q.x,-q.y)),l=log(d),far_=smoothstep(.5,1.7,fwidth(l)*60.);
+   float gust=wn(vec2(a*.55+2.6*wn(vec2(a*.21,l*5.)),l*17.)),run=wn(vec2(a*2.3+wn(vec2(a,l*30.)),l*60.)),small=wn(vec2(a*7.1,l*170.));
+   diffuseColor.rgb*=.56+.60*gust+mix(.34*run+.18*small,.26,far_);
+   diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.25,1.32,1.02)+vec3(.012,.03,.02),smoothstep(230.,90.,d));
+   diffuseColor.rgb+=.42*smoothstep(.80,.90,run*.62+small*.38+.10*(gust-.5))*(1.-far_)*smoothstep(110.,190.,d);}`).replace('#include <fog_fragment>',`#include <fog_fragment>
+  #ifdef USE_FOG
+  {float d=length(at3.xz-vec2(-30.,66.));gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,.62*smoothstep(330.,1250.,d));}
+  #endif`)}
+ m.customProgramCacheKey=()=>'pool'+(sun??'')+(o.lift?'sea':'');const many=o.lift?40:1,g=new T.PlaneGeometry(o.x1-o.x0,o.z1-o.z0,many,many);g.rotateX(-PI/2);g.translate((o.x0+o.x1)/2,o.y,(o.z0+o.z1)/2);if(o.lift){const p=g.getAttribute('position') as T.BufferAttribute,h=swell(o.lift);for(let i=0;i<p.count;i++)p.setY(i,o.y+h(p.getX(i),p.getZ(i)))}
  const e=new T.Mesh(g,m);e.name=o.name??'Basin';e.receiveShadow=true;e.userData.noShadow=true;root.add(e);return e
 }
 export function kerb(b:Body,m:M,x0:number,x1:number,z0:number,z1:number,y:number,w=.7){for(const s of [z0,z1])b.slab(m,(x0+x1)/2,y/2,s,x1-x0+w,y,w,'b');for(const s of [x0,x1])b.slab(m,s,y/2,(z0+z1)/2,w,y,z1-z0-w,'b')}

@@ -71,7 +71,10 @@ export function feels(){
    const {g,at,lane}=place(i),his=lane*goes;if(!his)continue
    const share=([a,b]:readonly number[])=>clip((Math.max(g.h,g.k===2?.9:0)-a)/(b-a)),tall=share(moods.tall)
    hold=Math.max(hold,his*tall*there(at,moods.hold,g.l));low=Math.max(low,his*tall*there(at,moods.low,g.l));look=Math.max(look,his*share(moods.rise)*there(at,moods.look,g.l))
-   fly=Math.max(fly,his*there(at,moods.fly,g.l));land=Math.max(land,his*there(at,moods.land,g.l))
+   // The flight over water is so long that both have come altogether before he lands, and he was a seventh smaller there than over a rail.
+   // Over a low rail he does not come up far, so there it goes away from him a little less as well.
+   const lets=g.k===2?.62:1,up=lets*(.86+.14*share([1.05,1.4]))
+   fly=Math.max(fly,his*up*there(at,moods.fly,g.l));land=Math.max(land,his*lets*there(at,moods.land,g.l))
   }
   const h=held.track(hold,dt,moods.heavy.place),deep=down.track(low,dt,moods.heavy.place),up=eyes.track(look,dt,moods.heavy.place),f=flown.track(fly,dt,moods.heavy.place),l=landed.track(land*(1-hold),dt,moods.heavy.place)
   // Signed, right is more than nought. A correction of the rider is no turn.

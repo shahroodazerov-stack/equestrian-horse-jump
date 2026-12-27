@@ -9,6 +9,7 @@ import {strides} from '../../web/interface/steps-back'
 import {coreFile,newest} from '../../web/riding-core'
 import {Run} from '../../web/run'
 import {empty,followLine,nearest} from '../../web/sim'
+import {sampleGround} from '../../tools/riding/sample'
 const state=(t:number,left:number,air=-1,gait=3)=>{const s=new Float32Array(200);s[0]=t*120;s[6]=gait;s[19]=air;s[St.Left]=left;return s}
 const see=(list:Float32Array[])=>{const f=strides();return list.map(s=>f(s)?'-':'o').join('')}
 assert.equal(see([4,3.5,3.1,3.4,3.1,3.6,2,1].map((n,i)=>state(i/10,n))),'oo------','an estimate that jumps brings nothing back')
@@ -24,7 +25,7 @@ assert.equal(see([state(0,3),state(.1,3,-1,1)]),'-o','a stop brings it back')
 const version=newest(0),wasm=new WebAssembly.Module(readFileSync(new URL('../../public/'+coreFile(version),import.meta.url))),help=packAssists(presets.guided,version)
 let gone=0,simple=0
 for(const site of [5,0,1])for(const hands of [0,.12,.25]){
- const c=coursesAt(site)[0],run=new Run(wasm,c,0,help,0,0,undefined,{version,mount:neutral}),s=run.s,f=strides()
+ const c=coursesAt(site)[0],run=new Run(wasm,c,0,help,0,0,undefined,{version,mount:neutral,ground:sampleGround(c)}),s=run.s,f=strides()
  let j=0,was=false,plain=false,air=false,came=-999,by=false
  while(!run.finished&&s[0]<120*120){
   const cmd=empty();cmd[6]=help;if(s[0]<4||s[5]<3&&s[0]%24===0)cmd[5]=1

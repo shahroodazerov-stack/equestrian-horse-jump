@@ -12,7 +12,7 @@ import {existsSync} from 'node:fs'
 import type {Print} from '../../web/career/photos/store'
 
 let spoken=0,dreamt=0,won=0,wrong=0
-for(const [level,seed] of [['fair',3],['strong',3],['strong',11],['strong',13],['weak',3]] as const){
+for(const [level,seed] of [['fair',3],['strong',3],['strong',11],['strong',13],['weak',3],['fair',5],['strong',5],['strong',15],['strong',16],['weak',5]] as const){
  const run=telling({level,seed,seasons:5}),m=run.memory,list=ways(m)
  for(const [i,w] of list.entries()){
   ok.ok(!i||list[i-1].to<=w.to,'In the order in which they came')
@@ -40,7 +40,8 @@ for(const [level,seed] of [['fair',3],['strong',3],['strong',11],['strong',13],[
  const prints=rounds(m).filter((r,i,l)=>l.findIndex(q=>q.at===r.at&&q.h===r.h)===i).map(r=>print(r.at,r.h,r.place)),stay=wanted(m,prints,w.to+20)
  ok.ok(stay.includes(prints[0].id)&&stay.length<45,'So many of '+prints.length+': '+stay.length);if(w.h!==undefined&&w.round)ok.ok(stay.includes(w.to+'.'+w.h))
 }
-ok.ok(spoken>5,'Somebody has said something: '+spoken);ok.ok(dreamt>3&&won>1&&wrong>3,[dreamt,won,wrong].join())
+// Ten careers and not five, with twice as many asked for: in five of them the dice decide.
+ok.ok(spoken>11,'Somebody has said something: '+spoken);ok.ok(dreamt>7&&won>3&&wrong>7,[dreamt,won,wrong].join())
 // One horse is promised and another one does it. That is said, and what became of the first.
 {
  const {memory:m}=telling({level:'strong',seed:3,seasons:5}),did=rounds(m).filter(r=>r.h>0&&r.tall>=150&&!r.stage&&clear(r)&&rounds(m,{h:r.h})[0].tall<=130).at(-1),other=Object.keys(m.horses).map(Number).find(h=>h>0&&h!==did?.h&&rounds(m,{h}).some(r=>clear(r)&&r.at<did!.at))
@@ -52,4 +53,4 @@ ok.ok(spoken>5,'Somebody has said something: '+spoken);ok.ok(dreamt>3&&won>1&&wr
 }
 same(checkedWays(['win','vow3','<b>',4]),['win','vow3']);same(checkedWays('win'),undefined);same(checkedWays([]),undefined)
 // The scenes for the morning and for the hour after it are told in careers, see story.test.ts.
-console.log(`The way there: ${dreamt} things that came true and ${won} first wins in five careers`)
+console.log(`The way there: ${dreamt} things that came true and ${won} first wins in ten careers`)

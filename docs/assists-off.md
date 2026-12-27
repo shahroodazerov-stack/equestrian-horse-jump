@@ -104,3 +104,18 @@ off a full leg at every stride is too much: 3 % against 59.
 ## Free on purpose
 
 - **A line beside the middle.** With the fence up to 0.9 m to the side of his line he clears it by about as much as in the middle (8 and 10 cm against 9, 105 jumps at 1.40 m, no rail). Poles lie equally high along their whole length. What it costs is courage near the wing, and what it buys is a shorter turn. The angle to the poles does count.
+
+## On riding 34
+
+A horse goes the way he is ridden. `web/career/hand` reads it out of every round, `saddle.ts` hands it to the ride, `Taught` in `sim/ride34.cpp` rides it, and a saved ride keeps it. A horse who has learned nothing rides as on 33. Clear rounds in 100 of a good rider without helps at 1.30 m, 77 on an untaught horse (`tests/riding/habits.test.ts`, 64 rounds each, so a difference of less than ten says little by itself):
+
+| habit | as always | with the answer | the answer |
+|---|---|---|---|
+| dead to the leg | 50 | 72 | one short full leg in his beat, three to ten strides out, and none beside it |
+| expects to be kicked | 42 | 84 | soft legs |
+| rushes | 56 | 59 | take him back early and let go again. He also stops half as often |
+| leans on the hand | 45 | 56 | give with both reins for a moment, every two seconds |
+
+In tune with the leg, light in the hand and upright in the turns he is the better horse: 80 against 75 over 240 rounds. After 60 rounds of learning a good rider without helps has 83 clear in 100 on the horse he made and 58 on an untaught one, over the last 40 of them. With the club's helps the difference is within what such a count can show.
+
+With legs or hands ridden for him a rider feels a third of a habit. `expects to be kicked` has no source in the career yet: nothing reads how hard a leg is.

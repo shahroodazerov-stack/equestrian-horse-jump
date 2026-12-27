@@ -136,7 +136,7 @@ for(const delta of [103,0,20,-30,32,70,240,12,1]){
 // 5. On version 25, for the poles of 26 see over.test.ts: what the ride calls down lies on the ground, what it only
 // calls touched is back in both cups.
 let fell=0,touched=0
-for(const seed of [1,2]){
+for(const seed of [1,2,3]){
  const c=raised(coursesAt(seed)[seed],140),sim=new Core(last,c,{traits:{...neutral},ground:{grip:1,deep:0},start:3,seed}),s=sim.state,who=new Rider(c,skills.pace,seed),rails=new Rails(c),rubbed=new Set<number>()
  while(!s[29]&&s[0]<120*c.limit*2){sim.step(who.ride(s),e=>{if(e.type===5)rubbed.add(e.index)});rails.step(s)}
  for(const i of rubbed){

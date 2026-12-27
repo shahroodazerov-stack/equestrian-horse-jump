@@ -1,4 +1,3 @@
-import {saddle} from '../interface/duel'
 import {language,say,spelt,tr} from '../../content/text'
 import {coursesAt,stops} from '../../content/circuit'
 import {landOf,trails} from '../../content/country'
@@ -15,6 +14,7 @@ import {announce,btn} from '../ui'
 import {lookOf} from '../wardrobe'
 import {allowed} from '../interface/names'
 import {input} from './input'
+import {matchOf} from './match'
 import {app} from './state'
 export const time=(secs:number)=>{let ticks=Math.round(secs*100);return Math.floor(ticks/6000)+':'+String(Math.floor(ticks%6000/100)).padStart(2,'0')+'.'+String(ticks%100).padStart(2,'0')}
 export const primary=(action:string,text:string)=>btn(action,text,'primary','right')
@@ -61,9 +61,10 @@ export function colours(team:string){
 }
 export const boardLine=()=>{const p=entrant();return p.team+'   '+p.bib+'   '+p.name+'   '+entryName(app.course,app.horse)}
 export const mountOf=(c:Course,h:number)=>c.entry?c.entry.mount:c.circuit?c.circuit.mount:h
-export const entryName=(c:Course,h:number)=>c.entry?.horse??lookOf(mountOf(c,h)).horse.name
-// Two riders on one computer: this ride belongs to one of them and to nobody's career.
-export const dueling=()=>!!app.duel&&app.course===app.duel.course
+export const entryName=(c:Course,h:number)=>c.entry?.horse??c.lent?.horse??lookOf(mountOf(c,h)).horse.name
+// Two riders on one computer, or the final on four horses: this ride belongs to that and to
+// nobody's career. See match.ts.
+export const dueling=()=>!!matchOf(app.course)
 // The short course that is ridden again and again, with four seconds for a rail.
 export const clocked=()=>!!app.clock&&app.course===app.clock
 // A cross-country course from the main menu, ridden for itself. It has a board of its own.
@@ -72,7 +73,7 @@ export const roaming=(c:Course=app.course)=>c.mode===2&&!c.entry&&!app.round&&!a
 // Rider, nation and number as entered. A championship keeps the names it began with.
 export const entrant=(q:Session|undefined=app.round,m=mountOf(app.course,app.horse))=>{
  const {rider}=lookOf(m)
- if(dueling())return {name:app.duel!.setup.sides[saddle(app.duel!)].name,team:rider.team,bib:rider.number}
+ const here=matchOf(app.course);if(here)return here.rider()
  if(app.course.entry)return {name:app.course.entry.name,team:app.course.entry.team,bib:rider.number}
  return q?.entrant??{name:rider.name,team:rider.team,bib:rider.number}
 }
@@ -91,7 +92,7 @@ const className=(i:number,c:Course)=>classes[i]&&`${classes[i]} ${tall(c)} m`
 const plainName=(c:Course)=>c.circuit&&!c.entry?className(coursesAt(c.circuit.site).slice(0,4).findIndex(q=>c.id.startsWith(q.id)),c):undefined
 // The second round of a Grand Prix is its jump-off, and not the class that is ridden over the same course.
 const ofGrandPrix=(c:Course,first=app.grandPrix?.course)=>first&&c!==first&&!c.entry&&c.circuit?.site===first.circuit?.site?plainName(first):undefined
-export const titleOf=(c:Course,first?:Course)=>app.duel&&c===app.duel.course?tr`Jump-off ${tall(c)} m`:app.clock&&c===app.clock?tr`Against the clock`:(p=>p&&tr`${p}, jump-off`)(ofGrandPrix(c,first))||plainName(c)||say(alone(c))
+export const titleOf=(c:Course,first?:Course)=>matchOf(c)?.title()??(app.clock&&c===app.clock?tr`Against the clock`:(p=>p&&tr`${p}, jump-off`)(ofGrandPrix(c,first))||plainName(c)||say(alone(c)))
 export const classes=[tr`Grand Prix`,tr`Speed class`,tr`Classic`,tr`Speed Derby`]
 // The picture of a place under public/venues. At home it is the horse in its box.
 export const scenery=(c:Course)=>atHome(c)?'../home-wide':c.land?'land-'+c.land:c.mode===2?'country':c.mode===1?'dressage':c.night?c.circuit&&c.circuit.site?String(c.circuit.site):'night':String(c.circuit?.site??0)

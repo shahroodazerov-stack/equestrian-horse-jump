@@ -2,7 +2,7 @@
 // .30 after a round in the ring, .36 after ten minutes' worth of country), the place says
 // how warm it is there in the month of its show, the sky how much sun lies on him. Nothing
 // is remembered, so a seek shows the same horse, and what has been sweated does not dry.
-//  x  wet    0 dry, .1 the first damp hairs, .75 at the end of a warm round, 1 he streams
+//  x  wet    0 dry, .1 the first damp hairs, .7 after a short round indoors, .87 at the end of a warm one, 1 he streams
 //  y  lather 0 none, 1 white where leather or thigh rubs
 //  z  blown  how far the nostrils stand open and red
 import type * as T from 'three'
@@ -28,7 +28,9 @@ export function warmth(c:Course|null|undefined){
 const soft=(x:number)=>{const t=clip(x);return t*t*(3-2*t)}
 export function sweated(s:ArrayLike<number>,c:Course|null|undefined,out:{set(x:number,y:number,z:number):unknown}){
  // A round of 70 seconds counts 1. The country runs slower on the same number and lasts longer.
- const load=s[12]/(c?.mode===2?.15:.25)*warmth(c),wet=1-Math.exp(-1.25*Math.pow(Math.max(0,load-.10),1.2))
+ // A short round in a hall is over at a load of .5, and there he was .35 wet, which no eye can see on a bay. Now it shows from the
+ // sixth fence and is plain at the last one, and what is left up to 1 belongs to the country.
+ const load=s[12]/(c?.mode===2?.15:.25)*warmth(c),wet=.87*(1-Math.exp(-Math.pow(load/.38,1.7)))+.13*soft(load-.95)
  // Nobody rides in cold: from the practice ring he brings the first damp hairs.
- out.set(Math.max(wet,.10*Math.min(1.2,warmth(c))),soft((load-.48)/1.05),soft((load-.12)/.9))
+ out.set(Math.max(wet,.10*Math.min(1.2,warmth(c))),soft((load-.28)/1.2),soft((load-.12)/.6))
 }
