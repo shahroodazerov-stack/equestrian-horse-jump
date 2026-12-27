@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {existsSync,readFileSync,readdirSync} from 'node:fs'
-import {bodies,master,mastersIn} from '../../tools/assets/compress-sets.mjs'
+import {alsoWebp,bodies,master,mastersIn} from '../../tools/assets/compress-sets.mjs'
 import {packed} from '../../web/view/packed'
 const root=new URL('../../',import.meta.url).pathname,at=root+'public/',names=Object.keys(packed)
 assert.ok(names.length>20,'there are compressed pictures')
@@ -21,5 +21,19 @@ for(const [name,[w,h,layers,up,srgb,seal]] of Object.entries(packed)){
 }
 for(const f of readdirSync(at,{recursive:true}).map(String))if(f.endsWith('.ktx2'))assert.ok(packed[f.slice(0,-5)],f+' is not in the list. Run node tools/assets/compress.mjs --list')
 for(const [file,folder] of Object.entries(bodies))for(const who of Object.keys(mastersIn(at+file)))assert.ok(packed[folder+'/'+who],folder+'/'+who+' is in '+file+' and not compressed. Run node tools/assets/compress.mjs '+folder)
+// The packed game leaves the WebP of a compressed picture out. Whoever reads one
+// by its own name, and not through picture(), has to have it kept.
+let plain=0
+for(const f of readdirSync(root+'web',{recursive:true}).map(String))if(f.endsWith('.ts')&&f!=='view/textures.ts'&&f!=='view/packed.ts'){
+ const text=readFileSync(root+'web/'+f,'utf8'),both=/import .*\bpicture\b.*view\/textures'/.test(text)
+ // A file that reads both ways names the few of its own just before: if(name==='turf').
+ const near=both?[...text.matchAll(/\.webp/g)].map(m=>text.slice(Math.max(0,m.index-200),m.index)).join('\n'):text
+ const said=[...near.matchAll(both?/\bname==='([\w./-]+)'/g:/'([\w./-]+)'/g)].map(m=>m[1])
+ const folders=[...text.matchAll(/[`'](?:\.\/)?([\w/-]+\/)(?:\$\{[^}]*\}|'\+[\w.]+\+')\.webp/g)].map(m=>m[1]),asked=new Set(folders.flatMap(d=>said.map(n=>d+n)))
+ for(const n of said)if(n.endsWith('.webp'))asked.add(n.replace('./','').slice(0,-5))
+ if(/'\.\/'\+\w+\+'\.webp'/.test(text))for(const n of said)asked.add(n)
+ for(const n of asked)if(packed[n]){plain++;assert.ok(alsoWebp(n),`web/${f} reads ${n}.webp, which the packed game leaves out. Give it also:1 in tools/assets/compress-sets.mjs`)}
+}
+assert.ok(plain>=6,'the ground at the stable door and the floor of the big screen are read by name: '+plain)
 assert.ok(existsSync(root+'node_modules/three/examples/jsm/libs/basis/basis_transcoder.wasm'))
 console.log('pictures: ok, '+names.length+' compressed, '+(bytes/1048576).toFixed(0)+' MB')
