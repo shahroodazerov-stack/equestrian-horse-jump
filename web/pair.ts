@@ -42,7 +42,7 @@ import {elbows} from './jump/elbow'
 import {drawnIn,narrowed} from './horse/head-form'
 import {haunchShadow} from './horse/haunch'
 import {dirty,soiling} from './horse/soil'
-import {at,exert,shakeAt} from './horse/muscles'
+import {at,exert,neckOf,shakeAt,type Effort} from './horse/muscles'
 import {marksFor} from './horse/marks'
 import {careOf} from './horse/care'
 import {sweated} from './horse/sweat'
@@ -115,7 +115,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  const kit:Dressed={...up.rider,...entry?{team:entry.team}:{},work:atWork},who=entry?.rider??up.who
  // Its own body. Everything that lies on it goes through the same bend.
  const build_=look?.build??bodyFor(field,look?.mount??mount),fit_=fitOf(build_),BIT=narrowed(fit_.bit),marks=marksFor(build_,mount),care=careOf(build_)
- const {material:coatMat,state:coatState,film,work}=hide(turnout,low,fit_!==fit,marks,care)
+ const necks={side:0,up:0,wide:1},{material:coatMat,state:coatState,film,work}=hide(turnout,low,fit_!==fit,marks,care)
  // The coat grows from October on: winter 1 is as long as it gets on a horse that lives in.
  film.long.value=1+.9*(look?.winter??0)
  rig.scale.setScalar(1);horse.material=coatMat;horse.castShadow=horse.receiveShadow=true;horse.frustumCulled=false
@@ -158,7 +158,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  function pose(s:Float32Array,clock=s[0]/120,salute=0,touchdown=Infinity,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0},revision=currentRevision,shoes?:Shoes){
   way.follow?.(s,revision,clock)
   s=slowed(s,revision)
-  const t=clock,phase=(s[7]+(s[19]>=0&&!xc&&revision>=strides?coasts(s[10],s[19]*s[43]):0))*2*pi,mood=way.mood,breath=breathing(t,s[7],s[4],mood.heave,revision<26?.98:.80),air=s[19]>=0,k=s[35],speed=s[4],g=s[6],active=Math.max(clip(speed*.57),spot(s,revision)),col=steady(s,13)
+  const t=clock,phase=(s[7]+(s[19]>=0&&!xc&&revision>=strides?coasts(s[10],s[19]*s[43]):0))*2*pi,mood=way.mood,breath=breathing(t,s[7],s[4],mood.heave,revision<26?.98:.80,way.gasp),air=s[19]>=0,k=s[35],speed=s[4],g=s[6],active=Math.max(clip(speed*.57),spot(s,revision)),col=steady(s,13)
   const landing=air?Infinity:touchdown
   coatState.set(breath,clip(s[12]*2+.12*active),speed);dirt(s,way);sweated(s,field,film.sweat);gaze.see(s,t,way)
   root.position.set(s[1],s[33],-s[2]);root.rotation.y=pi/2-s[3]
@@ -543,7 +543,9 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    // Pricked, or flat against the neck: what it feels comes before its habit.
    const e=mood.ears[j],on=Math.max(0,e),own=1-Math.abs(e)
    // The joint has the small turns of habit, and what he feels lays the shell back from there: horse/ears.ts.
-   ears[j].set((outward-.158*sx[j])*own-.07*on*sx[j],(swivel+.12*sx[j])*own+sx[j]*.02*on,(pitch+.327-(1-focus.focus)*way.manner.ears*(way.manner.ears>0?.20:.46))*own-.05*on)
+   // Both on one thing stand close and straight up, like two fingers. One that listens alone falls out to the side, or nobody on his back could tell it from the other: from there back is only a little shorter.
+   const alone=ease(clip((-e-.08)/.34))*(1-ease(clip((-mood.ears[1-j]-.45)/.35)))
+   ears[j].set((outward-.158*sx[j])*own-.20*on*sx[j]+.22*alone*sx[j],(swivel+.12*sx[j])*own+sx[j]*.02*on,(pitch+.327-(1-focus.focus)*way.manner.ears*(way.manner.ears>0?.20:.46))*own-.05*on)
    lay(shells,j,e,nod_,mood.ears[1-j])
   }
   const flare=clip(.15+.116*breath+.356*active+.238*active*breath+.12*k+mood.nostril*(.5+.3*breath)+.5*mood.puff,0,1.6)
@@ -678,11 +680,12 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    limbsNow.push(chain);shoulders.push(shoulder)
    move(feet[i],sole)
   }
-  flesh(spine,hind,neckM,headM,limbsNow,shoulders,{breath:breath*(1+(revision<26?.55:1.9)*mood.heave)-.9*mood.puff-1.9*mood.twitch,jaw:.02+.05*lipMotion+.13*mood.jaw,flare,blink:clip(focus.close+mood.lid,-.25),ears,
-   work:[0,2].map(i=>active*pushing(s[48+4*i],s[49+4*i],speed))},chest,form.arch,mood.crest)
+  const exerts:Effort={phase:s[7],rate:s[10],speed,lead:changeOf(s,revision).led??s[8],gaits:stride,changed:way.changed??Infinity,on:active*astride,since:air?fly*s[43]:s[43]+landing,until:air?(1-fly)*s[43]:-landing,
+   push:shove,size:(s[43]-.45)/.4,ready:Math.min(s[36],prepared),grade,brake:clip(heldBack(speed,s[5])+.35*col),turn,held:mood.neck,rein:revision<25?undefined:[s[157],s[158]]}
+  flesh(spine,hind,neckM,headM,limbsNow,shoulders,{breath:breath*(1+(revision<26?.55:.95)*mood.heave)-.7*mood.puff-1.1*mood.twitch,jaw:.02+.05*lipMotion+.13*mood.jaw,flare,blink:clip(focus.close+mood.lid,-.25),ears,
+   work:[0,2].map(i=>active*pushing(s[48+4*i],s[49+4*i],speed))},chest,form.arch,mood.crest,neckOf(exerts,necks))
   // How hard each muscle works and what shakes with the blows (muscles.ts), for the coat.
-  exert(work,{phase:s[7],rate:s[10],speed,lead:changeOf(s,revision).led??s[8],gaits:stride,changed:way.changed??Infinity,on:active*astride,since:air?fly*s[43]:s[43]+landing,until:air?(1-fly)*s[43]:-landing,
-   push:shove,size:(s[43]-.45)/.4,ready:Math.min(s[36],prepared),grade,brake:clip(heldBack(speed,s[5])+.35*col),turn,held:mood.neck})
+  exert(work,exerts)
   // The leg that holds him in a tight turn.
   if(mood.dig)for(const g of ['croup','thigh','ham'] as const){const k=at(g,mood.dig>0);work[k]=clip(work[k]+.4*Math.abs(mood.dig))}
   // Under the leg of the rider belly and thigh draw together, and the soft flesh jumps.
@@ -699,7 +702,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  firstTime(root,pose)
  // What lies on the coat, on the pad or on a wrist throws its shadow into the shadow of that. Across the country every call counts.
  if(xc)root.traverse(o=>{if(/^(Tack (rope|knit|fleece)|Rein billet|Stopwatch)$/.test(o.name))o.castShadow=false})
- return {root,pose,way,work,rider,back,face,horse,coatState,head,feet,limbs,torso,saddle,bones,reins,spare,fork,tail,mane,film,person}
+ return {root,pose,way,work,necks,rider,back,face,horse,coatState,head,feet,limbs,torso,saddle,bones,reins,spare,fork,tail,mane,film,person}
 }
 function ease(x:number){return x*x*(3-2*x)}
 // Whatever runs for the first time is slow, and the first pose of a ride stood still for a tenth of a second in full view. So the

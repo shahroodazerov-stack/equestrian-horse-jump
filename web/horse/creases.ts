@@ -78,11 +78,17 @@ const one=`float foldUp,foldIn,foldPx;
   float own=h1(vec3(n,seed,3.));own=.12+.88*own*own;float g=exp(-1.25*e)*smoothstep(4.,2.6,e)*own;s=sqrt(s*s+.09)-.30;
   float low=1.-s/.744;foldUp+=high*g*(1.-low*low);foldIn+=high*190.*g*low*low;}
 `
+// In the coat they stand in a table and one line goes through it. Windows builds a line that is written eight times eight times,
+// and a loop of eight as well, unless its length is a number the compiler cannot know: rounds, always 1 (horse/soil.ts).
+const table=(name:string,row:(q:Fold,i:number)=>string)=>` const vec4 ${name}[${folds.length}]=vec4[${folds.length}](${folds.map((q,i)=>`vec4(${row(q,i)})`).join(',')});\n`
 export const creases=`
  uniform float bend_[${count}];${one}
+${table('foldAt',([,x,y,w,h])=>[x,y,1/w,1/h].map(f).join(','))}${table('foldWay',([,,,,,turn,every,deep])=>[Math.cos(turn/deg),Math.sin(turn/deg),1e3/every,.001*deep].map(f).join(','))}${table('foldOwn',([j,,,,,,,,bow],i)=>[bow,i*7.3,at(j,false),at(j,true)].map(f).join(','))}
  void creased(vec3 R,float wave,float px){
   foldUp=foldIn=0.;foldPx=px;float right=step(0.,R.z);
-${folds.map(glsl).join('')}  foldIn=min(foldIn,1.);}
+  for(int i=0;i<${folds.length}*rounds;i++){vec4 a=foldAt[i],b=foldWay[i],c=foldOwn[i];
+   fold_(R,a.xy,a.zw,b.xy,b.z,b.w*mix(bend_[int(c.z)],bend_[int(c.w)],right),c.x,c.y,wave);}
+  foldIn=min(foldIn,1.);}
 `
 // The same folds for the body itself, before the bend: at the throat, behind the elbow and
 // at the stifle they stand up from the outline and are not only a shade upon it. The skin

@@ -43,7 +43,8 @@ const colourOf=(c:Course,to:T.Color)=>{
 // much: dust, drops, grass, mud. marks: scraped by a fall on the knees and by a slip on the
 // quarters, left and right each. more: how wet the dirt still is, how high the last water
 // stood, how much came through it, and a number of this ride, so that no two look alike.
-export type Dirt={much:{value:T.Vector4},marks:{value:T.Vector4},more:{value:T.Vector4},tone:{value:T.Color}}
+// ride: what can come to him on this ride at all, known before it begins and the same to its end. Without it he stands at home and stays clean.
+export type Dirt={much:{value:T.Vector4},marks:{value:T.Vector4},more:{value:T.Vector4},tone:{value:T.Color},ride?:{soil:boolean,grass:boolean,rain:boolean}}
 // Four noughts written out: a Vector4 of its own accord ends in a 1, and that is mud up to the elbow.
 export const clean=():Dirt=>({much:{value:new T.Vector4(0,0,0,0)},marks:{value:new T.Vector4(0,0,0,0)},more:{value:new T.Vector4(0,0,0,0)},tone:{value:new T.Color(...turf)}})
 const smooth=(x:number)=>{const t=clip(x);return t*t*(3-2*t)}
@@ -87,7 +88,7 @@ export function soilAt(c:Course,events:readonly Told[],tick:number,spent:number,
 }
 // Made with the horse, asked before every picture. Outside a ride nothing is on him.
 export function soiling(c:Course|undefined,dirt:Dirt,water?:T.Vector2){
- if(c)colourOf(c,dirt.tone.value)
+ if(c){colourOf(c,dirt.tone.value);dirt.ride={soil:c.mode!==1,grass:groundOf(c,0).grass>0,rain:everWet(conditionsOf(c))}}
  return (s:Float32Array,way:Way)=>{
   const ride=way.told??way.ride
   if(!c||!ride||c.mode===1){dirt.much.value.set(0,0,0,0);dirt.marks.value.set(0,0,0,0);return}
@@ -95,8 +96,10 @@ export function soiling(c:Course|undefined,dirt:Dirt,water?:T.Vector2){
  }
 }
 
+// rounds is always 1. A loop whose length the compiler cannot know is built once however often it runs: on Windows every
+// other loop and every call is written out in full, and the time grows with the square of the length (tools/windows/shaders.mjs).
 export const soilPars=`
- uniform vec4 dirtMuch,dirtMarks,dirtMore;uniform vec3 dirtTone;
+ uniform int rounds;uniform vec4 dirtMuch,dirtMarks,dirtMore;uniform vec3 dirtTone;
  float soilCover,soilHigh,soilWet;vec3 soilDye;
  float dh(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
  float dn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -135,8 +138,14 @@ export const soilPars=`
   soilCover=soilHigh=0.;soilWet=0.;soilDye=dirtTone;
   if(R.y>1.42||dirtMuch.x+dirtMuch.y+dirtMuch.z+dirtMuch.w+dirtMarks.x+dirtMarks.y+dirtMarks.z+dirtMarks.w<.004)return;
   bool ahead=R.x>-.44;vec2 hoof=ahead?vec2(.66,-.02):vec2(-.72,-.02);
-  float broad=dn(R*7.+dirtMore.w)-.5,mid=dn(R*vec3(27.,15.,27.)+dirtMore.w)-.5,small=dn(R*vec3(88.,60.,88.))-.5,kept=mix(1.,dirtMore.z,smoothstep(dirtMore.y+.03,dirtMore.y-.05,R.y+.03*mid));
-  float leg=smoothstep(.98,.74,R.y),y_=R.y;
+  vec2 d=R.xy-hoof;float away=atan(d.x,d.y),y_=R.y,shed=(1.-smoothstep(.45,1.,hair))*(1.-smoothstep(.45,.85,dirtMore.x)*smoothstep(.5,.85,dirtMuch.w));
+  // All the noise that depends on the place alone, in one go. The last two only where nothing has hair.
+  vec3 at[8];float is[8];at[0]=R*7.+dirtMore.w;at[1]=R*vec3(27.,15.,27.)+dirtMore.w;at[2]=R*vec3(88.,60.,88.);
+  at[3]=vec3(length(d)*9.,away*30.,R.z*30.)+dirtMore.w;at[4]=vec3(length(d)*21.,away*74.,R.z*74.)+3.;at[5]=vec3(R.x*60.,y_*9.,R.z*60.);
+  at[6]=vec3(R.x*22.,y_*9.+R.x*14.,R.z*22.)+dirtMore.w;at[7]=vec3(R.x*70.,y_*22.+R.x*44.,R.z*70.);
+  int many=(shed>.01&&y_<.60?8:6)*rounds;for(int i=0;i<many;i++)is[i]=dn(at[i]);
+  float broad=is[0]-.5,mid=is[1]-.5,small=is[2]-.5,kept=mix(1.,dirtMore.z,smoothstep(dirtMore.y+.03,dirtMore.y-.05,R.y+.03*mid));
+  float leg=smoothstep(.98,.74,y_);
   // Dry powder: single hairs hold single grains. Most of them behind the pastern, where the heel throws them up and the
   // hair is long, a few in front, and a hand's breadth above the fetlock it is over. The black shows through everywhere:
   // closed and up to the hock it was one grey stocking.
@@ -144,13 +153,12 @@ export const soilPars=`
   float dust=dirtMuch.x*((.09+.27*rear_)*smoothstep(.31,.07,y_+.12*broad+.05*mid)+.07*smoothstep(.11,.05,y_)+.030*smoothstep(1.15,.30,y_));
   dust*=clamp(.62+.60*low+.70*mid,.15,1.3)*mix(.42,1.,hair)*mix(1.,clamp(1.+2.4*fine+1.9*small,0.,2.6),smoothstep(.0040,.0012,px));
   // Earth: closed from below, torn at its upper edge into streaks that point away from the hoof.
-  vec2 d=R.xy-hoof;float away=atan(d.x,d.y),torn=dn(vec3(length(d)*9.,away*30.,R.z*30.)+dirtMore.w)*.62+dn(vec3(length(d)*21.,away*74.,R.z*74.)+3.)*.38;
+  float torn=is[3]*.62+is[4]*.38;
   // Most of it is muddy water that has run through the hair and dyes it. Only at the heels,
   // behind the fetlock and in the hollows does earth stay in lumps.
   // Neoprene and leather have no hair to hold it: on dry ground a boot keeps its colour. There
   // are drops on it, a smear where the other leg brushes past, and a brown lower edge. Only
   // a wet course goes over the top.
-  float shed=(1.-smoothstep(.45,1.,hair))*(1.-smoothstep(.45,.85,dirtMore.x)*smoothstep(.5,.85,dirtMuch.w));
   float level=dirtMuch.w*(ahead?1.:1.06),rise=level*1.28-y_*1.05-.06;
   float stain=level>.01?smoothstep(-.10,.42,rise+.42*(torn-.5)+.14*fine*hair+.12*(low-.5))*(.50+.32*low+.34*(torn-.5)+.16*mid)*kept*(1.-.90*shed):0.;
   float here=level*.62-y_*1.05-.13+.80*(torn-.5)+.34*mid+.20*(low-.5)-shed*.26,mud=level>.01?smoothstep(.0,.035+px*8.,here)*kept:0.;
@@ -159,8 +167,9 @@ export const soilPars=`
   float where_=ahead?mix(.13*smoothstep(1.34,1.02,y_)+.30*smoothstep(1.16,.92,y_)+.10*under,.62,leg):mix(.20*smoothstep(1.40,1.02,y_)+.12*under,.70,leg);
   where_*=.55+.9*(broad+.5);
   vec2 a=vec2(0.),b=vec2(0.);
-  if(px<.016)a=thrown(R,hoof,mix(46.,62.,leg),dense*where_*.86,small,px);
-  if(px<.0045)b=thrown(R,hoof,150.,dense*where_*1.05,small,px)*(1.-smoothstep(.0022,.0045,px));
+  // Large ones, then small ones.
+  for(int i=0;i<2*rounds;i++){bool tiny=i>0;if(px<(tiny?.0045:.016)){
+   vec2 t=thrown(R,hoof,tiny?150.:mix(46.,62.,leg),dense*where_*(tiny?1.05:.86),small,px);if(tiny)b=t*(1.-smoothstep(.0022,.0045,px));else a=t;}}
   float drop=max(a.x,b.x),edge=1.-smoothstep(.05,.42,max(a.y,b.y*1.2));
   // From afar single drops are lost and only a tone is left.
   float haze=dense*where_*.20*smoothstep(.0035,.016,px);
@@ -168,11 +177,11 @@ export const soilPars=`
   float right=step(0.,R.z),knee=mix(dirtMarks.x,dirtMarks.y,right)*exp(-pow((y_-.50)/.095,2.))*smoothstep(.585,.625,R.x)*step(.4,R.x),slid=mix(dirtMarks.z,dirtMarks.w,right)*smoothstep(.10,.17,abs(R.z))*max(exp(-dot((R.xy-vec2(-.77,.60))*vec2(9.,6.),(R.xy-vec2(-.77,.60))*vec2(9.,6.))),.8*exp(-dot((R.xy-vec2(-.66,1.00))*vec2(6.5,5.),(R.xy-vec2(-.66,1.00))*vec2(6.5,5.))));
   // The lower edge of what has no hair, and its inner side.
   if(shed>.01&&y_<.60){
-   float inner_=smoothstep(.150,.118,abs(R.z)),wipe=dn(vec3(R.x*22.,y_*9.+R.x*14.,R.z*22.)+dirtMore.w)*.6+dn(vec3(R.x*70.,y_*22.+R.x*44.,R.z*70.))*.4,most=max(dirtMuch.w,.45*dirtMuch.x);
+   float inner_=smoothstep(.150,.118,abs(R.z)),wipe=is[6]*.6+is[7]*.4,most=max(dirtMuch.w,.45*dirtMuch.x);
    float edge_=smoothstep(.40,.0,(y_-.17)*4.2+.62*(1.-torn)+.30*mid)*.85,smear_=inner_*smoothstep(.50,.78,wipe+.10*mid)*smoothstep(.56,.30,y_)*.55;
    stain=max(stain,shed*most*max(edge_,smear_)*kept);
   }
-  float press=max(knee,slid),streak=dn(vec3(R.x*60.,y_*9.,R.z*60.))-.5;press=smoothstep(.26,.52,press+.55*streak+.30*mid)*min(1.,press*1.6);
+  float press=max(knee,slid),streak=is[5]-.5;press=smoothstep(.26,.52,press+.55*streak+.30*mid)*min(1.,press*1.6);
   soilWet=dirtMore.x;
   // Wet earth is dark and shines. It dries from the edge, where it is thin, and pales.
   float dryish=clamp(1.-dirtMore.x*1.35+.55*edge*drop*(1.-mud)+.35*(torn-.5)*mud+.30*small,0.,1.);
@@ -185,6 +194,7 @@ export const soilPars=`
   soilWet*=thick*(1.-dryish);
   soilHigh=max(max(.0011*sqrt(max(0.,a.y))*a.x,.0004*b.x),mud*(.0008+.0022*clamp(here*3.,0.,1.)*(.4+torn))+.0006*press);
   // The juice of the grass on horn and pastern, and bits of it that stick there.
+  #ifndef SAND_
   if(dirtMuch.z>.01&&y_<.42){
    float at_=atan(R.z-sign(R.z)*.167,R.x-(ahead?.66:-.745)),juice=dirtMuch.z*kept*smoothstep(.30,.03,y_+.10*mid)*clamp(.45+1.1*mid+.8*small+.4*low,0.,1.);
    soilDye=mix(soilDye,vec3(.070,.074,.024)*(1.+.5*small),juice*(1.-.7*thick)/max(.001,max(juice,soilCover))*step(.001,juice));soilCover=max(soilCover,juice*.62);
@@ -199,14 +209,15 @@ export const soilPars=`
     }
    }
   }
+  #endif
  }
 `
-export const soilUniforms=(d:Dirt)=>({dirtMuch:d.much,dirtMarks:d.marks,dirtMore:d.more,dirtTone:d.tone})
+export const soilUniforms=(d:Dirt)=>({rounds:{value:1},dirtMuch:d.much,dirtMarks:d.marks,dirtMore:d.more,dirtTone:d.tone})
 // The same on leather, cloth, neoprene and iron. place is GLSL for the place on the standing
 // horse, hold how well powder clings: a brushed cloth 1, polished leather .3.
 // worn is what years have done to it (horse/worn.ts), which lies under what this ride does.
 export function dirty<M extends T.MeshStandardMaterial>(m:M,d:Dirt,place:string,hold:number,worn?:{pars:string,body:string,uniforms:Record<string,{value:unknown}>}){
- const old=m.onBeforeCompile.bind(m),key=m.customProgramCacheKey()+'-soil'+hold+place.length+(worn?'-worn'+worn.body.length:'')
+ const old=m.onBeforeCompile.bind(m),key=m.customProgramCacheKey()+'-soil2'+hold+place.length+(worn?'-worn'+worn.body.length:'')
  m.onBeforeCompile=(shader,r)=>{
   old(shader,r);Object.assign(shader.uniforms,soilUniforms(d),worn?.uniforms)
   shader.vertexShader='varying vec3 soilPlace;\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>\n soilPlace=${place};`)

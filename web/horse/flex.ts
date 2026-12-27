@@ -1,4 +1,4 @@
-// How a working muscle shows. For each of the 24 numbers in muscles.ts this file knows a
+// How a working muscle shows. For each of the 25 numbers in muscles.ts this file knows a
 // place on the standing horse and draws it in the vertex shader: the skin over the belly
 // of the muscle rises along its normal and the normal leans with the slope, or nobody would
 // see it. One muscle is one broad form that runs out softly: several small ones with a rim
@@ -12,14 +12,20 @@ import {groups,shakeAt,size,type Group,type Shake} from './muscles'
 type Lobe=readonly [Group,number,number,number,number,number,number,number,number,number]
 export const lobes:readonly Lobe[]=[
  // the blade with all that lies on it, and the long muscle from the jaw to the arm
- ['shoulder',.620,1.370,.205,.105,-46,9,.2,.05,1],
- ['shoulder',.850,1.535,.240,.074,60,7,.45,-.2,1],
+ ['shoulder',.620,1.370,.205,.105,-46,13,.2,.05,1],
+ // the upper end of the blade, before the cloth: whoever looks down between his hands sees it come up on one side and then on the other,
+ // by as much as the trunk sinks between the two blades
+ ['shoulder',.575,1.520,.150,.092,-52,24,.1,.45,1],
+ ['shoulder',.835,1.555,.245,.074,58,9,.45,-.2,1],
  // from the back of the blade to the point of the elbow, and the front of the forearm
  ['triceps',.505,1.195,.175,.098,-68,12,0,0,1],
  ['triceps',.630,.890,.130,.044,88,3.5,.5,0,1],
  ['breast',.785,1.155,.130,.098,76,11,1,-.15,.6],
  // splenius along the upper half of the neck
- ['neck',.795,1.725,.280,.092,43,8,0,.15,1],
+ // From the saddle one looks down on it: there it is a long swell left and right of the crest. It ends above the rein, which would vanish in it.
+ ['neck',.775,1.765,.285,.062,42,15,0,.25,1],
+ // and the upper edge of it, a hand under the band of the mane, where the light from above runs along it
+ ['neck',.735,1.812,.250,.058,44,19,-.2,.7,1],
  ['loin',-.450,1.520,.150,.080,4,8,0,.8,.8],
  ['croup',-.690,1.435,.215,.140,-42,12,-.1,.45,1],
  // from the hip down to the knee-cap, and the front of the gaskin
@@ -64,12 +70,18 @@ export const swell=`
   float free=max(smoothstep(.415,.475,R.x),max(smoothstep(-.365,-.43,R.x),smoothstep(1.05,1.0,R.y)*smoothstep(.20,.10,R.x)));
   if(free<=0.)return;
   if(R.x>.38){
-${lobes.filter(l=>l[1]>0).map(lobe).join('')}  }else if(R.x<-.3){
+${lobes.filter(l=>l[1]>0).map(lobe).join('')}   // On the neck, which one looks down on from the saddle, the light tells more of it than the outline does.
+   flexSlope*=1.+.8*smoothstep(1.42,1.62,R.y);
+  }else if(R.x<-.3){
 ${lobes.filter(l=>l[1]<0).map(lobe).join('')}  }
   if(R.x<-.5)shiver_(R,vec2(-.80,1.20),vec2(.19,.24),mix(muscleWork[${shakeAt('quartersLeft')}],muscleWork[${shakeAt('quartersRight')}],right),vec2(26.,68.));
   else if(R.x>.38&&R.x<.9)shiver_(R,vec2(.56,1.19),vec2(.16,.17),mix(muscleWork[${shakeAt('armLeft')}],muscleWork[${shakeAt('armRight')}],right),vec2(-30.,66.));
-  // The groove along the middle of the breast stays.
-  float mid=R.x>.38?smoothstep(.004,.045,abs(R.z)):1.;flexUp*=free*mid;flexSlope*=free*mid;flexAt=min(1.,flexAt*free);
+  // Where the neck comes up before the withers its skin lies in folds, across it, and smooths out as he reaches.
+  if(R.x>.44&&R.x<.80&&R.y>1.42){vec2 d=R.xy-vec2(.600,1.620);float a=dot(d,vec2(.72,.69)),b=dot(d,vec2(-.69,.72)),
+    g=muscleWork[${shakeAt('fold')}]*exp(-a*a/.0062-b*b/.0110)*smoothstep(.012,.050,abs(R.z)),w=a*150.+9.*b*b/.02+1.3*sin(b*23.+right*2.1);
+   flexUp+=.35*g*sin(w);flexSlope+=g*cos(w)*150.*vec2(.72,.69);} // mostly light: as high as they look they made waves in his outline
+  // The groove along the middle of the breast stays, and so does the crest: the plaits lie on it and do not rise with a muscle.
+  float crest_=smoothstep(1.45,1.62,R.y),mid=R.x>.38?smoothstep(.004+.029*crest_,.045+.023*crest_,abs(R.z)):1.;flexUp*=free*mid;flexSlope*=free*mid;flexAt=min(1.,flexAt*free);
   flexMove=N*flexUp;
   vec3 s=vec3(flexSlope,0.);flexN=leather?flexN:normalize(N-s+N*dot(N,s));
   float belly=smoothstep(1.17,.96,R.y)*smoothstep(-.56,-.34,R.x)*smoothstep(.30,.12,R.x)*(1.-smoothstep(-.34,-.46,R.x)*smoothstep(.08,.15,abs(R.z)));
