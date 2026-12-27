@@ -11,7 +11,7 @@ import {packAssists,presets,St} from '../../content/ride-events'
 import {neutral} from '../../content/horse'
 import {clear,entitled,round,rounds} from '../../tools/riding/round'
 import {Rider,skills} from '../../tools/riding/players'
-const wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(newest(0)))),many=64
+const wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(newest(0)))),many=96
 type Act=(s:Float32Array,m:number[])=>void
 // The answers. Each is what a rider on that horse is told to do, laid over what a good one does anyway.
 const answers:Record<string,()=>Act>={
@@ -27,9 +27,11 @@ const answers:Record<string,()=>Act>={
  leans:()=>{let held=0;return (s,m)=>{if(s[19]!>=0)return;held+=1/120;if(held>2&&!(s[St.Left]!>=0&&s[St.Left]!<3.5)){m[3]=0;if(held>2.2)held=0}}}
 }
 const habits:Record<string,number[]>={dead:[0,-1,0,0],sharp:[0,0,0,0,1],rushes:[1,0,0,0],leans:[0,0,-1,0]}
+// At 1.40 m and over 96 courses: since every arena has courses of its own those at 1.30 m are kinder, and there a dead leg cost six in a
+// hundred, which 64 rounds cannot tell from chance.
 function count(taught:number[],answer?:()=>Act){
  let good=0
- for(const [k,e] of rounds(130,many).entries())good+=+clear(round(e.course,skills.good,{seed:3000+k,traits:entitled(130),help:presets.expert,taught,act:answer?.()}))
+ for(const [k,e] of rounds(140,many).entries())good+=+clear(round(e.course,skills.good,{seed:3000+k,traits:entitled(140),help:presets.expert,taught,act:answer?.()}))
  return 100*good/many
 }
 const plain=count([0,0,0,0])

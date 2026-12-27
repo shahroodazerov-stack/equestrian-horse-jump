@@ -12,9 +12,10 @@ import {coursesAt,stops,visit} from '../../content/circuit'
 import {neutral} from '../../content/horse'
 import {traitsOf} from '../../content/horses'
 import {Rider,skills} from '../../tools/riding/players'
+import {sampleGround} from '../../tools/riding/sample'
 const version=newest(0),wasm=new WebAssembly.Module(readFileSync(new URL('../../public/'+coreFile(version),import.meta.url))),help=packAssists(presets.guided,version)
 function round(site:number,seed:number,gives:boolean){
- const c=visit(raised(coursesAt(site)[seed%2],120),site,0,stops[site].sand),run=new Run(wasm,c,0,help,0,0,undefined,{version,mount:{...neutral,...traitsOf(seed%6)}}),man=new Rider(c,skills.beginner,String(seed))
+ const c=visit(raised(coursesAt(site)[seed%2],120),site,0,stops[site].sand),run=new Run(wasm,c,0,help,0,0,undefined,{version,mount:{...neutral,...traitsOf(seed%6)},ground:sampleGround(c)}),man=new Rider(c,skills.beginner,String(seed))
  run.follow=true;run.gives=gives
  while(!run.finished&&run.s[0]<120*200)run.step(man.ride(run.s))
  return run

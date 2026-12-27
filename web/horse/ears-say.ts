@@ -98,7 +98,7 @@ export function says(m:Mood,s:Float32Array,o:{c:Course,version:number,steps:Step
  // The leg, and the other ear stays in front meanwhile: so one sees which one it was.
  const leg=most(legs,.075,.50,.22);over(own,LISTENS-.08,leg*(1-fence));over(1-own,.72,.8*leg*(1-fence))
  // Up they go. In front of the fence a leg is a dip of one ear and no more, or it would look like a doubt.
- const doubt=smooth(doubting(s,version)/.38),dip=.20*most(legs,.06,.10,.16)*(1-doubt)
+ const doubt=smooth(doubting(s,version)/.17),dip=.20*most(legs,.06,.10,.16)*(1-doubt)
  for(const i of [0,1])over(i,.94-(i===own?dip:.05),fence)
  // He would rather not. From the first of it on, and through all of the lock.
  if(doubt){over(own,-.92,doubt);over(1-own,.95,doubt)}

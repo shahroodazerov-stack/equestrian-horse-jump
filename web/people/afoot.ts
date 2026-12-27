@@ -180,7 +180,7 @@ function standing(b:Frame,{look,t:at_,says,free}:Stands,h:Beside,who:number):Sta
  const flat:number[]=[],closed:number[]=[]
  for(const j of [0,1]){
   const s=j?1:-1,shrug=.010*breath-.012*sigh+.014*inhale-.020*Math.max(0,mood)
-  const [a,c,k,since,longer]=j?on<Near|Far>(score.near,t,1.15):on<Near|Far>(score.far,t,1.15),make=(n:Near|Far,q:number)=>j?nearly(n as Near,q):farther(n as Far),p=k<1?make(a,longer):undefined,q=make(c,since),low=!j&&(a==='nose'||c==='nose')&&k<1,shoulder=place(V(b.shoulder.x+.02*(j?0:reach),shoulderY+shrug,wide*s)),held=p?{at:bow(p.at.sub(shoulder),q.at.sub(shoulder),k,low).add(shoulder),q:p.q.slerp(q.q,k),flat:mix(p.flat,q.flat,k),closed:mix(p.closed,q.closed,k),pole:p.pole.lerp(q.pole,k).lerp(dir(-.80,-1,-.62),low?3.2*k*(1-k):0)}:q
+  const [a,c,k,since,longer]=j?on<Near|Far>(score.near,t,1.4):on<Near|Far>(score.far,t,1.15),make=(n:Near|Far,q:number)=>j?nearly(n as Near,q):farther(n as Far),p=k<1?make(a,longer):undefined,q=make(c,since),low=!j&&(a==='nose'||c==='nose')&&k<1,shoulder=place(V(b.shoulder.x+.02*(j?0:reach),shoulderY+shrug,wide*s)),held=p?{at:bow(p.at.sub(shoulder),q.at.sub(shoulder),k,low).add(shoulder),q:p.q.slerp(q.q,k),flat:mix(p.flat,q.flat,k),closed:mix(p.closed,q.closed,k),pole:p.pole.lerp(q.pole,k).lerp(dir(-.80,-1,-.62),low?3.2*k*(1-k):0)}:q
   const wrist=h.wrist(held.q,j).add(held.at)
   const elbow=bent(shoulder,wrist,b.upper,b.fore,held.pole,0)
   body.shoulders.push(shoulder);body.elbows.push(elbow);body.wrists.push(wrist);body.hands.push(held.q);flat.push(held.flat);closed.push(held.closed)

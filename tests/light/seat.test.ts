@@ -16,9 +16,10 @@ import type {RideEvent} from '../../web/sim'
 import {cameraman,type Take} from '../../web/view/cameras'
 import {headless} from '../../web/saddle-view'
 import {Rider,skills} from '../../tools/riding/players'
+import {sampleGround} from '../../tools/riding/sample'
 const {pair}=await import('../../web/pair')
 const course=visit(tracks[3],5,0,false),version=newest(course.mode),skill=skills.good
-const run=new Run(new WebAssembly.Module(readFileSync('public/'+coreFile(version))),course,0,packAssists(skill.help),0,3,undefined,{version,mount:neutral}),rider=new Rider(course,skill,1)
+const run=new Run(new WebAssembly.Module(readFileSync('public/'+coreFile(version))),course,0,packAssists(skill.help),0,3,undefined,{version,mount:neutral,ground:sampleGround(course)}),rider=new Rider(course,skill,1)
 const actor=pair(await mare(true),0,course.mode,true,course),events:RideEvent[]=[]
 type Moment={s:Float32Array,down:number,turn:number,look:{head:number,eye:number},face:T.Vector3,hands:T.Vector3[],arms:T.Vector3[],cloth:T.Vector3[],poll:T.Vector3}
 const ride:Moment[]=[];actor.root.userData.eyes=true

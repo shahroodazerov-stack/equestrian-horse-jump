@@ -14,7 +14,7 @@ function boot(j:Job,x:number,z:number,ry:number,lean:number,tall:number,slump:nu
    const y=Y-tall+.02+.05*X+.012*sin(Math.atan2(Z,X)*2);v=max(v,y);const o=Math.hypot(X-.0,(Z-slump*.4*((Y-.36)/(tall-.36)))/.94)-(.122+.043*(Y-.36)/(tall-.36))+.037;if(!k.low)v=max(v,-max(o,tall*.70-Y));return max(v,.034-Y)}
   // Mud up to where the puddle came to.
   const line=(X:number,Z:number)=>.115+.035*sin(X*13+1)+.022*sin(Z*21+X*29)
-  carve(k,rubber,f,[-.20,.02,-.24+min(0,slump*.4)],[.52,tall+.05,.24+max(0,slump*.4)],.0215,{size:.8,part:{m:mud,at:(X,Y,Z)=>Y<line(X,Z)||rough(X*1.4+3,Y*1.4,Z*1.4)>.62&&Y<.42},shade:(X,Y,Z)=>(1-.30*soft(.35,.1,Y))*(.95+.07*rough(X*.4,Y*.3,Z*.4))*(L(X,Y,Z)<-.013?.45:1)})
+  carve(k,rubber,f,[-.20,.02,-.24+min(0,slump*.4)],[.52,tall+.05,.24+max(0,slump*.4)],.0218,{size:.8,part:{m:mud,at:(X,Y,Z)=>Y<line(X,Z)||rough(X*1.4+3,Y*1.4,Z*1.4)>.62&&Y<.42},shade:(X,Y,Z)=>(1-.30*soft(.35,.1,Y))*(.95+.07*rough(X*.4,Y*.3,Z*.4))*(L(X,Y,Z)<-.013?.45:1)})
   // The sole is cut like a tractor tyre and has a farm in it.
   const out=smooth([[-.150,0],[-.135,.085],[-.02,.100],[.10,.088],[.24,.112],[.40,.112],[.498,.050],[.510,-.010],[.480,-.072],[.38,-.108],[.24,-.108],[.10,-.086],[-.02,-.100],[-.135,-.085],[-.150,0]],k.low?1:4).slice(0,-1);k.in(0,.022,0,()=>k.cut(sole,out.map(([a,b]):P2=>[a,-b]),0,.044,{b:.006}),{rx:-PI/2});if(!k.low)for(let i=0;i<11;i++){const X=-.11+.056*i;if(i===4)continue;for(const s of [-1,1])k.box(sole,X,-.010,s*.082,.030,.032,.060,{b:.004,ry:s*.35})}
   // A strap at the side, over a gusset that lets the calf breathe.

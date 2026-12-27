@@ -16,6 +16,7 @@ import {coreFile,newest} from '../../web/riding-core'
 import {setWorld} from '../../web/physics/module'
 import {Rider,skills} from '../../tools/riding/players'
 import {cameraman,type Take} from '../../web/view/cameras'
+import {sampleGround} from '../../tools/riding/sample'
 ;(document as any).getElementById??=()=>null
 await import('../../web/horse/feature')
 const {pair}=await import('../../web/pair')
@@ -31,7 +32,7 @@ function skin(root:T.Object3D){
 export type Row={t:number,j:number,horse:number,ahead:number,up:number,back:number,h:number,size:number,top:number,foot:number,left:number,near:number,sky:number,pitch:number,fov:number,pos:T.Vector3,who:string}
 export function film(site:number,track:number,tall:number,seed=7,every=6,comfort=false,shake=.6){
  const c=visit(tall?raised(coursesAt(site)[track],tall):coursesAt(site)[track],site,0,stops[site].sand,false,false),skill=skills.near,version=riding
- const run=new Run(wasm,c,0,packAssists(skill.help),0,3,undefined,{version,mount:{...neutral,power:90,scope:90,care:85}}),man=new Rider(c,skill,seed)
+ const run=new Run(wasm,c,0,packAssists(skill.help),0,3,undefined,{version,mount:{...neutral,power:90,scope:90,care:85},ground:sampleGround(c)}),man=new Rider(c,skill,seed)
  const actor=pair(horse,0,0,true,c),eye=new T.PerspectiveCamera(47,16/9,.05,2000),crew=cameraman(eye,()=>({blur:1,shake,speed:1,depth:1,side:0})),p=new T.Vector3(),q=new T.Vector3(),rows:Row[]=[]
  ;(actor as any).way.ride=run.rec;const points=skin(actor.root)
  let air=-1,off=-1e9,down=-1e9

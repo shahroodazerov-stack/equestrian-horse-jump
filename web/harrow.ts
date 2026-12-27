@@ -58,16 +58,16 @@ export const dyed=(site:number)=>undo[stops[site].place??stops[site].scene] as n
 // honey-coloured sandstone. As it looks in the finished picture, in sRGB.
 export const soil:Record<string,number[]>={
  vejer:[227,186,120],
- tokyo:[177,153,129],
- london:[190,153,128],
+ tokyo:[199,172,145],
+ london:[223,180,151],
  versailles:[221,188,140],
- chantilly:[214,180,134],
- shanghai:[177,158,140],
+ chantilly:[218,183,136],
+ shanghai:[186,166,147],
  rio:[239,207,166],
  sydney:[221,180,135],
  miami:[250,230,210],
- mexico:[222,175,143],
- alula:[214,154,112]
+ mexico:[227,180,148],
+ alula:[222,160,116]
 }
 // The surveyed colour of a place keeps its lightness and most of its hue. Seen
 // from the ring sand is far greyer than on a sunny photograph of it.

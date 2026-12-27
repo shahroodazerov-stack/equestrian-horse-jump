@@ -79,7 +79,7 @@ export function behind(course:Course,you:Stock,rival:Stock,b:Both){
   if(k<=0)return 0
   if(k>=s)return (s-f)/rate
   // The moment at which the quicker one was there.
-  const at=back(k/s);let lo=0,hi=f;for(let i=0;i<16;i++){const t=(lo+hi)/2;if(front(t/f)<at)lo=t;else hi=t}
+  const at=back(k/s);let lo=0,hi=f;for(let i=0;i<24;i++){const t=(lo+hi)/2;if(front(t/f)<at)lo=t;else hi=t}
   return max(0,min((s-f)/rate*1.15,(k-(lo+hi)/2)/rate))
  }
 }

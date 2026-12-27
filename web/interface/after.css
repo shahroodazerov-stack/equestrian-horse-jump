@@ -28,7 +28,8 @@
 /* What the round was, in figures, and what it gained. */
 .after .sum{display:flex;flex-wrap:wrap;align-items:baseline;gap:.5rem 1.6rem;margin-top:1.4rem;line-height:1;white-space:nowrap}
 .after .sum strong{font-size:2.6rem;font-weight:850;font-stretch:125%}
-.after.rank>.body>.sum strong{display:none}
+/* The row has the faults already. Of a final or a series it has the total, and what this ride adds to it stands here. */
+.after.rank>.body>.sum:not(.told) strong{display:none}
 .after .sum>span{font-size:1.4rem;font-weight:620}
 .after .paid{display:flex;gap:1.8rem;color:var(--white);font-size:1.4rem;font-weight:720;line-height:1;max-width:none}
 .after .paid i{font-style:normal;font-weight:500;color:var(--soft);margin-right:.5em}

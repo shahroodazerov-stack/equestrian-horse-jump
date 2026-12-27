@@ -29,7 +29,9 @@ export function beside(prefer=0){
   want=Math.max(-2.2,Math.min(2.2,want))
   for(const g of c.g)if(g.k){
    const u=s[1]-g.p[0],v=s[2]-g.p[1],way=u*g.d[0]+v*g.d[1],at=u*g.d[1]-v*g.d[0];if(way<-8||way>3||Math.abs(at)>4||x*g.d[0]+y*g.d[1]<.6)continue
-   want=Math.max(-rail-at,Math.min(rail-at,want))
+   // Some strides before it there is still room beside the wings, and who comes to it at an angle is not pressed into the other one there.
+   const wide=rail+.09*Math.max(0,-way-2)
+   want=Math.max(-wide-at,Math.min(wide-at,want))
   }
   const dt=last<0||s[0]<last?Infinity:(s[0]-last)/120,step=speed*dt;last=s[0]
   shift=Math.abs(want-shift)<=step?want:shift+Math.sign(want-shift)*step

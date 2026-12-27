@@ -39,6 +39,7 @@ export function room(c:Course){
  // The way from the gate to the start line, and from there nothing stands before
  // the first question of the course.
  const from=[c.g[0].p[0],54],lead=jumps[0]?[jumps[0].p[0],-jumps[0].p[1]]:[gx,20]
+ const corner=floor.half-abs(gx)<11?-Math.sign(gx):0
  // Where he goes after the finish, and the lap of honour.
  // A little more than he needs, or what stands there pushes him against the boards.
  const rest=Float64Array.from(tracks(c).flatMap(t=>[t.at[0],-t.at[1],t.half+1.2]))
@@ -51,6 +52,8 @@ export function room(c:Course){
   const x=i-sheet.x,z=j-sheet.z;let d=min(floor.half-.3-abs(x),floor.south-.4-z,z+(floor.north-.4))
   // The corners have their own gardens, the gate its swing and its way in.
   d=min(d,hypot(cx-abs(x),(z>0?cz:cn)-z)-2.7,near(x,z,[gx,60],[gx,50])-3.4,hypot(x-gx+1,z-58)-5,near(x,z,from,lead)-5.5,near(x,z,[gx,54.5],from)-2.8)
+  // In a hall with the gate near its corner the board of winners (web/career/arrival/board.ts) has room on one side only.
+  if(corner)d=min(d,near(x,z,[gx+corner*5,55.2],[gx+corner*12,55.2])-1.9)
   for(const [a,b] of stations)d=min(d,hypot(x-a,z-b)-4.6)
   for(const b of boxes){const u=abs((x-b.x)*b.dx+(z-b.z)*b.dz)-b.l,v=abs((x-b.x)*b.dz-(z-b.z)*b.dx)-b.w,q=u>0&&v>0?hypot(u,v):max(u,v);if(q<d)d=q}
   // What is farther off than the nearest thing so far changes nothing, and that is seen without a root.

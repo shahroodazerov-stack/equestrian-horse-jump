@@ -247,7 +247,7 @@ export function moodAt(events:readonly Told[],tick:number,s:Float32Array,revisio
  const free=s[19]>=0?(1-smooth(s[19]/(revision>=strides?Math.max(.23,.17/Math.max(.3,s[43])):.23)))*(revision>=strides?smooth((landed-s[19]*s[43])/.42):1):smooth(landed/.42)
  if(now){
   // The core has often done with a small thing before he has: the start in his neck takes three quarters of a second, whatever it was.
-  const how=s[St.LookHow],since=looked?(tick-looked.tick)/120:9
+  const how=revision>=26?steady(s,St.LookHow):s[St.LookHow],since=looked?(tick-looked.tick)/120:9
   if((how>0||revision>=26&&since<.9)&&free>0){
    // He has not done with the one thing when he sees the next: his neck comes away from the first while it goes to the second.
    const on=revision>=26&&before&&since<.3?smooth(since/.3):1;any=true
