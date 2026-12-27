@@ -568,13 +568,16 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
      streak+=(i%2==0?vec3(1.,.90,.74):vec3(.82,.93,1.))*f_*(pow(nh,18.)*.42+pow(nh,110.)*.55)*smoothstep(.0,.05,l_.y)*3600./(d_*d_+700.);}
     reflectedLight.directSpecular+=streak*wet*groundCavity*2.6;}`:''}
    reflectedLight.indirectDiffuse*=mix(1.,groundCavity,.55)*1.04;
+   ${g.sun&&!g.lamps?`// In the shade only the blue sky was left and the sand turned to concrete. Light goes from grain to grain before it
+   // comes out, and the sunlit floor beside the shade shines into it: both give the sand its own colour back.
+   reflectedLight.indirectDiffuse*=vec3(1.10,1.01,.83);`:''}
    #ifdef STANDARD
    reflectedLight.indirectSpecular*=groundCavity*groundCavity;
    #endif
   `)
  }
  // The way of the harrow is written into the shader.
- mat.customProgramCacheKey=()=>['arena-sand',rake.x.toFixed(6),rake.width,g.width,box.half,box.long,box.mid,g.lamps?1:0,soft.toFixed(2),standard?1:0,course.night||lateUnderGlass(course)?1:0].join('-')
+ mat.customProgramCacheKey=()=>['arena-sand',rake.x.toFixed(6),rake.width,g.width,box.half,box.long,box.mid,g.lamps?1:0,g.sun?1:0,soft.toFixed(2),standard?1:0,course.night||lateUnderGlass(course)?1:0].join('-')
  mat.needsUpdate=true
  return true
 }

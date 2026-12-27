@@ -27,7 +27,7 @@ const bed=({k}:G,x:number,y:number,z:number,w:number,d:number,m=soil)=>k.box(m,x
 const cut=new T.Color(1.12,1.12,1.02)
 export const shoots=({l,r}:G,n:number,at:(a:number,b:number)=>{p:P3,n:P3})=>{if(l.low)return;for(let i=0;i<n;i++){const {p,n:m}=at((i*.754877+.3)%1,(i*.569840+.6)%1),f=.95+.4*r();l.twig('boxS',p[0]-m[0]*.03,p[1]-m[1]*.03,p[2]-m[2]*.03,[m[0]*.8+(r()-.5)*.5,m[1]*.8+.55,m[2]*.8+(r()-.5)*.5],.30+.22*r(),r()*PI,{ao:.9,sway:.06,n:[m[0]*.8,m[1]*.8+.3,m[2]*.8],tint:new T.Color(f*1.08,f*1.12,f*.8)})}}
 const dice=(i:number,k:number)=>{const v=sin(i*12.9898+k*78.233)*43758.5453;return v-Math.floor(v)},shade=new T.Color()
-export const coat=({l}:{l:Leaves},area:number,s:number,on:(a:number,b:number)=>{p:P3,n:P3},thick=1.95)=>{
+export const coat=({l}:{l:Leaves},area:number,s:number,on:(a:number,b:number)=>{p:P3,n:P3},thick=1.68)=>{
  if(l.low)s*=1.35
  for(let i=0,n=max(10,round((l.low?1.15:thick)*area/(s*s*.57)*(thin(l)?.9:1)));i<n;i++){
   // What lies deep is dark and old, what stands out has this year's green.
@@ -40,7 +40,7 @@ const thin=(l:Leaves)=>l.low
 export const heart=(l:Leaves)=>thin(l)?leafy:deep
 export const ball=(g:G,x:number,y:number,z:number,r:number)=>{
  const {k,l}=g,on=(from:number)=>(a:number,b:number):{p:P3,n:P3}=>{const h=1-(1+from)*b,c=sqrt(1-h*h),t=a*2*PI;return {p:[x+r*c*cos(t),y+r*h,z+r*c*sin(t)],n:[c*cos(t),h,c*sin(t)]}}
- k.ball(heart(l),x,y,z,r*(thin(l)?.95:.92),thin(l)?10:12);coat(g,12*r*r,min(.17,.075+.26*r),on(.92));shoots(g,round(5+80*r*r),on(.3))
+ k.ball(heart(l),x,y,z,r*(thin(l)?.95:.92),thin(l)?10:9);coat(g,12*r*r,min(.17,.075+.26*r),on(.92));shoots(g,round(5+80*r*r),on(.3))
 }
 export const cone=(g:G,x:number,y:number,z:number,r:number,h:number,leaf:Sprig='box',m?:Mat)=>{
  const {k,l}=g,in_=leaf==='box'&&!thin(l)?.86:1;k.turn(m??(leaf==='box'?heart(l):leafy),[[r*.90*in_,0],[r*.98*in_,.05],[r*.84*in_,h*.2],[.03*in_,h*.96*in_],[0,h*.985*in_]],x,y,z,{n:leaf==='box'?9:16});const s=sqrt(h*h+r*r),box=leaf==='box',on=(a:number,b:number):{p:P3,n:P3}=>{const t=1-sqrt(1-b*.98),q=r*(1-t),g=a*2*PI;return {p:[x+q*cos(g),y+.03+t*h,z+q*sin(g)],n:[cos(g)*h/s,r/s,sin(g)*h/s]}}
@@ -60,7 +60,7 @@ export const clipped=(g:G,x:number,y:number,z:number,w:number,h:number,d:number,
  for(const e of [-1,1]){rim(P(-w/2,h,e*d/2),P(w/2,h,e*d/2),[e*s*f,f,e*c*f]);rim(P(e*w/2,h,-d/2),P(e*w/2,h,d/2),[e*c*f,f,-e*s*f]);for(const o of [-1,1])rim(P(e*w/2,0,o*d/2),P(e*w/2,h,o*d/2),[(e*c+o*s)*f,0,(o*c-e*s)*f])}
  // Along the upper edge stand short shoots: from beside it one looks into them, not over a flat top.
  shoots(g,round(34*(w+d)),(a,b)=>{const t=a*(w+d)*2,q=b<.5?1:-1,o=.03*(b*2%1);return t<2*w?{p:P(t/2-w/2,h-.02,q*(d/2-o)),n:[q*s*.45,.9,q*c*.45]}:{p:P(q*(w/2-o),h-.02,(t-2*w)/2-d/2),n:[q*c*.45,.9,-q*s*.45]}})
- shoots(g,round(24*S*n),on)
+ shoots(g,round(15*S*n),on)
 }
 // Leaves below, flowers above: density 1 covers about two thirds.
 export const bush=(g:G,p:P3,q:P3,leaf:Sprig,flower:Sprig|undefined,d:T.Color[]|undefined,n:number,ls:number,fs=ls,k=1,tint?:T.Color)=>{
