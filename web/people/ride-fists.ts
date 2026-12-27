@@ -121,8 +121,8 @@ export function fistsOf(q:Said):[Fist,Fist]{
  // At rest one of them always finds something to do. Eleven seconds, and another one.
  const idle=(1-active*canter)*(1-clip(q.speed/3.4))*(q.act?.35:1)*(air?0:1)*(calm?0:1),slot=Math.floor(t/7.3),into=t-7.3*slot,what=lot(slot,7),who_=lot(slot,8)<.5?0:1,busy=idle*ramp(into,1.1,1.8)*(1-ramp(into,3.9,4.7))
  // A rail he has heard: both close, and one holds on to the mane for a moment longer.
- let shock=0,rail=0,railAt=0,wrong=0
- for(let k=(q.events?.length??0)-1;k>=0;k--){const e=q.events![k],a=(tick-e.tick)/120;if(a<0)continue;if(a>4)break;if(!wrong&&(e.type===H.Refusal||e.type===H.RunOut||e.type===H.Unseated||e.type===H.Spook||e.type===H.Buck||e.type===H.Stumble))wrong=e.tick;if(e.type===H.Rail&&!rail){rail=bell(a-.05,.12,.45,.6);railAt=e.tick}}
+ let shock=0,rail=0,railAt=0,wrong=0,past=0
+ for(let k=(q.events?.length??0)-1;k>=0;k--){const e=q.events![k],a=(tick-e.tick)/120;if(a<0)continue;if(a>4)break;if(!wrong&&(e.type===H.Refusal||e.type===H.RunOut||e.type===H.Unseated||e.type===H.Spook||e.type===H.Buck||e.type===H.Stumble))wrong=e.tick;if(!past&&(e.type===H.RunOut||e.type===H.Refusal))past=1-ramp(a,0,.4);if(e.type===H.Rail&&!rail){rail=bell(a-.05,.12,.45,.6);railAt=e.tick}}
  if(!air&&since<1)shock=exp(-since/.10)*sin(min(1,since/.11)*PI*.95)*(since<.5?1:0)
  // The neck. The way of the mouth in a stride, in time with it: it goes away, and it comes back.
  const nod=(late:number)=>cos(phase-late*13-NOD),gait=canter*active*(air?1-ramp(arc,0,.2):ramp(since,.25,.75))
@@ -130,7 +130,8 @@ export function fistsOf(q:Said):[Fist,Fist]{
  // ---- The picture ---------------------------------------------------------------------------
  // Where the lens is and how far it looks down, near enough (web/view/saddle.ts): the hands have to be in it, whatever
  // the neck does, and the elbows below it.
- const meet=air?ramp(arc,.55,.95):1-ramp(since,.12,.52),comes=air?1-ramp(arc,.4,.9):ramp(near,9.5,3)*ramp(since,0,.3),tall=air?comes:ramp(near,seat.tall[0],seat.tall[1])*ramp(since,0,.4)
+ // When the horse has said no or run out the next fence is far away in one tick, and his eyes take their time to come down from the last one.
+ const meet=air?ramp(arc,.55,.95):1-ramp(since,.12,.52),comes=air?1-ramp(arc,.4,.9):Math.max(past,ramp(near,9.5,3)*ramp(since,0,.3)),tall=air?comes:Math.max(past,ramp(near,seat.tall[0],seat.tall[1])*ramp(since,0,.4))
  // It makes most of the way of his face, but where he folds down onto the neck it goes down by a third of it only.
  const share=air?.84:.70,on=share*(q.face.x-seat.rest[0])*(calm?1:.25+.75*aloft),to=.16*Math.tanh(share*1.05*(q.face.y-q.h-seat.rest[1])/.16)
  const folds=air?ramp(arc,seat.over[0]+.08,seat.over[1]+.10):1-ramp(since,seat.after[0],seat.after[1]),rears=air?ramp(arc,0,.22)*(1-ramp(arc,.26,.5)):0

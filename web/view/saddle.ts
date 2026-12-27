@@ -20,7 +20,8 @@ export const seat={
  rest:[.10,2.431], // where his face is then, forward and up
  back:.2,ahead:.16,follow:1, // metres it ever goes back when the forehand comes up and forward when he folds, and how much of the way of his face it makes
  surge:-.4,       // how much of its way forward and back in a stride it makes on the ground. The withers go the other way: they come back as they come up, and with him
- rides:1.35,       // how much of the way of his face up and down a stride. With 1 he hung above a horse that worked under him, with more he is carried by it: half a foot in a canter
+ rides:1.35,       // how much of the way of his face up and down a stride. With 1 he hung above a horse that worked under him, with more he is carried by it: half a foot in a canter. Not where a canter dies before a fence: there the horse throws himself up under him, and more of that was a blow
+ doubts:.5,        // and so much less where the horse doubts the fence: every stride goes up more than on then, and he takes that up in hip and knee
  sinks:.35,        // and how much of it when he folds down onto the neck at the take-off
  rears:[.13,.07],  // as he goes up the neck comes into his face: so many metres higher and further back until the top
  folds:[.19,.08],over:[.3,.62],after:[0,.26], // and metres more that he comes down to it, and forward along it, from the top of the jump on, until so many seconds after the landing: the neck stretches away from him there, and from up high it was small
@@ -88,7 +89,7 @@ export type Said={time?:number,aids?:{room:number,waits:number},s:Float32Array,t
 export type Eyes={forward:number,side:number,up:number,down:number,look:number,near:number,roll:number,wide:number}
 export function saddle(){
  let last=-1,tall=0,falls=0,gap=0
- const high_=new Spring(),side_=new Spring(),mid_=new Spring(),grows=new Spring(),leans=new Spring(),far_=new Spring(),near_=new Spring(),round_=new Spring(),beat=strides(),rise=lateRise(),brakes=runsOn(),soft=smoothly(['ground','pace','lean','weight','heavy','pull','flow','walk','trot','short','room','waits','canters','folds','rears','halts','doubt'] as const);let cos_=0,sin_=0,phase=0
+ const high_=new Spring(),side_=new Spring(),mid_=new Spring(),grows=new Spring(),leans=new Spring(),far_=new Spring(),near_=new Spring(),round_=new Spring(),beat=strides(),rise=lateRise(),brakes=runsOn(),soft=smoothly(['ground','pace','lean','weight','heavy','pull','flow','walk','trot','short','room','waits','canters','folds','rears','halts','doubt','dies'] as const);let cos_=0,sin_=0,phase=0
  return (eye:Vector3,o:Said):Eyes=>{
   const {s,turn,gaze,comfort,cut}=o
   const t=s[0]/120,step=t-last,dt=cut||last<0||step<0||step>.6?0:step;last=t
@@ -101,7 +102,7 @@ export function saddle(){
   const k=strength(o.shake),much=Math.min(1,k)
   const g=soft(t,cut,{ground:[s[19]<0?1:0,11],pace:[fast(s[4]),2.6],lean:[balance(s[4],s[32],0,s[19]<0?0:1,s[13]).roll,6],
    weight:[s[told.weight]??0,9],heavy:[s[told.forehand]??0,3],pull:[s[told.against]??0,5],flow:[s[told.flow]??0,1],
-   walk:[s[6]===1?1:0,6],trot:[s[6]===2?1:0,6],short:[clip((s[13]-.35)/.5),4],canters:[s[19]<0&&o.down>.45?1:0,s[19]<0?3:20],room:[o.aids?.room??0,8],waits:[o.aids?.waits??0,8],halts:[s[19]<0?1-clip(s[4]/.6):0,3],doubt:[doubts(s),5],rears:[s[19]>=0?smooth(s[19]/.22)*(1-smooth((s[19]-.26)/.24)):0,20],folds:[s[19]>=0?smooth((s[19]-seat.over[0])/(seat.over[1]-seat.over[0])):1-smooth((o.down-seat.after[0])/(seat.after[1]-seat.after[0])),14]})
+   walk:[s[6]===1?1:0,6],trot:[s[6]===2?1:0,6],short:[clip((s[13]-.35)/.5),4],canters:[s[19]<0&&o.down>.45?1:0,s[19]<0?3:20],room:[o.aids?.room??0,8],waits:[o.aids?.waits??0,8],halts:[s[19]<0?1-clip(s[4]/.6):0,3],doubt:[doubts(s),5],dies:[s[6]>=3&&s[19]<0?1-smooth((s[4]-1.2)/1.6):0,8],rears:[s[19]>=0?smooth(s[19]/.22)*(1-smooth((s[19]-.26)/.24)):0,20],folds:[s[19]>=0?smooth((s[19]-seat.over[0])/(seat.over[1]-seat.over[0])):1-smooth((o.down-seat.after[0])/(seat.after[1]-seat.after[0])),14]})
   // His head goes from side to side by four centimetres with every stride, and nobody looks through that for ninety seconds. The lens
   // goes with it into a turn, but what comes again with each stride it learns and leaves out. How he sways is written in the table.
   const a=2*Math.PI*s[7],swings=eye.z-mid_.track(eye.z,dt,4)-cos_*Math.cos(a)-sin_*Math.sin(a)
@@ -114,7 +115,7 @@ export function saddle(){
   const own=g.ground*(.25+.75*much)+(1-g.ground)*(.6+.4*much)
   // Going down he comes along, or his hands would drop out of the picture.
   const goes=.16*Math.tanh(own*1.05*(eye.y-h-seat.rest[1])/.16),sunk=.5*(goes-Math.hypot(goes,.01))
-  const body=high_.track(.97*h+g.ground*high*seat.rides*goes+(1-g.ground)*(goes-(1-seat.sinks)*sunk),dt,ride.spine)+(.25+.5*(high_.v-Math.hypot(high_.v,.5)))*1.3/ride.spine
+  const body=high_.track(.97*h+g.ground*(1+(high*seat.rides-1)*(1-g.dies))*(1-seat.doubts*g.doubt)*goes+(1-g.ground)*(goes-(1-seat.sinks)*sunk),dt,ride.spine)+(.25+.5*(high_.v-Math.hypot(high_.v,.5)))*1.3/ride.spine
   const lies=leans.track(eye.x-seat.rest[0],dt,5+30*(1-g.canters)),on=far_.track(own*seat.follow*(lies+(1-g.canters*(1-seat.surge*flat_))*(eye.x-seat.rest[0]-lies)),dt,ride.spine),far=on<0?seat.back:seat.ahead
   const land=k*landing(o.down)*clip(s[4]/5)*clip(.45+beat.top()),hit=k*knock(o.knocks,s[0]),fell=much*stumble(o.knocks,s[0]-ride.late,o.down-ride.late/120),gives=fell*stumble.side(o.knocks,s[0]-ride.late),rests=halted(o.time??t),halts=much*g.halts,thud=k*clip(s[4]/5)*(o.down>=0&&o.down<ride.for?Math.sin(Math.PI*o.down/ride.for)**2:0),wavers=much*g.doubt*g.ground*Math.sin(a)
   const thrown=much*g.ground*brakes(t,s[4],cut)
