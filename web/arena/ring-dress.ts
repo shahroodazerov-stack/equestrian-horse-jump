@@ -59,8 +59,10 @@ export function dressRing(sc:T.Scene,c:Course,low:boolean){
  const limit=(low?share.low:share.high*(sets.part??1))-own*.35
  // Few and strong: a ring is composed when nothing more could go away.
  const many=ceil((low?11:23)*part),count=()=>stood.filter(o=>o.kind!==undefined).length
- const groups=(list:readonly Item[][],n:number,part:number,first=0,air=2.6)=>{for(let i=0;i<n&&count()<many;i++){
+ const groups=(list:readonly Item[][],n:number,part:number,first=0,air=2.6,goal=0)=>{const least=Math.min(...list.map(price));for(let i=0;i<n&&count()<many;i++){
   const kind=first+i%list.length,g=list[i%list.length];if(used()+price(g)>limit*part)continue
+  // Where groups are missing a dear one does not take the place of two: each may cost its share of what is left.
+  if(goal>count()&&price(g)>max(least,(limit*part-used())/(goal-count())))continue
   // The first two are the frame of the picture, one on each side.
   const spot=settle(at,g.flatMap(([p,x,z,ry=0,s])=>feet(p,x,z,ry,s)),stood,(i%3)*9,kind,first||i>1?0:i?-1:1,air);if(!spot)continue
   stood.push({...spot,kind});turned(g.map(([,x,z])=>({x,z,r:0,h:0})),spot.x,spot.z,spot.ry).forEach((q,j)=>set(g[j][0],q.x,q.z,spot.ry+(g[j][3]??0),g[j][4]))
@@ -83,7 +85,7 @@ export function dressRing(sc:T.Scene,c:Course,low:boolean){
  const fill=sets.more?sets.fill:[...sets.fill.slice(0,2),...wait,...sets.fill.slice(2)]
  groups(fill,sets.more??30,.93,20)
  // A course that leaves little room gets its groups closer together.
- if(count()<(low?7:19)*part&&!sets.more)groups(fill,30,.95,20,.7);if(sets.more&&count()<7)groups(fill,8,.95,20,.7)
+ if(count()<(low?7:19)*part&&!sets.more)groups(fill,30,.95,20,.7,(low?7:19)*part);if(sets.more&&count()<7)groups(fill,8,.95,20,.7)
  // In a small ring with a long course only a single box finds a place, not a whole group.
  if(part<1&&count()<(low?7:19)*part)groups(sets.edge.map((p):Item[]=>[[p,0,0]]),24,.95,40,.4)
  // What lies about: beside a fence, a little too far from it, as things are.

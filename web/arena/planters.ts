@@ -27,7 +27,7 @@ const bed=({k}:G,x:number,y:number,z:number,w:number,d:number,m=soil)=>k.box(m,x
 const cut=new T.Color(1.12,1.12,1.02)
 export const shoots=({l,r}:G,n:number,at:(a:number,b:number)=>{p:P3,n:P3})=>{if(l.low)return;for(let i=0;i<n;i++){const {p,n:m}=at((i*.754877+.3)%1,(i*.569840+.6)%1),f=.95+.4*r();l.twig('boxS',p[0]-m[0]*.03,p[1]-m[1]*.03,p[2]-m[2]*.03,[m[0]*.8+(r()-.5)*.5,m[1]*.8+.55,m[2]*.8+(r()-.5)*.5],.30+.22*r(),r()*PI,{ao:.9,sway:.06,n:[m[0]*.8,m[1]*.8+.3,m[2]*.8],tint:new T.Color(f*1.08,f*1.12,f*.8)})}}
 const dice=(i:number,k:number)=>{const v=sin(i*12.9898+k*78.233)*43758.5453;return v-Math.floor(v)},shade=new T.Color()
-export const coat=({l}:{l:Leaves},area:number,s:number,on:(a:number,b:number)=>{p:P3,n:P3},thick=1.68)=>{
+export const coat=({l}:{l:Leaves},area:number,s:number,on:(a:number,b:number)=>{p:P3,n:P3},thick=1.60)=>{
  if(l.low)s*=1.35
  for(let i=0,n=max(10,round((l.low?1.15:thick)*area/(s*s*.57)*(thin(l)?.9:1)));i<n;i++){
   // What lies deep is dark and old, what stands out has this year's green.

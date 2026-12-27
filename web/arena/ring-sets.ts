@@ -58,7 +58,7 @@ const make:(()=>Sets)[]=[
  ()=>{
   // Calgary: a farm on a feast day. Red, and more red, and spruce behind it.
   const bed=planted('bed'),wing=planted('wing'),reds=bank('geranium','geraniums',1.4,.8),one=spruces([0,0,2.8]),two=spruces([-.4,0,2.3],[.45,-.2,1.6]),grove=spruces([-1.5,.2,2.5],[-.6,-.7,4.0],[.8,-.4,3.3],[1.8,.4,2.0],[.2,.6,1.4])
-  return {groups:[
+  return {part:.98,groups:[
    [[wagon(0x9a7a56,0x8f2c24,'flowers'),0,.2,.25],[grove,-.6,-2.8],[wing,-2.4,1.2,0,1.2],[wing,2.4,1.4,.4,1.2],[reds,3.4,-.9,-.5],[casks(),-3.6,-.6,.5]],
    ...store(one),
    [[wagon(0xa98a60,0x2f4a3b,'hay'),0,0,-.3],[two,-2.8,-1.1],[casks(),2.9,.4,-.4],[bales(4),-2.6,1.4,.4]],
