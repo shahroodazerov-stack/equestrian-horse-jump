@@ -4,7 +4,7 @@
 // picture is yours: web/show/finish/verdict.ts. Where a rail decides it, one sees that rail and
 // not the rest of his round, and then whoever has won. Any key, click or button of the pad ends it.
 import {PerspectiveCamera} from 'three'
-import {tr} from '../../../content/text'
+import {counted,tr} from '../../../content/text'
 import {page} from '../../app/flow'
 import {quality,prepareRide} from '../../app/apply'
 import {on} from '../../app/actions'
@@ -59,10 +59,10 @@ const crosses=1.1
 // The clothes are those of the prize-giving, so everybody is known again by them. There the
 // horse is never of the same colour as yours, so it is not here either.
 function pairOf(r:Round):{course:Course,yard:unknown,l:ReturnType<typeof looksOf>}{
- const mine=app.course.entry,l=looksOf({place:1,name:r.name,horse:r.horse,team:r.team},mine?[lookOf(mine.mount).horse.coat]:[],mine?.rider),horses:unknown[]=[],riders:unknown[]=[]
- horses[l.mount]={...l.horse,rider:l.who};riders[l.who]=l.rider
+ const mine=app.course.entry,l=looksOf({place:1,name:r.name,horse:r.horse,team:r.team},mine?[lookOf(mine.mount).horse.coat]:[],mine?.rider),up=r.dress?.mount??l.mount,horses:unknown[]=[],riders:unknown[]=[]
+ horses[up]={...r.dress?.horse??l.horse,rider:l.who};riders[l.who]=l.rider
  for(const list of [horses,riders])for(let i=0;i<list.length;i++)list[i]??={}
- return {course:{...r.job.course,entry:{mount:l.mount,rider:l.who,name:r.name,team:r.team,horse:r.horse}},yard:{horses,riders},l}
+ return {course:{...r.job.course,entry:{mount:up,rider:l.who,name:r.name,team:r.team,horse:r.horse}},yard:{horses,riders},l}
 }
 // Without `mine` it is the round that you have to beat. With it, yours stands in the book
 // and this one is still to go.
@@ -76,7 +76,7 @@ export function show(r:Round,f:Found,done:()=>void,mine?:Mine,won?:Round){
  const own:Own={yard:wardrobe(),course:app.course,horse:app.horse,run:app.run,cam:app.cam};page('watch','watched');hang(yard);lent.clear();lent.set(l.who,{skin:l.rider.skin,...(l.rider.like?{like:l.rider.like}:{})})
  const rec={...f.ride,c:course},make=()=>new Run(coreOf(rec.version),course,rec.horse,rec.help,rec.fatigue,rec.start,rec)
  app.course=course;app.horse=course.entry!.mount%3;app.run=make();app.cam=3
- const reel=new Stock(make() as never),all=app.cfg.reduced?plain({...rec}):cuts(reel,!!mine),lifts=reel.efforts.map(e=>e.lift),rail=mine&&settled(reel.efforts,mine.his,mine.faults),list=rail&&!app.cfg.reduced?undone(reel,all,rail.e):all,sees=(t:number)=>{const {shot}=cutAt(list,t);return !shot||shows(course,shot,reel,t,t+90,6)>.95},part=rail&&around(rail.tick,lifts,list,rec.ticks,sees),start=part?.from??opening(lifts,list,rec.ticks,sees)
+ const reel=new Stock(make() as never),all=app.cfg.reduced?plain({...rec}):cuts(reel,!!mine),lifts=reel.efforts.map(e=>e.lift),rail=mine&&settled(reel.efforts,mine.his,mine.faults),list=rail&&!app.cfg.reduced?undone(reel,all,rail.e):all,sees=(t:number)=>{const {shot}=cutAt(list,t);return !shot||shows(course,shot,reel,t,t+90,6)>.95},part=rail&&around(rail.tick,lifts,list,rec.ticks,sees),start=r.whole?0:part?.from??opening(lifts,list,rec.ticks,sees)
  quality();prepareRide(course,app.horse);wear(app.view.actor,leads(app.disk.career,r.id));app.view.reset();app.view.land.clear();motion.reset()
  film={r,f,run:app.run,list,carry:0,done,own,held:true,age:0,strides:new Strides(course),...(mine?{mine}:{}),...(part?{leaves:part.to}:{}),...(winner?{winner}:{})}
  go(start);draw(r)
@@ -108,7 +108,7 @@ function read(){
  app.view.land.board(timeOf(app.course,seconds),String(+got.toFixed(1)),boardLine(),film!.out?tr`FINISH`:tr`NEXT   ${g?label(g):tr`FINISH`}`)
 }
 function board(){
- const {r,mine,strides}=film!,{faults,time}=r.job.want,say=!mine&&strides.text||meant({faults:faults+(mine?.his??0),time},mine)
+ const {r,mine,strides}=film!,{faults,time}=r.job.want,say=!mine&&strides.text||r.whole&&(faults?counted(faults,'fault'):tr`No faults`)||meant({faults:faults+(mine?.his??0),time},mine)
  film!.said=say;announce(`${r.name}, ${timeOf(app.course,time)}, ${say}`)
 }
 // A round that was not known yet goes on to its board first: the result is why one looks.

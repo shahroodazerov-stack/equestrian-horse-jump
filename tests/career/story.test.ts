@@ -357,6 +357,10 @@ ok.ok(wet.length>3,JSON.stringify(wet));const water={n:5,kind:'water' as const}
  const m=memory();round(m,{week:s.s.week-6,place:'rome'});m.facts.push({k:'said',at:stamp(1,s.s.week-6),scene:'rein',who:'luana',take:1,answer:0})
  brings('quits',m,now({where:'walk',week:s.s.week,day:s.c.day,show:s.s,cls:{cls:s.c.kind,tall:s.c.tall,stage:0},here:['luana']}),[2,3])
 }
+{ // The season against Halvard is won. Not every ten careers win one that was asked for.
+ const m=memory();m.dream='best';round(m,{week:27,place:'rome'});m.facts.push({k:'said',at:stamp(1,14),scene:'dream',who:'hanneke',answer:2,take:0},{k:'vow',at:stamp(1,14),id:1,to:'hanneke',what:'best',until:stamp(3,49)},{k:'kept',at:stamp(1,27),vow:1});m.next=2
+ brings('cametrue',m,now({week:27,show:{place:'rome',level:2},where:'after'}),[2])
+}
 { // The last show of an old horse had a name, and then came another one.
  for(const [place,rode,takes] of [['rome',true,[0,1]],['rome',false,[1]],[undefined,true,[2]]] as const){
   const m=memory();m.horses[1].born=-12;round(m,{season:3,week:10,place:'paris'});m.facts.push({k:'vow',at:stamp(3,12),id:1,to:'tomek',what:'last',h:1,until:stamp(3,20),...(place?{place}:{})});m.next=2;if(rode)round(m,{season:3,week:20,place:'rome'});ok.deepEqual(settle(m,stamp(3,20)),[])

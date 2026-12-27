@@ -137,7 +137,7 @@ export function starters(w:World,line:Lineup,c:Class,seed:number,season:number,s
  const share={bars:.36,derby:.6,speed:.72,clock:.8,phases:.8,jumpoff:.8}[c.kind as 'speed']??.8
  // The three of the story draw from dice of their own, here and below, so that
  // the others ride the same class with them or without them.
- return field.filter(q=>(q.cast?dice(seed,'start',season,show.id,index,q.cast):r)()<share||q.id===line.foe||q.id===line.known)
+ return field.filter(q=>(q.cast?dice(seed,'start',season,show.id,index,q.cast):r)()<share||q.id===line.foe||q.id===line.known||q.id===line.again?.id)
 }
 // `level` is the strength of the other riders, see content/strength.ts.
 export function sheets(w:World,show:Show,season:number,c:Class,place:number,line:Lineup,seed:number,build=0,level=real,quota?:number[]):Sheets{
@@ -151,7 +151,7 @@ export function sheets(w:World,show:Show,season:number,c:Class,place:number,line
  const rows=order.map(({q,r}):Row=>{
   // The best horse is saved for the big class, the others do the rest. Your rival has
   // chosen one horse for the weekend and goes everything with it.
-  const h=q.id===line.foe&&!q.cast?q.h[0]:q.cast&&q.cast!=='luana'&&show.level<2&&!at.land?green(q):grade&&q.cast?pick(q,show.place,own(q,'mount')):grade||q.h.length===1?q.h[0]:q.h[1+Math.floor(r()*(q.h.length-1))],out:Sheet[]=[]
+  const old=q.id===line.again?.id?q.h.find(h=>h[0]===line.again!.h):undefined,h=old??(q.id===line.foe&&!q.cast?q.h[0]:q.cast&&q.cast!=='luana'&&show.level<2&&!at.land?green(q):grade&&q.cast?pick(q,show.place,own(q,'mount')):grade||q.h.length===1?q.h[0]:q.h[1+Math.floor(r()*(q.h.length-1))]),out:Sheet[]=[]
   for(let stage=0;stage<c.stages;stage++){
    if(c.kind==='combined'&&!stage){out.push(flat(q,h,r));continue}
    const course=courseOf(show,season,c,stage),land=!!at.land,tall=c.kind==='bars'?Math.min(200,c.tall+stage*10)-6:c.kind==='championship'?[150,155,160][stage]:c.kind==='derby'?146:c.tall

@@ -11,6 +11,7 @@ import {forecast} from '../../web/light/conditions'
 import {label,suggested,type Course} from '../../content/courses'
 import {trails} from '../../content/country'
 import {groundOf} from '../../web/ride/ground'
+import {newest} from '../../web/riding-core'
 import {angle,empty,type Controls} from '../../web/sim'
 
 const bold:Traits={power:75,scope:75,care:55,courage:85,temper:60,stamina:85,stride:60,trust:75}
@@ -19,7 +20,7 @@ export const longer=(c:Course):Course=>({...c,route:suggested(c,true),g:c.g.filt
 // The rider of field.ts goes on to the next fence when his horse has run past
 // one, and is sent home for it. This one rides a loop and comes again.
 export const lap:typeof one=(wasm,c,k,traits,seed,_tune,each)=>{
- const core=new Core(wasm,c,{traits,seed,ground:groundOf(c)}),s=core.state,hand=handOf(c,k,seed),events:any[]=[],seen=new Float32Array(s.length);let past=0,marks:[number,number][]=[]
+ const core=new Core(wasm,c,{traits,seed,ground:groundOf(c,newest(c.mode))}),s=core.state,hand=handOf(c,k,seed),events:any[]=[],seen=new Float32Array(s.length);let past=0,marks:[number,number][]=[]
  while(!s[29]&&s[0]<120*c.limit*2){
   seen.set(s);seen[28]-=past;let m:Controls=hand(seen)
   if(marks.length){

@@ -134,7 +134,7 @@ export function handover(c:K.Career):void{
 export function sold(c:K.Career):{h:number,n:number,to:number}|undefined{
  const o=here(c,'sold'),q=o?.v.sale,h=o?.y.horses.find(h=>h.id===q?.h);if(!o||!q||!h||o.y.last?.some(l=>l.h===h.id&&l.done)||o.y.horses.filter(h=>!h.guest).length<2)return
  delete o.v.sale;const who=riderOf(o.y,q.to);if(who)who.h=[...who.h,[h.name,h.age,qualityOf(h)+suits(h.hand)] as Mount].sort((a,b)=>b[2]-a[2]).slice(0,4)
- book(o,'horses',q.n);K.leaves(o.y,h);return q
+ book(o,'horses',q.n);K.leaves(c,h,q.to);return q
 }
 // After the week: the hoof without a shoe, and what is due from weeks ago.
 export function back(c:K.Career):void{

@@ -10,8 +10,8 @@ import {counted,tr} from '../../content/text'
 import {instead,near,phrase,type Why} from './verdict'
 export const trainer='Hanneke Boswinkel'
 // Causes that ask for the same thing next time.
-export type Matter='early'|'late'|'unasked'|'leg'|'beat'|'behind'|'ahead'|'mouth'|'turn'|'landing'|'balance'|'fast'|'slow'|'line'|'narrow'|'angle'|'deep'|'forward'|'long'|'tired'|'height'|'impulsion'|'ground'|'sight'|'trust'|'rider'|'heat'
-const matters:Partial<Record<Why,Matter>>={early:'early',stride:'early',aid:'early',late:'late',unasked:'unasked',leg:'leg',behind:'behind',ahead:'ahead',mouth:'mouth',turn:'turn',landing:'landing',balance:'balance',fast:'fast',slow:'slow',spread:'slow',line:'line',narrow:'narrow',angle:'angle',deep:'deep',wide:'forward',inside:'forward',long:'long',distance:'deep',tired:'tired',height:'height',impulsion:'impulsion',ground:'ground',sight:'sight',trust:'trust',rider:'rider',heat:'heat'}
+export type Matter='early'|'late'|'unasked'|'leg'|'beat'|'behind'|'ahead'|'mouth'|'turn'|'landing'|'balance'|'fast'|'slow'|'line'|'narrow'|'angle'|'deep'|'forward'|'long'|'tired'|'height'|'impulsion'|'ground'|'sight'|'trust'|'rider'|'leaning'|'heat'
+const matters:Partial<Record<Why,Matter>>={early:'early',stride:'early',aid:'early',late:'late',unasked:'unasked',leg:'leg',behind:'behind',ahead:'ahead',leaning:'leaning',mouth:'mouth',turn:'turn',landing:'landing',balance:'balance',fast:'fast',slow:'slow',spread:'slow',line:'line',narrow:'narrow',angle:'angle',deep:'deep',wide:'forward',inside:'forward',long:'long',distance:'deep',tired:'tired',height:'height',impulsion:'impulsion',ground:'ground',sight:'sight',trust:'trust',rider:'rider',heat:'heat'}
 export type Facts={
  what:string,fence:string,fences:string,horse:string,why:string
  before?:string,after?:string,pace?:string,asked?:string,side?:string,where?:string,straight?:string,out?:string,soon?:string,close?:string,since?:string,touched?:string,height?:string,spread?:string,far?:string,half?:string
@@ -107,6 +107,7 @@ add('one','ground','',f=>tr`${f.what} at ${f.fence}. The ground is cut up there.
 add('one','sight','',f=>tr`${f.what} at ${f.fence}. ${f.horse} was looking at it. Squeeze when the ears go forward.`)
 add('one','trust','',f=>tr`${f.what} at ${f.fence}. ${f.horse} does not trust it. Jump an easy one first.`)
 add('one','rider','',f=>tr`${f.what} at ${f.fence}. You were not back in the saddle. Sit still for three strides, then ride on.`)
+add('one','leaning','',f=>tr`${f.what} at ${f.fence}. You were leaning forward already and went over the neck. Wait until the horse leaves the ground.`)
 add('one','heat','',f=>tr`${f.what} at ${f.fence}. ${f.horse} was too hot. Loosen the reins before the turn.`)
 // A fault whose numbers are missing: a stop has no take-off to measure. It is named all
 // the same, or she would talk about a rail that stayed.

@@ -16,7 +16,7 @@ import {approach} from '../../web/stride'
 import {Beginner} from '../interface/beginner'
 const v=newest(2),core=new WebAssembly.Module(readFileSync('public/'+coreFile(v))),n=+(process.env.ROUNDS??1),lent={...nightAids,takeOff:true}
 function ride(c:(typeof trails)[number],aids:typeof lent,line:boolean,seed:number,led=true){
- const help=packAssists(aids,v),run=new Run(core,c,0,help,0,0,undefined,{version:v,ground:groundOf(c)}),s=run.s,b=new Beginner(100+seed,1,true),found=new LostLine,eye=new Astray(true)
+ const help=packAssists(aids,v),run=new Run(core,c,0,help,0,0,undefined,{version:v,ground:groundOf(c,v)}),s=run.s,b=new Beginner(100+seed,1,true),found=new LostLine,eye=new Astray(true)
  let asks:Asks|undefined,moving=0,gallop=0;run.follow=run.rec.follow=line;run.steadies=!line
  b.input.ups=()=>Math.max(1,4-s[5]!);b.input.halted=()=>s[4]!<.3;b.input.reverses=()=>true;b.input.saddle=()=>({help:unpackAssists(help),target:s[5]!,air:s[19]!>=0,country:true,own:true})
  while(!run.finished&&s[0]!<120*600){

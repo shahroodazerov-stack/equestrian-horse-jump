@@ -141,7 +141,7 @@ function face(p:Place,rider=p.c.entry?.rider){
 }
 function placeOf(c:Course,horse:number):Place{
  const version=newest(c.mode),win={w:innerWidth,h:innerHeight}
- const run=new Run(coreOf(version),c,horse,1,0,0,undefined,{version,mount:{...neutral,...c.entry?schoolmaster:traitsOf(c.circuit?.mount??horse)},ground:groundOf(c),things:app.view.things})
+ const run=new Run(coreOf(version),c,horse,1,0,0,undefined,{version,mount:{...neutral,...c.entry?schoolmaster:traitsOf(c.circuit?.mount??horse)},ground:groundOf(c,version),things:app.view.things})
  return {c,horse,run,rest:run.s.slice(),win,stand:standOf(c,win.w/win.h,floorOf(c)),list:[],lifts:[],at:0,carry:0,shown:0,drawn:0,on:false,mine:new Float32Array(run.s.length),his:new Float32Array(run.s.length)}
 }
 // The same out of sight, as long as `on` says so: a ring that will be wanted soon, built and

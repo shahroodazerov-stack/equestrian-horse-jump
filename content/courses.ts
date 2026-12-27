@@ -1,4 +1,6 @@
 import type {Conditions} from '../web/light/conditions'
+import type {Mount} from './horse'
+import type {Horse as Wear} from './wardrobe'
 export type P=[number,number]
 export type Gate={p:P,d:P,w:number,h:number,l:number,k:number,num:number,part:number,alt:number,style:number,
  // A corner, from version 24 of the riding on: 1 is a point on the left flag and the full
@@ -7,6 +9,9 @@ export type Gate={p:P,d:P,w:number,h:number,l:number,k:number,num:number,part:nu
 // Who rides, when that is not one of the three stock pairs: the look of the
 // horse, the figure in the saddle, and the names on the start list.
 export type Entry={mount:number,rider:number,name:string,team:string,horse:string}
+// Somebody else's horse for one ride, outside the career: his name, how he goes and what he wears. In
+// the saddle sits whoever rides the player's own horse, which is `from`.
+export type Lent={horse:string,from:number,mount:Mount,wears?:Partial<Wear>}
 // A step in the ground of the country, from version 25 of the riding on. `p` is the
 // middle of its edge and `d` the way he comes. The ground behind the edge lies `h`
 // metres higher, or lower where h is negative. `l` is the length of the face, `flat`
@@ -16,7 +21,7 @@ export type Entry={mount:number,rider:number,name:string,team:string,horse:strin
 // the height of the step up as its h, and 0 for a drop.
 export type Step={p:P,d:P,w:number,h:number,l:number,flat:number,back:number}
 // `home` marks a course that is drawn at the player's own yard, see content/home.ts.
-export type Course={home?:true,steps?:Step[],conditions?:Conditions,land?:string,entry?:Entry,fords?:number[],circuit?:{site:number,mount:number,sand:boolean,floodlights?:true,hour?:'morning'|'day'|'evening'},id:string,name:string,mode:number,night:boolean,route:P[],g:Gate[],spawn:P,yaw:number,limit:number,len:number,question:string}
+export type Course={home?:true,steps?:Step[],conditions?:Conditions,land?:string,entry?:Entry,fords?:number[],lent?:Lent,circuit?:{site:number,mount:number,sand:boolean,floodlights?:true,hour?:'morning'|'day'|'evening'},id:string,name:string,mode:number,night:boolean,route:P[],g:Gate[],spawn:P,yaw:number,limit:number,len:number,question:string}
 export const len=(a:P,b:P)=>Math.hypot(a[0]-b[0],a[1]-b[1])
 export const terrain=(u:number,v:number)=>2.7*Math.sin(u*.016)*Math.cos(v*.011)+1.9*Math.sin(v*.022)+.43*Math.sin((u+v)*.045)
 // How much the steps of a course add to that at one place. With `lead` the edge is

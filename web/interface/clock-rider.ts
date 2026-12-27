@@ -17,7 +17,7 @@ const horses:Mount[]=[neutral,Object.fromEntries(mountNames.map(k=>[k,k==='tempe
 // Longer than this nobody on the board needs.
 const longest=120*75
 export function* riding(core:WebAssembly.Module,c:Course,[who,horse,seed,fast]:Round):Generator<undefined,Ride>{
- const version=newest(c.mode),{skill}=riders[who],run=new Run(core,c,0,packAssists(skill.help,version),0,0,undefined,{version,mount:horses[horse],ground:groundOf(c)}),rider=aboard(c,skill,seed,fast)
+ const version=newest(c.mode),{skill}=riders[who],run=new Run(core,c,0,packAssists(skill.help,version),0,0,undefined,{version,mount:horses[horse],ground:groundOf(c,version)}),rider=aboard(c,skill,seed,fast)
  while(!run.finished&&run.s[0]<longest&&!run.s[28]){run.step(rider.ride(run.s));if(run.s[0]%40===0)yield}
  return sheeted(run,run.finished?0:6)
 }

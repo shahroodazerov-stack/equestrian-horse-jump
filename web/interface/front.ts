@@ -11,6 +11,7 @@ import {entrant,entryName,ordinal,teamFlag,titleOf} from '../app/format'
 import {on} from '../app/actions'
 import {page} from '../app/flow'
 import {input,relabelPage} from '../app/input'
+import {dropMatches} from '../app/match'
 import * as K from '../career'
 import {career} from '../app/pages/career'
 import {barn,nextLesson,quickCourse,resumable} from '../app/pages/home'
@@ -86,7 +87,7 @@ function choices():[Line[],Line[]]{
 }
 const nav=(big:Line[],rest:Line[],name:string)=>`<nav class="modes" aria-label="${name}">${big.map(line).join('')}${rest.length?`<hr>${rest.map(l=>line(l).replace('<button','<button class="less"')).join('')}`:''}</nav>`
 export function front(){
- giveBack();app.duel=app.clock=undefined
+ giveBack();dropMatches();app.clock=undefined
  // The first thing that anybody sees is the hall in which the first evening ends. Two who sit
  // there together can begin at once.
  const first=fresh(),big=first?[{act:'lesson',name:tr`Ride`,film:'paris'}]:lines(),rest=first?[...input.device==='touch'?[]:[{...two(),film:'rome'}],{act:'settings',name:tr`Settings`}]:besides()

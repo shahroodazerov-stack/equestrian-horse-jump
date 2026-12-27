@@ -12,6 +12,7 @@ import {xc,type Course,type P} from '../../../content/courses'
 import {trails} from '../../../content/country'
 import {forecast} from '../../../web/light/conditions'
 import {groundOf} from '../../../web/ride/ground'
+import {newest} from '../../../web/riding-core'
 import {ahead,angle,empty,followLine,nearest,type Controls} from '../../../web/sim'
 import {Hands,type Timing} from '../hands'
 
@@ -89,7 +90,7 @@ const blank=():Cell=>({n:0,home:0,clear:0,jumped:0,down:0,off:0,out:0,stops:0,we
 type Job={who:string,horse:string,n:number,course?:string,dry?:boolean,tune?:Record<string,number>}
 const day=(c:Course,i:number,dry?:boolean)=>dry?c:{...c,conditions:forecast(c,i*7919+c.g.length)} as Course
 export function one(wasm:WebAssembly.Module,c:Course,k:Skill,traits:Traits,seed:number,tune?:Record<string,number>,each?:(s:Float32Array,m:Controls)=>void){
- const core=new Core(wasm,c,{traits,seed,ground:groundOf(c)}),s=core.state,hand=handOf(c,k,seed),events:any[]=[]
+ const core=new Core(wasm,c,{traits,seed,ground:groundOf(c,newest(c.mode))}),s=core.state,hand=handOf(c,k,seed),events:any[]=[]
  if(tune)core.tune(tune)
  while(!s[29]&&s[0]<120*c.limit*2){const m=hand(s);core.step(m,e=>{if(e.type!==Happens.Step)events.push(e)});each?.(s,m)}
  return {s,events}

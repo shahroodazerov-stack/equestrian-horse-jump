@@ -192,7 +192,8 @@ const windows:[number,number][]=[[165,400],[115,320],[68,250],[26,190],[1,125],[
 const region=(lon:number)=>lon<-30?0:lon>60?2:1
 // `foe` is your rival, who starts in every class that you ride. See web/career/rival.ts.
 // `known` is somebody from the first evening of the player, see web/career/start.ts.
-export type Lineup={riders:number[],teams?:string[],foe?:number,known?:number}
+// `again` rides a horse that was yours, see web/career/again.
+export type Lineup={riders:number[],teams?:string[],foe?:number,known?:number,again?:{id:number,h:string}}
 export function lineups(w:World,seed:number,season:number,week:number,ranks:Rank[],you?:string):Record<string,Lineup>{
  const r=dice(seed,'week',season,week),now=stamp(season,week),guests=w.riders.filter(q=>q.cast&&isHere(q,now)&&!injured(q,now)),everyone=[...w.riders.filter(q=>!q.cast&&!injured(q,now)),...guests],busy=new Set<number>(),out:Record<string,Lineup>={},place=new Map(ranks.map(q=>[q.id,q.place]))
  const shows=[...inWeek(season,week)].sort((a,b)=>Number(b.legs.includes('championship'))-Number(a.legs.includes('championship'))||b.level-a.level)

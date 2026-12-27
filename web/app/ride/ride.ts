@@ -2,7 +2,7 @@ import {say,tr} from '../../../content/text'
 import {atHome} from '../../../content/home'
 import {schoolmaster,traitsOf} from '../../../content/horses'
 import {neutral} from '../../../content/horse'
-import {Happens,St} from '../../../content/ride-events'
+import {Happens,St,unpackAssists} from '../../../content/ride-events'
 import {bestKey,type Ride} from '../../vault'
 import {segment} from '../../../content/field'
 import {challenge} from '../../../content/pace'
@@ -59,7 +59,7 @@ import {counting,todayDone} from '../../interface/today-page'
 import {aids,caption,hudView,markOf,notify} from './hud'
 import {tell} from './listen'
 import {atLiberty} from './free'
-import {ridden} from '../../interface/duel-page'
+import {matchOf} from '../match'
 import {fenceEnds,fenceRow,fencing,quick} from '../../interface/fence-again-page'
 import {afterwards} from '../../career/watch/page'
 import {guestIn} from '../../career/home/guest'
@@ -68,6 +68,7 @@ import {bestOf} from '../../interface/clock'
 import {aim,clockDone} from '../../interface/clock-page'
 import {wildDone} from '../../interface/wild-page'
 import {curtain} from '../../interface/curtain'
+import {knownOf} from '../../career/recall/rules'
 import {lineLent,lineSaid} from '../../interface/lent-line'
 // A restart goes straight back to the start. The opening shot is for the
 // first look at a course.
@@ -76,7 +77,7 @@ export function begin(again=false){
  if(!arrived(app.course)){arrive(app.course,()=>begin(again));return}
  const from=app.screen;input.fresh()
  const day=dayOf(app.course),version=ridingOn(app.course,day);if(day)app.tiredFrom=day.fatigue
- const mount=day?.mount??{...neutral,...app.lessonAt>=0?schoolmaster:traitsOf(app.course.circuit?.mount??app.horse)}
+ const mount=day?.mount??app.course.lent?.mount??{...neutral,...app.lessonAt>=0?schoolmaster:traitsOf(app.course.circuit?.mount??app.horse)}
  // Once more the same: the ride before, or the one that is still going on.
  const once=again||from==='riding'||from==='pause',last=once&&app.lessonAt<0&&!dueling()?from==='riding'||from==='pause'?app.run.rec:lastOver(app.course.id)??(clocked()?bestOf(app.disk,app.course.id):undefined):undefined
  // The jump-off again: the first round stands as it was.
@@ -84,7 +85,8 @@ export function begin(again=false){
  const still=curtain(app.run?.course,app.course);page('riding');app.pausedSteps=[];quality();prepareRide(app.course,app.horse)
  lineLent()
  const make=()=>{
-  const run=new Run(coreOf(version),app.course,app.horse,app.lessonAt>=0?helpOf(app.lessonAt,false):helpOn(app.course,app.cfg,version),app.course.entry?app.tiredFrom:app.round?tiredOf(app.round,app.course):0,app.rideStart,undefined,{version,mount,ground:groundOf(app.course),things:app.view.things,tack:forRide(app.course,version)})
+  const help=app.lessonAt>=0?helpOf(app.lessonAt,false):helpOn(app.course,app.cfg,version),helped=version>=22&&unpackAssists(help).takeOff
+  const run=new Run(coreOf(version),app.course,app.horse,help,app.course.entry?app.tiredFrom:app.round?tiredOf(app.round,app.course):0,app.rideStart,undefined,{version,mount,ground:groundOf(app.course,version),things:app.view.things,tack:forRide(app.course,version),taught:day?.taught,known:knownOf(day?.recall,app.course,helped)})
   if(app.lessonAt<0)steer(run,app.cfg)
   // Guided dressage follows the pattern, so the player can learn the aids.
   if(run.judge&&app.cfg.help===0)run.follow=true
@@ -223,9 +225,10 @@ export function endRide(retired=false){
  tell.end(app.lastResult,app.run)
  const r=app.lastResult.result
  if(app.run.from){app.earned=[];app.outcome=undefined;results();return}
- // The ride of two on one computer stands in no book of the player.
- if(dueling()){
-  app.earned=[];app.outcome=undefined;ridden(app.lastResult)
+ // The ride of two on one computer stands in no book of the player, nor does one in the final on four horses.
+ const here=matchOf(app.course)
+ if(here){
+  app.earned=[];app.outcome=undefined;here.ridden(app.lastResult)
   if(!retired&&rideAway())verdict();else results()
   return
  }

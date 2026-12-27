@@ -39,10 +39,10 @@ export type Round={
  fences:Fence[]
 }
 export type Horse=Partial<Traits>
-export type Ask={traits?:Horse,start?:number,seed?:number,fatigue?:number,tune?:Record<string,number>,ground?:Ground,tack?:Tack,nature?:0|1,fast?:number,help?:Assists,act?:(s:Float32Array,m:number[],sim:Core)=>void,slip?:Rider['slip']}
+export type Ask={traits?:Horse,start?:number,seed?:number,fatigue?:number,tune?:Record<string,number>,ground?:Ground,tack?:Tack,nature?:0|1,taught?:number[],known?:number[],fast?:number,help?:Assists,act?:(s:Float32Array,m:number[],sim:Core)=>void,slip?:Rider['slip']}
 export const clear=(r:Round)=>r.status===1&&!r.faults
 export function round(c:Course,skill:Skill,a:Ask={}):Round{
- const sim=new Core(wasm(),c,{traits:{...neutral,...a.traits},fatigue:a.fatigue??0,start:a.start??3,ground:a.ground??{grip:1,deep:0},seed:a.seed??1,tack:a.tack,nature:a.nature??1})
+ const sim=new Core(wasm(),c,{traits:{...neutral,...a.traits},fatigue:a.fatigue??0,start:a.start??3,ground:a.ground??{grip:1,deep:0},seed:a.seed??1,tack:a.tack,nature:a.nature??1,taught:a.taught,known:a.known})
  if(trial||a.tune)sim.tune({...trial,...a.tune})
  const s=sim.state,who=new Rider(c,a.help?{...skill,help:a.help}:skill,a.seed??1,a.fast);who.slip=a.slip
  const fences:Fence[]=c.g.map((g,i)=>({i,g,tries:0,aim:0,look:0,heat:0,tank:1,trust:0,seat:1,can:0,need:0,speed:0,rail:false,rub:false,wet:false,stop:'',more:''}))

@@ -7,7 +7,7 @@ import {app} from '../../app/state'
 import type {Career} from '../../career'
 import {onRide} from '../../app/ride/listen'
 import {again} from '../../interface/before'
-import {play,prepare,ready,rest,seen,waiting} from './watch'
+import {old,play,prepare,ready,rest,seen,waiting} from './watch'
 import {getsOff} from '../home/turn'
 
 function button(){
@@ -15,13 +15,17 @@ function button(){
  const c=app.disk.career!,y=c.state,green=!y?.log.length&&!y?.visit?.live?.me.length
  if(app.screen==='brief')again()
  const q=app.screen==='brief'&&!green&&ready(c),bar=ui.querySelector('[data-act=c-ride]')?.parentElement
- if(!q||!bar||bar.querySelector('[data-act=watch-lead]'))return
- const html=btn('watch-lead',q.text),link=bar.querySelector('.link')
- if(link)link.insertAdjacentHTML('beforebegin',html);else bar.insertAdjacentHTML('beforeend',html)
+ const add=(act:string,q?:{text:string})=>{
+  if(!q||!bar||bar.querySelector(`[data-act=${act}]`))return
+  const html=btn(act,q.text),link=bar.querySelector('.link')
+  if(link)link.insertAdjacentHTML('beforebegin',html);else bar.insertAdjacentHTML('beforeend',html)
+ }
+ if(q)add('watch-lead',q);add('watch-old',app.screen==='brief'&&!green?old(c):undefined)
 }
 // Called when that page has been drawn, each time.
 export function offer(c:Career){prepare(c,button);button()}
 on('watch-lead',()=>void play(app.disk.career!,()=>screenOf('brief')!.open!()))
+on('watch-old',()=>void play(app.disk.career!,()=>screenOf('brief')!.open!(),'old'))
 onRide({begin:()=>rest()})
 // Whoever is still to go and can pass you. As long as that is so nobody names a place.
 export const held=()=>!!app.disk.career&&!!waiting(app.disk.career)

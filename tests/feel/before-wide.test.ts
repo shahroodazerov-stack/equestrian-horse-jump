@@ -1,5 +1,6 @@
 // Before a wide fence a Novice takes his horse back with each squeeze: said where it helps, not to
 // everybody and not without end, and scripted beginners who do it are clear more often.
+import {sampleGround} from '../../tools/riding/sample'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {calendar,opening} from '../../content/season-plan'
@@ -10,7 +11,6 @@ import * as K from '../../web/career'
 import {classes} from '../../web/contest'
 import {presetAids} from '../../web/interface/aids'
 import {BeforeWide,takeBack,tooNear,wideStep} from '../../web/interface/before-wide'
-import {groundOf} from '../../web/ride/ground'
 import {coreFile,newest} from '../../web/riding-core'
 import {Run} from '../../web/run'
 import {approach} from '../../web/stride'
@@ -25,7 +25,7 @@ for(;;){const k=list[c.state!.visit!.next]!;horse=K.eligible(c.state!,k)[0]!;con
 // fences. The kinder one of today asks less: there 29 of 96 are clear without the words and 30 with them.
 const today=K.ticket(c)!.course,course={...raised({...drawnBefore(30).find(q=>today.id.startsWith(q.id+'h'))!,id:'before130'},120),circuit:today.circuit}
 function ride(seed:number,told:boolean,young=true,fell=false){
- const run=new Run(wasm,course,0,help,0,0,undefined,{version,ground:groundOf(course),mount:K.bodyOf(c.state!,horse)}),s=run.s,b=new Beginner(seed,1,true),wide=new BeforeWide,at=new Set<number>()
+ const run=new Run(wasm,course,0,help,0,0,undefined,{version,ground:sampleGround(course),mount:K.bodyOf(c.state!,horse)}),s=run.s,b=new Beginner(seed,1,true),wide=new BeforeWide,at=new Set<number>()
  run.steadies=true;if(fell)wide.fell();wide.begin()
  b.input.ups=()=>Math.max(1,3-s[5]!);b.input.halted=()=>s[4]!<.3;b.input.reverses=()=>true;b.input.saddle=()=>({help:unpackAssists(help),target:s[5]!,air:s[19]!>=0,country:false,own:true})
  while(!run.finished&&s[0]!<120*200){
