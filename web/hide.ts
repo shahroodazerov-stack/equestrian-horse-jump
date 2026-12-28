@@ -57,7 +57,7 @@ export const workOf=(coat:T.Material)=>works.get(coat)
 // What the ground has left on it, for whatever else gets dirty with it.
 const films=new WeakMap<T.Material,Film>()
 export const filmOf=(coat:T.Material)=>films.get(coat)
-export type Film={soil:T.Vector4,bed:T.Color,water:T.Vector2,dirt:Dirt,motion:T.Vector3,hair:T.Color,long:{value:number},face:T.Vector4,gape:{value:number},lips:Lips,sweat:T.Vector3,hind:Float32Array,hindSize:T.Vector2,ears:Float32Array,live:T.Vector4,foretop:T.Vector3}
+export type Film={bend:Float32Array,soil:T.Vector4,bed:T.Color,water:T.Vector2,dirt:Dirt,motion:T.Vector3,hair:T.Color,long:{value:number},face:T.Vector4,gape:{value:number},lips:Lips,sweat:T.Vector3,hind:Float32Array,hindSize:T.Vector2,ears:Float32Array,live:T.Vector4,foretop:T.Vector3}
 // The wing of the nostril is two skins with nothing between them, three millimetres at its edge. It was built round and as
 // thick as a finger: here its inner side comes out to the outer one, behind and below. In front lies a soft cushion.
 const rim=`
@@ -108,7 +108,7 @@ function tuft(shader:{vertexShader:string,fragmentShader:string}){
 // own: what makes it this one horse (horse/marks.ts).
 export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Readonly<Care>=usual){
  const c=coatOf(look.coat),pied=c.pied??0
- const work=slack(),bend=smoothSkin(),state=new T.Vector3(),film:Film={soil:new T.Vector4(0,0,0,0),bed:new T.Color(0x694f32),water:new T.Vector2(),dirt:clean(),motion:state,hair:new T.Color().setRGB(...c.coat),long:{value:1},face:slackFace(),gape:{value:0},lips:slackLips(),sweat:new T.Vector3(),hind:hinds(),hindSize:new T.Vector2(),ears:upright(),live:still(),foretop:new T.Vector3()}
+ const work=slack(),bend=smoothSkin(),state=new T.Vector3(),film:Film={bend,soil:new T.Vector4(0,0,0,0),bed:new T.Color(0x694f32),water:new T.Vector2(),dirt:clean(),motion:state,hair:new T.Color().setRGB(...c.coat),long:{value:1},face:slackFace(),gape:{value:0},lips:slackLips(),sweat:new T.Vector3(),hind:hinds(),hindSize:new T.Vector2(),ears:upright(),live:still(),foretop:new T.Vector3()}
  const joint={value:-1},earJoint={value:-9}  // the lower jaw among the bones, and the left ear
  // What this horse on this ride never needs is not in his shader at all: Windows builds the whole of it for half a minute and longer.
  // It is settled before the ride, by its course and his coat, and never changes on the way. At home all share one: there it can rain, and nobody throws dirt.

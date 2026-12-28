@@ -105,6 +105,14 @@ ${one}
   float wave=cloud3(R*9.+own)-.5;
 ${folds.map((q,i)=>/throat|elbow|flank/.test(q[0])?glsl(q,i):'').join('')}  return foldUp;}
 `
+// A strap does not go down into a fold, it lies across their tops and presses them: how far what lies on the shoulder is carried
+// where the blade pushes the skin before it. The highest fold is as high as this, and most are lower.
+const blade=folds.find(q=>q[0]==='elbow'&&q[1]>.6)!
+export const overFolds=`
+ uniform float bend_[${count}];
+ float carried_(vec3 R){vec2 q=(R.xy-vec2(${f(blade[1])},${f(blade[2])}))*vec2(${f(1/blade[3])},${f(1/blade[4])});float e=dot(q,q);
+  return e>4.?0.:${f(.001*blade[7]*.85)}*mix(bend_[${at('elbow',false)}],bend_[${at('elbow',true)}],step(0.,R.z))*exp(-1.25*e)*smoothstep(4.,2.6,e);}
+`
 // The web of skin from flank to stifle, for the body itself: it is drawn tight as the hind
 // leg goes back and stands out as one broad ridge. In the vertex shader, before the bend.
 export const web=`
