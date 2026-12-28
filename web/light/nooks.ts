@@ -44,6 +44,9 @@ const open={
 // Its roof is deep and dark. The others are smaller and stand higher, and more light finds its way in.
 const besideTheSun:Record<string,number>={cable:2.6},smallRoof=1.45
 export const underTheRoof=(scene:string)=>besideTheSun[scene]??smallRoof
+// Where the whole ring is built as it stands (arena/real), the roofs are as wide and as high as in the photographs, and those
+// were measured: pale steel and concrete deep under a roof keep two fifths of what they have in the open.
+const measured=.24
 const at=(i:number,n:number)=>(i-(n-1)/2)*step
 export function countSky(sc:T.Object3D){
  const points:Guest[]=[]
@@ -104,10 +107,10 @@ onVenue('nooks',({scene,course,low})=>{
  counted=undefined
  open.nookAt.value.w=0;open.nookRing.value.z=1
  if(low||course.mode===2)return
- const stop=stops[course.circuit?.site??0],thin=lateUnderGlass(course)?0:cloth[stop.place??stop.scene]??0
+ const stop=stops[course.circuit?.site??0],thin=lateUnderGlass(course)?0:cloth[stop.place??stop.scene]??(stop.real?measured:0)
  ofRoof=thin;leave(thin)
  let sunny=false;scene.traverse(o=>{if(o instanceof T.DirectionalLight&&o.castShadow&&o.visible)sunny=true})
- open.nookDeep.value=sunny&&!thin&&!course.night&&!showerOf(course)?underTheRoof(stop.scene):1
+ open.nookDeep.value=stop.real?1:sunny&&!thin&&!course.night&&!showerOf(course)?underTheRoof(stop.scene):1
  const data=countSky(scene)
  // The ring itself is the open field that the light was measured for. Under a closed
  // roof there is no sky to count: a hall is lit by its lamps.
