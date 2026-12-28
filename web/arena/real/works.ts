@@ -29,7 +29,7 @@ export function works(s:Stage,seed:number,sheet:readonly [number,number]=[2048,2
   glazing(s.sc,k.rooms as T.Group,s.night,false,name+', windows');glazing(s.sc,k.glass as T.Group,s.night,false,name+', glass',true)
   root.remove(k.glass,k.rooms);seats(root,list,low);k.print.into(root,name+', signs')
   // A name on the gable of a tent is dye in the cloth. When the sun stands behind the tent it comes through both.
-  const dyed=k.cloth.into(root,name+', names on cloth');if(dyed){const m=dyed.material as T.MeshStandardMaterial;m.roughness=.9;m.onBeforeCompile=c=>{c.fragmentShader=c.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+  const dyed=k.cloth.into(root,name+', names on cloth');if(dyed){const m=dyed.material as T.MeshStandardMaterial;m.roughness=.9;/* Only the dye is drawn, so that no patch of another white shows round a name. */m.transparent=true;m.depthWrite=false;m.onBeforeCompile=c=>{c.fragmentShader=c.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.a=clamp((.80-dot(diffuseColor.rgb,vec3(.3333)))*1.6,0.,1.);').replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
    #if NUM_DIR_LIGHTS > 0
    reflectedLight.directDiffuse+=directionalLights[0].color*max(0.,-dot(normal,directionalLights[0].direction))*diffuseColor.rgb*vec3(.27,.268,.255);
    #endif`)};m.customProgramCacheKey=()=>'dyed cloth'}

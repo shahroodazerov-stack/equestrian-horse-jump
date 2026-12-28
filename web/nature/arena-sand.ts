@@ -541,7 +541,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
     float torn=smoothstep(.20,.95,lay.a+(.42*(groundNoise(q*2.1+51.)-.5)+.34*(groundNoise(q*5.7+13.)-.5))*smoothstep(.0,.25,lay.a));
     float wet=smoothstep(.40,.86,lay.g+.20*(patchy-.5)+.10*(groundNoise(q*11.)-.5));
     diffuseColor.rgb*=mix(vec3(1.),vec3(.88,.86,.83),clamp(wet*${n(rake.damp)}*.5+torn*.34+.34*(1.-pits.x)*much,0.,1.))*(1.+.05*(a1_-.5)+.05*(a2_-.5));
-    ${many?'diffuseColor.rgb*=mix(vec3(1.),vec3(${[.20,.18,.14].map(v=>n(1-(1-v)*rake.clod)).join()}),thrown_);':''}
+    ${many?`diffuseColor.rgb*=mix(vec3(1.),vec3(${[.20,.18,.14].map(v=>n(1-(1-v)*rake.clod)).join()}),thrown_);`:''}
     // The passes of the drag, one a little lighter than the next, as from the stands.
     ${court?'':comb?'vec4 comb_=combOf(q,lay.r);':`vec2 way=vec2(${n(rake.x,6)},${n(rake.z,6)});float s_=(dot(q,way)+lay.r)/${n(rake.width)},p_=floor(s_),t_=s_-p_,z_=.08+px;
     diffuseColor.rgb*=1.+(1.-.7*worn)*.045*(mix(groundHash(vec2(p_,3.)),groundHash(vec2(p_+1.,3.)),smoothstep(1.-z_,1.,t_))-.5);`}
