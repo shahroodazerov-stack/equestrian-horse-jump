@@ -347,7 +347,7 @@ export function rider(asked:number,mode:number,low:boolean,given:Dressed){
    // The skirts of the coat swing from the small of the back.
    // When he folds the cloth runs up over the seat and is drawn together there: rise, left and right.
    {const up=life.rise?.[i]??0;A.makeRotationZ(life.swing*(1+.12*a.k)).setPosition(0,0,0);if(up)A.multiply(B.makeScale(1+.05*up,1-up,1+.10*up))}n.set(-.07,.09,0);n2.copy(n).applyMatrix4(A);A.setPosition(n.sub(n2));set(at['Tail'+S],B.multiplyMatrices(pelvis,A))
-  });falling(coat_,crooked,raised_);if(!bare.value)skirts_(life.stood)
+  });falling(coat_,crooked,raised_);if(!bare.value){skirts_(life.stood);hisCoat.rest(bones)}
   if(dressage&&tailed)layTails(tailed,bones,own.indexOf('TailL1'),life.tails??{lift:[0,0],wind:0,swing:0,beat:0})
   look(crown,life)
  }
