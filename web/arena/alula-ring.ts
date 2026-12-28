@@ -34,12 +34,12 @@ export function boards(b:Body,q:Signs,a:P2,c:P2,k:number,o:{low:boolean,part?:[n
   b.quad(cap,at(s0,h,e+.02),at(s1,h,e+.02),at(s1,h,e-.1),at(s0,h,e-.1),[d[0],0,d[1]]);if(!o.low)b.quad(cap,at(s0,h-.045,e+.02),at(s1,h-.045,e+.02),at(s1,h,e+.02),at(s0,h,e+.02),[d[0],0,d[1]])
   if(o.back){b.quad(back,at(s1,-.04,e-.03),at(s0,-.04,e-.03),at(s0,h,e-.03),at(s1,h,e-.03),[d[0],0,d[1]]);if(!o.low){b.bar(back,at(s0+.05,0,e-.07),at(s0+.05,h-.02,e-.07),.05,.09,false);b.bar(back,at(s0+.05,1.35,e-.1),at(s0+.05,.02,e-.95),.05,.09,false);for(const y of [.3,1.45])b.bar(back,at(s0,y,e-.06),at(s1,y,e-.06),.045,.07,false)}}}
 }
-// Upright slats in a frame, oiled once. Some have turned grey, one or two are gone.
+// Mats of reed in a frame of black steel, three to a leaf. Some stalks have turned grey, one or two are gone.
 export function gate(b:Body,a:P2,c:P2,o:{low:boolean,h?:number,seed:number}){
- const l=hypot(c[0]-a[0],c[1]-a[1]),d:P2=[(c[0]-a[0])/l,(c[1]-a[1])/l],h=o.h??1.66,at=(s:number,y:number,out=0):P3=>[a[0]+d[0]*s-d[1]*out,y,a[1]+d[1]*s+d[0]*out],m=paint('timber',0xa98452),post=paint('timber',0x8d6a3e),leaves=max(1,round(l/3.9))
- for(let i=0;i<=leaves;i++)b.bar(post,at(l*i/leaves,-.05),at(l*i/leaves,h+.06),.13,.13)
- for(const y of [.24,h*.55,h-.12])b.bar(post,at(0,y,.05),at(l,y,.05),.05,.1,false)
- const step=o.low?.46:.155,n=floor((l-.2)/step);for(let i=0;i<n;i++){const s=.1+step*(i+.5),r=hash(i,o.seed);if(!o.low&&r>.985)continue;const k=.72+.5*hash(i*3,o.seed),g=hash(i,o.seed+4)>.8?.12:0;b.hue=[k,k*(1+g*.4),k*(1+g*1.6)];const w=o.low?.30:.092,y=h-.03+.03*(r-.5),lean=.012*(hash(i,9)-.5);b.quad(m,at(s-w/2,.07),at(s+w/2,.07),at(s+w/2+lean,y),at(s-w/2+lean,y),[0,1,0]);b.quad(m,at(s+w/2,.07),at(s-w/2,.07),at(s-w/2+lean,y),at(s+w/2+lean,y),[0,1,0])}
+ const l=hypot(c[0]-a[0],c[1]-a[1]),d:P2=[(c[0]-a[0])/l,(c[1]-a[1])/l],h=o.h??1.66,at=(s:number,y:number,out=0):P3=>[a[0]+d[0]*s-d[1]*out,y,a[1]+d[1]*s+d[0]*out],m=paint('timber',0xb89a63),post=paint('steel',0x1e2023),leaves=max(1,round(l/1.35))
+ for(let i=0;i<=leaves;i++)b.bar(post,at(l*i/leaves,-.05),at(l*i/leaves,h+.04),i%3?.045:.08,i%3?.045:.08)
+ for(const y of [.12,h*.52,h+.01])b.bar(post,at(0,y,.03),at(l,y,.03),.05,.05,false)
+ const step=o.low?.30:.062,n=floor((l-.2)/step);for(let i=0;i<n;i++){const s=.1+step*(i+.5),r=hash(i,o.seed);if(!o.low&&r>.985)continue;const k=.72+.5*hash(i*3,o.seed),g=hash(i,o.seed+4)>.8?.12:0;b.hue=[k,k*(1+g*.4),k*(1+g*1.6)];const w=o.low?.29:.058,y=h-.03+.03*(r-.5),lean=.012*(hash(i,9)-.5);b.quad(m,at(s-w/2,.07),at(s+w/2,.07),at(s+w/2+lean,y),at(s-w/2+lean,y),[0,1,0]);b.quad(m,at(s+w/2,.07),at(s-w/2,.07),at(s-w/2+lean,y),at(s+w/2+lean,y),[0,1,0])}
  b.hue=undefined
 }
 export function ring(s:Stage,q:Signs){
@@ -49,9 +49,9 @@ export function ring(s:Stage,q:Signs){
  for(let i=1;i<cut.length;i++){const z0=cut[i-1],z1=cut[i],l=z0-z1,part:[number,number]=l>15?[0,1]:i<4?[1-l/15.5,1]:[0,l/15.5];boards(b,q,[-X,z0],[-X,z1],i-1,{low,part,back:true});boards(b,q,[X,z1],[X,z0],i+8,{low,part:[1-part[1],1-part[0]],cap:0xdedbd3})}
  // Far end: black on the half before the terrace, slats before the run-off. Gate end the same, and a gate of slats at the corner too.
  boards(b,q,[-1.4,-Z],[6.6,-Z],20,{low,part:[.0,.52],back:true});boards(b,q,[6.6,-Z],[X,-Z],22,{low,back:true});gate(b,[-X,-Z],[-1.4,-Z],{low,seed:3})
- gate(b,[X,Z],[14.3,Z],{low,seed:5});boards(b,q,[14.3,Z],[-1.2,Z],24,{low,back:true})
+ boards(b,q,[X,Z],[21.3,Z],5,{low,part:[.95,1]});gate(b,[21.3,Z],[17.1,Z],{low,seed:5});boards(b,q,[17.1,Z],[-2.1,Z],24,{low,back:true})
  // Riders come in from the run-off on the gate side: one leaf stands open against the boards.
- gate(b,[-1.2,Z],[-8.9,Z],{low,seed:8});gate(b,[-15.1,Z],[-X,Z],{low,seed:9});gate(b,[-15.3,Z+.3],[-16.6,Z+6.3],{low,seed:11})
+ gate(b,[-2.1,Z],[-8.9,Z],{low,seed:8});gate(b,[-15.1,Z],[-X,Z],{low,seed:9});gate(b,[-15.3,Z+.3],[-16.6,Z+6.3],{low,seed:11})
  const [e,w]=wings;for(const [a,c,k,p] of [[[e.x1,e.z0+.2],[e.x1,e.z0+15.7],30,[0,1]],[[e.x1,e.z0+15.7],[e.x1,e.z1-7.4],33,[0,1]],[[e.x1,e.z1-7.4],[e.x1,e.z1],34,[0,.48]],[[e.x1,e.z1],[e.x0,e.z1],35,[0,1]],[[e.x0,e.z1],[e.x0,e.z1-15.5],36,[0,1]],[[e.x0,e.z1-15.5],[e.x0,e.z0+7.6],37,[0,1]],
   [[w.x1,w.z0],[w.x1,w.z0+15.5],40,[0,1]],[[w.x1,w.z0+15.5],[w.x1,w.z0+31],41,[0,1]],[[w.x1,w.z0+31],[w.x1,w.z1-.2],42,[0,.5]],[[w.x0,w.z0],[w.x1,w.z0],43,[0,1]],[[w.x0,w.z1-.2],[w.x0,w.z1-15.7],44,[0,1]],[[w.x0,w.z1-15.7],[w.x0,w.z0+7.8],45,[0,1]],[[w.x0,w.z0+7.8],[w.x0,w.z0],46,[0,.5]]] as readonly (readonly [P2,P2,number,[number,number]])[])boards(b,q,a,c,k,{low,part:p,back:true})
  const g=group(s.root);g.name='Boards';b.into(g);settle(g,{cell:62})

@@ -11,7 +11,7 @@ import {crags} from './real/crags'
 import type {Built,Stage} from './real/stage'
 
 function* whole(s:Stage):Generator<undefined,Built,undefined>{
- const q=new Signs();crags(s.sc,'alula',{low:s.low,murk:1.3,suns:[[-61,33],[-38,14]],tint:[1.30,1.26,1.16],top:[.50,.37,.24],scree:[.47,.345,.225]});yield
+ const q=new Signs();crags(s.sc,'alula',{low:s.low,murk:1.3,suns:[[-61,33],[-38,14]],tint:[1.46,1.56,1.36],top:[.42,.31,.19],scree:[.62,.48,.33],hue:[1.47,.94,.44,.66]});yield
  ring(s,q);yield
  terrace(s,q);yield
  const screens=yard(s,q);q.print.into(group(s.sc),'Boards and cloths');yield

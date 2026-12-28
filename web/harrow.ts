@@ -49,7 +49,7 @@ const undo:Record<string,number[]>={
  sydney:[1.00,0.92,1.04],
  ramatuelle:[1.21,1.28,1.59],
  vejer:[1.11,1.14,1.39],
- alula:[.96,.98,1.02]
+ alula:[.90,.95,1.00]
 }
 // How much of the colour of the sand is the light of the place. Undefined where nothing is taken back.
 export const dyed=(site:number)=>undo[stops[site].place??stops[site].scene] as number[]|undefined
@@ -74,7 +74,7 @@ export const soil:Record<string,number[]>={
 const rough:Record<string,number>={alula:2.3,sydney:1.6,tokyo:1.7,shanghai:1.3}
 // How plainly the lines of the drag stand in it, see web/nature/comb.ts. Where it is drawn, the ground is one calm tone from
 // board to board, as in the photographs, and no longer light and dark by the metre.
-const comb:Record<string,number>={shanghai:.65,tokyo:.4,sydney:.85,alula:.45}
+const comb:Record<string,number>={shanghai:.65,tokyo:.4,sydney:.6,alula:.12}
 // The colour that the open shade of a ring gives back. Under a thin white sky it is no warmer than the sun.
 const shade:Record<string,readonly number[]>={shanghai:[1.02,1,.97],tokyo:[1.04,1,.94]}
 // The surveyed colour of a place keeps its lightness and most of its hue. Seen

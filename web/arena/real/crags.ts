@@ -17,8 +17,9 @@ export async function loadCrags(place:string){
  skins=s;for(const t of s){t.wrapS=T.RepeatWrapping;t.wrapT=T.RepeatWrapping}
  rocks.set(place,{small,large})
 }
+// hue: the colour of the stone at a lightness of 1, and how far the scan gives way to it.
 // suns: where it stood for the first and for the second set of shadows, degrees right of straight ahead and up. murk is the air of the place.
-export type Look={low:boolean,murk:number,suns:[[number,number],[number,number]],tint?:[number,number,number],top?:[number,number,number],scree?:[number,number,number]}
+export type Look={low:boolean,murk:number,suns:[[number,number],[number,number]],tint?:[number,number,number],top?:[number,number,number],scree?:[number,number,number],hue?:[number,number,number,number]}
 const LONG=533
 function stone(o:Look){
  const m=new T.MeshStandardMaterial({roughness:1}),[wall,form,worn,rubble]=skins!,v3=(v:readonly number[])=>`vec3(${v.map(x=>x.toFixed(4)).join(',')})`
@@ -35,12 +36,18 @@ function stone(o:Look){
     vec3 c1=textureGrad(wall_,vec2(p.x,v),ax/${LONG.toFixed(1)},ay/${LONG.toFixed(1)}).rgb,c2=textureGrad(wall_,vec2(p.y,v),bx/${LONG.toFixed(1)},by/${LONG.toFixed(1)}).rgb;
     vec3 f1=textureGrad(form_,vec2(p.x,v),ax/${LONG.toFixed(1)},ay/${LONG.toFixed(1)}).rgb*2.-1.,f2=textureGrad(form_,vec2(p.y,v),bx/${LONG.toFixed(1)},by/${LONG.toFixed(1)}).rgb*2.-1.;
     vec3 rock=mix(c2,c1,k)*${v3(o.tint??[1,1,1])},t1=vec3(.243,0.,-.970),t2=vec3(.970,0.,-.243),up=vec3(0.,1.,0.);
+    ${o.hue?`// The scanned wall has a red foot and white stains. This stone is of one colour from top to bottom, light or dark.
+    rock=mix(rock,dot(rock,vec3(.21,.72,.07))*${v3(o.hue.slice(0,3))},${o.hue[3].toFixed(2)});`:''}
     // Fresh pale scars stand out far more on the wall of the photograph than on these rocks.
     rock*=pow(max(dot(rock,vec3(.21,.72,.07)),.05)/.20,-.42);
     lean_=mix(t2*f2.x+up*f2.y,t1*f1.x+up*f1.y,k)*1.25;
     vec3 w=texture2D(worn_,at_.xz/19.).rgb,w2=texture2D(worn_,(k>.5?at_.zy:at_.xy)/11.).rgb,r=texture2D(rubble_,at_.xz/9.).rgb;
     float flat_=smoothstep(.52,.80,n.y+.22*(w.b-.67)),foot=smoothstep(.30,.75,rise_.y+.5*(r.b-.6));
     rock*=mix(1.,w2.b*w2.b*2.15,.45);lean_+=(k>.5?t1:t2)*(w2.g*2.-1.)*.30+up*(w2.r*2.-1.)*.30;
+    // Beds: thin dark lines that run round the head of a rock. Under them the rain has drawn furrows down the face.
+    float along_=k>.5?at_.z:at_.x,up_=smoothstep(.42,.72,v+.10*sin(along_/31.)+.06*sin(along_/13.7+2.));vec3 run_=k>.5?t1:t2;
+    vec3 be_=texture2D(worn_,vec2(along_/83.,(at_.y+.9*sin(along_/19.))/14.)).rgb,fl_=texture2D(worn_,vec2(along_/9.5,at_.y/120.)).rgb;
+    rock*=mix(1.,be_.b*be_.b*2.15,.85*up_)*mix(1.,fl_.b*fl_.b*2.15,.50*(1.-up_))*mix(1.05,.80,up_);lean_+=up*(be_.r*2.-1.)*.75*up_+run_*(fl_.g*2.-1.)*.55*(1.-up_);
     vec3 head=${v3(o.top??[.42,.30,.19])}*w.b*w.b*2.2,loose=${v3(o.scree??[.40,.27,.165])}*r.b*r.b*2.2;
     vec3 flatN=vec3(w.g*2.-1.,0.,-(w.r*2.-1.)),looseN=vec3(r.g*2.-1.,0.,-(r.r*2.-1.));
     rock=mix(rock,head,flat_*.85);lean_=mix(lean_,flatN*.8,flat_);rock=mix(rock,loose,foot);lean_=mix(lean_,looseN*1.1,foot);
@@ -51,7 +58,7 @@ function stone(o:Look){
    }`)
    .replace('#include <normal_fragment_maps>','normal=normalize(normal+mat3(viewMatrix)*lean_);')
    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=.3;material.specularF90=.08;')
-   .replace('#include <aomap_fragment>','{float o=mix(.26,1.,lit_.x)*(1.+.85*(1.-abs(normalize(n_).y)));reflectedLight.indirectDiffuse*=o;reflectedLight.indirectSpecular*=o;reflectedLight.directDiffuse*=sun_;reflectedLight.directSpecular*=sun_;}')
+   .replace('#include <aomap_fragment>','{float o=mix(.26,1.,lit_.x)*(1.+1.7*(1.-abs(normalize(n_).y)));reflectedLight.indirectDiffuse*=o;reflectedLight.indirectSpecular*=o;reflectedLight.directDiffuse*=sun_;reflectedLight.directSpecular*=sun_;}')
  }
  m.customProgramCacheKey=()=>'crags'+JSON.stringify(o);return distant(m,o.murk,1)
 }

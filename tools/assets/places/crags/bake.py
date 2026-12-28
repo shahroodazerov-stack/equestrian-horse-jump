@@ -4,7 +4,7 @@ from where import WORK,SOURCES
 import numpy as np,pymeshlab
 from numba import njit,prange
 from scipy import ndimage as nd
-from solid import solid,G,rock,X0,Y0,d
+from solid import solid,dome,G,rock,X0,Y0,d
 import json
 from multiprocessing import Pool
 AZ,EL=json.load(open(WORK+'suns.json')) if False else ((220,33),(243,14))
@@ -56,10 +56,14 @@ def near(M):
     for x,y,r,h in ((-222,-26,34,28),(-260,-22,42,34),(-250,-64,27,40),(-226,-70,20,34),(-508,22,20,12)):o=np.where(np.hypot(M[:,0]-x,M[:,1]-y)<r,np.minimum(o,h),o)
     o=np.where((M[:,0]>-278)&(M[:,1]>-93),np.minimum(o,30),o);o=np.where((M[:,0]>-226)&(M[:,1]>-110),np.minimum(o,11),o)
     return o
+TONGUE=[(176,-284,7),(158,-296,20),(147,-303,44),(136,-310,55),(110,-326,71),(78,-342,79),(66,-350,87),(56,-358,80),(28,-385,75),(0,-408,89),(-40,-440,90),(-80,-480,84),(-120,-540,80),(-200,-600,66)]
+BEAK=[(176,-372,40),(196,-374,46),(230,-368,43),(262,-352,54),(300,-350,50),(345,-352,42),(400,-352,26)]
 PARTS=[('A',(-618,-170,-575,62),1.75,3,dict(cell=(40,26),small=(13,9),crown=.68,back=9,apart=.14,towers=SOUTH,top=near,vary=.09,least=58),(76000,17000)),
  ('B',(-618,-300,88,392),1.75,7,dict(cell=(26,13.5),small=(9,7),crown=.74,back=7,vary=.10,gap=1.6,apart=.22,least=62),(26000,7000)),
- ('C',(-262,172,-702,-258),2.,9,dict(cell=(80,52),small=(15,10),crown=.50,back=24,vary=.07,gap=.4,apart=.03,talus=.7),(22000,5500)),
- ('D',(178,388,-472,-312),1.9,11,dict(cell=(66,46),small=(14,10),crown=.48,back=20,vary=.07,gap=.4,apart=.03,talus=.7),(8000,2300)),
+ # Heights of the back of both from two photographs whose cameras were solved: a tongue that rises from its tip to a head of 86 m, and
+ # a long low one behind it that ends in a beak.
+ ('C',(-262,190,-702,-262),1.6,9,dict(ridge=TONGUE),(24000,6500)),
+ ('D',(168,420,-480,-308),1.5,11,dict(ridge=BEAK,back=13,shelf=.55,drop=((178,-392,30),(170,-352,24))),(9000,2600)),
  ('S1',(-206,-140,50,136),.8,5,dict(own=False,towers=FIST,talus=.22,relief=.3,small=(16,12)),(12000,3000)),
  ('r1',(-134,-70,140,210),.8,13,dict(own=False,towers=TWO,talus=.2,relief=.4,small=(12,9)),(7000,2000)),
  ('W',(-618,-140,540,898),2.6,15,dict(cell=(60,38),small=(16,11),crown=.58,back=15,vary=.09,gap=1.2,apart=.06,least=66),(12000,4000))]
@@ -70,7 +74,7 @@ def seen(P,N):
         v=np.array(e)-P;r=np.linalg.norm(v,axis=1);w=np.maximum(w,np.clip((v*N).sum(1)/r+.25,0,1)*np.clip(300/r,.25,1.5))
     return w
 def one(p):
-    n,box,step,seed,o,want=p;t=time.time();P,Q,N,roof=solid(*box,step,seed,**o)
+    n,box,step,seed,o,want=p;t=time.time();P,Q,N,roof=(dome if 'ridge' in o else solid)(*box,step,seed,**o)
     x0,x1,y0,y1=box
     T=np.r_[Q[:,[0,1,2]],Q[:,[0,2,3]]];b=np.empty(len(P));
     # nothing that lies under the sand
