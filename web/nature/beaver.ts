@@ -26,7 +26,7 @@ export function beaver(g:Ground){
  {const e=g.at(lodgeAt[0],s*lodgeAt[1]),R=3.1,H=1.75,n=low?7:15,m=low?3:6,top=(a:number,u:number):P=>{const d=R*(1+.12*sin(a*3+1))*u;return [e.x+d*cos(a),L_-.45+(H+.45)*(1-u**1.7)*(.92+.16*noise(cos(a)*2+3,sin(a)*2+u*3)),-e.v+d*sin(a)]}
   for(let i=0;i<n;i++)for(let j=0;j<m;j++){const a=i/n*6.283,b=(i+1)/n*6.283;k.face(top(b,(j+1)/m),top(a,(j+1)/m),top(a,j/m),top(b,j/m),L.rubble,mud,.8+.4*q())}
   for(let i=0,N=low?70:250;i<N;i++){const a=q()*6.283,u=.10+.92*Math.sqrt(q()),p=top(a,u),t=q()<.55?a+Math.PI+.7*(q()-.5):q()*6.283,l=.7+1.5*q(),d=(v:number):P=>{const x=p[0]+v*l*cos(t),z=p[2]+v*l*sin(t),A=Math.atan2(z+e.v,x-e.x),U=min(1.15,Math.hypot(x-e.x,z+e.v)/R);return [x,max(L_-.3,top(A,U)[1]+.05+.10*q()+(v>0?.16*q():0)),z]};stick(d(-.5),d(.5),.022+.045*q()*q())}}
- const lodge=k.p.length?k.geometry():undefined
+ const lodge=k.p.length?k.geometry(true):undefined
  {const N=low?90:330,line=(u:number):readonly [number,number]=>[m1-1.2+1.6*sin(u*3.1)-1.6*abs(u-.5),8.6+u*(S[S.length-1][2]-6)];for(let i=0;i<N;i++){const u=q(),[m,off]=line(u),e=g.at(m+(q()-.5)*1.5,s*(off+.4*(q()-.5)));if(e.free<5.4)continue;const a=q()<.6?q()*6.283:1.0+.5*q(),l=.6+1.5*q(),y=max(e.y,L_-.15)+.05+.34*q();stick([e.x-l/2*cos(a),y-.10*q(),-e.v-l/2*sin(a)],[e.x+l/2*cos(a),y+.22*q(),-e.v+l/2*sin(a)],.02+.05*q()*q())}
   for(let i=0,n=low?8:24;i<n;i++){const [m,off]=line((i+.5)/n),e=g.at(m,s*off);if(e.free<5.4)continue;k.box(e.x,max(e.y,L_-.35)+.10,-e.v,1.4,.55,1.2,L.rubble,mud,q()*3,.8+.4*q())}}
  {const G=k.geometry();G.computeBoundingSphere();const e=new T.Mesh(G,houseMaterial(0));e.name='Dam and lodge';e.castShadow=e.receiveShadow=true;e.userData.far=low?160:320;root.add(e)}
