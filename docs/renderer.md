@@ -109,3 +109,8 @@ and of two million values in the picture two differ, by the last bit.
 
 `textureGrad` may stand inside an `if`, `texture` may not: outside of it the card no longer knows how large a point is.
 What was tried and left out: skipping patterns that are finer than a point of the picture. They cost next to nothing.
+
+The material of stands, roofs and stairs (`web/arena/surfaces.ts`) read its scans seven times for every point. Rain runs only
+down what stands and dirt lies only on what is level, so those three are read there only. Stains metres wide use `stain_`, one
+soft reading instead of up to eight along the slant. In Paris the stands take 65 instead of 150 ms in software, and the picture
+differs from the old one no more than the old one from itself.
