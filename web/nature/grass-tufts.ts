@@ -89,36 +89,78 @@ export function pattern(ring:Ring,seed:number){
 // What never changes about one square of a ring: how high it lies, how far from the way, whether it is
 // under water. It is asked once.
 type Square={a:number,b:number,y:number,way:number,wet:boolean,own:number,d:number}
+const squareAt=(r:Relief,size:number,a:number,b:number):Square=>{const X=(a+.5)*size,Z=(b+.5)*size,y=r.height(X,-Z);return {a,b,y,way:r.near(X,-Z),wet:sunk(r,X,Z,size,y),own:mix_(a,b),d:0}}
 // A table of 64 by 64 that goes round and round over the country: no ring sees half as many at once.
 const squares=new WeakMap<readonly Float32Array[],{r:Relief,at:(Square|undefined)[]}>(),turn_=63
 function squaresOf(cells:readonly Float32Array[],r:Relief){
  let k=squares.get(cells);if(k?.r!==r)squares.set(cells,k={r,at:Array.from({length:(turn_+1)**2})});return k.at
 }
+// How far from the camera a root is there at all: the distance at which its turn is over, as the shader has it.
+const ends_=new WeakMap<readonly Float32Array[],Float32Array[]>()
+export function endsOf(ring:Ring,cells:readonly Float32Array[]){
+ let l=ends_.get(cells);if(l)return l
+ const stands=(turn:number,d:number)=>Math.min(1,Math.pow(ring.full/Math.max(d,.1),1.35))*(1-smooth(ring.reach*.70,ring.reach,d))*1.18>turn
+ ends_.set(cells,l=cells.map(c=>Float32Array.from({length:c.length/4},(_,i)=>{let a=0,b=ring.reach;while(b-a>.002){const m=(a+b)/2;if(stands(c[4*i+2],m))a=m;else b=m}return b})));return l
+}
+// The ground of a square may rise or fall by half its width from corner to middle, and a tuft leans so far into the picture.
+const beside_=(X:number,Y:number,Z:number,size:number)=>{for(let k=0;k<16;k+=4)if(side[k]*X+side[k+1]*Y+side[k+2]*Z+side[k+3]+Math.abs(side[k+1])*size*.5-size*.71+1.2<0)return true;return false}
 // Lists the roots of one ring that this lens sees. Returns their number. The engine writes them down where there is one.
+// `slack` is how many metres the camera may move before the list lacks a root. The shader lets grow only what stands near enough.
 const list:Square[]=[],frustum=new T.Frustum(),side=new Float64Array(24);export const room=(ring:Ring)=>wide_*(ring.kind==='leaf'||ring.kind==='thing'?6:ring.full>20?40:ring.tufts>120?28:18)
-export function inSight(ring:Ring,cells:readonly Float32Array[],r:Relief,lens:T.Matrix4,x:number,z:number,data:Float32Array,quick?:ReturnType<typeof grassRoots>){
- const size=ring.cell,R=ring.reach,most=data.length/4,far=ring.kind==='blade'&&ring.full>=7&&!!r.c.land&&growths[r.c.land]?.own!==true,known=squaresOf(cells,r);frustum.setFromProjectionMatrix(lens);list.length=0
- for(let k=0;k<6;k++){const {normal:q,constant}=frustum.planes[k];side[4*k]=q.x;side[4*k+1]=q.y;side[4*k+2]=q.z;side[4*k+3]=constant+size*.71+.5}
+export function inSight(ring:Ring,cells:readonly Float32Array[],r:Relief,lens:T.Matrix4,x:number,z:number,data:Float32Array,quick?:ReturnType<typeof grassRoots>,slack=0){
+ const size=ring.cell,R=ring.reach+slack,most=data.length/4,far=ring.kind==='blade'&&ring.full>=7&&!!r.c.land&&growths[r.c.land]?.own!==true;frustum.setFromProjectionMatrix(lens);list.length=0
+ for(let k=0;k<6;k++){const {normal:q,constant}=frustum.planes[k];side[4*k]=q.x;side[4*k+1]=q.y;side[4*k+2]=q.z;side[4*k+3]=constant+size*.71+.5+slack}
+ if(slack)side[19]=1e9// The far plane is no end of a ring.
+ if(quick){quick.find(side,x,z,ring,ring.kind==='stalk',far,slack,(a,b)=>squareAt(r,size,a,b));return quick.grow(data)}
+ const ends=endsOf(ring,cells)
+ const known=squaresOf(cells,r)
  for(let b=Math.floor((z-R)/size);b*size<z+R;b++)for(let a=Math.floor((x-R)/size);a*size<x+R;a++){
   const X=(a+.5)*size,Z=(b+.5)*size,u=Math.max(0,Math.abs(X-x)-size/2),v=Math.max(0,Math.abs(Z-z)-size/2);if(u*u+v*v>=R*R)continue
   const key=(b&turn_)*(turn_+1)+(a&turn_);let q=known[key]
-  if(!q||q.a!==a||q.b!==b){const y=r.height(X,-Z);known[key]=q={a,b,y,way:r.near(X,-Z),wet:sunk(r,X,Z,size,y),own:mix_(a,b),d:0}}
+  if(!q||q.a!==a||q.b!==b)known[key]=q=squareAt(r,size,a,b)
   if(q.wet||ring.kind==='stalk'&&q.way<4-size)continue
   const Y=q.y+.3;let seen=true;for(let k=0;k<24;k+=4)if(side[k]*X+side[k+1]*Y+side[k+2]*Z+side[k+3]<0){seen=false;break}
   if(!seen)continue
   q.d=Math.sqrt(u*u+v*v);list.push(q)
  }
  // From near to far, so that what stands in front hides what lies behind before it costs anything.
- list.sort((p,q)=>p.d-q.d);let n=0;quick?.begin()
+ list.sort((p,q)=>p.d-q.d);let n=0
  for(const q of list){
-  const {a,b,d,own}=q,which=mod(b)*across+mod(a),cell=cells[which],way=far&&d>21-size*1.5&&q.way<size*.75+3,keep=Math.min(1,Math.pow(ring.full/Math.max(d,.1),1.35))*(1-smooth(R*.70,R,d))*1.18
-  if(quick){quick.square(which,a*size,b*size,keep,own,way);continue}
+  const {a,b,own}=q,d=Math.max(0,q.d-slack),which=mod(b)*across+mod(a),cell=cells[which],end=ends[which],way=far&&q.d>21-size*1.5&&q.way<size*.75+3,keep=Math.min(1,Math.pow(ring.full/Math.max(d,.1),1.35))*(1-smooth(ring.reach*.70,ring.reach,d))*1.18
   for(let i=0;i<cell.length&&cell[i+2]<keep&&n<most;i+=4){const o=4*n,X=a*size+cell[i],Z=b*size+cell[i+1]
    // On the way itself the tufts have sunk into the ground by here (see `keep` in the shader). Root by root, or a square ends at a line.
-   if(way&&(X-x)**2+(Z-z)**2>484&&r.near(X,-Z)<3)continue
+   if(way&&(X-x)**2+(Z-z)**2>(22+slack)**2&&r.near(X,-Z)<3)continue
+   // Too far away for its turn, or beside the picture: a square is as wide as a room, and each root costs the card some forty corners.
+   if((X-x)**2+(Z-z)**2>(end[i/4]+slack)**2||beside_(X,q.y,Z,size))continue
    n++;data[o]=X;data[o+1]=Z;data[o+2]=cell[i+2];data[o+3]=(cell[i+3]+own)%1}
  }
- return quick?quick.grow(x,z,data):n
+ return n
+}
+// The list holds for a while: it is written for a lens that sees a little more, and written again when the camera has moved by
+// the slack or looks past the edge. The slack grows with the ring, and a lens that takes turns with another one gets none.
+const wider=new T.PerspectiveCamera(),planes=new T.Frustum(),looks_=.03
+export const slackOf=(ring:Ring)=>Math.min(2,ring.full*.055)
+export class Ahead{
+ private from=new T.Vector3();private sides=new Float64Array(15);private lens?:T.Camera;private slack=-1
+ constructor(readonly ring:Ring){}
+ // Whether everything that this lens sees now lies within what was written.
+ holds(c:T.PerspectiveCamera){
+  const w=c.matrixWorld.elements,p=c.projectionMatrix.elements,s=this.sides
+  if(this.slack<0||c!==this.lens||(w[12]-this.from.x)**2+(w[13]-this.from.y)**2+(w[14]-this.from.z)**2>this.slack**2)return false
+  for(let i=0;i<4;i++){const u=((i&1?1:-1)+p[8])/p[0],v=((i&2?1:-1)+p[9])/p[5],x=w[0]*u+w[4]*v-w[8],y=w[1]*u+w[5]*v-w[9],z=w[2]*u+w[6]*v-w[10];for(let k=0;k<15;k+=3)if(s[k]*x+s[k+1]*y+s[k+2]*z<0)return false}
+  return true
+ }
+ // Writes for this lens and returns the number of roots.
+ write(c:T.PerspectiveCamera,cells:readonly Float32Array[],r:Relief,data:Float32Array,quick?:ReturnType<typeof grassRoots>){
+  const w=c.matrixWorld.elements,full=data.length/4,alone=c===this.lens;this.lens=c;this.from.set(w[12],w[13],w[14]);this.slack=-1
+  if(alone){
+   const slack=slackOf(this.ring),p=wider.projectionMatrix.copy(c.projectionMatrix).elements
+   for(const i of [0,5])p[i]=1/Math.tan(Math.min(1.5,Math.atan(1/p[i])+looks_))
+   see.multiplyMatrices(wider.projectionMatrix,c.matrixWorldInverse);const n=inSight(this.ring,cells,r,see,w[12],w[14],data,quick,slack)
+   if(n<full){planes.setFromProjectionMatrix(see);for(let k=0,q=0;k<6;k++)if(k!==4)planes.planes[k].normal.toArray(this.sides,3*q++);this.slack=slack;return n}
+  }
+  see.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse);return inSight(this.ring,cells,r,see,w[12],w[14],data,quick)
+ }
 }
 // A square that lies under water from corner to corner grows nothing.
 const level=(r:Relief,x:number,z:number)=>r.level[Math.min(r.nz-1,Math.max(0,Math.round((z-r.z0)/step)))*r.nx+Math.min(r.nx-1,Math.max(0,Math.round((x-r.x0)/step)))]
@@ -291,7 +333,7 @@ export function standing(sc:T.Object3D,r:Relief,records:Impression[],low:boolean
   if(ring.kind==='leaf'&&!sheets)return
   const cells=pattern(ring,5101+k),most=room(ring),data=new Float32Array(4*most),roots=new T.DataTexture(data,wide_,most/wide_,T.RGBAFormat,T.FloatType)
   roots.minFilter=roots.magFilter=T.NearestFilter;roots.generateMipmaps=false;roots.needsUpdate=true
-  const e=engine();let quick=e&&grassRoots(e,cells,r,step,most)
+  const e=engine();let quick=e&&grassRoots(e,cells,endsOf(ring,cells),r,step,most)
   const geo=shape(ring);geo.instanceCount=0
   const pix={value:.001},leaf=leaf_(ring),mat=new T.MeshLambertMaterial({side:T.DoubleSide})
   mat.onBeforeCompile=s=>{
@@ -321,12 +363,13 @@ reflectedLight.indirectDiffuse*=mix(vec3(1.),vec3(1.42,1.,.46),clamp((1.-air_.y)
   }
   mat.customProgramCacheKey=()=>'standing-'+r.c.land+k+ring.kind+low
   const m=new T.Mesh(geo,mat);m.name=ring.name;m.frustumCulled=false;m.renderOrder=-4+k;m.receiveShadow=true;m.castShadow=false;m.userData.noShadow=true
-  const was=new T.Matrix4();let full=0
+  const was=new T.Matrix4(),ahead=new Ahead(ring);let full=0
   m.onBeforeRender=(gl,_,lens)=>{
    const c=lens as T.PerspectiveCamera;if(!c.isPerspectiveCamera)return
    const target=gl.getRenderTarget(),tall=target?target.height:gl.domElement.height;pix.value=2/(c.projectionMatrix.elements[5]*Math.max(tall,1))
+   if(full&&ahead.holds(c))return
    see.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse);if(full&&was.equals(see))return
-   was.copy(see);const n=inSight(ring,cells,r,see,c.matrixWorld.elements[12],c.matrixWorld.elements[14],data,quick)
+   was.copy(see);const n=ahead.write(c,cells,r,data,quick)
    geo.instanceCount=n;full=1;if(n)firstRows(gl,roots,Math.ceil(n/wide_),most/wide_)
   }
   mat.addEventListener('dispose',()=>{roots.dispose();quick?.free();quick=undefined})

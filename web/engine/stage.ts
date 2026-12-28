@@ -9,7 +9,9 @@ declare module './engine'{interface Exports{
  eq_light_around(room:number,rays:number,near:number,sky:number):void
  eq_wings_find(positions:number,count:number,to:number,fence:number,which:number):number
  eq_wings_turn(built:number,which:number,count:number,moves:number,moving:number,out:number):void
- eq_grass(squares:number,count:number,pattern:number,roots:number,metres:number,nx:number,nz:number,x0:number,z0:number,step:number,x:number,z:number,out:number,most:number):number
+ eq_grass(look:number,squares:number,count:number,pattern:number,ends:number,roots:number,metres:number,nx:number,nz:number,x0:number,z0:number,step:number,out:number,most:number):number
+ eq_hang(cloths:number,count:number,columns:number,rows:number,seconds:number,positions:number,normals:number):void
+ eq_grass_find(look:number,known:number,cells:number,out:number,most:number,missing:number,room:number):number
  eq_rows_in_sight(balls:number,count:number,front:number,view:number,room:number):number
  eq_rows_balls(matrices:number,count:number,world:number,shape:number,more:number,balls:number):void
 }}
@@ -37,6 +39,20 @@ export function waving(e:Engine,flags:readonly FlagShape[],banners:readonly Bann
    e.run(x=>x.eq_wave(at,flags.length,at+48*flags.length,banners.length,seconds,still,out.at,out.at+4*numbers,numbers,errand.at));errand.begun()
   },
   free(){errand.free();shapes.free();out.free()}
+ }
+}
+
+// Cloths around the ring that hang and move in one breeze (Cloth in engine/stage/stage.h), all of one mesh. The arrays of the
+// picture lie in the engine from then on.
+export type ClothShape={x:number,y:number,z:number,s:number,c:number,width:number,phase:number,use?:number,lot?:number,kind:'tied'|'rail'|'hung'}
+export function hanging(e:Engine,cloths:readonly ClothShape[],columns:number,rows:number,position:Attribute,normal:Attribute){
+ const n=cloths.length*(columns+1)*(rows+1)*3,list=e.alloc(40*cloths.length,'anim'),out=e.alloc(8*n,'anim')
+ if(position.array.length!==n||normal.array.length!==n)throw Error('The cloths do not fit their arrays')
+ cloths.forEach((q,i)=>{list.f32.set([q.x,q.y,q.z,q.s,q.c,q.width,q.phase,q.use??.5,q.lot??.5],10*i);list.u32[10*i+9]=['tied','rail','hung'].indexOf(q.kind)})
+ lend(position,out,0,n);lend(normal,out,n,n)
+ return {
+  move(seconds:number){e.x.eq_hang(list.at,cloths.length,columns,rows,seconds,out.at,out.at+4*n)},
+  free(){list.free();out.free()}
  }
 }
 
@@ -93,23 +109,29 @@ export function turnWings(e:Engine,built:Float32Array,which:Uint8Array|undefined
 }
 
 // The roots of one ring of grass (web/nature/grass-tufts.ts) in the squares that script has
-// chosen. `cells` is the pattern, `metres` how far the way is, on a grid.
-export function grassRoots(e:Engine,cells:readonly Float32Array[],map:{route:Float32Array,nx:number,nz:number,x0:number,z0:number},step:number,most:number){
- const squares=2048,all=cells.reduce((n,c)=>n+c.length,0),fixed=e.alloc(4*(all+map.route.length),'render'),room=e.alloc(28*squares+16*most,'render'),from:number[]=[]
- let k=0;for(const c of cells){from.push(k/4);fixed.f32.set(c,k);k+=c.length}
- fixed.f32.set(map.route,all);let n=0
+// chosen. `cells` is the pattern, `ends` how far from the camera each root is there, `route` how far the way is, on a grid.
+export function grassRoots(e:Engine,cells:readonly Float32Array[],ends:readonly Float32Array[],map:{route:Float32Array,nx:number,nz:number,x0:number,z0:number},step:number,most:number){
+ const squares=2048,all=cells.reduce((n,c)=>n+c.length,0),fixed=e.alloc(4*(all*5/4+map.route.length),'render'),room=e.alloc(32*squares+16*most,'render')
+ // The lens and the ring, where the roots of each cell begin, and what is known of the squares (GrassLook and GrassPatch in engine/stage/stage.h).
+ const asked=64*64,known=e.alloc(248+512+24*asked,'render'),begin=248/4
+ let k=0;cells.forEach((c,i)=>{known.u32[begin+2*i]=k/4;known.u32[begin+2*i+1]=c.length>>2;fixed.f32.set(c,k);fixed.f32.set(ends[i],all+k/4);k+=c.length})
+ fixed.f32.set(map.route,all*5/4);let n=0
  return {
-  begin(){n=0},
-  // `cell`: which one of the pattern.
-  square(cell:number,x:number,z:number,keep:number,own:number,trodden:boolean){
-   if(n===squares)return
-   const f=room.f32,u=room.u32,at=7*n++;f[at]=x;f[at+1]=z;f[at+2]=keep;f[at+3]=own;u[at+4]=from[cell];u[at+5]=cells[cell].length>>2;u[at+6]=+trodden
+  // Chooses the squares that this lens sees. `tell` says what never changes about one, when it is met for the first time.
+  find(sides:Float64Array,x:number,z:number,ring:{cell:number,reach:number,full:number},stalks:boolean,sinks:boolean,slack:number,tell:(a:number,b:number)=>{y:number,way:number,own:number,wet:boolean}){
+   const look=new Float64Array(known.f32.buffer,known.at,30);look.set(sides);look[24]=x;look[25]=z;look[26]=ring.cell;look[27]=ring.reach;look[28]=ring.full;look[29]=slack;known.u32[60]=+stalks;known.u32[61]=+sinks
+   for(;;){
+    n=e.x.eq_grass_find(known.at,known.at+760,known.at+248,room.at,squares,room.at,squares)|0;if(n>=0)return
+    const f=known.f32,i=known.i32,u=known.u32,list=room.i32.slice(0,-2*n)
+    for(let k=0;k<list.length;k+=2){const a=list[k],b=list[k+1],q=tell(a,b),at=190+6*((b&63)*64+(a&63));i[at]=a;i[at+1]=b;f[at+2]=q.y;f[at+3]=q.way;f[at+4]=q.own;u[at+5]=q.wet?2:1}
+   }
   },
-  grow(x:number,z:number,out:Float32Array){
-   const had=e.x.eq_grass(room.at,n,fixed.at,all>>2,fixed.at+4*all,map.nx,map.nz,map.x0,map.z0,step,x,z,room.at+28*squares,most)
-   out.set(room.f32.subarray(7*squares,7*squares+4*had));return had
+  // For the same lens.
+  grow(out:Float32Array){
+   const had=e.x.eq_grass(known.at,room.at,n,fixed.at,fixed.at+4*all,all>>2,fixed.at+5*all,map.nx,map.nz,map.x0,map.z0,step,room.at+32*squares,most)
+   out.set(room.f32.subarray(8*squares,8*squares+4*had));return had
   },
-  free(){fixed.free();room.free()}
+  free(){fixed.free();room.free();known.free()}
  }
 }
 

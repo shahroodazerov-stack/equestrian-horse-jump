@@ -63,11 +63,21 @@ export function results(score:T.Group,course:Course){
  const lamp=night?'#ffdc63':'#ffdc6a',dim=night?'#d3a34d':'#e7c16a'
  const allowed=Math.round(course.limit*100)
  const limit=Math.floor(allowed/6000)+':'+String(Math.floor(allowed/100)%60).padStart(2,'0')+'.'+String(allowed%100).padStart(2,'0')
- let last=''
+ let last='',rest='',strip=false
+ // While the clock runs only its figures change, sixty times a second. Then only they are drawn and sent, a fifth of the picture.
+ const [X,Y,W,H]=[24,150,408,90],part=document.createElement('canvas');part.width=W;part.height=H
+ const cut=part.getContext('2d')!,piece=new T.CanvasTexture(part),corner=new T.Vector2(X,h-Y-H);piece.colorSpace=screen.colorSpace;piece.generateMipmaps=false
+ panel.onBeforeRender=r=>{
+  if(!strip)return
+  strip=false;const there=r instanceof T.WebGLRenderer&&(r.properties.get(screen) as {__version?:number}).__version===screen.version
+  if(there){cut.drawImage(ctx.canvas,X,Y,W,H,0,0,W,H);r.copyTextureToTexture(piece,screen,null,corner)}else screen.needsUpdate=true
+ }
  const draw=(time:string,fault:string,name:string,number:string)=>{
   const key=[time,fault,name,number].join('|');Object.assign(ctx.canvas.dataset,{clock:time,faults:fault})
   if(last===key)return
   const title=time==='FINAL',intro=number==='MARKOPOULO'
+  const others=[fault,name,number].join('|'),running=rest===others&&!title&&!intro&&/^[\d:.]+$/.test(time)&&/^[\d:.]+$/.test(last.split('|')[0]);rest=others
+  if(running){ctx.save();ctx.beginPath();ctx.rect(X,Y,W,H);ctx.clip()}
   ctx.fillStyle=shade;ctx.fillRect(0,0,w,h)
   function line(text:string,x:number,y:number,size:number,max:number,color=lamp){
    ctx.font='700 '+size+'px '+face
@@ -96,6 +106,7 @@ export function results(score:T.Group,course:Course){
     x+=pitch*(n+2)
    }
   }
+  if(running){figures(time,228,408);ctx.drawImage(mask,0,0);ctx.restore();strip=true;last=key;return}
   line('MARKOPOULO',24,35,24,211,dim)
   line('JUMPING',246,35,24,132,dim)
   line(number,398,35,24,220)
