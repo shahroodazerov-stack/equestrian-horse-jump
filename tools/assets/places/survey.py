@@ -123,35 +123,45 @@ def kind_of(t, area):
     return 'hut' if area < 40 else 'house' if area < 330 else 'block' if area < 1500 else 'hall'
 
 
-def heights(tiles, lat, lon, bearing, smooth):
-    """Lie of the land on a square grid, level under the ring."""
-    z = 13; n = 2 ** z; size = 40075016.7 * math.cos(math.radians(lat)) / n; X = (lon + 180) / 360 * n; Y = (1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * n; r = HALF * 1.8 / size
+def land(tiles, lat, lon, bearing, smooth, reach=HALF * 1.8):
+    """Height above the sea at points of the frame of the ring."""
+    z = 13; n = 2 ** z; size = 40075016.7 * math.cos(math.radians(lat)) / n; X = (lon + 180) / 360 * n; Y = (1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * n; r = reach / size
     x0, x1, y0, y1 = int(X - r), int(X + r), int(Y - r), int(Y + r); D = np.zeros(((y1 - y0 + 1) * 256, (x1 - x0 + 1) * 256))
     for x in range(x0, x1 + 1):
         for y in range(y0, y1 + 1):
             p = f'{tiles}/dem-13-{x}-{y}.png'
             if os.path.exists(p): b = np.asarray(Image.open(p).convert('RGB'), 'f8'); D[(y - y0) * 256:(y - y0) * 256 + 256, (x - x0) * 256:(x - x0) * 256 + 256] = b[..., 0] * 256 + b[..., 1] + b[..., 2] / 256 - 32768
-    g = size / 256; D = gaussian_filter(np.maximum(D, 0), smooth / g); a = math.radians(bearing); q = np.linspace(-HALF, HALF, GRID); x, zz = np.meshgrid(q, q)
-    e = x * math.cos(a) - zz * math.sin(a); m = -(x * math.sin(a)) - zz * math.cos(a)
-    H = map_coordinates(D, [(Y - y0) * 256 - .5 - m / g, (X - x0) * 256 - .5 + e / g], order=1); near = np.hypot(x, zz) < 95; H -= np.median(H[near])
+    g = size / 256; D = gaussian_filter(np.maximum(D, 0), smooth / g); a = math.radians(bearing); c, s = math.cos(a), math.sin(a)
+    return lambda x, zz: map_coordinates(D, [(Y - y0) * 256 - .5 - (-(x * s) - zz * c) / g, (X - x0) * 256 - .5 + (x * c - zz * s) / g], order=1)
+
+
+def heights(tiles, lat, lon, bearing, smooth, rail=None, graded=(34, 150)):
+    """Lie of the land on a square grid, level under the ring."""
+    q = np.linspace(-HALF, HALF, GRID); x, zz = np.meshgrid(q, q); H = land(tiles, lat, lon, bearing, smooth)(x, zz); near = np.hypot(x, zz) < 95 if rail is None else np.array([[rail.buffer(12).contains(Point(u, v)) for u in q] for v in q]); H -= np.median(H[near])
     # Show grounds are graded. Ease from level turf to the open country.
-    d = np.maximum(np.abs(x) - W, np.abs(zz) - L); t = np.clip((d - 34) / 150, 0, 1); return H * t * t * (3 - 2 * t)
+    d = np.maximum(np.abs(x) - W, np.abs(zz) - L) if rail is None else np.array([[rail.distance(Point(u, v)) for u in q] for v in q])
+    t = np.clip((d - graded[0]) / graded[1], 0, 1); return H * t * t * (3 - 2 * t)
 
 
-def skyline(src, name, lat, lon, bearing):
-    """Tall buildings kilometres away, drawn in until they fit the view."""
-    out = []; seen = set()
+def skyline(src, name, lat, lon, bearing, tiles):
+    """Tall buildings kilometres away, drawn in until they fit the view. beyond: how far a town on
+    a slope is taken house by house, and the least height of a house in it."""
+    out = []; seen = set(); far_, least = SITES[name].get('beyond', (0, 0)); up = None
+    if far_: up = land(tiles, lat, lon, bearing, 16, far_ * 1.5); foot = float(up(np.array([0.]), np.array([20.]))[0])
     for path in sorted(glob.glob(f'{src}x/{name}-far*.osm')):
         for p, t in load(path, lat, lon, bearing)[2]:
             if not (t.get('building') or t.get('building:part')): continue
             for q in ([p] if p.geom_type == 'Polygon' else list(getattr(p, 'geoms', []))):
                 if q.geom_type != 'Polygon' or q.area < 90: continue
-                h = number(t.get('height')) or (number(t.get('building:levels')) or 0) * 3.7; c = q.centroid; d = math.hypot(c.x, c.y); key = (round(c.x), round(c.y), round(h))
-                if h < 28 or d < HALF or key in seen: continue
-                seen.add(key); low = number(t.get('min_height')) or 0; ring = list(q.simplify(1.6).exterior.coords)[:-1]
+                h = number(t.get('height')) or (number(t.get('building:levels')) or 0) * 3.7; c = q.centroid; d = math.hypot(c.x, c.y); town = max(abs(c.x), abs(c.y)) > HALF - 15 and d < far_
+                if town and h == 0: h = 9 + 9 * ((c.x * 7.31 + c.y * 3.17) % 1)
+                key = (round(c.x), round(c.y), round(h))
+                if key in seen or not (town and h >= least or h >= 28 and d >= HALF and max(abs(c.x), abs(c.y)) > HALF - 15): continue
+                y = float(up(np.array([c.x]), np.array([c.y]))[0]) - foot if town else 0
+                seen.add(key); low = number(t.get('min_height')) or 0; ring = list(q.simplify(2.4 if town else 1.6).exterior.coords)[:-1]
                 if len(ring) < 3: continue
                 if Polygon(ring).exterior.is_ccw: ring = ring[::-1]
-                out.append(dict(k=2, h=round(h, 1), b=round(low, 1), y=0, r=3 if t.get('roof:shape') in ('pyramidal', 'spire') else 0, c=t.get('building:colour', ''), rc='', m=t.get('building:material', ''), n=t.get('name', '')[:40], p=[round(v, 1) for q_ in ring for v in q_]))
+                out.append(dict(k=1 if town and h < 60 else 2, h=round(h + (6 if town else 0), 1), b=round(low, 1), y=round(y - 6, 1) if town else 0, r=3 if t.get('roof:shape') in ('pyramidal', 'spire') else 0, c=t.get('building:colour', ''), rc='', m=t.get('building:material', ''), n=t.get('name', '')[:40], p=[round(v, 1) for q_ in ring for v in q_]))
     # A landmark on the axis of the ring: latitude, longitude, width, depth, height and what it stands on.
     for la, lo, w, d, h, up, turn, label in SITES[name].get('vista', []):
         z = (la - lat) * 111320; e = (lo - lon) * 111320 * math.cos(math.radians(lat)); b = math.radians(bearing); X, Z = e * math.cos(b) - z * math.sin(b), -(e * math.sin(b) + z * math.cos(b)); t = math.radians(turn)
@@ -161,7 +171,7 @@ def skyline(src, name, lat, lon, bearing):
     # Only what rises above the nearer roofs can be seen.
     out.sort(key=lambda b: math.hypot(b['p'][0], b['p'][1])); top = np.zeros(1440); keep = []
     for b in out:
-        p = np.array(b['p']).reshape(-1, 2); a = np.degrees(np.unwrap(np.arctan2(p[:, 0], -p[:, 1]))) * 4; i = np.arange(int(a.min()), int(a.max()) + 1) % 1440; e = math.atan2(b['h'], np.hypot(*p.mean(0)))
+        p = np.array(b['p']).reshape(-1, 2); a = np.degrees(np.unwrap(np.arctan2(p[:, 0], -p[:, 1]))) * 4; i = np.arange(int(a.min()), int(a.max()) + 1) % 1440; e = math.atan2(b['h'] + b['y'], np.hypot(*p.mean(0)))
         if (e > top[i] + .0006).any(): keep.append(b); top[i] = np.maximum(top[i], e * .98 if b['b'] < 2 else 0)
     return keep
 
@@ -169,7 +179,10 @@ def skyline(src, name, lat, lon, bearing):
 def survey(src, tiles, out, name, plan):
     s = SITES[name]; lat, lon, bearing = s['at']; r = np.random.default_rng(int(abs(lat) * 1000)); extent = box(-HALF, -HALF, HALF, HALF); tagged, lines, areas = load(f'{src}/{name}.osm', lat, lon, bearing)
     ring = box(-W, -L, W, L); keep = s.get('clear', [22, 22, 30, 22]); clear = box(-W - keep[1], -L - keep[0], W + keep[3], L + keep[2])      # sides 0 north, 1 left, 2 south, 3 right
-    H = heights(tiles, lat, lon, bearing, s.get('smooth', 28)); k = (GRID - 1) / (2 * HALF)
+    # A ring built as it really is: its rail, and the ground its own stands and tents take up. Nothing around it moves.
+    rail = Polygon(s['rail']) if 'rail' in s else None
+    if rail is not None: ring = rail; clear = unary_union([rail.buffer(1.5)] + [Polygon(q) for q in s.get('taken', [])]); keep = [0, 0, 0, 0]
+    H = heights(tiles, lat, lon, bearing, s.get('smooth', 28), rail, s.get('graded', (34, 150))); k = (GRID - 1) / (2 * HALF)
     if s.get('flat'): H *= 0
     for la, lo, R_ in s.get('lakes', []):      # water the radar could not read
         z_ = (la - lat) * 111320; e_ = (lo - lon) * 111320 * math.cos(math.radians(lat)); t_ = math.radians(bearing); X_, Z_ = e_ * math.cos(t_) - z_ * math.sin(t_), -(e_ * math.sin(t_) + z_ * math.cos(t_))
@@ -178,6 +191,8 @@ def survey(src, tiles, out, name, plan):
         yy_, xx_ = np.mgrid[0:GRID, 0:GRID]; q_ = Polygon(outline_); d_ = np.array([[q_.exterior.distance(Point(x_ / k - HALF, y_ / k - HALF)) * (1 if q_.contains(Point(x_ / k - HALF, y_ / k - HALF)) else -1) for x_ in range(GRID)] for y_ in range(GRID)])
         w_ = np.clip(d_ / edge_ + .5, 0, 1); w_ = w_ * w_ * (3 - 2 * w_); H = np.where(H < top_, H + (top_ - H) * w_, H)
         for a0_, b0_, a1_, b1_, low_ in foot_: X_, Z_ = xx_ / k - HALF, yy_ / k - HALF; in_ = np.clip(np.minimum.reduce([X_ - a0_, a1_ - X_, Z_ - b0_, b1_ - Z_]) / 40, 0, 1) * (d_ < 0); cap_ = low_ + (top_ - low_) * w_; H = np.where((H > cap_) & (in_ > 0), H + (cap_ - H) * in_, H)
+    for outline_, top_, edge_ in s.get('levels', []):       # quays and terraces the radar cannot tell apart: outline, height above the ring, width of the slope around it
+        q_ = Polygon(outline_); at_ = np.linspace(-HALF, HALF, GRID); w_ = np.array([[np.clip(1 - q_.distance(Point(x_, z_)) / edge_, 0, 1) for x_ in at_] for z_ in at_]); w_ = w_ * w_ * (3 - 2 * w_); H = H + (top_ - H) * w_
     ground = lambda x, z: float(map_coordinates(H, [[(z + HALF) * k], [(x + HALF) * k]], order=1, mode='nearest')[0])
     water = [sea(lines, extent)]
     for p, t in areas:
@@ -185,7 +200,7 @@ def survey(src, tiles, out, name, plan):
     for l, t in lines:
         if t.get('waterway') in ('river', 'stream', 'canal', 'ditch', 'drain') and not t.get('tunnel'): water.append(l.buffer(dict(river=9, canal=7, stream=1.1).get(t['waterway'], .8), cap_style=2).intersection(extent))
     water = unary_union([w.buffer(0) for w in water if not w.is_empty]) if any(not w.is_empty for w in water) else Polygon()
-    water = water.difference(box(-W - 24, -L - 24, W + 24, L + 24)) if not water.is_empty else water
+    water = water.difference(box(-W - 24, -L - 24, W + 24, L + 24) if rail is None else rail.buffer(2)) if not water.is_empty else water
     if not water.is_empty: water = water.simplify(.6)
     # Ground cover, painted from the widest use to the narrowest.
     im = Image.new('RGB', (PIX, PIX), tuple(s.get('base', (0, 255, 0)))); d = ImageDraw.Draw(im); px = PIX / (2 * HALF)
@@ -222,7 +237,7 @@ def survey(src, tiles, out, name, plan):
     for l, t in sorted(lines, key=lambda a: a[1].get('highway') not in SOFT):
         h = t.get('highway')
         if h in ROAD and not t.get('tunnel') and l.intersects(extent): paint(l.buffer(ROAD[h] / 2, cap_style=2), (90, 0, 165) if h in SOFT or t.get('surface') in ('gravel', 'fine_gravel', 'compacted', 'unpaved', 'dirt', 'ground', 'sand') else PAVE)
-    paint(box(-W - 30, -L - 30, W + 30, L + 40), tuple(s.get('apron', (0, 255, 0))))
+    paint(box(-W - 30, -L - 30, W + 30, L + 40) if rail is None else clear.buffer(4), tuple(s.get('apron', (0, 255, 0))))
     if not water.is_empty: paint(water, (0, 0, 0))
     a = np.asarray(im, 'f4'); a = np.dstack([gaussian_filter(a[..., i], .8) for i in range(3)])
     # Buildings.
@@ -238,6 +253,7 @@ def survey(src, tiles, out, name, plan):
             if abs(c.x) > HALF - 15 or abs(c.y) > HALF - 15: continue
             kind = kind_of(t, q.area)
             if kind == 'stand' and q.distance(ring) < 45 or q.distance(ring) < 3 and q.area < 2500: dropped += 1; continue     # the game builds these itself
+            if rail is not None and q.intersects(clear): dropped += 1; continue
             if q.intersects(clear):
                 x0, y0, x1, y1 = q.bounds; go = [(0, clear.bounds[1] - y1), (clear.bounds[0] - x1, 0), (0, clear.bounds[3] - y0), (clear.bounds[2] - x0, 0)]; dx, dy = min(go, key=lambda g: abs(g[0]) + abs(g[1]))
                 if abs(dx) + abs(dy) > 45: dropped += 1; continue
@@ -384,7 +400,7 @@ def survey(src, tiles, out, name, plan):
     level = s.get('sea')
     if level is None: level = -1.1
     data = dict(name=name, half=HALF, grid=GRID, sun=[round(sx * math.cos(math.radians(el)), 4), round(math.sin(math.radians(el)), 4), round(sz * math.cos(math.radians(el)), 4)], relief=[int(round(v * 10)) for v in H.ravel()], level=level, water=mesh(water), buildings=book, trees=[v for t in trees for v in (round(t[0], 1), round(t[1], 1), round(t[2], 1), round(t[3], 1), t[4])])
-    data['far'] = [b for b in skyline(src, name, lat, lon, bearing) if not any(np.hypot(*(np.array(b['p']).reshape(-1, 2).mean(0) - c_[:2])) < c_[2] for c_ in s.get('cut', []))]      # cut: a landmark stands there instead
+    data['far'] = [b for b in skyline(src, name, lat, lon, bearing, tiles) if not any(np.hypot(*(np.array(b['p']).reshape(-1, 2).mean(0) - c_[:2])) < c_[2] for c_ in s.get('cut', []))]      # cut: a landmark stands there instead
     def local(la, lo): e, n_ = (lo - lon) * 111320. * math.cos(math.radians(lat)), (la - lat) * 111320.; b_ = math.radians(bearing); return e * math.cos(b_) - n_ * math.sin(b_), -(e * math.sin(b_) + n_ * math.cos(b_))
     marks = []
     for m in s.get('marks', []):        # kind, latitude, longitude, height above the ring, compass bearing it faces, size
