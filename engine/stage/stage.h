@@ -66,4 +66,53 @@ struct Room {
 };
 // rays: x y z and how much of the sphere, for the upper half. room and sky: 48 by 24, red green blue covered.
 void lightAround(const Room& r, Span<const f32> rays, Span<const f32> room, Span<const f32> sky, Span<f32> harmonics);
+
+// The wings of a fence that rock on their feet after a blow. They are part of
+// larger shapes, one for each paint, so every corner says which wing it is of.
+constexpr u8 kNoWing = 255;
+constexpr u32 kWings = 4; // left and right of the front, then of the back
+struct FenceShape {
+  f32 width, spread, top; // between the wings, the way of the horse, and how high they are
+};
+static_assert(sizeof(FenceShape) == 12);
+// Matrices are sixteen numbers, column by column. `to` leads from the shape to
+// the middle of the fence. One bit for each wing that has a corner here.
+u32 findWings(Span<const f32> positions, const f32 to[16], const FenceShape& fence, Span<u8> which);
+// Every corner of a wing whose bit is in `moving` goes by the matrix of its
+// wing, and the others are where they were built. Without `which` all corners
+// are of wing 0. `out` may be `built`.
+void turnWings(Span<const f32> built, Span<const u8> which, const f32 (*moves)[16], u32 moving, Span<f32> out);
+
+// The grass around the camera. A pattern of roots repeats over the country, and
+// script says which squares of it the camera sees, from near to far.
+struct GrassSquare {
+  f32 x, z;        // its corner
+  f32 keep, own;   // the roots up to this share of it grow, and the lot of the square
+  u32 from, count; // its roots in the pattern
+  u32 trodden;     // the way of the horses goes through it
+};
+static_assert(sizeof(GrassSquare) == 28);
+// Metres to the middle of the way, on a grid.
+struct WayMap {
+  const f32* metres;
+  u32 nx, nz;
+  f32 x0, z0, step;
+};
+constexpr f32 kTroddenWithin = 3, kTroddenBeyond = 22; // of the way, and of the camera
+// pattern: x and z in its square, its turn from 0 to 1, its lot; in the order of their turns.
+// out: x, z, turn, lot. Returns how many roots there are, at most what fits.
+u32 growGrass(Span<const GrassSquare> squares, Span<const f32> pattern, const WayMap& way, f32 eyeX, f32 eyeZ, Span<f32> out);
+
+// Rows of plants, seats and stones as balls, against what a camera or the sun
+// sees (web/in-sight.ts). A ball reaches into the view by its least distance
+// from a plane, and its shadow `reach` further for each metre of (2 r + 3).
+struct RowView {
+  f32 planes[24]; // six times x y z and how far
+  f32 reach[6];
+};
+static_assert(sizeof(RowView) == 120);
+constexpr u32 kRowMissing = ~0u;
+// The first `front` rows are drawn. kRowMissing: one behind them is in sight now.
+// Otherwise how many of all are in sight or no more than `room` outside.
+u32 rowsInSight(Span<const f32> balls, u32 front, const RowView& view, f32 room);
 }  // namespace eq::stage

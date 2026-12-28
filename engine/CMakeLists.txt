@@ -20,7 +20,8 @@ set(CMAKE_CXX_FLAGS_DEBUG "-O1 -g")
 add_library(eq_flags INTERFACE)
 target_include_directories(eq_flags INTERFACE ${CMAKE_CURRENT_SOURCE_DIR})
 # The same bits everywhere: a product and a sum are never joined into one rounding.
-target_compile_options(eq_flags INTERFACE
+# Names of files begin in engine/, so the module does not depend on whose disk it was built.
+target_compile_options(eq_flags INTERFACE -ffile-prefix-map=${CMAKE_CURRENT_SOURCE_DIR}/=
   -ffp-contract=off -fno-exceptions -fno-rtti -fno-strict-aliasing -fvisibility=hidden
   -Wall -Wextra -Wshadow -Wconversion -Wno-sign-conversion -Wno-unused-parameter -Wno-missing-field-initializers)
 target_compile_definitions(eq_flags INTERFACE

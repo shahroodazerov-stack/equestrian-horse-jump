@@ -32,10 +32,12 @@ export function openLand(id:NonNullable<Course['land']>){
  return c.map(v=>v*k) as [number,number,number]
 }
 
+// What the ground of a place gives back of the light.
+export const groundOf=(c:Course):[number,number,number]=>c.land?openLand(c.land):c.mode===2?dry:c.mode===1||c.circuit?.sand?stops[c.circuit?.site??0].scene==='glass'?show:sand:turf
 // What horse and stands see around them, and the light on open ground.
 export function surroundOf(c:Course,{plate:p,rig}:Photo){
  const axis=illumination(c).sun.clone().normalize()
- const floor=c.land?openLand(c.land):c.mode===2?dry:c.mode===1||c.circuit?.sand?stops[c.circuit?.site??0].scene==='glass'?show:sand:turf
+ const floor=groundOf(c)
  const total=rig.sun*axis.y+rig.sky
  const surround=skyProbe(p,rig,axis,{ground:floor,total,...(c.home?{stands:treeLine,crowd:[.045,.060,.030]}:{stands:standLine(c),crowd:spotFor(c)?.round})})
  return {axis,total,surround}

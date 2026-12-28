@@ -1,4 +1,5 @@
 import {refine,settle} from './engine/render/pieces'
+import './engine/render/still'
 import type {LampRig} from './engine/render/lamps'
 import {carried} from './wild-relief'
 import * as T from 'three'

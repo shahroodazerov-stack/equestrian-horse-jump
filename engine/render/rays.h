@@ -20,8 +20,13 @@ public:
   bool blocked(Vec3 a, Vec3 b, f32 gapA, f32 gapB) const;
   // Whether a point lies within something solid: in most directions the first thing it meets is seen from behind.
   bool inside(Vec3 p, f32 most = 30) const;
+  // The first thing in that direction: how far, which triangle of those that were given, and whether it is seen from behind. No triangle: `none`.
+  static constexpr u32 none = ~0u;
+  struct Hit { f32 t; u32 triangle; bool behind; };
+  Hit nearest(Vec3 from, Vec3 way, f32 most, f32 least = 1e-4f) const;
   // Metres to the first thing in that direction, or `most`.
   f32 reach(Vec3 from, Vec3 way, f32 most) const;
+  Vec3 normal(u32 triangle) const { return normals_[triangle]; } // of length one, or nothing for a line
   u32 triangles() const { return count_; }
   u32 nodes() const { return u32(nodes_.size()); }
 
@@ -29,9 +34,11 @@ private:
   struct alignas(16) Node { f32 lx[4], ly[4], lz[4], hx[4], hy[4], hz[4]; u32 child[4]; u32 spare[4]; }; // child: a node, or a heap of triangles with the highest bit set, or `empty`
   struct alignas(16) Four { f32 ax[4], ay[4], az[4], ux[4], uy[4], uz[4], vx[4], vy[4], vz[4]; };
   static constexpr u32 leaf = 1u << 31, empty = ~0u;
-  template <bool any> f32 cast(Vec3 from, Vec3 way, f32 least, f32 most, bool* behind = nullptr) const;
+  template <bool any> f32 cast(Vec3 from, Vec3 way, f32 least, f32 most, bool* behind = nullptr, u32* which = nullptr) const;
   std::vector<Node> nodes_;
   std::vector<Four> fours_;
+  std::vector<u32> names_; // of the four triangles of each heap
+  std::vector<Vec3> normals_;
   u32 count_ = 0;
 };
 } // namespace eq::render

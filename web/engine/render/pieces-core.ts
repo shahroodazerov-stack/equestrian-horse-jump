@@ -17,7 +17,27 @@ export function shaded(e:Engine,s:Shade):[Shaded,Transferable[]]{
  const rows=floats(x,x.render_lamps_rows(place),e.u32(x.render_lamps_layout(+s.small),14)[12]*4).slice(),open=e.f32(x.render_lamps_report()+24,1)[0]
  x.render_lamps_free(place);return [{id:s.id,rows,open},[rows.buffer]]
 }
-const page=globalThis as unknown as {onmessage:((e:MessageEvent<Heavy|Shade|string>)=>void)|null,postMessage(m:Fine|Shaded,give?:Transferable[]):void}
+// A place for the light that comes back, as web/engine/render/bounced.ts writes it down. `numbers` are those of render_bounced_build.
+export type Gather={id:number,corners:Float32Array,surfaces:Float32Array,sky:Float32Array,beams:Float32Array,numbers:Float32Array,lamps?:{lamps:Float32Array,small:boolean,box:readonly number[]}}
+export type BouncedReport={points:number,traced:number,hidden:number,mean:number[],way:number[],up:number[],tall:number[],darkest:number,brightest:number,ms:number}
+export type Gathered={id:number,rows:Uint16Array,report:BouncedReport,failed?:undefined}|{id:number,failed:string}
+export function gathered(e:Engine,g:Gather):[Gathered,Transferable[]]{
+ const x=e.x,from=performance.now()
+ let place=0
+ if(g.lamps?.lamps.length){
+  const {lamps,small,box:[a,b,c,d,f,h]}=g.lamps,n=lamps.length/19
+  floats(x,x.render_lamps_things(g.corners.length/9),g.corners.length).set(g.corners);floats(x,x.render_lamps_room(n),lamps.length).set(lamps);place=e.run(x=>x.render_lamps_build(n,+small,a,b,c,d,f,h))
+ }
+ for(const [k,[list,each]] of ([[g.corners,9],[g.surfaces,4],[g.sky,3],[g.beams,7]] as const).entries()){const n=list.length/each,at=x.render_bounced_room(k,n);if(n)floats(x,at,list.length).set(list)}
+ const numbers=e.alloc(80,'tools')
+ try{
+  numbers.f32.set(g.numbers)
+  const at=e.run(x=>x.render_bounced_build(numbers.at,place)),[rows,count,points,traced,hidden]=e.u32(at,5),r=e.f32(at+20,14)
+  const own=new Uint16Array(e.x.memory.buffer.slice(rows,rows+2*count))
+  return [{id:g.id,rows:own,report:{points,traced,hidden,mean:[...r.subarray(0,3)],way:[...r.subarray(3,6)],up:[...r.subarray(6,9)],tall:[...r.subarray(9,12)],darkest:r[12],brightest:r[13],ms:performance.now()-from}},[own.buffer]]
+ }finally{numbers.free();if(place)x.render_lamps_free(place)}
+}
+const page=globalThis as unknown as {onmessage:((e:MessageEvent<Heavy|Shade|Gather|string>)=>void)|null,postMessage(m:Fine|Shaded|Gathered,give?:Transferable[]):void}
 let engine:Promise<Engine>|undefined
 const put=(to:Float32Array,r:Row,count:number,size:number,at=0,width=size)=>{for(let i=0;i<count;i++)for(let k=0;k<size;k++)to[i*width+at+k]=r.array[r.from+i*r.step+k]*r.scale}
 export function fine(e:Engine,h:Heavy):[Fine,Transferable[]]{
@@ -41,5 +61,5 @@ export function fine(e:Engine,h:Heavy):[Fine,Transferable[]]{
 // The page says first where the engine lies.
 page.onmessage=async({data})=>{
  if(typeof data==='string'){engine=fetch(data).then(async r=>new Engine(await WebAssembly.compile(await r.arrayBuffer())));return}
- try{const e=await engine!,[answer,give]='things' in data?shaded(e,data):fine(e,data);page.postMessage(answer,give)}catch(e){page.postMessage({id:data.id,failed:(e as Error).message})}
+ try{const e=await engine!,[answer,give]='corners' in data?gathered(e,data):'things' in data?shaded(e,data):fine(e,data);page.postMessage(answer,give)}catch(e){page.postMessage({id:data.id,failed:(e as Error).message})}
 }

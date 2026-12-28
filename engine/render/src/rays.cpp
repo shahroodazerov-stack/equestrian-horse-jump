@@ -9,13 +9,14 @@ struct Range { u32 from, to; Aabb box; };
 } // namespace
 
 void Rays::build(const f32* corners, u32 triangles) {
-  nodes_.clear(); fours_.clear(); count_ = 0;
+  nodes_.clear(); fours_.clear(); names_.clear(); normals_.assign(triangles, {}); count_ = 0;
   std::vector<Aabb> box; std::vector<u32> order; box.resize(triangles); order.reserve(triangles);
   Range all{0, 0, {}};
   auto at = [&](u32 t, u32 k) { const f32* p = corners + 9 * t + 3 * k; return Vec3{p[0], p[1], p[2]}; };
   for (u32 t = 0; t < triangles; t++) {
     const Vec3 a = at(t, 0), b = at(t, 1), c = at(t, 2);
     if (!(lengthSquared(cross(b - a, c - a)) > 1e-16f)) continue; // a line, or no number
+    normals_[t] = normalize(cross(b - a, c - a));
     box[t] = {min(a, min(b, c)), max(a, max(b, c))};
     order.push_back(t); all.box = join(all.box, box[t]);
   }
@@ -53,6 +54,7 @@ void Rays::build(const f32* corners, u32 triangles) {
       f.ax[k] = a.x, f.ay[k] = a.y, f.az[k] = a.z, f.ux[k] = u.x, f.uy[k] = u.y, f.uz[k] = u.z, f.vx[k] = v.x, f.vy[k] = v.y, f.vz[k] = v.z;
     }
     fours_.push_back(f);
+    for (u32 k = 0; k < heap; k++) names_.push_back(r.from + k < r.to ? order[r.from + k] : none);
     return u32(fours_.size() - 1) | leaf;
   };
   struct Job { Range range; u32 node, slot; };
@@ -80,7 +82,7 @@ void Rays::build(const f32* corners, u32 triangles) {
   }
 }
 
-template <bool any> f32 Rays::cast(Vec3 from, Vec3 way, f32 least, f32 most, bool* behind) const {
+template <bool any> f32 Rays::cast(Vec3 from, Vec3 way, f32 least, f32 most, bool* behind, u32* which) const {
   if (nodes_.empty()) return most;
   auto over = [](f32 v) { return 1 / (abs(v) > 1e-12f ? v : v < 0 ? -1e-12f : 1e-12f); };
   const F4 ox(from.x), oy(from.y), oz(from.z), dx(way.x), dy(way.y), dz(way.z), ix(over(way.x)), iy(over(way.y)), iz(over(way.z)), start(least), zero(0.f), one(1.f), thin(1e-12f);
@@ -98,7 +100,7 @@ template <bool any> f32 Rays::cast(Vec3 from, Vec3 way, f32 least, f32 most, boo
       const u32 hit = u32(mask((abs(det) > thin) & (u >= zero) & (v >= zero) & (u + v <= one) & (t > start) & (t < F4(end))));
       if (!hit) continue;
       if constexpr (any) return 0;
-      for (u32 i = 0; i < 4; i++) if (hit >> i & 1 && t[int(i)] < end) { end = t[int(i)]; if (behind) *behind = det[int(i)] < 0; }
+      for (u32 i = 0; i < 4; i++) if (hit >> i & 1 && t[int(i)] < end) { end = t[int(i)]; if (behind) *behind = det[int(i)] < 0; if (which) *which = names_[4 * (k & ~leaf) + i]; }
       continue;
     }
     const Node& b = nodes_[k];
@@ -127,6 +129,11 @@ bool Rays::inside(Vec3 p, f32 most) const {
   u32 n = 0;
   for (const Vec3& w : ways) { bool behind = false; cast<false>(p, normalize(w), 1e-4f, most, &behind); n += behind; }
   return n >= 4;
+}
+Rays::Hit Rays::nearest(Vec3 from, Vec3 way, f32 most, f32 least) const {
+  Hit h{most, none, false};
+  h.t = cast<false>(from, way, least, most, &h.behind, &h.triangle);
+  return h;
 }
 f32 Rays::reach(Vec3 from, Vec3 way, f32 most) const { return cast<false>(from, way, 1e-4f, most); }
 } // namespace eq::render

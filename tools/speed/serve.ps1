@@ -63,6 +63,9 @@ try {
           if (-not $type) { $type = 'application/octet-stream' }
           $a.ContentType = $type; $a.ContentLength64 = $b.Length
           $a.AddHeader('Cache-Control', 'no-store')
+          # With these the engine may work on several cores.
+          $a.AddHeader('Cross-Origin-Opener-Policy', 'same-origin')
+          $a.AddHeader('Cross-Origin-Embedder-Policy', 'require-corp')
           if ($q.HttpMethod -ne 'HEAD') { $a.OutputStream.Write($b, 0, $b.Length) }
         } else { $a.StatusCode = 404 }
       }
@@ -70,7 +73,7 @@ try {
   }
 } finally { Start-Sleep -Seconds 1; $server.Stop() }
 Write-Host ''
-Write-Host "Done. The report is $file"
-Write-Host 'Please send that file to the project. This window closes when you press a key.'
-if (-not $NoBrowser) { Start-Process -FilePath explorer.exe -ArgumentList "/select,`"$file`""; $null = $Host.UI.RawUI.ReadKey('NoEcho,IncludeKeyDown') }
+Write-Host 'Done. The result is in the browser window.'
+Write-Host "Every detail is also in $file"
+if (-not $NoBrowser) { Write-Host 'This window closes when you press a key.'; $null = $Host.UI.RawUI.ReadKey('NoEcho,IncludeKeyDown') }
 exit 0

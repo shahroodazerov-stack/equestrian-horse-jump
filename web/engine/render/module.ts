@@ -12,6 +12,8 @@ declare module '../engine'{interface Exports{
  render_lamps_move(place:number,slot:number,on:number):void
  render_lamps_free(place:number):void
  render_lamps_irradiance(place:number,x:number,y:number,z:number,nx:number,ny:number,nz:number):number
+ render_bounced_room(kind:number,count:number):number
+ render_bounced_build(numbers:number,lamps:number):number
  render_pieces_build(position:number,normal:number,uv:number,more:number,weight:number,extras:number,vertices:number,index:number,count:number,prune:number):number
  render_lens():number
  render_lens_set():void
