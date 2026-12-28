@@ -13,6 +13,12 @@ Pictures: 373 of the show and of the harbour (`/mnt/project-files/arenas/real/mo
 - Ends: two floors with a tent roof on two masts at the far end; a pavilion of two floors over the gate.
 - Lamps: truss towers of about 11 m, the last class starts at dusk and ends in the night.
 
+## Light
+
+- The first picture of the place is at dusk: the Grand Prix starts at eight in the evening in July and ends under the lamps. Photo 0058 of the show's own gallery is the measure: bank 46, 50, 43, rock 78, 92, 116, sand 217, 209, 188 of 255, and the sky still light behind the palace.
+- By day the sky has the blue of the photos, 108, 148, 198 in the middle of 89 pictures with open sky.
+- Each mast throws from two or three places, so that no edge of a beam lies across the sand.
+
 ## What is not as in the real place
 
 - Names on boards, wings and boats are our own, in the places and colours of the real ones. The yellow palace that stands in the ring as a wall is in our course as a wing of the town.

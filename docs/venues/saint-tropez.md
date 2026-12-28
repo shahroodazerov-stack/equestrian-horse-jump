@@ -13,6 +13,11 @@ Pictures: 147 (`real/sainttropez/sources.tsv`). There are not more of them that 
 - Gate end: the terrace of the restaurant with its kitchen.
 - Beyond: umbrella pines, reeds, vines, the car park of the beach.
 
+## Light
+
+- Clear sky, 106, 148, 197 in the middle of 73 photos. No clouds: the show is in June and in most pictures there are none.
+- In the evening the sun stands over the land behind the long stand, 14 degrees up, and the pines keep their green.
+
 ## What is not as in the real place
 
 - Names are our own. The boutique tents behind the terrace carry none.
