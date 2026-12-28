@@ -98,4 +98,50 @@ EQ_TEST(light_of_an_even_room) {
   h = hash64(out, sizeof out, h);
   SAME_BITS("stage.light", h);
 }
+EQ_TEST(only_the_wing_that_was_hit_moves) {
+  constexpr u32 count = 400;
+  Random r(9);
+  f32 built[3 * count], out[3 * count];
+  u8 which[count];
+  // Around a fence 3.6 m wide and 1.2 m long. The horse goes along minus z.
+  for (u32 i = 0; i < count; i++) built[3 * i] = r.between(-3.2f, 3.2f), built[3 * i + 1] = r.between(0, 2), built[3 * i + 2] = r.between(-1.6f, .4f);
+  const f32 same[16] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};
+  EXPECT(findWings(built, same, {3.6f, 1.2f, 1.6f}, which) == 15);
+  u32 of[kWings] = {};
+  for (u32 i = 0; i < count; i++) {
+    const f32 *p = built + 3 * i, beside = abs(p[0]) - 1.8f;
+    if (which[i] == kNoWing) {
+      EXPECT(beside <= -.011f || beside >= 1.249f || p[1] < .005f || p[1] > 1.679f);
+      continue;
+    }
+    of[which[i]]++;
+    EXPECT((which[i] & 1) == (p[0] > 0) && (which[i] >> 1) == (p[2] < -.6f));
+  }
+  for (const u32 n : of) EXPECT(n > 10);
+  // A lean of .08 about x: a turn, so no length changes.
+  const SinCos a = sincos(.08f);
+  f32 moves[kWings][16];
+  for (auto& m : moves) std::memcpy(m, same, sizeof same);
+  moves[1][5] = moves[1][10] = a.cos, moves[1][6] = -a.sin, moves[1][9] = a.sin, moves[1][13] = .3f * a.sin, moves[1][14] = .3f * (a.cos - 1);
+  turnWings(built, which, moves, 2, out);
+  for (u32 i = 0; i < count; i++) {
+    const f32 *p = built + 3 * i, *q = out + 3 * i;
+    if (which[i] != 1) {
+      EXPECT(std::memcmp(p, q, 12) == 0);
+      continue;
+    }
+    EXPECT_NEAR(q[0], p[0], 1e-6);
+    EXPECT_NEAR(q[1] * q[1] + (q[2] + .3f) * (q[2] + .3f), p[1] * p[1] + (p[2] + .3f) * (p[2] + .3f), 1e-5);
+    EXPECT(p[1] < .1f || q[2] < p[2]);
+  }
+  SAME_BITS("stage.wings", hash64(out, sizeof out, kHashStart));
+  // The whole of a shape, in its own place, and back again.
+  f32 whole[3 * count];
+  std::memcpy(whole, built, sizeof built);
+  turnWings(whole, {}, moves + 1, 1, whole);
+  for (u32 i = 0; i < count; i++)
+    if (which[i] == 1) EXPECT(std::memcmp(whole + 3 * i, out + 3 * i, 12) == 0);
+  turnWings(built, {}, moves + 1, 0, whole);
+  EXPECT(std::memcmp(whole, built, sizeof built) == 0);
+}
 }  // namespace eq::stage
