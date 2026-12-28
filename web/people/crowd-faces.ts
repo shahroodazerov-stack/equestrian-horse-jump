@@ -12,7 +12,7 @@ import {colourFor,coolness,dressOf,indoors} from './crowd-wardrobe'
 const {hypot,min,max,floor,sin,abs}=Math
 const part=(x:number)=>x-floor(x)
 // Shoes for sand and grass, and shoes for a floor.
-const afoot:ScanName[]=['nathan','manuel','shorts','sophia'],smart:ScanName[]=['eric','carla','claudia'],guests:ScanName[]=['carla','nathan','sophia','eric','manuel','kana','claudia','shorts']
+const afoot:ScanName[]=['nathan','manuel','sophia'],smart:ScanName[]=['eric','carla','claudia'],guests:ScanName[]=['carla','nathan','sophia','eric','manuel','kana','claudia','shorts']
 // Bare arms and shorts stay at home when it is cool.
 const summer=new Set<ScanName>(['shorts','sophia','nathan','manuel'])
 const khaki=0x8f8061,ink=0x1c1e23,stone=0x8b867a,navy=0x222c40,chalk=0xcfccc4,olive=0x565742,denim=undefined
@@ -36,8 +36,8 @@ export function recast(c:Course|undefined,list:Guest[],jobs:Guest[],has:(g:Guest
   // Photographers come in what they like and have to hang a pass round the neck. Whoever films has the director in the ear.
   if(g.job==='press'||g.job==='kneels'||g.does==='snaps'||g.does==='low'||g.does==='tripod'||g.does==='shoulder'){
    const films=g.does==='tripod'||g.does==='shoulder';wears.push(films?'headset':'badge');if(!roof&&own<.55)wears.push('cap')
-   const s=ask(g,cool>1.6?['nathan','manuel']:['nathan','manuel','shorts','sophia'],own).scan;g.does??=g.job==='press'?'snaps':'low'
-   take(g,s,{job:'hand',...(s==='sophia'?{}:{cloth:films?ink:[ink,navy,stone,olive,0x54606b][floor(q*5)]}),alt:s==='shorts'?[khaki,ink,navy][floor(q*3)]:[denim,ink,khaki,stone][floor(part(q*7)*4)],wears,mane:maneOf(s,part(own*23.3)),hat:[[ink,ink],[navy,navy],[stone,stone],[khaki,navy]][floor(part(own*31)*4)] as [number,number]})
+   const s=ask(g,cool>1.6?['nathan','manuel']:['nathan','manuel','sophia'],own).scan;g.does??=g.job==='press'?'snaps':'low'
+   take(g,s,{job:'hand',...(s==='sophia'?{}:{cloth:films?ink:[ink,navy,stone,olive,0x54606b][floor(q*5)]}),alt:[denim,ink,khaki,stone][floor(part(q*7)*4)],wears,mane:maneOf(s,part(own*23.3)),hat:[[ink,ink],[navy,navy],[stone,stone],[khaki,navy]][floor(part(own*31)*4)] as [number,number]})
    return
   }
   // The steward at the gate is dressed for the show, everybody else for the work.
@@ -45,11 +45,12 @@ export function recast(c:Course|undefined,list:Guest[],jobs:Guest[],has:(g:Guest
   if(g.job==='hand'||g.job==='crew'){
    if(own<(crew?.caps??.62)&&!roof)wears.push('cap');if(sun&&q<.55)wears.push('glasses');if(part(own*5.7)<.45)wears.push('radio');if(part(own*3.1)<(crew?.passes??.2))wears.push('badge');if(part(own*9.7)<.12)wears.push('headset')
    // The young woman in the summer top has come to look on: nobody carries poles in that, whatever colour it is dyed.
-   const {scan:s,far}=ask(g,afoot.filter(s=>s!=='sophia'&&(cool<=1.6||s!=='shorts')),own)
-   // Four men wait in one corner and there are only three of these: the fourth is somebody else in the same shirt (crowd-public.ts).
-   if(far<14&&!g.has){g.twin=true;g.cloth=crew?.top??g.cloth;g.legs=crew?.legs;return}
+   const {scan:s,far}=ask(g,afoot.filter(s=>s!=='sophia'),own)
+   // Four men wait in one corner and there are only two of these: whoever else stands in the same picture is somebody else in the same shirt
+   // (crowd-public.ts). The one in shorts had his hands in his pockets when he was photographed: dyed, he shows it at the collar and the hips.
+   if(far<26&&!g.has){g.twin=true;g.cloth=crew?.top??g.cloth;g.legs=crew?.legs;return}
    if(g.job==='hand')g.does??=([undefined,'behind','pockets','pocket','hips','behind','pockets'] as const)[floor(part(own*47.3)*7)]
-   take(g,s,{cloth:crew?.top??g.cloth,alt:s==='shorts'?crew?.legs:crew?.legs??[denim,khaki,ink,denim,stone][floor(q*5)],wears,mane:maneOf(s,part(own*23.3)),hat:crew?.cap??[g.cloth,g.cloth]})
+   take(g,s,{cloth:crew?.top??g.cloth,alt:crew?.legs??[denim,khaki,ink,denim,stone][floor(q*5)],wears,mane:maneOf(s,part(own*23.3)),hat:crew?.cap??[g.cloth,g.cloth]})
   }else if(g.job==='groom'&&g.has!=='case')take(g,ask(g,['manuel','nathan'],own).scan,{cloth:[navy,olive,0x7a2f34,0x39465a][floor(q*4)],wears:own<.4&&!roof?['cap']:[],hat:[navy,navy]})
   else if(g.job==='builder')take(g,roof?'eric':'manuel',{cloth:roof?0xcfccc3:chalk,alt:roof?undefined:khaki,wears:sun?['cap','glasses','radio']:['radio'],hat:[stone,stone]})
   else if(g.job==='lane'&&g.figure?.startsWith('standing'))take(g,ask(g,smart,own).scan,{wears:sun&&q<.5?['glasses','badge']:['badge'],hat:[navy,navy]})

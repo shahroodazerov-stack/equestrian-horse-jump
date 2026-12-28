@@ -14,7 +14,7 @@ import type {Stage} from './stage'
 const {hypot,atan2,max,min,round,sin,cos,PI}=Math
 const round_=new Set<Sprig>(['hydrangeas','rhodos','marigolds','geraniums','roses'])
 export const lot=(a:number,b:number,c=0)=>{const s=sin(a*12.9898+b*78.233+c*37.719)*43758.5453;return s-Math.floor(s)}
-export type Growth={leaf:Sprig,h:number,wide?:number,thick?:number,flower?:Sprig,dye?:number[],every?:number,tint?:number,y?:number,cards?:number,to?:1|-1}
+export type Growth={leaf:Sprig,h:number,wide?:number,thick?:number,flower?:Sprig,dye?:number[],every?:number,tint?:number,gain?:number,y?:number,cards?:number,to?:1|-1}
 export function garden(s:Stage,seed:number,fine=s.low?.25:.5){
  const {low,site}=s,id=identity(site),beds:{x:number,z:number,k:Craft,l:Leaves}[]=[],to=new T.Matrix4(),q=new T.Quaternion(),up=new T.Vector3(0,1,0)
  // One pair of meshes for each square of forty metres, so that what is behind the lens is not drawn.
@@ -29,7 +29,7 @@ export function garden(s:Stage,seed:number,fine=s.low?.25:.5){
   const long=hypot(c[0]-a[0],c[1]-a[1]),wide=o.wide??.6,n=max(1,round(long*(low?1.6:o.thick??5))),yaw=atan2(c[0]-a[0],c[1]-a[1]),tone=new T.Color()
   for(let i=0;i<n;i++){
    const t=(i+.5)/n,w=(lot(i,seed,a[0])-.5)*wide,x=a[0]+(c[0]-a[0])*t+w*cos(yaw),z=a[1]+(c[1]-a[1])*t-w*sin(yaw),{l}=plot(x,z),e=lot(i,seed,a[1]),h=o.h*(.72+.5*e),v=.82+.36*lot(i,3,seed)
-   tone.set(o.tint??0xffffff).multiplyScalar(v)
+   tone.set(o.tint??0xffffff).multiplyScalar(v*(o.gain??1))
    if(o.leaf==='fern')for(let j=0,m=low?3:o.cards??6;j<m;j++)l.frond('fern',x,(o.y??0)+.04,z,h*(.9+.4*lot(i,j)),h*.52,j*2*PI/m+e*3,1.15-.42*lot(j,i),1.45,{ao:.6+.35*lot(i,j,2),tint:tone,sway:.35})
    else l.tuft(o.leaf,x,o.y??0,z,h*1.15,h,o.cards??4,{tint:tone,ao:.7+.3*e})
    // Round heads sit on their leaves and look to whoever walks past. `to` is the side of the row they look to.

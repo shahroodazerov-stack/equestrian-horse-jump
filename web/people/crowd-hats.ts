@@ -101,9 +101,9 @@ export function hatsOf(list:Guest[],c?:Course):{kinds:HatKind[],worn:Worn[]}{
   if(g.bareheaded||(g.scan?g.job||g.gear||g.wears?.includes('cap'):g.job||g.gear||g.under||g.who===undefined||!bare[g.sheet].includes(g.who)||g.sheet==='rail'&&g.who>=pairFrom))continue
   let r=own(g,1);const child=!g.scan&&small[g.sheet].includes(g.who!),burns=sun&&(g.scan?sparse.has(g.scan):thin[g.sheet].includes(g.who!))?max(1,.85/max(.05,g.scan?.62*all:all)):1
   for(const [k,h] of hats.entries()){
-   const w=share(h)*(child?flat(h.kind)?1.3:.55:1)*(!g.scan&&formal[g.sheet].includes(g.who!)&&flat(h.kind)?0:burns)/(g.scan?1:.62)// six in ten come without a hat of their own
+   const w=share(h)*(child?flat(h.kind)?1.3:.55:1)*(!g.scan&&formal[g.sheet].includes(g.who!)&&flat(h.kind)?0:burns)*(g.role==='loge'?.5:1)/(g.scan?1:.62)// six in ten come without a hat of their own
    if(r>=w){r-=w;continue}
-   const [a,b]=h.dye[floor(h.dye.length*own(g,2))];worn.push({guest:g,kind:k,a,b});g.hatted=h.kind!=='visor';break
+   const [a,b]=h.dye[floor(h.dye.length*own(g,2))];worn.push({guest:g,kind:k,a,b});g.hatted=h.kind!=='visor';g.brimmed=!flat(h.kind)||h.kind==='bucket';break
   }
  }
  return {kinds,worn}
@@ -133,6 +133,8 @@ export function hats(sc:T.Object3D,all:Guest[],course:Course|undefined,low:boole
   m.onBeforeCompile=s=>{
    Object.assign(s.uniforms,live,{neckTable:{value:necks()},bounce:{value:bounce}},figures?{stage:seen.stage}:{})
    s.vertexShader=common+vertex+'\n'+s.vertexShader.replace('#include <beginnormal_vertex>','vec3 objectNormal=vec3(0.,1.,0.);').replace('#include <begin_vertex>',main+paint)
+    // The hair under a hat threw shards of shadow into the dents of its crown. What falls on a hat falls from above it.
+    .replace('#include <shadowmap_vertex>','#ifdef USE_SHADOWMAP\nworldPosition.xyz+=.02*normalize(turned_)+vec3(0.,'+(key==='near'?'on_.x<.66?.075:.03':'.03')+',0.);\n#endif\n#include <shadowmap_vertex>')
    s.fragmentShader='varying vec3 slope_,on_;varying vec4 dyeA_,dyeB_;uniform vec3 bounce;\n'+s.fragmentShader.replace('#include <map_fragment>',`
    vec3 n_=normalize(slope_);float t_=on_.x;bool away=dot((viewMatrix*vec4(n_,0.)).xyz,vViewPosition)<0.,under=away&&t_>${(line-.05).toFixed(3)};if(under)n_=-n_;
    // Only a brim is seen from below. The far side of a dent looks away as well, and it was black.
@@ -176,7 +178,7 @@ export function hats(sc:T.Object3D,all:Guest[],course:Course|undefined,low:boole
   vec3 local=(hold.x>.5?shapeB:position)*hold.y,turn=hold.x>.5?turnB:turnA;
   vec3 transformed=joint+size*(f_*local.x+vec3(0.,local.y,0.)+r_*local.z*flip),turned_=f_*turn.x+vec3(0.,turn.y,0.)+r_*turn.z*flip;if(slot>-.5)transformed=place.xyz;`,'far'),'Hats')
  // On the figures: the joint of the head, as the stage has it in this picture.
- const most=600,near=figures?body(kinds,[0,.14,.27,.34,.42,.55,.60,line,.67,.78,.90,1],18):undefined,own={slot:new Float32Array(most),dyeA:new Float32Array(most*4),dyeB:new Float32Array(most*4),hold:new Float32Array(most*4)}
+ const most=600,near=figures?body(kinds,[0,.12,.22,.30,.38,.46,.53,.60,line,.67,.76,.88,1],26):undefined,own={slot:new Float32Array(most),dyeA:new Float32Array(most*4),dyeB:new Float32Array(most*4),hold:new Float32Array(most*4)}
  let worn_:T.Mesh|undefined
  if(near){
   for(const k of ['slot','dyeA','dyeB','hold'] as const)near.setAttribute(k,new T.InstancedBufferAttribute(own[k],k==='slot'?1:4).setUsage(T.DynamicDrawUsage))

@@ -47,7 +47,7 @@ export const miami:Setting={fair:null,land:{city,town:()=>undefined,keep:(x,z,h)
  boards(k,f,{from:at(9.2,59),to:at(-18.5,59),h:.92,wide:4.8,out:.06,face:i=>t.plain([2,0,1][i%3],'#eef0f0','#9fb0bf'),back:0xeef0f0,paper:0xeef0f0});pickets(k,[9.4,60.2],[10.2,60.2]);pickets(k,[17.6,60.2],[20.6,60.2]);yield
  // ---- the town side: a hundred and ten metres of white tent on posts, ferns along its front ----
  const T0=21.9,L=110,mid=10;t.tent({side:-1,front:T0,wide:15.4,long:L,mid,eave:3.12,rise:2.15,closed:[8,6],signs:[],dressed:true,bars:[[-34,-22],[2,12],[30,38]]})
- for(let z=mid-L/2+6.6;z<mid+L/2-8.4;z+=low?4.6:2.3)g.row([-T0+.25,z+(low?4.4:2.2)],[-T0+.25,z],{leaf:lot(z,1)<.75?'fern':'strap',h:.62+.12*lot(z,2),wide:.42,thick:low?3:4.4,y:.5,tint:0xb4c9a6})
+ for(let z=mid-L/2+6.6;z<mid+L/2-8.4;z+=low?4.6:2.3)g.row([-T0+.25,z+(low?4.4:2.2)],[-T0+.25,z],{leaf:lot(z,1)<.75?'fern':'strap',h:.62+.12*lot(z,2),wide:.42,thick:low?3:4.4,y:.5,tint:0xe4f2cc,gain:2.1})
  // What the public sees of it from the road: a wall of cloth, printed, and the coolers that keep the kitchen cold.
  hoarding(k,[[-38.4,-44],[-38.4,64]],{h:1.9,wide:3.6,pic:i=>[undefined,names(1),undefined,names(0),undefined,names(5)][i%6],cloth:i=>[navy,0xf0f0ec,red,navy,navy,0xf0f0ec][i%6],out:1});for(const [z,w,d,h,c] of [[-30,2.4,6.1,2.6,0xe7e8e4],[-12,2.3,3.2,2.1,0xd9dad6],[-7.6,2.3,3.2,2.1,0xd9dad6],[21,2.4,6.1,2.6,0x2f5f8c],[44,2.4,6.1,2.6,0xe9e9e5]] as const){b.slab(paint('sheet',c),-40.2,h/2+.14,z,w,h,d,'b');b.slab(paint('steel',0x2c2f31),-40.2,.07,z,w*.9,.14,d*.94,'b')}yield
  // ---- the gate: the house, the arch at the water, the platform of the speaker beside it ----
