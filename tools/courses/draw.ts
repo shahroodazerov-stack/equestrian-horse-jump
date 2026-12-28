@@ -12,7 +12,7 @@ import {len,length,type Course,type P} from '../../content/courses'
 import {whole} from '../../content/distances'
 import {draw,stations,type Design,type Drawn} from '../../content/drawn'
 import {designs} from '../../content/designs'
-import {drawnFor,inside,planned} from '../../content/small'
+import {drawnFor,inside,planned,standing} from '../../content/small'
 
 const {abs,max,min,sqrt,PI}=Math,hypot=(x:number,y:number)=>sqrt(x*x+y*y),near=(a:P,b:P)=>hypot(a[0]-b[0],a[1]-b[1])
 // The part of the ring that a course may use, and where the riders come in. A short
@@ -105,7 +105,12 @@ const asked:Record<string,Asked>={
  gp126s:{door:-20,ways:{1:[48,58],4:[48,58]}},
  masters126s:{door:-20,ways:{3:[56,62]}},
  masters127s:{door:-20,ways:{3:[26,30],4:[56,62]}},
- gp127s:{door:-20,ways:{2:[26,30],3:[48,58]}}
+ gp127s:{door:-20,ways:{2:[26,30],3:[48,58]}},
+ masters319:{door:5.5,first:[20,34],ways:{5:[44,56]}},
+ gp319s:{door:5.5,first:[18,34]},
+ gp319m:{door:5.5,first:[22,34],ways:{3:[26,33],6:[44,56]}},
+ challenge319:{door:5.5,first:[20,32],ways:{3:[26,33],8:[44,58]}},
+ masters319s:{door:5.5,first:[20,36]}
 }
 const doorOf=(d:Design,site:number)=>asked[d.id]?.door??doors[site],firstOf=(d:Design)=>asked[d.id]?.first??[17,26]
 const wing=3.1 // half a fence with its uprights
@@ -117,12 +122,15 @@ const indexOf=(c:Course)=>{let k=0;return c.g.map((g,i)=>{if(!i)return 0;let bes
 export function hands(c:Course){let right=0,left=0;for(let i=2;i<c.route.length;i++){const [a,b,d]=[c.route[i-2],c.route[i-1],c.route[i]],t=(b[0]-a[0])*(d[1]-b[1])-(b[1]-a[1])*(d[0]-b[0]),m=t/max(1e-9,len(a,b)*len(b,d));if(m>0)left+=m;else right-=m}return {right,left}}
 export function judge(c:Course,d:Design,p:Drawn,site:number,target:number,every=.45,begun=false):Look{
  const ring=drawnFor(d.id),{half,north}=ringOf(d.id),why:Record<string,number>={},add=(k:string,v:number)=>{if(v>0)why[k]=(why[k]??0)+v}
+ // What stands in the ring all year.
+ const things=ring?standing[site]??[]:[],stood=(x:number,y:number,room:number)=>{let s=0;for(const [a,b,r] of things)s+=max(0,r+room-hypot(x-a,y+b));return s}
  const route=c.route,count=route.length,X=new Float64Array(count),Y=new Float64Array(count);let rail=0
- for(let i=0;i<count;i++){const x=X[i]=route[i][0],y=Y[i]=route[i][1];rail+=max(0,abs(x)-(half-3.4))+max(0,y-(north-3.4))+max(0,-55-y)+(ring?.outline?max(0,4.4-inside(ring,x,-y)):0)}
+ for(let i=0;i<count;i++){const x=X[i]=route[i][0],y=Y[i]=route[i][1];rail+=max(0,abs(x)-(half-3.4))+max(0,y-(north-3.4))+max(0,-55-y)+(ring?.outline?max(0,4.4-inside(ring,x,-y)):0)+stood(x,y,2.4)}
  add('rail',60*every*rail)
  const at=indexOf(c),f=c.g.slice(1,-1)
  f.forEach((g,i)=>{
-  for(const s of [-1,1]){const x=g.p[0]+s*wing*g.d[1],y=g.p[1]-s*wing*g.d[0];add('wing',200*(max(0,abs(x)-(half-.8))+max(0,y-(north-.8))+max(0,-56-y)))}
+  for(const s of [-1,1]){const x=g.p[0]+s*wing*g.d[1],y=g.p[1]-s*wing*g.d[0];add('wing',200*(max(0,abs(x)-(half-.8))+max(0,y-(north-.8))+max(0,-56-y)+stood(x,y,1.2)))}
+  add('thing',200*stood(g.p[0],g.p[1],2.4))
   for(let j=i+1;j<f.length;j++)if(!f[j].part||f[j].part===1||f[j].num!==g.num)add('close',60*max(0,7.6-near(g.p,f[j].p)))
   // Everybody passes a fence once. Otherwise the way stays clear of its uprights.
   const own=at[i+1],reach=6/every+g.l*2,[px,py]=g.p,[dx,dy]=g.d
@@ -158,7 +166,7 @@ export function judge(c:Course,d:Design,p:Drawn,site:number,target:number,every=
 // The lines as numbers for draw.cpp, and what it found as plans, best first.
 export function search(d:Design,site:number,target:number,seed:number,width=1500,tries=60000):{plan:Drawn,cost:number,why:Record<string,number>}[]{
  const {half,north}=ringOf(d.id);let num=0
- const text=[[half,north,target,doorOf(d,site),d.lines.length],...d.lines.map((row,i)=>{const at=stations(row),b=row[0].bend,[least,most]=i?asked[d.id]?.ways?.[i]??[27,43]:firstOf(d);return [row.length,b??0,row[0].part?1:0,b?whole[b-1]+(row[0].more??0)-10.5:0,least,most,...row.flatMap((f,k)=>{if(!f.part||f.part===1)num++;return [at[k],f.l??0,num]})]})].map(r=>r.join(' ')).join('\n')
+ const text=[[half,north,target,doorOf(d,site),d.lines.length],...d.lines.map((row,i)=>{const at=stations(row),b=row[0].bend,[least,most]=i?asked[d.id]?.ways?.[i]??[27,43]:firstOf(d);return [row.length,b??0,row[0].part?1:0,b?whole[b-1]+(row[0].more??0)-10.5:0,least,most,...row.flatMap((f,k)=>{if(!f.part||f.part===1)num++;return [at[k],f.l??0,num]})]}),[...drawnFor(d.id)?standing[site]??[]:[]].reduce((o,[x,z,r])=>[o[0]+1,...o.slice(1),x,-z,r],[0])].map(r=>r.join(' ')).join('\n')
  const out=execFileSync(tool(),[seed,width,tries].map(String),{input:text,encoding:'utf8'}),f=(x:number,m=100)=>Math.round(x*m)/m
  return out.trim().split('\n').map(l=>{
   const v=l.split(' ').map(Number).slice(1),plan:Drawn={at:[],turns:[]}

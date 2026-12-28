@@ -124,7 +124,7 @@ export const spots:Record<string,Spot>={
  falsterbo:{plate:15,turn:0,sun:[78,28],rig:day(5.6,[1.06,1,.91],1.10,1.38,.0006),clouds:false,mood:{contrast:1.18}},
  // Three in the afternoon in March, as in the photographs of its Grand Prix days: white cumulus stands over the flat land,
  // the sun comes from the right over the long roof, and the sand is pale and nearly grey.
- wellington:{plate:18,turn:38,sun:[77,40],rig:day(5.4,[1.045,1,.935],1.12,1.36,.0006,{relief:1.1}),clouds:[.24,.72],sand:[.77,.76,.81],mood:{fill:.44,contrast:1.16}},
+ wellington:{plate:14,turn:-30,sun:[77,40],rig:day(5.4,[1.045,1,.935],1.15,1.42,.0009,{relief:.9}),clouds:[.24,.72],sand:[.77,.76,.81],mood:{fill:.46,contrast:1.12,sky:1.06,open:1.05}},
  // Half past nine in the morning in April: thin white cloud goes over a clean blue sky, the sun comes over
  // the water from the right onto the pastel fronts, and the sand is as pale as the beach beside it. It was sunrise here,
  // and orange streaks over a grey ring told of two different hours.
@@ -227,7 +227,7 @@ export const lateUnderGlass=(c:Course)=>c.mode!==2&&!c.land&&stops[c.circuit?.si
 export const blueFrom=17.5,duskFrom=19
 // A night class under four banks of lamps, web/light/nightfall.ts. A camera that
 // shows white rails as white shows the sky black.
-export const nights:Record<string,Spot>=Object.fromEntries(['athens','wellington','calgary','mexico','sydney','newyork','rome'].map(p=>[p,{plate:11,rig:{sun:0,sky:.03,haze:.0003,disc:false,polar:0},row:'lamps',/* White lamps take the yellow out by themselves. */sand:sandTone,...(floods[p]?{floods:floods[p]}:{})} satisfies Spot]))
+export const nights:Record<string,Spot>=Object.fromEntries(['athens','wellington','calgary','mexico','sydney','newyork','rome'].map(p=>[p,{plate:11,/* Where the lamps are as bright as in life the lens is shut so far that no star is left. */rig:{sun:0,sky:floods[p]?.009:.03,haze:.0003,disc:false,polar:0},row:'lamps',/* White lamps take the yellow out by themselves. */sand:sandTone,...(floods[p]?{floods:floods[p]}:{})} satisfies Spot]))
 // The landscapes. Their sun is a point of the compass: 0 lies up the river map,
 // 90 to the right of it.
 type Land=Spot&{sun:[number,number],rig:Partial<Rig>&{haze:number}}

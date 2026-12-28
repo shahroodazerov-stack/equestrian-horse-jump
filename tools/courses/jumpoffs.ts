@@ -6,6 +6,7 @@ import {readFileSync,writeFileSync} from 'node:fs'
 import {coursesAt,stops} from '../../content/circuit'
 import {build,groups} from '../../content/jumpoff'
 import type {Course} from '../../content/courses'
+import {drawnFor,standing} from '../../content/small'
 import {empty} from '../../web/sim'
 import {Run} from '../../web/run'
 
@@ -33,7 +34,9 @@ export function choose(c:Course):number[]|undefined{
  }
  look([0],all[0].g.length)
  // Two thirds of the first round, and turns that were not there before.
- const built=list.flatMap(q=>{const j=build(c,q.keep,all);return j?[{keep:q.keep,j,z:q.z-Math.abs(j.len/c.len-.63)*14}]:[]}).sort((a,b)=>b.z-a.z)
+ // Not through a bandstand that stands in the ring all year.
+ const around=drawnFor(c.id)?standing[Number(/\d+/.exec(c.id)![0])%100]??[]:[],free=(j:Course)=>around.every(([x,z,r])=>j.route.every(p=>Math.hypot(p[0]-x,p[1]+z)>r+1.4))
+ const built=list.flatMap(q=>{const j=build(c,q.keep,all);return j&&free(j)?[{keep:q.keep,j,z:q.z-Math.abs(j.len/c.len-.63)*14}]:[]}).sort((a,b)=>b.z-a.z)
  let spare:typeof built[number]|undefined
  for(const q of built.slice(0,120)){const r=rides(q.j);if(r.calm===3&&r.quick>=2)return q.keep;if(r.calm===3)spare??=q}
  return spare?.keep

@@ -11,9 +11,10 @@ import {Leaves,type Sprig} from '../planters-leaves'
 import type {Prop} from '../ring-props'
 import type {Stage} from './stage'
 
-const {hypot,atan2,max,round,sin,cos,PI}=Math
+const {hypot,atan2,max,min,round,sin,cos,PI}=Math
+const round_=new Set<Sprig>(['hydrangeas','rhodos','marigolds','geraniums','roses'])
 export const lot=(a:number,b:number,c=0)=>{const s=sin(a*12.9898+b*78.233+c*37.719)*43758.5453;return s-Math.floor(s)}
-export type Growth={leaf:Sprig,h:number,wide?:number,thick?:number,flower?:Sprig,dye?:number[],every?:number,tint?:number,y?:number,cards?:number}
+export type Growth={leaf:Sprig,h:number,wide?:number,thick?:number,flower?:Sprig,dye?:number[],every?:number,tint?:number,y?:number,cards?:number,to?:1|-1}
 export function garden(s:Stage,seed:number,fine=s.low?.25:.5){
  const {low,site}=s,id=identity(site),beds:{x:number,z:number,k:Craft,l:Leaves}[]=[],to=new T.Matrix4(),q=new T.Quaternion(),up=new T.Vector3(0,1,0)
  // One pair of meshes for each square of forty metres, so that what is behind the lens is not drawn.
@@ -31,7 +32,10 @@ export function garden(s:Stage,seed:number,fine=s.low?.25:.5){
    tone.set(o.tint??0xffffff).multiplyScalar(v)
    if(o.leaf==='fern')for(let j=0,m=low?3:o.cards??6;j<m;j++)l.frond('fern',x,(o.y??0)+.04,z,h*(.9+.4*lot(i,j)),h*.52,j*2*PI/m+e*3,1.15-.42*lot(j,i),1.45,{ao:.6+.35*lot(i,j,2),tint:tone,sway:.35})
    else l.tuft(o.leaf,x,o.y??0,z,h*1.15,h,o.cards??4,{tint:tone,ao:.7+.3*e})
-   if(o.flower&&i%(o.every??3)===0){const d=o.dye??[0xffffff];l.tuft(o.flower,x,(o.y??0)+h*.34,z,h*.75,h*.62,low?2:3,{bloom:true,tint:tone.set(d[Math.floor(e*97)%d.length]).multiplyScalar(.85+.3*lot(i,8)),sway:.3})}
+   // Round heads sit on their leaves and look to whoever walks past. `to` is the side of the row they look to.
+   if(o.flower&&round_.has(o.flower)&&i%(o.every??3)===0){const d=o.dye??[0xffffff],m=low?2:4;for(let j=0;j<m;j++){const u=lot(i,j,seed)-.5,v=lot(j,i,seed+3),to=o.to??1,rr=(.085+.055*lot(i,j,5))*max(.8,min(1.3,h/.6)),X=x+u*.42*sin(yaw)+to*(.06+.20*v)*cos(yaw),Z=z+u*.42*cos(yaw)-to*(.06+.20*v)*sin(yaw)
+    l.knob(o.flower,X,(o.y??0)+h*(1.06-.62*v),Z,rr,[to*cos(yaw)*(.25+.7*v),.75-.4*v,-to*sin(yaw)*(.25+.7*v)],{tint:tone.set(d[Math.floor(lot(i,j,9)*97)%d.length]).multiplyScalar(.82+.32*lot(i,8,j)),ao:.95-.25*v,sway:.25})}}
+   else if(o.flower&&i%(o.every??3)===0){const d=o.dye??[0xffffff];l.tuft(o.flower,x,(o.y??0)+h*.34,z,h*.75,h*.62,low?2:3,{bloom:true,tint:tone.set(d[Math.floor(e*97)%d.length]).multiplyScalar(.85+.3*lot(i,8)),sway:.3})}
   }
  }
  return {put,row,end(){const root=new T.Group();root.name='Flower border';s.root.add(root);for(const b of beds)for(const m of finish(root,site,b.k,b.l,low,false))if(low)m.castShadow=false;return root}}

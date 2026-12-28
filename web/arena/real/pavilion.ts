@@ -7,7 +7,7 @@
 import * as T from 'three'
 import {pane} from '../../glazing'
 import {Face,membrane} from '../joinery'
-import {clear,words} from '../parts'
+import {clear} from '../parts'
 import type {P3} from '../body'
 import {paint} from '../surfaces'
 import type {Works} from './works'
@@ -98,7 +98,7 @@ export function pavilion(k:Works,p:Tent){
   for(let j=0;j<(arch?N:2);j++){const c=arch?N:2,q0=-1+2*j/c,q1=-1+2*(j+1)/c;b.bar(white(),g.at(W*q0*edge,hp(q0)-.02-(abs(q0)===1?over*p.rise/W:0),over),g.at(W*q1*edge,hp(q1)-.02-(abs(q1)===1?over*p.rise/W:0),over),.05,.09,false)}
  }
  for(const q of p.sign??[]){
-  const g=q.end>0?right:left,px=min(1024,round(q.wide*90)),py=round(px*q.h/q.wide),pic=k.print.face('tent'+q.text+q.face,px,py,words(q.text,'#efefeb',q.ink,q.face,.7)),v=E+p.rise*(arch?.34:.30)
+  const g=q.end>0?right:left,px=min(1024,round(q.wide*90)),py=round(px*q.h/q.wide),pic=k.print.face('tent'+q.text+q.face,px,py,(c,w,h)=>{c.fillStyle='#efefeb';c.fillRect(0,0,w,h);c.fillStyle=q.ink;c.textAlign='center';c.textBaseline='middle';c.font=`${q.face} ${round(h*.72)}px Besley,Georgia,serif`;c.fillText(q.text,w/2,h*.54,w*.96)}),v=E+p.rise*(arch?.34:.30)
   k.print.quad(g.at(-q.wide/2,v-q.h/2,.012),g.at(q.wide/2,v-q.h/2,.012),g.at(q.wide/2,v+q.h/2,.012),g.at(-q.wide/2,v+q.h/2,.012),pic)
  }
  // The floor on its feet, with a skirt that hides them.

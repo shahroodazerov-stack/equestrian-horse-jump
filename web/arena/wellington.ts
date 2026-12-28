@@ -42,11 +42,19 @@ const sabals=[[-90,-44,5.2],[-89.6,-25,6.8],[-90.4,-7,4.6],[-90,12,6.2],[-89,30,
 // Two that are lifted into the ring in boxes for the season.
 const boxed=[[13.4,18,2.5],[11.6,-27,3]] as const
 const dates=[[-46,77,7.4],[-33.5,78.6,6.2],[17.6,79.4,5.6],[25.4,95,8.2],[-9.4,80.8,6.6],[43.6,79.6,7.8],[-57,68,5.2],[53,81,6.9],[-62,57.6,6.1]] as const
-export const wellington:Setting={fair:null,land:{plants:[]},whole:function*(s:Stage){
+// A cube of boards that a lorry sets down, grown over with ferns so that one hardly sees it.
+const box_=(k:ReturnType<typeof works>['k'],g:ReturnType<typeof garden>,x:number,z:number)=>{
+ const f=new Face(k.b,x,0,z,.3+lot(x,z)),m=paint('timber',0x5d4a37);f.box(m,-.72,.72,0,.62,-.72,.72,'b');f.box(paint('timber',0x3a3029),-.66,.66,.62,.64,-.66,.66,'b')
+ const n=k.low?7:13;for(let i=0;i<n;i++){const a=i*2*PI/n,b=(i+1)*2*PI/n,r=1.12+.1*lot(i,x),at=(t:number,q:number):P2=>[x+q*Math.sin(t),z+q*Math.cos(t)];g.row(at(a,r),at(b,r),{leaf:'fern',h:.74,wide:.5,thick:3.2,cards:7,tint:0xdcebc6});if(i%3===0)g.row(at(a,r+.28),at(b,r+.28),{leaf:'strap',h:.55,wide:.3,thick:3,flower:'geraniums',every:2,dye:[0xe06a2f,0xf0913c,0xd8492c]})}
+}
+export const wellington:Setting={fair:null,land:{plants:[
+ // Ficus, black olive and live oak behind everything, a dark wall that the palms stand out of.
+ ...([[[-101,-58],[-103,52],34],[[-66,-82],[70,-92],38],[[95,-60],[98,58],30],[[-96,66],[-58,96],14],[[62,92],[94,66],11]] as const).flatMap(([a,c,n],k)=>Array.from({length:n},(_,i)=>{const t=(i+.5)/n,e=lot(i,k),f=lot(k,i,7),h=6.4+4.8*e*e+1.6*f;return {kind:(f<.22?'scrub':'olive') as 'scrub'|'olive',x:a[0]+(c[0]-a[0])*t+9*(e-.5),z:a[1]+(c[1]-a[1])*t+9*(f-.5),h:f<.22?h*.6:h,w:h*(.9+.35*f),yaw:e*6.28,tint:.62+.26*f}}))
+],earth:0xa9a08e},whole:function*(s:Stage){
  const {low,floor:f,night}=s,{k,end}=works(s,19),{b}=k,g=garden(s,19),r=rand(1911)
  // ---- the ground beside the rail ----
- const grass=turf();for(const [name,edge] of [['Lawn before the club',[[-48.2,-48],[-39.7,-43.5],[-39.7,-32],[-48.2,-32]]],['Lawn on the left',[[-48.2,-32],[-39.6,-32],[-39.6,36],[-48.2,36]]],['Lawn on the right',[[39.2,-40],[43,-40],[43,54],[41,53.4],[40.4,0]]],['Strip at the far end',[[-34,-53],[33,-53.2],[32,-50.6],[-33.6,-50.4]]]] as [string,P2[]][])sheet(s,grass,edge,.035,name)
- level(k,slab(),[[-48.2,-32],[-39.9,-32],[-39.9,-14.5],[-48.2,-14.5]],.05);level(k,asphalt(),[[-50.6,-52],[-48.2,-52],[-48.2,38],[-50.6,38]],.045);level(k,asphalt(),[[-50,-57.2],[40,-57.2],[40,-53.1],[-50,-52.9]],.045);level(k,asphalt(),[[43,-42],[49,-42],[49,60],[43,60]],.05)
+ const grass=turf();for(const [name,edge] of [['Lawn before the club',[[-48.2,-48],[-39.7,-43.5],[-39.7,-32],[-48.2,-32]]],['Lawn on the left',[[-48.2,-32],[-39.6,-32],[-39.6,36],[-48.2,36]]],['Lawn on the right',[[39.2,-40],[45,-40],[45,54],[41,53.4],[40.4,0]]],['Strip at the far end',[[-34,-53],[33,-53.2],[32,-50.6],[-33.6,-50.4]]]] as [string,P2[]][])sheet(s,grass,edge,.035,name)
+ level(k,slab(),[[-48.2,-32],[-39.9,-32],[-39.9,-14.5],[-48.2,-14.5]],.05);level(k,asphalt(),[[-50.6,-52],[-48.2,-52],[-48.2,38],[-50.6,38]],.045);level(k,asphalt(),[[-50,-57.2],[40,-57.2],[40,-53.1],[-50,-52.9]],.045);level(k,asphalt(),[[45,-42],[49,-42],[49,60],[45,60]],.05)
  // A square of synthetic turf with a kerb, where the prizes are given.
  level(k,paint('canvas',0x3f7a44),[[-48.2,-14.5],[-40,-14.5],[-40,10.5],[-48.2,10.5]],.06);yield
  // ---- the rail ----
@@ -56,15 +64,15 @@ export const wellington:Setting={fair:null,land:{plants:[]},whole:function*(s:St
  boards(k,f,{from:.6,to:A,h:.76,wide:3.05,face:show(0)});boards(k,f,{from:A,to:B,h:.76,wide:3.05,face:show(3)});boards(k,f,{from:B,to:D,h:.76,wide:3.05,face:show(5)})
  // On the right the band of diodes for the television, all the way down the lawn.
  band(k,f,{from:D,to:E,h:.92,span:24,gain:night?1.9:1.25,draw:(c,w,h)=>{c.fillStyle='#0fa89a';c.fillRect(0,0,w,h);c.fillStyle='#f4fbf8';c.textBaseline='middle';c.textAlign='center';c.font=`600 ${round(h*.52)}px "Archivo Variable",Archivo,sans-serif`;for(const [t,x] of [['Wellington International',.2],['LOXLEY & WEIR',.52],['Winter Circuit',.80]] as const)c.fillText(t,w*x,h*.54)}})
- along(f,{from:.4,to:G},.62,(p,q)=>paddock(k,p,q,{h:1.22}));paddock(k,[35.5,60.6],[lane.x+lane.half,60.6],{h:1.22});paddock(k,[lane.x-lane.half,60.6],[-31,60.6],{h:1.22});yield
+ along(f,{from:.4,to:G},.62,(p,q)=>paddock(k,p,q,{h:1.22}));paddock(k,[lane.x+lane.half+4.4,60.6],[lane.x+lane.half,60.6],{h:1.22});paddock(k,[lane.x-lane.half,60.6],[lane.x-lane.half-4.4,60.6],{h:1.22});yield
  // ---- left: five rows of tip-up seats and the clubs over them ----
  bleacher(k,{x:-50.6,z:-4.5,yaw:PI/2,long:83,rows:5,first:.5,up:.3,back:.72,blocks:5,aisle:1.45,seat:navy,stair:0xe6e4dc,rail:0x202325,front:0xdad5c6})
  const H=1.75;level(k,asphalt(),[[-54.4,-46],[-54.2,-46],[-54.2,37],[-54.4,37]],.05)
  deck(k,new Face(b,-54.35,0,-4.5,PI/2),{u0:-41.5,u1:41.5,o0:-3.2,o1:-.1,h:H,wall:0xe3dfd3,floor:0x8b8479,wallAs:'timber',rail:'f'})
  const club={rise:4.1,eave:3.55,ground:0,floor:H,deck:0x8b8479}
- pavilion(k,{...club,x:-66,z:-27.4,yaw:0,long:17,wide:33.2,sides:['white','room','window','white'],doors:3,sign:[{end:1,text:'The Wellington Club',h:1.05,wide:9.6,face:'italic 560',ink:'#77808a'}]})
- pavilion(k,{...club,x:-69,z:-2,yaw:0,long:23,wide:15.6,shape:'arch',eave:3.9,rise:3.5,sides:['white','open','white','white'],sign:[{end:1,text:'CENTRAL PARK',h:.95,wide:7.6,face:'600',ink:'#1f2224'}]})
- pavilion(k,{...club,x:-65.6,z:21,yaw:0,long:16,wide:29.6,sides:['white','room','white','window'],doors:4,sign:[{end:1,text:'THE GALLERY',h:.95,wide:6.8,face:'600',ink:'#2a2d30'}]})
+ pavilion(k,{...club,x:-66,z:-27.4,yaw:0,long:17,wide:33.2,sides:['white','room','window','white'],doors:3,sign:[{end:1,text:'The Wellington Club',h:1.75,wide:10.4,face:'italic 560',ink:'#5d6670'}]})
+ pavilion(k,{...club,x:-69,z:-2,yaw:0,long:23,wide:15.6,shape:'arch',eave:3.9,rise:3.5,sides:['white','open','white','white'],sign:[{end:1,text:'CENTRAL PARK',h:1.45,wide:8.2,face:'600',ink:'#1f2224'}]})
+ pavilion(k,{...club,x:-65.6,z:21,yaw:0,long:16,wide:29.6,sides:['white','room','white','window'],doors:4,sign:[{end:1,text:'THE GALLERY',h:1.5,wide:8,face:'600',ink:'#2a2d30'}]})
  for(const z of [-44,-36.4,-28,-19.6,-11.8,-3.6,4.4,12.6,20.2])peaks(k,{x:-83.6+.5*lot(z,1),z,yaw:PI/2+.03*lot(z,2),long:5.6,wide:5.6,eave:2.4,rise:2.35,n:1,guys:false});yield
  // Tables under Central Park and on the deck before the glass.
  const tables:At[]=[],seats:At[]=[],dine=(x:number,z:number,y:number,n=6,full=.8)=>{tables.push([x,y,z,lot(x,z)*6]);for(let i=0;i<n;i++){const a=i*2*PI/n+lot(z,x),X=x+1.12*Math.sin(a),Z=z+1.12*Math.cos(a);seats.push([X,y,Z,a+PI+.3*(lot(X,Z)-.5)]);if(r()<full&&(!low||i%2))k.person(X,y,Z,true,a+PI,'loge')}}
@@ -79,7 +87,7 @@ export const wellington:Setting={fair:null,land:{plants:[]},whole:function*(s:St
  k.shades.push((X,Y,Z,ny)=>{const o=56.9-X;if(o<0||o>7.86||abs(Z-9)>51||Y>4.95-.146*o-(ny>.02?.1:0))return;return min(.85,.16+.6*Math.exp(-(7.9-o)/3.4))})
  // Under it the seats of the patrons rise in four steps, and behind them stand the tables.
  bleacher(k,{x:48.7,z:9,yaw:-PI/2,long:100,rows:4,first:.36,up:.27,back:.95,blocks:8,aisle:1.5,pitch:.6,seat:()=>0x24272a,stair:0x5c5a56,rail:0x1b1d1f,full:.93});deck(k,new Face(b,52.5,0,9,-PI/2),{u0:-50,u1:50,o0:-4.4,o1:0,h:1.2,wall:0x4c4a46,floor:0x7b756b,rail:''});for(let i=0;i<(low?14:27);i++)dine(54.9,-39+i*(low?7:3.66),1.2,5,.7)
- railing(k,new Face(b,43.4,0,9,-PI/2),-50,50,.05,0);for(let i=0;i<(low?26:64);i++){const z=-40+i*(low?3.8:1.55)+lot(i,7);if(lot(i,9)<.72)k.person(44.1+.5*lot(i,8),.05,z,false,-PI/2)}
+ railing(k,new Face(b,45.3,0,9,-PI/2),-50,50,.05,0);for(let i=0;i<(low?26:64);i++){const z=-40+i*(low?3.8:1.55)+lot(i,7);if(lot(i,9)<.72)k.person(45.9+.5*lot(i,8),.05,z,false,-PI/2)}
  // ---- the far end: the public ----
  bleacher(k,{x:-3,z:-57.2,yaw:0,long:68,rows:4,first:.5,up:.32,back:.78,blocks:5,aisle:1.4,seat:navy,stair:0xe6e4dc,rail:0x202325,front:0xdad5c6})
  pavilion(k,{x:11.4,z:-66.4,yaw:0,long:43,wide:11.6,bay:6.14,eave:3.3,rise:3.5,floor:1.5,deck:0x8b8479,sides:['rail','white','open','white']});pavilion(k,{x:11.4,z:-77.6,yaw:0,long:43,wide:10.6,bay:6.14,eave:3.3,rise:3.3,floor:1.5,deck:0x8b8479,sides:['open','white','window','white']})
@@ -89,7 +97,7 @@ export const wellington:Setting={fair:null,land:{plants:[]},whole:function*(s:St
  pavilion(k,{x:51.6,z:-51,yaw:-PI/4,long:25,wide:11.4,eave:3.5,rise:3.1,floor:.6,sides:['room','white','white','white']});house(k,{x:66.5,z:-56.5,yaw:-PI/4,w:22,d:14,h:4.6,rise:3.4,roof:0x7a4a36,wall:0xe2d3b4,tile:true,doors:[-5,3]})
  pavilion(k,{x:52,z:66.4,yaw:-PI*.75,long:18,wide:10,eave:3.4,rise:2.7,floor:.5,sides:['rail','white','white','white']});house(k,{x:60.4,z:75,yaw:PI,w:17,d:14,h:4.3,rise:3.2,roof:0x6d4836,wall:0xddcdac,tile:true,doors:[-4,2]})
  // ---- the gate end ----
- board(k);terraces(k,g);way(k,0xcdbb9e);house(k,{x:34,z:96.5,yaw:PI,w:8,d:20,h:3.6,rise:2.2,roof:0x84898a,wall:0xd6ccb6,front:'open'});pavilion(k,{x:27,z:84,yaw:PI,long:19,wide:7,eave:2.9,rise:2,sides:['open','white','white','white']});pavilion(k,{x:-39.4,z:90,yaw:PI,long:13,wide:14,eave:3.2,rise:2.8,sides:['window','white','white','white']});pavilion(k,{x:-22.4,z:89.4,yaw:PI,long:16,wide:7,eave:2.8,rise:1.9,sides:['open','white','white','white']});yield
+ board(k);terraces(k,g);way(k,0xc8baa4);house(k,{x:34,z:96.5,yaw:PI,w:8,d:20,h:3.6,rise:2.2,roof:0x84898a,wall:0xd6ccb6,front:'open'});pavilion(k,{x:27,z:84,yaw:PI,long:19,wide:7,eave:2.9,rise:2,sides:['open','white','white','white']});pavilion(k,{x:-39.4,z:90,yaw:PI,long:13,wide:14,eave:3.2,rise:2.8,sides:['window','white','white','white']});pavilion(k,{x:-22.4,z:89.4,yaw:PI,long:16,wide:7,eave:2.8,rise:1.9,sides:['open','white','white','white']});yield
  // ---- screens on their towers ----
  const wall=(x:number,z:number,yaw:number,w:number,h:number,y:number,sign:boolean)=>{
   const q=new Face(b,x,0,z,yaw),K=paint('steel',0x1c1e20),Z=paint('zinc',0x9ca2a4);q.box(K,-w/2-.12,w/2+.12,y-h/2-.12,y+h/2+.12,-.62,-.02,'');if(sign){q.box(paint('fibre',0x0d6348),-w/2-.12,w/2+.12,y-h/2-1.9,y-h/2-.2,-.4,-.1,'');k.print.quad(q.at(-w*.32,y-h/2-1.55,-.09),q.at(w*.32,y-h/2-1.55,-.09),q.at(w*.32,y-h/2-.55,-.09),q.at(-w*.32,y-h/2-.55,-.09),k.print.face('screen',512,100,(c,W,H_)=>{c.fillStyle='#0d6348';c.fillRect(0,0,W,H_);c.fillStyle='#f2f4ef';c.textAlign='center';c.textBaseline='middle';c.font='600 56px "Archivo Variable",Archivo,sans-serif';c.fillText('Winter Circuit',W/2,H_*.54)}))}
@@ -100,14 +108,19 @@ export const wellington:Setting={fair:null,land:{plants:[]},whole:function*(s:St
  // ---- in the ring, the two gazebos ----
  gazebo(k,g,.7,-13,.2);gazebo(k,g,.7,25,.55)
  // ---- what grows along the edge ----
- for(const [a,c] of [[[-30,61.7],[lane.x-3.4,61.7]],[[lane.x+3.4,61.7],[34.8,61.7]]] as const){g.row(a,c,{leaf:'citrus',h:1.18,wide:.8,thick:7,cards:5,tint:0xc8dca0});g.row([a[0],61.15],[c[0],61.15],{leaf:'fern',h:.55,wide:.35,thick:2.6,cards:6,tint:0xe4efd2});g.row([a[0]+1,61.35],[c[0]-1,61.35],{leaf:'hosta',h:.62,wide:.3,thick:1.6,flower:'hydrangeas',dye:[0x7e9be6,0x94aeea,0x6b88d8,0xe9ecf4],every:1})}
+ // Clusia before the wall of the terraces, clipped at the height of a man's chest, and in front of it whatever flowers this week.
+ for(const [x0,x1] of [[-30.4,lane.x-3],[lane.x+3,35]] as const){
+  g.row([x0,61.85],[x1,61.85],{leaf:'citrus',h:1.95,wide:.5,thick:6.5,cards:5,tint:0xb9d08e});g.row([x0,61.35],[x1,61.35],{leaf:'citrus',h:1.62,wide:.6,thick:6.5,cards:5,tint:0xc6db9c})
+  for(let x=x0+.6,i=0;x<x1-2;i++){const w=2.6+3.4*lot(i,x0),near=abs(x-lane.x)<6.5;g.row([x,60.95],[min(x+w,x1-.4),60.95],i%3===1?{leaf:'fern',h:.86,wide:.4,thick:2.6,cards:8,tint:0xe0efca}:{leaf:'citrus',h:.92,wide:.35,thick:3.4,tint:0xa9c98a,flower:'hydrangeas',dye:i%4===2?[0xf1f2ee,0xe6ecdf]:[0x7e9be6,0x94aeea,0x6b88d8],every:1});x+=w+(near?.2:.5+1.6*lot(i,3))}
+ }
  for(const [x,z,q] of [[-46.5,-49,5.4],[-41.2,-46.2,4.2],[44.8,56.5,5.0],[41.5,-44.5,4.6],[-42.6,38.4,4.4],[37.5,63.8,0]] as const)if(q)g.put(potted([0,0,q],[1.1,.7,q*.72]),x,z,lot(x,z)*6)
  for(let z=-46;z<36;z+=6.6)if(abs((z+4.5)%16.6)>1.5)g.row([-49.9,z],[-49.9,z+4.6],{leaf:'croton',h:.6,wide:.35,thick:2.4})
+ for(const [x,z] of boxed){box_(k,g,x,z)}
  const wind=palms(s,[...royals.map(([x,z,h])=>({kind:'royal' as const,x,z,h})),...sabals.map(([x,z,h])=>({kind:'sabal' as const,x,z,h})),...dates.map(([x,z,h],i)=>({kind:'date' as const,x,z,h,size:1.08+.2*lot(i,5)})),...boxed.map(([x,z,h],i)=>({kind:'date' as const,x,z,h,y:.6,size:.86+.12*lot(i,6)}))]);yield
  // Nations fly along the hall and on both sides of the gate.
  const teams=['USA','CAN','MEX','IRL','GBR','BRA','GER','FRA','SUI','BEL','NED','SWE','ITA','ESP','COL','AUS'].filter((_,i)=>i!==2&&i!==14),flags=standards(k,[...Array.from({length:15},(_,i)=>({x:49.6,z:-38.4+i*6.72,h:7.4,team:teams[i%teams.length],wide:1.75})),...[-26,-17.5,-9,11.6,19.4,27.2,35].map((x,i)=>({x,z:62.9,h:6.6,ground:1.25,team:teams[(i*3+1)%teams.length],wide:1.6}))])
  tower(k,{x:-45,z:-40.6,yaw:PI/2,w:2.2,d:2.2,decks:[2.6],roof:0xefefe9,skirt:0x1d2b4d,crew:[[.3,.2,0],[-.6,-.4,.5]]})
  end('Wellington');g.end();stamp(s,'Tables',table,tables,{open:k.under});stamp(s,'Chairs',chairs,seats,{open:k.under})
- masts(s.sc,floods.wellington.list.map(({x,z,h,aim,kelvin})=>({x,z,h,aim,white:kelvin,uneven:.5,foot:.62,neck:.30,colour:0xb7b8b4,lamps:{cols:5,rows:3,gap:[.82,.72],size:.56}})),{lit:night,low})
- return {screens,seldom:tick=>{flags(tick);wind(tick)},things:[{x:.7,z:-13,r:3.6,h:4},{x:.7,z:25,r:3.6,h:4}]}
+ masts(s.sc,floods.wellington.list.map(({x,z,h,aim,kelvin})=>({x,z,h,aim,white:kelvin,uneven:.5,foot:.62,neck:.30,colour:0x8d908d,lamps:{cols:5,rows:3,gap:[.82,.72],size:.56}})),{lit:night,low})
+ return {screens,seldom:tick=>{flags(tick);wind(tick)},things:[{x:.7,z:-13,r:3.6,h:4},{x:.7,z:25,r:3.6,h:4},...boxed.map(([x,z])=>({x,z,r:1.7,h:3}))]}
 }}

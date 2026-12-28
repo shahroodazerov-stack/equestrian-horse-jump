@@ -12,11 +12,12 @@ const mast=(x:number,z:number,h:number,tx:number,tz:number,share=1,kelvin=5600):
 export const floods:Record<string,Floods>={
  // Eight steel masts of 27 m round the International Arena, from the air and from films of its Saturday nights. The two behind
  // the hall do most, since the cameras stand under its roof. Their lamps have been changed at different times: some are a little greener.
- wellington:{key:2,rim:6,strength:[5.4,3.3],ground:3.3,beam:38,field:74,list:[
+ wellington:{key:2,rim:6,strength:[4.7,2.7],ground:2.5,beam:38,field:74,list:[
   mast(-27,-62,27,-12,-22,.9,5300),mast(28,-64.5,27,14,-24,.9),mast(75.5,-23,27,16,-12,1.25,5900),mast(76.5,26,27,14,14,1.25),
   mast(31,75.5,27,12,30,.9,5200),mast(-24,77,27,-14,32,.9),mast(-69,37.2,27,-16,18,1.05,5500),mast(-70.5,-13,27,-15,-10,1.05,5800)]},
 }
 // From the ground under the horse to the lamps, for a light that follows it. It turns a little on the way, as the
 // mast stands where it stands, so this is taken from the middle of the ring.
 export const floodAxis=(f:Flood)=>({x:f.x*.9,y:f.h,z:f.z*.9})
-export const lampsOf=(f:Floods):LampOf[]=>f.list.map(m=>({at:[m.x,m.h,m.z],aim:[m.aim[0],0,m.aim[1]],power:m.share??1,beam:f.beam,field:f.field,spill:.05,kelvin:m.kelvin??5600,size:3.6,reach:190}))
+// The cameras of the night are set to the lamps, and in their pictures the sand is still the colour of sand: a little warmer than the lamp says.
+export const lampsOf=(f:Floods):LampOf[]=>f.list.map(m=>({at:[m.x,m.h,m.z],aim:[m.aim[0],0,m.aim[1]],power:m.share??1,beam:f.beam,field:f.field,spill:.012,kelvin:(m.kelvin??5600)-800,size:3.6,reach:190}))

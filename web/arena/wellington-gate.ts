@@ -8,11 +8,13 @@ import {deck,steps} from './real/bleacher'
 import {paddock} from './real/boards'
 import type {garden} from './real/garden'
 import {peaks,railing} from './real/pavilion'
-import {level,type stamp,type Works} from './real/works'
+import {sanded} from './real/soil'
+import {sheet,type stamp,type Works} from './real/works'
 import {paint} from './surfaces'
+import {drawn,flag} from '../flags'
 
 const {sin,cos,PI,max,min,abs}=Math
-export const green=()=>paint('fibre',0x0d6348),black=()=>paint('steel',0x1b1d1e),cream=0xd8ccb0
+export const green=()=>paint('fibre',0x127556),black=()=>paint('steel',0x1b1d1e),cream=0xd8ccb0
 export const lane={x:5.5,half:2.55}
 type Garden=ReturnType<typeof garden>
 // The board: an ogee over the middle carries the clock, and the lower edge is straight.
@@ -22,9 +24,12 @@ export function board(k:Works){
  for(let i=0;i<n;i++){const u0=-half+2*half*i/n,u1=-half+2*half*(i+1)/n;b.quad(paint('zinc',0x9fb3aa),f.at(u0,top(u0+1e-4),0),f.at(u1,top(u1-1e-4),0),f.at(u1,top(u1-1e-4),-.24),f.at(u0,top(u0+1e-4),-.24))}
  for(const s of [-1,1])f.box(G,s*half-.01,s*half+.01,v0,v1,-.24,0);f.box(black(),-half,half,v0-.03,v0,-.24,0,'t')
  // Sheets of two and a half metres, screwed on: the joints are what one sees from the ring.
- if(!low)for(let u=-half+2.35;u<half-1;u+=2.35)f.box(paint('fibre',0x0a5039),u-.006,u+.006,v0+.02,min(top(u),v1)-.02,.0,.003,'k')
- const name=k.print.face('wellington',1600,300,(c,w,h)=>{c.fillStyle='#0d6348';c.fillRect(0,0,w,h);c.fillStyle='#f2f4ef';c.textAlign='center';c.textBaseline='middle';c.font='600 148px "Archivo Variable",Archivo,sans-serif';c.letterSpacing='-2px';c.fillText('Wellington International',w/2,h*.54,w*.96)}),a=5.6,h=2.1
+ if(!low)for(let u=-half+2.35;u<half-1;u+=2.35)f.box(paint('fibre',0x0d5c43),u-.006,u+.006,v0+.02,min(top(u),v1)-.02,.0,.003,'k')
+ const name=k.print.face('wellington',1600,300,(c,w,h)=>{c.fillStyle='#127556';c.fillRect(0,0,w,h);c.fillStyle='#f4f6f1';c.textAlign='center';c.textBaseline='middle';c.font='520 172px "Archivo Variable",Archivo,sans-serif';c.letterSpacing='-1px';c.wordSpacing='34px';c.fillText('Wellington International',w/2,h*.54,w*.97)}),a=6.05,h=2.0
  k.print.quad(f.at(-a,v0+.14,.006),f.at(a,v0+.14,.006),f.at(a,v0+.14+h,.006),f.at(-a,v0+.14+h,.006),name)
+ // Who keeps the time stands at both ends, in yellow, and beyond that a globe of the flags that ride here.
+ const time=k.print.face('timekeeper',360,150,(c,w,h)=>{c.fillStyle='#127556';c.fillRect(0,0,w,h);c.fillStyle='#e9c93e';c.textAlign='center';c.textBaseline='middle';c.font='italic 600 62px "Lora Variable",Lora,Georgia,serif';c.fillText('Loxley',w/2,h*.34);c.font='600 30px "Archivo Variable",Archivo,sans-serif';c.letterSpacing='9px';c.fillText('& WEIR',w/2+4,h*.74)});for(const u of [-7.75,7.75])k.print.quad(f.at(u-1.02,v0+.62,.006),f.at(u+1.02,v0+.62,.006),f.at(u+1.02,v0+1.47,.006),f.at(u-1.02,v0+1.47,.006),time)
+ for(const s of [-1,1])globe(k,f,s*(half+.55),v0+1.15,.45,.98,s)
  dial(k,f,0,v1+.62,.78,low,paint('zinc',0xc9a55a),'#1d2a26','#f6f4ec');
  // Behind it a truss bridge for whoever crosses from one terrace to the other, black, with lamps under it.
  const T=black(),y0=3.62,D=2.6;for(const o of [-.4,-.4-D]){f.box(T,-half,half,y0,y0+.16,o-.08,o+.08);f.box(T,-half,half,y0+.95,y0+1.05,o-.05,o+.05);for(let i=0,m=low?8:16;i<m;i++){const u0=-half+2*half*i/m,u1=-half+2*half*(i+1)/m;b.bar(T,f.at(i%2?u0:u1,y0+.12,o),f.at(i%2?u1:u0,y0+1,o),.05,.05,false)}}
@@ -35,6 +40,12 @@ export function board(k:Works){
  for(const s of [-1,1]){const u=-1.5-s*3.2;f.box(paint('render',0x1c4b3c),u-.22,u+.22,0,y0,-.4-D-.9,.2,'b')}
  k.shades.push((X,Y,Z)=>{const u=4-X,o=72.1-Z;return abs(u)<half&&o<-.3&&o>-3.1&&Y<y0+.1?.30+.4*max(0,(y0-Y)/y0-.5):undefined})
 }
+// Flags of all nations sewn into a ball. It is as high as the board and stands before its end.
+function globe(k:Works,f:Face,u:number,v:number,o:number,r:number,turn:number){
+ const list=['USA','CAN','GBR','IRL','FRA','GER','NED','BEL','SUI','SWE','BRA','ARG','MEX','COL','ESP','ITA','AUS','JPN','NOR','DEN'].filter(drawn),n=k.low?8:12,rows=k.low?4:6,at=(i:number,j:number):P3=>{const a=2*PI*i/n+turn,e=-PI/2+PI*j/rows;return f.at(u+r*cos(e)*sin(a),v+r*sin(e),o+r*cos(e)*cos(a))}
+ for(let j=0;j<rows;j++)for(let i=0;i<n;i++){const t=list[(i*7+j*5+(turn>0?3:0))%list.length];k.print.quad(at(i,j),at(i+1,j),at(i+1,j+1),at(i,j+1),k.print.face('globe'+t,120,80,(c,w,h)=>{c.scale(w/60,h/40);flag(c,t)}))}
+ k.b.pipe(paint('steel',0x3a3d3e),[f.at(u,v-r-.5,o),f.at(u,v-r+.03,o)],.05,6)
+}
 // The two terraces. Everybody who rides early or late stands there and looks on.
 export function terraces(k:Works,g:Garden){
  const {b,low}=k,H=1.25
@@ -44,6 +55,10 @@ export function terraces(k:Works,g:Garden){
   // Baskets of flowers hang on the railing, one to every third bay.
   for(let x=x0+2.2,i=0;x<x1-1;x+=5.55,i++)g.put(bush6(i),x,62.22,PI,1,H+.35)
  }
+ // They lean on the rail in twos and threes, and there are always some on the bridge.
+ const r=k.r;for(const [x0,x1] of [[-34,1],[10,41]])for(let x=x0+r();x<x1;x+=r()<.4?2.2+2.4*r():.52+.3*r())if(!low||r()<.5)k.person(x,H,63.05+.35*r(),false,PI)
+ for(const [x0,x1] of [[-33,0],[11,40]])for(let i=0;i<(low?5:15);i++)k.person(x0+(x1-x0)*r(),H,64.6+5.6*r(),false,r()*6.3)
+ for(const u of [-7.2,-6.5,-2.1,1.4,1.9,2.6,6.1])if(!low||r()<.5)k.person(4+u,3.84,73.4+.3*r(),false,PI)
  steps(k,new Face(b,2.2,0,67.4,PI/2),0,1.5,H,0);steps(k,new Face(b,8.8,0,67.4,-PI/2),0,1.5,H,0)
  // The peaked tents over them: five in a row on the right, two and a flat one on the left.
  peaks(k,{x:26.6,z:67.4,yaw:PI,long:33.6,wide:8.6,eave:2.55,rise:2.75,n:5,ground:H,guys:false})
@@ -70,7 +85,7 @@ export function gazebo(k:Works,g:Garden,x:number,z:number,turn:number){
 }
 // The lane: sand between two black fences, out under the bridge to the schooling ring.
 export function way(k:Works,sand:number){
- const {b}=k,l=lane.x-lane.half,r=lane.x+lane.half;level(k,paint('render',sand),[[l-.4,59.9],[r+.4,59.9],[r+.4,79],[l-.4,79]],.012)
+ const {b}=k,l=lane.x-lane.half,r=lane.x+lane.half;sheet(k.stage,sanded({colour:sand,ridden:.85,damp:.3}),[[l-.4,59.9],[r+.4,59.9],[r+.4,80],[l-.4,80]],.014,'Lane')
  for(const x of [l,r])for(const [a,c] of [[60.3,71.6],[75.4,83]] as const)paddock(k,[x,a],[x,c],{h:1.28})
  // Two leaves of the gate stand open against the fence.
  for(const s of [-1,1]){const x=lane.x+s*lane.half,m=paint('timber',0xf0efe8);for(let i=0;i<4;i++)b.bar(m,[x-s*.16,.24+i*.3,60.5],[x-s*.22,.24+i*.3,63.1],.035,.09,true);for(const z of [60.5,61.8,63.1])b.bar(m,[x-s*(.16+.06*(z-60.5)/2.6),.1,z],[x-s*(.16+.06*(z-60.5)/2.6),1.28,z],.05,.09)}

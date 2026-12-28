@@ -36,6 +36,7 @@ if(mode==='shot'){
   await p.route('**/ride.html*',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><link rel="icon" href="data:,"><link rel="stylesheet" href="/node_modules/@fontsource/barlow-condensed/latin-600.css"><link rel="stylesheet" href="/node_modules/@fontsource/barlow-condensed/latin-700.css"><body style="margin:0"><canvas></canvas>'}))
   await p.goto((process.env.BASE||'http://127.0.0.1:5173/')+'ride.html?graphics=gl')
   await p.evaluate(async()=>{
+   await import('/tools/arena/features.ts')
    const {gameView}=await import('/web/scene.ts'),{Run}=await import('/web/run.ts'),{visit,tracks,stops,floodlit}=await import('/content/circuit.ts'),{schooling:source}=await import('/content/courses.ts')
    const {PerspectiveCamera}=await import('/tests/film-camera.ts'),{group}=await import('/web/mesh.ts'),{travel}=await import('/web/travel.ts')
    const schooling=tracks.find(t=>t.id===source.id),canvas=document.querySelector('canvas'),view=await gameView(canvas)
@@ -52,6 +53,8 @@ if(mode==='shot'){
      if(job.as)c.id=job.as
      await Promise.all([travel(c),import('/web/arena/planters-leaves.ts').then(m=>m.loadGreens())]);root=undefined;hidden=[];view.prepare(c,0,!!job.low,!job.low,false);key=next
     }
+    // The picture of the leaves comes a few seconds after the first place of a fresh page: "wait":6000.
+    if(job.wait)await new Promise(r=>setTimeout(r,job.wait))
     const sc=view.scene
     for(const o of hidden)o.visible=true
     hidden=[]

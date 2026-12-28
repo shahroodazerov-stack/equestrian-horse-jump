@@ -5,4 +5,53 @@
 import type {Design,Fence} from './drawn'
 export const up=(drop:number,style:number,more:Partial<Fence>={}):Fence=>({drop,style,...more})
 export const ox=(drop:number,l:number,style:number,more:Partial<Fence>={}):Fence=>({drop,l,style,...more})
-export const realCourses:Record<number,Design[]>={}
+export const realCourses:Record<number,Design[]>={19:[
+ // The International Arena at Wellington, 79 by 110 metres, with its two bandstands in the long axis. Whoever
+ // builds here has to go round them, so the lines lie along the sides and across the ends, and the middle is a turn.
+ {id:'masters319',question:'Six strides from 2 to 3 with the gate behind you, five from 8 to 9 with the crowd before you. The treble stands between, and it wants neither of the two canters.',name:'Saturday Night Grand Prix',lines:[
+  [up(13,4)],
+  [ox(8,.95,1),up(4,2,{strides:6})],
+  [ox(2,1.04,5)],
+  [up(5,3,{part:1}),ox(9,.95,3,{strides:2,part:2})],
+  [up(0,0)],
+  [ox(9,.95,4,{part:1}),up(8,4,{strides:1,part:2}),up(10,4,{strides:2,part:3})],
+  [ox(1,1.08,6),up(1,1,{strides:5,more:.3})],
+  [up(0,5)],
+  [ox(0,1.1,0)]]},
+ {id:'gp319s',question:'Five strides from 2 to 3 or four, and nobody has seen the four yet. It is made up in the turn to 6, or it is not made up.',name:'Speed Class 1.45 m',mode:3,lines:[
+  [ox(12,.95,3)],
+  [up(6,1),ox(7,1,5,{strides:5})],
+  [up(3,0)],
+  [up(8,2,{part:1}),ox(12,.95,2,{strides:1,part:2})],
+  [ox(4,1.04,6)],
+  [up(3,4),up(2,3,{strides:6})]]},
+ {id:'gp319m',question:'The first line asks for a steady hand and the last one for leg. In between two doubles, one from each rein.',name:'Championship Jumper Classic',lines:[
+  [up(12,2)],
+  [ox(8,.95,1),up(5,4,{strides:6})],
+  [ox(10,.95,3,{part:1}),up(11,3,{strides:1,part:2,more:.35})],
+  [ox(2,1.08,5)],
+  [up(1,0)],
+  [up(9,6,{part:1}),ox(12,.95,6,{strides:2,part:2})],
+  [ox(3,1.04,1)],
+  [up(0,2),ox(0,1.1,4,{strides:5,more:.4})]]},
+ {id:'challenge319',question:'Twice round both bandstands. After the treble he is tired and the way to 9 is long: let him breathe there, and nowhere else.',name:'Winter Derby',lines:[
+  [ox(16,.9,1)],
+  [up(8,3),ox(6,1,5,{strides:6})],
+  [up(9,2,{part:1}),ox(11,1,2,{strides:2,part:2})],
+  [ox(4,1.04,4)],
+  [up(3,1)],
+  [up(9,2,{part:1}),up(11,2,{strides:1,part:2}),ox(11,.95,2,{strides:2,part:3})],
+  [up(3,6),up(2,3,{strides:5})],
+  [ox(2,1.08,5)],
+  [up(1,1)],
+  [ox(0,1.1,4)]]},
+ {id:'masters319s',question:'One line of six strides and one double. Everything else is a single fence with room before it.',name:'Small Grand Prix',lines:[
+  [up(14,4)],
+  [ox(9,.9,3)],
+  [ox(8,.9,1),up(6,2,{strides:6})],
+  [up(10,3,{part:1}),ox(12,.95,3,{strides:2,part:2})],
+  [ox(5,1,0)],
+  [up(4,5)],
+  [ox(3,1.04,6)],
+  [up(3,1)]]}
+]}
