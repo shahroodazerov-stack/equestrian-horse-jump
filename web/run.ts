@@ -215,8 +215,9 @@ export class Run{
    // A horse that keeps to the line for his rider may have found it only behind the fence, and then
    // he has to go back from farther away. Not to a fence that the line leaves out.
    const [dx,dy]=g.d,x=s[1]-g.p[0],y=s[2]-g.p[1],past=x*dx+y*dy,[most,aside]=this.follow?[60,45]:[14,16]
-   if(this.follow&&!this.path.some(([u,v])=>Math.hypot(u-g.p[0],v-g.p[1])<2))return
    if(s[19]>=0||s[4]<2.5||past<5||past>most||Math.abs(x*dy-y*dx)>aside||Math.sin(s[3])*dx+Math.cos(s[3])*dy<.5||this.j<=nearest(this.path,g.p[0],g.p[1],0,this.path.length))return
+   // Last, because it walks the whole line: he has hardly ever ridden past.
+   if(this.follow&&!this.path.some(([u,v])=>Math.hypot(u-g.p[0],v-g.p[1])<2))return
   }
   // Twice is enough: after that he rides on, instead of round one fence until the time is up.
   if(!wrong&&this.follow){
