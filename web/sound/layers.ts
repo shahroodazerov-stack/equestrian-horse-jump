@@ -143,6 +143,8 @@ export function layers(h:Hit,takes:Takes):Layer[]{
   const one=takes.pick('plunge',at,3)
   return [{group:'plunge',take:one,level:-3,rate:.86+.08*near(at),after:0},{group:'plunge',take:(one+1)%3,level:-13,rate:1.12,after:.16,cut:7000},{group:'thud',take:takes.pick('thud',at+.5625,10),level:-9,rate:.8,after:0,cut:500}]
  }
+ // A pole that falls flat into five centimetres of water: a wide slap, then the drops. Two takes of a hoof in it, one slow and one quick.
+ if(h.how==='slap'){const one=takes.pick('hoof',at,16);return [{group:'water',take:one,level:-5,rate:.80+.06*near(at),after:0,cut:7000},{group:'water',take:(one+5)%16,level:-9,rate:1.24,after:.03}]}
  const foot=kind==='grass'||kind==='earth'||kind==='sand'||kind==='water'
  if(!foot)return []
  // The engine has its own order for the feet. It can only repeat itself across

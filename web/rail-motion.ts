@@ -1,3 +1,4 @@
+import {inTray} from './arena/fence-floor'
 import type {Course} from '../content/courses'
 import {polesOf} from './arena/fence-style'
 import {Feet} from './physics/feet'
@@ -22,8 +23,8 @@ import {planOf,type FencePlan} from './physics/plan'
 // Every tick is worked out once and kept. So a replay that jumps back, a slow motion
 // and a still show the same pole at the same moment, in whatever order they ask.
 const {abs,hypot,max,min}=Math
-// flat: a plank or a gate comes down there and no pole. mass in kg.
-type Sound={age:number,across:number,advance:number,speed:number,rolls?:boolean,flat?:boolean,mass?:number}
+// flat: a plank or a gate comes down there and no pole. wet: into a tray of water. mass in kg.
+type Sound={age:number,across:number,advance:number,speed:number,rolls?:boolean,flat?:boolean,mass?:number,wet?:boolean}
 type Part={start:number,down:number,rail:number,frames:Float32Array[],wings:ArrayLike<number>[],sounds:Sound[],knocks:{tick:number,k:Knock}[],still:boolean}
 export type Pose={x:number,y:number,z:number,q:[number,number,number,number],moving:boolean}
 export type Motion={sounds:Sound[],duration:number}
@@ -125,10 +126,11 @@ export class Rails{
   const {rails}=this.plan(i),down=[...all].reverse().find(p=>p.down)
   for(const k of knocks){
    part.knocks.push({tick,k})
-   if(k.with!==Met.ground||k.speed<.65||!down||down.sounds.at(-1)?.rolls)continue
+   const wet=(k.with===Met.ground||k.with===Met.wall)&&inTray(this.c,i,k.x,k.z)
+   if(k.with!==Met.ground&&!wet||k.speed<.65||!down||down.sounds.at(-1)?.rolls)continue
    const age=tick-abs(down.down),had=down.sounds.at(-1)
    if(had&&age-had.age<=3){if(k.speed>had.speed)had.speed=k.speed;continue}
-   down.sounds.push({age,across:k.x,advance:k.z-(down.down>0?this.c.g[i].l:0),speed:k.speed,flat:!!rails[k.what]?.flat,mass:rails[k.what]?.mass})
+   down.sounds.push({age,across:k.x,advance:k.z-(down.down>0?this.c.g[i].l:0),speed:k.speed,flat:!!rails[k.what]?.flat,mass:rails[k.what]?.mass,...(wet?{wet}:{})})
   }
   // Nothing hits the ground any more: from here it rolls out. The ear hears that once.
   const had=down?.sounds.at(-1)

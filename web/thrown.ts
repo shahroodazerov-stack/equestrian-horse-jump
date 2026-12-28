@@ -14,7 +14,7 @@ import {puddleAt,wetness} from './light/soak'
 export type Ground='water'|'sand'|'turf'
 let sheet:T.Texture|undefined,pending:Promise<void>|undefined
 // A pole on its way down that meets the ground: see clods/thuds.ts.
-export type Thud={tick:number,limb:number,x:number,v:number,dx:number,dv:number,long:number,low:number,speed:number,mass:number}
+export type Thud={tick:number,limb:number,x:number,v:number,dx:number,dv:number,long:number,low:number,speed:number,mass:number,wet?:boolean}
 export function loadThrown(){
  return pending??=(async()=>{
   try{
@@ -292,7 +292,7 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
  const landed=new Set<number>()
  function thud(q:Thud){
   const key=q.tick*256+q.limb;if(landed.has(key))return;landed.add(key)
-  const {ground,y}=place(q.x,q.v);if(ground==='water')return
+  const {ground,y}=place(q.x,q.v);if(ground==='water'&&!q.wet)return
   const r=rand(Math.imul(q.tick*19+q.limb*5+3,2654435761)),e=Math.min(1.25,Math.sqrt(.5*q.mass*q.speed*q.speed/60)),sand=ground==='sand',wet=wetness(q.tick)>.12,l=q.long
   const fly=(n:number,kind:Kind,out:number,up:number,bend:number,drag:number,s0:()=>number,s1:number,life:number,col:T.Color,shade:number,alpha:number)=>{
    for(let i=Math.floor(n*share+r());i>0;i--){
@@ -302,7 +302,11 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
    }
   }
   const m=.35+.65*Math.min(1,l/2.4)
-  if(sand){
+  if(q.wet){
+   // It falls flat across a tray: a curtain to both sides, broken at once, and drops that go higher.
+   fly(34*e*m,'sheet',1.2,1.7,1.3,1.2,()=>.05+.03*r(),.17,.42,murk,.95,.62)
+   fly(110*e*m,'drops',1.9,2.4,1.5,1.4,()=>.03,.10,.7,murk,.9,.6);fly(130*e*m,'drop',2.2,3.,1.7,.6,()=>.0024+.0044*r()**3,.002,1.1,foam,.95,.9)
+  }else if(sand){
    fly(170*e*m,'grains',1.5,1.5,1.7,1.5,()=>.035+.03*r(),.10+.07*e,.5,wet?clump:grain,.80,.75)
    fly(120*e*m,'grains',2.1,2.2,1.5,.6,()=>.018+.022*r()**2,.05,.65,wet?clump:grain,.85,.95)
    fly(34*e*m,'clod',1.6,1.6,1.6,.6,()=>.003+.008*r()**2,0,.8,clump,1.,1.)

@@ -31,6 +31,6 @@ onVenue('thuds',({scene,course})=>{
   if(tick<seen)all=all.filter(q=>q.tick<=tick)
   else for(let t=seen+1;t<=tick;t++)all.push(...thudsAt(rails,course,t,all))
   for(let i=all.length-1;i>=0&&tick-all[i].tick<90;i--)(mesh?.userData.thud as ((q:Thud)=>void)|undefined)?.(all[i])
-  seen=tick;if(material)sandOf(material)?.trough(all)
+  seen=tick;if(material)sandOf(material)?.trough(all.filter(q=>q.deep))
  },clear(){all=[];of=undefined}}
 })

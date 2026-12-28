@@ -69,7 +69,7 @@ export type Hit={tick:number,kind:Timbre,level:number,sample:number,pan:number,l
 // his hand on the rein. And the long breath of a horse who is pleased.
 // Of a pole that really moves: the leg that hits it, each time it drops back into its cups,
 // the slip over their edge, and what it strikes on its way down.
-export type How='snort'|'draw'|'strain'|'grunt'|'huff'|'heave'|'swing'|'scrape'|'skid'|'stagger'|'push'|'land'|'body'|'rap'|'tap'|'lift'|'leg'|'rein'|'caught'|'sit'|'blow'|'air'|'loose'|'plough'|'brace'|'plunge'|'hit'|'seat'|'over'|'clack'|'cluck'|'pat'
+export type How='snort'|'draw'|'strain'|'grunt'|'huff'|'heave'|'swing'|'scrape'|'skid'|'stagger'|'push'|'land'|'body'|'rap'|'tap'|'lift'|'leg'|'rein'|'caught'|'sit'|'blow'|'air'|'loose'|'plough'|'brace'|'plunge'|'hit'|'seat'|'over'|'clack'|'cluck'|'pat'|'slap'
 type Listener={u:number,v:number,rightX:number,rightV:number}
 export function space(l:Listener,x:number,v:number,near:boolean){
  const dx=x-l.u,dv=v-l.v,d=Math.hypot(dx,dv)
@@ -610,6 +610,7 @@ export class Impacts{
      const n=motion.sounds.indexOf(hit),hard=hit.speed<4?hit.speed:4+.35*(hit.speed-4)
      this.add('pole',s,x,v,.077*hard*(sand?.74:1),-1,(hit===motion.sounds[0]?1:1.13)*(sand?.89:1),false,
       {nth:rails!.free&&hit.speed>3.5?0:n,last:!!hit.rolls,on,met,back:!!p,...((hit as {flat?:boolean}).flat?{flat:true}:{})})
+     if(hit.wet&&!hit.rolls)this.add('water',s,x,v,.05*hard,-1,1,false,{how:'slap',back:!!p})
     }
     continue
    }
@@ -702,7 +703,7 @@ export class RideClock{
  reset(){this.feet.reset();this.effects.reset()}
  times(list:Hit[],tick:number,now:number){
   const feet:Hit[]=[],effects:Hit[]=[]
-  const contact=(h:Hit)=>h.how!=='plunge'&&(h.kind==='grass'||h.kind==='earth'||h.kind==='sand'||h.kind==='water')
+  const contact=(h:Hit)=>h.how!=='plunge'&&h.how!=='slap'&&(h.kind==='grass'||h.kind==='earth'||h.kind==='sand'||h.kind==='water')
   for(const h of list){
    if(contact(h))feet.push(h)
    else effects.push(h)
