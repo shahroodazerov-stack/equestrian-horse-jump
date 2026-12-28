@@ -38,6 +38,9 @@ export function* unpack(r:T.WebGLRenderer,sc:T.Scene,camera:T.Camera,pair:T.Obje
  const lights=sc.children.filter(o=>(o as T.Light).isLight||o.userData.light),things=sc.children.filter(o=>o!==pair&&!lights.includes(o)&&o.visible)
  yield* inBlocks()
  let since=performance.now()
+ // Every shader is asked for its list of values now, all in a row. Each answer waits for whatever the card was told before,
+ // so between the pictures below it would wait for each of them.
+ for(const p of r.info.programs??[]){(p as unknown as {getUniforms():unknown}).getUniforms();if(performance.now()-since>most){yield;since=performance.now()}}
  const coats=picturesOf(pair)
  for(const t of coats){r.initTexture(t);if(performance.now()-since>most){yield;since=performance.now()}}
  for(const o of things){

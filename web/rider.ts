@@ -22,7 +22,7 @@ import {ramp} from './grip'
 import {skinMaterial,type SkinMaps} from './people/skin-shader'
 import {eyeMaterial,eyeState,irises,type Lids} from './people/eye-shader'
 import {keptOn} from './engine/kept'
-import {picture as photo} from './view/textures'
+import {decoded,picture as photo} from './view/textures'
 import {strandMaterial} from './people/face-strands'
 import {faceShadow,noShade} from './faces/face-shadow'
 import {faceOf,headsOf,lent} from './faces/kin'
@@ -66,7 +66,7 @@ async function picture(url:string,one=false,tiles=false){
  if(one)t.format=T.RedFormat
  if(tiles){t.generateMipmaps=false;t.minFilter=T.LinearFilter;t.anisotropy=1}
  t.needsUpdate=true
- return t
+ return decoded(t,url)
 }
 // Loads one rider once. Whoever wants to see number 3 to 5 waits for it before he builds the pair.
 export function loadRider(which:number){

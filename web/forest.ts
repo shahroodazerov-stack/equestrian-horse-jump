@@ -10,7 +10,7 @@ import {engine} from './engine/engine'
 import {rowsInSight} from './engine/stage'
 import type {Plant,Species} from './groves'
 import {stops} from '../content/circuit'
-import {need,picture} from './view/textures'
+import {need,picture,streamed} from './view/textures'
 
 type Entry={size:number[],cell:number[],roof:number,metres:number[],base:number,span:number,top:number,mean:number[],sides?:number,art?:string}
 let book:Record<string,Entry>|undefined
@@ -229,7 +229,7 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
   if(!shade)for(const a of [place,shape,dye])a.setUsage(T.DynamicDrawUsage)
   const s:Stand={name,place,shape,dye,geometries:[],meshes:[],e};stands.set(name,s)
   const page=new T.Vector4(e.cell[0]/e.size[0],e.cell[1]/e.size[1],e.roof/e.size[0],e.roof/e.size[1])
-  const uniforms={wood:{value:wood},sunlit:{value:sunlit},page:{value:page},// Shrubs are drawn denser than they grow. Let some light back in.
+  const uniforms={wood:streamed(wood),sunlit:streamed(sunlit),page:{value:page},// Shrubs are drawn denser than they grow. Let some light back in.
    page2:{value:new T.Vector4(e.base/e.metres[1],e.metres[1]/e.top,name.startsWith('bush')?.10:.02,name.startsWith('bush')?1.9:1.18)},breeze,breath,grown,crisp,reach:{value:0},metres:{value:new T.Vector2(...e.metres)}}
   s.reach=uniforms.reach
   for(const roof of [false,true]){

@@ -2,7 +2,7 @@
 // lawn and of arena sand. The ring's own map supplies wear, damp patches
 // and mowing. Two differently turned samples hide the repeat.
 import * as T from 'three'
-import {picture} from './view/textures'
+import {decoded,picture} from './view/textures'
 import {turfShader,turfUniforms,type Turf} from './nature/show-turf'
 import {arenaSand} from './nature/arena-sand'
 
@@ -15,7 +15,7 @@ export function loadGround(){
   try{
    textures.set(name,await picture('footing/'+name,{srgb:!/-(n|groomed|ridden|bed|prints|crumb)$/.test(name),up:!/-(bed|prints|crumb)$/.test(name),repeat:true,anisotropy:12}))
    // Heights only: one number to a point is a quarter of the memory.
-   if(name==='sand-bed'){const t=textures.get(name)!;t.format=T.RedFormat;t.needsUpdate=true}
+   if(name==='sand-bed'){const t=textures.get(name)!;t.format=T.RedFormat;t.needsUpdate=true;decoded(t,'./footing/'+name+'.webp')}
    // The floor of the big screen is painted from these two.
    if(name==='turf'||name==='sand'){const img=new Image();img.src='./footing/'+name+'.webp';await img.decode();images.set(name,img)}
   }catch{/* Flat colour remains usable. */}

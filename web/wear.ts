@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {decoded} from './view/textures'
 
 // Marks of use for everything painted. The grain follows the length of each
 // board, chips and rubs sit on top of it, dust gathers in patches and soil
@@ -6,7 +7,7 @@ import * as T from 'three'
 // lose their paint first.
 const sheet={value:null as T.Texture|null}
 let waiting:Promise<void>|undefined
-export const loadWear=()=>waiting??=new T.TextureLoader().loadAsync('./wear/wear.webp').then(t=>{t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;sheet.value=t},e=>{waiting=undefined;throw e})
+export const loadWear=()=>waiting??=new T.TextureLoader().loadAsync('./wear/wear.webp').then(t=>{t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;sheet.value=decoded(t,'./wear/wear.webp')},e=>{waiting=undefined;throw e})
 
 export type Use={grain?:number,chips?:number,grime?:number,splash?:boolean,pole?:boolean,relief?:number}
 export function weathered<M extends T.MeshStandardMaterial>(m:M,{grain=.5,chips=.5,grime=.5,splash=false,pole=false,relief=1}:Use={}):M{

@@ -1,6 +1,7 @@
 // Tiling relief of scanned leather and cloth, shared by tack and clothing.
 // Red and green hold the normal, blue the variation in colour or height.
 import * as T from 'three'
+import {decoded} from './view/textures'
 const names=['leather','hide','wool','knit','twill','plush','linen'] as const
 export type Weave=typeof names[number]
 // Behind the weaves lie the folds of the coats, five layers for each, see web/costume/falls.ts.
@@ -30,7 +31,7 @@ export function loadCloth(){
  return pending??=Promise.all([...folds,...names.map(async (name,k)=>{
   try{
    const img=new Image();img.src='./cloth/'+name+'.webp';await img.decode()
-   const t=new T.Texture(img);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;t.needsUpdate=true;maps.set(name,t)
+   const t=new T.Texture(img);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;t.needsUpdate=true;maps.set(name,decoded(t,'./cloth/'+name+'.webp'))
    bytes.set(took(img,0,0,img.width,img.height),k*AREA)
   }catch{/* A flat neutral tile is used instead. */}
  })]).then(()=>{bolt.needsUpdate=true})

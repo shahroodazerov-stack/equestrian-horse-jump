@@ -9,6 +9,7 @@ import {stops} from '../content/circuit'
 import {floorOf} from '../content/small'
 import {surveyed} from '../content/grounds'
 import {clip} from './mesh'
+import {decoded} from './view/textures'
 import skies from '../content/skies.json'
 import {biomes} from './wild-lands'
 import {moodFor} from './light/moods'
@@ -228,11 +229,11 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
 // the picture sends it to the card again.
 const shown=new WeakMap<HTMLImageElement,T.Texture>()
 export const plateMap=(p:Plate)=>{
- const was=shown.get(p.image);if(was)return was
+ const was=shown.get(p.image),url='./sky/'+p.id+'.webp';if(was)return decoded(was,url)
  const map=new T.Texture(p.image);shown.set(p.image,map)
  map.colorSpace=T.NoColorSpace;map.wrapS=T.RepeatWrapping;map.wrapT=T.ClampToEdgeWrapping
  map.minFilter=T.LinearFilter;map.magFilter=T.LinearFilter;map.generateMipmaps=false;map.needsUpdate=true
- return map
+ return decoded(map,url)
 }
 // Give a sky a second plate to turn into during the ride. Returns its uniforms:
 // turned goes from 0 to 1, upwind is where the new clouds come from, x and z.
