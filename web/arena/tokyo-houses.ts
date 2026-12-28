@@ -11,7 +11,7 @@ import {paint,settle} from './surfaces'
 
 const {PI,cos,sin,floor,round,min}=Math
 const hash=(a:number,b=0)=>{const s=sin(a*12.9898+b*78.233)*43758.5453;return s-floor(s)}
-const wall=()=>paint('render',0x4b4f56),deep=()=>paint('render',0x1b1d21),frame=()=>paint('steel',0x24262a),rib=()=>paint('steel',0x27221f),pale=()=>paint('render',0xc3bcb3),lid=()=>paint('sheet',0x72777b),cedar=()=>paint('timber',0xa8683a),soffit=()=>paint('timber',0xb8917e),stone=()=>paint('concrete',0x9a978f)
+const wall=()=>paint('render',0x4b4f56),deep=()=>paint('render',0x1b1d21),frame=()=>paint('steel',0x24262a),rib=()=>paint('steel',0x27221f),pale=()=>paint('render',0xc3bcb3),lid=()=>paint('sheet',0x72777b),cedar=()=>paint('timber',0xa8683a),soffit=()=>paint('timber',0xb09a8e),stone=()=>paint('concrete',0x9a978f)
 export type Yard={b:Body,dim:ReturnType<typeof group>,rooms:ReturnType<typeof group>,panes:ReturnType<typeof group>,low:boolean,end:()=>void}
 // A house in a frame of its own: x along its front, z towards the ring. Glass goes to the two groups of the whole place.
 export function yard(s:Stage,x:number,z:number,yaw:number,name:string):Yard{
@@ -66,18 +66,18 @@ function glassRail(k:Yard,x0:number,x1:number,y:number,z:number,h=1.15){
  const n=round((x1-x0)/(k.low?6:1.8)),v=(x1-x0)/n;for(let i=0;i<n;i++)clear(k.panes,x0+(i+.5)*v,y+h/2,z,v-.03,h);k.b.slab(frame(),(x0+x1)/2,y+.06,z,x1-x0,.12,.06,'')
 }
 export function office(s:Stage){
- const k=yard(s,0,-59.4,0,'Main office'),{b}=k,w=38.2,back=-25
+ const k=yard(s,0,-59.4,0,'Main office'),{b}=k,w=38.2,l=-35.6,back=-25
  // From the ground to the walk nobody sees it from the ring: the stand is before it.
- b.quad(wall(),[-w,0,0],[w,0,0],[w,5.2,0],[-w,5.2,0]);b.quad(wall(),[w,0,back],[-w,0,back],[-w,15,back],[w,15,back])
- front(k,-w,w,5.2,8.68,0,1.019,7.7,i=>i%19===12||i>44&&i<57||i>60&&i<66,k.dim)
- for(let x=-34.8;x<w;x+=5.8)b.slab(pale(),x,6.95,.22,.55,3.5,.45,'tbk')
- balcony(k,-40,40.3,8.62,9.4,0,3.1);glassRail(k,-40,40.3,9.4,3.02)
- front(k,-w,w,9.4,12.1,-1.5,1.019,11.55,i=>i===43||i===67);b.slab(frame(),0,12.32,-.7,2*w,.5,1.7,'')
+ b.quad(wall(),[l,0,0],[w,0,0],[w,5.2,0],[l,5.2,0]);b.quad(wall(),[w,0,back],[l,0,back],[l,15,back],[w,15,back])
+ front(k,l,w,5.2,8.68,0,1.025,7.7,i=>i%19===10||i>41&&i<55||i>58&&i<64,k.dim)
+ for(let x=-32.4;x<w;x+=5.8)b.slab(pale(),x,6.95,.22,.55,3.5,.45,'tbk')
+ balcony(k,-37.4,40.3,8.62,9.4,0,3.1);glassRail(k,-37.4,40.3,9.4,3.02)
+ front(k,l,w,9.4,12.1,-1.5,1.025,11.55,i=>i===41||i===65);b.slab(frame(),(l+w)/2,12.2,-.7,w-l,.16,1.7,'')
  // The upper floor has grey screens down behind its glass: one even slate.
- front(k,-w,w,12.55,15.12,0,1.019,undefined,()=>false,k.dim)
- eave(k,-41.6,42.2,[[3.4,16.35],[-3,17],[-12,17.35],[-22,17.1],[-27.5,16.2]],.05,15.12,Array.from({length:25},(_,i)=>-w+.7+i*3.057),w)
- for(const q of [-1,1]){const Y=q*PI/2,x=q*w;const Q:P3[]=[[x,0,0],[x,0,back],[x,16.4,back],[x,15.4,0]];q>0?b.quad(wall(),Q[0],Q[1],Q[2],Q[3]):b.quad(wall(),Q[1],Q[0],Q[3],Q[2]);for(const [z,n] of [[-10.9,5.2],[-16.3,5.2],[-21.6,4.6]])louvre(k,Y,[x,5.4,z],n,9.6);b.slab(frame(),x+q*.05,10.2,-2.2,.1,9.6,1.6,'')}
- if(s.night||s.evening)behind(0,-59.4,0,s.root,[[-w+.9,w,8.28,.10,3.06,.85],[-w+1.4,w,11.84,-1.40,2.04,.72],[-w+2,w,14.75,.10,4.08,.30]],[[-24.4,-9,5.4,8.4,.08,.9],[8.2,20.6,5.4,8.4,.08,1.1],[-6,3.2,9.6,11.9,-1.42,.55],[25.6,33,9.6,11.9,-1.42,.8]])
+ front(k,l,w,12.27,15.12,0,1.025,undefined,()=>false,k.dim)
+ eave(k,-39.4,42.2,[[3.4,16.35],[-3,17],[-12,17.35],[-22,17.1],[-27.5,16.2]],.05,15.12,Array.from({length:24},(_,i)=>l+.7+i*3.09),w)
+ for(const q of [-1,1]){const Y=q*PI/2,x=q>0?w:l;const Q:P3[]=[[x,0,0],[x,0,back],[x,16.4,back],[x,15.4,0]];q>0?b.quad(wall(),Q[0],Q[1],Q[2],Q[3]):b.quad(wall(),Q[1],Q[0],Q[3],Q[2]);for(const [z,n] of [[-10.9,5.2],[-16.3,5.2],[-21.6,4.6]])louvre(k,Y,[x,5.4,z],n,9.6);b.slab(frame(),x+q*.05,10.2,-2.2,.1,9.6,1.6,'')}
+ if(s.night||s.evening)behind(0,-59.4,0,s.root,[[l+.9,w,8.28,.10,3.06,.85],[l+1.4,w,11.84,-1.40,2.04,.72],[l+2,w,14.75,.10,4.08,.30]],[[-24.4,-9,5.4,8.4,.08,.9],[8.2,20.6,5.4,8.4,.08,1.1],[-6,3.2,9.6,11.9,-1.42,.55],[25.6,33,9.6,11.9,-1.42,.8]])
  // On the roof one short brown vent. The head of the lift stays under the ridge, no photograph from the ring shows it.
  b.slab(paint('render',0x8d7f74),22.4,17.9,-12,1.1,1.6,1.1,'b')
  k.end()
