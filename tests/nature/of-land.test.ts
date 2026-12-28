@@ -7,6 +7,8 @@ import {trails} from '../../content/country'
 import type {Course} from '../../content/courses'
 import {Engine,setEngine} from '../../web/engine/engine'
 import {closeShelf,packed,put,unpacked} from '../../web/engine/kept'
+import {setWind} from '../../web/nature/wind'
+import {planOf} from '../../web/nature/moments/index'
 import {laidMap} from '../../web/nature/treads'
 import {growRooms} from '../../web/nature/rooms'
 import {deadwood} from '../../web/nature/deadwood'
@@ -42,4 +44,10 @@ test('what another core shapes beside the ride comes over whole',()=>{
  for(const job of [fencesThere,banksThere]){const made=job(with_);assert.equal(same(read(written(made))),same(made));assert.equal(same(job({c,low:true})),same(made))}
  const banks=banksThere(with_).filter(Boolean),fences=fencesThere(with_)
  assert.ok(banks.length&&banks.every(b=>b.faces.length&&b.roots));assert.ok(fences.bodies.length>20&&fences.people.length>10)
+})
+test('what the balloons keep clear in Kentucky is the same after any other place',()=>{
+ const c=trails.find(t=>t.land==='bluegrass')!,r=relief(c)!,clear=()=>{setWind(c.land);const keep:{x:number,v:number,r:number}[]=[];planOf(c.land)!.claim!(r,keep,[],false);return keep}
+ const first=clear();setWind('shore');assert.deepEqual(clear(),first)
+ // And the builder really turns the wind before anybody claims anything.
+ const own=readFileSync('web/wild.ts','utf8');assert.ok(own.indexOf('setWind(c.land)')>0&&own.indexOf('setWind(c.land)')<own.indexOf('?.claim?.('))
 })
