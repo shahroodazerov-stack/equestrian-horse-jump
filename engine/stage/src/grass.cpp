@@ -24,7 +24,7 @@ i32 findGrass(const GrassLook& look, Span<const GrassPatch> known, Span<const u3
   EQ_PROFILE("grass squares");
   EQ_CHECK(known.count == kGrassAcross * kGrassAcross && cells.count == 128);
   ScratchScope scratch;
-  const f64 size = look.size, reach = look.reach, half = size / 2, x = look.x, z = look.z;
+  const f64 size = look.size, slack = look.slack, reach = look.reach + slack, half = size / 2, x = look.x, z = look.z;
   EQ_CHECK(size > 0 && 2 * reach / size < kGrassAcross - 2);
   Span<Met> met = scratch.make<Met>(out.count);
   const f64* s = look.sides;
@@ -50,49 +50,47 @@ i32 findGrass(const GrassLook& look, Span<const GrassPatch> known, Span<const u3
   }
   if (asked) return -i32(asked);
   sort(Span<Met>{met.data, n}, [](const Met& p, const Met& q) { return p.far < q.far || (p.far == q.far && p.order < q.order); });
-  const f32 fade = f32(reach * .7), end = f32(reach);
+  const f32 fade = f32(look.reach * .7), end = f32(look.reach);
   for (u32 i = 0; i < n; i++) {
     const GrassPatch& q = known[met[i].at];
-    const f32 d = f32(met[i].far);
+    // The camera may come nearer by the slack before the list is written again.
+    const f64 near = max(0., met[i].far - slack);
+    const f32 d = f32(near);
     const u32 which = (u32(q.b) & 7) * 8 + (u32(q.a) & 7);
-    const f32 keep = min(1.f, pow(f32(look.full / max(met[i].far, .1)), 1.35f)) * (1 - smoothstep(fade, end, d)) * 1.18f;
-    out[i] = {f32(q.a * size), f32(q.b * size), keep, q.own, cells[2 * which], cells[2 * which + 1], look.sinks && met[i].far > 21 - size * 1.5 && q.way < size * .75 + 3};
+    const f32 keep = min(1.f, pow(f32(look.full / max(near, .1)), 1.35f)) * (1 - smoothstep(fade, end, d)) * 1.18f;
+    out[i] = {f32(q.a * size), f32(q.b * size), keep, q.own, cells[2 * which], cells[2 * which + 1], look.sinks && met[i].far > 21 - size * 1.5 && q.way < size * .75 + 3, q.y};
   }
   return i32(n);
 }
 
-u32 growGrass(Span<const GrassSquare> squares, Span<const f32> pattern, const WayMap& way, f32 eyeX, f32 eyeZ, Span<f32> out) {
+u32 growGrass(const GrassLook& look, Span<const GrassSquare> squares, Span<const f32> pattern, Span<const f32> ends, const WayMap& way, Span<f32> out) {
   EQ_PROFILE("grass");
+  EQ_CHECK(4 * ends.count == pattern.count);
   const u32 most = u32(out.count / 4);
+  const f32 slack = f32(look.slack), beyond = (kTroddenBeyond + slack) * (kTroddenBeyond + slack), eyeX = f32(look.x), eyeZ = f32(look.z);
+  // The four sides of the picture. The ground of a square may rise or fall by half its width from corner to middle.
+  const f64* p = look.sides;
+  const F4 px{f32(p[0]), f32(p[4]), f32(p[8]), f32(p[12])}, py{f32(p[1]), f32(p[5]), f32(p[9]), f32(p[13])}, pz{f32(p[2]), f32(p[6]), f32(p[10]), f32(p[14])};
+  const F4 free = F4(f32(p[3]), f32(p[7]), f32(p[11]), f32(p[15])) + abs(py) * f32(look.size * .5) + F4(kGrassBeside - f32(look.size * .71));
   u32 n = 0;
   for (const GrassSquare& s : squares) {
     EQ_CHECK(4 * usize(s.from + s.count) <= pattern.count);
-    const f32* root = pattern.data + 4 * usize(s.from);
-    const F4 at(s.x, s.z, 0, s.own), one(0, 0, 0, 1);
-    // They lie in the order of their turns: how many stand is found first, and then they are only copied.
+    const f32 *root = pattern.data + 4 * usize(s.from), *end = ends.data + s.from;
+    const F4 at(s.x, s.z, 0, s.own), one(0, 0, 0, 1), side = free + py * s.y;
+    // They lie in the order of their turns: how many can stand in this square is found first.
     u32 stand = 0;
     for (u32 left = s.count; left;) {
       const u32 step = (left + 1) / 2;
       if (root[4 * (stand + step) - 2] < s.keep) stand += step, left -= step;
       else left = step - 1;
     }
-    f32* to = out.data + 4 * usize(n);
-    if (!s.trodden) {
-      stand = min(stand, most - n);
-      for (u32 i = 0; i < stand; i++) {
-        const F4 r = F4::load(root + 4 * i) + at;
-        // The lot goes round from 1 to 0.
-        (r - select(r >= one, one, F4::zero())).store(to + 4 * i);
-      }
-      n += stand;
-      continue;
-    }
     for (u32 i = 0; i < stand && n < most; i++) {
-      F4 r = F4::load(root + 4 * i) + at;
-      r = r - select(r >= one, one, F4::zero());
-      const f32 dx = r[0] - eyeX, dz = r[1] - eyeZ;
-      if (dx * dx + dz * dz > kTroddenBeyond * kTroddenBeyond && metresToWay(way, r[0], r[1]) < kTroddenWithin) continue;
-      r.store(&out[4 * n++]);
+      const F4 r = F4::load(root + 4 * i) + at;
+      const f32 x = r[0], z = r[1], dx = x - eyeX, dz = z - eyeZ, far = dx * dx + dz * dz, reach = end[i] + slack;
+      if (far > reach * reach || any(px * x + pz * z + side < F4::zero())) continue;
+      if (s.trodden && far > beyond && metresToWay(way, x, z) < kTroddenWithin) continue;
+      // The lot goes round from 1 to 0.
+      (r - select(r >= one, one, F4::zero())).store(out.data + 4 * usize(n++));
     }
   }
   return n;

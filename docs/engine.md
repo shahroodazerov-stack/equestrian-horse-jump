@@ -43,7 +43,7 @@ Work that comes seldom but in the picture where something happens belongs here t
     node tools/cost-script.mjs Burghley        which functions the slow pictures have more than their share of
     node tools/cost-ab.mjs ../before . Paris      two copies of the game in turns, because a machine changes its pace
 
-**Little asked, little sent.** `web/view/batch-lists.ts` takes the place of the part of three.js that finds what a batch shows: it keeps the sphere round each part until the part moves, and gives each lens a list of its own that goes to the card only when it has changed. A part is moved with `setMatrixAt`, never by writing into its texture. What only throws a shadow is told so with `shadowOnly(mesh)` (`web/view/shadow-only.ts`) and is then no part of the picture at all.
+**Little asked, little sent.** `web/view/batch-lists.ts` takes the place of the part of three.js that finds what a batch shows: it keeps the sphere round each part until the part moves, and gives each lens a list of its own that goes to the card only when it has changed. A part is moved with `setMatrixAt`, never by writing into its texture. What only throws a shadow is told so with `shadowOnly(mesh)` (`web/view/shadow-only.ts`) and is then no part of the picture at all. The grass (`Ahead` in `web/nature/grass-tufts.ts`) is chosen for a lens that sees a little more, and again only when the camera looks past that.
 
 ### Memory of a place
 

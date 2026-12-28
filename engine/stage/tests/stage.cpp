@@ -154,8 +154,14 @@ EQ_TEST(grass_grows_beside_the_way_and_not_on_it) {
   for (u32 j = 0; j < nz; j++)
     for (u32 i = 0; i < nx; i++) metres[j * nx + i] = abs(f32(i) * 2.5f - 50);
   const WayMap way{metres.data, nx, nz, 0, 0, 2.5f};
-  const GrassSquare squares[] = {{48, 40, 1, .3f, 0, roots, 1}, {48, 80, 1, .3f, 0, roots, 1}, {12, 80, .5f, .9f, 100, 200, 0}};
-  const u32 n = growGrass(squares, pattern, way, 50, 42, out);
+  const GrassSquare squares[] = {{48, 40, 1, .3f, 0, roots, 1, 2}, {48, 80, 1, .3f, 0, roots, 1, 2}, {12, 80, .5f, .9f, 100, 200, 0, 2}};
+  Span<f32> ends = s.make<f32>(roots);
+  for (f32& e : ends) e = 60;
+  // A lens that sees everything, and later one that looks to the left of x = 14 and one for which every other root is too far.
+  GrassLook look{};
+  look.x = 50, look.z = 42, look.size = 4;
+  for (u32 k = 0; k < 6; k++) look.sides[4 * k + 3] = 100;
+  const u32 n = growGrass(look, squares, pattern, ends, way, out);
   u32 near = 0, far = 0, beside = 0;
   for (u32 i = 0; i < n; i++) {
     const f32 *p = &out[4 * i];
@@ -170,8 +176,18 @@ EQ_TEST(grass_grows_beside_the_way_and_not_on_it) {
   }
   // All of them around the camera, none that the hooves have trodden far away: the square lies within 3 m of the way.
   EXPECT(near == roots && far == 0 && beside == 50);
-  EXPECT(growGrass(squares, pattern, way, 50, 42, Span<f32>{out.data, 28}) == 7);
+  EXPECT(growGrass(look, squares, pattern, ends, way, Span<f32>{out.data, 28}) == 7);
   SAME_BITS("stage.grass", hash64(out.data, 16 * usize(n), kHashStart));
+  for (u32 i = 0; i < roots; i += 2) ends[i] = 1;
+  const u32 half = growGrass(look, squares, pattern, ends, way, out);
+  look.slack = 60;
+  EXPECT(half < n && half >= n / 2 && growGrass(look, squares, pattern, ends, way, out) > n);
+  // x < 14, and the width by which a square was allowed to stand beside the picture.
+  look.slack = 0, look.sides[0] = -1, look.sides[3] = 14 + 4 * .71 - kGrassBeside;
+  for (f32& e : ends) e = 60;
+  const u32 left = growGrass(look, squares, pattern, ends, way, out);
+  EXPECT(left > 0 && left < beside);
+  for (u32 i = 0; i < left; i++) EXPECT(out[4 * i] <= 14);
 }
 EQ_TEST(cloths_hang_by_their_seams) {
   ScratchScope s;
