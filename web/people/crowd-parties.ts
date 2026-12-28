@@ -2,6 +2,7 @@
 // people in them become couples, families, friends and clubs: they arrive and
 // stay away together, sit turned towards each other, and dress alike a little.
 // Everything follows from where the seats are, so a replay fills the same ones.
+import type {Does} from './crowd-tasks'
 import type {Course} from '../../content/courses'
 import {floorOf,sideOf,type Floor} from '../../content/small'
 import type {Person} from '../crowd'
@@ -37,7 +38,9 @@ export type Guest=Person&{sheet:'seated'|'standing'|'rail',cloth:number,mirror:b
  // The pattern of what they wear and its second colour (crowd-cloth.ts).
  weave?:number,alt?:number,
  // On the way to a seat (crowd-ways.ts): how far they sit already, how much they duck past knees, and who sits with the back to them.
- sits?:number,ducks?:number,leads?:boolean}
+ sits?:number,ducks?:number,leads?:boolean,
+ // What they are busy with, both hands on it (crowd-tasks.ts).
+ does?:Does}
 // The seats that nobody has taken, for those who come late and for what lies on them.
 export const emptySeats=new WeakMap<Guest[],Person[]>()
 const place=(p:Person)=>(Math.imul(round(p.x*20),73856093)^Math.imul(round(p.y*20),19349663)^Math.imul(round(p.z*20),83492791))|0

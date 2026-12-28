@@ -29,12 +29,72 @@ EQ_INLINE void twist(F4& q, f32 angle) {
   if constexpr (Axis == 1) q = q * h.cos + shuffle<2, 3, 0, 1>(q) * signs<1, 1, -1, -1>() * h.sin;
   if constexpr (Axis == 2) q = q * h.cos + shuffle<1, 0, 3, 2>(q) * signs<-1, 1, 1, -1>() * h.sin;
 }
+EQ_INLINE F4 unit(F4 v) { return v * (1 / sqrt(max(1e-12f, dot3(v, v)))); }
+// The shortest turn from one direction to another, then what was there.
+EQ_INLINE F4 swung(F4 q, F4 from, F4 to) {
+  const F4 a = unit(from), b = unit(to), c = cross3(a, b);
+  const f32 w = 1 + dot3(a, b);
+  // Straight back there is no shortest way. No limb is asked for that.
+  if (w < 1e-4f) return q;
+  const F4 r = F4(c[0], c[1], c[2], w);
+  return times(r * (1 / sqrt(dot4(r, r))), q);
+}
+EQ_INLINE F4 toward(F4 a, F4 b, f32 k) {
+  const F4 m = a * (1 - k) + (dot4(a, b) < 0 ? -b : b) * k;
+  return m * (1 / sqrt(dot4(m, m)));
+}
+EQ_INLINE F4 about(F4 axis, f32 angle) {
+  const SinCos h = sincos(angle * .5f);
+  const F4 v = axis * h.sin;
+  return F4(v[0], v[1], v[2], h.cos);
+}
+// The turn that lays the axes x, y and x cross y of one frame on those of another. Both are of length one and at right angles.
+F4 onto(F4 x0, F4 y0, F4 x, F4 y) {
+  const F4 q = swung(F4(0, 0, 0, 1), x0, x), a = turned(q, y0);
+  return times(about(x, atan2(dot3(cross3(a, y), x), dot3(a, y))), q);
+}
+// Where the middle joint of a limb goes: as near to `pole` as its two lengths allow. A limb is never quite straight.
+F4 middle(F4 from, F4& to, f32 upper, f32 lower, F4 pole) {
+  F4 way = to - from;
+  const f32 far = sqrt(max(1e-8f, dot3(way, way))), most = (upper + lower) * .995f, start = most - .04f;
+  const f32 d = far < start ? max(far, abs(upper - lower) + .02f) : most - .04f * exp((start - far) / .04f);
+  way = way * (1 / far), to = from + way * d;
+  const f32 along = (upper * upper - lower * lower + d * d) / (2 * d);
+  return from + way * along + unit(pole - way * dot3(pole, way)) * sqrt(max(0.f, upper * upper - along * along));
+}
+// An arm and its hand, solved when its first bone comes.
+struct Arm {
+  F4 elbow, wrist, hand, palm, along;
+};
+Arm reach(const Bystander::Hold& h, const f32* joint, int i, F4 shoulder) {
+  const auto rest = [&](int b) { return read3(joint + 3 * (b + i)); };
+  const F4 grip = read3(h.at), stick = unit(read3(h.along)), pole = read3(h.elbow), fingers = rest(14) - rest(12), a0 = unit(fingers), side = rest(18) - rest(12);
+  const F4 t0 = unit(side - a0 * dot3(side, a0));
+  const f32 upper = sqrt(dot3(rest(10) - rest(8), rest(10) - rest(8))), lower = sqrt(dot3(rest(12) - rest(10), rest(12) - rest(10)));
+  const f32 length = sqrt(dot3(fingers, fingers)) * (.95f - .25f * h.curl);
+  Arm out = {};
+  out.wrist = grip;
+  // The hand follows the forearm as far as what it holds lets it, and the forearm goes to where that hand has its wrist.
+  for (int k = 0; k < 3; k++) {
+    out.elbow = middle(shoulder, out.wrist, upper, lower, pole);
+    const F4 f = unit(grip - out.elbow) + read3(h.fingers), flat = f - stick * dot3(f, stick);
+    out.along = unit(flat + pole * (-.15f * max(0.f, 1 - 4 * dot3(flat, flat))));
+    out.along = unit(out.along - stick * dot3(out.along, stick));
+    out.palm = cross3(out.along, stick) * (i ? -1.f : 1.f);
+    out.wrist = grip - out.along * length - out.palm * (.034f * h.curl);
+  }
+  out.elbow = middle(shoulder, out.wrist, upper, lower, pole);
+  out.hand = onto(a0, t0, out.along, stick);
+  return out;
+}
 EQ_INLINE f32 heading(F4 q) { return atan2(2 * (q[0] * q[2] - q[3] * q[1]), 1 - 2 * (q[1] * q[1] + q[2] * q[2])); }
 } // namespace
 
 void lay(const Bystander& of, f32* laid, f32* where) {
   constexpr int n = Bystander::kBones;
   F4 q[n], at[n];
+  Arm arm[2];
+  F4 knee[2], ankle[2];
   const f32* const joint = of.joint;
   const bool walks = of.goes > 0, stands = of.legs > 0 && (of.bend > 0 || of.heel > 0 || of.over != 0 || of.rock != 0);
   const auto hang = [&](int b, int u, f32 much) { at[b] = at[u] + turned(q[u], (read3(joint + 3 * b) - read3(joint + 3 * u)) * much); };
@@ -114,6 +174,41 @@ void lay(const Bystander& of, f32* laid, f32* where) {
     if (walks && (b >= 20 || (b >= 8 && b < 12))) {
       const Bystander::Limbs& s = of.walk[b & 1];
       twist<2>(q[b], of.goes * (b < 10 ? s.upper : b < 12 ? s.elbow : b < 22 ? s.thigh : b < 24 ? -s.knee : s.foot - s.thigh + s.knee));
+    }
+    const int i = b & 1;
+    if (b >= 8 && b < 20 && of.hold[i].with > 0) {
+      const Bystander::Hold& h = of.hold[i];
+      Arm& a = arm[i];
+      if (b < 10) {
+        a = reach(h, joint, i, at[b]);
+        q[b] = toward(q[b], swung(q[b], turned(q[b], read3(joint + 3 * (b + 2)) - read3(joint + 3 * b)), a.elbow - at[b]), h.with);
+      } else if (b < 12) {
+        const F4 f = a.wrist - a.elbow, straight = swung(q[b], turned(q[b], read3(joint + 3 * (b + 2)) - read3(joint + 3 * b)), f);
+        // Half of the turn of a hand is made in the forearm.
+        const F4 r = times(a.hand, straight * signs<-1, -1, -1, 1>());
+        const f32 roll = atan2(dot3(r, unit(f)), r[3]);
+        q[b] = toward(q[b], times(about(unit(f), roll - (roll > kPi / 2 ? kPi : roll < -kPi / 2 ? -kPi : 0)), straight), h.with);
+      } else if (b < 14) {
+        q[b] = toward(q[b], a.hand, h.with);
+      } else {
+        const F4 bent = b < 18 ? about(cross3(a.along, a.palm), h.curl * (b < 16 ? 1.25f : 2.6f)) : about(a.along, (i ? 1.f : -1.f) * .75f * h.curl);
+        q[b] = toward(q[b], times(bent, a.hand), h.with);
+      }
+    }
+    if (b >= 20 && of.step[i].with > 0) {
+      const Bystander::Step& s = of.step[i];
+      if (b < 22) {
+        const auto rest = [&](int k) { return read3(joint + 3 * (k + i)); };
+        const F4 thigh = rest(22) - rest(20), shin = rest(24) - rest(22);
+        const SinCos y = sincos(s.yaw);
+        ankle[i] = read3(s.at);
+        knee[i] = middle(at[b], ankle[i], sqrt(dot3(thigh, thigh)), sqrt(dot3(shin, shin)), F4(y.cos, 0, y.sin + (i ? s.knee : -s.knee), 0));
+        q[b] = toward(q[b], swung(q[b], turned(q[b], thigh), knee[i] - at[b]), s.with);
+      } else if (b < 24) {
+        q[b] = toward(q[b], swung(q[b], turned(q[b], read3(joint + 3 * (b + 2)) - read3(joint + 3 * b)), ankle[i] - knee[i]), s.with);
+      } else {
+        q[b] = toward(q[b], times(about(F4(0, 1, 0, 0), -s.yaw), about(F4(0, 0, 1, 0), -s.pitch)), s.with);
+      }
     }
     if (b != kNeck) write(b);
   }

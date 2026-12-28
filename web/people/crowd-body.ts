@@ -5,8 +5,22 @@ import {engine,type Block,type Engine,type Exports,type Looks} from '../engine/e
 import {carrier} from './crowd-pack'
 const {sin,cos,atan2,sqrt,hypot,min,max,PI}=Math
 // What is asked, in the order in which it lies there. 12 and on from 0: where the joints and the poses are, for the engine alone.
-export const ask={weight:12,forth:22,up:23,over:24,swing:25,lean:26,sway:27,legs:28,bend:29,heel:30,rock:31,idles:32,leg:33,shoulders:34,turned:35,breath:36,lift:37,arm:38,close:40,aim:42,pull:43,eager:44,look:45,looks:46,tied:47,still:48,gap:49,y:50,size:51,free:52,pitch:53,wrapped:54,low:55,sunk:56,goes:57,tip:58,walk:59} as const
-export const ASKS=69,MOST=10,LAID=26*8,WHERE=26*3 // numbers of one question, poses in one figure, then what comes back: two quaternions for each bone, and the place of each joint
+export const ask={weight:12,forth:22,up:23,over:24,swing:25,lean:26,sway:27,legs:28,bend:29,heel:30,rock:31,idles:32,leg:33,shoulders:34,turned:35,breath:36,lift:37,arm:38,close:40,aim:42,pull:43,eager:44,look:45,looks:46,tied:47,still:48,gap:49,y:50,size:51,free:52,pitch:53,wrapped:54,low:55,sunk:56,goes:57,tip:58,walk:59,hold:69,step:97} as const
+// Hands and feet that go to a place: 14 numbers for each hand, where the grip is, how much of it, how the thing lies towards the thumb, how far the hand
+// is closed, where the elbow points and where the fingers would like to; 7 for each foot, where the ankle is, how much, turned to the right, toe down and knee outwards.
+export const HOLD=14,STEP=7
+export const ASKS=111,MOST=10,LAID=26*8,WHERE=26*3 // numbers of one question, poses in one figure, then what comes back: two quaternions for each bone, and the place of each joint
+// Three and four numbers, for the script's side of it.
+const dot=(a:number[],b:number[])=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],long=(a:number[])=>sqrt(dot(a,a)),less=(a:number[],b:number[])=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],plus=(a:number[],b:number[],k:number)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],unit3=(a:number[])=>{const l=1/sqrt(max(1e-12,dot(a,a)));return [a[0]*l,a[1]*l,a[2]*l]}
+const cross=(a:number[],b:number[])=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],times=(a:number[],b:number[])=>[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],a[3]*b[3]-dot(a,b)]
+const turn3=(q:number[],v:number[])=>{const c=cross(q,v).map(x=>2*x),d=cross(q,c);return [v[0]+q[3]*c[0]+d[0],v[1]+q[3]*c[1]+d[1],v[2]+q[3]*c[2]+d[2]]},about=(u:number[],a:number)=>{const s=sin(a/2);return [u[0]*s,u[1]*s,u[2]*s,cos(a/2)]}
+const swung=(q:number[],from:number[],to:number[])=>{const a=unit3(from),b=unit3(to),c=cross(a,b),w=1+dot(a,b);if(w<1e-4)return q;const l=1/sqrt(dot(c,c)+w*w);return times([c[0]*l,c[1]*l,c[2]*l,w*l],q)}
+const toward=(a:number[],b:number[],k:number)=>{const s=dot(a,b)+a[3]*b[3]<0?-k:k,m=a.map((v,i)=>v*(1-k)+b[i]*s),l=1/sqrt(dot(m,m)+m[3]*m[3]);return m.map(v=>v*l)}
+const onto=(x0:number[],y0:number[],x:number[],y:number[])=>{const q=swung([0,0,0,1],x0,x),a=turn3(q,y0);return times(about(x,atan2(dot(cross(a,y),x),dot(a,y))),q)}
+const middle=(from:number[],to:number[],upper:number,lower:number,pole:number[])=>{
+ const way=less(to,from),far=sqrt(max(1e-8,dot(way,way))),most=(upper+lower)*.995,start=most-.04,d=far<start?max(far,Math.abs(upper-lower)+.02):most-.04*Math.exp((start-far)/.04),u=way.map(v=>v/far)
+ for(let c=0;c<3;c++)to[c]=from[c]+u[c]*d;const s=(upper*upper-lower*lower+d*d)/(2*d);return plus(plus(from,u,s),unit3(plus(pole,u,-dot(pole,u))),sqrt(max(0,upper*upper-s*s)))
+}
 export interface Bodies{
  rows:Float32Array // what is asked
  poses(i:number,joints:Float32Array,turns:readonly Float32Array[],from:ArrayLike<number>,count:number):void
@@ -46,6 +60,30 @@ export function scripted(most:number):Bodies{
  const stride=(b:number,w:number,q:Float32Array)=>{
   const u=ask.walk+(b&1)*5
   if(b<12)twist(b,2,q[u+(b<10?3:4)]*w);else if(b<22)twist(b,2,q[u]*w);else if(b<24)twist(b,2,-q[u+1]*w);else twist(b,2,(q[u+2]-q[u]+q[u+1])*w)
+ }
+ // As reach() and what follows it in engine/anim/src/crowd.cpp, where the reasons stand.
+ const arm=[0,1].map(()=>({elbow:[0,0,0],wrist:[0,0,0],hand:[0,0,0,1],palm:[0,0,0],along:[0,0,0]})),leg=[0,1].map(()=>({knee:[0,0,0],ankle:[0,0,0]}))
+ const turnTo=(b:number,to:number[],k:number)=>{const q=toward([Q[b*4],Q[b*4+1],Q[b*4+2],Q[b*4+3]],to,k);for(let c=0;c<4;c++)Q[b*4+c]=q[c]},is_=(b:number)=>[Q[b*4],Q[b*4+1],Q[b*4+2],Q[b*4+3]],joint_=(b:number)=>[A[b*3],A[b*3+1],A[b*3+2]]
+ const holds=(b:number,J:Float32Array,q:Float32Array)=>{
+  const i=b&1,h=ask.hold+i*HOLD,k=q[h+3],a=arm[i],rest=(n:number)=>[J[(n+i)*3],J[(n+i)*3+1],J[(n+i)*3+2]],curl=q[h+7]
+  if(b<10){
+   const grip=[q[h],q[h+1],q[h+2]],stick=unit3([q[h+4],q[h+5],q[h+6]]),pole=[q[h+8],q[h+9],q[h+10]],fingers=less(rest(14),rest(12)),a0=unit3(fingers),side=less(rest(18),rest(12)),t0=unit3(plus(side,a0,-dot(side,a0))),S=joint_(b)
+   const upper=long(less(rest(10),rest(8))),lower=long(less(rest(12),rest(10))),far=long(fingers)*(.95-.25*curl);a.wrist=grip.slice()
+   for(let n=0;n<3;n++){
+    a.elbow=middle(S,a.wrist,upper,lower,pole);const f=plus(unit3(less(grip,a.elbow)),[q[h+11],q[h+12],q[h+13]],1),flat=plus(f,stick,-dot(f,stick)),u=unit3(plus(flat,pole,-.15*max(0,1-4*dot(flat,flat))))
+    a.along=unit3(plus(u,stick,-dot(u,stick)));a.palm=cross(a.along,stick).map(v=>i?-v:v);a.wrist=plus(plus(grip,a.along,-far),a.palm,-.034*curl)
+   }
+   a.elbow=middle(S,a.wrist,upper,lower,pole);a.hand=onto(a0,t0,a.along,stick);turnTo(b,swung(is_(b),turn3(is_(b),less(rest(10),rest(8))),less(a.elbow,S)),k)
+  }else if(b<12){
+   const f=less(a.wrist,a.elbow),straight=swung(is_(b),turn3(is_(b),less(rest(12),rest(10))),f),r=times(a.hand,[-straight[0],-straight[1],-straight[2],straight[3]]),u=unit3(f),roll=atan2(dot(r,u),r[3]);turnTo(b,times(about(u,roll-(roll>PI/2?PI:roll<-PI/2?-PI:0)),straight),k)
+  }else if(b<14)turnTo(b,a.hand,k)
+  else turnTo(b,times(b<18?about(cross(a.along,a.palm),curl*(b<16?1.25:2.6)):about(a.along,(i?1:-1)*.75*curl),a.hand),k)
+ }
+ const steps=(b:number,J:Float32Array,q:Float32Array)=>{
+  const i=b&1,h=ask.step+i*STEP,k=q[h+3],l=leg[i],rest=(n:number)=>[J[(n+i)*3],J[(n+i)*3+1],J[(n+i)*3+2]],yaw=q[h+4]
+  if(b<22){const thigh=less(rest(22),rest(20));l.ankle=[q[h],q[h+1],q[h+2]];l.knee=middle(joint_(b),l.ankle,long(thigh),long(less(rest(24),rest(22))),[cos(yaw),0,sin(yaw)+(i?1:-1)*q[h+6]]);turnTo(b,swung(is_(b),turn3(is_(b),thigh),less(l.knee,joint_(b))),k)}
+  else if(b<24)turnTo(b,swung(is_(b),turn3(is_(b),less(rest(24),rest(22))),less(l.ankle,l.knee)),k)
+  else turnTo(b,times(about([0,1,0],-yaw),about([0,0,1],-q[h+5])),k)
  }
  const figure=(n:number)=>{
   const q=rows.subarray(n*ASKS,(n+1)*ASKS),D=laid.subarray(n*LAID,(n+1)*LAID),J=joints[n],count=counts[n],first=n*MOST,T0=turns[first],over=q[ask.over],legs=q[ask.legs],bend=q[ask.bend],heel=q[ask.heel],rock=q[ask.rock],lift=q[ask.lift],goes=q[ask.goes]
@@ -91,6 +129,7 @@ export function scripted(most:number):Bodies{
     write(4)
    }
    if(goes>0&&(b>=20||b>=8&&b<12))stride(b,goes,q)
+   if(b>=8&&b<20&&q[ask.hold+(b&1)*HOLD+3]>0)holds(b,J,q);else if(b>=20&&q[ask.step+(b&1)*STEP+3]>0)steps(b,J,q)
    if(b!==4)write(b)
   }
   where.set(A,n*WHERE)

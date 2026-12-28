@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {rand} from '../../web/mesh'
-import {ask,ASKS,compiled,LAID,scripted,WHERE} from '../../web/people/crowd-body'
+import {ask,ASKS,compiled,HOLD,LAID,STEP,scripted,WHERE} from '../../web/people/crowd-body'
 import {unpack} from '../../web/people/crowd-pack'
 import {Engine,setEngine} from '../../web/engine/engine'
 setEngine(new Engine(new WebAssembly.Module(readFileSync('public/engine.wasm'))))
@@ -19,6 +19,10 @@ for(let round=0;round<60;round++){
   for(const k of [0,1]){s(ask.arm+k,some(.4,()=>between(-.3,.4)));s(ask.close+k,some(.3,()=>r()))}
   s(ask.aim,between(-1.3,1.3));s(ask.pull,r());s(ask.eager,r());s(ask.look,some(.4,()=>r()));s(ask.looks,between(-1.2,1.2));s(ask.tied,some(.3,()=>r()));s(ask.still,between(.15,1));s(ask.gap,between(3,120));s(ask.y,between(0,12));s(ask.size,between(.9,1.1));s(ask.free,r());s(ask.pitch,between(-.4,.3))
   s(ask.wrapped,+(r()<.2));s(ask.low,between(0,.24));s(ask.sunk,between(.8,1));s(ask.goes,some(.3,()=>r()));for(let k=0;k<10;k++)s(ask.walk+k,between(-.6,.9));s(ask.tip,some(.5,()=>between(-.2,.2)))
+  if(r()<.4)for(const k of [0,1]){
+   const h=ask.hold+k*HOLD,f=ask.step+k*STEP,out=k?1:-1
+   ;[between(.15,.45),between(-.1,.45),out*between(-.05,.3),r(),between(-.4,.4),between(.3,1),between(-.4,.4),r(),between(-.5,0),-.6,out*.7,between(-1,1),between(-1,1),between(-1,1)].forEach((v,c)=>s(h+c,v));[between(-.1,.3),between(-.85,-.6),out*between(.06,.2),r(),out*r()*.4,between(-.1,.4),between(-.1,.4)].forEach((v,c)=>s(f+c,v))
+  }
   for(const to of [a,b]){to.poses(i,shape.joints,turns,from,count);to.rows.set(q.subarray(ask.weight),i*ASKS+ask.weight)}
  }
  let t=performance.now();a.lay(n);if(round>9)script+=performance.now()-t;t=performance.now();b.lay(n);if(round>9)strong+=performance.now()-t
