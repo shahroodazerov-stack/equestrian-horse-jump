@@ -16,12 +16,13 @@ export const wall=(z:number)=>{for(let i=1;i<front.length;i++){const [x0,z0]=fro
 const cloths={p:0xd3c4ab,b:0xa77b52,m:0x6a2a2b} as const
 // ---------------------------------------------------------------- the deck
 function floorboards(b:Body,low:boolean){
- const pine=paint('timber',0xc79a58),dark=paint('render',0x3a2c1c),w=low?4:.9,n=round((Z1-Z0)/w)
- for(let i=0;i<n;i++){const z0=Z0+(Z1-Z0)*i/n,z1=Z0+(Z1-Z0)*(i+1)/n,zm=(z0+z1)/2,x1=wall(zm)+.1,cuts=low?1:3;let x=X0
-  // Boards of six to twelve metres, each batch from another pack. Near the ring the sun has bleached them.
-  for(let j=0;j<cuts;j++){const x2=j===cuts-1?x1:x+(x1-X0)*(.24+.2*hash(i,j)),k=.80+.34*hash(i*3,j+2),g=(j?0:.10)*hash(i,8);b.hue=[k*(1+g*.2),k*(1+g*.7),k*(1+g*2)];b.quad(pine,[x,deck,z1],[x2,deck,z1],[x2,deck,z0],[x,deck,z0],[1,0,0]);x=x2}}
+ const pine=paint('timber',0xc79a58),dark=paint('render',0x2a1f14),w=low?4:.146,n=round((Z1-Z0)/w),gap=low?0:.0035
+ // Boards of a hand's breadth, nailed down with a gap between them, each in three lengths, and every batch from another pack. Near the
+ // ring the sun has bleached them. The grain of each runs its own way by a degree or so, for no two come from the same tree.
+ for(let i=0;i<n;i++){const z0=Z0+(Z1-Z0)*i/n+gap,z1=Z0+(Z1-Z0)*(i+1)/n-gap,zm=(z0+z1)/2,x1=wall(zm)+.1,cuts=low?1:3,row=floor(i/3);let x=X0
+  for(let j=0;j<cuts;j++){const x2=j===cuts-1?x1:x+(x1-X0)*(.24+.2*hash(i%2+row*7,j)),k=(.84+.26*hash(row,j+2))*(.86+.28*hash(i*3,j+5)),g=(j?0:.16)*(.5+hash(row,8)*.5),y=deck+(low?0:.0025*(hash(i,j+9)-.5));b.hue=[k*(1+g*.2),k*(1+g*.7),k*(1+g*2)];b.quad(pine,[x,y,z1],[x2-(low?0:.004),y,z1],[x2-(low?0:.004),y,z0],[x,y,z0],[1,0,.05*(hash(i,j+3)-.5)]);x=x2}}
  b.hue=undefined
- if(!low)for(let i=1;i<n;i++){const z=Z0+(Z1-Z0)*i/n;b.quad(dark,[X0,deck+.003,z+.006],[wall(z),deck+.003,z+.006],[wall(z),deck+.003,z-.006],[X0,deck+.003,z-.006],[1,0,0])}
+ if(!low)for(let z=Z0;z<Z1;z+=12){const e=min(Z1,z+12);b.quad(dark,[X0,deck-.022,e],[wall(e),deck-.022,e],[wall(z),deck-.022,z],[X0,deck-.022,z],[1,0,0])}
  // Its ends: joists behind boards, and steps down to the sand.
  for(const [z,e] of [[Z1,1],[Z0,-1]] as const){const x1=wall(z);for(let i=0;i<(low?1:8);i++){const m=low?1:8,y0=deck*i/m,y1=deck*(i+1)/m-.012,k=.8+.3*hash(i,z);b.hue=[k,k,k];e>0?b.quad(pine,[X0,y0,z],[x1,y0,z],[x1,y1,z],[X0,y1,z]):b.quad(pine,[x1,y0,z],[X0,y0,z],[X0,y1,z],[x1,y1,z])}b.hue=undefined
   for(let i=0;i<9;i++)b.slab(pine,e>0?33.5:30.5,deck*(1-(i+1)/10)/2,z+e*(.17+.32*i),3.4,deck*(1-(i+1)/10),.33,'b')
