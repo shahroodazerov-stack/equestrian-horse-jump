@@ -35,8 +35,8 @@ export function seatPublic(course:Course|undefined,list:Guest[],walkers:Guest[],
  const cool=coolness(course),dress=dressOf(course),place=placeOf(course),roof=indoors(course),sun=!roof&&!course?.night,smart=place.smart??0,deep=place.dark??.3,site=course?.circuit?.site??0,gulf=stops[site].scene==='crescent'
  // In Shanghai and Tokyo most of them are at home there, whatever the card says. The library has few such faces, so not all.
  const asian=(place.who?.a??0)>.5?.6*(place.who?.a??0):0
- // The further from the weather of the day, the seldomer. Nobody is left out where nobody would be left.
- const fits=(n:ScanName)=>{const o=folk[n]!,off=cool<o.from?o.from-cool:cool>o.to?cool-o.to:0;return (off?off<.35?.35:0:1)*(o.smart?.45+1.2*smart:1.05-.6*smart)*(n==='f06'?gulf?2:.12:1)}
+ // The further from the weather of the day, the seldomer, and hardly anybody wears a jacket and a tie on a hot stand. Nobody is left out where nobody would be left.
+ const fits=(n:ScanName)=>{const o=folk[n]!,off=cool<o.from?o.from-cool:cool>o.to?cool-o.to:0;return (off?off<.35?.35:0:1)*(o.smart?(cool<.5&&sun?.14:.45)+1.2*smart:1.05-.6*smart)*(n==='f06'?gulf?2:.12:1)}
  const pools=new Map<string,{n:ScanName,w:number}[]>(),pool=(of:One['of'],face:string)=>{const k=of+face;let p=pools.get(k);if(!p){const all=names.filter(n=>folk[n]!.of===of),own=all.filter(n=>(folk[n]!.face??'')===face);p=(own.length?own:all).map(n=>({n,w:fits(n)})).filter(o=>o.w>0);if(p.length<(face?2:4))p=(own.length>1||!face?own:all).map(n=>({n,w:.2+fits(n)}));if(!p.length)p=all.map(n=>({n,w:1}));pools.set(k,p)}return p}
  const cell=2.2,given=new Map<string,{x:number,y:number,z:number,n:ScanName,top:number}[]>(),key=(x:number,z:number)=>floor(x/cell)+','+floor(z/cell)
  // Fair hair is dyed where hardly anybody has it, and at any show there is a good share of grey.
