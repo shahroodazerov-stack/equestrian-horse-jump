@@ -43,6 +43,8 @@ export const sets={
  'footing/meadow|dry|trail':{srgb:1,up:1,repeat:1,how:'small',also:1}, // also the ground outside the stable door (web/yard/barn/gate.ts, morning.ts)
  'footing/sand-groomed|sand-ridden':{up:1,repeat:1,how:'small'},
  'footing/sand-crumb':{repeat:1},
+ 'footing/sward|sward-lean':{up:1,repeat:1}, // grown leaf by leaf, tools/assets/sward
+ 'footing/sward-wide':{up:1,repeat:1,how:'small'},
  'footing/trail-n':{up:1,repeat:1,also:1},
  'footing/.*-n':{up:1,repeat:1},
  'country/carved-.*-o':{up:1,loss:1},
