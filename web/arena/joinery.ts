@@ -129,7 +129,7 @@ export const yawTo=(x:number,z:number,u:number,v:number)=>atan2(u-x,v-z)
 // runs right and v runs up is the one that is seen; both draws the other too.
 export function membrane(b:Body,m:T.Material|((u:number,v:number)=>T.Material),P:(u:number,v:number)=>P3,nu:number,nv:number,both=false,lay:'u'|'v'='u'){
  const e=.002,N=(u:number,v:number):P3=>{const a=P(max(0,u-e),v),c=P(min(1,u+e),v),d=P(u,max(0,v-e)),q=P(u,min(1,v+e)),x=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],y=[q[0]-d[0],q[1]-d[1],q[2]-d[2]],n=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]],l=hypot(...n)||1;return [n[0]/l,n[1]/l,n[2]/l]}
- const p:P3[]=[],n:P3[]=[];for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){p.push(P(i/nu,j/nv));n.push(N(i/nu,j/nv))}
+ const p:P3[]=[],n:P3[]=[];for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){p.push(P(i/nu,j/nv));n.push(N(i/nu,max(.015,min(.985,j/nv))))}
  const back=(q:P3):P3=>[-q[0],-q[1],-q[2]]
  for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*(nu+1)+i,c=a+1,d=a+nu+2,q=a+nu+1,k=typeof m==='function'?m((i+.5)/nu,(j+.5)/nv):m,[s,t]=lay==='u'?[a,c]:[a,q],w=hypot(p[t][0]-p[s][0],p[t][1]-p[s][1],p[t][2]-p[s][2])||1,l:P3=[(p[t][0]-p[s][0])/w,(p[t][1]-p[s][1])/w,(p[t][2]-p[s][2])/w]
   b.tri(k,p[a],p[c],p[d],l,n[a],n[c],n[d]);b.tri(k,p[a],p[d],p[q],l,n[a],n[d],n[q])

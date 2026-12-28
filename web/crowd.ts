@@ -9,6 +9,7 @@ import {floorOf,inside} from '../content/small'
 import {prams} from './people/crowd-pram'
 import {girthGL,trousersGL,trousersOf} from './people/crowd-bodies'
 import {crowdLight,crowdLit,openness,shadeOf,shadowOf,ringLight,toneOf} from './people/crowd-light'
+import {spotOf} from './light/places'
 import {figures,hasFigure,loadFigures} from './people/crowd-figures'
 import {feel,gather,sitsUp} from './people/crowd-mood'
 import {fieldPeople,offTheTrack} from './people/crowd-field'
@@ -378,7 +379,7 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  // Light bounced off the floodlit ring reaches faces the masts miss.
  if(course?.night)for(const p of list)p.shade*=stops[course.circuit?.site??0].scene==='crescent'?1.25:.92
  // In a hall the lamps hang over the ring, and the broadcast sets its lens for the rider: the public behind him is darker than he is.
- const dimmed=!indoors(course)?1:stops[course?.circuit?.site??0].scene==='glass'?.74:.88;for(const p of list)p.shade*=dimmed
+ const dimmed=!indoors(course)?1:stops[course?.circuit?.site??0].scene==='glass'?.74:.88,bright=course?.circuit&&!indoors(course)&&course.mode!==2?spotOf(course.circuit.site)?.crowd??1:1;for(const p of list)p.shade*=dimmed*bright
  for(const p of [...list,...jobs]){p.shade*=shadeOf(p.phase);p.near=!low&&hasFigure(p)}
  const seen:{stage?:{value:T.DataTexture}}={},wet=shower&&rain(sc,[...list,...jobs],shower,course,low,live,actsWet('hold.w'),neckTable,seen)
  live.seatGlow.value.set(tint.r,tint.g,tint.b);live.ringGlow.value.copy(ringLight(!!stops[course?.circuit?.site??0].sand,!!sun,!!course?.night));live.beamed.value=fixed?0:1;live.ringed.value=course?.mode===2?0:1;live.browns.value=course?.mode===2?.30:.30+.38*(placeOf(course).smart??0);live.turns.value=course?.mode===2&&!shower?1:0;live.opened.value=(indoors(course)?.45:shower?.62:sun&&!course?.night?stops[course?.circuit?.site??0].scene==='cable'&&course?.mode!==2?.16:.55:1)*(low?.65:1)

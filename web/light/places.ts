@@ -29,6 +29,7 @@ export type Spot={
  sand?:[number,number,number]       // times the colour of its sand. Without it: sandTone
  veil?:number                      // how soft the cloud before the sun makes a shadow, see softRadius. Without it the row says
  round?:[number,number,number]     // what stands round the ring throws back so much of the light: rock in the last sun. Without it the seats of web/photo-sky.ts
+ crowd?:number                     // times the light that comes back from the people round the ring. In white shirts under a high sun it is more than a tone in their clothes can say
  blow?:number                      // metres a second that the shadows of the clouds travel
 }
 type Three=[number,number,number]
@@ -95,11 +96,10 @@ export const spots:Record<string,Spot>={
  hickstead:{plate:22,sun:[-104,38],rig:day(4.6,[1.05,1,.93],1.45,1.34,.0004,{disc:false,relief:1.3}),clouds:[.46,.72],row:'broken',mood:{leaf:.34,sky:.92,open:1.05}},
  // Half past twelve on the sixth of August, when the medals of 2024 were ridden for: the sun stands high over the canal on the right, small white clouds
  // over the trees, and the sand is the pale grey of crushed quarry stone: nothing here is gold.
- versailles:{plate:14,turn:0,sun:[32,53],rig:day(5.9,[1.04,1,.95],1.15,1.34,.0004,{polar:.5}),clouds:false,row:'midday',mood:{leaf:.24,sky:.80}},
- // Five in the afternoon in July. A bank of cloud goes off behind the castle, blue comes in after it, and the
- // sun reaches everything from behind on the right: the stone is warm as bread and the people under the striped
- // roof sit in the light. The paint of its sand and that of Stockholm is pink.
- chantilly:{plate:4,turn:96,sun:[116,28],rig:day(5.6,[1.13,1,.80],1.05,1.36,.0006,{relief:.95}),clouds:[.24,.70],sand:[.65,.69,.67],mood:{fill:.46,sky:.84}},
+ versailles:{plate:14,crowd:2.1,turn:0,sun:[32,53],rig:day(5.9,[1.04,1,.95],1.15,1.34,.0004,{polar:.5}),clouds:false,row:'midday',mood:{leaf:.24,sky:.80}},
+ // Three in the afternoon in the middle of July: the sun stands high behind him on the right, over the stand, and full on the
+ // front of the stables. Small fair-weather clouds, and grass that has not seen rain for two weeks.
+ chantilly:{plate:14,crowd:1.8,turn:0,sun:[129,59],rig:day(5.9,[1.05,1,.94],1.12,1.34,.0004,{polar:.5}),clouds:[.14,.80],row:'midday',mood:{leaf:.24,sky:.84}},
  // A fresh morning by the sea. The sun comes from behind on the left and stands on the hotel: each balcony has
  // its shade, the white is white, and the long clouds of the Atlantic are a tone darker than the walls.
  labaule:{veil:.03,plate:10,turn:-62,sun:[-118,34],rig:day(5.7,[1.05,1,.92],1.15,1.34,.0003),clouds:false,mood:{sky:1,contrast:1.2}},

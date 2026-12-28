@@ -37,6 +37,15 @@ const cut:Slot[][]=[
  [['mass',.48,.76,1.02,-.09],['bush',1.22,.68,1.08],['tall',1.52,-.36,1.22],['ball',.48,-.62,.96],['filler',1.68,.62,1.0],['low',-.20,.68,1,.08],['stems',1.02,-.64,1],['ball',.90,1.22,.60]],
  [['shrub',.46,.76,1.02],['bush',1.22,.66,1],['tall',1.56,-.32,1.22],['spill',.70,-.66,1,.06],['low',-.23,.62,.9,-.12],['filler',1.30,-.70,.96],['ball',.80,1.20,.64]]
 ]
+// White tubs in a row before each wing, two or three, as the crew sets them down from the trolley (Chantilly).
+const tubs:Slot[][]=[
+ [['shrub',.60,.52,1.08],['ball',1.26,.44,.94],['stems',.52,-.66,.98]],
+ [['ball',.54,.56,.98],['stems',1.18,.60,1.04],['tall',1.72,.06,1.10],['shrub',1.10,-.70,.94]],
+ [['stems',.58,.50,1.0],['shrub',1.22,.56,1.10],['ball',.62,-.62,.90]],
+ [['tall',.62,.62,1.02],['shrub',1.28,.54,1.04],['ball',1.84,.22,.96],['stems',1.30,-.60,.96],['ball',.60,-.66,.92]],
+ [['shrub',.52,.58,1.02],['shrub',1.16,.48,1.12],['ball',1.74,.40,.90]]
+]
+const florist=(site:number)=>site===12?tubs:clips.includes(site)?cut:loose
 // Before a pool there are no poles to look at, so the front corners carry it all.
 const water:Slot[]=[['spill',.62,.42,1,.10],['filler',.42,-.10,.94],['tall',1.06,-.34,.86],['stems',.62,-.74,.90],['filler',1.26,.34,.84],['filler',.46,-1.24,.92],['shrub',.96,-1.24,.72]]
 const dice=(a:number,b:number,c:number)=>{const q=sin(a*12.9898+b*78.233+c*37.719)*43758.5453;return q-Math.floor(q)}
@@ -53,7 +62,7 @@ export function feetOf(c:Course):Foot[]{
    return o.k?wide<1.9+r&&a>-1.3-r&&a<to+1.3+r||wide<.35+r&&a>-9&&a<to+7:wide<1.9+r&&a>-1.6-r&&a<1.6+r||wide<.4+r&&abs(a)<6
   })
   &&!set.some(o=>o.g!==g&&hypot(o.x-x,o.v-v)<r+reach[o.role]*o.size+.3)
- const plans=clips.includes(site)?cut:loose,many=plans.length
+ const plans=florist(site),many=plans.length
  for(const g of jumps){
   const first=g.num===1&&g.part<2,sponsor=design(c,g)?.kind==='sign'||g===jumps[jumps.length-1],pool=g.k===2,own=g.num*5+site*3
   // The parts of a combination share one choice, and its later parts are thinner: there the eye wants poles.

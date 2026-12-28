@@ -7,16 +7,16 @@ import {M,painted,type Craft,type Mat,type P2,type P3} from './fences-craft'
 import {arc,cos,feet,max,min,PI,rect,round,sin,tube,type Job} from './fences-parts'
 
 type Pen=CanvasRenderingContext2D
-type Cell=[number,number,number,number,(c:Pen,r:()=>number,w:number,h:number)=>void]
-type Pic=(name:string,part?:readonly [number,number,number,number])=>readonly [number,number,number,number]
-const coat=(c:number,wear=.12)=>painted(c,{wear}),art=(a:readonly [number,number,number,number],rough=.45)=>M('paint',0xffffff,{art:a as [number,number,number,number],rough,wear:.06})
-const turned=(k:Craft)=>k.m.determinant()<0
+export type Cell=[number,number,number,number,(c:Pen,r:()=>number,w:number,h:number)=>void]
+export type Pic=(name:string,part?:readonly [number,number,number,number])=>readonly [number,number,number,number]
+export const coat=(c:number,wear=.12)=>painted(c,{wear}),art=(a:readonly [number,number,number,number],rough=.45)=>M('paint',0xffffff,{art:a as [number,number,number,number],rough,wear:.06})
+export const turned=(k:Craft)=>k.m.determinant()<0
 // A picture on the front and on the back, never in a mirror.
-const both=(k:Craft,m:Mat,x:number,y:number,z:number,w:number,h:number)=>{for(const q of [z,-z])k.in(x,y,q,()=>k.face(m,0,0,0,w,h),{ry:q<0?PI:0,flip:turned(k)})}
+export const both=(k:Craft,m:Mat,x:number,y:number,z:number,w:number,h:number)=>{for(const q of [z,-z])k.in(x,y,q,()=>k.face(m,0,0,0,w,h),{ry:q<0?PI:0,flip:turned(k)})}
 
 // ---- the pictures. Every one is painted in dots of its own, the first line at the top.
-const on=(W:number,H:number,f:(c:Pen,r:()=>number)=>void)=>(c:Pen,r:()=>number)=>{c.save();c.translate(0,1);c.scale(1/W,-1/H);f(c,r);c.restore()}
-const disc=(c:Pen,x:number,y:number,r:number,f?:string,s?:string,w=2)=>{c.beginPath();c.arc(x,y,r,0,7);if(f){c.fillStyle=f;c.fill()}if(s){c.strokeStyle=s;c.lineWidth=w;c.stroke()}}
+export const on=(W:number,H:number,f:(c:Pen,r:()=>number)=>void)=>(c:Pen,r:()=>number)=>{c.save();c.translate(0,1);c.scale(1/W,-1/H);f(c,r);c.restore()}
+export const disc=(c:Pen,x:number,y:number,r:number,f?:string,s?:string,w=2)=>{c.beginPath();c.arc(x,y,r,0,7);if(f){c.fillStyle=f;c.fill()}if(s){c.strokeStyle=s;c.lineWidth=w;c.stroke()}}
 // Half a rose window over the whole width: petals of glass between ribs of cream stone.
 const rose=on(1024,512,(c,r)=>{
  c.fillStyle='#d8c6a6';c.fillRect(0,0,1024,512);const X=512,Y=560,ink='#e6d8bd',blues=['#2b3f9c','#3a55b8','#5d6fd0','#7a63b8','#23307a','#8f86d8']
@@ -86,9 +86,10 @@ export const pictures:Record<string,Cell>={rose:[0,6,4,2,rose],field:[4,6,4,2,fi
 
 // ---- the wings. Each is drawn as the right one, outwards from the post.
 export type French='oval'|'poster'|'stone'|'lattice'|'cabins'|'kiosk'|'field'|'triomphe'|'balloon'|'torch'|'baroque'|'heart'|'sweets'|'parterre'|'cards'
-type Wing=(j:Job,seed:number,pic:Pic)=>void
-const iron=()=>M('iron',0x6a5646,{rough:.55,metal:.15,wear:.35}),blue=()=>coat(0x1c3f94),limestone=()=>M('stone',0xd9cdb2,{wear:.35,rough:.85}),ellipse=(x:number,y:number,a:number,b:number,n:number):P2[]=>arc(x,y,a,b,0,2*PI,n).slice(0,-1)
-const scroll=(x:number,y:number,r:number,turns:number,start:number,dir=1,n=18):P2[]=>Array.from({length:n+1},(_,i)=>{const t=i/n,q=r*(1-.84*t),a=start+dir*2*PI*turns*t;return [x+q*cos(a),y+q*sin(a)]})
+export type Wing=(j:Job,seed:number,pic:Pic)=>void
+const iron=()=>M('iron',0x6a5646,{rough:.55,metal:.15,wear:.35}),blue=()=>coat(0x1c3f94),limestone=()=>M('stone',0xd9cdb2,{wear:.35,rough:.85})
+export const ellipse=(x:number,y:number,a:number,b:number,n:number):P2[]=>arc(x,y,a,b,0,2*PI,n).slice(0,-1)
+export const scroll=(x:number,y:number,r:number,turns:number,start:number,dir=1,n=18):P2[]=>Array.from({length:n+1},(_,i)=>{const t=i/n,q=r*(1-.84*t),a=start+dir*2*PI*turns*t;return [x+q*cos(a),y+q*sin(a)]})
 // Four legs that lean together, tied by crosses: a storey of the tower.
 function truss(k:Craft,m:Mat,p:(t:number)=>number,q:(t:number)=>number,y0:number,y1:number,n:number,z:number,t=.018){
  for(let i=0;i<n;i++){const a=i/n,b=(i+1)/n,ya=y0+(y1-y0)*a,yb=y0+(y1-y0)*b;k.beam(m,[p(a),ya],[p(b),yb],z,t*1.5,.03,0);k.beam(m,[q(a),ya],[q(b),yb],z,t*1.5,.03,0);k.beam(m,[p(a),ya],[q(b),yb],z,t*.7,.014,0);k.beam(m,[q(a),ya],[p(b),yb],z,t*.7,.014,0);k.beam(m,[p(b),yb],[q(b),yb],z,t,.02,0)}
@@ -118,7 +119,7 @@ export const french:Record<French,Wing>={
  },
  cabins({k,H},seed){
   const sets:[number,number][]=[[0x6d62b5,0x7a5fae],[0x6cc4b4,0xd8467f],[0xe88aa6,0xc03a68]],n=k.low?5:9
-  for(const [i,[x,z,h]] of ([[.49,.05,H-.02],[1.03,-.12,H-.22]] as const).entries()){
+  for(const [i,[x,z,h]] of ([[.42,.05,H-.02],[.955,-.12,H-.22]] as const).entries()){
    const [a,roof]=sets[(seed+i)%3],w=.235,s=h-.24,wall=coat(0xf4f1ea),A=coat(a);k.box(wall,x,s/2+.04,z,2*w,s-.06,.34,{b:.004});k.cut(wall,[[x-w,s],[x+w,s],[x,h-.03]],z,.335,{b:0})
    for(let q=0;q<n;q+=2){const u=x-w+2*w*(q+.5)/n,t=s+(h-.03-s)*(1-Math.abs(u-x)/w)-.03;k.box(A,u,(t+.06)/2,z,2*w/n,t-.06,.350,{b:0})}
    k.box(coat(0x3a3f5e),x,.34,z+.001,.21,.58,.356,{b:0});for(let q=0;q<4;q++)k.box(wall,x,.13+q*.14,z+.001,.20,.045,.360,{b:0})
@@ -128,14 +129,14 @@ export const french:Record<French,Wing>={
   const ring=(m:Mat,a0:number,a1:number)=>k.skin(m,k.low?5:9,k.low?4:7,(u,v)=>{const a=a0+(a1-a0)*u,b=2*PI*v,R=.155+.045*cos(b);return [.80+R*cos(a),.20+R*sin(a),.26+.045*sin(b)]},{back:false});for(let i=0;i<6;i++)ring(coat(i%2?0xf6f4ee:0x6cc4b4),i*PI/3,(i+1)*PI/3)
  },
  kiosk({k,H},seed,pic){
-  const g=M('iron',0x1f4d4a,{rough:.4,metal:.2,wear:.25}),n=k.low?10:22,h=H+.06
-  for(const [i,[x,z,s]] of ([[.52,.04,1],[1.04,-.10,.90]] as const).entries())k.in(x,0,z,()=>{
+  const g=M('iron',0x1f4d4a,{rough:.4,metal:.2,wear:.25}),n=k.low?10:22,h=H-.05
+  for(const [i,[x,z,s]] of ([[.50,.04,1],[1.005,-.10,.90]] as const).entries())k.in(x,0,z,()=>{
    const r=.205,t=h-.56;k.turn(g,[[r+.045,0],[r+.045,.05],[r+.02,.08],[r+.02,.15],[r+.004,.17]],0,0,0,{n});k.skin(art(pic('bill',[.0,.0,1,1])),n,1,(u,v)=>[r*sin(2*PI*(u+i*.3+seed*.17)),.17+(t-.17)*v,r*cos(2*PI*(u+i*.3+seed*.17))],{back:false})
    k.turn(g,[[r+.01,t],[r+.05,t+.02],[r+.06,t+.07],[r+.02,t+.09],[r+.01,t+.14],[r+.045,t+.16],[r+.05,t+.19],[r*.96,t+.23],[r*.80,t+.33],[r*.44,t+.41],[.05,t+.44],[.035,t+.48],[.05,t+.50],[.02,t+.54],[0,t+.60]],0,0,0,{n});if(!k.low)for(let q=0;q<12;q++){const a=q*PI/6;k.turn(g,[[0,0],[.020,.004],[.024,.03],[.012,.055],[0,.06]],(r+.045)*sin(a),t+.18,(r+.045)*cos(a),{n:5})}
   },{s:s})
  },
  field({k,H},seed,pic){
-  const c=.80,w=.55,h=H-.02,o:P2[]=[[c-w,.06],[c+w,.06],[c+w,.62],[c+w*.55,.92],[c-w*.1,h-.10],[c-w*.55,h],[c-w,h]];k.cut(coat(0x5d4a9a),o,0,.05,{b:.004});k.bar(coat(0xe9e4f2),o,0,.018,.062,true)
+  const c=.695,w=.55,h=H-.02,o:P2[]=[[c-w,.06],[c+w,.06],[c+w,.62],[c+w*.55,.92],[c-w*.1,h-.10],[c-w*.55,h],[c-w,h]];k.cut(coat(0x5d4a9a),o,0,.05,{b:.004});k.bar(coat(0xe9e4f2),o,0,.018,.062,true)
   // The panorama follows the slope of the board in strips.
   const N=k.low?4:9;for(let i=0;i<N;i++){const a=i/N,b=(i+1)/N,x=c-w+2*w*a+.012,q=2*w/N-.004,top=(u:number)=>u<.225?h:u<.45?h-.10*(u-.225)/.225:u<.775?h-.10-(h-.10-.92)*(u-.45)/.325:.92-.30*(u-.775)/.225,H1=min(top(a),top(b))-.02;for(const s of [1,-1])k.in(x+q/2,(H1+.08)/2,.0265*s,()=>k.face(art(pic('field',[turned(k)!==(s<0)?1-b:a,0,1/N,(H1-.08)/(h-.08)])),0,0,0,q,H1-.08),{ry:s<0?PI:0,flip:turned(k)})}
   feet(k,coat(0x5d4a9a),[c-w+.10,c+w-.12],.66,.07,.07);void seed
@@ -151,10 +152,10 @@ export const french:Record<French,Wing>={
  },
  balloon({k,H},seed,pic){
   // The palace is a board cut along its roofs. On the right-hand side the balloon stands over it on two canes.
-  const c=.82,w=.57,h=1.02,t=coat(0xcdb98a),o:P2[]=[[c-w,.07],[c+w,.07],[c+w,h-.20],[c+w-.05,h-.10],[c+w*.40,h-.10],[c+w*.33,h-.16],[c+w*.28,h],[c-w*.28,h],[c-w*.33,h-.16],[c-w*.40,h-.10],[c-w+.05,h-.10],[c-w,h-.20]];k.cut(t,o,0,.045,{b:.003})
+  const c=.685,w=.57,h=1.02,t=coat(0xcdb98a),o:P2[]=[[c-w,.07],[c+w,.07],[c+w,h-.20],[c+w-.05,h-.10],[c+w*.40,h-.10],[c+w*.33,h-.16],[c+w*.28,h],[c-w*.28,h],[c-w*.33,h-.16],[c-w*.40,h-.10],[c-w+.05,h-.10],[c-w,h-.20]];k.cut(t,o,0,.045,{b:.003})
   const N=k.low?5:12;for(let i=0;i<N;i++){const a=i/N,b=(i+1)/N,m=(a+b)/2,e=Math.abs(m-.5)*2,top=e<.30?h-.01:h-.115-(e>.9?.05:0),H1=top-.08;for(const s of [1,-1])k.in(c-w+2*w*m,.08+H1/2,.0240*s,()=>k.face(art(pic('palace',[turned(k)!==(s<0)?1-b:a,0,1/N,H1/(h-.09)])),0,0,0,2*w/N,H1),{ry:s<0?PI:0,flip:turned(k)})}
   feet(k,coat(0xd8c9a0),[c-w+.10,c+w-.10],.70,.07,.07)
-  if(!turned(k)){const y=H+.36,R=.40,n=k.low?10:26,q=c+.06;for(const s of [-1,1])k.rod(M('wood',0x8a6a44,{wear:.4}),[q+s*.10,.10,-.05],[q+s*.10,y-.2,-.05],.014,.014,6);k.cut(coat(0x2767a4),ellipse(q,y,R,R*1.04,n),0,.05,{b:.006});const a=art(pic('balloon',[.03,.03,.94,.94]));for(const s of [1,-1])k.skin(a,k.low?8:16,k.low?3:6,(u,v)=>{const g=2*PI*u*s,e=v*.985;return [q+R*e*cos(g),y+R*1.04*e*sin(g),s*(.026+.09*Math.sqrt(max(0,1-e*e)))]},{back:false})
+  if(!turned(k)){const y=H+.33,R=.40,n=k.low?10:26,q=c+.06;for(const s of [-1,1])k.rod(M('wood',0x8a6a44,{wear:.4}),[q+s*.10,.10,-.05],[q+s*.10,y-.2,-.05],.014,.014,6);k.cut(coat(0x2767a4),ellipse(q,y,R,R*1.04,n),0,.05,{b:.006});const a=art(pic('balloon',[.03,.03,.94,.94]));for(const s of [1,-1])k.skin(a,k.low?8:16,k.low?3:6,(u,v)=>{const g=2*PI*u*s,e=v*.985;return [q+R*e*cos(g),y+R*1.04*e*sin(g),s*(.026+.09*Math.sqrt(max(0,1-e*e)))]},{back:false})
    for(const s of [-1,1])k.rod(coat(0xcaa04a),[q+s*.22,y-.36,0],[q+s*.09,y-.62,0],.006,.006,4);k.box(coat(0xb8342a),q,y-.68,0,.24,.13,.10,{b:.01});k.box(coat(0xe6b63a),q,y-.62,0,.27,.025,.13,{b:.006})}
   void seed
  },
@@ -177,7 +178,7 @@ export const french:Record<French,Wing>={
   tube(k,g,t=>[.52+.34*t,h-.36-.24*t-.12*sin(PI*t),.02],()=>.018,k.low?5:12,k.low?4:7);if(!k.low)for(let i=0;i<9;i++)k.ball(m,.54+.30*i/8,h-.36-.24*i/8-.12*sin(PI*i/8)-.012,.03,.026,7);void seed
  },
  heart({k,H},seed,pic){
-  const w=coat(0xf6f5f1),n=k.low?10:24,c=.80,l=turned(k),y=H*.52,cut=(o:P2[])=>{k.cut(w,o,0,.075,{b:.006})}
+  const w=coat(0xf6f5f1),n=k.low?10:24,c=.735,l=turned(k),y=H*.52,cut=(o:P2[])=>{k.cut(w,o,0,.075,{b:.006})}
   if(l){const o=Array.from({length:2*n},(_,i):P2=>{const t=2*PI*i/(2*n);return [c+.52*sin(t)**3,y+.05+(.0335*(13*cos(t)-5*cos(2*t)-2*cos(3*t)-cos(4*t)))]});cut(o.reverse())
    const p=art(pic('patch'));for(const s of [1,-1])k.skin(p,k.low?14:32,2,(u,v)=>{const t=2*PI*(s>0?1-u:u),e=.90*v;return [c+.52*e*sin(t)**3,y+.03+e*.0335*(13*cos(t)-5*cos(2*t)-2*cos(3*t)-cos(4*t)),s*.0385]},{back:false})}
   else{cut(ellipse(c,y,.52,H*.50,2*n));const t=[0x5a2a8c,0xe2702c,0xe3cf5a,0xf2ede6,0xd9a0cf,0x7a3f9e];for(const s of [1,-1])for(let i=0;i<14;i++){const a=2*PI*i/14,b=2*PI*(i+1)/14,P=(r:number,g:number):P2=>[c+.52*r*cos(g),y+H*.5*r*sin(g)];k.cut(coat(t[i%6]),[P(.42,a),P(.92,a),P(.92,(a+b)/2),P(.92,b),P(.42,b)],s*.038,.006,{b:0});k.cut(coat(t[(i+3)%6]),[P(.10,a),P(.36,a),P(.36,b),P(.10,b)],s*.038,.006,{b:0})}}

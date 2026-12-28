@@ -22,7 +22,9 @@ const siena=drawn(-3,oval(33,27.98,-71,8))
 // has 88 by 118. The gate end stays where every ring has it, the others come nearer.
 // The Etoile Royale of 2024: the rail of the summer's ring, 110 by 76 m. Its riders came in by a corner.
 const etoile=drawn(33,[[-38,60],[-38,-50],[38,-50],[38,60]])
-export const floors:Record<number,Floor>={4:siena,11:etoile,5:{half:22,north:41,south:59,gate:-13},8:{half:25,north:31,south:59,gate:-16}}
+// The lawn of the July show at Chantilly, 100 by 150 m between its boards. The riders wait at the south-west corner.
+const ecuries=drawn(40,[[-50,60],[-50,-90.7],[50,-90.7],[50,60]])
+export const floors:Record<number,Floor>={4:siena,11:etoile,12:ecuries,5:{half:22,north:41,south:59,gate:-13},8:{half:25,north:31,south:59,gate:-16}}
 // A hall whose courses are drawn before it is as narrow stands only here.
 export const planned:Record<number,Floor>={...floors}
 export const floorAt=(site?:number):Floor=>site===undefined?field:floors[site]??field

@@ -8,7 +8,7 @@ SITES = dict(
     versailles=dict(at=(48.814254, 2.084637, 111.6), tree=20, base=(0, 230, 25), sun=(143, 53), own=(-125, -140, 125, 145), sink=1.3, sea=-6.6, extra=[],
         marks=[dict(k='chateau', x=8, z=-2820, up=38, turn=0, s=1.5)]),
     # The grass ring before the Great Stables on the racecourse, its long axis towards the castle. Three in the afternoon in the middle of July.
-    chantilly=dict(at=(49.192315, 2.478685, 81.1), tree=16, sun=(129, 59), own=(-116, -140, 125, 160), extra=[]),
+    chantilly=dict(at=(49.192315, 2.478685, 81.1), tree=16, sun=(210, 59), own=(-140, -252, 190, 165), extra=[]),
     labaule=dict(at=(47.2893, -2.3995, 159), tree=14, fir=.6, sun=(264, 29), scatter=[(300, 1, 4, 420)], street=(14, 1)),
     hamburg=dict(at=(53.55616, 9.86266, 13), tree=17, sun=(118, 30)),
     stockholm=dict(at=(59.3452, 18.0790, 35), tree=14, sun=(140, 29), street=(11, 0), extra=[(-64.6, 0, 1.6, 142, 11.5, 10, 0, 0, ''), (64.6, 0, 1.6, 142, 11.5, 10, 0, 0, ''), (-52, -79.6, 26, 1.6, 11.5, 10, 0, 0, ''), (52, -79.6, 26, 1.6, 11.5, 10, 0, 0, ''), (-34, -84, 9, 9, 32, 10, 3, 0, 'Clock tower'), (34, -84, 9, 9, 32, 10, 3, 0, 'Tower'), (0, -88, 58, 9, 14, 10, 1, 0, 'Gate')]),

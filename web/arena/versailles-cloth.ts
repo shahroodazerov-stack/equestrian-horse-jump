@@ -2,11 +2,9 @@
 // big sheets that close the ends of the stands, the foot of the screens and the gable of the glass house. Teal,
 // petrol and a little pink in quarter circles, stripes and dots, as the summer of 2024 had it, with the name of the
 // place where the name of the Games was.
-import * as T from 'three'
 import {rand} from '../mesh'
-import type {P3} from './body'
+import {Cloths as Sheet,word,type Pen} from './real/cloth'
 
-type Pen=CanvasRenderingContext2D
 const teal='#138a97',petrol='#0d5876',navy='#123a5e',aqua='#7ccfd4',pale='#cfe9ea',pink='#e7a9dc',lilac='#b9a5e2',white='#f4f7f7'
 const W=4096,H=1024
 // Where each picture lies: x, y, width, height in dots, and how many metres a strip is long before it begins again.
@@ -26,7 +24,6 @@ function motif(c:Pen,k:number,s:number,a:string,b:string,r:()=>number){
  else if(k===6){c.moveTo(0,0);c.lineTo(s,0);c.lineTo(0,s);c.fill()}
  c.restore()
 }
-const word=(c:Pen,t:string,x:number,y:number,h:number,ink:string,gap=.16,align:CanvasTextAlign='left')=>{c.save();c.fillStyle=ink;c.font=`600 ${h*1.36}px "Barlow Condensed","Archivo Narrow",Arial,sans-serif`;c.textBaseline='alphabetic';c.letterSpacing=h*gap+'px';c.textAlign=align;c.fillText(t,x,y);c.restore()}
 function strip(c:Pen,h:number,ground:readonly string[],ink:readonly string[],every:number,r:()=>number){
  for(let x=0,i=0;x<W;i++){
   // Runs of pattern, a quiet field with the name between them.
@@ -47,22 +44,4 @@ const art:Record<string,(c:Pen,w:number,h:number)=>void>={
  pink:(c,w,h)=>{c.fillStyle=pink;c.fillRect(0,0,w,h);c.fillStyle='#fff';c.beginPath();c.arc(w*.5,h*.5,h*.30,0,7);c.fill();c.fillStyle=navy;c.beginPath();c.moveTo(w*.40,h*.36);c.lineTo(w*.64,h*.5);c.lineTo(w*.40,h*.64);c.fill()},
  aqua:(c,w,h)=>{c.fillStyle=aqua;c.fillRect(0,0,w,h);c.save();motif(c,1,h,aqua,teal,rand(2));c.translate(h,0);motif(c,6,w-h,aqua,petrol,rand(4));c.restore()}
 }
-export class Cloths{
- private p:number[]=[];private uv:number[]=[];private n:number[]=[]
- constructor(readonly low:boolean){}
- // Corners from the lower left, anticlockwise. A strip runs on by the metre from u0, a picture fits.
- quad(a:P3,b:P3,c:P3,d:P3,what:string,u0=0){
-  const [x,y,w,h,run]=at[what],l=Math.hypot(b[0]-a[0],b[2]-a[2]),u=(m:number)=>run?(u0+m)/run:(x+2+(w-4)*m/l)/W,foot=Math.min(a[1],b[1]),tall=Math.max(c[1],d[1])-foot||1,v=(p:P3,up:boolean)=>1-(y+h-1-(h-2)*(run?Number(up):what==='big'||what==='gable'?(p[1]-foot)/tall:Number(up)))/H
-  const e=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],f=[d[0]-a[0],d[1]-a[1],d[2]-a[2]],n=[e[1]*f[2]-e[2]*f[1],e[2]*f[0]-e[0]*f[2],e[0]*f[1]-e[1]*f[0]],k=Math.hypot(...n)||1
-  // The gable of a tent is narrower at its top than at its foot.
-  const dl=Math.hypot(d[0]-a[0],d[2]-a[2]),cl=Math.hypot(c[0]-a[0],c[2]-a[2]),A:[P3,number,number]=[a,u(0),v(a,false)],B:[P3,number,number]=[b,u(l),v(b,false)],C:[P3,number,number]=[c,u(run?l:Math.min(l,cl)),v(c,true)],D:[P3,number,number]=[d,u(run?0:dl),v(d,true)]
-  for(const [p,s,t] of [A,B,C,A,C,D]){this.p.push(...p);this.uv.push(s,t);this.n.push(n[0]/k,n[1]/k,n[2]/k)}
- }
- into(g:T.Object3D){
-  const c=document.createElement('canvas'),s=this.low?.5:1;c.width=W*s;c.height=H*s;const x=c.getContext('2d')!
-  for(const [k,[X,Y,w,h]] of Object.entries(at)){if(k==='plain')continue;x.save();x.setTransform(s,0,0,s,X*s,Y*s);x.beginPath();x.rect(0,0,w,h);x.clip();art[k](x,w,h);x.restore()}
-  const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.wrapS=T.RepeatWrapping;map.anisotropy=8
-  const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(this.p,3));q.setAttribute('normal',new T.Float32BufferAttribute(this.n,3));q.setAttribute('uv',new T.Float32BufferAttribute(this.uv,2))
-  const m=new T.Mesh(q,new T.MeshStandardMaterial({map,roughness:.78}));m.name='Printed cloth';m.receiveShadow=true;m.castShadow=!this.low;g.add(m);return m
- }
-}
+export class Cloths extends Sheet{constructor(low:boolean){super({wide:W,high:H,at,art,cut:['big','gable']},low)}}

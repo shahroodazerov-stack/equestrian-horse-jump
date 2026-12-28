@@ -4,7 +4,6 @@
 // palace a long way off. All of it was taken down that autumn. Our own signs hang where those of the Games hung.
 // Measures and sources: arenas/real/versailles in the project files.
 import * as T from 'three'
-import {drawn,flag} from '../flags'
 import {group,rand} from '../mesh'
 import {Body,type P3} from './body'
 import {Face} from './joinery'
@@ -13,6 +12,7 @@ import {pool} from './masonry'
 import {Print} from './parts'
 import type {Setting} from './places'
 import type {Built,Stage} from './real/stage'
+import {flagpoles} from './real/poles'
 import {walk} from './real/terrace'
 import {Tiers,alu,black,galv,night} from './real/tiers'
 import {paint,settle} from './surfaces'
@@ -52,16 +52,6 @@ class Hall extends Tiers{
  }
  // Cloth on this stand, in its own frame.
  hang(p:P3,q:P3,h0:number,h1:number,what:string,u0=0){const a=this.world(p),b=this.world(q);this.cloth.quad(a,b,[b[0],b[1]+h1,b[2]],[a[0],a[1]+h0,a[2]],what,u0)}
-}
-// Flags of the nations on slim poles. In the wind of a summer afternoon they stand out and fall again.
-function flags(b:Body,print:Print,at:readonly P3[],r:()=>number,low:boolean,h=4.2,first=0){
- const pole=paint('steel',0xe6e7e4),teams=['FRA','GBR','GER','USA','NED','SWE','IRL','BEL','SUI','ITA','ESP','BRA','MEX','JPN','AUS','POL','AUT','NOR','DEN','CAN','POR','FIN','NZL','UAE','CHN','GRE','ARG','KSA'].filter(drawn)
- at.forEach(([x,y,z],i)=>{
-  const team=teams[(first+i)%teams.length],f=print.face('flag'+team,96,64,c=>{c.save();c.scale(96/60,64/40);flag(c,team);c.restore()}),n=low?2:5,turn=-.35+.35*r(),dx=cos(turn),dz=sin(turn),drop=.25+.35*r(),ph=6*r()
-  b.pipe(pole,[[x,y-.6,z],[x,y+h,z]],.035,low?3:5)
-  const P=(u:number,v:number):P3=>{const w=.16*sin(u*6+ph)*u;return [x+dx*1.5*u*(1-.2*drop)-dz*w,y+h-.1-(1-v)-drop*u*u,z+dz*1.5*u+dx*w]}
-  for(let k=0;k<n;k++){const a=k/n,c=(k+1)/n;print.quad(P(a,0),P(c,0),P(c,1),P(a,1),f,[a,c]);print.quad(P(c,0),P(a,0),P(a,1),P(c,1),f,[c,a])}
- })
 }
 // White rails of plastic, three of them, with a post every two metres and a half.
 function rails(b:Body,p:readonly [number,number],q:readonly [number,number],low:boolean,y=0){
@@ -111,7 +101,7 @@ function* whole({sc,root,site,floor:ring,low,guests}:Stage,stage:Stage):Generato
   const guard=(p:P3,q:P3)=>t.guard(p,q,1.1,{bars:low?9:.3,every:2.2});guard([min(W,v),y[46],Z(46)],[max(W,v),y[46],Z(46)]);guard([min(v,u),y[39],Z(39)],[max(v,u),y[39],Z(39)]);guard([min(u,e),y[19],Z(19)],[max(u,e),y[19],Z(19)])
   for(const [x,j0,j1] of [[e,0,19],[u,20,39],[v,40,46],[W,8,46],[w,0,7]] as const)for(let j=j0;j<=j1;j+=8){const k=min(j1,j+7);guard([x,y[j],z[j]],[x,y[k],Z(k)])}
   // Flags of the riders' nations on the last row, and three poles with the lamps of the cameras.
-  flags(b,print,Array.from({length:8},(_,i)=>t.world([X(-65.6+i*2.2),y[46],Z(46)-.1])),r,low,4.2,s>0?6:14)
+  flagpoles(b,print,Array.from({length:8},(_,i)=>t.world([X(-65.6+i*2.2),y[46],Z(46)-.1])),{r,low,first:s>0?6:14})
   for(const a of [-62,-41,-19]){const [x,Y,z_]=t.world([X(a),y[46],Z(46)-.4]);b.pipe(galv(),[[x,Y-6,z_],[x,Y+5.2,z_]],.07,low?4:6);for(const k of [0,.5])b.slab(black(),x,Y+5.1-k,z_,.5,.34,.35)}
   // On the right the guests of the house have the last six rows for themselves: white boxes with sofas under small roofs.
   if(s>0)for(let i=0;i<6;i++){const c=X(-19+i*2.2),j=33,Y=y[j]+.35;for(const q of [c-1,c+1])for(const o of [Z(j),Z(j)-3])t.b.pipe(galv(),[[q,Y-.3,o],[q,Y+2.3,o]],.03,4);t.b.slab(paint('canvas',0xf4f3ee),c,Y+2.35,Z(j)-1.5,2.1,.1,3.2);t.b.slab(paint('canvas',0xf1efe9),c,Y+.35,Z(j)-1.2,1.8,.7,.8)}
@@ -132,7 +122,7 @@ function* whole({sc,root,site,floor:ring,low,guests}:Stage,stage:Stage):Generato
   // In the gap at the top the places of the reporters, under a roof of the same cloth.
   const Y=y[43]+.1,o=z[43];t.b.quad(paint('timber',0x4a4744),[1.6,Y,o],[11.2,Y,o],[11.2,Y,Z(49)],[1.6,Y,Z(49)]);for(const x of [1.8,6.4,11])for(const q of [o-.2,Z(49)+.2])t.b.pipe(galv(),[[x,Y,q],[x,Y+2.5,q]],.035,4);t.b.slab(paint('canvas',0x1b7f8e),6.4,Y+2.6,(o+Z(49))/2,9.9,.16,6.2)
   t.b.slab(paint('fibre',0x20262b),6.4,Y+.75,o-.9,9,.06,.7);for(let i=0;i<9;i++){t.b.slab(black(),2.4+i*1,Y+.98,o-.85,.5,.34,.05);t.person(2.4+i,Y,o-1.7,true)}
-  flags(b,print,Array.from({length:34},(_,i)=>t.world([i<17?-35.8+i*2.28:12+(i-17)*1.62,y[49],Z(49)-.1])),r,low)
+  flagpoles(b,print,Array.from({length:34},(_,i)=>t.world([i<17?-35.8+i*2.28:12+(i-17)*1.62,y[49],Z(49)-.1])),{r,low})
  }
  yield
  for(const s of [left,right,t]){s.end();yield}
