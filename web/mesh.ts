@@ -75,15 +75,19 @@ export function bake(r:T.Object3D,vertex=false,cell=0){
   // Nothing sawn has a perfectly sharp edge. The light it catches shows.
   const e=to.elements,w=[0,1,2].map(i=>Math.hypot(e[4*i],e[4*i+1],e[4*i+2])),thin=Math.min(...w)
   const ease=object.geometry===unit&&vertex&&!compact&&thin>.008&&Math.max(...w)<6
-  const g:T.BufferGeometry=ease?eased(w[0],w[1],w[2],Math.min(.007,thin*.22)):object.geometry.clone()
+  // A copy of the numbers. clone() would build a cylinder from its measures first and then write over it.
+  const g:T.BufferGeometry=ease?eased(w[0],w[1],w[2],Math.min(.007,thin*.22)):new T.BufferGeometry().copy(object.geometry)
   if(ease)to.scale(new T.Vector3(1/w[0],1/w[1],1/w[2]))
   if(!g.index)g.setIndex(Array.from({length:g.attributes.position.count},(_,i)=>i))
   if(vertex)g.setAttribute('along',lengthwise(g,to,g.attributes.position.count))
   g.applyMatrix4(to)
-  if(vertex&&!g.userData.preserveTint){let p=g.getAttribute('position'),arr=new Float32Array(p.count*3);for(let i=0;i<p.count;i++)m.color.toArray(arr,i*3)
-   g.setAttribute('color',new T.BufferAttribute(arr,3));g.deleteAttribute('uv')}
-  if(sheet&&m!==sheet)g.setAttribute('uv',new T.BufferAttribute(new Float32Array(g.attributes.position.count*2).fill(.75),2))
+  // A finish brings its own colour in four bytes, so the colour in plain numbers is only written where there is none.
   const own=vertex&&!sheet?finishing.dress?.(g,m,compact):undefined,key=own??(vertex?sheet??plain:m)
+  if(!own&&vertex&&!g.userData.preserveTint){
+   const {r,g:green,b}=m.color,n=g.attributes.position.count,ink=new Float32Array(n*3);for(let i=0;i<n;i++){ink[3*i]=r;ink[3*i+1]=green;ink[3*i+2]=b}
+   g.setAttribute('color',new T.BufferAttribute(ink,3));g.deleteAttribute('uv')
+  }
+  if(sheet&&m!==sheet)g.setAttribute('uv',new T.BufferAttribute(new Float32Array(g.attributes.position.count*2).fill(.75),2))
   if(!sets.has(key))sets.set(key,[])
   sets.get(key)!.push(g)
  })
