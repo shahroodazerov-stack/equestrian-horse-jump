@@ -58,7 +58,7 @@ function hedge(o:Wing){
  k.box(leafy,side*(w+.03),.82,z,.05,1.64,.07,{b:0});cups(o,chalk,1.62);pins(o,1.64)
 }
 const milk=new T.Color(1.1,1.08,1.0)
-const box_=(k:Craft,site:number,w:number,F:number,l:Leaves)=>{const h=min(F-.03,.42),W=w-.02;k.box(leafy,0,h/2+.02,0,2*W,h,.28,{b:0});for(const b of [1,-1])k.in(0,h/2+.02,b*.156,()=>k.face(print(site,'hedge'),0,0,0,min(2*W,2.2),min(h*.8,.30)),{ry:b<0?PI:0});coat({l},2*W*(h*2+.28)*.62,k.low?.13:.085,(u,v)=>{const x=(u-.5)*2*W;if(v<.4)return {p:[x,h+.02,(v/.4-.5)*.28],n:[0,1,0]};const s=v<.7?1:-1,e=(v-(v<.7?.4:.7))/.3;const side=Math.abs(x)>1.08||e>.86;return {p:[side?x:(x<0?-1:1)*(1.08+(W-1.08)*Math.abs(u-.5)*2),.02+h*e,s*.14],n:[0,0,s]}})}
+const box_=(k:Craft,site:number,w:number,F:number,l:Leaves)=>{const h=min(F-.03,.42),W=w-.02,top=min(h+.02,F-(k.low?.16:.10));k.box(leafy,0,h/2+.02,0,2*W,h,.28,{b:0});for(const b of [1,-1])k.in(0,h/2+.02,b*.156,()=>k.face(print(site,'hedge'),0,0,0,min(2*W,2.2),min(h*.8,.30)),{ry:b<0?PI:0});coat({l},2*W*(h*2+.28)*.62,k.low?.13:.085,(u,v)=>{const x=(u-.5)*2*W;if(v<.4)return {p:[x,top,(v/.4-.5)*.28],n:[0,1,0]};const s=v<.7?1:-1,e=(v-(v<.7?.4:.7))/.3;const side=Math.abs(x)>1.08||e>.86;return {p:[side?x:(x<0?-1:1)*(1.08+(W-1.08)*Math.abs(u-.5)*2),.02+(top-.02)*e,s*.14],n:[0,0,s]}})}
 // Turquoise laths laid on each other, wide at the foot and at the head and narrow between.
 function ribs(o:Wing){
  const {k,side,w,z,low}=o,n=low?9:22,H=1.74,m=painted(0x6fc0c4,{wear:.30,rough:.46}),dark=painted(0x4d9ca3,{wear:.2});for(let i=0;i<n;i++){const t=(i+.5)/n,a=.44+.30*Math.abs(t*2-1.05)**2.2+(i%2?.0:.03),d=.34+.12*Math.abs(t*2-1.05)**2;k.box(i%2?dark:m,side*(w+.05+.37),.03+H*t,z,a+(i%2?-.03:.02),H/n*(i%2?.96:1.0),d+(i%2?-.03:.02),{b:low?0:.006})}

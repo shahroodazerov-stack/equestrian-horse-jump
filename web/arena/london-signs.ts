@@ -28,7 +28,7 @@ export const panels:readonly Panel[]=[
  {w:5.8,draw:(c,w,h)=>{fill(c,w,h,lagoon);say(c,'TITE STREET',w/2,h*.36,h*.23,{face:book,weight:500,gap:.10});say(c,'SPARKLING',w/2,h*.66,h*.36,{face:book,weight:600,gap:.16})}}, // 3 turquoise
  {w:7.7,draw:(c,w,h)=>{fill(c,w,h,ink);say(c,'TWO THOUSAND SECONDS A SEASON',w*.36,h*.40,h*.19,{weight:500,align:'center'});say(c,'BELLAMY HORSEBOXES',w*.36,h*.68,h*.24,{weight:700});c.strokeStyle='#d7d9da';c.lineWidth=h*.03;c.strokeRect(w*.74,h*.26,w*.2,h*.48);say(c,'V. 7',w*.84,h*.52,h*.32,{weight:800})}},  // 4 black
  {w:5.8,draw:(c,w,h)=>{fill(c,w,h,'#2a2d33');say(c,'Garrod & Sons',w/2,h*.42,h*.44,{face:book,weight:600});say(c,'FARRIERS  SW1',w/2,h*.78,h*.16,{gap:.16,weight:500})}},                                      // 5 wood shavings black
- {w:5.8,draw:(c,w,h)=>{fill(c,w,h,'#3f92b9');say(c,'THE PHEASANTRY',w/2,h*.53,h*.40,{weight:650,gap:.10})}},                 // 6 blue
+ {w:5.8,draw:(c,w,h)=>{fill(c,w,h,'#3f92b9');say(c,'FLOOD STREET',w/2,h*.53,h*.40,{weight:650,gap:.10})}},                 // 6 blue
  {w:3.9,draw:(c,w,h)=>{fill(c,w,h,'#a72a35');say(c,'KING’S ROAD',w/2,h*.40,h*.30);say(c,'SADDLERY',w/2,h*.72,h*.24,{weight:450,gap:.2})}},   // 7 red
  {w:3.9,draw:(c,w,h)=>{fill(c,w,h,'#cfd6da');say(c,'swan walk',w/2,h*.40,h*.36,{ink:'#22335f',face:book,weight:600});say(c,'physic garden tea',w/2,h*.74,h*.17,{ink:'#22335f',weight:500})}}, // 8 pale
  {w:7.7,draw:(c,w,h)=>{fill(c,w,h,deep);say(c,'GRAND PRIX OF LONDON',w*.42,h*.38,h*.27,{weight:700});say(c,'SATURDAY  1.60 M',w*.42,h*.70,h*.19,{weight:450,gap:.1});jack(c,w*.86,h*.52,h*.86)}} // 9 the class
