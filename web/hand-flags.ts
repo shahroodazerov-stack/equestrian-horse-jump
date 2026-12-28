@@ -93,8 +93,10 @@ export function handFlags(sc:T.Scene,bays:Bay[],course?:Course){
  // can be seen. (The second of the cast that holds a flag, see terrace.ts.)
  const bearers=bays.flatMap(b=>b.people).filter(p=>p.team!==undefined&&p.grip&&!((p.rise??0)>.3)),painted:typeof bearers=[]
  if(bearers.length>=16)for(const p of bearers.filter(p=>p.team===5&&Math.floor((p.phase*7.31%1)*3)===1).sort((a,b)=>a.y-b.y))if(painted.length<4&&painted.every(q=>Math.hypot(p.x-q.x,p.z-q.z)>15))painted.push(p)
+ // Some shows are watched with a glass in the hand, and nobody has brought a flag.
+ const quiet=!course?.home&&placeOf(course).flags===0
  const fans=bays.flatMap(b=>b.people).flatMap(p=>{
-  const {team,grip,yaw,phase,shade}=p
+  const {team,grip,yaw,phase,shade}=p;if(quiet)return []
   if(team===undefined||!grip||painted.includes(p))return []
   const local=team===5
   const width=team===4?9:team===3?18:14,rows=local?5:team===4?7:team===2?9:team===3?6:3,start=colors.length/3

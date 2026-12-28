@@ -70,15 +70,17 @@ export function formerly(site:number):Course[]{
  return [finals[site],tour[site][1],tour[site][0],challenges[site],...tracks]
 }
 // The times of day a venue can be ridden at, in their order. The two halls and the night class in
-// Doha have one light only, and these seven have a night class under floodlights.
+// Doha have one light only, and these have a night class under floodlights.
 export type Hour='morning'|'day'|'evening'|'night'
-const lit=['athens','wellington','calgary','mexico','sydney','newyork','rome','monaco']
+const lit=['athens','wellington','calgary','mexico','sydney','newyork','rome','monaco','cascais']
 export const floodlit=(site:number)=>lit.includes(stops[site]?.place??'')
 export const hours=(site:number):Hour[]=>stops[site].scene==='crescent'?['night']:!stops[site].place?['day']:floodlit(site)?['day','evening','night']:['day','evening']
 // These are best known in their last light, so they are offered in it first. A place that
 // has the low sun in its day already does not stand here.
 const byEvening=['newyork','ramatuelle']
-export const firstHour=(site:number):Hour=>byEvening.includes(stops[site]?.place??'')?'evening':hours(site)[0]
+// The Grand Prix of Cascais begins at nine in the evening.
+const byNight=['cascais']
+export const firstHour=(site:number):Hour=>byNight.includes(stops[site]?.place??'')?'night':byEvening.includes(stops[site]?.place??'')?'evening':hours(site)[0]
 // Any course of a venue by its name, whether as planned or built to the
 // height of a career class.
 const named=(id:string,list:readonly Course[])=>list.find(c=>c.id===id)??variant(id,list)

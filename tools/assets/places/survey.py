@@ -163,7 +163,7 @@ def skyline(src, name, lat, lon, bearing, tiles):
                 seen.add(key); low = number(t.get('min_height')) or 0; ring = list(q.simplify(2.4 if town else 1.6).exterior.coords)[:-1]
                 if len(ring) < 3: continue
                 if Polygon(ring).exterior.is_ccw: ring = ring[::-1]
-                out.append(dict(k=1 if town and h < 60 else 2, h=round(h + (6 if town else 0), 1), b=round(low, 1), y=round(y - 6, 1) if town else 0, r=3 if t.get('roof:shape') in ('pyramidal', 'spire') else 0, c=t.get('building:colour', ''), rc='', m=t.get('building:material', ''), n=t.get('name', '')[:40], p=[round(v, 1) for q_ in ring for v in q_]))
+                out.append(dict(k=1 if town and h < 60 else 2, h=round(h + (6 if town else 0), 1), b=round(low, 1), y=round(y - 6, 1) if town else 0, r=3 if t.get('roof:shape') in ('pyramidal', 'spire') else 0, c=t.get('building:colour', ''), rc='', m=t.get('building:material', ''), n=t.get('name', '')[:40], p=[round(v, 1) for q_ in ring for v in q_]))  # '-': a chapel without a tower
     # A landmark on the axis of the ring: latitude, longitude, width, depth, height and what it stands on.
     for la, lo, w, d, h, up, turn, label in SITES[name].get('vista', []):
         z = (la - lat) * 111320; e = (lo - lon) * 111320 * math.cos(math.radians(lat)); b = math.radians(bearing); X, Z = e * math.cos(b) - z * math.sin(b), -(e * math.sin(b) + z * math.cos(b)); t = math.radians(turn)
@@ -282,7 +282,7 @@ def survey(src, tiles, out, name, plan):
             y = min(ground(x, z) for x, z in ring_[::max(1, len(ring_) // 6)]) if len(ring_) else 0
             for o_, t_, *_ in s.get('plateau', []):
                 if Polygon(o_).buffer(6).contains(c): y = max(y, t_ - 1.2)
-            book.append(dict(k=KINDS.index(kind), h=round(h, 1), b=round(low, 1), y=round(y, 1), r=shape, c=t.get('building:colour', ''), rc=t.get('roof:colour', ''), m=t.get('building:material', ''), n=t.get('name', '')[:40], p=[round(v, 1) for q_ in ring_ for v in q_])); free.append(q)
+            book.append(dict(k=KINDS.index(kind), h=round(h, 1), b=round(low, 1), y=round(y, 1), r=shape, c=t.get('building:colour', ''), rc=t.get('roof:colour', ''), m=t.get('building:material', ''), n='-' if kind == 'church' and s.get('chapels') else t.get('name', '')[:40], p=[round(v, 1) for q_ in ring_ for v in q_])); free.append(q)
     for x, z, w_, d_, h_, k_, r_, y_, nm in s.get('extra', []):       # blocks the map lacks: centre, width, depth, height, kind, roof shape, level, name
         p_ = [(x - w_ / 2, z - d_ / 2), (x - w_ / 2, z + d_ / 2), (x + w_ / 2, z + d_ / 2), (x + w_ / 2, z - d_ / 2)]
         if Polygon(p_).exterior.is_ccw: p_ = p_[::-1]

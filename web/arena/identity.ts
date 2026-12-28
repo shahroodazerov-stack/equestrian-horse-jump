@@ -45,7 +45,7 @@ export const identities:Identity[]=[
  row([0x5f7f8d,0xe9c347,0xa9542f],'bridge','tin-tank','road-sign','timber',['red','yellow'],['yellow','orange']),
  row([0xb9643c,0xe8cfa3,0x5d2e20],'tomb','boulders','sandstone','none',['apricot','white'],['apricot','apricot']),
  row([0x1f74a8,0xfaf6ec,0x1a2747],'lateen','white-jar','folding-board','none',['white','pink'],['lilac','violet']),
- row([0x2456a4,0xfaf8f1,0xe5b444],'tile-ship','tile-box','painted-tile','none',['lilac','violet'],['white','white']),
+ row([0x18284a,0xf6f5f1,0x6f757b],'tile-ship','cube','folding-board','none',['orange','white'],['white','lilac']),
  row([0xfaf7ee,0x2a63a3,0xc4532c],'white-arch','pot-wall','white-pier','none',['red','pink'],['rose','red']),
  row([0x1f7f95,0xe9b53a,0xc9432f],'tile-serpent','broken-tile','medallion','iron-lamp',['yellow','orange'],['violet','lilac'])
 ]

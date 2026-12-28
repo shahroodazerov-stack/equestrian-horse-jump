@@ -35,7 +35,7 @@ const plots:Record<string,Turf>={
  stgallen:  row([.084,.154,.045],[.123,.174,.056],.08,.16,.15,.42,.14,.60),
  rotterdam: row([.081,.148,.052],[.123,.170,.062],.10,.17,.30,.24,.10,.55),
  falsterbo: row([.101,.146,.063],[.167,.174,.090],.36,.14,.14,.48,.08,.65),
- cascais:   row([.106,.154,.049],[.174,.180,.078],.36,.17,.24,.24,.14,.50),
+ cascais:   row([.090,.166,.076],[.138,.190,.098],.15,.17,.24,.22,.14,.20),
  barcelona: row([.099,.154,.049],[.161,.178,.071],.28,.18,.34,.18,.12,.55),
 }
 // Seen in daylight the greens were a shade too emerald: photographs of show rings are more olive.

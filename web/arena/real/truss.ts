@@ -93,11 +93,11 @@ export function screenFrame(k:Work,o:{x:number,z:number,y?:number,yaw:number,w:n
 // ---------------------------------------------------------------- flags
 export type Pole={x:number,z:number,y?:number,h:number,team:string,w?:number}
 // Flags on white poles in one wind. The cloth of all of them is one mesh, and the wind is worked out on the card.
-export function flags(s:Stage,k:Work,list:readonly Pole[],o:{wind?:number,force?:number,pole?:number,r?:number}={}){
+export function flags(s:Stage,k:Work,list:readonly Pole[],o:{wind?:number,force?:number,pole?:number,r?:number,own?:Record<string,(c:CanvasRenderingContext2D)=>void>}={}){
  const {low}=k,m=paint('steel',o.pole??0xe9e9e4),nx=low?5:9,ny=low?2:4,teams=[...new Set(list.map(p=>p.team))],cols=4,rows=ceil(teams.length/cols),cw=low?96:180,ch=cw*2/3
  for(const p of list){k.b.pipe(m,[[p.x,p.y??0,p.z],[p.x,(p.y??0)+p.h,p.z]],o.r??.045,low?4:7,.026);k.b.turn(paint('zinc',0xd8d8d2),p.x,p.z,[[0,(p.y??0)+p.h],[.06,(p.y??0)+p.h+.05],[0,(p.y??0)+p.h+.1]],5)}
  const e=document.createElement('canvas');e.width=cols*cw;e.height=rows*ch;const c=e.getContext('2d')!
- teams.forEach((t,i)=>{c.save();c.translate(i%cols*cw,floor(i/cols)*ch);c.scale(cw/60,ch/40);flag(c,t);c.restore()})
+ teams.forEach((t,i)=>{c.save();c.translate(i%cols*cw,floor(i/cols)*ch);c.scale(cw/60,ch/40);const own=o.own?.[t];if(own)own(c);else flag(c,t);c.restore()})
  const map=new T.CanvasTexture(e);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
  const P:number[]=[],U:number[]=[],W:number[]=[],I:number[]=[]
  list.forEach((p,i)=>{const t=teams.indexOf(p.team),cu=t%cols,cv=floor(t/cols),w=p.w??1.5,h=w*2/3,o0=P.length/3

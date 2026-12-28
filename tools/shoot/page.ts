@@ -126,7 +126,7 @@ export async function open(canvas:HTMLCanvasElement){
   if(next!==key){
    key='';visited.clear()
    // A small hall has courses of its own, the practice tracks do not fit into it.
-   const hall=floors[site]?coursesAt(site)[ring??0]:undefined
+   const real=site>99&&site<200?site-90:site,hall=floors[real]?coursesAt(real)[ring??0]:undefined
    run=hall?(rides_[hall.id]??=new Run(wasm,hall,0,1)):site===10?court:site===11?(field??=new Run(old,xc,0,trace.help,0,0,trace)):site>=200?(rides_[site+':'+mount]??=ridden(countryOf(site),mount%3)):ring===undefined?round?whole():arena:(rings[ring]??=new Run(wasm,tracks[ring],0,1))
    if(ask.course)run=played[[ask.course,mount,ask.rider].join()]??=await play(homely(ask.course,site),mount,ask.rider??['good'])
    else if(ask.rider)run=played[[site>=200?site:ring,mount,ask.rider].join()]??=await play(hall??(site>=200?countryOf(site):ring===undefined?schooling:tracks[ring]),mount,ask.rider)

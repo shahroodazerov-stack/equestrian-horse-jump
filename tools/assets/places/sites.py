@@ -11,7 +11,7 @@ SITES = dict(
     stockholm=dict(at=(59.3452, 18.0790, 35), tree=14, sun=(140, 29), street=(11, 0), extra=[(-64.6, 0, 1.6, 142, 11.5, 10, 0, 0, ''), (64.6, 0, 1.6, 142, 11.5, 10, 0, 0, ''), (-52, -79.6, 26, 1.6, 11.5, 10, 0, 0, ''), (52, -79.6, 26, 1.6, 11.5, 10, 0, 0, ''), (-34, -84, 9, 9, 32, 10, 3, 0, 'Clock tower'), (34, -84, 9, 9, 32, 10, 3, 0, 'Tower'), (0, -88, 58, 9, 14, 10, 1, 0, 'Gate')]),
     stgallen=dict(at=(47.41030, 9.30468, 134), tree=15, sun=(239, 28), scatter=[(260, 0, 3, 500)]),
     rotterdam=dict(at=(51.9380, 4.5250, 20), tree=16, level=.4, flat=True, sun=(125, 30)),
-    falsterbo=dict(at=(55.39948, 12.85517, 35), tree=8, coast=True, level=.5, flat=True, sun=(140, 28), scatter=[(260, 1, 5, 420), (400, 3, 5, 360)]),
+    falsterbo=dict(at=(55.3995472, 12.8553069, 214), tree=8, coast=True, level=.5, flat=True, sun=(140, 28), scatter=[(260, 1, 5, 420), (400, 3, 5, 360)]),
     wellington=dict(at=(26.63365, -80.27310, 317), tree=9, level=.2, flat=True, base=(0, 255, 0), sun=(95, 25), scatter=[(700, 2, 3, 520), (400, 0, 4, 520)], street=(13, 2)),
     miami=dict(at=(25.7970, -80.1262, 0), tree=8, flatroofs=True, coast=True, level=.12, flat=True, apron=(0, 0, 255), base=(0, 0, 255), sun=(105, 30), scatter=[(220, 2, 2, 420)], street=(12, 2)),
     newyork=dict(at=(40.6900, -74.0165, 25), tree=12, coast=True, level=.15, flat=True, flatroofs=True, sun=(130, 28), cut=[(-829, -2439, 45)], marks=[('liberty', 40.68925, -74.0445, 0, 140), dict(k='freedom', x=-829, z=-2439, up=0, turn=20)]),
@@ -32,7 +32,7 @@ SITES = dict(
     # tent on the right, the park ahead.
     cascais=dict(at=(38.693700, -9.424882, 173.5), rail=[(-7, 60), (-16.5, 57), (-25, 49.5), (-30.5, 41.5), (-33, 30), (-33.6, 5), (-34, -20), (-33, -30), (-29, -38.5), (-21.5, -46), (-10, -51), (1, -52.3), (13, -49.5), (25, -41), (31, -33), (33, -22), (34, 10), (34.6, 30), (34, 43), (30, 53), (22, 60)],
         taken=[[(-53, -37), (-53, 50), (-30, 50), (-30, -37)], [(32, -40), (32, 44), (55, 44), (55, -40)], [(8, 58), (8, 69), (58, 69), (58, 51), (34, 47)], [(-20, 56), (-20, 63.5), (9, 63.5), (9, 58)], [(-32, -36), (-31, -46), (-23, -52), (-10, -57), (3, -58), (16, -56), (32, -43), (34, -30)]], graded=(40, 160),
-        tree=11, coast=True, sun=(262, 38), crowns=420., trees=5200, street=(14, 1)),
+        tree=11, coast=True, sun=(262, 38), crowns=420., trees=5200, street=(14, 1), chapels=True),
     vejer=dict(at=(36.23992, -5.91583, 98), tree=7, base=(0, 90, 165), sun=(203, 30), scatter=[(900, 0, 2, 620), (260, 1, 3, 420), (900, 3, 4, 420)], vines=True),
     barcelona=dict(at=(41.38290, 2.11131, 135), tree=11, flatroofs=True, sun=(240, 29), street=(11, 0), scatter=[(160, 2, 2, 380), (200, 1, 3, 420)]),
     # The first ten. Their own stands and landmarks are built by hand; the survey supplies what lies around them.

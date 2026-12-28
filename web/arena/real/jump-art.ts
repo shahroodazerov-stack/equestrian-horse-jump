@@ -39,3 +39,33 @@ export function tour(o:Firm):Record<string,Cell>{
   plank:[7,3,1,3,c=>{c.fillStyle='#f0b51d';c.fillRect(0,0,1,3)}]
  }
 }
+// Cascais: what the tour brings, and what the town, the riding school and the sadler of the place have put up.
+export function coast(o:Firm):Record<string,Cell>{
+ const {town,firm,paint,second,accent}=o,{dial,ring:mark_,name:plate,band,bandTown}=tour(o),upward=(c:Pen,t:string,x:number,y:number,s:number,ink:string,font:string,w:number)=>{c.save();c.translate(x,y);c.rotate(PI/2);say(c,t,0,0,s,ink,font,w);c.restore()}
+ return {
+  dial,ring:mark_,band,bandTown,name:[6,7,1,1,plate[4]],
+  guild:[4,6,2,2,c=>{
+   c.fillStyle=paint;c.fillRect(0,0,1,1);const edge=(k:string,w:number,s:number)=>{c.strokeStyle=k;c.lineWidth=w;c.beginPath();c.moveTo(.5-.36*s,.5+.36*s);c.quadraticCurveTo(.5-.18*s,.5+.36*s,.5,.5+.45*s);c.quadraticCurveTo(.5+.18*s,.5+.36*s,.5+.36*s,.5+.36*s);c.lineTo(.5+.36*s,.5-.02*s);c.quadraticCurveTo(.5+.34*s,.5-.30*s,.5,.5-.46*s);c.quadraticCurveTo(.5-.34*s,.5-.30*s,.5-.36*s,.5-.02*s);c.closePath();c.stroke()}
+   edge('#f4f4f0',.030,1);edge('#f4f4f0',.008,.88);horse(c,'#f4f4f0',.5,.52,.36);say(c,'1.60',.5,.25,.11,'#f4f4f0',sans,.4)}],
+  spine:[2,0,1,6,c=>{c.fillStyle='#f6f5f1';c.fillRect(0,0,1,6);upward(c,firm,.5,3,.92,paint,serif,5.2)}],
+  up:[7,3,1,3,c=>{c.fillStyle='#f6f5f1';c.fillRect(0,0,1,3);upward(c,town,.52,1.5,.66,'#1b1d20',sans,2.7)}],
+  coast:[5,2,3,1,c=>{c.fillStyle='#f6f5f1';c.fillRect(0,0,1,1);say(c,'Hipódromo Municipal Manuel Possolo',.5,.5,.20,'#2b2e33',serif.replace('640','460'),.96,1/3)}],
+  town:[3,1,2,1,c=>{c.fillStyle='#f6f5f1';c.fillRect(0,0,1,1);say(c,town,.5,.5,.80,'#1b1d20',sans,.92,.23)}],
+  bandDark:[3,0,2,1,c=>{c.fillStyle=second;c.fillRect(0,0,1,1);say(c,firm,.5,.5,.74,'#f4f4f0',serif,.92,.21)}]
+ }
+}
+// Falsterbo: the crest of the show, a saddler from the coast, a feed merchant, a firm of timber.
+export function heath(o:Firm&{saddler:string,feed:string}):Record<string,Cell>{
+ const {town,paint,saddler,feed}=o,{dial,ring:mark_,name:plate,band,bandTown}=tour(o),upward=(c:Pen,t:string,x:number,y:number,s:number,ink:string,font:string,w:number)=>{c.save();c.translate(x,y);c.rotate(PI/2);say(c,t,0,0,s,ink,font,w);c.restore()},oval=(c:Pen,k:string,w:number,a:number,b:number)=>{c.strokeStyle=k;c.lineWidth=w;c.beginPath();c.ellipse(.5,1.02,a,b,0,0,2*PI);c.stroke()}
+ return {
+  dial,ring:mark_,band,bandTown,name:[6,7,1,1,plate[4]],
+  crest:[0,2,2,4,c=>{
+   c.fillStyle='#f8f7f3';c.fillRect(0,0,1,2);oval(c,'#a5813f',.020,.44,.86);oval(c,'#a5813f',.008,.405,.815);say(c,town,.5,1.60,.125,'#20242c',serif,.62);say(c,'HORSE SHOW',.5,.47,.080,'#20242c',serif,.56)
+   c.fillStyle='#1b2234';c.beginPath();c.ellipse(.5,1.06,.215,.36,0,0,2*PI);c.fill();c.strokeStyle='#a5813f';c.lineWidth=.014;c.stroke();horse(c,'#ece6d6',.5,1.10,.24);for(const e of [-1,1])for(let i=0;i<6;i++){const a=.35+i*.30;poly(c,'#a5813f',[[.5+e*.25*sin(a),1.06-.42*cos(a)],[.5+e*(.25*sin(a)+.055),1.06-.42*cos(a)+.045],[.5+e*(.25*sin(a)+.012),1.06-.42*cos(a)+.075]])}
+   say(c,'1920',.5,.66,.066,'#a5813f',serif,.3)}],
+  label:[3,3,2,3,c=>{c.fillStyle='#e9eae6';c.fillRect(0,0,1,1.5);c.fillStyle='#17191b';for(const x of [.045,.925])c.fillRect(x,0,.030,1.5);say(c,feed,.5,1.27,.20,'#17191b',sans,.66);disc(c,'#9dbcae',.5,.80,.215);horse(c,'#e9eae6',.5,.82,.22);say(c,'STERLING',.40,.42,.075,'#17191b',sans,.5);say(c,'havre och hö',.40,.32,.060,'#17191b',serif,.5);for(let i=0;i<4;i++){c.fillStyle='rgba(23,25,27,.7)';c.fillRect(.15,.22-.035*i,.42-.07*(i%3),.010)}}],
+  tablet:[3,0,2,3,c=>{c.fillStyle='#1c5138';c.fillRect(0,0,1,1.5);c.strokeStyle='#d6b94c';c.lineWidth=.024;c.strokeRect(.055,-.1,.89,1.70);pennant(c,'#d6b94c',.5,1.14,.17);say(c,'STRANDGÅRDEN',.5,.90,.115,'#d6b94c',serif,.74)}],
+  stair:[2,0,1,6,c=>{c.fillStyle='#f6f5f1';c.fillRect(0,0,1,6);upward(c,saddler,.5,2.7,.98,'#1f4a34',serif,4.6)}],
+  up:[7,3,1,3,c=>{c.fillStyle='#f6f5f1';c.fillRect(0,0,1,3);upward(c,town,.52,1.5,.44,'#6d7075',serif,2.6)}]
+ }
+}

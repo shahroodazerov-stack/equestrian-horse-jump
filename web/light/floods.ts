@@ -15,6 +15,10 @@ export const floods:Record<string,Floods>={
  wellington:{key:2,rim:6,strength:[4.7,2.7],ground:2.5,beam:38,field:74,list:[
   mast(-27,-62,27,-12,-22,.9,5300),mast(28,-64.5,27,14,-24,.9),mast(75.5,-23,27,16,-12,1.25,5900),mast(76.5,26,27,14,14,1.25),
   mast(31,75.5,27,12,30,.9,5200),mast(-24,77,27,-14,32,.9),mast(-69,37.2,27,-16,18,1.05,5500),mast(-70.5,-13,27,-15,-10,1.05,5800)]},
+ // The four masts of the town's own ground, 24.5 m, three rows of five on each. The Grand Prix is ridden under them at nine
+ // in the evening: grass bright green, and behind the stand nothing but the flags.
+ cascais:{key:0,rim:2,strength:[2.9,2.0],ground:1.55,beam:46,field:88,list:[
+  mast(-40.4,-28.6,24,-4,-16,1.5,5300),mast(-39.6,51.4,24,-4,22,1.5,5500),mast(44.6,-31.6,24,6,-16,1.5,5200),mast(47.4,57.2,24,6,24,1.45,5600)]},
  // Port Hercule: no masts, only what hangs on truss for the week, eleven metres up. Five short towers on the wall in front of
  // the guests, the beam over the big screen, two towers at the harbour end, one behind the pagodas and a bar over the judges.
  monaco:{key:2,rim:6,strength:[2.7,1.9],ground:3.3,beam:66,field:118,list:[
