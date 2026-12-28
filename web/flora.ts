@@ -245,12 +245,13 @@ export function herbage(sc:T.Scene,capacity:number){
 
 // The same three levels for a list of kinds from any of the four sheets.
 const october=new Set(['bracken','dock','thistle','rush','nettle']),southern=new Set(['lavandin','campo','window','heliconia','taro','fronds','lupin'])
-export function undergrowth(sc:T.Scene,kinds_:readonly string[],capacity:number,low=false){
+// `rooms`: how many of one kind there can be in each level, or one number for all three.
+export function undergrowth(sc:T.Scene,kinds_:readonly string[],rooms:number|readonly number[],low=false){
  if(!wild||!country||!parkland||!warm)return undefined
  const air={value:new T.Vector3()},own=new Set<string>(herbs),sheets=[wild,country,parkland,warm],mats=sheets.map(map=>leafage(map,air,true,true))
  const cast=sheets.map(map=>new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map,alphaTest:.4,side:T.DoubleSide}))
  const levels=kinds_.map(kind=>['','-far','-thin'].map((end,k)=>{
-  const old=own.has(kind),page=old?0:october.has(kind)?2:southern.has(kind)?3:1,g=shapes.get((old?'':'wilds-')+kind+end)!.clone(),season=new T.InstancedBufferAttribute(new Float32Array(3*capacity),3).setUsage(T.DynamicDrawUsage)
+  const capacity=typeof rooms==='number'?rooms:rooms[k],old=own.has(kind),page=old?0:october.has(kind)?2:southern.has(kind)?3:1,g=shapes.get((old?'':'wilds-')+kind+end)!.clone(),season=new T.InstancedBufferAttribute(new Float32Array(3*capacity),3).setUsage(T.DynamicDrawUsage)
   g.setAttribute('season',season)
   const m=new T.InstancedMesh(g,mats[page],capacity);dissolve(m,mats[page]);m.count=0;m.name='Undergrowth · '+kind+end;m.frustumCulled=false;m.receiveShadow=true;/* On Performance a frond is thinner than its own shadow would be, so herbs cast none there. */m.castShadow=!low&&k<2&&kind!=='leaves'&&kind!=='petals';m.customDepthMaterial=cast[page]
   if(m.castShadow)thinShadow(m,k?.42:.34)

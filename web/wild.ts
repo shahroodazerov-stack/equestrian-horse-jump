@@ -405,9 +405,12 @@ function aheadOnly(root:T.Object3D){
 // Plants around the rider in three levels of detail.
 // What does not grow in the shade of a room, and two whose smooth leaves are white mirrors where a spot of sun hits them there.
 const sunny=/^(heliconia|campo|lupin|thistle|heather|rush|dock|window|taro)$/,gloss=/^(window|taro)$/
-function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,fields:readonly Field[],low:boolean){
+export function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,fields:readonly Field[],low:boolean){
  const {b,c}=r,kinds:string[]=[...new Set(b.herbs.map(h=>h[0])),...(fields.length?['lavandin']:[])],rows=kinds.length-1,width=9,sown=c.land!=='blossom'&&c.land!=='jungle'&&b.herbs.some(h=>stand[h[0]]),range=low?sown?4:3:5,grid=2*range+3,amount=low?sown?84:52:c.land==='shore'?104:c.land==='blossom'?90:116,capacity=grid*grid*amount
- const live=undergrowth(sc,kinds,capacity,low);if(!live)return
+ // Each kind has room for as many as can stand that near, all of them of this kind. Each level had room for the whole country before: thirty
+ // million bytes here, as many on the card, and again for the shadows. Whoever finds the finer level full (a long lens does that) takes the next one.
+ const within=(metres:number)=>Math.ceil(Math.min(capacity,(2*metres/width+2)**2*amount)),rooms=[within(low?0:9),within(low?9:20),Math.ceil(Math.min((2*range+1)**2*amount,1.2*Math.PI*(range*width)**2/width**2*amount))]
+ const live=undergrowth(sc,kinds,rooms,low);if(!live)return
  const roots=new Float32Array(16*capacity),tints=new Float32Array(3*capacity),kind=new Uint8Array(capacity),cells=Array.from({length:grid*grid},()=>({x:Infinity,v:Infinity})),wrap=(n:number)=>(n%grid+grid)%grid
  const matrix=new T.Matrix4(),size=new T.Vector3(),lean=new T.Matrix4(),seen=new T.Vector3(Infinity,0,0);let hx=0,hv=0,rx=0,rv=0,away=false,oa=Infinity,ob=Infinity,stale=true
  const {r:river,f,l}=riverOf(c)!,reeds=kinds.indexOf(kinds.includes('rush')?'rush':'tall'),moor=c.land==='heather',west=c.land==='alps',japan=c.land==='blossom',habit=(k:string)=>japan?underCherries[k]:k==='heather'&&!moor?undefined:stand[k],planned=!japan&&b.herbs.some(h=>habit(h[0])),
@@ -477,8 +480,9 @@ function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,fields:read
     // Squares of the ring outside have nothing within reach.
     if(i%amount===0){const c=cells[i/amount|0];if(Math.max(Math.abs(c.x-oa),Math.abs(c.v-ob))>range){i+=amount-1;continue}}
     const o=16*i,x=roots[o+12],y=roots[o+13],z=roots[o+14],r2=(x-hx)**2+(z+hv)**2;if(r2>=far||Math.abs(roots[o+5])<.04)continue
-    const d2=(x-at.x)**2+(y-at.y)**2+(z-at.z)**2,level=d2<near?0:d2<mid?1:2,g=clip((far-r2)/(far-start)),thin=level===2&&d2>(planned?900:400)?1:0,k=g*g*(3-2*g)*(thin?planned?1.22:1.34:1);if(k<.03||thin&&i%5>(planned?2:1))continue
-    const {m,season}=live.levels[kind[i]][level],n=count[kind[i]][level]++,data=m.instanceMatrix.array
+    const d2=(x-at.x)**2+(y-at.y)**2+(z-at.z)**2,full=count[kind[i]];let level=d2<near?0:d2<mid?1:2;while(level<2&&full[level]>=rooms[level])level++;if(full[level]>=rooms[level])continue
+    const g=clip((far-r2)/(far-start)),thin=level===2&&d2>(planned?900:400)?1:0,k=g*g*(3-2*g)*(thin?planned?1.22:1.34:1);if(k<.03||thin&&i%5>(planned?2:1))continue
+    const {m,season}=live.levels[kind[i]][level],n=full[level]++,data=m.instanceMatrix.array
     for(let j=0;j<12;j++)data[16*n+j]=roots[o+j]*k
     for(let j=12;j<16;j++)data[16*n+j]=roots[o+j]
     for(let j=0;j<3;j++)season.array[3*n+j]=tints[3*i+j]
