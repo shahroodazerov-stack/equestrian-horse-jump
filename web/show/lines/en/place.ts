@@ -88,7 +88,7 @@ export const place=[
   c20:['The sea’s just over there in La Baule.',{city:'La Baule'},'view!'],
   c21:['Big old oaks all round the ring in Hamburg.',{city:'Hamburg'},'view!'],
   c22:['Two brick towers, built in 1912. This is Stockholm.',{city:'Stockholm'},'view!'],
-  c23:['That’s the Alpstein at the back, in St. Gallen.',{city:'St. Gallen'},'view!'],
+  c23:['Everybody sits on the grass bank here in St. Gallen.',{city:'St. Gallen'},'view!'],
   c24:['Beech woods on one side, the Kralingse Plas on the other.',{city:'Rotterdam'},'view!'],
   c25:['The Baltic’s just behind those pines.',{city:'Falsterbo'},'view!'],
   c26:['Palm trees and a lagoon, not bad for the winter, Wellington.',{city:'Wellington'},'view!'],

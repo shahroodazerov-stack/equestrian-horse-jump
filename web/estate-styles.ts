@@ -13,7 +13,7 @@ import type {Plan as CityPlan} from './skyline/city'
 type Skin=readonly [number,number]
 export type Style={kind:number,walls:readonly Skin[],roofs:readonly Skin[],deck:Skin,trim:readonly number[],storey:number,pitch:number,parapet:number,chimneys?:number}
 export type Region={grand?:number,house:Partial<Style>,block:Partial<Style>,office?:Partial<Style>,hall?:Partial<Style>,barn?:Partial<Style>,church?:Partial<Style>,palace?:Partial<Style>,hut?:Partial<Style>,stand?:Partial<Style>,
- shutter?:number,spires?:number,woods:string,lawn:number,field:number,earth:number,paving:number,stripes?:boolean,crag?:number,cliffs?:boolean,fair?:Fair|null,beach?:boolean,parasols?:number[],hut_?:number,surf?:number,chop?:number,fall?:number,deep?:number,shallow?:number,scans:{turf?:T.Texture,relief?:T.Texture},
+ shutter?:number,spires?:number,woods:string,lawn:number,field:number,earth:number,paving:number,stripes?:boolean,tufts?:boolean,crag?:number,cliffs?:boolean,fair?:Fair|null,beach?:boolean,parasols?:number[],hut_?:number,surf?:number,chop?:number,fall?:number,deep?:number,shallow?:number,scans:{turf?:T.Texture,relief?:T.Texture},
  // What a place of its own clears away, and the trees it plants instead. See arena/places.ts.
  keep?:(x:number,z:number,h:number)=>boolean,plants?:(Omit<Plant,'y'>&{up?:number})[],town?:(b:Building,far:boolean)=>Building|undefined,built?:Building[],mark?:(m:Mark)=>Mark|undefined,quay?:number,
  // A town of its own architecture, see web/skyline/city.ts. The water shows it.
@@ -62,7 +62,7 @@ export const regions:Record<string,Omit<Region,'scans'>>={
   woods:'desert',lawn:0x5f8a3c,field:0xc9ae7f,earth:0xd9bf92,paving:0x9a948a,deep:0x123a42,shallow:0x2f7a7c},
  chelsea:{...england,house:{walls:[[brick,0x8d5e50],[brick,0x7a5046],[render,0xf0ebdf],[stock,0xb59a6c]],roofs:[[slate,0x53585e]],trim:[0xf5f2ea],storey:3.3,chimneys:0x8f4d3b},block:{kind:1,walls:[[brick,0x90604f],[brick,0x7f5448],[render,0xefe9dc]],roofs:[[slate,0x53585e]],trim:[0xf2eee4],deck:[gravel,0x8f8c85],chimneys:0x8f4d3b},palace:{kind:2,walls:[[brick,0x856355]],roofs:[[slate,0x565b61]],trim:[0xe6dcc4],storey:4.6,pitch:.72,chimneys:0x8f4d3b},hall:{kind:3,walls:[[brick,0x9c5b46],[render,0xe0dace]],trim:[0xe9e4d8],deck:[gravel,0x928f88],storey:4.2},office:{kind:4,walls:[[render,0x6a8490],[render,0x96a3a5]],trim:[0xc0c5c5],deck:[gravel,0x918f88]},
   woods:'avenue',lawn:0x5f7f38,field:0x71854a,earth:0xb09c7a,paving:0x787671,stripes:true,deep:0x2b2f26,shallow:0x4a4a38,chop:.6},
- weald:{...england,palace:{kind:1,walls:[[render,0xece8dc]],roofs:[[clay,0x7d4533]],trim:[0x3a3430],storey:3.1,pitch:.85,chimneys:0x8a4a3a},woods:'weald',lawn:0x5f7a35,field:0x7d8a48,earth:0x9c8a66,paving:0x74736f,stripes:true},
+ weald:{...england,palace:{kind:1,walls:[[render,0xece8dc]],roofs:[[clay,0x7d4533]],trim:[0x3a3430],storey:3.1,pitch:.85,chimneys:0x8a4a3a},woods:'weald',tufts:true,lawn:0x5f7a35,field:0x7d8a48,earth:0x9c8a66,paving:0x74736f,stripes:true},
  ile:{house:{walls:[[render,0xe6dac0],[limestone,0xcdbf9f],[render,0xeee6d4]],roofs:[[slate,0x555d68],[clay,0x92553d]],trim:[0xe9e1cd],pitch:.9,chimneys:0x9b6a52},
   block:{kind:2,walls:[[ashlar,0xd3c19b],[render,0xe5d8bb],[ashlar,0xcbb890]],roofs:[[slate,0x525b67]],trim:[0xe9dfc8],storey:3.3,pitch:.95,chimneys:0x9b6a52},shutter:0xb9bcb4,
   woods:'avenue',lawn:0x667f3a,field:0x76854a,earth:0xb8a27a,paving:0x7b7973,deep:0x12251f,shallow:0x2b4030,chop:.35},
@@ -73,11 +73,11 @@ export const regions:Record<string,Omit<Region,'scans'>>={
  atlantic:{house:{walls:[[render,0xeeeae0],[render,0xe9dfca],[brick,0xb0765c]],roofs:[[slate,0x4f5966],[clay,0xa95f41],[slate,0x5a626c]],trim:[0xf2efe7],pitch:.95,chimneys:0xb0765c},block:{kind:5,walls:[[render,0xefece4],[render,0xe6dfd0]],roofs:[[slate,0x565f6b]],trim:[0xf5f3ee]},shutter:0x7f97a4,
   woods:'pines',lawn:0x667f3b,field:0x7f8a4d,earth:0xc3ae84,paving:0x7c7a74,deep:0x14313a,shallow:0x47695c},
  elbe:{house:{walls:[[render,0xefece3],[brick,0x8f4b3a],[brick,0x7b4335],[render,0xf3f1ea]],roofs:[[clay,0x7f4231],[slate,0x4e5359],[clay,0x5b3b33]],trim:[0xf3f1ea],pitch:.86,chimneys:0x7b4335},block:{walls:[[brick,0x8b4a39],[render,0xe9e5da],[brick,0x9c5b44]],roofs:[[clay,0x74402f],[slate,0x50555a]],trim:[0xf0eee6],chimneys:0x7b4335},
-  woods:'avenue',lawn:0x5b7a35,field:0x71874a,earth:0xa9987a,paving:0x757470,stripes:true},
+  woods:'avenue',tufts:true,lawn:0x7b9c3c,field:0x86a048,earth:0xa9987a,paving:0x757470,stripes:true},
  stockholm:{house:{walls:[[render,0xe3c27f],[render,0xd9a86b],[boards,0x7e2f22]],roofs:[[clay,0x8f4b37],[sheet,0x3f4a45]],trim:[0xf0ece0],chimneys:0x8d5240},block:{kind:2,walls:[[brick,0x7f5244],[render,0xdcb77a],[render,0xd59c68],[render,0xe5d3ad],[brick,0xa0583f]],roofs:[[sheet,0x4b5a52],[clay,0x8b4a38],[sheet,0x35393b]],trim:[0xe9dfc9],storey:3.3,pitch:.62,chimneys:0x8d5240},palace:{kind:2,walls:[[brick,0x7d5448]],roofs:[[sheet,0x57705f]],trim:[0xc9b492],storey:4.4,chimneys:0x8d5240},
   woods:'nordic',lawn:0x5f7c38,field:0x70844a,earth:0xa39378,paving:0x73726f},
  alps:{house:{walls:[[boards,0x7a5133],[render,0xece7d9],[render,0xe8dcc2]],roofs:[[clay,0x7d4534],[slate,0x5b5148]],trim:[0xeae4d4],pitch:.52,chimneys:0xb5aa98},block:{kind:5,walls:[[render,0xe9e5da],[render,0xd9d2c1]],roofs:[[clay,0x7b4636]],trim:[0xeeece5]},hall:{kind:3,walls:[[concrete,0xc2beb3],[sheet,0xb6bcbc]],trim:[0xe2e2dc],storey:4.4},shutter:0x5b7a5a,
-  woods:'alps',lawn:0x5a8232,field:0x64893a,earth:0xa1906f,paving:0x767571},
+  woods:'mittelland',tufts:true,lawn:0x7d9f3a,field:0x87a546,earth:0xa1906f,paving:0x767571},
  maas:{house:{walls:[[brick,0x8f4f3b],[brick,0xa3664c],[stock,0xb29a72]],roofs:[[clay,0x84452f],[clay,0x4e4642]],trim:[0xf2f0e9],chimneys:0x8f4f3b},block:{kind:5,walls:[[brick,0x9a5a45],[render,0xdcd8cd]],roofs:[[gravel,0x908d85]],trim:[0xeceae3]},
   woods:'avenue',lawn:0x5b7d36,field:0x688546,earth:0xa89878,paving:0x767571,deep:0x182c30,shallow:0x30463c,chop:.6},
  skane:{house:{walls:[[render,0xf3f1ea],[brick,0xb48e63],[boards,0x7a2e22],[boards,0xe7e3d6],[stock,0xb79b6b]],roofs:[[clay,0x9d5038],[clay,0x5a4540],[slate,0x4d4f52]],trim:[0xf5f4ef],pitch:.8,chimneys:0xa7694d},block:{walls:[[stock,0xb79b6b],[render,0xefece3]],roofs:[[clay,0x964e38]],trim:[0xf2f0ea]},

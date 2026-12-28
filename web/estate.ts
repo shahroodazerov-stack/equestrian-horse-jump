@@ -370,6 +370,7 @@ export function* estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:
      vec3 grass=vec3(.60,.62,.66)*mix(lawn,field,clamp(rough_*1.1+.45*(big-.5),0.,1.))*(.55+.45*grain)*(.80+.42*big)*(1.+mow*(1.-rough_));
      grass=mix(grass,field*.72,.5*smoothstep(.56,.8,noise(q*.17+3.)*rough_));
      grass*=mix(1.,.72+.56*(noise(q*.5)*.5+noise(q*1.7)*.5),away*(.35+.65*rough_));
+     ${region.tufts?`{float near_=1.-smoothstep(14.,60.,d),t=noise(q*8.3)*.42+noise(vec2(q.x*21.,q.y*13.))*.34+noise(q*43.)*.24;grass*=mix(1.,.40+1.20*t,.80*near_);grass=mix(grass,grass*vec3(1.30,1.08,.70),smoothstep(.56,.78,t)*.55*near_);}`:''}
      // Clover, bent and dry tips grow in patches. No lawn is one green.
      {float w1=noise(q*.047+11.)*.6+noise(q*.19+2.)*.4,w2=noise(q*.37+23.)*.55+noise(q*1.3+5.)*.45;grass=mix(vec3(dot(grass,vec3(.3,.6,.1))),grass,.80);grass*=mix(vec3(1.),vec3(1.38,1.04,.92),smoothstep(.40,.72,w1)*.7);grass*=.80+.40*w2;grass=mix(grass,vec3(1.05,.92,.55)*dot(grass,vec3(.35,.6,.05)),smoothstep(.62,.84,w2+.25*(w1-.5))*.38);}
      vec3 m1,m2,m3;vec3 tar=paving*tone(11.,q,m1)*(.82+.36*noise(q*.06+3.)),dirt=earth*mix(tone(12.,q,m2),tone(13.,q*1.03,m3),${region.beach?'.75':'.4'})*(.84+.3*big);
@@ -392,7 +393,7 @@ export function* estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:
     .replace('#include <aomap_fragment>','reflectedLight.directDiffuse*=open_;reflectedLight.directSpecular*=open_;reflectedLight.indirectDiffuse*=cavity;reflectedLight.indirectSpecular*=cavity*.5;')
     .replace('#include <fog_fragment>',veil(murk))
   }
-  mat.customProgramCacheKey=()=>'estate-ground'+murk+evening+low+(region.beach?'b':'')+(region.stripes?'s':'')
+  mat.customProgramCacheKey=()=>'estate-ground'+murk+evening+low+(region.beach?'b':'')+(region.stripes?'s':'')+(region.tufts?'t':'')
   const m=new T.Mesh(g,mat);m.name='Surrounding ground';m.receiveShadow=true;m.frustumCulled=false;root.add(m)
  }
  const lamps=night?1:evening?1.15:0

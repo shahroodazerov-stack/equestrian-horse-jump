@@ -134,7 +134,13 @@ const asked:Record<string,Asked>={
  gp314s:{door:-7,first:[22,36],ways:{1:[28,46]}},
  gp314m:{door:-7,first:[24,38],ways:{1:[26,36],5:[54,70]}},
  challenge314:{door:-7,first:[24,38],ways:{4:[54,72]}},
- masters314s:{door:-7,first:[22,36]}
+ masters314s:{door:-7,first:[22,36]},
+ // St. Gallen: in at the corner under the oaks, across to the stand and round the whole of the square.
+ masters316:{door:46,first:[24,38],ways:{1:[26,40],7:[54,70]}},
+ gp316s:{door:46,first:[22,36],ways:{1:[28,46]}},
+ gp316m:{door:46,first:[24,38],ways:{1:[26,36],5:[54,70]}},
+ challenge316:{door:46,first:[24,38],ways:{4:[54,72]}},
+ masters316s:{door:46,first:[22,36]}
 }
 const doorOf=(d:Design,site:number)=>asked[d.id]?.door??doors[site],firstOf=(d:Design)=>asked[d.id]?.first??[17,26]
 const wing=3.1 // half a fence with its uprights

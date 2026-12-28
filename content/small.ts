@@ -36,7 +36,10 @@ const allEngland=drawn(10,[[2,60],[-3,58.5],[-14,55.5],[-27,41.5],[-41.5,20],[-4
 // The Derby wall and the hollow beside it never move, nor do the hedges, the water and the planks.
 const kleinFlottbek=drawn(-5.5,[[-11,60.5],[-25,61],[-38,60.5],[-47,56],[-51,47],[-53,38],[-53,-72],[-50,-80],[-45,-81],[15,-82.5],[25,-81],[34,-77],[40,-70],[43,-60],[42.5,40],[41,50],[36,58],[28,61],[-1,60.5]],
  [[28,-49.8,8.6],[28,-41,8.6],[15,-49.5,5.2],[15,-44,5.2],[15,-38.5,5.2],[-42.4,-44.6,2.4],[-39,-44.6,2.4],[-35.6,-44.6,2.4],[-43.6,7,2.4],[-40.2,7,2.4],[-36.8,7,2.4],[-43.4,19.4,2.4],[-40,19.4,2.4],[-36.6,19.4,2.4],[-33.5,-1.2,2.5],[-29.5,-1.2,2.5],[-25.5,-1.2,2.5],[21.0,10.6,2.3],[25.6,10.6,2.3],[30.2,10.6,2.3]])
-export const floors:Record<number,Floor>={1:hauptstadion,2:spruceMeadows,3:ballsbridge,5:{half:22,north:41,south:59,gate:-13},8:{half:25,north:31,south:59,gate:-16},10:allEngland,14:kleinFlottbek}
+// Gründenmoos in St. Gallen: nearly square, cut off at the far right by the bank on which the public sits. The way in is
+// at the right end of the gate side, under the oaks. Nothing stands on the grass that is not carried in for the week.
+const gruendenmoos=drawn(49,[[46,60],[-62,60],[-64,58],[-64,-50],[-60,-54],[19,-54],[24,-50],[31.5,-42],[41.5,-32],[51,-19.5],[56.5,-7],[58.5,3],[59.4,20],[58.6,34],[55.6,45],[53,56],[52,60]])
+export const floors:Record<number,Floor>={1:hauptstadion,2:spruceMeadows,3:ballsbridge,5:{half:22,north:41,south:59,gate:-13},8:{half:25,north:31,south:59,gate:-16},10:allEngland,14:kleinFlottbek,16:gruendenmoos}
 // A hall whose courses are drawn before it is as narrow stands only here.
 export const planned:Record<number,Floor>={...floors}
 export const floorAt=(site?:number):Floor=>site===undefined?field:floors[site]??field
@@ -60,7 +63,7 @@ export const floorOf=(c?:Pick<Course,'id'|'circuit'|'home'>):Floor=>{const at=c&
 // A hall that has become smaller has no room for the rounds that were ridden in it before.
 // They are shown in the open air, in a ring of the size they had: the same ride with the
 // same result, and another view behind it.
-const elsewhere:Record<number,number>={2:1,3:1,5:12,8:15,10:1,14:1},moved=new WeakMap<Course,Course>()
+const elsewhere:Record<number,number>={2:1,3:1,5:12,8:15,10:1,14:1,16:1},moved=new WeakMap<Course,Course>()
 export function shownIn(c:Course):Course{
  const at=c.circuit,to=at&&!c.home&&floors[at.site]&&!own(c.id,at.site)?elsewhere[at.site]:undefined
  if(!at||to===undefined)return c

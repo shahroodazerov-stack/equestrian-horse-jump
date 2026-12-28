@@ -216,7 +216,7 @@ function village(s:Stage){
 }
 // ---- what stands in the ring all year: the pond, the hedges, the water, the trees, and the bank ----
 function field_(s:Stage,screens:NonNullable<Built['screens']>):NonNullable<Built['things']>{
- const things:NonNullable<Built['things']>=[],{k,end}=works(s,173,[1024,512]),{b,low,print,r}=k,g=garden(s.site,low,13),near=track(s.c),lawn=turfed('weald',{wild:.30,mown:0,bare:0x7a6a4a})
+ const things:NonNullable<Built['things']>=[],{k,end}=works(s,173,[1024,512]),{b,low,print,r}=k,g=garden(s.site,low,13),near=track(s.c),lawn=turfed('weald',{wild:.30,mown:0,bare:0x7a6a4a,like:[.108,.176,.044]})
  // The Derby Bank: a slow climb from behind, ten feet six inches, and a face that drops three metres in three towards the gate.
  {const h=(x:number,z:number)=>{const cx=-43.5+.10*(z+92),u=abs(x-cx),t=ease(-104.8,-94.5,z)*(1-ease(-88.6,-84.9,z)),w=5.4+1.2*(1-t),side=1-ease(w-1.6,w+4.6,u);return 3.25*t*side-.05+(t*side>.97?.03*sin(x*2.1+z):0)};mound(s.root,lawn,{x0:-57,x1:-30,z0:-105.6,z1:-83.6,nx:low?26:62,nz:low?22:58,h,name:'Derby Bank'})
   // The face is worn to the earth where the horses slide; bushes at its foot, a white rail two strides on.

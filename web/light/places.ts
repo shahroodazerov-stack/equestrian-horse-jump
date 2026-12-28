@@ -104,13 +104,13 @@ export const spots:Record<string,Spot>={
  labaule:{veil:.03,plate:10,turn:-62,sun:[-118,34],rig:day(5.7,[1.05,1,.92],1.15,1.34,.0003),clouds:false,mood:{sky:1,contrast:1.2}},
  // April by the harbour: white cloud on the left, a dark one on the right behind the cranes, and their
  // shadows go over the lawn quickly. The sun comes from the left, a third of the way up.
- hamburg:{plate:22,turn:-121,sun:[-116,39],rig:day(5.5,[1.05,1,.93],1.35,1.42,.0005,{relief:1.1}),clouds:[.30,.72],mood:{sky:.95,fill:.54,leaf:.24}},
+ hamburg:{plate:14,turn:-116,sun:[-116,52],rig:day(5.6,[1.05,1,.93],1.35,1.42,.0004,{relief:1}),clouds:[.26,.72],mood:{sky:.96,fill:.54,leaf:.30}},
  // Eight in the evening in June, high thin cloud. The sun comes from behind on the left: the brick of both
  // towers glows, and long shadows run ahead over the ring. The paint of its sand is pink.
  stockholm:{plate:35,turn:42,sun:[-118,20],rig:day(5.4,[1.19,1,.74],1.0,1.48,.0005,{pale:-1}),clouds:false,row:'late',sand:[.675,.71,.705],mood:{open:1.08,sky:.90}},
  // Alpine air after a night of rain: nothing between the ring and the rock, cumulus with dark feet over the
  // ridge, and the sun from the right across the face of the mountains, so that every gully has its shade.
- stgallen:{plate:18,turn:-166,sun:[72,34],rig:day(5.8,[1.05,1,.93],1.0,1.36,.0002,{relief:1.2}),clouds:[.30,.62],damp:.2,mood:{leaf:.42,sky:.85,contrast:1.20}},
+ stgallen:{plate:1,turn:60,sun:[-38,44],rig:day(5.7,[1.05,1,.93],1.30,1.40,.0004,{relief:1}),clouds:[.24,.62],mood:{leaf:.26,sky:.97,fill:.54}},
  // The sky of the old Dutch painters: a grey lid that ends over the horizon in a bright band, the mills
  // before it, and the sun in from the right on wet grass.
  rotterdam:{plate:39,turn:116,sun:[74,27],rig:day(5.0,[1.06,1,.90],1.20,1.40,.0007,{disc:false,relief:.95}),clouds:[.40,.72],damp:.22,row:'broken',mood:{sky:.84}},

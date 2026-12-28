@@ -64,9 +64,9 @@ export const arenas:Record<string,readonly Known[]>={
   {what:'the white ship',at:[-8,40,245],tall:80,half:76},
   {what:'the spires of the old town',at:[108,58,-324],tall:117,half:75}],
  'St. Gallen':[
-  {what:'the inns on the meadow',at:[0,18,-150],tall:40,half:90},
-  {what:'the viaduct with its train',at:[0,20,205],tall:54,half:190},
-  {what:'the abbey',at:[269,34,-273],tall:72,half:57}],
+  {what:'the bank full of people under the flags',at:[62,6,-38],tall:14,half:34},
+  {what:'the stand with the red seats',at:[-80,7,-6],tall:16,half:47},
+  {what:'the arch at the way in',at:[49,3.5,62],tall:8,half:7}],
  Rotterdam:[
   {what:'the canal houses and the drawbridge',at:[-22,12,-87],tall:26,half:41},
   {what:'the mill by the lake',at:[82,20,-84],tall:42,half:18},

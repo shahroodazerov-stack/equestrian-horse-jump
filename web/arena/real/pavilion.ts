@@ -7,6 +7,7 @@
 import * as T from 'three'
 import {pane} from '../../glazing'
 import {Face,membrane} from '../joinery'
+import {lot} from '../lived'
 import {clear,words} from '../parts'
 import type {P3} from '../body'
 import {paint} from '../surfaces'
@@ -24,7 +25,8 @@ export type Tent={
  sides?:readonly [Side,Side,Side,Side],
  // The triangle over an end: closed cloth, or panes. And what is written there: [end, text, height, colour, face].
  gable?:readonly [('white'|'glass'|'open')?,('white'|'glass'|'open')?],sign?:{end:1|-1,text:string,h:number,wide:number,face:string,ink:string}[],
- roof?:number,under?:boolean,over?:number,blocks?:boolean,doors?:number,rail?:number
+ // tones: cloths of different age, one picked for every bay and slope of the roof.
+ roof?:number,tones?:readonly number[],under?:boolean,over?:number,blocks?:boolean,doors?:number,rail?:number
 }
 // Height of the cloth over the eave, across the tent from -1 to 1.
 const profile=(p:Tent)=>p.shape==='arch'?(t:number)=>p.rise*(1-abs(t)**2.25):(t:number)=>p.rise*(1-abs(t))
@@ -34,7 +36,7 @@ export function pavilion(k:Works,p:Tent){
  // The roof. Between two frames the cloth lies a hand lower, and every frame shows as a seam.
  const sag=low?0:.05,nu=low?n:n*4,skin=(from:number,to:number,rows:number)=>{
   const P=(u:number,v:number):P3=>{const t=from+(to-from)*v,q=u*n,d=sag*sin(PI*(q-Math.floor(min(q,n-1e-6))))**.8*(1-t**4);return f.at(-L-over+(2*L+2*over)*u,E+h(min(1,abs(t)))-(abs(t)>1?(abs(t)-1)*p.rise*(arch?1.6:1):0)-d,W*t)}
-  membrane(b,C,P,nu,rows,p.under??true)
+  const old=p.tones?.map(c=>cloth(c));membrane(b,old?(u:number)=>old[Math.floor(lot([Math.floor(u*n*.9999),from>to?1:0,p.x+(from>0?3:0)],6)*old.length)]:C,P,nu,rows,p.under??true)
  }
  const edge=1+over/W
  if(arch)skin(edge,-edge,low?8:16);else{skin(edge,0,low?1:3);skin(0,-edge,low?1:3)}
