@@ -11,6 +11,7 @@ import type {Work} from './parts'
 import type {Setting} from './places'
 import {barrier,facing,leafy,lorry} from './real/bits'
 import {cars,lane} from './real/cars'
+import {garden} from './real/hedge'
 import {derbyLawn} from './real/derby-lawn'
 import {fill,sign,slope,word} from './real/craft'
 import {curtain,deck,dining,hall,handrail,pagoda,parasol,stairs} from './real/marquee'
@@ -257,8 +258,11 @@ function village(k:Work,part:number){
 const bank=(x:number,z:number)=>2.3*ease(0,4.4,5.4-abs(z+77)*1.0+.3*sin(x*.9))*ease(-46,-41.5,x)*ease(-27.5,-32,x)-.06
 function corner(k:Work,s:Stage){
  const {b,low}=k;mound(aside(s),turfed('skane',{bare:0x8b7a58,wild:.25,mown:.4}),{x0:-46,x1:-27.5,z0:-84,z1:-70,nx:low?14:34,nz:low?10:26,h:bank,name:'Bank of the derby'})
- for(let i=0;i<(low?8:20);i++){const x=-43+.72*i*(low?2.4:1),y=bank(x,-78.6);if(x>-29)break;leafy(b,[x,y-.05,-78.8+.3*lot([i,3,208])],.62,1.35+.25*lot([i,1,208]),[i,208,1],low)}
- for(let i=0;i<5;i++)b.bar(paint('timber',0x5a4634),[-42.6,.16+.34*i,-72.0-.55*i],[-30.4,.16+.34*i,-72.0-.55*i],.22,.26)
+ // Nobody has cut that hedge for a year or two.
+ const g=garden(18,low,18);g.bank(Array.from({length:15},(_,i)=>{const x=-43+i,r=(j:number)=>lot([i,j,208]);return [x,-78.7+.35*(r(1)-.5),bank(x,-78.7)-.06,1.0+.35*r(2),1.15+.45*r(3)] as const}),{loose:2.2,gap:1.8,tint:0xa9ba86});g.end(s.root)
+ // The sleepers end where the turf comes over them; each course is laid of several, no two joints above one another.
+ for(let i=0;i<5;i++){const y=.16+.34*i,z=-72.0-.55*i,in_=(x:number)=>bank(x,z-.25)>y+.02;let x0=-46,x1=-27.5;while(x0<-40&&!in_(x0))x0+=.1;while(x1>-33&&!in_(x1))x1-=.1
+  for(let x=x0-.15,j=0;x<x1;j++){const r=(q:number)=>lot([i,j+20*q,18]),e=min(x1+.15,x+2.1+.7*r(1));washed(b,grey(.72+.5*r(2)),()=>b.bar(paint('timber',0x5a4634),[x,y+.03*(r(3)-.5),z+.05*(r(4)-.5)],[e-.015,y+.03*(r(5)-.5),z+.05*(r(6)-.5)],.22,.26));x=e}}
  timberRail(k,[[-27,-69.2],[-27.4,-83],[-45,-84]],2.4,[.55,1.10],1.2);barrier(k,[[-45.6,-66],[-46,-83]])
 }
 const poles=():Pole[]=>[
@@ -299,7 +303,7 @@ function* whole(asked:Stage){
  const guest=yard(s,186,open);guests(guest.k,s);guest.end();yield
  const by=yard(s,187,open);gateStand(by.k,s);by.end();yield
  for(const i of [0,1]){const v=yard(s,188+i,open);village(v.k,i);if(!i)for(const [x,z,yaw,c,q] of [[-68,18,.2,0xe7e6e0,0x1c2b45],[-98,42,.0,0x2b2f36,0x2b2f36]] as const)lorry(v.k,x,0,z,yaw,c,q);v.end();yield}
- cars(s,[{x:-35.6,z:-71.4,yaw:.3,kind:2,tone:0xe9e9e5},...lane([-9,-92],[22,-95],1,.9),...lane([96,-84],[128,-96],2,.9),...lane([90,-58],[122,-60],3,.85),...lane([-112,60],[-112,130],4,.8)],.02)
+ cars(s,[...lane([-9,-92],[22,-95],1,.9),...lane([96,-84],[128,-96],2,.9),...lane([90,-58],[122,-60],3,.85),...lane([-112,60],[-112,130],4,.8)],.02)
  const lawn=yard(s,192,open);derbyLawn(lawn.k,s);lawn.end();yield
  const work=yard(s,193,open),G:Put[]=[];if(today(asked))atWork(work.k,s,G);work.end();gear(s,G);yield
  const b=yard(s,190),p=(x:number,z:number)=>along(f,x,z)
