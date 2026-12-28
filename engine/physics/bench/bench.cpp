@@ -2,6 +2,7 @@
 // The number that counts is the dearest step in the browser's build: a picture that comes late is seen, a mean is not.
 #include "physics/dynamics/world.h"
 #include "physics/fence/fence.h"
+#include "physics/field/meets.h"
 #include "core/os.h"
 #include "core/test.h"
 #include <vector>
@@ -23,8 +24,18 @@ static void course(){
  i32 down=0;for(i32 i=0;i<14;i++)down+=y.fence[i].down!=0;
  std::printf("%-44s %7.3f ms a step, %7.3f in the dearest tenth of a second, %.3f the dearest one  (%d of 14 down, %.1f MB)\n","a course of fourteen, ridden down",all/ticks,ten,worst,down,mb);
 }
+// A wood with walls, and all sixteen limbs of a horse in it.
+static void field(){
+ constexpr i32 all=60000;std::vector<u8> m(Field::bytes({all})+64);Block b(m.data(),m.size());Field f;f.make(b,{all});Chance c(3);
+ for(i32 i=0;i<20000;i++){const f32 x=c.between(-600,600),z=c.between(-600,600);f.trunk({x,0,z},c.between(.1f,.4f),12);}
+ while(f.h->things+80<all){V3 p{c.between(-600,600),0,0},d;p.z=c.between(-600,600);d.x=c.between(-.25f,.25f);d.y=0;d.z=c.between(-.25f,.25f);const V3 up{0,.5f,0};for(i32 i=0;i<10;i++,p+=d)for(i32 j=0;j<4;j++){const V3 q=p+up*(f32)j;f.sheet(q,q+d,q+d+up);f.sheet(q,q+d+up,q+up);}}
+ u64 a=os::now();f.close();const f64 built=(f64)(os::now()-a)*1e-6;f64 meet_=0,see=0,worst=0;i64 n=0;const Ground flat{};Contact o[32];
+ for(i32 i=0;i<4000;i++){V3 at{c.between(-500,500),1.2f,0};at.z=c.between(-500,500);Limb l[16];for(i32 k=0;k<16;k++){V3 d;d.x=c.between(-.7f,.7f);d.y=c.between(-1.2f,.5f);d.z=c.between(-1.2f,1.2f);l[k]={at,at+d,.12f,{0,0,-7},{0,0,-7}};}
+  a=os::now();n+=f.meets(l,16,at,flat,.05f,o,32);f64 t=(f64)(os::now()-a)*1e-6;meet_+=t;a=os::now();n+=f.ahead(at,c.between(-3,3),.02f,.45f,18,flat).id;const f64 q=(f64)(os::now()-a)*1e-6;see+=q;worst=most(worst,t+q);}
+ std::printf("%-44s %7.4f ms to touch, %7.4f to look ahead, %.3f the dearest both  (built in %.0f ms, %.1f MB) %d\n","sixteen limbs among 60000 things",meet_/4000,see/4000,worst,built,(f64)m.size()/1048576,(i32)(n&1));
+}
 static i32 bench(){
- course();
+ field();course();
  {Room r;Chance c(5);for(i32 i=0;i<40;i++){const V3 p{c.between(-.5f,.5f),.3f+.16f*(f32)i,c.between(-.5f,.5f)};const f32 a=c.between(-3,3),b=c.between(-.2f,.2f);const i32 k=r.w.add({.at={p,about({0,1,0},a)*about({0,0,1},b)}});r.w.attach(k,pole(1.8f,.05f),{.density=430,.stuff={.rub=.4f,.roll=.001f}});}
   row("forty poles in one heap, all falling",r.w,360);r.w.h->rules.sleeping=false;row("the same heap at rest, not allowed to sleep",r.w,240);r.w.h->rules.sleeping=true;for(i32 i=0;i<1200;i++)r.w.step(1.f/120);row("the same heap asleep",r.w,240);}
  {Room r;for(i32 y=0;y<8;y++)for(i32 x=0;x<8;x++){const i32 k=r.w.add({.at={{-1.7f+.41f*(f32)x+(y&1?.1f:0),.1f+.2f*(f32)y,0},still}});r.w.attach(k,box({.2f,.1f,.15f}),{.density=300});}
