@@ -169,6 +169,8 @@ def skyline(src, name, lat, lon, bearing):
 def survey(src, tiles, out, name, plan):
     s = SITES[name]; lat, lon, bearing = s['at']; r = np.random.default_rng(int(abs(lat) * 1000)); extent = box(-HALF, -HALF, HALF, HALF); tagged, lines, areas = load(f'{src}/{name}.osm', lat, lon, bearing)
     ring = box(-W, -L, W, L); keep = s.get('clear', [22, 22, 30, 22]); clear = box(-W - keep[1], -L - keep[0], W + keep[3], L + keep[2])      # sides 0 north, 1 left, 2 south, 3 right
+    real = unary_union([Polygon(q) for q in s['real']]) if s.get('real') else None      # a place that is built by hand to its true plan: what the map has inside these outlines is left out, nothing is moved
+    if real is not None: clear = real; ring = real
     H = heights(tiles, lat, lon, bearing, s.get('smooth', 28)); k = (GRID - 1) / (2 * HALF)
     if s.get('flat'): H *= 0
     for la, lo, R_ in s.get('lakes', []):      # water the radar could not read
@@ -185,7 +187,7 @@ def survey(src, tiles, out, name, plan):
     for l, t in lines:
         if t.get('waterway') in ('river', 'stream', 'canal', 'ditch', 'drain') and not t.get('tunnel'): water.append(l.buffer(dict(river=9, canal=7, stream=1.1).get(t['waterway'], .8), cap_style=2).intersection(extent))
     water = unary_union([w.buffer(0) for w in water if not w.is_empty]) if any(not w.is_empty for w in water) else Polygon()
-    water = water.difference(box(-W - 24, -L - 24, W + 24, L + 24)) if not water.is_empty else water
+    water = water.difference(box(-W - 24, -L - 24, W + 24, L + 24) if real is None else real) if not water.is_empty else water
     if not water.is_empty: water = water.simplify(.6)
     # Ground cover, painted from the widest use to the narrowest.
     im = Image.new('RGB', (PIX, PIX), tuple(s.get('base', (0, 255, 0)))); d = ImageDraw.Draw(im); px = PIX / (2 * HALF)
@@ -222,7 +224,9 @@ def survey(src, tiles, out, name, plan):
     for l, t in sorted(lines, key=lambda a: a[1].get('highway') not in SOFT):
         h = t.get('highway')
         if h in ROAD and not t.get('tunnel') and l.intersects(extent): paint(l.buffer(ROAD[h] / 2, cap_style=2), (90, 0, 165) if h in SOFT or t.get('surface') in ('gravel', 'fine_gravel', 'compacted', 'unpaved', 'dirt', 'ground', 'sand') else PAVE)
-    paint(box(-W - 30, -L - 30, W + 30, L + 40), tuple(s.get('apron', (0, 255, 0))))
+    if real is None: paint(box(-W - 30, -L - 30, W + 30, L + 40), tuple(s.get('apron', (0, 255, 0))))
+    GROUND = dict(pave=PAVE, lawn=LAWN, earth=EARTH, field=FIELD, wood=WOOD, sand=SAND, gravel=(90, 0, 165))
+    for kind_, line_ in s.get('ground', []): paint(Polygon(line_), GROUND[kind_])      # what the map lacks, traced: paths, rings, lawns
     if not water.is_empty: paint(water, (0, 0, 0))
     a = np.asarray(im, 'f4'); a = np.dstack([gaussian_filter(a[..., i], .8) for i in range(3)])
     # Buildings.
@@ -235,10 +239,11 @@ def survey(src, tiles, out, name, plan):
             if q.geom_type != 'Polygon' or q.area < 12: continue
             c = q.centroid
             if any(math.hypot(c.x - x_, c.y - z_) < r_ for x_, z_, r_ in s.get('drop', [])): dropped += 1; continue      # stands and towers built by hand
+            if real is not None and real.contains(c): dropped += 1; continue
             if abs(c.x) > HALF - 15 or abs(c.y) > HALF - 15: continue
             kind = kind_of(t, q.area)
             if kind == 'stand' and q.distance(ring) < 45 or q.distance(ring) < 3 and q.area < 2500: dropped += 1; continue     # the game builds these itself
-            if q.intersects(clear):
+            if real is None and q.intersects(clear):
                 x0, y0, x1, y1 = q.bounds; go = [(0, clear.bounds[1] - y1), (clear.bounds[0] - x1, 0), (0, clear.bounds[3] - y0), (clear.bounds[2] - x0, 0)]; dx, dy = min(go, key=lambda g: abs(g[0]) + abs(g[1]))
                 if abs(dx) + abs(dy) > 45: dropped += 1; continue
                 q = affinity.translate(q, dx, dy); moved += 1
@@ -327,7 +332,7 @@ def survey(src, tiles, out, name, plan):
             for _ in range(clump):
                 a_, b_ = cx_ + r.normal(0, 2.4 + 1.7 * math.sqrt(clump)), cy_ + r.normal(0, 2.4 + 1.7 * math.sqrt(clump)); pic_ = a[min(PIX - 1, max(0, int((b_ + HALF) * px))), min(PIX - 1, max(0, int((a_ + HALF) * px)))]
                 if steep_ and math.hypot(ground(a_ + 6, b_) - ground(a_ - 6, b_), ground(a_, b_ + 6) - ground(a_, b_ - 6)) < 12 * steep_[0]: continue
-                if (steep_ or pic_[0] < 90) and not road.contains(Point(a_, b_)): wanted.append((q, a_, b_, k_, False))
+                if (steep_ or pic_[0] < 90) and (real is None or pic_[1] > pic_[2]) and not road.contains(Point(a_, b_)): wanted.append((q, a_, b_, k_, False))
     for p, t in areas:         # rows of vines
         if t.get('landuse') == 'vineyard' or t.get('landuse') == 'orchard' and s.get('vines'):
             q = p.intersection(extent); m_ = q.minimum_rotated_rectangle
