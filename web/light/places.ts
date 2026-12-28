@@ -142,7 +142,7 @@ export const spots:Record<string,Spot>={
  shanghai:{plate:28,turn:0,sun:[-104,24],rig:day(5.4,[1.09,1,.88],1.20,1.44,.0009,{pale:-1}),clouds:false,row:'late',lamps:true,damp:.10,sand:[.80,.85,1.02],mood:{contrast:1.16,sky:.78,balance:[.97,1,1.04]}},
  // Three on an afternoon at the beginning of August: a high white sun from the left behind him, so the whole east stand
  // lies in the light, and heaped summer cloud all round the horizon.
- tokyo:{plate:14,turn:140,sun:[-84,47],rig:day(5.8,[1.04,1,.94],1.25,1.46,.0008),clouds:[.16,.60],mood:{fill:.58,sky:.94}},
+ tokyo:{plate:14,turn:140,sun:[-84,47],rig:day(4.6,[1.04,1,.94],2.05,1.25,.0008),clouds:[.16,.60],mood:{fill:.52,sky:.96}},
  // Dry heat at five in October, a brassy sun on the left behind him. The shells of the opera have a side in the light and
  // one in the shade, the rock on the way back glows, and what lies far off is a little paler with dust.
  sydney:{plate:16,turn:0,sun:[-114,28],rig:day(5.9,[1.12,1,.83],1.0,1.38,.0009,{polar:.45}),clouds:false,sand:[.69,.685,.68],mood:{fill:.48,contrast:1.20}},
