@@ -31,6 +31,7 @@ export type Spot={
  veil?:number                      // how soft the cloud before the sun makes a shadow, see softRadius. Without it the row says
  round?:[number,number,number]     // what stands round the ring throws back so much of the light: rock in the last sun. Without it the seats of web/photo-sky.ts
  blow?:number                      // metres a second that the shadows of the clouds travel
+ dusk?:boolean                    // the lamps are lit and the sun has only just gone: town, hills and boats still have the light of the sky
  floods?:Floods                    // the masts of the place itself, where it is built as it really stands
 }
 type Three=[number,number,number]
@@ -180,14 +181,17 @@ const plain:Spot[]=[]
 export const evenings:Record<string,Spot>={
  rome:{plate:24,sun:[128,17],rig:s(4.8,[1.22,.98,.70],.95,1.60,.0003),clouds:false,row:'late',lamps:true},
  alula:{plate:27,sun:[104,10],rig:s(4.8,[1.38,.95,.50],.80,1.78,.0004),clouds:false,row:'late',lamps:true,mood:{cool:.08}},
- cascais:{plate:25,sun:[94,12],rig:s(5.0,[1.26,1,.62],.90,1.60,.0003),clouds:false,row:'late',lamps:true},
- ramatuelle:{plate:25,sun:[72,13],rig:s(5.2,[1.28,1,.58],.85,1.62,.0002),clouds:false,row:'late',lamps:true},
+ cascais:{plate:25,sun:[116,13],rig:s(5.0,[1.26,1,.62],.90,1.60,.0003),clouds:false,row:'late',lamps:true},
+ // Half past seven at the end of May. The sun goes down behind the road, in the back of whoever rides in, and the shells and the
+ // white peaks towards the sea have it full.
+ // The sky is still bright and blue, so the long shadows on the pale sand are blue grey and not black.
+ ramatuelle:{plate:25,sun:[-175,14],rig:s(5.0,[1.25,1,.62],1.45,1.62,.0002),clouds:false,row:'late',lamps:true,mood:{fill:.50,toe:1.5,canopy:[1.3,.50,1.5,.003],sap:[1.08,1,2.0]}},
  // Behind the gate over the water, as at half past five in September: the towers of the city have it on the side they turn to
  // the island, and on the other the windows are lit. The camera is set for the horse, not for the city.
  newyork:{plate:24,sun:[-153,19],rig:s(5.6,[1.12,1,.82],1.15,1.50,.0003),clouds:false,row:'late',lamps:true,sand:[.725,.70,.665],mood:{open:1.10,fill:.44}},
- // The last quarter of an hour. The shadow of the town goes over the lawn, one sheet of sun is left on it,
- // and the brick arches stand in the light to their feet under clouds that are turning mauve.
- barcelona:{plate:32,sun:[-54,9],rig:s(4.4,[1.25,.98,.66],1.12,1.60,.0005,{pale:-1}),clouds:false,row:'late',lamps:true,mood:{open:1.10,cool:.05,leaf:.10,sky:.80,contrast:1.16,balance:[.985,1.015,1]}},
+ // A quarter to six in October. The shadow of the great stand lies over a good third of the sand, and the hedge, the poplars and
+ // the blue shells on the other side have the last warm light.
+ barcelona:{plate:32,sun:[114,18],rig:s(4.4,[1.25,.98,.66],1.12,1.60,.0005,{pale:-1}),clouds:false,row:'late',lamps:true,mood:{open:1.10,cool:.05,leaf:.10,sky:.80,contrast:1.16,balance:[.985,1.015,1]}},
  // Ten minutes before the sun is behind the hills in his back: the Rockies stand violet under a yellow sky, the stand on the right
  // burns, and the lawn is green gold between long bars of shade. From ahead on the left the whole start lay in the shade of the stand.
  calgary:{plate:37,sun:[-108,12],rig:s(4.6,[1.28,.97,.64],1.08,1.54,.0005,{pale:-1}),clouds:false,row:'late',mood:{open:1.10,cool:.05,sky:.76}},
@@ -227,8 +231,8 @@ export const blueFrom=17.5,duskFrom=19
 // shows white rails as white shows the sky black.
 export const nights:Record<string,Spot>=Object.fromEntries(['athens','wellington','calgary','mexico','rio','sydney','rome','cascais'].map(p=>[p,{plate:11,/* Where the lamps are as bright as in life the lens is shut so far that no star is left. */rig:{sun:0,sky:floods[p]?.009:.03,haze:.0003,disc:false,polar:0},row:'lamps',/* White lamps take the yellow out by themselves. */sand:floods[p]?.sand??sandTone,...(floods[p]?{floods:floods[p]}:{}),...(floods[p]?.aim?{mood:{aim:floods[p].aim,open:floods[p].open}}:{})} satisfies Spot]))
 // Monaco rides its Grand Prix when the sun is behind the Tete de Chien: the sky still blue over the harbour, the lamps already lit.
-nights.barcelona={plate:33,sand:[.90,.87,.75],rig:{sun:0,sky:.22,haze:.0004,disc:false,polar:0},row:'blue',mood:{open:.94,fill:.26,contrast:1.12,sky:.16},floods:floods.barcelona}
-nights.monaco={plate:33,sand:[.93,.85,.62],rig:{sun:0,sky:.15,haze:.0004,disc:false,polar:0},row:'blue',mood:{open:.94,fill:.24,contrast:1.12,sky:.20},floods:floods.monaco}
+nights.barcelona={plate:33,sand:[.86,.80,.50],rig:{sun:0,sky:.22,haze:.0004,disc:false,polar:0},row:'blue',mood:{open:.94,fill:.26,contrast:1.12,sky:.16},floods:floods.barcelona}
+nights.monaco={plate:33,sand:[.76,.715,.585],dusk:true,rig:{sun:0,sky:1.35,haze:.0004,disc:false,polar:-.5,pale:.5},row:'blue',mood:{open:.60,fill:.26,contrast:1.10,sky:.86,balance:[1.07,1,.89],canopy:[2.6,2.8,2.6,.02]},floods:floods.monaco}
 // The landscapes. Their sun is a point of the compass: 0 lies up the river map,
 // 90 to the right of it.
 type Land=Spot&{sun:[number,number],rig:Partial<Rig>&{haze:number}}

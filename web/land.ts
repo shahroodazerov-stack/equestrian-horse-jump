@@ -58,9 +58,12 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
  const g=new T.BufferGeometry(),at:number[]=[],index:number[]=[],n=128,r=690
  for(let i=0;i<=n;i++){const a=i/n*2*Math.PI;for(const e of [e0,e1])at.push(r*Math.sin(a),r*Math.tan(e*rad),-r*Math.cos(a));if(i){const k=2*i;index.push(k-2,k-1,k,k,k-1,k+1)}}
  g.setAttribute('position',new T.Float32BufferAttribute(at,3));g.setIndex(index)
+ // After sunset with a bright sky the ground has no sun left to outshine the air before it. A mountain two kilometres off would go as blue
+ // as one at forty, but the air of a clear evening is thin, and in the photographs the rock is grey and the wood green.
+ const last=!!c.night&&!!spotFor(c)?.dusk
  const m=new T.ShaderMaterial({side:T.DoubleSide,transparent:true,depthWrite:false,fog:false,
   uniforms:{map:{value:map},slope:{value:slope},plate:{value:plate},azimuth:{value:p.azimuth},bias:{value:p.bias},gain:{value:rig.sky*1.25},span:{value:new T.Vector2(e0*rad,e1*rad)},
-   sun:{value:sun.clone().normalize()},key:{value:c.night?new T.Vector3(.20,.27,.42).multiplyScalar(spotFor(c)?.row==='blue'&&spotFor(c)?.floods?.34:1):new T.Vector3(...rig.tint).multiplyScalar(rig.sun)},fill:{value:rig.sky},murk:{value:open?open.murk??1:(stops[site].murk??1)*(c.circuit?.hour==='evening'?1.4:1)}},
+   sun:{value:sun.clone().normalize()},key:{value:last?new T.Vector3(1.5,1.45,1.4):c.night?new T.Vector3(.20,.27,.42).multiplyScalar(spotFor(c)?.row==='blue'&&spotFor(c)?.floods?.34:1):new T.Vector3(...rig.tint).multiplyScalar(rig.sun)},fill:{value:last?rig.sky*2.05:rig.sky},murk:{value:open?open.murk??1:(stops[site].murk??1)*(last?.2:c.circuit?.hour==='evening'?1.4:1)}},
   vertexShader:'varying vec3 ray;void main(){ray=mat3(modelMatrix)*position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:`varying vec3 ray;uniform sampler2D map,slope,plate;uniform float azimuth,bias,gain,fill,murk;uniform vec2 span;uniform vec3 sun,key;
    ${airShader}
@@ -77,7 +80,7 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
     float far_=200.*pow(500.,f.z);
     // The mean of a lit and a shaded half never falls quite to nothing.
     float face=dot(N,sun);face=face>0.?face:0.;
-    vec3 lit=albedo*.3183*(key*(face*.94+.02)+fill*vec3(.86,1.,1.22)*(.62+.38*N.y)+(key*sun.y+fill)*vec3(.050,.048,.036)*(1.-N.y));
+    vec3 lit=albedo*.3183*(key*(face*.94+.02)+fill*${last?'vec3(1.04,1.,.96)':'vec3(.86,1.,1.22)'}*(.62+.38*N.y)+(key*sun.y+fill)*vec3(.050,.048,.036)*(1.-N.y));
     vec3 through=exp(-far_*vec3(1.55,2.15,3.6)*1e-5*murk);
     ${open?'// Mist lies at the foot of the hills.\n    through*=mix(.22,1.,smoothstep(-.004,.030,atan(ray.y/flat_)+.006*sin(turn*61.)+.004*sin(turn*173.+2.)));':''}
     vec2 d=ray.xz/flat_;vec2 s_=vec2(-d.y,d.x);vec3 veil=(air(normalize(d+.16*s_),.07)+air(normalize(d-.16*s_),.07)+air(normalize(d+.06*s_),.10)+air(normalize(d-.06*s_),.10)+air(normalize(d+.30*s_),.085)+air(normalize(d-.30*s_),.085))*.15;${open?'veil=mix(vec3(dot(veil,vec3(.3,.6,.1))),veil,.66)*vec3(1.05,1.,.95);':dusty[stops[site].place??'']&&c.circuit?.hour!=='evening'?`veil=mix(vec3(dot(veil,vec3(.3,.6,.1))),veil,${dusty[stops[site].place!].toFixed(2)})*vec3(.97,.92,.83);`:''}
@@ -88,7 +91,7 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
     {float el=atan(ray.y/flat_)*57.29578,a=turn*360.;vec2 q=vec2(a/.11,el/.09),i=floor(q),o=fract(q)-.5;float r1=fract(sin(dot(i,vec2(127.1,311.7)))*43758.5453),r2=fract(sin(dot(i,vec2(269.5,183.3)))*43758.5453);
      float crowd=.5+.5*sin(a*.21+1.)*sin(a*.083+2.);crowd*=.5+.5*sin(a*1.7+3.*sin(a*.6));float p=${c.circuit?.site===6?'/* Monaco climbs its mountain: rows of lamps up to the last terrace. */.62*mix(crowd,1.,.35)*exp(-max(0.,el-4.)*.34)*smoothstep(420.,900.,far_)':'.34*crowd*exp(-max(0.,el-.4)*.42)*smoothstep(700.,1500.,far_)'}*smoothstep(-.5,-.1,el);
      vec2 at_=(o-vec2(r2-.5,fract(r1*7.)-.5)*.6)*vec2(.11,.09);float px=length(vec2(length(gx),length(gy)))/flat_*57.3;float s=max(.006,px*.55);
-     towns=step(1.-p,r1)*exp(-dot(at_,at_)/(s*s))*mix(vec3(1.5,.86,.36),vec3(1.1,1.1,1.),step(.8,r2))*(.4+.9*r2)*min(1.,.011/s);}`:''}
+     towns=step(1.-p,r1)*exp(-dot(at_,at_)/(s*s))*mix(vec3(1.5,.86,.36),vec3(1.1,1.1,1.),step(.8,r2))*(.4+.9*r2)*min(1.,.011/s)${last?'*.4':''};}`:''}
     gl_FragColor=vec4(lit*through+veil*(1.-through)+towns,c.a);
     #include <colorspace_fragment>
    }`})

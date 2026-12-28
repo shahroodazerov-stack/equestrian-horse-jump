@@ -53,10 +53,19 @@ export function houseLights(){
     vec3 house=mix(vec3(.120,.140,.195)+vec3(1.02,.86,.66)*exp(-out_/4.4),vec3(.085,.10,.14),up);
     gl_FragColor.rgb*=mix(vec3(pool),house,max(smoothstep(0.,5.,out_),up*.9));
    }
-   // Port Hercule at the blue hour. The lamps hang eleven metres up on truss and look down on the sand: the first rows and the
-   // guests under the canvas have their light, the roofs above them, the boats and the town have only what is left of the sky.
-   else if(fogDensity>7.5){
+   // Port Hercule at dusk. The lamps hang eleven metres up on truss and look down on the sand: the first rows and the
+   // guests under the canvas have their light, the roofs above them, the boats and the town have what is left of the sky.
+   else if(fogDensity>8.5){
     out_=length(max(abs(at.xz-vec2(2.,22.))-vec2(24.,41.),0.));float gone=max(smoothstep(7.,30.,out_),smoothstep(6.6,9.2,at.y)*smoothstep(-6.,4.,out_));
+    gl_FragColor.rgb=totalEmissiveRadiance+max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*mix(vec3(1.),vec3(.95),gone);
+    // The gardens between the houses have no lamp and stand before a dark mountain. UMBRELLA is only defined for trees.
+    #ifdef UMBRELLA
+    gl_FragColor.rgb*=mix(vec3(1.),vec3(.50,.52,.46),smoothstep(60.,170.,out_));
+    #endif
+   }
+   // Barcelona at nine in the evening. Masts of twenty-two metres: the trees behind the hedge stand in their light up to the crown.
+   else if(fogDensity>7.5){
+    float gone=max(smoothstep(14.,70.,out_),.7*smoothstep(13.,24.,at.y)*smoothstep(-6.,4.,out_));
     gl_FragColor.rgb=totalEmissiveRadiance+max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*mix(vec3(1.),vec3(.085,.150,.235),gone);
    }
    // A ring with its own masts (floods.ts). Their beams end by themselves, and white canvas a few metres behind the rail
