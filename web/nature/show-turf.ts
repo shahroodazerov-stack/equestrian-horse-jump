@@ -151,13 +151,13 @@ export const turfShader=`
  // it is there, shadows and all, and how far horses have turned it from green.
  vec3 swardAt(vec2 q,vec3 ring){
   vec3 w1=wideAt(q*.01953).rgb,w2=wideAt(vec2(q.x*.8+q.y*.6,q.y*.8-q.x*.6)*.0713+.37).rgb;
-  float broad=(w1.r-.5)*.62+(w2.r-.5)*.38,thirst=clamp(w1.g*.75+w2.g*.45,0.,1.),tired=smoothstep(1.08,1.75,ring.r/max(ring.g,.01));
+  float broad=(w1.r-.5)*.70+(w2.r-.5)*.22,thirst=clamp(w1.g*.80+w2.g*.28,0.,1.),tired=smoothstep(1.08,1.75,ring.r/max(ring.g,.01));
   vec3 c=mix(turfGreen,turfPale,clamp(turfWay.w*(.55*thirst+1.1*broad)+.8*broad*(.4+turfWay.z)+.16,0.,1.));
   c*=1.+(.36+.5*turfWay.z)*broad;
   // Where it is thin the straw of last year shows, in small places everywhere and in larger ones where the ground is dry.
   c=mix(c,dot(c,vec3(.3,.6,.1))*vec3(1.62,1.14,.52),clamp(thirst*(.10+.9*turfWay.w),0.,.62));
   // Clover and coarser grasses stand in it as darker, bluer patches.
-  c=mix(c,c*vec3(.70,.88,.94),clamp(w1.b*(.35+1.2*turfWay.z)+w2.b*turfWay.z,0.,.8));
+  c=mix(c,c*vec3(.70,.88,.94),clamp(w1.b*(.30+1.0*turfWay.z)+w2.b*.55*turfWay.z,0.,.7));
   // Trodden grass goes flat and yellow before it goes.
   c=mix(c,dot(c,vec3(.3,.6,.1))*vec3(1.46,1.10,.44),tired*.50);
   {vec4 tread=treadAt(vec2(q.x,-q.y));c=mix(c,dot(c,vec3(.3,.6,.1))*vec3(1.18,1.05,.66),clamp(tread.x*.12+tread.w*.30,0.,.5));}
