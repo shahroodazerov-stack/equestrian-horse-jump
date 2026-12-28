@@ -14,7 +14,7 @@ import {canes,cypress,grow,inside,limb,pad,shrub,spruce} from './planters-trees'
 const {PI,sin,cos,min,max,round,sqrt,hypot,abs,floor}=Math
 const C=(r:number,g:number,b:number)=>new T.Color(r,g,b)
 // ---- the choice of each show ----
-const petals={white:[C(1.26,1.22,1.10),C(1.14,1.12,.94)],pink:[C(.80,.30,.44),C(.88,.54,.62)],rose:[C(.62,.06,.20),C(.72,.18,.32)],red:[C(.58,.024,.02),C(.68,.06,.03)],crimson:[C(.80,.013,.026),C(.90,.026,.034)],yellow:[C(.88,.58,.04),C(.88,.72,.20)],orange:[C(.82,.22,.012),C(.86,.38,.03)],
+const petals={white:[C(1.26,1.22,1.10),C(1.14,1.12,.94)],pink:[C(.80,.30,.44),C(.88,.54,.62)],rose:[C(.62,.06,.20),C(.72,.18,.32)],red:[C(.58,.024,.02),C(.68,.06,.03)],crimson:[C(.80,.013,.026),C(.90,.026,.034)],yellow:[C(.96,.62,.03),C(.95,.73,.11)],orange:[C(.82,.22,.012),C(.86,.38,.03)],
  violet:[C(.25,.09,.44),C(.36,.17,.54)],magenta:[C(.27,.045,.20),C(.40,.11,.33)],lilac:[C(.54,.38,.68),C(.68,.57,.77)],blue:[C(.17,.25,.64),C(.36,.45,.78)],apricot:[C(.86,.50,.28),C(.90,.68,.46)],
  wine:[C(.34,.020,.045),C(.46,.050,.075)],
  // Hydrangeas as the florist forces them for a show in spring: the blue of a washed shirt, green in the youngest.
@@ -165,7 +165,7 @@ const green=[C(.96,.90,.76),C(.74,.76,.72),C(.56,.64,.66)],tone=new T.Color(),bu
 type Habit={f:Sprig,up?:number,head?:number,rise?:number,s:number,n:number,leaf:Sprig,ls:number,ln?:number,stand?:boolean,full?:boolean,tint?:T.Color}
 const habits:Record<Exclude<Bloom,'hydrangea'>,Habit>={
  cyclamen:{f:'cyclamen',up:.25,s:.21,n:120,leaf:'ivy',ls:.13,ln:230,tint:C(.82,.92,.98)},petunia:{f:'petunias',s:.135,n:190,leaf:'broad',ls:.13},daisy:{f:'daisies',up:.25,s:.24,n:100,leaf:'feather',ls:.19,ln:170},
- geranium:{f:'geraniums',s:.165,n:88,head:.046,rise:.070,leaf:'geranium',ls:.145,ln:230},mum:{f:'marigolds',s:.135,n:120,head:.031,rise:.02,leaf:'feather',ls:.17,ln:120},lavender:{f:'lavenders',up:.33,s:.25,n:105,leaf:'lavender',ls:.20,ln:130,stand:true,tint:C(1.2,1.18,1.2)},
+ geranium:{f:'geraniums',s:.165,n:104,head:.043,rise:.040,leaf:'geranium',ls:.145,ln:230,tint:C(.78,.84,.66)},mum:{f:'marigolds',s:.135,n:215,head:.034,rise:.012,leaf:'feather',ls:.115,ln:190},lavender:{f:'lavenders',up:.33,s:.25,n:105,leaf:'lavender',ls:.20,ln:130,stand:true,tint:C(1.2,1.18,1.2)},
  salvia:{f:'salvia',up:.36,s:.28,n:80,leaf:'broad',ls:.12,ln:120},heather:{f:'heather',up:.24,s:.22,n:125,leaf:'fir',ls:.16,ln:80},rose:{f:'roses',s:.165,n:88,head:.043,rise:.055,leaf:'rose',ls:.19,ln:140},azalea:{f:'rhodos',s:.17,n:74,head:.052,rise:.02,leaf:'rhodo',ls:.16,ln:170},
  dahlia:{f:'dahlias',s:.175,n:50,head:.050,rise:.08,leaf:'rose',ls:.16,ln:200},cornflower:{f:'cornflowers',up:.30,s:.25,n:105,leaf:'lavender',ls:.18,ln:140,stand:true,tint:C(1.0,1.15,.95)},edelweiss:{f:'edelweiss',s:.14,n:190,leaf:'lavender',ls:.14,ln:150,stand:true},
  gentian:{f:'gentians',s:.14,n:230,leaf:'box',ls:.13},thrift:{f:'thrift',up:.21,s:.20,n:120,leaf:'grass',ls:.15,ln:130,stand:true},lantana:{f:'lantana',s:.15,n:170,leaf:'rose',ls:.14},hibiscus:{f:'hibiscus',s:.19,n:85,leaf:'rose',ls:.17,ln:220}
@@ -198,7 +198,7 @@ function mound({k,l,r}:G,y:number,a:number,h:number,b:number,long:boolean,q:Habi
    if(set.some(([e,o])=>hypot(e[0]-x,e[1]-Y,e[2]-z)<(s+o)*.82))continue
    set.push([[x,Y,z],s]);const old=r();tone.copy(dye[r()<.72?0:1]).multiplyScalar(.84+.26*r());old>.98?tone.lerp(over,.45):0
    const lean:P3=[n[0]*.8+.55*(r()-.5),n[1]*.8+.35+.4*(r()-.5),n[2]*.8+.55*(r()-.5)],o={tint:tone.clone(),ao:min(1,.60+.42*max(0,up)),sway:.30}
-   if(q.f==='roses')l.rose(x,Y,z,s,lean,r()<.20?.3:.6+.4*r(),o,l.fine>.75?2:1);else l.bloom(q.f,x,Y,z,s,lean,{...o,cup:q.f==='dahlias'?.24:.56})
+   if(q.f==='roses')l.rose(x,Y,z,s,lean,r()<.20?.3:.6+.4*r(),o,l.fine>.75?2:1);else if(q.f==='geraniums')l.pelargonium(x,Y,z,s,lean,o);else l.bloom(q.f,x,Y,z,s,lean,{...o,cup:q.f==='dahlias'?.24:.56})
    if(lift>.03&&!k.low)k.rod(stalk,[x-n[0]*lift*.7,Y-lift*1.2,z-n[2]*lift*.7],[x,Y-.006,z],.0035,.0028,4)
   }
   return
@@ -541,11 +541,11 @@ const at_=(g:G,x:number,z:number,s:number,fn:(g:G)=>void)=>{const l=new Leaves(g
 export const patch=(g:{k:Craft,l:Leaves,r:()=>number},x:number,z:number,s:number,what:Exclude<Bloom,'hydrangea'>,colour:Colour,high=.20,lift=1)=>at_(g as G,x,z,s,q=>mound(q,.02,.30,high,.27,false,habits[what],lift===1?petals[colour]:petals[colour].map(c=>c.clone().multiplyScalar(lift))))
 // Trays of green plastic as the nursery delivers them, one kind of flower in each, and laurel in its black pot behind.
 function trays(g:G,role:Role,f:Florist){
- const {k}=g,green_=painted(f.paint,{rough:.46,wear:.10}),box=(a:number,b:number,h=.17)=>{k.box(green_,0,(h-sunk)/2,0,2*a,h+sunk,2*b,{b:.012});for(const e of [-1,1]){k.box(green_,0,h,e*(b-.008),2*a+.03,.026,.030,{b:.004});k.box(green_,e*(a-.008),h,0,.030,.026,2*b-.03,{b:.004})}k.box(soil,0,h+.006,0,2*a-.05,.012,2*b-.05,{b:0});return h}
+ const {k}=g,green_=painted(f.paint,{rough:.46,wear:0}),box=(a:number,b:number,h=.17)=>{k.box(green_,0,(h-sunk)/2,0,2*a,h+sunk,2*b,{b:.012});for(const e of [-1,1]){k.box(green_,0,h,e*(b-.008),2*a+.03,.026,.030,{b:.004});k.box(green_,e*(a-.008),h,0,.030,.026,2*b-.03,{b:.004})}k.box(soil,0,h+.006,0,2*a-.05,.012,2*b-.05,{b:0});return h}
  const heap=(a:number,b:number,h:number,q:Habit,d:readonly T.Color[])=>{const y=box(a,b);mound(g,y-.02,a*1.05,h,b*1.16,true,{...q,n:round(q.n*1.25)},d)}
  const heads=(a:number,b:number,h:number,d:readonly T.Color[],n:number)=>{const y=box(a,b);k.ball(inside,0,y,0,[a*.84,h*.50,b*.76],8);for(const [e,m] of [[-1,.92],[1,1]] as const)hortensia(g,[e*a*.48,y-.03,.02*e],[a*.62,h*m,b*1.18],d,{heads:round(n*1.05),size:.84,age:.22,leaves:2.1})}
  const laurel=(tall:number,r:number,n:number)=>{const pot=painted(0x1b1c1d,{rough:.7,wear:.12});k.turn(pot,[[0,0],[.13,0],[.165,.24],[.175,.245],[.175,.265],[.15,.265],[.14,.23],[0,.23]],0,0,0,{n:k.low?8:14});for(let i=0;i<n;i++)at(g,.22,v=>shrub(v,[.09*sin(i*2.3),0,.09*cos(i*3.1)],tall*(1-.24*i),r*(1-.12*i),{size:.80,slim:.55,full:1.25,stems:i?1:3,tint:C(1.02,1.05,.80)}),i*1.7)}
- if(role==='mass')heap(.50,.24,.23,habits.geranium,petals.red);else if(role==='spill')heap(.50,.25,.27,habits.mum,petals.yellow);else if(role==='shrub')heads(.44,.27,.27,petals.white,20);else if(role==='stems')heads(.40,.26,.25,petals.lilac,18)
+ if(role==='mass')heap(.50,.24,.23,habits.geranium,petals.crimson.map(c=>c.clone().multiplyScalar(.62)));else if(role==='spill')heap(.50,.25,.27,habits.mum,petals.yellow);else if(role==='shrub')heads(.44,.27,.27,petals.white,20);else if(role==='stems')heads(.40,.26,.25,petals.lilac,18)
  else if(role==='low')heap(.22,.13,.13,{...habits.geranium,s:.13,ls:.12},petals.red);else if(role==='tall')laurel(1.22,.31,2);else if(role==='bush')laurel(.88,.32,2);else if(role==='ball')talls.cypress(g,vessel(k,'clay',0x2a2624,'deep'));else fillers.fern(g)
 }
 function model(g:G,role:Role,f:Florist){
@@ -662,7 +662,7 @@ export function setOut(to:T.Object3D,c:Course,low:boolean,feet:Foot[]=feetOf(c))
  const cloth=greens(low),leaves=new T.BatchedMesh(plants.length,sum('leaf','position'),sum('leaf','index'),cloth.lit),pots=new T.BatchedMesh(plants.length,sum('pot','position'),sum('pot','index'),potMaterial(site,low))
  const both=[leaves,pots] as const,ids=every.map(forms=>new Map(roles.map(r=>[r,forms[r].leaf.map((g,i)=>[leaves.addGeometry(g),pots.addGeometry(forms[r].pot[i])] as const)])))
  // Under white lamps from four sides no leaf shades another, and in the photographs of those nights they are darker than ours were.
- const under=c.night&&floods[stops[site]?.place??'']?new T.Color(.52,.62,.94):new T.Color(1,1,1)
+ const under=new T.Color(...(c.night&&floods[stops[site]?.place??'']?.plants||[1,1,1]) as [number,number,number])
  const m=new T.Matrix4(),p=new T.Vector3(),q=new T.Quaternion(),up=new T.Vector3(0,1,0),s=new T.Vector3(),tint=new T.Color(),last=low?1:2,level=new Uint8Array(plants.length).fill(last),there=new Uint8Array(plants.length).fill(1)
  plants.forEach((a,i)=>{
   const f=own[which(a)],[n,k]=ids[which(a)].get(a.role)!.at(-1)!,tall=a.size*(.93+.16*((a.tone*7.3)%1));for(const [o,g] of [[leaves,n],[pots,k]] as const){o.addInstance(g);o.setMatrixAt(i,m.compose(p.set(a.x,a.up??(a.role==='ball'?-.02:0),-a.v),q.setFromAxisAngle(up,a.yaw),s.set(a.size,o===leaves||a.role==='ball'?tall:a.size,a.size)))}

@@ -5,20 +5,23 @@
 // stands have what spills over the rail, and the car park behind has nothing.
 import type {LampOf} from '../engine/render/lamps'
 
-export type Flood={x:number,z:number,h:number,aim:readonly [number,number],share?:number,kelvin?:number}
+// `fan`: a dozen lamps on one mast do not all look at the same spot. Two or three points on the sand and how much of the light goes there,
+// worked out so that the ring is as even as in the photographs. With one beam a mast, the sand had a bright pool with an edge across it.
+export type Flood={x:number,z:number,h:number,aim:readonly [number,number],share?:number,kelvin?:number,fan?:readonly Beam[]}
+type Beam=readonly [x:number,z:number,share:number]
 // `key` and `rim` are places in the list. `ground` is the light on level sand from the rig, and `strength` that of the two with a shadow.
 export type Floods={list:readonly Flood[],key:number,rim:number,strength:readonly [number,number],ground:number,beam:number,field:number,
- sand?:[number,number,number],near?:readonly LampOf[],aim?:[number,number],open?:number,white?:number,wood?:[number,number]}   // the sand under these lamps, the small lamps under a roof beside the ring, how far the lens is open and what turns white (web/light/moods.ts), and what the crowns behind the rail get: the share beside it and after how many metres nothing is left
-const mast=(x:number,z:number,h:number,tx:number,tz:number,share=1,kelvin=5600):Flood=>({x,z,h,aim:[tx,tz],share,kelvin})
+ sand?:[number,number,number],near?:readonly LampOf[],aim?:[number,number],open?:number,white?:number,wood?:[number,number],plants?:[number,number,number]}   // the sand under these lamps, the small lamps under a roof beside the ring, how far the lens is open and what turns white (web/light/moods.ts), and what the crowns behind the rail get: the share beside it and after how many metres nothing is left. `plants`: times the colour of leaves and petals at the fences, where the lamps make them glow yellow
+const mast=(x:number,z:number,h:number,tx:number,tz:number,share=1,kelvin=5600,...fan:Beam[]):Flood=>({x,z,h,aim:[tx,tz],share,kelvin,...(fan.length?{fan}:{})})
 export const floods:Record<string,Floods>={
  // Eight masts of 27 m round the International Arena, from the air and from pictures of its Saturday nights. The two behind
  // the hall do most, since the cameras stand under its roof. Their lamps have been changed at different times: some are a little greener.
- wellington:{key:2,rim:6,strength:[5.8,3.4],ground:2.0,wood:[.42,46],beam:48,field:86,sand:[.415,.405,.355],aim:[.58,.90],open:.64,white:.84,list:[
+ wellington:{plants:[.52,.62,.94],key:2,rim:6,strength:[5.8,3.4],ground:2.0,wood:[.42,46],beam:48,field:86,sand:[.415,.405,.355],aim:[.58,.90],open:.64,white:.84,list:[
   mast(-27,-62,27,-12,-22,.9,5800),mast(30,-62.2,27.5,14,-24,.9,6100),mast(75.5,-23,27,16,-12,1.25,6400),mast(76.5,26,27,14,14,1.25,6100),
   mast(31,75.5,27,12,30,.9,5700),mast(-24,77,27,-14,32,.9,6100),mast(-69,37.2,27,-16,18,1.05,6000),mast(-72.5,-20,25.6,-15,-10,1.05,6300)]},
  // The club at the lagoon: four lattice masts with 24 lamps each at the corners of the eastern ring and two more at the western
  // one. Those behind the clubhouse shine over its roof, so the front of the sheets stays in the dark.
- rio:{key:1,rim:2,strength:[4.2,2.7],ground:.95,beam:46,field:80,sand:[.70,.755,.80],aim:[.45,.74],open:.52,wood:[.62,64],
+ rio:{plants:[.52,.62,.94],key:1,rim:2,strength:[4.2,2.7],ground:.95,beam:46,field:80,sand:[.70,.755,.80],aim:[.45,.74],open:.52,wood:[.62,64],
   // Straw shades with a yellow bulb under the sheets, in twos. They reach the tables and no farther.
   near:Array.from({length:7},(_,i)=>({at:[-37.4-.5*(i%2),2.85,7+6.1*i] as [number,number,number],power:.0021,kelvin:2350,size:.35,reach:9,soft:true})),list:[
   mast(-40.7,64.4,30,-8,28,1.1,5300),mast(25.9,71.9,30,2,30,1.15,5600),mast(-33.8,-17,30,-6,4,1.05,5100),mast(19.4,-34.8,30,2,-6,1.1,5700),
@@ -26,19 +29,24 @@ export const floods:Record<string,Floods>={
  // The four masts of the town's own ground, 24.5 m, three rows of five on each. The Grand Prix is ridden under them at nine
  // in the evening: grass bright green, and behind the stand nothing but the flags.
  cascais:{key:0,rim:2,strength:[2.9,2.0],ground:1.85,beam:50,field:94,list:[
-  mast(-40.4,-28.6,24,-4,-16,1.5,5300),mast(-39.6,51.4,24,-6,34,1.5,5500),mast(44.6,-31.6,24,6,-16,1.5,5200),mast(47.4,57.2,24,10,38,1.45,5600)]},
+  
+  mast(-40.4,-28.6,24,-4,-16,1.5,5300,[-12,-28,.47],[4,36,.87],[28,-36,.46]),mast(-39.6,51.4,24,-6,34,1.5,5500,[-12,36,.32],[4,-12,.80],[28,36,.59]),
+  mast(44.6,-31.6,24,6,-16,1.5,5200,[-28,-36,.66],[-4,28,.73],[12,-20,.41]),mast(47.4,57.2,24,10,38,1.45,5600,[-20,12,.90],[12,-12,.26],[20,36,.46])]},
  // Six pairs of leaning poles between the hedge and the stands, 22 m high, twelve lamps on each. The Grand Prix of the city begins
  // at eight in the evening: sand nearly yellow under them, the hedge bright, black behind the roofs.
  barcelona:{key:1,rim:4,strength:[2.9,2.0],ground:1.9,beam:50,field:94,list:[
-  mast(37.4,-36,22,8,-26,1.2,4900),mast(36,-4,22,8,-2,1.2,5000),mast(33.9,45,22,8,32,1.2,4800),mast(-32.7,-56.6,22,-8,-30,1.2,4900),mast(-36.6,6,22,-8,4,1.2,5100),mast(-38.4,50.5,22,-10,34,1.2,4900)]},
+  mast(37.4,-36,22,8,-26,1.2,4900,[12,-12,.68],[20,-52,.43],[28,-44,.21]),mast(36,-4,22,8,-2,1.2,5000,[-28,20,.44],[-20,-28,.50],[20,12,.39]),
+  mast(33.9,45,22,8,32,1.2,4800,[-20,44,.33],[12,-4,.58],[20,44,.44]),mast(-32.7,-56.6,22,-8,-30,1.2,4900,[-12,-44,.57],[-4,4,.31],[28,-28,.49]),
+  mast(-36.6,6,22,-8,4,1.2,5100,[-20,-12,.36],[-20,20,.51],[-4,-28,.48]),mast(-38.4,50.5,22,-10,34,1.2,4900,[-20,44,.49],[-4,-4,.26],[28,36,.57])]},
  // Port Hercule: no masts, only what hangs on truss for the week, eleven metres up. Five short towers on the wall in front of
  // the guests, the beam over the big screen, two towers at the harbour end, one behind the pagodas and a bar over the judges.
- monaco:{key:2,rim:6,strength:[2.7,1.9],ground:3.3,beam:66,field:118,list:[
-  mast(21.1,-3.5,10.9,1,-6,.9,6300),mast(24.7,6.7,10.9,-3,5,.7,6100),mast(28.3,16.9,10.9,-4,14,.75,6300),mast(31.9,27.1,10.9,-2,24,.7,6600),mast(35.5,37.3,10.9,3,34,.8,6300),
-  mast(-12.2,27,10.8,6,20,1.3,6200),mast(-26.9,4.1,11.2,-6,4,1.3,6300),mast(4.4,-25.2,8.7,-3,-6,1.1,6300),mast(1.4,61.6,11.5,8,40,1.1,6100),mast(30.4,58.2,11.5,14,40,1.1,6300)]},
+ monaco:{key:2,rim:6,strength:[3.4,1.2],ground:1.2,beam:66,field:118,list:[
+  mast(21.1,-3.5,10.9,1,-6,.9,6300,[-12,-4,.28],[-12,4,.64]),mast(24.7,6.7,10.9,-3,5,.7,6100,[-12,4,.19],[-4,12,.51]),mast(28.3,16.9,10.9,-4,14,.75,6300,[-4,20,.75]),
+  mast(31.9,27.1,10.9,-2,24,.7,6600,[-4,28,.55],[-4,36,.16]),mast(35.5,37.3,10.9,3,34,.8,6300),mast(-12.2,27,10.8,6,20,1.3,6200,[4,-4,.70],[4,36,.65]),
+  mast(-26.9,4.1,11.2,-6,4,1.3,6300,[-12,-12,.55],[4,4,.76]),mast(4.4,-25.2,8.7,-3,-6,1.1,6300,[-12,-4,1.12]),mast(1.4,61.6,11.5,8,40,1.1,6100,[12,36,.51],[20,28,.59]),mast(30.4,58.2,11.5,14,40,1.1,6300,[4,44,.81],[4,52,.28])]},
 }
 // From the ground under the horse to the lamps, for a light that follows it. It turns a little on the way, as the
 // mast stands where it stands, so this is taken from the middle of the ring.
 export const floodAxis=(f:Flood)=>({x:f.x*.9,y:f.h,z:f.z*.9})
 // The cameras of the night are set to the lamps, and in their pictures the sand is still the colour of sand: a little warmer than the lamp says.
-export const lampsOf=(f:Floods):LampOf[]=>[...f.list.map((m):LampOf=>({at:[m.x,m.h,m.z],aim:[m.aim[0],0,m.aim[1]],power:m.share??1,beam:f.beam,field:f.field,spill:.012,kelvin:(m.kelvin??5600)-800,size:3.6,reach:190})),...f.near??[]]
+export const lampsOf=(f:Floods):LampOf[]=>[...f.list.flatMap(m=>(m.fan??[[...m.aim,m.share??1] as const]).map(([x,z,power]):LampOf=>({at:[m.x,m.h,m.z],aim:[x,0,z],power,beam:f.beam,field:f.field,spill:.012,kelvin:(m.kelvin??5600)-800,size:3.6,reach:190}))),...f.near??[]]

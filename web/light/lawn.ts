@@ -17,19 +17,19 @@ export type Lawn={
  shade:number                      // times the light from all around
  tips:number                       // how much of the sun the upper half of a blade keeps
 }
-// red: how much of the red of that sun is left, where a lawn is greener in the films than its paint makes it.
+// red: how much of the red of that sun is left, where a lawn is greener in the pictures than its paint makes it, or more yellow.
 const row=(sun:number,shade=1.1,red=1):Lawn=>({toward:[.50*sun*red,.50*sun,.60*sun],away:[1.42*sun*red,1.36*sun,1.36*sun],shade,tips:.70})
 // Aachen is seen against the sun from the side; Dublin, Hickstead and Hamburg lie under bright stands and cloud, for which
 // the lens closes a little.
 // Under a high sun every level thing gets half as much light again as under one of thirty degrees: Aachen and Calgary give way to that.
 export const lawns:Record<string,Lawn>={
- aachen:row(.85,1.1,.98),
- calgary:row(1.12,1.1,1.11),
- stgallen:row(1.03,1.1,.95),
- hamburg:row(.95,1.5,1.06),
+ aachen:row(1.30,1.15,1.14),
+ calgary:row(1.25,1.1,1.28),
+ stgallen:row(1.20,1.1,1.12),
+ hamburg:row(1.05,1.5,1.14),
  labaule:row(1),
- dublin:row(1.10,1.15,.93),
- hickstead:row(.97,1.1,1.14),
+ dublin:row(1.18,1.15,.98),
+ hickstead:row(1.25,1.1,1.25),
  falsterbo:row(1)
 }
 export const between=(a:number)=>{const t=Math.min(1,Math.max(0,(a+.9)/1.6));return t*t*(3-2*t)}

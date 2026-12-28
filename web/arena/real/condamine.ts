@@ -14,6 +14,7 @@ import {paint} from '../surfaces'
 import {facing} from './bits'
 import type {Stage} from './stage'
 import {litWall} from './uplight'
+import {behind,taken,ville} from './ville'
 
 const {hypot,max,min,round,floor,PI,cos,sin,abs}=Math
 const render=2,clay=7,gravel=9
@@ -61,7 +62,9 @@ export function town(b:Building,far:boolean):Building|Building[]|undefined{
  // The map calls the bastion a house: it is built below, in stone. The guard house before the towers is a low cream wing.
  if(!far&&b.y>50&&hypot(x-201.5,z+75.2)<2)return undefined
  if(!far&&b.y>50&&hypot(x-214.5,z+90.3)<2)return {...b,y:52,h:8.4,own:{kind:2,walls:plaster(0xeadcb8),trim:[0xf6efdb],storey:4.2,deck:[gravel,0xb9ae98]}}
- if(!far&&b.y>50&&b.k===1&&abs(area(b.p))>140){const n=b.p.length/2,mx=b.p.reduce((t,v,i)=>i%2?t:t+v,0)/n,mz=b.p.reduce((t,v,i)=>i%2?t+v:t,0)/n;if(mz<-140&&mx<190)return rampart(b,round(x+z))}
+ if(!far&&b.y>50&&b.k===1&&abs(area(b.p))>140){const n=b.p.length/2,mx=b.p.reduce((t,v,i)=>i%2?t:t+v,0)/n,mz=b.p.reduce((t,v,i)=>i%2?t+v:t,0)/n;
+  // The front row is built house by house in ville.ts. What the survey has of it stays behind as the backs and roofs.
+  if(taken(x,z))return {...b,h:b.h-4.6,r:2,own:old(),p:behind(b.p,7)};if(mz<-140&&mx<190)return rampart(b,round(x+z))}
  // Over the roof of the red stand look three blocks of the eighties: sand-coloured, flat, with square windows between broad frames.
  const late=far||b.k!==1?-1:([[168,7],[204,10],[170,-19]] as const).findIndex(([u,v])=>{const n=b.p.length/2;return hypot(b.p.reduce((t,w,i)=>i%2?t:t+w,0)/n-u,b.p.reduce((t,w,i)=>i%2?t+w:t,0)/n-v)<3})
  if(late>=0)return {...b,r:0,h:b.h*[.92,1,.86][late],own:flat(front.frame,undefined,[0xcbbda5,0xd6cab4,0xc4b8a2][late],0xe3dccd)}
@@ -110,10 +113,11 @@ function terrace(k:Work){
  const n=low?14:42,rows=low?3:7,E=paint('render',0x59603a);for(let i=0;i<n;i++)for(let j=0;j<rows;j++){const p=(u:number,v:number):[number,number,number]=>{const [x,z,y]=bank(-112+168*u/n,v/rows);return [x,y+(v>0&&v<rows?1.1*(lot([u,v,624])-.5):0),z]},t=.60+.5*lot([i,j,625]);washed(b,[t,t*1.02,t*.86],()=>b.quad(E,p(i,j+1),p(i+1,j+1),p(i+1,j),p(i,j)))}
 }
 export const bankWoods=()=>{
- const out:{kind:'olive'|'pine'|'cypress'|'scrub',x:number,z:number,at:number,h:number,w:number,yaw:number,tint:number}[]=[]
+ const out:{kind:'olive'|'pine'|'cypress'|'scrub',name?:string,x:number,z:number,at:number,h:number,w:number,yaw:number,tint:number}[]=[]
  for(let i=0,x=-110;x<54;i++,x+=3.7)for(let j=0;j<8;j++){const q=(s:number)=>lot([i*13+j,s,626]);if(q(1)<.10)continue
   const X=x+3*(q(2)-.5),[,z,y]=bank(X,min(.98,max(.02,(j+.5+.7*(q(3)-.5))/8))),low_=q(4)<(j?.18:.45),h=low_?2.6+2.4*q(5):(j===0?7.5:5.8)+5.2*q(5)
-  out.push({kind:low_?'scrub':q(6)<.07?'cypress':q(6)<.17?'pine':'olive',x:X,z,at:y-.5,h:q(6)<.07&&!low_?h*1.25:h,w:low_?h*.9:q(6)<.07?h*.2:h*(.62+.3*q(7)),yaw:6.283*q(8),tint:.92+.60*q(9)**1.4})}
+  out.push({kind:low_?'scrub':q(6)<.07?'cypress':q(6)<.17?'pine':'olive',x:X,z,at:y-.5,h:q(6)<.07&&!low_?h*1.25:h,w:low_?h*.9:q(6)<.07?h*.2:h*(.62+.3*q(7)),yaw:6.283*q(8),tint:.62+.56*q(9)**1.6})
+  if(low_){const o=out[out.length-1],H=1.9*h+1;Object.assign(o,{kind:'olive',name:['oak1+','oak2+','olive0'][floor(3*q(10))],at:y-H*.46,h:H,w:H*(.8+.3*q(11)),tint:.55+.4*q(12)})}}
  // The garden behind the wall looks over it.
  for(let i=0,x=-88;x<20;i++,x+=2.2+4.4*lot([i,1,627])){const q=(s:number)=>lot([i,s,628]);if(abs(x+6)<6)continue;const tall=q(1)<.34,h=tall?4.5+3.5*q(2):1.7+1.1*q(2);out.push({kind:tall?q(3)<.3?'pine':'olive':'scrub',x,z:between(edge,x)-1.6-4*q(4)*Number(tall),at:53.7,h,w:h*(tall?.7:1.2),yaw:6.283*q(5),tint:.9+.5*q(6)})}
  return out
@@ -147,8 +151,8 @@ function parade(k:Work){
   washed(b,[t*.90,t*.89,t*.85],()=>b.leaf(stone(),P(a,43,1.3),P(e,43,1.3),P(e,51,.5),P(a,51,.5)));washed(b,[t*1.04,t*1.02,t*.97],()=>{b.leaf(stone(),P(a,51,.5),P(e,51,.5),P(e,W,0),P(a,W,0));b.quad(stone(),P(a,W,0),P(e,W,0),P(e,W,-.6),P(a,W,-.6))})}}
  b.turn(stone(),174.6,-126.6,[[.3,52.2],[1.15,54.2],[1.15,57.6],[1.3,57.7],[1.25,57.9],[.75,58.9],[0,59.4]],low?6:12)
 }
-export function palace(k:Work){
- terrace(k);parade(k)
+export function palace(k:Work,s?:Stage){
+ terrace(k);parade(k);ville(k,s)
  const {b,low}=k,y=54
  // The round bastion that carries the garden, and the rampart to both sides of it: old stone, darker at the foot, with a rounded string under the parapet.
  const c=[216,-82] as const,R=16.4,n=low?10:26
@@ -164,9 +168,9 @@ export function palace(k:Work){
  const f=new Face(b,236,y,-84,-2.30),L=26;f.box(pale(),-L/2,L/2,0,3.6,-6,0,'b');f.box(paint('timber',0x2a221c),-L/2+.3,L/2-.3,4.6,7.2,-3.4,-3.3,'');f.box(pale(),-L/2,L/2,3.6,4.6,-.3,0,'');for(let i=0;i<=11;i++){const u=-L/2+L*i/11;f.box(pale(),u-.22,u+.22,4.6,7.2,-.3,0,'')}
  const r=(u:number,v:number,o:number)=>f.at(u,v,o);b.quad(tile(),r(-L/2-.6,7.2,.8),r(L/2+.6,7.2,.8),r(L/2+.6,9.6,-6.5),r(-L/2-.6,9.6,-6.5))
 }
-// At night the princes' towers and the rampart below them are the brightest thing over the harbour: lamps in the grass shine up the stone.
+// Lamps in the grass shine up the towers of the princes and the rampart below them. While the sky is still blue they are only a warm breath on the stone.
 export function palaceLit(s:Stage){
- const y=54,hue=[1,.60,.27] as const,up=(f:Face,u0:number,u1:number,h:number,share:number,every=4.4)=>litWall(s,{u0,u1,v0:0,v1:h/5,o:.5,every,hue,share,point:(u,v,o)=>f.at(u,h-5*v,o)})
+ const y=54,hue=[1,.60,.27] as const,up=(f:Face,u0:number,u1:number,h:number,share:number,every=4.4)=>litWall(s,{u0,u1,v0:0,v1:h/5,o:.5,every,hue,share:share*.35,point:(u,v,o)=>f.at(u,h-5*v,o)})
  for(const [x,z,yaw,w,h,share] of [[239,-137,-2.02,9,31,.55],[229.5,-119.5,-2.02,15,23,.8],[286,-61,-2.3,10,18,.7]] as const)up(new Face(new Body(),x,y,z,yaw),-w/2,w/2,h,share)
  up(new Face(new Body(),236,y,-84,-2.30),-13,13,7,.9);up(facing(new Body(),[214,-82],[262,-34],38,-1.6).f,0,67,17,.42,7)
 }
