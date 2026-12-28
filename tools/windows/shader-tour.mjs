@@ -66,7 +66,8 @@ async function walk(card,quality){
   const again=async first=>{await page.evaluate(first=>{localStorage.setItem('last-stride-first',first?'0':'1')},first);await page.reload();if(first)await until('Start riding');else await page.waitForSelector('.home');await settle()}
   await stop('first minute',async()=>{await again(true);await page.keyboard.press('KeyW')})
   await again(false)
-  await stop('home',async()=>{})
+  // Behind the first page more is made ready while nobody presses anything.
+  await stop('home',async()=>{await settle(25)})
   await stop('lesson',async()=>{await press('lesson3');await settle();await leave()})
   await stop('stable',async()=>{for(let i=0;i<6;i++){await press('circuit');await press('mount'+i);await press('stable');await settle(4)}await press('home')})
   await stop('yard',async()=>{await press('yard');await settle();for(const at of ['yard-evening','yard-night','yard-morning']){await press(at);await settle(4)}await press('home')})
