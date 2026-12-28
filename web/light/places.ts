@@ -124,7 +124,7 @@ export const spots:Record<string,Spot>={
  falsterbo:{plate:52,turn:0,sun:[41,37],sand:[.62,.62,.62],rig:day(5.8,[1.045,1,.94],1.19,1.72,.0004,{relief:1,glare:1.1,even:.35,round:1.3,wooded:1}),clouds:false,mood:{most:.90,blue:182,film:[.15,.85,.055,.85],contrast:1.08,open:1.30,fill:.80,sky:.94,canopy:[1.55,.70,1.6,.004],sap:[1.04,1,1.2]}},
  // Half past one in March, as in the photographs of its Grand Prix days: small white cumulus to the horizon, a sky that is paler
  // than one remembers, and the sun high in the south over the long roof. It has the clubs full in the face and grazes the gate.
- wellington:{plate:14,turn:-80,sun:[69,55],rig:day(5.9,[1.045,1,.935],1.35,1.46,.0008,{relief:.9,polar:0,milk:.35}),clouds:false,sand:[.67,.62,.68],mood:{most:.90,bed:[1.25,1.1,1.15],nook:.75,film:[.55,.88,.034,.87],contrast:1.08,blue:170,open:1.02}},
+ wellington:{plate:14,turn:-80,sun:[69,55],rig:day(5.9,[1.045,1,.935],1.35,1.46,.0008,{relief:.9,polar:0,milk:.35}),clouds:false,sand:[.70,.632,.625],mood:{most:.90,bed:[1.25,1.1,1.15],nook:.75,film:[.55,.88,.034,.87],contrast:1.08,blue:170,open:1.02}},
  // Half past three on a Saturday in April, when most of the photographs were taken: the sun is still high over the town, every
  // fence stands on a short hard shadow, the sand of crushed shell is nearly white and the water turquoise to where the bank ends.
  miami:{plate:49,turn:-30,sand:[.61,.745,.95],sun:[-131,53],rig:day(6.1,[1.035,1,.95],1.15,1.34,.0004,{relief:1,polar:0,milk:.05}),clouds:false,mood:{most:.90,nook:.85,film:[.45,.90,.040,.87],contrast:1.06,blue:178,bed:[1.25,1.1,1.15]}},

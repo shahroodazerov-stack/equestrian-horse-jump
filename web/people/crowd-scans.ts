@@ -155,7 +155,13 @@ const vertex=(s:T.WebGLProgramParametersWithUniforms,stage:{value:T.DataTexture}
  s.uniforms.stage=stage
  s.vertexShader=s.vertexShader.replace('#include <batching_pars_vertex>','#include <batching_pars_vertex>\n'+posed.replace('UNIT',(32767/unit).toFixed(7)))
   .replace('#include <batching_vertex>','mat4 batchingMatrix=mat4(1.);').replace('#include <begin_vertex>','vec3 transformed=posed();').replace('#include <beginnormal_vertex>','vec3 objectNormal=vec3(0.,1.,0.);')
-  .replace('#include <shadowmap_vertex>','#ifdef USE_SHADOWMAP\nworldPosition.xyz+=.018*normalize(slope_);\n#endif\n#include <shadowmap_vertex>')
+  .replace('#include <shadowmap_vertex>',`
+  #ifdef USE_SHADOWMAP
+  // Hair is thin sheets over a bowl, a finger or two apart, and each laid a black band on the next. What is behind the brow takes its shadow outside of all of them.
+  {vec3 k_=at_-SLOT(62).xyz;float l_=length(k_),w_=smoothstep(.06,.02,k_.x)*smoothstep(-.07,-.02,k_.y)*step(l_,.24);vec4 pl=SLOT(52);float s=sin(pl.w),c=cos(pl.w);k_/=max(l_,.01);
+   worldPosition.xyz+=mix(.018*normalize(slope_),.055*(vec3(s,0.,c)*k_.x+vec3(0.,k_.y,0.)+vec3(-c,0.,s)*k_.z*sign(SLOT(53).w)),w_);}
+  #endif
+  #include <shadowmap_vertex>`)
 }
 export type Scanned=ReturnType<typeof scanned>
 // `present` are the scans that come, each by its number. Each book has its own mesh.
@@ -224,7 +230,10 @@ ${crowdLight}
   else if(code<2.5){c_=tone_.rgb*tone_.rgb;gloss_=1.;}
   else c_=code<3.5?SLOT(66).rgb:SLOT(67).rgb;
   diffuseColor.rgb=mix(c_,vec3(dot(c_,vec3(.2126,.7152,.0722))),.08*smoothstep(18.,75.,around.w))*SLOT(54).y;
-  vec3 lean_=normalize(slope_);{vec4 pl=SLOT(52);float s=sin(pl.w),c=cos(pl.w),f=sign(SLOT(53).w);vec3 n=vec3(lean_.x*s+lean_.z*c,lean_.y,f*(-lean_.x*c+lean_.z*s));
+  vec3 lean_=normalize(slope_);
+  // And it takes its light from the round of the head, not from the way each sheet happens to lie.
+  if(tone_.w<.5&&cloth.b>.05){vec4 pl=SLOT(52);float s=sin(pl.w),c=cos(pl.w);vec3 k_=at_-SLOT(62).xyz;float l_=max(length(k_),.01);k_/=l_;lean_=normalize(mix(lean_,vec3(s,0.,c)*k_.x+vec3(0.,k_.y,0.)+vec3(-c,0.,s)*k_.z*sign(SLOT(53).w),.75*min(1.,cloth.b*1.4)*smoothstep(.24,.15,l_)));}
+  {vec4 pl=SLOT(52);float s=sin(pl.w),c=cos(pl.w),f=sign(SLOT(53).w);vec3 n=vec3(lean_.x*s+lean_.z*c,lean_.y,f*(-lean_.x*c+lean_.z*s));
    vec4 e0=SLOT(58),w0=SLOT(59),e1=SLOT(60),w1=SLOT(61),h0=SLOT(62);shut_=(1.-.75*hides(at_,n,e0.xyz,w0.xyz,.046))*(1.-.75*hides(at_,n,e1.xyz,w1.xyz,.046))*(1.-.5*hides(at_,n,h0.xyz,h0.xyz+vec3(0.,.02,0.),.105)*step(at_.y,h0.y-.06));}
   ahead_=smoothstep(.14,.34,at_.x)*smoothstep(-.02,.12,at_.y);`)
    .replace('#include <roughnessmap_fragment>',`float roughnessFactor=gloss_>.9?.16:mix(.88,.56,max(skin_,gloss_));${wet?'{float w_=SLOT(56).w*(.36+.64*clamp(lean_.y*1.4+.25,0.,1.));diffuseColor.rgb*=1.-.45*w_*(1.-.6*skin_);roughnessFactor*=1.-.4*w_;}':''}`)
@@ -238,7 +247,7 @@ ${crowdLight}
  }
  m.customProgramCacheKey=()=>'crowd-scan'+wet+book+layers
  const most=slots*(1+wearable.length),mesh=new Company(g,m,most);mesh.name=book?'The public, near':'Scanned people';mesh.frustumCulled=false;mesh.matrixAutoUpdate=false;mesh.receiveShadow=mesh.castShadow=true;mesh.visible=false
- const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});depth.onBeforeCompile=s=>vertex(s,stage);depth.customProgramCacheKey=()=>'crowd-scan-shadow';mesh.customDepthMaterial=depth
+ const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});depth.onBeforeCompile=s=>{vertex(s,stage);if(!book)return;s.uniforms.tiles={value:tiles};s.fragmentShader='uniform mediump sampler2DArray tiles;varying vec2 on_;varying vec4 tone_;flat varying float layer_;\n'+s.fragmentShader.replace('#include <map_fragment>','if(tone_.w<.5&&texture(tiles,vec3(on_,layer_)).a<.42)discard;')};depth.customProgramCacheKey=()=>'crowd-scan-shadow'+book;mesh.customDepthMaterial=depth
  const ids=[mesh._indirectTexture,order(most)],starts=[mesh._multiDrawStarts,new Int32Array(most)],counts=[mesh._multiDrawCounts,new Int32Array(most)],shown=[0,0]
  const use=(pass:0|1)=>{mesh._multiDrawStarts=starts[pass];mesh._multiDrawCounts=counts[pass];mesh._multiDrawCount=shown[pass];mesh._indirectTexture=ids[pass]}
  mesh.onBeforeRender=()=>use(0);g.addEventListener('dispose',()=>{for(const t of [...ids,mesh._matricesTexture])t.dispose();depth.dispose()})

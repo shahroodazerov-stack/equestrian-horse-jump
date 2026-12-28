@@ -88,7 +88,7 @@ export const size:Record<Guest['sheet'],Record<number,number>>={
 export const bare=Object.fromEntries(Object.entries(size).map(([k,v])=>[k,Object.keys(v).map(Number)])) as Record<Guest['sheet'],number[]>
 const small:Record<Guest['sheet'],number[]>={seated:[8,40],standing:[],rail:[19]},formal:Record<Guest['sheet'],number[]>={seated:[14,15],standing:[2],rail:[21]}
 // Those with a bare crown burn first, and in the sun hardly one of them stands there without a hat.
-const thin:Record<Guest['sheet'],number[]>={seated:[14],standing:[],rail:[7]}
+const thin:Record<Guest['sheet'],number[]>={seated:[14],standing:[],rail:[7]},sparse=new Set(['b04','b07','m13','m14'])
 const flat=(k:HatKind)=>k==='cap'||k==='visor'||k==='bucket'
 export type Worn={guest:Guest,kind:number,a:number,b:number}
 export function hatsOf(list:Guest[],c?:Course):{kinds:HatKind[],worn:Worn[]}{
@@ -99,7 +99,7 @@ export function hatsOf(list:Guest[],c?:Course):{kinds:HatKind[],worn:Worn[]}{
  const sun=!dark&&!roof,all=hats.reduce((t,h)=>t+share(h),0)/.62
  for(const g of list){
   if(g.bareheaded||(g.scan?g.job||g.gear||g.wears?.includes('cap'):g.job||g.gear||g.under||g.who===undefined||!bare[g.sheet].includes(g.who)||g.sheet==='rail'&&g.who>=pairFrom))continue
-  let r=own(g,1);const child=!g.scan&&small[g.sheet].includes(g.who!),burns=sun&&!g.scan&&thin[g.sheet].includes(g.who!)?max(1,.85/max(.05,all)):1
+  let r=own(g,1);const child=!g.scan&&small[g.sheet].includes(g.who!),burns=sun&&(g.scan?sparse.has(g.scan):thin[g.sheet].includes(g.who!))?max(1,.85/max(.05,g.scan?.62*all:all)):1
   for(const [k,h] of hats.entries()){
    const w=share(h)*(child?flat(h.kind)?1.3:.55:1)*(!g.scan&&formal[g.sheet].includes(g.who!)&&flat(h.kind)?0:burns)/(g.scan?1:.62)// six in ten come without a hat of their own
    if(r>=w){r-=w;continue}
