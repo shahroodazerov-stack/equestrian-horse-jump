@@ -11,7 +11,7 @@ import {print,type Forms} from './real/forms'
 
 const {PI,sin,cos}=Math
 const tub=M('clay',0x1b1c1e,{rough:.55,wear:.15}),earth=M('soil',0x3a2e24,{size:.4,rough:1,wear:0}),leafy=M('hedge',0x2f4d1e,{rough:.9,wear:0}),white=M('clay',0xdedcd4,{rough:.6})
-const pinks=[new T.Color(.86,.34,.50),new T.Color(.92,.60,.70),new T.Color(.78,.20,.38)],lime=[new T.Color(.84,.94,.66),new T.Color(.96,1.0,.86)],sage=[new T.Color(.27,.13,.50),new T.Color(.36,.20,.62),new T.Color(.22,.10,.40)],blade=[new T.Color(.66,.78,.42),new T.Color(.52,.66,.32),new T.Color(.80,.84,.52)],dark=new T.Color(.42,.50,.30)
+const pinks=[new T.Color(.86,.34,.50),new T.Color(.92,.60,.70),new T.Color(.78,.20,.38)],lime=[new T.Color(.84,.94,.66),new T.Color(.96,1.0,.86)],sage=[new T.Color(.46,.24,.80),new T.Color(.60,.36,.96),new T.Color(.36,.18,.66)],blade=[new T.Color(.66,.78,.42),new T.Color(.52,.66,.32),new T.Color(.80,.84,.52)],dark=new T.Color(.62,.74,.42)
 const pot=(k:Craft,x:number,z:number,R:number,h:number,m=tub)=>{k.turn(m,[[R*.70,0],[R*.74,.02],[R*.96,h*.86],[R*1.05,h*.86],[R*1.05,h],[R*.94,h]],x,0,z,{n:k.low?8:20});k.turn(earth,[[R*.95,h-.03],[0,h-.015]],x,0,z,{n:k.low?6:12})}
 // 0061: grass as long as an arm and a half, in a tub that takes two men.
 function grass(k:Craft,l:Leaves,x:number,z:number,s:number){
@@ -31,7 +31,7 @@ const sets:Record<string,Put>={
  grass(k,l,x,z,n,side){const r=l.r;grass(k,l,x+side*.22,z+.06,n>1?1.1:.95);if(n>1){pot(k,x+side*.72,z+.20,.17,.22);heads(l,x+side*.72,.22,z+.20,.36,.30,0,lime);for(let i=0;i<(l.low?3:9);i++)l.card('bigleaf',x+side*(.60+.26*r()),.16+.06*r(),z+.20+.22*(r()-.3),.15,.15,{yaw:r()*6.3,pitch:.7,tint:dark,ao:.7,sway:.1})}if(n>2)grass(k,l,x+side*.62,z-.42,.8)},
  sage(k,l,x,z,n,side){for(let i=0;i<n+1;i++)spikes(k,l,x+side*(.08+[0,.36,.66,.24][i]),z+[.20,.32,.10,-.30][i],.95+.25*l.r())},
  box(k,l,x,z,n,side){box(k,l,x+side*.20,z+.08,.27+.03*l.r());if(n>1)spikes(k,l,x+side*.66,z+.26,1.05);if(n>2)box(k,l,x+side*.78,z-.26,.23)},
- ferns(k,l,x,z,n,side){const r=l.r;for(let i=0;i<n;i++){const u=x+side*(.06+.42*i),v=z+[.18,.26,.02][i];pot(k,u,v,.135,.20);fern(l,r,.17,.46+.07*r(),l.low?22:84,u,v,[.62,.92,.46],1.05)}},
+ ferns(k,l,x,z,n,side){const r=l.r;for(let i=0;i<n;i++){const u=x+side*(.06+.42*i),v=z+[.18,.26,.02][i];pot(k,u,v,.135,.20);fern(l,r,.17,.46+.07*r(),l.low?22:84,u,v,[2.3,2.8,1.6],1.05)}},
  white(k,l,x,z,n,side){const r=l.r;for(let i=0;i<n;i++){const u=x+side*(.14+.52*i),v=z+[.16,.24,.10][i],a=.24*(r()-.5);trough(k,u,v,a,.50,.20,.26);heads(l,u,.18,v,.48,.26,a,i===1?lime:milk);ivy(l,u,v,.5)}},
  pink(k,l,x,z,n,side){const r=l.r;for(let i=0;i<n;i++){const u=x+side*(.12+.50*i),v=z+[.18,.10,-.16][i],a=.24*(r()-.5);trough(k,u,v,a,.48,.20,.26);heads(l,u,.19,v,.46,.26,a,i===1?milk:pinks);ivy(l,u,v,.5)}if(n>1)green_(l,x+side*.36,z+.40,.06,.7)},
  // 0070: palms with thin stems in white tubs, hydrangeas at their feet.

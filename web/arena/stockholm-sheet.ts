@@ -43,19 +43,17 @@ const tower=(c:C,w:number,h:number)=>{
  for(const x of [.30,.70])c.fillRect(w*x-w*.02,h*.26,w*.04,h*.05);c.fillStyle='#2fa565';path(c,[[w*.34,h*.52],[w*.5,h*.40],[w*.66,h*.52]]);c.fill();c.fillRect(w*.37,h*.52,w*.26,h*.03);pane(c,w/2,h*.575,w*.17,h*.12,'#b9dbe6',false);c.fillStyle='#2fa565';c.fillRect(w*.37,h*.70,w*.26,h*.02);pane(c,w*.5,h*.80,w*.13,h*.14,'#b9dbe6');used(c,53,w,h)}
 const turret=(c:C,w:number,h:number)=>{field(c,w,h,'#b3262a');for(const y of [.10,.36,.66]){pane(c,w*.32,h*(y+.05),w*.17,h*.15,'#b9dbe6',y>.5);pane(c,w*.68,h*(y+.05),w*.17,h*.15,'#b9dbe6',y>.5)}c.fillStyle='#ece9e2';for(let i=0;i<5;i++){c.beginPath();c.arc(w*(i+.5)/5,h*.075,w*.075,PI,0);c.fill()}used(c,59,w,h,.7)}
 // Board that was laid flat and thrown at: most of it hit the lower corner towards the poles.
-const splash=(c:C,w:number,h:number)=>{
- field(c,w,h,'#f4f2ed');const r=roll(83);for(let i=0;i<58;i++){const q=r()**1.7,a=-.2+1.75*r(),x=w*(.14+.78*q*cos(a*.9)*.9),y=h*(.66-.44*q*sin(a)+.12*(r()-.5));blot(c,r,x,y,w*(.012+.085*(1-q)*r()+.01),paints[(r()*9)|0],.55+.4*r())}
- for(let i=0;i<230;i++){const q=r(),a=r()*6.3;c.globalAlpha=.7+.3*r();c.fillStyle=paints[(r()*9)|0];c.beginPath();c.arc(w*(.24+q*.85*cos(a)),h*(.60+q*.42*sin(a)),w*(.003+.008*r()*r()),0,7);c.fill()}c.globalAlpha=1
- c.save();c.translate(w*.34,h*.20);c.rotate(-.10);let x=-w*.27;for(const [i,s] of [...'Stockholm'].entries()){c.font=`italic 640 ${h*.075}px ${book}`;c.textAlign='left';c.textBaseline='alphabetic';c.fillStyle=['#b03a7e','#7a3fa8','#3f55b0','#2f7fae','#2f8f7c','#5a9a35','#c98a22','#c8443f','#8a3f9a'][i];c.fillText(s,x,h*.010*sin(i*2.1));x+=c.measureText(s).width*.98}c.restore();used(c,61,w,h,.6)}
+// `left` is the same board for the other side of the fence, where it slopes the other way.
+const splash=(left:boolean)=>(c:C,w:number,h:number)=>{
+ field(c,w,h,'#f4f2ed');const r=roll(left?89:83);c.save();if(left){c.translate(w,0);c.scale(-1,1)}for(let i=0;i<58;i++){const q=r()**1.7,a=-.2+1.75*r(),x=w*(.14+.78*q*cos(a*.9)*.9),y=h*(.66-.44*q*sin(a)+.12*(r()-.5));blot(c,r,x,y,w*(.012+.085*(1-q)*r()+.01),paints[(r()*9)|0],.55+.4*r())}
+ for(let i=0;i<230;i++){const q=r(),a=r()*6.3;c.globalAlpha=.7+.3*r();c.fillStyle=paints[(r()*9)|0];c.beginPath();c.arc(w*(.24+q*.85*cos(a)),h*(.60+q*.42*sin(a)),w*(.003+.008*r()*r()),0,7);c.fill()}c.globalAlpha=1;c.restore()
+ c.save();c.translate(w*(left?.70:.30),h*.195);c.rotate(-.10);let x=-w*.25;for(const [i,s] of [...'Stockholm'].entries()){c.font=`italic 640 ${h*.049}px ${book}`;c.textAlign='left';c.textBaseline='alphabetic';c.fillStyle=['#b03a7e','#7a3fa8','#3f55b0','#2f7fae','#2f8f7c','#5a9a35','#c98a22','#c8443f','#8a3f9a'][i];c.fillText(s,x,h*.010*sin(i*2.1));x+=c.measureText(s).width*.98}c.restore();used(c,61,w,h,.6)}
 // The town from the water, in paint that ran.
 const town=(c:C,w:number,h:number)=>{
  field(c,w,h,'#f4f2ed');const r=roll(97),roofs=[[.03,.42,.05],[.09,.30,.02],[.13,.50,.07],[.21,.18,.018],[.24,.46,.06],[.31,.36,.03],[.36,.52,.08],[.45,.10,.022],[.48,.40,.05],[.54,.48,.06],[.61,.26,.02],[.64,.50,.07],[.72,.40,.04],[.77,.20,.018],[.80,.46,.07],[.88,.34,.03],[.92,.50,.06]] as const
  for(let j=0;j<2;j++)for(const [i,[x,y,a]] of roofs.entries()){c.globalAlpha=.34+.22*r();c.fillStyle=paints[(i*4+j*3)%9];const X=w*(x+.012*(r()-.5)),W=w*a,Y=h*(y+.05*(r()-.5));path(c,a<.025?[[X,h*.92],[X,Y+h*.16],[X+W*.5,Y-h*.06],[X+W,Y+h*.16],[X+W,h*.92]]:[[X,h*.92],[X,Y+h*.06],[X+W*.3,Y],[X+W*.7,Y+h*.01],[X+W,Y+h*.07],[X+W,h*.92]]);c.fill()}
  for(let i=0;i<90;i++)blot(c,r,w*r(),h*(.62+.34*r()*r()+.05*r()),h*(.02+.13*r()*r()),paints[(r()*9)|0],.28+.4*r());for(let i=0;i<120;i++){c.globalAlpha=.6;c.fillStyle=paints[(r()*9)|0];c.beginPath();c.arc(w*r(),h*(.15+.8*r()),h*(.003+.010*r()*r()),0,7);c.fill()}c.globalAlpha=1
  say(c,'Stockholm',w*.86,h*.24,h*.13,{face:book,weight:600,colour:'#6d3f9c'});used(c,67,w,h,.8)}
-const steed=(c:C,w:number,h:number)=>{
- field(c,w,h,'#8fb8e6');const r=roll(101);for(let i=0;i<260;i++){c.globalAlpha=.25+.4*r();const x=w*r(),y=h*r();line(c,r()<.6?'#5f93d0':'#b9d5f0',.8+1.6*r(),[[x,y],[x+w*.05*(r()-.3),y+h*.035*r()]])}c.globalAlpha=1
- for(let i=0;i<9;i++){const t=i/8;line(c,'#24539c',w*.014,[[w*(.40+.42*t),h*(.03+.50*t)],[w*(.30+.42*t),h*(.10+.50*t),w*(.40+.40*t),h*(.17+.47*t)]])}line(c,'#24539c',w*.012,[[w*.42,h*.62],[w*.62,h*.70,w*.56,h*.86],[w*.50,h*.95]]);line(c,'#24539c',w*.010,[[w*.92,h*.62],[w*.86,h*.76,w*.95,h*.92]]);disc(c,w*.20,h*.10,w*.016,'#24539c')}
 const plank=(k:string,words:string,o:Parameters<typeof say>[5]={},size=.5,seed=5):Cell[4]=>page(0,0,3.6,.34,170,(c,w,h)=>{field(c,w,h,k);say(c,words,w/2,h*(.5+size*.36),h*size,{weight:600,max:w*.8,...o});used(c,seed,w,h,.7)})[4]
 export const stockholmSheet:Record<string,Cell>={
  mark:page(0,0,1.3,.74,300,(c,w,h)=>{field(c,w,h,'#636566');say(c,'NORDANSKOG',w/2,h*.60,h*.26,{weight:560,colour:'#e2e1dc',gap:3,max:w*.86});c.fillStyle='#e0a32c';c.fillRect(w*.80,h*.68,w*.115,h*.035);used(c,3,w,h,.7)}),
@@ -71,11 +69,11 @@ export const stockholmSheet:Record<string,Cell>={
  crest:page(3.25,2.05,.6,.82,320,crest),
  wreath:page(3.9,2.05,.5,.5,200,(c,w,h)=>{field(c,w,h,'#dfe0d8');for(const s of [-1,1])for(let i=0;i<9;i++){const a=s*(.35+i*.29);c.fillStyle='#8d9188';c.save();c.translate(w/2+w*.32*sin(a),h/2+h*.32*cos(a));c.rotate(-a+.6*s);c.beginPath();c.ellipse(0,0,w*.075,w*.028,0,0,7);c.fill();c.restore()}say(c,'E',w/2,h*.60,h*.30,{face:book,weight:700,colour:'#7b7f77'})}),
  name:page(4.5,.8,1.0,.82,340,(c,w,h)=>{field(c,w,h,white);say(c,'Roslag',w*.44,h*.56,h*.36,{weight:760,colour:'#1f55a8',max:w*.66});c.fillStyle='#1f55a8';c.fillRect(w*.80,h*.26,w*.14,w*.14);c.fillStyle=white;c.fillRect(w*.835,h*.26+w*.035,w*.07,w*.07);c.fillStyle=red;c.fillRect(w*.857,h*.26+w*.057,w*.026,w*.026)}),
- steed:page(4.5,1.65,.8,1.2,460,steed),
  wheel:page(5.35,2.45,1.3,1.3,620,wheel),
  ice:page(6.8,2.1,1.0,2.5,900,(c,w,h)=>{field(c,w,h,'#b4d3dc');const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,'rgba(255,255,255,.22)');g.addColorStop(1,'rgba(90,130,145,.14)');c.fillStyle=g;c.fillRect(0,0,w,h);say(c,'SANDHAMN',w*.53,h*.345,h*.050,{face:book,weight:500,colour:'#40606c',gap:6,max:w*.84});used(c,17,w,h)}),
  birch:page(0,3.35,2.3,2.78,1100,birch),
- splash:page(2.35,3.35,1.3,2.6,1000,splash),
+ splash:page(2.35,3.35,1.3,2.6,1000,splash(false)),
+ splashes:page(2.0,6.14,.92,1.84,1000,splash(true)),
  grey:[3.7,3.80,3.0,.30,plank('#4a4d50','NORRBY AUTUMN STAKES',{face:book,weight:500,colour:'#7fbf45',gap:7},.52,19)],
  icy:[3.7,4.14,3.0,.36,plank('#b4d3dc','SANDHAMN',{face:book,weight:500,colour:'#48666f',gap:16},.58,21)],
  planks:page(3.7,4.7,3.6,1.15,560,town),
@@ -86,7 +84,7 @@ export const stockholmSheet:Record<string,Cell>={
  tower:page(0,6.2,.76,1.75,760,tower),
  turret:page(.8,6.2,.5,1.64,640,turret),
  totem:page(1.35,6.2,.6,1.66,640,(c,w,h)=>{field(c,w,h,navy);c.save();c.translate(w*.62,h*.90);c.rotate(-PI/2);c.font=`720 ${min(w*.40,h*.14)}px 'Saira Variable','Barlow Condensed',Arial,sans-serif`;c.textAlign='left';c.fillStyle=white;c.fillText('Stockholm',0,0,h*.66);c.restore();post(c,w*.5,h*.185,h*.12,white);used(c,29,w,h)}),
- start:page(2.0,6.2,.5,1.1,440,(c,w,h)=>{field(c,w,h,navy);say(c,'START',w/2,h*.14,h*.11,{weight:700,max:w*.80});post(c,w/2,h*.82,h*.46,white)}),
- finish:page(2.55,6.2,.5,1.1,440,(c,w,h)=>{field(c,w,h,navy);say(c,'MÅL',w/2,h*.14,h*.11,{weight:700,max:w*.80});post(c,w/2,h*.82,h*.46,white)}),
+ start:page(4.5,1.65,.4,.88,440,(c,w,h)=>{field(c,w,h,navy);say(c,'START',w/2,h*.14,h*.11,{weight:700,max:w*.80});post(c,w/2,h*.82,h*.46,white)}),
+ finish:page(4.93,1.65,.4,.79,400,(c,w,h)=>{field(c,w,h,navy);say(c,'MÅL',w/2,h*.14,h*.11,{weight:700,max:w*.80});post(c,w/2,h*.82,h*.46,white)}),
  strip:strip(7.9,0)
 }

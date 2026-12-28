@@ -39,19 +39,20 @@ function lantern(o:Wing){
  frustum(k,black,x,z,.215,y+.425,.10,y+.52);frustum(k,black,x,z,.10,y+.52,.04,y+.60);k.turn(black,[[.045,.58],[.02,.62],[.034,.65],[.016,.69],[.030,.72],[.012,.76],[.006,.90],[0,.95]],x,y,z,{n:low?5:9});for(const u of [-1,1])for(const v of [-1,1])k.ball(black,x+u*.20,y+.43,z+v*.20,.022,low?4:6)
  k.box(black,s(.018),.86,z,.05,1.62,.07,{b:.003});cups(o,0x17181a,1.62);pins(o,H+.05)
 }
-// The horse of the insurers' boards, looking at the poles and up on its hind legs. u from the poles outwards, y up, 0 to 1.
-const rears:P2[]=[[.088,.82],[.066,.845],[.075,.87],[.155,.945],[.22,.975],[.25,.975],[.345,1.02],[.355,.985],[.41,.995],[.52,.975],[.62,.92],[.66,.85],[.70,.77],[.745,.68],[.785,.59],[.795,.52],[.85,.47],[.93,.385],[.965,.31],[1,.235],[.97,.17],[.90,.10],[.905,.0],[.47,.0],[.455,.10],[.405,.17],[.475,.25],[.40,.35],[.30,.42],[.225,.51],[.19,.545],[.135,.53],[.10,.50],[.105,.57],[.022,.555],[.012,.60],[.0,.70],[.042,.755],[.11,.765],[.115,.735],[.078,.69],[.105,.625],[.175,.615],[.20,.66],[.215,.70],[.235,.77],[.225,.83],[.15,.79],[.115,.785]]
-const steed=(o:Wing,u:number,y:number,W:number,H:number)=>out(o,rears.map(([a,b])=>[u+a*W,y+b*H] as P2))
+// A horse up on its hind legs that looks at the poles. u from the poles outwards, y up, 0 to 1, and the gap between its fore legs.
+const rears:P2[]=[[.347,1],[.383,.975],[.485,.964],[.581,.943],[.643,.899],[.689,.830],[.707,.774],[.679,.711],[.643,.623],[.677,.579],[.772,.528],[.835,.459],[.907,.421],[.928,.371],[.919,.327],[.875,.296],[.911,.245],[.868,.201],[.886,.107],[.838,0],[.707,0],[.695,.094],[.629,.145],[.617,0],[.485,0],[.515,.157],[.545,.233],[.473,.283],[.428,.333],[.437,.390],[.455,.437],[.389,.462],[.317,.503],[.275,.538],[.251,.585],[.192,.623],[.150,.629],[.102,.632],[.090,.604],[.054,.580],[.024,.616],[0,.717],[.018,.786],[.054,.804],[.096,.802],[.138,.767],[.168,.743],[.183,.761],[.192,.799],[.269,.797],[.371,.843],[.305,.813],[.269,.818],[.251,.836],[.228,.852],[.168,.840],[.132,.827],[.096,.840],[.087,.855],[.150,.890],[.204,.915],[.210,.943],[.269,.962],[.329,.972]]
+const gap:P2[]=[[.090,.748],[.114,.711],[.135,.654],[.060,.645],[.060,.673],[.078,.704]]
+const steed=(o:Wing,p:readonly P2[],u:number,y:number,W:number,H:number)=>out(o,p.map(([a,b])=>[u+a*W,y+b*H] as P2))
 // 0921: white board, the name over a lattice, a horse of blue board before it.
 function lattice(o:Wing){
  const {k,side,w,z,site,low}=o,W=.62,H=1.72,x=side*(w+.05+W/2),holes:P2[][]=[],c=low?3:5,r=low?6:14,y0=.12,y1=1.22;for(let j=0;j<r;j++)for(let i=0;i<c;i++){const X=x-W/2+.06+(W-.12)*(i+.5+(j%2?.5:0))/c,y=y0+.04+j*(y1-y0-.10)/r+.03;if(X>x+W/2-.07)continue;const a=(W-.12)/c*.37,b=(y1-y0)/r*.76;holes.push([[X-a,y],[X,y-b],[X+a,y],[X,y+b]])}
  k.cut(pale,rect(x-W/2,x+W/2,y0-.04,H),z,.05,{b:.003,holes});for(const u of [.05,.05+W])k.box(pale,side*(w+u),H/2+.02,z,.055,H-.02,.10,{b:.004});faces(k,print(site,'name'),x,1.47,z,W-.08,.44,.05)
- const p=steed(o,.12,.07,.54,.80);for(const b of [1,-1]){k.cut(painted(0x8fb8e6,{wear:.2}),p,z+b*.036,.012,{b:0});plate(k,print(site,'steed'),p,z+b*.0432,b<0)}
+ const p=steed(o,rears,.12,.07,.50,.84),h=steed(o,gap,.12,.07,.50,.84),ink=painted(0x2a5ba6,{wear:.15});for(const b of [1,-1]){k.cut(painted(0x8fb8e6,{wear:.2}),p,z+b*.036,.012,{b:0,holes:[h]});if(!low)k.bar(ink,p,z+b*.0428,.012,.003,true)}
  for(const u of [.05,.05+W])skid(o,u);cups(o,chalk,1.64);pins(o,H+.01)
 }
 // 0951: nothing but the horse, sawn out of green board and as tall as a man, beside a white post.
 function rearing(o:Wing){
- const {k,side,w,z,low}=o,p=steed(o,.12,.10,.92,1.80),m=painted(0x0d5043,{wear:.16,rough:.5});k.cut(m,p,z,.036,{b:low?0:.003});for(const u of [.05])k.box(pale,side*(w+u),.88,z,.075,1.76,.075,{b:.004})
+ const {k,side,w,z,low}=o,p=steed(o,rears,.12,.06,.95,1.80),m=painted(0x0d5043,{wear:.02,rough:.5});k.cut(m,p,z,.036,{b:low?0:.003,holes:[steed(o,gap,.12,.06,.95,1.80)]});for(const u of [.05])k.box(pale,side*(w+u),.88,z,.075,1.76,.075,{b:.004})
  for(const u of [.62,.92])k.box(m,side*(w+u),.10,z,.05,.20,.05,{b:0});k.box(pale,side*(w+.52),.05,z,1.0,.07,.06,{b:.004});skid(o,.05);skid(o,.96,chalk,.8,.08);cups(o,chalk,1.64);pins(o,1.77)
 }
 // 0114: white board that rises towards the poles; 0834: a head board on two posts and a field with six corners below it.
@@ -80,7 +81,7 @@ function birch(o:Wing){
 }
 // 0148: a white board that leans in towards its top, thrown at with paint.
 function splash(o:Wing){
- const {k,z,site}=o,q=out(o,[[.05,.05],[1.0,.05],[.62,1.86],[.40,1.95],[.05,1.80]]);k.cut(pale,q,z,.07,{b:.004});both(k,print(site,'splash'),q,z,.07);for(const u of [.12,.84])skid(o,u,chalk,1.0,.09);cups(o,chalk,1.64);pins(o,1.80)
+ const {k,z,site}=o,q=out(o,[[.05,.05],[1.0,.05],[.62,1.86],[.40,1.95],[.05,1.80]]);k.cut(pale,q,z,.07,{b:.004});for(const b of [1,-1])plate(k,print(site,o.side*b>0?'splash':'splashes'),q,z+b*.0364,b<0);for(const u of [.12,.84])skid(o,u,chalk,1.0,.09);cups(o,chalk,1.64);pins(o,1.80)
 }
 // 0478: on the right the tower of the town hall with its green lantern and the gold on top, on the left the two small ones with onions.
 function hall(o:Wing){
@@ -109,4 +110,3 @@ export const stockholmForms:Forms={wings:{boxes,house,watch:londonForms.wings.ri
   // 0877: two old timbers side by side with a navy board between them.
   timber:o=>{const {k,side,w,z,site}=o,m=M('oak',0x8b8781,{rough:.85,wear:.4});for(const [u,H] of [[.08,1.78],[.58,1.62]])k.box(m,side*(w+u),H/2,z,.14,H,.14,{b:.012});for(const y of [.30,1.50])k.box(m,side*(w+.33),y,z,.40,.12,.09,{b:.010});k.box(painted(0x1f3567,{wear:.2}),side*(w+.33),.90,z,.36,.98,.05,{b:.004});faces(k,print(site,'totem'),side*(w+.33),.90,z,.35,.97,.05);k.box(m,side*(w+.08),.05,z,.15,.10,.98,{b:.012});k.box(m,side*(w+.58),.05,z,.15,.10,.86,{b:.012});cups(o,0x8b8781,1.62);pins(o,1.78)}
  },fills:{boxes:board('plank',0x67696a),navy:board('navy',0x1f3567),blue:board('blue',0x1f55a8),grey:board('grey',0x46494c,.42),ice:board('icy',0xb4d3dc),hall:front,splash:planks},set:{},room:{},line,foot}
-void sin
