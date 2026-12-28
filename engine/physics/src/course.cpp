@@ -3,7 +3,7 @@
 namespace eq::phys{
 namespace{
 // What one fence can be at most.
-constexpr YardSize yardSize{1,FencePlan::rails,4,4,4,32};
+constexpr YardSize yardSize{1,FencePlan::rails,4,solidMost,4,32};
 Size worldSize(){Size s=Yard::world(yardSize);s.bodies=yardSize.rails+yardSize.stands+yardSize.blocks+yardSize.legs+2;s.parts=yardSize.rails*7+yardSize.stands*4+yardSize.blocks+yardSize.legs+2;s.pairs=192;s.touches=96;s.joints=1;s.events=64;return s;}
 usize worldBytes(){const Size s=worldSize();return World::bytes(s)-World::scratch(s)+64;}
 usize slotBytes(){return (worldBytes()+Yard::bytes(yardSize)+63)/64*64;}
@@ -44,7 +44,7 @@ usize Course::scratch(){return World::scratch(worldSize())+128;}
 bool Course::make(Block&b,Block&t){
  *this={};h=b.many<Head>(1);for(u8*&r:room)r=(u8*)b.take(slotBytes());shared=(u8*)t.take(World::scratch(worldSize())+64);if(b.failed||t.failed)return false;*h={};
  // Once with nothing in it, so that all pointers are right whatever snapshot is copied in later.
- const Gate none_{};for(i32 k=0;k<most_;k++)begin(k,none_);return true;
+ const Gate none_{};for(i32 k=0;k<most_;k++)begin(k,none_,nullptr);return true;
 }
 void Course::clear(){*h={};}
 // A place that is not in use is wiped before the next fence is put there, so nothing of it has to be kept.
@@ -55,24 +55,27 @@ void Course::back(const void*from){
  const u8*p=(const u8*)from;std::memcpy(h,p,sizeof(Head));p+=sizeof(Head);for(i32 k=0;k<most_;k++)if(h->one[k].gate){std::memcpy(room[k],p,slotBytes());p+=slotBytes();}
 }
 void Course::mend(i32 i){h->fallen[i>>5]&=~(1<<(i&31));for(One&o:h->one)if(o.gate==i+1)o={};}
-void Course::begin(i32 k,const Gate&g){
+void Course::begin(i32 k,const Gate&g,const Solid*solid){
  // From nothing, so that not one bit is left of the fence that was here before.
  std::memset(room[k],0,slotBytes());Block a(room[k],worldBytes()),b(room[k]+worldBytes(),slotBytes()-worldBytes()),t(shared,World::scratch(worldSize())+64);
  Rules r;World&W=w[k];W.make(a,worldSize(),r,&t);y[k].make(b,yardSize);y[k].h->fine=8;if(g.width<=0)return;// twice as fine as a yard of many fences: here is only one, and four faults hang on it
  const f32 rub=g.sand?.62f:.5f;const i32 floor_=W.add({.role=Role::Fixed});
  W.attach(floor_,box({14,.5f,14}),{.stuff={.rub=rub*rub/paintRubs,.bounce=g.sand?.14f:.24f,.roll=g.sand?.02f:.009f},.kind=IsGround,.meets=~(u32)IsLeg,.at={{0,-.5f,0},still}});
- y[k].build(W,planOf(g),home);EQ_ASSERT(W.h->count.lost==0);
+ FencePlan p;
+ // Down into the ground, for it may fall away beside the fence.
+ if(solid&&solid->n){p.wide=g.width;constexpr f32 under=.4f;for(i32 i=0;i<least(solid->n,solidMost);i++){const Fitted&f=solid->of[i];p.block.add({{f.x,.5f*(f.high-under),f.z},{f.wide,.5f*(f.high+under),f.deep},0,0});}}else p=planOf(g);
+ y[k].build(W,p,home);EQ_ASSERT(W.h->count.lost==0);
 }
-Told Course::step(const Gate*g,i32 n,const Ridden&r){
+Told Course::step(const Gate*g,i32 n,const Ridden&r,const Solid*solid){
  Told t{};t.gate=none;
  for(i32 i=0;i<n&&i<96;i++){
-  if(g[i].front+g[i].hung<1||!near(g[i],r)||!whole(i)||slot(i)>=0)continue;
+  if((g[i].front+g[i].hung<1&&!(solid&&solid[i].n))||!near(g[i],r)||!whole(i)||slot(i)>=0)continue;
   // The one that has waited longest makes room.
   i32 k=0;for(i32 j=0;j<most_;j++){if(!h->one[j].gate){k=j;break;}if(h->one[j].ticks>h->one[k].ticks)k=j;}
-  h->one[k]={i+1,0,0};begin(k,g[i]);
+  h->one[k]={i+1,0,0};begin(k,g[i],solid?solid+i:nullptr);
  }
  for(i32 k=0;k<most_;k++)if(h->one[k].gate){
-  One&o=h->one[k];const Gate&q=g[o.gate-1];World&W=w[k];Yard&Y=y[k];const bool by=near(q,r);o.ticks++;
+  One&o=h->one[k];const Gate&q=g[o.gate-1];World&W=w[k];Yard&Y=y[k];const bool by=near(q,r),stands=solid&&solid[o.gate-1].n;o.ticks++;
   // The space of the fence: x to the right, -z the way he jumps.
   const auto in=[&](V3 a){return V3{a.x*q.dv+a.z*q.dx,a.y,-(a.x*q.dx-a.z*q.dv)};};
   const V3 at{q.x,q.hills?q.base-r.land:0,-q.v};
@@ -80,7 +83,7 @@ Told Course::step(const Gate*g,i32 n,const Ridden&r){
   Y.step(W,1.f/120);
   V3 sum{0,0,0};f32 hard=0,behind=0;i32 touched=0,low=0;
   for(i32 j=0;j<Y.h->saids;j++)if(Y.said[j].with<=WithLeg)hard=most(hard,Y.said[j].speed);
-  if(by)for(i32 l=0;l<4;l++){const Leg&e=Y.legs[l];sum+=e.got;if(!e.met)continue;((e.met&(1|8))?touched:low)|=1<<l;behind=most(behind,e.behind);}
+  if(by)for(i32 l=0;l<4;l++){const Leg&e=Y.legs[l];sum+=e.got;if(!e.met)continue;((e.met&(stands?1|4|8:1|8))?touched:low)|=1<<l;behind=most(behind,e.behind);}
   const i32 now=Y.fence[0].down&~o.down;if(now){o.down|=now;h->fallen[(o.gate-1)>>5]|=1<<((o.gate-1)&31);}
   if(now||(touched&&!t.down))t={o.gate-1,now,touched,{sum.x,sum.y,-sum.z},hard,behind,low};
   else if(low&&t.gate<0)t={o.gate-1,0,0,{sum.x,sum.y,-sum.z},hard,behind,low};

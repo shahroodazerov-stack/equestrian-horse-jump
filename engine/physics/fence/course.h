@@ -13,6 +13,7 @@
 // A riding that is finished must keep the engine that it was finished with, as it keeps its own numbers.
 #pragma once
 #include "physics/fence/fence.h"
+#include "physics/field/blocks.h"
 namespace eq::phys{
 // Word for word over::Gate. x, v: the middle of the front plane on the plan of the course. dx, dv: the way he jumps.
 struct Gate{f32 x,v,dx,dv,width,spread,height;i32 front,back;f32 room;i32 sand;f32 base;i32 hills;
@@ -20,6 +21,10 @@ struct Gate{f32 x,v,dx,dv,width,spread,height;i32 front,back;f32 room;i32 sand;f
  f32 bodyZ,bodyDeep,hard;i32 lying;f32 line[3][6];i32 whirls;};
 static_assert(sizeof(Gate)==49*4);
 FencePlan planOf(const Gate&g);           // the fence that stands there, x to the right of him and -z the way he goes
+// A fence of the country does not fall. What of it stops a leg is told as blocks (content/fence-blocks.json, in metres), one row
+// for each gate, and a gate without any has none. Then `touched` means the fence itself, and it is never down.
+struct Solid{const Fitted*of;i32 n;};
+constexpr i32 solidMost=12;
 
 struct Ridden{f32 x,v,yaw,land;struct Foot{V3 at,up;f32 kg;}foot[4];};// at: x to the right of the plan, height over the ground under him, -v. up: the way up the bone
 Ridden ridden(const f32*s);               // from what the ridings write down in every tick
@@ -40,12 +45,12 @@ struct Course{
  bool make(Block&state,Block&scratch);
  void clear();
  usize keep(void*out)const;void back(const void*from);// at most bytes()
- Told step(const Gate*g,i32 n,const Ridden&r);
+ Told step(const Gate*g,i32 n,const Ridden&r,const Solid*solid=nullptr);
  bool whole(i32 i)const{return !(h->fallen[i>>5]>>(i&31)&1);}
  void mend(i32 i);                        // the builders have put it up again
  i32 lost()const{i32 n=0;for(const World&W:w)n+=W.h->count.lost;return n;}// something had no room
  i32 slot(i32 gate)const{for(i32 k=0;k<most_;k++)if(h->one[k].gate==gate+1)return k;return none;}
 private:
- void begin(i32 k,const Gate&g);
+ void begin(i32 k,const Gate&g,const Solid*solid);
 };
 }

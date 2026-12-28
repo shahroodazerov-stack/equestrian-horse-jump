@@ -27,6 +27,12 @@ TEST("course: what is over a fence touches nothing, what is too low brings it do
   Own o;i32 down=0,touched=0;V3 back{0,0,0};for(i32 i=0;i<900;i++){const Told t=o.c.step(g.data(),5,rider(i,high,g));IS(o.c.lost()==0);if(t.gate>=0){touched|=t.touched?1<<t.gate:0;back+=t.blow;}if(t.down){IS(!o.c.whole(t.gate));down|=1<<t.gate;}}
   if(high>1.4f){IS(!touched);IS(!down);}else{IS(touched==31);IS(down==31);IS(back.z<-20);IS(positive(back.x)<.5f*positive(back.z));o.c.mend(2);IS(o.c.whole(2));}}
 }
+TEST("course: a log of the country stops a leg that is too low, and lets one over that is high enough"){
+ std::vector<Gate> g(1);g[0]={};g[0].dv=1;g[0].width=4;g[0].height=1.05f;const Fitted log[2]={{0,-.3f,2,.32f,.85f},{0,-.3f,2,.18f,1.05f}};const Solid s{log,2};
+ for(f32 high:{1.12f,.95f}){Own o;V3 back{0,0,0};i32 touched=0,ticks=0;
+  for(i32 i=0;i<300;i++){Ridden r{};r.v=-5+.05f*(f32)i;for(i32 k=0;k<4;k++)r.foot[k]={{k<2?-.2f:.2f,high,-(r.v+(k&1?.5f:-.6f))},{0,1,0},2.8f};const Told t=o.c.step(g.data(),1,r,&s);IS(!t.down);if(t.gate==0){touched|=t.touched;ticks++;back+=t.blow;}}
+  if(high>1.1f)IS(!touched);else{IS(touched==15);IS(back.z<-40);std::printf("       %.0f Ns against him in %d ticks\n",-back.z,ticks);}}
+}
 TEST("course: a snapshot goes on as it did, and all builds agree"){
  const auto g=gates();Own o;std::vector<u8> kept;u64 first=0;
  for(i32 again=0;again<2;again++){u64 s=7;if(again)o.c.back(kept.data());
