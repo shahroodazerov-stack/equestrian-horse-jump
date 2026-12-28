@@ -56,62 +56,6 @@ struct Sheet {
   }
 };
 
-// Ten folds along the fly, however many squares it has: a flag with fewer cuts through them.
-// One breeze over the open stands. A slower gust turns the whole row, and the free corners twist out of step.
-void pennant(const Cloth& f, u32 columns, u32 rows, f64 seconds, Sheet& g) {
-  const f64 phase = f.phase;
-  const f32 own = sin(f.phase), gust = .15f * sin(turned(1.51 * seconds)) + .067f * cos(turned(2.3 * seconds + .4 * f64(own))), strength = .5f + .5f * sin(turned(1.92 * seconds + .73 * f64(own)));
-  const f64 roll0 = -5.9 * seconds + phase + .26 * f64(sin(turned(3.1 * seconds + phase)));
-  const F4 rolling(turned(roll0)), twice(turned(roll0 * 2.14)), scale(f.width / kFlyLength);
-  constexpr u32 folds = 10;
-  constexpr f32 wide = 1.f / folds, step = kFlyLength * wide;
-  for (u32 r = 0; r <= rows; r += 4) {
-    const F4 v = from(r) / f32(rows);
-    F4 x = F4::zero(), y = F4(kHoist) * v, z = F4::zero();
-    const u32 lanes = min(4u, rows + 1 - r);
-    // Corners up to the fold that ends here.
-    u32 next = 0;
-    V3x4 was = {x, y, z};
-    for (u32 c = 0;; c++) {
-      for (; next <= columns && next * folds <= c * columns; next++) {
-        const F4 part(f32(next * folds) / f32(columns) - f32(c) + 1.f);
-        const V3x4 now = {x, y, z}, p = next * folds == c * columns ? now : was + (now - was) * part;
-        const F4 X = F4(f.at[0]) + p.x * scale, Y = F4(f.at[1]) + p.y * scale, Z = F4(f.at[2]) + p.z * scale;
-        for (u32 i = 0; i < lanes; i++) g.at[0][r + i][next] = X[int(i)], g.at[1][r + i][next] = Y[int(i)], g.at[2][r + i][next] = Z[int(i)];
-      }
-      if (c == folds) break;
-      was = {x, y, z};
-      const f32 t = (f32(c) + .5f) * wide;
-      const F4 roll = F4(7.46f * t) + rolling + F4(.56f) * v, second = F4(7.46f * 2.14f * t) + twice + F4(.56f * 2.14f + 1.f) * v;
-      const SinCos4 yaw = sincos(F4(1.01f + gust) + F4(.19f + .36f * t) * sin(roll) + F4(.16f * t) * sin(second));
-      const SinCos4 pitch = sincos(F4(-.045f - (.4f - .25f * strength) * t) + F4(.11f * t) * cos(roll - F4(1.6f) * v));
-      const F4 run = F4(step) * pitch.cos;
-      x += run * yaw.cos, y += F4(step) * pitch.sin, z += run * yaw.sin;
-    }
-  }
-}
-
-// Down a strip from the fixed spar. One gust travels along the ridge and breaks into shorter waves.
-void standard(const Cloth& f, u32 columns, u32 rows, f64 seconds, Sheet& g) {
-  const f64 wave = seconds * 3.7 - .42 * f64(f.phase);
-  const f32 gust = .5f + .5f * sin(turned(seconds * 1.73 - .24 * f64(f.phase))), step = 4.72f / f32(rows);
-  const F4 first(turned(-wave + .37 * f64(sin(f.phase)))), second(turned(-1.48 * wave));
-  for (u32 c = 0; c <= columns; c += 4) {
-    const F4 u = from(c) / f32(columns), X = F4(f.at[0]) + u * F4(f.width);
-    F4 x = F4::zero(), y = F4::zero(), z = F4::zero();
-    for (u32 r = 0;; r++) {
-      g.put(rows - r, c, {X + x, F4(f.at[1]) + y, F4(f.at[2]) + z});
-      if (r == rows) break;
-      const f32 q = (f32(r) + .5f) / f32(rows);
-      const F4 a = F4(6.9f * q) + first;
-      const SinCos4 pitch = sincos(F4(.046f + .108f * gust) + F4(.038f + .094f * q) * sin(a));
-      const SinCos4 curl = sincos(F4(.085f + .38f * q) * cos(a + F4(.47f) * u) + F4(.085f) * sin(F4(11.f * q) + second + F4(2.4f) * u));
-      const F4 down = F4(step) * pitch.cos;
-      x += F4(step) * pitch.sin, y -= down * curl.cos, z += down * curl.sin;
-    }
-  }
-}
-
 // Tied back at its corners: it fills between the four pins, and the upper seam sags.
 void tied(const Cloth& f, u32 columns, u32 rows, f64 seconds, Sheet& g) {
   const F4 slow(turned(seconds * 2.35 + f64(f.phase))), back(turned(-seconds * 2.35 + f64(f.phase))), phase(f.phase), one(1.f), s(f.sin), c(f.cos);
@@ -162,29 +106,20 @@ void rail(const Cloth& f, u32 columns, u32 rows, f64 seconds, Sheet& g) {
 }
 }  // namespace
 
-void hang(Span<const Cloth> cloths, u32 columns, u32 rows, f64 seconds, const f32 sun[3], Span<f32> positions, Span<f32> normals, Span<f32> tint) {
+void hang(Span<const Cloth> cloths, u32 columns, u32 rows, f64 seconds, Span<f32> positions, Span<f32> normals) {
   EQ_PROFILE("cloths");
   EQ_CHECK(columns && rows > 1 && columns <= kMostClothColumns && rows <= kMostClothRows);
   const u32 corners = (columns + 1) * (rows + 1);
-  EQ_CHECK(positions.count == cloths.count * corners * 3 && normals.count == positions.count && (!tint.count || tint.count == positions.count));
+  EQ_CHECK(positions.count == cloths.count * corners * 3 && normals.count == positions.count);
   Sheet g;
   for (usize i = 0; i < cloths.count; i++) {
     const Cloth& f = cloths[i];
     f32 *at = positions.data + 3 * corners * i, *normal = normals.data + 3 * corners * i;
     switch (f.kind) {
-      case ClothKind::Pennant: pennant(f, columns, rows, seconds, g); break;
-      case ClothKind::Standard: standard(f, columns, rows, seconds, g); break;
       case ClothKind::Tied: tied(f, columns, rows, seconds, g); break;
       case ClothKind::Rail: rail(f, columns, rows, seconds, g); break;
     }
     g.write(columns, rows, f.kind == ClothKind::Rail ? -1.f : 1.f, at, normal);
-    // A pale woven panel lets some of the sun behind it through to the face that is seen.
-    if (tint.count && f.kind == ClothKind::Standard)
-      for (u32 k = 0; k < 3 * corners; k += 3) {
-        const f32 through = max(0.f, -(sun[0] * normal[k] + sun[1] * normal[k + 1] + sun[2] * normal[k + 2])), gain = 1.86f * through / (.36f + through);
-        f32* c = tint.data + 3 * corners * i + k;
-        c[0] = 1 + 1.23f * gain, c[1] = 1 + gain, c[2] = 1 + .77f * gain;
-      }
   }
 }
 }  // namespace eq::stage
