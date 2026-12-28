@@ -1,6 +1,7 @@
 // Monaco, Port Hercule: the ring of the summer show as it stands on the lower quay between the water
 // and the road under the boulevard. Measured in aerial pictures and in those the show took from the
 // air; docs/venues/monaco.md has the sizes. x runs from the water to the town, -z to the Rascasse.
+import {Color} from 'three'
 import {inside,type Corner} from '../../content/small'
 import type {Plant} from '../groves'
 import {barrier,facing,lorry} from './real/bits'
@@ -104,13 +105,17 @@ function names(k:Work){
 // Restaurant terraces under the wall: planters, parasols, tables, and what climbs over the wall.
 function terraces(k:Work,green:Green){
  const {b,low}=k
- for(const [i,n] of [[4,3],[5,3],[7,3],[2,3]] as const){const {f,L}=facing(b,wall[i-1],wall[i]),R=min(1.86,L/n/2-.04)
-  for(let j=0;j<n;j++){const r=(q:number)=>lot([i,j,q]),[x,y,z]=f.at(L*(j+.5)/n+.05*(r(1)-.5),0,2.15+.14*(r(2)-.5)),h=2.72+.12*r(3)
-   // The first house has cream ones with a green cloth over the top, the next red and white ones in turn, the last white ones, one of them black and shut.
-   if(i===4||i===5)parasol(k,x,y,z,R,h,0xe9e0cd,i*9+j,{cap:0x2c6343});else if(i===7)parasol(k,x,y,z,R*1.32,h,j%2?0xf3f2ec:0xb8302b,i*9+j,{sides:4,yaw:f.yaw+.03*(r(4)-.5)});else if(j===1)shut(k,x,y,z,2.75,0x232528);else parasol(k,x,y,z,R*1.32,h,0xf3f2ec,i*9+j,{sides:4,yaw:f.yaw+.03*(r(4)-.5)})}
+ for(const [i,n] of [[4,3],[5,3],[7,3],[2,3],[3,2]] as const){const {f,L}=facing(b,wall[i-1],wall[i]),R=min(1.86,L/n/2-.04),reed=i<4
+  for(let j=0;j<n;j++){const r=(q:number)=>lot([i,j,q]),[x,y,z]=f.at(L*(j+.5)/n+.05*(r(1)-.5),0,(reed?3.05:2.15)+.14*(r(2)-.5)),h=2.72+.12*r(3)
+   // The house in the middle has cream ones with a green cloth over the top, the last red and white square ones in turn, the first plain white.
+   if(i===4||i===5)parasol(k,x,y,z,R,h,0xe9e0cd,i*9+j,{cap:0x2c6343});else parasol(k,x,y,z,min(R,1.7)*1.32,h,i===7&&j%2===0?0xb8302b:0xf3f2ec,i*9+j,{sides:4,yaw:f.yaw+.03*(r(4)-.5)})}
+  // The first terrace (0221): small round ones of reed at the wall, each bleached another way, dry feather grass between the tables, one black one shut.
+  if(reed){for(let j=0;j<=n;j++){const r=(q:number)=>lot([i,j,q+20]),[x,y,z]=f.at(L*(j+.5)/(n+1)+.3*(r(1)-.5),0,1.0);parasol(k,x,y,z,.84+.10*r(2),2.14+.08*r(3),[0xa59674,0x94866a,0xb5a583][floor(3*r(4))],i*41+j)}
+   for(let j=0;j<(low?6:22);j++){const r=(q:number)=>lot([i,j,q+30]),[x,y,z]=f.at(.5+(L-1)*(j+r(1))/(low?6:22),.12,1.95+.35*r(2));green.l.tuft('feathergrass',x,y,z,.75+.4*r(3),.62+.35*r(4),low?2:4,{tint:new Color(1.12+.2*r(5),1.02+.1*r(5),.80)})}
+   f.box(paint('timber',0x4d4a45),.3,L-.3,0,.16,1.85,2.4,'b');if(i===3){const [x,y,z]=f.at(L-.25,0,2.9);shut(k,x,y,z,2.75,0x232528)}}
   // Palms in black troughs where the wall begins again.
   for(const e of [.10,.94]){const [x,y,z]=f.at(L*e,0,.62);f.box(paint('fibre',0x22252a),L*e-.42,L*e+.42,0,.52,.36,.88,'b');green.fan(x,y+.62,z,.98+.2*lot([i,e*50,9]),8)}
-  dining(k,f,{u0:.6,u1:L-.4,o0:3.1,o1:.9,rows:1,w:1.1,gap:.9,full:.8,seed:i*17,stand:.05,cloth:0xe9e6de,sides:'fk'})
+  dining(k,f,{u0:.6,u1:L-.4,o0:3.1,o1:.9,rows:reed?2:1,w:reed?.9:1.1,gap:.9,full:.8,seed:i*17,stand:.05,cloth:0xe9e6de,sides:'fk'})
   // Boxes with green in front of it, not one of them full in the same way.
   for(let u=.3;u<L-1.2;u+=1.5){if(lot([i,u,1])<.2)continue;f.box(paint('timber',0x4d4a45),u,u+1.35,0,.5,3.5,3.92,'b');for(const e of [0,1,2]){const r=(j:number)=>lot([u,e+10*i,j]);if(low&&e===1||r(1)<.08)continue;const [x,y,z]=f.at(u+.24+.43*e+.08*(r(2)-.5),.46,3.71);green.shrub(x,y,z,(low?.34:.24)+.08*r(3),.38+.52*r(4)**1.5,r(5)<.35?'holly':r(5)<.6?'rhodo':r(5)<.85?'oleander':'olive')}}}
 }

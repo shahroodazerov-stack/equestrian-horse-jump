@@ -95,8 +95,12 @@ function derbyStand(k:Work){
 function farEnd(k:Work,s:Stage){
  const {b,low}=k,f=new Face(b,-1.6,0,-69.6,0);benches(k,f,{w:49,rows:10,first:1.12,up:.37,full:.96,seed:188,aisles:[-15,-4.6,6.4,16]})
  // Two boxes one on the other for whoever judges and for the clock: white sheet, a dark pane all along, the bank's name twice.
- const t=new Face(b,-25.4,0,-68.9,.03),W=white(),D=paint('steel',0x24282c),list=boardsAt(s.site);for(const [j,v] of [2.7,5.35].entries()){t.box(W,-3.6,3.6,v,v+2.5,-3.2,0,'');t.box(D,-3.5,3.5,v+1.05,v+2.25,-.06,.02,'');for(let i=0;i<=5;i++)t.box(W,-3.5+7*i/5-.04,-3.5+7*i/5+.04,v+1.05,v+2.25,.0,.05,'bt');sign(k,t,'tower '+j,-3.5,3.5,v+.08,v+.98,.03,(c,w,h)=>{fill(c,w,h,'#f0efe9');for(let i=0;i<2;i++){const x=w*(.25+.5*i);word(c,j?'FALSTERBO':list[2].name,x,h*.54,h*.52,'#20242a',j?serif:sans,j?'500':'700',.01)}},70)
-  for(let i=0;i<(low?2:5);i++)k.person(...t.at(-2.8+1.4*i,v+.1,-.9),true,0,'loge')}
+ const t=new Face(b,-25.4,0,-68.9,.03),W=white(),D=paint('steel',0x24282c),dim=paint('sheet',0x8f918f),list=boardsAt(s.site);for(const [j,v] of [2.7,5.35].entries()){
+  // Open to the ring over a sill; inside a grey back wall, a table along the sill, and on it what they need.
+  t.box(W,-3.6,3.6,v,v+1.05,-.12,0,'');t.box(W,-3.6,3.6,v+2.24,v+2.5,-3.2,0,'');t.box(W,-3.6,3.6,v,v+2.24,-3.2,-3.1,'f');for(const e of [-1,1])t.box(W,e*3.55-.05,e*3.55+.05,v+1.05,v+2.24,-3.2,0,'bt');t.box(dim,-3.5,3.5,v+.02,v+2.24,-3.1,-3.04,'b');t.box(dim,-3.5,3.5,v,v+.06,-3.1,-.12,'b')
+  for(let i=1;i<5;i++)t.box(W,-3.5+7*i/5-.035,-3.5+7*i/5+.035,v+1.05,v+2.24,-.08,.03,'bt');t.box(paint('timber',0x9a7d58),-3.45,3.45,v+.86,v+.90,-.72,-.14,'');if(!low)for(let i=0;i<4;i++){const u=-2.7+1.75*i+.3*lot([i,j,195]);t.box(D,u-.26,u+.26,v+1.0,v+1.31,-.38,-.35,'');t.box(D,u-.02,u+.02,v+.90,v+1.0,-.37,-.35,'')}
+  sign(k,t,'tower '+j,-3.5,3.5,v+.08,v+.98,.03,(c,w,h)=>{fill(c,w,h,'#f0efe9');for(let i=0;i<2;i++){const x=w*(.25+.5*i);word(c,j?'FALSTERBO':list[2].name,x,h*.54,h*.52,'#20242a',j?serif:sans,j?'500':'700',.01)}},70)
+  for(let i=0;i<(low?2:5);i++)if(lot([i,j,196])<.85)k.person(...t.at(-2.75+1.4*i+.25*(lot([i,j,197])-.5),v+.06+(i%3===1?0:.42),-1.0-.5*lot([i,j,198])),i%3!==1,t.yaw+.4*(lot([i,j,199])-.5),'loge')}
  for(const u of [-3.4,0,3.4])for(const o of [-.2,-3.0])t.box(alu(),u-.05,u+.05,0,2.7,o-.05,o+.05,'b');t.box(paint('canvas',violet),-3.6,3.6,.05,2.66,-.02,.03,'b');stairs(k,t.at(-4.3,0,-3.4),t.at(-4.3,2.7,-.4),.8,alu());handrail(k,[t.at(-3.6,7.85,-.1),t.at(3.6,7.85,-.1)],.9,alu(),1.8)
  // The big picture on its frame behind the last row.
  screenFrame(k,{x:-4,z:-82.4,yaw:0,w:10.2,h:5.75,v:6.4,cloth:0x23262b})
