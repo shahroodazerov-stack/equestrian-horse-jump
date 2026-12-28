@@ -62,20 +62,21 @@ export function terrace(k:Works,s:Stage,seats:Seating){
 }
 // ---------------------------------------------------------------- the public at the far end
 export function farEnd(k:Works,s:Stage){
- const {b,low}=k,x=-.3,z0=-20.9;pavilion(k,{x,z:z0-11.75,yaw:0,long:50,wide:23.5,eave:4.75,rise:4.5,bay:5,sides:['open','white','white','white'],gable:['white','white'],roof:0xf4f4f0})
- const f=new Face(b,x,0,z0,0);for(let i=0;i<=10;i++){f.box(alu(),-25+i*5-.065,-25+i*5+.065,0,4.7,-.22,0,'b');f.box(alu(),-25+i*5-.2,-25+i*5+.2,0,.03,-.31,.09,'b');if(!low)f.box(paint('steel',0x8d9396),-25+i*5-.012,-25+i*5+.012,.1,4.6,0,.008,'')}
- for(let i=0;i<=10;i++)box(k,f,-25+i*5+.5,4.1,-.5)
+ const {b,low}=k,x=-.3,z0=-24.4;pavilion(k,{x,z:z0-11.75,yaw:0,long:50,wide:23.5,eave:4.6,rise:3.5,bay:5,sides:['open','white','white','white'],gable:['white','white'],roof:0xf4f4f0})
+ const f=new Face(b,x,0,z0,0);for(let i=0;i<=10;i++){f.box(alu(),-25+i*5-.065,-25+i*5+.065,0,4.55,-.22,0,'b');f.box(alu(),-25+i*5-.2,-25+i*5+.2,0,.03,-.31,.09,'b');if(!low)f.box(paint('steel',0x8d9396),-25+i*5-.012,-25+i*5+.012,.1,4.5,0,.008,'')}
+ for(const i of [2,5,8])box(k,f,-25+i*5+.5,3.95,-.5)
  bleacher(k,{x,z:z0-1.9,yaw:0,long:48.4,rows:4,first:.34,up:.27,back:.78,blocks:5,full:.93})
  bleacher(k,{x,z:z0-6.2,yaw:0,long:48.4,rows:low?9:12,first:1.72,up:.36,back:.80,blocks:5,full:.96,seat:(_,j)=>j%5===3?0x26437c:0x223b6e,rail:0xb7bcbe,front:navy,frontRail:true})
- // Bark, a runner of green carpet and rubber mats between the boards and the seats, as they lie there.
- const G=paint('canvas',0x1d7f4c),n=low?6:25;for(let i=0;i<n;i++){const t=.82+.3*lot([i,4,7]);b.hue=[t,t,t];b.slab(G,-25+(i+.5)*50/n,.022,-20.05,50/n-.01,.02,1.75,'b')}b.hue=undefined;b.slab(black(),-.3,.018,-21.5,49.6,.03,1.1,'b')
- for(let i=0;i<(low?5:13);i++){const u=-11+34*lot([i,2,5]);k.person(u,.02,-19.5-1.3*lot([i,3,5]),false,lot([i,4,1])<.7?0:PI*2*lot([i,5,5]))}
- // Barriers of galvanised pipe stand behind the boards the whole way.
- railing(k,new Face(b,-.3,0,-19.12,0),-24.2,24.4,0,0,0xc3c8ca,1.08)
+ // Between the boards and the seats lie, as wide as a road: sand the hooves have thrown out, a green carpet in two lengths side by side,
+ // bark, and rubber mats before the first row.
+ const G=paint('canvas',0x1d7f4c),n=low?6:25;for(let i=0;i<n;i++)for(const [z,w,j] of [[-20.42,1.5,0],[-21.93,1.52,1]] as const){const t=.82+.3*lot([i,4+j*3,7]);b.hue=[t,t,t];b.slab(G,-25+(i+.5)*50/n,.022+.004*j,z+.03*sin(i*.8+j),50/n-.01,.02,w,'b')}b.hue=undefined;b.slab(black(),-.3,.018,-24.55,49.6,.03,.95,'b')
+ for(let i=0;i<(low?5:13);i++){const u=-11+34*lot([i,2,5]);k.person(u,.02,i%3?-18.75-.5*lot([i,3,5]):-20-2.4*lot([i,3,5]),false,lot([i,4,1])<.7?0:PI*2*lot([i,5,5]))}
+ // The boards hang on a white fence the whole way.
+ pickets(k,[24.2,-18.34],[-24.2,-18.34],{h:1.10,gap:.17})
  // The way round the corner: a white fence, and whoever stands there with a glass.
  // Whoever has no seat stands here, where one hears the horses come round.
- pickets(k,[-13.2,-19.2],[-14.2,-23.2],{h:.98});for(let i=0;i<(low?6:19);i++){const a=lot([i,6,2]),c=lot([i,7,2]);k.person(-22.6+8.6*((i+.5)/(low?6:19)),.02,-19.65-(i%3)*.62-.4*c,false,(a-.5)*1.1)}
- pickets(k,[24.3,-18.9],[24.3,-24],{h:.98})
+ pickets(k,[-13.4,-18.5],[-14.6,-23.9],{h:.98});for(let i=0;i<(low?6:19);i++){const a=lot([i,6,2]),c=lot([i,7,2]);k.person(-22.9+8.8*((i+.5)/(low?6:19)),.02,-18.78-(i%3)*(.62+.5*a)-.4*c,false,(a-.5)*1.1)}
+ pickets(k,[24.3,-18.6],[24.3,-27.4],{h:.98})
 }
 // ---------------------------------------------------------------- the tent beside the gate
 export function gateEnd(k:Works,s:Stage,seats:Seating){
@@ -96,6 +97,8 @@ export function roadside(k:Works){
 }
 // The stage with its three steps for the winners, and two tall cloths behind it on the slabs.
 export function podium(k:Works){
+ // Who found no seat stands where there is something to see: in the gaps on both sides behind the pickets, and on the slabs behind the stage.
+ for(const [x0,x1,z0,z1,n] of [[25.0,29.5,12.9,14.6,11],[25.0,30.5,26.3,28.6,12],[29.6,34.5,17.2,23.2,13]] as const)for(let i=0;i<(k.low?n>>1:n);i++)k.person(x0+(x1-x0)*lot([i,x1,3])**1.6,.01,z0+(z1-z0)*(i+.15+.7*lot([i,z1,4]))/n,false,-PI/2+.7*(lot([i,z0,5])-.5))
  const {b}=k,f=new Face(b,24.55,0,20.4,-PI/2),W=paint('timber',0x7c7f84);f.box(N(),-5.1,5.1,0,.72,-3.6,0,'b');f.box(W,-5.15,5.15,.72,.76,-3.65,.03,'b')
  k.print.quad(f.at(-5.1,.02,.012),f.at(5.1,.02,.012),f.at(5.1,.74,.012),f.at(-5.1,.74,.012),k.print.face('stage',1240,88,front_))
  for(const [n,u,h] of [['2',-1.95,.44],['1',0,.66],['3',1.95,.34]] as const){f.box(N(),u-.97,u+.97,.76,.76+h,-2.5,-1.1,'b');k.print.quad(f.at(u-.95,.77,-1.09),f.at(u+.95,.77,-1.09),f.at(u+.95,.75+h,-1.09),f.at(u-.95,.75+h,-1.09),k.print.face('step'+n,180,round(180*(h-.02)/1.9),digit(n)))}
