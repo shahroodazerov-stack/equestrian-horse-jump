@@ -142,6 +142,7 @@ export function courtSurface(sc:T.Scene,tex:T.Texture,low:boolean,jumping=false,
  if(jumping&&(w!==span||l!==long)){const {position:p,uv}=geo.attributes;for(let i=0;i<p.count;i++)uv.setXY(i,(p.getX(i)+u0)/span,(w0-p.getZ(i))/long)}
  const index=geo.index!,original=index.array.slice(),positions=geo.attributes.position
  const colour=new T.BufferAttribute(new Float32Array(positions.count*3),3)
+ geo.userData.held=true // its index and its colours are read again under every hoof (view/let-go.ts)
  for(let i=0;i<positions.count;i++){
   const x=positions.getX(i),z=positions.getZ(i)
   const l=tone(x,-z,jumping,ring)*(light?.(x,z)??1)
