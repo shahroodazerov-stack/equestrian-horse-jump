@@ -79,7 +79,7 @@ export const spots:Record<string,Spot>={
  // Half an hour after sunset: the sky is a deep blue, and the ring is the brightest thing under it
  // (mood.sky, so that the lamps have it and not the sky). web/light/nightfall.ts lights the ring. The paint of its sand was
  // mustard under white lamps, twice as yellow as that of any other ring.
- doha:{plate:33,sand:[.68,.72,.86],rig:{sun:0,sky:.24,haze:.0004,disc:false,polar:0},row:'blue',mood:{open:.74,fill:.20,contrast:1.12,sky:.42}},
+ doha:{plate:11,sand:[.86,.95,1.20],rig:{sun:0,sky:.055,haze:.0004,disc:false,polar:0},row:'lamps',mood:{open:.80,fill:.30,contrast:1.10,sky:.42}},
  // web/light/nightfall.ts lights the hall. The paint of its sand is a deep yellow, made
  // for bluer lamps. In the photographs of the show it is grey, and darker than one thinks:
  // the public sits in the dark, and at .70 the sand was as light as at noon.

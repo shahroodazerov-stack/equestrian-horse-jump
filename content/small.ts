@@ -25,7 +25,12 @@ const bercy:Floor={close:true,...drawn(-13.4,[[-17.2,60],[-18.5,57.6],[-18.5,-6]
 const palexpo:Floor={close:true,...drawn(22.6,[[-21,60],[-27.5,53.4],[-27.5,-24.8],[-25.6,-27.4],[-18,-35],[17.8,-35],[25.4,-27.2],[27.5,-25.2],[27.5,57.2],[25.6,60]]),lane:14.5,
  stands:[[-1.9,-7.6,6.2],[2.8,-13.8,2.1],[-1.1,-14.1,1.9],[5,-7.8,1.7],[3.6,-3.3,1.7],[-1.9,-.4,2.1],[-7.8,-11.2,1.9],[-9.1,-8,1.5],[-8.9,-4.1,1.8],[5.4,-5,.9],
   [-2,-20.4,1.1],[-5,-19.2,1.6],[-9.4,-18.2,1.3],[-1.6,-17.3,1.6],[-4.8,-16.3,1.9],[-8.2,-15.2,1.9]]}
-export const floors:Record<number,Floor>={32:bercy,5:{half:22,north:41,south:59,gate:-13},8:palexpo}
+// Doha, off the plans of the course builder for February 2026: 80 by 120 m in the open. The horses come in at the short
+// side, left of its middle. The two ponds in the corners, two beds and the cars in the other corners stay all week,
+// and so does the low stage for the winners in front of the seats of the judges.
+const alshaqab:Floor={close:true,...drawn(-14.8,[[-40,60],[-40,-60],[40,-60],[40,60]]),
+ stands:[[-32.3,53,4.5],[-32,-52,4.3],[-20.7,38,3],[20.8,-39,3.2],[34.4,54.4,2.7],[34.6,-54.4,2.7],[13.5,-.8,2.7],[13.5,4.2,2.7]]}
+export const floors:Record<number,Floor>={32:bercy,5:{half:22,north:41,south:59,gate:-13},8:palexpo,7:alshaqab}
 // The ring that courses with the number of a hall plus 100 were drawn for, where it has got its real size since.
 const before:Record<number,Floor>={8:{half:25,north:31,south:59,gate:-16}}
 // Of a line of six bars that ends so far up a ring: where it stands across it, or nothing if no ring was ever as long.
@@ -55,7 +60,7 @@ export const floorOf=(c?:Pick<Course,'id'|'circuit'|'home'>):Floor=>{const at=c&
 // A hall that has become smaller has no room for the rounds that were ridden in it before.
 // They are shown in the open air, in a ring of the size they had: the same ride with the
 // same result, and another view behind it.
-const elsewhere:Record<number,number>={5:12,8:15,32:5},moved=new WeakMap<Course,Course>()
+const elsewhere:Record<number,number>={5:12,7:15,8:15,32:5},moved=new WeakMap<Course,Course>()
 export function shownIn(c:Course):Course{
  const at=c.circuit,to=at&&!c.home&&floors[at.site]&&!own(c.id,at.site)?elsewhere[at.site]:undefined
  if(!at||to===undefined)return c

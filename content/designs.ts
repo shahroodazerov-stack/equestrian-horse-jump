@@ -657,6 +657,82 @@ export const designs:Record<number,Design[]>={5:[
   [ox(5,1,5)],
   [up(3,1)]]}
 ],7:[
+ // The Longines Arena of Al Shaqab, 120 by 80 m. Every course here was built by Uliano Vezzani for the CHI of
+ // February 2026 and stands where the drawings of his plans have it (tools/courses/measured.ts).
+ // The Grand Prix of 21 February: thirteen fences, sixteen jumps, 520 m.
+ {id:'masters307',question:'The Grand Prix of 21 February 2026. Seven strides to the first oxer, then two turns to the water at 4. The treble at 6 comes eight strides after the second water, and the narrow one at 10 follows the double on a curve.',name:'CHI Al Shaqab Grand Prix',home:7,wide:3.5,lines:[
+  [up(10,0),ox(8,1,1,{strides:7})],
+  // The wall, and round it to the oxer over the water at the boards.
+  [up(4,3)],
+  [up(2,4)],
+  // Over the second water straight at the treble: eight strides, then one, then two.
+  [ox(6,1.04,4),up(6,2,{strides:7,more:3.65,part:1}),ox(6,1,2,{strides:1,part:2}),ox(6,1,2,{strides:2,part:3})],
+  // The planks stand beside the gate, with the way home behind them.
+  [up(4,5)],
+  [ox(4,1,1)],
+  [ox(8,.95,6,{part:1}),up(6,6,{strides:1,part:2})],
+  // Six strides on a curve to a fence that is as wide as a door.
+  [up(3,2,{bend:6,wide:2.6})],
+  [ox(2,1.04,1),up(1,0,{strides:7})],
+  [ox(0,1.1,6)]]},
+ // The same evening, three hours before: the Grand Prix of the three stars.
+ {id:'gp307s',question:'The first fence turns you up to the oxer on the long side. The treble at 9 lies along the boards, two strides and then one, and nobody gets help with the canter before it.',name:'Grand Prix, three stars',mode:3,home:7,wide:3.5,lines:[
+  [ox(12,1,1)],
+  [ox(8,1,0)],
+  [up(8,2)],
+  [up(5,4)],
+  [ox(6,1,1),up(6,6,{strides:5,part:1}),up(6,6,{strides:1,part:2})],
+  [ox(5,1.04,4),up(3,5,{strides:6})],
+  [ox(8,1,2,{part:1}),up(8,2,{strides:2,part:2}),ox(8,1,2,{strides:1,part:3})],
+  [up(3,3),ox(2,1.04,1,{strides:7})],
+  [ox(1,1.04,6),up(0,0,{strides:5})]]},
+ // 19 February, 1.55 with a jump-off.
+ {id:'gp307m',question:'Every line in this one bends or slants. The double at 6 comes out of a long turn, and the treble at 11 is uphill for the eye, straight through the middle of the ring.',name:'Prize of Al Shaqab',home:7,wide:3.5,lines:[
+  [ox(12,1.2,1)],
+  [ox(8,1,2)],
+  [up(8,0)],
+  [up(5,3)],
+  [ox(6,1,1)],
+  [ox(8,1,6,{part:1}),up(6,6,{strides:1,part:2})],
+  [up(3,2,{bend:6})],
+  [ox(4,1.04,4),up(3,5,{strides:4})],
+  [ox(4,1,1),up(6,2,{strides:7,more:3.65,part:1}),up(6,2,{strides:2,part:2}),ox(6,1,2,{strides:1,part:3})],
+  [up(1,4),ox(0,1.1,0,{strides:6})]]},
+ // 20 February, the class against the clock.
+ {id:'challenge307',question:'Two doubles in a row: oxer to upright at 8, and out of the curve upright to oxer at 9. Between 6 and 8 lies the longest turn of the ring.',name:'Speed of Doha',home:7,wide:3.5,lines:[
+  [up(14,0)],
+  [ox(8,1.2,1)],
+  [ox(6,1,4)],
+  [up(6,4)],
+  [ox(4,1,2),up(4,3,{strides:7,more:3.65})],
+  [up(3,5)],
+  [ox(6,1,6,{part:1}),up(6,6,{strides:2,part:2})],
+  [up(6,2,{part:1}),ox(6,1,2,{strides:1,part:2})],
+  [up(2,0)],
+  [ox(2,1.04,1)],
+  [ox(0,1.1,0)]]},
+ // 19 February, twelve fences for the three stars.
+ {id:'masters307s',question:'Fences with room between them, most on slanting lines. The double at 7 takes you into the far corner, the one at 10 brings you home along the boards.',name:'Prize of the visitors',home:8,wide:3.5,lines:[
+  [up(14,0),ox(8,1,1,{strides:7,more:3.65})],
+  [ox(8,1,2)],
+  [up(5,3)],
+  [up(6,5)],
+  [ox(5,1,0),ox(8,1,6,{strides:7,part:1}),up(6,6,{strides:1,part:2})],
+  [up(4,2)],
+  [ox(4,1.04,1)],
+  [up(6,4,{part:1}),ox(6,1,4,{strides:1,part:2})],
+  [ox(2,1.04,2)],
+  [up(0,0)]]},
+ // The jump-off of the Grand Prix, 320 m, with the two fences that stood there for nothing else.
+ {id:'dash307',question:'The jump-off of the Grand Prix as it was built. Turn back over the water, take the oxer out of the treble alone, and hold him together for the double before you ride home.',name:'The eleven who were clear',mode:3,home:9,wide:3.5,lines:[
+  [up(10,0)],
+  [up(6,3)],
+  [ox(4,1.04,4)],
+  [ox(3,1,2)],
+  [up(4,5)],
+  [ox(8,.95,6,{part:1}),up(6,6,{strides:1,part:2})],
+  [ox(0,1.1,1)]]},
+ // What was ridden here before the ring had its real size.
  // Al Shaqab by night, under a roof like a dune. The light is even, the ground is even, and the distances are
  // not: each line lies between two numbers, and the rider has to decide before he is in it.
  {id:'masters107',question:'No line is even. From 1 to 2 wait, from 4 to 5 ride on, from 10 to 11 wait again. Decide in the turn, not in the line.',name:'Desert Pearl',lines:[
