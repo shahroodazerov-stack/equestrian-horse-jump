@@ -11,6 +11,7 @@ import {Body,type P3} from './body'
 import {ledSheet} from './real/led'
 import {array,lit,truss,type Burning} from './real/rig'
 import {hallScreen} from './real/screen'
+import {chair} from './real/bits'
 import {cable,gear,press,ramp,remote,speaker,steward,tv,type Put} from './real/ringside'
 import type {Built,Stage} from './real/stage'
 import {tribune,type Block,type P2} from './real/tribune'
@@ -144,7 +145,7 @@ export const bercy={fair:null,whole:function*(asked:Stage):Generator<undefined,B
 // ---------------------------------------------------------------- the pieces
 // The table of the officials in the corner: a platform, desks along the ring, and the desk of the television behind it.
 function officials(s:Stage,b:Body){
- const deck=paint('timber',0x232326),cloth=paint('canvas',0x101113),top=paint('canvas',0x15161a),glow=paint('glass',0x8fb4d6),r=rand(611)
+ const deck=paint('timber',0x232326),cloth=paint('canvas',0x101113),top=paint('canvas',0x15161a),glow=paint('glass',0x8fb4d6),r=rand(611),chairs:[number,number,number,number][]=[]
  const inner:[number,number][]=[[-3.9,-38.6],[0,-38.1],[4.3,-37.6],[8.5,-37.6],[13.4,-37.4],[16.3,-36.1]],outer:[number,number][]=[[-3.9,-42.3],[0,-41.9],[4.3,-41.6],[8.5,-41.6],[14.8,-41.3],[19.2,-38.8]]
  for(let i=0;i<inner.length-1;i++){
   const [a,c,d,e]=[inner[i],inner[i+1],outer[i+1],outer[i]],A=up(a[0],.72,a[1]),C=up(c[0],.72,c[1]),D=up(d[0],.72,d[1]),E=up(e[0],.72,e[1])
@@ -154,13 +155,14 @@ function officials(s:Stage,b:Body){
   b.leaf(top,f(0,.03,1.46),f(1,.03,1.46),f(1,.22,1.46),f(0,.22,1.46));b.leaf(cloth,f(0,.03,.72),f(1,.03,.72),f(1,.03,1.46),f(0,.03,1.46))
   const n=round(hypot(C[0]-A[0],C[2]-A[2])/.95),yaw=Math.atan2(A[0]-E[0]+C[0]-D[0],A[2]-E[2]+C[2]-D[2])
   for(let k=0;k<n;k++){
-   const t=(k+.5)/n,p=f(t,.36,.72);if(r()<.86)s.guests.push({x:p[0],y:p[1],z:p[2],yaw:yaw+.3*(r()-.5),size:1,width:1,kind:0,shirt:0,phase:r()*6.28,lean:0,shade:.8,row:0,seated:true} as Stage['guests'][number])
+   const t=(k+.5)/n,p=f(t,.36,.72);const here=r()<.86,turned=yaw+.3*(r()-.5)*+here;chairs.push([p[0],p[1],p[2],turned]);if(here)s.guests.push({x:p[0],y:p[1],z:p[2],yaw:turned,size:1,width:1,kind:0,shirt:0,phase:r()*6.28,lean:0,shade:.8,row:0,seated:true} as Stage['guests'][number])
    // Screens, papers, a box of the timing: nobody's desk looks like the next one.
    const q=[...f(t+.1*(r()-.5),.13,1.46)];for(let e=r()<.6?2:1;e--;q[0]+=.42*cos(yaw),q[2]-=.42*sin(yaw)){const w=.32+.2*r(),h=.2+.12*r(),c=cos(yaw),z=sin(yaw);b.leaf(r()<.45?glow:paint('steel',0x141619),[q[0]-c*w/2,q[1]+.03,q[2]+z*w/2],[q[0]+c*w/2,q[1]+.03,q[2]-z*w/2],[q[0]+c*w/2+z*.05,q[1]+.03+h,q[2]-z*w/2+c*.05],[q[0]-c*w/2+z*.05,q[1]+.03+h,q[2]+z*w/2+c*.05])}
    for(let e=0;e<3;e++)if(r()<.62){const e2=f(t+(r()-.5)*.9/n,.08+.12*r(),1.47),flat_=r()<.6;b.slab(paint('steel',[0xd8d8d2,0x202225,0xb9bcb6,0x5a5f63,0x9c2a20][Math.floor(5*r())]),e2[0],e2[1]+(flat_?.006:.05),e2[2],flat_?.21:.08,flat_?.012:.10,flat_?.30:.08,'b')}
-   if(!s.low&&r()<.7){const m=f(t,.62,.72);s.guests.push({x:m[0],y:m[1],z:m[2],yaw:yaw+.5*(r()-.5),size:1,width:1,kind:0,shirt:0,phase:r()*6.28,lean:0,shade:.62,row:1,seated:r()<.7} as Stage['guests'][number])}
+   if(!s.low&&r()<.7){const m=f(t,.62,.72),turned=yaw+.5*(r()-.5),seated=r()<.7;if(seated)chairs.push([m[0],m[1],m[2],turned]);s.guests.push({x:m[0],y:m[1],z:m[2],yaw:turned,size:1,width:1,kind:0,shirt:0,phase:r()*6.28,lean:0,shade:.62,row:1,seated} as Stage['guests'][number])}
   }
  }
+ chair(s,chairs,0x1d1e22)
 }
 // The television stands where the photographer of that evening had it before him: behind the rail at the open end,
 // a second one on legs beside the gate. In between only what fits on a board.
