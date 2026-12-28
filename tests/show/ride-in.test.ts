@@ -3,7 +3,6 @@
 import {strict as assert} from 'node:assert'
 import {readFileSync} from 'node:fs'
 import {isDrawn} from '../../content/drawn'
-import {floorOf} from '../../content/small'
 import {coursesAt,formerly,stops,visit} from '../../content/circuit'
 import {floorOf,inside,shownIn} from '../../content/small'
 import {neutral} from '../../content/horse'
