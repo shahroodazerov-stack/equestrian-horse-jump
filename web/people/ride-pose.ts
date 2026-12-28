@@ -41,6 +41,7 @@ import {bar,shade} from './ride-shade'
 import {flap} from './ride-tails'
 import {rises,rising} from './ride-rise'
 import {HIGH,LOW,fallOf,fallenAt,planOf,spineOf,type Body,type Frame,type Seated} from './ride-fall'
+import {fallsBy,heavyOf,leaves,weighsFrom,type Fallen} from './ride-fall-weight'
 import {standsAt,type Stands} from './afoot'
 import {terrain} from '../../content/courses'
 import {St} from '../../content/ride-events'
@@ -123,17 +124,20 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
  // the inverse of the horse's place, and every joint is given in the world.
  const idleHands=[group(root),group(root)],frame:Frame={thigh:build.thigh,shin:build.shin,upper:build.upper,fore:build.fore,hip:build.hip,shoulder:person.shoulder,nape:person.nape,face:person.face}
  const restOf=(j:number,neckM:Matrix4,phase:number,since:number)=>apply(V(GRIP[0]+.10-.02*j+.012*sin(phase),GRIP[1]-.062+.035*bell(since,.12,.02,.25),sx[j]*(.084+.006*sin(phase+1)+.02*bell(since,.2,.05,.5))),neckM)
- let known:{key:string,plan:ReturnType<typeof planOf>}|undefined
+ let known:{key:string,plan:ReturnType<typeof planOf>,heavy?:Fallen}|undefined,body_:ReturnType<typeof heavyOf>
  const home=new Matrix4(),unit=V(1,1,1)
  function comeOff({t,tick,start}:NonNullable<ReturnType<typeof fallOf>>,way:Way){
   const key=[tick,...Object.values(start)].join()
   if(known?.key!==key)known={key,plan:planOf(frame,start)}
+  const over=(x:number,z:number)=>xc?terrain(x,-z):start.ground
+  // With the engine his own weight decides how he comes down. He is one body for all his falls, and begins again with each.
+  const by=t>=leaves&&(way.told?.version??0)>=weighsFrom&&(body_??=heavyOf(frame))?known.heavy??=fallsBy(body_,frame,known.plan,over,xc?.6:1,start.speed,start.yaw):undefined
   const {position:place,quaternion:q}=root;home.compose(place,q,unit)
   const world=(v:Vector3)=>v.clone().applyMatrix4(home),turned=(r:Quaternion)=>q.clone().multiply(r)
   const from:Seated={hip:world(torso.position),turn:turned(torso.quaternion),chest:new Quaternion().setFromRotationMatrix(back.thoracic),face:turned(face.quaternion),head:world(face.position),
    shoulders:limbs.map(l=>world(l.arm.position)),elbows:limbs.map(l=>world(l.sleeve.position)),wrists:limbs.map(l=>world(l.wrist)),hands:limbs.map(l=>turned(l.hand.quaternion)),
    knees:limbs.map(l=>world(l.shin.position)),ankles:limbs.map(l=>world(l.shoe.position)),feet:limbs.map(l=>turned(l.shoe.quaternion))}
-  const at=(when:number)=>fallenAt(frame,known!.plan,when,from,world(V(.6,1.5,0)),floor),floor=xc?(x:number,z:number)=>terrain(x,-z):()=>place.y
+  const at=(when:number)=>by&&when>=leaves?by.at(when,world(V(.6,1.5,0))):fallenAt(frame,known!.plan,when,from,world(V(.6,1.5,0)),floor),floor=xc?(x:number,z:number)=>terrain(x,-z):()=>place.y
   const b:Body=t<rises?at(t):rising(frame,at(rises),start.side,t-rises,world(V(.6,1.5,0)),floor)
   // The irons stay with the horse.
   settle(b,irons.map(hung=>hung&&home.clone().multiply(hung)))

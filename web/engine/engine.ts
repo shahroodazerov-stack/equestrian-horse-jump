@@ -48,11 +48,13 @@ export class Block{
  free(){if(!this.gone){this.gone=true;this.made={};this.of.x.eq_free(this.at,this.bytes,parts.indexOf(this.part))}}
 }
 
+export interface Looks{look():void}
 // Work of the engine that goes on while script does something else. Without threads it is done
 // when it was begun, so nobody has to know. at goes to the function that begins it, and
 // begun() after that. Whoever needs what comes out calls end() first.
 export class Errand{
  readonly at:number
+ owner:unknown
  private open=false
  constructor(private of:Engine){this.at=of.x.eq_errand()}
  begun(){this.open=true}
@@ -68,6 +70,10 @@ export class Engine{
  private said=''    // the last line of the engine, for the reason when it stops
  private open=['','','']
  grown=0            // how often the memory grew after seal()
+ // Those who lent memory of the engine to three.js. They take their arrays anew at the moment it grows. With threads the
+ // older arrays stay good, for shared memory never moves.
+ private kept=new Set<WeakRef<Looks>>()
+ private ends=new FinalizationRegistry<()=>void>(end=>end())
  // With several cores, where the page may share memory between them.
  static async threads(start:Start,helpers:number){
   let e:Engine|undefined;const before:string[]=[],say=(t:string,wrong:boolean)=>{if(e){e.said=t;e.write(t,wrong)}else before.push(t)}
@@ -91,7 +97,7 @@ export class Engine{
    environ_get:()=>0
   }
   const env={
-   emscripten_notify_memory_growth:()=>{if(this.sealed){this.grown++;this.write('The memory of the engine grew during a ride',true)}},
+   emscripten_notify_memory_growth:()=>{for(const held of this.kept)held.deref()?.look();if(this.sealed){this.grown++;this.write('The memory of the engine grew during a ride',true)}},
    emscripten_get_now:clock
   }
   this.x=new WebAssembly.Instance(module,{wasi_snapshot_preview1:wasi,env}).exports as unknown as Exports
@@ -125,6 +131,13 @@ export class Engine{
  u16(at:number,count:number){return new Uint16Array(this.x.memory.buffer,at,count)}
  u8(at:number,count:number){return new Uint8Array(this.x.memory.buffer,at,count)}
  text(at:number){const b=new Uint8Array(this.x.memory.buffer);return new TextDecoder().decode(b.slice(at,b.indexOf(0,at)))}
+ // For something of the engine that script holds, such as a tail: look() takes its arrays, now and whenever memory has
+ // grown. When nobody holds it any more, end() gives it back. end must not hold what it ends.
+ // Its errand goes with it, and holds it as long as anybody may still ask for what the errand writes.
+ keep<K extends Looks>(o:K,end:(x:Exports)=>void,errand?:Errand):K{
+  const held=new WeakRef<Looks>(o),late=errand?.at;if(errand)errand.owner=o
+  this.kept.add(held);this.ends.register(o,()=>{this.kept.delete(held);if(late)this.x.eq_errand_free(late);end(this.x)});o.look();return o
+ }
  // Takes that much more from the browser now, so that it does not have to grow later.
  reserve(bytes:number){const b=this.alloc(bytes,'core');b.free()}
  seal(on=true){this.sealed=on}
@@ -150,6 +163,12 @@ export function lend(to:{array:ArrayLike<number>},block:Block,from=0,count=(bloc
   if(whole!==block.f32){whole=block.f32;part=whole.subarray(from,from+count)}
   return part
  }})
+}
+
+// The same for an array that stays where it is: whoever reads it waits for the work that writes it. Memory that belongs to
+// something of the engine (keep) goes this way.
+export function lateOf<K extends string,A>(to:Record<K,A>,name:K,errand:Errand){
+ let own=to[name];Object.defineProperty(to,name,{configurable:true,enumerable:true,get(){errand.end();return own},set(a:A){own=a}})
 }
 
 let ready:Engine|undefined,coming:Promise<Engine|undefined>|undefined

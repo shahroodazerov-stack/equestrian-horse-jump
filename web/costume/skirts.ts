@@ -50,10 +50,10 @@ function draw(faces:Int32Array,from:number,net:Float32Array,sign:number){
 export function laid(suit:Suit,names:readonly Piece[],bones:readonly T.Bone[],own:Own,near:()=>boolean,never=false){
  if(never||!names.includes('wool')||!names.includes('twill'))return ()=>{}
  const home=new T.Matrix4(),pelvis=bones[0],rel:Float32Array[]=[],m=new T.Matrix4(),by=new Float32Array(12);let had=false
- // Gives the highest lift, in metres.
  return (stood=0)=>{
-  if(stood>0||!own.has&&!near()){if(!had)return 0;had=false;const {coat,runs}=hung(suit),{position:p,normal:q}=suit.buffers,{at,up}=own.coat;for(const i of coat){at.setXYZ(i,p.getX(i),p.getY(i),p.getZ(i));up.setXYZ(i,q.getX(i),q.getY(i),q.getZ(i))}own.sent({runs});return 0}
-  const s=hung(suit),{coat,legs,first,faces,free}=s,{position:p,normal:q,skinIndex:j,skinWeight:w}=suit.buffers,P=p.array,J=j.array,W=w.array,all=first+legs.length,full=1/255
+  if(stood>0||!own.has&&!near()){if(!had)return;had=false;const {coat,runs}=hung(suit),{position:p,normal:q}=suit.buffers,{at,up}=own.coat;for(const i of coat){at.setXYZ(i,p.getX(i),p.getY(i),p.getZ(i));up.setXYZ(i,q.getX(i),q.getY(i),q.getZ(i))}own.sent({runs});return}
+  const s=hung(suit);if(own.engine){own.coat;own.engine.skirts(s,bones,had);had=true;own.sent(s);return}
+  const {coat,legs,first,faces,free}=s,{position:p,normal:q,skinIndex:j,skinWeight:w}=suit.buffers,P=p.array,J=j.array,W=w.array,all=first+legs.length,full=1/255
   if(around.length<3*all)around=new Float32Array(3*all);const g=around
   home.copy(pelvis.matrix).invert();bones.forEach((b,i)=>{m.multiplyMatrices(home,b.matrix);(rel[i]??=new Float32Array(16)).set(m.elements)})
   for(let k=0;k<all;k++){
@@ -88,7 +88,7 @@ export function laid(suit:Suit,names:readonly Piece[],bones:readonly T.Bone[],ow
    const gx=X-face*ge*Math.sin(th),gy=Y-face*gu,gz=Z-face*ge*Math.cos(th),bx=c0*gx+c1*gy+c2*gz,b1=d0*gx+d1*gy+d2*gz,bz=e0*gx+e1*gy+e2*gz,l=127/(Math.hypot(bx,b1,bz)||1)
    N[4*i]=Math.round(bx*l);N[4*i+1]=Math.round(b1*l);N[4*i+2]=Math.round(bz*l)
   }
-  own.sent(s);return most
+  own.sent(s)
  }
 }
 // The two skirts hang from two bones that draw them up when he folds. In the middle of the back each of them had its half, and the pelvis kept

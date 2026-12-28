@@ -1,5 +1,6 @@
 import {strict as assert} from 'node:assert'
 import * as T from 'three'
+import type {Flags} from '../web/flag-film'
 import {judgesBoxes} from '../web/officials'
 import {bake,withDetail} from '../web/mesh'
 import {galleryBounce} from '../web/gallery-bounce'
@@ -30,24 +31,9 @@ for(const low of [true,false]){
  const scene=new T.Scene()
  const posts=[new T.Vector3(21.5,5.052,-20),new T.Vector3(-21.5,5.052,-40)]
  const fly=courtFlags(scene,dressage('test','Test'),low,posts)
- const p=(scene.getObjectByName('Crest flags') as T.Mesh).geometry.attributes.position
- const cols=low?6:10,rows=low?6:12
- assert.equal(p.count,(cols+1)*(rows+1)*2)
- let stored
- for(const tick of [221,605,221]){
-  fly(tick)
-  let k=0
-  for(const post of posts)for(let j=0;j<=rows;j++){
-   let prev=new T.Vector3()
-   for(let i=0;i<=cols;i++){
-    const q=new T.Vector3().fromBufferAttribute(p,k++)
-    if(i===0)assert.ok(q.distanceTo(post.clone().add(new T.Vector3(0,1.6*1.49/2.44*j/rows,0)))<1e-5)
-    else assert.ok(q.distanceTo(prev)<1.6/cols+.00001&&q.distanceTo(prev)>1.47/cols)
-    prev=q
-   }
-  }
-  if(!stored)stored=p.array.slice()
-  else if(tick===221)assert.deepEqual(stored,p.array)
-  else assert.notDeepEqual(stored,p.array)
- }
+ // Both hang at their masts, by the upper corner, and play the film of the wind to the tick.
+ const o=scene.getObjectByName('Crest flags') as Flags,mast=o.geometry.attributes.mast
+ assert.equal(mast.count,2)
+ for(const [i,post] of posts.entries())assert.ok(new T.Vector3().fromBufferAttribute(mast,i).distanceTo(post.clone().add(new T.Vector3(0,1.6*1.49/2.44,0)))<1e-5)
+ for(const tick of [221,605,221]){fly(tick);assert.equal(o.userData.clock.value,tick/120)}
 }

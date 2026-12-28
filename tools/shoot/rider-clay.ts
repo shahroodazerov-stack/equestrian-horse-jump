@@ -25,8 +25,11 @@ import {loadRider} from '../../web/rider'
 import {lookOf} from '../../web/wardrobe'
 import {afoot} from '../../web/people/afoot'
 import {moment} from '../../web/people/ride-moments'
+import {Engine,setEngine} from '../../web/engine/engine'
 import {cup} from '../../web/show/honour/cup'
 const [out='clay.png',what='{"type":21,"value":0.8,"side":-1}',more='{}']=process.argv.slice(2),scene=JSON.parse(what),o=JSON.parse(more)
+// {"version":34} is the riding he falls in: from there on by weight.
+if(o.version)setEngine(new Engine(new WebAssembly.Module(readFileSync('public/engine.wasm'))))
 if(o.who>2)await loadRider(o.who)
 async function film(){
  const {pair}=await import('../../web/pair'),run=typeof scene.ride==='string'?savedRide(scene.ride):scene.ride.aid?aided(scene.ride.aid):ridden(scene.ride),actor=pair(await mare(!o.high),0,o.mode??run.course.mode,!o.high,run.course,false,{...lookOf(0),who:o.who??0})
@@ -45,7 +48,7 @@ async function ground(){
  if(scene.moment)return {actor,behind:undefined,show:(_:unknown,t:number)=>{show({type:99,still:true},t);moment(actor,scene.moment,t,told(actor.root));return show({type:99,still:true},t)}}
  return {actor,behind:undefined,show:(_:unknown,t:number)=>{afoot(actor,scene.afoot,t,{says:scene.says});return show({type:99,still:true},t)}}
 }
-const {actor,show,behind}=scene.ride?await film():scene.afoot||scene.moment?await ground():{...await stage(!o.high,o.who??0,o.mode??0),behind:undefined}
+const {actor,show,behind}=scene.ride?await film():scene.afoot||scene.moment?await ground():{...await stage(!o.high,o.who??0,o.mode??0,false,o.version??22),behind:undefined}
 if(scene.moment==='cup')cup(actor)
 const times:number[]=o.times??[0,.08,.16,.24,.32,.42,.52,.64,.8,1,1.25,1.6],views:(string|number[])[]=o.views??['side','quarter']
 const W=o.W??300,H=o.H??300,cols=o.cols??6,deep=Math.ceil(times.length/cols),rows=deep*views.length,img=new Uint8Array(W*cols*H*rows*3)
