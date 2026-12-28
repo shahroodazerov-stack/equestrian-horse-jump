@@ -43,8 +43,10 @@ const sets:Record<string,Put>={
  // 0001: red as sealing wax, ferns between.
  red(k,l,x,z,n,side){const r=l.r;for(let i=0;i<n;i++){const u=x+side*(.08+[0,.52,.98][i]),v=z+[.16,.24,.10][i],a=.3*(r()-.5);if(i===1){green_(l,u,v,.12,1.05);k.box(dark,u,.07,v,.34,.14,.24,{b:.01});continue}trough(k,u,v,a,.46,.20,.26);mound(k,l,u,.24,v,.98,reds,'geraniums')}},
  pink(k,l,x,z,n,side){const r=l.r;for(let i=0;i<n;i++){const u=x+side*(.10+[0,.55,.30][i]),v=z+[.18,.06,-.28][i],a=.3*(r()-.5);trough(k,u,v,a,.46,.24,.28);i===1?mound(k,l,u,.28,v,1,milk):mound(k,l,u,.28,v,1.05,pinks,i?'petunias':'geraniums')}green_(l,x+side*.32,z+.34,.05,.8)},
- // 1061: orange and yellow in pots of clay, leaves like bay between.
- clay(k,l,x,z,n,side){const r=l.r;for(let i=0;i<n;i++){const u=x+side*(.08+.44*i),v=z+[.18,.30,.14][i],R=.17+.02*r();k.turn(terra,[[R*.7,0],[R*.76,.02],[R*.98,.20],[R*1.08,.20],[R*1.08,.25],[R*.95,.25]],u,0,v,{n:l.low?8:16});l.dome('bayT',[u,.31,v],[.19,.14,.18],l.low?7:18,.17,{shade:.5,tint:new T.Color(.5,.56,.40)});mound(k,l,u,.40,v,1.16,golds,i%2?'marigolds':'dahlias')}},
+ // 1061: pots of clay in a crowd, and out of them orange and yellow, spears of laurel, ferns that hang over the rim.
+ clay(k,l,x,z,n,side){const r=l.r,m=n+(l.low?0:1);for(let i=0;i<m;i++){const u=x+side*(.04+.40*i),v=z+[.20,.34,.16,.30][i%4],R=.165+.03*r();k.turn(terra,[[R*.72,0],[R*.78,.02],[R*.98,.17],[R*1.10,.17],[R*1.10,.225],[R*.96,.225]],u,0,v,{n:l.low?8:18});k.turn(earth,[[R*.97,.205],[0,.215]],u,0,v,{n:l.low?6:10})
+  l.dome('broad',[u,.27,v],[.21,.15,.20],l.low?5:26,.11,{shade:.45,tint:new T.Color(.46,.54,.34)});for(let q=0,e=l.low?3:9;q<e;q++){const a=q*2.4+i,s=.05+.14*r();l.card(q%3?'bigleaf':'foxgloves',u+s*cos(a),.26,v+s*sin(a),q%3?.13:.09,.30+.22*r(),{yaw:a,roll:.45*(r()-.5),tint:q%3?new T.Color(.50,.58,.34):new T.Color(.92,.62,.10),bloom:q%3===0,ao:.85,sway:.25})}
+  mound(k,l,u,.31,v,.92+.2*r(),golds,(['marigolds','dahlias','petunias'] as const)[i%3]);if(i%2===0)fern(l,r,.24,.30,l.low?9:34,u+side*.05,v+.10,[.52,.72,.36],1.1)}},
  yellow(k,l,x,z,n,side){const r=l.r;for(let i=0;i<min(n,2);i++){const u=x+side*(.12+.56*i),v=z+.16-.10*i,a=.3*(r()-.5);trough(k,u,v,a);mound(k,l,u,.30,v,1.1,golds,i?'petunias':'dahlias')}green_(l,x+side*.42,z+.26,.05,.9)},
  // 0480, 0618: a ball of bay, and nothing else but what stands at its foot.
  bay(k,l,x,z,n,side){standard(k,l,x+side*.16,z+.10,1.10+.12*l.r(),.27);if(n>1){const u=x+side*.62,v=z+.16;trough(k,u,v,.1);heads(l,u,.28,v,.46,.24,.1,milk)}if(n>2)green_(l,x+side*.40,z+.34,.05,.85)}

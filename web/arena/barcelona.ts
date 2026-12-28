@@ -21,7 +21,7 @@ import {clock,fill,sans,serif,sign,slope,word,type Pen} from './real/craft'
 import {curtain,deck,dining,front,hall,handrail,lattice,parasol,skin,stairs,tied} from './real/marquee'
 import {along,ribbon,type Panel} from './real/ribbon'
 import {cable,crewCorner,edge,gear,mike,press,ramp,remote,speaker,steward,tap,tv,type Put} from './real/ringside'
-import type {Stage} from './real/stage'
+import {today,type Stage} from './real/stage'
 import {lampBar,lenses,scaffoldStand,type Lens} from './real/truss'
 import {atHome,aside,flat,outlineOf,slabs,under,yard,type Lid} from './real/yard'
 import {boardsAt} from './sponsors'
@@ -244,7 +244,7 @@ function* whole(asked:Stage){
  const base=yard(s,311,open);ground(base.k,s);base.end();hedges(s);yield
  const rows=yard(s,312,open);terraces(rows.k);planting(rows.k,s,clubFace(rows.k),[[-54,-5.6],[5.6,54]]);rows.end();yield
  const mid=yard(s,321);inTheRing(mid.k,s);mid.end();yield
- const work=yard(s,322,open),G:Put[]=[];atWork(work.k,s,G);work.end();gear(s,G);yield
+ const work=yard(s,322,open),G:Put[]=[];if(today(asked))atWork(work.k,s,G);work.end();gear(s,G);yield
  const house=yard(s,313,open);clubhouse(house.k,s);house.end();yield
  const roof=yard(s,314,open);bigRoof(roof.k,s);roof.end();yield
  const sail=yard(s,315,open);canopies(sail.k,s);sail.end();yield
@@ -256,7 +256,7 @@ function* whole(asked:Stage){
  const b=yard(s,320),p=(x:number,z:number)=>along(f,x,z)
  ribbon(s,b.k.b,f,{panels:marks(s),h:.98,glow:s.night?1.15:s.evening?.8:.5,runs:[
   {from:p(-35.95,46.6),to:p(-33.2,8.6),show:[4,3,0,2,4,1,5]},{from:p(-33.2,8.6),to:p(-30,-52),show:[0,2,1,0,3,5]},{from:p(-30,-52),to:p(37,-56.5),show:[0,1,4,0,2]},{from:p(37,-56.5)+.2,to:p(33.6,24),show:[0,1,0,5,2,0,4]},{from:p(33.6,24),to:p(30.8,60),show:[1,3,0]},{from:p(30.4,60),to:p(-23.4,60),show:[2,0,1,5,0,3]}]});b.end()
- return {screens:[{x:way.x,y:6.7,z:way.z-.07,yaw:PI,w:wide-.2,h:5.0}],things:crew.map(([x,z,r])=>({x,z,r,h:1.7}))}
+ return {screens:[{x:way.x,y:6.7,z:way.z-.07,yaw:PI,w:wide-.2,h:5.0}],things:(today(asked)?crew:[]).map(([x,z,r])=>({x,z,r,h:1.7}))}
 }
 function riders():Pony[]{
  const r=(i:number,j=0)=>lot([31,i,j]),gaits=['walk','trot','canter','walk','trot'] as Pony['gait'][]
