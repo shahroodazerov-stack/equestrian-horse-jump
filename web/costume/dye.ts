@@ -5,9 +5,11 @@ import * as T from 'three'
 // thread also sends back a little of all light. Pale and bright cloth stays as it was picked.
 //
 // No cloth is as dark as a dark colour on a screen. The shade sheet for black dress cloth of the American forces has L* 15.9, which is
-// 2.0 % of the light, and ours sent back 1.0 %: with the tone of the picture on top the rider, who is in the middle of it all the time, was a hole
-// with 8 to 14 of 255 and no folds, and in ten photographs a navy or black coat has a median of 9 to 46, most about 32.
-const grey={all:.16,blue:.36},floor=.0035,least={from:.004,to:.055,times:.65,add:.0055}
+// 2.0 % of the light with what comes off the outside of the threads, and ours sent back 1.0 %: with the tone of the picture on top the rider, who is in
+// the middle of it all the time, was a hole with 8 to 14 of 255 and no folds, and in ten photographs a navy or black coat has a median of 9 to 46,
+// most about 32. A good half of the difference is dye and is here. The rest is light off the threads, see worsted in fabrics.ts: with
+// all of it here a navy coat in the sun of Rome was a pale blue one.
+const grey={all:.16,blue:.36},floor=.0035,least={from:.004,to:.055,times:.22,add:.0042}
 export function dyed(c:T.Color){
  const l=.2126*c.r+.7152*c.g+.0722*c.b,dark=1-T.MathUtils.smoothstep(l,.03,.20),blue=Math.max(0,c.b-Math.max(c.r,c.g))/Math.max(1e-4,c.b)
  const deep=1-T.MathUtils.smoothstep(l,least.from,least.to)
