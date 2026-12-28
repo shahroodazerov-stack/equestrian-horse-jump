@@ -49,7 +49,7 @@ function stone(o:Look){
     // Beds: thin dark lines that run round the head of a rock. Under them the rain has drawn furrows down the face.
     float along_=k>.5?at_.z:at_.x,up_=smoothstep(.42,.72,v+.10*sin(along_/31.)+.06*sin(along_/13.7+2.));vec3 run_=k>.5?t1:t2;
     // Two bare domes behind the gate have neither joints nor stains: an even honey-coloured wall up to a line, and over it a dark cap.
-    float bare_=step(.01,lit_.w);if(bare_>.5){up_=smoothstep(-1.5,2.5,at_.y-lit_.w*63.75+2.4*(wide_.b-.5)+1.2*sin(along_/17.));rock=mix(${v3(o.bare??[.285,.193,.108])},rock,.10);lean_*=.2;}
+    float bare_=step(.01,lit_.w);if(bare_>.5){up_=smoothstep(-1.5,2.5,at_.y-lit_.w*63.75+2.4*(wide_.b-.5)+1.2*sin(along_/17.));rock=mix(${v3(o.bare??[.240,.162,.091])},rock,.10);lean_*=.2;}
     vec2 on_=vec2((k>.5?p.x:p.y)*${(LONG/48).toFixed(4)},(at_.y+1.1*sin(along_/23.)+.5*sin(along_/9.1))/48.);vec3 be_=texture2D(comb_,on_).rgb,fl_=texture2D(flute_,on_).rgb;
     rock*=mix(1.,bare_>.5?pow(be_.b*2.,1.5):be_.b*2.,up_)*mix(1.,fl_.b*2.,1.-up_)*mix(1.05,.86,up_);lean_+=(up*(be_.g*2.-1.)+run_*(be_.r*2.-1.))*mix(1.15,1.5,bare_)*up_+(up*(fl_.g*2.-1.)+run_*(fl_.r*2.-1.))*1.25*(1.-up_);
     // Close by it is knobbly and pitted, more in some places than in others, and the pits hold the dark crust of the desert.
