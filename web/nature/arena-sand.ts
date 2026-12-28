@@ -183,7 +183,7 @@ const printVertex=`
   gl_Position=vec4((p-corner)*2./span-1.,0.,1.);}`
 const printFragment=`
  ${grain}
- uniform sampler2D sheet;varying vec2 at;flat varying vec4 own,real_,pull_;
+ uniform sampler2D sheet;uniform float keep_;varying vec2 at;flat varying vec4 own,real_,pull_;
  // Height in metres, how much of the older ground is gone, how much is turned up.
  vec3 shape(vec2 d,float row){
   float k=own.w*37.;vec2 c=vec2(floor(fract(k)*4.),row);d.y*=fract(k*4.)>.5?1.:-1.;
@@ -222,13 +222,13 @@ const printFragment=`
   }
   // Whoever rode before has gone over the prints of the one before him, and the rest has run back: dents are left, and no
   // hoof can be read in them. Only what is fresh has its edge.
-  if(own.z<1.5){h*=.36;cut*=.34;}
+  if(own.z<1.5){h*=keep_;cut*=keep_*.94;}
   if(cut+abs(h)*400.<.02)discard;
   gl_FragColor=vec4(h,own.z<1.5?0.:cut*.85,0.,cut);
  }`
 // Height into what the floor needs: slope, hollow, and the shade of the sun.
 const settle=`
- uniform sampler2D raw_;uniform vec3 sun;uniform float texels,texel,steps;varying vec2 to;
+ uniform sampler2D raw_;uniform vec3 sun;uniform float texels,texel,steps,lamps;varying vec2 to;
  float at(vec2 d){return texture2D(raw_,to+d/texels).r;}
  void main(){
   vec4 me=texture2D(raw_,to);float h=me.r;
@@ -241,8 +241,12 @@ const settle=`
   // The sand is flatter than it was dug in a riding school, so each hollow counts for more.
   float hollow=clamp(.80+(20.+22.*steps)*(h-near)+22.*(h-wide)+9.*(h-far_),.08,1.);hollow=min(hollow,.80+(hollow-.80)*.6);
   float dark=0.,rise=sun.y/length(sun.xz);vec2 way=normalize(sun.xz);
-  for(int i=0;i<8;i++){float t=steps*(.6+float(i)*(.55+.12*float(i))),over=at(way*t)-h-rise*t*texel;dark=max(dark,over/(.0009+t*texel*.10));}
-  gl_FragColor=vec4(clamp(s*.42+.5,0.,1.),min(1.,hollow*1.25)*(1.-.6*clamp(dark,0.,1.)),1.-clamp(me.g,0.,1.));
+  if(lamps<.5)for(int i=0;i<8;i++){float t=steps*(.6+float(i)*(.55+.12*float(i))),over=at(way*t)-h-rise*t*texel;dark=max(dark,over/(.0009+t*texel*.10));}
+  // The rows of lamps of a hall, as in the tile below.
+  else{float all=0.,weigh=0.;for(int k=0;k<6;k++){float a_=float(k)*1.0472+.4,part=1.+.75*cos(a_-1.1),up_=.62+.26*float(k-(k/3)*3),cover=0.;vec2 to_=vec2(cos(a_),sin(a_));
+   for(int i=1;i<7;i++){float t=steps*float(i)*(.5+.14*float(i)),over=at(to_*t)-h-up_*t*texel-.0003;cover=max(cover,over/(.0014+t*texel*.10));}
+   all+=part*clamp(cover,0.,1.);weigh+=part;}dark=clamp(2.3*all/weigh-.04,0.,1.4);}
+  gl_FragColor=vec4(clamp(s*.42+.5,0.,1.),min(1.,hollow*1.25)*(1.-mix(.6,.82,lamps)*clamp(dark,0.,1.)),1.-clamp(me.g,0.,1.));
  }`
 
 // The trodden sand: a tile of ten metres, worked out print by print in tools/assets/tread.py. The card reads slope, hollow and
@@ -260,7 +264,15 @@ const tread=`
   float dark=0.;if(sunny>.5){float rise=max(.12,sun.y/length(sun.xz));vec2 way=normalize(sun.xz);
    for(int i=1;i<22;i++){float t=float(i)*(.8+.05*float(i)),over=at(way*t)-h-rise*t*texel-.0012;dark=max(dark,over/(.0022+t*texel*.06));}}
   // A lump that has been thrown up is damp from below, and darker than what it lies on. Under many lamps that is all there is to say.
-  float own=smoothstep(.0,.85,texture2D(raw_,to).g);dark=1.-(1.-dark)*(1.-own*mix(1.,.12,sunny));
+  float own=smoothstep(.0,.85,texture2D(raw_,to).g);
+  // Lamps hang in rows on every side, more of them on one: each takes a piece of the light away behind a crumb, and what is left
+  // in the crack between two is nearly nothing.
+  if(sunny<.5){float all=0.,weigh=0.;
+   for(int k=0;k<8;k++){float a=float(k)*.7854+.4,part=1.+.75*cos(a-1.1),rise=.62+.30*float(k-(k/3)*3),cover=0.;vec2 way=vec2(cos(a),sin(a));
+    for(int i=1;i<9;i++){float t=float(i)*(.75+.10*float(i)),over=at(way*t)-h-rise*t*texel-.0004;cover=max(cover,over/(.0016+t*texel*.10));}
+    all+=part*clamp(cover,0.,1.);weigh+=part;}
+   dark=clamp(1.9*all/weigh-.04,0.,1.);}
+  dark=1.-(1.-dark)*(1.-own*mix(.16,.12,sunny));
   gl_FragColor=vec4(clamp(s*.42+.5,0.,1.),hollow,1.-clamp(dark,0.,1.));
  }`
 const tile_=10.24
@@ -284,7 +296,7 @@ type Rect=[number,number,number,number] // whole texels of the world, x and z fr
 type Look={x:number,z:number,dx:number,dz:number,first:number,hit:number,zoom:number}
 // The fine sheets. They wrap around: a place in the ring always has the same
 // texel, so a step forward only draws the strip that comes into view.
-function closeUp(c:Course,bed:Bed,lay:T.Texture,{prints:shapes}:Sheets,floor:ReturnType<typeof treadOf>){
+function closeUp(c:Course,bed:Bed,lay:T.Texture,{prints:shapes}:Sheets,floor:ReturnType<typeof treadOf>,many:number){
  const court=c.mode===1,rake=harrow(c.circuit?.site??0),room=court?14000:most
  const place=new T.InstancedBufferAttribute(new Float32Array(room*4),4),how=new T.InstancedBufferAttribute(new Float32Array(room*4),4)
  const real=new T.InstancedBufferAttribute(new Float32Array(room*4),4),pull=new T.InstancedBufferAttribute(new Float32Array(room*4),4),lists=[place,how,real,pull]
@@ -302,8 +314,8 @@ function closeUp(c:Course,bed:Bed,lay:T.Texture,{prints:shapes}:Sheets,floor:Ret
  geo.setAttribute('place',place);geo.setAttribute('how',how);geo.setAttribute('real',real);geo.setAttribute('pull',pull)
  const corner={value:new T.Vector2()},span={value:wide_.span},texels_={value:wide_.texels},texel_={value:wide_.texel},steps={value:1},raw_={value:null as T.Texture|null}
  const ground=new T.Mesh(quad(),raw({uniforms:{corner,span,sandLay:{value:lay}},vertexShader:flat,fragmentShader:plain(rake,bed,railBox(c),court,c.circuit?.site??0)}))
- const prints=new T.Mesh(geo,raw({uniforms:{corner,span,sheet:{value:shapes??null}},vertexShader:printVertex,fragmentShader:printFragment,transparent:true,side:T.DoubleSide,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor}))
- const last=new T.Mesh(quad(),raw({uniforms:{raw_,texels:texels_,texel:texel_,steps,sun:{value:bed.sun?.clone()??new T.Vector3(0,1,0)}},vertexShader:flat,fragmentShader:settle}))
+ const prints=new T.Mesh(geo,raw({uniforms:{corner,span,sheet:{value:shapes??null},keep_:{value:many?.36+.40*(1-rake.loose):.36}},vertexShader:printVertex,fragmentShader:printFragment,transparent:true,side:T.DoubleSide,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor}))
+ const last=new T.Mesh(quad(),raw({uniforms:{raw_,texels:texels_,texel:texel_,steps,sun:{value:bed.sun?.clone()??new T.Vector3(0,1,0)},lamps:{value:many?1:0}},vertexShader:flat,fragmentShader:settle}))
  const parts=[ground,prints,last],eye=new T.Camera(),stage=parts.map(m=>{m.frustumCulled=false;const s=new T.Scene();s.add(m);return s})
  prints.renderOrder=1
  const lie=stage[0];lie.add(prints)
@@ -457,12 +469,12 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
  const standard=mat instanceof T.MeshStandardMaterial
  if(standard){mat.roughness=1;mat.metalness=0}
  // Many lamps from all sides light a hollow a little, one sun not at all.
- const site=course.circuit?.site??0,court=course.mode===1,lay=layout(course,g),rake=harrow(site),box=railBox(course),many=g.lamps||!g.sun||stops[site].hall||lateUnderGlass(course)?1:0,tile=treadOf(g,height,standard?2048:1024,many),near=standard?closeUp(course,g,lay,sheets,tile):undefined
+ const site=course.circuit?.site??0,court=course.mode===1,lay=layout(course,g),rake=harrow(site),box=railBox(course),many=g.lamps||!g.sun||stops[site].hall||lateUnderGlass(course)?1:0,tile=treadOf(g,height,standard?2048:1024,many),near=standard?closeUp(course,g,lay,sheets,tile,many):undefined
  tiles.set(mat,tile);if(near)beds.set(mat,near)
  mat.addEventListener('dispose',()=>{lay.dispose();near?.dispose();tile.dispose()})
  const page=lay.image.data as Uint16Array;let first:Uint16Array|undefined
  crews.set(mat,gone=>{first??=page.slice();page.set(first);smoothed(page,lay.image.width,g,gone);lay.needsUpdate=true})
- const mean=[.3403,.265,.1567],n=(v:number,d=3)=>v.toFixed(d),comb=court?0:rake.comb,{loose,crumbs}=rake
+ const mean=[.3403,.265,.1567],n=(v:number,d=3)=>v.toFixed(d),comb=court?0:rake.comb,{loose,crumbs,swept}=rake
  mat.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,{groundColour:{value:albedo},sandLay:{value:lay},sandTile:{value:tile.texture},sandBase:{value:new T.Vector3(...g.base)},groundTint:{value:new T.Vector3(...g.colour.map((v,i)=>v/g.base[i]*(g.lamps?1.16:1)))},
    ...(near?{sandNear:{value:near.relief},sandGrain:{value:crumb??null},sandHeight:{value:height??null},sandArea:{value:near.area},sandFine:{value:near.close},sandFineArea:{value:near.closeArea}}:{})})
@@ -482,6 +494,8 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
    float worn=smoothstep(.06,.86,lay.b+.42*(patchy-.5)*(.25+lay.b));
    // Loose sand is crumbled all over. Firm sand is, where horses were, and smooth in between.
    float lie=a1_*.35+a2_*.35+a3_*.30,much=mix(.42+.58*smoothstep(.30,.66,lie+.45*(lay.b-.3)),1.,${n(loose*loose)})*${n(.5+.5*loose)},felt=0.,grainy=.5;
+   ${many?`// Where the tractor was last it lies flat, and what went over it since shows: single tracks, crossings, places where one turned.
+   float went_=mix(1.,smoothstep(.36,.70,.50*worn+.36*groundNoise(q*.62+31.)+.30*groundNoise(q*1.7+9.)),${n(swept)});much*=.16+.84*went_;`:''}
    ${near?`vec2 fray=vec2(0.);vec4 d_=vec4(.5,.5,1.,1.);
    vec2 off=abs(q-sandArea.xy);sandWin=sandArea.w*(1.-smoothstep(sandArea.z-2.,sandArea.z-.4,max(off.x,off.y)));
    if(sandWin>0.){
@@ -514,7 +528,11 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
    float far_=clamp(log2(max(thin,max(ax_,ay_)*.35*(${near?'1.-stand_':'1.'}))/${n(tile_/2048,5)}),0.,6.),gain=1.+.26*far_,deep_=1.+${many?'.38':'.4'}*far_;
    groundSlope=(f.xy-.5)*1.95*gain*much;
    vec2 pits=clamp(calm_.zw+(f.zw-calm_.zw)*deep_,0.,1.);groundCavity=mix(1.,pits.x,min(1.,much*${many?n(.9+rake.clod):'1.25'}));${many?`// A lump ends where it ends, also where a point of the tile is larger than one of the picture.
-   float thrown_=1.-pits.y;${near?'thrown_=mix(thrown_,smoothstep(.22,.55,thrown_)*(.45+.55*thrown_),stand_);':''}thrown_*=min(1.,much*1.8)*(1.-.52*smoothstep(.006,.028,px));`:'sandShade=mix(1.,pits.y,min(1.,much*1.1));'}
+   float thrown_=1.-pits.y;thrown_*=min(1.,much*1.9)*(1.-.30*smoothstep(.008,.040,px));
+   // Between them lie as many again of half the size, thickest where horses have gone.
+   {const vec2 t_=vec2(.9135,.4067)*${n(1.83/tile_,7)};mat2 half_=mat2(t_.x,t_.y,-t_.y,t_.x);vec4 m_=textureGrad(sandTile,half_*at_+vec2(.53,.17),half_*qx_*.8,half_*qy_*.8),c_=calm_;
+    float dense_=clamp(.30+.95*worn+.55*(a3_-.45),0.,1.)*(.08+.92*went_);vec2 s_=(m_.xy-.5)*1.95*gain*dense_*.8;groundSlope+=vec2(dot(s_,vec2(.9135,.4067)),dot(s_,vec2(-.4067,.9135)));
+    m_.zw=clamp(c_.zw+(m_.zw-c_.zw)*(deep_+.3),0.,1.);groundCavity*=mix(1.,m_.z,dense_*.8);thrown_=max(thrown_,(1.-m_.w)*dense_*(1.-.30*smoothstep(.006,.030,px)));}`:'sandShade=mix(1.,pits.y,min(1.,much*1.1));'}
    ${near?`if(px<.03){
     // Crumbs and grains of a metre and a half, read twice and turned.
     vec2 q2=vec2(.8193*at_.x-.5734*at_.y,.5734*at_.x+.8193*at_.y)*.554+.37;
@@ -535,13 +553,13 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
    float speck=dot(photo,vec3(.3,.6,.1))/${n(mean[0]*.3+mean[1]*.6+mean[2]*.1,4)};
    // Only what is really dark comes from the painted map: the shadow under a fence and along the boards.
    float less=1.-dot(ring,vec3(.3,.6,.1))/dot(sandBase,vec3(.3,.6,.1));
-   diffuseColor.rgb*=groundTint*sandBase*(1.-less*mix(.0,.62,smoothstep(.66,.92,less)))*mix(1.,speck,.42);
+   diffuseColor.rgb*=groundTint*sandBase*(1.-less*mix(.0,.62,smoothstep(.66,.92,less)))*mix(1.,speck,${many?'.62':'.42'});
    {
     // Dry sand lies on top, damp sand below. It shows where it has been turned up, and where the water cart went last.
     float torn=smoothstep(.20,.95,lay.a+(.42*(groundNoise(q*2.1+51.)-.5)+.34*(groundNoise(q*5.7+13.)-.5))*smoothstep(.0,.25,lay.a));
     float wet=smoothstep(.40,.86,lay.g+.20*(patchy-.5)+.10*(groundNoise(q*11.)-.5));
     diffuseColor.rgb*=mix(vec3(1.),vec3(.88,.86,.83),clamp(wet*${n(rake.damp)}*.5+torn*.34+.34*(1.-pits.x)*much,0.,1.))*(1.+.05*(a1_-.5)+.05*(a2_-.5));
-    ${many?`diffuseColor.rgb*=mix(vec3(1.),vec3(${[.44,.395,.335].map(v=>n(1-(1-v)*rake.clod)).join()}),thrown_);`:''}
+    ${many?`diffuseColor.rgb*=mix(vec3(1.),vec3(${rake.lump.map(v=>n(1-(1-v)*rake.clod)).join()}),thrown_);`:''}
     // The passes of the drag, one a little lighter than the next, as from the stands.
     ${court?'':comb?'vec4 comb_=combOf(q,lay.r);':`vec2 way=vec2(${n(rake.x,6)},${n(rake.z,6)});float s_=(dot(q,way)+lay.r)/${n(rake.width)},p_=floor(s_),t_=s_-p_,z_=.08+px;
     diffuseColor.rgb*=1.+(1.-.7*worn)*.045*(mix(groundHash(vec2(p_,3.)),groundHash(vec2(p_+1.,3.)),smoothstep(1.-z_,1.,t_))-.5);`}
@@ -574,7 +592,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
   `)
  }
  // The way of the harrow is written into the shader.
- mat.customProgramCacheKey=()=>['arena-sand',rake.x.toFixed(6),rake.width,comb?site:'',comb,loose,crumbs,rake.damp,rake.shade.join(),g.width,g.length,g.mid,g.lamps?1:0,g.sun?1:0,many,standard?1:0].join('-')
+ mat.customProgramCacheKey=()=>['arena-sand',rake.x.toFixed(6),rake.width,comb?site:'',comb,loose,crumbs,swept,rake.damp,rake.shade.join(),g.width,g.length,g.mid,g.lamps?1:0,g.sun?1:0,many,standard?1:0].join('-')
  mat.needsUpdate=true
  return true
 }

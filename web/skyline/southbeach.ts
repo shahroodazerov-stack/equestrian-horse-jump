@@ -14,15 +14,15 @@ const grown=(q:XZ[],e:(x:number,z:number)=>number):XZ[]=>{const n=q.length;retur
 // parted by a white shaft, and its last bays stop three floors earlier. Read off a picture from the stand.
 function setai(k:Kit){
  const s=new Site(k,0,0,0,'Setai tower'),low=k.low,S=2.86,A:XZ[]=[[-207,149.6],[-181.4,153.4],[-180.7,131.4],[-196,129.4],[-196.2,127.6],[-207,126]],B:XZ[]=[[-225,146.6],[-207,149.4],[-207,127.6],[-219,125.7],[-219.4,124],[-225,123.2]],C:XZ[]=[[-245.6,143.4],[-225,146.6],[-225,123.2],[-242.4,120.6]]
- const glass=k.skin({form:3,wall:0x55767d,trim:0x9fadac,glass:0x57848f,shine:.14,storey:S,bay:1.7,wide:1.6,tall:2.4,sill:.3,reveal:.08,foot:14,seed:.4,use:1,lit:.3,warm:3.2,blinds:.35,aged:.1}),pale=k.skin({form:2,wall:0xdfe1dc,trim:0xb9bdb8,glass:0x587580,shine:.10,storey:S,bay:3.4,wide:2.7,tall:1.9,sill:.55,reveal:.25,foot:14,seed:.7,use:1,lit:.3,warm:3.2,blinds:.4,aged:.3}),base=k.skin({form:2,wall:0xe6e5df,storey:3.4,bay:5,wide:4,tall:2.2,reveal:.5,aged:.4,use:1})
+ const glass=k.skin({form:3,wall:0x4c6468,trim:0x8f9c9c,glass:0x3f5a5e,shine:.045,storey:S,bay:1.7,wide:1.6,tall:2.4,sill:.3,reveal:.08,foot:14,seed:.4,use:1,lit:.3,warm:3.2,blinds:.35,aged:.1}),pale=k.skin({form:2,wall:0xdfe1dc,trim:0xb9bdb8,glass:0x4a5a5e,shine:.05,storey:S,bay:3.4,wide:2.7,tall:1.9,sill:.55,reveal:.25,foot:14,seed:.7,use:1,lit:.3,warm:3.2,blinds:.4,aged:.3}),base=k.skin({form:2,wall:0xe6e5df,storey:3.4,bay:5,wide:4,tall:2.2,reveal:.5,aged:.4,use:1})
  for(const [q,skin,H] of [[A,glass,115.4],[B,pale,109.6],[C,pale,101]] as const){
   s.tube(grown(q,()=>.8),grown(q,()=>.8),0,12.5,base);s.tube(q,q,12.5,H,skin);s.solid(q,0,H,skin)
   // The line of each floor in the glass.
   const o=grown(q,()=>.07);if(!low)for(let y=14;y<H-1;y+=S)s.tube(o,o,y-.42,y-.04,skin,part.plain,stained(skin===glass?0x8fa3a7:0xe3e4df,.95))
  }
  // The balconies: slabs with a rail of clear glass, which from here is a paler strip. u runs along the front to the sea, w into the house.
- const f=new Site(k,-180.7,131.4,-.13,'Setai balconies'),e=stained(0xd3dad8,.92),r=stained(0x8fa5a8,.95),n=Math.floor((115.4-14)/S),deck=(u0:number,u1:number,w0:number,w1:number,y:number)=>{f.lump(u0,u1,w0,w1,y-.26,y,glass,e);if(!low)f.box(u0+.05,u1-.05,w0+.05,w1-.02,y,y+.98,glass,part.plain,r)}
- for(let i=0;i<n;i++){const y=14+i*S,z=.12*luck(i,5);deck(-12.2-z,2.1,-1.9,0,y);if(!low||i%2)deck(-24.6,-17.4+z,-3.7,-1.9,y);if(y<107)deck(-35.8,-28.2,-2.5,-.7,y);if(y<99)deck(-65.4,-50.6+z,-4.6,-2.6,y);if(!low){deck(0,1.7,17.6,22.6,y);if(i%2===0)deck(0,1.1,8,10.4,y)}}
+ const f=new Site(k,-180.7,131.4,-.13,'Setai balconies'),e=stained(0xb9c4cf,.92),r=stained(0x9db0b0,.95),n=Math.floor((115.4-14)/S),deck=(u0:number,u1:number,w0:number,w1:number,y:number)=>{f.lump(u0,u1,w0,w1,y-.26,y,glass,e);if(!low)f.box(u0+.05,u1-.05,w0+.05,w1-.02,y,y+.98,glass,part.plain,r)}
+ for(let i=0;i<n;i++){const y=14+i*S,z=.12*luck(i,5);deck(-12.2-z,2.1,-1.9,0,y);if(!low||i%2)deck(-24.6,-17.4+z,-3.7,-1.9,y);if(y<107)deck(-35.8,-28.2,-2.5,-.7,y);if(y<99)deck(-65.4,-50.6+z,-4.6,-2.6,y);if(!low){deck(1.2,3.9,14.6,22.3,y);if(i%2===0)deck(.4,2.1,8,10.4,y)}}
  // The white shaft between the halves, the walls beside the last flats, and what stands on the roofs behind its screens of green glass.
  f.lump(-28.2,-26.6,-2.2,2,12.5,112.6,pale,0xe7e8e4);f.lump(-38.2,-36.2,-1.2,2,12.5,111.4,pale,0xe7e8e4);f.lump(-50.4,-48.6,-3.4,1,12.5,103.6,pale,0xe7e8e4);f.lump(-46,-30,3,15,109.6,114,pale,0xdfe0db);f.lump(-20,-6,5,17,115.4,117.6,glass,0x9fb0b2)
  const crown=(q:XZ[],y:number,h:number)=>{const o=grown(q,()=>.05);s.tube(o,o,y,y+h,glass,part.plain,stained(0x7fc0bb,1));if(!low)s.tube(grown(q,()=>.14),grown(q,()=>.14),y+h-.22,y+h,glass,part.plain,stained(0xb9cfcb,1))};crown(A,115.4,2.9);crown(C,101,2.2)

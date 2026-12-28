@@ -6,6 +6,7 @@ import {schooling} from '../content/courses'
 import {printFlag,printInk,parade} from '../web/home-colours'
 import {handFlags} from '../web/hand-flags'
 import {terraces,type Patron} from '../web/terrace'
+import {placeOf} from '../web/people/crowd-wardrobe'
 await backlot()
 
 const samples=new Set<string>()
@@ -28,6 +29,7 @@ for(const [site,{scene:room,flag}] of stops.entries()){
   const bays=[{x:0,z:-4,people}]
   terraces(bays)
   const wave=handFlags(sc,bays,course)!
+  if(placeOf(course).flags===0){assert.equal(sc.getObjectByName('Hand flags'),undefined,'nobody waves a flag there');continue}
   const flags=sc.getObjectByName('Hand flags') as T.Mesh<T.BufferGeometry,T.MeshLambertMaterial>
   const tex=flags.material.map!.image.data!
   for(let row=0;row<96;row++){

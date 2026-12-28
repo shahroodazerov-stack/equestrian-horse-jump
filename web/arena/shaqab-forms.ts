@@ -1,12 +1,11 @@
 // The wings of Al Shaqab, each with its measure from the photos of 2024 to 2026: see shaqab-gear.ts for where they
 // stand. Metres; x runs outwards from the end of the poles.
 import * as T from 'three'
-import {arc,gilt,iron,M,painted,type Craft,type P2} from './fences-craft'
-import {fern} from './fence-plants'
-import {palm} from './planters'
-import type {Leaves} from './planters-leaves'
-import {canes} from './planters-trees'
+import {arc,gilt,M,painted,type Craft,type P2} from './fences-craft'
 import {pins,plate,print,type Forms,type Wing} from './real/forms'
+import {pots} from './shaqab-pots'
+import {line,set} from './shaqab-ring'
+import {watch} from './shaqab-watch'
 
 const {PI,sin,cos,min,max}=Math
 const white_=0xf3f1ec,pale=painted(white_,{wear:.3}),steel=painted(0x1b1c1e,{rough:.55,wear:.05}),alloy=M('iron',0xaab0b8,{rough:.26,metal:.85,wear:.12}),brass=gilt({rough:.34})
@@ -16,16 +15,6 @@ const skid=(o:Wing,u:number,c=white_,deep=.94,wide=.075)=>{const {k,side,w,z,low
 const both=(k:Craft,m:ReturnType<typeof print>,o:readonly P2[],z:number,d:number)=>{for(const b of [1,-1])plate(k,m,o,z+b*(d/2+.0014),b<0)}
 const rect=(x0:number,x1:number,y0:number,y1:number):P2[]=>[[x0,y0],[x1,y0],[x1,y1],[x0,y1]]
 
-// A watch without its strap: a rim of brushed steel, four lugs that bend back, a crown, a white face behind it.
-function watch(k:Craft,site:number,x:number,y:number,z:number,R:number,low:boolean){
- const n=low?14:32,w=print(site,'watch');k.in(x,y,z,()=>{
-  // Turned on its side: y runs out of the board.
-  k.turn(alloy,[[R*1.0,0],[R*1.05,.02],[R*1.05,.055],[R*.98,.080],[R*.90,.076],[R*.885,.060]],0,0,0,{n,rx:PI/2})
-  plate(k,w,arc(0,0,R*.89,R*.89,0,2*PI-2*PI/n,n-1),.061,false)
-  for(const [a,b] of [[-1,1],[1,1],[-1,-1],[1,-1]])k.cut(alloy,([[.26,.94],[.56,.80],[.60,1.16],[.52,1.30],[.36,1.30],[.27,1.12]] as P2[]).map(([p,q])=>[a*p*R,b*q*R] as P2),.034,.045,{b:.010})
-  k.rod(alloy,[R*1.03,0,.036],[R*1.16,0,.036],.024,.028,low?6:12)
- })
-}
 // Navy board on white skids, a rim of alloy round it. Beside the poles one side has the mark, the other one the watch.
 function navy(o:Wing){
  const {k,side,w,z,site,low,back}=o,W=.94,H=1.60,x0=w+.05,x=side*(x0+W/2),ink=painted(0x14284f,{wear:.10,rough:.36}),with_=side>0!==back
@@ -184,58 +173,42 @@ function riders(o:Wing){
  for(const i of back?[0]:[0,1]){const x=side*(w+.06+W/2+.20*i),Z=z-.34*i,H=1.76,a=W/2,R=.26,out:P2[]=[[x-a,.04],[x+a,.04],...arc(x+a-R,H-R,R,R,0,PI/2,n>>1),...arc(x-a+R,H-R,R,R,PI/2,PI,n>>1)];k.cut(rim,out,Z,.20,{b:.004});const inn=out.map(([p,q])=>[x+(p-x)*.965,.04+(q-.04)*.985] as P2);both(k,print(site,'rider'),inn,Z,.20);k.box(m,x,.02,Z,W-.06,.04,.30)}
  cups(o,0x3b2a2b,1.62);pins(o,1.62)
 }
-// A horse of gilded steel as the sculptor cut it: a neck bent like a bow, the head drawn in to the chest, a mane of blades
-// that stand up, and two legs on a violet foot. Its forehand is higher than the poles.
-const body:P2[]=[[.37,0],[.455,0],[.45,.15],[.475,.31],[.535,.46],[.575,.60],[.545,.71],[.56,.80],[.60,.86],[.655,.79],[.735,.665],[.785,.655],[.80,.71],[.785,.83],[.755,.96],[.715,1.09],[.665,1.185],[.665,1.285],[.60,1.235],[.52,1.285],[.41,1.285],[.31,1.225],[.245,1.12],[.225,.99],[.235,.86],[.215,.73],[.165,.60],[.155,.47],[.20,.36],[.225,.25],[.195,.12],[.19,0],[.27,0],[.275,.13],[.30,.27],[.315,.45],[.345,.52],[.385,.44],[.395,.30],[.375,.15]]
-const mane:P2[]=[[.62,1.21],[.60,1.33],[.50,1.375],[.38,1.385],[.25,1.34],[.13,1.25],[.045,1.12],[.10,1.13],[.17,1.165],[.09,1.05],[.03,.90],[.03,.76],[.075,.84],[.135,.92],[.11,.80],[.13,.70],[.20,.80],[.25,.97],[.30,1.12],[.42,1.21]],tail:P2[]=[[.19,.62],[.10,.66],[.03,.56],[.02,.40],[.07,.22],[.03,.09],[.12,.18],[.13,.34],[.12,.46],[.20,.50]]
+// A horse of gilded steel, only its forehand: the neck a bow, the head drawn in, long strands of mane that swing free of it
+// and close to a ring under the throat, all of it on one leg over a violet button. Traced off the photo of the fence:
+// [along, down, width] in points of that picture, thickness in metres.
+type Bone=readonly [x:number,y:number,wide:number,thick:number]
+const forehand:Record<string,readonly Bone[]>={
+ leg:[[1122,1046,30,.034],[1118,1000,34,.036],[1106,930,40,.040],[1098,850,46,.046],[1104,770,58,.054],[1118,700,78,.066],[1134,640,116,.085],[1150,585,132,.10]],
+ trunk:[[1178,672,60,.05],[1160,610,118,.10],[1128,540,150,.14],[1092,460,168,.17],[1072,390,172,.17],[1078,322,150,.15],[1112,268,112,.12],[1168,240,86,.095],[1236,240,74,.080],[1300,272,66,.070],[1346,322,62,.064],[1366,378,66,.066]],
+ // A blade that stands out behind the elbow.
+ blade:[[1000,392,6,.02],[1022,470,60,.045],[1062,560,84,.05],[1112,628,74,.05],[1190,664,52,.045],[1262,684,34,.04]],
+ lifted:[[1150,618,96,.09],[1216,650,82,.074],[1286,684,62,.056],[1328,706,50,.048],[1312,742,44,.040],[1262,776,34,.032],[1222,812,28,.028],[1196,858,26,.026]],
+ head:[[1352,330,34,.05],[1374,372,62,.066],[1362,430,56,.060],[1346,486,42,.046],[1338,536,36,.038],[1332,552,16,.03]],
+ ear:[[1346,336,8,.012],[1368,326,20,.014],[1394,322,3,.006]],
+ m1:[[1352,318,14,.018],[1290,238,26,.022],[1200,208,30,.024],[1120,212,26,.022],[1066,180,4,.008]],
+ m2:[[1296,262,14,.018],[1200,226,24,.022],[1090,222,28,.022],[980,226,26,.022],[880,250,20,.018],[822,296,14,.014],[802,334,3,.006]],
+ m3:[[900,398,4,.008],[940,300,18,.018],[1008,238,26,.022],[1086,236,28,.022],[1140,296,26,.022],[1176,384,24,.020],[1214,452,22,.018],[1276,486,16,.014],[1336,492,8,.010]],
+ m4:[[1150,330,12,.014],[1196,344,18,.014],[1232,350,3,.006]],
+ m5:[[1186,470,10,.012],[1218,424,20,.014],[1236,398,12,.012],[1256,390,3,.006]],
+ m6:[[1290,480,8,.010],[1262,436,18,.014],[1272,384,16,.014],[1312,334,8,.010]],
+ m7:[[1284,488,10,.012],[1276,520,14,.012],[1300,542,3,.006]],
+ m8:[[1168,300,12,.014],[1190,392,22,.016],[1196,456,20,.016],[1188,520,3,.006]]
+}
+// A bar that follows these bones: round where it is thick, with an edge along the back and one along the belly.
+function bend(k:Craft,m:ReturnType<typeof M>,b:readonly Bone[],at:(x:number,y:number)=>P2,z:number,s:number,nu:number,nv:number){
+ const n=b.length-1,q=b.map(([x,y,w,t])=>[...at(x,y),w*s/2,t] as const)
+ const get=(v:number)=>{const f=min(n-1e-6,max(0,v*n)),i=Math.floor(f),t=f-i,p=(j:number)=>q[min(n,max(0,j))];return [0,1,2,3].map(c=>{const [a,b_,d,e]=[p(i-1)[c],p(i)[c],p(i+1)[c],p(i+2)[c]];return .5*(2*b_+(d-a)*t+(2*a-5*b_+4*d-e)*t*t+(3*b_-a-3*d+e)*t*t*t)})}
+ const flip=at(1,0)[0]<at(0,0)[0]
+ k.skin(m,nu,nv,(u,v)=>{const c=get(v),d=get(min(1,v+.01)),e=get(max(0,v-.01)),x=d[0]-e[0],y=d[1]-e[1],l=Math.hypot(x,y)||1,a=(flip?-1:1)*u*2*PI,w=max(.0015,c[2])*cos(a),h=max(.0015,c[3])*sin(a)*(.72+.28*Math.abs(sin(a)));return [c[0]-y/l*w,c[1]+x/l*w,z+h]})
+}
 function horses(o:Wing){
- const {k,side,w,z,low}=o,m=painted(0x2b1656,{wear:.16,rough:.36}),fine=gilt({rough:.36,metal:.45}),X=w+.17,put=(p:readonly P2[],s=1.04)=>{const q=p.map(([u,y])=>[side*(X+u*s),.245+y*s] as P2);return side>0?q:q.reverse()}
- k.box(m,side*(w+.05),.88,z,.10,1.76,.10,{b:.006});skid(o,.05,0x2b1656,.90,.10);k.box(m,side*(w+.60),.09,z,.92,.18,.52,{b:.012});k.box(m,side*(w+.60),.215,z,.66,.07,.40,{b:.012})
- // Broad slanted edges catch the lamps, each at another angle.
- k.cut(fine,put(body),z,.17,{b:.05});if(!low)k.cut(fine,put(body.slice(7,29).map(([u,y])=>[.44+(u-.44)*.80,.98+(y-.98)*.84] as P2)),z,.23,{b:.06});k.cut(fine,put(mane),z,.07,{b:.02});k.cut(fine,put(tail),z,.08,{b:.022})
+ const {k,side,w,z,low}=o,m=painted(0x2b1656,{wear:.16,rough:.36}),fine=M('brass',0xecc256,{rough:.30,metal:.58,wear:.02}),s=.00181,at=(x:number,y:number):P2=>[side*(w+.05+(x-880)*s),(1240-y)*s],X=at(1122,0)[0]
+ k.box(m,side*(w+.05),.88,z,.10,1.76,.10,{b:.006});for(const v of [.15,1.0])k.box(m,side*(w+v),.045,z,.10,.09,.60,{b:.006});k.box(m,side*(w+.52),.145,z,1.04,.11,.16,{b:.008})
+ k.turn(painted(0xeeece6,{wear:.2}),[[.215,.20],[.165,.268],[0,.268]],X,0,z,{n:low?10:28});k.turn(fine,[[.170,.266],[.176,.280],[.168,.294],[0,.294]],X,0,z,{n:low?10:28});k.turn(m,[[.160,.292],[.158,.318],[.120,.352],[.05,.366],[0,.368]],X,0,z,{n:low?10:28})
+ for(const [name,b] of Object.entries(forehand)){
+  const strand=name[0]==='m';if(low&&(name==='m4'||name==='m5'||name==='m6'||name==='m7'))continue
+  bend(k,fine,b,at,z,s,low?5:strand?8:18,low?b.length+1:(b.length-1)*(strand?6:5))
+ }
  cups(o,0x2b1656,1.70);pins(o,1.76)
 }
-// ---------------------------------------------------------------- what grows at their feet, all of it in pots
-const grey=M('plaster',0x74787b,{size:.6,rough:.86,wear:.2}),terra=M('clay',0xa9583a,{rough:.8}),chalk=M('plaster',0xe4e1da,{size:.6,rough:.8,wear:.2}),rust=M('clay',0x9a4632,{rough:.7}),earth=M('soil',0x3f3227,{size:.4,rough:1,wear:0})
-const green=new T.Color(.52,.60,.42),deep=new T.Color(.40,.52,.36),milk=[new T.Color(1.02,1.0,.94),new T.Color(.95,.96,.86)]
-const leafy=[new T.Color(.15,.27,.19),new T.Color(.20,.30,.17),new T.Color(.12,.23,.18)],dry=new T.Color(.62,.44,.26)
-// Date palms are blue-green and dull; under white lamps a bright leaf would glow.
-const crown=(l:Leaves,x:number,y:number,z:number,s:number,n:number)=>{const r=l.r;for(let i=0;i<n+2;i++){const old=i>=n,t=old?1:i/n;l.frond('frond',x,y-.02-(old?.08:0),z,s*(old?.58:.78+.34*r()),s*(old?.22:.34),i*2.4+r()*.5,old?-.55-.4*r():1.34-1.22*t+.12*(r()-.5),old?.75:1.05+.9*t,{ao:old?.5:.60+.40*(1-t),dull:.4,tint:old?dry:leafy[i%3]})}}
-const crate=(k:Craft,m:ReturnType<typeof M>,x:number,z:number,w:number,h:number,ry:number)=>k.in(x,0,z,()=>{k.box(m,0,h/2,0,w,h,w,{b:.012});k.box(earth,0,h+.002,0,w-.06,.01,w-.06,{b:0})},{ry})
-const bowl=(k:Craft,m:ReturnType<typeof M>,x:number,z:number,r:number,h:number)=>{k.turn(m,[[r*.66,0],[r*.80,.02],[r*1.0,h*.7],[r*1.02,h],[r*.92,h],[r*.90,h*.9]],x,0,z,{n:k.low?8:18});k.turn(earth,[[r*.92,h*.92],[0,h*.94]],x,0,z,{n:k.low?6:12})}
-// White hydrangeas over the rim of a box.
-function white(l:Leaves,x:number,y:number,z:number,s:number){const r=l.r,n=l.low?5:8,w=r()*6.3;for(let i=0;i<n;i++){const a=i*2.39996+w,q=(i?.05*Math.sqrt(i)+.03:0)*s*(.9+.25*r()),R=(.072+.022*r())*s,h=y+.10*s-q*q*2.2+.03*(r()-.5),N:[number,number,number]=[cos(a)*q*5,1,sin(a)*q*5];l.low?l.knob('hydrangeas',x+q*cos(a),h,z+q*sin(a),R*1.1,N,{tint:milk[i&1],sway:.06}):l.mophead(x+q*cos(a),h,z+q*sin(a),R,N,milk,.34+.24*r(),{sway:.06})}
- for(let i=0,m=l.low?3:9;i<m;i++){const a=i*2.4+w,q=(.12+.07*r())*s;l.card('bigleaf',x+q*cos(a),y-.03+.05*r(),z+q*sin(a),.14*s,.14*s,{yaw:PI/2-a,pitch:.5+.5*r(),tint:green,ao:.62,sway:.1})}}
-// Fiddle leaves as large as a plate on one stem.
-function fig(k:Craft,l:Leaves,x:number,y:number,z:number,h:number){const r=l.r,n=l.low?9:26,lean=.05*(r()-.5);k.rod(M('bark',0x6a5a48,{size:.4}),[x,y,z],[x+lean,y+h*.92,z],.018,.009,l.low?4:7);for(let i=0;i<n;i++){const t=(i+.4)/n,a=i*2.39996+.5*r(),s=.27*(1.05-.35*t)*(.85+.3*r()),q=.045;l.card('bigleaf',x+lean*t+q*cos(a),y+h*(.16+.80*t),z+q*sin(a),s*.92,s*1.15,{yaw:PI/2-a,pitch:1.05-.75*t+.3*(r()-.5),tint:i%3?deep:green,ao:.55+.45*t,sway:.12,bend:.05})}}
-function low_(k:Craft,l:Leaves,x:number,z:number,s:number){fern(l,l.r,.24,.44*s,l.low?24:96,x,z,[.42,.55,.62],1.1)}
-const sets:Record<string,(k:Craft,l:Leaves,x:number,z:number,n:number,side:number)=>void>={
- // Three young date palms, the middle one taller, white flowers at the feet of all of them.
- dates(k,l,x,z,n,side){const r=l.r;for(let i=0;i<n;i++){const u=x+side*(.14+[0,.50,.30][i]+.08*r()),v=z+[.02,-.10,.52][i]+.08*(r()-.5),h=[.78,1.05,.62][i]*(.9+.2*r()),q=.34;crate(k,i%2?chalk:grey,u,v,q,.30,(r()-.5)*.5);palm({k,l,r},u,.29,v,h,.5,0,.05*(r()-.5));crown(l,u,.29+h,v,.60+.10*r(),l.low?9:17);white(l,u+.04,.31,v+.10,.92);if(!l.low)white(l,u-.10,.30,v-.06,.7)}},
- // A palm without a stem in a box of clay.
- cycas(k,l,x,z,n,side){const r=l.r;for(let i=0;i<min(2,n);i++){const u=x+side*(.22+.62*i),v=z+.10*(i?-1:1);crate(k,terra,u,v,.42,.34,.2*(r()-.5));k.ball(M('bark',0x5d4a34,{size:.3}),u,.42,v,[.11,.13,.11],l.low?5:9);crown(l,u,.44,v,.86,l.low?10:22);if(n>1&&!i)white(l,u+side*.24,.30,v+.24,.8)}},
- // Bamboo that has been trimmed at shoulder height, ferns in white boxes before it.
- bamboo(k,l,x,z,n,side){const r=l.r,u=x+side*.30;bowl(k,terra,u,z-.10,.24,.42);canes({k,l,r},1.45+.2*r(),.46,l.low?5:14,[u,.38,z-.10],.46);for(let i=1;i<n;i++){const a=u+side*(i*.46-.2),v=z+.30;crate(k,chalk,a,v,.36,.24,.3*(r()-.5));low_(k,l,a,v,.95);if(i>1)white(l,a+.16,.26,v+.10,.8)}},
- // A tall fiddle leaf in a box of rust red, white flowers under it.
- figs(k,l,x,z,n,side){const r=l.r;for(let i=0;i<min(2,n);i++){const u=x+side*(.20+.50*i),v=z-.06+.22*i;crate(k,i?chalk:rust,u,v,.40,.34,.25*(r()-.5));fig(k,l,u,.33,v,i?.86:1.34+.2*r());white(l,u+.08,.36,v+.10,.86);if(!l.low)white(l,u-.12,.35,v+.02,.74)}},
- // Ferns and white hydrangeas in long white boxes on a mat of grass.
- ferns(k,l,x,z,n,side){const r=l.r;for(let i=0;i<n;i++){const u=x+side*(.20+.44*i),v=z+[.10,-.06,.18][i];crate(k,chalk,u,v,.38,.22,.2*(r()-.5));i===1||n===1?low_(k,l,u,v,1.15):(white(l,u-.07,.24,v,1.05),white(l,u+.13,.23,v+.08,.9))}},
- // A bowl of dark stone with a round bush in it.
- bush(k,l,x,z,n,side){const r=l.r,u=x+side*.34,s=.8+.1*n;bowl(k,M('granite',0x3c3d40,{size:.6,rough:.55}),u,z,.30*s,.44*s);k.ball(M('hedge',0x22381a,{rough:1,wear:0}),u,.66*s,z,[.26*s,.24*s,.26*s],l.low?6:10);l.dome('broad',[u,.62*s,z],[.33*s,.34*s,.33*s],l.low?14:80,.14,{from:-.3,shade:.45});if(n>1){const a=u+side*.52,v=z+.16;crate(k,grey,a,v,.36,.26,.3*r());white(l,a,.28,v,1.1)}}
-}
-const planted:Partial<Record<string,readonly (keyof typeof sets)[]>>={navy:['dates','dates','cycas'],tall:['ferns'],bridge:['bamboo'],wheels:['bamboo','figs'],petals:['ferns','dates'],screen:['dates','ferns'],ogee:['figs'],orange:['cycas'],star:['figs'],neck:['cycas'],sickle:['ferns','cycas'],doors:['figs','dates'],dhow:['bush'],tower:['cycas','ferns'],carved:['figs'],riders:['bush','ferns'],horses:['bush','ferns']}
-// Which wings reach how far out from the poles, so that the pots stand clear of them.
-const reach:Partial<Record<string,number>>={navy:1.02,tall:.98,bridge:1.12,wheels:1.48,petals:1.22,screen:.96,ogee:1.18,orange:.80,star:1.02,neck:.88,sickle:.98,doors:1.36,dhow:1.44,tower:.84,carved:1.08,riders:1.06,horses:1.14}
-export function pots(k:Craft,l:Leaves,x:number,z:number,n:number,side:number,seed:number,form?:string){
- const list=(form&&planted[form])||(['dates','figs','ferns','bush','cycas','bamboo'] as const);sets[list[seed%list.length]](k,l,x+(form?side*((reach[form]??1.22)-1.22):0),z,n,side)
-}
-const set:Forms['set']={
- // The clock on a pyramid of navy board, twice as high as a man, violas round its foot.
- clock(k,l,site,low){
-  const ink=painted(0x14284f,{wear:.12,rough:.36}),r=l.r,S=.62,h=1.10
-  for(let q=0;q<4;q++)k.in(0,0,0,()=>k.raw(print(site,'plain',[.1,.72,.9,1]),[-S,.12,S,S,.12,S,.09,h,.09,-.09,h,.09],[0,.5,.86,0,.5,.86,0,.5,.86,0,.5,.86],[0,1,2,0,2,3],[0,0,0,0,0,0,0,0]),{ry:q*PI/2})
-  k.box(ink,0,.06,0,2*S+.06,.12,2*S+.06,{b:.01});k.rod(ink,[0,h-.05,0],[0,1.86,0],.07,.07,low?6:12);k.box(ink,0,2.34,0,.94,1.24,.16,{b:.02});for(const b of [1,-1])k.in(0,2.44,b*.082,()=>watch(k,site,0,0,0,.40,low),{ry:b<0?PI:0})
-  for(let i=0,m=low?8:22;i<m;i++){const a=i*2*PI/m,q=.98+.10*r();l.dome(i%3?'petunias':'broad',[q*cos(a)*.92,.05,q*sin(a)*.92],[.15,.11+.04*r(),.15],low?3:8,.09,{shade:.7,tint:i%3?milk[i&1]:green})}
- }
-}
-export const shaqabForms:Forms={wings:{navy,tall,bridge,wheels,petals,screen,ogee,orange,star,neck,sickle,doors,dhow,tower,carved,riders,horses},fills:{roof,half,lattice,beam,sail},set,foot:pots,room:{clock:1.2}}
+export const shaqabForms:Forms={wings:{navy,tall,bridge,wheels,petals,screen,ogee,orange,star,neck,sickle,doors,dhow,tower,carved,riders,horses},fills:{roof,half,lattice,beam,sail},set,line,foot:pots,room:{clock:1.2,pond:2.0,brook:2.6,tubs:1.1}}

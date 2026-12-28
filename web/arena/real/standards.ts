@@ -8,13 +8,14 @@ import {paint} from '../surfaces'
 import type {Works} from './works'
 
 export type Standard={x:number,z:number,h:number,team:string,wide?:number,ground?:number,pole?:number,lean?:number}
+// A pole with an empty `team` stands bare.
 // `own` paints the flags that no nation has: that of a club, of a town, on 60 by 40.
 export function standards(k:Works,list:readonly Standard[],wind=.9,own_:Record<string,(c:CanvasRenderingContext2D)=>void>={}){
- const {b,low,stage:{root}}=k,teams=[...new Set(list.map(f=>f.team))],cols=6,rows=Math.ceil(teams.length/cols),W=192,H=128,r=rand(811),time={value:0}
+ const {b,low,stage:{root}}=k,flown=list.filter(f=>f.team),teams=[...new Set(flown.map(f=>f.team))],cols=6,rows=Math.ceil(teams.length/cols),W=192,H=128,r=rand(811),time={value:0}
  for(const f of list){const y=f.ground??0,c=paint('steel',f.pole??0xeceeec),top=y+f.h,l=f.lean??0,at=(v:number):P3=>[f.x+l*(v-y)/f.h,v,f.z];b.pipe(c,[at(y),at(y+f.h*.5),at(top)],.055,low?5:9,.03);b.turn(paint('zinc',0xc9cdcf),f.x+l,f.z,[[0,top+.01],[.05,top+.05],[.055,top+.09],[0,top+.14]],low?5:8);b.slab(paint('zinc',0x9aa0a3),f.x,y+.02,f.z,.3,.04,.3,'b');if(!low)b.pipe(paint('fibre',0xdcdcd6),[at(y+1.1),at(top-.1)],.006,3)}
  const map=canvasTexture(cols*W,rows*H,c=>teams.forEach((t,i)=>{c.save();c.translate(i%cols*W,Math.floor(i/cols)*H);c.scale(W/60,H/40);if(own_[t])own_[t](c);else flag(c,t);c.restore()}))
- const g=new T.PlaneGeometry(1,1,low?5:14,low?1:4).translate(.5,-.5,0),n=list.length,from=new Float32Array(3*n),part=new Float32Array(2*n),size=new Float32Array(3*n)
- list.forEach((f,i)=>{const q=teams.indexOf(f.team),w=f.wide??1.8;from.set([f.x+(f.lean??0),(f.ground??0)+f.h-.12,f.z],3*i);part.set([(q%cols)/cols,1-Math.floor(q/cols)/rows],2*i);size.set([w,w/1.5,r()*6.3],3*i)})
+ const g=new T.PlaneGeometry(1,1,low?5:14,low?1:4).translate(.5,-.5,0),n=flown.length,from=new Float32Array(3*n),part=new Float32Array(2*n),size=new Float32Array(3*n)
+ flown.forEach((f,i)=>{const q=teams.indexOf(f.team),w=f.wide??1.8;from.set([f.x+(f.lean??0),(f.ground??0)+f.h-.12,f.z],3*i);part.set([(q%cols)/cols,1-Math.floor(q/cols)/rows],2*i);size.set([w,w/1.5,r()*6.3],3*i)})
  const own=new T.InstancedBufferGeometry();own.index=g.index;for(const a of ['position','normal','uv'])own.setAttribute(a,g.getAttribute(a));own.instanceCount=n
  own.setAttribute('from_',new T.InstancedBufferAttribute(from,3));own.setAttribute('part_',new T.InstancedBufferAttribute(part,2));own.setAttribute('size_',new T.InstancedBufferAttribute(size,3))
  // The cloth hangs from its hoist and is blown out as far as the wind allows. Folds run from the hoist to the fly.

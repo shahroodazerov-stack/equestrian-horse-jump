@@ -45,7 +45,9 @@ export type Rig={dusk?:boolean,sun:number,tint:[number,number,number],sky:number
  // opposite it, and with the sun in the back a midday sky came out navy. Photographs of one show from all sides differ by three.
  even?:number,
  // Woods stand on the hills all round, 0 to 1: their outline is one of trees, and by day they are a greyed green and never navy.
- wooded?:number}
+ wooded?:number,
+  // The air over a lit stadium at night: what it adds in front of the photographed sky, and with it the stars are gone.
+  air?:readonly [number,number,number]}
 const noon=[1.05,1,.9] as [number,number,number]
 const rigs:Record<number,Rig>={
  0:{sun:5.4,tint:[1.06,1,.89],sky:1.02,exposure:1.37,haze:.0021,disc:true},
@@ -256,10 +258,10 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
  const mat=new T.ShaderMaterial({
   side:T.BackSide,depthWrite:false,fog:false,
   uniforms:{plate:{value:map},azimuth:{value:p.azimuth},bias:{value:p.bias},gain:{value:skyLevel(p,sun,rig)},relief:{value:rig.relief??1},
-   sun:{value:sun.clone().normalize()},disc:{value:rig.disc?rig.sun:0},most:{value:brightest(sun,rig)*(rig.glare??1)},polar:{value:rig.blue?0:rig.polar??0},tint:{value:new T.Vector3(...rig.tint)},gone:{value:new T.Vector4()},over:{value:0},veil:{value:veil},clear:{value:rig.clear??0},even:{value:rig.blue?rig.even??0:0},wanted:{value:openTo(sun,rig)}},
+   sun:{value:sun.clone().normalize()},disc:{value:rig.disc?rig.sun:0},most:{value:brightest(sun,rig)*(rig.glare??1)},polar:{value:rig.blue?0:rig.polar??0},air:{value:new T.Vector3(...rig.air??[0,0,0])},tint:{value:new T.Vector3(...rig.tint)},gone:{value:new T.Vector4()},over:{value:0},veil:{value:veil},clear:{value:rig.clear??0},even:{value:rig.blue?rig.even??0:0},wanted:{value:openTo(sun,rig)}},
   vertexShader:`varying vec3 ray;
    void main(){ray=mat3(modelMatrix)*position;vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=p.xyww;gl_Position.z*=.99999;}`,
-  fragmentShader:`varying vec3 ray;uniform sampler2D plate;uniform float azimuth,bias,gain,relief,disc,polar,most;uniform vec3 sun,tint;uniform highp sampler2D veil;uniform float clear,even,wanted;
+  fragmentShader:`varying vec3 ray;uniform sampler2D plate;uniform float azimuth,bias,gain,relief,disc,polar,most;uniform vec3 sun,tint,air;uniform highp sampler2D veil;uniform float clear,even,wanted;
    vec3 decode(vec3 x){x=min(pow(x,vec3(2.2)),.9975);return x/(1.-x);}
    float shaped(vec3 c,float relief){return pow(clamp(dot(c,vec3(.2126,.7152,.0722))*3.14159,.05,60.),relief-1.);}
    #ifdef MISTY
@@ -278,8 +280,9 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
    vec3 taken(sampler2D s,vec2 at){
     vec3 a=texture2D(s,at).rgb;float n=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),w=6.2831853*n;
     vec2 px=1./vec2(textureSize(s,0)),d=vec2(cos(w),sin(w))*(9.+17.*fract(n*7.3)),q=vec2(-d.y,d.x);d*=px;q*=px;
-    vec3 m=.25*(texture2D(s,at+d).rgb+texture2D(s,at-d).rgb+texture2D(s,at+q).rgb+texture2D(s,at-q).rgb),o=abs(m-a);
-    return mix(m,a,smoothstep(.007,.018,max(o.r,max(o.g,o.b))));
+    // All four have to be alike: in the shaded belly of a cloud their mean may be, and the points taken from it were scratches.
+    vec3 A=texture2D(s,at+d).rgb,B=texture2D(s,at-d).rgb,C=texture2D(s,at+q).rgb,D=texture2D(s,at-q).rgb,o=max(max(A,B),max(C,D))-min(min(A,B),min(C,D));
+    return mix(.25*(A+B+C+D),a,smoothstep(.012,.022,max(o.r,max(o.g,o.b))));
    }
    #else
    vec3 taken(sampler2D s,vec2 at){return texture2D(s,at).rgb;}
@@ -312,7 +315,7 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
     }
     // Round the mean of a plate, one over pi: the ground gets the same light.
     c*=gain*shaped(c,relief);
-    if(even>0.){float x_=fract((atan(d.z,d.x)-azimuth)/6.2831853)*64.-.5;c*=mix(texture2D(veil,vec2((floor(x_)+.5)/64.,.5)).a,texture2D(veil,vec2((floor(x_)+1.5)/64.,.5)).a,fract(x_));float k_=smoothstep(.44,.68,(c.b-c.r)/max(c.b,1e-4));c*=mix(1.,pow(clamp(wanted/max(c.b,1e-4),.1,10.),even*.45),k_);
+    if(even>0.){float x_=fract((atan(d.z,d.x)-azimuth)/6.2831853)*64.-.5;c*=mix(texture2D(veil,vec2((floor(x_)+.5)/64.,.5)).a,texture2D(veil,vec2((floor(x_)+1.5)/64.,.5)).a,fract(x_));float k_=smoothstep(.44,.68,(c.b-c.r)/max(c.b,1e-4));c*=mix(1.,pow(clamp(wanted/max(c.b,1e-4),.1,10.),even*.70),k_);
      // The blue of a film is milder than that of a plate: 47, 61 and 76 of a hundred in the middle of all photographs.
      c=mix(c,c.b*vec3(.36,.62,1.),.75*even*k_);}
     // A filter on the lens takes the glare out of clear blue air.
@@ -331,6 +334,7 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
     #ifdef MISTY
     c=mix(c,murky,mist*exp(-max(0.,d.y)*(5.-4.2*mist)));
     #endif
+    if(air.b>0.){float l=dot(c,vec3(.2126,.7152,.0722));c=c/(1.+l*400.)+air*(.42+.58*exp(-max(0.,d.y)*2.6));}
     if(disc>0.){
      // The sun covers half a degree. Limit it well above white so the
      // camera optics can spread it without a single pixel dominating.

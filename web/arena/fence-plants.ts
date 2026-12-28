@@ -85,10 +85,10 @@ export const loads:Record<number,readonly Florist[]>={
  14:[load(1,'bay','laurel','geranium','petunia','fern','rattan',0xc4b69c,['red','white'],.80,1.14),load(1,'bay','laurel','hydrangea','petunia','fern','rattan',0xc4b69c,['blue','white'],.80,1.14),load(1,'bay','laurel','geranium','petunia','fern','rattan',0xd0c4ac,['pink','white'],.80,1.14)],
  17:[load(.40,'globe','ball','petunia','petunia','sedge','box',0x1d2022,['violet','white'],.84,1.18),load(.26,'bamboo','grass','petunia','petunia','sedge','box',0x1d2022,['violet','violet'],.86,1.20),load(.34,'globe','grass','salvia','petunia','sedge','box',0x23262a,['violet','white'],.86,1.18),load(.45,'bamboo','grass','petunia','petunia','sedge','box',0x1d2022,['white','violet'],.88,1.22)].map(q=>({...q,green:true as const})),
  16:[load(1,'bay','laurel','mum','mum','hosta','saucer',0xdedcd2,['white','wine'],.82,1.14),load(1,'olive','laurel','mum','mum','sedge','saucer',0xdedcd2,['wine','white'],.82,1.14),load(1,'bay','laurel','mum','mum','ivy','saucer',0xdedcd2,['white','white'],.82,1.14)],
- 19:[load(1,'palm','hydrangea','hydrangea','mum','fern','nursery',0x7e786f,['lilac','white'],.92,1.26),load(.9,'citrus','azalea','hydrangea','mum','fern','nursery',0x7e786f,['white','yellow'],.92,1.26),load(1,'palm','azalea','azalea','hydrangea','fern','nursery',0x7e786f,['wine','pink'],.92,1.26),load(.8,'citrus','geranium','geranium','mum','fern','nursery',0x7e786f,['orange','yellow'],.92,1.26)],
- 20:[load(1,'palm','hydrangea','hydrangea','geranium','fern','nursery',0x868c8c,['powder','pink'],.90,1.20),load(.8,'palm','hydrangea','hydrangea','mum','fern','nursery',0x868c8c,['lilac','white'],.90,1.20),load(.8,'palm','hydrangea','geranium','hydrangea','fern','nursery',0x868c8c,['pink','white'],.90,1.20)],
- 21:[load(1,'plume','hydrangea','geranium','hydrangea','fern','nursery',0xdfe0dc,['powder','white'],.9,1.22),load(.9,'cypress','hydrangea','geranium','hydrangea','fern','nursery',0xdfe0dc,['white','powder'],.86,1.16),load(.8,'plume','hydrangea','hydrangea','hydrangea','fern','nursery',0xdfe0dc,['lilac','white'],.86,1.2)],
- 22:[load(1,'cypress','geranium','mum','mum','fern','nursery',0x7a4a35,['yellow','red'],.86,1.16),load(.8,'cypress','geranium','geranium','mum','fern','nursery',0x7a4a35,['red','orange'],.86,1.16),load(.8,'plume','hydrangea','hydrangea','mum','fern','nursery',0x7a4a35,['powder','yellow'],.86,1.16)],
+ 19:[load(1,'palm','hydrangea','hydrangea','mum','fern','nursery',0x7e786f,['lilac','white'],.92,1.26),load(.9,'citrus','azalea','hydrangea','mum','fern','nursery',0x7e786f,['white','yellow'],.92,1.26),load(1,'palm','azalea','azalea','hydrangea','fern','nursery',0x7e786f,['wine','pink'],.92,1.26),load(.8,'citrus','geranium','mum','mum','fern','nursery',0x7e786f,['orange','yellow'],.92,1.26)],
+ 20:[load(1,'palm','hydrangea','hydrangea','geranium','fern','nursery',0x868c8c,['powder','pink'],.90,1.20),load(.8,'palm','hydrangea','hydrangea','mum','fern','nursery',0x868c8c,['lilac','white'],.90,1.20),load(.8,'palm','hydrangea','hydrangea','hydrangea','fern','nursery',0x868c8c,['pink','white'],.90,1.20)],
+ 21:[load(1,'plume','hydrangea','hydrangea','hydrangea','fern','nursery',0xdfe0dc,['powder','white'],.9,1.22),load(.9,'cypress','hydrangea','hydrangea','hydrangea','fern','nursery',0xdfe0dc,['white','powder'],.86,1.16),load(.8,'plume','hydrangea','hydrangea','mum','fern','nursery',0xdfe0dc,['lilac','yellow'],.86,1.2),load(.8,'cypress','mum','mum','mum','fern','nursery',0xdfe0dc,['orange','rose'],.84,1.14)],
+ 22:[load(1,'cypress','mum','mum','mum','fern','nursery',0x7a4a35,['yellow','red'],.86,1.16),load(.8,'cypress','mum','mum','mum','fern','nursery',0x7a4a35,['red','orange'],.86,1.16),load(.8,'plume','hydrangea','hydrangea','mum','fern','nursery',0x7a4a35,['powder','yellow'],.86,1.16)],
  23:[load(1,'palm','ti','mum','mum','fern','canes',0x7d4a32,['wine','rose'],.92,1.30),load(1,'palm','ti','mum','mum','fern','canes',0x7d4a32,['yellow','orange'],.92,1.30),load(1,'palm','ti','mum','mum','fern','canes',0x7d4a32,['rose','white'],.92,1.30)],
 }
 export const loadsOf=(site:number):readonly Florist[]=>loads[site]??[florists[site]??florists[0]]
@@ -162,7 +162,7 @@ const green=[C(.96,.90,.76),C(.74,.76,.72),C(.56,.64,.66)],tone=new T.Color(),bu
 // How each flower grows: its picture, whether it stands on a stalk or looks out of the leaves, how large,
 // how many to a square metre, and the leaf under it with its size.
 // `head`: its flowers stand one by one, this wide from the middle, `n` of them to a square metre and up to `rise` above the leaves.
-type Habit={f:Sprig,up?:number,head?:number,rise?:number,s:number,n:number,leaf:Sprig,ls:number,ln?:number,stand?:boolean,tint?:T.Color}
+type Habit={f:Sprig,up?:number,head?:number,rise?:number,s:number,n:number,leaf:Sprig,ls:number,ln?:number,stand?:boolean,full?:boolean,tint?:T.Color}
 const habits:Record<Exclude<Bloom,'hydrangea'>,Habit>={
  cyclamen:{f:'cyclamen',up:.25,s:.21,n:120,leaf:'ivy',ls:.13,ln:230,tint:C(.82,.92,.98)},petunia:{f:'petunias',s:.135,n:190,leaf:'broad',ls:.13},daisy:{f:'daisies',up:.25,s:.24,n:100,leaf:'feather',ls:.19,ln:170},
  geranium:{f:'geraniums',s:.165,n:88,head:.046,rise:.070,leaf:'geranium',ls:.145,ln:230},mum:{f:'marigolds',s:.135,n:120,head:.031,rise:.02,leaf:'feather',ls:.17,ln:120},lavender:{f:'lavenders',up:.33,s:.25,n:105,leaf:'lavender',ls:.20,ln:130,stand:true,tint:C(1.2,1.18,1.2)},
@@ -193,7 +193,7 @@ function mound({k,l,r}:G,y:number,a:number,h:number,b:number,long:boolean,q:Habi
   // They stand in clusters, some deep in the leaves, one or two on a shoot above the rest.
   const set:[P3,number][]=[],R=q.head*(l.fine<.5?1.12:1)
   for(let i=0;i<flowers*7&&set.length<flowers;i++){
-   const {p,n,up}=on((i*37)%(flowers*7),flowers*7,.0),drift=.5+.5*sin(p[0]*11+seed)*cos(p[2]*12+p[1]*8+seed*2);if(r()>(q.n>80?.52+.70*drift:.30+.90*drift))continue
+   const {p,n,up}=on((i*37)%(flowers*7),flowers*7,.0),drift=.5+.5*sin(p[0]*11+seed)*cos(p[2]*12+p[1]*8+seed*2);if(!q.full&&r()>.30+.90*drift)continue
    const s=R*(.80+.38*r()),shoot=r(),lift=(q.rise??0)*(shoot>.86?1:.45*shoot)*(.35+.65*max(0,up)),d=.98+.05*r(),x=p[0]*d+n[0]*lift*.4,z=p[2]*d+n[2]*lift*.4,Y=y+(p[1]-y)*d+lift+.010
    if(set.some(([e,o])=>hypot(e[0]-x,e[1]-Y,e[2]-z)<(s+o)*.82))continue
    set.push([[x,Y,z],s]);const old=r();tone.copy(dye[r()<.72?0:1]).multiplyScalar(.84+.26*r());old>.98?tone.lerp(over,.45):0
@@ -467,21 +467,22 @@ const grass:Record<'flat'|'cushion'|'fir'|'pan'|'saucer'|'rattan'|'bank'|'nurser
  // The tour on sand, Miami Beach, New York and Mexico City: sword fern as wide as one can reach, in the black pots of the nursery,
  // and a head of hydrangeas or chrysanthemums set down in the middle of it. Now and then a square planter as high as the knee.
  nursery(g,role,f,first,second){
-  const black=plastic(0x17191a),square=M('plaster',f.paint,{rough:.78,wear:.28}),of=(what:Florist['mass'],d:readonly T.Color[])=>(u:G,y:number,R:number)=>{if(what==='hydrangea'){u.k.ball(inside,0,y,0,[R*.80,R*.62,R*.80],8);hortensia(u,[0,y-.05,0],[R,R*.80,R],d,{heads:max(6,round(190*R*R)),size:.92,age:.22})}else mound(u,y-.03,R,R*.66,R,false,carpet(habits[what],1.6,.86),d)},one=of(f.mass,first),two=of(f.low,second)
+  // Chrysanthemums come from the grower as a cushion, more flower than leaf.
+  const cushion:Habit={...habits.mum,head:.043,n:95,rise:.012,ln:90,ls:.13,full:true},black=plastic(0x17191a),square=M('plaster',f.paint,{rough:.78,wear:.28}),of=(what:Florist['mass'],d:readonly T.Color[])=>(u:G,y:number,R:number)=>{if(what==='hydrangea'){u.k.ball(inside,0,y,0,[R*.80,R*.62,R*.80],8);hortensia(u,[0,y-.05,0],[R,R*.80,R],d,{heads:max(6,round(190*R*R)),size:.92,age:.22})}else mound(u,y-.03,R,R*.66,R,false,what==='mum'?cushion:carpet(habits[what],1.6,.86),d)},one=of(f.mass,first),two=of(f.low,second)
   // Fronds stand in the middle and lean out to the rim, the tips nod. `hole` leaves room for the pot of flowers.
   const sword=(x:number,z:number,R:number,hole=0,h=.20)=>lay(g,x,z,g.r()*6,1,u=>{
    const {l,r,k}=u,y=tub_(u,black,.085+.17*R,h),n=round(74+220*R);k.ball(inside,0,y+.16*R,0,[R*.50,R*.38,R*.50],8)
    for(let i=0;i<n;i++){const t=(i+.5)/n,a=i*2.39996+.7*r(),q=hole+(.02+.12*R)*sqrt(r()),e=1.46-1.10*t**1.10,f_=.80+.34*r();l.frond('fern',q*sin(a),y-.02,q*cos(a),R*(1.62-.22*t)*(.76+.38*r()),R*.085+.036,a,e,.85+1.25*t+.45*r(),{ao:1.10-.34*t,sway:.42,tint:C(1.22*f_*(.98+.30*(1-t)),1.28*f_*(1.0+.24*(1-t)),1.0*f_)})}
   })
   const cap=(x:number,z:number,y:number,R:number,what:typeof one)=>lay(g,x,z,g.r()*6,1,u=>what(u,y,R)),box=(w:number,h:number)=>{const {k}=g;k.box(square,0,(h-sunk)/2,0,w,h+sunk,w,{b:.012});k.box(square,0,h+.004,0,w+.012,.030,w+.012,{b:.005});k.box(mulch,0,h+.018,0,w-.06,.006,w-.06,{b:0});return h}
-  if(role==='bush'){sword(0,0,.50);if(f.bloom!==undefined&&f.bloom>.9)cap(.03,.02,.70,.26,one)}
-  else if(role==='shrub'){sword(0,0,.36,.05);cap(0,.01,.56,.27,one)}
-  else if(role==='mass'){sword(-.25,.03,.33);sword(.27,-.02,.35);cap(.01,.05,.52,.29,one)}
-  else if(role==='spill'){sword(-.30,-.03,.34);sword(.29,.03,.30);cap(-.02,-.04,.48,.25,two);tub_(g,black,.13,.26)}
+  if(role==='bush'){sword(0,0,.50);if(f.bloom!==undefined&&f.bloom>.9)cap(.03,.02,.76,.31,one)}
+  else if(role==='shrub'){sword(0,0,.36,.05);cap(0,.01,.64,.34,one)}
+  else if(role==='mass'){sword(-.25,.03,.33);sword(.27,-.02,.35);cap(.01,.05,.60,.35,one)}
+  else if(role==='spill'){sword(-.30,-.03,.34);sword(.29,.03,.30);cap(-.02,-.04,.55,.31,two);tub_(g,black,.13,.26)}
   else if(role==='stems')sword(0,0,.38)
-  else if(role==='low')lay(g,0,0,0,1,u=>{const y=tub_(u,black,.11,.13);two(u,y,.155)})
-  else if(role==='tall'){if(f.tall==='cypress'){const y=tub_(g,black,.15,.27);at(g,y,u=>cypress(u,0,0,1.10));lay(g,0,0,1,1,u=>fern(u.l,u.r,.22,.40,22))}else{const h=box(.42,.46);at(g,h-.02,u=>fern(u.l,u.r,0,.46,34));cap(0,0,h+.13,.24,one)}}
-  else if(role==='ball'){const h=box(.40,.34);cap(0,0,h+.05,.23,two)}
+  else if(role==='low')lay(g,0,0,0,1,u=>{const y=tub_(u,black,.11,.13);two(u,y,.19)})
+  else if(role==='tall'){if(f.tall==='cypress'){const y=tub_(g,black,.15,.27);at(g,y,u=>cypress(u,0,0,1.10));lay(g,0,0,1,1,u=>fern(u.l,u.r,.22,.40,22))}else{const h=box(.42,.46);at(g,h-.02,u=>fern(u.l,u.r,0,.46,34));cap(0,0,h+.17,.29,one)}}
+  else if(role==='ball'){const h=box(.40,.34);cap(0,0,h+.06,.30,two)}
   else sword(0,0,.29)
  },
  // The club in Rio: what grows in the gardens round it, in pots of black plastic and of clay. Areca palms with a dozen canes

@@ -142,6 +142,7 @@ export function gearParts(d:Design,g:{w:number,l:number},low:boolean):Part[]{
 export function gearLine(local:T.Object3D,site:number,set:Gear,x:number,side:number,end:boolean,low:boolean){
  const lot=ringLot(local);if(!lot)return false
  const k=new Craft(low,site*7+side+(end?4:0),low?.5:.75),l=new Leaves(low,site*3+side+(end?9:0)),X=x+side*.36,ink=painted(0x131417,{wear:.15})
+ if(drawn[site]?.line){drawn[site]!.line!(k,l,x,side,end,site);local.updateWorldMatrix(true,false);lot.craft.take(k,local.matrixWorld);lot.leaves.take(l,local.matrixWorld);return true}
  k.box(ink,x+side*.05,.34,0,.30,.68,.13,{b:.006});for(const b of [1,-1])k.in(x+side*.05,.34,b*.0665,()=>k.face(print(site,end?'finish':'start'),0,0,0,.296,.672),{ry:b<0?PI:0})
  k.rod(steel,[x-side*.02,.66,0],[x-side*.02,1.06,0],.014,.012,6);k.box(steel,x-side*.02,1.08,0,.10,.13,.08);k.rod(steel,[x-side*.07,1.09,0],[x-side*.12,1.09,0],.026,.03,8)
  const f=painted(side>0?0xd0201c:white,{wear:.1});k.rod(steel,[x-side*.02,1.14,0],[x-side*.02,1.42,0],.005,.005,5);for(const b of [0,PI])k.in(x-side*.02,1.35,0,()=>k.face(f,.09,0,.002,.18,.14),{ry:b+(b?PI:0)*(side>0?0:0)+(side>0?0:PI)})

@@ -68,5 +68,6 @@ for(const [site,rounds] of tour.entries())for(const [stage,c] of rounds.entries(
  if(rushed)assert.ok(rushed.status!==1||rushed.score>0)
  scores.push({venue:stops[site].city,name:c.name,efforts:c.g.length-2,metres:Math.round(c.len),allowed:c.limit,times,rushed})
 }
-assert.equal(routes.size,2*stops.length)
+// The Accor Arena came later than these rides and borrows both from the hall it took the place of.
+assert.equal(routes.size,2*(stops.length-1))
 console.log(JSON.stringify(scores))

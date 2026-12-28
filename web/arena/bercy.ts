@@ -14,7 +14,7 @@ import {hallScreen} from './real/screen'
 import {cable,gear,press,ramp,remote,speaker,steward,tv,type Put} from './real/ringside'
 import type {Built,Stage} from './real/stage'
 import {tribune,type Block,type P2} from './real/tribune'
-import {yard} from './real/yard'
+import {atHome,yard} from './real/yard'
 import type {Work} from './parts'
 import {arrows,banner,board,cloth,crest,letters,ribbon} from './bercy-signs'
 import {paint,settle} from './surfaces'
@@ -29,7 +29,8 @@ const back={right:40.2,left:-32.8,end:53.4,far:75.7,near:68.3}
 const ring8=(o:{right:number,left:number,end:number,r:number,l:number}):[number,number][]=>[[o.right,-(o.r-o.right)],[o.right,o.r-o.right],[o.r-o.end,o.end],[-(o.l-o.end),o.end],[o.left,o.l+o.left],[o.left,-(o.l+o.left)],[-(o.l-o.end),-o.end],[o.r-o.end,-o.end]]
 const last=ring8({right:back.right,left:back.left,end:back.end,r:back.far,l:back.near}).map(([X,W],i):[number,number]=>i===5?[X,W-3.9]:i===6?[X-3.9,W]:[X,W]),wall=ring8({right:52,left:-44.6,end:66,r:92.7,l:85.3})
 
-export const bercy={fair:null,whole:function*(s:Stage):Generator<undefined,Built,undefined>{
+export const bercy={fair:null,whole:function*(asked:Stage):Generator<undefined,Built,undefined>{
+ const s=atHome(asked,32)
  const {root,low,rich}=s,b=new Body(),hall=group(root),r=rand(7121)
  hall.name='Hall in Bercy'
  // ---- The stands
@@ -268,7 +269,7 @@ function lights(){
  // The rows next to the ring are the only ones the white light reaches. Up to the seventh row faces have their own colour there.
  for(const W of [-24,-14.5,-5,5,14,23.5])lamps.push({at:up(12.4,21,W),aim:up(25.6,3,W+1.5),power:W<0?2.8:.9,beam:22,field:46,spill:.004,kelvin:5000,size:.4})
  // Two follow spots that wait, and the work light of the tower.
- burning.push({at:up(axis-2,20.2,57),aim:up(0,0,0),size:.2,colour:[1,1,1],halo:9,power:2.6},{at:up(47,18.4,-32),aim:up(0,1,0),size:.15,colour:[.85,.92,1],halo:8,power:1.6})
+ burning.push({at:up(axis-2,20.2,57),aim:up(0,0,0),size:.24,colour:[1,1,1],halo:2.4,power:1.9,glare:8},{at:up(47,18.4,-32),aim:up(0,1,0),size:.18,colour:[.85,.92,1],halo:2.4,power:1.4,glare:7})
  // What the boards throw on the sand before them.
  for(const [X,W,l] of [[18.2,12,16],[18.2,-14,12],[0,37.1,9]] as const)lamps.push({at:up(X,.6,W),tube:X>1?[0,0,l]:[l,0,0],power:.012,tint:[1,.35,.25],reach:9,soft:true})
  return {burning,lamps}

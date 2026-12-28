@@ -16,7 +16,7 @@ import {array,head as lampCase,lit,truss,type Burning} from './real/rig'
 import {hallScreen} from './real/screen'
 import {cable,gear,press,remote,speaker,tv,type Put} from './real/ringside'
 import type {Built,Stage} from './real/stage'
-import {yard} from './real/yard'
+import {atHome,yard} from './real/yard'
 import type {Work} from './parts'
 import {tribune,type Block,type P2} from './real/tribune'
 import {paint,settle} from './surfaces'
@@ -28,7 +28,8 @@ const black=()=>paint('canvas',drape),rail=1.28
 // The hall between its curtains, and the line where hall 5 begins: from there up to the roof stands a pale wall.
 const room={x0:-57.6,x1:57.4,z0:-57.4,z1:75},border=37,under=14.2,deck=21.9,chord=18
 
-export const palexpo={fair:null,whole:function*(s:Stage):Generator<undefined,Built,undefined>{
+export const palexpo={fair:null,whole:function*(asked:Stage):Generator<undefined,Built,undefined>{
+ const s=atHome(asked,8)
  const {root,low}=s,b=new Body(),hall=group(root),r=rand(2612)
  hall.name='Hall in Palexpo'
  const o=s.floor.outline!
