@@ -20,10 +20,10 @@ static void row(const char*name,World&w,i32 steps){
 static void course(){
  const YardSize s;const Size z=Yard::world(s);std::vector<u8> m(World::bytes(z)+64),n(Yard::bytes(s)+64);Block b(m.data(),m.size()),c(n.data(),n.size());World w;Yard y;w.make(b,z);y.make(c,s);const i32 g=w.add({.role=Role::Fixed});w.attach(g,box({200,.5f,200}),{.stuff={.rub=.6f,.roll=.02f},.kind=IsGround,.at={{0,-.5f,0},still}});
  for(i32 i=0;i<14;i++)y.build(w,i%4==0?upright(1.5f,4):i%4==1?oxer(1.5f,1.5f,3,1):i%4==2?planks(1.5f,1,3):wallOf(1.5f,1),{{0,0,-9.f*(f32)i},still});
- f64 all=0,worst=0,ten=0;f64 last[12]={};constexpr i32 ticks=2200;const f64 mb=(f64)(m.size()+n.size())/1048576;
- for(i32 i=0;i<ticks;i++){const f32 t=(f32)i/120;const u64 a=os::now();for(i32 l=0;l<4;l++)y.leg(w,l,{.25f*(f32)l-.4f,1.42f-.02f*(f32)l,3-7.5f*t+.8f*(f32)(l/2)},{0,1,0},2.9f);y.step(w,1.f/120);const f64 q=(f64)(os::now()-a)*1e-6;all+=q;last[i%12]=q;if(i>=12){f64 k=0;for(f64 x:last)k+=x;ten=most(ten,k/12);}worst=most(worst,q);}
+ f64 all=0,worst=0,ten=0;f64 last[12]={};i32 dearest=0;constexpr i32 ticks=2200;const f64 mb=(f64)(m.size()+n.size())/1048576;
+ for(i32 i=0;i<ticks;i++){const f32 t=(f32)i/120;const u64 a=os::now();for(i32 l=0;l<4;l++)y.leg(w,l,{.25f*(f32)l-.4f,1.42f-.02f*(f32)l,3-7.5f*t+.8f*(f32)(l/2)},{0,1,0},2.9f);y.step(w,1.f/120);const f64 q=(f64)(os::now()-a)*1e-6;all+=q;last[i%12]=q;if(i>=12){f64 k=0;for(f64 x:last)k+=x;ten=most(ten,k/12);}if(q>worst){worst=q;dearest=i;}}
  i32 down=0;for(i32 i=0;i<14;i++)down+=y.fence[i].down!=0;
- std::printf("%-44s %7.3f ms a step, %7.3f in the dearest tenth of a second, %.3f the dearest one  (%d of 14 down, %.1f MB)\n","a course of fourteen, ridden down",all/ticks,ten,worst,down,mb);
+ std::printf("%-44s %7.3f ms a step, %7.3f in the dearest tenth of a second, %.3f the dearest one, step %d  (%d of 14 down, %.1f MB)\n","a course of fourteen, ridden down",all/ticks,ten,worst,dearest,down,mb);
 }
 // A wood with walls, and all sixteen limbs of a horse in it.
 static void field(){
@@ -45,9 +45,13 @@ static void ground(){
  std::printf("%-44s %7.5f ms a hoof and step, %.4f for a print, %.3f the dearest  (%.0f ms to press four rounds again, %.1f MB)\n","forty horses on one track",stand/(f64)n/24,press/(f64)n,worst,again,(f64)m.size()/1048576);
 }
 static i32 bench(){
- ground();field();course();
+ ground();field();course();course(); // twice: a browser translates the engine again while it runs, and that is not the engine's cost
  {Room r;Chance c(5);for(i32 i=0;i<40;i++){const V3 p{c.between(-.5f,.5f),.3f+.16f*(f32)i,c.between(-.5f,.5f)};const f32 a=c.between(-3,3),b=c.between(-.2f,.2f);const i32 k=r.w.add({.at={p,about({0,1,0},a)*about({0,0,1},b)}});r.w.attach(k,pole(1.8f,.05f),{.density=430,.stuff={.rub=.4f,.roll=.001f}});}
   row("forty poles in one heap, all falling",r.w,360);r.w.h->rules.sleeping=false;row("the same heap at rest, not allowed to sleep",r.w,240);r.w.h->rules.sleeping=true;for(i32 i=0;i<1200;i++)r.w.step(1.f/120);row("the same heap asleep",r.w,240);}
+ {std::vector<f32> hs(129*129);for(i32 i=0;i<129*129;i++)hs[(usize)i]=.05f*sine(.7f*(f32)(i%129))*cosine(.5f*(f32)(i/129));Land l;l.height=hs.data();l.wide=l.deep=129;l.step=.5f;l.corner={-32,0,-32};l.bounds();
+  const Size s;std::vector<u8> m(World::bytes(s)+64);World w;Block k(m.data(),m.size());w.make(k,s);const i32 f=w.add({.role=Role::Fixed});w.attach(f,land(&l),{.stuff={.rub=.6f,.roll=.02f}});Chance c(5);
+  for(i32 i=0;i<40;i++){const V3 p{c.between(-3.f,3.f),.4f+.05f*(f32)i,c.between(-3.f,3.f)};const f32 a=c.between(-3,3);const i32 q=w.add({.at={p,about({0,1,0},a)}});w.attach(q,pole(1.8f,.05f),{.density=430,.stuff={.rub=.4f,.roll=.001f}});}
+  row("forty poles strewn over uneven land",w,360);}
  {Room r;for(i32 y=0;y<8;y++)for(i32 x=0;x<8;x++){const i32 k=r.w.add({.at={{-1.7f+.41f*(f32)x+(y&1?.1f:0),.1f+.2f*(f32)y,0},still}});r.w.attach(k,box({.2f,.1f,.15f}),{.density=300});}
   r.w.h->rules.sleeping=false;row("a wall of sixty four blocks, stands",r.w,240);const i32 b=r.w.add({.at={{0,1,-3},still},.v={0,0,8}});r.w.attach(b,ball(.3f),{.density=900});row("a wall of sixty four blocks, is run down",r.w,240);}
  return 0;

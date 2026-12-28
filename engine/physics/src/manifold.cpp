@@ -67,7 +67,31 @@ void build(const Shape&a,const Shape&b,const Pose&rel,const Closest&c,f32 margin
 void touch(const Shape&a,const Shape&b,const Pose&rel,f32 margin,Patch&o,Hint*hint){
  const Closest c=closest(a,b,rel,hint,margin);if(c.gap>margin){o.count=0;o.n=c.n;o.part=0;return;}build(a,b,rel,c,margin,o);
 }
+// A long round thing on land. Along a straight line the land goes up and down in straight pieces, which end where the line
+// crosses the grid or a diagonal of it. So the land comes nearest at one of these places or under an end, and there are
+// twenty of them where a pole lies over a hundred triangles.
+static i32 poleOnLand(const Land&l,const Shape&b,const Pose&rel,f32 margin,Patch*out,i32 room){
+ const f32 h=b.half.x,r=b.kind==Kind::Pole?b.half.y:b.round,step=l.step;const V3 u=turn(rel.q,{1,0,0}),e=rel.p-u*h,w=u*(2*h);
+ if(least(e.y,e.y+w.y)-r-margin>l.corner.y+l.high)return 0;
+ struct Heap{V3 n;Many m;f32 deep;};Heap g[4];i32 heaps=0;
+ const auto ask=[&](f32 t){
+  const V3 p=e+w*t;if(!l.over(p.x,p.z))return;const f32 y=l.level(p.x,p.z),k=.35f*step;if(p.y-y-r>margin*1.5f||p.y-y<-l.thick)return;
+  const f32 x0=l.level(p.x-k,p.z),x1=l.level(p.x+k,p.z),z0=l.level(p.x,p.z-k),z1=l.level(p.x,p.z+k);const V3 n=unit(V3{x0-x1,2*k,z0-z1});
+  const f32 a=dot(n,u),round=b.kind==Kind::Pole?r*root(most(0.f,1-a*a)):r,gap=(p.y-y)*n.y-round;if(gap>margin)return;
+  i32 q=none;for(i32 i=0;i<heaps;i++)if(dot(g[i].n,n)>.985f){q=i;break;}
+  if(q<0){if(heaps==4)return;q=heaps++;g[q].n=n;g[q].m.n=0;g[q].deep=huge;}
+  if(g[q].m.n<clipMost)g[q].m.at[g[q].m.n++]={p-n*(round+.5f*gap),gap};g[q].deep=least(g[q].deep,gap);
+ };
+ ask(0);ask(1);
+ // The lines x=i, z=j and x-z=k of the grid.
+ const f32 x=(e.x-l.corner.x)/step,z=(e.z-l.corner.z)/step,dx=w.x/step,dz=w.z/step;
+ const auto lines_=[&](f32 from,f32 d){if(positive(d)<1e-3f)return;const f32 lo=least(from,from+d),hi=most(from,from+d);i32 i=(i32)lo;if((f32)i<=lo)i++;for(i32 k=0;(f32)i<hi&&k<24;i++,k++)ask(((f32)i-from)/d);};
+ lines_(x,dx);lines_(z,dz);lines_(x-z,dx-dz);
+ i32 n=0;for(i32 k=0;k<heaps&&n<room;k++){i32 q=none;f32 best=huge;for(i32 i=0;i<heaps;i++)if(g[i].m.n&&g[i].deep<best){best=g[i].deep;q=i;}if(q<0)break;out[n].n=g[q].n;choose(g[q].m,g[q].n,out[n]);out[n].part=q;g[q].m.n=0;n++;}
+ return n;
+}
 i32 touchHollow(const Shape&a,const Shape&b,const Pose&rel,f32 margin,Patch*out,i32 room){
+ if(a.kind==Kind::Land&&(b.kind==Kind::Pole||b.kind==Kind::Capsule)&&b.half.x>2*(b.kind==Kind::Pole?b.half.y:b.round))return poleOnLand(*a.as.land,b,rel,margin,out,room);
  const Box3 box_=grown(boxOf(b,rel),margin);i32 n=0;
  // Of each plane all places first, then the best four of them.
  struct Heap{V3 n;Many m;i32 part;f32 deep;};Heap h[8];i32 heaps=0;const V3 mid=rel.p;

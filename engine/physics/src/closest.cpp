@@ -146,9 +146,32 @@ static bool sides(const Shape&a,const Shape&b,const Pose&rel,f32 enough,Closest&
  };
  return o.gap>-.8f*least(thick(a),thick(b))&&beside_(a,o.a,o.n)&&beside_(b,unturn(rel.q,o.b-rel.p),unturn(rel.q,o.n));
 }
+// Something over a flat side: if its lowest place lies over the side and not beyond its border, nothing can be nearer, and
+// no search is needed. That is all that lies on a floor, leans on a wall or stands on another block.
+static bool overBox(const Shape&a,const Shape&b,const Pose&rel,f32 enough,Closest&o){
+ f32 best=-huge;i32 k=0;for(i32 i=0;i<3;i++){const f32 d=positive(rel.p[i])-a.half[i];if(d>best){best=d;k=i;}}
+ for(i32 turn_=0;turn_<2;turn_++){
+  const f32 s=rel.p[k]<0?-1.f:1.f;V3 n{0,0,0};n[k]=s;const V3 down=unturn(rel.q,-n);const V3 p=rel*(farthest(b,down)+down*b.round);const f32 g=p[k]*s-a.half[k];
+  if(g>enough){o.n=n;o.gap=g;o.a=o.b={0,0,0};return true;}// it is at least as far
+  const i32 u=(k+1)%3,v=(k+2)%3;const f32 in=most(0.f,-g)+a.round;
+  if(g>-.4f*least(a.half[k],.05f)&&positive(p[u])<a.half[u]-in&&positive(p[v])<a.half[v]-in){o.n=n;o.gap=g;o.b=p;o.a=p-n*g;o.rounds=1;return true;}
+  // A plate stands beside another one as often as on it.
+  f32 next=-huge;i32 w=0;for(i32 i=0;i<3;i++){const f32 d=positive(rel.p[i])-a.half[i];if(i!=k&&d>next){next=d;w=i;}}if(next<=0)return false;k=w;
+ }
+ return false;
+}
+static bool overTriangle(const Shape&a,const Shape&b,const Pose&rel,f32 enough,Closest&o){
+ const V3*c=a.as.corner;V3 n=cross(c[1]-c[0],c[2]-c[0]);const f32 l=size(n);if(l<1e-9f)return false;n*=1/l;const f32 above=dot(n,rel.p-c[0]);if(above<0)n=-n;
+ const V3 down=unturn(rel.q,-n);const V3 p=rel*(farthest(b,down)+down*b.round);const f32 g=dot(n,p-c[0]);
+ if(g>enough){o.n=n;o.gap=g;o.a=o.b={0,0,0};return true;}if(g<-.02f||g<-.4f*positive(above))return false;
+ const V3 up=above<0?-n:n;for(i32 k=0;k<3;k++)if(dot(cross(up,c[(k+1)%3]-c[k]),p-c[k])<most(0.f,-g)*root(size2(c[(k+1)%3]-c[k])))return false;
+ o.n=n;o.gap=g;o.b=p;o.a=p-n*g;o.rounds=1;return true;
+}
 Closest closest(const Shape&a,const Shape&b,const Pose&rel,Hint*hint,f32 enough){
  if(a.kind<=Kind::Capsule&&b.kind<=Kind::Capsule)return lines(a,b,rel);
  Closest o{};if(a.kind<=Kind::Pole&&b.kind<=Kind::Pole&&sides(a,b,rel,enough,o))return o;
+ if(a.kind==Kind::Box&&b.kind<=Kind::Hull&&overBox(a,b,rel,enough,o))return o;
+ if(a.kind==Kind::Triangle&&b.kind<=Kind::Hull&&overTriangle(a,b,rel,enough,o))return o;
  const Diff q(a,b,rel);o={};const f32 ra=a.round,rb=b.round,round=ra+rb;
  Simplex s;V3 v=hint&&size2(hint->way)>0?hint->way:rel.p;if(size2(v)<1e-12f)v={0,1,0};
  s.c[0]=q.at(-v);s.n=1;s.k[0]=1;v=s.c[0].w;f32 vv=dot(v,v);bool in=false;

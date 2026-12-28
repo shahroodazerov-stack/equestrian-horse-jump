@@ -87,7 +87,7 @@ struct World{
  struct Head{Rules rules;Size room;i32 bodyFree,partFree,pairFree,touchFree,jointFree;i32 bodyTop,partTop,pairTop,jointTop;u32 tick;Counts count;i32 mets,nows,brokes;Tree fixed,moving;};
  Head*h=nullptr;Body*body=nullptr;Part*part=nullptr;Pair*pair=nullptr;Touching*touch=nullptr;Joint*joint=nullptr;i32*table=nullptr;i32 buckets=0;
  Met*met=nullptr;Now*now=nullptr;Broke*broke=nullptr;
- i32*moved=nullptr;i32 moves=0;i32*awake=nullptr;i32*above=nullptr;struct Live*live=nullptr;struct Row*row=nullptr;i32 rows=0;f32 span=0;// only within a step
+ i32*moved=nullptr;i32 moves=0;i32*awake=nullptr;i32*above=nullptr;struct Live*live=nullptr;struct Row4*row=nullptr;struct JointRow*jointRow=nullptr;u64*colour=nullptr;i32 rows=0,rowRoom=0;f32 span=0;// only within a step
 
  static usize bytes(const Size&s);
  bool make(Block&b,const Size&s,const Rules&r={});

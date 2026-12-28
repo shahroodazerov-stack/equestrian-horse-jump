@@ -2,6 +2,8 @@
 namespace eq::phys{
 // ---- Room ---------------------------------------------------------------------------------------
 static i32 bucketsFor(i32 pairs){i32 b=16;while(b<2*pairs)b*=2;return b;}
+// Four touches share a row. They seldom all do, so there is room for rows that are not full.
+static i32 roomFor(i32 touches){return touches*3/8+64;}
 template<class T>static void take(Block&b,T*&p,i32 n){p=b.many<T>((usize)n);}
 template<class T>static void take(Measure&m,T*&,i32 n){m.many<T>((usize)n);}
 template<class B>static void lay(B&b,World&w,const Size&s){
@@ -10,13 +12,12 @@ template<class B>static void lay(B&b,World&w,const Size&s){
  take(b,w.moved,s.parts);take(b,w.awake,s.bodies);take(b,w.above,s.bodies);take(b,w.live,s.bodies+1);
 }
 usize World::bytes(const Size&s){
- Measure m;World w;lay(m,w,s);Tree::measure(m,s.parts);Tree::measure(m,s.parts);m.many<Row>((usize)s.touches);m.many<JointRow>((usize)s.joints);return m.used+256;
+ Measure m;World w;lay(m,w,s);Tree::measure(m,s.parts);Tree::measure(m,s.parts);m.many<Row4>((usize)roomFor(s.touches));m.many<JointRow>((usize)s.joints);m.many<u64>((usize)s.bodies+1);return m.used+256;
 }
 bool World::make(Block&b,const Size&s,const Rules&r){
  *this={};lay(b,*this,s);if(b.failed)return false;
  h->rules=r;h->room=s;h->fixed.make(b,s.parts);h->moving.make(b,s.parts);
- // Joints lie right behind the touches, for solve() fills both in one go.
- row=(Row*)b.take(sizeof(Row)*(usize)s.touches+sizeof(JointRow)*(usize)s.joints+32);if(b.failed)return false;
+ rowRoom=roomFor(s.touches);row=(Row4*)b.take(sizeof(Row4)*(usize)rowRoom);jointRow=(JointRow*)b.take(sizeof(JointRow)*(usize)s.joints);colour=(u64*)b.take(8*((usize)s.bodies+1));if(b.failed)return false;
  buckets=bucketsFor(s.pairs);for(i32 i=0;i<buckets;i++)table[i]=none;
  for(i32 i=0;i<s.bodies;i++)body[i].next=i+1<s.bodies?i+1:none;for(i32 i=0;i<s.parts;i++)part[i].next=i+1<s.parts?i+1:none;
  for(i32 i=0;i<s.pairs;i++)pair[i].next=i+1<s.pairs?i+1:none;for(i32 i=0;i<s.touches;i++)touch[i].next=i+1<s.touches?i+1:none;

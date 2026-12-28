@@ -41,6 +41,13 @@ TEST("bodies: a tower of twelve stands, a pyramid too"){
  Room r;r.floor();i32 last=0;for(i32 i=0;i<12;i++)last=r.thing(box({.25f,.25f,.25f}),{0,.25f+.5f*i,0});r.run(4);NEAR(r[last].at.p.y,.25f+.5f*11,.04);NEAR(r[last].at.p.x,0,.02);IS(r.w.asleep(last));
  Room p;p.floor();i32 top=0;for(i32 y=0;y<8;y++)for(i32 x=0;x<8-y;x++)top=p.thing(box({.25f,.25f,.25f}),{(x-.5f*(7-y))*.52f,.25f+.5f*y,0});p.run(4);NEAR(p[top].at.p.y,.25f+3.5f,.03);NEAR(p[top].at.p.x,0,.03);
 }
+TEST("bodies: poles come to rest on uneven land, on it and not in it"){
+ std::vector<f32> hs(65*65);for(i32 i=0;i<65*65;i++)hs[(usize)i]=.09f*sine(.9f*(f32)(i%65))*cosine(.6f*(f32)(i/65))+.02f*(f32)(i%65);Land l;l.height=hs.data();l.wide=l.deep=65;l.step=.5f;l.corner={-16,0,-16};l.bounds();
+ Room r;const i32 f=r.w.add({.role=Role::Fixed});r.w.attach(f,land(&l),{.stuff={.rub=.6f,.roll=.02f}});Chance c(5);std::vector<i32> p;
+ for(i32 i=0;i<20;i++){V3 at;at.x=c.between(-10,10);at.z=c.between(-10,10);at.y=l.level(at.x,at.z)+.6f;const f32 a=c.between(-3,3);p.push_back(r.thing(i&1?pole(1.8f,.05f):capsule(1.2f,.05f),at,about({0,1,0},a),{.density=430,.stuff={.rub=.4f,.roll=.002f}}));}
+ r.run(10);f32 worst=0,float_=0;i32 slept=0;for(i32 i:p){const Body&b=r[i];const V3 u=turn(b.at.q,{1,0,0});f32 low=9;for(f32 t=-1.2f;t<=1.2f;t+=.02f){const V3 q=b.at.p+u*t;low=least(low,q.y-l.level(q.x,q.z)-.05f);}worst=least(worst,low);float_=most(float_,low);slept+=r.w.asleep(i);}
+ std::printf("       at most %.1f mm in it, %.1f mm over it, %d of 20 asleep\n",-worst*1000,float_*1000,slept);IS(worst>-.012f);IS(float_<.012f);IS(slept>=18);
+}
 TEST("bodies: a heap of poles comes to rest"){
  Room r;r.floor({.rub=.6f,.roll=.02f});Chance c(5);std::vector<i32> p;for(i32 i=0;i<40;i++){const V3 at{c.between(-.5f,.5f),.3f+.16f*(f32)i,c.between(-.5f,.5f)};const f32 a=c.between(-3,3),b=c.between(-.2f,.2f);p.push_back(r.thing(pole(1.8f,.05f),at,about({0,1,0},a)*about({0,0,1},b),{.density=430,.stuff={.rub=.4f,.roll=.001f}}));}
  r.run(14);i32 low=0,slept=0;for(i32 i:p){low+=r[i].at.p.y<.04f;slept+=r.w.asleep(i);IS(isFinite(r[i].at.p));IS(size(r[i].at.p)<12);}IS(low==0);IS(slept==40);IS(r.w.h->count.lost==0);
