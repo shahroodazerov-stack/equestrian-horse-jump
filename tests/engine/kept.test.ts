@@ -4,13 +4,16 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import * as T from 'three'
 import {Engine} from '../../web/engine/engine'
-import {closeShelf,counted,kept,keptIn,keptOn,keptShape,packed,put,read,unpacked,written} from '../../web/engine/kept'
+import {closeShelf,counted,kept,keptIn,keptOn,keptShape,keyOf,packed,put,read,unpacked,written} from '../../web/engine/kept'
 const e=new Engine(new WebAssembly.Module(readFileSync('public/engine.wasm')))
 const memory=()=>e.report().memory.find(([p])=>p==='stream')![1]
 test('numbers of every kind come back',()=>{
  const what={a:new Float32Array([1.5,-0,NaN]),b:[1,'zwei',new Uint8Array([1,2,3]),{c:new Float64Array([Math.PI])}],n:null,t:true}
  const back=read(written(what)) as typeof what
  assert.deepEqual(back,what);assert.ok(Object.is(back.a[1],-0));assert.deepEqual(read(written([])),[]);assert.throws(()=>written({a:new DataView(new ArrayBuffer(1))}))
+ // A whole file comes back as one, and what JSON would empty without a word is refused.
+ const file=read(written({one:new Uint8Array([7]),file:new Uint32Array([5,6]).buffer})) as {file:ArrayBuffer};assert.ok(file.file instanceof ArrayBuffer);assert.deepEqual([...new Uint32Array(file.file)],[5,6])
+ assert.throws(()=>written(new Map([[1,2]])));assert.notEqual(keyOf(e,new Uint32Array([5,6]).buffer),keyOf(e,new Uint32Array([5,7]).buffer))
 })
 test('what was kept is found and not worked out again',()=>{
  e.reserve(1<<20);e.alloc(1<<20,'stream').free();const before=memory(),taken=new Map<string,Uint8Array>();(globalThis as {keeping?:unknown}).keeping=(n:string,b:Uint8Array)=>taken.set(n,b)

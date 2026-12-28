@@ -25,6 +25,20 @@ await page.addInitScript(()=>{
  for(const n of ['drawArrays','drawElements','drawRangeElements','drawArraysInstanced','drawElementsInstanced'])WebGL2RenderingContext.prototype[n]=()=>{}
  const give=WebGL2RenderingContext.prototype.shaderSource;WebGL2RenderingContext.prototype.shaderSource=function(s,text){give.call(this,s,'#version 300 es\n'+(/gl_Position/.test(text)?'void main(){gl_Position=vec4(0.);}':'precision highp float;out vec4 o;void main(){o=vec4(1.);}'))}
  const ask=WebGL2RenderingContext.prototype.getParameter;WebGL2RenderingContext.prototype.getParameter=function(n){return n===37446?'ANGLE (NVIDIA GeForce RTX 3060 Direct3D11)':ask.call(this,n)}
+ // What lies on the card, by the names that WebGL has for it: pictures, targets and numbers.
+ const G=WebGL2RenderingContext.prototype,own=new Map(),bound=new Map();window.onCard=()=>{const sum={files:0,canvases:0,targets:0,numbers:0,list:[]};for(const o of own.values()){sum[o.kind]+=o.bytes;if(o.kind!=='numbers')sum.list.push(o)}sum.list.sort((a,b)=>b.bytes-a.bytes);sum.list=sum.list.slice(0,70).map(o=>`${(o.bytes/1e6).toFixed(1)} ${o.kind} ${o.w}x${o.h}${o.d>1?'x'+o.d:''} ${o.f.toString(16)} ${o.from??''}`);return sum}
+ const wrap=(n,f)=>{const g=G[n];if(g)G[n]=function(...a){const r=g.apply(this,a);f.call(this,a,r);return r}}
+ const cube=t=>t>=0x8515&&t<=0x851a?0x8513:t
+ let unit=0;wrap('activeTexture',([u])=>{unit=u});wrap('bindTexture',([t,x])=>{bound.set(unit+' '+t,x)});wrap('bindBuffer',([t,b])=>{bound.set('b'+t,b)});wrap('bindRenderbuffer',([t,b])=>{bound.set('r',b)})
+ for(const n of ['deleteTexture','deleteBuffer','deleteRenderbuffer'])wrap(n,([x])=>{own.delete(x)})
+ const per={0x8058:4,0x8c43:4,0x881a:8,0x822d:2,0x822e:4,0x822f:4,0x8230:8,0x8814:16,0x8229:1,0x822b:2,0x8cac:4,0x81a6:4,0x88f0:4,0x8c3a:4,0x81a5:2,0x83f0:.5,0x83f1:.5,0x83f3:1,0x8c4c:.5,0x8c4d:.5,0x8c4f:1,0x8e8c:1,0x8e8d:1,0x8e8e:1,0x8e8f:1,0x93b0:1,0x93d0:1}
+ const say=(x,w,h,d,f,levels,faces,kind)=>{if(!x)return;let bytes=0;for(let i=0;i<levels;i++)bytes+=Math.max(1,w>>i)*Math.max(1,h>>i)*d*faces*(per[f]??4);own.set(x,{bytes,w,h,d,f,kind})}
+ wrap('texStorage2D',([t,l,f,w,h])=>say(bound.get(unit+' '+t),w,h,1,f,l,t===0x8513?6:1,per[f]&&(f>=0x83f0&&f<=0x83f3||f>=0x8c4c&&f<=0x8c4f||f>=0x8e8c)?'files':'canvases'))
+ wrap('texStorage3D',([t,l,f,w,h,d])=>say(bound.get(unit+' '+t),w,h,d,f,l,1,f>=0x8e8c?'files':'canvases'))
+ wrap('texImage2D',a=>{const [t,l,f,w,h]=a;if(!l&&typeof h==='number'&&a.length>8)say(bound.get(unit+' '+cube(t)),w,h,1,f,1,t===cube(t)?1:6,'targets')})
+ const from=function(a){const o=own.get(bound.get(unit+' '+cube(a[0]))),q=a.at(-1);if(o&&!o.from){const src=q?.src||q?.currentSrc;o.from=src?String(src).slice(-40):q?.constructor?.name}};wrap('texSubImage2D',from)
+ wrap('renderbufferStorageMultisample',([,n,f,w,h])=>say(bound.get('r'),w,h,n,f,1,1,'targets'));wrap('renderbufferStorage',([,f,w,h])=>say(bound.get('r'),w,h,1,f,1,1,'targets'))
+ wrap('bufferData',([t,q])=>{const b=bound.get('b'+t);if(b)own.set(b,{bytes:typeof q==='number'?q:q?.byteLength??0,kind:'numbers'})})
  window.keptHere=[];window.keeping=(name,bytes,ms)=>window.keptHere.push([name,bytes.slice(),ms])
 })
 const e=new Engine(new WebAssembly.Module(readFileSync('public/engine.wasm'))),home=`http://127.0.0.1:${server.address().port}/`
@@ -64,17 +78,19 @@ try{
  // The first minute of a new player, then the first page of one who knows the game.
  await measured('first',async()=>{await page.goto(home);await page.waitForFunction(()=>/Start riding/.test(document.body.innerText),undefined,{polling:200});await quiet();await fetchAll()})
  await see(3);await measured('home',async()=>{await page.reload();await page.waitForSelector('.home',{state:'attached'});await quiet();await page.waitForTimeout(6000);await quiet()})
+ if(words.includes('--card')){const {list,...sum}=await page.evaluate(()=>window.onCard());console.log('   on the card: '+Object.entries(sum).map(([k,v])=>`${k} ${(v/1e6).toFixed(0)} MB`).join(', '))}
  await file('start')
  // Each place at each of its hours, in the full picture and in that of Performance. Balanced builds the same as Cinematic.
- for(const quality of [3,1]){
-  await see(quality);await page.reload();await page.waitForSelector('.home',{state:'attached'});await quiet()
+ for(const quality of named('quality')?.split(',').map(Number)??[3,1]){
+  await see(quality);await page.reload();await page.waitForSelector('.home',{state:'attached'});await page.waitForSelector('#load',{state:'detached'});await quiet()
   for(const [site,s] of stops.entries())for(const [h,hour] of hours(site).entries()){
    const name=`${s.city} ${hour} ${quality}`.toLowerCase().replaceAll(' ','-');if(only&&!only.some(o=>name.includes(o)))continue
    await measured(name,async()=>{
     for(const a of ['circuit','city'+site,'lights'+h,'enterGP'])await press(a)
     for(let i=0;i<60&&!await page.evaluate(()=>!!document.getElementById('hud')||!!document.getElementById('preparing')||/Loading/.test(document.body.innerText));i++)await press('before-ride')
-    await page.waitForFunction(()=>/\d\.\d\d m\b|\bFaults\b/.test(document.body.innerText)&&!/Loading/.test(document.body.innerText)&&!document.getElementById('preparing'),undefined,{polling:200})
+    await page.waitForFunction(()=>!!document.getElementById('hud')&&/\d\.\d\d m\b|\bFaults\b/.test(document.body.innerText)&&!/Loading/.test(document.body.innerText)&&!document.getElementById('preparing'),undefined,{polling:200})
    })
+   if(words.includes('--card')){await page.waitForTimeout(8000);const {list,...sum}=await page.evaluate(()=>window.onCard());console.log('   on the card: '+Object.entries(sum).map(([k,v])=>`${k} ${(v/1e6).toFixed(0)} MB`).join(', '));if(process.env.SAY)console.log(list.map(l=>'     '+l).join('\n'))}
    await page.keyboard.press('Escape');await page.waitForTimeout(400);await press('home');await page.waitForTimeout(400)
    await file(name)
   }

@@ -35,13 +35,18 @@ declare module './engine'{interface Exports{
 const kinds={Float32Array,Float64Array,Uint8Array,Uint8ClampedArray,Uint16Array,Uint32Array,Int8Array,Int16Array,Int32Array}
 type Kind=keyof typeof kinds
 export type Numbers=InstanceType<typeof kinds[Kind]>
-// Numbers, words, lists and small objects of them, with arrays of numbers anywhere inside.
-export type Plain=undefined|null|boolean|number|string|Numbers|readonly Plain[]|{readonly [k:string]:Plain}
+// Numbers, words, lists and small objects of them, with arrays of numbers or a whole file anywhere inside.
+export type Plain=undefined|null|boolean|number|string|Numbers|ArrayBuffer|readonly Plain[]|{readonly [k:string]:Plain}
 // A line of JSON in which {"#":3} is the third array, then the arrays, each from a multiple of eight.
 export function written(what:unknown):Uint8Array<ArrayBuffer>{
  const arrays:Numbers[]=[],row:[kind:string,length:number][]=[]
  const text=new TextEncoder().encode(JSON.stringify([JSON.stringify(what,(_,v)=>{
-  if(!ArrayBuffer.isView(v))return v
+  if(v instanceof ArrayBuffer){row.push(['ArrayBuffer',v.byteLength]);return {'#':arrays.push(new Uint8Array(v))-1}}
+  if(!ArrayBuffer.isView(v)){
+   // JSON would make an empty {} of these and say nothing.
+   if(v instanceof Map||v instanceof Set||v instanceof Blob)throw Error(v.constructor.name+' cannot be kept')
+   return v
+  }
   const kind=v.constructor.name;if(!(kind in kinds))throw Error(kind+' cannot be kept')
   row.push([kind,(v as Numbers).length]);return {'#':arrays.push(v as Numbers)-1}
  })??'null',row]))
@@ -51,9 +56,10 @@ export function written(what:unknown):Uint8Array<ArrayBuffer>{
  return out
 }
 export function read(b:Uint8Array<ArrayBuffer>):unknown{
- const length=new DataView(b.buffer,b.byteOffset).getUint32(0,true),[text,row]=JSON.parse(new TextDecoder().decode(b.subarray(8,8+length))) as [string,[Kind,number][]]
+ const length=new DataView(b.buffer,b.byteOffset).getUint32(0,true),[text,row]=JSON.parse(new TextDecoder().decode(b.subarray(8,8+length))) as [string,[Kind|'ArrayBuffer',number][]]
  let at=8+length
- const arrays=row.map(([kind,n])=>{at=at+7&~7;const A=kinds[kind],a=new A(b.buffer as ArrayBuffer,b.byteOffset+at,n);at+=a.byteLength;return a})
+ const arrays=row.map(([kind,n])=>{at=at+7&~7;if(kind==='ArrayBuffer'){const from=b.byteOffset+at;at+=n;return b.buffer.slice(from,from+n)}
+  const A=kinds[kind],a=new A(b.buffer as ArrayBuffer,b.byteOffset+at,n);at+=a.byteLength;return a})
  return JSON.parse(text,(_,v)=>v&&typeof v==='object'&&typeof v['#']==='number'?arrays[v['#']]:v)
 }
 
@@ -75,9 +81,9 @@ export function unpacked(e:Engine,bytes:Uint8Array):Things|undefined{
  }finally{if(at)e.run(x=>x.eq_vault_close(at));file.free()}
 }
 const open=new Map<string,Things>()
-// Which build this is: the name of its first script holds a key of all the code. A server for developing has none, and
+// Which build this is: the name of its last script holds a key of all the code. A server for developing has none, and
 // there nothing is put on the disk, because the code changes while the names stay.
-const build=()=>typeof document==='undefined'?'':/assets\/[\w-]*?-([\w-]{8})\.js/.exec(document.querySelector<HTMLScriptElement>('script[type=module][src]')?.src??'')?.[1]??''
+const build=()=>typeof document==='undefined'?'':/assets\/[\w-]*?-([\w-]{8})\.js/.exec([...document.querySelectorAll<HTMLScriptElement>('script[type=module][src]')].at(-1)?.src??'')?.[1]??''
 export type Order={at:string,name:string,build:string,put?:[name:string,bytes:Uint8Array<ArrayBuffer>][]}
 const own=new Map<string,{made:[name:string,bytes:Uint8Array<ArrayBuffer>][],ms:number}>()
 // Another core for a moment, with an engine of its own, whose memory goes with it. What comes over is not copied.
@@ -119,7 +125,7 @@ export const derived=<X>(kind:string,of:Plain,make:()=>X):X=>{
 }
 const piece=1<<20
 export function keyOf(e:Engine,of:Plain){
- const arrays:Numbers[]=[],text=JSON.stringify(of,(_,v)=>ArrayBuffer.isView(v)?{'#':arrays.push(v as Numbers),k:v.constructor.name,n:(v as Numbers).length}:v)??''
+ const arrays:Numbers[]=[],text=JSON.stringify(of,(_,v)=>v instanceof ArrayBuffer?{'#':arrays.push(new Uint8Array(v)),k:'ArrayBuffer',n:v.byteLength}:ArrayBuffer.isView(v)?{'#':arrays.push(v as Numbers),k:v.constructor.name,n:(v as Numbers).length}:v)??''
  const b=e.alloc(piece,'stream'),k=e.run(x=>x.eq_keyer())
  const add=(a:ArrayBufferView)=>{for(let i=0;i<a.byteLength;i+=piece){const p=new Uint8Array(a.buffer,a.byteOffset+i,Math.min(piece,a.byteLength-i));b.u8.set(p);e.x.eq_keyer_add(k,b.at,p.length)}}
  add(new TextEncoder().encode(text));for(const a of arrays)add(a)
