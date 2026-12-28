@@ -178,6 +178,9 @@ def survey(src, tiles, out, name, plan):
         yy_, xx_ = np.mgrid[0:GRID, 0:GRID]; q_ = Polygon(outline_); d_ = np.array([[q_.exterior.distance(Point(x_ / k - HALF, y_ / k - HALF)) * (1 if q_.contains(Point(x_ / k - HALF, y_ / k - HALF)) else -1) for x_ in range(GRID)] for y_ in range(GRID)])
         w_ = np.clip(d_ / edge_ + .5, 0, 1); w_ = w_ * w_ * (3 - 2 * w_); H = np.where(H < top_, H + (top_ - H) * w_, H)
         for a0_, b0_, a1_, b1_, low_ in foot_: X_, Z_ = xx_ / k - HALF, yy_ / k - HALF; in_ = np.clip(np.minimum.reduce([X_ - a0_, a1_ - X_, Z_ - b0_, b1_ - Z_]) / 40, 0, 1) * (d_ < 0); cap_ = low_ + (top_ - low_) * w_; H = np.where((H > cap_) & (in_ > 0), H + (cap_ - H) * in_, H)
+    for outline_, deep_, edge_, *less_ in s.get('bowl', []):       # a ring dug into the ground: outline of the hollow, how far the land round it lies above the ring, width of the slope, and where it lies lower: from x, to x, by how much
+        yy_, xx_ = np.mgrid[0:GRID, 0:GRID]; X_, Z_ = xx_ / k - HALF, yy_ / k - HALF; q_ = Polygon(outline_); d_ = np.array([[q_.exterior.distance(Point(x_ / k - HALF, y_ / k - HALF)) * (1 if q_.contains(Point(x_ / k - HALF, y_ / k - HALF)) else -1) for x_ in range(GRID)] for y_ in range(GRID)])
+        w_ = np.clip(d_ / edge_ + .5, 0, 1); w_ = w_ * w_ * (3 - 2 * w_); high_ = deep_ - sum(l_ * np.clip((X_ - x0_) / (x1_ - x0_), 0, 1) for x0_, x1_, l_ in less_); H = H + high_ * (1 - w_)
     ground = lambda x, z: float(map_coordinates(H, [[(z + HALF) * k], [(x + HALF) * k]], order=1, mode='nearest')[0])
     water = [sea(lines, extent)]
     for p, t in areas:

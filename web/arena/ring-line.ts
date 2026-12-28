@@ -70,7 +70,7 @@ const french=['DÉPART','ARRIVÉE'],spanish=['SALIDA','META'],german=['START','Z
 const says:Record<number,string[]>={1:german,4:['PARTENZA','ARRIVO'],5:french,6:french,8:french,11:french,12:french,13:french,14:german,15:swedish,16:german,18:swedish,22:spanish,23:portuguese,28:french,29:portuguese,30:spanish,31:['SORTIDA','ARRIBADA']}
 // Which sides have a sign: b both, r and l one only, and - where the two flags have to
 // do, as at most shows. Behind it how far it stands off and how far from the line.
-const spots='r b l r b - r l b r l - b r l b l - b r - b l r - - r - l b r l'.split(' ')
+const spots='r b l r b - r l b r l - b r l b l - b r - b l r - - - - l b r l'.split(' ')
 // Beside the line at x, turned a little to the rider who comes from +z. True also where
 // the place wants no sign, so that nobody puts another one there.
 export function lineSign(local:T.Object3D,site:number,x:number,side:number,end:boolean,low:boolean){

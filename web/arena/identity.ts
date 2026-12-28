@@ -42,7 +42,7 @@ export const identities:Identity[]=[
  row([0x101418,0xfaf8f0,0x1b7a50],'wave','jungle','pebble','none',['violet','lilac'],['white','white']),
  row([0xb4262a,0x2b2a28,0xe0b256],'moon-gate','lotus','red-lantern','none',['rose','pink'],['white','white']),
  row([0xc9a26e,0xf4f0e6,0xc4452f],'cedar','moss-garden','block','slim',['white','white'],['yellow','white']),
- row([0x5f7f8d,0xe9c347,0xa9542f],'bridge','tin-tank','road-sign','timber',['red','yellow'],['yellow','orange']),
+ row([0x5f7f8d,0xe9c347,0xa9542f],'bridge','tin-tank','block','timber',['red','yellow'],['yellow','orange']),
  row([0xb9643c,0xe8cfa3,0x5d2e20],'tomb','boulders','sandstone','none',['apricot','white'],['apricot','apricot']),
  row([0x1f74a8,0xfaf6ec,0xe98a3a],'lateen','white-jar','oar','none',['rose','pink'],['lilac','violet']),
  row([0x2456a4,0xfaf8f1,0xe5b444],'tile-ship','tile-box','painted-tile','none',['lilac','violet'],['white','white']),

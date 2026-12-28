@@ -51,6 +51,14 @@ const heaps:Slot[][]=[
  [['mass',.70,.44,.92,-.06],['filler',1.24,.36,1.28],['filler',.60,.02,1.12],['tall',1.10,-.16,.86],['filler',1.54,-.06,1.10],['filler',.98,-.60,1.16]],
  [['filler',.64,.40,1.30],['shrub',1.02,.02,1.12],['filler',1.30,.40,1.18],['filler',.58,-.10,1.08],['tall',1.40,-.34,.76],['mass',.80,-.62,.9,.12],['filler',1.62,.12,1]]
 ]
+// Horsley Park: one or two things to a wing and no more, bare sand between them.
+const sparse:Slot[][]=[
+ [['tall',1.22,-.12,1],['mass',.78,.64,1,.06]],
+ [['tall',1.06,.16,1.06]],
+ [['mass',.98,.52,1,-.10],['tall',1.52,-.30,.94]],
+ [['mass',.84,.58,1.02,.05],['mass',1.62,.24,.94,.42]],
+ [['tall',.96,-.44,1.02],['filler',.92,.60,1.05]]
+]
 // Before a pool there are no poles to look at, so the front corners carry it all.
 const water:Slot[]=[['spill',.62,.42,1,.10],['filler',.42,-.10,.94],['tall',1.06,-.34,.86],['stems',.62,-.74,.90],['filler',1.26,.34,.84],['filler',.46,-1.24,.92],['shrub',.96,-1.24,.72]]
 const heapWater:Slot[]=[['filler',.56,.40,1.2],['filler',1.0,.34,1.15],['mass',.62,-.12,.9,.1],['tall',1.10,-.30,.8],['filler',.60,-.70,1.15],['filler',1.02,-.98,1.1]]
@@ -68,7 +76,7 @@ export function feetOf(c:Course):Foot[]{
    return o.k?wide<1.9+r&&a>-1.3-r&&a<to+1.3+r||wide<.35+r&&a>-9&&a<to+7:wide<1.9+r&&a>-1.6-r&&a<1.6+r||wide<.4+r&&abs(a)<6
   })
   &&!set.some(o=>o.g!==g&&hypot(o.x-x,o.v-v)<r+reach[o.role]*o.size+.3)
- const plans=site===25?groves:site===24?heaps:clips.includes(site)?cut:loose,many=plans.length
+ const plans=site===26?sparse:site===25?groves:site===24?heaps:clips.includes(site)?cut:loose,many=plans.length
  for(const g of jumps){
   const first=g.num===1&&g.part<2,sponsor=design(c,g)?.kind==='sign'||g===jumps[jumps.length-1],pool=g.k===2,own=g.num*5+site*3
   // The parts of a combination share one choice, and its later parts are thinner: there the eye wants poles.

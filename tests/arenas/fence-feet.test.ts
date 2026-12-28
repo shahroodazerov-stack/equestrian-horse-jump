@@ -49,6 +49,7 @@ for(let site=0;site<stops.length;site++)for(const low of [true,false]){
  }
  // Carried off for the prize-giving, and back.
  const shown=()=>out.plants.filter((_,i)=>out.leaves.getVisibleAt(i)&&out.pots.getVisibleAt(i)).length,back=(group.userData.lift as (t:(x:number,v:number)=>boolean)=>()=>void)((x,v)=>hypot(x-first[0].p[0],v-first[0].p[1])<5)
- assert(shown()<out.plants.length-4);back();assert.equal(shown(),out.plants.length)
+ const near=out.plants.filter(p=>hypot(p.x-first[0].p[0],p.v-first[0].p[1])<5).length
+ assert(near>1,stops[site].city+' has nothing at the first fence');assert.equal(shown(),out.plants.length-near);back();assert.equal(shown(),out.plants.length)
 }
 console.log(feet+' feet, '+bare+' bare, never nearer than '+least.toFixed(2)+' m to the line. From the saddle at most '+top[0]+' triangles, '+top[1]+' on Performance')

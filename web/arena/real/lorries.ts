@@ -28,6 +28,26 @@ export const lorries:Partial<Record<number,readonly Piece[]>>={
   {kind:'poles',rails:3},                              // yellow bows over a blue sheet
   {kind:'flowers',rails:2,room:.40,deep:.40}           // white slats, a bed of blue flowers
  ],
+ // Horsley Park, the shows of 2023 to 2025.
+ 26:[
+  {kind:'sign',rails:3,room:.44,deep:.06},             // coloured discs on navy
+  {kind:'sign',rails:4,room:.24,deep:.04},             // orange, a zebra in the frames
+  {kind:'sign',rails:3,room:.34,deep:.18},             // black boards like bricks
+  {kind:'poles',rails:4},                              // medals of plywood on white sickles
+  {kind:'sign',rails:3,room:.36,deep:.05},             // a disc on a mustard scroll, a gull under it
+  {kind:'poles',rails:4},                              // quarter wheels in blue and yellow
+  {kind:'sign',rails:3,room:.50,deep:.05},             // green posts under a grey hood
+  {kind:'sign',rails:3,room:.42,deep:.04},             // wine red wedges, white poles
+  {kind:'sign',rails:3,room:.34,deep:.05},             // red waves
+  {kind:'sign',rails:1,room:1.05,deep:.05,least:1.20}, // the flag on four planks
+  {kind:'sign',rails:4,room:.26,deep:.04},             // red rays on white cards
+  {kind:'poles',rails:4},                              // turquoise scrolls
+  {kind:'poles',rails:4},                              // one upright yellow, one green
+  {kind:'sign',rails:3,room:.30,deep:.04},             // white shells
+  {kind:'poles',rails:4},                              // mauve
+  {kind:'sign',rails:2,room:.44,deep:.04,least:.95},   // white boxes with a red stripe
+  {kind:'poles',rails:4}                               // black and white, a shield
+ ],
  // The centre in Shanghai, May 2024 and 2025.
  24:[
   {kind:'sign',rails:3,room:.42,deep:.04},             // luck in gold on red, the name of the city on a plank

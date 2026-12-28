@@ -145,7 +145,7 @@ export const spots:Record<string,Spot>={
  tokyo:{plate:14,turn:140,sun:[-84,47],rig:day(4.6,[1.04,1,.94],2.45,1.17,.0008),clouds:[.16,.60],mood:{fill:.52,sky:.96}},
  // Dry heat at five in October, a brassy sun on the left behind him. The shells of the opera have a side in the light and
  // one in the shade, the rock on the way back glows, and what lies far off is a little paler with dust.
- sydney:{plate:16,turn:0,sun:[-114,28],rig:day(5.9,[1.12,1,.83],1.0,1.38,.0009,{polar:.45}),clouds:false,sand:[.69,.685,.68],mood:{fill:.48,contrast:1.20}},
+ sydney:{plate:26,turn:0,sun:[62,38],rig:day(5.4,[1.06,1,.90],1.7,1.22,.0004),clouds:false,mood:{fill:.55,contrast:1.08}},
  // The last minutes of sun on the rock. The sky over the desert is violet by then, and so is the
  // shade in the ring: nothing of its colour is lost on the way down. The rock throws the sun back
  // into it, warm, and the bowls of fire (nightfall.ts) light the sand round them.
@@ -194,7 +194,7 @@ export const evenings:Record<string,Spot>={
  calgary:{plate:37,sun:[-108,12],rig:s(4.6,[1.28,.97,.64],1.08,1.54,.0005,{pale:-1}),clouds:false,row:'late',mood:{open:1.10,cool:.05,sky:.76}},
  // The heat is over. Rose clouds over the bridge, the glass towers lit from the side, and the red rock on the way
  // back takes the last of the sun.
- sydney:{plate:29,sun:[-72,13],rig:s(4.8,[1.27,.98,.65],1.05,1.52,.0010,{pale:-1}),clouds:false,row:'late',lamps:true,mood:{open:1.08,cool:.05,sky:.86}},
+ sydney:{plate:37,sun:[55,13],rig:s(4.8,[1.27,.98,.65],1.05,1.52,.0010,{pale:-1}),clouds:false,row:'late',lamps:true,mood:{open:1.08,cool:.05,sky:.86}},
  // Half past nine in June. The sun is almost behind him and has gone from half of the sand: both towers glow
  // under a blue sky with small clouds that are pale gold on the side of the sun, and his shadow runs ahead of him into the shade.
  // With plate 37 whoever rode back towards the sun had half of the picture in plain orange.
@@ -234,6 +234,8 @@ export const nights:Record<string,Spot>=Object.fromEntries(lit.map(p=>[p,{plate:
 // White metal halide on nearly white sand: in every photograph of the finals it is the brightest thing after the lamps.
 nights.tokyo.sand=[.80,.755,.655]
 nights.shanghai.sand=[.79,.745,.65]
+// Lamps on posts along the road light the middle and leave the banks to themselves.
+nights.sydney.sand=[.66,.60,.49]
 // The landscapes. Their sun is a point of the compass: 0 lies up the river map,
 // 90 to the right of it.
 type Land=Spot&{sun:[number,number],rig:Partial<Rig>&{haze:number}}

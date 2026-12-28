@@ -5,6 +5,7 @@ import {canvasTexture,rand} from '../mesh'
 import {azulejo} from './azulejo'
 import {shanghaiPrints} from './shanghai-fences-paint'
 import {tokyoPrints} from './tokyo-fences-paint'
+import {sydneyPrints} from './sydney-fences-paint'
 type Pen=CanvasRenderingContext2D
 type P=[number,number]
 const {PI,sin,cos,floor,min}=Math
@@ -132,6 +133,7 @@ const sheets:Record<number,Record<string,Cell>>={
   white:[4,0,2,2,(c,r)=>{c.fillStyle='#6b655a';c.fillRect(0,0,1,1);const n=17;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=(i+.5)/n,y=(j+.5)/n,k=r()*30|0,q=.46/n;fill(c,`rgb(${212+k},${206+k},${190+k})`,[[x-q,y-q*(.7+.4*r())],[x+q*(.7+.4*r()),y-q],[x+q,y+q*(.7+.4*r())],[x-q*(.7+.4*r()),y+q]])}}]},
  24:shanghaiPrints,
  25:tokyoPrints,
+ 26:sydneyPrints,
  29:{
   ship:[0,0,4,6,(c,r)=>{const b='#1d4a9a',l='#7ea0d6',p='#b7c9e8',H=1.5
    c.fillStyle='#f3f1e7';c.fillRect(0,0,1,H);for(let i=0;i<9;i++){c.globalAlpha=.5;line(c,p,.02,wave(12,t=>[.1+.8*t,1.02+.05*i+.02*sin(t*7+i*1.9)]))}c.globalAlpha=1

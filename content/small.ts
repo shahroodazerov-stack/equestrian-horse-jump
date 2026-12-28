@@ -16,7 +16,9 @@ export const floors:Record<number,Floor>={5:{half:22,north:41,south:59,gate:-13}
  // Shanghai: 60 by 90 m between walls of concrete.
  24:{half:29,north:29,south:59,gate:-19},
  // Baji Koen: 83 by 102 m between the rails.
- 25:{half:40.5,north:41,south:59,gate:-30}}
+ 25:{half:40.5,north:41,south:59,gate:-30},
+ // Horsley Park: 80 by 120 m inside a low white board.
+ 26:{half:39,north:59,south:59,gate:-30}}
 // A hall whose courses are drawn before it is as narrow stands only here.
 export const planned:Record<number,Floor>={...floors}
 export const floorAt=(site?:number):Floor=>site===undefined?field:floors[site]??field
@@ -37,7 +39,7 @@ export const floorOf=(c?:Pick<Course,'id'|'circuit'|'home'>):Floor=>{const at=c&
 // A hall that has become smaller has no room for the rounds that were ridden in it before.
 // They are shown in the open air, in a ring of the size they had: the same ride with the
 // same result, and another view behind it.
-const elsewhere:Record<number,number>={5:12,8:15,24:12,25:12},moved=new WeakMap<Course,Course>()
+const elsewhere:Record<number,number>={5:12,8:15,24:12,25:12,26:12},moved=new WeakMap<Course,Course>()
 export function shownIn(c:Course):Course{
  const at=c.circuit,to=at&&!c.home&&floors[at.site]&&!own(c.id,at.site)?elsewhere[at.site]:undefined
  if(!at||to===undefined)return c

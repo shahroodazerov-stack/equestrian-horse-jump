@@ -64,7 +64,7 @@ export const soil:Record<string,number[]>={
  chantilly:[218,183,136],
  shanghai:[222,197,167],
  rio:[239,207,166],
- sydney:[221,180,135],
+ sydney:[214,180,152],
  miami:[250,230,210],
  mexico:[227,180,148],
  alula:[222,160,116]

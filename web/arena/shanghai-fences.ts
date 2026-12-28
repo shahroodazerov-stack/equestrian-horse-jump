@@ -4,7 +4,7 @@ import {M,painted,type Craft,type Mat,type P2} from './fences-craft'
 import {pic} from './fences-paint'
 import {arc,cos,min,PI,sin} from './fences-parts'
 import type {Under} from './fence-kinds'
-import {box,brace,foot,printed,tray} from './real/ply'
+import {box,brace,foot,picture,printed,tray} from './real/ply'
 import type {JumpSet,Side} from './real/sets'
 import type {Layout} from '../poles'
 const sheet=printed(24),white=painted(0xf3f3ef,{wear:.45}),grey=painted(0x8f979c,{wear:.4}),red=painted(0xcf2126,{wear:.4}),navy=painted(0x222a3b,{rough:.36,wear:.35}),ink=painted(0x1f3566,{wear:.4}),alu=M('zinc',0xb9c0c4,{rough:.32,metal:.8,wear:.2})
@@ -17,7 +17,7 @@ const slice=({k,H}:Side)=>{framed(k,'slice',.215,.875,.09,H-.02,white,.05);for(c
 const horse=({k,H}:Side)=>{
  const s=(H+.10)/1.52,p=(o:readonly P2[]):P2[]=>o.map(([x,y])=>[x,y*s]),n=k.low?4:9
  const body:P2[]=[[.20,.10],[.70,.10],[.66,.22],[.71,.36],[.83,.52],[.93,.68],[.955,.82],[.90,.94],[.78,1.02],[.60,1.03],[.42,1.0],[.20,1.0]]
- k.cut(navy,p(body),0,.030,{b:.004});const [a,b,c,d]=pic(24,'navy');k.raw({...M('paint',0xffffff,{rough:.46,wear:.3}),art:[a,b,c,d]},[[.30,.62],[.84,.62],[.84,.89],[.30,.89]].flatMap(([x,y])=>[x,y*s,.0175]),[0,0,1,0,0,1,0,0,1,0,0,1],[0,1,2,0,2,3],[a,b,c,b,c,d,a,d])
+ k.cut(navy,p(body),0,.030,{b:.004});const [a,b,c,d]=picture(k,24,'navy');k.raw({...M('paint',0xffffff,{rough:.46,wear:.3}),art:pic(24,'navy')},[[.30,.62],[.84,.62],[.84,.89],[.30,.89]].flatMap(([x,y])=>[x,y*s,.0175]),[0,0,1,0,0,1,0,0,1,0,0,1],[0,1,2,0,2,3],[a,b,c,b,c,d,a,d])
  // Head and mane: the outline of an animal that looks away from the fence.
  const head:P2[]=[[.40,1.0],[.60,1.03],[.80,1.01],[.90,.95],[.93,1.03],[.96,1.10],[1.02,1.15],[1.055,1.20],[1.05,1.245],[1.0,1.265],[.955,1.31],[.93,1.37],[.92,1.42],[.895,1.47],[.885,1.415],[.84,1.40],[.72,1.39],[.56,1.37],[.40,1.35]]
  k.cut(white,p(head),.004,.030,{b:.004});for(let i=0;i<n;i++){const y=1.035+i*.31/n,l=.30+.10*sin(i*1.7);k.bar(navy,p([[.40,y],[.40+l*.5,y+.012],[.40+l,y+.035]]),.021,.016*(1-i*.03),.006)}

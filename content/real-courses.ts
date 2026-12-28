@@ -100,4 +100,52 @@ export const realCourses:Record<number,Design[]>={24:[
   [ox(5,1,0)],
   [up(6,1),ox(5,1,1,{strides:5})],
   [up(3,5)]]}
+],26:[
+ // Horsley Park. Nearly a field, only ten metres narrower: long gallops down both sides, and the stand all along one of them.
+ {id:'masters326',question:'Six strides from 3 to 4 and seven from 7 to 8, both down the long side. After the first of them the double comes at once, after the second there is all the room in the world, and that is worse.',name:'Grand Prix of Sydney',lines:[
+  [ox(14,.95,1)],
+  [up(6,4)],
+  [ox(6,1,2),up(4,2,{strides:6})],
+  [up(9,0,{part:1}),ox(12,.95,0,{strides:1,part:2})],
+  [up(4,3)],
+  [ox(4,1.04,6),up(5,6,{strides:7})],
+  [ox(11,.9,5,{part:1}),up(11,5,{strides:2,part:2}),up(12,5,{strides:1,part:3})],
+  [up(2,1)],
+  [ox(3,1.06,4)],
+  [ox(0,1.1,2)]]},
+ {id:'gp326s',question:'Seven strides from 3 to 4. Six is possible, and everybody on the bank will know by the second one whether you meant it.',name:'Speed class',mode:3,lines:[
+  [ox(12,.95,3)],
+  [up(6,1)],
+  [ox(6,1,4),up(5,4,{strides:7})],
+  [up(8,2,{part:1}),ox(12,.95,2,{strides:2,part:2})],
+  [up(4,5)],
+  [ox(5,1.04,0),up(4,0,{strides:4})],
+  [ox(3,1.06,6)]]},
+ {id:'gp326m',question:'Six strides from 2 to 3, then a double with one stride at 4. At 7 it is two strides, on the way home, with the lorries behind it.',name:'Team competition',lines:[
+  [up(12,2)],
+  [ox(8,.95,1),up(5,1,{strides:6})],
+  [up(9,3,{part:1}),ox(12,.95,3,{strides:1,part:2})],
+  [ox(5,1.02,0)],
+  [up(4,6)],
+  [ox(10,.95,2,{part:1}),up(11,2,{strides:2,part:2})],
+  [up(2,5),ox(4,1.04,5,{strides:5})],
+  [ox(1,1.08,4)]]},
+ {id:'challenge326',question:'The treble is at 8 and nothing before it is hard. That is the course: seven fences of being careful, and then one line on which careful is wrong.',name:'State championship',lines:[
+  [ox(16,.9,1)],
+  [up(7,3)],
+  [ox(6,1,2),up(5,2,{strides:5})],
+  [up(9,4,{part:1}),ox(11,.95,4,{strides:2,part:2})],
+  [ox(4,1.04,0)],
+  [up(4,6)],
+  [up(9,5,{part:1}),ox(12,.95,5,{strides:1,part:2}),up(11,5,{strides:2,part:3})],
+  [ox(4,1.04,3),up(4,3,{strides:6})],
+  [ox(0,1.1,1)]]},
+ {id:'masters326s',question:'Five strides from 2 to 3 out of the corner by the terrace. The same corner comes back before 7, from the other hand.',name:'Small Grand Prix',lines:[
+  [up(14,4)],
+  [ox(9,.9,3),up(7,3,{strides:5})],
+  [ox(7,.95,1)],
+  [up(10,2,{part:1}),ox(12,.95,2,{strides:2,part:2})],
+  [up(5,0)],
+  [ox(5,1,6),up(5,6,{strides:6})],
+  [ox(3,1.04,5)]]}
 ]}
