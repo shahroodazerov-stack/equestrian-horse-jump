@@ -23,11 +23,13 @@ export type Region={grand?:number,house:Partial<Style>,block:Partial<Style>,offi
  // The green of its conifers beside the scans, which were made in autumn.
  needles?:readonly [number,number,number],
  // Ground steeper than `steep` inside the box [x0,z0,x1,z1] is overgrown, a plant every `gap` metres.
- thickets?:{box:readonly [number,number,number,number],gap:number,steep:number,over?:number,spires?:number}[],
+ thickets?:{box:readonly [number,number,number,number],gap:number,steep:number,over?:number,spires?:number,low?:readonly string[]}[],
  // How high a crown may reach above zero at a place, for walls that in fact stand free over the wood at their foot.
  crown?:(x:number,z:number)=>number|undefined,
  // The survey has a point every fifteen metres and turns a wall of rock into a slope: what the ground really is there.
  carve?:(x:number,z:number,y:number)=>number,
+ // Its class under lamps is ridden before it is dark: few windows are lit, no street lamp yet, and one still sees every house.
+ dusk?:boolean,
  keep?:(x:number,z:number,h:number)=>boolean,plants?:(Omit<Plant,'y'>&{up?:number,on?:number,at?:number})[],town?:(b:Building,far:boolean)=>Building|Building[]|undefined,built?:Building[],mark?:(m:Mark)=>Mark|undefined,quay?:number,
  // Water that leaves the survey ahead goes on in these triangles, and the place brings the land beside it, `free` from x to x beyond z. walls: the trees that
  // the water shows, left and right of it, where they begin and how high they stand over it. Beyond the other edges is land.

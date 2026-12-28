@@ -85,8 +85,8 @@ export const hours=(site:number):Hour[]=>stops[site].scene==='crescent'?['night'
 // This one is best known in its last light, so it is offered in it first. A place that
 // has the low sun in its day already does not stand here.
 const byEvening=['ramatuelle']
-// The Grand Prix of Cascais begins at nine in the evening.
-const byNight=['cascais','barcelona']
+// The Grand Prix of Cascais begins at nine in the evening, that of Monaco a little before, when the lamps are lit and the sky is still blue.
+const byNight=['cascais','barcelona','monaco']
 export const firstHour=(site:number):Hour=>byNight.includes(stops[site]?.place??'')?'night':byEvening.includes(stops[site]?.place??'')?'evening':hours(site)[0]
 // Any course of a venue by its name, whether as planned or built to the
 // height of a career class.
