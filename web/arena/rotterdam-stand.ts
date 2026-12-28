@@ -9,7 +9,7 @@ import {Tiers,alu,black,galv} from './real/tiers'
 import {paint} from './surfaces'
 
 const {PI,abs,asin,floor,hypot,max,min,round}=Math
-const BRICK=0xf0ede6,SEAT=0xa3a8ab,PINE=0x9c7d5b,BEAM=0x8a694c,NIGHT=0x1c2226
+const BRICK=0xf0ede6,SEAT=0xa3a8ab,PINE=0xaa7c51,BEAM=0x976b42,NIGHT=0x1c2226
 export const levels={walk:1.28,first:1.72,rise:.335,tread:.82,rows:8,terrace:4.45,balcony:8.86,eave:13.55} as const
 const {walk:W,first:Y0,rise,tread,rows,terrace:F,balcony:U,eave:R}=levels
 const bay=7.04,half=38.7,back=-20.7
@@ -25,7 +25,8 @@ export function grandstand(stage:Stage,cloth:Cloths){
  // Flat black bars, a hand apart, in frames of two metres and a half.
  const rail=(p:P3,q:P3,h:number,gap=.115)=>{const l=hypot(q[0]-p[0],q[2]-p[2]),n=max(1,round(l/2.35)),at=(s:number,y:number):P3=>[p[0]+(q[0]-p[0])*s,p[1]+y,p[2]+(q[2]-p[2])*s],dx=(q[0]-p[0])/l,dz=(q[2]-p[2])/l;b.bar(dark,at(0,h),at(1,h),.055,.035);b.bar(dark,at(0,.10),at(1,.10),.04,.02,false);for(let i=0;i<=n;i++)b.bar(dark,at(i/n,0),at(i/n,h),.05,.05,false)
   if(low){const m=round(l/.62);for(let i=0;i<m;i++){const o=at((i+.5)/m,0);b.leaf(dark,[o[0]-dx*.12,o[1]+.1,o[2]-dz*.12],[o[0]+dx*.12,o[1]+.1,o[2]+dz*.12],[o[0]+dx*.12,o[1]+h,o[2]+dz*.12],[o[0]-dx*.12,o[1]+h,o[2]-dz*.12],[0,1,0])}return}
-  const m=round(l/gap);for(let i=1;i<m;i++){const o=at(i/m,0),w=.021;b.leaf(dark,[o[0]-dx*w,o[1]+.10,o[2]-dz*w],[o[0]+dx*w,o[1]+.10,o[2]+dz*w],[o[0]+dx*w,o[1]+h,o[2]+dz*w],[o[0]-dx*w,o[1]+h,o[2]-dz*w],[0,1,0])}}
+  // The bars stand on edge: from the front one looks between them, from the side they close to a black wall.
+  const m=round(l/gap);for(let i=1;i<m;i++){const o=at(i/m,0);for(const [x,z] of [[dx*.007,dz*.007],[-dz*.032,dx*.032]])b.leaf(dark,[o[0]-x,o[1]+.10,o[2]-z],[o[0]+x,o[1]+.10,o[2]+z],[o[0]+x,o[1]+h,o[2]+z],[o[0]-x,o[1]+h,o[2]-z],[0,1,0])}}
  rail([X0+.05,W+.04,-.09],[X1-.05,W+.04,-.09],1.2)
  // ---- the seats. The white box takes the place of four rows in the middle.
  const BX=3.52,BJ=4;t.rows({edges:[X0,...aisles,X1],aisle:1.15,gap:low?1.04:.52,tier:{z:Z(0),y:Y0,rows,tread,rise},cuts:[{x0:-BX,x1:BX,from:BJ,to:rows-1}],colour:(x,j)=>(floor(x*1.9)*5+j*11)%23===0?0xb4b8ba:SEAT,full:(x,j)=>j<1?.86:.94,hoops:0,ends:false,deck:0xbab6ac})
@@ -47,7 +48,7 @@ export function grandstand(stage:Stage,cloth:Cloths){
   const wall=(p:number,q:number)=>{tint(1.42+.07*r());b.quad(white,[p,F,z],[q,F,z],[q,top,z],[p,top,z],[1,0,0]);b.hue=undefined}
   for(const [p,q] of [[-37,-31.2],[-29.6,-24],[-22.6,-17],[-15.8,-10.8],[-9.6,-5.4]] as const)glaze(p,q);for(const [p,q] of [[-31.2,-29.6],[-24,-22.6],[-17,-15.8],[-10.8,-9.6],[-5.4,-3.3]] as const)wall(p,q);b.quad(paint('render',0x14181a),[-3.3,F,z-2.6],[3.3,F,z-2.6],[3.3,top,z-2.6],[-3.3,top,z-2.6]);for(const s of [-1,1])b.quad(white,...(s<0?[[-3.3,F,z],[-3.3,F,z-2.6],[-3.3,top,z-2.6],[-3.3,top,z]]:[[3.3,F,z-2.6],[3.3,F,z],[3.3,top,z],[3.3,top,z-2.6]]) as [P3,P3,P3,P3])
   b.slab(galv(),-1.4,(F+top)/2-.2,z-2.2,.12,3.4,.3,'');b.slab(galv(),1.2,(F+top)/2-.2,z-2.2,.12,3.4,.3,'')
-  const slits=[8.6,10.0,11.3,13.6,15.0,16.3,19.4,20.8,22.1,24.4,25.8,27.1,29.6,31.0,32.4];let p=3.3;for(const s of slits){wall(p,s-.27);b.hue=[2.6+2.6*r(),2.2+1.8*r(),1.6+1.2*r()];b.quad(pane,[s-.27,F+.05,z-.12],[s+.27,F+.05,z-.12],[s+.27,top,z-.12],[s-.27,top,z-.12],[0,1,0]);b.hue=undefined;for(const q of [-1,1])b.quad(dark,...(q<0?[[s-.27,F,z],[s-.27,F,z-.12],[s-.27,top,z-.12],[s-.27,top,z]]:[[s+.27,F,z-.12],[s+.27,F,z],[s+.27,top,z],[s+.27,top,z-.12]]) as [P3,P3,P3,P3]);p=s+.27}wall(p,half)}
+  const slits=[8.6,10.0,11.3,13.6,15.0,16.3,19.4,20.8,22.1,24.4,25.8,27.1,29.6,31.0,32.4];let p=3.3;for(const s of slits){wall(p,s-.20);b.hue=[2.6+2.6*r(),2.2+1.8*r(),1.6+1.2*r()];b.quad(pane,[s-.20,F+.05,z-.12],[s+.20,F+.05,z-.12],[s+.20,top,z-.12],[s-.20,top,z-.12],[0,1,0]);b.hue=undefined;for(const q of [-1,1])b.quad(dark,...(q<0?[[s-.20,F,z],[s-.20,F,z-.12],[s-.20,top,z-.12],[s-.20,top,z]]:[[s+.20,F,z-.12],[s+.20,F,z],[s+.20,top,z],[s+.20,top,z-.12]]) as [P3,P3,P3,P3]);p=s+.20}wall(p,half)}
  // ---- black columns, the balcony on them with a pale edge of steel, and the rooms behind it
  const N=round(2*half/bay),X=(i:number)=>-bay*N/2+bay*i
  for(let i=0;i<=N;i++){b.pipe(dark,[[X(i),F,-10.5],[X(i),U-.7,-10.5]],.15,low?6:12);b.pipe(dark,[[X(i),U,-10.9],[X(i),R+.2,-10.9]],.12,low?5:10)}
@@ -57,8 +58,8 @@ export function grandstand(stage:Stage,cloth:Cloths){
  // One looks between the bars at those who sit up there. Only the first bay on the left has the name of the house on it.
  hang([-half+.6,U-.02,-8.64],[-half+7.0,U-.02,-8.64],1.0,'terrace',0)
  if(!low)for(let x=-half+1.4;x<half-1;x+=2.35)b.slab(paint('fibre',0xe9ecec),x,U-.77,-9.9+(floor(x)%2?1.2:-.5),.16,.05,.16,'t')
- {const z=-11.4,pane=paint('glass',0x37454c),day=paint('glass',0x5d6664),y1=U+3.5;for(let i=0;i<N;i++){const p=X(i)+.12,q=X(i+1)-.12,cut=[0,.265,.5,.735,1];for(let k=0;k<4;k++){const u=p+(q-p)*cut[k],v=p+(q-p)*cut[k+1],e=U+.9+1.1*r();if(r()<.52){// This room has windows on its other side: the wood below, and over it the white sky.
-     const g=.62+.5*r();b.hue=[g*.72,g*.86,g*.62];b.quad(day,[u+.05,U+.06,z],[v-.05,U+.06,z],[v-.05,e,z],[u+.05,e,z],[1,0,0]);b.hue=[g*2.1,g*2.2,g*2.25];b.quad(day,[u+.05,e,z],[v-.05,e,z],[v-.05,y1,z],[u+.05,y1,z],[1,0,0])}else{tint(through());b.quad(pane,[u+.05,U+.06,z],[v-.05,U+.06,z],[v-.05,y1,z],[u+.05,y1,z],[1,0,0])}b.hue=undefined;b.slab(dark,u,U+1.75,z+.04,k?.08:.2,3.5,.1,'tb')
+ {const z=-11.4,pane=paint('glass',0x37454c),day=paint('fibre',0xb4bebc),y1=U+3.5;for(let i=0;i<N;i++){const p=X(i)+.12,q=X(i+1)-.12,cut=[0,.265,.5,.735,1];for(let k=0;k<4;k++){const u=p+(q-p)*cut[k],v=p+(q-p)*cut[k+1],e=U+.9+1.1*r();if(r()<.52){// This room has windows on its other side: the wood below, and over it the white sky.
+     const g=.62+.5*r();b.hue=[g*.20,g*.27,g*.17];b.quad(day,[u+.05,U+.06,z],[v-.05,U+.06,z],[v-.05,e,z],[u+.05,e,z],[1,0,0]);b.hue=[g*.78,g*.84,g*.88];b.quad(day,[u+.05,e,z],[v-.05,e,z],[v-.05,y1,z],[u+.05,y1,z],[1,0,0])}else{tint(through());b.quad(pane,[u+.05,U+.06,z],[v-.05,U+.06,z],[v-.05,y1,z],[u+.05,y1,z],[1,0,0])}b.hue=undefined;b.slab(dark,u,U+1.75,z+.04,k?.08:.2,3.5,.1,'tb')
      // Curtains hang behind the outer panes, drawn a little or not at all.
      if((k===0||k===3)&&r()<.7&&!low){const c=paint('canvas',0x8f8878),m=5;for(let j=0;j<m;j++){const w0=u+.1+(v-u-.2)*j/m*(.6+.3*r());tint(.55+.3*(j%2));b.quad(c,[w0,U+.1,z+.012],[w0+.20,U+.1,z+.012],[w0+.20,y1-.06,z+.012],[w0,y1-.06,z+.012],[0,1,0])}b.hue=undefined}}
    b.slab(dark,(p+q)/2,U+2.72,z+.04,q-p,.08,.09,'lr',[1,0,0]);b.slab(dark,(p+q)/2,y1+.03,z+.05,q-p,.12,.12,'lr',[1,0,0])
