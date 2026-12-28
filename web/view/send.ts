@@ -6,11 +6,12 @@ import * as T from 'three'
 import {least,onCard} from './let-go'
 let lone:{scene:T.Scene,mesh:T.Mesh,lens:T.Camera,none:T.BufferAttribute}|undefined
 // three knows every list by itself and not by the shape it belongs to. So one shape of our own carries them there, and a
-// single triangle of it is drawn into four pixels that nobody looks at.
+// single triangle of it is drawn into four pixels that nobody looks at. Its size is told, or three would measure rows that
+// are no places.
 function carrier(){
  if(lone)return lone
  const none=new T.BufferAttribute(new Float32Array(9),3),mesh=new T.Mesh(new T.BufferGeometry(),new T.MeshBasicMaterial({colorWrite:false,depthWrite:false,depthTest:false})),scene=new T.Scene()
- mesh.geometry.setAttribute('position',none);mesh.geometry.setDrawRange(0,3);mesh.frustumCulled=false;scene.add(mesh);scene.matrixWorldAutoUpdate=false
+ mesh.geometry.setAttribute('position',none);mesh.geometry.setDrawRange(0,3);mesh.geometry.boundingSphere=new T.Sphere();mesh.frustumCulled=false;scene.add(mesh);scene.matrixWorldAutoUpdate=false
  return lone={scene,mesh,lens:new T.Camera(),none}
 }
 export function* sendShapes(r:T.WebGLRenderer,root:T.Object3D,most=2e6):Generator<undefined,void,undefined>{
