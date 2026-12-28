@@ -263,9 +263,9 @@ const trees:Plant[]=[
  ...([[-78,52,22],[-83,63,25],[-75,77,24],[-66,89,25],[-56,98,24],[-85,82,26],[-76,97,26],[-93,51,23],[-96,72,24],[-43,105,22],[-31,106,23],[-59,111,25],[-15,103,22],[-22,113,24],[-3,106,20],[4,114,22],[-37,117,24],[-71,113,26]] as const).map(([x,z,h],i)=>tree(x,z,h*1.18,i+60)),
  // Behind the tent the limes along the road, then the gardens on its other side.
  ...row(13,i=>[-74+i*9.2+2*sin(i*2.2),-110-3.4*abs(sin(i*1.9)),18+6*abs(sin(i*2.7))]).map(([x,z,h],i)=>tree(x,z,h,i+80,.66)),...row(12,i=>[-80+i*12.6+3*sin(i*1.4),-135-6*abs(sin(i*2.3)),19+6*abs(sin(i*1.5))]).map(([x,z,h],i)=>tree(x,z,h,i+100,.7)),
- // Beyond the wall and along the top of the slope on the right.
+ // Beyond the wall and along the top of the slope on the right, far enough back that no crown grows through a tent.
  ...([[42.4,-80,26],[52,-79,24],[55.4,-70,25],[62,-76,22],[60,-90,20],[70,-66,24],[36.4,-88,24],[36,-97,25],[40.6,-96,22],[24.6,-99,27],[16.8,-104,24],[9,-108,25],[46,-101,22],[66,-55,20],[76,-48,22]] as const).map(([x,z,h],i)=>tree(x,z,h,i+120)),
- ...row(15,i=>[74+4*sin(i*2.4)+(i%2)*4,-42+i*7.4+2*sin(i*1.3),17+7*abs(sin(i*1.9))]).map(([x,z,h],i)=>tree(x,z,h,i+140)),...row(14,i=>[92+6*sin(i*1.8)+(i%2)*7,-58+i*9.6+3*sin(i*2.9),19+6*abs(sin(i*2.6))]).map(([x,z,h],i)=>tree(x,z,h,i+160)),
+ ...row(15,i=>[81+3*sin(i*2.4)+(i%2)*4,-42+i*7.4+2*sin(i*1.3),17+7*abs(sin(i*1.9))]).map(([x,z,h],i)=>tree(x,z,h,i+140)),...row(14,i=>[97+6*sin(i*1.8)+(i%2)*7,-58+i*9.6+3*sin(i*2.9),19+6*abs(sin(i*2.6))]).map(([x,z,h],i)=>tree(x,z,h,i+160)),
  ...([[54,66,18],[64,58,20],[72,72,19],[58,82,21],[44,90,18],[26,92,17],[36,104,20],[78,86,22],[60,100,20]] as const).map(([x,z,h],i)=>tree(x,z,h,i+180))]
 // Terraces of dark brick with red roofs beyond the far right corner, villas in the gardens over the road.
 const land:Partial<Land>={plants:trees,mark:()=>undefined,keep:(x:number,z:number)=>!(x>-94&&x<88&&z>-112&&z<98),town:(b:Building)=>{const t=abs(round(b.p[0]*7+b.p[1]*3))%10;return b.k===0||b.k===1||b.k===8?{...b,c:t<5?'#7d4a3a':t<8?'#e6e1d4':'#94604a',rc:t<6?'#8a4632':'#5a5653'}:b}}
