@@ -171,7 +171,9 @@ export function eveningSpot(site:number):Spot|undefined{
  const place=stops[site]?.place;if(!place)return
  if(evenings[place])return evenings[place]
  const [az]=(bearings as unknown as Record<string,number[]>)[place]??[270],side=((az-surveyed(place).bearing)%360+540)%360-180,plate=late[site%4]
- return plain[site]??={plate,sun:[Math.max(-140,Math.min(140,Math.round(side))),26+site%3*3],rig:s(5.1,[1.12,1,.82],1.0,1.46,.0003),clouds:false,row:'late'}
+ // The woods on the hills are the same at six as at noon, and so is the film in the camera.
+ const {rig,mood}=spots[place]??{},wooded=rig?.wooded
+ return plain[site]??={plate,sun:[Math.max(-140,Math.min(140,Math.round(side))),26+site%3*3],rig:s(5.1,[1.12,1,.82],1.0,1.46,.0003,wooded?{wooded}:{}),clouds:false,row:'late',...(wooded&&mood?.film?{mood:{film:mood.film}}:{})}
 }
 const plain:Spot[]=[]
 // These evenings go on until the sun is low. The first three are the orange ones. Where the day itself lies in a
