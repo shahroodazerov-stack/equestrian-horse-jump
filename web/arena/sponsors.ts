@@ -80,7 +80,7 @@ const houses=[
  // Old shutters of the Eixample, tobacco brown.
  'CASA FONTSERÈ||57472f|efe3c6|3|paint',
  // The name of the show itself, as on the boards of the hall (bercy-signs.ts).
- 'GP PARIS|Accor Arena|131417|f4f3ef|1|paint'
+ 'GP PARIS|Paris Bercy|131417|f4f3ef|1|paint'
 ].map((s):House=>{const [name,line,paper,ink,face,skin]=s.split('|');return {name,...(line?{line}:{}),paper:'#'+paper,ink:'#'+ink,face:+face as 0|1|2|3,skin:skin as Skin}})
 export const houseOf=(site:number)=>houses[site]??houses[10]
 // name | small line | hand | figure
@@ -94,7 +94,7 @@ const local:Record<number,string>={
  6:'CHANTIER NAVAL BOSIO||0|1;Pâtisserie Rosalba||3;Garage de la Darse|depuis 1956|2;Fleurs Olivero||1|7',
  7:'AL WAJBA FARM|Hay & Dates|0;Bin Jaber Saddlery||1;Desert Rose Veterinary||2|5;SOUQ LEATHER HOUSE||0',
  8:'BOUCHERIE JUNOD|Meyrin|0;Sellerie Favre-Blanc||1;Garage Bochet|toutes marques|2;Fromagerie du Salève||3|3',
- 9:'Garrod & Sons|Farriers, SW1|1;THE PHEASANTRY DAIRY||0;Bellamy Horseboxes||2;Tite Street Framing||3',
+ 9:'Garrod & Sons|Farriers, SW1|1;FLOOD STREET DAIRY||0;Bellamy Horseboxes||2;Tite Street Framing||3',
  10:'STREETER’S HAY|Bolney|0;Wealden Horseboxes||2;The Queen’s Head|Sunday roast|1;Akehurst Fencing|and gates|0|2',
  11:'Pépinières Lamoureux||1|7;SELLERIE DU MANÈGE||0;Transports Auvray||2;Hôtel du Vieux Tilleul||3',
  12:'SELLERIE CONDÉAU|Gouvieux|0;Crème & Fils|glaces|3;Clinique de l’Oise||2|5;Foin Marchandot||0',

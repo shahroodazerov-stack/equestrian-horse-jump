@@ -57,7 +57,9 @@ export function ringCrew(c:Course|undefined,round:Round,things?:readonly {x:numb
    const a=w.line[i],b=w.line[i+1],l=hypot(b.x-a.x,b.z-a.z)||1,to=atan2(b.x-a.x,b.z-a.z),turn=(from:number,to_:number,q:number)=>from+atan2(sin(to_-from),cos(to_-from))*ease(q)
    g.x=a.x+(b.x-a.x)*left/l;g.z=a.z+(b.z-a.z)*left/l
    // Round a corner, and at the fence, nobody turns on the spot.
-   const next=w.line[i+2];g.yaw=turn(face,to,after/.5);if(next&&l-left<.5)g.yaw=turn(to,atan2(next.x-b.x,next.z-b.z),.5-(l-left));else if(i&&left<.5)g.yaw=turn(atan2(a.x-w.line[i-1].x,a.z-w.line[i-1].z),to,.5+left)
+   const next=w.line[i+2];let way=to;if(next&&l-left<.5)way=turn(to,atan2(next.x-b.x,next.z-b.z),.5-(l-left));else if(i&&left<.5)way=turn(atan2(a.x-w.line[i-1].x,a.z-w.line[i-1].z),to,.5+left)
+   // The first corner may come before he has turned out of his place: then he turns into both at once.
+   g.yaw=turn(face,way,after/.8)
    g.yaw=turn(g.yaw,w.face,(after-all+.35)/.6)
    g.going=ease(after/.45)*ease((all-after)/.4);g.step=d/(twoSteps(g.phase,true)*g.size)*2*PI+n;g.bends=ease((after-all-.25-.2*e)/.7)*(1-ease((after-all-4.2-.6*e)/.9))
   };g.walk(0);out.push(g)
