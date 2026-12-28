@@ -49,9 +49,11 @@ function stone(o:Look){
     // Beds: thin dark lines that run round the head of a rock. Under them the rain has drawn furrows down the face.
     float along_=k>.5?at_.z:at_.x,up_=smoothstep(.42,.72,v+.10*sin(along_/31.)+.06*sin(along_/13.7+2.));vec3 run_=k>.5?t1:t2;
     // Two bare domes behind the gate have neither joints nor stains: an even honey-coloured wall up to a line, and over it a dark cap.
-    float bare_=step(.01,lit_.w);if(bare_>.5){up_=smoothstep(-1.5,2.5,at_.y-lit_.w*63.75+2.4*(wide_.b-.5)+1.2*sin(along_/17.));rock=mix(${v3(o.bare??[.240,.162,.091])},rock,.10);lean_*=.2;}
-    vec2 on_=vec2((k>.5?p.x:p.y)*${(LONG/48).toFixed(4)},(at_.y+1.1*sin(along_/23.)+.5*sin(along_/9.1))/48.);vec3 be_=texture2D(comb_,on_).rgb,fl_=texture2D(flute_,on_).rgb;
-    rock*=mix(1.,bare_>.5?pow(be_.b*2.,1.5):be_.b*2.,up_)*mix(1.,fl_.b*2.,1.-up_)*mix(1.05,.86,up_);lean_+=(up*(be_.g*2.-1.)+run_*(be_.r*2.-1.))*mix(1.15,1.5,bare_)*up_+(up*(fl_.g*2.-1.)+run_*(fl_.r*2.-1.))*1.25*(1.-up_);
+    float bare_=step(.01,lit_.w);if(bare_>.5){up_=smoothstep(-1.5,2.5,at_.y-lit_.w*63.75+2.4*(wide_.b-.5)+1.2*sin(along_/17.));rock=mix(${v3(o.bare??[.240,.162,.091])},rock,.10);lean_*=.1;}
+    // The domes are seen from the ring alone: their grooves hang straight for whoever stands there, however the face bulges.
+    if(bare_>.5){along_=atan(at_.x,at_.z)*345.;run_=normalize(vec3(at_.z,0.,-at_.x));}
+    vec2 on_=vec2(bare_>.5?along_/48.:(k>.5?p.x:p.y)*${(LONG/48).toFixed(4)},(at_.y+1.1*sin(along_/23.)+.5*sin(along_/9.1))/48.);vec3 be_=texture2D(comb_,on_,-.8*bare_).rgb,fl_=texture2D(flute_,on_,-.8*bare_).rgb;
+    rock*=mix(1.,bare_>.5?pow(be_.b*2.,1.2):be_.b*2.,up_)*mix(1.,fl_.b*2.,1.-up_)*mix(1.05,.86,up_);lean_+=(up*(be_.g*2.-1.)+run_*(be_.r*2.-1.))*mix(1.15,1.5,bare_)*up_+(up*(fl_.g*2.-1.)+run_*(fl_.r*2.-1.))*1.25*(1.-up_);
     // Close by it is knobbly and pitted, more in some places than in others, and the pits hold the dark crust of the desert.
     vec3 k3=texture2D(worn_,(k>.5?at_.zy:at_.xy)*mat2(.921,.389,-.389,.921)/4.3).rgb;float pit_=smoothstep(.25,.75,wide_.b*.6+w2.g*.4);
     rock*=mix(1.,k3.b*k3.b*2.2,.35+.45*pit_);lean_+=((k>.5?t1:t2)*(k3.g*2.-1.)+up*(k3.r*2.-1.))*(.30+.45*pit_);
@@ -67,13 +69,13 @@ function stone(o:Look){
     {vec3 d=directionalLights[0].direction;sun_=mix(1.,smoothstep(.15,.85,lit_.y),smoothstep(.90,.985,dot(d,mat3(viewMatrix)*${dir(o.suns[0])})));sun_*=mix(1.,smoothstep(.15,.85,lit_.z),smoothstep(.90,.985,dot(d,mat3(viewMatrix)*${dir(o.suns[1])})));}
     #endif
     // The face of a dome is open to sun and sky: what is dark there is no wider than a crack.
-    if(bare_>.5)sun_=smoothstep(0.,.55,sun_);
+    if(bare_>.5)sun_=mix(.42,1.,smoothstep(0.,.55,sun_));
    }`)
    .replace('#include <normal_fragment_maps>','normal=normalize(normal+mat3(viewMatrix)*lean_);')
    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=.3;material.specularF90=.08;')
    // In the shade the rubble at the foot is lit by the sand before it, not by the blue above. A wall that looks out over the bright sand
    // gets far more of that light than one in a cleft: in the photograph of the ring it is two and a half times as light.
-   .replace('#include <aomap_fragment>','{float o=mix(mix(lit_.w>.01?.30:.12,1.,lit_.x*lit_.x*(1.5-.5*lit_.x)),mix(.26,1.,lit_.x),loose_)*(1.+1.9*(1.-abs(normalize(n_).y)))*mix(1.,2.5,smoothstep(.22,.62,lit_.x)*(1.-loose_));reflectedLight.indirectDiffuse*=o*mix(vec3(1.06,.985,.99),vec3(1.26,1.,.70),loose_);reflectedLight.indirectSpecular*=o;reflectedLight.directDiffuse*=sun_;reflectedLight.directSpecular*=sun_;}')
+   .replace('#include <aomap_fragment>','{float o=mix(mix(lit_.w>.01?.45:.12,1.,lit_.x*lit_.x*(1.5-.5*lit_.x)),mix(.26,1.,lit_.x),loose_)*(1.+1.9*(1.-abs(normalize(n_).y)))*mix(1.,2.5,smoothstep(.22,.62,lit_.x)*(1.-loose_));reflectedLight.indirectDiffuse*=o*mix(vec3(1.06,.985,.99),vec3(1.26,1.,.70),loose_);reflectedLight.indirectSpecular*=o;reflectedLight.directDiffuse*=sun_;reflectedLight.directSpecular*=sun_;}')
  }
  m.customProgramCacheKey=()=>'crags'+JSON.stringify(o);return distant(m,o.murk,1)
 }

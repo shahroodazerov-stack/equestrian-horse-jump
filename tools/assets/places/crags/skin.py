@@ -26,34 +26,37 @@ grain=.055*cloud(.35)+.035*cloud(.16)+.10*cloud(1.1)
 # Nothing in stone is round or straight: every line is drawn on a grid that is a little out of true.
 wx=.20*cloud(1.5)+.10*cloud(.55)+.05*cloud(.25);wy=.17*cloud(1.4)+.09*cloud(.5)+.04*cloud(.22)
 # --- flutes ---
-h=np.zeros((N,N));bend=.45*cloud(11,8);X=x+bend+.45*wx;c=0.
-some=clip(cloud(13,22)*1.6+1.05,0,1)                                                  # here the face is fluted, there it is smooth
-while c<S-.5:
-    w=r.uniform(.17,.36);d=w*r.uniform(1.,1.8);l=r.uniform(8,46);t=r.uniform(0,S);reach=clip((l/2-np.abs(wrap(y-t+2.*bend)))/5.,0,1)
-    h-=d*reach*np.exp(-np.abs(wrap(X-c)/w)**1.6);c+=r.choice([.62,.85,1.1,1.5],p=[.25,.35,.27,.13])
-h*=some*(.6+.4*clip(cloud(1.6,3)+.6,0,1.4))
-joint=np.zeros((N,N));q=1.
-while q<S-1:
-    line=wrap(y+wy*.8-q+.45*cloud(12));gate=clip(cloud(5,30)*2.4+.1,0,1);w=r.uniform(.05,.13);joint=np.maximum(joint,gate*np.exp(-(line/w)**2));h+=.12*gate*np.tanh(line/.2)*np.exp(-np.abs(line)/1.8);q+=r.choice([1.7,2.8,4.5,7.])
-h-=.22*joint
-scar=clip((cloud(4.5,3.2)-.55)*6,0,1);h-=.16*scar+.10*scar*cloud(.9);h+=.12*cloud(2.2,1.4)+.075*cloud(.8,.5)+.05*cloud(.3)+.035*cloud(.15)
-light=shade(h,1.,((.3,2.4),(1.,1.2)))*(1+.10*cloud(1.4,14))*(1+.08*cloud(5))*(1+.07*cloud(.3))*(1-.30*joint);save('flute',h,light,.62)
+# Rills a hand to a pace apart run down the whole face, some for three metres and some for twenty. Water has left each of them another
+# shade, pale salt beside brown crust. Beds cross them, and at some of those the rills are nicked.
+bend=.30*cloud(9,14)+.10*cloud(2.2,5);X=(x+bend+.35*wx)%S;some=clip(cloud(6,13)*1.4+1.05,.15,1)*(.75+.25*cloud(1.6,3))
+lanes=[0.]
+while lanes[-1]<S-.9:lanes.append(lanes[-1]+r.choice([.26,.40,.58,.85],p=[.30,.34,.24,.12]))
+lanes.append(S);lanes=np.array(lanes);n=len(lanes)-1;wide=np.diff(lanes);i=clip(np.searchsorted(lanes,X,side='right')-1,0,n-1);u=(X-lanes[i])/wide[i]
+long_=nd.gaussian_filter1d(r.standard_normal((N,n)),2.6/px,axis=0,mode='wrap');long_/=long_.std();deep=clip(.55+.5*long_,0,1.4)     # how deep each is cut, from height to height
+ink=nd.gaussian_filter1d(r.standard_normal((N,n)),4.5/px,axis=0,mode='wrap');ink/=ink.std()
+take=np.arange(N)[:,None];d=deep[take,i];h=some*d*wide[i]*.78*(np.sqrt(clip(1-(2*u-1)**2,0,1))-1)
+stain=.55*ink[take,i]+.55*cloud(.17,7)*2+.45*cloud(.5,11)*2
+joint=np.zeros((N,N));nick=np.zeros((N,N));q=.6
+while q<S-.5:
+    line=wrap(y+1.3*wy-q+.75*cloud(9));gate=clip(cloud(2.2,30)*2.0+r.choice([-.6,-.2,.5],p=[.45,.4,.15]),0,1);w=r.uniform(.03,.075)
+    joint=np.maximum(joint,gate*np.exp(-(line/w)**2));nick=np.maximum(nick,np.exp(-(line/.16)**2)*clip(cloud(.5,30)*2,0,1));h+=.09*gate*np.tanh(line/.12)*np.exp(-np.abs(line)/1.1);q+=r.choice([.6,1.1,1.9,3.2],p=[.3,.3,.25,.15])
+h=blur(h,.03)-.13*joint-.12*nick*some
+scar=clip((cloud(4.5,3.2)-.66)*6,0,1);h=h*(1-.6*scar)-.13*scar
+h+=.10*cloud(3.,1.6)+.040*cloud(.7,.5)+.030*cloud(.25,.3)+.022*cloud(.13)
+light=shade(h,1.,((.12,3.),(.35,1.6),(1.1,.7)))*np.exp(.27*stain*(.35+.65*some)+.10*cloud(.35,3.5)*2)*(1+.08*cloud(5))*(1+.05*cloud(.3))*(1+.05*cloud(.13))*(1-.30*joint);save('flute',h,light,.62)
 # --- beds with holes ---
+# Ledges from half a metre to two metres thick, broken off here and there. Wind and salt have eaten each from its head down into tall
+# narrow cells with thin walls between them, crowded in some stretches and missing in others.
 edges=[0.]
-while edges[-1]<S-3.2:edges.append(edges[-1]+r.choice([.7,1.1,1.6,2.3,3.4],p=[.20,.27,.26,.18,.09]))
-edges.append(S);Y=(y+.6*cloud(17,11)+.2*cloud(5,3)+wy)%S;X=(x+wx)%S;h=np.zeros((N,N));notch=np.zeros((N,N));holes=np.zeros((N,N));wide=clip(cloud(8,3)*1.5+.55,0,1)
+while edges[-1]<S-2.6:edges.append(edges[-1]+r.choice([.45,.7,1.1,1.6,2.3],p=[.16,.24,.28,.21,.11]))
+edges.append(S);Y=(y+.7*cloud(15,10)+.28*cloud(4,3)+1.2*wy)%S;h=np.zeros((N,N));notch=np.zeros((N,N));cells=np.zeros((N,N));eaten=clip(cloud(5.5,4)*1.9+.75,0,1)
 for a,b in zip(edges[:-1],edges[1:]):
-    t=b-a;inside=(Y>=a)&(Y<b);k=clip((Y-a)/t,0,1);out=r.uniform(-.55,.55)*min(1,t)      # k: 0 at the head of a bed, 1 at its foot
-    gate=clip(cloud(7,4)*1.8+.55,0,1);h=np.where(inside,out*(.25+.75*gate)+.20*min(t,1.6)*(1-(2*k-.8)**2),h);notch=np.maximum(notch,inside*gate*np.exp(-((1-k)*t/.17)**2))
-    # Cells side by side with thin walls between them, in some stretches of a bed. Beds that are thick have two rows, not quite level.
-    rows=1 if t<1.7 else 2 if t<3 else 3;where=np.clip(cloud(6)[0]*2.2+r.uniform(-.35,.55),0,1)
-    for m in range(rows):
-        c=r.uniform(0,.8);ht=t/rows
-        while c<S-.2:
-            w=ht*r.uniform(.16,.36)+r.uniform(.06,.16);deep=where[int(c/px)%N]*r.uniform(.45,1.)
-            if deep>.12:
-                yc=a+ht*(m+.52)+r.uniform(-.12,.12)*ht;v=ht*r.uniform(.24,.46);box=np.ix_(np.arange(int((yc-3.4)/px),int((yc+3.4)/px))%N,np.arange(int((c-w-.9)/px),int((c+w+.9)/px))%N)
-                u=wrap(X[box]-c)/w;z=wrap(Y[box]-yc)/v;e=1-(np.abs(u)**2.6+np.abs(z)**2.2)**.42;holes[box]=np.maximum(holes[box],clip(e*2.0,0,1)**.8*deep)
-            c+=w*2+r.uniform(.06,.22)+(r.exponential(1.2) if r.random()<.2 else 0)
-h=blur(h,.06)-.36*notch-.62*holes+.13*cloud(2.,1.)+.08*cloud(.8,.45)+.05*cloud(.3)+.035*cloud(.15)
-light=shade(h,1.,((.3,1.9),(1.,1.1)))*(1-.42*holes)*(1-.30*notch)*(1+.12*cloud(6,1.2))*(1+.07*cloud(.3));save('comb',h,light,.50)
+    t=b-a;m=(Y>=a)&(Y<b);k=clip((Y-a)/t,0,1);gate=clip(cloud(3.2,6)*1.9+.5,0,1);out=r.uniform(-.42,.42)*min(1,t)
+    h=np.where(m,out*(.2+.8*gate)+.16*min(t,1.6)*(1-(2*k-.8)**2),h);notch=np.maximum(notch,m*gate*np.exp(-((1-k)*t/r.uniform(.05,.14))**2))
+    c=[0.]
+    while c[-1]<S-.8:c.append(c[-1]+r.choice([.17,.26,.38,.55,.8],p=[.2,.3,.27,.16,.07]))
+    c.append(S);c=np.array(c);n=len(c)-1;X=(x+wx+.25*cloud(2.,1.2)+r.uniform(0,S))%S;i=clip(np.searchsorted(c,X,side='right')-1,0,n-1);u=2*(X-c[i])/np.diff(c)[i]-1
+    top=r.uniform(-.1,.45,n)[i];foot=np.minimum(1.1,top+r.uniform(.25,1.,n)[i]);z=clip((k-top)/np.maximum(foot-top,.05),0,1)
+    cells=np.where(m,clip(1.25-np.abs(u)**2.2*1.35,0,1)*clip(4*z,0,1)**.6*clip(2.2*(1-z),0,1)*r.uniform(.15,1.,n)[i]*(r.random(n)>.18)[i]*eaten,cells)
+cells=blur(cells,.03);h=blur(h,.04)-.26*notch-.42*cells+.13*cloud(2.,1.)+.08*cloud(.7,.4)+.05*cloud(.28)+.035*cloud(.14)
+light=shade(h,1.,((.14,2.4),(.4,1.4),(1.,.7)))*(1-.35*cells)*(1-.30*notch)*np.exp(-.30*eaten+.16*cloud(3.5,1.)*2)*(1+.08*cloud(.3))*(1+.06*cloud(.13));save('comb',h,light,.50)
