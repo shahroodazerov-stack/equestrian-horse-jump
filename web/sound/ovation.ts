@@ -1,5 +1,5 @@
 import {mix} from './takes'
-import type {Packs} from './pack'
+import {lasts,play,type Packs} from './pack'
 import type {Place} from './place'
 import {Sounding} from './sounding'
 // The applause at the end of a ride, as a list of sounds with their times. A clear
@@ -160,16 +160,16 @@ export class Ovation{
    const key=c.group+c.take+c.at.toFixed(3)+c.pan.toFixed(3),take=this.packs.take(c.group,c.take)
    if(this.given.has(key)||!take)continue
    this.given.add(key)
-   const at=start+c.at,late=Math.max(0,now+.01-at),long=Math.min(c.long,(take.buffer.duration-c.from)/c.rate)-late
+   const at=start+c.at,late=Math.max(0,now+.01-at),long=Math.min(c.long,(lasts(take)-c.from)/c.rate)-late
    if(long<.2)continue
    const src=a.createBufferSource(),env=a.createGain(),pan=a.createStereoPanner(),top=amp(c.db-take.loud),from=at+late,rise=late?.12:Math.min(c.rise,long*.4),fall=Math.min(c.fall,long-rise)
-   src.buffer=take.buffer;src.playbackRate.value=c.rate;pan.pan.value=c.pan
+   src.playbackRate.value=c.rate;pan.pan.value=c.pan
    // Equal in power where two pieces meet, and a stop that people make.
    const curve=(down:boolean)=>Float32Array.from({length:24},(_,i)=>top*Math.sin(Math.PI/2*(down?23-i:i)/23))
    env.gain.setValueAtTime(0,now);env.gain.setValueCurveAtTime(curve(false),from,rise);env.gain.setValueCurveAtTime(curve(true),from+long-fall+.001,fall)
    src.connect(env).connect(pan).connect(this.bus)
    this.nodes.keep(src,env,pan)
-   src.start(from,c.from+late*c.rate);src.stop(from+long+.02)
+   play(take,src,from,c.from+late*c.rate);src.stop(from+long+.02)
    this.ends=Math.max(this.ends,from+long);heard?.(c,from)
   }
  }

@@ -4,6 +4,7 @@ import {atHome} from '../../../content/home'
 import {schoolmaster,traitsOf} from '../../../content/horses'
 import {neutral} from '../../../content/horse'
 import {Happens,St,unpackAssists} from '../../../content/ride-events'
+import {between} from '../pace'
 import {bestKey,type Ride} from '../../vault'
 import {segment} from '../../../content/field'
 import {challenge} from '../../../content/pace'
@@ -70,6 +71,7 @@ import {aim,clockDone} from '../../interface/clock-page'
 import {wildDone} from '../../interface/wild-page'
 import {curtain} from '../../interface/curtain'
 import {knownOf} from '../../career/recall/rules'
+import {tidyLater,tidyNow} from '../tidy'
 import {lineLent,lineSaid} from '../../interface/lent-line'
 // A restart goes straight back to the start. The opening shot is for the
 // first look at a course.
@@ -84,6 +86,7 @@ export function begin(again=false){
  // The jump-off again: the first round stands as it was.
  const first=app.outcome?.first;if(once&&!app.grandPrix&&first?.off===app.course)app.grandPrix={course:first.course,line:first.line}
  const still=curtain(app.run?.course,app.course);page('riding');app.pausedSteps=[];quality();prepareRide(app.course,app.horse)
+ if(once)tidyNow()
  lineLent()
  const make=()=>{
   const help=app.lessonAt>=0?helpOf(app.lessonAt,false):helpOn(app.course,app.cfg,version),helped=version>=22&&unpackAssists(help).takeOff
@@ -145,6 +148,7 @@ export function practise(ridden:Run|(()=>Run),course:Course,horse:number){
 }
 export function pause(reason=''){
  if(app.screen==='riding')app.pausedSteps=input.steps.slice()
+ tidyLater()
  page('pause','riding')
  const d=app.run.judge,own=atLiberty(app.run),fence=own??fenceRow()
  panel(tr`Paused`,titleOf(app.course),`${own?'':`<div class="stats">${stat(tr`Time`,timeOf(app.course,app.run.s[26]))}${stat(d?tr`Score`:tr`Faults`,d?app.run.score.toFixed(2)+'%':String(+app.run.s[27].toFixed(1)))}</div>`}
@@ -288,10 +292,11 @@ function honours(r:{status:number,score:number,time:number}){
 // Advance the authoritative 120 Hz simulation between slow presents.
 // The display and the timer consume one elapsed-time accumulator on the
 // same thread. Neither predicts hoof events or advances a paused ride.
-export function advanceRide(live:boolean){
+// until: the moment that the picture shows. Without one it goes on in between.
+export function advanceRide(live:boolean,until=between(performance.now())){
   const rep=!live
   const s=app.run.s
-  const now=performance.now(),delta=(now-app.tickTime)*.001;app.tickTime=now
+  const now=Math.max(until,app.tickTime),delta=(now-app.tickTime)*.001;app.tickTime=now
   // A long first picture before the clock runs takes nothing from anybody: he just goes on.
   if(live&&!app.startWait&&s[25]<0&&(delta>3||now-app.lastDisplay>3000)){app.lastDisplay=now;app.carry=0;return}
   if(live&&!app.startWait&&(delta>3||now-app.lastDisplay>3000)){pause(tr`Display interrupted. The clock is stopped.`);return}

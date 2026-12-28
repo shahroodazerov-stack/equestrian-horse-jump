@@ -40,7 +40,10 @@ test('New numbers take the place of those that were let go',()=>{
 })
 test('A shape thrown away by three but kept by somebody gets its numbers before the card forgets them',()=>{
  const a=numbers(),was=(a.array as Float32Array).slice(),b=card(a);letGo(a);gl.deleteBuffer(b);assert.ok(alive.has(b))
- clean(performance.now());assert.ok(alive.has(b));clean(performance.now()+30000);assert.ok(!alive.has(b));assert.deepEqual(a.array,was)
+ clean(performance.now());assert.ok(alive.has(b));clean(performance.now()+30000);assert.ok(alive.has(b))
+ // Two of them, but one in a second: each waits for the card.
+ const c=numbers(),d=card(c);letGo(c);gl.deleteBuffer(d);const late=performance.now()+130000;clean(late);clean(late+16);assert.equal(+alive.has(b)+ +alive.has(d),1)
+ clean(late+1100);assert.ok(!alive.has(b)&&!alive.has(d));assert.deepEqual(a.array,was);void c
 })
 test('A place: held shapes, shapes with bones and what is drawn in part stay',()=>{
  const root=new T.Group(),shape=()=>{const g=new T.BufferGeometry();g.setAttribute('position',numbers());g.setIndex(new T.BufferAttribute(Uint32Array.from({length:30000},(_,i)=>i%20000),1));return g}
@@ -72,4 +75,9 @@ test('Small lists leave the file that a place came in, and lists somebody writes
  // A file of which most is still wanted is not copied.
  const full=new T.BufferAttribute(new Float32Array(file,0,200000),3),h=new T.BufferGeometry();h.setAttribute('position',full);const other=new T.Group();other.add(new T.Mesh(h))
  for(const _ of moveOut(other,1<<19));assert.equal(full.array.buffer,file)
+})
+test('What a knock moves is there without asking the card',()=>{
+ const gone=(a:unknown)=>!!Object.getOwnPropertyDescriptor(a,'array')?.get,shape=()=>{const g=new T.BufferGeometry();g.setAttribute('position',numbers());g.setAttribute('normal',numbers());for(const a of Object.values(g.attributes))card(a as T.BufferAttribute);return g}
+ const root=new T.Group(),fence=new T.Group(),wing=shape(),border=shape(),wall=shape(),flowers=new T.Mesh(border);fence.userData.fence=true;fence.add(new T.Group().add(new T.Mesh(wing)));flowers.userData.wings=true;root.add(fence,flowers,new T.Mesh(wall))
+ const work=letGoPlace(root);while(!work.next().done);assert.ok(!gone(wing.attributes.position)&&!gone(wing.attributes.normal));assert.ok(!gone(border.attributes.position)&&gone(border.attributes.normal));assert.ok(gone(wall.attributes.position))
 })

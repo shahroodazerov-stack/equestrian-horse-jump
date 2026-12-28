@@ -1,5 +1,5 @@
 import type {Course} from '../../content/courses'
-import type {Packs} from './pack'
+import {lasts,play,type Packs} from './pack'
 import {mix} from './takes'
 import {placeOf,talk,type Place} from './place'
 import {Sounding,awake} from './sounding'
@@ -128,20 +128,20 @@ export class Bed{
   const take=b&&this.packs.take(group,b.take)
   if(!b||!take||b.at<t)return
   const src=this.a.createBufferSource(),env=this.a.createGain(),pan=this.a.createStereoPanner()
-  src.buffer=take.buffer;env.gain.value=db(b.db-take.loud);pan.pan.value=b.pan
-  src.connect(env).connect(pan).connect(this.out);this.nodes.keep(src,env,pan);src.start(now+b.at-t)
+  env.gain.value=db(b.db-take.loud);pan.pan.value=b.pan
+  src.connect(env).connect(pan).connect(this.out);this.nodes.keep(src,env,pan);play(take,src,now+b.at-t)
  }
  private piece(l:Layer,g:Grain,t:number,now:number,to:AudioNode){
   const take=this.packs.take(l.group,g.take)
   if(!take)return
-  const src=this.a.createBufferSource(),env=this.a.createGain(),late=Math.max(0,t-g.at),long=Math.min(g.long,(take.buffer.duration-g.from)/g.rate)-late
+  const src=this.a.createBufferSource(),env=this.a.createGain(),late=Math.max(0,t-g.at),long=Math.min(g.long,(lasts(take)-g.from)/g.rate)-late
   if(long<.05)return
   const k=db(-take.loud),curve=Float32Array.from({length:64},(_,i)=>{const u=late+long*i/63;return k*shape(u/join)*shape((late+long-u)/join)})
-  src.buffer=take.buffer;src.playbackRate.value=g.rate
+  src.playbackRate.value=g.rate
   const at=now+Math.max(0,g.at-t)
   env.gain.setValueCurveAtTime(curve,at,long)
   src.connect(env).connect(to);this.nodes.keep(src,env)
-  src.start(at,g.from+late*g.rate,long*g.rate)
+  play(take,src,at,g.from+late*g.rate,long*g.rate)
  }
  // The ride is over and nobody calls any more: they turn to each other and talk,
  // through the applause and for a while after it.
