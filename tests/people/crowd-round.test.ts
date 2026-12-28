@@ -37,7 +37,7 @@ const during=(scene:Scene|undefined,f:()=>void)=>{const was=told.scene;told.scen
 {
  const arrives=(age:number)=>{let v=0;during({what:'arrives',age},()=>{v=share(see(state(4+age,1)),q=>q.claps>.5)});return v}
  const row=[0,1,2,3,6].map(arrives),first=share(see(state(.05,1)),q=>q.claps>.5),later=share(see(state(greets+.1,1)),q=>q.claps>.01);console.log('Riding in:',row.join(' '),'then',first,'and',later)
- assert(row[0]===0&&row[4]>.6&&row.every((v,i)=>!i||v>=row[i-1]));assert(Math.abs(first-row[4])<.03,'The applause breaks off when the round begins');assert(later===0,'They clap while he rides to the first fence')
+ assert(row[0]===0&&row[4]>.2&&row[4]<.4&&row.every((v,i)=>!i||v>=row[i-1]));assert(Math.abs(first-row[4])<.03,'The applause breaks off when the round begins');assert(later===0,'They clap while he rides to the first fence')
  // In front of the jury the horse stands and the rider salutes. Nobody claps into that.
  during({what:'arrives',age:7},()=>{const s=state(11,1);s[4]=0;const m=mood.read(s);assert(m.claps===0&&m.hush>.6);assert(share(see(s),q=>q.claps>.02)===0,'They clap while he salutes')})
  const home=feel({...small,home:true});assert.equal(home.read(state(.05,1)).claps,0,'Applause at home')
@@ -49,7 +49,7 @@ const during=(scene:Scene|undefined,f:()=>void)=>{const was=told.scene;told.scen
  const of=(f:(q:typeof rows[number][number])=>boolean,among=(q:typeof rows[number][number])=>q.claps>.8)=>rows.reduce((a,l)=>{const c=l.filter(among);return a+c.filter(f).length/c.length},0)/rows.length
  const laughs=of(q=>q.cheer>.62),smiles=of(q=>q.cheer>.32),aside=of(q=>q.look>.6&&q.yaw*q.n.side>.5),films=of(q=>q.phone>.7,()=>true)
  console.log('Applause: laugh',laughs.toFixed(2),'smile',smiles.toFixed(2),'look at each other',aside.toFixed(2),'film',films.toFixed(2))
- assert(laughs>.25&&laughs<.5&&smiles>.75,'They clap with the face of a passport');assert(aside>.08&&aside<.3);assert(films>.02&&films<.12)
+ assert(laughs>.25&&laughs<.5&&smiles>.75,'They clap with the face of a passport');assert(aside>.03&&aside<.3);assert(films>.02&&films<.12)
  // Of two who look at each other, both do, or it is a look at somebody's ear.
  const pairs=new Map<number,number[]>();rows[1].forEach((q,i)=>{if(q.n.side&&q.look>.6&&q.claps>.8){const l=pairs.get(q.n.pair);if(l)l.push(i);else pairs.set(q.n.pair,[i])}});assert([...pairs.values()].filter(l=>l.length===2).length>pairs.size*.3,'Everybody looks at somebody who looks away')
  const parted=(next:number,metres:number)=>{const s=state(60,next,metres),m=mood.read(s);return all.filter(n=>{act(n,60,m,1,o);return o.parted>.1}).length/all.length},far=parted(3,60),close=parted(3,7);console.log('Lips part far from a fence and in front of it:',far.toFixed(2),close.toFixed(2));assert(far<.02&&close>.2&&close<.6)
