@@ -178,9 +178,9 @@ export const evenings:Record<string,Spot>={
  // Athens: the classes of July go on after eight, when it is cool, and the prizes are given when the sun has just gone. Pictures of 2019
  // and 2021 show a mauve sky, the hills dark under it, and the lawn even and green under the four masts. The one on the left behind the
  // gate throws the shadows. The glow lies where the sun went down, over the horse box park.
- athens:{plate:33,turn:-69,sun:[-146,38],rig:{dusk:true,sun:2.3,tint:[1,.99,.95],sky:.42,exposure:1.7,haze:.0004,disc:false,polar:-.55,pale:.5},clouds:false,row:'late',lamps:true,mood:{open:1,cool:.05,sky:.78}},
+ athens:{plate:33,turn:-69,sun:[-146,38],rig:{dusk:true,sun:2.3,tint:[1,.99,.95],sky:.42,exposure:1.7,haze:.0004,disc:false,polar:-.55,pale:.5},clouds:false,row:'late',lamps:true,mood:{bed:[1.5,1.15,1.2],open:1,cool:.05,sky:.78}},
  rome:{plate:24,sun:[149,17],rig:s(4.8,[1.22,.98,.70],.95,1.60,.0003),clouds:false,row:'late',lamps:true},
- alula:{plate:37,sun:[-38,12],rig:s(4.4,[1.20,.98,.74],1.15,1.50,.0006,{pale:-.35,polar:-.48}),clouds:false,row:'late',lamps:true,mood:{open:1.08,cool:.05,sky:.88,canopy:[.8,.8,.5,.002],sap:[.8,.72,.72]}},
+ alula:{plate:37,sun:[-38,12],rig:s(4.4,[1.20,.98,.74],1.15,1.50,.0006,{pale:-.35,polar:-.48}),clouds:false,row:'late',lamps:true,mood:{bed:[1.5,1.15,1.2],open:1.08,cool:.05,sky:.88,canopy:[.8,.8,.5,.002],sap:[.8,.72,.72]}},
  ramatuelle:{plate:25,sun:[72,13],rig:s(5.2,[1.28,1,.58],.85,1.62,.0002),clouds:false,row:'late',lamps:true},
  // Ahead on the left over the river, as at half past five in September: one side of each tower lies
  // in the sun, and in the other the windows are lit. Further round to the left the old warehouse
@@ -193,7 +193,7 @@ export const evenings:Record<string,Spot>={
  // burns, and the lawn is green gold between long bars of shade. From ahead on the left the whole start lay in the shade of the stand.
  calgary:{plate:37,sun:[72,12],rig:s(4.6,[1.28,.97,.64],1.08,1.54,.0005,{pale:-1}),clouds:false,row:'late',mood:{open:1.10,cool:.05,sky:.76}},
  // The heat is over and the day visitors have gone home. The sun stands just over the gums and lies flat across the sand.
- sydney:{plate:37,sun:[55,13],rig:s(4.8,[1.27,.98,.65],1.05,1.52,.0010,{pale:-1}),clouds:false,row:'late',lamps:true,mood:{open:1.08,cool:.05,sky:.86}},
+ sydney:{plate:37,sun:[55,13],rig:s(4.8,[1.27,.98,.65],1.05,1.52,.0010,{pale:-1}),clouds:false,row:'late',lamps:true,mood:{bed:[1.5,1.15,1.2],open:1.08,cool:.05,sky:.86}},
  // Half past nine in June. The sun is almost behind him and has gone from half of the sand: both towers glow
  // under a blue sky with small clouds that are pale gold on the side of the sun, and his shadow runs ahead of him into the shade.
  // With plate 37 whoever rode back towards the sun had half of the picture in plain orange.
@@ -203,10 +203,10 @@ export const evenings:Record<string,Spot>={
  vejer:{plate:42,sun:[108,15],rig:s(4.8,[1.26,.98,.66],1.05,1.52,.0008,{pale:-1}),clouds:false,row:'late',lamps:true,round:[.34,.27,.18],mood:{open:1.08,cool:.05,sky:.88}},
  // Tokyo, the qualifiers: they began at seven in the evening. The sun goes down behind the west stand and the main building, the
  // masts are on already, and the upper rows of the east stand have the last of it.
- tokyo:{plate:41,sun:[-62,12],rig:s(4.4,[1.20,.99,.74],1.18,1.52,.0008,{pale:-1}),clouds:false,row:'late',lamps:true,mood:{open:1.10,cool:.05,sky:.86}},
+ tokyo:{plate:41,sun:[-62,12],rig:s(4.4,[1.20,.99,.74],1.18,1.52,.0008,{pale:-1}),clouds:false,row:'late',lamps:true,mood:{bed:[1.5,1.15,1.2],open:1.10,cool:.05,sky:.86}},
  // Half past six on the same day in May. The haze has eaten the sun but for a warm light from the right, the flaps in the edge of
  // the roof are open, and the boxes with the floods stand in the gaps before the towers.
- shanghai:{plate:38,sun:[72,12],rig:s(3.0,[1.13,1,.86],2.6,1.46,.0012,{pale:.35}),clouds:false,row:'late',lamps:true,mood:{open:1.08,cool:.04,sky:.92}},
+ shanghai:{plate:38,sun:[72,12],rig:s(3.0,[1.13,1,.86],2.6,1.46,.0012,{pale:.35}),clouds:false,row:'late',lamps:true,mood:{bed:[1.5,1.15,1.2],open:1.08,cool:.04,sky:.92}},
  // The end of the day at the sea. The sun lies on the horizon to the right, the green lawn is striped with long
  // shade, and behind the lighthouse stand mauve cloud and a green blue.
  falsterbo:{plate:38,sun:[70,9],rig:s(4.4,[1.27,.98,.64],1.22,1.58,.0008,{pale:-1}),clouds:false,row:'late',lamps:true,mood:{open:1.12,cool:.04,sky:.92,contrast:1.16,balance:[.985,1.02,.995]}},

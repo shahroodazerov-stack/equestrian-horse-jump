@@ -25,6 +25,8 @@ function word(k:Craft,text:string,mat:Mat,x:number,y:number,z:number,w:number,h:
 }
 const both=(k:Craft,fn:()=>void)=>{fn();k.in(0,0,0,fn,{ry:PI})}
 const black=painted(0x17191c,{wear:.2}),white=painted(0xf6f3ea,{wear:.4})
+// Printed letters. Paint that has come off in spots makes a small word unreadable.
+const print=painted(0xf6f3ea,{wear:.04})
 const dark=(c:number)=>{const q=new T.Color(c);return .3*q.r+.59*q.g+.11*q.b<.30}
 type Ask={k:Craft,text:string,end:boolean,a:number,b:number,c:number}
 // On a pier the board hangs on both faces: one in its middle would show only its ends.
@@ -46,9 +48,9 @@ const makes:Record<string,(q:Ask)=>void>={
  // Two peeled posts, a shingle roof and a board on chains.
  timber(q){const {k,b}=q,w=M('oak',0x8a5a34,{wear:.4});for(const s of [-1,1]){k.rod(w,[s*.58,0,0],[s*.56,1.98,0],.085,.07,9);k.beam(w,[s*.56,1.45],[s*.26,1.86],0,.06,.06)}k.box(w,0,1.92,0,1.42,.10,.12);for(const s of [-1,1])k.in(0,2.06,s*.13,()=>k.box(M('shingle',0x8b6a4c,{wear:.3}),0,0,0,1.62,.035,.40,{b:0}),{rx:s*.62});for(const s of [-1,1])k.rod(iron(0x2a2d31),[s*.36,1.87,0],[s*.36,1.70,0],.008,.008,5);sign({...q,c:b},1.52,.94,.32,q.a,w);for(const s of [-1,1])k.ball(M('stone',0x8c877c),s*.60,.05,.02,[.20,.13,.17],8)},
  // A black box as high as a hip, a printed board on top with the word, as at the boards of the ring behind it.
- upright(q){const {k,text}=q,n=painted(0x1b1c1f,{rough:.5,wear:.4}),w=painted(0xeeece6,{rough:.5,wear:.35});k.box(black,0,.012,0,.72,.024,.46,{b:.004});k.box(n,0,.52,0,.60,1.0,.32,{b:.006});k.box(w,0,1.16,0,.74,.24,.045,{b:.004});for(const s of [-1,1])k.box(black,s*.24,1.03,0,.03,.05,.03);both(k,()=>{word(k,text,painted(0x1b1c1f),0,1.16,.024,.62,.15);word(k,'ALFURSAN',white,0,.72,.162,.48,.085);k.box(white,0,.58,.162,.40,.006,.004,{b:0});word(k,'ALULA',white,0,.48,.162,.24,.065)})},
+ upright(q){const {k,text}=q,n=painted(0x1b1c1f,{rough:.5,wear:.4}),w=painted(0xeeece6,{rough:.5,wear:.35});k.box(black,0,.012,0,.72,.024,.46,{b:.004});k.box(n,0,.52,0,.60,1.0,.32,{b:.006});k.box(w,0,1.16,0,.74,.24,.045,{b:.004});for(const s of [-1,1])k.box(black,s*.24,1.03,0,.03,.05,.03);both(k,()=>{word(k,text,painted(0x1b1c1f),0,1.16,.024,.62,.15);word(k,'ALFURSAN',print,0,.72,.162,.48,.085);k.box(print,0,.58,.162,.40,.006,.004,{b:0});word(k,'ALULA',print,0,.48,.162,.24,.065)})},
  // A navy box that narrows towards the top, as sponsors give them, a red plate on it with the word.
- plinth(q){const {k,text}=q,n=painted(0x1b2242,{rough:.45,wear:.3}),r=painted(0xc02b30,{rough:.5,wear:.3}),h=.78;k.cut(n,[[-.52,.02],[.52,.02],[.36,h],[-.36,h]],0,.46,{b:.008});k.box(black,0,.012,0,1.06,.024,.50,{b:.004});k.box(r,0,h+.12,0,.54,.20,.05,{b:.006});for(const s of [-1,1])k.box(black,s*.18,h+.02,0,.03,.06,.03);both(k,()=>{word(k,text,white,0,h+.12,.027,.46,.13);word(k,'MARKOPOULO',white,0,.40,.232,.74,.15)})},
+ plinth(q){const {k,text}=q,n=painted(0x1b2242,{rough:.45,wear:.3}),r=painted(0xc02b30,{rough:.5,wear:.3}),h=.78;k.cut(n,[[-.52,.02],[.52,.02],[.36,h],[-.36,h]],0,.46,{b:.008});k.box(black,0,.012,0,1.06,.024,.50,{b:.004});k.box(r,0,h+.12,0,.54,.20,.05,{b:.006});for(const s of [-1,1])k.box(black,s*.18,h+.02,0,.03,.06,.03);both(k,()=>{word(k,text,print,0,h+.12,.027,.46,.13);word(k,'MARKOPOULO',print,0,.40,.232,.74,.15)})},
  // One smooth block, the word from top to bottom.
  pylon(q){const {k,text,end,a,b,c}=q;k.box(black,0,.03,0,.74,.06,.50,{b:.006});k.box(painted(a,{rough:.3,wear:.2}),0,1.18,0,.44,2.24,.24,{b:.012});k.box(painted(c),-.225,1.18,0,.012,2.24,.246,{b:0});both(k,()=>{word(k,text,dark(a)?white:black,0,1.36,.124,.34,1.62,true);if(end)for(let i=0;i<6;i++)for(let j=0;j<4;j++)k.box((i+j)%2?black:white,-.183+i*.0733,.16+j*.0733,.122,.0733,.0733,.004,{b:0});else k.box(painted(b),0,.27,.122,.44,.22,.004,{b:0})})},
  // What the tour carries with it: a box of sheet in the paint of the show on two white feet, with a horseshoe on both faces, and on its

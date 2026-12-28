@@ -79,7 +79,7 @@ export const soil:Record<string,number[]>={
 export type Lie={loose?:number,crumbs?:number,damp?:number,comb?:number,shade?:readonly [number,number,number]}
 const lies:Record<string,Lie>={
  bercy:{loose:.62,crumbs:.7},palexpo:{loose:.55,crumbs:.6},doha:{loose:.62,crumbs:.4},london:{loose:1,crumbs:.15},stockholm:{loose:.6,crumbs:.35},
- shanghai:{comb:.38,loose:.62,crumbs:.35,shade:[1.02,1,.97]},tokyo:{comb:.5,loose:.8,crumbs:.35,shade:[1.04,1,.94]},sydney:{comb:.22,loose:.55,crumbs:.2},alula:{comb:.12,loose:1,crumbs:.12},
+ shanghai:{comb:.38,loose:.62,crumbs:.35,shade:[1.02,1,.97]},tokyo:{comb:.5,loose:.8,crumbs:.35,shade:[1.04,1,.94]},sydney:{comb:.34,loose:.9,crumbs:.42},alula:{comb:.12,loose:1,crumbs:.12},
  newyork:{loose:.85,crumbs:.12,damp:.12,comb:.25,shade:[.90,1,1.12]},wellington:{loose:.62,crumbs:.4,damp:.25},miami:{loose:.9,crumbs:.18,damp:.2,comb:.15},rio:{loose:.8,crumbs:.2,damp:.3,comb:.3},
  // Fine, rolled and watered between two horses; the ring of the Kralingse Bos is trodden and has bits of bark in it.
  versailles:{loose:.55,crumbs:.06,damp:.16},rotterdam:{loose:.72,crumbs:.24,damp:.30}
