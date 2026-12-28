@@ -28,7 +28,8 @@ const dresses:Record<string,Dress>={
  // Chantilly on a warm weekend in July: people from the town and from Paris in shirts, white, navy and black, the red of the show here and there.
  juillet:{most:[navy,ink,chalk,denim,chalk,midnight,sky,navy],some:[chalk,powder,red,linen,blush,steel,chalk,claret],rare:[coral,royal,tomato,lemon,bottle],share:[.53,.41,.06],white:.40},
  // Chelsea in the first week of August: linen, white shirts and pale blue ones, summer frocks, and blazers only where one is served.
- chelsea:{most:[chalk,chalk,powder,chalk,navy,blush,chalk,linen],some:[denim,chalk,petal,sky,straw,steel,chalk,taupe,lavender],rare:[red,coral,teal,bottle,fuchsia,lemon],share:[.53,.40,.07],white:.60,linens:[0xe5e3db,0xf0efeb,0xdfe5ea,0xeee9df,0xead6d2,0xe4e4e2]},
+ // August in London: as many black and navy dresses as white shirts, and one in four in a print, pink, sky, lilac or green.
+ chelsea:{most:[chalk,navy,powder,ink,chalk,denim,sky,linen,midnight],some:[petal,sky,peony,lavender,pistachio,royal,blush,mint,aqua,mallow,straw,steel],rare:[red,coral,teal,bottle,fuchsia,lemon,tomato,sun],share:[.52,.36,.12],white:.36,linens:[0xe5e3db,0xf0efeb,0xdfe5ea,0xeee9df,0xead6d2,0xe4e4e2]},
  // The coast in the second week of June, when the wind still comes from the sea: navy and black over white, jeans, and red here and there.
  atlantique:{most:[navy,ink,midnight,denim,navy,midnight,soot,coal],some:[chalk,powder,red,steel,royal,chalk,claret,sky],rare:[coral,royal,tomato,lemon,bottle],share:[.66,.28,.06],white:.15},
  // A Grand Prix indoors in December. Two thirds of the hall is black, navy and charcoal and one with the dark of the

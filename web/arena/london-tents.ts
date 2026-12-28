@@ -63,15 +63,19 @@ export function terrace(k:Works,s:Stage,seats:Seating){
 // ---------------------------------------------------------------- the public at the far end
 export function farEnd(k:Works,s:Stage){
  const {b,low}=k,x=-.3,z0=-20.9;pavilion(k,{x,z:z0-11.75,yaw:0,long:50,wide:23.5,eave:4.75,rise:4.5,bay:5,sides:['open','white','white','white'],gable:['white','white'],roof:0xf4f4f0})
- const f=new Face(b,x,0,z0,0);for(let i=0;i<=10;i++)f.box(paint('canvas',0x1c1e2b),-25+i*5-.19,-25+i*5+.19,0,4.6,-.33,.05,'b')
+ const f=new Face(b,x,0,z0,0);for(let i=0;i<=10;i++){f.box(alu(),-25+i*5-.065,-25+i*5+.065,0,4.7,-.22,0,'b');f.box(alu(),-25+i*5-.2,-25+i*5+.2,0,.03,-.31,.09,'b');if(!low)f.box(paint('steel',0x8d9396),-25+i*5-.012,-25+i*5+.012,.1,4.6,0,.008,'')}
  for(let i=0;i<=10;i++)box(k,f,-25+i*5+.5,4.1,-.5)
  bleacher(k,{x,z:z0-1.9,yaw:0,long:48.4,rows:4,first:.34,up:.27,back:.78,blocks:5,full:.93})
  bleacher(k,{x,z:z0-6.2,yaw:0,long:48.4,rows:low?9:12,first:1.72,up:.36,back:.80,blocks:5,full:.96,seat:(_,j)=>j%5===3?0x26437c:0x223b6e,rail:0xb7bcbe,front:navy,frontRail:true})
  // Bark, a runner of green carpet and rubber mats between the boards and the seats, as they lie there.
  const G=paint('canvas',0x1d7f4c),n=low?6:25;for(let i=0;i<n;i++){const t=.82+.3*lot([i,4,7]);b.hue=[t,t,t];b.slab(G,-25+(i+.5)*50/n,.022,-20.05,50/n-.01,.02,1.75,'b')}b.hue=undefined;b.slab(black(),-.3,.018,-21.5,49.6,.03,1.1,'b')
- for(let i=0;i<(low?6:17);i++){const u=-23+46*lot([i,2,5]);k.person(u,.02,-19.2-1.5*lot([i,3,5]),false,lot([i,4,1])<.7?0:PI*2*lot([i,5,5]))}
+ for(let i=0;i<(low?5:13);i++){const u=-11+34*lot([i,2,5]);k.person(u,.02,-19.5-1.3*lot([i,3,5]),false,lot([i,4,1])<.7?0:PI*2*lot([i,5,5]))}
+ // Barriers of galvanised pipe stand behind the boards the whole way.
+ railing(k,new Face(b,-.3,0,-19.12,0),-24.2,24.4,0,0,0xc3c8ca,1.08)
  // The way round the corner: a white fence, and whoever stands there with a glass.
- pickets(k,[-24.4,-18.9],[-24.4,-23.5],{h:.98});pickets(k,[24.3,-18.9],[24.3,-24],{h:.98})
+ // Whoever has no seat stands here, where one hears the horses come round.
+ pickets(k,[-13.2,-19.2],[-14.2,-23.2],{h:.98});for(let i=0;i<(low?6:19);i++){const a=lot([i,6,2]),c=lot([i,7,2]);k.person(-22.6+8.6*((i+.5)/(low?6:19)),.02,-19.65-(i%3)*.62-.4*c,false,(a-.5)*1.1)}
+ pickets(k,[24.3,-18.9],[24.3,-24],{h:.98})
 }
 // ---------------------------------------------------------------- the tent beside the gate
 export function gateEnd(k:Works,s:Stage,seats:Seating){
