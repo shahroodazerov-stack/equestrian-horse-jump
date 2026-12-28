@@ -8,6 +8,7 @@ import {artwork,hasArt,pic} from './fences-paint'
 import {capital,figures} from './numbers-figures'
 import {identity,type Marker} from './identity'
 import {ringLot} from './planters-lot'
+import {lorries} from './real/lots'
 const {PI,sin,cos,min}=Math
 
 // Figures fit a field w by h and stand `z` proud of what carries them.
@@ -283,11 +284,13 @@ const makes:Record<Marker,Make>={
   both(k,()=>{k.cut(a('sun'),arc(0,.54,.325,.325,0,2*PI,36).slice(0,-1),.046,.010,{b:.003});k.cut(a('blue'),arc(0,.54,.225,.225,0,2*PI,30).slice(0,-1),.053,.010,{b:.003});k.bar(a('white'),arc(0,.54,.232,.232,0,2*PI,30).slice(0,-1),.055,.020,.012,true);figure(k,l,painted(0xffffff,{rough:.14,wear:0}),0,.54,.058,.31,.30,.007)})
  }
 }
+// What every ring of today has: a white box that leans back a little, the figure on both faces.
+const box_:Make=(k,l)=>{const m=painted(0xf4f3ee,{wear:.45}),f=painted(black,{wear:.2}),side:P2[]=[[-.17,.0],[.17,.0],[.075,.46],[-.075,.46]];k.in(0,0,0,()=>k.cut(m,side,0,.44,{b:.006}),{ry:PI/2});both(k,()=>k.in(0,.235,.121,()=>figure(k,l,f,0,0,.003,.33,.29,.004),{rx:-.203}))}
 // Stands on the turf at x, z beside the right-hand wing, seen by the horse
 // that comes from +z. In a ring all markers end in one mesh with the planters.
 export function numberMarker(parent:T.Object3D,site:number,label:string,x:number,z:number,low=false){
  const id=identity(site),k=new Craft(low,site*31+label.charCodeAt(0)+label.length*7,low?.5:site===5?.55:.75)
- makes[id.marker](k,label.replace(' • wide','+'),id.paint,site)
+ ;(lorries[site]?box_:makes[id.marker])(k,label.replace(' • wide','+'),id.paint,site)
  // Nobody sets a sign down quite square.
  const at=new T.Matrix4().makeRotationY(.05*sin(site*3+label.charCodeAt(0)*1.7+label.length)).setPosition(x,0,z)
  parent.updateWorldMatrix(true,false)
