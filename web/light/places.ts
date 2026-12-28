@@ -59,7 +59,7 @@ export const spots:Record<string,Spot>={
  aachen:{plate:45,turn:0,sun:[-62,54],rig:day(5.6,[1.04,1,.93],1.20,1.40,.0006,{relief:1,glare:1.05,even:.94,wooded:1}),clouds:[.30,.62,64],mood:{fill:.46,balance:[1.015,.985,1.085],film:[.15,.85,.055,.80],blue:115}},
  // Three on a Sunday in September, when the Grand Prix is ridden. The far end looks south, so the sun stands ahead on
  // the right, over the roof of the grandstand: it lights the lawn, the white stand and the cottonwoods from the side.
- calgary:{plate:45,turn:0,sun:[-124,34],rig:day(5.8,[1.07,1,.91],1.20,1.32,.0005,{relief:1,glare:1.1,even:.94}),clouds:false,mood:{fill:.46,film:[.15,.85,.055,.80],blue:130}},
+ calgary:{plate:45,turn:0,sun:[-124,34],rig:day(5.8,[1.07,1,.91],1.20,1.32,.0005,{relief:1,glare:1.1,even:.94}),clouds:false,mood:{fill:.46,film:[.15,.85,.055,.80],blue:152}},
  // Three on the Sunday of the Horse Show in August, when the Grand Prix is ridden. The sun stands over the white cloth of
  // the Grandstand, which lays its shade on the edge of the lawn, and the whole new stand across from it is in the light.
  dublin:{plate:13,turn:-40,sun:[-74,44],rig:day(5.4,[1.05,1,.93],1.40,1.39,.0006,{relief:.9,glare:1.1,even:.94,wooded:.7}),clouds:[.30,.66,64],mood:{fill:.54,film:[.15,.85,.055,.80],blue:128}},
