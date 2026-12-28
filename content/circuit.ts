@@ -12,7 +12,10 @@ import type {Conditions} from '../web/light/conditions'
 // Where the first ten really stand. Two of them are halls. See docs/arenas.md.
 const open={open:true},terrace={open:true,stand:'terrace'}
 // Stable order in stored replays. Every stop uses the same 90 × 120 m rideable footprint.
-type Stop={city:string,name:string,scene:string,seat:number,trim:number,gold:number,light:string,sand:boolean}&Partial<Ground>
+// `grit` is how much its sand crumbles, 0 to 1: dark feet under the crumbs, as a lens sees them (web/nature/arena-sand.ts).
+// What the ring crew of a place wears: shirt, trousers, cap with its peak, how many have one on and how many a pass.
+export type Crew={top?:number,legs?:number,cap?:[number,number],caps?:number,passes?:number}
+type Stop={city:string,name:string,scene:string,seat:number,trim:number,gold:number,light:string,sand:boolean,hall?:string,was?:number,grit?:number,crew?:Crew}&Partial<Ground>
 export const stops:Stop[]=[
  {city:'Athens',name:'Markopoulo',scene:'athens',seat:0x62b4ce,trim:0x0865ac,gold:0xffc044,light:'Attica sun',sand:false,place:'athens',region:'attica',murk:1.35,flag:'athens',sides:[{},{},{},{stand:'markopoulo'}]},
  {city:'Aachen',name:'Hauptstadion',scene:'cable',screen:{x:-43,y:5.6,z:-84},seat:0x2a55b8,trim:0x174c44,gold:0xd2b366,light:'Summer noon',sand:false,place:'aachen',real:true,region:'soers',murk:1.7,flag:'cable',sides:[{},{stand:'soers'},{},{stand:'soers'}]},

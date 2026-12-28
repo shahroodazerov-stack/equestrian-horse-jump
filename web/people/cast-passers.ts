@@ -49,7 +49,7 @@ export const rings:Record<number,Ring>={
  // Geneva: the hall ends behind the twentieth metre.
  8:{groom:[-17.6,1],steward:[-12.3,-1],president:[-7.9,1],under:board,hand:'cup',rail:{x:-5.3,z:-3.52},wears:{groom:[[jumper,0x8e2a26],[breeches,0x33363c]],steward:[[blazer,0x4c1a26],[chinos,0x4b4e55]],president:[[suit,0x5a5d63]]},dye:[[.060,.055,.060],[.34,.27,.17],[.045,.180,.120]],rain:[0,0,0]},
  // New York
- 21:{groom:[-22.8,-1],steward:[-15.6,-1],president:[-10.2,1],under:()=>director(),hand:'cup',bucket:0x26282b,open:true,rail:{x:-11.2,z:-3.92},wears:{groom:[[jumper,0x767a80],[breeches,0x34465e]],steward:[[blazer,0x9c7a4e],[chinos,0x252d3d]],president:[[suit,0x25365a]]},dye:[[.055,.095,.200],[.29,.045,.050],[.40,.38,.33]],rain:[0x3a4b5c,0x2c3a31,0x16181c]}}
+ 21:{groom:[-22.8,-1],steward:[-15.6,1],president:[-10.2,-1],under:()=>director(),hand:'cup',bucket:0x26282b,open:true,rail:{x:-10.8,z:-3.92,own:.48},wears:{groom:[[jumper,0x767a80],[breeches,0x34465e]],steward:[[blazer,0x9c7a4e],[chinos,0x252d3d]],president:[[suit,0x25365a]]},dye:[[.055,.095,.200],[.29,.045,.050],[.40,.38,.33]],rain:[0x3a4b5c,0x2c3a31,0x16181c]}}
 export const sites=Object.keys(rings).map(Number)
 // Behind the rail on the left, where it bends to the gate.
 export const railing=rings[5].rail

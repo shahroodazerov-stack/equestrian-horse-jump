@@ -52,6 +52,8 @@ export const packed:Record<string,readonly [number,number,number,0|1,0|1,string]
  'crowd/horses-n':[4080,2240,0,1,0,'8c2ead022fe73d0e'],
  'crowd/rail':[2048,4096,0,1,1,'91e4d303c0aa059d'],
  'crowd/rail-relief':[1024,2048,0,1,0,'f5a705f720a91a05'],
+ 'crowd/scans':[2048,2048,8,0,1,'87b8ffbe7083d4ae'],
+ 'crowd/scans-worn':[1024,1024,8,0,0,'4b6eef5eacebeb0c'],
  'crowd/seated':[4096,8192,0,1,1,'c1f5f774974e50e6'],
  'crowd/seated-relief':[2048,4096,0,1,0,'b5e958eb4e77afbb'],
  'crowd/standing':[2048,4096,0,1,1,'f4f78cdaea4ada9a'],
