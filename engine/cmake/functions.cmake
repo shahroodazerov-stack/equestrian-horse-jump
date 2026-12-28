@@ -1,0 +1,82 @@
+# eq_module(physics DEPENDS core)
+#
+# Takes the *.cpp of the folder and of src/ as the library eq_physics, those in
+# tests/ as the program eq_test_physics, each one in bench/ and in tools/ as a
+# program of its own, and those in web/ into the module for the browser.
+set_property(GLOBAL PROPERTY EQ_MODULES "")
+set_property(GLOBAL PROPERTY EQ_WEB_SOURCES "")
+
+function(eq_program target)
+  if(EMSCRIPTEN)
+    target_link_options(${target} PRIVATE -sEXIT_RUNTIME=1 -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=64MB
+      -sMAXIMUM_MEMORY=2GB -sSTACK_SIZE=1MB -sENVIRONMENT=node,worker -sNODERAWFS=1 -Wno-pthreads-mem-growth)
+    if(EQ_THREADS)
+      target_link_options(${target} PRIVATE -sPROXY_TO_PTHREAD -sPTHREAD_POOL_SIZE=8)
+    endif()
+  endif()
+endfunction()
+
+function(eq_module name)
+  cmake_parse_arguments(M "" "" "DEPENDS" ${ARGN})
+  set(dir ${CMAKE_SOURCE_DIR}/${name})
+  file(GLOB sources CONFIGURE_DEPENDS ${dir}/*.cpp ${dir}/src/*.cpp)
+  file(GLOB tests CONFIGURE_DEPENDS ${dir}/tests/*.cpp)
+  file(GLOB programs CONFIGURE_DEPENDS ${dir}/bench/*.cpp ${dir}/tools/*.cpp)
+  file(GLOB web CONFIGURE_DEPENDS ${dir}/web/*.cpp)
+  if(sources)
+    add_library(eq_${name} STATIC ${sources})
+    set(kind PUBLIC)
+  else()
+    add_library(eq_${name} INTERFACE)
+    set(kind INTERFACE)
+  endif()
+  target_link_libraries(eq_${name} ${kind} eq_flags)
+  # The order in which the folders are found does not matter: names are looked up at the end.
+  foreach(d ${M_DEPENDS})
+    target_link_libraries(eq_${name} ${kind} eq_${d})
+  endforeach()
+  if(tests)
+    add_executable(eq_test_${name} ${tests} ${CMAKE_SOURCE_DIR}/cmake/test_main.cpp)
+    target_link_libraries(eq_test_${name} PRIVATE eq_${name} eq_core)
+    eq_program(eq_test_${name})
+    add_test(NAME ${name} COMMAND eq_test_${name})
+  endif()
+  foreach(file ${programs})
+    get_filename_component(short ${file} NAME_WE)
+    set(target eq_${name}_${short})
+    add_executable(${target} ${file})
+    target_link_libraries(${target} PRIVATE eq_${name} eq_core)
+    eq_program(${target})
+  endforeach()
+  set_property(GLOBAL APPEND PROPERTY EQ_MODULES eq_${name})
+  if(web)
+    set_property(GLOBAL APPEND PROPERTY EQ_WEB_SOURCES ${web})
+  endif()
+endfunction()
+
+# The one module for the browser: engine.wasm, with everything that web/*.cpp exports.
+function(eq_finish)
+  if(NOT EMSCRIPTEN)
+    return()
+  endif()
+  get_property(modules GLOBAL PROPERTY EQ_MODULES)
+  get_property(web GLOBAL PROPERTY EQ_WEB_SOURCES)
+  if(NOT web)
+    return()
+  endif()
+  add_executable(engine ${web})
+  # In one piece, so that what only the exports of one module use is found as well.
+  target_link_libraries(engine PRIVATE ${modules})
+  set(common --no-entry -sFILESYSTEM=0 -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=16MB -sMAXIMUM_MEMORY=2GB -sSTACK_SIZE=1MB)
+  if(EQ_THREADS)
+    # Workers need Emscripten's script beside the module.
+    set_target_properties(engine PROPERTIES OUTPUT_NAME engine-threads SUFFIX ".js")
+    # A plain script and not a module: its address is then what the workers start with, in the page as it is while one works on it and when it is packed.
+    target_link_options(engine PRIVATE ${common} -sMODULARIZE=1 -sEXPORT_NAME=equestrianEngine -sENVIRONMENT=web,worker -sEXPORTED_RUNTIME_METHODS=wasmMemory
+      -sINCOMING_MODULE_JS_API=print,printErr -sPTHREAD_POOL_SIZE=Module.helpers -sPTHREAD_POOL_SIZE_STRICT=2 -Wno-pthreads-mem-growth)
+  else()
+    # Alone, without a script: web/engine/engine.ts gives it the few things that it asks for.
+    set_target_properties(engine PROPERTIES SUFFIX ".wasm")
+    target_link_options(engine PRIVATE ${common} -sSTANDALONE_WASM -Wl,--strip-all)
+  endif()
+endfunction()

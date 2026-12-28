@@ -10,5 +10,9 @@
  "world": {
   "from": "3040cb36e204c74d",
   "wasm": "12e762c38239923a"
+ },
+ "engine": {
+  "from": "ed7b4b4c885fe787",
+  "wasm": "99f0c13a970ed122"
  }
 }

@@ -4,15 +4,18 @@
 //   node tools/built.mjs                 says what has to be built again
 // The notes lie in sim/built.json. A finished riding is held by tests/old-rides.ts instead.
 import {createHash} from 'node:crypto'
-import {existsSync,readFileSync,writeFileSync} from 'node:fs'
+import {existsSync,readFileSync,readdirSync,writeFileSync} from 'node:fs'
 import {dirname,join,relative} from 'node:path'
 import {fileURLToPath} from 'node:url'
 const root=join(dirname(fileURLToPath(import.meta.url)),'..'),notes=join(root,'sim/built.json')
 export const engines={
  ride31:['sim/ride31.cpp','tools/compile-ride31.sh'],
  ride35:['sim/ride35.cpp','tools/compile-ride35.sh'],
- world:['sim/world/world.cpp','tools/compile-world.sh']
+ world:['sim/world/world.cpp','tools/compile-world.sh'],
+ engine:['engine/','tools/compile-engine.sh']
 }
+// Of engine/ everything counts that can end in the game. Tests and tools do not.
+const inEngine=(at='engine')=>readdirSync(join(root,at),{withFileTypes:true}).flatMap(f=>f.isDirectory()?/^(out|tests|bench|tools)$/.test(f.name)?[]:inEngine(at+'/'+f.name):/\.(h|inl|cpp|cmake)$|^CMakeLists\.txt$/.test(f.name)?[at+'/'+f.name]:[])
 // The file and everything that it includes from the repository, each one once.
 export function sourcesOf(file,all=new Set()){
  if(all.has(file))return all
@@ -25,10 +28,12 @@ export function sourcesOf(file,all=new Set()){
  return all
 }
 const sum=bytes=>createHash('sha256').update(bytes).digest('hex').slice(0,16)
+// The engine is built twice, for one core and for several.
+const outOf=name=>name==='engine'?['engine.wasm','engine-threads.wasm','engine-threads.js']:[name+'.wasm']
 export function stateOf(name){
  const [source,script]=engines[name],h=createHash('sha256')
- for(const file of [...sourcesOf(source),script].sort())h.update(file+'\0').update(readFileSync(join(root,file))).update('\0')
- return {from:h.digest('hex').slice(0,16),wasm:sum(readFileSync(join(root,'public',name+'.wasm')))}
+ for(const file of [...source==='engine/'?inEngine():sourcesOf(source),script].sort())h.update(file+'\0').update(readFileSync(join(root,file))).update('\0')
+ return {from:h.digest('hex').slice(0,16),wasm:sum(Buffer.concat(outOf(name).map(f=>readFileSync(join(root,'public',f)))))}
 }
 export function stale(){
  const noted=JSON.parse(readFileSync(notes,'utf8'))
