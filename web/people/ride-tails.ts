@@ -5,6 +5,7 @@
 // Lead in the hem holds it down: it comes up slowly and falls back fast.
 import {Matrix4,Vector3} from 'three'
 import {clip,mix} from '../mesh'
+import {engineTails,type EngineTails,type Seams} from '../engine/tails'
 const {sin,cos,PI,floor,max,min}=Math,WIDE=2*PI
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 export const JOINTS=7
@@ -12,7 +13,12 @@ export type Cut={step:number,joints:number,sides:{at:[number,number,number],way:
 // What the ride does to them. saddle: its frame. lift: how far they come up, left and right, 0 to 1.
 // wind: how far they trail when nothing lies under them. swing: over to the right. beat: where the
 // flutter is.
-export type Flying={saddle?:Matrix4,croup?:readonly number[],lift:readonly [number,number],wind:number,swing:number,beat:number}
+export type Flying={saddle?:Matrix4,croup?:readonly number[],lift:readonly [number,number],wind:number,swing:number,beat:number,
+ // The saddle in the world and the second of the ride: from picture to picture they go by their own weight, in the engine.
+ flies?:{home:Matrix4,t:number}}
+// What the engine knows of the tails of one rider. The first picture has them as drawn, the next ones go on from there.
+export type Hung={made?:EngineTails,tried:boolean,clock:number,runs:boolean,world:Matrix4,seams?:Seams,at:Vector3[][]}
+export const hangsUp=():Hung=>({tried:false,clock:-9,runs:false,world:new Matrix4(),at:[[],[]]})
 
 // Height of seat, cantle and back of the horse behind it, metres in the frame of the saddle, from
 // 10 cm in front of the hip backwards. Behind the cantle cloth falls in only half way.
@@ -27,9 +33,9 @@ export function flap(phase:number){
  const u=phase/WIDE-floor(phase/WIDE)
  return u<.58?smooth(u/.58):u<.78?1-smooth((u-.58)/.20):.22*sin(PI*(u-.78)/.22)**2
 }
-export function layTails(cut:Cut,bones:readonly {matrix:Matrix4,matrixWorldNeedsUpdate:boolean}[],first:number,f:Flying){
+export function layTails(cut:Cut,bones:readonly {matrix:Matrix4,matrixWorldNeedsUpdate:boolean}[],first:number,f:Flying,hung?:Hung){
  const inverse=f.saddle?.clone().invert(),m=new Matrix4(),home=new Matrix4(),p=new Vector3(),q=new Vector3(),x=new Vector3(),y=new Vector3(),z=new Vector3()
- cut.sides.forEach((s,side)=>{
+ const lines=cut.sides.map((s,side)=>{
   // The seam goes with the coat: the mean of the joints that pull at it.
   const k=side?1:-1,at=first+side*JOINTS,e=home.elements.fill(0)
   for(const [b,w] of s.pull){const g=bones[b].matrix.elements;for(let i=0;i<16;i++)e[i]+=w*g[i]}
@@ -53,6 +59,12 @@ export function layTails(cut:Cut,bones:readonly {matrix:Matrix4,matrixWorldNeeds
    p.x-=cut.step*sin(a);p.y-=cut.step*cos(a)
    a=min(a+max(0,wave),2.6);angles.push(a);r.x-=cut.step*sin(a);r.y-=cut.step*cos(a);points.push(r.clone())
   }
+  return {home:home.clone(),now,down,flat,way,rest,wide,angles,points,at,k}
+ })
+ const real=weighs(cut,f,hung,lines)
+ cut.sides.forEach((s,side)=>{
+  const {home,now,flat,way,rest,wide,angles,points,at,k}=lines[side]
+  if(real)for(let i=0;i<JOINTS;i++){const a=points[i],b=points[i+1];angles[i]=Math.atan2(a.x-b.x,a.y-b.y)}
   for(let i=0;i<JOINTS;i++){
    const b=bones[at+i];b.matrixWorldNeedsUpdate=true
    if(!i){b.matrix.copy(home);continue}
@@ -60,10 +72,26 @@ export function layTails(cut:Cut,bones:readonly {matrix:Matrix4,matrixWorldNeeds
    // Beside the middle the back of the horse falls away. The tails lie a little apart and swing across.
    y.set(-sin(a),-cos(a),0);const roll=k*.10*lies+.25*f.swing*share
    z.set(0,-sin(roll)*sin(a),cos(roll)).lerp(flat,1-smooth(share*1.6)).normalize();x.crossVectors(y,z).normalize();z.crossVectors(x,y)
-   q.copy(points[i]);q.z=mix(now.z,k*(Math.abs(s.at[2])+.004+.012*share),smooth(share*1.4))+f.swing*.09*share*share+.006*share*sin(f.beat*.8+2.4*share+side*2.6)
+   q.copy(points[i]);q.z=mix(now.z,k*(Math.abs(s.at[2])+.004+.012*share),smooth(share*1.4))+(real?points[i].z-now.z-k*(.006+.003*i)*(i?1:0):f.swing*.09*share*share)+.006*share*sin(f.beat*.8+2.4*share+side*2.6)
    b.matrix.makeBasis(x,y,z).setPosition(q);if(f.saddle)b.matrix.premultiply(f.saddle)
    // From where the joint is in the model: straight down the cloth.
    x.crossVectors(way,wide);m.makeBasis(x,way,wide).setPosition(p.copy(rest).addScaledVector(way,i*cut.step)).invert();b.matrix.multiply(m)
   }
  })
+}
+// Puts the places where the engine has them. Says whether it did.
+function weighs(cut:Cut,f:Flying,h:Hung|undefined,lines:{now:Vector3,down:Vector3,points:Vector3[]}[]){
+ if(!h||!f.saddle||!f.flies){if(h)h.runs=false,h.clock=-9;return false}
+ if(!h.tried){h.tried=true;h.made=engineTails(cut.step,FROM,STEP,over)}
+ const {made}=h,{t,home}=f.flies;if(!made)return false
+ const dt=t-h.clock,world=home.clone().multiply(f.saddle),seams:Seams={at:lines.map(l=>l.now),way:lines.map(l=>l.down),croup:f.croup??[0,0]}
+ let real=h.runs
+ if(dt>0&&dt<.12&&h.seams){
+  made.saddle(0,h.world,h.seams);made.saddle(1,world,seams)
+  if(!h.runs){made.begin(h.at,dt);h.runs=true}
+  made.step(dt,t);real=true
+ }else if(dt)h.runs=real=false
+ if(real)lines.forEach((l,s)=>made.show(s,l.points))
+ h.at=lines.map(l=>l.points.map(p=>p.clone()));h.world.copy(world);h.seams={at:seams.at.map(v=>v.clone()),way:seams.way.map(v=>v.clone()),croup:[...seams.croup]};h.clock=t
+ return real
 }

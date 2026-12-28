@@ -737,7 +737,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    // The tails of the coat: up while he goes with the stride, down on the horse when it lands. In the trot
    // twice and half as high. Over a fence they fly, and the landing throws them once more.
    tails:dress?{saddle:fall||afoot||way?.afoot?undefined:spine,croup:croupOf(inverse),lift:sx.map((_,i)=>clip(carriage*gait.canter*active*.62*flap(phase-.9-.22*i)+active*gait.trot*loadBlend*.24*flap(2*phase-.6-.4*i)+active*walk*.05*flap(phase+pi*i)+.80*openUp+2.2*wave_.hem)) as [number,number],
-    wind:clip(speed/11)*.55+.35*openUp,swing:clip(-2.6*behind.roll-.9*bend*clip(speed/6),-1,1),beat:behind.flutter}:undefined},!!fall||!!afoot||!!way?.afoot)
+    wind:clip(speed/11)*.55+.35*openUp,swing:clip(-2.6*behind.roll-.9*bend*clip(speed/6),-1,1),beat:behind.flutter,flies:byWeight.skirts&&!fall&&!afoot&&!way?.afoot?{home:home.compose(root.position,root.quaternion,unit).clone(),t}:undefined}:undefined},!!fall||!!afoot||!!way?.afoot)
  }
  return {person,rider,torso,back,face,limbs,spare,ride}
 }

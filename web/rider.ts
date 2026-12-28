@@ -33,7 +33,7 @@ import {groomed,shareIn,readGroom,type Groom} from './people/groom'
 import {drape,nearOnly,sew,suitMaterial,suitMesh,type Piece,type Stuff,type Suit} from './people/suit'
 import {readHands,stateOf,SOFT,type Hands} from './people/hands'
 import {pressLeg,roomOf,type Room} from './people/ride-fit'
-import {JOINTS,layTails,type Cut,type Flying} from './people/ride-tails'
+import {JOINTS,hangsUp,layTails,type Cut,type Flying} from './people/ride-tails'
 import {skirtsOf,type Flies} from './people/ride-skirts'
 import {kitOf,standIn} from './people/ride-rivals'
 import {ownCoat,raising} from './costume/raised'
@@ -303,7 +303,7 @@ export function rider(asked:number,mode:number,low:boolean,given:Dressed){
  // back on the boot.
  const irons:(T.Matrix4|undefined)[]=[undefined,undefined]
  function iron(side:number,m?:T.Matrix4){irons[side]=m}
- const skirts_of=skirtsOf()
+ const skirts_of=skirtsOf(),tails_of=hangsUp()
  function drive(torso:T.Object3D,lumbar:T.Matrix4,thoracic:T.Matrix4,head:T.Object3D,limbs:Limb[],life:{gaze:number,raise:number,close:number,swing:number,rise?:readonly [number,number],vents?:readonly [number,number,number,number],flies?:Flies,stir?:readonly [number,number,number,number],tails?:Flying,stood?:number,clock?:number},loose=false){
   clock?.set(life.clock??0)
   torso.updateMatrix();head.updateMatrix()
@@ -352,7 +352,7 @@ export function rider(asked:number,mode:number,low:boolean,given:Dressed){
    // When he folds the cloth runs up over the seat and is drawn together there: rise, left and right.
    {const up=life.rise?.[i]??0;A.makeRotationZ(flown?-flown.off[i]:life.swing*(1+.12*a.k)).setPosition(0,0,0);if(flown)A.premultiply(B.makeRotationX(-1.12*flown.side[i]));if(up)A.multiply(B.makeScale(1+.05*up,1-up,1+.10*up))}n.set(-.07,.09,0);n2.copy(n).applyMatrix4(A);A.setPosition(n.sub(n2));set(at['Tail'+S],B.multiplyMatrices(pelvis,A))
   });falling(coat_,crooked,raised_);if(!bare.value){skirts_(life.stood);hisCoat.rest(bones)}
-  if(dressage&&tailed)layTails(tailed,bones,own.indexOf('TailL1'),life.tails??{lift:[0,0],wind:0,swing:0,beat:0})
+  if(dressage&&tailed)layTails(tailed,bones,own.indexOf('TailL1'),life.tails??{lift:[0,0],wind:0,swing:0,beat:0},tails_of)
   look(crown,life)
  }
  // Where the rein comes out of each fist over the first finger, and which way it goes on.
