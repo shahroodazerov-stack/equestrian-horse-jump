@@ -45,9 +45,8 @@ export const arenas:Record<string,readonly Known[]>={
   {what:'the manor house',at:[6,17,185],tall:36,half:98},
   {what:'the chalk horse',at:[356,70,-706],tall:77,half:93}],
  Versailles:[
-  {what:'the palace',at:[0,30,-205],tall:65,half:157},
-  {what:'the fountains',at:[0,12,-112],tall:24,half:41},
-  {what:'the great stables of the town',at:[0,12,153],tall:24,half:107}],
+  {what:'the palace at the end of the canal',at:[8,56,-2820],tall:60,half:300,from:[4,13,62],fov:15},
+  {what:'the public on the great stand',at:[0,11,84],tall:24,half:46}],
  Chantilly:[
   {what:'the castle in the lake',at:[12,24,-140],tall:48,half:68},
   {what:'the great stables',at:[80,25,-50],tall:53,half:60}],

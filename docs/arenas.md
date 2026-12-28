@@ -44,6 +44,12 @@ Real: a lawn of 164 by 66 metres with two round ends, below the level of the par
 
 Now: the whole lawn in its own shape and size, ridden on courses of its own, the steps, boxes, pavilions, houses, boards, flags, fences and trees where the photographs of 2023 to 2026 show them. 945 photographs were looked at. The gate stays at the near round end, where the ride begins. In the real place it has been on the long side since 2023.
 
+## Versailles · Étoile Royale
+
+Real: a sand ring of 110 by 76 metres at the western end of the Grand Canal, built for the summer of 2024 and taken down after it. A great scaffold stand with navy seats at the west end, two stands with a step in their height along the sides, a white rail and boards in petrol, navy, mint and lilac round the sand. The east end is open: a white deck with a pool, two screens on scaffold, the lawn, the canal, and the palace 2.8 kilometres away. Rows of clipped limes and old woods stand round it.
+
+Now: all of that at its size and place, read from an aerial picture of that summer, OpenStreetMap and 581 photographs. The palace is drawn as wide as it is (600 metres), the canal runs up to it, and no fountains play, because none did. The boards have the colours of 2024 with figures and a name of our own. Our riders come in at the middle of the west end, the real ones came in at its corner.
+
 ## Paris · Grand Palais
 
 Real: a nave 189 by 44 metres under glass, 42 metres high, with a dome of about 50 metres over the crossing. Since the restoration the steel has its first colour again, a pale grey-green. ([building](https://artsandculture.google.com/story/eQWhX_cZRM1qIg), [restoration](https://www.dezeen.com/?p=2076888), [history](https://archeyes.com/grand-palais-henri-deglane/), [the show](https://www.parisselectbook.com/en/2026/02/26/saut-hermes-2026-equestrian-excellence-under-the-glass-roof-of-the-grand-palais/))
@@ -112,7 +118,6 @@ Nothing here is written back to the simulation, and a replay shows the same answ
 - The big screen carries the picture that is on air beside the clock (`web/led-wall.ts`). It is the last frame, already made small for the bloom, so it costs one texture read.
 - The flags at the jumps are cloth. They stream after the horse and snap when it lands (`web/jump-flags.ts`), and the flowers beside the fence shake with them (`web/flora.ts`).
 - Four pairs of the ring crew stand at the rail. After the round they jog to the fences that are down.
-- At Versailles jets play on the canal, higher for every clear fence and at full height for a clear round (`web/fountains.ts`). The palace at its far end is drawn twice as large as it is, the way a long lens shows it, and no marquee stands on that axis.
 - For the winner, once nobody can beat him any more, and in the prize-giving paper flies from cannons at the rail (`paper` in the scene is the second from which it falls). At night fireworks go up behind the far stand, and at night or in a hall the show lights sweep the ring and find the pair (`web/celebrate.ts`).
 - Gulls by the sea and swallows inland circle above the ring in daylight (`web/answer.ts`).
 

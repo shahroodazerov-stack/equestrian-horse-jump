@@ -1,0 +1,149 @@
+// Floodlight masts as they stand beside real rings: a round steel shaft or a lattice, a head of
+// lamps bolted to a frame, a ladder, a cable tray. All masts of one ring are two meshes, steel and glass.
+//
+//   masts(scene,[{x:-50,z:-52,h:31,lamps:{cols:8,rows:5}}],{lit:night,low})
+import * as T from 'three'
+import {group} from '../../mesh'
+import {Body,type P3} from '../body'
+import {paint,settle} from '../surfaces'
+
+const {sin,cos,PI,hypot,atan2,max,min,round}=Math
+export type MastPlan={
+ x:number,z:number
+ // Height of the middle of the lamps, and of the ground the mast stands on.
+ h:number,ground?:number
+ pole?:'tube'|'lattice'|'square'
+ // Diameter at the foot and under the head.
+ foot?:number,neck?:number
+ colour?:number
+ // Lamps across and up. gap is the distance between them, size the width of one.
+ lamps:{cols:number,rows:number,gap?:readonly [number,number],size?:number,form?:'round'|'led',staggered?:boolean}
+ // The point on the sand they look at, and lamps that look elsewhere: [column, row, x, z].
+ aim?:readonly [number,number],toe?:number
+ deck?:boolean,ladder?:boolean,rod?:number
+ // Lamps that are off or burnt out, counted from the lower left.
+ dead?:readonly number[]
+ // Lamps without yoke, ballast and bolts: for masts that nobody comes near.
+ plain?:boolean
+ // Kelvin, 5600 if not given. Old metal halide lamps differ from each other.
+ white?:number,uneven?:number
+}
+const hash=(a:number,b=0)=>{const s=sin(a*12.9898+b*78.233)*43758.5453;return s-Math.floor(s)}
+// Colour of a lamp near daylight: warmer below 5600 K, bluer above.
+const kelvin=(k:number):P3=>{const t=(k-5600)/1000;return t<0?[1,1+.085*t,1+.2*t]:[1-.075*t,1-.03*t,1]}
+
+// What the glass does: `heart` is the light of a point, already coloured.
+class Lens{
+ p:number[]=[];n:number[]=[];c:number[]=[]
+ face(at:(u:number,v:number,d?:number)=>P3,n:P3,u:number,v:number,r:number,tint:P3,sides:number,form:'round'|'led',yaw:number){
+  const push=(q:P3,k:number,m:P3=n)=>{this.p.push(...q);this.n.push(...m);this.c.push(tint[0]*k,tint[1]*k,tint[2]*k)}
+  if(form==='led'){
+   // Three slim modules side by side, each a grid of small lenses that blur into one bright band.
+   for(let i=-1;i<2;i++){const w=r*.29,x=u+i*r*.66,q=(s:number,t:number)=>at(x+s*w,v+t*r*.86,.01),A=q(-1,-1),B=q(1,-1),C=q(1,1),D=q(-1,1),M=q(0,0);for(const [a,b] of [[A,B],[B,C],[C,D],[D,A]]){push(M,1);push(a,.5);push(b,.5)}}
+   return
+  }
+  // A bowl: its foot faces the sky, its brow the ground.
+  const o=at(u,v),ring=(a:number,k:number)=>at(u+r*k*cos(a),v+r*k*sin(a),-(1-k)*r*.42),turn=(q:P3,k:number)=>{const m=[0,1,2].map(i=>n[i]-(q[i]-o[i])/r*k),l=hypot(...m);return m.map(t=>t/l) as unknown as P3}
+  for(let i=0;i<sides;i++){
+   const a=2*PI*i/sides,b=2*PI*(i+1)/sides,A=ring(a,.42),B=ring(b,.42),C=ring(a,1),D=ring(b,1),low=(e:number)=>.16+.13*max(0,-sin(e+yaw))
+   const nA=turn(A,.7),nB=turn(B,.7),nC=turn(C,.8),nD=turn(D,.8);push(at(u,v,-r*.42),1);push(A,.55,nA);push(B,.55,nB);push(A,.55,nA);push(C,low(a),nC);push(D,low(b),nD);push(A,.55,nA);push(D,low(b),nD);push(B,.55,nB)
+  }
+ }
+}
+function glass(lit:boolean,level:number){
+ const m=new T.MeshStandardMaterial({color:lit?0x77756e:0xd8dee0,roughness:.16,metalness:lit?.2:.75,emissive:0xffffff})
+ m.name='Lamp glass';const power={value:level}
+ m.onBeforeCompile=s=>{
+  s.uniforms.power_=power
+  s.vertexShader='attribute vec3 heart;varying vec3 vHeart;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvHeart=heart;')
+  s.fragmentShader='varying vec3 vHeart;uniform float power_;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>',lit?'totalEmissiveRadiance=vHeart*(1.5+34.*dot(vHeart,vHeart)*.333)*power_;':'diffuseColor.rgb*=.12+.55*vHeart.g;totalEmissiveRadiance=vec3(0.);')
+ }
+ m.customProgramCacheKey=()=>'real-mast'+lit;return m
+}
+const zinc=()=>paint('zinc',0xb9bfc1),drum=()=>paint('steel',0x4b5257),cable=()=>paint('steel',0x1a1c1e)
+
+function lattice(b:Body,at:(x:number,y:number,z:number)=>P3,y0:number,y1:number,w0:number,w1:number,low:boolean){
+ const n=round((y1-y0)/((w0+w1)*(low?1.1:.62))),half=(y:number)=>(w0+(w1-w0)*(y-y0)/(y1-y0))/2,m=zinc(),p=(i:number,y:number)=>{const s=half(y),[a,c]=[[-1,-1],[1,-1],[1,1],[-1,1]][i%4];return at(a*s,y,c*s)},sides=low?4:6
+ for(let i=0;i<4;i++){
+  b.pipe(m,[p(i,y0),p(i,y1)],.07,sides)
+  for(let k=0;k<n;k++){const a=y0+(y1-y0)*k/n,c=y0+(y1-y0)*(k+1)/n;b.pipe(m,k%2?[p(i,a),p(i+1,c)]:[p(i+1,a),p(i,c)],.03,low?3:5);if(k%2===0)b.pipe(m,[p(i,a),p(i+1,a)],.03,low?3:5)}
+ }
+}
+export function buildMast(b:Body,g:Lens,k:MastPlan,low:boolean){
+ const [ax,az]=k.aim??[0,0],yaw=atan2(ax-k.x,az-k.z),s=sin(yaw),c=cos(yaw),G=k.ground??0,at=(x:number,y:number,z:number):P3=>[k.x+x*c+z*s,G+y,k.z-x*s+z*c]
+ const {cols,rows,form='round',size=form==='led'?.62:.56,staggered=false}=k.lamps,gx=k.lamps.gap?.[0]??size*1.22,gy=k.lamps.gap?.[1]??size*1.3
+ const H=k.h-G,W=(cols-1)*gx/2+size*.62,V=(rows-1)*gy/2+size*.3,neckY=H+(k.pole==='lattice'?-V-.3:V*.72),foot=k.foot??.42+H*.013,neck=k.neck??foot*.5,skin=paint('steel',k.colour??0xa9b0b3),n=low?8:18
+ // Footing: a round concrete collar that stands out of the paving, holding-down bolts, a base plate.
+ b.turn(paint('concrete',0xb4b0a6),k.x,k.z,[[foot*1.25,G],[foot*1.25,G+.22],[foot*1.1,G+.26],[0,G+.26]],low?8:16)
+ if(k.pole==='lattice')lattice(b,at,.2,neckY,foot*3.4,neck*3.2,low)
+ else{
+  const R=(y:number)=>(foot+(neck-foot)*y/neckY)/2
+  if(k.pole==='square')b.bar(skin,at(0,.2,0),at(0,neckY,0),foot*.8,foot*.8)
+  else b.turn(skin,k.x,k.z,[[R(0),G+.26],[R(neckY*.5),G+neckY*.5],[R(neckY),G+neckY],[0,G+neckY+.03]],n)
+  if(!low){
+   b.turn(skin,k.x,k.z,[[R(0),G+.27],[foot*.92,G+.28],[foot*.92,G+.32],[R(0),G+.33]],n)
+   for(let i=0;i<10;i++){const a=2*PI*i/10+.2;b.slab(zinc(),k.x+foot*.8*sin(a),G+.36,k.z+foot*.8*cos(a),.05,.1,.05,'b')}
+   // Sections are bolted together where a lorry could carry no longer piece.
+   for(let y=9.4+hash(k.x)*1.2;y<neckY-2;y+=9.6)b.turn(skin,k.x,k.z,[[R(y),G+y-.1],[R(y)+.07,G+y-.09],[R(y)+.07,G+y-.01],[R(y)+.07,G+y+.01],[R(y)+.07,G+y+.09],[R(y),G+y+.1]],n)
+   // The door to the switchgear, the tray that takes the cables up, and its brackets.
+   b.slab(paint('steel',0x8f979a),...at(0,1.35,-R(1.3)-.02),.32,.9,.08)
+   for(let i=0;i<4;i++)b.pipe(cable(),[at(-.09+i*.06,1.8,-R(1.8)-.035),at(-.09+i*.06,neckY,-R(neckY)-.035)],.017,3)
+   if(k.ladder!==false){const q=(x:number,y:number)=>at(x,y,-R(y)-.2);for(const x of [-.2,.2])b.pipe(zinc(),[q(x,3.2),q(x,neckY)],.02,4);for(let y=3.4;y<neckY;y+=.6)b.bar(zinc(),q(-.2,y),q(.2,y),.024,.024,false);for(let y=3.4;y<neckY;y+=2.4)b.bar(zinc(),at(0,y,-R(y)),q(0,y),.36,.05,false)}
+  }
+ }
+ // The head leans towards the sand, but never so far that a lamp could blind the far stand.
+ const run=hypot(ax-k.x,az-k.z),lean=min(.62,.5*atan2(H,run)),ca=cos(lean),sa=sin(lean),off=.36+neck/2,face=(u:number,v:number,d=0):P3=>at(u,H+v*ca-d*sa,off+v*sa+d*ca),N:P3=[s*ca,-sa,c*ca]
+ const steel=skin
+ for(let j=0;j<rows;j++){const v=(j-(rows-1)/2)*gy-size*.55;b.bar(steel,face(-W,v,-.12),face(W,v,-.12),.07,.07);if(!low)b.bar(steel,face(-W,v,-.42),face(W,v,-.42),.05,.05)}
+ const posts=max(2,round(W/1.1)+1);for(let i=0;i<posts;i++){const u=-W+2*W*i/(posts-1);b.bar(steel,face(u,-V-size*.45,-.27),face(u,V,-.27),.08,.08)}
+ for(const y of [-.45,.35])for(const q of [-1,1])b.bar(steel,at(q*neck*.3,H+V*y,neck*.2),face(q*W*.42,V*y,-.3),.09,.09)
+ if(k.deck){const y=-V-1.05,w=W*1.02;b.slab(zinc(),...at(0,H+y,off-.4),.01,.01,.01);const D=(x:number,z:number,h=0)=>at(x,H+y+h,off-.4+z);b.leaf(zinc(),D(-w,-.5),D(w,-.5),D(w,.5),D(-w,.5));for(const [x0,z0,x1,z1] of [[-w,-.5,w,-.5],[-w,.5,w,.5],[-w,-.5,-w,.5],[w,-.5,w,.5]]){b.bar(zinc(),D(x0,z0),D(x1,z1),.05,.12);if(!low){for(const h of [.55,1.08])b.pipe(zinc(),[D(x0,z0,h),D(x1,z1,h)],.02,4);const m=max(1,round(hypot(x1-x0,z1-z0)/1.3));for(let i=0;i<=m;i++){const x=x0+(x1-x0)*i/m,z=z0+(z1-z0)*i/m;b.pipe(zinc(),[D(x,z),D(x,z,1.08)],.02,4)}}}}
+ if(k.rod!==0)b.pipe(zinc(),[at(0,neckY,0),at(0,neckY+(k.rod??2.6),0)],.03,low?3:5,.012)
+ const r=size/2,white=k.white??5600,few=low||!!k.plain
+ for(let j=0;j<rows;j++)for(let i=0;i<cols-(staggered&&j%2?1:0);i++){
+  const u=(i-(cols-1)/2)*gx+(staggered&&j%2?gx/2:0),v=(j-(rows-1)/2)*gy,id=j*cols+i,own=hash(id+k.x*3.1,k.z)
+  // Each lamp is set to its own spot. toe spreads the head over the ring.
+  const a=(k.toe??.05)*u*.16+(own-.5)*.06,e=(hash(id,k.x)-.5)*.07,lamp=(x:number,y:number,d=0):P3=>face(u+x*cos(a)+d*sin(a),v+y+d*e,d*cos(a)-x*sin(a))
+  const tint=kelvin(white+(own-.5)*(k.uneven??(form==='led'?120:700))),off_=k.dead?.includes(id),q:P3=off_?[.03,.03,.03]:tint.map(t=>t*(.86+.2*hash(id,7+k.z))) as unknown as P3
+  if(form==='led'){
+   b.bar(drum(),lamp(0,0,-.13),lamp(0,0,-.01),size,size*.9)
+   if(!few){for(let f=-3;f<4;f++)b.bar(drum(),lamp(f*size*.13,0,-.21),lamp(f*size*.13,0,-.13),.012,size*.8,false);b.bar(steel,lamp(-size*.54,-size*.55,-.1),lamp(-size*.54,.03,-.1),.05,.02);b.bar(steel,lamp(size*.54,-size*.55,-.1),lamp(size*.54,.03,-.1),.05,.02)}
+  }else if(few)b.pipe(drum(),[lamp(0,0,-.34),lamp(0,0,0)],r*.45,6,r*1.03,true)
+  else{
+   // A spun aluminium bowl, its lamp housing behind, a yoke, the ballast box on the frame, a short hood.
+   b.pipe(drum(),[lamp(0,0,-.5),lamp(0,0,-.3)],r*.42,8,r*.5,true);b.pipe(paint('zinc',0x9da5a8),[lamp(0,0,-.3),lamp(0,0,-.2),lamp(0,0,-.07),lamp(0,0,.02)],r*.5,12,r*1.05)
+   for(const q of [-1,1])b.bar(steel,lamp(q*r*1.12,-r*1.05,-.12),lamp(q*r*1.12,.02,-.12),.012,.05);b.bar(steel,lamp(-r*1.12,-r*1.08,-.12),lamp(r*1.12,-r*1.08,-.12),.05,.012)
+   b.slab(paint('steel',0x7d8589),...face(u,v-size*.45,-.42),.2,.12,.1)
+  }
+  g.face((x,y,d=0)=>lamp(x-u,y-v,d),N,u,v,r,q,few?7:12,form,0)
+ }
+ return {top:H+V}
+}
+// A bank that looks into the lens is no picture of forty lamps any more: they run into one white block with a short halo, and
+// the more so the straighter it looks at one. One card for each head, all in one call.
+function glare(list:readonly MastPlan[],level:number){
+ const p:number[]=[],at:number[]=[],way:number[]=[],size:number[]=[]
+ for(const k of list){
+  const [ax,az]=k.aim??[0,0],l=hypot(ax-k.x,k.h,az-k.z),{cols,rows,form='round',size:s=form==='led'?.62:.56}=k.lamps,share=1-(k.dead?.length??0)/(cols*rows),w=(cols-1)*(k.lamps.gap?.[0]??s*1.22)/2+s/2,h=(rows-1)*(k.lamps.gap?.[1]??s*1.3)/2+s/2
+  for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]){p.push(a,b,0);at.push(k.x,k.h,k.z);way.push((ax-k.x)/l,-k.h/l,(az-k.z)/l);size.push(w,h,share)}
+ }
+ const g=new T.BufferGeometry();for(const [name,list_] of [['position',p],['at',at],['way',way],['head',size]] as const)g.setAttribute(name,new T.Float32BufferAttribute(list_,3))
+ const m=new T.ShaderMaterial({name:'Glare of the banks',transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{level:{value:level}},
+  vertexShader:`attribute vec3 at,way,head;varying vec2 on;varying vec3 box;uniform float level;
+   void main(){vec3 to=cameraPosition-at;float far=length(to);to/=far;vec4 q=viewMatrix*vec4(at+to*(head.x+.6),1.);
+    // From beside one sees the bowls and no light.
+    float seen=smoothstep(.05,.75,dot(to,way));vec2 half_=head.xy+vec2(6.5+.02*far);on=position.xy*half_;box=vec3(head.xy,seen*seen*head.z*level);q.xy+=on;gl_Position=projectionMatrix*q;}`,
+  fragmentShader:`varying vec2 on;varying vec3 box;
+   void main(){vec2 o=max(abs(on)-box.xy*.78,0.);float d=length(o),core=exp(-d*d*2.6),halo=pow(max(0.,1.-d/6.6),3.);
+    gl_FragColor=vec4(vec3(1.,.985,.95)*(5.5*core+.22*halo)*box.z,1.);}`})
+ m.userData.emitter=true
+ const o=new T.Mesh(g,m);o.name='Glare of the banks';o.frustumCulled=false;o.renderOrder=7;o.userData.noShadow=true;return o
+}
+export function masts(parent:T.Object3D,list:readonly MastPlan[],{lit=false,low=false,level=1}:{lit?:boolean,low?:boolean,level?:number}={}){
+ const b=new Body(),g=new Lens(),hold=group(parent);hold.name='Floodlight masts';for(const k of list)buildMast(b,g,k,low)
+ b.into(hold);settle(hold)
+ const f=new T.BufferGeometry();f.setAttribute('position',new T.Float32BufferAttribute(g.p,3));f.setAttribute('normal',new T.Float32BufferAttribute(g.n,3));f.setAttribute('heart',new T.Float32BufferAttribute(g.c,3))
+ const lamps=new T.Mesh(f,glass(lit,level));lamps.name='Floodlights';lamps.castShadow=lamps.receiveShadow=false;hold.add(lamps)
+ if(lit)hold.add(glare(list,level))
+ return hold
+}

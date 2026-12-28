@@ -1,0 +1,94 @@
+// The Etoile Royale of Versailles in the summer of 2024, in metres of the ring: x to the right, -z towards the
+// Grand Canal. The rows of trees and the walks are OpenStreetMap (ODbL), the stands, the pool, the screens and the
+// tents were read from an aerial picture of that summer.
+import {rand} from '../mesh'
+import {height,placeOf} from '../estate'
+import type {Plant} from '../groves'
+import {lie,type Spot} from './real/ground'
+import type {Walk} from './real/terrace'
+
+const {abs,hypot,max,min,round}=Math
+// The survey leaves this box to us (`own` in tools/assets/places/sites.py).
+export const box=[-125,-140,125,145] as const
+export const half=38,near=60,far=-50
+// The ring lies on a platform. At its end by the pool a wall of concrete blocks holds it.
+export const edge=-53.5,lawn=-1.45
+// The deck of the pool: from, to, and the water in it.
+export const deck={x0:-23.7,x1:24.3,z0:-79.5,z1:-53.6,water:[-11.6,13.9,-73,-58] as const}
+// Both screens: where the middle of the picture stands and which way it looks.
+export const screens=[{x:-39.2,z:-80.6,yaw:.52},{x:37.6,z:-79.4,yaw:-.58}]
+const rows=[
+ [116.3,16.6,118.3,23.7,119.9,31,120.8,38.4,121.3,45.8,121.1,53.3,120.5,60.7,119.3,68.1,117.5,75.3,115.2,82.4],[-67.2,-58,-66.7,-140],[68.3,-50.4,68.4,-140],[119.6,-140,73,-75],[-106.8,-2.8,-103.6,-10.7,-96.7,-20.2,-85.2,-34.2,-76.8,-41.3],
+ [54.3,-140,54.4,-40,65.2,-32.6,71.4,-27.5,77,-21.9,81.5,-16.8,85.1,-12.1,92.2,-.8,96,6.9,99.2,15.1,101.6,23.3,103.1,30.5,105.1,49.1,104.1,58.9,102.2,70.3,98.6,75.9],[-97.7,73.3,-99.6,66.1,-100.8,58.7,-101.4,51.3,-101,38.5,-97.4,22],
+ [90.3,71.6,92,64.5,93.2,57.3,93.8,50,93.8,42.3,93.3,35.2,92.2,28.3,90.2,20.4,88.1,13.8,85.4,7.5,82.1,1,78.3,-5.2,74,-11.1,68.6,-17.2,58.5,-26.4],[-88.3,25.8,-90.6,35.9,-91.7,48.3,-90.4,61.5,-88.3,70.2],[89.5,-44.7,98.6,-35.4,106.7,-25.3,114.3,-13.2,119.5,-2.8],
+ [-73.1,-140,-74,-67.5,-125,-137.3],[-125,-109.2,-84.3,-54.2],[78.9,-72.3,125,-133.8],[125,-104.6,92.6,-61.3],[95.8,-46.7,125,-86.2],[68.3,-50.4,80.3,-41.3,86.2,-35.9,92.1,-29.7,97.2,-23.6,102.2,-16.6,106.5,-9.5,110.3,-2.2],[49.4,137.3,41.4,141.5,31.6,145],[44.9,129,31.3,135.2],
+ [81,90.5,77.1,97.8,72.4,104.6,68.2,109.2,60.5,116.1],[117.9,102.6,114.8,110.4,111,117.8,106.5,124.9,101.4,131.4,95.6,137.5,86.2,145],[94.1,93.4,88.9,103.3,85,108.9,76.8,118.3,67.3,126.9],[110.1,101.1,100.3,116.8,95.3,123.5,89.8,129.8,83.9,135.7,77.6,141.1],[-86.4,145,-91.2,140.8,-97,134.9,-106.2,123.6,-112.7,112.6],
+ [-116.1,-6.6,-112.5,-14.2,-109,-19.9,-102.6,-28.7,-94.7,-38,-83.3,-48.9],[-117.2,70.5,-118.8,57.9,-118.8,44.7,-116.3,25.7,-114.5,16.6],[-68.7,-11.5,-73.1,-6.7,-81.9,7.6],[-91,3.5,-86.5,-4.3,-75.2,-19.4,-67.4,-26.6],[-53.3,-52.5,-55.2,-59.4,-54.3,-140],[-77.7,138.1,-89.8,126.9,-93.4,123,-97.2,117.4,-103,107.6],
+ [-32.5,144.8,-43.3,140.1,-52.4,134.7],[-46,126.8,-31.9,134.5],[-68.9,123.2,-79.2,112.1,-86.6,101.3],[-76.6,97.6,-73.5,103,-68.5,108.8,-62.4,115]]
+const circle=[-68.5,-36,-79.1,-26.5,-85.5,-18.8,-90.9,-11.1,-96.8,-.4,-101.4,10.5,-104.7,21.2,-107.4,37.7,-107.9,50.9,-106.7,63.7,-101.7,85.3,-94.4,100.6,-88.4,110.3,-77.9,123.2,-64,135.7,-49.1,145],other=[53.3,145,66.4,137,76.3,128.9,84.9,120,94.1,108,103.1,91.2,107.4,79.4,110.7,64.8,112,51.1,111.4,35.8,109.2,22.8,103.6,5.4,99,-4.3,91.3,-16.6,83.9,-25.7,74.3,-35.2]
+// The way round the pool for the lorries of the show, from one side of the circle to the other.
+const loop=[-68.5,-36,-60,-49,-50,-62,-41,-73,-33,-84,-26,-90,-14,-92.5,2,-93,16,-92,27,-88,34,-79,42,-66,52,-57,62,-48,74.3,-35.2]
+const tracks:[number[],number][]=[[circle,6.4],[other,6.4],[loop,5.6],[[-125,-123.8,-71.3,-50.5,-68.5,-36],4.6],[[74.3,-35.2,72.1,-44.8,74.2,-49.5,125,-118.1],4.6],[[-58.7,-140,-59.8,-48.4,-68.5,-36],3.6],[[64.8,-42.6,62.2,-46,62.7,-140],3.6],
+ // The yards behind the corners, and the ways the people come in by.
+ [[-52,60,-55,72,-62,86,-72,104,-80,114],9],[[-44,64,-50,80,-46,98],7],[[46,62,52,74,60,86,58,100,70,124],8],[[44,64,46,84,44,104,30,112,0,113,-30,112,-46,104],6]]
+const pairs=(a:readonly number[]):Spot[]=>Array.from({length:a.length>>1},(_,i)=>[a[2*i],a[2*i+1]])
+const taken=[[-89,-37,-41,69],[41,-37,91,70],[-43,60,42,113],[-45,-90,46,-50],[-59,60,-37,100],[38,60,72,100],[-78,72,-54,100]]
+const off=(p:readonly number[],x:number,z:number)=>{let d=1e9;for(let i=2;i<p.length;i+=2){const a=p[i-2],b=p[i-1],e=p[i]-a,f=p[i+1]-b,t=max(0,min(1,((x-a)*e+(z-b)*f)/(e*e+f*f)));d=min(d,hypot(x-a-t*e,z-b-t*f))}return d}
+export function trees(){
+ const r=rand(1682),list:(Omit<Plant,'y'>&{up?:number})[]=[],names=['maple2+','beech1','oak2+','maple1+']
+ for(const row of rows){
+  // Young limes, clipped once and left to grow since, no two of a height.
+  const p=pairs(row);let left=2*r();for(let i=1;i<p.length;i++){const [a,b]=p[i-1],[c,d]=p[i],l=hypot(c-a,d-b);let s=left;for(;s<l;s+=5.6+.8*r()){
+   const x=a+(c-a)*s/l+.5*(r()-.5),z=b+(d-b)*s/l+.5*(r()-.5);if(abs(x)>124||z<-139||z>144)continue
+   if(taken.some(([q,w,e,t])=>x>q&&x<e&&z>w&&z<t)||tracks.some(([t,w])=>off(t,x,z)<w/2+1.2)||r()<.03)continue
+   const far=z<-62||abs(x)>112,h=(far?10.5:8.2)+2.2*r();list.push({kind:'olive',name:names[Math.floor(r()*(far?4:2))],x,z,h,w:h*(.29+.05*r()),yaw:r()*6.283,tint:.82+.34*r(),up:0})}left=s-l}
+ }
+ return list
+}
+// Where the survey ends the canal goes on for another kilometre, a wall of old trees on either side of it.
+export const canal=[-31,32,-1640] as const
+export function avenue(){
+ const r=rand(1668),list:(Omit<Plant,'y'>&{up?:number,on?:number})[]=[]
+ for(let z=-708;z>canal[2]-40;z-=8.5+5*r())for(const s of [-1,1])for(const d of [58,71]){
+  if(r()<.06)continue
+  const h=17+7*r();list.push({kind:'olive',name:['beech1','oak2+','maple1+'][Math.floor(3*r())],x:s*(d+5*r()),z:z-6*r(),h,w:h*(.34+.08*r()),yaw:6.283*r(),tint:.78+.3*r()})
+ }
+// The woods of the gardens on both sides of the lawn that climbs to the palace.
+ // Whatever is further than 960 metres stands as large as it looks from here, at that distance (landmarks.ts).
+ const k=960/2820
+ for(let j=0;j<8;j++)for(let i=0;i<11;i++)for(const s of [-1,1]){
+  const h=26+8*r(),x=8+s*(60+i*21+11*r()),z=-2634+j*62+24*r(),y=24.5-j*3.1
+  list.push({kind:'olive',name:['beech1','oak2+','maple1+'][Math.floor(3*r())],x:x*k,z:z*k,on:1.7+(y-1.7)*k,h:h*k,w:h*k*(.44+.12*r()),yaw:6.283*r(),tint:.70+.28*r()})
+ }
+ return list
+}
+const ease=(a:number,b:number,v:number)=>{const t=max(0,min(1,(v-a)/(b-a)));return t*t*(3-2*t)}
+// How high the ground lies: level on the platform, a lawn below its end, and the lie of the park towards the woods.
+export function rise(x:number,z:number){
+ const d=z<edge&&abs(x)<43.4?99:max(abs(x)-44.5,edge+.4-z,0),park=lawn+(-lawn+.1)*ease(-44,34,z)-.006*max(0,-80-z),y=park*ease(0,z<-40?6:16,d),land=placeOf('versailles')
+ const rim=min(x-box[0],box[2]-x,z-box[1],box[3]-z),w=1-ease(0,26,rim);return land&&w>0?y+(height(land,x,z)-y)*w-.02*w:y
+}
+export function ground(sc:Parameters<typeof lie>[0],rail:Walk,low:boolean){
+ const n=low?120:240,L=rail.length,base=Array.from({length:n},(_,k)=>L*k/n),[x0,z0,x1,z1]=box,r=rand(91)
+ const lines:Spot[][]=[-.35,1.6,3.42,3.58,5,7.5,10,14].map(d=>base.map((s):Spot=>rail.at(s,d))),last=lines[lines.length-1]
+ const rim=base.map((s,k):Spot=>{const [x,z]=last[k],a=x/(half+14),b=(z-5)/(55+14),l=hypot(a,b),u=a/l,v=b/l,t=min(u>0?(x1-x)/u:u<0?(x0-x)/u:1e9,v>0?(z1-z)/v:v<0?(z0-z)/v:1e9);return [x+u*t,z+v*t]})
+ for(const [x,z] of [[x0,z0],[x1,z0],[x1,z1],[x0,z1]]){let best=0,e=1e9;rim.forEach((p,k)=>{const q=hypot(p[0]-x,p[1]-z);if(q<e){e=q;best=k}});rim[best]=[x,z]}
+ for(const u of low?[.15,.35,.6,.82]:[.07,.15,.24,.34,.45,.57,.70,.80,.90])lines.push(last.map((p,k):Spot=>[p[0]+(rim[k][0]-p[0])*u,p[1]+(rim[k][1]-p[1])*u]));lines.push(rim)
+ const all=trees(),stroke=(c:CanvasRenderingContext2D,p:readonly number[],w:number)=>{c.lineWidth=w;c.lineCap=c.lineJoin='round';c.beginPath();pairs(p).forEach(([x,z],i)=>i?c.lineTo(x,z):c.moveTo(x,z));c.stroke()}
+ return lie(sc,{lines,box:[...box],rise,low,name:'Ground of the Etoile Royale',tones:{grass:0x66802e,dry:0x99955a,gravel:0xcdb997,paving:0x8d8a84,litter:0x8a6f4c},
+  paint:c=>{
+   for(const p of all){const q=p.w*1.5,g=c.createRadialGradient(p.x,p.z,q*.1,p.x,p.z,q);g.addColorStop(0,'rgba(0,190,0,.8)');g.addColorStop(1,'rgba(0,120,0,0)');c.fillStyle=g;c.fillRect(p.x-q,p.z-q,2*q,2*q)}
+   // Ground nobody has sown again: under the scaffolding, along the fence of the builders, where the crane stood.
+   c.fillStyle='rgba(0,200,0,.85)';for(const [a,b,d,e] of [[-88,-34,-42,66],[42,-34,88,67],[-42,62,38,108]])c.fillRect(a,b,d-a,e-b);c.fillStyle='rgba(0,150,0,.5)';for(let i=0;i<46;i++){const x=-60+120*r(),z=-52-34*r();c.beginPath();c.ellipse(x,z,1+4*r(),.5+1.6*r(),r()*3,0,7);c.fill()}
+   c.fillStyle=c.strokeStyle='#f00';c.fillRect(-44.4,edge,88.8,122);c.fillRect(-58,58,100,8);for(const [t,w] of tracks)stroke(c,t,w)
+   // Wheels have pressed two darker lines into the gravel, and grass creeps in from its edges.
+   c.strokeStyle='rgba(150,60,40,.5)';for(const [t] of tracks.slice(0,3))stroke(c,t,.5)
+   c.fillStyle='#f00';for(const [a,b,d,e] of [[-50,-96,-32,-76],[30,-94,49,-74],[-58,66,-40,100],[38,66,70,98]])c.fillRect(a,b,d-a,e-b)
+  },
+  shade:c=>{
+   for(const p of all){const q=p.w*2.1,g=c.createRadialGradient(p.x,p.z,0,p.x,p.z,q);g.addColorStop(0,'rgba(0,0,0,.55)');g.addColorStop(.6,'rgba(0,0,0,.3)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(p.x-q,p.z-q,2*q,2*q)}
+   c.fillStyle='rgba(0,0,0,.72)';for(const [a,b,d,e] of [[-86,-32,-48,66],[48,-32,86,67],[-36,68,34,104]])c.fillRect(a,b,d-a,e-b)
+  }
+ })
+}
+void round

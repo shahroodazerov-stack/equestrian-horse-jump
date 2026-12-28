@@ -60,7 +60,7 @@ export const soil:Record<string,number[]>={
  vejer:[227,186,120],
  tokyo:[199,172,145],
  london:[223,180,151],
- versailles:[221,188,140],
+ versailles:[169,166,164],
  chantilly:[218,183,136],
  shanghai:[186,166,147],
  rio:[239,207,166],
@@ -76,6 +76,10 @@ function quartz(c:number[],site:number){
  const by=dyed(site)
  return by?calm.map((v,i)=>255*(((v/255)**2.2)/by[i])**(1/2.2)):calm
 }
+// How plainly one sees each pass of the harrow from the stand. Fine sand that is levelled and rolled between two horses
+// shows next to nothing of it.
+const plain:Record<string,number>={versailles:.22}
+export const passes=(site:number)=>plain[stops[site].place??'']??1
 export function harrow(site:number,loose=false){
  const [degrees,width,spacing,damp,...own]=rings[like(site)],bed=quartz(stops[site].footing??own,site)
  // What flies up in the ring at home is as dark and damp as what lies there.

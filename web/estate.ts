@@ -430,7 +430,7 @@ export function* estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:
    if(free(x,z)&&shore(x,z)<-4&&pave(x,z)<.7&&!near.some(b=>within(b.p,x,z)))plan.push({kind:row.kind,x,y:height(d,x,z)-.12,z,w:h*(row.kind==='pine'?.34:row.kind==='cypress'?.2:row.kind==='palm'?.3:.42),h,yaw:r()*6.283,tint:.74+r()*.42})
   }
  }
- for(const p of region.plants??[])if(!low||p.kind!=='scrub')plan.push({...p,y:height(d,p.x,p.z)+(p.up??0)-.12})
+ for(const p of region.plants??[])if(!low||p.kind!=='scrub')plan.push({...p,y:p.on??height(d,p.x,p.z)+(p.up??0)-.12})
  if(d.marks?.some(m=>m.k==='rock'))theRock(root,sheet,low,night||evening,murk,plan,(x,z)=>height(d,x,z))
  const stir=landmarks(root,region.mark?(d.marks??[]).flatMap(m=>region.mark!(m)??[]):d.marks??[],{sun:axis,murk},sheet,low,night||evening)
  if(region.surf&&region.parasols)beachClub(root,beach(found.shade,d.half,region.quay),low,region.parasols,region.hut_??0)
@@ -445,7 +445,8 @@ function sea(sc:T.Scene,root:T.Group,d:Place,shade:T.Texture,region:Region,murk:
  for(let i=0;i<v.length;i+=2)p.push(v[i],d.level,v[i+1])
  const index=d.water.i.slice()
  // Beyond the survey the same water runs on to the horizon.
- {const o=p.length/3,q=city?[-1700,-1480,-H,H,1480,1700]:[-1700,-H,H,1700],n=q.length,mid=n/2-1;for(const z of q)for(const x of q)p.push(x,d.level,z);for(let j=0;j<n-1;j++)for(let i=0;i<n-1;i++)if(i!==mid||j!==mid){const a=o+n*j+i;index.push(a,a+n,a+1,a+1,a+n,a+n+1)}}
+ if(region.canal){const [a,b,e]=region.canal,o=p.length/3;for(const [x,z] of [[a,-H],[b,-H],[b,e],[a,e]])p.push(x,d.level,z);index.push(o,o+1,o+2,o,o+2,o+3)}
+ else{const o=p.length/3,q=city?[-1700,-1480,-H,H,1480,1700]:[-1700,-H,H,1700],n=q.length,mid=n/2-1;for(const z of q)for(const x of q)p.push(x,d.level,z);for(let j=0;j<n-1;j++)for(let i=0;i<n-1;i++)if(i!==mid||j!==mid){const a=o+n*j+i;index.push(a,a+n,a+1,a+1,a+n,a+n+1)}}
  if(region.quay!==undefined){const o=p.length/3;for(const [x,z] of [[-H,-H],[H,-H],[H,region.quay],[-H,region.quay]])p.push(x,d.level,z);index.push(o,o+1,o+2,o,o+2,o+3)}
  // Triangles may be wound either way. Both faces are the same water.
  g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(index)

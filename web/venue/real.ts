@@ -1,5 +1,6 @@
 // A place that builds its whole ring itself (web/arena/real/stage.ts). This does for it what
 // stands.ts does for the others once their stands are up: seats and guests, screens, shade and light.
+import {islandDiscs} from '../arena/real/islands'
 import * as T from 'three'
 import {stops} from '../../content/circuit'
 import type {Course} from '../../content/courses'
@@ -42,7 +43,7 @@ export function* realStands(sc:T.Scene,c:Course,low:boolean,rich:boolean,crowns:
   if(low){const m=instances(sc,chair(true),chairs);m.computeBoundingSphere();m.userData.cell=true}
   else cells(sc,chair(false),chairs,68)
  }
- sc.userData.ringThings={things:built.things??[]}
+ sc.userData.ringThings={things:[...built.things??[],...islandDiscs(c)]}
  if(!c.night&&photographed(c))outside(sc,floor)
  const {mat,draw,tune}=ledWall(c)
  for(const {x,y,z,yaw,w,h} of built.screens??[]){const at=group(sc,x,y,z);at.rotation.y=yaw;const p=plane(at,mat,w,h,0,0,0);tune(p)}

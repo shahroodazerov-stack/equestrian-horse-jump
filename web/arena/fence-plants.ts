@@ -20,7 +20,7 @@ type Tall='cypress'|'olive'|'bay'|'cone'|'spruce'|'cloud'|'palm'|'birch'|'bamboo
 type Bloom='cyclamen'|'petunia'|'daisy'|'geranium'|'mum'|'hydrangea'|'lavender'|'salvia'|'heather'|'rose'|'azalea'|'dahlia'|'cornflower'|'edelweiss'|'gentian'|'thrift'|'lantana'|'hibiscus'
 type Shrub=Bloom|'laurel'|'oleander'|'bougainvillea'|'agapanthus'|'paws'|'grass'
 type Filler='fern'|'hosta'|'sedge'|'ivy'|'thistle'|'agave'|'santolina'|'croton'|'strap'|'moss'
-type Pot='box'|'stone'|'clay'|'basket'|'sack'|'cask'|'zinc'|'glaze'|'crate'|'plaster'
+type Pot='box'|'stone'|'clay'|'basket'|'sack'|'cask'|'zinc'|'glaze'|'crate'|'plaster'|'bed'
 export type Florist={tall:Tall,shrub:Shrub,mass:Bloom,low:Bloom,filler:Filler,pot:Pot,paint:number,colours:[Colour]|[Colour,Colour],greens:[number,number]}
 const row=(tall:Tall,shrub:Shrub,mass:Bloom,low:Bloom,filler:Filler,pot:Pot,paint:number,colours:Florist['colours'],dark=.80,light=1.2):Florist=>({tall,shrub,mass,low,filler,pot,paint,colours,greens:[dark,light]})
 // In the order of `stops`. The shrub and the box wear the first colour, what is low the second.
@@ -36,7 +36,7 @@ export const florists:Florist[]=[
  row('spruce','laurel','cyclamen','heather','ivy','crate',0x94744c,['red','white'],.80,1.05),       // Geneva: December, so fir, ivy and what flowers in the cold
  row('bay','rose','rose','lavender','hosta','zinc',0x6f767b,['pink','lilac'],.80,1.16),             // London: an English border, clipped bays from a door in Chelsea, lead
  row('lime','laurel','daisy','salvia','sedge','sack',0xa08b66,['white','violet'],.84,1.18),         // Hickstead: what grows in a Sussex meadow, roots still in sacking
- row('citrus','rose','petunia','rose','ivy','box',0xe6e1d2,['white','apricot'],.78,1.18),           // Versailles: orange trees in white boxes, as the King's gardener kept them
+ row('cone','hydrangea','hydrangea','lavender','fern','bed',0x6d5a40,['white','lilac'],.86,1.22),   // Versailles: no pot anywhere. Heavy heads of green-white hydrangea, ferns, small cones of yew and lavender grow out of the sand itself, as in the summer of 2024
  row('cone','rose','dahlia','daisy','hosta','stone',0xddd0b2,['rose','white'],.78,1.14),            // Chantilly: old roses before pale stone
  row('cloud','hydrangea','hydrangea','thrift','strap','basket',0xe9e2d0,['lilac','white'],.82,1.16),// La Baule: pines of the bay, hydrangeas of every villa behind it
  row('holly','azalea','azalea','heather','fern','clay',0x7b4031,['violet','pink'],.76,1.08),        // Hamburg: rhododendrons from the nurseries down the road
@@ -75,6 +75,8 @@ function vessel(k:Craft,pot:Pot,paint:number,shape:Shape){
   k.box(soil,0,top-.01,0,w-2*t,.02,d-2*t,{b:0})
   return {w,d}
  }
+ // Planted in the ground, with bark over the roots.
+ if(pot==='bed'){k.turn(mulch,[[r*1.45,-sunk],[r*1.25,.018],[r*.7,.040],[0,.045]],0,0,0,{n:k.low?8:14,s:long?[long/r*.95,1,1]:[1,1,1]});return .03}
  if(pot==='box'){const m=painted(paint,{rough:.42,wear:.03}),{w,d}=boards(m,.022,{rows:long?2:3,post:m,cap:true});if(!k.low)for(const s of [-1,1])k.box(iron(0x2a2a28,{wear:.1}),s*(w/2+.002),h*.55,0,.006,.022,d*.42);return top}
  if(pot==='crate'){boards(M('wood',paint,{rough:.85,wear:.6}),.018,{rows:shape==='tray'?1:3});return top}
  if(pot==='stone'&&(long||shape==='deep')){const m=M('stone',paint,{wear:.6,rough:.92}),{w,d}=boards(m,.055,{flare:long?.04:.10});if(!k.low&&long)k.box(M('moss',0x66763a),w*.22,.035,d/2-.004,w*.34,.05,.014);return top}

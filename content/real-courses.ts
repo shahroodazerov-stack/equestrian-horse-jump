@@ -59,4 +59,51 @@ export const realCourses:Record<number,Design[]>={
   [up(6,5)],
   [up(6,0),ox(5,1,0,{strides:5})],
   [ox(3,1,4)]]}
+],
+11:[
+ // Versailles, 2024. The rail is close on three sides, and at the far end lies the pool. Short lines that begin out of a
+ // turn, two combinations, and the last fence towards the stand where the noise comes from.
+ {id:'masters311',question:'Five strides from 3 to 4 ride forward, the double comes six seconds later. Then the triple, where the second and third part want him short again.',name:'Grand Prix of Versailles',lines:[
+  [ox(14,.95,0)],
+  [up(6,1)],
+  [ox(6,1,2),up(4,3,{strides:5})],
+  [up(8,4,{part:1}),ox(12,.95,4,{strides:1,part:2})],
+  [ox(3,1.04,6)],
+  [up(5,5),ox(4,1.04,5,{strides:6})],
+  [ox(10,.9,2,{part:1}),up(11,2,{strides:2,part:2}),up(11,2,{strides:1,part:3,more:.35})],
+  [ox(2,1.08,1),up(2,3,{strides:4})],
+  [ox(0,1.1,0)]]},
+ {id:'gp311s',question:'The turn from 4 to 5 runs along the pool. Whoever trusts it saves two seconds there, and has the double in front of him at once.',name:'Speed class',mode:3,lines:[
+  [ox(12,.95,3)],
+  [up(6,1),ox(6,1,5,{strides:5})],
+  [up(4,0)],
+  [up(8,2,{part:1}),ox(12,.95,2,{strides:1,part:2})],
+  [ox(4,1.04,6),up(3,4,{strides:4})],
+  [ox(3,1.04,3)]]},
+ {id:'gp311m',question:'Six strides from 2 to 3 and five from 5 to 6, both towards the great stand. He looks up at it, and forgets the pole in front of him.',name:'Nations Cup',lines:[
+  [up(12,2)],
+  [ox(8,.95,1),up(5,4,{strides:6})],
+  [up(9,3,{part:1}),ox(12,.95,3,{strides:2,part:2})],
+  [ox(4,1.04,0),up(3,5,{strides:5})],
+  [ox(4,1.04,6)],
+  [ox(10,.95,2,{part:1}),up(11,2,{strides:1,part:2,more:.35})],
+  [up(3,3),ox(1,1.08,4,{strides:4})]]},
+ {id:'challenge311',question:'Three combinations in thirteen fences. Between the first two he has time to breathe, between the last two he has none.',name:'Grand Prix qualifier',lines:[
+  [ox(15,.9,1)],
+  [up(8,3),ox(6,1,5,{strides:6})],
+  [up(9,2,{part:1}),ox(11,1,2,{strides:2,part:2})],
+  [up(3,1),ox(4,1.04,4,{strides:5})],
+  [up(3,0)],
+  [ox(9,.95,6,{part:1}),up(11,6,{strides:1,part:2,more:.35})],
+  [ox(3,1.04,3)],
+  [up(9,2,{part:1}),up(11,2,{strides:1,part:2}),ox(11,.95,2,{strides:2,part:3})],
+  [ox(0,1.1,4)]]},
+ {id:'masters311s',question:'Six strides from 3 to 4 and five from 7 to 8. Ride the first of them as if it were five, and the second one waits for you.',name:'Small Grand Prix',lines:[
+  [up(14,4)],
+  [ox(9,.9,3)],
+  [up(8,1),ox(7,.95,2,{strides:6})],
+  [up(10,3,{part:1}),ox(12,.95,3,{strides:2,part:2})],
+  [ox(5,1,0)],
+  [up(4,1),ox(4,1.04,6,{strides:5})],
+  [up(3,5)]]}
 ]}

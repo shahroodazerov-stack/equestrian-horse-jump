@@ -40,8 +40,10 @@ export function loadLand(){
 export const airShader=`vec3 decode(vec3 x){x=min(pow(x,vec3(2.2)),.9975);return x/(1.-x);}
    vec3 air(vec2 d,float e){float t=clamp(e/1.5707963,0.,1.);t=t/(bias*(1.-t)+1.);return decode(texture2D(plate,vec2(fract((atan(d.y,d.x)-azimuth)/6.2831853),max(.004,t))).rgb)*gain;}`
 const HALF=6112,PAD=16
+// Where a place has built its own far view, the hills leave it free: degrees right of ahead and half its width.
+const views:Record<string,readonly [number,number]>={versailles:[.4,7.2]}
 export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:boolean){
- const site=c.circuit?.site??0,open=c.land?biomes[c.land]:undefined,found=land.get(open?open.horizon??'':stops[site].place??'')
+ const site=c.circuit?.site??0,open=c.land?biomes[c.land]:undefined,free=open?undefined:views[stops[site].place??''],found=land.get(open?open.horizon??'':stops[site].place??'')
  if(!found)return false
  const [colour,form,{low:e0,high:e1}]=found,rad=Math.PI/180
  const texture=(img:HTMLImageElement,shrink:number)=>{
@@ -66,7 +68,7 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
     float back=step(.5,turn),u=(fract(turn*2.)*${HALF}.+${PAD}.)/${HALF+2*PAD}.;
     vec2 k=vec2(${(2*HALF/(HALF+2*PAD)).toFixed(6)},.5/(span.y-span.x)),at=vec2(u,1.-(back+1.-clamp(rise,.002,.998))*.5);
     vec2 dx=vec2(dot(gx.xz,across),gx.y/flat_)*k,dy=vec2(dot(gy.xz,across),gy.y/flat_)*k;
-    ${open?'dx*=1.5;dy*=1.5;':''}vec4 c=textureGrad(map,at,dx,dy);${open?.own?`{float off=abs(mod(turn*360.-180.-${open.own[0].toFixed(1)}+540.,360.)-180.);c.a*=1.-(1.-smoothstep(${(open.own[1]*.72).toFixed(1)},${open.own[1].toFixed(1)},off))*smoothstep(.012,.030,atan(ray.y/flat_));}`:''}if(c.a<.01)discard;
+    ${open?'dx*=1.5;dy*=1.5;':''}vec4 c=textureGrad(map,at,dx,dy);${free?`c.a*=smoothstep(${free[1].toFixed(1)},${(free[1]+1.6).toFixed(1)},abs(turn*360.-180.-${free[0].toFixed(1)}));`:''}${open?.own?`{float off=abs(mod(turn*360.-180.-${open.own[0].toFixed(1)}+540.,360.)-180.);c.a*=1.-(1.-smoothstep(${(open.own[1]*.72).toFixed(1)},${open.own[1].toFixed(1)},off))*smoothstep(.012,.030,atan(ray.y/flat_));}`:''}if(c.a<.01)discard;
     vec3 f=textureGrad(slope,at,dx${open?'*1.7':''},dy${open?'*1.7':''}).rgb;
     vec3 albedo=pow(c.rgb,vec3(2.2))/1.6${open?.dye?`*vec3(${open.dye.map(v=>v.toFixed(2)).join(',')})`:''},N=vec3(f.x*2.-1.,0.,f.y*2.-1.)${open?'*.8':''};N.y=sqrt(max(.02,1.-dot(N.xz,N.xz)));
     float far_=200.*pow(500.,f.z);

@@ -93,11 +93,9 @@ export const spots:Record<string,Spot>={
  // with them over the hill and the lawn. The sun comes from the left between them, low enough that a fence and
  // a horse have a shadow as long as they are high.
  hickstead:{plate:22,sun:[-104,38],rig:day(4.6,[1.05,1,.93],1.45,1.34,.0004,{disc:false,relief:1.3}),clouds:[.46,.72],row:'broken',mood:{leaf:.34,sky:.92,open:1.05}},
- // Half past six in the evening in June, as the king had it built: the sun stands behind the start on the left and lies on
- // the whole front of the palace, on the gilding of the roofs, on the gate and on the water. A thin cloud with long hair
- // over it. Before this it was a morning in the haze, and that took the splendour out of the richest place of
- // all. The paint of its sand is yellow, so the blue is multiplied most.
- versailles:{plate:35,turn:150,sun:[-108,26],rig:day(5.8,[1.11,1,.825],1.05,1.40,.0005,{pale:-1}),clouds:false,row:'late',damp:.12,sand:[.655,.65,.73],mood:{sky:.88,open:1.10}},
+ // Half past twelve on the sixth of August, when the medals of 2024 were ridden for: the sun stands high over the canal on the right, small white clouds
+ // over the trees, and the sand is the pale grey of crushed quarry stone: nothing here is gold.
+ versailles:{plate:14,turn:0,sun:[32,53],rig:day(5.9,[1.04,1,.95],1.15,1.34,.0004,{polar:.5}),clouds:false,row:'midday',mood:{leaf:.24,sky:.80}},
  // Five in the afternoon in July. A bank of cloud goes off behind the castle, blue comes in after it, and the
  // sun reaches everything from behind on the right: the stone is warm as bread and the people under the striped
  // roof sit in the light. The paint of its sand and that of Stockholm is pink.

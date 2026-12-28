@@ -11,7 +11,7 @@ const n=(place:string,show:string,way:Name['way'],hand:Name['hand']=0):Name=>({p
 const names:Name[]=[
  n('ΑΘΗΝΑ','Ιππικοί Αγώνες',1),n('Aachen','Preis der Stadt',2,1),n('CALGARY','Summer Show Jumping',0),n('Dublin','Show Jumping, Main Ring',1,1),n('Roma','Concorso Ippico',0,1),
  n('PARIS','Concours de saut d’obstacles',3),n('MONACO','Concours Hippique du Port',1,2),n('DOHA','قفز الحواجز',3,2),n('Genève','Concours hippique de décembre',2),n('LONDON','Summer Horse Show',2,1),
- n('Hickstead','',4,1),n('Versailles','Concours du Parc',2,3),n('CHANTILLY','Semaine du Cheval',1),n('La Baule','Concours Hippique de la Plage',0,3),n('HAMBURG','Reit- und Springturnier',3),
+ n('Hickstead','',4,1),n('Versailles','Étoile Royale',2,3),n('CHANTILLY','Semaine du Cheval',1),n('La Baule','Concours Hippique de la Plage',0,3),n('HAMBURG','Reit- und Springturnier',3),
  n('Stockholm','Ryttartävlingar',1,1),n('ST. GALLEN','Pferdesporttage',2,2),n('ROTTERDAM','Springconcours',0,2),n('Falsterbo','Hoppveckan',2,3),n('WELLINGTON','Winter Circuit, Week 8',1),
  n('Miami Beach','',4,3),n('NEW YORK','Fall Horse Show',3,1),n('CIUDAD DE MÉXICO','Concurso de Salto',0),n('RIO','Concurso de Saltos',1,2),n('上海','马术障碍赛',1),
  n('東京','馬術大会 障害飛越',3),n('SYDNEY','Autumn Show Jumping',1),n('العلا','ALULA',3),n('Saint-Tropez','Concours Hippique',2,1),n('CASCAIS','Semana do Cavalo',3,2),

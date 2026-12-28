@@ -16,7 +16,7 @@
 import * as T from 'three'
 import {rand} from '../mesh'
 import {noise} from '../weather'
-import {harrow,sandTraffic} from '../harrow'
+import {harrow,passes,sandTraffic} from '../harrow'
 import {canterTracks,priorStrides} from '../divots'
 import {courtTraffic,previousTests} from '../court-bed'
 import type {Course,Gate} from '../../content/courses'
@@ -454,7 +454,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
  const mean=[.3403,.265,.1567],n=(v:number,d=3)=>v.toFixed(d)
  // Light wanders from grain to grain, so a slope in sand is never as dark as one in chalk. Under a low sun
  // that is the difference between hoofprints and gravel.
- const soft=g.lamps||!g.sun?1:Math.min(1,.23+.812*Math.max(.22,g.sun.y/g.sun.length()))
+ const soft=(g.lamps||!g.sun?1:Math.min(1,.23+.812*Math.max(.22,g.sun.y/g.sun.length())))*(.5+.5*passes(course.circuit?.site??0))
  // Under the open sky light falls into every print from all sides, and the shadow in it is thin. Drawn as dark as in a hall,
  // the rims of a hundred prints join up and the sand looks like mud that has dried and cracked.
  // A hall at night has a hundred lamps on all sides, and it is the same there. Only under the glass roof of Paris the light
@@ -527,7 +527,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
     float mix_=smoothstep(1.-soft,1.,f)*.5-smoothstep(soft,0.,f)*.5,a0=groundHash(vec2(here,3.)),a1=groundHash(vec2(here+sign(mix_),3.)),lane=mix(a0,a1,abs(mix_));
     float dir=mix(mod(here,2.),1.-mod(here,2.),abs(mix_))*2.-1.,kept=1.-worn;
     vec3 eye=normalize(vec3(cameraPosition.xz-q,max(.2,cameraPosition.y))).xzy;
-    diffuseColor.rgb*=1.+kept*(.035+.085*(lane-.5)+.10*dir*dot(eye.xz,vec2(way.y,-way.x)));
+    diffuseColor.rgb*=1.+kept*(.035+${n(passes(course.circuit?.site??0))}*(.085*(lane-.5)+.10*dir*dot(eye.xz,vec2(way.y,-way.x))));
     // The water cart: patches of metres, with a soft and crumbly edge.
     float wet=smoothstep(.40,.86,lay.g+.20*(patchy-.5)+.10*(groundNoise(q*11.)-.5)*(1.-smoothstep(.02,.09,px)));
     diffuseColor.rgb*=mix(vec3(1.035,1.03,1.02),vec3(.92,.90,.87),wet*(.8+.2*lane));

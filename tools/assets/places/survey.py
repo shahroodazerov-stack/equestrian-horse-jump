@@ -123,7 +123,7 @@ def kind_of(t, area):
     return 'hut' if area < 40 else 'house' if area < 330 else 'block' if area < 1500 else 'hall'
 
 
-def heights(tiles, lat, lon, bearing, smooth, own=None):
+def heights(tiles, lat, lon, bearing, smooth, own=None, sink=0.):
     """Lie of the land on a square grid, level under the ring."""
     z = 13; n = 2 ** z; size = 40075016.7 * math.cos(math.radians(lat)) / n; X = (lon + 180) / 360 * n; Y = (1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * n; r = HALF * 1.8 / size
     x0, x1, y0, y1 = int(X - r), int(X + r), int(Y - r), int(Y + r); D = np.zeros(((y1 - y0 + 1) * 256, (x1 - x0 + 1) * 256))
@@ -133,7 +133,7 @@ def heights(tiles, lat, lon, bearing, smooth, own=None):
             if os.path.exists(p): b = np.asarray(Image.open(p).convert('RGB'), 'f8'); D[(y - y0) * 256:(y - y0) * 256 + 256, (x - x0) * 256:(x - x0) * 256 + 256] = b[..., 0] * 256 + b[..., 1] + b[..., 2] / 256 - 32768
     g = size / 256; D = gaussian_filter(np.maximum(D, 0), smooth / g); a = math.radians(bearing); q = np.linspace(-HALF, HALF, GRID); x, zz = np.meshgrid(q, q)
     e = x * math.cos(a) - zz * math.sin(a); m = -(x * math.sin(a)) - zz * math.cos(a)
-    H = map_coordinates(D, [(Y - y0) * 256 - .5 - m / g, (X - x0) * 256 - .5 + e / g], order=1); near = np.hypot(x, zz) < 95; H -= np.median(H[near])
+    H = map_coordinates(D, [(Y - y0) * 256 - .5 - m / g, (X - x0) * 256 - .5 + e / g], order=1); near = np.hypot(x, zz) < 95; H -= np.median(H[near]) + sink      # a ring on a platform stands higher than the land
     if own: near = (x > own[0]) & (x < own[2]) & (zz > own[1]) & (zz < own[3]); return np.where(near, np.minimum(H, 0) - .6, H)      # the place builds its own ground on top
     # Show grounds are graded. Ease from level turf to the open country.
     d = np.maximum(np.abs(x) - W, np.abs(zz) - L); t = np.clip((d - 34) / 150, 0, 1); return H * t * t * (3 - 2 * t)
@@ -170,7 +170,7 @@ def skyline(src, name, lat, lon, bearing):
 def survey(src, tiles, out, name, plan):
     s = SITES[name]; lat, lon, bearing = s['at']; r = np.random.default_rng(int(abs(lat) * 1000)); extent = box(-HALF, -HALF, HALF, HALF); tagged, lines, areas = load(f'{src}/{name}.osm', lat, lon, bearing)
     ring = box(-W, -L, W, L); keep = s.get('clear', [22, 22, 30, 22]); clear = box(-W - keep[1], -L - keep[0], W + keep[3], L + keep[2])      # sides 0 north, 1 left, 2 south, 3 right
-    own = s.get('own'); H = heights(tiles, lat, lon, bearing, s.get('smooth', 28), own); k = (GRID - 1) / (2 * HALF)
+    own = s.get('own'); H = heights(tiles, lat, lon, bearing, s.get('smooth', 28), own, s.get('sink', 0.)); k = (GRID - 1) / (2 * HALF)
     if s.get('flat'): H *= 0
     for la, lo, R_ in s.get('lakes', []):      # water the radar could not read
         z_ = (la - lat) * 111320; e_ = (lo - lon) * 111320 * math.cos(math.radians(lat)); t_ = math.radians(bearing); X_, Z_ = e_ * math.cos(t_) - z_ * math.sin(t_), -(e_ * math.sin(t_) + z_ * math.cos(t_))
@@ -193,7 +193,11 @@ def survey(src, tiles, out, name, plan):
     def paint(g, col):
         for q in ([g] if g.geom_type == 'Polygon' else getattr(g, 'geoms', [])):
             if q.geom_type != 'Polygon' or q.is_empty: continue
-            d.polygon([((x + HALF) * px, (y + HALF) * px) for x, y in q.exterior.coords], fill=col)
+            at = lambda ring: [((x + HALF) * px, (y + HALF) * px) for x, y in ring.coords]
+            if not q.interiors: d.polygon(at(q.exterior), fill=col); continue
+            hole = Image.new('L', im.size, 0); e = ImageDraw.Draw(hole); e.polygon(at(q.exterior), fill=255)      # a racecourse is only its track
+            for h in q.interiors: e.polygon(at(h), fill=0)
+            im.paste(col, (0, 0), hole)
     for x0_, z0_, x1_, z1_ in s.get('floor', []): paint(box(x0_, z0_, x1_, z1_), (255, 0, 0))        # quays and squares
     order = sorted(areas, key=lambda a: -a[0].area); woods, gardens = [], []
     PAVE, LAWN, EARTH, FIELD, WOOD, SAND = (255, 0, 0), (0, 255, 0), (0, 0, 255), (0, 150, 105), (0, 190, 65), (0, 0, 255)

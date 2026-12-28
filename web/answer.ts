@@ -13,7 +13,6 @@ import {crewColour,crewPosts,starsAt} from './people/crowd-lane'
 import type {Guest} from './people/crowd-parties'
 import {stirred} from './flora'
 import {celebrate} from './celebrate'
-import {fountains} from './fountains'
 import {rand} from './mesh'
 const {sin,cos,hypot,max,min,abs,PI,floor}=Math
 type Spot={x:number,y:number,z:number}
@@ -147,7 +146,7 @@ export function answers(sc:T.Scene,c:Course,at:{press:Spot[],crowd:Spot[],night:
  const flash=jumping&&!at.low?flashes(sc,at.press,at.crowd,at.night):undefined
  const flock=at.open&&jumping?pigeons(sc,perches(c),at.low,at.light):undefined
  const birds=at.open?circling(sc,c,at.low,at.light):undefined
- const party=jumping?celebrate(sc,c,at):undefined,jets=fountains(sc,c,at.light,at.late)
+ const party=jumping?celebrate(sc,c,at):undefined
  // Where there are figures they are the crew themselves (people/crowd-crew.ts).
  const crew=jumping&&(at.low||!hasFigure({figure:'standing'+cast.crew[0]} as Guest))?ringCrew(sc,c,at.low):undefined
  let up=-Infinity,which=-1,landed=-Infinity,before=-1,air=false,x=0,z=0
@@ -164,7 +163,6 @@ export function answers(sc:T.Scene,c:Course,at:{press:Spot[],crowd:Spot[],night:
   // Paper falls for the winner alone, once nobody can beat him any more, and in the prize-giving: `paper` is the second
   // after the last fence from which it falls. Whoever is only clear has the stand.
   party?.(done&&clear?touchdown-((sc.userData.paper as number|undefined)??Infinity):-1)
-  jets?.(s,fence<0?-1:age,done&&clear?touchdown:-1)
   crew?.(s,done&&touchdown>1.4?touchdown-1.4:-1)
   flock?.(s,done&&clear&&touchdown>.6&&touchdown<.8)
  }

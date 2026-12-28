@@ -25,7 +25,7 @@ export const worlds:Record<string,World>={
  doha:{greet:'plane',beds:[['city',-57]],events:[['plane',79,.4]]},
  london:{greet:'bells',beds:[['city',-54]],events:[['plane',74,.3],['bells',109,-.6]]},
  hickstead:{greet:'skylark',events:[['plane',101,.2]]},
- versailles:{greet:'bells',beds:[['stream',-55,-.5]],events:[['bells',113,-.5]]},
+ versailles:{greet:'bells',events:[['bells',113,-.5]]},
  chantilly:{greet:'bells',events:[['bells',103,.7]]},
  labaule:{greet:'buoy',beds:[['surf',-57,-.6]],events:[['buoy',61,-.6]]},
  hamburg:{greet:'ship',events:[['ship',76,-.7]]},
