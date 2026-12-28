@@ -29,6 +29,8 @@ const regions:Record<string,Record<Species,string[]>>={
  desert:{palm:[],olive:['palm2','small0','palm2'],pine:['palm2'],cypress:['palm2'],scrub:['bush1','bush2']}
 }
 Object.assign(regions,{
+ // The plain east of Athens: old olives, cypresses that wind and drought have left ragged, stone pines along the roads.
+ mesogeia:{palm:[],olive:['olive3','olive2','olive3'],pine:['stone2','stone3'],cypress:['spruce5','spruce6','spruce5','cypress2'],scrub:['bush1','bush2','bush1','hazel0']},
  villa:{palm:[],olive:['stone2!','maple1+','stone3!','oak1+'],pine:['stone3!','stone2!'],cypress:['cypress0','cypress1'],scrub:['bush0','bush1']},
  foothills:{palm:[],olive:['birch1+','spruce0','birch1','spruce1','birch2+','birch2'],pine:['spruce0','spruce1','spruce0'],cypress:['spruce1'],scrub:['bush0','small0','bush0']},
  // Old parks: oaks of three ages with a maple here and there, in summer leaf. The three nameless broad trees (leaf0 to leaf2) with their round
@@ -47,7 +49,7 @@ export function palette(site:number|string,field:boolean){
 // another dye on the same picture: first gold on a birch in summer, dark red on
 // a maple or an oak in autumn.
 const plain=(n:string)=>n.replace(/[+!]$/,'')
-export const borrowed=(site:string)=>[...new Set(Object.values(regions[site]??parkland).flat().filter(n=>n.endsWith('+')||/^(maple|oak|spruce|birch[12]|stone[23])/.test(n)))]
+export const borrowed=(site:string)=>[...new Set(Object.values(regions[site]??parkland).flat().filter(n=>n.endsWith('+')||/^(maple|oak|spruce|birch[12]|stone[23]|cypress[23]|olive[23]|hazel0)/.test(n)))]
 // Large crowns never come from a small, ancient olive.
 function specimen(p:Plant,i:number,site:number|string,field:boolean){
  if(p.name&&(ready.has(p.name)||ready.has(plain(p.name))))return p.name

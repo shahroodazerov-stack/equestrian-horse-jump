@@ -5,9 +5,11 @@ import assert from 'node:assert/strict'
 import {blank,endOf,faceAt,fright,habit,honest,inAir,joy,looking,sideOver,sunAhead,wayOver,wince,type Face,type Scene,type Way} from '../../web/people/ride-face'
 import {patAt,CLEAR,QUIET} from '../../web/people/ride-pat'
 import {shapes} from '../../web/people/face-shapes'
-import {schooling} from '../../content/courses'
+import {schooling as fences} from '../../content/courses'
 import {Happens as H,St,stateSize} from '../../content/ride-events'
 import {stage} from './jolt-kit'
+// Faces close against a sun that stands low. In Dublin it does, over Athens it stands too high at noon.
+const schooling={...fences,circuit:{site:3,mount:0,sand:false}}
 const keys=Object.keys(blank()).filter(k=>k!=='blinks') as (keyof Face)[]
 // The first gate is the start.
 const first=schooling.g.findIndex(g=>g.k);let last=-1;schooling.g.forEach((g,i)=>{if(g.k)last=i})

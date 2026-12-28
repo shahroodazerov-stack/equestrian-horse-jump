@@ -30,7 +30,8 @@ export const deepest={side:.16,under:.30,people:.30}
 // light of its panes and of the bright sand on them. In photographs the pale wall
 // behind the gallery is a third as bright as the floor, and here it was a tenth.
 // In Shanghai pale sand in the sun fills the bowl: its grey seats and walls under the roof are a third as bright as the sand.
-const cloth:Record<string,number>={mexico:.5,rio:.5,miami:.5,glass:.26,shanghai:.32}
+// At Markopoulo the lawn, a white wall and forty metres of open side throw so much under the roof that the upper rows show their blue.
+const cloth:Record<string,number>={mexico:.5,rio:.5,miami:.5,glass:.26,shanghai:.32,athens:.36}
 const open={
  nookLeft:{value:new T.Vector3(deepest.side,deepest.under,deepest.people)},
  nookDeep:{value:1},

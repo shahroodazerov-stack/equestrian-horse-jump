@@ -7,6 +7,7 @@ import type {Layout} from '../../poles'
 import {shanghai} from '../shanghai-fences'
 import {tokyo} from '../tokyo-fences'
 import {sydney} from '../sydney-fences'
+import {athens} from '../athens-fences'
 // One wing, drawn as all wings are (fences-parts.ts). `left` is the hand it stands on, for a set
 // whose two wings are not the same thing.
 export type Side=Job&{left:boolean,seed:number,z:number}
@@ -19,4 +20,4 @@ export type JumpSet={paint:Tones,
  // Under the poles up to the height that lorries.ts gives, and what lies flat and gives way.
  fill?:(j:Under)=>void,ground?:(j:Under)=>void}
 export const setOf=(d:{site:number,own?:number}|undefined):JumpSet|undefined=>d?.own===undefined?undefined:sets[d.site]?.[d.own]
-export const sets:Partial<Record<number,readonly JumpSet[]>>={24:shanghai,25:tokyo,26:sydney}
+export const sets:Partial<Record<number,readonly JumpSet[]>>={0:athens,24:shanghai,25:tokyo,26:sydney}

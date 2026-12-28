@@ -28,6 +28,21 @@ export const lorries:Partial<Record<number,readonly Piece[]>>={
   {kind:'poles',rails:3},                              // yellow bows over a blue sheet
   {kind:'flowers',rails:2,room:.40,deep:.40}           // white slats, a bed of blue flowers
  ],
+ // Markopoulo, the festivals of 2019 to 2023.
+ 0:[
+  {kind:'planks',rails:3,boards:[.20],least:.80},      // white boards in a hollow sweep, brown moulding
+  {kind:'sign',rails:3,room:.30,deep:.04},             // two white frames, a striped pole over them, short pales
+  {kind:'poles',rails:4},                              // brown huts with a board roof
+  {kind:'sign',rails:3,room:.36,deep:.05},             // baskets behind dark posts, a crossed gate
+  {kind:'poles',rails:4},                              // silver coins
+  {kind:'sign',rails:2,room:.52,deep:.05,least:.90},   // blue boxes with a head, a picket fence
+  {kind:'poles',rails:4},                              // fishing boats over a blue sheet
+  {kind:'sign',rails:3,room:.26,deep:.05},             // clocks on navy
+  {kind:'poles',rails:3},                              // blue boards, yellow poles
+  {kind:'sign',rails:3,room:.38,deep:.20},             // stones in white mortar
+  {kind:'poles',rails:4},                              // harbour lights
+  {kind:'sign',rails:3,room:.24,deep:.05}              // purple boxes
+ ],
  // Horsley Park, the shows of 2023 to 2025.
  26:[
   {kind:'sign',rails:3,room:.44,deep:.06},             // coloured discs on navy

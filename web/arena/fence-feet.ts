@@ -65,6 +65,14 @@ const heapWater:Slot[]=[['filler',.56,.40,1.2],['filler',1.0,.34,1.15],['mass',.
 const dice=(a:number,b:number,c:number)=>{const q=sin(a*12.9898+b*78.233+c*37.719)*43758.5453;return q-Math.floor(q)}
 // Metres ahead of a fence and to its right.
 export const across=(g:Gate,x:number,v:number):[number,number]=>{const a=x-g.p[0],b=v-g.p[1];return [a*g.d[0]+b*g.d[1],a*g.d[1]-b*g.d[0]]}
+// Markopoulo: one dark shrub outside each wing, now and then a second one, grass between them.
+const shrubs:Slot[][]=[
+ [['shrub',1.42,-.16,1.42]],
+ [['tall',1.36,.06,1.05],['shrub',1.84,-.34,1.12]],
+ [['shrub',1.36,.22,1.50],['shrub',1.78,-.30,1.16]],
+ [['tall',1.44,-.28,1.02]],
+ [['shrub',1.48,-.02,1.34],['mass',1.30,.62,1,.08]]
+],baskets:Slot[]=[['tall',.66,-.46,1.22],['shrub',1.44,.10,1.16]]
 export function feetOf(c:Course):Foot[]{
  const jumps=c.g.filter(g=>g.k===1||g.k===2),floor=floorOf(c),site=c.circuit?.site??0,out:Foot[]=[],set:Plant[]=[]
  const free=(g:Gate,x:number,v:number,r:number,low:boolean)=>inside(floor,x,-v)>r+.55
@@ -76,13 +84,13 @@ export function feetOf(c:Course):Foot[]{
    return o.k?wide<1.9+r&&a>-1.3-r&&a<to+1.3+r||wide<.35+r&&a>-9&&a<to+7:wide<1.9+r&&a>-1.6-r&&a<1.6+r||wide<.4+r&&abs(a)<6
   })
   &&!set.some(o=>o.g!==g&&hypot(o.x-x,o.v-v)<r+reach[o.role]*o.size+.3)
- const plans=site===26?sparse:site===25?groves:site===24?heaps:clips.includes(site)?cut:loose,many=plans.length
+ const plans=site===0?shrubs:site===26?sparse:site===25?groves:site===24?heaps:clips.includes(site)?cut:loose,many=plans.length
  for(const g of jumps){
   const first=g.num===1&&g.part<2,sponsor=design(c,g)?.kind==='sign'||g===jumps[jumps.length-1],pool=g.k===2,own=g.num*5+site*3
   // The parts of a combination share one choice, and its later parts are thinner: there the eye wants poles.
-  const big=!pool&&design(c,g)?.giant,plan=pool?site===24?heapWater:water:plans[own%many],rich=first||sponsor?3:pool?1:g.part>1?0:1
+  const big=!pool&&design(c,g)?.giant,woven=site===0&&design(c,g)?.own===3,plan=woven?baskets:pool?site===24?heapWater:water:plans[own%many],rich=first||sponsor?3:pool?1:g.part>1?0:1
   for(const side of [-1,1]){
-   const seed=own+g.part*.37+(side>0?.5:0),slots=pool?plan:side>0===(own%3>0)?plan:plans[(own+1+(g.num&1))%many],more=rich+(dice(seed,site,1)<.4?1:0)-(dice(seed,site,2)<.35?1:0),plants:Plant[]=[]
+   const seed=own+g.part*.37+(side>0?.5:0),slots=pool||woven?plan:side>0===(own%3>0)?plan:plans[(own+1+(g.num&1))%many],more=rich+(dice(seed,site,1)<.4?1:0)-(dice(seed,site,2)<.35?1:0),plants:Plant[]=[]
    const put=([was,o,z,size,yaw=0]:Slot,i:number)=>{
     if(big&&was==='tall')return
     // One ball to a foot, never two beside each other.

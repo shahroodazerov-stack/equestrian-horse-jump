@@ -300,6 +300,7 @@ def survey(src, tiles, out, name, plan):
     for x0_, z0_, x1_, z1_, k_, step_, tall_ in s.get('rows', []):     # planted lines the map leaves out: from, to, kind (5 is a cypress), spacing, height
         n_ = max(1, int(math.hypot(x1_ - x0_, z1_ - z0_) / step_))
         for i in range(n_ + 1): tree(x0_ + (x1_ - x0_) * i / n_ + r.normal(0, step_ * (.3 if k_ == 1 else .08)), z0_ + (z1_ - z0_) * i / n_ + r.normal(0, step_ * (.6 if k_ == 1 else .08)), tall_ * (.82 + .36 * r.random()), k_, 1.2)
+    for x_, z_, h_, k_, y_ in s.get('planted', []): trees.append((x_, y_, z_, h_, k_)); taken[(int(x_ // 2.6), int(z_ // 2.6), 2.6)] = 1        # trees of the arena itself, on banks and terraces the land does not know: where, how tall, what kind, on what level
     road = unary_union([l.buffer(ROAD.get(t.get('highway'), 0) / 2 + 1.5) for l, t in lines if t.get('highway') in ROAD]) if lines else Polygon(); road = prep(road)
     limit = s.get('trees', 4200); wanted = []
     for q, n in woods:

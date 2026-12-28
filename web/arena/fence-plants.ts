@@ -20,12 +20,12 @@ type Tall='cypress'|'olive'|'bay'|'cone'|'spruce'|'cloud'|'palm'|'birch'|'bamboo
 type Bloom='cyclamen'|'petunia'|'daisy'|'geranium'|'mum'|'hydrangea'|'lavender'|'salvia'|'heather'|'rose'|'azalea'|'dahlia'|'cornflower'|'edelweiss'|'gentian'|'thrift'|'lantana'|'hibiscus'
 type Shrub=Bloom|'laurel'|'oleander'|'bougainvillea'|'agapanthus'|'paws'|'grass'
 type Filler='fern'|'hosta'|'sedge'|'ivy'|'thistle'|'agave'|'santolina'|'croton'|'strap'|'moss'|'cushion'
-type Pot='box'|'stone'|'clay'|'basket'|'sack'|'cask'|'zinc'|'glaze'|'crate'|'plaster'|'none'|'slats'
+type Pot='box'|'stone'|'clay'|'basket'|'sack'|'cask'|'zinc'|'glaze'|'crate'|'plaster'|'none'|'slats'|'tub'
 export type Florist={tall:Tall,shrub:Shrub,mass:Bloom,low:Bloom,filler:Filler,pot:Pot,paint:number,colours:[Colour]|[Colour,Colour],greens:[number,number]}
 const row=(tall:Tall,shrub:Shrub,mass:Bloom,low:Bloom,filler:Filler,pot:Pot,paint:number,colours:Florist['colours'],dark=.80,light=1.2):Florist=>({tall,shrub,mass,low,filler,pot,paint,colours,greens:[dark,light]})
 // In the order of `stops`. The shrub and the box wear the first colour, what is low the second.
 export const florists:Florist[]=[
- row('olive','oleander','daisy','daisy','santolina','clay',0xb8714c,['white'],.86,1.16),          // Athens: olives from the ground itself, white because the sea is blue enough
+ row('privet','laurel','mum','mum','cushion','tub',0x2f5a44,['white'],.62,.92),                    // Athens: dark evergreen shrubs in the tub they were bought in, white chrysanthemums only at the fence of the day
  row('birch','laurel','daisy','mum','fern','basket',0x54402e,['yellow','white'],.80,1.14),          // Aachen: loose and yellow, as from a meadow, in the dark baskets of the market
  row('spruce','geranium','geranium','petunia','sedge','cask',0x7d5636,['red','white'],.84,1.12),    // Calgary: spruce from the foothills, geraniums as on every porch, half a whisky cask
  row('holly','hydrangea','hydrangea','daisy','fern','stone',0xa8a294,['blue','white'],.78,1.1),     // Dublin: acid soil and rain, so hydrangeas are blue and ferns grow in the troughs
@@ -67,6 +67,8 @@ function vessel(k:Craft,pot:Pot,paint:number,shape:Shape){
  const [r,h,long]=sizes[shape],r_=k.r,slack=pot==='clay'||pot==='glaze'||pot==='sack'||pot==='basket',top=h-.03
  // Heaped earth with the root ball in it.
  if(pot==='none'){k.turn(soil,[[r*1.3,-sunk],[r*1.05,.03],[r*.5,.055],[0,.06]],0,0,0,{n:12,s:long?[long/r*.92,1,1.1]:[1,1,1]});return .04}
+ // The green or black plastic tub from the nursery.
+ if(pot==='tub'){k.turn(painted(paint,{rough:.6,wear:.25}),[[.78,0],[.94,.86],[1.01,.88],[1.01,1],[.92,1],[.90,.86]].map(([a,b]):P2=>[a*r,b*(h+sunk)-sunk]),0,0,0,{n:14,s:long?[long/r*.98,1,1.02]:[1,1,1]});k.turn(soil,[[r*.92,0],[0,.012]],0,top-.02,0,{n:10,s:long?[long/r*.98,1,1.02]:[1,1,1]});return top}
  // Pales nailed upright round a box as high as a knee, whitewashed. What is small has the black plastic pot it was bought in.
  if(pot==='slats'){
   if(shape==='tray'||shape==='round'||shape==='small'){k.turn(M('rust',0x1d1d1c,{rough:.7,wear:.1}),[[.72,0],[.95,.86],[1.02,.88],[1.02,1],[.90,1],[.88,.86]].map(([a,b]):P2=>[a*r,b*(h+sunk)-sunk]),0,0,0,{n:14,s:long?[long/r*.98,1,1.02]:[1,1,1]});return top}

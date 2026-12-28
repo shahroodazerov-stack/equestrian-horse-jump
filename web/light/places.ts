@@ -44,10 +44,9 @@ const s=(sun:number,tint:Three,sky:number,exposure:number,haze:number,more:Parti
 export const lessSky=.84
 const day:typeof s=(sun,tint,sky,...rest)=>s(sun,tint,+(sky*lessSky).toFixed(3),...rest)
 export const spots:Record<string,Spot>={
- // Ten in the morning in July. White light from the right and a little behind, a deep sky
- // off the sea with small hard clouds over the hill of the temple, and the seats across
- // the ring in the sun. The steep pale noon it had before left everybody under the roof in the dark.
- athens:{plate:1,turn:120,sun:[108,34],rig:day(5.9,[1.06,1,.92],.95,1.38,.0005),clouds:[.26,.62],mood:{fill:.44,contrast:1.16}},
+ // Half past ten in July, before the wind gets up: not a cloud over Attica. The sun stands ahead on the left and
+ // reaches under the long roof as far as the walk, so the lower rows are bright and the upper ones lie in an open shade.
+ athens:{plate:20,turn:0,sun:[-45,46],rig:day(5.8,[1.05,1,.93],1.45,1.10,.0006,{polar:.6}),clouds:false,mood:{fill:.54,contrast:1.10,sky:.80,open:.91}},
  // Five in the afternoon in July. A tower of cloud stands over the far end, its rim in the sun and its
  // foot dark. The sun comes from the right, so far down that it reaches under the long roof:
  // the people there sat in the shade before, one brown mass, and half of the ring with them.
@@ -143,8 +142,8 @@ export const spots:Record<string,Spot>={
  // Three on an afternoon at the beginning of August: a high white sun from the left behind him, so the whole east stand
  // lies in the light, and heaped summer cloud all round the horizon.
  tokyo:{plate:14,turn:140,sun:[-84,47],rig:day(4.6,[1.04,1,.94],2.45,1.17,.0008),clouds:[.16,.60],mood:{fill:.52,sky:.96}},
- // Dry heat at five in October, a brassy sun on the left behind him. The shells of the opera have a side in the light and
- // one in the shade, the rock on the way back glows, and what lies far off is a little paler with dust.
+ // Two in the afternoon in October, dry and clear, a white sun half way up on the right. What lies far off beyond the paddocks is a
+ // little paler with dust.
  sydney:{plate:26,turn:0,sun:[62,38],rig:day(5.4,[1.06,1,.90],1.7,1.22,.0004),clouds:false,mood:{fill:.55,contrast:1.08}},
  // The last minutes of sun on the rock. The sky over the desert is violet by then, and so is the
  // shade in the ring: nothing of its colour is lost on the way down. The rock throws the sun back
@@ -179,6 +178,9 @@ const plain:Spot[]=[]
 // These evenings go on until the sun is low. The first three are the orange ones. Where the day itself lies in a
 // low sun, the evening has to be later than that: the plain row put the sun higher again.
 export const evenings:Record<string,Spot>={
+ // Athens: the classes of July go on after eight, when it is cool. The sun is nearly down behind the parking, the sky is rose all round, and
+ // the four masts are lit.
+ athens:{plate:37,sun:[150,11],rig:s(4.2,[1.24,.98,.70],1.25,1.50,.0010,{pale:-1}),clouds:false,row:'late',lamps:true,mood:{open:1.10,cool:.05,sky:.88}},
  rome:{plate:24,sun:[128,17],rig:s(4.8,[1.22,.98,.70],.95,1.60,.0003),clouds:false,row:'late',lamps:true},
  alula:{plate:27,sun:[104,10],rig:s(4.8,[1.38,.95,.50],.80,1.78,.0004),clouds:false,row:'late',lamps:true,mood:{cool:.08}},
  ramatuelle:{plate:25,sun:[72,13],rig:s(5.2,[1.28,1,.58],.85,1.62,.0002),clouds:false,row:'late',lamps:true},
@@ -192,8 +194,7 @@ export const evenings:Record<string,Spot>={
  // Ten minutes before the sun is behind the hills in his back: the Rockies stand violet under a yellow sky, the stand on the right
  // burns, and the lawn is green gold between long bars of shade. From ahead on the left the whole start lay in the shade of the stand.
  calgary:{plate:37,sun:[-108,12],rig:s(4.6,[1.28,.97,.64],1.08,1.54,.0005,{pale:-1}),clouds:false,row:'late',mood:{open:1.10,cool:.05,sky:.76}},
- // The heat is over. Rose clouds over the bridge, the glass towers lit from the side, and the red rock on the way
- // back takes the last of the sun.
+ // The heat is over and the day visitors have gone home. The sun stands just over the gums and lies flat across the sand.
  sydney:{plate:37,sun:[55,13],rig:s(4.8,[1.27,.98,.65],1.05,1.52,.0010,{pale:-1}),clouds:false,row:'late',lamps:true,mood:{open:1.08,cool:.05,sky:.86}},
  // Half past nine in June. The sun is almost behind him and has gone from half of the sand: both towers glow
  // under a blue sky with small clouds that are pale gold on the side of the sun, and his shadow runs ahead of him into the shade.

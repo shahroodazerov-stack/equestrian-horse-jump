@@ -18,10 +18,19 @@ from places import PLACES, SITES, LANDS
 
 # The pictures were graded to please. Bring them back to measured reflectance.
 TONE = dict(athens=(.64, .76, .80), monaco=(.86, .93, .92), rome=(.9, .95, .9))
+# Pictures from orbit are taken in high summer and wash scrub out to straw. Against a photo from the ring the slopes are half as light and
+# nearly grey. Only bare rock, a quarry for instance, keeps most of its light.
+SCRUB = dict(athens=(.50, .62, .52))
 HALF, PAD, ROWS, SS = 6112, 16, 512, 2      # half a turn, its margins, height, samples
 CIRC = 40075016.7
 lin = lambda c: np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)
 srgb = lambda c: np.where(c <= .0031308, c * 12.92, 1.055 * np.maximum(c, 1e-9) ** (1 / 2.4) - .055)
+
+
+def scrub(rgb, light, grey, rock):
+    y = rgb @ np.array([.21, .72, .07], 'f4'); t = np.clip((y - .36) / .20, 0, 1); t = t * t * (3 - 2 * t)
+    q = rgb * (1 - grey * (1 - .5 * t))[..., None] + (y * grey * (1 - .5 * t))[..., None] * np.array([1.05, 1.01, .84], 'f4')
+    return q * (light + (rock - light) * t)[..., None]
 
 
 def mosaic(tiles, kind, z, lat, lon, reach):
@@ -180,6 +189,7 @@ def render(tiles, out, name):
     # Let colour and distance run on past the skyline, for clean filtering.
     solid = cover > .5; first = np.argmax(solid, 0); r = np.arange(ROWS)[:, None]; src = np.where(r < first, first, r); c = np.arange(HALF * 2)[None]; rgb = rgb[src, c]; form = form[src, c]
     print(name, 'rises to %.1f degrees' % high, 'mean', rgb[solid].mean(0).round(3), flush=True)
+    if name in SCRUB: rgb = scrub(rgb, *SCRUB[name])
     def fold(a): a = np.concatenate([a[:, -PAD:], a, a[:, :PAD]], 1); return np.concatenate([a[:, :HALF + 2 * PAD], a[:, HALF:HALF * 2 + 2 * PAD]], 0)
     pic = np.dstack([srgb(np.clip(rgb * 1.6, 0, 1)), cover]); Image.fromarray((fold(pic) * 255 + .5).astype('u1')).save(f'{out}/{name}.webp', quality=80, alpha_quality=90, method=6, exact=True)
     # The normal in the frame of the arena: x to the right of north, z towards the south.

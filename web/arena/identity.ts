@@ -16,7 +16,7 @@ export type Identity={
 const row=(paint:Identity['paint'],fence:string,vessel:Vessel,marker:Marker,mast:Mast,...dyes:Dyes[]):Identity=>({paint,fence,vessel,marker,mast,dyes})
 // In the order of `stops`. Stored rides count on that order.
 export const identities:Identity[]=[
- row([0x0f63a8,0xf6f3ea,0xf0b63c],'aegean','amphora','slab','lattice',['white','white'],['white','white']),
+ row([0x0f63a8,0xf6f3ea,0xf0b63c],'aegean','amphora','block','lattice',['white','white'],['white','white']),
  row([0x17503f,0xf4f1e4,0xe6c34a],'octagon','trough','lozenge','tube',['yellow','white'],['white','yellow']),
  row([0x8f2c24,0xf0e6cf,0x2f4a3b],'barn','barrel','timber','timber',['red','red'],['red','white']),
  row([0x1b5a3f,0xf1ede0,0xd9b35a],'fanlight','stone-trough','street-sign','globe',['lilac','violet'],['violet','lilac'],['white','lilac']),
