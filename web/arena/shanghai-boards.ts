@@ -60,13 +60,13 @@ const swell=(paper:string,ink:string,lilac:string,deep:number):Draw=>(c,w,h)=>{
   c.restore()
  }
 }
-const band:Draw=(c,w,h)=>{c.fillStyle='#b3b8c1';c.fillRect(0,0,w,h);swell('#b3b8c1','#26397f','#8d86b2',1)(c,w,h);c.fillStyle='rgba(40,46,60,.34)';for(let i=1;i<13;i++)c.fillRect(floor(i*w/13),0,1,h)}
+const band:Draw=(c,w,h)=>{c.fillStyle='#b3b8c1';c.fillRect(0,0,w,h);swell('#b3b8c1','#33437e','#8d88ae',1)(c,w,h);c.fillStyle='rgba(40,46,60,.34)';for(let i=1;i<13;i++)c.fillRect(floor(i*w/13),0,1,h)}
 // The same waves as a film on the glass before every terrace. White covers of chairs shine through it, pale and without an edge.
 const film:Draw=(c,w,h)=>{
- const m=w/run;c.fillStyle='#87909b';c.fillRect(0,0,w,h)
- for(let i=0;i<46;i++){const x=(i*.72+.5*hash(i,3))*m,k=hash(i,8);if(k<.34)continue;const g=c.createRadialGradient(x,h*.52,0,x,h*.52,m*.34);g.addColorStop(0,`rgba(214,220,230,${(.20+.5*k*k).toFixed(2)})`);g.addColorStop(.62,`rgba(206,213,224,${(.13+.3*k*k).toFixed(2)})`);g.addColorStop(1,'rgba(200,208,220,0)');c.save();c.translate(0,h*.52);c.scale(1,1.5);c.translate(0,-h*.52);c.fillStyle=g;c.fillRect(x-m*.4,0,m*.8,h);c.restore()}
- swell('#87909b','#2c4079','#6d7aa6',.7)(c,w,h)
- for(let i=0;i<22;i++){c.fillStyle='rgba(24,30,42,.55)';c.fillRect(floor(i*w/22),0,1,h);c.fillStyle='rgba(222,230,238,.35)';c.fillRect(floor(i*w/22)+1,0,1,h)}
+ const m=w/run;c.fillStyle='#5f666f';c.fillRect(0,0,w,h)
+ for(let i=0;i<46;i++){const x=(i*.72+.5*hash(i,3))*m,k=hash(i,8);if(k<.34)continue;const g=c.createRadialGradient(x,h*.52,0,x,h*.52,m*.34);g.addColorStop(0,`rgba(178,188,204,${(.20+.5*k*k).toFixed(2)})`);g.addColorStop(.62,`rgba(170,180,196,${(.13+.3*k*k).toFixed(2)})`);g.addColorStop(1,'rgba(160,170,186,0)');c.save();c.translate(0,h*.52);c.scale(1,1.5);c.translate(0,-h*.52);c.fillStyle=g;c.fillRect(x-m*.4,0,m*.8,h);c.restore()}
+ swell('#5f666f','#33477c','#56648c',.7)(c,w,h)
+ for(let i=0;i<22;i++){c.fillStyle='rgba(24,30,42,.55)';c.fillRect(floor(i*w/22),0,1,h);c.fillStyle='rgba(170,180,190,.30)';c.fillRect(floor(i*w/22)+1,0,1,h)}
  c.fillStyle='rgba(225,232,238,.5)';c.fillRect(0,0,w,1)
 }
 // A tall cloth beside the glass: a horse and rider as a flat shape on evening blue, the year, the name.

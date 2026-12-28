@@ -6,7 +6,7 @@ import {bent,centre,ends,far,hash,left,rail,square} from './athens-plan'
 import {Body,type P3} from './body'
 import type {Stage} from './real/stage'
 import {paint,settle} from './surfaces'
-import {ripple,skins,strand} from './sward'
+import {ripple,skins,turfed} from './sward'
 
 const {PI,hypot,max,min,round,floor,sin}=Math
 export type P2=readonly [number,number]
@@ -64,7 +64,7 @@ function gateEnd(b:Body,low:boolean){
 export function grounds(s:Stage){
  const {low}=s,b=new Body(),root=group(s.root),green=group(s.sc);root.name='Hollow of Markopoulo'
  // Grass that is watered as far as the rail and left to July from there on.
- skins(green,strand({sand:0xa08560,sand2:0x8a6f4c,grass:0x8f8a50,grass2:0x5f7638,cover:.84,rib:0}),[face(slope,low,.55,.5),face(crown,low,0,.22)],'Dry banks')
+ skins(green,turfed('attica',{bare:0xa08560,wild:.78,long:.45,as:'athens'}),[face(slope,low,.55,.5),face(crown,low,0,.22)],'Dry banks')
  const lane=paint('concrete',0xc9bfae),grit=paint('concrete',0xd7c4a2),earth=paint('render',0xa98a66),pale=paint('concrete',0xd9cfbd),grey=paint('concrete',0xb9b4a8)
  // ---- the path before the stand: concrete in fields of five metres
  const n=low?18:48,[e0,e1]=ends;for(let i=0;i<n;i++){const p=e0-3+(e1-e0+8)*i/n,c=e0-3+(e1-e0+8)*(i+1)/n,g=low?1:.93+.12*hash(i,5);b.hue=[g,g,g*.98];b.quad(grey,bent(c,.03,rail+.1),bent(c,.03,274.6),bent(p,.03,274.6),bent(p,.03,rail+.1))}b.hue=undefined

@@ -137,7 +137,7 @@ export const spots:Record<string,Spot>={
  rio:{veil:.02,plate:32,turn:-158,sun:[-112,27],rig:day(6.2,[1.12,1,.83],1.05,1.42,.0006),clouds:[.18,.60],damp:.22,sand:[.66,.65,.64],low:[.0008,30],row:'broken',mood:{sky:.86,contrast:1.20,open:1.12}},
  // Half past ten on a morning in May, thin white cloud on a pale sky. The sun comes over the roof of the long side, whose shade
  // lies on the first fifteen metres of the sand; under the roofs it is grey and even.
- shanghai:{plate:35,turn:0,sun:[-128,55],rig:day(2.6,[1.01,1,.99],4.3,1.30,.0011,{pale:.85,polar:-.30,white:.8}),clouds:false,veil:.4,mood:{fill:.95,sky:.92,canopy:[.8,1.7,1.4,.002]}},
+ shanghai:{plate:35,turn:0,sun:[-128,55],rig:day(2.6,[1.01,1,.99],4.3,1.30,.0011,{pale:.85,polar:-.30,white:.8}),clouds:false,veil:.4,mood:{sky:.92,film:[.10,.85,.05,.92],canopy:[.8,1.7,1.4,.002]}},
  // Three on an afternoon at the beginning of August: a high white sun from the left behind him, so the whole east stand
  // lies in the light, and heaped summer cloud all round the horizon.
  tokyo:{plate:14,turn:100,sun:[156,60],rig:day(4.1,[1.03,1,.96],3.7,1.18,.0008,{pale:.4,white:.95}),clouds:[.16,.60],mood:{fill:.75,sky:1.3}},

@@ -116,12 +116,12 @@ function covered(b:Tiers['b'],m:ReturnType<typeof paint>,x:number,y:number,z:num
  b.slab(m,x,y+.24,z+side*.22,.42,.48,.38,'b');b.hue=undefined
 }
 export function tables(t:Tiers,q:Boards){
- const {b,low,r}=t,{tread:T,rise:R,rows:N,foot:F}=terrace,cover=paint('canvas',0xd3d6da),cloths=[paint('canvas',0x4c5f8e),paint('canvas',0xc4cad2),paint('canvas',0x8d9cb8)],ware=paint('render',0xe6e7e6),steel=rail(),x0=x0_,x1=x1_,stairs=stairs_,slots=slots_
+ const {b,low,r}=t,{tread:T,rise:R,rows:N,foot:F}=terrace,cover=paint('canvas',0xb9bec6),front_=paint('concrete',0x92989e),step=paint('concrete',0x9ba1a6),cloths=[paint('canvas',0x4c5f8e),paint('canvas',0xa9b0ba),paint('canvas',0x7485a6)],ware=paint('render',0xe6e7e6),steel=rail(),x0=x0_,x1=x1_,stairs=stairs_,slots=slots_
  for(let j=0;j<N;j++){
   const y=F+j*R,z=-.34-j*T;let part:[number,number][]=[[x0,x1]];if(j<4)for(const s of slots)part=part.flatMap(([p,e])=>s+1.5<=p||s-1.5>=e?[[p,e]]:[[p,s-1.5],[s+1.5,e]] as [number,number][])
   // Cast in lengths of six metres, no two of the same grey, a run of rain below every second joint.
-  for(const [p,e] of part){const m=low?1:max(1,round((e-p)/6));for(let i=0;i<m;i++){const a=p+(e-p)*i/m,c=p+(e-p)*(i+1)/m,k=.88+.2*hash(a,j);if(!low)b.hue=[k,k,k*1.01];b.quad(deck(),[a,y,z],[c,y,z],[c,y,z-T],[a,y,z-T],[1,0,0]);b.quad(riser(),[a,y-R,z],[c,y-R,z],[c,y,z],[a,y,z],[1,0,0]);if(!low&&i){b.hue=undefined;b.quad(dark(),[a-.006,y-R,z+.003],[a+.006,y-R,z+.003],[a+.006,y,z+.003],[a-.006,y,z+.003])}}b.hue=undefined}
-  for(const x of stairs)for(let i=0;i<3;i++)b.slab(pale(),x,y+R*(i+.5)/3,z-T+.28*(3-i)-.14,1.5,R*(i+1)/3-(i?R*i/3-.02:0),.3,'bk',[1,0,0])
+  for(const [p,e] of part){const m=low?1:max(1,round((e-p)/6));for(let i=0;i<m;i++){const a=p+(e-p)*i/m,c=p+(e-p)*(i+1)/m,k=.88+.2*hash(a,j);if(!low)b.hue=[k,k,k*1.01];b.quad(deck(),[a,y,z],[c,y,z],[c,y,z-T],[a,y,z-T],[1,0,0]);b.quad(front_,[a,y-R,z],[c,y-R,z],[c,y,z],[a,y,z],[1,0,0]);if(!low&&i){b.hue=undefined;b.quad(dark(),[a-.006,y-R,z+.003],[a+.006,y-R,z+.003],[a+.006,y,z+.003],[a-.006,y,z+.003])}}b.hue=undefined}
+  for(const x of stairs)for(let i=0;i<3;i++)b.slab(step,x,y+R*(i+.5)/3,z-T+.28*(3-i)-.14,1.5,R*(i+1)/3-(i?R*i/3-.02:0),.3,'bk',[1,0,0])
   for(const [l,e] of stretches(j)){
    // The glass stands a hand's breadth behind the edge, in panes of a metre and a half, a dark tube along its head.
    if(j){const g=z-.07,h=y+.94;for(let a=l;a<e-.01;){const u=((a-l)%run)/run,c=min(e,a+(1-u)*run);q.print.quad(...four(t,a,c,y+.03,h,g),q.film(),[u,u+(c-a)/run]);a=c}
@@ -135,7 +135,8 @@ export function tables(t:Tiers,q:Boards){
      for(let g=0;g<4;g++){const X=m-w*.32+g*w*.21+.06*(hash(g,m,j)-.5);b.slab(ware,X,y+H+.012,Z-.10+.05*hash(m,g),.23,.02,.22,'b');b.turn(paint('glass',0xc9d2d6),X+.16,Z+.02+.08*hash(g,j,m),[[.032,y+H],[.008,y+H+.02],[.008,y+H+.09],[.036,y+H+.13],[.034,y+H+.20]],5)}
      if(own<.5)b.turn(paint('zinc',0xb4bac0),m+.3*w*(own-.3),Z+.08,[[.07,y+H],[.10,y+H+.21],[.092,y+H+.21],[.06,y+H+.05]],7);if(own>.3)b.turn(paint('fibre',own<.6?0x1d2b22:0x2b1a18),m-.3*w*(own-.5),Z+.12,[[.036,y+H],[.036,y+H+.19],[.013,y+H+.26],[.013,y+H+.31]],6)}
     for(let c=0;c<3;c++){const x=m+(c-1)*.70+(hash(c,m,j)-.5)*.18
-     if(hash(m,c,j+9)<.62)covered(b,cover,x+.16*(hash(c,j,m)-.5),y,z-.20,-1,low)
+     // Somebody has got up and stands at the glass now and then. Elsewhere the back of a chair is there.
+     const by=hash(m,c,j+9);if(by<.60)covered(b,cover,x+.16*(hash(c,j,m)-.5),y,z-.20,-1,low);else if(by>.93)t.person(x,y,z-.34,false)
      covered(b,cover,x,y,z-1.52,1,low);if(r()<.80)t.person(x,y,z-1.27,true)}
    }
    if(hash(l,j,5)<.35)t.person(l+.4,y,z-1.35,false,PI/2,'waiter')}

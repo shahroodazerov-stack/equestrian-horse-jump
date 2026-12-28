@@ -64,8 +64,10 @@ function terrace(s:Stage,b:Body,g:ReturnType<typeof group>,q:Signs,o:Terrace,see
   // The two short sides that look into the ring and down the lane have doors, a roller shutter and a strip of louvres.
   const main=i===o.door,lane=i===(o.door?0:1);if(!main&&!lane)continue
   const room=(u0:number,u1:number,h0:number,h1:number,inside:()=>void)=>{for(const [a,c] of [[u0-.1,u0],[u1,u1+.1]] as const)b.bar(trim,v((a+c)/2,h0,.02),v((a+c)/2,h1+.1,.02),.1,.14);b.bar(trim,v(u0-.1,h1+.05,.02),v(u1+.1,h1+.05,.02),.14,.1);inside()}
-  const door=(u:number)=>room(u,u+.95,.02,2.1,()=>{flat(paint('steel',0x2b3a35),u,u+.95,.02,2.1,.015);b.slab(paint('zinc',0xb9bcbc),...v(u+.82,1.05,.05),.04,.16,.06)}),shutter=(u:number,w:number)=>room(u,u+w,.02,2.75,()=>{const k=low?1:22;for(let j=0;j<k;j++){const t=.92+.12*hash(j,u);b.hue=[t,t,t];const h0=.02+2.73*j/k,h1=.02+2.73*(j+1)/k;b.quad(paint('zinc',0x8f9592),v(u,h0,.03),v(u+w,h0,.03),v(u+w,h1-.012,.006),v(u,h1-.012,.006),[d[0],0,d[1]])}b.hue=undefined})
-  const louvre=(u:number,w:number)=>room(u,u+w,3.15,4.4,()=>{flat(dark,u,u+w,3.15,4.4,.01);const k=low?4:13;for(let j=0;j<k;j++){const h=3.2+1.15*j/k;b.quad(paint('fibre',0x9fb0b4),v(u+.04,h,.09),v(u+w-.04,h,.09),v(u+w-.04,h+.085,.02),v(u+.04,h+.085,.02),[d[0],0,d[1]])}for(let j=1;j<w/1.1;j++)b.bar(trim,v(u+j*1.1,3.15,.06),v(u+j*1.1,4.4,.06),.05,.06)})
+  const door=(u:number)=>room(u,u+.95,.02,2.1,()=>{flat(paint('steel',0x2b3a35),u,u+.95,.02,2.1,.015);b.slab(paint('zinc',0xb9bcbc),...v(u+.82,1.05,.05),.04,.16,.06)}),shutter=(u:number,w:number)=>room(u,u+w,.02,2.75,()=>{// Curved laths of powder-coated steel, each with a dark slit below it, two of them knocked in by a tractor.
+   const k=low?1:28,lath=paint('steel',0x9da19b);for(let j=0;j<k;j++){const t=.90+.12*hash(j,u),h0=.02+2.73*j/k,h1=.02+2.73*(j+1)/k,m=(h0+h1)/2,in_=j===6||j===7?.012:0;b.hue=[t,t,t];if(low){flat(lath,u,u+w,h0,h1,.02);continue}
+    b.quad(lath,v(u,h0+.012,.012-in_),v(u+w,h0+.012,.012),v(u+w,m,.034),v(u,m,.034-in_),[d[0],0,d[1]]);b.quad(lath,v(u,m,.034-in_),v(u+w,m,.034),v(u+w,h1-.004,.012),v(u,h1-.004,.012-in_),[d[0],0,d[1]])}b.hue=undefined;if(!low)flat(dark,u,u+w,.02,2.75,.004)})
+  const louvre=(u:number,w:number)=>room(u,u+w,3.15,4.4,()=>{flat(dark,u,u+w,3.15,4.4,.01);const k=low?4:13;for(let j=0;j<k;j++){const h=3.2+1.15*j/k;b.quad(paint('render',0x6d7371),v(u+.04,h,.09),v(u+w-.04,h,.09),v(u+w-.04,h+.085,.02),v(u+.04,h+.085,.02),[d[0],0,d[1]])}for(let j=1;j<w/1.1;j++)b.bar(trim,v(u+j*1.1,3.15,.06),v(u+j*1.1,4.4,.06),.05,.06)})
   if(main){door(1.1);shutter(2.9,2.5);door(6.3);louvre(l-5.9,4.9);for(const u of [2.45,5.75,7.75])b.bar(brick,v(u,0,.1),v(u,y-.4,.1),.34,.24);b.slab(paint('steel',0x4a4d4e),...v(1.55,2.5,.16),.24,.14,.24)
    q.one(v(8,1.35,.03),v(9.1,1.35,.03),.8,'safety')}
   else{door(l-2.2);louvre(1.2,4.4)}
@@ -103,7 +105,10 @@ export function grounds(s:Stage,q:Signs){
  // ---- the board round the sand: flat white concrete, chipped where tractors turn
  const white=paint('concrete',0xe9e6dd);for(const [p,e] of [[[-40.1,60],[-40.1,-60.1]],[[-40.1,-60.1],[40.1,-60.1]],[[40.1,-60.1],[40.1,60]]] as const){const l=hypot(e[0]-p[0],e[1]-p[1]),n=low?6:round(l/2.4);for(let i=0;i<n;i++){const a=i/n,c=(i+1)/n-.012/l,k=.86+.2*hash(i,l+p[0]);b.hue=[k,k,k*.98];const v=(t:number):P3=>[p[0]+(e[0]-p[0])*t,.02,p[1]+(e[1]-p[1])*t];b.bar(white,v(a),v(c),.24,.12,false)}}b.hue=undefined
  // ---- the level lawn between the sand and the wall, all the way round: the same grass, mown lower
- {const line=[...slope,...near].map(r=>[r[0],r[1]] as P2),edge=line.map(([x,z])=>[max(-40.2,min(40.2,x)),max(-60.25,min(60.2,z))] as P2);level(way,turfed('cumberland',{bare:0x8a7a50,wild:.10,shade:.68,as:'sydney'}),edge,line,()=>.012)}
+ {const lawn=turfed('cumberland',{bare:0x8a7a50,wild:.10,shade:.68,as:'sydney'}),line=[...slope,...near].map(r=>[r[0],r[1]] as P2),edge=line.map(([x,z])=>[max(-40.2,min(40.2,x)),max(-60.25,min(60.2,z))] as P2);level(way,lawn,edge,line,()=>.012)
+  // It goes on past the way in and out, round the foot of the judges' building.
+  for(const [x0,x1] of [[-74,-27],[-27,24.6],[24.6,72]] as const)level(way,lawn,[[x0,96],[x0,78],[x0,60.4]],[[x1,96],[x1,78],[x1,60.4]],()=>.008)
+  level(way,lawn,[[-60,60.4],[-60,56.9]],[[-40.25,60.4],[-40.25,56.9]],()=>.008)}
  // The bed before the stand is gravel now. A path leads from the sand through its gap to the steps. The grass eats into its edge.
  const grit=paving({kind:'gravel',tone:0x786a5c,ragged:.28,low,within:'log(exp(2.6*(1.75-length(vec2(p.x-43.9,max(abs(p.y+.5)-21.,0.)))))+exp(2.6*min(1.65-abs(p.y-1.4),53.2-p.x))+exp(2.6*min(p.x-50.7,5.3-abs(p.y-1.))))/2.6'})
  way.quad(grit,[40.25,.03,24],[52.75,.03,24],[52.75,.03,-25],[40.25,.03,-25])
