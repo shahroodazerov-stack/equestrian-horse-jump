@@ -392,6 +392,9 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  const stars=jobs.filter(j=>isStar(j.job)&&hasFigure(j)),others=jobs.splice(0).filter(j=>!isStar(j.job));if(low||others.length&&!hasFigure(others[0]))list.push(...others);else jobs.push(...others)
  jobs.push(...goers,...stars)
  crush(list);const above=openness(sc,[...list,...stars],!!shower,false,!indoors(course))
+ // On a rug on a bank there is grass between two people and not a neighbour's sleeve, and bare knees and shirts have the whole sky:
+ // in six photographs of St. Gallen the middle of them is as bright as 96 to 125, among packed neighbours it was 50.
+ const loose=placeOf(course).loose;if(loose!==undefined)for(const p of list)if(p.sky>.75){p.packed*=loose;p.shade*=1+1.8*(1-loose)}
  if(shower){list=rainOn(list,shower,above.over);crush(list)
   for(const p of jobs){p.dry=above.over(p);if(isStar(p.job)||p.sits!==undefined)continue;p.wait=p.phase*.13%1;if(!p.dry){p.gear=4;p.cloth=p.figure==='job0'?0x2b3d5c:p.figure==='job2'?p.cloth:0x23282f;p.dye=p.cloth}}}
  if(!low)weave([...list,...jobs],dressOf(course))

@@ -76,7 +76,7 @@ Object.assign(dresses,{
  ballsbridge:{most:[ink,navy,chalk,coal,denim,navy,ink,grey],some:[chalk,petal,sky,peony,powder,red,blush,steel,olive],rare:[red,azalea,orange,teal,royal,sun],share:[.53,.39,.08],white:.22,calm:.6},
  sussex:{most:[chalk,navy,powder,chalk,ink,denim,blush,stone],some:[chalk,petal,sky,mallow,linen,ink,coral,steel],rare:[peony,red,azalea,royal,aqua,sun],share:[.51,.43,.06],white:.34,calm:.8},
  foothills:{most:[denim,chalk,navy,ink,steel,grey,sky,chalk],some:[chalk,petal,powder,red,peony,royal,stone,coal],rare:[red,azalea,sun,rust,teal,red],share:[.52,.38,.10],white:.27,calm:.8},
- meadow:{most:[chalk,navy,ink,denim,chalk,sky,ink,steel],some:[chalk,red,powder,petal,coral,chalk,peony,royal,olive,lavender],rare:[tomato,orange,azalea,sun,bottle,aqua],share:[.50,.40,.10],white:.32,calm:.8}
+ meadow:{most:[chalk,navy,powder,denim,chalk,sky,ink,linen],some:[chalk,red,powder,petal,coral,chalk,peony,royal,olive,lavender],rare:[tomato,orange,azalea,sun,bottle,aqua],share:[.50,.40,.10],white:.38,calm:.8}
 } satisfies Record<string,Dress>)
 // Where the whole country wears one colour, the few who stand out have chosen that one.
 Object.assign(dresses,{
@@ -100,6 +100,8 @@ type Place={dress:keyof typeof dresses,cool:number,draw:number,who?:{g?:number,a
  flags?:number,heart?:number,
  // How much of the light that comes in under the front of a roof falls on faces and shirts alone, .55 where nothing is said. The rest of it is everywhere.
  front?:number,
+ // How dark it is between two people in the open, 1 shoulder to shoulder and less where they sit on the grass.
+ loose?:number,
  // How many wave a small flag at all, against one in eighty. In photographs of some shows there is not one.
  wave?:number,
  // The share who wave a white handkerchief on the lap of honour (crowd-linen.ts).
@@ -148,7 +150,7 @@ const places:Record<string,Place>={
  villa:{dress:'south',dark:.72,clubs:0,scarf:scarves.italia,cool:.75,draw:.95},glass:{dress:'gala',smart:1,scarf:scarves.france,cool:2.1,draw:.93},harbour:{dress:'riviera',dark:.66,flags:0,scarf:scarves.monaco,cool:.15,draw:.94,brim:.3,lid:.33,clubs:0},crescent:{dress:'shaqab',cool:1.7,draw:.82,dark:.8,clubs:0,who:{g:.60,a:.08,b:.08},flags:.5,heart:.80},
  hall:{dress:'gala',smart:.7,scarf:scarves.swiss,cool:2.7,draw:1,flags:.4,heart:1.06},royal:{dress:'isles',scarf:scarves.union,cool:1.15,draw:.93,heart:.82},
  hickstead:{dress:'sussex',lid:1.1,front:.24,clubs:0,smart:.3,cool:.85,draw:.93,flags:.3,heart:.92},versailles:{dress:'august',dark:.5,clubs:0,scarf:scarves.france,cool:.25,draw:1,brim:-.05,flags:.8,wave:.5,heart:1.1},chantilly:{dress:'juillet',dark:.5,clubs:0,cool:.45,draw:.95,brim:-.14,flags:.04,wave:.12,heart:.9},labaule:{dress:'atlantique',dark:.5,clubs:0,scarf:scarves.france,cool:.6,draw:.97,brim:-.10,flags:.06,wave:.15,heart:1},hamburg:{dress:'elbe',lid:1.05,front:.18,clubs:0,smart:.25,cool:.75,draw:.96,brim:.4},
- stockholm:{dress:'sverige',scarf:scarves.sverige,cool:1.4,draw:.90,flags:.7},stgallen:{dress:'meadow',lid:1.1,front:.24,clubs:0,cool:.35,draw:.97,brim:.6,flags:.8},rotterdam:{dress:'oranje',dark:.30,clubs:0,scarf:scarves.oranje,cool:1.0,draw:.93,flags:.7,heart:1.1},falsterbo:{dress:'skane',cool:.35,draw:.94,flags:1,clubs:0},
+ stockholm:{dress:'sverige',scarf:scarves.sverige,cool:1.4,draw:.90,flags:.7},stgallen:{dress:'meadow',lid:1.1,front:.24,loose:.35,clubs:0,cool:.35,draw:.97,brim:.6,flags:.8},rotterdam:{dress:'oranje',dark:.30,clubs:0,scarf:scarves.oranje,cool:1.0,draw:.93,flags:.7,heart:1.1},falsterbo:{dress:'skane',cool:.35,draw:.94,flags:1,clubs:0},
  wellington:{dress:'palm',lid:.34,cool:.6,draw:.74,clubs:0,heart:.9},miami:{dress:'gulls',lid:.36,dark:.55,cool:.05,draw:.72,brim:.15,clubs:0},newyork:{dress:'harbor',flags:.6,lid:.36,cool:.3,draw:.64,who:{b:.12,a:.10},clubs:0,heart:1.05},mexico:{dress:'campo',lid:.30,dark:.94,scarf:{...scarves.mexico,share:.03},cool:.4,draw:.94,brim:.35,clubs:0,flags:1,heart:1.2,ola:true},rio:{dress:'lagoa',flags:.8,lid:.34,dark:.80,cool:.2,draw:.62,who:{b:.22},clubs:0,heart:1.1},
  shanghai:{dress:'shanghai',clubs:0,lid:.32,dark:.97,smart:.25,scarf:scarves.china,cool:1.3,draw:.88,who:{a:.86,b:.01},flags:.6,heart:.86},tokyo:{dress:'asia',clubs:0,lid:.36,dark:.96,scarf:scarves.nippon,cool:2.5,draw:.86,who:{a:.92,b:.01},flags:.4,heart:.74},sydney:{dress:'harbourside',clubs:0,lid:.38,dark:.5,scarf:scarves.gold,cool:.9,draw:.82,brim:.5,flags:.5,heart:1.05},alula:{dress:'gulf',clubs:0,lid:.55,dark:.92,smart:.5,cool:1.5,draw:.74,who:{g:.58,b:.10},flags:.5,heart:.78},
  ramatuelle:{dress:'riviera',dark:.62,flags:0,cool:.1,draw:.82,brim:.4,lid:.36,clubs:0},cascais:{dress:'lusa',dark:.82,flags:0,scarf:scarves.portugal,cool:.7,draw:.97,lid:.34,clubs:0},vejer:{dress:'costa',dark:.88,cool:.8,draw:.80,brim:.3,lid:.34,clubs:0},barcelona:{dress:'costa',dark:.88,scarf:scarves.catalunya,cool:.9,draw:.95,lid:.36,clubs:0}
