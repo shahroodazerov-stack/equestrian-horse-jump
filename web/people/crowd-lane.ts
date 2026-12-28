@@ -9,7 +9,7 @@ import {stops} from '../../content/circuit'
 import {flank,floorAt,floorOf,inside,roomAt,type Floor} from '../../content/small'
 import {stature} from './crowd-bodies'
 import {atGate,ownersPlace} from './cast-gate'
-import {railSpot} from './rail-room'
+import {closed,railSpot,shut} from './rail-room'
 import type {Guest} from './crowd-parties'
 
 const {abs,floor,min,sin,PI}=Math
@@ -44,7 +44,7 @@ export function crewPosts(site:number,keep:readonly Spot[]=[],f=floorAt(site),wa
   let x:number|undefined,z=0;for(let t=0;t<40;t++){
    z=along(f,13,r())-step/2;const a=flank(f,side,z,inner),b=flank(f,side,z+step,inner)
    x=a===undefined||b===undefined?undefined:side*min(a*side,b*side);if(x===undefined||f.isles&&min(roomAt(f,x,z),roomAt(f,x,z+step))<.3){x=undefined;continue}
-   if(clear(x,z)&&clear(x,z+step)&&out.every(o=>o.x*side<0||abs(o.z-z)>16)&&keep.every(o=>o.x*side<0||abs(o.z-z-step/2)>2.2+step/2))break}
+   if(clear(x,z)&&clear(x,z+step)&&!shut(site,side,z,z+step)&&out.every(o=>o.x*side<0||abs(o.z-z)>16)&&keep.every(o=>o.x*side<0||abs(o.z-z-step/2)>2.2+step/2))break}
   if(x!==undefined)out.push({x,z,step,turn})
  }
  return out
@@ -53,7 +53,7 @@ export function crewPosts(site:number,keep:readonly Spot[]=[],f=floorAt(site),wa
 export function pressPlaces(site:number,f=floorAt(site)):Spot[]{
  const r=dice(site,2),posts=crewPosts(site,[],f),out:Spot[]=[],first=r()<.5?-1:1,groups=[1+floor(r()*2.7),floor(r()*2.7)]
  for(const [k,n] of groups.entries())for(let i=0;i<n;i++){
-  const side=k?-first:first,q=r(),many=q<.40?1:q<.70?2:q<.90?3:4
+  const own=k?-first:first,side=closed(site,own)?-own:own,q=r(),many=q<.40?1:q<.70?2:q<.90?3:4
   let z=0,ok=false;for(let t=0;t<40&&!ok;t++){z=along(f,16,r());ok=railSpot(site,f,side,z,1.6)!==undefined&&railSpot(site,f,side,z+(many-1)*1.3,1.6)!==undefined&&posts.every(o=>o.x*side<0||z+many*1.5<o.z-.4||z>o.z+o.step+.4)&&out.every(o=>o.x*side<0||o.z+1.6<z||o.z>z+many*1.5+1.6)}
   if(!ok)continue
   for(let j=0;j<many;j++){const x=railSpot(site,f,side,z,1.24+.72*r());if(x!==undefined)out.push({x,z});z+=.98+.48*r()}
