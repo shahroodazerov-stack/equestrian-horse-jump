@@ -37,7 +37,7 @@ function count(taught:number[],answer?:()=>Act,many_=many){
 const plain=count([0,0,0,0])
 // Taking back a horse that rushes costs a rail here and saves one there. Over 96 rounds that was 2 in a hundred one day and 14 the
 // next, over 288 it is 14.
-const long:Record<string,number>={rushes:208}
+const long:Record<string,number>={rushes:208,leans:208}
 for(const [name,taught] of Object.entries(habits)){
  if(process.argv[2]&&process.argv[2]!==name)continue
  const n=long[name]??many,as=count(taught,undefined,n),told=count(taught,answers[name],n)

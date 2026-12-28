@@ -286,8 +286,8 @@ const trees:Plant[]=[
  ...row(7,i=>[-104+i*5.6,68.5+1.5*sin(i*2.3),8.4+1.8*abs(sin(i*1.7))]).map(([x,z,h],i)=>tree(x,z,h,i+20,.8)),...([[-73,-103,13],[-70,-112,12],[-79,-124,13],[-66,-126,11],[-86,-132,12],[-52,-112,6],[-104,-101,9]] as const).map(([x,z,h],i)=>tree(x,z,h,i+30,.76)),
  // The two rows of poplars along the path behind the far end.
  ...row(17,i=>[-37+i*3.9+.5*sin(i*2.1),-105.6+i*1.22+.4*sin(i*3.1),11.6+2.6*abs(sin(i*1.9))]).map(([x,z,h],i)=>poplar(x,z,h,i)),...row(6,i=>[27.9+i*2.7+.4*sin(i*2.6),-84.2+i*3.4,12.4+2.8*abs(sin(i*1.3))]).map(([x,z,h],i)=>poplar(x,z,h,i+40)),
- // The wood on the other side of the road behind the long tent, spruce among the leaves.
- ...row(26,i=>[-128+i*10+3*sin(i*2.4),108+4*sin(i*1.7)+(i%2)*5,21+6*abs(sin(i*2.2))]).map(([x,z,h],i)=>i%4===2?fir(x,z,h+3,i):tree(x,z,h,i+60,.7)),...row(26,i=>[-132+i*10.4+3*sin(i*1.4),124+4*sin(i*2.7)+(i%2)*4,27+7*abs(sin(i*1.6))]).map(([x,z,h],i)=>i%3===1?fir(x,z,h+3,i+30):tree(x,z,h,i+90,.7)),
+ // The wood on the other side of the road behind the long tent, leaf trees in front, a few spruces between those behind.
+ ...row(26,i=>[-128+i*10+3*sin(i*2.4),108+4*sin(i*1.7)+(i%2)*5,21+6*abs(sin(i*2.2))]).map(([x,z,h],i)=>i%13===5?fir(x,z+7,h+2,i):tree(x,z,h,i+60,.78)),...row(26,i=>[-132+i*10.4+3*sin(i*1.4),124+4*sin(i*2.7)+(i%2)*4,27+7*abs(sin(i*1.6))]).map(([x,z,h],i)=>i%4===1?fir(x,z,h+3,i+30):tree(x,z,h,i+90,.76)),
  // Single trees along the motorway and on the slope under the stadium.
  ...([[-34,-122,6],[-58,-122,8],[122,-34,12],[126,-14,14],[120,4,13],[112,22,14],[108,42,15],[106,60,14],[100,82,15]] as const).map(([x,z,h],i)=>tree(x,z,h,i+130,.8)),
  // Limes in a row before the arcade of the stadium.
