@@ -7,6 +7,7 @@ import {cast,roster} from '../../web/crowd'
 import {photographers} from '../../web/press'
 import {present} from '../../web/people/cast'
 import {floorAt,inside} from '../../content/small'
+import {railStrip} from '../../web/people/rail-room'
 import {crewPosts,crewWho,passing,pressPlaces,starsAt} from '../../web/people/crowd-lane'
 
 assert.deepEqual([...crewWho],cast.crew)
@@ -18,7 +19,9 @@ for(let site=0;site<stops.length;site++){
  const press=roster.splice(before),guests=passing(c),name=stops[site].name
  assert(crew.length>=4&&crew.length<=8&&press.length,name);if([-1,1].some(s=>!press.some(p=>p.x*s>0)))bare++
  // How far outside the rail, whatever shape the ring has.
- const f=floorAt(site),{north}=f,out=(p:{x:number,z:number})=>f.outline?-inside(f,p.x,p.z):Math.abs(p.x)-f.half-1;for(const p of [...press,...guests])assert(out(p)>.5&&out(p)<2.4&&p.z<55&&p.z>4-north,`${name}: somebody at ${p.x.toFixed(2)} ${p.z.toFixed(2)}`)
+ const f=floorAt(site),{north}=f,out=(p:{x:number,z:number})=>f.outline?-inside(f,p.x,p.z):Math.abs(p.x)-f.half-1;for(const p of [...press,...guests]){
+  // In a real ring the walk may lie behind a row of benches or a hedge, farther out than the lane of the others.
+  const [near_,far]=f.outline&&railStrip(site,p.x,p.z)||[.5,2.4];assert(out(p)>near_-.02&&out(p)<far+.02&&p.z<55&&p.z>4-north,`${name}: somebody at ${p.x.toFixed(2)} ${p.z.toFixed(2)}`)}
  // The crew waits between the ground of the horses and the rail, where they are at a fence in a few steps.
  for(const p of crew)assert(out(p)<-.25&&out(p)>(f.outline?-1.6:-.7),`${name}: one of the crew at ${p.x.toFixed(2)}`)
  for(const s of stars)for(const p of crew)assert(near(s,p)>1,`${name}: the crew stands in front of somebody of the story`)

@@ -17,6 +17,8 @@ const room:Record<number,readonly [left:readonly Stretch[],right:readonly Stretc
  // Hamburg: benches along the whole left side, with the walk behind them.
  14:[[[-79,54,1.98,2.8]],[[-70,49,.72,2.8]]]
 }
+// The strip that is free at one place, from and to in metres behind the rail, or nothing where the list doesn't say.
+export const railStrip=(site:number,side:number,z:number)=>{const s=room[site]?.[side<0?0:1].find(([from,to])=>z>=from&&z<=to);return s&&[s[2],s[3]] as const}
 // Where somebody stands who wants to be `d` metres behind the rail there, or nothing where he can't. `free` is how much room
 // he needs beside him down the rail, `deep` how much towards it and away from it.
 export function railSpot(site:number|undefined,f:Floor,side:number,z:number,d:number,free=0,deep=0):number|undefined{
