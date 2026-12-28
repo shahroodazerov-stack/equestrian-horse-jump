@@ -16,6 +16,7 @@ import {tower} from './real/bleacher'
 import {boards,where} from './real/boards'
 import {garden,lot} from './real/garden'
 import {masts} from './real/masts'
+import {cars,type Parked} from './real/cars'
 import {crewCorner,edge,gear,mike,press,remote,speaker,steward,tap,tv,type Put} from './real/ringside'
 import {palms,type Palm} from './real/palms'
 import {heapsOf} from './real/pots'
@@ -25,7 +26,7 @@ import type {Stage} from './real/stage'
 import {standards} from './real/standards'
 import {tour} from './real/tour'
 import {level,sheet,works,type Works} from './real/works'
-import {bent,clippedHedge,clubhouse,hall,navy,rail,sheets,slatted,terrace,Tiled,toldo,wicket} from './rio-club'
+import {bent,clippedHedge,clubhouse,hall,juryHouse,navy,rail,sheets,slatted,terrace,toldo,wicket} from './rio-club'
 import {distant,turfed} from './sward'
 import {hedge} from './ring-props'
 import {paint,settle} from './surfaces'
@@ -75,11 +76,6 @@ function portal(k:Works,x:number,z:number,yaw:number,w:number,h:number){
  const f=new Face(k.b,x,0,z,yaw),A=paint('zinc',0xd3d7d9),r=.018,q=.15,leg=(a:(t:number,i:number)=>P3,n:number)=>{for(let i=0;i<4;i++)k.b.pipe(A,[a(0,i),a(1,i)],.025,k.low?3:5);if(!k.low)for(let j=0;j<n;j++)for(let i=0;i<4;i++)k.b.pipe(A,[a(j/n,i),a((j+1)/n,(i+1)%4)],r,3)},c=[[-q,-q],[q,-q],[q,q],[-q,q]] as const
  for(const s of [-1,1])leg((t,i)=>f.at(s*w/2+c[i][0],t*h,c[i][1]),12);leg((t,i)=>f.at(-w/2+t*w,h+c[i][0],c[i][1]),16);for(const s of [-1,1])f.box(paint('steel',0x3a3d40),s*w/2-.4,s*w/2+.4,0,.05,-.5,.5,'b')
 }
-function car(k:Works,x:number,z:number,yaw:number,c:number,tall=false){
- const f=new Face(k.b,x,0,z,yaw),B=paint('steel',c),G=paint('glass',0x1d2529),W=paint('fibre',0x1a1b1c),h=tall?.98:.82,H=tall?1.72:1.44;f.box(B,-.86,.86,.28,h,-2.1,2.1,'b')
- const A=(s:number,v:number,o:number,w:number)=>f.at(s*w,v,o),[o0,o1,p0,p1]=tall?[-2.0,1.0,-1.75,.25]:[-1.6,1.0,-1.0,.25];for(const s of [-1,1])k.b.leaf(G,A(s,h,o0,.84),A(s,h,o1,.84),A(s,H,p1,.70),A(s,H,p0,.70));k.b.leaf(G,A(-1,h,o1,.84),A(1,h,o1,.84),A(1,H,p1,.70),A(-1,H,p1,.70));k.b.leaf(G,A(1,h,o0,.84),A(-1,h,o0,.84),A(-1,H,p0,.70),A(1,H,p0,.70));k.b.leaf(B,A(-1,H,p1,.71),A(1,H,p1,.71),A(1,H,p0,.71),A(-1,H,p0,.71),[1,0,0])
- for(const s of [-1,1])for(const o of [-1.3,1.32]){const p=f.at(s*.80,.31,o),q=f.at(s*.90,.31,o);k.b.pipe(W,[p,q],.31,k.low?6:10,.31,true)}
-}
 // A lorry of the stables: a white box, sun-bleached, with a flat cab before it.
 function truck(k:Works,x:number,z:number,yaw:number,long:number,c:number){const f=new Face(k.b,x,0,z,yaw),W=paint('fibre',0x1a1b1c),q=long/2;f.box(paint('sheet',0xdedcd2),-1.2,1.2,.95,3.5,-q,q-1.9,'');f.box(paint('steel',c),-1.12,1.12,.6,2.75,q-1.75,q,'');f.box(paint('glass',0x1d2529),-1.0,1.0,1.65,2.5,q,q+.02,'k');f.box(paint('steel',0x2c2f31),-1.0,1.0,.5,.95,-q,q-1.9,'t');for(const s of [-1,1])for(const o of [-q+1.4,-q+2.5,q-1.3])k.b.pipe(W,[f.at(s*.85,.48,o),f.at(s*1.15,.48,o)],.48,k.low?6:12,.48,true)}
 
@@ -124,15 +120,15 @@ export const rio:Setting={fair:null,land:{earth:0xb08a68,plants:[
  const wall=screen(k,{x:-21.4,z:63.6,yaw:PI-.12,w:5.6,h:3.2,y:3.5,side:.25,over:.3,under:.4,cloth:0x1a1c1f});portal(k,23.2,60.9,0,5.6,4.4)
  for(let i=0;i<(low?30:44);i++){const x=-24+40*lot(i,41),z=60.9+2.3*lot(i,42);k.person(x,.03,z,false,PI+(lot(i,43)-.5)*1.4)}for(const [x,z,a] of [[19.4,61.6,2.9],[18.6,62.5,2.6],[27.4,62.2,-2.8],[28.6,63.4,-2.4],[21.4,69,.6],[25.4,71,2.2],[24.6,72,5.1]] as const)k.person(x,.02,z,false,a)
  // ---- right: the low house of the jury at the rail with its tiles, a camera on its scaffold, crates and a cool box behind the hedge ----
- {const q=new Face(b,28.4,0,-12.6,-PI/2+.28),W=paint('render',0xe7e4da),R=new Tiled(k);q.box(W,-7.2,6.6,0,2.8,-3.6,0,'bt');q.box(paint('render',navy),-7.22,6.62,0,.45,-3.6,.03,'bk');R.hip(q,{u0:-7.8,u1:7.2,o0:-4.2,o1:.7,v:2.8,rise:1.35,trim:paint('timber',0x3a3f52)});R.end('Tiles of the jury house');for(const u of [-5.2,-1.6,2.2])q.box(paint('glass',0x2a3236),u-.8,u+.8,1.05,2.2,0,.03,'k');q.box(paint('timber',navy),4.4,5.4,.1,2.2,0,.05,'k');k.print.quad(q.at(-4.1,.35,.05),q.at(-2.7,.35,.05),q.at(-2.7,.95,.05),q.at(-4.1,.95,.05),plain(2,'#f1efe8',blue))}
+ juryHouse(k,28.4,-12.6,-PI/2+.28,plain(2,'#f1efe8',blue))
  tower(k,{x:36.9,z:20.6,yaw:-PI/2,w:2.4,d:2.2,decks:[2.4],skirt:0x23262a,crew:[[.3,.3,0],[-.5,.1,.3]]});tower(k,{x:-16.4,z:-45.4,yaw:.3,w:2.2,d:2.2,decks:[2.8],skirt:navy,crew:[[.1,.3,0]]})
  for(const [x,z,w,d,h,c] of [[38.6,29,2.3,3.4,2.1,0x4d6f58],[37.8,44.6,1.4,2.6,1.3,0xb9b4a8],[33.6,62.6,1.6,2.4,1.1,0x37506f]] as const)b.slab(paint('sheet',c),x,h/2,z,w,h,d,'b')
  // ---- the other ring: the hall, whoever warms up, the fences to school over ----
  hall(k,-55.4,133.4,1.813);t.practice([[-6,92,.4,1.3],[6,86,-.3,1.1],[14,104,.1,1.25],[-24,99,1.3,1.0],[-16,128,.5,1.2],[6,136,-.2,1.05]]);for(let i=0;i<(low?9:16);i++)k.person(-40+66*lot(i,51),.02,82+66*lot(i,52),false,6.28*lot(i,53));yield
  herd(far,[[-6,96,24,17,.2,4.9,.1],[2,97,20,14,.2,3.4,2.2],[-14,98,17,13,.1,3.2,4.0],[-10,136,30,19,-.25,-3.3,1.2],[-6,134,25,15,-.25,5.0,3.6],[0,132,19,12,-.2,-1.6,5.2]].slice(0,low?3:6).map(([x,z,a,c,yaw,v,p],i)=>({x,y:.03,z,yaw:0,coat:lot(i,61),gait:Math.abs(v)>4?'canter' as const:Math.abs(v)>2?'trot' as const:'walk' as const,track:{x,z,a,b:c,yaw,speed:v,phase:p}})))
  // ---- the road through the garden with its cars, the avenue with the lorries that brought the horses ----
- for(let i=0;i<(low?7:19);i++){const u=i/19,x=-38.4+19*u,z=-37.6-10*sin(u*1.35);car(k,x-1.6,z-6.4-1.2*u,.75+.5*u+.05*lot(i,71),[0xdfe0de,0x2a2c2f,0x8c9195,0xe6e6e3,0x5b2024,0xb8bcbe,0x1d2733][Math.floor(lot(i,72)*7)],lot(i,73)<.4)}
- for(const [x,z,l,c] of [[53.6,88.6,9.4,0xd9d7cf],[52.0,77.6,8.6,0x3e5f8a],[50.6,66.8,9.8,0xe2e0d8]] as const)truck(k,x,z,-.13+PI,l,c);for(let i=0;i<(low?6:17);i++)if(lot(i,74)<.86)car(k,56.4+(-i*.62)+.1*lot(i,75),84-i*5.7,PI-.12,[0xe4e4e1,0x2b2d30,0x9a9ea1,0x7c1f22,0xd0d2d2,0x24344c][Math.floor(lot(i,76)*6)],lot(i,77)<.35)
+ const left:Parked[]=[];for(let i=0;i<(low?7:19);i++){const u=i/19,x=-38.4+19*u,z=-37.6-10*sin(u*1.35);left.push({x:x-1.6,z:z-6.4-1.2*u,yaw:.75+.5*u+(lot(i,70)<.3?PI:0),y:.04})}
+ for(const [x,z,l,c] of [[53.6,88.6,9.4,0xd9d7cf],[52.0,77.6,8.6,0x3e5f8a],[50.6,66.8,9.8,0xe2e0d8]] as const)truck(k,x,z,-.13+PI,l,c);for(let i=0;i<(low?6:17);i++)if(lot(i,74)<.86)left.push({x:56.4-i*.62+.1*lot(i,75),z:84-i*5.7,yaw:PI-.12});cars(s,left,.02)
  // ---- in the ring: pots with areca, red ti and ferns where the course of the day leaves room (real/pots.ts) ----
  const spots=heapsOf(s.c).map(h=>[h.x,h.z] as const)
  const sway=palms(s,stems.map(q=>({...q,dark:q.kind==='coconut'?.26:q.kind==='royal'?.24:0,tint:night?[.62,.82,.45] as const:undefined})));masts(sc,floods.rio.list.map(({x,z,h,aim,kelvin})=>({x,z,h,aim,white:kelvin,uneven:.9,pole:'lattice' as const,foot:.46,neck:.36,colour:0xc6cacb,lamps:{cols:6,rows:4,gap:[1.06,.94] as const,size:.66},dead:x<0?[9]:[20]})),{lit:night,low});yield
