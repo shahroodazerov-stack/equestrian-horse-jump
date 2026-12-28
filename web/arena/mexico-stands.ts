@@ -30,6 +30,8 @@ export const lace=(k:Works)=>{const q=k.print.face('lace',512,160,(c,w,H)=>{
  const h=96;c.fillStyle=navy_;c.fillRect(0,0,w,H);c.save();c.translate(0,32);c.fillStyle='#e9e8e3';const n=16,p=w/n
  for(let i=0;i<n*2;i++){c.fillRect(i*p/2+2,5,p/2-6,5);c.fillRect(i*p/2+2,h-10,p/2-6,5)}c.fillRect(0,15,w,3);c.fillRect(0,h-18,w,3)
  c.lineWidth=5;c.strokeStyle='#e9e8e3';for(let i=0;i<n;i++){const x=i*p,a=24,b=h-24,m=(a+b)/2;c.beginPath();c.moveTo(x+3,b);c.lineTo(x+3,a);c.lineTo(x+p-6,a);c.lineTo(x+p-6,b-3);c.lineTo(x+p*.36,b-3);c.lineTo(x+p*.36,m);c.lineTo(x+p*.60,m);c.stroke()}c.restore()}),t=(q[3]-q[1])*.2;return [q[0],q[1]+t,q[2],q[3]-t] as typeof q}
+// What hangs from the edge of the roofs: the same key pattern cut out of white felt, with the dark of the stand behind it. At a glance it is a white seam.
+const fringe=(k:Works)=>k.print.face('fringe',768,64,(c,w,h)=>{c.fillStyle='#e3e1da';c.fillRect(0,0,w,h);c.fillStyle='#4b4a55';const n=26,p=w/n;for(let i=0;i<n;i++){const x=i*p;c.fillRect(x+2,h*.24,p*.62,h*.07);c.fillRect(x+p*.10,h*.46,p*.56,h*.07);c.fillRect(x+p*.10,h*.46,p*.09,h*.36);c.fillRect(x+p*.34,h*.64,p*.09,h*.22);c.fillRect(x+p*.34,h*.64,p*.40,h*.07);c.fillRect(x+p*.88,h*.44,p*.07,h*.56)}c.fillStyle='rgba(60,58,70,.16)';for(let i=0;i<40;i++)c.fillRect(w*lot(i,1,9),0,3+9*lot(i,2,9),h)})
 // The roof cloth of the galleries: grey and navy, woven, as dull as a sail. The finish of white tents is coated and gives the
 // sky back, on a dark cloth that looks like tin. So it is drawn by itself, all three roofs at once.
 export function sailcloth(low:boolean){
@@ -73,7 +75,11 @@ export function gallery(k:Works,p:Gallery,dine:Dine,sail:ReturnType<typeof sailc
  // ---- the floor: a wall of navy boards, the band of cut paper as its rail, and steps of decking with tables ----
  const o0=sd?sd-.45:-.28,W=paint('timber',navy),T=(p.deep+o0-.5)/p.tiers,h=(i:number)=>1.24+.44*i,band=lace(k),wide=3.2,m=round(long/wide)
  f.box(W,-L,L,0,1.72,o0-.08,o0,'b');for(let i=0;i<m;i++){const a=-L+i*long/m,c=a+long/m,v0=1.72,v1=2.32;f.box(W,a,c,v0,v1,o0-.06,o0-.02,'b');k.print.quad(f.at(a,v0,o0),f.at(c,v0,o0),f.at(c,v1,o0),f.at(a,v1,o0),band)}
- f.box(paint('timber',0x3a3029),-L,L,2.32,2.37,o0-.12,o0+.03,'')
+ // The ledge: a grey plank on edge and one laid flat, broad enough for boxes of flowers and an elbow.
+ f.box(paint('timber',0x66727d),-L,L,2.32,2.46,o0-.05,o0+.03,'b');f.box(paint('timber',0x5c6873),-L,L,2.46,2.49,o0-.30,o0+.05,'')
+ // White felt under the edge of the net, or under the bow of the cloth where there is none. It was put up bay by bay, and never quite level.
+ if(!low){const felt=fringe(k);for(let i=0;i<n;i++)for(let j=0,m=4;j<m;j++){const v=(e:number)=>sd?f.at(-L+(i+e)*bay,sh-.03-.012*sin(PI*e)-.02*lot(i,p.z,8),sd+.02):(q=>[q[0],q[1]+.02-.02*lot(i,p.z,8),q[2]] as P3)(P(0)((i+min(.9995,e))/n,0)),a=v(j/m),c=v((j+1)/m),o=f.at(0,0,.025),z=f.at(0,0,0),x=o[0]-z[0],y=o[2]-z[2],h=sd?.24:.20,w=felt[2]-felt[0],pic=[felt[0]+w*j/m,felt[1],felt[0]+w*(j+1)/m,felt[3]] as typeof felt
+  k.print.quad([a[0]+x,a[1]-h,a[2]+y],[c[0]+x,c[1]-h,c[2]+y],[c[0]+x,c[1],c[2]+y],[a[0]+x,a[1],a[2]+y],pic);k.print.quad([c[0],c[1]-h,c[2]],[a[0],a[1]-h,a[2]],[a[0],a[1],a[2]],[c[0],c[1],c[2]],pic)}}
  for(let i=0;i<p.tiers;i++){const a=o0-.08-i*T,c=i===p.tiers-1?-p.deep+.2:a-T;deck(k,f,{u0:-L+.02,u1:L-.02,o0:c,o1:a,h:h(i),wall:0x23293a,floor:0x6d6459});
   if(i&&!low)b.pipe(paint('steel',0x24272b),[f.at(-L+.2,h(i)+.9,a+.04),f.at(L-.2,h(i)+.9,a+.04)],.022,4)
   const full=p.full?.[i]??[.92,.84,.7,.5,.4][i]??.4,gap=(low?2:1)*3.55;for(let j=0,u=-L+2+1.4*(i%2);u<L-1.6;j++,u+=gap){const q=f.at(u+.5*lot(j,i,p.z),0,a-T*.52+.2*lot(i,j));if(i<p.tiers-1||lot(j,3,p.x)<.6)dine(q[0],q[2],h(i),5,full)}}

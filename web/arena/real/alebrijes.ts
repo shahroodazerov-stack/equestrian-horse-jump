@@ -28,7 +28,7 @@ function build(file:ArrayBuffer,list:readonly Stands[],low:boolean){
 export function alebrijes(s:Stage,list:readonly Stands[]){
  if(typeof fetch==='undefined'||typeof document==='undefined'||!list.length)return
  // House paint on paper, with a coat of varnish that the sun has dulled.
- const m=new T.MeshStandardMaterial({roughness:.56,side:T.DoubleSide}),o=new T.Mesh(new T.BufferGeometry(),m);o.name='Alebrijes';o.visible=false;o.castShadow=o.receiveShadow=true;aside(s).add(o)
- void Promise.all([picture('arena/alebrijes',{srgb:true,up:false}),fetch('./arena/alebrijes.bin').then(r=>{if(!r.ok)throw Error('alebrijes.bin '+r.status);return r.arrayBuffer()}),MeshoptDecoder.ready]).then(([t,file])=>{m.map=t as T.Texture;m.needsUpdate=true;o.geometry=build(file,list,s.low);o.visible=true},e=>console.warn('No alebrijes in the ring',e))
+ const m=new T.MeshStandardMaterial({roughness:.56,side:T.DoubleSide}),none=new T.BufferGeometry();for(const [name,n] of [['position',3],['normal',3],['uv',2]] as const)none.setAttribute(name,new T.Float32BufferAttribute(Array.from({length:3*n},(_,i)=>name==='normal'&&i%3===1?1:0),n));const o=new T.Mesh(none,m);o.name='Alebrijes';o.visible=false;o.castShadow=o.receiveShadow=true;aside(s).add(o)
+ void Promise.all([picture('arena/alebrijes',{srgb:true,up:false}),fetch('./arena/alebrijes.bin').then(r=>{if(!r.ok)throw Error('alebrijes.bin '+r.status);return r.arrayBuffer()}),MeshoptDecoder.ready]).then(([t,file])=>{m.map=t as T.Texture;m.needsUpdate=true;o.geometry=build(file,list,s.low);none.dispose();o.visible=true},e=>console.warn('No alebrijes in the ring',e))
  return o
 }
