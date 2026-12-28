@@ -4,6 +4,7 @@
 import * as T from 'three'
 import {engine} from '../engine/engine'
 import {skyOver} from '../engine/making'
+import {derived,numbersOf,type Numbers} from '../engine/kept'
 import type {Guest} from './crowd-parties'
 
 const {floor,min,max,sin,cos,PI,ceil,sqrt}=Math
@@ -30,7 +31,7 @@ function byEngine(e:NonNullable<ReturnType<typeof engine>>,sc:T.Object3D,people:
  sc.updateMatrixWorld(true);sc.traverse(o=>{const w=wallOf(o);if(w)walls.push(w)})
  // Neighbours share an answer, blended later by their own small differences.
  for(const p of people){const key=floor(p.x/1.1)+400+1000*(floor(p.z/1.1)+400)+1e6*floor(p.y/.7);let k=known.get(key);if(k===undefined){known.set(key,k=known.size);places.push(p.x,p.y,p.z)}whose.push(k)}
- const {open,solid,top}=skyOver(e,walls,Float32Array.from(places),{roofed:rain,sided});people.forEach((p,i)=>{p.sky=open[whose[i]]})
+ const at=Float32Array.from(places),{open,solid,top}=derived('sky over people',[walls.map(w=>[numbersOf(w.position),w.index?.array as Numbers,w.matrix.elements]),at,rain,sided],()=>skyOver(e,walls,at,{roofed:rain,sided}));people.forEach((p,i)=>{p.sky=open[whose[i]]})
  const over=(p:{x:number,y:number,z:number})=>{const i=floor(p.x/cell+half),k=floor(p.z/cell+half);return !!top&&i>=0&&k>=0&&i<wide&&k<wide&&top[i+wide*k]>p.y+2.6}
  return {solid,probes:known.size,over}
 }

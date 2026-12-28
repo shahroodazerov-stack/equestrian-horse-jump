@@ -190,7 +190,7 @@ export function keptOn(name:string,shapes:readonly T.BufferGeometry[],work:()=>v
 // The bare numbers of an attribute. A file may lay several of them between each other.
 type Attribute=T.BufferAttribute|T.InterleavedBufferAttribute
 const between=(a:Attribute,each:(all:number,own:number)=>void)=>{const {stride}=(a as T.InterleavedBufferAttribute).data;for(let i=0;i<a.count;i++)for(let k=0;k<a.itemSize;k++)each(i*stride+(a as T.InterleavedBufferAttribute).offset+k,i*a.itemSize+k)}
-function numbersOf(a:Attribute):Numbers{
+export function numbersOf(a:Attribute):Numbers{
  if(a instanceof T.BufferAttribute)return a.array as Numbers
  const all=a.data.array as Numbers,own=new (all.constructor as new(n:number)=>Numbers)(a.count*a.itemSize);between(a,(i,k)=>{own[k]=all[i]});return own
 }
