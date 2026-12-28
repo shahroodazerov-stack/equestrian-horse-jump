@@ -13,7 +13,6 @@ const moves:Record<string,Move>={
  paris:[[16,1.6,52],[12,6,46],[-4,17,-32],62],
  monaco:[[33,1.7,46],[29,6.6,41],[8,19,-110],48],
  doha:[[4,1.7,50],[2,7,44],[0,14,-60],62],
- geneva:[[-21,1.7,51],[-18,6,45],[3,9.4,-50],56],
  london:[[37,1.7,42],[33,6.4,37],[-60,8,-26],52],
  versailles:[[5,1.6,51],[3,6.2,44],[0,4,-120],36],
  hickstead:[[35,1.7,50],[31,6.4,44],[-26,7,-70],50],
@@ -38,7 +37,7 @@ const moves:Record<string,Move>={
 }
 const usual:Move=[[-35,1.7,51],[-31,6.4,44],[14,7,-70],50],ease=(t:number)=>t*t*(3-2*t),lasts=4.4
 export function crane(site:number,time:number,aspect:number){
- const [from,to,look,fov]=moves[stops[site].hall??stops[site].place??(site===5?'paris':site===8?'geneva':'')]??usual,t=ease(Math.min(1,Math.max(0,time/lasts)))
+ const [from,to,look,fov]=moves[stops[site].hall??stops[site].place??(site===5?'paris':'')]??usual,t=ease(Math.min(1,Math.max(0,time/lasts)))
  // A tall screen keeps the height of the view and gives up its width.
  return {at:from.map((v,i)=>v+(to[i]-v)*t),to:look.map((v,i)=>i===1?v*(.55+.45*t):v),fov:aspect<1.1?Math.min(68,fov*1.25):fov}
 }

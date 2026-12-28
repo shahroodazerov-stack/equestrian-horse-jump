@@ -23,8 +23,8 @@ const kinds=[
 // over the fence of the carousels, with the clock and the stairs behind him. New York towards the
 // left, with the towers in the last sun before him and the masts of the ships behind.
 const own={3:{...dusk(over),mount:2},5:{track:0,rider:'good:7',look:0,fence:4,off:-.02,back:7,fov:38,up:.75,foot:.16},21:{track:0,fence:10,off:.02,back:7,up:1.2,evening:true,mount:1},
- // Geneva has the mountains and the fountain at the far end of its hall, under the ring of light.
- 8:{track:0,rider:'good:7',look:0,fence:7,off:.02,back:6.4,fov:42,up:.5,foot:.06,mount:0}}
+ // Geneva over the gate with the two towers, the house and the flags of the riders behind him.
+ 8:{track:0,rider:'good:7',look:90,fence:4,off:.02,back:6.6,fov:40,up:.6,foot:.1,mount:1}}
 export const rows=kinds.map((kind,i)=>({name:String(i),site:at(i),mount:(i+Math.floor(i/3))%3,look:25,...own[i]??kind}))
 // Bercy over the first part of the double along the boards, with the gate, the tower and the red stands behind them.
 rows.push({name:'32',site:122,track:0,rider:'good:7',look:205,fence:15,off:-.02,back:6.4,fov:40,up:.5,foot:.08,mount:1})

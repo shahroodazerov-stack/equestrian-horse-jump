@@ -122,6 +122,7 @@ The builders live in [tools/assets](../tools/assets). Each file starts with the 
 | `flora/south.*` | `tools/assets/plants/south.py` and `tools/assets/plants/blades.py`: lavender, poppies, cornflowers, lupins, Monstera, heliconia, taro and ferns, all drawn there as surfaces with ribs and veins |
 | `flora/park.webp`, `flora/park.glb` | `tools/assets/plants/park.py`: fallen leaves, bracken, dock, nettle, thistle and rush |
 | `props/` | `tools/assets/props/fetch.py` brings the scanned models of Poly Haven (all CC0, their authors stand in `tools/credits/nature.mjs`), `tools/assets/props/build.py` builds cloth, parasol, rug and crates in Blender, cuts everything down and packs it on two sheets. `web/nature/props.ts` draws it |
+| The horse on the columns of Geneva, `web/arena/gilt-horse.ts` | [Horse Statue 01](https://polyhaven.com/a/horse_statue_01) by Rico Cilliers, Poly Haven, CC0. Cut down to 700 triangles and gilded, its points stand in the code |
 | `land/` | `tools/assets/terrain` |
 | `land/vista-*` | `tools/assets/vistas`: mountains, domes, a volcano, downs and farmland behind the arenas. Heights, rock, snow, fields and every tree come from the scripts, no survey and no photograph. `python3 make.py NAME` draws one, `--look` only shows it |
 | `sky/` | `tools/assets/skies.py`, `tools/assets/places/skies.py` |

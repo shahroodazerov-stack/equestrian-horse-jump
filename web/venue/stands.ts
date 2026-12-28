@@ -90,7 +90,7 @@ export function* stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:bo
   if(!long&&side===2)continue
   // Paris hires its stands for the week: web/arena/palais-stands.ts builds them and
   // books their seats. Only the cabins of the broadcasters come from here.
-  // The bowl of Geneva: web/arena/geneva-stands.ts.
+  // The halls bring their own, web/arena/palexpo.ts.
   if(!dress&&stop.scene==='hall')continue
   if(!dress&&stop.scene==='glass'){for(const x of cabins[side]??[])broadcasts.push(mediaBox(sc,st,x,side,c.circuit!.site,dress,performanceMode));continue}
   const rows=long?dress?8:14:dress?6:12,nBay=Math.floor(w/5.25)
