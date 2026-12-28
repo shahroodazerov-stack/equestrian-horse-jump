@@ -140,3 +140,16 @@ Painting gets shorter too, because a card works in squares of four points and do
 twice. The floor has the dearest shader of the picture, and at the far end its triangles were a few points wide.
 Geneva gains less: its lamps draw pools with sharp rims on the sand. The shade may be off by .008 (`floorView.wrong`).
 No graphics card was at hand for these numbers.
+
+## The detail of a place stays on the disk
+`web/engine/render/disk.ts`. Cutting the 57 heavy shapes of Paris into pieces takes the other core about seventeen
+seconds, and until it is through they are drawn in full. The answers are kept in the private folder of the site
+(`detail/`), one file for each question, under a key of everything the answer depends on: all numbers that were sent,
+the bytes of engine.wasm, and `lines` in disk.ts, which has to be raised by whoever changes what `fine()`, `shaded()`
+or `gathered()` make of them. All of it happens in the worker, and the page only sees that the answer comes sooner.
+A file with a wrong bit is as good as none. Above 400 MB the oldest go, and another engine starts afresh.
+
+| Paris, Cinematic, seconds since the place began to be built | first visit | second visit |
+|---|---|---|
+| all shapes have their detail | 28 | 10 |
+| on the disk | 33 MB | |
