@@ -1,0 +1,101 @@
+#include "core/hash.h"
+#include "core/memory.h"
+#include "core/random.h"
+#include "core/scalar.h"
+#include "core/test.h"
+#include "stage/stage.h"
+namespace eq::stage {
+static f32 apart(const f32* a, const f32* b) { return sqrt(square(a[0] - b[0]) + square(a[1] - b[1]) + square(a[2] - b[2])); }
+EQ_TEST(cloth_keeps_its_length_and_its_seams) {
+  ScratchScope s;
+  Flag f[2] = {{{3, 2, -5}, 1.7f, sin(.4f), cos(.4f), .464f, .299f, .5f, 14, 5, 0}, {{9, 4, 7}, 3.1f, sin(2.f), cos(2.f), .8f, .4f, .2f, 18, 6, 288}};
+  Banner b[3];
+  u32 first = 288 + 8 + 4 * 18 * 6;
+  for (u32 i = 0; i < 3; i++) {
+    b[i] = {{0, 2, 0}, {1.1f, 2.1f, .1f}, {.55f, .05f}, .8f, sin(.1f), cos(.1f), .5f, i == 2 ? 48u : 37u, i == 2 ? 30u : 28u, first, BannerKind(i)};
+    first += 4 * b[i].width * b[i].rows;
+  }
+  Span<f32> p = s.make<f32>(3 * first), n = s.make<f32>(3 * first);
+  const auto corner = [&](u32 from, u32 rows, u32 x, u32 y, u32 k) { return &p[3 * (from + 4 * (x * rows + y) + k)]; };
+  u64 h = kHashStart;
+  for (const f64 seconds : {0., 3.7, 61.25, 5000.}) {
+    wave(f, b, seconds, 0, p, n);
+    for (const Flag& q : f) {
+      for (u32 k = 0; k < 8; k++) EXPECT_NEAR(apart(&p[3 * (q.first + k)], q.grip), k % 4 < 2 ? .0907 : .8601, 1e-3);
+      const u32 from = q.first + 8;
+      for (u32 x = 0; x < q.width; x++)
+        for (u32 y = 0; y < q.rows; y++) {
+          EXPECT_NEAR(apart(corner(from, q.rows, x, y, 0), corner(from, q.rows, x, y, 1)), q.span / f32(q.width), 3e-6);
+          if (x + 1 < q.width) EXPECT(apart(corner(from, q.rows, x, y, 1), corner(from, q.rows, x + 1, y, 0)) == 0 && apart(corner(from, q.rows, x, y, 3), corner(from, q.rows, x + 1, y, 2)) == 0);
+          if (y + 1 < q.rows) EXPECT(apart(corner(from, q.rows, x, y, 2), corner(from, q.rows, x, y + 1, 0)) == 0);
+        }
+    }
+    for (const Banner& q : b) {
+      EXPECT(apart(corner(q.first, q.rows, 0, 0, 0), q.a) < 1e-6f && apart(corner(q.first, q.rows, q.width - 1, 0, 1), q.b) < 1e-5f);
+      for (u32 x = 0; x < q.width; x++)
+        for (u32 y = 0; y < q.rows; y++) EXPECT_NEAR(apart(corner(q.first, q.rows, x, y, 0), corner(q.first, q.rows, x, y, 2)), q.depth / f32(q.rows), 1e-5);
+    }
+    const f32 zero[3] = {};
+    for (u32 k = 0; k < first; k++) EXPECT_NEAR(apart(&n[3 * k], zero), 1, 1e-5);
+    h = hash64(p.data, p.bytes(), h), h = hash64(n.data, n.bytes(), h);
+  }
+  SAME_BITS("stage.cloth", h);
+}
+EQ_TEST(prints_meet_at_the_edges_of_tiles) {
+  ScratchScope s;
+  Random r(5);
+  Print prints[24];
+  for (Print& m : prints) {
+    const f32 a = r.between(-3, 3), x = r.between(-.35f, .35f), v = r.between(-.15f, .15f);
+    m = {x, v, sin(a), cos(a), .8f, r.between(.2f, 1.3f), r.between(0, .017f), r.chance(.5f) ? r.unit() : 0.f, r.between(-.4f, .4f), r.chance(.5f) ? 1.f : 0.f};
+  }
+  u64 h = kHashStart;
+  for (const u32 segments : {14u, 24u}) {
+    const u32 n = segments + 3, width = segments + 1;
+    const f64 step = .4 / segments;
+    // Two neighbours with their edge at x = 0.
+    const Tile a{step, 40, 40, i32(99 * segments), i32(100 * segments), segments}, b{step, 40, 40, i32(100 * segments), i32(100 * segments), segments};
+    Span<f32> ha = s.make<f32>(n * n), hb = s.make<f32>(n * n), tint = s.make<f32>(width * width);
+    for (f32& t : tint) t = 1;
+    press(a, prints, ha), press(b, prints, hb);
+    f32 low = 0, high = 0;
+    for (u32 j = 0; j < n; j++)
+      for (u32 i = 0; i < 3; i++) EXPECT(ha[j * n + segments + i] == hb[j * n + i]);
+    for (const f32 y : ha) low = min(low, y), high = max(high, y);
+    EXPECT(low < -.012f && low >= -.018f && high > .005f && high <= .0105f);
+    Span<f32> out[2][3];
+    for (auto& o : out)
+      for (auto& q : o) q = s.make<f32>(3 * width * width);
+    cover(a, ha, {.3f, .1f, 1.2f, false}, 4, tint, out[0][0], out[0][1], out[0][2]);
+    cover(b, hb, {.3f, .1f, 1.2f, false}, 4, tint, out[1][0], out[1][1], out[1][2]);
+    for (u32 j = 0; j < width; j++)
+      for (u32 what = 0; what < 3; what++)
+        for (u32 k = 0; k < 3; k++) EXPECT(out[0][what][3 * (j * width + segments) + k] == out[1][what][3 * j * width + k]);
+    h = hash64(out[1][0].data, out[1][0].bytes(), h), h = hash64(out[1][1].data, out[1][1].bytes(), h), h = hash64(out[1][2].data, out[1][2].bytes(), h);
+  }
+  SAME_BITS("stage.sand", h);
+}
+EQ_TEST(light_of_an_even_room) {
+  ScratchScope s;
+  constexpr u32 all = kAround * kUp;
+  Span<f32> rays = s.make<f32>(2 * all), room = s.make<f32>(4 * all), sky = s.make<f32>(4 * all);
+  for (u32 j = 0; j < kUp / 2; j++)
+    for (u32 i = 0; i < kAround; i++) {
+      const SinCos up = sincos((f32(j) + .5f) / f32(kUp) * kPi), a = sincos(((f32(i) + .5f) / f32(kAround) - .5f) * kTwoPi);
+      const f32 ray[4] = {up.cos * a.cos, up.sin, up.cos * a.sin, up.cos * (kTwoPi / f32(kAround)) * (kPi / f32(kUp))};
+      std::memcpy(&rays[4 * (j * kAround + i)], ray, 16);
+    }
+  // Half covered by grey walls, and a sky of another colour behind them.
+  for (u32 i = 0; i < all; i++) room[4 * i] = room[4 * i + 1] = room[4 * i + 2] = .25f, room[4 * i + 3] = .5f, sky[4 * i] = .2f, sky[4 * i + 1] = .4f, sky[4 * i + 2] = 1;
+  f32 out[27];
+  lightAround({{50, 40, 64}, {0, 1.6f, 0}, {12, 1.3f, -31}}, rays, room, sky, out);
+  // Half of the sphere with .35, .45 and .75.
+  EXPECT_NEAR(out[0], .282095 * 6.2832 * .35, 2e-3);
+  EXPECT_NEAR(out[1], .282095 * 6.2832 * .45, 2e-3);
+  EXPECT_NEAR(out[5], .488603 * 3.1416 * .75, 4e-3);
+  for (const u32 k : {2u, 3u, 4u, 5u, 7u, 8u}) EXPECT_NEAR(out[3 * k], 0, 1.5e-3);
+  u64 h = kHashStart;
+  h = hash64(out, sizeof out, h);
+  SAME_BITS("stage.light", h);
+}
+}  // namespace eq::stage

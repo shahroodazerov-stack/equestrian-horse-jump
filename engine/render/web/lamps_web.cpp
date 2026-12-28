@@ -9,6 +9,7 @@ constexpr u32 numbers = 19;
 f32* room; u32 roomFor;
 struct Place { LampLayout layout; f32* rows; bool used; } places[4];
 LampReport last;
+f32* soup; u32 soupOf; // what stands in the way of the next place, nine numbers for a triangle
 Lamp read(const f32* n) {
   Lamp l;
   l.at = {n[0], n[1], n[2]}; l.to = normalize({n[3], n[4], n[5]}); l.light = {n[6], n[7], n[8]};
@@ -28,6 +29,8 @@ EQ_EXPORT const u32* render_lamps_layout(u32 small) {
   std::memcpy(out, all, sizeof out);
   return out;
 }
+// Room for the triangles that stand in the way. The next place that is built knows them, and then they are gone.
+EQ_EXPORT f32* render_lamps_things(u32 triangles) { std::free(soup); soup = triangles ? static_cast<f32*>(std::malloc(usize(triangles) * 36)) : nullptr; soupOf = triangles; return soup; }
 // Answers with a place in the table, from 1. 0: there is none left.
 EQ_EXPORT u32 render_lamps_build(u32 lamps, u32 small, f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1) {
   for (u32 i = 0; i < 4; i++) {
@@ -39,7 +42,9 @@ EQ_EXPORT u32 render_lamps_build(u32 lamps, u32 small, f32 x0, f32 y0, f32 z0, f
     void* scratch = std::malloc(bytes);
     auto* list = static_cast<Lamp*>(std::malloc(sizeof(Lamp) * max(1u, lamps)));
     for (u32 k = 0; k < lamps; k++) list[k] = read(room + k * numbers);
-    last = LampField(p.layout, p.rows).build({list, lamps}, {{x0, y0, z0}, {x1, y1, z1}}, scratch, bytes);
+    Rays things;
+    if (soup) { things.build(soup, soupOf); render_lamps_things(0); }
+    last = LampField(p.layout, p.rows).build({list, lamps}, {{x0, y0, z0}, {x1, y1, z1}}, scratch, bytes, things.triangles() ? &things : nullptr);
     std::free(list); std::free(scratch);
     p.used = true;
     return i + 1;

@@ -1,3 +1,5 @@
+import {refine,settle} from './engine/render/pieces'
+import type {LampRig} from './engine/render/lamps'
 import {carried} from './wild-relief'
 import * as T from 'three'
 import './view/plain'
@@ -37,7 +39,7 @@ import type {Fallen} from './view/fallen'
 import {ghost} from './view/ghost'
 import {sideBySide,type Half} from './view/side-by-side'
 import {presetFor,type Preset} from './view/presets'
-import {meet} from './view/auto'
+import {meet,probe} from './view/auto'
 import {loadModels} from './view/load'
 import {alike,bench,detailed,type Parts} from './view/parts'
 import {early,hold,letGo,linked,naming,picturesOf,settled,share,unpack,warm} from './view/warm'
@@ -46,7 +48,7 @@ import {fitting,lookOf} from './wardrobe'
 import {waterMirror} from './water-mirror'
 export {cameras} from './view/cameras'
 export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
- const {r,gpu,software,backend}=await renderer(canvas);meet(gpu)
+ const {r,gpu,software,backend}=await renderer(canvas);meet(gpu,software?undefined:()=>probe())
  picturesFor(r)
  // How long the card works on a picture, where the browser says so.
  const card=new CardClock(r.getContext() as WebGL2RenderingContext)
@@ -206,6 +208,7 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
    subject(actor.root)
    exposeUnlit(sc)
    sight=onlySeen(sc,land.key,tier.leafShade)
+   refine(sc);(sc.userData.lampRig as LampRig|undefined)?.shade(sc)
   })
  }
  // Names the shaders of the new place to the driver, once.
@@ -228,7 +231,7 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
   for(const write of streams)write()
  }
  function draw(s:Float32Array,dt:number,time:number,cam:number,comfort=false,dist=6.1,fov=47,salute=0,bottomInset=0,touchdown=Infinity,hindLens=false,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0},revision=currentRevision,travel=0,shoes?:number[],rails?:Rails){
-  works.finish()
+  works.finish();settle()
   if(course.land)s=carried(course,s)
   actor.root.userData.eyes=cam===2&&(comfort?2:1)
   actor.pose(s,time,salute,touchdown,earlierSeat,prepared,turn,look,revision,shoes);land.update(s,cam,touchdown,shoes,rails)

@@ -1,0 +1,75 @@
+// What moves around the ring and is not the pair, engine/stage in C++: waving
+// flags, prints in the sand, the light around the rider. The older ways in
+// script stay beside each for a browser without the engine and to compare with.
+import {lend,type Engine} from './engine'
+declare module './engine'{interface Exports{
+ eq_wave(flags:number,count:number,banners:number,many:number,seconds:number,still:number,positions:number,normals:number,numbers:number,errand:number):void
+ eq_sand_press(step:number,x0:number,v0:number,left:number,top:number,segments:number,prints:number,count:number,heights:number):void
+ eq_sand_cover(step:number,x0:number,v0:number,left:number,top:number,segments:number,heights:number,x:number,v:number,reach:number,whole:number,stain:number,tint:number,positions:number,normals:number,colours:number):void
+ eq_light_around(room:number,rays:number,near:number,sky:number):void
+}}
+type Spot={x:number,y:number,z:number}
+type Attribute={array:ArrayLike<number>}
+
+export type FlagShape={grip:Spot,phase:number,s:number,c:number,span:number,height:number,width:number,rows:number,start:number}
+export type BannerShape={a:Spot,b:Spot,centre:Spot,depth:number,s:number,c:number,width:number,rows:number,start:number,visiting:boolean,swedish:boolean}
+// Corners and normals live in the engine and the picture reads them from there.
+export function waving(e:Engine,flags:readonly FlagShape[],banners:readonly BannerShape[],position:Attribute,normal:Attribute){
+ const numbers=position.array.length
+ const shapes=e.alloc(48*flags.length+64*banners.length+16,'anim'),out=e.alloc(8*numbers,'anim'),errand=e.errand()
+ {
+  const f=shapes.f32,u=shapes.u32
+  flags.forEach((q,i)=>{const k=12*i;f.set([q.grip.x,q.grip.y,q.grip.z,q.phase,q.s,q.c,q.span,q.height,0],k);u.set([q.width,q.rows,q.start],k+9)})
+  banners.forEach((q,i)=>{const k=12*flags.length+16*i;f.set([q.a.x,q.a.y,q.a.z,q.b.x,q.b.y,q.b.z,q.centre.x,q.centre.z,q.depth,q.s,q.c,0],k);u.set([q.width,q.rows,q.start,q.swedish?2:q.visiting?1:0],k+12)})
+ }
+ lend(position,out,0,numbers,errand);lend(normal,out,numbers,numbers,errand)
+ return {
+  amplitude(i:number,v:number){errand.end();shapes.f32[12*i+8]=v},
+  cheer(i:number,v:number){errand.end();shapes.f32[12*flags.length+16*i+11]=v},
+  // Goes on beside script until the picture is drawn.
+  wave(seconds:number,still:number){
+   const at=shapes.at
+   e.run(x=>x.eq_wave(at,flags.length,at+48*flags.length,banners.length,seconds,still,out.at,out.at+4*numbers,numbers,errand.at));errand.begun()
+  },
+  free(){errand.free();shapes.free();out.free()}
+ }
+}
+
+// The tiles of pressed sand around the horse: `capacity` places in the arrays of
+// the picture, each with the heights of its tile as they are without the camera.
+export type PrintShape={x:number,v:number,s:number,c:number,load:number,weight:number,travel:number,scuff:number,turn:number,limb:number}
+export function sandTiles(e:Engine,capacity:number,segments:number,step:number,x0:number,v0:number,position:Attribute,normal:Attribute,colour:Attribute){
+ const width=segments+1,samples=width*width,halo=(width+2)**2,most=256
+ const kept=e.alloc(4*capacity*(halo+samples),'anim'),out=e.alloc(36*capacity*samples,'anim'),list=e.alloc(40*most,'anim')
+ ;[position,normal,colour].forEach((a,i)=>lend(a,out,3*capacity*samples*i,3*capacity*samples))
+ const heights=(slot:number)=>kept.at+4*slot*(halo+samples)
+ return {
+  tint(slot:number){const k=slot*(halo+samples)+halo;return kept.f32.subarray(k,k+samples)},
+  press(slot:number,left:number,top:number,prints:readonly PrintShape[]){
+   // More than that on one tile are long pressed flat by those that came after.
+   const from=Math.max(0,prints.length-most),f=list.f32
+   for(let i=from,k=0;i<prints.length;i++){const m=prints[i];f[k++]=m.x;f[k++]=m.v;f[k++]=m.s;f[k++]=m.c;f[k++]=m.load;f[k++]=m.weight;f[k++]=m.travel;f[k++]=m.scuff;f[k++]=m.turn;f[k++]=m.limb%2}
+   e.run(x=>x.eq_sand_press(step,x0,v0,left,top,segments,list.at,prints.length-from,heights(slot)))
+  },
+  cover(slot:number,left:number,top:number,x:number,v:number,reach:number,full:boolean,stain:number){
+   const at=out.at+12*slot*samples,n=12*capacity*samples,h=heights(slot)
+   e.x.eq_sand_cover(step,x0,v0,left,top,segments,h,x,v,reach,+full,stain,h+4*halo,at,at+n,at+2*n)
+  },
+  free(){kept.free();out.free();list.free()}
+ }
+}
+
+// The light around a point of the ring, for one look at a place.
+export function lightAround(e:Engine,look:{rays:Float32Array,room:Float32Array,sky:Float32Array}){
+ const n=look.rays.length+look.room.length+look.sky.length,b=e.alloc(4*(36+n),'render'),rays=36,room=rays+look.rays.length,sky=room+look.room.length
+ b.f32.set(look.rays,rays);b.f32.set(look.room,room);b.f32.set(look.sky,sky)
+ return {
+  read(half:Spot,eye:Spot,at:Spot,out:{set(x:number,y:number,z:number):unknown}[]){
+   let f=b.f32
+   f[0]=half.x;f[1]=half.y;f[2]=half.z;f[3]=eye.x;f[4]=eye.y;f[5]=eye.z;f[6]=at.x;f[7]=at.y;f[8]=at.z
+   e.x.eq_light_around(b.at,b.at+4*rays,b.at+4*room,b.at+4*sky)
+   f=b.f32;for(let i=0;i<9;i++)out[i].set(f[9+3*i],f[10+3*i],f[11+3*i])
+  },
+  free(){b.free()}
+ }
+}
