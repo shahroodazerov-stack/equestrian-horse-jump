@@ -43,7 +43,7 @@ export const grounds:Entry[]=[
   seat:0x2b3856,trim:0x4b2183,gold:0xa62a8c,light:'Winter blue',sand:true},
  {city:'Sydney',name:'Horsley Park',scene:'survey',place:'sydney',real:true,footing:[214,190,158],like:2,region:'cumberland',flag:'au',sky:26,murk:.8,sides:[open,open,open,{}],
   seat:0xb6bfc6,trim:0x33383c,gold:0x6fb3d0,light:'Spring afternoon',sand:true},
- {city:'AlUla',name:'AlFursan Equestrian Village',scene:'survey',place:'alula',real:true,footing:[205,196,182],like:7,region:'hejaz',flag:'sa',sky:9,murk:1.3,sides:[{},{},{},{}],
+ {city:'AlUla',name:'AlFursan Equestrian Village',scene:'survey',place:'alula',real:true,footing:[205,196,182],like:7,region:'hejaz',flag:'sa',sky:9,murk:0.7,sides:[{},{},{},{}],
   seat:0xe9e4d8,trim:0x5e2a2c,gold:0xc9a063,light:'January afternoon',sand:true},
  {city:'Saint-Tropez',name:'Pampelonne Beach',scene:'survey',place:'ramatuelle',screen:{x:-51,y:-.2,z:-66.8},footing:[233,209,169],like:6,region:'maures',flag:'fr',sky:19,murk:1.2,sides:[open,{roof:'canvas'},{},open],
   seat:0xf4efe4,trim:0x1c6e9e,gold:0xf0c672,light:'Riviera morning',sand:true},

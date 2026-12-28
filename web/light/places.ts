@@ -182,7 +182,7 @@ export const evenings:Record<string,Spot>={
  // the four masts are lit.
  athens:{plate:37,sun:[150,11],rig:s(4.2,[1.24,.98,.70],1.25,1.50,.0010,{pale:-1}),clouds:false,row:'late',lamps:true,mood:{open:1.10,cool:.05,sky:.88}},
  rome:{plate:24,sun:[128,17],rig:s(4.8,[1.22,.98,.70],.95,1.60,.0003),clouds:false,row:'late',lamps:true},
- alula:{plate:37,sun:[-38,13],rig:s(4.6,[1.28,.98,.66],1.05,1.52,.0006,{pale:-1}),clouds:false,row:'late',lamps:true,mood:{open:1.08,cool:.05,sky:.88}},
+ alula:{plate:7,sun:[-38,12],rig:s(4.4,[1.25,.98,.70],1.15,1.50,.0006,{pale:-1}),clouds:false,row:'late',lamps:true,mood:{open:1.08,cool:.05,sky:.88}},
  ramatuelle:{plate:25,sun:[72,13],rig:s(5.2,[1.28,1,.58],.85,1.62,.0002),clouds:false,row:'late',lamps:true},
  // Ahead on the left over the river, as at half past five in September: one side of each tower lies
  // in the sun, and in the other the windows are lit. Further round to the left the old warehouse

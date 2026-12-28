@@ -64,11 +64,12 @@ const water:Slot[]=[['spill',.62,.42,1,.10],['filler',.42,-.10,.94],['tall',1.06
 const heapWater:Slot[]=[['filler',.56,.40,1.2],['filler',1.0,.34,1.15],['mass',.62,-.12,.9,.1],['tall',1.10,-.30,.8],['filler',.60,-.70,1.15],['filler',1.02,-.98,1.1]]
 // AlUla: pots set down one by one where the camera looks, two or three to a wing, some wings with none in front.
 const pots:Slot[][]=[
- [['tall',1.28,.10,1.05],['mass',.70,.62,.92,.06],['filler',1.66,.40,.95]],
- [['mass',1.02,.52,.96,-.08],['shrub',1.46,-.24,.92]],
- [['mass',.62,.58,.90,.10],['mass',1.24,.66,.98,-.05],['tall',1.52,-.12,.98]],
- [['tall',1.18,-.30,1.0],['filler',.84,.54,1.0]],
- [['shrub',1.10,.36,.96],['filler',1.50,.56,.92],['mass',.60,-.58,.9,.12]]
+ [['tall',1.38,.10,1.05],['low',.74,.60,1.30,.06],['low',1.10,.74,1.16,1.2]],
+ [['mass',1.02,.56,.96,-.08],['shrub',1.50,-.24,.92]],
+ [['low',.66,.56,1.24,.10],['shrub',1.12,.50,.80],['tall',1.62,-.12,.98]],
+ [['tall',1.34,-.30,1.0]],
+ [['shrub',1.10,.36,.96],['low',1.52,.58,1.28,.7],['low',.60,-.58,1.2,.12]],
+ [['low',1.04,.48,1.36,.3]]
 ]
 const dice=(a:number,b:number,c:number)=>{const q=sin(a*12.9898+b*78.233+c*37.719)*43758.5453;return q-Math.floor(q)}
 // Metres ahead of a fence and to its right.

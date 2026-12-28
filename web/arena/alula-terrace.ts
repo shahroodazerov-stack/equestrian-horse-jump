@@ -111,7 +111,8 @@ function hall(b:Body,q:Signs,low:boolean){
  // On the black part of the front somebody has drawn the dunes again, in one line.
  for(const [a,c] of [[22.2,8.6],[-1.6,-15.2]] as const){const o=.09,h0=deck+.02,h1=top(a)-.5;q.quad([wall(c)-o,h0,c],[wall(a)-o,h0,a],[wall(a)-o,h1,a],[wall(c)-o,h1,c],'wave')}
  // The house at the far end of the terrace: clad in pine, white sheet on it, a mast with an aerial.
- const y=6.9;b.quad(fascia,[35.7,0,-63.2],[52.4,0,-63.2],[52.4,y,-63.2],[35.7,y,-63.2],[0,1,0]);b.quad(fascia,[35.7,0,-84],[35.7,0,-63.2],[35.7,y,-63.2],[35.7,y,-84],[0,1,0]);b.quad(fascia,[52.4,0,-84],[35.7,0,-84],[35.7,y,-84],[52.4,y,-84],[0,1,0]);b.quad(roof,[35.7,y,-63.2],[52.4,y,-63.2],[52.4,y,-84],[35.7,y,-84],[1,0,0])
+ const y=6.9,clad=paint('timber',0xab8658),lap=paint('timber',0x7f6240);b.quad(clad,[35.7,0,-63.2],[52.4,0,-63.2],[52.4,y,-63.2],[35.7,y,-63.2],[0,1,0]);b.quad(clad,[35.7,0,-84],[35.7,0,-63.2],[35.7,y,-63.2],[35.7,y,-84],[0,1,0]);b.quad(clad,[52.4,0,-84],[35.7,0,-84],[35.7,y,-84],[52.4,y,-84],[0,1,0]);b.quad(roof,[35.7,y,-63.2],[52.4,y,-63.2],[52.4,y,-84],[35.7,y,-84],[1,0,0])
+ for(let i=0,n=low?0:26;i<n;i++){const h=.27*(i+1)-.02*hash(i,3);if(h<y)for(const [xa,za,xb,zb] of [[35.68,-63.18,52.4,-63.18],[35.68,-84,35.68,-63.18]] as const)b.bar(lap,[xa,h,za],[xb,h,zb],.030,.018)}b.slab(paint('render',0x1b1c1e),46.5,1.15,-63.16,2.1,2.3,.06,'b')
  for(const [xa,za,xb,zb] of [[35.7,-63.2,52.4,-63.2],[35.7,-84,35.7,-63.2]] as const)b.bar(paint('sheet',0xefeee9),[xa,y+.06,za],[xb,y+.06,zb],.12,.22)
 }
 export function terrace(s:Stage,q:Signs){

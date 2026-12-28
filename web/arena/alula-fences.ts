@@ -8,7 +8,7 @@ import {above,leaves} from './alula-fences-paint'
 import {box,brace,foot,printed} from './real/ply'
 import type {JumpSet,Side} from './real/sets'
 import type {Layout} from '../poles'
-const sheet=printed(27),white=painted(0xefeee8,{wear:.6}),black=painted(0x1c1d1f,{wear:.5}),yellow=painted(0xeac51c,{wear:.35,rough:.4}),sand=painted(0xdcc27a,{wear:.5}),red=painted(0xb3271f,{wear:.45}),green=painted(0x1f7a55,{wear:.45}),leek=painted(0x2c6b38,{wear:.45}),pink=painted(0xa8337f,{wear:.4}),blue=painted(0x2450b4,{wear:.35,rough:.35}),forest=painted(0x25483a,{wear:.5}),ochre=painted(0xc98a3c,{wear:.5}),brown=painted(0x6b3a2a,{wear:.65}),pale=M('wood',0xcdb083,{rough:.8,wear:.45})
+const sheet=printed(27),white=painted(0xefeee8,{wear:.6}),black=painted(0x1c1d1f,{wear:.22}),yellow=painted(0xeac51c,{wear:.35,rough:.4}),sand=painted(0xdcc27a,{wear:.5}),red=painted(0xb3271f,{wear:.45}),green=painted(0x1f7a55,{wear:.45}),leek=painted(0x2c6b38,{wear:.45}),pink=painted(0xa8337f,{wear:.4}),blue=painted(0x2450b4,{wear:.35,rough:.35}),forest=painted(0x25483a,{wear:.5}),ochre=painted(0xc98a3c,{wear:.5}),brown=painted(0x6b3a2a,{wear:.65}),pale=M('wood',0xcdb083,{rough:.8,wear:.45})
 const round=(cx:number,cy:number,r:number,n:number,a=0,b=2*PI):P2[]=>Array.from({length:n+(b-a<6.2?1:0)},(_,i):P2=>[cx+r*cos(a+i*(b-a)/n),cy+r*sin(a+i*(b-a)/n)])
 const curve=(n:number,f:(t:number)=>P2):P2[]=>Array.from({length:n+1},(_,i)=>f(i/n))
 // ---- wings ----
@@ -37,7 +37,7 @@ const scarlet=({k,H,left}:Side)=>{for(const x of [.235,.905]){k.box(white,x,H/2+
 // Four half moons over each other, green and black, a small palm at the foot.
 const palm=({k,H,left}:Side)=>{
  const a=.205,b=.90,h=H+.02,m=k.low?6:16;k.cut(white,[[a,.05],[b-.03,.05],[b,.12],[b,h-.13],[b-.10,h-.02],[a,h]],0,.034,{b:.004});for(const x of [a+.03,b-.05])foot(k,white,x,.36,.085,.08)
- for(let i=0;i<4;i++){const y=.10+i*(h-.34)/4,w=b-a-.05;k.cut((i+(left?0:1))%2?green:black,[...curve(m,t=>[a+.02+w*t,y+.07*t+.255*sin(PI*t**.72)] as P2),...curve(m,t=>[a+.02+w*(1-t),y+.07*(1-t)+.115*sin(PI*(1-t)**.8)] as P2)],.024,.012,{b:.003})}
+ for(let i=0;i<4;i++){const y=.10+i*(h-.34)/4,w=b-a-.05;k.cut((i+(left?0:1))%2?green:black,[...curve(m,t=>[a+.02+w*t,y+.07*t+.255*sin(PI*t**.72)] as P2),...curve(m,t=>[a+.02+w*(1-t),y+.07*(1-t)+.080*sin(PI*(1-t)**.8)] as P2)],.024,.012,{b:.003})}
  if(!left)for(let i=0;i<7;i++){const q=-1.15+i*.383;k.cut(leek,[[.98,.14],[.98+.13*sin(q)-.018*cos(q),.14+.13*cos(q)+.018*sin(q)],[.98+.21*sin(q*1.2),.14+.20*cos(q*1.2)-.03*Math.abs(q)],[.98+.13*sin(q)+.018*cos(q),.14+.13*cos(q)-.018*sin(q)]],.030,.012,{b:.002})}if(!left)k.box(leek,.98,.085,.030,.030,.13,.014,{b:.003})
 }
 // White discs between two posts, rings of green and pink hung over them.
@@ -77,16 +77,16 @@ const title=({k,H}:Side)=>{
 const waves=({k,w,F}:Under)=>{const n=k.low?28:84;for(let j=0;j<2;j++)k.bar(yellow,curve(n,t=>[-w+.02+t*(2*w-.04),F-.06-j*F*.52+.040*sin(t*(j?5.6:6.2)*2*PI+j*1.7)] as P2),j*.012,.036,0);for(const e of [-.94,.94])k.box(black,e*w,F/2,-.03,.045,F-.03,.040,{b:.004});for(const e of [-.94,.94])foot(k,black,e*w,.22,.05,.07)}
 // Half wheels of white board with the spokes left standing.
 const wheels=({k,w,F}:Under)=>{const n=k.low?10:26,r=F-.03;for(const u of [-.52,.52]){const x=u*w*(u>0?.96:1),h:P2[][]=k.low?[]:[[.22,1.36],[1.78,2.92]].map(([a,b])=>[...round(x,.03,r*.80,8,a,b),...round(x,.03,r*.42,6,a,b).reverse()]);k.cut(white,[...round(x,.03,r,n,0,PI)],0,.028,{b:.004,holes:h});if(!k.low){k.bar(white,round(x,.03,r*.60,14,.25,PI-.25),.016,.020,.012);k.beam(white,[x,.05],[x,r],.016,.022,.012)}foot(k,white,x,.22,.05,.07)}}
-const hung=({k,w,F}:Under)=>{const m=k.low?6:16;k.box(white,0,F-.10,0,2*w-.03,.19,.026,{b:.004});for(const [x,c,s] of [[-.05,black,1],[.16,green,-1]] as const)k.cut(c,[...curve(m,t=>[x*w+(t-.5)*.66,F-.13+s*.02+.10*sin(PI*t)-.05*s*t] as P2),...curve(m,t=>[x*w+(.5-t)*.66,F-.14+s*.02+.035*sin(PI*(1-t))-.05*s*(1-t)] as P2)],.018,.010,{b:.002});for(const e of [-.9,.9])foot(k,white,e*w,.22,F-.20,.07)}
+const hung=({k,w,F}:Under)=>{const m=k.low?6:16;k.box(white,0,F-.10,0,2*w-.03,.19,.026,{b:.004});for(const [x,c,s] of [[-.05,black,1],[.16,green,-1]] as const)k.cut(c,[...curve(m,t=>[x*w+(t-.5)*.98,F-.15+s*.02+.125*sin(PI*t)-.05*s*t] as P2),...curve(m,t=>[x*w+(.5-t)*.98,F-.155+s*.02+.035*sin(PI*(1-t))-.05*s*(1-t)] as P2)],.018,.010,{b:.002});for(const e of [-.9,.9])foot(k,white,e*w,.22,F-.20,.07)}
 // Half rings of tube in a row, green and pink by turns, the bow down.
 const bows=({k,w,F}:Under)=>{const n=5,r=w/n-.015;k.box(white,0,F-.022,0,2*w-.03,.040,.045,{b:.004});for(let i=0;i<n;i++)k.bar(i%2?pink:leek,round(-w+(i+.5)*2*w/n,F-.03,Math.min(r,F-.06)*1,k.low?8:18,PI,2*PI).map(([x,y]):P2=>[-w+(i+.5)*2*w/n+(x-(-w+(i+.5)*2*w/n))*r/Math.min(r,F-.06),y]),0,.034,.018);for(const e of [-.96,.96])k.box(white,e*w,F/2,0,.04,F-.03,.04,{b:.003})}
 const slats=({k,w,F}:Under)=>{for(const y of [.06,F-.04])k.box(white,0,y,-.012,2*w-.02,.055,.030,{b:.004});const n=k.low?14:27;for(let i=0;i<n;i++)k.box(i%2?white:black,-w+.05+i*(2*w-.10)/(n-1),F/2,.010,.072,F-.03,.018,{b:.002});for(const e of [-.9,.9])foot(k,white,e*w,.22,.05,.07)}
 const plain=(m:typeof white,feet=white)=>({k,w,F}:Under)=>{k.box(m,0,F/2+.035,0,2*w-.03,F-.07,.030,{b:.005});for(const e of [-.88,.88])foot(k,feet,e*w,.22,.05,.07)}
 const medals=({k,w,F}:Under)=>{k.box(white,0,.05,0,2*w-.03,.06,.05,{b:.004});const n=k.low?12:30,r=F/2-.03;for(const u of [-.62,.02,.60]){const x=u*w;sheet(k,'medal',round(x,F/2+.012,r,n),x-r,F/2+.012-r,2*r,2*r,.012,white)}for(const e of [-.9,.9])foot(k,white,e*w,.22,.05,.07)}
-const plank=({k,w,F}:Under)=>{k.box(white,0,F/2+.02,-.075,2*w-.03,F-.03,.14,{b:.005});sheet(k,'plank',box(-w+.02,w-.02,.035,F-.004),-w+.02,F-.004-(2*w-.04)*.274,2*w-.04,(2*w-.04)*.274,.010,white)}
+const plank=({k,w,F}:Under)=>{k.box(white,0,F/2+.02,-.075,2*w-.03,F-.03,.14,{b:.005});sheet(k,'plank',box(-w+.02,w-.02,.035,F-.004),-w+.02,F/2+.016-(2*w-.04)*.137,2*w-.04,(2*w-.04)*.274,.010,white)}
 // ---- what lies on the ground ----
-const basin=({k,w}:Under)=>{const n=k.low?16:36;k.turn(blue,[[0,.012],[.50,.012],[.54,.040],[.565,.075],[.585,.070],[.575,.010]],-.12*w,0,-.34,{n});k.turn(M('glaze',0x5f8fa4,{rough:.05,wear:0}),[[0,.040],[.535,.040]],-.12*w,0,-.34,{n})}
-const rings=({k,w}:Under)=>{const n=k.low?14:34;for(const [u,z] of [[-.42,-.36],[.40,-.40]] as const)k.turn(blue,[[.325,.012],[.350,.050],[.375,.058],[.400,.050],[.425,.012]],u*w,0,z,{n})}
+const basin=({k,w}:Under)=>{const n=k.low?16:36;k.turn(blue,[[.575,.010],[.590,.066],[.572,.078],[.548,.066],[.50,.014],[0,.012]],-.12*w,0,-.34,{n});k.turn(M('glaze',0x5f8fa4,{rough:.05,wear:0}),[[.540,.044],[0,.045]],-.12*w,0,-.34,{n})}
+const rings=({k,w}:Under)=>{const n=k.low?14:34;for(const [u,z] of [[-.42,-.36],[.40,-.40]] as const)k.turn(blue,[[.425,.012],[.402,.050],[.375,.060],[.348,.050],[.325,.012]],u*w,0,z,{n})}
 // ---- poles ----
 const L=(at:number[],c:number[]):Layout=>({at,c}),W=0xf1efe8,K=0x1d1e20,Y=0xe8c222,R=0xb8281f,G=0x2c7443,B=0x2b56b4,S=0xdcc27a,P=0xa8337f,O=0xd08a34,F=0x25483a,T=0x6b3a2a,D=0xb98d52,A=0xb9bcc4,C=0x6fb4c6
 const beads=(o:number)=>{const at:number[]=[],c:number[]=[];for(let i=0;i<13;i++){at.push((i+.62+.10*sin(i*2+o))/13.2,(i+1)/13.2);c.push(W,[R,Y,G,Y][(i+o)%4])}at.push(1);c.push(W);return L(at,c)}

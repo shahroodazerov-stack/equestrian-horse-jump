@@ -40,7 +40,7 @@ export const alulaPrints:Record<string,Cell>={
  stripe:[6.25,1.75,.6,4.1,on(.14,c=>{box(c,'#8d6843',0,0,.14,.96);for(let i=0;i<7;i++){const y=.015+i*.135;c.strokeStyle='#efe2c8';c.lineWidth=.009;c.strokeRect(.018,y,.104,.104);line(c,'#efe2c8',.009,[[.040,y+.022],[.100,y+.022],[.100,y+.082],[.058,y+.082],[.058,y+.052],[.078,y+.052]])}})],
  // The ring's own black, the crossed poles and the name.
  title:[0,4.05,2.5,3.9,on(.8,c=>{box(c,'#1a1b1e',0,0,.8,1.25);poles(c,.4,.86,.205,'#eeece6');word(c,'ALFURSAN',.4,.50,.128,'#eeece6','700',.05);word(c,'EQUESTRIAN VILLAGE',.4,.365,.054,'#eeece6','500',.05);line(c,'#8c8a84',.006,[[.13,.285],[.67,.285]]);word(c,'ALULA',.4,.185,.090,'#eeece6','500',.16)})],
- plank:[2.55,4.05,3.65,1.0,on(3.5,c=>{box(c,'#ecebe6',0,0,3.5,.96);word(c,'GRAND PRIX OF ALULA',1.62,.49,.40,'#1b1c1f','600',.04);poles(c,3.12,.50,.27,'#1b1c1f');poles(c,.24,.50,.18,'#a9a7a0')})],
+ plank:[2.55,4.05,3.65,1.0,on(3.5,c=>{box(c,'#ecebe6',0,0,3.5,.96);word(c,'GRAND PRIX OF ALULA',1.66,.49,.215,'#1b1c1f','600',.05);poles(c,3.12,.50,.27,'#1b1c1f');poles(c,.24,.50,.18,'#a9a7a0')})],
  // A round board, a ring of brass colour in it.
  medal:[2.55,5.1,1.8,1.8,c=>{disc(c,'#efeeea',.5,.5,.5);ring(c,'#b98d52',.030,.5,.5,.435);ring(c,'#b98d52',.008,.5,.5,.385);poles(c,.5,.51,.21,'#2a2b2e')}],
  // White board, a net of laths on it, the gaps seen as dark.

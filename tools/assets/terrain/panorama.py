@@ -23,7 +23,7 @@ TONE = dict(athens=(.64, .76, .80), monaco=(.86, .93, .92), rome=(.9, .95, .9), 
 SCRUB = dict(athens=(.50, .62, .52))
 # Sand and sandstone come out of the same pictures pink and green, most of the sand burnt out. Only how light they are is worth keeping: the
 # lightness at the fifth, fiftieth and ninety-fifth hundredth, and the colour from dark rock to sand, measured on photographs from the ring.
-DESERT = dict(alula=((.13, .25, .44), (1.30, .92, .66), (1.25, .97, .66)))
+DESERT = dict(alula=((.11, .17, .25), (1.30, .92, .66), (1.25, .97, .66)))
 HALF, PAD, ROWS, SS = 6112, 16, 512, 2      # half a turn, its margins, height, samples
 CIRC = 40075016.7
 lin = lambda c: np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)

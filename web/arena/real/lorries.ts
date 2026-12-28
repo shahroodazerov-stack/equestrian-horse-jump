@@ -86,7 +86,7 @@ export const lorries:Partial<Record<number,readonly Piece[]>>={
   {kind:'sign',rails:2,room:.44,deep:.04,least:.90},   // white nets, half wheels
   {kind:'poles',rails:3},                              // red nets, blue rings on the ground
   {kind:'sign',rails:3,room:.34,deep:.04},             // half moons in green and black
-  {kind:'sign',rails:3,room:.28,deep:.04},             // hoops in green and pink
+  {kind:'sign',rails:3,room:.36,deep:.04},             // hoops in green and pink
   {kind:'poles',rails:4},                              // four leaves on a board
   {kind:'sign',rails:3,room:.30,deep:.05},             // blue doors
   {kind:'sign',rails:3,room:.24,deep:.05},             // black boards, one gold line
