@@ -12,6 +12,9 @@ import {handFlags} from '../../web/hand-flags'
 import {harmonics,raysOf} from '../../web/light/bounce'
 import {terraces,type Patron} from '../../web/terrace'
 import {schooling} from '../../content/courses'
+import {rocking} from '../../web/venue/rocking'
+import {rockWings} from '../../web/arena/fence-rock'
+import type {Rails} from '../../web/rail-motion'
 await backlot()
 const e=new Engine(new WebAssembly.Module(readFileSync('public/engine.wasm')))
 const apart=(a:ArrayLike<number>,b:ArrayLike<number>,n=a.length)=>{assert.equal(a.length,b.length);let most=0;for(let i=0;i<n;i++){const d=Math.abs(a[i]-b[i]);if(!(d<=most))most=d}return most}
@@ -68,4 +71,25 @@ for(const low of [true,false]){ // A canter along the ring, a landing in it, and
   far=Math.max(far,...A.map((v,k)=>v.distanceTo(B[k])))
  }
  console.log('light: harmonics at most',far.toExponential(1),'apart, of',A[0].length().toFixed(2));cost('light around the rider',times);assert.ok(far<5e-3)
+}
+{ // A fence somewhere in the ring whose four wings rock, with its strip of flowers in the mesh of the whole border.
+ const times:number[][]=[[],[]],leaning=[0,0,0,0],rails={wing:(_:number,k:number)=>leaning[k]} as unknown as Rails
+ const [a,b]=both(()=>{
+  const sc=new T.Scene(),local=new T.Group(),border=new T.Group(),paint=new T.MeshStandardMaterial();sc.add(local,border);border.name='Flower border';local.position.set(17,0,-31);local.rotation.y=2.3
+  const wood=new T.BoxGeometry(.5,1.6,.6,12,20,8)
+  const wings=[[-2.1,0],[2.1,0],[-2.1,1.2],[2.1,1.2]].map(([x,z],k)=>{const q=new T.Mesh(wood,paint);q.position.set(x,.8,-z);q.rotation.y=.3*k;local.add(q);return q})
+  const strip=new T.Mesh(new T.PlaneGeometry(3,1.4,60,70).translate(17,.7,-31),paint);strip.userData.wings=true;border.add(strip)
+  local.userData.spans=[{which:0,from:100,count:1500},{which:3,from:2000,count:1700}]
+  return {go:[rocking(local,0,3.6,1.2,1.6),rockWings(local,0,3.6,1.2)!],all:[...wings,strip]}
+ })
+ const corners=(q:T.Mesh)=>q.geometry.getAttribute('position').array as Float32Array,built=a.all.map(q=>corners(q).slice());let far=0,moved=0
+ for(let tick=0;tick<300;tick++){
+  leaning.forEach((_,k)=>{leaning[k]=tick===299||k===2?0:.09*Math.sin(tick*.13+k)*Math.exp(-tick/120)})
+  ;[a,b].forEach((q,i)=>{setEngine(i?e:undefined);timed(times[i],()=>q.go.forEach(f=>f(rails,tick)))});setEngine(undefined)
+  a.all.forEach((q,k)=>{far=Math.max(far,apart(corners(q),corners(b.all[k])));moved=Math.max(moved,apart(corners(q),built[k]))})
+  assert.equal(apart(corners(b.all[2]),built[2]),0,'the wing that was not hit')
+ }
+ for(const q of [a,b])q.all.forEach((m,k)=>assert.equal(apart(corners(m),built[k]),0,'back where it was built'))
+ console.log('wings: corners at most',far.toExponential(1),'m apart, the farthest moved',moved.toFixed(3),'m. The first blow',times.map(t=>t[0].toFixed(2)).join(' and '),'ms');cost('a fence that rocks',times)
+ assert.ok(moved>.1);assert.ok(far<2e-5)
 }

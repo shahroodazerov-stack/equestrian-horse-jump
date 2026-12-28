@@ -4,12 +4,11 @@
 // flag stands on a post of its own behind the wing and stays where it is.
 import * as T from 'three'
 import type {Rails} from '../rail-motion'
+import {moves,turned,wayOf,wingsOf} from './lean'
 import {wingAt} from './standing'
-const {abs}=Math
-type Part={at:T.BufferAttribute,rest:Float32Array,to:T.Matrix4,back:T.Matrix4,own:[number[],number[],number[],number[]]}
-const p=new T.Vector3()
+type Part={at:T.BufferAttribute,built:Float32Array,to:T.Matrix4,back:T.Matrix4,which:Uint8Array}
 export function rocking(local:T.Object3D,i:number,width:number,spread:number,top:number){
- let parts:Part[]|undefined,had:(T.Matrix4|undefined)[]=[]
+ let parts:Part[]|undefined,had:(T.Matrix4|undefined)[]=[];const m=moves()
  const find=()=>{
   const list:Part[]=[];local.updateWorldMatrix(true,true);const home=local.matrixWorld.clone().invert()
   const visit=(o:T.Object3D)=>{
@@ -17,29 +16,22 @@ export function rocking(local:T.Object3D,i:number,width:number,spread:number,top
    o.children.forEach(visit)
    if(!(o instanceof T.Mesh)||o instanceof T.InstancedMesh||o instanceof T.SkinnedMesh||Array.isArray(o.material)||o.material.transparent)return
    const now=o.geometry.getAttribute('position');if(!(now instanceof T.BufferAttribute)||!(now.array instanceof Float32Array))return
-   const to=home.clone().multiply(o.matrixWorld),own:Part['own']=[[],[],[],[]]
-   for(let k=0;k<now.count;k++){
-    p.fromBufferAttribute(now,k).applyMatrix4(to);const out=abs(p.x)-width/2
-    if(out>-.012&&out<1.25&&p.y>-.02&&p.y<top+.08)own[(p.x>0?1:0)+(spread>0&&-p.z>spread/2?2:0)].push(k)
-   }
-   if(!own.some(a=>a.length))return
+   const to=home.clone().multiply(o.matrixWorld),which=new Uint8Array(now.count)
+   if(!wingsOf(now.array,to,width,spread,top,which))return
    // Another fence may share this shape. It stands still.
    o.geometry=o.geometry.clone();const at=o.geometry.getAttribute('position') as T.BufferAttribute;at.setUsage(T.DynamicDrawUsage)
-   list.push({at,rest:(at.array as Float32Array).slice(),to,back:to.clone().invert(),own})
+   list.push({at,built:now.array.slice(),to,back:to.clone().invert(),which})
   }
   visit(local);return list
  }
  return (rails:Rails|undefined,tick:number)=>{
   const put=[0,1,2,3].map(k=>wingAt(rails,i,k,tick,width,spread))
   // One that lies there after a crash costs as little as one that stands.
-  if(put.every((m,k)=>m?had[k]?.equals(m):!had[k]))return
-  parts??=find();had=put
-  for(const {at,rest,to,back,own} of parts){
-   own.forEach((list,k)=>{
-    const own=put[k],m=own&&own.clone().premultiply(back).multiply(to)
-    for(const n of list){p.fromArray(rest,3*n);if(m)p.applyMatrix4(m);p.toArray(at.array,3*n)}
-   })
-   at.needsUpdate=true
+  if(put.every((q,k)=>q?had[k]?.equals(q):!had[k]))return
+  parts??=find();had=put;const moving=put.reduce((all,q,k)=>q?all|1<<k:all,0)
+  for(const {at,built,to,back,which} of parts){
+   put.forEach((q,k)=>{if(q)wayOf(m,k,to,back,q)})
+   turned(built,which,m,moving,at.array as Float32Array);at.needsUpdate=true
   }
  }
 }

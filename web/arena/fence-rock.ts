@@ -4,11 +4,12 @@
 // begin) and go where web/venue/standing.ts says. Only what moved goes to the card.
 import * as T from 'three'
 import type {Rails} from '../rail-motion'
+import {moves,turned,wayOf} from '../venue/lean'
 import {wingAt} from '../venue/standing'
 import type {WingSpan} from './planters-lot'
 // 0 and 1 the front left and right, 2 and 3 the back.
 export type Span=WingSpan&{which:number}
-const p=new T.Vector3()
+const m=moves()
 export function rockWings(local:T.Object3D,i:number,width:number,spread:number){
  const spans=local.userData.spans as Span[]|undefined;if(!spans?.length)return
  let mesh:T.Mesh|null|undefined,rest:Float32Array[]=[],to:T.Matrix4,back:T.Matrix4;const was:(T.Matrix4|undefined)[]=[]
@@ -19,8 +20,9 @@ export function rockWings(local:T.Object3D,i:number,width:number,spread:number){
   spans.forEach((s,n)=>{
    const put=wingAt(rails,i,s.which,tick,width,spread),had=was[s.which];if(put?had?.equals(put):!had)return
    if(mesh===undefined)mesh=find();if(!mesh)return
-   was[s.which]=put;const at=mesh.geometry.getAttribute('position') as T.BufferAttribute,out=at.array as Float32Array,from=rest[n],m=put?.clone().premultiply(back).multiply(to)
-   for(let k=0;k<s.count;k++){p.fromArray(from,3*k);if(m)p.applyMatrix4(m);p.toArray(out,3*(s.from+k))}
+   was[s.which]=put;const at=mesh.geometry.getAttribute('position') as T.BufferAttribute
+   if(put)wayOf(m,0,to,back,put)
+   turned(rest[n],undefined,m,put?1:0,at.array as Float32Array,3*s.from)
    at.addUpdateRange(3*s.from,3*s.count);at.needsUpdate=true
   })
  }
