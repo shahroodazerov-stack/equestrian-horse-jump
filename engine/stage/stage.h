@@ -107,8 +107,9 @@ struct GrassSquare {
   f32 keep, own;   // the roots up to this share of it grow, and the lot of the square
   u32 from, count; // its roots in the pattern
   u32 trodden;     // the way of the horses goes through it
+  f32 y;           // how high it lies
 };
-static_assert(sizeof(GrassSquare) == 28);
+static_assert(sizeof(GrassSquare) == 32);
 // What never changes about one square of a ring of grass. A table of kGrassAcross by kGrassAcross goes round and round over
 // the country; script fills in what is asked for the first time.
 struct GrassPatch {
@@ -123,9 +124,10 @@ struct GrassLook {
   f64 sides[24];         // six planes of the lens, x y z and how far, a square's half width further out
   f64 x, z;              // the camera
   f64 size, reach, full; // of a square, of the ring, and up to where all of its roots grow
+  f64 slack;             // so many metres the camera may move until the squares are chosen anew
   u32 stalks, sinks;     // stands beside the way only; sinks into the way from some twenty metres on
 };
-static_assert(sizeof(GrassLook) == 240);
+static_assert(sizeof(GrassLook) == 248);
 // Which squares of one ring the lens sees, from near to far, so that what stands in front hides the rest before it costs
 // anything. cells: where the roots of each of the eight by eight cells of the pattern begin, and how many there are.
 // When some are met for the first time the answer is their number with a minus, and `missing` has a and b of each.
@@ -137,9 +139,12 @@ struct WayMap {
   f32 x0, z0, step;
 };
 constexpr f32 kTroddenWithin = 3, kTroddenBeyond = 22; // of the way, and of the camera
+constexpr f32 kGrassBeside = 1.2f;                      // a tuft so far beside the picture still leans into it
 // pattern: x and z in its square, its turn from 0 to 1, its lot; in the order of their turns.
+// ends: how far from the camera each root is there at all. look: the same that found the squares. A root that is too far for
+// its turn or stands beside the picture is left out, because each costs the graphics card some forty corners.
 // out: x, z, turn, lot. Returns how many roots there are, at most what fits.
-u32 growGrass(Span<const GrassSquare> squares, Span<const f32> pattern, const WayMap& way, f32 eyeX, f32 eyeZ, Span<f32> out);
+u32 growGrass(const GrassLook& look, Span<const GrassSquare> squares, Span<const f32> pattern, Span<const f32> ends, const WayMap& way, Span<f32> out);
 
 // Rows of plants, seats and stones as balls, against what a camera or the sun
 // sees (web/in-sight.ts). A ball reaches into the view by its least distance
