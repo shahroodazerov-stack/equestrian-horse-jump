@@ -5,7 +5,7 @@ import * as T from 'three'
 import {suggested,type Course} from '../../content/courses'
 import {Stands,type Round} from '../engine/stands'
 import {propsOf,sizeOf} from '../nature/props'
-import {relief} from '../wild-relief'
+import {relief,step} from '../wild-relief'
 import type {Things} from './core'
 export const standing={
  far:45,   // metres from the way up to which walls and stalls are looked at. Trunks and people are taken everywhere
@@ -15,23 +15,23 @@ export const standing={
 // What is built or lies there and stops a horse. Leaves, ropes, grass, water and what flies are not.
 const solid=/^(Landmark|Great|Longer way|Stall|Yew walk|White boards|Park|Post and rail|Farm gates|Gate|Beach huts|Haystacks|Stones|Dead wood|Fallen roof|Clipped hedges|Posts of|Trellis|Lodge|Trough|Viaduct|Dam and|Sea defence|Bare oak|Rock|Revetment|Granite|Railway)/,not=/afar|middle|shade|flags$|ground|reflection|Drops|smoke/i
 type Tree={x:number,z:number,h:number,kind:string}
+// Three corners for each triangle, one after the other, as nearly all of it is built.
+function cornersOf(g:T.BufferGeometry){
+ const p=g.getAttribute('position'),index=g.index;if(!index&&p instanceof T.BufferAttribute&&p.array instanceof Float32Array&&p.itemSize===3)return p.array
+ const n=index?.count??p.count,out=new Float32Array(3*n);for(let i=0;i<n;i++){const k=index?index.getX(i):i;out[3*i]=p.getX(k);out[3*i+1]=p.getY(k);out[3*i+2]=p.getZ(k)}
+ return out
+}
 export function* standingIn(root:T.Object3D,c:Course,trees:readonly Tree[],people:readonly {x:number,z:number}[]=[]):Generator<undefined,Things,void>{
  const r=relief(c),all=r&&Stands.make();if(!r||!all)return []
  const a=new T.Vector3(),m=new T.Matrix4(),near=(x:number,z:number)=>r.near(x,-z)<standing.far
- root.updateMatrixWorld(true);let spent=0
+ root.updateMatrixWorld(true);all.over({...r,cell:step,steps:(c.steps??[]).map(q=>[...q.p,...q.d,q.w,q.h,q.l,q.flat,q.back])});let spent=0
  for(const o of root.children){
   if(!(o instanceof T.Mesh)||(o as unknown as {isBatchedMesh?:boolean}).isBatchedMesh||!solid.test(o.name)||not.test(o.name)&&(o.userData.instead||!/afar|middle/.test(o.name)))continue
-  const p=o.geometry.getAttribute('position'),index=o.geometry.index,n=index?.count??p.count,copies=o instanceof T.InstancedMesh?o.count:1,at=new Float32Array(p.count*3)
+  const p=cornersOf(o.geometry),copies=o instanceof T.InstancedMesh?o.count:1
   for(let k=0;k<copies;k++){
    m.copy(o.matrixWorld);if(o instanceof T.InstancedMesh){const own=new T.Matrix4();o.getMatrixAt(k,own);m.multiply(own)}
    if(copies>1){a.setFromMatrixPosition(m);if(!near(a.x,a.z))continue}
-   for(let i=0;i<p.count;i++){a.fromBufferAttribute(p,i).applyMatrix4(m);at[3*i]=a.x;at[3*i+1]=near(a.x,a.z)?a.y-r.height(a.x,-a.z):-99;at[3*i+2]=a.z}
-   for(let i=0;i<n;i+=3){
-    const u=3*(index?index.getX(i):i),v=3*(index?index.getX(i+1):i+1),w=3*(index?index.getX(i+2):i+2)
-    if(at[u+1]<-90||at[v+1]<-90||at[w+1]<-90||Math.max(at[u+1],at[v+1],at[w+1])<.5||Math.min(at[u+1],at[v+1],at[w+1])>1.9)continue
-    all.triangle(at[u],at[u+1],at[u+2],at[v],at[v+1],at[v+2],at[w],at[w+1],at[w+2])
-   }
-   spent+=p.count;if(spent>2e5){spent=0;yield}
+   all.mesh(p,m.elements,standing.far);spent+=p.length;if(spent>1.2e6){spent=0;yield}
   }
  }
  const b=new T.Vector3(),props:Round[]=propsOf(root).flatMap(({name,m})=>{const s=sizeOf(name);if(!s)return [];a.setFromMatrixPosition(m);b.setFromMatrixScale(m);const foot=a.y-r.height(a.x,-a.z);return foot<1.9&&foot+s[1]*b.y>.5?[[a.x,a.z,Math.max(.15,.42*Math.min(s[0]*b.x,s[2]*b.z))] as Round]:[]})
