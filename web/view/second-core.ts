@@ -11,9 +11,10 @@ import {walkThere} from './flank'
 import {squeezeThere} from './squeeze-there'
 import {fencesThere} from '../nature/landmarks'
 import {banksThere} from '../nature/bank'
+import {packThere} from '../sound/packing'
 import {head,state} from './second'
 quickShapes()
-const jobs={ground:paintThere,hair:combed,fence:drawFence,sand:layoutOf,flank:walkThere,squeeze:squeezeThere,fences:fencesThere,banks:banksThere}
+const jobs={ground:paintThere,hair:combed,fence:drawFence,sand:layoutOf,flank:walkThere,squeeze:squeezeThere,fences:fencesThere,banks:banksThere,sounds:packThere}
 export type Jobs=typeof jobs
 type Asked={id:number,job:keyof Jobs,with:never,shared?:SharedArrayBuffer&{grow(n:number):void}}
 // Large rows of numbers are handed over and not copied.
