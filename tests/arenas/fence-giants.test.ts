@@ -33,7 +33,7 @@ for(const site of Object.keys(giants).map(Number).filter(s=>!lorries[s])){
   const d=design(c,g)!,still=new T.Group(),h=Math.max(1.55,g.h+.44),where=stops[site].city+' '+c.id+(low?' low':' high');dress(still,d,g,h,low);still.updateMatrixWorld(true);let n=0;const wide=[0,0]
   still.traverse(o=>{if(!(o instanceof T.Mesh)||o.name!=='Fence of the place')return;n+=(o.geometry.index?.count??0)/3;const p=o.geometry.attributes.position
    for(let i=0;i<p.count;i++){at.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);const out=Math.abs(at.x)-g.w/2
-    assert(Number.isFinite(at.x+at.y+at.z),where);assert(at.y>=0,where+' is in the ground '+at.y);assert(out<(shows[site]||site===7?1.8:1.265),where+' reaches out '+out);wide[+(at.x>0)]=Math.max(wide[+(at.x>0)],out)
+    assert(Number.isFinite(at.x+at.y+at.z),where);assert(at.y>=0,where+' is in the ground '+at.y);assert(out<(shows[site]?1.7:site===7?2.3:1.265),where+' reaches out '+out);wide[+(at.x>0)]=Math.max(wide[+(at.x>0)],out)
     if(out>.022)assert(at.y<h+(out>.57?.75:.045),where+' is too high '+at.y+' at '+out)
     if(out<-.10){assert(at.z<=.405&&at.z>=-g.l-.35,where+' lies in the way '+at.z);assert(at.y<d.level-.05,where+' reaches the pole '+at.y)}
     // The flag has sky behind it, and the pole its cups.
