@@ -16,7 +16,6 @@ import type {Setting} from '../places'
 import {bank,fence,flight,P,speakers,words} from '../parts'
 import type {Sponsor} from '../sponsors'
 import {bareAt,drift,ease,lines,mound,turfed} from '../sward'
-import {growStems,type Spot} from '../../nature/stems'
 import {paint,type Open} from '../surfaces'
 import {atWork} from './at-work'
 import {chair,flying,glow,parasol,rooms,table} from './bits'
@@ -132,8 +131,36 @@ function tent(s:Stage){
 // Down towards the start it is as steep as a flight of stairs, fifty degrees, with the edge trodden round.
 const descent=(z:number)=>{const t=min(1,max(0,(z+39.3)/2.9));return 1-.72*t-.28*t*t*(3-2*t)}
 const slope=(z:number)=>3.05*ease(-57.4,-49.6,z)*descent(z)
-// The strip that is torn open: two horses wide, not the whole slope. Grass stands on both sides of it to the hedges.
-const torn=[28.1,-37.9,2.9,3.4] as const
+// Where they come down the turf is torn in runs that follow the slope, with grass left between them, not in one bare strip.
+const torn=[28.1,-37.9,3.3,3.6] as const
+// Nobody can mow at that angle. Away from the runs the turf is fine and its leaves are drawn by the ground; between them stand tufts of
+// real leaves a hand long that start upright and fall over downhill, dry and the colour of straw where they hang over the earth.
+let blades:T.MeshLambertMaterial|undefined
+function hang(root:T.Object3D,h:(x:number,z:number)=>number,r:()=>number,hill:T.Mesh){
+ if(!blades){blades=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,name:'Long grass on the wall'})
+  // A leaf takes its light from the slope it lies on, whichever face it shows.
+  blades.onBeforeCompile=e=>{e.fragmentShader=e.fragmentShader.replace('#include <normal_fragment_begin>','float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;')};blades.customProgramCacheKey=()=>'wall-grass'}
+ const spots:{x:number;z:number;s:number;c:T.Color}[][]=[[],[],[]]
+ for(let i=0;i<6400;i++){
+  const x=22.3+11.4*r(),z=-40.5+4.7*r(),t=bareAt(torn,x,z),out=t>.03;if(r()>(out?.60*(1-ease(.10,.70,t)):t>-.24?.95:.26))continue
+  const worn=ease(-.40,.15,t),dry=r()<.05+.62*worn,k=(.78+.44*r())*(dry?1:.92),e=1-min(1,abs(t)/.3)
+  spots[i%3]!.push({x,z,s:(out?.62:.52)+.45*r()+.38*e,c:dry?new T.Color().setRGB(1.42*k,1.10*k,1.25*k):new T.Color().setRGB((.86+.22*r())*k,.84*k,.80*k)})}
+ const all=new T.Group();all.name='Long grass on the wall';root.add(all)
+ for(const list of spots){
+  const p:number[]=[],n:number[]=[],c:number[]=[],index:number[]=[],segments=3
+  for(let q=0;q<18;q++){
+   const a=(r()+r()+r()-1.5)*1.25,d=.055*Math.sqrt(r()),b=r()*6.283,l=.10+.13*r(),w=.0015+.0014*r(),k=.75+.5*r(),start=1.0+.55*r(),stop=-.92*cos(a)-.05+.35*r()*r();let x=d*cos(b),y=-.012,z=d*sin(b)
+   for(let i=0;i<=segments;i++){const u=i/segments,o=p.length/3,wide=w*(i===segments?.12:1-.55*u*u),f=(.42+.58*min(1,u*2.2))*k
+    p.push(x-wide*cos(a),y,z+wide*sin(a),x+wide*cos(a),y,z-wide*sin(a));for(let e=0;e<2;e++){n.push(.18*sin(a),.80,.56);c.push(.215*f,.300*f,.066*f)}
+    if(i<segments)index.push(o,o+1,o+2,o+2,o+1,o+3)
+    const turn=start+(stop-start)*min(1,(u+.5/segments)*1.25),step=l/segments;x+=step*cos(turn)*sin(a);z+=step*cos(turn)*cos(a);y+=step*sin(turn)}}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(index)
+  const e=new T.InstancedMesh(g,blades,list.length),m=new T.Matrix4(),turn=new T.Quaternion(),up=new T.Vector3(0,1,0)
+  list.forEach((q,i)=>{e.setMatrixAt(i,m.compose(new T.Vector3(q.x,h(q.x,q.z),q.z),turn.setFromAxisAngle(up,(r()-.5)*.8),new T.Vector3(q.s*(r()<.5?-1:1),q.s,q.s)));e.setColorAt(i,q.c)})
+  e.receiveShadow=true;e.computeBoundingSphere();all.add(e)}
+ // From across the meadow nobody can tell them from the ground.
+ const eye=new T.Vector3(),at=new T.Vector3(28,1.6,-38);hill.onBeforeRender=(_r,_s,lens)=>{if((lens as T.PerspectiveCamera).isPerspectiveCamera)all.visible=eye.setFromMatrixPosition(lens.matrixWorld).distanceTo(at)<55}
+}
 // What the hooves break out of the slope: clods as large as a fist, a few as a head, thickest at the foot of the strip.
 function clods(root:T.Object3D,m:T.Material,h:(x:number,z:number)=>number,r:()=>number){
  const p:number[]=[],index:number[]=[],ball=new T.IcosahedronGeometry(1,1),v=ball.getAttribute('position'),n=v.count,turn=new T.Matrix4(),at=new T.Vector3()
@@ -146,24 +173,13 @@ function clods(root:T.Object3D,m:T.Material,h:(x:number,z:number)=>number,r:()=>
  const e=new T.Mesh(g,m);e.name='Clods on the wall';e.castShadow=e.receiveShadow=true;root.add(e)
 }
 function meadow(s:Stage,wet:ReturnType<typeof waters>):NonNullable<Built['things']>{
- const things:NonNullable<Built['things']>=[],{k,end}=works(s,229,[512,256]),{b,low,r}=k,g=garden(s.site,low,37),near=track(s.c),W=P.white(),lawn=turfed('elbe',{as:'hamburg',wild:.26,mown:0,bare:0x6c634c,long:.9,scar:torn}),box=(x:number,z:number,w:number,d:number,h:number)=>g.hedge([x,z-d/2],[x,z+d/2],w,h,{piece:low?6:2.2,tint:0x7f9a70})
+ const things:NonNullable<Built['things']>=[],{k,end}=works(s,229,[512,256]),{b,low,r}=k,g=garden(s.site,low,37),near=track(s.c),W=P.white(),lawn=turfed('elbe',{as:'hamburg',wild:.26,mown:0,bare:0x6c634c,long:.30,fresh:1,scar:torn}),box=(x:number,z:number,w:number,d:number,h:number)=>g.hedge([x,z-d/2],[x,z+d/2],w,h,{piece:low?6:2.2,tint:0x7f9a70})
  // The wall: a back of grass one climbs, a flat top, and three metres of bare earth to slide down towards the start.
  {const h=(x:number,z:number)=>{const u=abs(x-28),side=1-ease(5.6,8.2,u),face=z>-40.4&&z<-35.6?min(1,(z+40.4)/.8,(-35.6-z)/.5):0,open_=face>0?ease(-.02,.30,bareAt(torn,x,z)):0;
    // Without its turf the slope lies a hand lower, trodden into steps and hollows.
    return slope(z)*side-.05+(slope(z)>.2&&u<5?.025*sin(x*2.3+z*1.7):0)-face*open_*(.09+.20*(drift(x*1.9+3,z*2.9)-.35)+.13*(drift(x*4.6,z*5.6+8)-.5)+(low?0:.11*(drift(x*4.4+1,z*.9)-.5)+.085*(drift(x*10.5,z*9.4+3)-.5)+.045*(drift(x*21,z*19+5)-.5)))},net=low?undefined:{xs:lines(18.6,37.4,24.6,31.6,.34,.058),zs:lines(-58,-32.6,-40.4,-35.4,.30,.062)},hill=mound(s.root,lawn,{x0:18.6,x1:37.4,z0:-58,z1:-32.6,nx:20,nz:32,...net,h,name:'Derby wall'})
   if(!low)clods(s.root,lawn,h,r)
-  // Grass that nobody can mow at that angle. It is fine and falls over by itself, all of it downhill: what stands up is a hand high,
-  // the rest lies on what is below. Along the torn edge it hangs over the earth, dry and the colour of straw.
-  // On a slope of fifty degrees .87 stands square to it and 2.4 lies flat on it.
-  // Two leaves of a card for every tuft: one falls downhill, the other stands across it, or the slope looks like a roof of shingles.
-  const long_:Spot[]=[],up:[number,number,number]=[0,.80,.60],dye=new T.Color();for(let i=0;i<(low?700:8600);i++){
-   const x=22.2+11.6*r(),z=-40.6+4.7*r(),t=bareAt(torn,x,z),worn=ease(-.45,.22,t);if(t>.05&&r()>(t<.18?.22:.004))continue
-   const lone=t>.05,edge=1-min(1,abs(t)/.25),straw=lone?r()<.75:r()<.08+.55*worn,k=(.80+.42*r())*(.86+.3*drift(x*.9,z*1.1));dye.setRGB(...(straw?[3.0*k,2.35*k,2.45*k]:[2.10*k,2.18*k,1.70*k]) as [number,number,number])
-   const w=(lone?.14+.10*r():(.27+.22*r())*(i%3?1:.62))*(z>-35.9?.72:1),tall=w*(.60+.34*r()),y=h(x,z)-.03;if(low||i%17){for(let q=0,n=lone||low?1:2;q<n;q++)g.l.card('sedge',x+(r()-.5)*.1,y,z+(r()-.5)*.08,w*(.9+.3*r()),tall*(.85+.3*r()),{yaw:q?(r()<.5?-1:1)*(.95+.5*r()):(r()-.5)*1.3,pitch:lone?1.5+.4*r():q?.35+.45*r():.50+.60*r()+.40*edge,roll:q?.3*(r()-.5):0,tint:dye,ao:.95,sway:.3,n:up,dull:straw?.5:.12});continue}
-   long_.push({x,y,z,s:.13+.11*r()+.06*edge,tone:1.7+.6*r(),hue:straw?[1.3,1.15,.80]:[1.0,1.28,.62]})}
-  const near_=new T.Group();near_.name='Long grass';s.root.add(near_);growStems(near_,'marram',long_,{value:0},low,'Long grass on the wall',.7)
-  // Which of its shapes a tuft takes is settled by the lens that sees the wall. A lens of the sun has no say.
-  const pick=near_.children.flatMap(o=>o.userData.select?[o.userData.select as (eye:T.Vector3)=>void]:[]),eye=new T.Vector3();hill.onBeforeRender=(_r,_s,lens)=>{if((lens as T.PerspectiveCamera).isPerspectiveCamera)for(const f of pick)f(eye.setFromMatrixPosition(lens.matrixWorld))}
+  if(!low)hang(s.root,h,r,hill)
   // Bushes down both sides, cut to follow the slope. A white rail on the top and crossed flags at the edge.
   for(const e of [-1,1])g.bank(Array.from({length:low?13:33},(_,i)=>{const q=i/(low?12:32),z=-56.8+24*q,h=slope(z);return [28+e*(6.75+.12*sin(q*9+e)),z,-.08,2.3+.3*sin(q*5+e),1.25+.86*h+.05*sin(q*14)] as const}),{loose:1.4})
   const f=new Face(b,28,3.0,-48.6,0);for(const u of [-4.2,-1.4,1.4,4.2])f.box(W,u-.07,u+.07,-.2,1.05,-.07,.07,'b');for(const v of [.42,.9])f.box(W,-4.3,4.3,v,v+.12,.05,.11,'');for(const [e,c] of [[-1,0xc4262e],[1,0xf2f1ec]] as const){const x=28+e*3.6;b.pipe(W,[[x,2.9,-39.3],[x+e*.25,5.2,-39.2]],.03,5);b.leaf(paint('canvas',c),[x+e*.2,4.7,-39.2],[x+e*.75,4.78,-39.2],[x+e*.8,5.16,-39.2],[x+e*.25,5.12,-39.2])}
