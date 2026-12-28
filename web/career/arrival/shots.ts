@@ -133,16 +133,21 @@ export function ringLens(c:Course,way:Way,side:number,goes:number):Lens{
 // square to the horse, so that the fence is in the picture as well.
 const nose=1.15,poll=1.98
 export function headEye(c:Course,way:Way,side:number,from:number,to:number,fence=-1):Found{
- const a0=ahead(way,from+nose,poll,c),a1=ahead(way,to+nose,poll,c),list:[At,number][]=[]
+ const a0=ahead(way,from+nose,poll,c),a1=ahead(way,to+nose,poll,c),list:[At,number][]=[],chest=[0,.25,.5,.75,1].map(t=>ahead(way,from+(to-from)*t,1.5,c))
  if(fence>=0){
   const see=[a1,on(c.g[fence],c.g[fence].l/2,0,1)]
   for(const s of [side,-side])for(const far of [13,11,15,9,17])for(const back of [-1.6,-.4,-2.8,.8])for(const up of [1.7,2.3])list.push([on(c.g[fence],back,s*far,up),(s===side?0:1)+abs(far-13)*.1+abs(back+1.6)*.2+(up-1.7)])
   // The fence itself is meant to be seen, so only what stands before the horse counts.
-  return best(c,list.map(([p,n]):[At,number]=>[[p[0],p[1]+ground(c,p[0],p[2]),p[2]],n]),see.slice(0,1))
+  const at=(l:[At,number][])=>best(c,l.map(([p,n]):[At,number]=>[[p[0],p[1]+ground(c,p[0],p[2]),p[2]],n]),[...see.slice(0,1),...chest]),first=at(list);if(first.room>.1)return first
+  // In a ring full of fences he looks higher and from other places.
+  for(const s of [side,-side])for(const far of [7.5,9.5,12,14.5,19])for(const back of [-4.4,-3.4,-2.2,-1,2.2])for(const up of [2.3,2.9,3.6])list.push([on(c.g[fence],back,s*far,up),(s===side?0:1)+abs(far-13)*.1+abs(back+1.6)*.2+(up-1.7)])
+  return at(list)
  }
  const turn:P=[a1[0],-a1[2]]
  for(const s of [side,-side])for(const far of [8.5,10,7.5,12,14])for(const a of [.5,.62,.4,.75,.3,.95])for(const up of [1.75,2.2,2.9])list.push([spot(c,turn,way.yaw,far,s*a,up),(s===side?0:1.6)+abs(far-8.5)*.1+abs(a-.5)*2+(up-1.75)*1.2])
- return best(c,list.filter(([p])=>wild(c)||inside(floorOf(c),p[0],p[2])>2.5),[a0,a1])
+ const free_=(l:[At,number][])=>best(c,l.filter(([p])=>wild(c)||inside(floorOf(c),p[0],p[2])>2.5),[a0,a1,...chest]),first=free_(list);if(first.room>.1)return first
+ for(const s of [side,-side])for(const far of [5.5,6.5,8,9.5,11,13])for(const a of [.2,.45,.7,1.1,1.3,1.55])for(const up of [1.75,2.4,3.1,3.7])list.push([spot(c,turn,way.yaw,far,s*a,up),(s===side?0:1.6)+abs(far-8.5)*.1+abs(a-.5)*2+(up-1.75)*1.2])
+ return free_(list)
 }
 // `head` is where the lens has the head, and the horse is where its body is.
 export const headOf=(horse:At,yaw:number):At=>[horse[0]+nose*sin(yaw),horse[1]+poll,horse[2]-nose*cos(yaw)]
