@@ -7,17 +7,20 @@ import {clear,type Print} from '../parts'
 import {boardsAt,letter,paintBoard,type Sponsor} from '../sponsors'
 import {paint} from '../surfaces'
 import {bleacher,deck,tower} from './bleacher'
-import {chairs,plainChairs,table} from './furniture'
+import {chairsOf,linen,plainOf,shell} from './furniture'
 import {lot,type garden} from './garden'
 import {alloy,pavilion} from './pavilion'
 import {room} from './salon'
 import type {Stage} from './stage'
 import {stamp,type At,type Works} from './works'
 
-const {PI,abs,round,sin,cos}=Math
+const {PI,abs,floor,round,sin,cos}=Math
 export const navy=0x1b2c55,red=0xb3202c
 const navy_='#1b2c55',red_='#b3202c'
 export const cloth=(i:number)=>[navy,0xf0f0ec,navy,red,navy,0xf0f0ec,red][i%7]
+// What the tables wear and what is hired to sit on, and how close they stand: on photographs of Miami brown linen down to the floor and chairs of
+// white plastic, a hand's breadth between one party and the next; in Mexico light wood. `full`: how many of the chairs are taken, from the rail to the back.
+const hired:Record<number,{cloth?:number,shell?:number,wood?:number,pad?:number,gap?:number,full?:readonly number[]}>={20:{cloth:0x8f7f6c,shell:0xeceeee,gap:3.1,full:[.97,.92,.82]},21:{gap:3.3,full:[.95,.88,.76]},22:{cloth:0xdcd5c6,wood:0xb39166,pad:0xe9e3d6}}
 export type Tour=ReturnType<typeof tour>
 export function tour(s:Stage,k:Works,site:number,town:string,ground:string,g:ReturnType<typeof garden>){
  const {b,low}=k,A=alloy(),tag='tour'+site,houses=boardsAt(site),tables:At[]=[],seats:At[]=[],inside=room(s,k,g)
@@ -41,7 +44,7 @@ export function tour(s:Stage,k:Works,site:number,town:string,ground:string,g:Ret
  const dine=(x:number,z:number,y:number,n=6,full=.8)=>{const turn=lot(x,z)*6;tables.push([x,y,z,turn,1]);for(let i=0;i<n;i++){const a=turn+i*2*PI/n+.12*(lot(i,x)-.5),r=1.02+.1*lot(i,z);seats.push([x+r*sin(a),y,z+r*cos(a),a+PI,1]);if(lot(x+i,z,2)<full&&(!low||i%2))k.person(x+r*sin(a),y,z+r*cos(a),true,a+PI,'loge')}if(lot(x,z,7)<.55)inside.bucket(x+.42*sin(turn+.9),y+.745,z+.42*cos(turn+.9))}
  return {names,show,plain,dine,
   // Plants along a railing, tables and chairs are set down at the end, all at once.
-  inside,end(){inside.end();stamp(s,'Tables',table,tables,{open:k.under});stamp(s,'Chairs',s.low?plainChairs:chairs,seats,{open:k.under})},
+  inside,end(){inside.end();const q=hired[site]??{};stamp(s,'Tables',linen(q.cloth,s.low),tables,{open:k.under});stamp(s,'Chairs',q.shell?shell(q.shell):(s.low?plainOf:chairsOf)(q.wood,q.pad),seats,{open:k.under})},
   // Benches of planks with printed cloth behind the last row; `net` puts a light net on frames over them. Looks to +x with side -1.
   stand(o:{side:1|-1,at:number,z:number,long:number,rows?:number,first?:number,up?:number,net?:boolean,rail?:boolean,bare?:boolean,yaw?:number,full?:number,seat?:(u:number,row:number)=>number,free?:readonly (readonly [number,number,number])[]}){
    const rows=o.rows??8,first=o.first??.42,up=o.up??.3,back=.78,yaw=o.yaw??-o.side*PI/2,x=o.yaw===undefined?o.side*o.at:o.at;bleacher(k,{x,z:o.z,yaw,long:o.long,rows,first,up,back,blocks:2,aisle:1.2,full:o.full??.93,rail:0xa7adb0,free:o.free??[],frontRail:o.rail??first>.8,...(o.seat?{seat:o.seat}:{})})
@@ -83,7 +86,9 @@ export function tour(s:Stage,k:Works,site:number,town:string,ground:string,g:Ret
     stamp(s,'Shades of fringe',q=>{const c=paint('canvas',0xece4d2),n=low?7:20;q.pipe(paint('steel',0x3a3b3c),[[0,0,0],[0,1.25,0]],.008,3);for(const [r,v0,v1] of [[.62,0,-.36],[.45,-.26,-.62],[.27,-.52,-.88]] as const)for(let i=0;i<n;i++){const a=2*PI*i/n,h=2*PI*(i+1)/n,p=(a:number,v:number,k=1):P3=>[r*k*sin(a),v,r*k*cos(a)];q.leaf(c,p(a,v0),p(h,v0),p(h,v1+(i%2?.05:0),1.03),p(a,v1+(i%2?0:.05),1.03),[sin(a),0,cos(a)])}},shades,{cast:false,open:k.under})
    }
    for(let i=0;i<round((u1-u0)/13);i++)k.person(...F.at(u0+6+i*13+4*lot(i,81),y,-3.9-1.4*lot(i,82)),false,yaw+6*lot(i,83),'waiter')
-   for(let i=0;;i++){const u=u0+6.6+i*(low?7.8:3.9)+.5*lot(i,2);if(u>u1-3.4)break;const z=F.at(u,0)[2];dine(X(2.1+.3*lot(i,3)),z,y,6,.86);if(!low||i%2)dine(X(5.3+.4*lot(i,4)),z+1.7,y,6,.66);if(o.wide>14&&(!low||i%3===0))dine(X(8.9+.4*lot(i,6)),z+.4,y,6,.5)}
+   const {gap=3.9,full:busy=[.86,.66,.5]}=hired[site]??{};for(let i=0;;i++){const u=u0+6.6+i*(low?2:1)*gap+.5*lot(i,2);if(u>u1-3.4)break;const z=F.at(u,0)[2];dine(X(2.1+.3*lot(i,3)),z,y,6,busy[0]);if(!low||i%2)dine(X(5.3+.4*lot(i,4)),z+gap*.45,y,6,busy[1]);if(o.wide>14&&(!low||i%3===0))dine(X(8.9+.4*lot(i,6)),z+.4,y,6,busy[2])}
+   // Somebody has always got up to see better: in twos and threes behind the leaves, and between the tables.
+   for(let i=0;!low&&i<round((u1-u0-8)/2.6);i++)if(lot(floor(i/2),85)<.55){const p=F.at(u0+5+2.6*i+1.2*lot(i,86),y,-.62-.25*lot(i,87));k.person(...p,false,yaw+.9*(lot(i,88)-.5),'loge')}
    return {F,u0,u1,y}
   },
   // Two decks. `x0` is the end beside the gate, `x1` the one at the tent, `z` the front on the ring. Below, the third by the gate is

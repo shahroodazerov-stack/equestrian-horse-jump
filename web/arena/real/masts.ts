@@ -13,6 +13,8 @@ export type MastPlan={
  // Height of the middle of the lamps, and of the ground the mast stands on.
  h:number,ground?:number
  pole?:'tube'|'lattice'|'square'|'none'
+ // How thick the steel of a lattice is, 1 for corner bars of 14 cm.
+ bulk?:number
  // Diameter at the foot and under the head.
  foot?:number,neck?:number
  colour?:number
@@ -68,11 +70,11 @@ function glass(lit:boolean,level:number){
 }
 const zinc=()=>paint('zinc',0xb9bfc1),drum=()=>paint('steel',0x4b5257),cable=()=>paint('steel',0x1a1c1e)
 
-function lattice(b:Body,at:(x:number,y:number,z:number)=>P3,y0:number,y1:number,w0:number,w1:number,low:boolean){
+function lattice(b:Body,at:(x:number,y:number,z:number)=>P3,y0:number,y1:number,w0:number,w1:number,low:boolean,bulk=1){
  const n=round((y1-y0)/((w0+w1)*(low?1.1:.62))),half=(y:number)=>(w0+(w1-w0)*(y-y0)/(y1-y0))/2,m=zinc(),p=(i:number,y:number)=>{const s=half(y),[a,c]=[[-1,-1],[1,-1],[1,1],[-1,1]][i%4];return at(a*s,y,c*s)},sides=low?4:6
  for(let i=0;i<4;i++){
-  b.pipe(m,[p(i,y0),p(i,y1)],.07,sides)
-  for(let k=0;k<n;k++){const a=y0+(y1-y0)*k/n,c=y0+(y1-y0)*(k+1)/n;b.pipe(m,k%2?[p(i,a),p(i+1,c)]:[p(i+1,a),p(i,c)],.03,low?3:5);if(k%2===0)b.pipe(m,[p(i,a),p(i+1,a)],.03,low?3:5)}
+  b.pipe(m,[p(i,y0),p(i,y1)],.07*bulk,sides)
+  for(let k=0;k<n;k++){const a=y0+(y1-y0)*k/n,c=y0+(y1-y0)*(k+1)/n;b.pipe(m,k%2?[p(i,a),p(i+1,c)]:[p(i+1,a),p(i,c)],.03*bulk,low?3:5);if(k%2===0)b.pipe(m,[p(i,a),p(i+1,a)],.03*bulk,low?3:5)}
  }
 }
 // `up` is the body of the head, `b` that of the pole and of everything if there is only one.
@@ -83,7 +85,7 @@ export function buildMast(b:Body,g:Lens,k:MastPlan,low:boolean,up=b){
  if(k.pole!=='none'){
  // Footing: a round concrete collar that stands out of the paving, holding-down bolts, a base plate.
  b.turn(paint('concrete',0xb4b0a6),k.x,k.z,[[foot*1.25,G],[foot*1.25,G+.22],[foot*1.1,G+.26],[0,G+.26]],low?8:16)
- if(k.pole==='lattice')lattice(b,at,.2,neckY,foot*3.4,neck*3.2,low)
+ if(k.pole==='lattice')lattice(b,at,.2,neckY,foot*3.4,neck*3.2,low,k.bulk)
  else{
   const R=(y:number)=>(foot+(neck-foot)*y/neckY)/2
   if(k.pole==='square')b.bar(skin,at(0,.2,0),at(0,neckY,0),foot*.8,foot*.8)
