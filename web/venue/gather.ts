@@ -118,12 +118,13 @@ function bunting(sc:T.Object3D,flags:readonly T.Mesh[]){
  return ()=>{let moved=false;for(const q of into)if(q.new){q.new=false;moved=true}if(moved)pos.needsUpdate=nor.needsUpdate=true}
 }
 // The piece that a batch was fed with reads its corners in the batch from then on, and its own copy goes: everything
-// stood twice in memory. The corners lie there in the same order, so whoever looks for a wall finds it where it was.
+// stood twice in memory. The corners lie there in the same order, so whoever looks for a wall finds it where it was. It asks
+// the batch each time and holds nothing itself, because the batch may leave its corners to the card (view/let-go.ts).
 function share(o:T.BatchedMesh,id:number,g:T.BufferGeometry){
  const {vertexStart:from,vertexCount:n}=o.getGeometryRangeAt(id)!
  for(const [name,a] of Object.entries(g.attributes)){
   const all=o.geometry.getAttribute(name) as T.BufferAttribute;if(!(a instanceof T.BufferAttribute)||a.array.constructor!==all.array.constructor||a.count!==n)continue
-  const k=a.itemSize;a.array=(all.array as Float32Array).subarray(from*k,(from+n)*k)
+  const k=a.itemSize;Object.defineProperty(a,'array',{enumerable:true,configurable:true,get:()=>(all.array as Float32Array).subarray(from*k,(from+n)*k)})
  }
 }
 // Landmarks, stalls and the buildings of the park are cut from two or three materials that are alike. Each piece keeps its
