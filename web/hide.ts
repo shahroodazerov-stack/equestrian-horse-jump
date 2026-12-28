@@ -904,7 +904,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     {float s_=dot(reflectedLight.directSpecular,vec3(.3,.6,.1))*furry;vec3 hue_=sqrt(hideDye/max(.004,max(hideDye.r,max(hideDye.g,hideDye.b))));
      // On black hair the lamp makes a small hard light along the ridge of the muscle, and right
      // beside it he is black: the soft skirt of the glint lay over neck and shoulder like chalk.
-     reflectedLight.directSpecular*=mix(1.,mix(.30+1.0*smoothstep(.015,.26,s_),.05+2.2*smoothstep(.02,.34,s_),raven_),hideInk*furry);
+     reflectedLight.directSpecular*=mix(1.,mix(.30+1.0*smoothstep(.015,.26,s_),.14+2.0*smoothstep(.0,.48,s_),raven_),hideInk*furry);
      reflectedLight.directDiffuse*=1.-.28*hideInk*furry;
      // However strong the sun, a coat gives back no more than two or three times what the hair
      // beside it does. Above that it lay there white and flat with an edge round it, like paint. The
@@ -913,6 +913,10 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
      // more pigment before it comes back, and there is less of it: brown on brown.
      float bay_=smoothstep(.075,.022,dot(hideDye,vec3(.3,.6,.1)))*(1.-hideInk)*(1.-hideWhite)*(1.-.15*hideSweat)*furry;hue_=mix(hue_,hue_*sqrt(hue_),bay_);
      reflectedLight.directSpecular*=mix(vec3(1.),hue_,(.84-.50*hideInk-.30*raven_+.14*bay_)/(1.+8.*s_)*(1.-hideWhite)*furry)/(1.+s_/mix(mix(.90,.60,hideInk),1.6,raven_))*mix(1.,clamp(1.+mix(.75,.45,raven_)*hideGlint+(.3-.2*raven_)*hideLock+.35*fit_,.20,2.4)*(1.-.5*felt_),furry);
+     // From the saddle of the camera the single hairs are too fine to break the sun's spot, and it lay on the croup with a hard edge like
+     // a plaster. The locks are not too fine: it frays into strokes along them, and most where it is weak.
+     // A grey is as light as his own shine, and strokes on him are speckles.
+     {float d_=dot(reflectedLight.directSpecular,vec3(.3,.6,.1));reflectedLight.directSpecular*=mix(1.,.84*exp2(2.0*hideLock)*smoothstep(-.10,.16,d_+.10*hideLock),(1.-.7*close_h)*furry*(1.-.85*smoothstep(.10,.34,dot(hideDye,vec3(.3,.6,.1)))));}
      // Straw and not rose, as below: the stronger the sun, the less of the hair's own colour is left in the line above.
      // Greys and blacks have no colour of their own and keep the light as it comes.
      reflectedLight.directSpecular*=mix(vec3(1.),vec3(1.,.90,.66),smoothstep(.30,.65,1.-min(hideDye.r,min(hideDye.g,hideDye.b))/max(.004,max(hideDye.r,max(hideDye.g,hideDye.b))))*(1.-hideWhite)*furry);
@@ -983,7 +987,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     reflectedLight.indirectDiffuse*=mix(vec3(1.),sqrt(hue),.16*furry)*(1.+furry*(.38+.32*hideForm*(1.-smoothstep(.08,.42,dot(hideDye,vec3(.3,.6,.1)))))*(1.-.7*hideWhite));
    `)
   }
-  material.customProgramCacheKey=()=>'hide-72'+(low?'-low':'')+(built?'-built':'')+called()
+  material.customProgramCacheKey=()=>'hide-73'+(low?'-low':'')+(built?'-built':'')+called()
   // The joints stand as they will be drawn when the coat is.
   const read:T.Material['onBeforeRender']=(_r,_s,_c,_g,o)=>{const k=(o as unknown as T.SkinnedMesh).skeleton;if(k){fold(k,bend);const g_=(o as T.Mesh).geometry;haunch(k,g_,film.hind);sizes(g_,film.hindSize);if(o.castShadow&&!(o as T.SkinnedMesh).customDepthMaterial)haunchShadow(o as T.SkinnedMesh);film.gape.value=gape(k);film.ears.set(earsOf(k));if(joint.value<0){joint.value=k.bones.findIndex(b=>b.name==='Jaw');earJoint.value=k.bones.findIndex(b=>b.name==='LEar')}}feel(o as T.Object3D,film.face)}
   material.onBeforeRender=read
@@ -994,7 +998,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
    // two materials later, and the tufts must not get the coat's share as well.
    const paint=material.onBeforeCompile
    hair.onBeforeCompile=(shader,r)=>{paint.call(material,shader,r);shader.uniforms.eye=eye;tuft(shader)}
-   hair.customProgramCacheKey=()=>'hide-72-fur'+(built?'-built':'')+called()
+   hair.customProgramCacheKey=()=>'hide-73-fur'+(built?'-built':'')+called()
    hair.onBeforeRender=read;furs.set(material,{material:hair,eye})
   }
  }
