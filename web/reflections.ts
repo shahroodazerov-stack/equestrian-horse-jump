@@ -1,5 +1,5 @@
 import type {Course} from '../content/courses'
-import {hallInto} from './engine/steps'
+import {hallInto} from './engine/hall'
 import {like} from '../content/circuit'
 import {atHome} from '../content/home'
 
@@ -42,7 +42,7 @@ export function acoustic(c:Course){
 // The room itself, once for each: noise that thins out, every pitch in a time of its own.
 // High notes die first in the air. A tenth of a second passes before the far wall answers.
 const rooms=new Map<string,AudioBuffer>()
-// In script what engine/stream/src/steps.cpp does ten times as fast.
+// In script what engine/stream/src/hall.cpp does ten times as fast.
 export function hallHere(left:Float32Array,right:Float32Array,{step,low,high,thin,fall,start,fade}:Parameters<typeof hallInto>[2]){
  let seed=1900,sum=0
  for(const [ear,d] of [left,right].entries()){

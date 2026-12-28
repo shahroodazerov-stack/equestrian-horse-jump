@@ -13,6 +13,7 @@ It needs CMake, Ninja and Clang, for the web Emscripten 4.0.15 (`../emsdk`), for
 | Folder | What is in it |
 | --- | --- |
 | `stage/` | What moves around the ring and is not the pair: waving flags, prints in the sand, the light around the rider, wings of a fence that rock after a blow |
+| `sound/` | Recordings that wait for their turn, packed: bit for bit, or with a loss that lies so many decibels below the sound |
 | `bridge/` | What script needs of every module: memory, profiler, report |
 | `world/` | Entities and their components, in blocks by kind |
 | `frame/` | Fixed steps, who may work at the same time, snapshots, going back, the journal of a ride |
@@ -70,7 +71,7 @@ Work that comes seldom but in the picture where something happens belongs here t
 
 **Never ask for the scene from the side.** `view.scene`, `view.actor` and `view.land` build the rest of a half built place at once, and the page stands still for seconds. Whoever runs along in the menu, such as the sound, looks at `view.steps.open` first and comes back later.
 
-**Sounds at rest.** `steps.h` turns samples into sixteen bits and back (`web/engine/steps.ts`, used by `web/sound/pack.ts`), and makes the echo of a hall.
+**The echo of a hall** is `hall.h` (`web/engine/hall.ts`, asked for by `web/reflections.ts`).
 
 **Picture files.** `public/` has KTX2 files that fit every card. The packaged game has the same pictures as ready BC7 blocks, folded by our own packer (`web/view/blocks.ts`, made by `tools/pictures.mjs`, which `desktop/build.mjs` runs). They are the same to the bit and unfold nine times as fast, for 124 MB more on the disk. `picture()` sees by itself which kind a file is, so nobody who adds a picture has to do anything. An `<img>` from a file is waited for with `drawable(img)` (`web/view/drawable.ts`), not with `img.decode()`.
 
