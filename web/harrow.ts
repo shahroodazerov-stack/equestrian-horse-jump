@@ -37,6 +37,8 @@ const undo:Record<string,number[]>={
  glass:[1.13,1.09,1.02],
  doha:[0.69,0.83,1.31],
  hall:[1.42,1.83,2.79],
+ // The lamps over these rings are white.
+ bercy:[1,1,1],palexpo:[1,1,1],
  london:[0.84,0.87,1.06],
  versailles:[0.97,1.00,1.15],
  wellington:[1.07,1.11,1.26],
@@ -52,7 +54,7 @@ const undo:Record<string,number[]>={
  alula:[.90,.95,1.00]
 }
 // How much of the colour of the sand is the light of the place. Undefined where nothing is taken back.
-export const dyed=(site:number)=>undo[stops[site].place??stops[site].scene] as number[]|undefined
+export const dyed=(site:number)=>undo[stops[site].place??stops[site].hall??stops[site].scene] as number[]|undefined
 // Where the earth of a country has a colour of its own, the ring has it too: the yellow
 // marl of Andalusian bullrings, crushed brick, tezontle,
 // honey-coloured sandstone. As it looks in the finished picture, in sRGB.
@@ -69,14 +71,16 @@ export const soil:Record<string,number[]>={
  mexico:[227,180,148],
  alula:[214,203,182]
 }
-// How rough the sand lies between two harrowings, as photographs of the ring show it from the rail: 1 is the
-// firm, fine felt of a hall. In the desert it is dry and coarse, and forty hoofs stay open in it.
-const rough:Record<string,number>={alula:2.3,sydney:1.6,tokyo:1.7,shanghai:1.3}
-// How plainly the lines of the drag stand in it, see web/nature/comb.ts. Where it is drawn, the ground is one calm tone from
-// board to board, as in the photographs, and no longer light and dark by the metre.
-const comb:Record<string,number>={shanghai:.65,tokyo:.4,sydney:.6,alula:.12}
-// The colour that the open shade of a ring gives back. Under a thin white sky it is no warmer than the sun.
-const shade:Record<string,readonly number[]>={shanghai:[1.02,1,.97],tokyo:[1.04,1,.94]}
+// How the sand of a ring lies, as photographs of it show. `loose` 0 is the firm, combed felt of a hall with smooth places
+// between the prints, 1 sand that is crumbled all over like a ploughed bed. `crumbs`: how many dark bits lie in it, 0 to 1.
+// `damp`: how plainly watered ground shows. `comb`: how plainly the lines of the drag stand in it (web/nature/comb.ts).
+// `shade`: the colour that open shade gives back. The owner of a place sets its numbers beside the photograph.
+export type Lie={loose?:number,crumbs?:number,damp?:number,comb?:number,shade?:readonly [number,number,number]}
+const lies:Record<string,Lie>={
+ bercy:{loose:.62,crumbs:.7},palexpo:{loose:.55,crumbs:.6},doha:{loose:.62,crumbs:.4},london:{loose:1,crumbs:.15},stockholm:{loose:.6,crumbs:.35},
+ shanghai:{comb:.8,loose:.70,crumbs:.5,shade:[1.02,1,.97]},tokyo:{comb:.5,loose:.8,crumbs:.35,shade:[1.04,1,.94]},sydney:{comb:.6,loose:.9,crumbs:.4},alula:{comb:.12,loose:1,crumbs:.12}
+}
+const usual={loose:.8,crumbs:.3,damp:.3,comb:0,shade:[1.10,1.01,.83] as readonly [number,number,number]}
 // The surveyed colour of a place keeps its lightness and most of its hue. Seen
 // from the ring sand is far greyer than on a sunny photograph of it.
 function quartz(c:number[],site:number){
@@ -93,8 +97,6 @@ export function harrow(site:number,loose=false){
  // Only the broad passes are painted, each a little lighter or darker than the
  // next, with a soft bank of loose sand between them.
  const toneOf=(k:number)=>Math.sin(k*2.399+phase),tones=Float64Array.from({length:512},(_,i)=>toneOf(i-256)),tone=(k:number)=>k>=-256&&k<256?tones[k+256]:toneOf(k)
- // In photographs of the rings themselves one hardly makes the passes out: felt and sand are drawn again after every few horses.
- const broad=stops[site].real?.4:1
  // Overlapping wheel paths wander together, disturbed locally by use.
  const wander=(across:number,along:number)=>.24*Math.sin(.135*along+phase)+.079*Math.sin(.38*along+.15*across)
  function tracks(u:number,v:number,patch:number,clump:number,grain:number,rail:number,drift=wander(x*u+z*v,z*u-x*v)){
@@ -103,7 +105,7 @@ export function harrow(site:number,loose=false){
   const here=Math.floor(pass),f=pass-here
   const t=clip((f-.84)/.16),blend=t*t*(3-2*t)
   const bank=Math.max(0,1-Math.abs(f-.92)*9)
-  return broad*(.080*(tone(here)*(1-blend)+tone(here+1)*blend)+.034*bank*bank*(1+.8*clump))*(1-.93*rail)
+  return (.080*(tone(here)*(1-blend)+tone(here+1)*blend)+.034*bank*bank*(1+.8*clump))*(1-.93*rail)
  }
  // The wandering of a whole row at once. A wave over the ring is a wave along the row
  // and one across the rows, so that no point asks for a sine of its own.
@@ -115,5 +117,6 @@ export function harrow(site:number,loose=false){
    return out
   }
  }
- return {x,z,width,spacing,frequency,phase,damp,red,green,blue,broad,rough:rough[stops[site].place??'']??1,comb:comb[stops[site].place??'']??0,shade:shade[stops[site].place??'']??[1.10,1.01,.83],tracks,drift}
+ const own_=stops[site].place??stops[site].hall??stops[site].scene
+ return {x,z,width,spacing,frequency,phase,...usual,...lies[own_],red,green,blue,tracks,drift}
 }

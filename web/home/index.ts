@@ -6,7 +6,7 @@ import {asHome} from '../../content/home'
 import {Craft,craftMaterial,loadCraft} from '../arena/fences-craft'
 import {loadCountry} from '../country-fence'
 import {courtSurface} from '../footing'
-import {layFor,sandOf} from '../nature/arena-sand'
+import {draws,layFor} from '../nature/arena-sand'
 import type {Photo} from '../daylit'
 import {loadPlate,plateFor,plateReady} from '../photo-sky'
 import {soil} from '../venue/soil'
@@ -46,7 +46,7 @@ export function homeland(sc:T.Scene,c:Course,low:boolean,photo:Photo|undefined){
  const tex=soil(true,false);if(low)tex.anisotropy=1
  const court=courtSurface(sc,tex,low,true),floor=sc.getObjectByName('Competition surface') as T.Mesh,bed=floor.material as T.MeshStandardMaterial
  // The fine sheet with every single print, as in every other ring of sand (web/venue/ground.ts).
- layFor(bed,c);if(!low)floor.onBeforeRender=(r,_s,lens)=>sandOf(bed)?.update(r,lens)
+ layFor(bed,c);floor.onBeforeRender=(r,_s,lens)=>draws(bed,r,lens)
  // --- wood, tiles, iron and everything else that people have carried here
  const near=new Craft(low,17,low?.45:.85),far=new Craft(low,23,.5)
  const posts=rails(land.root,near,land.ground,land.skin.timber,low)
