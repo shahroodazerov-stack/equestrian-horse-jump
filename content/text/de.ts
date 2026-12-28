@@ -164,7 +164,7 @@ export default {
  "Horsley Park":"Horsley Park",
  "Winter Park":"Winter Park",
  "Pampelonne Beach":"Pampelonne Beach",
- "Hipódromo da Marinha":"Hipódromo da Marinha",
+ "Hipódromo Manuel Possolo":"Hipódromo Manuel Possolo",
  "Dehesa Montenmedio":"Dehesa Montenmedio",
  "Real Club de Polo":"Real Club de Polo",
  // content/home-line.ts

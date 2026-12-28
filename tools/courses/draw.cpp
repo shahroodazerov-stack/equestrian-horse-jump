@@ -81,7 +81,7 @@ static void follow(vector<Line>&l,int i){if(!i||rows[i].bend)return;const Row&o=
  t.x=b.x+out*cos(b.a)+t.r*h*(sin(t.a)-sin(b.a))+go*cos(t.a);t.y=b.y+out*sin(b.a)-t.r*h*(cos(t.a)-cos(b.a))+go*sin(t.a);hands(l,i);}
 int main(int c,char**v){
  int n;seed=atoi(v[1])*7919+17;int width=atoi(v[2]),tries=atoi(v[3]);if(scanf("%lf%lf%lf%lf%d",&half_,&north,&target,&startX,&n)!=5)return 1;rows.resize(n);
- {int k;if(scanf("%d",&k)!=1)return 1;if(k){vector<double> c_(2*k);for(double&q:c_)if(scanf("%lf",&q)!=1)return 1;measure(c_);drawn_=true;}int f;if(scanf("%d",&f)!=1)return 1;if(f){least_=9.2;leave_=5;meet_=9.6;more_=11.2;out_=4;in_=5.5;half_wing=2.7;once_=2.6;apart_=6.2;clear_=1.3;}}
+ {int k;if(scanf("%d",&k)!=1)return 1;if(k){vector<double> c_(2*k);for(double&q:c_)if(scanf("%lf",&q)!=1)return 1;measure(c_);drawn_=true;}int f;if(scanf("%d",&f)!=1)return 1;if(f){least_=9.2;leave_=4.4;meet_=7.6;more_=9;out_=3.6;in_=5;half_wing=2.7;once_=2.6;apart_=6.2;clear_=1.3;}}
  for(auto&q:rows){if(scanf("%d%d%d%lf%lf%lf",&q.n,&q.bend,&q.part,&q.arc,&q.least,&q.most)!=6)return 1;for(int k=0;k<q.n;k++)if(scanf("%lf%lf%d",&q.along[k],&q.deep[k],&q.num[k])!=3)return 1;}
  struct Try{vector<Line> l;Way w;double c,z;};vector<Try> row(1);row[0].c=0;row[0].l.assign(n,{0,0,0,12,1,1});
  for(int i=0;i<n;i++){vector<Try> next;next.reserve(width*3);double bar=1e18;

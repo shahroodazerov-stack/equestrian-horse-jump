@@ -21,6 +21,8 @@ const alps:Record<Species,string[]>={palm:[],olive:['spruce0','leaf1','spruce1',
 const palm=['palm0','palm1']
 const regions:Record<string,Record<Species,string[]>>={
  parkland,alps,south,
+ // Umbrella pines that stand close together behind a beach: deep crowns that touch, and little trunk below them.
+ pinede:{palm:[],olive:['olive0','grove1','olive1'],pine:['grove0','grove1','grove2'],cypress:['cypress0','cypress1'],scrub:['bush1','bush2','bush0']},
  pines:{palm:[],olive:['stone2!','oak2+','pine0','stone3!','maple2+'],pine:['stone3!','stone2!','pine0'],cypress:['cypress0'],scrub:['bush0','bush1']},
  nordic:{palm:[],olive:['oak0+','birch1+','maple0+','birch2+','oak2+'],pine:['pine0','fir0','fir1'],cypress:['fir1'],scrub:['bush0','small0']},
  coastal:{palm:[],olive:['oak2+','birch1+','maple2+','birch2+'],pine:['pine0','small0'],cypress:['pine0'],scrub:['bush1','bush2']},
@@ -47,7 +49,9 @@ export function palette(site:number|string,field:boolean){
 // another dye on the same picture: first gold on a birch in summer, dark red on
 // a maple or an oak in autumn.
 const plain=(n:string)=>n.replace(/[+!]$/,'')
-export const borrowed=(site:string)=>[...new Set(Object.values(regions[site]??parkland).flat().filter(n=>n.endsWith('+')||/^(maple|oak|spruce|birch[12]|stone[23])/.test(n)))]
+// What a setting asks for by name (Plant.name) and no species of its country stands for.
+const besides:Record<string,string[]>={pinede:['bamboo0']}
+export const borrowed=(site:string)=>[...besides[site]??[],...new Set(Object.values(regions[site]??parkland).flat().filter(n=>n.endsWith('+')||/^(maple|oak|spruce|birch[12]|stone[23]|grove)/.test(n)))]
 // Large crowns never come from a small, ancient olive.
 function specimen(p:Plant,i:number,site:number|string,field:boolean){
  if(p.name&&(ready.has(p.name)||ready.has(plain(p.name))))return p.name

@@ -33,7 +33,6 @@ const rings=[
 // broken shell in Miami. Measured beside the horse in the picture behind him, not guessed:
 // a value a tenth larger makes the patch about five steps of 255 darker.
 const undo:Record<string,number[]>={
- monaco:[1.18,1.27,1.54],
  glass:[1.13,1.09,1.02],
  doha:[0.69,0.83,1.31],
  hall:[1.42,1.83,2.79],
@@ -47,7 +46,6 @@ const undo:Record<string,number[]>={
  shanghai:[0.96,1.01,1.23],
  tokyo:[0.97,0.98,1.18],
  sydney:[1.00,0.93,0.95],
- ramatuelle:[1.21,1.28,1.59],
  vejer:[1.11,1.14,1.39],
  alula:[.90,1.05,1.40]
 }
@@ -57,6 +55,8 @@ export const dyed=(site:number)=>undo[stops[site].place??stops[site].scene] as n
 // marl of Andalusian bullrings, dark volcanic sand round Tokyo, crushed brick, tezontle,
 // honey-coloured sandstone. As it looks in the finished picture, in sRGB.
 export const soil:Record<string,number[]>={
+ monaco:[206,199,186],
+ ramatuelle:[211,201,188],
  vejer:[227,186,120],
  tokyo:[199,172,145],
  london:[223,180,151],

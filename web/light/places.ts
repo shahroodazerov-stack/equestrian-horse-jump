@@ -77,7 +77,7 @@ export const spots:Record<string,Spot>={
  glass:{plate:5,sun:[50,46],row:'midday',sand:[.690,.680,.685],clouds:false,rig:{sun:5.4,tint:[1.05,1,.95],sky:2.8,pale:.60},mood:{fill:.54,open:.87,toe:2.3}},
  // Ten in the morning in June, beside the water. The sun comes from the left over the harbour and makes the hulls
  // almost too white, and the face of the Rock stands in clean blue shade. His shadow is longer than he is high.
- monaco:{plate:35,turn:0,sun:[-78,34],sand:[.94,1.03,1.26],rig:day(5.4,[1.05,1,.93],1.3,1.32,.0012,{relief:.40}),clouds:false,mood:{sky:1.02,contrast:1.10,fill:.52}},
+ monaco:{plate:20,turn:0,sun:[-78,34],sand:[.99,1.45,2.55],rig:day(5.2,[1.05,1,.93],1.4,1.32,.0014,{relief:.40,pale:.4}),clouds:false,mood:{sky:1.08,contrast:1.08,fill:.54}},
  // Half an hour after sunset: the sky is a deep blue, and the ring is the brightest thing under it
  // (mood.sky, so that the lamps have it and not the sky). web/light/nightfall.ts lights the ring. The paint of its sand was
  // mustard under white lamps, twice as yellow as that of any other ring.
@@ -153,7 +153,7 @@ export const spots:Record<string,Spot>={
  alula:{plate:7,sun:[104,16],rig:day(5.4,[1.28,.97,.60],1.0,1.62,.0004,{pale:-1}),clouds:false,round:[.46,.26,.14],row:'late',sand:[.685,.785,.875],mood:{calm:0,cool:.04,balance:[1,1,1]}},
  // The mistral has swept the gulf. The sky is deep, the hills are close, and a sun half way down from the side
  // stands in every sail and draws each hoofprint.
- ramatuelle:{plate:26,turn:180,sun:[-100,33],rig:day(6.1,[1.05,1,.92],.95,1.30,.00012,{polar:.7}),clouds:false,mood:{contrast:1.24,fill:.46,sky:.95}},
+ ramatuelle:{plate:16,turn:0,sun:[134,46],sand:[1.01,1.19,1.53],rig:day(5.8,[1.05,1,.94],1.15,1.32,.0009,{relief:.7}),clouds:false,mood:{contrast:1.14,fill:.50,sky:1.0}},
  // The mist off the Atlantic is lifting, a rest of it lies before the hill and the harbour. The sun comes from
  // behind on the right onto the pink palace and the wall of blue tiles.
  cascais:{veil:.05,plate:35,turn:-187,sun:[112,31],rig:day(5.2,[1.05,1,.92],1.35,1.36,.0014,{mist:.20}),clouds:false,low:[.0020,6],row:'broken',mood:{sky:.74,contrast:1.20}},
@@ -229,7 +229,7 @@ export const blueFrom=17.5,duskFrom=19
 // shows white rails as white shows the sky black.
 export const nights:Record<string,Spot>=Object.fromEntries(['athens','wellington','calgary','mexico','sydney','newyork','rome'].map(p=>[p,{plate:11,/* Where the lamps are as bright as in life the lens is shut so far that no star is left. */rig:{sun:0,sky:floods[p]?.009:.03,haze:.0003,disc:false,polar:0},row:'lamps',/* White lamps take the yellow out by themselves. */sand:sandTone,...(floods[p]?{floods:floods[p]}:{})} satisfies Spot]))
 // Monaco rides its Grand Prix when the sun is behind the Tete de Chien: the sky still blue over the harbour, the lamps already lit.
-nights.monaco={plate:33,sand:[.90,.97,1.20],rig:{sun:0,sky:.34,haze:.0004,disc:false,polar:0},row:'blue',mood:{open:.86,fill:.24,contrast:1.12,sky:.66},floods:floods.monaco}
+nights.monaco={plate:33,sand:[.93,1.06,1.07],rig:{sun:0,sky:.34,haze:.0004,disc:false,polar:0},row:'blue',mood:{open:.94,fill:.24,contrast:1.12,sky:.66},floods:floods.monaco}
 // The landscapes. Their sun is a point of the compass: 0 lies up the river map,
 // 90 to the right of it.
 type Land=Spot&{sun:[number,number],rig:Partial<Rig>&{haze:number}}

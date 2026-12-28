@@ -232,6 +232,7 @@ def survey(src, tiles, out, name, plan):
         if n in ('wood', 'scrub', 'tree_group') or u == 'forest': woods.append((q, n)); paint(q, WOOD)
         elif u in ('residential', 'commercial', 'retail', 'industrial', 'education', 'military'): paint(q, s.get('town', (120, 135, 0))); gardens.append(q)
         elif u in ('farmland', 'farmyard', 'orchard', 'vineyard', 'allotments', 'brownfield', 'construction', 'greenfield'): paint(q, FIELD)
+        elif 'soil' in s and n not in ('beach', 'sand', 'dune') and f in ('sand', 'earth', 'dirt', 'ground'): paint(q, tuple(s['soil']))       # bare earth under trees, no sand
         elif n in ('beach', 'sand', 'dune', 'bare_rock', 'shingle') or f in ('sand', 'earth', 'dirt', 'ground') or v == 'horse_riding' and f != 'grass' and p.area < 9000: paint(q, SAND)
         elif t.get('amenity') == 'parking' or f in ('asphalt', 'concrete', 'paved', 'paving_stones') or t.get('highway') or t.get('area:highway'): paint(q, PAVE)
         elif f in ('gravel', 'fine_gravel', 'compacted'): paint(q, (90, 0, 165))
@@ -273,6 +274,8 @@ def survey(src, tiles, out, name, plan):
             m = q.minimum_rotated_rectangle
             for x_, z_, r_, kind_, h_, shape_ in s.get('known', []):        # what the map leaves out about a building
                 if math.hypot(c.x - x_, c.y - z_) < r_ and q.area > 60: kind, h, shape = kind_, h_, shape_
+            for x0_, z0_, x1_, z1_, h_ in s.get('clubs', []):        # beach clubs: one storey of boards under a flat roof
+                if x0_ < c.x < x1_ and z0_ < c.y < z1_: kind, h, shape = 'hut', h_ * (.92 + .2 * r.random()), 0
             if shape in (1, 6) and (m.area > 1.35 * q.area or len(q.exterior.coords) > 9): shape = 2
             ring_ = list(q.exterior.coords)[:-1]
             if Polygon(ring_).exterior.is_ccw: ring_ = ring_[::-1]
@@ -295,6 +298,10 @@ def survey(src, tiles, out, name, plan):
         if solid and solid.intersects(q.buffer(1.2)) or lake and lake.contains(q): return False
         taken[c] = 1; trees.append((x, ground(x, z), z, h, k)); return True
     leaf = lambda t: 1 if t.get('leaf_type') == 'needleleaved' else 2 if t.get('leaf_type') == 'palm' or 'palm' in (t.get('species', '') + t.get('genus', '')).lower() or 'arecaceae' in str(t).lower() else 0
+    # Crowns counted on the aerial picture (crowns.py), where the map only says that there is a wood.
+    if 'crowns' in s:
+        for x_, z_, h_, k_ in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'crowns', name + '.json'))) + [list(q) for q in s.get('single', [])]:
+            if math.hypot(x_, z_) < s['crowns']: tree(x_, z_, h_, k_)
     for p, t in tagged:
         if t.get('natural') == 'tree': tree(*p, number(t.get('height')) or s.get('tree', 11) * (.7 + .6 * r.random()), leaf(t))
     for l, t in lines:
@@ -363,7 +370,7 @@ def survey(src, tiles, out, name, plan):
     for b in sorted(book, key=lambda b: b['h']): d.polygon([((b['p'][i] + HALF) * q, (b['p'][i + 1] + HALF) * q) for i in range(0, len(b['p']), 2)], fill=float(b['h'] * (.82 if b['r'] else 1)))
     walls = np.asarray(tall).copy(); crowns = Image.new('F', (M, M), 0.); d = ImageDraw.Draw(crowns)
     for x, _, z, h, k_ in sorted(trees, key=lambda t: t[3]):
-        if k_ != 3: c = h * (.20 if k_ in (1, 2) else .34); d.ellipse([(x - c + HALF) * q, (z - c + HALF) * q, (x + c + HALF) * q, (z + c + HALF) * q], fill=float(h * .82))
+        if k_ != 3: c = h * (.20 if k_ in (1, 2) else .46 if k_ == 6 else .34); d.ellipse([(x - c + HALF) * q, (z - c + HALF) * q, (x + c + HALF) * q, (z + c + HALF) * q], fill=float(h * .82))
     crowns = np.asarray(crowns).copy(); az, el = s.get('sun', (225, 42)); t = math.radians(az - bearing); sx, sz, slope = math.sin(t), -math.cos(t), math.tan(math.radians(el)); yy, xx = np.mgrid[0:M, 0:M].astype('f4'); lit = np.ones((M, M), 'f4'); g = map_coordinates(H, [yy / (M - 1) * (GRID - 1), xx / (M - 1) * (GRID - 1)], order=1).astype('f4'); top = np.maximum(walls, crowns)
     for r_ in np.arange(1.5, 210 if el < 25 else 130, 1.1):
         u, v = xx + sx * r_ * q, yy + sz * r_ * q; rise = r_ * slope; o = (v.astype(int).clip(0, M - 1), u.astype(int).clip(0, M - 1)); hard = walls[o] + g[o] - g > rise; soft = (crowns[o] + g[o] - g > rise) & (crowns[o] * .25 + g[o] - g < rise); lit = np.minimum(lit, np.where(hard, 0, np.where(soft, .16, 1)))

@@ -44,7 +44,7 @@ export const identities:Identity[]=[
  row([0xc9a26e,0xf4f0e6,0xc4452f],'cedar','moss-garden','paper-lantern','slim',['white','white'],['yellow','white']),
  row([0x5f7f8d,0xe9c347,0xa9542f],'bridge','tin-tank','road-sign','timber',['red','yellow'],['yellow','orange']),
  row([0xb9643c,0xe8cfa3,0x5d2e20],'tomb','boulders','sandstone','none',['apricot','white'],['apricot','apricot']),
- row([0x1f74a8,0xfaf6ec,0xe98a3a],'lateen','white-jar','oar','none',['rose','pink'],['lilac','violet']),
+ row([0x1f74a8,0xfaf6ec,0x1a2747],'lateen','white-jar','folding-board','none',['white','pink'],['lilac','violet']),
  row([0x2456a4,0xfaf8f1,0xe5b444],'tile-ship','tile-box','painted-tile','none',['lilac','violet'],['white','white']),
  row([0xfaf7ee,0x2a63a3,0xc4532c],'white-arch','pot-wall','white-pier','none',['red','pink'],['rose','red']),
  row([0x1f7f95,0xe9b53a,0xc9432f],'tile-serpent','broken-tile','medallion','iron-lamp',['yellow','orange'],['violet','lilac'])

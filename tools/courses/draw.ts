@@ -106,7 +106,9 @@ const asked:Record<string,Asked>={
  gp126s:{door:-20,ways:{1:[48,58],4:[48,58]}},
  masters126s:{door:-20,ways:{3:[56,62]}},
  masters127s:{door:-20,ways:{3:[26,30],4:[56,62]}},
- gp127s:{door:-20,ways:{2:[26,30],3:[48,58]}}
+ gp127s:{door:-20,ways:{2:[26,30],3:[48,58]}},
+ masters328:{door:-9},gp328s:{door:9},gp328m:{door:0},challenge328:{door:-9},masters328s:{door:4},
+ masters329:{door:12},gp329s:{door:-4},gp329m:{door:14},challenge329:{door:4},masters329s:{door:10}
 }
 const doorOf=(d:Design,site:number)=>asked[d.id]?.door??doors[site],firstOf=(d:Design)=>asked[d.id]?.first??[17,26]
 // Half a fence with its uprights, how near the way may come to the middle and to the end of a fence it does not jump,

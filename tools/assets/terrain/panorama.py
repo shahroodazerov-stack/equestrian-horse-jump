@@ -17,6 +17,8 @@ sys.path.insert(0, __file__.rsplit('/', 1)[0])
 from places import PLACES, SITES, LANDS
 
 # The pictures were graded to please. Bring them back to measured reflectance.
+# Places on the open sea: the arena draws that water itself, so the picture is clear where it lies.
+OPEN = ('monaco', 'ramatuelle')
 TONE = dict(athens=(.64, .76, .80), monaco=(.86, .93, .92), rome=(.9, .95, .9))
 HALF, PAD, ROWS, SS = 6112, 16, 512, 2      # half a turn, its margins, height, samples
 CIRC = 40075016.7
@@ -130,24 +132,24 @@ def march(bearing, columns, rows, e0, e1, eye, N, nf, F, ff, wood, rock, scrub, 
                     cr = cr * (1 - lie) + .575 * lie; cg = cg * (1 - lie) + .590 * lie; cb = cb * (1 - lie) + .615 * lie
                 k = min(1.15, max(.35, k)); ld = math.log(d / 200.) / math.log(500.)
                 while row < rows and e0 + (row + .5) * de <= t:
-                    j = rows - 1 - row; A[j, c, 0] = cr * k; A[j, c, 1] = cg * k; A[j, c, 2] = cb * k; A[j, c, 3] = 1; M[j, c, 0] = nx; M[j, c, 1] = ny; M[j, c, 2] = nz; M[j, c, 3] = ld; row += 1
+                    j = rows - 1 - row; A[j, c, 0] = cr * k; A[j, c, 1] = cg * k; A[j, c, 2] = cb * k; A[j, c, 3] = 0. if h0 < .6 and sea else 1.; M[j, c, 0] = nx; M[j, c, 1] = ny; M[j, c, 2] = nz; M[j, c, 3] = ld; row += 1
                 top = t
             d += max(1.6, d * .00055)
     return A, M
 
 
-def masks(sat, frame, H, hf, tall):
+def masks(sat, frame, H, hf, tall, bare=1.):
     """Woodland, bare rock and open scrub, told apart by colour and steepness."""
     y, x = np.mgrid[0:sat.shape[1], 0:sat.shape[2]].astype('f4'); e = (x - frame[0]) * frame[3]; n = -(y - frame[1]) * frame[3]; c = hf[0] + e * hf[2]; r = hf[1] - n * hf[2]
     gy, gx = np.gradient(gaussian_filter(H, 1.2), hf[3]); s = map_coordinates(np.hypot(gx, gy), [r, c], order=1, mode='nearest'); h = map_coordinates(H, [r, c], order=1, mode='nearest')
     R, G_, B_ = sat; Y = .3 * R + .6 * G_ + .1 * B_; green = (G_ - R) / np.maximum(Y, 1e-3); st = lambda a, b, v: (lambda t: t * t * (3 - 2 * t))(np.clip((v - a) / (b - a), 0, 1))
-    wood = st(.02, .22, green) * st(.085, .045, Y) * st(tall + 150, tall - 150, h); rock = np.maximum(st(.62, 1.05, s), st(.35, .65, s) * st(.05, .12, Y)) * (1 - .8 * wood); scrub = (1 - wood) * (1 - .7 * rock) * st(.05, .17, s) * (.45 + .55 * st(.32, .10, Y))
+    wood = st(.02, .22, green) * st(.085, .045, Y) * st(tall + 150, tall - 150, h); rock = np.maximum(st(.62 * bare, 1.05 * bare, s), st(.35, .65, s) * st(.05, .12, Y)) * (1 - .8 * bare * wood); scrub = (1 - wood) * (1 - .7 * rock) * st(.05, .17, s) * (.45 + .55 * st(.32, .10, Y))
     return [gaussian_filter(m, .8).astype('f4') for m in (wood, rock, scrub)]
 
 
 def render(tiles, out, name):
     lat, lon, eye, north = PLACES[name]; N, nf = mosaic(tiles, 'dem', 13, lat, lon, 13000); F, ff = mosaic(tiles, 'dem', 11, lat, lon, 75000)
-    N = gaussian_filter(N, .9); F = gaussian_filter(F, .6); site = LANDS.get(name) or SITES.get(name, {}); snow = site.get('snow', (0., 0.)); sea = name == 'monaco' or site.get('coast', False); start = site.get('near', 690.) if site else 190.
+    N = gaussian_filter(N, .9); F = gaussian_filter(F, .6); site = LANDS.get(name) or SITES.get(name, {}); snow = site.get('snow', (0., 0.)); sea = name in OPEN or site.get('coast', False); start = site.get('near', 690.) if site else 190.
     if site.get('level'): # the survey from orbit measured the roofs of the town
         k = site['level']; base_ = float(np.median(N[int(nf[1]) - 20:int(nf[1]) + 20, int(nf[0]) - 20:int(nf[0]) + 20])); N = np.where(N < .6, N, base_ + (gaussian_filter(N, 6) - base_) * k).astype(N.dtype)
     # Lakes the radar could not read: latitude, longitude and radius in metres.
@@ -167,9 +169,9 @@ def render(tiles, out, name):
     if lakes:
         k = lake(S0.shape[1:], (*s[0][1][:2], 1 / s[0][1][3])); S0 = S0 * (1 - k) + k * np.array([.020, .046, .050], 'f4')[:, None, None]; S0 = S0.astype('f4').copy()
     if name in ('flathead', 'asama'): tall = 1900
-    m0 = masks(S0, s[0][1], N, nf, tall)
+    m0 = masks(S0, s[0][1], N, nf, tall, dict(monaco=.62).get(name, 1.))
     if lakes: m0 = [(m * (1 - k)).astype('f4') for m in m0]
-    m1 = masks(S1, s[1][1], F, ff, tall)
+    m1 = masks(S1, s[1][1], F, ff, tall, dict(monaco=.62).get(name, 1.))
     shade = 1 - np.clip((gaussian_filter(N, 7) - N) / 60, -.12, .5); shade = shade.astype('f4')
     G = tileable(2048, 1, 6, 8, True, .55); B = tileable(1024, 2, 24, 5, False, .6); C, T = crowns(1024, 3, 5200)
     tree = dict(calgary=15., athens=7., monaco=8.).get(name, 12.); arg = (N, nf, F, ff, *m0, s[0][1], *m1, s[1][1], S0, s[0][1], S1, s[1][1], S2, s[2][1], shade, G, C, B, T, tree)

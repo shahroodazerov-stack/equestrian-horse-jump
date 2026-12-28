@@ -79,18 +79,53 @@ const hoops=(list:readonly number[]):Wing=>({k,H})=>{
 // Laths across laths, stapled and painted in one go.
 const laths=(c:number):Wing=>({k,H})=>{const m=painted(c,{rough:.45,wear:.55}),x0=.28,x1=1.14,h=H-.06;sole(k,x0,x1,m);for(const x of [x0+.03,x1-.03])k.box(m,x,(h+.05)/2,0,.06,h-.05,.055,{b:.006});for(const y of [.10,h*.5,h-.03])k.box(m,(x0+x1)/2,y,0,x1-x0-.12,.055,.05,{b:.006});for(const [a,b] of [[.13,h*.47],[h*.53,h-.06]] as const)for(const s of [-1,1])for(let i=-1;i<3;i++){const w=x1-x0-.12,l=b-a,q=i*w/2,p=(t:number):P2=>[x0+.06+(s>0?q+w*t:w-q-w*t),a+l*t],t0=Math.max(0,-q/w),t1=Math.min(1,(w-q)/w);if(t1>t0+.05)k.beam(m,p(t0),p(t1),s*.012,.036,.012,0)}}
 
+// A closed curve through a list of points, for what is sawn after a drawing.
+const curve=(p:readonly P2[],n=5):P2[]=>p.flatMap((_,i)=>{const q=(j:number)=>p[(i+j+p.length)%p.length],[a,b,c,d]=[q(-1),q(0),q(1),q(2)];return Array.from({length:n},(_v,j)=>{const t=j/n,f=(x:0|1)=>.5*(2*b[x]+(c[x]-a[x])*t+(2*a[x]-5*b[x]+4*c[x]-d[x])*t*t+(3*b[x]-a[x]-3*c[x]+d[x])*t**3);return [f(0),f(1)] as P2})})
+// A frame with a branch sawn out of its board: a stem, and leaves on both sides that grow smaller towards the top.
+const branch=(c:number):Wing=>({k,H})=>{
+ const m=painted(c,{rough:.38,wear:.45}),x0=.27,x1=1.17,h=H-.05,cx=(x0+x1)/2,holes:P2[][]=[],n=k.low?4:6,leaf=(x:number,y:number,a:number,l:number,w:number)=>holes.push(Array.from({length:10},(_,i)=>{const t=i<5?i/5:1-(i-5)/5,o=(i<5?1:-1)*w*sin(PI*t)**.8,u=l*t;return [x+u*cos(a)-o*sin(a),y+u*sin(a)+o*cos(a)] as P2}))
+ for(let i=0;i<n;i++){const y=.17+(h-.34)*i/n,l=.36-.022*i;for(const e of [-1,1])leaf(cx+e*.045,y+(e>0?.05:0),e>0?.62:PI-.62,l,.056)}leaf(cx,h-.24,PI/2,.17,.05)
+ sole(k,x0,x1,m);k.cut(m,rounded(x0,x1,.055,h,.09,[false,false,true,true]),0,.05,{b:.004,holes});for(const x of [x0+.02,x1-.02])k.box(m,x,h/2,0,.05,h,.075,{b:.006})
+}
+// White, drawn in at the waist, with the mark of the boatyard on a navy disc and its name above and below.
+const waist=(c:number):Wing=>({k,H},mir,site)=>{
+ const x0=.28,x1=1.18,cx=(x0+x1)/2,h=H-.03,y=.05+(h-.05)*.5,r=.31,q=painted(c,{rough:.34,wear:.3});sole(k,x0,x1)
+ k.cut(white,[[x0,.05],[x1,.05],[x1,.30],...arc(x1+.16,y,.30,(h-.05)*.5-.25,-PI/2,-3*PI/2,8),[x1,h-.25],[x1,h],[x0,h],[x0,h-.25],...arc(x0-.16,y,.30,(h-.05)*.5-.25,PI/2,-PI/2,8),[x0,.30]],0,.07,{b:.006})
+ for(const [a,b] of [[.06,.28],[h-.24,h-.02]] as const){k.box(q,cx,(a+b)/2,0,x1-x0-.02,b-a,.074,{b:.004});faces(k,print(site,'name',mir,[.05,.34,.95,.66]),cx,(a+b)/2,x1-x0-.10,(b-a)*.86,.075)}
+ k.turn(q,[[0,-.045],[r,-.045],[r+.01,-.03],[r+.01,.03],[r,.045],[0,.045]],cx,y,0,{n:30,rx:PI/2});faces(k,print(site,'ring',mir,[.05,.05,.95,.95]),cx,y,r*1.86,r*1.86,.092)
+}
+// Two heads of horses one behind the other, sawn from white board, the mane cut in.
+const head:readonly P2[]=[[.10,.0],[.62,.0],[.60,.34],[.66,.60],[.78,.70],[.86,.80],[1.00,.94],[.99,1.05],[.90,1.12],[.80,1.10],[.66,1.22],[.52,1.40],[.44,1.52],[.40,1.40],[.30,1.38],[.16,1.18],[.08,.88],[.05,.46]]
+const horses:Wing=({k,H})=>{
+ const f=(H-.06)/1.52,m=painted(0xf4f3ee,{rough:.36,wear:.4}),line=painted(0x1a2747,{rough:.4});sole(k,.27,1.24)
+ for(const [x,z,s] of [[.24,-.07,1],[.50,.05,.80]] as const){const at=([a,b]:P2):P2=>[x+a*f*s*.82,.05+b*f*s];k.cut(m,curve(head.map(at)),z,.045,{b:.004});for(let i=0;i<6;i++){const p=at([.15+.045*i,.62+.12*i]),q=at([.30+.03*i,.56+.125*i]);for(const o of [.026,-.026])k.beam(line,p,q,z+o,.012,.006)}const e=at([.66,1.02]);for(const o of [.026,-.026])k.ball(line,e[0],e[1],z+o,.016,8)}
+}
+// The seahorse of the beach, a head higher than a rider's knee, in gold paint that has gone dull at its back.
+const back_:readonly P2[]=[[.30,.10],[.48,.06],[.60,.16],[.58,.30],[.47,.35],[.40,.27],[.46,.21],[.49,.25],[.50,.18],[.42,.15],[.34,.22],[.36,.38],[.52,.56],[.62,.78],[.60,1.00],[.52,1.14],[.60,1.20],[.80,1.16],[.84,1.22],[.70,1.30],[.62,1.42],[.50,1.50],[.42,1.46],[.34,1.52],[.32,1.40],[.24,1.34],[.27,1.24],[.20,1.12],[.24,1.02],[.17,.90],[.22,.78],[.16,.64],[.22,.52],[.20,.34],[.24,.18]]
+const seahorse:Wing=({k,H})=>{
+ const f=(H-.02)/1.52,g=gilt({wear:.35}),d=M('brass',0x8f6b22,{rough:.5,wear:.4});k.turn(g,[[0,0],[.30,.0],[.32,.05],[.20,.09],[.12,.14],[0,.14]],.76,0,0,{n:20});const at=([a,b]:P2):P2=>[.40+a*f*.86,.06+b*f]
+ k.cut(g,curve(back_.map(at),4),0,.15,{b:.020});for(let i=0;i<8;i++){const p=at([.25+.03*sin(i),.44+.085*i]),q=at([.50+.10*sin(i*.38),.50+.08*i]);for(const z of [.079,-.079])k.beam(d,p,q,z,.022,.012)}const e=at([.55,1.36]);for(const z of [.08,-.08])k.ball(d,e[0],e[1],z,.022,8)
+ k.box(white,.31,(H+.05)/2,0,.075,H-.05,.075,{b:.008});k.box(white,.45,.03,0,.45,.05,.5,{b:.01})
+}
+
 // ---- which show wears what ----
 // `band` gives the nine fields of a pole from end to end.
 type Look={wing:Wing,band:readonly number[],tones:readonly [number,number,number]}
 const W=0xf6f5f0,N=0x18284a,B=0x1f4fa3,R=0xc9241c,O=0xd9412a,Y=0xf0b51d,G=0x4fae3a,V=0xb01e6b,K=0x3a2a20,Z=0xb99a62
-const look=(wing:Wing,band:string,tones:Look['tones']):Look=>({wing,band:[...band].map(c=>({w:W,n:N,b:B,r:R,o:O,y:Y,g:G,v:V,k:K,z:Z,t:0x2f9fd0,m:0xe8792a} as Record<string,number>)[c]),tones})
+const look=(wing:Wing,band:string,tones:Look['tones']):Look=>({wing,band:[...band].map(c=>({w:W,n:N,b:B,r:R,o:O,y:Y,g:G,v:V,k:K,z:Z,t:0x2f9fd0,m:0xe8792a,a:0x9fd3b4} as Record<string,number>)[c]),tones})
 const tourLooks:readonly Look[]=[
  look(letters,'wowowowow',[O,W,W]),look(dial(N),'wwnwwwnww',[N,W,W]),look(slant(R),'wrwwrwwrw',[R,W,W]),look(board('cross',.27,1.21),'bwwwwwwwb',[B,W,W]),look(palms(0x74bf3f,0x3b8a2c),'gwybwmwtg',[G,W,Y]),
  look(shield,'rwwrwrwwr',[R,W,W]),look(board('firm',.27,1.19),'ywbywybwy',[Y,W,B]),look(arcade(V),'wvwwvwwvw',[V,W,W]),look(forks(0xc8b184),'zrzzrzzrz',[Z,R,W]),look(hoops([R,Y,0x2f9fd0,G,V]),'rwywtwgwv',[0x2f9fd0,W,Y]),
  look(board('poster',.27,1.10),'kkwkkkwkk',[K,W,W]),look(laths(0x57b43c),'gwwgwgwwg',[G,W,W])
 ]
+// Pampelonne: sea colours, much white, one black and one in brass.
+const epiLooks:readonly Look[]=[
+ look(branch(0x2358a8),'bwbbwbbwb',[B,W,W]),look(waist(N),'wnwwwwwnw',[N,W,W]),look(board('poster',.27,1.10),'kkwkkkwkk',[K,W,W]),look(branch(0x9fd3b4),'awwawawwa',[0x9fd3b4,W,W]),look(horses,'wwnwwwnww',[W,N,W]),
+ look(dial(N),'wnwwnwwnw',[N,W,W]),look(slant(R),'rwrwwwrwr',[R,W,W]),look(branch(0xe2b23a),'ywwywywwy',[Y,W,W]),look(palms(0x4fae5a,0x2e7d3c),'gwtwmwtwg',[G,W,0x2f9fd0]),look(seahorse,'ywbwbwbwy',[Y,W,B]),
+ look(arcade(0xf4f3ee),'wmwwvwwmw',[W,0xe8792a,V]),look(laths(0x7fc3e0),'twwtwtwwt',[0x2f9fd0,W,W])
+]
 export type Show={looks:readonly Look[]}
-export const shows:Partial<Record<number,Show>>={6:{looks:tourLooks}}
+export const shows:Partial<Record<number,Show>>={6:{looks:tourLooks},28:{looks:epiLooks}}
 export const lookOf=(d:Pick<Design,'site'|'make'>):Look|undefined=>{const s=shows[d.site];return s?.looks[((d.make%s.looks.length)+s.looks.length)%s.looks.length]}
 export const showTones=(d:Design):Tones|undefined=>lookOf(d)?.tones as Tones|undefined
 // Low printed boards that lean on a back foot: what stands under the poles where nothing grows.
