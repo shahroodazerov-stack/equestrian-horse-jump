@@ -677,6 +677,10 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
      vec3 skin_=mix(mix(vec3(.040,.0275,.0225),vec3(.044,.040,.042),greyish),vec3(.270,.155,.128),max(pink_,hideWhite*(1.-greyish)));
      dye=mix(dye,skin_*(.62+.48*crease_+.12*pore_)*(1.-.65*exp(-far_*far_/.00006)),.95*naked_);
      foldUp+=naked_*(.0011*(crease_-.5)*(.5+round_)*smoothstep(.0040,.0012,px)+.0040*exp(-pow2((far_-.020)/.0095))-.0040*exp(-far_*far_/.00005));
+     // The quarters are two rounds with a groove between them. The body is smooth there, and with the tail up the
+     // bare skin lay on it like a painted wedge.
+     float groove_=exp(-pow2(R.z/.026))*smoothstep(1.475,1.40,R.y)*smoothstep(1.12,1.25,R.y);
+     foldUp-=.012*groove_;hideAO*=1.-.45*groove_;
      hideThin*=1.-max(root_,naked_);hideFine*=1.-max(.5*root_,.9*naked_);hideBare=max(hideBare,.45*naked_);hideDock=max(root_,.96*naked_);
     }
     // Nobody has brushed him: dust stands between the hairs of the back and the croup, thicker where
