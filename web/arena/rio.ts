@@ -59,14 +59,14 @@ const stems:readonly Palm[]=[
 // The club's own colours, blue over yellow.
 const club=(c:CanvasRenderingContext2D)=>{c.fillStyle='#2b7fc4';c.fillRect(0,0,60,20);c.fillStyle='#f3cf2f';c.fillRect(0,20,60,20)}
 // What stands on the rock, 38 m with its foot: eight metres of plinth, the robe in long folds, the arms spread. From the ring it is no more than a sign on the ridge.
-function redeemer(root:T.Object3D,low:boolean){
+function redeemer(root:T.Object3D,low:boolean,night:boolean){
  const b=new Body(),S=paint('render',0xc9c5b6),g=group(root,-1040,699,-675),yaw=PI-.185,f=new Face(b,0,0,0,yaw),n=low?8:18
  f.box(S,-4.6,4.6,-6,8,-4.4,4.4,'b');f.box(S,-14,14,-9,-.4,-11,9,'b')
  const R=(y:number)=>y<18?4.0-.09*(y-8):y<29?3.1+.02*(y-18):3.3-.42*(y-29),ring=(y:number,i:number):P3=>{const a=2*PI*i/n,q=R(y)*(1+(low?0:.07*sin(a*7+y*.05)*min(1,(31-y)/9)));return f.at(q*sin(a),y,q*.78*cos(a))}
  const rows=[8,13,18,24,29,32.4];for(let j=1;j<rows.length;j++)for(let i=0;i<n;i++)b.quad(S,ring(rows[j-1],i),ring(rows[j-1],i+1),ring(rows[j],i+1),ring(rows[j],i))
  for(const s of [-1,1]){const w=(x:number)=>1.5-.055*x;for(const [x0,x1] of [[1.6,7],[7,12.6]] as const){const p=(x:number,v:number,o:number)=>f.at(s*x,30.6-.03*x+v*w(x)*(v<0?1.5+(x<8?.9:0):.8),o*w(x)*.85);for(const [a,c] of [[[-1,1],[1,1]],[[1,1],[1,-1]],[[1,-1],[-1,-1]],[[-1,-1],[-1,1]]] as const)b.leaf(S,p(x0,a[0],a[1]),p(x1,a[0],a[1]),p(x1,c[0],c[1]),p(x0,c[0],c[1]))}f.box(S,s>0?12.4:-14.6,s>0?14.6:-12.4,29.6,30.5,-.5,.5,'')}
  b.turn(S,...([f.at(0,0,.5)[0],f.at(0,0,.5)[2]] as [number,number]),[[1,32],[1.25,33.4],[1.55,35],[1.35,36.6],[.7,37.7],[0,38]],low?6:12)
- b.into(g);settle(g,{cast:false});g.traverse(o=>{if(o instanceof T.Mesh){const m=(o.material as T.MeshStandardMaterial),c=m.clone();c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey;delete c.userData.kept;/* After the sky, which is nearer than the ridge. */c.transparent=true;o.renderOrder=-14;o.material=distant(c,2.2,1.1);o.frustumCulled=false;o.userData.noShadow=true;o.name='The statue on the ridge'}})
+ b.into(g);settle(g,{cast:false});g.traverse(o=>{if(o instanceof T.Mesh){const m=(o.material as T.MeshStandardMaterial),c=m.clone();c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey;delete c.userData.kept;/* After the sky, which is nearer than the ridge. */c.transparent=true;/* White lamps burn at his feet all night. */if(night){c.emissive.setRGB(.86,.92,1);c.emissiveIntensity=.34}o.renderOrder=-14;o.material=distant(c,2.2,1.1);o.frustumCulled=false;o.userData.noShadow=true;o.name='The statue on the ridge'}})
 }
 // A portal of aluminium truss, as it is hired for every start.
 function portal(k:Works,x:number,z:number,yaw:number,w:number,h:number){
@@ -93,7 +93,7 @@ export const rio:Setting={fair:null,land:{earth:0xb08a68,plants:[
  const {low,floor:f,night,sc}=s,{k,end}=works(s,23,[2048,2048]),{b}=k,g=garden(s,23),t=tour(s,k,23,'RIO DE JANEIRO','LAGOA',g),{plain,dine}=t,blue='#1c2a50',at=(x:number,z:number)=>where(f,x,z)
  // ---- the mountains, and nothing of the horizon that every other place has ----
  const far=group(s.root),old=sc.getObjectByName('Surveyed horizon');if(old)old.visible=false
- vista(far,'rio',{name:'Range beyond',low,sun,murk:2.2,k:4.6,mist:.8,damp:160,only:[0]});vista(far,'rio',{name:'Corcovado',low,sun,murk:2.2,k:1.35,mist:1.0,damp:90,only:[1]});vista(far,'rio',{name:'Cantagalo',low,sun,murk:2.2,k:1.45,mist:1.0,damp:90,only:[2]});redeemer(far,low);yield
+ vista(far,'rio',{name:'Range beyond',low,sun,murk:2.2,k:4.6,mist:.8,damp:160,only:[0]});vista(far,'rio',{name:'Corcovado',low,sun,murk:2.2,k:1.35,mist:1.0,damp:90,only:[1]});vista(far,'rio',{name:'Cantagalo',low,sun,murk:2.2,k:1.45,mist:1.0,damp:90,only:[2]});redeemer(far,low,night);yield
  // ---- the ground: lawn before the house and in the garden at the far end, gravel and paving between, the sand of the other ring ----
  const grass=turfed('guanabara',{wild:.14,mown:0}),S=paint('stone',0x8d8273),A=paint('concrete',0x5d5b57)
  const earth=paint('stone',0x8d7a66),Y=terrace,bank=(line:readonly P2[])=>{for(let i=1;i<line.length;i++){const [p,q]=[line[i-1],line[i]];b.quad(earth,[p[0],-.05,p[1]],[q[0],-.05,q[1]],[q[0]-.25,Y+.02,q[1]],[p[0]-.25,Y+.02,p[1]])}}

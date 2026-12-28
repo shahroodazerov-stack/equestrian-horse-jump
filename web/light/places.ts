@@ -127,12 +127,12 @@ export const spots:Record<string,Spot>={
  // Half past three on a Saturday in April, when most of the photographs were taken: the sun is still high over the town, every
  // fence stands on a short hard shadow, the sand of crushed shell is nearly white and the water turquoise to where the bank ends.
  miami:{plate:12,turn:70,sand:[.73,.88,1.17],sun:[-131,53],rig:day(6.1,[1.035,1,.95],1.15,1.34,.0004,{relief:1,polar:0}),clouds:false,mood:{fill:.66,contrast:1.06,sky:1.45}},
- // One o'clock in September on the harbour: the sun is high behind the long tent and lays its shadow along the rail, the
- // sky is clean, the towers have one bright side. The sand is crushed stone, pale grey, and in the photographs almost white.
- newyork:{plate:26,turn:0,sun:[131,49],rig:day(5.8,[1.05,1,.93],2.3,1.36,.0005,{relief:1.0,polar:.1}),clouds:false,sand:[.86,.80,.82],mood:{fill:1.1,contrast:1.04,sky:1}},
- // Half past two on a Saturday in April, 2,250 m up and at the end of the dry months: the sky is pale with dust, a hard sun from
- // the left over the red roofs, and the fronts of the hotels in it. The grass is watered and bright.
- mexico:{plate:20,turn:0,sun:[-113,61],rig:day(5.8,[1.05,1,.93],1.5,1.33,.0006),clouds:false,mood:{fill:.52,contrast:1.10,sky:1.85,canopy:[1.5,1.25,1.6,.010],sap:[.80,1.0,.80]}},
+ // One o'clock in September on the harbour: the sun is high behind the long tent and lays its shadow along the rail, streaks
+ // of ice cloud stand over the harbour, the towers have one bright side. The sand is crushed stone, warm and pale like oats.
+ newyork:{plate:35,turn:60,sun:[131,49],rig:day(5.8,[1.05,1,.93],2.3,1.34,.0005,{relief:1.0,polar:.35}),clouds:false,sand:[.88,.735,.59],mood:{fill:1.1,contrast:1.04,sky:1}},
+ // Half past eleven on a Saturday in April, 2,250 m up and at the end of the dry months: the sky is white with dust more than blue, the
+ // sun nearly overhead and over the tents of the guests, so those who stand before the red roofs have it in their faces. The grass is watered and bright.
+ mexico:{plate:20,turn:0,sun:[112,69],rig:day(5.8,[1.05,1,.93],1.5,1.33,.0008,{polar:-1.2}),clouds:false,mood:{fill:.52,contrast:1.10,sky:1.32,canopy:[1.4,1.15,1.5,.010],sap:[1.02,.96,.84]}},
  // Half past eight in the morning in November: small white cloud in rows is breaking up over the mountains, the wall of Corcovado has the sun from the
  // left and the haze of the forest before it. The sand is pale when it is dry, as in the club's own photographs.
  rio:{plate:10,turn:-120,sun:[30,38],rig:day(5.8,[1.05,1,.93],1.2,1.40,.0008,{polar:0,relief:1.05}),clouds:false,damp:.12,sand:[.83,.92,1.20],low:[.0006,30],mood:{fill:.60,contrast:1.08,sky:1.9,open:1.05,canopy:[2.0,1.5,2.1,.010],sap:[.74,.84,.80]}},

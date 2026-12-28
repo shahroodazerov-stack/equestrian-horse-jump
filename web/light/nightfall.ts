@@ -209,7 +209,7 @@ export function show(sc:T.Scene,c:Course,low:boolean){
   // for the dark. They get it here. Windows with a lamp behind them keep their light:
   // a town that is black from end to end looks like a hole in the picture.
   // Its own masts are aimed at the ring, and the fields behind the last tent are black. A tree beside the rail gets what spills.
-  const seen=new Set<T.Material>(),masts=!!spotFor(c)?.floods,far_=masts?'0.,30.':'16.,120.'
+  const seen=new Set<T.Material>(),own=spotFor(c)?.floods,masts=!!own,far_=masts?'0.,30.':'16.,120.'
   sc.traverse(o=>{
    if(!(o instanceof T.Mesh)||!(o.material instanceof T.MeshStandardMaterial||masts&&o.material instanceof T.MeshLambertMaterial)||seen.has(o.material)||!Object.hasOwn(o.material,'onBeforeCompile'))return
    const m=o.material,first=m.onBeforeCompile,key=m.customProgramCacheKey(),wood=o.name.startsWith('Trees');seen.add(m)
@@ -223,9 +223,9 @@ export function show(sc:T.Scene,c:Course,low:boolean){
     if(s.fragmentShader.includes('totalEmissiveRadiance+=glow;'))s.fragmentShader=s.fragmentShader.replace('totalEmissiveRadiance+=glow;',`{vec3 w_=cameraPosition-vViewPosition*mat3(viewMatrix),c_=floor(w_/vec3(4.,3.8,4.));float r_=fract(sin(dot(c_,vec3(12.9898,78.233,37.719)))*43758.5453);
      totalEmissiveRadiance+=glow*mix(1.,step(.82,r_)*(.3+1.5*fract(r_*57.))+.04,smoothstep(60.,220.,length(w_.xz)));}`)
     if(!wood&&m.fog&&s.fragmentShader.includes('#include <fog_fragment>'))return
-    s.fragmentShader=s.fragmentShader.replace(/\}\s*$/,` {float dark_=${wood?'.17*':''}mix(1.,.035,smoothstep(${far_},length(max(abs((cameraPosition-vViewPosition*mat3(viewMatrix)).xz)-vec2(43.5,58.5),0.))));gl_FragColor.rgb=max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*dark_+totalEmissiveRadiance;}\n}`)
+    s.fragmentShader=s.fragmentShader.replace(/\}\s*$/,` {float dark_=${wood?(own?.wood?.[0]??.17).toFixed(2)+'*':''}mix(1.,.035,smoothstep(${wood&&own?.wood?'4.,'+own.wood[1].toFixed(1):far_},length(max(abs((cameraPosition-vViewPosition*mat3(viewMatrix)).xz)-vec2(43.5,58.5),0.))));gl_FragColor.rgb=max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*dark_+totalEmissiveRadiance;}\n}`)
    }
-   m.customProgramCacheKey=()=>key+'night'+far_+wood
+   m.customProgramCacheKey=()=>key+'night'+far_+wood+(own?.wood??'')
   })
   if(follow.length)ringOnly(sc)
   if(sc.userData.lampDistant)lowOnly(sc)

@@ -12,7 +12,7 @@ import {checked,fresh} from '../../web/vault'
 // Where they stood never changes again: 32 venues, four courses, plain, at two
 // heights and as jump-offs. The number comes from the source before the change.
 let sum=7,n=0,moved=0
-for(const site of stops.keys())for(const c of formerly(site).slice(0,4))for(const v of ['','h120','h140x','jh130','jh155x']){
+for(const site of stops.keys())if(stops[site].was===undefined)for(const c of formerly(site).slice(0,4))for(const v of ['','h120','h140x','jh130','jh155x']){
  const now=courseAt(site,c.id+v),was=courseBefore(site,c.id+v)
  assert.equal(!!was,!!now,c.id+v);if(!was||!now)continue
  n++;sum=Math.imul(sum,31)+hash(was)|0;if(hash(now)!==hash(was))moved++
@@ -21,7 +21,7 @@ for(const site of stops.keys())for(const c of formerly(site).slice(0,4))for(cons
 assert.equal(n,512);assert.ok(moved>450);assert.equal(sum>>>0,1944750680)
 // And the small Grands Prix that were cut from them for one evening.
 sum=7
-for(const site of stops.keys())for(const v of ['sh120','sh110x','sjh120','sjh110x']){n++;sum=Math.imul(sum,31)+hash(courseBefore(site,sundayOf(formerly(site))!.id+v)!)|0}
+for(const site of stops.keys())if(stops[site].was===undefined)for(const v of ['sh120','sh110x','sjh120','sjh110x']){n++;sum=Math.imul(sum,31)+hash(courseBefore(site,sundayOf(formerly(site))!.id+v)!)|0}
 assert.equal(sum>>>0,3332184667)
 
 const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm')),rides=[]

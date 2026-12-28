@@ -114,7 +114,7 @@ export const greens=(low:boolean)=>material(low,1)
 export const breeze=()=>{const t=performance.now()/1000;air.value.set(t,.51+.25*sin(1.92*t)+.09*cos(2.3*t),1.01+.15*sin(1.51*t),0)}
 export type Card={yaw?:number,pitch?:number,roll?:number,tint?:T.Color,ao?:number,sway?:number,bloom?:boolean,n?:P3,dull?:number,bend?:number}
 const unripe=new T.Color(.46,.60,.24),faded=new T.Color(.44,.44,.29)
-const q=new T.Quaternion(),e=new T.Euler(),v=new T.Vector3(),w=new T.Vector3(),white=new T.Color(1,1,1),straw=new T.Color(0xc9b48c),palmGreen=new T.Color(.40,.585,.43)
+const q=new T.Quaternion(),e=new T.Euler(),v=new T.Vector3(),w=new T.Vector3(),white=new T.Color(1,1,1),straw=new T.Color(0xc9b48c),ribbed=new T.Color(2.1,1.15,.9),palmGreen=new T.Color(.40,.585,.43)
 export class Leaves{
  pos:number[]=[];nor:number[]=[];uv:number[]=[];col:number[]=[];leaf:number[]=[];idx:number[]=[]
  // What the lamp sees: without the florets on a head and the stalks between others nobody
@@ -238,6 +238,35 @@ export class Leaves{
  face(name:Sprig,x:number,y:number,z:number,d:P3,s:number,roll:number,o:Card={}){
   const D=v.set(...d).normalize().clone(),X=new T.Vector3(D.z,0,-D.x);if(X.lengthSq()<1e-4)X.set(1,0,0);X.normalize().applyAxisAngle(D,roll);const Y=w.crossVectors(D,X).multiplyScalar(s/2).clone();X.multiplyScalar(s/2)
   this.strip(name,[{p:new T.Vector3(x-Y.x,y-Y.y,z-Y.z),x:X,t:0},{p:new T.Vector3(x+Y.x,y+Y.y,z+Y.z),x:X,t:1}],o)
+ }
+ // A leaf like a strap, cut out of the leaf itself and not out of its picture: three triangles, so
+ // that one sees between it and the next. `d` is where it goes, `W` across it, `down` how far the tip hangs.
+ blade(p:P3,d:P3,W:P3,len:number,wide_:number,down:number,o:Card={}){
+  const [X,Y,S]=at.get('jungle')!,c=o.tint??white,ao=o.ao??1,b=this.pos.length/3,u=(X+S*.5)/wide,du=S*.13/wide,N:P3=[d[1]*W[2]-d[2]*W[1],d[2]*W[0]-d[0]*W[2],d[0]*W[1]-d[1]*W[0]],f=N[1]<0?-1:1
+  for(const [t,side] of [[0,-.34],[0,.34],[.5,-.5],[.5,.5],[1,0]]){
+   const e=side*wide_;this.pos.push(p[0]+d[0]*len*t+W[0]*e,p[1]+d[1]*len*t+W[1]*e-down*t*t,p[2]+d[2]*len*t+W[2]*e)
+   this.nor.push(f*N[0]+d[0]*.5*(t-.4)+W[0]*side*.8,f*N[1]+.35,f*N[2]+d[2]*.5*(t-.4)+W[2]*side*.8);this.uv.push(u+du*side,1-(Y+S*(.86-.62*t))/high);this.col.push(c.r,c.g,c.b);this.leaf.push(ao*(.82+.18*t),(o.sway??.3)*t,0,o.dull??0)
+  }
+  this.idx.push(b,b+1,b+2,b+1,b+3,b+2,b+2,b+3,b+4);if(this.casts)this.cast.push(b,b+1,b+4)
+ }
+ // The same leaf by the way it looks and how steep it stands.
+ strap(x:number,y:number,z:number,len:number,wide_:number,yaw:number,rise:number,down:number,o:Card={}){
+  if(this.low){this.frond('strap',x,y,z,len,wide_*2.2,yaw,rise,down*2,o);return}
+  this.blade([x,y,z],[sin(yaw)*cos(rise),sin(rise),cos(yaw)*cos(rise)],[cos(yaw),0,-sin(yaw)],len,wide_,len*down,o)
+ }
+ // A frond of a feather palm: a rib that arches over and from it blades to both sides, up from the rib like a V, long in the
+ // middle, short at the tip. One can see through it. `n` blades on each side.
+ plume(x:number,y:number,z:number,len:number,reach:number,yaw:number,rise:number,droop:number,n:number,wide_:number,o:Card={}){
+  if(this.low){this.frond('frond',x,y,z,len,reach*.9,yaw,rise,droop,o);return}
+  const sy=sin(yaw),cy=cos(yaw),c=o.tint??white,m=6;let px=0,py=0,a=rise,k=0;const spots:[number,number,number][]=[[0,0,rise]]
+  for(let j=0;j<m;j++){const st=len/m;px+=st*cos(a);py+=st*sin(a);a-=droop/m;spots.push([px,py,a])}
+  const on=(t:number):[number,number,number]=>{const q=min(m-1e-4,t*m),i=Math.floor(q),f=q-i,A=spots[i],B=spots[i+1];return [A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f,A[2]+(B[2]-A[2])*f]}
+  for(const [t0,t1] of [[0,.36],[.36,.72],[.72,1]]){const A=on(t0),B=on(t1),d=Math.hypot(B[0]-A[0],B[1]-A[1]),e:P3=[sy*(B[0]-A[0])/d,(B[1]-A[1])/d,cy*(B[0]-A[0])/d];this.blade([x+sy*A[0],y+A[1],z+cy*A[0]],e,[cy,0,-sy],d*1.04,.016*(1.25-t0),0,{...o,tint:c.clone().multiply(ribbed)})}
+  for(let i=0;i<n;i++)for(const s of [-1,1]){
+   const t=.10+.90*(i+.5+s*.18+(this.r()-.5)*.5)/n,[qx,qy,q]=on(t),out=1.25-.80*t+(this.r()-.5)*.24,T:P3=[sy*cos(q),sin(q),cy*cos(q)],U:P3=[-sy*sin(q),cos(q),-cy*sin(q)],lift=.42-.30*t+(this.r()-.5)*.25,ca=cos(out),sa=sin(out)
+   const d:P3=[0,1,2].map(e=>T[e]*ca+(s*[cy,0,-sy][e]*cos(lift)+U[e]*sin(lift))*sa) as P3,L=reach*(.52+.48*sin(PI*min(1,.16+t*.95)))*(.86+.28*this.r())*(t>.9?.72:1)
+   this.blade([x+sy*qx,y+qy,z+cy*qx],d,T,L,wide_*(.8+.4*this.r()),L*(.10+.22*this.r()),{...o,ao:(o.ao??1)*(.80+.20*t),tint:c.clone().multiplyScalar(.84+.32*this.r()+(k++%11===0?.18:0))})
+  }
  }
  // One large leaf. It leaves its stalk at `rise`, hangs by `droop` and is folded along the rib.
  folded(name:Sprig,x:number,y:number,z:number,yaw:number,rise:number,len:number,width:number,droop:number,fold:number,o:Card={}){
