@@ -87,7 +87,7 @@ export function hatsOf(list:Guest[],c?:Course):{kinds:HatKind[],worn:Worn[]}{
  // Against the sun nobody needs one after dark, and a cap comes off in a hall.
  const share=(h:Hat)=>h.share*(h.kind==='visor'?night||roof?0:1:h.kind==='boater'?night?.35:1:flat(h.kind)?(roof?.45:night?.75:1):1)*(h.kind==='visor'&&coolness(c)>1.6?.3:1)
  for(const g of list){
-  if(g.scan?g.job||g.gear||g.wears?.includes('cap'):g.job||g.gear||g.under||g.who===undefined||!bare[g.sheet].includes(g.who)||g.sheet==='rail'&&g.who>=pairFrom)continue
+  if(g.bareheaded||(g.scan?g.job||g.gear||g.wears?.includes('cap'):g.job||g.gear||g.under||g.who===undefined||!bare[g.sheet].includes(g.who)||g.sheet==='rail'&&g.who>=pairFrom))continue
   let r=own(g,1);const child=!g.scan&&small[g.sheet].includes(g.who!)
   for(const [k,h] of hats.entries()){
    const w=share(h)*(child?flat(h.kind)?1.3:.55:1)*(!g.scan&&formal[g.sheet].includes(g.who!)&&flat(h.kind)?0:1)/(g.scan?1:.62)// six in ten come without a hat of their own

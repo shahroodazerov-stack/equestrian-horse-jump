@@ -3,7 +3,10 @@
 // (crowd-pack.ts), so they take their bearing, their acting and their row of the stage from there. Only the skin is
 // another one, and that is one more draw for all of them together. Models: docs/assets.md. Made by
 // tools/assets/people/scans.py and scans.mjs.
+// Behind them comes the public: forty-odd people in photographed clothes, plainer in shape and half as sharp, who fill
+// the seats round the rider (crowd-public.ts). They are a second book with a picture of their own, and one more draw.
 import * as T from 'three'
+import {packed} from '../view/packed'
 import {picture} from '../view/textures'
 import {Company,order} from './crowd-company'
 import {at as hatAt,line} from './crowd-hats'
@@ -13,26 +16,33 @@ import {bones,carrier} from './crowd-pack'
 
 const {max,min,hypot,abs,sin,cos,PI}=Math
 export const scanNames=['eric','carla','claudia','sophia','nathan','manuel','kana','shorts'] as const
-export type ScanName=(typeof scanNames)[number]
+export type ScanName=(typeof scanNames)[number]|`${'f'|'m'|'p'|'w'|'b'|'g'|'k'|'s'}${0|1|2}${number}`
 // What they can have on or in the hand. Each is made to the measure of whoever wears it.
 export const wearable=['cap','glasses','headset','badge','radio','phone','cup'] as const
 export type Wear=(typeof wearable)[number]
 type V3=[number,number,number]
-type Row={name:ScanName,light:[number,number,number],joints:number[],crown:[number,number,number,number],eyes:[number,number,number,number],nod:number,tall:number,corners:number,shape:[number,number][],levels:[number,number][]}
-type Scan=Row&{layer:number,position:Int16Array,slope:Int8Array,uv:Uint16Array,limb:Uint8Array,pull:Uint8Array,index:Uint16Array[]}
+type Row={name:ScanName,light:[number,number,number],top?:number,legs?:number,joints:number[],crown:[number,number,number,number],eyes:[number,number,number,number],nod:number,tall:number,corners:number,shape:[number,number][],levels:[number,number][]}
+type Scan=Row&{book:0|1,layer:number,position:Int16Array,slope:Int8Array,uv:Uint16Array,limb:Uint8Array,pull:Uint8Array,index:Uint16Array[]}
 // The bearing of somebody of the public on the body of a scan. `bind` is where the joints lie in the scan as it was
 // taken, `fit` turns each part of it to where it lies on ours at rest, `joints` are the places it has then.
 export type ScanFrame={joints:Float32Array,bind:Float32Array,fit:Float32Array,turns:Float32Array,poses:Int16Array,floor:number,scan:number}
-let unit=20000,pictures:T.Texture[]=[]
+const unit=20000
+let pictures:T.Texture[][]=[]
 const scans:Scan[]=[]
-export const scanOf=(key:string)=>{const m=/^scan-([a-z]+)/.exec(key);return m?scans.findIndex(s=>s.name===m[1]):-1}
+export const scanOf=(key:string)=>{const m=/^scan-([a-z0-9]+)/.exec(key);return m?scans.findIndex(s=>s.name===m[1]):-1}
 // How large a hat has to be.
 export const crownOf=(n:ScanName)=>scans.find(s=>s.name===n)?.crown[3]??1
+// What a person of the public wears in the picture that was taken, above and below, and how light the hair is, from 0 to 100.
+export const wornBy=(n:ScanName)=>{const s=scans.find(s=>s.name===n);return s&&{top:s.top??0xcfccc3,legs:s.legs??0x2a2d33,hair:s.light[2]}}
+export const publicNames=()=>scans.filter(s=>s.book).map(s=>s.name)
 export async function loadScans(){
  if(scans.length)return
- const [file,tiles,worn]=await Promise.all([fetch('./crowd/scans.bin'),picture('crowd/scans',{srgb:true,layers:scanNames.length,anisotropy:8,share:true}),picture('crowd/scans-worn',{layers:scanNames.length,anisotropy:4,share:true})]);if(!file.ok)throw Error('no scans')
- const b=await file.arrayBuffer(),n=new DataView(b).getUint32(0,true),head=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))) as {unit:number,people:Row[]},from=4+n;unit=head.unit;pictures=[tiles,worn]
- head.people.forEach((r,layer)=>{const [p,s,u,j,k]=r.shape;scans.push({...r,layer,position:new Int16Array(b,from+p[0],p[1]),slope:new Int8Array(b,from+s[0],s[1]),uv:new Uint16Array(b,from+u[0],u[1]),limb:new Uint8Array(b,from+j[0],j[1]),pull:new Uint8Array(b,from+k[0],k[1]),index:r.levels.map(l=>new Uint16Array(b,from+l[0],l[1]))})})
+ const all=await Promise.all([book(0,'scans',scanNames.length),book(1,'public',packed['crowd/public'][2]).catch(e=>{console.warn('No public: '+(e as Error).message);return undefined})]);for(const b of all)if(b){scans.push(...b.people);pictures[b.book]=b.pictures}
+}
+async function book(which:0|1,name:string,layers:number){
+ const [file,...tiles]=await Promise.all([fetch('./crowd/'+name+'.bin'),picture('crowd/'+name,{srgb:true,layers,anisotropy:8,share:true}),picture('crowd/'+name+'-worn',{layers,anisotropy:4,share:true})]);if(!file.ok)throw Error('no '+name)
+ const b=await file.arrayBuffer(),n=new DataView(b).getUint32(0,true),head=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))) as {unit:number,people:Row[]},from=4+n;if(head.unit!==unit)throw Error(name+' was measured otherwise')
+ return {book:which,pictures:tiles,people:head.people.map((r,layer):Scan=>{const [p,s,u,j,k]=r.shape;return {...r,book:which,layer,position:new Int16Array(b,from+p[0],p[1]),slope:new Int8Array(b,from+s[0],s[1]),uv:new Uint16Array(b,from+u[0],u[1]),limb:new Uint8Array(b,from+j[0],j[1]),pull:new Uint8Array(b,from+k[0],k[1]),index:r.levels.map(l=>new Uint16Array(b,from+l[0],l[1]))}})}
 }
 
 // ---------------------------------------------------------------- the skeleton
@@ -146,9 +156,21 @@ const vertex=(s:T.WebGLProgramParametersWithUniforms,stage:{value:T.DataTexture}
   .replace('#include <shadowmap_vertex>','#ifdef USE_SHADOWMAP\nworldPosition.xyz+=.018*normalize(slope_);\n#endif\n#include <shadowmap_vertex>')
 }
 export type Scanned=ReturnType<typeof scanned>
-// `present` are the scans that come, each by its number.
+// `present` are the scans that come, each by its number. Each book has its own mesh.
 export function scanned(present:number[],stage:{value:T.DataTexture},slots:number,live:Record<string,{value:unknown}>,wet:boolean){
- const team=present.map(i=>scans[i]),things=team.map(piecesOf),corners=team.reduce((n,s,i)=>n+s.corners+wearable.reduce((m,w)=>m+things[i][w].limb.length,0),0)
+ const own=([0,1] as const).map(b=>present.filter(i=>scans[i].book===b)),books=own.map((o,b)=>o.length?company(b as 0|1,o,stage,slots,live,wet):undefined),of=present.map(i=>{const b=scans[i].book;return {b,k:own[b].indexOf(i)}}),there=books.filter(b=>!!b)
+ return {books:there,layer:(i:number)=>scans[present[i]].layer,crown:(i:number)=>scans[present[i]].crown,
+  hide(){for(const b of there)b.mesh.visible=false},
+  begin(pass:0|1){for(const b of there)b.begin(pass)},end(pass:0|1){for(const b of there)b.end(pass)},
+  // `far` is how many metres it is to the eye behind the lens. A photographed body has fewer triangles to begin with.
+  draw(row:number,i:number,far:number,has:readonly Wear[]){const {b,k}=of[i];return books[b]!.draw(0,row,k,b?far<5?0:far<14?1:2:far<6.5?0:far<24?1:2,has)},
+  // The small picture of the sun, for one book: `each` says who is in it.
+  shade(book:Company_,each:(add:(row:number,i:number)=>void)=>void){book.begin(1);each((row,i)=>{const {b,k}=of[i];if(books[b]===book)book.draw(1,row,k,b?2:1,[])});book.end(1);book.use(1)},
+  fill(r:T.WebGLRenderer){for(const b of there)b.fill(r)}}
+}
+type Company_=ReturnType<typeof company>
+function company(book:0|1,present:number[],stage:{value:T.DataTexture},slots:number,live:Record<string,{value:unknown}>,wet:boolean){
+ const [tiles,worn]=pictures[book],team=present.map(i=>scans[i]),things=team.map(piecesOf),corners=team.reduce((n,s,i)=>n+s.corners+wearable.reduce((m,w)=>m+things[i][w].limb.length,0),0)
  const position=new Int16Array(corners*4),slope=new Int8Array(corners*4),uv=new Uint16Array(corners*2),limb=new Uint8Array(corners*4),pull=new Uint8Array(corners*4),tone=new Uint8Array(corners*4),index:number[]=[],runs:{levels:[number,number][],things:Partial<Record<Wear,[number,number]>>}[]=[];let v=0
  for(const [i,s] of team.entries()){
   position.set(s.position,v*4);slope.set(s.slope,v*4);uv.set(s.uv,v*2);limb.set(s.limb,v*4);pull.set(s.pull,v*4)
@@ -160,27 +182,28 @@ export function scanned(present:number[],stage:{value:T.DataTexture},slots:numbe
  g.setAttribute('position',one(position,4,3,true));g.setAttribute('normal',one(slope,4,3,true));g.setAttribute('uv',new T.BufferAttribute(uv,2,true));g.setAttribute('limb',new T.BufferAttribute(limb,4));g.setAttribute('pull',new T.BufferAttribute(pull,4,true));g.setAttribute('tone',new T.BufferAttribute(tone,4,true));g.setIndex(new T.BufferAttribute(new Uint32Array(index),1))
  g.boundingSphere=new T.Sphere(new T.Vector3(),1e4);g.boundingBox=new T.Box3(new T.Vector3(-1e4,-1e4,-1e4),new T.Vector3(1e4,1e4,1e4))
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.85,side:T.DoubleSide}),means=team.map(s=>s.light.map(l=>{const y=(l+16)/116;return max(.012,l>8?y**3:l/903.3)}))
- const mean=new Float32Array(scanNames.length*3).fill(.2);team.forEach((s,i)=>mean.set(means[i],s.layer*3));const crowns=scanNames.map(()=>new T.Vector4()),polls=scanNames.map(()=>new T.Vector3());team.forEach(s=>{crowns[s.layer].set(...s.crown);polls[s.layer].set(s.joints[15],s.joints[16],s.nod)})
+ const layers=scans.reduce((n,s)=>n+ +(s.book===book),0),mean=Array.from({length:layers},()=>new T.Vector3(.2,.2,.2)),brims=Array.from({length:layers},()=>new T.Vector4());team.forEach((s,i)=>{mean[s.layer].fromArray(means[i]);brims[s.layer].set(s.joints[15],s.joints[16],s.nod,s.crown[1]+.0835*s.crown[3])})
  m.onBeforeCompile=s=>{
-  vertex(s,stage);Object.assign(s.uniforms,live,{tiles:{value:pictures[0]},worn:{value:pictures[1]},mean:{value:mean},crown:{value:crowns},poll:{value:polls}})
+  vertex(s,stage);Object.assign(s.uniforms,live,{tiles:{value:tiles},worn:{value:worn},mean:{value:mean},brim:{value:brims}})
   s.fragmentShader=`
  #define SLOT(i) texelFetch(stage,ivec2(i,slot_),0)
- uniform highp sampler2D stage;uniform mediump sampler2DArray tiles,worn;uniform float grain,mean[${scanNames.length*3}];uniform vec4 crown[${scanNames.length}];uniform vec3 poll[${scanNames.length}];
+ uniform highp sampler2D stage;uniform mediump sampler2DArray tiles,worn;uniform float grain;uniform vec3 mean[${layers}];uniform vec4 brim[${layers}];
  varying vec3 at_,rest_,slope_;varying vec2 on_;varying vec4 tone_;flat varying int slot_;flat varying float layer_;float skin_,gloss_,shut_;
  float grit(vec2 p){return fract(52.9829189*fract(dot(p+grain,vec2(.06711056,.00583715))));}
 ${crowdLight}
  float hides(vec3 p,vec3 n,vec3 a,vec3 b,float r){vec3 k=b-a,d=a+k*clamp(dot(p-a,k)/max(1e-5,dot(k,k)),0.,1.)-p;float l=length(d);return max(0.,dot(n,d)/l)*min(1.,r/l)*smoothstep(r*1.02,r*1.45,l)*smoothstep(.42,.10,l);}
 `+s.fragmentShader.replace('#include <map_fragment>',`
   vec4 how=SLOT(55),own=SLOT(64);if(how.x<1.&&grit(gl_FragCoord.xy)>=how.x)discard;
-  int me=int(layer_+.5);vec3 c_=texture(tiles,vec3(on_,layer_)).rgb,cloth=texture(worn,vec3(on_,layer_)).rgb;float code=tone_.w;skin_=0.;gloss_=0.;
+  int me=int(layer_+.5);vec4 seen_=texture(tiles,vec3(on_,layer_));vec3 c_=seen_.rgb,cloth=texture(worn,vec3(on_,layer_)).rgb;float code=tone_.w;skin_=0.;gloss_=0.;
   if(code<.5){
+   ${book?'// The tips of their hair are painted on thin sheets.\n   if(seen_.a<.42)discard;':''}
    // Under a cap there is no hair, or it would come through.
-   if(SLOT(66).w>.5){vec3 o=poll[me];vec2 h=rest_.xy-o.xy;float c=cos(o.z),d=sin(o.z);if(o.y+h.x*d+h.y*c>crown[me].y+.0835*crown[me].w)discard;}
+   if(SLOT(66).w>.5){vec4 o=brim[me];vec2 h=rest_.xy-o.xy;float c=cos(o.z),d=sin(o.z);if(o.y+h.x*d+h.y*c>o.w)discard;}
    float l=dot(c_,vec3(.2126,.7152,.0722)),top_=mod(floor(own.w/2.),2.),low_=mod(own.w,2.);
    // Another colour of the same cloth. The folds and the wear of the picture stay, a dark cloth shows them less.
-   c_=mix(c_,SLOT(53).rgb*clamp(l/mean[me*3],.15,2.4),cloth.r*top_);c_=mix(c_,own.rgb*clamp(l/mean[me*3+1],.15,2.4),cloth.g*low_);
+   c_=mix(c_,SLOT(53).rgb*clamp(l/mean[me].x,.15,2.4),cloth.r*top_);c_=mix(c_,own.rgb*clamp(l/mean[me].y,.15,2.4),cloth.g*low_);
    // And another colour of hair, for whoever has a double farther along the row.
-   vec4 mane=SLOT(65);c_=mix(c_,mane.rgb*clamp(l/mean[me*3+2],.25,2.6),cloth.b*mane.a);
+   vec4 mane=SLOT(65);c_=mix(c_,mane.rgb*clamp(l/mean[me].z,.25,2.6),cloth.b*mane.a);
    float covered=max(cloth.r,max(cloth.g,cloth.b));skin_=(1.-covered)*smoothstep(1.25,1.7,c_.r/max(c_.b,.01));gloss_=(1.-covered)*.35;
   }else if(code<1.5)c_=tone_.rgb*tone_.rgb;
   else if(code<2.5){c_=tone_.rgb*tone_.rgb;gloss_=1.;}
@@ -198,13 +221,13 @@ ${crowdLight}
   #endif
   reflectedLight.indirectDiffuse*=shut_;reflectedLight.indirectSpecular*=shut_;`)
  }
- m.customProgramCacheKey=()=>'crowd-scan'+wet
- const most=slots*(1+wearable.length),mesh=new Company(g,m,most);mesh.name='Scanned people';mesh.frustumCulled=false;mesh.matrixAutoUpdate=false;mesh.receiveShadow=mesh.castShadow=true;mesh.visible=false
+ m.customProgramCacheKey=()=>'crowd-scan'+wet+book+layers
+ const most=slots*(1+wearable.length),mesh=new Company(g,m,most);mesh.name=book?'The public, near':'Scanned people';mesh.frustumCulled=false;mesh.matrixAutoUpdate=false;mesh.receiveShadow=mesh.castShadow=true;mesh.visible=false
  const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});depth.onBeforeCompile=s=>vertex(s,stage);depth.customProgramCacheKey=()=>'crowd-scan-shadow';mesh.customDepthMaterial=depth
  const ids=[mesh._indirectTexture,order(most)],starts=[mesh._multiDrawStarts,new Int32Array(most)],counts=[mesh._multiDrawCounts,new Int32Array(most)],shown=[0,0]
  const use=(pass:0|1)=>{mesh._multiDrawStarts=starts[pass];mesh._multiDrawCounts=counts[pass];mesh._multiDrawCount=shown[pass];mesh._indirectTexture=ids[pass]}
  mesh.onBeforeRender=()=>use(0);g.addEventListener('dispose',()=>{for(const t of [...ids,mesh._matricesTexture])t.dispose();depth.dispose()})
- return {mesh,layer:(i:number)=>team[i].layer,crown:(i:number)=>team[i].crown,use,
+ return {mesh,use,
   begin(pass:0|1){shown[pass]=0},
   // Whoever is beside the lens has every triangle. The things are small and go with the first two levels.
   draw(pass:0|1,row:number,i:number,level:0|1|2,has:readonly Wear[]){
@@ -212,5 +235,5 @@ ${crowdLight}
    one(r.levels[level]);for(const w of has)if(level<2||w==='cap')one(r.things[w]!);return tri
   },
   end(pass:0|1){ids[pass].needsUpdate=true;if(!pass)mesh.visible=shown[0]>0;return shown[pass]},
-  fill(r:T.WebGLRenderer){for(const t of pictures)r.initTexture(t)}}
+  fill(r:T.WebGLRenderer){for(const t of pictures[book])r.initTexture(t)}}
 }

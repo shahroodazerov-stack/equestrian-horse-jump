@@ -39,8 +39,8 @@ export function tour(s:Stage,k:Works,site:number,town:string,ground:string){
   // Plants along a railing, tables and chairs are set down at the end, all at once.
   end(){stamp(s,'Tables',table,tables,{open:k.under});stamp(s,'Chairs',s.low?plainChairs:chairs,seats,{open:k.under})},
   // Benches of planks with printed cloth behind the last row; `net` puts a light net on frames over them. Looks to +x with side -1.
-  stand(o:{side:1|-1,at:number,z:number,long:number,rows?:number,first?:number,up?:number,net?:boolean,rail?:boolean,bare?:boolean,yaw?:number,full?:number,free?:readonly (readonly [number,number,number])[]}){
-   const rows=o.rows??8,first=o.first??.42,up=o.up??.3,back=.78,yaw=o.yaw??-o.side*PI/2,x=o.yaw===undefined?o.side*o.at:o.at;bleacher(k,{x,z:o.z,yaw,long:o.long,rows,first,up,back,blocks:2,aisle:1.2,full:o.full??.93,rail:0xa7adb0,free:o.free??[],frontRail:o.rail??first>.8})
+  stand(o:{side:1|-1,at:number,z:number,long:number,rows?:number,first?:number,up?:number,net?:boolean,rail?:boolean,bare?:boolean,yaw?:number,full?:number,seat?:(u:number,row:number)=>number,free?:readonly (readonly [number,number,number])[]}){
+   const rows=o.rows??8,first=o.first??.42,up=o.up??.3,back=.78,yaw=o.yaw??-o.side*PI/2,x=o.yaw===undefined?o.side*o.at:o.at;bleacher(k,{x,z:o.z,yaw,long:o.long,rows,first,up,back,blocks:2,aisle:1.2,full:o.full??.93,rail:0xa7adb0,free:o.free??[],frontRail:o.rail??first>.8,...(o.seat?{seat:o.seat}:{})})
    const q=new Face(b,x,0,o.z,yaw),top=first+up*(rows-1),deep=-rows*back,L=o.long/2,n=round(o.long/3.95),net=paint('canvas',0x9a9b96)
    // Some blocks have nothing behind them but the railing of the hire firm, and one sees the sky through its bars.
    if(o.bare){const m=round(o.long/(low?.42:.14));for(let i=0;i<=m;i++){const u=-L+.04+(o.long-.08)*i/m,main=i%round(m/n/2)===0;q.box(A,u-(main?.024:.008),u+(main?.024:.008),main?0:top+.10,top+1.18,deep-.09,deep-(main?.042:.074),'b')}for(const v of [.12,1.18])b.pipe(A,[q.at(-L,top+v,deep-.08),q.at(L,top+v,deep-.08)],.022,low?4:6);return}

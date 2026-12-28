@@ -18,7 +18,7 @@ import {picture} from '../view/textures'
 import {eachPicture,near,neighbourhood,share,type Lens} from './crowd-near'
 import {handed} from './crowd-rest'
 import {Company,order} from './crowd-company'
-import {frameOf,loadScans,scanned,scanNames,scanOf,type ScanFrame,type ScanName,type Wear} from './crowd-scans'
+import {frameOf,loadScans,scanned,scanOf,type ScanFrame,type ScanName,type Wear} from './crowd-scans'
 import {carrier,heads,unit,unpack,type Couple,type Shape} from './crowd-pack'
 import type {Mood} from './crowd-mood'
 import {movers} from './crowd-motion'
@@ -37,7 +37,7 @@ export const nearFigures={on:true}
 type Member={shape:Shape,layer:number,eye:number[]}
 // Who lends the scans a bearing: men and women of the public, the first who knows a pose.
 const lent:Record<'standing'|'seated'|'rail',{men:string[],women:string[]}>={standing:{men:['standing28','standing23','job3'],women:['standing27','standing21','job3']},seated:{men:[],women:[]},rail:{men:[],women:[]}},scanFrames=new Map<string,ScanFrame>()
-const women=new Set<ScanName>(['carla','claudia','sophia','kana'])
+const women=new Set<ScanName>(['carla','claudia','sophia','kana']),isWoman=(n:string)=>women.has(n as ScanName)||/^[fpwgs]\d/.test(n)
 let poses:string[]=[],loading:Promise<void>|undefined
 const members=new Map<string,Member>();let couples=new Map<number,Couple>()
 // How rough each kind of surface is. Rain puts its own film around the same line, so there is only one of it.
@@ -49,12 +49,14 @@ export function loadFigures(){
   const [file,...sheets]=await Promise.all([fetch('./crowd/near.bin'),...['figures','figures-slope','figures-far','heads','heads-slope'].map(n=>picture('crowd/'+n,{srgb:!n.endsWith('-slope'),layers:heads,anisotropy:4,share:true})),loadCast().catch(e=>console.warn('Nobody of the story: '+(e as Error).message)),loadScans().catch(e=>console.warn('Nobody was scanned: '+(e as Error).message))]);if(!file.ok)return
   const pack=await unpack(await file.arrayBuffer());poses=joined(pack.poses);couples=pack.couples;tie(poses)
   pictures=sheets.slice(0,5) as T.Texture[];let k=0;for(const f of pack.people.values()){closed(f.shape);members.set(f.key,{shape:f.shape,layer:f.layer,eye:f.eye});if(!(++k%8))await new Promise(r=>setTimeout(r))}
-  for(const kind of ['standing','seated','rail'] as const)for(const name of scanNames){
-   const i=scanOf('scan-'+name);if(i<0)continue
-   const all=[...lent[kind][women.has(name)?'women':'men'],...[...members.keys()].filter(k=>k.startsWith(kind))].map(k=>members.get(k)?.shape).filter(q=>!!q)
-   if(all.length)scanFrames.set('scan-'+name+'-'+kind,frameOf(i,all,poses.length))
-  }
  })().catch(e=>console.warn('No near figures: '+(e as Error).message))
+}
+// How the body of a scan takes the bearing of ours. Made when somebody first needs it.
+function frameFor(key:string){
+ const known=scanFrames.get(key);if(known)return known
+ const i=scanOf(key),[,name,kind]=key.split('-') as [string,string,'standing'|'seated'|'rail'];if(i<0)return
+ const all=[...lent[kind][isWoman(name)?'women':'men'],...[...members.keys()].filter(k=>k.startsWith(kind))].map(k=>members.get(k)?.shape).filter(q=>!!q);if(!all.length)return
+ const made=frameOf(i,all,poses.length);scanFrames.set(key,made);return made
 }
 // The people of the story bring poses of their own, behind those that all others share.
 function joined(all:string[]){
@@ -83,7 +85,8 @@ function put_(D:Float32Array,r:number,x:number,y:number,z:number,w:number,J:Floa
 const joints_=[10,12,11,13,5] // both elbows and wrists, and the head
 const keyOf=(g:Guest)=>g.scan?scanKey(g):g.figure??g.sheet+g.who
 const twoOf=(g:Guest)=>g.job||g.scan?undefined:g.sheet==='rail'?couples.get(g.who??0):undefined
-export const hasFigure=(g:Guest)=>{if(isStar(g.job))return nearFigures.on&&!!packOf(g.job);const two=twoOf(g);return nearFigures.on&&(g.scan?scanFrames.has(scanKey(g)):two?two.of.every(k=>members.has('rail'+k)):members.has(keyOf(g)))}
+export const pairOf=(who:number)=>couples.get(who)?.of
+export const hasFigure=(g:Guest)=>{if(isStar(g.job))return nearFigures.on&&!!packOf(g.job);const two=twoOf(g);return nearFigures.on&&(g.scan?scanOf(scanKey(g))>=0:two?two.of.every(k=>members.has('rail'+k)):members.has(keyOf(g)))}
 const scanKey=(g:Guest)=>'scan-'+g.scan+'-'+g.sheet
 // The same bearing with left and right exchanged.
 const swapped=new WeakMap<Float32Array,Map<number,Float32Array>>()
@@ -153,10 +156,10 @@ export function figures(sc:T.Scene,list:Guest[],live:{nearTo:{value:T.Vector4},n
  list.forEach((g,i)=>{
   firstOf[i]=crew.length;if(!g.near)return
   const two=twoOf(g);if(!two){crew.push(g);return}
-  for(const k of [0,1]){const way=(k?1:-1)*.225*g.size*(g.mirror?-1:1);turnsOf[crew.length]=two.turns[k];acts[crew.length]=two.acts[k];crew.push({...g,x:g.x-Math.cos(g.yaw)*way,z:g.z+Math.sin(g.yaw)*way,who:two.of[k],phase:g.phase+k*1.7,cloth:k?two.quiet:g.cloth})}
+  for(const k of [0,1]){const way=(k?1:-1)*.225*g.size*(g.mirror?-1:1);turnsOf[crew.length]=two.turns[k];acts[crew.length]=two.acts[k];crew.push({...g,x:g.x-Math.cos(g.yaw)*way,z:g.z+Math.sin(g.yaw)*way,who:two.of[k],phase:g.phase+k*1.7,cloth:k?two.quiet:g.cloth,...g.pair?.[k]})}
  });firstOf[list.length]=crew.length;const hired=crew.length;crew.push(...jobs.filter(g=>!isStar(g.job)&&hasFigure(g)))
  // Those who were scanned come behind the others: they have a skin of their own.
- const present=[...new Set(crew.map(keyOf))].sort((a,b)=>+a.startsWith('scan-')-+b.startsWith('scan-')),drawn=present.filter(k=>!k.startsWith('scan-')),taken=present.slice(drawn.length).map(k=>scanFrames.get(k)!),known=new Map(present.map((k,i)=>[k,i])),stars=jobs.filter(g=>isStar(g.job)&&hasFigure(g)),own=[...crew.map(q=>known.get(keyOf(q))!),...stars.map((_,i)=>present.length+i)]
+ const present=[...new Set(crew.map(keyOf))].sort((a,b)=>+a.startsWith('scan-')-+b.startsWith('scan-')),drawn=present.filter(k=>!k.startsWith('scan-')),taken=present.slice(drawn.length).map(k=>frameFor(k)!),known=new Map(present.map((k,i)=>[k,i])),stars=jobs.filter(g=>isStar(g.job)&&hasFigure(g)),own=[...crew.map(q=>known.get(keyOf(q))!),...stars.map((_,i)=>present.length+i)]
  if(!stars.length&&(!present.length||most<=0))return undefined
  crew.push(...stars)
  const slots=most+90+crew.length-hired,team=drawn.map(k=>members.get(k)!),frames:(Shape|Frame|ScanFrame)[]=[...team.map(m=>m.shape),...taken,...stars.map(g=>packOf(g.job!)!.frame)]
@@ -439,7 +442,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
   // What somebody wears and how they are built is written once, when they get the line.
   if(dressed[slot]!==i){
    dressed[slot]=i;const v_=toneOf(p.phase),wear=(t:number,w:number)=>{D[row+t*4+3]=w},m=team[own[i]]?.eye
-   tone.setHex(p.cloth);put(53,tone.r*v_[0],tone.g*v_[1],tone.b*v_[2],p.size*flip);tone.setHex(p.alt??0);put(64,tone.r*v_[0],tone.g*v_[1],tone.b*v_[2],scan_?(p.alt===undefined?0:1)+(p.cloth===0xcfccc3?0:2):p.weave??0)
+   const worn_=scan_&&p.dressed,top_=worn_?worn_.top:p.cloth===0xcfccc3&&scan_?undefined:p.cloth,low_=worn_?worn_.legs:p.alt;tone.setHex(top_??0xcfccc3);put(53,tone.r*v_[0],tone.g*v_[1],tone.b*v_[2],p.size*flip);tone.setHex(low_??0);put(64,tone.r*v_[0],tone.g*v_[1],tone.b*v_[2],scan_?(low_===undefined?0:1)+(top_===undefined?0:2):p.weave??0)
    put(57,J[39],J[40],J[41],o.held);const crown=scan_&&folk!.crown(scanAt(i));put(63,crown?crown[0]:J[15],crown?crown[1]:J[16],crown?crown[2]:J[17],0);if(!scan_)put(65,J[25],abs(J[26]),p.phase*3.31%1,(.75+.5*(p.phase*5.77%1))*(p.job==='hand'||p.job==='crew'?.6:p.job==='lane'?.4:1));if(m)put(66,m[0],m[1],m[2],hair_[i])
    wear(58,girth(p.phase));wear(59,p.job?0:trousers(p.phase));wear(60,p.cloth!==0xcfccc3&&crewWho.includes(p.who??-1)&&p.figure?.startsWith('standing')?1:0);wear(61,buttons(p));wear(62,0)
     // The hair of a scan, and the two colours of the cap.
@@ -490,7 +493,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
  if(first)first.onBeforeShadow=(...a)=>{primes=0;first.onBeforeShadow=shade_!;shade_!.apply(first,a)}
  eachPicture(sc,(r,eye)=>{
   if(first)first.frustumCulled=true
-  shown[0]=shown[1]=cost.moving=0;folk?.begin(0);if(folk)folk.mesh.visible=false;stir.visible=false;live.nearEdge.value.set(0,1);mesh.visible=false;for(const b of bodies)b.mesh.visible=false
+  shown[0]=shown[1]=cost.moving=0;folk?.begin(0);folk?.hide();stir.visible=false;live.nearEdge.value.set(0,1);mesh.visible=false;for(const b of bodies)b.mesh.visible=false
   if(!nearFigures.on||!state.mood||!(eye instanceof T.PerspectiveCamera))return
   const e=eye.matrixWorld.elements;if(e[13]>400)return
   const t0=performance.now()
@@ -533,7 +536,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
    if(star){star.at(w,d,crew[i].x,crew[i].y,crew[i].z);data[at+55*4]=1;data[at+63*4+3]=0;if(w>=lines)lines=w+1;continue}
    data[at+55*4]=there[j];data[at+63*4+3]=third;if(level)data[at+55*4+3]%=2
    // Skin and cloth of a scan are finer than ours, so it keeps them a little longer.
-   const face=folk?scanAt(i):-1;if(face>=0){tri+=folk!.draw(0,w,face,d<6.5?0:d<24?1:2,holds(crew[i],w));if(w>=lines)lines=w+1;continue}
+   const face=folk?scanAt(i):-1;if(face>=0){tri+=folk!.draw(w,face,d,holds(crew[i],w));if(w>=lines)lines=w+1;continue}
    if(third<1){const l=level?2:d<found.round&&run[7]?6:0;draw(w,run[l],run[l+1])};if(third>0)draw(w,run[4],run[5])
    if(w>=lines)lines=w+1
    // Whoever is busy goes on the list of those that move, with the pose of a moment ago.
@@ -558,7 +561,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
   shown[1]=n;cast.needsUpdate=true;cost.shadow=tri;use(1)
  }
  if(folk){
-  folk.mesh.onBeforeShadow=(_r,_o,_eye,sun)=>{folk.begin(1);clipM.multiplyMatrices(sun.projectionMatrix,sun.matrixWorldInverse);for(let j=0;j<many;j++){const f=who[j]<storied?scanAt(who[j]):-1;if(f>=0&&inSun(crew[who[j]]))folk.draw(1,lineOf[who[j]],f,1,[])}folk.end(1);folk.use(1)}
+  for(const b of folk.books)b.mesh.onBeforeShadow=(_r,_o,_eye,sun)=>{clipM.multiplyMatrices(sun.projectionMatrix,sun.matrixWorldInverse);folk.shade(b,add=>{for(let j=0;j<many;j++){const f=who[j]<storied?scanAt(who[j]):-1;if(f>=0&&inSun(crew[who[j]]))add(lineOf[who[j]],f)}})}
  }
  // Where the people of the story are, for a camera that wants to cut to them.
  const q_=bearing(),gone=stars.map((g,k)=>{
@@ -570,7 +573,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
    return {x:p.x+p.size*s*ahead,y:p.y+p.size*(J[16]+.04+rise/(sum||1)+q_.bounce),z:p.z+p.size*c*ahead,yaw:p.yaw+min(1.2,max(-1.2,off))*(1-q_.look),mood,strong,seated:nature[i].seated}
   })
  });g.addEventListener('dispose',()=>{for(const f of gone)f()})
- if(folk)sc.add(folk.mesh)
+ if(folk)for(const b of folk.books)sc.add(b.mesh)
  sc.add(mesh);mesh.userData.cost=cost;mesh.userData.stars=bodies;mesh.visible=false
  // The thing in somebody's hands, at the moment of the last picture, in the world: where it is held, which way it lies and what is its upper side.
  const lines_=new Map(crew.map((g,i)=>[g,i]))

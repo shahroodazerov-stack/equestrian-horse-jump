@@ -80,6 +80,8 @@ export function redRoof(k:Works,p:{x:number,z0:number,z1:number,flags:readonly s
  const e0=.55,y0=5.85,r=-4.1,yr=7.15,e1=-D-1.5,y1=5.35,hip=2.1,E=L+.8
  const m=low?n:round(2*E/1.05);for(let i=0;i<m;i++){const a=-E+2*E*i/m,c=-E+2*E*(i+1)/m,X=(u:number)=>max(-E+hip,min(E-hip,u)),q=S[floor(3*lot(i,p.seed))];const F0=(u:number,d=0)=>f.at(u,y0+d,e0),F1=(u:number,d=0)=>f.at(X(u),yr+d,r),B0=(u:number,d=0)=>f.at(u,y1+d,e1)
   b.hue=[.92+.16*lot(i,p.seed,1),.92+.14*lot(i,p.seed,2),.92+.14*lot(i,p.seed,3)];b.leaf(q,F0(a),F0(c),F1(c),F1(a),[0,1,0]);b.leaf(q,F1(a),F1(c),B0(c),B0(a),[0,1,0])
+  // Seen from below it is raw sheet with forty years of dust on it.
+  if(i%3===0){const e=-E+2*E*min(m,i+3)/m,U=paint('zinc',0x3b3532);b.leaf(U,F0(e,-.05),F0(a,-.05),F1(a,-.05),F1(e,-.05),[0,-1,0]);b.leaf(U,F1(e,-.05),F1(a,-.05),B0(a,-.05),B0(e,-.05),[0,-1,0])}
   // The waves of the sheet, five to a metre and drawn as three.
   if(!low)for(let j=0;j<3;j++){const u=a+(j+.5)*(c-a)/3;b.bar(q,F0(u,.02),F1(u,.02),.12,.05,false);b.bar(q,F1(u,.02),B0(u,.02),.12,.05,false)}}
  b.hue=undefined;for(const e of [-1,1]){const A=f.at(e*E,y0,e0),B=f.at(e*E,y1,e1),T=f.at(e*(E-hip),yr,r);b.tri(S[0],A,B,T);b.tri(S[0],B,A,T)}
