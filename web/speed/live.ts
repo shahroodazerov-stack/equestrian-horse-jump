@@ -22,7 +22,7 @@ export function words(){
   `Card ${n(app.view.card.ms)} ms, ${app.view.gpu}`,
   `${calls} draws, ${n(triangles/1e6,2)} M triangles, ${gl.drawingBufferWidth} × ${gl.drawingBufferHeight}`,
   `Engine ${engineIs()}, ${n(engineMegabytes(),0)} MB`,
-  ...parts.slice(0,8).map(([k,v])=>`  ${k.padEnd(18)}${n(v,3)}`)
+  ...parts.slice(0,8).map(([k,v])=>`${n(v,3)}  ${k}`)
  ].join('\n')
 }
 let view:typeof app.view|undefined

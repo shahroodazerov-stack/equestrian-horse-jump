@@ -1,5 +1,5 @@
 // What moves around the ring and is not the pair, engine/stage in C++: waving
-// flags, prints in the sand, the light around the rider, wings that rock. The older ways in
+// flags, prints in the sand, the light around the rider, wings that rock, grass, which plants are in sight. The older ways in
 // script stay beside each for a browser without the engine and to compare with.
 import {lend,type Engine} from './engine'
 declare module './engine'{interface Exports{
@@ -9,6 +9,9 @@ declare module './engine'{interface Exports{
  eq_light_around(room:number,rays:number,near:number,sky:number):void
  eq_wings_find(positions:number,count:number,to:number,fence:number,which:number):number
  eq_wings_turn(built:number,which:number,count:number,moves:number,moving:number,out:number):void
+ eq_grass(squares:number,count:number,pattern:number,roots:number,metres:number,nx:number,nz:number,x0:number,z0:number,step:number,x:number,z:number,out:number,most:number):number
+ eq_rows_in_sight(balls:number,count:number,front:number,view:number,room:number):number
+ eq_rows_balls(matrices:number,count:number,world:number,shape:number,more:number,balls:number):void
 }}
 type Spot={x:number,y:number,z:number}
 type Attribute={array:ArrayLike<number>}
@@ -87,4 +90,37 @@ export function findWings(e:Engine,positions:Float32Array,to:ArrayLike<number>,w
 export function turnWings(e:Engine,built:Float32Array,which:Uint8Array|undefined,moves:Float32Array,moving:number,out:Float32Array,from:number){
  const n=built.length/3,b=room(e,256+13*n),f=b.f32,at=b.at+256;f.set(moves);f.set(built,64);if(which)b.u8.set(which,256+12*n)
  e.x.eq_wings_turn(at,which?at+12*n:0,n,b.at,moving,at);out.set(f.subarray(64,64+3*n),from)
+}
+
+// The roots of one ring of grass (web/nature/grass-tufts.ts) in the squares that script has
+// chosen. `cells` is the pattern, `metres` how far the way is, on a grid.
+export function grassRoots(e:Engine,cells:readonly Float32Array[],map:{route:Float32Array,nx:number,nz:number,x0:number,z0:number},step:number,most:number){
+ const squares=2048,all=cells.reduce((n,c)=>n+c.length,0),fixed=e.alloc(4*(all+map.route.length),'render'),room=e.alloc(28*squares+16*most,'render'),from:number[]=[]
+ let k=0;for(const c of cells){from.push(k/4);fixed.f32.set(c,k);k+=c.length}
+ fixed.f32.set(map.route,all);let n=0
+ return {
+  begin(){n=0},
+  // `cell`: which one of the pattern.
+  square(cell:number,x:number,z:number,keep:number,own:number,trodden:boolean){
+   if(n===squares)return
+   const f=room.f32,u=room.u32,at=7*n++;f[at]=x;f[at+1]=z;f[at+2]=keep;f[at+3]=own;u[at+4]=from[cell];u[at+5]=cells[cell].length>>2;u[at+6]=+trodden
+  },
+  grow(x:number,z:number,out:Float32Array){
+   const had=e.x.eq_grass(room.at,n,fixed.at,all>>2,fixed.at+4*all,map.nx,map.nz,map.x0,map.z0,step,x,z,room.at+28*squares,most)
+   out.set(room.f32.subarray(7*squares,7*squares+4*had));return had
+  },
+  free(){fixed.free();room.free()}
+ }
+}
+
+// How many of the first `all` balls are in sight or nearly, or -1 when one behind the first
+// `front` is in sight (web/in-sight.ts). planes: six of four numbers, reach: one for each.
+export function rowsInSight(e:Engine,balls:Float32Array,all:number,front:number,planes:Float32Array,reach:Float32Array,near:number){
+ const b=room(e,128+16*all),f=b.f32;f.set(planes);f.set(reach,24);f.set(balls.length===4*all?balls:balls.subarray(0,4*all),32)
+ return e.x.eq_rows_in_sight(b.at+128,all,Math.min(front,0x7fffffff),b.at,near)|0
+}
+// The balls of the first n rows of an instanced mesh. shape: the ball of what is drawn, x y z r.
+export function ballsOfRows(e:Engine,matrices:Float32Array,n:number,world:ArrayLike<number>,shape:ArrayLike<number>,more:number,balls:Float32Array){
+ const b=room(e,80+80*n),f=b.f32,out=20+16*n;f.set(world);f.set(shape,16);f.set(matrices.subarray(0,16*n),20)
+ e.x.eq_rows_balls(b.at+80,n,b.at,b.at+64,more,b.at+4*out);balls.set(f.subarray(out,out+4*n))
 }
