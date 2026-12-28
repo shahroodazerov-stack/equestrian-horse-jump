@@ -2,14 +2,26 @@
 // each ring: the bank of photographers in beige bibs at Baji Koen, the two men in black beside a rail of Shanghai, the buggy and the
 // hose on the grass at Horsley Park, crates under the wall of Markopoulo, the scaffold and the cases behind the boards in the desert.
 // The groups are those of ringside.ts. What stands inside the rail goes back as `things`, so that no horse is sent through it.
-import {crewCorner,cable,crane,edge,gear,mike,poles,press,ramp,remote,speaker,steward,tap,tv,backstage,type Put,type Stage} from './ringside'
+import {crewCorner,crane,edge,gear,mike,poles,press,ramp,remote,speaker,steward,tap,tv,backstage,type Put,type Stage} from './ringside'
 import {yard} from './yard'
 import type {Work} from '../parts'
+import {lot} from '../lived'
+import {paint} from '../surfaces'
 
 type Thing={x:number,z:number,r:number,h:number}
 type At=(x:number,z:number,by:number,turn?:number)=>[number,number,number]
 type Row=(k:Work,G:Put[],at:At,s:Stage)=>Thing[]|void
-const {PI,hypot}=Math
+const {PI,hypot,round,max}=Math
+// A cable as it falls off the drum: long lazy bends that do not repeat, never a kink. The points are where it is made fast.
+function cable({b,low}:Work,pts:readonly (readonly [number,number])[],{seed=1,y=0,r=.011}:{seed?:number,y?:number,r?:number}={}){
+ const knots:[number,number][]=[];for(let i=1;i<pts.length;i++){
+  const [a,c]=[pts[i-1],pts[i]],l=hypot(c[0]-a[0],c[1]-a[1]),n=max(2,round(l/2.1)),nx=(c[1]-a[1])/l,nz=(a[0]-c[0])/l
+  for(let j=i>1?1:0;j<=n;j++){const t=(j+(j>0&&j<n?.5*(lot([seed,i,j],2)-.5):0))/n,w=j===0||j===n?0:.42*(lot([seed,i,j])-.5);knots.push([a[0]+(c[0]-a[0])*t+nx*w,a[1]+(c[1]-a[1])*t+nz*w])}
+ }
+ const line:[number,number,number][]=[],of=(i:number)=>knots[max(0,Math.min(knots.length-1,i))],m=low?2:6
+ for(let i=0;i<knots.length-1;i++)for(let k=i?1:0;k<=m;k++){const t=k/m,[p,q,u,v]=[of(i-1),of(i),of(i+1),of(i+2)],at=(e:0|1)=>.5*(2*q[e]+(u[e]-p[e])*t+(2*p[e]-5*q[e]+4*u[e]-v[e])*t*t+(3*q[e]-p[e]-3*u[e]+v[e])*t*t*t);line.push([at(0),y+r*.8,at(1)])}
+ b.pipe(paint('fibre',0x17181a),line,r,low?3:5)
+}
 const rings:Partial<Record<number,Row>>={
  // Baji Koen, August 2021. Seven metres of asphalt go round the sand. Photographers have the corner by the way in, the crew sits in the
  // shade of the stands, and every camera has a black umbrella against the heat.
