@@ -17,6 +17,7 @@ const sent=new WeakMap<object,Sent>(),gone=new WeakMap<WebGLBuffer,Gone>(),asked
 // Buffers that three has thrown away while script may still want what is in them.
 let limbo:{buffer:WebGLBuffer,since:number}[]=[]
 
+export const onCard=(array:T.TypedArray)=>sent.has(array)
 // Before the first shape is sent.
 export function watch(r:T.WebGLRenderer){
  const g=r.getContext() as WebGL2RenderingContext;if(gl||!g.getBufferSubData)return
