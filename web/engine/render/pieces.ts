@@ -94,8 +94,15 @@ const row=(a:T.BufferAttribute|T.InterleavedBufferAttribute):Row=>{
  const i=a as T.InterleavedBufferAttribute,own=!i.isInterleavedBufferAttribute
  return {array:(own?(a as T.BufferAttribute).array:i.data.array) as Row['array'],size:Math.min(4,a.itemSize),from:own?0:i.offset,step:own?a.itemSize:i.data.stride,scale:a.normalized?1/largest(own?(a as T.BufferAttribute).array:i.data.array):1}
 }
-// A view into the file that a place came in would take the whole file along to the other core.
-const alone=(r:Row):Row=>r.array.byteLength<r.array.buffer.byteLength*.9?{...r,array:r.array.slice()}:r
+// The other core gets a copy of its own, for a view into the file that a place came in would take the whole file along. One large mesh is forty megabytes, and copied at once that held up a picture for 30 ms
+// in the first seconds of a ride. So a megabyte is copied at a time and the page breathes in between.
+const slice=1<<20,breath=()=>new Promise<void>(f=>setTimeout(f))
+type Numbers=Row['array']
+async function copy<A extends Numbers>(from:A,wanted:()=>boolean):Promise<A>{
+ const to=new (from.constructor as new(n:number)=>A)(from.length),step=Math.floor(slice/from.BYTES_PER_ELEMENT)
+ for(let i=0;i<from.length&&wanted();i+=step){to.set(from.subarray(i,i+step) as never,i);if(from.byteLength>slice/8)await breath()}
+ return to
+}
 // Leaves move in the wind and may not vanish one by one, or a hedge gets thin with distance.
 const leafy=(g:T.BufferGeometry,m:T.Material)=>'leaf' in g.attributes||m.alphaTest>0||m.alphaToCoverage||m.alphaHash
 // What of the list is drawn. Behind it may lie another one for the shadows (web/arena/glance.ts), which has its own ways.
@@ -166,9 +173,9 @@ export function refine(root:T.Object3D){
   known.set(g,'coming');report.waiting++
   let dropped=false;const gone=()=>{dropped=true;const p=known.get(g);if(p instanceof Pieces)p.free();known.delete(g)}
   g.addEventListener('dispose',gone)
-  const send=()=>{
+  const send=async()=>{
    if(dropped){report.waiting--;if(next.length)next.shift()!();else if(!waiting.size)rest();return}
-   const leaves=leafy(g,m),id=++number,was=versions(g),job:Heavy={id,count:position.count,position:{...alone(row(position)),size:3},normal:normal&&{...alone(row(normal)),size:3},uv:uv&&{...alone(row(uv)),size:2},more:more.map(alone),index:g.index?(g.index.array as Uint32Array).slice(...drawnOf(g)):undefined,prune:!leaves}
+   const leaves=leafy(g,m),id=++number,was=versions(g)
    waiting.set(id,(f:Fine)=>{
     report.waiting--
     if(dropped)return
@@ -180,8 +187,15 @@ export function refine(root:T.Object3D){
      report.meshes++;report.triangles+=f.report.triangles;report.ms+=f.report.ms
     })
    })
-   core?.postMessage(job,job.index?[job.index.buffer as ArrayBuffer]:[])
+   const to=core,wanted=()=>!dropped&&core===to,rows=[{...row(position),size:3},normal&&{...row(normal),size:3},uv&&{...row(uv),size:2},...more],copies=new Map<Numbers,Numbers>()
+   for(const r of rows)if(r&&!copies.has(r.array))copies.set(r.array,await copy(r.array,wanted))
+   const index=g.index&&wanted()?await copy((g.index.array as Uint32Array).subarray(...drawnOf(g)),wanted):undefined
+   if(core!==to)return
+   if(dropped){waiting.delete(id);report.waiting--;if(next.length)next.shift()!();else if(!waiting.size)rest();return}
+   const [at,out,on,...others]=rows.map(r=>r&&{...r,array:copies.get(r.array)!})
+   const job:Heavy={id,count:position.count,position:at!,normal:out,uv:on,more:others as Row[],index,prune:!leaves}
+   core?.postMessage(job,[...copies.values(),...index?[index]:[]].map(a=>a.buffer as ArrayBuffer))
   }
-  if(waiting.size)next.push(send);else send()
+  if(waiting.size)next.push(send);else void send()
  }
 }
