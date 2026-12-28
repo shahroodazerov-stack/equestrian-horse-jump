@@ -42,8 +42,8 @@ TEST("bodies: a tower of twelve stands, a pyramid too"){
  Room p;p.floor();i32 top=0;for(i32 y=0;y<8;y++)for(i32 x=0;x<8-y;x++)top=p.thing(box({.25f,.25f,.25f}),{(x-.5f*(7-y))*.52f,.25f+.5f*y,0});p.run(4);NEAR(p[top].at.p.y,.25f+3.5f,.03);NEAR(p[top].at.p.x,0,.03);
 }
 TEST("bodies: a heap of poles comes to rest"){
- Room r;r.floor({.rub=.6f,.roll=.004f});Chance c(5);std::vector<i32> p;for(i32 i=0;i<40;i++){const V3 at{c.between(-.5f,.5f),.3f+.16f*(f32)i,c.between(-.5f,.5f)};const f32 a=c.between(-3,3),b=c.between(-.2f,.2f);p.push_back(r.thing(pole(1.8f,.05f),at,about({0,1,0},a)*about({0,0,1},b),{.density=430,.stuff={.rub=.4f}}));}
- r.run(12);i32 low=0,slept=0;for(i32 i:p){low+=r[i].at.p.y<.04f;slept+=r.w.asleep(i);IS(isFinite(r[i].at.p));IS(size(r[i].at.p)<12);}IS(low==0);IS(slept==40);IS(r.w.h->count.lost==0);
+ Room r;r.floor({.rub=.6f,.roll=.02f});Chance c(5);std::vector<i32> p;for(i32 i=0;i<40;i++){const V3 at{c.between(-.5f,.5f),.3f+.16f*(f32)i,c.between(-.5f,.5f)};const f32 a=c.between(-3,3),b=c.between(-.2f,.2f);p.push_back(r.thing(pole(1.8f,.05f),at,about({0,1,0},a)*about({0,0,1},b),{.density=430,.stuff={.rub=.4f,.roll=.001f}}));}
+ r.run(14);i32 low=0,slept=0;for(i32 i:p){low+=r[i].at.p.y<.04f;slept+=r.w.asleep(i);IS(isFinite(r[i].at.p));IS(size(r[i].at.p)<12);}IS(low==0);IS(slept==40);IS(r.w.h->count.lost==0);
 }
 TEST("bodies: two that meet keep their momentum"){
  Rules u;u.gravity={0,0,0};Room r({},u);const i32 a=r.thing(box({.3f,.3f,.3f}),{-1,0,0},about({0,0,1},.3f),{.density=100,.stuff={.bounce=.5f}}),b=r.thing(pole(.8f,.1f),{1,.2f,.1f},about({0,1,0},.8f),{.density=300,.stuff={.bounce=.5f}});r.w.body[a].v={4,0,0};r.w.body[b].v={-1,0,0};

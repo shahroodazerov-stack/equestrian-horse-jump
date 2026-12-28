@@ -124,7 +124,9 @@ bool expand(const Diff&q,Simplex&s,Closest&o){
 }
 // Balls and capsules: the nearest points of two pieces of line. Lines that nearly touch would leave the search
 // above with no direction, and these are the legs of a horse against each other.
+static f32 thick(const Shape&s){return s.kind==Kind::Pole?s.half.y:s.round;}
 static Closest lines(const Shape&a,const Shape&b,const Pose&rel){
+ const f32 ra=thick(a),rb=thick(b);
  const V3 e=turn(rel.q,{b.half.x,0,0}),p{-a.half.x,0,0},d{2*a.half.x,0,0},q=rel.p-e,r=p-q,f=e*2;
  const f32 A=dot(d,d),B=dot(f,f),D=dot(f,r),C=dot(d,r),M=dot(d,f),den=A*B-M*M;f32 s,t;
  s=A<=0?0:B<=0?within(-C/A,0.f,1.f):den>1e-6f*A*B?within((M*D-C*B)/den,0.f,1.f):.5f;t=B>0?(M*s+D)/B:0;
@@ -132,11 +134,22 @@ static Closest lines(const Shape&a,const Shape&b,const Pose&rel){
  const V3 x=p+d*s,y=q+f*t;Closest o{};o.rounds=1;const f32 l=apart(x,y);
  if(l>1e-4f)o.n=(y-x)*(1/l);
  else{o.deep=true;V3 k=cross(d,f);if(size2(k)<1e-12f){const V3 u=A>0?d:f;V3 v;if(size2(u)>0)beside(unit(u),k,v);else k={0,1,0};}o.n=unit(k);if(dot(o.n,rel.p)<0)o.n=-o.n;}
- o.gap=dot(o.n,y-x)-a.round-b.round;o.a=x+o.n*a.round;o.b=y-o.n*b.round;return o;
+ o.gap=dot(o.n,y-x)-ra-rb;o.a=x+o.n*ra;o.b=y-o.n*rb;return o;
+}
+// Poles that cross touch with their sides, and there they are no different from capsules. Only where an end takes part
+// must the long way be gone. This is most of what happens when a fence comes down. false: ask the long way.
+static bool sides(const Shape&a,const Shape&b,const Pose&rel,f32 enough,Closest&o){
+ o=lines(a,b,rel);if(o.gap>enough)return true;// a capsule holds the pole, so the pole is at least as far
+ const auto beside_=[&](const Shape&s,V3 p,V3 n){
+  // The place must lie on the side, and out over the end must be a longer way than out over the side.
+  return s.kind!=Kind::Pole||(positive(n.x)<1e-3f&&positive(p.x)<s.half.x-s.round+most(-1.f,least(0.f,o.gap)));
+ };
+ return o.gap>-.8f*least(thick(a),thick(b))&&beside_(a,o.a,o.n)&&beside_(b,unturn(rel.q,o.b-rel.p),unturn(rel.q,o.n));
 }
 Closest closest(const Shape&a,const Shape&b,const Pose&rel,Hint*hint,f32 enough){
  if(a.kind<=Kind::Capsule&&b.kind<=Kind::Capsule)return lines(a,b,rel);
- const Diff q(a,b,rel);Closest o{};const f32 ra=a.round,rb=b.round,round=ra+rb;
+ Closest o{};if(a.kind<=Kind::Pole&&b.kind<=Kind::Pole&&sides(a,b,rel,enough,o))return o;
+ const Diff q(a,b,rel);o={};const f32 ra=a.round,rb=b.round,round=ra+rb;
  Simplex s;V3 v=hint&&size2(hint->way)>0?hint->way:rel.p;if(size2(v)<1e-12f)v={0,1,0};
  s.c[0]=q.at(-v);s.n=1;s.k[0]=1;v=s.c[0].w;f32 vv=dot(v,v);bool in=false;
  for(o.rounds=1;o.rounds<48;o.rounds++){
