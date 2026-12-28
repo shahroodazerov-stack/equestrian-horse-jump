@@ -13,9 +13,11 @@ import {photographed} from '../daylit'
 import {diffuseProbe,horizonColour,shareDiffuse,skyProbe,standLine} from '../photo-sky'
 import {followSun} from '../sun'
 import {shareSun,softRadius} from '../sun-shadow'
+import {lampRig} from '../engine/render/lamps'
 import {houseLights,nearAir} from './air'
 import {conditionsOf} from './conditions'
 import {pairIn} from './contact'
+import {floodAxis,lampsOf} from './floods'
 import {lampAxis,spotFor} from './places'
 
 houseLights()
@@ -116,11 +118,14 @@ export function nightfall(sc:T.Scene,c:Course,key:T.DirectionalLight,rim:T.Direc
   sc.environment=surround;sc.environmentIntensity=1
   sc.add(diffuseProbe(surround,1));sc.remove(sky)
   // Masts on both sides: two soft shadows. A single hard one was that of an afternoon sun.
-  lamp(key,[.97,1,1.04],3.6);lamp(rim,[.97,1,1.04],2.7);key.shadow.intensity=bankShade.takes
-  rim.position.copy(lampAxis(-1,1));sc.userData.twoMasts=rich?[bank(sc,rim,lampAxis(-1,1))]:[]
+  const own=spotFor(c)?.floods,back=own?floodAxis(own.list[own.rim]):undefined,axis_=back?new T.Vector3(back.x,back.y,back.z).setLength(50):lampAxis(-1,1)
+  lamp(key,[.97,1,1.04],own?.strength[0]??3.6);lamp(rim,[.97,1,1.04],own?.strength[1]??2.7);key.shadow.intensity=bankShade.takes
+  // Where the lamps of the place are known, half of the light comes from them and ends where their beams end.
+  if(own)lampRig(sc,lampsOf(own),{ground:own.ground,box:[[-60,0,-70],[60,16,76]]})
+  rim.position.copy(axis_);sc.userData.twoMasts=rich?[bank(sc,rim,axis_)]:[]
   sc.userData.exposure=1.55
   sc.userData.ambient=rig.sky/Math.PI
-  return new T.FogExp2(horizonColour(plate,rig.sky).multiplyScalar(.55),2+rig.haze)
+  return new T.FogExp2(horizonColour(plate,rig.sky).multiplyScalar(.55),(own?8:2)+rig.haze)
  }
  if(row==='lamps'){
   // Four masts. The one behind the television cameras gives two thirds of the light, as at a
@@ -135,10 +140,17 @@ export function nightfall(sc:T.Scene,c:Course,key:T.DirectionalLight,rim:T.Direc
   const surround=skyProbe(photo.plate,photo.rig,new T.Vector3(0,1,0),{ground:floor,total:3.1,stands:standLine(c),crowd:[.085,.083,.082]})
   sc.environment=surround;sc.environmentIntensity=1
   sc.add(diffuseProbe(surround,1));sc.remove(sky)
-  const all=[key,rim],moving:Follow[]=[]
-  for(let i=0;i<2;i++){const l=new T.DirectionalLight();l.name='Bank of lamps';sc.add(l,l.target);all.push(l)}
+  const all=[key,rim],moving:Follow[]=[],own=spotFor(c)?.floods
+  // The masts that stand there: the light falls off with the way it has come, and two banks throw the shadow.
+  if(own){
+   const back=floodAxis(own.list[own.rim]),axis=new T.Vector3(back.x,back.y,back.z).setLength(50)
+   lamp(key,[1.06,1,.89],own.strength[0]);lamp(rim,[1.09,1,.84],own.strength[1]);rim.position.copy(axis)
+   if(!rim.target.parent)sc.add(rim.target)
+   if(rich)moving.push(bank(sc,rim,axis))
+   lampRig(sc,lampsOf(own),{ground:own.ground,box:[[-60,0,-70],[60,16,76]]})
+  }else for(let i=0;i<2;i++){const l=new T.DirectionalLight();l.name='Bank of lamps';sc.add(l,l.target);all.push(l)}
   // The key follows the horse already, see web/venue/light.ts.
-  for(const [i,[side,end]] of ([[1,-1],[-1,1],[-1,-1],[1,1]] as const).entries()){
+  if(!own)for(const [i,[side,end]] of ([[1,-1],[-1,1],[-1,-1],[1,1]] as const).entries()){
    const l=all[i],tone=side<0?[1.02,1,.95]:[.97,1,1.03]
    lamp(l,tone as [number,number,number],[5.2,2.2,2.0,.9][i])
    if(!i)continue
@@ -152,7 +164,7 @@ export function nightfall(sc:T.Scene,c:Course,key:T.DirectionalLight,rim:T.Direc
   if(air)air.extinction*=.25+.75*Math.min(1,conditionsOf(c).rain*1.6+conditionsOf(c).mist)
   sc.userData.exposure=1.5
   sc.userData.ambient=.10
-  return new T.FogExp2(0x05070b,3+photo.rig.haze)
+  return new T.FogExp2(0x05070b,(own?7:3)+photo.rig.haze)
  }
  if(row==='final'){
   // White from the bridges, a little warm against a cool dark house. The house lights are down
@@ -185,7 +197,8 @@ export function show(sc:T.Scene,c:Course,low:boolean){
   // Mountains and towers bring an air of their own and never ask the shared one
   // for the dark. They get it here. Windows with a lamp behind them keep their light:
   // a town that is black from end to end looks like a hole in the picture.
-  const seen=new Set<T.Material>()
+  // Its own masts are aimed at the ring, and the fields behind the last tent are black.
+  const seen=new Set<T.Material>(),far_=spotFor(c)?.floods?'0.,30.':'16.,120.'
   sc.traverse(o=>{
    if(!(o instanceof T.Mesh)||!(o.material instanceof T.MeshStandardMaterial)||seen.has(o.material)||!Object.hasOwn(o.material,'onBeforeCompile'))return
    const m=o.material,first=m.onBeforeCompile,key=m.customProgramCacheKey();seen.add(m)
@@ -199,9 +212,9 @@ export function show(sc:T.Scene,c:Course,low:boolean){
     if(s.fragmentShader.includes('totalEmissiveRadiance+=glow;'))s.fragmentShader=s.fragmentShader.replace('totalEmissiveRadiance+=glow;',`{vec3 w_=cameraPosition-vViewPosition*mat3(viewMatrix),c_=floor(w_/vec3(4.,3.8,4.));float r_=fract(sin(dot(c_,vec3(12.9898,78.233,37.719)))*43758.5453);
      totalEmissiveRadiance+=glow*mix(1.,step(.82,r_)*(.3+1.5*fract(r_*57.))+.04,smoothstep(60.,220.,length(w_.xz)));}`)
     if(m.fog&&s.fragmentShader.includes('#include <fog_fragment>'))return
-    s.fragmentShader=s.fragmentShader.replace(/\}\s*$/,' {float dark_=mix(1.,.035,smoothstep(16.,120.,length(max(abs((cameraPosition-vViewPosition*mat3(viewMatrix)).xz)-vec2(43.5,58.5),0.))));gl_FragColor.rgb=max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*dark_+totalEmissiveRadiance;}\n}')
+    s.fragmentShader=s.fragmentShader.replace(/\}\s*$/,` {float dark_=mix(1.,.035,smoothstep(${far_},length(max(abs((cameraPosition-vViewPosition*mat3(viewMatrix)).xz)-vec2(43.5,58.5),0.))));gl_FragColor.rgb=max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*dark_+totalEmissiveRadiance;}\n}`)
    }
-   m.customProgramCacheKey=()=>key+'night'
+   m.customProgramCacheKey=()=>key+'night'+far_
   })
   if(follow.length)ringOnly(sc)
   return ahead(sc,follow)

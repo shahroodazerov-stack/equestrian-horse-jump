@@ -69,7 +69,7 @@ const rows:Row[]=[
 export const makes=['b','n','a','t','k','p','x','i'] as const
 export type Make=typeof makes[number]
 //                    Athens Aachen  Calgary Dublin  Rome    Paris   Monaco  Doha
-const uprights:string[]=['b','xntb','kxnb','bnxi','pnxb','ixnb','xtab','xbit',
+const uprights:string[]=['b','xntb','kxnb','bnxi','pnxb','ixnb','nnnn','xbit',
  // Geneva London Hickstead Versailles Chantilly La Baule Hamburg Stockholm
  'tabx','xbni','nbxk','ibxn','bxni','bnxt','tnax','nxab',
  // St. Gallen Rotterdam Falsterbo Wellington Miami New York Mexico Rio

@@ -1,0 +1,41 @@
+// What is printed on the wings of a touring show: dials, letters one above the other, the marks of the firms that
+// pay for a fence. All of them are marks of this game (sponsors.ts), in the places and colours of the real ones.
+// Cells of an eighth of the sheet, y upwards; a tall cell runs from 0 to its height in widths.
+type Pen=CanvasRenderingContext2D
+type P=readonly [number,number]
+export type Cell=[x:number,y:number,w:number,h:number,paint:(c:Pen,r:()=>number,w:number,h:number)=>void]
+const {PI,sin,cos}=Math
+const poly=(c:Pen,k:string,p:readonly P[])=>{c.fillStyle=k;c.beginPath();for(const [x,y] of p)c.lineTo(x,y);c.closePath();c.fill()}
+const disc=(c:Pen,k:string,x:number,y:number,a:number,b=a)=>{c.fillStyle=k;c.beginPath();c.ellipse(x,y,a,b,0,0,2*PI);c.fill()}
+const ring=(c:Pen,k:string,w:number,x:number,y:number,r:number)=>{c.strokeStyle=k;c.lineWidth=w;c.beginPath();c.arc(x,y,r,0,2*PI);c.stroke()}
+const say=(c:Pen,t:string,x:number,y:number,s:number,ink:string,font:string,w=9,flat=1)=>{c.save();c.translate(x,y);c.scale(.01*flat,-.01);c.font=font.replace('SIZE',s*100+'px');c.textAlign='center';c.textBaseline='middle';c.fillStyle=ink;const m=c.measureText(t).width*.01*flat;if(m>w)c.scale(w/m,1);c.fillText(t,0,0);c.restore()}
+const sans='760 SIZE "Archivo Variable",Archivo,sans-serif',serif='640 SIZE Besley,Georgia,serif'
+// A pennant on its staff, the mark of the yard in the harbour.
+const pennant=(c:Pen,k:string,x:number,y:number,s:number)=>{poly(c,k,[[x-.62*s,y+.42*s],[x+.70*s,y+.10*s],[x-.62*s,y-.22*s]]);c.fillRect(x-.76*s,y-.62*s,.09*s,1.10*s)}
+const horse=(c:Pen,k:string,x:number,y:number,s:number)=>{for(const [a,b,w] of [[0,0,.16],[.20,-.16,.13],[.42,-.30,.10]] as const){c.strokeStyle=k;c.lineWidth=w*s;c.lineCap='butt';c.beginPath();c.moveTo(x-.62*s+a*s,y+.44*s+b*.4*s);c.quadraticCurveTo(x-.1*s+a*s*.6,y+.30*s+b*s*.7,x+.66*s,y+(.34+b*1.5)*s);c.stroke()}}
+export type Firm={town:string,firm:string,paint:string,second:string,name:string,accent:string}
+export function tour(o:Firm):Record<string,Cell>{
+ const {town,firm,paint,second,name,accent}=o
+ return {
+  dial:[0,6,2,2,c=>{
+   c.fillStyle=paint;c.fillRect(0,0,1,1);ring(c,'#f4f4f0',.022,.5,.5,.478);disc(c,'#aeb4b9',.5,.5,.42);const g=c.createLinearGradient(.2,.9,.8,.1);g.addColorStop(0,'#f8f9f9');g.addColorStop(.45,'#c4cace');g.addColorStop(1,'#eef0f0');c.fillStyle=g;c.beginPath();c.arc(.5,.5,.395,0,2*PI);c.fill();ring(c,'#6d7479',.006,.5,.5,.355)
+   for(let i=0;i<60;i++){const a=i*PI/30,l=i%5?.012:.030;c.strokeStyle='#1c2330';c.lineWidth=i%5?.004:.010;c.beginPath();c.moveTo(.5+.350*sin(a),.5+.350*cos(a));c.lineTo(.5+(.350-l)*sin(a),.5+(.350-l)*cos(a));c.stroke()}
+   for(let i=1;i<=12;i++){const a=i*PI/6;say(c,String(i),.5+.275*sin(a),.5+.275*cos(a),.082,'#1c2330',sans)}
+   for(const [t,l,w] of [[10*PI/6+PI/14,.17,.022],[2*PI*.14,.26,.014]] as const){c.strokeStyle='#22314f';c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(.5-.04*sin(t),.5-.04*cos(t));c.lineTo(.5+l*sin(t),.5+l*cos(t));c.stroke()}disc(c,'#22314f',.5,.5,.018)}],
+  ring:[2,6,2,2,c=>{c.fillStyle=paint;c.fillRect(0,0,1,1);ring(c,'#f4f4f0',.022,.5,.5,.478);pennant(c,'#f4f4f0',.5,.52,.34)}],
+  mark:[4,6,2,2,c=>{c.fillStyle='#f7f6f2';c.fillRect(0,0,1,1);horse(c,accent,.5,.56,.46);say(c,town,.5,.20,.085,accent,sans,.8)}],
+  ball:[6,6,2,2,(c,r)=>{c.fillStyle='#2a1712';c.fillRect(0,0,1,1);disc(c,'#8c1d14',.5,.5,.47);for(let i=0;i<9;i++){const a=i*PI*2/9,x=.5+.27*cos(a),y=.5+.27*sin(a);c.strokeStyle=i%2?'#e8622c':'#d2321c';c.lineWidth=.030;c.beginPath();c.arc(x,y,.10+.02*r(),a,a+4.2);c.stroke();c.lineWidth=.016;c.beginPath();c.arc(x,y,.05,a+2,a+6);c.stroke()}ring(c,'#1d0f0b',.030,.5,.5,.47);disc(c,'#e8622c',.5,.5,.06);ring(c,'#d2321c',.018,.5,.5,.12)}],
+  cross:[0,2,2,4,(c,_r)=>{c.fillStyle='#1f4fa3';c.fillRect(0,0,1,2);poly(c,'#f5f5f1',[[0,.42],[.13,.42],[1,1.50],[1,1.66],[.87,1.66],[0,.58]]);poly(c,'#f5f5f1',[[1,.42],[.87,.42],[0,1.50],[0,1.66],[.13,1.66],[1,.58]]);poly(c,'#1a3f86',[[.36,1.04],[.5,1.215],[.64,1.04],[.5,.865]]);horse(c,'#f5f5f1',.5,1.78,.22);say(c,town,.5,.27,.14,'#f5f5f1',sans,.86);say(c,firm,.5,.12,.075,'#f5f5f1',sans,.86)}],
+  letters:[2,0,1,6,c=>{c.fillStyle='#f7f6f1';c.fillRect(0,0,1,6);const t=[...town.slice(0,8)],s=5.7/t.length;t.forEach((l,i)=>say(c,l,.5,5.85-s*(i+.5),Math.min(1.02,s*1.06),accent,sans,.86))}],
+  crest:[3,3,2,3,c=>{
+   c.fillStyle='#f7f6f1';c.fillRect(0,0,1,1.5);const x0=.30,x1=.70,y0=.36,y1=1.06;c.save();c.beginPath();c.moveTo(x0,y1);c.lineTo(x1,y1);c.lineTo(x1,.62);c.quadraticCurveTo(x1,.42,.5,y0);c.quadraticCurveTo(x0,.42,x0,.62);c.closePath();c.fillStyle='#f7f6f1';c.fill();c.clip()
+   for(let i=-1;i<6;i++)for(let j=-1;j<5;j++){const x=x0+i*.114,y=y0+j*.21;poly(c,'#c4202b',[[x,y],[x+.057,y+.105],[x+.114,y],[x+.057,y-.105]])}c.restore()
+   c.strokeStyle='#b08a3c';c.lineWidth=.014;c.beginPath();c.moveTo(x0,y1);c.lineTo(x1,y1);c.lineTo(x1,.62);c.quadraticCurveTo(x1,.42,.5,y0);c.quadraticCurveTo(x0,.42,x0,.62);c.closePath();c.stroke();ring(c,'#b08a3c',.012,.5,.74,.455);say(c,town,.5,.13,.105,'#9b7a36',serif,.8)}],
+  poster:[3,0,2,3,c=>{c.fillStyle='#17181a';c.fillRect(0,0,1,1.5);c.strokeStyle='#e9e4d6';c.lineWidth=.012;c.strokeRect(.06,.06,.88,1.38);poly(c,'#e9e4d6',[[.5,1.30],[.70,1.18],[.70,.94],[.5,.80],[.30,.94],[.30,1.18]]);poly(c,'#17181a',[[.5,1.22],[.63,1.14],[.63,.98],[.5,.89],[.37,.98],[.37,1.14]]);say(c,town,.5,.62,.135,'#e9e4d6',sans,.78);say(c,'JUMP-OFF',.5,.46,.085,'#e9e4d6',sans,.78);const g=c.createLinearGradient(0,.1,0,.4);g.addColorStop(0,'#c2571b');g.addColorStop(1,'#17181a');c.fillStyle=g;c.fillRect(.072,.072,.856,.32)}],
+  firm:[5,2,2,4,c=>{c.fillStyle='#f7f7f3';c.fillRect(0,0,1,2);c.save();c.translate(.5,1.42);c.rotate(PI/4);c.fillStyle='#f0b51d';c.fillRect(-.13,-.13,.26,.26);c.fillStyle='#f7f7f3';c.fillRect(-.055,-.055,.11,.11);c.restore();say(c,name,.5,1.03,.21,second,sans,.80);c.save();c.beginPath();c.rect(0,0,1,.72);c.clip();for(const [k,q] of [[second,.70],['#f7f7f3',.60],['#f0b51d',.50],['#f7f7f3',.38],[second,.28]] as const)disc(c,k,.5,.02,q*.72);c.restore()}],
+  band:[5,0,3,1,c=>{c.fillStyle='#f6f5f0';c.fillRect(0,0,1,1);say(c,firm,.5,.5,.66,paint,serif,.9,1/3)}],
+  bandTown:[5,1,3,1,c=>{c.fillStyle='#f6f5f0';c.fillRect(0,0,1,1);say(c,town,.5,.5,.72,accent,sans,.9,1/3)}],
+  name:[7,2,1,1,c=>{c.fillStyle=paint;c.fillRect(0,0,1,1);say(c,firm,.5,.5,.24,'#f4f4f0',serif,.86)}],
+  plank:[7,3,1,3,c=>{c.fillStyle='#f0b51d';c.fillRect(0,0,1,3)}]
+ }
+}

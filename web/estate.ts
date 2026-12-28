@@ -237,7 +237,7 @@ const facadeMap=`
    }else if(style==5.){
     // Balconies: a pale slab edge, a rail, and shade behind.
     // Some bays carry a balcony the full width; others are plain wall with a window.
-    float flush=step(.7,h1(cu*1.71+seed*29.))*step(2.5,cols),party=flush>.5?1.05:w*.5-.14,rec=mix(1.35,.16,flush),hole=inside(max(abs(fu)-party,max(mix(.24,.95,flush)-fv,fv-(s-mix(.02,.62,flush)))),px);
+    float flush=step(${'FLUSH'},h1(cu*1.71+seed*29.))*step(2.5,cols),party=flush>.5?1.05:w*.5-.14,rec=mix(1.35,.16,flush),hole=inside(max(abs(fu)-party,max(mix(.24,.95,flush)-fv,fv-(s-mix(.02,.62,flush)))),px);
     float slab=inside(max(abs(fu)-party,fv-.24),px)*(1.-flush);
     float lit=smoothstep(-px-.05,px+.05,(s-.02)-fv-rec*drop_.y)*smoothstep(-.1,.1,party-abs(fu+rec*drop_.x));
     float door=max(flush,inside(max(abs(fu)-party*.6,fv-2.35),px));float calm=smoothstep(.07,.30,px);vec3 back=mix(vTint.rgb*.82,vec3(.045,.06,.07),door);
@@ -299,14 +299,14 @@ export function buildings(sc:T.Object3D,list:Building[],region:Region,sun:T.Vect
   Object.assign(s.uniforms,{walls:{value:sheet[0]},wallsN:{value:sheet[1]},sunAt:{value:sun},night:{value:Number(night)},shutter:{value:shutter}})
   s.vertexShader='attribute vec4 at_,kind_,tint_;attribute vec3 trim_;attribute float far_;varying vec4 vAt,vKind,vTint;varying vec3 vTrim,place_,wallN;varying float spread;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvAt=at_;vKind=kind_;vTint=tint_;vTrim=trim_;spread=far_;wallN=normal;place_=(modelMatrix*vec4(transformed,1.)).xyz;')
   s.fragmentShader='uniform vec3 shutter;\n'+facade.replace('uniform vec3 murk_;','')+s.fragmentShader
-   .replace('#include <map_fragment>',facadeMap.replace("SHUTTERS",region.shutter===undefined?'0.':'1.'))
+   .replace('#include <map_fragment>',facadeMap.replace("SHUTTERS",region.shutter===undefined?'0.':'1.').replace('FLUSH',(region.balconies??.7).toFixed(2)))
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(roughly,mix(.05,.34,blur),glassy);')
    .replace('#include <normal_fragment_maps>',`{vec3 t_=normalize(vec3(-wallN.z,0.,wallN.x)+vec3(1e-4,0.,0.)),b_=cross(wallN,t_);float k_=mix(.8*(1.-smoothstep(60.,220.,vViewPosition.z)),1.,glassy);normal=normalize(normal+mat3(viewMatrix)*(t_*lean.x+b_*lean.y)*k_);}`)
    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor=mix(vec3(.03),vec3(mirror),glassy);material.specularF90=mix(.35,1.,glassy);')
    .replace('#include <aomap_fragment>','reflectedLight.directDiffuse*=sunlit;reflectedLight.directSpecular*=sunlit*mix(.35,1.,glassy);reflectedLight.indirectDiffuse*=crease;reflectedLight.indirectSpecular*=mix(.3,1.,glassy);totalEmissiveRadiance+=glow;')
    .replace('#include <fog_fragment>',veil(murk))
  }
- mat.customProgramCacheKey=()=>'estate'+murk+(region.shutter===undefined?'':'s')
+ mat.customProgramCacheKey=()=>'estate'+murk+(region.shutter===undefined?'':'s')+(region.balconies??'')
  const m=new T.Mesh(g,mat);m.name=name;m.castShadow=scale===1;m.receiveShadow=scale===1;m.frustumCulled=false;sc.add(m)
  return m
 }

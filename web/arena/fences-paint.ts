@@ -3,6 +3,7 @@
 import type * as T from 'three'
 import {canvasTexture,rand} from '../mesh'
 import {azulejo} from './azulejo'
+import {tour} from './real/jump-art'
 type Pen=CanvasRenderingContext2D
 type P=[number,number]
 const {PI,sin,cos,floor,min}=Math
@@ -75,6 +76,8 @@ const prairie=(c:Pen,r:()=>number,half:0|1)=>{
 // unit square.
 type Cell=[number,number,number,number,(c:Pen,r:()=>number,w:number,h:number)=>void]
 const sheets:Record<number,Record<string,Cell>>={
+ // Monaco: the boards that a tour brings along.
+ 6:tour({town:'MONACO',firm:'RIVAROLA',paint:'#18284a',second:'#1f4fa3',name:'GERVASI',accent:'#c9241c'}),
  // Calgary: one picture for a whole fence, in two halves, as a sign painter does it: flat inks,
  // one light, a dark line where two of them meet. The sky stands on the upper edge.
  2:{west:[0,4,8,4,(c,r)=>prairie(c,r,0)],east:[0,0,8,4,(c,r)=>prairie(c,r,1)]},
@@ -158,7 +161,7 @@ export const hasArt=(site:number)=>!!sheets[site]
 const standing=new Map<string,T.CanvasTexture>()
 export function artwork(site:number,low=false){
  const key=site+(low?' low':''),had=standing.get(key);if(had)return had
- const px=low?512:site===5||site===2?2*S:S
+ const px=low?512:site===5||site===2||site===6?2*S:S
  const t=canvasTexture(px,px,c=>{
   for(const [i,[x,y,w,h,paint]] of Object.values(sheets[site]).entries()){
    c.save();c.setTransform(px/8*w,0,0,-px/8*w,px/8*x,px-px/8*y);c.beginPath();c.rect(0,0,1,h/w);c.clip()

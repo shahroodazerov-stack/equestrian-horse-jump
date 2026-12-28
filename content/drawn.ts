@@ -24,10 +24,13 @@ export type Turn=[radius:number,first:1|-1,second:1|-1]
 export type Drawn={at:Pose[],turns:Turn[]}
 // `question` is what the player reads about the course before he rides it.
 // `home` is how far the finish stands behind the last fence, 16 m where nothing is said.
-export type Design={id:string,name:string,question:string,mode?:number,home?:number,lines:Fence[][]}
+export type Design={id:string,name:string,question:string,mode?:number,home?:number,lines:Fence[][],
+ // In a ring that is hardly wider than a hall the turn begins sooner behind a fence and ends nearer to the next.
+ short?:true}
 // Metres that stay straight behind a fence and in front of the next. Less on a curve
 // that is itself the question.
-const leave=7,meet=11,meetMore=13.5,curve=[4.5,6]
+const usual={leave:7,meet:11,more:13.5,curve:[4.5,6]},shorter={leave:4.4,meet:7.6,more:9,curve:[3.6,5]}
+export const roomOf=(d:Pick<Design,'short'>)=>d.short?shorter:usual
 const top=1.45,wide=3.6,run=16
 const turnAngle=(degrees:number)=>Math.PI/2-degrees*Math.PI/180
 // Metres of each fence from the first of its line.
@@ -41,7 +44,7 @@ export function placed(d:Design,p:Drawn,to=d.lines.length):Placed[]{
  for(const [i,row] of d.lines.slice(0,to).entries()){
   const f=row[0]
   if(!f.bend||!i){const [x,y,q]=p.at[i];out.push(way([x,y],turnAngle(q)));continue}
-  const was=out[i-1],last=d.lines[i-1],[r,hand]=p.turns[i],arc=whole[f.bend-1]+(f.more??0)-curve[0]-curve[1]
+  const was=out[i-1],last=d.lines[i-1],[r,hand]=p.turns[i],{curve}=roomOf(d),arc=whole[f.bend-1]+(f.more??0)-curve[0]-curve[1]
   const from=ahead(was.p,was.d,stations(last).at(-1)!+(last.at(-1)!.l??0)+curve[0]),a=was.a+hand*arc/r
   const to:P=[from[0]+r*hand*(Math.sin(a)-Math.sin(was.a)),from[1]-r*hand*(Math.cos(a)-Math.cos(was.a))]
   out.push(way(ahead(to,[Math.cos(a),Math.sin(a)],curve[1]),a))
@@ -50,7 +53,7 @@ export function placed(d:Design,p:Drawn,to=d.lines.length):Placed[]{
 }
 // The way from the line before to line i, as the plan has it or with other hands.
 export function joined(d:Design,p:Drawn,i:number,lines=placed(d,p),[r,first,second]=p.turns[i],every?:number){
- const to=lines[i],was=lines[i-1],row=d.lines[i-1],bend=d.lines[i][0].bend,into=bend?curve[1]:d.lines[i][0].part?meetMore:meet
+ const to=lines[i],was=lines[i-1],row=d.lines[i-1],bend=d.lines[i][0].bend,{leave,meet,more,curve}=roomOf(d),into=bend?curve[1]:d.lines[i][0].part?more:meet
  const from=ahead(was.p,was.d,(bend?curve[0]:leave)+(row.at(-1)!.l??0)+stations(row).at(-1)!),near=ahead(to.p,to.d,-into)
  if(bend){
   const turn=to.a-was.a,n=Math.ceil(Math.abs(turn)*r/(every??.45)),s=Math.sign(turn),w:P[]=[]
@@ -72,7 +75,7 @@ export function draw(d:Design,p:Drawn,every?:number):Course|undefined{
  }
  const finish=ahead(end,off,d.home??run);route.push(...straight(end,finish,off,every),finish);g.push(gate(finish,off,num+1))
  const clean=route.filter((q,i)=>!i||len(q,route[i-1])>1e-6),metres=length(clean)
- return {id:d.id,name:d.name,question:d.question,mode:d.mode??0,night:false,route:clean,g,spawn:[start[0],-54],yaw:0,len:metres,limit:Math.ceil(metres/5.56)}
+ return {id:d.id,name:d.name,question:d.question,mode:d.mode??0,night:false,route:clean,g,spawn:[start[0],-54],yaw:0,len:metres,limit:Math.ceil(metres/(d.short?5.3:5.56))}
 }
 // The courses of a venue that has its own: Grand Prix, speed class, classic and derby.
 // The number in their ids is 100 more than that of the venue, so that the courses

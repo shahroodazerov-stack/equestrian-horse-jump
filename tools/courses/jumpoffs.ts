@@ -4,18 +4,20 @@
 import {spawn} from 'node:child_process'
 import {readFileSync,writeFileSync} from 'node:fs'
 import {coursesAt,stops} from '../../content/circuit'
-import {build,groups} from '../../content/jumpoff'
+import {build,groups,shortWays} from '../../content/jumpoff'
+import {drawnFor} from '../../content/small'
 import type {Course} from '../../content/courses'
 import {empty} from '../../web/sim'
 import {Run} from '../../web/run'
 
 const wasm=new WebAssembly.Module(readFileSync(new URL('../../public/ride.wasm',import.meta.url)))
-// One round without touching the pace, and one that asks for more all the way.
+// One round without touching the pace, and one that asks for more all the way. In a ring hardly
+// wider than a hall both take the horse together in the turns: who does not has no balance left after half of the course.
 export function rides(c:Course):{calm:number,quick:number,time:number}{
- let calm=0,quick=0,time=0
+ let calm=0,quick=0,time=0;const held=drawnFor(c.id)?.tight?.4:0
  for(const horse of [0,1,2])for(const push of [false,true]){
   const run=new Run(wasm,c,horse,0)
-  for(let i=0;i<c.limit*170&&!run.finished;i++){const cmd=empty();cmd[6]=0;if(i<3)cmd[5]=1;if(push&&horse!==1&&Math.abs(run.s[32])<.25)cmd[2]=1;run.step(cmd)}
+  for(let i=0;i<c.limit*170&&!run.finished;i++){const cmd=empty();cmd[6]=0;if(i<3)cmd[5]=1;if(push&&horse!==1&&Math.abs(run.s[32])<.25)cmd[2]=1;if(held&&Math.abs(run.s[32])>.32)cmd[3]=held;run.step(cmd)}
   const r=run.finish().result,ok=r.status===1&&!r.score;if(push){quick+=Number(ok);time+=r.time/3}else calm+=Number(ok)
  }
  return {calm,quick,time}
@@ -35,7 +37,7 @@ export function choose(c:Course):number[]|undefined{
  // Two thirds of the first round, and turns that were not there before.
  const built=list.flatMap(q=>{const j=build(c,q.keep,all);return j?[{keep:q.keep,j,z:q.z-Math.abs(j.len/c.len-.63)*14}]:[]}).sort((a,b)=>b.z-a.z)
  let spare:typeof built[number]|undefined
- for(const q of built.slice(0,120)){const r=rides(q.j);if(r.calm===3&&r.quick>=2)return q.keep;if(r.calm===3)spare??=q}
+ for(const q of built.slice(0,120)){const r=rides(q.j);const dare=!drawnFor(c.id)?.tight||shortWays(c,q.j).some(w=>w.metres>3);if(r.calm===3&&r.quick>=2&&dare)return q.keep;if(r.calm===3)spare??=q}
  return spare?.keep
 }
 const self=process.argv[1]?.endsWith('jumpoffs.ts'),part=process.env.PART

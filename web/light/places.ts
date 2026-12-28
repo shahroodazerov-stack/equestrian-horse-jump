@@ -12,6 +12,7 @@ import type {Course} from '../../content/courses'
 import type {Rig} from '../photo-sky'
 import {V} from '../mesh'
 import type {Mood,MoodName} from './moods'
+import {floodAxis,floods,type Floods} from './floods'
 import {skyKind} from './skies'
 
 export type Spot={
@@ -30,6 +31,7 @@ export type Spot={
  veil?:number                      // how soft the cloud before the sun makes a shadow, see softRadius. Without it the row says
  round?:[number,number,number]     // what stands round the ring throws back so much of the light: rock in the last sun. Without it the seats of web/photo-sky.ts
  blow?:number                      // metres a second that the shadows of the clouds travel
+ floods?:Floods                    // the masts of the place itself, where it is built as it really stands
 }
 type Three=[number,number,number]
 // The sand of a show is quartz with felt in it, grey-beige. Under a noon sun the
@@ -75,7 +77,7 @@ export const spots:Record<string,Spot>={
  glass:{plate:5,sun:[50,46],row:'midday',sand:[.690,.680,.685],clouds:false,rig:{sun:5.4,tint:[1.05,1,.95],sky:2.8,pale:.60},mood:{fill:.54,open:.87,toe:2.3}},
  // Ten in the morning in June, beside the water. The sun comes from the left over the harbour and makes the hulls
  // almost too white, and the face of the Rock stands in clean blue shade. His shadow is longer than he is high.
- monaco:{plate:2,turn:0,sun:[-78,34],rig:day(6.0,[1.05,1,.92],1.0,1.30,.0007,{polar:.6}),clouds:false,mood:{sky:.90,contrast:1.20,fill:.46}},
+ monaco:{plate:35,turn:0,sun:[-78,34],sand:[.94,1.03,1.26],rig:day(5.4,[1.05,1,.93],1.3,1.32,.0012,{relief:.40}),clouds:false,mood:{sky:1.02,contrast:1.10,fill:.52}},
  // Half an hour after sunset: the sky is a deep blue, and the ring is the brightest thing under it
  // (mood.sky, so that the lamps have it and not the sky). web/light/nightfall.ts lights the ring. The paint of its sand was
  // mustard under white lamps, twice as yellow as that of any other ring.
@@ -120,9 +122,9 @@ export const spots:Record<string,Spot>={
  // Four in the afternoon in July, wind off the sea: a clear pale sky with a few wisps on the side of the sun, which stands
  // half way down on the right. It was eight in the evening here under pink and mauve, and the lawn was a grey field.
  falsterbo:{plate:15,turn:0,sun:[78,28],rig:day(5.6,[1.06,1,.91],1.10,1.38,.0006),clouds:false,mood:{contrast:1.18}},
- // Half past eight in the morning in February, without a cloud: a washed blue that is deep high up, white walls and
- // red roofs in hard clean light from the right, and every palm lays its whole length over the sand.
- wellington:{plate:16,turn:0,sun:[98,26],rig:day(5.8,[1.09,1,.86],.95,1.36,.0006,{polar:.5}),clouds:false,mood:{fill:.42,contrast:1.20}},
+ // Three in the afternoon in March, as in the photographs of its Grand Prix days: white cumulus stands over the flat land,
+ // the sun comes from the right over the long roof, and the sand is pale and nearly grey.
+ wellington:{plate:14,turn:-30,sun:[77,40],rig:day(5.4,[1.045,1,.935],1.15,1.42,.0009,{relief:.9}),clouds:[.24,.72],sand:[.77,.76,.81],mood:{fill:.46,contrast:1.12,sky:1.06,open:1.05}},
  // Half past nine in the morning in April: thin white cloud goes over a clean blue sky, the sun comes over
  // the water from the right onto the pastel fronts, and the sand is as pale as the beach beside it. It was sunrise here,
  // and orange streaks over a grey ring told of two different hours.
@@ -211,6 +213,8 @@ export const evenings:Record<string,Spot>={
 // Masts of thirty metres, some sixty away: the shadow of a rider is five metres long. Lower
 // than the roofs, but no stand throws a shadow into the ring at night (nightfall.ts).
 export const lampAxis=(side:number,end:number)=>V(31*side,24,32*end)
+// Or that of the mast that really stands there.
+export const keyAxis=(c:Course)=>{const f=spotFor(c)?.floods,a=f&&floodAxis(f.list[f.key]);return a?V(a.x,a.y,a.z).setLength(50):lampAxis(1,-1)}
 // Paris after dark, web/light/palace.ts: the key light is the row of lamps on the
 // right, the second row is made there. The plate and its sky are never seen. The lens shuts as far as by day (aim):
 // with the opening of a floodlit ring the sand at nine lay brighter than at three in the sun.
@@ -223,7 +227,9 @@ export const lateUnderGlass=(c:Course)=>c.mode!==2&&!c.land&&stops[c.circuit?.si
 export const blueFrom=17.5,duskFrom=19
 // A night class under four banks of lamps, web/light/nightfall.ts. A camera that
 // shows white rails as white shows the sky black.
-export const nights:Record<string,Spot>=Object.fromEntries(['athens','wellington','calgary','mexico','sydney','newyork','rome'].map(p=>[p,{plate:11,rig:{sun:0,sky:.03,haze:.0003,disc:false,polar:0},row:'lamps',/* White lamps take the yellow out by themselves. */sand:sandTone} satisfies Spot]))
+export const nights:Record<string,Spot>=Object.fromEntries(['athens','wellington','calgary','mexico','sydney','newyork','rome'].map(p=>[p,{plate:11,/* Where the lamps are as bright as in life the lens is shut so far that no star is left. */rig:{sun:0,sky:floods[p]?.009:.03,haze:.0003,disc:false,polar:0},row:'lamps',/* White lamps take the yellow out by themselves. */sand:sandTone,...(floods[p]?{floods:floods[p]}:{})} satisfies Spot]))
+// Monaco rides its Grand Prix when the sun is behind the Tete de Chien: the sky still blue over the harbour, the lamps already lit.
+nights.monaco={plate:33,sand:[.90,.97,1.20],rig:{sun:0,sky:.34,haze:.0004,disc:false,polar:0},row:'blue',mood:{open:.86,fill:.24,contrast:1.12,sky:.66},floods:floods.monaco}
 // The landscapes. Their sun is a point of the compass: 0 lies up the river map,
 // 90 to the right of it.
 type Land=Spot&{sun:[number,number],rig:Partial<Rig>&{haze:number}}

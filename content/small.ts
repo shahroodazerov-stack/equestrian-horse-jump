@@ -5,14 +5,17 @@ import type {Course} from './courses'
 // `outline` is the rail itself where a ring is no rectangle: its corners as [x, z], in the order
 // left end of the gate side, up the left, across the far end and down the right. The other numbers
 // are then the box around it, a metre inside, and the gate side still lies on z 60.
-export type Floor={half:number,north:number,south:number,gate:number,outline?:readonly Corner[]}
+// `tight` is a ring that is hardly wider than a hall: turns are shorter there and a horse passes closer behind a fence.
+export type Floor={half:number,north:number,south:number,gate:number,outline?:readonly Corner[],tight?:true}
 export type Corner=readonly [number,number]
 const field:Floor={half:44,north:59,south:59,gate:-30}
 // The box of a ring that is drawn by its corners.
 export const drawn=(gate:number,outline:readonly Corner[]):Floor=>({half:Math.max(...outline.map(p=>Math.abs(p[0])))-1,north:-Math.min(...outline.map(p=>p[1]))-1,south:59,gate,outline})
 // A hall is as large as it is. In the great nave a horse has 44 by 100 m, a field
 // has 88 by 118. The gate end stays where every ring has it, the others come nearer.
-export const floors:Record<number,Floor>={5:{half:22,north:41,south:59,gate:-13},8:{half:25,north:31,south:59,gate:-16}}
+// Monaco: the quay leaves 77 m along the water, and the road bends round the other side.
+const quay:Floor={...drawn(23,[[1.5,60],[-.5,50],[-7,33.5],[-13.5,18.5],[-24,-6.5],[-24.2,-8],[-5.6,-16.6],[-1.5,-17],[4,-10],[8,-3],[12,5],[16,14],[19.5,23],[22,32],[24.3,41],[26,51],[26.8,60]]),tight:true}
+export const floors:Record<number,Floor>={6:quay,5:{half:22,north:41,south:59,gate:-13},8:{half:25,north:31,south:59,gate:-16}}
 // A hall whose courses are drawn before it is as narrow stands only here.
 export const planned:Record<number,Floor>={...floors}
 export const floorAt=(site?:number):Floor=>site===undefined?field:floors[site]??field
@@ -33,7 +36,7 @@ export const floorOf=(c?:Pick<Course,'id'|'circuit'|'home'>):Floor=>{const at=c&
 // A hall that has become smaller has no room for the rounds that were ridden in it before.
 // They are shown in the open air, in a ring of the size they had: the same ride with the
 // same result, and another view behind it.
-const elsewhere:Record<number,number>={5:12,8:15},moved=new WeakMap<Course,Course>()
+const elsewhere:Record<number,number>={5:12,6:26,8:15},moved=new WeakMap<Course,Course>()
 export function shownIn(c:Course):Course{
  const at=c.circuit,to=at&&!c.home&&floors[at.site]&&!own(c.id,at.site)?elsewhere[at.site]:undefined
  if(!at||to===undefined)return c

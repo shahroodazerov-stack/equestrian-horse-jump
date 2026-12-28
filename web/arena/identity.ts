@@ -4,7 +4,7 @@
 import type {sow} from '../flora'
 type Dyes=Parameters<typeof sow>[5]
 export type Vessel='amphora'|'trough'|'barrel'|'stone-trough'|'terracotta'|'orangery'|'cube'|'brass'|'window-box'|'lead-tank'|'cut-hedge'|'parterre'|'urn'|'wicker'|'fernery'|'granite'|'log'|'delft'|'driftwood'|'coral'|'pastel-cube'|'zinc'|'talavera'|'jungle'|'lotus'|'moss-garden'|'tin-tank'|'boulders'|'white-jar'|'tile-box'|'pot-wall'|'broken-tile'
-export type Marker='slab'|'lozenge'|'timber'|'street-sign'|'tablet'|'house-number'|'pennant'|'pierced-lantern'|'dial'|'lamp-post'|'milestone'|'cartouche'|'saddle-cloth'|'lifebuoy'|'brick-pier'|'enamel'|'bell'|'delft-tile'|'net-float'|'coral-tablet'|'surfboard'|'roundel'|'talavera-tile'|'pebble'|'red-lantern'|'paper-lantern'|'road-sign'|'sandstone'|'oar'|'painted-tile'|'white-pier'|'medallion'
+export type Marker='slab'|'lozenge'|'timber'|'street-sign'|'tablet'|'house-number'|'pennant'|'folding-board'|'pierced-lantern'|'dial'|'lamp-post'|'milestone'|'cartouche'|'saddle-cloth'|'lifebuoy'|'brick-pier'|'enamel'|'bell'|'delft-tile'|'net-float'|'coral-tablet'|'surfboard'|'roundel'|'talavera-tile'|'pebble'|'red-lantern'|'paper-lantern'|'road-sign'|'sandstone'|'oar'|'painted-tile'|'white-pier'|'medallion'
 export type Mast='lattice'|'tube'|'timber'|'globe'|'yard'|'white'|'pylon'|'slim'|'banded'|'pennant'|'iron-lamp'|'lantern'|'none'
 export type Identity={
  // The three paints of the show: body, second, accent.
@@ -22,7 +22,7 @@ export const identities:Identity[]=[
  row([0x1b5a3f,0xf1ede0,0xd9b35a],'fanlight','stone-trough','street-sign','globe',['lilac','violet'],['violet','lilac'],['white','lilac']),
  row([0xcdbb97,0x7b3a36,0xe0b367],'travertine','terracotta','tablet','none',['pink','white'],['white','pink']),
  row([0x7f9d93,0xf3f0e4,0xc9a24f],'ironwork','orangery','house-number','none',['white','white'],['white','white']),
- row([0xb32a35,0xf8f4ec,0x8a5a34],'runabout','cube','pennant','yard',['red','rose'],['white','white']),
+ row([0xb32a35,0xf8f4ec,0x18284a],'runabout','cube','folding-board','yard',['red','rose'],['white','white']),
  row([0x7a1838,0xe9d9b4,0xc99b4c],'screen','brass','pierced-lantern','none',['white','white'],['white','white']),
  row([0xd5232b,0xfbfaf6,0x20262c],'clock','window-box','dial','none',['red','red'],['white','white']),
  row([0x1a2a4f,0xe9dfc6,0xb8453a],'porch','lead-tank','lamp-post','none',['pink','pink'],['lilac','violet'],['pink','white']),

@@ -154,10 +154,12 @@ def skyline(src, name, lat, lon, bearing, tiles):
             for q in ([p] if p.geom_type == 'Polygon' else list(getattr(p, 'geoms', []))):
                 if q.geom_type != 'Polygon' or q.area < 90: continue
                 h = number(t.get('height')) or (number(t.get('building:levels')) or 0) * 3.7; c = q.centroid; d = math.hypot(c.x, c.y); town = max(abs(c.x), abs(c.y)) > HALF - 15 and d < far_
-                if town and h == 0: h = 9 + 9 * ((c.x * 7.31 + c.y * 3.17) % 1)
+                # Of a house without a word on its height the ground plan says whether it is a villa or a block.
+                if town and h == 0: h = (5.5 + 3 * ((c.x * 7.31 + c.y * 3.17) % 1)) if q.area < 420 else 9 + 9 * ((c.x * 7.31 + c.y * 3.17) % 1)
                 key = (round(c.x), round(c.y), round(h))
                 if key in seen or not (town and h >= least or h >= 28 and d >= HALF and max(abs(c.x), abs(c.y)) > HALF - 15): continue
                 y = float(up(np.array([c.x]), np.array([c.y]))[0]) - foot if town else 0
+                if y > SITES[name].get('crest', 1e4): continue      # up there it would stand above the ridge in the painted horizon
                 seen.add(key); low = number(t.get('min_height')) or 0; ring = list(q.simplify(2.4 if town else 1.6).exterior.coords)[:-1]
                 if len(ring) < 3: continue
                 if Polygon(ring).exterior.is_ccw: ring = ring[::-1]
