@@ -89,7 +89,7 @@ def paint3(D,X,Y,Z,g0,g1,sky,bare,dry,A,N,k):
    # Water comes over the edge in the same places for ten thousand years.
    u=s+5*(fbm(s*.05,y*.018,2,31)-.5);r1=vn(u*.11,y*.006,32);r2=vn(u*.31,y*.012,33);r3=vn(u*.95,y*.03,34);run=.45*r1+.33*r2+.22*r3
    black=ease(.50,.72,run+.24*(f1-.5)+.10*(sky[j,i]-.6));pale=ease(.42,.22,run)
-   r4=vn(u*2.3,y*.05,35);v=(.30+.14*(f1-.5)+.13*(f2-.5)+.10*(f4-.5))*(.74+.52*r4);r=v*1.06;g=v*.95;b=v*.90;r=mix(r,.46,.55*pale);g=mix(g,.425,.55*pale);b=mix(b,.395,.55*pale)
+   r4=vn(u*2.3,y*.05,35);v=(.30+.14*(f1-.5)+.13*(f2-.5)+.10*(f4-.5))*(.74+.52*r4);r=v*1.05;g=v*.96;b=v*.955;r=mix(r,.46,.55*pale);g=mix(g,.425,.55*pale);b=mix(b,.395,.55*pale)
    r=mix(r,.080,.78*black);g=mix(g,.074,.78*black);b=mix(b,.076,.78*black)
    # Shells that broke away leave a step and a clean, yellower face.
    sh=.55*vn(s*.045+3,y*.016,41)+.45*vn(s*.02,y*.052,42);edge=ease(.022,.0,abs(sh-.55))*ease(.3,.6,f2);r*=1-.30*edge;g*=1-.30*edge;b*=1-.30*edge
@@ -112,11 +112,11 @@ def layer_(f,W,H,az,el,far,k,gap,tall,seed,face=0.,reach=900.):
   kind[q<.20]=UMBRELLA;kind[(q>=.20)&(q<.44)]=BROKEN;kind[(q>=.44)&(q<.47+.05*young)]=CECROPIA;kind[(q>=.52)&(q<.545)]=PALM
   old=np.array([.052,.078,.036]);light=np.array([.120,.135,.058]);m=np.clip(young*.75+.5*(b-.5)+.12,0,1)[:,None];c=(old*(1-m)+light*m)*g[:,None]
   # No green like the next one: some to olive, some to blue, some nearly brown.
-  c*=np.stack([.82+.42*r.random(n),.94+.12*r.random(n),.72+.62*r.random(n)],1)
-  k=kind==CECROPIA;c[k]=np.array([.23,.26,.20])*(.7+.6*r.random(k.sum()))[:,None];k=kind==PALM;c[k]=np.array([.085,.115,.045])*(.7+.6*r.random(k.sum()))[:,None]
-  q=r.random(n);k=(q<.030)&(kind<CECROPIA);c[k]=np.array([.125,.092,.060])*(.7+.6*r.random(k.sum()))[:,None];k=(q>.985)&(kind<CECROPIA);c[k]=np.array([.30,.32,.26])*(.7+.5*r.random(k.sum()))[:,None]
+  c*=np.stack([.88+.25*r.random(n),.96+.09*r.random(n),.80+.38*r.random(n)],1)
+  k=kind==CECROPIA;c[k]=np.array([.165,.195,.135])*(.7+.6*r.random(k.sum()))[:,None];k=kind==PALM;c[k]=np.array([.085,.115,.045])*(.7+.6*r.random(k.sum()))[:,None]
+  q=r.random(n);k=(q<.010)&(kind<CECROPIA);c[k]=np.array([.125,.092,.060])*(.7+.6*r.random(k.sum()))[:,None];k=(q>.993)&(kind<CECROPIA);c[k]=np.array([.24,.265,.20])*(.7+.5*r.random(k.sum()))[:,None]
   # High on the rock it is scrub, low and scorched.
-  dry=ease_(430,560,h[w,u])*ease_(-880,-960,x);t=t*(1-.62*dry);c=c*(1-.7*dry[:,None])+np.array([.190,.150,.062])*(g*.7*dry)[:,None];kind[(dry>.3)&(kind!=BROKEN)]=DOME
+  dry=.62*ease_(470,580,h[w,u])*ease_(-880,-960,x);t=t*(1-.62*dry);c=c*(1-.7*dry[:,None])+np.array([.170,.142,.064])*(g*.7*dry)[:,None];kind[(dry>.3)&(kind!=BROKEN)]=DOME
   fat=np.where(kind==UMBRELLA,.42+.26*r.random(n),np.where(kind==CECROPIA,.24+.10*r.random(n),.30+.26*r.random(n)))+.25*dry
   return np.column_stack([x,z,t*np.where(kind==UMBRELLA,1.18,1.),c,kind,fat])
  box=(f.x0+4,f.x0+f.cell*h.shape[1]-4,f.z0+4,f.z0+f.cell*h.shape[0]-4);t=grow(f,share.astype(np.float32),box,gap,make,seed)

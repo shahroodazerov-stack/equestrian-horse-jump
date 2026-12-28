@@ -7,7 +7,7 @@ import type {P3} from './body'
 import {bush,palms} from './ring-props'
 import {deck,steps} from './real/bleacher'
 import {paddock} from './real/boards'
-import {lot,type garden} from './real/garden'
+import {lot,type garden,type Growth} from './real/garden'
 import {peaks,railing} from './real/pavilion'
 import {sanded} from './real/soil'
 import type {room} from './real/salon'
@@ -15,7 +15,7 @@ import {sheet,type At,type Works} from './real/works'
 import {paint} from './surfaces'
 import {drawn,flag} from '../flags'
 
-const {sin,cos,PI,max,min,abs}=Math
+const {sin,cos,PI,max,min,abs,round}=Math
 export const green=()=>paint('fibre',0x146f5c),black=()=>paint('steel',0x1b1d1e),cream=0xd8ccb0
 export const lane={x:5.5,half:2.55}
 type Garden=ReturnType<typeof garden>
@@ -106,13 +106,29 @@ export function gazebo(k:Works,g:Garden,x:number,z:number,turn:number){
   if(i!==5){b.bar(W,P(R,i,1.12),P(R,i+1,1.12),.05,.06,false);b.bar(W,P(R,i,.58),P(R,i+1,.58),.04,.05,false);if(!low)for(let j=0;j<4;j++){const t=(q:number):P3=>{const a=P(R,i,0),c=P(R,i+1,0);return [a[0]+(c[0]-a[0])*q,0,a[2]+(c[2]-a[2])*q]},a=t(j/4),c=t((j+1)/4);b.bar(W,[a[0],.6,a[2]],[c[0],1.1,c[2]],.018,.03,false);b.bar(W,[a[0],1.1,a[2]],[c[0],.6,c[2]],.018,.03,false)}}
   b.bar(W,P(R,i,2.62),P(R,i+1,2.62),.07,.16,false)
  }
- const shingle=paint('brick',0x5b5a58),rows=low?3:9;for(let i=0;i<n;i++)for(let j=0;j<rows;j++){const t0=j/rows,t1=(j+1)/rows,r=(t:number)=>(R+.48)*(1-t)+.12*t,v=(t:number)=>2.58+1.42*t**.93;b.quad(shingle,P(r(t0),i,v(t0)+.035),P(r(t0),i+1,v(t0)+.035),P(r(t1),i+1,v(t1)),P(r(t1),i,v(t1)),[cos(turn+(i+.5)*2*PI/n),0,-sin(turn+(i+.5)*2*PI/n)]);b.quad(shingle,P(r(t0),i,v(t0)),P(r(t0),i+1,v(t0)),P(r(t0),i+1,v(t0)+.035),P(r(t0),i,v(t0)+.035));if(!j)b.quad(W,P(r(0),i+1,2.56),P(r(0),i,2.56),P(.1,i,2.72),P(.1,i+1,2.72))}
+ // Shingles of asphalt with rounded ends: twenty courses of a hand's breadth, no two of the same grey.
+ const shingle=paint('precast',0x67686b),rows=low?3:20;for(let i=0;i<n;i++)for(let j=0;j<rows;j++){const t0=j/rows,t1=(j+1)/rows,r=(t:number)=>(R+.48)*(1-t)+.12*t,v=(t:number)=>2.58+1.42*t**.93,lip=low?.035:.016,m=low?1:max(1,round(r(t0)*.78/.24)),at=(q:number,u:number,h:number):P3=>{const a=P(q,i,h),c=P(q,i+1,h);return [a[0]+(c[0]-a[0])*u,h,a[2]+(c[2]-a[2])*u]},lay:P3=[cos(turn+(i+.5)*2*PI/n),0,-sin(turn+(i+.5)*2*PI/n)]
+  for(let e=0;e<m;e++){const o=j%2&&m>1?.5/m:0,u0=max(0,(e-(o?.5:0))/m),u1=min(1,(e+1-(o?.5:0))/m+(e===m-1&&o?1/m:0)),q=low?1:.84+.27*lot(i*97+j*13+e,j,turn),drop=low?0:.012*lot(e,i*31+j,2);b.hue=[q,q*.995,q*.985]
+   b.quad(shingle,at(r(t0)+drop,u0,v(t0)+lip-drop*.8),at(r(t0)+drop,u1,v(t0)+lip-drop*.8),at(r(t1),u1,v(t1)),at(r(t1),u0,v(t1)),lay);b.hue=[.45,.45,.45];b.quad(shingle,at(r(t0),u0,v(t0)),at(r(t0),u1,v(t0)),at(r(t0)+drop,u1,v(t0)+lip-drop*.8),at(r(t0)+drop,u0,v(t0)+lip-drop*.8));b.hue=undefined}
+  if(!j)b.quad(W,P(r(0),i+1,2.56),P(r(0),i,2.56),P(.1,i,2.72),P(.1,i+1,2.72))}
  b.turn(paint('zinc',0x8b8f90),x,z,[[.16,3.98],[.12,4.06],[.05,4.12],[.09,4.24],[0,4.42]],low?6:10)
  k.shades.push((X,Y,Z,ny)=>Math.hypot(X-x,Z-z)<R+.3&&Y<2.7&&Y>.4?ny<-.1?.28:.45:undefined)
- // What grows round it: podocarpus as tall as the eaves, unclipped and leaning into one another, two at most posts and none
- // at the way in. Ferns lie at their feet in a wide ring, with a croton here and there and a few white geraniums.
- for(let i=0;i<n*2;i++){const e=lot(i,x,z);if(i>>1===5||e<.16)continue;const a=turn+(i/2+.3*(e-.5))*2*PI/n,r=R+.50+.24*lot(i,7),q=.20+.16*lot(i,3),h=1.30+1.05*lot(i,9,z);for(const [t,w] of [[1,1],[.62,1.35]] as const)g.row([x+r*sin(a)-q*w*cos(a),z+r*cos(a)+q*w*sin(a)],[x+r*sin(a)+q*w*cos(a),z+r*cos(a)-q*w*sin(a)],{leaf:'feather',h:h*t,wide:.42*w,thick:11,cards:low?4:7,tint:[0xcfe0a8,0xb4cd90,0xe2edb8][i%3]})}
- const m=low?9:22;for(let i=0;i<m;i++){const a=turn+i*2*PI/m,r=R+.98+.26*sin(i*2.4)+.1*lot(i,5),at=(k_:number,t:number):[number,number]=>[x+(r*k_)*sin(a+t*2*PI/m),z+(r*k_)*cos(a+t*2*PI/m)];g.row(at(1,0),at(1,1),{leaf:'fern',h:.50+.22*lot(i,2),wide:.62,thick:4.4,cards:8,tint:i%3?0xf4ffd8:0xe6f3c6});if(lot(i,11)<.30)g.row(at(.86,.2),at(.86,.8),{leaf:'croton',h:.74,wide:.3,thick:2.4,tint:0xffffff});else g.row(at(.84,0),at(.84,1),{leaf:'fern',h:.80,wide:.4,thick:3.4,cards:6,tint:0xe2f0c0,...(i%5===2?{flower:'geraniums' as const,every:2,dye:[0xf6f4ee,0xeef0e2]}:{})})}
+ // What grows round it: slim podocarpus, each by itself, one or two between the posts and none at the way in, so that the white
+ // of the house shows between them. At their feet young shrubs of every green, then ferns, then low flowers that change with the week.
+ const spot=(a:number,r:number,o:Growth)=>{const u=x+r*sin(a),v=z+r*cos(a);g.row([u,v],[u+.02,v],o)}
+ for(let i=0;i<n*2;i++){
+  const e=lot(i,x,z);if(i>>1===5||e<.30)continue
+  const a=turn+(i/2+.34*(e-.5)+.12)*2*PI/n,r=R+.46+.22*lot(i,7),tall=1.25+1.0*lot(i,9,z),lean=.10*(lot(i,4,z)-.5),m=low?3:round(tall/.24)
+  for(let j=0;j<m;j++){const t=j/m;spot(a+lean*t,r-.10*t,{leaf:'feather',y:tall*t*.86,h:(.60-.26*t)*(.86+.3*lot(i,j,3)),wide:.10,cards:low?3:5,tint:[0xf0ffc8,0xdcf0b4,0xffffd4][(i+j)%3]})}
+ }
+ const m=low?14:30;for(let i=0;i<m;i++){
+  const a=turn+(i+.5*lot(i,21,x))*2*PI/m,e=lot(i,11,z),r=R+.62+.24*lot(i,12)
+  spot(a,r,e<.22?{leaf:'croton',h:.62+.2*e,tint:0xffffff,cards:5}:e<.44?{leaf:'broad',h:.52+.3*lot(i,13),tint:0xf6ffd8,cards:5}:e<.52?{leaf:'strap',h:.85,tint:0xeaf6c4,cards:5}:{leaf:'fern',h:.56+.3*lot(i,13),cards:7,tint:i%2?0xf4ffd0:0xe2f0b8})
+ }
+ const w=low?16:36;for(let i=0;i<w;i++){
+  const a=turn+(i+.6*lot(i,31,z))*2*PI/w,r=R+1.02+.20*sin(i*2.4)+.14*lot(i,5),bloom=sin(a*2.6+x)>.35
+  spot(a,r,bloom?{leaf:'geranium',h:.36+.12*lot(i,2),cards:5,tint:0xf0ffd8,flower:'geraniums',every:1,dye:i%7===3?[0xf6f4ee]:[0xd8326e,0xc92a5f,0xe04a80]}:{leaf:'fern',h:.40+.20*lot(i,2),cards:8,tint:i%3?0xfaffdc:0xe8f6c8})
+ }
 }
 // The lane: sand between two black fences, out under the bridge to the schooling ring.
 export function way(k:Works,sand:number){

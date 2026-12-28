@@ -562,7 +562,7 @@ export function setOut(to:T.Object3D,c:Course,low:boolean,feet:Foot[]=feetOf(c))
  const cloth=greens(low),leaves=new T.BatchedMesh(plants.length,sum('leaf','position'),sum('leaf','index'),cloth.lit),pots=new T.BatchedMesh(plants.length,sum('pot','position'),sum('pot','index'),potMaterial(site,low))
  const both=[leaves,pots] as const,ids=every.map(forms=>new Map(roles.map(r=>[r,forms[r].leaf.map((g,i)=>[leaves.addGeometry(g),pots.addGeometry(forms[r].pot[i])] as const)])))
  // Under white lamps from four sides no leaf shades another, and in the photographs of those nights they are darker than ours were.
- const under=c.night&&floods[stops[site]?.place??'']?new T.Color(.66,.70,.92):new T.Color(1,1,1)
+ const under=c.night&&floods[stops[site]?.place??'']?new T.Color(.52,.62,.94):new T.Color(1,1,1)
  const m=new T.Matrix4(),p=new T.Vector3(),q=new T.Quaternion(),up=new T.Vector3(0,1,0),s=new T.Vector3(),tint=new T.Color(),last=low?1:2,level=new Uint8Array(plants.length).fill(last),there=new Uint8Array(plants.length).fill(1)
  plants.forEach((a,i)=>{
   const f=own[which(a)],[n,k]=ids[which(a)].get(a.role)!.at(-1)!,tall=a.size*(.93+.16*((a.tone*7.3)%1));for(const [o,g] of [[leaves,n],[pots,k]] as const){o.addInstance(g);o.setMatrixAt(i,m.compose(p.set(a.x,a.role==='ball'?-.02:0,-a.v),q.setFromAxisAngle(up,a.yaw),s.set(a.size,o===leaves||a.role==='ball'?tall:a.size,a.size)))}

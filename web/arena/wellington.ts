@@ -45,9 +45,9 @@ function roofShade(){
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([49,3.7,-42,49,3.7,60,57,4.9,60,57,4.9,-42,66,7.6,60,66,7.6,-42],3));g.setIndex([0,1,2,0,2,3,3,2,4,3,4,5])
  const roof=new T.Mesh(g,new T.MeshBasicMaterial({colorWrite:false,depthWrite:false,side:T.DoubleSide}));roof.name='Shade of the hall';roof.userData.castFar=true;roof.castShadow=false;return roof
 }
-// Palms by kind: x, z and the height of the stem. Royal palms in a line behind the clubs and round the far end, sabals
+// Palms by kind: x, z and the height of the stem. Royal palms behind the clubs and round the far end, in a line that storms have thinned, sabals
 // lower between them, and date palms at the gate, where they were planted in pairs and did not all grow alike.
-const royals=[[-94,-48,10.4],[-93,-39,11.6],[-95,-30,9.2],[-93.4,-21,11],[-94,-11.5,12.2],[-95.4,-3,9.8],[-93,7,11.4],[-94.5,16.5,10.6],[-93,26,12],[-95,34,9.6],[-60,-70,10.8],[-51.5,-76,12.4],[-42,-80,11.2],[-30,-84,12.8],[-19,-86,11],[-7,-88,12.2],[5,-88.5,10.4],[17,-88,12.6],[28,-86,11.4],[40,-82,12],[51,-78,10.2],[62,-76,11.8],[74,-68,12.4],[83,-52,11],[85,-38,12.2],[86,-12,10.8],[86,4,12],[85.4,22,11.2],[84.6,44,12.4]] as const
+const royals=[[-94,-48,10.4],[-92.4,-41,12.6],[-95,-28,8.2],[-93.4,-21,11],[-94,-17.5,12.9],[-95.4,-1,9.4],[-93,9,11.4],[-94.5,12.5,8.8],[-93,27,12.3],[-61,-70,9.6],[-52,-77,13.1],[-47.6,-79,10.4],[-29,-84,13.4],[-24.4,-85,11.2],[-8,-88,8.8],[12.6,-88,13.2],[17,-86.6,11.4],[21.4,-88.4,9.2],[41,-82,12.4],[57,-78,10.2],[61.4,-76,13],[74,-68,12.4],[84.6,-41,11],[85,-36,12.8],[86,-9,10],[86,5,12.4],[85.4,9.4,9.2],[84.6,41,12.4]] as const
 const sabals=[[-90,-44,5.2],[-89.6,-25,6.8],[-90.4,-7,4.6],[-90,12,6.2],[-89,30,5.4],[-55,-73,6],[-36,-79,7.2],[-24,-81,4.8],[-13,-83,6.4],[11,-84,5.6],[23,-83,7],[34,-80,5.2],[46,-77,6.6],[57,-73,5],[80,-60,6.4],[84,-24,7.4],[84.4,34,5.8],[70,70,6.2],[-72,62,5.6],[-78,54,6.8]] as const
 // Two that are lifted into the ring in boxes for the season.
 const boxes=[[13.4,18,2.5],[11.6,-27,3],[18,-5,2.7],[21,8,2.5],[-14,30,2.8],[15,32,2.6],[4,20,2.5],[-20,-14,2.9],[-30,12,2.6],[30,-47,3],[2,-25,2.8]] as const

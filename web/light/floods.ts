@@ -18,7 +18,7 @@ export const floods:Record<string,Floods>={
   mast(31,75.5,27,12,30,.9,5200),mast(-24,77,27,-14,32,.9),mast(-69,37.2,27,-16,18,1.05,5500),mast(-72.5,-20,25.6,-15,-10,1.05,5800)]},
  // The club at the lagoon: four lattice masts with 24 lamps each at the corners of the eastern ring and two more at the western
  // one. Those behind the clubhouse shine over its roof, so the front of the sheets stays in the dark.
- rio:{key:1,rim:2,strength:[4.2,2.7],ground:.95,beam:46,field:80,sand:[.70,.765,.74],aim:[.34,.74],open:.52,wood:[.62,64],
+ rio:{key:1,rim:2,strength:[4.2,2.7],ground:.95,beam:46,field:80,sand:[.70,.755,.80],aim:[.34,.74],open:.52,wood:[.62,64],
   // Straw shades with a yellow bulb under the sheets, in twos. They reach the tables and no farther.
   near:Array.from({length:7},(_,i)=>({at:[-37.4-.5*(i%2),2.85,7+6.1*i] as [number,number,number],power:.0021,kelvin:2350,size:.35,reach:9,soft:true})),list:[
   mast(-40.7,64.4,30,-8,28,1.1,5300),mast(25.9,71.9,30,2,30,1.15,5600),mast(-33.8,-17,30,-6,4,1.05,5100),mast(19.4,-34.8,30,2,-6,1.1,5700),
