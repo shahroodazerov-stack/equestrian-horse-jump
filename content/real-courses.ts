@@ -299,7 +299,7 @@ export const realCourses:Record<number,Design[]>={0:[
 4:[
  // Piazza di Siena. Twice as long as it is wide, and round at the far end: long lines down the lawn, a wide
  // half circle under the clock house and a short one before the judges.
- {id:'masters304',question:'The lawn is long and pulls every horse forward. Six strides from 2 to 3 come at a gallop; the five from 9 to 10 come after the triple, and he is still pulling.',name:'Grand Prix of Rome',lines:[
+ {id:'masters304',question:'The lawn is long and pulls every horse forward. Six strides from 2 to 3 come at a gallop; the five from 9 to 10 come after the triple, and he is still pulling.',name:'Grand Prix of Rome',home:10,lines:[
   [ox(15,.95,0)],
   [up(6,3),ox(5,1.04,6,{strides:6})],
   [up(4,1)],
@@ -532,7 +532,7 @@ export const realCourses:Record<number,Design[]>={0:[
   [ox(4,1.04,0)],
   [up(4,5)],
   [ox(2,1.04,1)]]},
- {id:'gp317m',question:'Seven strides from 3 to 4 across the middle, then a wide turn to the water. The treble at 11 comes last but one, along the tent, when he is tired and the poles are light.',name:'Nations Cup',lines:[
+ {id:'gp317m',question:'Seven strides from 3 to 4 across the middle, then a wide turn to the water. The treble at 11 comes last but one, along the tent, when he is tired and the poles are light.',name:'Nations Cup',home:10,lines:[
   [ox(12,1.0,3)],
   [up(6,1)],
   [up(6,5),ox(5,1.1,7,{strides:7})],
