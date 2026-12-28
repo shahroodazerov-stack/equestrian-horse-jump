@@ -36,6 +36,8 @@ const undo:Record<string,number[]>={
  glass:[1.13,1.09,1.02],
  doha:[0.69,0.83,1.31],
  hall:[1.42,1.83,2.79],
+ // The lamps over these rings are white.
+ bercy:[1,1,1],palexpo:[1,1,1],
  london:[0.84,0.87,1.06],
  versailles:[0.97,1.00,1.15],
  wellington:[1.07,1.11,1.26],
@@ -50,7 +52,7 @@ const undo:Record<string,number[]>={
  alula:[.90,1.05,1.40]
 }
 // How much of the colour of the sand is the light of the place. Undefined where nothing is taken back.
-export const dyed=(site:number)=>undo[stops[site].place??stops[site].scene] as number[]|undefined
+export const dyed=(site:number)=>undo[stops[site].place??stops[site].hall??stops[site].scene] as number[]|undefined
 // Where the earth of a country has a colour of its own, the ring has it too: the yellow
 // marl of Andalusian bullrings, dark volcanic sand round Tokyo, crushed brick, tezontle,
 // honey-coloured sandstone. As it looks in the finished picture, in sRGB.
@@ -76,7 +78,7 @@ export const soil:Record<string,number[]>={
 // `shade`: the colour that open shade gives back. The owner of a place sets its numbers beside the photograph.
 export type Lie={loose?:number,crumbs?:number,damp?:number,comb?:number,shade?:readonly [number,number,number]}
 const lies:Record<string,Lie>={
- bercy:{loose:.62,crumbs:.7},palexpo:{loose:.55,crumbs:.6},doha:{loose:.62,crumbs:.4},london:{loose:1,crumbs:.15},stockholm:{loose:.6,crumbs:.35},
+ bercy:{loose:1,crumbs:1},palexpo:{loose:.55,crumbs:.6},doha:{loose:.62,crumbs:.4},london:{loose:1,crumbs:.15},stockholm:{loose:.6,crumbs:.35},
  monaco:{loose:1,crumbs:.05,damp:.2},ramatuelle:{loose:.95,crumbs:.1,comb:.25,damp:.35},barcelona:{loose:.8,crumbs:.15,comb:.2},vejer:{loose:.9,crumbs:.15,comb:.3},cascais:{loose:.8,crumbs:.1},
  shanghai:{comb:1,loose:.75,shade:[1.02,1,.97]},tokyo:{comb:.9,loose:.8,shade:[1.04,1,.94]},sydney:{comb:.85},alula:{comb:.45,loose:1},
  newyork:{loose:.85,crumbs:.12,damp:.12,comb:.25,shade:[.90,1,1.12]},wellington:{loose:.62,crumbs:.4,damp:.25},miami:{loose:.9,crumbs:.18,damp:.2,comb:.15},rio:{loose:.8,crumbs:.2,damp:.3,comb:.3}

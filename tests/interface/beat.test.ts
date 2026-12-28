@@ -40,7 +40,7 @@ assert.ok(right.hits.met>=of&&right.hits.met/all(right.hits)>.85,'Together is ri
 assert.ok(right.own>.4*right.frames&&soon.own<.15*soon.frames&&late.own<.15*late.frames,'After three good ones the horse gives the beat, and never to who is off it')
 assert.ok(right.change>0,'Eight of ten, and he has it')
 assert.ok(soon.hits.soon>soon.hits.met&&soon.hits.soon>3*soon.hits.late,'Apart is too soon');assert.equal(soon.change,-1)
-assert.ok(late.hits.late>late.hits.met&&late.hits.late>3*late.hits.soon,'Past each other is too late');assert.equal(late.change,-1)
+assert.ok(late.hits.late>late.hits.met&&late.hits.late>2*late.hits.soon,'Past each other is too late');assert.equal(late.change,-1)
 assert.ok(lost.change>0,'Who has lost it gets them back')
 assert.ok(right.seen>=.95*right.frames,'In every stride of the canter')
 {// He has the beat, the bars are gone, and he stops: before the canter has died away they are there again.

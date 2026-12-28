@@ -12,13 +12,13 @@ import {len,length,type Course,type P} from '../../content/courses'
 import {whole} from '../../content/distances'
 import {draw,roomOf,stations,type Design,type Drawn} from '../../content/drawn'
 import {designs} from '../../content/designs'
-import {drawnFor,inside,open,planned,standing,type Corner} from '../../content/small'
+import {drawnFor,inside,drawnFor,inside,open,planned,standing,type Corner} from '../../content/small'
 
 const {abs,max,min,sqrt,PI}=Math,hypot=(x:number,y:number)=>sqrt(x*x+y*y),near=(a:P,b:P)=>hypot(a[0]-b[0],a[1]-b[1])
 // The part of the ring that a course may use, and where the riders come in. A short
 // course stands together in a large ring as well. 99 is the ring at home.
 const box:Record<number,{half:number,north:number}>={...planned,...Object.fromEntries([1,3,4].map(n=>[n,{half:34,north:40}])),0:{half:38,north:50},1:{half:40,north:52},2:{half:40,north:52},3:{half:36,north:46},7:{half:38,north:50},9:{half:36,north:47},4:{half:36,north:48},19:{half:40,north:52},20:{half:33,north:42},21:{half:36,north:48},22:{half:36,north:48},29:{half:38,north:50},30:{half:38,north:48},31:{half:36,north:46},10:{half:40,north:52},11:{half:37,north:48},12:{half:38,north:50},13:{half:38,north:50},14:{half:40,north:50},15:{half:37,north:49},16:{half:38,north:50},17:{half:38,north:49},18:{half:40,north:52},24:{half:38,north:50},25:{half:37,north:49},26:{half:39,north:49},27:{half:40,north:52},28:{half:36,north:50},23:{half:38,north:50},99:{half:32,north:40}}
-const doors:Record<number,number>={0:-20,1:-20,2:-20,3:-20,6:-18,7:-20,9:-20,4:-20,17:-20,19:-20,20:-20,21:-20,22:-20,29:-20,30:-20,31:-20,10:-20,11:-20,12:-20,13:-20,14:-20,15:-20,16:-20,18:-20,23:-20,24:-20,25:-20,26:-20,27:-20,28:-20,5:-12,8:-15,99:-14}
+const doors:Record<number,number>={0:-20,1:-20,2:-20,3:-20,6:-18,7:-20,9:-20,4:-20,17:-20,19:-20,20:-20,21:-20,22:-20,29:-20,30:-20,31:-20,10:-20,11:-20,12:-20,13:-20,14:-20,15:-20,16:-20,18:-20,23:-20,24:-20,25:-20,26:-20,27:-20,28:-20,5:-12,8:-15,32:-9,99:-14}
 // What a course asks of its ground plan. Without a word every course comes in at the same
 // corner, meets fence 1 after 20 m and turns for 43 m between two lines, and somebody who
 // rides his third city thinks that he knows it. `door` is where he comes in, in metres from
@@ -141,7 +141,7 @@ export function hands(c:Course){let right=0,left=0;for(let i=2;i<c.route.length;
 export function judge(c:Course,d:Design,p:Drawn,site:number,target:number,every=.45,begun=false):Look{
  const {north,outline}=ringOf(d.id),free=!!outline,why:Record<string,number>={},{wing,once,clear,apart,slim}=closeness(d),bow=roomOf(d).curve[0]+roomOf(d).curve[1],add=(k:string,v:number)=>{if(v>0)why[k]=(why[k]??0)+v}
  const route=c.route,count=route.length,X=new Float64Array(count),Y=new Float64Array(count);let rail=0
- for(let i=0;i<count;i++){const x=X[i]=route[i][0],y=Y[i]=route[i][1];rail+=beyond(d.id,x,y,3.4,55)}
+ for(let i=0;i<count;i++){const x=X[i]=route[i][0],y=Y[i]=route[i][1];rail+=beyond(d.id,x,y,3.4,55)+(ring?.outline?max(0,4.4-inside(ring,x,-y)):0)}
  add('rail',60*every*rail)
  const at=indexOf(c),f=c.g.slice(1,-1)
  f.forEach((g,i)=>{

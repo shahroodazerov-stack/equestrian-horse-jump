@@ -2,7 +2,7 @@
 // ones for everything that was ridden before: the times of the others and the fences in the
 // album. For each venue this says from where on the new ones count: the week of a show, the
 // first class of it that has them, and how many rounds of that class were ridden before.
-import {groundsAt} from '../../content/circuit'
+import {groundsAt,stops} from '../../content/circuit'
 import {places,showOf} from '../../content/season-plan'
 import {levelOf} from '../../content/strength'
 import type {Career,State} from '../career'
@@ -17,12 +17,14 @@ const changes=(site:number)=>groundsAt(site).length-1,drawn=()=>venues.filter(ch
 export const laidNew=():Laid=>Object.fromEntries(drawn().map(site=>[site,Array(3*changes(site)).fill(0)]))
 // The changes that a save knows.
 const noted=(q:unknown,most:number):number[]=>Array.isArray(q)&&!(q.length%3)&&q.length<=3*most&&q.every(n=>Number.isInteger(n)&&n>=0)?q:[]
-const knows=(y:State,site:number)=>noted(y.laid?.[site],changes(site)).length===3*changes(site)
+// A show that has moved goes on with what was noted for the place where it was.
+const said=(y:State,site:number):unknown=>y.laid?.[site]??y.laid?.[stops[site].was??site]
+const knows=(y:State,site:number)=>noted(said(y,site),changes(site)).length===3*changes(site)
 // What the save says, and for a change that it does not know yet the day on which it is opened.
 export function laidFor(c:Career):Laid{
  const y=c.state!,now=c.season*52+y.week
  return Object.fromEntries(drawn().map((site):[number,number[]]=>{
-  const had=noted(y.laid?.[site],changes(site)),here=(v:State['visit'])=>{const s=v&&showOf(v.season,v.show);return v&&s&&places[s.place].site===site?v.season*52+s.week:undefined}
+  const had=noted(said(y,site),changes(site)),here=(v:State['visit'])=>{const s=v&&showOf(v.season,v.show);return v&&s&&places[s.place].site===site?v.season*52+s.week:undefined}
   const on=here(y.visit),v=y.visit,next=on!==undefined&&v?v.live?[on,v.live.i,v.live.me.length]:[on,v.next,0]:[Math.max(now,(here(y.past)??-1)+1),0,0]
   const all=[...had];while(all.length<3*changes(site))all.push(...next);return [site,all]
  }))

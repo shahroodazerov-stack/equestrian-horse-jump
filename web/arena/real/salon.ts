@@ -1,0 +1,61 @@
+// THE ROOM BEHIND THE RAIL, as the guests of a show have it: what stands in a hired tent once the lorries have gone. Heavy cloth in
+// folds along the back with a framed picture here and there, a white counter with bottles on shelves behind it, televisions on
+// posts, plants with leaves as long as an arm. Read off photographs of New York 2025 and Miami Beach 2022 to 2024.
+//
+//   const r=room(s,k,g)
+//   r.drape(f,-12,-4,2.8,.1); r.bar(f,-3,3,.2,{staff:2}); r.tv(f,6,2.1,.4); r.leafy(x,y,z,1)
+//   r.end()                      bottles and buckets of the whole ring, one draw each
+//
+// `f` stands on the floor at the back wall and looks into the room: u runs along the wall, o comes out of it.
+import {Face} from '../joinery'
+import type {Prop} from '../ring-props'
+import {paint} from '../surfaces'
+import {lot} from './garden'
+import type {garden} from './garden'
+import type {Stage} from './stage'
+import {stamp,type At,type Works} from './works'
+
+const {PI,round,max,sin,cos}=Math
+// Wine, spirits, water: what a guest sees of a bar from thirty metres is its rows of coloured glass.
+const glass=[0x1f3a24,0x243f28,0x2b1a14,0x8a5a22,0xc9a24a,0xd9dcd4,0x9fc0c4,0x6d2a22,0xe8e4d2,0x2d5a4a]
+const bottle=(b:Works['b'])=>b.turn(paint('glass',0xffffff),0,0,[[.036,0],[.038,.19],[.014,.245],[.013,.31],[0,.312]],5)
+const bucket=(b:Works['b'])=>{b.turn(paint('sheet',0xffffff),0,0,[[.085,0],[.115,.21],[.10,.21],[.09,.16],[0,.16]],8);b.turn(paint('glass',0x2c4a33),.03,.01,[[.03,.16],[.014,.36],[.012,.42],[0,.42]],5)}
+// A bird of paradise bush: stems in a fan and blades that a wind has split.
+const paradise:Prop=({k,l,r})=>{
+ void k;for(let i=0;i<13;i++){const a=i*2.4+r()*.5,q=i/13,h=1.55-.95*q,x=.10*sin(a),z=.10*cos(a),e=[x+(.10+.30*q)*sin(a),h*(.80+.2*r()),z+(.10+.30*q)*cos(a)] as const
+  l.frond('strap',x*.4,.02,z*.4,h*1.02,.07,a,1.48-.30*q,.10,{ao:.5,sway:.2});l.folded('jungle',e[0],e[1],e[2],a,1.15-.75*q,.86-.16*q,.36-.06*q,1.0,.30,{ao:.62+.38*(1-q),sway:.6})}
+}
+export function room(s:Stage,k:Works,g:ReturnType<typeof garden>){
+ const {b,low}=k,bottles:At[]=[],buckets:At[]=[]
+ return {
+  // Cloth on a rail, in folds as deep as a hand and none like the next. `art` hangs so many pictures on it.
+  drape(f:Face,u0:number,u1:number,h:number,o=.06,colour=0x1e2024,art=0){
+   const m=paint('canvas',colour),n=max(2,round((u1-u0)/(low?1.1:.27)));let u=u0,w=o
+   for(let i=0;i<n;i++){const e=u0+(u1-u0)*(i+1)/n+(i<n-1?.07*(lot(i,u0)-.5):0),v=o+(i%2?.02:.085)+.03*lot(i,u1);b.quad(m,f.at(u,0,w),f.at(e,0,v),f.at(e,h,v-.012),f.at(u,h,w-.012));u=e;w=v}
+   for(let i=0;i<art;i++){const c=u0+(u1-u0)*(i+.5+.2*(lot(i,u0,3)-.5))/art,a=.62+.35*lot(i,u1,4),y=1.62+.12*lot(i,3),t=a*(.62+.2*lot(i,7));f.box(paint('timber',0xe9e6df),c-a,c+a,y-t,y+t,o+.12,o+.15,'b')
+    // A photograph of a jumping horse is grey and brown from here: bands and a dark shape, no more.
+    f.box(paint('canvas',[0x8d9aa0,0xb3a893,0x6d7a83][i%3]),c-a+.06,c+a-.06,y-t+.06,y+t-.06,o+.15,o+.153,'k');f.box(paint('canvas',0x4a3a2f),c-a*.34,c+a*.30,y-t*.42,y+t*.30,o+.153,o+.155,'k');f.box(paint('canvas',0x3a3d42),c-a+.06,c+a-.06,y-t+.06,y-t*.45,o+.153,o+.155,'k')}
+  },
+  // A counter, and behind it a shelf as wide with three rows of bottles. Whoever works there stands between the two.
+  bar(f:Face,u0:number,u1:number,o=.2,q:{staff?:number,shelves?:boolean,front?:number,guests?:number}={}){
+   const W=paint('sheet',q.front??0xf1f0ec),w=u1-u0,c=(u0+u1)/2;f.box(W,u0,u1,.02,1.04,o+1.35,o+1.95,'b');for(let i=1,n=round(w/1.2);i<n;i++)f.box(paint('sheet',0xc9c9c5),u0+w*i/n-.006,u0+w*i/n+.006,.04,1.0,o+1.95,o+1.954,'k');f.box(paint('timber',0xe7e4dc),u0-.04,u1+.04,1.04,1.09,o+1.28,o+2.0,'')
+   f.box(paint('steel',0x2a2c30),u0,u1,.02,.12,o+1.95,o+1.956,'k')
+   if(q.shelves!==false){const a=c-w*.42,d=c+w*.42;for(let i=0,n=max(2,round(w/1.5));i<=n;i++){const u=a+(d-a)*i/n;for(const e of [.02,.34])b.pipe(paint('steel',0xf0f0ec),[f.at(u,0,o+e),f.at(u,2.26,o+e)],.018,4)}
+    for(const v of [1.10,1.52,1.94]){f.box(paint('sheet',0xf3f3ef),a-.02,d+.02,v-.025,v,o,o+.36,'');const n=round((d-a)/(low?.34:.125));for(let i=0;i<n;i++){const kind=Math.floor(lot(Math.floor(i/3),v,u0)*glass.length);if(lot(i,v,5)<.14)continue;const p=f.at(a+.06+(d-a-.12)*(i+.5+.3*(lot(i,v)-.5))/n,v,o+.12+.14*lot(i,v,2));bottles.push([...p,0,.86+.30*lot(kind,i%2),glass[kind]])}}}
+   for(let i=0,n=low?3:round(w*1.6);i<n;i++)if(lot(i,u0,8)<.6)bottles.push([...f.at(u0+.2+(w-.4)*(i+.5)/n,1.09,o+1.5+.3*lot(i,9)),0,.9,glass[Math.floor(lot(i,u1)*glass.length)]])
+   for(let i=0,n=q.staff??1;i<n;i++)k.person(...f.at(u0+w*(i+.3+.4*lot(i,u0))/n,0,o+.86),false,f.yaw+.5*(lot(i,2)-.5),'waiter')
+   for(let i=0,n=low?0:q.guests??3;i<n;i++)k.person(...f.at(u0+w*(i+.2+.6*lot(i,u0,4))/n,0,o+2.45+.35*lot(i,6)),false,f.yaw+(lot(i,7)<.6?PI:0)+1.2*(lot(i,8)-.5),'loge')
+  },
+  // A television on a black post, turned to the tables. What runs on it is the ring itself: sand, and a white line of figures.
+  tv(f:Face,u:number,v:number,o:number,w=1.3){
+   const D=paint('steel',0x17181b),h=w*.29,pic=k.print.face('tv',256,144,(c,W,H)=>{const q=c.createLinearGradient(0,0,0,H);q.addColorStop(0,'#6f93b8');q.addColorStop(.38,'#9fb4bf');q.addColorStop(.42,'#5f6f5c');q.addColorStop(.52,'#b3a58c');q.addColorStop(1,'#c3b69c');c.fillStyle=q;c.fillRect(0,0,W,H);c.fillStyle='#23242a';c.fillRect(W*.44,H*.40,W*.13,H*.24);c.fillStyle='#e9e9e6';for(const X of [.30,.66])c.fillRect(W*X,H*.42,W*.02,H*.30);c.fillStyle='#17223f';c.fillRect(W*.05,H*.84,W*.62,H*.10);c.fillStyle='#e6e8ec';c.fillRect(W*.08,H*.875,W*.30,H*.03);c.fillRect(W*.54,H*.875,W*.10,H*.03)})
+   f.box(D,u-w/2-.03,u+w/2+.03,v-h-.03,v+h+.03,o-.05,o,'');k.print.quad(f.at(u-w/2,v-h,o+.004),f.at(u+w/2,v-h,o+.004),f.at(u+w/2,v+h,o+.004),f.at(u-w/2,v+h,o+.004),pic);b.pipe(D,[f.at(u,0,o-.09),f.at(u,v,o-.09)],.03,5);f.box(D,u-.34,u+.34,0,.03,o-.38,o+.2,'b')
+  },
+  // Black heads on a post under the roof, as every party tent has them, or a white loudspeaker.
+  lights(f:Face,u:number,v:number,o:number,n=2){const D=paint('steel',0x15161a);for(let i=0;i<n;i++){const y=v-.42*i,a=.5*(lot(i,u)-.5),q=f.turned(u,y,o,a);q.box(D,-.13,.13,-.17,.0,-.02,.20,'');b.pipe(D,[q.at(0,-.09,.18),q.at(0,-.24,.42)],.085,low?5:8,.095,true)}},
+  leafy(x:number,y:number,z:number,size=1){b.turn(paint('sheet',0xefeeea),x,z,[[.17*size,y],[.21*size,y+.42*size],[.18*size,y+.42*size],[0,y+.38*size]],low?7:12);g.put(paradise,x,z,6*lot(x,z),size*1.12,y+.38*size)},
+  // Turquoise buckets with a bottle in them, as the champagne of these shows comes. At the edge of a table.
+  bucket(x:number,y:number,z:number,colour=0x43b3b0){buckets.push([x,y,z,6*lot(x,z),1,colour])},
+  end(){stamp(s,'Bottles',bottle,bottles,{open:k.under,cast:false});stamp(s,'Buckets',bucket,buckets,{open:k.under,cast:false})}
+ }
+}

@@ -56,7 +56,21 @@ const firs:Slot[][]=[
  [['tall',.62,-.18,1.04],['stems',.56,.70,1.02],['shrub',1.26,.44,1.10],['low',-.18,.66,.94],['bush',1.24,-.62,.98],['spill',1.70,.92,1,.20],['filler',.44,-.66,1]],
  [['shrub',.56,.64,1.06],['bush',1.30,.30,1.04],['low',-.19,.60,1.0],['tall',.66,-.70,1.06],['stems',1.50,-.62,1.10],['mass',1.10,1.0,1.0,.10],['filler',1.92,.10,.9]]
 ]
-const grounds:Partial<Record<number,Slot[][]>>={1:banks,2:banks,3:bowls,10:firs,14:banks,16:bowls}
+// The tour on sand: two or three great ferns at each wing that touch, flowers in the middle of them, and at one foot in three something higher.
+const sands:Slot[][]=[
+ [['bush',.62,.74,1.06],['shrub',1.42,.50,1.06],['stems',.60,-.68,1.06],['low',-.20,.62,.98,-.06],['filler',1.78,-.30,1.10],['mass',1.20,-.74,1,.08],['filler',1.96,.62,1]],
+ [['mass',.54,.76,1.04,.06],['bush',1.44,.58,1.02],['shrub',.58,-.68,1.06],['tall',1.52,-.46,1.0],['low',-.21,.64,.94,.08],['stems',1.86,.02,.94],['filler',1.06,-.80,1]],
+ [['shrub',.46,.74,1.08],['stems',1.14,.70,1.10],['bush',.70,-.76,.98],['filler',1.72,.48,1.16],['spill',1.52,-.60,1,-.10],['low',-.20,.62,.96,.10],['filler',1.30,.02,1]],
+ [['spill',.52,.76,1.04,-.05],['filler',1.24,.60,1.16],['stems',.52,-.66,1.04],['ball',1.34,-.58,1.05],['shrub',1.78,.40,1],['filler',.92,-.76,1.1]]
+]
+// Rio: palms at the outside, red leaves and ferns before them, and a pot of flowers where one looks first.
+const clubs:Slot[][]=[
+ [['tall',.60,.70,1.04],['bush',1.28,.66,1.0],['mass',1.44,-.34,1.02],['ball',.64,-.70,1.0],['low',-.20,.62,.95],['filler',1.92,.44,1.1]],
+ [['shrub',.56,.72,1.08],['shrub',1.16,.54,.94],['stems',1.60,.10,1.02],['bush',.62,-.72,1.04],['filler',1.24,-.64,1.16],['low',-.21,.64,1]],
+ [['mass',.58,.74,1.02,.05],['ball',1.22,.80,1.0],['tall',1.50,-.02,.94],['shrub',.60,-.70,1.0],['spill',1.26,-.74,.94],['filler',1.96,.60,1]],
+ [['stems',.50,.70,1.04],['mass',1.14,.62,1.0,-.10],['shrub',1.78,.20,1.04],['tall',.70,-.62,1.0],['filler',1.30,-.70,1.16],['low',-.20,.62,.94,.10]]
+]
+const grounds:Partial<Record<number,Slot[][]>>={1:banks,2:banks,3:bowls,10:firs,14:banks,16:bowls,19:sands,20:sands,21:sands,22:sands,23:clubs}
 // Before a pool there are no poles to look at, so the front corners carry it all.
 const water:Slot[]=[['spill',.62,.42,1,.10],['filler',.42,-.10,.94],['tall',1.06,-.34,.86],['stems',.62,-.74,.90],['filler',1.26,.34,.84],['filler',.46,-1.24,.92],['shrub',.96,-1.24,.72]]
 // In a ring half as wide as a field the track, or the way to another fence, often takes the ground of a whole group. There one or two small tubs

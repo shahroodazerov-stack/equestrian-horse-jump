@@ -52,9 +52,17 @@ const art:Record<string,Draw>={
  AUS:c=>ensign(c,[[15,31,5],[45,33,2.9],[37,18,2.9],[45,7,2.9],[53,15.5,2.9],[48.5,22,1.6]],false),
  NZL:c=>ensign(c,[[45,32.5,2.6],[38,17,2.4],[45,7,2.4],[52,15,2.1]],true)
 }
+// Nations that hang in a ring as guests. No rider of the game starts for them.
+const guests:Record<string,Draw>={
+ JOR:c=>{rows('#141414','#ffffff','#007a3d')(c);c.fillStyle='#ce1126';c.beginPath();c.moveTo(0,0);c.lineTo(30,20);c.lineTo(0,40);c.fill();star(c,'#ffffff',10,20,2.9,7,.45)},
+ KUW:c=>{rows('#007a3d','#ffffff','#ce1126')(c);c.fillStyle='#141414';c.beginPath();c.moveTo(0,0);c.lineTo(15,13.4);c.lineTo(15,26.6);c.lineTo(0,40);c.fill()},
+ EGY:c=>{rows('#ce1126','#ffffff','#141414')(c);c.fillStyle='#c09300';c.beginPath();c.moveTo(30,14.8);c.lineTo(33.4,17);c.lineTo(32.4,23);c.lineTo(30,25.4);c.lineTo(27.6,23);c.lineTo(26.6,17);c.fill()},
+ MAR:c=>{r(c,'#c1272d',0,0,60,40);c.strokeStyle='#006233';c.lineWidth=1.5;c.lineJoin='miter';c.beginPath();for(let i=0;i<=5;i++){const a=i*4*Math.PI/5;c.lineTo(30+8.6*Math.sin(a),20.6-8.6*Math.cos(a))}c.closePath();c.stroke()},
+ COL:c=>{r(c,'#fcd116',0,0,60,20);r(c,'#003893',0,20,60,10);r(c,'#ce1126',0,30,60,10)}
+}
 export function flag(c:Pen,team:string){
  c.save();c.beginPath();c.rect(0,0,60,40);c.clip()
- art[team]?.(c)
+ const draw=art[team]??guests[team];draw?.(c)
  c.restore()
 }
 export const nations=Object.keys(art)

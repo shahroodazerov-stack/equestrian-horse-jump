@@ -1,7 +1,6 @@
 // The second half of scans.py: three levels of triangles for each scan, and one file for the game.
 //
 //   node tools/assets/people/scans.mjs WORK public/crowd/scans.bin eric carla ...
-//   node tools/assets/people/scans.mjs WORK public/crowd/public.bin --public f01 f02 ...        the same for public.py
 //
 // It also lays the pictures of all of them side by side, four in a row, as web/view/textures.ts cuts them:
 // scans.webp and scans-worn.webp beside the file. Then: node tools/assets/compress.mjs crowd/scans
@@ -9,7 +8,7 @@ import {readFileSync,writeFileSync} from 'node:fs'
 import {execFileSync} from 'node:child_process'
 import {MeshoptSimplifier} from 'meshoptimizer'
 await MeshoptSimplifier.ready;MeshoptSimplifier.useExperimentalFeatures=true
-const many=process.argv.includes('--public'),[,,work,out,...names]=process.argv.filter(a=>a!=='--public'),want=many?[5200,1900,620]:[9000,2800,760],unit=20000
+const [,,work,out,...names]=process.argv,want=[9000,2800,760],unit=20000
 // The skeleton of the public, web/people/crowd-pack.ts: 26 bones, and behind them two that turn half as far as the hand.
 // Which bone of the scan goes with which of them. The bend of a back lies lower in ours.
 const ours=['pelvis','spine_01','spine_02','spine_03','neck_01','head',...['clavicle','upperarm','lowerarm','hand','fingers','tips','thumb','thigh','calf','foot'].flatMap(b=>[b+'_l',b+'_r']),'twist_l','twist_r']
@@ -28,9 +27,7 @@ for(const name of names){
  for(let i=0;i<n;i++){let f=0,h=0;for(let k=0;k<4;k++){if(B[4*i+k]===head)f+=W[4*i+k];if(fingers[B[4*i+k]])h+=W[4*i+k]}const m=1+1.6*f+.4*h;for(let k=0;k<3;k++)fields[w*i+k]=N[3*i+k]*m;fields[w*i+3]=U[2*i]*m;fields[w*i+4]=U[2*i+1]*m
   // Which bones carry it, so that a sleeve keeps its rings of corners at the elbow.
   let s=0,l=0;for(let k=0;k<4;k++){const j=B[4*i+k];s+=W[4*i+k]*q.at[j][0];l+=W[4*i+k]*q.at[j][1]}fields[w*i+5]=s;fields[w*i+6]=l;fields[w*i+7]=f;fields[w*i+8]=h}
- // Loose sheets of hair may go where nobody can count them, but not the whole body with them.
- const made=(t,i,how)=>MeshoptSimplifier.simplifyWithAttributes(F,V,3,fields,w,[.22,.22,.22,.5,.5,.25,.25,.3,.2].map(x=>x*[1,.7,.35][i]),null,Math.min(3*t,F.length),1,how)[0]
- const levels=want.map((t,i)=>{const l=made(t,i,i?['Prune']:[]);return l.length>2*t?l:made(t,i,[])})
+ const levels=want.map((t,i)=>MeshoptSimplifier.simplifyWithAttributes(F,V,3,fields,w,[.22,.22,.22,.5,.5,.25,.25,.3,.2].map(x=>x*[1,.7,.35][i]),null,3*t,1,i?['Prune']:[])[0])
  const map=new Int32Array(n).fill(-1),order=[];for(const l of levels)for(const i of l)if(map[i]<0){map[i]=order.length;order.push(i)}
  // Forward, up and to the right of the hips, as our own people are measured.
  const m=order.length,P=new Int16Array(4*m),S=new Int8Array(4*m),T=new Uint16Array(2*m),J=new Uint8Array(4*m),K=new Uint8Array(4*m),clip=(x,a,b)=>Math.max(a,Math.min(b,x)),hip=q.at[0],turned=(p,k=0)=>[p[k+2]-hip[2],p[k+1]-hip[1],hip[0]-p[k]],to=q.bones.map(goes)
@@ -51,15 +48,25 @@ for(const name of names){
  for(let i=0;i<F.length;i+=3){root[of(F[i])]=of(F[i+1]);root[of(F[i+1])]=of(F[i+2])}
  const lumps=new Map();for(let i=0;i<n;i++)if(fields[w*i+7]>.6){const k=of(i),p=turned(V,3*i),l=lumps.get(k)??[p.slice(),p.slice()];for(let c=0;c<3;c++){l[0][c]=Math.min(l[0][c],p[c]);l[1][c]=Math.max(l[1][c],p[c])}lumps.set(k,l)}
  const balls=[...lumps.values()].filter(([a,b])=>(l=>Math.min(...l)>.022&&Math.max(...l)<Math.min(.038,1.2*Math.min(...l)))(b.map((x,c)=>x-a[c]))).map(([a,b])=>[b[0],(a[1]+b[1])/2,(a[2]+b[2])/2]),eyes=balls.length>1?[mean(balls.map(b=>[b[0]]).concat([[0]]).slice(0,-1).map(b=>[b[0],0,0]))[0],mean(balls)[1],mean(balls)[2],balls.reduce((m,b)=>m+Math.abs(b[2]-mean(balls)[2]),0)/balls.length]:looked[name]
- const seen=q.eyes??eyes;if(!seen)console.log(name,'no eyes found, put them into `looked`')
+ if(!eyes)console.log(name,'no eyes found, put them into `looked`')
  // The band of a cap lies two fingers above the brows.
- if(seen)crown[1]=seen[1]+.046-.080*size
+ if(eyes)crown[1]=eyes[1]+.046-.080*size
  const tidy=l=>l.map(x=>+x.toFixed(5))
- table.push({name,nod,light:q.light,...(q.top===undefined?{}:{top:q.top,legs:q.legs}),joints:tidy(joints.flat()),crown:tidy(crown),eyes:tidy(seen??[crown[0]+.09,crown[1]+.03,crown[2],.031]),tall:+(top+hip[1]).toFixed(3),corners:m,shape:[put(P),put(S),put(T),put(J),put(K)],levels:levels.map(l=>put(Uint16Array.from(l,i=>map[i])))})
+ table.push({name,nod,light:q.light,joints:tidy(joints.flat()),crown:tidy(crown),eyes:tidy(eyes??[crown[0]+.09,crown[1]+.03,crown[2],.031]),tall:+(top+hip[1]).toFixed(3),corners:m,shape:[put(P),put(S),put(T),put(J),put(K)],levels:levels.map(l=>put(Uint16Array.from(l,i=>map[i])))})
  if(m>65535)throw Error('too many corners')
- console.log(name,m,'corners',levels.map(l=>l.length/3).join(' '),'triangles',table.at(-1).tall,'m','cap',crown.map(x=>x.toFixed(3)).join(' '),'eyes',seen?.map(x=>x.toFixed(3)).join(' '))
+ console.log(name,m,'corners',levels.map(l=>l.length/3).join(' '),'triangles',table.at(-1).tall,'m','cap',crown.map(x=>x.toFixed(3)).join(' '),'eyes',eyes?.map(x=>x.toFixed(3)).join(' '))
 }
 const head=Buffer.from(JSON.stringify({unit,people:table})),pad=(4-(4+head.length)%4)%4,size=Buffer.alloc(4);size.writeUInt32LE(head.length+pad)
 writeFileSync(out,Buffer.concat([size,head,Buffer.alloc(pad,32),...data]));console.log(out,4+head.length+pad+at,'bytes')
-const sheet=`import sys\nfrom PIL import Image\nout,work,names=sys.argv[1],sys.argv[2],sys.argv[3:]\nfor end,size,q in (('',${many?1024:2048},90),('-worn',${many?512:1024},88)):\n kind='${many?'RGBA':'RGB'}' if not end else 'RGB'\n S=Image.new(kind,(4*size,(len(names)+3)//4*size))\n for i,n in enumerate(names):S.paste(Image.open(f'{work}/{n}{end}.png').convert(kind).resize((size,size)),(i%4*size,i//4*size))\n S.save(out.replace('.bin',end+'.webp'),quality=q,method=4)\n`
+const sheet=`import sys\nfrom PIL import Image\nout,work,names=sys.argv[1],sys.argv[2],sys.argv[3:]\nfor end,size,q in (('',2048,90),('-worn',1024,88)):\n S=Image.new('RGB',(4*size,(len(names)+3)//4*size))\n for i,n in enumerate(names):S.paste(Image.open(f'{work}/{n}{end}.png').convert('RGB').resize((size,size)),(i%4*size,i//4*size))\n S.save(out.replace('.bin',end+'.webp'),quality=q,method=4)\n`
 execFileSync('python3',['-I','-c',sheet,out,work,...names],{stdio:'inherit'})
+//   node tools/assets/people/scans.mjs WORK public/crowd/public.bin --public f01 f02 ...        the same for public.py
+const many=process.argv.includes('--public'),[,,work,out,...names]=process.argv.filter(a=>a!=='--public'),want=many?[5200,1900,620]:[9000,2800,760],unit=20000
+ // Loose sheets of hair may go where nobody can count them, but not the whole body with them.
+ const made=(t,i,how)=>MeshoptSimplifier.simplifyWithAttributes(F,V,3,fields,w,[.22,.22,.22,.5,.5,.25,.25,.3,.2].map(x=>x*[1,.7,.35][i]),null,Math.min(3*t,F.length),1,how)[0]
+ const levels=want.map((t,i)=>{const l=made(t,i,i?['Prune']:[]);return l.length>2*t?l:made(t,i,[])})
+ const seen=q.eyes??eyes;if(!seen)console.log(name,'no eyes found, put them into `looked`')
+ if(seen)crown[1]=seen[1]+.046-.080*size
+ table.push({name,nod,light:q.light,...(q.top===undefined?{}:{top:q.top,legs:q.legs}),joints:tidy(joints.flat()),crown:tidy(crown),eyes:tidy(seen??[crown[0]+.09,crown[1]+.03,crown[2],.031]),tall:+(top+hip[1]).toFixed(3),corners:m,shape:[put(P),put(S),put(T),put(J),put(K)],levels:levels.map(l=>put(Uint16Array.from(l,i=>map[i])))})
+ console.log(name,m,'corners',levels.map(l=>l.length/3).join(' '),'triangles',table.at(-1).tall,'m','cap',crown.map(x=>x.toFixed(3)).join(' '),'eyes',seen?.map(x=>x.toFixed(3)).join(' '))
+const sheet=`import sys\nfrom PIL import Image\nout,work,names=sys.argv[1],sys.argv[2],sys.argv[3:]\nfor end,size,q in (('',${many?1024:2048},90),('-worn',${many?512:1024},88)):\n kind='${many?'RGBA':'RGB'}' if not end else 'RGB'\n S=Image.new(kind,(4*size,(len(names)+3)//4*size))\n for i,n in enumerate(names):S.paste(Image.open(f'{work}/{n}{end}.png').convert(kind).resize((size,size)),(i%4*size,i//4*size))\n S.save(out.replace('.bin',end+'.webp'),quality=q,method=4)\n`

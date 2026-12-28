@@ -264,10 +264,11 @@ const tread=`
   gl_FragColor=vec4(clamp(s*.42+.5,0.,1.),hollow,1.-clamp(dark,0.,1.));
  }`
 const tile_=10.24
-function treadOf(bed:Bed,height:T.Texture|undefined,texels:number){
+function treadOf(bed:Bed,height:T.Texture|undefined,texels:number,many:number){
  const to=new T.WebGLRenderTarget(texels,texels,{depthBuffer:false,wrapS:T.RepeatWrapping,wrapT:T.RepeatWrapping,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,anisotropy:8});to.texture.name='Trodden sand'
  let done=false
- const low=!bed.sun||bed.sun.y>.97*bed.sun.length()
+ // In a hall no sun is there to give a crumb its shadow: what lies on the sand is dark by itself.
+ const low=many||!bed.sun||bed.sun.y>.97*bed.sun.length()
  return {texture:to.texture,again(){done=false},dispose(){to.dispose()},
   make(r:T.WebGLRenderer){
    if(done||!height)return;done=true
@@ -455,14 +456,13 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
  mat.normalMap=null;mat.bumpMap=null
  const standard=mat instanceof T.MeshStandardMaterial
  if(standard){mat.roughness=1;mat.metalness=0}
- const site=course.circuit?.site??0,court=course.mode===1,lay=layout(course,g),rake=harrow(site),box=railBox(course),tile=treadOf(g,height,standard?2048:1024),near=standard?closeUp(course,g,lay,sheets,tile):undefined
+ // Many lamps from all sides light a hollow a little, one sun not at all.
+ const site=course.circuit?.site??0,court=course.mode===1,lay=layout(course,g),rake=harrow(site),box=railBox(course),many=g.lamps||!g.sun||stops[site].hall||lateUnderGlass(course)?1:0,tile=treadOf(g,height,standard?2048:1024,many),near=standard?closeUp(course,g,lay,sheets,tile):undefined
  tiles.set(mat,tile);if(near)beds.set(mat,near)
  mat.addEventListener('dispose',()=>{lay.dispose();near?.dispose();tile.dispose()})
  const page=lay.image.data as Uint16Array;let first:Uint16Array|undefined
  crews.set(mat,gone=>{first??=page.slice();page.set(first);smoothed(page,lay.image.width,g,gone);lay.needsUpdate=true})
  const mean=[.3403,.265,.1567],n=(v:number,d=3)=>v.toFixed(d),comb=court?0:rake.comb,{loose,crumbs}=rake
- // Many lamps from all sides light a hollow a little, one sun not at all.
- const many=g.lamps||!g.sun||stops[site].hall||lateUnderGlass(course)?1:0
  mat.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,{groundColour:{value:albedo},sandLay:{value:lay},sandTile:{value:tile.texture},sandBase:{value:new T.Vector3(...g.base)},groundTint:{value:new T.Vector3(...g.colour.map((v,i)=>v/g.base[i]*(g.lamps?1.16:1)))},
    ...(near?{sandNear:{value:near.relief},sandGrain:{value:crumb??null},sandHeight:{value:height??null},sandArea:{value:near.area},sandFine:{value:near.close},sandFineArea:{value:near.closeArea}}:{})})
@@ -511,10 +511,10 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
    // is brought back to size.
    vec4 calm_=textureLod(sandTile,vec2(.5),12.),f=textureGrad(sandTile,turn_*at_+lies_,gx_,gy_);
    if(other){f.xy-=.5;f.xy=vec2(.2588*f.x+.9659*f.y,.2588*f.y-.9659*f.x)+.5;}
-   float far_=clamp(log2(max(thin,max(ax_,ay_)*.35*(${near?'1.-stand_':'1.'}))/${n(tile_/2048,5)}),0.,6.),gain=1.+.26*far_,deep_=1.+${many?'.75':'.4'}*far_;
+   float far_=clamp(log2(max(thin,max(ax_,ay_)*.35*(${near?'1.-stand_':'1.'}))/${n(tile_/2048,5)}),0.,6.),gain=1.+.26*far_,deep_=1.+${many?'.38':'.4'}*far_;
    groundSlope=(f.xy-.5)*1.95*gain*much;
    vec2 pits=clamp(calm_.zw+(f.zw-calm_.zw)*deep_,0.,1.);groundCavity=mix(1.,pits.x,min(1.,much*${many?'1.9':'1.25'}));${many?`// A lump ends where it ends, also where a point of the tile is larger than one of the picture.
-   float thrown_=1.-pits.y;${near?'thrown_=mix(thrown_,smoothstep(.22,.55,thrown_)*(.45+.55*thrown_),stand_);':''}thrown_*=min(1.,much*1.8);`:'sandShade=mix(1.,pits.y,min(1.,much*1.1));'}
+   float thrown_=1.-pits.y;${near?'thrown_=mix(thrown_,smoothstep(.22,.55,thrown_)*(.45+.55*thrown_),stand_);':''}thrown_*=min(1.,much*1.8)*(1.-.52*smoothstep(.006,.028,px));`:'sandShade=mix(1.,pits.y,min(1.,much*1.1));'}
    ${near?`if(px<.03){
     // Crumbs and grains of a metre and a half, read twice and turned.
     vec2 q2=vec2(.8193*at_.x-.5734*at_.y,.5734*at_.x+.8193*at_.y)*.554+.37;
@@ -525,10 +525,10 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
    }
    groundSlope+=(d_.xy-.5)*2.381+fray*.55;groundCavity*=d_.z;
    // Between the lumps lie smaller ones, down to the grain. The same tile at a third of its size has them.
-   float small_=1.-smoothstep(.0035,.010,px);
+   float small_=1.-smoothstep(${many?'.012,.034':'.0035,.010'},px);
    if(small_>0.){vec4 e_=texture2D(sandTile,vec2(.7986*at_.x+.6018*at_.y,.7986*at_.y-.6018*at_.x)*${n(3.3/tile_,6)}+.19);vec2 s_=(e_.xy-.5)*1.7;
     groundSlope+=vec2(.7986*s_.x-.6018*s_.y,.7986*s_.y+.6018*s_.x)*small_*(.3+.7*much);small_*=.35+.65*much;
-    groundCavity*=mix(1.,min(1.,e_.z*1.12),small_*.9);${many?'thrown_=max(thrown_,smoothstep(.2,.7,1.-e_.w)*small_*.75);':'sandShade*=mix(1.,e_.w,small_*.85);'}}`:''}
+    groundCavity*=mix(1.,min(1.,e_.z*1.12),small_*.9);${many?'thrown_=max(thrown_*.62,smoothstep(.12,.55,1.-e_.w)*small_);':'sandShade*=mix(1.,e_.w,small_*.85);'}}`:''}
    // The photograph gives the single grains, the ring its colour. In photographs the ground is one calm colour from board to
    // board: what has been ridden on shows by its crumbs, hardly by its shade.
    vec3 photo=texture2D(groundColour,at_*.62).rgb,ring=texture2D(map,vMapUv,1.1).rgb;
@@ -541,7 +541,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
     float torn=smoothstep(.20,.95,lay.a+(.42*(groundNoise(q*2.1+51.)-.5)+.34*(groundNoise(q*5.7+13.)-.5))*smoothstep(.0,.25,lay.a));
     float wet=smoothstep(.40,.86,lay.g+.20*(patchy-.5)+.10*(groundNoise(q*11.)-.5));
     diffuseColor.rgb*=mix(vec3(1.),vec3(.88,.86,.83),clamp(wet*${n(rake.damp)}*.5+torn*.34+.34*(1.-pits.x)*much,0.,1.))*(1.+.05*(a1_-.5)+.05*(a2_-.5));
-    ${many?'diffuseColor.rgb*=mix(vec3(1.),vec3(.20,.18,.14),thrown_);':''}
+    ${many?'diffuseColor.rgb*=mix(vec3(1.),vec3(.44,.395,.335),thrown_);':''}
     // The passes of the drag, one a little lighter than the next, as from the stands.
     ${court?'':comb?'vec4 comb_=combOf(q,lay.r);':`vec2 way=vec2(${n(rake.x,6)},${n(rake.z,6)});float s_=(dot(q,way)+lay.r)/${n(rake.width)},p_=floor(s_),t_=s_-p_,z_=.08+px;
     diffuseColor.rgb*=1.+(1.-.7*worn)*.045*(mix(groundHash(vec2(p_,3.)),groundHash(vec2(p_+1.,3.)),smoothstep(1.-z_,1.,t_))-.5);`}
@@ -567,7 +567,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
    ${near?`reflectedLight.directSpecular*=sandShade*groundCavity;`:''}
    // Light goes from grain to grain before it comes out, so a hollow is never black, and warmer than its rim.
    reflectedLight.indirectDiffuse*=mix(vec3(1.),vec3(groundCavity)*mix(vec3(1.10,1.02,.90),vec3(1.),groundCavity),.92);
-   ${g.sun&&!g.lamps?`reflectedLight.indirectDiffuse*=vec3(${rake.shade.map(v=>n(v,2)).join(',')});`:''}
+   ${g.sun&&!g.lamps&&!many?`reflectedLight.indirectDiffuse*=vec3(${rake.shade.map(v=>n(v,2)).join(',')});`:''}
    #ifdef STANDARD
    reflectedLight.indirectSpecular*=groundCavity*groundCavity;
    #endif

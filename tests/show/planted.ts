@@ -7,7 +7,7 @@ const pen=new Proxy({},{get:(_,k)=>k==='measureText'?()=>({width:10}):k==='creat
 const {backlot}=await import('../rig-canvas'),{stops}=await import('../../content/circuit'),{floorOf}=await import('../../content/small'),{isReal,realCourse}=await import('../../web/arena/real/stage')
 if(stops.some((_,i)=>isReal(i)))await backlot()
 const {settings}=await import('../../web/arena/places')
-const {borders}=await import('../../web/borders'),{dressRing}=await import('../../web/arena/ring-dress'),{survey}=await import('../../web/show/ground')
+const {borders}=await import('../../web/borders'),{islands}=await import('../../web/corners'),{survey}=await import('../../web/show/ground')
 const {atWork}=await import('../../web/people/crowd-jobs')
 const {Craft}=await import('../../web/arena/fences-craft'),{Leaves}=await import('../../web/arena/planters-leaves')
 for(const kind of [Craft,Leaves] as {prototype:{take:unknown}}[])kind.prototype.take=function(this:{idx:number[]},o:{idx:number[]}){this.idx.length+=o.idx.length}
@@ -20,4 +20,4 @@ function thingsOf(c:Course){
  const list=built&&'things' in built?built.things??[]:[];stood.set(key,list);return list
 }
 // And whoever works there.
-export function plant(c:Course){const sc=new T.Scene();borders(sc,c,false);if(realCourse(c))sc.userData.ringThings={things:thingsOf(c)};else dressRing(sc,c,false);sc.userData.onGrass=atWork(c,sc.userData.ringThings?.things);survey(c,sc)}
+export function plant(c:Course){const sc=new T.Scene();borders(sc,c,false);if(realCourse(c))sc.userData.ringThings={things:thingsOf(c)};else islands(sc,c,false);sc.userData.onGrass=atWork(c,sc.userData.ringThings?.things);survey(c,sc)}

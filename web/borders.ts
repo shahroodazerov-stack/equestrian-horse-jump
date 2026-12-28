@@ -5,13 +5,14 @@ import {bed,feetOf} from './arena/fence-feet'
 import {mark,setOut} from './arena/fence-plants'
 import {florist} from './arena/palais-flowers'
 import {openRing} from './arena/planters'
+import {gears} from './arena/real/gears'
 import {pots} from './arena/real/pots'
 import {realCourse} from './arena/real/stage'
 import {waterside} from './arena/waterside'
 
 // Plants at both feet of every fence: arena/fence-feet.ts says where, arena/fence-plants.ts what.
 export function borders(sc:T.Scene,c:Course,low=false){
- const site=c.circuit?.site??0,feet=feetOf(c)
+ const site=c.circuit?.site??0,feet=gears[site]?[]:feetOf(c)
  openRing(sc,site,low)
  // The great stair of Paris has flowers of its own. They go into the mesh of the ring.
  if(stops[site].scene==='glass')florist(sc)

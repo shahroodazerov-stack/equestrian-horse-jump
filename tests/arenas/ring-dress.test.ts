@@ -19,6 +19,8 @@ for(let site=0;site<stops.length;site++)for(const [n,own] of coursesAt(site).ent
  // What stands in a ring that is built as it really is, its own place puts there (web/arena/real).
  if((stops[site] as {real?:boolean}).real)continue
  const c=visit(own,site,0,stops[site].sand);if(c.mode!==0&&c.mode!==3)continue
+ // What stands in the ring of a real event is in its own list: web/arena/real/gear.ts.
+ if(stops[site].real)continue
  const sc=new T.Scene(),at=stops[site].city+', '+c.name+(low?', Performance':'')
  openRing(sc,site,low);dressRing(sc,c,low)
  const {things,groups,tris}=sc.userData.ringThings as {things:Disc[],groups:number,tris:number}

@@ -33,7 +33,7 @@ export const seenAt=(kind:Kind,place:string,horse:string)=>{const k=known.get(ke
 export const lastSeen=(horses:readonly string[])=>[...known.values()].filter(k=>k.key.startsWith('pair ')&&horses.includes(k.horse)).sort((a,b)=>b.made-a.made)[0]?.url
 // The ring from the crane without anybody in it, as it comes with the game: for the first time
 // somewhere, when there is no picture of his own yet. tools/shoot/journey.mjs makes them.
-const bare=['5']
+const bare=['5','32']
 export const gateOf=(place:string)=>bare.includes(place)?`./venues/gate-${place}.webp`:undefined
 // What stands behind a page while the ring for it is being built: he with his own horse as
 // they were here last, then the ring without anybody, and only then the picture of the game,

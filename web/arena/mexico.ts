@@ -9,11 +9,13 @@ import type {Setting} from './places'
 import {plan as city} from '../skyline/polanco'
 import type {P3} from './body'
 import {Face} from './joinery'
+import {house} from './mexico-house'
 import {gallery,gate,redRoof,navy} from './mexico-stands'
 import {bleacher,deck,steps,tower} from './real/bleacher'
 import {boards,hoarding,paddock,where} from './real/boards'
 import {garden,lot} from './real/garden'
 import {pavilion,peaks} from './real/pavilion'
+import {backstage,cable,crane,crewCorner,edge,gear,mike,press,remote,speaker,steward,tap,tv,type Put} from './real/ringside'
 import {roomFor} from './real/room'
 import {screen} from './real/screen'
 import {sanded} from './real/soil'
@@ -24,7 +26,7 @@ import {level,sheet,works,type Works} from './real/works'
 import {cypresses} from './ring-props'
 import {paint} from './surfaces'
 
-const {PI,sin,cos,round}=Math
+const {PI,sin,cos,round,min:min_}=Math
 type Garden=ReturnType<typeof garden>
 // The kiosk in the ring: eight posts, a counter of boards, a low roof of planks and a cap on it, all of the same oiled pine.
 function kiosk(k:Works,g:Garden,x:number,z:number){
@@ -45,8 +47,12 @@ function bed(g:Garden,x:number,z:number,r0:number,r1:number,dye:number[],h:numbe
 const e_=(x:number,z:number)=>lot(x,z)*6.28
 // Hotels that polanco.ts builds itself, and houses that no picture shows.
 const built=[[232,-281],[186,-270],[369,-305],[277,-276],[279,-18]] as const
-export const mexico:Setting={fair:null,land:{city,town:b=>built.some(([x,z])=>Math.hypot(b.p[0]-x,b.p[1]-z)<34)||b.h>55?undefined:b,keep:(x,z,h)=>h>0||!(x>-69&&x<104&&z>-82&&z<186),earth:0x9a8a66},whole:function*(s:Stage){
- const {low,floor:f}=s,{k,end}=works(s,22,[4096,2048]),{b}=k,g=garden(s,22),t=tour(s,k,22,'CIUDAD DE MÉXICO','CAMPO MARTE'),{plain,dine}=t,navy_='#1c2848'
+// Trees that one knows from the photographs: jacarandas in flower behind the red roofs, eucalyptus over twenty metres high round the
+// corner of the flags, and one between them that dried up and turned brown.
+const known=[['blossom0!',-64,-15,12.5,9],['blossom1!',-70.5,-25,14,10],['blossom0!',-66,27,11.5,9],['blossom1!',-75,58,13,9.5],['blossom0!',-70,-64,10.5,8],['blossom1!',34,-104,11,8],
+ ['gum0',-60.5,-84,25,12],['gum1',-67,-79,22.5,13],['gum0',-71.5,-91,27,13],['gum0!',-19,-108,25,16],['gum1',-33,-104,21,13],['gum0',-4,-112,23,12],['gum1',12,-104,19,12],['gum0',-79,-46,24,12],['gum1',-74,-36,21,12],['gum0',-81,-9,25,13],['gum1',-76,5,20,12],['gum0',-73,17,23,11],['gum0',-84,39,26,13],['gum1',-76,47,20,12],['gum0',-74,74,22,12],['gum1',-80,90,23,13],['gum0',44,-101,22,12],['gum1',58,-96,20,12]] as const
+export const mexico:Setting={fair:null,land:{plants:known.map(([name,x,z,h,w],i)=>({kind:'olive' as const,name,x,z,h:h*(.96+.1*lot(i,81)),w:w*.5,yaw:6.28*lot(i,82),tint:.72+.42*lot(i,83)})),city,town:b=>built.some(([x,z])=>Math.hypot(b.p[0]-x,b.p[1]-z)<34)||b.h>55?undefined:b,keep:(x,z,h)=>h>0||!(x>-69&&x<104&&z>-82&&z<186),earth:0x9a8a66},whole:function*(s:Stage){
+ const {low,floor:f}=s,{k,end}=works(s,22,[4096,2048]),{b}=k,g=garden(s,22),t=tour(s,k,22,'CIUDAD DE MÉXICO','CAMPO MARTE',g),{plain,dine}=t,navy_='#1c2848'
  // The firms of the week in their own colours: navy, red, black, white, turquoise.
  const firm=(i:number)=>[plain(0,navy_,'#f2f3f1'),plain(2,'#cf2433','#f8f4ee'),plain(1,'#17181b','#f1efe9'),plain(0,navy_,'#f2f3f1'),plain(4,'#f1f1ed','#9c2338'),plain(3,'#1f5b47','#f3eedd')][((i%6)+6)%6],at=(x:number,z:number)=>where(f,x,z)
  // ---- the ground round the ring: grass that a thousand shoes walked thin, and gravel behind the galleries ----
@@ -57,9 +63,12 @@ export const mexico:Setting={fair:null,land:{city,town:b=>built.some(([x,z])=>Ma
  boards(k,f,{from:NW+.3,to:NE-.3,h:.98,wide:4.1,out:.08,back:0x2a2d33,paper:0x1c2848,face:i=>firm([0,4,0,2,1,0,5][i%7])});boards(k,f,{from:NE+.3,to:SE-1.8,h:.98,wide:4.6,out:.08,back:0x2a2d33,paper:0x1c2848,face:i=>firm([2,2,0,1,0,4,0,1][i%8])})
  boards(k,f,{from:SE+.1,to:G0,h:.98,wide:1.9,out:.08,back:0x2a2d33,face:()=>firm(0)});boards(k,f,{from:G1,to:G1+69.1,h:.98,wide:4.3,out:.08,back:0x2a2d33,paper:0x1c2848,face:i=>firm([1,0,4,0,2,0][i%6])});yield
  // ---- the three galleries ----
- gallery(k,{x:5.5,z:-58,yaw:0,cloth:'gnggggggng',eave:5.0,ridge:8.2,crest:4.6,deep:14.5,back:4.6,tiers:4},dine);yield
- gallery(k,{x:45,z:-1.4,yaw:-PI/2,cloth:'gnngggggngggggnng',eave:6.0,ridge:9.5,crest:4.2,deep:15,back:4.6,shade:[3,4.4],tiers:5},dine);yield
- gallery(k,{x:2,z:60.9,yaw:PI,cloth:'gngggggng',eave:5.0,ridge:8.2,crest:4.6,deep:14.2,back:4.6,tiers:4},dine);yield
+ const north_=gallery(k,{x:5.5,z:-58,yaw:0,cloth:'gnggggggng',eave:5.0,ridge:8.2,crest:4.6,deep:14.5,back:4.6,tiers:4},dine);yield
+ const east=gallery(k,{x:45,z:-1.4,yaw:-PI/2,cloth:'gnngggggngggggnng',eave:6.0,ridge:9.5,crest:4.2,deep:15,back:4.6,shade:[3,4.4],tiers:5},dine);yield
+ const south_=gallery(k,{x:2,z:60.9,yaw:PI,cloth:'gngggggng',eave:5.0,ridge:8.2,crest:4.6,deep:14.2,back:4.6,tiers:4},dine);yield
+ // The back of each: cloth in folds, a bar on both sides of the middle, televisions for those who sit behind a post, plants in the corners.
+ for(const [q,bars] of [[north_,[[-20,-12.5],[7,15.5]]],[east,[[-38,-29],[-9.5,.5],[24,33]]],[south_,[[-17.5,-9.5],[9,17]]]] as const){const {back:B,L}=q,I=t.inside,free=(u:number,w:number)=>!bars.some(([a,c])=>u+w>a-.6&&u-w<c+.6)
+  for(let u=-L+.2;u<L-1;u+=8.7)I.drape(B,u,min_(L-.2,u+8.7),2.0,.04,round(u)%3?0x20242d:0x2c3340,free(u+4.3,3)&&lot(u,3)<.7?1:0);for(const [a,c] of bars)I.bar(B,a,c,.22,{staff:2,guests:4});for(let u=-L+3,i=0;u<L-2;u+=6.4,i++){if(i%2&&free(u,1))I.tv(B,u,1.72,.7,1.35);else if(free(u,.8)){const e=B.at(u,0,.7);I.leafy(e[0],e[1],e[2],.8+.3*lot(i,72))}}}yield
  // ---- the corner: the box, the names on it, the board with the results, snake plants in long pots ----
  const show=(q:Face,u0:number,u1:number,v0:number,v1:number,pic:number[],o=.02)=>k.print.quad(q.at(u0,v0,o),q.at(u1,v0,o),q.at(u1,v1,o),q.at(u0,v1,o),pic as never)
  const results=k.print.face('mexico-results',384,256,(c,w,h)=>{c.fillStyle='#2b62ad';c.fillRect(0,0,w,h);c.fillStyle='#1b3f7c';c.fillRect(0,0,w,34);c.fillStyle='#f4f6f8';c.font='700 19px "Barlow Condensed",sans-serif';c.textBaseline='middle';c.fillText('GRAN PREMIO  1.60 M',14,18);c.font='600 17px "Barlow Condensed",sans-serif'
@@ -79,11 +88,10 @@ export const mexico:Setting={fair:null,land:{city,town:b=>built.some(([x,z])=>Ma
  // ---- south west: a deck with white umbrellas, and the large screen on its truss ----
  const S=new Face(b,-35.4,0,67.4,PI);deck(k,S,{u0:-6.4,u1:6.4,o0:-4.6,o1:4.4,h:1.25,wall:navy,floor:0x7a6a55});steps(k,new Face(b,-41.9,0,67,-PI/2),0,1.6,1.25,0);for(const [x,z] of [[-39,65.6],[-35,65.2],[-31.2,65.8],[-37,69.6],[-32.8,69.9]] as const){t.parasol(x,z,{y:1.25});dine(x,z,1.25,5,.85)}for(let i=0;i<(low?5:16);i++)k.person(-41+11.4*lot(i,41),1.25,63.4+.35*lot(i,42),false,PI+(lot(i,43)-.5))
  const north=screen(k,{x:42.4,z:-60.6,yaw:-.36,w:6.8,h:3.3,y:4.55,side:.3,over:.35,under:2.5,cloth:navy,foot:0xb52a35}),south=screen(k,{x:-34,z:73.4,yaw:PI-.35,w:8.6,h:4.8,y:7.9,side:.25,over:.3,under:.9,cloth:navy}),middle=screen(k,{x:-48.7,z:-5.2,yaw:PI/2,w:3.6,h:1.7,y:2.25})
- // ---- north west: a room of orange timber open to the ring, seats in steps in it, a black box beside it, the nations behind ----
- {const q=new Face(b,-42.6,0,-61.2,.36),O=paint('timber',0xc4632b),K=paint('timber',navy);deck(k,q,{u0:-6,u1:6,o0:-8,o1:0,h:.7,wall:navy,floor:0x7a5a3e});for(const u of [-6,-2,2,6])for(const o of [-7.8,-4,-.1])q.box(O,u-.11,u+.11,.7,4.1,o-.11,o+.11,'b');q.box(K,-6.3,6.3,3.95,4.7,-8.2,.12,'');for(const u of [-6.1,6.1])q.box(O,u-.1,u+.1,.7,4,-7.9,-4.2,'');show(q,-2.2,2.2,4.02,4.64,firm(0),.13);show(q,-5.8,-2.8,4.05,4.6,plain(1,navy_,'#e98a3a'),.13);show(q,2.8,5.8,4.05,4.6,plain(3,navy_,'#e98a3a'),.13)
-  const c=q.at(0,0,-1.5);bleacher(k,{x:c[0],z:c[2],yaw:.36,ground:.7,long:11,rows:5,first:.3,up:.42,back:1.1,full:.9});k.shades.push((X,y,Z)=>Math.hypot(X-c[0],Z-c[2])<7.5&&y<4?.35:undefined);b.slab(paint('timber',0x2a2c30),-32.4,1.7,-62.4,4.2,3.4,3.4,'b');show(new Face(b,-32.4,0,-60.7,0),-1.7,1.7,1.9,3.0,firm(2))}
+ // ---- north west: the house of the firm that pays for all this, a camera on a crane before it, and ten flags of Mexico close together behind ----
+ const corner=house(k,g,-39.6,-62.6,.34,{head:plain(0,'#2450a4','#f4f6f8',512,256),wall:i=>plain(i%2?0:3,'#2450a4','#f4f6f8',512,384),side:plain(1,'#77736f','#d8b25a')})
  tower(k,{x:-37.6,z:-66,yaw:.3,w:2.4,d:2.4,decks:[2.7,5.2],skirt:navy,crew:[[.3,.4,0],[-.5,.2,.4]]});for(const [x,z,a] of [[-54,-66,.3],[-60,-61,.9],[-50.6,-72,.1]] as const)peaks(k,{x,z,yaw:a,long:5,wide:5,eave:2.4,rise:1.9,n:1,steep:1.3})
- const flags=standards(k,[...['MEX','USA','MEX','QAT','MEX','FRA','BEL','MEX','GER'].map((team,i)=>({x:-49.8+i*1.72+.2*lot(i,51),z:-74.5+.5*lot(i,52),h:9.6,team,wide:2.6,pole:0xd6d9d9})),...['MEX','USA','GBR','SWE','IRL','NED'].map((team,i)=>({x:62+.3*lot(i,53),z:-40+i*17,h:8.4,team,wide:2,pole:0xd6d9d9}))],.55);yield
+ const flags=standards(k,[...['MEX','USA','GBR','SWE','IRL','NED'].map((team,i)=>({x:62+.3*lot(i,53),z:-40+i*17,h:8.4,team,wide:2,pole:0xd6d9d9}))],.55),mexican=standards(k,Array.from({length:10},(_,i)=>({x:-46.6-.92*i+.4*lot(i,51),z:-69-1.9*lot(i,52),h:12.9+.7*lot(i,54),team:'MEX',wide:5.6,pole:0xe4e6e6})),.17);yield
  // ---- in the ring: the kiosk, and beds that are set down where the course of the day leaves room for them ----
  kiosk(k,g,2,-1.5);const spots=roomFor(s.c,[[-24,30],[23,40],[-27,-6],[26,-14],[-16,-38],[10,-46],[29,14],[-31,48],[4,18],[-33,-28],[31,-42],[12,30]] as const,low?4:7,4.2);spots.forEach(([x,z],i)=>bed(g,x,z,.6,1.75+.4*lot(i,55),[[0xf2b21c,0xf6d543],[0xef6a24,0xd93a2a],[0xf2b21c,0x8c2f6b],[0xf0f0ea,0xe85f8b]][i%4],.8))
  // ---- behind the south gallery two schooling rings of sand with their fences, and the white halls of the stables ----
@@ -95,6 +103,10 @@ export const mexico:Setting={fair:null,land:{city,town:b=>built.some(([x,z])=>Ma
  // The monument in the park north of the field: a blade of white concrete that leans out of its plinth, and a lower wedge before it.
  {const C=paint('concrete',0xdedcd4),wedge=(p:readonly (readonly [number,number])[],z0:number,z1:number)=>{for(let i=0;i<p.length;i++){const [x0,y0]=p[i],[x1,y1]=p[(i+1)%p.length];b.leaf(C,[x0,y0,z0],[x1,y1,z0],[x1,y1,z1],[x0,y0,z1])}for(const [z,e] of [[z0,1],[z1,-1]] as const)for(let i=1;i<p.length-1;i++){const q=(j:number):P3=>[p[j][0],p[j][1],z];if(e>0){b.tri(C,q(0),q(i),q(i+1))}else b.tri(C,q(0),q(i+1),q(i))}};b.slab(C,13.5,3,-122.5,47,6,21,'b');wedge([[20,6],[33,6],[40,19.5],[34.5,16]],-126,-121);wedge([[14,6],[31,6],[28.8,10.6],[16.5,13.6]],-119,-114)}
  for(let i=0;i<(low?10:34);i++)k.person(-35+66*lot(i,91),.01,76.4+7*lot(i,92),false,6.28*lot(i,93));for(const [x,z,a] of [[30.2,58.4,2.6],[29.1,58.9,2.9],[40.3,55.9,-1.8],[-39.9,-54.2,.8],[-39.2,-55.3,1.1],[25,-56.2,.1]] as const)k.person(x,.01,z,false,a)
+ // ---- who works here: the crane with the camera at the corner of the house, a camera by the last fence, the crew before the red roofs, photographers at the tunnel ----
+ const G:Put[]=[],e=edge(f),by=(x:number,z:number,d:number,turn=0)=>e.at(at(x,z),d,turn);crane(k,G,...by(-38.6,-57,1.6,.5),3,{long:8.6,lift:.42,y:0});tv(k,G,...by(41,-49,-1.4,.3),5,{kind:'tripod',shade:true});tv(k,G,...by(-41,52,-1.6,-.3),2,{kind:'tripod',alone:true});crewCorner(k,G,...by(-41,10,-1.5,.2),8,{people:4,poles:[0xf4f4f1,0x1c2f7a],barrow:true});crewCorner(k,G,...by(41,-53.6,-1.6,-.4),4,{people:2,barrow:false});press(k,G,...by(26.4,60,-1.0,.2),4,9);press(k,G,...by(-36,-57,-.9,-.1),3,2);steward(k,G,...by(27.6,60,1.4,.2),6,{shade:0xf1f1ec})
+ for(const [x,z] of [[-41,30],[-41,-22],[41,4],[41,38],[10,-57],[-12,60]] as const)mike(k,...by(x,z,-.5));for(const [x,z] of [[41,20],[-41,-40],[-4,60]] as const)remote(k,...by(x,z,.14),1.0,x);for(const [x,z,yaw] of [[27.2,63.2,2.6],[42.6,59.4,-2.2]] as const)speaker(k,G,x,z,yaw)
+ backstage(k,G,44,64.6,.5,5);cable(k,[[-39.6,-60.2],[-41.9,-54],[-42.1,-40]],{seed:4});tap(G,-40.2,20,.4);gear(s,G);const inside=(x:number,z:number,d:number,r:number,h:number)=>{const [a,c]=by(x,z,d);return {x:a,z:c,r,h}}
  end('Campo Marte');g.end();t.end()
- return {screens:[north,south,middle],seldom:(tick:number)=>flags(tick),things:[{x:2,z:-1.5,r:3.3,h:3.3},...spots.map(([x,z])=>({x,z,r:1.9,h:2}))]}
+ return {screens:[north,south,middle],seldom:(tick:number)=>{flags(tick);mexican(tick)},things:[inside(41,-49,-1.4,1,2),inside(-41,52,-1.6,.9,1.8),inside(-41,10,-1.6,2.8,1.6),inside(41,-53.6,-1.7,2.4,1.6),inside(26.4,60,-1,1.8,1.7),inside(-36,-57,-.9,1.4,1.7),{x:2,z:-1.5,r:3.3,h:3.3},...spots.map(([x,z])=>({x,z,r:1.9,h:2}))]}
 }}

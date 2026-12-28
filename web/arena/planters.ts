@@ -433,7 +433,7 @@ const makes:Record<Vessel,Make>={
   const mound=(x:number,y:number,z:number,a:number,b:number,q:number)=>{k.ball(moss,x,y,z,[a,b,q],12);l.dome('moss',[x,y,z],[a,b,q],round(a*q*260+10),.12,{from:.05,sway:.02,shade:.7})}
   const cloud=(x:number,y:number,z:number,h:number)=>{const m=M('bark',0x6a4c38,{wear:.05}),p:P3[]=[[0,0,0],[.10,.26,.02],[-.04,.52,-.03],[.08,.78,.02],[.0,1,0]];for(let i=0;i<4;i++)k.rod(m,[x+p[i][0]*h,y+p[i][1]*h,z+p[i][2]*h],[x+p[i+1][0]*h,y+p[i+1][1]*h,z+p[i+1][2]*h],h*(.050-.009*i),h*(.042-.009*i),8)
    for(const [u,v,w,r] of [[.34,.34,.05,.24],[-.32,.50,-.02,.26],[.30,.66,-.08,.21],[-.20,.80,.08,.18],[.02,1.03,0,.20]]){k.rod(m,[x+.03*h,y+(v-.10)*h,z],[x+u*h,y+v*h,z+w*h],h*.018,h*.010,5);pad(g,x+u*h,y+v*h,z+w*h,r*h,r*.36*h,r*.85*h)}}
-  const berry=(x:number,y:number,z:number,s:number)=>{l.dome('berry',[x,y+.18*s,z],[.20*s,.24*s,.20*s],round(18*s),.30*s,{shade:.55})}
+  const berry=(x:number,y:number,z:number,s:number)=>{l.dome('holly',[x,y+.18*s,z],[.20*s,.24*s,.20*s],round(18*s),.30*s,{shade:.55})}
   if(size==='wing'){tray(0,0,.74,.44,.08);mound(-.08,.07,0,.20,.10,.15);cloud(-.08,.12,0,.50);k.ball(stone,.24,.12,.06,[.09,.07,.07],8);return}
   if(size==='bed'){tray(0,0,2.3,.95,.11);mound(-.45,.10,-.05,.46,.17,.32);cloud(-.45,.22,-.08,1.0);k.ball(stone,.36,.20,-.05,[.17,.22,.14],9);k.ball(stone,.60,.15,.10,[.13,.09,.11],8);mound(.42,.10,.05,.34,.08,.24);berry(.88,.12,-.12,.85);return}
   tray(0,0,4.1,1.9,.14);mound(-.95,.13,-.2,.8,.28,.55);cloud(-.95,.34,-.25,1.75);k.ball(stone,.35,.38,-.3,[.30,.46,.24],10);k.ball(stone,.75,.22,-.05,[.26,.18,.20],9);mound(.5,.13,-.15,.62,.12,.42);berry(1.5,.14,-.35,1.7);berry(-1.8,.14,.35,1.1);cloud(1.55,.2,.35,.8);mound(1.55,.13,.35,.3,.1,.24)

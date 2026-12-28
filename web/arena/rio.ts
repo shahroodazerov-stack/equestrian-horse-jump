@@ -16,6 +16,7 @@ import {tower} from './real/bleacher'
 import {boards,where} from './real/boards'
 import {garden,lot} from './real/garden'
 import {masts} from './real/masts'
+import {crewCorner,edge,gear,mike,press,remote,speaker,steward,tap,tv,type Put} from './real/ringside'
 import {palms,type Palm} from './real/palms'
 import {roomFor} from './real/room'
 import {screen} from './real/screen'
@@ -89,7 +90,7 @@ export const rio:Setting={fair:null,land:{earth:0xb08a68,plants:[
  ...Array.from({length:64},(_,i)=>{const t=i/64,z=-24+92*t,x=z<14?33.4+.06*(z+10):36.2+.02*(z-14),e=lot(i,8);return {kind:'scrub' as const,x:x+1.6*(e-.3)+(z<-12?(-12-z)*-.42:0),z,h:1.7+1.9*lot(i,9),w:1.5+.9*e,yaw:e*6.28,tint:.6+.4*lot(i,10)}}),
  ...Array.from({length:34},(_,i)=>{const a=-.62+1.5*i/34,e=lot(i,11),r=2.6+3*e;return {kind:'scrub' as const,x:-4+(33.6+r)*sin(a-.05),z:-10.4-(35+r)*cos(a-.05),h:1.3+1.9*lot(i,12),w:1.4+.9*e,yaw:e*6.28,tint:.6+.4*lot(i,13)}})
 ]},whole:function*(s:Stage){
- const {low,floor:f,night,sc}=s,{k,end}=works(s,23,[2048,2048]),{b}=k,g=garden(s,23),t=tour(s,k,23,'RIO DE JANEIRO','LAGOA'),{plain,dine}=t,blue='#1c2a50',at=(x:number,z:number)=>where(f,x,z)
+ const {low,floor:f,night,sc}=s,{k,end}=works(s,23,[2048,2048]),{b}=k,g=garden(s,23),t=tour(s,k,23,'RIO DE JANEIRO','LAGOA',g),{plain,dine}=t,blue='#1c2a50',at=(x:number,z:number)=>where(f,x,z)
  // ---- the mountains, and nothing of the horizon that every other place has ----
  const far=group(s.root),old=sc.getObjectByName('Surveyed horizon');if(old)old.visible=false
  vista(far,'rio',{name:'Range beyond',low,sun,murk:2.2,k:4.6,mist:.8,damp:160,only:[0]});vista(far,'rio',{name:'Corcovado',low,sun,murk:2.2,k:1.35,mist:1.0,damp:90,only:[1]});vista(far,'rio',{name:'Cantagalo',low,sun,murk:2.2,k:1.45,mist:1.0,damp:90,only:[2]});redeemer(far,low);yield
@@ -130,6 +131,9 @@ export const rio:Setting={fair:null,land:{earth:0xb08a68,plants:[
  // ---- in the ring: tubs with ferns and red ti where the course of the day leaves room ----
  const spots=roomFor(s.c,[[-24,22],[24,30],[-14,-26],[14,-16],[-8,46],[8,8],[-22,-8],[20,8],[0,-32],[-26,40]] as const,low?2:4,3.6);spots.forEach(([x,z],i)=>{for(let j=0;j<6;j++){const a=j*PI/3,p=(q:number,r:number):P2=>[x+r*cos(q),z+r*sin(q)];g.row(p(a,.62),p(a+PI/3,.62),{leaf:j%3===1?'croton':'fern',h:.7,wide:.4,thick:4,cards:7});g.row(p(a,1.0),p(a+PI/3,1.0),{leaf:'fern',h:.5,wide:.4,thick:3.4,cards:6})}g.row([x-.2,z],[x+.2,z],{leaf:i%2?'croton':'strap',h:1.3,wide:.3,thick:8,cards:6})})
  const sway=palms(s,stems.map(q=>({...q,dark:q.kind==='coconut'?.26:q.kind==='royal'?.24:0})));masts(sc,floods.rio.list.map(({x,z,h,aim,kelvin})=>({x,z,h,aim,white:kelvin,uneven:.9,pole:'lattice' as const,foot:.46,neck:.36,colour:0xc6cacb,lamps:{cols:6,rows:4,gap:[1.06,.94] as const,size:.66},dead:x<0?[9]:[20]})),{lit:night,low});yield
+ // ---- who works here on a Saturday: two cameras, the crew with its poles in the bend, a judge at the gate ----
+ const kit:Put[]=[],e=edge(f),by=(x:number,z:number,d:number,turn=0)=>e.at(at(x,z),d,turn);tv(k,kit,...by(33.6,30,-1.5,.2),3,{kind:'tripod',shade:true});tv(k,kit,...by(-26.6,-31,-1.4,-.3),7,{kind:'tripod',alone:true});crewCorner(k,kit,...by(-21,-37.2,-1.7,.2),5,{people:4,poles:[0xf4f4f1,0x1f4c9a],barrow:true});crewCorner(k,kit,...by(-32.2,13,-1.5,-.1),9,{people:3,barrow:false});press(k,kit,...by(-28.6,58.4,-1.2,.2),3,3);steward(k,kit,...by(17.6,60,1.1,.3),4,{shade:0xefefe9})
+ for(const [x,z] of [[-32.2,30],[33.9,38],[25.4,-14],[-8,-41.7]] as const)mike(k,...by(x,z,-.5));for(const [x,z] of [[33.2,26],[-30.4,-18]] as const)remote(k,...by(x,z,.14),1.0,x);for(const [x,z,yaw] of [[18.4,61.8,2.8],[-35,58.4,2.2]] as const)speaker(k,kit,x,z,yaw);tap(kit,33.2,-3.6,-1.2);gear(s,kit);const inside=(x:number,z:number,d:number,r:number,h:number)=>{const [a,c]=by(x,z,d);return {x:a,z:c,r,h}}
  end('Sociedade Hípica');g.end();t.end()
- return {screens:[wall],step:q=>sway?.(q[0]/120),seldom:(tick:number)=>flags(tick),things:spots.map(([x,z])=>({x,z,r:1.4,h:1.2}))}
+ return {screens:[wall],step:q=>sway?.(q[0]/120),seldom:(tick:number)=>flags(tick),things:[inside(33.6,30,-1.5,1,2),inside(-26.6,-31,-1.4,.9,1.8),inside(-21,-37.2,-1.8,2.7,1.6),inside(-32.2,13,-1.6,2.4,1.6),inside(-28.6,58.4,-1.2,1.6,1.7),...spots.map(([x,z])=>({x,z,r:1.4,h:1.2}))]}
 }}

@@ -61,5 +61,5 @@ const usable=(x:unknown):x is Setup=>{const q=x as Setup;return !!q&&Array.isArr
 // What was chosen the last time. What cannot be read begins anew, in Paris.
 export const restored=(text:string|null,names:[string,string]):Setup=>{
  try{const q=JSON.parse(text??'');if(usable(q))return {...q,sides:q.sides.map((s,i)=>({...s,name:plainName(s.name)||names[i]})) as Setup['sides']}}catch{}
- return {sides:[{name:names[0],horse:0,help:'novice'},{name:names[1],horse:1,help:'novice'}],site:5,tall:110}
+ return {sides:[{name:names[0],horse:0,help:'novice'},{name:names[1],horse:1,help:'novice'}],site:32,tall:110}
 }

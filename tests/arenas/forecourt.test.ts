@@ -8,8 +8,9 @@ await backlot()
 const {village}=await import('../../web/village'),{height,within}=await import('../../web/estate'),{roster}=await import('../../web/crowd'),{sown}=await import('../../web/flora'),{clearance,fairs,openSides}=await import('../../web/fairs'),{stops}=await import('../../content/circuit'),{courted}=await import('../../web/arena/forecourt'),{gated}=await import('../../web/arena/gates')
 let built=0
 for(const [site,stop] of stops.entries()){
- // Behind the gate of a real ring stands what its own place builds there.
+ // What was built after the real place has the way in that is there.
  if(stop.real)continue
+ // Behind the gate of a real ring stands what its own place builds there.
  const indoor=stop.scene==='hall'||stop.scene==='glass';assert.equal(courted(site),!indoor,stop.name+' has no forecourt');assert(gated(site),stop.name+' has no gate')
  if(indoor||!stop.place)continue
  const d=JSON.parse(readFileSync('public/places/'+stop.place+'.json','utf8'))
