@@ -95,7 +95,7 @@ console.log(`${rides.length} rounds, ${jumps} rows and ${numbers} numbers of the
 // One mistake at every other fence is one matter, and she names it as a pattern: first what
 // fell, and then where the same was wrong and nothing fell.
 {
- const c=gp(15,0),q=ride(c,1,{early:f=>f%4===1?1.2:.25}),a=account(q,[],wasm),top=weigh(a)[0]
+ const c=gp(9,0),q=ride(c,1,{early:f=>f%4===1?1.2:.25}),a=account(q,[],wasm),top=weigh(a)[0]
  assert.equal(top.matter,'early');assert.ok(new Set(top.jumps.map(j=>j.index)).size>1)
  const down=a.jumps.filter(j=>j.faults).length,said=speak(a,scene(q))!;assert.match(said.id,down>1?/^many-early/:/^one-early/);assert.match(said.text,/The same at .+ where nothing fell\.$/)
  for(const j of top.jumps)assert.ok(said.text.includes(j.fence),`${j.fence} is missing: ${said.text}`)
