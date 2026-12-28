@@ -26,9 +26,9 @@ const render=2,brick=0,sheet=6,clay=7
 const lot=(i:number,k:number)=>{const v=Math.sin(i*127.1+k*311.7)*43758.5453;return v-Math.floor(v)}
 // How wide each of the three grows for its height.
 const wide={gum2:.81,gum3:.59,gum4:1.0}
-const belt=Array.from({length:150},(_,i)=>{const u=lot(i,1),deep=lot(i,2),far=i<104,x=far?-132+262*u:-98-34*deep,z=far?-117-34*deep-9*Math.sin(u*7):-112+150*u,h=(10.5+7.5*lot(i,3)**1.4)*(.86+.2*deep),name=(['gum2','gum3','gum4'] as const)[Math.floor(lot(i,4)*2.99)];
+const belt=Array.from({length:190},(_,i)=>{const u=lot(i,1),deep=lot(i,2),far=i<132,x=far?-132+262*u:-98-34*deep,z=far?-117-34*deep-9*Math.sin(u*7):-112+150*u,young=i%4===3,h=young?4.5+4.5*lot(i,3):(10.5+7.5*lot(i,3)**1.4)*(.86+.2*deep),name=young?'gum4' as const:(['gum2','gum3','gum2','gum4'] as const)[Math.floor(lot(i,4)*3.99)];
  return {kind:'olive' as const,name,x,z,h,w:h*wide[name]*(.92+.2*lot(i,5)),yaw:6.3*lot(i,6),tint:.78+.34*lot(i,7)}})
-const brush=Array.from({length:70},(_,i)=>{const u=lot(i,11),h=1.3+2.2*lot(i,12);return {kind:'scrub' as const,x:-130+258*u,z:-119-26*lot(i,13)-9*Math.sin(u*7),h,w:h*1.2,yaw:6.3*lot(i,14),tint:.6+.35*lot(i,15)}})
+const brush=Array.from({length:110},(_,i)=>{const u=lot(i,11),h=1.3+2.2*lot(i,12);return {kind:'scrub' as const,x:-130+258*u,z:-119-26*lot(i,13)-9*Math.sin(u*7),h,w:h*1.2,yaw:6.3*lot(i,14),tint:.6+.35*lot(i,15)}})
 export const sydney:Setting={fair:null,whole,land:{pit:[56,74],plants:[...belt,...brush],
  house:{kind:1,walls:[[brick,0xa06a50],[brick,0x8c5a44],[render,0xddd3bf],[brick,0xb18666]],roofs:[[clay,0x8a5140],[sheet,0x7f8b8e],[clay,0x5d4a43]],trim:[0xefece2],storey:2.8,pitch:.42},
  office:{kind:0,walls:[[render,0xe2d8c2],[sheet,0xc9cbc4]],roofs:[[sheet,0xb8bfbf]],trim:[0xe9e8e1],storey:3.6,pitch:.12}
