@@ -6,6 +6,7 @@ import {mark,setOut} from './arena/fence-plants'
 import {florist} from './arena/palais-flowers'
 import {openRing} from './arena/planters'
 import {islandsOf} from './arena/real/islands'
+import {pots} from './arena/real/pots'
 import {realCourse} from './arena/real/stage'
 import {waterside} from './arena/waterside'
 
@@ -20,6 +21,6 @@ export function borders(sc:T.Scene,c:Course,low=false){
  // The places first: the cover of soft grass, the light and the crew look for them.
  mark(sc,feet,f=>Math.atan2(-f.g.d[0],f.g.d[1]),bed)
  for(const o of isles)mark(sc,[o.foot],()=>o.ry,[o.bed.l*.86,o.bed.d*.86])
- const all=new T.Group();all.name='Flower border';sc.add(all);setOut(all,c,low,[...feet,...isles.map(o=>o.foot)])
+ const all=new T.Group();all.name='Flower border';sc.add(all);setOut(all,c,low,[...feet,...isles.map(o=>o.foot),...pots(c)])
  return stops[site].scene
 }
