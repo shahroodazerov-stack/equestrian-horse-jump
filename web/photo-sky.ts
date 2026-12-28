@@ -287,6 +287,8 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
      // Light that came through so much air is yellow and rose in the plate. A cloud over the woods is white and grey.
      float g_=dot(q,vec3(.2126,.7152,.0722)),blue_=smoothstep(1.15,1.6,q.b/max(q.r,.001));q=mix(q,vec3(.94,1.,1.125)*g_,(1.-blue_)*clear*.85*exp(-up_/30.));
      c=mix(q,vec3(.97,1.,1.12)*dot(V,vec3(.2126,.7152,.0722))*1.22,clear*.9*(1.-smoothstep(0.,10.,up_)));
+     // The plates were taken in dry mountain air. Over 282 rings the open sky has six to seven tenths as much red as blue, seldom less than half.
+     float y0=dot(c,vec3(.2126,.7152,.0722));c.rg=max(c.rg,mix(c.rg,vec2(.30,.55)*c.b,.75));c*=y0/max(1e-5,dot(c,vec3(.2126,.7152,.0722)));
     }
     // Round the mean of a plate, one over pi: the ground gets the same light.
     c*=gain*shaped(c,relief);
