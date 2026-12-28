@@ -32,7 +32,7 @@ const kinds:Record<PalmKind,Kind>={
  royal:{stem:[[.40,0],[.31,.06],[.27,.25],[.30,.52],[.25,.80],[.19,1]],stemHue:[0xaaa69b,0x8d8a7e],ringed:.16,shaft:[1.75,.17,0x6f9540],n:[15,18],long:4.0,bare:.13,up:[84,-34],bend:[.55,1.35],pairs:64,leaf:.92,wide:.050,ahead:52,vee:8,loose:42,sag:.34,hue:[0x3f6a2a,0x57803a],old:0x7d7f45,dead:.02,rib:0x7f9a55},
  date:{stem:[[.36,0],[.28,.05],[.25,.4],[.26,.9],[.31,1]],stemHue:[0x84725c,0x5f5141],scales:1,n:[38,50],long:3.7,bare:.16,up:[84,-44],bend:[.45,1.12],pairs:54,leaf:.46,wide:.036,ahead:38,vee:30,loose:13,sag:.14,hue:[0x48633c,0x60794a],old:0x86824f,dead:.07,rib:0x8d9660,fruit:[0xb8803a,6]},
  // A young date palm out of a nursery, on a slim trunk: the gardener has taken every frond that hung, so the crown is a full round brush over a bare stem.
- groomed:{stem:[[.21,0],[.165,.06],[.15,.4],[.155,.82],[.20,1]],stemHue:[0x8a7762,0x66574a],scales:.8,n:[46,54],long:2.55,bare:.13,up:[86,-14],bend:[.30,.86],pairs:50,leaf:.40,wide:.034,ahead:40,vee:26,loose:16,sag:.16,hue:[0x4c673c,0x65804c],old:0x86824f,dead:.01,rib:0x8d9660},
+ groomed:{stem:[[.21,0],[.165,.06],[.15,.4],[.155,.82],[.20,1]],stemHue:[0x8a7762,0x66574a],scales:.8,n:[46,54],long:2.55,bare:.13,up:[86,-14],bend:[.30,.86],pairs:78,leaf:.36,wide:.021,ahead:40,vee:30,loose:19,sag:.20,hue:[0x4a5f3e,0x607550],old:0x74734a,dead:.01,rib:0x707b4e},
  canary:{stem:[[.56,0],[.44,.08],[.40,.5],[.42,.86],[.58,1]],stemHue:[0x7b6b57,0x55493b],scales:1.35,n:[84,104],long:4.9,bare:.10,up:[86,-58],bend:[.30,.95],pairs:64,leaf:.48,wide:.030,ahead:42,vee:22,loose:14,sag:.12,hue:[0x41642e,0x58803c],old:0x8a8548,dead:.05,rib:0x93a05a,fruit:[0xc8922f,5]},
  coconut:{stem:[[.27,0],[.19,.05],[.155,.4],[.14,.85],[.16,1]],stemHue:[0x9b9385,0x766d60],ringed:.10,n:[27,33],long:4.9,bare:.17,up:[80,-48],bend:[.70,1.45],pairs:60,leaf:1.02,wide:.052,ahead:46,vee:-30,loose:13,sag:.52,hue:[0x50732b,0x6f8d3b],old:0xa39a4a,dead:.05,rib:0xb7a94f,fruit:[0x8a8b45,9]},
  sabal:{stem:[[.25,0],[.20,.04],[.19,.5],[.20,.94],[.24,1]],stemHue:[0x8f887b,0x6a6357],ringed:.2,n:[26,34],long:1.55,bare:1,up:[82,-62],bend:[.25,.75],pairs:0,leaf:1.15,wide:.062,ahead:0,vee:0,loose:0,sag:.30,hue:[0x547538,0x6f8d4c],old:0x9b8f58,dead:.10,rib:0x8ea35c,fan:[34,2.55,.42]},
@@ -149,10 +149,11 @@ function fronds(){
    .replace('#include <color_fragment>','diffuseColor.rgb*=vColor.rgb;open_=vFree;')
    // Both faces keep the same way up.
    .replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize(vNormal);')
+   // Against a lamp the wax of the leaves shines, but they do not turn white.
    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularF90=.35;')
-   .replace('#include <aomap_fragment>','reflectedLight.indirectSpecular*=.35;')
+   .replace('#include <aomap_fragment>','reflectedLight.indirectSpecular*=.35;reflectedLight.directSpecular*=.38;')
  }
- m.customProgramCacheKey=()=>'real-palms'
+ m.customProgramCacheKey=()=>'real-palms-2'
  m.addEventListener('dispose',()=>{if(cloth===m)cloth=undefined})
  return m
 }
