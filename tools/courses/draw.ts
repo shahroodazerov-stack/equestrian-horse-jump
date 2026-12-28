@@ -12,7 +12,7 @@ import {len,length,type Course,type P} from '../../content/courses'
 import {whole} from '../../content/distances'
 import {draw,stations,type Design,type Drawn} from '../../content/drawn'
 import {designs} from '../../content/designs'
-import {planned} from '../../content/small'
+import {drawnFor,inside,planned} from '../../content/small'
 
 const {abs,max,min,sqrt,PI}=Math,hypot=(x:number,y:number)=>sqrt(x*x+y*y),near=(a:P,b:P)=>hypot(a[0]-b[0],a[1]-b[1])
 // The part of the ring that a course may use, and where the riders come in. A short
@@ -109,15 +109,16 @@ const asked:Record<string,Asked>={
 }
 const doorOf=(d:Design,site:number)=>asked[d.id]?.door??doors[site],firstOf=(d:Design)=>asked[d.id]?.first??[17,26]
 const wing=3.1 // half a fence with its uprights
-export const ringOf=(site:number)=>box[site]
+// The part of its ring that a course may use, by its name: all of it in a ring of its real size.
+export const ringOf=(id:string)=>drawnFor(id)??box[Number(/\d+/.exec(id)?.[0])%100]
 export type Look={cost:number,why:Record<string,number>}
 const indexOf=(c:Course)=>{let k=0;return c.g.map((g,i)=>{if(!i)return 0;let best=k,least=Infinity;for(let j=k;j<c.route.length;j++){const d=near(c.route[j],g.p);if(d<least-1e-9){least=d;best=j}if(least<.01&&d>3)break}return k=best})}
 // How the way turns: radians to the right and to the left.
 export function hands(c:Course){let right=0,left=0;for(let i=2;i<c.route.length;i++){const [a,b,d]=[c.route[i-2],c.route[i-1],c.route[i]],t=(b[0]-a[0])*(d[1]-b[1])-(b[1]-a[1])*(d[0]-b[0]),m=t/max(1e-9,len(a,b)*len(b,d));if(m>0)left+=m;else right-=m}return {right,left}}
 export function judge(c:Course,d:Design,p:Drawn,site:number,target:number,every=.45,begun=false):Look{
- const {half,north}=box[site],why:Record<string,number>={},add=(k:string,v:number)=>{if(v>0)why[k]=(why[k]??0)+v}
+ const ring=drawnFor(d.id),{half,north}=ringOf(d.id),why:Record<string,number>={},add=(k:string,v:number)=>{if(v>0)why[k]=(why[k]??0)+v}
  const route=c.route,count=route.length,X=new Float64Array(count),Y=new Float64Array(count);let rail=0
- for(let i=0;i<count;i++){const x=X[i]=route[i][0],y=Y[i]=route[i][1];rail+=max(0,abs(x)-(half-3.4))+max(0,y-(north-3.4))+max(0,-55-y)}
+ for(let i=0;i<count;i++){const x=X[i]=route[i][0],y=Y[i]=route[i][1];rail+=max(0,abs(x)-(half-3.4))+max(0,y-(north-3.4))+max(0,-55-y)+(ring?.outline?max(0,4.4-inside(ring,x,-y)):0)}
  add('rail',60*every*rail)
  const at=indexOf(c),f=c.g.slice(1,-1)
  f.forEach((g,i)=>{
@@ -156,7 +157,7 @@ export function judge(c:Course,d:Design,p:Drawn,site:number,target:number,every=
 }
 // The lines as numbers for draw.cpp, and what it found as plans, best first.
 export function search(d:Design,site:number,target:number,seed:number,width=1500,tries=60000):{plan:Drawn,cost:number,why:Record<string,number>}[]{
- const {half,north}=box[site];let num=0
+ const {half,north}=ringOf(d.id);let num=0
  const text=[[half,north,target,doorOf(d,site),d.lines.length],...d.lines.map((row,i)=>{const at=stations(row),b=row[0].bend,[least,most]=i?asked[d.id]?.ways?.[i]??[27,43]:firstOf(d);return [row.length,b??0,row[0].part?1:0,b?whole[b-1]+(row[0].more??0)-10.5:0,least,most,...row.flatMap((f,k)=>{if(!f.part||f.part===1)num++;return [at[k],f.l??0,num]})]})].map(r=>r.join(' ')).join('\n')
  const out=execFileSync(tool(),[seed,width,tries].map(String),{input:text,encoding:'utf8'}),f=(x:number,m=100)=>Math.round(x*m)/m
  return out.trim().split('\n').map(l=>{
