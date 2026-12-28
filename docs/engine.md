@@ -12,7 +12,8 @@ It needs CMake, Ninja and Clang, for the web Emscripten 4.0.15 (`../emsdk`), for
 
 | Folder | What is in it |
 | --- | --- |
-| `anim/` | Hair and cloth of the horse and the rider: `tail` with its ropes and locks, `neck` with the reins that lie on it, `coat` moves the skirts and shoulders of the rider's coat |
+| `anim/` | Hair and cloth of the horse and the rider: `tail` with its ropes and locks, `neck` with the reins that lie on it, `coat` moves the skirts and shoulders of the rider's coat; besides, for every figure: `skeleton`, packed movements (`clip`), mixing them (`blend`), legs and hands that reach a place (`ik`), and `skin` |
+| `soft/` | Cloth that hangs, folds and flutters by itself (`cloth`), and the air it does so in (`wind`). `tools/film.cpp` films flags in five winds: `node engine/out/wasm/eq_soft_film.js public/cloth/flags.bin`, and `web/flag-film.ts` plays them on the graphics card |
 | `stage/` | What moves around the ring and is not the pair: waving flags, prints in the sand, the light around the rider |
 | `bridge/` | What script needs of every module: memory, profiler, report |
 | `world/` | Entities and their components, in blocks by kind |
