@@ -37,6 +37,17 @@ export async function loadVistas(place:string){
 
 export type Air={murk:number,k:number,mist?:number,damp?:number,sun?:[number,number]}
 const EYE=2.4
+// Rio draws three things of one picture, the range, Corcovado and the wood before it. It lies on the card once and goes with the last of them.
+const onCard=new Map<unknown,{t:T.Texture,users:number}>()
+function held(img:HTMLImageElement,i:number){
+ let q=onCard.get(img)
+ if(!q){
+  const t=new T.Texture(img);t.colorSpace=i?T.NoColorSpace:T.SRGBColorSpace;t.wrapS=T.ClampToEdgeWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=2;t.needsUpdate=true
+  onCard.set(img,q={t:squeeze(t),users:0})
+ }
+ q.users++;return q.t
+}
+function letGo(img:unknown){const q=onCard.get(img);if(q&&!--q.users){onCard.delete(img);q.t.dispose()}}
 // k: how many times farther than it stands the air makes it look. mist and damp: how much thicker the air
 // is at the foot, and how high that reaches. sun: where it stood when the shadows were taken, in
 // degrees to the right and up. With another sun the slopes still have their light and shade.
@@ -56,7 +67,7 @@ export function vista(root:T.Object3D,name:string,o:Air&{low:boolean,name:string
   }
  })
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('normal',new T.Float32BufferAttribute(new Float32Array(p.length).map((_,i)=>+(i%3===1)),3));g.setIndex(ix)
- const [col,form]=(o.low?s.small:s.large).map((img,i)=>{const t=new T.Texture(img);t.colorSpace=i?T.NoColorSpace:T.SRGBColorSpace;t.wrapS=T.ClampToEdgeWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=2;t.needsUpdate=true;return squeeze(t)})
+ const both=o.low?s.small:s.large,[col,form]=both.map(held)
  const f=(v:number)=>v.toFixed(4),m=new T.MeshStandardMaterial({roughness:1,transparent:true}),[az,el]=(o.sun??[0,90]).map(v=>v*Math.PI/180),tint=o.tint??[1,1,1]
  m.onBeforeCompile=c=>{
   Object.assign(c.uniforms,{col_:{value:col},form_:{value:form}})
@@ -74,6 +85,6 @@ export function vista(root:T.Object3D,name:string,o:Air&{low:boolean,name:string
    .replace('#include <aomap_fragment>','reflectedLight.directDiffuse*=shade_;reflectedLight.directSpecular*=shade_;')
    .replace('#include <fog_fragment>',`float far_=vFogDepth*${f(o.k)}*(1.+${f(o.mist??1.5)}*exp(-max(spot_.y,0.)/${f(o.damp??60)}));vec3 through=exp(-far_*vec3(1.55,2.15,3.6)*1e-5*${f(o.murk)});gl_FragColor.rgb=gl_FragColor.rgb*through+fogColor*.92*(1.-through);`)
  }
- m.customProgramCacheKey=()=>'vista'+JSON.stringify(o);m.addEventListener('dispose',()=>{col.dispose();form.dispose()})
+ m.customProgramCacheKey=()=>'vista'+JSON.stringify(o);m.addEventListener('dispose',()=>both.forEach(letGo))
  const e=new T.Mesh(g,m);e.name=o.name;e.frustumCulled=!!o.behind;e.renderOrder=-15;e.castShadow=e.receiveShadow=false;e.userData.noShadow=true;root.add(e);return e
 }

@@ -119,7 +119,7 @@ function softly(chunk:string){
   float turn=${turnOf},near_=0.,hits=0.;
   // The ground itself rises towards the lamp by up to .45 of the way.
   for(int i=0;i<${looks.search};i++){
-   float r=(float(i)+.5)/${looks.search}.*lamp*.034,a=float(i)*2.39996+turn,z=unpackRGBAToDepth(textureLod(map,at.xy+r*vec2(cos(a),sin(a)),0.));
+   float r=(float(i)+.5)/${looks.search}.*lamp*.034,a=float(i)*2.39996+turn,z=shadowDepth(textureLod(map,at.xy+r*vec2(cos(a),sin(a)),0.));
    if(z<at.z-r*.45){near_+=z;hits+=1.;}
   }
   if(hits<.5)return 1.;
@@ -128,7 +128,7 @@ function softly(chunk:string){
   float wide=clamp((at.z-near_/hits)*lamp,1.4/size.x,lamp*.034),lit=0.;
   for(int i=0;i<${looks.blur};i++){
    float r=sqrt((float(i)+.5)/${looks.blur}.)*wide,a=float(i)*2.39996+turn;
-   lit+=step(at.z-r*.45,unpackRGBAToDepth(textureLod(map,at.xy+r*vec2(cos(a),sin(a)),0.)));
+   lit+=step(at.z-r*.45,shadowDepth(textureLod(map,at.xy+r*vec2(cos(a),sin(a)),0.)));
   }
   return lit/${looks.blur}.;
  }
@@ -157,6 +157,10 @@ export function easeTerminator(){
 
 // How far from the centre of a surveyed ring things throw a real shadow.
 export const shadeReach={x:104,z:114}
+// A place to draw a shadow into that holds depth and no colour.
+// Sixteen bits are enough: over the 460 metres of the widest sun one step is 7 mm, and a shadow stands 90 mm off what throws it. In the
+// near one, 98 metres deep, a step is 1.5 mm of 18. It is half the memory, and half of what every look at a shadow fetches.
+export const depthSheet=(side:number)=>Object.assign(new T.WebGLRenderTarget(side,side,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthTexture:new T.DepthTexture(side,side,T.UnsignedShortType)}),{depthOnly:true})
 const away=new T.PerspectiveCamera(1,1,.1,1),blind=new T.WebGLRenderTarget(1,1)
 away.position.set(0,6000,0);away.lookAt(0,7000,1);away.updateMatrixWorld()
 // Aiming at the sky leaves out what three.js culls, and not what is never culled: the grass, the crowd and the clouds of a
@@ -231,10 +235,10 @@ export function distantSun(sc:T.Scene,axis:T.Vector3,size:number,reach:{x:number
  // a second later he has come one metre, and the picture changes in one moment as it did before.
  type Work={x:number,z:number,k:number,parts:number,part:Map<T.Object3D,number>}
  let spare:T.WebGLRenderTarget|undefined,work:Work|undefined
- // Both sheets are there before the ride. They share one depth buffer, which only the drawing needs.
+ // Both sheets are there before the ride. A sheet is only its depth, see tools/three/patch.ts.
  const sheets=(r:T.WebGLRenderer)=>{
-  const depthTexture=new T.DepthTexture(light.shadow.mapSize.x,light.shadow.mapSize.y),sheet=()=>{const t=new T.WebGLRenderTarget(light.shadow.mapSize.x,light.shadow.mapSize.y,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthTexture});r.initRenderTarget(t);return t}
-  light.shadow.map=sheet();spare=sheet();light.shadow.map.texture.name=spare.texture.name='Distant shadow.shadowMap'
+  light.shadow.map=depthSheet(light.shadow.mapSize.x);spare=depthSheet(light.shadow.mapSize.x)
+  for(const t of [light.shadow.map,spare]){t.texture.name='Distant shadow.shadowMap';r.initRenderTarget(t)}
  }
  const end=light.shadow.dispose.bind(light.shadow);light.shadow.dispose=()=>{end();spare?.dispose();light.shadow.map=null;spare=work=undefined}
  const step=reach.x*.3,old=new T.Matrix4()
@@ -311,14 +315,14 @@ export function windowShade(low:boolean,half:readonly [number,number]=[2.3,2.4])
    for(int i=0;i<${search};i++){
     // Closest together in the middle, where a peak shades the eyes below it.
     float t=(float(i)+.5)/${search}.,r=t*t*lamp*.055,a=float(i)*2.39996+turn;
-    float z=unpackRGBAToDepth(textureLod(map,at.xy+r*vec2(cos(a),sin(a)),0.));
+    float z=shadowDepth(textureLod(map,at.xy+r*vec2(cos(a),sin(a)),0.));
     if(z<at.z-r*.22){near_+=z;hits+=1.;}
    }
    if(hits<.5)return 1.;
    float wide=clamp((at.z-near_/hits)*lamp,1.3/size.x,lamp*.07),lit=0.;
    for(int i=0;i<${taps};i++){
     float r=sqrt((float(i)+.5)/${taps}.)*wide,a=float(i)*2.39996+turn;
-    lit+=step(at.z-r*.22,unpackRGBAToDepth(textureLod(map,at.xy+r*vec2(cos(a),sin(a)),0.)));
+    lit+=step(at.z-r*.22,shadowDepth(textureLod(map,at.xy+r*vec2(cos(a),sin(a)),0.)));
    }
    return lit/${taps}.;
   }

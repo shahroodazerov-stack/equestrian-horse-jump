@@ -180,7 +180,11 @@ export function worsted(tone:T.Color,fit:Build,front:[number,number],pipe?:T.Col
   under_=dot(flat_-normal,viewMatrix[1].xyz);
   normal=bend(normal,-vViewPosition,at,(tl.xy*2.-1.)*.27*(1.-.5*rub_)*exp(-length(fwidth(at))*560.));
  `,`// Pale cloth hands the light on from one side of a fold to the other. As deep as in navy, the folds of a grey coat were stains.
-  float pale_=smoothstep(.04,.22,dot(diffuseColor.rgb,vec3(.2126,.7152,.0722))),lit_=1.-mix(.75,.26,pale_)*max(deep_,.6*smoothstep(.15,.95,under_)),edge_=lit_*(1.-.9*smoothstep(.05,.45,under_));reflectedLight.indirectDiffuse*=lit_;reflectedLight.indirectSpecular*=edge_;sheenSpecularIndirect*=edge_;`)
+  float pale_=smoothstep(.04,.22,dot(diffuseColor.rgb,vec3(.2126,.7152,.0722))),lit_=1.-mix(.75,.26,pale_)*max(deep_,.6*smoothstep(.15,.95,under_)),edge_=lit_*(1.-.9*smoothstep(.05,.45,under_));reflectedLight.indirectDiffuse*=lit_;reflectedLight.indirectSpecular*=edge_;sheenSpecularIndirect*=edge_;
+  // Fine hairs stand out of wool and no dye darkens what they throw back from their outside: straight on it is a hundredth of the light that comes in, and
+  // where the eye skims over the cloth several times that. On a pale coat nobody sees it. On navy it is a third of all there is, and it is what draws
+  // the blades of the shoulders and the folds in the shade, where the sun does not. Over warm sand the eye takes most of the warmth back, or navy is brown.
+  {float skims_=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);vec3 falls_=mix(irradiance,vec3(dot(irradiance,vec3(.2126,.7152,.0722))),.6);reflectedLight.indirectDiffuse+=falls_*(RECIPROCAL_PI*(1.-pale_)*edge_)*(.010+.060*skims_*skims_*skims_);}`)
 }
 // The tails of a dressage coat: the same cloth outside, a light satin inside, lead in the corners.
 export function tailcloth(tone:T.Color){

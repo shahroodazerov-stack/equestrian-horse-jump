@@ -1,3 +1,4 @@
+import {settled} from '../../web/engine/render/pieces'
 // The part of shoot.mjs and quick.mjs that runs in the page. It asks the game
 // for one state and one camera and hands back the finished picture.
 import {crowded,most} from './units'
@@ -155,6 +156,8 @@ export async function open(canvas:HTMLCanvasElement){
    await travel(place)
    lap('load the venue')
    view.prepare(place,mount%3,low,rich&&!low,false,preset)
+   // What is drawn of a mesh from here is chosen by itself, once its pieces are made.
+   await settled()
    lap('build the venue')
    key=next
   }
