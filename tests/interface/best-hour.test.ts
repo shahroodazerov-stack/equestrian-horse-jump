@@ -9,6 +9,6 @@ for(const site of late){
  const s=stops[site],c=visit(coursesAt(site)[0],site,0,s.sand,false,true)
  assert.equal(spotFor(c),evenings[s.place!],s.city+' opens in an evening of its own')
 }
-// The same evening everywhere would be no evening at all.
-assert.ok(late.length>=2&&late.length<=10,late.length+' places open in the evening')
+// The same evening everywhere would be no evening at all. New York has left them: the pictures of its Grand Prix are of the early afternoon.
+assert.ok(late.length>=1&&late.length<=10,late.length+' places open in the evening')
 console.log(late.map(site=>stops[site].city).join(', ')+' open in the evening')

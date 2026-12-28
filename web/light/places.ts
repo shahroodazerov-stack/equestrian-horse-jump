@@ -130,7 +130,7 @@ export const spots:Record<string,Spot>={
  miami:{plate:2,turn:0,sand:[.73,.735,.78],sun:[-102,15.4],rig:day(5.0,[1.12,1,.86],1.95,1.56,.0002,{polar:0,mist:.20}),clouds:false,mood:{fill:.5,contrast:1.12,sky:1.05}},
  // One o'clock in September on the harbour: the sun is high behind the long tent and lays its shadow along the rail, the
  // sky is clean, the towers have one bright side. The sand is crushed stone, pale grey, and in the photographs almost white.
- newyork:{plate:26,turn:0,sun:[126,43],rig:day(5.8,[1.05,1,.93],1.05,1.36,.0005,{relief:1.0,polar:.3}),clouds:false,sand:[.722,.766,.915],mood:{fill:.46,contrast:1.14,sky:1}},
+ newyork:{plate:26,turn:0,sun:[126,43],rig:day(5.8,[1.05,1,.93],1.42,1.36,.0005,{relief:1.0,polar:.1}),clouds:false,sand:[.722,.766,.915],mood:{fill:.46,contrast:1.14,sky:1}},
  // Half past three on a Saturday in April, 2,250 m up: white cumulus over the whole valley with deep blue between, a hard sun from
  // the left over the red roofs, and the fronts of the hotels in it. The grass is watered and bright.
  mexico:{plate:14,turn:-150,sun:[-101,46],rig:day(5.8,[1.04,1,.95],1.0,1.36,.0004,{polar:.5,relief:1.1}),clouds:[.26,.72],mood:{fill:.42,contrast:1.14,sky:1}},

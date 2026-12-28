@@ -6,7 +6,7 @@ import type {P3} from '../body'
 import type {Print} from '../parts'
 import {boardsAt,letter,paintBoard} from '../sponsors'
 import {paint} from '../surfaces'
-import {bleacher,deck} from './bleacher'
+import {bleacher,deck,tower} from './bleacher'
 import {chairs,plainChairs,table} from './furniture'
 import {lot} from './garden'
 import {alloy,pavilion} from './pavilion'
@@ -26,16 +26,20 @@ export function tour(s:Stage,k:Works,site:number,town:string,ground:string){
  type Pic=ReturnType<Print['face']>
  const show=(f:Face,u0:number,u1:number,v0:number,v1:number,o:number,p:Pic)=>k.print.quad(f.at(u0,v0,o),f.at(u1,v0,o),f.at(u1,v1,o),f.at(u0,v1,o),p)
  // One house in one colour, for the boards that carry a single name all along a side.
- const plain=(n:number,paper:string,ink:string)=>k.print.face(tag+'plain'+n+paper,768,128,(c,w,h)=>{c.fillStyle=paper;c.fillRect(0,0,w,h);letter(c,{...houses[n],paper,ink},w,h,.5)})
+ const plain=(n:number,paper:string,ink:string,wide=768,high=128)=>k.print.face(tag+'plain'+n+paper+wide,wide,high,(c,w,h)=>{c.fillStyle=paper;c.fillRect(0,0,w,h);letter(c,{...houses[n],paper,ink},w,h,.5)})
+ // The leg of an arch, one print from the foot to the beam with three names one over the other.
+ const column=(list:readonly number[])=>k.print.face(tag+'column',220,820,(c,w,h)=>{c.fillStyle=navy_;c.fillRect(0,0,w,h);for(const [i,n] of list.entries()){c.save();c.translate(w*.08,h*(.10+.20*i));letter(Object.assign(c,{fillStyle:navy_}),{...houses[n],paper:navy_,ink:'#e4e8ee'},w*.84,h*.085,.5);c.restore()}})
  // A table with a cloth, and who sits at it.
  const dine=(x:number,z:number,y:number,n=6,full=.8)=>{const turn=lot(x,z)*6;tables.push([x,y,z,turn,1]);for(let i=0;i<n;i++){const a=turn+i*2*PI/n+.12*(lot(i,x)-.5),r=1.02+.1*lot(i,z);seats.push([x+r*sin(a),y,z+r*cos(a),a+PI,1]);if(lot(x+i,z,2)<full&&(!low||i%2))k.person(x+r*sin(a),y,z+r*cos(a),true,a+PI)}}
  return {names,show,plain,dine,
   // Plants along a railing, tables and chairs are set down at the end, all at once.
   end(){stamp(s,'Tables',table,tables,{open:k.under});stamp(s,'Chairs',s.low?plainChairs:chairs,seats,{open:k.under})},
   // Benches of planks with printed cloth behind the last row; `net` puts a light net on frames over them. Looks to +x with side -1.
-  stand(o:{side:1|-1,at:number,z:number,long:number,rows?:number,first?:number,up?:number,net?:boolean,rail?:boolean,yaw?:number,full?:number,free?:readonly (readonly [number,number,number])[]}){
+  stand(o:{side:1|-1,at:number,z:number,long:number,rows?:number,first?:number,up?:number,net?:boolean,rail?:boolean,bare?:boolean,yaw?:number,full?:number,free?:readonly (readonly [number,number,number])[]}){
    const rows=o.rows??8,first=o.first??.42,up=o.up??.3,back=.78,yaw=o.yaw??-o.side*PI/2,x=o.yaw===undefined?o.side*o.at:o.at;bleacher(k,{x,z:o.z,yaw,long:o.long,rows,first,up,back,blocks:2,aisle:1.2,full:o.full??.93,rail:0xa7adb0,free:o.free??[],frontRail:o.rail??first>.8})
    const q=new Face(b,x,0,o.z,yaw),top=first+up*(rows-1),deep=-rows*back,L=o.long/2,n=round(o.long/3.95),net=paint('canvas',0x9a9b96)
+   // Some blocks have nothing behind them but the railing of the hire firm, and one sees the sky through its bars.
+   if(o.bare){const m=round(o.long/(low?.42:.14));for(let i=0;i<=m;i++){const u=-L+.04+(o.long-.08)*i/m,main=i%round(m/n/2)===0;q.box(A,u-(main?.024:.008),u+(main?.024:.008),main?0:top+.10,top+1.18,deep-.09,deep-(main?.042:.074),'b')}for(const v of [.12,1.18])b.pipe(A,[q.at(-L,top+v,deep-.08),q.at(L,top+v,deep-.08)],.022,low?4:6);return}
    for(let i=0;i<n;i++){const u0=-L+i*o.long/n,u1=u0+o.long/n,j=i*2+round(o.z)+70;q.box(paint('canvas',cloth(j)),u0+.02,u1-.02,top+.62,top+2.12,deep-.06,deep-.03,'');show(q,u0+.02,u1-.02,top+.62,top+2.12,deep-.02,names(j%7))}
    if(o.net===false){for(let i=0;i<=n;i++)b.pipe(A,[q.at(-L+.05+(o.long-.1)*i/n,0,deep-.12),q.at(-L+.05+(o.long-.1)*i/n,top+1.5,deep-.12)],.03,low?4:6);return}
    for(let i=0;i<=n;i++){const u=-L+.05+(o.long-.1)*i/n;b.pipe(A,[q.at(u,0,deep-.12),q.at(u,top+2.7,deep-.12)],.04,low?4:6);b.pipe(A,[q.at(u,top+2.7,deep-.12),q.at(u,top+2.25,deep+3.9)],.035,low?4:6);b.pipe(A,[q.at(u,top+1.5,deep-.12),q.at(u,top+2.48,deep+1.9)],.022,4);if(i<n)for(const [e,v] of [[deep-.12,2.72],[deep+3.9,2.27]] as const)b.pipe(A,[q.at(u,top+v,e),q.at(u+o.long/n,top+v,e)],.03,4)
@@ -63,7 +67,7 @@ export function tour(s:Stage,k:Works,site:number,town:string,ground:string){
    // Seen from the ring its right end is the one with the lower x.
    const ends=<Q>(gate:Q,tent:Q):[Q,Q]=>d>0?[tent,gate]:[gate,tent],W=(front:'open'|'rail'|'glass',gate:'open'|'rail'|'glass'|'white',back:'white'|'window',tent:'open'|'rail'|'glass'|'white')=>{const [l,r]=ends(gate,tent);return [front,l,back,r] as const}
    pavilion(k,{...part(0,gl),bay:4.4,eave:3.02,rise:.05,sides:W('glass','glass','window','white'),doors:2});pavilion(k,{...part(gl,long),bay:4.95,eave:3.02,rise:.05,sides:W('open','white','white','white')})
-   deck(k,new Face(b,X(long/2),0,Z,PI),{u0:-long/2-.05,u1:long/2+.05,o0:-o.wide/2-.06,o1:o.wide/2+.9,h:3.3,foot:3.0,wall:0xe9e9e4,floor:0x85817a})
+   deck(k,new Face(b,X(long/2),0,Z,PI),{u0:-long/2-.05,u1:long/2+.05,o0:-o.wide/2-.06,o1:o.wide/2+.9,h:3.3,foot:3.0,wall:0xe9e9e4,wallAs:'canvas',floor:0x85817a})
    for(let i=0,n=Math.floor((long-gl-2)/(low?4.6:1.75));i<n;i++)k.person(X(gl+1.4+i*(low?4.6:1.75)+lot(i,7)),0,Z-1.6+2.2*lot(i,8),i%3===0,PI)
    pavilion(k,{...part(0,long-sh),bay:4.4,eave:2.75,rise:o.rise??1.7,shape:'arch',ground:3.3,sides:W('rail','rail','white','open'),rail:0xf0f0ec});pavilion(k,{...part(long-sh,long),bay:5.5,eave:2.75,rise:o.rise??1.7,shape:'arch',ground:3.3,sides:W('glass','open','white','glass')})
    for(let i=0,n=Math.floor((long-3)/3.5)+1;i<n;i++)dine(X(2.6+i*3.5),Z-2.2+.6*lot(i,5),3.32,5,.8);for(let i=0,n=Math.floor((long-sh-1)/(low?2.7:1.02));i<n;i++)k.person(X(1+i*(low?2.7:1.02)+lot(i,6)),3.32,o.z+.5,false,PI)
@@ -71,10 +75,32 @@ export function tour(s:Stage,k:Works,site:number,town:string,ground:string){
    const sx=X(-1.0),z1=Z+3.5,n=low?9:18,G=paint('zinc',0xa9afb2);for(let i=0;i<n;i++)b.slab(G,sx,3.3*(i+1)/n-.03,z1-.1-6.2*i/n-.17,1.5,.05,.34,'');for(const e of [-.76,.76]){b.bar(G,[sx+e,.05,z1],[sx+e,3.3,z1-6.3],.06,.24);b.pipe(G,[[sx+e,1.05,z1],[sx+e,4.3,z1-6.3]],.025,5);for(let i=0;i<=6;i++)b.pipe(G,[[sx+e,.05+3.25*i/6,z1-6.3*i/6],[sx+e,1.05+3.25*i/6,z1-6.3*i/6]],.02,4)}
   },
   // The arch through which they come in: cloth over a frame, the name of the town on both sides.
-  arch(x:number,z:number){
-   const M=paint('canvas',navy),R=new Face(b,x,0,z,PI),h=5.1;for(const e of [-1,1]){R.box(M,e*2.75-.48,e*2.75+.48,0,h,-.45,.45,'b');for(let i=0;i<3;i++){const v=1.1+i*1.15;show(R,e*2.75-.36,e*2.75+.36,v,v+.3,.46,names([1,3,2][i],256,96))}}
-   R.box(M,-3.23,3.23,h-1.05,h,-.46,.46,'');const pic=k.print.face(tag+'arch',1024,150,(c,w,H)=>{c.fillStyle=navy_;c.fillRect(0,0,w,H);c.textAlign='center';c.textBaseline='middle';c.lineWidth=3;c.strokeStyle='#eef1f4';c.font=`800 ${round(H*.62)}px "Archivo Variable",Archivo,sans-serif`;c.letterSpacing='8px';c.strokeText(town,w/2,H*.55,w*.62);for(const X of [70,w-150]){for(let i=0;i<7;i++){c.fillStyle=i%2?'#f2f2f0':'#b22234';c.fillRect(X,H*.3+i*H*.057,80,H*.057)}c.fillStyle='#3c3b6e';c.fillRect(X,H*.3,34,H*.228)}})
-   for(const o of [1,-1])show(o>0?R:R.turned(0,0,0,PI),-3.2,3.2,h-1,h-.06,.47,pic)
+  arch(x:number,z:number,o:{high?:number,wide?:number,leg?:number,plain?:boolean}={}){
+   const M=paint('canvas',navy),R=new Face(b,x,0,z,PI),h=o.high??5.1,W=(o.wide??6.46)/2,l=(o.leg??.96)/2,c=W-l
+   for(const e of [-1,1]){R.box(M,e*c-l,e*c+l,0,h,-.45,.45,'b');if(o.plain)for(const q of [R,R.turned(0,0,0,PI)])show(q,e*c-l+.01,e*c+l-.01,.02,h-1.06,.455,column([1,3,2]));else for(let i=0;i<3;i++){const v=1.1+i*1.15;show(R,e*2.75-.36,e*2.75+.36,v,v+.3,.46,names([1,3,2][i],256,96))}}
+   R.box(M,-W,W,h-1.05,h,-.46,.46,'');const pic=k.print.face(tag+'arch',1024,round(1024*.94/(2*W-.06)),(c,w,H)=>{c.fillStyle=navy_;c.fillRect(0,0,w,H);c.textAlign='center';c.textBaseline='middle';c.lineWidth=3;c.strokeStyle='#eef1f4';c.font=`800 ${round(H*.62)}px "Archivo Variable",Archivo,sans-serif`;c.letterSpacing='8px';c.strokeText(town,w/2,H*.55,w*.62);for(const X of [70,w-150]){for(let i=0;i<7;i++){c.fillStyle=i%2?'#f2f2f0':'#b22234';c.fillRect(X,H*.3+i*H*.057,80,H*.057)}c.fillStyle='#3c3b6e';c.fillRect(X,H*.3,34,H*.228)}})
+   for(const e of [1,-1])show(e>0?R:R.turned(0,0,0,PI),-W+.03,W-.03,h-1,h-.06,.47,pic)
+  },
+  // The scaffold for the two cameras at the gate, in printed gauze from the grass to the platform. The tubes stand before it.
+  gauze(o:{x:number,z:number,yaw:number,w:number,d:number,h:number}){
+   const f=tower(k,{...o,decks:[o.h/2,o.h],crew:[[-o.w*.27,-.15,.35],[o.w*.22,-.1,-.25]],cameras:true}),M=paint('canvas',0x26376a),W=o.w/2-.05,D=o.d/2-.05
+   for(const e of [1,-1]){b.leaf(M,f.at(-W,.12,e*D),f.at(W,.12,e*D),f.at(W,o.h+.95,e*D),f.at(-W,o.h+.95,e*D),f.way(0,1));b.leaf(M,f.at(e*W,.12,D),f.at(e*W,.12,-D),f.at(e*W,o.h+.95,-D),f.at(e*W,o.h+.95,D),f.way(0,1))}
+   // One print from edge to edge, darker where the lengths overlap and paler where the light comes through.
+   const pic=k.print.face(tag+'gauze',704,round(704*(o.h+.83)/(2*W)),(c,w,H)=>{c.fillStyle='#22335f';c.fillRect(0,0,w,H);const g=c.createLinearGradient(0,0,w*.3,H);g.addColorStop(0,'rgba(120,142,200,.38)');g.addColorStop(1,'rgba(120,142,200,.05)');c.fillStyle=g;c.fillRect(0,0,w,H);c.fillStyle='rgba(12,18,40,.35)';for(const X of [.335,.668])c.fillRect(w*X,0,5,H);for(let i=0;i<2;i++)for(let j=0;j<3;j++){const m=houses[(i*2+j*3+1)%houses.length];c.save();c.translate(w*(.06+.5*i),H*(.07+.32*j));letter(Object.assign(c,{fillStyle:'#2a3b69'}),{...m,paper:'#2a3b69',ink:'#dfe4ee'},w*.38,H*.17,.55);c.restore()}})
+   show(f,-W,W,.12,o.h+.95,D+.006,pic)
+  },
+  // The clock at the gate: a watch of steel as large as a cartwheel, with its lugs and its crown, on a tapered foot in navy.
+  watch(x:number,z:number,yaw:number,o:{r?:number,foot?:number}={}){
+   const r=o.r??.56,F=o.foot??1.12,y=F+r+.10,q=new Face(b,x,0,z,yaw),S=paint('zinc',0xc3c7ca),n=low?16:36,C=paint('canvas',navy),W=(a:number,R:number,e:number)=>q.at(R*sin(a),y+R*cos(a),e)
+   // The foot, wider on the grass than under the case, with the name of a house on it.
+   for(const e of [0,1,2,3]){const g=q.turned(0,0,0,e*PI/2);b.quad(C,g.at(-.36,0,.36),g.at(.36,0,.36),g.at(.19,F,.19),g.at(-.19,F,.19))}k.print.quad(q.at(-.25,.52,.292),q.at(.25,.52,.292),q.at(.22,.66,.264),q.at(-.22,.66,.264),plain(3,navy_,'#e4e8ee',384,130))
+   for(let i=0;i<n;i++){const a=2*PI*i/n,c=2*PI*(i+1)/n;for(const [r0,e0,r1,e1] of [[r,-.10,r,.07],[r,.07,r*.93,.12],[r*.93,.12,r*.87,.095]] as const)b.quad(S,W(c,r0,e0),W(a,r0,e0),W(a,r1,e1),W(c,r1,e1));b.tri(S,W(a,r,-.10),W(c,r,-.10),q.at(0,y,-.10))}
+   for(const e of [-1,1])for(const v of [-1,1])b.bar(S,W(v>0?e*.52:PI-e*.52,r*.94,-.02),W(v>0?e*.36:PI-e*.36,r*1.30,-.06),.13,.12);b.pipe(S,[q.at(r*.98,y,-.01),q.at(r*1.13,y,-.01)],.055,low?6:12)
+   const f=k.print.face(tag+'dial',360,360,(c,w)=>{const m=w/2;c.fillStyle='#f3f3ee';c.fillRect(0,0,w,w);c.translate(m,m);c.fillStyle=c.strokeStyle='#22252b';c.textAlign='center';c.textBaseline='middle';c.font=`500 ${round(w*.105)}px "Archivo Variable",Archivo,sans-serif`;for(let i=1;i<13;i++){const a=i*PI/6;c.fillText(String(i),.70*m*sin(a),-.70*m*cos(a))}
+    c.lineWidth=1.5;for(let i=0;i<60;i++){const a=i*PI/30,l=i%5?.90:.86;c.beginPath();c.moveTo(m*l*sin(a),-m*l*cos(a));c.lineTo(m*.94*sin(a),-m*.94*cos(a));c.stroke()}
+    // Ten past four in the afternoon, when the Grand Prix is on.
+    for(const [a,l,t] of [[(4+1/6)*PI/6,.46,9],[2*PI/6,.70,6]] as const){c.lineWidth=t;c.beginPath();c.moveTo(-.10*m*sin(a),.10*m*cos(a));c.lineTo(l*m*sin(a),-l*m*cos(a));c.stroke()}c.beginPath();c.arc(0,0,8,0,2*PI);c.fill()}),mid=[(f[0]+f[2])/2,(f[1]+f[3])/2],half=[(f[2]-f[0])*.49,(f[3]-f[1])*.49],at=(i:number):[number,number]=>{const a=-2*PI*i/n;return [mid[0]+half[0]*sin(a),mid[1]+half[1]*cos(a)]}
+   k.print.poly(Array.from({length:n},(_,i)=>W(-2*PI*i/n,r*.875,.098)),Array.from({length:n},(_,i)=>at(i)))
   },
   // A large umbrella with a table under it.
   parasol(x:number,z:number,o:{r?:number,colour?:number,y?:number,guests?:number}={}){

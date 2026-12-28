@@ -46,7 +46,7 @@ export function board(k:Works){
 // Flags of all nations sewn into a ball. It is as high as the board and stands before its end.
 function globe(k:Works,f:Face,u:number,v:number,o:number,r:number,turn:number){
  const list=['USA','CAN','GBR','IRL','FRA','GER','NED','BEL','SUI','SWE','BRA','ARG','MEX','COL','ESP','ITA','AUS','JPN','NOR','DEN'].filter(drawn),n=k.low?8:12,rows=k.low?4:6,at=(i:number,j:number):P3=>{const a=2*PI*i/n+turn,e=-PI/2+PI*j/rows;return f.at(u+r*cos(e)*sin(a),v+r*sin(e),o+r*cos(e)*cos(a))}
- for(let j=0;j<rows;j++)for(let i=0;i<n;i++){const t=list[(i*7+j*5+(turn>0?3:0))%list.length];k.print.quad(at(i,j),at(i+1,j),at(i+1,j+1),at(i,j+1),k.print.face('globe'+t,120,80,(c,w,h)=>{c.scale(w/60,h/40);flag(c,t)}))}
+ for(let j=0;j<rows;j++)for(let i=0;i<n;i++){const t=list[(i*7+j*5+(turn>0?3:0))%list.length];const q=k.print.face('globe'+t,120,80,(c,w,h)=>{c.scale(w/60,h/40);flag(c,t)}),[u0,v0,u1,v1]=q,m=(u0+u1)/2;if(!j)k.print.poly([at(i,0),at(i+1,1),at(i,1)],[[m,v0],[u1,v1],[u0,v1]]);else if(j===rows-1)k.print.poly([at(i,j),at(i+1,j),at(i,rows)],[[u0,v0],[u1,v0],[m,v1]]);else k.print.quad(at(i,j),at(i+1,j),at(i+1,j+1),at(i,j+1),q)}
  k.b.pipe(paint('steel',0x3a3d3e),[f.at(u,v-r-.5,o),f.at(u,v-r+.03,o)],.05,6)
 }
 // The two terraces. Everybody who rides early or late stands there and looks on.

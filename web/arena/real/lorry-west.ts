@@ -58,8 +58,8 @@ export const west:Record<WestForm,Wing>={
  },
  // Scales in white, one over the other, falling away from the poles like a fan.
  shells({k,H},l,seed){
-  const b=coat(l.body,.18),r=.205,n=k.low?5:9,h=H-.03,rows=[4,3,3,2,2,1,1],t=(h-.10-r)/6
-  k.box(b,.30,h/2,0,.07,h,.09,{b:.004});rows.forEach((c,j)=>{for(let i=0;i<c;i++){const x=.47+.31*i+(j%2?.155:0)-(j>4?.10:0),y=.10+t*j;for(const [q,w] of [[r,.05],[r*.66,.036],[r*.34,.030]] as const)k.bar(b,arc(x,y,q-w/2,q-w/2,-.05,PI+.05,n),j%2?.012:-.012,w,.042)}})
+  const b=coat(l.body,.18),r=.195,n=k.low?5:9,h=H-.03,rows=[4,3,3,2,2,1,1],t=(h-.10-r)/6
+  k.box(b,.30,h/2,0,.07,h,.09,{b:.004});rows.forEach((c,j)=>{for(let i=0;i<c;i++){const x=.46+.285*i+(j%2?.1425:0)-(j>4?.10:0),y=.10+t*j;for(const [q,w] of [[r,.05],[r*.66,.036],[r*.34,.030]] as const)k.bar(b,arc(x,y,q-w/2,q-w/2,-.05,PI+.05,n),j%2?.012:-.012,w,.042)}})
   k.box(b,.84,.075,0,1.12,.06,.06,{b:.004});feet(k,b,[.32,1.28],.62,.08,.07);void seed;void l
  },
  // A disc over a board with the name, on a trestle of white laths.
@@ -92,7 +92,7 @@ export const west:Record<WestForm,Wing>={
   const n=k.low?4:10,b=coat(l.body,.2),d=coat(tone(l.body,.80),.2),e=coat(l.edge,.25),h=H+.03
   const leaf=(x:number,y:number,long:number,a:number,bend:number,w:number)=>{const L:P2[]=[],R:P2[]=[],l1:P2[]=[],r1:P2[]=[];let X=x,Y=y;for(let i=0;i<=n;i++){const t=i/n,q=a-bend*t*t,s=w*(.55+.45*sin(PI*Math.min(1,t*1.25+.12)))*(1-t**2.6),nx=-sin(q),ny=cos(q);L.push([X+nx*s,Y+ny*s]);R.push([X-nx*s,Y-ny*s]);if(t>.10&&t<.95){l1.push([X+nx*s*.10,Y+ny*s*.10]);r1.push([X-nx*s*.34,Y-ny*s*.34])}X+=long/n*cos(q);Y+=long/n*sin(q)}return [[...R,...L.reverse()],[...r1,...l1.reverse()]]}
   const fan=(z:number,m:typeof b,all:readonly (readonly [number,number,number,number,number,number])[])=>{for(const [i,q] of all.entries()){const [o,rib]=leaf(...q);k.cut(m,o,z-.004*i,.030,{b:k.low?0:.004});k.cut(e,rib,z-.004*i,.0345,{b:0})}}
-  fan(-.02,b,[[.335,.08,h-.08,PI/2,.02,.085],[.43,.08,h*.90,1.44,.10,.095],[.52,.08,h*.80,1.26,.20,.10],[.60,.08,h*.72,1.05,.28,.10],[.66,.08,h*.66,.82,.36,.095],[.70,.08,h*.58,.58,.40,.085]]);fan(.045,d,[[.36,.06,h*.62,1.50,.08,.085],[.46,.06,h*.56,1.26,.20,.09],[.56,.06,h*.50,.98,.32,.085],[.64,.06,h*.44,.66,.40,.075]])
+  fan(-.02,b,[[.335,.08,h-.08,PI/2,.02,.085],[.43,.08,h*.90,1.44,.10,.095],[.52,.08,h*.80,1.26,.20,.10],[.60,.08,h*.70,1.05,.28,.10],[.65,.08,h*.57,.84,.36,.090],[.69,.08,h*.45,.60,.40,.080]]);fan(.045,d,[[.36,.06,h*.62,1.50,.08,.085],[.46,.06,h*.56,1.26,.20,.09],[.56,.06,h*.50,.98,.32,.085],[.64,.06,h*.39,.68,.40,.072]])
   k.box(b,.72,.05,0,1.0,.07,.13,{b:.004});feet(k,b,[.36,1.12],.66,.07,.07);void seed
  },
  // Three waves behind each other, the highest at the poles, each with the white curl of its crest.

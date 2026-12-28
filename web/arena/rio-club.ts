@@ -146,7 +146,7 @@ export function hall(k:Works,x:number,z:number,yaw:number){
  for(let i=0;i<=bays;i++){const u=-L+2*L*i/bays;f.box(S,u-.13,u+.13,0,T-.3,2.35,2.65,'b');f.box(S,u-.13,u+.13,0,R,-4.1,-3.8,'b');if(!low){f.box(S,u-.08,u+.08,R-.75,R-.3,-3.8,2.4,'');f.box(D,u-.03,u+.03,R,T,2.5,2.62,'')}}
  // Glass at the edge of the gallery, panels on rollers here and there, chairs and people behind them.
  clear(k.glass,...f.at(0,G+.53,2.55),2*L-1,1.0,yaw);f.box(S,-L,L,G+1.03,G+1.08,2.5,2.6,'');for(const [a,w] of [[-28,4],[-20.6,4.2],[6,2.2],[8.6,2.4],[14,2.6],[26,2.4]] as const)for(let j=0;j<(low?1:14);j++)f.box(D,a,a+w,G+.06+j*.2,G+(low?2.8:.19)+j*.2,2.2,2.3,'k')
- for(let i=0;i<(low?6:34);i++){const p=f.at(-L+2+64*lot(i,71),G,.4+1.5*lot(i,72));k.person(p[0],G,p[2],false,yaw+(lot(i,73)-.5)*1.6)}
+ for(let i=0;i<(low?18:34);i++){const p=f.at(-L+2+64*lot(i,71),G,.4+1.5*lot(i,72));k.person(p[0],G,p[2],false,yaw+(lot(i,73)-.5)*1.6)}
  // The stair at the left end, benches and shrubs below, hurdles in yellow.
  for(let i=0;i<(low?5:22);i++){const t=i/(low?5:22),p=[-L+3+8.6*t,G*(1-t)] as const;f.box(paint('zinc',0x9ba0a2),p[0],p[0]+.42,p[1]-.05,p[1],2.8,4.1,'')}for(const o of [2.82,4.08]){b.bar(S,f.at(-L+3,G-.1,o),f.at(-L+11.8,.0,o),.05,.26,false);b.pipe(S,[f.at(-L+3,G+1,o),f.at(-L+11.8,1.1,o)],.022,4)}
  k.shades.push((X,y,Z)=>{const dx=X-x,dz=Z-z,u=dx*cos(yaw)-dz*sin(yaw),o=dx*sin(yaw)+dz*cos(yaw);return abs(u)<L&&o<2.6&&o>-38.8&&y<R?(o>-4&&y>G?.5:.12+.5*max(0,(o+6)/9)):undefined})
@@ -160,7 +160,7 @@ export function bent(k:Works,line:readonly (readonly [number,number])[],inward:1
 export function toldo(k:Works,x:number,z:number,yaw:number,w:number,colour:number,dine:Dine){
  const {b,low}=k,f=new Face(b,x,0,z,yaw),A=paint('zinc',0xc3c8ca),C=paint('canvas',colour),q=w/2;for(const u of [-1,1])for(const o of [-1,1])f.box(A,u*q-.025,u*q+.025,0,2.35,o*q-.025,o*q+.025,'b')
  const c=[[-q,-q],[q,-q],[q,q],[-q,q]] as const,top=f.at(0,3.05,0);c.forEach((p,i)=>{const r=c[(i+1)%4],a=f.at(p[0]*1.03,2.36,p[1]*1.03),d=f.at(r[0]*1.03,2.36,r[1]*1.03);b.tri(C,d,a,top);b.tri(C,a,d,top);b.leaf(C,f.at(p[0]*1.03,2.12,p[1]*1.03),f.at(r[0]*1.03,2.12,r[1]*1.03),d,a)})
- dine(x+.4,z-.3,.02,5,.7);b.slab(paint('fibre',lot(x,z)<.5?0xc7352e:0x2b5fa8),...f.at(-q+.5,.22,-q+.6),.62,.42,.4,'b');for(let i=0;i<(low?1:4);i++){const p=f.at((lot(i,x)-.5)*w*.9,0,(lot(i,z)-.5)*w*.9+q*.5);k.person(p[0],.02,p[2],false,yaw+(lot(i,x,z)-.5)*3)}
+ dine(x+.4,z-.3,.02,5,.7);b.slab(paint('fibre',lot(x,z)<.5?0xc7352e:0x2b5fa8),...f.at(-q+.5,.22,-q+.6),.62,.42,.4,'b');for(let i=0;i<(low?3:4);i++){const p=f.at((lot(i,x)-.5)*w*.9,0,(lot(i,z)-.5)*w*.9+q*.5);k.person(p[0],.02,p[2],false,yaw+(lot(i,x,z)-.5)*3)}
  k.shades.push((X,y,Z)=>abs(X-x)<q&&abs(Z-z)<q&&y<2.4?.4:undefined)
 }
 // White benches of slats, as they stand on the gravel before the left wing.

@@ -20,7 +20,8 @@ for(const [site,place] of stops.entries()){
   assert(Math.abs(projected-Math.min(1,Math.max(0,(1-light)*1.94)))<=.5/255+1e-8)
   lo=Math.min(lo,projected);hi=Math.max(hi,projected)
  }
- assert(lo===0&&(hi>.2||site>9&&hi===0))
+ // A place in its real size has the masts that really stand there, or none.
+ assert(lo===0&&(hi>.2||(site>9||place.real)&&hi===0))
  if(!site){
   // In the afternoon the shade of the east roof ends 30 metres from the middle.
   const row=Math.floor(47*height/120),shaded=31
@@ -41,7 +42,7 @@ for(const [i,venue] of stops.entries()){
  const shadow=mastShade(i,false)
  const axis=daylightAxis(i)
  const x=axis.x>0?50:-50,z=axis.z>0?57:-57
- if(['hall','glass','crescent'].includes(venue.scene)){
+ if(venue.real||['hall','glass','crescent'].includes(venue.scene)){
   assert.equal(shadow(0,0),0)
   continue
  }
