@@ -6,7 +6,9 @@ import * as T from 'three'
 import type {KTX2Loader} from 'three/addons/loaders/KTX2Loader.js'
 import {packed} from './packed'
 import {awaited} from './awaited'
+import {fromFile} from './blocks-read'
 import {blocksLost,letGoOfBlocks} from './squeeze'
+import {drawable} from './drawable'
 
 export type Want={
  srgb?:boolean,      // colour for the eye, against numbers for a shader
@@ -67,7 +69,7 @@ const idle=(t:T.Texture)=>{const at=resting.findIndex(r=>r.deref()===t);if(at>=0
 const bytes=(q:Row)=>(q.t.mipmaps as unknown as Level[]).reduce((n,l)=>n+Math.ceil(l.width/4)*Math.ceil(l.height/4)*16*Math.max(1,q.w.layers??1),0)
 const read=(q:Row,again=2):Promise<void>=>q.away??=(async()=>{
  try{
-  const file=async():Promise<T.CompressedTexture>=>{try{return await (await pictureReader()).loadAsync('./'+q.name+'.ktx2') as T.CompressedTexture}catch(e){if(!again--)throw e;await new Promise(go=>setTimeout(go,700));return file()}}
+  const file=async():Promise<T.CompressedTexture>=>{try{return await fromFile(q.name,pictureReader)}catch(e){if(!again--)throw e;await new Promise(go=>setTimeout(go,700));return file()}}
   const t=await file();if(!q.gone)return
   q.fresh=false;q.t.format=t.format;q.t.type=t.type;(q.t as unknown as {isCompressedTexture:boolean}).isCompressedTexture=true
   back(q);q.full.splice(0,Infinity,...t.mipmaps as unknown as Level[]);const {width}=q.t.image as {width:number}
@@ -138,7 +140,7 @@ async function compressed(name:string,w:Want){
  if(w.when&&!w.layers){
   const t=new T.CompressedTexture([],width,height),q:Row={t,name,full:[],w,gone:false,fresh:true};enter(q);rest(q);watched(q);return t as T.Texture
  }
- const t=await (await pictureReader()).loadAsync('./'+name+'.ktx2') as T.CompressedTexture
+ const t=await fromFile(name,pictureReader)
  const row:Row={t,name,full:(t.mipmaps as unknown as Level[]).slice(),w,gone:false};enter(row);if(!w.near)fit(row);if(ofPlace(row))watched(row)
  return t as T.Texture
 }
@@ -149,7 +151,7 @@ export async function smaller(name:string,w:Want={}):Promise<T.CompressedTexture
 }
 export async function picture(name:string,w:Want={}):Promise<T.Texture>{
  let t:T.Texture|undefined,img:HTMLImageElement|undefined
- const small=!!packed[name]&&!compare.off,webp=async()=>{const i=new Image();i.src='./'+name+'.webp';await i.decode();return i}
+ const small=!!packed[name]&&!compare.off,webp=async()=>{const i=new Image();i.src='./'+name+'.webp';await drawable(i);return i}
  // Only the renderer of the game knows what the card can read. A page without
  // one takes the WebP and never opens a second renderer beside the first, except
  // where the compressed file is all there is.

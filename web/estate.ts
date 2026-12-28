@@ -15,13 +15,14 @@ import {raise as raiseCity,type City} from './skyline/city'
 import {across} from './skyline/shade'
 import {loadVistas} from './arena/vista'
 import {coming,squeeze} from './view/squeeze'
+import {drawable} from './view/drawable'
 
 export type Building={k:number,h:number,b:number,y:number,r:number,c:string,rc:string,m:string,n:string,p:number[],s?:number[]}
 export type Place={name:string,half:number,grid:number,relief:number[],level:number,sun:[number,number,number],water:{v:number[],i:number[]},buildings:Building[],far:Building[],trees:number[],marks?:Mark[],clear?:number[]}
 type Loaded={data:Place,cover:HTMLImageElement,shade:HTMLImageElement}
 const places=new Map<string,Loaded>()
 let sheets:[T.DataArrayTexture,T.DataArrayTexture]|undefined
-const picture=async(url:string)=>{const i=new Image();i.src=url;await i.decode();return i}
+const picture=async(url:string)=>{const i=new Image();i.src=url;await drawable(i);return i}
 // Walls and roofs, for the villages of the countryside.
 let walling:Promise<void>|undefined
 export const loadWalls=()=>walling??=Promise.all(['places/walls','places/walls-n'].map(n=>layered(n,{layers:16,repeat:true}))).then(p=>{sheets=p as typeof sheets},e=>{walling=undefined;throw e})

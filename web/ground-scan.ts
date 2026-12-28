@@ -5,6 +5,7 @@ import * as T from 'three'
 import {decoded,picture} from './view/textures'
 import {turfShader,turfUniforms,type Turf} from './nature/show-turf'
 import {arenaSand} from './nature/arena-sand'
+import {drawable} from './view/drawable'
 
 const files=['turf','turf-n','sand','sand-groomed','sand-ridden','meadow','meadow-n','dry','dry-n','trail','trail-n','sand-bed','sand-prints','sand-crumb'] as const
 export type Scan=typeof files[number]
@@ -17,7 +18,7 @@ export function loadGround(){
    // Heights only: one number to a point is a quarter of the memory.
    if(name==='sand-bed'){const t=textures.get(name)!;t.format=T.RedFormat;t.needsUpdate=true;decoded(t,'./footing/'+name+'.webp')}
    // The floor of the big screen is painted from these two.
-   if(name==='turf'||name==='sand'){const img=new Image();img.src='./footing/'+name+'.webp';await img.decode();images.set(name,img)}
+   if(name==='turf'||name==='sand'){const img=new Image();img.src='./footing/'+name+'.webp';await drawable(img);images.set(name,img)}
   }catch{/* Flat colour remains usable. */}
  })).then(()=>{})
 }

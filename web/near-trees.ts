@@ -7,6 +7,7 @@ import * as T from 'three'
 import {breath,grown,windShader} from './nature/wind'
 import {crisp,dissolve,edges} from './nature/edges'
 import {picture} from './view/textures'
+import {drawable} from './view/drawable'
 
 type Info={wood:number,faces:number,wide:boolean,sprays:number,at:number[],low:number,span:number,size:number,barks:[string,number,number,number][],
  // Grown trees (tools/assets/plants/grow.py) know which way each spray grows. Their sheets serve a whole species.
@@ -18,7 +19,7 @@ type Info={wood:number,faces:number,wide:boolean,sprays:number,at:number[],low:n
 type Model={info:Info,wood:Record<string,T.BufferAttribute|T.InterleavedBufferAttribute>,index:T.BufferAttribute,crown:Record<string,T.BufferAttribute|T.InterleavedBufferAttribute>,quads:T.BufferAttribute,bark:T.DataArrayTexture,tints:T.Vector3[],spray:T.Texture,relief:T.Texture}
 const root='./trees/near/',models=new Map<string,Promise<Model|undefined>>(),done=new Map<string,Model|undefined>()
 let list:Promise<Record<string,Info>>|undefined
-const image=async(url:string)=>{const i=new Image();i.src=url;await i.decode();return i}
+const image=async(url:string)=>{const i=new Image();i.src=url;await drawable(i);return i}
 const sheets=new Map<string,Promise<T.Texture>>()
 // The twigs of a kind, with their relief (`-n`): boughs beside the way are hung with the same ones (web/nature/company.ts).
 export const sheet=(name:string,colour:boolean)=>{if(!sheets.has(name))sheets.set(name,picture('trees/near/'+name,{srgb:colour,up:false,anisotropy:4}));return sheets.get(name)!}

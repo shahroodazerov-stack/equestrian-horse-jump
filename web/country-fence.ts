@@ -20,6 +20,7 @@ import {corner,ditch,lipLog,revet} from './nature/fence-ground'
 import {drawn} from './nature/fence-relief'
 import type {Into} from './venue/gather'
 import {Kit,L} from './wild-houses'
+import {drawable} from './view/drawable'
 const {sin,cos,PI,abs}=Math
 
 const names=['bark','stone','timber','birch','ends'] as const
@@ -29,7 +30,7 @@ export const loadCountry=()=>waiting??=Promise.all(names.flatMap(n=>[n,n+'-n']).
  sheets.set(name,await picture('country/'+name,{srgb:!name.endsWith('-n'),repeat:true}))
  if(name==='stone-n'){
   // The height of each stone also moves the wall itself.
-  const own=new Image();own.src='./country/'+name+'.webp';await own.decode()
+  const own=new Image();own.src='./country/'+name+'.webp';await drawable(own)
   const size=256,c=document.createElement('canvas');c.width=c.height=size
   const x=c.getContext('2d',{willReadFrequently:true})!;x.drawImage(own,0,0,size,size)
   heights={data:x.getImageData(0,0,size,size).data,size}

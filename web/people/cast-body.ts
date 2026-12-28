@@ -12,6 +12,7 @@ import {hems} from './cast-hem'
 import {combAhead,mane,manes,rooted as rootsOf} from './cast-strands'
 import {grown} from './cast-locks'
 import {smaller} from '../view/textures'
+import {drawable} from '../view/drawable'
 
 type Photo=HTMLImageElement|T.CompressedTexture
 type Ready={pack:Packed,colour:Photo,slope:Photo}
@@ -21,7 +22,7 @@ export const loadCast=()=>cast??=load('./crowd/cast.bin').catch(e=>{cast=undefin
 // People in a file of their own come in the same way (givers.ts).
 export async function load(url:string){
  const file=await fetch(url);if(!file.ok)return
- const picture=async(b:Blob)=>{const i=new Image();i.src=URL.createObjectURL(b);await i.decode();URL.revokeObjectURL(i.src);return i}
+ const picture=async(b:Blob)=>{const i=new Image();i.src=URL.createObjectURL(b);await drawable(i);URL.revokeObjectURL(i.src);return i}
  const best=async(name:string,b:Blob,srgb:boolean):Promise<Photo>=>await smaller('crowd/cast/'+name,{srgb,up:false,near:true})??picture(b)
  await Promise.all((await unpackCast(await file.arrayBuffer())).map(async pack=>{
   // The compressed twin (tools/assets/compress.mjs) takes a quarter of the memory on the card. The WebP in the body is there if it fails.

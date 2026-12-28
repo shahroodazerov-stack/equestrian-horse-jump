@@ -31,6 +31,7 @@ import {winterOaks,winterWood} from './winter-wood'
 import {meadowRain} from './meadow-rain'
 import {furniture} from './meadow-fence'
 import {field} from './meadow-plan'
+import {drawable} from '../../view/drawable'
 export {field}
 
 const {PI,sin,cos,atan2,asin,hypot,abs,min,max,exp}=Math,rad=PI/180
@@ -60,7 +61,7 @@ export function outside({at,wet}:Hour,week:number,seed=0){
 
 // --- The land ---------------------------------------------------------------------------
 let land:Promise<HTMLImageElement>|undefined
-const plates=new Map<number,Promise<HTMLImageElement>>(),picture=async(url:string)=>{const i=new Image();i.src=url;await i.decode();return i}
+const plates=new Map<number,Promise<HTMLImageElement>>(),picture=async(url:string)=>{const i=new Image();i.src=url;await drawable(i);return i}
 export const loadSky=(id:number)=>{if(!plates.has(id))plates.set(id,picture(`./sky/${id}.webp`));return plates.get(id)!}
 export const loadMeadow=(plate:number)=>Promise.all([land??=picture('./stable/wood.webp'),loadSky(plate),loadWildGround(),loadTrees(field.trees.map(t=>t.name)),loadNear(field.trees.map(t=>t.name)),loadWilds(),loadCountry()])
 // How far away the land is that the photograph shows in this direction, in

@@ -7,6 +7,7 @@ import {plateMap,type Plate,type Rig} from './photo-sky'
 import {stops} from '../content/circuit'
 import {biomes} from './wild-lands'
 import {coming,squeeze} from './view/squeeze'
+import {drawable} from './view/drawable'
 
 type View={low:number,high:number}
 // How hazy the day is, against a clear one with sixty kilometres of sight.
@@ -15,7 +16,7 @@ type View={low:number,high:number}
 const places=['athens']
 const land=new Map<string,[HTMLImageElement,HTMLImageElement,View]>()
 let pending:Promise<void>|undefined
-const picture=async(url:string)=>{const i=new Image();i.src=url;await i.decode();coming(i,url);return i}
+const picture=async(url:string)=>{const i=new Image();i.src=url;await drawable(i);coming(i,url);return i}
 let book:Record<string,View>|undefined
 async function one(name:string){
  if(land.has(name)||!book?.[name])return

@@ -1,5 +1,6 @@
 // Finished work for script: web/engine/kept.ts is the other side of this.
 #include "core/memory.h"
+#include "stream/lz.h"
 #include "stream/vault.h"
 #include "stream/weld.h"
 using namespace eq;
@@ -48,3 +49,9 @@ EQ_EXPORT void eq_keyer_end(Keyer* k, Key* to) {
 // Corners that say the same become one, see weld.h.
 EQ_EXPORT u32 eq_weld_cells(u32 count) { return weldCells(count); }
 EQ_EXPORT u32 eq_weld(Lane* lanes, u32 many, u32 count, u32* corners, u32* room) { return weld({lanes, many}, count, corners, room); }
+
+// One block by itself, without a pack around it: the pictures of the packaged game (web/view/blocks.ts).
+EQ_EXPORT u32 eq_lz_room(u32 size) { return u32(lzRoom(size)); }
+EQ_EXPORT u32 eq_lz(const u8* from, u32 size, u8* to, u32 effort) { return u32(lz(from, size, to, effort)); }
+// 0 if the block is damaged.
+EQ_EXPORT u32 eq_unlz(const u8* from, u32 size, u8* to, u32 whole) { return unlz(from, size, to, whole); }

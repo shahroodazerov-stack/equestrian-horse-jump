@@ -4,6 +4,7 @@
 // as a relief, in one call however many ranges lie behind one another, and lit like all the rest.
 import * as T from 'three'
 import {coming,squeeze} from '../view/squeeze'
+import {drawable} from '../view/drawable'
 
 // Which pictures a place asks for. The first is its own, the others are hills that several share.
 const wanted:Record<string,string[]>={calgary:['calgary','weald'],stgallen:['stgallen','weald'],rio:['rio'],tokyo:['tokyo','weald'],hickstead:['downs','weald'],
@@ -12,7 +13,7 @@ const wanted:Record<string,string[]>={calgary:['calgary','weald'],stgallen:['stg
 type Strip={a0:number,a1:number,e0:number,e1:number,nx:number,ny:number,top:number,high:number,far:Uint16Array,full:Uint8Array}
 type Sight={strips:Strip[],high:number,large:HTMLImageElement[],small:HTMLImageElement[]}
 const sights=new Map<string,Sight>()
-const picture=async(url:string)=>{const i=new Image();i.src=url;await i.decode();return i}
+const picture=async(url:string)=>{const i=new Image();i.src=url;await drawable(i);return i}
 // The large ones are the ones that nearly everybody sees, so another core begins with them.
 const large=(i:HTMLImageElement,url:string,light:boolean)=>coming(i,url,{light})
 export function readStrips(b:ArrayBuffer):{strips:Strip[],high:number}{

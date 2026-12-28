@@ -21,6 +21,7 @@ import {seasonOf} from '../memory'
 import {able,develop,forget,keep,taken,type Pair} from './develop'
 import {arrives,grown,told,type Day,type Grown} from './rules'
 import './grown.css'
+import {drawable} from '../../view/drawable'
 
 type Host={life():K.Career,page(name:string,back?:string):void,store():void,back(h:K.Horse):void}
 const lasts=1500
@@ -34,7 +35,7 @@ export function growth(h:Host){
  }
  async function hang(p:Pair){
   const r=root(),list=[...r?.querySelectorAll<HTMLImageElement>('.ground img')??[]];if(!r||list.length<2)return
-  list[0].src=p.then;list[1].src=p.now;await Promise.all(list.map(i=>i.decode()));if(root()!==r)return
+  list[0].src=p.then;list[1].src=p.now;await Promise.all(list.map(drawable));if(root()!==r)return
   r.classList.add('there');if(still())return
   // The number board goes along if it was on the first day, and stays where somebody put it.
   timer=window.setTimeout(()=>{const at=current();turn(1,true);if(at&&at===day(0)){const to=day(1);if(to){slowly=true;take(to,false)}}},lasts)

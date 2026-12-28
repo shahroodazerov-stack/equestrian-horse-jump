@@ -9,6 +9,7 @@ import {Joy,Warm,talks} from './cast-say'
 import {clap,ease,path,rig,steps,swell,toward,tread,type Doing,type Hold,type Path,type Person,type Place,type Rig,type Steps,type Turn} from './cast-rig'
 import {barrier,hood,type Thing} from './cast-things'
 import {farOf,shapeOf,unit,type Shape} from './crowd-pack'
+import {drawable} from '../view/drawable'
 
 const {max,min,sin,cos,hypot,round,sqrt}=Math,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 // A figure of the public as one of the story: the same bones, the same lists of weights, other units.
@@ -37,7 +38,7 @@ export async function read(file:ArrayBuffer){
 let coming:Promise<void>|undefined
 export const fetchThree=()=>coming??=(async()=>{
  const f=await fetch('./crowd/lane.bin');if(!f.ok)return
- const picture=async(b:Uint8Array)=>{const i=new Image();i.src=URL.createObjectURL(new Blob([b as BlobPart],{type:'image/webp'}));await i.decode();URL.revokeObjectURL(i.src);return i}
+ const picture=async(b:Uint8Array)=>{const i=new Image();i.src=URL.createObjectURL(new Blob([b as BlobPart],{type:'image/webp'}));await drawable(i);URL.revokeObjectURL(i.src);return i}
  for(const p of await read(await f.arrayBuffer()))enter(p.pack,await picture(p.colour),await picture(p.slope))
 })().catch(e=>console.warn('Nobody at the rail of the lane: '+(e as Error).message))
 export const threeReady=()=>three.every(w=>packOf(w))

@@ -41,6 +41,7 @@ import {bending} from './costume/elbow'
 import {laid,pressed,shared} from './costume/skirts'
 import {falling,falls} from './costume/falls'
 import type {Rider} from '../content/wardrobe'
+import {drawable} from './view/drawable'
 
 type P3=[number,number,number]
 
@@ -60,7 +61,7 @@ const waiting:(Promise<void>|undefined)[]=[]
 // One pattern of a glove for all hands, and one pair of sleeves for the lens in the saddle.
 let pattern:Promise<T.Texture>|undefined,pleats:Promise<Folds>|undefined
 async function picture(url:string,one=false,tiles=false){
- const img=new Image();img.src=url;await img.decode()
+ const img=new Image();img.src=url;await drawable(img)
  const t=new T.Texture(img);t.anisotropy=8;t.colorSpace=T.NoColorSpace
  // Slopes are grey, so they take a quarter of the memory.
  if(one)t.format=T.RedFormat

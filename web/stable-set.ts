@@ -16,6 +16,7 @@ import type {Look} from './wardrobe'
 import {buildOf} from './horse/build'
 import {styleOf} from './horse/style-table'
 import {mountOf,type HorseRecord} from '../content/horse'
+import {drawable} from './view/drawable'
 
 export type Part='pair'|'head'|'face'|'mane'|'body'|'legs'|'tail'|'saddle'|'bridle'|'chest'|'boots'|'rider'|'coat'|'breeches'|'helmet'
 const {PI,sin,cos,atan2,hypot}=Math,rad=PI/180
@@ -68,7 +69,7 @@ let plate:Promise<T.Texture>|undefined
 export const unpack=(most:number,low:boolean)=>photograph(Math.min(most,low?4096:6144)).then(()=>{})
 function photograph(limit:number){
  return plate??=(async()=>{
-  const img=new Image();img.src='./stable/loft.webp';await img.decode()
+  const img=new Image();img.src='./stable/loft.webp';await drawable(img)
   let source:HTMLImageElement|HTMLCanvasElement=img
   if(limit<img.width){
    source=document.createElement('canvas');source.width=limit;source.height=limit/2
