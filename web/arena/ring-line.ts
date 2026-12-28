@@ -11,13 +11,14 @@ const strokes:Record<string,P2[][]>={
  S:[[[1,.84],[.78,1],[.22,1],[0,.84],[0,.66],[.22,.52],[.78,.48],[1,.34],[1,.16],[.78,0],[.22,0],[0,.16]]],T:[[[0,1],[1,1]],[[.5,1],[.5,0]]],
  A:[[[0,0],[.5,1],[1,0]],[[.2,.36],[.8,.36]]],R:[[[0,0],[0,1],[.72,1],[1,.86],[1,.64],[.72,.5],[0,.5]],[[.52,.5],[1,0]]],
  F:[[[0,0],[0,1],[1,1]],[[0,.53],[.82,.53]]],I:[[[.5,0],[.5,1]]],N:[[[0,0],[0,1],[1,0],[1,1]]],H:[[[0,0],[0,1]],[[1,0],[1,1]],[[0,.52],[1,.52]]],
+ K:[[[0,0],[0,1]],[[1,1],[0,.42]],[[.34,.60],[1,0]]],U:[[[0,1],[0,.20],[.24,0],[.76,0],[1,.20],[1,1]]],
  D:[[[0,0],[0,1],[.62,1],[1,.74],[1,.26],[.62,0],[0,0]]],E:[[[1,0],[0,0],[0,1],[1,1]],[[0,.53],[.80,.53]]],P:[[[0,0],[0,1],[.74,1],[1,.86],[1,.62],[.74,.48],[0,.48]]],V:[[[0,1],[.5,0],[1,1]]],L:[[[0,1],[0,0],[1,0]]],O:[[[.26,0],[0,.22],[0,.78],[.26,1],[.74,1],[1,.78],[1,.22],[.74,0],[.26,0]]],
  M:[[[0,0],[0,1],[.5,.42],[1,1],[1,0]]],Z:[[[0,1],[1,1],[0,0],[1,0]]],G:[[[1,.82],[.76,1],[.24,1],[0,.80],[0,.20],[.24,0],[.76,0],[1,.20],[1,.46],[.58,.46]]],C:[[[1,.82],[.76,1],[.24,1],[0,.80],[0,.20],[.24,0],[.76,0],[1,.18]]],B:[[[0,0],[0,1],[.70,1],[.95,.87],[.95,.65],[.70,.52],[0,.52]],[[.70,.52],[1,.38],[1,.14],[.74,0],[0,0]]],
  J:[[[.86,1],[.86,.20],[.66,0],[.26,0],[.06,.20]]],
- 'É':[[[1,0],[0,0],[0,.84],[1,.84]],[[0,.45],[.80,.45]],[[.42,.97],[.74,1.12]]],'Å':[[[0,0],[.5,.84],[1,0]],[[.2,.30],[.8,.30]],[[.38,.94],[.5,1.10],[.62,.94],[.38,.94]]],
+ 'É':[[[1,0],[0,0],[0,.84],[1,.84]],[[0,.45],[.80,.45]],[[.42,.97],[.74,1.12]]],'Å':[[[0,0],[.5,.84],[1,0]],[[.2,.30],[.8,.30]],[[.5,.90],[.62,.95],[.62,1.07],[.5,1.12],[.38,1.07],[.38,.95],[.5,.90]]],
 }
 function word(k:Craft,text:string,mat:Mat,x:number,y:number,z:number,w:number,h:number,down=false){
- const n=text.length,cell=down?h/n:w/n,W=down?w*.62:cell*.66,H=down?cell*.70:h,t=max(.014,H*.17)
+ const n=text.length,cell=down?h/n:w/n,W=down?w*.62:cell*.66,H=down?cell*.70:h,t=max(.011,down?H*.17:Math.min(H*.17,cell*.20))
  for(let i=0;i<n;i++)for(const path of strokes[text[i]]){
   const narrow=text[i]==='I'?.6:1,cx=down?x:x-w/2+(i+.5)*cell,cy=down?y+h/2-(i+.5)*cell:y
   k.bar(mat,path.map(([u,v]):P2=>[cx+(u-.5)*W*narrow,cy+(v-.5)*(H-t)]),z,t,.012)
@@ -25,6 +26,8 @@ function word(k:Craft,text:string,mat:Mat,x:number,y:number,z:number,w:number,h:
 }
 const both=(k:Craft,fn:()=>void)=>{fn();k.in(0,0,0,fn,{ry:PI})}
 const black=painted(0x17191c,{wear:.2}),white=painted(0xf6f3ea,{wear:.4})
+// Printed letters. Paint that has come off in spots makes a small word unreadable.
+const print=painted(0xf6f3ea,{wear:.04})
 const dark=(c:number)=>{const q=new T.Color(c);return .3*q.r+.59*q.g+.11*q.b<.30}
 type Ask={k:Craft,text:string,end:boolean,a:number,b:number,c:number,town?:string}
 // On a pier the board hangs on both faces: one in its middle would show only its ends.
@@ -50,6 +53,10 @@ const makes:Record<string,(q:Ask)=>void>={
  stele(q){const {k,text,end,a}=q,m=stones[a]??M('travertine',0xf0dfbf,{wear:.3});k.box(m,0,.08,0,.98,.16,.40,{b:.02});k.box(m,0,.20,0,.86,.08,.30,{b:.012});k.cut(m,[[-.38,.24],[.38,.24],[.35,1.52],[-.35,1.52]],0,.17,{b:.01});k.box(m,0,1.55,0,.80,.06,.25,{b:.012});k.cut(m,[[-.40,1.58],[.40,1.58],[.40,1.62],[0,1.80],[-.40,1.62]],0,.22,{b:.008});both(k,()=>{word(k,text,painted(dark(a)?a:0x4a3a2a,{wear:.2}),0,1.28,.090,.58,.20);k.box(gilt(),0,1.08,.087,.52,.012,.006,{b:0});if(end)for(let i=0;i<8;i++)for(let j=0;j<3;j++)if((i+j)%2)k.box(painted(0x4a3a2a),-.28+i*.08,.50+j*.08,.090,.078,.078,.006,{b:0})})},
  // Two peeled posts, a shingle roof and a board on chains.
  timber(q){const {k,b}=q,w=M('oak',0x8a5a34,{wear:.4});for(const s of [-1,1]){k.rod(w,[s*.58,0,0],[s*.56,1.98,0],.085,.07,9);k.beam(w,[s*.56,1.45],[s*.26,1.86],0,.06,.06)}k.box(w,0,1.92,0,1.42,.10,.12);for(const s of [-1,1])k.in(0,2.06,s*.13,()=>k.box(M('shingle',0x8b6a4c,{wear:.3}),0,0,0,1.62,.035,.40,{b:0}),{rx:s*.62});for(const s of [-1,1])k.rod(iron(0x2a2d31),[s*.36,1.87,0],[s*.36,1.70,0],.008,.008,5);sign({...q,c:b},1.52,.94,.32,q.a,w);for(const s of [-1,1])k.ball(M('stone',0x8c877c),s*.60,.05,.02,[.20,.13,.17],8)},
+ // A black box as high as a hip, a printed board on top with the word, as at the boards of the ring behind it.
+ upright(q){const {k,text}=q,n=painted(0x1b1c1f,{rough:.5,wear:.4}),w=painted(0xeeece6,{rough:.5,wear:.35});k.box(black,0,.012,0,.72,.024,.46,{b:.004});k.box(n,0,.52,0,.60,1.0,.32,{b:.006});k.box(w,0,1.16,0,.74,.24,.045,{b:.004});for(const s of [-1,1])k.box(black,s*.24,1.03,0,.03,.05,.03);both(k,()=>{word(k,text,painted(0x1b1c1f),0,1.16,.024,.62,.15);word(k,'ALFURSAN',print,0,.72,.162,.48,.085);k.box(print,0,.58,.162,.40,.006,.004,{b:0});word(k,'ALULA',print,0,.48,.162,.24,.065)})},
+ // A navy box that narrows towards the top, as sponsors give them, a red plate on it with the word.
+ plinth(q){const {k,text}=q,n=painted(0x1b2242,{rough:.45,wear:.3}),r=painted(0xc02b30,{rough:.5,wear:.3}),h=.78;k.cut(n,[[-.52,.02],[.52,.02],[.36,h],[-.36,h]],0,.46,{b:.008});k.box(black,0,.012,0,1.06,.024,.50,{b:.004});k.box(r,0,h+.12,0,.54,.20,.05,{b:.006});for(const s of [-1,1])k.box(black,s*.18,h+.02,0,.03,.06,.03);both(k,()=>{word(k,text,print,0,h+.12,.031,.46,.13);word(k,'MARKOPOULO',print,0,.40,.240,.74,.15)})},
  // One smooth block, the word from top to bottom.
  pylon(q){const {k,text,end,a,b,c}=q;k.box(black,0,.03,0,.74,.06,.50,{b:.006});k.box(painted(a,{rough:.3,wear:.2}),0,1.18,0,.44,2.24,.24,{b:.012});k.box(painted(c),-.225,1.18,0,.012,2.24,.246,{b:0});both(k,()=>{word(k,text,dark(a)?white:black,0,1.36,.124,.34,1.62,true);if(end)for(let i=0;i<6;i++)for(let j=0;j<4;j++)k.box((i+j)%2?black:white,-.183+i*.0733,.16+j*.0733,.122,.0733,.0733,.004,{b:0});else k.box(painted(b),0,.27,.122,.44,.22,.004,{b:0})})},
  // What the tour carries with it: a box of sheet in the paint of the show on two white feet, with a horseshoe on both faces, and on its
@@ -70,7 +77,7 @@ const stones:Record<number,Mat>={0x0f63a8:M('marble',0xf4f1ea,{wear:.25}),0xcdbb
 const towns:Record<number,string>={6:'MONACO',28:'PAMPELONNE',29:'CASCAIS',18:'FALSTERBO',31:'BARCELONA',30:'VEJER'}
 // By the row of the arena.
 // The height of the crate stands in entry.ts.
-const kinds='stele column timber lantern stele column block lantern pylon column brick column column mast brick pylon timber mast block crate crate crate crate crate lantern pylon timber stele block block block block'.split(' ')
+const kinds='plinth column timber lantern stele column block lantern pylon column brick column column mast brick pylon timber mast block crate crate crate crate crate lantern pylon timber upright block block block block'.split(' ')
 // What crowns the post of a flag, and its paint: white, or the paint of the show.
 const crowns='ball ball cone spear ball ball disc spear disc spear disc ball ball ball disc disc cone ball disc ball disc disc cone ball spear disc cone cone disc disc disc disc'.split(' ')
 const outfit=(root:T.Object3D,low:boolean,seed:number,at:T.Matrix4,make:(k:Craft)=>void)=>{
@@ -82,7 +89,7 @@ const french=['DÉPART','ARRIVÉE'],spanish=['SALIDA','META'],german=['START','Z
 const says:Record<number,string[]>={1:german,4:['PARTENZA','ARRIVO'],5:french,8:french,11:french,12:french,13:french,14:german,15:swedish,16:german,18:swedish,22:spanish,23:portuguese,30:spanish,31:['SORTIDA','ARRIBADA']}
 // Which sides have a sign: b both, r and l one only, and - where the two flags have to
 // do, as at most shows. Behind it how far it stands off and how far from the line.
-const spots='r b l r b - r l b r l - b r l b l - b r - b l r b - r - l b r l'.split(' ')
+const spots='r b l r b - r l b r l - b r l b l - b r - b l r - - - - l b r l'.split(' ')
 // Beside the line at x, turned a little to the rider who comes from +z. True also where
 // the place wants no sign, so that nobody puts another one there.
 export function lineSign(local:T.Object3D,site:number,x:number,side:number,end:boolean,low:boolean){

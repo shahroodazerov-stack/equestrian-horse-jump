@@ -58,7 +58,13 @@ export function town(b:Building,far:boolean):Building|Building[]|undefined{
  const x=b.p[0],z=b.p[1],q=(s:number)=>lot([round(x),round(z),s])
  if(b.k===2&&b.y>50&&z<-150)return {...b,own:{kind:2,walls:plaster(0xefdca8),trim:[0xf8f1dc],storey:4.2,deck:[gravel,0xbcb19c]}}
  if(b.k===9||b.k===5||b.k===8)return b
- if(!far&&b.y>50&&z<-140&&b.k===1&&abs(area(b.p))>140)return rampart(b,round(x+z))
+ // The map calls the bastion a house: it is built below, in stone. The guard house before the towers is a low cream wing.
+ if(!far&&b.y>50&&hypot(x-201.5,z+75.2)<2)return undefined
+ if(!far&&b.y>50&&hypot(x-214.5,z+90.3)<2)return {...b,y:52,h:8.4,own:{kind:2,walls:plaster(0xeadcb8),trim:[0xf6efdb],storey:4.2,deck:[gravel,0xb9ae98]}}
+ if(!far&&b.y>50&&b.k===1&&abs(area(b.p))>140){const n=b.p.length/2,mx=b.p.reduce((t,v,i)=>i%2?t:t+v,0)/n,mz=b.p.reduce((t,v,i)=>i%2?t+v:t,0)/n;if(mz<-140&&mx<190)return rampart(b,round(x+z))}
+ // Over the roof of the red stand look three blocks of the eighties: sand-coloured, flat, with square windows between broad frames.
+ const late=far||b.k!==1?-1:([[168,7],[204,10],[170,-19]] as const).findIndex(([u,v])=>{const n=b.p.length/2;return hypot(b.p.reduce((t,w,i)=>i%2?t:t+w,0)/n-u,b.p.reduce((t,w,i)=>i%2?t+w:t,0)/n-v)<3})
+ if(late>=0)return {...b,r:0,h:b.h*[.92,1,.86][late],own:flat(front.frame,undefined,[0xcbbda5,0xd6cab4,0xc4b8a2][late],0xe3dccd)}
  const size=abs(area(b.p)),h=b.h
  // Below the station the old houses of the Condamine keep their tiles. OpenStreetMap gives nearly all of them the same height.
  if(b.k<2&&h<21&&b.y<34&&x>60&&z<230&&!far)return {...b,h:h*(.84+.46*q(1)),r:size<1400?2:0,own:old()}
@@ -112,20 +118,45 @@ export const bankWoods=()=>{
  for(let i=0,x=-88;x<20;i++,x+=2.2+4.4*lot([i,1,627])){const q=(s:number)=>lot([i,s,628]);if(abs(x+6)<6)continue;const tall=q(1)<.34,h=tall?4.5+3.5*q(2):1.7+1.1*q(2);out.push({kind:tall?q(3)<.3?'pine':'olive':'scrub',x,z:between(edge,x)-1.6-4*q(4)*Number(tall),at:53.7,h,w:h*(tall?.7:1.2),yaw:6.283*q(5),tint:.9+.5*q(6)})}
  return out
 }
+// Under the houses, the tower of the palace and the round bastion the wood is kept low: from the ring one sees the walls down to their feet.
+// By direction from the middle of the ring: how steeply one looks at the lowest stone that shows, and how far off it stands.
+const clear=[[17,.205,176],[24,.232,182],[38,.224,205],[47,.202,228],[51,.190,232],[55,.170,236],[58.5,.125,236],[61,.100,236],[68,.098,236],[72,.118,242],[78,.135,262],[84,.130,300]] as const
+export const crown=(x:number,z:number)=>{
+ const a=Math.atan2(x,20-z)*180/PI,d=hypot(x,z-20);if(a<clear[0][0]||a>84||z>10)return undefined
+ for(let i=0;i<clear.length-1;i++){const p=clear[i],q=clear[i+1];if(a>q[0])continue;const t=(a-p[0])/(q[0]-p[0]),far=p[2]+(q[2]-p[2])*t;return d>far-4?undefined:3+(p[1]+(q[1]-p[1])*t)*d+1.6*sin(x*.31)*sin(z*.27)}
+}
+// Where the rock ends towards the port, from the last house round the bastion to the gardens of the palace: x, z and the foot of the wall.
+const brow=[[158,-129,51],[174,-127.5,48],[184,-112,40],[191,-96,32],[200,-80,25],[206,-69,23],[218,-64,23],[231,-61,25],[241,-50,29],[262,-33,32],[300,-28,34],[340,-51,36]] as const
+export const carve=(x:number,z:number,y:number)=>{
+ if(x<150||x>345||z<-140||z>70||y<15)return y
+ let best=1e9,foot=0,side=0;for(let i=0;i<brow.length-1;i++){const [x0,z0,f0]=brow[i],[x1,z1,f1]=brow[i+1],dx=x1-x0,dz=z1-z0,t=max(0,min(1,((x-x0)*dx+(z-z0)*dz)/(dx*dx+dz*dz))),d=hypot(x-x0-dx*t,z-z0-dz*t);if(d<best){best=d;foot=f0+(f1-f0)*t;side=((x-x0)*dz-(z-z0)*dx)>0?-1:1}}
+ // Behind the wall it is level with the houses again after a few steps. Before it the bank falls to the Place d'Armes.
+ if(side<0)return best>9?y:min(y,foot)
+ const s=min(1,best/42),flat=16+max(0,best-88)*1.4,e=min(1,max(0,(x-150)/26));return y+(min(y,max(flat,foot+(16-foot)*s**.9))-y)*e
+}
+// What stands on the rim itself: two old stone pines beside the last house, a lime before it, holm oaks and a carob along the wall.
+export const rim=([['pine','stone2',188,-141,9.2,12.5],['pine','stone3',195,-133,8.0,8.6],['pine','stone2',203,-127,8.8,13.4],['olive','maple1+',168,-134.5,10.2,7.4],['olive','oak2+',175,-133,8.6,6.8],['olive','oak1+',122,-146,7.4,7.8],['olive','oak2+',101,-150,8.2,7.6],['olive','olive0',84,-153,6.4,6.2],['olive','oak1+',68,-148,8.8,8.4],['pine','stone0',262,-40,8.4,7.4],['olive','oak2+',277,-37,6.6,6.4],['olive','oak1+',289,-34,7.2,6.6]] as const).map(([kind,name,x,z,h,w],i)=>({kind,name,x,y:0,z,at:x>255?53.5:54.2,h,w,yaw:i*2.1,tint:.60+.24*lot([i,1,642])}))
 // The pink flats at the foot of the bank, five floors with a set back sixth, and the lower wing beside the old store houses.
 const flats=(p:number[],y:number,h:number,r=0,wall=0xeebfa8):Building=>({k:1,h,b:0,y,r,c:'#e2ab92',rc:'#b5694a',m:'',n:'',p,own:{kind:2,walls:plaster(wall),trim:[0xf0d5c4],storey:3.15,deck:[gravel,0xc9b8a4],pitch:.3}})
 const slab=(x0:number,x1:number,z0:number,z1:number,turn=-.06):number[]=>{const cx=(x0+x1)/2,cz=(z0+z1)/2,c=cos(turn),s=sin(turn);return [[x0,z1],[x1,z1],[x1,z0],[x0,z0]].flatMap(([x,z])=>[cx+(x-cx)*c-(z-cz)*s,cz+(x-cx)*s+(z-cz)*c])}
 export const atFoot:Building[]=[flats(slab(-58,-6,-92,-78),2,16.6),flats(slab(-52,-14,-91,-81),18.6,3.3,0,0xeeb592),flats(slab(-6,13,-90,-77),2,13.2,0,0xf0c9b0),flats(slab(-88,-62,-98,-84),2,12.6,2,0xeac49a)]
+// The way along the rampart has a low wall towards the port, patched in every century, with a turret on it where it turns.
+function parade(k:Work){
+ const {b,low}=k,line=[[56,-143],[84,-150],[112,-147],[139,-138],[158,-129],[174,-127.5],[181,-131],[186,-136]] as const
+ for(let i=0;i<line.length-1;i++){const [x0,z0]=line[i],[x1,z1]=line[i+1],l=hypot(x1-x0,z1-z0),m=low?1:max(1,round(l/5.5));for(let j=0;j<m;j++){const P=(t:number,v:number,o:number):[number,number,number]=>[x0+(x1-x0)*t-(z1-z0)/l*o,v,z0+(z1-z0)*t+(x1-x0)/l*o],a=j/m,e=(j+1)/m,t=.78+.26*lot([i,j,641]),W=56.1
+  washed(b,[t*.90,t*.89,t*.85],()=>b.leaf(stone(),P(a,43,1.3),P(e,43,1.3),P(e,51,.5),P(a,51,.5)));washed(b,[t*1.04,t*1.02,t*.97],()=>{b.leaf(stone(),P(a,51,.5),P(e,51,.5),P(e,W,0),P(a,W,0));b.quad(stone(),P(a,W,0),P(e,W,0),P(e,W,-.6),P(a,W,-.6))})}}
+ b.turn(stone(),174.6,-126.6,[[.3,52.2],[1.15,54.2],[1.15,57.6],[1.3,57.7],[1.25,57.9],[.75,58.9],[0,59.4]],low?6:12)
+}
 export function palace(k:Work){
- terrace(k)
+ terrace(k);parade(k)
  const {b,low}=k,y=54
  // The round bastion that carries the garden, and the rampart to both sides of it: old stone, darker at the foot, with a rounded string under the parapet.
- const c=[219,-94] as const,R=13.5,n=low?10:20
- for(let i=0;i<n;i++){const a0=PI*.62+PI*1.16*i/n,a1=PI*.62+PI*1.16*(i+1)/n,at=(a:number,r:number,v:number):[number,number,number]=>[c[0]+r*cos(a),v,c[1]+r*sin(a)],t=.80+.24*lot([i,3,601])
-  for(const [r0,v0,r1,v1,s] of [[R+4.2,26,R+2.0,40,.84],[R+2.0,40,R,52.6,1],[R+.35,52.6,R+.35,53.2,1.12],[R,53.2,R,55.4,1.04]] as const)washed(b,[t*s,t*s*.985,t*s*.95],()=>b.quad(stone(),at(a1,r0,v0),at(a0,r0,v0),at(a0,r1,v1),at(a1,r1,v1)))}
- const line=[[176,-139],[207,-107],[214,-82],[240,-52],[262,-34],[300,-30],[340,-52]] as const
- for(let i=0;i<line.length-1;i++){const [x0,z0]=line[i],[x1,z1]=line[i+1],l=hypot(x1-x0,z1-z0),m=low?1:max(1,round(l/9));for(let j=0;j<m;j++){const P=(t:number,v:number,o:number):[number,number,number]=>[x0+(x1-x0)*t-(z1-z0)/l*o*-1,v,z0+(z1-z0)*t+(x1-x0)/l*o*-1],a=j/m,e=(j+1)/m,t=.82+.22*lot([i,j,602])
-  washed(b,[t,t*.985,t*.95],()=>{b.leaf(stone(),P(a,38,1.4),P(e,38,1.4),P(e,55.2,0),P(a,55.2,0))})}}
+ const c=[216,-82] as const,R=16.4,n=low?10:26
+ for(let i=0;i<n;i++){const a0=PI*.20+PI*1.30*i/n,a1=PI*.20+PI*1.30*(i+1)/n,at=(a:number,r:number,v:number):[number,number,number]=>[c[0]+r*cos(a),v,c[1]+r*sin(a)],t=.80+.24*lot([i,3,601])
+  for(const [r0,v0,r1,v1,s] of [[R+6.6,17,R+4.0,30,.78],[R+4.0,30,R+1.8,42,.90],[R+1.8,42,R,54,1],[R+.40,54,R+.40,54.7,1.12],[R,54.7,R,57.4,1.04]] as const)washed(b,[t*s,t*s*.985,t*s*.95],()=>b.quad(stone(),at(a1,r0,v0),at(a0,r0,v0),at(a0,r1,v1),at(a1,r1,v1)))}
+ const line=[[186,-136],[184,-112],[190.5,-97],[203,-88],[222,-70],[231,-66],[241,-52],[262,-35],[300,-30],[340,-53]] as const
+ for(let i=0;i<line.length-1;i++){const [x0,z0]=line[i],[x1,z1]=line[i+1],l=hypot(x1-x0,z1-z0),m=low?1:max(1,round(l/9));for(let j=0;j<m;j++){const P=(t:number,v:number,o:number):[number,number,number]=>[x0+(x1-x0)*t-(z1-z0)/l*o,v,z0+(z1-z0)*t+(x1-x0)/l*o],a=j/m,e=(j+1)/m,t=.82+.22*lot([i,j,602])
+  washed(b,[t,t*.985,t*.95],()=>{b.leaf(stone(),P(a,24,3.0),P(e,24,3.0),P(e,55.4,0),P(a,55.4,0))})}}
  keep(k,239,-137,-2.02,9,9,y,85,stone(),611);keep(k,229.5,-119.5,-2.02,15,11,y,77,stone(),612);keep(k,232.5,-116,-2.02,3.6,3.6,76,83,stone(),613);keep(k,286,-61,-2.3,10,10,y,72,pale(),614)
  // The pole of the prince's flag.
  b.pipe(paint('steel',0xe2e1dc),[[236,85,-134],[236,103,-134]],.12,low?4:6)

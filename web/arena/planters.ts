@@ -29,12 +29,15 @@ const bed=({k}:G,x:number,y:number,z:number,w:number,d:number,m=soil)=>k.box(m,x
 const cut=new T.Color(1.12,1.12,1.02)
 export const shoots=({l,r}:G,n:number,at:(a:number,b:number)=>{p:P3,n:P3})=>{if(l.low)return;for(let i=0;i<n;i++){const {p,n:m}=at((i*.754877+.3)%1,(i*.569840+.6)%1),f=.95+.4*r();l.twig('boxS',p[0]-m[0]*.03,p[1]-m[1]*.03,p[2]-m[2]*.03,[m[0]*.8+(r()-.5)*.5,m[1]*.8+.55,m[2]*.8+(r()-.5)*.5],.30+.22*r(),r()*PI,{ao:.9,sway:.06,n:[m[0]*.8,m[1]*.8+.3,m[2]*.8],tint:new T.Color(f*1.08,f*1.12,f*.8)})}}
 const dice=(i:number,k:number)=>{const v=sin(i*12.9898+k*78.233)*43758.5453;return v-Math.floor(v)},shade=new T.Color()
-export const coat=({l}:{l:Leaves},area:number,s:number,on:(a:number,b:number)=>{p:P3,n:P3},thick=1.60)=>{
- if(l.low)s*=1.35
- for(let i=0,n=max(10,round((l.low?1.15:thick)*area/(s*s*.57)*(thin(l)?.9:1)));i<n;i++){
-  // What lies deep is dark and old, what stands out has this year's green.
-  const {p,n:m}=on((i*.754877)%1,(i*.569840)%1),k=dice(i,1)**.7,d=thin(l)?.006+.12*s*k:.012-.24*s*(1-k),u=s*(.82+.36*dice(i,2)),y=dice(i,3),t=.93+.16*dice(i,4)
-  l.card('boxT',p[0]+m[0]*d,p[1]+m[1]*d,p[2]+m[2]*d,u,u,{yaw:Math.atan2(m[0],m[2])+(dice(i,5)-.5)*.9,pitch:-Math.asin(max(-1,min(1,m[1])))*.92+(dice(i,6)-.5)*.6,roll:6.3*dice(i,7),sway:.05,ao:(.58+.42*k)*(m[1]<-.3?.7:1),tint:shade.setRGB(t*(1.0+.14*y*k),t*1.04,t*(1.12-.16*y*k)),n:[m[0]*.8,m[1]*.8+.25,m[2]*.8]})
+export const coat=({l}:{l:Leaves},area:number,s:number,on:(a:number,b:number)=>{p:P3,n:P3},thick=1)=>{
+ // The mass has the leaves painted on it. These stand out of it, most of them flat to it and lifted at
+ // one end like tiles, some straight out, so that the outline is leaves and nowhere a line.
+ if(l.low)s*=1.3
+ for(let i=0,n=max(10,round((l.low?.95:2.2)*thick*area/(s*s*.57)));i<n;i++){
+  const {p,n:m}=on((i*.754877)%1,(i*.569840)%1),k=dice(i,1),u=s*(.72+.50*dice(i,2)),y=dice(i,3),t=.90+.20*dice(i,4),out=.35+1.3*dice(i,5)**1.6,a=6.283*dice(i,6),flat=Math.abs(m[1]),side:P3=Math.abs(m[1])<.9?[m[2],0,-m[0]]:[1,0,0],q=Math.hypot(...side)||1,X:P3=[side[0]/q,0,side[2]/q],Y:P3=[m[1]*X[2],m[2]*X[0]-m[0]*X[2],-m[1]*X[0]],c=cos(a),e=sin(a)*(.8+.2*flat)+.35*(1-flat)
+  const d:P3=[m[0]*out+X[0]*c+Y[0]*e,m[1]*out+Y[1]*e,m[2]*out+X[2]*c+Y[2]*e],deep=u*(.34+.30*out*.4)-.010*k,big=y<.5
+  const L=Math.hypot(...d),D:P3=[d[0]/L,d[1]/L,d[2]/L]
+  l.twig(big?'boxT':'boxS',p[0]-m[0]*deep*.62-D[0]*u*.4,p[1]-m[1]*deep*.62-D[1]*u*.4,p[2]-m[2]*deep*.62-D[2]*u*.4,D,u/(big?.34:.24)*(big?1:.9),(dice(i,7)-.5)*1.3,{out:m,sway:.05,ao:(.80+.20*k)*(m[1]<-.3?.72:1),tint:shade.setRGB(t*(1.0+.20*y*k),t*(1.04+.06*y*k),t*(1.10-.18*y*k)),n:[m[0]*.85,m[1]*.85+.22,m[2]*.85]})
  }
 }
 // Where few tufts lie on it, the mass itself has the colour of leaves.
@@ -42,12 +45,12 @@ const thin=(l:Leaves)=>l.low
 export const heart=(l:Leaves)=>thin(l)?leafy:deep
 export const ball=(g:G,x:number,y:number,z:number,r:number)=>{
  const {k,l}=g,on=(from:number)=>(a:number,b:number):{p:P3,n:P3}=>{const h=1-(1+from)*b,c=sqrt(1-h*h),t=a*2*PI;return {p:[x+r*c*cos(t),y+r*h,z+r*c*sin(t)],n:[c*cos(t),h,c*sin(t)]}}
- k.ball(heart(l),x,y,z,r*(thin(l)?.95:.92),thin(l)?10:9);coat(g,12*r*r,min(.17,.075+.26*r),on(.92));shoots(g,round(5+80*r*r),on(.3))
+ k.ball(leafy,x,y,z,r*.955,thin(l)?10:14);coat(g,12*r*r,min(.13,.055+.17*r),on(.92));shoots(g,round(12+210*r*r),on(.55))
 }
 export const cone=(g:G,x:number,y:number,z:number,r:number,h:number,leaf:Sprig='box',m?:Mat)=>{
- const {k,l}=g,in_=leaf==='box'&&!thin(l)?.86:1;k.turn(m??(leaf==='box'?heart(l):leafy),[[r*.90*in_,0],[r*.98*in_,.05],[r*.84*in_,h*.2],[.03*in_,h*.96*in_],[0,h*.985*in_]],x,y,z,{n:leaf==='box'?9:16});const s=sqrt(h*h+r*r),box=leaf==='box',on=(a:number,b:number):{p:P3,n:P3}=>{const t=1-sqrt(1-b*.98),q=r*(1-t),g=a*2*PI;return {p:[x+q*cos(g),y+.03+t*h,z+q*sin(g)],n:[cos(g)*h/s,r/s,sin(g)*h/s]}}
+ const {k,l}=g,in_=leaf==='box'?.955:1;k.turn(m??leafy,[[r*.90*in_,0],[r*.98*in_,.05],[r*.84*in_,h*.2],[.03*in_,h*.96*in_],[0,h*.985*in_]],x,y,z,{n:thin(l)?10:16});const s=sqrt(h*h+r*r),box=leaf==='box',on=(a:number,b:number):{p:P3,n:P3}=>{const t=1-sqrt(1-b*.98),q=r*(1-t),g=a*2*PI;return {p:[x+q*cos(g),y+.03+t*h,z+q*sin(g)],n:[cos(g)*h/s,r/s,sin(g)*h/s]}}
  if(leaf==='cypress'){for(let i=0,n=round((l.low?40:110)*r*h/.2);i<n;i++){const {p,n:m}=on((i*.754877)%1,(i*.569840)%1),f=.9+.3*g.r();l.twig('cypressT',p[0]-m[0]*.10,p[1]-.10,p[2]-m[2]*.10,[m[0]*.5,1,m[2]*.5],.62*(.8+.4*g.r()),(g.r()-.5)*2,{ao:.6+.4*g.r(),sway:.1,n:[m[0]*.9,.3,m[2]*.9],tint:new T.Color(f,f,f*.9)})};return}
- if(box){coat(g,PI*r*s,min(.16,.065+.26*r),on);shoots(g,round(6+20*r*h),on);return}
+ if(box){coat(g,PI*r*s,min(.14,.055+.22*r),on);shoots(g,round(8+26*r*h),on);return}
  l.skin(leaf,round(60+190*r*h),.12,on)
 }
 export const clipped=(g:G,x:number,y:number,z:number,w:number,h:number,d:number,ry=0,m?:Mat,leaf:Sprig='box',n=1)=>{
@@ -204,14 +207,21 @@ const makes:Record<Vessel,Make>={
   if(size==='bed'){const s=which(g)%2?1:-1;if(which(g)%3===2){t(-s*.42,0,1.35,.32,.56);plant(g,-s*.42,.375,0,1.20,.42);t(s*.78,.10,.70,.24,.44,s*.35);plant(g,s*.78,.295,.10,.58,.32,s*.35,'shade');return}t(0,0,2.2,.32,.56);plant(g,0,.375,0,2.02,.42);if(which(g)%4===1)l.dome('ivy',[s*.8,.08,.34],[.34,.12,.18],20,.17);return}
   t(0,-.1,2.3,.36,.62);hy(-.6,.46,-.1,.66,.46,.42,80);hy(.6,.46,-.1,.66,.46,.42,80,d[1]);hy(0,.62,-.3,.6,.55,.42,70);for(const s of [-1,1]){pot(k,m,s*1.75,.5,.34,.44);hy(s*1.75,.46,.5,.42,.36,.42,50,d[s>0?1:0])}k.box(m,-.3,.09,.85,1.3,.18,.34,{b:.03,ry:.1});l.dome('ivy',[.55,.05,.75],[.4,.16,.26],24,.2)
  },
- // Citrus and oleander. Fruit is the only yellow.
+ // Tubs of clay and wicker full of daisies, white in one and yellow in the next, a cone of box behind them, and
+ // now and then a small olive that lets the light through.
  terracotta(g){
-  const {k,l,size,d}=g,c=M('clay',0xbd6b41,{wear:.45,rough:.8}),jar=(x:number,z:number,r:number,h:number)=>{pot(k,c,x,z,r,h,0,.13);for(const y of [.34,.40])k.turn(c,[[r*(.70+y*.3),h*y-.01],[r*(.72+y*.3)+.012,h*y],[r*(.70+y*.3),h*y+.01]],x,0,z,{n:20});for(let i=0;i<8;i++){const a=i*PI/4;k.in(x,h*.66,z,()=>{k.bar(c,[[-r*.33,.05],[-r*.17,.01],[0,0],[r*.17,.01],[r*.33,.05]],r*.92,.022,.02);k.ball(c,r*.34,.055,r*.90,.022,6)},{ry:a})}earth(g,x,h*.95,z,r*.92)}
-  const ol=(x:number,y:number,z:number,r:number,h:number,p:T.Color[])=>{tufts(g,'oleander',x,y,z,r*.7,r*.7,7,h*.75,h,{},3);l.dome('oleanders',[x,y+h*.70,z],[r,h*.34,r],round(26*(r/.35)**2),.25,{bloom:true,tints:p,from:-.2,shade:.7})}
-  const lemon=M('glaze',0xe9c021,{rough:.45,wear:0})
-  if(size==='wing'){jar(0,0,.25,.34);ol(0,.32,0,.24,.42,d[0]);return}
-  if(size==='bed'){jar(0,-.05,.34,.50);tree(g,0,.46,-.05,.86,.40,'citrus',{fruit:lemon});for(const s of [-1,1]){jar(s*.84,.05,.29,.40);ol(s*.84,.38,.05,.34,.72,d[s>0?0:1])}return}
-  jar(0,-.25,.46,.66);tree(g,0,.60,-.25,1.25,.62,'citrus',{fruit:lemon,n:210,size:.25});for(const s of [-1,1]){jar(s*1.15,-.05,.40,.54);ol(s*1.15,.50,-.05,.46,1.05,d[0]);jar(s*1.95,.75,.27,.36);tree(g,s*1.95,.34,.75,.55,.24,'citrus',{fruit:lemon})}jar(-.5,.85,.25,.30);ol(-.5,.28,.85,.26,.42,d[1]);k.turn(c,[[.2,0],[.205,.02],[.255,.40],[.27,.41]],.45,.26,1.0,{rz:PI/2-.1,ry:.4,n:18});l.dome('feather',[.85,.10,1.18],[.3,.12,.2],14,.2)
+  const {k,l,size,d}=g,c=M('clay',0xb5663e,{wear:.45,rough:.85}),cane=M('wicker',0x9a7348,{rough:.9,wear:.3}),v=which(g),low=l.low
+  const tub=(x:number,z:number,r:number,h:number)=>{pot(k,c,x,z,r,h,0,.13);k.turn(c,[[r*.80,h*.46],[r*.86+.010,h*.50],[r*.84,h*.54]],x,0,z,{n:20});earth(g,x,h*.95,z,r*.92)}
+  const basket=(x:number,z:number,w:number,h:number)=>{k.turn(cane,[[w*.76,0],[w*.84,.02],[w*.98,h*.55],[w,h*.92],[w*1.06,h*.96],[w,h],[w*.92,h*.97],[w*.90,h*.86]],x,0,z,{n:18});earth(g,x,h*.84,z,w*.88)}
+  // They grow over the rim, looser on one side than on the other.
+  const full=(x:number,y:number,z:number,r:number,p:T.Color[])=>{l.dome('fern',[x,y-.03,z],[r*1.12,r*.62,r*1.05],round((low?16:46)*(r/.35)**2),.17,{from:-.25,shade:.45});l.dome('daisies',[x+.02,y+.02,z],[r*1.10,r*.80,r*1.08],round((low?26:84)*(r/.35)**2),.115,{from:-.05,bloom:true,tints:p,shade:.66});if(!low)l.dome('daisies',[x+r*.5,y-.05,z+r*.5],[r*.62,r*.45,r*.6],round(22*(r/.35)**2),.10,{from:-.2,bloom:true,tints:p,shade:.6})}
+  if(size==='wing'){v%3?tub(0,0,.27,.32):basket(0,0,.27,.27);full(0,.33,0,.31,d[v%2]);return}
+  if(size==='bed'){
+   const s=v%2?1:-1;tub(-s*.72,.10,.34,.36);full(-s*.72,.38,.10,.42,d[0]);basket(s*.80,.12,.33,.30);full(s*.80,.30,.12,.38,d[1])
+   if(v%4===3){tub(0,-.10,.27,.36);tree(g,0,.33,-.10,.78,.36,'olive')}else{tub(0,-.10,.29,.34);cone(g,0,.32,-.10,.29,.98+.14*(v%3))}
+   return}
+  for(const [x,z,r,q] of [[-1.5,.1,.42,0],[-.55,.55,.36,1],[.5,.62,.40,0],[1.45,.15,.42,1]] as const){q?basket(x,z,r,.36):tub(x,z,r,.44);full(x,q?.38:.46,z,r*1.24,d[q])}
+  tub(0,-.35,.44,.54);tree(g,0,.50,-.35,1.25,.62,'olive');for(const s of [-1,1]){tub(s*.95,-.45,.32,.42);cone(g,s*.95,.40,-.45,.34,1.30)}
  },
  // What the florists of the Cours-la-Reine bring in on the morning of the show. No two
  // fences are dressed alike: one orange tree from the orangery, a stall of cut flowers,

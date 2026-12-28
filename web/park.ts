@@ -3,26 +3,7 @@ import * as T from 'three'
 import type {Species,Plant} from './groves'
 import {forest} from './forest'
 import {rand} from './mesh'
-import {cornerFill} from './bank'
 import {stops} from '../content/circuit'
-
-// Distances up the two intersecting banks from the track corner, then
-// crown radius and height. Leave the stair landings and flag bases clear.
-const undergrowth=[
- [2.8,5.2,1.11,1.24],[4.2,5.7,1.39,1.57],[5.2,7.3,1.72,2.44],
- [7.4,6.2,1.48,2.27],[9.5,3.8,1.42,1.62],[11.3,5,1.8,2.82],
- [12.4,7.8,1.52,1.78],[11.6,10.5,2.3,2.13],[8.1,10.8,2.12,2.88],
- [6,13.2,1.64,2.15],[2.4,10.1,1.49,1.87],[3.5,9.3,1.43,2.16],[2.1,13.3,1.37,1.94]
-]
-const olives=[[4.8,10.9,2.35,4.1],[8.7,11.9,2.7,5.9],[11.9,7,2.55,4.57]]
-function returnBank(p:Plant,side:number,[u,v,w,h]:number[]){
- const x=u+.34*Math.sin(p.yaw),z=v+.32*Math.cos(p.yaw),d=Math.max(x,z)
- // The higher surface hides the other bank. Set the roots slightly
- // into the soil to allow for the small relief on both meshes.
- const soil=d<9?.43+(d-4)*(6.96*.51-.43)/5:6.96*(.51+.49*(d-9)/6.7)
- p.x=side*(45+x);p.z=-60-z;p.y=soil+cornerFill(x,z)-.22
- p.w=w;p.h=h*(1+.23*Math.sin(1.8*p.yaw))
-}
 
 // Keep trunks on the far side of each stand. The projected crowns fill
 // the open returns of the banks without reaching into the track or flags.
@@ -30,11 +11,9 @@ export function garden(site:number){
  const style=stops[site].scene,plan:Plant[]=[],r=rand(31071+site*37)
  if(style==='hall'||style==='glass')return plan
  function tree(kind:Species,x:number,z:number,w:number,h:number){
-  const p={kind,x,y:0,z,w,h,yaw:r()*6.283,tint:.65+r()*.65}
-  plan.push(p)
-  return p
+  plan.push({kind,x,y:0,z,w,h,yaw:r()*6.283,tint:.65+r()*.65})
  }
- const stone=style==='villa',port=style==='harbour',greek=style==='athens'
+ const stone=style==='villa',port=style==='harbour'
  for(const side of [-1,1]){
   if(stone)for(let i=-5;i<=5;i++){
    const h=18+r()*8
@@ -42,34 +21,21 @@ export function garden(site:number){
    if(r()<.45)tree('cypress',side*76,i*11+4,1.35,15+r()*8)
   }
   for(const sx of [-1,1]){
-   const gap=port?13:greek?11:7
+   const gap=port?13:7
    for(let j=0;j<gap;j++){
-    const slim=greek||stone||port||style==='crescent'
+    const slim=stone||port||style==='crescent'
     const kind=slim&&j%4===0?'cypress':slim&&j%3===0?'pine':'olive'
     const h=6+r()*9+(kind==='cypress'?3:0)
-    const p=tree(kind,sx*(54+r()*15),side*(70+r()*14),kind==='cypress'?1.1+r():3+r()*4,h)
-    // The large trees belong on the level ground beyond the bank.
-    // A trunk buried in the slope leaves only its highest fork visible.
-    if(greek&&side<0&&(Math.abs(p.x)<60.7||p.z> -75.7)){
-     const offset=28.5+1.25*Math.cos(p.yaw)
-     if(Math.abs(p.x)-45> -p.z-60)p.x=sx*(45+offset)
-     else p.z=-60-offset
-     p.h+=1.35
-    }
+    tree(kind,sx*(54+r()*15),side*(70+r()*14),kind==='cypress'?1.1+r():3+r()*4,h)
    }
   }
   // A second belt set well behind the buildings. Leave a lower centre
   // to preserve the distant skyline over the scoreboard.
   for(let i=-11;i<=11;i++){
-   const h=(greek?8:port?10:14)+r()*(greek?8:15)
-   const kind=greek||stone||port?'pine':'olive'
+   const h=(port?10:14)+r()*15
+   const kind=stone||port?'pine':'olive'
    if(!stone)tree(kind,side*(83+r()*23),i*7+r()*4,h*.39,h)
-   const p=tree(kind,i*6+r()*6,side*(99+r()*19),h*.39,h*(Math.abs(i)<5?.72:1))
-   if(greek&&side<0){
-    // Two groups behind the white wall, with a dip above the gallery.
-    const rise=Math.max(0,1-((p.x+30)/14)**2,1-((p.x-35)/12)**2)
-    p.z+=9*rise;p.h+=3.9*rise
-   }
+   tree(kind,i*6+r()*6,side*(99+r()*19),h*.39,h*(Math.abs(i)<5?.72:1))
   }
  }
  // The low belt is separate from the moving tree tops. Leave the
@@ -77,20 +43,11 @@ export function garden(site:number){
  for(const side of [-1,1])for(const sx of [-1,1]){
   for(let i=0;i<17;i++){
    const t=i/16
-   const p=tree('scrub',sx*(39+36*t+r()*2),side*(95-26*t+r()*4),2.2+3*r(),2.3+4.4*r())
-   if(greek&&side<0){
-    if(i<undergrowth.length)returnBank(p,sx,undergrowth[i])
-    else{
-     // The strip between the mast line and the white retaining wall.
-     p.x=(sx<0?[-46,-44.5,-28,-26.4]:[18,19.4,41,43])[i-undergrowth.length]
-     p.y=6.78;p.z=-78.83;p.w=1.08;p.h=2.26+.72*Math.sin(p.yaw)
-    }
-   }
+   tree('scrub',sx*(39+36*t+r()*2),side*(95-26*t+r()*4),2.2+3*r(),2.3+4.4*r())
   }
   for(let i=0;i<10;i++){
    const t=i/9
-   const p=tree('olive',sx*(46+40*t+r()*2),side*(109-30*t+r()*6),3+3*r(),6+5*r())
-   if(greek&&side<0&&i<olives.length)returnBank(p,sx,olives[i])
+   tree('olive',sx*(46+40*t+r()*2),side*(109-30*t+r()*6),3+3*r(),6+5*r())
   }
  }
  // The harbour occupies the entire strip from the sea wall to

@@ -18,6 +18,7 @@ import {classes,courseOf,turned} from '../../web/contest'
 import {faceOff,sameRing} from '../../web/interface/face-off'
 import {skills} from '../../tools/riding/players'
 import {clear,round} from '../../tools/riding/round'
+import {measured} from '../../web/career/riding'
 import {empty} from '../../web/sim'
 import {Run} from '../../web/run'
 
@@ -46,6 +47,7 @@ for(const site of stops.keys())for(const c of [coursesAt(site)[0],coursesAt(site
 assert.ok(none.length<2,'Without one: '+none)
 // The real rings came with today's riding, and nobody ever rode them on the one before.
 const tried=new Set<string>(),day={version:22,mount:{...neutral,power:62,scope:66,care:58,courage:60},fatigue:0}
+// The riding of that day stops the horse at the rail of a field, so a ring in its real size is ridden on today's.
 // In every show with a jump-off it is another course than each first round of
 // that show, and it belongs to the round just ridden.
 for(const s of calendar(1).filter(s=>!places[s.place].land)){
@@ -64,7 +66,7 @@ for(const s of calendar(1).filter(s=>!places[s.place].land)){
   // In a ring of forty by eighty metres there is room for eight.
   const tight=(drawnFor(c.id)?.half??44)<30;assert.ok(g.every(g=>g.k===1&&g.part<3&&g.h<=1.2)&&g.length>(tight?7:8)&&g.length<14&&c.len>(tight?285:295)&&c.len<560,c.id);assert.deepEqual([...new Set(g.map(q=>q.num))],Array.from({length:new Set(g.map(q=>q.num)).size},(_,i)=>i+1),'Numbered from one')
   const off=courseOf(s,1,small[0],1);assert.ok(off.id.includes('sj')&&off.mode===3&&off.len<c.len*.85,off.id)
-  for(const q of [c,off]){assert.equal(courseAt(places[s.place].site!,q.id),q,'A stored ride finds it: '+q.id);if(!tried.has(q.id)){tried.add(q.id);const r=[1,2].map(seed=>ridden(visit(q,places[s.place].site!,0,stops[places[s.place].site!].sand),/^[a-z]+3\d\d/.test(q.id)?{...day,version:newest(0)}:day,'good',{seed}).result);const fine=(r:{status:number,score:number})=>r.status===1&&r.score<=8;/* a real hall is tighter: one of them may be sent out there */assert.ok(asLaid(q.id)?r.some(fine):r.every(fine),q.id+' is rideable: '+r.map(r=>r.status+'/'+r.score))}}
+  for(const q of [c,off]){assert.equal(courseAt(places[s.place].site!,q.id),q,'A stored ride finds it: '+q.id);if(!tried.has(q.id)){tried.add(q.id);const at=places[s.place].site!,r=[1,2].map(seed=>(drawnFor(q.id)?.outline?ridden(visit(q,at,0,stops[at].sand),{...day,version:measured},'good',{seed}):ridden(visit(q,places[s.place].site!,0,stops[places[s.place].site!].sand),/^[a-z]+3\d\d/.test(q.id)?{...day,version:newest(0)}:day,'good',{seed})).result);const fine=(r:{status:number,score:number})=>r.status===1&&r.score<=8;/* a real hall is tighter: one of them may be sent out there */assert.ok(asLaid(q.id)?r.some(fine):r.every(fine),q.id+' is rideable: '+r.map(r=>r.status+'/'+r.score))}}
  }
 }
 console.log(`${n} jump-offs, ${Math.round(share/n*100)}% of the first round on average, ${rode} rides clear`)

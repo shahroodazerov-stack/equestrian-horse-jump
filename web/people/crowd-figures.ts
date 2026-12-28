@@ -416,7 +416,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
   const D=data,J=q.joints,row=slot*wide*4,n_=asked++,e=n_*ASKS,near_=(wide_:number)=>reaches>.01&&beats+reaches>.01&&wide_<.95?min(1,(.95-wide_)/.35)*reaches/sum:0
   // One claps in front of the belt, the next before the face, and with arms in the air no two reach alike. The hands still meet: both arms go the same way.
   const arm=(k:number)=>{if(beats+reaches<=.01)return 0;const v=(p.phase*7.31+k*.37*reaches)%1;return (beats*(.62*v-.24)+reaches*(.46*v-.30))/sum},slack=1-.45*tied
-  // A list of poses that goes over for the first time can make the memory grow, and then the rows have moved.
+  // A pose that goes over for the first time may move the arrays of the engine, so they are taken after it.
   slotOf[n_]=slot;bodies_.poses(n_,J,S,R,count);const f=bodies_.rows
   for(let j=0;j<count;j++)f[e+ask.weight+j]=W[j]
   f[e+ask.forth]=rx;f[e+ask.up]=ry;f[e+ask.over]=over;f[e+ask.swing]=swing;f[e+ask.lean]=o.lean;f[e+ask.sway]=o.sway

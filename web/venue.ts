@@ -101,7 +101,7 @@ export function* venueInParts(sc:T.Scene,asked:Course,performanceMode=false,cine
    if(!moves&&!real)corners(sc,c,performanceMode)
    islands(sc,c,performanceMode)
   }
-  planted=flora(sc,performanceMode,!roofed);colours=jumpFlags(sc,!roofed)
+  planted=flora(sc,performanceMode,!roofed);colours=jumpFlags(sc,!roofed,real)
   gathered=c.mode===2?gather(sc,obs):undefined
   standing=sc.children.filter(o=>!before.has(o))
  }

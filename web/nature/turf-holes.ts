@@ -58,12 +58,12 @@ export function turfHoles(sc:T.Scene,c:Course,sun:T.DirectionalLight){
    // Its own shadow: the rim keeps the sun off the floor.
    vec3 S=normalize(sunAt);vec2 sf=vec2(dot(S.xz,lie.xy),dot(S.xz,vec2(-lie.y,lie.x)));sun_=1.;for(int i=1;i<5;i++){float t=.012*float(i*i)*.55+.006;float over=tall(p+normalize(sf+1e-5)*t)-h-t*S.y/max(.05,length(sf));sun_=min(sun_,1.-smoothstep(0.,.004,over));}
    float kind=lie.z,wet=clamp(weather.x*1.3+smoothstep(.022,.06,real_.x)*(kind<3.5?.6:.2),0.,1.);
-   vec3 soil=kind<.5?earth*.30:kind<1.5?earth*.95:kind<2.5?earth*.42:kind<3.5?vec3(.17,.15,.12):vec3(.60,.465,.300);
+   vec3 soil=kind<.5?earth*.46:kind<1.5?earth*.95:kind<2.5?earth*.42:kind<3.5?vec3(.17,.15,.12):vec3(.60,.465,.300);
    float n1=tn(p*52.+seed_),n2=tn(p*190.+seed_);
    vec3 col=soil*(.62+.75*n1)*(.75+.5*n2)*mix(1.,.55,wet);
    // Firm turf hardly opens: a hoof only lays the blades flat and bruises them. The deeper it goes, the more of the soil comes up, first
    // along the iron and the wall. Crushed blades stick to the floor even then.
-   float open_=kind<.5?smoothstep(.007,.034,pit+.012*(n1-.5)+.010*smoothstep(.35,1.1,length(slope))):1.,laid=kind<.5?smoothstep(1.05,.55,r)*smoothstep(.40,.72,tn(p*vec2(24.,90.)+seed_)*.7+.3*n1)*(1.-.5*wet):0.;
+   float open_=kind<.5?smoothstep(.012,.042,pit+.012*(n1-.5)+.010*smoothstep(.35,1.1,length(slope))):1.,laid=kind<.5?smoothstep(1.05,.55,r)*smoothstep(.40,.72,tn(p*vec2(24.,90.)+seed_)*.7+.3*n1)*(1.-.5*wet):0.;
    vec3 bruised=vec3(.100,.118,.034)*(.45+1.1*tn(p*vec2(38.,150.)+seed_+n1))*mix(1.,.72,wet);col=mix(col,bruised,max(1.-open_,laid*.72));
    vec3 green=vec3(.120,.180,.040)*(.45+1.1*tn(p*vec2(60.,150.)+seed_));if(kind<.5)col=mix(col,mix(soil*.8,green,smoothstep(.2,.6,h/.012+.4*(n1-.5))),flap*(1.-cut));
    // The clod is darker below and still carries its blades.
@@ -84,7 +84,7 @@ export function turfHoles(sc:T.Scene,c:Course,sun:T.DirectionalLight){
    .replace('#include <normal_fragment_maps>',`{// A cut edge is steeper than a normal can say: beyond it the light turned over, and where one hoof slid through the print of another
     // two streaks of black and white lay on the pale earth of Burghley. The low sun makes a wall of any slope above a half.
     vec2 sl=slope*min(1.,.48/max(.001,length(slope)))*(1.-water_);vec3 b=vec3(lie.x*sl.x-lie.y*sl.y,0.,lie.y*sl.x+lie.x*sl.y);normal=normalize(normal-mat3(viewMatrix)*b*.9);}`)
-   .replace('#include <aomap_fragment>',`float deep_=clamp(-h/max(.012,pit),0.,1.)*cut;reflectedLight.directDiffuse*=mix(1.,(.22+.78*sun_)*(1.-.55*deep_*(1.-water_)),cut);reflectedLight.directSpecular*=mix(1.,sun_,cut);reflectedLight.indirectDiffuse*=1.-.72*deep_*(1.-.5*water_);reflectedLight.indirectSpecular*=mix(mix(.25,1.,wet*.4*cut),1.75,water_);`)
+   .replace('#include <aomap_fragment>',`float deep_=clamp(-h/max(.012,pit),0.,1.)*cut;reflectedLight.directDiffuse*=mix(1.,(.30+.70*sun_)*(1.-.45*deep_*(1.-water_)),cut);reflectedLight.directSpecular*=mix(1.,sun_,cut);reflectedLight.indirectDiffuse*=1.-.60*deep_*(1.-.5*water_);reflectedLight.indirectSpecular*=mix(mix(.25,1.,wet*.4*cut),1.75,water_);`)
  }
  mat.customProgramCacheKey=()=>'turf holes'
  const mesh=new T.Mesh(g,mat);mesh.name='Holes in the ground';mesh.frustumCulled=false;mesh.receiveShadow=true;mesh.renderOrder=1;sc.add(mesh)

@@ -2,7 +2,7 @@
 
     python3 skies.py SRC_DIR public/sky content/skies.json [id ...]
 
-Source: Poly Haven "pure sky" panoramas, CC0. The light a sky gives (strength
+Source: Poly Haven "pure sky" panoramas and two that open_sky.py has cut out of their land, CC0. The light a sky gives (strength
 and colour of the sun, light of the open sky, exposure) is set beside it.
 """
 import json, os, sys
@@ -23,10 +23,12 @@ SKIES = {13: ('kloppenheim_03', sun(4.6, clear, 1.4, 1.53)), 14: ('-kloofendal_4
  36: ('snow_field_2', sun(.9, soft, 2.6, 1.55, False)), 37: ('qwantani_dawn', sun(4.2, gold, .95, 1.70)), 38: ('industrial_sunset_02', sun(4.4, gold, .95, 1.70)),
  39: ('table_mountain_2', sun(5.4, clear, 1.1, 1.40)), 40: ('kloofendal_misty_morning', sun(1.5, soft, 2.5, 1.45, False)),
  # Small cumulus low over the sea.
- 44: ('kloppenheim_05', sun(5.4, clear, 1.15, 1.40))}
+ 44: ('kloppenheim_05', sun(5.4, clear, 1.15, 1.40)),
+ # Banks of fair weather cumulus, out of panoramas with land under them: open_sky.py. For Aachen and for Hickstead.
+ 45: ('rosendal_plains_2', sun(5.6, [1.04, 1, .93], 1.20, 1.40)), 46: ('clarens_midday', sun(5.7, [1.05, 1, .93], 1.30, 1.27))}
 # Cloud from edge to edge has soft tones only, and at 90 they fell into blocks as wide
 # as a chimney. These come from the panoramas of 8192 pixels.
-FINE = {13: 95, 17: 95, 21: 96, 22: 95, 30: 97, 31: 98, 36: 98, 40: 98}
+FINE = {13: 95, 46: 93, 17: 95, 21: 96, 22: 95, 30: 97, 31: 98, 36: 98, 40: 98}
 # Photographed at dawn or dusk with the first stars out.
 STARRY = {'kloppenheim_07'}
 # A camera set for the sun leaves the rest of an evening sky grey. Give back

@@ -116,9 +116,13 @@ export function side(c:Course,i:number,w:Way,wide=0):Found{
  // The metre before the take-off belongs to that: the measure lies there. Where the next fence hides it from all of
  // these places, the lens goes up and looks over it.
  const foot=(p:At,back=0):At=>[p[0]-g.d[0]*back,.35,p[2]+g.d[1]*back],ground=[...w.see,foot(w.lift),foot(w.lift,1),foot(w.land)]
- const above=()=>[3,4,5.2,6.6].flatMap(up=>(w.hold?[w.hold,-w.hold]:[1,-1]).flatMap(s=>[12,14.5,10,17.5].flatMap(away=>[2.6,-2.6,.4,4.6,-4.6].map(along=>on(g,mid+along,s*away,up)))))
+ // Over two fences close together it has to go higher still, or nearer.
+ const above=(ups=[3,4,5.2,6.6],aways=[12,14.5,10,17.5])=>ups.flatMap(up=>(w.hold?[w.hold,-w.hold]:[1,-1]).flatMap(s=>aways.flatMap(away=>[2.6,-2.6,.4,4.6,-4.6].map(along=>on(g,mid+along,s*away,up)))))
  let legs=c.land?undefined:place(c,list,ground,i)
  if(legs&&legs.room<=.12)legs=place(c,above(),ground,i)
+ if(legs&&legs.room<=.12){const up=place(c,above([5.2,6.6,8.2,9.8],[8,12,21]),ground,i);if(up.room>legs.room)legs=up}
+ // On a quay fifty metres wide the fences stand so close that only a lens near by, or one on a crane, sees the ground between them.
+ if(legs&&legs.room<=.12)legs=place(c,[3.4,5.2,7,9,11].flatMap(up=>(w.hold?[w.hold,-w.hold]:[1,-1]).flatMap(s=>[7,8.5,10,12,14].flatMap(away=>[1.2,-1.2,3.6,-3.6,6.2,-6.2].map(along=>on(g,mid+along,s*away,up))))),ground,i)
  const low=legs&&legs.room>.12?legs:place(c,list,w.see,i)
  // Where the crew stands together in every line of sight, the lens goes over their heads.
  const {at,room}=low.room<0?place(c,list.map(([x,,z]):At=>[x,3.4,z]),w.see,i):low

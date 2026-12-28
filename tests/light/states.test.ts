@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import * as T from 'three'
 import {backlot} from '../rig-canvas'
-import {coursesAt,stops,visit} from '../../content/circuit'
+import {courseAt,stops,visit} from '../../content/circuit'
 import {neutral} from '../../content/horse'
 import {packAssists} from '../../content/ride-events'
 import {act} from '../../tools/shoot/moments'
@@ -18,7 +18,8 @@ import {obstacle} from '../../web/venue'
 import {cameraman,type Take} from '../../web/view/cameras'
 import {feels,moods,type Moods} from '../../web/view/states'
 await backlot()
-const course=visit(coursesAt(0)[0],0,0,stops[0].sand),wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(newest(course.mode))))
+// Always the same round, the one these numbers were measured on: another course has other distances and speeds.
+const course=visit(courseAt(0,'masters100')!,0,0,stops[0].sand),wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(newest(course.mode))))
 type Row={t:number,s:Float32Array,eye:T.PerspectiveCamera,mood:Moods,high:number,back:number,wide:number,lean:number,round:number,sky:number}
 function filmed(of:typeof course,run:Run,go:()=>void,from=0,to=Infinity,dist=6.1,comfort=false){
  const lens=new T.PerspectiveCamera(47,16/9,.05,900),crew=cameraman(lens,()=>({blur:1,shake:.6,speed:1,depth:1,side:0})),mood=feels(),rows:Row[]=[],p=new T.Vector3()

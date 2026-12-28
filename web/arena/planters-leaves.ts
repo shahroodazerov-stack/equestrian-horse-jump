@@ -30,15 +30,19 @@ let waiting:Promise<void>|undefined
 export const loadGreens=()=>waiting??=picture('arena/greens',{srgb:true}).then(t=>{sheet.dispose();sheet=t;for(const m of early)m.map=t;early.clear()},e=>{waiting=undefined;throw e})
 
 // Heads that are balls, not discs: where they lie in their cell, and how large.
-const heads:Partial<Record<Sprig,[number,number,number][]>>={hydrangeas:[[.31,.34,.27],[.72,.38,.26],[.43,.77,.24]],marigolds:[[.5,.52,.19],[.23,.23,.18],[.64,.19,.18]],rhodos:[[.26,.29,.24],[.72,.36,.23],[.45,.74,.21]],geraniums:[[.27,.32,.18],[.71,.28,.19],[.48,.65,.19]],roses:[[.25,.27,.225],[.70,.27,.225],[.44,.58,.225],[.82,.66,.175],[.165,.74,.165]],dahlias:[[.755,.41,.232],[.44,.77,.225],[.29,.33,.275]]}
+const heads:Partial<Record<Sprig,[number,number,number][]>>={hydrangeas:[[.31,.34,.27],[.72,.38,.26],[.43,.77,.24]],marigolds:[[.5,.52,.19],[.23,.23,.18],[.64,.19,.18]],rhodos:[[.26,.29,.24],[.72,.36,.23],[.45,.74,.21]],geraniums:[[.27,.32,.18],[.71,.28,.19],[.48,.65,.19]],roses:[[.25,.27,.225],[.70,.27,.225],[.44,.58,.225],[.82,.66,.175],[.165,.74,.165]],
+ petunias:[[.24,.30,.155],[.74,.31,.18],[.50,.45,.18],[.30,.67,.17],[.70,.70,.165]],dahlias:[[.755,.41,.232],[.44,.77,.225],[.29,.33,.275]]}
 const domed=new Set<Sprig>(['hydrangeas','marigolds','rhodos'])
 
 export const air={value:new T.Vector4(0,.5,1,0)}
+// How a bed takes the light of day: what leaves have in the shade, what comes through them from behind, what petals have in the
+// shade. Measured beside photographs of beds against the sun and with it. In a hall all three are one. web/light/feature.ts sets them.
+export const bed={value:new T.Vector3(1,1,1)}
 const {sin,cos,PI,sqrt,max,min,round,atan2}=Math
 function leafage(low:boolean){
  const m=new T.MeshStandardMaterial({side:T.DoubleSide,roughness:.7,vertexColors:true,map:sheet});if(!sheet.name)early.add(m)
  m.onBeforeCompile=s=>{
-  Object.assign(s.uniforms,{air,...stirred})
+  Object.assign(s.uniforms,{air,bed,...stirred})
   s.vertexShader='attribute vec4 leaf;uniform vec4 air,landed,passing;varying vec4 vLeaf;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
    {
     // Stems bend from the foot. A horse drags its air along.
@@ -56,7 +60,7 @@ function leafage(low:boolean){
     #endif
     transformed+=push_;
    }`)
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vLeaf;')
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vLeaf;uniform vec3 bed;')
    .replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
    // A leaf has no lacquer: little of the sky lies on it, even where one looks along it.
    if(vLeaf.z<.5){material.specularF90=.26;material.specularColor*=.7;}else{material.specularF90=.5;}`)
@@ -70,7 +74,7 @@ function leafage(low:boolean){
    #undef RE_Direct
    #define RE_Direct RE_Greens`)
    // Sunlight comes through a twig yellower than it went in, less so deep in the crown.
-   .replace('r.directDiffuse+=max(0.,.15-dot(n,l.direction))*.55*l.color*','r.directDiffuse+=max(0.,.15-dot(n,l.direction))*(vMapUv.y<.6?.72*vLeaf.x:.55)*(1.-saturate(vLeaf.w*3.4))*l.color*').replace('vec3(1.05,1.18,.72)','(vMapUv.y<.6?vec3(1.12,1.22,.55):vec3(1.05,1.18,.72))')
+   .replace('r.directDiffuse+=max(0.,.15-dot(n,l.direction))*.55*l.color*','r.directDiffuse+=max(0.,.15-dot(n,l.direction))*(vMapUv.y<.6?.72*vLeaf.x:mix(.55,1.05,vLeaf.z))*(1.-saturate(vLeaf.w*3.4))*mix(bed.y,1.,vLeaf.z*.5)*l.color*').replace('vec3(1.05,1.18,.72)','(vMapUv.y<.6?vec3(1.12,1.22,.55):vec3(1.05,1.18,.72))')
    .replace('#include <map_fragment>',`
     vec4 c=texture2D(map,vMapUv);
     vec2 span=fwidth(vMapUv)*vec2(textureSize(map,0));float level=max(0.,log2(max(span.x,span.y)));
@@ -97,7 +101,7 @@ function leafage(low:boolean){
     normal=normalize(normal*.72+(normalize(X_+1e-9)*way_.x+normalize(Y_+1e-9)*way_.y)*1.15+N_*.12);
    }`}`)
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.60,.80,vLeaf.z)+vLeaf.w;')
-   .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=vMapUv.y<.6?.30+.85*vLeaf.x:mix(vLeaf.x,1.15,.55*vLeaf.z);reflectedLight.indirectSpecular*=vLeaf.x*vLeaf.x;')
+   .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=(vMapUv.y<.6?.30+.85*vLeaf.x:mix(vLeaf.x,1.15,.55*vLeaf.z))*mix(bed.x,bed.z,vLeaf.z);if(vLeaf.z>.5)reflectedLight.indirectDiffuse*=vec3(1.14,1.02,.80);reflectedLight.indirectSpecular*=vLeaf.x*vLeaf.x;')
  }
  m.customProgramCacheKey=()=>'greens'+Number(low);m.name='Greens'
  return m
@@ -118,7 +122,7 @@ export type Card={yaw?:number,pitch?:number,roll?:number,tint?:T.Color,ao?:numbe
  // From where to where across its cell, for a cell with two leaves side by side.
  part?:readonly [number,number],joints?:number}
 const unripe=new T.Color(.46,.60,.24),faded=new T.Color(.44,.44,.29)
-const q=new T.Quaternion(),e=new T.Euler(),v=new T.Vector3(),w=new T.Vector3(),white=new T.Color(1,1,1),straw=new T.Color(0xc9b48c),palmGreen=new T.Color(.40,.585,.43)
+const q=new T.Quaternion(),e=new T.Euler(),v=new T.Vector3(),w=new T.Vector3(),white=new T.Color(1,1,1),straw=new T.Color(0xc9b48c),ribbed=new T.Color(2.1,1.15,.9),palmGreen=new T.Color(.40,.585,.43)
 export class Leaves{
  pos:number[]=[];nor:number[]=[];uv:number[]=[];col:number[]=[];leaf:number[]=[];idx:number[]=[]
  // What the lamp sees: without the florets on a head and the stalks between others nobody
@@ -149,9 +153,10 @@ export class Leaves{
   this.strip(name,rows,o)
  }
  // A twig with its foot at a place, pointing along `d`, turned about itself by
- // `roll`. `s` is its size against the real one. Flat work hangs by `sag`.
- twig(name:Twig,x:number,y:number,z:number,d:P3,s:number,roll:number,o:Card&{sag?:number,wide?:number}={}){
-  const h=twigs[name]*s,w_=h*(o.wide??1)/2,D=new T.Vector3(...d).normalize(),X=new T.Vector3(-D.z,0,D.x);if(X.lengthSq()<1e-4)X.set(1,0,0);X.normalize().applyAxisAngle(D,roll).multiplyScalar(w_)
+ // `roll`. `s` is its size against the real one. Flat work hangs by `sag`. With `out` it lies
+ // flat to the mass it grows from and shows that side its face: then `roll` is only what chance adds.
+ twig(name:Twig,x:number,y:number,z:number,d:P3,s:number,roll:number,o:Card&{sag?:number,wide?:number,out?:P3}={}){
+  const h=twigs[name]*s,w_=h*(o.wide??1)/2,D=new T.Vector3(...d).normalize(),X=o.out?new T.Vector3(...o.out).cross(D).negate():new T.Vector3(-D.z,0,D.x);if(X.lengthSq()<1e-4)X.set(1,0,0);X.normalize().applyAxisAngle(D,roll).multiplyScalar(w_)
   const rows=[],n=o.sag&&!this.low?2:1;for(let j=0;j<=n;j++){const t=j/n;rows.push({p:new T.Vector3(x+D.x*h*t,y+D.y*h*t-(o.sag??0)*h*t*t,z+D.z*h*t),x:X,t})}
   this.strip(name,rows,o)
  }
@@ -242,6 +247,47 @@ export class Leaves{
  face(name:Sprig,x:number,y:number,z:number,d:P3,s:number,roll:number,o:Card={}){
   const D=v.set(...d).normalize().clone(),X=new T.Vector3(D.z,0,-D.x);if(X.lengthSq()<1e-4)X.set(1,0,0);X.normalize().applyAxisAngle(D,roll);const Y=w.crossVectors(D,X).multiplyScalar(s/2).clone();X.multiplyScalar(s/2)
   this.strip(name,[{p:new T.Vector3(x-Y.x,y-Y.y,z-Y.z),x:X,t:0},{p:new T.Vector3(x+Y.x,y+Y.y,z+Y.z),x:X,t:1}],o)
+ }
+ // One single head cut out of its sprig, six corners round a middle, that looks along `d`: what lies on a carpet of bedding plants.
+ head(name:Sprig,x:number,y:number,z:number,d:P3,r:number,o:Card={}){
+  const own=heads[name]!,[cx,cy,cr]=own[(this.r()*own.length)|0],[X0,Y0,S0]=at.get(name)!,base=this.pos.length/3,c=o.tint??white,ao=o.ao??1,turn=this.r()*6.3,n=o.n??d
+  q.setFromUnitVectors(v.set(0,0,1),w.set(...d).normalize())
+  // Balls bulge towards the eye, trumpets sink.
+  const deep=name==='petunias'?-.18:.55,put=(X:number,Y:number,h:number,f:number)=>{
+   v.set(r*X*1.08,r*Y*1.08,r*h).applyQuaternion(q);this.pos.push(x+v.x,y+v.y,z+v.z);v.set(X,Y,h>0?.35:.6).applyQuaternion(q);this.nor.push(n[0]*.6+v.x*.7,n[1]*.6+v.y*.7,n[2]*.6+v.z*.7)
+   const u=X*cos(turn)-Y*sin(turn),w_=X*sin(turn)+Y*cos(turn);this.uv.push((X0+(cx+cr*1.08*u)*S0)/wide,1-(Y0+(cy+cr*1.08*w_)*S0)/high);this.col.push(c.r,c.g,c.b);this.leaf.push(ao*f,o.sway??.25,1,o.dull??0)}
+  put(0,0,deep,1);for(let k=0;k<6;k++)put(cos(k*PI/3),sin(k*PI/3),k%2?.06:-.06,deep>0?.78:1)
+  for(let k=0;k<6;k++)this.idx.push(base,base+1+k,base+1+(k+1)%6)
+  if(this.casts)this.cast.push(base+1,base+3,base+5)
+ }
+ // A leaf like a strap, cut out of the leaf itself and not out of its picture: three triangles, so
+ // that one sees between it and the next. `d` is where it goes, `W` across it, `down` how far the tip hangs.
+ blade(p:P3,d:P3,W:P3,len:number,wide_:number,down:number,o:Card={}){
+  const [X,Y,S]=at.get('jungle')!,c=o.tint??white,ao=o.ao??1,b=this.pos.length/3,u=(X+S*.5)/wide,du=S*.13/wide,N:P3=[d[1]*W[2]-d[2]*W[1],d[2]*W[0]-d[0]*W[2],d[0]*W[1]-d[1]*W[0]],f=N[1]<0?-1:1
+  for(const [t,side] of [[0,-.34],[0,.34],[.5,-.5],[.5,.5],[1,0]]){
+   const e=side*wide_;this.pos.push(p[0]+d[0]*len*t+W[0]*e,p[1]+d[1]*len*t+W[1]*e-down*t*t,p[2]+d[2]*len*t+W[2]*e)
+   this.nor.push(f*N[0]+d[0]*.5*(t-.4)+W[0]*side*.8,f*N[1]+.35,f*N[2]+d[2]*.5*(t-.4)+W[2]*side*.8);this.uv.push(u+du*side,1-(Y+S*(.86-.62*t))/high);this.col.push(c.r,c.g,c.b);this.leaf.push(ao*(.82+.18*t),(o.sway??.3)*t,0,o.dull??0)
+  }
+  this.idx.push(b,b+1,b+2,b+1,b+3,b+2,b+2,b+3,b+4);if(this.casts)this.cast.push(b,b+1,b+4)
+ }
+ // The same leaf by the way it looks and how steep it stands.
+ strap(x:number,y:number,z:number,len:number,wide_:number,yaw:number,rise:number,down:number,o:Card={}){
+  if(this.low){this.frond('strap',x,y,z,len,wide_*2.2,yaw,rise,down*2,o);return}
+  this.blade([x,y,z],[sin(yaw)*cos(rise),sin(rise),cos(yaw)*cos(rise)],[cos(yaw),0,-sin(yaw)],len,wide_,len*down,o)
+ }
+ // A frond of a feather palm: a rib that arches over and from it blades to both sides, up from the rib like a V, long in the
+ // middle, short at the tip. One can see through it. `n` blades on each side.
+ plume(x:number,y:number,z:number,len:number,reach:number,yaw:number,rise:number,droop:number,n:number,wide_:number,o:Card={}){
+  if(this.low){this.frond('frond',x,y,z,len,reach*.9,yaw,rise,droop,o);return}
+  const sy=sin(yaw),cy=cos(yaw),c=o.tint??white,m=6;let px=0,py=0,a=rise,k=0;const spots:[number,number,number][]=[[0,0,rise]]
+  for(let j=0;j<m;j++){const st=len/m;px+=st*cos(a);py+=st*sin(a);a-=droop/m;spots.push([px,py,a])}
+  const on=(t:number):[number,number,number]=>{const q=min(m-1e-4,t*m),i=Math.floor(q),f=q-i,A=spots[i],B=spots[i+1];return [A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f,A[2]+(B[2]-A[2])*f]}
+  for(const [t0,t1] of [[0,.36],[.36,.72],[.72,1]]){const A=on(t0),B=on(t1),d=Math.hypot(B[0]-A[0],B[1]-A[1]),e:P3=[sy*(B[0]-A[0])/d,(B[1]-A[1])/d,cy*(B[0]-A[0])/d];this.blade([x+sy*A[0],y+A[1],z+cy*A[0]],e,[cy,0,-sy],d*1.04,.016*(1.25-t0),0,{...o,tint:c.clone().multiply(ribbed)})}
+  for(let i=0;i<n;i++)for(const s of [-1,1]){
+   const t=.10+.90*(i+.5+s*.18+(this.r()-.5)*.5)/n,[qx,qy,q]=on(t),out=1.25-.80*t+(this.r()-.5)*.24,T:P3=[sy*cos(q),sin(q),cy*cos(q)],U:P3=[-sy*sin(q),cos(q),-cy*sin(q)],lift=.42-.30*t+(this.r()-.5)*.25,ca=cos(out),sa=sin(out)
+   const d:P3=[0,1,2].map(e=>T[e]*ca+(s*[cy,0,-sy][e]*cos(lift)+U[e]*sin(lift))*sa) as P3,L=reach*(.52+.48*sin(PI*min(1,.16+t*.95)))*(.86+.28*this.r())*(t>.9?.72:1)
+   this.blade([x+sy*qx,y+qy,z+cy*qx],d,T,L,wide_*(.8+.4*this.r()),L*(.10+.22*this.r()),{...o,ao:(o.ao??1)*(.80+.20*t),tint:c.clone().multiplyScalar(.84+.32*this.r()+(k++%11===0?.18:0))})
+  }
  }
  // One large leaf. It leaves its stalk at `rise`, hangs by `droop` and is folded along the rib.
  folded(name:Sprig,x:number,y:number,z:number,yaw:number,rise:number,len:number,width:number,droop:number,fold:number,o:Card={}){

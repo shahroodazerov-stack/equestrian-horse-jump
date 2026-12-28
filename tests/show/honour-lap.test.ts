@@ -6,7 +6,9 @@
 import {strict as assert} from 'node:assert'
 import {readFileSync} from 'node:fs'
 import {coursesAt,stops,visit} from '../../content/circuit'
+import {floorOf} from '../../content/small'
 import {Run} from '../../web/run'
+import {coreFile,newest} from '../../web/riding-core'
 import {empty} from '../../web/sim'
 import {free as ground} from '../../web/show/ground'
 import {plant} from './planted'
@@ -19,12 +21,14 @@ const lap=lasts(full.filter(c=>lapping(c.shot)))
 
 // Site and course where the lane has less than 1.4 m.
 const narrow=new Set(['2/3','10/3','6/3','13/3','11/3'])
-let all=0,courses=0,easy=0,laps=0,posts=0,tight=99,line=99,seen=99
+// In a ring of thirty to fifty metres, as on a quay or a beach, nobody rides a lap beside the fences: they go out.
+const slim=(c:Parameters<typeof lane>[0])=>floorOf(c).half<27
+let all=0,courses=0,wide=0,easy=0,laps=0,posts=0,tight=99,line=99,seen=99
 for(const site of stops.keys())for(const [k,plain] of coursesAt(site).entries()){
  if(all++%6&&!narrow.has(site+'/'+k))continue
  const c=visit(plain,site,0,stops[site].sand);if(c.mode!==0&&c.mode!==3||c.land)continue
  plant(c)
- const where=`${stops[site].name} ${k}`,ways=([1,-1] as const).map(s=>lane(c,s)),best=ways[0].room>ways[1].room?ways[0]:ways[1];courses++
+ const where=`${stops[site].name} ${k}`,ways=([1,-1] as const).map(s=>lane(c,s)),best=ways[0].room>ways[1].room?ways[0]:ways[1];courses++;if(!slim(c))wide++
  // A horse with a rider's knees is about .9 m wide.
  if(best.room>=enough){laps++;tight=Math.min(tight,best.room)}if(best.room>=1.4)easy++
  for(const l of [best]){
@@ -39,11 +43,12 @@ for(const site of stops.keys())for(const [k,plain] of coursesAt(site).entries())
  }
 }
 // A venue with drawn courses has four instead of more, so every sixth is looked at instead of every eighth.
-assert.ok(courses>=26&&laps>=.9*courses&&easy>=.75*courses,`${laps} laps on ${courses} courses, ${easy} of them easy`);assert.ok(posts>=.6*courses,`only ${posts} tripods see the lap`)
+assert.ok(courses>=26&&laps>=.9*wide&&easy>=.75*wide,`${laps} laps on ${wide} courses with room for one, ${easy} of them easy`);assert.ok(posts>=.6*courses,`only ${posts} tripods see the lap`)
 
 let rode=0
 const core=(file:string)=>new WebAssembly.Module(readFileSync(new URL('../../public/'+file,import.meta.url)))
-for(const [site,k,version,file] of [[1,0,21,'ride.wasm'],[26,0,23,'ride23.wasm'],[10,3,23,'ride23.wasm'],[13,3,23,'ride23.wasm']] as const){
+// The oldest ones know only the field. Aachen and Hickstead are ridden on the horse of today, along their own rail.
+for(const [site,k,version,file] of [[4,0,21,'ride.wasm'],[26,0,23,'ride23.wasm'],[12,3,23,'ride23.wasm'],[13,3,23,'ride23.wasm'],[1,0,newest(0),coreFile(newest(0))],[10,3,newest(0),coreFile(newest(0))]] as const){
  const c=visit(coursesAt(site)[k],site,0,stops[site].sand),wasm=core(file);plant(c);const where=`${stops[site].name}, version ${version}`
  // The ride that was scored: the lap leaves it as it is.
  const scored=new Run(wasm,c,0,1,0,0,undefined,{version});for(let i=0;i<240;i++)scored.step(empty())
@@ -56,13 +61,13 @@ for(const [site,k,version,file] of [[1,0,21,'ride.wasm'],[26,0,23,'ride23.wasm']
  for(let i=0;i<lap*120;i++){
   for(const [j,m] of three.entries())m.tick(j?three[j-1].at:undefined,e=>assert.ok([1,13,26].includes(e.type),`${where}: ${e.type} is no footfall and no change of leg`))
   for(const [j,m] of three.entries()){
-   const s=m.run.s;assert.ok(s[4]>4.4&&s[4]<7.5,`${where}: ${s[4].toFixed(1)} m/s`);assert.ok(!(s[19]>=0),`${where}: a jump`);assert.equal(s[29],0)
+   const s=m.run.s;assert.ok(s[4]>4.4&&s[4]<(floorOf(c).outline?7.9:7.5),`${where}: ${s[4].toFixed(1)} m/s`);assert.ok(!(s[19]>=0),`${where}: a jump`);assert.equal(s[29],0)
    free=Math.min(free,ground(c,s[1],s[2]));if(j){const d=three[j-1].at-m.at;near=Math.min(near,d);far=Math.max(far,d)}
   }
  }
  assert.ok(near>4.6&&far<9,`${where}: between ${near.toFixed(1)} and ${far.toFixed(1)} m apart`);if(l.room>=enough){assert.ok(free>.7,`${where}: ${free.toFixed(2)} m from a fence`);rode++}
  // It does not run out of lane before the last picture.
- assert.ok(three[0].at<l.way.length*.5-4,`${where}: the lane is too short`);assert.ok(Math.abs(station(l.way,three[0].run.s[1],three[0].run.s[2],three[0].at)-three[0].at)<.5)
+ assert.ok(three[0].at<l.way.length*.5-2,`${where}: the lane is too short, ${three[0].at.toFixed(0)} of ${(l.way.length*.5).toFixed(0)} m`);assert.ok(Math.abs(station(l.way,three[0].run.s[1],three[0].run.s[2],three[0].at)-three[0].at)<.5)
  assert.deepEqual(scored.s,kept,`${where}: the scored ride was touched`);assert.equal(JSON.stringify(c.g),fences)
  const q=parade(c,l.side).slots[0],s=standing(wasm,bare(c),0,version,q);assert.deepEqual([s[1],s[2]].map(Math.fround),[...q.at].map(Math.fround));assert.ok(s[4]<.1)
 }

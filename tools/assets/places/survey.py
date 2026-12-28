@@ -125,7 +125,7 @@ def kind_of(t, area, known={}):
     return 'hut' if area < 40 else 'house' if area < 330 else 'block' if area < 1500 else 'hall'
 
 
-def land(tiles, lat, lon, bearing, smooth, reach=HALF * 1.8):
+def land(tiles, lat, lon, bearing, smooth, own=None, sink=0., reach=HALF * 1.8):
     """Height above the sea at points of the frame of the ring."""
     z = 13; n = 2 ** z; size = 40075016.7 * math.cos(math.radians(lat)) / n; X = (lon + 180) / 360 * n; Y = (1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * n; r = reach / size
     x0, x1, y0, y1 = int(X - r), int(X + r), int(Y - r), int(Y + r); D = np.zeros(((y1 - y0 + 1) * 256, (x1 - x0 + 1) * 256))
@@ -139,7 +139,8 @@ def land(tiles, lat, lon, bearing, smooth, reach=HALF * 1.8):
 
 def heights(tiles, lat, lon, bearing, smooth, rail=None, graded=(34, 150)):
     """Lie of the land on a square grid, level under the ring."""
-    q = np.linspace(-HALF, HALF, GRID); x, zz = np.meshgrid(q, q); H = land(tiles, lat, lon, bearing, smooth)(x, zz); near = np.hypot(x, zz) < 95 if rail is None else np.array([[rail.buffer(12).contains(Point(u, v)) for u in q] for v in q]); H -= np.median(H[near])
+    q = np.linspace(-HALF, HALF, GRID); x, zz = np.meshgrid(q, q); H = land(tiles, lat, lon, bearing, smooth)(x, zz); near = np.hypot(x, zz) < 95 if rail is None else np.array([[rail.buffer(12).contains(Point(u, v)) for u in q] for v in q]); H -= np.median(H[near]) + sink      # a ring on a platform stands higher than the land
+    if own: near = (x > own[0]) & (x < own[2]) & (zz > own[1]) & (zz < own[3]); return np.where(near, np.minimum(H, 0) - .6, H)      # the place builds its own ground on top
     # Show grounds are graded. Ease from level turf to the open country.
     d = np.maximum(np.abs(x) - W, np.abs(zz) - L) if rail is None else np.array([[rail.distance(Point(u, v)) for u in q] for v in q])
     t = np.clip((d - graded[0]) / graded[1], 0, 1); return H * t * t * (3 - 2 * t)
@@ -188,8 +189,10 @@ def survey(src, tiles, out, name, plan):
     if rail is not None: ring = rail; clear = unary_union([rail.buffer(1.5)] + [Polygon(q) for q in s.get('taken', [])]); keep = [0, 0, 0, 0]
     real = unary_union([Polygon(q) for q in s['real']]) if s.get('real') else None      # a place that is built by hand to its true plan: what the map has inside these outlines is left out, nothing is moved
     if real is not None: clear = real; ring = real
-    H = heights(tiles, lat, lon, bearing, s.get('smooth', 28), rail, s.get('graded', (34, 150))); k = (GRID - 1) / (2 * HALF)
+    own = s.get('own'); H = heights(tiles, lat, lon, bearing, s.get('smooth', 28), own, s.get('sink', 0.), rail, s.get('graded', (34, 150))); k = (GRID - 1) / (2 * HALF)
     if s.get('flat'): H *= 0
+    crags = np.load(f'{os.path.dirname(os.path.abspath(__file__))}/crags/{name}.npz') if s.get('crags') else None      # cliffs that are models of their own: the sand between them, and how high they stand
+    if crags is not None: H = crags['ground'] / 10.
     for la, lo, R_ in s.get('lakes', []):      # water the radar could not read
         z_ = (la - lat) * 111320; e_ = (lo - lon) * 111320 * math.cos(math.radians(lat)); t_ = math.radians(bearing); X_, Z_ = e_ * math.cos(t_) - z_ * math.sin(t_), -(e_ * math.sin(t_) + z_ * math.cos(t_))
         yy_, xx_ = np.mgrid[0:GRID, 0:GRID]; w_ = np.clip((R_ + 40 - np.hypot(xx_ / k - HALF - X_, yy_ / k - HALF - Z_)) / 80, 0, 1); H = H * (1 - w_) + np.minimum(H, 0) * w_
@@ -197,6 +200,9 @@ def survey(src, tiles, out, name, plan):
         yy_, xx_ = np.mgrid[0:GRID, 0:GRID]; q_ = Polygon(outline_); d_ = np.array([[q_.exterior.distance(Point(x_ / k - HALF, y_ / k - HALF)) * (1 if q_.contains(Point(x_ / k - HALF, y_ / k - HALF)) else -1) for x_ in range(GRID)] for y_ in range(GRID)])
         w_ = np.clip(d_ / edge_ + .5, 0, 1); w_ = w_ * w_ * (3 - 2 * w_); H = np.where(H < top_, H + (top_ - H) * w_, H)
         for a0_, b0_, a1_, b1_, low_ in foot_: X_, Z_ = xx_ / k - HALF, yy_ / k - HALF; in_ = np.clip(np.minimum.reduce([X_ - a0_, a1_ - X_, Z_ - b0_, b1_ - Z_]) / 40, 0, 1) * (d_ < 0); cap_ = low_ + (top_ - low_) * w_; H = np.where((H > cap_) & (in_ > 0), H + (cap_ - H) * in_, H)
+    for outline_, deep_, edge_, *less_ in s.get('bowl', []):       # a ring dug into the ground: outline of the hollow, how far the land round it lies above the ring, width of the slope, and where it lies lower: from x, to x, by how much
+        yy_, xx_ = np.mgrid[0:GRID, 0:GRID]; X_, Z_ = xx_ / k - HALF, yy_ / k - HALF; q_ = Polygon(outline_); d_ = np.array([[q_.exterior.distance(Point(x_ / k - HALF, y_ / k - HALF)) * (1 if q_.contains(Point(x_ / k - HALF, y_ / k - HALF)) else -1) for x_ in range(GRID)] for y_ in range(GRID)])
+        w_ = np.clip(d_ / edge_ + .5, 0, 1); w_ = w_ * w_ * (3 - 2 * w_); high_ = deep_ - sum(l_ * np.clip((X_ - x0_) / (x1_ - x0_), 0, 1) for x0_, x1_, l_ in less_); H = H + high_ * (1 - w_)
     for outline_, top_, edge_ in s.get('levels', []):       # quays and terraces the radar cannot tell apart: outline, height above the ring, width of the slope around it
         q_ = Polygon(outline_); at_ = np.linspace(-HALF, HALF, GRID); w_ = np.array([[np.clip(1 - q_.distance(Point(x_, z_)) / edge_, 0, 1) for x_ in at_] for z_ in at_]); w_ = w_ * w_ * (3 - 2 * w_); H = H + (top_ - H) * w_
     # Where a hill stands as a picture (tools/assets/vistas) from so many metres on, between two directions from the ring, the
@@ -217,7 +223,11 @@ def survey(src, tiles, out, name, plan):
     def paint(g, col):
         for q in ([g] if g.geom_type == 'Polygon' else getattr(g, 'geoms', [])):
             if q.geom_type != 'Polygon' or q.is_empty: continue
-            d.polygon([((x + HALF) * px, (y + HALF) * px) for x, y in q.exterior.coords], fill=col)
+            at = lambda ring: [((x + HALF) * px, (y + HALF) * px) for x, y in ring.coords]
+            if not q.interiors: d.polygon(at(q.exterior), fill=col); continue
+            hole = Image.new('L', im.size, 0); e = ImageDraw.Draw(hole); e.polygon(at(q.exterior), fill=255)      # a racecourse is only its track
+            for h in q.interiors: e.polygon(at(h), fill=0)
+            im.paste(col, (0, 0), hole)
     for x0_, z0_, x1_, z1_ in s.get('floor', []): paint(box(x0_, z0_, x1_, z1_), (255, 0, 0))        # quays and squares
     order = sorted(areas, key=lambda a: -a[0].area); woods, gardens = [], []
     PAVE, LAWN, EARTH, FIELD, WOOD, SAND = (255, 0, 0), (0, 255, 0), (0, 0, 255), (0, 150, 105), (0, 190, 65), (0, 0, 255)
@@ -242,13 +252,15 @@ def survey(src, tiles, out, name, plan):
         elif u in ('farmland', 'farmyard', 'orchard', 'vineyard', 'allotments', 'brownfield', 'construction', 'greenfield'): paint(q, FIELD)
         elif 'soil' in s and n not in ('beach', 'sand', 'dune') and f in ('sand', 'earth', 'dirt', 'ground'): paint(q, tuple(s['soil']))       # bare earth under trees, no sand
         elif n in ('beach', 'sand', 'dune', 'bare_rock', 'shingle') or f in ('sand', 'earth', 'dirt', 'ground') or v == 'horse_riding' and f != 'grass' and p.area < 9000: paint(q, SAND)
+        elif s.get('unpaved') and (t.get('amenity') == 'parking' or t.get('highway')): continue
         elif t.get('amenity') == 'parking' or f in ('asphalt', 'concrete', 'paved', 'paving_stones') or t.get('highway') or t.get('area:highway'): paint(q, PAVE)
         elif f in ('gravel', 'fine_gravel', 'compacted'): paint(q, (90, 0, 165))
         elif u in ('grass', 'meadow', 'village_green', 'recreation_ground', 'cemetery', 'flowerbed') or v in ('park', 'garden', 'pitch', 'golf_course', 'common', 'playground', 'track') or n in ('grassland', 'heath'): paint(q, LAWN)
     for l, t in sorted(lines, key=lambda a: a[1].get('highway') not in SOFT):
         h = t.get('highway')
-        if h in ROAD and not t.get('tunnel') and l.intersects(extent): paint(l.buffer(ROAD[h] / 2, cap_style=2), (90, 0, 165) if h in SOFT or t.get('surface') in ('gravel', 'fine_gravel', 'compacted', 'unpaved', 'dirt', 'ground', 'sand') else PAVE)
-    if real is None: paint(box(-W - 30, -L - 30, W + 30, L + 40) if rail is None else clear.buffer(4), tuple(s.get('apron', (0, 255, 0))))
+        if h in ROAD and not t.get('tunnel') and l.intersects(extent): paint(l.buffer(ROAD[h] / 2, cap_style=2), (90, 0, 165) if h in SOFT or s.get('unpaved') or t.get('surface') in ('gravel', 'fine_gravel', 'compacted', 'unpaved', 'dirt', 'ground', 'sand') else PAVE)
+    for w_, p_ in s.get('tracks', []): paint(LineString(p_).buffer(w_ / 2), (100, 0, 155))      # tracks in the sand that the map lacks: width, places along it
+    if real is None and not own: paint(box(-W - 30, -L - 30, W + 30, L + 40) if rail is None else clear.buffer(4), tuple(s.get('apron', (0, 255, 0))))
     GROUND = dict(pave=PAVE, lawn=LAWN, earth=EARTH, field=FIELD, wood=WOOD, sand=SAND, gravel=(90, 0, 165))
     for kind_, line_ in s.get('ground', []): paint(Polygon(line_), GROUND[kind_])      # what the map lacks, traced: paths, rings, lawns
     if not water.is_empty: paint(water, (0, 0, 0))
@@ -262,6 +274,7 @@ def survey(src, tiles, out, name, plan):
         for q in ([p] if p.geom_type == 'Polygon' else list(getattr(p, 'geoms', []))):
             if q.geom_type != 'Polygon' or q.area < 12: continue
             c = q.centroid
+            if own and own[0] < c.x < own[2] and own[1] < c.y < own[3]: dropped += 1; continue
             if any(math.hypot(c.x - x_, c.y - z_) < r_ for x_, z_, r_ in s.get('drop', [])): dropped += 1; continue      # stands and towers built by hand
             if real is not None and real.contains(c): dropped += 1; continue
             if abs(c.x) > HALF - 15 or abs(c.y) > HALF - 15: continue
@@ -280,6 +293,7 @@ def survey(src, tiles, out, name, plan):
             guess = dict(house=6.8, block=s.get('storeys', 4) * STOREY + 1, office=24, hall=8, barn=7.5, church=15, tent=5, stand=9, hut=2.9, palace=17)[kind]
             if h is None: h = guess * (.86 + .3 * r.random())
             if h - low < 1.5: continue
+            if s.get('thin') and h < s['thin'][1] and math.hypot(c.x, c.y) > s['thin'][0]: dropped += 1; continue      # far off nobody sees a low house over the ones before it
             if not roof: roof = 'flat' if kind in ('office', 'hall', 'stand') or s.get('flatroofs') and kind in ('house', 'block', 'hut') or h > 19 else 'hipped' if kind in ('block', 'palace') else 'gabled'
             shape = dict(flat=0, gabled=1, hipped=2, pyramidal=3, mansard=4, dome=5, round=6, skillion=0, onion=5, gambrel=1).get(roof.replace('half-', '').replace('side_', ''), 2 if roof != 'flat' else 0)
             m = q.minimum_rotated_rectangle
@@ -303,7 +317,7 @@ def survey(src, tiles, out, name, plan):
     # Trees: every one on the map, rows, then woods with their edges first.
     trees = []; lake = prep(water) if not water.is_empty else None; taken = {}
     def tree(x, z, h, k, gap=2.6):
-        if abs(x) > HALF - 5 or abs(z) > HALF - 5 or clear.contains(Point(x, z)) or behind(x, z): return False
+        if abs(x) > HALF - 5 or abs(z) > HALF - 5 or clear.contains(Point(x, z)) or own and own[0] < x < own[2] and own[1] < z < own[3]: return False
         c = (int(x // gap), int(z // gap), gap)
         if c in taken: return False
         q = Point(x, z)
@@ -334,6 +348,7 @@ def survey(src, tiles, out, name, plan):
     for x0_, z0_, x1_, z1_, k_, step_, tall_ in s.get('rows', []):     # planted lines the map leaves out: from, to, kind (5 is a cypress), spacing, height
         n_ = max(1, int(math.hypot(x1_ - x0_, z1_ - z0_) / step_))
         for i in range(n_ + 1): tree(x0_ + (x1_ - x0_) * i / n_ + r.normal(0, step_ * (.3 if k_ == 1 else .08)), z0_ + (z1_ - z0_) * i / n_ + r.normal(0, step_ * (.6 if k_ == 1 else .08)), tall_ * (.82 + .36 * r.random()), k_, 1.2)
+    for x_, z_, h_, k_, y_ in s.get('planted', []): trees.append((x_, y_, z_, h_, k_)); taken[(int(x_ // 2.6), int(z_ // 2.6), 2.6)] = 1        # trees of the arena itself, on banks and terraces the land does not know: where, how tall, what kind, on what level
     road = unary_union([l.buffer(ROAD.get(t.get('highway'), 0) / 2 + 1.5) for l, t in lines if t.get('highway') in ROAD]) if lines else Polygon(); road = prep(road)
     limit = s.get('trees', 4200); wanted = []
     for q, n in woods:
@@ -346,9 +361,9 @@ def survey(src, tiles, out, name, plan):
                 if r.random() < p: wanted.append((dist * (1 + depth * .02), a_, b_, 3 if n == 'scrub' and r.random() < s.get('low', .7) else 1 if r.random() < s.get('fir', .1) else 0, n == 'scrub'))
     for q in gardens:         # gardens between the houses
         x0, y0, x1, y1 = q.bounds; pq = prep(q)
-        for _ in range(int(min(2600, q.area / s.get('garden', 420)))):
+        for _ in range(int(min(s.get('most', 2600), q.area / s.get('garden', 420)))):
             a_, b_ = r.uniform(x0, x1), r.uniform(y0, y1)
-            if pq.contains(Point(a_, b_)) and not road.contains(Point(a_, b_)): wanted.append((math.hypot(a_, b_) * 1.15, a_, b_, 0, True))
+            if pq.contains(Point(a_, b_)) and not road.contains(Point(a_, b_)): tall_ = r.random() < s.get('pines', 0); wanted.append((math.hypot(a_, b_) * 1.15, a_, b_, int(tall_), not tall_))      # a town in a wood keeps its old pines
     if s.get('street'):        # rows along the streets
         gap_, k_ = s['street']
         for l, t in lines:
@@ -381,11 +396,13 @@ def survey(src, tiles, out, name, plan):
     # What stands on the ground, how it shades its neighbours, and the way to the shore.
     M = 1024; q = M / (2 * HALF); tall = Image.new('F', (M, M), 0.); d = ImageDraw.Draw(tall)
     for b in sorted(book, key=lambda b: b['h']): d.polygon([((b['p'][i] + HALF) * q, (b['p'][i + 1] + HALF) * q) for i in range(0, len(b['p']), 2)], fill=float(b['h'] * (.82 if b['r'] else 1)))
-    walls = np.asarray(tall).copy(); crowns = Image.new('F', (M, M), 0.); d = ImageDraw.Draw(crowns)
+    walls = np.asarray(tall).copy()
+    if crags is not None: walls = np.maximum(walls, crags['rock'] / 2.)
+    crowns = Image.new('F', (M, M), 0.); d = ImageDraw.Draw(crowns)
     for x, _, z, h, k_ in sorted(trees, key=lambda t: t[3]):
         if k_ != 3: c = h * (.20 if k_ in (1, 2) else .46 if k_ == 6 else .34); d.ellipse([(x - c + HALF) * q, (z - c + HALF) * q, (x + c + HALF) * q, (z + c + HALF) * q], fill=float(h * .82))
     crowns = np.asarray(crowns).copy(); az, el = s.get('sun', (225, 42)); t = math.radians(az - bearing); sx, sz, slope = math.sin(t), -math.cos(t), math.tan(math.radians(el)); yy, xx = np.mgrid[0:M, 0:M].astype('f4'); lit = np.ones((M, M), 'f4'); g = map_coordinates(H, [yy / (M - 1) * (GRID - 1), xx / (M - 1) * (GRID - 1)], order=1).astype('f4'); top = np.maximum(walls, crowns)
-    for r_ in np.arange(1.5, 210 if el < 25 else 130, 1.1):
+    for r_ in np.arange(1.5, 400 if crags is not None else 210 if el < 25 else 130, 1.1):
         u, v = xx + sx * r_ * q, yy + sz * r_ * q; rise = r_ * slope; o = (v.astype(int).clip(0, M - 1), u.astype(int).clip(0, M - 1)); hard = walls[o] + g[o] - g > rise; soft = (crowns[o] + g[o] - g > rise) & (crowns[o] * .25 + g[o] - g < rise); lit = np.minimum(lit, np.where(hard, 0, np.where(soft, .16, 1)))
     if s.get('overcast'): lit = .5 + .5 * lit
     from scipy.ndimage import distance_transform_edt as edt
@@ -432,6 +449,9 @@ def survey(src, tiles, out, name, plan):
     for x, z, R_, H_ in s.get('rocks', []): marks.append(dict(k='butte', x=x, y=round(ground(x, z) - 1, 1), z=z, s=R_, yaw=H_))
     data['marks'] = marks; data['clear'] = keep
     os.makedirs(out, exist_ok=True); json.dump(data, open(f'{out}/{name}.json', 'w'), separators=(',', ':'), ensure_ascii=False)
+    if s.get('drive'):      # near the ring the walks of a park are as wide as a carriage, whatever the map calls them: metres on each side more, and how far out
+        from widen import widen
+        a = widen(a, HALF, *s['drive'])
     Image.fromarray(np.clip(a, 0, 255).astype('u1')).save(f'{out}/{name}.webp', quality=82, method=6)
     p = f'{os.path.dirname(os.path.abspath(__file__))}/../../../content/grounds.json'; g_ = json.load(open(p)) if os.path.exists(p) else {}; g_[name] = dict(lat=lat, lon=lon, bearing=bearing, sun=data['sun']); open(p, 'w').write('{\n' + ',\n'.join(f'{json.dumps(k)}:{json.dumps(v)}' for k, v in sorted(g_.items())) + '\n}\n')
     print(name, len(book), 'buildings', moved, 'moved', dropped, 'left out', len(trees), 'trees', 'water %.1f ha' % (water.area / 1e4), 'relief %.0f to %.0f m' % (H.min(), H.max()), os.path.getsize(f'{out}/{name}.json') // 1024, 'KB', os.path.getsize(f'{out}/{name}.webp') // 1024, 'KB', flush=True)

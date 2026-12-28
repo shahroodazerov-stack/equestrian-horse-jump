@@ -2,7 +2,7 @@
 
 The show is the five star CSIO that the harbour has at the end of June or the beginning of July. We build it as it stood from 2013 to 2025. In 2026 the ring moved about a hundred metres along the quay; five pictures of that set-up are all we found, too few to build from.
 
-Pictures: 307 of the show and of the harbour (`/mnt/project-files/arenas/real/monaco/sources.tsv`), aerial pictures of IGN France (BD ORTHO, open licence), OpenStreetMap, the terrain tiles for the hills.
+Pictures: 373 of the show and of the harbour (`/mnt/project-files/arenas/real/monaco/sources.tsv`), aerial pictures of IGN France (BD ORTHO, open licence), OpenStreetMap, the terrain tiles for the hills.
 
 ## Measured
 

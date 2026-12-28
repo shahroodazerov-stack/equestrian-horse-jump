@@ -26,6 +26,8 @@ export function posted(c:Course|undefined,jobs:readonly Guest[],things:readonly 
   {does:['tripod'],apart:1,good:p=>-corner(p)-.05*(p.z+f.north)},
   {does:['leans'],apart:1,good:p=>-abs(p.z-4)-.6*own(4)*abs(p.x)},
   {does:['shoulder'],apart:1,good:p=>-abs(hypot(p.x-gate,p.z-60)-11)},
+  // While somebody else rides he levels what the last one has thrown up where they come in.
+  ...(stops[site].real&&c.circuit.sand?[{does:['rakes'],apart:1,good:(p:{x:number,z:number})=>-abs(hypot(p.x-gate,p.z-60)-17)} as Post]:[]),
   ...(stops[site].real?[{does:['behind','hips'],apart:1.1,good:(p:{x:number,z:number})=>-abs(p.z+f.north*.35)} as Post]:[])
  ]
  const near=(x:number,z:number)=>min(...[...jobs,...out].map(g=>hypot(g.x-x,g.z-z)))

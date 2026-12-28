@@ -34,6 +34,8 @@ if(mode==='shot'){
   await page?.close()
   const p=await browser.newPage({viewport:{width:960,height:540}});p.setDefaultTimeout(600000)
   p.on('pageerror',e=>log.push('page: '+e.message))
+  // The server answers with the front page where a file is missing.
+  p.on('response',r=>{if(/\.(webp|ktx2|bin|glb|json)(\?|$)/.test(r.url())&&(r.status()>399||(r.headers()['content-type']??'').includes('text/html')))log.unshift('missing file: '+r.url())})
   p.on('console',m=>{if((m.type()==='error'||m.type()==='warning')&&!m.text().includes('GPU stall'))log.push(m.text().slice(0,600))})
   await p.route('**/ride.html*',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><link rel="icon" href="data:,"><link rel="stylesheet" href="/node_modules/@fontsource/barlow-condensed/latin-600.css"><link rel="stylesheet" href="/node_modules/@fontsource/barlow-condensed/latin-700.css"><body style="margin:0"><canvas></canvas>'}))
   await p.goto((process.env.BASE||'http://127.0.0.1:5173/')+'ride.html?graphics=gl')
@@ -50,14 +52,19 @@ if(mode==='shot'){
    for(const f of features)try{await import(f)}catch(e){console.error(f+' is missing in this picture: '+e.message)}
    let key='',root,hidden=[],own
    window.bench=async job=>{
-    const site=job.site??1,hour=job.hour??'day',next=[site,hour,job.low,job.ring,job.course].join()
+    const site=job.site??1,hour=job.hour??'day',next=[site,hour,job.low,job.ring,job.real,job.course,job.as].join()
     if(next!==key||job.fresh){
-     const c=visit(typeof job.course==='number'?coursesAt(site)[job.course]:job.course?courseAt(site,job.course):job.ring===undefined?schooling:tracks[job.ring],site,0,stops[site].sand||hour==='night'&&site<1,hour==='day'?false:hour)
+     // `as`: a course of the place itself stands with all its fences, any other name only says which ring it is.
+     // `course` is the number or the name of one of the courses of the place, 0 its Grand Prix.
+     const whole=job.as&&coursesAt(site).find(q=>q.id===job.as),c=visit(whole||(typeof job.course==='number'?coursesAt(site)[job.course]:job.course?courseAt(site,job.course):job.ring===undefined?schooling:tracks[job.ring]),site,0,stops[site].sand||hour==='night'&&site<1,hour==='day'?false:hour)
+     if(job.as)c.id=job.as
+     // `real` shows the ring in the shape and size of the place, which only courses drawn for it have.
+     if(job.real&&job.course===undefined)c.id='bench'+(300+site)
      own=job.course!==undefined?new Run(wasm,c,1,0):undefined
      await travel(c);root=undefined;hidden=[];view.prepare(c,0,!!job.low,!job.low,false);key=next
      // The leaves come from their own file, and a pot without them is a black ball.
      const {loadGreens}=await import('/web/arena/planters-leaves.ts');await Promise.race([loadGreens().catch(()=>{}),new Promise(done=>setTimeout(done,9000))])
-     // What the ring asks for while it is built comes a moment later.
+     // What the ring asks for while it is built, its leaves above all, comes a moment later.
      for(let n=-1,calm=0;calm<4;){const now=performance.getEntriesByType('resource').length;calm=now===n?calm+1:0;n=now;await new Promise(r=>setTimeout(r,200))}
     }
     // The picture of the leaves comes a few seconds after the first place of a fresh page: "wait":6000.

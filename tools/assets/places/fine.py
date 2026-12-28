@@ -4,13 +4,15 @@ A plate of skies.py holds the whole hemisphere in 4096 columns, eleven to a degr
 of them, and a bank of cumulus over the trees became a smear. This picture holds the lowest third of the sky, and only
 that, in 8192 columns: twice as fine, for the sky dome alone. Light and reflections still come from the plate.
 
-    python3 fine.py NAME_puresky_8k.hdr public/sky/fine/NAME.webp public/sky/PLATE.webp
+    python3 fine.py NAME_puresky_8k.hdr public/sky/fine/NAME.webp public/sky/PLATE.webp [QUALITY]
+
+The grey belly of a large cloud has soft tones only and falls into blocks at 88: give those 95.
 
 Source: Poly Haven "pure sky" panoramas, CC0. The sun is turned to the first column, its disc is taken out and the
 picture has the same scale and code as the plate, so the two run into one another.
 """
 import cv2,numpy as np,sys,os
-src,out,plate=sys.argv[1:4]
+src,out,plate=sys.argv[1:4];quality=int(sys.argv[4]) if len(sys.argv)>4 else 88
 W,H,top=8192,768,33.75
 y3=np.array([.2126,.7152,.0722],np.float32)
 a=cv2.imread(src,cv2.IMREAD_UNCHANGED)[:,:,::-1].astype(np.float32);h,w,_=a.shape
@@ -31,5 +33,5 @@ f=lambda v:np.fft.rfft(v-v.mean(1,keepdims=True),axis=1)
 c=np.fft.irfft((f(p)*np.conj(f(q))).sum(0),4096);move=int(np.argmax(c));move-=4096*(move>2048);a=np.roll(a,2*move,1)
 x=(a/(a+1))**(1/2.2)*255+np.random.default_rng(1).random((H,W,1))-.5
 os.makedirs(os.path.dirname(out),exist_ok=True)
-cv2.imwrite(out,np.clip(np.round(x),0,255).astype(np.uint8)[:,:,::-1],[cv2.IMWRITE_WEBP_QUALITY,88])
+cv2.imwrite(out,np.clip(np.round(x),0,255).astype(np.uint8)[:,:,::-1],[cv2.IMWRITE_WEBP_QUALITY,quality])
 print(out,'sun at',round(float(np.degrees(sun)),1),'moved',2*move,'fit',round(float(c.max()/np.sqrt((np.abs(f(p))**2).sum()*(np.abs(f(q))**2).sum())*2048),2),os.path.getsize(out)//1024,'KB')

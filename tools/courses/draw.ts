@@ -12,7 +12,7 @@ import {len,length,type Course,type P} from '../../content/courses'
 import {whole} from '../../content/distances'
 import {draw,roomOf,stations,type Design,type Drawn} from '../../content/drawn'
 import {designs} from '../../content/designs'
-import {drawnFor,inside,drawnFor,inside,open,planned,standing,type Corner} from '../../content/small'
+import {drawnFor,inside,open,planned,roomAt,standing,type Corner} from '../../content/small'
 
 const {abs,max,min,sqrt,PI}=Math,hypot=(x:number,y:number)=>sqrt(x*x+y*y),near=(a:P,b:P)=>hypot(a[0]-b[0],a[1]-b[1])
 // The part of the ring that a course may use, and where the riders come in. A short
@@ -94,6 +94,23 @@ const asked:Record<string,Asked>={
  masters125:{door:18,ways:{1:[26,30],7:[56,62]}},
  gp125m:{door:-10,ways:{1:[26,30],4:[56,62]}},
  challenge125:{door:6,ways:{1:[26,30],8:[56,62]}},
+ masters324:{door:16,first:[18,26],ways:{4:[26,31]}},
+ gp324m:{door:-8},
+ challenge324:{door:6},
+ masters300:{door:12,first:[20,30],ways:{3:[26,31],6:[56,64]}},
+ gp300m:{door:-12,ways:{1:[26,31],3:[56,64]}},
+ challenge300:{door:2,ways:{4:[26,31],7:[56,64]}},
+ masters326:{door:18,first:[20,30],ways:{4:[26,31],6:[56,64]}},
+ gp326m:{door:-10,ways:{1:[26,31],5:[56,64]}},
+ challenge326:{door:4,ways:{2:[26,31],7:[54,64]}},
+ masters325:{door:20,first:[18,26],ways:{1:[26,30],7:[56,64]}},
+ gp325m:{door:-8,ways:{1:[26,30],4:[56,62]}},
+ challenge325:{door:4,ways:{1:[26,30],8:[56,62]}},
+ masters327:{door:12,first:[18,30],ways:{4:[26,31]}},
+ gp327m:{door:-12,first:[18,30]},
+ gp327s:{door:-12},
+ masters327s:{door:-12},
+ challenge327:{door:4,first:[18,30]},
  masters126:{door:-22,ways:{1:[56,62],2:[26,30],4:[56,62],6:[56,62]}},
  gp126m:{door:8,ways:{2:[56,62],3:[26,30],5:[56,62]}},
  challenge126:{door:22,ways:{2:[56,62],4:[26,30],5:[56,62],7:[56,62]}},
@@ -107,6 +124,43 @@ const asked:Record<string,Asked>={
  masters126s:{door:-20,ways:{3:[56,62]}},
  masters127s:{door:-20,ways:{3:[26,30],4:[56,62]}},
  gp127s:{door:-20,ways:{2:[26,30],3:[48,58]}},
+ // Aachen in its real size: they come in on the right, by the lane beside the tower of the judges.
+ masters301:{door:42,first:[24,34],ways:{2:[26,32],3:[58,72]}},
+ gp301s:{door:36,ways:{1:[30,48]}},
+ gp301m:{door:44,ways:{1:[26,32],5:[56,70]}},
+ challenge301:{door:38,first:[26,36],ways:{4:[54,70]}},
+ masters301s:{door:40},
+ dash301:{door:40,first:[20,32]},
+ masters302:{door:7,first:[24,36],ways:{1:[54,68],6:[26,32]}},
+ gp302s:{door:12,first:[22,34],ways:{1:[30,48]}},
+ gp302m:{door:-3,first:[24,36],ways:{1:[26,32],5:[56,70]}},
+ challenge302:{door:9,first:[24,36],ways:{4:[54,70]}},
+ masters302s:{door:11,first:[22,34]},
+ dash302:{door:7,first:[20,32]},
+ // Dublin: beside the clock tower, with the old bank on their left.
+ masters303:{door:24,first:[24,38],ways:{1:[28,44],8:[56,72]}},
+ gp303s:{door:25,first:[22,36],ways:{1:[30,48]}},
+ gp303m:{door:24,first:[24,38],ways:{1:[26,34],6:[56,72]}},
+ challenge303:{door:25,first:[24,38],ways:{4:[54,72]}},
+ masters303s:{door:24,first:[22,36]},
+ // Hickstead: the long way goes round the island with the pond, and never near the bank.
+ masters310:{door:8,first:[24,38],ways:{1:[26,40],7:[54,70]}},
+ gp310s:{door:8,first:[22,36],ways:{1:[28,46]}},
+ gp310m:{door:8,first:[24,38],ways:{1:[26,36],5:[54,70]}},
+ challenge310:{door:8,first:[24,38],ways:{4:[54,72]}},
+ masters310s:{door:8,first:[22,36]},
+ // Hamburg: out of the arch into the open middle, down the side of the stand and back between the wall and the planks.
+ masters314:{door:-7,first:[24,38],ways:{1:[26,40],7:[54,70]}},
+ gp314s:{door:-7,first:[22,36],ways:{1:[28,46]}},
+ gp314m:{door:-7,first:[24,38],ways:{1:[26,36],5:[54,70]}},
+ challenge314:{door:-7,first:[24,38],ways:{4:[54,72]}},
+ masters314s:{door:-7,first:[22,36]},
+ // St. Gallen: in at the corner under the oaks, across to the stand and round the whole of the square.
+ masters316:{door:46,first:[24,38],ways:{1:[26,40],7:[54,70]}},
+ gp316s:{door:46,first:[22,36],ways:{1:[28,46]}},
+ gp316m:{door:46,first:[24,38],ways:{1:[26,36],5:[54,70]}},
+ challenge316:{door:46,first:[24,38],ways:{4:[54,72]}},
+ masters316s:{door:46,first:[22,36]},
  masters328:{door:-9},gp328s:{door:9},gp328m:{door:0},challenge328:{door:-9},masters328s:{door:4},
  masters329:{door:12},gp329s:{door:-4},gp329m:{door:14},challenge329:{door:4},masters329s:{door:10},
  masters330:{door:-13,first:[17,34]},gp330s:{door:-13,first:[17,34]},gp330m:{door:-13,first:[17,34]},challenge330:{door:-13,first:[17,34]},masters330s:{door:-13,first:[17,34]},
@@ -131,17 +185,17 @@ export const ringOf=(id:string):{half:number,north:number,outline?:readonly Corn
 // How far a point lies outside of what is left `m` metres inside of the rail. In a ring that is no rectangle, such as the
 // quay in Monaco, a horse comes nearer to the rail and turns shorter, as the real ones do there.
 // What stands in the ring all year, a bandstand or a tree, keeps the way and the uprights clear of it too.
-const stands=(id:string)=>{const f=drawnFor(id);return f&&(f.keep??standing[Number(/\d+/.exec(id)?.[0])%100])||[]}
-const beyond=(id:string,x:number,y:number,m:number,south:number)=>{const f=drawnFor(id);let s=0;if(!f?.keep)for(const [a,b,r] of stands(id))s+=max(0,r+(m>2?2.4:1.2)-hypot(x-a,y+b));if(f?.outline)return s+max(0,m+(m>2?.2:1)-open(f,x,-y));const {half,north}=ringOf(id);return s+max(0,abs(x)-(half-m))+max(0,y-(north-m))+max(0,-south-y)}
+const stands=(id:string)=>{const f=drawnFor(id);return f&&(f.keep??f.isles??standing[Number(/\d+/.exec(id)?.[0])%100])||[]}
+const beyond=(id:string,x:number,y:number,m:number,south:number)=>{const f=drawnFor(id);let s=0;if(!f?.keep&&!f?.isles)for(const [a,b,r] of stands(id))s+=max(0,r+(m>2?2.4:1.2)-hypot(x-a,y+b));if(f?.outline)return s+max(0,m+(m>2?.2:1)-min(open(f,x,-y),roomAt(f,x,-y)));const {half,north}=ringOf(id);return s+max(0,abs(x)-(half-m))+max(0,y-(north-m))+max(0,-south-y)}
 const middle=(id:string,y:number)=>{const f=drawnFor(id);if(!f?.outline)return 0;let lo=99,hi=-99;for(let x=-70;x<70;x+=.5)if(inside(f,x,-y)>0){lo=min(lo,x);hi=max(hi,x)}return lo<hi?(lo+hi)/2:0}
 export type Look={cost:number,why:Record<string,number>}
 const indexOf=(c:Course)=>{let k=0;return c.g.map((g,i)=>{if(!i)return 0;let best=k,least=Infinity;for(let j=k;j<c.route.length;j++){const d=near(c.route[j],g.p);if(d<least-1e-9){least=d;best=j}if(least<.01&&d>3)break}return k=best})}
 // How the way turns: radians to the right and to the left.
 export function hands(c:Course){let right=0,left=0;for(let i=2;i<c.route.length;i++){const [a,b,d]=[c.route[i-2],c.route[i-1],c.route[i]],t=(b[0]-a[0])*(d[1]-b[1])-(b[1]-a[1])*(d[0]-b[0]),m=t/max(1e-9,len(a,b)*len(b,d));if(m>0)left+=m;else right-=m}return {right,left}}
 export function judge(c:Course,d:Design,p:Drawn,site:number,target:number,every=.45,begun=false):Look{
- const {north,outline}=ringOf(d.id),free=!!outline,why:Record<string,number>={},{wing,once,clear,apart,slim}=closeness(d),bow=roomOf(d).curve[0]+roomOf(d).curve[1],add=(k:string,v:number)=>{if(v>0)why[k]=(why[k]??0)+v}
+ const ring=drawnFor(d.id),{north,outline}=ringOf(d.id),free=!!outline,why:Record<string,number>={},{wing,once,clear,apart,slim}=closeness(d),bow=roomOf(d).curve[0]+roomOf(d).curve[1],add=(k:string,v:number)=>{if(v>0)why[k]=(why[k]??0)+v}
  const route=c.route,count=route.length,X=new Float64Array(count),Y=new Float64Array(count);let rail=0
- for(let i=0;i<count;i++){const x=X[i]=route[i][0],y=Y[i]=route[i][1];rail+=beyond(d.id,x,y,3.4,55)+(ring?.outline?max(0,4.4-inside(ring,x,-y)):0)}
+ for(let i=0;i<count;i++){const x=X[i]=route[i][0],y=Y[i]=route[i][1];rail+=beyond(d.id,x,y,3.4,55)}
  add('rail',60*every*rail)
  const at=indexOf(c),f=c.g.slice(1,-1)
  f.forEach((g,i)=>{
@@ -152,8 +206,8 @@ export function judge(c:Course,d:Design,p:Drawn,site:number,target:number,every=
   let n=0,by=false,blocked=0
   for(let k=0;k<count;k++){
    const x=X[k]-px,y=Y[k]-py,h=x*x+y*y
-   if(h>49){inside=false;continue}
-   if(h<once*once){if(!inside)n++;inside=true}else inside=false
+   if(h>49){by=false;continue}
+   if(h<once*once){if(!by)n++;by=true}else by=false
    if(abs(k-own)<reach)continue
    const u=max(0,abs(x*dy-y*dx)-wing),v=x*dx+y*dy;blocked+=max(0,clear-sqrt(u*u+v*v))
   }

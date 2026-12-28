@@ -15,6 +15,7 @@
 import * as T from 'three'
 import type {Course} from '../../content/courses'
 import {entryOf} from '../arena/entry'
+import {floorOf} from '../../content/small'
 import {free} from '../show/ground'
 import {wayGone} from '../show/way-out'
 import {onVenue} from '../venue/parts'
@@ -76,8 +77,10 @@ export const meets=6.1
 export const parted={on:false}
 // The horse is where it is, and from there it goes on for a while as planned: along the path while it canters and trots, then
 // straight on at a walk. `side` is 1 if Tomek comes to its right, `from` the angle at which he comes, and `much` how fast it goes.
-export type Goes={way:readonly (readonly [number,number])[],side:number,from:number,much?:number}
-export function wayOf({way,side,from,much=1}:Goes){
+// `wide` is a horse that took a wider bend than was drawn for it, as before the end of a ring. It comes back to its path in
+// a quick swing, and that swing says nothing about where it will look in a second.
+export type Goes={way:readonly (readonly [number,number])[],side:number,from:number,much?:number,wide?:boolean}
+export function wayOf({way,side,from,much=1,wide=false}:Goes){
  const long=[0];for(let i=1;i<way.length;i++)long[i]=long[i-1]+hypot(way[i][0]-way[i-1][0],way[i][1]-way[i-1][1])
  // On the path after so many metres, in x and z of the world.
  const on=(d:number):Place=>{let i=1;while(i<way.length-1&&long[i]<d)i++;const a=way[i-1],b=way[i],k=(d-long[i-1])/((long[i]-long[i-1])||1),q=way[min(way.length-1,i+1)],p=way[max(0,i-2)];return {x:mix(a[0],b[0],k),z:-mix(a[1],b[1],k),turn:toward(q[0]-p[0],-(q[1]-p[1]))}}
@@ -89,8 +92,8 @@ export function wayOf({way,side,from,much=1}:Goes){
   // It is never quite on its path and never looks quite along it. For the next step it goes where it looks, and after that it
   // comes back to the path. So who comes from ahead does not follow every step it makes to the side.
   if(t>now){
-   const a=planned(min(now,walks)),b=planned(min(t,walks)),less=Math.exp((now-t)/1.5),x=here.x-a.x,z=here.z-a.z,turn=b.turn+near(here.turn-a.turn)*Math.exp((now-t)/.6)
-   const far=off(b,x*cos(a.turn)-z*sin(a.turn),less*(x*sin(a.turn)+z*cos(a.turn))),d=goneBy(min(t,walks),much)-goneBy(min(now,walks),much),soon=here.turn+spin*min(t-now,.9),there=off({...here,turn:(here.turn+soon)/2},d,0),w=ease((t-now-.25)/1.2)
+   const a=planned(min(now,walks)),b=planned(min(t,walks)),x=here.x-a.x,z=here.z-a.z,less=Math.exp((now-t)/(wide?.8:1.5)),turn=b.turn+near(here.turn-a.turn)*Math.exp((now-t)/.6)
+   const far=off(b,x*cos(a.turn)-z*sin(a.turn),less*(x*sin(a.turn)+z*cos(a.turn))),d=goneBy(min(t,walks),much)-goneBy(min(now,walks),much),soon=here.turn+spin*min(t-now,wide?.3:.9),there=off({...here,turn:(here.turn+soon)/2},d,0),w=ease((t-now-.25)/1.2)
    p={x:mix(there.x,far.x,w),z:mix(there.z,far.z,w),turn:soon+near(turn-soon)*w}}
   const d=goneBy(max(t,walks),much)-goneBy(max(now,walks),much);return off(p,t<now?goneBy(t,much)-goneBy(now,much):d,0)}
  // He comes from ahead and from the side, and turns in beside it.
@@ -193,13 +196,14 @@ export function team(world:T.Object3D,course:Course,low:boolean){
      const t=(tick-out.of)/120
      if(!out.way&&t>=2.95&&t<3.6){
       const w=wayGone(course,...out.from),[metres,beside]=gotTo(w.path,s[1],s[2]),much=clip(metres/goneBy(t),.7,1.2),now:Place={x:s[1],z:-s[2],turn:PI/2-s[3]}
-      if(beside<2.6){
+      const wide=beside>2.6
+      if(beside<3.6){
        // Never between the lens and the horse, so mostly from the far side: there one sees his face when he looks up. Then from as
        // far round as there is ground. Where he would stand in the picture everywhere he stays at the gate.
-       const lens=w.shot?.at;let best:[number,number]|undefined,least=.15
-       for(const from of [1.0,.75,1.3,.5,.3,.12])for(const side of [1,-1]){const q=wayOf({way:w.path,side,from,much}),p=q.tomek(t,now);let r=9;for(let u=2.9;u<meets+2.4;u+=.4){const {x,z}=p(u);r=min(r,free(course,x,-z),58.6-abs(z),43.8-abs(x))}
+       const lens=w.shot?.at,ring=floorOf(course);let best:[number,number]|undefined,least=.15
+       for(const from of [1.0,.75,1.3,.5,.3,.12])for(const side of [1,-1]){const q=wayOf({way:w.path,side,from,much,wide}),p=q.tomek(t,now);let r=9;for(let u=2.9;u<meets+2.4;u+=.4){const {x,z}=p(u);r=min(r,free(course,x,-z),58.6-z,ring.north-.4+z,ring.half-.2-abs(x))}
         const hides=lens?covers(q,lens,t,now):0;if(r>.45&&hides<least){least=hides;best=[side,from]}}
-       if(best){out.side=best[0];out.way=wayOf({way:w.path,side:best[0],from:best[1],much})}
+       if(best){out.side=best[0];out.way=wayOf({way:w.path,side:best[0],from:best[1],much,wide})}
       }
      }
      if(!parted.on&&out.way&&t>=2.95&&t<9.4&&feels('tomek')&&packOf('tomek')&&s[4]<4.6)return meet(t,s,s[27],eye)

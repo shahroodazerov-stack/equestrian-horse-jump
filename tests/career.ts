@@ -88,7 +88,7 @@ ok.equal(world.riders.length,people(5).riders.length);ok.ok(world.riders.every(q
  ok.deepEqual(ranking(w,at,[p(at,60)]).map(q=>q.id),[2,0,1])
 }
 // --- Results of a class -----------------------------------------------------------
-const cls=(kind:Class['kind'],stages=1,more:Partial<Class>={}):Class=>({kind,name:kind,day:1,tall:140,purse:100000,fee:0,points:100,need:140,stages,...more}),row=(id:number,...r:Row['r']):Row=>({id,h:'Horse',r})
+const cls=(kind:Class['kind'],stages=1,more:Partial<Class>={}):Class=>({kind,name:kind,day:1,tall:140,purse:100000,fee:0,points:100,need:140,stages,...more}),row=(id:number,...r:Row['r']):Row=>({id,h:'Horse',r});
 {
  const gp=cls('grandprix',2),rows=[row(1,[0,70,0],[4,38,0]),row(2,[0,72,0],[0,41,0]),row(3,[4,66,0]),row(4,[0,71,0],[0,40,0]),row(5,[0,20,1]),row(6,[4,69,0])]
  ok.deepEqual(standings(gp,rows).map(q=>[q.row.id,q.place]),[[4,1],[2,2],[1,3],[3,4],[6,5],[5,0]])
@@ -197,10 +197,10 @@ console.log('Weak rider  ',ranks(weak).join(' '),'cash',weak.cash.join(' '),'rid
 console.log('Fair rider  ',ranks(fair).join(' '),'cash',fair.cash.join(' '),'rides',fair.rides,'first star after',fair.first)
 console.log('Strong rider',ranks(strong).join(' '),'cash',strong.cash.join(' '),'rides',strong.rides,'first star after',strong.first)
 ok.ok(weak.low>=limit,'A weak season never ends the game: '+weak.low);ok.ok(weak.c.state!.log.length>60,'A weak rider keeps riding')
-// One career has luck: over eight of them it comes after 36 to 132 rides, and after 49 in the middle, before the
-// Grands Prix had first lines of their own as well as since. So the middle one of three counts.
-const stars=[fair.first,...[23,24].map(seed=>play(seed,{rail:.035,gain:.015},2).first)].sort((a,b)=>a-b)
-ok.ok(stars[1]>8&&stars[1]<55,'The first star comes within the first hours, not at once: '+stars)
+// One career has luck: over eight of them it comes after 37 to 58 rides, and after 48 in the middle, before the
+// Grands Prix had first lines of their own as well as since. So the middle one of five counts.
+const stars=[fair.first,...[23,24,25,26].map(seed=>play(seed,{rail:.035,gain:.015},2).first)].sort((a,b)=>a-b)
+ok.ok(stars[2]>8&&stars[2]<55,'The first star comes within the first hours, not at once: '+stars)
 ok.ok(Math.min(...ranks(fair).filter(n=>n))<130,'A fair rider climbs');ok.ok(ranks(fair)[0]>110,'and not in one season')
 ok.ok(ranks(strong).at(-1)!<40&&ranks(strong)[0]>60,'A strong rider needs years for the top');ok.ok(strong.cash[0]<150000,'Money stays tight in the first season')
 ok.ok(strong.c.state!.market.length===6&&strong.c.state!.market[5].scope>=160,'A proven rider is shown a horse for the largest classes');ok.equal(y0.market.length,5)

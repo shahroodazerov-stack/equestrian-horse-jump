@@ -11,6 +11,7 @@ Pictures: 420 (`real/falsterbo/sources.tsv`), an aerial picture taken during the
 - Gate end: the clock house, 30 m long, white boards, a balcony with a restaurant over the last of eight rows, red geraniums; the gate with a white arch beside it.
 - Left: the terrace of the guests under white halls, boxes with flowers on its edge.
 - Far end: rows of planks, two boxes one on the other for the judges, the screen behind the last row.
+- Round it: behind the rings of sand, 172 m from the middle of the lawn, the heath ends at a closed wood of birch, oak and Scots pine; the same wood again behind the far end at 138 m. In between single trees, parked cars and the lawns behind the guests.
 - Colours: grey timber, dark green boards, white. Everything is built by the club and used every summer.
 
 ## The courses

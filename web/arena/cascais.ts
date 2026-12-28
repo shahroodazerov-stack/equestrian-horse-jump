@@ -21,7 +21,7 @@ import {backstage,cable,crewCorner,edge,gear,lift,mike,press,remote,speaker,stew
 import type {Stage} from './real/stage'
 import {litRoof,litWall} from './real/uplight'
 import {flags,lampBar,lenses,scaffoldStand,tower,truss,type Lens,type Pole} from './real/truss'
-import {flat,outlineOf,slabs,under,yard,type Lid} from './real/yard'
+import {atHome,flat,outlineOf,slabs,under,yard,type Lid} from './real/yard'
 import {boardsAt,houseOf,letter} from './sponsors'
 import {paint} from './surfaces'
 
@@ -54,7 +54,7 @@ const warm:readonly Corner[]=[[60,17],[66,13.5],[74,16],[91,26],[107,36.5],[109,
 const hired=[{z0:-25.4,z1:6.6},{z0:11.2,z1:46}] as const
 function stand(k:Work,s:Stage,part:number){
  const {b}=k,{z0,z1}=hired[part],w=z1-z0,x=-36.3;const shell=(u:number,j:number)=>{const q=lot([floor(u*2.2),j,part+15]);return q<.42?0xe6e5df:q<.72?0xb3262a:q<.84?0xd9a526:q<.92?0xc9581f:0x8d9194}
- scaffoldStand(k,{x,z:(z0+z1)/2,yaw:PI/2,w,rows:8,seat:shell,full:[.93,1][part],seed:291+part,skirt:blue,first:1.15,up:.36,back:.82,aisles:part?[-9.2,2.4,11.8]:[-7.4,5.2]})
+ scaffoldStand(k,{x,z:(z0+z1)/2,yaw:PI/2,w,rows:8,seat:shell,full:[1.22,1.28][part],seed:291+part,skirt:blue,first:1.15,up:.36,back:.82,aisles:part?[-9.2,2.4,11.8]:[-7.4,5.2]})
  const f=new Face(b,x,0,(z0+z1)/2,PI/2);if(!k.low)for(let i=0;i<floor(w/7.6);i++){const u=-w/2+3.8+i*7.6,face=k.print.face('cloth of the stand '+i%3,420,96,(c,W,H)=>{c.fillStyle='#24427f';c.fillRect(0,0,W,H);if(i%3===1)letter(c,houseOf(s.site),W,H,.5,.9);else word(c,i%3?'CASCAIS':'MANUEL POSSOLO',W/2,H*.54,H*(i%3?.62:.46),'#eef0ea',i%3?'700':'500',.10)});k.print.quad(f.at(u-2,.22,.13),f.at(u+2,.22,.13),f.at(u+2,1.06,.13),f.at(u-2,1.06,.13),face)}
 }
 // The steps belong to the ground all year: poured concrete, grey and streaked, with a wall behind and posts that carry a beam.
@@ -200,6 +200,9 @@ function behind(k:Work){
  // Boxes for the horses under blue-green cloth, ten rows beside the road behind the trees.
  const T=paint('canvas',0x3f7f84),W=paint('canvas',0xe6e6e0),f=new Face(b,78,0,-46,-.42);for(let i=0;i<4;i++)for(let j=0;j<3;j++){if(i===3&&j===2)continue;const u=-14+i*8.2,o=26-j*25;f.box(W,u-2.7,u+2.7,0,2.5,o-22,o,'bt');for(const e of [-1,1])b.quad(T,...(e>0?[f.at(u+2.8,2.5,o),f.at(u+2.8,2.5,o-22),f.at(u,3.5,o-22),f.at(u,3.5,o)]:[f.at(u-2.8,2.5,o-22),f.at(u-2.8,2.5,o),f.at(u,3.5,o),f.at(u,3.5,o-22)]) as [P3,P3,P3,P3])}
  lorry(k,-57.6,0,16.5,0,0xeceae4,0x2c3f63);lorry(k,-57.2,0,36.5,.02,0xdfe1df,0x243a66);lorry(k,-69.6,0,-7,PI,0xeeece6,0x9b2f2c)
+ // The lamps of the avenue behind the steps: a slim mast that parts into two bows, some with one. From the ring one sees the bows over the last row.
+ const post=paint('steel',0xb4b9ba),head=paint('steel',0xd9dcda);for(let i=0;i<7;i++){const x=-57.4-.4*lot([i,1,52]),z=-26+12.6*i+1.4*lot([i,2,52]),h=9.4+.5*lot([i,3,52]),yaw=.10*(lot([i,4,52])-.5);b.pipe(post,[[x,0,z],[x,h-1.5,z]],.055,low?4:7)
+  for(const e of i%3===1?[1]:[-1,1]){const at=(t:number):P3=>[x+.4*yaw*t,h-1.5+1.5*Math.sin(t*1.9)/Math.sin(1.35),z+e*(2.3*t*t+.25*t)],n=low?3:7;b.pipe(post,Array.from({length:n+1},(_,j)=>at(.86*j/n)),.034,low?3:5);const q=at(.90);b.slab(head,q[0],q[1]+.01,q[2]+e*.18,.20,.10,.62,'')}}
  for(let i=0;i<(low?10:46);i++){const r=(j:number)=>lot([i,j,51]);k.person(-64+8.6*r(1),.03,-26+88*r(2),false,r(3)<.5?0:PI)}
 }
 const marks=(s:Stage):Panel[]=>{
@@ -224,7 +227,8 @@ function atWork(k:Work,s:Stage,G:Put[]){
  cable(k,[[-35.9,-1.2],[-36.0,-12],[-35.7,-22],[-35.0,-28.6]],{y:.02,r:.012,seed:4});cable(k,[[33.0,16.6],[34.1,14],[34.2,8]],{y:.03,r:.010,seed:7})
  G.push({kind:'ambulance',x:33.2,z:61.2,yaw:-1.95},{kind:'golf',x:25.6,z:61.6,yaw:-1.6},{kind:'quad',x:21.6,z:62.6,yaw:2.2},{kind:'cone',x:21.0,z:60.9,yaw:1},{kind:'cone',x:11.0,z:61.6,yaw:2},{kind:'barrow',x:-29.6,z:38.0,yaw:.5})
 }
-function* whole(s:Stage){
+function* whole(asked:Stage){
+ const s=atHome(asked,29)
  const lens:Lens[]=[],lids:Lid[]=[{x:45,z:8.6,w:20,d:68.6,y:6.3},{x:14.8,z:62.8,w:11,d:3.4,y:5.8}],open=under(lids),f=s.floor
  const base=yard(s,291,open);ground(base.k,s);planter(base.k,f);base.end();yield
  for(const i of [0,1]){const y=yard(s,292+i,open);stand(y.k,s,i);y.end();yield}
@@ -255,7 +259,7 @@ function growth():Plant[]{
  for(const [x,z,h] of [[-19.2,65.6,13.2],[-11.4,66.9,14.4],[1.9,65.9,12.2],[28.2,65.8,11.8]] as const)out.push({kind:'cypress',x,y:0,z:z+clear(x),w:h*.16,h,yaw:x,tint:.60+.2*r(x,1)})
  for(let i=0;i<8;i++){const x=[-26,-18,-10,-4,3.6,25,30.6,34.5][i],h=6.2+3.0*r(i,4);out.push({kind:i%3?'olive':'pine',x:x+1.2*r(i,2),y:0,z:65.4+1.6*r(i,3)+clear(x+1),w:h*(.62+.14*r(i,5)),h,yaw:i*2.3,tint:.60+.22*r(i,6)})}
  // Norfolk pines look over everything on three sides, planted when the villas were built.
- for(const [x,z,h,n] of [[-68,-24,19,0],[-74,41,17.5,1],[47,90,18.5,0],[-38,88,16.5,1],[118,24,20,0],[24,-92,18,1]] as const)out.push({kind:'pine',name:'norfolk'+n,x,y:0,z,w:h*.42,h,yaw:x,tint:.95})
+ for(const [x,z,h,n] of [[-68,-24,19,0],[-74,41,17.5,1],[47,90,18.5,0],[-38,88,16.5,1],[118,24,20,0],[24,-92,18,1]] as const)out.push({kind:'pine',name:'norfolk'+n,x,y:0,z,w:h*.45,h,yaw:x,tint:.62+.16*r(x,31)})
  for(const [x,z,h,n] of [[-61,-35,13.5,1],[-59.4,-44,12,0],[-71,56,14,2],[-64,72,12.8,0],[62,71,14.8,2],[70,75,13,1],[112,40,15,2],[108,18,13.6,0],[97,14,14.4,1],[84,8,13,2]] as const)out.push({kind:'pine',name:'macro'+n,x,y:0,z,w:h*[.50,.66,.42][n],h,yaw:x*1.7,tint:.84+.22*r(x,1)})
  // The green wall behind the steps.
  for(let i=0;i<34;i++){const h=5.2+2.2*r(i,7);out.push({kind:'cypress',x:-54.6-.5*r(i,8),y:0,z:-32+2.5*i,w:h*(.42+.1*r(i,9)),h,yaw:i,tint:.66+.24*r(i,10)})}
@@ -266,4 +270,5 @@ function growth():Plant[]{
  return out
 }
 export const cascais:Setting={fair:null,whole,
- land:{keep:(x,z,h)=>!(x>-66&&x<59&&z>-59&&z<70&&(abs(x)<57||h<14)),plants:growth(),lawn:0x4f6a34,field:0x68703f,soil:0x9b8868}}
+ // The white tower at the marina is white. The roofs on the ridge are old tiles under pines: one sees a gable here and there, no row of them.
+ land:{town:b=>{const x=b.p[0],z=b.p[1],D=hypot(x,z);if(b.n==='Edificio Onda Branca')return {...b,h:46,own:{kind:2,walls:[[2,0xe9e8e2] as const],trim:[0xf4f3ee],storey:3.0,deck:[9,0xc9c5bb] as const}};return D>250&&b.h<18&&b.k<3?{...b,h:b.h*(.52+.22*lot([round(x),round(z),7])),own:{...b.own,roofs:[[7,0x8d6350] as const,[7,0x7d5a49] as const,[7,0x9b7560] as const]}}:b},keep:(x,z,h)=>!(x>-66&&x<59&&z>-59&&z<70&&(abs(x)<57||h<14)),plants:growth(),lawn:0x4f6a34,field:0x68703f,soil:0x9b8868}}

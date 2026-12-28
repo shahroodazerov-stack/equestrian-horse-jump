@@ -12,24 +12,41 @@ import json, math, os, sys
 import numpy as np
 from numba import njit, prange
 from PIL import Image
-from scipy.ndimage import gaussian_filter, map_coordinates
+from scipy.ndimage import gaussian_filter, map_coordinates, zoom
 sys.path.insert(0, __file__.rsplit('/', 1)[0])
 from places import PLACES, SITES, LANDS
 
 # The pictures were graded to please. Bring them back to measured reflectance.
 # Places on the open sea: the arena draws that water itself, so the picture is clear where it lies.
 OPEN = ('monaco', 'ramatuelle')
-TONE = dict(athens=(.64, .76, .80), monaco=(.86, .93, .92), rome=(.9, .95, .9))
+TONE = dict(athens=(.64, .76, .80), monaco=(.86, .93, .92), rome=(.9, .95, .9), alula=(.46, .50, .93))
 # Above Monaco the limestone lies bare in cliffs and gullies between the scrub, and below them the hillside is built up to the last terrace.
 LIME = dict(monaco=1.)
 # A white town on its hill: where it stands, in degrees, and how far it reaches along and across, in metres.
 WHITE = dict(vejer=(36.2524, -5.9660, 520., 330.))
 # Seen from orbit in late summer, when the fields are burnt. The tour at Vejer rides from February to April: then they are green, with brown between.
 SPRING = dict(vejer=.82)
+# Pictures from orbit are taken in high summer and wash scrub out to straw. Against a photo from the ring the slopes are half as light and
+# nearly grey. Only bare rock, a quarry for instance, keeps most of its light.
+SCRUB = dict(athens=(.50, .62, .52))
+# Sand and sandstone come out of the same pictures pink and green, most of the sand burnt out. Only how light they are is worth keeping: the
+# lightness at the fifth, fiftieth and ninety-fifth hundredth, and the colour from dark rock to sand, measured on photographs from the ring.
+DESERT = dict(alula=((.11, .17, .25), (1.30, .92, .66), (1.25, .97, .66)))
 HALF, PAD, ROWS, SS = 6112, 16, 512, 2      # half a turn, its margins, height, samples
 CIRC = 40075016.7
 lin = lambda c: np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)
 srgb = lambda c: np.where(c <= .0031308, c * 12.92, 1.055 * np.maximum(c, 1e-9) ** (1 / 2.4) - .055)
+
+
+def scrub(rgb, light, grey, rock):
+    y = rgb @ np.array([.21, .72, .07], 'f4'); t = np.clip((y - .36) / .20, 0, 1); t = t * t * (3 - 2 * t)
+    q = rgb * (1 - grey * (1 - .5 * t))[..., None] + (y * grey * (1 - .5 * t))[..., None] * np.array([1.05, 1.01, .84], 'f4')
+    return q * (light + (rock - light) * t)[..., None]
+
+
+def desert(rgb, solid, out, dark, sand):
+    y = rgb @ np.array([.21, .72, .07], 'f4'); y = np.interp(y, np.percentile(y[solid], (5, 50, 95)), out).astype('f4'); t = np.clip((y - out[1] * .8) / (out[2] - out[1]), 0, 1)[..., None]
+    return y[..., None] * (np.array(dark, 'f4') * (1 - t) + np.array(sand, 'f4') * t)
 
 
 def mosaic(tiles, kind, z, lat, lon, reach):
@@ -126,7 +143,7 @@ def march(bearing, columns, rows, e0, e1, eye, N, nf, F, ff, wood, rock, scrub, 
             near = max(abs(e), abs(n)) < 8600.
             if near: w = pick(wood, mf, e, n); r = pick(rock, mf, e, n); s = pick(scrub, mf, e, n)
             else: w = pick(wood2, mf2, e, n); r = pick(rock2, mf2, e, n); s = pick(scrub2, mf2, e, n)
-            home = 0.; k = pick(built, mf, e, n) * smooth(400., 230., h0) if lime > 0. and near and d < 5200. else 0.
+            home = 0.; k = pick(built, mf, e, n) * (smooth(250., 105., h0) if lime > .1 else smooth(400., 230., h0)) if lime > 0. and near and d < 5200. else 0.
             if k > .05 and h0 > 2.: home = house(e, n, k)
             if lime < .1 and home > 11.: home = 11. + (home - 11.) * .25
             if home > 0.: w = 0.; r = 0.; s = 0.
@@ -159,7 +176,13 @@ def march(bearing, columns, rows, e0, e1, eye, N, nf, F, ff, wood, rock, scrub, 
                         g_ = dice(math.floor(home * 731.), 3, 11); p_ = dice(math.floor(home * 731.), 5, 12)
                     else:
                         lean = math.hypot(ground(e + 24., n, d, N, nf, F, ff) - ground(e - 24., n, d, N, nf, F, ff), ground(e, n + 24., d, N, nf, F, ff) - ground(e, n - 24., d, N, nf, F, ff)) / 48.
-                        g_ = lime * smooth(.86, 1.02, lean + .13 * wrap(G, e / 5.3, n / 5.3) + .20 * wrap(B, (e + n) / 2.6, h0 / .55) + .30 * wrap(B, n / .5, e / .5) - .42 * smooth(.35, .8, wrap(C, e / .31, n / .31))) * smooth(140., 330., h0 + 60. * wrap(G, e / 14., n / 14.)); flute = wrap(B, (e - n) / .34, h0 / 3.4); bed = wrap(B, (e + n) / 5.2, h0 / .42); p_ = 1.12 + .20 * wrap(G, (e + n) / 9., h0 / .9) + .20 * bed + (.17 + .16 * smooth(1.2, 2.6, lean)) * flute + .16 * wrap(B, n / .2, e / .2) - .40 * smooth(.9, 1.9, flute) - .30 * smooth(1.0, 1.9, bed); rust = .55 * smooth(.35, 1.5, wrap(G, (e + n) / 3.4, h0 / 9.)) * smooth(1.1, 2.4, lean)
+                        # Along the wall one counts by the angle at which it is seen: every face of it looks at the harbour.
+                        z_ = a * 1560.; crag = smooth(1.5, 2.6, lean)
+                        g_ = lime * smooth(.94, 1.03, lean + .16 * wrap(G, z_ / 5.3, h0 / 5.3) + .22 * wrap(B, z_ / 1.3, h0 / .8) + .16 * wrap(B, z_ / .4, h0 / .3) - .30 * smooth(.35, .8, wrap(C, e / .31, n / .31)) * (1 - crag)) * smooth(140., 330., h0 + 60. * wrap(G, e / 14., n / 14.))
+                        flute = wrap(B, z_ / .30, h0 / 1.05); bed = wrap(G, z_ / 13., h0 / .62 + 5. * wrap(G, z_ / 60., h0 / 60.)); crack = smooth(.20, .02, abs(wrap(B, z_ / .74, h0 / 3.1))) * smooth(-.5, .7, wrap(G, z_ / 10., h0 / 8.))
+                        p_ = 1.04 + .09 * wrap(G, z_ / 9., h0 / 2.4) + (.05 + .10 * crag) * flute + .11 * wrap(B, z_ / .11, h0 / .13) - .50 * crag * crack - .30 * smooth(1.0, 1.7, bed) + .08 * smooth(.6, 1.4, -bed)
+                        # Holm oak and juniper hold on along the ledges.
+                        g_ *= 1 - .92 * smooth(1.25, 1.75, bed + .35 * wrap(B, z_ / .5, h0 / .3)); rust = .62 * smooth(.75, 1.8, wrap(G, z_ / 3.4, h0 / 5.) + .3 * wrap(B, z_ / .5, h0 / .6)) * crag
                         # Scrub and holm oak are nearly black against the stone.
                         y = min(.085, .3 * cr + .6 * cg + .1 * cb) * (.34 + 1.10 * wrap(C, e / .31, n / .31)) * (1 + .20 * wrap(T, e / .31, n / .31)); f_ = (1 - g_) * .86; cr = cr * (1 - f_) + f_ * y * .80; cg = cg * (1 - f_) + f_ * y * .88; cb = cb * (1 - f_) + f_ * y * .50
                         p_ = max(.35, p_); cr = cr * (1 - g_) + g_ * .205 * p_ * (1 + .10 * rust); cg = cg * (1 - g_) + g_ * .198 * p_ * (1 - .16 * rust); cb = cb * (1 - g_) + g_ * .178 * p_ * (1 - .42 * rust)
@@ -210,9 +233,14 @@ def masks(sat, frame, H, hf, tall, bare=1.):
 
 def render(tiles, out, name):
     lat, lon, eye, north = PLACES[name]; N, nf = mosaic(tiles, 'dem', 13, lat, lon, 13000); F, ff = mosaic(tiles, 'dem', 11, lat, lon, 75000)
-    N = gaussian_filter(N, .9); F = gaussian_filter(F, .6); site = LANDS.get(name) or SITES.get(name, {}); snow = site.get('snow', (0., 0.)); sea = name in OPEN or site.get('coast', False); start = site.get('near', 690.) if site else 190.
+    N = gaussian_filter(N, .9); F = gaussian_filter(F, .6); site = LANDS.get(name) or SITES.get(name, {}); snow = site.get('snow', (0., 0.)); sea = name in OPEN or site.get('coast', False); start = site.get('near', 690.) if site else 190.; open_ = site.get('clear', 0); open_ = float(site.get('band', 0) if isinstance(open_, list) else open_)   # a list is a box of the survey, band says the same for the horizon
     # The Tete de Chien over Monaco, a wall of a hundred and fifty metres, and the lower beds below it.
-    if name == 'monaco': N = cliffs(N, nf, -1650., 150., 1500., ((382., 528., 17., .94), (215., 296., 22., .62)))
+    # It is a tower that stands alone, then a notch, then a second, longer wall under the ridge; right and left of them the slope is only steep.
+    if name == 'monaco':
+        N = zoom(N, 2, order=1, grid_mode=True, mode='nearest'); nf = np.array([2 * nf[0] + .5, 2 * nf[1] + .5, 2 * nf[2], nf[3] / 2]); N = gaussian_filter(N, 1.)
+        y, x = np.mgrid[0:N.shape[0], 0:N.shape[1]].astype('f4'); e = (x - nf[0]) / nf[2]; n = -(y - nf[1]) / nf[2]; hill = lambda E, M, R, Q, turn=0.: np.exp(-(np.hypot(((e - E) * math.cos(turn) + (n - M) * math.sin(turn)) / R, ((n - M) * math.cos(turn) - (e - E) * math.sin(turn)) / Q) ** 4))
+        N = N + 52. * hill(-1560., -352., 95., 92.) - 62. * hill(-1500., -238., 130., 27., .35) + 16. * hill(-1500., -120., 130., 78., .6)
+        N = cliffs(N, nf, -1545., -345., 215., ((352., 500., 9., .96),)); N = cliffs(N, nf, -1445., -130., 175., ((402., 530., 12., .90),), 11); N = cliffs(N, nf, -1330., -330., 330., ((205., 262., 20., .55),), 13)
     if site.get('level'): # the survey from orbit measured the roofs of the town
         k = site['level']; base_ = float(np.median(N[int(nf[1]) - 20:int(nf[1]) + 20, int(nf[0]) - 20:int(nf[0]) + 20])); N = np.where(N < .6, N, base_ + (gaussian_filter(N, 6) - base_) * k).astype(N.dtype)
     # Lakes the radar could not read: latitude, longitude and radius in metres.
@@ -240,7 +268,7 @@ def render(tiles, out, name):
     m0 = masks(S0, s[0][1], N, nf, tall, dict(monaco=.62).get(name, 1.))
     if lakes: m0 = [(m * (1 - k)).astype('f4') for m in m0]
     m1 = masks(S1, s[1][1], F, ff, tall, dict(monaco=.62).get(name, 1.))
-    shade = 1 - np.clip((gaussian_filter(N, 7) - N) / 60, -.12, .5); shade = shade.astype('f4')
+    shade = 1 - np.clip((gaussian_filter(N, 14 if name == 'monaco' else 7) - N) / 60, -.12, .5); shade = shade.astype('f4')
     lime = LIME.get(name, .01 if name in WHITE else 0.)
     # Whatever is pale or red from above and not too steep has a roof on it.
     st = lambda a, b, v: (lambda t: t * t * (3 - 2 * t))(np.clip((v - a) / (b - a), 0, 1)); built = gaussian_filter(np.maximum(st(.10, .20, S0.mean(0)), st(.02, .10, S0[0] - S0[1])) * (1 - m0[0]) * (1 - m0[1]), 2.2).astype('f4') if lime else np.zeros((2, 2), 'f4'); built = np.clip(built * 1.7, 0, 1).astype('f4')
@@ -249,13 +277,15 @@ def render(tiles, out, name):
         built = (built * 0 + gaussian_filter(st(1.12, .82, np.hypot(e / R, n / Q)) * st(.06, .13, S0.mean(0)), 1.4)).clip(0, .92).astype('f4')
     G = tileable(2048, 1, 6, 8, True, .55); B = tileable(1024, 2, 24, 5, False, .6); C, T = crowns(1024, 3, 5200)
     tree = dict(calgary=15., athens=7., monaco=8.).get(name, 12.); arg = (N, nf, F, ff, *m0, s[0][1], *m1, s[1][1], S0, s[0][1], S1, s[1][1], S2, s[2][1], shade, G, C, B, T, tree)
-    A, M = march(math.radians(north), 1440, 720, math.radians(-2), math.radians(30), eye, *arg, start, 78000., sea, *map(float, snow), float(site.get('clear', 0)), lime, built); high = 32 * (1 - np.argmax(A[..., 3].any(1)) / 720) - 2
-    e0, e1 = -1.2, high * 1.04 + .4; A, M = march(math.radians(north), HALF * 2 * SS, ROWS * SS, math.radians(e0), math.radians(e1), eye, *arg, start, 78000., sea, *map(float, snow), float(site.get('clear', 0)), lime, built)
+    A, M = march(math.radians(north), 1440, 720, math.radians(-2), math.radians(30), eye, *arg, start, 78000., sea, *map(float, snow), open_, lime, built); high = 32 * (1 - np.argmax(A[..., 3].any(1)) / 720) - 2
+    e0, e1 = -1.2, high * 1.04 + .4; A, M = march(math.radians(north), HALF * 2 * SS, ROWS * SS, math.radians(e0), math.radians(e1), eye, *arg, start, 78000., sea, *map(float, snow), open_, lime, built)
     k = lambda a: a.reshape(ROWS, SS, HALF * 2, SS, 4).mean((1, 3)); cover = k(A)[..., 3]; A = k(np.dstack([A[..., :3] * A[..., 3:], A[..., 3]])); M = k(M * A.repeat(SS, 0).repeat(SS, 1)[..., 3:] ** 0 * 1.)
     w = np.maximum(cover, 1e-3)[..., None]; rgb = A[..., :3] / w; form = M / w
     # Let colour and distance run on past the skyline, for clean filtering.
     solid = cover > .5; first = np.argmax(solid, 0); r = np.arange(ROWS)[:, None]; src = np.where(r < first, first, r); c = np.arange(HALF * 2)[None]; rgb = rgb[src, c]; form = form[src, c]
     print(name, 'rises to %.1f degrees' % high, 'mean', rgb[solid].mean(0).round(3), flush=True)
+    if name in SCRUB: rgb = scrub(rgb, *SCRUB[name])
+    if name in DESERT: rgb = desert(rgb, solid, *DESERT[name])
     def fold(a): a = np.concatenate([a[:, -PAD:], a, a[:, :PAD]], 1); return np.concatenate([a[:, :HALF + 2 * PAD], a[:, HALF:HALF * 2 + 2 * PAD]], 0)
     pic = np.dstack([srgb(np.clip(rgb * 1.6, 0, 1)), cover]); Image.fromarray((fold(pic) * 255 + .5).astype('u1')).save(f'{out}/{name}.webp', quality=dict(monaco=88).get(name, 80), alpha_quality=90, method=6, exact=True)
     # The normal in the frame of the arena: x to the right of north, z towards the south.

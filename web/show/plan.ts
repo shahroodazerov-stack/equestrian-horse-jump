@@ -10,12 +10,13 @@ const {sin,cos,min,max,abs,hypot,round,floor,ceil,PI}=Math
 // A map of the free metres round every point, up to four of them: the fences with
 // their wings, the boards, and whatever else stands there.
 export type Free=(x:number,y:number)=>number
-const W=179,H=239,most=4
+const most=4
 export function chart(c:Course,things:readonly {x:number,z:number,r:number}[]=[]):Free{
- const m=new Float32Array(W*H),f=floorOf(c)
- for(let j=0;j<H;j++)for(let i=0;i<W;i++)m[j*W+i]=f.outline?min(most,inside(f,i/2-44.5,59.5-j/2)-1.3):min(most,f.half-.3-abs(i/2-44.5),j/2-59.5+f.south-.4,f.north-.4-(j/2-59.5))
+ // It is as large as the ring, and never less than a field. Where the rail is no rectangle it says itself how near it is.
+ const f=floorOf(c),X=max(44.5,ceil(f.half+1)+.5),S=max(59.5,ceil(f.south)+.5),W=round(X*4)+1,H=round((S+max(59.5,ceil(f.north+1)+.5))*2)+1,m=new Float32Array(W*H)
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++)m[j*W+i]=f.outline?min(most,inside(f,i/2-X,S-j/2)-1.3):min(most,f.half-.3-abs(i/2-X),j/2-S+f.south-.4,f.north-.4-(j/2-S))
  const put=(x:number,y:number,reach:number,from:(x:number,y:number)=>number)=>{
-  for(let j=max(0,ceil((y-reach+59.5)*2));j<H&&j/2-59.5<=y+reach;j++)for(let i=max(0,ceil((x-reach+44.5)*2));i<W&&i/2-44.5<=x+reach;i++){const d=from(i/2-44.5,j/2-59.5);if(d<m[j*W+i])m[j*W+i]=d}
+  for(let j=max(0,ceil((y-reach+S)*2));j<H&&j/2-S<=y+reach;j++)for(let i=max(0,ceil((x-reach+X)*2));i<W&&i/2-X<=x+reach;i++){const d=from(i/2-X,j/2-S);if(d<m[j*W+i])m[j*W+i]=d}
  }
  for(const t of things)put(t.x,-t.z,t.r+most,(x,y)=>hypot(x-t.x,y+t.z)-t.r)
  for(const g of c.g)if(g.k){
@@ -23,7 +24,7 @@ export function chart(c:Course,things:readonly {x:number,z:number,r:number}[]=[]
   put(x0,y0,hypot(g.l/2,half)+most,(x,y)=>{const a=abs((x-x0)*g.d[0]+(y-y0)*g.d[1])-g.l/2,s=abs((x-x0)*g.d[1]-(y-y0)*g.d[0])-half;return a>0&&s>0?hypot(a,s):max(a,s)})
  }
  return (x,y)=>{
-  const u=(x+44.5)*2,v=(y+59.5)*2;if(!(u>=0&&v>=0&&u<W-1&&v<H-1))return -1
+  const u=(x+X)*2,v=(y+S)*2;if(!(u>=0&&v>=0&&u<W-1&&v<H-1))return -1
   const i=u|0,j=v|0,a=u-i,b=v-j,k=j*W+i
   return (m[k]*(1-a)+m[k+1]*a)*(1-b)+(m[k+W]*(1-a)+m[k+W+1]*a)*b
  }
@@ -86,10 +87,13 @@ export const home:Wish={long:42,tight:d=>d<1?1/15:d<2.5?1/10:1/7.4,like:2.4,leas
 // In a narrow hall a finish may lie eleven metres before the boards. There he is taken back at
 // once and comes round in less than six metres.
 const short:Wish={...home,tight:d=>d<1?1/12:d<2?1/8:1/5.8,like:2,sharp:7.4/5.8}
+// Where even that ends at the boards, as on the quay at Monaco, he turns once more as soon as he trots, after ten metres.
+const snug:Wish={...short,tight:d=>d<1?1/12:d<2?1/8:d<10?1/5.8:1/4.4,like:1.8,sharp:7.4/4.4}
 // `wide` is what he may leave the way by, and `tight` says that it is the short one.
 export function after(free:Free,x:number,y:number,a:number,many=1,wide=0):{list:Way[],tight:boolean}{
  const near=(x:number,y:number)=>free(x,y)-wide,list=ways(near,x,y,a,home,many);if(list[0].room+wide>home.least)return {list,tight:false}
- const other=ways(near,x,y,a,short,many),tight=other[0].room>list[0].room;return {list:tight?other:list,tight}
+ const other=ways(near,x,y,a,short,many),tight=other[0].room>list[0].room,best=tight?other:list;if(best[0].room+wide>1.4)return {list:best,tight}
+ const last=ways(near,x,y,a,snug,many);return last[0].room>best[0].room?{list:last,tight:true}:{list:best,tight}
 }
 
 // --- The lane --------------------------------------------------------------------
@@ -98,34 +102,43 @@ export function after(free:Free,x:number,y:number,a:number,many=1,wide=0):{list:
 // room that hardly swings. 1 is the side where x is above zero.
 export type Side=1|-1
 export type Lane={way:P[],room:number,side:Side}
-const inner=8,fine=.2,turn=9
+const inner=8,fine=.2,turn=9,begins=9
+// A real ring has a bow for its short side, or corners cut away. There the lane may begin later and turn in earlier, by as
+// much as `late` metres.
+const late=44
 export function lane(free:Free,side:Side,f=floorAt()):Lane{
- const outer=f.half-2.6,like=f.half-5,first=side>0?13-f.south:f.north-13,n=round((outer-inner)/fine)+1,m=f.north+f.south-25,cost=new Float64Array(n*m),from=new Int8Array(n*m)
- const x=(i:number)=>side*(inner+i*fine),v=(j:number)=>first+side*j
+ const outer=f.half-2.6,like=f.half-5,first=side>0?13-f.south:f.north-13,n=round((outer-inner)/fine)+1,m=floor(f.north+f.south-25),cost=new Float64Array(n*m),from=new Int8Array(n*m)
+ const x=(i:number)=>side*(inner+i*fine),v=(j:number)=>first+side*j,want=(space:number)=>5*max(0,2.6-space)**2+60*max(0,1.7-space)**2
+ const real=!!f.outline,ends=real?turn:0,room=new Float32Array(n*(m+2*ends));for(let j=-ends;j<m+ends;j++)for(let i=0;i<n;i++)room[(j+ends)*n+i]=min(3,free(x(i),v(j)))
+ // What the corner costs that leads into the lane at this place, or out of it.
+ const corner=(i:number,j:number,end:1|-1)=>{let sum=0;for(let a=.1;a<PI/2;a+=.1)sum+=want(room[(j+ends+round(end*turn*sin(a)))*n+max(0,i-round((turn-turn*cos(a))/fine))]);return sum*.1*turn}
  for(let j=0;j<m;j++)for(let i=0;i<n;i++){
-  const space=min(3,free(x(i),v(j))),own=5*max(0,2.6-space)**2+60*max(0,1.7-space)**2+.006*(inner+i*fine-like)**2
+  const own=want(room[(j+ends)*n+i])+.006*(inner+i*fine-like)**2
   let best=j?Infinity:0
   if(j)for(let k=-3;k<=3;k++){const q=i+k;if(q<0||q>=n)continue;const w=cost[(j-1)*n+q]+.5*k*k;if(w<best){best=w;from[j*n+i]=k}}
+  if(real&&j<late){const w=corner(i,j,-1)+.3*j;if(!j||w<best){best=w;from[j*n+i]=begins}}
   cost[j*n+i]=best+own
  }
- let i=0;for(let q=1;q<n;q++)if(cost[(m-1)*n+q]<cost[(m-1)*n+i])i=q
- const raw:number[]=[];for(let j=m-1;j>=0;j--){raw[j]=inner+i*fine;i+=from[j*n+i]}
+ let i=0,to=m-1,begin=0;for(let q=1;q<n;q++)if(cost[(m-1)*n+q]<cost[(m-1)*n+i])i=q
+ if(real){let low=Infinity;for(let j=m-late;j<m;j++)for(let q=0;q<n;q++){const w=cost[j*n+q]+.3*(m-1-j);if(w>=low)continue;const all=w+corner(q,j,1);if(all<low){low=all;i=q;to=j}}}
+ const raw:number[]=[];for(let j=to;j>=0;j--){raw[j]=inner+i*fine;const k=from[j*n+i];if(k===begins){begin=j;break}i+=k}
  // Steps of twenty centimetres become a curve.
- const soft=(list:number[],r:number)=>list.map((_,j)=>{let s=0,w=0;for(let k=-r;k<=r;k++){const q=list[min(m-1,max(0,j+k))],f=r+1-abs(k);s+=q*f;w+=f}return s/w})
- let line=soft(soft(raw,3),3)
+ const soft=(list:number[],r:number)=>list.map((_,j)=>{let s=0,w=0;for(let k=-r;k<=r;k++){const q=list[min(list.length-1,max(0,j+k))],f=r+1-abs(k);s+=q*f;w+=f}return s/w})
+ let line=soft(soft(raw.slice(begin),3),3)
  // What the smoothing took from the room is given back, a hand's breadth at a time.
  for(let k=0;k<40;k++){
   let near=false
-  const moved=line.map((q,j)=>{const at=(w:number)=>free(side*w,v(j)),here=at(q);if(here>=1.7)return q;near=true;const o=at(min(outer,q+.3)),i=at(q-.3);return min(outer,max(inner,q+(o===i?0:o>i?.12:-.12)))})
+  const moved=line.map((q,j)=>{const at=(w:number)=>free(side*w,v(begin+j)),here=at(q);if(here>=1.7)return q;near=true;const o=at(min(outer,q+.3)),i=at(q-.3);return min(outer,max(inner,q+(o===i?0:o>i?.12:-.12)))})
   if(!near)break
   line=soft(moved,1)
  }
  const mid:P[]=[]
- for(let j=0;j<m-1;j++)for(const f of [0,step])mid.push([side*(line[j]+(line[j+1]-line[j])*f),v(j+f)])
- mid.push([side*line[m-1],v(m-1)])
+ const last=line.length-1
+ for(let j=0;j<last;j++)for(const f of [0,step])mid.push([side*(line[j]+(line[j+1]-line[j])*f),v(begin+j+f)])
+ mid.push([side*line[last],v(to)])
  // In and out through a wide corner at each end.
- const bend=(end:number,at:number):P[]=>Array.from({length:floor(turn*PI/2/step)},(_,k)=>{const a=(k+1)*step/turn;return [side*(at-turn+turn*cos(a)),v(end<0?0:m-1)+side*end*turn*sin(a)]})
- const way=[...bend(-1,line[0]).reverse(),...mid,...bend(1,line[m-1])]
+ const bend=(end:number,at:number):P[]=>Array.from({length:floor(turn*PI/2/step)},(_,k)=>{const a=(k+1)*step/turn;return [side*(at-turn+turn*cos(a)),v(end<0?begin:to)+side*end*turn*sin(a)]})
+ const way=[...bend(-1,line[0]).reverse(),...mid,...bend(1,line[last])]
  return {way,side,room:min(...way.map(p=>free(p[0],p[1])))}
 }
 

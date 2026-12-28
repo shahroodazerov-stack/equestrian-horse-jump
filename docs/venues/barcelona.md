@@ -2,7 +2,7 @@
 
 The final of the Nations Cups, first week of October, evenings under lamps. Built after the years 2024 and 2025, with the new grandstand.
 
-Pictures: 206 (`real/barcelona/sources.tsv`), the aerial picture of the Institut Cartografic i Geologic de Catalunya.
+Pictures: 378 (`real/barcelona/sources.tsv`), the aerial picture of the Institut Cartografic i Geologic de Catalunya.
 
 ## Measured
 
