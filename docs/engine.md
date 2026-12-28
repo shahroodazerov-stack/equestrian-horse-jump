@@ -43,7 +43,7 @@ Work that comes seldom but in the picture where something happens belongs here t
 
 **Looking while it runs.** F3 shows in a corner how fast the pictures come, what script and the graphics card take, and the parts of the engine by their `EQ_PROFILE` names. The speed test (`?speed`, one click with `tools/speed/`) puts the same into its report.
 
-**Nothing for the first time during a ride.** A shader, a sound or a table that is made when it is first wanted holds the picture just when something happens. What a place needs is made behind the loading screen. Whoever fetches people or things that come later in the ride tells `awaited(promise)` (`web/view/awaited.ts`), and the shaders of the place are made when they are there. Two programs look for what was forgotten:
+**Nothing for the first time during a ride.** A shader, a sound or a table that is made when it is first wanted holds the picture just when something happens. What a place needs is made behind the loading screen. Whoever fetches people or things that come later in the ride tells `awaited(promise)` (`web/view/awaited.ts`), and the shaders of the place are made when they are there. The hall of an echo is split before the ride too (`readyEcho` in `web/reflections.ts`), and the desktop program clears up what loading left (`web/app/tidy.ts`). Two programs look for what was forgotten:
 
     node tools/cost-late.mjs Burghley          rides, and names every shader that came after the first stride
     node tools/cost-script.mjs Burghley        which functions the slow pictures have more than their share of
