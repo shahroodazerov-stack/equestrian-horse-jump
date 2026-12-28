@@ -3,6 +3,7 @@
 // to a material holds them all. Each fence is still hidden, refined and culled by itself, and one plain batch without
 // colours throws the shadow of everything.
 import * as T from 'three'
+import {shadowOnly} from '../view/shadow-only'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {lodNear} from '../country-fence'
 import {joinAlike,joinCorners} from '../view/corners'
@@ -81,7 +82,7 @@ export function gather(sc:T.Object3D,held:readonly Held[]){
   const cast=o.onBeforeRender.bind(o) as (...a:unknown[])=>void
   o.onBeforeRender=()=>{(o as unknown as {_multiDrawCount:number})._multiDrawCount=0}
   o.onBeforeShadow=(r,_,__,lens,g,m)=>cast(r,null,lens,g,m)
-  o.castShadow=true;stand(o,'Fences · shade')
+  o.castShadow=true;shadowOnly(o);stand(o,'Fences · shade')
  }
  for(const p of taken)drop(p.o)
  numbers(sc,boards)

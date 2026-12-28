@@ -3,6 +3,7 @@
 // about to fall and those that have, and over the edge, never in one line, the grass and the ferns that no longer have any
 // ground. It is drawn in lengths of eight metres, each in three forms (batch.ts), all of a land in one call.
 import * as T from 'three'
+import {shadowOnly} from '../view/shadow-only'
 import {Kit,L,houseMaterial,type C,type P} from '../wild-houses'
 import {noise,smooth,type Relief} from '../wild-relief'
 import {noiseShader,wildSheets} from '../wild-ground'
@@ -90,7 +91,7 @@ export function bank(root:T.Object3D,r:Relief,o:Room,no:number,clear:(x:number,v
   }
   // Its shadow falls across the way: a plain sheet a hand behind the face.
   if(!low){const pos:number[]=[],idx:number[]=[],us=[0,3,6,8,10];let i=0;for(let m=m0;m<=m1;m+=1.25,i++){us.forEach((u,j)=>{const e=point(m,u,-.12);way.point(m,side*.16,p);const x=p[0],z=-p[1];way.point(m,0,p);pos.push(e[0]+x-p[0],e[1],e[2]+z+p[1]);if(i&&j){const c=i*5+j;idx.push(c,c-1,c-5,c-1,c-6,c-5)}})}
-   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();const e=new T.InstancedMesh(g,shade(),1);e.setMatrixAt(0,new T.Matrix4());e.name='Bank '+no+' · shade';e.castShadow=true;e.userData.castFar=true;e.computeBoundingSphere();e.onBeforeRender=()=>{e.count=0};e.onBeforeShadow=()=>{e.count=1};shadeFirst(e);root.add(e)}
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();const e=new T.InstancedMesh(g,shade(),1);e.setMatrixAt(0,new T.Matrix4());e.name='Bank '+no+' · shade';e.castShadow=true;e.userData.castFar=true;e.computeBoundingSphere();e.onBeforeRender=()=>{e.count=0};shadowOnly(e);e.onBeforeShadow=()=>{e.count=1};shadeFirst(e);root.add(e)}
   const face=(m:number,u:number)=>{const a=point(m,u),b=point(m,u+.4),c=point(m+.15,u),x=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],y=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]],l=hypot(...v)||1;return {a,n:v.map(e=>e/l*side) as P}}
   // Stones on their way out of it, and those that have come down.
   if(soil.stones)for(let m=m0+4;m<m1-4;m+=(low?3:1)/soil.stones*(.4+1.2*q())){const H=tall(m);if(H<.45)continue;const u=1.4+5.2*q()**1.3,{a,n}=face(m,u),s=(.10+.52*q()**3)*min(1.2,.5+H*.5),in_=.20+.24*q(),t=.62+.30*q(),e=mix3([1,1,1],[soil.earth[0]/.16,soil.earth[1]/.16,soil.earth[2]/.16],.30);if(clear(a[0],-a[2])<4.6+s*.8)continue

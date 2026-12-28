@@ -1,6 +1,7 @@
 import {carried} from './wild-relief'
 import * as T from 'three'
 import './view/plain'
+import './view/batch-lists'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {stops} from '../content/circuit'
 import {asHome} from '../content/home'
@@ -43,7 +44,7 @@ import {nearSettled} from './near-trees'
 import {allThere} from './view/awaited'
 import {alike,bench,detailed,type Parts} from './view/parts'
 import {early,hold,letGo,linked,naming,picturesOf,settled,share,unpack,warm} from './view/warm'
-import {clean,letGoPlace,watch} from './view/let-go'
+import {clean,letGoPlace,measure,watch} from './view/let-go'
 import {picturesFor,pictureSize} from './view/textures'
 import {fitting,lookOf} from './wardrobe'
 import {waterMirror} from './water-mirror'
@@ -226,7 +227,7 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
  function lay(){if(!named){shaders();return named||performance.now()<grown&&!software}if(!unpacked){unpacked=true;ahead.begin(unpack(r,sc,camera,actor.root))}ahead.step();return ahead.open}
  function* readying():Parts<void>{
   if(second&&!rival.root){prepareGhost(second.who,second.taken);yield}
-  trickle=yield* warm(r,sc,camera)
+  yield* measure(sc);trickle=yield* warm(r,sc,camera)
   yield;picture!.warm()
   yield;reflection?.warm(r);land.relay?.warm(r,actor!.root,actor!.rider)
   while(optics.patient&&!linked(r))yield

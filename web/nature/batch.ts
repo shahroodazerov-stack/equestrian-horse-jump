@@ -2,6 +2,7 @@
 // the card, however many shapes they have. Every piece has a few forms, from arm's length to the far side of the valley,
 // and takes the one that fits its distance; what the lens does not see is not drawn. The sun gets boxes instead.
 import * as T from 'three'
+import {shadowOnly} from '../view/shadow-only'
 export type Form={g:T.BufferGeometry,to:number}
 type Shape={ids:number[],to:number[],r:number,boxes:readonly T.Matrix4[]}
 export class Pieces{
@@ -28,7 +29,7 @@ export class Pieces{
   }
   root.add(o)
   const shade=list.flatMap(p=>made.get(p.shape)!.boxes.map(b=>p.m.clone().multiply(b)));if(!shade.length||low)return o
-  const c=new T.InstancedMesh(new T.BoxGeometry(1,1,1),this.mat,shade.length),n=shade.length;shade.forEach((m,i)=>c.setMatrixAt(i,m));c.name=this.name+' · shade';c.castShadow=true;c.frustumCulled=false;c.userData.castFar=true;c.onBeforeRender=()=>{c.count=0};c.onBeforeShadow=()=>{c.count=n};root.add(c);return o
+  const c=new T.InstancedMesh(new T.BoxGeometry(1,1,1),this.mat,shade.length),n=shade.length;shade.forEach((m,i)=>c.setMatrixAt(i,m));c.name=this.name+' · shade';c.castShadow=true;c.frustumCulled=false;c.userData.castFar=true;c.onBeforeRender=()=>{c.count=0};shadowOnly(c);c.onBeforeShadow=()=>{c.count=n};root.add(c);return o
  }
 }
 export const boxAt=(x:number,y:number,z:number,w:number,h:number,d:number)=>new T.Matrix4().makeScale(w,h,d).setPosition(x,y,z)
