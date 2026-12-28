@@ -87,7 +87,7 @@ export const size:Record<Guest['sheet'],Record<number,number>>={
  rail:{0:.92,2:.93,6:1.09,7:1.02,8:.94,9:.92,10:1.10,14:.99,15:1.01,16:.94,18:.92,19:.92,21:.92}}
 export const bare=Object.fromEntries(Object.entries(size).map(([k,v])=>[k,Object.keys(v).map(Number)])) as Record<Guest['sheet'],number[]>
 const small:Record<Guest['sheet'],number[]>={seated:[8,40],standing:[],rail:[19]},formal:Record<Guest['sheet'],number[]>={seated:[14,15],standing:[2],rail:[21]}
-// Those with a bare crown burn first, and in the sun hardly one of them stands there without a hat.
+// Those with a bare crown burn first, and in the sun none of them sits there without a hat.
 const thin:Record<Guest['sheet'],number[]>={seated:[14],standing:[],rail:[7]},sparse=new Set(['b04','b07','m13','m14'])
 const flat=(k:HatKind)=>k==='cap'||k==='visor'||k==='bucket'
 export type Worn={guest:Guest,kind:number,a:number,b:number}
@@ -96,12 +96,15 @@ export function hatsOf(list:Guest[],c?:Course):{kinds:HatKind[],worn:Worn[]}{
  const dark=!!c?.night,night=dark||c?.circuit?.hour==='evening',roof=indoors(c),own=(g:Guest,n:number)=>part(sin(g.phase*(23.9+n*6.7)+g.x*2.9+g.z*4.7+n*3.1)*31758.5453)
  // An hour before the sun is down most still have it on. Against the sun nobody needs one after dark, and a cap comes off in a hall.
  const share=(h:Hat)=>h.share*(h.kind==='visor'?night||roof?0:1:h.kind==='boater'||h.kind==='panama'?dark?.35:night?.75:1:flat(h.kind)?(roof?.45:dark?.75:night?.9:1):1)*(h.kind==='visor'&&coolness(c)>1.6?.3:1)
- const sun=!dark&&!roof,all=hats.reduce((t,h)=>t+share(h),0)/.62
+ const sun=!dark&&!roof
  for(const g of list){
   if(g.bareheaded||(g.scan?g.job||g.gear||g.wears?.includes('cap'):g.job||g.gear||g.under||g.who===undefined||!bare[g.sheet].includes(g.who)||g.sheet==='rail'&&g.who>=pairFrom))continue
-  let r=own(g,1);const child=!g.scan&&small[g.sheet].includes(g.who!),burns=sun&&(g.scan?sparse.has(g.scan):thin[g.sheet].includes(g.who!))?max(1,.85/max(.05,g.scan?.62*all:all)):1
+  // A visor is open at the top, so it is no help to them.
+  const covers=sun&&(g.scan?sparse.has(g.scan):thin[g.sheet].includes(g.who!))?hats.findIndex(h=>h.kind!=='visor'):-1
+  if(covers>=0){const h=hats[covers],[a,b]=h.dye[floor(h.dye.length*own(g,2))];worn.push({guest:g,kind:covers,a,b});g.hatted=true;continue}
+  let r=own(g,1);const child=!g.scan&&small[g.sheet].includes(g.who!)
   for(const [k,h] of hats.entries()){
-   const w=share(h)*(child?flat(h.kind)?1.3:.55:1)*(!g.scan&&formal[g.sheet].includes(g.who!)&&flat(h.kind)?0:burns)/(g.scan?1:.62)// six in ten come without a hat of their own
+   const w=share(h)*(child?flat(h.kind)?1.3:.55:1)*(!g.scan&&formal[g.sheet].includes(g.who!)&&flat(h.kind)?0:1)/(g.scan?1:.62)// six in ten come without a hat of their own
    if(r>=w){r-=w;continue}
    const [a,b]=h.dye[floor(h.dye.length*own(g,2))];worn.push({guest:g,kind:k,a,b});g.hatted=h.kind!=='visor';break
   }
