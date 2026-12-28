@@ -8,11 +8,35 @@ The eight outdoor venues now use the same survey as the newer ones (`tools/asset
 
 ## Athens · Markopoulo
 
-Real: the permanent jumping stand lies on one long side, about 155 by 57 metres, bent in plan, with 6,000 seats, plain white lines and broadcast floors. The other sides are earth banks. The stables, with red roofs, stand to the north-west, the indoor halls behind the gate, and dry hills close the view. ([architects' project page](https://architizer.com/projects/olympic-equestrian-center), [contractor](https://avax.gr/en/?p=1301), [Wikipedia](https://en.wikipedia.org/wiki/Markopoulo_Olympic_Equestrian_Centre), [footing](https://gregori-international.com/en/achievements/markopoulo-equestrian-complex/))
+Real: grass, 95 by 122 metres, bowed on both long sides. One stand of 32 rows lies on a circle of 274 metres under a white roof on 25 trusses. Dry banks close the other sides, the white judges' house with its blue triangles stands on one of them, four masts lean outside the corners, and cypresses and the hills of Attica close the view. Built for 2004, ridden again at the festival since 2019. 2,041 photographs were looked at.
 
-Was: a 61 metre pavilion in the middle of the bank, invented surroundings, hills from an approximate viewpoint, the year of the Games on boards.
+Was: a long white stand of another shape, blue terraces, banners, sand.
 
-Now: one bent white roof 132 metres long on raking fins, upper decks on both sides of the broadcast floors, the true stables and halls, olives, stone pines and cypresses on dry ground, hills from the true position, no year anywhere. The blue terraces, the banners and the timing end stay.
+Now: that ring at its real size and shape, with courses of its own. Eight points of the stand were found in a photograph and set from there.
+
+## Tokyo · Baji Koen
+
+Real: sand of 81 by 100 metres in the park of Setagaya, as it was in the summer of 2021. Two steep stands of scaffold with navy seats and purple cloth along the sides, the main office with its bowed eaves behind the gate, an open south end, eight steel masts of 33 metres with 45 lamps each. The finals were ridden from seven in the evening. The flats of Setagaya stand around it. 2,011 photographs were looked at.
+
+Now: that ring, by day and by night, without rings, emblem or name of the Games.
+
+## Shanghai · Juss International Equestrian Centre
+
+Real: sand of 59 by 88 metres in Houtan by the river. A ribbon of silver sheet runs round three sides over grey seats, a lens of ribs hangs over the terraces of the guests, and 21 floods stand up through flaps in the edge when it gets dark. The round office, a grey block and flats look over the edge. The famous towers cannot be seen from the sand. 1,830 photographs were looked at.
+
+Now: that centre instead of the show in front of the red pavilion.
+
+## Sydney · Horsley Park
+
+Real: sand of 80 by 119 metres, five metres down in a hollow of grass, with a wall of split blocks round it, one long stand with a bowed white roof, two pavilions of white timber for the judges on the sand, a road with cars behind the bank and gum trees all round. 1,243 photographs were looked at.
+
+Now: that ring, with a gum tree wherever the aerial picture has a crown.
+
+## AlUla · AlFursan Equestrian Village
+
+Real: sand of 43 by 118 metres between black and white boards, north of the old town. A terrace of yellow pine runs along one side under 25 cloths between black posts, three steps higher from the front posts on. Six brown masts, a hall with a front bent like a dune, and round it the sandstone. It is the ring of the desert polo and of the endurance rides. No Grand Prix has been held here that we could find; the fences follow the shows at Al Janadriyah near Riyadh. 1,455 photographs were looked at.
+
+Now: that ring. The rocks stand in their true places after an aerial picture and the terrain tiles, and the two behind the gate were cut after a photograph taken from the far rail (`tools/assets/places/crags`).
 
 ## Aachen · Hauptstadion
 
@@ -116,7 +140,7 @@ The first seconds of a class are a crane shot (`web/crane.ts`) that rises beside
 
 ## Landmarks and walls
 
-`web/landmarks.ts` and `web/monuments.ts` hold what the survey cannot know: the red pavilion of Shanghai with its ribbed panels, the palace at Versailles. The survey's own buildings get their windows, joints and glass from the shader in `web/estate.ts`. A tower far off keeps its piers, belts and plant floors when its windows are too small to see, and halls are clad in panels.
+`web/landmarks.ts` and `web/monuments.ts` hold what the survey cannot know: the palace at Versailles. The survey's own buildings get their windows, joints and glass from the shader in `web/estate.ts`. A tower far off keeps its piers, belts and plant floors when its windows are too small to see, and halls are clad in panels.
 
 ## Evening
 
@@ -124,7 +148,7 @@ By day the sun of the later venues (10 to 31) stands seventeen to thirty-four de
 
 Every surveyed venue except the night class in Doha can also be ridden in the last hour of sun (`circuit.hour === 'evening'`, `hours(site)` in `content/circuit.ts`). The sun stands thirteen to twenty-three degrees high, on a bearing between south-west and north-west that a late class can really have. `tools/assets/places/evening.ts` looks along the light past stands, houses, trees and hills and keeps the lowest sun that still reaches most of the footing. The skies are photographed ones, with the depth of the blue and the gold and rose of the horizon given back (`tools/assets/places/skies.py`). Lamps under the stands, in the marquees, along the paths and behind the windows are alight (`web/bulbs.ts`, `web/glazing.ts`).
 
-The night class at Athens has a moonlit sky with a low glow over Attica (`tools/assets/places/night.py`), the lights of the towns on the hills (`web/land.ts`), and four masts whose light streaks across damp sand or wet turf (`lamps` in `web/ground-scan.ts`).
+The night class at Athens is lit by the four leaning masts of the stadium, that at Tokyo by the eight that stood there in 2021 (`web/light/floods.ts`). The towns on the hills of Attica have their lights (`web/land.ts`).
 
 ## A venue that answers the ride
 

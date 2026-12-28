@@ -803,6 +803,75 @@ export const designs:Record<number,Design[]>={5:[
   [up(10,6,{part:1}),ox(12,.95,6,{strides:2,part:2})],
   [ox(3,1.04,4)]]}
 ],9:[
+ // The ring at the Royal Hospital, forty-seven metres by seventy-eight, with the fences where they stood on one afternoon in August.
+ {id:'masters309',question:'The treble at 9 lies across the whole ring, one stride and then two, and it comes out of the shortest turn. After it the double at 10 stands with its back to the tent.',name:'Grand Prix of London',home:7,wide:3.5,lines:[
+  [up(10,0)],
+  [ox(8,1.04,1)],
+  // Up the side of the guests, five strides, and across in front of the gate.
+  [up(6,2),ox(6,1,3,{strides:5})],
+  [up(4,4)],
+  // Six strides on a slant through the middle.
+  [ox(6,1,5),up(4,6,{strides:6})],
+  [ox(4,1.04,0)],
+  [up(6,1,{part:1}),ox(6,1,1,{strides:1,part:2}),up(6,1,{strides:2,part:3})],
+  [ox(6,1,2,{part:1}),up(5,2,{strides:1,part:2})],
+  [ox(2,1.08,3)],
+  [up(1,4)],
+  [ox(0,1.1,5)]]},
+ {id:'gp309s',question:'Eleven fences against the clock, and only one line where you may gallop: from 5 to 6, slantwise through the middle. Everything else is a turn.',name:'Ranelagh Stakes',mode:3,home:7,wide:3.5,lines:[
+  [ox(12,1,5)],
+  [up(8,0)],
+  [ox(8,1,3)],
+  [up(6,4)],
+  [ox(6,1,5),up(5,6,{strides:6})],
+  [up(4,0)],
+  [ox(7,1,1,{part:1}),up(7,1,{strides:1,part:2}),up(6,1,{strides:2,part:3})],
+  [ox(6,1,2,{part:1}),up(6,2,{strides:1,part:2})],
+  [ox(2,1.04,3)],
+  [ox(0,1.04,2)]]},
+ {id:'gp309m',question:'Five right turns in a row and then two to the left. The treble at 7 is ridden towards the river end: two strides first, then one.',name:'Chelsea Trophy',home:7,wide:3.5,lines:[
+  [ox(12,1,5)],
+  [up(8,6)],
+  [ox(8,1,0)],
+  [up(7,2,{part:1}),ox(7,1,2,{strides:1,part:2})],
+  [up(4,3)],
+  [ox(5,1,5)],
+  [up(6,1,{part:1}),ox(6,1,1,{strides:2,part:2}),up(6,1,{strides:1,part:3})],
+  [ox(4,1.04,3)],
+  [up(2,4)],
+  [up(2,2),ox(0,1.08,3,{strides:5})]]},
+ {id:'challenge309',question:'The double at 3 and the treble at 4 come out of one long turn, two strides first and then one. After them the slanted line from 6 to 7 gives time to breathe: six strides, all of them even.',name:'South Grounds Stakes',home:7,wide:3.5,lines:[
+  [up(14,2)],
+  [ox(10,1,3)],
+  [up(8,2,{part:1}),ox(8,1,2,{strides:1,part:2})],
+  [up(7,1,{part:1}),ox(7,1,1,{strides:2,part:2}),up(6,1,{strides:1,part:3})],
+  [up(4,0)],
+  [ox(6,1,5),up(5,6,{strides:6})],
+  [ox(4,1,4)],
+  [up(3,3)],
+  [ox(2,1,0)],
+  [ox(0,1.06,5)]]},
+ // Two days before, for everybody who is not among the best thirty yet.
+ {id:'masters309s',question:'Ten fences, one double, no treble. Round the outside there is room to find the canter again after each of them.',name:'Thursday Cup',home:8,wide:3.5,lines:[
+  [up(14,0)],
+  [ox(12,.95,3)],
+  [up(9,6)],
+  [ox(8,.95,0)],
+  [up(6,5)],
+  [ox(6,.95,2)],
+  [up(9,2,{part:1}),up(9,2,{strides:1,part:2})],
+  [ox(5,1,3)],
+  [up(3,3)],
+  [ox(0,1,4)]]},
+ {id:'dash309',question:'Seven fences, every turn to the left. Inside from 1 to 2 and inside from 6 to 7 there are two strides to be had.',name:'Jump-off at the Hospital',mode:3,home:8,wide:3.5,lines:[
+  [up(10,0)],
+  [ox(8,1,3)],
+  [up(6,4)],
+  [ox(5,1,5)],
+  [ox(7,.95,2,{part:1}),up(7,2,{strides:1,part:2})],
+  [ox(2,1.04,3)],
+  [up(0,2)]]},
+ // What was ridden here before the ring had its real size.
  // The Royal Hospital in Chelsea, brick house beside brick house. So the fences stand in rows here:
  // doubles and trebles, and in between hardly anything.
  {id:'masters109',question:'Four combinations: 4, 6, 8 and 10. The way out of one is the way into the next, so never stop riding between them.',name:'Serpentine Stakes',lines:[

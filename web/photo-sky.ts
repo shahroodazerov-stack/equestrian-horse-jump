@@ -275,16 +275,18 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
    #endif
    ${driftShader}
    // Open blue changes so slowly that one step of eight bits is a stripe as wide as a hand in the picture. Where the sky round a
-   // point is all but the same it is the mean of four places nearby, each pixel with others of its own; clouds stay as they are.
+   // point is all but the same it is the mean of eight places nearby, each pixel with others of its own; clouds stay as they are. With four of
+   // them the grain of that lay on a deep sky like hatching.
    #ifdef MILD
    vec3 taken(sampler2D s,vec2 at){
     vec3 a=texture2D(s,at).rgb;float n=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),w=6.2831853*n;
-    vec2 px=1./vec2(textureSize(s,0)),d=vec2(cos(w),sin(w))*(9.+17.*fract(n*7.3)),q=vec2(-d.y,d.x);d*=px;q*=px;
-    // Where the sky only grows lighter in one direction two places opposite each other have the mean of the one between them.
-    // Both pairs have to: in the shaded belly of a cloud they do not, and the points taken from it were scratches. A packed picture is
-    // wrong in colour twice as far as in light, in squares, so a difference in colour alone may be larger.
-    vec3 A=.5*(texture2D(s,at+d).rgb+texture2D(s,at-d).rgb),B=.5*(texture2D(s,at+q).rgb+texture2D(s,at-q).rgb),o=max(abs(A-a),abs(B-a)),k=vec3(.299,.587,.114);
-    return mix(.5*(A+B),a,max(smoothstep(.007,.014,max(abs(dot(A-a,k)),abs(dot(B-a,k)))),smoothstep(.018,.034,max(o.r,max(o.g,o.b)))));
+    vec2 px=1./vec2(textureSize(s,0)),d=vec2(cos(w),sin(w))*(9.+17.*fract(n*7.3)),q=vec2(-d.y,d.x),e=.438*(d+q)*px,f=.438*(q-d)*px;d*=px;q*=px;
+    // All four have to be alike: in the shaded belly of a cloud their mean may be, and the points taken from it were scratches.
+    vec3 A=texture2D(s,at+d).rgb,B=texture2D(s,at-d).rgb,C=texture2D(s,at+q).rgb,D=texture2D(s,at-q).rgb,o=max(max(A,B),max(C,D))-min(min(A,B),min(C,D)),m=.125*(A+B+C+D+texture2D(s,at+e).rgb+texture2D(s,at-e).rgb+texture2D(s,at+f).rgb+texture2D(s,at-f).rgb);
+    // Clear air goes from pale to deep across them, and that is no cloud: there two points opposite each other have the light of the one
+    // between them. Held to be alike all four, the squares of the packed picture stood in every cloudless sky, as wide as a hand.
+    vec3 bent=max(abs(A+B-C-D)*.5,abs(m-a));
+    return mix(m,a,max(smoothstep(.014,.026,max(bent.r,max(bent.g,bent.b))),smoothstep(.07,.12,max(o.r,max(o.g,o.b)))));
    }
    #else
    vec3 taken(sampler2D s,vec2 at){return texture2D(s,at).rgb;}

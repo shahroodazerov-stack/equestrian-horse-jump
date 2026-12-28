@@ -40,7 +40,7 @@ const on=(site:number,night=false)=>visit(schooling,site,0,false,night),site=(ci
 }
 {
  // A hat has no gap between crown and brim, and its brim stands out all round, or of a cap in front only.
- for(const kind of ['cap','visor','bucket','stetson','sombrero','boater'] as const)for(let q=0;q<6.28;q+=.4){
+ for(const kind of ['cap','visor','bucket','stetson','sombrero','boater','panama'] as const)for(let q=0;q<6.28;q+=.4){
   const a=at(kind,line-1e-6,q),b=at(kind,line+1e-6,q),rim=at(kind,1,q),out=Math.hypot(rim[0]-b[0],rim[2]-b[2]);assert(Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])<.006,kind+' is torn at '+q)
   if(kind==='cap'||kind==='visor')assert(q<.3||q>6?out>.06:Math.cos(q)<.3?out<.01:true,kind+' '+q+' '+out);else assert(out>.03,kind+' '+q+' '+out)
  }
