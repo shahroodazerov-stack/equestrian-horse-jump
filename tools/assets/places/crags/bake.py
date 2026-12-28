@@ -60,27 +60,35 @@ OVER=[dict(ROCK,at=(-228,-26,-1),yaw=np.pi/2,size=(47,25,78),high=83,bend=((0,.5
  dict(ROCK,at=(-252,-63,-1),yaw=np.pi/2,size=(54,24,95),high=101,bend=((0,.5,1),(1.,1.02,1.1)),shape=two,clefts=[(((-72.5,104),(-71,88),(-67,62),(-62,38)),(1.1,.6),6.),(((-52,74),(-50,46)),(.3,.1),2.5)]),
  dict(ROCK,at=(-219,-28,-1),yaw=np.pi/2,size=(52,16,34),high=33,flip=-1),
  dict(ROCK,at=(-258,-97,-1),yaw=np.pi,size=(36,40,62),high=64)]
-FIST=[Tw(58,124,-198,-149,4.6,1,3,.1,.3),Tw(64,121,-194,-153,7.4,3,2.5,.1,.3),Tw(81.5,111,-191,-157,30,13,4.8,.5,.2),Tw(84.6,93.2,-185,-164,45.2,34,1.9,.5,.2),Tw(90.8,99.8,-187,-163,48.6,37,2.1,.5,.2),Tw(97.4,106.8,-185,-163,46.2,35,2.,.5,.2),Tw(113.5,126,-192,-177,20.5,9,4.6,.4,.3),Tw(108,130,-198,-172,9,3,3.5,.2,.3)]
-TWO=[Tw(172,202,-106,-79,5,1,3,.2),Tw(147,176,-127,-100,4.2,1,2.5,.2),Tw(177.5,190,-102,-82,22,8,4.2,.8),Tw(189,199,-101,-84,20.5,8,4,.8),Tw(150,172,-123,-103,17,6,4.5,.6)]
+# The hand beside the gap: three fingers on a thick fist, on beds of rock that come out of the sand. Its outline is taken from a photograph.
+FIST=[Tw(56,126,-199,-146,3.6,.5,3,.1,.3),Tw(63,122,-195,-151,6.4,2.5,2.6,.1,.3)]
+HAND=[dict(x=-172,high=48.5,body=28,sides=((-3,85,108.5,13),(4,86,109,12.5),(6.6,86.4,109.2,12),(10,84.1,109.4,12.6),(13.3,82,109.4,13),(20,82.9,108.7,12.6),(25,85.4,106.6,11.4),(28,86.2,104.6,10)),
+  heads=((88.6,3.5,44.8,8),(94.8,3.7,48.6,9),(101.2,3.9,45.6,8.4)),clefts=[(((91.7,49),(91.5,38),(91.2,27)),(.55,.10),4.),(((98.1,49),(97.6,36),(98.4,24),(99.4,9)),(.7,.3),6.)],notches=((28.2,.8,.8),(37,.5,.5),(21,.7,.7),(6.4,1.2,1.5))),
+ dict(x=-184,high=20.6,body=12,sides=((-3,113.4,131,9),(5,112.8,130.6,9),(9,114.2,130,8.4),(14,114.6,129,8)),heads=((121.6,7.4,20.6,8.4),),notches=((12.4,.7,.8),(16.6,.5,.6),(5,.8,1.2)))]
+TWO=[Tw(170,204,-108,-77,3.6,1,3,.2),Tw(145,178,-129,-98,3.,1,2.5,.2)]
+PAIR=[dict(x=-93,high=22.6,body=13,sides=((-3,175.4,203,9.4),(5,175.8,202,9),(9,177.2,200.6,8.4),(14,178,200,8)),heads=((183.8,5.8,22.6,7.6),(194.4,5.2,20.2,7)),clefts=[(((189.6,22),(189,8)),(.6,.2),4.)],notches=((13,.9,1.2),(5.4,.9,1.2))),
+ dict(x=-113,high=17.4,body=10,sides=((-3,148.6,174,8.8),(4,149,173.2,8.4),(8,150.4,172.4,7.8),(11,151,171.6,7.4)),heads=((157,5.6,17.4,7),(166.6,4.8,14.8,6.6)),notches=((10,.8,1.1),(4.4,.8,1.1)))]
 def near(M):
     # beside the towers the rest of the rock stays low, so they stand free
     o=np.full(len(M),200.)
     for x,y,r,h in ((-222,-26,34,28),(-260,-22,42,34),(-250,-64,27,40),(-226,-70,20,34),(-508,22,20,12)):o=np.where(np.hypot(M[:,0]-x,M[:,1]-y)<r,np.minimum(o,h),o)
     o=np.where((M[:,0]>-278)&(M[:,1]>-93),np.minimum(o,30),o);o=np.where((M[:,0]>-226)&(M[:,1]>-110),np.minimum(o,11),o)
     return o
+# The wall behind the hand comes down towards the gap, pillar by pillar.
+fall=lambda M:np.interp(M[:,1],[84,92,100,112,140,166,234,293,400],[14,18,33,40,61,78,87,97,99])-3
 TONGUE=[(176,-284,7),(158,-296,20),(147,-303,44),(136,-310,55),(110,-326,71),(78,-342,79),(66,-350,87),(56,-358,80),(28,-385,75),(0,-408,89),(-40,-440,90),(-80,-480,84),(-120,-540,80),(-200,-600,66)]
 BEAK=[(176,-372,40),(196,-374,46),(230,-368,43),(262,-352,54),(300,-350,50),(345,-352,42),(400,-352,26)]
-PARTS=[('A',(-618,-170,-575,62),1.75,3,dict(cell=(40,26),small=(13,9),crown=.68,back=9,apart=.14,towers=SOUTH[6:],away=SOUTH[:6],top=near,vary=.09,least=58),(66000,14000)),
+PARTS=[('A',(-618,-170,-575,62),1.75,3,dict(beds=.5,heads=9.,cell=(40,26),small=(13,9),crown=.68,back=9,apart=.14,towers=SOUTH[6:],away=SOUTH[:6],top=near,vary=.09,least=58),(66000,14000)),
  # The three that stand over the ring are one real rock of the same stone, seen from its two ends, pulled to their height and width.
  ('T',(-304,-184,-124,46),.7,3,dict(own=False,scans=OVER,talus=1.,relief=.22),(74000,12500)),
- ('B',(-618,-300,88,392),1.75,7,dict(cell=(26,13.5),small=(9,7),crown=.74,back=7,vary=.10,gap=1.6,apart=.22,least=62),(26000,7000)),
+ ('B',(-618,-300,88,392),1.75,7,dict(beds=.42,heads=8.,top=fall,cell=(26,13.5),small=(9,7),crown=.74,back=7,vary=.10,gap=1.6,apart=.22,least=62),(26000,7000)),
  # Heights of the back of both from two photographs whose cameras were solved: a tongue that rises from its tip to a head of 86 m, and
  # a long low one behind it that ends in a beak.
  ('C',(-262,190,-702,-262),1.6,9,dict(ridge=TONGUE),(24000,6500)),
  ('D',(168,420,-480,-308),1.5,11,dict(ridge=BEAK,back=13,shelf=.55,drop=((178,-392,30),(170,-352,24))),(9000,2600)),
- ('S1',(-206,-140,50,136),.8,5,dict(own=False,towers=FIST,talus=.22,relief=.3,small=(16,12)),(12000,3000)),
- ('r1',(-134,-70,140,210),.8,13,dict(own=False,towers=TWO,talus=.2,relief=.4,small=(12,9)),(7000,2000)),
- ('W',(-618,-140,540,898),2.6,15,dict(cell=(60,38),small=(16,11),crown=.58,back=15,vary=.09,gap=1.2,apart=.06,least=66),(12000,4000))]
+ ('S1',(-206,-140,50,138),.6,5,dict(own=False,towers=FIST,hands=HAND,talus=.22,relief=.25,small=(16,12)),(26000,5200)),
+ ('r1',(-134,-70,140,210),.8,13,dict(own=False,towers=TWO,hands=PAIR,talus=.2,relief=.25,small=(12,9)),(11000,2600)),
+ ('W',(-618,-140,540,898),2.6,15,dict(beds=.6,heads=9.,cell=(60,38),small=(16,11),crown=.58,back=15,vary=.09,gap=1.2,apart=.06,least=66),(12000,4000))]
 def seen(P,N):
     # how much of the ring sees a face: towards any of these places, near counts more
     w=np.zeros(len(P))

@@ -26,6 +26,7 @@ dem_=nd.map_coordinates(dem,[u-sh[0]/12*0+0,v],order=1,mode='nearest')
 far=nd.distance_transform_edt(~rock)*d
 w=np.clip((far-25)/30,0,1)+1e-4
 G=nd.gaussian_filter(dem_*w,14)/nd.gaussian_filter(w,14);rr=np.hypot(np.maximum(np.abs(X-20)-75,0),np.maximum(np.abs(Y)-105,0));G=(G-1.5)*np.clip(rr/130,0,1)**1.5;G=np.where(G>0,24*(1-np.exp(-G/24)),G)
+from ground import low;G=low(X,Y,G)
 # plateau: what the survey rounds off at the edge is as high there as further in
 P=nd.grey_dilation(dem_,size=(53,53));P=nd.gaussian_filter(np.where(rock,P,P*.9),13)*1.12
 D=nd.distance_transform_edt(rock)*d
