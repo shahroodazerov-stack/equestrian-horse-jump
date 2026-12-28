@@ -28,6 +28,7 @@ import {numberMarker} from './numbers'
 import {planter} from './planters'
 import {Leaves,loadGreens} from './planters-leaves'
 import {ringLot} from './planters-lot'
+import {gearParts} from './real/gear-draw'
 
 export const poleColour=(site:number,a:number)=>{const [m,b,e]=poles[site]??poles[0],d=Math.abs(a-4);return d%2?b:d>=4&&e!==undefined?e:m}
 export {design,designOf,space,type Design} from './fence-style'
@@ -38,6 +39,7 @@ const hues=(d:Design)=>{const [m]=poles[d.site]??poles[0],all=palette(d.site),n=
 // One field in two is always light, or a rider would lose the pole before the crowd. The
 // second part of a combination turns the fields round.
 export function poleTone(d:Design,a:number){
+ if(d.gear)return d.gear.poles(a)
  if(d.wing==='S'&&d.part!==2)return poleColour(d.site,a)
  const {m,b,e}=hues(d),k=Math.abs(a-4),odd=k%2!==Number(d.part===2),n=d.make*3%5
  return n===0?odd?b:m:n===1?odd?m:b:n===2?k===0?e:odd?m:b:n===3?k>=3?k%2?b:m:odd?m:e:odd?b:k===2?e:m
@@ -45,14 +47,16 @@ export function poleTone(d:Design,a:number){
 // Of the poles that lie on the ground or are crossed there: the fields of the other part.
 export const floorTone=(d:Design,a:number)=>poleTone({...d,part:(d.part??0)===2?0:2},a)
 // Body, light and accent of one fence.
-export function tonesOf(d:Design):Tones{const {m,b,e}=hues(d);return [b,m,e]}
-export const apart=['hall','athens']
+export function tonesOf(d:Design):Tones{if(d.gear)return [0x24262a,0xf4f2ec,0xd6331f];const {m,b,e}=hues(d);return [b,m,e]}
+const lamps=['hall','athens']
+// Where the shade of each fence is worked out for every lamp, and none of it may go into the mesh of the ring.
+export const apart=(site:number)=>lamps.includes(stops[site]?.scene)&&!stops[site]?.hall
 const lay=(to:T.Object3D,site:number,k:Craft,l:Leaves,low:boolean,wing?:{x:number,side:number,which?:number})=>{
  const out:T.Mesh[]=[]
  // By daylight all wings and fillers of a ring go into one mesh with its vessels
  // and markers. Geneva and Athens under floodlight work out the shade of each
  // fence for every lamp, and need them apart.
- const lot=apart.includes(stops[site]?.scene)?undefined:ringLot(to)
+ const lot=apart(site)?undefined:ringLot(to)
  if(lot)to.updateWorldMatrix(true,false)
  if(k.idx.length&&lot){
   if(wing){const at=new T.Vector3(wing.x,0,0).applyMatrix4(to.matrixWorld),span={x:at.x,z:at.z,side:wing.side,from:lot.craft.pos.length/3,count:k.pos.length/3};lot.wings.push(span);if(wing.which!==undefined)((to.userData.spans??=[]) as Span[]).push({...span,which:wing.which})}
@@ -115,11 +119,11 @@ export function placeFiller(to:T.Group,d:Design,width:number,low:boolean){
 // so that each can rock (fence-rock.ts); in the two halls whose lamps are reckoned for each
 // fence it is one mesh.
 export function dress(to:T.Group,d:Design,g:{w:number,l:number},height:number,low:boolean){
- const w=g.w/2,parts:{s:Sketch,which?:number,side:number}[]=[]
- for(const side of [-1,1]){const s=drawWing(d,side,w,height,low);drawPost(s.k,d,side,w,0,height,d.level,true);parts.push({s,side,which:side>0?1:0});if(g.l){const k=new Craft(low,d.make*3+side+90);drawPost(k,d,side,w,-g.l,height,d.level+.11,false);if(k.idx.length)parts.push({s:{k,l:new Leaves(low,1)},side,which:side>0?3:2})}}
- const under_=drawFloor(d,g.w,g.l,low,0),rest=drawFloor(d,g.w,g.l,low,1),one=(a:Sketch,b:Sketch)=>{a.k.idx.length?a.k.append(b.k):a.k=b.k;if(b.l.idx.length)a.l.take(b.l,new T.Matrix4());return a};parts.push({s:one(under_,rest),side:0})
+ const w=g.w/2,parts:{s:Sketch,which?:number,side:number}[]=d.gear?gearParts(d,g,low):[],one=(a:Sketch,b:Sketch)=>{a.k.idx.length?a.k.append(b.k):a.k=b.k;if(b.l.idx.length)a.l.take(b.l,new T.Matrix4());return a}
+ if(!d.gear)for(const side of [-1,1]){const s=drawWing(d,side,w,height,low);drawPost(s.k,d,side,w,0,height,d.level,true);parts.push({s,side,which:side>0?1:0});if(g.l){const k=new Craft(low,d.make*3+side+90);drawPost(k,d,side,w,-g.l,height,d.level+.11,false);if(k.idx.length)parts.push({s:{k,l:new Leaves(low,1)},side,which:side>0?3:2})}}
+ if(!d.gear)parts.push({s:one(drawFloor(d,g.w,g.l,low,0),drawFloor(d,g.w,g.l,low,1)),side:0})
  for(const p of parts)done(p.s)
- if(apart.includes(stops[d.site]?.scene)||!ringLot(to)){const [a,...more]=parts;for(const p of more)one(a.s,p.s);return lay(to,d.site,a.s.k,a.s.l,low)}
+ if(apart(d.site)||!ringLot(to)){const [a,...more]=parts;for(const p of more)one(a.s,p.s);return lay(to,d.site,a.s.k,a.s.l,low)}
  return parts.flatMap(({s,which,side})=>lay(to,d.site,s.k,s.l,low,which===undefined?undefined:{x:w*side,side,which}))
 }
 

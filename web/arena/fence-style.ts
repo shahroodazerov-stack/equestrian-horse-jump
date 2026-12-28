@@ -1,11 +1,12 @@
 // Which fence stands where, what hangs in it and how many poles it has. No drawing here, so that the
 // physics of the poles (web/physics) can ask the same question.
-import {stops} from '../../content/circuit'
-import type {Course,Gate} from '../../content/courses'
+import {label,type Course,type Gate} from '../../content/courses'
 import {apart,palette} from './fence-colours'
 import {risingHere,risingPoles} from '../../content/home-fence'
 import {giantOf} from './fence-giants'
 import {identities,identity} from './identity'
+import {gears} from './real/gears'
+import {hangs,pieceOf,type Gear,type Piece} from './real/gear'
 
 // What a course designer has on his lorry. Two fences in a row are never of one kind, and a
 // course of twelve has at least seven. The number is the one behind the dash in a name.
@@ -21,7 +22,11 @@ export type Wing='S'|'o'|'v'|'s'|'b'|'f'|'a'|'t'|'p'|'l'|'n'|'h'|'w'|'r'|'1'|'2'
 // which of the two or three fences of a combination it is.
 export type Design={site:number,v:number,name:string,rails:number,room:number,num?:number,part?:number,kind:Kind,wing:Wing,hung:Hung[],make:number,level:number,hue?:number,
  // The sculpture of the show (fence-giants.ts).
- giant?:boolean}
+ giant?:boolean
+ // Of a show that brings its own set: this fence of it (real/gear.ts), and the word on its block.
+ gear?:Piece,set?:Gear,label?:string,
+ // Nothing grows at it.
+ bare?:boolean}
 // One row for each place, in the order of `stops`: how its first fence is put together, the
 // wings on the lorry in the order in which they come down, and the kinds that this designer
 // likes best. The first fence of a show wears the wing of the place and nothing else does,
@@ -79,7 +84,7 @@ const uprights:string[]=['b','xntb','kxnb','bnxi','pnxb','ixnb','xtab','xbit',
  'xint','nxbk','tnbk','pxnb','bntx','xbnt','bxnt','xtnb'
 ]
 export const makeOf=(d:Design):Make=>{
- const u=uprights[d.site]??'b';if(d.giant)return 'b';if(d.wing==='S')return u[0] as Make
+ const u=uprights[d.site]??'b';if(d.gear)return 'a';if(d.giant)return 'b';if(d.wing==='S')return u[0] as Make
  const own=({t:'k',p:'p',a:'a',f:'t',h:'t',w:'n','2':'x'} as Partial<Record<Wing,Make>>)[d.wing];return own??u[1+d.make%(u.length-1)] as Make
 }
 const {min,max,floor}=Math
@@ -175,7 +180,11 @@ export function design(c:Course,g:Gate):Design|undefined{
 }
 function designToday(c:Course,g:Gate):Design|undefined{
  if(g.k!==1||c.mode===2)return
- const at=c.circuit?.site??0,site=stops[at]?.was??at
+ const site=c.circuit?.site??0,set=gears[site]
+ if(set){
+  const name=pieceOf(set,c,g),gear=set.pieces[name],level=g.h-(g.l?.11:0),i=Object.keys(set.pieces).indexOf(name)
+  return {site,v:i,name:'gear-'+site+'-'+i,num:g.num,part:g.part,wing:'b',make:g.num*2+(g.part??0),hue:0,gear,set,level,label:label(g),...hangs(gear,level)}
+ }
  if(!site&&g!==c.g.find(a=>a.k===1))return
  if(!site)return {site,v:0,name:identity(0).fence,num:g.num,part:g.part,kind:'sign',wing:'S',make:0,...shape(0,'sign',g.h,g.l,1)}
  const first=c.g.find(a=>a.k===1)!,own=unload(c,site).get(g.num)??{kind:'poles' as Kind,wing:'o' as Wing,make:0,hue:0},level=g.h-(g.l?.11:0)

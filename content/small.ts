@@ -5,7 +5,8 @@ import type {Course} from './courses'
 // `outline` is the rail itself where a ring is no rectangle: its corners as [x, z], in the order
 // left end of the gate side, up the left, across the far end and down the right. The other numbers
 // are then the box around it, a metre inside, and the gate side still lies on z 60.
-export type Floor={half:number,north:number,south:number,gate:number,outline?:readonly Corner[]}
+// `close` marks a hall where everything is as near as it is in a real one, see asLaid.
+export type Floor={half:number,north:number,south:number,gate:number,outline?:readonly Corner[],close?:true}
 export type Corner=readonly [number,number]
 const field:Floor={half:44,north:59,south:59,gate:-30}
 // The box of a ring that is drawn by its corners.
@@ -15,7 +16,7 @@ export const drawn=(gate:number,outline:readonly Corner[]):Floor=>({half:Math.ma
 // Bercy, measured in a photo of the Grand Prix of 2 December 2026: 37 by 75 m from board to board, both ends
 // rounded. The horses come in at the left corner of the gate end, on the slant. There the rail is straight,
 // because the gate side lies on z 60.
-const bercy=drawn(-13.4,[[-17.2,60],[-18.5,57.6],[-18.5,-6],[-18,-10.2],[-16.3,-13.6],[-13.4,-14.9],[-8.5,-15.1],[-4.3,-15.1],[0,-15.6],[3.9,-16.1],[10.3,-10.4],[14.9,-4.7],[16.5,-1.8],[16.9,3],[17.3,30],[17.6,49],[17,53.4],[15,56.8],[12,59.2],[9,60]])
+const bercy:Floor={close:true,...drawn(-13.4,[[-17.2,60],[-18.5,57.6],[-18.5,-6],[-18,-10.2],[-16.3,-13.6],[-13.4,-14.9],[-8.5,-15.1],[-4.3,-15.1],[0,-15.6],[3.9,-16.1],[10.3,-10.4],[14.9,-4.7],[16.5,-1.8],[16.9,3],[17.3,30],[17.6,49],[17,53.4],[15,56.8],[12,59.2],[9,60]])}
 export const floors:Record<number,Floor>={32:bercy,5:{half:22,north:41,south:59,gate:-13},8:{half:25,north:31,south:59,gate:-16}}
 // A hall whose courses are drawn before it is as narrow stands only here.
 export const planned:Record<number,Floor>={...floors}
@@ -31,6 +32,9 @@ const halls=[5,8]
 const own=(id:string,at:number)=>{const six=/^bars\d+(n\d\d)?/.exec(id);return six?!!six[1]:(halls.includes(at)?/^[a-z]+[13]\d\d(?!\d)/:/^[a-z]+3\d\d(?!\d)/).test(id)}
 // The ring that a course was drawn for, by its name alone. Nothing for a field.
 export const drawnFor=(id:string):Floor|undefined=>{const n=/^[a-z]+([13]\d\d)(?!\d)/.exec(id)?.[1];return n&&own(id,+n%100)?planned[+n%100]:undefined}
+// In such a hall the fences stand closer to each other and to the boards than anybody would draw them
+// for a field, and one turns shorter, as one does there.
+export const asLaid=(id:string)=>!!drawnFor(id)?.close
 // How far up it six bars may stand: a whole number, because it stands in their name.
 export const northOf=(c:Pick<Course,'id'>)=>{const f=drawnFor(c.id);return f&&Math.floor(f.north)}
 export const floorOf=(c?:Pick<Course,'id'|'circuit'|'home'>):Floor=>{const at=c&&!c.home?c.circuit?.site:undefined;return floorAt(at!==undefined&&(roomy(floorAt(at))||own(c!.id,at))?at:undefined)}

@@ -7,7 +7,7 @@
 // every jump-off before it accepts it, and is kept in jumpoffs.json.
 import {plainId} from './opening'
 import {gate,length,len,type Course,type Gate,type P} from './courses'
-import {drawnFor} from './small'
+import {asLaid,drawnFor,inside} from './small'
 import plans from './jumpoffs.json'
 
 const pi=Math.PI,round2=2*pi,turnIn=(a:number)=>(a%round2+round2)%round2
@@ -40,11 +40,12 @@ export function groups(c:Course):Group[]{
 const leave=8.5,wing=3.7
 // In a ring that has a size of its own the turns are shorter and the fences narrower.
 const floorIn=(c:Pick<Course,'id'>)=>drawnFor(c.id)
-const fits=(way:readonly P[],c:Course)=>{const f=floorIn(c);return f?way.every(([x,y])=>Math.abs(x)<f.half-3.2&&y<f.north-3.2&&y>-56):way.every(([x,y])=>Math.abs(x)<41&&Math.abs(y)<54)}
+const fits=(way:readonly P[],c:Course)=>{const f=floorIn(c);return f&&asLaid(c.id)?way.every(([x,y])=>inside(f,x,-y)>1.8):f?way.every(([x,y])=>Math.abs(x)<f.half-3.2&&y<f.north-3.2&&y>-56):way.every(([x,y])=>Math.abs(x)<41&&Math.abs(y)<54)}
 // Nothing that still stands is ridden into on the way.
-const free=(way:readonly P[],gates:readonly Gate[],small=false)=>gates.every(g=>way.every(p=>small?beside(p,g)>1.7:len(p,g.p)>g.w/2+wing))
+const free=(way:readonly P[],gates:readonly Gate[],small:boolean|'laid'=false)=>gates.every(g=>way.every(p=>small?beside(p,g,small==='laid'?.8:1.3)>(small==='laid'?1.35:1.7):len(p,g.p)>g.w/2+wing))
+const kind=(c:Pick<Course,'id'>)=>asLaid(c.id)?'laid' as const:!!floorIn(c)
 // Metres from the uprights of a fence, or from its poles.
-function beside(p:P,g:Gate){const x=p[0]-g.p[0],y=p[1]-g.p[1];return Math.hypot(Math.max(0,Math.abs(x*g.d[1]-y*g.d[0])-g.w/2-1.3),x*g.d[0]+y*g.d[1])}
+function beside(p:P,g:Gate,foot=1.3){const x=p[0]-g.p[0],y=p[1]-g.p[1];return Math.hypot(Math.max(0,Math.abs(x*g.d[1]-y*g.d[0])-g.w/2-foot),x*g.d[0]+y*g.d[1])}
 export const straight=(from:P,to:P,d:P,every=step):P[]=>{const m=len(from,to),k=Math.ceil(m/every);return Array.from({length:Math.max(0,k-1)},(_,i)=>ahead(from,d,m*(i+1)/k))}
 // All ways from one group to another. Next to each other in the first round, it
 // is the way they know.
@@ -57,10 +58,11 @@ function find(c:Course,all:readonly Group[],i:number,j:number):P[][]{
  if(j===i+1)return [c.route.slice(all[i].to+1,all[j].from)]
  const double=all[j].g.length>1
  // A combination wants a longer straight in front of it than a single fence.
+ if(asLaid(c.id))return turnsBetween(c,all,i,j,[10,9.2,8.5],double?[12,10]:[11,9,7.5])
  return floorIn(c)?turnsBetween(c,all,i,j,[13,11.5,10.5],double?[16,13.5]:[14,11]):turnsBetween(c,all,i,j,[16,13,11.5,10],double?[21,17]:[17,13])
 }
 function turnsBetween(c:Course,all:readonly Group[],i:number,j:number,radii:readonly number[],meets:readonly number[]):P[][]{
- const a=all[i].g.at(-1)!,b=all[j].g[0],from:Pose={p:ahead(a.p,a.d,floorIn(c)?7+a.l:leave),a:Math.atan2(a.d[1],a.d[0])},list:P[][]=[]
+ const a=all[i].g.at(-1)!,b=all[j].g[0],from:Pose={p:ahead(a.p,a.d,asLaid(c.id)?4.2+a.l:floorIn(c)?7+a.l:leave),a:Math.atan2(a.d[1],a.d[0])},list:P[][]=[]
  for(const meet of meets){
   const to:Pose={p:ahead(b.p,b.d,-meet),a:Math.atan2(b.d[1],b.d[0])}
   for(const r of radii)for(const s of [1,-1] as const)for(const e of [1,-1] as const){const w=between(from,to,r,s,e);if(w&&fits(w,c))list.push([...straight(a.p,from.p,a.d),from.p,...w,...straight(to.p,b.p,b.d)])}
@@ -71,17 +73,17 @@ function turnsBetween(c:Course,all:readonly Group[],i:number,j:number,radii:read
 export const once=(route:readonly P[],gates:readonly Gate[],room=3.6)=>gates.every(g=>{let n=0,inside=false;for(const p of route){const near=len(p,g.p)<g.w/2+room;if(near&&!inside)n++;inside=near}return n===1})
 // The course with these groups left, or nothing if there is no way round it.
 export function build(c:Course,keep:readonly number[],all=groups(c)):Course|undefined{
- const small=!!floorIn(c),gates=keep.flatMap(i=>all[i].g),route=c.route.slice(0,all[keep[0]].to+1)
+ const small=kind(c),gates=keep.flatMap(i=>all[i].g),route=c.route.slice(0,all[keep[0]].to+1)
  for(let k=1;k<keep.length;k++){
   const i=keep[k-1],j=keep[k],a=all[i].g.at(-1)!,b=all[j].g[0]
-  const w=ways(c,all,i,j).find(w=>free(w,gates.filter(g=>g!==a&&g!==b),small)&&free(w.filter(p=>len(p,a.p)>12&&len(p,b.p)>12),[a,b]));if(!w)return
+  const w=ways(c,all,i,j).find(w=>free(w,gates.filter(g=>g!==a&&g!==b),small)&&free(w.filter(p=>len(p,a.p)>(small==='laid'?8:12)&&len(p,b.p)>(small==='laid'?8:12)),[a,b]));if(!w)return
   route.push(...w,...c.route.slice(all[j].from,all[j].to+1))
  }
  const at=keep.at(-1)!,end=gates.at(-1)!;route.push(...at===all.length-1?c.route.slice(all[at].to+1):[...straight(end.p,ahead(end.p,end.d,16),end.d),ahead(end.p,end.d,16)])
  // Where two pieces meet at a fence, no step may go back.
  for(let i=2;i<route.length;i++){const [p,q,r]=[route[i-2],route[i-1],route[i]];if((q[0]-p[0])*(r[0]-q[0])+(q[1]-p[1])*(r[1]-q[1])<=0)route.splice(--i,1)}
  const last=route.at(-1)!,[x,y]=route.at(-2)!,m=len([x,y],last),g=[c.g[0],...gates,gate(last,[(last[0]-x)/m,(last[1]-y)/m],end.num+1)]
- if(!fits(route,c)||!once(route,g,small?2.7:3.6))return
+ if(!fits(route,c)||!(small==='laid'?once(route,gates,1.4):once(route,g,small?2.7:3.6)))return
  const metres=length(route)
  return {...c,id:c.id+'j',mode:3,g,route,len:metres,limit:Math.ceil(metres*c.limit/c.len),question:small?choice(c,{g,route}):tip(c,gates,route)}
 }
@@ -94,7 +96,7 @@ export function shortWays(c:Course,j:Pick<Course,'g'|'route'>):Short[]{
  for(const [k,[b,to]] of kept.entries()){
   const first=near(b.g[0]);if(!k){near(b.g.at(-1)!);before=at;continue}
   const [a,from]=kept[k-1],begin=before,now=length(j.route.slice(begin,first+1)),others=left.filter(g=>!a.g.includes(g)&&!b.g.includes(g))
-  const w=turnsBetween(c,all,from,to,[11.5,10,9],b.g.length>1?[13.5,11]:[11,8.5,7]).find(w=>free(w,others,true)&&free(w.filter(p=>len(p,a.g.at(-1)!.p)>9&&len(p,b.g[0].p)>9),[a.g.at(-1)!,b.g[0]],true))
+  const laid=asLaid(c.id),w=turnsBetween(c,all,from,to,laid?[8.5,7.8]:[11.5,10,9],laid?[8,7]:b.g.length>1?[13.5,11]:[11,8.5,7]).find(w=>free(w,others,kind(c)||true)&&free(w.filter(p=>len(p,a.g.at(-1)!.p)>(laid?7:9)&&len(p,b.g[0].p)>(laid?7:9)),[a.g.at(-1)!,b.g[0]],kind(c)||true))
   if(w){const metres=now-length([a.g.at(-1)!.p,...w,b.g[0].p]);if(metres>=3)out.push({from:a.g[0].num,to:b.g[0].num,metres,way:w})}
   near(b.g.at(-1)!);before=at
  }

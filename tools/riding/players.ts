@@ -4,6 +4,7 @@
 // doubt, no spread that the horse will add. What they read is listed in `seen`.
 import {dice,type Dice} from '../../content/people'
 import {St,packAssists,presets,type Assists} from '../../content/ride-events'
+import {asLaid} from '../../content/small'
 import {empty,followLine,nearest,ahead,angle,type Controls} from '../../web/sim'
 import {len,type Course,type P} from '../../content/courses'
 import {approach} from '../../web/stride'
@@ -97,7 +98,7 @@ export class Rider{
  // From version 26 on he sits on a horse that his aids push on. He feels it when he gets on.
  private pushed=false;private stuck=0;private bends=0;private man?:Horseman;private pace=6;private trend=0;private soon=6;private idea={turn:0,speed:6,gather:.4,still:false}
  constructor(public c:Course,public skill:Skill,seed:string|number,public fast=0){
-  this.walk=walk(c);this.r=dice('rider',skill.name,c.id,seed)
+  this.walk=walk(c);this.tight=asLaid(c.id);this.r=dice('rider',skill.name,c.id,seed)
   this.own=dice('body',skill.name,c.id,seed)
  }
  private new(i:number){
@@ -109,6 +110,7 @@ export class Rider{
   this.skip=r()<forget?which:''
   const x=this.slip?.(i);if(x){this.eye=x.eye??this.eye;this.late=x.late??this.late;this.skip=x.skip??this.skip}
  }
+ private tight=false
  // Where the hands go for a horse here, on a line that is `off` metres to the side.
  private steer(u:number,v:number,yaw:number,speed:number,path:P[],j:number,off:number){
   const d=Math.max(2.4,speed*.85),p=ahead(path,j,d),q=ahead(path,j,d+1)
@@ -120,10 +122,18 @@ export class Rider{
  // How fast he wants to turn on a horse with a body, who follows a third of a second late: the
  // bend of the way there, his nose against the way, and how far beside it he is.
  private round=0
+ private along(path:P[],s:Float32Array,j:number,span:number){
+  let best=j,d=Infinity
+  for(let i=Math.max(0,j-4);i<Math.min(path.length-1,j+span+1);i++){
+   const [x,y]=path[i],[u,v]=path[i+1],l=Math.hypot(u-x,v-y)||1,wrong=1-((u-x)*Math.sin(s[3])+(v-y)*Math.cos(s[3]))/l,n=Math.hypot(x-s[1],y-s[2])+3*wrong
+   if(n<d){d=n;best=i}
+  }
+  return best
+ }
  private lead(s:Float32Array,o:Float32Array,path:P[],j:number,off:number){
   const v=Math.max(2,o[4]),late=(s[0]-o[0])/120+.28+(this.skill.knows??0),yaw=o[3]+this.bends*late,go=v*late,u=o[1]+Math.sin(yaw)*go,w=o[2]+Math.cos(yaw)*go
-  const k=nearest(path,u,w,j,20),at=(d:number)=>{const p=ahead(path,k,d);let q=ahead(path,k,d+1.2);if(q===p)q=path[path.indexOf(p)+1]??p;return Math.atan2(q[0]-p[0],q[1]-p[1])}
-  const here=at(0),bend=angle(at(v*.45)-here)/Math.max(.1,v*.45),p=path[k],beside=(u-p[0])*Math.cos(here)-(w-p[1])*Math.sin(here)-off
+  const k=this.tight&&!this.way?this.along(path,Float32Array.of(0,u,w,yaw),j,14):nearest(path,u,w,j,20),at=(d:number)=>{const p=ahead(path,k,d);let q=ahead(path,k,d+1.2);if(q===p)q=path[path.indexOf(p)+1]??p;return Math.atan2(q[0]-p[0],q[1]-p[1])}
+  const here=at(0),far=v*(this.tight&&!this.way?.6:.45),bend=angle(at(far)-here)/Math.max(.1,far),p=path[k],beside=(u-p[0])*Math.cos(here)-(w-p[1])*Math.sin(here)-off
   // At a gallop he looks a second ahead and rides there, and what pulls him off his line all the
   // time he learns to lean against.
   if(this.c.mode===2&&!this.way){
@@ -168,7 +178,8 @@ export class Rider{
   // Across the country nobody rings a bell: who sees that he went past it turns round by himself.
   if(!this.way&&c.mode===2&&!this.air&&q.i<w.stops.length-1&&(s[1]-q.g.p[0])*q.g.d[0]+(s[2]-q.g.p[1])*q.g.d[1]>5&&this.j>q.j+6)this.way={path:roundAgain([s[1],s[2]],q.g,c.g,s[4]>2.5,s[3]),j:0}
   const free=!this.way
-  this.j=nearest(w.path,s[1],s[2],this.j,free?54:0)
+  // In a full hall the way crosses itself every few metres. He knows which part of the course he is on.
+  this.j=this.tight?this.along(w.path,s,this.j,free?16:0):nearest(w.path,s[1],s[2],this.j,free?54:0)
   if(this.way){
    this.way.j=nearest(this.way.path,s[1],s[2],this.way.j,14)
    const at=this.way.path[this.way.j]
@@ -233,6 +244,8 @@ export class Rider{
   const bend=Math.max(...[2,8,14].map(k=>Math.abs(w.turn[Math.min(this.j+k,w.turn.length-1)]||0)))
   let speed=near?want.speed+quick:cruise,gather=near?want.fill*.9:.5
   if(bend>.08)speed=Math.min(speed,6+(Math.max(0,.5*this.fast)))
+  // In a hall one turns on eight metres and less. Nobody canters round there at six metres a second.
+  if(!skill.dull&&c.mode!==2){const k=Math.max(...[0,4,9,14,20,26].map(n=>Math.abs(w.turn[Math.min(this.j+n,w.turn.length-1)]||0)));if(k>.095){speed=Math.min(speed,Math.max(4.6,.56/k-.2));gather=Math.max(gather,.72)}}
   if(near&&this.skip==='fill')gather=.2
   // What he saw is a moment old, and he knows it.
   const strides=o[St.Left]<0?-1:Math.max(0,o[St.Left]-skill.react*o[10])

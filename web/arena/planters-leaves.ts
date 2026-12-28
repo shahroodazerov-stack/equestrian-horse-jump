@@ -81,7 +81,9 @@ function leafage(low:boolean){
     // From afar the picture beside its own would bleed into the rim.
     if(twig){vec2 in_=fract(vMapUv*vec2(4.,10.));in_=min(in_,1.-in_);solid*=step(exp2(level)*.7/512.,min(in_.x,in_.y))*smoothstep(.05,.30,abs(dot(normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition))),normalize(vViewPosition))));}
     float dither=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
-    if((solid-.42)/max(fwidth(solid),.1)+.5<.25+.5*dither)discard;
+    // The leaflets of a fern stand so close that a smaller picture closes them to one broad leaf. Let light through instead.
+    if(vMapUv.x<.125&&vMapUv.y>.90&&vMapUv.y<.95){if(c.a<mix(.42,.30+.62*dither,min(1.,level)))discard;}
+    else if((solid-.42)/max(fwidth(solid),.1)+.5<.25+.5*dither)discard;
     // Petals are grey on the sheet: only what has no colour takes the dye.
     float hi=max(c.r,max(c.g,c.b)),lo=min(c.r,min(c.g,c.b)),petal=vLeaf.z*mix(1.-smoothstep(.22,.42,(hi-lo)/max(hi,.02)),1.,clamp((level-1.8)/2.6,0.,1.));
     c.rgb=mix(c.rgb*(twig?1.45:1.3)*mix(vColor.rgb,vec3(1.),vLeaf.z),vColor.rgb*pow(hi,1.05)*1.04,petal);
@@ -322,6 +324,26 @@ export class Leaves{
    rows.push({p:v.clone(),x:w.clone(),t});const st=length/n;px+=st*cos(a);py+=st*sin(a);a-=droop/n
   }
   this.strip(name,rows,{sway:.8,tint:name==='frond'?palmGreen:undefined,...o,n:[sin(yaw)*.25,.95,cos(yaw)*.25]})
+ }
+ // One frond of a house fern: leaflets in pairs along a rib that arches over, folded a
+ // little along it. It is cut from the free tip of the cell 'fern', whose lower part comes again and again.
+ pinnate(x:number,y:number,z:number,length:number,width:number,yaw:number,rise:number,droop:number,o:Card={}){
+  const [X,Y]=at.get('fern')!,n=this.low?2:this.fine>.55?5:3,sy=sin(yaw),cy=cos(yaw),c=o.tint??white,ao=o.ao??1,st=length/(n+.9),base=this.pos.length/3,twist=(this.r()-.5)*.5;let px=0,py=0,a=rise
+  // Rows of the picture in pixels from its top, and half the width of the frond there.
+  const wide_=(q:number)=>4+.50*q,edge=(t:number)=>t<.18?.45+3.05*t:t>.72?1-(t-.72)*.55:1
+  for(let j=0;j<=n;j++){
+   const tip=j===n,q0=tip?64:86,q1=tip?1.5:42,len=tip?st*.9:st,t0=j/(n+.9),t1=Math.min(1,(j+(tip?.9:1))/(n+.9)),b=this.pos.length/3
+   for(const [t,q,f] of [[t0,q0,0],[t1,q1,1]] as const){
+    const X0=px+f*len*cos(a),Y0=py+f*len*sin(a),ca=cos(a),sa=sin(a),W=width/2*(f&&tip?.12:edge(t)),h=wide_(q)
+    for(let i=-1;i<=1;i++){
+     const e=i*W,lift=(.16+i*twist)*Math.abs(e);this.pos.push(x+sy*X0+cy*e-sa*sy*lift,y+Y0+ca*lift,z+cy*X0-sy*e-sa*cy*lift)
+     this.nor.push(-sa*sy*.6-i*cy*.25,.55+.45*ca,-sa*cy*.6+i*sy*.25);this.uv.push((X+127.5+i*h)/wide,1-(Y+q)/high);this.col.push(c.r,c.g,c.b);this.leaf.push(ao*(.42+.58*Math.min(1,t*1.7)),(o.sway??.3)*t,0,o.dull??0)
+    }
+   }
+   for(const i of [0,1]){const p=b+i;this.idx.push(p,p+1,p+3,p+1,p+4,p+3)}
+   px+=len*cos(a);py+=len*sin(a);a-=droop/n
+  }
+  if(this.casts){const e=this.pos.length/3-1,m=base+6*(n>>1);this.cast.push(base,m,m+2,m,e-1,m+2)}
  }
  take(o:Leaves,m:T.Matrix4,tone?:T.Color){
   const base=this.pos.length/3,n3=new T.Matrix3().getNormalMatrix(m)

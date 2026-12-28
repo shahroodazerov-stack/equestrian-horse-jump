@@ -49,7 +49,9 @@ if(mode==='shot'){
     const site=job.site??1,hour=job.hour??'day',next=[site,hour,job.low,job.ring,job.course].join()
     if(next!==key||job.fresh){
      const c=visit(job.course!==undefined?coursesAt(site)[job.course]:job.ring===undefined?schooling:tracks[job.ring],site,0,stops[site].sand||hour==='night'&&site<1,hour==='night'&&site===0,hour==='evening')
-     await travel(c);root=undefined;hidden=[];view.prepare(c,0,!!job.low,!job.low,false);key=next
+       await travel(c);root=undefined;hidden=[];view.prepare(c,0,!!job.low,!job.low,false);key=next
+     // What the ring asks for while it is built, its leaves above all, comes a moment later.
+     for(let n=-1,calm=0;calm<4;){const now=performance.getEntriesByType('resource').length;calm=now===n?calm+1:0;n=now;await new Promise(r=>setTimeout(r,200))}
     }
     const sc=view.scene
     for(const o of hidden)o.visible=true

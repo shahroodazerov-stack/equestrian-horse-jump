@@ -7,6 +7,8 @@ import {dressRing} from './arena/ring-dress'
 import {pierce} from './arena/backstage'
 import {entryOf} from './arena/entry'
 import {machines} from './arena/machines'
+import {gearBeds} from './arena/real/gear-draw'
+import {gears} from './arena/real/gears'
 import {floorOf} from '../content/small'
 const {min,max,hypot,atan2}=Math
 // Room for a garden inside the ring: well off every line and every turn.
@@ -23,7 +25,9 @@ export function gardens(c:Course){
 // One or two pieces of the place stand free on the grass, seen from all sides:
 // the large composition to the gate, a bed at its back.
 export function islands(sc:T.Scene,c:Course,low:boolean){
- if(c.mode===0||c.mode===3){
+ const set=c.mode===2?undefined:gears[c.circuit?.site??0]
+ if(set)gearBeds(sc,c,set,low)
+ else if(c.mode===0||c.mode===3){
   // Hedges, trees, carts and spare fences between the lines, and what stands at the gate.
   dressRing(sc,c,low)
   machines(sc,c,low)

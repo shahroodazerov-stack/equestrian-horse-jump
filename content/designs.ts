@@ -72,72 +72,75 @@ export const designs:Record<number,Design[]>={5:[
   [up(12,0),ox(10,.9,5,{strides:4}),up(8,6,{strides:4})],
   [up(8,3)],
   [ox(0,.95,1)]]},
- {id:'dash105',question:'Six fences, two turns with a way inside: from 1 to 2 and from 3 to 4. Dare both and you win two seconds.',name:'Nave dash',mode:3,home:10,lines:[
+ {id:'dash105',question:'Six fences, two turns with a way inside: from 3 to 4 and round the end from 5 to 6. Dare both and you win three seconds.',name:'Nave dash',mode:3,home:10,lines:[
   [ox(12,.95,1)],
   [up(6,4),ox(6,1,6,{strides:4})],
   [ox(5,1,5),up(2,1,{strides:5})],
   [ox(3,1.04,6)]]}],32:[
  // Paris since it moved to Bercy. The Grand Prix of 2 December 2026 had thirteen fences with seventeen jumps
  // on 37 by 75 m, and most of its lines ran up and down the hall.
- {id:'masters332',question:'Thirteen fences on 37 by 75 m. The treble comes at 8, and the double at 12 is three strides from the end.',name:'Grand Prix de Paris',home:12,lines:[
-  [up(15,5)],
-  [ox(10,.95,2)],
-  [ox(8,1,1,{part:1}),up(8,3,{strides:1,part:2})],
-  [up(5,1)],
-  [ox(4,1.04,4)],
-  [ox(2,1.08,6)],
-  [up(2,0)],
-  [ox(8,1,3,{part:1}),ox(8,1,3,{strides:2,part:2}),up(8,3,{strides:1,part:3})],
-  [up(2,5)],
-  [ox(2,1.04,2)],
-  [up(0,0)],
-  [ox(5,1,1,{part:1}),up(5,4,{strides:1,part:2}),ox(0,1.1,6,{strides:5})]]},
- {id:'gp332s',question:'Two short turns, after 3 and after 7. Whoever keeps the canter through them wins.',name:'Prix de Bercy',mode:3,lines:[
-  [ox(12,.95,3)],
-  [up(6,1),ox(5,1,5,{strides:4})],
-  [up(2,0)],
-  [up(8,4,{part:1}),ox(12,.95,4,{strides:1,part:2})],
-  [up(3,6)],
+ {id:'masters332',question:'The thirteen fences of the Grand Prix of 2 December 2026, on 37 by 75 m. The treble comes at 8, and from 9 to 11 everything hangs together: three strides over the water, then seven.',name:'Grand Prix de Paris',home:7.2,wide:3,lines:[
+  // A vertical on the slant, then a long curve to the first oxer.
+  [up(15,0)],
+  [ox(8,1,2)],
+  // Back out of the gate end into the double, and on past the planks to the white one over water.
+  [up(8,0,{part:1}),ox(8,1,5,{strides:1,part:2})],
+  [up(2,4)],
+  // Up the right side in six.
+  [ox(6,1.04,1),ox(4,1.04,6,{strides:6})],
+  // Round the end to the wall, and straight on into the treble.
+  [up(2,3)],
+  [up(9,1,{part:1}),ox(10,1,1,{strides:2,part:2}),ox(8,1,1,{strides:2,part:3})],
+  // Planks, three strides to the liverpool, seven on a slight curve to the red one before the stage.
+  [up(4,5),ox(4,1.04,4,{strides:3})],
+  [up(2,2,{bend:7})],
+  // Home along the boards: a double and five strides to the last.
+  [ox(8,1,6,{part:1}),up(6,0,{strides:1,part:2}),ox(0,1.1,3,{strides:5})]]},
+ // The other classes of the evening go over the same fences where they stand, as they do at a real show: some
+ // are taken away, others are ridden from behind.
+ {id:'gp332s',question:'Up the right side in six, round the end to the wall, and two strides in the double. Whoever turns short in front of 5 wins.',name:'Prix de Bercy',mode:3,home:7.2,wide:3,lines:[
+  [ox(12,.95,1),ox(6,1,6,{strides:6})],
+  [up(4,3)],
+  [up(9,1,{part:1}),ox(10,.95,1,{strides:2,part:2})],
+  [up(4,5),ox(6,1,4,{strides:3})],
+  [up(3,2,{bend:7})],
+  [up(3,0),ox(0,1.04,3,{strides:5})]]},
+ {id:'gp332m',question:'The left side is ridden from behind. Five strides to the double at 2, and six down to the last.',name:'Prix du Quai',home:12,wide:3,lines:[
+  [ox(12,1,3),up(9,0,{strides:5,part:1}),ox(10,.95,6,{strides:1,part:2})],
+  [up(5,2)],
+  [ox(6,1,4),up(4,5,{strides:3})],
+  [ox(10,1,1,{part:1}),up(8,1,{strides:2,part:2})],
   [ox(4,1,2)],
-  [up(0,3)],
-  [ox(3,1.04,1)]]},
- {id:'gp332m',question:'An even track. Ride forward to the double at 7, and be patient on the four strides at the end.',name:'Prix du Quai',lines:[
-  [up(12,2)],
-  [ox(8,.95,5),up(4,1,{strides:5})],
-  [ox(10,.95,3,{part:1}),up(12,3,{strides:1,part:2,more:.35})],
-  [ox(4,1.04,0)],
-  [up(4,6)],
-  [up(8,2,{part:1}),ox(11,1,2,{strides:2,part:2})],
-  [ox(0,1.08,1)],
-  [up(0,5),ox(4,1.04,0,{strides:4})]]},
- {id:'challenge332',question:'Three combinations and a steady four from 6 to 7. Save something for the wide oxer at the end.',name:'Prix de la Seine',home:9,lines:[
-  [up(12,0),ox(8,1,3,{strides:6})],
-  [up(8,5,{part:1}),ox(10,1,5,{strides:2,part:2})],
-  [up(3,1)],
-  [ox(10,.95,6,{part:1}),up(11,6,{strides:1,part:2,more:.35}),up(9,6,{strides:2,part:3})],
-  [up(2,0),up(1,3,{strides:4,more:-.35})],
-  [up(8,1,{part:1}),ox(12,1,1,{strides:1,part:2})],
-  [ox(3,1.04,5)],
-  [ox(1,1.1,6)]]},
- {id:'masters332s',question:'Every distance is even. Keep the canter, and look for the next fence before you land.',name:'Grand Prix de Paris',lines:[
-  [up(14,3)],
-  [ox(8,.95,1),up(5,4,{strides:5})],
+  [up(6,4)],
+  [ox(4,1.04,1),ox(1,1.04,6,{strides:6})]]},
+ {id:'challenge332',question:'Three combinations, and the treble comes late, at 9. After it there is still the double at 11.',name:'Prix de la Seine',home:12,wide:3,lines:[
+  [up(12,5),ox(9,1,4,{strides:3})],
+  [up(6,2,{bend:7})],
+  [ox(9,1,6,{part:1}),up(9,0,{strides:1,part:2}),ox(4,1.04,3,{strides:5})],
+  [ox(5,1.04,1),ox(4,1.04,6,{strides:6})],
+  [up(1,3)],
+  [up(10,1,{part:1}),ox(10,1,1,{strides:2,part:2}),ox(8,1,1,{strides:2,part:3})],
+  [ox(2,1.04,2)],
+  [up(6,0,{part:1}),ox(4,1.04,5,{strides:1,part:2})]]},
+ {id:'masters332s',question:'The first half of the Grand Prix, and the double of the treble at the end. Keep the canter in the long curve from 1 to 2.',name:'Grand Prix de Paris',home:12,wide:3,lines:[
+  [up(14,0)],
+  [ox(9,.95,2)],
   [up(6,0)],
-  [ox(5,1,5)],
-  [ox(12,.95,2,{part:1}),up(12,2,{strides:1,part:2})],
-  [up(3,1),ox(4,1.04,4,{strides:4})],
-  [ox(3,1.04,3)]]},
- {id:'night332',question:'Eight fences. Three of them stand in one line up the hall, and the widest comes last.',name:'First night',home:12,lines:[
-  [ox(25,.75,1)],
-  [up(16,4),ox(14,.85,2,{strides:5})],
-  [up(12,0),ox(10,.9,5,{strides:4,more:.5}),up(8,6,{strides:4,more:-.5})],
-  [up(8,3)],
+  [up(5,4)],
+  [ox(5,1,1),ox(4,1.04,6,{strides:6})],
+  [up(2,3)],
+  [up(8,1,{part:1}),ox(5,1,1,{strides:2,part:2})]]},
+ {id:'night332',question:'Eight fences with room to look at each. The last one is the widest, and it brings you back to the middle.',name:'First night',home:12,wide:3,lines:[
+  [ox(25,.75,1),ox(18,.8,6,{strides:6})],
+  [up(15,0),ox(14,.85,3,{strides:5})],
+  [up(12,4)],
+  [ox(10,.9,2),up(8,5,{strides:6})],
   [ox(0,.95,1)]]},
- {id:'dash332',question:'Six fences, two turns with a way inside: from 1 to 2 and from 3 to 4. Dare both and you win two seconds.',name:'Bercy dash',mode:3,home:10,lines:[
-  [ox(12,.95,1)],
-  [up(6,4),ox(6,1,6,{strides:4})],
-  [ox(5,1,5),up(2,1,{strides:5})],
-  [ox(3,1.04,6)]]}],8:[
+ {id:'dash332',question:'Six fences, two turns with a way inside: from 3 to 4 and round the end from 5 to 6. Dare both and you win three seconds.',name:'Bercy dash',mode:3,home:10,wide:3,lines:[
+  [up(12,0)],
+  [up(6,0),ox(6,1,3,{strides:5})],
+  [ox(5,1,1),ox(4,1,6,{strides:6})],
+  [up(2,3)]]}],8:[
  {id:'masters108',question:'Planks after the first turn, and the treble already at 4. Then a short four and a long five on one line.',name:'Alpine Medal',lines:[
   [ox(12,.95,4)],
   // The careful fence comes early here: planks off the first turn, then six strides to a wide one.

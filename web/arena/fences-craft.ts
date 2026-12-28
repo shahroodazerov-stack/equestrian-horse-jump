@@ -120,14 +120,14 @@ const shader=(m:T.MeshStandardMaterial,art:T.Texture|undefined,soil:number,low:b
     diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.68,.63,.56)+soil*.06,dust*.5*(1.-clean));
     float mud=smoothstep(.44,.98,w.b*.62+w.g*.30+wide.b*.16+exp(-max(vAt.y,0.)*mix(9.5,4.2,used))*.66);
     // Soil runs off leaves, and what is left lies between them. Nothing splashes a curtain over the head of a horse, and a carpet is swept.
-    // What came from the laundry this morning has none of it.
-    float washed=layer==${CLOTH}.?.06+.94*smoothstep(0.,.015,used):1.;dust*=washed;mud*=washed;
+    // What came from the laundry or the paint shop this morning has none of it, but for the sand at its foot.
+    float washed=layer==${CLOTH}.||coat?.06+.94*smoothstep(0.,.015,used):1.;dust*=washed;mud*=coat?max(washed,.8*exp(-max(vAt.y,0.)*11.)):washed;
     mud*=(1.-clean)*(layer==${HEDGE}.?.30:layer==${CLOTH}.?smoothstep(2.6,1.1,vAt.y)*(1.-.82*up):1.);
     if(coat&&clean<.5){
      float px=length(step_)*.6;
      // A pole that comes down takes a chip with it, longer than high, to the wood or to the coat before.
      vec2 g=wuv*vec2(4.3,6.4)+7.3,c=floor(g),h=knock_(c),d=g-c-.5-(h-.5)*.5;float t=(h.x-.5)*1.3,one=fract(h.x*37.+h.y*17.),size=mix(.05,.24,one*one);d=vec2(d.x*cos(t)-d.y*sin(t),d.x*sin(t)+d.y*cos(t))*vec2(.50,1.7);
-     float hit=step(fract(one*7.3),.05+.62*used)*(1.-smoothstep(size*.72,size,length(d)+(w.r-.5)*.30+(w.b-.4)*.16))*smoothstep(.12,.34,vAt.y)*(1.-smoothstep(1.35,1.6,vAt.y));
+     float hit=step(fract(one*7.3),.05*washed+.62*used)*(1.-smoothstep(size*.72,size,length(d)+(w.r-.5)*.30+(w.b-.4)*.16))*smoothstep(.12,.34,vAt.y)*(1.-smoothstep(1.35,1.6,vAt.y));
      // Where it lay and slid the coat is rubbed thin along the grain.
      float rub=smoothstep(.54,.70,texture(craftB,vec3(wuv*vec2(.21,.83)+.71,${WEAR}.)).b*.72+w.r*.34)*used*(1.-up);
      vec3 under=fract(h.y*9.)>.55?vec3(.50,.49,.45):vec3(.33,.25,.165);

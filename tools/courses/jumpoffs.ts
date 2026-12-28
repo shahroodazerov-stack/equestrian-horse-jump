@@ -5,6 +5,7 @@ import {spawn} from 'node:child_process'
 import {readFileSync,writeFileSync} from 'node:fs'
 import {coursesAt,stops} from '../../content/circuit'
 import {build,groups} from '../../content/jumpoff'
+import {asLaid} from '../../content/small'
 import type {Course} from '../../content/courses'
 import {empty} from '../../web/sim'
 import {Run} from '../../web/run'
@@ -35,7 +36,9 @@ export function choose(c:Course):number[]|undefined{
  // Two thirds of the first round, and turns that were not there before.
  const built=list.flatMap(q=>{const j=build(c,q.keep,all);return j?[{keep:q.keep,j,z:q.z-Math.abs(j.len/c.len-.63)*14}]:[]}).sort((a,b)=>b.z-a.z)
  let spare:typeof built[number]|undefined
- for(const q of built.slice(0,120)){const r=rides(q.j);if(r.calm===3&&r.quick>=2)return q.keep;if(r.calm===3)spare??=q}
+ // In a hall laid as it really was nobody goes clear without riding: there the one counts where most of them do.
+ let most=-1
+ for(const q of built.slice(0,asLaid(c.id)?36:120)){const r=rides(q.j);if(r.calm===3&&r.quick>=2)return q.keep;if(asLaid(c.id)?r.calm*2+r.quick>most:r.calm===3&&!spare){spare=q;most=r.calm*2+r.quick}}
  return spare?.keep
 }
 const self=process.argv[1]?.endsWith('jumpoffs.ts'),part=process.env.PART
