@@ -99,7 +99,7 @@ export function begin(m:Making,open:Open,seed:number){
  const a=m.at.rotation.y,s=sin(a),c=cos(a),r=dice(4409+seed),list:Seat[]=[]
  const k:Work={b:new Body(),glass:group(root),rooms:group(root),print:new Print(),low:m.low,r,open,seats:list,
   // One in eighty waves a small flag, most of them that of the country. Those go to the bays, whose hands hold things.
-  person(x,y,z,sit,turn=0,role){const lit=.5+.5*open(x,y+.9,z,0,1,0),p:Patron={x:m.at.position.x+c*x+s*z,y:m.at.position.y+y,z:m.at.position.z-s*x+c*z,yaw:a+turn+(r()-.5)*(sit?.3:.9),size:.92+.14*r(),width:.86+.2*r(),kind:floor(r()*8),shirt:floor(r()*3),phase:r()*6.283,lean:0,shade:(1.02-.26*r())*lit,row:0,seated:sit,...(role?{role}:{})}
+  person(x,y,z,sit,turn=0,role){const lit=.5+.5*open(x,y+.9,z,0,1,0),p:Patron={x:m.at.position.x+c*x+s*z,y:m.at.position.y+y,z:m.at.position.z-s*x+c*z,yaw:a+turn+(r()-.5)*(role==='tv'?.06:sit?.3:.9),size:.92+.14*r(),width:.86+.2*r(),kind:floor(r()*8),shirt:floor(r()*3),phase:r()*6.283,lean:0,shade:(1.02-.26*r())*lit,row:0,seated:sit,...(role?{role}:{})}
    if(!role&&m.bays&&sit&&p.phase*97%1<.0125){p.team=[5,5,5,0,1,2][floor(p.phase*31)%6];if(!m.bays.length)m.bays.push({x:0,z:0,people:[]});m.bays[0].people.push(p)}else m.guests?.push(p)}}
  k.b.dry=m.side<4
  return {root,k,end(){
