@@ -21,7 +21,7 @@ test('every hand reaches what it holds, in everybody who can play it',()=>{
   const w=lay(what,t,phase,shape,aim);for(const k of [0,1])if(o.hands[k].with>0){const d=off(w,12+k,o.hands[k].at);if(d>worst[0]){worst[0]=d;worst[1]=`${name} ${what} ${phase} ${t} ${aim} ${k}`}}
   for(const k of [0,1])if(o.feet[k].with>0)assert.ok(off(w,24+k,o.feet[k].at)<.02,`${name} ${what}: foot ${off(w,24+k,o.feet[k].at)}`)
  }
- console.log('from the wrist to the middle of the grip at most',worst);assert.ok(worst[0]<.13,worst.join(' '))
+ console.log('from the wrist to the middle of the grip at most',worst);assert.ok(worst[0]<.11,worst.join(' '))
 })
 test('no hand jumps from one picture to the next',()=>{
  const {shape}=people[0][1],most:Record<string,number>={}

@@ -59,7 +59,7 @@ export function does(what:Does,t:number,phase:number,b:Build,o:Doing,aim=0,mirro
  }else if(what==='snaps'||what==='low'){
   // The long lens: the left hand carries it from below, the right one has the camera, the elbows are in and the eye is behind it.
   const n=turnOf(t,phase,23),down=n.of<.45?swell(n.t-2,4.5+3*q,.55,.6):0,k=1-down,eye:P3=[E[0]+.105,E[1]+.022,.022],at:P3=[mix(.21,eye[0]+.055,k),mix(sh-.20,eye[1],k),mix(.04,eye[2],k)],d:P3=[mix(.90,1,k),mix(-.42,-.03,k),0],l=hypot(...d);d[0]/=l;d[1]/=l
-  hold(R,[at[0]+.005,at[1]-.012,at[2]+.085],[.25,1,-.1],.75,[-.25,-1,mix(.55,.40,k)],[1.7,-.3,-.5]);hold(L,[at[0]+.20*d[0],at[1]+.20*d[1]-.040,at[2]-.005],[1,d[1],.15],.6,[-.10,-1,-.25],[0,-.2,1.2])
+  hold(R,[at[0]+.005,at[1]-.012,at[2]+.085],[.25,1,-.1],.75,[-.25,-1,mix(.55,.40,k)],[1.7,-.3,-.5]);hold(L,[at[0]+.155*d[0],at[1]+.155*d[1]-.040,at[2]-.005],[1,d[1],.15],.6,[-.10,-1,-.25],[0,-.2,1.2])
   // For the low picture he goes down on the right knee; the left foot stands flat in front and the elbow rests on that knee.
   if(what==='low'){
    o.sinks=h-.50;o.forth=-.04;for(const g of o.hands)g.at[1]-=o.sinks;at[1]-=o.sinks
