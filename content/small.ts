@@ -12,18 +12,20 @@ const field:Floor={half:44,north:59,south:59,gate:-30}
 export const drawn=(gate:number,outline:readonly Corner[]):Floor=>({half:Math.max(...outline.map(p=>Math.abs(p[0])))-1,north:-Math.min(...outline.map(p=>p[1]))-1,south:59,gate,outline})
 // A hall is as large as it is. In the great nave a horse has 44 by 100 m, a field
 // has 88 by 118. The gate end stays where every ring has it, the others come nearer.
-export const floors:Record<number,Floor>={5:{half:22,north:41,south:59,gate:-13},8:{half:25,north:31,south:59,gate:-16}}
+// Traced from an aerial photograph that was turned until the gate side lay below. The far end is a bow.
+const hauptstadion=drawn(51,[[-61,60],[-61,-42],[-58,-51],[-53,-58.5],[-46,-64.5],[-37,-70],[-26,-75],[-14,-78],[-1,-79.2],[12,-78.6],[24,-76.2],[35,-72],[45,-65.5],[53,-57.5],[59.5,-48],[62,-41],[62,60]])
+export const floors:Record<number,Floor>={1:hauptstadion,5:{half:22,north:41,south:59,gate:-13},8:{half:25,north:31,south:59,gate:-16}}
 // A hall whose courses are drawn before it is as narrow stands only here.
 export const planned:Record<number,Floor>={...floors}
 export const floorAt=(site?:number):Floor=>site===undefined?field:floors[site]??field
 // A ride from before the hall had its own size keeps the field it was ridden in. The courses
 // drawn for a hall have the number of their venue plus 100 in their id, and its six bars say
 // how far up the ring they reach. In every other ring those are courses for a field: what was
-// drawn for the real size of such a ring has its number plus 200.
+// drawn for the real size of such a ring has its number plus 300, because plus 200 is taken by the easier rounds of a place.
 // A ring that is larger than a field has room for every course that was ever drawn for one.
 const roomy=(f:Floor)=>!!f.outline&&f.half>=field.half&&f.north>=field.north
 const halls=[5,8]
-const own=(id:string,at:number)=>{const six=/^bars\d+(n\d\d)?/.exec(id);return six?!!six[1]:(halls.includes(at)?/^[a-z]+[12]\d\d(?!\d)/:/^[a-z]+2\d\d(?!\d)/).test(id)}
+const own=(id:string,at:number)=>{const six=/^bars\d+(n\d\d)?/.exec(id);return six?!!six[1]:(halls.includes(at)?/^[a-z]+[13]\d\d(?!\d)/:/^[a-z]+3\d\d(?!\d)/).test(id)}
 export const floorOf=(c?:Pick<Course,'id'|'circuit'|'home'>):Floor=>{const at=c&&!c.home?c.circuit?.site:undefined;return floorAt(at!==undefined&&(roomy(floorAt(at))||own(c!.id,at))?at:undefined)}
 // A hall that has become smaller has no room for the rounds that were ridden in it before.
 // They are shown in the open air, in a ring of the size they had: the same ride with the
