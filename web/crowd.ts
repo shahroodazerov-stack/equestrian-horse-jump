@@ -26,6 +26,7 @@ import {meanCloth,weave} from './people/crowd-cloth'
 import {dressOf,indoors,placeOf} from './people/crowd-wardrobe'
 import {maneOf,paleHeads} from './people/crowd-heads'
 import {waiterOf} from './people/crowd-loge'
+import {isAtWork,ringsideOf} from './people/crowd-ringside'
 import {ringCrew,type Round} from './people/crowd-crew'
 import {backs} from './show/foreground'
 import {inTheWay} from './people/crowd-way-in'
@@ -49,7 +50,7 @@ export type Person={x:number,y:number,z:number,yaw:number,size:number,phase:numb
  // Somebody who was scanned from life (web/people/crowd-scans.ts), by name: what they do, wear and carry, the colour
  // of the shirt and of the trousers, and those of a cap. Without a colour the clothes are their own.
  scan?:ScanName,job?:string,wears?:Wear[],hat?:[number,number],top?:number,legs?:number}
-export type Role='loge'|'waiter'
+export type Role='loge'|'waiter'|'crew'|'lens'|'staff'|'tv'
 // Everyone placed while a venue is being built.
 export const roster:Person[]=[]
 // Put someone in the frame of an object that may itself be nested.
@@ -354,6 +355,8 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  jobs.push(...people.filter(p=>p.scan).map(p=>({...p,sheet:p.stand?'standing' as const:'seated' as const,cloth:p.top??0xcfccc3,alt:p.legs,mirror:false,tilt:0,packed:0,sky:1})));people=people.filter(p=>!p.scan)
  // Whoever waits at the tables of the boxes. Nobody sits on their tray.
  jobs.push(...people.filter(p=>p.role==='waiter').map(waiterOf));people=people.filter(p=>p.role!=='waiter')
+ // And whoever works round the ring (web/people/crowd-ringside.ts).
+ jobs.push(...people.filter(isAtWork).map((p,i)=>ringsideOf(p,course?.circuit?.site,i)));people=people.filter(p=>!isAtWork(p))
  // The ring crew, who go in when the round is over. Where nobody could be loaded, web/answer.ts sends cards.
  const round:Round={over:-1,down:()=>false,pair:0};if(!low&&hasFigure({figure:'standing'+crewWho[0]} as Guest)){const about=(sc.userData.ringThings as {things:{x:number,z:number,r:number}[]}|undefined)?.things;jobs.push(...ringCrew(course,round,about),...inTheWay(course,round,about).filter(hasFigure),...backs(course).filter(hasFigure))}
  if(uniformed(course?.circuit?.site))for(const [i,j] of jobs.entries())if(j.job==='hand'&&j.figure?.startsWith('standing'))Object.assign(j,uniform(course?.circuit?.site,i))
