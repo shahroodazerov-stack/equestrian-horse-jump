@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {coursesAt,stops,visit} from '../../content/circuit'
+import {trails} from '../../content/country'
 import {packAssists} from '../../content/ride-events'
 import {engineFences} from '../../web/ride/core'
 import {coreFile} from '../../web/riding-core'
@@ -34,3 +35,14 @@ for(const site of [2,6,9,11,16])for(const seed of [1,3,5,18]){
 assert(met>400,'He never came near a fence');assert(inside<=met/500,`He stood in a fence for ${inside} of ${met}`)
 assert(longest<120*20,`He stood for ${(longest/120).toFixed(0)} s and nobody could turn him`)
 console.log(`${ticks} ticks, ${met} close to a fence, ${inside} in one, longest halt ${(longest/120).toFixed(1)} s`)
+// In the country he crept into a log at the walk and stood in it. And who comes down on top of one still gets over it.
+let wild=0,within=0
+for(const [land,seed] of [['bluegrass',3],['shore',38]] as const){
+ const c=trails.find(t=>t.land===land)!,run=new Run(wasm,c,0,help,.1,0,undefined,{version:engineFences,ground:{grip:1,deep:0,seed}}),s=run.s,g=c.g.find(q=>q.k===3&&q.h>.5)!
+ while(!run.finished&&s[0]<120*150){
+  const k=empty(),far=hypot(g.p[0]-s[1],g.p[1]-s[2]),to=atan2(g.p[0]-s[1],g.p[1]-s[2])-s[3];k[6]=help;k[0]=max(-1,min(1,2*atan2(sin(to),cos(to))));k[1]=.4
+  if(s[5]<(far>18?4:1)&&s[0]%60===0)k[5]|=1;run.step(k);if(s[19]>=0||far>3)continue
+  wild++;for(const e of [.72,0]){const a=s[1]+e*sin(s[3])-g.p[0],b=s[2]+e*cos(s[3])-g.p[1],along=a*g.d[0]+b*g.d[1];if(abs(a*g.d[1]-b*g.d[0])<g.w/2-.1&&along>.1&&along<g.l-.1)within++}
+ }
+}
+assert(wild>1000,'He never came near a log');assert.equal(within,0,'He stood in a log')
