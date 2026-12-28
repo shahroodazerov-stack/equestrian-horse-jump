@@ -24,10 +24,10 @@ export const foliage=(l:Leaves,[x,y,z]:P3,[a,h,b]:P3,n:number,len:number,o:{name
 }
 // Hydrangea. No two heads have one size or one age; the low ones lean out over the edge,
 // a few stay behind the leaves, one is green still and one has had too much sun.
-export const hortensia=({k,l,r}:G,[x,y,z]:P3,[a,h,b]:P3,dye:readonly T.Color[],o:{heads?:number,size?:number,age?:number}={})=>{
+export const hortensia=({k,l,r}:G,[x,y,z]:P3,[a,h,b]:P3,dye:readonly T.Color[],o:{heads?:number,size?:number,age?:number,leaves?:number}={})=>{
  const q=own(l),size=o.size??1,n=o.heads??round(4.6+66*a*b*(1.1-.3*r())),age=o.age??.45,set:[P3,number][]=[]
  if(q>.6)for(let i=0;i<5;i++){const t=i*2.4+r();k.rod(i%2?wood:stalk,[x+a*.18*sin(t),y-.05,z+b*.18*cos(t)],[x+a*.62*sin(t),y+h*.62,z+b*.62*cos(t)],.0060,.0042,5)}
- foliage(l,[x,y,z],[a*1.10,h*.90,b*1.12],round(36+640*a*b),.112*size,{old:'oldleaf',droop:.95,from:-.35})
+ foliage(l,[x,y,z],[a*1.10,h*.90,b*1.12],round((36+640*a*b)*(o.leaves??1)),.112*size,{old:'oldleaf',droop:.95,from:-.35})
  for(let i=0;i<n*9&&set.length<n;i++){
   const up=.05+.95*r()**.8,t=r()*2*PI,c=sqrt(1-up*up),R=(.058+.056*r()**1.4)*size,deep=r()<.2?.70:.92+.14*r(),p:P3=[x+a*c*sin(t)*deep,y+h*(.12+.88*up)*deep,z+b*c*cos(t)*deep]
   if(set.some(([e,s])=>Math.hypot(e[0]-p[0],e[1]-p[1],e[2]-p[2])<(R+s)*.86))continue

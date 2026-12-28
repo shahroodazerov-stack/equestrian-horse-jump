@@ -80,6 +80,8 @@ const makes:Record<Marker,Make>={
   k.box(p,0,.585,.035,.44,.40,.008);k.in(0,0,0,()=>figure(k,l,painted(0xffffff),0,.585,-.03,.35,.30,.004),{ry:PI})
  },
  // A mast with a yard, stays and one signal flag, on a brass-bound foot.
+ // A folding board as every tour has it: two leaves and a hinge, the figure on both.
+ 'folding-board'(k,l,[,,n]){const m=painted(n,{rough:.4,wear:.3}),w=painted(0xf4f4f0,{wear:.15});for(const s of [0,PI])k.in(0,0,0,()=>k.in(0,.31,.085,()=>{k.box(m,0,0,0,.40,.60,.022,{b:.006});k.box(w,0,-.215,.0115,.30,.018,.002,{b:0});figure(k,l,w,0,.045,.011,.32,.34,.003)},{rx:-.17}),{ry:s});k.rod(iron(0x8b9194),[-.20,.612,0],[.20,.612,0],.010,.010,6)},
  pennant(k,l,[r,w]){
   const m=M('oak',0xa4632c,{rough:.16,wear:.1}),b=gilt()
   k.turn(m,[[.17,0],[.17,.03],[.15,.045],[0,.05]],0,0,0,{n:18});k.turn(b,[[.045,.045],[.04,.09],[.026,.10]],0,0,0,{n:12});k.turn(m,[[.022,.09],[.020,.7],[.013,.96]],0,0,0,{n:10});k.ball(b,0,.972,0,.02,8)

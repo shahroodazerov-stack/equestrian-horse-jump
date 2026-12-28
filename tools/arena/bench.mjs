@@ -6,14 +6,14 @@
 //   node tools/arena/bench.mjs shot OUT_DIR JOB...   JOB is a JSON object, or @file with a list of them
 //
 // A job: {"name":"wall","site":1,"hour":"evening","module":"/web/arena/planters.ts","fn":"demo","args":[...],
-//         "as":"masters219","hide":["Ring gardens"],"views":{"front":[x,y,z, tx,ty,tz, fov]},"w":960,"h":540}
+//         "course":"masters306","tick":600,"hide":["Ring gardens"],"views":{"front":[x,y,z, tx,ty,tz, fov]},"w":960,"h":540}
 // "pick":{"front":[[.25,.4]]} tells what stands at that point of the picture, in parts of its width and height.
 // The function gets (group, {site, stop, low, scene, hour}, ...args) and may return a promise. Its triangles
 // and draw calls are reported on their own. Without a module the venue is shown as it stands.
 // The door of the ring is at z=+60, the far end at z=-60, the long sides at x=-45 and x=+45.
 import {chromium} from 'playwright'
 import {createServer} from 'node:http'
-import {mkdirSync,writeFileSync,readFileSync} from 'node:fs'
+import {existsSync,mkdirSync,readdirSync,writeFileSync,readFileSync} from 'node:fs'
 const [mode,...rest]=process.argv.slice(2),port=Number(process.env.BENCH||(mode==='serve'&&rest[0])||5290)
 
 if(mode==='shot'){
@@ -35,23 +35,26 @@ if(mode==='shot'){
   p.on('console',m=>{if((m.type()==='error'||m.type()==='warning')&&!m.text().includes('GPU stall'))log.push(m.text().slice(0,600))})
   await p.route('**/ride.html*',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><link rel="icon" href="data:,"><link rel="stylesheet" href="/node_modules/@fontsource/barlow-condensed/latin-600.css"><link rel="stylesheet" href="/node_modules/@fontsource/barlow-condensed/latin-700.css"><body style="margin:0"><canvas></canvas>'}))
   await p.goto((process.env.BASE||'http://127.0.0.1:5173/')+'ride.html?graphics=gl')
-  await p.evaluate(async()=>{
-   await import('/tools/arena/features.ts')
-   const {gameView}=await import('/web/scene.ts'),{Run}=await import('/web/run.ts'),{visit,tracks,stops,floodlit,coursesAt}=await import('/content/circuit.ts'),{schooling:source}=await import('/content/courses.ts')
+  await p.evaluate(async features=>{
+   const {gameView}=await import('/web/scene.ts'),{Run}=await import('/web/run.ts'),{courseAt,visit,tracks,stops}=await import('/content/circuit.ts'),{empty}=await import('/web/sim.ts'),{schooling:source}=await import('/content/courses.ts')
    const {PerspectiveCamera}=await import('/tests/film-camera.ts'),{group}=await import('/web/mesh.ts'),{travel}=await import('/web/travel.ts')
    const schooling=tracks.find(t=>t.id===source.id),canvas=document.querySelector('canvas'),view=await gameView(canvas)
    const wasm=await WebAssembly.compile(await (await fetch('/ride.wasm')).arrayBuffer()),data=(await (await fetch('/rounds.json')).json()).find(r=>r.id==='balanced')
    data.c=schooling;data.version=14
    const run=new Run(wasm,schooling,0,data.help,0,0,data)
    window.view=view
-   let key='',root,hidden=[]
+   // The game adds the camera, the colour of the sand, the shade in the corners and the clods from these files.
+   // Without them the picture is not the one of a ride.
+   for(const f of features)try{await import(f)}catch(e){console.error(f+' is missing in this picture: '+e.message)}
+   let key='',root,hidden=[],own
    window.bench=async job=>{
-    const site=job.site??1,hour=job.hour??'day',next=[site,hour,job.low,job.ring,job.as].join()
+    const site=job.site??1,hour=job.hour??'day',next=[site,hour,job.low,job.ring,job.course].join()
     if(next!==key||job.fresh){
-     // A course of the place itself stands with all its fences, any other name only says which ring it is.
-     const own=job.as&&coursesAt(site).find(q=>q.id===job.as),c=visit(own||(job.ring===undefined?schooling:tracks[job.ring]),site,0,stops[site].sand||hour==='night'&&site<1,hour==='night'&&(site===0||floodlit(site)),hour==='evening')
-     if(job.as)c.id=job.as
-     await Promise.all([travel(c),import('/web/arena/planters-leaves.ts').then(m=>m.loadGreens())]);root=undefined;hidden=[];view.prepare(c,0,!!job.low,!job.low,false);key=next
+     const c=visit(job.course?courseAt(site,job.course):job.ring===undefined?schooling:tracks[job.ring],site,0,stops[site].sand||hour==='night'&&site<1,hour==='day'?false:hour)
+     own=job.course?new Run(wasm,c,1,0):undefined
+     await travel(c);root=undefined;hidden=[];view.prepare(c,0,!!job.low,!job.low,false);key=next
+     // The leaves come from their own file, and a pot without them is a black ball.
+     const {loadGreens}=await import('/web/arena/planters-leaves.ts');await Promise.race([loadGreens().catch(()=>{}),new Promise(done=>setTimeout(done,9000))])
     }
     // The picture of the leaves comes a few seconds after the first place of a fresh page: "wait":6000.
     if(job.wait)await new Promise(r=>setTimeout(r,job.wait))
@@ -73,8 +76,9 @@ if(mode==='shot'){
     let tris=0,calls=0
     root.updateMatrixWorld(true)
     root.traverseVisible(o=>{if(!o.isMesh)return;calls++;const g=o.geometry,n=(g.index?g.index.count:g.attributes.position.count)/3;tris+=n*(o.isInstancedMesh?o.count:1)})
-    run.seek(job.tick??0)
-    const w=job.w??960,h=job.h??540,pictures={},s=run.s
+    // A course of the venue is ridden from its start by the horse alone, so ticks only go forward there.
+    if(own)while(own.s[0]<(job.tick??0)&&!own.finished){const m=empty();m[6]=0;if(own.s[0]<3)m[5]=1;own.step(m)}else run.seek(job.tick??0)
+    const at=own??run,w=job.w??960,h=job.h??540,pictures={},s=at.s
     view.resize(1);await new Promise(requestAnimationFrame);view.reset()
     const t0=performance.now()
     let info={}
@@ -82,7 +86,7 @@ if(mode==='shot'){
      const lens=new PerspectiveCamera(e[6]??50,innerWidth/innerHeight,.03,1800);lens.position.set(e[0],e[1],e[2]);lens.lookAt(e[3],e[4],e[5]);lens.updateMatrixWorld()
      plants?.select(lens,innerHeight)
      view.lend(lens,{focus:Math.hypot(e[3]-e[0],e[4]-e[1],e[5]-e[2]),aperture:e[7]??.004})
-     for(let f=0;f<(job.frames??1);f++)view.draw(s,1/120,s[0]/120,0,false,6.1,47,0,0,run.landingAt(s),false,false,run.prepared,run.leanAt(s),run.lookAt(),run.rec.version,run.travelAt(),run.shoesAt())
+     for(let f=0;f<(job.frames??1);f++)view.draw(s,1/120,s[0]/120,0,false,6.1,47,0,0,at.landingAt(s),false,false,at.prepared,at.leanAt(s),at.lookAt(),at.rec.version,at.travelAt(),at.shoesAt())
      pictures[name]=canvas.toDataURL('image/jpeg',.9).split(',')[1]
      if(job.pick?.[name]){const {pick}=await import('/tools/arena/pick.ts');info['at '+name]=job.pick[name].map(([x,y])=>pick(sc,lens,x,y))}
      const q=view.r.info.render;info[name]={calls:q.calls,tris:q.triangles}
@@ -90,7 +94,7 @@ if(mode==='shot'){
     view.lend()
     return {pictures,info:{part:{tris:Math.round(tris),calls},ms:Math.round(performance.now()-t0),whole:info}}
    }
-  })
+  },readdirSync('web').map(d=>`/web/${d}/feature.ts`).filter(f=>existsSync('.'+f)&&!f.includes('/speed/')))
   page=p
  }
  await open()

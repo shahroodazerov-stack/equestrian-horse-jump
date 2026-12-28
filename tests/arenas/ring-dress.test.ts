@@ -27,7 +27,8 @@ for(let site=0;site<stops.length;site++)for(const [n,own] of coursesAt(site).ent
  // Half as many as before round 21: a real ring is sand and fences, and what stands on it is planted,
  // larger than it was and in fewer places. Tokyo is quieter still; a smaller ring has as much for each acre.
  const floor=floorOf(c)
- assert(groups>=(stops[site].city==='Tokyo'?4:low?4:9)*partOf(floor),at+': only '+groups+' groups')
+ // The rings that are built after their photographs are as bare as those are: there the fences and their flowers are all there is.
+ if(!stops[site].real)assert(groups>=(stops[site].city==='Tokyo'?4:low?4:9)*partOf(floor),at+': only '+groups+' groups')
  const jumps=c.g.filter(g=>g.k)
  assert(groups<=(low?13:22),at+': '+groups+' groups, the ring is full again')
  for(const t of things){

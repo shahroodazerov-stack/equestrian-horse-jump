@@ -66,6 +66,20 @@ export function crane(k:Work,G:Put[],x:number,z:number,yaw:number,seed=1,o:{y?:n
  const e=p(L,-.10),g=new Face(b,e[0],e[1],e[2],yaw+.35);g.box(dark(),-.14,.14,-.10,0,-.12,.12,'');for(const u of [-.17,.17])g.box(A,u-.02,u+.02,-.52,-.04,-.05,.05,'');g.box(rubber(),-.13,.13,-.52,-.26,-.24,.16,'');b.pipe(dark(),[g.at(0,-.39,.16),g.at(0,-.40,.36)],.068,low?6:12,.082,true)
  const s=f.at(.42,1.12,-.95);k.person(...f.at(.10,0,-1.95),false,yaw+.1,'tv');b.slab(dark(),s[0],s[1],s[2],.34,.24,.06,'');put(G,'case',spot(x,z,yaw)(1.3,-1.2),yaw+.4,{y});put(G,'case',spot(x,z,yaw)(1.25,-2.0),yaw+1.7,{y});put(G,'cable',spot(x,z,yaw)(-1.0,-1.1),seed,{y})
 }
+// A hired platform on a knuckled boom, for the camera that looks over a stand: a squat engine house on four wheels, two arms that
+// fold like an elbow, a basket with rails and the man in it. `red` is the colour of the firm it was hired from.
+export function lift(k:Work,x:number,z:number,yaw:number,o:{red?:number,up?:number,out?:number}={}){
+ const {b,low}=k,f=new Face(b,x,0,z,yaw),R=paint('steel',o.red??0xb8341f),D=dark(),H=o.up??11.2,far=o.out??5.4
+ for(const u of [-1.02,1.02])for(const d of [-1.25,1.25])b.pipe(rubber(),[f.at(u-.17*Math.sign(u),.46,d),f.at(u+.17*Math.sign(u),.46,d)],.46,low?8:14,.46,true)
+ f.box(D,-.85,.85,.42,.86,-1.9,1.9,'');f.box(R,-1.02,1.02,.88,1.72,-2.0,-.35,'');f.box(R,-1.0,-.32,.88,1.55,-.35,1.25,'');f.box(D,-.7,.7,1.05,1.5,-2.03,-1.99,'')
+ // Lower arm up and back, a link, the long arm forward, a short jib that keeps the basket level.
+ const a=f.at(.12,1.55,-1.2),e=f.at(.12,H*.60,-3.1),g=f.at(.12,H*.60+.55,-3.0),t=f.at(.12,H-.2,far-1.3),q=f.at(.12,H-.55,far-.2)
+ b.bar(R,a,e,.24,.30);b.bar(D,[a[0],a[1]+.5,a[2]],f.at(.12,H*.42,-2.35),.09,.09);b.bar(R,e,g,.34,.34);b.bar(R,g,t,.20,.26);b.bar(R,f.at(.12,(g[1]+t[1])/2,(far-4.3)/2),f.at(.12,H-.1,far-1.25),.15,.19);b.bar(D,t,q,.12,.14)
+ b.pipe(rubber(),[f.at(-.03,H*.60+.4,-3.2),f.at(-.03,(H*.60+H)/2+.25,-.6),f.at(-.03,H-.05,far-1.4)],.03,4)
+ const B=(u0:number,u1:number,v0:number,v1:number,o0:number,o1:number)=>f.box(R,u0,u1,H-.72+v0,H-.72+v1,far+o0,far+o1,'')
+ B(-.95,.95,0,.07,-.25,.65);for(const v of [.55,1.05]){B(-.95,.95,v,v+.045,-.25,-.21);B(-.95,.95,v,v+.045,.61,.65);for(const u of [-.95,.91])B(u,u+.04,v,v+.045,-.25,.65)}for(const u of [-.95,-.02,.91])for(const d of [-.25,.61])B(u,u+.04,0,1.09,d,d+.04)
+ k.person(...f.at(-.2,H-.65,.10+far),false,yaw,'tv');const c=f.turned(.28,H+.34,far+.55,.1);c.box(D,-.09,.09,0,.24,-.34,.20,'');b.pipe(D,[c.at(0,.12,.19),c.at(0,.115,.52)],.075,low?6:12,.085,true);b.bar(D,c.at(0,0,0),c.at(0,-.35,0),.05,.05)
+}
 // A small camera without a man, clamped to the top of the boards, `h` metres up. Its cable runs down behind them.
 export function remote(k:Work,x:number,z:number,yaw:number,h:number,seed=1){
  const {b,low}=k,f=new Face(b,x,h,z,yaw),a=(lot([seed,x,z])-.5)*.9,g=new Face(b,x,h,z,yaw+a),S=paint('sheet',lot([seed,3,z])<.5?0xdfe1df:0x25282c)

@@ -23,6 +23,16 @@ const alps:Record<Species,string[]>={palm:[],olive:['spruce0','leaf1','spruce1',
 const palm=['palm0','palm1']
 const regions:Record<string,Record<Species,string[]>>={
  parkland,alps,south,
+ // Umbrella pines that stand close together behind a beach: deep crowns that touch, and little trunk below them.
+ pinede:{palm:[],olive:['olive0','grove1','olive1'],pine:['grove0','grove1','grove2'],cypress:['cypress0','cypress1'],scrub:['bush1','bush2','bush0']},
+ // The coast west of Lisbon: Monterey cypresses in every park, umbrella pines between the villas.
+ estuary:{palm:[],olive:['oak2+','macro0','oak1+','olive1','macro1'],pine:['grove0','grove2','macro2','grove1'],cypress:['cypress0','macro2','cypress1'],scrub:['bush1','bush0','bush2']},
+ // An estate between Vejer and the marsh: stone pines over cork oaks and wild olives.
+ dehesa:{palm:[],olive:['oak2+','olive1','oak1+','olive0'],pine:['grove0','grove2','grove1'],cypress:['cypress0','cypress1'],scrub:['bush1','bush2','bush0']},
+ // The gardens above Barcelona: holm oaks and planes, stone pines, cypresses.
+ collserola:{palm:[],olive:['oak1+','oak2+','maple1+','olive1'],pine:['grove1','grove0','grove2'],cypress:['cypress0','cypress1'],scrub:['bush1','bush0','bush2']},
+ // The terraces of Monaco.
+ corniche:{palm:[],olive:['oak2+','maple1+','olive0','oak1+','maple2+'],pine:['stone2!','stone3!','stone0'],cypress:['cypress0','cypress1'],scrub:['bush1','bush2','bush0']},
  pines:{palm:[],olive:['stone2!','oak2+','pine0','stone3!','maple2+'],pine:['stone3!','stone2!','pine0'],cypress:['cypress0'],scrub:['bush0','bush1']},
  nordic:{palm:[],olive:['oak0+','birch1+','maple0+','birch2+','oak2+'],pine:['pine0','fir0','fir1'],cypress:['fir1'],scrub:['bush0','small0']},
  coastal:{palm:[],olive:['oak2+','birch1+','maple2+','birch2+'],pine:['pine0','small0'],cypress:['pine0'],scrub:['bush1','bush2']},
@@ -53,7 +63,10 @@ export function palette(site:number|string,field:boolean){
 // another dye on the same picture: first gold on a birch in summer, dark red on
 // a maple or an oak in autumn.
 const plain=(n:string)=>n.replace(/[+!]$/,'')
-export const borrowed=(site:string)=>[...new Set(Object.values(regions[site]??parkland).flat().filter(n=>n.endsWith('+')||/^(maple|oak|spruce|birch[12]|stone[23]|banana|treefern)/.test(n)))]
+// What a setting asks for by name (Plant.name) and no species of its country stands for.
+const besides:Record<string,string[]>={pinede:['bamboo0'],dehesa:['macro0','macro1','macro2'],estuary:['macro0','macro1','macro2','norfolk0','norfolk1']}
+export const borrowed=(site:string)=>[...besides[site]??[],...new Set(Object.values(regions[site]??parkland).flat().filter(n=>n.endsWith('+')||/^(maple|oak|spruce|birch[12]|stone[23]|grove)/.test(n)))]
+
 // Large crowns never come from a small, ancient olive.
 function specimen(p:Plant,i:number,site:number|string,field:boolean){
  if(p.name&&(ready.has(p.name)||ready.has(plain(p.name))))return p.name
@@ -125,7 +138,7 @@ const placing=(roof:boolean,depth:boolean,sides:number)=>{const wide=sides>6?4:3
 `}
 export type Look={tint?:(p:Plant)=>T.Color,name:string,strand?:number}  // strand: where the sea begins, for trees that its wind has bent
 // Garden shrubs were scanned in a wet spring. Bring them to high summer.
-const season:Record<string,[number,number,number]>={'blossom0!':[.26,.24,.66],'blossom1!':[.29,.26,.72],'gum0!':[1.75,.98,1.05],'poplar0+':[.50,.58,.40],'poplar1+':[.54,.63,.43],'poplar2+':[.53,.62,.43],roman0:[.50,.62,.92],roman1:[.46,.60,.90],roman2:[.52,.63,.92],roman3:[.48,.62,.96],monterey0:[.70,.68,.80],monterey1:[.66,.66,.80],monterey2:[.72,.70,.80],cypress4:[.50,.42,.48],cypress5:[.46,.40,.48],cypress6:[.48,.41,.48],birch0:[.80,.72,1.02],bush0:[.70,.56,.74],bush1:[.74,.76,.72],banana0:[.66,.74,.62],banana1:[.62,.72,.60],treefern0:[.80,.84,.72],'beech0+':[.23,.52,.85],'beech1+':[.36,.80,1],'spruce0!':[1.75,1.95,.95],'spruce4!':[1.18,1.10,.92],'spruce1!':[1.02,1.0,.80],bamboo0:[.44,.53,.60],giant2:[.80,.98,.66],giant3:[.80,.98,.66],'giant3!':[1.30,1.14,.62],giant4:[.80,.98,.70],'giant4!':[1.22,1.22,.70],'stone2!':[.56,.70,.66],'stone3!':[.60,.73,.68],olive2:[.94,1.0,.80],olive3:[.95,1.0,.82],'maple1!':[.80,.40,.92],'oak0!':[.62,.44,.90],'oak0+':[.29,.53,.80],'maple0+':[.29,1.05,1.2],'birch0!':[2.5,1.5,.42]}
+const season:Record<string,[number,number,number]>={'blossom0!':[.26,.24,.66],'blossom1!':[.29,.26,.72],'gum0!':[1.75,.98,1.05],grove0:[.80,.72,.98],grove1:[.75,.70,.96],grove2:[.82,.73,.94],roman0:[.50,.62,.92],roman1:[.46,.60,.90],roman2:[.52,.63,.92],roman3:[.48,.62,.96],monterey0:[.70,.68,.80],monterey1:[.66,.66,.80],monterey2:[.72,.70,.80],cypress4:[.50,.42,.48],cypress5:[.46,.40,.48],cypress6:[.48,.41,.48],birch0:[.80,.72,1.02],bush0:[.70,.56,.74],bush1:[.74,.76,.72],banana0:[.66,.74,.62],banana1:[.62,.72,.60],treefern0:[.80,.84,.72],'beech0+':[.23,.52,.85],'beech1+':[.36,.80,1],'spruce0!':[1.75,1.95,.95],'spruce4!':[1.18,1.10,.92],'spruce1!':[1.02,1.0,.80],bamboo0:[.44,.53,.60],giant2:[.80,.98,.66],giant3:[.80,.98,.66],'giant3!':[1.30,1.14,.62],giant4:[.80,.98,.70],'giant4!':[1.22,1.22,.70],'stone2!':[.56,.70,.66],'stone3!':[.60,.73,.68],olive2:[.94,1.0,.80],olive3:[.95,1.0,.82],'maple1!':[.80,.40,.92],'oak0!':[.62,.44,.90],'oak0+':[.29,.53,.80],'maple0+':[.29,1.05,1.2],'birch0!':[2.5,1.5,.42],'poplar0+':[.50,.58,.40],'poplar1+':[.54,.63,.43],'poplar2+':[.53,.62,.43]}
 // Plants that never grow into trees, in metres.
 const tallest:Record<string,number>={hazel0:4.4,hazel1:2.6,briar0:1.7,'briar0+':1.7,banana0:5.6,banana1:6.4,treefern0:5.2,azalea0:2.1,azalea1:3.0}
 type Stand={name:string,place:T.InstancedBufferAttribute,shape:T.InstancedBufferAttribute,dye:T.InstancedBufferAttribute,geometries:T.InstancedBufferGeometry[],meshes:T.Mesh[],e:Entry,reach?:T.IUniform<number>}
@@ -201,10 +214,10 @@ export function forest(sc:T.Scene,plan:readonly Plant[],site:number|string,field
  return made.wave
 }
 // Species that have a built form for the lens. Shrubs and palms keep their pictures.
-const built=/^(leaf|beech|maple|oak|cherry|spruce|blossom|stone|pine|fir|birch|olive|small|gum|giant|thicket|hazel|briar|azalea|cypress[23]|palm3)/
+const built=/^(leaf|beech|maple|oak|cherry|spruce|blossom|stone|pine|fir|birch|poplar|olive|small|gum|giant|thicket|hazel|briar|azalea|cypress[23]|palm3)/
 // Broad trees in every dress: a leaf has two or three times as much green as blue, bark has not, so it keeps its own
 // colour. A dye that makes orange leaves green made their stems violet.
-const twoTone=(name:string)=>/^(maple|oak|beech|birch)/.test(name)
+const twoTone=(name:string)=>/^(maple|oak|beech|birch|poplar)/.test(name)
 const petals=(name:string)=>name.startsWith('cherry')
 const lit=(name:string)=>name.startsWith('spruce4')?'.80':name.startsWith('spruce')?'.44':petals(name)?'vec3(.98,.86,.90)':/^(stone|fir|pine|spruce|cypress)/.test(name)?'.32':/^olive[23]/.test(name)?'.38':/^(giant[2-7]|palm3)/.test(name)?'1.15':/^(blossom|maple|beech|oak)/.test(name)?'1.25':'.85'
 // Bark is brown and dark, or pale and almost without colour as on a palm or a birch. A bright leaf in autumn has colour, and

@@ -113,7 +113,7 @@ const local:Record<number,string>={
  27:'WADI DATES|picked by hand|0;Oasis Hay||2;Al Jadidah Saddlers||1;Hegra Road Garage||3',
  28:'CANOTS PELISSERO||0|1;Domaine des Figuières|rosé|1;Glaces Minouche||3;Tuiles Audiffret||2',
  29:'MERCEARIA DO GUINCHO||3;Selaria Falcão||1;PASTELARIA ALVORADA||0;Viveiros da Serra||2|7',
- 30:'VENTA PINTO|lomo en manteca|0;Guarnicionería Rendón||1;Corcho Alcornocal||2;PIENSOS BARBATE||0|3',
+ 30:'VENTA ACEBUCHE|lomo en manteca|0;Guarnicionería Rendón||1;Corcho Alcornocal||2;PIENSOS BARBATE||0|3',
  31:'FORN DE PA VALLVERDÚ||3;Guarnicioneria Puigdomà||1;Ceràmica Sagrera||2|3;VINS CASTELLÓ-ROIG||0'
 }
 const read=(s:string,{paper,ink}:House):Sponsor=>{const [name,line,face,mark]=s.split('|');return {name,...(line?{line}:{}),paper,ink,face:(+face||0) as 0|1|2|3,...(mark?{mark:+mark}:{})}}

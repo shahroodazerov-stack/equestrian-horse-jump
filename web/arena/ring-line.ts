@@ -13,6 +13,7 @@ const strokes:Record<string,P2[][]>={
  F:[[[0,0],[0,1],[1,1]],[[0,.53],[.82,.53]]],I:[[[.5,0],[.5,1]]],N:[[[0,0],[0,1],[1,0],[1,1]]],H:[[[0,0],[0,1]],[[1,0],[1,1]],[[0,.52],[1,.52]]],
  D:[[[0,0],[0,1],[.62,1],[1,.74],[1,.26],[.62,0],[0,0]]],E:[[[1,0],[0,0],[0,1],[1,1]],[[0,.53],[.80,.53]]],P:[[[0,0],[0,1],[.74,1],[1,.86],[1,.62],[.74,.48],[0,.48]]],V:[[[0,1],[.5,0],[1,1]]],L:[[[0,1],[0,0],[1,0]]],O:[[[.26,0],[0,.22],[0,.78],[.26,1],[.74,1],[1,.78],[1,.22],[.74,0],[.26,0]]],
  M:[[[0,0],[0,1],[.5,.42],[1,1],[1,0]]],Z:[[[0,1],[1,1],[0,0],[1,0]]],G:[[[1,.82],[.76,1],[.24,1],[0,.80],[0,.20],[.24,0],[.76,0],[1,.20],[1,.46],[.58,.46]]],C:[[[1,.82],[.76,1],[.24,1],[0,.80],[0,.20],[.24,0],[.76,0],[1,.18]]],B:[[[0,0],[0,1],[.70,1],[.95,.87],[.95,.65],[.70,.52],[0,.52]],[[.70,.52],[1,.38],[1,.14],[.74,0],[0,0]]],
+ J:[[[.86,1],[.86,.20],[.66,0],[.26,0],[.06,.20]]],
  'É':[[[1,0],[0,0],[0,.84],[1,.84]],[[0,.45],[.80,.45]],[[.42,.97],[.74,1.12]]],'Å':[[[0,0],[.5,.84],[1,0]],[[.2,.30],[.8,.30]],[[.38,.94],[.5,1.10],[.62,.94],[.38,.94]]],
 }
 function word(k:Craft,text:string,mat:Mat,x:number,y:number,z:number,w:number,h:number,down=false){
@@ -25,7 +26,7 @@ function word(k:Craft,text:string,mat:Mat,x:number,y:number,z:number,w:number,h:
 const both=(k:Craft,fn:()=>void)=>{fn();k.in(0,0,0,fn,{ry:PI})}
 const black=painted(0x17191c,{wear:.2}),white=painted(0xf6f3ea,{wear:.4})
 const dark=(c:number)=>{const q=new T.Color(c);return .3*q.r+.59*q.g+.11*q.b<.30}
-type Ask={k:Craft,text:string,end:boolean,a:number,b:number,c:number}
+type Ask={k:Craft,text:string,end:boolean,a:number,b:number,c:number,town?:string}
 // On a pier the board hangs on both faces: one in its middle would show only its ends.
 // The sign: a framed board, the word on both faces, checks under a finish.
 function sign({k,text,end,a,b,c}:Ask,y:number,w=.98,h=.34,ground=a,rim:Mat=painted(b,{wear:.5})){
@@ -38,6 +39,11 @@ function sign({k,text,end,a,b,c}:Ask,y:number,w=.98,h=.34,ground=a,rim:Mat=paint
 }
 const pier=(k:Craft,m:Mat,cap:Mat,h:number,w=.44)=>{k.box(m,0,h/2,0,w,h,w,{b:.012});k.box(cap,0,.07,0,w+.10,.14,w+.10,{b:.015});k.box(cap,0,h+.035,0,w+.12,.07,w+.12,{b:.015});k.ball(cap,0,h+.17,0,.12,14)}
 const makes:Record<string,(q:Ask)=>void>={
+ // The box of a tour: navy cloth on foam, knee high, with the town on it, and the word on a board that sticks out of its top.
+ block({k,text,end,town}){
+  const n=painted(0x18284a,{rough:.62,wear:.25}),r=painted(end?0xb3222a:0x2c7a45,{rough:.45,wear:.2});k.box(n,0,.31,0,1.06,.58,.40,{b:.018});k.box(r,.02,.70,0,.70,.22,.045,{b:.004});for(const x of [-.42,.42])k.box(black,x,.012,0,.08,.024,.44,{b:0})
+  both(k,()=>{word(k,text,white,.02,.70,.028,.60,.12);if(town)word(k,town,white,0,.30,.206,.86,.17)})
+ },
  // A turned post in the paint of the show, ringed, with a gilded ball.
  column(q){const {k,a,b,c}=q,m=painted(a);k.turn(white,[[.24,0],[.25,.05],[.17,.10],[.16,.22],[.19,.25],[0,.25]],0,0,0,{n:18});k.turn(m,[[.075,.25],[.085,.40],[.07,.44],[.062,2.05],[.09,2.09],[.09,2.13],[0,2.14]],0,0,0,{n:14});for(const y of [.62,.72,1.98])k.turn(painted(y>1?c:b),[[.071,y],[.075,y+.012],[.075,y+.043],[.071,y+.055]],0,0,0,{n:14});k.ball(gilt(),0,2.22,0,.085,14);sign(q,1.62)},
  // A slab of the stone of the place, cut words, a small gable.
@@ -61,18 +67,19 @@ const makes:Record<string,(q:Ask)=>void>={
  coral(q){const {k}=q;pier(k,M('coral',0xe8d7ba,{wear:.3}),M('coral',0xf6ecd8,{wear:.2}),1.62,.46);for(const s of [-1,1])k.in(0,0,s*.27,()=>sign(q,1.20,.94,.34))}
 }
 const stones:Record<number,Mat>={0x0f63a8:M('marble',0xf4f1ea,{wear:.25}),0xcdbb97:M('travertine',0xf0dfbf,{wear:.3}),0xb9643c:M('sandstone',0xe0a878,{wear:.3}),0x0f6a52:M('stone',0xb9a78e,{wear:.3})}
+const towns:Record<number,string>={6:'MONACO',28:'PAMPELONNE',29:'CASCAIS',18:'FALSTERBO',31:'BARCELONA',30:'VEJER'}
 // By the row of the arena.
 // The height of the crate stands in entry.ts.
-const kinds='stele column timber lantern stele column mast lantern pylon column brick column column mast brick pylon timber mast mast crate crate crate crate crate lantern pylon timber stele mast lime lime pylon'.split(' ')
+const kinds='stele column timber lantern stele column block lantern pylon column brick column column mast brick pylon timber mast block crate crate crate crate crate lantern pylon timber stele block block block block'.split(' ')
 // What crowns the post of a flag, and its paint: white, or the paint of the show.
-const crowns='ball ball cone spear ball ball ball spear disc spear disc ball ball ball disc disc cone ball cone ball disc disc cone ball spear disc cone cone ball ball ball ball'.split(' ')
+const crowns='ball ball cone spear ball ball disc spear disc spear disc ball ball ball disc disc cone ball disc ball disc disc cone ball spear disc cone cone disc disc disc disc'.split(' ')
 const outfit=(root:T.Object3D,low:boolean,seed:number,at:T.Matrix4,make:(k:Craft)=>void)=>{
  const lot=ringLot(root);if(!lot)return false
  const k=new Craft(low,seed,low?.3:.7);make(k);root.updateWorldMatrix(true,false);lot.craft.take(k,at.premultiply(root.matrixWorld));return true
 }
 // How the word is written there. Most of the world jumps from START to FINISH.
 const french=['DÉPART','ARRIVÉE'],spanish=['SALIDA','META'],german=['START','ZIEL'],swedish=['START','MÅL'],portuguese=['PARTIDA','CHEGADA']
-const says:Record<number,string[]>={1:german,4:['PARTENZA','ARRIVO'],5:french,6:french,8:french,11:french,12:french,13:french,14:german,15:swedish,16:german,18:swedish,22:spanish,23:portuguese,28:french,29:portuguese,30:spanish,31:['SORTIDA','ARRIBADA']}
+const says:Record<number,string[]>={1:german,4:['PARTENZA','ARRIVO'],5:french,8:french,11:french,12:french,13:french,14:german,15:swedish,16:german,18:swedish,22:spanish,23:portuguese,30:spanish,31:['SORTIDA','ARRIBADA']}
 // Which sides have a sign: b both, r and l one only, and - where the two flags have to
 // do, as at most shows. Behind it how far it stands off and how far from the line.
 const spots='r b l r b - r l b r l - b r l b l - b r - b l r b - r - l b r l'.split(' ')
@@ -81,7 +88,7 @@ const spots='r b l r b - r l b r l - b r l b l - b r - b l r b - r - l b r l'.sp
 export function lineSign(local:T.Object3D,site:number,x:number,side:number,end:boolean,low:boolean){
  const want=spots[site]??'b';if(want==='-'||want==='r'&&side<0||want==='l'&&side>0)return !!ringLot(local)
  const [a,b,c]=identity(site).paint,o=(n:number)=>{const q=Math.sin(site*17.3+side*5.1+(end?9.7:0)+n*31.7)*9371.13;return q-Math.floor(q)}
- return outfit(local,low,site*17+side+(end?5:0),new T.Matrix4().makeRotationY(-side*(.02+.34*o(1))).setPosition(x+side*(.42*o(2)-.18),0,1.1*o(3)-.55),k=>makes[kinds[site]??'column']({k,text:(says[site]??['START','FINISH'])[end?1:0],end,a,b,c}))
+ return outfit(local,low,site*17+side+(end?5:0),new T.Matrix4().makeRotationY(-side*(.02+.34*o(1))).setPosition(x+side*(.42*o(2)-.18),0,1.1*o(3)-.55),k=>makes[kinds[site]??'column']({k,town:towns[site],text:(says[site]??['START','FINISH'])[end?1:0],end,a,b,c}))
 }
 export function flagPost(local:T.Object3D,site:number,x:number,h:number,z:number,low:boolean){
  const [a,b,c]=identity(site).paint,own=dark(a)?a:dark(b)?b:c

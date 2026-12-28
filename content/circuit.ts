@@ -15,7 +15,7 @@ const open={open:true},terrace={open:true,stand:'terrace'}
 // `grit` is how much its sand crumbles, 0 to 1: dark feet under the crumbs, as a lens sees them (web/nature/arena-sand.ts).
 // What the ring crew of a place wears: shirt, trousers, cap with its peak, how many have one on and how many a pass.
 export type Crew={top?:number,legs?:number,cap?:[number,number],caps?:number,passes?:number}
-type Stop={city:string,name:string,scene:string,seat:number,trim:number,gold:number,light:string,sand:boolean,hall?:string,was?:number,crew?:Crew}&Partial<Ground>
+type Stop={city:string,name:string,scene:string,seat:number,trim:number,gold:number,light:string,sand:boolean,hall?:string,was?:number,grit?:number,crew?:Crew}&Partial<Ground>
 export const stops:Stop[]=[
  {city:'Athens',name:'Markopoulo',scene:'athens',seat:0x62b4ce,trim:0x0865ac,gold:0xffc044,light:'Attica sun',sand:false,place:'athens',region:'attica',murk:1.35,flag:'athens',sides:[{},{},{},{stand:'markopoulo'}]},
  {city:'Aachen',name:'Hauptstadion',scene:'cable',screen:{x:-43,y:5.6,z:-84},seat:0x2a55b8,trim:0x174c44,gold:0xd2b366,light:'Summer noon',sand:false,place:'aachen',region:'soers',murk:1.7,flag:'cable',sides:[{},{stand:'soers'},{},{stand:'soers'}]},
@@ -23,7 +23,7 @@ export const stops:Stop[]=[
  {city:'Dublin',name:'RDS Main Arena',scene:'iron',seat:0x396651,trim:0x184d38,gold:0xefb958,light:'Irish summer',sand:false,place:'dublin',region:'ballsbridge',murk:1.7,flag:'iron',sky:18,screen:{x:-39,y:.2,z:-69},sides:[terrace,{stand:'anglesea'},{},{stand:'iron'}]},
  {city:'Rome',name:'Piazza di Siena',scene:'villa',seat:0xd3b499,trim:0x74313a,gold:0xe1af66,light:'Golden hour',sand:false,place:'rome',region:'borghese',murk:1.6,flag:'villa',sky:25,screen:{x:-37,y:2.2,z:-69.6},sides:[{stand:'gradoni',rows:5},{stand:'gradoni',rows:5},{},{stand:'gradoni',rows:5}]},
  {city:'Paris',name:'Grand Palais',scene:'glass',seat:0x486966,trim:0x2f5f56,gold:0xd9ac5d,light:'Glass daylight',sand:true,screen:{x:-27,y:8.3,z:-58.2}},
- {city:'Monaco',name:'Port Hercule',scene:'harbour',seat:0xe7d5cd,trim:0xaf2936,gold:0xf5cb91,light:'Riviera sun',sand:true,place:'monaco',region:'riviera',murk:1.25,flag:'harbour',screen:{x:36,y:.2,z:-68},sides:[open,open,{},{roof:'canopy'}]},
+ {city:'Monaco',name:'Port Hercule',scene:'harbour',seat:0xe7d5cd,trim:0xaf2936,gold:0xf5cb91,light:'Riviera sun',sand:true,place:'monaco',region:'riviera',real:true,murk:1.25,flag:'harbour',screen:{x:36,y:.2,z:-68},sides:[open,open,{},{roof:'canopy'}]},
  {city:'Doha',name:'Al Shaqab',scene:'crescent',seat:0x914a5c,trim:0x791537,gold:0xd9af64,light:'Blue hour',sand:true,place:'doha',region:'rayyan',murk:1.8,flag:'crescent',sides:[{stand:'shaqab'},{stand:'shaqab'},{},{stand:'shaqab'}]},
  {city:'Geneva',name:'Palexpo',scene:'hall',seat:0x456491,trim:0x193265,gold:0xe54445,light:'Indoor final',sand:true,screen:{x:-19,y:9.1,z:-42.2}},
  {city:'London',name:'Royal Hospital',scene:'royal',seat:0x495976,trim:0x152853,gold:0xc2a56a,light:'London summer',sand:true,place:'london',region:'chelsea',murk:1.9,flag:'royal',sky:13,screen:{x:-37,y:.2,z:-67},sides:[open,{roof:'canopy'},{},terrace]},
@@ -73,15 +73,17 @@ export function formerly(site:number):Course[]{
  return [finals[site],tour[site][1],tour[site][0],challenges[site],...tracks]
 }
 // The times of day a venue can be ridden at, in their order. The two halls and the night class in
-// Doha have one light only, and these seven have a night class under floodlights.
+// Doha have one light only, and these have a night class under floodlights.
 export type Hour='morning'|'day'|'evening'|'night'
-const lit=['athens','wellington','calgary','mexico','rio','sydney','rome']
+const lit=['athens','wellington','calgary','mexico','rio','sydney','rome','monaco','cascais','barcelona']
 export const floodlit=(site:number)=>lit.includes(stops[site]?.place??'')
 export const hours=(site:number):Hour[]=>stops[site].scene==='crescent'?['night']:!stops[site].place?['day']:floodlit(site)?['day','evening','night']:['day','evening']
 // This one is best known in its last light, so it is offered in it first. A place that
 // has the low sun in its day already does not stand here.
 const byEvening=['ramatuelle']
-export const firstHour=(site:number):Hour=>byEvening.includes(stops[site]?.place??'')?'evening':hours(site)[0]
+// The Grand Prix of Cascais begins at nine in the evening.
+const byNight=['cascais','barcelona']
+export const firstHour=(site:number):Hour=>byNight.includes(stops[site]?.place??'')?'night':byEvening.includes(stops[site]?.place??'')?'evening':hours(site)[0]
 // Any course of a venue by its name, whether as planned or built to the
 // height of a career class.
 const named=(id:string,list:readonly Course[])=>list.find(c=>c.id===id)??variant(id,list)

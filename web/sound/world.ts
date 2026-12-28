@@ -32,7 +32,7 @@ export const worlds:Record<string,World>={
  stockholm:{greet:'ship',beds:[['city',-58]],events:[['ship',95,.7],['bells',127,-.5]]},
  stgallen:{greet:'cuckoo',beds:[['cowbells',-52,.6]],events:[['bells',89,-.6]]},
  rotterdam:{greet:'ship',beds:[['city',-58]],events:[['ship',69,.6]]},
- falsterbo:{greet:'buoy',beds:[['surf',-55,.6]],events:[['buoy',53,.7],['ship',131,.5]]},
+ falsterbo:{greet:'gull',events:[['plane',109,.4],['ship',173,.6]]},
  wellington:{greet:'plane',events:[['plane',91,-.2]]},
  miami:{greet:'ship',beds:[['surf',-50,.6]],events:[['copter',83,.4],['siren',119,-.7],['ship',149,.7]]},
  newyork:{greet:'ferry',beds:[['harbour',-52,.5],['city',-54,-.3]],events:[['ferry',67,.6],['copter',89,.2],['siren',103,-.6],['buoy',47,.7],['ship',151,.7]]},
@@ -42,10 +42,10 @@ export const worlds:Record<string,World>={
  tokyo:{greet:'copter',beds:[['city',-52]],events:[['copter',109,-.4],['plane',127,.4]]},
  sydney:{greet:'ferry',beds:[['harbour',-57,-.5]],events:[['ferry',97,-.6],['plane',121,.3]]},
  alula:{greet:'hoopoe',beds:[['leaves',-55,.2]]},
- ramatuelle:{greet:'bells',events:[['bells',109,.7]]},
- cascais:{greet:'buoy',beds:[['surf',-54,-.6],['masts',-57,-.5]],events:[['buoy',57,-.6],['ship',133,-.6]]},
- vejer:{greet:'bells',events:[['bells',99,-.7]]},
- barcelona:{greet:'bells',beds:[['city',-55]],events:[['bells',92,.6],['ship',139,-.6]]}
+ ramatuelle:{greet:'copter',events:[['copter',118,-.5],['plane',163,.4]]},
+ cascais:{greet:'gull',beds:[['city',-58]],events:[['plane',97,.6]]},
+ vejer:{greet:'hoopoe',events:[['plane',171,-.3]]},
+ barcelona:{greet:'plane',beds:[['city',-55]],events:[['plane',121,.5],['siren',149,-.6]]}
 }
 // Under a roof one hears the town through the glass, and what has flown in.
 export const halls:Record<string,World>={
