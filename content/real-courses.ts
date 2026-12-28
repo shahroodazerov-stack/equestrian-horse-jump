@@ -1032,7 +1032,7 @@ export const realCourses:Record<number,Design[]>={0:[
 ],23:[
  // The eastern ring at the lagoon, 102 by 66 metres, narrow and round at the far end. Its gate is in the corner by the avenue, where the
  // pair comes over from the other ring, and the clubhouse with everybody at their tables is on the left the whole way.
- {id:'masters323',question:'Six strides from 2 to 3 straight at the tables, and a horse looks at them instead of the fence. The treble comes back towards the gate, so he draws on, and 8 needs him back at once.',name:'Grande Prêmio Cidade do Rio de Janeiro',home:12,lines:[
+ {id:'masters323',question:'Six strides from 2 to 3 straight at the tables, and a horse looks at them instead of the fence. The treble comes back towards the gate, so he draws on, and 8 needs him back at once.',name:'Grande Prêmio Cidade do Rio de Janeiro',home:8,lines:[
   [ox(14,.9,4)],
   [up(6,2),ox(7,1,5,{strides:6})],
   [up(9,1,{part:1}),ox(11,.95,1,{strides:2,part:2})],
