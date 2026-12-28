@@ -32,8 +32,8 @@ Every lit material of the place takes them by itself: sand, turf, fences, stands
 
 ## What one has to know
 
-- **They throw no shadow.** Keep one or two directional lights with a map for the shadow under the horse, as `web/light/nightfall.ts` does, and take off there what the rig gives. About half and half looks right.
-- They go through roofs and walls. Whatever lies under a balcony gets their light, so aim them at the ring and give them a narrow `field`.
+- **They throw no sharp shadow.** Keep one or two directional lights with a map for the shadow under the horse, as `web/light/nightfall.ts` does, and take off there what the rig gives. About half and half looks right.
+- Roofs, balconies, walls and the cube over the ring shade them, softly, over about eight metres. That is worked out by itself once the place is built (`rig.shade`), from every large solid mesh in the scene. The light asked for with `ground` stays what it is on the ring.
 - The card works out at most eight at a point. All others are one soft light there. In an even rig, where more than eight equally strong lamps cross, the pools on the sand run into each other. For pools that one can see, use fewer or narrower beams.
 - A place with lamps has its own version of every lit shader. Nothing is added to a place without them, but the horse is compiled once more for the first place that has some.
 - The fitting that one sees is not part of it. Draw it, and make it shine.

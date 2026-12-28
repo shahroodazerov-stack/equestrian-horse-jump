@@ -1,4 +1,5 @@
 import {refine,settle} from './engine/render/pieces'
+import type {LampRig} from './engine/render/lamps'
 import {carried} from './wild-relief'
 import * as T from 'three'
 import './view/plain'
@@ -207,7 +208,7 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
    subject(actor.root)
    exposeUnlit(sc)
    sight=onlySeen(sc,land.key,tier.leafShade)
-   refine(sc)
+   refine(sc);(sc.userData.lampRig as LampRig|undefined)?.shade(sc)
   })
  }
  // Names the shaders of the new place to the driver, once.

@@ -7,8 +7,8 @@ struct Dice { u32 s; f32 operator()() { s = s * 1664525u + 1013904223u; return f
 const Aabb ring{{-45, 0, -65}, {45, 14, 65}};
 struct Built {
   std::vector<u8> store, scratch; LampField field; LampReport report;
-  Built(const LampLayout& l, const std::vector<Lamp>& lamps) : store(l.bytes()), scratch(LampField::scratchFor(l, u32(lamps.size()))), field(l, store.data()) {
-    report = field.build({lamps.data(), u32(lamps.size())}, ring, scratch.data(), scratch.size());
+  Built(const LampLayout& l, const std::vector<Lamp>& lamps, const Rays* things = nullptr) : store(l.bytes()), scratch(LampField::scratchFor(l, u32(lamps.size()))), field(l, store.data()) {
+    report = field.build({lamps.data(), u32(lamps.size())}, ring, scratch.data(), scratch.size(), things);
   }
 };
 // Six trusses across the ring with twenty fittings each, as over the final in Geneva.
@@ -96,4 +96,33 @@ TEST(lamps_tube_like_many_points) {
     // On a surface that looks at it.
     f32 got = arrives(tube, p).light.x; SEE(eq::abs(got / sum - 1) < .01f, "%f for %f", got, sum);
   }
+}
+
+TEST(lamps_shaded_by_a_balcony_and_a_cube) {
+  // A balcony seven metres up along one side, fourteen metres deep, and the cube with the screens over the middle.
+  std::vector<f32> soup;
+  auto box = [&](Vec3 lo, Vec3 hi) {
+    for (u32 a = 0; a < 3; a++) for (u32 side = 0; side < 2; side++) {
+      const u32 b = (a + 1) % 3, c = (a + 2) % 3; Vec3 p[4];
+      for (u32 k = 0; k < 4; k++) { p[k][a] = side ? hi[a] : lo[a]; p[k][b] = (k == 1 || k == 2) ? hi[b] : lo[b]; p[k][c] = k > 1 ? hi[c] : lo[c]; }
+      const u32 way[2][6] = {{0, 2, 1, 0, 3, 2}, {0, 1, 2, 0, 2, 3}};
+      for (u32 k : way[side]) soup.insert(soup.end(), {p[k].x, p[k].y, p[k].z});
+    }
+  };
+  box({31, 7, -65}, {45, 7.6f, 65}); box({-4, 9, -4}, {4, 13, 4});
+  Rays things; things.build(soup.data(), u32(soup.size() / 9));
+  SEE(things.inside({40, 7.3f, 10}) && things.inside({0, 11, 0}) && !things.inside({40, 4, 10}));
+  const auto lamps = hall(); Built open(wideLayout, lamps), b(wideLayout, lamps, &things);
+  auto real = [&](Vec3 p, Vec3 n) { Vec3 sum; for (const Lamp& l : lamps) if (!things.blocked(p, l.at, .03f, .3f)) { Arrival a = arrives(l, p); sum += a.light * max(0.f, dot(n, a.way)); } return luminance(sum); };
+  auto says = [&](const Built& q, Vec3 p) { auto lit = q.field.irradiance(p, {0, 1, 0}); return luminance(lit.alone + lit.soft); };
+  // As a mean over strips along the ring: in the open as before, deep under the balcony dark, and it falls between them.
+  f32 truthAt[9] = {}, saidAt[9] = {}, freeAt[9] = {}; Dice dice{3};
+  for (int i = 0; i < 9 * 900; i++) { const int k = i % 9; const Vec3 p{-45 + 10 * (f32(k) + dice()), .12f, -60 + 120 * dice()}; truthAt[k] += real(p, {0, 1, 0}) / 900; saidAt[k] += says(b, p) / 900; freeAt[k] += says(open, p) / 900; }
+  for (int k = 0; k < 9; k++) std::printf("  x %3d: %.2f in truth, %.2f said, %.2f with nothing in the way\n", -40 + 10 * k, truthAt[k], saidAt[k], freeAt[k]);
+  std::printf("  %.0f%% of the light arrives, %u of the lamps alone\n", b.report.open * 100, b.report.alone);
+  for (int k = 0; k < 6; k++) SEE(eq::abs(saidAt[k] / truthAt[k] - 1) < .12f);
+  SEE(saidAt[8] < freeAt[8] * .55f); SEE(saidAt[8] < saidAt[7] && saidAt[7] < saidAt[6]);
+  // Nothing jumps on the way under it.
+  f32 last = says(b, {20, .12f, 7}), worst = 0; for (int i = 1; i <= 500; i++) { const f32 v = says(b, {20 + .05f * f32(i), .12f, 7}); worst = max(worst, eq::abs(v - last)); last = v; }
+  SEE(worst < .03f * freeAt[4]);
 }

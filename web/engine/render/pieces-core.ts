@@ -1,12 +1,23 @@
-// The second core for heavy meshes: it has an engine of its own and cuts one mesh after the other into
-// pieces that are drawn as fine as they have to be (engine/render/pieces.h). It knows nothing of the page.
+// The second core for what a new place needs worked out: it cuts one heavy mesh after the other into pieces that are
+// drawn as fine as they have to be (engine/render/pieces.h), and finds what stands in the way of the lamps
+// (engine/render/rays.h). It has an engine of its own and knows nothing of the page.
 import {Engine} from '../engine'
-import type {} from './module'
+import {floats} from './module'
 // One row of numbers for each corner, as three.js keeps it. `scale` turns whole numbers into those the shader sees.
 export type Row={array:Float32Array|Uint8Array|Int8Array|Uint16Array|Int16Array|Uint32Array|Int32Array,size:number,from:number,step:number,scale:number}
 export type Heavy={id:number,count:number,position:Row,normal?:Row,uv?:Row,more:Row[],index?:Uint16Array|Uint32Array,prune:boolean}
 export type Fine={id:number,pieces:ArrayBuffer,index:Uint16Array|Uint32Array,report:{pieces:number,levels:number,triangles:number,coarsest:number,ms:number},failed?:undefined}|{id:number,failed:string}
-const page=globalThis as unknown as {onmessage:((e:MessageEvent<Heavy|string>)=>void)|null,postMessage(m:Fine,give?:Transferable[]):void}
+// The lamps of a place, as web/engine/render/lamps.ts writes them, and the triangles that throw shade. Back comes their whole block.
+export type Shade={id:number,lamps:Float32Array,small:boolean,box:readonly number[],things:Float32Array}
+export type Shaded={id:number,rows:Float32Array,open:number,failed?:undefined}|{id:number,failed:string}
+export function shaded(e:Engine,s:Shade):[Shaded,Transferable[]]{
+ const x=e.x,n=s.lamps.length/19,[a,b,c,d,f,g]=s.box
+ floats(x,x.render_lamps_things(s.things.length/9),s.things.length).set(s.things);floats(x,x.render_lamps_room(Math.max(1,n)),s.lamps.length).set(s.lamps)
+ const place=e.run(x=>x.render_lamps_build(n,+s.small,a,b,c,d,f,g));if(!place)return [{id:s.id,failed:'no room for another place'},[]]
+ const rows=floats(x,x.render_lamps_rows(place),e.u32(x.render_lamps_layout(+s.small),14)[12]*4).slice(),open=e.f32(x.render_lamps_report()+24,1)[0]
+ x.render_lamps_free(place);return [{id:s.id,rows,open},[rows.buffer]]
+}
+const page=globalThis as unknown as {onmessage:((e:MessageEvent<Heavy|Shade|string>)=>void)|null,postMessage(m:Fine|Shaded,give?:Transferable[]):void}
 let engine:Promise<Engine>|undefined
 const put=(to:Float32Array,r:Row,count:number,size:number,at=0,width=size)=>{for(let i=0;i<count;i++)for(let k=0;k<size;k++)to[i*width+at+k]=r.array[r.from+i*r.step+k]*r.scale}
 export function fine(e:Engine,h:Heavy):[Fine,Transferable[]]{
@@ -30,5 +41,5 @@ export function fine(e:Engine,h:Heavy):[Fine,Transferable[]]{
 // The page says first where the engine lies.
 page.onmessage=async({data})=>{
  if(typeof data==='string'){engine=fetch(data).then(async r=>new Engine(await WebAssembly.compile(await r.arrayBuffer())));return}
- try{page.postMessage(...fine(await engine!,data))}catch(e){page.postMessage({id:data.id,failed:(e as Error).message})}
+ try{const e=await engine!,[answer,give]='things' in data?shaded(e,data):fine(e,data);page.postMessage(answer,give)}catch(e){page.postMessage({id:data.id,failed:(e as Error).message})}
 }

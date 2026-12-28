@@ -5,6 +5,7 @@ declare module '../engine'{interface Exports{
  render_lamps_room(lamps:number):number
  render_lamps_layout(small:number):number
  render_lamps_build(lamps:number,small:number,x0:number,y0:number,z0:number,x1:number,y1:number,z1:number):number
+ render_lamps_things(triangles:number):number
  render_lamps_rows(place:number):number
  render_lamps_report():number
  render_lamps_dim(place:number,share:number):void

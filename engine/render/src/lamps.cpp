@@ -1,4 +1,6 @@
 #include "render/lamps.h"
+#include <algorithm>
+#include <vector>
 
 namespace eq::render {
 namespace {
@@ -80,7 +82,7 @@ usize LampField::scratchFor(const LampLayout& l, u32 lamps) {
   return sizeof(f32) * (usize(lamps) * (l.cornerCount() + l.cellCount()) + lamps + l.cornerCount()) + sizeof(u32) * lamps + 64;
 }
 
-LampReport LampField::build(Span<const Lamp> lamps, Aabb box, void* scratch, usize scratchBytes) {
+LampReport LampField::build(Span<const Lamp> lamps, Aabb box, void* scratch, usize scratchBytes, const Rays* things) {
   EQ_CHECK(scratchBytes >= scratchFor(l_, u32(lamps.count)), "lamps: scratch");
   LampReport report;
   report.lamps = u32(lamps.count);
@@ -131,6 +133,29 @@ LampReport LampField::build(Span<const Lamp> lamps, Aabb box, void* scratch, usi
     f32 all = 0;
     for (u32 i = 0; i < n; i++) all += atCorner[usize(i) * corners + c];
     limit[c] = max(1e-6f, all * .01f);
+  }
+  // How far from the corner the points lie that speak for it, below.
+  Vec3 step{size.x / f32(l_.corners[0] - 1), size.y / f32(l_.corners[1] - 1), size.z / f32(l_.corners[2] - 1)};
+  // A lamp hangs in a housing, and on the floor a point must not meet the floor.
+  auto sees = [&](Vec3 p, const Lamp& l) {
+    const Vec3 at = p.y < box.lo.y + .1f ? Vec3{p.x, box.lo.y + .1f, p.z} : p;
+    if (dot(l.tube, l.tube) <= 0) return things->blocked(at, l.at, .03f, .6f) ? 0.f : 1.f;
+    f32 sum = 0; for (f32 k : {-.7f, 0.f, .7f}) sum += things->blocked(at, l.at + l.tube * k, .03f, .6f) ? 0.f : 1 / 3.f;
+    return sum;
+  };
+  if (things) for (u32 c = 0; c < corners; c++) {
+    const Vec3 middle = cornerPoint(c);
+    Vec3 look[9]; u32 looks = 0;
+    for (u32 v = 0; v < 9; v++) {
+      const Vec3 p = middle + Vec3{.45f * step.x * (f32(v % 3) - 1), 0, .45f * step.z * (f32(v / 3) - 1)};
+      if (p.x >= box.lo.x && p.x <= box.hi.x && p.z >= box.lo.z && p.z <= box.hi.z && !things->inside(p)) look[looks++] = p;
+    }
+    if (looks) for (u32 k = 0; k < alone; k++) {
+      const f32 here = atCorner[usize(order[k]) * corners + c];
+      if (here <= limit[c]) continue;
+      f32 open = 0; for (u32 v = 0; v < looks; v++) open += sees(look[v], lamps[order[k]]);
+      if (open < .35f * f32(looks)) limit[c] = here * 1.1f;
+    }
   }
   // The least threshold in a cell. Between corners it is a straight line along each axis, so the least of a box
   // is at one of the corners of the box, or on a corner plane of the grid inside of it.
@@ -206,7 +231,8 @@ LampReport LampField::build(Span<const Lamp> lamps, Aabb box, void* scratch, usi
   // that the straight line between corners gives it. Up and down they stay close: what counts there is the floor.
   for (u32 c = 0; c < corners; c++) row(l_.cornerAt + 3 * c)[3] = limit[c];
   constexpr u32 wide = 5, tall = 3;
-  Vec3 step{size.x / f32(l_.corners[0] - 1), size.y / f32(l_.corners[1] - 1), size.z / f32(l_.corners[2] - 1)};
+  f64 given = 0, arrived = 0;
+  std::vector<u32> hidden; // corners that lie within something solid
   for (u32 c = 0; c < corners; c++) {
     Vec3 middle = cornerPoint(c);
     f32* r = row(l_.cornerAt + 3 * c);
@@ -215,18 +241,46 @@ LampReport LampField::build(Span<const Lamp> lamps, Aabb box, void* scratch, usi
       f32 x = 2 * (f32(v % wide) + .5f) / f32(wide) - 1, z = 2 * (f32(v / wide % wide) + .5f) / f32(wide) - 1, y = .3f * (f32(v / (wide * wide)) - 1);
       Vec3 p = middle + Vec3{x * step.x, y * step.y, z * step.z};
       if (p.x < box.lo.x || p.x > box.hi.x || p.z < box.lo.z || p.z > box.hi.z || p.y < box.lo.y || p.y > box.hi.y) continue;
+      if (things && things->inside(p)) continue;
       f32 say = (1 - abs(x)) * (1 - abs(z)) * (1 - abs(y)), here = limitAt(p);
       all += say;
       for (u32 i = 0; i < n; i++) {
         Arrival a = arrives(lamps[i], p);
         f32 rest = say * (weight[i] > 0 ? 1 - share(luminance(a.light), here) : 1.f);
         if (rest <= 0) continue;
+        if (things) {
+          const f32 whole = luminance(a.light) * rest;
+          given += whole; rest *= whole > here * .02f ? sees(p, lamps[i]) : 1.f; arrived += luminance(a.light) * rest;
+          if (rest <= 0) continue;
+        }
         f32 e = luminance(a.light) * rest;
         for (u32 q = 0; q < 3; q++) { r[q] += a.light[q] * rest; r[4 + q] += max(0.f, a.way[q]) * e; r[8 + q] += a.way[q] * e; }
         r[7] += e;
       }
     }
+    if (all <= 0) { hidden.push_back(c); continue; }
     for (u32 q = 0; q < 12; q++) if (q != 3) r[q] /= all;
+  }
+  if (given > 0) report.open = f32(arrived / given);
+  // What lies just before a wall reads the corner behind it too: that one says what its neighbours in the open say.
+  while (!hidden.empty() && hidden.size() < corners) {
+    std::vector<u32> rest; std::vector<f32> found;
+    for (u32 c : hidden) {
+      const i32 at[3] = {i32(c % l_.corners[0]), i32(c / l_.corners[0] % l_.corners[1]), i32(c / (l_.corners[0] * l_.corners[1]))};
+      f32 near6[12] = {}; u32 n6 = 0;
+      for (u32 a = 0; a < 3; a++) for (i32 way : {-1, 1}) {
+        i32 to[3] = {at[0], at[1], at[2]}; to[a] += way;
+        if (to[a] < 0 || to[a] >= i32(l_.corners[a])) continue;
+        const u32 other = u32(to[0]) + l_.corners[0] * (u32(to[1]) + l_.corners[1] * u32(to[2]));
+        if (std::binary_search(hidden.begin(), hidden.end(), other)) continue;
+        const f32* r = row(l_.cornerAt + 3 * other); for (u32 q = 0; q < 12; q++) near6[q] += r[q]; n6++;
+      }
+      if (!n6) { rest.push_back(c); continue; }
+      found.push_back(f32(c)); for (f32 v : near6) found.push_back(v / f32(n6));
+    }
+    if (found.empty()) break;
+    for (usize i = 0; i < found.size(); i += 13) { f32* r = row(l_.cornerAt + 3 * u32(found[i])); for (u32 q = 0; q < 12; q++) if (q != 3) r[q] = found[i + 1 + q]; }
+    hidden.swap(rest);
   }
   dim(1);
   return report;
