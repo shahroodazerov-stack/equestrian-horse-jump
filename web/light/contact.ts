@@ -263,6 +263,7 @@ onVenue('contact',({scene,course,low})=>{
  if(roof)shade.overLamps.value=manyLamps
  const row=spotFor(course)?.row,offHim=(o:T.Object3D)=>{if(o instanceof T.Mesh)for(const m of [o.material].flat())offTheHair(m)}
  hair.lamps.value=row==='final'?.12:row==='blue'||course.night&&row==='lamps'?1:row==='lamps'||row==='barn'?0:hair.sun
+ hair.below.value=['hall','glass'].includes(stops[course.circuit?.site??0].scene)&&(row==='final'||row==='lamps')?hair.lit:.32
  // The strength of it is set for the lens of the day, which is shut by a stop. Under lamps the lens is open and he needs less
  // than half: with all of it a bay in Geneva was a pink horse. The prize-giving in Paris changes the hour in one scene.
  // In Geneva the lamps are twice as strong as elsewhere at night, and an eighth of it is enough: a brown horse there is brown.
