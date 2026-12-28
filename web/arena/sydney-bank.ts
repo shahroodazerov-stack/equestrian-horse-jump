@@ -89,7 +89,7 @@ function deck(b:Body,q:Signs,x:number,z:number,low:boolean){
 }
 export function grounds(s:Stage,q:Signs){
  const {low}=s,b=new Body(),root=group(s.root),green=group(s.sc);root.name='Hollow'
- skins(green,turfed('cumberland',{bare:0x8a7a50,wild:.34,shade:.68}),[bank(slope,low),bank(near,low)],'Grass bank')
+ skins(green,turfed('cumberland',{bare:0x8a7a50,wild:.34,shade:.68,as:'sydney'}),[bank(slope,low),bank(near,low)],'Grass bank')
  wall(b,feet(slope),low);wall(b,feet(near),low)
  // ---- the sand road on top, all the way round, and the level ground on both sides of it
  const inner=slope.map(r=>[r[2],r[3]] as P2),turn=(p:P2,i:number,l:readonly P2[],w:number):P2=>{const a=l[max(0,i-1)],c=l[min(l.length-1,i+1)],k=hypot(c[0]-a[0],c[1]-a[1]);return [p[0]+(c[1]-a[1])/k*w,p[1]-(c[0]-a[0])/k*w]}

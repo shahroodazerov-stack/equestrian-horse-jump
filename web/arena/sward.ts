@@ -4,13 +4,21 @@ import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {scan} from '../ground-scan'
 import {regions} from '../estate-styles'
+import {leafShader,swardUniforms,turfAt,turfUniforms} from '../nature/show-turf'
 
 const {max,min,hypot}=Math
 const noise=`float gh2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
  float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh2(i),gh2(i+vec2(1.,0.)),f.x),mix(gh2(i+vec2(0.,1.)),gh2(i+1.),f.x),f.y);}`
+// Bare earth in the slope where hooves come down, clods below it. c is the colour so far, tuft and bare_ as in both programs.
+const scarred=(scar:readonly [number,number,number,number],earth=false)=>`{vec2 o=(at3.xz-vec2(${scar[0].toFixed(2)},${scar[1].toFixed(2)}))/vec2(${scar[2].toFixed(2)},${scar[3].toFixed(2)});float s=1.-length(vec2(o.x,pow(abs(o.y),1.6)))+.62*(gn(at3.xz*vec2(.55,.8)+2.)-.5)+.44*(gn(at3.xz*2.3)-.5)+.24*(tuft-.5),open_=smoothstep(.0,.22,s),clod=gn(at3.xz*vec2(2.2,5.))*.5+gn(at3.xz*vec2(7.,13.))*.3+gn(at3.xz*23.)*.2,slide=gn(vec2(at3.x*3.4,at3.z*.55));c=mix(c,bare_*${earth?'bare_soil':'(.42+.62*clod+.30*slide)'}*mix(.62,1.,smoothstep(.1,.5,s)),open_);grain=mix(grain,clod,open_);${earth?'scar_=open_;':''}}`
 // Mown on the level, long and darker where it is steep. bare shows soil or rock through it. shade: how light it is, 1 as the lawn of its country.
-export function turfed(region:string,{bare=0x9a8a68,wild=.35,mown=0,shade=1}:{bare?:number,wild?:number,mown?:number,shade?:number}={}){
- const r=regions[region],m=new T.MeshStandardMaterial({roughness:.95}),pic=scan('turf'),lean=scan('turf-n')
+// long: 0 mown, 1 grass that is left to grow, in tufts that fall over each other and hide the light from one another.
+// scar: x, z and the half widths of a place where hooves have left nothing but earth.
+// like: the green the slope has in the light of the day, linear, so that it goes with the lawn of the ring (nature/show-turf.ts).
+// as: the place whose lawn goes on up the slope, leaf by leaf (nature/show-turf.ts), and like is not asked for.
+export function turfed(region:string,{bare=0x9a8a68,wild=.35,mown=0,shade=1,like,scar,long=0,as}:{bare?:number,wild?:number,mown?:number,shade?:number,like?:readonly [number,number,number],scar?:readonly [number,number,number,number],long?:number,as?:string}={}){
+ if(as&&scan('sward'))return slope(as,{bare,wild,scar,long})
+ const r=regions[region],m=new T.MeshStandardMaterial({roughness:.95}),pic=scan('turf'),lean=scan('turf-n'),base=new T.Color(r.lawn),cast=like?like.map((v,i)=>v/[base.r,base.g,base.b][i]):[.60*shade,.62*shade,.66*shade]
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,{pic:{value:pic??null},lean:{value:lean??null},lawn_:{value:new T.Color(r.lawn)},field_:{value:new T.Color(r.field)},bare_:{value:new T.Color(bare)}})
   s.vertexShader='varying vec3 at3,n3;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nat3=(modelMatrix*vec4(transformed,1.)).xyz;n3=normalize(mat3(modelMatrix)*normal);')
@@ -23,20 +31,67 @@ export function turfed(region:string,{bare=0x9a8a68,wild=.35,mown=0,shade=1}:{ba
    float grain=mix(mix(dot(textureGrad(pic,q*s0,qx*s0,qy*s0).rgb,y_),dot(textureGrad(pic,q*s1,qx*s1,qy*s1).rgb,y_),kf),dot(texture2D(pic,q.yx*.071+.3).rgb,y_),.30);
    vec3 gn_=mix(textureGrad(lean,q*s0,qx*s0,qy*s0).xyz,textureGrad(lean,q*s1,qx*s1,qy*s1).xyz,kf);`:'float grain=1.;vec3 gn_=vec3(.5,.5,1.);'}
    float big=gn(q*.021+7.)*.5+gn(q*.083)*.3+gn(q*.31)*.2,tuft=gn(q*1.9)*.55+gn(q*4.7)*.45;
-   vec3 c=vec3(.60,.62,.66)*${shade.toFixed(3)}*mix(lawn_,field_,clamp(${wild.toFixed(2)}+.45*(big-.5)+.1*steep,0.,1.))*(.30+.70*grain)*(.70+.60*big);
+   vec3 c=vec3(${cast.map(v=>v.toFixed(3)).join()})*mix(lawn_,field_,clamp(${wild.toFixed(2)}+.45*(big-.5)+.1*steep,0.,1.))*(.30+.70*grain)*(.70+.60*big);
    // Blades that have dried stand among the green, thicker where the ground is poor.
    float dry_=smoothstep(1.25,1.9,grain+.9*(gn(q*.9+11.)-.5)+.5*(big-.5));c=mix(c,vec3(dot(c,vec3(.3,.6,.1)))*vec3(1.62,1.34,.72),.55*dry_);
    ${mown?`c*=1.+(1.-steep)*(step(.5,fract(at3.x/${(2*mown).toFixed(2)}))*.11-.055);`:''}
    c*=mix(1.,.5+.66*tuft,steep*.85);
+   ${long?`{vec2 w=vec2(at3.x*1.0,at3.y*1.9-at3.z*.8);float a=gn(w*vec2(5.2,2.1))*.5+gn(w*vec2(13.,4.6)+3.)*.32+gn(w*vec2(29.,9.)+7.)*.18,o=gn(w*.9+5.);c*=mix(1.,.34+1.22*a+.26*(o-.5),${long.toFixed(2)});c=mix(c,c*vec3(1.32,1.10,.72),smoothstep(.55,.8,a)*.5*${long.toFixed(2)});}`:''}
    float worn=smoothstep(.66,.9,gn(q*.37+3.)+.25*steep+.12*(tuft-.5));c=mix(c,bare_*(.7+.5*tuft),worn*.3);
+   ${scar?scarred(scar):''}
    diffuseColor.rgb=c;tilt_=(gn_.xy*2.-1.)*(1.-away*.45)*(.7+.8*steep);deep_=mix(1.,.72+.28*tuft,steep);}`)
    .replace('#include <normal_fragment_maps>','normal=normalize(normal+mat3(viewMatrix)*vec3(tilt_.x,0.,-tilt_.y));')
    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=.4;material.specularF90=.12;')
    .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=deep_;')
  }
  // What it gives back of the light, for web/engine/render/things.ts.
- m.userData.gives=new T.Color(r.lawn).lerp(new T.Color(r.field),wild).multiplyScalar(.6*shade).toArray()
- m.customProgramCacheKey=()=>'turfed'+wild+mown+shade+!!pic;return m
+ m.userData.gives=like??new T.Color(r.lawn).lerp(new T.Color(r.field),wild).multiplyScalar(.6*shade).toArray()
+ m.customProgramCacheKey=()=>'turfed'+wild+mown+!!pic+cast.join()+(scar??'')+long;return m
+}
+// The lawn of a ring where it climbs: the same leaves, greens and patches as on the level, no mower's stripes, and as much longer
+// and more tufted as it is wild.
+function slope(place:string,{bare,wild,scar,long}:{bare:number,wild:number,scar?:readonly [number,number,number,number],long:number}){
+ const earth=!!scar&&!!scan('trail')
+ const m=new T.MeshStandardMaterial({roughness:.8}),turf=turfUniforms(turfAt(place),new T.Vector4(),new T.Vector3(0,1,0));m.name='Bank of lawn'
+ m.onBeforeCompile=s=>{
+  Object.assign(s.uniforms,{...swardUniforms,turfGreen:turf.turfGreen,turfPale:turf.turfPale,turfWay:turf.turfWay,bare_:{value:new T.Color(bare)},trail_:{value:scan('trail')??null},trailLean_:{value:scan('trail-n')??null}})
+  s.vertexShader='varying vec3 at3,n3;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nat3=(modelMatrix*vec4(transformed,1.)).xyz;n3=normalize(mat3(modelMatrix)*normal);')
+  s.fragmentShader=s.fragmentShader.replace('void main() {',`varying vec3 at3,n3;uniform sampler2D swardMap,swardLean,swardWide;uniform vec4 turfWay;uniform vec3 turfGreen,turfPale,bare_;${earth?'uniform sampler2D trail_,trailLean_;vec3 bare_soil;float scar_=0.;':''}${noise}
+   vec2 turn(vec2 p,vec2 r){return vec2(p.x*r.x+p.y*r.y,p.y*r.x-p.x*r.y);}vec2 back(vec2 p,vec2 r){return vec2(p.x*r.x-p.y*r.y,p.y*r.x+p.x*r.y);}
+   ${leafShader(true)}
+   float open_=1.,glow_=0.;void main() {`).replace('#include <map_fragment>',`{
+   // Laid along the slope, so that a steep face is not drawn out.
+   vec2 q=vec2(at3.x+at3.z*.31,at3.z*.95-at3.x*.31-at3.y*1.25);float steep=smoothstep(.93,.62,n3.y),px=sqrt(length(dFdx(q))*length(dFdy(q)));vec3 eye=normalize(cameraPosition-at3),sun=vec3(0.,1.,0.);
+   #if NUM_DIR_LIGHTS>0
+    sun=inverseTransformDirection(directionalLights[0].direction,viewMatrix);
+   #endif
+   leafAt(q,vec3(eye.x,-eye.z,max(eye.y,.15)),min(px,length(dFdx(q))*1.6),1.);
+   float along_=dot(normalize(eye.xz+1e-4),sun.xz),low_=1.-abs(dot(eye,normalize(n3))),gaps=clamp(.80-.28*low_-.25*along_*low_,.25,1.);
+   float grain_=mix(1.,leafTone,.95)*mix(1.,leafOpen,gaps);grain_=max(.12,1.+(grain_-1.)*(1.12+1.2*smoothstep(.003,.028,px)-1.35*smoothstep(.030,.110,px)));
+   vec3 w1=texture2D(swardWide,q*.01953).rgb,w2=texture2D(swardWide,vec2(q.x*.8+q.y*.6,q.y*.8-q.x*.6)*.0713+.37).rgb;
+   float broad=(w1.r-.5)*.70+(w2.r-.5)*.34,thirst=clamp(w1.g*.80+w2.g*.28,0.,1.),tuft=gn(q*1.9)*.55+gn(q*4.7)*.45,wild_=clamp(${wild.toFixed(2)}+.5*(w2.b-.4),0.,1.);
+   vec3 c=mix(turfGreen,turfPale,clamp(turfWay.w*(.55*thirst+1.1*broad)+.8*broad*(.4+turfWay.z)+.16,0.,1.));
+   c*=1.+(.42+.5*turfWay.z)*broad;c=mix(c,dot(c,vec3(.3,.6,.1))*vec3(1.62,1.14,.52),clamp(thirst*(.10+.9*turfWay.w)+.22*wild_*thirst,0.,.62));
+   c=mix(c,c*vec3(.70,.88,.94),clamp(w1.b*(.30+1.0*turfWay.z)+w2.b*.55*turfWay.z,0.,.7));
+   c*=grain_*leafTint(grain_)*(vec3(1.)+leafHue*vec3(.62,.16,-.62));c=mix(c,dot(c,vec3(.3,.6,.1))*vec3(1.75,1.42,.70),leafDead*.75);
+   {float side=-dot(leafLean,vec2(eye.x,-eye.z));c*=1.+side*vec3(.24,.23,.30)*(.5+.5*low_);}
+   float against=clamp(-1.25*along_,-1.,1.);c*=mix(vec3(1.),against>0.?vec3(1.34,1.22,.78):vec3(.95,.96,1.05),abs(against));
+   // Tufts that nobody cuts stand over their own shade, more of them where it is steep.
+   float tall_=clamp(.75*wild_+.55*steep,0.,1.);c*=mix(1.,.52+.90*tuft,tall_*(1.-.5*smoothstep(.05,.3,px)));
+   ${long?`{vec2 w=vec2(at3.x*1.0,at3.y*1.9-at3.z*.8);float a=gn(w*vec2(5.2,2.1))*.5+gn(w*vec2(13.,4.6)+3.)*.32+gn(w*vec2(29.,9.)+7.)*.18,o=gn(w*.9+5.);c*=mix(1.,.34+1.22*a+.26*(o-.5),${long.toFixed(2)});c=mix(c,c*vec3(1.32,1.10,.72),smoothstep(.55,.8,a)*.5*${long.toFixed(2)});}`:''}
+   float worn=smoothstep(.66,.9,gn(q*.37+3.)+.25*steep+.12*(tuft-.5));c=mix(c,bare_*(.7+.5*tuft)*mix(1.,grain_,.4),worn*.3);
+   ${scar?`float grain=1.;{${earth?`// Photographed earth, laid down the slope: washed out in runs, with the slides of hooves in it and the roots of the turf along its edge.
+    vec2 e_=vec2(at3.x,at3.z*.86-at3.y*.9),w_=vec2(gn(e_*1.3),gn(e_*1.3+9.))*.22;vec3 a_=texture2D(trail_,e_*.71+w_).rgb/vec3(.244,.149,.084),b_=texture2D(trail_,e_.yx*.29+.4).rgb/vec3(.244,.149,.084);
+    float run_=gn(vec2(e_.x*5.1+w_.x*3.,e_.y*.45)),step_=gn(e_*vec2(2.6,3.4)+4.);bare_soil=pow(a_,vec3(1.5))*mix(vec3(1.),b_,.6)*(.52+.62*run_)*(.70+.55*smoothstep(.30,.62,step_));tilt_=(texture2D(trailLean_,e_*.71+w_).xy*2.-1.)*1.3+vec2(run_-.5,step_-.5)*.8;`:''}}`+scarred(scar,earth):''}
+   diffuseColor.rgb=c;open_=clamp(leafOpen*.70,0.,1.)*mix(1.,.72+.28*tuft,tall_);glow_=max(0.,-along_)*(1.-eye.y*eye.y);tilt_=${earth?'mix(leafLean*.42,tilt_,scar_)':'leafLean*.42'};}`)
+   .replace('float open_=1.','vec2 tilt_=vec2(0.);float open_=1.')
+   .replace('#include <normal_fragment_maps>','{float fine=1.-.35*smoothstep(12.,60.,length(vViewPosition));normal=normalize(normal+mat3(viewMatrix)*vec3(tilt_.x*fine,0.,-tilt_.y*fine)*.62);}')
+   .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=.42;material.specularF90=.12;')
+   .replace('#include <aomap_fragment>',`{float tip_=smoothstep(.95,1.5,leafTone*leafOpen);reflectedLight.directDiffuse*=1.+glow_*(vec3(.20,.20,.02)+vec3(1.15,1.10,.62)*tip_);}
+    reflectedLight.indirectDiffuse*=mix(1.,open_,.8);reflectedLight.indirectSpecular*=open_*open_;`)
+ }
+ m.userData.gives=turf.turfGreen.value.toArray()
+ m.customProgramCacheKey=()=>'slope'+wild+(scar??'')+long;return m
 }
 // A grid lifted by h. Corners may be pinched by warp to follow a curved rail.
 export function mound(root:T.Object3D,m:T.Material,o:{x0:number,x1:number,z0:number,z1:number,nx:number,nz:number,h:(x:number,z:number)=>number,name?:string}){
