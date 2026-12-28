@@ -20,12 +20,17 @@ export const planned:Record<number,Floor>={...floors}
 export const floorAt=(site?:number):Floor=>site===undefined?field:floors[site]??field
 // A ride from before the hall had its own size keeps the field it was ridden in. The courses
 // drawn for a hall have the number of their venue plus 100 in their id, and its six bars say
-// how far up the ring they reach. In every other ring those are courses for a field: what was
-// drawn for the real size of such a ring has its number plus 200.
+// how far up the ring they reach. In every other ring those are courses for a field, and so are
+// the ones with 200 more, which begin more kindly (opening.ts). What is drawn for a ring in its
+// real size has the number of the venue plus 300.
 // A ring that is larger than a field has room for every course that was ever drawn for one.
 const roomy=(f:Floor)=>!!f.outline&&f.half>=field.half&&f.north>=field.north
 const halls=[5,8]
-const own=(id:string,at:number)=>{const six=/^bars\d+(n\d\d)?/.exec(id);return six?!!six[1]:(halls.includes(at)?/^[a-z]+[12]\d\d(?!\d)/:/^[a-z]+2\d\d(?!\d)/).test(id)}
+const own=(id:string,at:number)=>{const six=/^bars\d+(n\d\d)?/.exec(id);return six?!!six[1]:(halls.includes(at)?/^[a-z]+[13]\d\d(?!\d)/:/^[a-z]+3\d\d(?!\d)/).test(id)}
+// The ring that a course was drawn for, by its name alone. Nothing for a field.
+export const drawnFor=(id:string):Floor|undefined=>{const n=/^[a-z]+([13]\d\d)(?!\d)/.exec(id)?.[1];return n&&own(id,+n%100)?planned[+n%100]:undefined}
+// How far up it six bars may stand: a whole number, because it stands in their name.
+export const northOf=(c:Pick<Course,'id'>)=>{const f=drawnFor(c.id);return f&&Math.floor(f.north)}
 export const floorOf=(c?:Pick<Course,'id'|'circuit'|'home'>):Floor=>{const at=c&&!c.home?c.circuit?.site:undefined;return floorAt(at!==undefined&&(roomy(floorAt(at))||own(c!.id,at))?at:undefined)}
 // A hall that has become smaller has no room for the rounds that were ridden in it before.
 // They are shown in the open air, in a ring of the size they had: the same ride with the
