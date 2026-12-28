@@ -18,13 +18,14 @@ const cores:{last:number,file:string}[]=[
  {last:32,file:'ride32.wasm'},
  {last:33,file:'ride33.wasm'},
  {last:34,file:'ride34.wasm'},
- {last:35,file:'ride35.wasm'}
+ {last:35,file:'ride35.wasm'},
+ {last:36,file:'ride36.wasm'}
 ]
 // The version that a new ride is ridden with. Dressage (mode 1) has its own line with a
-// schooled horse, sim/ride31.cpp. In the ring and in the country he is ridden on 35,
-// sim/ride35.cpp: with every help on the canter is ridden for him, the big fence is not,
+// schooled horse, sim/ride31.cpp. In the ring and in the country he is ridden on 36,
+// sim/ride36.cpp: with every help on the canter is ridden for him, the big fence is not,
 // and a hill, water and a landing take their time and his strength.
-export const newest=(mode:number)=>mode===1?31:35
+export const newest=(mode:number)=>mode===1?31:36
 // Championships and the career keep the riding that their rivals were measured
 // against until those are set against the new one.
 export const ratedVersion=21

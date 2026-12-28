@@ -36,6 +36,8 @@ try{
  const born=(await (async()=>{await c.send('Performance.enable');return (await c.send('Performance.getMetrics')).metrics})()).find(m=>m.name==='NavigationStart').value
  await c.send('Profiler.start');await p.waitForTimeout(seconds*1000)
  const {profile}=await c.send('Profiler.stop');clearInterval(go)
+ // What the engine holds, part by part. The game has loaded this module already, so it is the same one.
+ const held=await p.evaluate(async()=>(await import('/web/engine/engine.ts')).engine()?.report().memory??[]).catch(()=>[])
  const {frames,screen,ticks,jumps}=await p.evaluate(()=>({frames:window.frames_,screen:window.app_.screen,ticks:window.app_.run.s[0]-window.ticks_,jumps:window.app_.run.s[24]}))
  // A frame can hold several callbacks. Those with the same time belong together.
  const beats=[];let was;for(const [at,ms,t] of frames){if(t!==was)beats.push({at,ms,to:at+ms});else{const b=beats.at(-1);b.ms+=ms;b.to=at+ms}was=t}
@@ -71,6 +73,7 @@ try{
  const rate=slow.reduce((m,b)=>m+b.ms,0)/Math.max(1,slow.length)/mid,causes=share(late,Math.max(1,slow.length)).map(([w,t])=>[w,t-rate*(all.get(w)??0)/usual,t,(all.get(w)??0)/usual]).filter(c=>c[1]>.05).sort((a,b)=>b[1]-a[1]).slice(0,14).map(c=>[c[0],...c.slice(1).map(x=>+x.toFixed(3))])
  Object.assign(sum,{slow:slow.length,causes,usual,files:top(files),own:top(own),all:top(all,most*2),stops})
  console.log(`${city}, ${sum.preset}: ${n} pictures in ${seconds} s, ${sum.ridden} s ridden, at fence ${jumps}, page ${screen}\nScript for one picture: middle ${sum.ms.middle} ms, 95 of 100 under ${sum.ms.slow}, 99 under ${sum.ms.slowest}, worst ${sum.ms.worst}. ${sum.over} over 8 ms.`)
+ if(held.length)console.log('Memory of the engine, MB now and at most: '+held.filter(h=>h[2]).map(([part,now,most])=>`${part} ${(now/1048576).toFixed(2)} and ${(most/1048576).toFixed(2)}`).join(', ')+'.')
  for(const b of stops)console.log('  stop of '+b.ms+' ms after '+b.after+' s: '+b.in.join(', '))
  {console.log(`\nWhat ${sum.slow} slow pictures have more than their share of: beyond the share, there, usually, ms`);for(const c of sum.causes)console.log(c.slice(1).map(x=>x.toFixed(2).padStart(7)).join('')+'  '+c[0])}
  for(const [w,m] of callers){console.log('\nWho calls '+w+', ms in a usual picture');for(const [l,t] of top(m,10))console.log('  '+t.toFixed(3).padStart(7)+'  '+l)}

@@ -1,4 +1,5 @@
 import {Rails} from './rail-motion'
+import {stuckAt} from './interface/idle-hand'
 import {Ground as Footing} from './physics/ground'
 import {Water} from './physics/water'
 import {Brush} from './physics/brush'
@@ -7,11 +8,14 @@ import {newPlant,plantStep,plantAt,type Plant} from './plant'
 import {aim,newSight,trackSight,type Sight} from './sight'
 import {newRegard,regard,regardOf,type Regard} from './people/ride-look'
 import type {Impression} from './footing'
-import {Course,suggested,type P} from '../content/courses'
+import {Course,suggested,type P,terrain} from '../content/courses'
 import {Happens,packAssists,unpackAssists,St} from '../content/ride-events'
 import {neutral,type Mount} from '../content/horse'
 import {builtOf,floorsOf} from './physics/over'
-import {Core,coreVersion,ownBody,plainTack,solidGround,type Tack,type Things} from './ride/core'
+import {potsOf} from './arena/fence-pots'
+import {hangsOf} from './nature/fence-names'
+import {Crash} from './ride/crash'
+import {Core,coreVersion,ownBody,plainTack,solidGround,engineFences,type Tack,type Things} from './ride/core'
 import {court,followTest} from './ride/court'
 import {LATER} from './jump/landing'
 import {SharedTurn} from './ride/shared-turn'
@@ -30,7 +34,7 @@ import {eventKey,reduceSheet} from './judging'
 // Without a version it is the rated riding, which stills and studies use.
 // What a ride of revision 22 and up needs beside the course. All of it is saved
 // with the ride, so a replay does not ask how the horse is today.
-export type Day={version?:number,mount?:Mount,ground?:Ground,things?:Things,tack?:Tack,built?:number[][],floor?:number[][],nature?:0|1,taught?:number[],known?:number[]}
+export type Day={version?:number,mount?:Mount,ground?:Ground,things?:Things,tack?:Tack,built?:number[][],floor?:number[][],nature?:0|1,taught?:number[],known?:number[],pots?:number[][],hangs?:number[][]}
 export type Snapshot={plant:Plant,travel:number,advance:number,state:Uint8Array,move:number,judge?:object,prepared:number,lean:[number,number,number,number],sight:Sight,regard:Regard}
 // Takes a finished ride up again at one moment and hands over the reins. The
 // horse, the ground and everything before are the same. What comes after is
@@ -39,14 +43,14 @@ export function again(wasm:WebAssembly.Module,ride:Ride,tick:number,ring?:Things
  // The ride kept only the things that he minded. All the others are put back,
  // unless the ring is dressed in another way now and it would have gone otherwise.
  if(ring?.length){
-  const own=ride.things??[],all=[...own,...ring.filter(t=>!own.some(o=>o.every((n,i)=>n===t[i])))]
+  const own=ride.things??[],same=new Set(own.map(o=>o.slice(0,3).join())),all=[...own.map(o=>o.slice(0,3) as Things[number]),...ring.filter(t=>!same.has(t.join()))]
   const full=upTo(wasm,ride,tick,all),plain=upTo(wasm,ride,tick,own)
   return full.s.every((n,i)=>Object.is(n,plain.s[i]))?full:plain
  }
  return upTo(wasm,ride,tick,ride.things)
 }
 function upTo(wasm:WebAssembly.Module,ride:Ride,tick:number,things?:Things){
- const {c,horse,help,version,mount,ground,tack}=ride,run=new Run(wasm,c,horse,help,ride.fatigue,ride.start,undefined,{version,mount,ground,things,tack,built:ride.built,floor:ride.floor,nature:ride.nature??0,taught:ride.taught,known:ride.known})
+ const {c,horse,help,version,mount,ground,tack}=ride,run=new Run(wasm,c,horse,help,ride.fatigue,ride.start,undefined,{version,mount,ground,things,tack,built:ride.built,floor:ride.floor,nature:ride.nature??0,taught:ride.taught,known:ride.known,pots:ride.pots,hangs:ride.hangs})
  let k=0,input=empty()
  run.follow=false
  if(ride.wide)run.rec.wide=true
@@ -74,13 +78,14 @@ export class Run{
   const nature=this.version<solidGround||course.mode===1?undefined:ride?ride.nature:day.nature??(this.version<32?undefined:1)
   const known=this.version<34||course.mode===1?undefined:ride?ride.known:day.known
   const taught=this.version<34||course.mode===1?undefined:ride?ride.taught:day.taught
-  this.rails=new Rails(course,this.version>=ownBody&&course.mode!==1,built,floor)
+  const pots=this.version<engineFences||course.mode===1?undefined:ride?.pots??day.pots??potsOf(course),hangs=this.version<engineFences||course.mode!==2?undefined:ride?.hangs??day.hangs??hangsOf(course)
+  this.rails=new Rails(course,this.version>=ownBody&&course.mode!==1,built,floor,pots,hangs)
   this.ground=new Footing(course,ground);this.water=new Water(course);this.brush=new Brush(course);belongs(this.rails,this)
-  this.sim=this.version<coreVersion?new Sim(wasm,course,horse,start,fatigue,this.version):new Core(wasm,course,{traits:mount,ground,seed:ground?.seed,fatigue,start,things,tack,built,floor,nature,taught,known})
+  this.sim=this.version<coreVersion?new Sim(wasm,course,horse,start,fatigue,this.version):new Core(wasm,course,{traits:mount,ground,seed:ground?.seed,fatigue,start,things,tack,built,floor,nature,taught,known,pots,hangs})
   if(course.mode===1)this.judge=new Judge(course.id,ride?ride.choreography??1:judgingOf(this.version))
   if(this.version>=coreVersion&&(this.sim as Core).version!==this.version)throw Error('The module is another riding')
   this.follow=(this.version<22?help===0:unpackAssists(help).eye===2)&&!this.judge
-  this.rec=ride||{id:Date.now().toString(36),c:course,horse,help,version:this.version,choreography:course.mode===1?judgingOf(this.version):judging,hash:hash(course),fatigue,start,steps:[],marks:[],events:[],result:{time:0,score:0,status:0},time:Date.now(),ticks:0,follow:this.follow,...(this.version<coreVersion?{}:{mount:{...mount!},ground:{...ground!}}),...(tack?{tack,built,...(floor?{floor}:{}),...(nature?{nature}:{}),...(taught?.some(v=>v)?{taught:[...taught]}:{}),...(known?.some(v=>v)?{known:[...known]}:{})}:{})}
+  this.rec=ride||{id:Date.now().toString(36),c:course,horse,help,version:this.version,choreography:course.mode===1?judgingOf(this.version):judging,hash:hash(course),fatigue,start,steps:[],marks:[],events:[],result:{time:0,score:0,status:0},time:Date.now(),ticks:0,follow:this.follow,...(this.version<coreVersion?{}:{mount:{...mount!},ground:{...ground!}}),...(tack?{tack,built,...(floor?{floor}:{}),...(pots?{pots}:{}),...(hangs?{hangs}:{}),...(nature?{nature}:{}),...(taught?.some(v=>v)?{taught:[...taught]}:{}),...(known?.some(v=>v)?{known:[...known]}:{})}:{})}
   this.replaying=!!ride;this.checkpoint()
  }
  // Nobody looks at this one: only the ride itself, without poles, ground, water and the look of
@@ -96,6 +101,8 @@ export class Run{
  // lean follows the turn without changing the actual path or foot anchors.
  // Save both stages and the prior output so seeking can also interpolate.
  readonly rails:Rails
+ // How he comes down in a fence.
+ crash?:Crash
  // What the hoofs have done to the ground so far, see physics/ground.ts.
  readonly ground:Footing
  // The water around the horse, see physics/water.ts.
@@ -209,8 +216,9 @@ export class Run{
    // A horse that keeps to the line for his rider may have found it only behind the fence, and then
    // he has to go back from farther away. Not to a fence that the line leaves out.
    const [dx,dy]=g.d,x=s[1]-g.p[0],y=s[2]-g.p[1],past=x*dx+y*dy,[most,aside]=this.follow?[60,45]:[14,16]
-   if(this.follow&&!this.path.some(([u,v])=>Math.hypot(u-g.p[0],v-g.p[1])<2))return
    if(s[19]>=0||s[4]<2.5||past<5||past>most||Math.abs(x*dy-y*dx)>aside||Math.sin(s[3])*dx+Math.cos(s[3])*dy<.5||this.j<=nearest(this.path,g.p[0],g.p[1],0,this.path.length))return
+   // Last, because it walks the whole line: he has hardly ever ridden past.
+   if(this.follow&&!this.path.some(([u,v])=>Math.hypot(u-g.p[0],v-g.p[1])<2))return
   }
   // Twice is enough: after that he rides on, instead of round one fence until the time is up.
   if(!wrong&&this.follow){
@@ -219,6 +227,14 @@ export class Run{
   }
   this.fence=at;this.back=-1;const way=roundAgain([s[1],s[2]],g,field?this.course.g:undefined,true,s[3],this.course.g,s[4]>5.8?11:8)
   this.round=field?way:skirt(way,g,this.course.g);this.j=0
+ }
+ // The line goes over the fence, and he stands before it with his nose at the wing: he stepped back himself and went on
+ // straight at it. The lent line would push him into it until the time is up, so it begins once more like after a stop.
+ private pushes(){
+  const s=this.s,at=Math.round(s[24]),g=this.course.g[at]
+  if(!this.follow||!this.guided||this.version<30||this.round||!stuckAt(s,g)){this.nose=0;return}
+  if(++this.nose<120)return
+  this.nose=0;this.stood=this.fence=at;this.back=0;this.round=roundAgain([s[1],s[2]],g,this.course.mode===2?this.course.g:undefined);this.j=0
  }
  private rejoin(){
   this.round=undefined
@@ -255,7 +271,7 @@ export class Run{
    this.hand=cmd[0] // what the rider steers himself, before any help adds to it
    // The way back to a fence crosses itself, and where he drifts wide its beginning can lie nearer than its end.
   if(!judge)this.j=nearest(this.path,s[1],s[2],this.j,54,this.round?4:54)
-   if(this.round)this.comeAgain(cmd);else this.rodePast()
+   if(this.round)this.comeAgain(cmd);else{this.rodePast();this.pushes()}
    if(this.follow&&this.shares&&!judge&&!this.round&&this.path.length>1&&(s[19]<0||Math.abs(cmd[0])<.05)){
     cmd[0]=Math.round((s[19]<0?this.shares.hand(cmd[0],followLine(s,this.path,this.j),this.j):followLine(s,this.path,this.j))*1000)/1000
     const helps=unpackAssists(cmd[6]);if(!helps.turn)cmd[6]=packAssists({...helps,turn:true},this.version)
@@ -345,7 +361,12 @@ export class Run{
   })
   if(this.bare&&!judge)return
   // The poles and the ground answer to where the feet are now.
-  this.rails.step(s);this.ground.step(s);this.water.step(s);this.brush.step(s)
+  if(s[St.Down]>0&&this.sim instanceof Core&&this.version>=engineFences){
+   if(!this.crash?.holds(s))this.crash=new Crash(this.sim,this.rails,this.course,s,(x,v)=>this.course.mode===2?terrain(x,v):0)
+   this.crash.note(s)
+  }else this.crash=this.crash&&s[0]<this.crash.tick?this.crash:undefined
+  if(!this.crash?.leads||s[0]<this.crash.tick)this.rails.step(s,this.sim instanceof Core?this.sim.shown():undefined)
+  this.ground.step(s);this.water.step(s);this.brush.step(s)
   plantStep(this.plant,mask,s[15],s[3]-heading,s)
   this.advance=(s[1]-x)*Math.sin(s[3])+(s[2]-v)*Math.cos(s[3])
   this.travel+=this.advance

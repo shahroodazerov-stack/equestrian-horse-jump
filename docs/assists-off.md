@@ -107,7 +107,7 @@ off a full leg at every stride is too much: 3 % against 59.
 
 ## On riding 34
 
-A horse goes the way he is ridden. `web/career/hand` reads it out of every round, `saddle.ts` hands it to the ride, `Taught` in `sim/ride35.cpp` rides it, and a saved ride keeps it. A horse who has learned nothing rides as on 33. Clear rounds in 100 of a good rider without helps at 1.30 m, 77 on an untaught horse (`tests/riding/habits.test.ts`, 64 rounds each, so a difference of less than ten says little by itself):
+A horse goes the way he is ridden. `web/career/hand` reads it out of every round, `saddle.ts` hands it to the ride, `Taught` in `sim/ride36.cpp` rides it, and a saved ride keeps it. A horse who has learned nothing rides as on 33. Clear rounds in 100 of a good rider without helps at 1.30 m, 77 on an untaught horse (`tests/riding/habits.test.ts`, 64 rounds each, so a difference of less than ten says little by itself):
 
 | habit | as always | with the answer | the answer |
 |---|---|---|---|

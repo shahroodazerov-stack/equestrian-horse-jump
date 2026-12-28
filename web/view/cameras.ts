@@ -20,6 +20,7 @@ import {approach,aside,downFor,pastLeaf,standing,weight} from './follow'
 import {level,rounded} from './level'
 import {lingers,type Told} from './linger'
 import {arc,crane as raise,overFences,ring} from './over-fences'
+import {cleared} from './clear'
 import {passing,roomBeside} from './passing'
 import {beside,ride as beats,saddle,seat} from './saddle'
 import {feels} from './states'
@@ -31,7 +32,7 @@ export type Take={s:Float32Array,dt:number,time:number,cam:number,comfort:boolea
 // More than nothing, and it begins without a corner: the lens feels a hillside before it would touch it.
 const rises=(d:number,w=.35)=>d<-w?0:d>w?d:(d+w)**2/4/w
 export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
- const chase=pursuit(),carry=weight(),mood=feels(),free=aside(),feel=ridingLens(),sit=saddle(),leave=afterFall(),live=television(),operator=carriage(),flanks=besideHim(),squeeze=roomBeside(),flags=overFlags()
+ const chase=pursuit(),carry=weight(),mood=feels(),free=aside(),feel=ridingLens(),past=cleared(),sit=saddle(),leave=afterFall(),live=television(),operator=carriage(),flanks=besideHim(),squeeze=roomBeside(),flags=overFlags()
  const poll=new T.Vector3(),clear=new Spring(),hold=new Spring(),bends=new Spring(),sits=new Spring(),dioptres=new Spring(),along=new Spring(),upward=new Spring(),nodding=new Spring(),board=new Spring(),crag=new Spring(),land=new Spring()
  let lens:Lens=steadyLens
  let seen=-1,filming=-9,climbed=-1,yaw=0,reset=true,offset=0,tilt=0,lift=0
@@ -245,6 +246,8 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
     if(eased?.look)target.y+=eased.look*Math.hypot(target.x-pos.x,target.z-pos.z)/Math.max(1,Math.hypot(x-pos.x,z-pos.z))
     // Before the next fence it stands clear of the pair, so that the take-off can be seen.
     if(low){const over=free(course,s,pos,flight.middle,cut);pos.x+=ox*over;pos.z+=oz*over;target.x+=ox*over*approach.turn;target.z+=oz*over*approach.turn}
+    // And in the country past the trunks that he has passed.
+    if(course.mode===2){const over=past(course,s,pos.x,-pos.z,cut);pos.x+=ox*over;pos.z+=oz*over;target.x+=.5*ox*over;target.z+=.5*oz*over}
    }
    if(cam!==2&&cam!==4&&cam!==8&&cam<9&&course.mode!==2){
     const ring=floorOf(course),xbound=course.mode===1?19.35:ring.half+.7,zmin=course.mode===1?-69.45:-ring.north-.6,zmax=course.mode===1?9.5:ring.south+.6

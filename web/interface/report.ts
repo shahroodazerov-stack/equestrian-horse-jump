@@ -59,7 +59,7 @@ function facts(a:Account,j:Jump,leg:Leg|undefined,who:string|undefined){
   [kindOf(g),sizeOf(g)],
   ...(distance(j)?[[tr`Distance`,distance(j)] as [string,string]]:[]),
   ...(j.pace===undefined?[]:[[tr`Pace`,tr`${perMinute(j.pace)} m/min`] as [string,string]]),
-  ...(j.fore===undefined&&j.hind===undefined?[]:[[tr`To spare`,j.word==='rail'?tr`Rail down`:[spare(j.fore)&&tr`${spare(j.fore)} in front`,spare(j.hind)&&tr`${spare(j.hind)} behind`].filter(Boolean).join(', '),j.word==='rail'?'bad':''] as [string,string,string]]),
+  ...(j.fore===undefined&&j.hind===undefined?[]:[[tr`To spare`,j.word==='rail'?tr`Rail down`:j.word==='log'?tr`Log gave way`:[spare(j.fore)&&tr`${spare(j.fore)} in front`,spare(j.hind)&&tr`${spare(j.hind)} behind`].filter(Boolean).join(', '),j.word==='rail'||j.word==='log'?'bad':''] as [string,string,string]]),
   ...(leg&&leg.from?[[tr`From ${leg.from}`,app.course.mode===2?minutes(leg.seconds):tr`${leg.seconds.toFixed(2)} s`+(leg.against===undefined||!plus(leg.against)?'':`<em class="${leg.against>.004?'behind':'ahead'}">${plus(leg.against)}</em>`)] as [string,string]]:[])]
  const why=j.why==='none'?'':[call,phrase(j.why),instead(j.why)].filter(Boolean).map(t=>t.replace(/\.$/,'')).join('. ')+'.'
  return `<h1 class="large">${tr`Fence ${j.fence}`}</h1><dl>${list.map(([k,v,c])=>`<div${c?` class="${c}"`:''}><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl><p class="why">${why||(j.faults?say(called[j.word])+'.':'')}</p>${who&&leg?.against!==undefined?`<p class="note">${tr`Times against ${who}`}</p>`:''}`

@@ -11,7 +11,7 @@ import {neutral} from '../../content/horse'
 import {Happens,presets,St} from '../../content/ride-events'
 import {Quiet} from '../../web/ride/cue'
 import {coreFile,newest} from '../../web/riding-core'
-assert.equal(newest(2),35)
+assert.equal(newest(2),36)
 const wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(30)))
 const core=(land:number,seed=1)=>new Core(wasm,trails[land],{traits:{...neutral,...entitled(115)},fatigue:0,start:3,ground:{grip:1,deep:0},seed})
 const said:string[]=[]

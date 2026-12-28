@@ -5,7 +5,7 @@ import * as T from 'three'
 import {trails} from '../../content/country'
 import {groundAt} from '../../content/courses'
 import {countryJump,skins} from '../../web/country-fence'
-import {main,nameOf} from '../../web/nature/fence-list'
+import {main,nameOf} from '../../web/nature/fence-names'
 import {sown} from '../../web/flora'
 
 const quiet=new Set(['plain','hung']) // honest logs: water and longer ways may have more than two of them
@@ -23,7 +23,7 @@ for(const c of trails){
   node.traverse(o=>{
    if(!(o instanceof T.Mesh)||o.name.startsWith('Jump flags'))return
    let u:T.Object3D=o,second=false;while(u.parent){if(u.parent instanceof T.LOD)second=u.parent.levels[1].object===u;u=u.parent}
-   const G=o.geometry as T.BufferGeometry,q=G.getAttribute('position'),n=(G.index?.count??q.count)/3;if(second)far+=n;else{near+=n;own++}
+   const G=o.geometry as T.BufferGeometry,q=G.getAttribute('position'),n=(G.index?.count??q.count)/3;if(second)far+=n;else{near+=n;own+=+!o.userData.loose} // a loose piece goes into the call of its material, see gather.ts
    // A corner without a direction for its light is black in the game, and the glow of the lens spreads it over the fence.
    const N=G.getAttribute('normal');if(N){let lost=0;for(let i=0;i<N.count;i++)if(Math.hypot(N.getX(i),N.getY(i),N.getZ(i))<.3)lost++;assert.equal(lost,0,`${c.land} ${g.num} ${name}: ${lost} corners of ${o.name} have no direction`)}
    if(!main(g)||name==='-')return // the log at the lip of a drop stands on its steps

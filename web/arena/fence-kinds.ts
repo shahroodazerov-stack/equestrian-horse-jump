@@ -11,7 +11,7 @@ import {cos,max,min,PI,round,sin,steel,type Job} from './fences-parts'
 import {luma} from './fence-colours'
 import {masonry,type Tones} from './fence-posts'
 import {quay} from './fences-paris'
-import {casked} from './fence-floor'
+import {casked,trays,trayOf} from './fence-floor'
 import type {Design} from './fence-style'
 import {identity} from './identity'
 import {twigs,type Sprig} from './planters-leaves'
@@ -84,9 +84,6 @@ export const under:Partial<Record<Design['kind'],(j:Under)=>void>>={
 }
 // Deep in the box, half way, at the tip, and dead: spruce, then birch as it is cut in June.
 const tone=(...c:[number,number,number][])=>c.map(q=>new T.Color(...q)),firs=tone([.30,.43,.28],[.43,.58,.34],[.80,.92,.44],[1.75,.74,.40]),blue_=tone([.30,.42,.37],[.42,.55,.45],[.72,.86,.60],[1.70,.78,.46]),birch_=tone([.34,.45,.32],[.50,.63,.44],[.78,.90,.58],[1.40,.80,.46])
-// What each place has for a water jump under poles, and the colour of its bottom. Dark, all of
-// them: a horse looks at a dark tray, and water has no blue of its own.
-const trays='p1f3550 p1a2b45 t4a3d2a p22364a t43392a p20262d p17304a p1c3d4c l15191a p1b2f45 t3f3c2a l1a1d1c t493c2b p27455a l14181a p1d3350 t3f3a24 p16283c l181c1c p23404f p2f5560 l161a1d p1f3a52 p1a3346 l12181a l171b1a p28435a t57452f p2a4c5c p1c3348 t4d4029 p1b3a4a'.split(' ')
 const abs_=Math.abs,tints=[new T.Color(1,1,1),new T.Color(1.18,1.14,.88),new T.Color(.84,.90,.82)]
 // Three facets and no lid: a hundred of them are seen at once and none by itself.
 const spike=(k:Craft,m:Mat,a:P3,b:P3,r:number)=>{const pos:number[]=[],nor:number[]=[],idx:number[]=[];for(let i=0;i<3;i++){const g=i*2.0944,c=cos(g),s=sin(g);pos.push(a[0]+r*c,a[1],a[2]+r*s,b[0]+r*.45*c,b[1],b[2]+r*.45*s);nor.push(c,.2,s,c,.2,s);const p=2*i,q=2*((i+1)%3);idx.push(p,p+1,q,p+1,q+1,q)}k.raw(m,pos,nor,idx)}
@@ -112,7 +109,7 @@ export const ground:Partial<Record<Design['kind'],(j:Under)=>void>>={
  // bottom, l black liner drawn over a plank, t a brown puddle between two old timbers. The
  // water itself is a face of the one mesh and says to the shader of the craft what hangs
  // over it (fences-craft.ts), so that it mirrors the poles and costs no call.
- water(j){const {k,w,spread,seed,site,d,tones:[A,B]}=j,r=k.r,kind=trays[site][0],z0=.33,z1=-max(.55,spread-.12),x=w-.05,t=kind==='t'?.135:kind==='l'?.10:.075,h=kind==='p'?.052:.066,mid=(z0+z1)/2,sand=M('soil',[0x8f7a58,0x6f5a40][site%2],{rough:1,wear:0})
+ water(j){const {k,w,spread,seed,site,d,tones:[A,B]}=j,r=k.r,kind=trays[site][0],[z0,z1,h]=trayOf(site,spread),x=w-.05,t=kind==='t'?.135:kind==='l'?.10:.075,mid=(z0+z1)/2,sand=M('soil',[0x8f7a58,0x6f5a40][site%2],{rough:1,wear:0})
   if(kind==='p'){const m=painted(seed%2?A:B,{wear:.85});for(const [z,e] of [[z0,-.004],[z1,.005]])k.box(m,0,h/2,z,2*x,h,t,{b:.012,ry:e*.4});for(const e of [-1,1])k.box(m,e*(x-t/2),h/2,mid,t,h,z0-z1-t,{b:.012});for(const e of [-1,1])for(const z of [z0,z1])k.box(iron(0x6d6f70,{wear:.9,rough:.6}),e*(x-.02),h+.0015,z,.17,.004,t*.8,{b:0})}
   else if(kind==='t'){for(const [z,c,e] of [[z0-.012,0x5d5042,.006],[z1+.01,0x6b5c49,-.008]])k.box(M('oak',c,{wear:.95,rough:.95}),e*3,h/2,z,2*x+.06-abs_(e)*9,h,t,{b:.016,ry:e*.6});for(const e of [-1,1])k.box(M('oak',e>0?0x54483b:0x66594a,{wear:.95,rough:.95}),e*(x-t/2),h*.44,mid,t,h*.88,z0-z1-t-.02,{b:.014,ry:.012*e});for(const [e,z] of [[-1,z0-.02],[1,z1+.02]])k.rod(M('rust',0x5a4034),[e*(x-.09),h-.004,z],[e*(x-.09),h+.010,z],.011,.011,6)}
   // The liner goes over the plank and lies in folds outside, never twice the same.

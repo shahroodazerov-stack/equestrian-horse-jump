@@ -26,6 +26,13 @@ export const woods:readonly Line[]=[
  ...expert('start',{
   w1:['Forward to the first one, please.'],w2:['Just find your gallop.'],w3:['First couple are friendly.']
  }),
+ // The log on its clips: the one thing out here that comes down.
+ ...caller('rail',{
+  l1:['That’s broken the clip.'],l2:['The log’s gone, and that’s eleven penalties.'],l3:['And the log comes down.'],l4:['Hit that hard, and the log has dropped.'],l5:['Down goes the log at {fence}.'],l6:['Eleven for the log.']
+ }),
+ ...expert('rail',{
+  l1:['That’s what the clips are for, and everybody’s still upright.'],l2:['Hit it square on, and it gave the way it’s meant to.'],l3:['Eleven’s a lot, but a fall would have ended it.']
+ }),
  // --- Over it ------------------------------------------------------------------------
  ...caller('neat',{
   w1:['Over {fence}.'],w2:['And over.'],w3:['{Fence}, no trouble.'],w4:['Up and over {fence}.'],w5:['Good over {fence}.'],w6:['Safely over.'],w7:['That’s them over {fence}.'],
