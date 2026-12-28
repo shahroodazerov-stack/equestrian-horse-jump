@@ -156,9 +156,10 @@ function meadow(s:Stage,wet:ReturnType<typeof waters>):NonNullable<Built['things
   // the rest lies on what is below. Along the torn edge it hangs over the earth, dry and the colour of straw.
   // On a slope of fifty degrees .87 stands square to it and 2.4 lies flat on it.
   const long_:Spot[]=[],up:[number,number,number]=[0,.80,.60],dye=new T.Color();for(let i=0;i<(low?700:7400);i++){
-   const x=22.2+11.6*r(),z=-40.6+5.3*r(),t=bareAt(torn,x,z),worn=ease(-.45,.22,t);if(t>.05&&r()>(t<.22?.22:.05))continue
-   const lone=t>.05,edge=1-min(1,abs(t)/.25),straw=lone?r()<.75:r()<.08+.55*worn,k=(.80+.42*r())*(.86+.3*drift(x*.9,z*1.1));dye.setRGB(...(straw?[2.75*k,2.05*k,2.35*k]:[1.85*k,1.98*k,1.60*k]) as [number,number,number])
-   const w=(lone?.17+.15*r():.30+.20*r())*(z>-35.9?.7:1),tall=w*(.62+.3*r()),y=h(x,z)-.03;if(low||i%17){for(let q=0,n=lone||low?1:2;q<n;q++)g.l.card('sedge',x+(r()-.5)*.1,y,z+(r()-.5)*.08,w*(.9+.3*r()),tall*(.85+.3*r()),{yaw:(r()-.5)*1.5+(q?PI:0),pitch:(q?-1:1)*(lone?1.9+.35*r():.52+.55*r()+.40*edge),tint:dye,ao:.95,sway:.3,n:up,dull:straw?.5:.12});continue}
+   const x=22.2+11.6*r(),z=-40.6+5.3*r(),t=bareAt(torn,x,z),worn=ease(-.45,.22,t);if(t>.05&&r()>(t<.20?.30:.012))continue
+   const lone=t>.05,edge=1-min(1,abs(t)/.25),straw=lone?r()<.75:r()<.08+.55*worn,k=(.80+.42*r())*(.86+.3*drift(x*.9,z*1.1));dye.setRGB(...(straw?[3.05*k,2.45*k,2.50*k]:[2.20*k,2.35*k,1.75*k]) as [number,number,number])
+   // Longer than wide: on a bank one sees leaves that hang, not tufts.
+   const w=(lone?.15+.10*r():.20+.15*r())*(z>-35.9?.75:1),tall=w*(1.15+.6*r()),y=h(x,z)-.03;if(low||i%17){for(let q=0,n=lone||low?1:2;q<n;q++)g.l.card('sedge',x+(r()-.5)*.1,y,z+(r()-.5)*.08,w*(.9+.3*r()),tall*(.85+.3*r()),{yaw:(r()-.5)*1.5+(q?PI:0),pitch:(q?-1:1)*(lone?1.75+.45*r():.55+1.05*r()+.30*edge),tint:dye,ao:.95,sway:.3,n:up,dull:straw?.5:.12});continue}
    long_.push({x,y,z,s:.13+.11*r()+.06*edge,tone:1.7+.6*r(),hue:straw?[1.3,1.15,.80]:[1.0,1.28,.62]})}
   const near_=new T.Group();near_.name='Long grass';s.root.add(near_);growStems(near_,'marram',long_,{value:0},low,'Long grass on the wall',.7)
   // Which of its shapes a tuft takes is settled by the lens that sees the wall. A lens of the sun has no say.
