@@ -5,6 +5,9 @@ import {readFileSync} from 'node:fs'
 import {SkinnedMesh} from 'three'
 import {ride} from '../people/seat-kit'
 import {Engine,setEngine} from '../../web/engine/engine'
+import {byWeight} from '../../web/people/ride-skirts'
+// Not where the skirts hang (flaps.test.ts), but how the cloth is laid from there.
+byWeight.skirts=false
 const {loadRider}=await import('../../web/rider'),list=process.env.WHO?[+process.env.WHO]:[0,1,2,3,4,5];await Promise.all(list.map(loadRider))
 const anim=new Engine(new WebAssembly.Module(readFileSync('public/engine.wasm')))
 for(const who of list)for(const gait of ['canter','jump'] as const){
