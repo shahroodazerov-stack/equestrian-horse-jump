@@ -12,7 +12,7 @@ It needs CMake, Ninja and Clang, for the web Emscripten 4.0.15 (`../emsdk`), for
 
 | Folder | What is in it |
 | --- | --- |
-| `stage/` | What moves around the ring and is not the pair: waving flags, prints in the sand, the light around the rider |
+| `stage/` | What moves around the ring and is not the pair: waving flags, prints in the sand, the light around the rider, wings of a fence that rock after a blow |
 | `bridge/` | What script needs of every module: memory, profiler, report |
 | `world/` | Entities and their components, in blocks by kind |
 | `frame/` | Fixed steps, who may work at the same time, snapshots, going back, the journal of a ride |
@@ -31,6 +31,11 @@ The engine comes twice. `public/engine.wasm` runs on one core in every browser. 
 What takes more than a tenth of a millisecond should not hold up script. A function of a module takes an `Errand` as its last argument, begins the work with `errand->begin([=]{ ... })` and returns. In script: `const errand=e.errand()`, `x.eq_wave(..., errand.at);errand.begun()`, and `errand.end()` before anybody reads what comes out. `lend(attribute,block,from,count,errand)` gives an attribute of three.js the numbers in a block and waits for them only when the picture is sent to the graphics card. `web/engine/stage.ts` with the flags is the shortest example. On one core the work is done when it is begun, and nothing else changes.
 
 Memory that both sides use is a `Block`: `const b=engine()!.alloc(4096,'anim'); b.f32[0]=1`. Ask for `b.f32` each time, because the array dies when the memory grows. `?engine=off` in the address keeps the older ways, so `engine()` may be nothing, and whoever calls it needs the older way as well until that is taken out.
+
+Work that comes seldom but in the picture where something happens belongs here too, even if script is fast enough once it is warm. A browser runs script slowly until it has seen it a few times, and the first knocked pole is no time for that. The engine is compiled before the game begins.
+
+## When two branches meet
+`public/engine*.wasm`, `public/engine-threads.js` and `sim/built.json` are made from the sources. If they clash in a merge, take either side and run `bash tools/compile-engine.sh`.
 
 ## Rules
 
