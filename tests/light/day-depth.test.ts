@@ -8,6 +8,7 @@ import * as T from 'three'
 import {floodlit,stops,tracks,visit} from '../../content/circuit'
 import {aim} from '../../web/broadcast'
 import {nearAir} from '../../web/light/air'
+import {floods} from '../../web/light/floods'
 import {fromTheSide,lawnFor} from '../../web/light/lawn'
 import {moodFor,moods} from '../../web/light/moods'
 import {illumination} from '../../web/venue/illumination'
@@ -35,8 +36,8 @@ for(const [site,s] of stops.entries()){
  assert.ok(t.white>=78,`${s.city}: white is grey, ${t.white.toFixed(0)}`);assert.ok(t.shade>=6,`${s.city}: the shade is a hole, ${t.shade.toFixed(0)}`)
  say.push(`${s.city} ${dark.toFixed(2)}/${middle.toFixed(2)} L ${t.sun.toFixed(0)}:${t.shade.toFixed(0)}:${t.white.toFixed(0)}`)
 }
-// Lamps keep the old middle: there half of the picture is black.
-for(const site of stops.keys())if(floodlit(site)){const c=visit(tracks[0],site,0,stops[site].sand,true);assert.equal(moodFor(c)?.aim,undefined,stops[site].city+' at night')}
+// Lamps keep the old middle: there half of the picture is black. Where the masts of a place were counted, its own pictures say where the middle lies.
+for(const site of stops.keys())if(floodlit(site)){const c=visit(tracks[0],site,0,stops[site].sand,true);assert.deepEqual(moodFor(c)?.aim,floods[stops[site].place??'']?.aim,stops[site].city+' at night')}
 assert.equal(aim[0],.43);for(const m of Object.values(moods))assert.equal(m.aim,undefined)
 // The air before a stand hides nothing: its veil begins behind it.
 nearAir()
