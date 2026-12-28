@@ -70,6 +70,12 @@ EQ_INLINE f32 product(const f32* a, const f32* b, u32 n) {
 constexpr f32 kFastest = 90;  // rad/s: beyond it nothing alive turns, and numbers stay finite
 }  // namespace
 
+void between(const Model& m, const State& a, const State& b, f32 share, State& out) {
+  out.p = lerp(a.p, b.p, share), out.q = nlerp(a.q, b.q, share);
+  for (u32 d = 0; d < m.dofs; d++) out.angle[d] = lerp(a.angle[d], b.angle[d], share), out.speed[d] = lerp(a.speed[d], b.speed[d], share);
+  for (u32 i = 1; i < m.links; i++)
+    if (m.link[i].joint == Joint::Ball) out.turn[i] = nlerp(a.turn[i], b.turn[i], share);
+}
 void place(const Model& m, const State& s, Work& w) {
   Vec3 sum;
   for (u32 i = 0; i < m.links; i++) {

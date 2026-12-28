@@ -1,0 +1,35 @@
+// What the parts of a tick share: the room they work in, and what comes after every decision,
+// muscles and then weight, ground and rider.
+#pragma once
+#include "horse/body.h"
+#include "riding.h"
+
+namespace eq::horse {
+struct Frame { Vec3 on, right; };  // ahead and to the right, level
+EQ_INLINE Frame facing(f32 yaw) {
+  const SinCos r = sincos(yaw);
+  return {{r.sin, 0, -r.cos}, {r.cos, 0, r.sin}};
+}
+EQ_INLINE Vec3 soleOf(const Limb& l) { return (l.toe + l.heel) * .5f; }
+EQ_INLINE u32 foot(const Limb& l) { return l.first + l.count - 1u; }
+struct Mind {
+  Habits habit;                // those of the gait he is in
+  Pace pace;
+  Orbit orbit;
+  Work work;
+  Solver solver;
+  Drive drive[kMaxDofs];
+  Astride astride;
+};
+
+static_assert(sizeof(Mind) <= sizeof(Room));
+EQ_INLINE Mind& mindIn(Room& room) { return *reinterpret_cast<Mind*>(room.bytes); }
+
+// How strong each joint is now, how firmly it is held, and the torque it begins with.
+void muscles(Mind& mind, const Body& b, const Anatomy& a, const f32* torque);
+// What becomes of it: weight, muscle, ground and rider for one tick, in kSteps steps. `held` is what the pushes ask of each
+// joint. Gives the share of the joints that had to give all they have.
+f32 moves(Mind& mind, Body& b, const Anatomy& a, const Ground& g, const Turf* turf, const f32* held, const Order& o, f32 dt, Up* who);
+// He lies, falls or gets up. False: he is on his feet, and the gaits go on.
+bool down(Mind& mind, Body& b, const Anatomy& a, const Order& o, const Ground& g, f32 dt, Told* told, Up* who);
+}  // namespace eq::horse

@@ -103,6 +103,8 @@ struct alignas(16) Work {
 
 // Places, axes and speeds. `add` does it too.
 void place(const Model& m, const State& s, Work& w);
+// A moment between two ticks, for a picture: 0 is a, 1 is b.
+void between(const Model& m, const State& a, const State& b, f32 share, State& out);
 // The place of a point that is fixed to a link, and its speed.
 EQ_INLINE Vec3 pointOn(const Work& w, u32 link, Vec3 local) { return w.p[link] + rotate(w.q[link], local); }
 EQ_INLINE Vec3 speedAt(const Work& w, u32 link, Vec3 p) { return w.moves[link].v + cross(w.moves[link].w, p - w.p[0]); }

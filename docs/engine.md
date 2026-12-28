@@ -13,6 +13,7 @@ It needs CMake, Ninja and Clang, for the web Emscripten 4.0.15 (`../emsdk`), for
 | Folder | What is in it |
 | --- | --- |
 | `stage/` | What moves around the ring and is not the pair: waving flags, prints in the sand, the light around the rider, wings of a fence that rock after a blow |
+| `horse/` | A horse with weight, muscles and balance, and a rider in the saddle: gaits, fences, stumbles, falls and getting up. `horse/tools/learn.cpp` finds the numbers of `habits.h` |
 | `bridge/` | What script needs of every module: memory, profiler, report |
 | `world/` | Entities and their components, in blocks by kind |
 | `frame/` | Fixed steps, who may work at the same time, snapshots, going back, the journal of a ride |
