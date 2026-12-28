@@ -239,11 +239,11 @@ static void sees(Body& b, const Anatomy& a, const Pace& pace, const Habits& habi
 
 // With `drawn` nothing is heavy: he goes exactly as he means to.
 static void tick(Mind& mind, Body& b, const Anatomy& a, const Order& given, const Ground& g, f32 dt, Told* told, bool drawn, Up* who = nullptr) {
-  if (!drawn && down(mind, b, a, given, g, dt, told, who)) return;
   const Model& m = a.model;
   const Habits& habit = mind.habit;
-  b.runs = drawn ? given.wish.run : settle(b.runs, given.wish.gait == Gait::Gallop && b.leap.part == Air::None ? given.wish.run : 0.f, .12f, dt);
+  b.runs = drawn ? given.wish.run : settle(b.runs, given.wish.gait == Gait::Gallop && b.leap.part == Air::None && b.fall.part == Feet::On ? given.wish.run : 0.f, .12f, dt);
   habitsAt(a, b.runs, mind.habit);
+  if (!drawn && down(mind, b, a, given, g, dt, told, who)) return;
   const Jumping& jump = a.jumping;
   State& s = b.state;
   Work& w = mind.work;
@@ -290,11 +290,11 @@ static void tick(Mind& mind, Body& b, const Anatomy& a, const Order& given, cons
   }
   pace = change(b, to, o.wish.gait, habit.change, dt, drawn);
   for (u32 k = 0; k < kLegs; k++) pace.lift[k] *= habit.lift;
+  const f32 tall = a.height + a.centre.y, v = abs(o.wish.speed);
+  mind.orbit.work(pace, m.mass, a.inertia[0], tall, habit.inward);
   if (o.phase >= 0) b.phase = o.phase;
   else b.phase = fract(b.phase + pace.rate * dt * (clears ? kLandHurries : 1.f) * (drawn || leaps ? 1.f : hurries(b, a, g, pace, mind.orbit, habit, abs(o.wish.speed))));
   const f32 T = pace.rate > 0 ? 1 / pace.rate : 1;
-  const f32 tall = a.height + a.centre.y, v = abs(o.wish.speed);
-  mind.orbit.work(pace, m.mass, a.inertia[0], tall, habit.inward);
   Swing swing = mind.orbit.at(b.phase);
   const Frame face = facing(o.yaw);
   const Vec3 flow = face.on * o.wish.speed + face.right * o.drift;
@@ -436,7 +436,7 @@ static void tick(Mind& mind, Body& b, const Anatomy& a, const Order& given, cons
         }
         fold = arch(clamp(part / .92f, 0.f, 1.f)) * min(pace.lift[k] / .22f, 1.6f);
         toTilt = h.tilt * (1 - gently(min(part / .7f, 1.f))) - habit.toes * fold * (fore ? 1.05f : .85f);
-        if ((leaps && leap.part == Air::Fly) || (clears && !fore)) tucks = (fore ? smoothstep(.02f, .16f, h.since) : smoothstep(.04f, .22f, h.since)) * smoothstep(jump.opened, jump.opens, (!clears ? wait : stand >= 0 && !h.early ? 0.f : fract(pace.lands[k] - b.phase + 1) * T) - later);
+        if ((leaps && leap.part == Air::Fly) || (clears && !fore)) tucks = smoothstep(.02f, .16f, h.since) * smoothstep(jump.opened, jump.opens, (!clears ? wait : stand >= 0 && !h.early ? 0.f : fract(pace.lands[k] - b.phase + 1) * T) - later);
         // Late, it feels for the ground. Tipped over, the hoof reaches lower than the middle of its sole.
         if (stand >= 0 && !h.early && h.trip <= 0) to.y -= .03f + .6f * (min(stand * pace.stays[k] * T, .06f) + later);
         else to.y += h.trip + .075f * abs(sin(toTilt));

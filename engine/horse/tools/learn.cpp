@@ -212,7 +212,7 @@ Mark run(const Lesson& l, const Anatomy& a, const RiderAnatomy& ra, bool say) {
     for (float x : low) misses += std::max(0.f, l.fence + .06f - (x > 8 ? 0 : x));
     // Four fifths of what real horses take from the last hind foot to the first forefoot, at least.
     cost += 5 * std::max(0.f, .30f + .16f * l.fence - flew);
-    cost += 2.5 * misses + 8 * std::pow(std::max(0.f, top - std::max(l.fence + .55f, 1.42f)), 2);
+    cost += 5 * misses + 8 * std::pow(std::max(0.f, top - std::max(l.fence + .55f, 1.42f)), 2);
   }
   cost += double(n - i) * kTick * 1.2 + (down || off ? 1 : 0);
   m.cost = std::min(cost, 20.);

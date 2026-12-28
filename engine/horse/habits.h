@@ -41,25 +41,31 @@ struct Habits {
 };
 // The same numbers for the gallop. Between a canter and a gallop he does something in between.
 struct Galloping {
-  f32 row[49] = {41.2953033f, 7.30915451f, 2.53183126f, 2.27724051f, 176.801712f, 14.88869f, 0.230867371f, 0.208499774f, 1.54951394f, 1.84374368f, 0.0429338738f, 0.00334880082f, 0.196953148f, 1.83376575f, 2.15097499f, 0.475227922f, -0.0061933212f, 0.421946049f, 1.45166707f, 0.34422034f, 0.162928998f, 0.501272202f, 2.8340981f, 0.0485899858f, 0.706734717f, 0.584011734f, 762.847107f, 0.692310333f, 0.0877281874f, -0.071517922f, -0.0144233946f, 0.650235653f, 22.8252659f, 0.0989411324f, 0.526091695f, .1f, .5f, 1, 1, .3f, .5f, 1.5f, .7f, 1, 1, 2, .3f, .1f, .1f};
+  f32 row[49] = {
+      44.718605f, 14.9505148f, 1.30180097f, 2.16476536f, 164.571381f, 16.5029736f, 0.295648813f, 0.261687696f, 3.51733494f,
+      1.55489647f, 0.123066187f, 0.00414674263f, 0.175965369f, 5.89474535f, 1.0447855f, 0.712427437f, 1.58745348f,
+      0.334822446f, 1.34201205f, 1.52595508f, 0.207691193f, 0.348419696f, 1.31381583f, 0.17202355f, 0.821840227f,
+      0.788470864f, 606.012573f, 0.821989417f, 0.133067042f, 0.0177418273f, 0.0325245373f, 0.328773975f, 7.75125599f,
+      -0.0353399441f, 0.56441617f, 0.113708466f, 0.520458877f, 0.873951554f, 0.885154068f, 0.318732321f, 0.489282548f,
+      1.46490479f, 0.580966473f, 1.26410198f, 0.867507339f, 1.90206742f, 0.255097449f, 0.101208873f, 0.114547722f};
 };
 struct Jumping {
-  f32 way = 1.11864507f;                             // m that he goes over a foot at the take-off
-  f32 second = 0.252665818f, hind = 1.4095825f, hindStays = 0.780570626f; // when the second foreleg and the hind legs come, and how long those push, in stances
-  f32 foreAt = 0.777516961f, hindAt = 0.858938098f;       // m ahead of and behind his middle, halfway
-  f32 nose = 0.516982198f, noseHigh = 0.192170516f;       // rad: how he leaves the ground, and more for a metre of fence
-  f32 falls = 0.0916325822f, fallsHigh = 0.460686803f;   // and how he comes down
-  f32 folds = 0.834037066f;                           // how much slower he turns before his legs are folded
-  f32 over = 0.422131926f;                             // m of his middle over the top of the fence
-  f32 landWay = 1.79197359f, landSecond = 0.522127569f, landHind = 1.93774283f, landHindSecond = 0.265262067f; // as above, for the landing
-  f32 landForeAt = 0.673946798f, landHindAt = -0.0147931948f;
-  f32 pair = 0.0949214399f;                           // s between the two hind legs at the take-off
-  f32 least = 0.498236388f;                          // m that he jumps over the smallest fence
-  f32 straight = 1.72371435f, aside = 0.718607426f;      // against tipping sideways: by pushing, by where he puts his feet
-  f32 tuckFore = 1.92125201f, tuckHind = 1.93851459f;
-  f32 ready = 0.22682178f;                           // how much the feet may leave what was planned for them
-  f32 reaches = 0.462994635f, reachesFast = 0.144779742f;          // m ahead for each rad (and rad/s) that his nose falls too far
-  f32 opens = 0.349249661f, opened = 0.183858752f;               // s before a foot lands: when he begins to stretch the leg, and when it is ready
+  f32 way = 1.13856697f;                             // m that he goes over a foot at the take-off
+  f32 second = 0.25371933f, hind = 1.44691622f, hindStays = 0.707553148f; // when the second foreleg and the hind legs come, and how long those push, in stances
+  f32 foreAt = 0.767487228f, hindAt = 0.757958055f;       // m ahead of and behind his middle, halfway
+  f32 nose = 0.498335391f, noseHigh = 0.175005466f;       // rad: how he leaves the ground, and more for a metre of fence
+  f32 falls = 0.094723776f, fallsHigh = 0.467637002f;   // and how he comes down
+  f32 folds = 0.819875598f;                           // how much slower he turns before his legs are folded
+  f32 over = 0.600011f;                             // m of his middle over the top of the fence
+  f32 landWay = 1.68939817f, landSecond = 0.575076938f, landHind = 1.95305705f, landHindSecond = 0.25077635f; // as above, for the landing
+  f32 landForeAt = 0.678361535f, landHindAt = 0.000959841534f;
+  f32 pair = 0.0917901918f;                           // s between the two hind legs at the take-off
+  f32 least = 0.513430417f;                          // m that he jumps over the smallest fence
+  f32 straight = 1.73622f, aside = 0.692751169f;      // against tipping sideways: by pushing, by where he puts his feet
+  f32 tuckFore = 1.64544785f, tuckHind = 2.05403399f;
+  f32 ready = 0.246030718f;                           // how much the feet may leave what was planned for them
+  f32 reaches = 0.417459875f, reachesFast = 0.138873011f;          // m ahead for each rad (and rad/s) that his nose falls too far
+  f32 opens = 0.320339888f, opened = 0.159684271f;               // s before a foot lands: when he begins to stretch the leg, and when it is ready
 };
 // How he comes from his side on to his breast: three poses, one after the other. In each: neck up, neck to the side he does
 // not lie on, crest, back rolled; then out, forwards, elbow, knee of the foreleg he lies on and of the other; out, hip, stifle

@@ -2,6 +2,7 @@
 #include "core/test.h"
 #include "horse/body.h"
 #include <cstdio>
+#include <cstring>
 
 // What anybody who knows horses would look for: he stands still, he goes at the speed he is asked for in every
 // gait, a shove does not throw him, he comes up and down through the gaits, and in the air nothing but gravity
@@ -202,10 +203,12 @@ EQ_TEST(he_falls_over_a_log_and_gets_up) {
   EXPECT(up);
 }
 
-// Everything at once, down to the last bit: gaits, a fence, a rider, a fall and getting up.
-EQ_TEST(the_same_on_every_machine) {
+// Everything at once, down to the last bit: gaits, a fence, a rider, a fall and getting up. `littered`: before every tick
+// somebody else has worked in the room and left it as he liked.
+static void everything(bool littered, u64& rides, u64& falls) {
   static Body b;
   static Rider rider;
+  b = {}, rider = {};
   Order o;
   o.wish.gait = Gait::Canter, o.wish.speed = 5.4f, o.turn = .1f;
   enter(room, b, warmblood(), o, 0, 0, {});
@@ -213,14 +216,28 @@ EQ_TEST(the_same_on_every_machine) {
   up.seat.rises = .6f, up.seat.lean = .35f;
   mount(rider, usualRider(), warmblood(), b.state, up.seat);
   for (u32 i = 0; i < 1200; i++) {
+    if (littered) std::memset(static_cast<void*>(&room), 0x3c, sizeof room);
     o.yaw += o.turn * kTick;
     o.fence = {};
     if (i > 150 && i < 230 && b.leap.part == Air::None) o.fence = {.high = 1, .ahead = .01f};
     if (i == 480) o.shove = {2400, 0, 0}, o.wish = {};
     step(room, b, warmblood(), o, {}, kTick, nullptr, &up);
     o.shove = {};
-    if (i == 470) SAME_BITS("horse.rides", hashOf(b.state) ^ hashOf(rider.state));
+    if (i == 470) rides = hashOf(b.state) ^ hashOf(rider.state);
   }
-  SAME_BITS("horse.falls", hashOf(b.state) ^ hashOf(rider.state));
+  falls = hashOf(b.state) ^ hashOf(rider.state);
+}
+EQ_TEST(the_same_on_every_machine) {
+  u64 rides = 0, falls = 0;
+  everything(false, rides, falls);
+  SAME_BITS("horse.rides", rides);
+  SAME_BITS("horse.falls", falls);
+}
+// All that he remembers is in his body. Else a ride taken up again from a snapshot would go another way.
+EQ_TEST(nothing_is_kept_in_the_room) {
+  u64 one[2] = {}, two[2] = {};
+  everything(false, one[0], one[1]), everything(true, two[0], two[1]);
+  EXPECT(one[0] == two[0]);
+  EXPECT(one[1] == two[1]);
 }
 }  // namespace eq::horse

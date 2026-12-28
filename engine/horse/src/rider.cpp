@@ -323,6 +323,7 @@ void ready(Astride& w, Rider& r, const RiderAnatomy& a, const Anatomy& horse, co
 void bind(Astride& w, Rider& r, const RiderAnatomy& a, const Anatomy& horse, Solver& s, u32 tree, const Work& on) {
   const Model& m = a.model;
   Drive* const now = w.now;  // read again when the step is over
+  for (u32 d = 0; d < 6; d++) now[d] = {};  // nothing drives the whole of him
   for (u32 i = 1; i < m.links; i++) {
     const u32 d = m.link[i].dof, many = m.link[i].dofs;
     const Vec3 off = many == 3 ? toRotation(r.pose[i] * conjugate(r.state.turn[i])) : Vec3{};

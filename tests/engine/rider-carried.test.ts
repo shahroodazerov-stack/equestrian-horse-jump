@@ -28,8 +28,8 @@ for(const {name,type,...ask} of [{name:'stumble',type:H.Stumble,land:203,seed:1,
  }
  const one=film(),two=film()
  one.at.forEach((v,i)=>assert.ok(v.distanceTo(two.at[i])<.02,`picture ${i} is another the second time, by ${v.distanceTo(two.at[i])} m`))
- // Metres a second a second, in the weight that things have. While the picture goes over from the drawn horse to his own body the back itself is thrown about.
- const g=(l:Vector3[])=>l.slice(2).map((q,i)=>q.clone().addScaledVector(l[i+1],-2).add(l[i]).length()*3600/9.81),head=g(one.at),seat=g(one.seat),most=(l:number[],own:(b:number)=>boolean)=>Math.max(0,...l.filter((_,i)=>own(one.body[i+1])&&!one.fell[i+2]))
+ // Metres a second a second, in the weight that things have. Three pictures make one number, and as soon as he has some weight the first of them must have it too. While the picture goes over from the drawn horse to his own body the back itself is thrown about.
+ const g=(l:Vector3[])=>l.slice(2).map((q,i)=>q.clone().addScaledVector(l[i+1],-2).add(l[i]).length()*3600/9.81),head=g(one.at),seat=g(one.seat),most=(l:number[],own:(b:number)=>boolean)=>Math.max(0,...l.filter((_,i)=>own(one.body[i+1])&&(!one.body[i+1]||one.body[i]>0)&&!one.fell[i+2]))
  console.log(`${name}: on a horse who looks for his feet his head is braked with ${most(head,b=>b===1).toFixed(1)} g at the most, the saddle with ${most(seat,b=>b===1).toFixed(1)}. On the way there ${most(head,b=>b>0&&b<1).toFixed(1)} and ${most(seat,b=>b>0&&b<1).toFixed(1)}, before it ${most(head,b=>!b).toFixed(1)}`)
  assert.ok(most(one.body,()=>true)===1&&most(head,b=>b===1)<7);assert.ok(most(head,b=>b>0&&b<1)<1.6*most(seat,b=>b>0&&b<1)+2)
  // The ride ends in the tick in which this one goes down, and after that only the clock goes on.
