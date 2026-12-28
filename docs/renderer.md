@@ -75,3 +75,26 @@ out in `userData.gives`, as red, green and blue; without that, pure white counts
 together anew in each picture. Now that happens only for what has moved, or hangs on something that has. There is nothing to announce. A matrix
 that is written by hand needs `matrixAutoUpdate=false`, as three.js always asked for. `tests/render/still.test.ts` puts two forests of
 objects through four hundred pictures and compares every number.
+
+## The ground comes last
+
+`web/engine/render/order.ts`, set in `web/render.ts`.
+
+Three.js draws solid things in the order in which their materials were made. The ground is made first, so its shader, the
+dearest in the picture, ran for every point of the ground, also for all those that stand, fences, horse and grass covered a
+moment later. Now the ground (`Competition surface`, `Countryside`) comes after everything solid. The card compares depths
+before it runs a shader, so what is hidden costs almost nothing.
+
+`Surrounding ground` runs on beneath the ring and comes right after it. Drawn before the ring it cost three times as much in
+Aachen, more than the rest had saved.
+
+Three things keep their place around it:
+
+- What has a `renderOrder` below 0 or from 19 up stays where it is. The sky has 20 and comes after the ground.
+- What leaves no depth behind (marks, prints, pools of light) is drawn after the ground, in its old order. Before it, the
+  ground would cover it.
+- Everything else keeps the order of Three.js. Sorting all of it from near to far saved only 8% more in software, and changes
+  the shader far more often, which the processor pays for.
+
+Anything new that lies flat on the ground and is solid needs either `polygonOffset` or a little height, as before: it can no
+longer count on being drawn later.
