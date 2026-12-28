@@ -13,7 +13,7 @@ const rows:{does:string,who:string,phase:number,t:number,view:string}[]=[];for(c
 const cols=o.cols??Math.min(rows.length,(o.views?.length??3)*Math.max(1,Math.floor(6/(o.views?.length??3)))),lines=Math.ceil(rows.length/cols),picture=new Uint8Array(cols*W*lines*H*3).fill(205),body=scripted(1),D=doing(),gait=new Float32Array(joints)
 rows.forEach((q,n)=>{
  const folk=pack.people.get(q.who)!,s=folk.shape,J=s.joints,base=s.poses[pack.poses.indexOf(o.base??'stand')],b=buildOf(J,s.floor),r=new Float32Array(ASKS)
- does(q.does as Does,q.t,q.phase,b,D,o.aim??0,!!o.mirror)
+ does(q.does as Does,q.t,q.phase,b,D,o.aim??0,!!o.mirror,q.t,o.high??1.1)
  // `times` are then parts of two steps.
  if(o.walk){walk(gait,q.t*2*Math.PI,q.phase,o.walk);D.sinks=-gait[joints-1]*.79}
  r[ask.weight]=1;r[ask.up]=-s.floor-D.sinks;r[ask.forth]=D.forth;r[ask.over]=D.over;r[ask.lean]=D.lean;r[ask.sway]=D.sway;r[ask.legs]=1;r[ask.leg]=.75;r[ask.idles]=.2;r[ask.swing]=D.swing;r[ask.shoulders]=D.twist;r[ask.turned]=o.twist?D.twist:0;r[ask.look]=1;r[ask.looks]=D.yaw;r[ask.pitch]=D.pitch;r[ask.tip]=D.tip;r[ask.free]=1;r[ask.still]=1;r[ask.gap]=20;r[ask.size]=1;r[ask.low]=.12;r[ask.sunk]=.9
@@ -29,7 +29,7 @@ rows.forEach((q,n)=>{
  }
  const tris:number[][]=[];for(let i=0;i<s.full.length;i+=3){const f=[s.full[i],s.full[i+1],s.full[i+2]];if(!o.props&&s.skin[f[0]*8+3]===5&&s.skin[f[0]*8]>7&&s.skin[f[0]*8]<20)continue;tris.push([...f.flatMap(v=>[P[v*3],P[v*3+1],P[v*3+2]]),s.skin[f[0]*8+3]])}
  const stick=(a:number[],c:number[],r:number,what:number)=>{for(let k=0;k<6;k++){const p=(e:number[],u:number)=>[e[0]+r*Math.cos(u),e[1]+r*.3*Math.sin(u*2),e[2]+r*Math.sin(u)],u=k/6*2*Math.PI,v=(k+1)/6*2*Math.PI;tris.push([...p(a,u),...p(c,u),...p(c,v),what],[...p(a,u),...p(c,v),...p(a,v),what])}}
- if(D.tool){const {at,along}=D.tool,long={leans:1.55,rakes:1.6,sweeps:1.45,radio:.12,snaps:.38,low:.38,tripod:.35,shoulder:.32}[q.does as string]??1.5,from=q.does==='radio'?-.06:0;stick(at.map((v,c)=>v+along[c]*from),at.map((v,c)=>v+along[c]*(from+long)),q.does==='leans'||q.does==='rakes'||q.does==='sweeps'?.014:q.does==='radio'?.022:.045,9)}
+ if(D.tool){const at=D.tool.at.map((v,c)=>v-(q.does==='lifts'?D.tool!.along[c]*.6:0)),{along}=D.tool,long={leans:1.55,lifts:1.2,carries:1.2,leads:.3,rakes:1.6,sweeps:1.45,radio:.12,snaps:.38,low:.38,tripod:.35,shoulder:.32}[q.does as string]??1.5,from=q.does==='radio'?-.06:0;stick(at.map((v,c)=>v+along[c]*from),at.map((v,c)=>v+along[c]*(from+long)),q.does==='leans'||q.does==='leads'||q.does==='rakes'||q.does==='sweeps'?.014:q.does==='radio'?.022:.045,9)}
  const yaw=views[q.view],top=yaw>5,[near,tall]=o.zoom??[0.92,1.9],k=H/tall,Z=new Float32Array(W*H).fill(-1e9),ox=(n%cols)*W,oy=Math.floor(n/cols)*H
  // Whoever looks from `yaw` 0 looks him in the face; his right hand is then on the left of the picture.
  const proj=(x:number,y:number,z:number)=>top?[W/2+z*k,H*.5-x*k,y]:[W/2+(-z*Math.cos(yaw)+x*Math.sin(yaw))*k,H*.5-(y-near)*k,x*Math.cos(yaw)+z*Math.sin(yaw)]

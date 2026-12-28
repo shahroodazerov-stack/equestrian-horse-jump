@@ -353,7 +353,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
  const task=doing(),builds=frames.map(f=>buildOf(f.joints,(f as Frame).floor))
  // How far to the right of him the horse is, as one with a lens follows it. Once it is behind his back he lets it go.
  const follows=(p:Guest)=>{const a=atan2(sin(p.yaw)*(state.z-p.z)-cos(p.yaw)*(state.x-p.x),(state.x-p.x)*sin(p.yaw)+(state.z-p.z)*cos(p.yaw)),k=min(1,max(0,(PI-abs(a))/.9));return a*k*k*(3-2*k)}
- const busy_=(i:number,now:number,mirror:boolean)=>does(crew[i].does!,now,crew[i].phase,builds[own[i]],task,follows(crew[i]),mirror)
+ const busy_=(i:number,now:number,mirror:boolean)=>does(crew[i].does!,now,crew[i].phase,builds[own[i]],task,follows(crew[i]),mirror,crew[i].doing,crew[i].high,crew[i].lies)
  const pose=(slot:number,i:number,far:number,k:number,edge:number,band:number)=>{
   const n=nature[i],p=crew[i],q=frames[own[i]],rises=(q as Frame).rises,flip=p.mirror?-1:1,free=Math.min(1,max(0,(edge-band-far)/3)),m_=state.mood!,now=state.now
   o.forth=o.parted=o.shout=o.dip=o.air=o.heel=o.shift=o.rock=0;const goes=p.walk?p.going??0:0;const L_=q.joints,long=goes>0?(hypot(L_[66]-L_[60],L_[67]-L_[61],L_[68]-L_[62])+hypot(L_[72]-L_[66],L_[73]-L_[67],L_[74]-L_[68]))/legsOf:1;if(goes>0){if(p.climb)climb(gait,p.step!,p.phase,p.climb.rise,p.climb.row/long/p.size);else if(p.two){

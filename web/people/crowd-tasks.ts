@@ -6,7 +6,7 @@
 import {recorded,signals} from './crowd-restless'
 import {data,takes,taskSignals,tasksRate} from './crowd-tasks-data'
 const {sin,cos,PI,hypot}=Math
-export type Does='leans'|'behind'|'pockets'|'pocket'|'hips'|'radio'|'snaps'|'low'|'tripod'|'shoulder'|'rakes'|'sweeps'
+export type Does='leans'|'behind'|'pockets'|'pocket'|'hips'|'radio'|'snaps'|'low'|'tripod'|'shoulder'|'rakes'|'sweeps'|'lifts'|'carries'|'leads'
 export type P3=[number,number,number]
 export type Grip={at:P3,with:number,along:P3,curl:number,elbow:P3,fingers:P3}
 export type Foot={at:P3,with:number,yaw:number,pitch:number,knee:number}
@@ -25,6 +25,22 @@ const held=(x:number,most:number)=>x/Math.sqrt(1+x*x/(most*most))
 const real=new Float32Array(signals)
 // One after the other out of a list, each for a while of its own and never two of a kind at the same second in two people.
 const turnOf=(t:number,phase:number,long:number)=>{const u=t/(long*(.8+.5*part(phase*3.7)))+phase*7.3,k=Math.floor(u),x=sin(k*12.9898+phase*78.233)*43758.5453;return {of:x-Math.floor(x),t:(u-k)*long*(.8+.5*part(phase*3.7))}}
+// How somebody goes down for what lies low, from ten recordings of people who pick a box up and put it on a shelf (CMU subject 115): six did it from
+// the back and four from the knees. By how high the hands are, in legs: hips back, hips down, back bent, chin down. The recordings end at .45, where the
+// box was; for a pole on the ground both ways go on as far as the arms need.
+const stoops=[[[.95,0,0,0,0],[.45,-.18,-.20,1.45,-.95],[.05,-.19,-.55,1.62,-.90]],[[.95,0,0,0,0],[.40,-.07,-.50,.52,-.35],[.05,-.09,-.74,.98,-.45]]]
+export function stoop(high:number,knees:boolean,to:number[]){
+ const l=stoops[knees?1:0],[a,b]=high>l[1][0]?[l[0],l[1]]:[l[1],l[2]],k=clip((a[0]-high)/(a[0]-b[0]));for(let c=0;c<4;c++)to[c]=mix(a[c+1],b[c+1],k);return to
+}
+const low_=[0,0,0,0]
+// Two at a fallen pole, seconds after they stand in front of it: down in one, up to the belt in the next, then out to the cup and in. `high` is where the
+// cup is and `lies` where the pole is before, both from the ground. Whoever moves the pole asks here for how far ahead of the feet and how high it is.
+export const lifted=4.3
+export function poleAt(t:number,high:number,lies=.06,belt=.86):[number,number]{
+ const up=ease((t-1.25)/1.05),out=ease((t-2.15)/.85),down=ease((t-3.1)/.45),over=max_(high+.05,lies),y=mix(mix(lies,belt,up),over,out)-(over-high)*down,near=.30-.06*sin(PI*clip((t-1.25)/1.9))
+ return [near+.14*(1-.8*clip((high-1.1)/.45))*clip((high-.35)/.5)*out,y]
+}
+const max_=Math.max
 // What was recorded of people at work, as it goes round (tools/assets/people/tasks.py). `now_` gets the signals of one moment.
 let kept:Float32Array|undefined,leftUp=false
 const uppers:Record<number,boolean>={}
@@ -42,7 +58,7 @@ export function take(what:string,t:number,phase:number){
 // `aim` is where the horse is, to the right, for whoever follows it with a lens: legs stay, everything above the hips goes round. `own` in the
 // answer says how much the head belongs to the task, `rides` that the hands lie on the hips and go where those go. One of whom the crowd shows the mirror image still has the camera in the right hand: he asks
 // with `mirror`, and gets hands and feet as his mirrored body wants them. The tool is always as it lies in the world.
-export function does(what:Does,t:number,phase:number,b:Build,o:Doing,aim=0,mirror=false){
+export function does(what:Does,t:number,phase:number,b:Build,o:Doing,aim=0,mirror=false,since=0,high=1.1,lies=.06){
  o.lean=o.sway=o.twist=o.swing=o.over=o.forth=o.sinks=o.yaw=o.pitch=o.tip=o.own=0;o.ease=1;o.rides=what==='behind'||what==='pockets'||what==='pocket'||what==='hips';o.tool=undefined;for(const k of [0,1]){o.hands[k].with=o.feet[k].with=0}
  const [L,R]=o.hands,q=part(phase*5.13),a=part(phase*2.71),sh=b.shoulder,h=b.hip,E=b.head
  recorded(real,t,phase,false)
@@ -81,6 +97,19 @@ export function does(what:Does,t:number,phase:number,b:Build,o:Doing,aim=0,mirro
    const f=o.feet[0],r=o.feet[1];set(f.at,.31,b.ankle,-b.apart*.72);f.with=1;f.knee=.05;f.yaw=-.12;set(r.at,-.44,b.ankle+.075,b.apart*.75);r.with=1;r.pitch=1.0;r.knee=.10;r.yaw=.1
   }
   o.own=1;o.ease=.35;o.lean=what==='low'?-.10:.045*k;o.tip=-.05*k;o.pitch=-.50*down;o.tool={at,along:d,up:[-d[1],d[0],0]}
+ }else if(what==='lifts'){
+  const [x,y]=poleAt(since,high,lies,h-.03),go=ease(since/1.1),gone=ease((since-3.6)/.7),w=ease(since/.6)*(1-gone),yh=mix(h*.95,y,go)*(1-gone)+mix(y,h*.9,gone)*gone,[bk,dn,le,pi]=stoop(yh/h,a<.4,low_)
+  // Both hands from above, a little wider than the hips.
+  for(const s_ of [-1,1])hold(s_>0?R:L,[mix(x-.10,x,go)-.12*gone,yh+.01,s_*.19],[0,0,-s_],mix(.35,1,ease((since-.8)/.3))*(1-gone),[-.7,-.5,s_*.7],[.35,-.5,0],w)
+  // The feet stay, and the heels leave the ground of whoever goes down in the knees.
+  const tip=.55*clip((-dn-.30)/.4);for(const s_ of [-1,1]){const f=o.feet[s_>0?1:0];set(f.at,s_*(q-.5)*.12+.02*tip,b.ankle+.11*sin(tip),s_*b.apart*.95);f.with=ease(w*1.5);f.pitch=tip;f.yaw=s_*.12;f.knee=.35*clip(-dn*2)}
+  o.forth=bk*h;o.sinks=-dn*h;o.lean=-.9*le-.10*ease((since-2.2)/.8)*(1-gone);o.pitch=pi*.35;o.own=clip(2*w);o.ease=1-w;o.tool={at:[x,y,0],along:[0,0,1],up:[0,1,0]}
+ }else if(what==='carries'){
+  // One at each end, the pole at arm's length beside the thigh. The other arm swings, and the body leans away from the load.
+  const s_=a<.5?-1:1,at:P3=[.05,h-.075,s_*.235];hold(s_>0?R:L,at,[1,.02,0],1,[-.6,-.6,s_*.6],[0,-1,-s_*.15]);o.sway=-s_*.045;o.over=-s_*.010;o.rides=true;o.tool={at,along:[1,0,0],up:[0,1,0]}
+ }else if(what==='leads'){
+  // On the left of the horse: the right hand on the rope a hand's breadth under the chin, the rest of it in the left one before the belt.
+  const at:P3=[.22+.03*q,sh-.16+.05*q+.012*sin(t*3.1+phase),.30];hold(R,at,[.10,1,.25],1,[-.45,-1,.45],[.7,.1,.2]);hold(L,[.19,h+.10,-.02],[-.2,.35,1],.9,[-.4,-.9,-.7],[.5,0,.5]);o.sway=-.012;o.tool={at,along:[.35,.75,.55],up:[0,1,0]}
  }else if(what==='rakes'||what==='sweeps'){
   // The back bends over the hips, whichever way they are turned.
   const v=take(what,t,phase),s=h-b.ankle,g=(k:number):P3=>[v[k]*s,b.ankle+v[k+1]*s,v[k+2]*s],pull=what==='rakes'?.86:.78,near=(p:P3):P3=>[v[0]*s+(p[0]-v[0]*s)*pull,p[1]+.04,v[2]*s+(p[2]-v[2]*s)*pull],l=near(g(9)),r=near(g(12)),top=leftUp?l:r,low=leftUp?r:l,u:P3=[top[0]-low[0],top[1]-low[1],top[2]-low[2]],n=hypot(...u)||1
