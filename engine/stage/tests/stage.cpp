@@ -173,6 +173,91 @@ EQ_TEST(grass_grows_beside_the_way_and_not_on_it) {
   EXPECT(growGrass(squares, pattern, way, 50, 42, Span<f32>{out.data, 28}) == 7);
   SAME_BITS("stage.grass", hash64(out.data, 16 * usize(n), kHashStart));
 }
+EQ_TEST(cloths_hang_by_their_seams) {
+  ScratchScope s;
+  constexpr u32 columns = 10, rows = 6, corners = (columns + 1) * (rows + 1), count = 4;
+  Cloth cloths[count] = {{{5, .1f, 8}, .6f, .8f, 3, 4.4f, .16f, .3f, ClothKind::Tied}, {{-12, 0, 0}, 1, 0, 1.4f, 3.f, 0, 0, ClothKind::Rail}, {{5, .1f, 8}, 0, 1, 3, 4.4f, .5f, .95f, ClothKind::Tied}, {{7, 0, 0}, -1, 0, 1.2f, 1.f, 0, 0, ClothKind::Rail}};
+  Span<f32> at = s.make<f32>(count * corners * 3), normal = s.make<f32>(count * corners * 3), again = s.make<f32>(count * corners * 3);
+  u64 all = kHashStart;
+  for (const f64 seconds : {0., 17.3, 1804.77}) {
+    hang(cloths, columns, rows, seconds, at, normal);
+    const auto corner = [&](u32 cloth, u32 row, u32 column) { return at.data + 3 * (cloth * corners + row * (columns + 1) + column); };
+    // The pins of a tied panel stay where they are, and the middle fills with air but never by more than a hand.
+    const f32 *left = corner(2, 0, 0), *right = corner(2, rows, columns);
+    EXPECT(abs(left[0] - 5) < 1e-6f && abs(left[1] - .1f) < 1e-6f && abs(left[2] - 8) < .06f && abs(right[0] - 8) < 1e-5f && abs(right[1] - .1f - kStripHeight) < 1e-5f);
+    for (u32 i = 0; i < corners; i++) EXPECT(abs(corner(2, 0, 0)[3 * i + 2] - 8) < .2f);
+    // Over the rail they do not move, below it they do, and each lies on its own side of the ring.
+    for (u32 c = 0; c <= columns; c++) EXPECT(corner(1, 0, c)[1] == 2.549f && corner(1, 1, c)[1] == 2.549f && corner(1, rows, c)[1] < 2.f && corner(1, 0, c)[0] < -48 && corner(3, 0, c)[0] > 48);
+    for (u32 i = 0; i < count * corners; i++) EXPECT(abs(normal[3 * i] * normal[3 * i] + normal[3 * i + 1] * normal[3 * i + 1] + normal[3 * i + 2] * normal[3 * i + 2] - 1) < 1e-5f);
+    all = hash64(at.data, 4 * at.count, hash64(normal.data, 4 * normal.count, all));
+  }
+  // The same cloths once more, one after the other: none leaves anything behind for the next.
+  for (u32 i = 0; i < count; i++) hang({cloths + i, 1}, columns, rows, 1804.77, {again.data + 3 * corners * i, 3 * corners}, {normal.data + 3 * corners * i, 3 * corners});
+  for (u32 i = 0; i < at.count; i++) EXPECT(at[i] == again[i]);
+  // A sheet that hangs free is as wide and as long as it was cut, however it blows.
+  constexpr u32 wide = 24, tall = 29;
+  const Cloth sheet{{17.2f, 20.22f, -47}, 1, 0, 3.46f, 4.9f, 8.04f, 0, ClothKind::Hung};
+  Span<f32> hung = s.make<f32>((wide + 1) * (tall + 1) * 3), light = s.make<f32>(hung.count);
+  for (const f64 seconds : {0., 44.4, 2399.96}) {
+    hang({&sheet, 1}, wide, tall, seconds, hung, light);
+    const auto apart = [&](u32 a, u32 b) { return length(Vec3{hung[3 * a], hung[3 * a + 1], hung[3 * a + 2]} - Vec3{hung[3 * b], hung[3 * b + 1], hung[3 * b + 2]}); };
+    for (u32 r = 0; r <= tall; r++)
+      for (u32 c = 0; c <= wide; c++) {
+        const u32 k = r * (wide + 1) + c;
+        if (r) EXPECT(abs(apart(k, k - wide - 1) - 8.04f / tall) < 1e-5f);
+        else EXPECT(hung[3 * k + 1] == 20.22f);
+        if (c) EXPECT(abs(apart(k, k - 1) - 3.46f / wide) < .004f);
+        EXPECT(light[3 * k] > .5f);
+      }
+    all = hash64(hung.data, 4 * hung.count, hash64(light.data, 4 * light.count, all));
+  }
+  SAME_BITS("stage.cloths", all);
+}
+EQ_TEST(grass_squares_from_near_to_far_and_asked_for_once) {
+  ScratchScope s;
+  constexpr u32 all = kGrassAcross * kGrassAcross;
+  Span<GrassPatch> known = s.make<GrassPatch>(all);
+  for (GrassPatch& q : known) q = {};
+  Span<u32> cells = s.make<u32>(128);
+  for (u32 i = 0; i < 64; i++) cells[2 * i] = 10 * i, cells[2 * i + 1] = 10;
+  Span<GrassSquare> out = s.make<GrassSquare>(900);
+  Span<i32> missing = s.make<i32>(2 * 500);
+  GrassLook look{};
+  look.x = -31.3, look.z = 802.9, look.size = 3.5, look.reach = 36, look.full = 12;
+  // Looks along x, a right angle wide, and nothing limits it above, below or far away.
+  const f64 h = .7071067811865476, more = look.size * .71 + .5, planes[6][4] = {{h, 0, h, more - h * (look.x + look.z)}, {h, 0, -h, more - h * (look.x - look.z)}, {0, 1, 0, 50}, {0, -1, 0, 50}, {1, 0, 0, 1000}, {-1, 0, 0, 1000}};
+  for (u32 k = 0; k < 24; k++) look.sides[k] = planes[k / 4][k % 4];
+  u32 told = 0, turns = 0;
+  i32 n = 0;
+  while ((n = findGrass(look, known, cells, out, missing)) < 0 && turns++ < 9)
+    for (i32 i = 0; i < -n; i++) {
+      const i32 a = missing[2 * i], b = missing[2 * i + 1];
+      known[(u32(b) & 63) * 64 + (u32(a) & 63)] = {a, b, 1.f, abs(f32(b - 229)), .5f, (a + b) % 9 == 0 ? kGrassWet : kGrassDry};
+      told++;
+    }
+  EXPECT(n > 60 && turns == 1 && told > 350);
+  f64 last = 0;
+  for (i32 i = 0; i < n; i++) {
+    const f64 X = out[i].x + 1.75, Z = out[i].z + 1.75, u = max(0., abs(X - look.x) - 1.75), v = max(0., abs(Z - look.z) - 1.75), d = sqrt(u * u + v * v);
+    EXPECT(d >= last - 1e-4 && d < look.reach && X - look.x > abs(Z - look.z) - 2 * more);
+    EXPECT(out[i].keep >= 0 && out[i].keep <= 1.18f && out[i].count == 10 && out[i].trodden == 0);
+    last = d;
+  }
+  // None of those that lie under water, and beside the way only once it stands there.
+  for (i32 i = 0; i < n; i++) EXPECT((i32(floor(out[i].x / 3.5f + .5f)) + i32(floor(out[i].z / 3.5f + .5f))) % 9 != 0);
+  look.stalks = 1;
+  const i32 fewer = findGrass(look, known, cells, out, missing);
+  EXPECT(fewer < n && fewer > 0);
+  look.stalks = 0, look.sinks = 1;
+  EXPECT(findGrass(look, known, cells, out, missing) == n);
+  u32 trodden = 0;
+  for (i32 i = 0; i < n; i++) trodden += out[i].trodden;
+  EXPECT(trodden > 0 && trodden < u32(n));
+  // Less room than it takes: the first ones, and no more.
+  EXPECT(findGrass(look, known, cells, Span<GrassSquare>{out.data, 7}, missing) == 7);
+  EXPECT(findGrass(look, known, cells, out, missing) == n);
+  SAME_BITS("stage.grass_squares", hash64(out.data, sizeof(GrassSquare) * usize(n), kHashStart));
+}
 EQ_TEST(rows_in_sight_like_one_after_the_other) {
   Random r(77);
   u32 missing = 0, counted = 0;

@@ -30,6 +30,23 @@ constexpr u32 kMostColumns = 63, kMostRows = 35;
 // `still` from 0 to 1: a rider lies on the ground and nobody waves.
 void wave(Span<const Flag> flags, Span<const Banner> banners, f64 seconds, f32 still, Span<f32> positions, Span<f32> normals);
 
+// Cloths that hang around the ring and move in one breeze, all of one mesh with as many squares each: panels tied to a
+// fence, what small parties lay over the front rail, and tall sheets that hang free from a rod.
+enum class ClothKind : u32 { Tied, Rail, Hung };
+struct Cloth {
+  f32 at[3];
+  f32 sin, cos;       // which way a tied panel looks. A rail: 1 or -1 for the side in sin, and where along it in at[0]
+  f32 width, phase;
+  f32 use, lot;       // what the wind, the sun and the crew have done to a tied panel, 0 to 1
+  ClothKind kind;
+};
+static_assert(sizeof(Cloth) == 40);
+constexpr u32 kMostClothColumns = 24, kMostClothRows = 32;
+constexpr f32 kStripHeight = 1.46f;
+// A hung sheet: at[0] along its rod and at[2] out, both in the frame of its side, at[1] the rod, and in use how far it reaches
+// down. (columns + 1) * (rows + 1) corners for each, row by row.
+void hang(Span<const Cloth> cloths, u32 columns, u32 rows, f64 seconds, Span<f32> positions, Span<f32> normals);
+
 // The print of one shoe, with how far it has pressed itself in by now.
 struct Print {
   f32 x, v, sin, cos;
@@ -92,6 +109,27 @@ struct GrassSquare {
   u32 trodden;     // the way of the horses goes through it
 };
 static_assert(sizeof(GrassSquare) == 28);
+// What never changes about one square of a ring of grass. A table of kGrassAcross by kGrassAcross goes round and round over
+// the country; script fills in what is asked for the first time.
+struct GrassPatch {
+  i32 a, b;      // which square of the country
+  f32 y, way;    // how high it lies, and metres to the middle of the way
+  f32 own;       // its lot
+  u32 state;     // kGrassUnknown, kGrassDry, or kGrassWet: under water from corner to corner
+};
+static_assert(sizeof(GrassPatch) == 24);
+constexpr u32 kGrassAcross = 64, kGrassUnknown = 0, kGrassDry = 1, kGrassWet = 2;
+struct GrassLook {
+  f64 sides[24];         // six planes of the lens, x y z and how far, a square's half width further out
+  f64 x, z;              // the camera
+  f64 size, reach, full; // of a square, of the ring, and up to where all of its roots grow
+  u32 stalks, sinks;     // stands beside the way only; sinks into the way from some twenty metres on
+};
+static_assert(sizeof(GrassLook) == 240);
+// Which squares of one ring the lens sees, from near to far, so that what stands in front hides the rest before it costs
+// anything. cells: where the roots of each of the eight by eight cells of the pattern begin, and how many there are.
+// When some are met for the first time the answer is their number with a minus, and `missing` has a and b of each.
+i32 findGrass(const GrassLook& look, Span<const GrassPatch> known, Span<const u32> cells, Span<GrassSquare> out, Span<i32> missing);
 // Metres to the middle of the way, on a grid.
 struct WayMap {
   const f32* metres;
