@@ -53,7 +53,7 @@
  },
  "falsterbo": {
   "low": -1.2,
-  "high": 0.908
+  "high": 0.862
  },
  "chantilly": {
   "low": -1.2,
@@ -109,11 +109,11 @@
  },
  "vejer": {
   "low": -1.2,
-  "high": 3.358
+  "high": 2.572
  },
  "barcelona": {
   "low": -1.2,
-  "high": 11.447
+  "high": 11.355
  },
  "flathead": {
   "low": -1.2,

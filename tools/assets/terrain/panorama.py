@@ -22,6 +22,10 @@ OPEN = ('monaco', 'ramatuelle')
 TONE = dict(athens=(.64, .76, .80), monaco=(.86, .93, .92), rome=(.9, .95, .9))
 # Above Monaco the limestone lies bare in cliffs and gullies between the scrub, and below them the hillside is built up to the last terrace.
 LIME = dict(monaco=1.)
+# A white town on its hill: where it stands, in degrees, and how far it reaches along and across, in metres.
+WHITE = dict(vejer=(36.2524, -5.9660, 520., 330.))
+# Seen from orbit in late summer, when the fields are burnt. The tour at Vejer rides from February to April: then they are green, with brown between.
+SPRING = dict(vejer=.82)
 HALF, PAD, ROWS, SS = 6112, 16, 512, 2      # half a turn, its margins, height, samples
 CIRC = 40075016.7
 lin = lambda c: np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)
@@ -124,6 +128,7 @@ def march(bearing, columns, rows, e0, e1, eye, N, nf, F, ff, wood, rock, scrub, 
             else: w = pick(wood2, mf2, e, n); r = pick(rock2, mf2, e, n); s = pick(scrub2, mf2, e, n)
             home = 0.; k = pick(built, mf, e, n) * smooth(400., 230., h0) if lime > 0. and near and d < 5200. else 0.
             if k > .05 and h0 > 2.: home = house(e, n, k)
+            if lime < .1 and home > 11.: home = 11. + (home - 11.) * .25
             if home > 0.: w = 0.; r = 0.; s = 0.
             h = h0 + home + relief(e, n, d, w, r, s, G, C, B, tree) - d * d / 14780000.
             t = math.atan2(h - base, d)
@@ -174,6 +179,9 @@ def march(bearing, columns, rows, e0, e1, eye, N, nf, F, ff, wood, rock, scrub, 
                         elif g_ < .45: cr, cg, cb = .47 * y, .42 * y, .335 * y
                         elif g_ < .68: cr, cg, cb = .46 * y, .35 * y, .24 * y
                         else: cr, cg, cb = .50 * y, .49 * y, .46 * y
+                        # Whitewash, and as often as not a white terrace for a roof.
+                        if lime < .1:
+                            y = .45 + .55 * y; cr, cg, cb = (.30, .22, .17) if roof and home < 8.6 else (.66 * y, .65 * y, .62 * y)
                         k = .82 + .3 * p_
                     j = rows - 1 - row; A[j, c, 0] = cr * k; A[j, c, 1] = cg * k; A[j, c, 2] = cb * k; A[j, c, 3] = 0. if h0 < .6 and sea else 1.; M[j, c, 0] = nx; M[j, c, 1] = ny; M[j, c, 2] = nz; M[j, c, 3] = ld; row += 1
                 top = t
@@ -221,6 +229,11 @@ def render(tiles, out, name):
         nx = -map_coordinates(gx, [r, c], order=1, mode='nearest'); ny = map_coordinates(gy, [r, c], order=1, mode='nearest'); l = 1 / np.sqrt(1 + nx ** 2 + ny ** 2); t = (nx * .29 - ny * .41 + .86) * l / .86
         return (img / np.clip(t * .8 + .2, .30, 1.4)[..., None] ** .8 * 1.25 * TONE.get(name, (1, 1, 1))).transpose(2, 0, 1).astype('f4').copy()
     S0, S1, S2 = flat(*s[0], N, nf), flat(*s[1], F, ff), flat(*s[2], F, ff); tall = dict(calgary=2150, monaco=1500).get(name, 5000)
+    if name in SPRING:
+        def grown(S):
+            Y = .3 * S[0] + .6 * S[1] + .1 * S[2]; t = np.clip(((S[0] - S[1]) / np.maximum(Y, 1e-3) + .03) / .15, 0, 1); t = t * t * (3 - 2 * t) * SPRING[name] * (1 - np.clip((Y - .34) / .12, 0, 1))
+            return (S * (1 - t) + t * Y * np.array([.70, .84, .34])[:, None, None]).astype('f4').copy()
+        S0, S1, S2 = grown(S0), grown(S1), grown(S2)
     if lakes:
         k = lake(S0.shape[1:], (*s[0][1][:2], 1 / s[0][1][3])); S0 = S0 * (1 - k) + k * np.array([.020, .046, .050], 'f4')[:, None, None]; S0 = S0.astype('f4').copy()
     if name in ('flathead', 'asama'): tall = 1900
@@ -228,9 +241,12 @@ def render(tiles, out, name):
     if lakes: m0 = [(m * (1 - k)).astype('f4') for m in m0]
     m1 = masks(S1, s[1][1], F, ff, tall, dict(monaco=.62).get(name, 1.))
     shade = 1 - np.clip((gaussian_filter(N, 7) - N) / 60, -.12, .5); shade = shade.astype('f4')
-    lime = LIME.get(name, 0.)
+    lime = LIME.get(name, .01 if name in WHITE else 0.)
     # Whatever is pale or red from above and not too steep has a roof on it.
     st = lambda a, b, v: (lambda t: t * t * (3 - 2 * t))(np.clip((v - a) / (b - a), 0, 1)); built = gaussian_filter(np.maximum(st(.10, .20, S0.mean(0)), st(.02, .10, S0[0] - S0[1])) * (1 - m0[0]) * (1 - m0[1]), 2.2).astype('f4') if lime else np.zeros((2, 2), 'f4'); built = np.clip(built * 1.7, 0, 1).astype('f4')
+    if name in WHITE:
+        y, x = np.mgrid[0:S0.shape[1], 0:S0.shape[2]].astype('f4'); f = s[0][1]; la, lo, R, Q = WHITE[name]; e = (x - f[0]) * f[3] - (lo - lon) * 111320 * math.cos(math.radians(lat)); n = -(y - f[1]) * f[3] - (la - lat) * 111320
+        built = (built * 0 + gaussian_filter(st(1.12, .82, np.hypot(e / R, n / Q)) * st(.07, .13, S0.mean(0)) * 1.25, 1.)).clip(0, 1).astype('f4')
     G = tileable(2048, 1, 6, 8, True, .55); B = tileable(1024, 2, 24, 5, False, .6); C, T = crowns(1024, 3, 5200)
     tree = dict(calgary=15., athens=7., monaco=8.).get(name, 12.); arg = (N, nf, F, ff, *m0, s[0][1], *m1, s[1][1], S0, s[0][1], S1, s[1][1], S2, s[2][1], shade, G, C, B, T, tree)
     A, M = march(math.radians(north), 1440, 720, math.radians(-2), math.radians(30), eye, *arg, start, 78000., sea, *map(float, snow), float(site.get('clear', 0)), lime, built); high = 32 * (1 - np.argmax(A[..., 3].any(1)) / 720) - 2
