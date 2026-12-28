@@ -34,7 +34,8 @@ const on=(site:number,night=false)=>visit(schooling,site,0,false,night),site=(ci
  }
  console.log(table.join(' | '))
  const share=(city:string,kind:string,night=false)=>{const c=on(site(city),night),l=guests(c),{kinds,worn}=hatsOf(l,c);return worn.filter(w=>kinds[w.kind]===kind).length/l.length}
- assert(share('Calgary','stetson')>.24,'Calgary without white felt');assert(share('New York','cap')>.16);assert(share('Tokyo','cap')<.08)
+ // One in thirteen on the bank in a photograph of the September show.
+assert(share('Calgary','stetson')>.05,'Calgary without white felt');assert(share('New York','cap')>.16);assert(share('Tokyo','cap')<.08)
  assert.equal(hatsOf(guests(on(site('Paris'))),on(site('Paris'))).worn.length,0,'A hat in the Grand Palais')
  for(const [i,s] of stops.entries())if(floodlit(i))assert.equal(share(s.city,'visor',true),0,'Somebody shades their eyes from the floodlights in '+s.city)
 }
