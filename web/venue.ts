@@ -110,7 +110,8 @@ export function* venueInParts(sc:T.Scene,asked:Course,performanceMode=false,cine
  // A ring where the course changes in a moment has nobody on the grass: the
  // public is seated once, and no groom may stand where the next line goes.
  if(moves)roster.length=seated
- const beds={step:(t:number)=>{steady?.step(t);planted?.step(t);colours?.step(t)},select(camera:T.PerspectiveCamera,height:number){steady?.select(camera,height);planted?.select(camera,height);wild?.select(camera);closeTrees(sc,camera,performanceMode?0:cinematic?36:24,cinematic?26:12);home?.select(camera)}}
+ const near=(camera:T.PerspectiveCamera)=>closeTrees(sc,camera,performanceMode?0:cinematic?36:24,cinematic?26:12)
+ const beds={step:(t:number)=>{steady?.step(t);planted?.step(t);colours?.step(t)},select(camera:T.PerspectiveCamera,height:number){steady?.select(camera,height);planted?.select(camera,height);wild?.select(camera);near(camera);home?.select(camera)},near}
  sc.userData.punch=c.mode===2?undefined:c.night?[.3,.012]:[.5,.03]
  // Fixed casters are already in the full court projection. The light
  // travelling with the horse still handles the moving pair.
