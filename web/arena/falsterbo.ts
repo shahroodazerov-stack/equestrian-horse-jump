@@ -25,7 +25,7 @@ import {paint} from './surfaces'
 
 const {sin,cos,PI,max,min,round,floor,abs,hypot}=Math
 const navy='#1f2c55',violet=0x2a2c55
-const green=()=>paint('timber',0x39543a),worn=()=>paint('timber',0x938e84),board=()=>paint('timber',0xf0efe9),post=()=>paint('steel',0x43604a),alu=()=>paint('zinc',0xaeb4b6),white=()=>paint('sheet',0xf2f1ec)
+const green=()=>paint('timber',0x39543a),worn=()=>paint('timber',0x938e84),board=()=>paint('timber',0xdfddd6),post=()=>paint('steel',0x43604a),alu=()=>paint('zinc',0xaeb4b6),white=()=>paint('sheet',0xf2f1ec)
 const grey=(t:number):P3=>[t,t,t]
 type Pen=CanvasRenderingContext2D
 const serif='"EB Garamond",serif',sans='"Barlow Condensed",sans-serif'
@@ -152,7 +152,7 @@ function gate(k:Work){
   for(const e of [-1,1]){const u=e*(r+.45*q);for(let i=0;i<(low?1:15);i++){const h=low?H:H/15;washed(b,grey(.92+.12*lot([i,e,n+61])),()=>f.box(W,u-.55*q,u+.55*q,i*h+.004,(i+1)*h-(low?0:.006),-t,0,'b'))}f.box(W,u-.60*q,u+.60*q,H-.02,H+.10,-t-.05,.05,'')
    sign(k,f,'WELCOME',u-.26*q,u+.26*q,.42*q,H-.72*q,.012,(c,w,h)=>{fill(c,w,h,'#efeee8');'WELCOME'.split('').forEach((l,i)=>word(c,l,w/2,h*(.07+.143*i),h*.125,'#23252b',serif,'500',0))},110)
    sign(k,f,'shoe',u-.21*q,u+.21*q,H-.62*q,H-.14*q,.012,(c,w,h)=>{fill(c,w,h,'#efeee8');c.strokeStyle='#2b3550';c.lineWidth=w*.12;c.beginPath();c.moveTo(w*.30,h*.84);c.bezierCurveTo(w*.02,h*.10,w*.98,h*.10,w*.70,h*.84);c.stroke();c.fillStyle='#efeee8';for(let i=0;i<7;i++){const a=-2.6+i*.73;c.beginPath();c.arc(w*(.5+.31*cos(a)),h*(.52+.32*sin(a)),w*.018,0,7);c.fill()}},110)}
-  for(let i=0;i<m;i++){const a=PI*i/m,c=PI*(i+1)/m;k.print.quad(at(a,r,-.12),at(a,R,-.12),at(c,R,-.12),at(c,r,-.12),k.print.face('bow',16,16,(p,w,h)=>fill(p,w,h,'#f3f2ed')));b.quad(W,at(c,r,-.12-.5*q),at(c,R,-.12-.5*q),at(a,R,-.12-.5*q),at(a,r,-.12-.5*q));b.quad(W,at(a,R,-.12),at(a,R,-.12-.5*q),at(c,R,-.12-.5*q),at(c,R,-.12));b.quad(W,at(a,r,-.12-.5*q),at(a,r,-.12),at(c,r,-.12),at(c,r,-.12-.5*q))}
+  for(let i=0;i<m;i++){const a=PI*i/m,c=PI*(i+1)/m;k.print.quad(at(a,r,-.12),at(c,r,-.12),at(c,R,-.12),at(a,R,-.12),k.print.face('bow',16,16,(p,w,h)=>fill(p,w,h,'#f3f2ed')));b.quad(W,at(c,r,-.12-.5*q),at(c,R,-.12-.5*q),at(a,R,-.12-.5*q),at(a,r,-.12-.5*q));b.quad(W,at(a,R,-.12),at(a,R,-.12-.5*q),at(c,R,-.12-.5*q),at(c,R,-.12));b.quad(W,at(a,r,-.12-.5*q),at(a,r,-.12),at(c,r,-.12),at(c,r,-.12-.5*q))}
   // The letters are half as high as the white band and stand on its upper two thirds, each one cut to the curve.
   const text='FALSTERBO HORSE SHOW',a0=PI*.185,step_=PI*.63/(text.length-1),e=(r+R)/2,s_=.30*q;text.split('').forEach((l,i)=>{if(l===' ')return
    const a=a0+step_*i,w_=min(step_/2,s_/e);k.print.quad(at(a-w_,r+.12*q,-.105),at(a+w_,r+.12*q,-.105),at(a+w_,R-.12*q,-.105),at(a-w_,R-.12*q,-.105),k.print.face('bow '+l,round(128*w_*e/(.24*q)),128,(p,w,h)=>{fill(p,w,h,'#f3f2ed');word(p,l,w/2,h*.55,h*.86,'#2a3145',serif,'500',0)}))})

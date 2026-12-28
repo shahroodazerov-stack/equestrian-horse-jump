@@ -6,12 +6,13 @@ import type {Plant} from '../groves'
 import {barrier,facing,leafy,lorry} from './real/bits'
 import {boats,moor,type Berth} from './real/boats'
 import {atFoot,bankWoods,carve,crown,palace,palaceLit,rim,town} from './real/condamine'
-import {clock} from './real/craft'
+import {clock,fill,sans,sign,word} from './real/craft'
+import {hedgerow,type Hedge} from '../nature/hedge-face'
 import {curtain,deck,dining,hall,handrail,lattice,pagoda,parasol,pickets,pvc,stairs} from './real/marquee'
 import {along,ribbon} from './real/ribbon'
 import {litRoof} from './real/uplight'
 import {flags,lampBar,lenses,scaffoldStand,screenFrame,tower,truss,type Lens} from './real/truss'
-import {atHome,flat,outlineOf,under,yard,type Lid,slabs} from './real/yard'
+import {aside,atHome,flat,outlineOf,under,yard,type Lid,slabs} from './real/yard'
 import {backstage,cable,crewCorner,edge,gear,mike,press,ramp,remote,speaker,steward,tap,tv,type Put} from './real/ringside'
 import type {Stage} from './real/stage'
 import {lamp} from '../bulbs'
@@ -87,14 +88,25 @@ function shut({b,low}:Work,x:number,y:number,z:number,h:number,cloth:number){
  for(let j=0;j<rows.length-1;j++)for(let i=0;i<n;i++){const e=(i+1)%n;b.quad(m,rows[j+1][i],rows[j+1][e],rows[j][e],rows[j][i])}
 }
 // What grows at the foot of the wall, in the boxes of the restaurants and between them: bamboo, privet that nobody cuts, a few high ones.
-const atWall=():(Plant&{at?:number})[]=>{
- const out:(Plant&{at?:number})[]=[];for(let i=2;i<wall.length;i++){const [a,c]=[wall[i-1],wall[i]],L=hypot(c[0]-a[0],c[1]-a[1]),dx=(c[0]-a[0])/L,dz=(c[1]-a[1])/L
+const atWall=():Plant[]=>{
+ const out:Plant[]=[];for(let i=2;i<wall.length;i++){const [a,c]=[wall[i-1],wall[i]],L=hypot(c[0]-a[0],c[1]-a[1]),dx=(c[0]-a[0])/L,dz=(c[1]-a[1])/L
   for(let u=.6;u<L;u+=1.15){const r=(n:number)=>lot([i,round(u*9),n]);if(r(71)<.42)continue;const o=3.75+.35*r(72),high=r(73)<.24,h=high?2.1+.7*r(74):.95+.6*r(74),x=a[0]+dx*u-dz*o,z=a[1]+dz*u+dx*o;out.push({kind:'scrub',name:high?(r(79)<.45?'banana0':'bamboo0'):r(75)<.55?'hazel1':'briar0+',x,y:high?0:.28,z,h,w:h*(high?(r(79)<.45?.85:.42):.62+.2*r(76)),yaw:r(77)*6.3,tint:.50+.35*r(78)})}}
- // Jasmine and wild vine hang over the wall where the second restaurant is, in one ragged piece.
- // It lies on the parapet and falls down the face, longest where it is oldest: three ragged courses, the lower the thinner.
- for(const [i,t0,t1] of [[4,.06,.80],[6,.28,.60]] as const){const [a,c]=[wall[i-1],wall[i]],L=hypot(c[0]-a[0],c[1]-a[1]),dx=(c[0]-a[0])/L,dz=(c[1]-a[1])/L
-  for(const [row,down,keep,step] of [[0,0,1,.46],[1,.62,.72,.50],[2,1.25,.36,.62]] as const)for(let u=L*t0,j=0;u<L*t1;j++){const r=(n:number)=>lot([i*10+row,j,n]),old=.5+.5*sin(u*1.7+i)*sin(u*.61+2*i);if(r(80)<keep*(.55+.6*old)){const h=.72+.5*r(81),o=.10+.13*r(82);out.push({kind:'scrub',name:r(83)<.7?'briar0+':'hazel1',x:a[0]+dx*u-dz*o,y:0,at:up+.20-down-h*(.80-.18*r(86))-.25*r(87),z:a[1]+dz*u+dx*o,h,w:h*(.75+.45*r(84)),yaw:6.3*r(85),tint:(.60+.34*r(88))*(1-.08*row)})};u+=step*(.7+.6*r(89))}}
  return out}
+// Jasmine frames the way into two of the restaurants: it lies on the parapet, falls lowest at both ends and is full of small white
+// stars. The name hangs in the middle of it.
+const doors=[{i:4,u0:.10,u1:.72,name:'BRASSERIE DU PORT'},{i:6,u0:.30,u1:.66,name:'LE QUAI'}] as const
+function jasmine(k:Work,s:Stage){
+ const L_:Hedge[]=[],{b,low}=k,white=paint('canvas',0xeeeade)
+ for(const {i,u0,u1,name} of doors){
+  const {f,L}=facing(b,wall[i-1],wall[i]),step=low?.6:.30,n=round((u1-u0)*L/step)
+  for(let j=0;j<n;j++){
+   const e=abs(2*(j+.5)/n-1),r=(q:number)=>lot([i,j,q]),deep=.62+1.05*e**2.2*(e>.9?.35:1)+.62*r(81)**2+.26*sin(j*.9+i)+(r(79)<.16?.55*r(78):0),q=.24+.14*r(82),u=u0*L+j*step,p=f.at(u,0,q/2-.02),c=f.at(u+step*1.12,0,q/2-.02);L_.push([p[0],p[2],c[0],c[2],up+.10+.10*r(83)-deep,deep,q])
+   if(!low)for(let m=0;m<5;m++)if(r(90+m)<.62){const t=f.at(u+step*r(100+m),up+.05-deep*(.05+.9*r(110+m)),q+.012);b.slab(white,t[0],t[1],t[2],.045,.045,.045)}
+  }
+  const c=(u0+u1)/2*L,w=name.length*.085+.25;sign(k,f,'restaurant '+name,c-w,c+w,up-1.02,up-.50,.40,(p,W,H)=>{fill(p,W,H,'#7d8388');word(p,name,W/2,H*.55,H*.52,'#f4f1e6',sans,'500',.10)},70)
+ }
+ hedgerow(aside(s),L_,low)
+}
 // Restaurant terraces under the wall: planters, parasols, tables, and what climbs over the wall.
 function terraces(k:Work){
  const {b,low}=k
@@ -284,7 +296,7 @@ function* whole(asked:Stage){
  const s=atHome(asked,6)
  const lids:Lid[]=[{x:16.5,z:72.5,w:10.8,d:11,y:6.2},{x:-18.5,z:-20,w:9.6,d:7.2,yaw:.44,y:6.2},{x:38,z:12,w:27,d:8.3,yaw:1.91,y:up+4.2},{x:-21,z:8,w:15,d:2.6,yaw:1.96,y:3.9}],open=under(lids),lens:Lens[]=[]
  const base=yard(s,1,open);ground(base.k,s);arcade(base.k,s);base.end();yield
- const road=yard(s,2,open);terraces(road.k);crowd(road.k,s);const o=outlineOf(s.floor,1.5);barrier(road.k,o.slice(7));street(road.k,s);road.end();yield
+ const road=yard(s,2,open);terraces(road.k);jasmine(road.k,s);crowd(road.k,s);const o=outlineOf(s.floor,1.5);barrier(road.k,o.slice(7));street(road.k,s);road.end();yield
  const quay=yard(s,3,open);stand(quay.k,s);pagodas(quay.k,s,lens);const at=screen(quay.k,s,lens);const wind=flags(s,quay.k,poles(),{wind:.5,force:.86});quay.end();yield
  const end=yard(s,4,open);house(end.k,s);jury(end.k,s,lens);lookout(end.k);end.end();yield
  const gate=yard(s,5,open);pavilion(gate.k,s);corner(gate.k,lens);gate.end();yield
