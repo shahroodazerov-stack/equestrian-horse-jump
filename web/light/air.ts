@@ -2,7 +2,7 @@
 // dark as it is. Behind the stands it begins to tell. What the air adds to a dark wood is blue before it is white: the park of
 // Versailles, 650 metres from the ring on a summer morning, has 61, 81 and 105 where its leaves alone would have 30, 45 and 25. So
 // each colour has its own thickness, in the same shares as over the hills (web/land.ts): a haze of .0004 is a clear day, .0006 a
-// hazy one.
+// hazy one. Two kilometres off the blue has had its fill and the rest catches up: the woods below the palace are 136, 154 and 171.
 import * as T from 'three'
 import {floorAt,sideOf} from '../../content/small'
 
@@ -20,7 +20,7 @@ export function nearAir(){
  if(!chunk.includes(blend))throw Error('Unexpected fog shader')
  T.ShaderChunk.fog_fragment=chunk.replace(line,`${line}
   vec3 haze_=vec3(fogFactor);
-  if(fogDensity<0.)haze_=1.-exp(-max(0.,vFogDepth-${from}.)*fogDensity*-${share}.*vec3(1.55,2.15,3.6)*1e-5);`).replace(blend,'gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogDensity<0.?haze_:vec3(fogFactor));')
+  if(fogDensity<0.){haze_=max(0.,vFogDepth-${from}.)*fogDensity*-${share}.*vec3(1.55,2.15,3.6)*1e-5;haze_=1.-exp(-haze_/(1.+1.2*haze_));}`).replace(blend,'gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogDensity<0.?haze_:vec3(fogFactor));')
 }
 // The ring under lamps and what lies round it in the dark, for nightfall.ts. A
 // density above one is the number of the place plus its haze.

@@ -67,16 +67,21 @@ export function chateau(root:T.Object3D,paint:Paint){
   box(g,pale,x,27.6,z+.1,w,1.5,.3);box(g,lead,x,28.4,z-13,w-6,3.2,17)
   for(let i=0;i<bays;i++){
    const u=x-w/2+w*(i+.5)/bays;box(g,glass,u,4.1,z+.6,1.7,5.2,1.6);box(g,glass,u,14.2,z+.6,1.8,7.4,1.6);box(g,glass,u,23.4,z+.6,1.5,2.2,1.6)
-   box(g,pale,u+w/bays/2,14.6,z+1.2,.9,11,2.8);if(i%2===0)box(g,pale,u+w/bays/2,29.9,z,.9,2.3,.9)
+   box(g,pale,u+w/bays/2,14.6,z+1.2,.9,11,2.8);if(i%2===0)box(g,pale,u+w/bays/2,29.9,z,.9,2.3,.9);if(i%5===2)box(g,pale,u,30.1,z,2.6,2.7,1.2)
   }
  }
  front(0,0,104,23);front(-126,-82,148,33);front(126,-82,148,33)
  // Behind the north wing stands the chapel. Its roof of slate bends in towards the ridge, and the gilding on it is long grey.
- {const X=-78,Z=-58,w=15,d=42,roof=0x969089;box(g,stone,X,15.5,Z,w,31,d);box(g,pale,X,31.2,Z,w+.9,1.1,d+.9);for(let i=0;i<4;i++)for(const s of [-1,1])box(g,glass,X+s*w/4,20,Z+d/2+.5,2.2,8,1.4)
-  const rows=[[0,1],[1.6,.84],[3.8,.66],[6.4,.46],[8.6,.29],[9.9,.18]] as const
-  for(let i=1;i<rows.length;i++){const [y0,a]=rows[i-1],[y1,c]=rows[i],P=[[-1,1],[1,1],[1,-1],[-1,-1]],l=(k:number,y:number)=>P.map(([u,v])=>[X+u*w/2*k,31.7+y,Z+v*(d/2-(1-k)*w/2)] as [number,number,number])
+ {const X=-78,Z=-58,w=15,d=42,roof=0xa39a86,gilt=0xc2aa74;box(g,stone,X,15.5,Z,w,31,d);box(g,pale,X,31.2,Z,w+.9,1.1,d+.9);for(let i=0;i<4;i++)for(const s of [-1,1])box(g,glass,X+s*w/4,20,Z+d/2+.5,2.2,8,1.4)
+  // The gable towards the park, with its round-headed window between two scrolls, and figures on the corners.
+  const front=Z+d/2;box(g,stone,X,34.4,front-1.4,w*.62,6.4,3.4);box(g,pale,X,37.8,front-1.4,w*.70,.8,4);box(g,glass,X,34.3,front+.4,2.7,4.4,.5);for(const s of [-1,1]){box(g,pale,X+s*w*.40,33,front-1,2.1,3.2,2.4);box(g,pale,X+s*w*.45,34.4,front-.6,1,4.2,1);box(g,pale,X+s*w*.45,33.8,Z-d/2+1,1,3.6,1)}box(g,pale,X,39,front-1.2,2.2,1.9,1.6)
+  const rows=[[0,.94],[1.4,.86],[3.6,.76],[6.2,.62],[8.4,.45],[10,.30],[11.2,.22]] as const
+  for(let i=1;i<rows.length;i++){const [y0,a]=rows[i-1],[y1,c]=rows[i],P=[[-1,1],[1,1],[1,-1],[-1,-1]],l=(k:number,y:number)=>P.map(([u,v])=>[X+u*w/2*k,31.7+y,Z+v*(d/2-(1-k)*w/2-1.2)] as [number,number,number])
    g.add(shape([...l(a,y0),...l(c,y1)],[[0,1,5],[0,5,4],[1,2,6],[1,6,5],[2,3,7],[2,7,6],[3,0,4],[3,4,7],[4,5,6],[4,6,7]],new T.MeshStandardMaterial({color:roof,roughness:.8,side:T.DoubleSide})))}
-  box(g,roof,X,42.2,Z,1.7,1.8,3.4);rod(g,0x9a9176,V(X,42.8,Z),V(X,46.6,Z),.45,.12,6)}
+  // Gilded lead along the ridge, and at its head the group with the cross.
+  box(g,gilt,X,43.3,Z,1.5,1.1,d-w-1);box(g,gilt,X,44.2,front-w/2-1,2.3,2.7,2.6);rod(g,gilt,V(X,45.2,front-w/2-1),V(X,48.6,front-w/2-1),.75,.14,6)}
+ // Somebody hoists the flag over the middle every morning.
+ rod(g,0xb9bcc0,V(1.5,29,-10),V(1.5,39.5,-10),.16,.10,6);for(const [k,c] of [[0,0x2f3f73],[1,0xd9d8d2],[2,0xa8343a]] as const)box(g,c,2.3+k*1.25,37.6-k*.35,-10,1.25,2.7,.12)
  // Porches of columns break the long line, each with statues above.
  for(const x of [-35,0,35]){box(g,stone,x,4.4,2.4,15.6,8.8,4.8);box(g,pale,x,20.6,2.5,16.2,1.4,5.2);for(let i=0;i<6;i++){const u=x-6.6+i*2.64;rod(g,pale,V(u,8.9,4.1),V(u,20,4.1),.62,.52,8);box(g,pale,u,22.6,4,.9,2.7,.9)}for(const u of [-4.4,0,4.4])box(g,glass,x+u,4.2,5.2,2,5.2,1.6)}
  // The terrace, and the flights of steps round the pool of Latona below it.

@@ -50,7 +50,7 @@ export function islandsOf(c:Course):readonly Island[]{
   bed.heart.forEach((role,i)=>{const t=(i+.5)/bed.heart.length*2-1;for(let q=0;q<6;q++)if(put(role,(t*.62+(r()-.5)*.3)*bed.l,(r()-.5)*.55*bed.d,1.02+.34*r()))break})
   for(let i=0,left=Math.round(PI*bed.l*bed.d*5.2);i<left;i++){
    const t=6.283*r(),q=sqrt(.12+.88*r()),e=edge(t),u=bed.l*q*e*cos(t),w=bed.d*q*e*sin(t),role=bed.flag?w>.05*bed.d?'spill':w>-.42*bed.d?'mass':'filler':bed.rim[Math.floor(r()*bed.rim.length)]
-   put(q>.8&&role==='stems'?'filler':role,u,w,(role==='low'?1:1.04)+.26*r()*smooth(1-q*.6),bed.flag&&role!=='filler')
+   put(q>.8&&role==='stems'&&bed.rim===fern?'filler':role,u,w,(role==='low'?1:1.04)+.26*r()*smooth(1-q*.6),bed.flag&&role!=='filler')
   }
   out.push({x,z,ry,bed,foot:{g,side:1,x,v,plants}})
  }

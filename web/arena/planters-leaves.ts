@@ -8,7 +8,7 @@ import type {P3} from './fences-craft'
 import {shadeOf} from './glance'
 // Order of public/arena/greens.webp, see tools/assets/blooms.py. Petals are
 // white on the sheet and take a dye here.
-const cells=['box','olive','geranium','rose','trail','lavender','fir','pine','fern','bamboo','strap','grass','dune','reed','broad','croton','jungle','oleander','citrus','berry','pad','holly','rhodo','grape','moss','ivy','vine','cypress','feather','plume','frond',
+const cells=['box','olive','geranium','rose','trail','lavender','fir','pine','fern','bamboo','strap','grass','dune','reed','broad','croton','jungle','oleander','citrus','boston','pad','holly','rhodo','grape','moss','ivy','vine','cypress','feather','plume','frond',
  'geraniums','hydrangeas','roses','daisies','cornflowers','bracts','oleanders','lavenders','foxgloves','agapanthus','marigolds','dahlias','hibiscus','paws','heliconia','lotus','thrift','edelweiss','gentians','lantana','rhodos','parsley','lilacs','poppies',
  // Single florets, a large leaf fresh and old, see tools/assets/greens_near.py.
  'floretA','floretB','floretC','bigleaf','oldleaf','hosta','petunias','cyclamen','heather'] as const
@@ -80,7 +80,9 @@ function leafage(low:boolean){
     vec2 span=fwidth(vMapUv)*vec2(textureSize(map,0));float level=max(0.,log2(max(span.x,span.y)));
     // Twigs lie in the lower part, and under them, half as large, the way each leaf looks.
     bool twig=vMapUv.y<.6&&vMapUv.y>.2;
-    float solid=c.a*(1.+(twig?.16:.22)*level);
+    // The Boston fern is drawn as wide as its cell is, eight times too wide for its length: only the length says how small it is.
+    bool thin_=vMapUv.x>.375&&vMapUv.x<.5&&vMapUv.y>.85&&vMapUv.y<.9;if(thin_)level=max(0.,log2(max(min(span.x,span.y),max(span.x,span.y)*.125)));
+    float solid=c.a*(1.+(twig?.16:thin_?.05:.22)*level);
     // A card seen along its edge is no leaf but a scratch in the picture.
     // From afar the picture beside its own would bleed into the rim.
     if(twig){vec2 in_=fract(vMapUv*vec2(4.,10.));in_=min(in_,1.-in_);solid*=step(exp2(level)*.7/512.,min(in_.x,in_.y))*smoothstep(.05,.30,abs(dot(normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition))),normalize(vViewPosition))));}
@@ -116,7 +118,9 @@ const material=(low:boolean,many=0)=>{
 export const greens=(low:boolean)=>material(low,1)
 // The breeze runs on the clock of the room. It decides nothing.
 export const breeze=()=>{const t=performance.now()/1000;air.value.set(t,.51+.25*sin(1.92*t)+.09*cos(2.3*t),1.01+.15*sin(1.51*t),0)}
-export type Card={yaw?:number,pitch?:number,roll?:number,tint?:T.Color,ao?:number,sway?:number,bloom?:boolean,n?:P3,dull?:number,bend?:number}
+export type Card={yaw?:number,pitch?:number,roll?:number,tint?:T.Color,ao?:number,sway?:number,bloom?:boolean,n?:P3,dull?:number,bend?:number,
+ // From where to where across its cell, for a cell with two leaves side by side.
+ part?:readonly [number,number],joints?:number}
 const unripe=new T.Color(.46,.60,.24),faded=new T.Color(.44,.44,.29)
 const q=new T.Quaternion(),e=new T.Euler(),v=new T.Vector3(),w=new T.Vector3(),white=new T.Color(1,1,1),straw=new T.Color(0xc9b48c),palmGreen=new T.Color(.40,.585,.43)
 export class Leaves{
@@ -129,7 +133,7 @@ export class Leaves{
  get tris(){return this.idx.length/3}
  private strip(name:Sprig,rows:{p:T.Vector3,x:T.Vector3,t:number}[],o:Card){
   // Half a texel inside the cell, so that no neighbour shows at the edge.
-  const [X,Y,S]=at.get(name)!,u0=(X+1.5)/wide,u1=(X+S-1.5)/wide,v1=1-(Y+1.5)/high,v0=1-(Y+S-1.5)/high,twig=S>256&&Y<4096,base=this.pos.length/3,c=o.tint??white,ao=o.ao??1,sw=o.sway??.3,n=o.n,[kr,kg,kb]=gain[name as Twig]??[1,1,1]
+  const [X,Y,S]=at.get(name)!,[f0,f1]=o.part??[0,1],u0=(X+S*f0+1.5)/wide,u1=(X+S*f1-1.5)/wide,v1=1-(Y+1.5)/high,v0=1-(Y+S-1.5)/high,twig=S>256&&Y<4096,base=this.pos.length/3,c=o.tint??white,ao=o.ao??1,sw=o.sway??.3,n=o.n,[kr,kg,kb]=gain[name as Twig]??[1,1,1]
   for(const {p,x,t} of rows)for(const s of [-1,1]){
    this.pos.push(p.x+s*x.x,p.y+s*x.y,p.z+s*x.z);
    // Each leaf of a sprig looks its own way: one flat card would shine like a plate.
@@ -258,7 +262,7 @@ export class Leaves{
  // One large leaf. It leaves its stalk at `rise`, hangs by `droop` and is folded along the rib.
  folded(name:Sprig,x:number,y:number,z:number,yaw:number,rise:number,len:number,width:number,droop:number,fold:number,o:Card={}){
   if(this.low){this.frond(name,x,y,z,len,width,yaw,rise,droop,o);return}
-  const [X,Y,S]=at.get(name)!,us=[(X+1.5)/wide,(X+S/2)/wide,(X+S-1.5)/wide],v1=1-(Y+1.5)/high,v0=1-(Y+S-1.5)/high,n=this.fine>.55?3:2,base=this.pos.length/3,c=o.tint??white,ao=o.ao??1,sy=sin(yaw),cy=cos(yaw),cf=cos(fold),sf=sin(fold),st=len/n;let px=0,py=0,a=rise
+  const [X,Y,S]=at.get(name)!,[f0,f1]=o.part??[0,1],us=[(X+S*f0+1.5)/wide,(X+S*(f0+f1)/2)/wide,(X+S*f1-1.5)/wide],v1=1-(Y+1.5)/high,v0=1-(Y+S-1.5)/high,n=o.joints??(this.fine>.55?3:2),base=this.pos.length/3,c=o.tint??white,ao=o.ao??1,sy=sin(yaw),cy=cos(yaw),cf=cos(fold),sf=sin(fold),st=len/n;let px=0,py=0,a=rise
   for(let j=0;j<=n;j++){
    const t=j/n,ca=cos(a),sa=sin(a),N=[-sa*sy,ca,-sa*cy]
    for(let i=-1;i<=1;i++){

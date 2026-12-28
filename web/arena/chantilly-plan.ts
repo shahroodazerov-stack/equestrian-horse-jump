@@ -28,13 +28,13 @@ export function rise(x:number,z:number){
 export function trees(){
  const r=rand(1719),list:(Omit<Plant,'y'>&{up?:number})[]=[]
  const wood=(line:Line,wide:number,n:number,h0:number,h1:number,names:readonly string[])=>{let all=0;for(let i=1;i<line.length;i++)all+=hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1]);for(let j=0;j<n;j++){let s=all*(j+.8*r())/n,i=1;for(;i<line.length-1;i++){const l=hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1]);if(s<l)break;s-=l}
-  const [a,b]=line[i-1],[c,d]=line[i],l=hypot(c-a,d-b),t=min(1,s/l),o=wide*(r()-.5),h=h0+(h1-h0)*r()**1.3;list.push({kind:'olive',name:names[Math.floor(r()*names.length)],x:a+(c-a)*t-(d-b)/l*o,z:b+(d-b)*t+(c-a)/l*o,h,w:h*(.36+.12*r()),yaw:6.283*r(),tint:.72+.36*r()})}}
+  const [a,b]=line[i-1],[c,d]=line[i],l=hypot(c-a,d-b),t=min(1,s/l),o=wide*(r()-.5),h=(h0+(h1-h0)*r()**1.3)*(r()<.07?1.22:1),sunk=o>0===(line[0][0]<0&&line[1][0]<0)?.24:.12;list.push({kind:'olive',name:names[Math.floor(r()*names.length)],x:a+(c-a)*t-(d-b)/l*o,z:b+(d-b)*t+(c-a)/l*o,h:h*(1+sunk),w:h*(.38+.14*r()),yaw:6.283*r(),tint:.50+.40*r(),up:-h*sunk*(.8+.4*r()),dye:r()<.3?[1.06,.97,.80]:[.94,1,.98]})}}
  // Left of the castle as one looks from the ring, up to the corner of the stables.
- wood([[-150,-262],[-172,-330],[-196,-400],[-176,-470]],34,46,14,22,['oak1+','oak2+','maple1+','leaf1'])
+ wood([[-150,-262],[-172,-330],[-196,-400],[-176,-470]],34,74,14,22,['oak1+','oak2+','maple1+','leaf1'])
  // Behind it the forest of Chantilly goes on to the horizon.
- wood([[-330,-540],[-250,-600],[-170,-640],[-80,-655],[10,-640],[90,-600],[180,-560]],40,120,27,34,['oak2+','oak0+','maple2+','leaf0'])
+ wood([[-330,-540],[-250,-600],[-170,-640],[-80,-655],[10,-640],[90,-600],[180,-560]],40,150,27,34,['oak2+','oak0+','maple2+','leaf0'])
  // Right of it the same, and further round the edge of the forest.
- wood([[26,-398],[70,-372],[120,-346],[170,-318],[222,-270],[262,-200]],46,74,19,28,['oak2+','oak1+','maple1+','maple2+','leaf0'])
+ wood([[26,-398],[70,-372],[120,-346],[170,-318],[222,-270],[262,-200]],46,120,19,28,['oak2+','oak1+','maple1+','maple2+','leaf0'])
  // The edge of the forest along the south side of the racecourse, one dark wall over the stand and the tents.
  wood([[262,-215],[268,-120],[270,-20],[272,80],[270,180],[262,280]],34,132,28,35,['oak2+','oak1+','oak2+','maple1+','leaf1'])
  return list

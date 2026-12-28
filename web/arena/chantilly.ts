@@ -171,4 +171,4 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
 const inner=(x:number,z:number)=>x>box[0]&&x<box[2]&&z>box[1]&&z<box[3]
 // The front block of the stables and the whole castle are built here, from their plans. What stands behind them is the survey's.
 const ours=(x:number,z:number)=>x>-160&&x<-30&&z>-568&&z<-455||x>-152&&x<-112&&z>-136&&z<48||x>-240&&x<-185&&z>-80&&z<-20
-export const chantilly:Setting={fair:null,whole,land:{plants:trees().map(p=>({...p,up:0})),keep:(x,z,h)=>h>0?!ours(x,z)&&hypot(x,z)<700:!inner(x,z)}}
+export const chantilly:Setting={fair:null,whole,land:{plants:trees().map(p=>({up:0,...p})),keep:(x,z,h)=>h>0?!ours(x,z)&&hypot(x,z)<700:!inner(x,z)}}

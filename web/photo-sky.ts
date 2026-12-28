@@ -113,7 +113,7 @@ export function loadPlate(id:number){
 // The lowest third of some skies once more, twice as sharp (tools/assets/places/fine.py). A plate has eleven columns to a
 // degree and a lens of 40 degrees asks for forty, so a bank of cumulus over the trees was a smear. For the dome only: light
 // and reflections come from the plate. A minus is a mirrored one, like in skies.json.
-const fineOf:Record<number,string>={1:'kloofendal_48d_partly_cloudy',12:'kloofendal_48d_partly_cloudy',14:'-kloofendal_48d_partly_cloudy',5:'sunflowers',18:'-sunflowers',13:'kloppenheim_03',22:'farm_field',44:'kloppenheim_05',10:'kloofendal_38d_partly_cloudy',19:'-kloofendal_38d_partly_cloudy'}
+const fineOf:Record<number,string>={1:'kloofendal_48d_partly_cloudy',12:'kloofendal_48d_partly_cloudy',14:'-kloofendal_48d_partly_cloudy',5:'sunflowers',18:'-sunflowers',13:'kloppenheim_03',22:'farm_field',44:'kloppenheim_05',10:'kloofendal_38d_partly_cloudy',19:'-kloofendal_38d_partly_cloudy',47:'pansy_shell_bank',49:'hay_bales',50:'rosendal_plains_2',51:'horn-koppe_spring'}
 const fineTop=33.75/90,fines=new Map<string,Promise<HTMLImageElement|undefined>>()
 export function loadFine(id:number){
  const name=fineOf[id]?.replace('-','');if(!name||typeof Image==='undefined')return Promise.resolve(undefined)
@@ -287,8 +287,9 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
      float up_=asin(clamp(d.y,0.,1.))*57.29578,x_=fract((atan(d.z,d.x)-azimuth)/6.2831853)*64.-.5,k_=clear*.92*exp(-up_/11.);
      vec3 V=mix(texture2D(veil,vec2((floor(x_)+.5)/64.,.5)).rgb,texture2D(veil,vec2((floor(x_)+1.5)/64.,.5)).rgb,fract(x_)),q=max((c-V*k_)/(1.-k_),c*.6);
      // Light that came through so much air is yellow and rose in the plate. A cloud over the woods is white and grey.
-     float g_=dot(q,vec3(.2126,.7152,.0722)),blue_=smoothstep(1.15,1.6,q.b/max(q.r,.001));q=mix(q,vec3(.94,1.,1.125)*g_,(1.-blue_)*clear*.85*exp(-up_/30.));
-     c=mix(q,vec3(.97,1.,1.12)*dot(V,vec3(.2126,.7152,.0722))*1.22,clear*.9*(1.-smoothstep(0.,10.,up_)));
+     float g_=dot(q,vec3(.2126,.7152,.0722)),blue_=smoothstep(1.15,1.6,q.b/max(q.r,.001));q=mix(q,vec3(.93,1.,1.14)*g_,(1.-blue_)*clear*.85*exp(-up_/30.));
+     // The cloud banks far off keep their light and their shade: only what lies between them changes.
+     vec3 pale_=vec3(.88,1.,1.19)*dot(V,vec3(.2126,.7152,.0722))*1.22;c=mix(q,max(pale_+(q-V)*.62*smoothstep(0.,2.5,up_),pale_*.45),clear*.9*(1.-smoothstep(0.,10.,up_)));
      // The plates were taken in dry mountain air. Over 282 rings the open sky has six to seven tenths as much red as blue, seldom less than half.
      float y0=dot(c,vec3(.2126,.7152,.0722));c.g=max(c.g,mix(c.g,.5*(c.r+c.b),smoothstep(.62,.84,c.r/max(1e-5,c.b))));c.rg=max(c.rg,mix(c.rg,vec2(.30,.55)*c.b,.75));c*=y0/max(1e-5,dot(c,vec3(.2126,.7152,.0722)));
     }

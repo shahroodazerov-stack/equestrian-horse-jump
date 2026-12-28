@@ -69,7 +69,8 @@ function* whole({sc,root,site,floor:ring,low,guests}:Stage,stage:Stage):Generato
  yield
  // ---- the rail of the ring, with two white gates in the corner where the riders come in
  const g0=ring.gate-2.6,g1=ring.gate+2.6
- for(const [p,q] of [[[-half,near],[-half,far]],[[-half,far],[half,far]],[[half,far],[half,near]],[[g0,near],[-half,near]],[[half,near],[g1,near]]] as [[number,number],[number,number]][])rails(b,p,q,low)
+ // Fresh paint, the whitest thing in every picture of this ring.
+ b.hue=[1.4,1.4,1.4];for(const [p,q] of [[[-half,near],[-half,far]],[[-half,far],[half,far]],[[half,far],[half,near]],[[g0,near],[-half,near]],[[half,near],[g1,near]]] as [[number,number],[number,number]][])rails(b,p,q,low);b.hue=undefined
  {const w=paint('fibre',0xf2f2ee);for(const [s,u0] of [[-1,g0],[1,g1]] as const){const f=new Face(b,u0,0,near,s<0?-PI*.62:PI*1.62),L=2.5;for(const v of [.35,.68,1.0,1.25])f.box(w,0,L,v-.04,v+.04,-.02,.02);for(const u of [.05,L/2,L-.05])f.box(w,u-.05,u+.05,.2,1.32,-.03,.03);b.bar(w,f.at(.05,.35),f.at(L/2,1.25),.07,.03);b.bar(w,f.at(L/2,1.25),f.at(L-.05,.35),.07,.03)}}
  // ---- the end of the platform: concrete blocks two metres and a half long, posts and two boards of wood on top
  {const c=paint('precast',0xb9b6ae),t=paint('timber',0xc39a63),f=new Face(b,0,0,edge,PI);for(let u=-43.4;u<43.2;u+=2.48){const k=.92+.12*r();b.hue=[k,k,k];f.box(c,u,u+2.46,lawn_-.4,.02,-.42,.02+.02*r(),'b')}b.hue=undefined
@@ -183,5 +184,5 @@ function behind(sc:T.Object3D){
 }
 const inner=(x:number,z:number)=>x>box[0]&&x<box[2]&&z>box[1]&&z<box[3]
 // The garden front, 2,870 metres from the ring, on its terrace over the park.
-const palace=(m:Mark):Mark=>{const x=16,y=23,z=-2812,[X,Y,Z,k]=seen(x,y,z);return {...m,x:X,y:Y,z:Z,s:1,k_:k,murk:5}}
+const palace=(m:Mark):Mark=>{const x=16,y=23,z=-2812,[X,Y,Z,k]=seen(x,y,z);return {...m,x:X,y:Y,z:Z,s:1,k_:k,murk:5.2}}
 export const versailles:Setting={fair:null,whole:s=>whole(s,s),land:{canal:canal(),mark:m=>m.k==='chateau'?palace(m):m,plants:[...trees().map(p=>({...p,up:rise(p.x,p.z)})),...avenue()],keep:(x,z,h)=>h>0?hypot(x,z)<440:!inner(x,z)&&!gone(x,z)}}
