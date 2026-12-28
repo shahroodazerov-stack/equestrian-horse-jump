@@ -15,6 +15,7 @@ import {blockOf,bounced,bouncedShader,field,type Bounced} from '../engine/render
 import type {LampRig} from '../engine/render/lamps'
 import {onVenue} from '../venue/parts'
 import {lastLight,shade} from './contact'
+import {spotFor} from './places'
 
 // In the open that count is the first answer, for the hair of a horse and for whoever stands in a lane. What walls,
 // stands, fences and public get is more than a count: the light that comes back from everything around them, in its
@@ -30,7 +31,8 @@ const open={
  bouncedMap:{value:null as T.Data3DTexture|null},
  bouncedRing:{value:new T.Vector3()},  // from where the light over the ring comes, and how upright it is
  bouncedUp:{value:new T.Vector3()},bouncedTall:{value:new T.Vector3()}, // the same two for each colour
- bouncedHigh:{value:0}                 // metres from the lowest layer to the highest. 0: nothing is known
+ bouncedHigh:{value:0},                // metres from the lowest layer to the highest. 0: nothing is known
+ nookUnder:{value:0}                   // how much deeper the shade under a roof is than the light alone says: `under` of the place (moods.ts)
 }
 const at=(i:number,n:number)=>(i-(n-1)/2)*step
 export function countSky(sc:T.Object3D){
@@ -43,10 +45,10 @@ export function countSky(sc:T.Object3D){
 }
 // NOOKED_ tells a material that made up some of this light by itself that it need not (web/arena/surfaces.ts).
 export const nookShader='#define NOOKED_\n'+bouncedShader+`
- uniform sampler2D openSky;uniform vec4 openBox;
+ uniform sampler2D openSky;uniform vec4 openBox;uniform float nookUnder;
  vec3 nookOpen(vec3 p,vec3 n){
   // Read a step in front of the surface: the points behind it know another room.
-  vec3 k=bouncedShare(p+n*1.2,n);
+  vec3 k=bouncedShare(p+n*1.2,n);k*=pow(clamp(dot(k,vec3(.2126,.7152,.0722)),.02,1.),nookUnder);
   // The foot of what stands in the ring.
   if(openBox.z>0.&&p.y<.8&&n.y<.7){
    vec2 a=(p.xz+n.xz*.10-openBox.xy)/openBox.zw;
@@ -81,7 +83,7 @@ function asCounted(data:Uint8Array):Bounced{
  return {map:blockOf(rows),high}
 }
 onVenue('nooks',({scene,course,low,sun})=>{
- counted=undefined;open.bouncedHigh.value=0
+ counted=undefined;open.bouncedHigh.value=0;open.nookUnder.value=course.night?0:spotFor(course)?.mood?.under??0
  if(low||course.mode===2)return
  const data=countSky(scene)
  // The ring itself is the open field that the light was measured for. Under a closed

@@ -28,6 +28,9 @@ export type Mood={
  // The curve as it was fitted to photographs of this ring, instead of the row and what the day and the turf make of it: stops for the
  // shade, how steep the middle is, what turns black, what turns white.
  film?:[number,number,number,number]
+ // How dark it is under the roofs, from photographs of the place: 0 as the light works out, 1 twice as many stops under the ring. A
+ // camera that is set for sand in the sun leaves a stand darker than the eye finds it.
+ under?:number
  toe?:number                       // how many stops under the plain picture the darkest shade may lie. 1.7 without it, more is blacker
 }
 const row=(fill:number,curve:number,black:number,calm:number,cool:number,leaf:number,contrast:number,colour:number,open:number,sky:number,balance:Mood['balance']):Mood=>({fill,punch:[curve,black],calm,cool,leaf,contrast,colour,open,sky,balance})

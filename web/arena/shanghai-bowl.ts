@@ -13,7 +13,7 @@ const hash=(a:number,b=0,c=0)=>{const s=sin(a*12.9898+b*78.233+c*37.719)*43758.5
 // The middle of the sand lies here: the ring is 60 by 90 m and its gate end stands where every ring has it.
 export const middle=15
 export const tread=.83,rise=.485,rows=15,foot=1.3
-export const deck=()=>paint('concrete',0x9a9fa2),riser=()=>paint('concrete',0xabb0b3),pale=()=>paint('concrete',0xbdc1c2),cheek=()=>paint('concrete',0xa0a5a9),wall=()=>paint('steel',0x86888c),dim=()=>paint('steel',0x5b5d5f),dark=()=>paint('render',0x17181a),rail=()=>paint('steel',0x23262a),clay=()=>paint('render',0xc4603a)
+export const deck=()=>paint('concrete',0x90979d),riser=()=>paint('concrete',0x9ca3aa),pale=()=>paint('concrete',0xacb2b7),cheek=()=>paint('concrete',0xa0a5a9),wall=()=>paint('steel',0x7b8088),dim=()=>paint('steel',0x5b5d5f),dark=()=>paint('render',0x17181a),rail=()=>paint('steel',0x23262a),clay=()=>paint('render',0xc4603a)
 // A way out: its middle, its width and the rows it takes.
 export type Way={x:number,w:number,from:number,to:number,open?:boolean,n?:number}
 export type Block={
@@ -72,7 +72,7 @@ function way(t:Tiers,q:Boards,c:Way){
 }
 // The walk behind the last row and the wall at its back: glass between thin posts over a parapet, piers and hung cloths in between,
 // the open park behind.
-export type Bay={x0:number,x1:number,kind:'glass'|'pier'|'cloth'|'open'|'room'}
+export type Bay={x0:number,x1:number,kind:'glass'|'pier'|'cloth'|'open'|'room',h?:number}
 export function walk(t:Tiers,q:Boards,x0:number,x1:number,bays:readonly Bay[],o:{z?:number,y?:number,head?:number,h?:number,deep?:number}={}){
  const {b,low}=t,deep=o.deep??2.5,z=(o.z??top.z)-deep,y=o.y??top.y,head=o.head??14.1,h=o.h??1.3,Y=y+h
  b.quad(deck(),[x0,y,z+deep],[x1,y,z+deep],[x1,y,z],[x0,y,z],[1,0,0]);b.quad(riser(),[x0,y-rise,z+deep],[x1,y-rise,z+deep],[x1,y,z+deep],[x0,y,z+deep],[1,0,0])
@@ -80,7 +80,9 @@ export function walk(t:Tiers,q:Boards,x0:number,x1:number,bays:readonly Bay[],o:
  // The ceiling over the walk is pale, and thin lamps lie in it.
  b.quad(paint('render',0x9a948b),[x1,head,z],[x0,head,z],[x0,head,z-5.6],[x1,head,z-5.6],[1,0,0])
  const glass=group(t.root),panes=group(t.root),j0=x0+x1
- for(const {x0:p,x1:e,kind} of bays){const m=(p+e)/2,w=e-p,Z=z-.14
+ for(const {x0:p,x1:e,kind,h:own} of bays){const m=(p+e)/2,w=e-p,Z=z-.14
+  // Here the parapet goes up higher than along the rest.
+  if(own){b.quad(wall(),[p,Y,z],[e,Y,z],[e,y+own,z],[p,y+own,z],[1,0,0]);b.quad(pale(),[p,y+own,z],[e,y+own,z],[e,y+own,z-.3],[p,y+own,z-.3],[1,0,0]);for(const s of [-1,1]){const x=s<0?p:e,Q:P3[]=[[x,Y,z],[x,Y,z-.3],[x,y+own,z-.3],[x,y+own,z]];s>0?b.quad(wall(),Q[0],Q[1],Q[2],Q[3]):b.quad(wall(),Q[1],Q[0],Q[3],Q[2])}}
   if(kind==='pier'){b.slab(wall(),m,(y+head)/2,Z,w,head-y,.8,'tbk');continue}
   if(kind==='cloth'){b.quad(dim(),[p,Y,Z-.1],[e,Y,Z-.1],[e,head,Z-.1],[p,head,Z-.1]);rear(t,q,p,e,Y-.1,head-.15,Z);continue}
   // A room under the roof: by day nothing is seen of it but the frames, a strip of lamps and whoever stands near the glass.
@@ -97,7 +99,8 @@ export function walk(t:Tiers,q:Boards,x0:number,x1:number,bays:readonly Bay[],o:
 // The guest side: eight broad terraces. Before each a pane of glass with a printed film, white covers over the backs of the chairs
 // behind it, a row of laid tables, guests on the far side of them (photo 416).
 export const terrace={tread:1.7,rise:.93,rows:8,foot:1.42}
-const stairs_=[-31.4,-16.5,1.6,25,34],slots_=[-10.8,15.4],x0_=-37.6,x1_=38.6
+// Steps go up on both sides of the first way in and before the second one.
+const stairs_=[-31.4,-13.5,-8.1,12.7,34],slots_=[-10.8,15.4],x0_=-37.6,x1_=38.6
 // The stretches between steps and ways in, row by row.
 const stretches=(j:number)=>{const cut=[...stairs_.flatMap(x=>[x-.95,x+.95]),...(j<4?slots_.flatMap(x=>[x-1.75,x+1.75]):[]),x0_+.4,x1_-.4].sort((a,c)=>a-c),out:[number,number][]=[];for(let i=1;i<cut.length;i++){const l=cut[i-1],e=cut[i];if(e-l<2.2||stairs_.some(x=>x>l&&x<e)||j<4&&slots_.some(x=>x>l&&x<e))continue;out.push([l,e])}return out}
 // White boxes with flowers hang on the rail of the glass, by twos and threes and not before every table: x, z in the world, height.
