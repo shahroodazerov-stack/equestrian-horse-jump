@@ -6,5 +6,5 @@ export default id=>{
  if(/^crags\/(alula|wall)/.test(id))return wall
  if(/^crags\/worn\./.test(id))return {author:'Rob Tuytel, Dimitrios Savva',source:haven('worn_rock_natural_01')+' tools/assets/places/crags/tiles.py',rights:'CC0 1.0',modification:'Relief and lightness packed into one picture'}
  if(/^crags\/rubble\./.test(id))return {author:'Amal Kumar',source:haven('rubble')+' tools/assets/places/crags/tiles.py',rights:'CC0 1.0',modification:'Relief and lightness packed into one picture'}
- if(id.startsWith('cars/'))return {author:'Comrade1280 (cars), '+ours+' (paint, dust, fewer triangles)',source:'https://sketchfab.com/3d-models/20f9af9b8a404d5cb022ac6fe87f21f5 via tools/assets/cars',rights:'CC BY 4.0, "Generic passenger car pack" by Comrade1280, modified',modification:'Seven cars on one sheet'}
+ if(id.startsWith('cars/'))return {author:'Comrade1280 (cars), mmcworks (saloon), '+ours+' (paint, dust, fewer triangles)',source:'https://sketchfab.com/3d-models/20f9af9b8a404d5cb022ac6fe87f21f5 https://sketchfab.com/3d-models/58c33766470d46e7b2aed542650494e5 via tools/assets/cars',rights:'CC BY 4.0, "Generic passenger car pack" by Comrade1280 and "Generic Sedan Car" by mmcworks, modified',modification:'Seven cars on one sheet'}
 }

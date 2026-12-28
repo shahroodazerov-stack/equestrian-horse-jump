@@ -1,13 +1,13 @@
 // Parked cars that stand near enough to be looked at: off-roaders, pickups, estates, saloons. The shapes are the "Generic passenger car
-// pack" by Comrade1280 (Sketchfab, CC Attribution), which copies no real make; tools/assets/cars packs them. All cars of a place are one
-// draw. Give each its own colour, and turn none of them quite square to its neighbour.
+// pack" by Comrade1280 and, for a car on show, "Generic Sedan Car" by mmcworks (both Sketchfab, CC Attribution). They copy no real make;
+// tools/assets/cars packs them. All cars of a place are one draw. Give each its own colour, and turn none of them quite square to its neighbour.
 //
 //   vehicles(s.sc,[{kind:'SUV',x:-31,z:20,yaw:.1,paint:0x2b2d30}],{low})
 import * as T from 'three'
 import {MeshoptDecoder} from 'meshoptimizer'
 import {picture} from '../../view/textures'
 
-export type Body='SUV'|'Offroad'|'Pickup'|'Wagon'|'Sedan'|'minivan'|'Hatchback'
+export type Body='SUV'|'Offroad'|'Pickup'|'Wagon'|'Sedan'|'minivan'|'Hatchback'|'Saloon'
 export type Car={kind:Body,x:number,y?:number,z:number,yaw:number,
  paint:number,
  // Dust of the road on it, from 0 to 1.
@@ -24,12 +24,15 @@ function coat(){
  const m=new T.MeshStandardMaterial({map:skin!,roughness:1,metalness:0,envMapIntensity:1.15});m.name='Cars'
  m.onBeforeCompile=q=>{
   q.vertexShader='attribute vec4 own;attribute float part;varying vec4 own_;varying float part_;varying vec2 up_;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nown_=own;part_=part;up_=vec2(position.y,normal.y);')
-  q.fragmentShader='varying vec4 own_;varying float part_;varying vec2 up_;float gloss_,dusty_;\n'+q.fragmentShader.replace('#include <map_fragment>',`{
-    vec4 c=texture2D(map,vMapUv);float pane=step(.5,part_)*step(part_,1.5),lens=step(1.5,part_);
+  q.fragmentShader='varying vec4 own_;varying float part_;varying vec2 up_;float gloss_,dusty_,metal_;\n'+q.fragmentShader.replace('#include <map_fragment>',`{
+    vec4 c=texture2D(map,vMapUv);float pane=step(.5,part_)*step(part_,1.5),lens=step(1.5,part_)*step(part_,2.5),of_=step(2.5,part_);
+    // The saloon has no place on the sheet: paint 3, rubber 4, bright metal 5, red lamps 6, dark metal 7.
+    if(of_>.5)c=part_<3.5?vec4(vec3(.92),1.):part_<4.5?vec4(vec3(.016),0.):part_<5.5?vec4(vec3(.62,.63,.64),0.):part_<6.5?vec4(.20,.006,.008,0.):vec4(vec3(.035),0.);
+    metal_=part_>4.5&&part_<5.5?.9:0.;
     vec3 body=mix(c.rgb,c.rgb*own_.rgb,c.a);dusty_=own_.a*(1.-lens*.7)*clamp(.22+.75*smoothstep(.95,.15,up_.x)+.55*smoothstep(.75,1.,up_.y),0.,1.);
     diffuseColor=vec4(mix(mix(body,vec3(.012,.015,.017),pane),vec3(.44,.33,.22),dusty_*mix(.62,.34,pane)),1.);
-    gloss_=mix(mix(mix(.52,.20,c.a),.05,pane),.18,lens);gloss_=mix(gloss_,.85,dusty_*.8);
-   }`).replace('#include <roughnessmap_fragment>','float roughnessFactor=gloss_;')
+    gloss_=mix(mix(mix(.52,.20,c.a),.05,pane),.18,lens);if(of_>.5&&part_>3.5)gloss_=part_<4.5?.62:part_<5.5?.22:part_<6.5?.12:.30;gloss_=mix(gloss_,.85,dusty_*.8);
+   }`).replace('#include <roughnessmap_fragment>','float roughnessFactor=gloss_;').replace('#include <metalnessmap_fragment>','float metalnessFactor=metal_;')
  }
  m.customProgramCacheKey=()=>'cars that stand near';return m
 }

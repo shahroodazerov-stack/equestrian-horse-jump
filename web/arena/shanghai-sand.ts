@@ -46,7 +46,7 @@ export function onSand(s:Stage,q:Boards){
   const at=(u:number,y:number,v:number):P3=>{const [x,z]=placed(car,u,v);return [x,y,z]},white=paint('fibre',0xeeeeea),floor=paint('canvas',0x2a2c31)
   b.quad(floor,at(-L,.05,W),at(L,.05,W),at(L,.05,-W),at(-L,.05,-W))
   for(const [u,v,l,across] of troughs){const e=l-.03;b.bar(white,across?at(u,.1,v-e):at(u-e,.1,v),across?at(u,.1,v+e):at(u+e,.1,v),.36,.20)}
-  vehicles(group(s.root),[{kind:'Sedan',x:car.x,y:.05,z:car.z,yaw:car.yaw+PI/2,paint:0x161a33,dust:0}],{low});things.push({x:car.x,z:car.z,r:3.1,h:1.6})
+  vehicles(group(s.root),[{kind:'Saloon',x:car.x,y:.05,z:car.z,yaw:car.yaw+PI/2,paint:0x161a33,dust:0}],{low});things.push({x:car.x,z:car.z,r:3.1,h:1.6})
  }
  if(clock){
   const c=cos(clock.yaw),n=sin(clock.yaw),at=(u:number,y:number,v:number):P3=>[clock.x+u*c+v*n,y,clock.z-u*n+v*c],R=.74,y0=.12,y1=1.32,steel=paint('zinc',0x9aa2a8),navy=paint('steel',0x18254c),edge=paint('steel',0xe4e8ee)
