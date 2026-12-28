@@ -82,7 +82,7 @@ export function unpacked(e:Engine,bytes:Uint8Array):Things|undefined{
 }
 const open=new Map<string,Things>()
 // Those that come with the game. All others are only ever on the player's disk.
-export const shipped=['start','rings']
+export const shipped=(name:string)=>/^(start|rings|country|land-\w+)$/.test(name)
 // Which build this is: the name of its last script holds a key of all the code. A server for developing has none, and
 // there nothing is put on the disk, because the code changes while the names stay.
 const build=()=>typeof document==='undefined'?'':/assets\/[\w-]*?-([\w-]{8})\.js/.exec([...document.querySelectorAll<HTMLScriptElement>('script[type=module][src]')].at(-1)?.src??'')?.[1]??''
@@ -151,7 +151,7 @@ export function derivedIn(kind:string,of:Plain,arrays:readonly Numbers[],work:()
 }
 // And for a shape. Its attributes come as they were, each with its own array, and so do lists that lie in its notes.
 type Row=[array:Numbers,size:number,normalized:boolean]
-type Shape={attributes:Record<string,Row>,index?:Numbers,groups:{start:number,count:number,materialIndex?:number}[],about:Record<string,Plain>,lists:Record<string,Row>}
+export type Shape={attributes:Record<string,Row>,index?:Numbers,groups:{start:number,count:number,materialIndex?:number}[],about:Record<string,Plain>,lists:Record<string,Row>}
 const rowOf=(a:Attribute):Row=>[numbersOf(a),a.itemSize,a.normalized]
 export function plainShape(g:T.BufferGeometry):Shape{
  const attributes:Shape['attributes']={},about:Shape['about']={},lists:Shape['lists']={}

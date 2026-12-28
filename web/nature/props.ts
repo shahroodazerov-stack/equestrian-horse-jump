@@ -9,12 +9,15 @@ import {picture} from '../view/textures'
 import {noiseShader} from '../wild-ground'
 
 type Part=[corner:number,corners:number,index:number,indices:number]
-type Told={corners:number,things:Record<string,{size:number,box:[[number,number,number],[number,number,number]],near:Part,far:Part}>}
+export type Told={corners:number,things:Record<string,{size:number,box:[[number,number,number],[number,number,number]],near:Part,far:Part}>}
 type Size=number|readonly [number,number,number]
 export type More={up?:number,size?:Size,dye?:readonly [number,number,number],tip?:number}
 type Piece={name:string,m:T.Matrix4,size:number,up:number,dye:readonly [number,number,number]}
 let told:Told|undefined,blob:ArrayBuffer|undefined,sheets:[T.Texture,T.Texture]|undefined,going:Promise<void>|undefined
 export const loadProps=()=>going??=Promise.all([fetch('./props/shapes.json').then(r=>r.json() as Promise<Told>).then(t=>told=t),fetch('./props/shapes.bin').then(r=>r.arrayBuffer()),picture('props/sheet',{srgb:true,layers:8}),picture('props/sheet-n',{layers:8})]).then(([,b,c,d])=>{blob=b;sheets=[c,d]}).catch(e=>{going=undefined;throw e})
+// The list of the things, for another core that has not loaded it.
+export const toldProps=()=>told
+export const tellProps=(t:Told|undefined)=>{told??=t}
 // Half the width of a thing, for whoever wants to keep clear of it.
 // Length, height and depth of a thing, or nothing where the pictures are not there (in a test, for example).
 export const sizeOf=(name:string):readonly [number,number,number]|undefined=>{const b=told?.things[name]?.box;return b&&[b[1][0]-b[0][0],b[1][1]-b[0][1],b[1][2]-b[0][2]]}

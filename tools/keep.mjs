@@ -11,6 +11,7 @@ import {chromium} from 'playwright'
 import {Engine} from '../web/engine/engine.ts'
 import {packed} from '../web/engine/kept.ts'
 import {hours,stops} from '../content/circuit.ts'
+import {trails} from '../content/country.ts'
 const game=process.env.GAME||'dist',out=join(game,'kept'),kinds={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.wasm':'application/wasm','.webp':'image/webp','.woff2':'font/woff2'}
 rmSync(out,{recursive:true,force:true});mkdirSync(out,{recursive:true})
 const server=createServer(async(q,r)=>{
@@ -79,30 +80,41 @@ try{
  await measured('first',async()=>{await page.goto(home);await page.waitForFunction(()=>/Start riding/.test(document.body.innerText),undefined,{polling:200});await quiet();await fetchAll()})
  await see(3);await measured('home',async()=>{await page.reload();await page.waitForSelector('body:not(.coming) .home',{state:'attached'});await quiet();await page.waitForTimeout(6000);await quiet()})
  if(words.includes('--card')){const {list,...sum}=await page.evaluate(()=>window.onCard());console.log('   on the card: '+Object.entries(sum).map(([k,v])=>`${k} ${(v/1e6).toFixed(0)} MB`).join(', '))}
- await file('start')
+ await file('start');const first=new Set(taken)
  // What more than one ring asks for goes into a second file. The rest belongs to one place at one hour: there are too many of
  // them to be sent along, and the player's own disk keeps those that are ridden. `--rings=paris-day,...` takes others than these three,
  // `--rings=` none, and `--card` says of each what it puts on the card, with `--plain` as if no picture were written in blocks.
  const rings=(named('rings')??'athens-day,aachen-day,paris-day').split(',').filter(Boolean),asked=new Map()
- for(const quality of rings.length?named('quality')?.split(',').map(Number)??[3,1]:[]){
-  for(const [site,s] of stops.entries())for(const [h,hour] of hours(site).entries()){
-   const name=`${s.city} ${hour} ${quality}`.toLowerCase().replaceAll(' ','-');if(!rings.some(o=>name.includes(o)))continue
-   // Each from a fresh page, or the second would find in memory what the first has made.
+ const qualities=named('quality')?.split(',').map(Number)??[3,1]
+ // From a fresh page into a place, or the second would find in memory what the first has made. Notes who asked for what.
+ const enter=async(name,quality,acts,site)=>{
    await see(quality);await page.reload();await page.waitForSelector('body:not(.coming) .home',{state:'attached'});await page.waitForSelector('#load',{state:'detached'});await quiet();await fetchAll();const before=new Set(all.keys());again.clear()
    await measured(name,async()=>{
-    for(const a of ['circuit','city'+site,'lights'+h,'enterGP'])await press(a)
+    for(const a of acts)await press(a)
     for(let i=0;i<60&&!await page.evaluate(()=>!!document.getElementById('hud')||!!document.getElementById('preparing')||/Loading/.test(document.body.innerText));i++)await press('before-ride')
     await page.waitForFunction(()=>!!document.getElementById('hud')&&/\d\.\d\d m\b|\bFaults\b/.test(document.body.innerText)&&!/Loading/.test(document.body.innerText)&&!document.getElementById('preparing'),undefined,{polling:200})
    })
    // The coats are bent and pressed in quiet moments of the first seconds.
-   await page.waitForTimeout(8000)
+   await page.waitForTimeout(typeof site==='number'?8000:1500)
    if(words.includes('--card')){const {list,...sum}=await page.evaluate(()=>window.onCard());console.log('   on the card: '+Object.entries(sum).map(([k,v])=>`${k} ${(v/1e6).toFixed(0)} MB`).join(', ')+'  '+await page.evaluate(()=>JSON.stringify(window.pictures)));if(process.env.SAY)console.log('   '+list.join('\n   '))}
    await fetchAll();for(const n of again)if(!taken.has(n))asked.set(n,(asked.get(n)??new Set()).add(site))
    for(const n of all.keys())if(!before.has(n)&&!taken.has(n))asked.set(n,(asked.get(n)??new Set()).add(site))
-  }
+ }
+ for(const quality of qualities)for(const [site,s] of stops.entries())for(const [h,hour] of hours(site).entries()){
+  const name=`${s.city} ${hour} ${quality}`.toLowerCase().replaceAll(' ','-');if(rings.some(o=>name.includes(o)))await enter(name,quality,['circuit','city'+site,'lights'+h,'enterGP'],site)
  }
  const once=[...asked].filter(([,sites])=>sites.size<2).map(([n])=>n);for(const n of once)taken.add(n)
  if(process.env.SAY)console.log('only in one: '+once.map(n=>`${n} ${times.get(n)|0} ms ${(all.get(n).length/1e6).toFixed(1)} MB`).join('\n   '))
  if(asked.size)await file('rings')
+ // Open country: there are eight courses, and each stands at one hour, so all that is planned of them goes along. What two of
+ // them ask for lies in one file, the rest with its land. The file of the rings
+ // stays shut there, so what is in it goes along once more. `--lands=autumn,...` takes only these, `--lands=` none.
+ const lands=named('lands')?.split(',').filter(Boolean);asked.clear();taken.clear();for(const n of first)taken.add(n)
+ for(const [i,c] of trails.entries())if(c.land&&(!lands||lands.includes(c.land)))for(const quality of qualities)await enter(c.land+'-'+quality,quality,['trails','land'+i,'enterLand'],c.land)
+ // The shape of the ground is five megabytes for each and half a second of work. The player's own disk keeps it.
+ for(const n of all.keys())if(!asked.has(n)||n.startsWith('relief '))taken.add(n)
+ const alone=[...asked].filter(([n,by])=>by.size<2&&!taken.has(n));for(const [n] of alone)taken.add(n)
+ if(asked.size)await file('country')
+ for(const land of new Set(alone.map(([,by])=>[...by][0]))){for(const [n,by] of alone)if(by.has(land))taken.delete(n);await file('land-'+land)}
 }finally{await browser.close();server.close()}
 process.exit(0)

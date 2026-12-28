@@ -37,7 +37,7 @@ let closing:ReturnType<typeof setTimeout>|undefined,opened:string[]=['start']
 export function packsAway(){clearTimeout(closing);closing=setTimeout(()=>{for(const n of opened)closeShelf(n);opened=[]},9e4)}
 function packs(c:Course){
  if(atHome(c))return Promise.resolve()
- const own='ring '+(c.land??c.circuit?.site??'')+' '+[c.mode,...platesFor(c)].join(' '),names=['start','rings',own.replaceAll(/[^\w-]+/g,'-').toLowerCase()]
+ const own='ring '+(c.land??c.circuit?.site??'')+' '+[c.mode,...platesFor(c)].join(' '),names=['start',...c.land?['country','land-'+c.land]:['rings'],own.replaceAll(/[^\w-]+/g,'-').toLowerCase()]
  for(const n of opened)if(!names.includes(n))closeShelf(n)
  opened=names;packsAway()
  return Promise.all(names.map(shelf)).then(()=>{})

@@ -1,5 +1,6 @@
 import {carried} from './wild-relief'
 import * as T from 'three'
+import {weldPlace} from './engine/weld'
 import './view/plain'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {stops} from '../content/circuit'
@@ -179,6 +180,8 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
   trickle=undefined;light_=undefined;stood=0;sc=new T.Scene();compactVenue=light;cinematic=rich;tier=preset;fresh=true;named=false;unpacked=false;shaded=0;low=perf;course=c;horse=h;fitted=fitting()
   // Keep the full horse and rider in close views even on software GL.
   land=yield* detailed(light,venueInParts(sc,c,light,cinematic))
+  // The rings are built from lists of corners already. Open country is made of loose triangles.
+  if(c.mode===2)yield* weldPlace(sc)
   yield
   withDetail(perf,()=>{
    if(tier.nearShade)land.key.shadow.mapSize.setScalar(tier.nearShade)

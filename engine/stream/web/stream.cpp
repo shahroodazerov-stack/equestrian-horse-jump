@@ -1,6 +1,7 @@
 // Finished work for script: web/engine/kept.ts is the other side of this.
 #include "core/memory.h"
 #include "stream/vault.h"
+#include "stream/weld.h"
 using namespace eq;
 using namespace eq::stream;
 static Allocator& heap() { return memory::heap(MemTag::Stream); }
@@ -43,3 +44,7 @@ EQ_EXPORT void eq_keyer_end(Keyer* k, Key* to) {
   *to = k->key();
   heap().free(k, sizeof(Keyer));
 }
+
+// Corners that say the same become one, see weld.h.
+EQ_EXPORT u32 eq_weld_cells(u32 count) { return weldCells(count); }
+EQ_EXPORT u32 eq_weld(Lane* lanes, u32 many, u32 count, u32* corners, u32* room) { return weld({lanes, many}, count, corners, room); }

@@ -4,6 +4,7 @@
 // Two that hesitated come when he is almost there.
 import * as T from 'three'
 import {rand} from '../../mesh'
+import {ofLand} from '../of-land'
 import type {Relief} from '../../wild-relief'
 import {noiseShader} from '../../wild-ground'
 import {houseMaterial,Kit,L,type P} from '../../wild-houses'
@@ -58,7 +59,9 @@ export function strikes(o:Deer){// Where forefeet and hind feet come down: whole
 const herds=new WeakMap<Relief,Map<boolean,Deer[]>>()
 // The herd, always the same one. Each gets the place in the stream where it is farthest from all that came before it.
 export function herdOf(r:Relief,low:boolean):Deer[]{
- let known=herds.get(r);if(!known)herds.set(r,known=new Map());const made=known.get(low);if(made)return made
+ let known=herds.get(r);if(!known)herds.set(r,known=new Map());let made=known.get(low);if(!made)known.set(low,made=ofLand('deer that cross',r,[low],()=>chosen(r,low)));return made
+}
+function chosen(r:Relief,low:boolean):Deer[]{
  const way=wayOf(r),N=herdSize(low),q=rand(1577),all:Deer[]=[],p:[number,number,number]=[0,0,0],at=(m:number,o:number)=>{way.point(m,o,p);return new T.Vector3(p[0],0,p[1])}
  const from_=1924,span=236,every=1.6,tracks:Float32Array[]=[],n=Math.ceil(span/every),spot:[number,number,number]=[0,0,0]
  // Leaders in a bunch and far ahead of him, a gap, the many close before him, a gap, the late ones.
@@ -84,7 +87,7 @@ export function herdOf(r:Relief,low:boolean):Deer[]{
   }
   best!.strikes=strikes(best!);all.push(best!);tracks.push(track)
  }
- known.set(low,all);return all
+ return all
 }
 // The time of the herd in metres of his way: it runs by the clock and yields to him. Whoever stands still sees them go on.
 export const timeOf=(t:number,way:{at:number},start=begun)=>{const free=start+pace*t,d=way.at-free;return free+70*Math.tanh(d/70)}

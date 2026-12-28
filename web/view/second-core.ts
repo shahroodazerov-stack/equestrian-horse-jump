@@ -8,8 +8,10 @@ import {drawFence} from '../arena/fences'
 import {layoutOf} from '../nature/arena-sand'
 import {walkThere} from './flank'
 import {squeezeThere} from './squeeze-there'
+import {fencesThere} from '../nature/landmarks'
+import {banksThere} from '../nature/bank'
 import {head,state} from './second'
-const jobs={ground:paintThere,hair:combed,fence:drawFence,sand:layoutOf,flank:walkThere,squeeze:squeezeThere}
+const jobs={ground:paintThere,hair:combed,fence:drawFence,sand:layoutOf,flank:walkThere,squeeze:squeezeThere,fences:fencesThere,banks:banksThere}
 export type Jobs=typeof jobs
 type Asked={id:number,job:keyof Jobs,with:never,shared?:SharedArrayBuffer&{grow(n:number):void}}
 // Large rows of numbers are handed over and not copied.

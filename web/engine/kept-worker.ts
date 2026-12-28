@@ -31,7 +31,7 @@ own.onmessage=async({data:o})=>{
  // A build that nobody packed has no such file. The program answers with 404, a server for developing with a page.
  const code=fetch(new URL('./engine.wasm',o.at)),engine=async()=>new Engine(await WebAssembly.compile(await (await code).arrayBuffer()))
  if(o.put){try{await keep(o,await engine())}finally{own.postMessage(undefined,[])}return}
- const [there,mine]=await Promise.all([shipped.includes(o.name)?fetch(new URL(`./kept/${o.name}.vault`,o.at)).then(async f=>f.ok?good(new Uint8Array(await f.arrayBuffer())):undefined):undefined,here(o)])
+ const [there,mine]=await Promise.all([shipped(o.name)?fetch(new URL(`./kept/${o.name}.vault`,o.at)).then(async f=>f.ok?good(new Uint8Array(await f.arrayBuffer())):undefined):undefined,here(o)])
  const e=there||mine?await engine():undefined,all=e&&new Map([...mine&&unpacked(e,mine)||[],...there&&unpacked(e,there)||[]])
  own.postMessage(all,all?[...all.values()].map(v=>v.buffer):[])
 }

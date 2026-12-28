@@ -8,6 +8,7 @@ import {suggested,type Course} from '../../content/courses'
 import {inWater} from '../../content/country'
 import {rand} from '../mesh'
 import type {Relief} from '../wild-relief'
+import {ofLand} from './of-land'
 
 const {hypot,min,max,sin,exp,abs,round}=Math
 const res=4,W=90,L=120,w=W*res,h=L*res
@@ -123,6 +124,10 @@ export const treadShader=`
 const maps=new WeakMap<Relief,T.DataTexture>(),keep=(x:number)=>min(1,max(0,x)),soft=(a:number,b:number,x:number)=>{const t=keep((x-a)/(b-a));return t*t*(3-2*t)}
 export function laidMap(r:Relief){
  const old=maps.get(r);if(old)return old
+ const {cx,cz}=r,data=ofLand('trodden',r,[],()=>trodden(r)) as Uint8Array<ArrayBuffer>
+ const t=new T.DataTexture(data,cx,cz,T.RGBAFormat);t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;maps.set(r,t);return t
+}
+function trodden(r:Relief){
  const {c,cx,cz,x0,z0}=r,sx=r.box.z/cx,sz=r.box.w/cz,data=new Uint8Array(4*cx*cz),near=new Float32Array(cx*cz).fill(1e9),reach=9
  for(let k=0;k<cx*cz;k++){data[4*k]=255;data[4*k+1]=data[4*k+2]=128}
  // One in four takes the longer way. Its ribbon is thinner by that.
@@ -144,7 +149,7 @@ export function laidMap(r:Relief){
    }
   })
  }
- const t=new T.DataTexture(data,cx,cz,T.RGBAFormat);t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;maps.set(r,t);return t
+ return data
 }
 // m is what the map says at a place, route the metres to the way. Gives x how flat the grass lies, y how hard the ground was used,
 // zw which way they went. laneU_ is the place across the ribbon, in halves of its width.

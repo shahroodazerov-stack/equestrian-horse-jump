@@ -23,7 +23,8 @@ import {loadPeaks,peaks,ranged} from './wild-peaks'
 import {sight} from './cells'
 import {gatherPlaces} from './venue/gather'
 import {roster} from './crowd'
-import {solids,survey as survey_} from './view/passing'
+import {runner} from './view/passing'
+import {fromTable,ofLand,tableOf} from './nature/of-land'
 import {loadProps} from './nature/props'
 import {horizonReady,loadHorizon} from './land'
 import {loadWalls} from './estate'
@@ -36,6 +37,8 @@ import {follow} from './wake'
 import {resting} from './flush'
 import {kickUp} from './kick-up'
 import {dressFences} from './fence-dress'
+import {draftsAhead,draftsAway,drafting} from './nature/drafts'
+import {pressed} from './view/parts'
 import {skylights,sunbeams} from './sunbeams'
 import {stones} from './nature/stones'
 import {driftOf} from './nature/drifts'
@@ -167,7 +170,12 @@ const avenues:Record<string,readonly (readonly [string,number,string,number])[]>
 const veterans:Record<string,{many:number,names:readonly (readonly [string,number])[]}>={autumn:{many:13,names:[['oak0',18],['oak1+',18.5],['oak3',17],['oak0',17],['beech0',18.5]]},bluegrass:{many:15,names:[['oak0+',18.5],['oak1+',19],['maple3+',21],['oak0+',17.5]]},heather:{many:9,names:[['pine3',16.5],['pine4',13.5],['pine3',14.5]]},alps:{many:8,names:[['pine1',19],['spruce0',21],['spruce2',19],['pine1',17]]}}
 const rests=new WeakMap<Relief,{x:number,v:number,r:number}[]>()
 const kindOf=(name:string):Species=>name.startsWith('pine')?'pine':name.startsWith('cypress')?'cypress':name.startsWith('palm')?'palm':/^(banana|treefern)/.test(name)?'scrub':'olive'
-export function woods(r:Relief,keep:readonly Spot[],gardens:readonly {kind:Species,x:number,v:number,h:number,name?:string,near?:boolean}[],low:boolean){
+type Garden={kind:Species,x:number,v:number,h:number,name?:string,near?:boolean}
+export function woods(r:Relief,keep:readonly Spot[],gardens:readonly Garden[],low:boolean){
+ const [plan,dead,under]=ofLand('woods',r,[keep,gardens,low],()=>[tableOf(wooded(r,keep,gardens,low)),tableOf(deadwood.get(r)!),tableOf(rests.get(r)!)])
+ deadwood.set(r,fromTable<Dead>(dead));rests.set(r,fromTable(under));return fromTable<Plant>(plan)
+}
+function wooded(r:Relief,keep:readonly Spot[],gardens:readonly Garden[],low:boolean){
  const {b,c}=r,{f,r:river,l}=riverOf(c)!,q=rand(l.seed*977),plan:Plant[]=[],d0=b.dense,[m0,m1]=d0.mix
  // Asked for every square of the wood, so without a root.
  const off=(k:Spot,x:number,v:number,w:number)=>{const a=k.x-x,b=k.v-v,d=k.r+w;return d<0||a*a+b*b>d*d}
@@ -512,6 +520,7 @@ function adrift(root:T.Object3D,b:Biome,sun:T.Vector3,key:T.Vector3,fill:number,
 // The plants beside the way as the runner of web/view/passing.ts knows shrubs: a place, a height and one mass.
 export const beside=(r:Relief,low:boolean)=>companyOf(r,low).filter(f=>!f.over).map(f=>({x:f.x,z:-f.v,h:f.tall/.86,w:kinds[f.kind].wide*f.s*1.9,yaw:0,kind:'scrub'}))
 export function* wildLand(sc:T.Scene,c:Course,low:boolean){
+ draftsAhead(c,low)
  const r=relief(c)!,{b}=r,root=new T.Group(),sun=landSun(c.land!).normalize(),rig=rigFor(c),key=V(...rig.tint).multiplyScalar(rig.sun),clock={value:0},focus={value:V()};root.name='Countryside';sc.add(root)
  // People first, then the woods around them.
  const homes=settle(root,r,sun,low),own=planOf(c.land),also=alsoOf(c.land),before=homes.keep.length;for(const o of [own,...also])o?.claim?.(r,homes.keep,homes.trees,low);claimHuts(r,homes.keep);yield;const grown=growRooms(r,[...homes.solid.map(o=>({x:o.x,v:-o.z,r:o.w+1})),...homes.keep.slice(before),...homes.keep.filter(k=>(k as Spot).field)],homes.keep,low)
@@ -520,9 +529,9 @@ export function* wildLand(sc:T.Scene,c:Course,low:boolean){
  yield
  const near=wayside(root,r,low);yield;const plan=woods(r,homes.keep,[...homes.trees,...near.pines.map(o=>({...o,near:true}))],low);plan.push(...grown.plants,...grown.reach);deadwood.get(r)?.push(...grown.dead)
  yield
- const {map,wood}=survey(r,[...plan.map(p=>({x:p.x,z:p.z,w:p.w,h:p.h})),...homes.solid],sun);tread(r);narrow(r);trunks(r,plan);yield;yield* roomsInParts(root,r,clock,low);revetment(root,r,low);beachHuts(root,r,low);yield
+ const {map,wood}=survey(r,[...plan.map(p=>({x:p.x,z:p.z,w:p.w,h:p.h})),...homes.solid],sun);tread(r);narrow(r);trunks(r,plan);yield;while(drafting(c,low,'banks')&&!pressed())yield;yield* roomsInParts(root,r,clock,low);revetment(root,r,low);beachHuts(root,r,low);yield
  const tiles=groundTiles(root,r,groundMaterial(r,sun,focus,clock,low),low);tiles(c.spawn[0],-c.spawn[1])
- yield;dressFences(root,r,low);startBox(root,r,clock,low);yield;dryFeet(r);stones(root,r,homes.keep,sun,key,rig.sky,clock,low);rockWall(root,r,low);yield;const photo=ranged(c.land)?skyPlate(c,sun):undefined,range=photo&&peaks(root,r,photo,rig,sun,clock,low);root.userData.homes=homes.homes;root.userData.herds=meadows
+ yield;while(drafting(c,low,'fences')&&!pressed())yield;dressFences(root,r,low);draftsAway();startBox(root,r,clock,low);yield;dryFeet(r);stones(root,r,homes.keep,sun,key,rig.sky,clock,low);rockWall(root,r,low);yield;const photo=ranged(c.land)?skyPlate(c,sun):undefined,range=photo&&peaks(root,r,photo,rig,sun,clock,low);root.userData.homes=homes.homes;root.userData.herds=meadows
  yield
  const dye=new T.Color(),wave=forest(root as unknown as T.Scene,plan,'wild-'+c.land,false,{name:'Trees',tint:p=>dyeOf(c.land!,p,dye),strand:riverOf(c)!.l.strand})
  yield
@@ -540,7 +549,7 @@ export function* wildLand(sc:T.Scene,c:Course,low:boolean){
  yield;tiles.join()
  // While each thing is still a mesh of its own: where the lens beside him has to go round it (web/view/passing.ts).
  // The plants beside the way (nature/company.ts) lie in one batch, so their places are told: each one mass, as a shrub is.
- survey_(c,solids(root,c,[...plan,...beside(r,low)],roster))
+ runner(root,c,[...plan,...beside(r,low)],roster)
  const see=sight(root),drawn=gatherPlaces(root),eye=leafEye(sc,r)
  return {root,blades,wild:plants&&{select:(camera:T.PerspectiveCamera)=>{see(camera.position,camera.projectionMatrix.elements[5]);eye(camera);plants.select(camera);relics?.select(camera);tiles(camera.position.x,camera.position.z);life.roam(camera.position);herd?.roam(camera.position);moment?.roam?.(camera.position);for(const o of others)o?.roam?.(camera.position);drawn()}},
   // Water and air want the fog and sky, which are set up after the ground.
