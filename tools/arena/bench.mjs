@@ -7,6 +7,7 @@
 //
 // A job: {"name":"wall","site":1,"hour":"evening","module":"/web/arena/planters.ts","fn":"demo","args":[...],
 //         "as":"masters219","hide":["Ring gardens"],"views":{"front":[x,y,z, tx,ty,tz, fov]},"w":960,"h":540}
+// "pick":{"front":[[.25,.4]]} tells what stands at that point of the picture, in parts of its width and height.
 // The function gets (group, {site, stop, low, scene, hour}, ...args) and may return a promise. Its triangles
 // and draw calls are reported on their own. Without a module the venue is shown as it stands.
 // The door of the ring is at z=+60, the far end at z=-60, the long sides at x=-45 and x=+45.
@@ -49,7 +50,7 @@ if(mode==='shot'){
      const c=visit(job.ring===undefined?schooling:tracks[job.ring],site,0,stops[site].sand||hour==='night'&&site<1,hour==='night'&&(site===0||floodlit(site)),hour==='evening')
      // A place in its real size takes courses with its number plus 200 in their id.
      if(job.as)c.id=job.as
-     await travel(c);root=undefined;hidden=[];view.prepare(c,0,!!job.low,!job.low,false);key=next
+     await Promise.all([travel(c),import('/web/arena/planters-leaves.ts').then(m=>m.loadGreens())]);root=undefined;hidden=[];view.prepare(c,0,!!job.low,!job.low,false);key=next
     }
     const sc=view.scene
     for(const o of hidden)o.visible=true
@@ -80,7 +81,7 @@ if(mode==='shot'){
      view.lend(lens,{focus:Math.hypot(e[3]-e[0],e[4]-e[1],e[5]-e[2]),aperture:e[7]??.004})
      for(let f=0;f<(job.frames??1);f++)view.draw(s,1/120,s[0]/120,0,false,6.1,47,0,0,run.landingAt(s),false,false,run.prepared,run.leanAt(s),run.lookAt(),run.rec.version,run.travelAt(),run.shoesAt())
      pictures[name]=canvas.toDataURL('image/jpeg',.9).split(',')[1]
-     if(job.high)sc.traverse(o=>{if(!o.isMesh||o.isInstancedMesh)return;const p=o.geometry.attributes.position,out=[];for(let i=0;i<p.count&&out.length<3;i++)if(p.getY(i)>job.high&&Math.hypot(p.getX(i),p.getZ(i))<120)out.push([p.getX(i),p.getY(i),p.getZ(i)].map(v=>+v.toFixed(1)));if(out.length)info['high '+o.name+' '+(o.parent?.name)]=out})
+     if(job.pick?.[name]){const {pick}=await import('/tools/arena/pick.ts');info['at '+name]=job.pick[name].map(([x,y])=>pick(sc,lens,x,y))}
      const q=view.r.info.render;info[name]={calls:q.calls,tris:q.triangles}
     }
     view.lend()

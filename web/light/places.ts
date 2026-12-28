@@ -12,6 +12,7 @@ import type {Course} from '../../content/courses'
 import type {Rig} from '../photo-sky'
 import {V} from '../mesh'
 import type {Mood,MoodName} from './moods'
+import {floodAxis,floods,type Floods} from './floods'
 import {skyKind} from './skies'
 
 export type Spot={
@@ -30,6 +31,7 @@ export type Spot={
  veil?:number                      // how soft the cloud before the sun makes a shadow, see softRadius. Without it the row says
  round?:[number,number,number]     // what stands round the ring throws back so much of the light: rock in the last sun. Without it the seats of web/photo-sky.ts
  blow?:number                      // metres a second that the shadows of the clouds travel
+ floods?:Floods                    // the masts of the place itself, where it is built as it really stands
 }
 type Three=[number,number,number]
 // The sand of a show is quartz with felt in it, grey-beige. Under a noon sun the
@@ -120,9 +122,9 @@ export const spots:Record<string,Spot>={
  // Four in the afternoon in July, wind off the sea: a clear pale sky with a few wisps on the side of the sun, which stands
  // half way down on the right. It was eight in the evening here under pink and mauve, and the lawn was a grey field.
  falsterbo:{plate:15,turn:0,sun:[78,28],rig:day(5.6,[1.06,1,.91],1.10,1.38,.0006),clouds:false,mood:{contrast:1.18}},
- // Half past eight in the morning in February, without a cloud: a washed blue that is deep high up, white walls and
- // red roofs in hard clean light from the right, and every palm lays its whole length over the sand.
- wellington:{plate:16,turn:0,sun:[98,26],rig:day(5.8,[1.09,1,.86],.95,1.36,.0006,{polar:.5}),clouds:false,mood:{fill:.42,contrast:1.20}},
+ // Three in the afternoon in March, as in the photographs of its Grand Prix days: white cumulus stands over the flat land,
+ // the sun comes from the right over the long roof, and the sand is pale and nearly grey.
+ wellington:{plate:18,turn:38,sun:[77,40],rig:day(5.4,[1.045,1,.935],1.12,1.36,.0006,{relief:1.1}),clouds:[.24,.72],sand:[.77,.76,.81],mood:{fill:.44,contrast:1.16}},
  // Half past nine in the morning in April: thin white cloud goes over a clean blue sky, the sun comes over
  // the water from the right onto the pastel fronts, and the sand is as pale as the beach beside it. It was sunrise here,
  // and orange streaks over a grey ring told of two different hours.
@@ -211,6 +213,8 @@ export const evenings:Record<string,Spot>={
 // Masts of thirty metres, some sixty away: the shadow of a rider is five metres long. Lower
 // than the roofs, but no stand throws a shadow into the ring at night (nightfall.ts).
 export const lampAxis=(side:number,end:number)=>V(31*side,24,32*end)
+// Or that of the mast that really stands there.
+export const keyAxis=(c:Course)=>{const f=spotFor(c)?.floods,a=f&&floodAxis(f.list[f.key]);return a?V(a.x,a.y,a.z).setLength(50):lampAxis(1,-1)}
 // Paris after dark, web/light/palace.ts: the key light is the row of lamps on the
 // right, the second row is made there. The plate and its sky are never seen. The lens shuts as far as by day (aim):
 // with the opening of a floodlit ring the sand at nine lay brighter than at three in the sun.
@@ -223,7 +227,7 @@ export const lateUnderGlass=(c:Course)=>c.mode!==2&&!c.land&&stops[c.circuit?.si
 export const blueFrom=17.5,duskFrom=19
 // A night class under four banks of lamps, web/light/nightfall.ts. A camera that
 // shows white rails as white shows the sky black.
-export const nights:Record<string,Spot>=Object.fromEntries(['athens','wellington','calgary','mexico','sydney','newyork','rome'].map(p=>[p,{plate:11,rig:{sun:0,sky:.03,haze:.0003,disc:false,polar:0},row:'lamps',/* White lamps take the yellow out by themselves. */sand:sandTone} satisfies Spot]))
+export const nights:Record<string,Spot>=Object.fromEntries(['athens','wellington','calgary','mexico','sydney','newyork','rome'].map(p=>[p,{plate:11,rig:{sun:0,sky:.03,haze:.0003,disc:false,polar:0},row:'lamps',/* White lamps take the yellow out by themselves. */sand:sandTone,...(floods[p]?{floods:floods[p]}:{})} satisfies Spot]))
 // The landscapes. Their sun is a point of the compass: 0 lies up the river map,
 // 90 to the right of it.
 type Land=Spot&{sun:[number,number],rig:Partial<Rig>&{haze:number}}

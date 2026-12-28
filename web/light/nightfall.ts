@@ -13,9 +13,11 @@ import {photographed} from '../daylit'
 import {diffuseProbe,horizonColour,shareDiffuse,skyProbe,standLine} from '../photo-sky'
 import {followSun} from '../sun'
 import {shareSun,softRadius} from '../sun-shadow'
+import {lampRig} from '../engine/render/lamps'
 import {houseLights,nearAir} from './air'
 import {conditionsOf} from './conditions'
 import {pairIn} from './contact'
+import {floodAxis,lampsOf} from './floods'
 import {lampAxis,spotFor} from './places'
 
 houseLights()
@@ -135,10 +137,17 @@ export function nightfall(sc:T.Scene,c:Course,key:T.DirectionalLight,rim:T.Direc
   const surround=skyProbe(photo.plate,photo.rig,new T.Vector3(0,1,0),{ground:floor,total:3.1,stands:standLine(c),crowd:[.085,.083,.082]})
   sc.environment=surround;sc.environmentIntensity=1
   sc.add(diffuseProbe(surround,1));sc.remove(sky)
-  const all=[key,rim],moving:Follow[]=[]
-  for(let i=0;i<2;i++){const l=new T.DirectionalLight();l.name='Bank of lamps';sc.add(l,l.target);all.push(l)}
+  const all=[key,rim],moving:Follow[]=[],own=spotFor(c)?.floods
+  // The masts that stand there: the light falls off with the way it has come, and two banks throw the shadow.
+  if(own){
+   const back=floodAxis(own.list[own.rim]),axis=new T.Vector3(back.x,back.y,back.z).setLength(50)
+   lamp(key,[.98,1,1.03],own.strength[0]);lamp(rim,[1.02,1,.95],own.strength[1]);rim.position.copy(axis)
+   if(!rim.target.parent)sc.add(rim.target)
+   if(rich)moving.push(bank(sc,rim,axis))
+   lampRig(sc,lampsOf(own),{ground:own.ground,box:[[-60,0,-70],[60,16,76]]})
+  }else for(let i=0;i<2;i++){const l=new T.DirectionalLight();l.name='Bank of lamps';sc.add(l,l.target);all.push(l)}
   // The key follows the horse already, see web/venue/light.ts.
-  for(const [i,[side,end]] of ([[1,-1],[-1,1],[-1,-1],[1,1]] as const).entries()){
+  if(!own)for(const [i,[side,end]] of ([[1,-1],[-1,1],[-1,-1],[1,1]] as const).entries()){
    const l=all[i],tone=side<0?[1.02,1,.95]:[.97,1,1.03]
    lamp(l,tone as [number,number,number],[5.2,2.2,2.0,.9][i])
    if(!i)continue
@@ -152,7 +161,7 @@ export function nightfall(sc:T.Scene,c:Course,key:T.DirectionalLight,rim:T.Direc
   if(air)air.extinction*=.25+.75*Math.min(1,conditionsOf(c).rain*1.6+conditionsOf(c).mist)
   sc.userData.exposure=1.5
   sc.userData.ambient=.10
-  return new T.FogExp2(0x05070b,3+photo.rig.haze)
+  return new T.FogExp2(0x05070b,(own?7:3)+photo.rig.haze)
  }
  if(row==='final'){
   // White from the bridges, a little warm against a cool dark house. The house lights are down
