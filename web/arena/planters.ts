@@ -99,7 +99,7 @@ export const tree=(g:G,x:number,y:number,z:number,h:number,r:number,leaf:Sprig,o
 // A thick leaf with a gutter, a spine at its end and a pale edge.
 export const blade=(k:Craft,m:Mat,x:number,y:number,z:number,yaw:number,rise:number,len:number,w:number,curl:number)=>k.in(x,y,z,()=>k.skin(m,4,6,(u,v)=>{const s=(u-.5)*2,q=w*sin(PI*min(1,.16+v*.86))**.8*(v>.97?.12:1),a=rise+curl*v;return [s*q*.5,len*v*sin(a)+.18*w*s*s,.03+len*v*cos(a)]},{t:.012,scale:[w,len],shade:(u,v)=>.62+.38*v+.18*Math.abs(u-.5)}),{ry:yaw})
 export const agave=({k,r}:G,x:number,y:number,z:number,s:number,m=M('glaze',0x8fb0a4,{rough:.55,wear:.05}),n=20)=>{for(let i=0;i<n;i++){const t=i/n;blade(k,m,x,y,z,i*2.39996,.25+1.12*t,s*(.95-.28*t)*(.92+.16*r()),s*.23*(1-.35*t),.12-.25*t)}}
-export const palm=({k,l,r}:G,x:number,y:number,z:number,h:number,s:number,n=13,lean=.04)=>{
+export const palm=({k,l,r}:Pick<G,'k'|'l'|'r'>,x:number,y:number,z:number,h:number,s:number,n=13,lean=.04)=>{
  // Rings where the old leaves sat, a swollen foot, and a stem that has leaned with the wind.
  const X=x+h*lean,m=M('bark',0x867868,{wear:.05}),c=l.low?6:15;k.turn(m,Array.from({length:c},(_,i):P2=>{const t=i/(c-1);return [(.058+.05*(1-t)**1.6+.03*Math.exp(-t*14)+.012*max(0,t-.85)*6)*(i%2?1.10:.97),h*t]}),x,y,z,{n:9,rz:-lean})
  k.ball(M('bark',0x6d5a40,{wear:.05}),X,y+h-.04,z,[.11,.16,.11],7)

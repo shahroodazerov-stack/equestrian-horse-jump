@@ -34,7 +34,7 @@ export type Gear={
  number:{block:number,ink:number}
  // Where the plants stand: long leaves in a pot, white flowers among them.
  green?:boolean
- // Or firs, green ones and white ones, with what flowers in December at their feet.
+ // Or what the forms of the show set down there (`foot`): firs with what flowers in December, palms in pots.
  firs?:boolean
  // What stands in the ring by itself where no way of the class goes: what, x and z.
  stand?:readonly (readonly [what:string,x:number,z:number])[]

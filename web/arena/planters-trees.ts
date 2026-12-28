@@ -114,7 +114,8 @@ const flock:P3=[21,11.6,42],frosted=M('plaster',0xaeb8b8,{wear:0})
 export const spruce=(g:Tools,x:number,y:number,z:number,h:number,tint?:T.Color|'snow',full=1)=>{
  const {k,l,r}=g,low=l.low,bark=M('bark',0x4c3d33,{wear:.05}),t0=(tint==='snow'?flock:hue(tint)).map(v=>v*(.90+.2*r())) as P3,lean=(r()-.5)*.05*h
  limb(k,bark,[[x,y,z],[x+lean*.4,y+h*.45,z],[x+lean,y+h*.97,z]],.018+.013*h,.005,low?5:7,{roots:.5,dark:.3});k.turn(tint==='snow'?frosted:inside,[[h*.03,h*.09],[h*.060,h*.20],[h*.030,h*.50],[h*.010,h*.74],[0,h*.86]],x+lean*.5,y,z,{n:7})
- const n=round((low?25:h<1.7?150:125)*h**.62*full),lop=r()*6.3
+ // A tall one is looked at from further off and has fewer shoots on every bough.
+ const near=h<1.7||full>1,n=round((low?25:h<1.7?150:near?125:48)*h**.62*full),lop=r()*6.3
  for(let j=0;j<n;j++){
   // One bough after the other, turning round the stem: they gather in storeys, but loosely.
   const u=(j+.6)/n,t=.78*u+.22*sqrt(u),q=round(4+h*4.4),T_=min(.95,max(.035,.45*t+.55*(Math.floor(t*q)+.5)/q+(r()-.5)*.9/q)),a=j*2.39996+(r()-.5)*.7,Y=h*(.03+.93*T_)
@@ -125,8 +126,8 @@ export const spruce=(g:Tools,x:number,y:number,z:number,h:number,tint?:T.Color|'
   // needles. Broad cards would close to leaves of a maple a few metres away.
   if(L>.36)limb(k,bark,[[X,y0,z],P(.7)],.004+.010*L,.003,3,{dark:.5})
   one(P(.02),D,L*1.02/.62,(r()-.5)*.9,.95,.13,'firT',.36);one(P(.08),D,L*.92/.62,PI/2+(r()-.5)*.8,.62,.2,'firT',.32)
-  const m=L>.55?4:L>.24?3:2
-  for(let i=0;i<m;i++)for(const s of [-1,1]){const t=.10+.68*(i+.15+.7*r())/m,long=L*(.52-.40*t)*(.8+.4*r())+.035;one(P(t),side(s*(.62+.30*r()),-.05-.22*r()),long/.40,(r()-.5)*1.5,.70+.28*t,.08,'firS',.50);if(L>.42)one(P(t+.04),side(s*(.35+.25*r()),-.42),long*.72/.40,PI/2+(r()-.5)*1.1,.60,0,'firS',.46)}
+  const m=L>.55&&near?4:L>.24?3:2
+  for(let i=0;i<m;i++)for(const s of [-1,1]){const t=.10+.68*(i+.15+.7*r())/m,long=L*(.52-.40*t)*(.8+.4*r())+.035;one(P(t),side(s*(.62+.30*r()),-.05-.22*r()),long/.40,(r()-.5)*1.5,.70+.28*t,.08,'firS',.50);if(L>.42&&near)one(P(t+.04),side(s*(.35+.25*r()),-.42),long*.72/.40,PI/2+(r()-.5)*1.1,.60,0,'firS',.46)}
  }
  for(let i=0;i<4;i++)l.twig('firS',x+lean,y+h*(.90+.02*(i%2)),z,[.10*cos(i*1.6),1,.10*sin(i*1.6)],h*.075/.40,i*.8,{ao:1,wide:.6,sway:.1,n:[0,1,0],tint:new T.Color(...t0)})
 }

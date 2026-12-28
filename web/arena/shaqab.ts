@@ -44,16 +44,16 @@ function* whole(s:Stage):Generator<undefined,Built,undefined>{
  for(const e of [-1,1])for(let i=0;i<14;i++){const x=-27+i*4.35+.25*sin(i*4.7+e),z=mid+e*(half+2.35),t=.05*sin(i*2.3+e),y=ceiling(x,z)-.35,k=(i*(e>0?1:1)+(e>0?0:14))%nations.length;led.strip([[x+.87*-e*cos(t),z+.87*sin(t)],[x-.87*-e*cos(t),z-.87*sin(t)]],{y:y-3.7,h:3.7,row:3,metres:nations.length*1.74,from:k*1.74,gain:.62})}
  s.sc.add(led.build(),pictures(signs),glow.mesh());if(!low)s.sc.add(glazing(panes))
  yield
- const fire:Burning[]=burning(low?lamps.filter((_,i)=>i%2<1):lamps);for(const l of own)fire.push({at:l.at,aim:l.aim,size:.2,colour:[.96,.98,1],halo:1.5,power:.9})
+ const fire:Burning[]=burning(low?lamps.filter((_,i)=>i%2<1):lamps);for(const l of own)fire.push({at:l.at,aim:l.aim,size:.22,colour:[.94,.97,1],halo:3,power:1.4,glare:4})
  fire.push(...masts(low));lit(s.sc,fire)
  return {
   things:(s.floor.stands??[]).map(([x,z,r])=>({x,z,r,h:r>4?.2:1.2})),
   screens:[{x:screen.x,y:screen.y,z:screen.z,yaw:screen.yaw,w:screen.w,h:screen.h}],
   board:hallScreen({aspect:screen.w/screen.h,side:.2,bright:1.7,dark:'#2c1553',colour:'#9d8adb',title:'Grand Prix of Doha',crest}),
   show:{
-   lamps:floods(),ground:1.25,ring:[36,56],
-   key:{from:[-24,34,8],power:1.7,colour:0xfbfcff,shadow:.62},
-   fill:{sky:0x474a63,ground:0x8d8578,power:.40},mirror:.11,exposure:1.1,fog:{colour:0x0b0a16,density:.0011}
+   lamps:floods(),ground:4.4,ring:[36,56],
+   key:{from:[-24,34,8],power:4.4,colour:0xf0f4ff,shadow:.62,ring:[40.3,60.2,60.2]},
+   fill:{sky:0x3c4266,ground:0x62627a,power:.13},mirror:.11,exposure:1.85,fog:{colour:0x2a2c48,density:.0040},black:.006
   }
  }
 }
@@ -63,13 +63,13 @@ export const doha:Setting={fair:null,whole,land:{keep:(x,z)=>!(x>-128&&x<206&&z>
 // ---------------------------------------------------------------- what gives light
 // Rows of floods on all four edges. Two dozen of them stand for the hundreds that one sees.
 function floods():LampOf[]{
- const l:LampOf[]=[],cold=5600
- for(let i=0;i<7;i++){const z=mid-38.5+i*12.8;l.push({at:[-48,edge(left,z)+4,z],aim:[6,0,mid+(z-mid)*1.12],power:2.5,beam:74,field:112,spill:.02,kelvin:cold,size:1.6});l.push({at:[right-.5,edge(right,z)-.6,z],aim:[-4,0,mid+(z-mid)*1.16],power:2.4,beam:74,field:112,spill:.02,kelvin:cold,size:1.6})}
+ const l:LampOf[]=[],cold=7000
+ for(let i=0;i<7;i++){const z=mid-38.5+i*12.8;l.push({at:[-48,edge(left,z)+4,z],aim:[-20,0,mid+(z-mid)*1.16],power:3.0,beam:74,field:112,spill:.02,kelvin:cold,size:1.6});l.push({at:[right-.5,edge(right,z)-.6,z],aim:[6,0,mid+(z-mid)*1.16],power:2.2,beam:74,field:112,spill:.02,kelvin:cold,size:1.6})}
  for(const e of [-1,1])for(const x of [-26,-6,14,30])l.push({at:[x,edge(x,mid+e*half)-.6,mid+e*half],aim:[x*.8,0,mid+e*22],power:2.1,beam:78,field:118,spill:.02,kelvin:cold,size:1.6},{at:[x,ceiling(x,mid+e*(half+6))-1.2,mid+e*(half+6)],aim:[x*.9,0,e*59],power:1.0,beam:90,field:130,spill:.02,kelvin:cold,size:1.6})
  // The seats on both sides, from the banks beside the blades and from the frames.
- for(let i=0;i<5;i++){const z=mid+(i-2)*step;l.push({at:[-50,ceiling(-50,z)-1.4,z],aim:[-50,3,z],power:1.5,beam:84,field:130,spill:.01,kelvin:cold,size:1});l.push({at:[43,ceiling(43,z)-2,z],aim:[55,4,z],power:2.1,beam:80,field:120,spill:.01,kelvin:cold,size:1.4})}
+ for(let i=0;i<5;i++){const z=mid+(i-2)*step;l.push({at:[-50,ceiling(-50,z)-1.4,z],aim:[-50,3,z],power:.10,beam:84,field:130,spill:.01,kelvin:cold,size:1});l.push({at:[43,ceiling(43,z)-2,z],aim:[55,4,z],power:.13,beam:80,field:120,spill:.01,kelvin:cold,size:1.4})}
  // What the pale sand throws back up to the ceilings, and the violet behind the pillars.
- for(const [x,ps] of [[-32,4.4],[32,5.2]] as const)for(let i=0;i<5;i++)l.push({at:[x,.25,mid-42+21*i],aim:[x*1.5,26,mid-42+21*i],beam:120,field:178,spill:0,power:ps,tint:[1.03,1,.95],size:14,reach:52,soft:true})
+ for(const [x,ps] of [[-32,.66],[32,.76]] as const)for(let i=0;i<5;i++)l.push({at:[x,.25,mid-42+21*i],aim:[x*1.5,26,mid-42+21*i],beam:120,field:178,spill:0,power:ps,tint:[.93,.94,1.18],size:14,reach:52,soft:true})
  for(let i=0;i<4;i++){const z=mid+(i-1.5)*22;l.push({at:[-68,6,z],aim:[-84,18,z],power:9,beam:96,field:150,spill:.01,tint:[.40,.24,1],size:2,reach:46,soft:true})}
  return l
 }
