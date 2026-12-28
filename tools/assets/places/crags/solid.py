@@ -54,7 +54,7 @@ def solid(x0,x1,y0,y1,step,seed,cell=(34,22),small=(12,8),ang=1.08,crown=.62,bac
     g=np.minimum(g,(h[...,None]+2.2*h2[...,None]+1.2*n2(7,seed+7)[...,None]-zz))
     # Seen from below every pillar ends in a round head, and between two of them the joint gapes.
     if heads:q_=np.clip(1-e/(min(cell)*.42),0,1);g=np.minimum(g,h[...,None]*1.+2.2*h2[...,None]-heads*q_[...,None]**2.2-zz)
-    if heads:g=np.minimum(g,nd.grey_opening(g,size=(3,3,1))+.5)      # no slivers: frost has taken those
+    if heads:g=np.where(zz>.5*h[...,None],np.minimum(g,nd.grey_opening(g,size=(3,3,1))+.5),g)      # no slivers: frost has taken those
     # what stands alone, and the towers: each of one piece, or split once
     # Room for towers that are made finer, in a part of their own.
     for poly,ht,*_ in away:s=sd_poly([np.array(poly,'f8')],xs,ys);g=np.where((s[...,None]>-1.5)&(zz>3),np.minimum(g,-1.5-s[...,None]),g)

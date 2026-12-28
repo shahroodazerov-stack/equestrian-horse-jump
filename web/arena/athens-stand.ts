@@ -75,7 +75,7 @@ function guard(b:Body,a0:number,a1:number,r:number,y:number,h:number,low:boolean
  for(let j=0;j<rows;j++)b.pipe(m,Array.from({length:n+1},(_,i)=>p(i/n,h*(rows-j)/rows)),j?.016:.026,low?3:4);if(!low||k<9)for(let i=0;i<=k;i++)b.pipe(m,[p(i/k,0),p(i/k,h)],.022,low?3:4)
 }
 function judges(b:Body,low:boolean,rooms:T.Group){
- const red=paint('render',0xd9684b),frame=paint('steel',0xdadcd8),dark=paint('render',0x27191a),{a0,a1,r,y0,y1}=house,n=low?6:14
+ const red=paint('render',0xcc8068),frame=paint('steel',0xdadcd8),dark=paint('render',0x27191a),{a0,a1,r,y0,y1}=house,n=low?6:14
  const slot=[-1.75,4.75],w=degrees(.95,r),P=(a:number,y:number,o=0)=>bent(a,y,r-o)
  // The front, window band and all, in pieces between the two doors.
  const piece=(p:number,q:number,panes:number,g0:number,g1:number)=>{const k=max(1,round(n*(q-p)/(a1-a0)));for(let i=0;i<k;i++){const u=p+(q-p)*i/k,v=p+(q-p)*(i+1)/k,t=.95+.1*hash(i+p,3);b.hue=[t,t,t];b.quad(red,P(u,y0),P(v,y0),P(v,y1),P(u,y1),[0,0,1])}b.hue=undefined

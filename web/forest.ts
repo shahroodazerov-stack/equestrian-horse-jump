@@ -193,7 +193,9 @@ function onlyWhere(m:T.Mesh,{place,shape}:Stand,g:T.InstancedBufferGeometry){
  m.onBeforeShadow=(_r,_o,_camera,sun)=>ask(sun);m.onAfterShadow=back
 }
 // The same trees stand greener or browner in one country than in another: by the name of the planting and the kind.
-const greens:Record<string,Partial<Record<Species,readonly [number,number,number]>>>={borghese:{olive:[.60,.80,.90]}}
+const greens:Record<string,Partial<Record<Species,readonly [number,number,number]>>>={borghese:{olive:[.60,.80,.90]},
+ // Zelkova, camphor and oak in the wet heat of a Tokyo summer: a dull, dark green.
+ musashino:{olive:[.70,.70,.82],pine:[.7,.72,.85]}}
 export function forest(sc:T.Scene,plan:readonly Plant[],site:number|string,field:boolean,look:Look){
  grownBy(look.strand)
  // The pictures of shrubs take no cast shadow. Darken those that stand under a crown.
