@@ -70,9 +70,9 @@ export function formerly(site:number):Course[]{
  return [finals[site],tour[site][1],tour[site][0],challenges[site],...tracks]
 }
 // The times of day a venue can be ridden at, in their order. The two halls and the night class in
-// Doha have one light only, and these seven have a night class under floodlights.
+// Doha have one light only, and these eight have a night class under floodlights.
 export type Hour='morning'|'day'|'evening'|'night'
-const lit=['athens','wellington','calgary','mexico','sydney','newyork','rome']
+const lit=['athens','wellington','calgary','mexico','sydney','newyork','rome','tokyo']
 export const floodlit=(site:number)=>lit.includes(stops[site]?.place??'')
 export const hours=(site:number):Hour[]=>stops[site].scene==='crescent'?['night']:!stops[site].place?['day']:floodlit(site)?['day','evening','night']:['day','evening']
 // These are best known in their last light, so they are offered in it first. A place that

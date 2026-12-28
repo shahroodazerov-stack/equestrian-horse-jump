@@ -250,6 +250,7 @@ def survey(src, tiles, out, name, plan):
             guess = dict(house=6.8, block=s.get('storeys', 4) * STOREY + 1, office=24, hall=8, barn=7.5, church=15, tent=5, stand=9, hut=2.9, palace=17)[kind]
             if h is None: h = guess * (.86 + .3 * r.random())
             if h - low < 1.5: continue
+            if s.get('thin') and h < s['thin'][1] and math.hypot(c.x, c.y) > s['thin'][0]: dropped += 1; continue      # far off nobody sees a low house over the ones before it
             if not roof: roof = 'flat' if kind in ('office', 'hall', 'stand') or s.get('flatroofs') and kind in ('house', 'block', 'hut') or h > 19 else 'hipped' if kind in ('block', 'palace') else 'gabled'
             shape = dict(flat=0, gabled=1, hipped=2, pyramidal=3, mansard=4, dome=5, round=6, skillion=0, onion=5, gambrel=1).get(roof.replace('half-', '').replace('side_', ''), 2 if roof != 'flat' else 0)
             m = q.minimum_rotated_rectangle

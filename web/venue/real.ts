@@ -30,7 +30,7 @@ export function* realStands(sc:T.Scene,c:Course,low:boolean,rich:boolean,crowns:
  yield
  root.userData.gallerySeats=true
  switchOn(sc,c.night)
- const {cover}=galleryShade([root],lit.sun,lit.soft,c.night,low)
+ const {cover}=galleryShade([root],lit.sun,lit.soft,c.night,low,true)
  if(rich&&!c.night&&lit.sun.y>0&&stop.scene!=='hall')sc.userData.airlight=airlight(lit,cover,crowns,c.circuit?.hour==='evening')
  yield
  const {indirect}=galleryBounce([root],{...lit,site,sand:!!c.circuit?.sand,night:c.night,low,cover},rich?arenaLight(site,c.night):undefined)

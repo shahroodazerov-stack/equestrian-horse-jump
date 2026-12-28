@@ -23,6 +23,8 @@ export type MastPlan={
  deck?:boolean,ladder?:boolean,rod?:number
  // Lamps that are off or burnt out, counted from the lower left.
  dead?:readonly number[]
+ // Lamps without yoke, ballast and bolts: for masts that nobody comes near.
+ plain?:boolean
  // Kelvin, 5600 if not given. Old metal halide lamps differ from each other.
  white?:number,uneven?:number
 }
@@ -97,7 +99,7 @@ export function buildMast(b:Body,g:Lens,k:MastPlan,low:boolean){
  for(const y of [-.45,.35])for(const q of [-1,1])b.bar(steel,at(q*neck*.3,H+V*y,neck*.2),face(q*W*.42,V*y,-.3),.09,.09)
  if(k.deck){const y=-V-1.05,w=W*1.02;b.slab(zinc(),...at(0,H+y,off-.4),.01,.01,.01);const D=(x:number,z:number,h=0)=>at(x,H+y+h,off-.4+z);b.leaf(zinc(),D(-w,-.5),D(w,-.5),D(w,.5),D(-w,.5));for(const [x0,z0,x1,z1] of [[-w,-.5,w,-.5],[-w,.5,w,.5],[-w,-.5,-w,.5],[w,-.5,w,.5]]){b.bar(zinc(),D(x0,z0),D(x1,z1),.05,.12);if(!low){for(const h of [.55,1.08])b.pipe(zinc(),[D(x0,z0,h),D(x1,z1,h)],.02,4);const m=max(1,round(hypot(x1-x0,z1-z0)/1.3));for(let i=0;i<=m;i++){const x=x0+(x1-x0)*i/m,z=z0+(z1-z0)*i/m;b.pipe(zinc(),[D(x,z),D(x,z,1.08)],.02,4)}}}}
  if(k.rod!==0)b.pipe(zinc(),[at(0,neckY,0),at(0,neckY+(k.rod??2.6),0)],.03,low?3:5,.012)
- const r=size/2,white=k.white??5600
+ const r=size/2,white=k.white??5600,few=low||!!k.plain
  for(let j=0;j<rows;j++)for(let i=0;i<cols-(staggered&&j%2?1:0);i++){
   const u=(i-(cols-1)/2)*gx+(staggered&&j%2?gx/2:0),v=(j-(rows-1)/2)*gy,id=j*cols+i,own=hash(id+k.x*3.1,k.z)
   // Each lamp is set to its own spot. toe spreads the head over the ring.
@@ -105,15 +107,15 @@ export function buildMast(b:Body,g:Lens,k:MastPlan,low:boolean){
   const tint=kelvin(white+(own-.5)*(k.uneven??(form==='led'?120:700))),off_=k.dead?.includes(id),q:P3=off_?[.03,.03,.03]:tint.map(t=>t*(.86+.2*hash(id,7+k.z))) as unknown as P3
   if(form==='led'){
    b.bar(drum(),lamp(0,0,-.13),lamp(0,0,-.01),size,size*.9)
-   if(!low){for(let f=-3;f<4;f++)b.bar(drum(),lamp(f*size*.13,0,-.21),lamp(f*size*.13,0,-.13),.012,size*.8,false);b.bar(steel,lamp(-size*.54,-size*.55,-.1),lamp(-size*.54,.03,-.1),.05,.02);b.bar(steel,lamp(size*.54,-size*.55,-.1),lamp(size*.54,.03,-.1),.05,.02)}
-  }else if(low)b.pipe(drum(),[lamp(0,0,-.34),lamp(0,0,0)],r*.45,6,r*1.03,true)
+   if(!few){for(let f=-3;f<4;f++)b.bar(drum(),lamp(f*size*.13,0,-.21),lamp(f*size*.13,0,-.13),.012,size*.8,false);b.bar(steel,lamp(-size*.54,-size*.55,-.1),lamp(-size*.54,.03,-.1),.05,.02);b.bar(steel,lamp(size*.54,-size*.55,-.1),lamp(size*.54,.03,-.1),.05,.02)}
+  }else if(few)b.pipe(drum(),[lamp(0,0,-.34),lamp(0,0,0)],r*.45,6,r*1.03,true)
   else{
    // A spun aluminium bowl, its lamp housing behind, a yoke, the ballast box on the frame, a short hood.
    b.pipe(drum(),[lamp(0,0,-.5),lamp(0,0,-.3)],r*.42,8,r*.5,true);b.pipe(paint('zinc',0x9da5a8),[lamp(0,0,-.3),lamp(0,0,-.2),lamp(0,0,-.07),lamp(0,0,.02)],r*.5,12,r*1.05)
    for(const q of [-1,1])b.bar(steel,lamp(q*r*1.12,-r*1.05,-.12),lamp(q*r*1.12,.02,-.12),.012,.05);b.bar(steel,lamp(-r*1.12,-r*1.08,-.12),lamp(r*1.12,-r*1.08,-.12),.05,.012)
    b.slab(paint('steel',0x7d8589),...face(u,v-size*.45,-.42),.2,.12,.1)
   }
-  g.face((x,y,d=0)=>lamp(x-u,y-v,d),N,u,v,r,q,low?7:12,form,0)
+  g.face((x,y,d=0)=>lamp(x-u,y-v,d),N,u,v,r,q,few?7:12,form,0)
  }
  return {top:H+V}
 }
