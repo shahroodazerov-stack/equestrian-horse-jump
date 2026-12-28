@@ -1,0 +1,91 @@
+#include "physics/fence/course.h"
+#include <cstring>
+namespace eq::phys{
+namespace{
+// What one fence can be at most.
+constexpr YardSize yardSize{1,FencePlan::rails,4,4,4,32};
+Size worldSize(){Size s=Yard::world(yardSize);s.bodies=yardSize.rails+yardSize.stands+yardSize.blocks+yardSize.legs+2;s.parts=yardSize.rails*7+yardSize.stands*4+yardSize.blocks+yardSize.legs+2;s.pairs=192;s.touches=96;s.joints=1;s.events=64;return s;}
+usize worldBytes(){const Size s=worldSize();return World::bytes(s)-World::scratch(s)+64;}
+usize slotBytes(){return (worldBytes()+Yard::bytes(yardSize)+63)/64*64;}
+// The feet and the cannon bones that a pole feels, hind and fore. The rest of the horse hardly takes part. Judgement.
+constexpr f32 weight[4]={3.1f,2.6f,3.1f,2.6f};
+// Two things rub as the root of what both are worth, and what the ground does to a painted pole was measured as a pair.
+constexpr f32 paintRubs=.38f;
+bool near(const Gate&g,const Ridden&r){const f32 x=r.x-g.x-g.dx*g.spread*.5f,v=r.v-g.v-g.dv*g.spread*.5f,far=g.width*.5f+g.spread*.5f+2.6f;return x*x+v*v<far*far;}
+}
+FencePlan planOf(const Gate&g){
+ FencePlan p;p.wide=g.width;const f32 half=g.width*.5f+.081f;const bool deep=g.spread>0;
+ StandPlan s;s.high=most(1.55f,g.height+.44f);for(i32 j=0;j<(deep?2:1);j++)for(i32 e=-1;e<=1;e+=2){s.at={(f32)e*(.5f*g.width+.153f),0,-(f32)j*g.spread};p.stand.add(s);}
+ for(i32 j=0;j<(deep?2:1);j++)for(i32 b=0;b<(j?g.back:g.front);b++){
+  // The front one of a spread is lower.
+  RailPlan r;const f32 y=g.height-(deep&&!j?.11f:0)-(f32)b*.305f,z=-(f32)j*g.spread+.045f*(f32)b;r.a={-half,y,z};r.b={half,y,z};r.kg=2*half*poleMetre;r.cup=j?cupBack:cupFront;r.lets=j?cupLets:huge;r.plane=j;p.rail.add(r);
+ }
+ // Planks and gates hang in flat cups, and come after all poles.
+ for(i32 b=0;b<least(g.hung,3);b++){const Gate::Board&d=g.board[b];RailPlan r;const f32 z=.045f*(f32)(b+g.front);r.made=Made::Plank;r.a={-half,d.y,z};r.b={half,d.y,z};r.tall=d.tall;r.thick=d.thick;r.kg=d.mass;r.cup=.012f;p.rail.add(r);}
+ for(i32 b=0;b<least(g.lying,3);b++){const f32*k=g.line[b];RailPlan r;r.a={k[0],k[1],-k[2]};r.b={k[3],k[4],-k[5]};r.kg=size(r.b-r.a)*poleMetre;r.held=r.a.y>.15f?Held_::Hook:Held_::Lies;p.rail.add(r);}
+ // What stands on the ground does not give way. A hoof meets it as high as it is hard, and a pole as high as it is.
+ const f32 wide=.5f*g.width-.02f;const auto block=[&](f32 high,f32 z,f32 thick,u32 meets){if(high>0)p.block.add({{0,.5f*high,-z},{wide,.5f*high,.5f*thick},0,0,meets});};
+ if(g.hard<=0)block(g.room,.02f,.17f,~(u32)IsLeg);
+ else if(g.room<=g.hard)block(g.hard,g.bodyZ,g.bodyDeep,~0u);
+ else{block(g.hard,g.bodyZ,g.bodyDeep,IsLeg);block(g.room,g.bodyZ,g.bodyDeep,~(u32)IsLeg);}
+ return p;
+}
+Ridden ridden(const f32*s){
+ constexpr i32 X=1,V=2,Yaw=3,Land=33,Feet=48;Ridden r;r.x=s[X];r.v=s[V];r.yaw=s[Yaw];r.land=s[Land];const f32 dx=sine(r.yaw),dv=cosine(r.yaw);
+ for(i32 k=0;k<4;k++){
+  const f32*p=s+Feet+4*k;Ridden::Foot&f=r.foot[k];f.at={r.x+p[0]*dx+p[2]*dv,p[1],-(r.v+p[0]*dv-p[2]*dx)};f.kg=weight[k];
+  // A foot on the ground stands under an upright bone. Folded, the bone runs on ahead of it to knee or hock.
+  const f32 a=least(1.f,most(0.f,p[1])/.45f)*(k&1?.80f:.86f);f.up={a*dx,root(1-a*a),-a*dv};
+ }
+ return r;
+}
+usize Course::bytes(){return sizeof(Head)+(usize)most_*slotBytes()+256;}
+usize Course::scratch(){return World::scratch(worldSize())+128;}
+bool Course::make(Block&b,Block&t){
+ *this={};h=b.many<Head>(1);for(u8*&r:room)r=(u8*)b.take(slotBytes());shared=(u8*)t.take(World::scratch(worldSize())+64);if(b.failed||t.failed)return false;*h={};
+ // Once with nothing in it, so that all pointers are right whatever snapshot is copied in later.
+ const Gate none_{};for(i32 k=0;k<most_;k++)begin(k,none_);return true;
+}
+void Course::clear(){*h={};}
+// A place that is not in use is wiped before the next fence is put there, so nothing of it has to be kept.
+usize Course::keep(void*out)const{
+ u8*p=(u8*)out;std::memcpy(p,h,sizeof(Head));usize n=sizeof(Head);for(i32 k=0;k<most_;k++)if(h->one[k].gate){std::memcpy(p+n,room[k],slotBytes());n+=slotBytes();}return n;
+}
+void Course::back(const void*from){
+ const u8*p=(const u8*)from;std::memcpy(h,p,sizeof(Head));p+=sizeof(Head);for(i32 k=0;k<most_;k++)if(h->one[k].gate){std::memcpy(room[k],p,slotBytes());p+=slotBytes();}
+}
+void Course::mend(i32 i){h->fallen[i>>5]&=~(1<<(i&31));for(One&o:h->one)if(o.gate==i+1)o={};}
+void Course::begin(i32 k,const Gate&g){
+ // From nothing, so that not one bit is left of the fence that was here before.
+ std::memset(room[k],0,slotBytes());Block a(room[k],worldBytes()),b(room[k]+worldBytes(),slotBytes()-worldBytes()),t(shared,World::scratch(worldSize())+64);
+ Rules r;World&W=w[k];W.make(a,worldSize(),r,&t);y[k].make(b,yardSize);y[k].h->fine=8;if(g.width<=0)return;// twice as fine as a yard of many fences: here is only one, and four faults hang on it
+ const f32 rub=g.sand?.62f:.5f;const i32 floor_=W.add({.role=Role::Fixed});
+ W.attach(floor_,box({14,.5f,14}),{.stuff={.rub=rub*rub/paintRubs,.bounce=g.sand?.14f:.24f,.roll=g.sand?.02f:.009f},.kind=IsGround,.meets=~(u32)IsLeg,.at={{0,-.5f,0},still}});
+ y[k].build(W,planOf(g),home);EQ_ASSERT(W.h->count.lost==0);
+}
+Told Course::step(const Gate*g,i32 n,const Ridden&r){
+ Told t{};t.gate=none;
+ for(i32 i=0;i<n&&i<96;i++){
+  if(g[i].front+g[i].hung<1||!near(g[i],r)||!whole(i)||slot(i)>=0)continue;
+  // The one that has waited longest makes room.
+  i32 k=0;for(i32 j=0;j<most_;j++){if(!h->one[j].gate){k=j;break;}if(h->one[j].ticks>h->one[k].ticks)k=j;}
+  h->one[k]={i+1,0,0};begin(k,g[i]);
+ }
+ for(i32 k=0;k<most_;k++)if(h->one[k].gate){
+  One&o=h->one[k];const Gate&q=g[o.gate-1];World&W=w[k];Yard&Y=y[k];const bool by=near(q,r);o.ticks++;
+  // The space of the fence: x to the right, -z the way he jumps.
+  const auto in=[&](V3 a){return V3{a.x*q.dv+a.z*q.dx,a.y,-(a.x*q.dx-a.z*q.dv)};};
+  const V3 at{q.x,q.hills?q.base-r.land:0,-q.v};
+  if(by)for(i32 l=0;l<4;l++)Y.leg(W,l,in(r.foot[l].at-at),in(r.foot[l].up),r.foot[l].kg);else for(i32 l=0;l<4;l++)if(Y.legs[l].on)Y.leg(W,l,{},{},0,false);
+  Y.step(W,1.f/120);
+  V3 sum{0,0,0};f32 hard=0,behind=0;i32 touched=0,low=0;
+  for(i32 j=0;j<Y.h->saids;j++)if(Y.said[j].with<=WithLeg)hard=most(hard,Y.said[j].speed);
+  if(by)for(i32 l=0;l<4;l++){const Leg&e=Y.legs[l];sum+=e.got;if(!e.met)continue;((e.met&(1|8))?touched:low)|=1<<l;behind=most(behind,e.behind);}
+  const i32 now=Y.fence[0].down&~o.down;if(now){o.down|=now;h->fallen[(o.gate-1)>>5]|=1<<((o.gate-1)&31);}
+  if(now||(touched&&!t.down))t={o.gate-1,now,touched,{sum.x,sum.y,-sum.z},hard,behind,low};
+  else if(low&&t.gate<0)t={o.gate-1,0,0,{sum.x,sum.y,-sum.z},hard,behind,low};
+  if(!by&&W.h->count.awake==0)o={};
+ }
+ return t;
+}
+}

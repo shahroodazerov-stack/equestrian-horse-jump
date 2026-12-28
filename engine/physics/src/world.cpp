@@ -9,15 +9,18 @@ template<class T>static void take(Measure&m,T*&,i32 n){m.many<T>((usize)n);}
 template<class B>static void lay(B&b,World&w,const Size&s){
  take(b,w.h,1);take(b,w.body,s.bodies);take(b,w.part,s.parts);take(b,w.pair,s.pairs);take(b,w.touch,s.touches);take(b,w.joint,s.joints);take(b,w.table,bucketsFor(s.pairs));
  take(b,w.met,s.events);take(b,w.now,s.events);take(b,w.broke,s.events);
- take(b,w.moved,s.parts);take(b,w.awake,s.bodies);take(b,w.above,s.bodies);take(b,w.live,s.bodies+1);
+}
+template<class B>static void layScratch(B&b,World&w,const Size&s){
+ take(b,w.moved,s.parts);take(b,w.awake,s.bodies);take(b,w.above,s.bodies);take(b,w.live,s.bodies+1);take(b,w.row,roomFor(s.touches));take(b,w.jointRow,s.joints);take(b,w.colour,s.bodies+1);
 }
 usize World::bytes(const Size&s){
- Measure m;World w;lay(m,w,s);Tree::measure(m,s.parts);Tree::measure(m,s.parts);m.many<Row4>((usize)roomFor(s.touches));m.many<JointRow>((usize)s.joints);m.many<u64>((usize)s.bodies+1);return m.used+256;
+ Measure m;World w;lay(m,w,s);Tree::measure(m,s.parts);Tree::measure(m,s.parts);return m.used+256+scratch(s);
 }
-bool World::make(Block&b,const Size&s,const Rules&r){
+usize World::scratch(const Size&s){Measure m;World w;layScratch(m,w,s);return m.used+256;}
+bool World::make(Block&b,const Size&s,const Rules&r,Block*own){
  *this={};lay(b,*this,s);if(b.failed)return false;
  h->rules=r;h->room=s;h->fixed.make(b,s.parts);h->moving.make(b,s.parts);
- rowRoom=roomFor(s.touches);row=(Row4*)b.take(sizeof(Row4)*(usize)rowRoom);jointRow=(JointRow*)b.take(sizeof(JointRow)*(usize)s.joints);colour=(u64*)b.take(8*((usize)s.bodies+1));if(b.failed)return false;
+ Block&t=own?*own:b;layScratch(t,*this,s);rowRoom=roomFor(s.touches);if(b.failed||t.failed)return false;
  buckets=bucketsFor(s.pairs);for(i32 i=0;i<buckets;i++)table[i]=none;
  for(i32 i=0;i<s.bodies;i++)body[i].next=i+1<s.bodies?i+1:none;for(i32 i=0;i<s.parts;i++)part[i].next=i+1<s.parts?i+1:none;
  for(i32 i=0;i<s.pairs;i++)pair[i].next=i+1<s.pairs?i+1:none;for(i32 i=0;i<s.touches;i++)touch[i].next=i+1<s.touches?i+1:none;
@@ -31,14 +34,14 @@ i32 World::add(const BodyDef&d){
  b.parts=b.joints=b.nest=b.next=none;b.used=true;b.slender=huge;return i;
 }
 void World::remove(i32 i){
- Body&b=body[i];if(!b.used)return;while(b.parts!=none)detach(b.parts);while(b.joints!=none)unjoin(b.joints);
+ if(i<0)return;Body&b=body[i];if(!b.used)return;while(b.parts!=none)detach(b.parts);while(b.joints!=none)unjoin(b.joints);
  b.used=false;b.next=h->bodyFree;h->bodyFree=i;while(h->bodyTop>0&&!body[h->bodyTop-1].used)h->bodyTop--;
 }
 static f32 slenderOf(const Shape&s){
  switch(s.kind){case Kind::Ball:case Kind::Capsule:return s.round;case Kind::Pole:return least(s.half.x,s.half.y);case Kind::Box:return least(s.half.x,least(s.half.y,s.half.z));case Kind::Hull:return s.as.hull->ball;default:return huge;}
 }
 i32 World::attach(i32 i,const Shape&s,const PartDef&d){
- const i32 k=h->partFree;if(k<0){h->count.lost++;return none;}Body&b=body[i];if(hollow(s)&&b.role==Role::Free)return none;// only what cannot fall may be hollow
+ if(i<0||!body[i].used)return none;const i32 k=h->partFree;if(k<0){h->count.lost++;return none;}Body&b=body[i];if(hollow(s)&&b.role==Role::Free)return none;// only what cannot fall may be hollow
  Part&p=part[k];h->partFree=p.next;h->partTop=most(h->partTop,k+1);
  p={s,{d.at.p,unit(d.at.q)},d.stuff,d.density,d.margin,d.kind,d.meets,d.family,i,none,b.parts,d.owner,true,d.feels};b.parts=k;
  Tree&t=b.role==Role::Fixed?h->fixed:h->moving;p.leaf=t.add(grown(boxOfAny(s,b.at*p.local),b.role==Role::Fixed?0:h->rules.air),k,d.kind);
@@ -78,7 +81,7 @@ void World::wake(i32 i){
  Body&b=body[i];b.still=0;if(b.nest==none)return;const i32 n=b.nest;woke=true;
  for(i32 k=0;k<h->bodyTop;k++)if(body[k].used&&body[k].nest==n){body[k].nest=none;body[k].still=0;}
 }
-void World::sleep(i32 i){Body&b=body[i];if(b.role==Role::Fixed)return;b.nest=i;b.v=b.w={0,0,0};}
+void World::sleep(i32 i){if(i<0)return;Body&b=body[i];if(b.role==Role::Fixed)return;b.nest=i;b.v=b.w={0,0,0};}
 void World::push(i32 i,V3 p,V3 j){Body&b=body[i];if(b.role!=Role::Free)return;wake(i);b.v+=j*b.im;const Quat q=b.at.q*b.axes;b.w+=turn(q,mul(unturn(q,cross(p-b.c,j)),b.ii));}
 void World::pushOn(i32 i,V3 p,V3 f){Body&b=body[i];if(b.role!=Role::Free)return;wake(i);b.push+=f;b.turn+=cross(p-b.c,f);}
 V3 World::speedAt(i32 i,V3 p)const{return body[i].v+cross(body[i].w,p-body[i].c);}
@@ -95,6 +98,7 @@ u64 World::sum()const{
 }
 // ---- Joints -------------------------------------------------------------------------------------
 i32 World::join(const Joint&d){
+ if(d.a<0||d.b<0||d.a==d.b)return none;
  const i32 i=h->jointFree;if(i<0){h->count.lost++;return none;}Joint&j=joint[i];h->jointFree=j.nextA;h->jointTop=most(h->jointTop,i+1);j=d;j.used=true;j.broken=false;
  j.nextA=body[j.a].joints;body[j.a].joints=i;j.nextB=body[j.b].joints;body[j.b].joints=i;wake(j.a);wake(j.b);
  if(!j.meets)for(i32 k=0;k<h->pairTop;k++)if(pair[k].used){const i32 a=part[pair[k].a].body,b=part[pair[k].b].body;if((a==j.a&&b==j.b)||(a==j.b&&b==j.a))dropPair(k);}
@@ -155,9 +159,11 @@ void World::ask(i32 i){
   // They have hardly moved against each other since they were asked, so they touch in the same places. Only the gaps
   // are worked out anew, from how things were then, so no error adds up. This is every wing and every brick that stands.
   const Quat d=rel.q*back(p.rel.q);if((d.x*d.x+d.y*d.y+d.z*d.z)*4*square(most(least(A.role==Role::Fixed?huge:A.far,B.role==Role::Fixed?huge:B.far),.05f))<square(stirs)){
-   const V3 shift=rel.p-turn(d,p.rel.p);p.was=true;
+   const Quat both_=pa.q*back(p.turned);const V3 shift=rel.p-turn(d,p.rel.p);p.was=true;
+   // Two things that turn together lie as they lay, but up is somewhere else for them by now.
+   if((both_.x*both_.x+both_.y*both_.y+both_.z*both_.z)*4<square(.002f)){
    for(i32 k=p.first;k!=none;k=touch[k].next){Touching&t=touch[k];const V3 na=unturn(pa.q,t.n);for(i32 m=0;m<t.count;m++){Held&o=t.at[m];o.gap=o.first+dot(turn(d,o.on)+shift-o.on,na);}}
-   return;
+   return;}
   }
  }
  Patch q[patches];i32 n;
@@ -165,7 +171,7 @@ void World::ask(i32 i){
  if(p.hollow){n=flip?(hollow(a.shape)?0:touchHollow(b.shape,a.shape,inside(pb,pa),margin,q,patches)):touchHollow(a.shape,b.shape,inside(pa,pb),margin,q,patches);if(flip)swap(pa,pb);}
  else{eq::phys::touch(a.shape,b.shape,rel,margin,q[0],&p.hint);n=q[0].count>0;}
  p.was=p.on;if(p.feels){p.on=n>0;return;}
- i32 had=p.first;p.first=none;i32*end=&p.first;f32 deepest=huge;
+ i32 had=p.first;p.first=none;i32*end=&p.first;
  const Frame f(pa);const V3 ca=flip?B.c:A.c,cb=flip?A.c:B.c;
  for(i32 k=0;k<n;k++){
   const f32 ra=roundAt((flip?b:a).shape,q[k].n),rb=roundAt((flip?a:b).shape,unturn(pb.q,f.out(q[k].n)));
@@ -173,7 +179,7 @@ void World::ask(i32 i){
   t.n=nn*s;t.count=q[k].count;t.part=q[k].part;t.pair=i;t.fresh=true;
   t.rub=root(a.stuff.rub*b.stuff.rub);t.bounce=most(a.stuff.bounce,b.stuff.bounce);t.roll=most(a.stuff.roll,b.stuff.roll);t.twist=most(a.stuff.twist,b.stuff.twist);t.soft=a.stuff.soft>0&&b.stuff.soft>0?least(a.stuff.soft,b.stuff.soft):most(a.stuff.soft,b.stuff.soft);t.drift=turn(pb.q,b.stuff.drift)-turn(pa.q,a.stuff.drift);
   for(i32 m=0;m<t.count;m++){
-   Held&o=t.at[m];const Spot&c=q[k].at[m];const V3 w=f*c.p,d=nn*(.5f*c.gap),x=w-d-ca,y=w+d-cb;o.a=flip?y:x;o.b=flip?x:y;o.ra=flip?rb:ra;o.rb=flip?ra:rb;o.on=c.p;o.gap=o.first=c.gap;o.jn=0;o.top=o.struck=0;deepest=least(deepest,c.gap);
+   Held&o=t.at[m];const Spot&c=q[k].at[m];const V3 w=f*c.p,d=nn*(.5f*c.gap),x=w-d-ca,y=w+d-cb;o.a=flip?y:x;o.b=flip?x:y;o.ra=flip?rb:ra;o.rb=flip?ra:rb;o.on=c.p;o.gap=o.first=c.gap;o.jn=0;o.top=o.struck=0;
   }
   if(h->rules.warm)for(i32 z=had;z!=none;z=touch[z].next){
    Touching&g=touch[z];if(dot(g.n,t.n)<.95f)continue;
@@ -186,7 +192,7 @@ void World::ask(i32 i){
   }
  }
  while(had!=none){const i32 k=had;had=touch[k].next;touch[k].used=false;touch[k].next=h->touchFree;h->touchFree=k;}
- p.on=p.first!=none;p.kept=!p.hollow;p.rel=rel;(void)deepest;
+ p.on=p.first!=none;p.kept=!p.hollow;p.rel=rel;p.turned=flip?pb.q:pa.q;
 }
 void World::meet(){
  // Whoever wakes up needs all of his touches in this very step, also those that have already been passed over: a pole

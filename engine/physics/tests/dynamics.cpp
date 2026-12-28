@@ -41,6 +41,13 @@ TEST("bodies: a tower of twelve stands, a pyramid too"){
  Room r;r.floor();i32 last=0;for(i32 i=0;i<12;i++)last=r.thing(box({.25f,.25f,.25f}),{0,.25f+.5f*i,0});r.run(4);NEAR(r[last].at.p.y,.25f+.5f*11,.04);NEAR(r[last].at.p.x,0,.02);IS(r.w.asleep(last));
  Room p;p.floor();i32 top=0;for(i32 y=0;y<8;y++)for(i32 x=0;x<8-y;x++)top=p.thing(box({.25f,.25f,.25f}),{(x-.5f*(7-y))*.52f,.25f+.5f*y,0});p.run(4);NEAR(p[top].at.p.y,.25f+3.5f,.03);NEAR(p[top].at.p.x,0,.03);
 }
+TEST("bodies: a box on a board that is tipped slides when friction says so"){
+ for(f32 rub:{.3f,.5f,.8f}){
+  Room r;const i32 b=r.w.add({.role=Role::Led,.at={{0,1,0},still}});r.w.attach(b,box({2,.05f,1}),{.stuff={.rub=rub}});const i32 x=r.thing(box({.1f,.1f,.1f}),{0,1.15f,0},still,{.stuff={.rub=rub}});r.run(.5f);
+  f32 a=0,at=0;for(i32 k=0;k<120*12&&at==0;k++){a+=.1f/120;const Quat q=about({0,0,1},a);r.w.lead(b,{{0,1,0},q},1.f/120);r.w.step(1.f/120);const V3 o=unturn(q,r[x].at.p-V3{0,1,0});if(positive(o.x)>.004f)at=a;}
+  const f32 want=arctan(rub,1.f);std::printf("       friction %.1f lets go at %.1f degrees, the book says %.1f\n",rub,at*180/pi,want*180/pi);IS(at>want-.02f);IS(at<want+.04f);// while it gathers those 4 mm the board tips on by 1.6 degrees
+ }
+}
 TEST("bodies: poles come to rest on uneven land, on it and not in it"){
  std::vector<f32> hs(65*65);for(i32 i=0;i<65*65;i++)hs[(usize)i]=.09f*sine(.9f*(f32)(i%65))*cosine(.6f*(f32)(i/65))+.02f*(f32)(i%65);Land l;l.height=hs.data();l.wide=l.deep=65;l.step=.5f;l.corner={-16,0,-16};l.bounds();
  Room r;const i32 f=r.w.add({.role=Role::Fixed});r.w.attach(f,land(&l),{.stuff={.rub=.6f,.roll=.02f}});Chance c(5);std::vector<i32> p;

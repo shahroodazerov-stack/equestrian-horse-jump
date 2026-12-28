@@ -61,7 +61,7 @@ struct Touching{
 };
 // given: newton seconds that b got from a in the whole step, rubbing included.
 constexpr i32 patches=4;
-struct Pair{i32 a,b,next;i32 first;Hint hint;bool used,on,feels,hollow,was,kept;u32 asked;Pose rel;};// a<b by part. on: they touch. rel: how b lay for a when they were last asked, if kept
+struct Pair{i32 a,b,next;i32 first;Hint hint;bool used,on,feels,hollow,was,kept;u32 asked;Pose rel;Quat turned;};// a<b by part. on: they touch. rel: how b lay for a when they were last asked, if kept, and turned: how a lay in the world
 
 struct Met{i32 a,b;V3 p,n;f32 speed;f32 force;};  // parts. speed towards each other, force: newton seconds that they gave each other in the step
 struct Now{i32 a,b;bool begins,feels;};
@@ -89,8 +89,10 @@ struct World{
  Met*met=nullptr;Now*now=nullptr;Broke*broke=nullptr;
  i32*moved=nullptr;i32 moves=0;i32*awake=nullptr;i32*above=nullptr;struct Live*live=nullptr;struct Row4*row=nullptr;struct JointRow*jointRow=nullptr;u64*colour=nullptr;i32 rows=0,rowRoom=0;f32 span=0;// only within a step
 
- static usize bytes(const Size&s);
- bool make(Block&b,const Size&s,const Rules&r={});
+ // What a step only needs while it runs is a third of it. It can lie in a block of its own, which several worlds may
+ // share and no snapshot has to hold. Without one it lies behind the rest.
+ static usize bytes(const Size&s);static usize scratch(const Size&s);
+ bool make(Block&b,const Size&s,const Rules&r={},Block*scratch=nullptr);
 
  i32 add(const BodyDef&d);
  void remove(i32 body);

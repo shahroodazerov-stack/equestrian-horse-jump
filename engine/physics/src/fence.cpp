@@ -2,7 +2,7 @@
 namespace eq::phys{
 // ---- Plans --------------------------------------------------------------------------------------
 // A pole ends 8 cm behind the inner side of the wing, and the upright of the wing begins 1.4 cm behind that.
-constexpr f32 past=.081f,cupAt=.027f,stands_=.153f,column=.058f,apart_=.305f;
+constexpr f32 cupPlay=.0015f,past=.081f,cupAt=.027f,stands_=.153f,column=.058f,apart_=.305f;
 static void pole(FencePlan&p,f32 y,f32 z,i32 plane,f32 cup,f32 lets){RailPlan r;const f32 x=.5f*p.wide+past;r.a={-x,y,z};r.b={x,y,z};r.plane=plane;r.cup=cup;r.lets=lets;p.rail.add(r);}
 static void pair(FencePlan&p,f32 z,f32 high){StandPlan s;s.high=most(wingHigh,high+.15f);for(i32 e=-1;e<=1;e+=2){s.at={(f32)e*(.5f*p.wide+stands_),0,z};p.stand.add(s);}}
 static void front(FencePlan&p,f32 top,i32 poles){for(i32 i=0;i<poles&&top-apart_*(f32)i>.12f;i++)pole(p,top-poleRound-apart_*(f32)i,.045f*(f32)i,0,cupFront,huge);}
@@ -72,8 +72,9 @@ void Yard::hang(World&w,i32 k,i32 end,i32 s){
   q.at={seat*V3{0,-low-cupWire,0},seat.q};c.part[n++]=w.attach(stand[s].body,box({.5f*cupWide,cupWire,.5f*p.thick+.006f},.001f),q);
   for(i32 e=-1;e<=1;e+=2)wire(-low+p.cup-cupWire,(f32)e*(.5f*p.thick+cupWire+.002f));
  }else{
-  // The two rims carry it: a cup is as wide as the pole, so its floor adds nothing to them. To get out it must climb one.
-  const f32 y=low-p.cup+cupWire,l=low+cupWire,z=root(most(1e-6f,l*l-y*y));for(i32 e=-1;e<=1;e+=2)wire(-y,(f32)e*z);
+  // It lies on the floor of the cup with a little room to both sides, as the FEI asks: a cup is wider than the pole. To
+  // get out it must climb a rim. Without a floor a leg that presses it down would press it against the rim and hold it in.
+  const f32 y=low-p.cup+cupWire,l=low+cupWire,z=root(most(1e-6f,l*l-y*y))+cupPlay;wire(-l,0);for(i32 e=-1;e<=1;e+=2)wire(-y,(f32)e*z);
  }
 }
 void Yard::place(World&w,i32 f,const FencePlan&p){
@@ -106,7 +107,7 @@ void Yard::place(World&w,i32 f,const FencePlan&p){
   }
  }
  for(i32 i=0;i<p.block.n;i++){
-  const BlockPlan&s=p.block[i];const i32 k=F.block+i,b=w.add({.role=s.kg>0?Role::Free:Role::Fixed,.at=at*Pose{s.at,about({0,1,0},s.turn)},.owner=f});block[k]=b;PartDef d;d.kind=IsBlock;d.meets=IsRail|IsStand|IsGround|IsBlock|IsLeg|IsBody|IsThing;d.stuff=wood;d.owner=k;
+  const BlockPlan&s=p.block[i];const i32 k=F.block+i,b=w.add({.role=s.kg>0?Role::Free:Role::Fixed,.at=at*Pose{s.at,about({0,1,0},s.turn)},.owner=f});block[k]=b;PartDef d;d.kind=IsBlock;d.meets=(IsRail|IsStand|IsGround|IsBlock|IsLeg|IsBody|IsThing)&s.meets;d.stuff=wood;d.owner=k;
   d.density=s.kg>0?s.kg/(8*s.half.x*s.half.y*s.half.z):500;w.attach(b,box(s.half,.008f),d);
  }
  // It stands. Until somebody comes nothing of it is worked out.
@@ -180,7 +181,7 @@ void Yard::listen(World&w,f32){
 }
 void Yard::step(World&w,f32 dt){
  h->saids=0;const bool fine=near(w);const i32 n=fine?h->fine:1,had=w.h->rules.slices;const f32 s=dt/(f32)n;if(fine)w.h->rules.slices=most(1,had/2);
- for(i32 i=0;i<h->room.legs;i++)if(legs[i].on){Leg&l=legs[i];l.got={0,0,0};if(l.since<99)l.since++;w.body[l.body].at.q=along(l.up);w.body[l.body].w={0,0,0};}
+ for(i32 i=0;i<h->room.legs;i++)if(legs[i].on){Leg&l=legs[i];l.got={0,0,0};l.met=0;if(l.since<99)l.since++;w.body[l.body].at.q=along(l.up);w.body[l.body].w={0,0,0};}
  for(i32 k=0;k<n;k++){
   for(i32 i=0;i<h->room.legs;i++)if(legs[i].on){
    // As long as nothing has met it, it is where the horse puts it. After a blow the horse brings it back with what
@@ -191,8 +192,9 @@ void Yard::step(World&w,f32 dt){
   }
   w.step(s);strain(w,s);listen(w,s);
   for(i32 i=0;i<w.h->pairTop;i++){
-   const Pair&p=w.pair[i];if(!p.used||!p.on)continue;const bool a=w.part[p.a].kind==IsLeg;if(!a&&w.part[p.b].kind!=IsLeg)continue;Leg&l=legs[w.part[a?p.a:p.b].owner];
-   for(i32 t=p.first;t!=none;t=w.touch[t].next){const V3 g=w.touch[t].given;if(size2(g)>0){l.got+=g*(a?-1.f:1.f);l.since=0;}}
+   const Pair&p=w.pair[i];if(!p.used||!p.on)continue;const bool a=w.part[p.a].kind==IsLeg;if(!a&&w.part[p.b].kind!=IsLeg)continue;Leg&l=legs[w.part[a?p.a:p.b].owner];const Part&o=w.part[a?p.b:p.a];
+   const u8 kind=o.kind==IsRail?(rail[o.owner].plan.held==Held_::Lies?2:1):o.kind==IsBlock?4:8;
+   for(i32 t=p.first;t!=none;t=w.touch[t].next){const V3 g=w.touch[t].given;if(size2(g)>0){l.got+=g*(a?-1.f:1.f);l.since=0;l.met|=kind;}}
   }
  }
  for(i32 i=0;i<h->room.legs;i++)if(legs[i].on)legs[i].behind=size(legs[i].to-w.body[legs[i].body].at.p);

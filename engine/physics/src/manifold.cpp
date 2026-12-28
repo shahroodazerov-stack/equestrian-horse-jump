@@ -75,7 +75,7 @@ static i32 poleOnLand(const Land&l,const Shape&b,const Pose&rel,f32 margin,Patch
  if(least(e.y,e.y+w.y)-r-margin>l.corner.y+l.high)return 0;
  struct Heap{V3 n;Many m;f32 deep;};Heap g[4];i32 heaps=0;
  const auto ask=[&](f32 t){
-  const V3 p=e+w*t;if(!l.over(p.x,p.z))return;const f32 y=l.level(p.x,p.z),k=.35f*step;if(p.y-y-r>margin*1.5f||p.y-y<-l.thick)return;
+  const V3 p=e+w*t;if(!l.over(p.x,p.z))return;const f32 y=l.level(p.x,p.z),k=.35f*step;if(p.y-y>2*(r+margin)||p.y-y<-l.thick)return;
   const f32 x0=l.level(p.x-k,p.z),x1=l.level(p.x+k,p.z),z0=l.level(p.x,p.z-k),z1=l.level(p.x,p.z+k);const V3 n=unit(V3{x0-x1,2*k,z0-z1});
   const f32 a=dot(n,u),round=b.kind==Kind::Pole?r*root(most(0.f,1-a*a)):r,gap=(p.y-y)*n.y-round;if(gap>margin)return;
   i32 q=none;for(i32 i=0;i<heaps;i++)if(dot(g[i].n,n)>.985f){q=i;break;}

@@ -37,7 +37,7 @@ struct RailPlan{
  i32 plane=0;                         // 0 front, 1 back, for the faults
 };
 struct StandPlan{V3 at{0,0,0};f32 turn=0,high=wingHigh,kg=wingKg,foot=wingFoot;f32 panel=.6f;bool post=false;};// where the upright stands. panel: how far the wing reaches outwards. post: driven into the ground
-struct BlockPlan{V3 at{0,0,0},half{.2f,.1f,.12f};f32 kg=6,turn=0;};         // kg 0: does not give (the box of a wall, a cask, the rim of a liverpool)
+struct BlockPlan{V3 at{0,0,0},half{.2f,.1f,.12f};f32 kg=6,turn=0;u32 meets=~0u;};         // kg 0: does not give (the box of a wall, a cask, the rim of a liverpool)
 struct FencePlan{
  static constexpr i32 rails=12,stands=6,blocks=48;
  Few<RailPlan,rails> rail;Few<StandPlan,stands> stand;Few<BlockPlan,blocks> block;
@@ -56,7 +56,7 @@ struct Rail{i32 body=none,part=none,fence=none;RailPlan plan;i32 cup[2]={none,no
 struct Cup{i32 stand=none,part[3]={none,none,none},rail=none,end=0;V3 seat;f32 lets=huge,load=0;bool gone=true;};// seat: in the space of the stand, where the middle of the rail lies
 struct Stand{i32 body=none,fence=none;};
 struct Fence{Pose at;i32 rail,stand,block;f32 wide,reach;V3 middle;bool used=false;i32 down;FencePlan plan;};// down: a bit for each plane that has lost its top rail
-struct Leg{i32 body=none,part=none;V3 to,up;f32 kg;V3 got;f32 behind;i32 since=99;bool on=false,fresh=true;};// got: newton seconds that it got from fences in the last tick. behind: metres
+struct Leg{i32 body=none,part=none;V3 to,up;f32 kg;V3 got;f32 behind;i32 since=99;bool on=false,fresh=true;u8 met=0;};// met: what pushed it in the last tick, 1 a rail of the fence, 2 one that lies on the ground, 4 a block, 8 a wing. got: newton seconds that it got from fences in the last tick. behind: metres
 struct Said{i32 what,with;V3 p;f32 speed,force;i32 fence;};// what: a rail. with: another one, or one of the numbers below
 enum:i32{WithGround=-1,WithCup=-2,WithStand=-3,WithBlock=-4,WithLeg=-10};// -10-i: leg i
 

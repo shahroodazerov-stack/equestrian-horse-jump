@@ -1,0 +1,51 @@
+// The fences of a whole course for a riding: which ones the four feet of the ridden horse meet, what falls, and what he
+// feels of it. It stands behind the same door as sim/world/over.h, which the ridings so far were ridden with: the same
+// gates in, the same words out. So a new riding can take this one instead, and the page builds the gates for both.
+//
+//   Course c;c.make(state,scratch);
+//   Told t=c.step(gates,n,ridden(s));      // once a tick
+//   if(t.down)...                          // gate t.gate has lost a rail
+//   n=c.keep(out);c.back(out);             // a snapshot, 24 bytes wherever no fence is near, and 100 KB at one
+//
+// Only the fence that he is at is worked out, and the one before it as long as something of it still rolls. Each begins
+// anew from its gate, so what happens at a fence hangs on nothing that was ridden before it.
+//
+// A riding that is finished must keep the engine that it was finished with, as it keeps its own numbers.
+#pragma once
+#include "physics/fence/fence.h"
+namespace eq::phys{
+// Word for word over::Gate. x, v: the middle of the front plane on the plan of the course. dx, dv: the way he jumps.
+struct Gate{f32 x,v,dx,dv,width,spread,height;i32 front,back;f32 room;i32 sand;f32 base;i32 hills;
+ i32 hung;struct Board{f32 y,tall,thick,mass;}board[3];
+ f32 bodyZ,bodyDeep,hard;i32 lying;f32 line[3][6];i32 whirls;};
+static_assert(sizeof(Gate)==49*4);
+FencePlan planOf(const Gate&g);           // the fence that stands there, x to the right of him and -z the way he goes
+
+struct Ridden{f32 x,v,yaw,land;struct Foot{V3 at,up;f32 kg;}foot[4];};// at: x to the right of the plan, height over the ground under him, -v. up: the way up the bone
+Ridden ridden(const f32*s);               // from what the ridings write down in every tick
+struct Told{
+ i32 gate;                                // that he touched or that lost a rail in this tick, -1 none
+ i32 down;                                // 1 the front plane, 2 the back one, 3 both: gone in this tick
+ i32 touched;                             // a bit for each leg
+ V3 blow;                                 // newton seconds that the horse gets back: x right, y up, z the way of the jump
+ f32 hard,behind;                         // the fastest meeting of a leg and a pole, m/s. How far a leg has been put behind its way, m
+ i32 low;                                 // a bit for each leg that met something on the ground and no pole of the fence
+};
+struct Course{
+ static constexpr i32 most_=2;            // poles of A may still roll when he comes to B
+ struct One{i32 gate,down,ticks;};        // gate from 1, 0 for none
+ struct Head{One one[most_];i32 fallen[3];}*h=nullptr;
+ World w[most_];Yard y[most_];u8*room[most_]={};u8*shared=nullptr;
+ static usize bytes(),scratch();
+ bool make(Block&state,Block&scratch);
+ void clear();
+ usize keep(void*out)const;void back(const void*from);// at most bytes()
+ Told step(const Gate*g,i32 n,const Ridden&r);
+ bool whole(i32 i)const{return !(h->fallen[i>>5]>>(i&31)&1);}
+ void mend(i32 i);                        // the builders have put it up again
+ i32 lost()const{i32 n=0;for(const World&W:w)n+=W.h->count.lost;return n;}// something had no room
+ i32 slot(i32 gate)const{for(i32 k=0;k<most_;k++)if(h->one[k].gate==gate+1)return k;return none;}
+private:
+ void begin(i32 k,const Gate&g);
+};
+}
