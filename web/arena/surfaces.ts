@@ -27,7 +27,7 @@ const looks={
  steel:{tile:2,deep:.8,metal:0,lie:'along',rain:.22,tread:.35},
  concrete:{tile:2.5,deep:1.1,metal:0,lie:'upright',rain:.85,tread:.8},
  precast:{tile:1,deep:1,metal:0,lie:'upright',rain:.7,tread:1},
- zinc:{tile:.5,deep:1,metal:.4,lie:'along',rain:.25,tread:.3},
+ zinc:{tile:.2,deep:1,metal:.4,lie:'along',rain:.25,tread:.3},
  sheet:{tile:1,deep:1,metal:.12,lie:'across',rain:.35,tread:.35},
  canvas:{tile:3,deep:1,metal:0,lie:'across',rain:.3,tread:.35},
  timber:{tile:1,deep:.8,metal:0,lie:'along',rain:.4,tread:.5},
@@ -157,10 +157,10 @@ function made(low:boolean){
      float tide=.25+.75*va_(vec2(way*.6,3.7))+.35*va_(vec2(way*2.9,8.1)),damp=smoothstep(tide,tide*.35,at_.y)*step(-.6,at_.y);
      diffuseColor.rgb*=mix(vec3(1.),vec3(.66,.68,.60),damp*.75*old_);
      if(kind_==${names.indexOf('render')}){
-      // Where it fell off it was filled and painted again, never in quite the same white.
+      // Where it fell off it was filled and painted again, never in quite the same white. Its rim shows only here and there.
       float p=va_(vec2(way*.42+floor(at_.x*.02)*7.,at_.y*.55))*.62+va_(vec2(way*1.9,at_.y*2.3))*.27+va_(vec2(way*7.,at_.y*7.))*.11,q=smoothstep(.665,.675,p),q2=smoothstep(.31,.30,p);
       diffuseColor.rgb*=mix(vec3(1.),vec3(.90,.895,.875),q*old_)*mix(vec3(1.),vec3(1.05,1.045,1.03),q2*old_);
-      float edge=smoothstep(.018,.0,abs(p-.67))*fine_;diffuseColor.rgb*=1.-.16*edge*old_;
+      float edge=smoothstep(.018,.0,abs(p-.67))*fine_*smoothstep(.42,.78,va_(vec2(way*1.3+3.,at_.y*1.7)));diffuseColor.rgb*=1.-.13*edge*old_;
      }else if(kind_==${names.indexOf('brick')}){
       // Patches laid again with other bricks, and the odd one that was fired too long.
       float row=floor(at_.y*14.),col=floor(way*4.8+.5*mod(row,2.));float p=va_(vec2(col*.14+row*.013,row*.075));float one=ha_(vec2(col,row));

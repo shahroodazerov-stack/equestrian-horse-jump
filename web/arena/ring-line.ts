@@ -62,7 +62,7 @@ const makes:Record<string,(q:Ask)=>void>={
  // What the tour carries with it: a box of sheet in the paint of the show on two white feet, with a horseshoe on both faces, and on its
  // corner a small plate with the word.
  crate(q){const {k,text,a}=q,ink=dark(a)?white:painted(0x1b2c55);for(const s of [-1,1])k.box(painted(0xf1efe8,{wear:.5}),s*.32,.045,0,.14,.09,.52,{b:.01});k.box(painted(a,{rough:.45,wear:.3}),0,.47,0,.88,.76,.22,{b:.006})
-  k.box(painted(0xf4f3ee,{wear:.3}),.19,.935,0,.40,.17,.03,{b:.002});both(k,()=>word(k,text,black,0,.935,.017,.33,.085));for(const e of [0,PI])k.in(0,0,0,()=>{k.cut(ink,[...arc(0,.50,.17,.19,-.9,PI+.9,20),...arc(0,.50,.115,.135,PI+.9,-.9,20)],.112,.004,{b:0});k.box(ink,0,.20,.112,.62,.018,.004,{b:0})},{ry:e})},
+  k.box(painted(0xf4f3ee,{wear:.3}),.19,.935,0,.40,.17,.03,{b:.002});for(const e of [0,PI])k.in(0,0,0,()=>word(k,text,black,e?-.19:.19,.935,.017,.33,.085),{ry:e});for(const e of [0,PI])k.in(0,0,0,()=>{k.cut(ink,[...arc(0,.50,.17,.19,-.9,PI+.9,20),...arc(0,.50,.115,.135,PI+.9,-.9,20)],.112,.004,{b:0});k.box(ink,0,.20,.112,.62,.018,.004,{b:0})},{ry:e})},
  // A white spar with a yard, signal flags and a ring of rope round the word.
  mast(q){const {k,text,end,a,b,c}=q;k.turn(iron(0x2a2d31),[[.26,0],[.26,.04],[.08,.08],[.07,.20]],0,0,0,{n:14});k.rod(white,[0,.08,0],[0,2.55,0],.045,.032,10);k.ball(gilt(),0,2.60,0,.055,10);k.rod(M('oak',0x9a6a3c),[-.52,2.12,0],[.52,2.12,0],.022,.022,7)
   for(const [i,s] of [-1,1].entries())for(let j=0;j<2;j++){const y=1.99-j*.26,m=M('canvas',[a,b,c,0xf6f3ea][(i*2+j)%4],{rough:.8,glow:.12});k.rod(white,[s*.44,2.12,0],[s*.44,y-.12,0],.006,.006,4);k.cut(m,[[s*.44,y+.10],[s*.70,y+.03],[s*.70,y-.05],[s*.44,y-.10]],.0,.008,{b:0})}
