@@ -120,6 +120,7 @@ export function loadFine(id:number){
 }
 // The full dome of a strong machine. It opens with the plate and takes the sharp picture when that is there.
 export function sharpen(mat:T.ShaderMaterial,p:Plate){
+ mat.defines={...mat.defines,EVEN:''}
  if(!fineOf[p.id])return
  const blank=new T.DataTexture(new Uint8Array(4),1,1);blank.needsUpdate=true
  mat.defines={...mat.defines,FINE:''};const u=Object.assign(mat.uniforms,{fine:{value:blank as T.Texture},fineOn:{value:0},fineTurn:{value:fineOf[p.id][0]==='-'?-1:1}});let gone=false
@@ -252,14 +253,26 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
    uniform sampler2D fine;uniform float fineOn,fineTurn;
    #endif
    ${driftShader}
+   // Open blue changes so slowly that one step of eight bits is a stripe as wide as a hand in the picture. Where the sky round a
+   // point is all but the same it is the mean of four places nearby, each pixel with others of its own; clouds stay as they are.
+   #ifdef EVEN
+   vec3 taken(sampler2D s,vec2 at){
+    vec3 a=texture2D(s,at).rgb;float n=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),w=6.2831853*n;
+    vec2 px=1./vec2(textureSize(s,0)),d=vec2(cos(w),sin(w))*(9.+17.*fract(n*7.3)),q=vec2(-d.y,d.x);d*=px;q*=px;
+    vec3 m=.25*(texture2D(s,at+d).rgb+texture2D(s,at-d).rgb+texture2D(s,at+q).rgb+texture2D(s,at-q).rgb),o=abs(m-a);
+    return mix(m,a,smoothstep(.007,.018,max(o.r,max(o.g,o.b))));
+   }
+   #else
+   vec3 taken(sampler2D s,vec2 at){return texture2D(s,at).rgb;}
+   #endif
    vec3 skyAt(vec3 d){
     float t=clamp(asin(clamp(d.y,0.,1.))/1.5707963,0.,1.);
     float e=t/(bias*(1.-t)+1.);
     float u=fract((atan(d.z,d.x)-azimuth)/6.2831853);
-    vec3 c=decode(texture2D(plate,vec2(u,max(.0008,e))).rgb);
+    vec3 c=decode(taken(plate,vec2(u,max(.0008,e))));
     #ifdef FINE
     float v=e*${(1/fineTop).toFixed(5)},near=fineOn*smoothstep(1.,.86,v);
-    if(near>0.)c=mix(c,decode(texture2D(fine,vec2(u*fineTurn,max(.0007,v))).rgb),near);
+    if(near>0.)c=mix(c,decode(taken(fine,vec2(u*fineTurn,max(.0007,v)))),near);
     #endif
     return c;
    }
@@ -272,7 +285,7 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
      float up_=asin(clamp(d.y,0.,1.))*57.29578,x_=fract((atan(d.z,d.x)-azimuth)/6.2831853)*64.-.5,k_=clear*.92*exp(-up_/11.);
      vec3 V=mix(texture2D(veil,vec2((floor(x_)+.5)/64.,.5)).rgb,texture2D(veil,vec2((floor(x_)+1.5)/64.,.5)).rgb,fract(x_)),q=max((c-V*k_)/(1.-k_),c*.6);
      // Light that came through so much air is yellow and rose in the plate. A cloud over the woods is white and grey.
-     float g_=dot(q,vec3(.2126,.7152,.0722)),blue_=smoothstep(1.15,1.6,q.b/max(q.r,.001));q=mix(q,vec3(.94,1.,1.125)*g_,(1.-blue_)*clear*.85*exp(-up_/16.));
+     float g_=dot(q,vec3(.2126,.7152,.0722)),blue_=smoothstep(1.15,1.6,q.b/max(q.r,.001));q=mix(q,vec3(.94,1.,1.125)*g_,(1.-blue_)*clear*.85*exp(-up_/30.));
      c=mix(q,vec3(.97,1.,1.12)*dot(V,vec3(.2126,.7152,.0722))*1.22,clear*.9*(1.-smoothstep(0.,10.,up_)));
     }
     // Round the mean of a plate, one over pi: the ground gets the same light.
