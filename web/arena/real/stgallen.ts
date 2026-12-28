@@ -230,7 +230,7 @@ function edge(s:Stage,line:Line,screens:NonNullable<Built['screens']>){
 }
 // ---- over the motorway: the two bridges for those who come on foot, and the stadium ----
 function beyond(s:Stage){
- const {k,end}=works(s,331,[512,256]),{b,low}=k,steel=paint('steel',0x66717a),deck=paint('concrete',0x9b9d9a)
+ const {k,end}=works(s,331,[1024,128]),{b,low,print}=k,steel=paint('steel',0x66717a),deck=paint('concrete',0x9b9d9a)
  const bridge=(A:P3,C:P3,w:number,h:number)=>{const L=hypot(C[0]-A[0],C[2]-A[2]),d:P3=[(C[0]-A[0])/L,(C[1]-A[1])/L,(C[2]-A[2])/L],q=(t:number,o:number,v:number):P3=>[A[0]+d[0]*t-d[2]*o,A[1]+d[1]*t+v,A[2]+d[2]*t+d[0]*o],n=round(L/(low?8:4.2))
   b.bar(deck,q(0,0,-.2),q(L,0,-.2),w,.4,false);for(const o of [-w/2,w/2]){b.bar(steel,q(0,o,0),q(L,o,0),.36,.5,false);b.bar(steel,q(0,o,h),q(L,o,h),.34,.42,false);for(let i=0;i<=n;i++){const t=L*i/n;b.bar(steel,q(t,o,0),q(t,o,h),.2,.2,false);if(i<n)b.bar(steel,q(i%2?L*(i+1)/n:t,o,0),q(i%2?t:L*(i+1)/n,o,h),.16,.16,false)}}
   for(let i=0;i<=n;i++)b.bar(steel,q(L*i/n,-w/2,h),q(L*i/n,w/2,h),.16,.2,false);for(const t of [L*.04,L*.5,L*.96])for(const o of [-w*.32,w*.32]){const p=q(t,o,-.4);b.bar(paint('concrete',0xa9aaa5),[p[0],-1,p[2]],p,.8,.8,false)}}
@@ -249,6 +249,9 @@ function beyond(s:Stage){
   // The flat roof with its dark edge, on it machines and a few poles.
   for(let i=0;i+1<edge.length;i++){const e=edge[i],g=edge[i+1];b.quad(dark,at(e,22.2,.5),at(g,22.2,.5),at(g,23.6,.7),at(e,23.6,.7));b.quad(paint('sheet',0x8d9396),at(e,23.6,.7),at(g,23.6,.7),f.at(g[0]*.8,25.2,g[1]-20),f.at(e[0]*.8,25.2,e[1]-20))}
   if(!low)for(let i=0;i<26;i++){const u=-half+8+i*4.6;b.pipe(P.zinc(),[f.at(u,23.4,4.4),f.at(u,25.6+.8*lot([i,1,1],2),4.4)],.06,4)}
+  // On the edge of its roof the name, in thin silver letters as high as a man can reach twice, set so wide apart that one reads it letter by letter.
+  if(!low){print.cut=true;const n=print.face('stadium',1024,60,(c,w_,h)=>{c.clearRect(0,0,w_,h);c.fillStyle='#c9ced2';c.textAlign='center';c.textBaseline='alphabetic';c.font=`italic 500 ${h*.92}px "Archivo Variable",Archivo,sans-serif`;[...'gründenmoos'].forEach((q,i)=>c.fillText(q,w_*(i+.5)/11,h*.74))}),u0=-w*.72,u1=w*.70;
+   print.quad(f.at(u0,22.0,o+.3),f.at(u1,22.0,o+.3),f.at(u1,25.2,o+.3),f.at(u0,25.2,o+.3),n);for(let i=0;i<11;i++){const u=u0+(u1-u0)*(i+.5)/11;b.pipe(rib,[f.at(u,22.1,o),f.at(u,24.0,o+.1)],.05,4)}}
   // The arcade under it, far longer than the house, with a dark opening in every bay.
   f.box(stone,-104,half+26,-1,5.3,-30,1.6,'b');for(let i=0,n=low?20:46;i<n;i++){const u=-102+i*(half+126)/n;f.box(hole,u+.7,u+(half+126)/n-.9,.2,4.1,1.55,1.66,'k')}f.box(grey,-104.2,half+26.2,5.1,5.6,-30,2.2,'')
   // To the left of it the large hall in blue, a plain box on the same base.
