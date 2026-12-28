@@ -96,6 +96,8 @@ void layAll(Locks& l) {
   F4 *cx = l.x, *cy = l.y, *cz = l.z, *slid = l.slid;
   const f32* W_ = in.wave;
   const F4 one = F4(1.f), nought = F4::zero();
+  BarWide bar[bars];
+  for (int i = 0; i < bars; i++) bar[i] = BarWide(in.bar[i]);
   for (int b = 0; b < l.blocks; b++) {
     const F4* own = l.own + OWN * b;
     const I4 line = l.line[2 * b + (ropes ? 0 : 1)];
@@ -172,7 +174,7 @@ void layAll(Locks& l) {
       const F4* k = K + each * j;
       cx[j] = cx[j] - slid[j];
       const B4 loose = k[H] >= F4(.06f);
-      if (any(loose)) cz[j] = select(loose, pass(in.bar, cx[j], cy[j], cz[j], k[R]), cz[j]);
+      if (any(loose)) cz[j] = select(loose, pass(bar, cx[j], cy[j], cz[j], k[R]), cz[j]);
     }
     for (int j = 0; j <= n; j++, K += each) {
       const V3x4 u = l.u[j], v = l.v[j], p{cx[j], cy[j], cz[j]};

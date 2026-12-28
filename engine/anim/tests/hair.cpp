@@ -33,7 +33,9 @@ struct Yard {
     h.init(heap);
     for (auto& r : h.flesh) r = {Vec3(-.45f, 1.1f, 0), Vec3(-.45f, 1.1f, 0), .2f};
   }
-  ~Yard() { heap.free(h.past, sizeof(Hanging::Kept) * Hanging::most), heap.free(h.was, sizeof(F4) * Hanging::lines * Hanging::ropes * Hanging::points); }
+  ~Yard() {
+    heap.free(h.past, sizeof(Hanging::Kept) * Hanging::most), heap.free(h.was, sizeof(F4) * Hanging::lines * Hanging::ropes * Hanging::points);
+  }
   // He looks along x, which is a heading of a quarter turn: his own frame is that of the world.
   void at(f64 clock) {
     f64 m[16] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, f64(speed) * clock, 0, 0, 1};

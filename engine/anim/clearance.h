@@ -9,20 +9,32 @@ struct Bar {
   f32 ax, ay, az, dx, dy, dz, inverse, radius, taper, side;
 };
 constexpr int bars = 6;
-EQ_INLINE F4 pass(const Bar* list, F4 x, F4 y, F4 z, F4 r) {
+// The same in all four lanes, once for a picture.
+struct BarWide {
+  F4 ax, ay, az, dx, dy, dz, inverse, radius, taper, side;
+  BarWide() = default;
+  explicit BarWide(const Bar& b)
+      : ax(b.ax), ay(b.ay), az(b.az), dx(b.dx), dy(b.dy), dz(b.dz), inverse(b.inverse), radius(b.radius), taper(b.taper), side(b.side) {}
+};
+EQ_INLINE F4 pass(const BarWide* list, F4 x, F4 y, F4 z, F4 r) {
+  const F4 soft(.019f), more = r + F4(.012f);
   for (int i = 0; i < bars; i++) {
-    const Bar& p = list[i];
-    const F4 side = F4(p.side);
-    const B4 near = ~(side * z < F4(-.027f));
+    const BarWide& p = list[i];
+    const F4 own = p.side * z;
+    const B4 near = ~(own < F4(-.027f));
     if (!any(near)) continue;
-    const F4 dx = x - F4(p.ax), dy = y - F4(p.ay), t = saturate((dx * F4(p.dx) + dy * F4(p.dy)) * F4(p.inverse));
-    const F4 across = side * (F4(p.az) + F4(p.dz) * t), extent = F4(p.radius) + F4(p.taper) * t + r + F4(.012f);
-    const F4 a = dx - t * F4(p.dx), b = dy - t * F4(p.dy), d2 = a * a + b * b;
+    const F4 dx = x - p.ax, dy = y - p.ay, t = saturate((dx * p.dx + dy * p.dy) * p.inverse);
+    const F4 across = p.side * (p.az + p.dz * t), extent = p.radius + p.taper * t + more;
+    const F4 a = dx - t * p.dx, b = dy - t * p.dy, d2 = a * a + b * b;
+    // Most hair is nowhere near: farther than this from the middle of the bar it is free, and that needs no root.
+    const F4 reach = own + soft - across + extent * 1.45f, free = reach * (1 / .90f);
+    const B4 may = near & (reach > F4::zero()) & ((d2 < free * free) | (d2 <= extent * extent)) & (own > F4(.014f) - soft);
+    if (!any(may)) continue;
     // A parabola outside of the round section, and beyond it straight on: a circle would have an edge there.
-    const F4 relief = select(d2 <= extent * extent, F4(.45f) * d2 / extent, F4(.90f) * sqrt(d2) - F4(.45f) * extent);
-    const F4 limit = max(F4(.014f), across - extent + relief), overlap = side * z - limit, soft = overlap + F4(.019f);
-    const F4 by = select(overlap > F4(.019f), overlap, soft * soft * F4(1 / .076f));
-    z = select(near & (overlap > F4(-.019f)), z - side * by, z);
+    const F4 relief = select(d2 <= extent * extent, d2 * .45f / extent, sqrt(d2) * .90f - extent * .45f);
+    const F4 limit = max(F4(.014f), across - extent + relief), overlap = own - limit, eased = overlap + soft;
+    const F4 by = select(overlap > soft, overlap, eased * eased * F4(1 / .076f));
+    z = select(may & (overlap > -soft), z - p.side * by, z);
   }
   return z;
 }

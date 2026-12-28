@@ -1,4 +1,6 @@
 #include "anim/coat.h"
+#include "core/profile.h"
+#include <cstring>
 namespace eq::anim {
 Coat* coatMake(Allocator& from, int count, int bones) {
   Coat& c = *create<Coat>(from, from);
@@ -23,7 +25,7 @@ Skirts* skirtsMake(Coat& c, int coat, int legs, int clothFaces, int legFaces) {
   s.loose = keep.make<f32>(usize(coat)).data;
   s.cloth = keep.make<i32>(usize(3 * clothFaces)).data;
   s.leg = keep.make<i32>(usize(3 * legFaces)).data;
-  s.net = keep.make<f32>(usize(3 * (coat + legs + 3) + 1)).data;
+  s.net = keep.make<f32>(usize(4 * (coat + legs + 3))).data;
   return &s;
 }
 Sleeve* sleeveMake(Coat& c, int places, int free, int corners, int faces, int parts) {
@@ -74,28 +76,39 @@ EQ_INLINE Four wide(const Frame& f) {
 }
 constexpr int most_bones = 128;
 // Every triangle into the net: the furthest out of the breeches, the furthest in of the coat.
-void draw(const f32* g, const i32* face, int faces, int from, f32* net, f32 sign) {
+void draw(const f32* g, const i32* face, int faces, f32* net, f32 sign) {
   constexpr int C = Net::cols, R = Net::rows;
-  for (int f = 0; f < faces; f++, face += 3) {
-    const f32 *A = g + 3 * (face[0] + from), *B = g + 3 * (face[1] + from), *D = g + 3 * (face[2] + from), ax = A[0], ay = A[1], bx = B[0], by = B[1],
-              cx = D[0], cy = D[1];
-    const f32 lx = min(ax, min(bx, cx)), hx = max(ax, max(bx, cx)), ly = min(ay, min(by, cy)), hy = max(ay, max(by, cy));
-    if (!(hx >= 0 && hy >= 0 && lx <= C - 1 && ly <= R - 1)) continue;
-    const int x0 = lx <= 0 ? 0 : (int)ceil(lx), x1 = hx >= C - 1 ? C - 1 : (int)hx, y0 = ly <= 0 ? 0 : (int)ceil(ly),
-              y1 = hy >= R - 1 ? R - 1 : (int)hy;
-    if (x1 < x0 || y1 < y0 || x1 - x0 > C / 2) continue;
-    const f32 d = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay);
-    if (abs(d) < 1e-7f) continue;
-    const f32 one = 1 / d;
-    for (int y = y0; y <= y1; y++)
-      for (int x = x0; x <= x1; x++) {
-        const f32 s = (((f32)x - ax) * (cy - ay) - (cx - ax) * ((f32)y - ay)) * one,
-                  t = ((bx - ax) * ((f32)y - ay) - ((f32)x - ax) * (by - ay)) * one;
-        if (s < -.001f || t < -.001f || s + t > 1.001f) continue;
-        const f32 v = sign * (A[2] * (1 - s - t) + B[2] * s + D[2] * t);
-        f32& k = net[y * C + x];
-        if (v > k) k = v;
-      }
+  const F4 right(C - 1.f), up(R - 1.f), nought = F4::zero();
+  for (int f = 0; f < faces; f += 4) {
+    // Four at a time it is asked which of them reach a knot of the net at all. Most lie between the knots.
+    const int n = min(4, faces - f);
+    F4 P[3][4];
+    for (int c = 0; c < 3; c++) {
+      for (int k = 0; k < 4; k++) P[c][k] = F4::load(g + 4 * face[3 * (f + min(k, n - 1)) + c]);
+      transpose(P[c][0], P[c][1], P[c][2], P[c][3]);
+    }
+    const F4 *A = P[0], *B = P[1], *D = P[2];
+    const F4 lx = max(nought, -floor(-min(A[0], min(B[0], D[0])))), hx = min(right, floor(max(A[0], max(B[0], D[0]))));
+    const F4 ly = max(nought, -floor(-min(A[1], min(B[1], D[1])))), hy = min(up, floor(max(A[1], max(B[1], D[1]))));
+    const F4 bx = B[0] - A[0], by = B[1] - A[1], cx = D[0] - A[0], cy = D[1] - A[1], d = bx * cy - cx * by;
+    const B4 some = (lx <= hx) & (ly <= hy) & (hx - lx <= F4(C / 2)) & ~(abs(d) < F4(1e-7f));
+    int left = mask(some) & ((1 << n) - 1);
+    if (!left) continue;
+    const F4 one = F4(1.f) / select(some, d, F4(1.f));
+    // How the shares of the second and the third corner, and the distance, grow along a row and from row to row.
+    const F4 sx = cy * one, sy = -cx * one, tx = -by * one, ty = bx * one, s0 = -(A[0] * sx + A[1] * sy), t0 = -(A[0] * tx + A[1] * ty);
+    const F4 vb = (B[2] - A[2]) * sign, vc = (D[2] - A[2]) * sign, va = A[2] * sign;
+    for (; left; left &= left - 1) {
+      const int k = __builtin_ctz(u32(left)), x0 = int(lx[k]), x1 = int(hx[k]), y1 = int(hy[k]);
+      for (int y = int(ly[k]); y <= y1; y++)
+        for (int x = x0; x <= x1; x++) {
+          const f32 s = s0[k] + sx[k] * f32(x) + sy[k] * f32(y), t = t0[k] + tx[k] * f32(x) + ty[k] * f32(y);
+          if (s < -.001f || t < -.001f || s + t > 1.001f) continue;
+          const f32 v = va[k] + vb[k] * s + vc[k] * t;
+          f32& to = net[y * C + x];
+          if (v > to) to = v;
+        }
+    }
   }
 }
 // First every cell takes the most of those round it, then the mean, three times. By rows, then by columns.
@@ -149,30 +162,26 @@ EQ_INLINE void slope(i8* to, Vec3 n) {
 }
 } // namespace
 f32 skirtsLay(Coat& c, Skirts& s, const Frame& pelvis) {
+  EQ_PROFILE("skirts");
   constexpr int C = Net::cols, R = Net::rows;
   Four rel[most_bones];
   f32 out[Net::cells], into[Net::cells], lift[Net::cells];
   const Frame home = inverse(pelvis);
-  const int bones = c.bones < most_bones ? c.bones : most_bones, count = s.coat + s.legs;
+  const int bones = min(c.bones, most_bones);
   for (int i = 0; i < bones; i++) rel[i] = wide(home * c.bone[i]);
-  for (int k = 0; k < count; k += 4) {
-    F4 X = place(blend(rel, s.corner[k]), s.corner[k].p), Y = place(blend(rel, s.corner[k + 1]), s.corner[k + 1].p),
-       Z = place(blend(rel, s.corner[k + 2]), s.corner[k + 2].p), W = place(blend(rel, s.corner[k + 3]), s.corner[k + 3].p);
+  for (int k = 0; k < s.coat + s.legs; k += 4) {
+    const auto at = [&](int i) { return place(blend(rel, s.corner[k + i]), s.corner[k + i].p); };
+    F4 X = at(0), Y = at(1), Z = at(2), W = at(3);
     transpose(X, Y, Z, W);
     X = X - F4(Net::axis);
     F4 a = (atan2(Z, -X) + F4(Net::round)) * F4(1 / Net::step), b = (Y - F4(Net::low)) * F4(1 / Net::up), r = sqrt(X * X + Z * Z), q = r;
     transpose(a, b, r, q);
-    f32* g = s.net + 3 * k;
-    a.store(g);
-    b.store(g + 3);
-    r.store(g + 6);
-    g[9] = q[0];
-    g[10] = q[1];
-    g[11] = q[2];
+    f32* g = s.net + 4 * k;
+    a.store(g), b.store(g + 4), r.store(g + 8), q.store(g + 12);
   }
   for (int k = 0; k < Net::cells; k++) out[k] = into[k] = -9;
-  draw(s.net, s.leg, s.legFaces, s.coat, out, 1);
-  draw(s.net, s.cloth, s.clothFaces, 0, into, -1);
+  draw(s.net + 4 * s.coat, s.leg, s.legFaces, out, 1);
+  draw(s.net, s.cloth, s.clothFaces, into, -1);
   F4 top = F4::zero();
   for (int k = 0; k < Net::cells; k += 4) {
     const F4 o = F4::load(out + k), i = F4::load(into + k),
@@ -186,7 +195,7 @@ f32 skirtsLay(Coat& c, Skirts& s, const Frame& pelvis) {
   even(lift);
   for (int k = 0; k < s.coat; k++) {
     const Corner& o = s.corner[k];
-    const f32* g = s.net + 3 * k;
+    const f32* g = s.net + 4 * k;
     f32* A = c.at + 3 * s.to[k];
     i8* N = c.up + 4 * s.to[k];
     const f32 u = clamp(g[0], 0.f, C - 1.001f), v = clamp(g[1], 0.f, R - 1.001f), r = g[2];
@@ -194,12 +203,7 @@ f32 skirtsLay(Coat& c, Skirts& s, const Frame& pelvis) {
     const f32 p = u - (f32)x, t = v - (f32)y, *l = lift + y * C + x, a = l[0], b = l[1], e = l[C], d = l[C + 1];
     const f32 h = s.loose[k] * ((a * (1 - p) + b * p) * (1 - t) + (e * (1 - p) + d * p) * t);
     if (h < 1e-5f) {
-      A[0] = o.p[0];
-      A[1] = o.p[1];
-      A[2] = o.p[2];
-      N[0] = o.n[0];
-      N[1] = o.n[1];
-      N[2] = o.n[2];
+      std::memcpy(A, o.p, 12), std::memcpy(N, o.n, 4);
       continue;
     }
     // Out from the axis, and how the lift grows round the body and upwards: that turns the cloth.
