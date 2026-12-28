@@ -22,3 +22,14 @@ EQ_EXPORT void eq_light_around(f32* room, const f32* rays, const f32* near, cons
   std::memcpy(&r, room, sizeof r);
   stage::lightAround(r, {rays, 2 * all}, {near, 4 * all}, {sky, 4 * all}, {room + 9, 27});
 }
+EQ_EXPORT u32 eq_wings_find(const f32* positions, u32 count, const f32* to, const stage::FenceShape* fence, u8* which) {
+  return stage::findWings({positions, 3 * usize(count)}, to, *fence, {which, count});
+}
+// which: 0 when every corner is of wing 0.
+EQ_EXPORT void eq_wings_turn(const f32* built, const u8* which, u32 count, const f32* moves, u32 moving, f32* out) {
+  stage::turnWings({built, 3 * usize(count)}, {which, which ? count : 0u}, reinterpret_cast<const f32(*)[16]>(moves), moving, {out, 3 * usize(count)});
+}
+EQ_EXPORT u32 eq_grass(const stage::GrassSquare* squares, u32 count, const f32* pattern, u32 roots, const f32* metres, u32 nx, u32 nz, f32 x0, f32 z0, f32 step, f32 x, f32 z, f32* out, u32 most) {
+  return stage::growGrass({squares, count}, {pattern, 4 * usize(roots)}, {metres, nx, nz, x0, z0, step}, x, z, {out, 4 * usize(most)});
+}
+EQ_EXPORT u32 eq_rows_in_sight(const f32* balls, u32 count, u32 front, const stage::RowView* view, f32 room) { return stage::rowsInSight({balls, 4 * usize(count)}, front, *view, room); }

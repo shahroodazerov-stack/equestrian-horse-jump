@@ -6,9 +6,11 @@
 //
 //   node tools/cost-script.mjs                          Paris on Cinematic
 //   node tools/cost-script.mjs Rome --preset=balanced
+//   node tools/cost-script.mjs "Athens night"           under the lamps
+//   node tools/cost-script.mjs Burghley                 one of the landscapes
 //   node tools/cost-script.mjs --seconds=40 --most=40   longer, and more lines
 //   node tools/cost-script.mjs --json=before.json       keep the numbers
-//   node tools/cost-script.mjs --with=engine=1         and this in the address: the engine on one core, engine=off without it
+//   node tools/cost-script.mjs --query=engine=off        the same without the compiled engine
 //   node tools/cost-script.mjs --who=toArray,normalize  who calls these, and how much of their time is whose
 import {writeFileSync} from 'node:fs'
 import {serve,start} from './shoot/host.mjs'
@@ -24,7 +26,7 @@ try{
  p.on('pageerror',e=>trouble.add('PAGE '+e.message));p.on('console',m=>{if(m.type()==='error')trouble.add(m.text().slice(0,300))})
  await p.addInitScript(quiet)
  await p.routeWebSocket(/./,()=>{})
- await p.goto(base+'index.html?graphics=gl&menu'+(value('with')?'&'+value('with'):''));await p.waitForSelector('.home')
+ await p.goto(base+'index.html?graphics=gl&menu'+(value('query','')&&'&'+value('query','')));await p.waitForSelector('.home')
  const city=await p.evaluate(ride,[place,quality])
  const c=await p.context().newCDPSession(p);await c.send('Profiler.enable');await c.send('Profiler.setSamplingInterval',{interval:250})
  // Setting off. Guided, he needs one word and then goes by himself.
