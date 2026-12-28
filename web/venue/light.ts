@@ -69,7 +69,7 @@ function showLight(sc:T.Scene,show:Show,o:{low:boolean,rich:boolean,finish?:()=>
  // The card keeps the shaders of this evening for the next place, so they are those of a day from the start.
  shareSun();nearAir()
  const {key,fill}=show,from=new T.Vector3(...key.from).normalize(),main=new T.DirectionalLight(key.colour??0xffffff,key.power)
- const ring=show.ring??[18,37],rig=lampRig(sc,show.lamps,{ground:show.ground,ring})
+ const ring=show.ring??[18,37],rig=lampRig(sc,show.lamps,{ground:show.ground,ring,box:show.room})
  if(key.ring)rig?.within(...key.ring)
  sc.add(main,main.target,new T.HemisphereLight(fill.sky,fill.ground,fill.power))
  sc.environment=hallLight(false);sc.environmentIntensity=show.mirror??.1
