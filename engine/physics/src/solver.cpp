@@ -1,6 +1,8 @@
 #include "physics/src/solver.h"
 namespace eq::phys{
 // ---- Joints -------------------------------------------------------------------------------------
+// A joint that has come apart by a metre is drawn together at a walk. Without a limit it would throw both sides away.
+EQ_INLINE V3 atMost(V3 v,f32 top){const f32 l=size2(v);return l>top*top?v*(top/root(l)):v;}
 static M3 pointMass(const Live&a,V3 ra,const Live&b,V3 rb){
  // The three by three that tells how a push at the joint moves both sides against each other.
  M3 k=diagonal({a.im+b.im,a.im+b.im,a.im+b.im});
@@ -9,7 +11,10 @@ static M3 pointMass(const Live&a,V3 ra,const Live&b,V3 rb){
 }
 static void frames(const Joint&j,JointRow&r,const Live&a,const Live&b){
  const V3 ra=turn(a.dq,r.ra);r.rb1=turn(b.dq,r.rb);const Quat qa=a.dq*r.qa,qb=b.dq*r.qb;const M3 m=matrix(qa);r.x[0]=m.a;r.x[1]=m.b;r.x[2]=m.c;
- const V3 d=(b.c-a.c)+(b.dp-a.dp)+r.rb1-ra;r.arm=ra+d;r.off=under(m,d);
+ const V3 d=(b.c-a.c)+(b.dp-a.dp)+r.rb1-ra;r.off=under(m,d);
+ // Both are pushed in one place, as nature does, so that nothing turns by itself. A pair that was put together far apart
+ // is the exception: there the place would be nowhere near the first one.
+ r.arm=ra+atMost(d,.05f+(j.along[0]==Way::Held&&j.along[1]==Way::Held&&j.along[2]==Way::Held?0.f:1e9f));
  // The turn of b as a sees it: first about its own x, then the swing.
  Quat q=back(qa)*qb;if(q.w<0)q={-q.x,-q.y,-q.z,-q.w};
  const f32 l=root(q.x*q.x+q.w*q.w);const Quat t=l>1e-6f?Quat{q.x/l,0,0,q.w/l}:still;const V3 swing=asVector(q*back(t));
@@ -17,11 +22,9 @@ static void frames(const Joint&j,JointRow&r,const Live&a,const Live&b){
  r.twistAxis=turn(qb,{1,0,0});if(j.about[0]==Way::Held)r.twistAxis=r.x[0];
  if(j.length>=0||j.longest>=0){r.line=unit(d,r.far);}
 }
-void ready(Joint&j,const World&w,JointRow&r,Live*live,f32 h){
- const Body&A=w.body[j.a];const Body&B=w.body[j.b];const Live&a=live[r.a];const Live&b=live[r.b];
- r.ra=turn(A.at.q,j.onA.p-A.middle);r.rb=turn(B.at.q,j.onB.p-B.middle);r.qa=A.at.q*j.onA.q;r.qb=B.at.q*j.onB.q;
- const Rules&u=w.h->rules;r.hard=j.hertz>0?softOf(j.hertz,j.damping,h):softOf(least(u.jointHertz,.25f/h),u.jointDamping,h);
- frames(j,r,a,b);
+// What a push does, with the arms as they are now. A small thing on a long arm turns so far within one slice that the
+// numbers of the last one would throw it further out instead of catching it.
+static void weights(const Joint&j,JointRow&r,const Live&a,const Live&b){
  r.mPoint=pointMass(a,r.arm,b,r.rb1);
  const M3 ii=(a.im>0?a.ii:M3{})+(b.im>0?b.ii:M3{});r.mTurn=inverse(ii);
  for(i32 k=0;k<3;k++){
@@ -29,6 +32,13 @@ void ready(Joint&j,const World&w,JointRow&r,Live*live,f32 h){
   const V3 x=k?r.x[k]:r.twistAxis;const f32 q=dot(x,ii*x);r.mAbout[k]=q>0?1/q:0;
  }
  if(j.length>=0||j.longest>=0){const f32 m=yields(a,r.arm,r.line)+yields(b,r.rb1,r.line);r.mLine=m>0?1/m:0;}
+}
+void ready(Joint&j,const World&w,JointRow&r,Live*live,f32 h){
+ const Body&A=w.body[j.a];const Body&B=w.body[j.b];const Live&a=live[r.a];const Live&b=live[r.b];
+ r.ra=turn(A.at.q,j.onA.p-A.middle);r.rb=turn(B.at.q,j.onB.p-B.middle);r.qa=A.at.q*j.onA.q;r.qb=B.at.q*j.onB.q;
+ const Rules&u=w.h->rules;r.pace=u.jointFastest;r.hard=j.hertz>0?softOf(j.hertz,j.damping,h):softOf(least(u.jointHertz,.25f/h),u.jointDamping,h);
+ frames(j,r,a,b);
+ weights(j,r,a,b);
 }
 EQ_INLINE void kickBoth(JointRow&r,Live&a,Live&b,V3 p){kick(a,r.arm,-p);kick(b,r.rb1,p);}
 EQ_INLINE void turnBoth(Live&a,Live&b,V3 p){if(a.im>0)a.w-=a.ii*p;if(b.im>0)b.w+=b.ii*p;}
@@ -39,8 +49,8 @@ void warm(Joint&j,JointRow&r,Live*live){
  kickBoth(r,a,b,p);turnBoth(a,b,t);
 }
 void solve(Joint&j,JointRow&r,Live*live,f32 h,bool pushes){
- Live&a=live[r.a];Live&b=live[r.b];if(pushes)frames(j,r,a,b);
- const Soft s=pushes?r.hard:Soft{0,1,0};const f32 rate=1/h;
+ Live&a=live[r.a];Live&b=live[r.b];if(pushes){frames(j,r,a,b);weights(j,r,a,b);}
+ const Soft s=pushes?r.hard:Soft{0,1,0};const f32 rate=1/h,pace=r.pace,whirl=2*r.pace;
  const auto along=[&](V3 u){return dot(speed(b,r.rb1)-speed(a,r.arm),u);};
  const auto about=[&](V3 u){return dot(b.w-a.w,u);};
  // Muscles first, so that what is held has the last word.
@@ -59,12 +69,12 @@ void solve(Joint&j,JointRow&r,Live*live,f32 h,bool pushes){
  }
  // One end each, as a touch: it can only push away from the end.
  const auto end=[&](f32 room,f32&had_,f32 mass,f32 v){
-  f32 bias=0,scale=1,ease=0;if(room>0)bias=room*rate;else if(pushes){bias=r.hard.bias*room;scale=r.hard.scale;ease=r.hard.ease;}
+  f32 bias=0,scale=1,ease=0;if(room>0)bias=room*rate;else if(pushes){bias=most(r.hard.bias*room,-pace);scale=r.hard.scale;ease=r.hard.ease;}
   const f32 had=had_;had_=most(0.f,had-mass*scale*(v+bias)-ease*had);return had_-had;
  };
  if(j.length>=0||j.longest>=0){
   const f32 v=along(r.line);
-  if(j.length>=0&&j.length==j.longest){const f32 had=j.jLine;j.jLine=had-r.mLine*s.scale*(v+s.bias*(r.far-j.length))-s.ease*had;kickBoth(r,a,b,r.line*(j.jLine-had));}
+  if(j.length>=0&&j.length==j.longest){const f32 had=j.jLine;j.jLine=had-r.mLine*s.scale*(v+within(s.bias*(r.far-j.length),-pace,pace))-s.ease*had;kickBoth(r,a,b,r.line*(j.jLine-had));}
   else{
    if(j.length>0)kickBoth(r,a,b,r.line*end(r.far-j.length,j.jLine,r.mLine,v));
    if(j.longest>=0)kickBoth(r,a,b,r.line*-end(j.longest-r.far,j.jLineHigh,r.mLine,-along(r.line)));
@@ -72,10 +82,10 @@ void solve(Joint&j,JointRow&r,Live*live,f32 h,bool pushes){
  }
  const bool allTurn=j.about[0]==Way::Held&&j.about[1]==Way::Held&&j.about[2]==Way::Held;
  if(allTurn){
-  const M3 f{r.x[0],r.x[1],r.x[2]};const V3 had=f*j.jAbout,err=f*r.angle;V3 p=had-(r.mTurn*((b.w-a.w)+err*s.bias))*s.scale-had*s.ease;j.jAbout=under(f,p);turnBoth(a,b,p-had);
+  const M3 f{r.x[0],r.x[1],r.x[2]};const V3 had=f*j.jAbout,err=f*r.angle;V3 p=had-(r.mTurn*((b.w-a.w)+atMost(err*s.bias,whirl)))*s.scale-had*s.ease;j.jAbout=under(f,p);turnBoth(a,b,p-had);
  }else for(i32 k=0;k<3;k++){
   const V3 x=k?r.x[k]:r.twistAxis;
-  if(j.about[k]==Way::Held){const f32 had=j.jAbout[k];j.jAbout[k]=had-r.mAbout[k]*s.scale*(about(x)+s.bias*r.angle[k])-s.ease*had;turnBoth(a,b,x*(j.jAbout[k]-had));}
+  if(j.about[k]==Way::Held){const f32 had=j.jAbout[k];j.jAbout[k]=had-r.mAbout[k]*s.scale*(about(x)+within(s.bias*r.angle[k],-whirl,whirl))-s.ease*had;turnBoth(a,b,x*(j.jAbout[k]-had));}
   else if(j.about[k]==Way::Ends){
    turnBoth(a,b,x*end(r.angle[k]-j.lowAbout[k],j.jLowB[k],r.mAbout[k],about(x)));
    turnBoth(a,b,x*-end(j.highAbout[k]-r.angle[k],j.jHighB[k],r.mAbout[k],-about(x)));
@@ -84,9 +94,9 @@ void solve(Joint&j,JointRow&r,Live*live,f32 h,bool pushes){
  const bool all=j.along[0]==Way::Held&&j.along[1]==Way::Held&&j.along[2]==Way::Held;
  if(all){
   const M3 f{r.x[0],r.x[1],r.x[2]};const V3 had=f*j.jAlong,err=f*r.off;const V3 v=speed(b,r.rb1)-speed(a,r.arm);
-  const V3 p=had-(r.mPoint*(v+err*s.bias))*s.scale-had*s.ease;j.jAlong=under(f,p);kickBoth(r,a,b,p-had);
+  const V3 p=had-(r.mPoint*(v+atMost(err*s.bias,pace)))*s.scale-had*s.ease;j.jAlong=under(f,p);kickBoth(r,a,b,p-had);
  }else for(i32 k=0;k<3;k++){
-  if(j.along[k]==Way::Held){const f32 had=j.jAlong[k];j.jAlong[k]=had-r.mAlong[k]*s.scale*(along(r.x[k])+s.bias*r.off[k])-s.ease*had;kickBoth(r,a,b,r.x[k]*(j.jAlong[k]-had));}
+  if(j.along[k]==Way::Held){const f32 had=j.jAlong[k];j.jAlong[k]=had-r.mAlong[k]*s.scale*(along(r.x[k])+within(s.bias*r.off[k],-pace,pace))-s.ease*had;kickBoth(r,a,b,r.x[k]*(j.jAlong[k]-had));}
   else if(j.along[k]==Way::Ends){
    kickBoth(r,a,b,r.x[k]*end(r.off[k]-j.lowAlong[k],j.jLowA[k],r.mAlong[k],along(r.x[k])));
    kickBoth(r,a,b,r.x[k]*-end(j.highAlong[k]-r.off[k],j.jHighA[k],r.mAlong[k],-along(r.x[k])));
@@ -155,11 +165,11 @@ static void rebound(Row&r,Live*live,f32 from){
   const f32 v=dot(speed(b,o.b)-speed(a,o.a),r.n),had=o.jn;o.jn=most(0.f,had-o.mn*(v+r.bounce*o.came));const V3 p=r.n*(o.jn-had);kick(a,o.a,-p);kick(b,o.b,p);o.top=most(o.top,o.jn);
  }
 }
-static void force(Live&b,V3 gravity,f32 h,f32 top){
+static void force(Live&b,V3 gravity,f32 h,f32 top,f32 topSpin){
  if(!b.free)return;
  b.v+=(gravity+b.force*b.im)*h;b.w+=(b.ii*b.turn)*h;
  b.v*=1/(1+h*b.drag);b.w*=1/(1+h*b.spinDrag);
- const f32 vv=size2(b.v);if(vv>top*top)b.v*=top/root(vv);
+ const f32 vv=size2(b.v);if(vv>top*top)b.v*=top/root(vv);const f32 ww=size2(b.w);if(ww>topSpin*topSpin)b.w*=topSpin/root(ww);
 }
 // A long thing that spins freely keeps its angular momentum and not its turning. So the turning is worked out anew
 // from it halfway through the slice and at its end.
@@ -191,7 +201,7 @@ void World::solve(f32 dt){
  for(i32 k=0;k<slices;k++){
   // From both ends in turn, or one side of a pole that lies in two cups would be favoured.
   const bool turned=k&1;
-  for(i32 i=1;i<n;i++)force(live[i],u.gravity*live[i].fall,s,u.topSpeed);
+  for(i32 i=1;i<n;i++)force(live[i],u.gravity*live[i].fall,s,u.topSpeed,u.topSpin);
   for(i32 i=0;i<joints;i++)warm(joint[jr[i].joint],jr[i],live);
   for(i32 i=0;i<rows;i++)warm(row[i],live);
   for(i32 i=0;i<joints;i++){JointRow&r=jr[turned?joints-1-i:i];eq::phys::solve(joint[r.joint],r,live,s,true);}

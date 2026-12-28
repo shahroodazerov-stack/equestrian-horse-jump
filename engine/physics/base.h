@@ -51,6 +51,7 @@ template<class T,i32 N>struct Few{
  EQ_INLINE T&operator[](i32 i){EQ_ASSERT(i>=0&&i<n);return at[i];}
  EQ_INLINE const T&operator[](i32 i)const{EQ_ASSERT(i>=0&&i<n);return at[i];}
  bool add(const T&t){if(n>=N)return false;at[n++]=t;return true;}
+ EQ_INLINE T pop(){EQ_ASSERT(n>0);return at[--n];}
  T*begin(){return at;}T*end(){return at+n;}
  const T*begin()const{return at;}const T*end()const{return at+n;}
  static constexpr i32 room(){return N;}

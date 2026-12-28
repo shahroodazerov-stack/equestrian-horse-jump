@@ -105,7 +105,7 @@ bool expand(const Diff&q,Simplex&s,Closest&o){
   struct Rim{i32 leaf,edge;};Few<Rim,128> rim,todo;bool ok=true;const Leaf had=f[at];
   f[at].live=false;for(i32 e=2;e>=0;e--)todo.add({f[at].by[e],f[at].on[e]});
   while(todo.n&&ok){
-   const Rim r=todo[--todo.n];Leaf&l=f[r.leaf];if(!l.live)continue;
+   const Rim r=todo.pop();Leaf&l=f[r.leaf];if(!l.live)continue;
    if(l.d<huge?dot(l.n,k.w)-l.d<=1e-7f:false){ok=rim.add(r);continue;}
    l.live=false;const i32 e1=(r.edge+1)%3,e2=(r.edge+2)%3;ok=todo.add({l.by[e2],l.on[e2]})&&todo.add({l.by[e1],l.on[e1]});
   }

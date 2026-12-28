@@ -29,6 +29,6 @@ void warm(Joint&j,JointRow&r,Live*live);
 struct JointRow{
  i32 joint,a,b;V3 ra,rb;Quat qa,qb;Soft hard;// ra, rb: to the frames from both middles. qa, qb: turns of the frames at the start
  // As they are in this slice.
- V3 x[3],arm,rb1;V3 off,angle;M3 mPoint,mTurn;V3 mAlong,mAbout;V3 line;f32 far,mLine;V3 twistAxis;
+ V3 x[3],arm,rb1;V3 off,angle;M3 mPoint,mTurn;V3 mAlong,mAbout;V3 line;f32 far,mLine,pace;V3 twistAxis;
 };
 }

@@ -70,13 +70,13 @@ struct Size{i32 bodies=256,parts=512,pairs=2048,touches=2048,joints=64,events=25
 struct Rules{
  V3 gravity{0,-9.81f,0};i32 slices=4;
  f32 hertz=60,damping=10,fastest=3; // of a touch: how stiff, how damped, and the most speed that it pushes apart with
- f32 jointHertz=60,jointDamping=2;
+ f32 jointHertz=60,jointDamping=2,jointFastest=6; // m/s, and twice as many rad/s
  f32 slop=.002f;                    // metres that may stay inside each other, so that touches do not flicker
  f32 strikes=.4f;                   // m/s from which a meeting is written down
  f32 springs=.5f;                   // and from which it bounces
  f32 quiet=.06f,sleepAfter=.5f;     // m/s, seconds
  f32 air=.05f;                      // metres around a thing in the tree
- f32 topSpeed=120;
+ f32 topSpeed=120,topSpin=200;
  bool sleeping=true,continuous=true,warm=true;
 };
 struct Joint;
