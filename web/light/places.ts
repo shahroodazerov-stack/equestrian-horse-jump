@@ -95,7 +95,7 @@ export const spots:Record<string,Spot>={
  // Half past four on a Saturday in August, in the fourth dry week, when the Grand Prix is ridden. There is no cloud, but no blue
  // either: the sky over Chelsea is white with haze down to the roofs. The sun stands ahead on the right over the river, so the
  // fronts of the hospital lie in open shade and one long side of its court is lit.
- london:{plate:16,turn:0,sun:[21,34],sand:[.87,.765,.63],rig:day(5.6,[1.03,1,.955],2.1,1.85,.0009,{relief:1,pale:.9,polar:0,milk:.6,clear:.15,even:.35,glare:1.1}),clouds:false,damp:.25,mood:{film:[.15,.85,.055,.88],contrast:1.04,sky:.88,fill:1.0,open:1.01,balance:[.99,1,1.02],blue:244,nook:.5,canopy:[1.5,1.35,1.9,.005],sap:[.82,.80,.68]}},
+ london:{plate:16,turn:0,sun:[21,34],sand:[1.0,.92,.86],rig:day(5.6,[1.03,1,.955],2.1,1.85,.0009,{relief:1,pale:.9,polar:0,milk:.62,clear:.15,even:.35,glare:1.1}),clouds:false,damp:.25,mood:{film:[.15,.85,.055,.88],contrast:1.04,sky:1.24,fill:1.0,open:1.01,balance:[.99,1,1.02],blue:244,nook:.5,canopy:[1.5,1.35,1.9,.005],sap:[.82,.80,.68]}},
  // Three in the afternoon on the last Sunday of July. The ring looks east, so the sun stands over the bent stand behind
  // whoever starts: the houses, the bank and the open stand have it in the face. Great clouds travel over the Downs.
  hickstead:{plate:46,turn:0,sun:[150,42],rig:day(5.7,[1.05,1,.93],2.4,1.60,.0004,{relief:1,glare:1.1,even:.5,round:1.15,milk:.62,body:1.4,wooded:1}),clouds:[.24,.70,64],mood:{most:.90,nook:.55,canopy:[1.1,4.4,4.5,.004],bole:.5,gaps:[1.5,1.4],leaf:.24,balance:[1.012,1,1],fill:.54,sap:[1.05,1,1.70],film:[.80,.85,.020,.86],blue:222}},
@@ -113,7 +113,7 @@ export const spots:Record<string,Spot>={
  hamburg:{plate:14,turn:-138,sun:[-138,50],rig:day(5.2,[1.05,1,.94],2.4,2.02,.0004,{relief:1,glare:1.1,even:.5,round:1.15,milk:.38,body:1.4,wooded:1}),clouds:[.26,.72,64],mood:{most:.90,nook:.55,canopy:[1.1,4.6,4.5,.004],bole:.34,gaps:[1.5,1.4],fill:.54,leaf:.30,film:[.66,.85,.021,.86],blue:196}},
  // A quarter to six in the afternoon in the middle of June, by the shadow of the roof on the sand in photograph 0056. The sun stands
  // over the bow on the right: the far side and the right one are in the shade, the whole left one is lit. Clean air, small clouds.
- stockholm:{plate:45,turn:0,sun:[50.75,27.5],sand:[1.42,1.19,.985],rig:day(5.6,[1.05,1,.94],1.9,1.95,.0005,{relief:1,polar:0,even:.25,glare:2.3}),clouds:[.14,.74],damp:.1,mood:{film:[.15,.85,.055,.88],contrast:1.10,sky:1.06,fill:.80,open:.90,balance:[1,1,1.01],blue:250,bed:[1.25,1.1,1.15]}},
+ stockholm:{plate:45,turn:0,sun:[50.75,27.5],sand:[1.49,1.23,1.0],rig:day(5.6,[1.05,1,.94],1.9,1.95,.0005,{relief:1,polar:0,even:.25,glare:2.3}),clouds:[.14,.74],damp:.1,mood:{film:[.15,.85,.055,.88],contrast:1.10,sky:1.06,fill:.80,open:.90,balance:[1,1,1.01],blue:250,bed:[1.25,1.1,1.15]}},
  // Alpine air after a night of rain: nothing between the ring and the rock, cumulus with dark feet over the
  // ridge, and the sun from the right across the face of the mountains, so that every gully has its shade.
  stgallen:{plate:1,turn:60,sun:[-38,44],rig:day(5.7,[1.05,1,.93],2.4,1.48,.0004,{relief:1,glare:1.1,even:.5,round:1.15,milk:.56,body:1.4,wooded:1}),clouds:[.24,.62,64],mood:{most:.90,nook:.55,canopy:[1.3,6,4.5,.005],bole:.5,gaps:[1.3,1.2],sap:[.96,1,1.2],leaf:.26,balance:[1.02,1,1],fill:.54,film:[.78,.85,.021,.86],blue:206}},
