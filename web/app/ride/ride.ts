@@ -3,6 +3,7 @@ import {atHome} from '../../../content/home'
 import {schoolmaster,traitsOf} from '../../../content/horses'
 import {neutral} from '../../../content/horse'
 import {Happens,St,unpackAssists} from '../../../content/ride-events'
+import {between} from '../pace'
 import {bestKey,type Ride} from '../../vault'
 import {segment} from '../../../content/field'
 import {challenge} from '../../../content/pace'
@@ -287,10 +288,11 @@ function honours(r:{status:number,score:number,time:number}){
 // Advance the authoritative 120 Hz simulation between slow presents.
 // The display and the timer consume one elapsed-time accumulator on the
 // same thread. Neither predicts hoof events or advances a paused ride.
-export function advanceRide(live:boolean){
+// until: the moment that the picture shows. Without one it goes on in between.
+export function advanceRide(live:boolean,until=between(performance.now())){
   const rep=!live
   const s=app.run.s
-  const now=performance.now(),delta=(now-app.tickTime)*.001;app.tickTime=now
+  const now=Math.max(until,app.tickTime),delta=(now-app.tickTime)*.001;app.tickTime=now
   // A long first picture before the clock runs takes nothing from anybody: he just goes on.
   if(live&&!app.startWait&&s[25]<0&&(delta>3||now-app.lastDisplay>3000)){app.lastDisplay=now;app.carry=0;return}
   if(live&&!app.startWait&&(delta>3||now-app.lastDisplay>3000)){pause(tr`Display interrupted. The clock is stopped.`);return}
