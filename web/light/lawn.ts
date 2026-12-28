@@ -37,8 +37,10 @@ export const lawns:Record<string,Lawn>={
  falsterbo:row(1,1.5,1.14)
 }
 export const between=(a:number)=>{const t=Math.min(1,Math.max(0,(a+.9)/1.6));return t*t*(3-2*t)}
-// Only under the sun of a day. Lamps and the last sun have been set with the paint as it is.
-export const lawnFor=(c:Course):Lawn|undefined=>c.mode===1||c.mode===2||c.land||c.home||c.night||!c.circuit||c.circuit.sand||c.circuit.floodlights||c.circuit.hour==='evening'?undefined:lawns[stops[c.circuit.site].place??'']
+// Under white lamps, where pictures of a night at the place say so. At Markopoulo a watered lawn is green and rather pale: 113, 145, 66 behind the winners.
+const lamps:Record<string,Lawn>={athens:{toward:[.70,.80,1.50],away:[.70,.80,1.50],shade:1,tips:1}}
+// Else only under the sun of a day. Lamps and the last sun have been set with the paint as it is.
+export const lawnFor=(c:Course):Lawn|undefined=>c.circuit?.floodlights&&!c.circuit.sand&&c.mode!==1&&c.mode!==2&&!c.land&&!c.home?lamps[stops[c.circuit.site].place??'']:c.mode===1||c.mode===2||c.land||c.home||c.night||!c.circuit||c.circuit.sand||c.circuit.floodlights||c.circuit.hour==='evening'?undefined:lawns[stops[c.circuit.site].place??'']
 export const lawnLight={lawnToward:{value:new T.Vector3(1,1,1)},lawnAway:{value:new T.Vector3(1,1,1)},lawnRest:{value:new T.Vector2(1,1)}}
 // The share of the sun that a lens gets from it from the side, for sums without a picture.
 export const fromTheSide=(l?:Lawn):Three=>l?l.toward.map((v,i)=>l.away[i]+(v-l.away[i])*between(0)) as Three:[1,1,1]

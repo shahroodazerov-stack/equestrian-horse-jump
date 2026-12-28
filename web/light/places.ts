@@ -240,12 +240,13 @@ export const blueFrom=17.5,duskFrom=19
 // shows white rails as white shows the sky black.
 export const nights:Record<string,Spot>=Object.fromEntries(lit.map(p=>[p,{plate:11,/* Where the lamps are as bright as in life the lens is shut so far that no star is left. */rig:{sun:0,sky:floods[p]?((floods[p].aim?.[1]??0)>1?.005:.009):.03,haze:.0003,disc:false,polar:0},row:'lamps',/* White lamps take the yellow out by themselves. */sand:floods[p]?.sand??sandTone,...(floods[p]?{floods:floods[p]}:{}),...(floods[p]?.aim?{mood:{aim:floods[p].aim,open:floods[p].open,...(floods[p].white?{white:floods[p].white}:{})}}:{})} satisfies Spot]))
 // White metal halide on nearly white sand: in every photograph of the finals it is the brightest thing after the lamps.
-nights.tokyo.sand=[.76,.80,.80]
+nights.tokyo.sand=[.70,.725,.70]
 // Behind the lamps of the finals the sky is black to the roofs, without the glow of the town.
-nights.tokyo.rig={...nights.tokyo.rig,sky:.0035}
+nights.tokyo.rig={...nights.tokyo.rig,sky:.0011,polar:-.8}
 nights.shanghai.sand=[.77,.745,.665]
 // Lamps on posts along the road light the middle and leave the banks to themselves.
 nights.sydney.sand=[.66,.60,.49]
+nights.sydney.rig={...nights.sydney.rig,sky:.005}
 // White lamps on the sand of Barcelona: 201, 196, 161 in the middle of 26 pictures of the final, by day 218, 202, 176.
 nights.barcelona={plate:33,sand:[.785,.79,.565],rig:{sun:0,sky:.22,haze:.0004,disc:false,polar:0},row:'blue',mood:{open:.94,fill:.26,contrast:1.12,sky:.16},floods:floods.barcelona}
 // Monaco rides its Grand Prix when the sun is behind the Tete de Chien: the sky still blue over the harbour, the lamps already lit.

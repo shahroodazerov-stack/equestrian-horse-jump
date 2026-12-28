@@ -34,8 +34,8 @@ export function lamps(k:Kit,l:Light){
 }
 // The glow of the town in the air behind it. It lies on the sky itself, so that every
 // roof has an edge before it, and it drowns all but the brightest stars.
-export function glow(l:Light){
- const b=borrowed(l),g=new T.CylinderGeometry(1,1,1.5,48,8,true).translate(0,.72,0)
+export function glow(l:Light,k?:Kit){
+ const b=borrowed(l,k),g=new T.CylinderGeometry(1,1,1.5,48,8,true).translate(0,.72,0)
  const m=new T.ShaderMaterial({name:'City glow',side:T.BackSide,transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,defines:b.defines,uniforms:b.uniforms,
   vertexShader:'varying vec3 ray;void main(){ray=position;vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);gl_Position=p.xyww;gl_Position.z*=.9999895;}',
   fragmentShader:`varying vec3 ray;uniform sampler2D plate;uniform float azimuth,bias,gain,fill,night,time,damp,dusk;uniform vec3 air,key,sun,gild;
@@ -46,7 +46,7 @@ export function glow(l:Light){
     if(night>.5){
      // Thin cloud, lit from below. It drifts in from the sea.
      vec2 q=vec2(az*3.2+time*.0016,el*9.);float c=ns(q)*.5+ns(q*2.3+7.)*.28+ns(q*5.1+3.)*.15+ns(q*11.+1.)*.07;c=smoothstep(.40,.78,c)*smoothstep(-.02,.10,el)*exp(-el*4.6);
-     vec3 h=halo(el)*town*(1.+.12*damp);h+=vec3(.052,.036,.031)*c*town*(.4+exp(-el*7.));
+     vec3 h=halo(el)*town*(1.+.12*damp);h+=TOWN_*vec3(.052,.036,.031)*c*town*(.4+exp(-el*7.));
      gl_FragColor=vec4(h,clamp(.62+.36*exp(-el*3.)+.3*c,0.,.985)*top);gl_FragColor.rgb*=top;
     }else{
      // By day a band of haze, lighter than the sky above.
