@@ -39,7 +39,7 @@ export function groups(c:Course):Group[]{
 }
 const leave=8.5,wing=3.7
 // In a ring that has a size of its own the turns are shorter and the fences narrower.
-const floorIn=(c:Pick<Course,'id'>)=>drawnFor(c.id),narrow=(c:Pick<Course,'id'>)=>(floorIn(c)?.half??99)<36
+const floorIn=(c:Pick<Course,'id'>)=>drawnFor(c.id),narrow=(c:Pick<Course,'id'>)=>{const f=floorIn(c);return !!f&&f.half<44&&f.north<60}
 const fits=(way:readonly P[],c:Course)=>{const f=floorIn(c);return f?way.every(([x,y])=>Math.abs(x)<f.half-3.2&&y<f.north-3.2&&y>-56&&(!f.outline||roomAt(f,x,-y)>3.2)):way.every(([x,y])=>Math.abs(x)<41&&Math.abs(y)<54)}
 // Nothing that still stands is ridden into on the way.
 const free=(way:readonly P[],gates:readonly Gate[],small=false)=>gates.every(g=>way.every(p=>small?beside(p,g)>1.7:len(p,g.p)>g.w/2+wing))

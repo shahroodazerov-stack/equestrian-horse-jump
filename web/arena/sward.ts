@@ -71,12 +71,12 @@ function slope(place:string,{bare,wild,scar,long}:{bare:number,wild:number,scar?
    {float side=-dot(leafLean,vec2(eye.x,-eye.z));c*=1.+side*vec3(.24,.23,.30)*(.5+.5*low_);}
    float against=clamp(-1.25*along_,-1.,1.);c*=mix(vec3(1.),against>0.?vec3(1.34,1.22,.78):vec3(.95,.96,1.05),abs(against));
    // Tufts that nobody cuts stand over their own shade, more of them where it is steep.
-   float tall_=clamp(.75*wild_+.55*steep,0.,1.);c*=mix(1.,.52+.90*tuft,tall_*(1.-.5*smoothstep(.05,.3,px)));
+   float tall_=clamp(.75*wild_+.55*steep,0.,1.);c*=mix(1.,.52+.90*tuft,tall_*(1.-.5*smoothstep(.05,.3,px)))*mix(vec3(1.),vec3(.78,.86,.94),steep);
    ${long?`{vec2 w=vec2(at3.x*1.0,at3.y*1.9-at3.z*.8);float a=gn(w*vec2(5.2,2.1))*.5+gn(w*vec2(13.,4.6)+3.)*.32+gn(w*vec2(29.,9.)+7.)*.18,o=gn(w*.9+5.);c*=mix(1.,.34+1.22*a+.26*(o-.5),${long.toFixed(2)});c=mix(c,c*vec3(1.32,1.10,.72),smoothstep(.55,.8,a)*.5*${long.toFixed(2)});}`:''}
    float worn=smoothstep(.66,.9,gn(q*.37+3.)+.25*steep+.12*(tuft-.5));c=mix(c,bare_*(.7+.5*tuft)*mix(1.,grain_,.4),worn*.3);
    ${scar?`float grain=1.;{${earth?`// Photographed earth, laid down the slope: washed out in runs, with the slides of hooves in it and the roots of the turf along its edge.
     vec2 e_=vec2(at3.x,at3.z*.86-at3.y*.9),w_=vec2(gn(e_*1.3),gn(e_*1.3+9.))*.22;vec3 a_=texture2D(trail_,e_*.71+w_).rgb/vec3(.244,.149,.084),b_=texture2D(trail_,e_.yx*.29+.4).rgb/vec3(.244,.149,.084);
-    float run_=gn(vec2(e_.x*5.1+w_.x*3.,e_.y*.45)),step_=gn(e_*vec2(2.6,3.4)+4.);bare_soil=pow(a_,vec3(1.5))*mix(vec3(1.),b_,.6)*(.52+.62*run_)*(.70+.55*smoothstep(.30,.62,step_));tilt_=(texture2D(trailLean_,e_*.71+w_).xy*2.-1.)*1.3+vec2(run_-.5,step_-.5)*.8;`:''}}`+scarred(scar,earth):''}
+    float run_=gn(vec2(e_.x*6.3+w_.x*2.,e_.y*.35)),fine_=gn(vec2(e_.x*19.+w_.x*5.,e_.y*1.3)+7.),step_=gn(e_*vec2(1.7,4.1)+4.),hoof_=gn(e_*vec2(5.2,6.6)+11.);bare_soil=pow(a_,vec3(1.3))*mix(vec3(1.),b_,.5)*(.60+.44*run_+.30*fine_)*(.88+.22*step_)*(1.-.36*smoothstep(.70,.88,hoof_));tilt_=(texture2D(trailLean_,e_*.71+w_).xy*2.-1.)*1.3+vec2(run_-.5,step_-.5)*.8;`:''}}`+scarred(scar,earth):''}
    diffuseColor.rgb=c;open_=clamp(leafOpen*.70,0.,1.)*mix(1.,.72+.28*tuft,tall_);glow_=max(0.,-along_)*(1.-eye.y*eye.y);tilt_=${earth?'mix(leafLean*.42,tilt_,scar_)':'leafLean*.42'};}`)
    .replace('float open_=1.','vec2 tilt_=vec2(0.);float open_=1.')
    .replace('#include <normal_fragment_maps>','{float fine=1.-.35*smoothstep(12.,60.,length(vViewPosition));normal=normalize(normal+mat3(viewMatrix)*vec3(tilt_.x*fine,0.,-tilt_.y*fine)*.62);}')
