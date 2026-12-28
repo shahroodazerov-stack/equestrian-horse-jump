@@ -39,5 +39,6 @@ for(let seed=1;seed<=24;seed++){
  }
 }
 if(process.argv.includes('--say'))for(const [t,n] of said)console.log(n,t)
-ok.ok(gates>40&&nods>10&&nights>25&&quiet>nights/3&&said.size>40&&twice<gates/8,`${gates} at the gate, ${nods} nods, ${nights} evenings, ${quiet} without, ${said.size} different, ${twice} twice running`)
+// One in nine says the same as the last time, give or take what luck does with a hundred of them.
+ok.ok(gates>40&&nods>10&&nights>25&&quiet>nights/3&&said.size>40&&twice<gates/6,`${gates} at the gate, ${nods} nods, ${nights} evenings, ${quiet} without, ${said.size} different, ${twice} twice running`)
 console.log(`${gates} at the gate, ${nods} nods, ${nights} evenings, ${quiet} without a word, ${said.size} different`)

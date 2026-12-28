@@ -2,7 +2,7 @@
 // both sides, and no bend that a horse at his pace could not take. Pure geometry,
 // without a picture: the planting asks here too what it has to leave free.
 import type {Course,P} from '../../content/courses'
-import {floorAt,floorOf} from '../../content/small'
+import {floorAt,floorOf,inside} from '../../content/small'
 import {borderSpots} from '../arena/border-spots'
 const {sin,cos,min,max,abs,hypot,round,floor,ceil,PI}=Math
 
@@ -10,12 +10,13 @@ const {sin,cos,min,max,abs,hypot,round,floor,ceil,PI}=Math
 // A map of the free metres round every point, up to four of them: the fences with
 // their wings, the boards, and whatever else stands there.
 export type Free=(x:number,y:number)=>number
-const W=179,H=239,most=4
+const most=4
 export function chart(c:Course,things:readonly {x:number,z:number,r:number}[]=[]):Free{
- const m=new Float32Array(W*H),f=floorOf(c)
- for(let j=0;j<H;j++)for(let i=0;i<W;i++)m[j*W+i]=min(most,f.half-.3-abs(i/2-44.5),j/2-59.5+f.south-.4,f.north-.4-(j/2-59.5))
+ // It is as large as the ring, and never less than a field. Where the rail is no rectangle it says itself how near it is.
+ const f=floorOf(c),X=max(44.5,ceil(f.half)+.5),S=max(59.5,ceil(f.south)+.5),W=round(X*4)+1,H=round((S+max(59.5,ceil(f.north)+.5))*2)+1,m=new Float32Array(W*H)
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++)m[j*W+i]=f.outline?min(most,inside(f,i/2-X,S-j/2)-1.3):min(most,f.half-.3-abs(i/2-X),j/2-S+f.south-.4,f.north-.4-(j/2-S))
  const put=(x:number,y:number,reach:number,from:(x:number,y:number)=>number)=>{
-  for(let j=max(0,ceil((y-reach+59.5)*2));j<H&&j/2-59.5<=y+reach;j++)for(let i=max(0,ceil((x-reach+44.5)*2));i<W&&i/2-44.5<=x+reach;i++){const d=from(i/2-44.5,j/2-59.5);if(d<m[j*W+i])m[j*W+i]=d}
+  for(let j=max(0,ceil((y-reach+S)*2));j<H&&j/2-S<=y+reach;j++)for(let i=max(0,ceil((x-reach+X)*2));i<W&&i/2-X<=x+reach;i++){const d=from(i/2-X,j/2-S);if(d<m[j*W+i])m[j*W+i]=d}
  }
  for(const t of things)put(t.x,-t.z,t.r+most,(x,y)=>hypot(x-t.x,y+t.z)-t.r)
  for(const g of c.g)if(g.k){
@@ -23,7 +24,7 @@ export function chart(c:Course,things:readonly {x:number,z:number,r:number}[]=[]
   put(x0,y0,hypot(g.l/2,half)+most,(x,y)=>{const a=abs((x-x0)*g.d[0]+(y-y0)*g.d[1])-g.l/2,s=abs((x-x0)*g.d[1]-(y-y0)*g.d[0])-half;return a>0&&s>0?hypot(a,s):max(a,s)})
  }
  return (x,y)=>{
-  const u=(x+44.5)*2,v=(y+59.5)*2;if(!(u>=0&&v>=0&&u<W-1&&v<H-1))return -1
+  const u=(x+X)*2,v=(y+S)*2;if(!(u>=0&&v>=0&&u<W-1&&v<H-1))return -1
   const i=u|0,j=v|0,a=u-i,b=v-j,k=j*W+i
   return (m[k]*(1-a)+m[k+1]*a)*(1-b)+(m[k+W]*(1-a)+m[k+W+1]*a)*b
  }
