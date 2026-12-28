@@ -70,7 +70,7 @@ export function houseLights(){
     gl_FragColor.rgb=totalEmissiveRadiance+max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*mix(vec3(1.),vec3(.95),gone);
     // The gardens between the houses have no lamp and stand before a dark mountain. UMBRELLA is only defined for trees.
     #ifdef UMBRELLA
-    gl_FragColor.rgb*=mix(vec3(1.),vec3(.50,.52,.46),smoothstep(60.,170.,out_));
+    gl_FragColor.rgb*=mix(vec3(1.),vec3(.50,.52,.46),smoothstep(95.,190.,out_));
     #endif
    }
    // Barcelona at nine in the evening. Masts of twenty-two metres: the trees behind the hedge stand in their light up to the crown.

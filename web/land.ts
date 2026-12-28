@@ -66,7 +66,7 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
  const last=!!c.night&&!!spotFor(c)?.dusk
  const m=new T.ShaderMaterial({side:T.DoubleSide,transparent:true,depthWrite:false,fog:false,
   uniforms:{map:{value:map},slope:{value:slope},plate:{value:plate},azimuth:{value:p.azimuth},bias:{value:p.bias},gain:{value:skyLevel(p,sun,rig)},span:{value:new T.Vector2(e0*rad,e1*rad)},
-   sun:{value:sun.clone().normalize()},key:{value:last?new T.Vector3(1.5,1.45,1.4):c.night?new T.Vector3(.20,.27,.42).multiplyScalar(spotFor(c)?.row==='blue'&&spotFor(c)?.floods?.34:1):new T.Vector3(...rig.tint).multiplyScalar(rig.sun)},fill:{value:last?rig.sky*2.05:rig.sky},murk:{value:open?open.murk??1:(stops[site].murk??1)*(last?.2:c.circuit?.hour==='evening'?1.4:1)}},
+   sun:{value:sun.clone().normalize()},key:{value:last?new T.Vector3(1.5,1.45,1.4):c.night?new T.Vector3(.20,.27,.42).multiplyScalar(spotFor(c)?.row==='blue'&&spotFor(c)?.floods?.34:1):new T.Vector3(...rig.tint).multiplyScalar(rig.sun)},fill:{value:last?rig.sky*2.65:rig.sky},murk:{value:open?open.murk??1:(stops[site].murk??1)*(last?.2:c.circuit?.hour==='evening'?1.4:1)}},
   // Where a park is drawn farther out than this ring of hills, the hills stay behind it.
   vertexShader:`varying vec3 ray;void main(){ray=mat3(modelMatrix)*position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);${free||behind.has(stops[site].place??'')?'gl_Position.z=gl_Position.w*.99998;':''}}`,
   fragmentShader:`varying vec3 ray;uniform sampler2D map,slope,plate;uniform float azimuth,bias,gain,fill,murk;uniform vec2 span;uniform vec3 sun,key;
@@ -86,7 +86,7 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
     float far_=200.*pow(500.,f.z);
     // The mean of a lit and a shaded half never falls quite to nothing.
     float face=dot(N,sun);face=face>0.?face:0.;
-    vec3 lit=albedo*.3183*(key*(face*.94+.02)+fill*${last?'vec3(1.04,1.,.96)':'vec3(.86,1.,1.22)'}*(.62+.38*N.y)+(key*sun.y+fill)*vec3(.050,.048,.036)*(1.-N.y));
+    vec3 lit=albedo*.3183*(key*(face*.94+.02)+fill*${last?'vec3(.98,1.,1.02)':'vec3(.86,1.,1.22)'}*(.62+.38*N.y)+(key*sun.y+fill)*vec3(.050,.048,.036)*(1.-N.y));
     ${rig.wooded?`{float g_=dot(lit,vec3(.2126,.7152,.0722)),k_=${rig.wooded.toFixed(2)}*smoothstep(.10,.02,g_);lit=mix(lit,g_*vec3(.86,1.,.80)*(1.+1.6*k_),.75*k_);}`:''}
     vec3 through=exp(-far_*vec3(1.55,2.15,3.6)*1e-5*murk);
     ${open?'// Mist lies at the foot of the hills.\n    through*=mix(.22,1.,smoothstep(-.004,.030,atan(ray.y/flat_)+.006*sin(turn*61.)+.004*sin(turn*173.+2.)));':''}
