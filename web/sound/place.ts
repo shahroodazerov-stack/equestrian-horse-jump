@@ -37,7 +37,9 @@ export function talk(s:Float32Array,c:Course){
  if(!s[30]&&s[28]<1){
   const a=c.g[0].p,b=c.g[1].p,line=s[25]<0?Math.hypot(a[0]-s[1],a[1]-s[2])+Math.hypot(b[0]-a[0],b[1]-a[1]):Math.hypot(b[0]-s[1],b[1]-s[2])
   // They fall quiet over about two seconds, one side of the ring after the other.
-  return .1+.9*smooth(1.7,4.1,line/Math.max(5,s[4]))
+  // In a hall of forty by eighty metres he comes through the gate and has only three seconds left to that fence.
+  const whole=Math.hypot(a[0]-c.spawn[0],a[1]-c.spawn[1])+Math.hypot(b[0]-a[0],b[1]-a[1])
+  return .1+.9*smooth(1.7,Math.max(2.4,Math.min(4.1,whole/5)),line/Math.max(5,s[4]))
  }
  let down=0,fresh=0
  for(let i=0;i<c.g.length;i++){

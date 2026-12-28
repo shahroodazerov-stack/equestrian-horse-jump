@@ -159,7 +159,8 @@ export function low(c:Course,i:number,w:Way):Found{
 // Head on through a long lens.
 export function head(c:Course,i:number,w:Way):Found{
  const g=c.g[i],[b]=over(g,w.land)
- const list=[17,21,14,25].flatMap(past=>[1.7,-1.7,3,-3,4.4,-4.4].map(off=>on(g,b+past,off,1.75)))
+ // In a hall the boards may stand ten metres behind the fence, and then he works from there with a shorter lens.
+ const list=[17,21,14,25,11.5,9.5,8].flatMap(past=>[1.7,-1.7,3,-3,4.4,-4.4].map(off=>on(g,b+past,off,1.75)))
  const {at,room}=place(c,list,w.see,i)
  return {room,shot:{name:'head',cam:3,look:'front',eye:(horse,aspect,inset)=>{const to:At=[horse[0],mix(1.4,horse[1]+.3,.7),horse[2]];return {at,to,fov:min(40,max(9,angle(1.95,2.1,gap(at,to),aspect,inset))),open:.045}}}}
 }
