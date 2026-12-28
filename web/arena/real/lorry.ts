@@ -2,6 +2,7 @@
 import {M,painted,type Craft,type P2} from '../fences-craft'
 import {arc,baluster,cos,feet,max,min,PI,round,sin,type Job} from '../fences-parts'
 import {badge,letter,type Sponsor} from '../sponsors'
+import {west} from './lorry-west'
 import {lorries,type Form,type Lot} from './lots'
 import {grassForms} from './wings-grass'
 
@@ -30,7 +31,7 @@ const turned=(k:Craft)=>k.m.determinant()<0
 // The name on the face and on the back, for both sides read it.
 const sign=(k:Craft,pic:Pic,l:Lot,x:number,y:number,z:number,s:number,part?:readonly [number,number,number,number],w=s,h=s)=>{const m=M('paint',0xffffff,{art:pic('mark '+l.name,part) as [number,number,number,number],rough:.4,wear:.05});for(const q of [z,-z])k.in(x,y,q,()=>k.face(m,0,0,0,w,h),{ry:q<0?PI:0,flip:turned(k)})}
 const round_=(x0:number,x1:number,y0:number,top:number,n:number):P2[]=>{const r=(x1-x0)/2;return [[x0,y0],[x1,y0],...arc((x0+x1)/2,top-r,r,r,0,PI,n)]}
-export const forms:Record<Form,Wing>={...grassForms,
+export const forms:Record<Form,Wing>={...grassForms,...west,
  tomb({k,H},l,seed,pic){
   const n=k.low?8:18,W=.43,e=coat(l.edge),b=coat(l.body)
   for(const [x,z,h] of [[.27,.03,H-.03],[.725,-.05,H-.05-.02*(seed%2)]] as const){

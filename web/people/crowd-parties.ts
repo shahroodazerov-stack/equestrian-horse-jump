@@ -2,6 +2,8 @@
 // people in them become couples, families, friends and clubs: they arrive and
 // stay away together, sit turned towards each other, and dress alike a little.
 // Everything follows from where the seats are, so a replay fills the same ones.
+import type {Does} from './crowd-tasks'
+import type {Pace} from './crowd-walk'
 import type {Course} from '../../content/courses'
 import {floorOf,inside,sideOf,type Floor} from '../../content/small'
 import type {Person} from '../crowd'
@@ -29,8 +31,12 @@ export type Guest=Person&{sheet:'seated'|'standing'|'rail',cloth:number,mirror:b
  job?:string,figure?:string,rail?:number,
  // Whoever was scanned from life (crowd-scans.ts): which of them, what they have on, and the two colours of a cap.
  scan?:ScanName,wears?:Wear[],hat?:[number,number],hatted?:boolean,mane?:number,has?:'case'|'cooler'|'talk'|'seat',
+ // One of the public near by (crowd-public.ts): what is dyed of the clothes they were photographed in, and the colour that is
+ // seen from afar. `pair` are the two of a card for two.
+ dressed?:{top?:number,legs?:number,cloth:number},pair?:{scan:ScanName,dressed:NonNullable<Guest['dressed']>,mane?:number}[],bareheaded?:boolean,
+ // `two` where somebody else says how many metres two steps of his are (crowd-course-walk.ts): then `step` is for his own legs.
  // On the way somewhere: sets the place for a time, how far through the step, and how much of a walk it is.
- walk?:(now:number,home?:number)=>void,step?:number,going?:number,
+ walk?:(now:number,home?:number)=>void,step?:number,two?:number,going?:number,brisk?:Pace,climb?:{rise:number,row:number},
  // How far one of the ring crew bends down for a rail (crowd-crew.ts).
  bends?:number,
  // How far somebody in the lane has seen who comes, and claps once he is by (crowd-way-in.ts).
@@ -40,7 +46,10 @@ export type Guest=Person&{sheet:'seated'|'standing'|'rail',cloth:number,mirror:b
  // The pattern of what they wear and its second colour (crowd-cloth.ts).
  weave?:number,alt?:number,
  // On the way to a seat (crowd-ways.ts): how far they sit already, how much they duck past knees, and who sits with the back to them.
- sits?:number,ducks?:number,leads?:boolean}
+ sits?:number,ducks?:number,leads?:boolean,
+ // What they are busy with, both hands on it (crowd-tasks.ts). For those who lift a pole: seconds since they
+ // stood before it, how high the cup is and how high the pole lay.
+ does?:Does,doing?:number,high?:number,lies?:number}
 // The seats that nobody has taken, for those who come late and for what lies on them.
 export const emptySeats=new WeakMap<Guest[],Person[]>()
 const place=(p:Person)=>(Math.imul(round(p.x*20),73856093)^Math.imul(round(p.y*20),19349663)^Math.imul(round(p.z*20),83492791))|0
@@ -96,7 +105,7 @@ export function invite(people:Person[],course?:Course,chill=0):Guest[]{
  const stay=new Set<number>();for(const {i} of order){if(taken>=limit)break;taken+=groups[i].people.length;stay.add(i)}
  // Clubs and pony camps take a block in one colour.
  const clubs:{x:number,y:number,z:number,wide:number,deep:number,colour:number,young:boolean}[]=[],r0=rand(40961+(course?.circuit?.site??0)*977)
- for(let k=0,n=round(seated.length/310);k<n;k++){const p=seated[floor(r0()*seated.length)];clubs.push({x:p.x,y:p.y,z:p.z,wide:1.5+2.1*r0(),deep:1.2+1.9*r0(),colour:clubColour(course,r0()),young:r0()<.4})}
+ for(let k=0,n=round(seated.length/310*(placeOf(course).clubs??1));k<n;k++){const p=seated[floor(r0()*seated.length)];clubs.push({x:p.x,y:p.y,z:p.z,wide:1.5+2.1*r0(),deep:1.2+1.9*r0(),colour:clubColour(course,r0()),young:r0()<.4})}
  const club=(p:Person)=>clubs.find(c=>{const a=side(p)%2,du=(a?p.z-c.z:p.x-c.x)/c.wide,dv=(a?p.x-c.x:p.z-c.z)/c.deep;return du*du+dv*dv<1&&abs(p.y-c.y)<2.2})
  // Nobody sits near their double, in the same row or in the next few.
  const met=new Map<string,Person[]>(),block=(x:number,z:number)=>floor(x/3)+','+floor(z/3)

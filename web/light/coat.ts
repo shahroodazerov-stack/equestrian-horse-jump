@@ -42,6 +42,11 @@ export const hair={
  // How much of the open sky there is over the place where he stands, 0 to 1 (bounce.ts asks nooks.ts). The picture of the surroundings
  // is taken in the middle of the ring, and under a tree or the roof of a stand he shone in the light of the sky over it.
  open:{value:1},
+ // What is left at his belly and between his legs of the light from all sides. In the open he stands in his own shade and there he falls
+ // almost to black. In a hall the lamps hang over the whole ring and the sand under him is nearly white: in photographs of Geneva and Stuttgart the belly
+ // of a bay is as light as his flank and glows like copper, 107 to 155 parts of red of 255. Ours had 57. Those are horses in the air. On the ground
+ // he hides more of it from himself, and with 1.05, which gives 130, his muscles had no depth any more. Set by contact.ts.
+ below:{value:.32},lit:.75,
  // 0 takes it all away, for the picture tools: before and after in one page.
  much:{value:1}
 }
@@ -52,8 +57,8 @@ export function offTheHair(m:T.Material){
  if(!/^hide-/.test(id)||id.includes('-hair'))return
  done.add(m);m.customProgramCacheKey=()=>key.call(m)+'-hair'
  m.onBeforeCompile=(shader,r)=>{
-  compile.call(m,shader,r);shader.uniforms.hairMuch=hair.much;shader.uniforms.hairLamps=hair.lamps;shader.uniforms.hairLens=hair.lens;shader.uniforms.hairOpen=hair.open
-  shader.fragmentShader='uniform float hairMuch,hairLamps,hairLens,hairOpen;\n'+shader.fragmentShader.replace('vec3 totalDiffuse =',`{
+  compile.call(m,shader,r);shader.uniforms.hairMuch=hair.much;shader.uniforms.hairLamps=hair.lamps;shader.uniforms.hairLens=hair.lens;shader.uniforms.hairOpen=hair.open;shader.uniforms.hairBelow=hair.below
+  shader.fragmentShader='uniform float hairMuch,hairLamps,hairLens,hairOpen,hairBelow;\n#define HIDE_BELOW hairBelow\n'+shader.fragmentShader.replace('vec3 totalDiffuse =',`{
    float most_=max(.004,max(hideDye.r,max(hideDye.g,hideDye.b))),flat_=1.-saturate(dot(normal,normalize(vViewPosition)));
    // Black is hair without a colour of its own: legs, tail and points stay black.
    float ink_=smoothstep(.62,.30,1.-min(hideDye.r,min(hideDye.g,hideDye.b))/most_)*(1.-hideWhite),dyed_=dot(hideDye,vec3(.3,.6,.1));

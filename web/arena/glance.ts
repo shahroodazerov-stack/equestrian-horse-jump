@@ -80,7 +80,8 @@ export function strips<M extends T.Mesh>(m:M,step=4):M{
   for(let i=0;i<n;i++){const r=row(a.fromBufferAttribute(p,old[3*i]).applyMatrix4(m.matrixWorld).dot(across));of[i]=r;starts[r+1]++}
   for(let r=0;r<rows;r++)starts[r+1]+=starts[r]
   const at=starts.slice();for(let i=0;i<n;i++){const k=3*at[of[i]]++;for(let j=0;j<3;j++)index.array[first+k+j]=old[3*i+j]}
-  index.needsUpdate=true
+  // The triangles are the same, only in another order.
+  g.userData.sorted=true;index.needsUpdate=true
  }
  m.onBeforeShadow=(_r,_o,_eye,lamp)=>{
   const {left,right}=lamp as T.OrthographicCamera;if(!(right-left<60)||sorts>4){g.setDrawRange(first,many);return}

@@ -4,6 +4,7 @@
 import {whole} from './view/parts'
 import * as T from 'three'
 import {V,bake,box,group,mesh,rand,rod,canvasTexture} from './mesh'
+import {flagsOn} from './flag-film'
 import {pane,glazing} from './glazing'
 import {attend,cast} from './crowd'
 import {sow,potted} from './flora'
@@ -328,14 +329,11 @@ function lampPost(b:Bench,x:number,y:number,z:number,style:number){
  if(style){rod(g,c,V(-.55,3.25,0),V(.55,3.25,0),.025,.025,6);for(const e of [-1,1]){rod(g,c,V(e*.52,3.25,0),V(e*.52,3.42,0),.02,.03,6);lantern(b,g,e*.52,3.6,0,.17,e>0?6.5:0)}}
  else{rod(g,c,V(0,3.5,0),V(0,3.58,0),.15,.2,6);lantern(b,g,0,3.82,0,.19,7);rod(g,c,V(0,4.06,0),V(0,4.24,0),.24,.03,6);rod(g,c,V(0,4.24,0),V(0,4.36,0),.02,.012,5);for(let k=0;k<4;k++){const a=k*PI/2+PI/4;rod(g,c,V(.15*cos(a),3.58,.15*sin(a)),V(.21*cos(a),4.07,.21*sin(a)),.012,.012,4)}}
 }
-// Small flags in one draw, all on the same breeze.
+// Small flags in one draw, all on the same breeze: x, y and z of the middle of the edge at the mast, width, height, colour.
 function bunting(root:T.Group,list:number[][],low:boolean){
  if(!list.length)return ()=>{}
- const g=new T.PlaneGeometry(1,1,low?3:7,2).translate(.5,0,0) as T.BufferGeometry,inst=new T.InstancedMesh(g,new T.MeshStandardMaterial({roughness:.8,side:T.DoubleSide}),list.length),time={value:0},c=new T.Color()
- list.forEach(([x,y,z,w,h,paint],i)=>{inst.setMatrixAt(i,new T.Matrix4().makeRotationY(-.55).scale(V(w,h,w)).setPosition(x,y,z));inst.setColorAt(i,c.set(paint))})
- ;(inst.material as T.MeshStandardMaterial).onBeforeCompile=s=>{s.uniforms.time=time;s.vertexShader='uniform float time;\n'+s.vertexShader.replace('#include <begin_vertex>',`vec3 transformed=position;{float a=dot(instanceMatrix[3].xz,vec2(1.7,2.3)),t=time*(5.2+.8*sin(a))+a;transformed.z+=.13*position.x*sin(position.x*7.-t)+.05*position.x*sin(position.x*13.-t*1.7);transformed.y-=.16*position.x*position.x*(.8+.4*sin(t*.31));}`)}
- inst.name='Village flags';inst.frustumCulled=false;root.add(inst)
- return (t:number)=>{time.value=t}
+ const o=flagsOn(root,list.map(([x,y,z,w,h,tone],i)=>({x,y:y-h/2,z,turn:-.55+.06*Math.sin(i*2.4),width:w,height:h,phase:1.7*x+2.3*z,tone})),{wind:3,low})
+ o.name='Village flags';return o.fly
 }
 
 // ---------------------------------------------------------------- the plan

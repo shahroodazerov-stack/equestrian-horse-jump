@@ -38,6 +38,8 @@ export function turfed(region:string,{bare=0x9a8a68,wild=.35,mown=0,like,scar,lo
    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=.4;material.specularF90=.12;')
    .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=deep_;')
  }
+ // What it gives back of the light, for web/engine/render/things.ts.
+ m.userData.gives=new T.Color(r.lawn).lerp(new T.Color(r.field),wild).multiplyScalar(.6).toArray()
  m.customProgramCacheKey=()=>'turfed'+wild+mown+!!pic+cast.join()+(scar??'')+long;return m
 }
 // The lawn of a ring where it climbs: the same leaves, greens and patches as on the level, no mower's stripes, and as much longer
@@ -82,6 +84,7 @@ function slope(place:string,{bare,wild,scar,long}:{bare:number,wild:number,scar?
    .replace('#include <aomap_fragment>',`{float tip_=smoothstep(.95,1.5,leafTone*leafOpen);reflectedLight.directDiffuse*=1.+glow_*(vec3(.20,.20,.02)+vec3(1.15,1.10,.62)*tip_);}
     reflectedLight.indirectDiffuse*=mix(1.,open_,.8);reflectedLight.indirectSpecular*=open_*open_;`)
  }
+ {const c=turf.turfGreen.value,d=turf.turfPale.value;m.userData.gives=[(c.x+d.x)/2,(c.y+d.y)/2,(c.z+d.z)/2]}
  m.customProgramCacheKey=()=>'slope'+wild+(scar??'')+long;return m
 }
 // A grid lifted by h. Corners may be pinched by warp to follow a curved rail.

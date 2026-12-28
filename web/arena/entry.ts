@@ -5,3 +5,6 @@
 import type {Course} from '../../content/courses'
 import {floorOf} from '../../content/small'
 export const entryOf=(c:Pick<Course,'id'|'circuit'|'g'|'home'>)=>c.circuit?floorOf(c).gate:c.g[0].p[0]
+// How high the board of a start or a finish stands (ring-line.ts). What a touring show carries with it are low boxes, and a
+// lens looks over them.
+export const signTall=(site?:number)=>site!==undefined&&site>=19&&site<=23?1.05:undefined

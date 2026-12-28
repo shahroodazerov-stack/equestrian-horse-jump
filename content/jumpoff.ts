@@ -57,6 +57,8 @@ function find(c:Course,all:readonly Group[],i:number,j:number):P[][]{
  if(j===i+1)return [c.route.slice(all[i].to+1,all[j].from)]
  const double=all[j].g.length>1
  // A combination wants a longer straight in front of it than a single fence.
+ // A ring of forty metres leaves no room for wide turns, and nobody rides them there.
+ const f=floorIn(c);if(f&&f.half<20)return turnsBetween(c,all,i,j,[11.5,10.3,9.3],double?[14,11.5]:[12.5,10])
  return narrow(c)?turnsBetween(c,all,i,j,[13,11.5,10.5],double?[16,13.5]:[14,11]):turnsBetween(c,all,i,j,[16,13,11.5,10],double?[21,17]:[17,13])
 }
 function turnsBetween(c:Course,all:readonly Group[],i:number,j:number,radii:readonly number[],meets:readonly number[]):P[][]{
@@ -83,7 +85,8 @@ export function build(c:Course,keep:readonly number[],all=groups(c)):Course|unde
  const last=route.at(-1)!,[x,y]=route.at(-2)!,m=len([x,y],last),g=[c.g[0],...gates,gate(last,[(last[0]-x)/m,(last[1]-y)/m],end.num+1)]
  // In a ring drawn after a real one the first round passes hedges and fences as close as the plan says. Those pieces are
  // good as they are, and what is new was looked at on its own.
- const real=!!floorIn(c)?.outline;if(!fits(real?out:route,c)||!once(route,g,small||real?2.7:3.6))return
+ // In forty metres the way has to come past the start and the finish again. They count only when it is their turn.
+ const real=!!floorIn(c)?.outline,tight=(floorIn(c)?.half??99)<20;if(!fits(real?out:route,c)||!once(route,tight?gates:g,small||real?2.7:3.6))return
  const metres=length(route)
  return {...c,id:c.id+'j',mode:3,g,route,len:metres,limit:Math.ceil(metres*c.limit/c.len),question:small?choice(c,{g,route}):tip(c,gates,route)}
 }

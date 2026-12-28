@@ -5,7 +5,6 @@ import {settings} from '../../web/arena/places'
 import {ways} from '../../web/skyline/facade'
 import type {Kit} from '../../web/skyline/kit'
 import {plan as doha} from '../../web/skyline/doha'
-import {plan as miami} from '../../web/skyline/miami'
 import * as sydney from '../../web/skyline/sydney'
 type XZ=[number,number]
 const {hypot,max,min,atan2,PI}=Math

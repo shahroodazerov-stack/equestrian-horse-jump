@@ -4,6 +4,7 @@
 // and every camera on the ground, knows where it can go and what it can see.
 import type {Object3D} from 'three'
 import type {Course,Gate} from '../../content/courses'
+import {stops} from '../../content/circuit'
 import {asHome} from '../../content/home'
 import {floorOf} from '../../content/small'
 import {turned,type Disc} from '../arena/ring-plan'
@@ -18,8 +19,8 @@ export const things=(c:Course):Disc[]=>emptier.get(c)?.things??(name(c)===ground
 // Who works in the ring during the ride: the crew beside a fence, two photographers on one knee,
 // the course builder. They keep off the way of the horse, but not out of a picture.
 const folk=(c:Course)=>name(c)===ground.of?ground.folk:[]
-// The garden in each corner, see web/corners.ts. A ring in its true shape has none.
-const corners=(c:Course)=>{const f=floorOf(c);return f.outline?[]:[-1,1].flatMap(x=>[2-f.north,f.south-2].map((z):Disc=>({x:x*(f.half-2),z,r:2.7,h:2.4})))}
+// The garden in each corner, see web/corners.ts. A ring in its real shape has what stands in the real one.
+const corners=(c:Course)=>{const f=floorOf(c);return stops[c.circuit?.site??0]?.real?[]: [-1,1].flatMap(x=>[2-f.north,f.south-2].map((z):Disc=>({x:x*(f.half-2),z,r:2.7,h:2.4})))}
 export function survey(c:Course,scene:Object3D){
  const list:Disc[]=[...scene.userData.ringThings?.things??[]]
  // At home there is no garden, but the trainer stands in the ring.

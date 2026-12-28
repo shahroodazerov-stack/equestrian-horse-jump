@@ -1,0 +1,37 @@
+// SHARP ALONG THE SLANT. Ground and stands are seen at a flat angle, and to keep them sharp the card reads a picture up to eight
+// times for one point (anisotropy). Timed over the whole scene that is 13% in Paris and 7% in Geneva between eight and four, and only
+// two more below that. So every step of the settings has its own limit, and a card that is short of time gives up what an eye
+// hardly finds.
+//
+// Every picture still says how sharp it wants to be. The limit counts at once, also for those on the card already, so none has
+// to be sent again.
+import * as T from 'three'
+type Kept={ref:WeakRef<WebGLTexture>,type:number,wants:number}
+const cards=new WeakMap<object,(n:number)=>void>()
+let most=16
+export function watchSlant(r:T.WebGLRenderer){
+ const gl=r.getContext() as WebGL2RenderingContext,ext=gl.getExtension('EXT_texture_filter_anisotropic')
+ if(!ext||cards.has(r))return
+ const name=ext.TEXTURE_MAX_ANISOTROPY_EXT,set=gl.texParameterf.bind(gl),of=new WeakMap<WebGLTexture,Kept>(),all:Kept[]=[]
+ const bound=new Map<number,number>([[gl.TEXTURE_2D,gl.TEXTURE_BINDING_2D],[gl.TEXTURE_2D_ARRAY,gl.TEXTURE_BINDING_2D_ARRAY],[gl.TEXTURE_CUBE_MAP,gl.TEXTURE_BINDING_CUBE_MAP],[gl.TEXTURE_3D,gl.TEXTURE_BINDING_3D]])
+ gl.texParameterf=(type:number,what:number,value:number)=>{
+  if(what!==name)return set(type,what,value)
+  const t=gl.getParameter(bound.get(type)!) as WebGLTexture|null
+  if(t){const k=of.get(t);if(k)k.wants=value;else{const k={ref:new WeakRef(t),type,wants:value};of.set(t,k);all.push(k)}}
+  set(type,name,Math.min(value,most))
+ }
+ cards.set(r,n=>{
+  let left=0
+  for(const k of all){
+   const t=k.ref.deref();if(!t||!gl.isTexture(t))continue
+   all[left++]=k
+   if(k.wants<2)continue
+   r.state.bindTexture(k.type,t);set(k.type,name,Math.min(k.wants,n))
+  }
+  all.length=left
+ })
+}
+export function limitSlant(r:T.WebGLRenderer,n:number){
+ if(n===most)return
+ most=n;cards.get(r)?.(n)
+}

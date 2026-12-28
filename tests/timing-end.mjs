@@ -92,7 +92,7 @@ try{
    if(horse.geometry!==full||main!==full.index.count/3)throw Error('Main geometry changed')
    if(panel!==(rich?80000:main))throw Error('Unexpected panel '+panel+' / '+main)
    return {tick,angle,panel,main,bones:horse.skeleton.bones.length,ms:Math.round(performance.now()-t),image:hash(pixels),
-    colours:new Set(pixels).size,wind:hash(view.scene.getObjectByName('Crest flags').geometry.attributes.position.array),jpg}
+    colours:new Set(pixels).size,wind:view.scene.getObjectByName('Crest flags').userData.clock.value,jpg}
   }
  },rich)
  const prep=(...args)=>p.evaluate(args=>window.prepare(...args),args)

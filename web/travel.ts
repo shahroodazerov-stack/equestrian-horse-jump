@@ -5,6 +5,7 @@ import {stops} from '../content/circuit'
 import {atHome} from '../content/home'
 import {loadPlace,placeOf} from './estate'
 import {regions} from './estate-styles'
+import {loadFlags} from './flag-film'
 import {borrowed,loadTrees} from './forest'
 import {settings} from './arena/places'
 import {homeReady,loadHome} from './home'
@@ -41,6 +42,6 @@ function survey(c:Course){
  const k=key(c);let going=under.get(k)
  // The halls came with the game, all but the horses that wait behind the scenes.
  if(!place)return loadPonies().then(()=>{there.add(k)})
- if(!going)under.set(k,going=Promise.all([loadPlace(place),loadHorizon(place),loadPlates(c),loadPonies(),loadTrees(treesOf(c))]).then(()=>{there.add(k)}).finally(()=>{under.delete(k)}))
+ if(!going)under.set(k,going=Promise.all([loadFlags(),loadPlace(place),loadHorizon(place),loadPlates(c),loadPonies(),loadTrees(treesOf(c))]).then(()=>{there.add(k)}).finally(()=>{under.delete(k)}))
  return going
 }
