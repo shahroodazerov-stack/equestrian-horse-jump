@@ -32,7 +32,7 @@ export function trees(){
  // Left of the castle as one looks from the ring, up to the corner of the stables.
  wood([[-150,-262],[-172,-330],[-196,-400],[-176,-470]],34,46,14,22,['beech1','oak2+','maple1+'])
  // Behind it the forest of Chantilly goes on to the horizon.
- wood([[-250,-600],[-170,-640],[-80,-655],[10,-640],[90,-600]],44,58,20,27,['oak2+','beech1','maple2+'])
+ wood([[-330,-540],[-250,-600],[-170,-640],[-80,-655],[10,-640],[90,-600],[180,-560]],40,120,27,34,['oak2+','beech1','maple2+'])
  // Right of it the same, and further round the edge of the forest.
  wood([[26,-398],[70,-372],[120,-346],[170,-318],[222,-270],[262,-200]],46,74,19,28,['oak2+','beech1','maple1+','maple2+'])
  // The edge of the forest along the south side of the racecourse, one dark wall over the stand and the tents.
