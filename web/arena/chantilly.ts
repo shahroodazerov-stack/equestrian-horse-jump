@@ -14,6 +14,7 @@ import {live,motor} from './lived'
 import {Print} from './parts'
 import type {Setting} from './places'
 import {Leaves} from './planters-leaves'
+import {atWork} from './real/at-work'
 import {flagpoles} from './real/poles'
 import type {Built,Stage} from './real/stage'
 import {frame,open,pagoda,parasol,pickets} from './real/tent'
@@ -110,7 +111,7 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
   for(let i=0;i<(low?16:60);i++)t.person(x0+53*r()-1,0,.15-.0-.05*r()>9?0:-.02,false)
   t.end()
   // White poles behind the last row, a flag on each, and the same on the ground before the big tent.
-  const at:P3[]=[];for(let x=x1-1;x>x0;x-=3.9+.3*(r()-.5)){const p=t.world([x,0,back-.45]);at.push([p[0],0,p[2]])}flagpoles(b,print,at,{...look,h:10.8,w:4.1,turn:WIND,first:9,foot:.3})
+  const at:P3[]=[];for(let x=x1-1;x>x0;x-=3.9+.3*(r()-.5)){const p=t.world([x,0,back-.45]);at.push([p[0],0,p[2]])}flagpoles(b,print,at,{...look,h:10.8,w:3.5,turn:WIND,first:9,foot:.3})
  }
  yield
  // ---- both ends of the stand: a big tent with a drawn-up roof, by the gate for the riders who wait, by the castle for a bar
@@ -159,11 +160,12 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
   // The deer of rusty plate that watches over the terrace is cut from one sheet.
  }
  yield
+ const things=atWork(stage,b,r)
  const frame_=group(root);b.into(frame_);settle(frame_,{cell:70})
  yield
  if(l.tris){const m=l.build();m.name='Flowers of the show';m.castShadow=false;sc.add(m)}
  cloth.into(group(sc));print.into(group(sc),'Flags of the nations')
- built.things=[{x:-11.5,z:-84.6,r:2.3,h:1.8},{x:-7.4,z:-86.8,r:.8,h:2}];void WINE;void min
+ built.things=[...things,{x:-11.5,z:-84.6,r:2.3,h:1.8},{x:-7.4,z:-86.8,r:.8,h:2}];void WINE;void min
  return built
 }
 const inner=(x:number,z:number)=>x>box[0]&&x<box[2]&&z>box[1]&&z<box[3]

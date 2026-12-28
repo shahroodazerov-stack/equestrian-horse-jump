@@ -11,7 +11,7 @@ type Q=readonly [number,number]
 export type Cut={p:readonly Q[],a:number,b?:number,z?:number}
 const cut=(p:readonly Q[],a:number,b=a,z=0):Cut=>({p,a,b,z})
 export function carved(b:Body,g:Face,m:T.Material,list:readonly Cut[],at:{u:number,v:number,o:number,s?:number,flip?:number,step:number,deep?:number,rough?:number}){
- const s=at.s??1,F=at.flip??1,deep=at.deep??.8,rough=at.rough??.035
+ const hue=b.hue??[1,1,1],s=at.s??1,F=at.flip??1,deep=at.deep??.8,rough=at.rough??.035
  const L=list.map(k=>({...k,p:k.p.map(([x,y])=>[F*x*s,y*s] as Q),a:k.a*s,b:(k.b??k.a)*s,z:(k.z??0)*s}));let x0=99,x1=-99,y0=99,y1=-99
  for(const k of L)for(const [x,y] of k.p){const r=max(k.a,k.b);x0=min(x0,x-r);x1=max(x1,x+r);y0=min(y0,y-r);y1=max(y1,y+r)}
  // Inside a stroke how far the stone stands out, outside of all of them how far away the next one is, with a minus.
@@ -24,7 +24,7 @@ export function carved(b:Body,g:Face,m:T.Material,list:readonly Cut[],at:{u:numb
   const c=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]] as const,q=c.map(([a,d])=>S[id(a,d)]);if(max(...q)<=0)continue
   // The outline runs where the strokes end, not along the squares.
   const poly:V[]=[];for(let k=0;k<4;k++){const a=node(...c[k]),d=node(...c[(k+1)%4]),u=q[k],v=q[(k+1)%4];if(u>0)poly.push(a);if(u>0!==v>0){const t=u/(u-v),f=(m:number,w:number)=>m+(w-m)*t;poly.push({x:f(a.x,d.x),y:f(a.y,d.y),z:-.02*s,n:u>0?a.n:d.n})}}
-  for(let k=1;k<poly.length-1;k++)b.tri(m,P(poly[0]),P(poly[k]),P(poly[k+1]),undefined,poly[0].n,poly[k].n,poly[k+1].n)
+  const far=.45*deep*s,dark=(v:V):P3=>{const e=.50+.52*min(1,max(0,v.z)/far)**.7;return [e*hue[0],e*hue[1]*1.01,e*hue[2]*(1.05-.05*e)]};for(let k=1;k<poly.length-1;k++)b.tri(m,P(poly[0]),P(poly[k]),P(poly[k+1]),undefined,poly[0].n,poly[k].n,poly[k+1].n,[dark(poly[0]),dark(poly[k]),dark(poly[k+1])])
  }
 }
 const arc=(x:number,y:number,r:number,a:number,e:number,n=6):Q[]=>Array.from({length:n+1},(_,i)=>{const t=a+(e-a)*i/n;return [x+r*cos(t),y+r*sin(t)]})
