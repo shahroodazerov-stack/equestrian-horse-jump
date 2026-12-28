@@ -27,6 +27,9 @@ const count=()=>{
  wrap('renderbufferStorage',(g,t,f,w,h)=>put(at(g,t),`drawn into ${w}x${h} ${named(f)}`,size(f,w,h,1,1),0))
  wrap('renderbufferStorageMultisample',(g,t,n,f,w,h)=>put(at(g,t),`drawn into ${w}x${h} ${named(f)} ${n} times`,size(f,w,h,1,1)*Math.max(1,n),0))
  wrap('bufferData',(g,t,d)=>{const b=g.getParameter(t===g.ELEMENT_ARRAY_BUFFER?g.ELEMENT_ARRAY_BUFFER_BINDING:t===g.UNIFORM_BUFFER?g.UNIFORM_BUFFER_BINDING:t===g.PIXEL_PACK_BUFFER?g.PIXEL_PACK_BUFFER_BINDING:t===g.COPY_WRITE_BUFFER?g.COPY_WRITE_BUFFER_BINDING:t===g.COPY_READ_BUFFER?g.COPY_READ_BUFFER_BINDING:g.ARRAY_BUFFER_BINDING);put(b,'shape',typeof d==='number'?d:d?.byteLength??0,0)})
+ // three keeps what it knows of a picture in a weak map. Whoever is put into one is remembered, to say its name later.
+ const all=[],set=WeakMap.prototype.set;WeakMap.prototype.set=function(k,v){if(k?.isTexture&&v&&typeof v==='object'&&Object.getPrototypeOf(v)===Object.prototype)all.push([new WeakRef(k),new WeakRef(v)]);return set.call(this,k,v)}
+ window.names_=()=>{const said=new Map();for(const [a,b] of all){const t=a.deref(),i=id.get(b.deref()?.__webglTexture);if(!t||!i)continue;const im=t.image,src=im?.currentSrc||im?.src||'';said.set(i,t.name||src.replace(/^.*?127\.0\.0\.1:\d+\//,'').slice(0,60)||'a '+(t.isRenderTargetTexture?'picture of ours':im?.constructor?.name??'picture'))}return said}
  for(const n of ['deleteTexture','deleteBuffer','deleteRenderbuffer'])wrap(n,(g,o)=>{if(o)on.delete(id.get(o))})
 }
 const {vite,base}=await serve(()=>{},Number(value('port',5211))),browser=await start(),MB=n=>(n/1e6).toFixed(1).padStart(7)+' MB'
@@ -36,7 +39,7 @@ try{
  await p.goto(base+'index.html?graphics=gl&menu');await p.waitForSelector('body:not(.coming) .home')
  for(const [i,place] of (given.length?given:['Athens']).entries()){
   await p.evaluate(n=>placed_(n),i);const name=await p.evaluate(ride,[place,quality]);await p.waitForTimeout(seconds*1000)
-  const rows=await p.evaluate(()=>[...card_.values()].map(e=>[e.what,Object.values(e.levels).reduce((a,b)=>a+b,0),e.place])),sum=f=>rows.filter(f).reduce((n,r)=>n+r[1],0)
+  const rows=await p.evaluate(()=>{const said=names_();return [...card_].map(([i,e])=>[e.what+(said.has(i)?'  '+said.get(i):''),Object.values(e.levels).reduce((a,b)=>a+b,0),e.place])}),sum=f=>rows.filter(f).reduce((n,r)=>n+r[1],0)
   console.log(`\n${name}, ${seconds} s after the first stride\n${MB(sum(r=>r[0]!=='shape'&&!r[0].startsWith('drawn')))} pictures, ${MB(sum(r=>r[0].startsWith('drawn')))} drawn into, ${MB(sum(r=>r[0]==='shape'))} shapes, ${rows.length} things in all. ${i?MB(sum(r=>r[2]<i&&r[0]!=='shape'))+' of the pictures were there before':''}`)
   const by=new Map();for(const [w,s,at] of rows)if(w!=='shape'){const k=w+(i?at<i?'   since place '+(at+1):'   new':''),e=by.get(k)??[0,0];e[0]++;e[1]+=s;by.set(k,e)}
   for(const [k,[n,s]] of [...by].sort((a,b)=>b[1][1]-a[1][1]).slice(0,most))console.log(MB(s)+String(n).padStart(5)+'  '+k)

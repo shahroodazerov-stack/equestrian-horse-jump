@@ -47,7 +47,9 @@ function cut(img:HTMLImageElement,layers:number){
 // The one that unpacks pictures, for models that carry theirs inside (web/view/models.ts).
 export const pictureReader=()=>going??=reader()
 type Level={data:Uint8Array,width:number,height:number}
-type Row={t:T.Texture,name:string,full:Level[],w:Want,gone:boolean,fresh?:boolean,seen:number,away?:Promise<void>}
+type Row={t:T.Texture,name:string,full:Level[],w:Want,gone:boolean,fresh?:boolean,shown?:boolean,version?:number,away?:Promise<void>}
+// What belongs to some places only: it leaves the card when the next place stands without it.
+const placed=/^(trees|wild|props|country|flora|land)\//
 // Held loosely: when nobody has a picture any more, this list doesn't keep it either.
 const refs=new Set<WeakRef<T.Texture>>(),rows=new WeakMap<T.Texture,Row>()
 const enter=(q:Row)=>{refs.add(new WeakRef(q.t));rows.set(q.t,q)}
@@ -58,8 +60,8 @@ function* large(){for(const r of refs){const t=r.deref();if(t)yield rows.get(t)!
 //                                                 `spare` bytes lie idle does the one that waited longest leave, once its file is read
 //                                                 again: should a place show it after all, it goes back to the card by itself
 //   needsUpdate, another preset, a lost card      the file is read again, and the picture follows
-//   streamed() pictures, such as those of trees   are read when something that shows them is drawn, and leave the card again
-//                                                 when a new place stands and nothing has shown them for a minute
+//   it belongs to some places only (`placed`)     half a minute after a new place stands that has not shown it, it leaves the
+//                                                 card. The first thing that shows it again has the file read
 const spare=64e6,resting:WeakRef<T.Texture>[]=[],proto=Object.getOwnPropertyDescriptor(T.Texture.prototype,'needsUpdate')!
 const idle=(t:T.Texture)=>{const at=resting.findIndex(r=>r.deref()===t);if(at>=0)resting.splice(at,1)}
 const bytes=(q:Row)=>(q.t.mipmaps as unknown as Level[]).reduce((n,l)=>n+Math.ceil(l.width/4)*Math.ceil(l.height/4)*16*Math.max(1,q.w.layers??1),0)
@@ -67,9 +69,9 @@ const read=(q:Row,again=2):Promise<void>=>q.away??=(async()=>{
  try{
   const file=async():Promise<T.CompressedTexture>=>{try{return await (await pictureReader()).loadAsync('./'+q.name+'.ktx2') as T.CompressedTexture}catch(e){if(!again--)throw e;await new Promise(go=>setTimeout(go,700));return file()}}
   const t=await file();if(!q.gone)return
-  const {fresh}=q;q.fresh=false;q.t.format=t.format;q.t.type=t.type;(q.t as unknown as {isCompressedTexture:boolean}).isCompressedTexture=true
+  q.fresh=false;q.t.format=t.format;q.t.type=t.type;(q.t as unknown as {isCompressedTexture:boolean}).isCompressedTexture=true
   back(q);q.full.splice(0,Infinity,...t.mipmaps as unknown as Level[]);const {width}=q.t.image as {width:number}
-  q.t.mipmaps=q.full.filter(l=>fresh||l.width<=width) as never;fit(q);q.t.needsUpdate=true
+  q.t.mipmaps=q.full.filter(l=>l.width<=width) as never;fit(q);q.t.needsUpdate=true
  }catch(e){console.warn(q.name+'.ktx2: '+(e instanceof Error?e.message:e))}finally{q.away=undefined}
 })()
 function back(q:Row){
@@ -80,22 +82,30 @@ function rest(q:Row){
  q.t.mipmaps=(q.t.mipmaps as unknown as Level[]).map(l=>({...l,data:empty})) as never;q.full.length=0
  Object.defineProperty(q.t,'needsUpdate',{configurable:true,set(v:boolean){if(v)void read(q)}})
  Object.defineProperty(q.t,'dispose',{configurable:true,value(){
-  if(q.w.when)return leave(q)
+  if(ofPlace(q))return leave(q)
   idle(q.t);resting.push(new WeakRef(q.t))
   const held=()=>resting.reduce((n,r)=>{const t=r.deref();return t?n+bytes(rows.get(t)!):n},0)
   while(held()>spare){const t=resting.shift()!.deref(),o=t&&rows.get(t);if(o)void read(o).then(()=>{if(!o.gone)o.t.dispose()})}
  }})
 }
 // Off the card, and not read before somebody shows it.
-function leave(q:Row){if(q.fresh)return;T.Texture.prototype.dispose.call(q.t);q.t.version=0;q.fresh=true}
-const there=(t:T.Texture)=>{const on=known!.properties.get(t) as {__webglTexture?:unknown,__version?:number};return !!on.__webglTexture&&on.__version===t.version}
+function leave(q:Row){if(q.fresh)return;T.Texture.prototype.dispose.call(q.t);versionOf(q,0);q.fresh=true}
+const ofPlace=(q:Row)=>!!q.w.when||placed.test(q.name)
+const versionOf=(q:Row,v:number)=>{if(q.version===undefined)q.t.version=v;else q.version=v}
+// three asks a picture for its version each time something is drawn with it. So that is how a picture knows that it is shown.
+function watched(q:Row){
+ q.version=q.t.version
+ Object.defineProperty(q.t,'version',{configurable:true,enumerable:true,get(){q.shown=true;if(q.fresh)need(q.t);return q.version},set(v:number){q.version=v}})
+}
+const there=(t:T.Texture)=>{const on=known!.properties.get(t) as {__webglTexture?:unknown,__version?:number};return !!on.__webglTexture&&on.__version===(rows.get(t)?.version??t.version)}
 let soon:ReturnType<typeof setTimeout>|undefined
 // Called when a place stands. Half a minute later nobody asks for any of it any more.
 export function letGoOfNumbers(after=3e4){
- clearTimeout(soon);soon=setTimeout(()=>{if(!known)return;const now=performance.now();for(const q of large()){if(!q.gone&&!q.away&&there(q.t))rest(q);if(q.w.when&&q.gone&&!q.away&&now-q.seen>6e4)leave(q)}letGoOfBlocks(there)},after)
+ clearTimeout(soon);for(const q of large())q.shown=false
+ soon=setTimeout(()=>{if(!known)return;for(const q of large()){if(!q.gone&&!q.away&&there(q.t))rest(q);if(q.gone&&!q.away&&!q.shown&&ofPlace(q))leave(q)}letGoOfBlocks(there)},after)
 }
 // A card that was lost comes back empty. A picture without a version is not sent until its file is there.
-const again=()=>{blocksLost();for(const q of large())if(q.gone&&!q.fresh){q.t.version=0;void read(q)}}
+const again=()=>{blocksLost();for(const q of large())if(q.gone&&!q.fresh){versionOf(q,0);void read(q)}}
 function fit({t,full,w}:Row){
  if(w.near)return
  // Leave the largest levels out. The rest is the same picture, half as wide.
@@ -122,19 +132,14 @@ export function need(t:T.Texture){
  const q=rows.get(t);if(!q?.fresh||q.away)return
  owed++;awaited(read(q).finally(()=>{owed--}))
 }
-// The same as what a shader is given: asking for it is showing it. need() before that saves the wait.
-export function streamed(t:T.Texture):T.IUniform<T.Texture>{
- const q=rows.get(t);if(!q?.w.when)return {value:t}
- q.seen=performance.now();return {get value(){q.seen=performance.now();if(q.fresh)need(t);return t}} as T.IUniform<T.Texture>
-}
 async function compressed(name:string,w:Want){
  const [width,height,layers,up,srgb]=packed[name]
  if(!!up!==(w.up!==false&&!w.layers)||(w.layers??0)!==layers||!!srgb!==!!w.srgb)throw Error('public/'+name+'.ktx2 was made for another use. See tools/assets/compress-sets.mjs')
  if(w.when&&!w.layers){
-  const t=new T.CompressedTexture([],width,height),q:Row={t,name,full:[],w,gone:false,fresh:true,seen:0};enter(q);rest(q);return t as T.Texture
+  const t=new T.CompressedTexture([],width,height),q:Row={t,name,full:[],w,gone:false,fresh:true};enter(q);rest(q);watched(q);return t as T.Texture
  }
  const t=await (await pictureReader()).loadAsync('./'+name+'.ktx2') as T.CompressedTexture
- const row:Row={t,name,full:(t.mipmaps as unknown as Level[]).slice(),w,gone:false,seen:0};enter(row);if(!w.near)fit(row)
+ const row:Row={t,name,full:(t.mipmaps as unknown as Level[]).slice(),w,gone:false};enter(row);if(!w.near)fit(row);if(ofPlace(row))watched(row)
  return t as T.Texture
 }
 // The compressed file or nothing, for whoever has the picture in another form as well.

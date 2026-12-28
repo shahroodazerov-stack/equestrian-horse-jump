@@ -190,3 +190,20 @@ export function letGo(r:T.WebGLRenderer,m:T.Material){
  const own=(r.properties.get(m) as {uniforms?:Record<string,T.IUniform>}).uniforms
  if(own)for(const u of Object.values(own)){const t=u?.value as T.Texture|undefined;if(t?.isTexture&&!t.name&&!t.isRenderTargetTexture&&t.image instanceof HTMLImageElement)t.dispose()}
 }
+// What the last place showed and this one does not leaves the card some time after this one stands: maps of the wind over a
+// meadow, sheets of water, whatever some module keeps for the next time. Its numbers stay where they are, so if somebody
+// shows it after all it goes back by itself. Small ones are not worth the way.
+const worth=1<<20
+function* shownIn(r:T.WebGLRenderer,root:T.Object3D):Generator<T.Texture>{
+ const seen=new Set<T.Material>(),all:T.Material[]=[];root.traverse(o=>{const q=o as T.Mesh;for(const m of [q.material,q.customDepthMaterial,q.customDistanceMaterial].flat())if(m&&!seen.has(m)){seen.add(m);all.push(m)}})
+ for(const m of all){
+  const own=(r.properties.get(m) as {uniforms?:Record<string,T.IUniform>}).uniforms??(m as T.ShaderMaterial).uniforms
+  for(const v of [...Object.values(m),...Object.values(own??{}).map(u=>u?.value)])if((v as T.Texture|null)?.isTexture&&!(v as T.Texture).isRenderTargetTexture)yield v as T.Texture
+ }
+}
+const sizeOf=(t:T.Texture)=>{const i=t.image as {width?:number,height?:number,depth?:number}|null;return 4*(i?.width??0)*(i?.height??0)*(i?.depth??1)}
+export function farewell(r:T.WebGLRenderer,old:T.Object3D){
+ const was=new Set<WeakRef<T.Texture>>(),had=new Set<T.Texture>()
+ for(const t of shownIn(r,old))if(!had.has(t)&&sizeOf(t)>=worth){had.add(t);was.add(new WeakRef(t))}
+ return (now:T.Object3D)=>{const stays=new Set(shownIn(r,now));let n=0;for(const w of was){const t=w.deref();if(t&&!stays.has(t)){n+=sizeOf(t);t.dispose()}}was.clear();return n}
+}

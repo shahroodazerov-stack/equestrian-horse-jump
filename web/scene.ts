@@ -42,7 +42,7 @@ import {loadModels} from './view/load'
 import {nearSettled} from './near-trees'
 import {allThere} from './view/awaited'
 import {alike,bench,detailed,type Parts} from './view/parts'
-import {early,hold,letGo,linked,naming,picturesOf,settled,share,unpack,warm} from './view/warm'
+import {early,farewell,hold,letGo,linked,naming,picturesOf,settled,share,unpack,warm} from './view/warm'
 import {clean,letGoPlace,watch} from './view/let-go'
 import {letGoOfNumbers,picturesFor,pictureSize} from './view/textures'
 import {squeezeFor} from './view/squeeze'
@@ -94,7 +94,7 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
  let sight:ReturnType<typeof onlySeen>|undefined
  let scale=1,trickle:(()=>void)|undefined
  // The shapes of a place leave their numbers to the card some seconds after it stands (view/let-go.ts).
- let light_:ReturnType<typeof letGoPlace>|undefined,stood=0
+ let light_:ReturnType<typeof letGoPlace>|undefined,stood=0,goodbye:ReturnType<typeof farewell>|undefined
  // How the player likes the picture: length of the exposure, sway of the
  // camera, how far it opens with the pace, and the blur of near and far.
  // side moves the subject out from behind the text of a page, as a part of the width.
@@ -148,7 +148,7 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
   if(cinematic!==rich||light!==compactVenue||preset.passes!==tier.passes){picture?.dispose();picture=undefined}
   picture??=broadcast(r,rich,light,!(software&&light),preset.passes)
   if(sc){
-   older?.release();older=last;last=hold(r)
+   older?.release();older=last;last=hold(r);goodbye=farewell(r,sc)
    sc.userData.airlight?.field.dispose()
    land.relay?.dispose();land.dispose()
    reflection?.dispose();reflection=undefined
@@ -271,7 +271,7 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
   land.selectSockets(guest?.eye??camera,lines())
   sight?.arrange(guest?.eye??camera)
   trickle?.()
-  if(!fresh&&!ready.open){const now=performance.now();stood||=now;if(now-stood>8000){(light_??=letGoPlace(sc)).next();clean(now)}}
+  if(!fresh&&!ready.open){const now=performance.now();stood||=now;if(now-stood>8000){(light_??=letGoPlace(sc)).next();clean(now)}if(now-stood>3e4&&goodbye){goodbye(sc);goodbye=undefined}}
   if(!home)shaders()
   if(!home||!saved)land.relay?.update(r,actor.root,actor.rider,s[0],h,camera,travel)
   if(!home)reflection?.update(r,guest?.eye??camera)
