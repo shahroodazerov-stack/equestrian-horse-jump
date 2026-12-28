@@ -8,6 +8,7 @@ import {bed} from '../../content/going'
 import {floorOf} from '../../content/small'
 import {calls,causes,stateSize,type Jump} from '../../content/ride-events'
 import {floorsOf,gatesOf,gateWords} from '../physics/over'
+import type {Knock} from '../physics/world'
 import {neutral,type Traits,type Training} from '../../content/horse'
 
 // The first version that this wrapper rides. The module says itself which one it is.
@@ -15,6 +16,7 @@ export const coreVersion=22
 export const realAids=25 // leg, two reins and weight are in the player's hands
 export const ownBody=26  // and push on a horse of 590 kg, sim/world/horse.h: two legs, and reins and seat set while riding
 export const solidGround=30 // and a fence whose casks, boxes, crossed poles and ground lines stop a hoof
+export const engineFences=36 // and fences from engine/physics, which he and the page have in common
 // 0 to 1: hold of the ground, and how deep it is, the same all the way round.
 // With `wet` (0 dry, 1 can take no more) or `passes` (horses that went round
 // before) every hoof meets the ground of its own place, see content/going.ts, and
@@ -67,6 +69,10 @@ export function felt(h:Ridden){
  return [h.power+.24*strong,h.scope+.12*taught+.12*supple,h.care+.16*taught,h.courage,h.temper-.2*kind,h.stamina+.24*strong,h.stride+.1*supple,h.trust+.12*kind].map(share)
 }
 const wordsPerEvent=12
+// A fence that he is at, as the engine has it after a tick: `Shown` in engine/physics/fence/course.h. x to the right of the
+// jump, y up, z the way he goes. `frames` seven numbers for each rail, `wings` how far each one leans his way, in radians.
+export type Shown={gate:number,ticks:number,moves:boolean,frames:Float32Array,wings:readonly number[],knocks:Knock[]}
+const shownRails=12,shownWings=4,places=2
 const reader=new TextDecoder()
 // The part of a long list of things that he has before him, in the memory of the ride. Which ones these are hangs on nothing
 // but the square of ground that he is on and the way he looks. So it is the same after a jump in time, and the same in a
@@ -190,6 +196,18 @@ export class Core{
    cb(m)
   }
  }
+ // The fences that he is at after this tick. Undefined for a riding whose fences the page works out itself.
+ shown():Shown[]|undefined{
+  if(this.version<engineFences)return
+  const all:Shown[]=[],f=new Float32Array(this.mem),n=new Int32Array(this.mem)
+  for(let k=0;k<places;k++){
+   const a=this.a.sim_shown(k)/4,[gate,ticks,rails,moves,knocks]=n.subarray(a,a+5);if(gate<0)continue
+   const w=a+5+7*shownRails,m=w+2*shownWings
+   all.push({gate,ticks,moves:!!moves,frames:f.slice(a+5,a+5+7*rails),wings:[0,1,2,3].map(i=>Math.atan2(f[w+2*i],f[w+2*i+1])),
+    knocks:Array.from({length:knocks},(_,i)=>{const b=m+6*i;return {x:f[b],z:f[b+1],speed:f[b+2],mass:f[b+3],what:n[b+4],with:n[b+5]}})})
+  }
+  return all
+ }
  private report(slot:number):Jump{
   const r=this.reports.subarray(slot*this.words)
   return {index:r[0],call:calls[r[1]],off:r[2],cause:causes[r[3]],forward:r[4],up:r[5],takeOff:r[6],landing:r[7],peak:r[8],top:r[9],fore:r[10],hind:r[11],impulsion:r[12],balance:r[13],landed:r[14],aid:r[15]<-8?null:r[15],strides:r[16],saved:!!r[17],...(this.version>=25?{fold:r[18],mouth:r[19]}:{})}
@@ -207,7 +225,8 @@ export class Core{
  }
  snapshot(){const n=this.a.sim_snapshot();return new Uint8Array(this.mem,this.a.sim_buffer(),n).slice()}
  restore(b:Uint8Array){
-  if(b.length!==this.a.sim_snapshot())throw Error('Incompatible ride (Snapshot length)')
+  // With the engine's fences a snapshot is as long as what lies about just then.
+  if(this.version<engineFences&&b.length!==this.a.sim_snapshot())throw Error('Incompatible ride (Snapshot length)')
   new Uint8Array(this.mem,this.a.sim_buffer(),b.length).set(b)
   if(!this.a.sim_restore(b.length))throw Error('Incompatible ride')
  }

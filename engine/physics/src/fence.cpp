@@ -139,9 +139,10 @@ void Yard::leg(World&w,i32 i,V3 foot,V3 up,f32 kg,bool on){
  }
  // It turns as the horse turns it. Only where it is can be changed by a pole.
  if(l.fresh||l.kg!=kg)w.weigh(l.body,Mass{kg,{0,0,0},{1e12f,1e12f,1e12f},still});
- // The first time only says where it is, and so does a jump that no leg can do.
- if(l.fresh||size(p-l.to)>.35f){w.put(l.body,{p,along(up)});w.body[l.body].v={0,0,0};l.since=99;}
- l.to=p;l.up=up;l.kg=kg;l.on=true;l.fresh=false;
+ // The first time only says where it is, and so does a jump that no leg can do. Nor can one be held farther from the horse
+ // than it is long, unless by a pole, which gives way in the end: by then it is with him again.
+ if(l.fresh||size(p-l.to)>.35f||(l.late&&!(l.met&1)&&size(p-w.body[l.body].at.p)>.7f)){w.put(l.body,{p,along(up)});w.body[l.body].v={0,0,0};l.since=99;l.late=false;l.to=p;}
+ l.go=(p-l.to)*120.f;l.to=p;l.up=up;l.kg=kg;l.on=true;l.fresh=false;
 }
 bool Yard::near(const World&w)const{
  // from, to: where something heavy is and where it will be after this tick. far: how thick it is.
@@ -185,16 +186,18 @@ void Yard::step(World&w,f32 dt){
  for(i32 k=0;k<n;k++){
   for(i32 i=0;i<h->room.legs;i++)if(legs[i].on){
    // As long as nothing has met it, it is where the horse puts it. After a blow the horse brings it back with what
-   // strength it has: muscle, not a crane.
+   // strength it has: muscle, not a crane. And it catches up as a leg does, 4 m/s faster than it would have gone. One
+   // that was simply put back where it belonged once drove a pole into the ground at 170 m/s.
    Leg&l=legs[i];Body&b=w.body[l.body];const f32 left=(f32)(n-k)*s;
-   if(l.since>6){b.v=(l.to-b.at.p)*(1/left);continue;}
-   const V3 lack=(l.to-b.at.p)*(1/most(left,.006f))-b.v;const f32 a=size(lack),cap=h->muscle/l.kg*s;b.v+=lack*(a>cap?cap/a:1);
+   const V3 way=l.to-b.at.p,lag=way-l.go*left;if(l.since>6&&size2(lag)<square(.02f))l.late=false;
+   if(!l.late){b.v=way*(1/left);continue;}
+   const f32 far=size(lag);const V3 lack=l.go+lag*least(1/.012f,far>0?4/far:0)-b.v;const f32 a=size(lack),cap=h->muscle/l.kg*s;b.v+=lack*(a>cap?cap/a:1);
   }
   w.step(s);strain(w,s);listen(w,s);
   for(i32 i=0;i<w.h->pairTop;i++){
    const Pair&p=w.pair[i];if(!p.used||!p.on)continue;const bool a=w.part[p.a].kind==IsLeg;if(!a&&w.part[p.b].kind!=IsLeg)continue;Leg&l=legs[w.part[a?p.a:p.b].owner];const Part&o=w.part[a?p.b:p.a];
    const u8 kind=o.kind==IsRail?(rail[o.owner].plan.held==Held_::Lies?2:1):o.kind==IsBlock?4:8;
-   for(i32 t=p.first;t!=none;t=w.touch[t].next){const V3 g=w.touch[t].given;if(size2(g)>0){l.got+=g*(a?-1.f:1.f);l.since=0;l.met|=kind;}}
+   for(i32 t=p.first;t!=none;t=w.touch[t].next){const V3 g=w.touch[t].given;if(size2(g)>0){l.got+=g*(a?-1.f:1.f);l.since=0;l.late=true;l.met|=kind;}}
   }
  }
  for(i32 i=0;i<h->room.legs;i++)if(legs[i].on)legs[i].behind=size(legs[i].to-w.body[legs[i].body].at.p);

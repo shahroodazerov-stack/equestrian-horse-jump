@@ -11,7 +11,7 @@
 #include "over.h"
 extern "C"{
 void door_clear();void door_mend(int gate);void door_solid(int gate,const short*blocks,int n);void door_step(const over::Gate*g,int n,const float*s,over::Told*t);
-int door_keep(void*to);void door_back(const void*from);int door_most();
+int door_keep(void*to);void door_back(const void*from);int door_most();const void*door_shown(int place);
 }
 namespace doors{
 inline void clear(){door_clear();}
@@ -21,4 +21,6 @@ inline over::Told step(const over::Gate*g,int n,const float*s){over::Told t;door
 inline int keep(void*to){return door_keep(to);}
 inline void back(const void*from){door_back(from);}
 inline int most(){return door_most();}
+// What the page draws and plays, engine/physics/fence/course.h `Shown`: place 0 and 1, right after a step.
+inline const void*shown(int place){return door_shown(place);}
 }

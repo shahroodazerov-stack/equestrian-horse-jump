@@ -40,4 +40,14 @@ TEST("course: a snapshot goes on as it did, and all builds agree"){
   if(again)IS(s==first);else first=s;}
  SAME_BITS("physics course",first);
 }
+TEST("course: what the page is shown is the fence as it was built, and what fell lies on the ground"){
+ const auto g=gates();Own o;i32 begun=0,fell=0,met=0;f32 lean=0;
+ for(i32 i=0;i<1300;i++){const Told t=o.c.step(g.data(),5,rider(i,1.27f,g));if(t.down)fell|=1<<t.gate;
+  for(i32 k=0;k<2;k++){const Shown s=o.c.shown(k);if(s.gate<0)continue;const FencePlan p=planOf(g[(usize)s.gate]);IS(s.rail==p.rail.n);
+   if(s.ticks==1){begun|=1<<s.gate;for(i32 e=0;e<s.rail;e++){const V3 m=(p.rail[e].a+p.rail[e].b)*.5f,a=p.rail[e].b-p.rail[e].a,x=turn(s.pose[e].q,{1,0,0});IS(size(s.pose[e].p-V3{m.x,m.y,-m.z})<.03f);IS(dot(x,unit(V3{a.x,a.y,-a.z}))>.999f);}}
+   for(i32 j=0;j<s.knock;j++){IS(s.met[j].what>=0&&s.met[j].what<s.rail);IS(s.met[j].kg>1);if(s.met[j].with==20)met++;}
+   for(const auto&w:s.wing)lean=most(lean,positive(w.lean));
+   if(!s.moves&&s.ticks>300&&fell>>s.gate&1)IS(s.pose[0].p.y<.9f);}}
+ IS(begun==31);IS(fell==31);IS(met>5);IS(lean<1.01f);
+}
 }

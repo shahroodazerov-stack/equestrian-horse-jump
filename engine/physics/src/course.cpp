@@ -72,6 +72,20 @@ void Course::begin(i32 k,const Gate&g,const Solid*solid){
  if(solid&&solid->n){p.wide=g.width;constexpr f32 under=.4f;for(i32 i=0;i<least(solid->n,solidMost);i++){const Fitted&f=solid->of[i];p.block.add({{f.x,.5f*(f.high-under),f.z},{f.wide,.5f*(f.high+under),f.deep},0,0});}}else p=planOf(g);
  y[k].build(W,p,home);EQ_ASSERT(W.h->count.lost==0);
 }
+Shown Course::shown(i32 k)const{
+ Shown s;std::memset(&s,0,sizeof s);s.gate=h->one[k].gate-1;s.ticks=h->one[k].ticks;if(s.gate<0)return s;
+ const World&W=w[k];const Yard&Y=y[k];s.rail=least(Y.h->rails,Shown::rails);
+ const auto at=[&](i32 b)->const Body&{const Body&o=W.body[b];if(o.role==Role::Free&&o.nest==none)s.moves=1;return o;};
+ // The other hand: z turns round, and with it every turn that is not about z.
+ for(i32 i=0;i<s.rail;i++){const Pose&p=at(Y.rail[i].body).at;s.pose[i].p={p.p.x,p.p.y,-p.p.z};s.pose[i].q={-p.q.x,-p.q.y,p.q.z,p.q.w};}
+ for(i32 i=0;i<least(Y.h->stands,Shown::wings);i++){const V3 u=turn(at(Y.stand[i].body).at.q,{0,1,0});s.wing[i]={-u.z,u.y};}
+ for(i32 i=0;i<Y.h->blocks;i++)at(Y.block[i]);
+ for(i32 i=0;i<Y.h->saids&&s.knock<Shown::knocks;i++){
+  const Said&q=Y.said[i];if(q.what<0)continue;const i32 with=q.with>=0?q.with:q.with<=WithLeg?30+WithLeg-q.with:q.with==WithGround?20:q.with==WithCup?21:q.with==WithStand?22:23;
+  s.met[s.knock++]={q.p.x,-q.p.z,q.speed,Y.rail[q.what].plan.kg,q.what,with};
+ }
+ return s;
+}
 Told Course::step(const Gate*g,i32 n,const Ridden&r,const Solid*solid){
  Told t{};t.gate=none;
  for(i32 i=0;i<n&&i<96;i++){

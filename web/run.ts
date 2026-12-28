@@ -345,7 +345,7 @@ export class Run{
   })
   if(this.bare&&!judge)return
   // The poles and the ground answer to where the feet are now.
-  this.rails.step(s);this.ground.step(s);this.water.step(s);this.brush.step(s)
+  this.rails.step(s,this.sim instanceof Core?this.sim.shown():undefined);this.ground.step(s);this.water.step(s);this.brush.step(s)
   plantStep(this.plant,mask,s[15],s[3]-heading,s)
   this.advance=(s[1]-x)*Math.sin(s[3])+(s[2]-v)*Math.cos(s[3])
   this.travel+=this.advance

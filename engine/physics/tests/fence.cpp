@@ -32,6 +32,12 @@ TEST("fences: a leg brings down the same poles as in the rides so far"){
   same+=old==(r.y.fence[0].down!=0);all++;if(y>1.29f){off+=std::fabs(a-b);sum+=a;}}
  std::printf("       %d of %d end alike, the blow is %.0f %% off on average\n",same,all,100*off/sum);IS(same*10>=all*9);IS(off<.25*sum);
 }
+TEST("fences: a leg that was held up comes back as a leg does, and not like a shot"){
+ // Into a wall that does not give, up over it, and on to where the horse is by then.
+ Ring r;FencePlan p;p.block.add({{0,.3f,0},{1.5f,.3f,.15f},0});r.y.build(r.w,p,home);f32 fast=0,behind=0,end=0;
+ for(i32 i=-40;i<100;i++){const f32 t=(f32)i/120,high=.4f+within((t+.03f)*12,0.f,.6f);r.y.leg(r.w,0,{0,high,-7*t},{0,1,0},3.1f);r.y.step(r.w,1.f/120);const Leg&l=r.y.legs[0];const V3 v=r.w.body[l.body].v;fast=most(fast,size(v));behind=most(behind,l.behind);end=l.behind;}
+ std::printf("       held back %.2f m, then %.1f m/s where the horse goes at 7\n",behind,fast);IS(behind>.2f);IS(fast<14);IS(end<.02f);
+}
 TEST("fences: a clip breaks when the FEI standard asks for it and not before"){
  // FEI standard for frangible devices, March 2025, 3.4 and 3.5: a kettlebell of 40 kg on a rope strikes the middle of the
  // rail at 27 degrees, upwards in front and downwards at the back. Five blows of 165 and 300 J leave it whole, one of 250 and 700 J does not.

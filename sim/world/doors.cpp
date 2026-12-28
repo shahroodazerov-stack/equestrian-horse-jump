@@ -17,5 +17,6 @@ void door_solid(int i,const short*p,int n){
 void door_step(const void*g,int n,const f32*s,void*told){*(Told*)told=course().step((const Gate*)g,n,ridden(s),d.solid);}
 int door_keep(void*to){return (int)course().keep(to);}
 void door_back(const void*from){course().back(from);}
+const void*door_shown(int k){static Shown s;s=course().shown(k);return &s;}
 int door_most(){return (int)Course::keepMost();}
 }

@@ -36,6 +36,14 @@ struct Told{
  f32 hard,behind;                         // the fastest meeting of a leg and a pole, m/s. How far a leg has been put behind its way, m
  i32 low;                                 // a bit for each leg that met something on the ground and no pole of the fence
 };
+// What a picture and an ear need of a fence, in the space of the fence with z the way he jumps, which is how the page counts.
+struct Shown{
+ static constexpr i32 rails=FencePlan::rails,wings=4,knocks=32;
+ i32 gate,ticks,rail,moves,knock;         // gate -1: nobody is at a fence here. ticks: since it was begun, 1 in the first one. moves: 1 as long as a pole, a wing or a block is not at rest
+ struct{V3 p;Quat q;}pose[rails];         // where its middle is, and how it is turned from lying along x
+ struct{f32 lean,up;}wing[wings];         // left and right of the front, then of the back: how far its top is ahead of its foot, and above it, for a wing one metre high
+ struct{f32 x,z,speed,kg;i32 what,with;}met[knocks];// with: another rail, 20 the ground, 21 a cup, 22 a wing, 23 a wall, from 30 on a leg
+};
 struct Course{
  static constexpr i32 most_=2;            // poles of A may still roll when he comes to B
  struct One{i32 gate,down,ticks;};        // gate from 1, 0 for none
@@ -49,6 +57,7 @@ struct Course{
  bool whole(i32 i)const{return !(h->fallen[i>>5]>>(i&31)&1);}
  void mend(i32 i);                        // the builders have put it up again
  i32 lost()const{i32 n=0;for(const World&W:w)n+=W.h->count.lost;return n;}// something had no room
+ Shown shown(i32 k)const;                 // of place k, right after step()
  i32 slot(i32 gate)const{for(i32 k=0;k<most_;k++)if(h->one[k].gate==gate+1)return k;return none;}
 private:
  void begin(i32 k,const Gate&g,const Solid*solid);
