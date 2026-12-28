@@ -125,12 +125,13 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
    vec3 paint=ring*turfPaint;float px=sqrt(length(dFdx(q))*length(dFdy(q))),wide_=length(dFdx(q)),fine_=1.-smoothstep(.10,.42,px);
    vec3 eye=normalize(vec3(cameraPosition.xz-groundAt,max(.2,cameraPosition.y)));vec2 q2=turn(q,vec2(.777,.629)),soil1=q*.41,soil2=q2*.33+.2;
    vec4 tread=treadAt(groundAt);float pick=smoothstep(.40,.60,wideAt(q*.09).r);
-   leafAt(q,vec3(eye.x,-eye.y,eye.z),min(px,wide_*1.6),1.-.55*tread.x-.35*tread.w);
+   across_=wide_;leafAt(q,vec3(eye.x,-eye.y,eye.z),min(px,wide_*1.6),(1.-.55*tread.x-.35*tread.w)${g.low?'':'*(1.-smoothstep(.0034,.0058,across_)*smoothstep(.62,.38,eye.z))'});
    // From above one sees between the leaves, at a shallow angle only their tips; against the sun every gap is black
    // beside a leaf that glows, with the sun in one's back the gaps are hidden.
    float along_=dot(normalize(eye.xy+1e-4),turfSun.xy),low_=1.-eye.z,gaps=clamp(.80-.28*low_-.25*along_*low_,.25,1.);
    // What a pixel mixes loses its grain. A lawn keeps some of it as far as one can see, so it is given back.
    float grain_=mix(1.,leafTone,.95)*mix(1.,leafOpen,gaps);grain_=max(.12,1.+(grain_-1.)*(1.12+1.2*smoothstep(.003,.028,px)-1.55*smoothstep(.030,.110,px)));
+   ${g.low?'':'grain_*=strokes(q,vec3(eye.x,-eye.y,eye.z),1.-.75*tread.x-.5*tread.w);'}
    vec3 sward=swardAt(q,paint)*grain_*leafTint(grain_);
    sward*=vec3(1.)+leafHue*vec3(.62,.16,-.62);
    sward=mix(sward,dot(sward,vec3(.3,.6,.1))*vec3(1.75,1.42,.70),leafDead*.75);

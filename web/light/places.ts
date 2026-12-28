@@ -20,7 +20,7 @@ export type Spot={
  turn?:number                      // degrees that its clouds are turned away from the sun, clockwise from above. Under broken cloud the bright side lies behind the start, or one looks into white
  sun?:[number,number]              // where the sun stands: degrees to the right of straight ahead, degrees of height. Without it the survey says
  rig?:Partial<Rig>                 // light that differs from the row of the plate
- clouds?:[number,number]|false     // share of the ground in their shade, and how much sun they take
+ clouds?:[number,number,number?]|false // share of the ground in their shade, how much sun they take, and their size where the usual 34 leaves a patch no wider than a fence
  dust?:number                      // times the haze between the stands
  row?:MoodName                     // how the vision engineer balances it, and
  mood?:Partial<Mood>               // what is different here
@@ -48,7 +48,8 @@ export const lessSky=.84
 const day:typeof s=(sun,tint,sky,...rest)=>s(sun,tint,+(sky*lessSky).toFixed(3),...rest)
 // `film` of the six grass shows was fitted to 687 photographs of them: the darkest hundredth of a sunny
 // picture lies at .05 to .09, the darkest twentieth at .10 to .14, the lightest at .81 to .91 and the last hundredth at .94 to .96. Before,
-// ours went from .17 to .77, and a noon looked like a room.
+// ours went from .17 to .77, and a noon looked like a room. That curve is steeper than the plain one, so `blue` stands lower here: with these numbers
+// open sky comes out at .42 to .55 red, .58 to .69 green, .76 to .84 blue as in 608 photographs with blue sky over the six rings.
 export const spots:Record<string,Spot>={
  // Ten in the morning in July. White light from the right and a little behind, a deep sky
  // off the sea with small hard clouds over the hill of the temple, and the seats across
@@ -56,16 +57,16 @@ export const spots:Record<string,Spot>={
  athens:{plate:1,turn:120,sun:[108,34],rig:day(5.9,[1.06,1,.92],.95,1.38,.0005),clouds:[.26,.62],mood:{fill:.44,contrast:1.16}},
  // Half past three on a Sunday in July, when the Grand Prix is ridden. Fair-weather clouds over the Soers. The sun stands high on the left
  // over the vaults of that side, so the public under the long roof at the gate sits in deep shade behind a ring in the light.
- aachen:{plate:18,turn:0,sun:[-62,54],rig:day(5.6,[1.04,1,.93],1.20,1.40,.0006,{relief:1.05}),clouds:[.30,.62],mood:{fill:.46,sky:1.45,balance:[.985,1,1.045],film:[.15,.85,.055,.80],canopy:[1.9,1.3,1.9,.012],sap:[.78,.96,.96]}},
+ aachen:{plate:45,turn:0,sun:[-62,54],rig:day(5.6,[1.04,1,.93],1.20,1.40,.0006,{relief:1,glare:1.05,even:.94,wooded:1}),clouds:[.30,.62,64],mood:{fill:.46,balance:[1.015,.985,1.085],film:[.15,.85,.055,.80],blue:115}},
  // Three on a Sunday in September, when the Grand Prix is ridden. The far end looks south, so the sun stands ahead on
  // the right, over the roof of the grandstand: it lights the lawn, the white stand and the cottonwoods from the side.
- calgary:{plate:44,turn:0,sun:[-124,34],rig:day(5.8,[1.07,1,.91],1.20,1.32,.0005),clouds:false,mood:{fill:.46,sky:1.35,film:[.15,.85,.055,.80],canopy:[1.9,1.3,1.9,.012],sap:[.78,.96,.96]}},
+ calgary:{plate:45,turn:0,sun:[-124,34],rig:day(5.8,[1.07,1,.91],1.20,1.32,.0005,{relief:1,glare:1.1,even:.94}),clouds:false,mood:{fill:.46,film:[.15,.85,.055,.80],blue:152}},
  // Three on the Sunday of the Horse Show in August, when the Grand Prix is ridden. The sun stands over the white cloth of
  // the Grandstand, which lays its shade on the edge of the lawn, and the whole new stand across from it is in the light.
- dublin:{plate:13,turn:-40,sun:[-74,44],rig:day(5.4,[1.05,1,.93],1.40,1.39,.0006,{relief:.9}),clouds:[.30,.66],mood:{fill:.54,sky:1.5,film:[.15,.85,.055,.80],canopy:[1.9,1.3,1.9,.012],sap:[.78,.96,.96]}},
+ dublin:{plate:13,turn:-40,sun:[-74,44],rig:day(5.4,[1.05,1,.93],1.40,1.39,.0006,{relief:.9,glare:1.1,even:.94,wooded:.7}),clouds:[.30,.66,64],mood:{fill:.54,film:[.38,.85,.022,.80],blue:128}},
  // Five in the afternoon at the end of May, when the Grand Prix is ridden. The sun stands behind him on the right, over the road, high enough
  // to light the whole lawn, and only the cypresses on that side lay their shade across it. A clear, deep sky with a rim of haze over the pines.
- rome:{plate:50,turn:185,sun:[134,37],rig:day(5.9,[1.06,1,.92],1.15,1.16,.0006),clouds:[.14,.74],mood:{fill:.92,cool:.05,contrast:1.17,blue:180,toe:1.35}},
+ rome:{plate:45,turn:185,sun:[134,37],rig:day(5.9,[1.06,1,.92],1.15,1.16,.0006),clouds:[.14,.74],mood:{fill:.92,cool:.05,contrast:1.17,blue:180,toe:1.35}},
  // Three in the afternoon in March, under the glass roof, from the right and a little ahead:
  // the pair comes out of the lane into it, his shadow comes towards the lens and grazing light
  // gives the sand its shape. From sixty degrees a helmet put every face in the dark. The sun lies on the sand in
@@ -97,7 +98,7 @@ export const spots:Record<string,Spot>={
  london:{plate:31,turn:0,sun:[112,17],rig:day(5.8,[1.16,1,.80],1.0,1.44,.0006,{disc:false,relief:2.1}),clouds:false,damp:.72,lamps:true,sand:[.71,.71,.77],row:'broken',mood:{open:1.0,sky:.55,fill:.50}},
  // Three in the afternoon on the last Sunday of July. The ring looks east, so the sun stands over the bent stand behind
  // whoever starts: the houses, the bank and the open stand have it in the face. Great clouds travel over the Downs.
- hickstead:{plate:12,turn:150,sun:[150,42],rig:day(5.7,[1.05,1,.93],1.30,1.27,.0004,{relief:1}),clouds:[.24,.70],mood:{leaf:.24,sky:1.5,fill:.54,film:[.15,.85,.055,.80],canopy:[1.9,1.3,1.9,.012],sap:[.78,.96,.96]}},
+ hickstead:{plate:46,turn:0,sun:[150,42],rig:day(5.7,[1.05,1,.93],1.30,1.27,.0004,{relief:1,glare:1.1,even:.94,wooded:1}),clouds:[.24,.70,64],mood:{leaf:.24,balance:[1.012,1,1],fill:.54,film:[.45,.85,.028,.80],blue:142}},
  // Half past twelve on the sixth of August, when the medals of 2024 were ridden for: the sun stands high over the canal on the right, small white clouds
  // over the trees, and the sand is the pale grey of crushed quarry stone: nothing here is gold.
  versailles:{plate:16,crowd:2.0,turn:0,sun:[32,53],rig:day(5.9,[1.04,1,.95],1.60,1.28,.0008),clouds:false,row:'midday',mood:{leaf:.12,blue:185}},
@@ -107,15 +108,15 @@ export const spots:Record<string,Spot>={
  // A fresh morning by the sea. The sun comes from behind on the left and stands on the hotel: each balcony has
  // its shade, the white is white, and the long clouds of the Atlantic are a tone darker than the walls.
  labaule:{plate:51,crowd:1.0,turn:60,sun:[136,62],rig:day(5.9,[1.05,1,.94],2.35,1.14,.0006),clouds:[.12,.74],row:'midday',mood:{contrast:1.20,leaf:.12,blue:200,fill:.92}},
- // April by the harbour: white cloud on the left, a dark one on the right behind the cranes, and their
- // shadows go over the lawn quickly. The sun comes from the left, a third of the way up.
- hamburg:{plate:14,turn:-116,sun:[-116,52],rig:day(5.6,[1.05,1,.93],1.35,1.65,.0004,{relief:1}),clouds:[.26,.72],mood:{sky:1.3,fill:.54,leaf:.30,film:[.15,.85,.055,.80],canopy:[1.9,1.3,1.9,.012],sap:[.78,.96,.96]}},
+ // Three in the afternoon in the middle of May, when the Grand Prix is ridden. The rider sets out to the north, so the sun stands behind him
+ // on the left, over the stand. A thin haze in it: the shade is light, and the crowns round the ring glow.
+ hamburg:{plate:14,turn:-138,sun:[-138,50],rig:day(5.2,[1.05,1,.94],1.60,1.84,.0004,{relief:1,glare:1.1,even:.94,wooded:1}),clouds:[.26,.72,64],mood:{fill:.54,leaf:.30,film:[.62,.85,.018,.80],blue:118}},
  // Eight in the evening in June, high thin cloud. The sun comes from behind on the left: the brick of both
  // towers glows, and long shadows run ahead over the ring. The paint of its sand is pink.
  stockholm:{plate:35,turn:42,sun:[-118,20],rig:day(5.4,[1.19,1,.74],1.0,1.48,.0005,{pale:-1}),clouds:false,row:'late',sand:[.675,.71,.705],mood:{open:1.08,sky:.90}},
  // Alpine air after a night of rain: nothing between the ring and the rock, cumulus with dark feet over the
  // ridge, and the sun from the right across the face of the mountains, so that every gully has its shade.
- stgallen:{plate:1,turn:60,sun:[-38,44],rig:day(5.7,[1.05,1,.93],1.30,1.22,.0004,{relief:1}),clouds:[.24,.62],mood:{leaf:.26,sky:1.4,fill:.54,film:[.15,.85,.055,.80],canopy:[1.9,1.3,1.9,.012],sap:[.78,.96,.96]}},
+ stgallen:{plate:1,turn:60,sun:[-38,44],rig:day(5.7,[1.05,1,.93],1.30,1.22,.0004,{relief:1,glare:1.1,even:.94,wooded:1}),clouds:[.24,.62,64],mood:{leaf:.26,balance:[1.02,1,1],fill:.54,film:[.45,.85,.028,.80],blue:127}},
  // Sunday at three in June, the hour of the Grand Prix: a high sun on the seats of the grandstand, fair clouds, the wood in
  // full leaf and sand so pale that it lights the horses from below.
  rotterdam:{plate:13,crowd:1.5,turn:0,sun:[15,56],rig:day(3.6,[1.03,1,.97],2.60,1.25,.0008),veil:.30,clouds:false,row:'midday',mood:{contrast:1.16,leaf:.12,blue:208,canopy:[1.0,5.0,4.5,.004],sap:[.96,1.16,1.62],nook:.58}},

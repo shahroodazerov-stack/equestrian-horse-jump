@@ -25,7 +25,8 @@ for(const site of stops.keys())for(const [k,plain] of [...formerly(site),...cour
  assert.ok(was+far<-66&&was+far>-76,`${where}: he begins at ${was.toFixed(1)}`)
  while(r.ticks<(lasts+far/3.1)*120){
   r.tick(e=>heard.push(e.type))
-  const s=r.sample(1);assert.ok(s[2]>=was-.01&&s[2]-was<.05,`${where}: a jump of ${(s[2]-was).toFixed(2)} m`);was=s[2]
+  // Out of the bow he may drift back towards the gate by a finger or two.
+  const s=r.sample(1);assert.ok(s[2]>=was-.03&&s[2]-was<.05,`${where}: a jump of ${(s[2]-was).toFixed(2)} m`);was=s[2]
   // Between the posts of the gate, whose opening is 5.4 m wide.
   if(s[2]<-58.6)assert.ok(Math.abs(s[1]-entryOf(c))<.8,`${where}: beside the gate`)
   // After the lane another lens has him: no tree and no post of the start line stands before him.

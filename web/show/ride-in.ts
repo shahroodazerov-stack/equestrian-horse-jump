@@ -56,8 +56,8 @@ const door=-54,within=(c:Course)=>c.spawn[1]>door+8,stop=(c:Course):P=>within(c)
 // it `inward` metres further in than it is seen.
 function track(c:Course,inward:number,v0:number):P[]{
  const [x,y0]=stop(c),y=y0+inward,a=c.yaw,gate=entryOf(c),post=inward-61,path:P[]=[]
- // Where the start is well to one side of the gate he goes straight for another metre: at Falsterbo the arch is only as wide as a cart.
- const go=beside(c)&&abs(x-gate)>2?post+1:post
+ // At Falsterbo the arch is only as wide as a cart: where the start is well to one side he goes straight for another metre.
+ const go=c.circuit?.site===18&&beside(c)&&abs(x-gate)>2?post+1:post
  for(let v=v0;v<go;v+=.5)path.push([gate,v])
  if(beside(c)){
   const n=Math.ceil((y-go)/.5);for(let i=0;i<=n;i++){const t=i/n,u=t*t*(3-2*t);path.push([gate+(x-gate)*u,go+(y-go)*t])}

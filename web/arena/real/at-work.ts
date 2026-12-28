@@ -38,15 +38,16 @@ function stills(k:Works,x:number,z:number,yaw:number,n:number){
 // The hut of the judges on the meadow of Hamburg: a pyramid of old shingles on green posts, panels with a cross in white below,
 // a counter all round, and beside it the row of white chairs on which the men wait who put the poles up again.
 function pavilion(k:Works,G:Put[],x:number,z:number,yaw:number){
- const {b,low}=k,f=new Face(b,x,0,z,yaw),green=paint('timber',0x1f4a35),white=paint('timber',0xe9e8e0),shingle=paint('timber',0x474339),dark=paint('timber',0x4b4639),w=2.5,d=2.0,H=2.35
+ const {b,low}=k,f=new Face(b,x,0,z,yaw),green=paint('timber',0x1f4a35),white=paint('timber',0xe9e8e0),shingle=paint('tile',0x6e6552),dark=paint('timber',0x4b4639),w=2.5,d=2.0,H=2.35
  f.box(paint('timber',0x6d6250),-w-.1,w+.1,0,.14,-d-.1,d+.1,'b')
  for(const u of [-w,0,w])for(const o of [-d,d])f.box(green,u-.06,u+.06,.14,H,o-.06,o+.06,'b');for(const u of [-w,w])f.box(green,u-.06,u+.06,.14,H,-.06,.06,'b')
  for(const [q,l] of [[f.turned(0,0,d,0),w],[f.turned(0,0,-d,PI),w],[f.turned(w,0,0,PI/2),d],[f.turned(-w,0,0,-PI/2),d]] as const){
   q.box(green,-l,l,1.02,1.10,-.05,.16,'');q.box(green,-l,l,.18,.26,-.04,.04,'');q.box(green,-l,l,H-.16,H,-.05,.05,'')
   for(let i=0,n=low?1:2;i<n;i++){const u0=-l+2*l*i/n+.06,u1=-l+2*l*(i+1)/n-.06;q.box(white,u0,u1,.26,1.02,-.03,.0,'');if(low)continue;b.bar(green,q.at(u0,.28,.02),q.at(u1,1.0,.02),.035,.07,false);b.bar(green,q.at(u0,1.0,.02),q.at(u1,.28,.02),.035,.07,false)}}
- // The roof: four slopes with a ridge as long as a man, moss in the shade of it, a board along the edge.
+ // The roof: four slopes with a ridge as long as a man, rows of small bitumen shingles, a cap along every hip, a board along the edge.
  const e=.62,y0=H-.10,y1=3.95,R=.6,P=(u:number,v:number,o:number)=>f.at(u,v,o),n=low?1:8
- for(let i=0;i<n;i++){const a=i/n,c=(i+1)/n,at=(t:number,su:number,so:number)=>P(su*(w+e-(w+e-R)*t),y0+(y1-y0)*t,so*(d+e)*(1-t));for(const so of [1,-1]){const t=.86+.26*lot([i,so,7]);washed(b,[t,t*1.01,t*.95],()=>b.quad(shingle,at(a,-so,so),at(a,so,so),at(c,so,so),at(c,-so,so)));washed(b,[t*.96,t,t*.92],()=>b.quad(shingle,at(a,so,so),at(a,so,-so),at(c,so,-so),at(c,so,so)))}}
+ for(let i=0;i<n;i++){const a=i/n,c=(i+1)/n,at=(t:number,su:number,so:number)=>P(su*(w+e-(w+e-R)*t),y0+(y1-y0)*t,so*(d+e)*(1-t));for(const so of [1,-1]){const t=.96+.07*lot([i,so,7]);washed(b,[t,t*1.01,t*.97],()=>b.quad(shingle,at(a,-so,so),at(a,so,so),at(c,so,so),at(c,-so,so)));washed(b,[t*.98,t,t*.96],()=>b.quad(shingle,at(a,so,so),at(a,so,-so),at(c,so,-so),at(c,so,so)))}}
+ for(const su of [1,-1])for(const so of [1,-1])b.bar(dark,P(su*(w+e),y0+.01,so*(d+e)),P(su*R,y1+.01,0),.16,.035,false);b.bar(dark,P(-R,y1+.02,0),P(R,y1+.02,0),.2,.04,false)
  b.quad(dark,P(-w-e,y0-.02,-d-e),P(w+e,y0-.02,-d-e),P(w+e,y0-.02,d+e),P(-w-e,y0-.02,d+e),[0,-1,0])
  for(const [q,l] of [[f.turned(0,0,d+e,0),w+e],[f.turned(0,0,-d-e,PI),w+e],[f.turned(w+e,0,0,PI/2),d+e],[f.turned(-w-e,0,0,-PI/2),d+e]] as const)q.box(dark,-l,l,y0-.12,y0+.02,-.03,.02,'')
  for(const [u,o,t] of [[-1.3,.9,.2],[.2,.8,-.1],[1.4,.6,.4]] as const)k.person(...f.at(u,.14,o),false,yaw+t,'staff')
@@ -100,7 +101,7 @@ const rings:Record<number,(q:Site,s:Stage)=>void>={
  },
  // Hamburg: the hut of the judges with its row of white chairs, still cameras in a row at the foot of the wall, a microphone in grey fur at every corner.
  14({k,G,rail,lawn,run}){
-  lawn([[-46.6,-22,PI/2],[-46.6,-14,PI/2],[-46.4,-58,PI/2],[-46.6,30,PI/2]],3.6,3.6,(x,z,a)=>pavilion(k,G,x,z,a))
+  lawn([[36.6,24,-PI/2],[36.6,36,-PI/2],[36.4,-8,-PI/2],[36.4,-22,-PI/2]],3.6,3.6,(x,z,a)=>pavilion(k,G,x,z,a))
   lawn([[25,-27.4,PI+.25],[31.5,-28,PI-.2],[22,-28,PI+.4]],1.0,.4,(x,z,a)=>stills(k,x,z,a,6));lawn([[34,-28.5,-2.8],[21,-30,2.7]],1.3,1.4,(x,z,a)=>press(k,G,x,z,a,2,3))
   tv(k,G,...rail(-53,-46,1.9,.1),2,{kind:'camera'});tv(k,G,...rail(42.6,16,1.9,-.1),5,{kind:'camera',shade:true});tv(k,G,...rail(-20,-81.8,1.8),7,{kind:'tripod'});tv(k,G,...rail(20,60.7,1.8,.3),13,{kind:'tripod'});crane(k,G,...rail(42.8,-34,2.1,.5),6)
   for(const [x,z] of [[-53,24],[-53,-30],[-40,-81],[8,-82.4],[42.9,-50],[42.6,4],[10,60.6]] as const)remote(k,...rail(x,z,.06),1.12,x)

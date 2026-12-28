@@ -23,7 +23,7 @@ export const grounds:Entry[]=[
   seat:0xb9302f,trim:0x8c1f27,gold:0xe9c776,light:'Summer morning',sand:false},
  {city:'Stockholm',name:'Olympic Stadium',scene:'survey',place:'stockholm',screen:{x:0,y:12.6,z:-82.2},footing:[207,180,141],like:9,region:'stockholm',flag:'se',sky:9,murk:1.6,sides:[{},{roof:'timber'},{},{roof:'timber'}],
   seat:0x2f5f96,trim:0x1d4680,gold:0xf2c640,light:'Northern morning',sand:true},
- {city:'St. Gallen',name:'Gründenmoos',crew:{top:0x141518,legs:0x1b1c20,cap:[0x141518,0x141518],caps:.72,passes:.3},scene:'survey',place:'stgallen',real:true,screen:{x:-55.6,y:5.2,z:67.5},like:8,region:'alps',flag:'ch',sky:1,murk:1.5,sides:[open,{roof:'timber'},{},open],
+ {city:'St. Gallen',name:'Gründenmoos',crew:{top:0x141518,legs:0x1b1c20,cap:[0x141518,0x141518],caps:.72,passes:.3},scene:'survey',place:'stgallen',real:true,screen:{x:-55.6,y:5.2,z:67.5},like:8,region:'alps',flag:'ch',sky:1,murk:3.2,sides:[open,{roof:'timber'},{},open],
   seat:0xb7262c,trim:0xa32b2b,gold:0xe8c46a,light:'Clear foothills',sand:false},
  {city:'Rotterdam',name:'Kralingse Bos',scene:'survey',place:'rotterdam',footing:[208,191,168],like:3,region:'maas',flag:'nl',sky:14,murk:2.1,real:true,sides:[{},{},{},{}],
   seat:0x9a9fa1,trim:0x1f3d38,gold:0xe8843a,light:'June afternoon',sand:true},

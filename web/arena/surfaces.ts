@@ -36,13 +36,15 @@ const looks={
  render:{tile:2,deep:1,metal:0,lie:'upright',rain:.75,tread:.4},
  fibre:{tile:2,deep:1,metal:0,lie:'along',rain:.2,tread:.25},
  glass:{tile:2,deep:1,metal:0,lie:'upright',rain:.3,tread:.2},
+ // A roof of clay tiles has no layer of its own: the shader lays it over the grain of the precast.
+ tile:{tile:1,deep:.7,metal:0,lie:'upright',rain:.4,tread:.2},
  // Roofing slate has no layer of its own: the shader lays it over the grain of the precast.
  slate:{tile:1,deep:.7,metal:0,lie:'upright',rain:.4,tread:.2},
  // Limestone of a palace, cut in blocks that the builder lays himself: three hundred years of rain, soot and lichen. No layer either.
  ashlar:{tile:1,deep:1.3,metal:0,lie:'upright',rain:.95,tread:.6}
 } as const satisfies Record<string,Look>
 export type Finish=keyof typeof looks
-const names=Object.keys(looks) as Finish[],rows=names.map(n=>looks[n] as Look),LAYERS=names.length-2
+const names=Object.keys(looks) as Finish[],rows=names.map(n=>looks[n] as Look),LAYERS=names.length-3
 
 // How a place is lived in. lived.ts sets it when a venue is built: age from 0
 // (opened yesterday) to 1, how far old roofs have settled in metres, and how
@@ -181,6 +183,25 @@ function made(low:boolean){
      float tongue=va_(vec2(way*2.7,at_.y*.19)+3.)*.62+va_(vec2(way*.43,at_.y*.83)+4.)*.38;
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.19,.182,.165)+diffuseColor.rgb*.18,smoothstep(.56,.86,tongue+.10*(a3-.5))*.62*old_);
      diffuseColor.rgb*=1.+fine_*(.16*(a3-.5)+.20*(a4-.5));slope_+=fine_*vec2(a4-.5,a3-.5)*.10;
+    }
+    if(kind_==${names.indexOf('tile')}&&abs(up)<.97){
+     // Clay tiles with one roll each, a foot wide and a foot to the weather, row over row. No two came out of the same place
+     // in the kiln, those of the last storm are redder, and every one lies at its own angle, so the sky flickers over them.
+     vec3 h_=normalize(vec3(n.z+1e-5,0.,-n.x)),s_=cross(h_,n);s_*=s_.y<0.?-1.:1.;
+     vec2 to_=vec2(1./.30,1./.29),p=vec2(dot(at_,h_),dot(at_,s_))*to_,dw_=vec2(max(abs(dot(px,h_)),abs(dot(py,h_))),max(abs(dot(px,s_)),abs(dot(py,s_))))*to_;
+     float row=floor(p.y);p.x+=.06*ha_(vec2(row,3.));vec2 id=vec2(floor(p.x),row),in_=fract(p);float one=ha_(id),two=ha_(id.yx+7.),near_=1.-smoothstep(.35,1.3,max(dw_.x,dw_.y)),mid_=1.-smoothstep(1.2,5.,dw_.y);
+     float bed=va_(p*vec2(.11,.09)),patch_=va_(p*vec2(.045,.06)+31.),few=va_(p*vec2(.43,.55)+5.);
+     diffuseColor.rgb*=1.+near_*(.30*(one-.5)+.16*step(.95,two)-.20*step(two,.05))+mid_*.24*(few-.5)+.34*(bed-.5);
+     diffuseColor.rgb*=mix(vec3(1.),two<.5?vec3(.97,1.,1.06):vec3(1.05,1.,.95),near_*.7)*mix(vec3(1.),vec3(1.12,.94,.84),smoothstep(.68,.74,patch_)*.8);
+     // The tail of each row lies a finger proud: a dark line under it, and a pale one where the edge was cut.
+     float tail=1.-smoothstep(.10,.20+dw_.y,in_.y),head=(1.-smoothstep(.02,.05+dw_.y,abs(in_.y-.25)))*step(.2,in_.y),side=1.-smoothstep(.02,.07+dw_.x,min(in_.x,1.-in_.x));
+     diffuseColor.rgb*=(1.-.68*near_*tail)*(1.+.16*near_*head)*(1.-.26*near_*side)*mix(1.,.86,mid_*(1.-near_));
+     // The roll in the middle of each, and the pan beside it.
+     slope_.x+=near_*.13*sin(6.283*in_.x);
+     slope_+=near_*(vec2(one,ha_(id+19.))-.5)*vec2(.13,.17);rough_=mix(.62,.50+.22*two,near_);
+     // Grey lichen in rounds, and soot that rain has drawn down in lines.
+     float li=va_(p*vec2(.9,.5)+3.)*.6+va_(p*vec2(2.6,1.5))*.4;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.25,.19,.095),smoothstep(.60,.74,li)*.5*old_);
+     diffuseColor.rgb*=1.-.24*smoothstep(.52,.9,va_(vec2(p.x*.31,p.y*.02)))*old_;
     }
     if(kind_==${names.indexOf('slate')}&&abs(up)<.97){
      // Slates of a hand and a half by a hand, nailed row over row, each in the half of the one below. No two were split from

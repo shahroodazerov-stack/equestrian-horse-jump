@@ -37,14 +37,17 @@ export function garden(site:number,low:boolean,seed=1){
     const lump=.05*sin(s*2.1+v*5+x)+.035*sin(s*4.7-v*9)+.022*sin(s*9.3+v*17+2),w=half*end*(1-.10*(1-Y))*(1+lump*.6/max(half,.3)),h=q[4]*(.72+.28*end)*Y*(1+(.05*sin(s*1.3+x)+lump*.7)/max(q[4],.4))
     return [q[0]-q[6]*X*w,q[2]+h,q[1]+q[5]*X*w]}
    const nor=(s:number,v:number):P3=>{const e=.06,a=on(Math.min(L,s+e),v),b=on(max(0,s-e),v),c=on(s,Math.min(1,v+.02)),d=on(s,max(0,v-.02)),x=[a[0]-b[0],a[1]-b[1],a[2]-b[2]],y=[c[0]-d[0],c[1]-d[1],c[2]-d[2]],n=[x[2]*y[1]-x[1]*y[2],x[0]*y[2]-x[2]*y[0],x[1]*y[0]-x[0]*y[1]],l=hypot(...n)||1;return [n[0]/l,n[1]/l,n[2]/l]}
-   const mid=at(L/2),round_=mid[3]+2*mid[4],nu=max(6,round(L/(low?1.1:.34))),nv=low?7:16,pos:number[]=[],N:number[]=[],uv:number[]=[],sh:number[]=[],idx:number[]=[]
-   for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){const s=L*i/nu,v=j/nv,p=on(s,v),n=nor(s,v);pos.push(...p);N.push(...n);uv.push(s/.8,v*round_/.8);sh.push((.50+.50*Math.min(1,sin(PI*v)*2.2))*(.90+.14*sin(s*1.9+v*7)));if(i&&j){const a=(i-1)*(nv+1)+j-1,b=a+nv+1;idx.push(a,b,a+1,b,b+1,a+1)}}
+   // The sides stand nearly upright, so equal steps of v are half the height at the foot and nothing over the top: walk along the skin instead.
+   const walk=[0],many=96;for(let i=1,was=on(L/2,0);i<=many;i++){const p=on(L/2,i/many);walk.push(walk[i-1]+hypot(p[0]-was[0],p[1]-was[1],p[2]-was[2]));was=p}
+   const round_=walk[many],along=(b:number)=>{const l=b*round_;let i=1;while(i<many&&walk[i]<l)i++;return (i-1+(l-walk[i-1])/(walk[i]-walk[i-1]||1))/many}
+   const mid=at(L/2),nu=max(6,round(L/(low?1.1:.34))),nv=low?8:20,pos:number[]=[],N:number[]=[],uv:number[]=[],sh:number[]=[],idx:number[]=[]
+   for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){const s=L*i/nu,v=along(j/nv),p=on(s,v),n=nor(s,v);pos.push(...p);N.push(...n);uv.push(s/.8,j/nv*round_/.8);sh.push((.50+.50*Math.min(1,sin(PI*v)*2.2))*(.90+.14*sin(s*1.9+v*7)));if(i&&j){const a=(i-1)*(nv+1)+j-1,b=a+nv+1;idx.push(a,a+1,b,b,a+1,b+1)}}
    dyed(o.tint,()=>{
     k.raw(green(),pos,N,idx,uv,sh)
-    const P=(a:number,b:number)=>{const s=a*L,v=.03+.94*b;return {p:on(s,v),n:nor(s,v)}},A=L*round_
+    const P=(a:number,b:number)=>{const s=a*L,v=along(.03+.94*b);return {p:on(s,v),n:nor(s,v)}},A=L*round_
     // The skin is a picture of leaves. Loose tufts break it up everywhere, thicker over the shoulders where it is seen against the light.
-    coat(g,A,low?.24:.105,P,low?.55:.42);coat(g,L*mid[3],low?.24:.12,(a,b)=>P(a,.24+.52*b),low?.4:.75)
-    shoots(g,round((low?0:7)*L*mid[3]*loose+3*L),(a,b)=>P(a,.27+.46*b))
+    coat(g,A,low?.24:.105,P,low?.55:.42);coat(g,L*mid[3],low?.24:.12,(a,b)=>P(a,.33+.34*b),low?.4:.75)
+    shoots(g,round((low?0:7)*L*mid[3]*loose+3*L),(a,b)=>P(a,.35+.30*b))
    })
   },
   dome(x:number,z:number,r:number,h:number,o:{tint?:number,y?:number}={}){
