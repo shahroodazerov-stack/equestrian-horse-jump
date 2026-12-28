@@ -89,7 +89,7 @@ export const leafShader=(low:boolean)=>`
   if(other)leafLean=back(leafLean,vec2(.777,.629));
   // The same statistics again, five times as large: tufts, and between them the hollows.
   vec2 at3=turn(q,vec2(.342,.9397))*.121+.73;vec4 a3=texture2D(swardMap,at3,2.2),b3=texture2D(swardLean,at3,2.2);
-  leafTone*=1.+(a3.r/.596*b3.b/.668-1.)*(.40+.8*turfWay.z)*(1.-.62*smoothstep(.030,.120,px));leafHue+=(a3.g-.346)*.5;leafLean+=back(b3.rg*2.-1.,vec2(.342,.9397))*.9;
+  leafTone*=1.+(a3.r/.596*b3.b/.668-1.)*(.24+.55*turfWay.z)*(1.-.62*smoothstep(.030,.120,px));leafHue+=(a3.g-.346)*.5;leafLean+=back(b3.rg*2.-1.,vec2(.342,.9397))*.9;
  }
 `
 export const turfShader=`
@@ -155,7 +155,7 @@ export const turfShader=`
   vec3 w1=wideAt(q*.01953).rgb,w2=wideAt(vec2(q.x*.8+q.y*.6,q.y*.8-q.x*.6)*.0713+.37).rgb;
   float broad=(w1.r-.5)*.62+(w2.r-.5)*.38,thirst=clamp(w1.g*.75+w2.g*.45,0.,1.),tired=smoothstep(1.08,1.75,ring.r/max(ring.g,.01));
   vec3 c=mix(turfGreen,turfPale,clamp(turfWay.w*(.55*thirst+1.1*broad)+.8*broad*(.4+turfWay.z)+.16,0.,1.));
-  c*=1.+(.52+.7*turfWay.z)*broad;
+  c*=1.+(.36+.5*turfWay.z)*broad;
   // Where it is thin the straw of last year shows, in small places everywhere and in larger ones where the ground is dry.
   c=mix(c,dot(c,vec3(.3,.6,.1))*vec3(1.62,1.14,.52),clamp(thirst*(.10+.9*turfWay.w),0.,.62));
   // Clover and coarser grasses stand in it as darker, bluer patches.
