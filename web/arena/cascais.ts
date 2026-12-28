@@ -17,6 +17,7 @@ import {cars,lane} from './real/cars'
 import {clock} from './real/craft'
 import {curtain,deck,dining,hall,handrail,pagoda,parasol,stairs} from './real/marquee'
 import {along,ribbon,type Panel} from './real/ribbon'
+import {backstage,cable,crewCorner,edge,gear,lift,mike,press,remote,speaker,steward,tap,tv,type Put} from './real/ringside'
 import type {Stage} from './real/stage'
 import {litRoof,litWall} from './real/uplight'
 import {flags,lampBar,lenses,scaffoldStand,tower,truss,type Lens,type Pole} from './real/truss'
@@ -207,6 +208,18 @@ const marks=(s:Stage):Panel[]=>{
   {w:5.76,draw:(c,w,q)=>{fill(c,w,q,'#5d2a22');word(c,list[2].name,w/2,q*.53,q*.44,'#f0e4d2','500',.02,'"EB Garamond",serif')}},
   {w:3.84,draw:(c,w,q)=>{fill(c,w,q,'#17284f');word(c,'CSI5*',w/2,q*.53,q*.62,'#f3f3ee','700',.04)}}]
 }
+// Who works here. The camera that looks over the stand rides on a red lift behind the last wall; one more stands on the sand of the old
+// track, one in the grass in front of the tent. The crew has its poles in the corner where nobody rides.
+const crew=[[-27.0,40.4,2.9],[31.9,17.4,1.5],[31.6,28.2,1.6]] as const
+function atWork(k:Work,s:Stage,G:Put[]){
+ const e=edge(s.floor),at=(x:number,z:number,by:number,turn=0)=>e.at(along(s.floor,x,z),by,turn)
+ lift(k,-57.3,-13.4,PI/2+.05,{up:12.6,out:5.2});tv(k,G,...at(-33.7,-1.5,2.0,.2),3,{kind:'camera',shade:true});tv(k,G,crew[1][0],crew[1][1],-PI/2-.2,8,{kind:'camera'});tv(k,G,...at(24.6,57.8,1.5,.2),11,{kind:'tripod'})
+ for(const [x,z] of [[-33.2,22],[-33.9,-14],[-21,-46.2],[8,-50.7],[32.7,-23],[34.4,34],[31.6,49],[-3,60]] as const)mike(k,...at(x,z,-.5));for(const [x,z] of [[-33.5,10],[4,-51.7],[33.6,-3]] as const)remote(k,...at(x,z,.12),1.02,x+z)
+ press(k,G,crew[2][0],crew[2][1],-PI/2-.45,4,5);press(k,G,-23.8,-41.6,.62,2,9);steward(k,G,11.4,59.0,PI+.25,7);steward(k,G,...at(-32.9,30.4,1.6),4)
+ crewCorner(k,G,crew[0][0],crew[0][1],2.52,6,{poles:[0x24427f,0xf0efe8],people:4});backstage(k,G,-9.4,64.0,PI+.2,5);speaker(k,G,...at(-33.6,8.0,1.3),2.0);speaker(k,G,...at(-32.6,-31,1.3),2.0);tap(G,-35.6,-27.4,1.2)
+ cable(k,[[-35.9,-1.2],[-36.0,-12],[-35.7,-22],[-35.0,-28.6]],{y:.02,r:.012,seed:4});cable(k,[[33.0,16.6],[34.1,14],[34.2,8]],{y:.03,r:.010,seed:7})
+ G.push({kind:'ambulance',x:33.2,z:61.2,yaw:-1.95},{kind:'golf',x:25.6,z:61.6,yaw:-1.6},{kind:'quad',x:21.6,z:62.6,yaw:2.2},{kind:'cone',x:21.0,z:60.9,yaw:1},{kind:'cone',x:11.0,z:61.6,yaw:2},{kind:'barrow',x:-29.6,z:38.0,yaw:.5})
+}
 function* whole(s:Stage){
  const lens:Lens[]=[],lids:Lid[]=[{x:45,z:8.6,w:20,d:68.6,y:6.3},{x:14.8,z:62.8,w:11,d:3.4,y:5.8}],open=under(lids),f=s.floor
  const base=yard(s,291,open);ground(base.k,s);planter(base.k,f);base.end();yield
@@ -215,13 +228,14 @@ function* whole(s:Stage){
  const guest=yard(s,296,open);guests(guest.k,s);guest.end();yield
  const end=yard(s,297,open);judges(end.k,s);const at=podium(end.k,s);road(end.k,s);end.end();yield
  const far=yard(s,298,open);park(far.k,s);masts(far.k,lens);behind(far.k);far.end();lenses(s,lens);yield
+ const work=yard(s,301,open),G:Put[]=[];atWork(work.k,s,G);work.end();gear(s,G);yield
  herd(s.root,riders());cars(s,[...lane([-73,17],[-112,17],1,.9),...lane([-73,27.5],[-112,27.5],2,.96),...lane([-73,32.6],[-112,32.6],3,.9),...lane([-73,43.5],[-112,43.5],4,.94),...lane([-73,52],[-112,52],5,.9),...lane([-73,64],[-112,64],6,.82),...lane([34,-107],[62,-93],7,.9)],.02)
  cars(s,[{x:-20.6,z:51.2,yaw:.73+PI/2,kind:0,tone:0xa5161b},{x:-13.4,z:56.6,yaw:1.21+PI/2,kind:0,tone:0xeceeed}],.0);yield
  const b=yard(s,299),p=(x:number,z:number)=>along(f,x,z),L=p(34,43),R=p(33,-22)
  ribbon(s,b.k.b,f,{panels:marks(s),glow:s.night?1.1:s.evening?.5:.18,runs:[
   {from:.2,to:p(-33.6,5),show:[0,1,2,1,3]},{from:p(-33.6,5),to:p(-29,-38.5),show:[1,0,1,2]},{from:p(-29,-38.5),to:R-.6,show:[0,2,4,0,5,3]},
   {from:L+.5,to:p(22,60),show:[2,0]},{from:p(9.2,60),to:p(2.2,60),show:[1,5]}]});b.end()
- return {screens:at,seldom:(t:number)=>wind(t/60)}
+ return {screens:at,seldom:(t:number)=>wind(t/60),things:crew.map(([x,z,r])=>({x,z,r,h:1.7}))}
 }
 // Horses that wait for their turn walk and trot round the warm-up.
 function riders():Pony[]{

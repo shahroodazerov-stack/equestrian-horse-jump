@@ -55,7 +55,7 @@ export const dyed=(site:number)=>undo[stops[site].place??stops[site].scene] as n
 // marl of Andalusian bullrings, dark volcanic sand round Tokyo, crushed brick, tezontle,
 // honey-coloured sandstone. As it looks in the finished picture, in sRGB.
 export const soil:Record<string,number[]>={
- monaco:[214,206,190],
+ monaco:[241,231,205],
  ramatuelle:[211,201,188],
  barcelona:[216,201,170],
  vejer:[227,186,120],
@@ -77,7 +77,7 @@ export const soil:Record<string,number[]>={
 export type Lie={loose?:number,crumbs?:number,damp?:number,comb?:number,shade?:readonly [number,number,number]}
 const lies:Record<string,Lie>={
  bercy:{loose:.62,crumbs:.7},palexpo:{loose:.55,crumbs:.6},doha:{loose:.62,crumbs:.4},london:{loose:1,crumbs:.15},stockholm:{loose:.6,crumbs:.35},
- monaco:{loose:1,crumbs:.12,damp:.25},ramatuelle:{loose:.95,crumbs:.1,comb:.25,damp:.35},barcelona:{loose:.8,crumbs:.15,comb:.2},vejer:{loose:.9,crumbs:.15,comb:.3},cascais:{loose:.8,crumbs:.1},
+ monaco:{loose:1,crumbs:.05,damp:.2},ramatuelle:{loose:.95,crumbs:.1,comb:.25,damp:.35},barcelona:{loose:.8,crumbs:.15,comb:.2},vejer:{loose:.9,crumbs:.15,comb:.3},cascais:{loose:.8,crumbs:.1},
  shanghai:{comb:1,loose:.75,shade:[1.02,1,.97]},tokyo:{comb:.9,loose:.8,shade:[1.04,1,.94]},sydney:{comb:.85},alula:{comb:.45,loose:1}
 }
 const usual={loose:.8,crumbs:.3,damp:.3,comb:0,shade:[1.10,1.01,.83] as readonly [number,number,number]}

@@ -20,6 +20,7 @@ import {clipped,inTheRing,planting} from './real/olimpica'
 import {clock,fill,sans,serif,sign,slope,word,type Pen} from './real/craft'
 import {curtain,deck,dining,front,hall,handrail,lattice,parasol,skin,stairs,tied} from './real/marquee'
 import {along,ribbon,type Panel} from './real/ribbon'
+import {cable,crewCorner,edge,gear,mike,press,ramp,remote,speaker,steward,tap,tv,type Put} from './real/ringside'
 import type {Stage} from './real/stage'
 import {lampBar,lenses,scaffoldStand,type Lens} from './real/truss'
 import {aside,flat,outlineOf,slabs,under,yard,type Lid} from './real/yard'
@@ -224,11 +225,25 @@ const marks=(s:Stage):Panel[]=>{const l=boardsAt(s.site),p=(w:number,draw:(c:Pen
  p(3.8,(c,W,H)=>{fill(c,W,H,'#f3f2ee');word(c,l[2].name,W/2,H*.54,H*.40,'#4a3a86',sans,'600',.02)}),
  p(4.2,(c,W,H)=>{fill(c,W,H,'#16171a');word(c,l[0].name,W/2,H*.54,H*.34,'#f0eee8',serif,'600',.05);c.fillStyle='#b3262e';c.fillRect(W*.05,H*.80,W*.9,H*.05)}),
  p(4.4,(c,W,H)=>{fill(c,W,H,graphite);twist(c,W*.02,0,W*.26,H);word(c,'CSIO BARCELONA',W*.62,H*.54,H*.42,'#eef0f4',sans,'600',.07)})]}
+// Who works here: the crew with its poles in the long corner before the house of the guests, black cases of the television at the hedge
+// beside the clock, one camera in the sand under the tower, one before the covered stand.
+const crew=[[24.4,-54.2,3.0],[-33.0,27.4,1.5],[34.2,-22.8,1.3],[29.6,51.4,1.5]] as const
+function atWork(k:Work,s:Stage,G:Put[]){
+ const e=edge(s.floor),at=(x:number,z:number,by:number,turn=0)=>e.at(along(s.floor,x,z),by,turn)
+ crewCorner(k,G,crew[0][0],crew[0][1],-.22,6,{poles:[0x1d2a57,0xf0efe8],people:4});tv(k,G,crew[1][0],crew[1][1],PI/2+.15,3,{kind:'camera',shade:true});tv(k,G,crew[2][0],crew[2][1],-PI/2+.2,8,{kind:'camera'});press(k,G,crew[3][0],crew[3][1],PI+.62,3,4)
+ steward(k,G,-27.2,58.5,PI-.3,7);press(k,G,-22.0,-56.4,.42,2,10)
+ for(const [x,z] of [[-34,17],[-32.6,-3],[-31,-32],[-12,-59],[6,-58],[36.1,-38],[35.2,-10],[33.6,20],[31.9,42],[4,60],[-16,60]] as const)mike(k,...at(x,z,-.5));for(const [x,z] of [[-31.9,-17],[34.6,2],[-4,60]] as const)remote(k,...at(x,z,.12),1.0,x+z)
+ // Two black cases with edges of aluminium, stood on end against the hedge, and one that is open.
+ G.push({kind:'trunk',x:30.3,z:-55.5,yaw:.12},{kind:'trunk',x:28.9,z:-55.65,yaw:-.05},{kind:'case',x:28.95,z:-55.6,y:.88,yaw:1.5},{kind:'case',x:31.5,z:-55.1,yaw:.8},{kind:'cable',x:29.6,z:-54.5,yaw:2})
+ speaker(k,G,...at(-32.2,-9,-.6),1.9);speaker(k,G,...at(36.4,-46,-.7),1.9);tap(G,34.9,-56.0,.3);cable(k,[[-33.4,26.2],[-34.2,21],[-34.0,14],[-33.2,8.8]],{y:.012,r:.012,seed:5});cable(k,[[34.5,-21.8],[35.1,-24],[35.4,-34],[36.0,-45.4]],{y:.012,r:.011,seed:9});ramp(k,-29.6,58.9,.02,4)
+ G.push({kind:'golf',x:-25.0,z:65.4,yaw:2.5},{kind:'ambulance',x:39.4,z:-62.6,yaw:-.7},{kind:'quad',x:-23.6,z:69.8,yaw:.5},{kind:'cone',x:-29.0,z:62.4,yaw:1},{kind:'barrow',x:20.2,z:-55.8,yaw:2.0})
+}
 function* whole(s:Stage){
  const lids:Lid[]=[{x:39.6,z:1.6,w:12.4,d:121,y:9.4,through:.72},{x:.6,z:69.8,w:45,d:18,y:9.2},{x:3,z:-67,w:52,d:11.5,y:3.6}],open=under(lids),f=s.floor,lens:Lens[]=[]
  const base=yard(s,311,open);ground(base.k,s);base.end();hedges(s);yield
  const rows=yard(s,312,open);terraces(rows.k);planting(rows.k,s,clubFace(rows.k),[[-54,-5.6],[5.6,54]]);rows.end();yield
  const mid=yard(s,321);inTheRing(mid.k,s);mid.end();yield
+ const work=yard(s,322,open),G:Put[]=[];atWork(work.k,s,G);work.end();gear(s,G);yield
  const house=yard(s,313,open);clubhouse(house.k,s);house.end();yield
  const roof=yard(s,314,open);bigRoof(roof.k,s);roof.end();yield
  const sail=yard(s,315,open);canopies(sail.k,s);sail.end();yield
@@ -240,7 +255,7 @@ function* whole(s:Stage){
  const b=yard(s,320),p=(x:number,z:number)=>along(f,x,z)
  ribbon(s,b.k.b,f,{panels:marks(s),h:.98,glow:s.night?1.15:s.evening?.8:.5,runs:[
   {from:p(-35.95,46.6),to:p(-33.2,8.6),show:[4,3,0,2,4,1,5]},{from:p(-33.2,8.6),to:p(-30,-52),show:[0,2,1,0,3,5]},{from:p(-30,-52),to:p(37,-56.5),show:[0,1,4,0,2]},{from:p(37,-56.5)+.2,to:p(33.6,24),show:[0,1,0,5,2,0,4]},{from:p(33.6,24),to:p(30.8,60),show:[1,3,0]},{from:p(30.4,60),to:p(-23.4,60),show:[2,0,1,5,0,3]}]});b.end()
- return {screens:[{x:way.x,y:6.7,z:way.z-.07,yaw:PI,w:wide-.2,h:5.0}]}
+ return {screens:[{x:way.x,y:6.7,z:way.z-.07,yaw:PI,w:wide-.2,h:5.0}],things:crew.map(([x,z,r])=>({x,z,r,h:1.7}))}
 }
 function riders():Pony[]{
  const r=(i:number,j=0)=>lot([31,i,j]),gaits=['walk','trot','canter','walk','trot'] as Pony['gait'][]

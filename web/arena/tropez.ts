@@ -9,6 +9,7 @@ import {cars,lane} from './real/cars'
 import {fanPalms,type Fan} from './real/fan-palm'
 import {curtain,deck,dining,front,hall,handrail,lattice,pagoda,parasol,pvc,stairs} from './real/marquee'
 import {along,ribbon,type Panel} from './real/ribbon'
+import {cable,crane,crewCorner,edge,gear,mike,press,remote,speaker,steward,tap,tv,type Put} from './real/ringside'
 import {sails} from './real/sails'
 import {scaffoldStand} from './real/truss'
 import {flat,slabs,under,yard,type Lid} from './real/yard'
@@ -190,6 +191,18 @@ function bay():Berth[]{
 }
 // The palms of the beach road, taller than every tent. They stood there before the show and have kept their dry skirts.
 const fans:readonly Fan[]=[[-16.4,-38.2,9.4],[-14.4,-41.6,11.3],[-5.2,-40.4,12.7],[-3.9,-46.8,10.2],[-2.0,-58.4,11.9],[25.9,-38.6,10.8],[27.2,-58.8,12.5],[-23.6,-70,11],[-22.2,-88,12.8],[35.4,-75,11.4],[36.6,-97,10.1],[-13.6,-92,9.5],[-12.4,-117,12.3]].map(([x,z,h],i)=>({x,z,h,r:1.55+.35*lot([i,1,28]),girth:.21+.05*lot([i,2,28]),lean:1.1*(lot([i,3,28])-.45),skirt:i%3?undefined:22}))
+// Who works here: a tripod and a large camera among the public on the white walk, the crane at the corner by the sea, photographers in
+// the two corners no track comes near, and the crew on their white chairs behind the last boards.
+function atWork(k:Work,s:Stage,G:Put[]){
+ const e=edge(s.floor),at=(x:number,z:number,by:number,turn=0)=>e.at(along(s.floor,x,z),by,turn),W=.07
+ tv(k,G,-18.75,25.4,PI/2+.12,3,{kind:'tripod',y:W});tv(k,G,-18.9,46.8,PI/2+.5,14,{kind:'tripod',y:W,alone:true});tv(k,G,-18.6,4.4,PI/2-.2,8,{kind:'camera',y:W,shade:true});crane(k,G,-17.5,-15.5,.74,5,{y:.05,long:6.0,lift:.27})
+ for(const [x,z] of [[-16,52],[-16,31],[-16,12],[-16,-3],[16,-5],[16,17],[16,41],[4.6,60]] as const)mike(k,...at(x,z,-.5));for(const [x,z] of [[-16,20],[16,8],[16,33],[-8.4,-15]] as const)remote(k,...at(x,z,.12),1.02,x+z)
+ press(k,G,14.0,-13.2,-.42,3,4);press(k,G,-14.5,-13.3,.55,2,9);steward(k,G,-18.6,58.4,2.3,7,{y:W})
+ crewCorner(k,G,-18.75,-7.8,PI/2+.06,6,{y:W,people:4,barrow:false});speaker(k,G,-16.95,-14.4,.9,2.3,.05);speaker(k,G,17.0,-14.6,-.8,2.3,.02);tap(G,-17.3,-16.8,.4,.05)
+ cable(k,[[-19.4,25.8],[-19.7,14],[-19.5,-2],[-19.2,-13.6]],{y:W,r:.012,seed:3});cable(k,[[-17.2,-16.4],[-15.6,-15.5],[-12.4,-15.45],[-3.3,-15.5]],{y:.02,r:.012,seed:8})
+ // The quad with the harrow and what the men of the ground have put down behind the tent of the riders.
+ G.push({kind:'quad',x:-22.3,z:74.6,yaw:2.7},{kind:'barrow',x:-23.8,z:71.8,yaw:.7},{kind:'broom',x:-23.4,z:70.4,yaw:1.1},{kind:'golf',x:21.8,z:75.4,yaw:-1.3},{kind:'cone',x:-9.4,z:77.8,yaw:1},{kind:'cone',x:-16.9,z:77.9,yaw:2})
+}
 function* whole(s:Stage){
  const lids:Lid[]=[{x:23,z:14.6,w:11.4,d:91,y:3.4},{x:4,z:68.6,w:49,d:15,y:3.5},{x:-7.9,z:-21,w:8.6,d:10.2,y:3.3},{x:11,z:-21,w:8.7,d:10.2,y:3.3},...blocks.map(q=>({x:-23.4,z:(q.z0+q.z1)/2,w:6.8,d:q.z0-q.z1-.6,y:4.9,through:.12}))],open=under(lids)
  const base=yard(s,1,open);ground(base.k);walk(base.k);base.end();fanPalms(s,fans);yield
@@ -197,13 +210,13 @@ function* whole(s:Stage){
  const tent=yard(s,6,open);long(tent.k,s);tent.end();yield
  const gate=yard(s,7,open);riders(gate.k,s);gate.end();yield
  const end=yard(s,8,open);const at=screen(end.k,s);terraces(end.k,s);end.end();yield
- const far=yard(s,9);behind(far.k);warm(far.k);const ride=schooling(far.k,{x0:-25.6,x1:16.6,z0:79.2,z1:108,y:.02,sand:0xcbbd9f,edge:'pole',paint:0x6b4a31,poles:[[0x20407a,0xf0efe8],[0x1b1d20,0xf0efe8]],gate:-13,seed:7});far.end();herd(s.root,ride);yield
+ const far=yard(s,9);behind(far.k);warm(far.k);const work=yard(s,12,open),G:Put[]=[];atWork(work.k,s,G);work.end();gear(s,G);const ride=schooling(far.k,{x0:-25.6,x1:16.6,z0:79.2,z1:108,y:.02,sand:0xcbbd9f,edge:'pole',paint:0x6b4a31,poles:[[0x20407a,0xf0efe8],[0x1b1d20,0xf0efe8]],gate:-13,seed:7});far.end();herd(s.root,ride);yield
  cars(s,[...lane([-3.6,-68],[-3.6,-133],1,.8),...lane([4.6,-68],[4.6,-133],2),...lane([9.8,-68],[9.8,-133],3,.92),...lane([21.2,-68],[21.2,-133],4),...lane([26.4,-72],[26.4,-133],5,.74),...lane([31.6,-60],[31.6,-133],6,.6)],.02)
  boats(s,bay(),sea,{far:80});yield
  const b=yard(s,10),f=s.floor,p=(x:number,z:number)=>along(f,x,z),x=f.half+1,n=-f.north-1
  ribbon(s,b.k.b,f,{panels:marks(s),glow:s.night?1.4:s.evening?.7:.32,runs:[
   {from:p(-x,60)+.6,to:p(-x,n),show:[2,3,2,2]},{from:p(-x,n),to:p(-3.4,n),show:[4,5,6]},{from:p(6.4,n),to:p(x,n),show:[4,6]},{from:p(x,n),to:p(x,60),show:[0,1,0,1,6]},{from:p(x,60),to:p(way[1]+.4,60),show:[0,1]}]});b.end()
- return {screens:[at]}
+ return {screens:[at],things:[{x:14.0,z:-13.2,r:1.2,h:1.7},{x:-14.5,z:-13.3,r:.9,h:1.7}]}
 }
 // ---------------------------------------------------------------- what grows
 // Fan palms on slim stems at the clubs on both sides of the road, reeds on the wet field, oleander along the car park. The ring was

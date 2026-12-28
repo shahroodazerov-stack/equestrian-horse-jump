@@ -210,7 +210,7 @@ const facadeMap=`
    float cor=style==4.?.12:style==5.?.2:.38;float shadow=smoothstep(-px,px,(H-.32-v)-cor*drop_.y);
    float band=inside(max(v-H,H-.32-v),px);
    if(style>0.){sunlit*=mix(shadow,1.,band);wall=mix(wall,vTrim*(.9+.2*broad),band);}
-   float streak=noise(vec2(u*2.3,v*.12)+seed*57.);wall*=.86+.2*smoothstep(.25,.75,streak);
+   float streak=noise(vec2(u*2.9+.5*noise(vec2(u*.6,v*.7)),v*.23)+seed*57.)*.6+noise(vec2(u*.55,v*.47)+seed*23.)*.4;wall*=mix(.88+.2*smoothstep(.25,.75,streak),.98,smoothstep(.10,.32,px)*.7);
    wall*=mix(vec3(.72,.70,.66),vec3(1.),smoothstep(0.,1.4,v+.5*noise(vec2(u*.9,3.))));
    // Rows and columns of windows.
    float pitch=style==1.?3.4:style==2.?3.3:style==3.?1.6:style==4.?1.5:style==5.?(h1(seed*83.)>.5?7.2:5.4):style==6.?6.:style==9.?5.6:PITCH;
@@ -338,6 +338,17 @@ function channel(img:HTMLImageElement,half:number,k:number){
  return (X:number,Z:number)=>a[4*(clip(Math.floor((Z/(2*half)+.5)*n),0,n-1)*n+clip(Math.floor((X/(2*half)+.5)*n),0,n-1))+k]/255
 }
 function plain(img:HTMLImageElement,srgb=false){const t=new T.Texture(img);t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=8;t.flipY=false;t.needsUpdate=true;return t}
+// A mountain of limestone over the sea: scrub in the gullies and on the ledges, every crown with a light and a dark side, and pale
+// beds of rock with cracks across them where nothing holds.
+const cliffs=`{
+      vec2 toSun=toSun_;float fold=noise(q*.011)*.40+noise(q*.029+3.)*.26+noise(q*.071+8.)*.17+noise(q*.19+1.)*.10+noise(q*.47+4.)*.07,steep=smoothstep(.10,.42,tilt);
+      float bed=noise(vec2(at3.y*.21+2.*noise(q*.02),(q.x+q.y)*.012))*.55+noise(vec2(at3.y*.62+1.5*noise(q*.05),(q.x-q.y)*.03+7.))*.45,crack=noise(vec2((q.x+q.y)*.33,at3.y*.05+noise(q*.04)*3.))*.6+noise(vec2((q.x-q.y)*.71,at3.y*.09))*.4;
+      vec3 rock=mix(vec3(.125,.118,.102),vec3(.40,.385,.345),smoothstep(.22,.74,bed*.62+crack*.38))*(.82+.36*noise(q*.23+5.));rock=mix(rock,vec3(.30,.215,.13),.34*smoothstep(.55,.80,noise(vec2(at3.y*.10,(q.x+q.y)*.02)+4.)));
+      float crownA=noise(q*.24)*.55+noise(q*.57+2.)*.45,crownB=noise(q*.24+toSun*.34)*.55+noise(q*.57+2.+toSun*.42)*.45,side_=clamp(.5+2.2*(crownA-crownB),0.,1.);
+      vec3 bush=mix(vec3(.016,.024,.011),mix(vec3(.066,.086,.030),vec3(.104,.102,.046),noise(q*.05+6.)),side_)*(.70+.6*crownA);
+      float grown=smoothstep(.0,.045,fold+.16*(crownA-.5)-.455-.12*steep-.05*smoothstep(150.,420.,at3.y));vec3 dry=mix(vec3(.150,.132,.078),vec3(.20,.178,.120),noise(q*.31));
+      cloth=mix(mix(dry,rock,max(steep,smoothstep(.42,.60,noise(q*.055+2.)))),bush,grown);}
+     `
 // In parts, see view/parts.ts.
 export function* estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:number,night:boolean,low:boolean,evening=false,white=1){
  const found=places.get(name);if(!found||!sheets)return
@@ -358,9 +369,9 @@ export function* estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(i);g.computeVertexNormals()
   const mat=new T.MeshStandardMaterial({roughness:.95}),scans=region.scans
   mat.onBeforeCompile=s=>{
-   Object.assign(s.uniforms,{cover:{value:cover},shade:{value:shade},walls:{value:sheet[0]},wallsN:{value:sheet[1]},half_:{value:d.half},lawn:{value:new T.Color(region.lawn)},field:{value:new T.Color(region.field)},earth:{value:new T.Color(region.earth)},soil:{value:new T.Color(region.soil??region.earth)},paving:{value:new T.Color(region.paving)},turfPic:{value:scans.turf},turfN:{value:scans.relief},level:{value:d.level}})
+   Object.assign(s.uniforms,{cover:{value:cover},shade:{value:shade},toSun_:{value:new T.Vector2(axis.x,axis.z).normalize()},walls:{value:sheet[0]},wallsN:{value:sheet[1]},half_:{value:d.half},lawn:{value:new T.Color(region.lawn)},field:{value:new T.Color(region.field)},earth:{value:new T.Color(region.earth)},soil:{value:new T.Color(region.soil??region.earth)},paving:{value:new T.Color(region.paving)},turfPic:{value:scans.turf},turfN:{value:scans.relief},level:{value:d.level}})
    s.vertexShader='varying vec3 at3;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nat3=(modelMatrix*vec4(transformed,1.)).xyz;')
-   s.fragmentShader=`varying vec3 at3;uniform sampler2D cover,shade,turfPic,turfN;uniform highp sampler2DArray walls,wallsN;uniform float half_,level;uniform vec3 lawn,field,earth,soil,paving;const float spread=1.;
+   s.fragmentShader=`varying vec3 at3;uniform sampler2D cover,shade,turfPic,turfN;uniform highp sampler2DArray walls,wallsN;uniform float half_,level;uniform vec2 toSun_;uniform vec3 lawn,field,earth,soil,paving;const float spread=1.;
     ${tiles}${common}vec3 tone(float l,vec2 q,out vec3 m){q/=tile_[int(l+.5)];vec3 t=texture(walls,vec3(q,l)).rgb;m=texture(wallsN,vec3(q,l)).xyz;return t*t*2.5;}
     vec2 slope_;float cavity,open_;
    `+s.fragmentShader.replace('#include <map_fragment>',`{
@@ -389,8 +400,8 @@ export function* estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:
      col*=mix(vec3(1.),vec3(.50,.47,.44),wet*(sand+.4*green));
      open_=mix(${low?'h.r':'1.'},${evening?'.30+.52*h.r':'h.r'},smoothstep(-9.,-1.,max(abs(q.x)-${shadeReach.x}.,abs(q.y)-${shadeReach.z}.)));float around=textureLod(shade,uv,4.5).g,near_=textureLod(shade,uv,2.5).g;cavity*=1.-.55*clamp(around*1.7,0.,1.)-.2*clamp(near_*1.5,0.,1.);
      {float tilt=1.-normalize(cross(dFdx(at3),dFdy(at3))).y;tilt=abs(tilt)>1.?2.-abs(tilt):abs(tilt);float wild_=smoothstep(.035,.10,tilt+.03*(big-.5))*${region.cliffs?'(1.-pave*step(tilt,.05))':'green'};
-      float crown=noise(q*.16)*.5+noise(q*.37+5.)*.35+noise(q*.9)*.15;vec3 cloth=${region.crag?`vec3(${new T.Color(region.crag).toArray().map(v=>v.toFixed(4)).join(',')})*tone(15.,vec2(q.x+q.y,at3.y),m1)*(.6+.8*noise(vec2(at3.y*.35,q.x*.02)))`+(region.cliffs?'*(.75+.5*noise(q*.11))*mix(vec3(1.),vec3(.16,.26,.09),smoothstep(.40,.58,crown+.18*(noise(q*.045)-.5)))':''):'mix(vec3(.010,.022,.006),vec3(.052,.088,.022),smoothstep(.25,.8,crown))*(.7+.6*noise(q*.012))'};
-      col=mix(col,cloth,wild_);}
+      float crown=noise(q*.16)*.5+noise(q*.37+5.)*.35+noise(q*.9)*.15;vec3 cloth=${region.crag?`vec3(${new T.Color(region.crag).toArray().map(v=>v.toFixed(4)).join(',')})*tone(15.,vec2(q.x+q.y,at3.y),m1)*(.6+.8*noise(vec2(at3.y*.35,q.x*.02)))`:'mix(vec3(.010,.022,.006),vec3(.052,.088,.022),smoothstep(.25,.8,crown))*(.7+.6*noise(q*.012))'};
+      ${region.cliffs?cliffs:''}col=mix(col,cloth,wild_);}
      diffuseColor.rgb=col;
     }`)
     .replace('#include <normal_fragment_maps>','normal=normalize(normal+mat3(viewMatrix)*vec3(slope_.x,0.,-slope_.y));')
@@ -398,7 +409,7 @@ export function* estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:
     .replace('#include <aomap_fragment>','reflectedLight.directDiffuse*=open_;reflectedLight.directSpecular*=open_;reflectedLight.indirectDiffuse*=cavity;reflectedLight.indirectSpecular*=cavity*.5;')
     .replace('#include <fog_fragment>',veil(murk,!!region.fronts))
   }
-  mat.customProgramCacheKey=()=>'estate-ground'+murk+(region.fronts?'f':'')+evening+low+(region.beach?'b':'')+(region.soil===undefined?'':'e')+(region.stripes?'s':'')
+  mat.customProgramCacheKey=()=>'estate-ground2'+murk+(region.fronts?'f':'')+evening+low+(region.beach?'b':'')+(region.soil===undefined?'':'e')+(region.stripes?'s':'')
   const m=new T.Mesh(g,mat);m.name='Surrounding ground';m.receiveShadow=true;m.frustumCulled=false;root.add(m)
  }
  const lamps=night?1:evening?1.15:0

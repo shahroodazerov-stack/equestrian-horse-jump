@@ -126,8 +126,9 @@ function house(k:Work,s:Stage){
  for(let i=0;i<=7;i++)for(const o of [-.2,-d*.36,-d*.72])f.box(B,L*i/7-.07,L*i/7+.07,v1,v2-.2,o-.07,o+.07,'bt')
  const top=hall(k,f,{u0:0,u1:L,d,v:v2,h:2.75,rise:4.6,bay:3.6,roof:{peaks:[[L*.27,-d*.46],[L*.74,-d*.46]],reach:9.4},sides:'ooww',post:B,hem:.34})
  lattice(k,f,0,L,v1,.02,1.0);pickets(k,f,-.2,L+.2,v2,.2,1.0)
- curtain(k,f.turned(L/2,0,-d*.80,0),-L/2,L/2,v1,v2-.2,0,paint('canvas',0xb9a894),1.4)
+ curtain(k,f.turned(L/2,0,-d*.80,0),-L/2,L/2,v1,v2-.2,0,paint('canvas',0x4b423c),1.4);curtain(k,f.turned(L/2,0,-d+1.2,0),-L/2+.4,L*.16,v2,v2+2.5,0,paint('canvas',0x3b3d42),1.6)
  dining(k,f,{u0:.5,u1:L-.4,o0:-.7,o1:-8.6,v:v1,rows:3,w:1.9,gap:1.0,full:.85,seed:131,stand:.10,waiters:3});dining(k,f,{u0:.5,u1:L-.4,o0:-.6,o1:-9.6,v:v2,rows:4,w:1.9,gap:1.0,full:.8,seed:137,stand:.12,waiters:4})
+ leaning(k,f,.6,L-.5,v1,41,low);leaning(k,f,.3,L,v2,43,low)
  // Brass lamps with candle bulbs hang from the masts.
  for(const u of [L*.27,L*.5,L*.74])for(const o of [-2.6,-6.6])candles(b,s,f.at(u,v2+3.0+(top(u,o)-v2-3.0)*.12,o),low)
  if(s.night)redRoof(s,f,L,d,top,L/4)
@@ -141,6 +142,8 @@ function candles(b:Body,s:Stage,p:P3,low:boolean){
  const G=paint('zinc',0xb08a4a),n=low?3:6;b.pipe(G,[[p[0],p[1]+1.4,p[2]],[p[0],p[1]-.3,p[2]]],.015,3);b.turn(G,p[0],p[2],[[0,p[1]-.5],[.09,p[1]-.4],[.03,p[1]-.2],[.05,p[1]],[0,p[1]+.1]],6)
  for(let i=0;i<n;i++){const a=i*2*PI/n,x=p[0]+.42*sin(a),z=p[2]+.42*cos(a);b.pipe(G,[[p[0],p[1]-.25,p[2]],[p[0]+.25*sin(a),p[1]-.38,p[2]+.25*cos(a)],[x,p[1]-.12,z]],.012,3);lamp(s.root,x,p[1]-.05,z,.035,.10,.035)}
 }
+// Those who have left their table and stand at the rail with a glass, in twos and threes with gaps between.
+function leaning(k:Work,f:Face,u0:number,u1:number,v:number,seed:number,low:boolean){for(let u=u0,i=0;u<u1;i++){const r=(j:number)=>lot([seed,i,j]),n=low?1:1+floor(3.4*r(1));for(let j=0;j<n&&u<u1;j++,u+=.46+.16*lot([seed*97+i,j,2]))k.person(...f.at(u,v,-.36-.30*lot([seed*97+i,j,3])),false,f.yaw+1.1*(lot([seed*97+i,j,4])-.5)+(lot([seed*97+i,j,5])<.18?PI*.8:0),'loge');u+=low?3:.7+2.6*r(2)**1.5}}
 // The pavilion over the gate: two floors under one gable, and a terrace over the quay.
 function pavilion(k:Work,s:Stage){
  const {b,low}=k,f=new Face(b,27.2,0,61.9,PI),W=21.4,d=22,v2=3.6,B=dark(),T=paint('fibre',0x8b857a),gate:readonly [number,number]=[1.5,6.7]
@@ -153,6 +156,7 @@ function pavilion(k:Work,s:Stage){
  lattice(k,f,gate[1],W,.35,.02,1.0);pickets(k,f,0,W+7.4,v2,.05,1.0);pickets(k,f.turned(W+7.4,0,-(d-2)/2,PI/2),-(d-2)/2,(d-2)/2-2.4,v2,-.05,1.0)
  curtain(k,f.turned(W/2,0,-13,0),-W/2+gate[1],W/2,.35,v2-.2,0,paint('canvas',0x3a3233),1.4);curtain(k,f.turned(W/2,0,-d+3,0),-W/2,W/2,v2,v2+2.6,0,paint('canvas',0x7e1a22),1.6)
  dining(k,f,{u0:gate[1]+.6,u1:W-.4,o0:-.7,o1:-9.5,v:.35,rows:4,w:1.9,gap:.95,full:.88,seed:211,stand:.1,waiters:3});dining(k,f,{u0:.6,u1:W-.4,o0:-.6,o1:-13,v:v2,rows:5,w:1.9,gap:.95,full:.85,seed:223,stand:.11,waiters:4})
+ leaning(k,f,gate[1]+.5,W-.4,.35,47,low);leaning(k,f,.4,W+7,v2,49,low)
  for(let i=0;i<4;i++)parasol(k,...f.at(W+1.9+(i%2)*3.6,v2,-2.4-floor(i/2)*4.4),1.55,2.55,0xf3f2ec,i+50);dining(k,f,{u0:W+.6,u1:W+7,o0:-1,o1:-9,v:v2,rows:2,w:1.2,gap:1.1,full:.7,seed:229,stand:.14})
  // The way into the ring: a lit box between two navy leaves, the name of the show over it.
  const N=paint('sheet',navy),P=paint('sheet',0xd8d4c8);for(const u of gate)f.box(N,u-.55,u+.05,0,v2+.35,-.35,.35,'b');f.box(N,gate[0]-.55,gate[1]+.05,v2-.55,v2+.75,-.36,.38,'');for(const u of gate)f.box(P,u-.08,u,0,v2-.55,-9,-.35,'b');f.box(P,gate[0],gate[1],v2-.62,v2-.55,-9,-.3,'');flat(b,paint('render',0x9c9078),[f.at(gate[0],0,0),f.at(gate[1],0,0),f.at(gate[1],0,-22),f.at(gate[0],0,-22)].map(p=>[p[0],p[2]] as const),.012)
@@ -170,7 +174,7 @@ function draped(k:Work,f:Face,u0:number,u1:number,v:number,o:number,h:number){
 function patrons(k:Work,s:Stage,lens:Lens[]){
  const {b,low}=k,{f,L,yaw}=facing(b,[20.6,-9.6],[39.4,43.4],up),d=16.5,T=paint('canvas',0x84141d),n=8
  deck(k,f,{u0:.1,u1:L-.1,d:d-.3,h:.16,legs:false,top:T,o:-.1})
- const roof=hall(k,f,{u0:0,u1:L,d,v:0,h:4.3,rise:2.5,bay:L/n,roof:'along',sides:'owww',post:paint('steel',0xf0f0ec),hem:.42,gable:'w'});if(s.night)redRoof(s,f,L,d,roof,L/n)
+ const roof=hall(k,f,{u0:0,u1:L,d,v:0,h:4.3,rise:2.5,bay:L/n,roof:'along',sides:'oowo',post:paint('steel',0xf0f0ec),hem:.42,gable:'w'});if(s.night)redRoof(s,f,L,d,roof,L/n)
  // Three steps, each with its red front.
  for(const [i,o] of [[1,-5.4],[2,-10.6]] as const){const h=.16+.85*i;f.box(T,.3,L-.3,.16,h,-d+.3,o,'kb');draped(k,f,.4,L-.4,h,o+.05,.72)}
  for(let i=0;i<3;i++){const g=[[.4,L*.243],[L*.255,L*.80],[L*.812,L-.4]][i];draped(k,f,g[0],g[1],.16,.02,1.12)}

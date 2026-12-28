@@ -16,6 +16,7 @@ import {fill,sans,serif,sign,slope,word,type Pen} from './real/craft'
 import {curtain,dining,front,hall,handrail,pagoda,parasol,skin,stairs} from './real/marquee'
 import {fanPalms,type Fan} from './real/fan-palm'
 import {along,ribbon,type Panel} from './real/ribbon'
+import {cable,crewCorner,edge,gear,mike,press,remote,speaker,steward,tap,tv,type Put} from './real/ringside'
 import type {Stage} from './real/stage'
 import {flags,scaffoldStand,type Pole} from './real/truss'
 import {aside,slabs,under,yard,type Lid} from './real/yard'
@@ -164,6 +165,17 @@ const marks=(s:Stage):Panel[]=>{const l=boardsAt(s.site),p=(w:number,draw:(c:Pen
  p(5.0,(c,W,H)=>{fill(c,W,H,'#f5f4ef');const t='Andalucía',k=['#d2372c','#e58a1f','#e3b81d','#5fa23a','#2b8f86','#2c6fb3','#5b4a9c','#a63a80','#d2372c'];c.font=`italic 700 ${H*.66}px ${serif}`;c.textBaseline='middle';c.textAlign='left';let x=(W-c.measureText(t).width)/2;[...t].forEach((q,i)=>{c.fillStyle=k[i];c.fillText(q,x,H*(.54+.05*sin(i*2.1)));x+=c.measureText(q).width})}),
  plain(4.8,navy,'#eef0ee','MONTENMEDIO',.62,serif,'600'),plain(3.8,'#17181b','#efece3',l[0].name,.46,serif,'600'),plain(4.0,'#f5f4ef','#244a8f',l[1].name,.40,sans,'700'),plain(3.6,'#f5f4ef','#7a4a24',l[2].name,.44,serif,'600'),plain(3.8,'#1f5b46','#f1efe4',l[3].name,.44,sans,'700'),
  p(4.6,(c,W,H)=>{fill(c,W,H,'#f5f4ef');c.fillStyle='#c0532c';c.beginPath();c.moveTo(W*.07,H*.78);c.lineTo(W*.13,H*.30);c.lineTo(W*.19,H*.78);c.fill();word(c,'Vejer de la Frontera',W*.58,H*.54,H*.42,'#2a2c30',serif,'600',.02)})]}
+// Who works here: the crew in the long grass under the flags on the left, a camera before the white hall, photographers by the way in,
+// boxes for the sound on the ground before the tents.
+const crew=[[-35.0,-21.4,3.0],[33.7,4.6,1.5],[33.6,49.0,1.6],[4.6,-96.2,1.4]] as const
+function atWork(k:Work,s:Stage,G:Put[]){
+ const e=edge(s.floor),at=(x:number,z:number,by:number,turn=0)=>e.at(along(s.floor,x,z),by,turn)
+ crewCorner(k,G,crew[0][0],crew[0][1],PI/2-.12,6,{poles:[0xc62f2a,0xf0efe8],people:4});tv(k,G,crew[1][0],crew[1][1],-PI/2-.1,3,{kind:'camera',shade:true});press(k,G,crew[2][0],crew[2][1],PI+.55,3,4);tv(k,G,crew[3][0],crew[3][1],-.1,8,{kind:'tripod'})
+ steward(k,G,-11.7,58.8,PI+.2,7,{shade:0xf0efe8});steward(k,G,-37.0,-52.0,PI/2,12)
+ for(const [x,z] of [[-38.5,-33],[-38.5,-66],[-26,-106.4],[-6,-101.7],[22,-93],[37.2,-60],[36.7,-30],[35.6,24],[14,60],[-30,46]] as const)mike(k,...at(x,z,-.55));for(const [x,z] of [[35.6,14],[-38.5,-60],[-2,-100.4]] as const)remote(k,...at(x,z,.14),1.06,x+z)
+ for(const [x,z] of [[-19.4,-104.4],[10.6,-95.6],[27.6,-90.8]] as const){const p=at(x,z,-.7,.1);G.push({kind:'speaker',x:p[0],z:p[1],yaw:p[2]})}tap(G,-37.4,-47.6,1.0);cable(k,[[34.4,5.6],[35.1,9],[35.2,20],[35.2,36.4]],{y:.02,r:.012,seed:5})
+ G.push({kind:'ambulance',x:41.0,z:44.4,yaw:-PI/2+.06},{kind:'golf',x:40.4,z:-17.0,yaw:-1.9},{kind:'quad',x:-33.4,z:51.4,yaw:2.3},{kind:'barrow',x:-35.2,z:-26.2,yaw:.5},{kind:'cone',x:38.0,z:41.4,yaw:1},{kind:'cone',x:38.1,z:46.6,yaw:2})
+}
 function* whole(s:Stage){
  const lids:Lid[]=[{x:43.3,z:12,w:15.6,d:51.6,y:5},{x:43.4,z:-44,w:7,d:20.6,y:4.6},{x:42.8,z:59,w:6.4,d:20.4,y:3.4},{x:-27,z:-110.4,w:23,d:6,y:3},{x:-2.6,z:-105,w:29.4,d:9,y:3.2},{x:18.4,z:-97.4,w:14,d:6.4,y:3}],open=under(lids),f=s.floor
  const base=yard(s,351,open);ground(base.k);base.end();hedges(s);fanPalms(s,palms);yield
@@ -173,12 +185,13 @@ function* whole(s:Stage){
  const left=yard(s,355,open);leftSide(left.k,s);const wind=flags(s,left.k,poles(),{wind:.5,force:1.15});left.end();yield
  const back=yard(s,356,open);stables(back.k);loaf(back.k);house(back.k.b);for(const [x,z,yaw,c,q] of [[-25,-138,1.4,0xe9e8e2,0x24457f],[-17,-137,1.45,0x2b3038,0x2b3038],[70,-100,1.2,0xe7e6e0,0x7a1f26]] as const)lorry(back.k,x,0,z,yaw,c,q);back.end();yield
  const in_=yard(s,357,open);gate(in_.k);ditches.forEach(([x,z,yaw],i)=>ditch(in_.k,x,z,yaw,i===1));in_.end();yield
+ const work=yard(s,359,open),G:Put[]=[];atWork(work.k,s,G);work.end();gear(s,G);yield
  cars(s,[{x:-33.6,z:-11.6,yaw:PI/2-.5,kind:1,tone:0xe9e9e4},{x:-33.4,z:11.4,yaw:PI/2+.45,kind:1,tone:0x9c2a26},...lane([-10,-150],[-42,-150],1,.8),...lane([-6,-160],[-42,-160],2,.7),...lane([50,-90],[80,-80],3,.6)],.04);yield
  const b=yard(s,358),p=(x:number,z:number)=>along(f,x,z)
  ribbon(s,b.k.b,f,{panels:marks(s),foot:.05,h:1.0,out:.14,glow:0,back:0xdcdad2,cap:0xeeede7,runs:[
   {from:p(-38.5,-11),to:p(-38.5,-75),show:[0,1,3,0,2,1,6]},{from:p(-38.5,-94),to:p(-38.5,-108),show:[5,0]},{from:p(-38,-108.8),to:p(-16,-104.6),show:[1,1,0,4]},{from:p(-15,-104.3),to:p(12,-96.2),show:[6,2,0,1,5]},{from:p(13,-95.8),to:p(35.4,-89.6),show:[3,0,4]},
   {from:p(37.4,-74),to:p(36.6,-20.5),show:[1,0,5,2,6,0,3]},{from:p(35.6,-13.6),to:p(35.6,37.6),show:[0,1,4,0,3,1]},{from:p(36.3,48),to:p(36.1,59.6),show:[2,6]},{from:p(35.6,60),to:p(-12.4,60),show:[1,3,0,6,2,0,5]},{from:p(-20,59.4),to:p(-35.6,38.4),show:[0,1]},{from:p(-35.9,36),to:p(-36.4,13),show:[4,1,0]}]});b.end()
- return {screens:[{x:wall.x+.02,y:wall.v+wall.h/2,z:wall.z,yaw:PI/2,w:wall.w,h:wall.h}],seldom:(t:number)=>wind(t/60),things:[...ditches.map(([x,z])=>({x,z,r:4.4,h:1.1})),{x:13.2,z:-23,r:.5,h:7},{x:-3.9,z:50.8,r:.5,h:12},{x:-2.5,z:54.6,r:.5,h:12},{x:13.4,z:53.4,r:1.6,h:9},{x:15.4,z:55.4,r:1.5,h:8}]}
+ return {screens:[{x:wall.x+.02,y:wall.v+wall.h/2,z:wall.z,yaw:PI/2,w:wall.w,h:wall.h}],seldom:(t:number)=>wind(t/60),things:[...crew.map(([x,z,r])=>({x,z,r,h:1.7})),...ditches.map(([x,z])=>({x,z,r:4.4,h:1.1})),{x:13.2,z:-23,r:.5,h:7},{x:-3.9,z:50.8,r:.5,h:12},{x:-2.5,z:54.6,r:.5,h:12},{x:13.4,z:53.4,r:1.6,h:9},{x:15.4,z:55.4,r:1.5,h:8}]}
 }
 // ---------------------------------------------------------------- what grows
 function growth():Plant[]{
