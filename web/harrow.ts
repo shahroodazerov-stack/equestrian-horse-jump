@@ -45,7 +45,7 @@ const undo:Record<string,number[]>={
  mexico:[1.26,1.23,1.30],
  rio:[1.05,1.07,1.19],
  shanghai:[0.96,1.01,1.23],
- tokyo:[0.97,0.98,1.18],
+ tokyo:[0.87,0.87,0.86],
  sydney:[1.00,0.93,0.95],
  ramatuelle:[1.21,1.28,1.59],
  vejer:[1.11,1.14,1.39],
@@ -54,11 +54,11 @@ const undo:Record<string,number[]>={
 // How much of the colour of the sand is the light of the place. Undefined where nothing is taken back.
 export const dyed=(site:number)=>undo[stops[site].place??stops[site].scene] as number[]|undefined
 // Where the earth of a country has a colour of its own, the ring has it too: the yellow
-// marl of Andalusian bullrings, dark volcanic sand round Tokyo, crushed brick, tezontle,
+// marl of Andalusian bullrings, crushed brick, tezontle,
 // honey-coloured sandstone. As it looks in the finished picture, in sRGB.
 export const soil:Record<string,number[]>={
  vejer:[227,186,120],
- tokyo:[199,172,145],
+ tokyo:[217,208,193],
  london:[223,180,151],
  versailles:[221,188,140],
  chantilly:[218,183,136],
@@ -85,6 +85,8 @@ export function harrow(site:number,loose=false){
  // Only the broad passes are painted, each a little lighter or darker than the
  // next, with a soft bank of loose sand between them.
  const toneOf=(k:number)=>Math.sin(k*2.399+phase),tones=Float64Array.from({length:512},(_,i)=>toneOf(i-256)),tone=(k:number)=>k>=-256&&k<256?tones[k+256]:toneOf(k)
+ // In photographs of the rings themselves one hardly makes the passes out: felt and sand are drawn again after every few horses.
+ const broad=stops[site].real?.4:1
  // Overlapping wheel paths wander together, disturbed locally by use.
  const wander=(across:number,along:number)=>.24*Math.sin(.135*along+phase)+.079*Math.sin(.38*along+.15*across)
  function tracks(u:number,v:number,patch:number,clump:number,grain:number,rail:number,drift=wander(x*u+z*v,z*u-x*v)){
@@ -93,7 +95,7 @@ export function harrow(site:number,loose=false){
   const here=Math.floor(pass),f=pass-here
   const t=clip((f-.84)/.16),blend=t*t*(3-2*t)
   const bank=Math.max(0,1-Math.abs(f-.92)*9)
-  return (.080*(tone(here)*(1-blend)+tone(here+1)*blend)+.034*bank*bank*(1+.8*clump))*(1-.93*rail)
+  return broad*(.080*(tone(here)*(1-blend)+tone(here+1)*blend)+.034*bank*bank*(1+.8*clump))*(1-.93*rail)
  }
  // The wandering of a whole row at once. A wave over the ring is a wave along the row
  // and one across the rows, so that no point asks for a sine of its own.
@@ -105,5 +107,5 @@ export function harrow(site:number,loose=false){
    return out
   }
  }
- return {x,z,width,spacing,frequency,phase,damp,red,green,blue,tracks,drift}
+ return {x,z,width,spacing,frequency,phase,damp,red,green,blue,broad,tracks,drift}
 }

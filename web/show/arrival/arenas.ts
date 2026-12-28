@@ -98,9 +98,8 @@ export const arenas:Record<string,readonly Known[]>={
   {what:'the dragon wall',at:[0,26,-98],tall:52,half:74},
   {what:'the pagoda',at:[-13,33,178],tall:71,half:48}],
  Tokyo:[
-  {what:'the tower of five roofs',at:[30,32,-122],tall:65,half:13},
-  {what:'the great gate',at:[-19,17,-92],tall:35,half:21},
-  {what:'the castle keep',at:[33,25,183],tall:55,half:81}],
+  {what:'the east stand under its screen',at:[60,14,3],tall:27,half:44},
+  {what:'the main office over the far end',at:[0,9,-70],tall:18,half:40}],
  Sydney:[
   {what:'the white shells',at:[27,30,-366],tall:68,half:90},
   {what:'the arch of steel',at:[243,60,-530],tall:127,half:297},

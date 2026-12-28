@@ -119,10 +119,31 @@ export function buildMast(b:Body,g:Lens,k:MastPlan,low:boolean){
  }
  return {top:H+V}
 }
+// A bank that looks into the lens is no picture of forty lamps any more: they run into one white block with a short halo, and
+// the more so the straighter it looks at one. One card for each head, all in one call.
+function glare(list:readonly MastPlan[],level:number){
+ const p:number[]=[],at:number[]=[],way:number[]=[],size:number[]=[]
+ for(const k of list){
+  const [ax,az]=k.aim??[0,0],l=hypot(ax-k.x,k.h,az-k.z),{cols,rows,form='round',size:s=form==='led'?.62:.56}=k.lamps,share=1-(k.dead?.length??0)/(cols*rows),w=(cols-1)*(k.lamps.gap?.[0]??s*1.22)/2+s/2,h=(rows-1)*(k.lamps.gap?.[1]??s*1.3)/2+s/2
+  for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]){p.push(a,b,0);at.push(k.x,k.h,k.z);way.push((ax-k.x)/l,-k.h/l,(az-k.z)/l);size.push(w,h,share)}
+ }
+ const g=new T.BufferGeometry();for(const [name,list_] of [['position',p],['at',at],['way',way],['head',size]] as const)g.setAttribute(name,new T.Float32BufferAttribute(list_,3))
+ const m=new T.ShaderMaterial({name:'Glare of the banks',transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{level:{value:level}},
+  vertexShader:`attribute vec3 at,way,head;varying vec2 on;varying vec3 box;uniform float level;
+   void main(){vec3 to=cameraPosition-at;float far=length(to);to/=far;vec4 q=viewMatrix*vec4(at+to*(head.x+.6),1.);
+    // From beside one sees the bowls and no light.
+    float seen=smoothstep(.05,.75,dot(to,way));vec2 half_=head.xy+vec2(6.5+.02*far);on=position.xy*half_;box=vec3(head.xy,seen*seen*head.z*level);q.xy+=on;gl_Position=projectionMatrix*q;}`,
+  fragmentShader:`varying vec2 on;varying vec3 box;
+   void main(){vec2 o=max(abs(on)-box.xy*.78,0.);float d=length(o),core=exp(-d*d*2.6),halo=pow(max(0.,1.-d/6.6),3.);
+    gl_FragColor=vec4(vec3(1.,.985,.95)*(5.5*core+.22*halo)*box.z,1.);}`})
+ m.userData.emitter=true
+ const o=new T.Mesh(g,m);o.name='Glare of the banks';o.frustumCulled=false;o.renderOrder=7;o.userData.noShadow=true;return o
+}
 export function masts(parent:T.Object3D,list:readonly MastPlan[],{lit=false,low=false,level=1}:{lit?:boolean,low?:boolean,level?:number}={}){
  const b=new Body(),g=new Lens(),hold=group(parent);hold.name='Floodlight masts';for(const k of list)buildMast(b,g,k,low)
  b.into(hold);settle(hold)
  const f=new T.BufferGeometry();f.setAttribute('position',new T.Float32BufferAttribute(g.p,3));f.setAttribute('normal',new T.Float32BufferAttribute(g.n,3));f.setAttribute('heart',new T.Float32BufferAttribute(g.c,3))
  const lamps=new T.Mesh(f,glass(lit,level));lamps.name='Floodlights';lamps.castShadow=lamps.receiveShadow=false;hold.add(lamps)
+ if(lit)hold.add(glare(list,level))
  return hold
 }

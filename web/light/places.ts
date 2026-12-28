@@ -5,7 +5,7 @@
 // sun, the others from storm light, wet ground, blue hour, sea glare, clear air or lamps. It
 // holds for a ride by day without rain. When it rains, web/light/skies.ts brings its own sky.
 // The evenings and the landscapes stand below.
-import {stops} from '../../content/circuit'
+import {lit,stops} from '../../content/circuit'
 import bearings from '../../content/evenings.json'
 import {surveyed} from '../../content/grounds'
 import type {Course} from '../../content/courses'
@@ -140,8 +140,9 @@ export const spots:Record<string,Spot>={
  // Five in the afternoon in October. The sun comes over the stand on the left onto the whole ring, the lanterns are
  // lit, and the red of pavilion, roofs and lanterns stands before pale sand and a light sky.
  shanghai:{plate:28,turn:0,sun:[-104,24],rig:day(5.4,[1.09,1,.88],1.20,1.44,.0009,{pale:-1}),clouds:false,row:'late',lamps:true,damp:.10,sand:[.80,.85,1.02],mood:{contrast:1.16,sky:.78,balance:[.97,1,1.04]}},
- // Clear winter noon.
- tokyo:{plate:2,sun:[104,30],rig:day(5.0,[1.07,1,.89],1.1,1.42,.0003),clouds:false},
+ // Three on an afternoon at the beginning of August: a high white sun from the left behind him, so the whole east stand
+ // lies in the light, and heaped summer cloud all round the horizon.
+ tokyo:{plate:14,turn:140,sun:[-84,47],rig:day(5.8,[1.04,1,.94],1.25,1.46,.0008),clouds:[.16,.60],mood:{fill:.46}},
  // Dry heat at five in October, a brassy sun on the left behind him. The shells of the opera have a side in the light and
  // one in the shade, the rock on the way back glows, and what lies far off is a little paler with dust.
  sydney:{plate:16,turn:0,sun:[-114,28],rig:day(5.9,[1.12,1,.83],1.0,1.38,.0009,{polar:.45}),clouds:false,sand:[.69,.685,.68],mood:{fill:.48,contrast:1.20}},
@@ -223,7 +224,9 @@ export const lateUnderGlass=(c:Course)=>c.mode!==2&&!c.land&&stops[c.circuit?.si
 export const blueFrom=17.5,duskFrom=19
 // A night class under four banks of lamps, web/light/nightfall.ts. A camera that
 // shows white rails as white shows the sky black.
-export const nights:Record<string,Spot>=Object.fromEntries(['athens','wellington','calgary','mexico','sydney','newyork','rome'].map(p=>[p,{plate:11,rig:{sun:0,sky:.03,haze:.0003,disc:false,polar:0},row:'lamps',/* White lamps take the yellow out by themselves. */sand:sandTone} satisfies Spot]))
+export const nights:Record<string,Spot>=Object.fromEntries(lit.map(p=>[p,{plate:11,rig:{sun:0,sky:.03,haze:.0003,disc:false,polar:0},row:'lamps',/* White lamps take the yellow out by themselves. */sand:sandTone} satisfies Spot]))
+// White metal halide on nearly white sand: in every photograph of the finals it is the brightest thing after the lamps.
+nights.tokyo.sand=[.80,.755,.655]
 // The landscapes. Their sun is a point of the compass: 0 lies up the river map,
 // 90 to the right of it.
 type Land=Spot&{sun:[number,number],rig:Partial<Rig>&{haze:number}}

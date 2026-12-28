@@ -5,7 +5,7 @@
 import * as T from 'three'
 
 // Which pictures a place asks for. The first is its own, the others are hills that several share.
-const wanted:Record<string,string[]>={calgary:['calgary','weald'],stgallen:['stgallen','weald'],rio:['rio'],tokyo:['tokyo','weald'],hickstead:['downs','weald'],
+const wanted:Record<string,string[]>={calgary:['calgary','weald'],stgallen:['stgallen','weald'],rio:['rio'],hickstead:['downs','weald'],
  hamburg:['weald'],chantilly:['weald'],london:['weald'],stockholm:['weald'],versailles:['weald'],dublin:['weald'],rotterdam:['weald'],falsterbo:['weald'],labaule:['weald'],sydney:['weald'],
  ramatuelle:['maquis'],cascais:['cascais','maquis'],barcelona:['barcelona','maquis'],athens:['maquis'],mexico:['maquis']}
 type Strip={a0:number,a1:number,e0:number,e1:number,nx:number,ny:number,top:number,high:number,far:Uint16Array,full:Uint8Array}

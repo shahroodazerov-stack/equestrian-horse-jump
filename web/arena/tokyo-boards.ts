@@ -14,7 +14,7 @@ const koen=[
 export function name(c:CanvasRenderingContext2D,x:number,y:number,h:number,ink='#fff'){
  c.save();c.fillStyle=ink;c.translate(x-h*2.08,y-h/2);c.scale(h/1000,h/1000);for(const d of koen){c.fill(new Path2D(d));c.translate(1050,0)}c.restore()
 }
-const cloth=['#4b2183','#8c2384','#341240','#a62a8c','#5e2a8e','#6e1a5c','#471a4c','#7d2b93'],pale=['#b689c4','#c56fae','#9166b4']
+const cloth=['#5b2c80','#8f2f76','#43203f','#a23a83','#6c3990','#7a2562','#54264e','#873c8c'],pale=['#b28ab8','#bd6aa5','#8c62ab']
 const hash=(a:number,b=0)=>{const s=Math.sin(a*12.9898+b*78.233)*43758.5453;return s-floor(s)}
 // One sheet of cloth, twelve and a half metres of it: flat shapes three to five metres wide whose edges stand upright, lean
 // or bend. They come from a small set, as printers do it.
@@ -45,7 +45,7 @@ export const walk=(i:number,text:boolean):Draw=>(c,w,h)=>{
 }
 // The board over a way out: cloth on a frame whose lower edge is a shallow bow, white below it.
 export const lintel=(i:number):Draw=>(c,w,h)=>{
- c.fillStyle='#e9e6e8';c.fillRect(0,0,w,h);c.save();c.beginPath();c.moveTo(0,0);c.lineTo(w,0);c.lineTo(w,h*.74);c.quadraticCurveTo(w*.55,h*1.06,0,h*.9);c.closePath();c.clip();sheet(i,'latin',.27,false,2)(c,w,h);c.restore()
+ c.fillStyle='#e9e6e8';c.fillRect(0,0,w,h);c.save();c.beginPath();c.moveTo(0,0);c.lineTo(w,0);c.lineTo(w,h*.74);c.quadraticCurveTo(w*.55,h*1.06,0,h*.9);c.closePath();c.clip();sheet(i,'latin',.23,false,2)(c,w,h);c.restore()
 }
 export class Cloth{
  readonly print=new Print(2048,2048)
