@@ -10,7 +10,7 @@ const {hypot,atan2,min,max,abs,sin,PI}=Math
 // Loose ones: `bush` is an arm's length wide, `stems` stand high and lean, `spill` hangs over its box.
 export type Role='tall'|'shrub'|'mass'|'low'|'ball'|'filler'|'bush'|'stems'|'spill'
 // `load` is the load of the nursery it came with, else the number of the fence says so.
-export type Plant={g:Gate,side:number,role:Role,x:number,v:number,yaw:number,size:number,tone:number,out:number,z:number,load?:number}
+export type Plant={g:Gate,side:number,role:Role,x:number,v:number,yaw:number,size:number,tone:number,out:number,z:number,load?:number,up?:number}
 export type Foot={g:Gate,side:number,x:number,v:number,plants:Plant[]}
 // How far each reaches from its middle, in metres at size 1, and half the length of the boxes.
 export const reach:Record<Role,number>={tall:.30,shrub:.34,mass:.19,low:.17,ball:.27,filler:.27,bush:.50,stems:.33,spill:.22}
@@ -21,7 +21,7 @@ export const bed=[.75,.60] as const
 type Slot=[role:Role,out:number,z:number,size:number,yaw?:number]
 // Where somebody clips (a palace, a hall, a Japanese garden) there may be balls of box, one large
 // and one small. Everywhere else the florist brings what grows as it likes.
-const clips=[5,8,11,25]
+const clips=[5,8,11]
 // Ways to dress a foot, `out` metres outside the end of the poles, z towards the horse that comes.
 // Neighbours grow into each other. The first ones are always there, the others where more is wanted.
 // Two of three have the large loose bush, the third is quiet.
@@ -37,6 +37,44 @@ const cut:Slot[][]=[
  [['bush',.70,.72,1.02],['tall',1.50,-.32,1.22],['ball',1.42,.70,.86],['shrub',.92,-.64,1.02],['low',-.19,.60,.92,.10],['filler',.40,-.62,1.02],['stems',1.84,.16,.84]],
  [['mass',.48,.76,1.02,-.09],['bush',1.22,.68,1.08],['tall',1.52,-.36,1.22],['ball',.48,-.62,.96],['filler',1.68,.62,1.0],['low',-.20,.68,1,.08],['stems',1.02,-.64,1],['ball',.90,1.22,.60]],
  [['shrub',.46,.76,1.02],['bush',1.22,.66,1],['tall',1.56,-.32,1.22],['spill',.70,-.66,1,.06],['low',-.23,.62,.9,-.12],['filler',1.30,-.70,.96],['ball',.80,1.20,.64]]
+]
+// Baji Koen, 2021: two or three young conifers close together, a white trough of flowers before them, or
+// one loose shrub and ferns. The photographs show no foot with more than that.
+const groves:Slot[][]=[
+ [['tall',1.18,-.10,1.04],['tall',1.56,.22,.90],['mass',.86,.66,1,.10],['filler',1.62,.74,1.0],['tall',1.62,-.42,.98],['low',.24,.68,.9,.10],['filler',.66,-.60,.9]],
+ [['bush',.96,.20,1.30],['filler',.42,.66,1.12],['filler',1.52,.60,1.2],['mass',1.10,.86,.98,-.12],['filler',1.30,-.50,1],['low',.18,.72,.9,-.08],['shrub',.70,-.62,1]],
+ [['tall',1.02,.02,1.08],['tall',1.42,-.34,.94],['mass',.62,.70,1.02,-.06],['mass',1.52,.62,1,.14],['filler',.56,-.58,1],['tall',1.78,.16,.82],['low',-.12,.72,.9,.05]],
+ [['shrub',.82,.30,1.24],['mass',.60,.80,1,.04],['filler',1.32,.62,1.2],['tall',1.50,-.22,1.02],['filler',.60,-.58,1.0],['mass',1.52,.84,.96,-.10],['bush',1.10,-.56,.9]]
+]
+// Shanghai, 2025: four or five cushions heaped into one low bank, flowers on the front of it and a dark shrub at the back.
+const heaps:Slot[][]=[
+ [['filler',.60,.36,1.26],['filler',1.06,.42,1.20],['tall',1.12,-.24,.80],['mass',.74,-.04,.86,.10],['filler',1.46,.10,1.16],['filler',.62,-.52,1.1],['shrub',1.52,-.36,.9]],
+ [['mass',.70,.44,.92,-.06],['filler',1.24,.36,1.28],['filler',.60,.02,1.12],['tall',1.10,-.16,.86],['filler',1.54,-.06,1.10],['filler',.98,-.60,1.16]],
+ [['filler',.64,.40,1.30],['shrub',1.02,.02,1.12],['filler',1.30,.40,1.18],['filler',.58,-.10,1.08],['tall',1.40,-.34,.76],['mass',.80,-.62,.9,.12],['filler',1.62,.12,1]]
+]
+// Horsley Park: one or two things to a wing and no more, bare sand between them.
+const sparse:Slot[][]=[
+ [['tall',1.22,-.12,1],['mass',.78,.64,1,.06]],
+ [['tall',1.06,.16,1.06]],
+ [['mass',.98,.52,1,-.10],['tall',1.52,-.30,.94]],
+ [['mass',.84,.58,1.02,.05],['mass',1.62,.24,.94,.42]],
+ [['tall',.96,-.44,1.02],['filler',.92,.60,1.05]]
+]
+// White tubs in a row before each wing, two or three, as the crew sets them down from the trolley (Chantilly).
+const tubs:Slot[][]=[
+ [['shrub',.60,.52,1.08],['ball',1.26,.44,.94],['stems',.52,-.66,.98]],
+ [['ball',.54,.56,.98],['stems',1.18,.60,1.04],['tall',1.72,.06,1.10],['shrub',1.10,-.70,.94]],
+ [['stems',.58,.50,1.0],['shrub',1.22,.56,1.10],['ball',.62,-.62,.90]],
+ [['tall',.62,.62,1.02],['shrub',1.28,.54,1.04],['ball',1.84,.22,.96],['stems',1.30,-.60,.96],['ball',.60,-.66,.92]],
+ [['shrub',.52,.58,1.02],['shrub',1.16,.48,1.12],['ball',1.74,.40,.90]]
+]
+// Wide pans of white and of yellow daisies side by side, two or three to a wing, a clipped column at the upright (Rome).
+const pans:Slot[][]=[
+ [['shrub',.60,.58,1.08],['shrub',1.34,.50,1.0],['ball',.46,-.62,1.0],['tall',1.70,-.34,1.08]],
+ [['stems',.58,.62,1.10],['shrub',1.32,.66,1.04],['stems',1.86,.10,.92],['ball',.52,-.60,.96]],
+ [['ball',.42,.52,1.0],['stems',1.06,.62,1.12],['stems',1.80,.44,1.0],['shrub',.70,-.68,.96]],
+ [['shrub',.64,.60,1.12],['tall',1.42,.34,1.10],['stems',.62,-.66,1.02],['shrub',1.34,-.62,.92]],
+ [['stems',.60,.58,1.06],['stems',1.34,.54,1.14],['shrub',1.90,.02,.9],['ball',.44,-.60,1.04],['tall',1.16,-.52,1.06]]
 ]
 // Barcelona: at each foot one long tray of one colour, turned a little to the rider, a second of the same behind the wing, green at its side.
 const nursery=[31],beds:Slot[][]=(['mass','spill','shrub','stems'] as const).map((a,i):Slot[]=>[[a,.66,.72,1.24,.10-.06*i],['bush',1.52,.10-.12*i,1.04],[a,.74,-.70,1.10,-.08],['filler',1.42,.74,1.06],['filler',.30,-.62,.92],['tall',1.70,-.62,1.06],[a,1.62,.70,.86,.5]])
@@ -57,6 +95,12 @@ const firs:Slot[][]=[
  [['tall',.62,-.18,1.04],['stems',.56,.70,1.02],['shrub',1.26,.44,1.10],['low',-.18,.66,.94],['bush',1.24,-.62,.98],['spill',1.70,.92,1,.20],['filler',.44,-.66,1]],
  [['shrub',.56,.64,1.06],['bush',1.30,.30,1.04],['low',-.19,.60,1.0],['tall',.66,-.70,1.06],['stems',1.50,-.62,1.10],['mass',1.10,1.0,1.0,.10],['filler',1.92,.10,.9]]
 ]
+// At Versailles a bank of fern lies before and behind every wing and grows into it, the white behind the green.
+const banked:Slot[][]=[
+ [['bush',.70,.44,1.10],['filler',.46,.92,1.04],['filler',1.12,.86,1.10],['stems',1.34,.36,1.02],['filler',.52,-.62,1.02],['filler',1.66,.70,1.0],['tall',1.62,-.06,1.0],['shrub',1.14,-.58,1.0],['low',-.20,.66,1.0]],
+ [['shrub',.52,.50,1.08],['stems',.94,.84,1.04],['filler',.44,.94,1.02],['filler',1.48,.60,1.10],['filler',1.0,.30,1.06],['bush',.90,-.66,1.0],['ball',1.52,.10,.92],['filler',1.86,.26,.96],['low',-.21,.64,1.0]],
+ [['bush',.98,.40,1.12],['filler',.44,.70,1.08],['filler',.98,1.0,1.04],['filler',1.60,.72,1.04],['shrub',.54,-.64,1.0],['stems',.60,.98,.94],['tall',1.70,.02,1.02],['filler',1.20,-.60,1.0],['low',-.19,.66,.96]]
+]
 // The tour on sand: two or three great ferns at each wing that touch, flowers in the middle of them, and at one foot in three something higher.
 const sands:Slot[][]=[
  [['bush',.62,.74,1.06],['shrub',1.42,.50,1.06],['stems',.60,-.68,1.06],['low',-.20,.62,.98,-.06],['filler',1.78,-.30,1.10],['mass',1.20,-.74,1,.08],['filler',1.96,.62,1]],
@@ -71,15 +115,33 @@ const clubs:Slot[][]=[
  [['mass',.58,.74,1.02,.05],['ball',1.22,.80,1.0],['tall',1.50,-.02,.94],['shrub',.60,-.70,1.0],['spill',1.26,-.74,.94],['filler',1.96,.60,1]],
  [['stems',.50,.70,1.04],['mass',1.14,.62,1.0,-.10],['shrub',1.78,.20,1.04],['tall',.70,-.62,1.0],['filler',1.30,-.70,1.16],['low',-.20,.62,.94,.10]]
 ]
-const grounds:Partial<Record<number,Slot[][]>>={1:banks,2:banks,3:bowls,10:firs,14:banks,16:bowls,19:sands,20:sands,21:sands,22:sands,23:clubs}
 // Before a pool there are no poles to look at, so the front corners carry it all.
 const water:Slot[]=[['spill',.62,.42,1,.10],['filler',.42,-.10,.94],['tall',1.06,-.34,.86],['stems',.62,-.74,.90],['filler',1.26,.34,.84],['filler',.46,-1.24,.92],['shrub',.96,-1.24,.72]]
 // In a ring half as wide as a field the track, or the way to another fence, often takes the ground of a whole group. There one or two small tubs
 // stand close under the wing.
 const small:Slot[]=[['filler',.44,.56,.86],['stems',.42,-.58,.84],['mass',.62,.60,.84,.05],['filler',.36,-.56,.80],['mass',.60,-.62,.80,-.05],['filler',.34,1.02,.76],['shrub',.42,-1.02,.76],['low',-.20,.60,.90]]
+const heapWater:Slot[]=[['filler',.56,.40,1.2],['filler',1.0,.34,1.15],['mass',.62,-.12,.9,.1],['tall',1.10,-.30,.8],['filler',.60,-.70,1.15],['filler',1.02,-.98,1.1]]
+// AlUla: pots set down one by one where the camera looks, two or three to a wing, some wings with none in front.
+const pots:Slot[][]=[
+ [['tall',1.38,.10,1.05],['low',.74,.60,1.30,.06],['low',1.10,.74,1.16,1.2]],
+ [['mass',1.02,.56,.96,-.08],['shrub',1.50,-.24,.92]],
+ [['low',.66,.56,1.24,.10],['shrub',1.12,.50,.80],['tall',1.62,-.12,.98]],
+ [['tall',1.34,-.30,1.0]],
+ [['shrub',1.10,.36,.96],['low',1.52,.58,1.28,.7],['low',.60,-.58,1.2,.12]],
+ [['low',1.04,.48,1.36,.3]]
+]
 const dice=(a:number,b:number,c:number)=>{const q=sin(a*12.9898+b*78.233+c*37.719)*43758.5453;return q-Math.floor(q)}
 // Metres ahead of a fence and to its right.
 export const across=(g:Gate,x:number,v:number):[number,number]=>{const a=x-g.p[0],b=v-g.p[1];return [a*g.d[0]+b*g.d[1],a*g.d[1]-b*g.d[0]]}
+// Markopoulo: one dark shrub outside each wing, now and then a second one, grass between them.
+const shrubs:Slot[][]=[
+ [['shrub',1.42,-.16,1.42]],
+ [['tall',1.36,.06,1.05],['shrub',1.84,-.34,1.12]],
+ [['shrub',1.36,.22,1.50],['shrub',1.78,-.30,1.16]],
+ [['tall',1.44,-.28,1.02]],
+ [['shrub',1.48,-.02,1.34],['mass',1.30,.62,1,.08]]
+]
+const grounds:Partial<Record<number,Slot[][]>>={0:shrubs,24:heaps,25:groves,26:sparse,27:pots,11:banked,1:banks,2:banks,3:bowls,4:pans,10:firs,12:tubs,14:banks,16:bowls,19:sands,20:sands,21:sands,22:sands,23:clubs},baskets:Slot[]=[['tall',.66,-.46,1.22],['shrub',1.44,.10,1.16]]
 export function feetOf(c:Course):Foot[]{
  const jumps=c.g.filter(g=>g.k===1||g.k===2),floor=floorOf(c),site=c.circuit?.site??0,out:Foot[]=[],set:Plant[]=[]
  const free=(g:Gate,x:number,v:number,r:number,low:boolean)=>open(floor,x,-v)>r+.55
@@ -97,9 +159,9 @@ export function feetOf(c:Course):Foot[]{
  for(const g of jumps){
   const first=g.num===1&&g.part<2,sponsor=design(c,g)?.kind==='sign'||g===jumps[jumps.length-1],pool=g.k===2,own=g.num*5+site*3
   // The parts of a combination share one choice, and its later parts are thinner: there the eye wants poles.
-  const big=!pool&&design(c,g)?.giant,plan=pool?water:plans[own%many],rich=first||sponsor?3:pool?1:g.part>1?0:1
+  const big=!pool&&design(c,g)?.giant,woven=site===0&&design(c,g)?.own===3,plan=woven?baskets:pool?site===24?heapWater:water:plans[own%many],rich=first||sponsor?3:pool?1:g.part>1?0:1
   for(const side of [-1,1]){
-   const seed=own+g.part*.37+(side>0?.5:0),slots=pool?nursery.includes(site)?beds[3]:plan:nursery.includes(site)||side>0===(own%3>0)?plan:plans[(own+1+(g.num&1))%many],more=rich+(dice(seed,site,1)<.4?1:0)-(dice(seed,site,2)<.35?1:0),plants:Plant[]=[]
+   const seed=own+g.part*.37+(side>0?.5:0),slots=woven||pool&&!nursery.includes(site)?plan:pool?beds[3]:nursery.includes(site)||side>0===(own%3>0)?plan:plans[(own+1+(g.num&1))%many],more=rich+(dice(seed,site,1)<.4?1:0)-(dice(seed,site,2)<.35?1:0),plants:Plant[]=[]
    const put=([was,o,z,size,yaw=0]:Slot,i:number)=>{
     if(big&&was==='tall')return
     // One ball to a foot, never two beside each other.

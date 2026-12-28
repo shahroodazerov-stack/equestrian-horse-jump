@@ -17,7 +17,7 @@ const begun=(seed:number)=>{
 }
 const newcomer=(career?:K.Career,more:Partial<{best:Record<string,number>,rides:Ride[]}>={})=>({best:{},rides:[],career,...more})
 type Held=Pick<Settings,'help'|'cues'|'aids'>
-const held=(more:Partial<Held>={}):Held=>({help:defaults.help,cues:defaults.cues,...more})
+const held=(more:Partial<Held>={}):Held=>({help:defaults.help,cues:defaults.cues,...more});
 // What each class of the show is ridden with, from the first to the last.
 {
  const c=begun(3),cfg=held(),list=classes(K.visiting(c)!),rides:{day:number,line:boolean}[]=[]

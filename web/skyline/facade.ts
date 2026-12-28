@@ -60,7 +60,7 @@ const vertex=`
  void main(){vAt=at_;vDye=vec4(dye.rgb*dye.rgb/65025.,dye.a/51.);vKind=vec2(kind.x,mod(kind.y,16.));vP=(modelMatrix*vec4(position,1.)).xyz;int own=int(kind.y/16.);if(own>0)vP+=carried(own-1,time);vN=normal;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`
 const fragment=`
  varying vec4 vAt,vDye;varying vec3 vP,vN;flat varying vec2 vKind;
- uniform highp sampler2D rows,shadow;uniform sampler2D plate;uniform float azimuth,bias,gain,fill,night,lamps,time,damp,casts,dusk,tone_,shade_,afar;uniform vec3 sun,key,gild,air,ax,ay;uniform vec4 frame;
+ uniform highp sampler2D rows,shadow;uniform sampler2D plate;uniform float azimuth,bias,gain,fill,night,lamps,time,damp,casts,dusk,tone_,shade_,afar;uniform float mist;uniform vec3 sun,key,gild,air,ax,ay;uniform vec4 frame;
  #define KEY (key*gild)
  ${dice}${heavens}${halo}${veil}
  float cover(float a,float b,float lo,float hi){return max(0.,min(b,hi)-max(a,lo));}
@@ -103,12 +103,15 @@ const fragment=`
  void main(){
   ivec2 r=ivec2(0,int(vKind.x+.5));int what=int(vKind.y+.5);
   vec4 k0=texelFetch(rows,r,0),k1=texelFetch(rows,r+ivec2(1,0),0),k2=texelFetch(rows,r+ivec2(2,0),0),k3=texelFetch(rows,r+ivec2(3,0),0),k4=texelFetch(rows,r+ivec2(4,0),0),k5=texelFetch(rows,r+ivec2(5,0),0),k6=texelFetch(rows,r+ivec2(6,0),0),k7=texelFetch(rows,r+ivec2(7,0),0);
-  // Brick and stone in the sun are lighter than their colour on the card.
-  k0.rgb=mix(pow(k0.rgb,vec3(.78+.10*smoothstep(.25,.6,(k0.r-k0.g)/max(k0.r,1e-3)))),k0.rgb,night);k1.rgb=mix(pow(k1.rgb,vec3(.80)),k1.rgb,night);k0.rgb=clay(k0.rgb);k1.rgb=clay(k1.rgb);
+  // Brick and stone in the sun are a little lighter than their colour on the card. More than this and a town of concrete
+  // turns to cream: beside the ground of the same photograph its walls give back a fifth to a third of the light.
+  k0.rgb=mix(pow(k0.rgb,vec3(.92)),k0.rgb,night);k1.rgb=mix(pow(k1.rgb,vec3(.92)),k1.rgb,night);k0.rgb=clay(k0.rgb);k1.rgb=clay(k1.rgb);
   vec3 eye=vP-cameraPosition,n=normalize(vN);float dist=length(eye);eye/=dist;if(dot(n,eye)>0.)n=-n;
   vec3 right=normalize(vec3(n.z,0.,-n.x)+vec3(1e-5,0.,0.));
   float seed=k4.w,ndl=dot(n,sun),lit=ndl>0.?shaded(vP+n*1.5):0.;
   vec3 skylight=fill*mix(mix(vec3(.80,.96,1.24),vec3(.66,.90,1.42),dusk),vec3(.99,1.,1.02),night)*mix(mix(.385,.74,dusk),.84,night)*(.52+.48*n.y)*mix(.42,1.,max(step(dist,560.),smoothstep(0.,70.,vP.y)))+(KEY*max(0.,sun.y)+fill)*vec3(.060,.056,.048)*(1.-n.y);
+  // In haze the whole sky is a lamp, and it is white.
+  skylight=mix(skylight,vec3(dot(skylight,vec3(.3,.56,.14)))*(1.+1.5*mist),mist*(1.-night));
   // Beside the sun the sky is brighter than opposite to it.
   skylight*=shade_*(1.+.28*dot(n.xz,normalize(sun.xz+1e-4)));
   // After dark: lamps in the street, the sky over the town, and a trace of whoever lives across.
@@ -150,8 +153,8 @@ const fragment=`
     float raw=what==0&&k5.x<2.5&&h2(vec2(cy,seed*59.))<.028?1.:0.,firms=2.+floor(5.*h2(vec2(cy,seed*33.)));
     for(int i=0;i<2;i++){
      float cx=x0+float(i),b0=cx*w,gu=cover(ua,ua+Pu,b0+lo,b0+hi)/Pu;if(cx<0.||cx>=cols)continue;
-     // Behind some bays run the lifts and the chimneys: brick from the street to the roof.
-     if(form<.5&&cols>5.&&!shop&&h2(vec2(cx,seed*83.))<.075)continue;
+     // Behind some bays run the lifts and the chimneys: brick from the street to the roof. A new tower hides them.
+     if(form<.5&&age_>.04&&cols>5.&&!shop&&h2(vec2(cx,seed*83.))<.075)continue;
      float su=cover(ua,ua+Pu,b0+lo+max(0.,-sx),b0+hi-max(0.,sx))/Pu,g=gu*gv*(1.-plant);
      if(j==0)strip+=gu;glass+=g;sunny+=su*gl*(1.-plant);ledge+=gu*gs;upper+=gu*here*plant;
      float drawn;vec3 h=home_(vec2(cx,cy),cols,k5,seed+(shop?.37:0.),drawn);
@@ -240,9 +243,9 @@ export function borrowed(l:Light,k?:Kit){
  const haze=Math.abs(fog?.density??0)%1
  return {defines:{...(sky?.plate?{SKY:''}:{}),...(l.low?{LOW:''}:{})} as Record<string,string>,uniforms:{plate:sky?.plate??{value:null},azimuth:sky?.azimuth??{value:0},bias:sky?.bias??{value:1},gain:sky?.gain??{value:1},
   key:l.night?{value:new T.Vector3()}:hills?.key??{value:new T.Vector3(3,3,3)},fill:l.night?{value:.012}:hills?.fill??{value:1},air:{value:fog?.color??new T.Color(.6,.7,.8)},
-  night:{value:l.night?1:0},from_:{value:Array.from({length:ways},(_,i)=>new T.Vector4(...(k?.movers[i]?.slice(0,4)??[0,0,0,0])))},by_:{value:Array.from({length:ways},(_,i)=>new T.Vector4(...(k?.movers[i]?.slice(4)??[0,0,0,1])))},lamps:{value:l.night?1:l.evening?.6:.22},damp:{value:(1+Math.min(7,Math.max(0,haze-.0005)*2600))*(l.evening?.9:1)*(k?.clear??1)},time:{value:0},sun:{value:l.sun},
+  night:{value:l.night?1:0},from_:{value:Array.from({length:ways},(_,i)=>new T.Vector4(...(k?.movers[i]?.slice(0,4)??[0,0,0,0])))},by_:{value:Array.from({length:ways},(_,i)=>new T.Vector4(...(k?.movers[i]?.slice(4)??[0,0,0,1])))},lamps:{value:l.night?1:l.evening?.6:k?.mist?.05:.22},mist:{value:k?.mist??0},damp:{value:(1+Math.min(7,Math.max(0,haze-.0005)*2600))*(l.evening?.9:1)*(k?.clear??1)},time:{value:0},sun:{value:l.sun},
    // Late in the day the light that reaches the towers has come through all the air of the river: gold on one side, blue on the other.
-   gild:{value:l.evening?new T.Vector3(1.62,1.02,.50):k?.afar?new T.Vector3(1.27,1.26,1.22):new T.Vector3(1.40,1.27,1.07)},dusk:{value:l.evening?1:0}}}
+   gild:{value:l.evening?new T.Vector3(1.62,1.02,.50):k?.afar?new T.Vector3(1.27,1.26,1.22):new T.Vector3(1.14,1.08,.99)},dusk:{value:l.evening?1:0}}}
 }
 export type Shadow={map:T.Texture,ax:T.Vector3,ay:T.Vector3,frame:T.Vector4}|undefined
 export function facade(k:Kit,l:Light,shadow:Shadow){

@@ -98,3 +98,6 @@ export function settle(at:Room,items:readonly Disc[],stood:readonly {x:number,z:
  }
  return out&&{...out,R}
 }
+// The plan of a course's ring, made once.
+const plans=new WeakMap<Course,Room>()
+export const planOf=(c:Course)=>{let r=plans.get(c);if(!r)plans.set(c,r=room(c));return r}

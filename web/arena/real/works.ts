@@ -8,6 +8,7 @@ import {live} from '../lived'
 import {dice} from '../masonry'
 import {Print,seats,type Seat,type Work} from '../parts'
 import {settle,structure,type Open} from '../surfaces'
+import {waving} from '../../people/crowd-wardrobe'
 import type {Stage} from './stage'
 
 const {floor,round,max,min}=Math
@@ -16,14 +17,14 @@ export type Shade=(x:number,y:number,z:number,ny:number)=>number|undefined
 export type Works=Work&{cloth:Print,shades:Shade[],stage:Stage,under:(x:number,y:number,z:number)=>number}
 export function works(s:Stage,seed:number,sheet:readonly [number,number]=[2048,2048]){
  live(s.site,s.low)
- const {low}=s,root=group(s.root),r=dice(7001+seed),list:Seat[]=[],shades:Shade[]=[],b=new Body()
+ const {low}=s,root=group(s.root),r=dice(7001+seed),flags=waving(s.site),list:Seat[]=[],shades:Shade[]=[],b=new Body()
  const open:Open=(x,y,z,_nx,ny)=>{let o=1;for(const f of shades){const v=f(x,y,z,ny);if(v!==undefined&&v<o)o=v}return o}
  const k:Works={b,glass:group(root),rooms:group(root),print:new Print(...sheet),cloth:new Print(1024,1024),low,r,open,seats:list,shades,stage:s,under:(x,y,z)=>open(x,y,z,0,1,0),
   // One in four hundred in the seats has brought a small flag, most of them that of the country: on the photographs of a
   // real show one looks for it.
   person(x,y,z,sit,turn=0,role){
    const p={x,y,z,yaw:turn+(r()-.5)*(role==='tv'?.06:sit?.3:.9),size:.92+.14*r(),width:.86+.2*r(),kind:floor(r()*8),shirt:floor(r()*3),phase:r()*6.283,lean:0,shade:(1.02-.26*r())*(.5+.5*open(x,y+.9,z,0,1,0)),row:0,seated:sit,...(role?{role}:{})}
-   if(!role&&sit&&p.phase*97%1<.0025){if(!s.bays.length)s.bays.push({x:0,z:0,people:[]});s.bays[0].people.push({...p,team:[5,5,5,0,1,2][floor(p.phase*31)%6]})}else s.guests.push(p)}}
+   if(!role&&sit&&p.phase*97%1<flags){if(!s.bays.length)s.bays.push({x:0,z:0,people:[]});s.bays[0].people.push({...p,team:[5,5,5,0,1,2][floor(p.phase*31)%6]})}else s.guests.push(p)}}
  return {k,end(name='Ring',cast=true){
   const frame=group(root);frame.name=name;b.into(frame);settle(frame,{open,cast})
   glazing(s.sc,k.rooms as T.Group,s.night,false,name+', windows');glazing(s.sc,k.glass as T.Group,s.night,false,name+', glass',true)

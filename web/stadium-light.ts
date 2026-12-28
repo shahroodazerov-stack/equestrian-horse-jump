@@ -31,7 +31,7 @@ export function fieldLight(scene:T.Scene,c:Course,pos:T.Vector3){
   sky.intensity*=glass?.50:.48
   return
  }
- if(c.night&&which==='athens'){
+ if(c.night&&stops[c.circuit?.site??0].place==='athens'){
   const sky=scene.children.find((o):o is T.HemisphereLight=>o instanceof T.HemisphereLight)
   if(!sky)return
   scene.environment=athensLight(!!c.circuit?.sand)

@@ -9,6 +9,7 @@ import {floorOf,inside} from '../content/small'
 import {prams} from './people/crowd-pram'
 import {girthGL,trousersGL,trousersOf} from './people/crowd-bodies'
 import {crowdLight,crowdLit,openness,shadeOf,shadowOf,ringLight,toneOf} from './people/crowd-light'
+import {spotOf} from './light/places'
 import {figures,hasFigure,loadFigures,pairOf} from './people/crowd-figures'
 import {feel,gather,sitsUp} from './people/crowd-mood'
 import {fieldPeople,offTheTrack} from './people/crowd-field'
@@ -34,7 +35,7 @@ import {isAtWork,ringsideOf} from './people/crowd-ringside'
 import {ringCrew,type Round} from './people/crowd-crew'
 import {backs} from './show/foreground'
 import {inTheWay} from './people/crowd-way-in'
-import {crewColour,crewShirt,crewWho,inLane,passing,starsAt,uniform,uniformed} from './people/crowd-lane'
+import {crewColour,crewShirt,crewWho,inLane,passing,pressPlaces,starsAt,uniform,uniformed} from './people/crowd-lane'
 import {isStar} from './people/cast'
 import {rain,rainGL,rainOn,showerOf} from './people/crowd-rain'
 import {hats} from './people/crowd-hats'
@@ -354,6 +355,8 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  if(course){
   // Nobody else stands where somebody of the story has a place at the rail.
   const stars=starsAt(course);if(stars.length)people=people.filter(p=>!inLane(p,floorOf(course))||p.y>1||stars.every(o=>Math.hypot(o.x-p.x,o.z-p.z)>1.25))
+  // In a ring as it really is the public stands at the rail itself. It has left room for the lenses.
+  const f=floorOf(course),site=course.circuit?.site;if(f.outline&&site!==undefined){const lens=pressPlaces(site,f);people=people.filter(p=>p.y>1||cast.lens.includes(p.who??-1)||!inLane(p,f)||lens.every(o=>Math.hypot(o.x-p.x,o.z-p.z)>.66))}
   // Nor where a cart or a tent of the show stands behind the boards.
   const past=(sc.userData.ringThings as {beyond?:{x:number,z:number,r:number}[]}|undefined)?.beyond;if(past?.length)people=people.filter(p=>p.y>1||past.every(o=>Math.hypot(o.x-p.x,o.z-p.z)>o.r+.25))
   jobs.push(...atWork(course,(sc.userData.ringThings as {things:{x:number,z:number,r:number}[]}|undefined)?.things));if(!low)people=people.filter(p=>{const q=promoted(p,floorOf(course));if(q)jobs.push({...p,sheet:'standing',cloth:0xcfccc3,mirror:false,tilt:0,packed:0,sky:1,...q});return !q})
@@ -371,7 +374,7 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  if(!low&&course?.home&&hasFigure({job:'hanneke'} as Guest))for(const j of jobs)if(j.job==='trainer')Object.assign(j,{job:'hanneke',figure:'hanneke',who:0,phase:.61,cloth:0xcfccc3})
  // Nobody stands in the lake, in a hedge or inside a stone, whoever put them there.
  const land=course?.mode===2&&course.land?sc.getObjectByName('Countryside'):undefined,solid=land&&solids(course!,land);if(course?.mode===2)people=onTheirFeet(course,people,solid,offTheTrack(course))
- const placed=new Set(people.filter(p=>p.stand&&p.who!==undefined).map(p=>p.x+','+p.z)),shower=showerOf(course),asked=invite(people,course,shower?shower.during?.45:.95:0);let list=[...asked,...passing(course,shower?.during?.3:1),...galleryPeople(course,asked,low)];const field=course?.mode===2?fieldPeople(course,list,low,solid):undefined;if(field){list.push(...field.people);if(!low)jobs.push(...field.walkers.filter(hasFigure));if(field.things.length)sc.add(fieldThings(field.things,(x,z)=>heightOn(course!,x,-z)))}
+ const placed=new Set(people.filter(p=>p.stand&&p.who!==undefined).map(p=>p.x+','+p.z)),shower=showerOf(course),asked=invite(people,course,shower?shower.during?.45:.95:0);let list=[...asked,...passing(course,shower?.during?.3:1).filter((_,i,l)=>!course||!floorOf(course).outline||l.slice(i-i%2,i-i%2+2).every(q=>asked.every(o=>Math.hypot(o.x-q.x,o.z-q.z)>.66))),...galleryPeople(course,asked,low)];const field=course?.mode===2?fieldPeople(course,list,low,solid):undefined;if(field){list.push(...field.people);if(!low)jobs.push(...field.walkers.filter(hasFigure));if(field.things.length)sc.add(fieldThings(field.things,(x,z)=>heightOn(course!,x,-z)))}
  // Whoever comes late, fetches something to drink or takes a child by the hand, and what lies on the empty seats.
  const come=comers(people.filter(p=>!p.stand),list,course);list=come.list;const goers=low?[]:come.walkers.filter(hasFigure)
  const about_=kit(jobs,course,shower?[]:leftOnSeats(emptySeats.get(asked)??[],list,course));if(about_)sc.add(about_)
@@ -395,13 +398,14 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  // Where the horses come past close by real people take over from the drawn ones.
  if(!low&&!shower)list=recast(course,list,jobs,hasFigure)
  if(!low)seatPublic(course,list,goers,hasFigure,pairOf)
+ if(!low)seatPublic(course,list,goers,hasFigure,pairOf,jobs)
  // Light bounced off the floodlit ring reaches faces the masts miss.
  if(course?.night)for(const p of list)p.shade*=stops[course.circuit?.site??0].scene==='crescent'?1.25:.92
  // In a hall the lamps hang over the ring, and the broadcast sets its lens for the rider: the public behind him is darker than he is.
- const dimmed=!indoors(course)?1:stops[course?.circuit?.site??0].scene==='glass'?.74:.88;for(const p of list)p.shade*=dimmed
+ const dimmed=!indoors(course)?1:stops[course?.circuit?.site??0].scene==='glass'?.74:.88,bright=course?.circuit&&!indoors(course)&&course.mode!==2?spotOf(course.circuit.site)?.crowd??1:1;for(const p of list)p.shade*=dimmed*bright
  for(const p of [...list,...jobs]){p.shade*=shadeOf(p.phase);p.near=!low&&hasFigure(p)}
  const seen:{stage?:{value:T.DataTexture}}={},wet=shower&&rain(sc,[...list,...jobs],shower,course,low,live,actsWet('hold.w'),neckTable,seen)
- live.seatGlow.value.set(tint.r,tint.g,tint.b);live.ringGlow.value.copy(ringLight(!!stops[course?.circuit?.site??0].sand,!!sun,!!course?.night));live.beamed.value=fixed?0:1;live.ringed.value=course?.mode===2?0:1;live.browns.value=course?.mode===2?.30:.30+.38*(placeOf(course).smart??0);live.turns.value=course?.mode===2&&!shower?1:0;live.lidded.value=sun&&!shower&&!course?.night?1-(placeOf(course).lid??1):0;live.opened.value=(1-live.lidded.value)*(indoors(course)?.45:shower?.62:sun&&!course?.night?stops[course?.circuit?.site??0].scene==='cable'&&course?.mode!==2?.16:.55:1)*(low?.65:1)
+ live.seatGlow.value.set(tint.r,tint.g,tint.b);live.ringGlow.value.copy(ringLight(!!stops[course?.circuit?.site??0].sand,!!sun,!!course?.night));live.beamed.value=fixed?0:1;live.ringed.value=course?.mode===2?0:1;live.browns.value=course?.mode===2?.30:.30+.38*(placeOf(course).smart??0);live.turns.value=course?.mode===2&&!shower?1:0;live.lidded.value=sun&&!shower&&!course?.night?1-(placeOf(course).lid??1):0;live.opened.value=(1-live.lidded.value)*(indoors(course)?.45:shower?.62:sun&&!course?.night?stops[course?.circuit?.site??0].scene==='cable'&&course?.mode!==2?.16:placeOf(course).front??.55:1)*(low?.65:1)
  for(const kind of ['seated','standing','rail'] as const){
   const some=list.filter(p=>p.sheet===kind);if(!some.length)continue
   const mesh=cards(kind,some,live,low,true,wet?.shower);mesh.userData.above=above;sc.add(mesh)

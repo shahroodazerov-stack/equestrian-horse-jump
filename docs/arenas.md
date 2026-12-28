@@ -40,11 +40,33 @@ Now: the new stand on the left, the old green one on the right, the real streets
 
 ## Rome · Piazza di Siena
 
-Real: an oval below the level of the park, with five or six low steps of old stone, a grass slope above, umbrella pines all round and the Casina dell'Orologio on one side. ([Turismo Roma](https://www.turismoroma.it/en/places/piazza-di-siena), [return to its roots](https://www.eurosport.co.uk/equestrian/iconic-piazza-di-siena-equestrian-site-returns-to-its-roots_sto6499954/story.shtml), [legacy](https://www.piazzadisiena.it/en/a-journey-through-time/legacy.html))
+Real: a lawn of 164 by 66 metres with two round ends, below the level of the park. Boards of light, a clipped hedge, a gravel walk, a second hedge and three to five low steps of stone run round it. On the north-east side stand the timber pavilions of the show with cream awnings and the Casina dell'Orologio behind them, on the south-west side the public sits on the steps and the grass, with the Casina di Raffaello seen between the pines. Umbrella pines, oaks and a few tall cypresses. ([The show](https://www.piazzadisiena.it/en/), [Turismo Roma](https://www.turismoroma.it/en/places/piazza-di-siena), [legacy](https://www.piazzadisiena.it/en/a-journey-through-time/legacy.html), OpenStreetMap for the plan)
 
-Was: high plastic seating in front of a palace with arcades.
+Now: the whole lawn in its own shape and size, ridden on courses of its own, the steps, boxes, pavilions, houses, boards, flags, fences and trees where the photographs of 2023 to 2026 show them. 945 photographs were looked at. The gate stays at the near round end, where the ride begins. In the real place it has been on the long side since 2023.
 
-Now: the low stone steps with rounded ends, people on the grass above them, white canvas under tall pines, and the Casina.
+## Versailles · Étoile Royale
+
+Real: a sand ring of 110 by 76 metres at the western end of the Grand Canal, built for the summer of 2024 and taken down after it. A great scaffold stand with navy seats at the west end, two stands with a step in their height along the sides, a white rail and boards in petrol, navy, mint and lilac round the sand. The east end is open: a white deck with a pool, two screens on scaffold, the lawn, the canal, and the palace 2.8 kilometres away. Rows of clipped limes and old woods stand round it.
+
+Now: all of that at its size and place, read from an aerial picture of that summer, OpenStreetMap and 581 photographs. The palace is drawn as wide as it is (600 metres), the canal runs up to it, and no fountains play, because none did. The boards have the colours of 2024 with figures and a name of our own. Our riders come in at the middle of the west end, the real ones came in at its corner.
+
+## Chantilly · The Great Stables
+
+Real: a lawn of 100 by 150 metres in the middle of the racecourse, pale after the hay of July. The Great Stables, 186 metres of cream stone with a dome 28 metres high, stand along the north side behind the flags and the two race tracks. One long open stand on the south side, a white tent for the guests at the west end, a podium for the judges and the castle at the east end. (Photographs of the Chantilly Classic, 2023 to 2026, aerial pictures of 2014 to 2026, OpenStreetMap)
+
+Now: all of it at its size and place, with the fences of the show and its large white tubs. The Stables are built from their plan and their photographs. 1,178 photographs were looked at. Our riders come in at the south-west corner, as there.
+
+## La Baule · Stade François André
+
+Real: a lawn of 128 by 76 metres among villas and pines, two streets from the sea, which nobody in the ring can see. A concrete stand 85 metres long under a roof of glued timber leans over the south side, white boxes with flower baskets and the club house stand at the west end, scaffold with larch boards at the east end. On the north side a bank with dry stone and old rails, nine flags, old Monterey cypresses and Breton houses. The pond, the green kiosk with its clock and the Derby banks stay in the lawn all year. (Photographs of the official show, 2024 to 2026, OpenStreetMap)
+
+Now: that ring, with the pond, the kiosk, the banks and the yellow flower balls where they are, and courses laid from the course map of June 2024. 620 photographs were looked at.
+
+## Rotterdam · Kralingse Bos
+
+Real: sand with five corners in the wood of Kralingen, about 100 by 72 metres at its widest. The grandstand of the riding school, three levels of dark steel and white render under a roof of timber, stands along one side. White tents on two floors with a veranda below them stand along two others, a row of peaked tents and the wood close the rest. The name of the town stands in the sand in violet petunias beside a planter of clipped balls of box. (Photographs of the CHIO, 2022 to 2026, OpenStreetMap)
+
+Now: that ring in its own shape, ridden on courses laid from its real plans. 491 photographs were looked at. There are no windmills and no harbour behind it, because none can be seen from there.
 
 ## Paris · Grand Palais
 
@@ -114,7 +136,6 @@ Nothing here is written back to the simulation, and a replay shows the same answ
 - The big screen carries the picture that is on air beside the clock (`web/led-wall.ts`). It is the last frame, already made small for the bloom, so it costs one texture read.
 - The flags at the jumps are cloth. They stream after the horse and snap when it lands (`web/jump-flags.ts`), and the flowers beside the fence shake with them (`web/flora.ts`).
 - Four pairs of the ring crew stand at the rail. After the round they jog to the fences that are down.
-- At Versailles jets play on the canal, higher for every clear fence and at full height for a clear round (`web/fountains.ts`). The palace at its far end is drawn twice as large as it is, the way a long lens shows it, and no marquee stands on that axis.
 - For the winner, once nobody can beat him any more, and in the prize-giving paper flies from cannons at the rail (`paper` in the scene is the second from which it falls). At night fireworks go up behind the far stand, and at night or in a hall the show lights sweep the ring and find the pair (`web/celebrate.ts`).
 - Gulls by the sea and swallows inland circle above the ring in daylight (`web/answer.ts`).
 

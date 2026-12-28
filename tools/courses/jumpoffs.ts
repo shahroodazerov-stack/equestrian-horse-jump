@@ -6,6 +6,7 @@ import {readFileSync,writeFileSync} from 'node:fs'
 import {coursesAt,stops,visit} from '../../content/circuit'
 import {raised} from '../../content/classes'
 import {build,groups,shortWays} from '../../content/jumpoff'
+import {asLaid} from '../../content/small'
 import type {Course} from '../../content/courses'
 import {drawnFor,floorOf,standing} from '../../content/small'
 import {empty} from '../../web/sim'
@@ -59,7 +60,9 @@ export function choose(c:Course):number[]|undefined{
  const around=drawnFor(c.id)?standing[Number(/\d+/.exec(c.id)![0])%100]??[]:[],free=(j:Course)=>around.every(([x,z,r])=>j.route.every(p=>Math.hypot(p[0]-x,p[1]+z)>r+1.4))
  const built=list.flatMap(q=>{const j=build(c,q.keep,all);return j&&free(j)&&j.len<c.len*.80?[{keep:q.keep,j,z:q.z-Math.abs(j.len/c.len-.63)*14}]:[]}).sort((a,b)=>b.z-a.z)
  let spare:typeof built[number]|undefined
- for(const q of built.slice(0,120)){const r=/^[a-z]+3\d\d/.test(c.id)?better(q.j)?{calm:3,quick:3}:{calm:0,quick:0}:rides(q.j);const dare=!drawnFor(c.id)?.tight&&floorOf(c).north<=59||shortWays(c,q.j).some(w=>w.metres>3);if(r.calm===3&&r.quick>=2&&dare)return q.keep;if(r.calm===3)spare??=q}
+ // In a hall laid as it really was nobody goes clear without riding: there the one counts where most of them do.
+ let most=-1
+ for(const q of built.slice(0,asLaid(c.id)?36:120)){const r=/^[a-z]+3\d\d/.test(c.id)?better(q.j)?{calm:3,quick:3}:{calm:0,quick:0}:rides(q.j);const dare=!drawnFor(c.id)?.tight&&floorOf(c).north<=59||shortWays(c,q.j).some(w=>w.metres>3);if(r.calm===3&&r.quick>=2&&dare)return q.keep;if(asLaid(c.id)?r.calm*2+r.quick>most:r.calm===3&&!spare){spare=q;most=r.calm*2+r.quick}}
  return spare?.keep
 }
 const self=process.argv[1]?.endsWith('jumpoffs.ts'),part=process.env.PART

@@ -15,10 +15,11 @@ for(const kind of [Craft,Leaves] as {prototype:{take:unknown}}[])kind.prototype.
 const {hypot,abs,max,min}=Math
 const beside=(p:number[],a:number[],b:number[])=>{const dx=b[0]-a[0],dy=b[1]-a[1],t=max(0,min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy||1)));return hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)}
 let courses=0,least=99
-for(let site=0;site<stops.length;site++)for(const [n,own] of coursesAt(site).entries())for(const low of n%4===3?[false,true]:[true]){
- // What stands in a ring that is built as it really is, its own place puts there (web/arena/real).
- if((stops[site] as {real?:boolean}).real)continue
+// A place that is built as it really is dresses its ring itself (web/arena/real, tests/arenas/real.test.ts).
+for(let site=0;site<stops.length;site++)if(!stops[site].real)for(const [n,own] of coursesAt(site).entries())for(const low of n%4===3?[false,true]:[true]){
  const c=visit(own,site,0,stops[site].sand);if(c.mode!==0&&c.mode!==3)continue
+ // What stands in the ring of a real event is in its own list: web/arena/real/gear.ts.
+ if(stops[site].real)continue
  const sc=new T.Scene(),at=stops[site].city+', '+c.name+(low?', Performance':'')
  openRing(sc,site,low);dressRing(sc,c,low)
  const {things,groups,tris}=sc.userData.ringThings as {things:Disc[],groups:number,tris:number}

@@ -242,6 +242,10 @@ const heathLooks:readonly Look[]=[
 export type Show={looks:readonly Look[]}
 export const shows:Partial<Record<number,Show>>={6:{looks:tourLooks},28:{looks:epiLooks},29:{looks:possoloLooks},18:{looks:heathLooks},31:{looks:watch(dial)},30:{looks:pinar(dial)}}
 export const lookOf=(d:Pick<Design,'site'|'make'>):Look|undefined=>{const s=shows[d.site];return s?.looks[((d.make%s.looks.length)+s.looks.length)%s.looks.length]}
+// Some of these wings are towers and arches that rise above the cups close beside them. There the flag stands on a longer staff,
+// this many metres higher, so that it has the sky behind it and not the roof of a lighthouse through it.
+const staff:Partial<Record<number,Record<number,number>>>={18:{2:.27,7:.18},29:{0:.09,2:.08},30:{1:.09,2:.45,5:.09,8:.31,9:.26,10:.10,11:.18},31:{3:.85,7:.08}}
+export const flagUp=(d:Pick<Design,'site'|'make'>)=>{const n=shows[d.site]?.looks.length;return n?staff[d.site]?.[((d.make%n)+n)%n]??0:0}
 export const showTones=(d:Design):Tones|undefined=>lookOf(d)?.tones as Tones|undefined
 // Low printed boards that lean on a back foot: what stands under the poles where nothing grows.
 export function leaning(j:Job,d:Design){

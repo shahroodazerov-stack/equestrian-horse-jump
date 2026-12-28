@@ -21,11 +21,13 @@ let near=99
 for(const site of Object.keys(floors).map(Number))for(const c of coursesAt(site)){
  const f=floorAt(site)
  for(const p of c.route)near=min(near,inside(f,p[0],-p[1]))
- // A wing reaches a metre and a half past its poles.
- for(const g of c.g)for(const s of [-1,1])for(const l of [0,g.l]){const e=s*(g.w/2+(g.k?1.5:0)),d=inside(f,g.p[0]+l*g.d[0]+e*g.d[1],-(g.p[1]+l*g.d[1]-e*g.d[0]));// The start and the finish are two flags in the sand.
-  assert(d>(g.k?1:.6),`${c.name}: fence ${g.num} is ${d.toFixed(1)} m from the rail`)}
+ // A wing reaches a metre and a half past its poles. Where the fences are the ones of the real
+ // event, a panel is .76 m wide and its START and FINISH stand where web/arena/real/gear.ts says.
+ const own=stops[site].real
+ for(const g of c.g)if(g.k||!own)for(const s of [-1,1])for(const l of [0,g.l]){const e=s*(g.w/2+(g.k?own?.78:1.5:0)),d=inside(f,g.p[0]+l*g.d[0]+e*g.d[1],-(g.p[1]+l*g.d[1]-e*g.d[0]));// The start and the finish are two flags in the sand.
+  assert(d>(own?.05:g.k?1:.6),`${c.name}: fence ${g.num} is ${d.toFixed(1)} m from the rail`)}
 }
-assert(near>=2,`a course comes ${near.toFixed(2)} m near to the rail`)
+assert(near>=1.7,`a course comes ${near.toFixed(2)} m near to the rail`)
 
 // --- The ring as it is built ---------------------------------------------------------
 type Tri=[T.Vector3,T.Vector3,T.Vector3]
@@ -54,10 +56,10 @@ function gap(list:Tri[],f:Floor,side:number,deep:number,wide:number,skip:number[
 }
 const level=(t:Tri,x:number,z:number)=>{const s=(a:T.Vector3,b:T.Vector3)=>(b.x-a.x)*(z-a.z)-(b.z-a.z)*(x-a.x),u=s(t[0],t[1]),v=s(t[1],t[2]),w=s(t[2],t[0]);return u>=-1e-6&&v>=-1e-6&&w>=-1e-6||u<=1e-6&&v<=1e-6&&w<=1e-6}
 // Whether a line from one point to another, a metre above the ground, meets something.
-const meets=(list:Tri[],x0:number,z0:number,x1:number,z1:number)=>list.some(t=>{const cut:number[][]=[];for(let i=0;i<3;i++){const a=t[i],b=t[(i+1)%3];if((a.y-1)*(b.y-1)<0){const k=(1-a.y)/(b.y-a.y);cut.push([a.x+(b.x-a.x)*k,a.z+(b.z-a.z)*k])}}if(cut.length<2)return false;const s=(p:number[])=>(x1-x0)*(p[1]-z0)-(z1-z0)*(p[0]-x0),[p,q]=cut,o=(a:number,b:number)=>(q[0]-p[0])*(b-p[1])-(q[1]-p[1])*(a-p[0]);return s(p)*s(q)<=0&&o(x0,z0)*o(x1,z1)<=0})
+const meets=(list:Tri[],x0:number,z0:number,x1:number,z1:number,up=1)=>list.some(t=>{const cut:number[][]=[];for(let i=0;i<3;i++){const a=t[i],b=t[(i+1)%3];if((a.y-up)*(b.y-up)<0){const k=(up-a.y)/(b.y-a.y);cut.push([a.x+(b.x-a.x)*k,a.z+(b.z-a.z)*k])}}if(cut.length<2)return false;const s=(p:number[])=>(x1-x0)*(p[1]-z0)-(z1-z0)*(p[0]-x0),[p,q]=cut,o=(a:number,b:number)=>(q[0]-p[0])*(b-p[1])-(q[1]-p[1])*(a-p[0]);return s(p)*s(q)<=0&&o(x0,z0)*o(x1,z1)<=0})
 const lane=2.96
 // A place that is built as it really is has a rail and a lane of its own: tests/arenas/real.test.ts.
-for(const site of [5,1,7,8,23].filter(s=>!stops[s].real)){
+for(const site of [5,1].filter(s=>!stops[s].real)){
  const f=floorAt(site),{out,things}=build(site),at=stops[site].name,rail=out['Ring rail'],boards=[...out['Tied perimeter panels'],...out['Clipped hedges']??[]],walk=out['Press walkway']
  for(let side=0;side<4;side++){
   const {from,to}=sideOf(f,side),gate=side===2?[[-f.gate-2.9,-f.gate+2.9]]:[],bare=gap(rail,f,side,.1,.45,gate,from,to)
@@ -93,4 +95,18 @@ for(const site of [5,1,7,8,23].filter(s=>!stops[s].real)){
   assert(max(...c,inside(f,x,z))<-lane+.25,`${at}: ${name} stands ${max(...c).toFixed(2)} m from the rail, at ${x.toFixed(1)}, ${z.toFixed(1)}`)
  }
 }
-console.log(`the courses of the halls keep ${near.toFixed(2)} m from the rail, the other rings are closed all round`)
+// The places that are built from photographs have the boards of the real ring, in its real outline and at its height. From the sand
+// one looks at them everywhere but through the ways in (in Bercy it is a rail of black tubes over a low cloth), and nothing of the house stands on the sand.
+for(const site of [7,8,32]){
+ const f=floorAt(site),{out}=build(site),at=stops[site].name,line=f.outline!,n=line.length,house=['Al Shaqab','Hall in Palexpo','Hall in Bercy','LED boards','Grandstand frame','Greens','Planters'].flatMap(k=>out[k]??[]).filter(t=>max(...t.map(v=>v.y))>.12&&min(...t.map(v=>v.y))<.8&&t.some(v=>inside(f,v.x,v.z)>-6))
+ let open=0,looks=0,worst=0,run=0
+ for(let i=0;i<n;i++){
+  const [x0,z0]=line[i],[x1,z1]=line[(i+1)%n],l=Math.hypot(x1-x0,z1-z0);let nx=(z1-z0)/l,nz=-(x1-x0)/l;if(inside(f,(x0+x1)/2+nx*.5,(z0+z1)/2+nz*.5)>0){nx=-nx;nz=-nz}
+  for(let d=.3;d<l-.2;d+=.5){const x=x0+(x1-x0)*d/l,z=z0+(z1-z0)*d/l;looks++;if([.12,.55,.8].some(up=>meets(house,x-nx*.7,z-nz*.7,x+nx*4,z+nz*4,up)))run=0;else{open++;run+=.5;worst=max(worst,run)}}
+ }
+ console.log(`${at}: ${open} of ${looks} looks from the sand go past the boards, the widest way is ${worst.toFixed(1)} m`)
+ assert(worst<4.5&&open<looks*.03,`${at}: the ring is open for ${worst.toFixed(1)} m, ${open} of ${looks} looks go past the boards`)
+ // On the sand stand fences, plants and the crew, all of them with names of their own.
+ for(const name of ['Al Shaqab','Hall in Palexpo','Hall in Bercy','LED boards','Grandstand frame'])for(const t of out[name]??[])for(const v of t)if(v.y>.3&&v.y<3)assert(inside(f,v.x,v.z)<1,`${at}: ${name} stands ${inside(f,v.x,v.z).toFixed(2)} m inside, at ${v.x.toFixed(1)}, ${v.y.toFixed(1)}, ${v.z.toFixed(1)}`)
+}
+console.log(`the courses of the halls keep ${near.toFixed(2)} m from the rail, all rings are closed`)

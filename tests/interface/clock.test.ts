@@ -11,9 +11,11 @@ import {traitsOf} from '../../content/horses'
 import {Rider,skills} from '../../tools/riding/players'
 import {checked,fresh,type Ride} from '../../web/vault'
 import {coreFile} from '../../web/riding-core'
+import {shownIn} from '../../content/small'
 import {readFileSync} from 'node:fs'
 const c=clockCourse(0);assert.equal(clockCourse(0),c,'The same course for every round, so that it is known again');assert.equal(fencesOf(c),6)
 assert.equal(clockCourse(1).id,c.id,'One board for all horses')
+for(const p of places)assert.equal(shownIn(clockCourse(0,p.site)).circuit!.site,p.site,clockCourse(0,p.site).id+' stands in the ring of its place')
 const rows=board(c);assert.equal(rows.length,19);assert.equal(new Set(rows.map(q=>q.name)).size,19)
 assert.ok(rows.every((q,i)=>!i||q.time>rows[i-1].time),'In order, and nobody level')
 assert.ok(rows.slice(1,9).every((q,i)=>q.time-rows[i].time<1.5),'Close together at the top');assert.equal(nextTo(rows)!.time,rows[18].time);assert.equal(nextTo(rows,rows[4].time)!.time,rows[3].time)

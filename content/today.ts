@@ -3,6 +3,7 @@
 // the light, on every computer alike and without asking anybody. This file
 // knows nothing of the player and draws nothing.
 import {coursesAt,hours,stops,visit} from './circuit'
+import {floorAt} from './small'
 import {raised} from './classes'
 import {label,type Course} from './courses'
 import {forecast,type Conditions} from '../web/light/conditions'
@@ -33,7 +34,9 @@ function siteOf(n:number){
 // never the same. Within six days each of the six comes once, unless the arena
 // cannot give it: under a roof it never rains.
 const even:Ask[]=['clock','lines','rain'],odd:Ask[]=['horse','oxers','light']
-const roofed=(site:number)=>!stops[site].place
+// In the desert it can go a whole year without.
+const rains=(n:number,site:number)=>!roofed(site)&&!!sky(visit(coursesAt(site)[0],site,0,stops[site].sand),n,true)
+const roofed=(site:number)=>!stops[site].place||!!stops[site].hall
 export const oxers=(c:Course)=>c.g.filter(g=>g.k===1&&g.l>0&&!g.alt)
 // Of the two long courses of an arena the one with more oxers.
 const widest=(site:number)=>{const all=coursesAt(site);return oxers(all[0]).length>=oxers(all[2]).length?0:2}
@@ -43,7 +46,7 @@ function askOf(n:number,site:number):Ask{
  const list=shuffled(n%2?odd:even,seed(Math.floor(n/6),n%2?3:5)),at=Math.floor(n%6/2)
  for(let i=0;i<3;i++){
   const a=list[(at+i)%3]
-  if(a==='rain'&&roofed(site)||a==='light'&&!hours(site).some(h=>h!=='day')||a==='oxers'&&oxers(coursesAt(site)[widest(site)]).length<3)continue
+  if(a==='rain'&&!rains(n,site)||a==='light'&&!hours(site).some(h=>h!=='day')||a==='oxers'&&oxers(coursesAt(site)[widest(site)]).length<3)continue
   return a
  }
  return n%2?'horse':'lines'
@@ -56,11 +59,13 @@ function sky(c:Course,n:number,wet:boolean):Conditions|undefined{
   if(wet?w.rain>=.15&&w.rain<=.7&&!w.change&&w.mist<.3:!w.rain&&!w.wet&&!w.change?.rain&&w.mist<.2)return w
  }
 }
+// In a hall that is under forty metres wide only the ones that turn on a coin get to the end.
+const handy=[0,1,3],narrow=(site:number)=>!!floorAt(site).close&&floorAt(site).half<20
 const built=new Map<number,Day>()
 export function today(n:number):Day{
  const had=built.get(n);if(had)return had
  const site=siteOf(n),ask=askOf(n,site),r=seed(n,4),all=coursesAt(site),big=!weekday(n)||ask==='light'||ask==='lines'&&r()<.5
- const tall=heights[weekday(n)],turned=r()<.5,plan=ask==='clock'?1:ask==='oxers'?widest(site):big?0:2,mount=Math.floor(r()*6),sand=stops[site].sand,when=hours(site)
+ const tall=heights[weekday(n)],turned=r()<.5,plan=ask==='clock'?1:ask==='oxers'?widest(site):big?0:2,drawn=Math.floor(r()*6),mount=narrow(site)?handy[drawn%3]:drawn,sand=stops[site].sand,when=hours(site)
  const dark=ask==='light'&&when.includes('night')&&site===0,late=ask==='light'&&!dark&&when.includes('evening')
  const make=(i:number,wet?:Conditions)=>visit(raised(all[i],tall,turned),site,mount,sand,dark,late,wet)
  const w=sky(make(plan),n,ask==='rain'),course=make(plan,w)

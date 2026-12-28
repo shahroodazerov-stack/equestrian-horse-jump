@@ -5,12 +5,12 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {again,Run} from '../../web/run'
 
-import {coursesAt} from '../../content/circuit'
+import {fieldCourses} from '../field-courses'
 import {empty,type Controls} from '../../web/sim'
 import type {Things} from '../../web/ride/core'
 import {neutral} from '../../content/horse'
 
-const wasm=new WebAssembly.Module(readFileSync('public/ride25.wasm')),c=coursesAt(1)[0],[u,v]=c.spawn
+const wasm=new WebAssembly.Module(readFileSync('public/ride25.wasm')),c=fieldCourses(1)[0],[u,v]=c.spawn
 const far=(s:Float32Array,t:readonly number[])=>Math.hypot(s[1]-t[0],s[2]-t[1])-t[2]
 const start=(things?:Things)=>new Run(wasm,c,1,0,0,3,undefined,{version:25,mount:neutral,things})
 // Straight ahead from where he comes in, whatever is there.

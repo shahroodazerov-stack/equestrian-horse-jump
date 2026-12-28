@@ -80,6 +80,8 @@ export function joinFences(sc:T.Object3D,all=true){
   if(!g)continue
   // A pole is the only bone of its own wood.
   const o=new T.SkinnedMesh(g,set[0].material);stand(sc,o,set,'Loose poles');o.frustumCulled=false
+  // At rest all poles of a set lie on the same spot. Whoever joins corners there ties two fences together with a black line.
+  o.userData.whole=true
   const s=new T.Skeleton(set as unknown as T.Bone[],set.map(()=>new T.Matrix4()));o.bind(s,new T.Matrix4());bones.push(s);made.push(o)
   // For the shadow alone. A stick has corners only at its two ends, so in the picture every pole had the colour of its last field from end to end, and
   // the stripes came and went with the distance of the camera.

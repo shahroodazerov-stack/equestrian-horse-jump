@@ -3,7 +3,8 @@ import {readFileSync} from 'node:fs'
 import {Run} from '../web/run'
 import {aim,newSight,trackSight} from '../web/sight'
 import {empty} from '../web/sim'
-import {coursesAt,visit,stops} from '../content/circuit'
+import {visit,stops} from '../content/circuit'
+import {fieldCourses} from './field-courses'
 import {paceSections,Pace} from '../content/pace'
 const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm'))
 const probe=newSight()
@@ -11,7 +12,7 @@ for(let t=0;t<18;t++)trackSight(probe,.4)
 assert(probe[0]>.39&&probe[2]<.2)
 let count=0,peak=0,eye=0,left=0,right=0,checked=0
 for(const [site,stop] of stops.entries()){
- const course=visit(coursesAt(site)[3],site,0,stop.sand)
+ const course=visit(fieldCourses(site)[3],site,0,stop.sand)
  const zones=paceSections(course),run=new Run(wasm,course,0,0)
  const values=[run.lookAt()]
  const examples:number[][]=[]

@@ -8,7 +8,6 @@
 import * as T from 'three'
 import type {Course} from '../../content/courses'
 import {floorOf} from '../../content/small'
-import {bowls} from '../arena/alula'
 import {stops} from '../../content/circuit'
 import {photographed} from '../daylit'
 import {diffuseProbe,horizonColour,shareDiffuse,skyProbe,standLine} from '../photo-sky'
@@ -175,7 +174,7 @@ export function nightfall(sc:T.Scene,c:Course,key:T.DirectionalLight,rim:T.Direc
   if(air)air.extinction*=.25+.75*Math.min(1,conditionsOf(c).rain*1.6+conditionsOf(c).mist)
   sc.userData.exposure=1.5
   sc.userData.ambient=.10
-  return new T.FogExp2(0x05070b,(own?7:3)+photo.rig.haze)
+  return new T.FogExp2(0x05070b,(own?7:stops[c.circuit?.site??0].real?6.7:3)+photo.rig.haze)
  }
  if(row==='final'){
   // White from the bridges, a little warm against a cool dark house. The house lights are down
@@ -208,8 +207,9 @@ export function show(sc:T.Scene,c:Course,low:boolean){
   // Mountains and towers bring an air of their own and never ask the shared one
   // for the dark. They get it here. Windows with a lamp behind them keep their light:
   // a town that is black from end to end looks like a hole in the picture.
+  // Real stands are as deep as they are, and their last row stands under the same masts as the ring.
   // Its own masts are aimed at the ring, and the fields behind the last tent are black. A tree beside the rail gets what spills.
-  const seen=new Set<T.Material>(),own=spotFor(c)?.floods,masts=!!own,far_=masts?'0.,30.':'16.,120.'
+  const seen=new Set<T.Material>(),own=spotFor(c)?.floods,masts=!!own,far_=masts?'0.,30.':stops[c.circuit?.site??0].real?'44.,96.':'16.,120.'
   sc.traverse(o=>{
    if(!(o instanceof T.Mesh)||!(o.material instanceof T.MeshStandardMaterial||masts&&o.material instanceof T.MeshLambertMaterial)||seen.has(o.material)||!Object.hasOwn(o.material,'onBeforeCompile'))return
    const m=o.material,first=m.onBeforeCompile,key=m.customProgramCacheKey(),wood=o.name.startsWith('Trees');seen.add(m)
@@ -233,13 +233,6 @@ export function show(sc:T.Scene,c:Course,low:boolean){
  }
  const pair=sc.userData.twoMasts as Follow[]|undefined
  if(pair){delete sc.userData.twoMasts;if(pair.length)ringOnly(sc);return ahead(sc,pair)}
- if(stops[c.circuit?.site??0].place==='alula'&&c.mode!==1&&c.mode!==2){
-  // A bowl of fire lights the sand round it. In the last sun one sees that where the shade begins.
-  // Those of the far end burn behind the boards, so their light comes over them: it begins two
-  // metres before the rail.
-  const glow=poolsAt(sc,bowls.flatMap(([x,h,z])=>h<1.6?[x,z+8,5.2]:[x,z,4.2+h]),fireLight)
-  return {update:()=>{},dispose:()=>{glow.geometry.dispose();(glow.material as T.Material).dispose()}}
- }
  if(spotFor(c)?.row!=='final')return
  const dim=(name:string,by:number)=>{const m=(sc.getObjectByName(name) as T.Mesh|undefined)?.material as T.MeshBasicMaterial|undefined;m?.color?.multiplyScalar(by)}
  dim('LED matrices',.16);dim('Lamp diffusion',.2);dim('Strips of light',.4);dim('Lake at dusk',.22);dim('Halo',.42)

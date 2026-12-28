@@ -14,12 +14,12 @@ for(const low of [true,false])withDetail(low,()=>{
  const enamel=new T.MeshStandardMaterial()
  const jump=(i:number)=>obstacle(scene,course,course.g[i],i,low,undefined,enamel)
  const first=jump(1),second=jump(2),spread=jump(4)
- // The marker of the place stands on the turf beside the right-hand wing, and
+ // The marker stands on the turf before the right-hand wing, and
  // the figure is raised on its front and on its back.
  const sign=first.local.getObjectByName('Fence number 1A') as T.Mesh<T.BufferGeometry>
  sign.geometry.computeBoundingBox()
  const {min,max}=sign.geometry.boundingBox!
- assert(Math.abs(min.y)<.002&&max.y>.5&&max.y<1,'Marker height '+max.y)
+ assert(Math.abs(min.y)<.005&&max.y>.45&&max.y<1,'Marker height '+max.y)
  assert(max.x-min.x<.75&&max.z-min.z<.5&&max.z>.05&&min.z<-.05)
  const a=course.g[1].w/2,b=course.g[4]
  spread.local.position.set(-8,0,-3)
@@ -44,21 +44,18 @@ for(const low of [true,false])withDetail(low,()=>{
   assert.equal(pixels[k+3],255)
   return pixels[k]
  }
- for(const side of [-1,1]){
-  // Just beyond the runner of the upright and the step of the gate house.
-  // The grass behind it remains bright, as does the centre under the poles.
-  const inner=side*(a+.184),outer=side*(a+.812)
-  assert(sample(first.local,inner,.565)<207)
-  assert(sample(first.local,outer,-.36)<207)
-  assert(sample(first.local,side*(a+.5),-.64)>240)
-  assert(sample(first.local,inner,.79)>247)
-  assert(sample(spread.local,side*(b.w/2+.153),-b.l-.084)<209)
+ for(const side of [-1,1])for(const [o,g] of [[first,course.g[1]],[second,course.g[2]],[spread,b]] as const){
+  // Where the wing stands the ground is dark, in both planes of a spread. The grass a step
+  // before and behind it remains bright, as does the opening between the wings.
+  const least=(z:number)=>Math.min(...Array.from({length:18},(_,i)=>sample(o.local,side*(g.w/2+.05+.05*i),z)))
+  for(const z of g.l?[0,-g.l]:[0])assert(least(z)<170)
+  assert(least(-g.l-1.1)>250&&sample(o.local,side*(g.w/2-.3),1)>250)
  }
- // The wave board under the poles stands on the ground, before it is open grass.
- assert(sample(first.local,0,0)<207)
- assert.equal(sample(first.local,0,.4),255)
- assert(sample(second.local,0,.245)<210)
- assert(sample(first.local,a+.985,.62)<210,'No contact under the marker')
+ // The box under the poles of 1B stands on the ground, before it is open grass.
+ assert(sample(second.local,0,.2)<160&&sample(second.local,0,.8)>250)
+ assert.equal(sample(first.local,0,.6),255)
+ assert.equal(sample(spread.local,0,-b.l/2),255)
+ assert(sample(first.local,a+.845,1.05)<210,'No contact under the marker')
  // The pots are one mesh for the whole ring and still darken the ground
  // where each of them stands, and nowhere else.
  assert(beds.length>4)

@@ -19,12 +19,12 @@ import {along,ribbon,type Panel} from './real/ribbon'
 import {cable,crewCorner,edge,gear,mike,press,remote,speaker,steward,tap,tv,type Put} from './real/ringside'
 import type {Stage} from './real/stage'
 import {flags,scaffoldStand,type Pole} from './real/truss'
-import {aside,slabs,under,yard,type Lid} from './real/yard'
+import {atHome,aside,slabs,under,yard,type Lid} from './real/yard'
 import {boardsAt} from './sponsors'
 import {mound,turfed} from './sward'
 import {paint} from './surfaces'
 
-const {sin,cos,PI,max,min,round,floor,abs}=Math
+const {sin,cos,PI,max,min,round,floor,abs,hypot}=Math
 const navy='#1c2d52'
 const white=()=>paint('steel',0xf1f1ec),lime=()=>paint('sheet',0xefeee8),jade=()=>paint('sheet',0xa3b9ad),pale=()=>paint('canvas',0xa7bbae),alu=()=>paint('zinc',0xb2b7b8),cloth=()=>paint('canvas',0xf2f1ec)
 const grey=(t:number):P3=>[t,t,t]
@@ -180,7 +180,8 @@ function atWork(k:Work,s:Stage,G:Put[]){
  for(const [x,z] of [[-19.4,-104.4],[10.6,-95.6],[27.6,-90.8]] as const){const p=at(x,z,-.7,.1);G.push({kind:'speaker',x:p[0],z:p[1],yaw:p[2]})}tap(G,-37.4,-47.6,1.0);cable(k,[[34.4,5.6],[35.1,9],[35.2,20],[35.2,36.4]],{y:.02,r:.012,seed:5})
  G.push({kind:'ambulance',x:41.0,z:44.4,yaw:-PI/2+.06},{kind:'golf',x:40.4,z:-17.0,yaw:-1.9},{kind:'quad',x:-33.4,z:51.4,yaw:2.3},{kind:'barrow',x:-35.2,z:-26.2,yaw:.5},{kind:'cone',x:38.0,z:41.4,yaw:1},{kind:'cone',x:38.1,z:46.6,yaw:2})
 }
-function* whole(s:Stage){
+function* whole(asked:Stage){
+ const s=atHome(asked,30)
  const lids:Lid[]=[{x:43.3,z:12,w:15.6,d:51.6,y:5},{x:43.4,z:-44,w:7,d:20.6,y:4.6},{x:42.8,z:59,w:6.4,d:20.4,y:3.4},{x:-27,z:-110.4,w:23,d:6,y:3},{x:-2.6,z:-105,w:29.4,d:9,y:3.2},{x:18.4,z:-97.4,w:14,d:6.4,y:3}],open=under(lids),f=s.floor
  const base=yard(s,351,open);ground(base.k);base.end();hedges(s);fanPalms(s,palms);yield
  const big=yard(s,352,open);whiteHall(big.k);big.end();yield
@@ -209,6 +210,14 @@ function growth():Plant[]{
  for(let i=0;i<138;i++){const z=-102.5+1.44*i+.6*r(i,4),young=r(i,14)<.10;if(z>-94.6&&z<-75||z>29&&z<34.4)continue;const h=young?4.0+r(i,6):5.6+1.5*r(i,6)+.7*sin(z*.13)+.5*sin(z*.41+2);out.push({kind:'pine',name:'macro'+floor(3*r(i,15)),x:-42.9+(i%2?1.2:0)+.6*r(i,5),y:0,z,w:young?3.6:5.6+1.4*r(i,16),h,yaw:r(i,2)*6.3,tint:.46+.20*r(i,3)})}
  // Their lowest boughs hang down to the grass and close what is open between the stems.
  for(let i=0;i<104;i++){const z=-101+1.86*i+.8*r(i,17);if(z>-94.6&&z<-75||z>29&&z<34.4)continue;const h=2.6+1.5*r(i,18);out.push({kind:'pine',name:'macro'+floor(3*r(i,19)),x:-41.1+.5*r(i,20),y:-.3,z,w:h*1.1,h,yaw:r(i,21)*6.3,tint:.40+.18*r(i,22)})}
+ // Under the pines behind the open stand nobody mows: lentisk, wild olive and young pines whose boughs still reach the ground. From the ring
+ // it is one dark mass, and the high crowns only stand out of it.
+ for(let i=0;i<46;i++){const u=r(i,30),x=52+46*u+3*r(i,31),z=-112+(44-14*u)*r(i,32)-(x<58?8:0),h=3.4+3.6*r(i,33);if(x<62&&z>-92||z>-72&&x<86)continue;put(i%3===1?'olive':'scrub',x,z,h,i+500,1.25,i%3===1?'olive0':i%2?'bush2':'bush0')}
+ ;[[61,-93,10.4],[72,-88,11.6],[80,-80,10.2],[88,-92,12.4],[76,-101,11.2],[101,-86,11.8],[93,-74,9.6]].forEach(([x,z,h],i)=>out.push({kind:'pine',name:'grove'+(i*2)%3,x,y:-h*.26,z,w:h*1.26,h:h*1.16,yaw:r(i,34)*6.3,tint:.74+.22*r(i,35)}))
+ // Rows of cypress and tamarisk part the sand rings from each other and keep the wind off them.
+ for(const [x0,z0,x1,z1] of [[111,-48,110,58],[52,60,108,59],[-40,146,40,146]] as const){const n=round(hypot(x1-x0,z1-z0)/2.1);for(let i=0;i<=n;i++){const t=i/n,j=x0*7+i;if(r(j,36)<.10)continue;const h=3.6+1.5*r(j,37)+.8*sin(i*.31);out.push({kind:'pine',name:'macro'+floor(3*r(j,38)),x:x0+(x1-x0)*t+.7*r(j,39),y:-.4,z:z0+(z1-z0)*t+.7*r(j,40),w:h*(.80+.25*r(j,41)),h,yaw:r(j,42)*6.3,tint:.50+.24*r(j,43)})}}
+ // The land falls to the marsh of the Barbate and rises again behind it, with single pines and thickets of oak in the fields.
+ for(let i=0;i<54;i++){const a=-1.25+2.5*r(i,44),d=215+240*r(i,45)**1.3;put(i%3?'olive':'pine',cos(a)*d,sin(a)*d,6.5+4.5*r(i,46),i+560,i%3?1.05:1.15,i%3?['oak2+','olive0','oak1+'][i%3]:'grove'+i%2)}
  // The woods of the estate behind the stables and beyond the other rings: pine over cork oak.
  for(let i=0;i<70;i++){const a=i/70,x=-150+320*a+5*r(i,7),z=-196-26*r(i,8);put(i%3?'pine':'olive',x,z,8.5+4*r(i,9),i+150,i%3?.95:.9,i%3?'grove'+i%3:undefined)}for(let i=0;i<40;i++)put(i%2?'pine':'olive',-128-20*r(i,10),-150+8*i,8+4*r(i,11),i+230,.95,i%2?'grove'+i%3:undefined);for(let i=0;i<34;i++)put(i%3?'pine':'olive',-120+8*i,158+18*r(i,12),8+4*r(i,13),i+280,.95,i%3?'grove'+i%3:undefined)
  return out

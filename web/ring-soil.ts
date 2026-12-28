@@ -1,6 +1,5 @@
 import {spotFor} from './light/places'
 import {stops} from '../content/circuit'
-import {bridgeFooting} from './hall-floor'
 import {courtTraffic,courtShadow,previousTests} from './court-bed'
 import {bankFooting} from './fence-light'
 import {fenceContact} from './fence-contact'
@@ -52,7 +51,6 @@ export function* ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3,stand
   fenceContact(scene,data,w,h,{wide:width,long:length,x:left,z:far})
   show()
   if(c.night&&!c.circuit?.site)bankFooting(scene,ctx)
-  if(c.circuit?.site===8)bridgeFooting(scene,ctx,low)
   ctx.save();ctx.scale(density,density);ctx.translate(left,far)
   if(sand)trackWear(ctx,c,seed,sand)
   railShade(ctx,c,sun)

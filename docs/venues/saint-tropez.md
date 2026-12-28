@@ -2,7 +2,7 @@
 
 The show is the one of the Route de l'Epi, three hundred metres from the beach, in May and June. The village itself is more than 4 km away and cannot be seen from the ring, so neither its tower nor its citadel is in the scene any more.
 
-Pictures: 115 (`real/sainttropez/sources.tsv`). There are not more of them that anybody may look at without an account; the two aerial ones of the show itself are the most useful. Sizes from IGN France, BD ORTHO.
+Pictures: 147 (`real/sainttropez/sources.tsv`). There are not more of them that anybody may look at without an account; the two aerial ones of the show itself are the most useful. Sizes from IGN France, BD ORTHO.
 
 ## Measured
 

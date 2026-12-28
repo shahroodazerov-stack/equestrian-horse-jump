@@ -7,15 +7,16 @@ import {coursesAt,formerly,stops,visit} from '../../content/circuit'
 import {floorOf,inside} from '../../content/small'
 import {backlot} from '../rig-canvas'
 await backlot()
-const {across,feetOf,half,outmost,reach}=await import('../../web/arena/fence-feet'),{florists,setOut}=await import('../../web/arena/fence-plants')
+const {across,feetOf,half,outmost,reach}=await import('../../web/arena/fence-feet'),{florists,setOut}=await import('../../web/arena/fence-plants'),{gears}=await import('../../web/arena/real/gears')
 const {hypot,abs,sin,cos}=Math
 // ---- the choice ----
-assert.equal(florists.length,stops.length)
+// A place built as it really is has the plants of its own event: web/arena/real/gear.ts.
+for(const [site,s] of stops.entries())assert(gears[site]||florists[site],s.city+' has no florist')
 for(const f of florists)assert(f.colours.length<3&&new Set(f.colours).size===f.colours.length&&f.greens[0]<f.greens[1])
 assert.equal(new Set(florists.map(f=>[f.tall,f.shrub,f.mass,f.filler,f.pot].join())).size,florists.length,'Two shows have the same florist')
 // ---- where ----
 let feet=0,bare=0,least=99,close=0,squeezed=0
-for(let site=0;site<stops.length;site++)for(const own of new Set([...coursesAt(site),...formerly(site)])){
+for(let site=0;site<stops.length;site++)if(!gears[site])for(const own of new Set([...coursesAt(site),...formerly(site)])){
  const c=visit(own,site,0,stops[site].sand);if(c.mode!==0&&c.mode!==3)continue
  const list=feetOf(c),floor=floorOf(c),jumps=c.g.filter(g=>g.k===1||g.k===2),at=stops[site].city+', '+c.id
  assert.deepEqual(feetOf(c),list,at+' is planted another way the second time')
@@ -41,7 +42,7 @@ assert(squeezed<close*.08,squeezed+' of '+close+' feet are bare in the narrow ri
 // ---- what one picture draws ----
 const card={getRenderTarget:()=>({height:1080})}
 let top=[0,0]
-for(let site=0;site<stops.length;site++)for(const low of [true,false]){
+for(let site=0;site<stops.length;site++)if(!gears[site])for(const low of [true,false]){
  const c=visit(coursesAt(site)[3],site,0,stops[site].sand),group=new T.Group(),out=setOut(group,c,low);assert(out)
  const eye=new T.PerspectiveCamera(58,16/9,.1,400),first=c.g.filter(g=>g.k)
  for(const g of first){
@@ -52,6 +53,7 @@ for(let site=0;site<stops.length;site++)for(const low of [true,false]){
  }
  // Carried off for the prize-giving, and back.
  const shown=()=>out.plants.filter((_,i)=>out.leaves.getVisibleAt(i)&&out.pots.getVisibleAt(i)).length,back=(group.userData.lift as (t:(x:number,v:number)=>boolean)=>()=>void)((x,v)=>hypot(x-first[0].p[0],v-first[0].p[1])<5)
- assert(shown()<out.plants.length-4);back();assert.equal(shown(),out.plants.length)
+ const near=out.plants.filter(p=>hypot(p.x-first[0].p[0],p.v-first[0].p[1])<5).length
+ assert(near>1,stops[site].city+' has nothing at the first fence');assert.equal(shown(),out.plants.length-near);back();assert.equal(shown(),out.plants.length)
 }
 console.log(feet+' feet, '+bare+' bare, never nearer than '+least.toFixed(2)+' m to the line. From the saddle at most '+top[0]+' triangles, '+top[1]+' on Performance')

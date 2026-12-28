@@ -7,7 +7,7 @@ import {readdirSync} from 'node:fs'
 const git=(...a)=>execFileSync('git',a,{encoding:'utf8',maxBuffer:1e8}).trim()
 const drawn=readdirSync('web/arena'),town=(...n)=>drawn.filter(f=>n.some(k=>f.startsWith(k))).map(f=>'web/arena/'+f)
 // The files that draw each place, in the order of content/circuit.ts.
-const files=['athens','aachen','calgary','dublin','rome',['paris','palais','fences-paris'],'monaco','doha','geneva','london','hickstead','versailles','chantilly','labaule','hamburg','stockholm','stgallen','rotterdam','falsterbo','wellington','miami','newyork','mexico','rio','shanghai','tokyo','sydney','alula','tropez','cascais','vejer','barcelona'].map(n=>town(...[n].flat()))
+const files=['athens','aachen','calgary','dublin','rome',['paris','palais','fences-paris'],'monaco','doha','palexpo','london','hickstead','versailles','chantilly','labaule','hamburg','stockholm','stgallen','rotterdam','falsterbo','wellington','miami','newyork','mexico','rio','shanghai','tokyo','sydney','alula','tropez','cascais','vejer','barcelona'].map(n=>town(...[n].flat()))
 const last=paths=>{const [at,id,...said]=git('log','-1','--format=%ct %h %s','--',...paths).split(' ');return {at:+at||0,id,said:said.join(' ')}}
 const pair=[['the horse',['web/horse','web/hide.ts','web/tail.ts']],['the rider',['web/costume','web/pair.ts','web/rider.ts']],['the light',['web/light']]].map(([what,p])=>({what,...last(p)}))
 const day=s=>new Date(s*1000).toISOString().slice(5,16).replace('T',' '),list=files.flatMap((f,i)=>{

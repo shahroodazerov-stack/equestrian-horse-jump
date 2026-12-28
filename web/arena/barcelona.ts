@@ -23,7 +23,7 @@ import {along,ribbon,type Panel} from './real/ribbon'
 import {cable,crewCorner,edge,gear,mike,press,ramp,remote,speaker,steward,tap,tv,type Put} from './real/ringside'
 import type {Stage} from './real/stage'
 import {lampBar,lenses,scaffoldStand,type Lens} from './real/truss'
-import {aside,flat,outlineOf,slabs,under,yard,type Lid} from './real/yard'
+import {atHome,aside,flat,outlineOf,slabs,under,yard,type Lid} from './real/yard'
 import {boardsAt} from './sponsors'
 import {paint} from './surfaces'
 
@@ -238,7 +238,8 @@ function atWork(k:Work,s:Stage,G:Put[]){
  speaker(k,G,...at(-32.2,-9,-.6),1.9);speaker(k,G,...at(36.4,-46,-.7),1.9);tap(G,34.9,-56.0,.3);cable(k,[[-33.4,26.2],[-34.2,21],[-34.0,14],[-33.2,8.8]],{y:.012,r:.012,seed:5});cable(k,[[34.5,-21.8],[35.1,-24],[35.4,-34],[36.0,-45.4]],{y:.012,r:.011,seed:9});ramp(k,-29.6,58.9,.02,4)
  G.push({kind:'golf',x:-25.0,z:65.4,yaw:2.5},{kind:'ambulance',x:39.4,z:-62.6,yaw:-.7},{kind:'quad',x:-23.6,z:69.8,yaw:.5},{kind:'cone',x:-29.0,z:62.4,yaw:1},{kind:'barrow',x:20.2,z:-55.8,yaw:2.0})
 }
-function* whole(s:Stage){
+function* whole(asked:Stage){
+ const s=atHome(asked,31)
  const lids:Lid[]=[{x:39.6,z:1.6,w:12.4,d:121,y:9.4,through:.72},{x:.6,z:69.8,w:45,d:18,y:9.2},{x:3,z:-67,w:52,d:11.5,y:3.6}],open=under(lids),f=s.floor,lens:Lens[]=[]
  const base=yard(s,311,open);ground(base.k,s);base.end();hedges(s);yield
  const rows=yard(s,312,open);terraces(rows.k);planting(rows.k,s,clubFace(rows.k),[[-54,-5.6],[5.6,54]]);rows.end();yield
@@ -272,6 +273,12 @@ function growth():Plant[]{
  for(let i=0;i<11;i++){const h=9.5+4.5*r(i,20),u=i/10;out.push({kind:'olive',name:i%4?'oak'+(1+i%2)+'+':'maple1+',x:30+44*u+3*r(i,21),y:0,z:-112+20*u+5*r(i,22),w:h*(.72+.2*r(i,23)),h,yaw:i*2.7,tint:.66+.22*r(i,24)})}
  // Date palms at the pool and beside the gate.
  for(const [x,z,h] of [[56,-52,13],[72.5,-32,14],[74,-14,12.5],[70,-6,13.5],[73,-24,11.5],[64,32,12],[-42.5,1,12.5],[-41,-4,10.5],[60,-68,13]] as const)out.push({kind:'palm',name:'palm'+(floor(2*r(x,9))),x,y:0,z,w:h*.44,h,yaw:x,tint:.86+.2*r(x,10)})
+ // Behind the tower of the cameras holm oaks and cypresses stand so close that no light comes through, ivy up to the crowns, low date palms at
+ // their foot. The two old palms look out of it.
+ for(let i=0;i<13;i++){const x=-49.5-11*r(i,30),z=-13+2.9*i+1.6*r(i,31),h=11+4.6*r(i,32);out.push(i%3===1?{kind:'cypress',x:x+2,y:0,z,w:h*.25,h:h+1.6,yaw:i*1.9,tint:.52+.18*r(i,33)}:{kind:'olive',name:['oak2+','','oak1+'][i%3],x,y:-.6,z,w:h*(.80+.2*r(i,34)),h,yaw:i*2.3,tint:.58+.24*r(i,33)})}
+ for(const [x,z,h] of [[-43.6,12.6,4.6],[-44.4,-9.6,3.8],[-41.2,16.0,3.2]] as const)out.push({kind:'palm',name:'palm2',x,y:0,z,w:h*1.05,h,yaw:x,tint:.80})
+ // The planes of the avenue beyond the tennis courts.
+ for(let i=0;i<24;i++){const h=9.5+4*r(i,35);if(r(i,38)<.12)continue;out.push({kind:'olive',name:i%4===2?'maple2+':i%2?'maple1+':'oak2+',x:-83-5*r(i,36),y:0,z:-104+7.4*i+2*r(i,37),w:h*(.78+.2*r(i,39)),h,yaw:i*2.9,tint:.72+.22*r(i,40)})}
  // The park beyond the grandstand, dark, with cypresses in it.
  for(let i=0;i<30;i++){const x=68+44*r(i,11),z=34+84*r(i,12),h=10+6*r(i,13);out.push(i%4===1?{kind:'cypress',x,y:0,z,w:h*.2,h:h+2,yaw:i,tint:.7}:{kind:i%4===2?'pine':'olive',...(i%4===2?{name:'grove'+i%3}:{}),x,y:0,z,w:h*.86,h,yaw:i*2,tint:.66+.24*r(i,14)})}
  for(const [x,z,h] of [[-33.8,-25.2,8.6],[-29.6,-64.6,6],[-46,66,10],[-52,70,9]] as const)out.push({kind:'olive',x,y:0,z,w:h*.8,h,yaw:x,tint:.8})

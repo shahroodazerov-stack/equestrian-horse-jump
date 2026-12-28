@@ -19,21 +19,22 @@ export const firstClass=():Course=>visit(raised(groundsAt(site)[1][2],tall),site
 // Prix at 1.20 m, in the hall with the most to look at. It has a course of its own: eight
 // fences, a kind first one, and the widest last, so that nothing is over early. Twenty start, and
 // the others were picked so that a clear round is in the jump-off and one rail is fourth.
-const hall=5,low=120
+const hall=32,low=120
 export const firstNight=():Course=>visit(raised(nightAt(hall)!,low),hall,0,stops[hall].sand)
 // The last ones are what it was called before: first without a course of its own, then with the first drawing of it.
 // Whoever has ridden one of them has had this evening. A new name of the course has to leave the old one here.
+// Up to version 34 the evening was in the Grand Palais.
 const nights=[raised(nightAt(hall)!,low).id,raised(cut(nightAt(hall)!),low).id,'masters5h120','gp5sh120','night105h120','night105jh120']
 // The leg is the rider's, as in the first lesson. Everything else is still helped.
 export const nightAids:Aids={line:true,eye:2,takeOff:false,balance:true,seat:true,turn:true,marks:2}
 // Its round and its jump-off.
-export const isFirstNight=(c:Course)=>!c.entry&&c.circuit?.site===hall&&nights.includes(c.id)
+export const isFirstNight=(c:Course)=>!c.entry&&[hall,stops[hall].was].includes(c.circuit?.site)&&nights.includes(c.id)
 // Three of them go clear. In the jump-off they are riders of his own strength: the quickest needs
 // what his own first round (`mine`, in seconds) lets one expect of him there and half a second to a
 // second less, so that the first time he is second by a little and one bold turn makes him first. The time to beat is told before the start and stays the same as
 // often as he rides it.
-const keen=1.02,expected=.765,sooner=2.6,most=4.5,cents=(t:number)=>Math.round(t*100)/100
-export function others(level:number,mine?:number,season=22107){
+const keen=1.02,expected=.654,sooner=2.6,most=4.5,cents=(t:number)=>Math.round(t*100)/100
+export function others(level:number,mine?:number,season=75220){
  const all=field(firstNight(),0,season,jumpOffOf(firstNight()),level).slice(-19),best=Math.min(...all.flatMap(q=>q.off?[q.off.time/keen]:[])),later=mine===undefined?0:Math.max(-sooner,Math.min(most,expected*mine-best))
  return all.map(q=>({...q,time:cents(q.time/keen),...(q.off?{off:{...q.off,time:cents(q.off.time/keen+later)}}:{})}))
 }
