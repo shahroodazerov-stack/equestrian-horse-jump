@@ -6,6 +6,7 @@ import {giltHorse} from './gilt-horse'
 import {figure} from './numbers'
 import type {Leaves} from './planters-leaves'
 import {spruce} from './planters-trees'
+import {fern,patch} from './fence-plants'
 import {pins,plate,print,type Forms,type Wing} from './real/forms'
 
 const {PI,sin,cos,min,round}=Math
@@ -139,16 +140,38 @@ const trough=(k:Craft,_site:number,w:number,F:number,l:Leaves)=>{const h=min(.15
 // ---------------------------------------------------------------- what stands by itself
 const tin=(a:number,b:number,c:number)=>new T.Color(a,b,c),snow='snow' as const,box=[0xc21f28,0x2255a8,0xe0b020,0x0c6a43,0x8b2f8f,0xe8e4da]
 const bauble=(k:Craft,x:number,y:number,z:number,r:number,c:number)=>k.ball(M('glaze',c,{rough:.14,metal:.35,wear:0}),x,y,z,r,k.low?5:9)
-// Fir, fir with snow on it, poinsettias, gold balls: at the feet of nearly every fence that week.
-export function firs(k:Craft,l:Leaves,x:number,z:number,n:number,side:number,seed:number){
- const r=l.r,g={k,l,r},white=seed%3===1
- // They stand on a mat of artificial grass, cut with a knife to about the right shape.
- {const m=k.low?7:13,X=x+side*.17,Z=z+.02,pts=Array.from({length:m},(_,i)=>{const a=-i*2*PI/m,q=.93+.14*r();return [X+(.46+.13*n)*q*cos(a),.012,Z+.52*q*sin(a)]}).flat(),idx:number[]=[];for(let i=1;i<m-1;i++)idx.push(0,i,i+1);k.raw(M('moss',0x4d7a34,{size:.5,rough:1}),pts,Array.from({length:m},()=>[0,1,0]).flat(),idx,pts.filter((_,i)=>i%3!==1).map(v=>v/.5))}
- spruce(g,x,0,z-.06,(.95+.55*r())*(n>2?1.15:.9),white?snow:undefined);if(n>1)spruce(g,x+side*.36,0,z-.22,.62+.3*r(),white||seed%2?undefined:snow)
- for(let i=0;i<n;i++){const a=x-side*(.02-.30*i)+.06*r(),c=z+.30+.10*(r()-.5)-(i===1?.05:0);if(seed%4===3&&i===0){l.dome('fern',[a,.08,c],[.22,.16,.17],k.low?7:18,.13,{shade:.75});continue}
-  // One pot: dark leaves, and the red bracts lie flat over them.
-  k.turn(M('clay',0x7a4a34,{rough:.8}),[[.055,0],[.075,.11],[.082,.12]],a,0,c,{n:7});l.dome('citrus',[a,.15,c],[.15,.10,.14],k.low?4:9,.13,{shade:.6});for(let j=0,m=k.low?2:5;j<m;j++){const t=j*2.4+seed,q=j?.055+.05*r():0;l.face('dahlias',a+q*cos(t),.245-q*.5+.02*r(),c+q*sin(t),[.35*cos(t)*(j?1:0),1,.35*sin(t)*(j?1:0)],.19+.04*r(),t*1.7,{tint:tin(1.25,.075,.07),ao:.85+.15*r()})}}
- if(seed%2)for(let i=0;i<3;i++)bauble(k,x+side*(-.12+.20*i),.055+.02*(i%2),z+.44+.05*(i%2),.05+.02*((i*.618)%1),i%2?0xd9a83a:0xc9982c)
+// What the florist sets down at the feet of the fences: a round bed as wide as a table and as high as a knee, planted on
+// the sand itself, ferns or box round a colour that goes with the fence. Every one in a photo of 2026 is another one.
+type Bed={flower:Parameters<typeof patch>[4],colour:Parameters<typeof patch>[5],second?:[Parameters<typeof patch>[4],Parameters<typeof patch>[5]],tree?:'fir'|'white'|'red'|'azalea',ball:number,star?:number,leaf:'fern'|'box'}
+const beds={
+ gold:{flower:'mum',colour:'yellow',ball:0xd9a83a,star:0xd8b04a,leaf:'fern'},
+ star:{flower:'geranium',colour:'orange',tree:'fir',ball:0xb8632a,star:0xb4582a,leaf:'fern'},
+ red:{flower:'dahlia',colour:'red',second:['cyclamen','white'],tree:'fir',ball:0xc21f28,leaf:'box'},
+ pink:{flower:'azalea',colour:'rose',second:['cyclamen','pink'],tree:'azalea',ball:0x9a2f8c,leaf:'box'},
+ violet:{flower:'cyclamen',colour:'violet',second:['heather','lilac'],ball:0x7d3f98,leaf:'fern'},
+ coral:{flower:'heather',colour:'red',second:['geranium','orange'],tree:'red',ball:0xc21f28,leaf:'fern'},
+ white:{flower:'cyclamen',colour:'white',tree:'white',ball:0xe4e6e8,leaf:'box'}
+} satisfies Record<string,Bed>
+const planted:Partial<Record<string,readonly (keyof typeof beds)[]>>={arches:['gold'],castle:['red','coral'],columns:['violet','gold'],black:['coral','red'],trunk:['star','red'],timber:['white','star'],yellow:['gold','star'],leaves:['star'],gable:['white','red'],moon:['pink','violet'],discs:['red','pink'],hundred:['coral'],lake:['white','violet']}
+const dark=new T.Color(.55,.60,.58),needle=new T.Color(.25,.29,.33),sprayed=new T.Color(6.4,.02,.55)
+export function bed(k:Craft,l:Leaves,x:number,z:number,n:number,side:number,seed:number,form?:string){
+ const r=l.r,g={k,l,r},list=(form&&planted[form])||(['gold','red','violet','white','star'] as const),q:Bed=beds[list[seed%list.length]],R=[0,.30,.42,.56][n],low=l.low,mid=x+side*R*.35
+ // Earth and bark under it, not a mat: it shows between the stems and at the rim.
+ k.turn(M('soil',0x4a3b2c,{size:.4,rough:1,wear:0}),[[R*1.02,0],[R*.8,.05],[0,.07]],mid,0,z,{n:low?7:14})
+ const round_=(i:number,m:number,d:number,at=0)=>{const a=at+i*2*PI/m+.35*(r()-.5);return [mid+R*d*cos(a),z+R*d*sin(a)*.86,a] as const}
+ // The rim: ferns that hang over it, or balls of box and laurel.
+ for(let i=0,m=low?3:2+2*n;i<m;i++){const [u,v]=round_(i,m,.78,seed);if(q.leaf==='fern'&&i%3)fern(l,r,.05,.27+.09*r(),low?12:46,u,v,[.62,.64,.85],1);else l.dome(i%2?'broad':'fir',[u,.10,v],[.17,.15+.05*r(),.17],low?6:15,.14,{shade:.55,tint:dark})}
+ // The middle: a small tree, or tall twigs with flowers.
+ const back=z-.12,h=.78+.22*n+.30*r()
+ if(q.tree==='azalea'){// Azaleas trained to a cone, in flower from the foot to the tip: leaves inside, blossom like a skin over them.
+  const H=.35+h*.62;for(let i=0;i<4;i++){const t=(i+.5)/4,R_=.27*(1-.72*t);l.dome('rhodo',[mid,.10+H*t,back],[R_,H*.17,R_],low?3:9,.15,{from:-.7,shade:.35,tint:dark});l.dome('rhodos',[mid,.10+H*t,back],[R_*1.08,H*.18,R_*1.08],low?6:round(26-14*t),.115,{from:-.8,shade:.45,tints:[tin(.60,.05,.27),tin(.72,.12,.38)]})}}
+ else if(q.tree&&(n>1||r()<.5))spruce(g,mid,.03,back,h,q.tree==='white'?snow:q.tree==='red'?sprayed:needle,1.15)
+ // Without one a large fern, and beside it twigs of fir stuck into the earth.
+ else {fern(l,r,.10,(.40+.05*n)*(.9+.2*r()),low?20:84,mid,back,[.60,.63,.90],.85);if(n>1)spruce(g,mid-side*.20,.02,back-.05,.55+.2*r(),needle)}
+ // The colour, in patches that touch, more of it on the side one sees first.
+ for(let i=0,m=low?1:1+n;i<m;i++){const a=.55+i*(PI-.4)/Math.max(1,m-1),[f,c]=q.second&&i%2?q.second:[q.flower,q.colour];patch(g,mid+R*.62*cos(a)*(i%2?1:.86),z+R*.58*sin(a),.46+.18*r(),f,c)}
+ if(q.star!==undefined&&n>1){const s=n>2?.30:.21,pts:P2[]=Array.from({length:10},(_,i)=>{const a=PI/2+i*PI/5,t=(i%2?.42:1)*s;return [t*cos(a),s*.9+t*sin(a)]});k.in(mid+side*R*.35,.12,z+R*.45,()=>k.cut(gilt({rough:.62}),pts,0,.05,{b:.012}),{ry:side*.35+.5*(r()-.5),rz:.3*(r()-.5),rx:-.16})}
+ if(seed%3)for(let i=0,m=n+1;i<m;i++){const [u,v]=round_(i,m,.93,.4+seed);bauble(k,u,.075,v+.03,.052+.035*((i*.618+seed*.31)%1),q.ball)}
 }
 const set:Forms['set']={
  // A clock on a green post in a bed of its own, a star of gold board before it.
@@ -171,4 +194,4 @@ const set:Forms['set']={
   for(let i=0;i<(low?5:12);i++){const a=i*2*PI/12,s=.16+.12*((i*.618)%1),c=box[i%6];k.box(painted(c,{wear:0,rough:.35}),1.5*cos(a),s*.4,1.5*sin(a),s,s*.8,s,{ry:a*1.7,b:.004})}
  }
 }
-export const palexpoForms:Forms={wings:{arches,castle,columns,black,trunk,timber,yellow,leaves,gable,moon,discs,hundred,lake},fills:{gate,name,trough},set,foot:firs,room:{clock:.95,baubles:1.35,cake:1.75}}
+export const palexpoForms:Forms={wings:{arches,castle,columns,black,trunk,timber,yellow,leaves,gable,moon,discs,hundred,lake},fills:{gate,name,trough},set,foot:bed,room:{clock:.95,baubles:1.35,cake:1.75}}

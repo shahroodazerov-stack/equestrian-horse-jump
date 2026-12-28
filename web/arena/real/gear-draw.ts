@@ -118,7 +118,7 @@ export function gearParts(d:Design,g:{w:number,l:number},low:boolean):Part[]{
   own?own({...front,side,w,z:0,H,site,low,back:false}):wing(front.k,site,p,side,w,0,H,low)
   if(set.firs&&!d.bare){
    // More on one side than on the other, and not at every fence.
-   const r=front.l.r,much=side*(d.make%2?1:-1)>0,n=much?3:r()<.5?2:r()<.6?1:0;if(n)drawn[site]?.foot?.(front.k,front.l,side*(w+(p.form==='moon'?1.35:1.22)+.12*r()),.02+(r()-.5)*.24-(g.l?g.l*.35:0),n,side,seed+(side>0?1:0))
+   const r=front.l.r,much=side*(d.make%2?1:-1)>0,n=much?3:r()<.5?2:r()<.6?1:0;if(n)drawn[site]?.foot?.(front.k,front.l,side*(w+(p.form==='moon'?1.35:1.22)+.12*r()),.02+(r()-.5)*.24-(g.l?g.l*.35:0),n,side,seed+(side>0?1:0),p.form)
   }
   if(set.green&&!d.bare){
    // At the outer foot, a little before or behind it, never where he takes off.

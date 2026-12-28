@@ -22,7 +22,7 @@ const firs:[number,number,number,boolean?][]=[[3.6,-14.6,2.5],[1.4,-13.2,2.1,tru
  [-2.9,-.4,2.4],[-1.3,-.9,1.9,true],[-.6,.1,1.5],[-2.1,.4,1.3],[-7.4,-11.7,2.2,true],[-8.3,-10.4,1.8],[-7.1,-10.2,1.3],[-9.3,-8.6,2.5],[-8.9,-7.2,1.6],[-9.6,-6.6,1.9,true],[-8.4,-4.6,2.1],[-9.2,-3.6,1.6],[-8.0,-3.4,1.3],[-1.6,-20.8,1.5],[-2.5,-20.1,1.2,true],[-9.9,-18.5,1.7],[-9.1,-17.8,1.3]]
 export function pond(s:Stage,b_:Body){
  void b_
- const {low}=s,b=new Body(),root=group(s.root),r=rand(1926),turf=paint('fibre',0x2b4d23),dark=paint('render',0x1b1d1e),log=paint('timber',0x8a6442),pale=paint('timber',0xd2ab74)
+ const {low}=s,b=new Body(),root=group(s.root),r=rand(1926),turf=paint('fibre',0x22361a),dark=paint('render',0x1b1d1e),log=paint('timber',0x8a6442),pale=paint('timber',0xd2ab74)
  root.name='Pond'
  const rim=(t:number)=>5.75+.28*sin(3*t+1)+.2*sin(5*t),n=low?28:64
  // ---- The basin: a lip of black sheet that the sand leans against, and water a hand below it
@@ -58,10 +58,13 @@ export function pond(s:Stage,b_:Body){
  // ---- The water: black sheet under it, so that it gives back the lamps and little else
  const w=new T.CircleGeometry(1,n);{const p=w.getAttribute('position');for(let i=1;i<p.count;i++){const t=Math.atan2(p.getX(i),p.getY(i)),k=rim(t);p.setXY(i,sin(t)*k,cos(t)*k)}w.rotateX(-PI/2);const uv=w.getAttribute('uv');for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i)/3,p.getZ(i)/3);w.computeVertexNormals()}
  // (The circle was turned over with it: what was up the page is now away from the gate.)
- const water=new T.Mesh(w,new T.MeshStandardMaterial({color:0x1e3a3d,roughness:.09,metalness:0,envMapIntensity:1.3}));water.scale.z=-1;water.material.side=T.DoubleSide;water.position.set(heart[0],.045,heart[1]);water.name='Water of the pond';water.receiveShadow=true;root.add(water)
+ const water=new T.Mesh(w,new T.MeshStandardMaterial({color:0x1c1f1b,roughness:.035,metalness:0,envMapIntensity:2.2}));water.scale.z=-1;water.material.side=T.DoubleSide;water.position.set(heart[0],.045,heart[1]);water.name='Water of the pond';water.receiveShadow=true;root.add(water)
  // ---- What grows there
  const k=new Craft(low,8*13+1926),l=new Leaves(low,8*17+1926),g={k,l,r:l.r}
- for(const [i,[x,z,h,snow]] of firs.entries()){if(low&&i%2)continue;spruce(g,x,.09,z,h*(.94+.12*r()),snow?'snow':undefined)}
+ const needle=new T.Color(.25,.29,.33),red=new T.Color(6.4,.02,.55),blade=new T.Color(.42,.50,.30)
+ for(const [i,[x,z,h,snow]] of firs.entries()){if(low&&i%2)continue;spruce(g,x,.09,z,h*(.94+.12*r()),snow?'snow':i%6===3?red:needle,1.45)}
+ // Blades along the cut edge of the mats, where nobody mows them.
+ if(!low)for(const [i,[x,z,a,c,turn]] of mats.entries()){const q=turn*PI/180;for(let j=0;j<34;j++){const t=j*2*PI/34+i,e=.96+.07*sin(3*t+x)+.05*sin(5*t+z)-.05*r(),u=a*e*cos(t),v=c*e*sin(t);l.tuft('grass',x+u*cos(q)-v*sin(q),.07,z+u*sin(q)+v*cos(q),.20,.10+.07*r(),2,{tint:blade,ao:.8})}}
  // Low cushions under them: laurel, fern, ivy that hangs over the lip, a few cyclamen.
  for(const [i,[x,z,a,c,turn]] of mats.entries()){const q=turn*PI/180;for(let j=0;j<(low?3:9);j++){const t=j*2.4+i,e=.55+.35*r(),u=a*e*cos(t),v=c*e*sin(t);l.dome((['broad','fern','ivy','box','fern'] as const)[(j*3+i)%5],[x+u*cos(q)-v*sin(q),.15,z+u*sin(q)+v*cos(q)],[.27,.17,.27],low?5:12,.19,{shade:.62});if(!low&&(i+j)%4===0)for(let e=0;e<3;e++)l.card('cyclamen',x+u*cos(q)-v*sin(q)+.2*r()-.1,.14,z+u*sin(q)+v*cos(q)+.2*r()-.1,.26,.30,{yaw:r()*6.3,tint:new T.Color(j%2?1.1:.95,j%2?.98:.16,j%2?.98:.30),ao:.9})}}
  finish(root,8,k,l,low,false)

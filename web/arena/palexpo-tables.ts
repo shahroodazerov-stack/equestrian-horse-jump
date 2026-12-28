@@ -17,7 +17,7 @@ const club=[15.6,49.2],party=[-24.8,11.4],start=(row:number)=>Math.max(-35.6,-27
 // Two gangways lead down through them; the one in the club has a white wall on one side.
 const down=[[12.2,14.8],[34.6,36.9]] as const
 export function tables(s:Stage,b:Body,o:{rail:number,grey:T.Material,steel:T.Material}){
- const {low}=s,r=rand(908),{grey,steel}=o,floor=paint('concrete',0x45474b),wood=paint('timber',0x9a6a3c),dark=paint('concrete',0x2b2d30),z0=party[0],z1=club[1]
+ const {low}=s,r=rand(908),{grey,steel}=o,floor=paint('fibre',0x18191b),wood=paint('timber',0x9a6a3c),dark=paint('fibre',0x141517),z0=party[0],z1=club[1]
  const guest=(x:number,y:number,z:number,yaw:number,shade:number,seated=true)=>s.guests.push({x,y,z,yaw,size:1,width:1,kind:0,shirt:0,phase:r()*6.28,lean:0,shade,row:0,seated} as Stage['guests'][number])
  // A hand rail: posts of flat steel, two thin bars, and an oak rail on top.
  const hand=(p:P3,q:P3,h=1.02)=>{const l=Math.hypot(q[0]-p[0],q[2]-p[2]),n=Math.max(1,round(l/(low?5:2.4))),at=(t:number,v:number):P3=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t+v,p[2]+(q[2]-p[2])*t]

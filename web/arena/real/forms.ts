@@ -14,8 +14,8 @@ export type Forms={
  fills:Record<string,(k:Craft,site:number,w:number,F:number,l:Leaves)=>void>
  // What stands in the ring by itself, and how much room each needs around its middle.
  set:Record<string,(k:Craft,l:Leaves,site:number,low:boolean)=>void>,room:Record<string,number>
- // At the foot of a wing: where, how much of it (1 to 3), and which way is outwards.
- foot?:(k:Craft,l:Leaves,x:number,z:number,n:number,side:number,seed:number)=>void
+ // At the foot of a wing: where, how much of it (1 to 3), which way is outwards, and what the wing is.
+ foot?:(k:Craft,l:Leaves,x:number,z:number,n:number,side:number,seed:number,form?:string)=>void
 }
 export const print=(site:number,name:string,part?:readonly [number,number,number,number]):Mat=>M('paint',undefined,{art:pic(site,name,part),rough:.46,wear:0})
 // A picture on a board of any outline, looking to +z or away from the rider. It reads the right way from both.

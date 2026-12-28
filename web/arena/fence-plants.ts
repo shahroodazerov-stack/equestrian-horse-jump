@@ -282,6 +282,8 @@ function tubs(g:G,role:Role,f:Florist,first:readonly T.Color[],second:readonly T
 }
 // Work of its own, set down at x, z.
 const at_=(g:G,x:number,z:number,s:number,fn:(g:G)=>void)=>{const l=new Leaves(g.l.low,1,g.l.fine),yaw=g.r()*6.3;l.r=g.l.r;g.k.in(x,0,z,()=>fn({...g,l}),{ry:yaw,s});g.l.take(l,new T.Matrix4().makeRotationY(yaw).scale(new T.Vector3(s,s,s)).setPosition(x,0,z))}
+// Flowers planted straight on the sand, out of their pots and shoulder to shoulder, `s` times two feet wide.
+export const patch=(g:{k:Craft,l:Leaves,r:()=>number},x:number,z:number,s:number,what:Exclude<Bloom,'hydrangea'>,colour:Colour,high=.20)=>at_(g as G,x,z,s,q=>mound(q,.02,.30,high,.27,false,habits[what],petals[colour]))
 // Trays of green plastic as the nursery delivers them, one kind of flower in each, and laurel in its black pot behind.
 function trays(g:G,role:Role,f:Florist){
  const {k}=g,green_=painted(f.paint,{rough:.46,wear:.35}),box=(a:number,b:number,h=.17)=>{k.box(green_,0,(h-sunk)/2,0,2*a,h+sunk,2*b,{b:.012});for(const e of [-1,1]){k.box(green_,0,h,e*(b-.008),2*a+.03,.026,.030,{b:.004});k.box(green_,e*(a-.008),h,0,.030,.026,2*b-.03,{b:.004})}k.box(soil,0,h+.006,0,2*a-.05,.012,2*b-.05,{b:0});return h}

@@ -9,7 +9,7 @@ import type {LampOf} from '../engine/render/lamps'
 import {group,rand} from '../mesh'
 import {Body,type P3} from './body'
 import {ledSheet} from './real/led'
-import {lit,truss,type Burning} from './real/rig'
+import {array,lit,truss,type Burning} from './real/rig'
 import {hallScreen} from './real/screen'
 import {cable,gear,press,ramp,remote,speaker,steward,tv,type Put} from './real/ringside'
 import type {Built,Stage} from './real/stage'
@@ -134,8 +134,8 @@ export const bercy={fair:null,whole:function*(s:Stage):Generator<undefined,Built
   screens:cube(),board:hallScreen({aspect:2,side:.20,bright:2.3,dark:'#131728',colour:'#e8391f',title:'Grand Prix de Paris',crest}),
   step:q=>led.tick(q[0]/120),
   show:{
-   lamps,ground:.95,ring:[17,36],
-   key:{from:[7,40,9],power:4.9,colour:0xfff2e2,shadow:.92,ring:[17.6,14.4,59.4]},
+   lamps,ground:1.25,ring:[17,36],
+   key:{from:[7,40,9],power:2.9,colour:0xfff2e2,shadow:.92,ring:[17.6,14.4,59.4]},
    fill:{sky:0x3e5068,ground:0x6f6a66,power:.34},mirror:.07,exposure:1.22,fog:{colour:0x141b28,density:.0075},black:.012
   }
  }
@@ -231,7 +231,7 @@ function roof(b:Body,low:boolean){
  for(const X of [-11.3,11.3])for(let W=-34;W<=34;W+=11.3)b.bar(steel(),up(X,Y+.2,W),up(X,22.4,W),.018,.018,false)
  for(const W of [-29.8,29.8])for(const X of [-26,-8,8,26])b.bar(steel(),up(X,Y+.8,W),up(X,22.4,W),.018,.018,false)
  // The loudspeakers hang in curved rows beside the cube.
- for(const [X,W,q] of [[-1.3,-.8,-1],[15.6,-2,1],[-7.5,17,-1],[15,18,1]] as const)for(let i=0;i<9;i++)b.slab(paint('steel',0x0d0e10),-(X+q*.012*i*i),18.6-i*.38,W+mid,1.2,.36,.62)
+ for(const [X,W,q] of [[-1.3,-.8,-1],[15.6,-2,1],[-7.5,17,-1],[15,18,1]] as const)array(b,-X,18.7,W+mid,q>0?-PI/2-.15:PI/2+.15,10)
 }
 // The cube in the middle of the hall: four screens that meet at the corners, in a black case with the name over them.
 const box={X:3.4,W:0,a:5,c:3.7,y0:14,h:4.5}
@@ -256,17 +256,17 @@ function lights(){
   const over=abs(X)<24&&abs(W)<40,aim=up(2+X*.58,0,2+W*.62)
   if(over||r()<.45)burning.push({at:up(X,21.6,W),aim:up(X*.8+9*(r()-.5),0,W*.85+9*(r()-.5)),size:(over?.24:.10)*(.7+.6*r()),colour:r()<.8?[.86,.95,1]:[1,.93,.80],halo:over?.9:.6,power:(over?1.1:.5)*(.35+.9*r()),bars:true})
   // The middle of the ring is brightest. It falls off to the long side of the camera and to the near end.
-  if(over)lamps.push({at:up(X,21.6,W),aim,power:.98*Math.exp(-.5*((X-4)/14)**2-.5*((W-4)/27)**2),beam:42,field:64,spill:.006,kelvin:5300,size:.6})
+  if(over)lamps.push({at:up(X,21.6,W),aim,power:.98*Math.exp(-.5*((X-3)/12)**2-.5*((W-6)/22)**2),beam:42,field:64,spill:.006,kelvin:5300,size:.6})
  }
  // Over the ring, and turned away from it: what makes the public red.
  const pink:[number,number,number]=[1,.125,.13]
- const wash=(X:number,W:number,tx:number,tw:number,power:number)=>{burning.push({at:up(X,16.2,W),aim:up(tx,5,tw),size:.17,colour:[1,.02,.03],halo:6.2,power:1.35});lamps.push({at:up(X,16.2,W),aim:up(tx,5,tw),power:power*1.55,beam:34,field:64,spill:.006,tint:pink,size:.3})}
+ const wash=(X:number,W:number,tx:number,tw:number,power:number)=>{burning.push({at:up(X,16.2,W),aim:up(tx,5,tw),size:.17,colour:[1,.02,.03],halo:6.2,power:1.35});lamps.push({at:up(X,16.2,W),aim:up(tx,5,tw),power:power*.46,beam:34,field:64,spill:.006,tint:pink,size:.3})}
  // They hang where the photo of the evening has them, five to nine metres apart, and one end of the bridge stays dark.
  for(const W of [-35.4,-26.3,-17.2,-8.8,.4,9.2,18.1,27])wash(-11.3,W,-29,W+3,3)
  for(const W of [-33,-23.6,-14.8,-5.9,3.2,12,21,29.6])wash(11.3,W,33,W+3,W<-20?3.2:6.4)
  for(const X of [-1.4,4.6,10.5,16.3,22.2,27.3]){wash(X,-29.8,X*1.05,-50,.8);wash(5-X,29.8,5-X*1.05,50,1.7)}
  // The rows next to the ring are the only ones the white light reaches. Up to the seventh row faces have their own colour there.
- for(const W of [-24,-14.5,-5,5,14,23.5])lamps.push({at:up(12.4,21,W),aim:up(25.6,3,W+1.5),power:W<0?6.2:1.8,beam:22,field:46,spill:.004,kelvin:5000,size:.4})
+ for(const W of [-24,-14.5,-5,5,14,23.5])lamps.push({at:up(12.4,21,W),aim:up(25.6,3,W+1.5),power:W<0?4.4:1.4,beam:22,field:46,spill:.004,kelvin:5000,size:.4})
  // Two follow spots that wait, and the work light of the tower.
  burning.push({at:up(axis-2,20.2,57),aim:up(0,0,0),size:.2,colour:[1,1,1],halo:9,power:2.6},{at:up(47,18.4,-32),aim:up(0,1,0),size:.15,colour:[.85,.92,1],halo:8,power:1.6})
  // What the boards throw on the sand before them.
