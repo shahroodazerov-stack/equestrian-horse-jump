@@ -185,7 +185,7 @@ function made(low:boolean){
      diffuseColor.rgb*=(1.-.68*near_*tail)*(1.+.16*near_*head)*(1.-.26*near_*side)*mix(1.,.86,mid_*(1.-near_));
      // The roll in the middle of each, and the pan beside it.
      slope_.x+=near_*.13*sin(6.283*in_.x);
-     slope_+=near_*(vec2(one,ha_(id+19.))-.5)*vec2(.13,.17);rough_=mix(.62,.50+.22*two,near_);
+     slope_+=near_*(vec2(one,ha_(id+19.))-.5)*vec2(.13,.17);rough_=mix(.90,.82+.16*two,near_);
      // Grey lichen in rounds, and soot that rain has drawn down in lines.
      float li=va_(p*vec2(.9,.5)+3.)*.6+va_(p*vec2(2.6,1.5))*.4;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.25,.19,.095),smoothstep(.60,.74,li)*.5*old_);
      diffuseColor.rgb*=1.-.24*smoothstep(.52,.9,va_(vec2(p.x*.31,p.y*.02)))*old_;
