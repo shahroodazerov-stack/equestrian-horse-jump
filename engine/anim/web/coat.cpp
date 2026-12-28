@@ -29,13 +29,24 @@ EQ_EXPORT void* eq_sleeve_part(Sleeve* s, int i) {
 EQ_EXPORT void eq_sleeve_lay(Coat* c, Sleeve* s, f32 much) {
   if (c->joints < 2) c->raised[c->joints++] = {s, much};
 }
+EQ_EXPORT Crook* eq_crook_make(Coat* c, int corners, int bends) { return corners < 1 || bends < 2 ? nullptr : crookMake(*c, corners, bends); }
+// 0 corner, 1 places, 2 slopes
+EQ_EXPORT void* eq_crook_part(Crook* k, int i) {
+  void* const p[] = {k->corner, k->place, k->slope};
+  return p[i];
+}
+// Noted like a shoulder.
+EQ_EXPORT void eq_crook_lay(Coat* c, Crook* k, int from, f32 share) {
+  if (c->crooks < 2 && from >= 0 && from + 1 < k->bends) c->bent[c->crooks++] = {k, from, share};
+}
 // skirts: nothing if they hang as they were sewn. had: nought when script has put them back since the last picture.
 // The places and slopes are ready when the errand is.
 EQ_EXPORT void eq_coat_lay(Coat* c, Skirts* skirts, int pelvis, int had, jobs::Errand* errand) {
   if (skirts && !had) skirts->had = 0;
   errand->begin([=] {
     for (int i = 0; i < c->joints; i++) sleeveLay(*c, *c->raised[i].joint, c->raised[i].much);
-    c->joints = 0;
+    for (int i = 0; i < c->crooks; i++) crookLay(*c, *c->bent[i].crook, c->bent[i].from, c->bent[i].share);
+    c->joints = c->crooks = 0;
     if (skirts) skirtsLay(*c, *skirts, c->bone[pelvis]);
   });
 }

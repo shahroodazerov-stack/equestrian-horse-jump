@@ -1,4 +1,5 @@
 #include "soft/rope.h"
+#include "anim/through.h"
 #include "core/profile.h"
 
 namespace eq::soft {
@@ -7,7 +8,7 @@ constexpr Leather kCotton{.weight = .11f, .stiff = .0012f, .thick = .008f, .rub 
 constexpr int kKnots = Rope::before + Rope::behind + Rope::tail + 8, kEach = 12;
 Vec3 vec(const f32* f) { return {f[0], f[1], f[2]}; }
 
-// The curve that T.CatmullRomCurve3 draws, centripetal: through all knots, and evenly also where some of them lie close together.
+// Through all knots, and how long it is up to each place.
 struct Curve {
   Vec3 at[kKnots * kEach + 1];
   f32 run[kKnots * kEach + 1];
@@ -15,15 +16,8 @@ struct Curve {
   void through(const Vec3* k, int n) {
     count = 0;
     for (int i = 0; i + 1 < n; i++) {
-      const Vec3 b = k[i], c = k[i + 1], a = i ? k[i - 1] : b * 2 - c, d = i + 2 < n ? k[i + 2] : c * 2 - b;
-      f32 t0 = sqrt(distance(a, b)), t1 = sqrt(distance(b, c)), t2 = sqrt(distance(c, d));
-      t1 = max(t1, 1e-4f), t0 = max(t0, 1e-4f), t2 = max(t2, 1e-4f);
-      const Vec3 m = ((b - a) / t0 - (c - a) / (t0 + t1) + (c - b) / t1) * t1, e = ((c - b) / t1 - (d - b) / (t1 + t2) + (d - c) / t2) * t1;
-      const Vec3 u = (b - c) * 2 + m + e, v = (c - b) * 3 - m * 2 - e;
-      for (int s = 0; s < kEach; s++) {
-        const f32 t = f32(s) / kEach;
-        at[count++] = b + (m + (v + u * t) * t) * t;
-      }
+      const anim::Bow b = anim::bow({k, usize(n)}, i);
+      for (int s = 0; s < kEach; s++) at[count++] = b.at(f32(s) / kEach);
     }
     at[count++] = k[n - 1];
     run[0] = 0;

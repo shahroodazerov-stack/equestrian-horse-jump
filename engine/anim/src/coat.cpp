@@ -28,6 +28,28 @@ Skirts* skirtsMake(Coat& c, int coat, int legs, int clothFaces, int legFaces) {
   s.net = keep.make<f32>(usize(4 * (coat + legs + 3))).data;
   return &s;
 }
+Crook* crookMake(Coat& c, int corners, int bends) {
+  Crook& k = *create<Crook>(c.keep);
+  k.corners = corners;
+  k.bends = bends;
+  k.corner = c.keep.make<i32>(usize(corners)).data;
+  k.place = c.keep.make<f32>(usize(3 * corners * bends)).data;
+  k.slope = c.keep.make<i8>(usize(3 * corners * bends)).data;
+  return &k;
+}
+void crookLay(Coat& c, const Crook& k, int from, f32 share) {
+  const int each = 3 * k.corners;
+  const f32 *a = k.place + from * each, *b = a + each;
+  const i8 *u = k.slope + from * each, *v = u + each;
+  for (int e = 0; e < k.corners; e++) {
+    const int to = k.corner[e];
+    for (int x = 0; x < 3; x++) {
+      const int i = 3 * e + x;
+      c.at[3 * to + x] = a[i] + share * (b[i] - a[i]);
+      c.up[4 * to + x] = i8(f32(u[i]) + share * f32(v[i] - u[i]));
+    }
+  }
+}
 Sleeve* sleeveMake(Coat& c, int places, int free, int corners, int faces, int parts) {
   Allocator& keep = c.keep;
   Sleeve& s = *create<Sleeve>(keep);

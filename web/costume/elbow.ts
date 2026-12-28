@@ -2,7 +2,7 @@
 // crumpled knot of triangles a centimetre long, in every close-up. Here it is ironed, its shape and all that it knows of itself
 // (web/costume/raised.ts). Its folds lie on it afterwards, and those a real cloth has found (web/costume/falls.ts).
 // How the sleeve looks depends on one number only, the bend. So it is worked out once for five bends, and a frame goes between
-// two of them: a twentieth of a millisecond, and only when the arm has moved. Whoever is far away keeps the coat as it was made.
+// two of them, in the engine if it is there, and only when the arm has moved. Whoever is far away keeps the coat as it was made.
 import * as T from 'three'
 import type {Suit,Piece} from '../people/suit'
 import {around,lay,type Own,type Side} from './raised'
@@ -38,10 +38,11 @@ export function bending(suit:Suit,names:readonly Piece[],joints:readonly Joint[]
  return (i:number,shoulder:T.Vector3,elbow:T.Vector3,wrist:T.Vector3)=>{
   if(!ready[i]||!own.has&&!near())return
   const bend=u.subVectors(elbow,shoulder).angleTo(v.subVectors(wrist,elbow))/DEG;if(Math.abs(bend-was[i])<.7)return
-  const {side,places,normals}=crook(suit,names,joints[i],list);if(Number.isNaN(was[i]))own.cut(side);was[i]=bend
-  const {at,up}=own.coat,P=at.array as Float32Array,N=up.array as Int8Array
-  let k=0;while(k<BENDS.length-2&&bend>BENDS[k+1])k++
-  const t=Math.min(1,Math.max(0,(bend-BENDS[k])/(BENDS[k+1]-BENDS[k]))),a=places[k],b=places[k+1],c=normals[k],d=normals[k+1],{corners}=side
+  const made=crook(suit,names,joints[i],list),{side,places,normals}=made;if(Number.isNaN(was[i]))own.cut(side);was[i]=bend
+  const {at,up}=own.coat;let k=0;while(k<BENDS.length-2&&bend>BENDS[k+1])k++
+  const t=Math.min(1,Math.max(0,(bend-BENDS[k])/(BENDS[k+1]-BENDS[k])))
+  if(own.engine){own.engine.crook(made,k,t);own.sent(side);return}
+  const P=at.array as Float32Array,N=up.array as Int8Array,a=places[k],b=places[k+1],c=normals[k],d=normals[k+1],{corners}=side
   for(let e=0;e<corners.length;e++){const o=corners[e];for(let x=0;x<3;x++){P[3*o+x]=a[3*e+x]+t*(b[3*e+x]-a[3*e+x]);N[4*o+x]=c[3*e+x]+t*(d[3*e+x]-c[3*e+x])}}
   own.sent(side)
  }
