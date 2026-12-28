@@ -3,6 +3,7 @@
 // the pool of the swimmers behind the far end, two screens on towers, and beyond them the lawn, the water and the
 // palace a long way off. All of it was taken down that autumn. Our own signs hang where those of the Games hung.
 // Measures and sources: arenas/real/versailles in the project files.
+import {floorAt} from '../../content/small'
 import {atWork} from './real/ring-crew'
 import * as T from 'three'
 import {group,rand} from '../mesh'
@@ -61,7 +62,8 @@ function rails(b:Body,p:readonly [number,number],q:readonly [number,number],low:
  for(let i=0;i<=n;i++){const u=l*i/n;f.box(w,u-.06,u+.06,0,1.32,-.06,.06,'b');if(!low){const t=f.at(u,1.32),s=.075;const a=[[-s,-s],[s,-s],[s,s],[-s,s]].map(([e,o]):P3=>f.at(u+e,1.32,o));for(let k=0;k<4;k++)b.tri(w,a[(k+1)%4],a[k],[t[0],t[1]+.07,t[2]])}}
  for(const v of [.42,.80,1.18])f.box(w,0,l,v-.065,v+.065,-.022,.022,low?'lrb':'lr')
 }
-function* whole({sc,root,site,floor:ring,low,guests}:Stage,stage:Stage):Generator<undefined,Built,undefined>{
+function* whole({sc,root,site,low,guests}:Stage,stage:Stage):Generator<undefined,Built,undefined>{
+ const ring=floorAt(site)
  live(site,low)
  const r=rand(2024),b=new Body(),print=new Print(1024,512),rail=walk(ring.outline!,true),cloth=new Cloths(low),built:Built={screens:[]}
  const person=(x:number,y:number,z:number,sit:boolean,yaw:number)=>{guests.push({x,y,z,yaw,size:.93+.13*r(),width:.86+.2*r(),kind:floor(r()*8),shirt:floor(r()*3),phase:r()*6.283,lean:0,shade:1.12-.28*r(),row:0,seated:sit})}

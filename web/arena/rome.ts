@@ -3,6 +3,7 @@
 // stood since 2023, when the whole lawn became the ring. The riders come in between the screen and the box of the
 // judges, as they did until 2022; today they use a gap on the long side, where our rides cannot start.
 // Measures and sources: arenas/real/rome in the project files.
+import {floorAt} from '../../content/small'
 import * as T from 'three'
 import {flag,nations} from '../flags'
 import {glazing} from '../glazing'
@@ -51,7 +52,7 @@ function banners(b:Body,print:Print,r:()=>number,low:boolean){
  }
 }
 function* whole(stage:Stage):Generator<undefined,Built,undefined>{
- const {sc,root,site,floor:ring,low,guests}=stage;live(site,low)
+ const {sc,root,site,low,guests}=stage,ring=floorAt(site);live(site,low)
  const r=rand(4201),b=new Body(),l=new Leaves(low,41,low?.3:.62),print=new Print(1024,1024),glass=group(root),rooms=group(root),rail=walk(ring.outline!,true),L=rail.length,gateFrom=L-8-2.4,gateTo=L-8+2.6
  const person=(x:number,y:number,z:number,sit:boolean,yaw:number,role?:Role)=>{guests.push({x,y,z,yaw,size:.93+.13*r(),width:.86+.2*r(),kind:floor(r()*8),shirt:floor(r()*3),phase:r()*6.283,lean:0,shade:1.16-.28*r(),row:0,seated:sit,...(role?{role}:{})})}
  const kit:Kit={b,l,glass,low,r,person},work:Work={b,glass,rooms,print,low,r,open:()=>1,seats:[],person:()=>{}}

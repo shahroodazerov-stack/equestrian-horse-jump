@@ -3,6 +3,7 @@
 // Great Stables, on the east the castle beyond the turn, on the south one open stand with the tents of the traders
 // behind it, on the west the long white tent of the guests with its terrace. Everything but the stables and the
 // castle is put up in a week and gone in two days. Photographs and measures: arenas/real/chantilly in the project files.
+import {floorAt} from '../../content/small'
 import {group,rand} from '../mesh'
 import {Body,type P3} from './body'
 import {castle} from './castle'
@@ -35,7 +36,7 @@ function course(b:Body,line:readonly Q[],o:{low:boolean,out:number,posts:number,
  for(let i=0;i<=n;i++){const s=L.length*i/n;b.pipe(post,[p(s,-.1,o.out*.55),p(s,.75,o.out*.42),p(s,1.16,0)],.035,o.low?3:4);if(i===n)continue;const e=L.length*(i+1)/n;for(const y of o.double?[1.2,.72]:[1.2])b.bar(white,p(s,y),p(e,y),.11,.07,false)}
 }
 function* whole(stage:Stage):Generator<undefined,Built,undefined>{
- const {sc,root,site,floor:ring,low,guests}=stage;live(site,low)
+ const {sc,root,site,low,guests}=stage,ring=floorAt(site);live(site,low)
  const r=rand(2309),b=new Body(),l=new Leaves(low,61,low?.3:.6),print=new Print(1024,1024),rail=walk(ring.outline!,true),cloth=new Cloths(low),glass=new T.Group(),look={low,r}
  const person=(x:number,y:number,z:number,sit:boolean,yaw:number)=>{guests.push({x,y,z,yaw,size:.93+.13*r(),width:.86+.2*r(),kind:floor(r()*8),shirt:floor(r()*3),phase:r()*6.283,lean:0,shade:1.14-.28*r(),row:0,seated:sit})}
  const kit:Kit={b,l,glass,low,r,person}
