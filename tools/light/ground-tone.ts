@@ -46,7 +46,7 @@ export function toneOf(c:Course,ground=sandOf(c)){
  const sun=ground.map((v,i)=>v*(level*rig.tint[i]*by[i]+rest_)/Math.PI),shade=ground.map(v=>v*rest_/Math.PI)
  // The rest of the picture is about a sixth as light as white paper in the sun.
  const rest=.17*(level+rig.sky)/Math.PI,sum=.5*Math.log(min(.9,bright(sun)*rig.exposure))+.5*Math.log(min(.9,rest*rig.exposure))
- const [middle,least]=moodFor(c)!.aim??aim;let iris=middle/exp(sum);iris=min(2.4,max(least,iris**(iris>1?.72:.5)))
+ const {aim:own,most}=moodFor(c)!,[middle,least]=own??aim;let iris=middle/exp(sum);iris=min(most??2.4,max(least,iris**(iris>1?.72:.5)))
  const seen=(v:number[])=>lightness(v.map(q=>q*rig.exposure*iris),c)
  return {albedo:bright(ground),stops:log2((level+rig.sky)/rig.sky),iris,sun:seen(sun),shade:seen(shade),white:seen([.8,.8,.8].map((v,i)=>v*(level*rig.tint[i]+rig.sky)/Math.PI))}
 }
