@@ -122,6 +122,9 @@ const lobes=edges+`
  void RE_Crown(const in IncidentLight directLight,const in vec3 geometryPosition,const in vec3 geometryNormal,const in vec3 geometryViewDir,const in vec3 geometryClearcoatNormal,const in LambertMaterial material,inout ReflectedLight reflectedLight){
   vec3 l=directLight.direction,d=vec3(dot(l,across),dot(l,above),dot(l,ahead)),w=d*d;
   float front=w.x*(d.x>0.?lit0.x:lit0.y)+w.y*max(0.,sign(d.y))*lit0.z+w.z*(d.z>0.?lit1.x:0.),back=w.z*(d.z>0.?0.:lit1.y);
+  #ifdef DENSE
+  front=mix(front,.38,.5);
+  #endif
   // Where more light comes in from one side, there the bough looks out. That is its normal.
   front*=.62+.92*smoothstep(-.35,.85,dot(d,out_));front*=pow(2.*front+1e-4,gaps.x-1.);
   // Leaves held against the sun glow yellow-green.
@@ -209,9 +212,9 @@ function onlyWhere(m:T.Mesh,{place,shape}:Stand,g:T.InstancedBufferGeometry){
  m.onBeforeShadow=(_r,_o,_camera,sun)=>ask(sun);m.onAfterShadow=back
 }
 // The same trees stand greener or browner in one country than in another: by the name of the planting and the kind.
-const greens:Record<string,Record<string,readonly [number,number,number]>>={borghese:{olive:[.60,.80,.90]},
+const greens:Record<string,Record<string,readonly [number,number,number]>>={borghese:{olive:[1.02,.80,1.04]},
  // Along the ditch of the Kralingse Bos the maples are nearly black against the sky. The white poplars between them are olive grey, not blue.
- kralingen:{olive:[.78,.78,.94],pine:[.78,.78,.94],abele1:[.94,.86,.94],abele2:[.94,.86,.94]},
+ kralingen:{olive:[.47,.51,.60],pine:[.47,.51,.60],abele1:[.94,.86,.94],abele2:[.94,.86,.94]},
  // Zelkova, camphor and oak in the wet heat of a Tokyo summer: a dull, dark green.
  musashino:{olive:[.70,.70,.82],pine:[.7,.72,.85]},
  // The palms along the dunes of Florida are olive and half in the shade of each other.
@@ -317,13 +320,13 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
       float bark_=barkOf(diffuseColor.rgb);
       {const vec3 y_=vec3(.3,.6,.1);float round_=dot(mix(texture2D(wood,vec2(seen.x,1.-seen.y),2.6).rgb,texture2D(wood,vec2(seen.z,1.-seen.w),2.6).rgb,share),y_);
       vec2 texel=seen.xy*vec2(textureSize(wood,0))*.5;float grain=mix(rimOwn(texel,level),rimOwn(texel,level+1.),fract(level));
-      diffuseColor.rgb*=mix(clamp(pow(dot(diffuseColor.rgb,y_)/max(round_,.004),${dense(name)?'.9),.62,1.5)*(.86+.36*grain)':'1.5),.40,2.1)*(.74+.68*grain)'},1.,bark_);}
+      diffuseColor.rgb*=mix(clamp(pow(dot(diffuseColor.rgb,y_)/max(round_,.004),${dense(name)?'-.5),.6,1.7)*(.90+.26*grain)':'1.5),.40,2.1)*(.74+.68*grain)'},1.,bark_);}
       // Grey bark has almost as much blue as green, a leaf never has. Bark takes no dye, and it looks out sideways,
       // over the ground and into the wood, so that it counts less of the sky than a leaf in its place.
       float stem_=${twoTone(name)?'1.-smoothstep(1.9,2.8,diffuseColor.g/max(diffuseColor.b,.002))':'max(bark_,smoothstep(1.02,1.16,diffuseColor.r/max(diffuseColor.g,.002)))'};
       diffuseColor.rgb*=${twoTone(name)?'mix(dye,vec3(dot(dye,vec3(.3,.6,.1))),stem_)':'dye'}*leaf;diffuseColor.rgb=diffuseColor.rgb*mix(sap,vec3(1.),stem_)+canopy.w*leaf*(1.-stem_);
       ${name.startsWith('maple3')?'// The white boughs of a sycamore lie in the shade of their own leaves; from far off they glimmer and do not shine.\n      diffuseColor.rgb*=mix(vec3(1.),vec3(.40,.385,.33),stem_);':''}
-      ${name.startsWith('roman')?'// The plates of an old umbrella pine are grey with a little red in them, not orange.\n      diffuseColor.rgb*=mix(vec3(1.),vec3(.92,1.10,1.65),stem_);':''}
+      ${name.startsWith('roman')?'// The plates of an old umbrella pine are grey with a little red in them, not orange.\n      diffuseColor.rgb*=mix(vec3(1.),vec3(.98,1.04,1.16),stem_);':''}
       ${name==='bush0'?'{float hi=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),lo=min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b));diffuseColor.rgb*=mix(vec3(1.),vec3(.50,.30,.26),smoothstep(.66,.34,(hi-lo)/max(hi,.001)));}':''}
       #if UMBRELLA
       // Mature needles are a deep, dusty green over grey-brown plates.
@@ -333,7 +336,7 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
      .replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;')
      .replace('#include <aomap_fragment>',petals(name)?'reflectedLight.indirectDiffuse*=(min(1.,lit1.z*1.05)+.18)*vec3(1.17,.95,.87);':`reflectedLight.indirectDiffuse*=canopy.y*min(1.,lit1.z*1.15+.03)*pow(lit1.z*2.9+.03,gaps.y-1.)*${filtered('lit1.z*(1.-.65*stem_)')};`)
    }
-   Object.assign(mat,{defines:{THROUGH:petals(name)?'vec3(1.10,.98,1.03)':`(vec3(1.25,1.35,.62)*${lit(name)})`,UMBRELLA:Number(/^stone[01]/.test(name))}})
+   Object.assign(mat,{defines:{...(dense(name)?{DENSE:1}:{}),THROUGH:petals(name)?'vec3(1.10,.98,1.03)':`(vec3(1.25,1.35,.62)*${lit(name)})`,UMBRELLA:Number(/^stone[01]/.test(name))}})
    mat.customProgramCacheKey=()=>'crown'+sides+roof+(petals(name)||name.startsWith('blossom')&&'white')+(name==='bush0')+name.startsWith('roman')+dense(name)+twoTone(name)+/^(cypress[01]|bush|stone[01])/.test(name)+(e.metres[0]>7)
    const m=new T.Mesh(g,mat);dissolve(m,mat);m.name=look.name+' · '+name+(roof?' from above':'');m.frustumCulled=false;m.userData.trees=n;m.userData.species=name;s.meshes.push(m);onlyWhere(m,s,g)
    if(!roof&&shade){

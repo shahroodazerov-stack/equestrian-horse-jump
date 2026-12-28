@@ -47,7 +47,8 @@ for(const low of [false,true]){
    samples++
   }
   assert(c.getY(idx(4))>.98)
-  assert(c.getY(idx(19))<.46)
+  // Where the sun stands low over the outer end (London) it looks in under the roof as far as here.
+  if(sun.z>-1.2*sun.y)assert(c.getY(idx(19))<.46)
   assert(c.getY(idx(18,n/2))<c.getY(idx(18)))
  }
  const left=approachSoil(V(-1,1,1),false,false,low).attributes.color

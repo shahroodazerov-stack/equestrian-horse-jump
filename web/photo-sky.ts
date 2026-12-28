@@ -128,7 +128,7 @@ export function loadPlate(id:number){
 const fineOf:Record<number,string>={1:'kloofendal_48d_partly_cloudy',12:'kloofendal_48d_partly_cloudy',14:'-kloofendal_48d_partly_cloudy',5:'sunflowers',18:'-sunflowers',13:'kloppenheim_03',22:'farm_field',44:'kloppenheim_05',10:'kloofendal_38d_partly_cloudy',19:'-kloofendal_38d_partly_cloudy',45:'rosendal_plains_2',46:'clarens_midday',47:'pansy_shell_bank',52:'autumn_field_high_cloud',49:'hay_bales',51:'horn-koppe_spring'}
 const fineTop=33.75/90,fines=new Map<string,Promise<HTMLImageElement|undefined>>()
 export function loadFine(id:number){
- const name=fineOf[id]?.replace('-','');if(!name||typeof Image==='undefined')return Promise.resolve(undefined)
+ const name=fineOf[id]?.replace(/^-/,'');if(!name||typeof Image==='undefined')return Promise.resolve(undefined)
  if(!fines.has(name))fines.set(name,new Promise(done=>{const img=new Image();img.onload=()=>void img.decode().then(()=>done(img),()=>done(undefined));img.onerror=()=>done(undefined);img.src='./sky/fine/'+name+'.webp'}))
  return fines.get(name)!
 }
