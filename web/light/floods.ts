@@ -50,7 +50,7 @@ export const floods:Record<string,Floods>={
   mast(45,-69.2,47.8,14,-20,1.5,6900,[-28,-44,.48],[28,44,1]),mast(40,81.9,50,14,20,1.6,6400,[-28,44,.67],[20,44,.09],[28,-44,.89])]},
  // Baji Koen: eight steel poles of 33.5 m round the main ring, put up for the summer of 2021, when the finals were jumped from seven in
  // the evening. White light from all sides, the sand as bright as by day. web/arena/tokyo.ts draws the poles.
- tokyo:{star:.22,shut:true,key:1,rim:5,strength:[4.8,3.0],ground:1.4,aim:[.62,.90],open:.49,white:.88,beam:39,field:68,sand:[.70,.725,.70],list:[
+ tokyo:{star:.22,shut:true,key:1,rim:5,strength:[4.8,3.0],ground:1.4,aim:[.62,.90],open:.53,white:.88,beam:39,field:68,sand:[.70,.725,.70],list:[
   mast(54.4,-65,33.5,0,8,1,5700,[-28,-44,.54],[-28,44,.30],[28,-44,.18]),mast(74,-42.6,33.5,0,8,1.3,5600,[-28,44,.99],[28,-44,.33]),
   mast(71.5,57.4,33.5,0,8,1.2,5800,[20,-28,.91],[28,44,.34]),mast(37,70,33.5,0,8,1,5600,[-20,-44,.47],[-20,44,.33],[28,44,.19]),
   mast(-35.5,71.4,33.5,0,8,1,5500,[-28,44,.22],[4,-44,.44],[20,44,.38]),mast(-76,49,33.5,0,8,1.4,5700,[-28,44,.37],[4,-44,.78],[12,-44,.23]),

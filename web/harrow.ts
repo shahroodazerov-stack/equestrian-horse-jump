@@ -85,7 +85,7 @@ export type Lie={loose?:number,crumbs?:number,damp?:number,comb?:number,swept?:n
 const lies:Record<string,Lie>={
  bercy:{loose:1,crumbs:1},palexpo:{loose:.55,crumbs:.6},doha:{loose:1,crumbs:.75,damp:.7,comb:.5,swept:.3},london:{loose:1,crumbs:.12,damp:.2,comb:1,pits:.8},stockholm:{loose:1,crumbs:.25,damp:.35,comb:.4,swept:.12,pits:1},
  monaco:{loose:1,crumbs:.05,damp:.2},ramatuelle:{loose:.95,crumbs:.1,comb:.25,damp:.35},barcelona:{loose:.8,crumbs:.15,comb:.2},vejer:{loose:.9,crumbs:.15,comb:.3},cascais:{loose:.8,crumbs:.1},
- shanghai:{comb:.42,loose:.62,crumbs:.14,pits:.42,clod:.34,shade:[1.02,1,.97]},tokyo:{comb:.66,loose:.8,crumbs:.10,pits:.32,clod:.26,shade:[1.04,1,.94]},sydney:{comb:.34,loose:.9,crumbs:.30,pits:.75,clod:.6},alula:{comb:.12,loose:1,crumbs:.12,pits:.65,clod:.4},
+ shanghai:{comb:.42,loose:.62,crumbs:.14,pits:.42,clod:.34,shade:[1.02,1,.97]},tokyo:{comb:.66,loose:.8,crumbs:.10,pits:.32,clod:.26,shade:[1.04,1,.94]},sydney:{comb:.34,loose:.9,crumbs:.26,pits:.46,clod:.42},alula:{comb:.12,loose:1,crumbs:.12,pits:.65,clod:.4},
  // Fine, rolled and watered between two horses; the ring of the Kralingse Bos is trodden and has bits of bark in it.
  versailles:{loose:.55,crumbs:.06,damp:.16},rotterdam:{loose:.86,crumbs:.42,damp:.30,lump:[.47,.345,.26]},
  newyork:{loose:.62,crumbs:.12,damp:.12,comb:.5,shade:[.90,1,1.12],clod:.35},wellington:{loose:.68,crumbs:.12,damp:.3,comb:.4,clod:.40},miami:{loose:.18,crumbs:.04,damp:.2,comb:.5,clod:.12},rio:{loose:.8,crumbs:.2,damp:.3,comb:.3,clod:.4}

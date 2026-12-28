@@ -54,7 +54,7 @@ const day:typeof s=(sun,tint,sky,...rest)=>s(sun,tint,+(sky*lessSky).toFixed(3),
 export const spots:Record<string,Spot>={
  // Half past ten in July, before the wind gets up: not a cloud over Attica. The sun stands ahead on the left and
  // reaches under the long roof as far as the walk, so the lower rows are bright and the upper ones lie in an open shade.
- athens:{plate:20,turn:0,sun:[-45,46],rig:day(5.8,[1.05,1,.93],1.75,1.10,.0006,{pale:0,milk:-.45,clear:.7,even:.6,round:1.1}),clouds:false,mood:{contrast:1.0,blue:138,open:1.0,nook:.72,film:[.40,.85,.055,.86]}},
+ athens:{plate:20,turn:0,sun:[-45,46],rig:day(5.4,[1.05,1,.93],2.2,1.10,.0014,{pale:.2,milk:.30,clear:.5,even:.5,round:1.1}),clouds:false,mood:{contrast:1.0,blue:206,open:1.0,nook:.46,film:[.52,.85,.036,.86],bed:[2.2,1.7,1.4],canopy:[.95,2.0,1.2,.003],gaps:[1.5,1.5],sap:[.80,.82,.88]}},
  // Half past three on a Sunday in July, when the Grand Prix is ridden. Fair-weather clouds over the Soers. The sun stands high on the left
  // over the vaults of that side, so the public under the long roof at the gate sits in deep shade behind a ring in the light.
  aachen:{plate:45,turn:0,sun:[-62,54],rig:day(5.6,[1.04,1,.93],2.3,1.58,.0006,{relief:1,glare:1.05,even:.5,round:1.15,milk:.55,wooded:1}),clouds:[.30,.62,64],mood:{most:.90,nook:.55,canopy:[1.15,5.2,4.5,.005],gaps:[1.4,1.3],fill:.46,balance:[1.015,.985,1.085],film:[.60,.85,.032,.86],blue:210}},
@@ -140,17 +140,17 @@ export const spots:Record<string,Spot>={
  rio:{plate:51,turn:70,sun:[30,38],rig:day(5.8,[1.05,1,.93],1.2,1.40,.0008,{polar:.6,relief:1.05}),clouds:false,damp:.12,sand:[.79,.87,1.12],low:[.0005,30],mood:{most:.90,fill:.60,contrast:1.10,blue:192,open:1.07,bed:[1.25,1.1,1.15],canopy:[2.0,1.5,2.1,.010],sap:[.74,.84,.80]}},
  // Five in the afternoon in October. The sun comes over the stand on the left onto the whole ring, the lanterns are
  // lit, and the red of pavilion, roofs and lanterns stands before pale sand and a light sky.
- shanghai:{plate:51,turn:0,sun:[-128,55],rig:day(2.6,[1.01,1,.99],4.3,1.30,.0011,{pale:.85,milk:.42,white:.8,clear:.1}),clouds:false,veil:.4,mood:{blue:224,film:[.65,.85,.030,.86],contrast:1.10,under:.25,nook:.62,bed:[1.35,1.1,1.15],canopy:[.8,1.7,1.4,.002]}},
+ shanghai:{plate:51,turn:0,sun:[-128,55],rig:day(3.1,[1.01,1,.99],3.75,1.28,.0011,{pale:.85,milk:.42,white:.8,clear:.1}),clouds:false,veil:.4,mood:{blue:224,film:[.65,.85,.030,.86],contrast:1.10,under:.25,nook:.62,bed:[1.35,1.1,1.15],canopy:[.8,1.7,1.4,.002]}},
  // Noon at the end of July: the sun is almost overhead, a little behind the left shoulder, so the great stand on the right lies
  // in the light and everything stands on its own short shadow. Heaped summer cloud all round the horizon.
  tokyo:{plate:14,turn:24,sun:[-128,70],rig:day(4.1,[1.03,1,.96],3.7,1.18,.0008,{pale:.4,white:.95,milk:.30,clear:.4}),clouds:[.16,.60],mood:{blue:198,film:[.30,.85,.055,.86],canopy:[1.2,4.3,4.4,.005],sap:[1.04,1,.86]}},
  // Two in the afternoon in October, dry and clear, a white sun half way up on the right. What lies far off beyond the paddocks is a
  // little paler with dust.
- sydney:{plate:44,turn:0,sun:[122,56],rig:day(4.5,[1.05,1,.92],1.65,1.14,.0004,{polar:-.10,pale:.30,clear:.5}),clouds:false,mood:{film:[.30,.85,.050,.85],contrast:1.06,blue:166,canopy:[1.0,2.5,2.4,.004],sap:[.63,.64,.80]}},
+ sydney:{plate:44,turn:0,sun:[122,56],rig:day(4.5,[1.05,1,.92],1.65,1.14,.0004,{polar:-.10,pale:.30,clear:.5,milk:.14}),clouds:false,mood:{film:[.34,.85,.044,.85],contrast:1.06,blue:194,canopy:[1.0,2.5,2.4,.004],sap:[.63,.64,.80]}},
  // The last minutes of sun on the rock. The sky over the desert is violet by then, and so is the
  // shade in the ring: nothing of its colour is lost on the way down. The rock throws the sun back
  // into it, warm, and the bowls of fire (nightfall.ts) light the sand round them.
- alula:{plate:16,turn:0,sun:[-61,33],rig:day(5.4,[1.06,1,.91],1.75,1.20,.0003,{milk:-.9,clear:.3,even:.3}),clouds:false,round:[.36,.28,.19],mood:{film:[.15,.85,.055,.79],contrast:1.08,blue:150,canopy:[1.0,1.5,1.4,.003],sap:[.82,.74,.72]}},
+ alula:{plate:16,turn:0,sun:[-61,33],rig:day(5.4,[1.06,1,.91],1.75,1.20,.0003,{milk:-.45,clear:.3,even:.3}),clouds:false,round:[.36,.28,.19],mood:{film:[.20,.85,.046,.79],contrast:1.05,blue:176,canopy:[1.0,1.5,1.4,.003],sap:[.82,.74,.72]}},
  // The mistral has swept the gulf. The sky is deep, the hills are close, and a sun half way down from the side
  // stands in every sail and draws each hoofprint.
  ramatuelle:{plate:16,turn:0,sun:[146,52],sand:[.635,.625,.61],rig:day(5.8,[1.05,1,.94],1.5,1.50,.00035,{relief:1,glare:1.1,even:.5,round:1.1}),clouds:false,mood:{most:.90,nook:.55,blue:168,film:[.15,.85,.055,.89],contrast:1.12,fill:.62,open:1.14,sky:.96,canopy:[1.5,.50,1.5,.003],sap:[1.08,1,2.0]}},
