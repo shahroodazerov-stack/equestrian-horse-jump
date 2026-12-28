@@ -203,6 +203,7 @@ def survey(src, tiles, out, name, plan):
         if t.get('waterway') in ('river', 'stream', 'canal', 'ditch', 'drain') and not t.get('tunnel'): water.append(l.buffer(dict(river=9, canal=7, stream=1.1).get(t['waterway'], .8), cap_style=2).intersection(extent))
     water = unary_union([w.buffer(0) for w in water if not w.is_empty]) if any(not w.is_empty for w in water) else Polygon()
     water = water.difference(box(-W - 24, -L - 24, W + 24, L + 24) if rail is None else rail.buffer(2)) if not water.is_empty else water
+    if s.get('dry'): water = Polygon()      # ponds and pools nobody sees from the ring: without them no sheet of water runs on to the horizon
     if not water.is_empty: water = water.simplify(.6)
     # Ground cover, painted from the widest use to the narrowest.
     im = Image.new('RGB', (PIX, PIX), tuple(s.get('base', (0, 255, 0)))); d = ImageDraw.Draw(im); px = PIX / (2 * HALF)

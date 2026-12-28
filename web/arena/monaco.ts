@@ -1,6 +1,7 @@
 // Monaco, Port Hercule: the ring of the summer show as it stands on the lower quay between the water
 // and the road under the boulevard. Measured in aerial pictures and in those the show took from the
 // air; docs/venues/monaco.md has the sizes. x runs from the water to the town, -z to the Rascasse.
+import * as T from 'three'
 import type {Corner} from '../../content/small'
 import {barrier,facing,leafy,lorry} from './real/bits'
 import {boats,moor,type Berth} from './real/boats'
@@ -126,8 +127,15 @@ function house(k:Work,s:Stage){
  dining(k,f,{u0:.5,u1:L-.4,o0:-.7,o1:-8.6,v:v1,rows:3,w:1.9,gap:1.0,full:.85,seed:131,stand:.10,waiters:3});dining(k,f,{u0:.5,u1:L-.4,o0:-.6,o1:-9.6,v:v2,rows:4,w:1.9,gap:1.0,full:.8,seed:137,stand:.12,waiters:4})
  // Brass lamps with candle bulbs hang from the masts.
  for(const u of [L*.27,L*.5,L*.74])for(const o of [-2.6,-6.6])candles(b,s,f.at(u,v2+3.0+(top(u,o)-v2-3.0)*.12,o),low)
+ if(s.night)redRoof(s,f,L,d,top,L/4)
  // White cloth over the stair, the carpet goes up it.
  const g=f.turned(0,0,-d/2,-PI/2);stairs(k,g.at(5.6,0,1.15),g.at(-1.4,v2,1.15),1.7,paint('canvas',carpet));for(const o of [.2,2.1])b.quad(pvc(),...slope(g,5.7,-1.5,v2,o));for(const o of [.2,2.1])b.quad(pvc(),...slope(g,5.7,-1.5,v2,o).reverse() as [P3,P3,P3,P3]);g.box(paint('canvas',carpet),-4.4,-1.4,v2-.15,v2,.2,2.1,'')
+}
+// After dark they turn lamps with a red gel up into the cloth. One sees it from the ring as a red ceiling, strongest over each lamp.
+function redRoof(s:Stage,f:Face,L:number,d:number,at:(u:number,o:number)=>number,every:number){
+ const pos:number[]=[],col:number[]=[],m=s.low?10:26,n=s.low?5:10;for(let i=0;i<=m;i++)for(let j=0;j<=n;j++){const u=.15+(L-.3)*i/m,o=-.15-(d-.3)*j/n,p=f.at(u,at(u,o)-.12,o);pos.push(...p);const q=abs(((u/every+.5)%1+1)%1-.5)*every,a=.05+.62*Math.exp(-(q*q)/2.2-((o+d*.55)**2)/16)+.26*Math.exp(-(q*q)/9)*(j/n);col.push(a*(.82+.1*lot([i,j,9])),a*.075,a*.085)}
+ const idx:number[]=[];for(let i=0;i<m;i++)for(let j=0;j<n;j++){const a=i*(n+1)+j;idx.push(a,a+n+1,a+1,a+1,a+n+1,a+n+2)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals()
+ const mesh=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,blending:T.AdditiveBlending,transparent:true,depthWrite:false}));mesh.name='Red light in the cloth';s.root.add(new T.Group().add(mesh)) // in a group: the bake of the stands' shade must not take it
 }
 const slope=(g:Face,a:number,c:number,h:number,o:number):[P3,P3,P3,P3]=>[g.at(a,.02,o),g.at(a,1.05,o),g.at(c,h+1.0,o),g.at(c,.02,o)]
 function candles(b:Body,s:Stage,p:P3,low:boolean){
@@ -163,7 +171,7 @@ function draped(k:Work,f:Face,u0:number,u1:number,v:number,o:number,h:number){
 function patrons(k:Work,s:Stage,lens:Lens[]){
  const {b,low}=k,{f,L,yaw}=facing(b,[20.6,-9.6],[39.4,43.4],up),d=16.5,T=paint('canvas',0x84141d),n=8
  deck(k,f,{u0:.1,u1:L-.1,d:d-.3,h:.16,legs:false,top:T,o:-.1})
- hall(k,f,{u0:0,u1:L,d,v:0,h:4.3,rise:2.5,bay:L/n,roof:'along',sides:'owww',post:paint('steel',0xf0f0ec),hem:.42,gable:'w'})
+ const roof=hall(k,f,{u0:0,u1:L,d,v:0,h:4.3,rise:2.5,bay:L/n,roof:'along',sides:'owww',post:paint('steel',0xf0f0ec),hem:.42,gable:'w'});if(s.night)redRoof(s,f,L,d,roof,L/n)
  // Three steps, each with its red front.
  for(const [i,o] of [[1,-5.4],[2,-10.6]] as const){const h=.16+.85*i;f.box(T,.3,L-.3,.16,h,-d+.3,o,'kb');draped(k,f,.4,L-.4,h,o+.05,.72)}
  for(let i=0;i<3;i++){const g=[[.4,L*.243],[L*.255,L*.80],[L*.812,L-.4]][i];draped(k,f,g[0],g[1],.16,.02,1.12)}

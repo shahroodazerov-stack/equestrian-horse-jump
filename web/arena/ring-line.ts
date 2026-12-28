@@ -13,7 +13,7 @@ const strokes:Record<string,P2[][]>={
  F:[[[0,0],[0,1],[1,1]],[[0,.53],[.82,.53]]],I:[[[.5,0],[.5,1]]],N:[[[0,0],[0,1],[1,0],[1,1]]],H:[[[0,0],[0,1]],[[1,0],[1,1]],[[0,.52],[1,.52]]],
  D:[[[0,0],[0,1],[.62,1],[1,.74],[1,.26],[.62,0],[0,0]]],E:[[[1,0],[0,0],[0,1],[1,1]],[[0,.53],[.80,.53]]],P:[[[0,0],[0,1],[.74,1],[1,.86],[1,.62],[.74,.48],[0,.48]]],V:[[[0,1],[.5,0],[1,1]]],L:[[[0,1],[0,0],[1,0]]],O:[[[.26,0],[0,.22],[0,.78],[.26,1],[.74,1],[1,.78],[1,.22],[.74,0],[.26,0]]],
  M:[[[0,0],[0,1],[.5,.42],[1,1],[1,0]]],Z:[[[0,1],[1,1],[0,0],[1,0]]],G:[[[1,.82],[.76,1],[.24,1],[0,.80],[0,.20],[.24,0],[.76,0],[1,.20],[1,.46],[.58,.46]]],C:[[[1,.82],[.76,1],[.24,1],[0,.80],[0,.20],[.24,0],[.76,0],[1,.18]]],B:[[[0,0],[0,1],[.70,1],[.95,.87],[.95,.65],[.70,.52],[0,.52]],[[.70,.52],[1,.38],[1,.14],[.74,0],[0,0]]],
- J:[[[.86,.84],[.86,.20],[.66,0],[.26,0],[.06,.20]]],
+ J:[[[.86,1],[.86,.20],[.66,0],[.26,0],[.06,.20]]],
  'É':[[[1,0],[0,0],[0,.84],[1,.84]],[[0,.45],[.80,.45]],[[.42,.97],[.74,1.12]]],'Å':[[[0,0],[.5,.84],[1,0]],[[.2,.30],[.8,.30]],[[.38,.94],[.5,1.10],[.62,.94],[.38,.94]]],
 }
 function word(k:Craft,text:string,mat:Mat,x:number,y:number,z:number,w:number,h:number,down=false){
@@ -67,7 +67,7 @@ const towns:Record<number,string>={6:'MONACO',28:'PAMPELONNE',29:'CASCAIS',18:'F
 // By the row of the arena.
 const kinds='stele column timber lantern stele column block lantern pylon column brick column column mast brick pylon timber mast block coral pylon pylon stele coral lantern pylon timber stele block block block block'.split(' ')
 // What crowns the post of a flag, and its paint: white, or the paint of the show.
-const crowns='ball ball cone spear ball ball disc spear disc spear disc ball ball ball disc disc cone ball cone ball disc disc cone ball spear disc cone cone disc disc ball ball'.split(' ')
+const crowns='ball ball cone spear ball ball disc spear disc spear disc ball ball ball disc disc cone ball disc ball disc disc cone ball spear disc cone cone disc disc disc disc'.split(' ')
 const outfit=(root:T.Object3D,low:boolean,seed:number,at:T.Matrix4,make:(k:Craft)=>void)=>{
  const lot=ringLot(root);if(!lot)return false
  const k=new Craft(low,seed,low?.3:.7);make(k);root.updateWorldMatrix(true,false);lot.craft.take(k,at.premultiply(root.matrixWorld));return true

@@ -20,7 +20,9 @@ for(const site of stops.keys()){
  assert(!names.has(h.name),at+': the house has a ring already');names.add(h.name)
  assert.equal(all.length,5,at);assert(all.every(s=>s.paper===h.paper&&s.ink===h.ink),at+': a board in a colour of its own')
  if(!seen.some(c=>apart(c,h.paper)<.05))seen.push(h.paper)
- // The town stands in one place. Everywhere else is the name of the house.
+ // The town stands in one place. Everywhere else is the name of the house. A ring that is built after its photographs hangs its own boards
+ // (web/arena/real/ribbon.ts), in the order in which they hang there.
+ if(stops[site].real)continue
  const f=floorAt(site),town:string[]=[]
  for(let side=0;side<4;side++)for(const {count} of enclosure(side,f.gate,f))for(let j=0;j<count;j++)if(!hedged(stock(site),j,count)&&bandOf(site,side,j,count)>3)town.push(side+' '+j)
  assert(town.length>1&&town.length<5&&town.every(t=>t[0]==='0'),at+': the firms of the town stand at '+town)

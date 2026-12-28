@@ -213,7 +213,7 @@ const waves:Fill=({k,w,F})=>{
  const row=(c:number,h:number,z:number,p:number)=>{const n=k.low?18:36,top=Array.from({length:n+1},(_,i):P2=>{const u=i/n;return [w-2*w*u,h*(.78+.20*Math.abs(cos(PI*(u*2*w/.62+p))))]});k.cut(painted(c,{rough:.42,wear:.35}),[[-w,.03],[w,.03],...top],z,.02,{b:.002})};const h=Math.min(F,.50);row(0x2a63ad,h*.72,.09,0);row(0xf2f1ea,h*.86,.05,.33);row(0xe3bd35,h,.01,.66);for(const x of [-w*.66,w*.70])k.box(white,x,.02,.03,.08,.04,.42,{b:.005})
 }
 // A long white box that leans back, the town along it.
-const trough:Fill=({k,w,F,site})=>{const h=Math.min(F,.56);k.in(0,0,.02,()=>{k.box(white,0,h/2+.004,-.10,2*w-.04,h,.20,{b:.008});k.face(print(site,'town',false),0,h*.52,.0015,Math.min(1.9,2*w*.72),Math.min(1.9,2*w*.72)*h*.92/2.0)},{rx:-.04})}
+const trough=(name='town'):Fill=>({k,w,F,site})=>{const h=Math.min(F,.56);k.in(0,0,.02,()=>{k.box(white,0,h/2+.004,-.10,2*w-.04,h,.20,{b:.008});k.face(print(site,name,false),0,h*.52,.0015,Math.min(1.9,2*w*.72),Math.min(1.9,2*w*.72)*h*.92/2.0)},{rx:-.04})}
 
 // ---- which show wears what ----
 const tourLooks:readonly Look[]=[
@@ -230,13 +230,13 @@ const epiLooks:readonly Look[]=[
 // Cascais: white and navy, one in the grey of a car maker, the aqueduct of the town, and between them the club's own
 // timber: garden trellis, green mesh, chestnut logs, bowed frames with orange laths.
 const possoloLooks:readonly Look[]=[
- look(pillar,'wwwwwwwww',[W,0x6f757b,W],arches),look(hung(N),'nwnnnnnwn',[N,W,W]),look(trellis,'wwwwwwwww',[W,0x9fb7a2,W]),look(rings(0xb9bfc4),'ccccccccc',[W,0x141519,W],trough),look(chest(N),'nnwnnnwnn',[N,W,W],swell(N)),
- look(logs,'nwwnnwwnn',[0x9a5626,W,N]),look(waist(N,true),'nwnnnnnwn',[N,W,W]),look(mesh(0x1f4a34),'wewwwwwew',[0x1f4a34,W,0xd9651f]),look(rings(0x8fb3cf,.42),'wwnwwwnww',[W,N,W],trough),look(bower(0xd9691c),'ewwewewwe',[0x1f4a34,W,0xd9691c],hurdle(0xd9691c)),
+ look(pillar,'wwwwwwwww',[W,0x6f757b,W],arches),look(hung(N),'nwnnnnnwn',[N,W,W]),look(trellis,'wwwwwwwww',[W,0x9fb7a2,W]),look(rings(0xb9bfc4),'ccccccccc',[W,0x141519,W],trough()),look(chest(N),'nnwnnnwnn',[N,W,W],swell(N)),
+ look(logs,'nwwnnwwnn',[0x9a5626,W,N]),look(waist(N,true),'nwnnnnnwn',[N,W,W]),look(mesh(0x1f4a34),'wewwwwwew',[0x1f4a34,W,0xd9651f]),look(rings(0x8fb3cf,.42),'wwnwwwnww',[W,N,W],trough()),look(bower(0xd9691c),'ewwewewwe',[0x1f4a34,W,0xd9691c],hurdle(0xd9691c)),
  look(hung(N,'guild','guild'),'nwwnwnwwn',[N,W,W]),look(waist(0x1d3f8a),'wnwwnwwnw',[N,W,W])
 ]
 // Falsterbo: the show's own white and gold, the colours of a painter, the lighthouse and its water, clipped box in green and white.
 const heathLooks:readonly Look[]=[
- look(sheaf,'wwnywwynw',[W,N,Z]),look(blocks(0),'wcywrwbcw',[0x17181b,Y,B]),look(steps_,'wgwwgwwgw',[0x1f4a34,W,W]),look(tablet,'gwwgwgwwg',[0x1c5138,Y,W]),look(board('crest',.27,1.05),'wnwwnwwnw',[W,Z,N],trough),look(beacon,'wwbwywbww',[B,Y,W],waves),
+ look(sheaf,'wwnywwynw',[W,N,Z]),look(blocks(0),'wcywrwbcw',[0x17181b,Y,B]),look(steps_,'wgwwgwwgw',[0x1f4a34,W,W]),look(tablet,'gwwgwgwwg',[0x1c5138,Y,W]),look(board('crest',.27,1.05),'wnwwnwwnw',[W,Z,N],trough('bandTown')),look(beacon,'wwbwywbww',[B,Y,W],waves),
  look(flask,'cwwcwcwwc',[0x17191b,W,0x9dbcae]),look(lances,'rwbwrwbwr',[R,B,W]),look(dial(N),'wnwwwwwnw',[N,W,W]),look(slots(0xd2301f),'rwwrwrwwr',[R,W,W]),look(buttress(0x1f5138),'ewwewewwe',[0x1f5138,W,W]),look(lattice_,'wwewwweww',[W,0x3d7d62,W])
 ]
 export type Show={looks:readonly Look[]}

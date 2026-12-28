@@ -73,9 +73,9 @@ const uprights:string[]=['b','xntb','kxnb','bnxi','pnxb','ixnb','nnnn','xbit',
  // Geneva London Hickstead Versailles Chantilly La Baule Hamburg Stockholm
  'tabx','xbni','nbxk','ibxn','bxni','bnxt','tnax','nxab',
  // St. Gallen Rotterdam Falsterbo Wellington Miami New York Mexico Rio
- 'knxb','txab','nbkx','xnbt','xtab','tixn','xnbt','btxn',
+ 'knxb','txab','nbnn','xnbt','xtab','tixn','xnbt','btxn',
  // Shanghai Tokyo Sydney AlUla Saint-Tropez Cascais Vejer Barcelona
- 'xint','nxbk','tnbk','pxnb','nnnn','nnnn','bxnt','xtnb'
+ 'xint','nxbk','tnbk','pxnb','nnnn','nnnn','nnbn','nnnn'
 ]
 export const makeOf=(d:Design):Make=>{
  const u=uprights[d.site]??'b';if(d.giant)return 'b';if(d.wing==='S')return u[0] as Make

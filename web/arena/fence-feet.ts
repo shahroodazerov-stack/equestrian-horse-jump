@@ -41,16 +41,21 @@ const cut:Slot[][]=[
 const nursery=[31],beds:Slot[][]=(['mass','spill','shrub','stems'] as const).map((a,i):Slot[]=>[[a,.66,.72,1.24,.10-.06*i],['bush',1.52,.10-.12*i,1.04],[a,.74,-.70,1.10,-.08],['filler',1.42,.74,1.06],['filler',.30,-.62,.92],['tall',1.70,-.62,1.06],[a,1.62,.70,.86,.5]])
 // Before a pool there are no poles to look at, so the front corners carry it all.
 const water:Slot[]=[['spill',.62,.42,1,.10],['filler',.42,-.10,.94],['tall',1.06,-.34,.86],['stems',.62,-.74,.90],['filler',1.26,.34,.84],['filler',.46,-1.24,.92],['shrub',.96,-1.24,.72]]
+// In a ring half as wide as a field the track, or the way to another fence, often takes the ground of a whole group. There one or two small tubs
+// stand close under the wing.
+const small:Slot[]=[['filler',.44,.56,.86],['stems',.42,-.58,.84],['mass',.62,.60,.84,.05],['filler',.36,-.56,.80],['mass',.60,-.62,.80,-.05],['filler',.34,1.02,.76],['shrub',.42,-1.02,.76],['low',-.20,.60,.90]]
 const dice=(a:number,b:number,c:number)=>{const q=sin(a*12.9898+b*78.233+c*37.719)*43758.5453;return q-Math.floor(q)}
 // Metres ahead of a fence and to its right.
 export const across=(g:Gate,x:number,v:number):[number,number]=>{const a=x-g.p[0],b=v-g.p[1];return [a*g.d[0]+b*g.d[1],a*g.d[1]-b*g.d[0]]}
 export function feetOf(c:Course):Foot[]{
  const jumps=c.g.filter(g=>g.k===1||g.k===2),floor=floorOf(c),site=c.circuit?.site??0,out:Foot[]=[],set:Plant[]=[]
  const free=(g:Gate,x:number,v:number,r:number,low:boolean)=>open(floor,x,-v)>r+.55
-  &&!c.route.some(p=>hypot(x-p[0],v-p[1])<r+(low?1.18:1.46))
+  &&!c.route.some(p=>hypot(x-p[0],v-p[1])<r+(low||floor.tight?1.18:1.46))
   &&!c.g.some(o=>{
    if(o===g)return false
    const [a,s]=across(o,x,v),wide=abs(s)-o.w/2,to=o.l??0
+   // In a narrow ring one fence stands before the next at five metres. What is no wider than its own wing takes nothing more from the way.
+   if(floor.tight&&o.k&&abs(across(g,x,v)[1])-g.w/2+r<1.2)return wide<1.9+r&&a>-1.3-r&&a<to+1.3+r
    // Its own wings and what stands at them, and the way to it and from it.
    return o.k?wide<1.9+r&&a>-1.3-r&&a<to+1.3+r||wide<.35+r&&a>-9&&a<to+7:wide<1.9+r&&a>-1.6-r&&a<1.6+r||wide<.4+r&&abs(a)<6
   })
@@ -83,7 +88,7 @@ export function feetOf(c:Course):Foot[]{
     const [x,v]=at(0);if(plants.some(p=>hypot(p.x-x,p.v-v)<.62*min(r+reach[p.role]*p.size,.6)))return
     plants.push({g,side,role,x,v,yaw:atan2(-g.d[0],g.d[1])+turn+(h?0:PI*2*q(5)),size:s,tone:q(6),out:far,z:deep})
    }
-   slots.slice(0,5+more).forEach(put)
+   slots.slice(0,5+more).forEach(put);if(floor.tight&&!pool&&plants.filter(p=>p.out+reach[p.role]*p.size<1.15).length<2)small.forEach((s,i)=>{if(plants.length<4)put(s,30+i)})
    // Along a spread stands one more, between the two planes.
    if(!pool&&g.l>.9&&side===(own%2?1:-1))put(['filler',.50,-g.l/2+.28,.92],19)
    if(!plants.length)continue

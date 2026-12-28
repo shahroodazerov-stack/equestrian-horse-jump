@@ -97,10 +97,10 @@ function bigRoof(k:Work,s:Stage){
 function ceiling(f:Face,at:(o:number)=>number,low:boolean,share:number){
  const us=steps(-60.5,59,low?40:120),os=steps(-13.4,-2.2,low?5:12),pos:number[]=[],col:number[]=[],idx:number[]=[],n=os.length
  us.forEach((u,i)=>os.forEach((o,j)=>{
-  pos.push(...f.at(u,at(o)-.09,o));let l=.15+.12*Math.exp(-(((o+3)/5)**2));for(const [q,z] of [[-57,-5.2],[-57,-8.4]] as const){const d=((u-q+3)%6+6)%6-3;l+=.62*Math.exp(-(d*d)/2.6-((o-z)**2)/3.4)}
+  pos.push(...f.at(u,at(o)-.17,o));let l=.15+.12*Math.exp(-(((o+3)/5)**2));for(const [q,z] of [[-57,-5.2],[-57,-8.4]] as const){const d=((u-q+3)%6+6)%6-3;l+=.62*Math.exp(-(d*d)/2.6-((o-z)**2)/3.4)}
   l*=share*(.90+.2*lot([i,j,31]));col.push(l*.86,l*.52,l*.235);if(i&&j){const a=(i-1)*n+j-1;idx.push(a,a+n,a+1,a+1,a+n,a+n+1)}
  }))
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();const m=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}));m.name='Lit boards of the roof';return m
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();const m=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}));m.name='Lit boards of the roof';return new T.Group().add(m)
 }
 
 // ---------------------------------------------------------------- the white canopies

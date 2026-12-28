@@ -51,10 +51,10 @@ export const northOf=(c:Pick<Course,'id'>)=>{const f=drawnFor(c.id);return f&&ba
 export const floorOf=(c?:Pick<Course,'id'|'circuit'|'home'>):Floor=>{const at=c&&!c.home?c.circuit?.site:undefined;return floorAt(at!==undefined&&(roomy(floorAt(at))||own(c!.id,at))?at:undefined)}
 // A hall that has become smaller has no room for the rounds that were ridden in it before.
 // They are shown in the open air, in a ring of the size they had: the same ride with the
-// same result, and another view behind it.
-const elsewhere:Record<number,number>={29:26,30:26,31:26,5:12,6:26,8:15,28:26},moved=new WeakMap<Course,Course>()
+// same result, and another view behind it. The lawn of Falsterbo has its corners cut off: the courses of today stay clear of them, the first ones did not.
+const elsewhere:Record<number,number>={18:26,29:26,30:26,31:26,5:12,6:26,8:15,28:26},moved=new WeakMap<Course,Course>()
 export function shownIn(c:Course):Course{
- const at=c.circuit,to=at&&!c.home&&floors[at.site]&&!own(c.id,at.site)?elsewhere[at.site]:undefined
+ const at=c.circuit,to=at&&!c.home&&floors[at.site]&&!own(c.id,at.site)&&!(at.site===18&&/^[a-z]+1\d\d(?!\d)/.test(c.id))?elsewhere[at.site]:undefined
  if(!at||to===undefined)return c
  let q=moved.get(c);if(!q)moved.set(c,q={...c,night:false,circuit:{site:to,mount:at.mount,sand:true}});return q
 }
