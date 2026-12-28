@@ -190,7 +190,10 @@ void Yard::step(World&w,f32 dt){
    const V3 lack=(l.to-b.at.p)*(1/most(left,.006f))-b.v;const f32 a=size(lack),cap=h->muscle/l.kg*s;b.v+=lack*(a>cap?cap/a:1);
   }
   w.step(s);strain(w,s);listen(w,s);
-  for(i32 i=0;i<h->room.legs;i++)if(legs[i].on){Leg&l=legs[i];const V3 g=w.given(l.part);if(size2(g)>0){l.got+=g;l.since=0;}}
+  for(i32 i=0;i<w.h->pairTop;i++){
+   const Pair&p=w.pair[i];if(!p.used||!p.on)continue;const bool a=w.part[p.a].kind==IsLeg;if(!a&&w.part[p.b].kind!=IsLeg)continue;Leg&l=legs[w.part[a?p.a:p.b].owner];
+   for(i32 t=p.first;t!=none;t=w.touch[t].next){const V3 g=w.touch[t].given;if(size2(g)>0){l.got+=g*(a?-1.f:1.f);l.since=0;}}
+  }
  }
  for(i32 i=0;i<h->room.legs;i++)if(legs[i].on)legs[i].behind=size(legs[i].to-w.body[legs[i].body].at.p);
  w.h->rules.slices=had;judge(w);

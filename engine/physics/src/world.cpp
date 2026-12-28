@@ -142,16 +142,27 @@ void World::neighbours(){
 }
 // How round a shape is where it is touched from the side n of its own space.
 static f32 roundAt(const Shape&s,V3 n){return s.kind==Kind::Ball||s.kind==Kind::Capsule?s.round:s.kind==Kind::Pole&&positive(n.x)<.7f?s.half.y:0;}
+constexpr f32 stirs=.0005f;// metres
 void World::ask(i32 i){
  Pair&p=pair[i];const Part&a=part[p.a];const Part&b=part[p.b];const Body&A=body[a.body];const Body&B=body[b.body];
  Pose pa=A.at*a.local,pb=B.at*b.local;
  // As far ahead as both can come nearer in this step. Beyond half their thickness the sweep looks after it.
  const f32 fast=(size(B.v-A.v)+size(A.w)*A.far*(A.role==Role::Fixed?0.f:1.f)+size(B.w)*B.far*(B.role==Role::Fixed?0.f:1.f))*span;
  const f32 margin=p.feels?0:within(fast,.02f,.25f)+a.margin+b.margin;
+ const Pose rel=inside(pa,pb);
+ if(p.kept&&p.on&&fast<.015f&&size2(rel.p-p.rel.p)<square(stirs)){
+  // They have hardly moved against each other since they were asked, so they touch in the same places. Only the gaps
+  // are worked out anew, from how things were then, so no error adds up. This is every wing and every brick that stands.
+  const Quat d=rel.q*back(p.rel.q);if((d.x*d.x+d.y*d.y+d.z*d.z)*4*square(most(least(A.role==Role::Fixed?huge:A.far,B.role==Role::Fixed?huge:B.far),.05f))<square(stirs)){
+   const V3 shift=rel.p-turn(d,p.rel.p);p.was=true;
+   for(i32 k=p.first;k!=none;k=touch[k].next){Touching&t=touch[k];const V3 na=unturn(pa.q,t.n);for(i32 m=0;m<t.count;m++){Held&o=t.at[m];o.gap=o.first+dot(turn(d,o.on)+shift-o.on,na);}}
+   return;
+  }
+ }
  Patch q[patches];i32 n;
  const bool flip=hollow(b.shape);
  if(p.hollow){n=flip?(hollow(a.shape)?0:touchHollow(b.shape,a.shape,inside(pb,pa),margin,q,patches)):touchHollow(a.shape,b.shape,inside(pa,pb),margin,q,patches);if(flip)swap(pa,pb);}
- else{eq::phys::touch(a.shape,b.shape,inside(pa,pb),margin,q[0],&p.hint);n=q[0].count>0;}
+ else{eq::phys::touch(a.shape,b.shape,rel,margin,q[0],&p.hint);n=q[0].count>0;}
  p.was=p.on;if(p.feels){p.on=n>0;return;}
  i32 had=p.first;p.first=none;i32*end=&p.first;f32 deepest=huge;
  const Frame f(pa);const V3 ca=flip?B.c:A.c,cb=flip?A.c:B.c;
@@ -161,7 +172,7 @@ void World::ask(i32 i){
   t.n=nn*s;t.count=q[k].count;t.part=q[k].part;t.pair=i;t.fresh=true;
   t.rub=root(a.stuff.rub*b.stuff.rub);t.bounce=most(a.stuff.bounce,b.stuff.bounce);t.roll=most(a.stuff.roll,b.stuff.roll);t.twist=most(a.stuff.twist,b.stuff.twist);t.soft=a.stuff.soft>0&&b.stuff.soft>0?least(a.stuff.soft,b.stuff.soft):most(a.stuff.soft,b.stuff.soft);t.drift=turn(pb.q,b.stuff.drift)-turn(pa.q,a.stuff.drift);
   for(i32 m=0;m<t.count;m++){
-   Held&o=t.at[m];const Spot&c=q[k].at[m];const V3 w=f*c.p,d=nn*(.5f*c.gap),x=w-d-ca,y=w+d-cb;o.a=flip?y:x;o.b=flip?x:y;o.ra=flip?rb:ra;o.rb=flip?ra:rb;o.on=c.p;o.gap=c.gap;o.jn=0;o.top=o.struck=0;deepest=least(deepest,c.gap);
+   Held&o=t.at[m];const Spot&c=q[k].at[m];const V3 w=f*c.p,d=nn*(.5f*c.gap),x=w-d-ca,y=w+d-cb;o.a=flip?y:x;o.b=flip?x:y;o.ra=flip?rb:ra;o.rb=flip?ra:rb;o.on=c.p;o.gap=o.first=c.gap;o.jn=0;o.top=o.struck=0;deepest=least(deepest,c.gap);
   }
   if(h->rules.warm)for(i32 z=had;z!=none;z=touch[z].next){
    Touching&g=touch[z];if(dot(g.n,t.n)<.95f)continue;
@@ -174,7 +185,7 @@ void World::ask(i32 i){
   }
  }
  while(had!=none){const i32 k=had;had=touch[k].next;touch[k].used=false;touch[k].next=h->touchFree;h->touchFree=k;}
- p.on=p.first!=none;(void)deepest;
+ p.on=p.first!=none;p.kept=!p.hollow;p.rel=rel;(void)deepest;
 }
 void World::meet(){
  // Whoever wakes up needs all of his touches in this very step, also those that have already been passed over: a pole

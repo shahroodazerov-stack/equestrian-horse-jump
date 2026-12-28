@@ -55,13 +55,13 @@ struct Body{
 struct Part{
  Shape shape;Pose local;Stuff stuff;f32 density,margin;u32 kind,meets;i32 family,body,leaf,next,owner;bool used,feels;
 };
-struct Held{V3 a,b,on;f32 gap,ra,rb;f32 jn,top,struck;};// a and b: the place from both middles of mass, in the world; on: in the space of part a. ra, rb: how round each is there. jn: newton seconds of one slice. top: the largest push of the step. struck: m/s, in the step in which they met
+struct Held{V3 a,b,on;f32 gap,first,ra,rb;f32 jn,top,struck;};// a and b: the place from both middles of mass, in the world; on: in the space of part a. first: the gap when they were asked. ra, rb: how round each is there. jn: newton seconds of one slice. top: the largest push of the step. struck: m/s, in the step in which they met
 struct Touching{
  V3 n;Held at[4];i32 count,part;f32 rub,bounce,roll,twist,soft;V3 drift;V3 rubbing,rolling;f32 twisting;V3 given;i32 pair,next;bool used,fresh;
 };
 // given: newton seconds that b got from a in the whole step, rubbing included.
 constexpr i32 patches=4;
-struct Pair{i32 a,b,next;i32 first;Hint hint;bool used,on,feels,hollow,was;u32 asked;};// a<b by part. on: they touch
+struct Pair{i32 a,b,next;i32 first;Hint hint;bool used,on,feels,hollow,was,kept;u32 asked;Pose rel;};// a<b by part. on: they touch. rel: how b lay for a when they were last asked, if kept
 
 struct Met{i32 a,b;V3 p,n;f32 speed;f32 force;};  // parts. speed towards each other, force: newton seconds that they gave each other in the step
 struct Now{i32 a,b;bool begins,feels;};
