@@ -2,9 +2,10 @@
 // poles, a tray of water, the block with the number, and what the gardener sets at both feet.
 import * as T from 'three'
 import type {Course} from '../../../content/courses'
+import {floorOf,inside} from '../../../content/small'
 import type {Design} from '../fence-style'
 import {planOf} from '../isle'
-import {Craft,iron,M,painted,type Mat,type P2} from '../fences-craft'
+import {Craft,M,painted,type Mat,type P2} from '../fences-craft'
 import {pic} from '../fences-paint'
 import {figure} from '../numbers'
 import {ringLot} from '../planters-lot'
@@ -12,7 +13,7 @@ import {Leaves} from '../planters-leaves'
 import type {Gear,Piece} from './gear'
 
 const {PI,cos,sin,max,min}=Math
-const steel=iron(0x17181a,{rough:.5,wear:.05}),white=0xf4f2ec
+const steel=painted(0x1b1c1e,{rough:.55,wear:.05}),white=0xf4f2ec
 // The panel: how wide, how high, how thick, and how far off the poles it begins.
 const W=.76,D=.10,gap=.022,round=.52
 type Sketch={k:Craft,l:Leaves}
@@ -39,9 +40,10 @@ function wing(k:Craft,site:number,p:Piece,side:number,w:number,z:number,H:number
  // The strip with its holes, white, as high as the panel, and the feet.
  const strip=print(site,'strip');k.box(painted(white,{wear:.3}),side*(w+.004),(H+.06)/2,z,.034,H-.07,.046,{b:0})
  for(const b of [1,-1])k.in(side*(w+.004),(H+.06)/2,z+b*.0242,()=>k.face(strip,0,0,0,.034,H-.09),{ry:b<0?PI:0})
- for(const u of [.10,W-.12]){k.box(steel,o(u),.028,z,.075,.056,.66,{b:.008});if(!low)for(const b of [-1,1])k.box(steel,o(u),.10,z+b*(D_/2+.035),.055,.10,.05,{b:.006,rx:b*.5})}
+ // Flat iron across the front, a strut to each side, and the bolts that everyone trips over.
+ for(const u of [.07,W-.09]){k.box(steel,o(u),.022,z,.05,.044,.92,{b:.004});if(!low)for(const b of [-1,1]){k.box(steel,o(u),.13,z+b*(D_/2+.115),.012,.032,.30,{b:0,rx:b*.72});k.box(steel,o(u),.052,z+b*.43,.085,.022,.05,{b:.003})}}
  // A small square flag on a wire: red to the right, white to the left.
- const f=painted(side>0?0xd0201c:white,{wear:.1});k.rod(steel,[o(.03),H-.02,z],[o(.03),H+.19,z],.005,.005,5);k.in(o(.03),H+.115,z,()=>{for(const b of [0,PI])k.face(f,side*.075*(b?-1:1),0,.002,.15,.13,{ry:b})},{ry:.18*side})
+ const f=painted(side>0?0xd0201c:white,{wear:.1});k.rod(steel,[o(.03),H-.02,z],[o(.03),H+.155,z],.004,.004,5);k.in(o(.03),H+.105,z,()=>{for(const b of [0,PI])k.face(f,side*.05*(b?-1:1),0,.002,.10,.09,{ry:b})},{ry:.18*side})
 }
 const letterbox=(k:Craft,site:number,m:Mat,x:number,y:number,z:number,w:number,h:number,d:number,ink:number,name:string)=>{k.box(painted(ink,{wear:.25}),x,y,z,w,h,d,{b:.006});for(const b of [1,-1])k.in(x,y,z+b*(d/2+.0015),()=>k.face(m,0,0,0,w-.004,h-.004),{ry:b<0?PI:0})}
 // What stands between the wings on the ground. F is how high it may be.
@@ -56,7 +58,9 @@ function filling(k:Craft,site:number,p:Piece,w:number,F:number){
   const h=F-.045,n=2,W_=2*w-.03
   for(let i=0;i<n;i++){const x=(i-(n-1)/2)*W_/n,m=print(site,p.face??'wall',[i/n,0,(i+1)/n,1]);k.box(painted(p.ink,{wear:.25}),x,h/2,0,W_/n-.004,h,.20,{b:0});for(const b of [1,-1])k.in(b*x,h/2,b*.1015,()=>k.face(m,0,0,0,W_/n-.006,h-.004),{ry:b<0?PI:0})}
   // Its coping comes in blocks that fall, white like the wall of a real ring.
-  for(let i=0;i<5;i++)k.box(painted(0xf1efe8,{wear:.3}),(i-2)*W_/5,F-.022,0,W_/5-.006,.044,.27,{b:.008});return
+  for(let i=0;i<5;i++)k.box(painted(0xe9e8e4,{wear:.15}),(i-2)*W_/5,F-.018,0,W_/5-.004,.036,.225,{b:.005})
+  // It stands on short timbers, black like its feet.
+  if(!k.low)for(const u of [-.42,-.14,.17,.44])k.box(steel,u*W_,.022,.10,.13,.044,.34,{b:.004});return
  }
  if(p.fill==='letters'){
   const h=F-.05,W_=2*w-.10,m=print(site,p.face??'letters');k.box(steel,0,.03,0,W_*.96,.05,.30)
@@ -72,23 +76,28 @@ function tray(k:Craft,w:number,deep:number){
  k.box(b,0,.012,z,2*x,.024,deep,{b:0});k.raw(M('glaze',0x2f86ee,{rough:.10,wear:0}),[-x+.05,.034,z+deep/2-.05,x-.05,.034,z+deep/2-.05,x-.05,.034,z-deep/2+.05,-x+.05,.034,z-deep/2+.05],[0,1,0,0,1,0,0,1,0,0,1,0],[0,1,2,0,2,3])
  for(const s of [-1,1]){k.box(b,0,.03,z+s*(deep/2-.025),2*x,.06,.05);k.box(b,s*(x-.025),.03,z,.05,.06,deep-.1)}
 }
-// A pot of long leaves. In the hall they were set down three and four together, white hydrangeas among them.
-const leaf=[new T.Color(.33,.355,.44),new T.Color(.25,.29,.34),new T.Color(.43,.44,.44)],milk=[new T.Color(1.35,1.34,1.28),new T.Color(1.28,1.29,1.18)]
-export function clump(k:Craft,l:Leaves,x:number,z:number,s:number,flowers:number){
- const r=l.r,n=Math.round((l.low?30:74)*(.85+.3*r())*min(1.15,s))
- // House ferns in their black pots. The young fronds stand in the middle, the old ones hang over the rim to the sand.
+// House ferns in black pots, as the florist lends them out by the hundred: from the middle the young fronds stand
+// up, the old ones hang over the rim down to the sand, and two pots grow into each other.
+const leaf=[new T.Color(.54,.49,.45),new T.Color(.34,.35,.35),new T.Color(.72,.61,.46),new T.Color(.44,.43,.43)],shady=leaf.map(c=>c.clone().multiplyScalar(.62)),milk=[new T.Color(1.32,1.31,1.27),new T.Color(1.26,1.27,1.18)]
+function fern(k:Craft,l:Leaves,x:number,z:number,s:number){
+ const r=l.r,n=Math.round((l.low?30:112)*(.88+.24*r())),lean=.10*(r()-.5),yaw0=r()*6.3
  for(let i=0;i<n;i++){
-  const t=(i+.5)/n,a=i*2.39996+r()*.8,rise=1.45-1.12*t+.26*(r()-.5),len=(.38+.18*r()+.06*t)*s,q=.02+.06*t
-  l.pinnate(x+q*sin(a),.15*s-.05*t,z+q*cos(a),len,(.060+.024*r())*s*(l.low?1.3:1),a,rise,(.75+.95*t)*(.8+.45*r()),{tint:leaf[(r()*3)|0],ao:.98-.28*t,sway:.16})
+  const t=(i+.5)/n,a=yaw0+i*2.39996+r()*.7,rise=1.44-1.10*t**.9+.30*(r()-.5)+lean*sin(a),len=(.37+.13*r()+.10*t)*s,q=.015+.085*t
+  l.pinnate(x+q*sin(a),.155*s-.05*t,z+q*cos(a),len,(.082+.022*r())*s*(l.low?1.35:1),a,rise,(.55+1.15*t)*(.75+.55*r()),{tint:l.low?shady[(r()*4)|0]:leaf[(r()*4)|0],ao:min(1,1.02-.30*t+.12*(r()-.5)),sway:.12})
  }
- k.turn(M('clay',0x1c1d1e,{rough:.7}),[[.10*s,0],[.13*s,.16*s],[.09*s,.16*s]],x,0,z,{n:l.low?6:9})
- // White hydrangeas, stuck in close together on one side of the middle.
- const w=r()*6.3
- for(let i=0;i<flowers;i++){
-  const a=i*2.4+w,q=(i?.085+.055*Math.sqrt(i):0)*s,R=(.066+.020*r())*s,px=x+q*cos(a)+.05*cos(w),pz=z+q*sin(a)+.05*sin(w),y=(.475+.05*r())*s-q*.42,N:[number,number,number]=[cos(a)*q*4.5,1,sin(a)*q*4.5]
-  l.low?l.knob('hydrangeas',px,y,pz,R,N,{tint:milk[i&1],sway:.1}):l.mophead(px,y,pz,R,N,milk,.22+.30*r(),{sway:.1})
- }
+ k.turn(M('clay',0x1a1b1c,{rough:.62}),[[.105*s,0],[.135*s,.17*s],[.128*s,.185*s],[.09*s,.16*s]],x,0,z,{n:l.low?6:10})
 }
+// White hydrangeas in one pot: a cushion of heads that touch, a few dark leaves between them.
+function cushion(l:Leaves,x:number,z:number,s:number,h=.40){
+ const r=l.r,n=l.low?5:9,w=r()*6.3
+ for(let i=0;i<n;i++){
+  const a=i*2.39996+w,q=(i?.052*Math.sqrt(i)+.022:0)*s*(.92+.2*r()),R=(.078+.020*r())*s,y=(h+.115)*s-q*q*2.6+.022*(r()-.5),N:[number,number,number]=[cos(a)*q*5.2,1,sin(a)*q*5.2]
+  l.low?l.knob('hydrangeas',x+q*cos(a),y,z+q*sin(a),R*1.1,N,{tint:milk[i&1],sway:.06}):l.mophead(x+q*cos(a),y,z+q*sin(a),R,N,milk,.34+.24*r(),{sway:.06,full:1})
+ }
+ for(let i=0,m=l.low?4:11;i<m;i++){const a=i*2.4+w,q=(.13+.07*r())*s;l.card('bigleaf',x+q*cos(a),(h-.06+.06*r())*s,z+q*sin(a),.15*s,.15*s,{yaw:PI/2-a,pitch:.5+.5*r(),tint:leaf[1],ao:.62,sway:.1})}
+}
+// One pot, or a fern with flowers behind it.
+export function clump(k:Craft,l:Leaves,x:number,z:number,s:number,flowers:number){fern(k,l,x,z,s);if(flowers)cushion(l,x,z,s,.42)}
 // A camera of the television on a low tripod, as they stand between the leaves.
 export function tripod(k:Craft,x:number,z:number,h:number,yaw:number){
  k.in(x,0,z,()=>{for(let i=0;i<3;i++){const a=i*2.09+.3;k.rod(steel,[.16*cos(a),0,.16*sin(a)],[0,h-.06,0],.007,.009,4)}k.box(steel,0,h,0,.05,.07,.11);k.rod(steel,[0,h,.05],[0,h,.12],.022,.026,6)},{ry:yaw})
@@ -110,7 +119,10 @@ export function gearParts(d:Design,g:{w:number,l:number},low:boolean):Part[]{
   const front={k:new Craft(low,seed+side,low?.5:.75),l:new Leaves(low,seed*5+side)};wing(front.k,site,p,side,w,0,H,low)
   if(set.green&&!d.bare){
    // At the outer foot, a little before or behind it, never where he takes off.
-   const r=front.l.r,u=w+W+.34,z=(r()-.5)*.30-(g.l?g.l*.4:0);clump(front.k,front.l,side*u,z,1,side*(d.make%2?1:-1)>0||r()<.5?5:0);clump(front.k,front.l,side*(u+.20+.12*r()),z+(r()<.5?-1:1)*(.24+.10*r()),.94,r()<.4?4:0)
+   const r=front.l.r,u=w+W+.30,z=(r()-.5)*.24-(g.l?g.l*.4:0),rich_=side*(d.make%2?1:-1)>0,n=rich_?3:r()<.55?2:1
+   for(let i=0;i<n;i++)fern(front.k,front.l,side*(u+(i===1?.42:i===2?.20:0)+.10*r()),z+(i===2?.38:i===1?.02:-.08)*(rich_?1:1.4)+.10*(r()-.5),.94+.14*r())
+   // The flowers stand behind the leaves, against the panel.
+   for(let i=0,m=rich_?3:r()<.65?1:0;i<m;i++)cushion(front.l,side*(u+.02+.27*i+.05*r()),z-.20+.10*(i&1)+.05*r(),.98+.12*r())
    if(r()<.42)tripod(front.k,side*(u+.12),z-.05,.86+.16*r(),r()*6.3)
   }
   parts.push({s:front,side,which:side>0?1:0})
@@ -130,10 +142,25 @@ export function gearLine(local:T.Object3D,site:number,set:Gear,x:number,side:num
  if(set.green){clump(k,l,X+side*.02,.26,1,5);clump(k,l,X+side*.10,-.28,.95,0);clump(k,l,X+side*.52,.02,.9,3);tripod(k,X+side*.30,-.02,.95,1.2*side)}
  local.updateWorldMatrix(true,false);lot.craft.take(k,local.matrixWorld);lot.leaves.take(l,local.matrixWorld);return true
 }
+// Where a fence that is not jumped can stand: its own place, or the nearest one beside the way of this class. The way
+// needs a horse and a half to each side of it, and the next fence somebody who carries its poles.
+const waits=(c:Course,x:number,z:number,ry:number,w:number):[number,number,number]|undefined=>{
+ const L=w+W+.1,way=c.route.map(p=>[p[0],-p[1]] as const),feet=c.g.filter(g=>g.k).flatMap(g=>[0,...g.l?[g.l]:[]].flatMap(l=>[-1,-.5,0,.5,1].map(j=>[g.p[0]+g.d[0]*l+g.d[1]*j*(g.w/2+W),-g.p[1]-g.d[1]*l+g.d[0]*j*(g.w/2+W)] as const))),floor=floorOf(c)
+ const fits=(X:number,Z:number,a:number)=>{for(let k=-4;k<=4;k++){const u=X+k/4*L*cos(a),v=Z-k/4*L*sin(a);if(inside(floor,u,v)<1.2||way.some(p=>Math.hypot(p[0]-u,p[1]-v)<1.7)||feet.some(p=>Math.hypot(p[0]-u,p[1]-v)<1.1))return false}return true}
+ for(let i=0;i<70;i++){const a=i*2.39996,q=.6*Math.sqrt(i),X=x+q*cos(a),Z=z+q*sin(a);for(const t of [0,.25,-.25])if(fits(X,Z,ry+t))return [X,Z,ry+t]}
+}
 // The beds along the boards. One that would stand in the way of this class is left out.
 export function gearBeds(sc:T.Object3D,c:Course,set:Gear,low:boolean){
  const lot=ringLot(sc);if(!lot||!set.beds)return
  const plan=planOf(c),k=new Craft(low,41,low?.5:.75),l=new Leaves(low,43)
  for(const [x,z,n] of set.beds){if(plan.free({x,z,r:.8,h:1})<0)continue;for(let i=0;i<n;i++){const a=i*2.3+x,q=i?.34+.13*Math.floor(i/3):0;clump(k,l,x+q*cos(a),z+q*sin(a),.9+.2*l.r(),i%3===0?5:0)}}
+ for(const [n,x,z,ry] of set.aside??[]){
+  const p=set.pieces[n],w=1.5,at=waits(c,x,z,ry,w);if(!p||!at)continue
+  k.in(at[0],0,at[1],()=>{for(const s of [-1,1])wing(k,(c.circuit?.site??0),p,s,w,0,1.76,low);filling(k,(c.circuit?.site??0),p,w,p.high??1)
+   // Two white poles over it, a pot of flowers at one foot and ferns at the other.
+   for(const y of [1.16,1.40])k.rod(painted(white,{wear:.2}),[-w-.02,y,.05],[w+.02,y,.05],.05,.05,low?6:10)
+  },{ry:at[2]})
+  const q=(u:number,v:number)=>[at[0]+u*cos(at[2])+v*sin(at[2]),at[1]-u*sin(at[2])+v*cos(at[2])] as const;clump(k,l,...q(-w-W-.45,.1),1,0);cushion(l,...q(w+W+.35,.15),1,.36)
+ }
  lot.craft.take(k,new T.Matrix4());lot.leaves.take(l,new T.Matrix4())
 }

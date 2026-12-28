@@ -5,16 +5,15 @@
 // W ahead for somebody who looks from the far end to the gate, from the middle of the ring. at() turns that into
 // metres of the game. The ring does not lie in the middle of the hall: that is 3.7 m further to the right.
 import * as T from 'three'
-import {floorOf} from '../../content/small'
 import type {LampOf} from '../engine/render/lamps'
 import {group,rand} from '../mesh'
 import {Body,type P3} from './body'
 import {ledSheet} from './real/led'
-import {head,lit,spread,truss,type Burning} from './real/rig'
+import {lit,truss,type Burning} from './real/rig'
 import {hallScreen} from './real/screen'
 import type {Built,Stage} from './real/stage'
 import {tribune,type Block,type P2} from './real/tribune'
-import {arrows,banner,board,crest,letters,ribbon} from './bercy-signs'
+import {arrows,banner,board,cloth,crest,letters,ribbon} from './bercy-signs'
 import {paint,settle} from './surfaces'
 
 const {PI,sin,cos,hypot,abs,round}=Math
@@ -45,14 +44,14 @@ export const bercy={fair:null,whole:function*(s:Stage):Generator<undefined,Built
   corner(at(-13,40.5),at(-21.3,32.2),L[3],L[4],14,{holes:[{from:.42,to:.58,row:7,last:11}]}),
   // The end of the camera: its first rows are let down to the ring.
   {front:[at(-6.2,-42.9),at(15.2,-42.9)],back:[L[6],L[7]],y:4.7,rows:12,cheeks:[true,true],rise:.43,stairs:[.03,.31,.69,.97],full:.93,shade:.6},
-  corner(at(-19.2,-26.6),at(-6.6,-41.7),L[5],L[6],21,{y:.62,rise:.40,wall:undefined,rail:false,full:.86}),
+  corner(at(-18.6,-25.7),at(-5.6,-40.6),L[5],L[6],23,{y:.42,rise:.375,wall:undefined,rail:false,full:.86}),
   // The near side: nine rows right behind the rail, and the boxes over them.
   {front:[at(-19.3,31.6),at(-18.9,-25.6)],back:[at(-28.8,33.6),at(-28.8,-31.6)],y:.62,rows:11,rise:.37,stairs:[.05,.18,.32,.45,.58,.71,.84,.95],full:.97,shade:.95}
  ]
- tribune(s,b,blocks,{seat:0x303236,step:0x343437,riser:0x252528,stair:0x6a6763})
+ tribune(s,b,blocks,{seat:0x303236,step:0x232326,riser:0x1b1b1e,stair:0x3a3838,cheek:0x0b0b0d})
  yield
  // ---- What stands round the ring: the passage with its rail, behind which the near side sits
- const dark=paint('concrete',0x29292b),flat=(m:T.Material,p:readonly P2[],y:number)=>{for(let i=1;i<p.length-1;i++){const [a,c,e]=[p[0],p[i],p[i+1]],cw=(c[0]-a[0])*(e[1]-a[1])-(c[1]-a[1])*(e[0]-a[0])>0;b.tri(m,[a[0],y,a[1]],cw?[e[0],y,e[1]]:[c[0],y,c[1]],cw?[c[0],y,c[1]]:[e[0],y,e[1]],[1,0,0])}}
+ const dark=paint('concrete',0x151517),flat=(m:T.Material,p:readonly P2[],y:number)=>{for(let i=1;i<p.length-1;i++){const [a,c,e]=[p[0],p[i],p[i+1]],cw=(c[0]-a[0])*(e[1]-a[1])-(c[1]-a[1])*(e[0]-a[0])>0;b.tri(m,[a[0],y,a[1]],cw?[e[0],y,e[1]]:[c[0],y,c[1]],cw?[c[0],y,c[1]]:[e[0],y,e[1]],[1,0,0])}}
  const o=s.floor.outline!,line=(i:number,j:number)=>o.slice(i,j+1).map(([x,z]):P2=>[x,z])
  // The bare floor of the hall under all of it.
  flat(dark,wall.map(([X,W])=>at(X,W)),-.05)
@@ -105,7 +104,7 @@ export const bercy={fair:null,whole:function*(s:Stage):Generator<undefined,Built
  hall.traverse(o=>{o.castShadow=false})
  yield
  // ---- The boards, the ribbon and what else is made of light
- const led=ledSheet([board,arrows,ribbon,letters,banner],{metres:10.4,gain:.78})
+ const led=ledSheet([board,arrows,ribbon,letters,banner,cloth],{metres:10.4,gain:.78})
  const far=[...line(16,19),[gate.x1,60.02] as P2]
  led.strip(line(1,4),{y:.06,h:.96,row:0,turn:[1,31,5]})
  led.strip(far,{y:.06,h:.96,row:0,from:4.1,turn:[1,31,5]})
@@ -116,20 +115,21 @@ export const bercy={fair:null,whole:function*(s:Stage):Generator<undefined,Built
  // The name of the hall on the black wall over both ends, left and right of the tower.
  for(const [w,q] of [[60.6,1],[-60.6,-1]] as const)for(const k of [-1,1])face(axis+(k*9.4-3.3)*q,w,axis+(k*9.4+3.3)*q,w,{y:17.2,h:1.65,row:3,metres:10.4,gain:.85})
  // And once more over each screen of the cube.
- for(const q of cube()){const c=cos(q.yaw),z=sin(q.yaw),k=q.w/2;led.strip([[q.x-c*k,q.z+z*k],[q.x+c*k,q.z-z*k]],{y:18.72,h:1.12,row:3,metres:10.4*.68,from:-(q.w-6.55*.68)/2,gain:.85})}
+ for(const q of cube()){const c=cos(q.yaw),z=sin(q.yaw),k=q.w/2;led.strip([[q.x-c*k,q.z+z*k],[q.x+c*k,q.z-z*k]],{y:18.62,h:1.2,row:3,metres:10.4*.8,from:-(q.w-6.55*.8)/2,gain:.85})}
  // The frame of the gate and the cloth behind the prizes.
  for(const g of gate.faces)led.strip(g.line,{y:g.y,h:g.h,row:4,metres:g.metres,from:g.from,gain:.8})
+ // The cloth behind the prizes and the interviews: printed, not lit, so it only gives back what falls on it.
+ led.strip([at(axis+4.6,39.36),at(axis-4.9,39.36)],{y:1.26,h:3.3,row:5,metres:10.4,gain:.16})
  const mesh=led.build();s.sc.add(mesh)
  const {burning,lamps}=lights()
  lit(s.sc,burning)
- void rich;void T;void PI;void cos;void sin;void floorOf
  return {
-  screens:cube(),board:hallScreen({aspect:1.82,side:.225,dark:'#131728',colour:'#e8391f',title:'Grand Prix de Paris',crest}),
+  screens:cube(),board:hallScreen({aspect:2,side:.20,bright:2.3,dark:'#131728',colour:'#e8391f',title:'Grand Prix de Paris',crest}),
   step:q=>led.tick(q[0]/120),
   show:{
    lamps,ground:1.7,ring:[17,36],
    key:{from:[9,40,-6],power:1.0,colour:0xfffaf2,shadow:.62,ring:[17.6,14.4,59.4]},
-   fill:{sky:0x3a4a60,ground:0x8a7a66,power:.2},mirror:.07,exposure:1.15,fog:{colour:0x060507,density:.0016}
+   fill:{sky:0x3e5068,ground:0x6f6a66,power:.34},mirror:.07,exposure:1.15,fog:{colour:0x060507,density:.0016}
   }
  }
 }}
@@ -191,7 +191,7 @@ function boxes(s:Stage,b:Body){
 // At the middle of each end one of the four round towers of concrete that carry the roof comes through the hall.
 function towers(b:Body,low:boolean){
  const m=paint('concrete',0x5f564c),n=low?20:44
- for(const q of [1,-1])b.turn(m,-axis,q*59.4+mid,[[4.35,landing],[4.35,24.4]],n,[0,1,0],(a)=>{const k=.86+.14*cos(a*n);return [.115*k,.092*k,.072*k]})
+ for(const q of [1,-1])b.turn(m,-axis,q*59.4+mid,[[4.35,landing],[4.35,24.4]],n,[0,1,0],(a)=>{const k=.86+.14*cos(a*n);return [.050*k,.043*k,.038*k]})
 }
 // Box girders on the slant, both ways, under a black ceiling.
 function roof(b:Body,low:boolean){
@@ -207,48 +207,52 @@ function roof(b:Body,low:boolean){
  // The hall is closed: nothing of the day comes in behind the stands or over the walls, and the floor runs through.
  o.forEach((p,i)=>{const q=o[(i+1)%o.length];b.leaf(lid,[p[0],-.4,p[1]],[q[0],-.4,q[1]],[q[0],25.4,q[1]],[p[0],25.4,p[1]])})
  // The rig of the show: a frame over the ring and one bridge across each end.
- const t=paint('steel',0x4a4f55),Y=16.6
- for(const X of [-12.2,12.2])truss(b,t,up(X,Y,-36),up(X,Y,34),.52,{tube:.05,low})
+ const t=paint('steel',0x15181c),Y=16.6
+ for(const X of [-11.3,11.3])truss(b,t,up(X,Y,-37),up(X,Y,34),.52,{tube:.05,low})
  for(const W of [-29.8,29.8])truss(b,t,up(-29,Y+.55,W),up(30,Y+.55,W),.52,{tube:.05,low})
- const blue=paint('steel',0x3d4b78);for(const [X,W] of [[.9,-24],[5.6,-15],[-6,15],[3,24]])truss(b,blue,up(X-4,17.9,W),up(X+4,17.9,W),.6,{tube:.05,low})
+ const blue=paint('steel',0x232c4a);for(const [X,W] of [[.9,-24],[5.6,-17],[-6,15],[3,24]])truss(b,blue,up(X-4,17.9,W),up(X+4,17.9,W),.6,{tube:.05,low})
  if(low)return
- for(const X of [-12.2,12.2])for(let W=-34;W<=34;W+=11.3)b.bar(steel(),up(X,Y+.2,W),up(X,22.4,W),.018,.018,false)
+ for(const X of [-11.3,11.3])for(let W=-34;W<=34;W+=11.3)b.bar(steel(),up(X,Y+.2,W),up(X,22.4,W),.018,.018,false)
  for(const W of [-29.8,29.8])for(const X of [-26,-8,8,26])b.bar(steel(),up(X,Y+.8,W),up(X,22.4,W),.018,.018,false)
  // The loudspeakers hang in curved rows beside the cube.
- for(const [X,W,q] of [[-7,-16,-1],[7,-16,1],[-7,14,-1],[7,14,1]] as const)for(let i=0;i<9;i++)b.slab(paint('steel',0x0d0e10),-(X+q*.012*i*i),18.6-i*.38,W+mid,1.2,.36,.62)
+ for(const [X,W,q] of [[-1.3,-.8,-1],[15.6,-2,1],[-7.5,17,-1],[15,18,1]] as const)for(let i=0;i<9;i++)b.slab(paint('steel',0x0d0e10),-(X+q*.012*i*i),18.6-i*.38,W+mid,1.2,.36,.62)
 }
-// The cube over the ring, a little on this side of the middle: four screens in a black case with the name over them.
+// The cube in the middle of the hall: four screens that meet at the corners, in a black case with the name over them.
+const box={X:3.4,W:0,a:5,c:3.7,y0:14,h:4.5}
 function cube(){
- const y=16.35,W=-3.4,a=4.25,c=3.55
- return [{x:0,z:W-c-.06,yaw:PI,w:8.3},{x:0,z:W+c+.06,yaw:0,w:8.3},{x:-a-.06,z:W,yaw:-PI/2,w:6.9},{x:a+.06,z:W,yaw:PI/2,w:6.9}].map(q=>({x:q.x,y,z:q.z+mid,yaw:q.yaw,w:q.w,h:4.55}))
+ const {X,W,a,c,y0,h}=box
+ return [{x:0,z:-c-.06,yaw:PI,w:2*a},{x:0,z:c+.06,yaw:0,w:2*a},{x:-a-.06,z:0,yaw:-PI/2,w:2*c},{x:a+.06,z:0,yaw:PI/2,w:2*c}].map(q=>({x:q.x-X,y:y0+h/2,z:q.z+W+mid,yaw:q.yaw,w:q.w,h}))
 }
 // Its case: black sheet, open underneath, with the frame that carries the screens.
 function cage(b:Body){
- const k=paint('render',0x08090a),s=paint('steel',0x15171a),y0=13.95,y1=19.95
- const p=(i:number,j:number,y:number,o=0):P3=>[i*(4.2-o),y,mid-3.4+j*(3.5-o)],c=[[-1,-1],[1,-1],[1,1],[-1,1]] as const
- c.forEach(([i,j],n)=>{const [u,v]=c[(n+1)%4];b.leaf(k,p(i,j,y0),p(u,v,y0),p(u,v,y1),p(i,j,y1));b.leaf(k,p(i,j,y0),p(u,v,y0),p(u,v,y0,.7),p(i,j,y0,.7));b.leaf(k,p(i,j,y0,.7),p(u,v,y0,.7),p(u,v,y1,.7),p(i,j,y1,.7));b.bar(s,p(i,j,y1),[i*3.2,23,mid-3.4+j*2.6],.05,.05,false)})
+ const k=paint('render',0x08090a),s=paint('steel',0x15171a),{X,W,a,c:c_}=box,y0=box.y0-.1,y1=19.9,x0=-X,z0=W+mid
+ const p=(i:number,j:number,y:number,o=0):P3=>[x0+i*(a-o),y,z0+j*(c_-o)],c=[[-1,-1],[1,-1],[1,1],[-1,1]] as const
+ c.forEach(([i,j],n)=>{const [u,v]=c[(n+1)%4];b.leaf(k,p(i,j,y0),p(u,v,y0),p(u,v,y1),p(i,j,y1));b.leaf(k,p(i,j,y0),p(u,v,y0),p(u,v,y0,.7),p(i,j,y0,.7));b.leaf(k,p(i,j,y0,.7),p(u,v,y0,.7),p(u,v,y1,.7),p(i,j,y1,.7));b.bar(s,p(i,j,y1),[x0+i*3.6,23,z0+j*2.6],.05,.05,false)})
  b.leaf(k,p(-1,-1,y1),p(1,-1,y1),p(1,1,y1),p(-1,1,y1))
- for(const z of [-1.6,0,1.6])truss(b,s,[-3.5,y0+.5,mid-3.4+z],[3.5,y0+.5,mid-3.4+z],.42,{tube:.05})
+ for(const z of [-1.7,0,1.7])truss(b,s,[x0-a+.8,y0+.5,z0+z],[x0+a-.8,y0+.5,z0+z],.42,{tube:.05})
 }
 // Which lamps burn. White ones all over the roof for the sand, red ones on the rig for the stands.
 function lights(){
- const burning:Burning[]=[],lamps:LampOf[]=[],r=rand(3307),red:[number,number,number]=[1,.045,.05]
+ const burning:Burning[]=[],lamps:LampOf[]=[],r=rand(3307)
  // The floods of the hall hang in the girders, two and two, and not all of them are on.
  for(let i=-4;i<=4;i++)for(let j=-5;j<=5;j++){
   const X=axis+i*9.6+(j%2)*4.8+1.4*(r()-.5),W=j*9.7+1.4*(r()-.5);if(abs(X-axis)>44||abs(X-axis)+abs(W)>76)continue
   const over=abs(X)<24&&abs(W)<40,aim=up(X*.62,0,W*.7)
-  if(over||r()<.45)burning.push({at:up(X,21.6,W),aim,size:over?.24:.15,colour:[.86,.93,1],halo:over?1.5:1.1,power:over?1:.45})
-  if(over)lamps.push({at:up(X,21.6,W),aim,power:1,beam:46,field:74,spill:.006,kelvin:5900,size:.6})
+  if(over||r()<.45)burning.push({at:up(X,21.6,W),aim,size:(over?.17:.12)*(.8+.45*r()),colour:[.86,.93,1],halo:over?1.2:1.0,power:(over?.85:.4)*(.65+.5*r())})
+  if(over)lamps.push({at:up(X,21.6,W),aim,power:1,beam:46,field:74,spill:.012,kelvin:5900,size:.6})
  }
  // Over the ring, and turned away from it: what makes the public red.
- const wash=(X:number,W:number,tx:number,tw:number,power:number)=>{burning.push({at:up(X,16.2,W),aim:up(tx,5,tw),size:.24,colour:[1,.03,.02],halo:6.2,power:1.5});lamps.push({at:up(X,16.2,W),aim:up(tx,5,tw),power,beam:34,field:64,spill:.004,tint:red,size:.3})}
- for(const W of [-33,-26,-19,-12,-4,4,12,20,28])wash(12.2,W,33,W+4,W<-20?1.1:2.3)
- for(const W of [-33,-26,-19,-12,-4,4,12,20,28])wash(-12.2,W,-29,W+3,.8)
- for(const X of [-24,-18,-12,-6,0,6,12,18,24]){wash(X,29.8,X*1.05,50,.55);wash(X,-29.8,X*1.05,-50,.4)}
+ const pink:[number,number,number]=[1,.085,.10]
+ const wash=(X:number,W:number,tx:number,tw:number,power:number)=>{burning.push({at:up(X,16.2,W),aim:up(tx,5,tw),size:.22,colour:[1,.03,.02],halo:3.6,power:1.25});lamps.push({at:up(X,16.2,W),aim:up(tx,5,tw),power,beam:34,field:64,spill:.006,tint:pink,size:.3})}
+ // They hang where the photo of the evening has them, five to nine metres apart, and one end of the bridge stays dark.
+ for(const W of [-35.4,-26.3,-17.2,-8.8,.4,9.2,18.1,27])wash(-11.3,W,-29,W+3,2.0)
+ for(const W of [-33,-23.6,-14.8,-5.9,3.2,12,21,29.6])wash(11.3,W,33,W+3,W<-20?2.6:4.6)
+ for(const X of [-1.4,4.6,10.5,16.3,22.2,27.3]){wash(X,-29.8,X*1.05,-50,1.3);wash(5-X,29.8,5-X*1.05,50,1.7)}
+ // White sand is the largest lamp of the hall. What it throws back lights the panels, the bellies and the first rows.
+ for(const X of [-11,0,11])for(let i=0;i<6;i++)lamps.push({at:up(X,.25,-30+12*i),aim:up(X,20,-30+12*i),beam:120,field:178,spill:0,power:1.5,tint:[1.06,1,.86],size:12,reach:21,soft:true})
  // Two follow spots that wait, and the work light of the tower.
  burning.push({at:up(axis-2,20.2,57),aim:up(0,0,0),size:.5,colour:[1,1,1],halo:4.5,power:1.7},{at:up(47,18.4,-32),aim:up(0,1,0),size:.34,colour:[.85,.92,1],halo:2.4,power:1.1})
  // What the boards throw on the sand before them.
  for(const [X,W,l] of [[18.2,12,16],[18.2,-14,12],[0,37.1,9]] as const)lamps.push({at:up(X,.6,W),tube:X>1?[0,0,l]:[l,0,0],power:.012,tint:[1,.35,.25],reach:9,soft:true})
- void spread;void head
  return {burning,lamps}
 }

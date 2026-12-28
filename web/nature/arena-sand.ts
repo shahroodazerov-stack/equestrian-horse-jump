@@ -25,6 +25,7 @@ import {readHole,trail} from './holes'
 import {lanes} from './treads'
 import {railBox,type RailBox} from './rail-box'
 import {lateUnderGlass} from '../light/places'
+import {stops} from '../../content/circuit'
 
 // bed, prints and crumb come from tools/assets/ridden.py: sand that hoofs have gone over, worked
 // out print by print, sixteen single prints, and the crumbs of a scanned soil.
@@ -449,6 +450,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
  const lay=layout(course,g),rake=harrow(course.circuit?.site??0),court=course.mode===1,box=railBox(course),near=standard?closeUp(course,g,lay,sheets):undefined
  if(near)beds.set(mat,near)
  mat.addEventListener('dispose',()=>{lay.dispose();near?.dispose()})
+ const grit=stops[course.circuit?.site??0].grit??0
  const page=lay.image.data as Uint16Array;let first:Uint16Array|undefined
  crews.set(mat,gone=>{first??=page.slice();page.set(first);smoothed(page,lay.image.width,g,gone);lay.needsUpdate=true})
  const mean=[.3403,.265,.1567],n=(v:number,d=3)=>v.toFixed(d)
@@ -549,6 +551,14 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
    ${near?`diffuseColor.rgb*=mix(1.,.10+1.80*grainy,1.25);
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.52,.515,.50)*(.7+.6*grainy),felt*.72);`:''}
    diffuseColor.rgb*=mix(vec3(.70,.668,.62),vec3(1.05,1.04,1.02),smoothstep(.12,.80,groundCavity));
+   ${grit?`// Quartz that has been ridden on for a week lies in crumbs as big as a fingertip, each with its own dark foot, and
+   // between them lie dark grains and threads. Farther off a heap of crumbs is what a pixel can hold, so the grit
+   // stays at every distance and only grows.
+   {float g_=log2(max(px*1.05,.0052)),i_=floor(g_),t_=g_-i_,a_=exp2(-i_),u_=1./sqrt(t_*t_+(1.-t_)*(1.-t_)),l_=max(1.,.021*a_/2.4),b_=a_/l_*.42;
+    float fine_=(mix(groundNoise(q*a_+5.),groundNoise(q*a_*.5+5.),t_)-.5)*u_,wide_=(mix(groundNoise(q*b_+23.),groundNoise(q*b_*.5+23.),t_)-.5)*u_,far_=1.-.45*smoothstep(.05,.25,px),lie=groundNoise(q*3.1+40.)*.6+groundNoise(q*.8+44.)*.4;
+    float foot=smoothstep(.13,.30,-fine_-.40*wide_+.20*(lie-.5)),chip=smoothstep(.40,.46,wide_*.70+fine_*.42)*step(.60,groundNoise(q*b_*.31+3.));
+    diffuseColor.rgb*=1.+(.05-.34*foot*(.55+.8*lie)+.16*fine_)*${n(grit)}*far_;
+    diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.46,.45,.46),chip*${n(.8*grit)}*far_);}`:''}
   `).replace('#include <normal_fragment_maps>',`
    ${near?`// The floor is level: beside the lens the sheet alone says which way the sand faces.
    {vec3 up_=mix(inverseTransformDirection(normal,viewMatrix),vec3(0.,1.,0.),sandWin);
@@ -577,7 +587,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
   `)
  }
  // The way of the harrow is written into the shader.
- mat.customProgramCacheKey=()=>['arena-sand',rake.x.toFixed(6),rake.width,g.width,box.half,box.long,box.mid,g.lamps?1:0,g.sun?1:0,soft.toFixed(2),standard?1:0,course.night||lateUnderGlass(course)?1:0].join('-')
+ mat.customProgramCacheKey=()=>['arena-sand',rake.x.toFixed(6),rake.width,g.width,box.half,box.long,box.mid,g.lamps?1:0,g.sun?1:0,soft.toFixed(2),standard?1:0,course.night||lateUnderGlass(course)?1:0,grit].join('-')
  mat.needsUpdate=true
  return true
 }

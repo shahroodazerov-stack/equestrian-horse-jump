@@ -14,7 +14,8 @@ const open={open:true},terrace={open:true,stand:'terrace'}
 // Stable order in stored replays. Every stop uses the same 90 × 120 m rideable footprint.
 // `hall` names the settings of a hall that is built as it really is (web/arena/places.ts). `was` is the
 // venue of the same show before it moved: its rounds stay in the game, and they are shown where they were ridden.
-type Stop={city:string,name:string,scene:string,seat:number,trim:number,gold:number,light:string,sand:boolean,hall?:string,was?:number}&Partial<Ground>
+// `grit` is how much its sand crumbles, 0 to 1: dark feet under the crumbs, as a lens sees them (web/nature/arena-sand.ts).
+type Stop={city:string,name:string,scene:string,seat:number,trim:number,gold:number,light:string,sand:boolean,hall?:string,was?:number,grit?:number}&Partial<Ground>
 export const stops:Stop[]=[
  {city:'Athens',name:'Markopoulo',scene:'athens',seat:0x62b4ce,trim:0x0865ac,gold:0xffc044,light:'Attica sun',sand:false,place:'athens',region:'attica',murk:1.35,flag:'athens',sides:[{},{},{},{stand:'markopoulo'}]},
  {city:'Aachen',name:'Hauptstadion',scene:'cable',screen:{x:-43,y:5.6,z:-84},seat:0x2a55b8,trim:0x174c44,gold:0xd2b366,light:'Summer noon',sand:false,place:'aachen',region:'soers',murk:1.7,flag:'cable',sides:[{},{stand:'soers'},{},{stand:'soers'}]},
@@ -29,7 +30,7 @@ export const stops:Stop[]=[
  // Built from surveys of the real places. See tools/assets/places.
  ...grounds,
  // The hall in Bercy as it is set up for the Horse Grand Prix of Paris. It took the place of the Grand Palais.
- {city:'Paris',name:'Accor Arena',scene:'hall',hall:'bercy',real:true,was:5,like:5,seat:0x33363b,trim:0x121315,gold:0xc8371f,light:'Indoor final',sand:true,footing:[214,206,192]}
+ {city:'Paris',name:'Accor Arena',scene:'hall',hall:'bercy',real:true,was:5,like:5,seat:0x33363b,trim:0x121315,gold:0xc8371f,light:'Indoor final',sand:true,footing:[208,193,166],grit:.8}
 ]
 // Footing, turf and acoustics of a newer venue follow one of the first ten.
 export const like=(site:number)=>stops[site].like??site

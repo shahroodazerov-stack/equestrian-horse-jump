@@ -14,6 +14,8 @@ export type Look={
  // How much of the width the face takes, at the left. 0 leaves it out.
  side:number
  dark:string,colour:string
+ // How much brighter it is than what it shows. A wall of light in a dark hall burns out in every photo of it.
+ bright?:number
  // What stands in the place of a face while there is none, and under the name of the class: w by h pixels.
  crest:(c:CanvasRenderingContext2D,w:number,h:number)=>void
  title:string
@@ -46,9 +48,9 @@ export function hallScreen(q:Look){
     if(n_>=0.){float f_=texture2D(map,vec2((n_+fract(at_.x))*${cell.toFixed(1)}/part_.y,at_.y*(1.-part_.w))).r;all_=mix(all_,vec3(1.),f_);}
    }
    vec2 tile_=abs(fract(p_*part_.yz/72.)-.5);
-   diffuseColor.rgb=all_*mix(1.,1.6*smoothstep(.47,.27,length(cell_)),close_)*(1.-.10*smoothstep(.492,.499,max(tile_.x,tile_.y)))+.004;`)
+   diffuseColor.rgb=all_*mix(1.,1.6*smoothstep(.47,.27,length(cell_)),close_)*(1.-.10*smoothstep(.492,.499,max(tile_.x,tile_.y)))+.004;${q.bright?`all_=diffuseColor.rgb*${q.bright.toFixed(2)};diffuseColor.rgb=all_/(1.+.18*dot(all_,vec3(.33)));`:''}`)
  }
- mat.customProgramCacheKey=()=>'hall-screen';mat.userData.emitter=true
+ mat.customProgramCacheKey=()=>'hall-screen'+(q.bright??'');mat.userData.emitter=true
  const figures=()=>{box(0,H,W,row,'#000');for(let i=0;i<glyphs.length;i++)text(glyphs[i],(i+.5)*cell,H+row*.80,row*.92,{align:'center',weight:700,stretch:'condensed'})}
  const crest=(y0:number,h:number)=>{ctx.save();ctx.beginPath();ctx.rect(0,y0,left,h);ctx.clip();ctx.translate(0,y0);box(0,0,left,h,q.dark);q.crest(ctx,left,h);ctx.restore()}
  let last='',named=''

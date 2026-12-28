@@ -17,6 +17,8 @@ const beside=(p:number[],a:number[],b:number[])=>{const dx=b[0]-a[0],dy=b[1]-a[1
 let courses=0,least=99
 for(let site=0;site<stops.length;site++)for(const [n,own] of coursesAt(site).entries())for(const low of n%4===3?[false,true]:[true]){
  const c=visit(own,site,0,stops[site].sand);if(c.mode!==0&&c.mode!==3)continue
+ // What stands in the ring of a real event is in its own list: web/arena/real/gear.ts.
+ if(stops[site].real)continue
  const sc=new T.Scene(),at=stops[site].city+', '+c.name+(low?', Performance':'')
  openRing(sc,site,low);dressRing(sc,c,low)
  const {things,groups,tris}=sc.userData.ringThings as {things:Disc[],groups:number,tris:number}

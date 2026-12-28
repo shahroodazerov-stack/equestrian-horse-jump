@@ -9,7 +9,7 @@ import {closeRing,openRing} from './arena/planters'
 import {borders} from './borders'
 import {clippings} from './clippings'
 import {floorOf,inside} from '../content/small'
-import {corners,finishRing,islands} from './corners'
+import {corners,islands} from './corners'
 import {skins} from './country-fence'
 import {cast,crowd,roster} from './crowd'
 import {exposed,lightVenue,photographed} from './daylit'
@@ -98,8 +98,8 @@ export function* venueInParts(sc:T.Scene,asked:Course,performanceMode=false,cine
   const whole=wholeOf(c);others=whole===c?[]:whole.g.flatMap((g,i)=>g.k&&!c.g.includes(g)?[obstacle(sc,whole,g,i,performanceMode,skin,enamel)]:[])
   yield
   if(!home){
-   if(real)finishRing(sc,c,performanceMode)
-   else{if(!moves)corners(sc,c,performanceMode);islands(sc,c,performanceMode)}
+   if(!moves&&!real)corners(sc,c,performanceMode)
+   islands(sc,c,performanceMode)
   }
   planted=flora(sc,performanceMode,!roofed);colours=jumpFlags(sc,!roofed)
   gathered=c.mode===2?gather(sc,obs):undefined

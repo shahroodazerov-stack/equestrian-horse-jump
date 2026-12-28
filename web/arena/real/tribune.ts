@@ -40,7 +40,7 @@ export type Block={
  // The end of the block is seen, on the left, on the right: it is closed down to the ground.
  cheeks?:readonly [boolean,boolean]
 }
-export type Look={seat?:number,step?:number,riser?:number,stair?:number,rail?:number,nose?:number}
+export type Look={cheek?:number,seat?:number,step?:number,riser?:number,stair?:number,rail?:number,nose?:number}
 const mix=(a:P2,b:P2,t:number):P2=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]
 // A step looks up and its front looks at the ring, whichever way round the block was given.
 function face(b:Body,m:T.Material,p:P3,q:P3,r:P3,s:P3,to:P3){
@@ -115,7 +115,7 @@ export function tribune(s:Stage,b:Body,blocks:readonly Block[],look:Look={}){
     if(block.rail==='glass')for(let i=0;i<posts;i++)if(!low||i%2)face(b,pane,p((i+.03)/posts,y+.14,-.01),p((i+.97)/posts,y+.14,-.01),p((i+.97)/posts,y+1,-.01),p((i+.03)/posts,y+1,-.01),[n[0],0,n[1]])
    }
   }
-  for(const t of [0,1])if(block.cheeks?.[t])for(let i=0;i<rows;i++){const q=t?1:-1;face(b,riser,at(i,t,0),at(i+1,t,0),at(i+1,t,level[i]),at(i,t,level[i]),[along[0]*q,0,along[1]*q])}
+  for(const t of [0,1])if(block.cheeks?.[t])for(let i=0;i<rows;i++){const q=t?1:-1;face(b,look.cheek===undefined?riser:paint('canvas',look.cheek),at(i,t,0),at(i+1,t,0),at(i+1,t,level[i]),at(i,t,level[i]),[along[0]*q,0,along[1]*q])}
   if(free.length&&!(low&&free.length>1400)){
    const m=new T.InstancedMesh(shell(),new T.MeshLambertMaterial({vertexColors:true}),free.length),to=new T.Matrix4(),colour=new T.Color()
    free.forEach(([x,y,z,a],i)=>{const tilt=1+.06*(sin(i*12.9)*.5);m.setMatrixAt(i,to.makeRotationY(a).setPosition(x,y,z));m.setColorAt(i,colour.set(look.seat??0x2b2d31).multiplyScalar(.86+.28*((i*.618)%1)*tilt))})

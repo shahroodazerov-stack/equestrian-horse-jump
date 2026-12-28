@@ -8,6 +8,7 @@ import {pierce} from './arena/backstage'
 import {entryOf} from './arena/entry'
 import {machines} from './arena/machines'
 import {gearBeds} from './arena/real/gear-draw'
+import {realCourse} from './arena/real/stage'
 import {gears} from './arena/real/gears'
 import {floorOf} from '../content/small'
 const {min,max,hypot,atan2}=Math
@@ -22,12 +23,13 @@ export function gardens(c:Course){
  }
  return out
 }
-// One or two pieces of the place stand free on the grass, seen from all sides:
+// What a real ring has between its lines stands in web/arena/real/gear.ts, or nothing does. Elsewhere
+// one or two pieces of the place stand free on the grass, seen from all sides:
 // the large composition to the gate, a bed at its back.
 export function islands(sc:T.Scene,c:Course,low:boolean){
  const set=c.mode===2?undefined:gears[c.circuit?.site??0]
  if(set)gearBeds(sc,c,set,low)
- else if(c.mode===0||c.mode===3){
+ else if(!realCourse(c)&&(c.mode===0||c.mode===3)){
   // Hedges, trees, carts and spare fences between the lines, and what stands at the gate.
   dressRing(sc,c,low)
   machines(sc,c,low)
@@ -36,7 +38,7 @@ export function islands(sc:T.Scene,c:Course,low:boolean){
 }
 // The last thing that is planted: all of it becomes two meshes. By day their
 // shadows lie in the map of the whole arena, which is enough for Performance.
-export function finishRing(sc:T.Scene,c:Course,low:boolean){for(const o of closeRing(sc))if(low&&!c.night)o.castShadow=false}
+function finishRing(sc:T.Scene,c:Course,low:boolean){for(const o of closeRing(sc))if(low&&!c.night)o.castShadow=false}
 // The same family in each corner, turned to the middle of the ring.
 export function corners(sc:T.Scene,c:Course,low:boolean){
  if(c.mode!==0&&c.mode!==3)return

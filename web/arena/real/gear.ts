@@ -32,6 +32,9 @@ export type Gear={
  green?:boolean
  // Beds that stand by themselves, at the boards and at the gate: x, z and how many pots.
  beds?:readonly (readonly [x:number,z:number,pots:number])[]
+ // Fences that belong to another round and stand between the lines meanwhile: piece, x, z and which way they look.
+ // Where the way of a class goes through one, it has been pulled aside by as much as it takes.
+ aside?:readonly (readonly [piece:string,x:number,z:number,ry:number])[]
 }
 const pitch=.305,thick=.051,{floor,max,min}=Math
 const bars=(level:number,most:number,least=.24)=>max(1,min(most,1+floor((level-least)/pitch))),below=(level:number,n:number)=>level-(n-1)*pitch-thick

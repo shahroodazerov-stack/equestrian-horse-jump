@@ -114,7 +114,9 @@ const material=(low:boolean,many=0)=>{
 export const greens=(low:boolean)=>material(low,1)
 // The breeze runs on the clock of the room. It decides nothing.
 export const breeze=()=>{const t=performance.now()/1000;air.value.set(t,.51+.25*sin(1.92*t)+.09*cos(2.3*t),1.01+.15*sin(1.51*t),0)}
-export type Card={yaw?:number,pitch?:number,roll?:number,tint?:T.Color,ao?:number,sway?:number,bloom?:boolean,n?:P3,dull?:number,bend?:number}
+export type Card={
+ // White heads in full bloom close to a cushion: 1 leaves no dark between their florets.
+ full?:number,yaw?:number,pitch?:number,roll?:number,tint?:T.Color,ao?:number,sway?:number,bloom?:boolean,n?:P3,dull?:number,bend?:number}
 const unripe=new T.Color(.46,.60,.24),faded=new T.Color(.44,.44,.29)
 const q=new T.Quaternion(),e=new T.Euler(),v=new T.Vector3(),w=new T.Vector3(),white=new T.Color(1,1,1),straw=new T.Color(0xc9b48c),palmGreen=new T.Color(.40,.585,.43)
 export class Leaves{
@@ -263,12 +265,12 @@ export class Leaves{
  mophead(x:number,y:number,z:number,r:number,n:P3,dye:readonly T.Color[],age=.4,o:Card={}){
   const ripe=min(1,max(0,(age-.06)*7)),late=max(0,(age-.72)/.28),own=dye[this.r()<.62?0:1]??dye[0],tone=(k:number)=>new T.Color().copy(own).lerp(faded,late*(.35+.5*this.r())).lerp(unripe,(1-ripe)*.85).multiplyScalar(k),l=Math.hypot(...n)||1,N:P3=[n[0]/l,n[1]/l,n[2]/l]
   if(this.low){this.puff(x,y,z,r*1.14,N,{...o,tint:tone(.80+.16*this.r())});if(r>.074)this.puff(x-N[2]*r*.35,y-r*.16,z+N[0]*r*.35,r*.92,[N[0]*.5-N[2]*.8,N[1]*.6+.25,N[2]*.5+N[0]*.8],{...o,ao:(o.ao??1)*.86,tint:tone(.74+.16*this.r())});return}
-  this.knob('hydrangeas',x,y,z,r*.88,N,{...o,ao:(o.ao??1)*.74,tint:tone(.92)})
+  this.knob('hydrangeas',x,y,z,r*.88,N,{...o,ao:(o.ao??1)*(.74+.30*(o.full??0)),tint:tone(.92+.10*(o.full??0))})
   const m=round((this.fine>.75?27:this.fine>.55?20:9)*(r/.09)**1.5),was=this.casts,turn=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,0,1),new T.Vector3(...N)),D=new T.Vector3();this.casts=false
   for(let i=0;i<m;i++){
    const h=1-1.36*(i+.5)/m+.08*(this.r()-.5),a=i*2.39996+this.r()*.6,c=sqrt(max(0,1-h*h)),q=r*(.88+.17*this.r());D.set(c*cos(a),c*sin(a),h).applyQuaternion(turn)
    const px=x+D.x*q,py=y+D.y*q,pz=z+D.z*q,k=(this.fine>.55?1:1.42)*(.080+.026*this.r())*(.72+.28*ripe),j=.55
-   this.face(ripe<.4||ripe<1&&this.r()<.6?'floretC':late>.2&&this.r()<.8||this.r()<.10?'floretB':'floretA',px,py,pz,[D.x+j*(this.r()-.5),D.y+j*(this.r()-.5)+.10,D.z+j*(this.r()-.5)],k,this.r()*6.3,{sway:.25,...o,bloom:true,ao:(o.ao??1)*min(1,.60+.24*(h+.36)+.22*this.r()),tint:tone(.90+.18*this.r()),n:[D.x*.8,D.y*.8+.22,D.z*.8]})
+   this.face(ripe<.4||ripe<1&&this.r()<.6?'floretC':late>.2&&this.r()<.8||this.r()<.10?'floretB':'floretA',px,py,pz,[D.x+j*(this.r()-.5),D.y+j*(this.r()-.5)+.10,D.z+j*(this.r()-.5)],k,this.r()*6.3,{sway:.25,...o,bloom:true,ao:(o.ao??1)*min(1,.60+.30*(o.full??0)+(.24*(h+.36)+.22*this.r())*(1-.45*(o.full??0))),tint:tone(.90+.18*this.r()),n:[D.x*.8,D.y*.8+.22,D.z*.8]})
   }
   this.casts=was
  }
@@ -328,11 +330,12 @@ export class Leaves{
  // One frond of a house fern: leaflets in pairs along a rib that arches over, folded a
  // little along it. It is cut from the free tip of the cell 'fern', whose lower part comes again and again.
  pinnate(x:number,y:number,z:number,length:number,width:number,yaw:number,rise:number,droop:number,o:Card={}){
-  const [X,Y]=at.get('fern')!,n=this.low?2:this.fine>.55?5:3,sy=sin(yaw),cy=cos(yaw),c=o.tint??white,ao=o.ao??1,st=length/(n+.9),base=this.pos.length/3,twist=(this.r()-.5)*.5;let px=0,py=0,a=rise
+  // A leaflet stays as wide as it grows: the long ones close to the next, so that the frond reads as one serrated blade.
+  const [X,Y]=at.get('fern')!,n=this.low?2:this.fine>.55?max(4,min(8,round(length/(width*.95)))):4,sy=sin(yaw),cy=cos(yaw),c=o.tint??white,ao=o.ao??1,st=length/(n+.9),base=this.pos.length/3,twist=(this.r()-.5)*.5;let px=0,py=0,a=rise
   // Rows of the picture in pixels from its top, and half the width of the frond there.
-  const wide_=(q:number)=>4+.50*q,edge=(t:number)=>t<.18?.45+3.05*t:t>.72?1-(t-.72)*.55:1
+  const wide_=(q:number)=>4+.47*q,edge=(t:number)=>t<.18?.45+3.05*t:t>.72?1-(t-.72)*.55:1
   for(let j=0;j<=n;j++){
-   const tip=j===n,q0=tip?64:86,q1=tip?1.5:42,len=tip?st*.9:st,t0=j/(n+.9),t1=Math.min(1,(j+(tip?.9:1))/(n+.9)),b=this.pos.length/3
+   const tip=j===n,q0=tip?66:108,q1=tip?1.5:62,len=tip?st*.9:st,t0=j/(n+.9),t1=Math.min(1,(j+(tip?.9:1))/(n+.9)),b=this.pos.length/3
    for(const [t,q,f] of [[t0,q0,0],[t1,q1,1]] as const){
     const X0=px+f*len*cos(a),Y0=py+f*len*sin(a),ca=cos(a),sa=sin(a),W=width/2*(f&&tip?.12:edge(t)),h=wide_(q)
     for(let i=-1;i<=1;i++){
