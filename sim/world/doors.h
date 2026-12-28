@@ -13,6 +13,7 @@
 extern "C"{
 void door_clear();void door_mend(int gate);void door_solid(int gate,const short*blocks,int n);void door_beside(int gate,const short*pots,int n);void door_step(const over::Gate*g,int n,const float*s,over::Told*t);
 int door_keep(void*to);void door_break(int gate,const short*log,const float*push);void door_back(const void*from);int door_most();const void*door_shown(int place);
+const void*door_pieces(const over::Gate*g,int gate,int*n);void door_shove(int gate,int what,const float*p,const float*j);
 }
 namespace doors{
 inline void clear(){door_clear();}
@@ -28,4 +29,7 @@ inline void back(const void*from){door_back(from);}
 inline int most(){return door_most();}
 // What the page draws and plays, engine/physics/fence/course.h `Shown`: place 0 and 1, right after a step.
 inline const void*shown(int place){return door_shown(place);}
+// For the ride beside the ride, in which a rider who came off lies in the fence, web/ride/crash.ts. No riding calls these for itself.
+inline const void*pieces(const over::Gate*g,int i,int*n){return door_pieces(g,i,n);}
+inline void shove(int i,int what,const float*p,const float*j){door_shove(i,what,p,j);}
 }

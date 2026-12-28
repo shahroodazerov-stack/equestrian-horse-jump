@@ -7,12 +7,13 @@ import {newPlant,plantStep,plantAt,type Plant} from './plant'
 import {aim,newSight,trackSight,type Sight} from './sight'
 import {newRegard,regard,regardOf,type Regard} from './people/ride-look'
 import type {Impression} from './footing'
-import {Course,suggested,type P} from '../content/courses'
+import {Course,suggested,type P,terrain} from '../content/courses'
 import {Happens,packAssists,unpackAssists,St} from '../content/ride-events'
 import {neutral,type Mount} from '../content/horse'
 import {builtOf,floorsOf} from './physics/over'
 import {potsOf} from './arena/fence-pots'
 import {hangsOf} from './nature/fence-names'
+import {Crash} from './ride/crash'
 import {Core,coreVersion,ownBody,plainTack,solidGround,engineFences,type Tack,type Things} from './ride/core'
 import {court,followTest} from './ride/court'
 import {LATER} from './jump/landing'
@@ -99,6 +100,8 @@ export class Run{
  // lean follows the turn without changing the actual path or foot anchors.
  // Save both stages and the prior output so seeking can also interpolate.
  readonly rails:Rails
+ // How he comes down in a fence.
+ crash?:Crash
  // What the hoofs have done to the ground so far, see physics/ground.ts.
  readonly ground:Footing
  // The water around the horse, see physics/water.ts.
@@ -348,7 +351,12 @@ export class Run{
   })
   if(this.bare&&!judge)return
   // The poles and the ground answer to where the feet are now.
-  this.rails.step(s,this.sim instanceof Core?this.sim.shown():undefined);this.ground.step(s);this.water.step(s);this.brush.step(s)
+  if(s[St.Down]>0&&this.sim instanceof Core&&this.version>=engineFences){
+   if(!this.crash?.holds(s))this.crash=new Crash(this.sim,this.rails,this.course,s,(x,v)=>this.course.mode===2?terrain(x,v):0)
+   this.crash.note(s)
+  }else this.crash=this.crash&&s[0]<this.crash.tick?this.crash:undefined
+  if(!this.crash?.leads||s[0]<this.crash.tick)this.rails.step(s,this.sim instanceof Core?this.sim.shown():undefined)
+  this.ground.step(s);this.water.step(s);this.brush.step(s)
   plantStep(this.plant,mask,s[15],s[3]-heading,s)
   this.advance=(s[1]-x)*Math.sin(s[3])+(s[2]-v)*Math.cos(s[3])
   this.travel+=this.advance

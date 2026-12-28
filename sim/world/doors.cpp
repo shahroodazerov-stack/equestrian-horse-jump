@@ -22,5 +22,7 @@ void door_break(int i,const short*p,const f32*by){Gate g{};g.width=.01f*(f32)p[1
 int door_keep(void*to){return (int)course().keep(to);}
 void door_back(const void*from){course().back(from);}
 const void*door_shown(int k){static Shown s;s=course().shown(k);return &s;}
+const void*door_pieces(const void*g,int i,int*n){static Piece p[48];*n=course().pieces((const Gate*)g,i,d.solid,d.pots,p,48);return p;}
+void door_shove(int i,int what,const f32*p,const f32*j){course().shove(i,what,{p[0],p[1],p[2]},{j[0],j[1],j[2]});}
 int door_most(){return (int)Course::keepMost();}
 }

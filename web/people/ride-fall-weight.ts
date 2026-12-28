@@ -7,7 +7,8 @@
 // he sits up where he happens to lie, whichever way he looks.
 import {Quaternion,Vector3} from 'three'
 import {clip,mix} from '../mesh'
-import {Bend,heavy,Part,parts,size,type Heavy} from '../engine/person'
+import {Bend,heavy,Part,parts,size,type Heavy,type Obstacle} from '../engine/person'
+import type {Crash,Struck} from '../ride/crash'
 import {bent,fallenAt,framed,spineOf,still,ticks,type Body,type Frame,type Plan} from './ride-fall'
 // Newton metres that help him over in the roll, and up from the ground.
 const ROLL=80,LIFT=260
@@ -47,10 +48,11 @@ const between=(a:Quaternion,b:Quaternion)=>a.clone().invert().multiply(b)
 export const heavyOf=(b:Frame)=>heavy({...b,weight:72*((b.thigh+b.shin)/.87)**2})
 export type Fallen={at(t:number,horse:Vector3):Body,blows:Float32Array[]}
 // `ground` is the height at a place of the world. `soft`: 1 sand, 0 a road. The horse goes on at `speed` and `towards` where it went.
-export function fallsBy(he:Heavy,b:Frame,plan:Plan,ground:(x:number,z:number)=>number,soft=1,speed=0,towards=0):Fallen{
+export function fallsBy(he:Heavy,b:Frame,plan:Plan,ground:(x:number,z:number)=>number,soft=1,speed=0,towards=0,crash?:Crash):Fallen{
  const {yaw,origin}=plan,world=about(Y,yaw),level:Plan={...plan,yaw:0,origin:V()},none=still()
  const place=(v:Vector3)=>v.clone().applyQuaternion(world).add(origin),high=(x:number,z:number)=>{const p=place(V(x,0,z));return ground(p.x,p.z)-origin.y}
- const kept:Float32Array[]=[],blows:Float32Array[]=[]
+ let mount:Obstacle[]=[],met:Struck[]=[]
+ const own_=world.clone().invert(),kept:Float32Array[]=[],blows:Float32Array[]=[]
  const drawn=(t:number)=>fallenAt(b,level,t,none,X,()=>0,1),q_=new Quaternion()
  {
   const now=partsOf(b,drawn(leaves)),next=partsOf(b,drawn(leaves+TICK))
@@ -60,7 +62,7 @@ export function fallsBy(he:Heavy,b:Frame,plan:Plan,ground:(x:number,z:number)=>n
   });he.begin()
   // Where the horse goes, on the axes of the fall.
   const own=about(Y,towards-yaw),gone=speed*leaves,of=(p:readonly number[])=>V(p[0]+gone,p[1],p[2]).applyQuaternion(own).toArray(),goes=V(speed).applyQuaternion(own).toArray()
-  he.bars(HORSE.slice(0,speed<1?6:2).map(([a,c,r])=>[of(a),of(c),r,goes] as const))
+  crash?.begin();mount=HORSE.slice(0,speed<1?6:2).map(([a,c,r])=>({from:of(a),to:of(c),r,goes}));he.bars(mount)
  }
  const keep=()=>{const k=new Float32Array(each);for(let i=0;i<parts;i++)k.set(he.part.subarray(i*size,i*size+7),7*i);kept.push(k)}
  keep()
@@ -85,8 +87,17 @@ export function fallsBy(he:Heavy,b:Frame,plan:Plan,ground:(x:number,z:number)=>n
    if(!fixed){if(q_.length()>.05){q_.normalize();sits.slerp(q_,.06);const a=2*Math.atan2(sits.y,sits.w);sits.setFromAxisAngle(Y,clip(Math.atan2(Math.sin(a),Math.cos(a)),-FAR,FAR))}if(stage>2.6)fixed=true}
   }
   he.help(0,q_.multiplyQuaternions(sits,want[Part.pelvis].q),most);he.help(1,q_.multiplyQuaternions(sits,want[Part.chest].q),most)
-  he.brace(450*up);he.step();keep();blows.push(he.blow.slice())
+  he.brace(450*up);if(crash)meets(crash,V(k[0],k[1],k[2]));he.step();if(crash)leaves_(crash);keep();blows.push(he.blow.slice())
  }
+ // The fence he falls into, see ride/crash.ts. He and it are on their own axes, so what is in his way comes over before the step and
+ // what he pushed goes back after it. His horse goes on by itself.
+ const meets=(c:Crash,hip:Vector3)=>{
+  const ago=(kept.length-1)*TICK,to=(p:readonly number[],free=false)=>{const v=V(...p as [number,number,number]);if(!free)v.sub(origin);return v.applyQuaternion(own_).toArray()}
+  met=c.around(c.tick+first+kept.length-1,place(hip))
+  he.bars([...mount.map(o=>({...o,from:o.from.map((x,i)=>x+o.goes[i]*ago),to:o.to.map((x,i)=>x+o.goes[i]*ago)})),
+   ...met.map(o=>({...o,from:to(o.from),to:to(o.to),goes:to(o.goes,true),spins:to(o.spins!,true),turn:new Quaternion(...o.turn as [number,number,number,number]).premultiply(own_).toArray()}))])
+ }
+ const leaves_=(c:Crash)=>met.forEach((o,i)=>{const g=he.gave(mount.length+i);if(g)c.gives(o,V(...g.push as unknown as [number,number,number]).applyQuaternion(world),place(V(...g.where as unknown as [number,number,number])))})
  const last=ticks-1
  return {blows,at(t,horse){
   const f=clip(t/TICK,first,last)-first,i=Math.floor(f),u=f-i;while(kept.length<=i+1)step()

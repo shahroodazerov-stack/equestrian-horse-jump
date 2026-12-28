@@ -11,16 +11,23 @@ interface Persons{
  eq_person_want(f:number,k:number,x:number,y:number,z:number,w:number,tone:number):void,eq_person_help(f:number,i:number,x:number,y:number,z:number,w:number,most:number):void
  eq_person_bars(f:number,n:number):void,eq_person_struck(f:number):number,eq_person_brace(f:number,most:number):void
 }
+export type Obstacle={from:readonly number[],to:readonly number[],r:number,goes:readonly number[],half?:readonly number[],turn?:readonly number[],spins?:readonly number[],kg?:number}
+const most=24,each=27,none=[0,0,0],level=[0,0,0,1]
 export class Heavy implements Looks{
  part!:Float32Array;blow!:Float32Array;kg!:Float32Array;private ground!:Float32Array;private bar!:Float32Array;private x:Exports&Persons
  constructor(private e:Engine,private f:number,b:Bones){
   this.x=e.x as Exports&Persons;e.f32(this.x.eq_person_part(f,0),12).set([b.thigh,b.shin,b.upper,b.fore,b.hip,b.shoulder.x,b.shoulder.y,b.shoulder.z,b.nape.x,b.nape.y,b.nape.z,b.weight]);this.x.eq_person_build(f)
  }
- look(){const at=(i:number,n:number)=>this.e.f32(this.x.eq_person_part(this.f,i),n);this.part=at(1,parts*size);this.blow=at(2,parts);this.ground=at(3,8);this.kg=at(4,parts);this.bar=at(5,80)}
+ look(){const at=(i:number,n:number)=>this.e.f32(this.x.eq_person_part(this.f,i),n);this.part=at(1,parts*size);this.blow=at(2,parts);this.ground=at(3,8);this.kg=at(4,parts);this.bar=at(5,most*each)}
  // The plane under him, how well cloth holds on it, and how soft it is: 1 is sand.
  on(at:readonly number[],up:readonly number[],rub=.75,soft=1){this.ground.set([...at,...up,rub,soft])}
- // Round bars in his way, up to eight: both ends, how thick, and where they go in metres a second.
- bars(all:readonly (readonly [from:readonly number[],to:readonly number[],r:number,goes:readonly number[]])[]){all.forEach(([a,b,r,v],i)=>this.bar.set([...a,...b,r,...v],10*i));this.x.eq_person_bars(this.f,all.length)}
+// Something in his way: a round bar from one end to the other, or with `half` a box about `from`. `goes` and `spins` in metres and
+ // radians a second. With `kg` he moves it. Up to 24, to be said again before each step where they do not simply go on.
+ bars(all:readonly Obstacle[]){
+  all=all.slice(0,most);all.forEach((o,i)=>this.bar.set([...o.from,...o.to,o.r,...o.goes,...o.half??none,...o.turn??level,...o.spins??none,o.kg??0],each*i));this.x.eq_person_bars(this.f,all.length)
+ }
+ // What he gave one of them in the last step: newton seconds, and where. Nothing if he did not touch it.
+ gave(i:number){if(!(this.struck>>>i&1))return;const b=this.bar.subarray(each*i+21,each*i+27);return {push:b.slice(0,3),where:b.slice(3)}}
  // Which of them he touched in the last step, by bits.
  get struck(){return this.x.eq_person_struck(this.f)}
  // What is written in `part` is how he begins.

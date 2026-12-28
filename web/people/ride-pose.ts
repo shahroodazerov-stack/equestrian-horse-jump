@@ -40,7 +40,7 @@ import {ARM,PATS,leansFor,nearFor,touchAt,type Touch} from './ride-touch'
 import {bar,shade} from './ride-shade'
 import {flap} from './ride-tails'
 import {rises,rising} from './ride-rise'
-import {HIGH,LOW,fallOf,fallenAt,planOf,spineOf,type Body,type Frame,type Seated} from './ride-fall'
+import {HIGH,LOW,fallOf,into,fallenAt,planOf,spineOf,type Body,type Frame,type Seated} from './ride-fall'
 import {fallsBy,heavyOf,leaves,weighsFrom,type Fallen} from './ride-fall-weight'
 import {standsAt,type Stands} from './afoot'
 import {terrain} from '../../content/courses'
@@ -124,14 +124,14 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
  // the inverse of the horse's place, and every joint is given in the world.
  const idleHands=[group(root),group(root)],frame:Frame={thigh:build.thigh,shin:build.shin,upper:build.upper,fore:build.fore,hip:build.hip,shoulder:person.shoulder,nape:person.nape,face:person.face}
  const restOf=(j:number,neckM:Matrix4,phase:number,since:number)=>apply(V(GRIP[0]+.10-.02*j+.012*sin(phase),GRIP[1]-.062+.035*bell(since,.12,.02,.25),sx[j]*(.084+.006*sin(phase+1)+.02*bell(since,.2,.05,.5))),neckM)
- let known:{key:string,plan:ReturnType<typeof planOf>,heavy?:Fallen}|undefined,body_:ReturnType<typeof heavyOf>
+ let known:{key:string,plan:ReturnType<typeof planOf>,heavy?:Fallen,crash?:Way['crash']}|undefined,body_:ReturnType<typeof heavyOf>
  const home=new Matrix4(),unit=V(1,1,1)
  function comeOff({t,tick,start}:NonNullable<ReturnType<typeof fallOf>>,way:Way){
   const key=[tick,...Object.values(start)].join()
-  if(known?.key!==key)known={key,plan:planOf(frame,start)}
+  if(known?.key!==key||known.crash!==way.crash)known={key,plan:planOf(frame,start),crash:way.crash}
   const over=(x:number,z:number)=>xc?terrain(x,-z):start.ground
   // With the engine his own weight decides how he comes down. He is one body for all his falls, and begins again with each.
-  const by=t>=leaves&&(way.told?.version??0)>=weighsFrom&&(body_??=heavyOf(frame))?known.heavy??=fallsBy(body_,frame,known.plan,over,xc?.6:1,start.speed,start.yaw):undefined
+  const by=t>=leaves&&(way.told?.version??0)>=weighsFrom&&(body_??=heavyOf(frame))?known.heavy??=fallsBy(body_,frame,known.plan,over,xc?.6:1,start.speed,start.yaw,way.crash):undefined
   const {position:place,quaternion:q}=root;home.compose(place,q,unit)
   const world=(v:Vector3)=>v.clone().applyMatrix4(home),turned=(r:Quaternion)=>q.clone().multiply(r)
   const from:Seated={hip:world(torso.position),turn:turned(torso.quaternion),chest:new Quaternion().setFromRotationMatrix(back.thoracic),face:turned(face.quaternion),head:world(face.position),
@@ -671,7 +671,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   let afoot:ReturnType<typeof getDown>|undefined,gaze=.42*clip(((told_?.3:1)*bend+2.35*(look.eye-.68*scan))*(1+.9*bell(since-.16,.12,.22,.40)),-1,1)+mien.gaze+(pat?by*.18*pat.look:0)+(act?.gaze??0),up=.05+.10*k+mien.raise-(pat?.16*pat.look:0)+(act?.raise??0)
   if(fall){
    // Once he sits, the eyes look for the horse.
-   const to=comeOff(fall,way!),seek=ramp(fall.t,2.3,2.9)
+   const to=comeOff(way!.crash?{...fall,start:into(fall.start)}:fall,way!),seek=ramp(fall.t,2.3,2.9)
    gaze=seek*clip(Math.atan2(to.z,Math.max(.1,to.x)),-.55,.55);up=mix(.05,clip(Math.atan2(to.y,Math.hypot(to.x,to.z)),-.35,.25),seek)
   }
   // On his own feet beside the horse: whoever leads it says where every joint is.

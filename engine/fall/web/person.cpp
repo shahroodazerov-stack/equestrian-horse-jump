@@ -10,6 +10,7 @@ struct Fallen {
   Lengths bones = {};
   f32 kg[kParts] = {};
 };
+static_assert(sizeof(Bar) == 27 * sizeof(f32)); // web/engine/person.ts
 Allocator& own() { return memory::heap(MemTag::Physics); }
 } // namespace
 EQ_EXPORT Fallen* eq_person_make() { return anim::create<Fallen>(own()); }

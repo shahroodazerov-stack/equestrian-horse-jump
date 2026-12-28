@@ -135,6 +135,9 @@ export class Rails{
   if(down&&had&&!had.rolls){const age=tick-abs(down.down);if(age-had.age===12||age===238)down.sounds.push({...had,age,speed:.65,rolls:true})}
  }
  private written=false
+ // Where they are under a rider who has come down on them, ride/crash.ts.
+ lies(s:Float32Array,shown:Shown[]){this.write(s,shown)}
+ turned=0 // how often the ride was taken up again
  // The same story, told by the ride.
  private write(s:Float32Array,shown:Shown[]){
   const tick=s[0];if(tick<=this.last)return
@@ -222,6 +225,7 @@ export class Rails{
  // The ride is taken up again at this tick and goes another way from here. What came
  // after it is forgotten. A pole that was in the air just then falls on from there.
  back(tick:number){
+  this.turned++
   this.last=min(this.last,tick)
   for(const [i,parts] of this.told){
    if(!parts.some(p=>p.start>tick||p.start+p.frames.length-1>tick))continue

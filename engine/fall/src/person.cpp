@@ -20,6 +20,52 @@ Vec3 left(Quat to, Quat from) {
 }
 } // namespace
 
+// From the inside of a box he comes out at the face that is nearest.
+f32 Bar::off(Vec3 p, Vec3& away) const {
+  if (!box()) {
+    const Vec3 along = to - from, d = p - (from + along * saturate(dot(p - from, along) / max(dot(along, along), 1e-9f)));
+    const f32 l = length(d);
+    away = l > 1e-5f ? d / l : Vec3{0, 1, 0};
+    return l - r;
+  }
+  const Vec3 a = rotate(back(turn), p - from), in{clamp(a.x, -half.x, half.x), clamp(a.y, -half.y, half.y), clamp(a.z, -half.z, half.z)}, d = a - in;
+  const f32 l = length(d);
+  if (l > 1e-5f) {
+    away = rotate(turn, d / l);
+    return l - r;
+  }
+  const f32 x = half.x - abs(a.x), y = half.y - abs(a.y), z = half.z - abs(a.z), least = min(x, min(y, z));
+  const Vec3 n = least == y ? Vec3{0, a.y < 0 ? -1.f : 1.f, 0} : least == x ? Vec3{a.x < 0 ? -1.f : 1.f, 0, 0} : Vec3{0, 0, a.z < 0 ? -1.f : 1.f};
+  away = rotate(turn, n);
+  return -least - r;
+}
+void Bar::take(Vec3 j, Vec3 p) {
+  push += j;
+  if (kg <= 0) return;
+  goes += j / kg;
+  // A bar turns about its middle and not about its own length.
+  const Vec3 blow = cross(p - middle(), j);
+  if (!box()) {
+    const Vec3 d = to - from;
+    const f32 l = max(dot(d, d), 1e-4f);
+    spins += (blow - d * (dot(blow, d) / l)) * (12 / (kg * l));
+    return;
+  }
+  const Vec3 b = rotate(back(turn), blow), s{half.x * half.x, half.y * half.y, half.z * half.z};
+  const f32 k = 3 / kg;
+  spins += rotate(turn, Vec3{b.x * k / (s.y + s.z), b.y * k / (s.x + s.z), b.z * k / (s.x + s.y)});
+}
+void Bar::go(f32 h) {
+  if (box()) {
+    from += goes * h, to = from;
+    const Quat q = Quat{spins.x * .5f * h, spins.y * .5f * h, spins.z * .5f * h, 0} * turn;
+    turn = normalize(Quat{turn.x + q.x, turn.y + q.y, turn.z + q.z, turn.w + q.w});
+    return;
+  }
+  const Vec3 a = speedAt(from), b = speedAt(to);
+  from += a * h, to += b * h;
+}
+
 void Person::make(const Lengths& l) {
   *this = Person{};
   const f32 k = l.weight / 75;
@@ -173,10 +219,12 @@ void Person::step() {
   static thread_local Solver solver;
   static thread_local Work w;
   constexpr f32 h = kTick / kSmall;
-  constexpr int kStruck = 16;
+  constexpr int kStruck = 24;
   Drive drives[kMaxDofs];
   for (f32& b : blow) b = 0;
   met = 0, struck = 0;
+  f32 weight[kBars] = {};
+  for (int k = 0; k < bars; k++) bar[k].push = bar[k].where = {};
   const Vec3 up = ground.up;
   // Flesh and sand give way by some centimetres, a road does not.
   const f32 stiff = lerp(4e5f, 2.2e5f, saturate(ground.soft));
@@ -219,26 +267,24 @@ void Person::step() {
     struct Struck {
       i32 at;
       u8 ball, bar;
+      Vec3 at_, away;
     } struck_[kStruck];
     int hits = 0;
     for (int k = 0; k < bars; k++) {
       Bar& s = bar[k];
-      const Vec3 along = s.to - s.from;
-      const f32 long_ = max(dot(along, along), 1e-9f);
       for (int i = 0; i < balls_; i++) {
         Ball& b = ball_[i];
-        const Vec3 p = pointOn(w, u32(b.part), b.at + middle_[b.part]), off = p - (s.from + along * saturate(dot(p - s.from, along) / long_));
-        const f32 l = length(off), gap = l - s.r - b.r;
-        if (gap > 0) b.clear |= u8(1u << k);
-        if (gap > .02f || l < 1e-5f || !(b.clear >> k & 1) || hits == kStruck) continue;
+        const Vec3 p = pointOn(w, u32(b.part), b.at + middle_[b.part]);
+        Vec3 away;
+        const f32 gap = s.off(p, away) - b.r;
+        if (gap > 0) b.clear |= 1u << k;
+        if (gap > .02f || !(b.clear >> k & 1) || hits == kStruck) continue;
         // Softer than the ground: hide and flesh on both sides, and it steps aside.
         const f32 kg = min(model_.link[b.part].mass * 2 + 4, 16.f);
-        const Vec3 away = off / l;
         Hold hold;
-        hold.gap = gap, hold.stiff = 6e4f, hold.damp = 1.2f * sqrt(hold.stiff * kg), hold.rub = .35f, hold.carried = s.goes;
-        struck_[hits++] = {solver.point(tree, u32(b.part), p - away * (b.r + .5f * gap), away, hold), u8(i), u8(k)};
+        hold.gap = gap, hold.stiff = 6e4f, hold.damp = 1.2f * sqrt(hold.stiff * kg), hold.rub = .35f, hold.carried = s.speedAt(p - away * b.r);
+        struck_[hits++] = {solver.point(tree, u32(b.part), p - away * (b.r + .5f * gap), away, hold), u8(i), u8(k), p - away * b.r, away};
       }
-      s.from += s.goes * h, s.to += s.goes * h;
     }
     solver.solve(kRounds);
     solver.finish();
@@ -251,11 +297,20 @@ void Person::step() {
     }
     for (int i = 0; i < hits; i++) {
       if (struck_[i].at < 0) continue;
-      const f32 push = solver.at(struck_[i].at).push;
+      const Contact& c = solver.at(struck_[i].at);
+      const f32 push = c.push;
+      Bar& s = bar[struck_[i].bar];
       const int part_ = ball_[struck_[i].ball].part;
-      if (push > 0) struck |= 1u << struck_[i].bar, blow[part_] += push / model_.link[part_].mass;
+      if (push > 0) {
+        // What holds him up weighs on it, and what brakes him takes it along.
+        s.take(struck_[i].away * -push - c.rubbed, struck_[i].at_);
+        s.where += struck_[i].at_ * push, weight[struck_[i].bar] += push;
+        struck |= 1u << struck_[i].bar, blow[part_] += push / model_.link[part_].mass;
+      }
     }
+    for (int k = 0; k < bars; k++) bar[k].go(h);
   }
+  for (int k = 0; k < bars; k++) if (weight[k] > 0) bar[k].where = bar[k].where / weight[k];
   // Trunk and head feel a blow, a hand doesn't knock the wind out of anybody.
   f32 hard = 0;
   for (int i = 0; i <= kHead; i++) hard = max(hard, blow[i] - .35f);

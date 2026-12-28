@@ -120,7 +120,7 @@ export class Core{
  private mark:number  // of the course as it stood when he rode in
  private a:any;private mem:ArrayBuffer
  private input:Float32Array;private buttons:Uint32Array;private events:Float32Array;private reports:Float32Array;private values:Float32Array
- constructor(wasm:WebAssembly.Module,public course:Course,public setup:Setup={}){
+ constructor(private wasm:WebAssembly.Module,public course:Course,public setup:Setup={}){
   const a:any=this.a=new WebAssembly.Instance(wasm,{}).exports;a._initialize();this.mem=a.memory.buffer
   this.mark=hash(course);this.version=a.sim_create()
   if(!(this.version>=coreVersion))throw Error('Incompatible riding module')
@@ -217,6 +217,15 @@ export class Core{
   }
   return all
  }
+ // Another one in the same instant, for its fences alone: ride/crash.ts.
+ twin(){const t=new Core(this.wasm,this.course,this.setup);t.restore(this.snapshot());return t}
+ alone(){this.a.sim_alone()}
+ // Nineteen numbers for each piece of a fence, `Piece` in engine/physics/fence/course.h. The first one is made a number of the others.
+ pieces(gate:number):number[][]{
+  const at=this.a.sim_pieces(gate)/4,f=new Float32Array(this.mem),n=new Int32Array(this.mem)
+  return Array.from({length:this.a.sim_found()},(_,i)=>{const a=at+19*i;return [n[a],...f.subarray(a+1,a+19)]})
+ }
+ shove(gate:number,what:number,at:{toArray():number[]},push:{toArray():number[]}){new Float32Array(this.mem,this.a.sim_shoved(),6).set([...at.toArray(),...push.toArray()]);this.a.sim_shove(gate,what)}
  private report(slot:number):Jump{
   const r=this.reports.subarray(slot*this.words)
   return {index:r[0],call:calls[r[1]],off:r[2],cause:causes[r[3]],forward:r[4],up:r[5],takeOff:r[6],landing:r[7],peak:r[8],top:r[9],fore:r[10],hind:r[11],impulsion:r[12],balance:r[13],landed:r[14],aid:r[15]<-8?null:r[15],strides:r[16],saved:!!r[17],...(this.version>=25?{fold:r[18],mouth:r[19]}:{})}

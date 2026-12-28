@@ -65,6 +65,33 @@ EQ_TEST(a_rail_and_a_running_horse_are_in_his_way) {
   const Vec3 run = falls(1, {{-3.f, 1.1f, 0}, {-2.f, 1.1f, 0}, .28f, {6, 0, 0}});
   EXPECT(run.x > free.x + .3f);
 }
+EQ_TEST(he_lands_on_a_table_and_takes_a_pole_with_him) {
+  // A table a metre high under him: he comes to lie on it.
+  Person p;
+  put(p, Quat::around({0, 0, 1}, -1.4f), {}, 1.8f);
+  Bar table;
+  table.from = table.to = {0, .5f, 0}, table.half = {1.4f, .48f, 1.4f}, table.r = .02f;
+  p.bars = 1, p.bar[0] = table;
+  for (int b = 0; b < kBends; b++) p.want(b, {}, .3f);
+  for (int n = 0; n < 360; n++) p.step();
+  for (const Piece& q : p.part) EXPECT(q.at.y > .98f && q.at.y < 1.5f && length(q.goes) < .3f);
+  // A pole in the air. What he loses it gets: all that is there goes on as one.
+  Person o;
+  put(o, Quat::around({0, 0, 1}, -1.4f), {3, 0, 0}, 6);
+  Bar pole;
+  pole.from = {1.3f, 5.7f, -1.5f}, pole.to = {1.3f, 5.7f, 1.8f}, pole.r = .05f, pole.kg = 13;
+  o.bars = 1, o.bar[0] = pole;
+  for (int b = 0; b < kBends; b++) o.want(b, {}, .3f);
+  f32 whole = 0;
+  Vec3 given;
+  for (int i = 0; i < kParts; i++) whole += o.weighs(i) * 3;
+  for (int n = 0; n < 60; n++) o.step(), given += o.bar[0].push;
+  f32 now = 0;
+  for (int i = 0; i < kParts; i++) now += o.weighs(i) * o.part[i].goes.x;
+  EXPECT(given.x > 10 && o.bar[0].goes.x > .8f && length(o.bar[0].spins) > .1f);
+  EXPECT_NEAR(now + given.x, whole, .02f * whole);
+  EXPECT_NEAR(o.bar[0].goes.x * 13, given.x, .01f * given.x);
+}
 EQ_TEST(in_the_air_he_falls_as_a_stone_falls) {
   Person p;
   put(p, {}, {3, 2, 0}, 20);

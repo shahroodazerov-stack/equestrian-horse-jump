@@ -51,6 +51,9 @@ struct Shown{
  struct{V3 by;Quat q;}wing[wings],pots[potMost];// left and right of the front, then of the back: how far its foot has slid from where it was put, and how it is turned from standing. Pots the same, in their order
  struct{f32 x,z,speed,kg;i32 what,with;}met[knocks];// with: another rail, 20 the ground, 21 a cup, 22 a wing, 23 a wall, from 30 on a leg
 };
+// One piece of a fence as somebody meets it who is no leg: a rider who comes off. In the space of the fence, x to the right of
+// the jump, y up, -z the way he goes. what: a rail, from 20 on a wing, from 40 on a block or a pot. kg 0: it does not give.
+struct Piece{i32 what;f32 kg,round;V3 half;V3 p;Quat q;V3 v,w;};// half.y 0: a round bar along x, `round` thick. Else a box
 // A log of the country that hangs on clips. Nothing of it moves until a blow has broken them: then it falls into its ropes.
 struct Hung{f32 thick,wide,high,deep;};       // the top of it over the ground at the middle of the fence, and how far behind the front its middle lies
 struct Course{
@@ -68,6 +71,10 @@ struct Course{
  void mend(i32 i);                        // the builders have put it up again
  i32 lost()const{i32 n=0;for(const World&W:w)n+=W.h->count.lost;return n;}// something had no room
  Shown shown(i32 k)const;                 // of place k, right after step()
+ // For a course beside the ride, which only the picture sees: what of fence i is in the way, no more than `most`, and a push on one of
+ // them in newton seconds. A fence that nobody was at is set up for it. None of one that had fallen before and is at rest.
+ i32 pieces(const Gate*g,i32 i,const Solid*solid,const Pots*pots,Piece*out,i32 most_);
+ void shove(i32 i,i32 what,V3 p,V3 j);
  i32 slot(i32 gate)const{for(i32 k=0;k<most_;k++)if(h->one[k].gate==gate+1)return k;return none;}
 private:
  void begin(i32 k,const Gate&g,const Solid*solid,const Pots*pots,const FencePlan*own=nullptr);

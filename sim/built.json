@@ -4,15 +4,15 @@
   "wasm": "d6a48d71ab14c448"
  },
  "ride36": {
-  "from": "d5c9c5ad7adc2552",
-  "wasm": "8214b7c926b06c12"
+  "from": "7883fab1c19a0909",
+  "wasm": "75312aae508f02c9"
  },
  "world": {
   "from": "3040cb36e204c74d",
   "wasm": "12e762c38239923a"
  },
  "engine": {
-  "from": "eb42f1fb5ff0a5de",
-  "wasm": "865d0a1124039211"
+  "from": "efeca636d6b613fa",
+  "wasm": "b9c767f023c46781"
  }
 }

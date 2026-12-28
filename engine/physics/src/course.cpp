@@ -97,6 +97,29 @@ Shown Course::shown(i32 k)const{
  }
  return s;
 }
+i32 Course::pieces(const Gate*g,i32 i,const Solid*solid,const Pots*pots,Piece*out,i32 room){
+ i32 k=slot(i);
+ if(k<0){if(!whole(i)||(g[i].front+g[i].hung<1&&!(solid&&solid[i].n)))return 0;k=room_();h->one[k]={i+1,0,0,1};begin(k,g[i],solid?solid+i:nullptr,pots?pots+i:nullptr);}
+ const World&W=w[k];const Yard&Y=y[k];const Fence&F=Y.fence[0];i32 n=0;
+ const auto put=[&](i32 what,i32 body,f32 kg,f32 round,V3 half,V3 off){
+  if(n>=room)return;const Body&b=W.body[body];const V3 p=b.at*off;out[n++]={what,kg,round,half,p,b.at.q,b.v+cross(b.w,p-b.c),b.w};
+ };
+ for(i32 r=0;r<Y.h->rails;r++){
+  const Rail&o=Y.rail[r];const RailPlan&p=o.plan;const f32 half=.5f*size(p.b-p.a);
+  if(p.made==Made::Plank)put(r,o.body,p.kg,0,{half,.5f*p.tall,.5f*p.thick},{0,0,0});else put(r,o.body,p.kg,.5f*p.thick,{half,0,0},{0,0,0});
+ }
+ for(i32 s=0;s<Y.h->stands;s++){
+  const StandPlan&p=F.plan.stand[s];const i32 b=Y.stand[s].body;const f32 thick=p.post?.075f:.05f,out_=p.at.x<0?-1.f:1.f,board=.5f*(p.high-.35f);
+  put(20+s,b,p.post?0:p.kg,0,{thick,.5f*p.high,thick},{0,.5f*p.high,0});if(!p.post)put(20+s,b,p.kg,0,{.5f*p.panel,board,.02f},{out_*(.5f*p.panel+.04f),.25f+board,0});
+ }
+ for(i32 q=0;q<Y.h->blocks;q++){const BlockPlan&p=F.plan.block[q];if(p.meets&IsLeg)put(40+q,Y.block[q],p.kg,0,p.half,{0,0,0});}
+ return n;
+}
+void Course::shove(i32 i,i32 what,V3 p,V3 j){
+ const i32 k=slot(i);if(k<0)return;const Yard&Y=y[k];
+ const i32 b=what>=40?(what-40<Y.h->blocks?Y.block[what-40]:none):what>=20?(what-20<Y.h->stands?Y.stand[what-20].body:none):what>=0&&what<Y.h->rails?Y.rail[what].body:none;
+ if(b!=none)w[k].push(b,p,j);
+}
 Told Course::step(const Gate*g,i32 n,const Ridden&r,const Solid*solid,const Pots*pots){
  Told t{};t.gate=none;
  for(i32 i=0;i<n&&i<96;i++){

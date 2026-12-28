@@ -34,16 +34,31 @@ struct Ground {
   f32 rub = .75f;       // how cloth holds on it
   f32 soft = 1;         // 1 sand, 0 a road
 };
-// Something in his way, as a round bar: the barrel of his horse, a neck, a leg,
-// a rail. It is as heavy as it likes and goes its own way.
+// Something in his way. A round bar: the barrel of his horse, a neck, a leg, a
+// rail. Or with a `half` a box about `from`: a wall, a table, the wing of a
+// fence, a flower pot. It goes its own way, and unless it weighs nothing here,
+// he moves it as he lands on it. What he gave it in a tick is told afterwards.
 struct Bar {
   Vec3 from, to;
   f32 r = 0;
   Vec3 goes; // m/s
+  Vec3 half; // of the box, without its rounding r
+  Quat turn;
+  Vec3 spins; // rad/s
+  f32 kg = 0; // 0: he does not move it
+  Vec3 push;  // newton seconds of the last tick,
+  Vec3 where; // and about where they went in
+  bool box() const { return half.x > 0; }
+  Vec3 middle() const { return box() ? from : (from + to) * .5f; }
+  Vec3 speedAt(Vec3 p) const { return goes + cross(spins, p - middle()); }
+  // How far p is from its skin, and the way out.
+  f32 off(Vec3 p, Vec3& away) const;
+  void take(Vec3 j, Vec3 p);
+  void go(f32 h);
 };
 class Person {
  public:
-  static constexpr int kBars = 8;
+  static constexpr int kBars = 24;
   static constexpr int kBalls = 40, kSmall = 4, kRounds = 8;
   void make(const Lengths& l);
   void begin();
@@ -60,7 +75,8 @@ class Person {
   u32 met = 0;           // which of them lie on something, by bits
   Ground ground;
   Bar bar[kBars];
-  int bars = 0;   // how many of them there are. They move on by themselves in a step
+  int bars = 0;   // how many of them there are. They move on by themselves in a
+                  // step, so whoever knows better says so before each
   u32 struck = 0; // which bars he touches
   f32 weighs(int i) const { return model_.link[i].mass; }
 
@@ -81,7 +97,7 @@ class Person {
     f32 r;
     f32 warm;
     Vec3 rubbed;
-    u8 clear; // of which bars it has once been free. Until then it lies on them as he sat
+    u32 clear; // of which bars it has once been free. Until then it lies on them as he sat
   };
   struct Help {
     Quat to;

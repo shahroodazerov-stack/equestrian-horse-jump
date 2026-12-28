@@ -1369,6 +1369,14 @@ ABI int sim_things_room(){return sizeof things/sizeof*things;}
 ABI int sim_snapshot(){(World&)copybuf=world;return int(copybuf.fences-(unsigned char*)&copybuf)+doors::keep(copybuf.fences);}
 // What the page draws of the fence at place 0 or 1, right after a step. See `Shown` in engine/physics/fence/course.h.
 ABI const void* sim_shown(int place){return doors::shown(place);}
+// Once the rider is off, the page keeps a second ride beside this one, in which he falls onto the fences with his weight. Nothing of
+// it comes back into the ride. It sets the state of each tick, and only the fences go on from there.
+static int found;static float shoved[6];
+ABI const void* sim_pieces(int i){return doors::pieces(posts,i,&found);}
+ABI int sim_found(){return found;}
+ABI float* sim_shoved(){return shoved;} // where, and newton seconds
+ABI void sim_shove(int i,int what){doors::shove(i,what,shoved,shoved+3);}
+ABI void sim_alone(){const over::Told t=doors::step(posts,n,(const float*)&s);if(t.gate>=0&&t.down&&!s.rails[t.gate])s.rails[t.gate]=s.tick*(t.down>>1&1?1:-1);}
 ABI World* sim_buffer(){return &copybuf;}
 ABI int sim_restore(int bytes){
  const State&c=copybuf.s;

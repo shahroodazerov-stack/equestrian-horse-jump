@@ -108,7 +108,9 @@ function mass(b:Frame,q:ReturnType<typeof trunk>){
  ] as [Vector3,number][]
 }
 const G=9.81,TICK=1/120
-export type Start={x:number,z:number,ground:number,yaw:number,speed:number,side:number,kind:keyof typeof ways,push:number}
+export type Start={x:number,z:number,ground:number,yaw:number,speed:number,side:number,kind:keyof typeof ways,push:number,stopped?:number,aside?:number}
+// Where the fence has weight (web/ride/crash.ts) he goes where he would go: the horse stops and he does not, so over the neck and into it.
+export const into=(s:Start):Start=>s.stopped===undefined?s:{...s,push:clip(.50*s.stopped,1.3,3.1),aside:.55}
 // Where the middle of the hips is at each tick, in the frame of the fall: X along the way
 // of the throw, Y up from the ground, Z to its right.
 export type Plan={kind:keyof typeof ways,side:number,yaw:number,stage:(t:number)=>number,path:Float64Array,land:number,origin:Vector3,bends?:Float64Array,reach?:(tick:number)=>void}
@@ -120,7 +122,7 @@ export const toeOf=(kind:keyof typeof ways,p:number)=>ways[kind].toe(p)
 export function planOf(b:Frame,s:Start):Plan{
  // After a stop he goes over the shoulder, past the fence. In the canter he goes on beside
  // the horse, a little apart from it.
- const {kind,side}=s,slow=clip(1-s.speed/4),aside=kind==='over'?mix(1.65,1.75,slow):1.95,forth=kind==='over'?s.push:Math.max(.7,s.speed*.97)
+ const {kind,side}=s,slow=clip(1-s.speed/4),aside=s.aside??(kind==='over'?mix(1.65,1.75,slow):1.95),forth=kind==='over'?s.push:Math.max(.7,s.speed*.97)
  const way=kind==='over'?Math.atan2(aside,forth):0,yaw=s.yaw-side*way,speed=kind==='over'?Math.hypot(aside,forth):forth,rise=kind==='over'?1.15:.45
  const lowest=(q:ReturnType<typeof trunk>)=>Math.max(...mass(b,q).map(([p,r])=>r-p.y))
  const high=1.76,touch=lowest(trunk(kind,side,1)),land=(rise+Math.sqrt(rise*rise+2*G*(high-touch)))/G
@@ -258,12 +260,12 @@ export function fallOf(events:readonly Told[],tick:number,s:Float32Array,down:nu
   const e=events[i];if(e.type!==H.RiderFall||e.tick>tick)continue
   const t=(tick-e.tick)/120,yaw=s[3],a=e.approach??[s[1]-Math.sin(yaw)*s[4]*t,s[2]-Math.cos(yaw)*s[4]*t,yaw,s[4],s[33]]
   // A stop or a stumble throws him forward, everything else off the side.
-  let kind:'over'|'off'='off',push=a[3]
+  let kind:'over'|'off'='off',push=a[3],stopped:number|undefined
   for(let k=events.length-1;k>=0&&e.tick-events[k].tick<150;k--){
    const q=events[k];if(q.tick>e.tick)continue
-   if(q.type===H.Refusal&&!q.side){kind='over';push=clip((q.approach?.[0]??3)*.18,.55,.95);break}
+   if(q.type===H.Refusal&&!q.side){kind='over';stopped=q.approach?.[0]??3;push=clip(stopped*.18,.55,.95);break}
    if(q.type===H.Stumble){kind='over';push=a[3]*.95;break}
   }
-  return {t,tick:e.tick,start:{x:a[0],z:-a[1],ground:a[4],yaw:Math.PI/2-a[2],speed:a[3],side:e.side||side||1,kind,push} as Start}
+  return {t,tick:e.tick,start:{x:a[0],z:-a[1],ground:a[4],yaw:Math.PI/2-a[2],speed:a[3],side:e.side||side||1,kind,push,...stopped===undefined?{}:{stopped}} as Start}
  }
 }
