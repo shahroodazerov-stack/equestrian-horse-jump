@@ -1,5 +1,4 @@
-#include "shape.h"
-#include "../math/wide.h"
+#include "physics/geometry/shape.h"
 namespace eq::phys{
 V3 farthest(const Shape&s,V3 d,i32&which){
  which=0;
@@ -207,7 +206,7 @@ static bool finish(const Grower&g,const V3*p,Hull&o,V3&shift,f32 flat){
 }
 bool wrap(const V3*given,i32 count,Hull&out,V3&shift,f32 tolerance){
  constexpr i32 roomy=512;V3 p[roomy];i32 n=0;Box3 b=nothing;
- for(i32 i=0;i<count&&n<roomy;i++){if(!finite(given[i]))return false;p[n++]=given[i];b=with(b,given[i]);}
+ for(i32 i=0;i<count&&n<roomy;i++){if(!isFinite(given[i]))return false;p[n++]=given[i];b=with(b,given[i]);}
  if(n<4)return false;
  const f32 far=size(b.hi-b.lo),same=most(1e-5f*far,.25f*tolerance);
  // Points in one place are one.

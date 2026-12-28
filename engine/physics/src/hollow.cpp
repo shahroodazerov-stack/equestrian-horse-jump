@@ -1,5 +1,5 @@
-#include "hollow.h"
-#include "../narrow/closest.h"
+#include "physics/geometry/hollow.h"
+#include "physics/narrow/closest.h"
 namespace eq::phys{
 // An edge sticks out if both sides bend away from each other by more than two degrees. Asked from either side it is the same.
 static V3 up(const V3*c){return unit(cross(c[1]-c[0],c[2]-c[0]));}
@@ -27,8 +27,8 @@ bool weave(Mesh&m,const V3*points,i32 np,const i32*corners,i32 nt,const MeshRoom
  return true;
 }
 bool weave(Mesh&m,Block&keep,Block&scratch,const V3*points,i32 np,const i32*corners,i32 nt){
- MeshRoom r;r.forks=keep.many<Fork>((size_t)StillTree::forksFor(nt));r.edge=keep.many<u8>((size_t)nt);
- const size_t had=scratch.used;r.boxes=scratch.many<Box3>((size_t)nt);r.index=scratch.many<i32>((size_t)nt);r.sorted=scratch.many<i32>((size_t)(3*nt));
+ MeshRoom r;r.forks=keep.many<Fork>((usize)StillTree::forksFor(nt));r.edge=keep.many<u8>((usize)nt);
+ const usize had=scratch.used;r.boxes=scratch.many<Box3>((usize)nt);r.index=scratch.many<i32>((usize)nt);r.sorted=scratch.many<i32>((usize)(3*nt));
  const bool ok=!keep.failed&&!scratch.failed&&weave(m,points,np,corners,nt,r);scratch.used=had;return ok;
 }
 u8 Land::edges(i32 t)const{

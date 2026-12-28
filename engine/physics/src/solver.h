@@ -1,7 +1,7 @@
 // The inside of World::solve. Not for anybody else.
 #pragma once
-#include "world.h"
-#include "joint.h"
+#include "physics/dynamics/world.h"
+#include "physics/dynamics/joint.h"
 namespace eq::phys{
 // A body while the slices of a step run over it.
 struct Live{

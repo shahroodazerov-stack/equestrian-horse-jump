@@ -3,7 +3,7 @@
 // origin, found by walking over simplices. If the cores overlap, the expanding polytope of van den
 // Bergen (2001) finds the shortest way out. Everything is worked out in the space of the first shape.
 #pragma once
-#include "../geometry/shape.h"
+#include "physics/geometry/shape.h"
 namespace eq::phys{
 struct Closest{
  f32 gap;       // between the outsides, below 0 inside each other

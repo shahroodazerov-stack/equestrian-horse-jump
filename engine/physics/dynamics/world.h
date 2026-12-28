@@ -13,8 +13,8 @@
 //   i32 pole=w.add({.at={{0,1,0},still}});w.attach(pole,phys::pole(1.8f,.05f),{.density=460});
 //   w.step(1.f/120);
 #pragma once
-#include "../narrow/manifold.h"
-#include "../broad/tree.h"
+#include "physics/narrow/manifold.h"
+#include "physics/broad/tree.h"
 namespace eq::phys{
 // What a surface is like. Of two that meet: rub is the root of both products, bounce the larger one, roll the larger one.
 struct Stuff{
@@ -46,6 +46,7 @@ struct Body{
  f32 im;V3 ii;Quat axes;// one over the mass, and over the moments about `axes`
  f32 fall,drag,spinDrag;
  f32 slender,far;      // half its thinnest side, and how far its farthest corner is from the middle
+ V3 spread;            // half its size along its own axes: a pole that rolls moves less than one that swings
  f32 still;            // seconds that it has hardly moved
  i32 parts,joints;     // heads of lists
  i32 nest;             // the island it fell asleep in, none if awake
@@ -73,7 +74,7 @@ struct Rules{
  f32 slop=.002f;                    // metres that may stay inside each other, so that touches do not flicker
  f32 strikes=.4f;                   // m/s from which a meeting is written down
  f32 springs=.5f;                   // and from which it bounces
- f32 quiet=.05f,sleepAfter=.5f;     // m/s, seconds
+ f32 quiet=.06f,sleepAfter=.5f;     // m/s, seconds
  f32 air=.05f;                      // metres around a thing in the tree
  f32 topSpeed=120;
  bool sleeping=true,continuous=true,warm=true;
@@ -87,7 +88,7 @@ struct World{
  Met*met=nullptr;Now*now=nullptr;Broke*broke=nullptr;
  i32*moved=nullptr;i32 moves=0;i32*awake=nullptr;i32*above=nullptr;struct Live*live=nullptr;struct Row*row=nullptr;i32 rows=0;f32 span=0;// only within a step
 
- static size_t bytes(const Size&s);
+ static usize bytes(const Size&s);
  bool make(Block&b,const Size&s,const Rules&r={});
 
  i32 add(const BodyDef&d);
@@ -101,7 +102,7 @@ struct World{
  void wake(i32 body);void sleep(i32 body);
  void push(i32 body,V3 p,V3 impulse);        // newton seconds, at once
  void pushOn(i32 body,V3 p,V3 force);        // newtons, during the next step
- V3 speedAt(i32 body,V3 p)const{const Body&b=this->body[body];return b.v+cross(b.w,p-b.c);}
+ V3 speedAt(i32 body,V3 p)const;
  bool asleep(i32 b)const{return body[b].nest!=none;}
  f32 energy()const;u64 sum()const;           // of everything that moves
 

@@ -2,7 +2,7 @@
 // ways in which they can move against each other a rule: free, held, between two ends, or driven to a goal with a
 // limited strength. The usual joints are only names for the common settings.
 #pragma once
-#include "../math/vec.h"
+#include "physics/math/vec.h"
 namespace eq::phys{
 enum class Way:u8{Free,Held,Ends};
 struct Drive{f32 hertz=0,damping=1,goal=0,speed=0,strength=0;};// hertz 0: only `speed` is driven. strength: newtons or newton metres, 0 no drive

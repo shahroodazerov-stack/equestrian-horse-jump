@@ -1,4 +1,4 @@
-#include "solver.h"
+#include "physics/src/solver.h"
 namespace eq::phys{
 // ---- Joints -------------------------------------------------------------------------------------
 static M3 pointMass(const Live&a,V3 ra,const Live&b,V3 rb){

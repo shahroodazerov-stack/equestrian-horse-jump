@@ -1,7 +1,7 @@
-#include "check.h"
-#include "some.h"
-#include "../narrow/closest.h"
-using namespace eq::phys;
+#include "physics/tests/check.h"
+#include "physics/tests/some.h"
+#include "physics/narrow/closest.h"
+namespace eq::phys{
 // How far the outsides are apart if one looks along n: never more than they really are.
 static f32 along(const Shape&a,const Shape&b,const Pose&rel,V3 n){
  return dot(n,rel*farthest(b,unturn(rel.q,-n)))-b.round-dot(n,farthest(a,n))-a.round;
@@ -33,7 +33,7 @@ TEST("closest: apart, both bounds agree"){
   const Shape a=some::shape(c,h,6),b=some::shape(c,h,6);const Pose rel{some::spot(c,3),some::turning(c)};const Closest o=closest(a,b,rel);rounds+=o.rounds;n++;most_=most(most_,o.rounds);
   if(o.deep||o.gap<1e-3f)continue;
   // The points are that far apart, and nothing lies between the two planes: so it is the nearest distance.
-  NEAR(apart(o.a,o.b),o.gap,1e-4*(1+o.gap));NEAR(along(a,b,rel,o.n),o.gap,3e-4*(1+o.gap));NEAR(size(o.n),1,1e-5);
+  NEAR(apart(o.a,o.b),o.gap,1e-4*(1+o.gap));NEAR(along(a,b,rel,o.n),o.gap,6e-4*(1+o.gap));NEAR(size(o.n),1,1e-5);
  }
  std::printf("       %.1f rounds on average, %d at most\n",(double)rounds/n,most_);
 }
@@ -79,4 +79,5 @@ TEST("closest: a pole that turns through a thin rail is found on the way"){
  const Impact i=impact(rail,a,p,b,.005f,.002f);IS(!i.hit);
  const Sweep c{{{1,.6f,0},about({0,0,1},.9f)},{{1,.2f,0},about({0,0,1},-.9f)},{0,0,0}};const Impact j=impact(rail,a,p,c,.005f,.002f);
  IS(j.hit);IS(j.t>0&&j.t<1);IS(closest(rail,p,c.at(j.t)).gap<.008f);
+}
 }

@@ -1,6 +1,6 @@
-#include "tree.h"
+#include "physics/broad/tree.h"
 namespace eq::phys{
-void Tree::make(Block&b,i32 items){room=2*items;node=b.many<Node>((size_t)room);clear();}
+void Tree::make(Block&b,i32 items){room=2*items;node=b.many<Node>((usize)room);clear();}
 void Tree::clear(){top=none;used=0;free_=node?0:none;for(i32 i=0;i<room;i++)node[i]={nothing,i+1<room?i+1:none,none,none,-1,none,0};}
 i32 Tree::fresh(){EQ_ASSERT(free_>=0);const i32 i=free_;free_=node[i].up;node[i]={nothing,none,none,none,0,none,0};used++;return i;}
 void Tree::drop(i32 i){node[i].high=-1;node[i].up=free_;free_=i;used--;}

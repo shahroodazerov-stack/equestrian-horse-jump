@@ -1,8 +1,8 @@
 // Where two things touch: up to four places with one direction. Four are enough to carry a flat thing, and fewer
 // than the clipping gives are kept so that the solver has little to do.
 #pragma once
-#include "../geometry/hollow.h"
-#include "closest.h"
+#include "physics/geometry/hollow.h"
+#include "physics/narrow/closest.h"
 namespace eq::phys{
 struct Spot{
  V3 p;          // halfway between both outsides, in the space of a

@@ -2,8 +2,8 @@
 // Whoever touches them touches triangles one by one. Where two triangles meet in a flat or hollow edge, a
 // hoof that slides over it must not feel the edge, so each edge knows whether it sticks out.
 #pragma once
-#include "shape.h"
-#include "../broad/still.h"
+#include "physics/geometry/shape.h"
+#include "physics/broad/still.h"
 namespace eq::phys{
 struct Mesh{
  const V3*point=nullptr;const i32*corner=nullptr;i32 points=0,triangles=0;// three corners each, left round the outside

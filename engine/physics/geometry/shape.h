@@ -3,7 +3,7 @@
 // Contacts are found between the cores, where numbers are well behaved, and the rounding is added
 // afterwards. A mesh of triangles or a piece of land is hollow and is asked triangle by triangle.
 #pragma once
-#include "../math/vec.h"
+#include "physics/math/vec.h"
 namespace eq::phys{
 enum class Kind:u8{Ball,Capsule,Pole,Box,Hull,Triangle,Mesh,Land};
 constexpr i32 hullPoints=64,hullFaces=124,hullLoops=372,faceMost=16;

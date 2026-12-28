@@ -1,4 +1,4 @@
-#include "manifold.h"
+#include "physics/narrow/manifold.h"
 namespace eq::phys{
 namespace{
 constexpr i32 clipMost=2*faceMost+2;

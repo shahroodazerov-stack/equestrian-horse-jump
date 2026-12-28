@@ -1,4 +1,4 @@
-#include "closest.h"
+#include "physics/narrow/closest.h"
 namespace eq::phys{
 namespace{
 struct Corner{V3 w,a,b;i32 ka,kb;};
@@ -42,13 +42,11 @@ V3 pointOf(const Simplex&s){V3 v{0,0,0};for(i32 i=0;i<s.n;i++)v+=s.c[i].w*s.k[i]
 bool onTetrahedron(Simplex&s){
  static constexpr u8 side[4][4]={{0,1,2,3},{0,2,3,1},{0,3,1,2},{1,3,2,0}};
  Simplex best;best.n=0;f32 least_=huge;bool out=false;
- const V3 e1=s.c[1].w-s.c[0].w,e2=s.c[2].w-s.c[0].w,e3=s.c[3].w-s.c[0].w;const f32 vol=dot(e1,cross(e2,e3));
- // Four corners in one plane have no inside: which side the origin is on would be decided by rounding.
- const bool flat=positive(vol)<=3e-6f*root(size2(e1)*size2(e2)*size2(e3));
  for(const auto&f:side){
   const V3 a=s.c[f[0]].w,b=s.c[f[1]].w,c=s.c[f[2]].w,d=s.c[f[3]].w,n=cross(b-a,c-a);
-  const f32 o=-dot(a,n),q=dot(d-a,n);
-  if(!flat&&((o>=0)==(q>=0)||o==0)&&!(o==0&&q==0))continue;
+  // Nearer to the plane than a tenth of a millimetre, or a body thinner than that: which side the origin is on would
+  // be decided by rounding, so this side is asked as if the origin were outside.
+  const f32 o=-dot(a,n),q=dot(d-a,n),noise=1e-4f*size(n);if(positive(o)>noise&&positive(q)>noise&&(o>0)==(q>0))continue;
   out=true;Simplex t;t.c[0]=s.c[f[0]];t.c[1]=s.c[f[1]];t.c[2]=s.c[f[2]];t.n=3;onTriangle(t);const f32 l=size2(pointOf(t));if(l<least_){least_=l;best=t;}
  }
  if(!out)return false;
@@ -93,13 +91,15 @@ bool expand(const Diff&q,Simplex&s,Closest&o){
  if(dot(cross(c[1].w-c[0].w,c[2].w-c[0].w),c[3].w-c[0].w)>0)swap(c[1],c[2]);
  leaf(0,1,2);leaf(0,3,1);leaf(0,2,3);leaf(1,3,2);
  join(0,0,1,2);join(0,1,3,2);join(0,2,2,0);join(1,0,2,2);join(1,1,3,0);join(2,1,3,1);
- i32 at=0;
+ i32 at=0;Leaf last{};last.d=-huge;
  for(i32 round=0;;round++){
   at=none;f32 best=huge;for(i32 i=0;i<m;i++)if(f[i].live&&f[i].d<best){best=f[i].d;at=i;}
   if(at<0)return false;
-  o.rounds++;
+  // Each side that is taken lies farther out than the one before. If not, slivers have begun to fold over.
+  if(last.d>1e-3f&&best<.98f*last.d-2e-5f){f[0]=last;at=0;break;}
+  last=f[at];o.rounds++;
   const Corner k=q.at(f[at].n);const f32 more=dot(f[at].n,k.w)-f[at].d;
-  if(more<1e-4f*most(.02f,f[at].d)+2e-6f||n>=most_corners||round>=80||!fresh(k))break;
+  if(more<2e-3f*most(0.f,f[at].d)+2e-5f||n>=most_corners||round>=80||!fresh(k))break;
   // From the leaf it was found on over the edges to every neighbour that sees the new corner. What is left is
   // one closed rim in order, also where the sums can no longer tell a flat edge from a bent one.
   struct Rim{i32 leaf,edge;};Few<Rim,128> rim,todo;bool ok=true;const Leaf had=f[at];
@@ -154,7 +154,9 @@ Closest closest(const Shape&a,const Shape&b,const Pose&rel,Hint*hint,f32 enough)
   v=w;vv=ww;
  }
  const f32 l=root(vv);
- if(!in&&l>1e-4f){
+ // The search may also stop because thin triangles leave it nothing to choose. Then its plane does not part the shapes.
+ if(!in&&l>1e-3f&&dot(v,q.at(-v).w)<vv*(1-2e-3f)-1e-4f*l)in=true;
+ if(!in&&l>1e-3f){// nearer than that the search has lost its direction, and the polytope finds it again
   V3 pa{0,0,0},pb{0,0,0};for(i32 i=0;i<s.n;i++){pa+=s.c[i].a*s.k[i];pb+=s.c[i].b*s.k[i];}
   o.n=v*(1/l);o.gap=l-round;o.a=pa+o.n*ra;o.b=pb-o.n*rb;if(hint)hint->way=v;return o;
  }

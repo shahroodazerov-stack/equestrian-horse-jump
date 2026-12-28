@@ -1,22 +1,22 @@
-#include "solver.h"
+#include "physics/src/solver.h"
 namespace eq::phys{
 // ---- Room ---------------------------------------------------------------------------------------
 static i32 bucketsFor(i32 pairs){i32 b=16;while(b<2*pairs)b*=2;return b;}
-template<class T>static void take(Block&b,T*&p,i32 n){p=b.many<T>((size_t)n);}
-template<class T>static void take(Measure&m,T*&,i32 n){m.many<T>((size_t)n);}
+template<class T>static void take(Block&b,T*&p,i32 n){p=b.many<T>((usize)n);}
+template<class T>static void take(Measure&m,T*&,i32 n){m.many<T>((usize)n);}
 template<class B>static void lay(B&b,World&w,const Size&s){
  take(b,w.h,1);take(b,w.body,s.bodies);take(b,w.part,s.parts);take(b,w.pair,s.pairs);take(b,w.touch,s.touches);take(b,w.joint,s.joints);take(b,w.table,bucketsFor(s.pairs));
  take(b,w.met,s.events);take(b,w.now,s.events);take(b,w.broke,s.events);
  take(b,w.moved,s.parts);take(b,w.awake,s.bodies);take(b,w.above,s.bodies);take(b,w.live,s.bodies+1);
 }
-size_t World::bytes(const Size&s){
- Measure m;World w;lay(m,w,s);Tree::measure(m,s.parts);Tree::measure(m,s.parts);m.many<Row>((size_t)s.touches);m.many<JointRow>((size_t)s.joints);return m.used+256;
+usize World::bytes(const Size&s){
+ Measure m;World w;lay(m,w,s);Tree::measure(m,s.parts);Tree::measure(m,s.parts);m.many<Row>((usize)s.touches);m.many<JointRow>((usize)s.joints);return m.used+256;
 }
 bool World::make(Block&b,const Size&s,const Rules&r){
  *this={};lay(b,*this,s);if(b.failed)return false;
  h->rules=r;h->room=s;h->fixed.make(b,s.parts);h->moving.make(b,s.parts);
  // Joints lie right behind the touches, for solve() fills both in one go.
- row=(Row*)b.take(sizeof(Row)*(size_t)s.touches+sizeof(JointRow)*(size_t)s.joints+32);if(b.failed)return false;
+ row=(Row*)b.take(sizeof(Row)*(usize)s.touches+sizeof(JointRow)*(usize)s.joints+32);if(b.failed)return false;
  buckets=bucketsFor(s.pairs);for(i32 i=0;i<buckets;i++)table[i]=none;
  for(i32 i=0;i<s.bodies;i++)body[i].next=i+1<s.bodies?i+1:none;for(i32 i=0;i<s.parts;i++)part[i].next=i+1<s.parts?i+1:none;
  for(i32 i=0;i<s.pairs;i++)pair[i].next=i+1<s.pairs?i+1:none;for(i32 i=0;i<s.touches;i++)touch[i].next=i+1<s.touches?i+1:none;
@@ -55,7 +55,7 @@ void World::weigh(i32 i){Heavy m;for(i32 k=body[i].parts;k!=none;k=part[k].next)
 void World::weigh(i32 i,const Mass&m){
  Body&b=body[i];const V3 had=b.middle;b.middle=m.middle;b.axes=m.axes;b.c=b.at*b.middle;b.v+=cross(b.w,turn(b.at.q,b.middle-had));
  if(b.role==Role::Free&&m.kg>0){b.im=1/m.kg;b.ii={1/m.inertia.x,1/m.inertia.y,1/m.inertia.z};}else{b.im=0;b.ii={0,0,0};}
- b.slender=huge;b.far=0;for(i32 k=b.parts;k!=none;k=part[k].next){if(hollow(part[k].shape))continue;b.slender=least(b.slender,slenderOf(part[k].shape));b.far=most(b.far,size(part[k].local.p-b.middle)+reach(part[k].shape));}
+ b.slender=huge;b.far=0;b.spread={0,0,0};for(i32 k=b.parts;k!=none;k=part[k].next){if(hollow(part[k].shape))continue;b.slender=least(b.slender,slenderOf(part[k].shape));b.far=most(b.far,size(part[k].local.p-b.middle)+reach(part[k].shape));const Box3 x=boxOf(part[k].shape,part[k].local);b.spread=most(b.spread,most(positive(x.lo-b.middle),positive(x.hi-b.middle)));}
 }
 void World::boxes(i32 i,V3 ahead,bool force){
  Body&b=body[i];if(b.role==Role::Fixed){for(i32 k=b.parts;k!=none;k=part[k].next){h->fixed.move(part[k].leaf,boxOfAny(part[k].shape,b.at*part[k].local),0,{0,0,0});}return;}
@@ -80,12 +80,13 @@ void World::wake(i32 i){
 void World::sleep(i32 i){Body&b=body[i];if(b.role==Role::Fixed)return;b.nest=i;b.v=b.w={0,0,0};}
 void World::push(i32 i,V3 p,V3 j){Body&b=body[i];if(b.role!=Role::Free)return;wake(i);b.v+=j*b.im;const Quat q=b.at.q*b.axes;b.w+=turn(q,mul(unturn(q,cross(p-b.c,j)),b.ii));}
 void World::pushOn(i32 i,V3 p,V3 f){Body&b=body[i];if(b.role!=Role::Free)return;wake(i);b.push+=f;b.turn+=cross(p-b.c,f);}
+V3 World::speedAt(i32 i,V3 p)const{return body[i].v+cross(body[i].w,p-body[i].c);}
 f32 World::energy()const{
  f32 e=0;for(i32 i=0;i<h->bodyTop;i++){const Body&b=body[i];if(!b.used||b.role!=Role::Free||b.im<=0)continue;const V3 w=unturn(b.at.q*b.axes,b.w);e+=.5f*(size2(b.v)+(w.x*w.x/b.ii.x+w.y*w.y/b.ii.y+w.z*w.z/b.ii.z)*b.im)/b.im-dot(h->rules.gravity,b.c)*b.fall/b.im;}return e;
 }
 u64 World::sum()const{
- u64 s=digest(&h->tick,4);for(i32 i=0;i<h->bodyTop;i++){const Body&b=body[i];if(!b.used)continue;const f32 x[14]={b.at.p.x,b.at.p.y,b.at.p.z,b.at.q.x,b.at.q.y,b.at.q.z,b.at.q.w,b.v.x,b.v.y,b.v.z,b.w.x,b.w.y,b.w.z,b.still};s=digest(x,sizeof x,s);s=digest(&b.nest,4,s);}
- for(i32 i=0;i<h->pairTop;i++)if(pair[i].used&&pair[i].on)for(i32 k=pair[i].first;k!=none;k=touch[k].next){const Touching&t=touch[k];s=digest(&t.n,12,s);for(i32 j=0;j<t.count;j++)s=digest(&t.at[j].jn,4,s);}
+ u64 s=hash64(&h->tick,4);for(i32 i=0;i<h->bodyTop;i++){const Body&b=body[i];if(!b.used)continue;const f32 x[14]={b.at.p.x,b.at.p.y,b.at.p.z,b.at.q.x,b.at.q.y,b.at.q.z,b.at.q.w,b.v.x,b.v.y,b.v.z,b.w.x,b.w.y,b.w.z,b.still};s=hash64(x,sizeof x,s);s=hash64(&b.nest,4,s);}
+ for(i32 i=0;i<h->pairTop;i++)if(pair[i].used&&pair[i].on)for(i32 k=pair[i].first;k!=none;k=touch[k].next){const Touching&t=touch[k];s=hash64(&t.n,12,s);for(i32 j=0;j<t.count;j++)s=hash64(&t.at[j].jn,4,s);}
  return s;
 }
 // ---- Joints -------------------------------------------------------------------------------------
@@ -207,7 +208,7 @@ void World::settle(f32 dt){
  islands();
  for(i32 i=0;i<h->bodyTop;i++){
   Body&b=body[i];if(!b.used||b.role==Role::Fixed||b.nest!=none)continue;
-  const V3 w=b.w;const f32 v=size(b.v)+size(w)*most(.1f,b.far);b.still=v<u.quiet&&b.sleeps?b.still+dt:0;
+  const V3 w=positive(unturn(b.at.q,b.w)),e=b.spread;const f32 v=size(b.v)+size(V3{w.y*e.z+w.z*e.y,w.z*e.x+w.x*e.z,w.x*e.y+w.y*e.x});b.still=v<u.quiet&&b.sleeps?b.still+dt:0;
   if(b.role==Role::Led){if(size2(b.v)+size2(b.w)==0)b.still+=dt;continue;}
   const i32 r=top(i);if(b.still<u.sleepAfter)awake[r]=1;n+=r==i;
  }

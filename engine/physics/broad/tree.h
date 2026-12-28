@@ -3,7 +3,7 @@
 // neighbours change places wherever that makes the tree smaller. Everything lies in one block and points by
 // index, so it is part of a snapshot, and the same calls make the same tree.
 #pragma once
-#include "../math/vec.h"
+#include "physics/math/vec.h"
 namespace eq::phys{
 struct Tree{
  struct Node{Box3 box;i32 up,left,right,high;i32 item;u32 mask;};// high: 0 a leaf, -1 not in use. mask: all kinds below
