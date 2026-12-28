@@ -1,5 +1,6 @@
 // Everything the picture needs before its first frame. A feature.ts adds its
 // own models and pictures with onLoad, so this list need not be touched.
+import {loadAnim} from '../engine/anim'
 import {loadCloth} from '../cloth'
 import {loadCountry} from '../country-fence'
 import {loadSeated,loadStanding} from '../crowd'
@@ -24,7 +25,7 @@ forRider(loadRider);forRing(loadStanding,true);forRing(loadSeated)
 export async function loadModels(loader:GLTFLoader,menu=false,rider=0){
  owed(rider);const ring=menu?undefined:loadRing()
  // The full mesh is kept for close-ups. Lower geometry density is optional.
- const [{scene}]=await Promise.all([loader.loadAsync('./horse/body.glb').then(withLite),loadGround(),loadThrown(),loadBlades(),loadHide(),loadTack(),loadHair(),loadForest(),loadFlora(),loadWear(),loadCloth(),loadSkies(),loadCountry(),...more.map(load=>load()),ring])
+ const [{scene}]=await Promise.all([loader.loadAsync('./horse/body.glb').then(withLite),loadGround(),loadAnim(),loadThrown(),loadBlades(),loadHide(),loadTack(),loadHair(),loadForest(),loadFlora(),loadWear(),loadCloth(),loadSkies(),loadCountry(),...more.map(load=>load()),ring])
  // Whoever wants a ring asks for them again and hears then if they didn't come.
  if(menu)loadRing().catch(e=>console.warn('Not all is here for a ring: '+(e as Error).message))
  return scene

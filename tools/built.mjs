@@ -4,14 +4,15 @@
 //   node tools/built.mjs                 says what has to be built again
 // The notes lie in sim/built.json. A finished riding is held by tests/old-rides.ts instead.
 import {createHash} from 'node:crypto'
-import {existsSync,readFileSync,writeFileSync} from 'node:fs'
+import {existsSync,readFileSync,readdirSync,writeFileSync} from 'node:fs'
 import {dirname,join,relative} from 'node:path'
 import {fileURLToPath} from 'node:url'
 const root=join(dirname(fileURLToPath(import.meta.url)),'..'),notes=join(root,'sim/built.json')
 export const engines={
  ride31:['sim/ride31.cpp','tools/compile-ride31.sh'],
  ride34:['sim/ride34.cpp','tools/compile-ride34.sh'],
- world:['sim/world/world.cpp','tools/compile-world.sh']
+ world:['sim/world/world.cpp','tools/compile-world.sh'],
+ anim:['engine/anim','tools/compile-anim.sh']
 }
 // The file and everything that it includes from the repository, each one once.
 export function sourcesOf(file,all=new Set()){
@@ -24,10 +25,12 @@ export function sourcesOf(file,all=new Set()){
  }
  return all
 }
+// An engine whose sources are all that lies in a folder, without its tests.
+const folder=dir=>readdirSync(join(root,dir),{recursive:true}).map(f=>dir+'/'+f.replaceAll('\\','/')).filter(f=>/\.(cpp|h)$/.test(f)&&!/\/(tests|bench)\//.test(f))
 const sum=bytes=>createHash('sha256').update(bytes).digest('hex').slice(0,16)
 export function stateOf(name){
  const [source,script]=engines[name],h=createHash('sha256')
- for(const file of [...sourcesOf(source),script].sort())h.update(file+'\0').update(readFileSync(join(root,file))).update('\0')
+ for(const file of [...(source.endsWith('.cpp')?sourcesOf(source):folder(source)),script].sort())h.update(file+'\0').update(readFileSync(join(root,file))).update('\0')
  return {from:h.digest('hex').slice(0,16),wasm:sum(readFileSync(join(root,'public',name+'.wasm')))}
 }
 export function stale(){

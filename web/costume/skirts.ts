@@ -53,7 +53,8 @@ export function laid(suit:Suit,names:readonly Piece[],bones:readonly T.Bone[],ow
  // Gives the highest lift, in metres.
  return (stood=0)=>{
   if(stood>0||!own.has&&!near()){if(!had)return 0;had=false;const {coat,runs}=hung(suit),{position:p,normal:q}=suit.buffers,{at,up}=own.coat;for(const i of coat){at.setXYZ(i,p.getX(i),p.getY(i),p.getZ(i));up.setXYZ(i,q.getX(i),q.getY(i),q.getZ(i))}own.sent({runs});return 0}
-  const s=hung(suit),{coat,legs,first,faces,free}=s,{position:p,normal:q,skinIndex:j,skinWeight:w}=suit.buffers,P=p.array,J=j.array,W=w.array,all=first+legs.length,full=1/255
+  const s=hung(suit);if(own.engine){const most=own.engine.skirts(s,bones,had);if(most<0)return 0;had=most>0;own.coat;own.sent(s);return most}
+  const {coat,legs,first,faces,free}=s,{position:p,normal:q,skinIndex:j,skinWeight:w}=suit.buffers,P=p.array,J=j.array,W=w.array,all=first+legs.length,full=1/255
   if(around.length<3*all)around=new Float32Array(3*all);const g=around
   home.copy(pelvis.matrix).invert();bones.forEach((b,i)=>{m.multiplyMatrices(home,b.matrix);(rel[i]??=new Float32Array(16)).set(m.elements)})
   for(let k=0;k<all;k++){

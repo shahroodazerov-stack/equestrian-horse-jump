@@ -1,0 +1,16 @@
+#include "../cloth/coat.h"
+#include "abi.h"
+using namespace eq::anim;
+ABI Coat*coat_make(int count,int bones){return coatMake(count,bones);}
+ABI Skirts*skirts_make(int coat,int legs,int cloth,int leg){return skirtsMake(coat,legs,cloth,leg);}
+ABI Sleeve*sleeve_make(int places,int free,int corners,int faces,int parts){return sleeveMake(places,free,corners,faces,parts);}
+// 0 places, 1 slopes, 2 the matrices of the bones on the way in
+ABI void*coat_part(Coat*c,int i){void*const p[]={c->at,c->up,c->in};return p[i];}
+ABI void coat_bones(Coat*c){for(int i=0;i<c->bones;i++)c->bone[i]=read16(c->in+16*i);}
+// 0 to, 1 loose, 2 cloth, 3 leg, 4 corners
+ABI void*skirts_part(Skirts*s,int i){void*const p[]={s->to,s->loose,s->cloth,s->leg,s->corner};return p[i];}
+// had: whether the coat is lifted since the last picture.
+ABI float skirts_lay(Coat*c,Skirts*s,int pelvis,int had){s->had=had;return skirtsLay(*c,*s,c->bone[pelvis]);}
+// 0 corners at the places, 1 much, 2 first, 3 bone, 4 part, 5 away, 6 face, 7 corner, 8 place, 9 sign, 10 look
+ABI void*sleeve_part(Sleeve*s,int i){void*const p[]={s->at,s->much,s->first,s->bone,s->part,s->away,s->face,s->corner,s->place,s->sign,s->look};return p[i];}
+ABI void sleeve_lay(Coat*c,Sleeve*s,float much){sleeveLay(*c,*s,much);}
