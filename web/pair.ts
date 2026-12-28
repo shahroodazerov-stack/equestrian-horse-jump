@@ -709,7 +709,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   for(const e of sight)e.follow()
   const touch=air?(fly-1)*s[43]:landing+lacks
   // Off his feet the stride is over, and what hangs on him comes to the ground: horse/lying.ts.
-  const fell=(way as {falling?:{thrown:{t:number}}}).falling?.thrown,lies=fell&&field?lying.to(root,spine,(x,v)=>standOn(field,x,v),t,fell.t,speed):void lying.off(root)
+  const fell=(way as {falling?:{thrown:{t:number}}}).falling?.thrown,lies=fell&&field?lying.to(root,spine,(x,v)=>field.mode===2?standOn(field,x,v):0,t,fell.t,speed):void lying.off(root)
   const up=lies?1-lies.floor[4]:1,drags=lies?lies.speed:speed
   setMane(t,drags,up*sway*(1+mood.mane),touch,lies?undefined:{steps,ground:active*stay,touch,flight:s[43],bounce:mood.mane})
   // He may land on the other lead than he flew on. The tail went over to that side with it, 15 cm in the tick of the touchdown. It swings through instead.

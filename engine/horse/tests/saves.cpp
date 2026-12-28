@@ -26,8 +26,40 @@ u32 fallen(f32 how, f32 slides = 0, f32 turn = .15f) {
   for (u32 k = 0; k < 24; k++) n += falls(k, how, slides, turn);
   return n;
 }
+// Somebody on him in the two-point seat of a round. True if they part, whatever becomes of him.
+bool throws(u32 k, f32 how, f32 well, bool& down) {
+  Blow b;
+  b.gait = k % 2 ? Gait::Gallop : Gait::Canter;
+  b.speed = k % 2 ? 8.f + .05f * f32(k) : 5.8f + .03f * f32(k), b.phase = f32(k * 9 % 24) / 24;
+  b.lead = k % 4 < 2 ? 1 : -1, b.leg = k % 3 ? 1 : 3, b.turn = f32(b.lead) * .005f * f32(k);
+  b.back = 56 * how, b.dives = 1.8f * how;
+  Sits on;
+  on.there = true, on.well = well, on.seat.rises = .55f, on.seat.lean = .3f;
+  trips(room, him, warmblood(), b, on);
+  while (saves(room, him, warmblood(), {b.speed, b.turn}, kTick) == Ends::Open && him.t < 5) {}
+  down = him.ends == Ends::Fell;
+  return !him.rider.on;
+}
 }  // namespace
 
+EQ_TEST(a_rider_goes_with_a_light_stumble_and_not_with_a_hard_one) {
+  u32 off[3] = {}, fell[3] = {};
+  constexpr f32 kHow[3] = {0, .4f, 1.2f};
+  for (u32 i = 0; i < 3; i++)
+    for (u32 k = 0; k < 24; k++) {
+      bool down;
+      off[i] += throws(k, kHow[i], 1, down), fell[i] += down;
+    }
+  EXPECT(off[0] == 0 && fell[0] <= 1);
+  EXPECT(off[1] <= 3);
+  EXPECT(off[2] > off[1] + 5);
+}
+EQ_TEST(a_rider_is_the_same_on_every_machine) {
+  u64 h = 0;
+  bool down;
+  for (u32 k = 0; k < 6; k++) throws(k, .4f + .2f * f32(k), .6f, down), h = h * 31 + hashOf(him.body.state), h = h * 31 + hashOf(him.rider.state);
+  SAME_BITS("horse.saves.rider", h);
+}
 EQ_TEST(a_stumble_is_decided_by_his_feet) {
   EXPECT(fallen(0) <= 1);  // he is put into the middle of a stride, and once he does not come to terms with it
   const u32 light = fallen(.4f), hard = fallen(2);

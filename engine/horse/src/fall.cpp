@@ -166,7 +166,7 @@ bool down(Mind& mind, Body& b, const Anatomy& a, const Order& o, const Ground& g
   for (Spatial& p : w.pushed) p = {};
   mind.hand = {};
   place(m, s, w);
-  if (who) w.pushed[kChest] = who->rider.bears, w.pushed[kHead] = who->rider.reins, ready(mind.astride, who->rider, who->anatomy, a, s, w, who->seat, dt);
+  if (who) w.pushed[kChest] = who->rider.bears, w.pushed[kHead] = who->rider.reins, ready(mind.astride, who->rider, who->anatomy, a, s, w, who->seat, false, false, dt);
   Turf turf[kLegs];
   Vec3 sole[kLegs];
   for (u32 k = 0; k < kLegs; k++) {

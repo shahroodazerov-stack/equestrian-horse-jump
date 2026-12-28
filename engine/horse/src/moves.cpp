@@ -120,6 +120,11 @@ f32 moves(Mind& mind, Body& b, const Anatomy& a, const Ground& g, const Turf* tu
     }
     b.hoof[k].holds = .5f * (under[k][0].grip + under[k][1].grip);
   }
+  Spatial held_[kMaxLinks];
+  if (g.holds) {
+    g.holds(g.around, a, w, dt);
+    for (u32 i = 0; i < m.links; i++) held_[i] = w.pushed[i], w.pushed[i] = {};
+  }
   Loose things[kMostLoose];
   u32 loose = 0;
   for (const Block& x : g.blocks) if (loose < kMostLoose) begin(things[loose++], x);
@@ -155,6 +160,7 @@ f32 moves(Mind& mind, Body& b, const Anatomy& a, const Ground& g, const Turf* tu
         if (dot(o.knock[k], o.knock[k]) > 0) push(w, foot(a.leg[k]), pointOn(w, foot(a.leg[k]), soleOf(a.leg[k])), o.knock[k] / h);
       if (dot(o.shove, o.shove) > 0) push(w, kChest, w.p[0], o.shove / h);
     }
+    if (g.holds) for (u32 i = 0; i < m.links; i++) w.pushed[i].v += held_[i].v, w.pushed[i].w += held_[i].w;
     w.pushed[0].v += mind.hand.v, w.pushed[0].w += mind.hand.w;
     const u32 tree = solve.add(m, s, {now, m.dofs}, w);
     if (who) bind(mind.astride, who->rider, who->anatomy, a, solve, tree, w);

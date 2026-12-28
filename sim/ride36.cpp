@@ -563,9 +563,14 @@ void upset(float keeps){s.flow*=keeps;}
 // against the leg, and how fast his nose goes down; and what studs add to the friction.
 static float hard[3]={56,1.8f,.1f};
 float slope();
+// How he sits: the faster, the lighter. In a stumble it is his weight that the horse has to carry up again, or that stays behind.
+static saves::Sits astride(){
+ const float rises=clamp(.25f+.07f*(s.speed-4)-.25f*s.collect,0,.9f),ahead=clamp(w.man.ahead,-.25f,.25f);
+ return {s.seat,rises,.05f+.5f*rises+1.2f*ahead,max(0.f,-.4f*ahead),12+40*s.collect,int(s.irons)};
+}
 void trips(int limb,float back,float dives,float slides){
  if(s.down>0||s.status||s.speed<2.5f||saves::open())return;
- saves::trips({s.speed,s.turn,slope(),s.phase,int(s.surface),w.wet,hard[2]*settings[35],back,dives,0,slides,int(s.gait),int(s.lead),limb});
+ saves::trips({s.speed,s.turn,slope(),s.phase,int(s.surface),w.wet,hard[2]*settings[35],back,dives,0,slides,int(s.gait),int(s.lead),limb},astride());
 }
 #endif
 void stumble(float how,int limb,int cause){
@@ -2549,9 +2554,10 @@ s.reach=s.air<0?0:wave(s.air);
  feet();
 #if RIDE>36
  // The horse who has only his legs to stand on. What he loses of his pace the ride loses with him, and if he goes down, that is it.
- if((s.air>=0||s.down>0)&&!s.status)saves::clear();
+ if(s.air>=0&&!s.status)saves::clear();
  if(saves::open()&&!s.status){
-  const saves::Goes g=saves::step(s.speed,s.turn);
+  const saves::Goes g=saves::step(s.speed,s.turn,astride());
+  if(g.off&&!helps(2))fall(Balance,float(g.off));
   if(g.ends==saves::Fell){emit(HorseFall,-1);end(5,s.tick);}
   else if(g.pace+.1f<s.speed){s.speed=max(1.5f,follow(s.speed,g.pace+.1f,7));if(w.carried)w.body.speed=min(w.body.speed,s.speed);}
  }

@@ -6,7 +6,10 @@ import {Matrix4,Object3D,Vector3,type SkinnedMesh} from 'three'
 import {Ends,Happens as H} from '../../content/ride-events'
 import {Engine,engine,setEngine} from '../../web/engine/engine'
 import {Horse} from '../../web/engine/horse'
-import {Falls} from '../../web/horse/falls'
+import {Falls,flops} from '../../web/horse/falls'
+import {Impacts} from '../../web/impacts'
+import {layers} from '../../web/sound/layers'
+import {Takes} from '../../web/sound/takes'
 import {pair} from '../../web/pair'
 import {setWorld} from '../../web/physics/module'
 import {ridden} from '../../tools/shoot/scripted'
@@ -50,10 +53,10 @@ function film(run:Ride,from:number,to:number){
  console.log(`stumble: his own body for ${(body.filter(b=>b>0).length/120).toFixed(2)} s, his nose goes ${(100*far).toFixed(1)} cm in a tick at the most`)
  assert.ok(far<.16)
 }
-// A hind foot slides away in a turn and this one is not saved: he goes down away from every fence. The ride is at its end, he is not.
+// He catches a toe and this one is not saved: he goes down away from every fence. The ride is at its end, he is not.
 {
- const run=ridden({rider:'good',seed:5,land:202,horse:4,version}),e=at(run,H.Solid);assert.equal(run.rec.result!.status,Ends.Unsafe);assert.equal(e.index,-1)
- const slip=at(run,H.Slip);assert.ok(e.tick>slip.tick&&e.tick<slip.tick+360);film(run,slip.tick-2,e.tick)
+ const run=ridden({rider:'good',rails:1.4,seed:2,land:201,horse:3,version}),e=at(run,H.Solid);assert.equal(run.rec.result!.status,Ends.Unsafe);assert.equal(e.index,-1)
+ const blow=run.rec.events.findLast(q=>q.type===H.Stumble)!;assert.ok(e.tick>blow.tick&&e.tick<blow.tick+360);film(run,blow.tick-2,e.tick)
  run.seek(run.rec.ticks)
  const p=pair(model,0,run.course.mode,true,run.course),way=p.root.userData.way as Way,was=new Vector3(),v=new Vector3(),skin=skinOf(p,run);let deep=9,flat=9,far=0,up=0
  const end=run.rec.ticks
@@ -63,7 +66,7 @@ function film(run:Ride,from:number,to:number){
   if(t%10===0){const {low,high}=skin.reach();deep=Math.min(deep,low);flat=Math.min(flat,high)}
   if(way.falling&&way.falling.down===0&&t>end+240)up||=(t-end)/120
  }
- console.log(`fall: ${((e.tick-slip.tick)/120).toFixed(2)} s after the slip, lying his highest point is ${flat.toFixed(2)} m up and his lowest ${deep.toFixed(2)} m, his nose goes ${(100*far).toFixed(1)} cm in a tick, he stands after ${up?up.toFixed(1)+' s':'nothing'}`)
+ console.log(`fall: ${((e.tick-blow.tick)/120).toFixed(2)} s after the stumble, lying his highest point is ${flat.toFixed(2)} m up and his lowest ${deep.toFixed(2)} m, his nose goes ${(100*far).toFixed(1)} cm in a tick, he stands after ${up?up.toFixed(1)+' s':'nothing'}`)
  assert.ok(flat<1.1&&deep>-.25&&far<.2);assert.ok(up>0,'he stands again')
  // The falling rider asks where the horse was in every tick on the way down.
  const f=new Falls(run.course),h=new Horse(engine()!),root=new Object3D(),q={trunk:new Matrix4(),neck:new Matrix4(),head:new Matrix4(),hips:new Matrix4(),limbs:h.limbs.map(l=>l.map(()=>new Matrix4())),shoulders:h.shoulders.map(()=>new Vector3())}
@@ -72,4 +75,16 @@ function film(run:Ride,from:number,to:number){
  assert.equal(f.was(241,then),false);root.updateMatrix()
  const a=wither(0),b=wither(240);assert.ok(a.y-b.y>.5);assert.ok(b.distanceTo(new Vector3(.26,1.63,0).applyMatrix4(q.trunk).applyMatrix4(root.matrix))<1e-3)
  for(let t=1;t<=240;t++)assert.ok(wither(t).distanceTo(wither(t-1))<.15);h.free()
+ // Each time his weight comes down on the ground it is heard and throws up earth, once, and the same whether one watched him fall or came later.
+ const lies=(to:number,by:number)=>{const f=new Falls(run.course);let last;for(let t=by;t<=to;t+=by)last=f.pose(run.s,(end+t)/120,run.rec.events as never,run.footing,q,root);return last!}
+ const seen=lies(960,2),later=lies(960,960);assert.deepEqual(seen.blows,later.blows);assert.deepEqual(seen.slides,later.slides)
+ // He ploughs on, slower and slower, and lies.
+ assert.ok(seen.slides.length>3&&seen.slides[0].fast>seen.slides.at(-1)!.fast&&seen.slides.at(-1)!.tick<900)
+ const {blows}=seen,fx=new Impacts();assert.ok(blows.length>1&&blows.length<16&&blows.some(b=>b.hard>.4),'he comes down hard');assert.ok(blows.every((b,i)=>b.hard<=1&&Math.hypot(b.x-run.s[1],b.v-run.s[2])<8&&(!i||b.tick-blows[i-1].tick>=16)))
+ // The page empties the list with every picture.
+ const all=[...Array(2*blows.length+2).keys()].flatMap(n=>{fx.lands(run.s,run.course,blows.slice(0,n>>1));return fx.hits.splice(0)})
+ const heard=all.filter(h=>h.how==='fell');assert.equal(heard.length,blows.length);assert.equal(all.filter(h=>h.how==='grunt').length,1)
+ assert.ok(heard.every(h=>layers(h,new Takes()).every(l=>Number.isFinite(l.level)&&Number.isFinite(l.take)&&l.rate>.5)))
+ const thrown=flops(seen);assert.equal(new Set(thrown.map(t=>t.tick*256+t.limb)).size,thrown.length);assert.ok(thrown.every(t=>Math.abs(Math.hypot(t.dx,t.dv)-1)<1e-6))
+ console.log(`blows: ${blows.map(b=>`${(b.tick/120).toFixed(2)} s ${b.hard.toFixed(2)}`).join(', ')}`)
 }

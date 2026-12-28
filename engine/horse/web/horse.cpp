@@ -1,6 +1,7 @@
 // web/engine/horse.ts is the other side of this.
 #include "core/memory.h"
 #include "horse/rig.h"
+#include "horse/through.h"
 #include "horse/treads.h"
 using namespace eq;
 using namespace eq::horse;
@@ -21,6 +22,7 @@ struct Asked {
 struct Tells {
   f32 centre[3], goes[3], off, strain, fallen, phase;
   f32 hoof[kLegs][5];             // where it is in the picture, N that it carries, m/s that it slides
+  f32 hide[4];                    // where the ground presses on the rest of him, the middle of it, and N
 };
 struct Here {
   Asked asked;
@@ -36,6 +38,7 @@ struct Here {
   Room room;
   Treads treads;
   f32 soil, wet;                  // what the treads know of it
+  Through around;
   Block block[8];
   u32 blocks;
 };
@@ -55,7 +58,7 @@ Order orderOf(const Asked& a) {
 }
 f32 yawOf(const State& s) { const Vec3 on = rotate(s.q, {0, 0, -1}); return eq::atan2(on.x, -on.z); }
 Ground groundOf(Here& h) {
-  const Ground g{turf, &h, {h.block, h.blocks}};
+  const Ground g = h.around.under({turf, &h, {h.block, h.blocks}});
   const i32 kind = i32(h.asked.soil) - 1;
   if (kind < 0 || kind >= phys::footings) return g;
   if (h.soil != h.asked.soil || h.wet != h.asked.wet) h.treads.lies(phys::Footing(kind), h.asked.wet), h.soil = h.asked.soil, h.wet = h.asked.wet;
@@ -114,22 +117,40 @@ EQ_EXPORT void eq_horse_fall(Here* h) {
   h->body.fall.part = Feet::Falls, h->body.fall.side = rotate(now.q, {1, 0, 0}).y < 0 ? 1.f : -1.f, h->body.fall.rests = 1.2f;
   h->rider.on = false, h->was = was;
 }
-EQ_EXPORT void eq_horse_clear(Here* h) { h->blocks = 0; }
+// Another place, or once more from the beginning: nobody has trodden the ground there yet.
+EQ_EXPORT void eq_horse_clear(Here* h) { h->blocks = 0, h->around.clear(), h->treads = {}, h->soil = 0; }
 EQ_EXPORT void eq_horse_block(Here* h, f32 x, f32 y, f32 z, f32 yaw, f32 across, f32 up, f32 along) {
   if (h->blocks < 8) h->block[h->blocks++] = {{x, y, z}, yaw, {across, up, along}};
 }
+// The twigs of a brush fence whose middle stands on x, y, z: they give way from `firm` up to `high`, metres.
+EQ_EXPORT void eq_horse_brush(Here* h, f32 x, f32 y, f32 z, f32 yaw, f32 wide, f32 deep, f32 high, f32 firm) {
+  const Quat q = Quat::around({0, 1, 0}, -yaw);
+  h->around.brush({.at = {{x, y, z}, {q.x, q.y, q.z, q.w}}, .wide = wide, .deep = deep, .high = high, .firm = firm});
+}
+// Still water between two corners, its surface at y. The ground goes on under it.
+EQ_EXPORT void eq_horse_water(Here* h, f32 x0, f32 z0, f32 x1, f32 z1, f32 y) { h->around.water({{{min(x0, x1), y - 9, min(z0, z1)}, {max(x0, x1), y, max(z0, z1)}}}); }
 EQ_EXPORT void eq_horse_step(Here* h, f32 dt) {
   Told t;
   h->was = h->body.state;
   h->seat.rises = max(h->asked.seat, 0.f), h->seat.lean = h->asked.fold;
   Up up{h->rider, usualRider(), h->seat};
   step(h->room, h->body, warmblood(), orderOf(h->asked), groundOf(*h), dt, &t, h->rider.on ? &up : nullptr);
+  h->around.after(dt);
   for (auto& k : h->asked.knock) k[0] = k[1] = k[2] = 0;
   for (f32& x : h->asked.shove) x = 0;
   // Who gets up stands as he stands, and does not turn at once to where he once was going.
   if (h->body.fall.part != Feet::On) h->asked.yaw = h->body.fall.part == Feet::Rises ? h->body.fall.yaw : yawOf(h->body.state);
   Tells& o = h->tells;
   for (u32 k = 0; k < kLegs; k++) o.hoof[k][3] = h->body.hoof[k].load, o.hoof[k][4] = h->body.hoof[k].slides;
+  Vec3 at;
+  f32 all = 0;
+  const Anatomy& a = warmblood();
+  for (u32 i = 0; i < a.spots; i++) all += h->body.pressed[i];
+  if (all > 0) {
+    place(a.model, h->body.state, h->work);
+    for (u32 i = 0; i < a.spots; i++) at += pointOn(h->work, a.spot[i].link, a.spot[i].at) * (h->body.pressed[i] / all);
+  }
+  o.hide[0] = at.x, o.hide[1] = at.y, o.hide[2] = at.z, o.hide[3] = all;
   o.off = t.off, o.strain = t.strain, o.fallen = f32(h->body.fall.part), o.phase = h->body.phase;
   for (u32 i = 0; i < 3; i++) o.centre[i] = t.centre[int(i)], o.goes[i] = t.goes[int(i)];
 }

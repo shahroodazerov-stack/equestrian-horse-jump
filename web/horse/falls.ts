@@ -13,11 +13,23 @@ import {Down,Horse,soilOf,type Bones} from '../engine/horse'
 import type {Footed} from '../ride/footing'
 import {standOn} from '../wild-relief'
 import type {Told} from './reactions'
+import type {Thud} from '../thrown'
 
 export type Drawn=Pick<Bones,'trunk'|'hips'|'neck'|'head'|'limbs'|'shoulders'>
 // What the rider needs: he leaves the saddle in the same tick (people/ride-fall.ts).
 export type Thrown={t:number,tick:number,start:{x:number,z:number,ground:number,yaw:number,speed:number,side:number,kind:'over',push:number}}
-export type Falling={thrown:Thrown,down:number}
+// blows: each time the weight of his body comes down on the ground, by the forces of the engine. tick: since the ride ended. hard: 1 for
+// all of him from about a metre.
+export type Blow={tick:number,x:number,v:number,hard:number}
+export type Falling={thrown:Thrown,down:number,blows:readonly Blow[],slides:readonly Slide[]}
+// As long as he slides on his side he ploughs. fast: m/s over the ground. bears: of his weight, how much lies on it.
+export type Slide={tick:number,x:number,v:number,fast:number,bears:number,yaw:number}
+// Newtons from which it is one, those that are as hard as it gets, and ticks in which it is still the same one.
+const heavy=1e4,hardest=6e4,same=16
+// What the ground throws up at each blow: across the way he goes, from under the whole length of his trunk.
+const width=.5,length=1.5,often=5,least=1.2,weighs=5800
+export const flops=({blows,slides,thrown:{tick,start:{yaw}}}:Falling):Thud[]=>[...blows.map((b,i)=>({tick:tick+b.tick,limb:100+i,x:b.x,v:b.v,dx:Math.cos(yaw),dv:Math.sin(yaw),long:length,low:0,mass:120,speed:1.25*b.hard,wide:width,lots:1+2.5*b.hard,on:.6})),
+ ...slides.map((b,i)=>({tick:tick+b.tick,limb:140+i%64,x:b.x,v:b.v,dx:Math.cos(b.yaw),dv:Math.sin(b.yaw),long:.9,low:0,mass:120,speed:Math.min(1,.22*b.fast),wide:width*.8,lots:.55*b.bears,on:b.fast*.7}))]
 const tick=1/120,timber=3,bank=4,brush=5
 // Seconds until the picture may go on to the report. Most are up after six.
 export const watched=9
@@ -36,11 +48,20 @@ function stands(h:Horse,c:Course,i:number,tall:(x:number,v:number)=>number){
  // Through brush a leg goes down to the frame.
  const high=Math.max(.3,g.h-(g.k===brush?.28:0)),deep=Math.max(g.l,g.k===timber?.35:.25),yaw=Math.atan2(g.d[0],g.d[1]),x=g.p[0]+g.d[0]*deep/2,v=g.p[1]+g.d[1]*deep/2
  h.block(x,tall(g.p[0],g.p[1])+high/2-.3,-v,yaw,g.w/2,high/2+.3,deep/2)
+ if(g.k===brush)h.brush(x,tall(g.p[0],g.p[1]),-v,yaw,g.w,deep,g.h,high)
 }
 const wears=(h:Horse,q:Drawn,root:Object3D)=>{
   q.trunk.copy(h.trunk);q.hips.copy(h.hips);q.neck.copy(h.neck);q.head.copy(h.head)
   q.limbs.forEach((l,k)=>l.forEach((m:Matrix4,i)=>m.copy(h.limbs[k][i])));q.shoulders.forEach((p,k)=>p.copy(h.shoulders[k]))
   root.position.set(h.x,h.y,h.z);root.rotation.y=Math.PI/2-h.yaw
+}
+// His own body counts from under his trunk and along it, the riding from where the ride is and along its way: half a metre and nine degrees apart in a
+// turn. As long as he is ridden the pair stays where the ride has it, or all that the rider does by the way of the ride leaps with it: his head by 7 cm.
+const rides=(s:Float32Array,q:Drawn,root:Object3D)=>{
+  const {x,y,z,yaw}=placeOf(s),turn=Math.PI/2-yaw
+  one_.makeRotationY(turn).setPosition(x,y,z).invert().multiply(stand_.makeRotationY(root.rotation.y).setPosition(root.position))
+  for(const m of [q.trunk,q.hips,q.neck,q.head,...q.limbs.flat()])m.premultiply(one_);for(const p of q.shoulders)p.applyMatrix4(one_)
+  root.position.set(x,y,z);root.rotation.y=turn
 }
 export class Falls{
  private last:{tick:number,bones:Bones}|undefined
@@ -48,6 +69,8 @@ export class Falls{
  private from:{tick:number,bones:Bones,was?:Bones,seconds:number,goes:Vector3,tips:number,s:Float32Array,fence:number}|undefined
  private at=-1
  private handed=-1
+ private blows:Blow[]=[]
+ private slides:Slide[]=[]
  // He is on his feet, but only just: how much of the bones is his, from 0 (all of the stride) to 1.
  finds=0
  private ground:(x:number,v:number)=>number
@@ -83,16 +106,25 @@ export class Falls{
    h.ask({gait:0,speed:0,turn:0,yaw:f.bones.yaw,seat:-1,east:east/2,south:-north/2,floor:floor-east/2*x-north/2*v,grip:.75,soil:soilOf(s[152]<0&&this.course.mode!==2?3:s[152]),wet:Math.min(1,.2+1.4*Math.max(0,s[153]))})
    if(lost)this.hand(h,lost),h.fall()
    else{if(f.was)h.draw(f.was,true);h.draw(f.bones);h.take(f.seconds,f.goes.x,f.goes.y,f.goes.z,f.tips)}
-   this.at=0;owner=this
+   this.at=0;this.blows=[];this.slides=[];owner=this
   }
   if(!this.at)this.keep(h)
   // The first tick is known at once: who comes off now asks how fast he goes.
-  while(this.at<Math.max(to,1))h.step(),this.at++,this.keep(h)
+  while(this.at<Math.max(to,1))h.step(),this.at++,this.keep(h),this.lands(h)
   h.show(1-(this.at-to))
   wears(h,q,root)
   const speed=Math.hypot(f.goes.x,f.goes.z),down=h.tells.down
   // He starts from higher than the saddle of a horse on the ground, and has the way of the horse.
-  return {down,thrown:{t:to*tick,tick:e.tick,start:{x:x0,z:z0,ground:f.bones.y+Math.max(0,f.s[16]),yaw:Math.PI/2-f.bones.yaw,speed,side:f.tips>0?-1:1,kind:'over',push:speed+.4}}}
+  return {down,blows:this.blows,slides:this.slides,thrown:{t:to*tick,tick:e.tick,start:{x:x0,z:z0,ground:f.bones.y+Math.max(0,f.s[16]),yaw:Math.PI/2-f.bones.yaw,speed,side:f.tips>0?-1:1,kind:'over',push:speed+.4}}}
+ }
+ private lands(h:Horse){
+  const {x,z,load,vx,vz}=h.hide,fast=Math.hypot(vx,vz)
+  if(this.at%often===0&&load>.15*weighs&&fast>least)this.slides.push({tick:this.at,x,v:-z,fast,bears:Math.min(1.5,load/weighs),yaw:Math.atan2(-vz,vx)})
+  if(load<heavy)return
+  const last=this.blows.at(-1),hard=Math.min(1,load/hardest)
+  if(!last||this.at-last.tick>=same)this.blows.push({tick:this.at,x,v:-z,hard})
+  // The ground takes the most a moment later.
+  else if(hard>last.hard&&this.at-last.tick<4)last.hard=hard
  }
  private keep(h:Horse){
   if(this.at>=kept)return
@@ -112,7 +144,7 @@ export class Falls{
  private looks(o:Footed,s:Float32Array,q:Drawn,root:Object3D){
   const h=own(this);if(!h)return
   this.hand(h,o);h.draw(copy(q,placeOf(s)))
-  h.mix(Math.max(0,Math.min(1,1-(o.tick-s[0]))),o.now.seen);wears(h,q,root);this.finds=o.now.seen
+  h.mix(Math.max(0,Math.min(1,1-(o.tick-s[0]))),o.now.seen);wears(h,q,root);rides(s,q,root);this.finds=o.now.seen
  }
 }
 // He is up again.

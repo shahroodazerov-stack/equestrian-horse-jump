@@ -53,6 +53,8 @@ std::vector<Lesson> gaits = {
     {"canter in a turn", 8, {{0, Gait::Canter, 5.8f, .35f}}, 0, 0, .25f},
     {"canter, tight turn", 7, {{0, Gait::Canter, 5.5f, 0}, {1, Gait::Canter, 5.5f, .55f}}},
     {"canter, tighter still", 6, {{0, Gait::Canter, 6.3f, -.65f}}},
+    {"canter, a turn against the clock", 7, {{0, Gait::Canter, 5.4f, .2f}, {1.2f, Gait::Canter, 5.4f, .8f}, {4, Gait::Canter, 5.8f, 0}}},
+    {"the same to the left", 7, {{0, Gait::Canter, 5.8f, -.2f}, {1.5f, Gait::Canter, 5.2f, -.85f}, {4, Gait::Canter, 6, 0}}},
     {"trot, tight turn", 6, {{0, Gait::Trot, 3.3f, .8f}}},
     {"canter, one turn and the other", 8, {{0, Gait::Canter, 5.8f, .4f}, {3, Gait::Canter, 5.8f, 0}, {4, Gait::Canter, 5.8f, -.4f}}},
     {"fast canter", 8, {{0, Gait::Canter, 7, 0}}, 0, 0, .25f},
@@ -96,7 +98,9 @@ std::vector<Lesson> seats = {
     {"canter and trot, half seat", 8, {{0, Gait::Canter, 5.5f, .12f}, {4, Gait::Trot, 3.2f, 0}}, 0, 0, 0, .5f},
     {"into the canter, sitting", 6, {{0, Gait::Canter, 5.2f, 0}}, 0, .1f, 0, .1f},
     {"into the canter", 6, {{0, Gait::Canter, 5.6f, 0}}, 0, .3f, 0, .4f},
-    {"into a fast canter", 6, {{0, Gait::Canter, 6.5f, 0}}, 0, .5f, 0, .7f}};
+    {"into a fast canter", 6, {{0, Gait::Canter, 6.5f, 0}}, 0, .5f, 0, .7f},
+    {"canter, he stumbles", 5, {{0, Gait::Canter, 5.8f, .05f}}, 0, 0, 0, .5f, 0, 1.0f}, {"canter, he stumbles hard", 5, {{0, Gait::Canter, 6.2f, 0}}, 0, 0, 0, .6f, 0, 1.4f},
+    {"gallop, he stumbles", 5, {{0, Gait::Gallop, 8.5f, -.05f}}, 0, 0, 0, .8f, 0, 1.0f}, {"gallop", 5, {{0, Gait::Gallop, 9.5f, 0}}, 0, 0, 0, .9f}};
 std::vector<Lesson> pairs = {
     {"1.0 m with a rider", 6, {{0, Gait::Canter, 5.6f, 0}}, 1.0f, 1.2f, 0, .7f}, {"1.2 m with a rider", 6, {{0, Gait::Canter, 6, 0}}, 1.2f, 1.6f, 0, .7f},
     {"0.8 m with a rider", 6, {{0, Gait::Canter, 5.4f, .1f}}, .8f, 1.4f, 0, .7f}, {"1.3 m with a rider", 6, {{0, Gait::Canter, 6.1f, 0}}, 1.3f, 1.3f, 0, .7f}};
@@ -197,7 +201,7 @@ Mark run(const Lesson& l, const Anatomy& a, const RiderAnatomy& ra, bool say) {
       place(ra.model, r.state, rw);
       const Vec3 q = rotateBack(b.state.q, r.state.p - b.state.p) - a.saddle, u = rotate(rw.q[kTrunk], {0, 1, 0});
       const float on = u.x * std::sin(o.yaw) - u.z * std::cos(o.yaw), side = u.x * std::cos(o.yaw) + u.z * std::sin(o.yaw);
-      c += 60 * q.x * q.x + 40 * std::pow(q.z + .02f, 2) + 30 * std::pow(std::max(0.f, std::fabs(q.y - .07f - .115f * l.rises) - .03f), 2) + 3 * std::pow(on - up.seat.lean, 2) + 3 * side * side;
+      c += (flies ? .2 : 1) * (60 * q.x * q.x + 40 * std::pow(q.z + .02f, 2) + 30 * std::pow(std::max(0.f, std::fabs(q.y - .07f - .115f * l.rises) - .03f), 2) + 3 * std::pow(on - up.seat.lean, 2) + 3 * side * side);
       c += .3 * (!r.foot[0] + !r.foot[1]) + std::max(0.f, r.seat - 1900) / 3000 + std::max(0.f, r.bit[0] + r.bit[1] - 90) / 500;
     }
     cost += std::min(c, 3.) * kTick;
@@ -214,7 +218,7 @@ Mark run(const Lesson& l, const Anatomy& a, const RiderAnatomy& ra, bool say) {
     cost += 5 * std::max(0.f, .30f + .16f * l.fence - flew);
     cost += 5 * misses + 8 * std::pow(std::max(0.f, top - std::max(l.fence + .55f, 1.42f)), 2);
   }
-  cost += double(n - i) * kTick * 1.2 + (down || off ? 1 : 0);
+  cost += double(n - i) * kTick * 1.2 + (down ? 1 : 0) + (off ? 5 : 0);
   m.cost = std::min(cost, 20.);
   if (say) {
     int k = std::snprintf(m.words, sizeof m.words, "%s%s after %.1f s, %.1f m/s, most %.0f N", why, down ? " DOWN" : off ? "OFF" : "well", double(i) * kTick, std::hypot(t.goes.x, t.goes.z), double(most));
@@ -439,6 +443,7 @@ int main(int n, char** v) {
   std::vector<Lesson> sides = {{"stood, softly, right", 0, {}, 0, 0}, {"trot, left", 0, {}, 0, 1}, {"canter, right", 0, {}, 0, 2}, {"walk, left", 0, {}, 0, 3},
                                {"stood, hard, left", 0, {}, 0, 4}, {"trot, right", 0, {}, 0, 5}, {"canter, left", 0, {}, 0, 6}, {"walk, right", 0, {}, 0, 7}};
   std::vector<Lesson> lessons = what == "gaits" ? gaits : what == "gallop" ? gallops : what == "jumps" ? jumps : what == "seat" ? seats : what == "roll" || what == "rise" ? sides : pairs;
+  if (what == "seat") lessons.insert(lessons.end(), pairs.begin(), pairs.end());
   if (what == "both") lessons = gaits, lessons.insert(lessons.end(), jumps.begin(), jumps.end());
   static Anatomy horse = warmblood();
   static RiderAnatomy rider = usualRider();

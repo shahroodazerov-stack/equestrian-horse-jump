@@ -78,13 +78,13 @@ export function layers(h:Hit,takes:Takes):Layer[]{
   // A soft seat, low and short. One feels it more than one hears it.
   if(h.how==='lift')return [creak(-4,.78,1500)]
   // In the air the girth and the flaps stretch, long and low.
-  if(h.how==='air')return [creak(-3,.77,1900),{group:'heave',take:takes.pick('heave',at+under,8),level:-11,rate:.8,after:.05,cut:1300}]
+  if(h.how==='air')return [creak(-3,.77,1900),{group:'heave',take:takes.pick('heave',at+.25,8),level:-11,rate:.8,after:.05,cut:1300}]
   // It comes in every stride, so it stays under the hooves: one looks for it and finds it.
   // A leg in time is a boot that closes round him, and all of him takes it up. One
   // that comes too late or too early slaps on leather.
   if(h.how==='leg'){
    const good=h.good??0,thud:Layer={group:'thud',take:takes.pick('thud',at+under,10),level:-14-3*(1-good),rate:(1.3-.45*good)*(.96+.08*near(at)),after:0,cut:2600-1900*good}
-   return good>.5?[thud,{group:'heave',take:takes.pick('heave',at+under,8),level:-16.5,rate:.86,after:.02,cut:1300}]:[thud,creak(-9,1.35,5200,.01)]
+   return good>.5?[thud,{group:'heave',take:takes.pick('heave',at+.25,8),level:-16.5,rate:.86,after:.02,cut:1300}]:[thud,creak(-9,1.35,5200,.01)]
   }
   // The rider himself: a tongue, and a flat hand on the neck.
   if(h.how==='cluck')return [{group:'cluck',take:takes.pick('cluck',at,6),level:0,rate:.97+.06*near(at+3),after:h.late??0}]
@@ -92,9 +92,9 @@ export function layers(h:Hit,takes:Takes):Layer[]{
   // He throws his head up against the hand: the bit and all its rings.
   if(h.how==='caught')return [{group:'ring',take:takes.pick('ring',at+under,14),level:-3,rate:.9+.08*near(at+4),after:0},creak(-6,1.3,5200,.012)]
   // The rider comes down in the saddle.
-  if(h.how==='sit')return [{group:'heave',take:takes.pick('heave',at+under,8),level:-5,rate:.88+.08*near(at),after:0},{group:'thud',take:takes.pick('thud',at+under,10),level:-10,rate:1.15,after:.006,cut:900}]
+  if(h.how==='sit')return [{group:'heave',take:takes.pick('heave',at+.25,8),level:-5,rate:.88+.08*near(at),after:0},{group:'thud',take:takes.pick('thud',at+under,10),level:-10,rate:1.15,after:.006,cut:900}]
   // The rider is pushed into the front of the saddle, and it takes the weight back when he stands.
-  if(h.how==='brace')return [creak(-5,.86,2600,digs),{group:'heave',take:takes.pick('heave',at+under,8),level:-4,rate:.84,after:h.late??0,cut:2600}]
+  if(h.how==='brace')return [creak(-5,.86,2600,digs),{group:'heave',take:takes.pick('heave',at+.25,8),level:-4,rate:.84,after:h.late??0,cut:2600}]
   // Two straps that carry weight: a low dry creak, longer the more it is, and the bit that lies hard against his mouth.
   if(h.how==='strain')return [creak(-7,1.02,3000+2200*f),{group:'ring',take:takes.pick('ring',at+under,14),level:-17-4*near(at)**2,rate:.86+.08*near(at+4),after:.012}]
   // Thin leather, and the bit moves in his mouth.
@@ -120,6 +120,15 @@ export function layers(h:Hit,takes:Takes):Layer[]{
    return [...drags(long).map(({after,slow},i):Layer=>({group:i%2?(sand?'scrapesand':'scrape'):sand?'skidsand':'skid',take:one(i),level:-5-9*slow,rate:1-.24*slow,after,cut:6500-4300*slow})),
     thud(-6,.84,900,long),torn(-15,long+.02,.4375)]
   }
+  // Half a ton of horse: the recordings are of a person, so slower, and under them the ground itself. The saddle and the irons go with it.
+  if(h.how==='fell'){
+   const q=f,level=-9*(1-q)
+   return [{group:sand?'fallensand':'fallen',take:takes.pick('fallen',at,5),level:level-3,rate:.70+.06*near(at),after:0},thud(level-1,.62,420+500*q),thud(level-7,.86,1500,.012),torn(level-9,.02),
+    {group:'heave',take:takes.pick('heave',at+.25,8),level:level-9,rate:.82,after:.015},...(q>.5?[{group:'iron',take:takes.pick('iron',at,6),level:-15,rate:.9,after:.05} as Layer]:[])]
+  }
+  // Against a fence that stands where it stands: a log or a table rings once, deep and short, brush tears, a wall and a bank only take it.
+  if(h.how==='struck')return [thud(0,.66,900),thud(-6,.95,2600,.006),torn(h.flat?-3:-14,.01),
+   ...(h.met?[{group:'knock',take:takes.pick('knock',at,5,11),level:-3,rate:.58,after:0,cut:3200},{group:'clash',take:takes.pick('clash',at,10),level:-12,rate:.6,after:.02,cut:2000}] as Layer[]:[])]
   if(h.how==='body')return [{group:sand?'fallensand':'fallen',take:takes.pick('fallen',at,5),level:-4,rate:.96+.06*near(at),after:h.late??0}]
   // The knee gives, and the ground takes what the leg did not.
   if(h.how==='stagger')return [thud(-7,.96,2400),torn(-13,.03)]

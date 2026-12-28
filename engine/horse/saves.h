@@ -1,4 +1,5 @@
 #pragma once
+#include "horse/rider.h"
 #include "horse/treads.h"
 
 // A stumble that is not decided yet. The riding goes on by its own rules, and beside it this body takes the same blow at the
@@ -19,6 +20,13 @@ struct Blow {
   f32 dives = 0, tips = 0;     // rad/s: his nose down, his right side down
   f32 slides = 0;              // s that the hoof finds no hold, from now or from when it comes down
 };
+// How somebody sits on him, and how well: 1 with all he has, 0 as good as a sack.
+struct Sits {
+  bool there = false;
+  f32 well = 1;
+  bool foot[2] = {true, true}; // in the stirrup
+  Seat seat;
+};
 enum class Ends : u8 { Open, Saved, Fell };
 inline constexpr f32 kEbbs = .3f;
 struct Save {
@@ -31,12 +39,16 @@ struct Save {
   i32 lead = 1;
   Ends ends = Ends::Saved;     // nothing is the matter
   f32 pace = 0;                // m/s that he goes now
+  Rider rider;
+  Seat seat;
+  bool rides = false;          // somebody sits on him, or did when it began. `rider.on`: he still does
+  f32 off = 0;                 // to which side he went off, 1 to the right, -1 to the left
 };
-void trips(Room& room, Save& s, const Anatomy& a, const Blow& blow);
+void trips(Room& room, Save& s, const Anatomy& a, const Blow& blow, const Sits& sits = {});
 // How much of him is to be seen: nought before the blow, one soon after it, nought again at the end.
 f32 seen(const Save& s);
 // `goes`: what the riding asks of him in this tick. Nothing happens once it is decided. He keeps his own time: the stride of
 // the riding is no longer his.
-struct Goes { f32 speed, turn; };
+struct Goes { f32 speed, turn; const Seat* seat = nullptr; };  // and how the rider means to sit now, if that has changed
 Ends saves(Room& room, Save& s, const Anatomy& a, const Goes& goes, f32 dt);
 }  // namespace eq::horse
