@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {watchShadows} from './view/shadow-only'
 import {remembered} from './view/store'
 import {loadEngine} from './engine/engine'
 import {readyLamps} from './engine/render/lamps'
@@ -20,5 +21,6 @@ export async function renderer(canvas:HTMLCanvasElement){
  // Asking after each shader whether it is right stops everything until the driver
  // answers. The checks run without a card, and there it is still asked.
  r.debug.checkShaderErrors=software||import.meta.env.DEV
+ watchShadows(r)
  return {r,gpu,software,backend:'WebGL 2'}
 }
