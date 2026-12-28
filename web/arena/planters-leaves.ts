@@ -35,11 +35,14 @@ const heads:Partial<Record<Sprig,[number,number,number][]>>={hydrangeas:[[.31,.3
 const domed=new Set<Sprig>(['hydrangeas','marigolds','rhodos'])
 
 export const air={value:new T.Vector4(0,.5,1,0)}
+// How a bed takes the light of day: what leaves have in the shade, what comes through them from behind, what petals have in the
+// shade. Measured beside photographs of beds against the sun and with it. In a hall all three are one. web/light/feature.ts sets them.
+export const bed={value:new T.Vector3(1,1,1)}
 const {sin,cos,PI,sqrt,max,min,round,atan2}=Math
 function leafage(low:boolean){
  const m=new T.MeshStandardMaterial({side:T.DoubleSide,roughness:.7,vertexColors:true,map:sheet});if(!sheet.name)early.add(m)
  m.onBeforeCompile=s=>{
-  Object.assign(s.uniforms,{air,...stirred})
+  Object.assign(s.uniforms,{air,bed,...stirred})
   s.vertexShader='attribute vec4 leaf;uniform vec4 air,landed,passing;varying vec4 vLeaf;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
    {
     // Stems bend from the foot. A horse drags its air along.
@@ -57,7 +60,7 @@ function leafage(low:boolean){
     #endif
     transformed+=push_;
    }`)
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vLeaf;')
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vLeaf;uniform vec3 bed;')
    .replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
    // A leaf has no lacquer: little of the sky lies on it, even where one looks along it.
    if(vLeaf.z<.5){material.specularF90=.26;material.specularColor*=.7;}else{material.specularF90=.5;}`)
@@ -71,7 +74,7 @@ function leafage(low:boolean){
    #undef RE_Direct
    #define RE_Direct RE_Greens`)
    // Sunlight comes through a twig yellower than it went in, less so deep in the crown.
-   .replace('r.directDiffuse+=max(0.,.15-dot(n,l.direction))*.55*l.color*','r.directDiffuse+=max(0.,.15-dot(n,l.direction))*(vMapUv.y<.6?.72*vLeaf.x:.55)*(1.-saturate(vLeaf.w*3.4))*l.color*').replace('vec3(1.05,1.18,.72)','(vMapUv.y<.6?vec3(1.12,1.22,.55):vec3(1.05,1.18,.72))')
+   .replace('r.directDiffuse+=max(0.,.15-dot(n,l.direction))*.55*l.color*','r.directDiffuse+=max(0.,.15-dot(n,l.direction))*(vMapUv.y<.6?.72*vLeaf.x:.55)*(1.-saturate(vLeaf.w*3.4))*mix(bed.y,1.,vLeaf.z*.5)*l.color*').replace('vec3(1.05,1.18,.72)','(vMapUv.y<.6?vec3(1.12,1.22,.55):vec3(1.05,1.18,.72))')
    .replace('#include <map_fragment>',`
     vec4 c=texture2D(map,vMapUv);
     vec2 span=fwidth(vMapUv)*vec2(textureSize(map,0));float level=max(0.,log2(max(span.x,span.y)));
@@ -96,7 +99,7 @@ function leafage(low:boolean){
     normal=normalize(normal*.72+(normalize(X_+1e-9)*way_.x+normalize(Y_+1e-9)*way_.y)*1.15+N_*.12);
    }`}`)
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.60,.80,vLeaf.z)+vLeaf.w;')
-   .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=vMapUv.y<.6?.30+.85*vLeaf.x:mix(vLeaf.x,1.15,.55*vLeaf.z);reflectedLight.indirectSpecular*=vLeaf.x*vLeaf.x;')
+   .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=(vMapUv.y<.6?.30+.85*vLeaf.x:mix(vLeaf.x,1.15,.55*vLeaf.z))*mix(bed.x,bed.z,vLeaf.z);reflectedLight.indirectSpecular*=vLeaf.x*vLeaf.x;')
  }
  m.customProgramCacheKey=()=>'greens'+Number(low);m.name='Greens'
  return m

@@ -22,6 +22,10 @@ export type Mood={
  // How the leaves take the light: what the sun side gives back, what the shade keeps, what shines through, and the
  // share of plain white sky that lies on every leaf. Then the colour of the sap beside the scan of the plant.
  canopy?:[number,number,number,number]
+ // Beds and pots by day: leaves in the shade, light that comes through them, petals in the shade. 2.4, 2.2, 1.8 if nothing is set.
+ bed?:[number,number,number]
+ // How dark it is under roofs, 1 as counted, less for a day on which the sand lights them (web/light/nooks.ts).
+ nook?:number
  // How deep the holes in a crown are, for the light of the sun and for that of the sky: one as the scan has them, more is darker between the boughs.
  gaps?:[number,number]
  // How light the open blue of the sky comes out, 0 to 255 of its blue: `python3 tools/blues.py PHOTOS` measures it. Takes the place of `sky`.
