@@ -98,7 +98,7 @@ export const spots:Record<string,Spot>={
  london:{plate:16,turn:0,sun:[21,34],sand:[.87,.765,.63],rig:day(5.6,[1.03,1,.955],2.1,1.85,.0009,{relief:1,pale:.9,polar:0,milk:.6,clear:.15,even:.35,glare:1.1}),clouds:false,damp:.25,mood:{film:[.15,.85,.055,.88],contrast:1.04,sky:.88,fill:1.0,open:1.01,balance:[.99,1,1.02],blue:244,nook:.5}},
  // Three in the afternoon on the last Sunday of July. The ring looks east, so the sun stands over the bent stand behind
  // whoever starts: the houses, the bank and the open stand have it in the face. Great clouds travel over the Downs.
- hickstead:{plate:46,turn:0,sun:[150,42],rig:day(5.7,[1.05,1,.93],2.4,1.60,.0004,{relief:1,glare:1.1,even:.5,round:1.15,milk:.62,wooded:1}),clouds:[.24,.70,64],mood:{most:.90,nook:.55,canopy:[1.1,4.4,4.5,.004],gaps:[1.5,1.4],leaf:.24,balance:[1.012,1,1],fill:.54,sap:[1.20,1,2.1],film:[.80,.85,.020,.86],blue:222}},
+ hickstead:{plate:46,turn:0,sun:[150,42],rig:day(5.7,[1.05,1,.93],2.4,1.60,.0004,{relief:1,glare:1.1,even:.5,round:1.15,milk:.62,wooded:1}),clouds:[.24,.70,64],mood:{most:.90,nook:.55,canopy:[1.1,4.4,4.5,.004],gaps:[1.5,1.4],leaf:.24,balance:[1.012,1,1],fill:.54,sap:[1.05,1,1.70],film:[.80,.85,.020,.86],blue:222}},
  // Half past twelve on the sixth of August, when the medals of 2024 were ridden for: the sun stands high over the canal on the right, small white clouds
  // over the trees, and the sand is the pale grey of crushed quarry stone: nothing here is gold.
  versailles:{plate:16,crowd:2.0,turn:0,sun:[32,53],rig:day(5.9,[1.04,1,.95],1.9,1.30,.0006),clouds:false,row:'midday',mood:{nook:.55,film:[.65,.85,.030,.86],leaf:.12,blue:185,bed:[2,1.6,1.3],canopy:[1.2,3.8,4.5,.009],sap:[1.30,1.26,1.95]}},
