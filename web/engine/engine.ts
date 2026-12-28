@@ -111,6 +111,8 @@ export class Engine{
   for(const l of lines){this.said=l;this.write(l,fd===2)}
   v.setUint32(done,n,true);return 0
  }
+ // It has stopped for good (web/app/mend.ts). Whoever still holds it may ask on and gets nothing, and what it wrote stays to be read.
+ retire(){const {memory}=this.x,none=()=>0;(this as {x:Exports}).x=new Proxy({} as Exports,{get:(_,k)=>k==='memory'?memory:none})}
  // Calls into the engine. If it stops there, the error says why and where.
  run<T>(f:(x:Exports)=>T):T{
   try{return f(this.x)}catch(e){
@@ -154,15 +156,24 @@ export function lend(to:{array:ArrayLike<number>},block:Block,from=0,count=(bloc
 
 let ready:Engine|undefined,coming:Promise<Engine|undefined>|undefined
 // Whether the game may use it. ?engine=off keeps the older ways, to compare the two.
-export const engineWanted=()=>typeof location==='undefined'||new URLSearchParams(location.search).get('engine')!=='off'
+let retired=false
+export const engineWanted=()=>!retired&&(typeof location==='undefined'||new URLSearchParams(location.search).get('engine')!=='off')
 // The engine, or nothing: not loaded, not wanted, or a browser that cannot run it. Then the older way does the work.
 export const engine=()=>ready
 export const setEngine=(e:Engine|undefined)=>{ready=e}
+// From here on the older ways do the work.
+export function retireEngine(){const e=ready;ready=undefined;retired=true;e?.retire()}
+// Whether it was the engine that stopped, or another module of the same kind.
+export const engineStopped=(e:unknown)=>!!ready&&[e,(e as Error|undefined)?.cause].some(q=>q instanceof WebAssembly.RuntimeError)
+// A core that never begins would keep the engine away for good: a program that watches over the computer can hold back a
+// worker without a word. After so many seconds one core is enough.
+const patience=8000
+const within=<T>(p:Promise<T>,ms:number)=>new Promise<T>((done,wrong)=>{const t=setTimeout(()=>wrong(Error('its cores did not begin')),ms);p.then(done,wrong).finally(()=>clearTimeout(t))})
 export function loadEngine(){
  if(ready||!engineWanted())return Promise.resolve(ready)
  return coming??=(async()=>{
   const helpers=helpersFor()
-  if(helpers)try{return ready=await Engine.threads(await threadsScript(),helpers)}catch(e){console.warn('The engine works on one core: '+e)}
+  if(helpers)try{return ready=await within(threadsScript().then(f=>Engine.threads(f,helpers)),patience)}catch(e){console.warn('The engine works on one core: '+e)}
   const r=await fetch('./engine.wasm');if(!r.ok)throw Error('Missing engine.wasm')
   return ready=new Engine(await WebAssembly.compile(await r.arrayBuffer()))
  })().catch(e=>{console.warn('The engine did not start: '+e);return undefined})
