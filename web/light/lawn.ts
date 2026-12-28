@@ -29,7 +29,7 @@ export const lawns:Record<string,Lawn>={
  stgallen:row(1.19,1.15,1.34),
  hamburg:row(1.1,1.0,1.30),
  labaule:row(1,1.15,1.10),
- mexico:row(1.2,1.5,1.14),
+ mexico:row(1.2,1.5,1.16),
  cascais:row(1.14,2.5,1.14),
  vejer:{toward:[.98,.97,1.05],away:[1.51,1.45,1.55],shade:3.0,tips:.70},
  dublin:row(1.24,1.25,1.10),

@@ -116,6 +116,13 @@ export function gazebo(k:Works,x:number,z:number,turn:number){
  b.turn(paint('zinc',0x8b8f90),x,z,[[.16,3.98],[.12,4.06],[.05,4.12],[.09,4.24],[0,4.42]],low?6:10)
  k.shades.push((X,Y,Z,ny)=>Math.hypot(X-x,Z-z)<R+.3&&Y<2.7&&Y>.4?ny<-.1?.28:.45:undefined)
 }
+// A pot like a pineapple, as high as a table and half as high again: scales of brown resin in rows, each with a point, dark between them.
+export function pineapple(k:Works,x:number,z:number,h:number,seed:number){
+ const {b,low}=k,m=paint('fibre',0x85572f),R=.225,r=(t:number)=>R*(.84+.20*t+.05*sin(t*PI)),rows=11,n=11,at=(i:number,t:number,o:number):P3=>{const a=(i+seed)*2*PI/n,q=r(t)+o;return [x+q*sin(a),h*t,z+q*cos(a)]}
+ b.turn(paint('fibre',0x4a2f1a),x,z,[[r(0),0],[r(.5)-.004,h*.5],[r(1)-.004,h],[r(1)-.05,h],[r(1)-.06,h-.09],[0,h-.09]],low?8:n*2)
+ if(low)return
+ for(let j=0;j<rows;j++)for(let i=0;i<n;i++){const u=i+(j%2)*.5,t=(j+.5)/rows,s=.62/rows*1.5,q=.84+.3*lot(i,j,seed),p=at(u,t,.026),a=at(u-.46,t,.002),c=at(u,min(1,t+s),.002),d=at(u+.46,t,.002),e=at(u,max(0,t-s),.002);b.hue=[q,q*(.97+.05*lot(j,i,seed)),q*.95];b.tri(m,a,e,p);b.tri(m,e,d,p);b.tri(m,d,c,p);b.tri(m,c,a,p);b.hue=undefined}
+}
 // The lane: sand between two black fences, out under the bridge to the schooling ring.
 export function way(k:Works,sand:number){
  const {b}=k,l=lane.x-lane.half,r=lane.x+lane.half;sheet(k.stage,sanded({colour:sand,ridden:.85,damp:.3}),[[l-.4,59.9],[r+.4,59.9],[r+.4,80],[l-.4,80]],.014,'Lane')

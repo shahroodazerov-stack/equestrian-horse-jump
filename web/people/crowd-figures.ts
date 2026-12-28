@@ -145,7 +145,10 @@ const dressing=(m:T.Material,stage:{value:T.DataTexture})=>(s:T.WebGLProgramPara
   #ifdef USE_SHADOWMAP
   // Half the triangles of a wig look inwards. For them outside is away from the middle of the head, or bald men had black
   // patches of shadow in their wreath.
-  {vec3 n=normalize(slant_);float k_=what_>7.5?what_-8.:what_;if(k_>1.5&&k_<2.5){n=normalize(rest_-SLOT(63).xyz+vec3(.014,0.,0.));n*=1.5;}if(what_<7.5)n+=2.*cross(turn_.xyz,cross(turn_.xyz,n)+turn_.w*n);vec4 pl=SLOT(52);float s=sin(pl.w),c=cos(pl.w);worldPosition.xyz+=.024*(vec3(s,0.,c)*n.x+vec3(0.,n.y,0.)+vec3(-c,0.,s)*n.z*sign(SLOT(53).w));}
+  {vec3 n=normalize(slant_);float k_=what_>7.5?what_-8.:what_;if(k_>1.5&&k_<2.5){n=normalize(rest_-SLOT(63).xyz+vec3(.014,0.,0.));n*=2.1;}
+  // The scalp lies two fingers beneath its hair, and where that parts it was black, on grey heads most of all.
+  else if(k_>.5&&k_<1.5){vec3 h=rest_-SLOT(63).xyz+vec3(.014,0.,0.);n=mix(n,normalize(h)*2.4,smoothstep(.060,.030,h.x)*smoothstep(-.01,.03,h.y)*step(dot(h,h),.04));}
+  if(what_<7.5)n+=2.*cross(turn_.xyz,cross(turn_.xyz,n)+turn_.w*n);vec4 pl=SLOT(52);float s=sin(pl.w),c=cos(pl.w);worldPosition.xyz+=.024*(vec3(s,0.,c)*n.x+vec3(0.,n.y,0.)+vec3(-c,0.,s)*n.z*sign(SLOT(53).w));}
   #endif
   #include <shadowmap_vertex>`).replace('#include <uv_vertex>','').replace('#include <uv_pars_vertex>','')
 }
