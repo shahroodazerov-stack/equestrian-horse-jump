@@ -412,6 +412,9 @@ def survey(src, tiles, out, name, plan):
     for x, z, R_, H_ in s.get('rocks', []): marks.append(dict(k='butte', x=x, y=round(ground(x, z) - 1, 1), z=z, s=R_, yaw=H_))
     data['marks'] = marks; data['clear'] = keep
     os.makedirs(out, exist_ok=True); json.dump(data, open(f'{out}/{name}.json', 'w'), separators=(',', ':'), ensure_ascii=False)
+    if s.get('drive'):      # near the ring the walks of a park are as wide as a carriage, whatever the map calls them: metres on each side more, and how far out
+        from widen import widen
+        a = widen(a, HALF, *s['drive'])
     Image.fromarray(np.clip(a, 0, 255).astype('u1')).save(f'{out}/{name}.webp', quality=82, method=6)
     p = f'{os.path.dirname(os.path.abspath(__file__))}/../../../content/grounds.json'; g_ = json.load(open(p)) if os.path.exists(p) else {}; g_[name] = dict(lat=lat, lon=lon, bearing=bearing, sun=data['sun']); open(p, 'w').write('{\n' + ',\n'.join(f'{json.dumps(k)}:{json.dumps(v)}' for k, v in sorted(g_.items())) + '\n}\n')
     print(name, len(book), 'buildings', moved, 'moved', dropped, 'left out', len(trees), 'trees', 'water %.1f ha' % (water.area / 1e4), 'relief %.0f to %.0f m' % (H.min(), H.max()), os.path.getsize(f'{out}/{name}.json') // 1024, 'KB', os.path.getsize(f'{out}/{name}.webp') // 1024, 'KB', flush=True)

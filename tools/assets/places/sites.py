@@ -5,7 +5,7 @@ SITES = dict(
     hickstead=dict(at=(50.96290, -.19640, 268), tree=14, clear=[30, 24, 30, 24], fields=165, trees=5600, sun=(120, 38)),
     # The arena of the Etoile Royale as it stood in the summer of 2024: the middle of the ring, its long axis along the Grand Canal,
     # half past twelve on the day of the individual final at the beginning of August.
-    versailles=dict(at=(48.814254, 2.084637, 111.6), tree=20, base=(0, 230, 25), sun=(143, 53), own=(-125, -140, 125, 145), sink=1.3, sea=-6.6, extra=[],
+    versailles=dict(at=(48.814254, 2.084637, 111.6), tree=20, base=(0, 230, 25), sun=(143, 53), own=(-125, -140, 125, 145), sink=1.3, sea=-6.6, drive=(1.6, 330), extra=[],
         marks=[dict(k='chateau', x=8, z=-2820, up=38, turn=0, s=1.5)]),
     # The grass ring before the Great Stables on the racecourse, its long axis towards the castle. Three in the afternoon in the middle of July.
     chantilly=dict(at=(49.192315, 2.478685, 81.1), tree=16, sun=(210, 59), own=(-140, -252, 190, 165), extra=[]),
