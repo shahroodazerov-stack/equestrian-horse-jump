@@ -720,6 +720,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   // Over the thigh that he has stretched away from himself the front of the coat lies tight and holds the back of it down.
   const aside=(bears?.across??0)+(does?.across??0)
   // With the engine all that lifts them is wind and weight, web/people/ride-skirts.ts, and only what the folded hip does to the cloth is drawn.
+  const blows=(root.userData.blows as ((t:number)=>readonly [number,number])|undefined)?.(t),wind=blows?[blows[0],-blows[1]] as const:undefined
   const weighs=!dress&&!xc&&!afoot&&!way?.afoot&&byWeight.skirts&&!!engine(),byHand=weighs?0:1
   // The wind gets under them once a stride, one after the other, and lets go again as the horse comes down.
   const gusts=shape?sx.map((_,i)=>gait.canter*active*(1-flying)*clip(speed/6.5)*flap(phase-.7-.35*i)):[0,0]
@@ -729,7 +730,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   const swing=afoot?afoot.sway:-.10*clip(bob,-1,1)-.16*behind.hem-.10*wave_.hem-.22*(air?sin(pi*arc)**2:0)-.34*drops+.10*impact
   blink=afoot?afoot.close:clip(Math.max(blink,mien.close));person.feel(afoot?.face_??mien)
   person.drive(torso,back.lumbar,back.thoracic,face,limbs as Limb[],{gaze,raise:up,close:blink,stood:afoot?1:0,clock:s[26],
-   swing,flies:weighs?{home:home.compose(root.position,root.quaternion,unit).multiply(rider.matrix),t,drawn:sx.map(k=>clip(-swing*(1+.12*k))) as [number,number]}:undefined,
+   swing,flies:weighs?{home:home.compose(root.position,root.quaternion,unit).multiply(rider.matrix),t,wind,drawn:sx.map(k=>clip(-swing*(1+.12*k))) as [number,number]}:undefined,
    rise:hem,
    vents:way?.afoot?[.12,.12,.05,t]:afoot?[.12,.10,.05,stands!.t]:fall?weighs?[.1,.1,.25,9*fall.t]:[.5,.5,.35,9*fall.t]:[clip(behind.vents[0]+lifts)+slit[0],clip(behind.vents[1]+lifts-byHand*.15*openUp)+slit[1],clip(.55*behind.hem+.8*wave_.hem+openUp),behind.flutter],
    // Loose hair at the temples and the nape: the wind of the ride, and a hop late in every stride.
@@ -737,7 +738,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    // The tails of the coat: up while he goes with the stride, down on the horse when it lands. In the trot
    // twice and half as high. Over a fence they fly, and the landing throws them once more.
    tails:dress?{saddle:fall||afoot||way?.afoot?undefined:spine,croup:croupOf(inverse),lift:sx.map((_,i)=>clip(carriage*gait.canter*active*.62*flap(phase-.9-.22*i)+active*gait.trot*loadBlend*.24*flap(2*phase-.6-.4*i)+active*walk*.05*flap(phase+pi*i)+.80*openUp+2.2*wave_.hem)) as [number,number],
-    wind:clip(speed/11)*.55+.35*openUp,swing:clip(-2.6*behind.roll-.9*bend*clip(speed/6),-1,1),beat:behind.flutter,flies:byWeight.skirts&&!fall&&!afoot&&!way?.afoot?{home:home.compose(root.position,root.quaternion,unit).clone(),t}:undefined}:undefined},!!fall||!!afoot||!!way?.afoot)
+    wind:clip(speed/11)*.55+.35*openUp,swing:clip(-2.6*behind.roll-.9*bend*clip(speed/6),-1,1),beat:behind.flutter,flies:byWeight.skirts&&!fall&&!afoot&&!way?.afoot?{home:home.compose(root.position,root.quaternion,unit).clone(),t,wind}:undefined}:undefined},!!fall||!!afoot||!!way?.afoot)
  }
  return {person,rider,torso,back,face,limbs,spare,ride}
 }

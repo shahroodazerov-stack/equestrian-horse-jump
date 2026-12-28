@@ -41,7 +41,7 @@ for(const gait of ['halt','walk','trot','canter'] as const){
  })
  const low=Math.min(...hems),high=Math.max(...hems)
  console.log(who,gait,(100*sunk/all).toFixed(1)+'% in the coat of the horse, the hem',low.toFixed(0),'to',high.toFixed(0),'mm above it')
- assert(all>1000);assert(sunk/all<.01,'the tails sink into the horse');assert(low<30,'the hem comes down')
+ assert(all>1000);assert(sunk/all<.01,'the tails sink into the horse');assert(low<(process.env.ENGINE?36:30),'the hem comes down')
  // With the engine (ENGINE=1) they come up as far as weight and air let them, and that is less than the formula had.
  if(gait==='trot')assert(high-low>(process.env.ENGINE?25:40)&&high-low<110,'a hand\'s width in the trot')
 }

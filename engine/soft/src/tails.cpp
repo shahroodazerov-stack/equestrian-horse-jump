@@ -73,10 +73,19 @@ void tailsStep(Tails& t, f32 dt) {
         // What hangs on it farther down holds it back as well, by a third.
         const f32 rest = f32(Tails::links - 1 - i), mass = m.weight * (1 + .33f * rest) + m.lead * (rest > 0 ? .33f : 1.f);
         const f32 gust = lee * (1 + .38f * whirl(clock - .05f * f32(i), f32(s)));
-        const f32 wind = dot(rotateBack(now.q, Vec3{ahead.x * (1 - gust), 0, ahead.z * (1 - gust)} - v), out) - .6f * goes * m.link;
+        // The air that reaches the cloth: with him by as much, and torn up and down behind him.
+        const Vec3 level{ahead.x, 0, ahead.z};
+        Vec3 blows = level * (1 - gust) + vec(t.now.wind) * gust;
+        blows.y += .12f * length(vec(t.now.wind) - level) * whirl(1.7f * clock - .09f * f32(i), 3 + f32(s));
+        const f32 wind = dot(rotateBack(now.q, blows - v), out) - .6f * goes * m.link;
+        // Air that runs over a cloth that lies sucks it up, as it does a roof. A hand's width up it has air below as well, and that ends.
+        const f32 above = p.y - m.link * cos(turn) - back.at(p.x - m.link * sin(turn));
+        const f32 past = length(blows - v);
+        const f32 sucks = .5f * air * .22f * past * past * m.area / mass * clamp(.45f + 1.3f * whirl(clock - .07f * f32(i), 6 + f32(s)), 0.f, 1.f) *
+                          (1 - smooth((above - .03f) / .10f));
         const f32 drag = .5f * air * 1.2f * m.area / mass * abs(wind);
         const f32 springs = m.stiff / (mass * m.link * m.link), sewn = i ? last : last + .1f;
-        goes += (dot(g, out) / m.link + drag * wind / m.link) * h;
+        goes += ((dot(g, out) + sucks) / m.link + drag * wind / m.link) * h;
         // Wool and lining rub on each other where it bends, so a link takes the next one along.
         goes = (goes + (springs * (sewn - turn) + m.inner * with) * h) / (1 + (m.inner + .6f * drag) * h + springs * h * h);
         const f32 was = turn;

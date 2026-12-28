@@ -15,7 +15,7 @@ export type Cut={step:number,joints:number,sides:{at:[number,number,number],way:
 // flutter is.
 export type Flying={saddle?:Matrix4,croup?:readonly number[],lift:readonly [number,number],wind:number,swing:number,beat:number,
  // The saddle in the world and the second of the ride: from picture to picture they go by their own weight, in the engine.
- flies?:{home:Matrix4,t:number}}
+ flies?:{home:Matrix4,t:number,wind?:readonly [number,number]}}
 // What the engine knows of the tails of one rider. The first picture has them as drawn, the next ones go on from there.
 export type Hung={made?:EngineTails,tried:boolean,clock:number,runs:boolean,world:Matrix4,seams?:Seams,at:Vector3[][]}
 export const hangsUp=():Hung=>({tried:false,clock:-9,runs:false,world:new Matrix4(),at:[[],[]]})
@@ -89,7 +89,7 @@ function weighs(cut:Cut,f:Flying,h:Hung|undefined,lines:{now:Vector3,down:Vector
  if(dt>0&&dt<.12&&h.seams){
   made.saddle(0,h.world,h.seams);made.saddle(1,world,seams)
   if(!h.runs){made.begin(h.at,dt);h.runs=true}
-  made.step(dt,t);real=true
+  made.step(dt,t,f.flies.wind);real=true
  }else if(dt)h.runs=real=false
  if(real)lines.forEach((l,s)=>made.show(s,l.points))
  h.at=lines.map(l=>l.points.map(p=>p.clone()));h.world.copy(world);h.seams={at:seams.at.map(v=>v.clone()),way:seams.way.map(v=>v.clone()),croup:[...seams.croup]};h.clock=t

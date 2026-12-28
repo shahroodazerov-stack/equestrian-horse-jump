@@ -6,7 +6,7 @@ interface Tailed{
  eq_tails_begin(t:number,dt:number):void,eq_tails_step(t:number,dt:number):void
 }
 type Floats=Float32Array<ArrayBuffer>
-const FRAME=21,PLACES=8,AT=2*FRAME+1,p=new Vector3(),q=new Quaternion(),one=new Vector3()
+const FRAME=21,PLACES=8,AT=2*FRAME+4,p=new Vector3(),q=new Quaternion(),one=new Vector3()
 // Lined wool and what is sewn into the hem: kilograms, square metres, newton metres.
 const cloth=[.010,.008,.021,.0006,6]
 export type Seams={at:readonly Vector3[],way:readonly Vector3[],croup:readonly number[]}
@@ -21,7 +21,8 @@ export class EngineTails implements Looks{
   for(const i of [0,1]){s.at[i].toArray(n,o+7+3*i);s.way[i].toArray(n,o+13+3*i);n[o+19+i]=s.croup[i]??0}
  }
  begin(places:readonly (readonly Vector3[])[],dt:number){places.forEach((l,s)=>l.forEach((v,i)=>v.toArray(this.now,AT+3*(s*PLACES+i))));this.x.eq_tails_begin(this.t,dt)}
- step(dt:number,clock:number){this.now[2*FRAME]=clock;this.x.eq_tails_step(this.t,dt)}
+ // wind: in the world along x and z, metres a second.
+ step(dt:number,clock:number,wind:readonly [number,number]=[0,0]){this.now.set([wind[0],0,wind[1],clock],2*FRAME);this.x.eq_tails_step(this.t,dt)}
  // The joints of one side in the frame of the saddle.
  show(side:number,places:readonly Vector3[]){places.forEach((v,i)=>v.fromArray(this.now,AT+3*(side*PLACES+i)))}
 }

@@ -81,4 +81,18 @@ EQ_TEST(tails_do_not_fold_back_on_themselves) {
       for (int k = 3; k < Tails::places; k++) EXPECT(t.now.at[s][k][0] < t.now.at[s][k - 1][0]);
   }
 }
+EQ_TEST(tails_feel_the_wind_of_the_place_when_he_stands) {
+  f32 most[2] = {};
+  for (int windy = 0; windy < 2; windy++) {
+    Tails t = coat();
+    t.now.wind[0] = windy ? -7.f : -1.f;
+    tailsBegin(t, 0);
+    for (int i = 0; i < 1500; i++) {
+      go(t, {});
+      if (i > 300) most[windy] = max(most[windy], t.now.at[0][7][1]);
+    }
+  }
+  EXPECT(most[0] < 1.632f);
+  EXPECT(most[1] > 1.65f && most[1] < 2.05f);
+}
 } // namespace eq::soft

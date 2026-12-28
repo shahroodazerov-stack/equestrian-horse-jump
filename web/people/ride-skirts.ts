@@ -2,7 +2,7 @@
 // (engine/soft/flaps.h). The first picture, and all of them without the engine, have them where the formulas in ride-pose.ts put them.
 import {Matrix4} from 'three'
 import {engineFlaps,type EngineFlaps} from '../engine/flaps'
-// home: the frame of the rider in the world. t: the second of the ride. drawn: how far they stood off by the formulas.
+// home: the frame of the rider in the world. wind: over the course, in the world, along x and z, metres a second. t: the second of the ride. drawn: how far they stood off by the formulas.
 export type Flies={home:Matrix4,t:number,drawn:readonly [number,number],wind?:readonly [number,number]}
 export type Skirted={off:readonly [number,number],side:readonly [number,number]}
 const none=[0,0] as const

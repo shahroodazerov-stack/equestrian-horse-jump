@@ -27,6 +27,7 @@ struct Tails {
   };
   struct Now {
     Frame from, to;       // at the last picture and at this one
+    f32 wind[3];          // in the world, metres a second
     f32 seconds;          // the clock of the ride, for the whirls
     f32 at[2][places][3]; // in: as drawn, for the first step. out: in the frame of the saddle
   };
