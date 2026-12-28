@@ -2,6 +2,7 @@
 // outlines from the map, heights counted in storeys (tools/assets/places/skyline.py). The dune and its palms hide their
 // feet. Only the tower of the Setai is close enough to be built floor by floor.
 import type {Plan} from './city'
+import {carry} from './harbour'
 import {Kit,luck,part,Site} from './kit'
 import plan_ from './miami.json'
 import {raised,type Row} from './real'
@@ -28,6 +29,18 @@ function setai(k:Kit){
  const crown=(q:XZ[],y:number,h:number)=>{const o=grown(q,()=>.05);s.tube(o,o,y,y+h,glass,part.plain,stained(0x7fc0bb,1));if(!low)s.tube(grown(q,()=>.14),grown(q,()=>.14),y+h-.22,y+h,glass,part.plain,stained(0xb9cfcb,1))};crown(A,115.4,2.9);crown(C,101,2.2)
  s.strut([-191,118,140],[-191,126,140],.12,glass,0xd8d8d4);s.lamp(-191,126.4,140,0xff2a14,2.4,1,.8);s.lamp(-212,115,132,0xff2a14,2,1,.7)
 }
+// All afternoon small planes pull words along the beach. A high wing, a fat engine, forty metres of rope, and letters as tall as a door and a half that
+// hang one behind the other on two lines. They are red, and the wind never lets them stand quite upright.
+const letters:Record<string,number[]>={M:[17,27,21,21,17,17,17],I:[14,4,4,4,4,4,14],A:[14,17,17,31,17,17,17],B:[30,17,17,30,17,17,30],E:[31,16,16,30,16,16,31],C:[15,16,16,16,16,16,15],H:[17,17,17,31,17,17,17]}
+function towed(s:Site,y:number,text:string){
+ const {k}=s,H=k.skin({form:4,wall:0xe9e6dc,storey:2,bay:3,wide:2,tall:1,aged:0}),red=0xb3261f,body=0xf0ece0,hull=[[4.1,.35,0],[3.7,.62,0],[2.3,.72,.05],[.4,.68,.12],[-1.6,.42,.10],[-4.4,.14,.02]],ring=([u,r,o]:number[])=>Array.from({length:8},(_,j)=>s.at(u,y+o+r*Math.sin(j*Math.PI/4),r*.8*Math.cos(j*Math.PI/4)))
+ for(let i=1;i<hull.length;i++){const A=ring(hull[i-1]),B=ring(hull[i]);for(let j=0;j<8;j++){const q=(j+1)%8;k.wall([A[j],A[q],B[q],B[j]],H,part.plain,i===2&&j>4?0x2a3338:i>3||j>5?red:body)}}
+ s.lump(.5,2.1,-5.4,5.4,y+.98,y+1.12,H,red);for(const e of [-1,1]){s.strut([1.3,y-.4,.5*e],[1.3,y+.98,3.1*e],.05,H,body);s.strut([1.7,y-.6,.5*e],[1.9,y-1.35,1.0*e],.06,H,body);s.lump(1.65,2.15,.92*e-.09,.92*e+.09,y-1.6,y-1.1,H,0x1c1c1c)}
+ s.lump(-4.6,-3.6,-1.6,1.6,y+.02,y+.10,H,red);k.wall([s.at(-4.6,y,0),s.at(-3.4,y,0),s.at(-4.1,y+1.5,0),s.at(-4.7,y+1.5,0)],H,part.plain,red)
+ const c=.43,step=6*c+.55;let u=-46;s.strut([-4.4,y,0],[u,y-2.0,0],.03,H,0x4a4a46)
+ for(const [i,l] of [...text].entries()){const up=y-2+.35*Math.sin(i*1.9),w=.5*Math.sin(i*1.3);for(const [j,bits] of (letters[l]??[]).entries()){let from=-1;for(let q=0;q<=5;q++){const on=q<5&&!!(bits>>4-q&1);if(on&&from<0)from=q;if(!on&&from>=0){const a=u-from*c-.10*j*c,b=u-q*c-.10*j*c,t=up+1.5-j*c;k.wall([s.at(b,t-c,w),s.at(a,t-c,w),s.at(a,t,w),s.at(b,t,w)],H,part.plain,red);from=-1}}}u-=step}
+ for(const o of [1.55,-1.45])s.strut([-46,y-2+o,0],[u+.6,y-2+o,0],.025,H,0x4a4a46)
+}
 export const plan:Plan=low=>{
  const k=new Kit(low);k.plain=true;k.back=[-104,262];k.clear=.2;k.tone=1.05;k.shade=2.3;k.dry=true
  // The hotels nearest to the ring were painted last winter: white without any cream in it, and the rails of their balconies are blue glass.
@@ -47,6 +60,8 @@ export const plan:Plan=low=>{
  const L=new Site(k,-155,806,0,'Loews');L.lump(-6,6,-5,5,57,63,w,0xe9dfca);L.lump(-3.4,3.4,-3.4,3.4,63,69,w,0xeee5d2);L.round(0,0,[[2.6,69],[2.6,72],[1.2,74],[.25,75],[.1,84]],low?6:8,w,0xc9c4b4)
  // The towers at South Pointe are three kilometres off. They stand here at half that way and half that size.
  const far=(px:number,H:number,W:number,c:number)=>{const a=.179+Math.atan((800-px)/692)*-1,d=1330,x=-7.3-d*Math.sin(a),z=-32.5+d*Math.cos(a),q=new Site(k,x,z,a,'South Pointe '+px);q.box(-W/2,W/2,-9,9,0,H,k.skin({form:1,wall:c,shine:.03,storey:1.8,bay:2.4,wide:1.5,tall:.9,sill:.3,reveal:.1,away:700,aged:.2}))};far(640,56,22,0xb9c3c6);far(652,41,18,0xc6c8c4)
+ // Out over the water from the pier towards the north, half a kilometre off and as high as they may.
+ if(!low)carry(k,[520,126,2700],[520,126,-2700],-196,.44,q=>towed(q,126,'MIAMI BEACH'))
  return k
 }
 export const buildings=new Set((plan_ as Row[]).map(r=>r[6])).size+1
