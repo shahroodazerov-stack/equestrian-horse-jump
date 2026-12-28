@@ -23,8 +23,10 @@ import type {Job} from './fences-parts'
 import {leaning,lookOf,shows,showTones} from './real/jumps'
 import {bridge,byNumber,kiosk,lamppost,metro} from './fences-paris'
 import {plain,low as lowWall} from './fences-plain'
-import {artwork,hasArt} from './fences-paint'
+import {artwork,hasArt,pic} from './fences-paint'
 import {identity} from './identity'
+import {board,forms} from './real/lorry'
+import {lotOf,lotPole,lotTones} from './real/lots'
 import {numberMarker} from './numbers'
 import {planter} from './planters'
 import {Leaves,loadGreens} from './planters-leaves'
@@ -40,6 +42,7 @@ const hues=(d:Design)=>{const [m]=poles[d.site]??poles[0],all=palette(d.site),n=
 // second part of a combination turns the fields round.
 export function poleTone(d:Design,a:number){
  {const own=lookOf(d);if(own)return own.band[Math.max(0,Math.min(8,d.part===2?8-a:a))]}
+ const lot=lotOf(d);if(lot)return lotPole(lot,a,d.part===2)
  if(d.wing==='S'&&d.part!==2)return poleColour(d.site,a)
  const {m,b,e}=hues(d),k=Math.abs(a-4),odd=k%2!==Number(d.part===2),n=d.make*3%5
  return n===0?odd?b:m:n===1?odd?m:b:n===2?k===0?e:odd?m:b:n===3?k>=3?k%2?b:m:odd?m:e:odd?b:k===2?e:m
@@ -47,7 +50,7 @@ export function poleTone(d:Design,a:number){
 // Of the poles that lie on the ground or are crossed there: the fields of the other part.
 export const floorTone=(d:Design,a:number)=>poleTone({...d,part:(d.part??0)===2?0:2},a)
 // Body, light and accent of one fence.
-export function tonesOf(d:Design):Tones{const own=showTones(d);if(own)return own;const {m,b,e}=hues(d);return [b,m,e]}
+export function tonesOf(d:Design):Tones{const own=showTones(d);if(own)return own;const lot=lotOf(d);if(lot)return lotTones(lot);const {m,b,e}=hues(d);return [b,m,e]}
 export const apart=['hall','athens']
 const lay=(to:T.Object3D,site:number,k:Craft,l:Leaves,low:boolean,wing?:{x:number,side:number,which?:number})=>{
  const out:T.Mesh[]=[]
@@ -75,9 +78,10 @@ const footed=(p:number[])=>{for(let i=1;i<p.length;i+=3)if(p[i]<.001)p[i]=.001}
 // One wing about its own foot, front to +z, drawn outwards and turned round for the left.
 type Sketch={k:Craft,l:Leaves}
 function drawWing(d:Design,side:number,w:number,height:number,low:boolean):Sketch{
- const {site,wing}=d,tour=lookOf(d),giant=d.giant&&!tour?giants[site]:undefined,S=!tour&&!giant&&wing==='S',seed=d.make*3+(side>0?1:0)+(d.part??0)*5,j=job(site,low,site*3+side+2+(S?0:d.make*7),w,height-(S?stoop[site]??0:0),0),mir=side<0
+ const {site,wing}=d,tour=lookOf(d),giant=d.giant&&!tour?giants[site]:undefined,lot=lotOf(d),S=!tour&&!giant&&!lot&&wing==='S',seed=d.make*3+(side>0?1:0)+(d.part??0)*5,j=job(site,low,site*3+side+2+(S?0:d.make*7),w,height-(S?stoop[site]??0:0),0),mir=side<0
  const made=()=>{
   if(tour){tour.wing(j,mir,site);return}
+  if(lot){forms[lot.wing](j,lot,seed,(n,p)=>pic(site,n,p));return}
   if(giant){giant[mir?'left':'right'](j);return}
   if(site===5){const own=S?metro:({f:bridge,l:kiosk,n:(q:Job,m:boolean)=>lamppost(q,m,d.part===2)} as Partial<Record<string,(q:Job,m:boolean)=>void>>)[wing];if(own){own(j,mir);return}}
   if(S){wings[site](j);return}
@@ -98,7 +102,7 @@ function drawFloor(d:Design,width:number,spread:number,low:boolean,part:0|1):Ske
  const j=job(d.site,low,d.site*5+1+(d.kind==='sign'?0:(d.num??0)*3),width/2-.012,0,d.kind==='wall'?Math.min(d.room,d.level-.415):d.room),u:Under={...j,d,seed:seedOf(d),tones:tonesOf(d),spread}
  const show=!!shows[d.site],giant=d.giant&&!show?giants[d.site]:undefined,own=!!d.room&&giant?.filler
  if(show&&['sign','wall','brush','casks'].includes(d.kind)){if(!part&&d.room)leaning(j,d);return j}
- if(own){if(part)own({...j,F:d.room})}else if(part){ground[d.kind]?.(u);giant?.floor?.(j)}else if(d.room){if(d.kind==='sign')fills[d.site](j);else under[d.kind]!(u)
+ if(own){if(part)own({...j,F:d.room})}else if(part){ground[d.kind]?.(u);giant?.floor?.(j)}else if(d.room){const lot=lotOf(d);if(lot&&(d.kind==='sign'||d.kind==='wall'))board(j,lot,(n,p)=>pic(d.site,n,p));else if(d.kind==='sign')fills[d.site](j);else under[d.kind]!(u)
   // No leaf reaches the poles, and no board does.
   for(const p of [j.l.pos,j.k.pos]){let top=0;for(let i=1;i<p.length;i+=3)top=Math.max(top,p[i]);if(top>d.room)for(let i=1;i<p.length;i+=3)p[i]*=d.room/top}}
  // And none grows through an upright.

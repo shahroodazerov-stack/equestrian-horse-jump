@@ -94,7 +94,7 @@ The first seconds of a class are a crane shot (`web/crane.ts`) that rises beside
 
 ## Landmarks and walls
 
-`web/landmarks.ts` and `web/monuments.ts` hold what the survey cannot know: the statue on its mountain in Rio (it moves with the horizon, because the mountain is part of it), the tall tower of Lower Manhattan, the red pavilion of Shanghai with its ribbed panels, the statue in New York Harbor, the palace at Versailles. The survey's own buildings get their windows, joints and glass from the shader in `web/estate.ts`. A tower far off keeps its piers, belts and plant floors when its windows are too small to see, and halls are clad in panels.
+`web/landmarks.ts` and `web/monuments.ts` hold what the survey cannot know: the red pavilion of Shanghai with its ribbed panels, the palace at Versailles. The survey's own buildings get their windows, joints and glass from the shader in `web/estate.ts`. A tower far off keeps its piers, belts and plant floors when its windows are too small to see, and halls are clad in panels.
 
 ## Evening
 

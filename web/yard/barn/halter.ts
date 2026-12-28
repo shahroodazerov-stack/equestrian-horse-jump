@@ -18,7 +18,7 @@ const over=.024,jaw=.020,buckles=new WeakMap<T.Material,T.Material>()
 function above(m:T.Material){
  const had=buckles.get(m);if(had)return had
  const c=m.clone(),key=m.customProgramCacheKey;buckles.set(m,c)
- c.onBeforeCompile=(s,r)=>{m.onBeforeCompile(s,r);s.vertexShader=s.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
+ const made=m.onBeforeCompile;c.onBeforeCompile=(s,r)=>{made.call(m,s,r);s.vertexShader=s.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
   {float far_=distance(vec3(position.xy,abs(position.z)),vec3(${where.map(v=>v.toFixed(3)).join()})),free_=smoothstep(.11,.17,far_)*${over.toFixed(3)}+smoothstep(.15,.21,far_)*${jaw.toFixed(3)}*smoothstep(1.24,1.17,position.x);vec4 near_=projectionMatrix*vec4(mvPosition.xyz*(1.-free_/max(.1,length(mvPosition.xyz))),1.);gl_Position.z=near_.z/near_.w*gl_Position.w;}`)}
  c.customProgramCacheKey=()=>key.call(m)+'-worn';return c
 }

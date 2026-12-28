@@ -12,7 +12,7 @@ import {len,length,type Course,type P} from '../../content/courses'
 import {whole} from '../../content/distances'
 import {draw,roomOf,stations,type Design,type Drawn} from '../../content/drawn'
 import {designs} from '../../content/designs'
-import {drawnFor,inside,open,planned,type Corner} from '../../content/small'
+import {drawnFor,inside,open,planned,standing,type Corner} from '../../content/small'
 
 const {abs,max,min,sqrt,PI}=Math,hypot=(x:number,y:number)=>sqrt(x*x+y*y),near=(a:P,b:P)=>hypot(a[0]-b[0],a[1]-b[1])
 // The part of the ring that a course may use, and where the riders come in. A short
@@ -110,7 +110,16 @@ const asked:Record<string,Asked>={
  masters328:{door:-9},gp328s:{door:9},gp328m:{door:0},challenge328:{door:-9},masters328s:{door:4},
  masters329:{door:12},gp329s:{door:-4},gp329m:{door:14},challenge329:{door:4},masters329s:{door:10},
  masters330:{door:-13,first:[17,34]},gp330s:{door:-13,first:[17,34]},gp330m:{door:-13,first:[17,34]},challenge330:{door:-13,first:[17,34]},masters330s:{door:-13,first:[17,34]},
- masters331:{door:-25,first:[20,34]},gp331s:{door:-25,first:[20,34]},gp331m:{door:-25,first:[20,34]},challenge331:{door:-25,first:[20,34]},masters331s:{door:-25,first:[20,34]}
+ masters331:{door:-25,first:[20,34]},gp331s:{door:-25,first:[20,34]},gp331m:{door:-25,first:[20,34]},challenge331:{door:-25,first:[20,34]},masters331s:{door:-25,first:[20,34]},
+ masters319:{door:5.5,first:[20,34],ways:{5:[44,56]}},
+ gp319s:{door:5.5,first:[18,34]},
+ gp319m:{door:5.5,first:[22,34],ways:{3:[26,33],6:[44,56]}},
+ challenge319:{door:5.5,first:[20,32],ways:{3:[26,33],8:[44,58]}},
+ masters319s:{door:5.5,first:[20,36]},
+ masters321:{door:-16,first:[16,30]},gp321s:{door:-16,first:[16,30]},gp321m:{door:-16,first:[16,30]},challenge321:{door:-16,first:[16,30]},masters321s:{door:-16,first:[16,30]},dash321:{door:-16,first:[16,30]},
+ masters320:{door:14,first:[16,30]},gp320s:{door:14,first:[16,30]},gp320m:{door:14,first:[16,30]},challenge320:{door:14,first:[16,30]},masters320s:{door:14,first:[16,30]},dash320:{door:14,first:[16,30]},
+ masters322:{door:35.5,first:[20,36]},gp322s:{door:35.5,first:[18,36]},gp322m:{door:35.5,first:[20,36]},challenge322:{door:35.5,first:[20,36]},masters322s:{door:35.5,first:[20,36]},
+ masters323:{door:23,first:[20,36]},gp323s:{door:23,first:[18,34]},gp323m:{door:23,first:[20,36]},challenge323:{door:23,first:[20,36]},masters323s:{door:23,first:[20,36]}
 }
 const doorOf=(d:Design,site:number)=>asked[d.id]?.door??doors[site],firstOf=(d:Design)=>asked[d.id]?.first??[17,26]
 // Half a fence with its uprights, how near the way may come to the middle and to the end of a fence it does not jump,
@@ -121,7 +130,9 @@ const closeness=(d:Design)=>d.short?{wing:2.7,once:2.6,clear:1.3,apart:6.2,slim:
 export const ringOf=(id:string):{half:number,north:number,outline?:readonly Corner[]}=>drawnFor(id)??box[Number(/\d+/.exec(id)?.[0])%100]
 // How far a point lies outside of what is left `m` metres inside of the rail. In a ring that is no rectangle, such as the
 // quay in Monaco, a horse comes nearer to the rail and turns shorter, as the real ones do there.
-const beyond=(id:string,x:number,y:number,m:number,south:number)=>{const f=drawnFor(id);if(f?.outline)return max(0,m+(m>2?.2:1)-open(f,x,-y));const {half,north}=ringOf(id);return max(0,abs(x)-(half-m))+max(0,y-(north-m))+max(0,-south-y)}
+// What stands in the ring all year, a bandstand or a tree, keeps the way and the uprights clear of it too.
+const stands=(id:string)=>{const f=drawnFor(id);return f&&(f.keep??standing[Number(/\d+/.exec(id)?.[0])%100])||[]}
+const beyond=(id:string,x:number,y:number,m:number,south:number)=>{const f=drawnFor(id);let s=0;if(!f?.keep)for(const [a,b,r] of stands(id))s+=max(0,r+(m>2?2.4:1.2)-hypot(x-a,y+b));if(f?.outline)return s+max(0,m+(m>2?.2:1)-open(f,x,-y));const {half,north}=ringOf(id);return s+max(0,abs(x)-(half-m))+max(0,y-(north-m))+max(0,-south-y)}
 const middle=(id:string,y:number)=>{const f=drawnFor(id);if(!f?.outline)return 0;let lo=99,hi=-99;for(let x=-70;x<70;x+=.5)if(inside(f,x,-y)>0){lo=min(lo,x);hi=max(hi,x)}return lo<hi?(lo+hi)/2:0}
 export type Look={cost:number,why:Record<string,number>}
 const indexOf=(c:Course)=>{let k=0;return c.g.map((g,i)=>{if(!i)return 0;let best=k,least=Infinity;for(let j=k;j<c.route.length;j++){const d=near(c.route[j],g.p);if(d<least-1e-9){least=d;best=j}if(least<.01&&d>3)break}return k=best})}
@@ -138,7 +149,7 @@ export function judge(c:Course,d:Design,p:Drawn,site:number,target:number,every=
   for(let j=i+1;j<f.length;j++)if(!f[j].part||f[j].part===1||f[j].num!==g.num)add('close',60*max(0,apart-near(g.p,f[j].p)))
   // Everybody passes a fence once. Otherwise the way stays clear of its uprights.
   const own=at[i+1],reach=6/every+g.l*2,[px,py]=g.p,[dx,dy]=g.d
-  let n=0,inside=false,blocked=0
+  let n=0,by=false,blocked=0
   for(let k=0;k<count;k++){
    const x=X[k]-px,y=Y[k]-py,h=x*x+y*y
    if(h>49){inside=false;continue}
@@ -170,7 +181,7 @@ export function judge(c:Course,d:Design,p:Drawn,site:number,target:number,every=
 // The lines as numbers for draw.cpp, and what it found as plans, best first.
 export function search(d:Design,site:number,target:number,seed:number,width=1500,tries=60000):{plan:Drawn,cost:number,why:Record<string,number>}[]{
  const {half,north}=ringOf(d.id);let num=0
- const rim=ringOf(d.id).outline??[],keep=drawnFor(d.id)?.keep??[],text=[[half,north,target,doorOf(d,site),d.lines.length],[rim.length,...rim.flatMap(([x,z])=>[x,-z]),...rim.length?[keep.length,...keep.flatMap(([x,z,r])=>[x,-z,r])]:[],d.short?1:0],...d.lines.map((row,i)=>{const at=stations(row),b=row[0].bend,[least,most]=i?asked[d.id]?.ways?.[i]??[d.short?22:27,43]:firstOf(d);return [row.length,b??0,row[0].part?1:0,b?whole[b-1]+(row[0].more??0)-roomOf(d).curve[0]-roomOf(d).curve[1]:0,least,most,...row.flatMap((f,k)=>{if(!f.part||f.part===1)num++;return [at[k],f.l??0,num]})]})].map(r=>r.join(' ')).join('\n')
+ const keep=stands(d.id),b_=ringOf(d.id),rim=b_.outline??(keep.length?[[-b_.half-1,60],[-b_.half-1,-b_.north-1],[b_.half+1,-b_.north-1],[b_.half+1,60]] as const:[]),text=[[half,north,target,doorOf(d,site),d.lines.length],[rim.length,...rim.flatMap(([x,z])=>[x,-z]),...rim.length?[keep.length,...keep.flatMap(([x,z,r])=>[x,-z,r])]:[],d.short?1:0],...d.lines.map((row,i)=>{const at=stations(row),b=row[0].bend,[least,most]=i?asked[d.id]?.ways?.[i]??[d.short?22:27,43]:firstOf(d);return [row.length,b??0,row[0].part?1:0,b?whole[b-1]+(row[0].more??0)-roomOf(d).curve[0]-roomOf(d).curve[1]:0,least,most,...row.flatMap((f,k)=>{if(!f.part||f.part===1)num++;return [at[k],f.l??0,num]})]})].map(r=>r.join(' ')).join('\n')
  const out=execFileSync(tool(),[seed,width,tries].map(String),{input:text,encoding:'utf8'}),f=(x:number,m=100)=>Math.round(x*m)/m
  return out.trim().split('\n').map(l=>{
   const v=l.split(' ').map(Number).slice(1),plan:Drawn={at:[],turns:[]}

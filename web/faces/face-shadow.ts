@@ -6,6 +6,7 @@
 // It belongs to the first lamp that throws shadows. For every other lamp, and from further
 // away, skin-shader.ts reads the arcs that were baked for the head at rest.
 import * as T from 'three'
+import {depthSheet} from '../sun-shadow'
 import {movesPars,uniformsOf,type Felt,type Moves} from '../people/face-shapes'
 import {pieces,type Suit} from '../people/suit'
 
@@ -89,7 +90,7 @@ export function faceShadow(o:{skin:T.SkinnedMesh,suit:Suit,head:T.Bone,face:T.Ve
   if(!map||now.some((v,i)=>Math.abs(v-last[i])>2e-6)){
    last.set(now);busy=true
    if(!map){
-    map=new T.WebGLRenderTarget(SIZE,SIZE,{depthTexture:new T.DepthTexture(SIZE,SIZE,T.UnsignedIntType),generateMipmaps:false,minFilter:T.NearestFilter,magFilter:T.NearestFilter});map.texture.name='Face shadow';shade.map.value=map.depthTexture
+    map=depthSheet(SIZE);map.texture.name='Face shadow';shade.map.value=map.depthTexture
     skin.geometry.addEventListener('dispose',()=>{map?.dispose();map=undefined})
    }
    const to=r.getRenderTarget(),face=r.getActiveCubeFace(),level=r.getActiveMipmapLevel(),{autoReset}=r.info,{autoClear}=r

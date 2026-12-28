@@ -76,15 +76,16 @@ export const arenas:Record<string,readonly Known[]>={
   {what:'the clock house over the gate',at:[3,6,70.6],tall:13,half:16},
   {what:'the stand of the derby',at:[-1.6,3.4,-69.6],tall:8,half:25}],
  Wellington:[
-  {what:'the clubhouse',at:[-19,28,-110],tall:60,half:68},
-  {what:'the grand hotel',at:[25,27,200],tall:62,half:78}],
+  {what:'the green board with the clock',at:[5.5,5.5,70],tall:12,half:17},
+  {what:'the white hall along the ring',at:[62,6,9],tall:13,half:56},
+  {what:'the three clubs behind the seats',at:[-66,5,-6],tall:12,half:42}],
  'Miami Beach':[
   {what:'the hotels with their neon',at:[-15,25,-98],tall:52,half:88},
   {what:'the white ship',at:[368,22,-560],tall:49,half:98}],
  'New York':[
-  {what:'the city across the bay',at:[80,95,-800],tall:190,half:420},
-  {what:'the warehouse',at:[-66,18,0],tall:37,half:58},
-  {what:'the bridge',at:[330,50,-560],tall:100,half:200}],
+  {what:'Lower Manhattan across the water',at:[-330,45,-800],tall:120,half:330},
+  {what:'the long tent beside the ring',at:[28.7,4,14],tall:9,half:61},
+  {what:'the two bridges',at:[-30,20,-1080],tall:36,half:130}],
  'Mexico City':[
   {what:'the mosaic tower',at:[-55,17,-100],tall:34,half:10},
   {what:'the castle on its hill',at:[128,48,-318],tall:56,half:55},

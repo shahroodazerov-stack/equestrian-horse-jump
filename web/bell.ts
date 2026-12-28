@@ -12,12 +12,11 @@ export function competitionBell(rate:number,finish:boolean){
  ]
  for(const [hz,amplitude,tau,split] of modes){
   const f=2*Math.PI*hz,g=2*Math.PI*(hz+split)
-  const fall=Math.exp(-1/(rate*tau)),tone=hz>1800&&finish?.79:1
-  let level=.055*strike*tone*amplitude
-  for(let i=0;i<samples.length;i++){
-   const t=i/rate
-   samples[i]+=level*(.68*Math.sin(f*t)+.32*Math.sin(g*t))
-   level*=fall
+  const fall=Math.exp(-1/(rate*tau)),tone=hz>1800&&finish?.79:1,level=.055*strike*tone*amplitude
+  // A dying sine follows from its last two values. Asking for the sine itself a million times held the picture for 45 ms.
+  for(const [w,part] of [[f/rate,.68],[g/rate,.32]]){
+   const next=2*fall*Math.cos(w),after=fall*fall;let now=0,last=-level*part*Math.sin(w)/fall
+   for(let i=0;i<samples.length;i++){samples[i]+=now;const n=next*now-after*last;last=now;now=n}
   }
  }
  let state=finish?819:473,wood=0

@@ -19,6 +19,11 @@ export function daylight(scene:T.Scene){
  scene.traverse(o=>{
   if(!(o instanceof T.Mesh))return
   const material=o.material
+  // Who has a shader of his own reads the colour. Elsewhere a shadow map holds depth and nothing else (tools/three/patch.ts).
+  if(material instanceof T.ShaderMaterial&&material.lights&&!materials.has(material)){
+   materials.add(material);material.defines={...material.defines,PACKED_SHADOW:1};material.needsUpdate=true
+   undo.push(()=>{delete material.defines.PACKED_SHADOW;material.needsUpdate=true})
+  }
   if(!(material instanceof T.MeshLambertMaterial||material instanceof T.MeshStandardMaterial||material instanceof T.MeshPhongMaterial)||materials.has(material))return
   materials.add(material)
   const old=material.onBeforeCompile,key=material.customProgramCacheKey,id=key.call(material)
@@ -45,7 +50,7 @@ export function daylight(scene:T.Scene){
     shadow=(a.y*(a.x*texture(sunDepth,vec3(lo,z))+b.x*texture(sunDepth,vec3(hi.x,lo.y,z)))+
             b.y*(a.x*texture(sunDepth,vec3(lo.x,hi.y,z))+b.x*texture(sunDepth,vec3(hi,z))))/9.;
    `
-   shader.fragmentShader='uniform highp sampler2DShadow sunDepth;\n'+source.slice(0,start)+'#elif defined( SHADOWMAP_TYPE_PCF_SOFT )\n'+taps+'\n'+source.slice(end)
+   shader.fragmentShader='#define PACKED_SHADOW\nuniform highp sampler2DShadow sunDepth;\n'+source.slice(0,start)+'#elif defined( SHADOWMAP_TYPE_PCF_SOFT )\n'+taps+'\n'+source.slice(end)
   }
   material.needsUpdate=true
  })

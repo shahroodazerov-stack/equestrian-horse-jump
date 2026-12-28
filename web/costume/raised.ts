@@ -7,6 +7,8 @@
 import * as T from 'three'
 import type {Suit,Piece} from '../people/suit'
 import {pieces} from '../people/suit'
+import {lateOf} from '../engine/engine'
+import {coatEngine,type CoatEngine} from '../engine/coat'
 const cloth:readonly Piece[]=['wool','jersey','collar','linen','badge','stand']
 const IRON=400
 const REACH=[.10,.175] as const,ROUNDS=25,PULL=.9,UP=[-.45,.0] as const // metres round the joint, how often, how much, and how far up the arm is then: 0 level, 1 straight up
@@ -122,11 +124,14 @@ export function lay(suit:Suit,s:Side,bones:readonly {matrix:T.Matrix4}[],much:nu
 }
 // Riders who wear the same share one coat. `apart` gives this one a geometry of his own, the first time he needs it, and here are its places and normals.
 export type Own=ReturnType<typeof ownCoat>
-export function ownCoat({buffers:{position:p,normal:q,_rest:r,color:c}}:Suit,apart:()=>T.BufferGeometry){
+export function ownCoat(suit:Suit,apart:()=>T.BufferGeometry){
+ const {position:p,normal:q,_rest:r,color:c}=suit.buffers;let engine:CoatEngine|undefined
  let had:{at:T.BufferAttribute,up:T.BufferAttribute}|undefined,rest:T.BufferAttribute|undefined,tint:T.BufferAttribute|undefined,mine:T.BufferGeometry|undefined
  return {
   get has(){return !!had},
-  get coat(){if(!had){const g=mine=apart(),at=p.clone(),up=q.clone();g.setAttribute('position',at);g.setAttribute('normal',up);at.usage=up.usage=T.DynamicDrawUsage;had={at,up}}return had},
+  // The compiled one, if it is there. Its arrays are then those of the coat (web/engine/coat.ts).
+  get engine(){return engine??=coatEngine(suit,()=>{if(had){had.at.array=engine!.at;had.up.array=engine!.up}})},
+  get coat(){if(!had){const g=mine=apart(),fast=this.engine,at=fast?new T.BufferAttribute(fast.at,3):p.clone(),up=fast?new T.BufferAttribute(fast.up,4,true):q.clone();g.setAttribute('position',at);g.setAttribute('normal',up);at.usage=up.usage=T.DynamicDrawUsage;had={at,up};if(fast)for(const a of [at,up])lateOf(a,'array',fast.errand)}return had},
   // What an ironed place knows of itself. Finer than it was stored: steps of three millimetres along the arm showed as triangles in its creases.
   cut({corners,to,cut}:Side){
    this.coat;if(!cut)return;if(!rest||!tint){rest=r.clone();tint=new T.BufferAttribute(new Uint16Array(c.array),4,true);for(let i=0;i<tint.array.length;i++)tint.array[i]*=257;mine!.setAttribute('_rest',rest).setAttribute('color',tint)}
@@ -143,6 +148,7 @@ export function raising(suit:Suit,names:readonly Piece[],joints:readonly (readon
   const much=ramp(high,UP[0],UP[1]);if(!much&&!was[side])return
   was[side]=much;const {position:p,normal:q}=suit.buffers,{at,up}=own.coat,s=around(suit,names,joints[side])
   if(!much)for(const i of s.corners){at.setXYZ(i,p.getX(i),p.getY(i),p.getZ(i));up.setXYZ(i,q.getX(i),q.getY(i),q.getZ(i))}
+  else if(own.engine)own.engine.sleeve(s,bones,much)
   else lay(suit,s,bones,much,at.array as Float32Array,up.array as Int8Array)
   own.sent(s)
  }

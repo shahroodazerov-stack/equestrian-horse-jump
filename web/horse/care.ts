@@ -25,7 +25,7 @@ export const careOf=(build:object|undefined):Readonly<Care>=>build&&whose.get(bu
 
 // Straws that hang in the tail. Each lies along one lock and goes with it: at is the picture
 // of the locks in tail-strands.ts, as numbers.
-export function straws(parent:T.Object3D,{straws:many,seed}:Readonly<Care>,at:Float32Array,wide:number,locks:number,knots:number){
+export function straws(parent:T.Object3D,{straws:many,seed}:Readonly<Care>,of:{readonly data:Float32Array},wide:number,locks:number,knots:number){
  if(!many)return
  const r=rand(700+seed%97),g=new T.CylinderGeometry(.0013,.0011,1,5,3)
  // A straw is bent once where a hoof stood on it.
@@ -33,7 +33,7 @@ export function straws(parent:T.Object3D,{straws:many,seed}:Readonly<Care>,at:Fl
  const o=new T.InstancedMesh(g,new T.MeshStandardMaterial({color:0xc2a25e,roughness:.55}),many),m=new T.Matrix4(),q=new T.Quaternion(),a=new T.Vector3(),b=new T.Vector3(),n=new T.Vector3(),y=new T.Vector3(0,1,0),s=new T.Vector3()
  const all=Array.from({length:many},()=>({lock:Math.floor(locks*(.6+.4*r())),knot:Math.floor(knots*(.28+.42*r())),long:.06+.09*r(),lean:.5*(r()-.5),out:.006+.010*r()}))
  o.name='Straw';o.frustumCulled=false;o.castShadow=false;o.receiveShadow=true;parent.add(o)
- const set=()=>{
+ const set=()=>{const at=of.data
   all.forEach(({lock,knot,long,lean,out},i)=>{
    const k=4*(wide*lock+knot),e=k+4,f=4*(wide*lock+knots+1+knot)
    a.set(at[k],at[k+1],at[k+2]);b.set(at[e],at[e+1],at[e+2]);n.set(at[f],at[f+1],at[f+2]);b.sub(a).normalize().addScaledVector(n,lean*.6).normalize()

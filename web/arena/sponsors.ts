@@ -120,7 +120,7 @@ const read=(s:string,{paper,ink}:House):Sponsor=>{const [name,line,face,mark]=s.
 // The house of the show, and after it the firms of the town.
 export const boardsAt=(site:number):Sponsor[]=>{const h=houseOf(site);return [h,...(local[site]??local[10]).split(';').map(s=>read(s,h))]}
 // A small sign for some houses: eight simple figures.
-function badge(c:CanvasRenderingContext2D,k:number,x:number,y:number,r:number){
+export function badge(c:CanvasRenderingContext2D,k:number,x:number,y:number,r:number){
  c.beginPath()
  if(k===0){c.arc(x,y,r,0,7);c.moveTo(x+r*.62,y);c.arc(x,y,r*.62,0,7,true)}
  else if(k===1){c.moveTo(x-r,y+r*.8);c.lineTo(x,y-r);c.lineTo(x+r,y+r*.8);c.lineTo(x,y+r*.25)}

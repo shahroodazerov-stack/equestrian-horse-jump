@@ -1,0 +1,55 @@
+// Script's side of engine/soft/mane.h: the locks of a loose mane, which have weight there. Script lays them out on the standing horse
+// (web/horse/mane-strands.ts) and says in each picture how he stands and what he does.
+import type {DataTexture,Matrix4,Object3D,SkinnedMesh} from 'three'
+import type {Stride} from '../horse/hair-swing'
+import {ending,engine,lateOf,type Engine,type Errand,type Exports,type Looks} from './engine'
+interface Manes{
+ eq_mane_make(rows:number,crest:number,n:number,bones:number):number
+ eq_mane_free(m:number):void
+ eq_mane_part(m:number,part:number):number
+ eq_mane_ready(m:number,root:number,end:number,air:number,pace:number):void
+ eq_mane_lay(m:number,errand:number):void
+}
+type Floats=Float32Array<ArrayBuffer>
+export type Laid={
+ rows:number,crest:number,n:number,step:Float32Array,own:Float32Array,half:Float32Array,room:Float32Array,share:Float32Array
+ at:Float32Array,skin:Float32Array,out:Float32Array,bones:Uint16Array,wisp:Uint8Array,pace:number
+}
+// In the order of eq_mane_part: step, own, half, room, share, at, skin, out, bones, string, hangs, seconds, now, joint, world, line, fist, p, skinNow, outNow, curves.
+export class EngineMane implements Looks{
+ private f!:Record<'now'|'joint'|'world'|'line'|'fist',Floats>;private seconds!:Float64Array
+ private laid!:Record<'points'|'skin'|'out',Floats>
+ get points(){this.errand.end();return this.laid.points}
+ get skin(){this.errand.end();return this.laid.skin}
+ get out(){this.errand.end();return this.laid.out}
+ // Off: every picture for itself, by the formula of the stride.
+ free=true
+ private x:Exports&Manes
+ constructor(private e:Engine,private m:number,private o:Laid,private horse:SkinnedMesh,private curves:DataTexture,private errand:Errand){this.x=e.x as Exports&Manes}
+ private at(i:number,n:number){return this.e.f32(this.x.eq_mane_part(this.m,i),n) as Floats}
+ look(){
+  const {rows,n}=this.o,k=rows*(n+1),image=this.curves.image as unknown as {data:Floats}
+  this.f={now:this.at(12,21),joint:this.at(13,16*this.horse.skeleton.bones.length),world:this.at(14,16),line:this.at(15,126),fist:this.at(16,6)}
+  this.seconds=new Float64Array(this.x.memory.buffer,this.x.eq_mane_part(this.m,11),1)
+  this.laid={points:this.at(17,3*k),skin:this.at(18,3*k),out:this.at(19,3*k)};image.data=this.at(20,8*k)
+ }
+ ready([root,end]:readonly number[],air:number){
+  const {o}=this;[o.step,o.own,o.half,o.room,o.share,o.at,o.skin,o.out].forEach((a,i)=>this.at(i,a.length).set(a))
+  this.e.u16(this.x.eq_mane_part(this.m,8),o.bones.length).set(o.bones)
+  // The strings of a wet mane, counted from nought.
+  const all=[...new Set(o.wisp)];this.e.u8(this.x.eq_mane_part(this.m,9),o.rows).set(Uint8Array.from(o.wisp,w=>all.indexOf(w)))
+  this.x.eq_mane_ready(this.m,root,end,air,o.pace)
+ }
+ lay(t:number,speed:number,sweep:number,wet:number,few:boolean,held:number,line:ArrayLike<number>,fists:ArrayLike<number>,world:Matrix4,ride?:Stride){
+  this.errand.end();const {now,joint}=this.f,s=ride?.steps.slice(-2)??[]
+  now.set([speed,sweep,wet,+few,held,+!!ride,ride?.ground??0,Math.max(-99,Math.min(99,ride?.touch??99)),ride?.flight??0,ride?.bounce??0,s.length])
+  s.forEach(({phase,gaits:{walk,trot,canter}},i)=>now.set([phase,walk,trot,canter],11+4*i));now[19]=+this.free
+  this.horse.skeleton.bones.forEach((b:Object3D,i)=>joint.set(b.matrix.elements,16*i));this.f.world.set(world.elements);this.f.line.set(line);this.f.fist.set(fists);this.seconds[0]=t
+  this.x.eq_mane_lay(this.m,this.errand.at);this.errand.begun()
+ }
+}
+export function engineMane(o:Laid,horse:SkinnedMesh,curves:DataTexture,hangs:readonly number[],air:number){
+ const e=engine();if(!e)return
+ const m=e.run(x=>(x as Exports&Manes).eq_mane_make(o.rows,o.crest,o.n,horse.skeleton.bones.length)),errand=e.errand(),own=e.keep(new EngineMane(e,m,o,horse,curves,errand),ending('eq_mane_free',m),errand)
+ own.ready(hangs,air);lateOf(curves.image as unknown as {data:Floats},'data',errand);return own
+}

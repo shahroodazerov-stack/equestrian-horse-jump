@@ -28,6 +28,8 @@ export function turfed(region:string,{bare=0x9a8a68,wild=.35,mown=0,lawn,field}:
    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=.4;material.specularF90=.12;')
    .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=deep_;')
  }
+ // What it gives back of the light, for web/engine/render/things.ts.
+ m.userData.gives=new T.Color(r.lawn).lerp(new T.Color(r.field),wild).multiplyScalar(.6).toArray()
  m.customProgramCacheKey=()=>'turfed'+wild+mown+!!pic;return m
 }
 // A grid lifted by h. Corners may be pinched by warp to follow a curved rail.

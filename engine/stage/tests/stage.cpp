@@ -1,0 +1,238 @@
+#include "core/hash.h"
+#include "core/memory.h"
+#include "core/random.h"
+#include "core/scalar.h"
+#include "core/test.h"
+#include "stage/stage.h"
+namespace eq::stage {
+static f32 apart(const f32* a, const f32* b) { return sqrt(square(a[0] - b[0]) + square(a[1] - b[1]) + square(a[2] - b[2])); }
+EQ_TEST(cloth_keeps_its_length_and_its_seams) {
+  ScratchScope s;
+  Flag f[2] = {{{3, 2, -5}, 1.7f, sin(.4f), cos(.4f), .464f, .299f, .5f, 14, 5, 0}, {{9, 4, 7}, 3.1f, sin(2.f), cos(2.f), .8f, .4f, .2f, 18, 6, 288}};
+  Banner b[3];
+  u32 first = 288 + 8 + 4 * 18 * 6;
+  for (u32 i = 0; i < 3; i++) {
+    b[i] = {{0, 2, 0}, {1.1f, 2.1f, .1f}, {.55f, .05f}, .8f, sin(.1f), cos(.1f), .5f, i == 2 ? 48u : 37u, i == 2 ? 30u : 28u, first, BannerKind(i)};
+    first += 4 * b[i].width * b[i].rows;
+  }
+  Span<f32> p = s.make<f32>(3 * first), n = s.make<f32>(3 * first);
+  const auto corner = [&](u32 from, u32 rows, u32 x, u32 y, u32 k) { return &p[3 * (from + 4 * (x * rows + y) + k)]; };
+  u64 h = kHashStart;
+  for (const f64 seconds : {0., 3.7, 61.25, 5000.}) {
+    wave(f, b, seconds, 0, p, n);
+    for (const Flag& q : f) {
+      for (u32 k = 0; k < 8; k++) EXPECT_NEAR(apart(&p[3 * (q.first + k)], q.grip), k % 4 < 2 ? .0907 : .8601, 1e-3);
+      const u32 from = q.first + 8;
+      for (u32 x = 0; x < q.width; x++)
+        for (u32 y = 0; y < q.rows; y++) {
+          EXPECT_NEAR(apart(corner(from, q.rows, x, y, 0), corner(from, q.rows, x, y, 1)), q.span / f32(q.width), 3e-6);
+          if (x + 1 < q.width) EXPECT(apart(corner(from, q.rows, x, y, 1), corner(from, q.rows, x + 1, y, 0)) == 0 && apart(corner(from, q.rows, x, y, 3), corner(from, q.rows, x + 1, y, 2)) == 0);
+          if (y + 1 < q.rows) EXPECT(apart(corner(from, q.rows, x, y, 2), corner(from, q.rows, x, y + 1, 0)) == 0);
+        }
+    }
+    for (const Banner& q : b) {
+      EXPECT(apart(corner(q.first, q.rows, 0, 0, 0), q.a) < 1e-6f && apart(corner(q.first, q.rows, q.width - 1, 0, 1), q.b) < 1e-5f);
+      for (u32 x = 0; x < q.width; x++)
+        for (u32 y = 0; y < q.rows; y++) EXPECT_NEAR(apart(corner(q.first, q.rows, x, y, 0), corner(q.first, q.rows, x, y, 2)), q.depth / f32(q.rows), 1e-5);
+    }
+    const f32 zero[3] = {};
+    for (u32 k = 0; k < first; k++) EXPECT_NEAR(apart(&n[3 * k], zero), 1, 1e-5);
+    h = hash64(p.data, p.bytes(), h), h = hash64(n.data, n.bytes(), h);
+  }
+  SAME_BITS("stage.cloth", h);
+}
+EQ_TEST(prints_meet_at_the_edges_of_tiles) {
+  ScratchScope s;
+  Random r(5);
+  Print prints[24];
+  for (Print& m : prints) {
+    const f32 a = r.between(-3, 3), x = r.between(-.35f, .35f), v = r.between(-.15f, .15f);
+    m = {x, v, sin(a), cos(a), .8f, r.between(.2f, 1.3f), r.between(0, .017f), r.chance(.5f) ? r.unit() : 0.f, r.between(-.4f, .4f), r.chance(.5f) ? 1.f : 0.f};
+  }
+  u64 h = kHashStart;
+  for (const u32 segments : {14u, 24u}) {
+    const u32 n = segments + 3, width = segments + 1;
+    const f64 step = .4 / segments;
+    // Two neighbours with their edge at x = 0.
+    const Tile a{step, 40, 40, i32(99 * segments), i32(100 * segments), segments}, b{step, 40, 40, i32(100 * segments), i32(100 * segments), segments};
+    Span<f32> ha = s.make<f32>(n * n), hb = s.make<f32>(n * n), tint = s.make<f32>(width * width);
+    for (f32& t : tint) t = 1;
+    press(a, prints, ha), press(b, prints, hb);
+    f32 low = 0, high = 0;
+    for (u32 j = 0; j < n; j++)
+      for (u32 i = 0; i < 3; i++) EXPECT(ha[j * n + segments + i] == hb[j * n + i]);
+    for (const f32 y : ha) low = min(low, y), high = max(high, y);
+    EXPECT(low < -.012f && low >= -.018f && high > .005f && high <= .0105f);
+    Span<f32> out[2][3];
+    for (auto& o : out)
+      for (auto& q : o) q = s.make<f32>(3 * width * width);
+    cover(a, ha, {.3f, .1f, 1.2f, false}, 4, tint, out[0][0], out[0][1], out[0][2]);
+    cover(b, hb, {.3f, .1f, 1.2f, false}, 4, tint, out[1][0], out[1][1], out[1][2]);
+    for (u32 j = 0; j < width; j++)
+      for (u32 what = 0; what < 3; what++)
+        for (u32 k = 0; k < 3; k++) EXPECT(out[0][what][3 * (j * width + segments) + k] == out[1][what][3 * j * width + k]);
+    h = hash64(out[1][0].data, out[1][0].bytes(), h), h = hash64(out[1][1].data, out[1][1].bytes(), h), h = hash64(out[1][2].data, out[1][2].bytes(), h);
+  }
+  SAME_BITS("stage.sand", h);
+}
+EQ_TEST(light_of_an_even_room) {
+  ScratchScope s;
+  constexpr u32 all = kAround * kUp;
+  Span<f32> rays = s.make<f32>(2 * all), room = s.make<f32>(4 * all), sky = s.make<f32>(4 * all);
+  for (u32 j = 0; j < kUp / 2; j++)
+    for (u32 i = 0; i < kAround; i++) {
+      const SinCos up = sincos((f32(j) + .5f) / f32(kUp) * kPi), a = sincos(((f32(i) + .5f) / f32(kAround) - .5f) * kTwoPi);
+      const f32 ray[4] = {up.cos * a.cos, up.sin, up.cos * a.sin, up.cos * (kTwoPi / f32(kAround)) * (kPi / f32(kUp))};
+      std::memcpy(&rays[4 * (j * kAround + i)], ray, 16);
+    }
+  // Half covered by grey walls, and a sky of another colour behind them.
+  for (u32 i = 0; i < all; i++) room[4 * i] = room[4 * i + 1] = room[4 * i + 2] = .25f, room[4 * i + 3] = .5f, sky[4 * i] = .2f, sky[4 * i + 1] = .4f, sky[4 * i + 2] = 1;
+  f32 out[27];
+  lightAround({{50, 40, 64}, {0, 1.6f, 0}, {12, 1.3f, -31}}, rays, room, sky, out);
+  // Half of the sphere with .35, .45 and .75.
+  EXPECT_NEAR(out[0], .282095 * 6.2832 * .35, 2e-3);
+  EXPECT_NEAR(out[1], .282095 * 6.2832 * .45, 2e-3);
+  EXPECT_NEAR(out[5], .488603 * 3.1416 * .75, 4e-3);
+  for (const u32 k : {2u, 3u, 4u, 5u, 7u, 8u}) EXPECT_NEAR(out[3 * k], 0, 1.5e-3);
+  u64 h = kHashStart;
+  h = hash64(out, sizeof out, h);
+  SAME_BITS("stage.light", h);
+}
+EQ_TEST(only_the_wing_that_was_hit_moves) {
+  constexpr u32 count = 400;
+  Random r(9);
+  f32 built[3 * count], out[3 * count];
+  u8 which[count];
+  // Around a fence 3.6 m wide and 1.2 m long. The horse goes along minus z.
+  for (u32 i = 0; i < count; i++) built[3 * i] = r.between(-3.2f, 3.2f), built[3 * i + 1] = r.between(0, 2), built[3 * i + 2] = r.between(-1.6f, .4f);
+  const f32 same[16] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};
+  EXPECT(findWings(built, same, {3.6f, 1.2f, 1.6f}, which) == 15);
+  u32 of[kWings] = {};
+  for (u32 i = 0; i < count; i++) {
+    const f32 *p = built + 3 * i, beside = abs(p[0]) - 1.8f;
+    if (which[i] == kNoWing) {
+      EXPECT(beside <= -.011f || beside >= 1.249f || p[1] < .005f || p[1] > 1.679f);
+      continue;
+    }
+    of[which[i]]++;
+    EXPECT((which[i] & 1) == (p[0] > 0) && (which[i] >> 1) == (p[2] < -.6f));
+  }
+  for (const u32 n : of) EXPECT(n > 10);
+  // A lean of .08 about x: a turn, so no length changes.
+  const SinCos a = sincos(.08f);
+  f32 moves[kWings][16];
+  for (auto& m : moves) std::memcpy(m, same, sizeof same);
+  moves[1][5] = moves[1][10] = a.cos, moves[1][6] = -a.sin, moves[1][9] = a.sin, moves[1][13] = .3f * a.sin, moves[1][14] = .3f * (a.cos - 1);
+  turnWings(built, which, moves, 2, out);
+  for (u32 i = 0; i < count; i++) {
+    const f32 *p = built + 3 * i, *q = out + 3 * i;
+    if (which[i] != 1) {
+      EXPECT(std::memcmp(p, q, 12) == 0);
+      continue;
+    }
+    EXPECT_NEAR(q[0], p[0], 1e-6);
+    EXPECT_NEAR(q[1] * q[1] + (q[2] + .3f) * (q[2] + .3f), p[1] * p[1] + (p[2] + .3f) * (p[2] + .3f), 1e-5);
+    EXPECT(p[1] < .1f || q[2] < p[2]);
+  }
+  SAME_BITS("stage.wings", hash64(out, sizeof out, kHashStart));
+  // The whole of a shape, in its own place, and back again.
+  f32 whole[3 * count];
+  std::memcpy(whole, built, sizeof built);
+  turnWings(whole, {}, moves + 1, 1, whole);
+  for (u32 i = 0; i < count; i++)
+    if (which[i] == 1) EXPECT(std::memcmp(whole + 3 * i, out + 3 * i, 12) == 0);
+  turnWings(built, {}, moves + 1, 0, whole);
+  EXPECT(std::memcmp(whole, built, sizeof built) == 0);
+}
+EQ_TEST(grass_grows_beside_the_way_and_not_on_it) {
+  ScratchScope s;
+  constexpr u32 roots = 300, nx = 41, nz = 41;
+  Random r(12);
+  Span<f32> pattern = s.make<f32>(4 * roots), metres = s.make<f32>(nx * nz), out = s.make<f32>(4 * 4000);
+  for (u32 i = 0; i < roots; i++) pattern[4 * i] = r.between(0, 4), pattern[4 * i + 1] = r.between(0, 4), pattern[4 * i + 2] = f32(i) / roots, pattern[4 * i + 3] = r.unit();
+  // The way runs along x = 50.
+  for (u32 j = 0; j < nz; j++)
+    for (u32 i = 0; i < nx; i++) metres[j * nx + i] = abs(f32(i) * 2.5f - 50);
+  const WayMap way{metres.data, nx, nz, 0, 0, 2.5f};
+  const GrassSquare squares[] = {{48, 40, 1, .3f, 0, roots, 1}, {48, 80, 1, .3f, 0, roots, 1}, {12, 80, .5f, .9f, 100, 200, 0}};
+  const u32 n = growGrass(squares, pattern, way, 50, 42, out);
+  u32 near = 0, far = 0, beside = 0;
+  for (u32 i = 0; i < n; i++) {
+    const f32 *p = &out[4 * i];
+    EXPECT(p[3] >= 0 && p[3] < 1);
+    if (p[0] < 20) {
+      beside++;
+      EXPECT(p[2] < .5f);
+    } else if (p[1] < 60)
+      near++;
+    else
+      far++;
+  }
+  // All of them around the camera, none that the hooves have trodden far away: the square lies within 3 m of the way.
+  EXPECT(near == roots && far == 0 && beside == 50);
+  EXPECT(growGrass(squares, pattern, way, 50, 42, Span<f32>{out.data, 28}) == 7);
+  SAME_BITS("stage.grass", hash64(out.data, 16 * usize(n), kHashStart));
+}
+EQ_TEST(rows_in_sight_like_one_after_the_other) {
+  Random r(77);
+  u32 missing = 0, counted = 0;
+  for (u32 turn = 0; turn < 400; turn++) {
+    f32 balls[4 * 37];
+    const u32 count = 1 + r.below(37), front = r.below(count + 2);
+    for (u32 i = 0; i < count; i++) balls[4 * i] = r.between(-60, 60), balls[4 * i + 1] = r.between(0, 5), balls[4 * i + 2] = r.between(-60, 60), balls[4 * i + 3] = r.between(.1f, 3);
+    RowView v;
+    // Walls of a box around some place, turned about y.
+    const SinCos a = sincos(r.between(0, 6));
+    const f32 n[6][3] = {{a.cos, 0, a.sin}, {-a.cos, 0, -a.sin}, {-a.sin, 0, a.cos}, {a.sin, 0, -a.cos}, {0, 1, 0}, {0, -1, 0}};
+    for (u32 k = 0; k < 6; k++) {
+      for (u32 c = 0; c < 3; c++) v.planes[4 * k + c] = n[k][c];
+      v.planes[4 * k + 3] = r.between(2, 45), v.reach[k] = turn % 2 ? r.between(0, .8f) : 0.f;
+    }
+    u32 near = 0;
+    bool lost = false;
+    for (u32 i = 0; i < count; i++) {
+      const f32* b = balls + 4 * i;
+      f32 least = 1e30f;
+      for (u32 k = 0; k < 6; k++) {
+        const f32* p = v.planes + 4 * k;
+        least = min(least, p[0] * b[0] + p[1] * b[1] + (p[2] * b[2] + p[3]) + (2 * b[3] + 3) * v.reach[k]);
+      }
+      const f32 depth = least + b[3];
+      lost |= depth > 0 && i >= front;
+      near += depth > -1.2f;
+    }
+    const u32 got = rowsInSight({balls, 4 * usize(count)}, front, v, 1.2f);
+    EXPECT(got == (lost ? kRowMissing : near));
+    lost ? missing++ : counted++;
+  }
+  EXPECT(missing > 30 && counted > 30);
+}
+EQ_TEST(balls_of_rows_hold_their_shapes) {
+  Random r(31);
+  const f32 shape[4] = {.2f, .9f, -.1f, 1.1f};
+  f32 world[16] = {}, rows[16 * 20] = {}, balls[4 * 20];
+  const SinCos w = sincos(.7f);
+  world[0] = w.cos, world[2] = -w.sin, world[5] = 1, world[8] = w.sin, world[10] = w.cos, world[12] = 40, world[14] = -7, world[15] = 1;
+  for (u32 i = 0; i < 20; i++) {
+    f32* m = rows + 16 * i;
+    const SinCos a = sincos(r.between(0, 6));
+    const f32 k = r.between(.5f, 2), tall = r.between(.5f, 2);
+    m[0] = k * a.cos, m[2] = -k * a.sin, m[5] = tall, m[8] = k * a.sin, m[10] = k * a.cos, m[12] = r.between(-9, 9), m[13] = r.between(0, 2), m[14] = r.between(-9, 9), m[15] = 1;
+  }
+  ballsOfRows(rows, world, shape, .35f, balls);
+  const auto through = [](const f32* m, const f32* p, f32* out) {
+    for (u32 c = 0; c < 3; c++) out[c] = m[c] * p[0] + m[4 + c] * p[1] + m[8 + c] * p[2] + m[12 + c];
+  };
+  for (u32 i = 0; i < 20; i++)
+    for (u32 k = 0; k < 50; k++) {
+      // Any point of the shape's ball lies in the ball of its row.
+      f32 d[3] = {r.between(-1, 1), r.between(-1, 1), r.between(-1, 1)}, a[3], b[3];
+      const f32 l = shape[3] / sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2] + 1e-9f);
+      for (u32 c = 0; c < 3; c++) d[c] = shape[c] + d[c] * l;
+      through(rows + 16 * i, d, a), through(world, a, b);
+      const f32 *q = balls + 4 * i, x = b[0] - q[0], y = b[1] - q[1], z = b[2] - q[2];
+      EXPECT(sqrt(x * x + y * y + z * z) <= q[3] - .35f + 1e-4f);
+    }
+  SAME_BITS("stage.balls", hash64(balls, sizeof balls, kHashStart));
+}
+}  // namespace eq::stage

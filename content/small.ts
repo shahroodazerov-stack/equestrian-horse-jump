@@ -33,7 +33,18 @@ const olimpica:Floor={...drawn(-31.6,[[-35.4,60],[-36,46],[-33,6],[-30,-52],[-27
 // two cypresses stand in it for good, and the bank under the screen cuts into its left side.
 const montenmedio:Floor={...drawn(-15,[[-19.5,60],[-28,49],[-35.8,38],[-36.5,12],[-32,7.5],[-32,-7.5],[-38.5,-10],[-38.5,-109],[-15.5,-104.5],[12.5,-96],[36,-89.5],[37.5,-74],[36.6,-20],[35.6,-14],[35.6,38],[36.3,48],[36,60]]),
  keep:[[-9.2,-6,2.6],[-6.6,-8.2,2.8],[-4,-10.4,2.6],[16.2,-26.6,2.7],[19.4,-26.8,2.8],[22.6,-26.8,2.7],[13.2,-23,2.2],[-3.6,52.5,3.6],[14.2,54.2,3.0]]}
-export const floors:Record<number,Floor>={18:heath,30:montenmedio,29:possolo,31:olimpica,6:quay,28:epi,5:{half:22,north:41,south:59,gate:-13},8:{half:25,north:31,south:59,gate:-16}}
+// The International Arena at Wellington, measured from the air: 79 by 110 m, its corners cut off.
+const wellington=drawn(5.5,[[-31,60],[-36,56],[-38.3,50],[-39.3,38],[-39.3,-43],[-34,-50],[31.5,-50.3],[38.8,-40],[40,0],[40.6,53],[35.5,60]])
+// The lawn of Governors Island, from the course plan and from the air: 40 by 83 m, the gate in the corner by the stands.
+const newyork:Floor={half:19,north:22,south:59,gate:-16}
+// The sand between 21st and 22nd Street in Miami Beach: the same ring, with the gate on the side of the water.
+const miami:Floor={half:19,north:22,south:59,gate:14}
+// Campo Marte in April 2026, measured from the photos and the satellite: 82 by 117 m of grass, the gate in the corner under the steel pergola.
+const mexico:Floor={half:40,north:56,south:59,gate:35.5}
+// The eastern ring of the Sociedade Hípica Brasileira, measured from the air: straight along the clubhouse and along the gate,
+// a long bow round the trees at the far end. The gate is in the corner by the avenue.
+const rio=drawn(23,[[-27,60],[-31,56],[-32.4,50],[-32.2,5],[-31.4,-10.6],[-29.4,-24.8],[-25.4,-33.3],[-19.4,-38.8],[-12.3,-41.6],[-2.8,-41.8],[7.3,-38],[17.2,-29.1],[24.2,-18],[28,-4.9],[31.7,13.6],[34.3,38],[34.5,51],[31,57.5],[28,60]])
+export const floors:Record<number,Floor>={18:heath,30:montenmedio,29:possolo,31:olimpica,6:quay,28:epi,5:{half:22,north:41,south:59,gate:-13},8:{half:25,north:31,south:59,gate:-16},19:wellington,20:miami,21:newyork,22:mexico,23:rio}
 // A hall whose courses are drawn before it is as narrow stands only here.
 export const planned:Record<number,Floor>={...floors}
 export const floorAt=(site?:number):Floor=>site===undefined?field:floors[site]??field
@@ -55,7 +66,9 @@ export const floorOf=(c?:Pick<Course,'id'|'circuit'|'home'>):Floor=>{const at=c&
 // A hall that has become smaller has no room for the rounds that were ridden in it before.
 // They are shown in the open air, in a ring of the size they had: the same ride with the
 // same result, and another view behind it. The lawn of Falsterbo has its corners cut off: the courses of today stay clear of them, the first ones did not.
-const elsewhere:Record<number,number>={18:26,29:26,30:26,31:26,5:12,6:26,8:15,28:26},moved=new WeakMap<Course,Course>()
+// What stands in a real ring all year and is never carried out for a course: x, z and radius with its planting.
+export const standing:Record<number,readonly (readonly [x:number,z:number,r:number])[]>={19:[[.7,-13,3.5],[.7,25,3.5]],22:[[2,-1.5,3.4]]}
+const elsewhere:Record<number,number>={18:26,29:26,30:26,31:26,5:12,6:26,8:15,28:26,19:12,20:12,21:12,22:12,23:12},moved=new WeakMap<Course,Course>()
 export function shownIn(c:Course):Course{
  const at=c.circuit,to=at&&!c.home&&floors[at.site]&&!own(c.id,at.site)&&!(at.site===18&&/^[a-z]+1\d\d(?!\d)/.test(c.id))?elsewhere[at.site]:undefined
  if(!at||to===undefined)return c
@@ -101,14 +114,14 @@ export function round(f:Floor){
 export const boxed=(v:number)=>Math.max(20,v)
 const filled=new WeakMap<Floor,[number,number,number][]>()
 export function corners(f:Floor):[number,number,number][]{
- if(!f.outline)return []
+ if(!f.outline&&f.half>=20)return []
  let list=filled.get(f);if(list)return list
  filled.set(f,list=[])
  const r=8,way=round(f)
  for(let s=0;s<way.length;s+=2.4){
   const {x,z,out:[a,b]}=way.at(s),X=x+a*(r-.6),Z=z+b*(r-.6)
   // Along the sides of the box the box itself is the limit.
-  if(Math.abs(x)>boxed(f.half)-.2||z<-boxed(f.north)+.2||z>f.south-.2)continue
+  if(Math.abs(x)>boxed(f.half)-.2&&f.half>=20||z<-boxed(f.north)+.2||z>f.south-.2)continue
   list.push([X,-Z,r])
  }
  return list

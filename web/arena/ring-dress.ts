@@ -19,6 +19,7 @@ import {ringLot} from './planters-lot'
 import {beside,settle,turned,type Disc} from './ring-plan'
 import {others,spare,type Prop} from './ring-props'
 import {ringSets,type Item,type Whole} from './ring-sets'
+import {realCourse} from './real/stage'
 import {behind} from './verge'
 import {settle as settle_} from './surfaces'
 import {group} from '../mesh'
@@ -41,6 +42,8 @@ const measure=(k:Craft,l:Leaves,p:Prop,people=true):Piece=>{
 // The pieces of the last place are kept: its next class starts sooner.
 let kept:{site:number,low:boolean,made:Map<Prop,Piece>}={site:-1,low:false,made:new Map()}
 export function dressRing(sc:T.Scene,c:Course,low:boolean){
+ // A ring that is built as it really is (real/stage.ts) puts up its own things.
+ if(realCourse(c))return
  const lot=ringLot(sc);if(!lot||c.mode!==0&&c.mode!==3)return
  // In a ring that is built as it really stands nothing is set out between the lines but what the photographs show there:
  // the fences with their own flowers, whoever takes pictures, and what somebody left beside a fence.

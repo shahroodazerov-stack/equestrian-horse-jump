@@ -7,6 +7,7 @@
 //
 // A job: {"name":"wall","site":1,"hour":"evening","module":"/web/arena/planters.ts","fn":"demo","args":[...],
 //         "course":"masters306","tick":600,"hide":["Ring gardens"],"views":{"front":[x,y,z, tx,ty,tz, fov]},"w":960,"h":540}
+// "pick":{"front":[[.25,.4]]} tells what stands at that point of the picture, in parts of its width and height.
 // The function gets (group, {site, stop, low, scene, hour}, ...args) and may return a promise. Its triangles
 // and draw calls are reported on their own. Without a module the venue is shown as it stands.
 // The door of the ring is at z=+60, the far end at z=-60, the long sides at x=-45 and x=+45.
@@ -55,6 +56,8 @@ if(mode==='shot'){
      // The leaves come from their own file, and a pot without them is a black ball.
      const {loadGreens}=await import('/web/arena/planters-leaves.ts');await Promise.race([loadGreens().catch(()=>{}),new Promise(done=>setTimeout(done,9000))])
     }
+    // The picture of the leaves comes a few seconds after the first place of a fresh page: "wait":6000.
+    if(job.wait)await new Promise(r=>setTimeout(r,job.wait))
     const sc=view.scene
     for(const o of hidden)o.visible=true
     hidden=[]
@@ -85,6 +88,7 @@ if(mode==='shot'){
      view.lend(lens,{focus:Math.hypot(e[3]-e[0],e[4]-e[1],e[5]-e[2]),aperture:e[7]??.004})
      for(let f=0;f<(job.frames??1);f++)view.draw(s,1/120,s[0]/120,0,false,6.1,47,0,0,at.landingAt(s),false,false,at.prepared,at.leanAt(s),at.lookAt(),at.rec.version,at.travelAt(),at.shoesAt())
      pictures[name]=canvas.toDataURL('image/jpeg',.9).split(',')[1]
+     if(job.pick?.[name]){const {pick}=await import('/tools/arena/pick.ts');info['at '+name]=job.pick[name].map(([x,y])=>pick(sc,lens,x,y))}
      const q=view.r.info.render;info[name]={calls:q.calls,tris:q.triangles}
     }
     view.lend()

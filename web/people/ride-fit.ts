@@ -28,12 +28,15 @@ const side=[
 ]
 const rows=side.length,cols=side[0].length
 export const knots={x0:X0,y0:Y0,step:STEP,rows,cols}
-// Metres from the middle of the horse to its outside at this length and height.
+// Metres from the middle of the horse to its outside at this length and height. A picture asks this some hundred and fifty times
+// for the two legs, so it leaves nothing behind for the browser to clear away.
+const along=new Float64Array(4),up=new Float64Array(4)
+const shares=(to:Float64Array,q:number)=>{to[0]=(1-q)**3/6;to[1]=(3*q**3-6*q*q+4)/6;to[2]=(-3*q**3+3*q*q+3*q+1)/6;to[3]=q**3/6}
 export function flank(x:number,y:number){
- const u=clip((x-X0)/STEP+1,1,cols-2.001),v=clip((y-Y0)/STEP+1,1,rows-2.001),i=Math.floor(u),j=Math.floor(v),s=u-i,t=v-j
- const w=(q:number)=>[(1-q)**3/6,(3*q**3-6*q*q+4)/6,(-3*q**3+3*q*q+3*q+1)/6,q**3/6],a=w(s),b=w(t)
+ const u=clip((x-X0)/STEP+1,1,cols-2.001),v=clip((y-Y0)/STEP+1,1,rows-2.001),i=Math.floor(u),j=Math.floor(v)
+ shares(along,u-i);shares(up,v-j)
  let sum=0
- for(let m=0;m<4;m++)for(let n=0;n<4;n++)sum+=side[j-1+m][i-1+n]*a[n]*b[m]
+ for(let m=0;m<4;m++){const row=side[j-1+m],b=up[m];for(let n=0;n<4;n++)sum+=row[i-1+n]*along[n]*b}
  return sum*.001
 }
 
@@ -93,23 +96,23 @@ export function roomOf(parts:Iterable<BufferGeometry>,bones:Bones):Room{
 // ---- Leg on horse ----------------------------------------------------------------
 // How far cloth, leather and flesh give: much under the thigh, which is soft, a little
 // under the calf, not at all under the bones of the knee.
-const PRESS={thigh:(at:number)=>mix(.024,-.014,clip((at-.5)/.35)),shin:()=>.014},most=(a:number,b:number)=>.5*(a+b+Math.sqrt((a-b)**2+.00006))
+const underThigh=(at:number)=>mix(.024,-.014,clip((at-.5)/.35)),underShin=.014,most=(a:number,b:number)=>.5*(a+b+Math.sqrt((a-b)**2+.00006))
 // Where the knee has to lie, in metres from the middle, so that thigh and knee are on the
 // saddle and the calf below on the horse. All in the frame of the ribs, for the right leg:
 // the hip, the knee as it is now and the ankle.
 // more: how much deeper a calf goes in that is used, for flesh and ribs both give.
 export function kneeOn(room:Room,hip:P3,knee:P3,foot:P3,more=0){
- let z=-1
- const press=(from:P3,to:P3,list:Spot[],give:(at:number)=>number,down:boolean)=>{
-  const dx=to[0]-from[0],dy=to[1]-from[1],n=Math.hypot(dx,dy)
-  for(const {at,off,inside} of list){
-   const need=flank(from[0]+dx*at+off*dy/n,from[1]+dy*at-off*dx/n)+inside-give(at)
-   z=most(z,down?(need-to[2]*at)/(1-at):(need-from[2]*(1-at))/at)
-  }
+ const saddle=press(-1,hip,knee,room.thigh,-1,false)
+ return {z:press(saddle,knee,foot,room.shin,underShin+more,true),saddle}
+}
+// gives: how far it gives there, or -1 for a thigh, which gives less and less towards the knee.
+function press(z:number,from:P3,to:P3,list:Spot[],gives:number,down:boolean){
+ const dx=to[0]-from[0],dy=to[1]-from[1],n=Math.hypot(dx,dy)
+ for(let i=0;i<list.length;i++){
+  const {at,off,inside}=list[i],need=flank(from[0]+dx*at+off*dy/n,from[1]+dy*at-off*dx/n)+inside-(gives<0?underThigh(at):gives)
+  z=most(z,down?(need-to[2]*at)/(1-at):(need-from[2]*(1-at))/at)
  }
- press(hip,knee,room.thigh,PRESS.thigh,false);const saddle=z
- press(knee,foot,room.shin,()=>PRESS.shin()+more,true)
- return {z,saddle}
+ return z
 }
 // The knee between hip and ankle. Each turn of the loop brings it closer to where the
 // leg asks for it. lift says how far the calf keeps it off the saddle, and short how far

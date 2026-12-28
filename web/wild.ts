@@ -22,6 +22,7 @@ import {rigFor,loadPlate,plate as skyPlate} from './photo-sky'
 import {loadPeaks,peaks,ranged} from './wild-peaks'
 import {sight} from './cells'
 import {gatherPlaces} from './venue/gather'
+import {joinPlace} from './view/corners'
 import {roster} from './crowd'
 import {solids,survey as survey_} from './view/passing'
 import {loadProps} from './nature/props'
@@ -405,7 +406,7 @@ function aheadOnly(root:T.Object3D){
 // What does not grow in the shade of a room, and two whose smooth leaves are white mirrors where a spot of sun hits them there.
 const sunny=/^(heliconia|campo|lupin|thistle|heather|rush|dock|window|taro)$/,gloss=/^(window|taro)$/
 function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,fields:readonly Field[],low:boolean){
- const {b,c}=r,kinds:string[]=[...new Set(b.herbs.map(h=>h[0])),...(fields.length?['lavandin']:[])],rows=kinds.length-1,width=9,sown=c.land!=='blossom'&&c.land!=='jungle'&&b.herbs.some(h=>stand[h[0]]),range=low?sown?4:3:5,grid=2*range+1,amount=low?sown?84:52:c.land==='shore'?104:c.land==='blossom'?90:116,capacity=grid*grid*amount
+ const {b,c}=r,kinds:string[]=[...new Set(b.herbs.map(h=>h[0])),...(fields.length?['lavandin']:[])],rows=kinds.length-1,width=9,sown=c.land!=='blossom'&&c.land!=='jungle'&&b.herbs.some(h=>stand[h[0]]),range=low?sown?4:3:5,grid=2*range+3,amount=low?sown?84:52:c.land==='shore'?104:c.land==='blossom'?90:116,capacity=grid*grid*amount
  const live=undergrowth(sc,kinds,capacity,low);if(!live)return
  const roots=new Float32Array(16*capacity),tints=new Float32Array(3*capacity),kind=new Uint8Array(capacity),cells=Array.from({length:grid*grid},()=>({x:Infinity,v:Infinity})),wrap=(n:number)=>(n%grid+grid)%grid
  const matrix=new T.Matrix4(),size=new T.Vector3(),lean=new T.Matrix4(),seen=new T.Vector3(Infinity,0,0);let hx=0,hv=0,rx=0,rv=0,away=false,oa=Infinity,ob=Infinity,stale=true
@@ -451,6 +452,15 @@ function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,fields:read
  function round_(x:number,v:number){
   const a=Math.floor(x/width),e=Math.floor(v/width);hx=x;hv=v
   if(a!==oa||e!==ob){oa=a;ob=e;stale=true;for(let i=a-range;i<=a+range;i++)for(let j=e-range;j<=e+range;j++)fill(i,j)}
+  // A new row of squares at once took as long as half a picture. So the ring outside the range is laid out in advance, one square
+  // to a picture, those first that he will reach first.
+  let least=Infinity,i_=0,j_=0
+  for(let i=-range-1;i<=range+1;i++)for(let j=-range-1;j<=range+1;j+=Math.abs(i)>range?1:2*range+2){
+   const cell=cells[wrap(a+i)*grid+wrap(e+j)];if(cell.x===a+i&&cell.v===e+j)continue
+   const near=Math.max(i>range?(a+1)*width-x:i< -range?x-a*width:0,j>range?(e+1)*width-v:j< -range?v-e*width:0)+Math.hypot((a+i+.5)*width-x,(e+j+.5)*width-v)*.01
+   if(near<least){least=near;i_=a+i;j_=e+j}
+  }
+  if(least<Infinity)fill(i_,j_)
  }
  return {update(s:Float32Array){
    rx=s[1];rv=s[2];live.step(s[0]);if(!away)round_(rx,rv)
@@ -464,6 +474,8 @@ function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,fields:read
    // In a room they stand twice as thick and in the shade, so the finest forms end sooner.
    const lens=(1+.35*inRoom(r,at.x,-at.z))/Math.max(.35,camera.projectionMatrix.elements[5]/2.36),fine=planned&&c.land!=='alps',near=(low?0:(fine?6:3.9)/lens)**2,mid=(low?(fine?8:6):(fine?16:10.5)/lens)**2,far=(low&&!sown?14:range*width-1.5)**2,start=(low&&!sown?6:range*width-13)**2,count=live.levels.map(()=>[0,0,0])
    for(let i=0;i<capacity;i++){
+    // Squares of the ring outside have nothing within reach.
+    if(i%amount===0){const c=cells[i/amount|0];if(Math.max(Math.abs(c.x-oa),Math.abs(c.v-ob))>range){i+=amount-1;continue}}
     const o=16*i,x=roots[o+12],y=roots[o+13],z=roots[o+14],r2=(x-hx)**2+(z+hv)**2;if(r2>=far||Math.abs(roots[o+5])<.04)continue
     const d2=(x-at.x)**2+(y-at.y)**2+(z-at.z)**2,level=d2<near?0:d2<mid?1:2,g=clip((far-r2)/(far-start)),thin=level===2&&d2>(planned?900:400)?1:0,k=g*g*(3-2*g)*(thin?planned?1.22:1.34:1);if(k<.03||thin&&i%5>(planned?2:1))continue
     const {m,season}=live.levels[kind[i]][level],n=count[kind[i]][level]++,data=m.instanceMatrix.array
@@ -526,7 +538,7 @@ export function* wildLand(sc:T.Scene,c:Course,low:boolean){
  yield
  const flushed=resting(root,r,clock,low,[...homes.keep,...meadows.map(m=>({x:m.x,v:m.v,r:15}))],near.perches),herd=mares(root,r,stud,clock,low);yield;const moment=own?.raise({root,r,way:wayOf(r),sun,key,sky:rig.sky,clock,low});const others=also.map(o=>o.raise({root,r,way:wayOf(r),sun,key,sky:rig.sky,clock,low}));root.userData.moment=moment??herd?.moment;root.userData.band=herd?.moment;life.roam(V(c.spawn[0],2,-c.spawn[1]));herd?.roam(V(c.spawn[0],2,-c.spawn[1]))
  const litter=({autumn:'leaves',blossom:'petals',jungle:'litter',heather:'litter'} as const)[c.land as 'autumn'],kick=litter&&kickUp(root,litter,(x,v)=>r.height(x,v),sun,key,rig.sky,clock,low)
- yield;tiles.join()
+ yield;tiles.join();yield* joinPlace(root)
  // While each thing is still a mesh of its own: where the lens beside him has to go round it (web/view/passing.ts).
  // The plants beside the way (nature/company.ts) lie in one batch, so their places are told: each one mass, as a shrub is.
  survey_(c,solids(root,c,[...plan,...beside(r,low)],roster))

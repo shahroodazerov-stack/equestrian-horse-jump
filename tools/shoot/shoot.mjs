@@ -66,7 +66,7 @@
 //   PRESET=balanced  performance, balanced or cinematic, from web/view/presets.ts. The size of the picture stays yours
 //   FRESH=1  build the place again, to rule out anything left from the last view
 //   LOOK=contrast,colour,exposure    YARD=  the wardrobe of a save as JSON    ASK=  JavaScript to run in the page afterwards
-//   THREADS=  cores that draw (all). TRACE=1 and GPU=1 only in shoot.mjs, CHROME=path in both
+//   THREADS=  cores that draw (all). TRACE=1, GPU=1 and ENGINE=off (without engine.wasm) or ENGINE=1 (on one core) only in shoot.mjs, CHROME=path in both
 //
 // WHERE A CROP DIFFERS from the same rectangle of the whole picture: see crop.ts and the numbers in
 // faster-pictures.md of Light and lens. Judge exposure, glow and the last pixels of the edge in a full picture.

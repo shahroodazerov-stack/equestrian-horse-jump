@@ -6,7 +6,8 @@ Showjumper, speed test
    Mac: right-click "Speed test (Mac and Linux)" and choose Open.
 3. A window opens and rides by itself for about twelve minutes. Leave mouse and
    keyboard alone, close other programs, and plug in a laptop.
-4. A file called speed-report-(date).txt appears beside this one. Send it to
-   the project. Its first lines say in plain words what is too slow.
+4. At the end the result stands on the screen in large numbers: how many
+   pictures a second each graphics setting gives. That is all. The same with
+   every detail is also in a file beside this one, for whoever wants it.
 
 Nothing is installed, and nothing is sent anywhere.

@@ -1,6 +1,8 @@
 import {printFlag} from './home-colours'
 import {stops} from '../content/circuit'
 import * as T from 'three'
+import {engine} from './engine/engine'
+import {waving} from './engine/stage'
 import {response,type Bay} from './terrace'
 import {feel,sitsUp,type Mood} from './people/crowd-mood'
 import {hails} from './people/crowd-acting'
@@ -172,8 +174,11 @@ export function handFlags(sc:T.Scene,bays:Bay[],course?:Course){
  flags.receiveShadow=true
  flags.userData.banners=banners.length
  flags.name='Hand flags';flags.userData.count=fans.length;sc.add(flags)
+ const core=engine(),wave=core&&waving(core,fans,banners,p,normal)
+ if(wave)g.addEventListener('dispose',()=>wave.free())
  const update=(seconds:number,lift:number,age=Infinity,point?:number[],xHorse=Infinity,zHorse=Infinity,still=0,mood?:Mood)=>{
-  for(const {span,height,width,rows,start,grip,phase,s,c} of fans){
+  for(let n=0;n<fans.length;n++){
+   const {span,height,width,rows,start,grip,phase,s,c}=fans[n]
    // Wave in short, staggered bursts. Acceleration travels down the free edge.
    const t=seconds*(5.2+.39*phase)+phase
    const reaction=point?response(age,Math.hypot(grip.x-point[0],grip.z+point[1]),phase):0
@@ -181,6 +186,7 @@ export function handFlags(sc:T.Scene,bays:Bay[],course?:Course){
    const nearby=1/(1+((xHorse-grip.x)**2+(zHorse-grip.z)**2)/625)
    let amplitude=.09+.46*burst+nearby*(.116+.158*lift)+.24*reaction+(mood?.62*hails(mood,{x:grip.x,z:grip.z,phase}):0)
    amplitude*=1-.93*still
+   if(wave){wave.amplitude(n,amplitude);continue}
    const swing=.16+.42*still+amplitude*Math.sin(t)+.069*Math.sin(.61*t+phase)
    const u=Math.cos(swing),v=Math.sin(swing)
    let i=start
@@ -216,7 +222,8 @@ export function handFlags(sc:T.Scene,bays:Bay[],course?:Course){
     }
    }
   }
-  for(const {a,b,depth,s,c,start,visiting,swedish,centre,width,rows} of banners){
+  for(let n=0;n<banners.length;n++){
+   const {a,b,depth,s,c,start,visiting,swedish,centre,width,rows}=banners[n]
    // Measure the reaction from the fixed seats, before moving either
    // hand. The two supporters lift a little out of time with each other.
    const t=swedish?seconds*3.16+3.57:visiting?seconds*4.41+1.89:seconds*3.78
@@ -226,6 +233,7 @@ export function handFlags(sc:T.Scene,bays:Bay[],course?:Course){
     const reaction=point?response(age,Math.hypot(centre.x-point[0],centre.z+point[1]),2.71):0
     cheer=Math.min(1,.68*near*Math.max(0,lift)+reaction)
    }
+   if(wave){wave.cheer(n,cheer);continue}
    // Carry the sag across the top edge and integrate each hanging strip.
    const sway=visiting?.18*Math.sin(2.34*seconds+.51):0
    const down=Math.cos(sway),along=Math.sin(sway),step=depth/rows
@@ -275,7 +283,8 @@ export function handFlags(sc:T.Scene,bays:Bay[],course?:Course){
     }
    }
   }
-  shadeQuads(p.array as Float32Array,normal.array as Float32Array)
+  if(wave)wave.wave(seconds,still)
+  else shadeQuads(p.array as Float32Array,normal.array as Float32Array)
   p.needsUpdate=true;normal.needsUpdate=true
  }
  const show=painted.length?signs(sc,painted.map(p=>({grip:p.grip!,yaw:p.yaw,phase:p.phase,shade:p.shade}))):undefined

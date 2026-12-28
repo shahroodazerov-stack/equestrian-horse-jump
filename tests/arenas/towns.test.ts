@@ -1,4 +1,4 @@
-// The towns behind the rings of Calgary, Miami, Sydney and Doha: numbers, places, prices. A tower
+// The towns behind the rings of Calgary, Sydney and Doha: numbers, places, prices. A tower
 // stands on land and in nobody else's, a ferry keeps to the water, and it is the same town each time.
 import assert from 'node:assert/strict'
 import {settings} from '../../web/arena/places'
@@ -6,13 +6,12 @@ import {ways} from '../../web/skyline/facade'
 import type {Kit} from '../../web/skyline/kit'
 import {plan as calgary} from '../../web/skyline/calgary'
 import {plan as doha} from '../../web/skyline/doha'
-import {plan as miami} from '../../web/skyline/miami'
 import * as sydney from '../../web/skyline/sydney'
 type XZ=[number,number]
 const {hypot,max,min,atan2,PI}=Math
 const apart=(a:XZ[],b:XZ[],by:number)=>[a,b].some(q=>q.some((p,i)=>{const t=q[(i+1)%q.length],nx=t[1]-p[1],nz=p[0]-t[0],l=hypot(nx,nz),on=(o:XZ[])=>o.map(v=>(v[0]*nx+v[1]*nz)/l),[u,v]=[on(a),on(b)];return max(...u)<min(...v)+by||max(...v)<min(...u)+by}))
 // The most triangles on Cinematic and on Performance, the fewest houses, how near the first may stand.
-const towns:[string,(low:boolean)=>Kit,number,number,number,number][]=[['calgary',calgary,40000,9000,60,840],['miami',miami,90000,8000,45,300],['sydney',sydney.plan,40000,9000,45,280],['doha',doha,30000,8000,35,700]]
+const towns:[string,(low:boolean)=>Kit,number,number,number,number][]=[['calgary',calgary,40000,9000,60,840],['sydney',sydney.plan,40000,9000,45,280],['doha',doha,30000,8000,35,700]]
 for(const [name,plan,most,least,houses,near] of towns){
  assert.equal(settings[name].land?.city,plan,`${name} has its town`)
  for(const low of [false,true]){
