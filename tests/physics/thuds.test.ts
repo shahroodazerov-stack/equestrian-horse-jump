@@ -1,0 +1,41 @@
+// What a pole does to the ground as it comes down, web/clods/thuds.ts: every pole that ends up on the ground has left a mark where
+// it lay as it struck, a harder blow goes deeper, and a replay finds the same marks however it is read.
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {coursesAt} from '../../content/circuit'
+import {Rider,skills} from '../../tools/riding/players'
+import {thudsAt,type Fell} from '../../web/clods/thuds'
+import {coreFile} from '../../web/riding-core'
+import {engineFences} from '../../web/ride/core'
+import {Run} from '../../web/run'
+const wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(engineFences)))
+let marks=0,down=0,cost=0,ticks=0
+for(const [site,seed] of [[7,1],[7,2],[3,1]]){
+ const c=coursesAt(site)[0],run=new Run(wasm,c,0,47,.3,0,undefined,{version:engineFences,ground:{grip:1,deep:0,seed:seed+site}}),s=run.s,man=new Rider(c,skills.beginner,seed),live:Fell[]=[]
+ let q=seed*7919+1,wild=false,side=0;const dice=()=>(q=q*48271%2147483647)/2147483647
+ while(!run.finished&&s[0]<120*110){
+  const cmd=man.ride(s);if(s[0]%60===0){wild=dice()<.25;side=dice()*2-1}
+  if(wild){cmd[0]=side*.5;cmd[1]=dice()<.5?1:-1}
+  run.step(cmd);const t=performance.now();live.push(...thudsAt(run.rails,c,s[0],live));cost+=performance.now()-t;ticks++
+ }
+ for(const m of live){
+  const i=m.limb>>4,k=m.limb&15,g=c.g[i],p=run.rails.at(i,k,m.tick)!,half=run.rails.poles(i)[k].half
+  assert(m.deep>=.002&&m.deep<=.026&&m.long>0&&m.long<=2*half+1e-6&&Math.abs(m.low)<=.8,`A mark out of all measure at fence ${i}`)
+  assert(Math.abs(Math.hypot(m.dx,m.dv)-1)<1e-6)
+  // Both of its ends lie under the pole, on the plan.
+  const x=g.p[0]+p.x*g.d[1]+p.z*g.d[0],v=g.p[1]-p.x*g.d[0]+p.z*g.d[1]
+  for(const e of [-1,1]){const a=m.x+e*m.dx*m.long/2-x,b=m.v+e*m.dv*m.long/2-v;assert(Math.abs(a*m.dv-b*m.dx)<.01&&Math.hypot(a,b)<half+.01,`A mark beside its pole at fence ${i}`)}
+  assert(p.y<half+.1,'A mark of a pole high in the air')
+ }
+ // A pole that fell and rests on the ground has struck it.
+ c.g.forEach((_g,i)=>run.rails.poles(i).forEach((_p,k)=>{
+  if(!run.rails.fallen(i,k,s[0]))return
+  down++;const p=run.rails.at(i,k,s[0])!;if(p.y<.07)assert(live.some(m=>m.limb===i*16+k),`Pole ${k} of fence ${i} lies there and has left no mark`)
+ }))
+ // Read afterwards, in one go.
+ const again:Fell[]=[];for(let t=1;t<=s[0];t++)again.push(...thudsAt(run.rails,c,t,again))
+ assert.deepEqual(again,live,'A replay finds other marks');marks+=live.length
+}
+assert(marks>30&&down>10,`Only ${down} poles came down`)
+assert(cost/ticks<.02,`${(cost/ticks*1000).toFixed(1)} µs a tick`)
+console.log(`${down} poles down, ${marks} marks in the ground, ${(cost/ticks*1000).toFixed(1)} µs a tick`)
