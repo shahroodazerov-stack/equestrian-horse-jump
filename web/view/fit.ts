@@ -13,8 +13,8 @@ export const rungs:readonly Preset[]=[
  row(cinematic,{scale:[1.17,2],brief:20,passes:{samples:4,arcs:4,steps:7,blur:60,beams:34}}),
  cinematic,
  row(cinematic,{passes:{samples:4,arcs:3,steps:5,blur:32,beams:18}}),
- row(cinematic,{passes:{samples:4,arcs:3,steps:5,blur:28,beams:16},plants:.8,leafShade:true,farShade:3072}),
- row(cinematic,{scale:[1,1.25],nearShade:2560,passes:{samples:4,arcs:2,steps:5,blur:28,beams:16},plants:.7,leafShade:true,farShade:3072,brief:8}),
+ row(cinematic,{passes:{samples:4,arcs:3,steps:5,blur:28,beams:16},plants:.8,leafShade:true,farShade:3072,slant:4}),
+ row(cinematic,{scale:[1,1.25],nearShade:2560,passes:{samples:4,arcs:2,steps:5,blur:28,beams:16},plants:.7,leafShade:true,farShade:3072,brief:8,slant:4}),
  balanced,
  row(balanced,{passes:{samples:4,arcs:2,steps:5,blur:20,beams:10},plants:.5,farShade:2048}),
  row(balanced,{scale:[.8,.8],passes:{samples:4,arcs:2,steps:4,blur:14,beams:8},plants:.45,farShade:1536,nearShade:1536}),
@@ -24,7 +24,7 @@ export const rungs:readonly Preset[]=[
 // Thousand million sums: for the picture as such, and for each million points of it.
 export function work(p:Preset){
  const {samples,arcs,steps,blur,beams}=p.passes,shade=((p.nearShade||3072)**2+p.farShade**2)/1e6
- return {fixed:(p.low?.3:1)+.09*shade+(p.low?1.4:3.6)*p.plants*(p.leafShade?.85:1),point:p.rich?5+.05*samples+.03*(2*arcs*steps+blur+beams):2.4}
+ return {fixed:(p.low?.3:1)+.09*shade+(p.low?1.4:3.6)*p.plants*(p.leafShade?.85:1),point:p.rich?(p.slant>4?5:4.4)+.05*samples+.03*(2*arcs*steps+blur+beams):2.4}
 }
 const goal=13 // ms of a picture at sixty a second. The rest is for what else the computer does
 export type Window={width:number,height:number,density:number}

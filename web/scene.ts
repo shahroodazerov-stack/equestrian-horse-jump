@@ -1,4 +1,5 @@
 import {refine,settle} from './engine/render/pieces'
+import {limitSlant} from './engine/render/slant'
 import './engine/render/still'
 import type {LampRig} from './engine/render/lamps'
 import {carried} from './wild-relief'
@@ -142,6 +143,7 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
   // The next course in the same ring: only the fences change.
   if(sc&&course&&h===horse&&fitted===fitting()&&low===perf&&rich===cinematic&&light===compactVenue&&preset===tier&&!canopy&&!banks&&withDetail(light,()=>land.change(c))){course=c;land.clear();return}
   half=asked
+  limitSlant(r,preset.slant)
   if(cinematic!==rich||light!==compactVenue||preset.passes!==tier.passes){picture?.dispose();picture=undefined}
   picture??=broadcast(r,rich,light,!(software&&light),preset.passes)
   if(sc){

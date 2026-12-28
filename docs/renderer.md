@@ -34,6 +34,11 @@ computer comes from the name of its card, from a quarter of a second of measurin
 from the rides. The best picture that fits is taken, and what is left goes into points. It changes only between two places, or after the third
 slow ride in the same one. During a ride only the number of points gives way (`web/budget.ts`). A quality that the player chose is never touched.
 
+Each picture also limits how often one point may read a texture along the slant (`slant` in `web/view/rows.ts`, applied by
+`web/engine/render/slant.ts`): eight times in the three richest, four from there on, two in Performance. In software the step from eight to
+four took 13% off the scene in Paris, 7% in Geneva and 2% in Burghley. A texture still names what it wants, and the limit reaches those that
+are on the card already without sending them again.
+
 The work of each picture is an estimate. No graphics card was at hand when it was written. One ride corrects it for the computer it runs on, but the
 order of the steps and the estimate should be looked at with the speed test (`web/speed`) on real machines.
 
@@ -75,3 +80,42 @@ out in `userData.gives`, as red, green and blue; without that, pure white counts
 together anew in each picture. Now that happens only for what has moved, or hangs on something that has. There is nothing to announce. A matrix
 that is written by hand needs `matrixAutoUpdate=false`, as three.js always asked for. `tests/render/still.test.ts` puts two forests of
 objects through four hundred pictures and compares every number.
+
+## The ground comes last
+
+`web/engine/render/order.ts`, set in `web/render.ts`.
+
+Three.js draws solid things in the order in which their materials were made. The ground is made first, so its shader, the
+dearest in the picture, ran for every point of the ground, also for all those that stand, fences, horse and grass covered a
+moment later. Now the ground (`Competition surface`, `Countryside`) comes after everything solid. The card compares depths
+before it runs a shader, so what is hidden costs almost nothing.
+
+`Surrounding ground` runs on beneath the ring and comes right after it. Drawn before the ring it cost three times as much in
+Aachen, more than the rest had saved.
+
+Three things keep their place around it:
+
+- What has a `renderOrder` below 0 or from 19 up stays where it is. The sky has 20 and comes after the ground.
+- What leaves no depth behind (marks, prints, pools of light) is drawn after the ground, in its old order. Before it, the
+  ground would cover it.
+- Everything else keeps the order of Three.js. Sorting all of it from near to far saved only 8% more in software, and changes
+  the shader far more often, which the processor pays for.
+
+Anything new that lies flat on the ground and is solid needs either `polygonOffset` or a little height, as before: it can no
+longer count on being drawn later.
+
+## Reading only what counts
+
+In open country the ground takes up to half of the time of the scene, and most of that is reading its scans: each read looks up
+to eight times along the slant (`anisotropy`), in colour and in slope. `turf` in `web/wild-ground.ts` lays two sizes of the scan
+over each other, but from about six metres on only the second counts, and right beside the lens only the first. The one that
+counts nothing is no longer read. In software that is 28% less for the ground in a meadow and about 10% less at a wood's edge,
+and of two million values in the picture two differ, by the last bit.
+
+`textureGrad` may stand inside an `if`, `texture` may not: outside of it the card no longer knows how large a point is.
+What was tried and left out: skipping patterns that are finer than a point of the picture. They cost next to nothing.
+
+The material of stands, roofs and stairs (`web/arena/surfaces.ts`) read its scans seven times for every point. Rain runs only
+down what stands and dirt lies only on what is level, so those three are read there only. Stains metres wide use `stain_`, one
+soft reading instead of up to eight along the slant. In Paris the stands take 65 instead of 150 ms in software, and the picture
+differs from the old one no more than the old one from itself.

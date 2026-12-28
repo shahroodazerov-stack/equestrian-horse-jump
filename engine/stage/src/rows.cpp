@@ -1,3 +1,4 @@
+#include "core/scalar.h"
 #include "core/simd.h"
 #include "stage/stage.h"
 
@@ -32,5 +33,21 @@ u32 rowsInSight(Span<const f32> balls, u32 front, const RowView& view, f32 room)
     near += u32(__builtin_popcount(mask(depth > F4(-room)) & real));
   }
   return near;
+}
+
+void ballsOfRows(Span<const f32> matrices, const f32 world[16], const f32 shape[4], f32 more, Span<f32> balls) {
+  EQ_CHECK(matrices.count == 4 * balls.count);
+  const F4 wx = F4::load(world), wy = F4::load(world + 4), wz = F4::load(world + 8), wt = F4::load(world + 12);
+  const auto turned = [&](F4 v) { return wx * v[0] + wy * v[1] + wz * v[2]; };
+  const auto square = [](F4 v) { return v[0] * v[0] + v[1] * v[1] + v[2] * v[2]; };
+  for (usize i = 0; i < balls.count; i += 4) {
+    const f32* m = &matrices[4 * i];
+    const F4 x = turned(F4::load(m)), y = turned(F4::load(m + 4)), z = turned(F4::load(m + 8)), t = turned(F4::load(m + 12)) + wt;
+    const F4 centre = x * shape[0] + y * shape[1] + (z * shape[2] + t);
+    // The ball grows by the longest side of the matrix, as that of three.js does.
+    const f32 longest = sqrt(max(square(x), max(square(y), square(z))));
+    centre.store3(&balls[i]);
+    balls[i + 3] = shape[3] * longest + more;
+  }
 }
 }  // namespace eq::stage

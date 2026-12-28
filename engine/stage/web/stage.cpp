@@ -33,3 +33,4 @@ EQ_EXPORT u32 eq_grass(const stage::GrassSquare* squares, u32 count, const f32* 
   return stage::growGrass({squares, count}, {pattern, 4 * usize(roots)}, {metres, nx, nz, x0, z0, step}, x, z, {out, 4 * usize(most)});
 }
 EQ_EXPORT u32 eq_rows_in_sight(const f32* balls, u32 count, u32 front, const stage::RowView* view, f32 room) { return stage::rowsInSight({balls, 4 * usize(count)}, front, *view, room); }
+EQ_EXPORT void eq_rows_balls(const f32* matrices, u32 count, const f32* world, const f32* shape, f32 more, f32* balls) { stage::ballsOfRows({matrices, 16 * usize(count)}, world, shape, more, {balls, 4 * usize(count)}); }

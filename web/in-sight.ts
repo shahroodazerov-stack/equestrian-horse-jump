@@ -11,7 +11,7 @@
 // the number of all rows. Never keep a row number from one frame to the next.
 import * as T from 'three'
 import {engine} from './engine/engine'
-import {rowsInSight} from './engine/stage'
+import {ballsOfRows,rowsInSight} from './engine/stage'
 // front rows are seen. Of a shadow, the first inner rows also fall into the picture.
 type Rows={mesh:T.InstancedMesh,lists:T.InstancedBufferAttribute[],balls:Float32Array,inner:number,front:number,all:number}
 type View={planes:Float32Array,reach:Float32Array}
@@ -113,8 +113,9 @@ export function onlySeen(sc:T.Scene,key:T.DirectionalLight,light=false,wanted=wo
     if(fresh){
      own.all=n
      if(!m.geometry.boundingSphere)m.geometry.computeBoundingSphere()
-     const world=m.matrixWorld,b=own.balls
-     for(let i=0;i<n;i++){ball.copy(m.geometry.boundingSphere!).applyMatrix4(grid.fromArray(a.array,16*i).premultiply(world));b[4*i]=ball.center.x;b[4*i+1]=ball.center.y;b[4*i+2]=ball.center.z;b[4*i+3]=ball.radius+bend}
+     const world=m.matrixWorld,b=own.balls,q=m.geometry.boundingSphere!,e=n>=few?engine():undefined
+     if(e){whole[0]=q.center.x;whole[1]=q.center.y;whole[2]=q.center.z;whole[3]=q.radius;ballsOfRows(e,a.array as Float32Array,n,world.elements,whole,bend,b)}
+     else for(let i=0;i<n;i++){ball.copy(m.geometry.boundingSphere!).applyMatrix4(grid.fromArray(a.array,16*i).premultiply(world));b[4*i]=ball.center.x;b[4*i+1]=ball.center.y;b[4*i+2]=ball.center.z;b[4*i+3]=ball.radius+bend}
      // Send only the rows that are in use.
      for(const l of own.lists)l.addUpdateRange(0,n*l.itemSize)
      if(shade){
