@@ -1,4 +1,4 @@
-import {reflections} from './reflections'
+import {readyEcho,reflections} from './reflections'
 import {competitionBell} from './bell'
 import {Freestyle,type Figure} from './music/freestyle'
 import {Programme} from './music/programme'
@@ -329,6 +329,8 @@ export class ArenaAudio{
  private told(x:{group:string,take:number,db:number,pan:number,rate:number},at:number){this.heard?.({at,sound:x.group+' '+x.take,bus:'space',db:x.db,pan:x.pan,rate:x.rate})}
  // Somebody comes to this place: the one sound that it is known by, see web/sound/world.ts.
  arrive(c:Course){if(this.a?.state==='running'&&this.fx){this.enter(c);this.nature?.arrive(c)}}
+ // Behind the loading screen: what the first hoof at this place needs.
+ ready(c:Course){if(this.a)readyEcho(this.a,c)}
  // The echo of this place.
  enter(c:Course){
   this.course=c
