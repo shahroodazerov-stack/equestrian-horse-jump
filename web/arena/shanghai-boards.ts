@@ -1,10 +1,13 @@
 // What is printed and lit round the ring in Shanghai: dark boards with the name of the centre as it stands at its door, waves in
 // ink blue on the guest side, tall cloths between the glass of the walk.
+import * as T from 'three'
+import {picture} from '../view/textures'
 import type {P3} from './body'
 import {Print} from './parts'
+import {inside} from './real/inside'
 import type {Tiers} from './real/tiers'
 
-const {PI,floor,max,sin,min}=Math
+const {PI,floor,max,sin,min,round}=Math
 type Draw=(c:CanvasRenderingContext2D,w:number,h:number)=>void
 // The name of the centre in Chinese. Outlines of Noto Sans SC Bold (docs/assets.md), on a square of 1000.
 const centre=[
@@ -29,13 +32,16 @@ function ribbon(c:CanvasRenderingContext2D,x:number,y:number,s:number){
  for(const [r,w,ink] of [[1.18,.34,'#2f6f8f'],[1.02,.2,'#8fc3d2'],[.84,.16,'#c9674a'],[.7,.09,'#e2b08c']] as const){c.strokeStyle=ink;c.lineWidth=w;c.beginPath();c.ellipse(0,0,r,r,0,-PI*.42,PI*1.12);c.stroke();c.beginPath();c.moveTo(r*Math.cos(-PI*.42),r*Math.sin(-PI*.42));c.bezierCurveTo(r*1.2,-r*1.3,r*1.7,-r*.9,r*2.1,-r*1.05);c.stroke()}
  c.fillStyle='#d9bd90';c.beginPath();c.ellipse(0,0,.52,.52,0,0,2*PI);c.fill();c.restore()
 }
-// Eight metres of the lit board: nearly black, a little blue, with one thing in each stretch.
-const led=(k:number,blue:boolean):Draw=>(c,w,h)=>{
- const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,blue?'#22315f':'#333a4a');g.addColorStop(1,blue?'#2a3874':'#3a4152');c.fillStyle=g;c.fillRect(0,0,w,h)
- if(k===0){type(c,'SHANGHAI',w*.5,h*.40,h*.46,'#e9edf2',.10);type(c,'GRAND PRIX',w*.5,h*.76,h*.2,'#aeb9c6',.32)}
- else if(k===1){ribbon(c,w*.36,h*.56,h*.34);type(c,'EXPO CULTURE PARK',w*.7,h*.54,h*.24,'#cfd8e2',.08)}
- else if(k===2)name(c,w/2,h*.5,h*.46,'#e9edf2')
- else{type(c,'INTERNATIONAL',w*.5,h*.36,h*.27,'#dfe5ec',.06);type(c,'EQUESTRIAN CENTRE',w*.5,h*.68,h*.27,'#dfe5ec',.06)}
+// Eight metres of the lit board. By day it is nearly black, a little blue, with one thing in each stretch. In the evening it runs in red,
+// white and ink blue, one after the other (505 and 974).
+const papers={dark:['#333a4a','#3a4152','#e9edf2','#aeb9c6'],blue:['#22315f','#2a3874','#e9edf2','#aeb9c6'],red:['#b3141c','#c21a21','#ffffff','#f6d6d2'],white:['#eef0f2','#e3e7ec','#1d2f63','#5a6c98'],ink:['#1a2142','#232b55','#f3f5f8','#b9c4dc']} as const
+type Paper=keyof typeof papers
+const led=(k:number,paper:Paper):Draw=>(c,w,h)=>{
+ const [a,b,ink,soft]=papers[paper],g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,a);g.addColorStop(1,b);c.fillStyle=g;c.fillRect(0,0,w,h)
+ if(k===0){type(c,'SHANGHAI',w*.5,h*.40,h*.46,ink,.10);type(c,'GRAND PRIX',w*.5,h*.76,h*.2,soft,.32)}
+ else if(k===1){ribbon(c,w*.36,h*.56,h*.34);type(c,'EXPO CULTURE PARK',w*.7,h*.54,h*.24,ink,.08)}
+ else if(k===2)name(c,w/2,h*.5,h*.46,ink)
+ else{type(c,'INTERNATIONAL',w*.5,h*.36,h*.27,ink,.06);type(c,'EQUESTRIAN CENTRE',w*.5,h*.68,h*.27,ink,.06)}
  // Cabinets of half a metre: a hair between them, and one that is a little too bright.
  c.fillStyle='rgba(0,0,0,.3)';for(let x=w/16;x<w;x+=w/16)c.fillRect(x,0,1,h);c.fillStyle='rgba(160,190,255,.05)';c.fillRect(w*floor(hash(k,3)*16)/16,0,w/16,h)
 }
@@ -64,16 +70,15 @@ const band:Draw=(c,w,h)=>{c.fillStyle='#b9bcc3';c.fillRect(0,0,w,h);swell('#b9bc
 // The film on the glass before every terrace: the white cloths of the tables shine through it, broad and pale, dark gaps between
 // them, and here and there a wave of the long picture runs over it in ink (photo 605).
 const film:Draw=(c,w,h)=>{
- const m=w/run;c.fillStyle='#343c48';c.fillRect(0,0,w,h)
- for(let i=0;i<13;i++){const x=(i*2.55+.30+.22*hash(i,3))*m,l=(1.72+.34*hash(i,5))*m,k=hash(i,8);if(k<.12)continue
-  const g=c.createLinearGradient(x,0,x+l,0),a=(.62+.36*k).toFixed(2);g.addColorStop(0,`rgba(96,116,152,${a})`);g.addColorStop(.12,`rgba(176,189,209,${a})`);g.addColorStop(.6,`rgba(196,206,221,${a})`);g.addColorStop(1,`rgba(118,138,174,${a})`);c.fillStyle=g;c.fillRect(x,h*(.02+.05*hash(i,2)),l,h)
-  const d=c.createLinearGradient(0,0,0,h);d.addColorStop(0,'rgba(40,52,84,0)');d.addColorStop(1,'rgba(40,52,84,.42)');c.fillStyle=d;c.fillRect(x,0,l,h)
-  // Folds of the cloth.
-  for(let q=1;q<7;q++){c.fillStyle=`rgba(70,86,120,${(.10+.16*hash(i,q)).toFixed(2)})`;c.fillRect(x+l*(q+.4*hash(q,i))/7.4,0,max(1,m*.03),h)}}
- // The ink of the film: only every third wave is there.
- {const g=(a:number,b:number,y:number,e:number)=>{const X=(q:number)=>q*m,t=c.createLinearGradient(X(a),0,X(b),0);t.addColorStop(e>0?0:1,'rgba(52,74,124,.05)');t.addColorStop(.5,'rgba(36,52,98,.72)');t.addColorStop(e>0?1:0,'rgba(24,36,76,.96)');c.fillStyle=t;c.beginPath();c.moveTo(X(a),h);c.bezierCurveTo(X(a+(b-a)*.3),h*.95,X(a+(b-a)*.32),h*y,X(a+(b-a)*.55),h*y);c.bezierCurveTo(X(a+(b-a)*.74),h*y,X(a+(b-a)*.8),h*.8,X(b),h);c.fill()};g(3.6,7.2,.12,1);g(11.8,15.4,.3,-1);g(19.4,24,.06,1);g(28,31.2,.35,-1)}
- for(let i=0;i<22;i++){c.fillStyle='rgba(20,26,38,.7)';c.fillRect(floor(i*w/22),0,max(1,floor(m*.03)),h)}
- c.fillStyle='rgba(225,232,238,.35)';c.fillRect(0,0,w,1)
+ const m=w/run;c.fillStyle='#39414e';c.fillRect(0,0,w,h)
+ for(let i=0;i<13;i++){const x=(i*2.54+.05+.05*hash(i,3))*m,l=(2.38+.08*hash(i,5))*m,k=hash(i,8),g=c.createLinearGradient(x,0,x+l,0);g.addColorStop(0,'#bdbab9');g.addColorStop(.2,k<.4?'#cfcccb':'#dcd9d6');g.addColorStop(.75,'#d6d3d1');g.addColorStop(1,'#bab8b8');c.fillStyle=g;c.fillRect(x,h*(.02+.04*hash(i,2)),l,h)
+  const d=c.createLinearGradient(0,0,0,h);d.addColorStop(0,'rgba(60,68,92,0)');d.addColorStop(1,'rgba(60,68,92,.24)');c.fillStyle=d;c.fillRect(x,0,l,h)}
+ // One dune of ink to a pane or two: it rises slowly from one side, is darkest under its crest, breaks off steeply and is pale at its foot (974).
+ for(const [a,b,y,e] of [[-.6,2.6,.22,1],[2.5,5.4,.38,-1],[5.0,8.9,.16,1],[9.3,11.9,.46,1],[11.6,15.4,.20,-1],[15.7,18.0,.42,1],[17.8,21.6,.14,1],[21.2,23.4,.50,-1],[23.6,27.4,.24,1],[27.2,29.6,.40,-1],[29.4,33.4,.18,1]] as const){
+  const X=(t:number)=>(e>0?a+(b-a)*t:b-(b-a)*t)*m,g=c.createLinearGradient(X(0),0,X(1),0);g.addColorStop(0,'rgba(96,104,130,0)');g.addColorStop(.35,'rgba(88,96,124,.30)');g.addColorStop(.74,'rgba(52,60,88,.86)');g.addColorStop(1,'rgba(74,82,112,.55)')
+  c.save();c.beginPath();c.moveTo(X(0),h);c.bezierCurveTo(X(.30),h*.92,X(.50),h*y,X(.74),h*y);c.bezierCurveTo(X(.86),h*y,X(.92),h*.75,X(1),h);c.fillStyle=g;c.fill();c.clip();const d=c.createLinearGradient(0,h*y,0,h);d.addColorStop(.25,'rgba(214,211,208,0)');d.addColorStop(1,'rgba(214,211,208,.72)');c.fillStyle=d;c.fillRect(0,0,w,h);c.restore()}
+ for(let i=0;i<=13;i++){c.fillStyle='rgba(28,34,46,.8)';c.fillRect(floor(i*2.54*m),0,max(1,floor(m*.05)),h)}
+ c.fillStyle='rgba(225,232,238,.45)';c.fillRect(0,0,w,1)
 }
 // A tall cloth beside the glass: a horse and rider as a flat shape on evening blue, the year, the name.
 const tall=(k:number):Draw=>(c,w,h)=>{
@@ -83,6 +88,11 @@ const tall=(k:number):Draw=>(c,w,h)=>{
  else{type(c,'SHANGHAI',w*.5,h*.3,min(w*.2,h*.2),'#f0ece4',.06);type(c,'GRAND PRIX',w*.5,h*.46,min(w*.1,h*.1),'#e8dcc6',.2)}
 }
 export const strip=(k:number):Draw=>(c,w,h)=>{const g=c.createLinearGradient(0,0,w,0);g.addColorStop(0,'#1b2f68');g.addColorStop(1,'#28448a');c.fillStyle=g;c.fillRect(0,0,w,h);name(c,w*.68,h*.38,h*.34,'#f2f4f7');type(c,'SHANGHAI INTERNATIONAL EQUESTRIAN CENTRE',w*.68,h*.76,h*.15,'#d4dcec',.02);type(c,k?'EXPO CULTURE PARK':'GRAND PRIX',w*.2,h*.5,h*.26,'#dfe6f4',.12)}
+// The cloth under the glass of the lounge: ink blue, the name three times.
+export const long:Draw=(c,w,h)=>{const g=c.createLinearGradient(0,0,w,0);g.addColorStop(0,'#1c2550');g.addColorStop(.6,'#232c60');g.addColorStop(1,'#1d2653');c.fillStyle=g;c.fillRect(0,0,w,h);type(c,'SHANGHAI GRAND PRIX',w*.16,h*.5,h*.30,'#e6eaf2',.10);name(c,w*.5,h*.42,h*.34,'#eef0f5');type(c,'SHANGHAI INTERNATIONAL EQUESTRIAN CENTRE',w*.5,h*.76,h*.13,'#c6cede',.04);type(c,'EXPO CULTURE PARK',w*.85,h*.5,h*.28,'#e6eaf2',.10)}
+// The gate of lit panels the riders come through: the name over the way, the ribbon on both posts.
+export const lintel:Draw=(c,w,h)=>{const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#1b3f94');g.addColorStop(1,'#1d4aa8');c.fillStyle=g;c.fillRect(0,0,w,h);name(c,w/2,h*.40,h*.36,'#ffffff');type(c,'SHANGHAI GRAND PRIX',w/2,h*.76,h*.17,'#dfe8fa',.14)}
+export const post_:Draw=(c,w,h)=>{const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#1d4aa8');g.addColorStop(1,'#1a3c8c');c.fillStyle=g;c.fillRect(0,0,w,h);for(const y of [.16,.46,.76]){ribbon(c,w*.46,h*y,w*.2);c.fillStyle='rgba(235,242,255,.85)';c.fillRect(w*.22,h*(y+.085),w*.56,max(1,h*.012))}}
 // The backdrop of the prize-giving: two broad arcs before a pale disc, white and ink blue.
 export const podium:Draw=(c,w,h)=>{
  c.fillStyle='#1b2a52';c.fillRect(0,0,w,h);c.fillStyle='#e7ebf2';c.beginPath();c.roundRect(0,h*.06,w,h*.8,h*.34);c.fill()
@@ -90,8 +100,12 @@ export const podium:Draw=(c,w,h)=>{
  type(c,'SHANGHAI',w/2,h*.22,h*.13,'#22366c',.1);ribbon(c,w/2-w*.02,h*.5,h*.17);type(c,'GRAND PRIX',w/2,h*.76,h*.08,'#5a6c98',.3)
 }
 export class Boards{
- readonly print=new Print(2048,2048)
- led(k:number,blue=false){return this.print.face('led'+k+blue,508,70,led(k,blue))}
+ readonly print=new Print(2048,2048);readonly lit=new Print(2048,320)
+ readonly shots:[ReturnType<typeof four>,number][]=[]
+ // What burns behind the glass once it is dark.
+ readonly glow=inside()
+ constructor(readonly evening=false){}
+ led(k:number,paper:Paper){return this.lit.face('led'+k+paper,508,70,led(k,paper))}
  band(){return this.print.face('band',2040,62,band)}
  film(){return this.print.face('film',2040,64,film)}
  cloth(k:number,wide:boolean){return this.print.face('cloth'+k+wide,wide?600:300,wide?250:300,tall(k))}
@@ -102,8 +116,20 @@ export const four=(t:Tiers,x0:number,x1:number,y0:number,y1:number,z:number)=>([
 // Lit boards stand on the sand along the whole front. On the guest side a printed wave hides the wall above them.
 export function front(t:Tiers,q:Boards,x0:number,x1:number,side:number,wave:boolean){
  const span=8.2,h=1.08,n=Math.max(1,Math.round((x1-x0)/span)),w=(x1-x0)/n
- for(let i=0;i<n;i++){const a=x0+i*w,e=a+w,k=(i*3+side)%4;q.print.quad(...four(t,a,e,.06,h,.2),q.led(k,(i+side)%5===2));if(wave){const u=((a-x0)%run)/run,v=u+w/run;if(v<=1)q.print.quad(...four(t,a,e,h+.03,2.06,.12),q.band(),[u,v]);else{const m=a+(1-u)*run;q.print.quad(...four(t,a,m,h+.03,2.06,.12),q.band(),[u,1]);q.print.quad(...four(t,m,e,h+.03,2.06,.12),q.band(),[0,v-1])}}}
+ for(let i=0;i<n;i++){const a=x0+i*w,e=a+w,k=(i*3+side)%4;q.lit.quad(...four(t,a,e,.06,h,.2),q.led(k,q.evening?(['white','red','ink','white','ink','red','white'] as const)[(i+3*side)%7]:(i+side)%5===2?'blue':'dark'));if(wave){const u=((a-x0)%run)/run,v=u+w/run;if(v<=1)q.print.quad(...four(t,a,e,h+.03,2.06,.12),q.band(),[u,v]);else{const m=a+(1-u)*run;q.print.quad(...four(t,a,m,h+.03,2.06,.12),q.band(),[u,1]);q.print.quad(...four(t,m,e,h+.03,2.06,.12),q.band(),[0,v-1])}}}
 }
-export function rear(t:Tiers,q:Boards,x0:number,x1:number,y0:number,y1:number,z:number){
- const w=x1-x0,h=y1-y0,wide=w>h*1.6,n=wide?1:Math.max(1,Math.round(w/3.4));for(let i=0;i<n;i++)q.print.quad(...four(t,x0+w*i/n+(n>1?.06:0),x0+w*(i+1)/n-(n>1?.06:0),y0,y1,z),q.cloth((i+Math.round(Math.abs(x0)))%3,wide))
+// The bare walls between the glass carry the show: pictures of horses over a fence and cloths by turns, two to three metres wide (974). At the
+// gate end one picture as wide as the block (505).
+export function rear(t:Tiers,q:Boards,x0:number,x1:number,y0:number,y1:number,z:number,wide=false){
+ const w=x1-x0,h=y1-y0;if(wide){q.shots.push([four(t,x0+.06,x1-.06,y0,y1,z),3]);return}
+ const n=max(1,round(w/(h*.68))),k=round(Math.abs(x0));for(let i=0;i<n;i++){const f=four(t,x0+w*i/n+.06,x0+w*(i+1)/n-.06,y0,y1,z);if((i+k)%2)q.shots.push([f,(i+(k>>1))%3]);else q.print.quad(...f,q.cloth((i+k)%3,false))}
+}
+// The pictures of the show are pictures of this game: three upright ones over a long one on one sheet.
+export function pictures(q:Boards,root:T.Object3D){
+ if(!q.shots.length)return
+ const p:number[]=[],u:number[]=[];for(const [[a,b,c,d],k] of q.shots){const [l,r,o,e]=k<3?[k/3,(k+1)/3,.4,1]:[0,1,0,.4],m=.004;p.push(...a,...b,...c,...a,...c,...d);u.push(l+m,o+m,r-m,o+m,r-m,e-m,l+m,o+m,r-m,e-m,l+m,e-m)}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.computeVertexNormals()
+ const grey=new T.DataTexture(new Uint8Array([96,100,118,255]),1,1);grey.colorSpace=T.SRGBColorSpace;grey.needsUpdate=true
+ const m=new T.MeshStandardMaterial({map:grey,roughness:.62,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-6}),o=new T.Mesh(g,m);o.name='Pictures of the show';o.receiveShadow=true;root.add(o)
+ if(typeof document!=='undefined')void picture('arena/show-pictures',{srgb:true}).then(t=>{m.map=t;grey.dispose()},e=>console.warn('No pictures on the walls',e))
 }

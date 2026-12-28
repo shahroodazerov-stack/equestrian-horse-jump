@@ -159,7 +159,7 @@ export function nightfall(sc:T.Scene,c:Course,key:T.DirectionalLight,rim:T.Direc
   // The masts that stand there: the light falls off with the way it has come, and two banks throw the shadow.
   if(own){
    const back=floodAxis(own.list[own.rim]),axis=new T.Vector3(back.x,back.y,back.z).setLength(50)
-   lamp(key,[1.06,1,.89],own.strength[0]);lamp(rim,[1.09,1,.84],own.strength[1]);rim.position.copy(axis)
+   lamp(key,own.tint??[1.06,1,.89],own.strength[0]);lamp(rim,own.tint??[1.09,1,.84],own.strength[1]);rim.position.copy(axis)
    if(!rim.target.parent)sc.add(rim.target)
    if(rich)moving.push(bank(sc,rim,axis))
    lampRig(sc,lampsOf(own),{ground:own.ground,box:[[-60,0,-70],[60,16,76]]})
@@ -182,7 +182,7 @@ export function nightfall(sc:T.Scene,c:Course,key:T.DirectionalLight,rim:T.Direc
   if(air)air.extinction*=.25+.75*Math.min(1,conditionsOf(c).rain*1.6+conditionsOf(c).mist)
   sc.userData.exposure=1.5
   sc.userData.ambient=.10
-  return new T.FogExp2(0x05070b,(own?own.shut?7.3:7:stops[c.circuit?.site??0].real?6.7:3)+photo.rig.haze)
+  return new T.FogExp2(0x05070b,(own?own.shut==='bowl'?6.3:own.shut?7.3:7:stops[c.circuit?.site??0].real?6.7:3)+photo.rig.haze)
  }
  if(row==='final'){
   // White from the bridges, a little warm against a cool dark house. The house lights are down

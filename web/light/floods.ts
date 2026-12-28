@@ -11,7 +11,7 @@ export type Flood={x:number,z:number,h:number,aim:readonly [number,number],share
 type Beam=readonly [x:number,z:number,share:number]
 // `key` and `rim` are places in the list. `ground` is the light on level sand from the rig, and `strength` that of the two with a shadow.
 export type Floods={list:readonly Flood[],key:number,rim:number,strength:readonly [number,number],ground:number,beam:number,field:number,
- sand?:[number,number,number],near?:readonly LampOf[],aim?:[number,number],open?:number,white?:number,star?:number,shut?:true,wood?:[number,number],plants?:[number,number,number],leaf?:[number,number,number],box?:[number,number,number]}   // `star`: how much of a star the lens draws round a head, 1 the plain one. `shut`: the lamps are aimed so well that the first boards behind the rail have half the light of the sand and the roofs next to none (air.ts, with the ring of Baji Koen). The sand under these lamps, the small lamps under a roof beside the ring, how far the lens is open and what turns white (web/light/moods.ts), and what the crowns behind the rail get: the share beside it and after how many metres nothing is left. `plants`: times the colour of leaves and petals at the fences, where the lamps make them glow yellow, `leaf` times that for the leaves alone. `box`: the same for the clipped balls and trees in pots alone, whose flowers stay white.
+ sand?:[number,number,number],near?:readonly LampOf[],aim?:[number,number],open?:number,white?:number,star?:number,heads?:readonly (readonly [number,number,number])[],tint?:[number,number,number],shut?:true|'bowl',wood?:[number,number],plants?:[number,number,number],leaf?:[number,number,number],box?:[number,number,number]}   // `star`: how much of a star the lens draws round a head, 1 the plain one. `heads`: where the heads are seen, if they do not hang where the list has them. `tint`: colour of the two lights with a shadow, for lamps whiter than the plain ones. `shut`: the lamps are aimed so well that the first boards behind the rail have half the light of the sand and the roofs next to none (air.ts, with the ring of Baji Koen). The sand under these lamps, the small lamps under a roof beside the ring, how far the lens is open and what turns white (web/light/moods.ts), and what the crowns behind the rail get: the share beside it and after how many metres nothing is left. `plants`: times the colour of leaves and petals at the fences, where the lamps make them glow yellow, `leaf` times that for the leaves alone. `box`: the same for the clipped balls and trees in pots alone, whose flowers stay white.
 const mast=(x:number,z:number,h:number,tx:number,tz:number,share=1,kelvin=5600,...fan:Beam[]):Flood=>({x,z,h,aim:[tx,tz],share,kelvin,...(fan.length?{fan}:{})})
 export const floods:Record<string,Floods>={
  // Eight masts of 27 m round the International Arena, from the air and from pictures of its Saturday nights. The two behind
@@ -55,6 +55,18 @@ export const floods:Record<string,Floods>={
   mast(71.5,57.4,33.5,0,8,1.2,5800,[20,-28,.91],[28,44,.34]),mast(37,70,33.5,0,8,1,5600,[-20,-44,.47],[-20,44,.33],[28,44,.19]),
   mast(-35.5,71.4,33.5,0,8,1,5500,[-28,44,.22],[4,-44,.44],[20,44,.38]),mast(-76,49,33.5,0,8,1.4,5700,[-28,44,.37],[4,-44,.78],[12,-44,.23]),
   mast(-80,-48.5,33.5,0,8,1.3,5600,[-28,-44,.33],[20,44,.72],[28,44,.30]),mast(-47.1,-71.2,33.5,0,8,1.1,5800,[-28,-44,.24],[28,-44,.54],[28,44,.30])]},
+ // The bowl at Houtan: twenty-one black frames with seven lamps each, in the gaps of the roof's edge, all aimed down at the sand. The seats lie
+ // under that edge and behind it, and have a fifth of its light (photographs 287, 505 and 974). Here they hang over the edge itself, five metres before
+ // their frames, or the roof would be in the way of a light that goes through its gaps. web/arena/shanghai-roof.ts draws the frames.
+ shanghai:{star:.30,tint:[1,1,1.02],shut:'bowl',key:1,rim:12,strength:[2.95,2.15],ground:1.25,aim:[.60,.90],open:.53,white:.87,beam:70,field:122,sand:[.595,.605,.54],heads:[
+  [31.8,21.4,-18.6],[29.1,22.1,-7.1],[27.3,22.4,3.6],[26.7,22.4,15.0],[27.3,22.4,26.4],[29.1,22.1,37.1],[31.8,21.4,48.6],[20.1,23.4,63.2],[9.0,23.3,63.0],[-3.3,23.4,62.7],[-17.8,23.5,58.8],[-27.7,23.9,48.3],
+  [-31.2,24.1,35.2],[-31.6,24.2,22.6],[-31.5,24.3,10.8],[-30.8,24.2,-0.6],[-28.6,24.1,-13.1],[-20.7,23.8,-26.6],[-7.6,23.4,-33.1],[5.5,23.3,-34.0],[17.7,23.3,-33.5]],list:[
+  mast(24.7,-18.9,21.3,26,4,1.03,6700),mast(21.9,-7.8,21.9,26,24,0.88,7100),mast(20.1,3.5,22.2,-24,-23,1.51,6800),mast(19.5,15.0,22.3,-22,14,0.78,6800),
+  mast(20.1,26.5,22.2,-16,51,1.25,6700),mast(21.9,37.8,21.9,26,1,1.05,6800),mast(24.7,48.9,21.3,26,23,1.20,7100),mast(20.5,55.9,22.8,25,55,1.21,6800),
+  mast(8.7,55.9,22.8,-5,56,0.85,7000),mast(-3.0,55.5,22.9,-8,2,1.00,6700),mast(-14.0,52.7,23.0,4,56,0.42,6700),mast(-21.5,44.5,23.4,-26,56,1.34,7000),
+  mast(-24.2,33.3,23.6,-26,25,0.88,6700),mast(-24.4,21.7,23.7,25,32,0.63,7000),mast(-24.2,10.7,23.8,26,2,0.79,6900),mast(-23.7,0.0,23.7,-26,22,0.67,7100),
+  mast(-21.7,-11.0,23.6,-26,2,0.94,6700),mast(-15.7,-21.5,23.3,-26,-26,1.10,6700),mast(-5.2,-26.3,22.9,6,18,0.74,7100),mast(6.6,-26.8,22.9,-9,-26,1.18,6700),
+  mast(18.4,-26.3,22.8,22,-26,1.30,7100)]},
  // Port Hercule: no masts, only what hangs on truss for the week, eleven metres up. Five short towers on the wall in front of
  // the guests, the beam over the big screen, two towers at the harbour end, one behind the pagodas and a bar over the judges.
  monaco:{box:[.60,.54,1.6],key:2,rim:6,strength:[3.4,1.2],ground:1.2,beam:66,field:118,list:[

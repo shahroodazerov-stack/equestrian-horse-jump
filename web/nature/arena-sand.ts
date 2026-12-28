@@ -589,7 +589,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
      float t_=h1*43.98,co_=cos(t_),si_=sin(t_),thin_=.10+.15*h2,soft_=clamp(px*s_*3.,.08,.7),in_=0.,by_=0.;vec2 o_=c_-id_-.5-.34*(vec2(h2,fract(h1*17.3))-.5);
      for(int j=0;j<2;j++){vec2 u_=j==0?o_:o_+m_*vec2(${n(felt_[0],5)},${n(felt_[1],5)})*(.5+h1),e_=vec2(co_*u_.x+si_*u_.y,co_*u_.y-si_*u_.x);e_.y+=(h2-.5)*2.2*e_.x*e_.x;e_/=vec2(.33,thin_);
       float r_=max(abs(e_.x)*.94+abs(e_.y)*(.18+.5*h1),abs(e_.y)+.35*e_.x*(fract(h1*31.)-.5)),x_=1.-smoothstep(1.-soft_,1.+.4*soft_,r_);if(j==0)in_=x_;else by_=x_;}
-     foot_=max(foot_,by_)*(1.-in_);over_=max(over_,in_*(.45+.55*fract(h2*9.7)));tip_=mix(tip_,vec2(co_,si_)*(h1-.5)*.5+vec2(-si_,co_)*(h2-.5)*.6,in_);
+     foot_=max(foot_,by_)*(1.-in_);over_=max(over_,in_*(.45+.55*fract(h2*9.7)));tip_=mix(tip_,vec2(co_,si_)*(h1-.5)*.34+vec2(-si_,co_)*(h2-.5)*.42,in_);
     }
     diffuseColor.rgb*=(1.-.50*foot_*seen_)*(1.-.09*seen_);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.36+vec3(.030,.030,.028),over_*seen_);groundSlope=mix(groundSlope,groundSlope*.45+tip_,over_*seen_);groundCavity=mix(groundCavity,1.,over_*seen_*.7);
    }`:''}

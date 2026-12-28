@@ -78,6 +78,12 @@ export function houseLights(){
     float gone=max(smoothstep(14.,70.,out_),.7*smoothstep(13.,24.,at.y)*smoothstep(-6.,4.,out_));
     gl_FragColor.rgb=totalEmissiveRadiance+max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*mix(vec3(1.),vec3(.085,.150,.235),gone);
    }
+   // Shanghai: the lamps stand in the edge of the roof and look down. The front of a stand has half of the light of the sand, the last row a
+   // fifth, the underside of the roof what the sand throws back at it, and the town behind nothing.
+   else if(fogDensity>6.2&&fogDensity<6.4){
+    out_=length(max(abs(at.xz-vec2(0.,15.))-vec2(30.,45.),0.));float over_=smoothstep(12.2,14.2,at.y);
+    gl_FragColor.rgb=totalEmissiveRadiance+max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*mix(mix(1.,.86,smoothstep(.0,1.,out_))*mix(1.,.62,smoothstep(1.,12.,out_)),mix(.95,.50,smoothstep(0.,14.,out_)),over_)*mix(1.,.05,smoothstep(26.,60.,out_))*mix(vec3(1.),vec3(.89,.99,1.13),smoothstep(0.,2.,out_))+vec3(.0022,.0030,.0044)*smoothstep(8.,50.,vFogDepth);
+   }
    // A ring with its own masts (floods.ts). Their beams end by themselves, and white canvas a few metres behind the rail
    // stands in full light. What is left here is only the light of the two banks that follow the pair: it stops where theirs would.
    // Lamps that are shaded and aimed at the sand alone, as at Baji Koen in August 2021: the boards behind the rail have half of its light,

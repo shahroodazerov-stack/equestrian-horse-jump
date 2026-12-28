@@ -10,7 +10,7 @@ import {bedding} from '../shanghai-sand'
 import {edge} from './ringside'
 import {roomFor} from './room'
 import {realCourse} from './stage'
-type Row=readonly [role:Role,x:number,z:number,size:number,by?:number,up?:number,yaw?:number]
+type Row=readonly [role:Role,x:number,z:number,size:number,by?:number,up?:number,yaw?:number,load?:number]
 const rows:Record<number,readonly Row[]>={
  // Aachen: begonias and ferns in threes at the foot of the boards under the main stand, two dark pots with tall leaves where one rides in.
  1:[
@@ -225,7 +225,7 @@ export function pots(c:Course):Foot[]{
  // Shanghai: the bed round the car and the foot of the clock, which stand where the course lets them.
  const site=c.circuit?.site??-1,list=realCourse(c)?site===24?bedding(c):rows[site]:undefined;if(!list)return []
  const e=edge(floorOf(c)),near=(x:number,z:number)=>{let best=0,d=1e9;for(let t=0;t<e.long;t+=.5){const [a,b]=e.at(t,0),q=Math.hypot(a-x,b-z);if(q<d){d=q;best=t}}return best}
- const plants=(list as readonly Row[]).map(([role,x,z,size,by,up,lies],i):Plant=>{const [X,Z,yaw]=by===undefined?[x,z,lies??lot([i,site,71])*6.28]:e.at(near(x,z),-by),turn=role==='mass'||lies!==undefined?0:lot([i,site,72])*6.28;return {g:c.g[0],side:1,role,x:X,v:-Z,yaw:yaw+turn,size:size*(.96+.08*lot([i,site,73])),tone:lot([i,site,74]),out:0,z:0,...(up?{up}:{})}})
+ const plants=(list as readonly Row[]).map(([role,x,z,size,by,up,lies,load],i):Plant=>{const [X,Z,yaw]=by===undefined?[x,z,lies??lot([i,site,71])*6.28]:e.at(near(x,z),-by),turn=role==='mass'||lies!==undefined?0:lot([i,site,72])*6.28;return {g:c.g[0],side:1,role,x:X,v:-Z,yaw:yaw+turn,size:size*(.96+.08*lot([i,site,73])),tone:lot([i,site,74]),out:0,z:0,...(up?{up}:{}),...(load===undefined?{}:{load})}})
  // Each heap is one load of the nursery, so its flowers go together.
  heapsOf(c).forEach((h,j)=>{const s=Math.sin(h.turn),q=Math.cos(h.turn);h.pots.forEach(([role,x,z,size,load=j%2,up],i)=>{if(!h.stays&&i>2&&lot([i,j,76])<.12)return;const a=x+.16*(lot([i,j,77])-.5),b=z+.16*(lot([i,j,78])-.5);plants.push({g:c.g[0],side:1,role,x:h.x+a*q+b*s,v:-(h.z-a*s+b*q),yaw:lot([i,j,79])*6.28,size:size*(.92+.16*lot([i,j,80])),tone:lot([i,j,81]),out:0,z:0,load,...(up?{up}:{})})})})
  return [{g:c.g[0],side:1,x:0,v:0,plants}]
