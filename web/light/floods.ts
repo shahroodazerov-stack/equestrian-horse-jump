@@ -11,12 +11,12 @@ export type Flood={x:number,z:number,h:number,aim:readonly [number,number],share
 type Beam=readonly [x:number,z:number,share:number]
 // `key` and `rim` are places in the list. `ground` is the light on level sand from the rig, and `strength` that of the two with a shadow.
 export type Floods={list:readonly Flood[],key:number,rim:number,strength:readonly [number,number],ground:number,beam:number,field:number,
- sand?:[number,number,number],near?:readonly LampOf[],aim?:[number,number],open?:number,white?:number,wood?:[number,number],plants?:[number,number,number],leaf?:[number,number,number],folk?:number,box?:[number,number,number]}   // the sand under these lamps, the small lamps under a roof beside the ring, how far the lens is open and what turns white (web/light/moods.ts), and what the crowns behind the rail get: the share beside it and after how many metres nothing is left. `plants`: times the colour of leaves and petals at the fences, where the lamps make them glow yellow, `leaf` times that for the leaves alone. `folk`: what is left of the light on people who stand under the masts and not under a roof. `box`: the same for the clipped balls and trees in pots alone, whose flowers stay white.
+ sand?:[number,number,number],near?:readonly LampOf[],aim?:[number,number],open?:number,most?:number,white?:number,wood?:[number,number],plants?:[number,number,number],leaf?:[number,number,number],folk?:number,box?:[number,number,number]}   // the sand under these lamps, the small lamps under a roof beside the ring, how far the lens is open, how far the meter opens it when half of the picture is black, and what turns white (web/light/moods.ts), and what the crowns behind the rail get: the share beside it and after how many metres nothing is left. `plants`: times the colour of leaves and petals at the fences, where the lamps make them glow yellow, `leaf` times that for the leaves alone. `folk`: what is left of the light on people who stand under the masts and not under a roof. `box`: the same for the clipped balls and trees in pots alone, whose flowers stay white.
 const mast=(x:number,z:number,h:number,tx:number,tz:number,share=1,kelvin=5600,...fan:Beam[]):Flood=>({x,z,h,aim:[tx,tz],share,kelvin,...(fan.length?{fan}:{})})
 export const floods:Record<string,Floods>={
  // Eight masts of 27 m round the International Arena, from the air and from pictures of its Saturday nights. The two behind
  // the hall do most, since the cameras stand under its roof. Their lamps have been changed at different times: some are a little greener.
- wellington:{folk:.74,plants:[.80,.82,.84],leaf:[.67,.67,.32],key:2,rim:6,strength:[6.0,3.7],ground:1.6,wood:[.42,46],beam:48,field:86,sand:[.685,.655,.555],aim:[.58,1.25],open:.575,white:.855,
+ wellington:{folk:.74,plants:[.80,.82,.84],leaf:[.67,.67,.32],key:2,rim:6,strength:[6.0,3.7],ground:1.6,wood:[.42,46],beam:48,field:86,sand:[.685,.655,.555],aim:[.58,1.25],most:1.34,open:.575,white:.855,
   // Under the rafters of Central Park, over the tables.
   near:([[-61.5,-5.4],[-61.5,1.8],[-69,-5.4],[-69,1.8],[-77.4,-5.2],[-77.4,1.2]] as const).map(([x,z])=>({at:[x,x<-75?4.7:6.1,z] as [number,number,number],power:x<-75?.030:.012,kelvin:2900,size:.5,reach:13})),list:[
   mast(-27,-62,27,-12,-22,.9,5800),mast(30,-62.2,27.5,14,-24,.9,6100),mast(75.5,-23,27,16,-12,1.25,6400),mast(76.5,26,27,14,14,1.25,6100),
@@ -65,5 +65,12 @@ export const floods:Record<string,Floods>={
 // From the ground under the horse to the lamps, for a light that follows it. It turns a little on the way, as the
 // mast stands where it stands, so this is taken from the middle of the ring.
 export const floodAxis=(f:Flood)=>({x:f.x*.9,y:f.h,z:f.z*.9})
+// The space whose lamps are looked up place by place: the ring and its stands, and as far behind them as the last small lamp under a roof shines. The back
+// of a hall that lay outside had none of the light that hangs before it.
+export function lampBox(f:Floods):[[number,number,number],[number,number,number]]{
+ const lo:[number,number,number]=[-60,0,-70],hi:[number,number,number]=[60,16,76]
+ for(const l of f.near??[])for(const i of [0,2]){lo[i]=Math.min(lo[i],l.at[i]-4);hi[i]=Math.max(hi[i],l.at[i]+4)}
+ return [lo,hi]
+}
 // The cameras of the night are set to the lamps, and in their pictures the sand is still the colour of sand: a little warmer than the lamp says.
 export const lampsOf=(f:Floods):LampOf[]=>[...f.list.flatMap(m=>(m.fan??[[...m.aim,m.share??1] as const]).map(([x,z,power]):LampOf=>({at:[m.x,m.h,m.z],aim:[x,0,z],power,beam:f.beam,field:f.field,spill:.012,kelvin:(m.kelvin??5600)-800,size:3.6,reach:190}))),...f.near??[]]

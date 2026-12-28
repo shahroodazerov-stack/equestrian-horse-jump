@@ -703,13 +703,16 @@ export function setOut(to:T.Object3D,c:Course,low:boolean,feet:Foot[]=feetOf(c))
  const stand=new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(new Float32Array(lump),3)).setIndex(index)
  leaves.userData.stand=stand;pots.userData.stand=new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(new Float32Array(0),3))
  // Which step each one is drawn in. Asked again when the lens has moved a good metre.
- const order=plants.map((_,i)=>i),far=new Float32Array(plants.length),{to:edge,most}=low?steps.low:steps.rich,seen=new T.Vector3(1e9,0,0);let lens=0,shown=-1
+ const order=plants.map((_,i)=>i),far=new Float32Array(plants.length),{to:edge,most}=low?steps.low:steps.rich,seen=new T.Vector3(1e9,0,0),facing=new T.Vector3(),faced=new T.Vector3();let lens=0,shown=-1
  const show=(more:number)=>{if(shown===more)return;shown=more;plants.forEach((a,i)=>{const [n,k]=ids[which(a)].get(a.role)![min(last,level[i]+more)];leaves.setGeometryIdAt(i,n);pots.setGeometryIdAt(i,k)})}
  const look=(camera:T.Camera)=>{
   if(!(camera instanceof T.PerspectiveCamera))return
   eye.setFromMatrixPosition(camera.matrixWorld);const wide=.5206*camera.projectionMatrix.elements[5]
-  if(eye.distanceToSquared(seen)<.8&&abs(wide/lens-1)<.06)return
-  seen.copy(eye);lens=wide;plants.forEach((a,i)=>{far[i]=hypot(a.x-eye.x,.4+(a.up??0)-eye.y,-a.v-eye.z)/wide});order.sort((a,b)=>far[a]-far[b])
+  camera.getWorldDirection(facing);if(eye.distanceToSquared(seen)<.8&&abs(wide/lens-1)<.06&&facing.dot(faced)>.985)return
+  // Only so many are drawn leaf by leaf, and none of them behind the camera: through a long lens the bare core of a fern stood in the picture, while the
+  // full ones stood beside it.
+  const h=hypot(facing.x,facing.z)||1,fx=facing.x/h,fz=facing.z/h,across=1.3/camera.projectionMatrix.elements[0]
+  seen.copy(eye);faced.copy(facing);lens=wide;plants.forEach((a,i)=>{const X=a.x-eye.x,Z=-a.v-eye.z,on=X*fx+Z*fz;far[i]=hypot(X,.4+(a.up??0)-eye.y,Z)/wide*(on>-2&&abs(X*fz-Z*fx)<max(0,on)*across+3?1:4)});order.sort((a,b)=>far[a]-far[b])
   // A step is left a little later than it was taken, so that nobody sees one change to and fro.
   order.forEach((i,n)=>{let l=0;while(l<last&&(far[i]>edge[l]*(level[i]<=l?1.10:1)||n>=most[l]))l++;level[i]=l});shown=-1
  }
