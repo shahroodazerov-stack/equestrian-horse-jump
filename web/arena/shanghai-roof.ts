@@ -10,7 +10,7 @@ import {paint,settle} from './surfaces'
 
 const {sin,hypot,max,min,round,floor,atan2}=Math
 const hash=(a:number,b=0)=>{const s=sin(a*12.9898+b*78.233)*43758.5453;return s-floor(s)}
-const bronze=()=>paint('steel',0x87735a),tube=()=>paint('steel',0xa1978c),thin=()=>paint('steel',0x938a80),lid=()=>paint('steel',0x2e2a27),panel=()=>paint('steel',0x8b857d),joint=()=>paint('steel',0x3b3733),silver=()=>paint('sheet',0xaab1b6),box=()=>paint('steel',0x20242b),black=()=>paint('steel',0x15171a)
+const bronze=()=>paint('steel',0x73634f),tube=()=>paint('steel',0x9a938c),thin=()=>paint('steel',0xa29b93),lid=()=>paint('steel',0x100f0e),panel=()=>paint('steel',0x6b655e),joint=()=>paint('steel',0x3b3733),silver=()=>paint('sheet',0xaab1b6),box=()=>paint('steel',0x20242b),black=()=>paint('steel',0x15171a)
 // Where the edge stands over the sand, where the walls behind the seats meet the roof, where it ends outside: [x, z, height] in
 // metres from the middle of the ring, the gate end on the side of plus.
 type Rib={edge:P3,back:P3,out:P3}
@@ -52,7 +52,7 @@ function canopy(b:Body,list:readonly Rib[],o:{low:boolean,up:boolean,fold:number
  // one point behind the edge and hangs lower and broader the further it runs. Its ribs stand like the bones of a fish.
  const n=round(w.long/o.fold),unit=w.long/n,S=Array.from({length:n+1},(_,i)=>w.on(w.long*i/n)),sides=low?3:6,rim=(r:Rib,k:number,d=0):P3=>{const p=along(r.edge,r.back,k);return [p[0],r.back[1]+.12-d+(r.edge[1]-band-r.back[1])*(1-k/o.deep*.9),p[2]]}
  const F=S.map(r=>{const p=along(r.edge,r.back,.05);return [p[0],r.edge[1]-band+.02,p[2]] as P3}),K=S.map(r=>rim(r,o.deep,o.tail?.35:.8)),B=S.map(r=>[r.back[0],r.back[1]+.02,r.back[2]] as P3),up=(p:P3,d:number):P3=>[p[0],p[1]+d,p[2]]
- const ribs=(a:P3,c:P3,d:P3,e:P3,m:number,from=0,on=0)=>{for(let i=1;i<m;i++){const t=i/m;if(t<from)continue;const p=along(a,d,t),q=along(c,e,min(1,t+on));if(hypot(p[0]-q[0],p[2]-q[2])<.5)continue;b.bar(thin(),p,q,.13,.17,false)}}
+ const ribs=(a:P3,c:P3,d:P3,e:P3,m:number,from=0,on=0)=>{for(let i=1;i<m;i++){const t=i/m;if(t<from)continue;const p=along(a,d,t),q=along(c,e,min(1,t+on));if(hypot(p[0]-q[0],p[2]-q[2])<.5)continue;const h=.74+.34*hash(i*3.1+p[0],p[2]);b.hue=[h,h*.99,h*.97];b.bar(thin(),p,q,.24,.1,false);b.hue=undefined}}
  for(let i=0;i<n;i++){
   const f=F[i],g=F[i+1],s=unit*i,P=rim(w.on(s+unit*.21),o.deep),Q=rim(w.on(s+unit*.79),o.deep),k=K[i],l=K[i+1],m=low?4:max(6,round(hypot(f[0]-P[0],f[2]-P[2])/o.step)),W=w.on(s+unit*.5).back,X:P3=[W[0],W[1]+.02,W[2]]
   // The dark deck lies half a metre over the bars. One looks up between them and sees nothing but its ribs.

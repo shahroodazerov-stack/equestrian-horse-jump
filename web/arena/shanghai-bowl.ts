@@ -72,17 +72,20 @@ function way(t:Tiers,q:Boards,c:Way){
 }
 // The walk behind the last row and the wall at its back: glass between thin posts over a parapet, piers and hung cloths in between,
 // the open park behind.
-export type Bay={x0:number,x1:number,kind:'glass'|'pier'|'cloth'|'open'}
+export type Bay={x0:number,x1:number,kind:'glass'|'pier'|'cloth'|'open'|'room'}
 export function walk(t:Tiers,q:Boards,x0:number,x1:number,bays:readonly Bay[],o:{z?:number,y?:number,head?:number,h?:number,deep?:number}={}){
  const {b,low}=t,deep=o.deep??2.5,z=(o.z??top.z)-deep,y=o.y??top.y,head=o.head??14.1,h=o.h??1.3,Y=y+h
  b.quad(deck(),[x0,y,z+deep],[x1,y,z+deep],[x1,y,z],[x0,y,z],[1,0,0]);b.quad(riser(),[x0,y-rise,z+deep],[x1,y-rise,z+deep],[x1,y,z+deep],[x0,y,z+deep],[1,0,0])
  b.quad(wall(),[x0,y-.6,z],[x1,y-.6,z],[x1,Y,z],[x0,Y,z],[1,0,0]);b.quad(pale(),[x0,Y,z],[x1,Y,z],[x1,Y,z-.3],[x0,Y,z-.3],[1,0,0]);b.quad(deck(),[x0,y,z-.3],[x1,y,z-.3],[x1,y,z-5.6],[x0,y,z-5.6],[1,0,0]);b.quad(wall(),[x1,y,z-.3],[x0,y,z-.3],[x0,Y,z-.3],[x1,Y,z-.3],[1,0,0])
  // The ceiling over the walk is pale, and thin lamps lie in it.
  b.quad(paint('render',0x9a948b),[x1,head,z],[x0,head,z],[x0,head,z-5.6],[x1,head,z-5.6],[1,0,0])
- const glass=group(t.root),panes=group(t.root)
+ const glass=group(t.root),panes=group(t.root),j0=x0+x1
  for(const {x0:p,x1:e,kind} of bays){const m=(p+e)/2,w=e-p,Z=z-.14
   if(kind==='pier'){b.slab(wall(),m,(y+head)/2,Z,w,head-y,.8,'tbk');continue}
   if(kind==='cloth'){b.quad(dim(),[p,Y,Z-.1],[e,Y,Z-.1],[e,head,Z-.1],[p,head,Z-.1]);rear(t,q,p,e,Y-.1,head-.15,Z);continue}
+  // A room under the roof: by day nothing is seen of it but the frames, a strip of lamps and whoever stands near the glass.
+  if(kind==='room'){const B=Z-4.2;const back=paint('render',0x34373a);b.quad(back,[p,y,B],[e,y,B],[e,head,B],[p,head,B]);b.quad(dark(),[p,y,B],[p,y,Z],[p,head,Z],[p,head,B]);b.quad(dark(),[e,y,Z],[e,y,B],[e,head,B],[e,head,Z]);b.quad(dark(),[e,head-.02,Z],[p,head-.02,Z],[p,head-.02,B],[e,head-.02,B],[1,0,0])
+   if(!low)for(let x=p+1.4;x<e-1;x+=2.6+2*hash(x,j0)){const k=hash(x,3);if(k<.45)b.slab(paint('render',0x55524d),x,y+1.1,B+.12,.95,2.2,.1,'');else if(k<.7)b.slab(paint('timber',0x4a3a2c),x,y+.95,B+.5,1.7,1.05,.6,'b');if(k>.3)t.person(x+.8,y,Z-1.2-1.6*k,false)}}
   const n=max(1,round(w/(low?3.6:1.45)))
   for(let i=0;i<=n;i++)b.slab(rail(),p+w*i/n,(Y+head)/2-.3,Z,.055,head-Y+.7,.12,'tb')
   b.slab(rail(),m,head-.62,Z,w,.09,.1,'');if(kind==='glass')clear(panes,m,(Y+head)/2-.3,Z,w,head-Y-.4)

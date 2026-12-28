@@ -91,7 +91,9 @@ export function end(s:Stage,cloth:Cloth,far:boolean){
   // Between the stand and the east side somebody has set a white sheet on a frame: the cables of the screen come down behind it.
   b.slab(paint('canvas',0xdfe0dc),x1+3.9,1.75,z-.5,5.8,1.75,.05,'');strip(t,cloth,'low',x1+.7,x1+7,0,.86,z-.35,2)
   slats(t,[-37,5.2,-10],[-41,5.2,-10],1.24)
- }else{strip(t,cloth,'low',x1-.6,x1+8,0,4.2,z-.6,0,x1-.6-1,1.5);for(let i=0;i<3;i++)b.slab(black(),x0+9+i*17,3.72,tier.z+.2,.5,.28,.36)}
+ }else{strip(t,cloth,'low',x1-.6,x1+8,0,4.2,z-.6,0,x1-.6-1,1.5);
+  // Loudspeakers for the riders, each on a post of its own behind the front rail.
+  for(const x of [x0+2.6,-12.4,x1-3.4]){b.pipe(alu(),[[x,tier.y,tier.z+.28],[x,tier.y+1.5,tier.z+.28]],.024,low?3:6);b.slab(black(),x,tier.y+1.66,tier.z+.3,.3,.46,.26)}}
  t.end();return t.seats
 }
 

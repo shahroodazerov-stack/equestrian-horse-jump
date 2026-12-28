@@ -103,8 +103,9 @@ const fragment=`
  void main(){
   ivec2 r=ivec2(0,int(vKind.x+.5));int what=int(vKind.y+.5);
   vec4 k0=texelFetch(rows,r,0),k1=texelFetch(rows,r+ivec2(1,0),0),k2=texelFetch(rows,r+ivec2(2,0),0),k3=texelFetch(rows,r+ivec2(3,0),0),k4=texelFetch(rows,r+ivec2(4,0),0),k5=texelFetch(rows,r+ivec2(5,0),0),k6=texelFetch(rows,r+ivec2(6,0),0),k7=texelFetch(rows,r+ivec2(7,0),0);
-  // Brick and stone in the sun are lighter than their colour on the card.
-  k0.rgb=mix(pow(k0.rgb,vec3(.78+.10*smoothstep(.25,.6,(k0.r-k0.g)/max(k0.r,1e-3)))),k0.rgb,night);k1.rgb=mix(pow(k1.rgb,vec3(.80)),k1.rgb,night);k0.rgb=clay(k0.rgb);k1.rgb=clay(k1.rgb);
+  // Brick and stone in the sun are a little lighter than their colour on the card. More than this and a town of concrete
+  // turns to cream: beside the ground of the same photograph its walls give back a fifth to a third of the light.
+  k0.rgb=mix(pow(k0.rgb,vec3(.92)),k0.rgb,night);k1.rgb=mix(pow(k1.rgb,vec3(.92)),k1.rgb,night);k0.rgb=clay(k0.rgb);k1.rgb=clay(k1.rgb);
   vec3 eye=vP-cameraPosition,n=normalize(vN);float dist=length(eye);eye/=dist;if(dot(n,eye)>0.)n=-n;
   vec3 right=normalize(vec3(n.z,0.,-n.x)+vec3(1e-5,0.,0.));
   float seed=k4.w,ndl=dot(n,sun),lit=ndl>0.?shaded(vP+n*1.5):0.;
@@ -239,7 +240,7 @@ export function borrowed(l:Light,k?:Kit){
   key:l.night?{value:new T.Vector3()}:hills?.key??{value:new T.Vector3(3,3,3)},fill:l.night?{value:.012}:hills?.fill??{value:1},air:{value:fog?.color??new T.Color(.6,.7,.8)},
   night:{value:l.night?1:0},from_:{value:Array.from({length:ways},(_,i)=>new T.Vector4(...(k?.movers[i]?.slice(0,4)??[0,0,0,0])))},by_:{value:Array.from({length:ways},(_,i)=>new T.Vector4(...(k?.movers[i]?.slice(4)??[0,0,0,1])))},lamps:{value:l.night?1:l.evening?.6:k?.mist?.05:.22},mist:{value:k?.mist??0},damp:{value:(1+Math.min(7,Math.max(0,haze-.0005)*2600))*(l.evening?.9:1)},time:{value:0},sun:{value:l.sun},
    // Late in the day the light that reaches the towers has come through all the air of the river: gold on one side, blue on the other.
-   gild:{value:l.evening?new T.Vector3(1.62,1.02,.50):new T.Vector3(1.40,1.27,1.07)},dusk:{value:l.evening?1:0}}}
+   gild:{value:l.evening?new T.Vector3(1.62,1.02,.50):new T.Vector3(1.14,1.08,.99)},dusk:{value:l.evening?1:0}}}
 }
 export type Shadow={map:T.Texture,ax:T.Vector3,ay:T.Vector3,frame:T.Vector4}|undefined
 export function facade(k:Kit,l:Light,shadow:Shadow){
