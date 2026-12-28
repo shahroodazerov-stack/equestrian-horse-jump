@@ -17,7 +17,7 @@ export function atWork(k:Work,s:Stage,G:Put[]):[number,number,number][]{
  // Outside: a table's worth of tools behind the far boards, the cameras on the road.
  crewCorner(k,G,20.2,-20.3,PI,6,{poles:[0xf2efe8,0x26345c],people:3,barrow:true});crewCorner(k,G,26.9,42.5,-PI/2,11,{poles:[0xf2efe8,0xc22a2c],people:2,barrow:false})
  tv(k,G,25.9,5.4,-PI/2,4,{kind:'camera',shade:true});tv(k,G,25.6,33.2,-PI/2+.2,7,{kind:'tripod',alone:true});tv(k,G,-6.5,-19.7,.15,9,{kind:'camera',alone:true});crane(k,G,27.2,51.5,-PI/2-.3,5,{long:7.6,lift:.36})
- for(const [x,z,yaw] of [[X+.55,-2.5,-PI/2],[-X-.55,8.2,PI/2],[-X-.55,36.4,PI/2],[-14.2,-18.85,0]] as const)remote(k,x,z,yaw,1.0,x+z)
+ for(const [x,z,yaw] of [[X+.55,-2.5,-PI/2],[-X-.55,8.2,PI/2],[-X-.55,36.4,PI/2],[-14.2,-18.62,0]] as const)remote(k,x,z,yaw,1.0,x+z)
  steward(k,G,20.6,61.7,PI-.5,3);k.person(12.9,0,61.4,false,PI+.4,'staff');k.person(-25.6,0,58.6,false,PI/2+.5,'staff')
  speaker(k,G,26.2,-16.4,-PI/2-.5,1.8);speaker(k,G,-20.6,-19.6,.5,1.8);tap(G,27.6,-17.6,.6);cable(k,[[26,4.6],[26.3,14],[26.1,24],[26.2,32.6],[27,50]],{seed:4});cable(k,[[-7.4,-19.9],[2,-20.1],[14,-19.8],[19.4,-20.6]],{seed:8})
  veterans(k,s);return feet

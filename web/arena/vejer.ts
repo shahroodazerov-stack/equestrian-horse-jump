@@ -12,6 +12,7 @@ import type {Work} from './parts'
 import type {Setting} from './places'
 import {barrier,facing,lorry} from './real/bits'
 import {cars,lane} from './real/cars'
+import {garden} from './real/hedge'
 import {vehicles} from './real/vehicles'
 import {group} from '../mesh'
 import {fill,sans,serif,sign,slope,word,type Pen} from './real/craft'
@@ -143,8 +144,9 @@ function ditch(k:Work,x:number,z:number,yaw:number,staves:boolean){
  if(staves)for(let i=0;i<(low?3:5);i++){const u=-5.0-.42*i,t=.10*i-.12;b.bar(E,f.at(u,0,-.7+.3*i),f.at(u-.5-t*2,3.0+.28*((i*3)%4),-.5+.24*i),.09,.09)}
 }
 function hedges(s:Stage){
- const L:Hedge[]=[],at=(x:number,z:number,yaw:number,u0:number,u1:number,h:number,w:number)=>L.push([x+u0*cos(yaw),z-u0*sin(yaw),x+u1*cos(yaw),z-u1*sin(yaw),0,h,w])
- for(const [x,z,yaw] of ditches)for(const e of [-1,1])at(x,z,yaw,e*2.55,e*4.35,1.12,1.55)
+ const L:Hedge[]=[]
+ // Those four one rides past at arm's length: they have real twigs, old wood below and shoots of this month on top.
+ const near=garden(30,s.low,30);for(const [i,[x,z,yaw]] of ditches.entries())for(const e of [-1,1]){const r=(j:number)=>lot([i,e,j+30]),p=(u:number,w=0)=>[x+u*cos(yaw)+w*sin(yaw),z-u*sin(yaw)+w*cos(yaw)] as const,line=[0,.45,.9,1.35,1.8].map((u,j)=>[...p(e*(2.55+u),.05*(r(j)-.5)),0,1.42+.12*r(j+5),1.08+.10*r(j+10)] as const);near.bank(line,{loose:1.1,tint:0xc3cfa6})}near.end(s.root)
  // The low one on the right, clipped on Fridays, and the tall one on the left, which nobody can reach any more.
  L.push([38.75,-74,37.95,-21,0,1.30,.85],[37.75,41,37.5,60,0,1.30,.85],[37.4,62,37.4,92,0,1.6,1.0],[-36.9,37,-29.4,48.4,0,1.2,.8],[-29.4,48.4,-21,58.6,0,1.2,.8],[-43.0,-103,-43.0,-93.6,0,3.9,1.9],[-43.4,-75.6,-43.1,30,0,3.9,1.9],[-43.1,33.6,-43.1,94,0,3.8,1.9],[36.7,-86.4,39.6,-80,0,2.6,2.2])
  hedgerow(aside(s),L,s.low)
