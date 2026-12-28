@@ -31,8 +31,8 @@ constexpr u32 kMostColumns = 63, kMostRows = 35;
 void wave(Span<const Flag> flags, Span<const Banner> banners, f64 seconds, f32 still, Span<f32> positions, Span<f32> normals);
 
 // Cloths that hang around the ring and move in one breeze, all of one mesh with as many squares each: panels tied to a
-// fence, and what small parties lay over the front rail.
-enum class ClothKind : u32 { Tied, Rail };
+// fence, what small parties lay over the front rail, and tall sheets that hang free from a rod.
+enum class ClothKind : u32 { Tied, Rail, Hung };
 struct Cloth {
   f32 at[3];
   f32 sin, cos;       // which way a tied panel looks. A rail: 1 or -1 for the side in sin, and where along it in at[0]
@@ -41,9 +41,10 @@ struct Cloth {
   ClothKind kind;
 };
 static_assert(sizeof(Cloth) == 40);
-constexpr u32 kMostClothColumns = 24, kMostClothRows = 12;
+constexpr u32 kMostClothColumns = 24, kMostClothRows = 32;
 constexpr f32 kStripHeight = 1.46f;
-// (columns + 1) * (rows + 1) corners for each, row by row.
+// A hung sheet: at[0] along its rod and at[2] out, both in the frame of its side, at[1] the rod, and in use how far it reaches
+// down. (columns + 1) * (rows + 1) corners for each, row by row.
 void hang(Span<const Cloth> cloths, u32 columns, u32 rows, f64 seconds, Span<f32> positions, Span<f32> normals);
 
 // The print of one shoe, with how far it has pressed itself in by now.

@@ -25,6 +25,27 @@ struct Sheet {
     for (auto& axis : n)
       for (u32 i = from; i < to; i++) axis[row][i] = 0;
   }
+  // The two tangents at each corner, taken over both neighbours. A sheet that keeps its lengths needs no more, and the light
+  // on it does not lean to one diagonal of the weave.
+  void writeEven(u32 columns, u32 rows, f32* positions, f32* normals) {
+    for (auto& axis : at)
+      for (u32 r = 0; r <= rows; r++) axis[r][columns + 1] = axis[r][columns];
+    for (u32 r = 0; r <= rows; r++)
+      for (u32 c = 0; c <= columns; c += 4) {
+        const V3x4 p = corner(r, c);
+        const auto before = [&](const f32* row) { return c ? F4::load(row + c - 1) : F4(row[0], row[0], row[1], row[2]); };
+        const V3x4 along = corner(r, c + 1) - V3x4{before(at[0][r]), before(at[1][r]), before(at[2][r])};
+        const V3x4 n = cross(along, corner(r ? r - 1 : 0, c) - corner(min(r + 1, rows), c));
+        store(p, n * (F4(1.f) / sqrt(n.x * n.x + n.y * n.y + n.z * n.z)), r * (columns + 1) + c, min(4u, columns + 1 - c), positions, normals);
+      }
+  }
+  static EQ_INLINE void store(const V3x4& p, const V3x4& unit, u32 corner, u32 lanes, f32* positions, f32* normals) {
+    const u32 k = 3 * corner;
+    for (u32 i = 0; i < lanes; i++) {
+      positions[k + 3 * i] = p.x[int(i)], positions[k + 3 * i + 1] = p.y[int(i)], positions[k + 3 * i + 2] = p.z[int(i)];
+      normals[k + 3 * i] = unit.x[int(i)], normals[k + 3 * i + 1] = unit.y[int(i)], normals[k + 3 * i + 2] = unit.z[int(i)];
+    }
+  }
   // A square has the corners a b above and d c below, and is cut from a to c.
   void write(u32 columns, u32 rows, f32 side, f32* positions, f32* normals) {
     // Square (row, column) lies at row + 1, column + 1.
@@ -47,11 +68,7 @@ struct Sheet {
         const V3x4 n = load(near, r, c) + load(far, r, c) + load(near, r + 1, c + 1) + load(far, r + 1, c + 1) + load(near, r + 1, c) + load(far, r, c + 1);
         const F4 long_ = sqrt(n.x * n.x + n.y * n.y + n.z * n.z);
         const V3x4 unit = n * (F4(1.f) / select(long_ == F4::zero(), F4(1.f), long_)), p = corner(r, c);
-        const u32 k = 3 * (r * (columns + 1) + c), lanes = min(4u, columns + 1 - c);
-        for (u32 i = 0; i < lanes; i++) {
-          positions[k + 3 * i] = p.x[int(i)], positions[k + 3 * i + 1] = p.y[int(i)], positions[k + 3 * i + 2] = p.z[int(i)];
-          normals[k + 3 * i] = unit.x[int(i)], normals[k + 3 * i + 1] = unit.y[int(i)], normals[k + 3 * i + 2] = unit.z[int(i)];
-        }
+        store(p, unit, r * (columns + 1) + c, min(4u, columns + 1 - c), positions, normals);
       }
   }
 };
@@ -104,6 +121,42 @@ void rail(const Cloth& f, u32 columns, u32 rows, f64 seconds, Sheet& g) {
       g.put(r, i, {side * (z - F4(45.f)), y, -side * (x + (u - F4(.5f)) * width)});
     }
 }
+
+// Free from its rod down. The cut lengths hold across and down: where the folds get deeper, the sheet gets narrower.
+void hung(const Cloth& f, u32 columns, u32 rows, f64 seconds, Sheet& g) {
+  constexpr f32 kPi = 3.14159265f;
+  alignas(16) f32 fold[3][kAcross], wave[kAcross], across[kAcross];
+  for (u32 i = 0; i <= columns; i += 4) {
+    const F4 u = from(i) / f32(columns), main = u * F4(5.3f * kPi) + F4(f.phase);
+    (F4(.096f) * sin(main) + F4(.024f) * sin(u * F4(13.41f * kPi) + F4(1.79f * f.phase))).store(fold[0] + i);
+    (F4(.052f) * cos(main)).store(fold[1] + i), (F4(.052f) * sin(u * F4(8.78f) + F4(f.phase))).store(fold[2] + i);
+  }
+  const f32 dx = f.width / f32(columns), dy = f.use / f32(rows);
+  const f32 flutter = sin(turned(1.052 * seconds + f64(f.phase))), roll = sin(turned(.853 * seconds + 1.12 * f64(f.phase)));
+  for (u32 r = 0; r <= rows; r++) {
+    const f32 v = f32(r) / f32(rows), belly = 1 - exp(-5.6f * v), left = .101f * flutter * v * v;
+    const f32 billow = .183f * roll * v * v + .089f * sin(v * kPi);
+    const f32 a = belly * (.9f + .187f * sin(4.91f * v + f.phase)), b = belly * sin(v * 4 + f.phase + .31f * flutter), c = belly * cos(2 * v + f.phase + .44f * roll);
+    for (u32 i = 0; i <= columns; i += 4)
+      (F4(billow) + F4(a) * F4::load(fold[0] + i) + F4(b) * F4::load(fold[1] + i) + F4(c) * F4::load(fold[2] + i)).store(wave + i);
+    across[0] = 0;
+    for (u32 i = 1; i <= columns; i++) {
+      const f32 gap = wave[i] - wave[i - 1];
+      across[i] = across[i - 1] + sqrt(dx * dx - gap * gap);
+    }
+    const F4 middle(f.at[0] + left - .5f * across[columns]);
+    for (u32 i = 0; i <= columns; i += 4) {
+      const F4 u = middle + F4::load(across + i), d = F4(f.at[2]) + F4::load(wave + i);
+      V3x4 p{F4(f.cos) * u + F4(f.sin) * d, F4(f.at[1]), F4(f.cos) * d - F4(f.sin) * u};
+      if (r) {
+        const V3x4 over = g.corner(r - 1, i);
+        const F4 x = p.x - over.x, z = p.z - over.z;
+        p.y = over.y - sqrt(F4(dy * dy) - x * x - z * z);
+      }
+      g.put(r, i, p);
+    }
+  }
+}
 }  // namespace
 
 void hang(Span<const Cloth> cloths, u32 columns, u32 rows, f64 seconds, Span<f32> positions, Span<f32> normals) {
@@ -117,9 +170,11 @@ void hang(Span<const Cloth> cloths, u32 columns, u32 rows, f64 seconds, Span<f32
     f32 *at = positions.data + 3 * corners * i, *normal = normals.data + 3 * corners * i;
     switch (f.kind) {
       case ClothKind::Tied: tied(f, columns, rows, seconds, g); break;
+      case ClothKind::Hung: hung(f, columns, rows, seconds, g); break;
       case ClothKind::Rail: rail(f, columns, rows, seconds, g); break;
     }
-    g.write(columns, rows, f.kind == ClothKind::Rail ? -1.f : 1.f, at, normal);
+    if (f.kind == ClothKind::Hung) g.writeEven(columns, rows, at, normal);
+    else g.write(columns, rows, f.kind == ClothKind::Rail ? -1.f : 1.f, at, normal);
   }
 }
 }  // namespace eq::stage
