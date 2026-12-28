@@ -1,5 +1,5 @@
 // What moves around the ring and is not the pair, engine/stage in C++: waving
-// flags, prints in the sand, the light around the rider, wings that rock, grass. The older ways in
+// flags, prints in the sand, the light around the rider, wings that rock, grass, which plants are in sight. The older ways in
 // script stay beside each for a browser without the engine and to compare with.
 import {lend,type Engine} from './engine'
 declare module './engine'{interface Exports{
@@ -10,6 +10,7 @@ declare module './engine'{interface Exports{
  eq_wings_find(positions:number,count:number,to:number,fence:number,which:number):number
  eq_wings_turn(built:number,which:number,count:number,moves:number,moving:number,out:number):void
  eq_grass(squares:number,count:number,pattern:number,roots:number,metres:number,nx:number,nz:number,x0:number,z0:number,step:number,x:number,z:number,out:number,most:number):number
+ eq_rows_in_sight(balls:number,count:number,front:number,view:number,room:number):number
 }}
 type Spot={x:number,y:number,z:number}
 type Attribute={array:ArrayLike<number>}
@@ -109,4 +110,11 @@ export function grassRoots(e:Engine,cells:readonly Float32Array[],map:{route:Flo
   },
   free(){fixed.free();room.free()}
  }
+}
+
+// How many of the first `all` balls are in sight or nearly, or -1 when one behind the first
+// `front` is in sight (web/in-sight.ts). planes: six of four numbers, reach: one for each.
+export function rowsInSight(e:Engine,balls:Float32Array,all:number,front:number,planes:Float32Array,reach:Float32Array,near:number){
+ const b=room(e,128+16*all),f=b.f32;f.set(planes);f.set(reach,24);f.set(balls.length===4*all?balls:balls.subarray(0,4*all),32)
+ return e.x.eq_rows_in_sight(b.at+128,all,Math.min(front,0x7fffffff),b.at,near)|0
 }

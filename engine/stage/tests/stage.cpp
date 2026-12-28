@@ -173,4 +173,38 @@ EQ_TEST(grass_grows_beside_the_way_and_not_on_it) {
   EXPECT(growGrass(squares, pattern, way, 50, 42, Span<f32>{out.data, 28}) == 7);
   SAME_BITS("stage.grass", hash64(out.data, 16 * usize(n), kHashStart));
 }
+EQ_TEST(rows_in_sight_like_one_after_the_other) {
+  Random r(77);
+  u32 missing = 0, counted = 0;
+  for (u32 turn = 0; turn < 400; turn++) {
+    f32 balls[4 * 37];
+    const u32 count = 1 + r.below(37), front = r.below(count + 2);
+    for (u32 i = 0; i < count; i++) balls[4 * i] = r.between(-60, 60), balls[4 * i + 1] = r.between(0, 5), balls[4 * i + 2] = r.between(-60, 60), balls[4 * i + 3] = r.between(.1f, 3);
+    RowView v;
+    // Walls of a box around some place, turned about y.
+    const SinCos a = sincos(r.between(0, 6));
+    const f32 n[6][3] = {{a.cos, 0, a.sin}, {-a.cos, 0, -a.sin}, {-a.sin, 0, a.cos}, {a.sin, 0, -a.cos}, {0, 1, 0}, {0, -1, 0}};
+    for (u32 k = 0; k < 6; k++) {
+      for (u32 c = 0; c < 3; c++) v.planes[4 * k + c] = n[k][c];
+      v.planes[4 * k + 3] = r.between(2, 45), v.reach[k] = turn % 2 ? r.between(0, .8f) : 0.f;
+    }
+    u32 near = 0;
+    bool lost = false;
+    for (u32 i = 0; i < count; i++) {
+      const f32* b = balls + 4 * i;
+      f32 least = 1e30f;
+      for (u32 k = 0; k < 6; k++) {
+        const f32* p = v.planes + 4 * k;
+        least = min(least, p[0] * b[0] + p[1] * b[1] + (p[2] * b[2] + p[3]) + (2 * b[3] + 3) * v.reach[k]);
+      }
+      const f32 depth = least + b[3];
+      lost |= depth > 0 && i >= front;
+      near += depth > -1.2f;
+    }
+    const u32 got = rowsInSight({balls, 4 * usize(count)}, front, v, 1.2f);
+    EXPECT(got == (lost ? kRowMissing : near));
+    lost ? missing++ : counted++;
+  }
+  EXPECT(missing > 30 && counted > 30);
+}
 }  // namespace eq::stage

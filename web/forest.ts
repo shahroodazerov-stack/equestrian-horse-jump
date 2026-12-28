@@ -141,13 +141,16 @@ function stand(s:Stand,trees:readonly Plant[],look:Look){
  for(const m of s.meshes)m.visible=n>0
  for(const a of [place,shape,dye]){a.clearUpdateRanges();if(n)a.addUpdateRange(0,n*a.itemSize);a.needsUpdate=true}
 }
-const cone=new T.Frustum(),grid=new T.Matrix4(),ball=new T.Sphere()
-// Does one of the first n trees stand in what a camera sees? For the sun that is the box of its map.
+const cone=new T.Frustum(),grid=new T.Matrix4()
+// Does one of the first n trees stand in what a camera sees? For the sun that is the box of its map. The one that was
+// seen last is asked first: from one picture to the next it is nearly always still there.
+const last=new WeakMap<ArrayLike<number>,number>()
 export function anySeen(camera:T.Camera,place:ArrayLike<number>,shape:ArrayLike<number>,n:number){
- cone.setFromProjectionMatrix(grid.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
- for(let i=0;i<4*n;i+=4){
-  const h=shape[i];ball.center.set(place[i],place[i+1]+h*.5,place[i+2]);ball.radius=.55*Math.hypot(h,Math.max(shape[i+1],shape[i+3]))+1.5
-  if(cone.intersectsSphere(ball))return true
+ const {planes}=cone.setFromProjectionMatrix(grid.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)),from=last.get(place)??0
+ for(let k=0;k<n;k++){
+  const i=4*((from+k)%n),h=shape[i],x=place[i],y=place[i+1]+h*.5,z=place[i+2],r=.55*Math.hypot(h,Math.max(shape[i+1],shape[i+3]))+1.5
+  let seen=true;for(let j=0;j<6;j++){const {normal:q,constant}=planes[j];if(q.x*x+q.y*y+q.z*z+constant<-r){seen=false;break}}
+  if(seen){last.set(place,i/4);return true}
  }
  return false
 }
@@ -168,11 +171,12 @@ export function forest(sc:T.Scene,plan:readonly Plant[],site:number|string,field
  for(const [name,s] of made.stands)stand(s,sets.get(name)!,look)
  const close=nearTrees(made.group,[...made.stands.values()].filter(s=>built.test(s.name)).map(s=>({name:s.name.replace('!',''),place:s.place,shape:s.shape,dye:s.dye,metres:s.e.metres[0],top:s.e.top,reach:s.reach!,through:lit(s.name)})),made.breeze)
  // The crowns seen from above are for the high cameras. From the saddle no tree needs one, so they are not drawn.
- const tops=[...made.stands.values()].map(s=>({s,low:sets.get(s.name)!.reduce((m,p)=>Math.min(m,p.y+p.h*.5),Infinity)}))
+ const tops=[...made.stands.values()].map(s=>({s,at:Float64Array.from([...sets.get(s.name)!].sort((p,q)=>p.y+p.h*.5-q.y-q.h*.5).flatMap(p=>[p.y+p.h*.5,p.x,p.z]))}))
  made.group.userData.close=(camera:T.Camera,limit:number,most:number)=>{
   close(camera,limit,most);const at=camera.position
-  for(const {s,low} of tops){
-   let seen=false;if(at.y>low)for(const p of sets.get(s.name)!){const d=at.y-p.y-p.h*.5;if(d>0&&(p.x-at.x)**2+(p.z-at.z)**2<d*d*1.7){seen=true;break}}
+  // The lowest first. Behind the first that is as high as the lens none can be below it.
+  for(const {s,at:trees} of tops){
+   let seen=false;for(let i=0;i<trees.length;i+=3){const d=at.y-trees[i];if(d<=0)break;if((trees[i+1]-at.x)**2+(trees[i+2]-at.z)**2<d*d*1.7){seen=true;break}}
    s.meshes[1].visible=seen
   }
  }
