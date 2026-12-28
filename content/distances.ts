@@ -25,14 +25,32 @@ export function off(gap:number){
 // Whether the way passes this place only once, with room for a fence.
 export function once(route:readonly (readonly [number,number])[],[x,y]:readonly [number,number]){
  let near=false,passes=0
- // Asked half a million times before the menu appears, so the exact distance is
- // only taken right at the edge. The answer is the same.
- for(let i=0;i<route.length;i++){
-  const q=route[i],a=q[0]-x,b=q[1]-y,far=a*a+b*b,here=far<36.602||far<36.603&&Math.hypot(a,b)<6.05
-  if(here&&!near)passes++
-  near=here
+ // Asked half a million times before the menu appears. So pieces of sixteen points that lie farther
+ // away as a whole are passed over, and the exact distance is only taken right at the edge. The answer is the same.
+ const box=piecesOf(route)
+ for(let k=0,i=0;i<route.length;k+=4){
+  const end=Math.min(route.length,i+16)
+  if(x<box[k]||x>box[k+1]||y<box[k+2]||y>box[k+3]){near=false;i=end;continue}
+  for(;i<end;i++){
+   const q=route[i],a=q[0]-x,b=q[1]-y,far=a*a+b*b,here=far<36.602||far<36.603&&Math.hypot(a,b)<6.05
+   if(here&&!near)passes++
+   near=here
+  }
  }
  return passes===1
+}
+// Where each piece of a way lies, with the reach of once() round it.
+const pieces=new WeakMap<object,Float64Array>()
+function piecesOf(route:readonly (readonly [number,number])[]){
+ const n=4*Math.ceil(route.length/16);let box=pieces.get(route)
+ if(box?.length===n)return box
+ box=new Float64Array(n)
+ for(let k=0;k<n;k+=4){
+  let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity
+  for(let i=4*k,end=Math.min(route.length,i+16);i<end;i++){const [x,y]=route[i];x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+  box[k]=x0-6.1;box[k+1]=x1+6.1;box[k+2]=y0-6.1;box[k+3]=y1+6.1
+ }
+ pieces.set(route,box);return box
 }
 export function rideable(row:readonly number[],deep:readonly number[],inside:readonly boolean[],free:(x:number)=>boolean=()=>true):number[]{
  if(!row.length)return []
