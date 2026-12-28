@@ -33,6 +33,8 @@ async function start(){
  mkdirSync(data,{recursive:true});try{writeFileSync(logFile,'')}catch{}
  protocol.registerSchemesAsPrivileged([{scheme,privileges:{standard:true,secure:true,supportFetchAPI:true,stream:true,codeCache:true}}])
  app.commandLine.appendSwitch('autoplay-policy','no-user-gesture-required')
+ // The game says itself when to clear up what loading has left, before the ride and not in it (web/app/tidy.ts).
+ app.commandLine.appendSwitch('js-flags','--expose-gc')
  // On a laptop with two graphics cards, take the fast one.
  app.commandLine.appendSwitch('force_high_performance_gpu')
  // The very first start builds every shader. A slow driver takes longer for that than the watchdog waits,
