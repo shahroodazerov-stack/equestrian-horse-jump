@@ -252,7 +252,7 @@ function field_(s:Stage,screens:NonNullable<Built['screens']>):NonNullable<Built
    const bark=M('bark',0x6d6153,{wear:.35,size:2.1,rough:.95}),wood=M('oak',0x8f8272,{wear:.9,size:.7}),way:[number,number,number][]=[[-16.6,.41,22.9],[-14.6,.42,21.3],[-12.4,.40,19.6],[-10.3,.37,18.1],[-8.3,.35,16.5]]
    const at=(t:number):[number,number,number]=>{const u=Math.min(3.999,t*4),i=Math.floor(u),f=u-i;const g=(k:number)=>way[i][k]*(1-f)+way[i+1][k]*f;return [g(0),g(1),g(2)]},nx=.62,nz=.784
    const face=(a:number,t:number):[number,number,number]=>{const p=at(t),c=Math.cos(a),e=Math.sin(a),flare=Math.max(0,1-t/.09)**2,R=(.42-.14*t)*(1+.13*(noise(c*1.4+5,e*1.4,t*5)-.5)+.09*(noise(c*4,e*4+3,t*17)-.5))+flare*(.05+.17*Math.max(0,Math.sin(a*5+1)));return [p[0]+nx*R*c,Math.max(-.03,p[1]+R*e*(1-.10*(e<0?1:0))),p[2]+nz*R*c]}
-   q.skin(bark,low?9:26,low?8:44,(u,v)=>face(2*Math.PI*u,v),{t:.02,back:false})
+   q.skin(bark,low?9:26,low?8:44,(u,v)=>face(-2*Math.PI*u,v),{t:.02,back:false,scale:[2.4,10]})
    for(const [t,d] of [[0,-.03],[1,.03]] as const)q.skin(wood,low?9:26,3,(u,v)=>{const p=at(t),e=face(2*Math.PI*u,t),r=.02+.98*v,o=d*(1-v*v)*3+.05*(noise(u*9,v*5,t)-.5);return [p[0]+(e[0]-p[0])*r+o*nz,p[1]+(e[1]-p[1])*r,p[2]+(e[2]-p[2])*r-o*nx]},{t:.01})
    for(const [p,r0,r1] of [[[[-11.7,.66,19.1],[-11.45,.98,18.8],[-11.05,1.14,18.35]],.115,.06],[[[-13.9,.62,20.9],[-14.1,.86,21.2],[-14.05,1.0,21.45]],.09,.07],[[[-9.6,.5,17.4],[-9.9,.62,16.95],[-10.5,.60,16.5]],.08,.03]] as [[number,number,number][],number,number][])limb(q,bark,p,r0,r1,low?5:9)
   });things.push({x:-10,z:17.8,r:2.6,h:1.6},{x:-14.6,z:21.6,r:2.8,h:1.6});block(-22.2,37.6,-18.6,34.6,1.0,1.2);things.push({x:-20.4,z:36.1,r:2.8,h:1.3})}

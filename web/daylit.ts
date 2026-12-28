@@ -3,7 +3,7 @@
 // ratio between a sunlit and a shaded flank matches a real afternoon.
 import * as T from 'three'
 import type {Course} from '../content/courses'
-import {plate,rigFor,skyProbe,diffuseProbe,horizonColour,standLine,shareDiffuse,type Plate,type Rig} from './photo-sky'
+import {plate,rigFor,skyProbe,diffuseProbe,horizonColour,skyLevel,standLine,shareDiffuse,type Plate,type Rig} from './photo-sky'
 import {illumination} from './venue'
 import {treeLine} from './home/light'
 import {distantSun,highFrom,shareSun,shadeReach} from './sun-shadow'
@@ -56,7 +56,8 @@ export function lightVenue(sc:T.Scene,c:Course,{plate:p,rig}:Photo,low:boolean,r
  if(rig.sun<1.2)distant.light.shadow.radius=3
  // Ribs and glass bars, 35 metres up.
  if(!low&&stops[c.circuit?.site??0].scene==='glass'){const s=distant.light.shadow;s.radius=highFrom+.17*s.mapSize.x/(s.camera.right-s.camera.left)}
- const air=horizonColour(p,rig.sky)
+ // Far things fade into the sky that the picture shows, so the air is as light as that.
+ const air=rig.blue?horizonColour(p,skyLevel(p,axis,rig),rig.relief):horizonColour(p,rig.sky)
  sc.userData.exposure=rig.exposure
  // Beams between trees and stands need a low sun and moist air. Without both there are none.
  if(rig.disc&&rig.sun>2&&axis.y<.42&&rig.haze>.0004)sc.userData.shafts={sun:axis,key:new T.Vector3(...rig.tint).multiplyScalar(rig.sun*(.006+.012*Math.max(0,1-axis.y*1.6))*Math.min(1.5,.55+rig.haze*320))}
