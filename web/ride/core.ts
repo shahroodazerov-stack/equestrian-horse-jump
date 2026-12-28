@@ -68,6 +68,8 @@ export function felt(h:Ridden){
 }
 const wordsPerEvent=12
 const reader=new TextDecoder()
+// Where start and finish of a ride lie that has none, metres away from every ring.
+export const nowhere=900
 export class Core{
  version:number
  state:Float32Array
@@ -112,9 +114,11 @@ export class Core{
   if(this.version>=34&&o.taught)settings.set(o.taught,37)
   let rim:Things=[]
   // Where the rail stands, and posts along it where the ring is no rectangle. Only a course that was drawn for the small ring is ridden in it:
-  // in an older one the fences would stand outside.
+  // in an older one the fences would stand outside. The lap of honour has its start and finish nowhere, and
+  // in a ring in its real size it goes along the true rail. No rail across lies nearer to the middle than 20 m for the
+   // simulation; the ring of Kralingen ends before that, and there its corners hold him (posts in content/small.ts).
   if(this.version>=30&&(c.mode===0||c.mode===3)){
-   const f=floorOf(c);if(c.g.every(g=>Math.abs(g.p[0])<f.half&&g.p[1]<f.north&&g.p[1]>-f.south)){settings.set([boxed(f.half),boxed(f.north)],30);if(this.version>=34)rim=rimOf(f)}
+   const f=floorOf(c);if(c.g.every(g=>f.outline&&g.p[1]>=nowhere||Math.abs(g.p[0])<f.half&&g.p[1]<f.north&&g.p[1]>-f.south)){settings.set([boxed(f.half),Math.max(20,boxed(f.north))],30);if(this.version>=34)rim=rimOf(f)}
   }
   const things=this.version>=24?[...o.things??[],...rim]:[]
   if(things.length){

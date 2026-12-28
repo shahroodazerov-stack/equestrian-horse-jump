@@ -2,7 +2,6 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import {stops,tracks,visit} from '../../content/circuit'
-import {visit} from '../../content/circuit'
 import {plan,towers} from '../../web/arena/joinery'
 import {knee} from '../../web/broadcast'
 import {bankShade,show} from '../../web/light/nightfall'

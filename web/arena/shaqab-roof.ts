@@ -40,7 +40,7 @@ export function see(b:Body,m:T.Material,p:P3,q:P3,r:P3,s:P3,eye:P3,lay?:P3){
  n[0]*(eye[0]-p[0])+n[1]*(eye[1]-p[1])+n[2]*(eye[2]-p[2])>=0?b.quad(m,p,q,r,s,lay):b.quad(m,s,r,q,p,lay)
 }
 export function roof(b:Body,g:Glow,low:boolean){
- const white=paint('steel',0xd9d8d2),panel=paint('sheet',0xcfcabd),joint=paint('render',0x1c1d20),skin=paint('zinc',0x8d9494),band=paint('sheet',0x9da0a3),dark=paint('render',0x0c0d10),lamps:Light[]=[]
+ const white=paint('steel',0xd9d8d2),panel=paint('sheet',0xe3e0e1),joint=paint('render',0x1c1d20),skin=paint('zinc',0x8d9494),band=paint('sheet',0x9da0a3),dark=paint('render',0x0c0d10),lamps:Light[]=[]
  const tube=(p:P3,q:P3,r:number,n=low?4:6)=>b.pipe(white,[p,q],r,n)
  // ---- The ceiling: pale panels with open joints between them, dark behind. Where it is glass the sky of the night
  // comes in, and in the week of the show it is washed with violet from below.
@@ -159,4 +159,4 @@ export function roof(b:Body,g:Glow,low:boolean){
  }
  return lamps
 }
-export const burning=(l:readonly Light[]):Burning[]=>l.map(q=>({at:q.at,aim:q.aim,size:q.size*1.35,colour:[.90,.95,1],halo:3,power:q.power*1.5,glare:5}))
+export const burning=(l:readonly Light[]):Burning[]=>l.map(q=>({at:q.at,aim:q.aim,size:q.size*1.35,colour:[.90,.95,1],halo:3,power:q.power*1.5,glare:8}))

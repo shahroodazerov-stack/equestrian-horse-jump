@@ -103,7 +103,7 @@ function piecesOf(s:Scan):Record<Wear,Piece>{
  // The cap: the same shape as on the heads of the public.
  {const rings=[0,.14,.27,.34,.42,.55,.60,line,.67,.78,.90,1],n=22,g=new T.BufferGeometry(),p:number[]=[],uv:number[]=[],index:number[]=[]
   rings.forEach((t,i)=>{for(let j=0;j<=n;j++){const q=j/n*2*PI,[x,y,z]=hatAt('cap',t,q);p.push(fx+x*size,fy+y*size,fz+z*size);uv.push(t,cos(q));if(i&&j<n){const a=(i-1)*(n+1)+j,b=a+1,c=a+n+1;index.push(a,b,c,b,c+1,c)}}})
-  g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(index);add(out.cap,g,B.head,(_,u)=>[0xffffff,u.x>line?second:first])
+  g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(index);/* The crown is one point, and a corner without a face has no side of its own. */g.computeVertexNormals();for(let j=0;j<=n;j++)g.attributes.normal.setXYZ(j,0,1,0);add(out.cap,g,B.head,(_,u)=>[0xffffff,u.x>line?second:first])
   const knob=new T.SphereGeometry(.007,8,5,0,2*PI,0,PI/2);knob.scale(1,.6,1);knob.translate(fx+hatAt('cap',0,0)[0]*size,fy+hatAt('cap',0,0)[1]*size-.001,fz);add(out.cap,knob,B.head,0xffffff,second)}
  // Dark glasses. They follow the brow, a finger before the eyes.
  {const [ex,y,ez,apart]=s.eyes,rim=0x16171a,bow=(c:number)=>ex+.013-.055*(c/.060)**2*.45
@@ -178,6 +178,8 @@ function company(book:0|1,present:number[],stage:{value:T.DataTexture},slots:num
   for(const w of wearable){const o=things[i][w],n=o.limb.length,from=index.length;for(let k=0;k<n;k++){for(let e=0;e<3;e++){position[(v+k)*4+e]=Math.round(o.position[k*3+e]*unit);slope[(v+k)*4+e]=Math.round(o.slope[k*3+e]*127)}limb[(v+k)*4]=o.limb[k];pull[(v+k)*4]=255}tone.set(o.tone,v*4);for(const k of o.index)index.push(k+v);run.things[w]=[from*4,o.index.length];v+=n}
   runs.push(run)
  }
+ // Where a fold has come to a point the scan has no direction left. Such a corner looks up.
+ for(let k=0;k<v;k++)if(!slope[k*4]&&!slope[k*4+1]&&!slope[k*4+2])slope[k*4+1]=127
  const g=new T.BufferGeometry(),one=(a:T.TypedArray,step:number,items:number,normal:boolean)=>new T.InterleavedBufferAttribute(new T.InterleavedBuffer(a,step),items,0,normal)
  g.setAttribute('position',one(position,4,3,true));g.setAttribute('normal',one(slope,4,3,true));g.setAttribute('uv',new T.BufferAttribute(uv,2,true));g.setAttribute('limb',new T.BufferAttribute(limb,4));g.setAttribute('pull',new T.BufferAttribute(pull,4,true));g.setAttribute('tone',new T.BufferAttribute(tone,4,true));g.setIndex(new T.BufferAttribute(new Uint32Array(index),1))
  g.boundingSphere=new T.Sphere(new T.Vector3(),1e4);g.boundingBox=new T.Box3(new T.Vector3(-1e4,-1e4,-1e4),new T.Vector3(1e4,1e4,1e4))

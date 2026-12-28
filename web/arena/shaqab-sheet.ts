@@ -77,7 +77,7 @@ export const shaqabSheet:Record<string,Cell>={
  // The long roof of the ground over its glass, on a blue print.
  roof:page(0,5.25,6.2,1.0,330,(c,w,h)=>{const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#3a63d6');g.addColorStop(1,'#122f86');c.fillStyle=g;c.fillRect(-1,-1,w+2,h+2);c.strokeStyle='rgba(214,226,255,.30)';c.lineWidth=2;for(let i=0;i<34;i++){const x=w*i/33;c.beginPath();c.moveTo(w/2+(x-w/2)*.55,0);c.quadraticCurveTo(x,h*.2,w/2+(x-w/2)*1.12,h*.50);c.stroke()}c.fillStyle='#0f1f52';c.beginPath();c.moveTo(w*.16,h*.62);c.quadraticCurveTo(w*.5,h*.34,w*.84,h*.62);c.lineTo(w*.80,h);c.lineTo(w*.20,h);c.fill();for(let i=0;i<40;i++)for(let j=0;j<3;j++){const t=i/39,x=w*(.21+.58*t),y=h*(.56-.10*sin(PI*t)+.135*j);c.fillStyle=['#a9c4f2','#7d9fe0','#d6e2f7','#5d80cc'][(i*7+j*5)%4];c.fillRect(x,y,w*.0125,h*.10)}say(c,'AL SHAQAB',w/2,h*.965,h*.10,{weight:600,gap:6})}),
  sail:page(0,6.3,6.2,.6,190,(c,w,h)=>{field(c,w,h,'#efece4');c.strokeStyle='rgba(120,112,100,.35)';c.lineWidth=2;for(let i=1;i<7;i++){c.beginPath();c.moveTo(w*i/7,0);c.lineTo(w*i/7,h);c.stroke()}say(c,'CHI AL SHAQAB   DOHA 2026',w/2,h*.62,h*.34,{weight:500,colour:'#8b8478',gap:4})}),
- start:page(6.3,5.1,.5,1.1,440,(c,w,h)=>{field(c,w,h,navy);say(c,'START',w/2,h*.17,h*.095,{weight:700,max:w*.84});mark(c,w/2,h*.56,w*.62,white);c.fillStyle='#c22a22';c.fillRect(0,h*.93,w,h*.07)}),
- finish:page(6.3,6.25,.5,1.1,440,(c,w,h)=>{field(c,w,h,navy);say(c,'FINISH',w/2,h*.17,h*.095,{weight:700,max:w*.84});mark(c,w/2,h*.56,w*.62,white);c.fillStyle='#f1f0ec';c.fillRect(0,h*.93,w,h*.07)}),
+ start:page(6.3,5.1,.5,1.1,440,(c,w,h)=>{field(c,w,h,'#f3f1ec');say(c,'START',w/2,h*.09,h*.12,{weight:700,max:w*.80,colour:'#1b2442'});mark(c,w/2,h*.62,w*.70,'#1b2442')}),
+ finish:page(6.3,6.25,.5,1.1,440,(c,w,h)=>{field(c,w,h,'#f3f1ec');say(c,'FINISH',w/2,h*.09,h*.12,{weight:700,max:w*.80,colour:'#1b2442'});mark(c,w/2,h*.62,w*.70,'#1b2442')}),
  strip:strip(7.9,0)
 }

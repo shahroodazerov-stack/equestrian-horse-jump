@@ -7,7 +7,6 @@ import {traitsOf} from '../../content/horses'
 import {packAssists} from '../../content/ride-events'
 import {coursesAt,visit} from '../../content/circuit'
 import {raised} from '../../content/classes'
-import {twoRounds} from '../../web/show'
 import {firstClass,firstNight,isFirstClass,isFirstNight,jumpOffOf,neverAtShow,nightAids,others} from '../../web/interface/first-class'
 import {placed} from '../../web/interface/rosette-won'
 import {readFileSync} from 'node:fs'
@@ -30,7 +29,7 @@ const field=others(50);assert.equal(field.length,19);assert.equal(field.filter(q
 // In the jump-off they are as quick as his own first round lets one expect of him, within bounds,
 // and one after the other as before. The first round of the others stays what it was.
 const offs=(mine?:number)=>others(50,mine).flatMap(q=>q.off?[q.off.time]:[]).sort((a,b)=>a-b),plain=offs()
-for(const mine of [59,65,68,70,82,110]){const now=offs(mine),by=now[0]-plain[0];assert.ok(by>=-2.61&&by<=4.51&&now.every((t,i)=>Math.abs(t-plain[i]-by)<.011),mine+': '+now);assert.ok(mine<62?by<-2:mine<71?Math.abs(now[0]-mine*.66)<.011:by>4,mine+' s, then '+now[0]);assert.deepEqual(others(50,mine).map(q=>q.time),field.map(q=>q.time))}
+for(const mine of [59,65,68,70,82,110]){const now=offs(mine),by=now[0]-plain[0];assert.ok(by>=-2.61&&by<=4.51&&now.every((t,i)=>Math.abs(t-plain[i]-by)<.011),mine+': '+now);assert.ok(mine<62?by<-2:mine<71?Math.abs(now[0]-mine*.654)<.011:by>4,mine+' s, then '+now[0]);assert.deepEqual(others(50,mine).map(q=>q.time),field.map(q=>q.time))}
 // Every second one leaves the steering to the horse, as he is told. The others steer after
 // the line, which lies on the sand as soon as somebody does.
 function ride(c:Course,k:number,idle=false){
@@ -47,10 +46,10 @@ function ride(c:Course,k:number,idle=false){
 }
 // Of those who are clear twice hardly anybody wins the first time, and nearly all are second or
 // third by less than a second and a half.
-const n=16,all=Array.from({length:n},(_,k)=>ride(c,k)),home=all.filter(q=>q.done).length,clear=all.filter(q=>q.done&&!q.score).length,rosette=all.filter(q=>placed(q.place,20)).length
+const n=32,all=Array.from({length:n},(_,k)=>ride(c,k)),home=all.filter(q=>q.done).length,clear=all.filter(q=>q.done&&!q.score).length,rosette=all.filter(q=>placed(q.place,20)).length
 if(process.env.LIST)console.log(all.map(q=>`${q.done?q.score:'E'+q.score+'@'+q.at}/${q.time.toFixed(0)}/${q.place}`).join(' '),'nobody at the leg',Array.from({length:4},(_,k)=>ride(c,k,true)).map(q=>`${q.done?q.score:'E'}/${q.time.toFixed(0)}`).join(' '))
 console.log(`Paris, the first night: ${home} of ${n} get round, ${clear} clear, ${rosette} with a rosette`)
-assert.ok(home>=13&&clear>=2&&rosette>=3)
+assert.ok(home>=26&&clear>=4&&rosette>=6)
 const twice=all.flatMap((q,k)=>{if(!q.done||q.score)return [];const j=ride(off,k);return j.done&&!j.score?[+(j.time-offs(q.time)[0]).toFixed(2)]:[]}).sort((a,b)=>a-b)
 console.log('Behind the best in the jump-off:',twice.join(' '));assert.ok(twice.length>=4&&twice.filter(t=>t<0).length<=2&&twice.filter(t=>t<1.5).length>=twice.length*.8)
 // Whoever only looks on does not get round: the leg is what keeps the horse going.

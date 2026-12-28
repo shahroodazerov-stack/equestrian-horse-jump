@@ -73,7 +73,9 @@ export function viewsOf(c:Course):View[]{
  }
  const own=views[nameOf(c)];if(own)return own
  const q=crane(c.circuit?.site??0,9,1.78),[x,,z]=q.at,to=q.to
- return [1,-1].map((s):View=>[[s*x*1.08,11.5,z*1.14],[(s>0?to[0]:to[0]*.5)*.7,to[1]*.35+1,to[2]*.8],54])
+ // A ring with round corners has nothing under a lens in the corner of its box: it comes in until it hangs over the lawn.
+ const f=floorOf(c),over=(x:number,z:number):At=>{let k=1;while(f.outline&&k>.4&&inside(f,x*k,z*k)<2.5)k-=.03;return [x*k,11.5,z*k]}
+ return [1,-1].map((s):View=>[over(s*x*1.08,z*1.14),[(s>0?to[0]:to[0]*.5)*.7,to[1]*.35+1,to[2]*.8],54])
 }
 export function placeLens(c:Course,turn:number):Lens{
  const list=viewsOf(c),[at,to,fov]=list[turn%list.length],n=hypot(to[0]-at[0],to[2]-at[2]),d=[(to[0]-at[0])/n,(to[2]-at[2])/n]

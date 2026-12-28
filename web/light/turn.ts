@@ -64,7 +64,7 @@ export function turnLight(sc:T.Scene,c:Course,sun:T.DirectionalLight){
   if(sc.environment!==world)sc.environment=world
   sc.environmentIntensity=t<.5?mix(1,b.sky/a.sky,t):mix(a.sky/b.sky,1,t)
   if(sky){sky.turned.value=t;sky.disc.value=mix(disc??0,b.disc?b.sun:0,t);if(sky.mist)sky.mist.value=mix(a.mist??0,b.mist??0,t)}
-  if(hills){hills.key.value.copy(v);hills.fill.value=mix(a.sky,b.sky,t);hills.gain.value=1.25*mix(a.sky,b.sky,t)}
+  if(hills){hills.key.value.copy(v);hills.fill.value=mix(a.sky,b.sky,t);hills.gain.value=1.25*mix(a.sky*(a.filter??1),b.sky*(b.filter??1),t)}
   if(fog&&air0){fog.color.lerpColors(air0,air1,t);fog.density=sign*mix(a.haze,b.haze,t)}
   if(shafts&&beam)shafts.key.copy(beam).multiplyScalar(a.disc?mix(1,b.disc?1:0,t):t)
   sc.userData.exposure=mix(a.exposure,b.exposure,t);sc.userData.ambient=mix(a.sky,b.sky,t)/Math.PI

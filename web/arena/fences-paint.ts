@@ -3,6 +3,11 @@
 import type * as T from 'three'
 import {canvasTexture,rand} from '../mesh'
 import {azulejo} from './azulejo'
+import {shanghaiPrints} from './shanghai-fences-paint'
+import {tokyoPrints} from './tokyo-fences-paint'
+import {sydneyPrints} from './sydney-fences-paint'
+import {athensPrints} from './athens-fences-paint'
+import {alulaPrints} from './alula-fences-paint'
 import {bercySheet} from './bercy-signs'
 import {palexpoSheet} from './palexpo-sheet'
 import {shaqabSheet} from './shaqab-sheet'
@@ -145,7 +150,12 @@ const sheets:Record<number,Record<string,Cell>>={
  31:polo({town:'BARCELONA',firm:'PUIGDOMÀ',paint:'#18284a',second:'#2350a0',name:'PUIGDOMÀ',accent:'#c9241c'},shards),
  7:shaqabSheet,
  8:palexpoSheet,
- 32:bercySheet
+ 32:bercySheet,
+ 24:shanghaiPrints,
+ 25:tokyoPrints,
+ 26:sydneyPrints,
+ 0:athensPrints,
+ 27:alulaPrints,
 }
 const S=1024
 // A real show has its names on one sheet (real/lorry.ts).

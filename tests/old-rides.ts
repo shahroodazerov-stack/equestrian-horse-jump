@@ -8,6 +8,7 @@ import {Run} from '../web/run'
 import {empty,currentRevision} from '../web/sim'
 import {schooling} from '../content/courses'
 import {neutral} from '../content/horse'
+import {asRidden} from '../web/arena/fence-floor'
 import type {Ride} from '../web/vault'
 const sha=(f:string)=>createHash('sha256').update(readFileSync(f)).digest('hex').slice(0,16)
 for(const [file,hash] of Object.entries({'public/ride-v4.wasm':'7c6901d626f7ee8e','public/ride.wasm':'50fa503c504ecbb0','sim/ride-v4.cpp':'b97038c2bdffe3ad','sim/ride.cpp':'8187326edc857ab9',
@@ -66,8 +67,10 @@ for(const [i,old] of all.entries())for(const version of [8,14,21]){
 // These are ridden live with the line lent, not from a save: a save holds what the hands did. The three on 30 are new since
 // the lent line turns him with the weight and the leg too, and goes back to a missed fence, web/run.ts. Thalia comes home now.
 const later:Record<number,{file:string,sums:Record<string,number>}>={22:{file:'public/ride22.wasm',sums:{Thalia:-783026597,Sienna:1013577090,Mistral:1137511860}},23:{file:'public/ride23.wasm',sums:{Thalia:1481385908,Sienna:-1505206488,Mistral:-2138876028}},24:{file:'public/ride24.wasm',sums:{Thalia:-1042476773,Sienna:-2083569516,Mistral:887326489}},25:{file:'public/ride25.wasm',sums:{Thalia:2055257485,Sienna:304836076,Mistral:-1394203873}},26:{file:'public/ride26.wasm',sums:{Thalia:181670797,Sienna:-80578667,Mistral:740075619}},30:{file:'public/ride30.wasm',sums:{Thalia:792784293,Sienna:-702168268,Mistral:1603331376}},32:{file:'public/ride32.wasm',sums:{Thalia:-803030541,Sienna:-481642873,Mistral:-1727012233}}}
+// The poles as they hung at these fences on the day of those rides: today other wings stand there.
+const r=.38500000000000006,then=asRidden(schooling,[[],[2,0,r],[2,1,0],[2,0,0],[3,0,0],[3,3,0],[3,0,0],[3,0,0],[3,0,0],[]],[[],[.02,.17,r],...Array.from({length:7},()=>[0,0,0]),[]])
 for(const [version,{file,sums}] of Object.entries(later))for(const [i,name] of ['Thalia','Sienna','Mistral'].entries()){
- const t=[50,20,80][i],mount={...neutral,temper:t,power:90-t/2,stride:t,care:100-t},run=new Run(new WebAssembly.Module(readFileSync(file)),schooling,0,[22,13,0][i],.1*i,3,undefined,{version:+version,mount,ground:{grip:1-.1*i,deep:.1*i,seed:77+i}})
+ const t=[50,20,80][i],mount={...neutral,temper:t,power:90-t/2,stride:t,care:100-t},run=new Run(new WebAssembly.Module(readFileSync(file)),then,0,[22,13,0][i],.1*i,3,undefined,{version:+version,mount,ground:{grip:1-.1*i,deep:.1*i,seed:77+i}})
  let sum=7
  const note=(n:number)=>{sum=Math.imul(sum,31)+Math.round(n*1000)|0}
  run.follow=true

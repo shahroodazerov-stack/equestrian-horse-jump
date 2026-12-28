@@ -7,11 +7,12 @@ import {shows} from '../../nature/run-of'
 import {PoseBuffer} from '../../pose'
 import {Run} from '../../run'
 import {empty,type RideEvent} from '../../sim'
+import {nowhere} from '../../ride/core'
 import {led} from '../way-out'
 import {along,station,stride,type Lane,type Stand} from './place'
 // Start and finish lie far away, so that no bell rings and nothing is counted.
 export function bare(c:Course):Course{
- const far=(k:number)=>({...c.g[k?c.g.length-1:0],p:[900+40*k,900] as [number,number]})
+ const far=(k:number)=>({...c.g[k?c.g.length-1:0],p:[nowhere+40*k,nowhere] as [number,number]})
  return {...c,g:[far(0),far(1)],entry:undefined}
 }
 // Metres between two of them, nose to nose.
