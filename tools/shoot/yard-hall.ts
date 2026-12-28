@@ -1,5 +1,6 @@
 // The part of yard-hall.mjs that runs in the page: the hall in Paris on the evening
 // before the Grand Prix, without the rest of the game.
+import {loadEngine} from '../../web/engine/engine'
 import {gameView} from '../../web/scene'
 import {calendar,places} from '../../content/season-plan'
 import {classes,courseOf} from '../../web/contest'
@@ -24,7 +25,7 @@ export async function open(level=5,preset:keyof typeof presets='cinematic',look=
  if(full)Object.assign(view,{software:false})
  const show=calendar(1).find(q=>q.place==='paris'&&q.level===level)!,list=classes(show),k=list.findLast(q=>q.kind==='grandprix'||q.kind==='final')!
  const course=visit(courseOf(show,1,k),places.paris.site!,look%6,places.paris.sand)
- await Promise.all([loadThings(),loadOwnHands()])
+ await Promise.all([loadEngine(),loadThings(),loadOwnHands()])
  const horse=horseOf(wardrobe(),look),h=await hall(view as never,course,{look:{...horse,mane:'long',bonnet:'none',...(coat?{coat:coat as never}:{})},who:{seed:41,lively:.45},body:builds[look%builds.length]},{preset:presets[preset]})
  Object.assign(window,{view,h,lamplight,course,picture,lead:begin,go})
  return {fences:course.g.map(g=>[g.num,g.part,g.k,...g.p.map(v=>Math.round(v*10)/10),...g.d.map(v=>Math.round(v*100)/100),g.w,Math.round(g.h*100)/100,Math.round(g.l*100)/100].join(' ')),start:(course as any).start,names:[...new Set(view.scene.children.map(o=>o.name||o.type))]}

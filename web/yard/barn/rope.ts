@@ -3,6 +3,7 @@
 // there is some to spare and lies in one line when there is none.
 import * as T from 'three'
 import {V} from '../../mesh'
+import {engineRope} from '../../engine/rope'
 
 const {PI,sin,cos,sqrt,max,min,exp}=Math
 const rope={thick:.0078,lay:.043,rows:560,ring:12,tail:.62}
@@ -16,9 +17,12 @@ export function lay(world:T.Object3D,colour=new T.Color(.40,.34,.25),second=new 
  m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','diffuseColor.rgb*=clamp(vColor.rgb,0.,1.);')}
  mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;mesh.name='Rope';world.add(mesh)
  const p=V(),q=V(),t=V(),n=V(1,0,0),b=V(),line=Array.from({length:rows+1},()=>V())
+ const own=engineRope(g,rows,ring,{thick,lay:rope.lay,hangs:rope.tail,colour,second})
  // `from` the ring, `into` and `out` the two ends of the fist, `long` the rope
- // between ring and hand. `free` lets go of it: the hand end falls.
- function set(from:T.Vector3,into:T.Vector3,out:T.Vector3,long:number,swing:T.Vector3,spare?:readonly [T.Vector3,T.Vector3]){
+ // between ring and hand. `clock` in seconds: with the engine the rope has a
+ // weight, and swings on from where it was in the picture before.
+ function set(from:T.Vector3,into:T.Vector3,out:T.Vector3,long:number,swing:T.Vector3,spare?:readonly [T.Vector3,T.Vector3],clock?:number){
+  if(own){own.lay(from,into,out,long,swing,spare,clock);return}
   const d=from.distanceTo(into),L=max(long,d*1.0006),sag=d*sqrt(.375*(L/d-1)),knots:T.Vector3[]=[]
   // A hanging rope is close to a parabola as long as it is not very slack.
   for(let k=0;k<=9;k++){const u=k/10;knots.push(from.clone().lerp(into,u).add(V(0,-4*sag*u*(1-u),0)).addScaledVector(swing,L>d*1.01?4*u*(1-u)*.8:0))}

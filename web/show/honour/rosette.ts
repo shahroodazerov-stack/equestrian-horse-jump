@@ -1,11 +1,13 @@
 // The rosette on the bridle: three rows of pleated satin, a button in the middle
 // and two tails. All of it is geometry, about 1,100 triangles in two draws. It is
-// fixed to the head at the end of the browband. The tails hang from it, so they
-// swing after the head and point to the ground and not along the cheek.
+// fixed to the head at the end of the browband. The tails are bands of satin that hang
+// from it by their own weight and stream in the wind of the lap (engine/soft/cord.h).
+// Without the engine they are one piece that swings after the head.
 import * as T from 'three'
 import type {pair} from '../../pair'
 import {clip} from '../../mesh'
 import {ribbons} from '../../interface/rosette-won'
+import {engineCord,type EngineCord} from '../../engine/cord'
 const {sin,cos,PI,abs}=Math
 type Tones=[outer:number,inner:number,button:number]
 // The colours are those of the stable door, where it hangs in the evening. The row in
@@ -64,7 +66,7 @@ export function rosette(actor:ReturnType<typeof pair>,place:number){
  const head=actor.horse.skeleton.getBoneByName('Poll')!,[a,b,c]=tonesOf(place).map(h=>new T.Color(h)),big=place===1?1.1:1
  const disc:Out={p:[],c:[],i:[]},tails:Out={p:[],c:[],i:[]}
  ruffle(disc,.018,.060*big,.000,-.003,26,a);ruffle(disc,.016,.046*big,.0045,-.001,22,b);ruffle(disc,.012,.033*big,.0085,0,18,a);button(disc,.0205*big,.0095,c)
- ribbon(tails,.205*big,.030,.17,-.0015,a);ribbon(tails,.180*big,.030,-.15,-.0045,b)
+ const bands=[[.205*big,.17,-.0015],[.180*big,-.15,-.0045]] as const;bands.forEach(([long,turn,z],i)=>ribbon(tails,long,.030,turn,z,i?b:a))
  const root=new T.Group(),hang=new T.Group(),cloth=satin(),{at,facing}=pinned(actor.horse,actor.root.children.filter(o=>o.name==='Tack'));root.name='Rosette'
  const front=new T.Mesh(built(disc),cloth),ribbons=new T.Mesh(built(tails),cloth);hang.add(ribbons);root.add(hang,front)
  for(const o of [front,ribbons]){o.castShadow=o.receiveShadow=true;o.frustumCulled=false}
@@ -74,14 +76,53 @@ export function rosette(actor:ReturnType<typeof pair>,place:number){
  // The tails: a pendulum in the plane of the cheek, and a little away from it.
  let swing=0,speed=0,was:number|undefined
  const down=new T.Vector3(),q=new T.Quaternion(),pin=new T.Vector3(),last=new T.Vector3(NaN)
+ const pendulum=(dt:number)=>{
+  root.getWorldQuaternion(q).invert()
+  down.set(0,-1,0);if(dt>0&&!Number.isNaN(last.x)){last.sub(pin).multiplyScalar(1/dt);if(last.length()<14)down.addScaledVector(last.setY(0),.055)}
+  down.applyQuaternion(q);const want=Math.atan2(down.x,-down.y);if(was===undefined||!(dt>0)){swing=want;speed=0}
+  else for(let left=dt;left>0;left-=1/120){const h=Math.min(left,1/120);speed+=(95*(want-swing)-9*speed)*h;swing+=speed*h}
+  was=want;swing=clip(swing,-1.25,1.25);hang.rotation.z=swing;hang.rotation.x=-.05-.10*clip(abs(speed)*.2)
+ }
+ // As satin: each band a cord of as many places as it has rows, hung up behind the button. The disc and the cheek are a plane that it stays before.
+ const satin_={weight:.0052,stiff:4e-6,thick:.004,rub:.2,clings:.15,inner:1.5,broad:.03,slips:.10},spots=ribbons.geometry.getAttribute('position') as T.BufferAttribute,sewn=(spots.array as Float32Array).slice()
+ let cords:EngineCord[]|undefined,tried=false,flies=false
+ const p=new T.Vector3(),o=new T.Vector3(),w=new T.Vector3(),up=new T.Vector3(),back=new T.Matrix4(),goes=new T.Vector3(),world=(v:T.Vector3)=>v.applyMatrix4(root.matrixWorld).sub(pin)
+ // Where the cords lie, as bands with two edges and a middle that stands a little higher.
+ const draw=()=>{
+  back.copy(root.matrixWorld).invert();const P=spots.array as Float32Array
+  cords!.forEach((c,k)=>{for(let j=0;j<=steps;j++){
+   const a=3*Math.max(0,j-1),b=3*Math.min(steps,j+1),l=3*j,at=c.at;w.set(at[b]-at[a],at[b+1]-at[a+1],at[b+2]-at[a+2]).normalize();o.fromArray(c.out,l);if(o.dot(up)<0)o.negate();down.crossVectors(w,o).normalize()
+   for(let i=0;i<3;i++){p.fromArray(at,l).addScaledVector(down,(i-1)*.015*(1+.14*j/steps)).addScaledVector(o,i===1?.0016:0).addScaledVector(w,j<steps?0:i===1?.012:-.010).add(pin).applyMatrix4(back).toArray(P,3*(3*(k*(steps+1)+j)+i))}
+  }});spots.needsUpdate=true;ribbons.geometry.computeVertexNormals()
+ }
+ let clock=-9
  return {root,
-  hang(dt:number){
-   head.updateWorldMatrix(true,false);root.updateWorldMatrix(false,false);root.getWorldQuaternion(q).invert();root.getWorldPosition(pin)
-   down.set(0,-1,0);if(dt>0&&dt<.2&&!Number.isNaN(last.x)){last.sub(pin).multiplyScalar(1/dt);if(last.length()<14)down.addScaledVector(last.setY(0),.055)}
-   last.copy(pin);down.applyQuaternion(q)
-   const want=Math.atan2(down.x,-down.y);if(was===undefined||!(dt>0)||dt>.2){swing=want;speed=0}
-   else for(let left=dt;left>0;left-=1/120){const h=Math.min(left,1/120);speed+=(95*(want-swing)-9*speed)*h;swing+=speed*h}
-   was=want;swing=clip(swing,-1.25,1.25);hang.rotation.z=swing;hang.rotation.x=-.05-.10*clip(abs(speed)*.2)
+  // After every pose of the horse: for `hangs` in pair.ts. t: the second of the show. wind: over the ring, along x and z, metres a second.
+  hang(t:number,wind:readonly [number,number]){
+   const dt=t-clock,runs=dt>=0&&dt<.12;clock=t;if(dt===0)return
+   head.updateWorldMatrix(true,false);root.updateWorldMatrix(false,false);if(!runs)last.set(NaN,NaN,NaN)
+   if(!tried){tried=true;const two=bands.map(()=>engineCord(steps+1));if(two.every(Boolean))cords=two as EngineCord[]}
+   if(!cords||!runs||Number.isNaN(last.x)){
+    // The first picture, and a leap in time: as they were sewn, under the pin.
+    if(flies){spots.array.set(sewn);spots.needsUpdate=true;ribbons.geometry.computeVertexNormals();flies=false}
+    root.getWorldPosition(pin);pendulum(runs?dt:0);last.copy(pin);return
+   }
+   // Counted from the pin of the last picture during the step, and from that of this one afterwards.
+   p.copy(last);last.setFromMatrixPosition(root.matrixWorld);goes.subVectors(last,p).multiplyScalar(1/dt);pin.copy(last);up.set(0,0,1).transformDirection(root.matrixWorld)
+   const move=[last.x-p.x,last.y-p.y,last.z-p.z] as const,gone=[goes.x,goes.y,goes.z] as const
+   // Behind the head the air is torn, and the rosette itself stands in it.
+   const air=[.5*goes.x+.5*wind[0],.5*goes.y,.5*goes.z+.5*wind[1]] as const,rel=Math.hypot(goes.x-air[0],goes.z-air[2]),torn={clock:t+3,whirl:.55*rel/Math.max(.3,Math.hypot(...air)),size:.30}
+   cords.forEach((c,k)=>{
+    const [,,z]=bands[k]
+    if(!flies){
+     // From where the swinging piece has them.
+     hang.updateWorldMatrix(false,false);const at:number[]=[];for(let j=0;j<=steps;j++)at.push(...p.fromArray(sewn,3*(3*(k*(steps+1)+j)+1)).applyMatrix4(hang.matrixWorld).sub(pin).toArray());c.begin(at,satin_,gone);return
+    }
+    world(p.set((k?-1:1)*.004,-.004,z));const d=.0015-.003*k
+    c.step(dt,{ends:[[p.x+move[0],p.y+move[1],p.z+move[2]],undefined],goes:gone,wind:air,torn:{...torn,clock:torn.clock+7*k},plane:{up:[up.x,up.y,up.z],at:up.dot(p)-.006+d+up.dot(goes)*dt},shift:move})
+   })
+   if(!flies){flies=true;hang.rotation.set(0,0,0)}
+   draw()
   },
   drop(){head.remove(root);front.geometry.dispose();ribbons.geometry.dispose();cloth.dispose()}}
 }

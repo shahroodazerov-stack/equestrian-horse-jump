@@ -15,7 +15,10 @@ struct Leather {
   f32 rub = .35f;    // friction there. Leather on a summer coat .35, on grass .6
   f32 clings = .6f;
   f32 inner = 1.2f; // of its own movement it loses this share in a second, beside what the air takes
+  f32 broad = .02f; // to the air
+  f32 slips = 1;    // of what the air does across it, so much it does along it. A band of silk .1
 };
+// The whirls of around.wind are felt where its clock runs (seconds above nought): a rein is too heavy for them, a ribbon lives by them.
 class Cord {
  public:
   // Through these places, as long as the way between them is.
@@ -33,6 +36,10 @@ class Cord {
   // All of it as fast as this, before the first step. None is at rest.
   void go(Span<const Vec3> speed);
   void step(f32 dt, int steps, const Around& around);
+  // From here on this long, all of it alike: somebody lets rope run through the hand.
+  void lengthen(f32 all);
+  // The same cord counted from another place, for one that travels far.
+  void shift(Vec3 by);
 
   explicit Cord(Allocator& from) : keep_(from) {}
 
