@@ -237,6 +237,21 @@ def cypress_shoot(r):
     s.leaf(main[-1], [0, 1, 0], [0, 0, 1], .20); s.leaf(main[-2], [.1, 1, 0], [.4, 0, 1], .19); return s
 
 
+def cushion_shoot(r):
+    """An old cypress from twenty paces: not feathers but cushions. Short plumes, none longer than a finger, stand in all
+    directions along many small twigs, and between them one sees into the dark."""
+    s = Shoot(r); main = s.twig([0, 0, 0], [0, 1, 0], r.uniform(.66, .80), .008, .12, 10)
+    for i in range(1, 11):
+        for q in (-1, 1, -.45, .45):
+            if r.random() < .12: continue
+            a = np.radians(r.uniform(16, 64)); L = (.42 - .030 * i) * r.uniform(.5, 1.2); k = s.twig(main[i - 1], [q * np.sin(a) + r.normal() * .1, np.cos(a), r.normal() * .4], L, .003, .10, 4)
+            for j in range(5):
+                d = unit(k[min(4, j + 1)] - k[max(0, j - 1)] + r.normal(size=3) * .02)
+                for g in (-1, 1): s.leaf(k[j], d + [g * .55 + r.normal() * .2, 0, r.normal() * .35], [r.normal() * .5, r.normal() * .3, 1], .092 * r.uniform(.7, 1.3))
+            s.leaf(k[-1], [q * .3, 1, 0], [r.normal() * .3, 0, 1], .10)
+    s.leaf(main[-1], [0, 1, 0], [0, 0, 1], .11); return s
+
+
 def giant_shoot(r):
     """A tree of the canopy: stout twigs, long leathery leaves in whorls at their ends, the youngest upright and pale."""
     s = Shoot(r); main = s.twig([0, 0, 0], [0, 1, 0], r.uniform(.60, .72), .010, .16, 6)
@@ -423,7 +438,9 @@ class Grown:
             elif g['tiers'] == 'flame':                                              # a cypress: every bough turns up at once and lies against the stem
                 stem = n; lump = r.random(4) * 6; N = g['boughs']
                 for i in range(N):
-                    u = (i + r.random()) / N; y0 = g['low'] + (H * .955 - g['low']) * u; a = i * 2.39996 + r.normal() * .3; full = min(1., .55 + 3.6 * u) * (1.02 - u) ** g.get('taper', .52) * (1 + .13 * np.sin(a * 2 + y0 * .9 + lump[0]) + .10 * np.sin(a * 3 - y0 * 1.7 + lump[1])) * r.uniform(1 - g['ragged'], 1.08); R_ = W / 2 * full; e = np.array([np.cos(a), 0, np.sin(a)]); l = (1.5 + 1.5 * (1 - u)) * r.uniform(.7, 1.15); l = min(l, H - y0 - .1); b = X[int(np.argmin(np.abs(X[:stem, 1] - y0)))].copy(); last = int(np.argmin(np.abs(X[:stem, 1] - y0))); way = lambda t: b + e * R_ * min(1., t * 1.5) ** .75 + np.array([0, l * t ** 1.15, 0])
+                    u = (i + r.random()) / N; y0 = g['low'] + (H * .955 - g['low']) * u; a = i * 2.39996 + r.normal() * .3; full = min(1., .55 + 3.6 * u) * (1.02 - u) ** g.get('taper', .52) * (1 + .13 * np.sin(a * 2 + y0 * .9 + lump[0]) + .10 * np.sin(a * 3 - y0 * 1.7 + lump[1])) * r.uniform(1 - g['ragged'], 1.08); R_ = W / 2 * full; e = np.array([np.cos(a), 0, np.sin(a)]); l = (1.5 + 1.5 * (1 - u)) * r.uniform(.7, 1.15); l = min(l, H - y0 - .1)
+                    if g.get('point'): l = min(l, (H - y0) * r.uniform(.45, 1.)); R_ *= min(1., max(.10, (1.02 - (y0 + l * .9 - g['low']) / (H - g['low'])) / g['point'])) ** .75   # not every bough reaches the top, and what does lies close to the leader
+                    b = X[int(np.argmin(np.abs(X[:stem, 1] - y0)))].copy(); last = int(np.argmin(np.abs(X[:stem, 1] - y0))); way = lambda t: b + e * R_ * min(1., t * 1.5) ** .75 + np.array([0, l * t ** 1.15, 0])
                     for t in (.33, .66, 1.): n = walk(X, par, D, L, n, last, way(t), .25, g['crook'], .2); last = n - 1
                     P.append(way(1.))
                     for t in np.linspace(.22, 1.05, max(3, int(round(l / g['gap'])))): Q.append(way(t) + side_(e) * r.normal() * .16 * full + e * .02); S.append(g['clump']); B.append(i)
@@ -916,9 +933,9 @@ SPECIES = {
     'roman1': dict(roman, height=16.5, width=16.5, bole=7.4, low=11.2, lead=.54, trunk=.37, boughs=40, lean=(-1.1, .9), seed=313, bough=1.55),
     'roman2': dict(roman, height=23.0, width=11.0, bole=15.2, low=18.6, lead=.70, trunk=.28, boughs=22, lean=(2.4, 1.2), seed=367, crook=.09, holes=.10, ragged=.20, sprays=4900),
     'roman3': dict(roman, height=13.0, width=10.5, bole=5.2, low=8.4, lead=.52, trunk=.23, boughs=20, lean=(-.6, -.5), seed=331, bough=1.3, sprays=5200),
-    'cypress4': dict(cypress, taper=.86, height=17.5, width=5.6, bole=1.0, low=.6, lead=.975, trunk=.36, boughs=230, lean=(.3, -.2), seed=337, ragged=.24, sprays=8600, size=.56, clump=.24, limbs=7600, base=5400),
-    'cypress5': dict(cypress, taper=.62, height=17.5, width=2.3, bole=.5, low=.3, lead=.985, trunk=.24, boughs=170, lean=(.15, .1), seed=347, sprays=5200, size=.48, ragged=.14, limbs=6000),
-    'cypress6': dict(cypress, taper=.80, height=15.0, width=3.7, bole=.7, low=.4, lead=.98, trunk=.26, boughs=180, lean=(-.2, .1), seed=349, sprays=7200, ragged=.19, size=.50, clump=.18),
+    'cypress4': dict(cypress, sheet='cupressus', shoot=cushion_shoot, point=.20, gap=.27, taper=.86, height=17.5, width=5.6, bole=1.0, low=.6, lead=.975, trunk=.36, boughs=230, lean=(.3, -.2), seed=337, ragged=.24, sprays=11600, size=.44, clump=.24, limbs=7600, base=5400),
+    'cypress5': dict(cypress, sheet='cupressus', shoot=cushion_shoot, point=.12, gap=.28, taper=.62, height=17.5, width=2.3, bole=.5, low=.3, lead=.985, trunk=.24, boughs=170, lean=(.15, .1), seed=347, sprays=7600, size=.36, ragged=.14, limbs=6000),
+    'cypress6': dict(cypress, sheet='cupressus', shoot=cushion_shoot, point=.15, gap=.28, taper=.80, height=15.0, width=3.7, bole=.7, low=.4, lead=.98, trunk=.26, boughs=180, lean=(-.2, .1), seed=349, sprays=9800, ragged=.19, size=.40, clump=.18),
     # La Baule: the old one that shows over the bank, a tall cone with two leaders and a broad young one, both dense to the ground.
     'monterey0': dict(monterey, height=19.0, width=17.5, bole=4.6, low=5.6, lead=.93, trunk=.62, boughs=58, lean=(1.2, -.6), seed=521, crook=.075, cone=.34, stop=.95, drop=-.06, gap=.60, clump=.44, twigs=4.2, side=.26, short=.26, miss=.20, ragged=.30, flat=.32, size=.92, holes=.06),
     'monterey1': dict(monterey, height=20.0, width=11.0, bole=1.6, low=2.4, lead=.70, fork=.62, trunk=.46, boughs=92, lean=(-.8, .5), seed=523, cone=.62, side=.28, short=.30, holes=.08),
