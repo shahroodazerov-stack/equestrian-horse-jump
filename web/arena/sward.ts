@@ -9,8 +9,16 @@ import {leafShader,swardUniforms,turfAt,turfUniforms} from '../nature/show-turf'
 const {max,min,hypot}=Math
 const noise=`float gh2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
  float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh2(i),gh2(i+vec2(1.,0.)),f.x),mix(gh2(i+vec2(0.,1.)),gh2(i+1.),f.x),f.y);}`
+// Where the turf of a slope is gone is asked here too, by the mesh that sinks there and by the grass that hangs over its edge,
+// so this noise has to come out alike on the card and on paper: no sine in it.
+const even=`float gh3(vec2 p){vec3 a=fract(p.xyx*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
+ float gm(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh3(i),gh3(i+vec2(1.,0.)),f.x),mix(gh3(i+vec2(0.,1.)),gh3(i+1.),f.x),f.y);}`
+const part=(v:number)=>v-Math.floor(v),spot=(x:number,y:number)=>{let a=part(x*.1031),b=part(y*.1031),c=a;const d=a*(b+33.33)+b*(c+33.33)+c*(a+33.33);a+=d;b+=d;c+=d;return part((a+b)*c)}
+const drift=(x:number,y:number)=>{const i=Math.floor(x),j=Math.floor(y);let u=x-i,v=y-j;u*=u*(3-2*u);v*=v*(3-2*v);const a=spot(i,j)+(spot(i+1,j)-spot(i,j))*u,b=spot(i,j+1)+(spot(i+1,j+1)-spot(i,j+1))*u;return a+(b-a)*v}
+export const bareAt=(scar:readonly [number,number,number,number],x:number,z:number)=>1-hypot((x-scar[0])/scar[2],Math.abs((z-scar[1])/scar[3])**1.6)+.62*(drift(x*.55+2,z*.8+2)-.5)+.44*(drift(x*2.3,z*2.3)-.5)
+export {drift}
 // Bare earth in the slope where hooves come down, clods below it. c is the colour so far, tuft and bare_ as in both programs.
-const scarred=(scar:readonly [number,number,number,number],earth=false)=>`{vec2 o=(at3.xz-vec2(${scar[0].toFixed(2)},${scar[1].toFixed(2)}))/vec2(${scar[2].toFixed(2)},${scar[3].toFixed(2)});float s=1.-length(vec2(o.x,pow(abs(o.y),1.6)))+.62*(gn(at3.xz*vec2(.55,.8)+2.)-.5)+.44*(gn(at3.xz*2.3)-.5)+.24*(tuft-.5),open_=smoothstep(.0,.22,s),clod=gn(at3.xz*vec2(2.2,5.))*.5+gn(at3.xz*vec2(7.,13.))*.3+gn(at3.xz*23.)*.2,slide=gn(vec2(at3.x*3.4,at3.z*.55));c=mix(c,bare_*${earth?'bare_soil':'(.42+.62*clod+.30*slide)'}*mix(.62,1.,smoothstep(.1,.5,s)),open_);grain=mix(grain,clod,open_);${earth?'scar_=open_;':''}}`
+const scarred=(scar:readonly [number,number,number,number],earth=false)=>`{vec2 o=(at3.xz-vec2(${scar[0].toFixed(2)},${scar[1].toFixed(2)}))/vec2(${scar[2].toFixed(2)},${scar[3].toFixed(2)});float s=1.-length(vec2(o.x,pow(abs(o.y),1.6)))+.62*(gm(at3.xz*vec2(.55,.8)+2.)-.5)+.44*(gm(at3.xz*2.3)-.5)+.24*(tuft-.5),open_=smoothstep(.0,.22,s),clod=gn(at3.xz*vec2(2.2,5.))*.5+gn(at3.xz*vec2(7.,13.))*.3+gn(at3.xz*23.)*.2,slide=gn(vec2(at3.x*3.4,at3.z*.55));c=mix(c,bare_*${earth?'bare_soil':'(.42+.62*clod+.30*slide)'}*mix(.62,1.,smoothstep(.1,.5,s)),open_);grain=mix(grain,clod,open_);${earth?'scar_=open_;':''}}`
 // Mown on the level, long and darker where it is steep. bare shows soil or rock through it. shade: how light it is, 1 as the lawn of its country.
 // long: 0 mown, 1 grass that is left to grow, in tufts that fall over each other and hide the light from one another.
 // scar: x, z and the half widths of a place where hooves have left nothing but earth.
@@ -22,7 +30,7 @@ export function turfed(region:string,{bare=0x9a8a68,wild=.35,mown=0,shade=1,like
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,{pic:{value:pic??null},lean:{value:lean??null},lawn_:{value:new T.Color(lawn??r.lawn)},field_:{value:new T.Color(field??r.field)},bare_:{value:new T.Color(bare)}})
   s.vertexShader='varying vec3 at3,n3;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nat3=(modelMatrix*vec4(transformed,1.)).xyz;n3=normalize(mat3(modelMatrix)*normal);')
-  s.fragmentShader=`varying vec3 at3,n3;uniform sampler2D pic,lean;uniform vec3 lawn_,field_,bare_;${noise}\nvec2 tilt_;float deep_;\n`+s.fragmentShader.replace('#include <map_fragment>',`{
+  s.fragmentShader=`varying vec3 at3,n3;uniform sampler2D pic,lean;uniform vec3 lawn_,field_,bare_;${noise}${scar?even:''}\nvec2 tilt_;float deep_;\n`+s.fragmentShader.replace('#include <map_fragment>',`{
    // Laid along the slope, so that a steep face is not drawn out.
    vec2 q=vec2(at3.x+at3.z*.31,at3.z*.95-at3.x*.31-at3.y*1.25);float away=smoothstep(25.,120.,length(vViewPosition)),steep=smoothstep(.93,.62,n3.y);
    // The photograph is laid larger the farther away the ground is, each size running into the next: so grass has a grain at every
@@ -56,7 +64,7 @@ function slope(place:string,{bare,wild,scar,long}:{bare:number,wild:number,scar?
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,{...swardUniforms,turfGreen:turf.turfGreen,turfPale:turf.turfPale,turfWay:turf.turfWay,bare_:{value:new T.Color(bare)},trail_:{value:scan('trail')??null},trailLean_:{value:scan('trail-n')??null}})
   s.vertexShader='varying vec3 at3,n3;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nat3=(modelMatrix*vec4(transformed,1.)).xyz;n3=normalize(mat3(modelMatrix)*normal);')
-  s.fragmentShader=s.fragmentShader.replace('void main() {',`varying vec3 at3,n3;uniform sampler2D swardMap,swardLean,swardWide;uniform vec4 turfWay;uniform vec3 turfGreen,turfPale,bare_;${earth?'uniform sampler2D trail_,trailLean_;vec3 bare_soil;float scar_=0.;':''}${noise}
+  s.fragmentShader=s.fragmentShader.replace('void main() {',`varying vec3 at3,n3;uniform sampler2D swardMap,swardLean,swardWide;uniform vec4 turfWay;uniform vec3 turfGreen,turfPale,bare_;${earth?'uniform sampler2D trail_,trailLean_;vec3 bare_soil;float scar_=0.;':''}${noise}${scar?even:''}
    vec2 turn(vec2 p,vec2 r){return vec2(p.x*r.x+p.y*r.y,p.y*r.x-p.x*r.y);}vec2 back(vec2 p,vec2 r){return vec2(p.x*r.x-p.y*r.y,p.y*r.x+p.x*r.y);}
    ${leafShader(true)}
    float open_=1.,glow_=0.;void main() {`).replace('#include <map_fragment>',`{
@@ -80,9 +88,13 @@ function slope(place:string,{bare,wild,scar,long}:{bare:number,wild:number,scar?
    float tall_=clamp(.75*wild_+.55*steep,0.,1.);c*=mix(1.,.52+.90*tuft,tall_*(1.-.5*smoothstep(.05,.3,px)))*mix(vec3(1.),vec3(.78,.86,.94),steep);
    ${long?`{vec2 w=vec2(at3.x*1.0,at3.y*1.9-at3.z*.8);float a=gn(w*vec2(5.2,2.1))*.5+gn(w*vec2(13.,4.6)+3.)*.32+gn(w*vec2(29.,9.)+7.)*.18,o=gn(w*.9+5.);c*=mix(1.,.34+1.22*a+.26*(o-.5),${long.toFixed(2)});c=mix(c,c*vec3(1.32,1.10,.72),smoothstep(.55,.8,a)*.5*${long.toFixed(2)});}`:''}
    float worn=smoothstep(.66,.9,gn(q*.37+3.)+.25*steep+.12*(tuft-.5));c=mix(c,bare_*(.7+.5*tuft)*mix(1.,grain_,.4),worn*.3);
-   ${scar?`float grain=1.;{${earth?`// Photographed earth, laid down the slope: washed out in runs, with the slides of hooves in it and the roots of the turf along its edge.
-    vec2 e_=vec2(at3.x,at3.z*.86-at3.y*.9),w_=vec2(gn(e_*1.3),gn(e_*1.3+9.))*.22;vec3 a_=texture2D(trail_,e_*.71+w_).rgb/vec3(.244,.149,.084),b_=texture2D(trail_,e_.yx*.29+.4).rgb/vec3(.244,.149,.084);
-    float run_=gn(vec2(e_.x*6.3+w_.x*2.,e_.y*.35)),fine_=gn(vec2(e_.x*19.+w_.x*5.,e_.y*1.3)+7.),step_=gn(e_*vec2(1.7,4.1)+4.),hoof_=gn(e_*vec2(5.2,6.6)+11.);bare_soil=pow(a_,vec3(.38))*mix(vec3(1.),b_,.30)*(.36+.40*run_+.24*fine_)*(.78+.34*step_)*(1.-.40*smoothstep(.62,.86,hoof_))*(.86+.24*gn(e_*14.));tilt_=(texture2D(trailLean_,e_*.71+w_).xy*2.-1.)*1.3+vec2(run_-.5,step_-.5)*.8;`:''}}`+scarred(scar,earth):''}
+   ${scar?`float grain=1.;{${earth?`// Photographed earth, dry and crumbling: two sizes of it laid askew over each other, so that nothing repeats, damp where the
+    // sun has not been, and shallow runs where the horses have come down.
+    vec2 e_=vec2(at3.x,at3.z*.86-at3.y*.9),r_=vec2(e_.x*.8-e_.y*.6,e_.x*.6+e_.y*.8),w_=vec2(gn(r_*1.1)+.5*gn(r_*2.7+4.),gn(r_*1.1+9.)+.5*gn(r_*2.7+13.))-.75;
+    vec3 mean_=vec3(.244,.149,.084),a_=texture2D(trail_,r_*.62+w_*.10).rgb/mean_,b_=texture2D(trail_,vec2(-r_.y,r_.x)*.23+.4).rgb/mean_,d_=texture2D(trail_,vec2(r_.y,-r_.x)*1.7+w_*.16).rgb/mean_;
+    float lump_=gn(r_*2.6+w_*1.6)*.6+gn(r_*6.3+w_*3.)*.4,run_=gn(vec2(e_.x*2.3+w_.x*2.4,e_.y*.5+w_.y));
+    bare_soil=pow(a_,vec3(.60))*mix(vec3(1.),b_,.34)*mix(vec3(1.),pow(d_,vec3(.7)),.45)*(.60+.36*lump_+.20*run_)*mix(vec3(.72,.68,.64),vec3(1.10,1.09,1.06),smoothstep(.26,.70,gn(r_*.55+3.)+.3*w_.x));
+    vec2 l_=(texture2D(trailLean_,r_*.62+w_*.10).xy*2.-1.)*1.5;tilt_=vec2(l_.x*.8+l_.y*.6,-l_.x*.6+l_.y*.8)+w_*.5;`:''}}`+scarred(scar,earth):''}
    diffuseColor.rgb=c;open_=clamp(leafOpen*.70,0.,1.)*mix(1.,.72+.28*tuft,tall_);glow_=max(0.,-along_)*(1.-eye.y*eye.y);tilt_=${earth?'mix(leafLean*.42,tilt_,scar_)':'leafLean*.42'};}`)
    .replace('float open_=1.','vec2 tilt_=vec2(0.);float open_=1.')
    .replace('#include <normal_fragment_maps>','{float fine=1.-.35*smoothstep(12.,60.,length(vViewPosition));normal=normalize(normal+mat3(viewMatrix)*vec3(tilt_.x*fine,0.,-tilt_.y*fine)*.62);}')
