@@ -2,13 +2,19 @@
 // bedding plants. One garden is one craft mesh and one mesh of leaves for the whole ring.
 import * as T from 'three'
 import type {Corner} from '../../../content/small'
-import {Craft,M,type Mat} from '../fences-craft'
+import {Craft,M,type Mat,type P3} from '../fences-craft'
 import {ball,clipped,cone,finish,type G} from '../planters'
 import {Leaves,type Sprig} from '../planters-leaves'
 import {comeTo} from '../wear'
 const {hypot,atan2,round,max,PI,sin,cos,sqrt}=Math
-const green=()=>M('hedge',0x4e6326,{rough:.7,wear:0}),soil=M('soil',undefined,{wear:0})
-export type Bloom={leaf:Sprig,flower:Sprig,tints:readonly number[],h:number,s:number}
+// The leaves that belong to a flower, where they are not those of the row.
+const leaves:Partial<Record<Sprig,Sprig>>={lavenders:'lavender',hydrangeas:'broad',roses:'rose',petunias:'rhodo',dahlias:'rose',marigolds:'moss',salvia:'rose'}
+// Half as wide as one head is, in metres.
+const sizes:Partial<Record<Sprig,number>>={marigolds:.034,geraniums:.046,petunias:.040,dahlias:.050,hydrangeas:.085,roses:.044,rhodos:.06}
+const leafy=[0xffffff,0xe4f0d2,0xd2dcc4].map(c=>new T.Color(c))
+const green=()=>M('hedge',0x4e6326,{rough:.7,wear:0}),soil=M('soil',0x4a382a,{wear:0})
+// `flower` may be one kind for each tint.
+export type Bloom={leaf:Sprig,flower:Sprig|readonly Sprig[],tints:readonly number[],h:number,s:number}
 export function garden(site:number,low:boolean,seed=1){
  comeTo(site)
  const k=new Craft(low,site+seed),l=new Leaves(low,site+seed),g:G={k,l,size:'bed',site,paint:[0x888888,0x888888,0x888888],d:[],r:l.r}
@@ -32,11 +38,21 @@ export function garden(site:number,low:boolean,seed=1){
    const x0=Math.min(...p.map(q=>q[0])),x1=max(...p.map(q=>q[0])),z0=Math.min(...p.map(q=>q[1])),z1=max(...p.map(q=>q[1])),inside=(x:number,z:number)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [a,b]=p[i],[d,e]=p[j];if(b>z!==e>z&&x<(d-a)*(z-b)/(e-b)+a)c=!c}return c}
    const pos:number[]=[],nor:number[]=[],idx:number[]=[];for(const q of v){pos.push(q.x,y+.05,q.y);nor.push(0,1,0)}for(const [a,b,c] of T.ShapeUtils.triangulateShape(v,[]))idx.push(a,c,b)
    k.raw(soil,pos,nor,idx)
-   const gap=(o.gap??.26)*(low?1.7:1),tints=o.tints.map(c=>new T.Color(c));let i=0
+   const gap=(o.gap??.26)*(low?1.7:1),tints=o.tints.map(c=>new T.Color(c)),D:P3=[0,0,0];let i=0
    for(let x=x0+gap/2;x<x1;x+=gap)for(let z=z0+gap/2;z<z1;z+=gap){const X=x+(l.r()-.5)*gap*.8,Z=z+(l.r()-.5)*gap*.8;i++;if(!inside(X,Z))continue
     // Clumps: the colour changes slowly over the bed.
-    const u=.5+.5*sin(X*1.3+2.2*sin(Z*.8))*cos(Z*1.7-X*.4),c=tints[Math.min(tints.length-1,Math.floor(u*tints.length))],h=o.h*(.8+.4*l.r())
-    l.tuft(o.leaf,X,y+.03,Z,o.s*1.5,h,low?2:3,{ao:.85});l.dome(o.flower,[X,y+h*.62,Z],[o.s*.62,h*.45,o.s*.62],low?3:6,o.s*.42,{from:.05,bloom:true,tints:[c],shade:.6})}
+    const u=.5+.5*sin(X*1.3+2.2*sin(Z*.8))*cos(Z*1.7-X*.4),of=Math.min(tints.length-1,Math.floor(u*tints.length)),c=tints[of],kind=typeof o.flower==='string'?o.flower:o.flower[of%o.flower.length],h=o.h*(.78+.4*l.r()),R=gap*.62,a0=6.3*l.r()
+    // One plant is a cushion: leaves that look outward and up, darker towards the soil, and the heads just out of them.
+    const leaf=leaves[kind]??o.leaf,small=leaf==='geranium'?.62:.74
+    if(leaf==='lavender')l.tuft(leaf,X,y+.02,Z,o.s*1.1,h*.72,low?2:3,{ao:.8})
+    else for(let j=0,m=low?2:8;j<m;j++){const a=a0+j*2.39996,up=j?.35+.6*l.r():1.4,q=j?R*(.45+.65*l.r()):0,s=o.s*(low?1.3:small)*(.8+.35*l.r());D[0]=cos(a);D[1]=up;D[2]=sin(a)
+     l.face(leaf,X+q*cos(a),y+h*(j?.18+.52*l.r():.72),Z+q*sin(a),D,s,6.3*l.r(),{ao:j?.50+.34*l.r():.88,n:[D[0]*.5,.85,D[2]*.5],sway:.2,tint:leafy[(i+j)%3]})}
+    const spike=kind==='salvia'||kind==='lavenders'
+    for(let j=0,m=spike?low?2:4:low?3:8;j<m;j++){const a=a0+1.1+j*2.39996,q=R*1.12*sqrt((j+.4)/m)*(.8+.4*l.r()),deep=l.r(),X_=X+q*cos(a),Z_=Z+q*sin(a),Y_=y+h*(1-.36*(q/R)**2-.12*deep);D[0]=.6*cos(a)+.5*(l.r()-.5);D[1]=1;D[2]=.6*sin(a)+.5*(l.r()-.5)
+     const n:P3=[D[0]*.5,.85,D[2]*.5],ao=.97-.32*deep
+     // Spikes stand on their foot between the leaves, single heads lie on them.
+     if(spike){const s=o.s*(low?1.1:.76)*(.8+.4*l.r());l.card(kind,X_,Y_-s*.55,Z_,s,s,{yaw:a+(l.r()-.5),roll:(l.r()-.5)*.5,pitch:-.35*l.r(),bloom:true,sway:.3,tint:c,ao,n})}
+     else l.head(kind,X_,Y_,Z_,D,(sizes[kind]??.03)*(low?1.6:1)*(.72+.5*l.r()),{bloom:true,sway:.25,tint:c,ao,n})}}
   },
   end(root:T.Object3D){const to=new T.Group();to.name='Flower border';root.add(to);finish(to,site,k,l,low,false);return to}
  }

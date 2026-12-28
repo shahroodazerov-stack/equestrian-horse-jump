@@ -7,15 +7,17 @@ import {coursesAt,stops,visit} from '../../content/circuit'
 import {floorAt,inside,roomAt} from '../../content/small'
 import {loadSkies} from '../../web/sky-atlas'
 await Promise.all([backlot(),loadSkies()])
-const {venue}=await import('../../web/venue')
+const {venue}=await import('../../web/venue'),{Print}=await import('../../web/arena/parts')
 const only=process.argv[2]?.split(',').map(Number),{max,min}=Math
 
 // A pond, a bank or old trees stay where they are: the builder of the course goes round them.
 for(const site of stops.keys()){
  const f=floorAt(site);if(!f.outline)continue
  for(const c of coursesAt(site)){
-  for(const p of c.route)assert(roomAt(f,p[0],-p[1])>.8,`${c.id} leads through something at ${p.map(v=>v.toFixed(1))}`)
-  for(const g of c.g)assert(roomAt(f,g.p[0],-g.p[1])>2,`${c.id}: fence ${g.num} stands in something`)
+  // Whoever built the course over the water of the ring jumps it: that one is no obstacle then.
+  const over={...f,isles:f.isles?.filter(([x,z])=>!c.g.some(g=>g.k===2&&Math.hypot(g.p[0]-x,-g.p[1]-z)<6.5))}
+  for(const p of c.route)assert(roomAt(over,p[0],-p[1])>.8,`${c.id} leads through something at ${p.map(v=>v.toFixed(1))}`)
+  for(const g of c.g)assert(roomAt(over,g.p[0],-g.p[1])>2,`${c.id}: fence ${g.num} stands in something`)
  }
 }
 let n=0
@@ -34,6 +36,7 @@ for(const site of stops.keys()){
    // The leaves of the gate stand open into the ring.
    if(low<2.4&&high>.5&&!(mz>55&&Math.abs(mx-f.gate)<5)&&inside(f,mx,mz)>2.2&&!(f.isles??[]).some(([a,b,r])=>Math.hypot(a-mx,b-mz)<r+2.6)&&!things.some(t=>Math.hypot(t.x-mx,t.z-mz)<t.r+2.6))wrong.set(name,[mx,mz])}
  })
+ assert.deepEqual(Print.lost.splice(0),[],`${at}: these signs found no room on their sheet and hang there grey`)
  assert(triangles>2000,`${at}: there are no stands`);assert(!wrong.size,`${at}: ${[...wrong].map(([k,p])=>`${k} at ${p.map(v=>v.toFixed(1))}`).join(', ')} stands on the lawn`)
  for(const o of things)assert(inside(f,o.x,o.z)-o.r>-.5,`${at}: something grows in the rail at ${o.x.toFixed(1)}, ${o.z.toFixed(1)}`)
  n++

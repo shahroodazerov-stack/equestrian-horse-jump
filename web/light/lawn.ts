@@ -21,14 +21,14 @@ export type Lawn={
  dry?:readonly [Three,number]
 }
 const row=(sun:number,shade=1.1):Lawn=>({toward:[.50*sun,.50*sun,.60*sun],away:[1.42*sun,1.36*sun,1.36*sun],shade,tips:.70})
-// Aachen and Hamburg are seen against the sun from the side, and Dublin and Hickstead lie under bright stands and cloud, for
-// which the lens closes.
+// Aachen is seen against the sun from the side; Dublin, Hickstead and Hamburg lie under bright stands and cloud, for which
+// the lens closes a little.
 export const lawns:Record<string,Lawn>={
  aachen:row(.95),
- hamburg:row(.77),
+ hamburg:row(1.10,1.5),
  labaule:{...row(1.12,1.12),dry:[[1.42,1.12,1.3],.20]},
- dublin:row(1.30,1.2),
- hickstead:row(1.25),
+ dublin:row(1.17,1.15),
+ hickstead:row(1.13),
  falsterbo:row(1),
  chantilly:{...row(1.12,1.15),dry:[[2.05,1.36,2.0],.66]}
 }

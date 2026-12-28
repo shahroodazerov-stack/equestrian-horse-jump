@@ -32,11 +32,11 @@ const ecuries:Floor={...drawn(40,[[-50,60],[-50,-90.7],[50,-90.7],[50,60]]),tigh
 // Traced from an aerial photograph that was turned until the gate side lay below. The far end is a bow.
 const hauptstadion=drawn(51,[[-61,60],[-61,-42],[-58,-51],[-53,-58.5],[-46,-64.5],[-37,-70],[-26,-75],[-14,-78],[-1,-79.2],[12,-78.6],[24,-76.2],[35,-72],[45,-65.5],[53,-57.5],[59.5,-48],[62,-41],[62,60]],
  // The pond, the leaves of box, the two long hedges before the bow.
- [[-31,-37,8.5],[-31,-28,7.5],[-31,-19,6.5],[-31,-12.5,4.5],[-30,25,8.6],[-6,-60.7,5],[2,-61.2,5],[10,-61.8,5]])
-// The International Ring of Spruce Meadows: eleven corners, the clock tower at the far end. In it four cottonwoods
+ [[-31,-37,8.5],[-31,-28,7.5],[-31,-19,6.5],[-31,-12.5,4.5],[-30,25,8.6],[-4,-60.6,5.5],[3,-61.2,5],[9.6,-61.7,5]])
+// The International Ring of Spruce Meadows: eleven corners, the horses come in under the clock tower. In it four cottonwoods
 // in two groups, the gazebo of the judges, and two old runs of split rail.
-const spruceMeadows=drawn(-22.5,[[-27,60],[-48,45],[-55.4,-17.9],[-57,-21.1],[-46.9,-84.4],[-43.9,-94.6],[-10.4,-109.6],[37.5,-109.6],[53.3,-96],[53.3,-7.2],[50,3.4],[41.6,21.5],[22.4,47.1],[11.7,60]],
- [[-24.6,-35.4,7],[-25.2,-15.2,6.8],[3.2,-25,5.2],[14.6,28.2,7],[20.4,28,7],[17.2,22.4,6]])
+const spruceMeadows=drawn(4.8,[[-37.5,60],[-53.3,46.4],[-53.3,-42.4],[-50,-53],[-41.6,-71.1],[-22.4,-96.7],[-11.7,-109.6],[27,-109.6],[48,-94.6],[55.4,-31.7],[57,-28.5],[46.9,34.8],[43.9,45],[10.4,60]],
+ [[24.6,-14.2,7],[25.2,-34.4,6.8],[-3.2,-24.6,5],[-14.6,-77.8,7],[-20.4,-77.6,7],[-17.2,-72,6]])
 // The Main Arena in Dublin with the way in beside the clock tower: two hundred metres long, all four corners round.
 // In it the bed with the flags before the box of honour, and near the gate the old bank between its hedges.
 const ballsbridge=drawn(30,[[-1,60],[-10,56.5],[-20,49.5],[-29,41],[-36,31.5],[-36,-127],[-33.5,-134],[-28,-139.5],[-10,-144.5],[5,-148],[17,-146.5],[26,-142.5],[33.5,-136],[38,-130],[40.5,-121],[40.5,30],[38.5,45],[35,60]],
@@ -82,7 +82,8 @@ export const drawnFor=(id:string):Floor|undefined=>{const n=/^[a-z]+([13]\d\d)(?
 // they stay where the people on both sides can see them.
 export const barsIn=(f:Floor)=>Math.min(80,Math.floor(f.north))
 export const northOf=(c:Pick<Course,'id'>)=>{const f=drawnFor(c.id);return f&&barsIn(f)}
-export const floorOf=(c?:Pick<Course,'id'|'circuit'|'home'>):Floor=>{const at=c&&!c.home?c.circuit?.site:undefined;return floorAt(at!==undefined&&(roomy(floorAt(at))||own(c!.id,at))?at:undefined)}
+// A plan that nobody has carried to a venue yet still knows the ring it was measured in.
+export const floorOf=(c?:Pick<Course,'id'|'circuit'|'home'>):Floor=>{const at=c&&!c.home?c.circuit?.site:undefined,plan=c&&!c.home&&!c.circuit?drawnFor(c.id):undefined;return plan?.outline?plan:floorAt(at!==undefined&&(roomy(floorAt(at))||own(c!.id,at))?at:undefined)}
 // A hall that has become smaller has no room for the rounds that were ridden in it before.
 // They are shown in the open air, in a ring of the size they had: the same ride with the
 // same result, and another view behind it.
@@ -114,6 +115,14 @@ function within(o:readonly Corner[],x:number,z:number){
   if(b>z!==d>z&&x<a+e*(z-b)/g)odd=!odd
  }
  return odd?Math.sqrt(near):-Math.sqrt(near)
+}
+// Where the rail runs down one side of the ring, -1 the left and 1 the right, at that height of it: how far across, `d`
+// metres outside it or, below nothing, inside. Nothing where a drawn ring bends so far round that this is no side any more.
+export function flank(f:Floor,side:number,z:number,d=0):number|undefined{
+ if(!f.outline)return side*(f.half+1+d)
+ let x:number|undefined,steep=0
+ f.outline.forEach((b,i,o)=>{const a=o[(i||o.length)-1];if(a[1]>z===b[1]>z)return;const at=a[0]+(b[0]-a[0])*(z-a[1])/(b[1]-a[1]);if(x===undefined||at*side>x*side){x=at;steep=Math.abs(b[1]-a[1])/Math.hypot(b[0]-a[0],b[1]-a[1])}})
+ return x===undefined||steep<.85?undefined:x+side*d/steep
 }
 // The walk along the rail: `at` metres from the first corner, with the way out of the ring there.
 export type Step={x:number,z:number,out:Corner,along:Corner}

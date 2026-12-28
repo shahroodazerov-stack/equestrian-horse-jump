@@ -42,16 +42,16 @@ export function trees():Tree[]{
  const south_=(u:number,o:number,h:number,name:string,wide?:number)=>{const [x,z]=south(u,o);put(x,z,h,name,wide)}
  // Behind the long tent, as one sees them from the stand: two old maples, the thin crowns of the oaks, five grey poplars whose
  // heads touch, a dark pair, and then the row that ends in points, before the gap where the towers of the town show on a clear day.
- for(const [u,h,n,w,o] of [[-15,17,'oak2+',.56,-25],[-9.5,15,'maple2+',.6,-22],[-3.6,24.5,'maple1+',.56,-23.5],[3.4,23.5,'oak1+',.62,-26],[10,20.5,'maple1+',.50,-22],[15,22.5,'oak1+',.55,-27],[20.4,24.5,'poplar2',.42,-22],[25.2,25,'poplar1',.42,-24.5],[29.8,23.5,'poplar2',.44,-22.5],[34.6,22.5,'poplar1',.44,-26],[38.4,21.5,'poplar2',.46,-22.5],
-  [43.8,23.8,'poplar1',.42,-23.5],[48.6,24.6,'poplar2',.44,-26],[52.2,22.8,'poplar1',.40,-22.5],[60.2,23.5,'poplar2',.40,-23],[63.6,26,'poplar1',.38,-25.5],[68.4,25.2,'poplar2',.40,-22.5],[72.8,26.5,'poplar1',.38,-24],[77.2,24,'poplar2',.40,-26.5]] as const)south_(u,o,h,n,w)
+ for(const [u,h,n,w,o] of [[-15,17,'oak2+',.56,-25],[-9.5,15,'maple2+',.6,-22],[-3.6,24.5,'maple1+',.56,-23.5],[3.4,23.5,'oak1+',.62,-26],[10,20.5,'maple1+',.50,-22],[15,22.5,'oak1+',.55,-27],[20.4,24.5,'abele2',.42,-22],[25.2,25,'abele1',.42,-24.5],[29.8,23.5,'abele2',.44,-22.5],[34.6,22.5,'abele1',.44,-26],[38.4,21.5,'abele2',.46,-22.5],
+  [43.8,23.8,'abele1',.42,-23.5],[48.6,24.6,'abele2',.44,-26],[52.2,22.8,'abele1',.40,-22.5],[60.2,23.5,'abele2',.40,-23],[63.6,26,'abele1',.38,-25.5],[68.4,25.2,'abele2',.40,-22.5],[72.8,26.5,'abele1',.38,-24],[77.2,24,'abele2',.40,-26.5]] as const)south_(u,o,h,n,w)
  // One Lombardy poplar stands alone in the south west and is seen from every seat.
- put(66.5,-31.5,29,'poplar0',.20,'cypress')
+ put(66.5,-31.5,29,'abele0',.20,'cypress')
  // What has come up by itself along the ditch, and the young limes along the red cycle path.
  for(let i=0;i<34;i++){const u=-34+132*r(),o=-27-11*r(),h=6+7*r();if(u>79&&u<88)continue;south_(u,o,h,['maple2+','oak2+','maple1+'][floor(3*r())],.58)}
  for(let i=0;i<30;i++){const [x,z]=south(-36+130*r(),-24-13*r());if(x>82||z<-41)continue;put(x,z,1.6+2.4*r(),'bush'+[0,2][floor(2*r())],.85,'scrub')}
  for(let u=-30;u<96;u+=7.5+1.5*r())south_(u,-40.6+.6*r(),5.2+1.4*r(),'maple2+',.46)
  // The wood itself comes to within ten metres of the stand. Young trunks grew up thin in it, everything reaches for the light.
- const grow=(x0:number,z0:number,x1:number,z1:number,n:number,ok:(x:number,z:number)=>boolean,h0:number,h1:number)=>{for(let i=0;i<n;i++)for(let t=0;t<9;t++){const x=x0+(x1-x0)*r(),z=z0+(z1-z0)*r();if(!ok(x,z)||paths.some(([p,w])=>off(p,x,z)<w/2+1)||list.some(q=>q.h>6&&hypot(q.x-x,q.z-z)<4.6))continue;const h=h0+(h1-h0)*r();put(x,z,h,['maple1+','oak1+','maple2+','poplar2','oak2+','maple1+','oak1+'][floor(7*r())],.44+.16*r());break}}
+ const grow=(x0:number,z0:number,x1:number,z1:number,n:number,ok:(x:number,z:number)=>boolean,h0:number,h1:number)=>{for(let i=0;i<n;i++)for(let t=0;t<9;t++){const x=x0+(x1-x0)*r(),z=z0+(z1-z0)*r();if(!ok(x,z)||paths.some(([p,w])=>off(p,x,z)<w/2+1)||list.some(q=>q.h>6&&hypot(q.x-x,q.z-z)<4.6))continue;const h=h0+(h1-h0)*r();put(x,z,h,['maple1+','oak1+','maple2+','abele2','oak2+','maple1+','oak1+'][floor(7*r())],.44+.16*r());break}}
  for(const [x,z,h] of [[36.4,76.4,23],[24.6,72.4,21.5],[-15.4,97.3,24],[-11.7,90.3,22],[-34.4,83.6,23],[-43.6,81.5,21],[-19.1,84.4,24.5],[8,83.2,20],[-59.6,75.4,18]] as const)put(x,z,h,r()<.5?'maple1+':'oak1+',.54)
  grow(-62,81,84,103,64,(x,z)=>!(x<-60&&z<104)&&(z>81.5),17,24.5);grow(38,14,84,82,58,(x,z)=>wood(x,z)>2.2,16,23.5)
  // Elder and bramble along its edge.

@@ -4,13 +4,13 @@ import assert from 'node:assert/strict'
 import {coursesAt,stops,visit} from '../../content/circuit'
 import {lanes,treads} from '../../web/nature/treads'
 import {turfAt,turfUniforms} from '../../web/nature/show-turf'
+import {floorOf,sheetOf} from '../../content/small'
 import * as T from 'three'
 
-const w=360,h=480
 for(const site of [0,1,10]){
- const c=visit(coursesAt(site)[0],site,0,!!stops[site].sand),t=busy(),map=treads(c,7),ms=busy()-t,d=map.image.data as unknown as Uint8Array
+ const c=visit(coursesAt(site)[0],site,0,!!stops[site].sand),t=busy(),map=treads(c,7),ms=busy()-t,d=map.image.data as unknown as Uint8Array,{x:left,z:far}=sheetOf(floorOf(c)),{width:w,height:h}=map.image
  assert.equal(d.length,w*h*4);assert.deepEqual(d,treads(c,7).image.data,'Not the same twice')
- const at=(x:number,z:number,k:number)=>d[4*(Math.min(h-1,Math.max(0,Math.floor((z+60)*4)))*w+Math.min(w-1,Math.max(0,Math.floor((x+45)*4))))+k]/255
+ const at=(x:number,z:number,k:number)=>d[4*(Math.min(h-1,Math.max(0,Math.floor((z+far)*4)))*w+Math.min(w-1,Math.max(0,Math.floor((x+left)*4))))+k]/255
  // The line is ridden, and in the direction of the course. The rest of the ring is not.
  let on=0,right=0,n=0,all=0
  for(let i=8;i<c.route.length-8;i++){

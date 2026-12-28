@@ -39,7 +39,7 @@ for(let site=0;site<stops.length;site++)for(const hour of hours(site)){
  // The lane stays inside its paving, and off the rail.
  for(const g of guests)if(g.y<.1&&g.sheet!=='seated')assert(g.x>45.4&&g.x<47.8,'Someone stands in the ring or in the boards: '+g.x)
 }
-const full=stand(),at=(site:number,k:number)=>attendance(visit(groundsAt(site).at(-2)![k],site,0,stops[site].sand))
+const full=stand(),at=(site:number,k:number)=>attendance(visit(groundsAt(site)[0][k],site,0,stops[site].sand))
 assert(at(1,0)>at(1,1)&&at(2,1)>at(2,4)&&at(1,0)>.99&&at(30,0)<.7,'Attendance does not follow the class')
 // Whole parties stay away: a taken seat has company more often than by chance.
 {

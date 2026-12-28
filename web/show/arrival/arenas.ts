@@ -16,9 +16,9 @@ export const arenas:Record<string,readonly Known[]>={
   {what:'the great covered stand',at:[72,15,0],tall:30,half:60},
   {what:'the open bow of the stadium',at:[0,11,-92],tall:22,half:55}],
  Calgary:[
-  {what:'the clock tower over the gravel road',at:[-4.6,13,-115],tall:25,half:9},
-  {what:'the half-timbered clubhouses',at:[44,8,26],tall:15,half:34},
-  {what:'the long stand with the green fascia',at:[-63,5,-52],tall:9,half:34}],
+  {what:'the clock tower over the gravel road',at:[4.6,13,65.4],tall:25,half:9},
+  {what:'the half-timbered clubhouses',at:[-44,8,-75.6],tall:15,half:34},
+  {what:'the long stand with the green fascia',at:[63,5,2.4],tall:9,half:34}],
  Dublin:[
   {what:'the new stand across the lawn',at:[52,9,-49],tall:19,half:67},
   {what:'the white cloth over the Grandstand',at:[-46,11,-42],tall:18,half:60},

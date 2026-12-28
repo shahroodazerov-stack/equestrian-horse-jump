@@ -39,7 +39,7 @@ Object.assign(regions,{
  // tufts only stand in where none of these is at hand: close by they look like cotton wool.
  avenue:{palm:[],olive:['oak0+','oak1+','maple1+','oak2+','oak1+','oak0+','maple2+','oak2+'],pine:['maple2+','oak2+','pine0'],cypress:['fir1'],scrub:['bush0','bush2','small0','bush0']},
  // The wood of Kralingen, planted on the mud of the harbour between the wars: maples and oaks grown up fast and thin, poplars where it is wettest.
- kralingen:{palm:[],olive:['maple1+','oak1+','poplar2','maple2+','oak2+','maple1+','poplar1','oak1+'],pine:['maple2+','oak2+'],cypress:['poplar0'],scrub:['bush0','bush2','small0','bush0']},
+ kralingen:{palm:[],olive:['maple1+','oak1+','abele2','maple2+','oak2+','maple1+','abele1','oak1+'],pine:['maple2+','oak2+'],cypress:['abele0'],scrub:['bush0','bush2','small0','bush0']},
  // The Swiss plateau: oak and maple with spruce among them, and slim trees along the roads.
  mittelland:{palm:[],olive:['oak1+','maple1+','oak2+','spruce0','maple2+','oak0+','maple1+'],pine:['spruce0','spruce1','spruce0'],cypress:['cypress2','cypress3'],scrub:['bush0','bush2','small0','bush0']},
  // Sussex: hedgerow oaks and field maples, and the birches that hang over the ditches at Hickstead.
@@ -57,7 +57,7 @@ export function palette(site:number|string,field:boolean){
 // another dye on the same picture: first gold on a birch in summer, dark red on
 // a maple or an oak in autumn.
 const plain=(n:string)=>n.replace(/[+!]$/,'')
-export const borrowed=(site:string)=>[...new Set(Object.values(regions[site]??parkland).flat().filter(n=>n.endsWith('+')||/^(maple|oak|spruce|birch[12]|stone[23]|roman|monterey|poplar|cypress[2-6])/.test(n)))]
+export const borrowed=(site:string)=>[...new Set(Object.values(regions[site]??parkland).flat().filter(n=>n.endsWith('+')||/^(maple|oak|spruce|birch[12]|stone[23]|roman|monterey|abele|cypress[2-6])/.test(n)))]
 // Large crowns never come from a small, ancient olive.
 function specimen(p:Plant,i:number,site:number|string,field:boolean){
  if(p.name&&(ready.has(p.name)||ready.has(plain(p.name))))return p.name

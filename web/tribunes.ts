@@ -12,7 +12,8 @@ import {roofed} from './arena/places'
 import {stops} from '../content/circuit'
 
 const {sin,cos,PI,floor,round,hypot,atan2,max,min,abs}=Math
-export type Making={sc:T.Object3D,at:T.Object3D,w:number,side:number,low:boolean,night:boolean,evening?:boolean,trim:number,gold:number,seat:number,site:number,guests?:Patron[],chairs?:number[][],bays?:Bay[]}
+// `air` is the scene with the sky that the panes mirror, where that is not `sc`.
+export type Making={sc:T.Object3D,air?:T.Scene,at:T.Object3D,w:number,side:number,low:boolean,night:boolean,evening?:boolean,trim:number,gold:number,seat:number,site:number,guests?:Patron[],chairs?:number[][],bays?:Bay[]}
 const pale=0xecebe5,steel=0x9ba2a5,concrete=0xb7b2a6,ink=0x222a30
 export const crest=6.96,rise=.386,run=.84
 // Where the flags of the back row stand on each of these.

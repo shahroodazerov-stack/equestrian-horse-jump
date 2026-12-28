@@ -257,7 +257,7 @@ function gardens(s:Stage):NonNullable<Built['things']>{
   if(free(leaves.map(l=>[c[0]+l[0],c[1]+l[1]] as Corner),3.2)&&free([c],4))for(const [x,z,turn] of leaves){
    const e=(a:number,w:number):Corner=>{const u=2.75*a,v=1.55*w*(1-a*a)**.75;return [c[0]+x+u*cos(turn)-v*sin(turn),c[1]+z+u*sin(turn)+v*cos(turn)]},N=low?4:7
    for(const w of [-1,1])for(let i=0;i<N;i++)g.hedge(e(-1+2*i/N,w),e(-1+2*(i+1)/N,w),.44,.43,{piece:3})
-   g.bed([...Array.from({length:7},(_,i)=>e(-.86+i*.287,.74)),...Array.from({length:7},(_,i)=>e(.86-i*.287,-.74))],{leaf:'geranium',flower:'geraniums',tints:[0xc4501f,0xc4501f,0xb3202b,0xe0a02c],h:.34,s:.24,gap:.33});stand([[c[0]+x,c[1]+z]],2,.45)}}
+   g.bed([...Array.from({length:7},(_,i)=>e(-.86+i*.287,.74)),...Array.from({length:7},(_,i)=>e(.86-i*.287,-.74))],{leaf:'geranium',flower:['geraniums','geraniums','salvia','marigolds'],tints:[0xc4501f,0xc4501f,0xb3202b,0xe0a02c],h:.34,s:.24,gap:.33});stand([[c[0]+x,c[1]+z]],2,.45)}}
  // Domes of yew by the pond, two more before a short wall of brick opposite the main stand.
  for(const [x,z,q] of [[-15.6,-30.6,1.0],[-19.3,-18.4,.85]] as const)if(free([[x,z]],3)){g.dome(x,z,q,q*1.9);stand([[x,z]],q,1.7)}
  {const p:Corner[]=[[-15,45.4],[-9,45.4]];if(free([...p,[-12,45.4]],3)){for(const q of p){g.dome(q[0],q[1],1.05,1.95);stand([q],1.1,1.9)}b.slab(brickwork,-12,.55,44.6,4.4,1.1,.36,'b');b.slab(P.precast(),-12,1.13,44.6,4.6,.08,.46);b.wall(brickwork,0,[-14.2,0,44.78],[-9.8,0,44.78],0,1.1,[1,0,0]);stand([[-13.4,44.6],[-10.6,44.6]],.8,1.1)}}
@@ -293,7 +293,7 @@ void yawAt
 // The trees along the road beyond the bow and the grown hedges round the pitch of the railwaymen's club, from the
 // aerial picture: the map has none of them.
 const tree=(x:number,z:number,h:number,i:number):Plant=>({kind:'olive',x,y:0,z,w:h*(.52+.16*sin(i*2.7)),h,yaw:i*2.4,tint:.82+.2*abs(sin(i*4.1))}),road=(x:number)=>-130+.137*x
-const trees:Plant[]=[...Array.from({length:15},(_,i)=>-66+i*12.6+3*sin(i*4.3)).map((x,i)=>tree(x,road(x)-7.4-abs(sin(i*2.1))*2,6.2+2.2*abs(sin(i*3.3)),i)),...[[104,-133,17],[111,-138,19],[118,-131,18],[127,-136,16],[134,-128,17],[12,-122.5,10],[49,-118,11],[69,-116,12],[62,-114,9]].map(([x,z,h],i)=>tree(x,z,h,i+20)),
+const trees:Plant[]=[...Array.from({length:15},(_,i)=>-66+i*12.6+3*sin(i*4.3)).map((x,i)=>tree(x,road(x)-7.4-abs(sin(i*2.1))*2,6.2+2.2*abs(sin(i*3.3)),i)),...[[104,-133,17],[111,-138,19],[118,-131,18],[127,-136,16],[134,-128,17],[19.5,-127.5,10],[49,-118,11],[69,-116,12],[62,-114,9]].map(([x,z,h],i)=>tree(x,z,h,i+20)),
  ...Array.from({length:15},(_,i)=>tree(-94.5+1.6*sin(i*3.7),-146+i*6.9,7.5+3.4*abs(sin(i*2.3)),i+40)),...Array.from({length:9},(_,i)=>tree(-101-i*7.2,-47.5+1.5*sin(i*2.9),6.5+3*abs(sin(i*1.9)),i+60)),...[[52,103,12],[50,112,14],[53,121,13],[4,113,1.2]].filter(q=>q[2]>2).map(([x,z,h],i)=>tree(x,z,h,i+80))]
 // The club house across the road is two floors of white plaster, not a tenement.
 type Land=NonNullable<import('../places').Setting['land']>

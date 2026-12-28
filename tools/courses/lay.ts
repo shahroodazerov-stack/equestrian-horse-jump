@@ -18,20 +18,25 @@ const {abs,max,min,hypot,PI,exp,round}=Math
 const turn=10,see=10
 const indexOf=(c:Course)=>{let k=0;return c.g.map((g,i)=>{if(!i)return 0;let best=k,least=Infinity;for(let j=k;j<c.route.length;j++){const d=len(c.route[j],g.p);if(d<least-1e-9){least=d;best=j}if(least<.01&&d>3)break}return k=best})}
 export function judge(c:Course,d:Design,p:Drawn){
- const m=measured[d.id]??free,ring=drawnFor(d.id)!,why:Record<string,number>={},add=(k:string,v:number)=>{if(v>0)why[k]=(why[k]??0)+v},wide=(d.wide??3.6)/2,foot=wide+.8
+ const m=measured[d.id]??free,ring=drawnFor(d.id)!,why:Record<string,number>={},add=(k:string,v:number)=>{if(v>0)why[k]=(why[k]??0)+v},wide=(d.wide??3.6)/2,foot=wide+.8,apart=ring.isles?4.6:3.1
  // How far each fence stands from where it stood, and how much it is turned.
  const jumps=c.g.slice(1,-1);if(m.at.length)jumps.forEach((g,i)=>{const at=m.at[i];if(!at)return;const q:P=[g.p[0]+g.d[0]*g.l/2,g.p[1]+g.d[1]*g.l/2],off=len(q,[at[0],-at[1]]);add('place',.4*max(0,off-.5)**2+.4*off);const a=Math.atan2(g.d[0],g.d[1])*180/PI,t=abs(((a-at[2])%360+540)%360-180);add('angle',.02*max(0,t-4)**2)})
  const route=c.route,step=.45,at=indexOf(c)
  for(const [x,y] of route){const free=roomAt(ring,x,-y);add('rail',40*step*max(0,m.rail-free))}
+ // Ponds, banks and old trees. Open water that is jumped where it lies is none of them.
+ const wet=jumps.filter(g=>g.k===2),isles=(ring.isles??[]).filter(([x,z])=>!wet.some(g=>hypot(g.p[0]+g.d[0]*g.l/2-x,-g.p[1]-g.d[1]*g.l/2-z)<6))
+ for(const [x,y] of route)for(const [a,b,r] of isles)add('isle',40*step*max(0,r+.6-hypot(x-a,-y-b)))
  jumps.forEach((g,i)=>{
   const own=at[i+1],reach=5.5/step
   for(const s of [-1,1]){const e:P=[g.p[0]+s*(foot-.05)*g.d[1],g.p[1]-s*(foot-.05)*g.d[0]];add('wing',60*max(0,.12-inside(ring,e[0],-e[1])))}
   for(let k=0;k<route.length;k++){
    if(abs(k-own)<reach)continue
-   const x=route[k][0]-g.p[0],y=route[k][1]-g.p[1],u=max(0,abs(x*g.d[1]-y*g.d[0])-foot),w=x*g.d[0]+y*g.d[1],v=max(0,-w,w-g.l);add('blocked',22*step*max(0,1.45-hypot(u,v),3.1-hypot(x,y)))
+   const x=route[k][0]-g.p[0],y=route[k][1]-g.p[1],u=max(0,abs(x*g.d[1]-y*g.d[0])-foot),w=x*g.d[0]+y*g.d[1],v=max(0,-w,w-g.l);add('blocked',22*step*max(0,1.45-hypot(u,v),apart-hypot(x,y)))
   }
  })
  d.lines.forEach((row,i)=>{if(!i)return;const [r]=p.turns[i];if(row[0].bend)add('sharp',6*max(0,12-r));else{add('tight',14*max(0,turn-r)**1.4);const [a,b]=p.room![i];add('late',4*max(0,(row[0].part?see+1.5:see)-b)+3*max(0,4.4-a))}})
+ // Straight on is straight on, and not once round first.
+ if(m.hands){let k=0;const told=m.hands.split(' ');d.lines.forEach((row,i)=>{if(i&&told[i-1]==='-'){const a=at[k],b=at[k+1];add('detour',max(0,length(route.slice(a,b+1))-1.12*len(route[a],route[b])))}k+=row.length})}
  if(m.at.some(q=>!q)||!m.at.length){
   jumps.forEach((g,i)=>{for(let j=i+1;j<jumps.length;j++)if(!(jumps[j].part>1&&jumps[j].num===g.num))add('close',9*max(0,6.2-len(g.p,jumps[j].p)))})
   const o=ring.outline!,z=o.map(p=>-p[1]),low=min(...z),tall=max(...z)-low,cells=Array(6).fill(0);for(const g of jumps)cells[(g.p[0]>0?3:0)+min(2,max(0,Math.floor((g.p[1]-low)/tall*3)))]++;for(const n of cells)add('empty',5*max(0,2-n)+3*max(0,n-jumps.length/6-1.5))
@@ -46,7 +51,8 @@ const pick=(id:string)=>designs[Number(/\d+/.exec(id)![0])%100].find(q=>q.id===i
 const free={at:[] as [number,number,number][],rail:3,begin:[12,7] as [number,number]}
 // With a plan to begin from it only tidies up: small moves, and nothing changes places.
 export function solve(id:string,seed:number,tries=30000,from?:Drawn){
- const d=pick(id),m=measured[id]??free,ring=drawnFor(id)!,wild=!m.at.length||m.at.some(q=>!q);let s=seed*7919+17;const r=()=>{s=Math.imul(s^s>>>15,1|s);s^=s+Math.imul(s^s>>>7,61|s);return ((s^s>>>14)>>>0)/4294967296},n=()=>r()+r()+r()-1.5
+ // Round a hedge or a pond the last turn may lie far in front of the fence.
+ const d=pick(id),m=measured[id]??free,ring=drawnFor(id)!,far=ring.isles?34:14,wild=!m.at.length||m.at.some(q=>!q);let s=seed*7919+17;const r=()=>{s=Math.imul(s^s>>>15,1|s);s^=s+Math.imul(s^s>>>7,61|s);return ((s^s>>>14)>>>0)/4294967296},n=()=>r()+r()+r()-1.5
  // Begin on the measured places. A line of several fences lies through all of them.
  let k=0;const first:Drawn={at:[],turns:[],room:[],begin:m.begin}
  for(const row of d.lines){
@@ -67,15 +73,17 @@ export function solve(id:string,seed:number,tries=30000,from?:Drawn){
  }
  const score=(p:Drawn)=>{const c=draw(d,p,.9);return c?judge(c,d,p).cost:1e9}
  // Which hands: line by line the pair that costs least, then everything at once.
- const hands=()=>{for(let i=1;i<d.lines.length;i++){if(d.lines[i][0].bend){let b=1e12,h:1|-1=1;const r_=first.turns[i][0];for(const s of [1,-1] as const){first.turns[i]=[r_,s,s];const v=score(first);if(v<b){b=v;h=s}}first.turns[i]=[r_,h,h];continue}
+ const known=m.hands?.split(' ').map(q=>q==='-'?undefined:[...q].map(s=>s==='L'?1:-1) as [1|-1,1|-1])
+ const hands=()=>{for(let i=1;i<d.lines.length;i++){const told=known?.[i-1];if(told){first.turns[i]=[first.turns[i][0],...told];continue}
+  if(d.lines[i][0].bend){let b=1e12,h:1|-1=1;const r_=first.turns[i][0];for(const s of [1,-1] as const){first.turns[i]=[r_,s,s];const v=score(first);if(v<b){b=v;h=s}}first.turns[i]=[r_,h,h];continue}
   let b=1e12,h:[1|-1,1|-1]=[1,1];for(const s of [1,-1] as const)for(const e of [1,-1] as const){const r_=first.turns[i][0];first.turns[i]=[r_,s,e];const v=score(first);if(v<b){b=v;h=[s,e]}}first.turns[i]=[first.turns[i][0],...h]}};if(!from){hands();hands()}
  let best=structuredClone(from??first),low=score(best),now=structuredClone(best),cost=low
  for(let t=0;t<tries;t++){
   const heat=(from?.6:wild?40:6)*(1-t/tries)**2+.02,q=structuredClone(now),i=Math.floor(r()*d.lines.length),a=r(),z=(from?.3:wild?3:1)*(.05+.95*(1-t/tries)**1.5)
   if(a<.5)q.at[i]=[q.at[i][0]+n()*z,q.at[i][1]+n()*z,q.at[i][2]+n()*6*z]
   else if(a<.72&&i)q.turns[i]=[min(80,max(5.5,q.turns[i][0]*exp(n()*.5*z))),q.turns[i][1],q.turns[i][2]]
-  else if(a<.92&&i)q.room![i]=[min(9,max(3.2,q.room![i][0]+n()*1.5*z)),min(14,max(7,q.room![i][1]+n()*2*z))]
-  else if(i&&!from)q.turns[i]=[q.turns[i][0],r()<.5?1:-1,r()<.5?1:-1]
+  else if(a<.92&&i)q.room![i]=[min(ring.isles?20:9,max(3.2,q.room![i][0]+n()*(ring.isles?3:1.5)*z)),min(far,max(7,q.room![i][1]+n()*(ring.isles?5:2)*z))]
+  else if(i&&!from&&!known?.[i-1])q.turns[i]=[q.turns[i][0],r()<.5?1:-1,r()<.5?1:-1]
   const v=score(q);if(v<cost||r()<exp((cost-v)/heat)){now=q;cost=v;if(v<low){low=v;best=structuredClone(q)}}
  }
  const f=(x:number,m=100)=>round(x*m)/m,plan:Drawn={at:best.at.map(([x,y,a])=>[f(x),f(y),f(((a%360)+360)%360,1000)]),turns:best.turns.map(([q,s,e])=>[f(q),s,e]),begin:m.begin,room:best.room!.map(([a,b])=>[f(a),f(b)])}

@@ -2,7 +2,8 @@
 // a minute long, also when the page came at once, and after a round that ended at a fence. He keeps
 // away from every fence and from the boards, he never stops on the way, and the stored ride stays.
 import assert from 'node:assert/strict'
-import {coursesAt,stops,visit} from '../../content/circuit'
+import {stops,visit} from '../../content/circuit'
+import {fieldCourses} from '../field-courses'
 import {Run} from '../../web/run'
 import {empty,followLine} from '../../web/sim'
 import {approach} from '../../web/stride'
@@ -34,7 +35,7 @@ for(const site of stops.keys())for(const rec of klass(site,0,1,site+3)){
 assert.ok(rides>=28,`${rides} rides`)
 // Two refusals at the first fence: he stands before it, steps back, turns away and walks.
 for(const site of [1,5,12,20,27]){
- const c=visit(coursesAt(site)[0],site,0,stops[site].sand),run=new Run(wasm,c,0,1),s=run.s;plant(c)
+ const c=visit(fieldCourses(site)[0],site,0,stops[site].sand),run=new Run(wasm,c,0,1),s=run.s;plant(c)
  while(!run.finished&&s[0]<20000){
   const m=empty(),near=approach(c,s)?.index??0,stops=near>=1&&s[19]<0,g=c.g[near];m[6]=1;m[0]=Math.max(-1,Math.min(1,followLine(s,run.path,run.j)))
   if(s[5]<3&&!stops&&s[0]%8===0)m[5]=1

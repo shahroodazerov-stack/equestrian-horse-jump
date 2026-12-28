@@ -7,7 +7,7 @@ import type {Stage} from './stage'
 // Its middle at x, z, the ring in front of it: turn 0 looks to +z, PI/2 to +x, PI to -z.
 export function spot(s:Stage,x:number,z:number,turn:number,y=0):Making{
  const at=new T.Object3D();at.position.set(x,y,z);at.rotation.y=turn;at.updateMatrixWorld()
- return {sc:s.root,at,w:90,side:1,low:s.low,night:s.night,evening:s.evening,trim:0xffffff,gold:0xffffff,seat:0x1f4f9c,site:s.site,guests:s.guests,chairs:s.chairs,bays:s.bays}
+ return {sc:s.root,air:s.sc,at,w:90,side:1,low:s.low,night:s.night,evening:s.evening,trim:0xffffff,gold:0xffffff,seat:0x1f4f9c,site:s.site,guests:s.guests,chairs:s.chairs,bays:s.bays}
 }
 // Metres to the nearest point a horse of this course comes past.
 export function track(c:Stage['c']){return (x:number,z:number)=>{let d=1e9;for(const p of c.route)d=Math.min(d,(p[0]-x)**2+(p[1]+z)**2);return Math.sqrt(d)}}

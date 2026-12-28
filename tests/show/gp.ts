@@ -1,7 +1,8 @@
 // A whole Grand Prix for the commentary to be tried on: forty riders of the
 // world list over the course of a venue, a board that develops, and a jump-off
 // for the clear rounds. The same numbers always give the same class.
-import {coursesAt,stops,visit} from '../../content/circuit'
+import {stops,visit} from '../../content/circuit'
+import {fieldCourses} from '../field-courses'
 import {raised} from '../../content/classes'
 import {dice,nations} from '../../content/people'
 import {placeAt} from '../../content/season-plan'
@@ -39,7 +40,7 @@ function field(p:Plan,nation:string){
  })
 }
 export function grandPrix(tongue:Tongue,p:Plan):Class{
- const stop=stops[p.site],at=placeAt(p.site),tall=p.tall??160,[grand,sprint]=coursesAt(p.site),build=(q:Course)=>{const c=raised(q,tall);return {...visit(c,p.site,0,stop.sand),limit:Math.round(c.limit*(p.tight??1))}}
+ const stop=stops[p.site],at=placeAt(p.site),tall=p.tall??160,[grand,sprint]=fieldCourses(p.site),build=(q:Course)=>{const c=raised(q,tall);return {...visit(c,p.site,0,stop.sand),limit:Math.round(c.limit*(p.tight??1))}}
  const show:Situation['show']={venue:stop.name,city:stop.city,country:nations[at.flag]?.country,nation:at.flag,level:5,indoor:at.indoor,sand:stop.sand,light:p.light??(stop.scene==='crescent'?'night':'day'),...(p.weather?{weather:p.weather}:{})}
  const first=build(grand),short=build(sprint),entries=field(p,at.flag),memory=fresh(),rounds:Round[]=[],board:Went[]=[],off:Went[]=[],falls:Record<number,number>={},r=dice('ride',p.seed)
  let opening:Commentary|undefined

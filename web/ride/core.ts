@@ -68,6 +68,8 @@ export function felt(h:Ridden){
 }
 const wordsPerEvent=12
 const reader=new TextDecoder()
+// Where start and finish of a ride lie that has none, metres away from every ring.
+export const nowhere=900
 export class Core{
  version:number
  state:Float32Array
@@ -111,10 +113,11 @@ export class Core{
   // What his riders have taught him, from -1 to 1 each: pace, leg, hand and turn, and fifth, 0 to 1, whether he expects to be kicked. See `Taught` in sim/ride34.cpp.
   if(this.version>=34&&o.taught)settings.set(o.taught,37)
   // Where the rail stands. Only a course that was drawn for the small ring is ridden in it:
-  // in an older one the fences would stand outside. No rail across lies nearer to the middle than 20 m for the
-  // simulation; the ring of Kralingen ends before that, and there its corners hold him (posts in content/small.ts).
+  // in an older one the fences would stand outside. The lap of honour has its start and finish nowhere, and
+  // in a ring in its real size it goes along the true rail. No rail across lies nearer to the middle than 20 m for the
+   // simulation; the ring of Kralingen ends before that, and there its corners hold him (posts in content/small.ts).
   if(this.version>=30&&(c.mode===0||c.mode===3)){
-   const f=floorOf(c);if(c.g.every(g=>Math.abs(g.p[0])<f.half&&g.p[1]<f.north&&g.p[1]>-f.south))settings.set([f.half,Math.max(20,f.north)],30)
+   const f=floorOf(c);if(c.g.every(g=>f.outline&&g.p[1]>=nowhere||Math.abs(g.p[0])<f.half&&g.p[1]<f.north&&g.p[1]>-f.south))settings.set([f.half,Math.max(20,f.north)],30)
   }
   const things=this.version>=24?o.things??[]:[]
   if(things.length){

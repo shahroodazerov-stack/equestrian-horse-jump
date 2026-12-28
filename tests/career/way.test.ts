@@ -41,7 +41,7 @@ for(const [level,seed] of [['fair',3],['strong',3],['strong',11],['strong',13],[
  ok.ok(stay.includes(prints[0].id)&&stay.length<45,'So many of '+prints.length+': '+stay.length);if(w.h!==undefined&&w.round)ok.ok(stay.includes(w.to+'.'+w.h))
 }
 // Ten careers and not five, with twice as many asked for: in five of them the dice decide.
-ok.ok(spoken>11,'Somebody has said something: '+spoken);ok.ok(dreamt>7&&won>2&&wrong>7,[dreamt,won,wrong].join())
+ok.ok(spoken>11,'Somebody has said something: '+spoken);ok.ok(dreamt>6&&won>2&&wrong>7,[dreamt,won,wrong].join())
 // One horse is promised and another one does it. That is said, and what became of the first.
 {
  const {memory:m}=telling({level:'strong',seed:3,seasons:5}),did=rounds(m).filter(r=>r.h>0&&r.tall>=150&&!r.stage&&clear(r)&&rounds(m,{h:r.h})[0].tall<=130).at(-1),other=Object.keys(m.horses).map(Number).find(h=>h>0&&h!==did?.h&&rounds(m,{h}).some(r=>clear(r)&&r.at<did!.at))

@@ -4,7 +4,7 @@ import * as T from 'three'
 import type {Corner} from '../../../content/small'
 import type {P3} from '../body'
 import {lot} from '../lived'
-import type {Work} from '../parts'
+import {Print,type Work} from '../parts'
 import {letter,type Sponsor} from '../sponsors'
 import {paint,type Finish} from '../surfaces'
 import type {Line} from './bowl'
@@ -16,7 +16,7 @@ export type Paling={h?:number,rails?:number,every?:number,colour?:number,finish?
 // Post and rail along a line. The posts are square with a cut top, the rails sit in front of them.
 export function paling(k:Work,l:Line,o:Paling={}){
  const {b,low}=k,h=o.h??1.32,rails=o.rails??3,every=o.every??2.7,colour=o.colour??0x71695d,m=paint(o.finish??'timber',colour),wear=o.wear??1,stops:[number,number][]=[]
- const holes=[...(o.gates??[]).map(g=>[g.from,g.to] as [number,number]),...(o.gaps??[])].sort((a,c)=>a[0]-c[0]);let at=0;for(const [a,c] of holes){if(a>at)stops.push([at,a]);at=c}if(at<l.length)stops.push([at,l.length])
+ const holes=[...(o.gates??[]).map(g=>[g.from,g.to] as [number,number]),...(o.gaps??[])].sort((a,c)=>a[0]-c[0]);let at=0;for(const [a,c] of holes){if(a>at)stops.push([at,a]);at=max(at,c)}if(at<l.length)stops.push([at,l.length])
  const tone=(p:P3,i:number)=>{const t=1+wear*.34*(lot(p,i)-.5);b.hue=[t,t*(1-.02*wear*lot(p,i+7)),t*(1-.05*wear*lot(p,i+7))]}
  const post=(p:P3,yaw:number,w:number,H:number)=>{
   tone(p,3);const c=Math.cos(yaw),s=Math.sin(yaw),q=(i:number,j:number,y:number):P3=>[p[0]+(i*c+j*s)*w/2,y,p[2]+(-i*s+j*c)*w/2],C=[[-1,1],[1,1],[1,-1],[-1,-1]]
@@ -46,7 +46,10 @@ export function paling(k:Work,l:Line,o:Paling={}){
 export type Hoarding={from:number,to:number,d:number,y:number,h:number,each:number,list:readonly Sponsor[],lean?:number,side?:1|-1,gap?:number,shift?:number,back?:number,scale?:number,key?:string,
  // How often a name stands on one board.
  often?:number}
+// Two rows of boards in one place flicker into each other, and a pair of ends the wrong way about runs round the whole ring.
+const rows=new WeakMap<Line,{d:number,y:number,h:number,from:number,to:number}[]>()
 export function hoarding(k:Work,l:Line,o:Hoarding){
+ const had=rows.get(l)??[];if(had.some(q=>Math.abs(q.d-o.d)<.2&&Math.min(q.y+q.h,o.y+o.h)>Math.max(q.y,o.y)&&Math.min(q.to,o.to)-Math.max(q.from,o.from)>.1))Print.lost.push(`boards over boards, ${o.from.toFixed(1)} to ${o.to.toFixed(1)}`);rows.set(l,[...had,{d:o.d,y:o.y,h:o.h,from:o.from,to:o.to}])
  const {b,low,print}=k,n=max(1,floor((o.to-o.from)/o.each)),each=(o.to-o.from)/n,gap=o.gap??.03,back=paint('steel',o.back??0x5a5f61),H=low?64:96,W=min(1024,round(H*(each-gap)/o.h/16)*16)
  for(let i=0;i<n;i++){
   const a=o.from+i*each+gap/2,c=a+each-gap,s=o.list[(i+(o.shift??0))%o.list.length],f=print.face('board'+(o.key??'')+s.name+W+(o.often??''),W,H,g=>{g.fillStyle=s.paper;g.fillRect(0,0,W,H);const m=o.often??1;for(let j=0;j<m;j++){g.save();g.beginPath();g.rect(j*W/m,0,W/m,H);g.clip();g.translate(j*W/m,0);letter(g,s,W/m,H,.5,o.scale??1.15);g.restore()}})

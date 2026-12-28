@@ -1,9 +1,11 @@
 // Where the fences of a real course stood: the middle of each in metres of the game (x to the right of a
 // rider who comes in, z towards the gate), and the way it was ridden, in degrees from the far end to the right.
 // A place that nobody measured is null, and the fence goes where there is room for it.
-// `rail` is how close to the boards the way goes, `begin` start and halt before the first fence.
-export type Measured={at:([x:number,z:number,degrees:number]|null)[],rail:number,begin:[number,number]}
-export const measured:Record<string,Measured>={
+// `rail` is how close to the boards the way goes, `begin` start and halt before the first fence. `hands` says round
+// which hand one comes out of a fence and into the next line, L or R for both, where the plan has the way drawn in, and - where it goes straight on.
+import {grass} from './measured-grass'
+export type Measured={at:([x:number,z:number,degrees:number]|null)[],rail:number,begin:[number,number],hands?:string}
+export const measured:Record<string,Measured>={...grass,
  // Paris, 2 December 2026, course by Gregory Bodo. Read off one photo of the ring taken during the class, see
  // arenas/real/paris/venue.md. Number blocks can be read at 1, 2, 5, 6, 7, 9, 10, 11 and 12A, the others
  // follow from the flags. The wall with the letters stood in the middle and was not part of the first round.
