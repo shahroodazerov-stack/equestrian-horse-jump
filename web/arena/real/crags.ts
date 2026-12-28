@@ -50,6 +50,12 @@ function stone(o:Look){
     float along_=k>.5?at_.z:at_.x,up_=smoothstep(.42,.72,v+.10*sin(along_/31.)+.06*sin(along_/13.7+2.));vec3 run_=k>.5?t1:t2;
     vec3 be_=texture2D(worn_,vec2(along_/83.,(at_.y+.9*sin(along_/19.))/14.)).rgb,fl_=texture2D(worn_,vec2(along_/9.5,at_.y/120.)).rgb;
     rock*=mix(1.,be_.b*be_.b*2.15,.85*up_)*mix(1.,fl_.b*fl_.b*2.15,.50*(1.-up_))*mix(1.05,.80,up_);lean_+=up*(be_.r*2.-1.)*.75*up_+run_*(fl_.g*2.-1.)*.55*(1.-up_);
+    // Close by it is knobbly and pitted, more in some places than in others, and the pits hold the dark crust of the desert.
+    vec3 k3=texture2D(worn_,(k>.5?at_.zy:at_.xy)*mat2(.921,.389,-.389,.921)/4.3).rgb;float pit_=smoothstep(.25,.75,wide_.b*.6+w2.g*.4);
+    rock*=mix(1.,k3.b*k3.b*2.2,.35+.45*pit_);lean_+=((k>.5?t1:t2)*(k3.g*2.-1.)+up*(k3.r*2.-1.))*(.30+.45*pit_);
+    // Where water has run for ages the wall is nearly black, where a slab came off it is orange. The stains hang down from the ledges.
+    float old_=texture2D(worn_,vec2(along_/57.+.13*wide_.g,at_.y/210.+.31)).b*.62+texture2D(worn_,vec2(along_/19.,at_.y/88.)).b*.38;
+    rock*=mix(vec3(.60,.565,.585),vec3(1.30,1.16,.95),smoothstep(.462,.530,old_));
     vec3 head=${v3(o.top??[.42,.30,.19])}*w.b*w.b*2.2,loose=${v3(o.scree??[.40,.27,.165])}*r.b*r.b*2.2;
     vec3 flatN=vec3(w.g*2.-1.,0.,-(w.r*2.-1.)),looseN=vec3(r.g*2.-1.,0.,-(r.r*2.-1.));
     rock=mix(rock,head,flat_*.85);lean_=mix(lean_,flatN*.8,flat_);rock=mix(rock,loose,foot);lean_=mix(lean_,looseN*1.1,foot);
@@ -60,8 +66,9 @@ function stone(o:Look){
    }`)
    .replace('#include <normal_fragment_maps>','normal=normalize(normal+mat3(viewMatrix)*lean_);')
    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=.3;material.specularF90=.08;')
-   // In the shade the rubble at the foot is lit by the sand before it, not by the blue above.
-   .replace('#include <aomap_fragment>','{float o=mix(mix(.12,1.,lit_.x*lit_.x*(1.5-.5*lit_.x)),mix(.26,1.,lit_.x),loose_)*(1.+3.*(1.-abs(normalize(n_).y)));reflectedLight.indirectDiffuse*=o*mix(vec3(1.06,.985,.99),vec3(1.26,1.,.70),loose_);reflectedLight.indirectSpecular*=o;reflectedLight.directDiffuse*=sun_;reflectedLight.directSpecular*=sun_;}')
+   // In the shade the rubble at the foot is lit by the sand before it, not by the blue above. A wall that looks out over the bright sand
+   // gets far more of that light than one in a cleft: in the photograph of the ring it is two and a half times as light.
+   .replace('#include <aomap_fragment>','{float o=mix(mix(.12,1.,lit_.x*lit_.x*(1.5-.5*lit_.x)),mix(.26,1.,lit_.x),loose_)*(1.+1.9*(1.-abs(normalize(n_).y)))*mix(1.,2.5,smoothstep(.22,.62,lit_.x)*(1.-loose_));reflectedLight.indirectDiffuse*=o*mix(vec3(1.06,.985,.99),vec3(1.26,1.,.70),loose_);reflectedLight.indirectSpecular*=o;reflectedLight.directDiffuse*=sun_;reflectedLight.directSpecular*=sun_;}')
  }
  m.customProgramCacheKey=()=>'crags'+JSON.stringify(o);return distant(m,o.murk,1)
 }

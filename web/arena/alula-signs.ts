@@ -33,7 +33,7 @@ function season(c:C,w:number,h:number,seed:number,dark:boolean){
  c.fillStyle='rgba(204,188,158,.55)';c.fillRect(0,h-3,w,3)
 }
 const black=(seed:number):Draw=>(c,w,h)=>{c.fillStyle=seed?'#1c1d1f':'#191a1d';c.fillRect(0,0,w,h);const x=w*(seed?.52:.60);type(c,'ALFURSAN',x,h*.33,h*.27,'#eeece6',.07);type(c,'GRAND PRIX OF ALULA',x,h*.65,h*.25,'#eeece6',.02,500);mark(c,x+h*1.62,h*.49,h*.29,'#eeece6');season(c,w,h,seed+3,true)}
-const white=(seed:number):Draw=>(c,w,h)=>{c.fillStyle=seed?'#d0d0d0':'#d4d4d3';c.fillRect(0,0,w,h);const n=5,ink='#26282b';for(let i=0;i<n;i++){const [name,draw]=firms[(i+seed*2)%5],x=w*(.115+i*.193);c.save();c.translate(x,h*.38);c.strokeStyle=c.fillStyle=ink;c.lineCap='round';c.lineJoin='round';draw(c,h*.5,h*.3);c.restore();type(c,name,x,h*.66,h*.125,ink,.06,600)}season(c,w,h,seed+9,false)}
+const white=(seed:number):Draw=>(c,w,h)=>{c.fillStyle=seed?'#c6c6c7':'#cbcbcb';c.fillRect(0,0,w,h);const n=5,ink='#26282b';for(let i=0;i<n;i++){const [name,draw]=firms[(i+seed*2)%5],x=w*(.115+i*.193);c.save();c.translate(x,h*.38);c.strokeStyle=c.fillStyle=ink;c.lineCap='round';c.lineJoin='round';draw(c,h*.5,h*.3);c.restore();type(c,name,x,h*.66,h*.125,ink,.06,600)}season(c,w,h,seed+9,false)}
 const flag=(ground:string,ink:string):Draw=>(c,w,h)=>{c.fillStyle=ground;c.fillRect(0,0,w,h);c.save();c.translate(w*.5,h*.62);c.rotate(-PI/2);type(c,'ALFURSAN',0,0,w*.46,ink,.12);c.restore();mark(c,w*.5,h*.16,w*.3,ink);for(let i=0;i<7;i++){c.fillStyle=i%2?'rgba(255,255,255,.07)':'rgba(0,0,0,.13)';c.fillRect(0,h*(.1+.13*i),w,h*.05)}}
 const faces:Record<string,[number,number,Draw]>={
  black0:[2040,226,black(0)],black1:[2040,226,black(1)],white0:[2040,226,white(0)],white1:[2040,226,white(1)],
