@@ -21,10 +21,12 @@ SKIES = {13: ('kloppenheim_03', sun(4.6, clear, 1.4, 1.53)), 14: ('-kloofendal_4
  # One place each: web/light/places.ts says whose, and how the light differs from the row here.
  33: ('syferfontein_0d_clear', sun(0, clear, .2, 1.41, False)), 34: ('kloofendal_28d_misty', sun(3.4, warm, 1.7, 1.45)), 35: ('rocky_ridge', sun(5.0, clear, 1.2, 1.45)),
  36: ('snow_field_2', sun(.9, soft, 2.6, 1.55, False)), 37: ('qwantani_dawn', sun(4.2, gold, .95, 1.70)), 38: ('industrial_sunset_02', sun(4.4, gold, .95, 1.70)),
- 39: ('table_mountain_2', sun(5.4, clear, 1.1, 1.40)), 40: ('kloofendal_misty_morning', sun(1.5, soft, 2.5, 1.45, False))}
+ 39: ('table_mountain_2', sun(5.4, clear, 1.1, 1.40)), 40: ('kloofendal_misty_morning', sun(1.5, soft, 2.5, 1.45, False)),
+ # Small cumulus low over the sea.
+ 44: ('kloppenheim_05', sun(5.4, clear, 1.15, 1.40))}
 # Cloud from edge to edge has soft tones only, and at 90 they fell into blocks as wide
 # as a chimney. These come from the panoramas of 8192 pixels.
-FINE = {17: 95, 21: 96, 22: 95, 30: 97, 31: 98, 36: 98, 40: 98}
+FINE = {13: 95, 17: 95, 21: 96, 22: 95, 30: 97, 31: 98, 36: 98, 40: 98}
 # Photographed at dawn or dusk with the first stars out.
 STARRY = {'kloppenheim_07'}
 # A camera set for the sun leaves the rest of an evening sky grey. Give back
