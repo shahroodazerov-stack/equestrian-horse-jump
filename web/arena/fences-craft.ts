@@ -187,6 +187,8 @@ const shader=(m:T.MeshStandardMaterial,art:T.Texture|undefined,soil:T.Color,low:
  return m
 }
 const kept=new Map<string,T.MeshStandardMaterial>()
+// What splashes up at the foot of a fence has the colour of the footing of the place, where that is not a brown sand.
+const pale:Record<number,number>={6:0xc6b692,28:0xc9b896}
 // One material for a ring. The place in use keeps its own, the last one goes.
 export function craftMaterial(site:number,low:boolean,sand:boolean,art?:()=>T.Texture){
  const key=[site,low,sand,!!art].join()
@@ -194,7 +196,7 @@ export function craftMaterial(site:number,low:boolean,sand:boolean,art?:()=>T.Te
  if(!m){
   for(const [k,old] of kept)if(parseInt(k)!==site){(old.userData.art as T.Texture|undefined)?.dispose();old.dispose();kept.delete(k)}
   const map=art?.(),{hall,footing}=stops[site]??{}
-  m=shader(new T.MeshStandardMaterial({vertexColors:true}),map,hall&&footing?new T.Color().setRGB(footing[0]/255,footing[1]/255,footing[2]/255,T.SRGBColorSpace).multiplyScalar(.62):new T.Color(sand?0x9b7f5c:0x5c4a33),low,hall?.30:1)
+  m=shader(new T.MeshStandardMaterial({vertexColors:true}),map,hall&&footing?new T.Color().setRGB(footing[0]/255,footing[1]/255,footing[2]/255,T.SRGBColorSpace).multiplyScalar(.62):new T.Color(sand?pale[site]??0x9b7f5c:0x5c4a33),low,hall?.30:1)
   m.name='Craft';m.userData.art=map;kept.set(key,m)
  }
  if(typeof fetch!=='undefined')loadCraft().catch(()=>{})

@@ -2,6 +2,7 @@
 // some fences, a low row along the rail; carts, boats and tents behind the boards. ring-plan.ts finds the ground, ring-sets.ts
 // knows the place. It all goes into the one lot of the ring.
 import * as T from 'three'
+import {stops} from '../../content/circuit'
 import type {Course} from '../../content/courses'
 import {floorOf,share as partOf} from '../../content/small'
 import {dyes} from '../flora'
@@ -17,11 +18,14 @@ import {openAt} from './rail-table'
 import {ringLot} from './planters-lot'
 import {beside,planOf,settle,turned,type Disc} from './ring-plan'
 import {others,spare,type Prop} from './ring-props'
-import {ringSets,type Item} from './ring-sets'
+import {ringSets,type Item,type Whole} from './ring-sets'
+import {realCourse} from './real/stage'
 import {behind} from './verge'
 import {settle as settle_} from './surfaces'
 import {group} from '../mesh'
 // What the filling may cost, in triangles.
+// A ring built after the real one has nothing in it that its own show does not put there.
+const none:Whole={groups:[],fill:[],flank:[],edge:[],outside:[],bed:{trees:[],low:[]}}
 export const share={high:156000,low:36500}
 const spares=[spare(1),spare(2)],press=[0,1,2].map(v=>lenses(v)),table=prizes()
 // Two trees of one kind are never of one green.
@@ -38,8 +42,12 @@ const measure=(k:Craft,l:Leaves,p:Prop,people=true):Piece=>{
 // The pieces of the last place are kept: its next class starts sooner.
 let kept:{site:number,low:boolean,made:Map<Prop,Piece>}={site:-1,low:false,made:new Map()}
 export function dressRing(sc:T.Scene,c:Course,low:boolean){
+ // A ring that is built as it really is (real/stage.ts) puts up its own things.
+ if(realCourse(c))return
  const lot=ringLot(sc);if(!lot||c.mode!==0&&c.mode!==3)return
- const floor=floorOf(c),part=partOf(floor),site=c.circuit?.site??0,sets=ringSets(site),at=planOf(c),stood:{x:number,z:number,R:number,kind?:number}[]=[],out:Disc[]=[],past:(Disc&{x:number,z:number})[]=[],id=identity(site),roofed=site===5||site===8
+ // In a ring that is built as it really stands nothing is set out between the lines but what the photographs show there:
+ // the fences with their own flowers, whoever takes pictures, and what somebody left beside a fence.
+ const floor=floorOf(c),part=partOf(floor),site=c.circuit?.site??0,bare=!!c.circuit&&!!stops[site].real,sets=bare?none:ringSets(site),at=planOf(c),stood:{x:number,z:number,R:number,kind?:number}[]=[],out:Disc[]=[],past:(Disc&{x:number,z:number})[]=[],id=identity(site),roofed=site===5||site===8
  if(kept.site!==site||kept.low!==low)kept={site,low,made:new Map()}
  let turns=0,own=0;const {made}=kept,jumps=c.g.filter(g=>g.k)
  const start=lot.craft.tris+lot.leaves.tris,used=()=>lot.craft.tris+lot.leaves.tris-start-own
@@ -65,7 +73,7 @@ export function dressRing(sc:T.Scene,c:Course,low:boolean){
   for(const q of behind(c,f)){if(past.some(o=>hypot(o.x-q.x,o.z-q.z)<o.r+13))continue;let d=99;for(const w of way)d=Math.min(d,hypot(w[0]-q.x,w[1]+q.z));if(d<best){best=d;at_=q}}
   if(!at_||best>18)continue
   const {x,z,ry}=at_,g=sets.bed.low[past.length%sets.bed.low.length],side=past.length%2?1:-1,u=side*(piece(p).reach+.9),was=out.length
-  set(p,x,z,ry,1,true);past.push(...out.splice(was));set(g,x+u*Math.cos(ry),z-u*sin(ry),ry+.3*side,1.1,true);past.push(...out.splice(was))
+  set(p,x,z,ry,1,true);past.push(...out.splice(was));if(!g)continue;set(g,x+u*Math.cos(ry),z-u*sin(ry),ry+.3*side,1.1,true);past.push(...out.splice(was))
  }
  // What stands large needs fewer small things about it.
  const limit=(low?share.low:share.high)*(sets.part??1)-own*.35
@@ -73,7 +81,7 @@ export function dressRing(sc:T.Scene,c:Course,low:boolean){
  const many=ceil((low?6:11)*part),count=()=>stood.filter(o=>o.kind!==undefined).length
  // In a small hall the lap of honour needs the two corners by the gate.
  if(part<1)for(const s of [-1,1])stood.push({x:s*(floor.half-4.5),z:floor.south-5.5,R:4})
- const groups=(all:readonly Item[][],n:number,part:number,first=0,air=2.6,goal=0)=>{const list=low&&roofed?all.map(g=>g.slice(0,2)):all,least=Math.min(...list.map(price));for(let i=0;i<n&&count()<many;i++){
+ const groups=(all:readonly Item[][],n:number,part:number,first=0,air=2.6,goal=0)=>{if(!all.length)return;const list=low&&roofed?all.map(g=>g.slice(0,2)):all,least=Math.min(...list.map(price));for(let i=0;i<n&&count()<many;i++){
   const kind=first+i%list.length,g=list[i%list.length];if(used()+price(g)>limit*part)continue
   // Where groups are missing a dear one does not take the place of two: each may cost its share of what is left.
   if(goal>count()&&price(g)>max(least,(limit*part-used())/(goal-count())))continue
@@ -95,7 +103,7 @@ export function dressRing(sc:T.Scene,c:Course,low:boolean){
    stood.push({x,z,R:reach});set(p,x,z,ry);if(g.num%3)break
   }})
  // Then what is tall and light, and more fences that wait, one after the other.
- const wait=low?[]:[1].map(v=>spares[v-1]).map((p,i):Item[]=>[[p,0,0,i?-.5:.6],[sets.flank[i%sets.flank.length],i?2.9:-2.9,-1.3]])
+ const wait=low||bare?[]:[1].map(v=>spares[v-1]).map((p,i):Item[]=>[[p,0,0,i?-.5:.6],[sets.flank[i%sets.flank.length],i?2.9:-2.9,-1.3]])
  const fill=sets.more?sets.fill:[...sets.fill.slice(0,2),...wait,...sets.fill.slice(2)]
  groups(fill,sets.more??30,.93,20)
  // A course that leaves little room gets its groups closer together.

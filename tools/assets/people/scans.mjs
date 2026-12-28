@@ -60,3 +60,13 @@ const head=Buffer.from(JSON.stringify({unit,people:table})),pad=(4-(4+head.lengt
 writeFileSync(out,Buffer.concat([size,head,Buffer.alloc(pad,32),...data]));console.log(out,4+head.length+pad+at,'bytes')
 const sheet=`import sys\nfrom PIL import Image\nout,work,names=sys.argv[1],sys.argv[2],sys.argv[3:]\nfor end,size,q in (('',2048,90),('-worn',1024,88)):\n S=Image.new('RGB',(4*size,(len(names)+3)//4*size))\n for i,n in enumerate(names):S.paste(Image.open(f'{work}/{n}{end}.png').convert('RGB').resize((size,size)),(i%4*size,i//4*size))\n S.save(out.replace('.bin',end+'.webp'),quality=q,method=4)\n`
 execFileSync('python3',['-I','-c',sheet,out,work,...names],{stdio:'inherit'})
+//   node tools/assets/people/scans.mjs WORK public/crowd/public.bin --public f01 f02 ...        the same for public.py
+const many=process.argv.includes('--public'),[,,work,out,...names]=process.argv.filter(a=>a!=='--public'),want=many?[5200,1900,620]:[9000,2800,760],unit=20000
+ // Loose sheets of hair may go where nobody can count them, but not the whole body with them.
+ const made=(t,i,how)=>MeshoptSimplifier.simplifyWithAttributes(F,V,3,fields,w,[.22,.22,.22,.5,.5,.25,.25,.3,.2].map(x=>x*[1,.7,.35][i]),null,Math.min(3*t,F.length),1,how)[0]
+ const levels=want.map((t,i)=>{const l=made(t,i,i?['Prune']:[]);return l.length>2*t?l:made(t,i,[])})
+ const seen=q.eyes??eyes;if(!seen)console.log(name,'no eyes found, put them into `looked`')
+ if(seen)crown[1]=seen[1]+.046-.080*size
+ table.push({name,nod,light:q.light,...(q.top===undefined?{}:{top:q.top,legs:q.legs}),joints:tidy(joints.flat()),crown:tidy(crown),eyes:tidy(seen??[crown[0]+.09,crown[1]+.03,crown[2],.031]),tall:+(top+hip[1]).toFixed(3),corners:m,shape:[put(P),put(S),put(T),put(J),put(K)],levels:levels.map(l=>put(Uint16Array.from(l,i=>map[i])))})
+ console.log(name,m,'corners',levels.map(l=>l.length/3).join(' '),'triangles',table.at(-1).tall,'m','cap',crown.map(x=>x.toFixed(3)).join(' '),'eyes',seen?.map(x=>x.toFixed(3)).join(' '))
+const sheet=`import sys\nfrom PIL import Image\nout,work,names=sys.argv[1],sys.argv[2],sys.argv[3:]\nfor end,size,q in (('',${many?1024:2048},90),('-worn',${many?512:1024},88)):\n kind='${many?'RGBA':'RGB'}' if not end else 'RGB'\n S=Image.new(kind,(4*size,(len(names)+3)//4*size))\n for i,n in enumerate(names):S.paste(Image.open(f'{work}/{n}{end}.png').convert(kind).resize((size,size)),(i%4*size,i//4*size))\n S.save(out.replace('.bin',end+'.webp'),quality=q,method=4)\n`

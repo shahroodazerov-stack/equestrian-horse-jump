@@ -114,20 +114,23 @@ export function says(m:Mood,s:Float32Array,o:{c:Course,version:number,steps:Step
 // A clean jump over one of the big ones of this course, or the last. side is the nearer long side, above nought to the right.
 const size=new WeakMap<Course,number>()
 const tall=(c:Course)=>{let h=size.get(c);if(h===undefined){const all=c.g.filter(g=>g.k).map(g=>g.h).sort((a,b)=>b-a);size.set(c,h=(all[Math.floor(all.length*.4)]??9))}return h}
+// left goes to nought where something comes in between: he shook his head for joy, was startled, and his nose was 26 cm away in one tick.
+// Which fence it was stays: the one who looks round at her rider does it later behind a big one, and changed her mind half way.
 export function hard(events:Rode['events'],tick:number,c:Course){
+ let left=1
  for(let i=events.length-1;i>=0;i--){
   const e=events[i];if(e.tick>tick)continue
-  if(e.type===H.Refusal||e.type===H.Unseated||e.type===H.Stumble)return
+  if(e.type===H.Refusal||e.type===H.Unseated||e.type===H.Stumble){left*=1-smooth((tick-e.tick)/24);continue}
   if(e.type!==H.Landing)continue
   const g=c.g[e.index??-1];if(!g||g.h<tall(c)-1e-6)return
   for(let k=i-1;k>=0&&events[k].type!==H.TakeOff;k--)if(events[k].type===H.Rail||events[k].type===H.Rattle)return
   for(let k=i+1;k<events.length&&events[k].tick<e.tick+90;k++)if(events[k].type===H.Rail)return
-  return {since:(tick-e.tick)/120,index:e.index!,g,tick:e.tick}
+  return {since:(tick-e.tick)/120,index:e.index!,g,tick:e.tick,left}
  }
 }
 function clapping(events:Rode['events'],tick:number,c:Course){
  if(c.mode!==0||c.home)return
- const h=hard(events,tick,c);if(!h||h.since>2.6)return
+ const h=hard(events,tick,c);if(!h?.left||h.since>2.6)return
  const half=floorOf(c).half,x=h.g.p[0]>0?half-h.g.p[0]:-half-h.g.p[0],side=x*h.g.d[1]>0?1:-1
- return {side,how:bell(h.since-1.25,.12,.75,.28)}
+ return {side,how:h.left*bell(h.since-1.25,.12,.75,.28)}
 }

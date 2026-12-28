@@ -12,6 +12,7 @@ import {identity} from '../arena/identity'
 import {numberMarker} from '../arena/numbers'
 import {gearLine} from '../arena/real/gear-draw'
 import {gears} from '../arena/real/gears'
+import {layOf} from '../arena/real/lots'
 import {flagPost,lineSign} from '../arena/ring-line'
 import {aqueductPanel,coping} from '../aqueduct'
 import {gunwale} from '../caique'
@@ -163,7 +164,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
      const height=level-b*.305,depth=z+.045*b
      for(const side of [-1,1])cup(p,side,w,height,depth,low,b)
      // Every set of poles has its own fields. Those of one plane belong together.
-     const layout=design==='meander'||(style===0&&c.night)?-1:own?own.make*2+site+(own.wing==='S'?0:j):style+(c.circuit?.site??0)
+     const layout=design==='meander'||(style===0&&c.night)?-1:own?layOf(own)??own.make*2+site+(own.wing==='S'?0:j):style+(c.circuit?.site??0)
      // The loose pole is already a single coloured mesh. Keep its UVs
      // outside the static wing batch so the wear follows the fall.
      const finish=enamel??railFinish(c.circuit?.site)
@@ -184,7 +185,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
     const m=V(...p0).add(V(...p1)).multiplyScalar(.5),way=V(...p1).sub(V(...p0)),long=way.length(),rail=group(local,m.x,m.y,m.z)
     if(way.x<0)way.negate()
     const rest=new T.Quaternion().setFromUnitVectors(V(1,0,0),way.normalize());rail.quaternion.copy(rest)
-    pole(rail,long,0,0,own.make*2+site+1,low,a=>floorTone(own,a),enamel??railFinish(site),(.19*n+.11*g.num)%1);order.push({rail,j:0,b:own.rails+own.hung.length+n,level:m.y,rest})
+    pole(rail,long,0,0,layOf(own)??own.make*2+site+1,low,a=>floorTone(own,a),enamel??railFinish(site),(.19*n+.11*g.num)%1);order.push({rail,j:0,b:own.rails+own.hung.length+n,level:m.y,rest})
    })
   }
   // The rear edge of the sill clears the lowest fixed rail.

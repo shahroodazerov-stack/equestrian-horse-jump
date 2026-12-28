@@ -1,6 +1,6 @@
 import {strict as assert} from 'node:assert'
 import {stops,like} from '../content/circuit'
-import {mowing,rollPattern} from '../web/mowing'
+import {mowing,rollPattern,seen} from '../web/mowing'
 const plans=new Set()
 for(let i=0;i<stops.length;i++){
  const cut=mowing(i),{x,z,rate,strength,nap}=cut
@@ -18,7 +18,7 @@ for(let i=0;i<stops.length;i++){
  }
  assert(Math.min(light,dark)>3000)
 }
-assert.equal(plans.size,new Set(stops.map((_,i)=>like(i))).size)
+assert.equal(plans.size,new Set(stops.map((_,i)=>seen[i]?'seen '+i:like(i))).size)
 console.log(plans.size,'venues with reversible passes and distinct cuts')
 for(let i=0;i<stops.length;i++){
  const {tone}=rollPattern(i,false),lit=rollPattern(i,true)

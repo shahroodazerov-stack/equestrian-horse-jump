@@ -3,7 +3,7 @@ import {stops} from '../../content/circuit'
 import {Course} from '../../content/courses'
 import {bridgeKey} from '../bridge-light'
 import {bankAxis} from '../floodlights'
-import {lampAxis,spotFor,spotOf} from '../light/places'
+import {keyAxis,spotFor,spotOf} from '../light/places'
 import {frontOf,skyKind} from '../light/skies'
 import {daylightAxis,eveningAxis} from '../mast'
 import {V} from '../mesh'
@@ -16,7 +16,7 @@ export function illumination(c:Course){
  const spot=spotFor(c),wet=(c.mode===0||c.mode===3)&&!c.night&&!!skyKind(c),low=!!stops[site].place&&(evening||wet&&!!frontOf(c).low)
  const at=c.night?undefined:(spot?.sun??(wet&&!low?spotOf(site)?.sun:undefined))?.map(v=>v*Math.PI/180)
  const late=spot?!!at&&at[1]<.36:evening||['alpine','villa','royal'].includes(scene),soft=!evening&&scene==='glass'
- const sun=scene==='hall'?bridgeKey():c.night?spot?.row==='lamps'||spot?.row==='blue'?lampAxis(1,-1):bankAxis(1,-1):low&&!at?eveningAxis(site):at?V(44*Math.sin(at[0])*Math.cos(at[1]),44*Math.sin(at[1]),-44*Math.cos(at[0])*Math.cos(at[1])):daylightAxis(site,c.mode===1)
+ const sun=scene==='hall'?bridgeKey():c.night?spot?.row==='lamps'||spot?.row==='blue'?keyAxis(c):bankAxis(1,-1):low&&!at?eveningAxis(site):at?V(44*Math.sin(at[0])*Math.cos(at[1]),44*Math.sin(at[1]),-44*Math.cos(at[0])*Math.cos(at[1])):daylightAxis(site,c.mode===1)
  return {sun,late,soft,dust:spot?.dust??1,
   sky:c.night?scene==='crescent'?0x795576:0x303960:late?0xffc286:soft?0xe2e8ee:0xfff4d9,
   mid:c.night?0x121e3b:late?0xf7c9b0:soft?0xc3d4dd:0x88bfe9,

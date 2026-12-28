@@ -61,6 +61,19 @@ function ridden(c:Course,seed:number,horses:number){
   const own=(r()+r()-1)*1.2,p1=r()*6.283
   line.forEach((s,i)=>{if((i+n)%3||s.gate<1)return;const off=own+.4*sin(i*.02+p1);stamp(-(s.x-s.b*off)*.93+2.1,-(s.z+s.a*off)*.95,-s.a,-s.b,.62,.10,0)})
  }
+ // Every one of them came in by the same gate and went out by it again. For some lengths they all use one strip, and there the lawn
+ // is brown by the second day; farther in each goes his own way to the bell, and comes back from the last fence as he likes.
+ if(c.circuit&&line.length){
+  const gate=floorOf(c).gate,ends=[line[0],line[line.length-1]]
+  for(let n=0;n<horses*2;n++){
+   const s=ends[n%2],e=[gate+(r()+r()-1)*1.5,59.5],to=[s.x+(r()+r()-1)*5,s.z+(r()+r()-1)*5],away=.35+.4*r(),bow=(r()+r()-1)*7,mid=[e[0]+(to[0]-e[0])*.30+bow,e[1]+(to[1]-e[1])*away],m=round(hypot(to[0]-e[0],to[1]-e[1])*2.4),back=n%2?-1:1
+   let [x0,z0]=e
+   for(let i=1;i<=m;i++){
+    const t=i/m,q=1-t,x=q*q*e[0]+2*q*t*mid[0]+t*t*to[0],z=q*q*e[1]+2*q*t*mid[1]+t*t*to[1],l=hypot(x-x0,z-z0)||1,close=exp(-(((x-e[0])**2+(z-e[1])**2)/320))
+    stamp(x,z,(x-x0)/l*back,(z-z0)/l*back,.46,.30,.012+.085*close);x0=x;z0=z
+   }
+  }
+ }
  return {often,dx,dz,hard}
 }
 const share=(n:number)=>1-exp(-n/3.4)
@@ -88,7 +101,9 @@ export const treadShader=`
  vec4 hoofHash(vec2 c){return fract(sin(vec4(dot(c,vec2(127.1,311.7)),dot(c,vec2(269.5,183.3)),dot(c,vec2(419.2,371.9)),dot(c,vec2(97.3,157.7))))*vec4(43758.5453,28001.83,31415.93,17231.17));}
  vec4 hoofAt(vec2 at,vec4 tread,float px){
   vec4 o=vec4(0.);hoofLean=vec2(0.);
-  float many=tread.x*.68+tread.w*.75;if(many<.03)return o;
+  // Between the fences hardly a print is to be seen: the leaves stand up again behind every horse. Where they push off,
+  // land and turn sharply the sods stay open.
+  float many=tread.x*.13+tread.w*.62-.05;if(many<.03)return o;
   vec2 way=normalize(tread.yz*2.-1.+1e-4),b=floor(at*4.-.5);float soft=.05+px*7.;
   // Roots and leaves hang over every edge: long fibres, and lumps between them.
   float lump=groundNoise(at*31.)-.5,hair=groundNoise(vec2(dot(at,vec2(.8,.6))*36.,dot(at,vec2(-.6,.8))*210.))-.5;
@@ -101,15 +116,15 @@ export const treadShader=`
    float sole=smoothstep(1.05+soft,1.02-soft,r+rag*.18),iron=exp(-pow((r-.86)/(.15+soft),2.))*smoothstep(-1.05,-.35,u.x);
    float hole=0.;
    // The toe cuts a crescent.
-   if(kind<.46-.30*tread.w)hole=0.;
-   else if(kind<.72-.25*tread.w)hole=smoothstep(1.10+soft,1.02-soft,r+rag*.35)*smoothstep(.62-.5*deep-soft,.80-.4*deep+soft,r+rag*.6)*smoothstep(-.35,.35,u.x+rag);
+   if(kind<.66-.34*tread.w)hole=0.;
+   else if(kind<.86-.25*tread.w)hole=smoothstep(1.10+soft,1.02-soft,r+rag*.35)*smoothstep(.62-.5*deep-soft,.80-.4*deep+soft,r+rag*.6)*smoothstep(-.35,.35,u.x+rag);
    // It slid before it held: a gouge that gets deeper towards the front.
-   else if(kind<.92-.30*tread.w)hole=smoothstep(soft,-soft,abs(u.y)+rag*.6-(.62+.22*u.x)*smoothstep(-2.6-deep,-.2,u.x))*smoothstep(1.02+soft,.92-soft,u.x+.3*u.y*u.y+rag*.4)*smoothstep(-2.4-deep,-1.2,u.x+rag*2.);
+   else if(kind<.96-.20*tread.w)hole=smoothstep(soft,-soft,abs(u.y)+rag*.6-(.62+.22*u.x)*smoothstep(-2.6-deep,-.2,u.x))*smoothstep(1.02+soft,.92-soft,u.x+.3*u.y*u.y+rag*.4)*smoothstep(-2.4-deep,-1.2,u.x+rag*2.);
    // The whole sod went.
    else hole=smoothstep(1.+soft,.94-soft,length((u+vec2(.35,0.))*vec2(.62-.15*deep,.92))+rag*.85);
-   float lip=exp(-pow((r-1.22)/(.15+soft),2.))*smoothstep(.10,.8,u.x+rag)*step(.46-.30*tread.w,kind);
+   float lip=exp(-pow((r-1.22)/(.15+soft),2.))*smoothstep(.10,.8,u.x+rag)*step(.66-.34*tread.w,kind);
    // Behind it lies what it threw, earth upwards.
-   vec2 e=(u+vec2(2.15+.5*q.y,(q.z-.5)*1.6))*vec2(1.35,1.15+.8*q.w);float clod=smoothstep(1.+soft,.90-soft,length(e)+rag*1.1)*step(.70-.2*tread.w,kind);
+   vec2 e=(u+vec2(2.15+.5*q.y,(q.z-.5)*1.6))*vec2(1.35,1.15+.8*q.w);float clod=smoothstep(1.+soft,.90-soft,length(e)+rag*1.1)*step(.80-.2*tread.w,kind);
    vec2 out_=normalize(d+1e-5),toSun=turfSun.xy/max(length(turfSun.xy),1e-3);float edge=smoothstep(.02,.35,hole)*smoothstep(1.,.55,hole);
    hoofLean+=there*(out_*(lip*.55-iron*.45-edge*.9)+normalize(e+1e-4).x*f*clod*.9);
    o=max(o,there*vec4(max(hole,clod*.9),sole*(.55+.45*iron),lip,max(hole,iron*.5)*smoothstep(-.15,.75,dot(d,toSun)/(.064*big))*(1.-clod)));

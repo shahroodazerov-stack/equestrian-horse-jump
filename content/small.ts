@@ -6,9 +6,12 @@ import type {Course} from './courses'
 // left end of the gate side, up the left, across the far end and down the right. The other numbers
 // are then the box around it, a metre inside, and the gate side still lies on z 60.
 // `close` marks a hall where everything is as near as it is in a real one, see asLaid.
+// `tight` is a ring that is hardly wider than a hall: turns are shorter there and a horse passes closer behind a fence.
 // `lane` is where a straight line from one end to the other has room, where that is not the middle.
 // `stands` is what is built into the ring and never carried out: circles, [x, z, radius].
-export type Floor={half:number,north:number,south:number,gate:number,outline?:readonly Corner[],close?:true,lane?:number,stands?:readonly (readonly [number,number,number])[]}
+export type Floor={half:number,north:number,south:number,gate:number,outline?:readonly Corner[],close?:true,tight?:true,lane?:number,stands?:readonly (readonly [number,number,number])[],
+ // What always stands in the ring, whatever the course: a ditch between hedges, a palm. Middle and radius.
+ keep?:readonly (readonly [x:number,z:number,r:number])[]}
 export type Corner=readonly [number,number]
 const field:Floor={half:44,north:59,south:59,gate:-30}
 // The box of a ring that is drawn by its corners.
@@ -30,9 +33,38 @@ const palexpo:Floor={close:true,...drawn(22.6,[[-21,60],[-27.5,53.4],[-27.5,-24.
 // and so does the low stage for the winners in front of the seats of the judges.
 const alshaqab:Floor={close:true,...drawn(-14.8,[[-40,60],[-40,-60],[40,-60],[40,60]]),
  stands:[[-32.3,53,4.5],[-32,-52,4.3],[-20.7,38,3],[20.8,-39,3.2],[34.4,54.4,2.7],[34.6,-54.4,2.7],[13.5,-.8,2.7],[13.5,4.2,2.7]]}
-export const floors:Record<number,Floor>={32:bercy,5:{half:22,north:41,south:59,gate:-13},8:palexpo,7:alshaqab}
+// Monaco: the quay leaves 77 m along the water, and the road bends round the other side.
+const quay:Floor={...drawn(23,[[1.5,60],[-.5,50],[-7,33.5],[-13.5,18.5],[-24,-6.5],[-24.2,-8],[-5.6,-16.6],[-1.5,-17],[4,-10],[8,-3],[12,5],[16,14],[19.5,23],[22,32],[24.3,41],[26,51],[26.8,60]]),tight:true}
+// Saint-Tropez: the field at the Route de l'Epi, 74 m between the tent of the riders and the terraces.
+const epi:Floor={...drawn(-13,[[-16,60],[-16,-15],[16,-15],[16,60]]),tight:true}
+// Cascais: the grass of the Hipodromo Manuel Possolo, 112 m by 68 with round ends, as it is fenced in for the show.
+const possolo:Floor=drawn(15,[[-7,60],[-16.5,57],[-25,49.5],[-30.5,41.5],[-33,30],[-33.6,5],[-34,-20],[-33,-30],[-29,-38.5],[-21.5,-46],[-10,-51],[1,-52.3],[13,-49.5],[25,-41],[31,-33],[33,-22],[34,10],[34.6,30],[34,43],[30,53],[22,60]])
+// Falsterbo: the grass of the Hopparena, 128 m by 87, cut off at two corners and bowed out towards the long stand.
+const heath:Floor={...drawn(-35.7,[[-39.7,60],[-39.5,45],[-41.5,7],[-41.5,-68.5],[33,-68.5],[40,-62],[43,-42],[45.3,-25],[45.3,-1],[44.3,18],[41.5,37],[37,52],[32,60]]),
+ keep:[[-31.9,6.6,1.3],[-29.6,6.6,1.3],[-27.3,6.6,1.3],[25,-27.4,2.4],[27.8,-27.4,2.1],[30.6,-27.4,2.4],[1.2,11.8,1.4],[2.8,13.4,1.5],[4.4,15,1.4],[4.2,-59.5,1.1],[4.2,-57.2,1.3],[4.2,-54.9,1.1],...[-10,-6.7,-3.4,0,3.4,6.7,10].map(x=>[13.3+x,44.2,3.6] as const)]}
+// Barcelona: the Olympic ring of the Real Club de Polo, 119 m by 72, a little askew between its hedges.
+// Two carriages with flowers, two islands of shrubs and a pair of white towers stand in this ring: web/arena/real/olimpica.ts.
+const olimpica:Floor={...drawn(-31.6,[[-35.4,60],[-36,46],[-33,6],[-30,-52],[-27,-58],[-22,-59.5],[37,-56.5],[33.6,24],[30.8,60]]),
+ keep:[[8.5,16.5,2.7],[-6,39,2.5],[-1.6,-32,3.6],[18.5,49,3.2],[16.5,-39.5,1.7]]}
+// The long grass field of the Dehesa de Montenmedio, on the aerial picture of the PNOA: 75 m wide, 165 long. The gate is a gap in the white
+// fence at its northern end. Two ditches between clipped hedges, three palms and
+// two cypresses stand in it for good, and the bank under the screen cuts into its left side.
+const montenmedio:Floor={...drawn(-15,[[-19.5,60],[-28,49],[-35.8,38],[-36.5,12],[-32,7.5],[-32,-7.5],[-38.5,-10],[-38.5,-109],[-15.5,-104.5],[12.5,-96],[36,-89.5],[37.5,-74],[36.6,-20],[35.6,-14],[35.6,38],[36.3,48],[36,60]]),
+ keep:[[-9.2,-6,2.6],[-6.6,-8.2,2.8],[-4,-10.4,2.6],[16.2,-26.6,2.7],[19.4,-26.8,2.8],[22.6,-26.8,2.7],[13.2,-23,2.2],[-3.6,52.5,3.6],[14.2,54.2,3.0]]}
+// The International Arena at Wellington, measured from the air: 79 by 110 m, its corners cut off.
+const wellington=drawn(5.5,[[-31,60],[-36,56],[-38.3,50],[-39.3,38],[-39.3,-43],[-34,-50],[31.5,-50.3],[38.8,-40],[40,0],[40.6,53],[35.5,60]])
+// The lawn of Governors Island, from the course plan and from the air: 40 by 83 m, the gate in the corner by the stands.
+const newyork:Floor={half:19,north:22,south:59,gate:-16}
+// The sand between 21st and 22nd Street in Miami Beach: the same ring, with the gate on the side of the water.
+const miami:Floor={half:19,north:22,south:59,gate:14}
+// Campo Marte in April 2026, measured from the photos and the satellite: 82 by 117 m of grass, the gate in the corner under the steel pergola.
+const mexico:Floor={half:40,north:56,south:59,gate:35.5}
+// The eastern ring of the Sociedade Hípica Brasileira, measured from the air: straight along the clubhouse and along the gate,
+// a long bow round the trees at the far end. The gate is in the corner by the avenue.
+const rio=drawn(23,[[-27,60],[-31,56],[-32.4,50],[-32.2,5],[-31.4,-10.6],[-29.4,-24.8],[-25.4,-33.3],[-19.4,-38.8],[-12.3,-41.6],[-2.8,-41.8],[7.3,-38],[17.2,-29.1],[24.2,-18],[28,-4.9],[31.7,13.6],[34.3,38],[34.5,51],[31,57.5],[28,60]])
+export const floors:Record<number,Floor>={32:bercy,18:heath,30:montenmedio,29:possolo,31:olimpica,6:quay,28:epi,5:{half:22,north:41,south:59,gate:-13},8:palexpo,7:alshaqab}
 // The ring that courses with the number of a hall plus 100 were drawn for, where it has got its real size since.
-const before:Record<number,Floor>={8:{half:25,north:31,south:59,gate:-16}}
+const before:Record<number,Floor>={8:{half:25,north:31,south:59,gate:-16},19:wellington,20:miami,21:newyork,22:mexico,23:rio}
 // Of a line of six bars that ends so far up a ring: where it stands across it, or nothing if no ring was ever as long.
 export const laneOf=(north:number)=>{const f=[...Object.values(planned),...Object.values(before)].find(q=>Math.floor(q.north)===north);return f&&(f.lane??0)}
 // A hall whose courses are drawn before it is as narrow stands only here.
@@ -46,7 +78,9 @@ export const floorAt=(site?:number):Floor=>site===undefined?field:floors[site]??
 // A ring that is larger than a field has room for every course that was ever drawn for one.
 const roomy=(f:Floor)=>!!f.outline&&f.half>=field.half&&f.north>=field.north
 const halls=[5]
-const own=(id:string,at:number)=>{const six=/^bars\d+(?:n(\d\d))?/.exec(id);return six?!!six[1]&&(!before[at]||+six[1]===Math.floor(floorAt(at).north)):(halls.includes(at)?/^[a-z]+[13]\d\d(?!\d)/:/^[a-z]+3\d\d(?!\d)/).test(id)}
+// How far up it six bars may stand: a whole number of two figures, because it stands in their name.
+export const barsUp=(f:Floor)=>Math.min(99,Math.floor(f.north))
+const own=(id:string,at:number)=>{const six=/^bars\d+(?:n(\d\d))?/.exec(id);return six?!!six[1]&&(!before[at]||+six[1]===barsUp(floorAt(at))):(halls.includes(at)?/^[a-z]+[13]\d\d(?!\d)/:/^[a-z]+3\d\d(?!\d)/).test(id)}
 // The ring that a course was drawn for, by its name alone. Nothing for a field.
 export const drawnFor=(id:string):Floor|undefined=>{const n=/^[a-z]+([13]\d\d)(?!\d)/.exec(id)?.[1];return n?own(id,+n%100)?planned[+n%100]:once(id,+n%100):undefined}
 // The ring of that hall as it was when a course for it had 100 more, or six bars that did not reach as far.
@@ -54,15 +88,16 @@ const once=(id:string,at:number)=>before[at]&&/^(?:[a-z]+1\d\d(?!\d)|bars\d+n)/.
 // In such a hall the fences stand closer to each other and to the boards than anybody would draw them
 // for a field, and one turns shorter, as one does there.
 export const asLaid=(id:string)=>!!drawnFor(id)?.close
-// How far up it six bars may stand: a whole number, because it stands in their name.
-export const northOf=(c:Pick<Course,'id'>)=>{const f=drawnFor(c.id);return f&&Math.floor(f.north)}
+export const northOf=(c:Pick<Course,'id'>)=>{const f=drawnFor(c.id);return f&&barsUp(f)}
 export const floorOf=(c?:Pick<Course,'id'|'circuit'|'home'>):Floor=>{const at=c&&!c.home?c.circuit?.site:undefined;return at!==undefined&&once(c!.id,at)||floorAt(at!==undefined&&(roomy(floorAt(at))||own(c!.id,at))?at:undefined)}
 // A hall that has become smaller has no room for the rounds that were ridden in it before.
 // They are shown in the open air, in a ring of the size they had: the same ride with the
-// same result, and another view behind it.
-const elsewhere:Record<number,number>={5:12,7:15,8:15,32:5},moved=new WeakMap<Course,Course>()
+// same result, and another view behind it. The lawn of Falsterbo has its corners cut off: the courses of today stay clear of them, the first ones did not.
+// What stands in a real ring all year and is never carried out for a course: x, z and radius with its planting.
+export const standing:Record<number,readonly (readonly [x:number,z:number,r:number])[]>={19:[[.7,-13,3.5],[.7,25,3.5]],22:[[2,-1.5,3.4]]}
+const elsewhere:Record<number,number>={18:26,29:26,30:26,31:26,5:12,7:15,6:26,8:15,32:5,28:26,19:12,20:12,21:12,22:12,23:12},moved=new WeakMap<Course,Course>()
 export function shownIn(c:Course):Course{
- const at=c.circuit,to=at&&!c.home&&floors[at.site]&&!own(c.id,at.site)?elsewhere[at.site]:undefined
+ const at=c.circuit,to=at&&!c.home&&floors[at.site]&&!own(c.id,at.site)&&!(at.site===18&&/^[a-z]+1\d\d(?!\d)/.test(c.id))?elsewhere[at.site]:undefined
  if(!at||to===undefined)return c
  let q=moved.get(c);if(!q)moved.set(c,q={...c,night:false,circuit:{site:to,mount:at.mount,sand:true}});return q
 }
@@ -78,6 +113,8 @@ export function sideOf(f:Floor,side:number):Side{
 }
 // How far a point of the ring lies inside the rail, less than nothing outside it.
 export const inside=(f:Floor,x:number,z:number)=>f.outline?within(f.outline,x,z):Math.min(f.half+1-Math.abs(x),z+(f.north+1),f.south+1-z)
+// The same, and clear of what always stands in the ring.
+export const open=(f:Floor,x:number,z:number)=>(f.keep??[]).reduce((d,[a,b,r])=>Math.min(d,Math.hypot(x-a,z-b)-r),inside(f,x,z))
 function within(o:readonly Corner[],x:number,z:number){
  let near=Infinity,odd=false
  for(let i=0,j=o.length-1;i<o.length;j=i++){
@@ -111,17 +148,19 @@ export function round(f:Floor){
  }}
 }
 // The simulation holds a horse in a box. What the box has more than the ring is filled with round
-// things nobody can ride into: [across, up the ring, radius].
+// things nobody can ride into: [across, up the ring, radius]. It knows no box narrower than 40 m or
+// shorter than 20 m up the ring, so the sides of a small ring are filled as well.
+export const boxed=(v:number)=>Math.max(20,v)
 const filled=new WeakMap<Floor,[number,number,number][]>()
 export function corners(f:Floor):[number,number,number][]{
- if(!f.outline)return []
+ if(!f.outline&&f.half>=20)return []
  let list=filled.get(f);if(list)return list
  filled.set(f,list=[])
  const r=8,way=round(f)
  for(let s=0;s<way.length;s+=2.4){
   const {x,z,out:[a,b]}=way.at(s),X=x+a*(r-.6),Z=z+b*(r-.6)
   // Along the sides of the box the box itself is the limit.
-  if(Math.abs(x)>f.half-.2||z<-f.north+.2||z>f.south-.2)continue
+  if(Math.abs(x)>boxed(f.half)-.2&&f.half>=20||z<-boxed(f.north)+.2||z>f.south-.2)continue
   list.push([X,-Z,r])
  }
  return list

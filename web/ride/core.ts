@@ -5,7 +5,7 @@ import {hash,type Controls,type RideEvent} from '../sim'
 import {fordsOf,type Course} from '../../content/courses'
 import {inWater} from '../../content/country'
 import {bed} from '../../content/going'
-import {floorOf,rimOf} from '../../content/small'
+import {boxed,floorOf,rimOf} from '../../content/small'
 import {calls,causes,stateSize,type Jump} from '../../content/ride-events'
 import {floorsOf,gatesOf,gateWords} from '../physics/over'
 import {neutral,type Traits,type Training} from '../../content/horse'
@@ -114,7 +114,7 @@ export class Core{
   // Where the rail stands, and posts along it where the ring is no rectangle. Only a course that was drawn for the small ring is ridden in it:
   // in an older one the fences would stand outside.
   if(this.version>=30&&(c.mode===0||c.mode===3)){
-   const f=floorOf(c);if(c.g.every(g=>Math.abs(g.p[0])<f.half&&g.p[1]<f.north&&g.p[1]>-f.south)){settings.set([Math.max(20,f.half),Math.max(20,f.north)],30);if(this.version>=34)rim=rimOf(f)}
+   const f=floorOf(c);if(c.g.every(g=>Math.abs(g.p[0])<f.half&&g.p[1]<f.north&&g.p[1]>-f.south)){settings.set([boxed(f.half),boxed(f.north)],30);if(this.version>=34)rim=rimOf(f)}
   }
   const things=this.version>=24?[...o.things??[],...rim]:[]
   if(things.length){

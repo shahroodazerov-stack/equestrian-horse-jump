@@ -13,7 +13,7 @@ import {cut,shortened,shortWays} from '../../content/jumpoff'
 import {homeCourse} from '../../content/exercises'
 import {atHome} from '../../content/home'
 import {homeDash} from '../../content/home-dash'
-import {asLaid,floorOf,inside as within,planned} from '../../content/small'
+import {asLaid,floorOf,inside as within,barsUp,inside as within,planned} from '../../content/small'
 import {sunday,sundayOf} from '../../content/sunday'
 import {goldTime} from '../../content/pace'
 import {Run} from '../../web/run'
@@ -21,20 +21,21 @@ import {empty,hash} from '../../web/sim'
 import {checked,fresh} from '../../web/vault'
 
 for(const site of Object.keys(designs).map(Number).filter(drawnAt)){
- const four=coursesAt(site),{half,north}=planned[site]??{half:44,north:59};assert.equal(four.length,4)
+ const four=coursesAt(site),ring=planned[site],{half,north}=ring??{half:44,north:59};assert.equal(four.length,4)
  for(const c of [...four,sunday(four[0])]){
   const d=designs[site].find(q=>q.id===c.id)!,jumps=c.g.slice(1,-1);assert.equal(jumps.length,d.lines.flat().length)
-  // No long stretch of bare sand.
+  // No long stretch of bare sand. On the lawn of Falsterbo the real courses gallop for eighty metres between two fences.
   let at=0,was=0
-  for(const g of c.g){let b=at,m=Infinity;for(let i=at;i<c.route.length;i++){const q=len(c.route[i],g.p);if(q<m-1e-9){m=q;b=i}if(m<.3&&q>3)break}at=b;const go=length(c.route.slice(0,at+1));assert.ok(m<.3,c.id+' misses fence '+g.num);assert.ok(go-was<(asLaid(c.id)?86:70),c.id+' has '+Math.round(go-was)+' m of sand before '+g.num);was=go}
+  for(const g of c.g){let b=at,m=Infinity;for(let i=at;i<c.route.length;i++){const q=len(c.route[i],g.p);if(q<m-1e-9){m=q;b=i}if(m<.3&&q>3)break}at=b;const go=length(c.route.slice(0,at+1));assert.ok(m<.3,c.id+' misses fence '+g.num);assert.ok(go-was<(asLaid(c.id)?86:north>59&&site===18?80:70),c.id+' has '+Math.round(go-was)+' m of sand before '+g.num);was=go}
   let k=0
   for(const row of d.lines){const s=stations(row);row.forEach((f,i)=>{if(i)assert.ok(Math.abs(len(jumps[k+i].p,jumps[k].p)-s[i])<1e-6&&Math.abs(s[i]-s[i-1]-(row[i-1].l??0)-(f.more??0)-whole[f.strides!-1])<1e-9)});k+=row.length}
   for(const q of [c,...shortened(c)?[cut(c)]:[]]){
    // One that is laid as it stood in a real hall goes closer to the boards, but never into them.
    const near_=asLaid(q.id)
-   assert.ok(q.route.every(([x,y])=>near_?within(floorOf(q),x,-y)>1.7:Math.abs(x)<half-3&&y<north-3&&y>-56),q.id+' leaves the ring')
+   assert.ok(q.route.every(([x,y])=>near_?within(floorOf(q),x,-y)>1.7:(ring?.outline?within(ring,x,-y)>3:Math.abs(x)<half-3&&y<north-3)&&y>(ring?.outline?-57:-56)),q.id+' leaves the ring')
    assert.ok(q.route.every((p,i)=>!i||len(p,q.route[i-1])<1.1),q.id+' has a hole in the track');assert.ok(q.question)
-   for(const g of q.g)if(g.k){let n=0,inside=false;for(const p of q.route){const near=len(p,g.p)<(near_?2.9:4.4);if(near&&!inside)n++;inside=near}assert.equal(n,1,q.id+' passes fence '+g.num+' once')}
+   // Between the sea and the houses of a quay a horse passes the standard of a fence that he has jumped.
+   for(const g of q.g)if(g.k){let n=0,inside=false;for(const p of q.route){const near=len(p,g.p)<(near_?2.9:ring?.tight?2.6:4.4);if(near&&!inside)n++;inside=near}assert.equal(n,1,q.id+' passes fence '+g.num+' once')}
    for(const x of [false,true]){const h=raised(q,130,x);assert.equal(courseAt(site,h.id),h,h.id)}
   }
   // Whoever wants to win the jump-off has a turn to dare.
@@ -72,7 +73,7 @@ for(const [site,quick] of [...Object.keys(designs).map(k=>[+k,dash(+k)] as const
 }
 // The six bars stand inside a small ring too, with room to pull up behind the last. The ring in Bercy is too short
 // for them, and no show there has the class.
-for(const north of [undefined,...new Set(Object.values(planned).map(q=>q.north).filter(n=>n>30))]){
+for(const north of [undefined,...new Set(Object.values(planned).map(barsUp).filter(n=>n>30))]){
  const c=sixbars(165,north),last=c.g.at(-2)!.p[1]
  assert.equal(courseAt(5,c.id),c)
  if(north!==undefined)assert.ok(last<=north-14&&c.route.at(-1)![1]<=north-7&&c.spawn[1]>-59,c.id)

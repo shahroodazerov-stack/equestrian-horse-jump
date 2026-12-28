@@ -1,0 +1,38 @@
+// What one sees from the lawn of Governors Island: Lower Manhattan from the Battery to the Seaport on the left, One
+// Manhattan Square alone in the gap, both bridges, and Brooklyn over the trees on the right. All of it where it is
+// and as high as it is; see real.ts. Two miles of harbour lie between.
+import type {Plan} from './city'
+import {Kit,luck,part,Site} from './kit'
+import {freedom,raised,shrunk,type Row} from './real'
+import {shoreAt,type XZ} from './shore'
+import plan_ from './newyork.json'
+
+const {hypot,PI,round,atan2}=Math
+// The shores, read from the map in the axes of the ring, in metres.
+export const shores:Record<'city'|'brooklyn'|'jersey',XZ[]>={
+ city:[[-2224,-2371],[-1302,-1476],[-736,-1295],[-605,-1514],[-524,-2097],[-505,-2567],[-565,-2939],[-292,-3638],[300,-3860],[-739,-3800],[-1600,-3530],[-2450,-2990]],
+ brooklyn:[[361,-3388],[28,-2791],[201,-2384],[625,-1668],[1006,-718],[1089,427],[1559,908],[3400,-524],[2450,-3000],[900,-3780]],
+ jersey:[[-2291,-590],[-2804,-1106],[-3273,-1587],[-3430,-1750],[-3780,-700],[-3600,300]]
+}
+// Stone towers and a web of stays, or steel and four cables: a tower at each end, half a span beyond it to the land.
+function bridge(k:Kit,a:XZ,b:XZ,o:{tower:number,deck:number,wide:number,stone:boolean,low:boolean}){
+ const L=hypot(b[0]-a[0],b[1]-a[1]),s=new Site(k,(a[0]+b[0])/2,(a[1]+b[1])/2,-atan2(b[1]-a[1],b[0]-a[0]),'bridge'),W=k.skin({form:4,wall:o.stone?0xa08d76:0x7f93a0,storey:9,bay:9,wide:6,tall:6,aged:.6}),c=o.stone?0xa08d76:0x7f93a0,h=o.wide/2,n=o.low?8:18
+ for(const e of [-1,1]){const u=e*L/2
+  if(o.stone){for(const w of [-1,0,1])s.box(u-7,u+7,w*(h+2)-2.6,w*(h+2)+2.6,-3,o.tower-9,W,part.plain,c);s.box(u-7.4,u+7.4,-h-5,h+5,o.tower-15,o.tower,W,part.plain,c);s.box(u-8.6,u+8.6,-h-6,h+6,-3,14,W,part.plain,c);s.lump(u-8.4,u+8.4,-h-6,h+6,o.tower,o.tower+2,W,c)}
+  else{for(const w of [-1,1])s.box(u-3.4,u+3.4,w*h-3,w*h+3,-3,o.tower,W,part.plain,c);for(const y of [o.deck+12,o.tower-22,o.tower-7])s.lump(u-2.6,u+2.6,-h,h,y,y+5,W,c)}}
+ s.lump(-L/2-L*.55,L/2+L*.55,-h,h,o.deck-3,o.deck+(o.stone?2:6),W,o.stone?0x6e6458:0x6f8492)
+ for(const w of [-h,h])for(let i=0;i<n;i++){const y=(t:number)=>o.deck+5+(o.tower-o.deck-7)*(2*t-1)**2,t0=i/n,t1=(i+1)/n;s.strut([(t0-.5)*L,y(t0),w],[(t1-.5)*L,y(t1),w],.6,W,0x8d8878);if(!o.low&&i)s.strut([(t0-.5)*L,o.deck,w],[(t0-.5)*L,y(t0),w],.14,W,0x8d8878)}
+ for(const e of [-1,1])for(const w of [-h,h])s.strut([e*L/2,o.tower-2,w],[e*L*1.03,o.deck,w],.6,W,0x8d8878)
+}
+export const plan:Plan=low=>{
+ const k=new Kit(low);k.plain=true;k.clear=.34;k.tone=.80;k.shade=1.5;k.afar=1;const rows=plan_ as Row[],stone=k.skin({form:4,wall:0x7f7a70,storey:3,bay:6,wide:3,tall:2,aged:1})
+ // The land under it all, a wall of stone at the water and the trees of the promenades before the first houses.
+ for(const p of Object.values(shores)){const n=p.length;let cx=0,cz=0;for(const [x,z] of p){cx+=x/n;cz+=z/n}for(let i=0;i<n;i++){const a=p[i],b=p[(i+1)%n];for(const [q,r] of [[a,b],[b,a]]){k.wall([[q[0],-3,q[1]],[r[0],-3,r[1]],[r[0],2.6,r[1]],[q[0],2.6,q[1]]],stone);k.wall([[q[0],2.6,q[1]],[r[0],2.6,r[1]],[cx,2.6,cz]],stone,part.plain,0x6b6a60)}}}
+ const wood=new Site(k,0,0,0),green=[0x3d4a2b,0x4b5630,0x57603a,0x465234]
+ for(const [p,from,to,n] of [[shores.city,1,5,low?26:110],[shores.brooklyn,1,5,low?20:80]] as const)for(let i=0;i<n;i++){const [x,z]=shoreAt(p,from,to,(i+luck(i,n))/n),l=hypot(x,z),q=1+(16+40*luck(i,3))/l,h=9+9*luck(i,4),r=6+6*luck(i,5);wood.round(x*q,z*q,[[r*.4,2],[r,h*.45],[r*.86,h*.8],[r*.2,h]],low?5:7,stone,green[i%4],part.leaf)}
+ bridge(k,[-477,-2869],[51,-2945],{tower:84,deck:41,wide:26,stone:true,low});bridge(k,[-246,-3483],[225,-3324],{tower:102,deck:44,wide:37,stone:false,low})
+ raised(k,rows,low);freedom(k,-1697,-2313,-21.1*PI/180,low)
+ shrunk(k,share,1.7,3.6);k.back=[60,60];return k
+}
+export const share=.36
+export const buildings=new Set((plan_ as Row[]).map(r=>round(r[6]))).size

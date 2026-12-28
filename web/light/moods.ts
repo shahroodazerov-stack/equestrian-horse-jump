@@ -19,6 +19,13 @@ export type Mood={
  sky:number                        // times the brightness of the sky in the picture. A grey one runs into white behind a ring that is exposed well
  balance:[number,number,number]    // what the camera calls white
  aim?:[number,number]               // where the meter puts the middle of the picture, and how far the lens shuts at most. Without it as under lamps, see web/broadcast.ts
+ // How the leaves take the light: what the sun side gives back, what the shade keeps, what shines through, and the
+ // share of plain white sky that lies on every leaf. Then the colour of the sap beside the scan of the plant.
+ canopy?:[number,number,number,number]
+ sap?:[number,number,number]
+ // The curve as it was fitted to photographs of this ring, instead of the row and what the day and the turf make of it: stops for the
+ // shade, how steep the middle is, what turns black, what turns white.
+ film?:[number,number,number,number]
  toe?:number                       // how many stops under the plain picture the darkest shade may lie. 1.7 without it, more is blacker
 }
 const row=(fill:number,curve:number,black:number,calm:number,cool:number,leaf:number,contrast:number,colour:number,open:number,sky:number,balance:Mood['balance']):Mood=>({fill,punch:[curve,black],calm,cool,leaf,contrast,colour,open,sky,balance})
@@ -79,6 +86,11 @@ export const inDaylight={aim:[.31,.77] as [number,number],fill:.5,toe:2.3,contra
 export const underLamps={aim:[.55,.85] as [number,number],toe:1.9,white:.88}
 // A roof of glass, a wood and a grey sky have the same day. After dark the lamps have rows of their own.
 const byDay=(c:Course,name:MoodName)=>!c.night&&!c.circuit?.floodlights&&!['blue','lamps','final','barn'].includes(name)
+// In 2,400 photographs of five shows the leaves of the trees have a lightness of 30 to 35 in the middle, 15 to 20 in the
+// darkest tenth and 50 to 53 in the lightest, and four parts of red and two of blue to five of green. Ours were as dark as
+// the shade in all of it, and a wood was one wall.
+export const summer={canopy:[2.6,1.8,2.6,.012] as [number,number,number,number],sap:[1,1,1] as [number,number,number]}
+const underSky=(c:Course)=>!!c.circuit&&(c.mode===0||c.mode===3)&&!c.land&&!c.home&&stops[c.circuit.site].scene!=='glass'&&stops[c.circuit.site].scene!=='hall'
 const roofed=(c:Course)=>['hall','glass'].includes(stops[c.circuit?.site??0].scene)
 // The row of this ride, with what is different at its place.
 export function moodFor(c:Course):Mood|undefined{
@@ -87,6 +99,8 @@ export function moodFor(c:Course):Mood|undefined{
  // sun lay as pale as straw. A man at a camera looks at the white rails and stops down a little.
  if(mood&&(c.mode===0||c.mode===3)&&c.circuit&&!c.circuit.sand&&!c.home&&!c.land&&!c.night){mood.open*=onTurf.open;mood.punch=[mood.punch[0]*onTurf.curve,mood.punch[1]*onTurf.black];mood.fill+=onTurf.fill}
  if(mood&&byDay(c,name!)){mood.aim=[...inDaylight.aim];mood.fill*=inDaylight.fill;mood.toe=Math.max(mood.toe??0,inDaylight.toe);mood.contrast*=inDaylight.contrast;mood.white=inDaylight.white;mood.punch=[Math.min(1,mood.punch[0]*inDaylight.curve),mood.punch[1]*inDaylight.black]}
+ if(mood&&byDay(c,name!)&&underSky(c)){mood.canopy??=[...summer.canopy];mood.sap??=[...summer.sap]}
+ if(mood?.film&&byDay(c,name!)&&!conditionsOf(c).rain){const [fill,curve,black,white]=mood.film;mood.fill=fill;mood.punch=[curve,black];mood.white=white}
  // The clouds of a dry grey day are lighter than those of rain.
  if(mood&&name==='grey'&&skyKind(c)==='grey')mood.sky*=.68
  // Wet ground is dark, and the camera leaves it dark: it would open and make dry

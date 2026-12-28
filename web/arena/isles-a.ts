@@ -3,6 +3,5 @@ import type {Isle} from './isle'
 import {athens} from './isles-a-athens'
 import {dublin} from './isles-a-dublin'
 import {london} from './isles-a-london'
-import {mexico} from './isles-a-mexico'
 import {rome} from './isles-a-rome'
-export const isles:Record<number,readonly Isle[]>={0:athens,3:dublin,4:rome,9:london,22:mexico}
+export const isles:Record<number,readonly Isle[]>={0:athens,3:dublin,4:rome,9:london}

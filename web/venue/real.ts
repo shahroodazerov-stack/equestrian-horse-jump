@@ -42,7 +42,7 @@ export function* realStands(sc:T.Scene,c:Course,low:boolean,rich:boolean,crowns:
   if(low){const m=instances(sc,chair(true),chairs);m.computeBoundingSphere();m.userData.cell=true}
   else cells(sc,chair(false),chairs,68)
  }
- sc.userData.ringThings={things:built.things??[]}
+ sc.userData.ringThings={things:built.things??(floorOf(c).keep??[]).map(([x,z,r])=>({x,z,r,h:1.8}))}
  if(!c.night&&photographed(c))outside(sc,floor)
  const {mat,draw,tune}=built.board??ledWall(c)
  for(const {x,y,z,yaw,w,h} of built.screens??[]){const at=group(sc,x,y,z);at.rotation.y=yaw;const p=plane(at,mat,w,h,0,0,0);tune(p)}

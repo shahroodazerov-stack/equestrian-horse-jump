@@ -10,6 +10,7 @@ let built=0
 for(const [site,stop] of stops.entries()){
  // What was built after the real place has the way in that is there.
  if(stop.real)continue
+ // Behind the gate of a real ring stands what its own place builds there.
  const indoor=stop.scene==='hall'||stop.scene==='glass';assert.equal(courted(site),!indoor,stop.name+' has no forecourt');assert(gated(site),stop.name+' has no gate')
  if(indoor||!stop.place)continue
  const d=JSON.parse(readFileSync('public/places/'+stop.place+'.json','utf8'))

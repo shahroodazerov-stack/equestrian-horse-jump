@@ -1,0 +1,37 @@
+// The fan palm of the gardens of the south, Washingtonia: a thin trunk that goes on and on, a round head of folded fans at its top
+// and, under the head, the dry ones that nobody has cut yet. The feather palms of web/groves.ts are another plant.
+import * as T from 'three'
+import {lot} from '../lived'
+import type {Stage} from './stage'
+const {sin,cos,PI,max,hypot}=Math
+type V3=[number,number,number]
+// Where it stands, how high its head is, how wide the head, and how thick the trunk at the foot. `lean`: metres that the top stands off to +x.
+export type Fan={x:number,z:number,y?:number,h:number,r?:number,girth?:number,lean?:number,skirt?:number}
+const add=(a:V3,b:V3,k=1):V3=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],cross=(a:V3,b:V3):V3=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=(a:V3):V3=>{const l=hypot(...a)||1;return [a[0]/l,a[1]/l,a[2]/l]}
+export function fanPalms(s:Stage,list:readonly Fan[]){
+ const pos:number[]=[],nor:number[]=[],col:number[]=[],c=new T.Color(),low=s.low
+ const tri=(p:readonly V3[],n:readonly V3[],k:readonly [number,number,number][])=>{for(let i=0;i<3;i++){pos.push(...p[i]);nor.push(...n[i]);col.push(...k[i])}}
+ const tone=(hex:number,m:number):[number,number,number]=>{c.setHex(hex);return [c.r*m,c.g*m,c.b*m]}
+ list.forEach((q,n)=>{
+  const d=(i:number,j:number)=>lot([i,j,n+61]),y0=q.y??0,R=q.r??1.75,g=q.girth??.27,h=q.h,lean=q.lean??.35,top=(t:number):V3=>[q.x+lean*t*t,y0+h*t,q.z+.14*sin(t*3+n)]
+  // The trunk: grey and smooth where the old stalks have fallen, their stumps still on it below the head.
+  const sides=low?6:11,rings=low?6:20,at=(i:number,j:number):[V3,V3]=>{const t=j/rings,a=2*PI*i/sides,r=g*(1+.55*max(0,1-t*9))*(1-.36*t)*(t>.80?1.16+.10*((i+j)%2):1)*(1+.05*(d(i,j)-.5)),n_:V3=[cos(a),.05,sin(a)];return [add(top(t),[n_[0]*r,0,n_[2]*r]),n_]}
+  for(let j=0;j<rings;j++)for(let i=0;i<sides;i++){const A=at(i,j),B=at((i+1)%sides,j),C=at((i+1)%sides,j+1),D=at(i,j+1),t=j/rings,k=tone(t>.80?0x8a623f:0xa58562,(.80+.34*d(i,j+40))*(j%2?1:.90)*(t<.05?.8:1));tri([A[0],D[0],B[0]],[A[1],D[1],B[1]],[k,k,k]);tri([B[0],D[0],C[0]],[B[1],D[1],C[1]],[k,k,k])}
+  const heart=top(1),leaves=low?18:32,dead=q.skirt??(low?5:13),seg=low?6:12
+  for(let i=0;i<leaves+dead;i++){
+   const dry=i>=leaves,u=dry?(i-leaves)/dead:i/leaves,az=i*2.39996+.7*d(i,1),up=dry?-1.12-.30*d(i,2):1.30-1.85*u**.80+.22*(d(i,2)-.5),stalk=R*(dry?.34:.44+.20*d(i,3)),span=R*(dry?.44:.56+.14*d(i,4)),way:V3=[cos(az)*cos(up),sin(up),sin(az)*cos(up)],side:V3=[-sin(az),0,cos(az)],face=unit(cross(side,way))
+   const foot=add(heart,[0,dry?-.10-.5*d(i,5):-.12*u,0]),hub=add(add(foot,way,stalk),[0,-.12*stalk*(1-Math.abs(sin(up))),0]),w=.018,P=tone(dry?0x8f6d46:0x93a05a,.9);tri([add(foot,side,-w),add(foot,side,w),hub],[face,face,face],[P,P,P])
+   // Every fan is folded along its ribs and split almost to the middle. The splits end in points, and the points hang.
+   const open=dry?1.05:1.62+.34*d(i,6),sag=dry?.12:.10+.30*u,twist=.7*(d(i,7)-.5),m=(.70+.44*d(i,8))*(dry?.8:1)*(1-.20*u),inner=tone(dry?0x8a643c:0x4c5e33,m*.80),mid=tone(dry?0x94733f:u>.8&&d(i,9)<.4?0xa09a50:0x6d8244,m*1.12),tip=tone(dry?0xb9925c:0xa3ad66,m*.98),out=unit(add(way,[0,.40,0]))
+   const point=(a:number,r:number,fold:number,hang=0):V3=>{const x=cos(a),y=sin(a),p=add(add(hub,way,x*r*span),side,y*r*span);return add(add(p,face,(fold*.045+twist*y*.3)*r*span),[0,-(sag*r*r*(.6+.4*Math.abs(y))+hang)*span,0])},n0=(k:number):V3=>unit(add(add([out[0]*.75,out[1]*.75,out[2]*.75],face,.45),side,k*.38))
+   for(let j=0;j<seg;j++){
+    const a=-open+2*open*j/seg,b=-open+2*open*(j+1)/seg,e=(a+b)/2,f=(b-a)*.40,reach=.94+.20*d(i*20+j,2),bend=dry?.02:.05+.16*d(i*20+j,3)+.10*u,A=point(a,.46,-1),B=point(b,.46,-1),M=point(e,.48,1),C=point(e-f*.62,.78,-.3,bend*.25),D=point(e+f*.62,.78,-.3,bend*.25),Q=point(e+.10*(d(i*20+j,1)-.5),reach,.1,bend)
+    if(low){tri([hub,A,B],[n0(0),n0(-1),n0(1)],[inner,mid,mid]);tri([A,Q,B],[n0(-1),n0(0),n0(1)],[mid,tip,mid]);continue}
+    tri([hub,A,M],[n0(-.6),n0(-1),n0(-.6)],[inner,mid,mid]);tri([hub,M,B],[n0(.6),n0(.6),n0(1)],[inner,mid,mid])
+    tri([A,C,M],[n0(-1),n0(-.8),n0(-.5)],[mid,mid,mid]);tri([M,D,B],[n0(.5),n0(.8),n0(1)],[mid,mid,mid]);tri([M,C,D],[n0(0),n0(-.7),n0(.7)],[mid,mid,mid]);tri([C,Q,D],[n0(-.7),n0(0),n0(.7)],[mid,tip,mid])
+   }
+  }
+ })
+ const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('normal',new T.Float32BufferAttribute(nor,3));geo.setAttribute('color',new T.Float32BufferAttribute(col,3))
+ const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.80,metalness:0,envMapIntensity:.55}));mesh.castShadow=true;mesh.receiveShadow=true;mesh.name='Fan palms';s.root.add(new T.Group().add(mesh));return mesh
+}

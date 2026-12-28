@@ -2,7 +2,7 @@
 // x across, z towards the gate. Nothing here knows what will stand there.
 import {entryOf} from './entry'
 import type {Course} from '../../content/courses'
-import {floorOf,inside,sheet} from '../../content/small'
+import {floorOf,inside,open,sheet} from '../../content/small'
 import {tracks} from '../show/plan'
 import {postPlace} from '../venue/line-place'
 const {abs,min,max,atan2,round,sqrt,PI}=Math
@@ -49,7 +49,7 @@ export function room(c:Course){
  // The widest step along the line: from a point far off, that many steps cannot come near.
  let wide=1e-6;for(let k=1;k<px.length;k++)wide=max(wide,hypot(px[k]-px[k-1],pz[k]-pz[k-1]))
  for(let j=0;j<H;j++)for(let i=0;i<W;i++){
-  const x=i-sheet.x,z=j-sheet.z;let d=min(floor.half-.3-abs(x),floor.south-.4-z,z+(floor.north-.4))
+  const x=i-sheet.x,z=j-sheet.z;let d=floor.outline?open(floor,x,z)-1.4:min(floor.half-.3-abs(x),floor.south-.4-z,z+(floor.north-.4))
   // The corners have their own gardens, the gate its swing and its way in.
   d=min(d,hypot(cx-abs(x),(z>0?cz:cn)-z)-2.7,near(x,z,[gx,60],[gx,50])-3.4,hypot(x-gx+1,z-58)-5,near(x,z,from,lead)-5.5,near(x,z,[gx,54.5],from)-2.8)
   // In a hall with the gate near its corner the board of winners (web/career/arrival/board.ts) has room on one side only.

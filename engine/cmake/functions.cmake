@@ -73,7 +73,7 @@ function(eq_finish)
     set_target_properties(engine PROPERTIES OUTPUT_NAME engine-threads SUFFIX ".js")
     # A plain script and not a module: its address is then what the workers start with, in the page as it is while one works on it and when it is packed.
     target_link_options(engine PRIVATE ${common} -sMODULARIZE=1 -sEXPORT_NAME=equestrianEngine -sENVIRONMENT=web,worker -sEXPORTED_RUNTIME_METHODS=wasmMemory
-      -sINCOMING_MODULE_JS_API=print,printErr -sPTHREAD_POOL_SIZE=Module.helpers -sPTHREAD_POOL_SIZE_STRICT=2 -Wno-pthreads-mem-growth)
+      -sINCOMING_MODULE_JS_API=print,printErr -sPTHREAD_POOL_SIZE=Module.helpers -sPTHREAD_POOL_SIZE_STRICT=2 -sDEFAULT_PTHREAD_STACK_SIZE=512KB -Wno-pthreads-mem-growth)
   else()
     # Alone, without a script: web/engine/engine.ts gives it the few things that it asks for.
     set_target_properties(engine PROPERTIES SUFFIX ".wasm")

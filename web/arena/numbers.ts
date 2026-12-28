@@ -8,6 +8,7 @@ import {artwork,hasArt,pic} from './fences-paint'
 import {capital,figures} from './numbers-figures'
 import {identity,type Marker} from './identity'
 import {ringLot} from './planters-lot'
+import {lorries} from './real/lots'
 const {PI,sin,cos,min}=Math
 
 // Figures fit a field w by h and stand `z` proud of what carries them.
@@ -79,6 +80,8 @@ const makes:Record<Marker,Make>={
   k.box(p,0,.585,.035,.44,.40,.008);k.in(0,0,0,()=>figure(k,l,painted(0xffffff),0,.585,-.03,.35,.30,.004),{ry:PI})
  },
  // A mast with a yard, stays and one signal flag, on a brass-bound foot.
+ // A folding board as every tour has it: two leaves and a hinge, the figure on both.
+ 'folding-board'(k,l,[,,n]){const m=painted(n,{rough:.4,wear:.3}),w=painted(0xf4f4f0,{wear:.15});for(const s of [0,PI])k.in(0,0,0,()=>k.in(0,.31,.085,()=>{k.box(m,0,0,0,.40,.60,.022,{b:.006});k.box(w,0,-.215,.0115,.30,.018,.002,{b:0});figure(k,l,w,0,.045,.011,.32,.34,.003)},{rx:-.17}),{ry:s});k.rod(iron(0x8b9194),[-.20,.612,0],[.20,.612,0],.010,.010,6)},
  pennant(k,l,[r,w]){
   const m=M('oak',0xa4632c,{rough:.16,wear:.1}),b=gilt()
   k.turn(m,[[.17,0],[.17,.03],[.15,.045],[0,.05]],0,0,0,{n:18});k.turn(b,[[.045,.045],[.04,.09],[.026,.10]],0,0,0,{n:12});k.turn(m,[[.022,.09],[.020,.7],[.013,.96]],0,0,0,{n:10});k.ball(b,0,.972,0,.02,8)
@@ -283,11 +286,13 @@ const makes:Record<Marker,Make>={
   both(k,()=>{k.cut(a('sun'),arc(0,.54,.325,.325,0,2*PI,36).slice(0,-1),.046,.010,{b:.003});k.cut(a('blue'),arc(0,.54,.225,.225,0,2*PI,30).slice(0,-1),.053,.010,{b:.003});k.bar(a('white'),arc(0,.54,.232,.232,0,2*PI,30).slice(0,-1),.055,.020,.012,true);figure(k,l,painted(0xffffff,{rough:.14,wear:0}),0,.54,.058,.31,.30,.007)})
  }
 }
+// What every ring of today has: a white box that leans back a little, the figure on both faces.
+const box_:Make=(k,l)=>{const m=painted(0xf4f3ee,{wear:.45}),f=painted(black,{wear:.2}),side:P2[]=[[-.17,.0],[.17,.0],[.075,.46],[-.075,.46]];k.in(0,0,0,()=>k.cut(m,side,0,.44,{b:.006}),{ry:PI/2});both(k,()=>k.in(0,.235,.121,()=>figure(k,l,f,0,0,.003,.33,.29,.004),{rx:-.203}))}
 // Stands on the turf at x, z beside the right-hand wing, seen by the horse
 // that comes from +z. In a ring all markers end in one mesh with the planters.
 export function numberMarker(parent:T.Object3D,site:number,label:string,x:number,z:number,low=false){
  const id=identity(site),k=new Craft(low,site*31+label.charCodeAt(0)+label.length*7,low?.5:site===5?.55:.75)
- makes[id.marker](k,label.replace(' • wide','+'),id.paint,site)
+ ;(lorries[site]?box_:makes[id.marker])(k,label.replace(' • wide','+'),id.paint,site)
  // Nobody sets a sign down quite square.
  const at=new T.Matrix4().makeRotationY(.05*sin(site*3+label.charCodeAt(0)*1.7+label.length)).setPosition(x,0,z)
  parent.updateWorldMatrix(true,false)

@@ -16,6 +16,8 @@ const {hypot,abs,max,min}=Math
 const beside=(p:number[],a:number[],b:number[])=>{const dx=b[0]-a[0],dy=b[1]-a[1],t=max(0,min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy||1)));return hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)}
 let courses=0,least=99
 for(let site=0;site<stops.length;site++)for(const [n,own] of coursesAt(site).entries())for(const low of n%4===3?[false,true]:[true]){
+ // What stands in a ring that is built as it really is, its own place puts there (web/arena/real).
+ if((stops[site] as {real?:boolean}).real)continue
  const c=visit(own,site,0,stops[site].sand);if(c.mode!==0&&c.mode!==3)continue
  // What stands in the ring of a real event is in its own list: web/arena/real/gear.ts.
  if(stops[site].real)continue
@@ -27,7 +29,8 @@ for(let site=0;site<stops.length;site++)for(const [n,own] of coursesAt(site).ent
  // Half as many as before round 21: a real ring is sand and fences, and what stands on it is planted,
  // larger than it was and in fewer places. Tokyo is quieter still; a smaller ring has as much for each acre.
  const floor=floorOf(c)
- assert(groups>=(stops[site].city==='Tokyo'?4:low?4:9)*partOf(floor),at+': only '+groups+' groups')
+ // The rings that are built after their photographs are as bare as those are: there the fences and their flowers are all there is.
+ if(!stops[site].real)assert(groups>=(stops[site].city==='Tokyo'?4:low?4:9)*partOf(floor),at+': only '+groups+' groups')
  const jumps=c.g.filter(g=>g.k)
  assert(groups<=(low?13:22),at+': '+groups+' groups, the ring is full again')
  for(const t of things){

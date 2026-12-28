@@ -15,7 +15,7 @@ for(const [site,s] of stops.entries())assert(s.real||florists[site],s.city+' has
 for(const f of florists)assert(f.colours.length<3&&new Set(f.colours).size===f.colours.length&&f.greens[0]<f.greens[1])
 assert.equal(new Set(florists.map(f=>[f.tall,f.shrub,f.mass,f.filler,f.pot].join())).size,florists.length,'Two shows have the same florist')
 // ---- where ----
-let feet=0,bare=0,least=99
+let feet=0,bare=0,least=99,close=0,squeezed=0
 for(let site=0;site<stops.length;site++)if(!stops[site].real)for(const own of new Set([...coursesAt(site),...formerly(site)])){
  const c=visit(own,site,0,stops[site].sand);if(c.mode!==0&&c.mode!==3)continue
  const list=feetOf(c),floor=floorOf(c),jumps=c.g.filter(g=>g.k===1||g.k===2),at=stops[site].city+', '+c.id
@@ -29,13 +29,16 @@ for(let site=0;site<stops.length;site++)if(!stops[site].real)for(const own of ne
    assert(wide+r<outmost+.01,where+' stands too far out')
    // Between the uprights only what is low, close to them, and before the ground line.
    if(wide-r<-.02){if(p.role==='low'){assert(wide-r>-.47&&a<-.36,where+' stands under the poles: '+(wide-r).toFixed(2)+', '+a.toFixed(2))}else assert(wide-r>-.36&&abs(a+(a>0?-p.g.l:0))>.3,where+' reaches in too far: '+(wide-r).toFixed(2))}
-   for(const o of c.g)if(o!==p.g){const [b,t]=across(o,x,v);assert(!(abs(t)<o.w/2+.3&&b>-(o.k?8.9:5.9)&&b<(o.k?o.l+6.9:5.9)),where+' stands in the way of fence '+o.num)}
+   // (On the quay and on the beach one fence stands five metres before the next. There what is no wider than its own wing takes nothing more.)
+   for(const o of c.g)if(o!==p.g&&!(floor.tight&&o.k&&wide+r<1.2)){const [b,t]=across(o,x,v);assert(!(abs(t)<o.w/2+.3&&b>-(o.k?8.9:5.9)&&b<(o.k?o.l+6.9:5.9)),where+' stands in the way of fence '+o.num)}
   }
  }
- for(const g of jumps)for(const side of [-1,1]){feet++;if(!list.some(f=>f.g===g&&f.side===side))bare++}
+ for(const g of jumps)for(const side of [-1,1]){const none=!list.some(f=>f.g===g&&f.side===side);if(floor.tight){close++;if(none)squeezed++}else{feet++;if(none)bare++}}
 }
 assert(least>1.15,'A plant is '+least.toFixed(2)+' m from the line')
 assert(bare<feet*.006,bare+' of '+feet+' feet are bare')
+// On the quay of Monaco and on the beach the ring is half as wide as a field: more often the track runs by where a tub would stand.
+assert(squeezed<close*.08,squeezed+' of '+close+' feet are bare in the narrow rings')
 // ---- what one picture draws ----
 const card={getRenderTarget:()=>({height:1080})}
 let top=[0,0]

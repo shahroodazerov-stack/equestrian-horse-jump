@@ -10,6 +10,7 @@ import {swings} from '../../web/people/crowd-acting'
 import {dry} from '../../web/people/crowd-ground'
 import {ropeOffset} from '../../web/banks'
 import {heightOn} from '../../web/wild-relief'
+import {twoSteps} from '../../web/people/crowd-walk'
 
 for(const c of [xc,...trails]){
  const t0=performance.now(),field=fieldPeople(c),ms=performance.now()-t0,near=track(c),name=c.land??'attica'
@@ -26,7 +27,7 @@ for(const c of [xc,...trails]){
  }
  for(const p of field.people)assert(p.y-heightOn(c,p.x,-p.z)>-.01&&p.y-heightOn(c,p.x,-p.z)<1.5,`${name}: feet off the ground`)
  // Those who walk do it behind the rope as well, never faster than a person walks, and always the same at the same time.
- let going=0,slip=0;for(const g of field.walkers){let was:number[]|undefined;for(let t=0;t<c.limit+60;t+=.5){g.walk!(t);const v=-g.z;if(near(g.x,v)<5.6||onTheLine(c,g.x,v)||inWater(c,g.x,v))assert.fail(`${name}: somebody walks where a horse gallops`);if(was){const d=Math.hypot(g.x-was[0],g.z-was[1]);assert(d<.95,`${name}: ${d} m in half a second`);if(g.going!>.99){going++;slip=Math.max(slip,Math.abs(d-(g.step!-was[2])/2/Math.PI*1.4*g.size))}}was=[g.x,g.z,g.step!]}g.walk!(33);const a=[g.x,g.z,g.yaw];g.walk!(200);g.walk!(33);assert.deepEqual([g.x,g.z,g.yaw],a)}
+ let going=0,slip=0;for(const g of field.walkers){let was:number[]|undefined;for(let t=0;t<c.limit+60;t+=.5){g.walk!(t);const v=-g.z;if(near(g.x,v)<5.6||onTheLine(c,g.x,v)||inWater(c,g.x,v))assert.fail(`${name}: somebody walks where a horse gallops`);if(was){const d=Math.hypot(g.x-was[0],g.z-was[1]);assert(d<.95,`${name}: ${d} m in half a second`);if(g.going!>.99){going++;slip=Math.max(slip,Math.abs(d-(g.step!-was[2])/2/Math.PI*twoSteps(g.phase,g.brisk)*g.size))}}was=[g.x,g.z,g.step!]}g.walk!(33);const a=[g.x,g.z,g.yaw];g.walk!(200);g.walk!(33);assert.deepEqual([g.x,g.z,g.yaw],a)}
  assert(field.walkers.length>8&&going>100,`${name}: only ${field.walkers.length} on their way`);assert(slip<.12,`${name}: feet slide ${slip} m`)
  // Shoulders are the only place where two may be in one.
  const cells=new Map<string,number[][]>();let tight=0
