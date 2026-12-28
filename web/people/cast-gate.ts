@@ -6,7 +6,7 @@
 // she has walked down to the rail beside the start, where he sees her in his first strides.
 import type {Course} from '../../content/courses'
 import {entryOf} from '../arena/entry'
-import {floorOf} from '../../content/small'
+import {floorOf,inside} from '../../content/small'
 import {feels,isStar,type Star} from './cast'
 import {railSpot} from './rail-room'
 
@@ -44,6 +44,8 @@ const aside:Record<number,Partial<Record<Star,[number,number]>>>={
 }
 // Those who may stand at the rail on that side, as far down as asked for, with a place between two posts.
 const atRail=(c:Course,side:number,list:readonly number[])=>{const f=floorOf(c),post=(z:number)=>{const q=(z+60)/(120/44);return Math.abs(q-Math.round(q))};return list.flatMap(z=>{const x=railSpot(c.circuit?.site,f,side,z,rail.behind);return x===undefined||post(z)<=.24?[]:[{x,z}]})}
+// Where a hedge stands behind the boards (La Baule) she would look at the first strides over it, from too far off. Then she is at the gate.
+const near=(c:Course,q:{x:number,z:number})=>{const f=floorOf(c);return !f.outline||-inside(f,q.x,q.z)<1.2}
 // Whether one of the two flags of the start line stands before (x, y) in the first picture of the ride, six metres
 // behind the horse. That picture stays as long as the player likes.
 export function behindFlag(c:Course,x:number,y:number){
@@ -55,7 +57,7 @@ export function atGate(c:Course,things:readonly Disc[]=[]){
  return way.filter(p=>p.job==='groom'||p.job==='vet'||feels(p.job)).map(p=>{
   if(p.rail&&c.spawn){
    // Between two posts, on the side that is nearer, and turned to where the ride begins.
-   const side=c.spawn[0]<0?-1:1,from=-c.spawn[1],spots=atRail(c,side,rail.ahead.map(a=>from-a)).filter(q=>free(q.x,q.z,.4)),q=spots.find(q=>!behindFlag(c,q.x,-q.z))??spots[0]
+   const side=c.spawn[0]<0?-1:1,from=-c.spawn[1],spots=atRail(c,side,rail.ahead.map(a=>from-a)).filter(q=>free(q.x,q.z,.4)&&near(c,q)),q=spots.find(q=>!behindFlag(c,q.x,-q.z))??spots[0]
    if(q)return {...p,x:q.x,z:q.z,yaw:Math.atan2(c.spawn[0]-q.x,(from-4-q.z)*.55)}
   }
   const middle=gate>0?-1:1,own=isStar(p.job)?aside[site]?.[p.job]:undefined,x=own?.[0]??p.x
