@@ -12,6 +12,8 @@ import type {Work} from './parts'
 import type {Setting} from './places'
 import {barrier,facing,lorry} from './real/bits'
 import {cars,lane} from './real/cars'
+import {vehicles} from './real/vehicles'
+import {group} from '../mesh'
 import {fill,sans,serif,sign,slope,word,type Pen} from './real/craft'
 import {curtain,dining,front,hall,handrail,pagoda,parasol,skin,stairs} from './real/marquee'
 import {fanPalms,type Fan} from './real/fan-palm'
@@ -191,7 +193,9 @@ function* whole(asked:Stage){
  const back=yard(s,356,open);stables(back.k);loaf(back.k);house(back.k.b);for(const [x,z,yaw,c,q] of [[-25,-138,1.4,0xe9e8e2,0x24457f],[-17,-137,1.45,0x2b3038,0x2b3038],[70,-100,1.2,0xe7e6e0,0x7a1f26]] as const)lorry(back.k,x,0,z,yaw,c,q);back.end();yield
  const in_=yard(s,357,open);gate(in_.k);ditches.forEach(([x,z,yaw],i)=>ditch(in_.k,x,z,yaw,i===1));in_.end();yield
  const work=yard(s,359,open),G:Put[]=[];atWork(work.k,s,G);work.end();gear(s,G);yield
- cars(s,[{x:-33.6,z:-11.6,yaw:PI/2-.5,kind:1,tone:0xe9e9e4},{x:-33.4,z:11.4,yaw:PI/2+.45,kind:1,tone:0x9c2a26},...lane([-10,-150],[-42,-150],1,.8),...lane([-6,-160],[-42,-160],2,.7),...lane([50,-90],[80,-80],3,.6)],.04);yield
+ // The two on show stand where the horse goes by at ten metres.
+ vehicles(group(s.root),[{kind:'SUV',x:-33.6,y:.04,z:-11.6,yaw:PI/2-.5,paint:0xe9e9e4,dust:.08},{kind:'Hatchback',x:-33.4,y:.04,z:11.4,yaw:PI/2+.45,paint:0x8c1f1c,dust:.05}],{low:s.low})
+ cars(s,[...lane([-10,-150],[-42,-150],1,.8),...lane([-6,-160],[-42,-160],2,.7),...lane([50,-90],[80,-80],3,.6)],.04);yield
  const b=yard(s,358),p=(x:number,z:number)=>along(f,x,z)
  ribbon(s,b.k.b,f,{panels:marks(s),foot:.05,h:1.0,out:.14,glow:0,back:0xdcdad2,cap:0xeeede7,runs:[
   {from:p(-38.5,-11),to:p(-38.5,-75),show:[0,1,3,0,2,1,6]},{from:p(-38.5,-94),to:p(-38.5,-108),show:[5,0]},{from:p(-38,-108.8),to:p(-16,-104.6),show:[1,1,0,4]},{from:p(-15,-104.3),to:p(12,-96.2),show:[6,2,0,1,5]},{from:p(13,-95.8),to:p(35.4,-89.6),show:[3,0,4]},
