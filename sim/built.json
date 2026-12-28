@@ -4,8 +4,12 @@
   "wasm": "d6a48d71ab14c448"
  },
  "ride36": {
-  "from": "d2a1337edfdf9911",
+  "from": "626ade4fa13479f4",
   "wasm": "b6004fbffde14557"
+ },
+ "ride37": {
+  "from": "09cd78375234104f",
+  "wasm": "811ffc33bdfb0cf0"
  },
  "world": {
   "from": "3040cb36e204c74d",
