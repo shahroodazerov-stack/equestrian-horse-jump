@@ -23,7 +23,7 @@ export function linen(sc:T.Object3D,all:Guest[],course:Course|undefined,low:bool
  const some=linenOf(all,course).filter(o=>!low||o.kind==='linen');if(!some.length)return
  const n=some.length,figure=!low&&!!seen.stage,place=new Float32Array(n*4),trait=new Float32Array(n*4),box=new T.Box3(),at=new T.Vector3(),of=new Int32Array(all.length).fill(-1),order=new Map(all.map((g,i)=>[g,i]))
  some.forEach(({guest:p,kind},i)=>{p.waves=kind;place.set([p.x,p.y,p.z,p.yaw],i*4);trait.set([p.who!,p.phase,(p.mirror?-1:1)*p.size,kinds.indexOf(kind)+.9*Math.min(1,p.shade)],i*4);box.expandByPoint(at.set(p.x,p.y,p.z));of[order.get(p)!]=i})
- const g=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(1,1,low?2:3,low?2:4) as unknown as T.InstancedBufferGeometry),slot=new T.InstancedBufferAttribute(new Float32Array(n).fill(-1),1).setUsage(T.DynamicDrawUsage)
+ const g=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(1,1,2,low?2:3) as unknown as T.InstancedBufferGeometry),slot=new T.InstancedBufferAttribute(new Float32Array(n).fill(-1),1).setUsage(T.DynamicDrawUsage)
  g.setAttribute('place',new T.InstancedBufferAttribute(place,4));g.setAttribute('trait',new T.InstancedBufferAttribute(trait,4));g.setAttribute('slot',slot);g.instanceCount=n;box.expandByScalar(2.6);g.boundingBox=box;g.boundingSphere=box.getBoundingSphere(new T.Sphere())
  const dyes=(placeOf(course).scarf?.dyes??[0xffffff,0xffffff,0xffffff]).map(c=>new T.Color(c)),m=new T.MeshLambertMaterial({color:0xffffff,side:T.DoubleSide})
  m.onBeforeCompile=s=>{
