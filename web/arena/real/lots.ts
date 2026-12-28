@@ -93,7 +93,18 @@ export const lorries:Record<number,readonly Lot[]>={
   {wing:'fret',body:0x25a9a4,edge:0x25a9a4,ink:0xf6f7f4,name:'Forrajes del Ajusco',poles:[0xf4f4f0,0x25a9a4],lay:113},
   {wing:'dial',body:0xf0bf1f,edge:0x17181b,ink:0x17181b,name:'Barragán',mark:5,face:1,poles:[0xf0bf1f,0x17181b],lay:209},
   {wing:'slats',body:0x1f6b46,edge:0xf3f3f0,name:'Forrajes del Ajusco',poles:[0x1f6b46,0xf3f3f0],lay:111},
-  {wing:'plank',body:0x1b1c20,edge:0xa8733f,ink:0xe9c46b,name:'TALABARTERÍA ORDÓÑEZ',face:0,poles:[0x1b1c20,0xd9b25f],lay:107}]
+  {wing:'plank',body:0x1b1c20,edge:0xa8733f,ink:0xe9c46b,name:'TALABARTERÍA ORDÓÑEZ',face:0,poles:[0x1b1c20,0xd9b25f],lay:107}],
+ // Rio de Janeiro, shows of 2024 and 2025 in the eastern ring: round arches in blue filled with white laths, black boxes with cream
+ // lettering, the green heads of the federation, white boards with a blue sail, a dial in navy, red heads that have been there for years.
+ 23:[
+  {wing:'lattice',body:0x24479c,edge:0xf4f5f3,ink:0xf4f5f3,name:'Hípica',poles:[0xf4f4f0,0x24479c],lay:211},
+  {wing:'plank',body:0x17181a,edge:0x2b2d30,ink:0xe9dd8f,name:'SELARIA MEIRELLES',face:0,poles:[0xe9dd8f,0x17181a],lay:109},
+  {wing:'head',body:0x0f6b4b,edge:0xf3f5f1,ink:0xf3f5f1,name:'RIO DE JANEIRO',face:1,poles:[0xf4f4f0,0x0f6b4b],lay:209},
+  {wing:'sweep',body:0x2f7fc4,edge:0xf4f5f4,ink:0xf4f5f4,name:'Barcos da Lagoa',face:2,poles:[0xf3cf2f,0x2b7fc4],lay:113},
+  {wing:'dial',body:0x1c2a50,edge:0xf4f5f4,ink:0xf4f5f4,name:'Rações Boa Vista',mark:3,face:1,poles:[0xf4f4f0,0x1c2a50],lay:111},
+  {wing:'knight',body:0xa8202b,edge:0xf4f2ec,ink:0xf4f2ec,name:'Pista Roberto Marinho',face:0,poles:[0xf4f4f0,0xb8242f],lay:117},
+  {wing:'fret',body:0x0f8f86,edge:0x0f8f86,ink:0xf6f7f4,name:'Padaria do Jardim',poles:[0xf4f4f0,0x0f8f86],lay:113},
+  {wing:'slats',body:0xf1f1ec,edge:0x24479c,name:'Rações Boa Vista',poles:[0x24479c,0xf4f4f0],lay:107}]
 }
 export const lotOf=(d:Design):Lot|undefined=>{const l=lorries[d.site];return l?.[(d.num??1)-1<0?0:((d.num??1)-1)%l.length]}
 // How its poles are divided, for pole() in web/poles.ts.

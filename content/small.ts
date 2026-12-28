@@ -20,7 +20,10 @@ const newyork:Floor={half:19,north:22,south:59,gate:-16}
 const miami:Floor={half:19,north:22,south:59,gate:14}
 // Campo Marte in April 2026, measured from the photos and the satellite: 82 by 117 m of grass, the gate in the corner under the steel pergola.
 const mexico:Floor={half:40,north:56,south:59,gate:35.5}
-export const floors:Record<number,Floor>={5:{half:22,north:41,south:59,gate:-13},8:{half:25,north:31,south:59,gate:-16},19:wellington,20:miami,21:newyork,22:mexico}
+// The eastern ring of the Sociedade Hípica Brasileira, measured from the air: straight along the clubhouse and along the gate,
+// a long bow round the trees at the far end. The gate is in the corner by the avenue.
+const rio=drawn(23,[[-27,60],[-31,56],[-32.4,50],[-32.2,5],[-31.4,-10.6],[-29.4,-24.8],[-25.4,-33.3],[-19.4,-38.8],[-12.3,-41.6],[-2.8,-41.8],[7.3,-38],[17.2,-29.1],[24.2,-18],[28,-4.9],[31.7,13.6],[34.3,38],[34.5,51],[31,57.5],[28,60]])
+export const floors:Record<number,Floor>={5:{half:22,north:41,south:59,gate:-13},8:{half:25,north:31,south:59,gate:-16},19:wellington,20:miami,21:newyork,22:mexico,23:rio}
 // A hall whose courses are drawn before it is as narrow stands only here.
 export const planned:Record<number,Floor>={...floors}
 export const floorAt=(site?:number):Floor=>site===undefined?field:floors[site]??field
@@ -43,7 +46,7 @@ export const floorOf=(c?:Pick<Course,'id'|'circuit'|'home'>):Floor=>{const at=c&
 // same result, and another view behind it.
 // What stands in a real ring all year and is never carried out for a course: x, z and radius with its planting.
 export const standing:Record<number,readonly (readonly [x:number,z:number,r:number])[]>={19:[[.7,-13,3.5],[.7,25,3.5]],22:[[2,-1.5,3.4]]}
-const elsewhere:Record<number,number>={5:12,8:15,19:12,20:12,21:12,22:12},moved=new WeakMap<Course,Course>()
+const elsewhere:Record<number,number>={5:12,8:15,19:12,20:12,21:12,22:12,23:12},moved=new WeakMap<Course,Course>()
 export function shownIn(c:Course):Course{
  const at=c.circuit,to=at&&!c.home&&floors[at.site]&&!own(c.id,at.site)?elsewhere[at.site]:undefined
  if(!at||to===undefined)return c

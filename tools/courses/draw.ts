@@ -113,7 +113,8 @@ const asked:Record<string,Asked>={
  masters319s:{door:5.5,first:[20,36]},
  masters321:{door:-16,first:[16,30]},gp321s:{door:-16,first:[16,30]},gp321m:{door:-16,first:[16,30]},challenge321:{door:-16,first:[16,30]},masters321s:{door:-16,first:[16,30]},dash321:{door:-16,first:[16,30]},
  masters320:{door:14,first:[16,30]},gp320s:{door:14,first:[16,30]},gp320m:{door:14,first:[16,30]},challenge320:{door:14,first:[16,30]},masters320s:{door:14,first:[16,30]},dash320:{door:14,first:[16,30]},
- masters322:{door:35.5,first:[20,36]},gp322s:{door:35.5,first:[18,36]},gp322m:{door:35.5,first:[20,36]},challenge322:{door:35.5,first:[20,36]},masters322s:{door:35.5,first:[20,36]}
+ masters322:{door:35.5,first:[20,36]},gp322s:{door:35.5,first:[18,36]},gp322m:{door:35.5,first:[20,36]},challenge322:{door:35.5,first:[20,36]},masters322s:{door:35.5,first:[20,36]},
+ masters323:{door:23,first:[20,36]},gp323s:{door:23,first:[18,34]},gp323m:{door:23,first:[20,36]},challenge323:{door:23,first:[20,36]},masters323s:{door:23,first:[20,36]}
 }
 const doorOf=(d:Design,site:number)=>asked[d.id]?.door??doors[site],firstOf=(d:Design)=>asked[d.id]?.first??[17,26]
 const wing=3.1 // half a fence with its uprights
@@ -132,16 +133,16 @@ export function judge(c:Course,d:Design,p:Drawn,site:number,target:number,every=
  add('rail',60*every*rail)
  const at=indexOf(c),f=c.g.slice(1,-1)
  f.forEach((g,i)=>{
-  for(const s of [-1,1]){const x=g.p[0]+s*wing*g.d[1],y=g.p[1]-s*wing*g.d[0];add('wing',200*(max(0,abs(x)-(half-.8))+max(0,y-(north-.8))+max(0,-56-y)+stood(x,y,1.2)))}
+  for(const s of [-1,1]){const x=g.p[0]+s*wing*g.d[1],y=g.p[1]-s*wing*g.d[0];add('wing',200*(max(0,abs(x)-(half-.8))+max(0,y-(north-.8))+max(0,-56-y)+(ring?.outline?max(0,1.8-inside(ring,x,-y)):0)+stood(x,y,1.2)))}
   add('thing',200*stood(g.p[0],g.p[1],2.4))
   for(let j=i+1;j<f.length;j++)if(!f[j].part||f[j].part===1||f[j].num!==g.num)add('close',60*max(0,7.6-near(g.p,f[j].p)))
   // Everybody passes a fence once. Otherwise the way stays clear of its uprights.
   const own=at[i+1],reach=6/every+g.l*2,[px,py]=g.p,[dx,dy]=g.d
-  let n=0,inside=false,blocked=0
+  let n=0,by=false,blocked=0
   for(let k=0;k<count;k++){
    const x=X[k]-px,y=Y[k]-py,h=x*x+y*y
-   if(h>49){inside=false;continue}
-   if(h<4.7*4.7){if(!inside)n++;inside=true}else inside=false
+   if(h>49){by=false;continue}
+   if(h<4.7*4.7){if(!by)n++;by=true}else by=false
    if(abs(k-own)<reach)continue
    const u=max(0,abs(x*dy-y*dx)-wing),v=x*dx+y*dy;blocked+=max(0,1.9-sqrt(u*u+v*v))
   }
@@ -169,7 +170,7 @@ export function judge(c:Course,d:Design,p:Drawn,site:number,target:number,every=
 // The lines as numbers for draw.cpp, and what it found as plans, best first.
 export function search(d:Design,site:number,target:number,seed:number,width=1500,tries=60000):{plan:Drawn,cost:number,why:Record<string,number>}[]{
  const {half,north}=ringOf(d.id);let num=0
- const text=[[half,north,target,doorOf(d,site),d.lines.length],...d.lines.map((row,i)=>{const at=stations(row),b=row[0].bend,[least,most]=i?asked[d.id]?.ways?.[i]??[27,43]:firstOf(d);return [row.length,b??0,row[0].part?1:0,b?whole[b-1]+(row[0].more??0)-10.5:0,least,most,...row.flatMap((f,k)=>{if(!f.part||f.part===1)num++;return [at[k],f.l??0,num]})]}),[...drawnFor(d.id)?standing[site]??[]:[]].reduce((o,[x,z,r])=>[o[0]+1,...o.slice(1),x,-z,r],[0])].map(r=>r.join(' ')).join('\n')
+ const text=[[half,north,target,doorOf(d,site),d.lines.length],...d.lines.map((row,i)=>{const at=stations(row),b=row[0].bend,[least,most]=i?asked[d.id]?.ways?.[i]??[27,43]:firstOf(d);return [row.length,b??0,row[0].part?1:0,b?whole[b-1]+(row[0].more??0)-10.5:0,least,most,...row.flatMap((f,k)=>{if(!f.part||f.part===1)num++;return [at[k],f.l??0,num]})]}),[...drawnFor(d.id)?standing[site]??[]:[]].reduce((o,[x,z,r])=>[o[0]+1,...o.slice(1),x,-z,r],[0]),[drawnFor(d.id)?.outline?.length??0,...(drawnFor(d.id)?.outline??[]).flatMap(([x,z])=>[x,-z])]].map(r=>r.join(' ')).join('\n')
  const out=execFileSync(tool(),[seed,width,tries].map(String),{input:text,encoding:'utf8'}),f=(x:number,m=100)=>Math.round(x*m)/m
  return out.trim().split('\n').map(l=>{
   const v=l.split(' ').map(Number).slice(1),plan:Drawn={at:[],turns:[]}

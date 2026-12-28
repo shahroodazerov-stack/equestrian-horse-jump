@@ -18,7 +18,7 @@ const petals={white:[C(1.26,1.22,1.10),C(1.14,1.12,.94)],pink:[C(.80,.30,.44),C(
 export type Colour=keyof typeof petals
 type Tall='cypress'|'olive'|'bay'|'cone'|'spruce'|'cloud'|'palm'|'birch'|'bamboo'|'plume'|'lime'|'citrus'|'holly'|'banana'|'grasstree'
 type Bloom='cyclamen'|'petunia'|'daisy'|'geranium'|'mum'|'hydrangea'|'lavender'|'salvia'|'heather'|'rose'|'azalea'|'dahlia'|'cornflower'|'edelweiss'|'gentian'|'thrift'|'lantana'|'hibiscus'
-type Shrub=Bloom|'laurel'|'oleander'|'bougainvillea'|'agapanthus'|'paws'|'grass'
+type Shrub=Bloom|'laurel'|'oleander'|'bougainvillea'|'agapanthus'|'paws'|'grass'|'ti'
 type Filler='fern'|'hosta'|'sedge'|'ivy'|'thistle'|'agave'|'santolina'|'croton'|'strap'|'moss'
 type Pot='box'|'stone'|'clay'|'basket'|'sack'|'cask'|'zinc'|'glaze'|'crate'|'plaster'
 export type Florist={tall:Tall,shrub:Shrub,mass:Bloom,low:Bloom,filler:Filler,pot:Pot,paint:number,colours:[Colour]|[Colour,Colour],greens:[number,number]}
@@ -48,7 +48,7 @@ export const florists:Florist[]=[
  row('holly','hydrangea','geranium','geranium','fern','glaze',0x23272b,['blue','pink'],.84,1.20),         // Miami Beach: round pots of sword fern, and between them blue hydrangeas and pink geraniums, as the tour buys them in April
  row('cypress','hydrangea','mum','mum','fern','glaze',0x2a2d2b,['rose','yellow'],.80,1.14),              // New York: pots of chrysanthemums in magenta and yellow, small cones and ferns, as the tour buys them in September
  row('cypress','geranium','mum','mum','fern','crate',0x3a322b,['yellow','red'],.84,1.16),            // Mexico City: small cypresses, sword fern, sunflower yellow and red begonias in crates, as on the tour's fences in April
- row('banana','lantana','hibiscus','petunia','fern','stone',0x9d9a90,['violet','white'],.80,1.24),  // Rio: the forest comes down to the lagoon, glory bush violet in it
+ row('palm','ti','hibiscus','lantana','fern','glaze',0x1f2122,['red','rose'],.86,1.24),                    // Rio: areca palms, red ti and sword fern in the black pots of the nursery, as they stand at every fence of the club
  row('bamboo','dahlia','rose','mum','moss','glaze',0x2b3733,['rose','white'],.80,1.16),             // Shanghai: peonies and bamboo in dark glaze
  row('cloud','laurel','mum','mum','moss','box',0xb08a58,['white','yellow'],.80,1.10),               // Tokyo: pines cut by hand, chrysanthemums for the emperor's month
  row('grasstree','paws','daisy','lantana','strap','zinc',0xa2a7a6,['yellow','red'],.92,1.12),       // Sydney: grass trees, kangaroo paw and paper daisies out of a rain tank
@@ -163,6 +163,8 @@ const shrubs:Partial<Record<Shrub,(g:G,y:number,d:readonly T.Color[])=>void>>={
  bougainvillea:(g,y,d)=>{mound(g,y,.29,.30,.29,false,{f:'bracts',s:.15,n:170,leaf:'vine',ls:.13,ln:190},d);const {l,r}=g;for(let i=0;i<9;i++){const a=i*2.4+r()*.5,q=.18+.10*r();for(let j=0;j<4;j++){const t=j/3,x=(q+.16*t)*cos(a),z=(q+.16*t)*sin(a),Y=y+.24+.20*sin(PI*(.25+.62*t))-.12*t;tone.copy(d[j%2]);l.face(j%2?'bracts':'vine',x,Y,z,[cos(a),.7,sin(a)],.15-.02*j,r()*6.3,{bloom:j%2>0,tint:j%2?tone.clone():green[1],sway:.6,ao:.95,n:[cos(a)*.6,.8,sin(a)*.6]})}}},
  agapanthus:({k,l,r},y,d)=>{for(let i=0;i<34;i++)l.frond('strap',.05*cos(i*2.4),y,.05*sin(i*2.4),.40+.10*r(),.26,i*2.4,1.35-.95*i/34,1.3,{ao:.95-.4*i/34,tint:green[i%3]});for(let i=0;i<9;i++){const a=i*2.4,h=.50+.20*r(),e:P3=[.24*cos(a)*(.3+i/12),y+h,.24*sin(a)*(.3+i/12)];k.rod(M('glaze',0x5f7f3a,{rough:.6,wear:0}),[.04*cos(a),y,.04*sin(a)],e,.0055,.0042,5);l.knob('geraniums',e[0],e[1]+.02,e[2],.060+.018*r(),[e[0],1,e[2]],{tint:d[i%3===1?1:0],sway:.5,whole:true})}},
  paws:({l,r},y,d)=>{for(let i=0;i<30;i++)l.frond('strap',.04*cos(i*2.4),y,.04*sin(i*2.4),.36+.10*r(),.22,i*2.4,1.4-.8*i/30,.9,{ao:.95-.4*i/30,tint:C(.92,.96,.80)});for(let i=0;i<11;i++){const a=i*2.4;l.card('paws',.10*cos(a),y+.05,.10*sin(a),.34,.62*(.8+.35*r()),{yaw:a,pitch:.18*(r()-.2),bloom:true,tint:d[i%3?0:1],sway:.6,n:[cos(a)*.4,.8,sin(a)*.4]})}},
+ // Ti: three bare canes of different length, on each a tuft of leaves like straps, wine red and pink at the edge of the young ones.
+ ti:({k,l,r},y)=>{for(let j=0;j<3;j++){const a=j*2.4+r(),h=.10+.17*j+.05*r(),x=.09*cos(a),z=.09*sin(a);k.rod(M('bark',0x7a6a55,{wear:.1}),[x*.5,y-.02,z*.5],[x,y+h,z],.014,.011,5);for(let i=0;i<13;i++){const q=i/13;l.frond('strap',x,y+h+.05*q,z,.30+.10*r(),.30,i*2.4+j,1.25-1.05*q,.7+.4*r(),{ao:.7+.3*q,tint:q>.6?C(1.55,.36,.62):C(.92,.24,.36)})}}},
  grass:({l,r},y)=>{for(let i=0;i<18;i++)l.tuft(i%3?'dune':'sedge',.11*cos(i*2.4)*(i/18+.2),y,.11*sin(i*2.4)*(i/18+.2),.46+.1*r(),.52*(.8+.35*r()),3,{pitch:.12,tint:[C(1,.95,.84),C(.92,.92,.80),C(1.05,.96,.82)][i%3]})}
 }
 const fern=(l:Leaves,r:()=>number,y:number,s:number,n:number)=>{for(let i=0;i<n;i++)l.frond('fern',.02*cos(i),y,.02*sin(i),s*(.78+.40*r()),s*.44,i*2.4+r()*.5,1.30-.95*(i/n),1.55,{ao:.95-.45*(i/n),tint:green[floor(r()*3)]})}

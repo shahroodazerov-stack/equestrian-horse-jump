@@ -16,7 +16,7 @@ import type {Stage} from './stage'
 const {PI,sin,cos,min,max,hypot,round,abs,sqrt,floor}=Math
 type V=[number,number,number]
 export type PalmKind='royal'|'date'|'canary'|'sabal'|'coconut'|'washington'
-export type Palm={kind:PalmKind,x:number,z:number,h:number,y?:number,size?:number,lean?:readonly [number,number],seed?:number}
+export type Palm={kind:PalmKind,x:number,z:number,h:number,y?:number,size?:number,lean?:readonly [number,number],seed?:number,dark?:number}
 type Kind={
  stem:readonly [number,number][],stemHue:readonly [number,number],scales?:number,ringed?:number
  shaft?:readonly [number,number,number],                       // length, radius and colour of the green sheath under a royal crown
@@ -58,7 +58,7 @@ class Green{
 // fine is the share of the leaflets that is left: 1 beside the ring, a tenth across the lake.
 function grow(g:Green,o:Palm,fine:number){
  const q=kinds[o.kind],r=rand(round(o.x*31+o.z*57)+(o.seed??0)*7+11),size=(o.size??1)*(.93+.14*r()),y0=o.y??0,H=o.h,lx=o.lean?.[0]??(r()-.5)*.05*H,lz=o.lean?.[1]??(r()-.5)*.05*H
- const spine=(t:number):V=>[o.x+lx*t*t,y0+H*t,o.z+lz*t*t],hue=new T.Color(q.hue[0]).lerp(new T.Color(q.hue[1]),r()),stem=new T.Color(q.stemHue[0]).lerp(new T.Color(q.stemHue[1]),r()*.7),c=new T.Color(),wideK=fine>=1?1:fine**-.72
+ const spine=(t:number):V=>[o.x+lx*t*t,y0+H*t,o.z+lz*t*t],hue=new T.Color(q.hue[0]).lerp(new T.Color(q.hue[1]),r()).multiplyScalar(1-(o.dark??0)),stem=new T.Color(q.stemHue[0]).lerp(new T.Color(q.stemHue[1]),r()*.7),c=new T.Color(),wideK=fine>=1?1:fine**-.72
  // ---- the stem
  const radius=(t:number)=>{let i=1;while(i<q.stem.length-1&&q.stem[i][1]<t)i++;const [a,u]=q.stem[i-1],[b,v]=q.stem[i];return (a+(b-a)*max(0,min(1,(t-u)/(v-u))))*size},sides=fine>=.7?14:fine>.3?9:6,many=q.ringed?max(6,round(H/(fine>=.7?q.ringed:.9))):max(6,round(H/(fine>.3?.5:1.2)))
  g.rod(Array.from({length:many+1},(_,i)=>{const t=i/many;return {p:spine(t),r:radius(t)*(q.ringed&&fine>=.7&&i%2?.972:1),k:(q.ringed&&i%2?.86:1)*(.80+.2*r())*(t<.03?.7:1),free:0}}),sides,stem)

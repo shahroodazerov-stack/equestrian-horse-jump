@@ -184,16 +184,17 @@ export function* venueInParts(sc:T.Scene,asked:Course,performanceMode=false,cine
   for(const o of obs){const d=camera.position.distanceTo(o.local.position);if(c.mode===2&&d<235)o.local.visible=true;o.range?.(d,focal)}
   gathered?.(camera.position)
  }
+ const farShade=measured?.distant??sc.userData.lampDistant as NonNullable<typeof measured>['distant']|undefined
  const added=yield* parts({scene:sc,course:c,low:performanceMode,rich:cinematic,sun:main})
  // Another course in the same ring. False when it needs a place of its own.
  function change(next:Course){
   if(!moves||home?.stale()||!fitsIn(ring,next))return false
   old.take(standing);Object.assign(c,asHome(next));whole(build());home?.change(c)
   roster.length=0;added.forEach(p=>p.change?.())
-  exposed(ownMaterials(sc,standing),sc);bed?.renew?.();measured?.distant.stale();old.wait()
+  exposed(ownMaterials(sc,standing),sc);bed?.renew?.();farShade?.stale();old.wait()
   return true
  }
- return {change,stale:()=>!!home?.stale(),dispose:()=>{old.empty();home?.dispose();added.forEach(p=>p.dispose?.())},distant:measured?.distant,key:main,indirect:arena?.indirect,beds,selectSockets,crossed,load,board,relay:arena?.relay,guide,court,turfLayer,footing,blades,clear:()=>{load(0);blades?.clear();footing?.clear();guide?.();impacts=[];fragments.count=0;waves?.clear();pools.forEach(p=>p.clear());added.forEach(p=>p.clear?.())},step:(x:number,v:number,dir:number,tick:number,limb:number,speed=3.3,mark?:Impression)=>{
+ return {change,stale:()=>!!home?.stale(),dispose:()=>{old.empty();home?.dispose();added.forEach(p=>p.dispose?.())},distant:farShade,key:main,indirect:arena?.indirect,beds,selectSockets,crossed,load,board,relay:arena?.relay,guide,court,turfLayer,footing,blades,clear:()=>{load(0);blades?.clear();footing?.clear();guide?.();impacts=[];fragments.count=0;waves?.clear();pools.forEach(p=>p.clear());added.forEach(p=>p.clear?.())},step:(x:number,v:number,dir:number,tick:number,limb:number,speed=3.3,mark?:Impression)=>{
   if(wet(c,x,v)){
    flung.strike(mark||{x,v,dir,tick,limb,speed})
    waves?.add(x,-v,dir,tick,speed);pools.forEach(p=>p.add(x,v,tick));return

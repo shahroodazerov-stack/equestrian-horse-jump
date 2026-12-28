@@ -194,4 +194,53 @@ export const realCourses:Record<number,Design[]>={19:[
   [up(4,6)],
   [ox(3,1.04,1)],
   [up(3,5)]]}
+],23:[
+ // The eastern ring at the lagoon, 102 by 66 metres, narrow and round at the far end. Its gate is in the corner by the avenue, where the
+ // pair comes over from the other ring, and the clubhouse with everybody at their tables is on the left the whole way.
+ {id:'masters323',question:'Six strides from 2 to 3 straight at the tables, and a horse looks at them instead of the fence. The treble comes back towards the gate, so he draws on, and 8 needs him back at once.',name:'Grande Prêmio Cidade do Rio de Janeiro',home:12,lines:[
+  [ox(14,.9,4)],
+  [up(6,2),ox(7,1,5,{strides:6})],
+  [up(9,1,{part:1}),ox(11,.95,1,{strides:2,part:2})],
+  [ox(3,1.06,3)],
+  [up(1,6)],
+  [ox(9,.95,5,{part:1}),up(9,5,{strides:1,part:2}),up(10,5,{strides:2,part:3})],
+  [up(2,0)],
+  [ox(2,1.06,2),up(1,4,{strides:5})],
+  [ox(0,1.1,1)]]},
+ {id:'gp323s',question:'The turn back to 5 is short only for those who land from 4 already looking at it. Under the lamps the double at the rail comes up late.',name:'Prova de Velocidade 1,45 m',mode:3,home:12,lines:[
+  [ox(12,.95,3)],
+  [up(7,5)],
+  [up(9,1,{part:1}),ox(11,.95,1,{strides:1,part:2,more:.3})],
+  [ox(4,1,4)],
+  [up(3,2),ox(5,1,6,{strides:5})],
+  [up(2,0)],
+  [ox(3,1.04,3)]]},
+ {id:'gp323m',question:'Seven clear, and then the clock runs. The double at 7 stands in the round end of the ring: ride deep into it, or the second part comes too soon.',name:'Prova em Duas Fases 1,45 m',home:12,lines:[
+  [up(12,4)],
+  [ox(8,.95,1),up(6,3,{strides:5})],
+  [up(9,5,{part:1}),ox(11,.95,5,{strides:2,part:2})],
+  [ox(4,1.04,2)],
+  [up(3,6)],
+  [ox(10,.95,0,{part:1}),up(9,0,{strides:1,part:2})],
+  [up(2,3),ox(1,1.06,5,{strides:6})]]},
+ {id:'challenge323',question:'Twelve numbers in a ring this narrow means turning, and turning takes the canter out of a horse. Keep some of it for the treble at 8.',name:'Derby da Sociedade Hípica',home:12,lines:[
+  [ox(15,.9,2)],
+  [up(8,5)],
+  [ox(6,1,1),up(6,3,{strides:5})],
+  [up(9,4,{part:1}),ox(11,1,4,{strides:2,part:2})],
+  [up(3,6)],
+  [ox(4,1.04,0)],
+  [up(9,2,{part:1}),up(11,2,{strides:1,part:2}),ox(11,.95,2,{strides:2,part:3})],
+  [ox(3,1.06,5)],
+  [up(2,1),ox(2,1,3,{strides:5})],
+  [ox(0,1.1,5)]]},
+ {id:'masters323s',question:'Friendly distances, but the tables are close to the rail at 3 and plates make a noise. A young horse looks at them, not at the fence.',name:'Small Grand Prix',home:12,lines:[
+  [up(13,3)],
+  [ox(9,.9,5)],
+  [up(7,1),ox(8,.95,3,{strides:5})],
+  [up(10,6,{part:1}),ox(12,.95,6,{strides:2,part:2})],
+  [ox(5,1,2)],
+  [up(4,4)],
+  [ox(3,1.04,0)],
+  [up(3,5)]]}
 ]}

@@ -138,7 +138,7 @@ const fragment=`
    float form=k1.w,cols=max(1.,floor(L/k3.y+.3)),w=L/cols,wide=min(k3.z*w/k3.y,w-.12),lo=.5*(w-wide),hi=lo+wide,sill=k4.x,tall=min(k3.w,S-sill-.2),head=sill+tall,topmost=vAt.w-k4.z;
    if(v<0.&&k4.z>0.){S=k4.z;v=vAt.y;sill=.7;tall=S*.74;head=sill+tall;float m=max(1.,floor(L/5.2+.5));cols=m;w=L/m;lo=w*.1;hi=w*.9;wide=hi-lo;topmost=S;}
    bool shop=v>=0.&&S==k4.z&&k4.z>0.&&vAt.y<k4.z;
-   float mean=clamp(max(pu/w,pv/S)*1.1-1.1+.9*afar,0.,1.),Pu=min(pu,w),Pv=min(pv,S),ua=clamp(u,0.,L)-.5*Pu,va=v-.5*Pv;
+   float mean=mix(clamp(max(pu/w,pv/S)*1.1-1.1,0.,1.),clamp(pu/w*1.4-.7,0.,1.),afar),level=afar*clamp(pv/S*2.-.2,0.,1.),Pu=min(pu,w),Pv=min(pv,S),ua=clamp(u,0.,L)-.5*Pu,va=v-.5*Pv;
    vec3 to=vec3(dot(sun,right),sun.y,max(.05,ndl));float rv=k4.y,sx=clamp(rv*to.x/to.z,-wide,wide),sy=clamp(rv*to.y/to.z,0.,tall);
    float age_=k0.w,x0=floor(ua/w),y0=floor(va/S),glass=0.,strip=0.,band=0.,sunny=0.,ledge=0.,blind=0.,upper=0.,cool_=0.;vec3 inner=vec3(0.),tone=vec3(0.);
    for(int j=0;j<2;j++){
@@ -177,6 +177,9 @@ const fragment=`
    }
    float mg=wide*tall/(w*S);
    if(mean>0.){vec3 q=vec3(0.);float z;for(int i=0;i<4;i++)q+=home_(vec2(floor(u/w)+float(i-2)*2.,floor(v/S)+float(i)),cols,k5,seed,z);glass=mix(glass,mg,mean);strip=mix(strip,wide/w,mean);band=mix(band,tall/S,mean);sunny=mix(sunny,mg*.7,mean);inner=mix(inner,q*.25*mg,mean);}
+   // Two miles off a window is smaller than a point, and one with a blind beside one without it was a grain of salt. The storeys run
+   // together, the bays stay: from the lawn such a tower is a bundle of fine upright lines.
+   if(level>0.){glass=mix(glass,strip*tall/S,level);band=mix(band,tall/S,level);sunny=mix(sunny,glass*.7,level);blind=mix(blind,glass*k7.x*.45,level);tone=mix(tone,vec3(glass*.87),level);cool_*=1.-level;ledge*=1.-.6*level;}
    // The wall. Rain has run down it from every ledge.
    float age=k0.w,broad=ns(vec2(u*.07,v*.05)+seed*50.),rain=ns(vec2(u*.9,v*.035)+seed*80.),patch_=ns(vec2(u*.31,v*.27)+seed*20.);
    vec3 wall=k0.rgb*(1.+age*(.42*(broad-.5)+.30*(rain-.5)*smoothstep(1.4,.5,pu)+.22*(patch_-.5)))*(.97+.06*h2(vec2(floor(v/S),seed*70.)));
@@ -224,6 +227,8 @@ const fragment=`
    F=min(.9,F*mix(1.,1.45,step(2.5,form)));
    glass=max(0.,glass-cool_);col+=cool_*vec3(.40,.395,.375)*.3183*(E*.85+A);
    col+=glass*(room*.3183*(E*open_+A*.8+flood*.4)+F*(mirror+glint));
+   // Glass over the harbour has the blue of the whole sky in it, not only of the piece that this one pane mirrors.
+   if(afar>.5&&form>1.5)col=mix(col,dot(col,vec3(.30,.59,.11))*.68*vec3(.62,1.,1.90),(form>2.5?.82:.35)*(1.-night));
    shine=inner*lamps*mix(vec3(1.30,.72,.28),vec3(1.),night);
   }
   gl_FragColor=vec4(veiled(col*tone_+shine,vP,dist+k7.z,eye),1.);

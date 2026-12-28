@@ -9,7 +9,7 @@ import type {Stage} from './real/stage'
 
 const {PI,round,sin,cos,max}=Math
 const brick=()=>paint('brick',0x6f4438),stone=()=>paint('stone',0xc9bda4),slate=()=>paint('sheet',0x5c6268),white=()=>paint('timber',0xf1efe8),pane_=()=>paint('glass',0x3c474d)
-const eave=13.2,rise=8.4
+const eave=11.6,rise=6.4
 // One range of the house: rows of windows on both long sides, bands of stone, a hipped roof with dormers.
 function range(b:Body,x:number,z:number,yaw:number,w:number,d:number,low:boolean,near=true){
  const f=new Face(b,x,0,z,yaw),r=f.turned(0,0,0,PI);f.box(brick(),-w/2,w/2,0,eave,-d/2,d/2,'bt')
@@ -33,6 +33,6 @@ export function liggett(s:Stage){
  const [cx,,cz]=f.at(0,0,-9),W=white(),y=eave+rise-1.4,m=low?8:16;b.slab(W,cx,y+2.2,cz,7.4,4.4,7.4,'b');b.slab(W,cx,y+4.6,cz,8,.5,8,'b');b.turn(W,cx,cz,[[3.1,y+4.8],[3.1,y+6]],m);
  for(let i=0;i<8;i++){const a=PI*(i+.5)/4;b.bar(W,[cx+2.75*sin(a),y+6,cz+2.75*cos(a)],[cx+2.75*sin(a),y+11,cz+2.75*cos(a)],.75,.75)}b.turn(paint('glass',0x8b9598),cx,cz,[[2.4,y+6],[2.4,y+10.6]],m)
  b.turn(W,cx,cz,[[3.3,y+10.6],[3.4,y+11.6],[2.9,y+11.8],[2.75,y+13.1],[2.1,y+14.6],[1.1,y+15.6],[.3,y+16],[.12,y+17.4],[0,y+20]],m);for(const i of [-1,1])for(const j of [-1,1])b.turn(W,cx+i*3.3,cz+j*3.3,[[.2,y+4.8],[.45,y+5.5],[.1,y+6.3],[0,y+6.6]],6)
- stacks(b,-84,-341,29);stacks(b,184,-347,29);for(const x of [-52,88])stacks(b,x,-345,26.5)
+ stacks(b,-84,-341,24.6);stacks(b,184,-347,24.6);for(const x of [-52,88])stacks(b,x,-345,22)
  const g=group(s.root);g.name='Liggett Hall';b.into(g);settle(g,{cast:false});return max(eave,y)
 }

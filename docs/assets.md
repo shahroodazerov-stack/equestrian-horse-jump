@@ -123,7 +123,7 @@ The builders live in [tools/assets](../tools/assets). Each file starts with the 
 | `flora/park.webp`, `flora/park.glb` | `tools/assets/plants/park.py`: fallen leaves, bracken, dock, nettle, thistle and rush |
 | `props/` | `tools/assets/props/fetch.py` brings the scanned models of Poly Haven (all CC0, their authors stand in `tools/credits/nature.mjs`), `tools/assets/props/build.py` builds cloth, parasol, rug and crates in Blender, cuts everything down and packs it on two sheets. `web/nature/props.ts` draws it |
 | `land/` | `tools/assets/terrain` |
-| `land/vista-*` | `tools/assets/vistas`: mountains, domes, a volcano, downs and farmland behind the arenas. Heights, rock, snow, fields and every tree come from the scripts, no survey and no photograph. `python3 make.py NAME` draws one, `--look` only shows it |
+| `land/vista-*` | `tools/assets/vistas`: mountains, domes, a volcano, downs and farmland behind the arenas. Heights, rock, snow, fields and every tree come from the scripts, no survey and no photograph, except behind Rio: Corcovado, Cantagalo and the range beyond have their real heights from [Terrain Tiles](https://registry.opendata.aws/terrain-tiles) (Mapzen, Tilezen and the public surveys listed there). `python3 make.py NAME` draws one, `--look` only shows it |
 | `sky/` | `tools/assets/skies.py`, `tools/assets/places/skies.py` |
 | `places/` | `tools/assets/places/survey.py` |
 | `places/finishes*.webp` | `tools/assets/places/finishes.py` packs the twelve finishes of `web/arena/surfaces.ts`. Steel, sheet, canvas, stone joints, glass-fibre and glass are drawn by it |

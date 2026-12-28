@@ -48,7 +48,11 @@ SITES = dict(
               (102, -136, 103, -8, 0, 5.2, 12), (109, -134, 111, -12, 0, 6.4, 14), (118, -120, 118, -60, 0, 7.5, 14), (100, 66, 103, 176, 0, 6, 13), (108, 70, 110, 178, 0, 8, 12),
               (-55, 102, -56, 178, 0, 5.6, 16), (-63, 104, -64, 184, 0, 6, 18), (-74, 108, -74, 188, 0, 7, 18), (-54, 184, 98, 184, 0, 5.6, 14), (-50, 191, 100, 191, 0, 6, 17), (-60, 200, 110, 200, 0, 6.6, 18)],
         marks=[('standard', 19.42433, -99.19665, 0, 230)]),
-    rio=dict(at=(-22.96313, -43.21415, 56), tree=13, near=240., lakes=[(-22.9722, -43.2085, 960), (-22.9660, -43.2080, 620)],  flatroofs=True, sun=(262, 31), trees=9500, scatter=[(260, 2, 3, 420), (500, 0, 4, 520), (26000, 0, 5, 640, .2), (1500, 2, 2, 640, .2)], street=(13, 0), marks=[dict(k='redeemer', x=-949, z=-894, up=654, turn=146)]),
+    # The riding club at the lagoon. The ring is the eastern one, before the clubhouse; what lies on the club's own ground is built by
+    # hand. From 430 m on the hills are the picture of the real heights in tools/assets/vistas/rio.py.
+    rio=dict(at=(-22.962835, -43.213083, 69.4), kinds={'Igreja São José da Lagoa': 'hall'}, known=[(-36, -216, 9, 'block', 37.5, 0), (-25, -280, 8, 'block', 48, 0), (-34, -268, 5, 'block', 30, 0)], tree=13, near=240., lakes=[(-22.9722, -43.2085, 960), (-22.9660, -43.2080, 620)], flatroofs=True, sun=(99, 38), trees=5200, vista_from=(430, -178, -4), base=(0, 255, 0),
+        real=[[(-128, -62), (36, -62), (41, -10), (47, 60), (47, 186), (-128, 186)]],
+        scatter=[(120, 0, 4, 420), (200, 0, 5, 640, .2), (60, 2, 2, 420)], street=(12, 0)),
     shanghai=dict(at=(31.18455, 121.48995, 0), tree=9, level=.1, flat=True, flatroofs=True, sun=(105, 28), scatter=[(700, 0, 5, 500)], street=(9, 0), marks=[('pavilion', 31.18638, 121.48987, 0, 180)]),
     tokyo=dict(at=(35.63776, 139.63371, 146), tree=11, level=.6, sun=(251, 28), street=(12, 0), scatter=[(260, 0, 4, 380)]),
     sydney=dict(at=(-33.85077, 150.85437, 36), tree=14, sun=(256, 32), scatter=[(1500, 0, 5, 640), (500, 3, 5, 420)]),

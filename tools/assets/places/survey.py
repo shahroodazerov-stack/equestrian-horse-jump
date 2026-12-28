@@ -108,7 +108,9 @@ def number(v):
 
 
 KINDS = ('house', 'block', 'office', 'hall', 'barn', 'church', 'tent', 'stand', 'hut', 'palace')
-def kind_of(t, area):
+def kind_of(t, area, known={}):
+    # What a town calls a church, a palace or a hotel need not look like one: a site can say what it is built like.
+    if t.get('name') in known: return known[t['name']]
     b = t.get('building', t.get('building:part', 'yes')); u = t.get('amenity', '') + t.get('leisure', '') + t.get('tourism', '')
     if b in ('church', 'cathedral', 'chapel', 'mosque', 'synagogue', 'temple') or 'worship' in u: return 'church'
     if b in ('barn', 'stable', 'farm_auxiliary', 'cowshed', 'riding_hall', 'greenhouse'): return 'barn'
@@ -180,6 +182,9 @@ def survey(src, tiles, out, name, plan):
         yy_, xx_ = np.mgrid[0:GRID, 0:GRID]; q_ = Polygon(outline_); d_ = np.array([[q_.exterior.distance(Point(x_ / k - HALF, y_ / k - HALF)) * (1 if q_.contains(Point(x_ / k - HALF, y_ / k - HALF)) else -1) for x_ in range(GRID)] for y_ in range(GRID)])
         w_ = np.clip(d_ / edge_ + .5, 0, 1); w_ = w_ * w_ * (3 - 2 * w_); H = np.where(H < top_, H + (top_ - H) * w_, H)
         for a0_, b0_, a1_, b1_, low_ in foot_: X_, Z_ = xx_ / k - HALF, yy_ / k - HALF; in_ = np.clip(np.minimum.reduce([X_ - a0_, a1_ - X_, Z_ - b0_, b1_ - Z_]) / 40, 0, 1) * (d_ < 0); cap_ = low_ + (top_ - low_) * w_; H = np.where((H > cap_) & (in_ > 0), H + (cap_ - H) * in_, H)
+    # Where a hill stands as a picture (tools/assets/vistas) from so many metres on, between two directions from the ring, the
+    # ground of the map goes under it, and the picture has the wood and the houses in it.
+    reach_, turn0_, turn1_ = s.get('vista_from', (1e9, 0, 0)); behind = lambda x, z: math.hypot(x, z) > reach_ and turn0_ < math.degrees(math.atan2(x, -z)) < turn1_
     ground = lambda x, z: float(map_coordinates(H, [[(z + HALF) * k], [(x + HALF) * k]], order=1, mode='nearest')[0])
     water = [sea(lines, extent)]
     for p, t in areas:
@@ -241,7 +246,7 @@ def survey(src, tiles, out, name, plan):
             if any(math.hypot(c.x - x_, c.y - z_) < r_ for x_, z_, r_ in s.get('drop', [])): dropped += 1; continue      # stands and towers built by hand
             if real is not None and real.contains(c): dropped += 1; continue
             if abs(c.x) > HALF - 15 or abs(c.y) > HALF - 15: continue
-            kind = kind_of(t, q.area)
+            kind = kind_of(t, q.area, s.get('kinds', {}))
             if kind == 'stand' and q.distance(ring) < 45 or q.distance(ring) < 3 and q.area < 2500: dropped += 1; continue     # the game builds these itself
             if real is None and q.intersects(clear):
                 x0, y0, x1, y1 = q.bounds; go = [(0, clear.bounds[1] - y1), (clear.bounds[0] - x1, 0), (0, clear.bounds[3] - y0), (clear.bounds[2] - x0, 0)]; dx, dy = min(go, key=lambda g: abs(g[0]) + abs(g[1]))
@@ -266,6 +271,7 @@ def survey(src, tiles, out, name, plan):
             y = min(ground(x, z) for x, z in ring_[::max(1, len(ring_) // 6)]) if len(ring_) else 0
             for o_, t_, *_ in s.get('plateau', []):
                 if Polygon(o_).buffer(6).contains(c): y = max(y, t_ - 1.2)
+            if behind(c.x, c.y) and y > 12 and h < 14: dropped += 1; continue
             book.append(dict(k=KINDS.index(kind), h=round(h, 1), b=round(low, 1), y=round(y, 1), r=shape, c=t.get('building:colour', ''), rc=t.get('roof:colour', ''), m=t.get('building:material', ''), n=t.get('name', '')[:40], p=[round(v, 1) for q_ in ring_ for v in q_])); free.append(q)
     for x, z, w_, d_, h_, k_, r_, y_, nm in s.get('extra', []):       # blocks the map lacks: centre, width, depth, height, kind, roof shape, level, name
         p_ = [(x - w_ / 2, z - d_ / 2), (x - w_ / 2, z + d_ / 2), (x + w_ / 2, z + d_ / 2), (x + w_ / 2, z - d_ / 2)]
@@ -275,7 +281,7 @@ def survey(src, tiles, out, name, plan):
     # Trees: every one on the map, rows, then woods with their edges first.
     trees = []; lake = prep(water) if not water.is_empty else None; taken = {}
     def tree(x, z, h, k, gap=2.6):
-        if abs(x) > HALF - 5 or abs(z) > HALF - 5 or clear.contains(Point(x, z)): return False
+        if abs(x) > HALF - 5 or abs(z) > HALF - 5 or clear.contains(Point(x, z)) or behind(x, z): return False
         c = (int(x // gap), int(z // gap), gap)
         if c in taken: return False
         q = Point(x, z)
@@ -389,6 +395,7 @@ def survey(src, tiles, out, name, plan):
         return dict(v=v, i=i)
     level = s.get('sea')
     if level is None: level = -1.1
+    if reach_ < 1e8: xx_, yy_ = np.meshgrid(np.linspace(-HALF, HALF, GRID), np.linspace(-HALF, HALF, GRID)); t_ = np.degrees(np.arctan2(xx_, -yy_)); w_ = np.clip((np.hypot(xx_, yy_) - reach_) / 60, 0, 1) * np.clip(np.minimum(t_ - turn0_, turn1_ - t_) / 4, 0, 1); H = H - 26 * w_
     data = dict(name=name, half=HALF, grid=GRID, sun=[round(sx * math.cos(math.radians(el)), 4), round(math.sin(math.radians(el)), 4), round(sz * math.cos(math.radians(el)), 4)], relief=[int(round(v * 10)) for v in H.ravel()], level=level, water=mesh(water), buildings=book, trees=[v for t in trees for v in (round(t[0], 1), round(t[1], 1), round(t[2], 1), round(t[3], 1), t[4])])
     data['far'] = [b for b in skyline(src, name, lat, lon, bearing) if not any(np.hypot(*(np.array(b['p']).reshape(-1, 2).mean(0) - c_[:2])) < c_[2] for c_ in s.get('cut', []))]      # cut: a landmark stands there instead
     def local(la, lo): e, n_ = (lo - lon) * 111320. * math.cos(math.radians(lat)), (la - lat) * 111320.; b_ = math.radians(bearing); return e * math.cos(b_) - n_ * math.sin(b_), -(e * math.sin(b_) + n_ * math.cos(b_))
