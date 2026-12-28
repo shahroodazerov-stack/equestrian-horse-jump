@@ -192,7 +192,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const lift=liftOf(s,revision,landing)
   const own=dress?0:active*(air?(1-ease(clip(arc/.232)))*back(.42):ease(clip(resume/.42))),manner=revision<26?way.manner:strideOf(way.manner),going=summed(steps,q=>ownWave(q.phase,q.gaits,own,s[16]-lift,{bounce:mood.bounce?Math.min(1.6,manner.bounce+mood.bounce):manner.bounce,jig:manner.jig,tilt:q===steps[0]?manner.tilt:0,rock:revision<26?1:manner.rock}))
   wave.height+=going.height
-  const bob=s[16]-lift+wave.height
+  // In the tick after he has touched the core sets its own height of the stride five centimetres off, and the rider's head went up by one with it.
+  const bob=(s[16]-lift+wave.height)*(air||revision<strides?1:ramp(landing,0,.14))
   const lacks=way.touched??0 // jump/landing.ts
   let pitch=rearing(s,revision)+wave.pitch+going.pitch+(air?fly>1?tips((fly-1)*s[43],0,speed):0:lacks?tips(lacks,landing,speed):0)
   const dx=sin(s[3]),dv=cos(s[3])
@@ -350,7 +351,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    // while the neck starts to come back. Keep water jumps level.
    const rise=drive*ramp(time,-.165,-.018)*(1-ramp(time,.012,.218))
    const target=mix(flat,rail,drive)+(.032+.041*size)*rise-.13*small*Math.exp(-time/.15)
-   sink+=.011*clip(1-Math.abs(time-1/5.15)/.032)**2
+   // The riding of today ends that beat without a corner, and this put one in: his whole body was held up by six millimetres in one tick.
+   if(revision<strides)sink+=.011*clip(1-Math.abs(time-1/5.15)/.032)**2
    // One Newton step on the height of (-.735,1.61,0) in the spine
    // frame. Vary pitch and height together around the shoulder.
    // Over water the way there is long, and with a single step the croup stopped in the air as the first hoof stood.
