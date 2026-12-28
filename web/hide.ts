@@ -231,6 +231,14 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     // From near a summer coat is a silky grain. Single hairs stand out only where they are long, thin on dark skin or turn: at a
     // whorl, over and round the eye, on the head of a grey (stand_). strand is the hair itself, for edges that are made of hairs.
     hideFine=0.;hideGlint=0.;hideLock=0.;float which_=.5,close_h=0.,far_h=0.,strand=0.,stand_=0.,fit_=0.;vec2 clump_=vec2(0.,.5);
+    #if HIDE_RICH==0
+    // The light coat has the locks alone, each looked up once: without them he was a horse of painted clay, and he is what one looks at all the time.
+    {
+     float shown=1.-smoothstep(.0110,.0240,px);far_h=smoothstep(.0022,.0042,px);
+     if(shown*far_h>.01){vec3 gx=dFdx(R),gy=dFdy(R),G=abs(cross(gx,gy));G+=max(G.x,max(G.y,G.z))*vec3(.10,.10,-.10)*vec3(cloudB,cloudC,cloudB);
+      vec3 o_=combed(G.z>=max(G.x,G.y)?2:G.y>=G.x?1:0,R,layAt,gx,gy,floor(clamp(log2(px/.00036)-.45,2.,5.)),true);hideLock=far_h*shown*clamp(1.7*o_.x,-1.,1.);which_=o_.z;}
+    }
+    #endif
     #if HIDE_RICH==1
     {
      // From four metres on a hair is finer than a point of the picture and the mean of many is flat: there he was polished chocolate.
@@ -442,10 +450,8 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     // From the rail the hairs run together into locks, a shade lighter and a shade darker, and a horse in good flesh has dapples: paler
     // and darker places as large as a coin that one sees best in the shine.
     fit_=0.;
-    #if HIDE_RICH==1
     {float where_=smoothstep(.72,1.,R.y)*(1.-smoothstep(1.02,1.16,R.x))*(1.-dark)*(1.-hideWhite);fit_=where_*(smoothstep(.22,.80,told_[2])-.5);
      dye*=exp2(.10*hideLock)*(1.+vec3(.15,.19,.13)*fit_*(1.-.6*smoothstep(.12,.34,light_)));}
-    #endif
     // No coat is made of one kind of hair. On a bay every eighth has a black tip, on a buckskin a sooty one, a black horse has
     // brown ones, and on a grey the last dark hairs stand singly in the white: most of them round the eye, in the hollows
     // of the head and towards the muzzle, where the slate skin shines through as well.
@@ -987,7 +993,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     reflectedLight.indirectDiffuse*=mix(vec3(1.),sqrt(hue),.16*furry)*(1.+furry*(.38+.32*hideForm*(1.-smoothstep(.08,.42,dot(hideDye,vec3(.3,.6,.1)))))*(1.-.7*hideWhite));
    `)
   }
-  material.customProgramCacheKey=()=>'hide-73'+(low?'-low':'')+(built?'-built':'')+called()
+  material.customProgramCacheKey=()=>'hide-74'+(low?'-low':'')+(built?'-built':'')+called()
   // The joints stand as they will be drawn when the coat is.
   const read:T.Material['onBeforeRender']=(_r,_s,_c,_g,o)=>{const k=(o as unknown as T.SkinnedMesh).skeleton;if(k){fold(k,bend);const g_=(o as T.Mesh).geometry;haunch(k,g_,film.hind);sizes(g_,film.hindSize);if(o.castShadow&&!(o as T.SkinnedMesh).customDepthMaterial)haunchShadow(o as T.SkinnedMesh);film.gape.value=gape(k);film.ears.set(earsOf(k));if(joint.value<0){joint.value=k.bones.findIndex(b=>b.name==='Jaw');earJoint.value=k.bones.findIndex(b=>b.name==='LEar')}}feel(o as T.Object3D,film.face)}
   material.onBeforeRender=read
