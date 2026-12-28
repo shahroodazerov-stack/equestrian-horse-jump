@@ -72,7 +72,7 @@ function tufts(body:T.BufferGeometry,feather:number){
  const own=new Float32Array(3*count)
  for(let k=0;k<count;k++)own.set([.001*long[order[k][1]]*(.62+1.05*r()**2.2),r(),2*r()-1],3*k)
  g.setAttribute('tuft',new T.InstancedBufferAttribute(own,3))
- g.instanceCount=count;g.userData={part:'fur',haunch:body.userData.haunch};built.set(body,g)
+ g.instanceCount=count;g.userData={part:'fur',haunch:body.userData.haunch,shoulder:body.userData.shoulder};built.set(body,g)
  return g
 }
 export function fur(root:T.Object3D,horse:T.SkinnedMesh){
