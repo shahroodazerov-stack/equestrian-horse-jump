@@ -59,8 +59,9 @@ export function* unpack(r:T.WebGLRenderer,sc:T.Scene,camera:T.Camera,pair:T.Obje
 // Which shader the shadow of a thing takes, as far as three tells them apart.
 export function shadowKind(o:T.Object3D){
  const m=[(o as T.Mesh).material].flat()[0] as T.MeshStandardMaterial|undefined
- if(o.customDepthMaterial)return 'own '+o.customDepthMaterial.customProgramCacheKey()+(o instanceof T.InstancedMesh)
- return o instanceof T.Mesh&&o.castShadow?['plain',o instanceof T.InstancedMesh,o instanceof T.SkinnedMesh,o instanceof T.BatchedMesh,!!m?.map,!!m?.alphaMap,(m?.alphaTest??0)>0,!!o.geometry.morphAttributes.position].join():undefined
+ const dyed=o instanceof T.InstancedMesh&&!!o.instanceColor
+ if(o.customDepthMaterial)return ['own '+o.customDepthMaterial.customProgramCacheKey(),o instanceof T.InstancedMesh,dyed].join()
+ return o instanceof T.Mesh&&o.castShadow?['plain',o instanceof T.InstancedMesh,dyed,o instanceof T.SkinnedMesh,o instanceof T.BatchedMesh,!!m?.map,!!m?.alphaMap,(m?.alphaTest??0)>0,!!o.geometry.morphAttributes.position].join():undefined
 }
 // three has one shader material for all plain shadows and only asks for another shader of it when
 // a single thing follows many of a kind or the other way round. Whether that one knows of
@@ -69,13 +70,18 @@ function turns(sc:T.Scene){
  const found=new Map<string,T.Mesh>(),row=new T.Group()
  sc.traverse(o=>{
   if(!(o instanceof T.Mesh)||o instanceof T.SkinnedMesh||o instanceof T.BatchedMesh||!o.castShadow||o.customDepthMaterial||Array.isArray(o.material)||(o.material as T.Material).alphaTest>0||(o.geometry as T.InstancedBufferGeometry).isInstancedBufferGeometry)return
-  const kind=`${o instanceof T.InstancedMesh?'many':'one'} ${(o.material as T.MeshStandardMaterial).map?'map':''}`;if(!found.has(kind))found.set(kind,o)
+  const m=o.material as T.MeshStandardMaterial,kind=[o instanceof T.InstancedMesh?o.instanceColor?'dyed':'many':'one',m.map?'map':'',m.shadowSide??m.side].join();if(!found.has(kind))found.set(kind,o)
  })
- for(const kind of ['many ','one map','many map','one ','many ']){
-  const o=found.get(kind);if(!o)continue
-  const q=o instanceof T.InstancedMesh?new T.InstancedMesh(o.geometry,o.material,1):new T.Mesh(o.geometry,o.material)
-  if(q instanceof T.InstancedMesh){q.setMatrixAt(0,new T.Matrix4());if((o as T.InstancedMesh).instanceColor)q.setColorAt(0,new T.Color(1,1,1))}
-  q.castShadow=true;q.receiveShadow=o.receiveShadow;q.frustumCulled=false;row.add(q)
+ // Some of a sort only come during the ride, such as what a hoof throws up. Any other thing stands in for them.
+ const any=[...found].find(([k])=>k.endsWith(',,0'))?.[1];if(any)for(const k of ['one,,0','many,,0','dyed,,0'])if(!found.has(k))found.set(k,any)
+ // It asks when one follows many, or those with a colour each those without, and then for what the new one has:
+ // a picture or none, one side or two. So each comes once after one of another sort.
+ const sort=(kind:string)=>kind.split(',')[0]
+ for(const kind of [...found.keys()].flatMap(k=>[[...found.keys()].find(j=>sort(j)!==sort(k)),k])){
+  if(!kind)continue
+  const [many]=kind.split(','),{geometry,material}=found.get(kind)!,q=many==='one'?new T.Mesh(geometry,material):new T.InstancedMesh(geometry,material,1)
+  if(q instanceof T.InstancedMesh){q.setMatrixAt(0,new T.Matrix4());if(many==='dyed')q.setColorAt(0,new T.Color(1,1,1))}
+  q.castShadow=true;q.receiveShadow=found.get(kind)!.receiveShadow;q.frustumCulled=false;row.add(q)
  }
  return row
 }
