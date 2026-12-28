@@ -17,12 +17,6 @@ export const measured:Record<string,Measured>={...grass,
  challenge332:{rail:2,begin:[8,6],at:[[-8,5.4,149],[-.6,18.1,153],[3,45.7,184],[-16.1,34.9,2],[-15.8,25.3,2],[-15.2,3.1,2],[13.1,10.3,183],[11.6,36.9,183],[-4,40.9,74],[6.3,18.8,354],[5.3,8,354],[3.9,-4.4,354],[-10.4,36.9,166],[-.3,32,319],[-6,26.4,319]]},
  masters332s:{rail:2,begin:[7.5,6.5],at:[[1.3,5.3,231],[-10.4,36.9,166],[-.3,32,319],[-6.7,-6,17],[13.1,10.3,183],[11.6,36.9,183],[-4,40.9,74],[6.3,18.8,354],[5.3,7.6,354]]},
  night332:{rail:2,begin:[7.5,5],at:[[13.1,10.3,183],[11.6,36.9,183],[-16,25.3,2],[-15.2,3.1,2],[8,20,176],[-9.6,36.9,2],[-8.6,10,2],[-.6,6,166]]},
- dash332:{rail:2,begin:[7.5,6.5],at:[[1.3,5.3,231],[-16,25.3,2],[-15.2,3.1,2],[13.1,10.3,183],[11.6,36.9,183],[-4,40.9,74]]}
-}
-// `rail` is how close to the boards the way goes, `begin` start and halt before the first fence.
-// `hands` says which way he turns to the second line and to each one after it, L or R, where the plan shows it.
-export type Measured={hands?:string,at:[x:number,z:number,degrees:number][],rail:number,begin:[number,number]}
-export const measured:Record<string,Measured>={
  dash332:{rail:2,begin:[7.5,6.5],at:[[1.3,5.3,231],[-16,25.3,2],[-15.2,3.1,2],[13.1,10.3,183],[11.6,36.9,183],[-4,40.9,74]]},
  // Geneva, 10 to 13 December 2026, read off the drawings of the plans the course builders published for each
  // class: where the poles are drawn, on a ring of 55 by 95 m. See arenas/real/geneva/venue.md.

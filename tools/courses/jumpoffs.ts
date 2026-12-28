@@ -9,13 +9,10 @@ import {build,groups,shortWays} from '../../content/jumpoff'
 import {asLaid} from '../../content/small'
 import type {Course} from '../../content/courses'
 import {drawnFor,floorOf,standing} from '../../content/small'
-import {packAssists} from '../../content/ride-events'
 import {aboard} from '../../web/career/watch/aboard'
 import {measured} from '../../web/career/riding'
-import {coreFile} from '../../web/riding-core'
 import {empty} from '../../web/sim'
 import {Run} from '../../web/run'
-import {skills} from '../riding/players'
 import {packAssists,presets} from '../../content/ride-events'
 import {coreFile,newest} from '../../web/riding-core'
 import {Rider,skills} from '../riding/players'
@@ -37,8 +34,9 @@ const inLong=(c:Course)=>{
 }
 export function rides(c:Course):{calm:number,quick:number,time:number}{
 
- if(floorOf(c).north>59&&c.g.some(g=>g.p[1]>52))return if(drawnFor(c.id)?.outline)return ridden(c)
- inLong(c)
+ // The great rings on grass are ridden by a rider who sees where he goes.
+ if(drawnFor(c.id)?.isles||(drawnFor(c.id)?.half??0)>=50)return ridden(c)
+ if(floorOf(c).north>59&&c.g.some(g=>g.p[1]>52))return inLong(c)
  let calm=0,quick=0,time=0;const held=drawnFor(c.id)?.tight?.4:0
  for(const horse of [0,1,2])for(const push of [false,true]){
   const run=new Run(wasm,c,horse,0)

@@ -5,7 +5,6 @@
 // other, and nothing but hooves to be heard, one that slides a little in the corner among them.
 import {strict as assert} from 'node:assert'
 import {readFileSync} from 'node:fs'
-import {floorOf} from '../../content/small'
 import {coursesAt,stops,visit} from '../../content/circuit'
 import {floorOf} from '../../content/small'
 import {Run} from '../../web/run'
