@@ -9,6 +9,7 @@ import {sydneyPrints} from './sydney-fences-paint'
 import {athensPrints} from './athens-fences-paint'
 import {alulaPrints} from './alula-fences-paint'
 import {bercySheet} from './bercy-signs'
+import {londonSheet} from './london-sheet'
 import {palexpoSheet} from './palexpo-sheet'
 import {shaqabSheet} from './shaqab-sheet'
 import {coast,heath,tour} from './real/jump-art'
@@ -150,6 +151,7 @@ const sheets:Record<number,Record<string,Cell>>={
  31:polo({town:'BARCELONA',firm:'PUIGDOMÀ',paint:'#18284a',second:'#2350a0',name:'PUIGDOMÀ',accent:'#c9241c'},shards),
  7:shaqabSheet,
  8:palexpoSheet,
+ 9:londonSheet,
  32:bercySheet,
  24:shanghaiPrints,
  25:tokyoPrints,

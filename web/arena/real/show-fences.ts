@@ -31,7 +31,8 @@ export type Gear={
  pieces:Record<string,Piece>
  // The order in which they stand in the Grand Prix, and what every other class picks from.
  grand:Record<number,string|readonly string[]>,rest:readonly string[]
- number:{block:number,ink:number}
+ // `tall` is how many times larger than the usual one, a hand's breadth over a foot high.
+ number:{block:number,ink:number,tall?:number}
  // Where the plants stand: long leaves in a pot, white flowers among them.
  green?:boolean
  // Or what the forms of the show set down there (`foot`): firs with what flowers in December, palms in pots.
