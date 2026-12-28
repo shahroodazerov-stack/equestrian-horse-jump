@@ -119,7 +119,7 @@ export const bercy={fair:null,whole:function*(s:Stage):Generator<undefined,Built
  // The frame of the gate and the cloth behind the prizes.
  for(const g of gate.faces)led.strip(g.line,{y:g.y,h:g.h,row:4,metres:g.metres,from:g.from,gain:.8})
  // The cloth behind the prizes and the interviews: printed, not lit, so it only gives back what falls on it.
- led.strip([at(axis+4.6,39.36),at(axis-4.9,39.36)],{y:1.26,h:3.3,row:5,metres:10.4,gain:.16})
+ led.strip([at(axis-4.9,39.36),at(axis+4.6,39.36)],{y:1.26,h:3.3,row:5,metres:10.4,gain:.16})
  const mesh=led.build();s.sc.add(mesh)
  const {burning,lamps}=lights()
  lit(s.sc,burning)
