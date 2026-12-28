@@ -10,6 +10,7 @@ declare module './engine'{interface Exports{
  eq_wings_find(positions:number,count:number,to:number,fence:number,which:number):number
  eq_wings_turn(built:number,which:number,count:number,moves:number,moving:number,out:number):void
  eq_grass(squares:number,count:number,pattern:number,roots:number,metres:number,nx:number,nz:number,x0:number,z0:number,step:number,x:number,z:number,out:number,most:number):number
+ eq_hang(cloths:number,count:number,columns:number,rows:number,seconds:number,positions:number,normals:number):void
  eq_grass_find(look:number,known:number,cells:number,out:number,most:number,missing:number,room:number):number
  eq_rows_in_sight(balls:number,count:number,front:number,view:number,room:number):number
  eq_rows_balls(matrices:number,count:number,world:number,shape:number,more:number,balls:number):void
@@ -38,6 +39,20 @@ export function waving(e:Engine,flags:readonly FlagShape[],banners:readonly Bann
    e.run(x=>x.eq_wave(at,flags.length,at+48*flags.length,banners.length,seconds,still,out.at,out.at+4*numbers,numbers,errand.at));errand.begun()
   },
   free(){errand.free();shapes.free();out.free()}
+ }
+}
+
+// Cloths around the ring that hang and move in one breeze (Cloth in engine/stage/stage.h), all of one mesh. The arrays of the
+// picture lie in the engine from then on.
+export type ClothShape={x:number,y:number,z:number,s:number,c:number,width:number,phase:number,use?:number,lot?:number,kind:'tied'|'rail'|'hung'}
+export function hanging(e:Engine,cloths:readonly ClothShape[],columns:number,rows:number,position:Attribute,normal:Attribute){
+ const n=cloths.length*(columns+1)*(rows+1)*3,list=e.alloc(40*cloths.length,'anim'),out=e.alloc(8*n,'anim')
+ if(position.array.length!==n||normal.array.length!==n)throw Error('The cloths do not fit their arrays')
+ cloths.forEach((q,i)=>{list.f32.set([q.x,q.y,q.z,q.s,q.c,q.width,q.phase,q.use??.5,q.lot??.5],10*i);list.u32[10*i+9]=['tied','rail','hung'].indexOf(q.kind)})
+ lend(position,out,0,n);lend(normal,out,n,n)
+ return {
+  move(seconds:number){e.x.eq_hang(list.at,cloths.length,columns,rows,seconds,out.at,out.at+4*n)},
+  free(){list.free();out.free()}
  }
 }
 

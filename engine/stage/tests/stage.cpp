@@ -173,6 +173,46 @@ EQ_TEST(grass_grows_beside_the_way_and_not_on_it) {
   EXPECT(growGrass(squares, pattern, way, 50, 42, Span<f32>{out.data, 28}) == 7);
   SAME_BITS("stage.grass", hash64(out.data, 16 * usize(n), kHashStart));
 }
+EQ_TEST(cloths_hang_by_their_seams) {
+  ScratchScope s;
+  constexpr u32 columns = 10, rows = 6, corners = (columns + 1) * (rows + 1), count = 4;
+  Cloth cloths[count] = {{{5, .1f, 8}, .6f, .8f, 3, 4.4f, .16f, .3f, ClothKind::Tied}, {{-12, 0, 0}, 1, 0, 1.4f, 3.f, 0, 0, ClothKind::Rail}, {{5, .1f, 8}, 0, 1, 3, 4.4f, .5f, .95f, ClothKind::Tied}, {{7, 0, 0}, -1, 0, 1.2f, 1.f, 0, 0, ClothKind::Rail}};
+  Span<f32> at = s.make<f32>(count * corners * 3), normal = s.make<f32>(count * corners * 3), again = s.make<f32>(count * corners * 3);
+  u64 all = kHashStart;
+  for (const f64 seconds : {0., 17.3, 1804.77}) {
+    hang(cloths, columns, rows, seconds, at, normal);
+    const auto corner = [&](u32 cloth, u32 row, u32 column) { return at.data + 3 * (cloth * corners + row * (columns + 1) + column); };
+    // The pins of a tied panel stay where they are, and the middle fills with air but never by more than a hand.
+    const f32 *left = corner(2, 0, 0), *right = corner(2, rows, columns);
+    EXPECT(abs(left[0] - 5) < 1e-6f && abs(left[1] - .1f) < 1e-6f && abs(left[2] - 8) < .06f && abs(right[0] - 8) < 1e-5f && abs(right[1] - .1f - kStripHeight) < 1e-5f);
+    for (u32 i = 0; i < corners; i++) EXPECT(abs(corner(2, 0, 0)[3 * i + 2] - 8) < .2f);
+    // Over the rail they do not move, below it they do, and each lies on its own side of the ring.
+    for (u32 c = 0; c <= columns; c++) EXPECT(corner(1, 0, c)[1] == 2.549f && corner(1, 1, c)[1] == 2.549f && corner(1, rows, c)[1] < 2.f && corner(1, 0, c)[0] < -48 && corner(3, 0, c)[0] > 48);
+    for (u32 i = 0; i < count * corners; i++) EXPECT(abs(normal[3 * i] * normal[3 * i] + normal[3 * i + 1] * normal[3 * i + 1] + normal[3 * i + 2] * normal[3 * i + 2] - 1) < 1e-5f);
+    all = hash64(at.data, 4 * at.count, hash64(normal.data, 4 * normal.count, all));
+  }
+  // The same cloths once more, one after the other: none leaves anything behind for the next.
+  for (u32 i = 0; i < count; i++) hang({cloths + i, 1}, columns, rows, 1804.77, {again.data + 3 * corners * i, 3 * corners}, {normal.data + 3 * corners * i, 3 * corners});
+  for (u32 i = 0; i < at.count; i++) EXPECT(at[i] == again[i]);
+  // A sheet that hangs free is as wide and as long as it was cut, however it blows.
+  constexpr u32 wide = 24, tall = 29;
+  const Cloth sheet{{17.2f, 20.22f, -47}, 1, 0, 3.46f, 4.9f, 8.04f, 0, ClothKind::Hung};
+  Span<f32> hung = s.make<f32>((wide + 1) * (tall + 1) * 3), light = s.make<f32>(hung.count);
+  for (const f64 seconds : {0., 44.4, 2399.96}) {
+    hang({&sheet, 1}, wide, tall, seconds, hung, light);
+    const auto apart = [&](u32 a, u32 b) { return length(Vec3{hung[3 * a], hung[3 * a + 1], hung[3 * a + 2]} - Vec3{hung[3 * b], hung[3 * b + 1], hung[3 * b + 2]}); };
+    for (u32 r = 0; r <= tall; r++)
+      for (u32 c = 0; c <= wide; c++) {
+        const u32 k = r * (wide + 1) + c;
+        if (r) EXPECT(abs(apart(k, k - wide - 1) - 8.04f / tall) < 1e-5f);
+        else EXPECT(hung[3 * k + 1] == 20.22f);
+        if (c) EXPECT(abs(apart(k, k - 1) - 3.46f / wide) < .004f);
+        EXPECT(light[3 * k] > .5f);
+      }
+    all = hash64(hung.data, 4 * hung.count, hash64(light.data, 4 * light.count, all));
+  }
+  SAME_BITS("stage.cloths", all);
+}
 EQ_TEST(grass_squares_from_near_to_far_and_asked_for_once) {
   ScratchScope s;
   constexpr u32 all = kGrassAcross * kGrassAcross;
