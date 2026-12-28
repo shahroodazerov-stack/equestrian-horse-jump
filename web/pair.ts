@@ -42,6 +42,7 @@ import {elbows} from './jump/elbow'
 import {drawnIn,narrowed} from './horse/head-form'
 import {haunchShadow} from './horse/haunch'
 import {dirty,soiling} from './horse/soil'
+import {engineFlesh} from './engine/flesh'
 import {at,exert,neckOf,shakeAt,type Effort} from './horse/muscles'
 import {marksFor} from './horse/marks'
 import {careOf} from './horse/care'
@@ -142,7 +143,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  const dock=group(body);dock.position.set(fit_.dock[0]-fit.dock[0],fit_.dock[1]-fit.dock[1],0)
  const tail=plume(dock,low,mount,turnout,build_,care,field&&breeze(field));ownTail(dock,marks,turnout.coat)
  const rear=[V(),V(),V(),V()]
- const neck_=beside(horse)
+ const neck_=beside(horse),loose=engineFlesh(horse.skeleton.bones)
  const reins=sx.map(side=>Array.from({length:dress?2:1},()=>rein(root,low,side,leather,dress?'stops':'rubber',neck_)))
  const fork=!dress&&turnout.breast==='martingale'?martingale(root,leather,turnout.metal==='brass',low):undefined,slides=reins.map(r=>r[0].along)
  const dirt=soiling(field,film.dirt,film.water)
@@ -686,6 +687,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    work:[0,2].map(i=>active*pushing(s[48+4*i],s[49+4*i],speed))},chest,form.arch,mood.crest,neckOf(exerts,necks))
   // How hard each muscle works and what shakes with the blows (muscles.ts), for the coat.
   exert(work,exerts)
+  if(loose){root.updateWorldMatrix(true,false);loose.step(t,root.matrixWorld,work)}
   // The leg that holds him in a tight turn.
   if(mood.dig)for(const g of ['croup','thigh','ham'] as const){const k=at(g,mood.dig>0);work[k]=clip(work[k]+.4*Math.abs(mood.dig))}
   // Under the leg of the rider belly and thigh draw together, and the soft flesh jumps.
