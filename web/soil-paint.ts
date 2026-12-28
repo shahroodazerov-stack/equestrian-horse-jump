@@ -55,18 +55,25 @@ export function* paintGround({c,low,sun}:Ground,traffic?:Traffic,shade?:ReturnTy
  // Everything that a whole column of the ring has in common is worked out before the rows.
  const xs=Float64Array.from({length:w},(_,i)=>(i+.5)/density-left)
  const [wide,middle,fine]=[.23,1.8,6.5].map(s=>noiseRow(seed,xs.map(x=>x*s))),drift=sand?rake.drift(xs):undefined
+ // How far inside the rail each point of a row lies. What is more than twelve metres inside, or outside at all, is
+ // painted alike however far it is, and a stretch of the row whose middle says so for all of it asks only once.
+ const deep=court||!ring.outline?undefined:new Float64Array(w),stretch=32,reach=stretch/2/density+.01
  for(let j=0,n=0;j<h;j++){
   // A pause now and then, see view/parts.ts.
   if(j&&j%200===0)yield
   const z=(j+.5)/density-far
   const patches=wide(z*.23),clumps=middle(z*1.8),grains=fine(z*6.5),drifts=drift?.(z)
+  if(deep)for(let a=0;a<w;a+=stretch){
+   const b=Math.min(w,a+stretch),at=inside(ring,(xs[a]+xs[b-1])/2,z)
+   if(at>12+reach||at<-reach)deep.fill(at,a,b);else for(let i=a;i<b;i++)deep[i]=inside(ring,xs[i],z)
+  }
   for(let i=0;i<w;i++){
    const x=xs[i],patch=patches[i],clump=clumps[i],grain=grains[i]
    const dry=clip(.19+patch*.79+.45*clump+.34*grain)
-   const boundary=clip((court?Math.max(Math.abs(x)-width/2+3,Math.abs(z)-length/2+3):3-inside(ring,x,z))/3)
+   const boundary=clip((court?Math.max(Math.abs(x)-width/2+3,Math.abs(z)-length/2+3):3-(deep?deep[i]:inside(ring,x,z)))/3)
    const l=1+.053*patch+.062*clump+.096*grain+.08*(r()-.5)-.135*boundary
    const u=court?Math.max(Math.abs(x)-9,0):0,v=court?Math.max(Math.abs(z)-29,0):0
-   const edge=court?Math.sqrt(u*u+v*v):arc(x,z)
+   const edge=court?Math.sqrt(u*u+v*v):deep?Math.max(0,12-deep[i]):arc(x,z)
    const rail=edge>4.2&&edge<11.6?clip((edge-4.2)*.47)*clip((11.6-edge)*.79):0
    // Ruts are only seen along the rail.
    const rut=rail?Math.sin(edge*4.97+.41*patch+clump):0
