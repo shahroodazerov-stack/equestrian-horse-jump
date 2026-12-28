@@ -37,6 +37,8 @@ const undo:Record<string,number[]>={
  glass:[1.13,1.09,1.02],
  doha:[0.69,0.83,1.31],
  hall:[1.42,1.83,2.79],
+ // The lamps over these rings are white.
+ bercy:[1,1,1],palexpo:[1,1,1],
  london:[0.84,0.87,1.06],
  versailles:[0.97,1.00,1.15],
  wellington:[1.07,1.11,1.26],
@@ -52,7 +54,7 @@ const undo:Record<string,number[]>={
  alula:[.90,1.05,1.40]
 }
 // How much of the colour of the sand is the light of the place. Undefined where nothing is taken back.
-export const dyed=(site:number)=>undo[stops[site].place??stops[site].scene] as number[]|undefined
+export const dyed=(site:number)=>undo[stops[site].place??stops[site].hall??stops[site].scene] as number[]|undefined
 // Where the earth of a country has a colour of its own, the ring has it too: the yellow
 // marl of Andalusian bullrings, dark volcanic sand round Tokyo, crushed brick, tezontle,
 // honey-coloured sandstone. As it looks in the finished picture, in sRGB.
@@ -69,6 +71,18 @@ export const soil:Record<string,number[]>={
  mexico:[227,180,148],
  alula:[222,160,116]
 }
+// How the sand of a ring lies, as photographs of it show. `loose` 0 is the firm, combed felt of a hall with smooth places
+// between the prints, 1 sand that is crumbled all over like a ploughed bed. `crumbs`: how many dark bits lie in it, 0 to 1.
+// `damp`: how plainly watered ground shows. `comb`: how plainly the lines of the drag stand in it (web/nature/comb.ts).
+// `shade`: the colour that open shade gives back. The owner of a place sets its numbers beside the photograph.
+export type Lie={loose?:number,crumbs?:number,damp?:number,comb?:number,shade?:readonly [number,number,number]}
+const lies:Record<string,Lie>={
+ bercy:{loose:.62,crumbs:.7},palexpo:{loose:.55,crumbs:.6},doha:{loose:.62,crumbs:.4},london:{loose:1,crumbs:.15},stockholm:{loose:.6,crumbs:.35},
+ shanghai:{comb:1,loose:.75,shade:[1.02,1,.97]},tokyo:{comb:.9,loose:.8,shade:[1.04,1,.94]},sydney:{comb:.85},alula:{comb:.45,loose:1},
+ // Fine, rolled and watered between two horses; the ring of the Kralingse Bos is trodden and has bits of bark in it.
+ versailles:{loose:.55,crumbs:.06,damp:.16},rotterdam:{loose:.9,crumbs:.40,damp:.30}
+}
+const usual={loose:.8,crumbs:.3,damp:.3,comb:0,shade:[1.10,1.01,.83] as readonly [number,number,number]}
 // The surveyed colour of a place keeps its lightness and most of its hue. Seen
 // from the ring sand is far greyer than on a sunny photograph of it.
 function quartz(c:number[],site:number){
@@ -76,10 +90,6 @@ function quartz(c:number[],site:number){
  const by=dyed(site)
  return by?calm.map((v,i)=>255*(((v/255)**2.2)/by[i])**(1/2.2)):calm
 }
-// How plainly one sees each pass of the harrow from the stand. Fine sand that is levelled and rolled between two horses
-// shows next to nothing of it.
-const plain:Record<string,number>={versailles:.22}
-export const passes=(site:number)=>plain[stops[site].place??'']??1
 export function harrow(site:number,loose=false){
  const [degrees,width,spacing,damp,...own]=rings[like(site)],bed=quartz(stops[site].footing??own,site)
  // What flies up in the ring at home is as dark and damp as what lies there.
@@ -109,5 +119,6 @@ export function harrow(site:number,loose=false){
    return out
   }
  }
- return {x,z,width,spacing,frequency,phase,damp,red,green,blue,tracks,drift}
+ const own_=stops[site].place??stops[site].hall??stops[site].scene
+ return {x,z,width,spacing,frequency,phase,...usual,...lies[own_],red,green,blue,tracks,drift}
 }
