@@ -3,12 +3,17 @@
 // The measures were read out of the built scenes: `tall` is what one sees of it over the stands
 // from the ring, with whatever towers behind it in the same picture. In Paris they are
 // those of the great ring, and they move with its far end where the ring is smaller.
+import {stops} from '../../../content/circuit'
 import {floorAt} from '../../../content/small'
 import type {Known} from './known'
 export const arenas:Record<string,readonly Known[]>={
  Paris:[
   {what:'the golden staircase with the red carpet',at:[0,7,-floorAt(5).north-11.7],tall:14,half:15},
   {what:'the glass roof, and the clock below it',at:[0,15,-floorAt(5).north-13],tall:26,half:22,move:'tilt'}],
+ // The other show of the town has a hall to itself, so it stands here by the name of its hall.
+ 'Accor Arena':[
+  {what:'the cube over the ring',at:[-3.4,16.3,22.5],tall:7,half:8,move:'tilt'},
+  {what:'the tiers of the hall',at:[34,12,20],tall:18,half:34}],
  Athens:[
   {what:'the long stand under its roof',at:[62,14,-4],tall:20,half:62}],
  Aachen:[
@@ -30,15 +35,14 @@ export const arenas:Record<string,readonly Known[]>={
   {what:'the yachts at the quay',at:[-74,13,-30],tall:34,half:60},
   {what:'the houses over the harbour',at:[120,48,60],tall:90,half:90}],
  Doha:[
-  {what:'the star lattice',at:[0,22,-92],tall:28,half:37},
-  {what:'the fort',at:[2,18,165],tall:36,half:80}],
+  {what:'the house of glass over the seats on the right',at:[53.2,16,-5],tall:13,half:50},
+  {what:'the big picture beside the gate',at:[-34.6,6.4,65.4],tall:8,half:9}],
  Geneva:[
-  {what:'the halo over the ring',at:[0,15,0],tall:6,half:22},
-  {what:'the lake at dusk',at:[0,15,-74],tall:14,half:43}],
+  {what:'the picture over the gate, with a hall full of people below it',at:[-3.7,9.1,69.6],tall:11,half:14},
+  {what:'the tiers on the long side',at:[-44,8,10],tall:14,half:40}],
  London:[
-  {what:'the court of the hospital',at:[0,20,-92],tall:42,half:81},
-  {what:'the bridge of lamps',at:[-14,18,196],tall:44,half:150},
-  {what:'the dome',at:[185,52,-300],tall:106,half:40}],
+  {what:'the hospital behind the tents',at:[109.7,12,22],tall:26,half:54},
+  {what:'the picture at the far end',at:[32.3,7.3,-13.6],tall:9,half:9}],
  Hickstead:[
   {what:'the Derby Bank',at:[-43,2,-93],tall:9,half:13},
   {what:'the houses along the lawn',at:[71,6,1],tall:15,half:25},
@@ -58,9 +62,8 @@ export const arenas:Record<string,readonly Known[]>={
   {what:'the old stand with its blue seats',at:[-72,8,-17],tall:17,half:57},
   {what:'the gatehouse',at:[-5.7,4,70],tall:10,half:13}],
  Stockholm:[
-  {what:'the towers and walls of the stadium',at:[0,27,-87],tall:54,half:62},
-  {what:'the white ship',at:[-8,40,245],tall:80,half:76},
-  {what:'the spires of the old town',at:[108,58,-324],tall:117,half:75}],
+  {what:'the two towers over the long white tent',at:[0,19,146],tall:34,half:62},
+  {what:'the marathon gate between its two pictures',at:[0,6,-17],tall:15,half:17}],
  'St. Gallen':[
   {what:'the bank full of people under the flags',at:[62,6,-38],tall:14,half:34},
   {what:'the stand with the red seats',at:[-80,7,-6],tall:16,half:47},
@@ -122,3 +125,5 @@ export const arenas:Record<string,readonly Known[]>={
   {what:'the white canopies beside the gate',at:[-.6,6,62.6],tall:13,half:22},
   {what:'the blue stands before the poplars',at:[-41,4,-28],tall:9,half:30}]
 }
+// By the name of the ground where a town has two of them.
+export const knownAt=(site:number):readonly Known[]|undefined=>arenas[stops[site]?.name??'']??arenas[stops[site]?.city??'']

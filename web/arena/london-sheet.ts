@@ -4,15 +4,15 @@ import {lantern} from './london-signs'
 import {field,page,strip,type Cell} from './real/sheet'
 type C=CanvasRenderingContext2D
 const wide="'Saira Variable','Barlow Condensed',Arial,sans-serif",book="Besley,Georgia,'Times New Roman',serif",navy='#23386c',deep='#1c2f5c',white='#f2f1ec',{PI,sin,cos}=Math
-const say=(c:C,s:string,x:number,y:number,size:number,o:{weight?:number,colour?:string,face?:string,gap?:number,max?:number}={})=>{c.font=`${o.weight??650} ${size}px ${o.face??wide}`;c.letterSpacing=(o.gap??0)+'px';c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle=o.colour??white;c.fillText(s,x,y,o.max);c.letterSpacing='0px'}
-const roll=(i:number)=>()=>(i=(i*16807)%2147483647)/2147483647
+export const say=(c:C,s:string,x:number,y:number,size:number,o:{weight?:number,colour?:string,face?:string,gap?:number,max?:number}={})=>{c.font=`${o.weight??650} ${size}px ${o.face??wide}`;c.letterSpacing=(o.gap??0)+'px';c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle=o.colour??white;c.fillText(s,x,y,o.max);c.letterSpacing='0px'}
+export const roll=(i:number)=>()=>(i=(i*16807)%2147483647)/2147483647
 // Scratches where poles went by, sand along the foot, and here and there the paint of a pole.
-const used=(c:C,seed:number,w:number,h:number,much=1)=>{const r=roll(seed);for(let i=0;i<20*much;i++){c.globalAlpha=.08+.22*r();c.strokeStyle=r()<.6?'#efe9da':'#10131b';c.lineWidth=.6+1.8*r();const x=w*r(),y=h*(.10+.84*r()),l=w*(.03+.20*r());c.beginPath();c.moveTo(x,y);c.lineTo(x+l,y+(r()-.5)*h*.016);c.stroke()}
+export const used=(c:C,seed:number,w:number,h:number,much=1)=>{const r=roll(seed);for(let i=0;i<20*much;i++){c.globalAlpha=.08+.22*r();c.strokeStyle=r()<.6?'#efe9da':'#10131b';c.lineWidth=.6+1.8*r();const x=w*r(),y=h*(.10+.84*r()),l=w*(.03+.20*r());c.beginPath();c.moveTo(x,y);c.lineTo(x+l,y+(r()-.5)*h*.016);c.stroke()}
  c.globalAlpha=1;const g=c.createLinearGradient(0,h,0,h*.80);g.addColorStop(0,'rgba(208,180,132,.62)');g.addColorStop(.35,'rgba(208,180,132,.20)');g.addColorStop(1,'rgba(208,180,132,0)');c.fillStyle=g;c.fillRect(0,h*.78,w,h*.22)}
-const path=(c:C,p:readonly (readonly number[])[],close=true)=>{c.beginPath();p.forEach((q,i)=>q.length>4?c.bezierCurveTo(q[0],q[1],q[2],q[3],q[4],q[5]):q.length>2?c.quadraticCurveTo(q[0],q[1],q[2],q[3]):i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));if(close)c.closePath()}
-const disc=(c:C,x:number,y:number,r:number,k:string)=>{c.fillStyle=k;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+export const path=(c:C,p:readonly (readonly number[])[],close=true)=>{c.beginPath();p.forEach((q,i)=>q.length>4?c.bezierCurveTo(q[0],q[1],q[2],q[3],q[4],q[5]):q.length>2?c.quadraticCurveTo(q[0],q[1],q[2],q[3]):i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));if(close)c.closePath()}
+export const disc=(c:C,x:number,y:number,r:number,k:string)=>{c.fillStyle=k;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
 // The face of the watch: silver, long thin numerals, blue hands at five to four.
-const face=(c:C,x:number,y:number,R:number)=>{
+export const face=(c:C,x:number,y:number,R:number)=>{
  const g=c.createRadialGradient(x-R*.3,y-R*.35,R*.1,x,y,R);g.addColorStop(0,'#fbfaf6');g.addColorStop(1,'#dddbd2');disc(c,x,y,R,'#fff');c.fillStyle=g;c.beginPath();c.arc(x,y,R,0,7);c.fill()
  for(let i=0;i<60;i++){const a=i*PI/30,q=i%5?.95:.91;c.strokeStyle='#20242e';c.lineWidth=R*(i%5?.010:.028);c.beginPath();c.moveTo(x+R*q*sin(a),y-R*q*cos(a));c.lineTo(x+R*.985*sin(a),y-R*.985*cos(a));c.stroke()}
  for(let i=1;i<=12;i++){if(i===3)continue;const a=i*PI/6;say(c,String(i),x+R*.74*sin(a),y-R*.74*cos(a)+R*.09,R*.26,{weight:500,face:book,colour:'#20242e'})}
@@ -22,7 +22,7 @@ const face=(c:C,x:number,y:number,R:number)=>{
  disc(c,x,y,R*.05,'#22408c')
 }
 // A running horse out of six strokes of a brush, for the league.
-const runner=(c:C,x:number,y:number,s:number,k:string)=>{c.save();c.translate(x,y);c.scale(s/100,s/100);c.fillStyle=k
+export const runner=(c:C,x:number,y:number,s:number,k:string)=>{c.save();c.translate(x,y);c.scale(s/100,s/100);c.fillStyle=k
  for(const p of [[[-46,40],[-34,2,-6,-26,30,-36],[2,-16,-20,10,-28,40]],[[-20,40],[-12,14,4,-6,30,-20],[16,0,2,18,-2,40]],[[30,-36],[36,-42],[38,-30],[48,-14,50,4],[52,14,44,18],[34,12,28,6,20,8],[24,-4,30,-10,28,-20]],[[-50,14],[-40,-14,-18,-34,8,-42],[-18,-26,-34,-6,-50,14]]]){path(c,p);c.fill()}c.restore()}
 // A guardsman as he is printed on the back wall of his box: bearskin, scarlet, white belt, black trousers, the rifle at the slope.
 const guard=(c:C,w:number,h:number)=>{

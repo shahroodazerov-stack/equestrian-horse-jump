@@ -35,7 +35,7 @@ class Seating{
    if(r(i,j,20)<.13)k.person(...f.at(u+.9,v,o-.7),false,f.yaw+2*(r(i,j,21)-.5))
   }
  }
- end(){const o={open:(x:number,y:number,z:number)=>this.k.under(x,y,z)};stamp(this.s,'Chairs of the guests',chair,this.chairs.map(c=>[c[0],c[1],c[2],c[3],1,lot([c[0],c[2],1])<.5?teal:0x1b6484] as const),o);stamp(this.s,'Tables of the guests',round_,this.tables,{...o,cast:false})}
+ end(hues:readonly [number,number]=[teal,0x1b6484]){const o={open:(x:number,y:number,z:number)=>this.k.under(x,y,z)};stamp(this.s,'Chairs of the guests',chair,this.chairs.map(c=>[c[0],c[1],c[2],c[3],1,hues[lot([c[0],c[2],1])<.5?0:1]] as const),o);stamp(this.s,'Tables of the guests',round_,this.tables,{...o,cast:false})}
 }
 // Loudspeakers under the eave, tipped to the seats.
 const box=(k:Works,f:Face,u:number,v:number,o:number)=>{const {b}=k,K=black(),q=(i:number,j:number,d:number):P3=>f.at(u+i*.19,v+j*.32-d*.16,o+d*.36+j*.05);b.quad(K,q(-1,-1,1),q(1,-1,1),q(1,1,1),q(-1,1,1));b.quad(K,q(1,-1,0),q(-1,-1,0),q(-1,1,0),q(1,1,0));for(const e of [-1,1])b.leaf(K,q(e,-1,0),q(e,-1,1),q(e,1,1),q(e,1,0));b.quad(K,q(-1,1,1),q(1,1,1),q(1,1,0),q(-1,1,0));b.quad(K,q(-1,-1,0),q(1,-1,0),q(1,-1,1),q(-1,-1,1))}

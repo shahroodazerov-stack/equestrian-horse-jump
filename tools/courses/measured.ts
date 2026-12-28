@@ -6,6 +6,14 @@
 import {grass} from './measured-grass'
 export type Measured={at:([x:number,z:number,degrees:number]|null)[],rail:number,begin:[number,number],hands?:string}
 export const measured:Record<string,Measured>={...grass,
+ // Stockholm, course by Uliano Vezzani, off his plans, which have a scale along two sides: the Grand Prix of 18 June 2022, 500 m and 80 seconds,
+ // the second round of the teams of the same day, and the Grands Prix of 19 June 2021 and 15 June 2019.
+ masters315:{hands:'LRRRLLRLL',rail:2.2,begin:[7,5],at:[[-33.1,24.9,189],[-15.6,44.5,59],[18.0,37.2,90],[12.3,56.6,270],[-11.5,56.6,270],[-20.2,56.6,270],[-15.2,35.9,110],[6.8,45.0,116],[33.0,27.1,0],[1.6,18.0,241],[-6.0,22.4,241],[-16.2,28.5,241],[-14.5,21.7,151],[15.1,26.0,60],[7.7,3.8,270],[-12.8,3.7,270]]},
+ gp315s:{hands:'LLRRRRLLRR',rail:2.2,begin:[8,6],at:[[15.0,20.4,331],[-11.8,6.9,270],[-13.5,28.0,52],[2.4,14.4,52],[33.4,31.0,170],[10.6,56.6,270],[1.8,56.6,270],[-9.7,56.6,270],[-31.8,36.0,345],[-12.2,19.2,138],[13.5,40.5,111],[12.7,30.2,240],[-8.6,42.2,240],[-16.2,46.3,240],[-29.4,18.8,29],[6.8,1.2,105]]},
+ gp315m:{hands:'LRLLLLRRRRL',rail:2.2,begin:[7,5],at:[[14.7,15.9,270],[-16.9,21.4,241],[-3.3,23.6,151],[5.7,39.6,151],[30.0,28.4,0],[7.2,4.5,284],[-1.3,2.2,284],[-30.8,14.8,210],[-16.1,42.7,44],[11.4,31.5,90],[6.4,56.4,270],[-2.3,56.4,270],[-14.0,56.4,270],[-33.5,37.2,351],[-16.0,31.6,153],[16.8,45.9,90]]},
+ challenge315:{hands:'LRRLLLLRRR',rail:2.2,begin:[7,5],at:[[19.9,43.9,77],[15.4,19.9,226],[-19.8,27.0,283],[-8.4,20.2,149],[3.3,40.8,149],[34.1,28.8,0],[15.4,5.1,279],[4.6,3.2,279],[-4.4,1.8,279],[-28.4,15.5,210],[-13.5,42.8,43],[12.5,33.1,90],[21.7,33.1,90],[12.2,57.2,270],[-7.3,57.2,270],[-31.3,31.4,350]]},
+ // Friday: fences of the plan of 2022, the other way round or in another order.
+ masters315s:{hands:'RRRRLL',rail:2.4,begin:[14,8],at:[[-15.6,44.5,59],[18,37.2,90],[12.3,56.6,270],[-11.5,56.6,270],[-33.1,24.9,9],[-10,16.4,115],[9.5,25.4,115],[33,13,0],[9,3.8,270],[.8,3.8,270]]},
  // Paris, 2 December 2026, course by Gregory Bodo. Read off one photo of the ring taken during the class, see
  // arenas/real/paris/venue.md. Number blocks can be read at 1, 2, 5, 6, 7, 9, 10, 11 and 12A, the others
  // follow from the flags. The wall with the letters stood in the middle and was not part of the first round.
