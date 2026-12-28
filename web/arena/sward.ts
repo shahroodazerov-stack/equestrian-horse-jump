@@ -94,6 +94,8 @@ function slope(place:string,{bare,wild,scar,long}:{bare:number,wild:number,scar?
     vec3 mean_=vec3(.244,.149,.084),a_=texture2D(trail_,r_*.62+w_*.10).rgb/mean_,b_=texture2D(trail_,vec2(-r_.y,r_.x)*.23+.4).rgb/mean_,d_=texture2D(trail_,vec2(r_.y,-r_.x)*1.7+w_*.16).rgb/mean_;
     float lump_=gn(r_*2.6+w_*1.6)*.6+gn(r_*6.3+w_*3.)*.4,run_=gn(vec2(e_.x*2.3+w_.x*1.5,e_.y*.42+w_.y*.7))*.62+gn(vec2(e_.x*6.1+w_.y*1.4,e_.y*.8+w_.x))*.38;
     bare_soil=pow(a_,vec3(.92))*mix(vec3(1.),b_,.34)*mix(vec3(1.),pow(d_,vec3(.7)),.45)*(.44+.36*lump_+.54*run_)*mix(vec3(.72,.68,.64),vec3(1.10,1.09,1.06),smoothstep(.26,.70,gn(r_*.55+3.)+.3*w_.x));
+    // Crumbs as large as a thumb and as a fist, with the dark of the holes between them.
+    {float cr_=dot(texture2D(trail_,r_*2.6+w_*.4).rgb/mean_,vec3(.34))*.5+gn(r_*13.+w_*3.)*.30+gn(r_*31.)*.20;bare_soil*=mix(.60,1.18,smoothstep(.40,1.05,cr_));}
     vec2 l_=(texture2D(trailLean_,r_*.62+w_*.10).xy*2.-1.)*2.2;tilt_=vec2(l_.x*.8+l_.y*.6,-l_.x*.6+l_.y*.8)+w_*.5;`:''}}`+scarred(scar,earth):''}
    diffuseColor.rgb=c;open_=clamp(leafOpen*.70,0.,1.)*mix(1.,.72+.28*tuft,tall_);glow_=max(0.,-along_)*(1.-eye.y*eye.y);tilt_=${earth?'mix(leafLean*.42,tilt_,scar_)':'leafLean*.42'};}`)
    .replace('float open_=1.','vec2 tilt_=vec2(0.);float open_=1.')
