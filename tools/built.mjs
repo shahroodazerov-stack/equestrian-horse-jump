@@ -12,8 +12,10 @@ export const engines={
  ride31:['sim/ride31.cpp','tools/compile-ride31.sh'],
  ride34:['sim/ride34.cpp','tools/compile-ride34.sh'],
  world:['sim/world/world.cpp','tools/compile-world.sh'],
- anim:['engine/anim','tools/compile-anim.sh']
+ engine:['engine/','tools/compile-engine.sh']
 }
+// Of engine/ everything counts that can end in the game. Tests and tools do not.
+const inEngine=(at='engine')=>readdirSync(join(root,at),{withFileTypes:true}).flatMap(f=>f.isDirectory()?/^(out|tests|bench|tools)$/.test(f.name)?[]:inEngine(at+'/'+f.name):/\.(h|inl|cpp|cmake)$|^CMakeLists\.txt$/.test(f.name)?[at+'/'+f.name]:[])
 // The file and everything that it includes from the repository, each one once.
 export function sourcesOf(file,all=new Set()){
  if(all.has(file))return all
@@ -25,12 +27,10 @@ export function sourcesOf(file,all=new Set()){
  }
  return all
 }
-// An engine whose sources are all that lies in a folder, without its tests.
-const folder=dir=>readdirSync(join(root,dir),{recursive:true}).map(f=>dir+'/'+f.replaceAll('\\','/')).filter(f=>/\.(cpp|h)$/.test(f)&&!/\/(tests|bench)\//.test(f))
 const sum=bytes=>createHash('sha256').update(bytes).digest('hex').slice(0,16)
 export function stateOf(name){
  const [source,script]=engines[name],h=createHash('sha256')
- for(const file of [...(source.endsWith('.cpp')?sourcesOf(source):folder(source)),script].sort())h.update(file+'\0').update(readFileSync(join(root,file))).update('\0')
+ for(const file of [...source==='engine/'?inEngine():sourcesOf(source),script].sort())h.update(file+'\0').update(readFileSync(join(root,file))).update('\0')
  return {from:h.digest('hex').slice(0,16),wasm:sum(readFileSync(join(root,'public',name+'.wasm')))}
 }
 export function stale(){

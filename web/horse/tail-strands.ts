@@ -81,7 +81,7 @@ export function strands(parent:T.Object3D,{count,n,colors,gloss,level,heart,comb
   g.instanceCount=Math.ceil(n_);g.setDrawRange(...blocks[Math.min(blocks.length-1,list)]);ends?.(n_/most,list)
   at.applyMatrix4(back.copy(o.matrixWorld).invert());eye.value.set(at.x,at.y,at.z,half*Math.max(1,(all/n_)**.8))
  }
- return {data,done(){curves.needsUpdate=true}}
+ return {data,done(){curves.needsUpdate=true},moved(to:Float32Array<ArrayBuffer>){curves.image.data=o.userData.curves=this.data=to}}
 }
 type Veil={g:T.InstancedBufferGeometry,all_:number,most:number,lists:Record<string,Float32Array>,made:{g:T.InstancedBufferGeometry,blocks:(readonly [number,number])[]},material:T.Material,depth:T.Material}
 function veil(o:T.Mesh,{g,all_,most,lists,made:{g:own,blocks},material,depth}:Veil){

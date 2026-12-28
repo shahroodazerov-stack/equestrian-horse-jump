@@ -6,10 +6,10 @@ import * as T from 'three'
 import {mare} from '../rig-canvas'
 import {follow} from '../../web/horse/life'
 import {pair} from '../../web/pair'
-import {setAnim} from '../../web/engine/anim'
+import {Engine,setEngine} from '../../web/engine/engine'
 import {setWorld} from '../../web/physics/module'
 import {ridden} from '../../tools/shoot/scripted'
-setWorld(new WebAssembly.Module(readFileSync('public/world.wasm')));const anim=new WebAssembly.Module(readFileSync('public/anim.wasm'))
+setWorld(new WebAssembly.Module(readFileSync('public/world.wasm')));const anim=new Engine(new WebAssembly.Module(readFileSync('public/engine.wasm')))
 const model=await mare(false),camera=new T.PerspectiveCamera(45,16/9)
 type Pair=ReturnType<typeof pair>
 // How far apart the two may be, in the unit of each array: metres for places, 1 for directions.
@@ -18,7 +18,7 @@ const moving=(a:Pair)=>{const list=new Map<string,ArrayLike<number>&{length:numb
 let checked=0;const worst=new Map<string,number>()
 for(const [light,far] of [[false,6],[false,60],[true,6]] as const){
  const run=ridden({rider:'good',seed:1,site:5,tall:150,most:1500,version:33})
- setAnim(undefined);const a=pair(model,0,run.course.mode,light,run.course);setAnim(anim);const b=pair(model,0,run.course.mode,light,run.course)
+ setEngine(undefined);const a=pair(model,0,run.course.mode,light,run.course);setEngine(anim);const b=pair(model,0,run.course.mode,light,run.course)
  const spent=[0,0]
  // The first picture is worked out before anybody has looked, with every corner of the tail.
  for(let t=1;t<=run.rec.ticks;t+=2){

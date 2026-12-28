@@ -65,9 +65,16 @@ function(eq_finish)
     return()
   endif()
   add_executable(engine ${web})
+  # In one piece, so that what only the exports of one module use is found as well.
   target_link_libraries(engine PRIVATE ${modules})
-  set_target_properties(engine PROPERTIES SUFFIX ".mjs")
-  target_link_options(engine PRIVATE --no-entry -sEXPORT_ES6=1 -sMODULARIZE=1 -sFILESYSTEM=0 -sENVIRONMENT=web,worker,node
-    -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=32MB -sMAXIMUM_MEMORY=2GB -sSTACK_SIZE=1MB -sEXPORTED_RUNTIME_METHODS=wasmMemory,HEAPU8
-    -Wno-pthreads-mem-growth)
+  set(common --no-entry -sFILESYSTEM=0 -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=16MB -sMAXIMUM_MEMORY=2GB -sSTACK_SIZE=1MB)
+  if(EQ_THREADS)
+    # Workers need Emscripten's script beside the module.
+    set_target_properties(engine PROPERTIES SUFFIX ".mjs")
+    target_link_options(engine PRIVATE ${common} -sEXPORT_ES6=1 -sMODULARIZE=1 -sENVIRONMENT=web,worker,node -Wno-pthreads-mem-growth)
+  else()
+    # Alone, without a script: web/engine/engine.ts gives it the few things that it asks for.
+    set_target_properties(engine PROPERTIES SUFFIX ".wasm")
+    target_link_options(engine PRIVATE ${common} -sSTANDALONE_WASM -Wl,--strip-all)
+  endif()
 endfunction()

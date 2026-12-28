@@ -84,7 +84,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
  }
  const random=rand(20542),count=low?60:264,n=low?13:21
  // Compiled if it is there (web/engine/tail-locks.ts). Then what is uploaded lies in its memory.
- const engine=tailLocks(count,n+1,4*n,low?12:25,true)
+ const engine=tailLocks(count,n+1,4*n,low?12:25)
  const geo=new T.BufferGeometry(),indices:number[]=[],colors:number[]=[]
  const pos=new T.BufferAttribute(engine?.position??new Float32Array(3*count*(n+1)*3),3).setUsage(T.DynamicDrawUsage)
  const {hair:{tail:palette,tip,silver=false},pied}=coat(look?.coat??'darkbay')
@@ -159,7 +159,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
   return {long:hanks[clump.hank].long,group:clump.group,tuft:clumps.indexOf(clump),dist,wide:width,sections,wave,clump:clump.wave,lag:i===0?0:.12+.70*dist*dist}
  })
  // The same as one row of numbers for every place of every lock, for the loop that runs through all of them in every picture.
- const EACH=30,fixed=engine?.given??new Float64Array(EACH*count*(n+1)),spots=engine?.steps??new Int32Array(3*count*(n+1))
+ const EACH=30,fixed=new Float64Array(EACH*count*(n+1)),spots=new Int32Array(3*count*(n+1))
  locks.forEach(({sections},i)=>sections.forEach((S,j)=>{const k=i*(n+1)+j
   spots.set([3*S.index,3*S.later,9*S.frame],3*k);fixed.set([S.a,S.b,S.fall,S.open,S.sway,S.outer,S.q,S.w,S.under,S.r,S.near,S.h,S.roped,S.co,S.si,S.nq,S.nw,...S.waves,clip(S.h*5.5)*clip((.79-S.h)*4.3)],EACH*k)}))
  // First every lock with all its joints, then the same once more with half of them and flat: that is enough for the
@@ -192,7 +192,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
  // Which way the hair runs, for the glint across it.
  const flow=new T.BufferAttribute(engine?.flow??new Float32Array(pos.count*3),3).setUsage(T.DynamicDrawUsage)
  geo.setAttribute('flow',flow)
- const single=strands(o,{count,n,colors,gloss,level,heart,combed:care.bloom-.8*care.dust,full:full>1,locks,low,lines:engine?.curves}),straw=!low&&straws(o,care,single.data,2*(n+1),count,n)
+ const single=strands(o,{count,n,colors,gloss,level,heart,combed:care.bloom-.8*care.dust,full:full>1,locks,low,lines:engine?.curves}),straw=!low&&straws(o,care,single,2*(n+1),count,n)
  const P_=pos.array as Float32Array,N_=nor.array as Float32Array,F_=flow.array as Float32Array
  const ends=locks.map(()=>V())
  const {leg:limb,constrain,parts:bars}=hindClearance(),hocks=[V(9,.5,0),V(9,.5,0)]
@@ -208,13 +208,17 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
  const frames=guide.map(()=>({normal:V(),binormal:V(),fan:0,drift:0,burst:0}))
  const tangent=V(),m0=V(),m1=V()
  // One line for each bundle, and the last one for the middle of the tail.
- const stretch=3*(fine+1),middle=engine?.middle??new Float64Array(stretch),spun=engine?.spun??new Float64Array(stretch*Math.max(clumps.length,bundles.length)),laid=new Float32Array(3*(fine+1)),hung_=new Float32Array(3*points*clumps.length),whole=new Float32Array(3*points*hanks.length),asked={at:V(),along:V(),up:V()};let strungNow=false
+ const stretch=3*(fine+1),middle=new Float64Array(stretch),spun=new Float64Array(stretch*Math.max(clumps.length,bundles.length)),laid=new Float32Array(3*(fine+1)),hung_=new Float32Array(3*points*clumps.length),whole=new Float32Array(3*points*hanks.length),asked={at:V(),along:V(),up:V()};let strungNow=false
  // How far the bundles stand from the core and how much a hank has gathered, at each of the twelve points.
  const wideAt=Array.from({length:points},(_,j)=>{const h=DOCK+(lowest-DOCK)*j/(points-1);return full**.5*(.30+.42*ease((h-.30)/.34)-.34*ease((h-.64)/.36))}),gather=wideAt.map((_,j)=>(level?.30:.74)*ease((j/(points-1)-.34)/.5))
  // How each wisp differs from the others of its hank, and where it is over a fence, seen from the middle of the tail.
  const wilful=clumps.map((_,c)=>c?2*((c*.618+.37)%1)-1:0),away_=new Float32Array(3*points*clumps.length),rolls=new Float64Array(2*(fine+1))
- const ropedAt=Array.from({length:fine+1},(_,j)=>roped(j/fine)),cross_=engine?.cross??new Float64Array(9*(fine+1))
- if(engine){locks.forEach(({group,tuft,wave,clump,dist,lag},i)=>engine.own.set([tuft,group,wave,clump,dist,lag],6*i));engine.ready()}
+ const ropedAt=Array.from({length:fine+1},(_,j)=>roped(j/fine)),cross_=new Float64Array(9*(fine+1))
+ if(engine){
+  engine.ready(fixed,spots,locks.map(({group,tuft,wave,clump,dist,lag})=>[tuft,group,wave,clump,dist,lag]))
+  // The memory of the engine has grown: the same numbers, in arrays at a new place.
+  engine.moved=()=>{pos.array=engine.position;nor.array=engine.normal;flow.array=engine.flow;single.moved(engine.curves)}
+ }
  // A smooth curve through the links, so the hair never shows a corner.
  function smooth(g:T.Vector3[],line:T.Vector3[]){
   for(let j=0;j<n;j++){
@@ -514,7 +518,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
   for(let j=0;j<=fine;j++){const a=frames[j],u=a.normal,b=a.binormal,m=9*j;cross_[m]=u.x;cross_[m+1]=u.y;cross_[m+2]=u.z;cross_[m+3]=b.x;cross_[m+4]=b.y;cross_[m+5]=b.z;cross_[m+6]=a.fan;cross_[m+7]=a.drift;cross_[m+8]=a.burst;guide[j].toArray(middle,3*j)}
   if(!strings)bundles.forEach(({line},b)=>line.forEach((p,j)=>p.toArray(spun,stretch*b+3*j)))
   if(engine){
-   engine.lay(t,{open:open_,gale,fans,bursts,soaked,damp,wet,held:held_,puffs,frays,trails,step:step_,keeps,air0,air1,stirs,wind,sx,sy,dockZ:dock.z,back,rise},hocks,sits,bars,!!strings,whole_)
+   engine.lay(t,{open:open_,gale,fans,bursts,soaked,damp,wet,held:held_,puffs,frays,trails,step:step_,keeps,air0,air1,stirs,wind,sx,sy,dockZ:dock.z,back,rise},{middle,spun,cross:cross_},hocks,sits,bars,!!strings,whole_)
    for(let i=0;i<count;i++)ends[i].fromArray(engine.ends,3*i)
    pos.needsUpdate=nor.needsUpdate=flow.needsUpdate=true;single.done();if(straw)straw.set();return
   }

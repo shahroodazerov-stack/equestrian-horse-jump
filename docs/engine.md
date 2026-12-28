@@ -12,9 +12,21 @@ It needs CMake, Ninja and Clang, for the web Emscripten 4.0.15 (`../emsdk`), for
 
 | Folder | What is in it |
 | --- | --- |
+| `anim/` | Hair and cloth of the horse and the rider: `locks` lays the tail lock by lock, `coat` moves the skirts and shoulders of the rider's coat |
+| `bridge/` | What script needs of every module: memory, profiler, report |
 | `core/` | Numbers, vectors, four at once, memory, lists, jobs, profiler, reading and writing of state, tests |
 
 **A new module** is a folder with a `module.cmake`: `eq_module(physics DEPENDS core)`. Its `*.cpp` and `src/*.cpp` become the library, `tests/*.cpp` its tests, each file in `bench/` and `tools/` a program, and `web/*.cpp` goes into `engine.wasm`.
+
+## In the game
+
+`bash tools/compile-engine.sh` writes `public/engine.wasm`, one file with every module. After a merge it belongs to one side only: build it again (`node tools/built.mjs` says when). `web/engine/engine.ts` loads it with the first page. A module puts the functions for script into `<module>/web/*.cpp` with `EQ_EXPORT` and adds them in a file of its own beside the loader:
+
+    declare module './engine'{interface Exports{eq_tail_step(tail:number,dt:number):void}}
+
+Memory that both sides use is a `Block`: `const b=engine()!.alloc(4096,'anim'); b.f32[0]=1`. Ask for `b.f32` each time, because the array dies when the memory grows. `?engine=off` in the address keeps the older ways, so `engine()` may be nothing, and whoever calls it needs the older way as well until that is taken out.
+
+Something that lives long and draws straight from the engine's memory, such as a tail, goes through `engine.keep(object, end)`. Its `look()` takes the arrays, once at the start and again whenever the memory has grown, and puts them into the attributes of three.js. `end` gives the memory back after script has let go of the object. `web/engine/tail-locks.ts` is an example.
 
 ## Rules
 

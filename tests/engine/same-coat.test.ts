@@ -1,16 +1,16 @@
-// The coat on the seat and over a raised arm, from the engine (engine/anim/cloth/coat.h) and from the script: the same
+// The coat on the seat and over a raised arm, from the engine (engine/anim/coat.h) and from the script: the same
 // corner by corner. WHO=1 for one rider, SPEED=1 says what a picture of the whole pair costs.
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {SkinnedMesh} from 'three'
 import {ride} from '../people/seat-kit'
-import {setAnim} from '../../web/engine/anim'
+import {Engine,setEngine} from '../../web/engine/engine'
 const {loadRider}=await import('../../web/rider'),list=process.env.WHO?[+process.env.WHO]:[0,1,2,3,4,5];await Promise.all(list.map(loadRider))
-const anim=new WebAssembly.Module(readFileSync('public/anim.wasm'))
+const anim=new Engine(new WebAssembly.Module(readFileSync('public/engine.wasm')))
 for(const who of list)for(const gait of ['canter','jump'] as const){
  const seen:{at:Float32Array,up:Int8Array}[][]=[],spent:number[]=[]
  for(const m of [undefined,anim]){
-  setAnim(m);const r=await ride(who,gait,false),a=r.actor,suit=a.root.getObjectByName('Rider suit') as SkinnedMesh,mine:typeof seen[0]=[];let n=0,last=0,time=0
+  setEngine(m);const r=await ride(who,gait,false),a=r.actor,suit=a.root.getObjectByName('Rider suit') as SkinnedMesh,mine:typeof seen[0]=[];let n=0,last=0,time=0
   r.each(()=>{
    if(n>2)time+=performance.now()-last
    if(n%4===3){const g=suit.geometry.attributes;mine.push({at:Float32Array.from(g.position.array),up:Int8Array.from(g.normal.array)})}
