@@ -157,7 +157,8 @@ export function surfaceView(){
    }else if(obj instanceof T.Mesh&&!obj.castShadow&&motionRuns(obj.geometry)){
     obj.updateMatrix()
     selectMesh(obj,obj.matrix)
-   }else if(ground&&obj instanceof T.Mesh&&!obj.castShadow&&obj.userData.groundGrid){
+   }else if(obj instanceof T.Mesh&&!obj.castShadow&&(ground&&obj.userData.groundGrid||obj.userData.groundGrid==='court')){
+    // The floor of a sand ring is worth it in every quality: few triangles take half the time to paint (engine/render/floor.h).
     obj.updateMatrix()
     selectMesh(obj,obj.matrix)
    }
