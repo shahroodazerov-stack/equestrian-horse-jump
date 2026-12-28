@@ -6,6 +6,7 @@ import type {Corner} from '../../content/small'
 import {barrier,leafy,lorry} from './real/bits'
 import {boats,type Berth} from './real/boats'
 import {cars,lane} from './real/cars'
+import {fanPalms,type Fan} from './real/fan-palm'
 import {curtain,deck,dining,front,hall,handrail,lattice,pagoda,parasol,pvc,stairs} from './real/marquee'
 import {along,ribbon,type Panel} from './real/ribbon'
 import {sails} from './real/sails'
@@ -23,7 +24,7 @@ import type {Plant} from '../groves'
 import {houseOf,letter} from './sponsors'
 import {paint} from './surfaces'
 
-const {sin,cos,PI,max,min,round,floor,abs}=Math
+const {sin,cos,PI,max,min,round,floor,abs,hypot}=Math
 const navy=0x1a2747,wine=0x6f1a2c,sea=-3.4
 const planks=()=>paint('timber',0xe4e0d5),blue=()=>paint('sheet',navy),brown=()=>paint('timber',0x7a5233),white=()=>paint('steel',0xf3f3ef),steel=()=>paint('zinc',0xaeb4b6)
 const grey=(t:number):P3=>[t,t,t]
@@ -183,13 +184,15 @@ const marks=(s:Stage):Panel[]=>{
 // Motor yachts and sails at anchor in the bay from June on, tenders between them and the beach.
 function bay():Berth[]{
  const out:Berth[]=[],r=(i:number,j:number)=>lot([i,j,28])
- for(let i=0;i<26;i++){const far=430+560*r(i,1),x=-640+1240*(i+.5+.8*(r(i,2)-.5))/26,z=-far-.0;out.push({x,z:z+.24*x*0-(x>0?.25*x:.10*x),yaw:-1.9+.5*(r(i,3)-.5),kind:[5,7,8,5,6,8,7,3][i%8],size:[.9,1.1,1,1.35,.9,1.2,.85,1][floor(r(i,4)*8)]})}
+ for(let i=0;i<13;i++){const far=430+560*r(i,1),x=-640+1240*(i+.5+.8*(r(i,2)-.5))/13,z=-far-.0;out.push({x,z:z+.24*x*0-(x>0?.25*x:.10*x),yaw:-1.9+.5*(r(i,3)-.5),kind:[5,7,8,5,6,8,7,3][i%8],size:[.9,1.1,1,1.35,.9,1.2,.85,1][floor(r(i,4)*8)]})}
  for(let i=0;i<10;i++)out.push({x:-260+560*r(i,5),z:-352-60*r(i,6)-.2*(-260+560*r(i,5)),yaw:6.3*r(i,7),kind:[0,1,0,2,1][i%5],size:1})
  return out
 }
+// The palms of the beach road, taller than every tent. They stood there before the show and have kept their dry skirts.
+const fans:readonly Fan[]=[[-16.4,-38.2,9.4],[-14.4,-41.6,11.3],[-5.2,-40.4,12.7],[-3.9,-46.8,10.2],[-2.0,-58.4,11.9],[25.9,-38.6,10.8],[27.2,-58.8,12.5],[-23.6,-70,11],[-22.2,-88,12.8],[35.4,-75,11.4],[36.6,-97,10.1],[-13.6,-92,9.5],[-12.4,-117,12.3]].map(([x,z,h],i)=>({x,z,h,r:1.55+.35*lot([i,1,28]),girth:.21+.05*lot([i,2,28]),lean:1.1*(lot([i,3,28])-.45),skirt:i%3?undefined:22}))
 function* whole(s:Stage){
  const lids:Lid[]=[{x:23,z:14.6,w:11.4,d:91,y:3.4},{x:4,z:68.6,w:49,d:15,y:3.5},{x:-7.9,z:-21,w:8.6,d:10.2,y:3.3},{x:11,z:-21,w:8.7,d:10.2,y:3.3},...blocks.map(q=>({x:-23.4,z:(q.z0+q.z1)/2,w:6.8,d:q.z0-q.z1-.6,y:4.9,through:.12}))],open=under(lids)
- const base=yard(s,1,open);ground(base.k);walk(base.k);base.end();yield
+ const base=yard(s,1,open);ground(base.k);walk(base.k);base.end();fanPalms(s,fans);yield
  for(const i of [0,1,2]){const y=yard(s,2+i,open);stand(y.k,s,i);y.end();yield}
  const tent=yard(s,6,open);long(tent.k,s);tent.end();yield
  const gate=yard(s,7,open);riders(gate.k,s);gate.end();yield
@@ -203,7 +206,8 @@ function* whole(s:Stage){
  return {screens:[at]}
 }
 // ---------------------------------------------------------------- what grows
-// Fan palms on slim stems at the clubs on both sides of the road, reeds on the wet field, oleander along the car park.
+// Fan palms on slim stems at the clubs on both sides of the road, reeds on the wet field, oleander along the car park. The ring was
+// put into a wood of umbrella pines: their crowns touch over the way behind the stand and close round the ring where they warm up.
 function growth():Plant[]{
  const out:Plant[]=[],r=(i:number,j:number)=>lot([i,j,77]),palm=(x:number,z:number,h:number,i:number)=>out.push({kind:'palm',name:i%3?'palm1':'palm0',x,y:0,z,w:h*.23,h,yaw:i*2.1,tint:.72+.4*r(i,9)})
  for(let i=0;i<52;i++)palm(-44-48*r(i,1),-148-62*r(i,2)-.10*abs(-44-48*r(i,1)),8+5.5*r(i,3),i);for(let i=0;i<24;i++)palm(-26+66*r(i,4),-182-60*r(i,5),6+6*r(i,6),i+60)
@@ -214,6 +218,8 @@ function growth():Plant[]{
  for(let i=0;i<46;i++){const cx=42+62*r(i,41)**1.2,cz=-86+112*r(i,42),wide=4+9*r(i,43),n=floor(9+wide*2.1);for(let j=0;j<n;j++){const a=6.3*lot([i,j,51]),d=wide*lot([i,j,52])**.5,x=cx+d*cos(a)*1.3,z=cz+d*.8*sin(a),h=(2.6+1.5*lot([i,j,53]))*(1-.25*d/wide);if(x<39.4||z>29)continue;out.push({kind:'scrub',name:'bamboo0',x,y:0,z,w:h*(.8+.4*lot([i,j,54])),h,yaw:a*3,tint:.62+.4*lot([i,j,55])})}}
  for(let i=0;i<46;i++){const z=-138+100*i/46;out.push({kind:'scrub',name:'bush2',x:35.6+.8*r(i,21),y:0,z,w:1.5,h:2.2+1.2*r(i,22),yaw:i,tint:.8+.3*r(i,23)})}
  for(let i=0;i<34;i++){const h=2+1.1*r(i,31);out.push({kind:'scrub',name:'bush0',x:4+37*i/34,y:0,z:-138.7-.8*r(i,32),w:h*.6,h,yaw:i*1.7,tint:.75+.3*r(i,33)})}
+ const pines:[number,number][]=[],pine=(x:number,z:number,i:number)=>{if(pines.some(p=>hypot(p[0]-x,p[1]-z)<6.4)||x>-30.5&&x<37.5&&z<113)return;pines.push([x,z]);const h=8.2+3.4*r(i,61);out.push({kind:'pine',x,y:0,z,w:h*(.98+.28*r(i,62)),h,yaw:i*2.3,tint:.80+.3*r(i,63)})}
+ for(let i=0;i<120;i++)pine(-33-27*r(i,64)**.8,-52+176*r(i,65),i);for(let i=0;i<110;i++)pine(39.5+44*r(i,66),34+92*r(i,67),i+200);for(let i=0;i<70;i++){const x=-34+66*r(i,68),z=115+40*r(i,69);if(abs(x-(27+.55*(z-112)))>5)pine(x,z,i+400)}
  return out
 }
 export const ramatuelle:Setting={fair:null,whole,

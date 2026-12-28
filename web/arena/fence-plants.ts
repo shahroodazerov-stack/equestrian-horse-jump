@@ -54,7 +54,7 @@ export const florists:Florist[]=[
  row('grasstree','paws','daisy','lantana','strap','zinc',0xa2a7a6,['yellow','red'],.92,1.12),       // Sydney: grass trees, kangaroo paw and paper daisies out of a rain tank
  row('plume','grass','lantana','thrift','agave','stone',0xd6bd94,['apricot'],.94,1.1),              // AlUla: grasses and pale stone, hardly a flower
  row('topiary','hydrangea','hydrangea','daisy','ivy','terracotta',0xb8653f,['white'],.96,1.26), // Saint-Tropez: white hydrangeas in the plain red pots of Biot, bay cut to a ball
- row('cone','laurel','petunia','daisy','ivy','cube',0xf4f4f1,['orange','white'],.90,1.24), // Cascais: laurel clipped to cones in white cubes, privet in white tubs, slate cubes of orange begonias with a small shrub, here and there lavender in a violet pail
+ row('cone','laurel','daisy','geranium','ivy','cube',0xf4f4f1,['white','red'],.94,1.30), // Cascais: laurel clipped to cones and privet to pillars in white pots, white drums of small white and red flowers, lavender in violet pails on black crates, now and then a slate cube with a small shrub
  row('bamboo','rose','geranium','petunia','fern','box',0xf4f4f1,['red','pink'],.84,1.18),        // Vejer: white boxes with whatever the market in Conil had, roses and geraniums mostly, bamboo behind them
  row('bay','hydrangea','geranium','mum','fern','tray',0x1c5a3a,['red','yellow'],.84,1.20)          // Barcelona: long green trays, each heaped with one thing: red geraniums, yellow chrysanthemums, white or lilac hydrangeas; laurel behind them
 ]
@@ -244,11 +244,15 @@ function tubs(g:G,role:Role,f:Florist,first:readonly T.Color[],second:readonly T
   else mound(q,y,.27+.03*r(),.24,.27,false,habits[(what==='mass'?f.mass:f.low) as Exclude<Bloom,'hydrangea'>],what==='mass'?first:second)
  })
  if(f.pot==='cube'){
-  const slate=0x25282b,cube=(x:number,z:number,size:number,shrub:boolean)=>at_(g,x,z,size,q=>{const y=vessel(k,'cube',slate,'deep');mound(q,y-.02,.21,.17,.21,false,{...habits.petunia,ln:210},first);if(shrub)at(q,y,v=>grow(v,[.02,0,.02],.44,.20,{kind:'lime',flat:1.2,size:.36}))}),bowl=(x:number,z:number,size:number)=>at_(g,x,z,size,q=>{const y=vessel(k,'cube',f.paint,'round');mound(q,y-.02,.29,.17,.29,false,{...habits.petunia,ln:230},first);mound(q,y,.17,.19,.16,false,habits.daisy,second)}),pail=(x:number,z:number,size:number)=>at_(g,x,z,size,q=>{const y=vessel(k,'tub',0x7d5fa8,'round');mound(q,y,.19,.15,.19,false,{...habits.lavender,n:80},petals.lilac)})
-  // Privet that was clipped in the nursery and has had a month to forget it.
-  const bush=(x:number,z:number,size:number)=>at_(g,x,z,size,q=>{const y=vessel(k,'tub',f.paint,'deep');at(q,y,v=>grow(v,[0,0,0],.62,.36,{kind:'lime',stems:3,flat:1.35,size:.44}));at(q,y,v=>grow(v,[.04,0,-.03],.86,.30,{kind:'lime',flat:1.25,size:.42}),1.7);skirt(q,y+.06,.24,26)})
-  if(role==='tall')own(0,0,1.18,'tall');else if(role==='ball'||role==='shrub')bush(0,0,1);else if(role==='bush'){cube(-.20,.04,1.06,true);cube(.30,-.07,1,false)}
-  else if(role==='stems')pail(0,0,.92);else if(role==='low')cube(0,0,.84,false);else if(role==='filler')cube(0,0,.94,true);else bowl(0,0,1.08);return
+  // Three nurseries deliver here: clipped shrubs in white, bowls and drums of small white flowers, and lavender in violet pails on black crates.
+  const slate=0x25282b,white=painted(f.paint,{rough:.40,wear:.08}),young:readonly T.Color[]=[C(1.18,1.16,.62),C(1.02,1.08,.60)]
+  const drum=(x:number,z:number,size:number,tint:boolean)=>at_(g,x,z,size,q=>{const h=.50,R=.205;k.turn(white,[[R*.95,-sunk],[R,.03],[R,h-.012],[R*.985,h],[R*.93,h],[R*.92,h-.06]],0,0,0,{n:k.low?12:24});k.turn(mulch,[[R*.93,0],[0,.02]],0,h-.05,0,{n:12});mound(q,h-.06,.22,.17,.22,false,{...habits.daisy,s:.17,n:120,ln:210},first);if(tint)at(q,h-.03,v=>mound(v,0,.15,.13,.13,false,{...habits.geranium,s:.11,n:60,ln:60},second),.8)})
+  const cube=(x:number,z:number,size:number,shrub:boolean)=>at_(g,x,z,size,q=>{const y=vessel(k,'cube',slate,'deep');mound(q,y-.02,.21,.14,.21,false,{...habits.petunia,n:90,ln:260},petals.orange);if(shrub)at(q,y,v=>grow(v,[.02,0,.02],.52,.22,{kind:'lime',flat:1.2,size:.36}))})
+  // Privet that was clipped to a pillar in the nursery and has had a month to forget it: yellow where it is new.
+  const bush=(x:number,z:number,size:number,square:boolean,tall=.84)=>at_(g,x,z,size,q=>{const y=vessel(k,square?'cube':'tub',f.paint,'deep');at(q,y,v=>grow(v,[0,0,0],.40,.31,{kind:'lime',stems:3,flat:1.3,size:.42,tint:young[1]}));at(q,y,v=>grow(v,[.03,0,-.02],tall,.29,{kind:'lime',flat:1.3,size:.40,tint:young[0]}),1.7);skirt(q,y+.06,.24,26)})
+  const pails=()=>{const w=painted(0x17181a,{rough:.7,wear:.4});k.box(w,0,.10-sunk/2,0,.94,.20+sunk,.36,{b:.006});for(const s of [-1,1])at(g,.20,q=>at_({...q},s*.235,.01*s,1.04,u=>{const y=vessel(k,'tub',0x7d5fa8,'round');mound(u,y,.17,.13,.17,false,s>0?{...habits.lavender,n:70}:{...habits.daisy,s:.15,n:70},s>0?petals.lilac:first);if(s<0)at(u,y,v=>grow(v,[0,0,0],.26,.13,{kind:'olive',size:.3}))}))}
+  if(role==='tall')own(0,0,1.18,'tall');else if(role==='ball')bush(0,0,.86,false,.62);else if(role==='shrub')bush(0,0,1.06,true);else if(role==='bush'){bush(-.10,.02,1.04,false,.92);drum(.34,-.05,.80,true)}
+  else if(role==='stems')drum(0,0,1.0,true);else if(role==='low')cube(0,0,.62,false);else if(role==='filler')cube(0,0,.98,true);else if(role==='mass'){drum(-.23,.01,.94,true);drum(.23,-.01,.86,false)}else pails();return
  }
  if(role==='tall')own(0,0,1.12,'tall')
  else if(role==='ball')own(0,0,.95,'ball')

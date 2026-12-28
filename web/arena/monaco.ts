@@ -1,12 +1,13 @@
 // Monaco, Port Hercule: the ring of the summer show as it stands on the lower quay between the water
 // and the road under the boulevard. Measured in aerial pictures and in those the show took from the
 // air; docs/venues/monaco.md has the sizes. x runs from the water to the town, -z to the Rascasse.
-import * as T from 'three'
 import type {Corner} from '../../content/small'
 import {barrier,facing,leafy,lorry} from './real/bits'
 import {boats,moor,type Berth} from './real/boats'
+import {palace,palaceLit,town} from './real/condamine'
 import {curtain,deck,dining,hall,handrail,lattice,pagoda,parasol,pickets,pvc,stairs} from './real/marquee'
 import {along,ribbon} from './real/ribbon'
+import {litRoof} from './real/uplight'
 import {flags,lampBar,lenses,scaffoldStand,screenFrame,tower,truss,type Lens} from './real/truss'
 import {flat,outlineOf,under,yard,type Lid,slabs} from './real/yard'
 import type {Stage} from './real/stage'
@@ -22,7 +23,7 @@ import {paint} from './surfaces'
 
 const {sin,cos,PI,hypot,atan2,max,min,round,floor,abs}=Math
 const navy=0x18243c,red=0xa81722,carpet=0xa31a22
-const concrete=()=>paint('concrete',0xc9c4b8),paving=()=>paint('concrete',0xb9b4a9),asphalt=()=>paint('concrete',0x56575a),steel=()=>paint('zinc',0xaeb4b6),dark=()=>paint('steel',0x1b1d20)
+const concrete=()=>paint('concrete',0xc9c4b8),paving=()=>paint('concrete',0xb9b4a9),asphalt=()=>paint('render',0x5b5b5c),steel=()=>paint('zinc',0xaeb4b6),dark=()=>paint('steel',0x1b1d20)
 const grey=(t:number):P3=>[t,t,t]
 
 // The edge of the quay at the water, from the corner under the Rascasse to the pool.
@@ -132,11 +133,7 @@ function house(k:Work,s:Stage){
  const g=f.turned(0,0,-d/2,-PI/2);stairs(k,g.at(5.6,0,1.15),g.at(-1.4,v2,1.15),1.7,paint('canvas',carpet));for(const o of [.2,2.1])b.quad(pvc(),...slope(g,5.7,-1.5,v2,o));for(const o of [.2,2.1])b.quad(pvc(),...slope(g,5.7,-1.5,v2,o).reverse() as [P3,P3,P3,P3]);g.box(paint('canvas',carpet),-4.4,-1.4,v2-.15,v2,.2,2.1,'')
 }
 // After dark they turn lamps with a red gel up into the cloth. One sees it from the ring as a red ceiling, strongest over each lamp.
-function redRoof(s:Stage,f:Face,L:number,d:number,at:(u:number,o:number)=>number,every:number){
- const pos:number[]=[],col:number[]=[],m=s.low?10:26,n=s.low?5:10;for(let i=0;i<=m;i++)for(let j=0;j<=n;j++){const u=.15+(L-.3)*i/m,o=-.15-(d-.3)*j/n,p=f.at(u,at(u,o)-.12,o);pos.push(...p);const q=abs(((u/every+.5)%1+1)%1-.5)*every,a=.05+.62*Math.exp(-(q*q)/2.2-((o+d*.55)**2)/16)+.26*Math.exp(-(q*q)/9)*(j/n);col.push(a*(.82+.1*lot([i,j,9])),a*.075,a*.085)}
- const idx:number[]=[];for(let i=0;i<m;i++)for(let j=0;j<n;j++){const a=i*(n+1)+j;idx.push(a,a+n+1,a+1,a+1,a+n+1,a+n+2)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals()
- const mesh=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,blending:T.AdditiveBlending,transparent:true,depthWrite:false}));mesh.name='Red light in the cloth';s.root.add(new T.Group().add(mesh)) // in a group: the bake of the stands' shade must not take it
-}
+const redRoof=(s:Stage,f:Face,L:number,d:number,top:(u:number,o:number)=>number,every:number)=>litRoof(s,{u0:0,u1:L,d,every,top,point:(u,v,o)=>f.at(u,v,o),hue:[1,.075,.085]})
 const slope=(g:Face,a:number,c:number,h:number,o:number):[P3,P3,P3,P3]=>[g.at(a,.02,o),g.at(a,1.05,o),g.at(c,h+1.0,o),g.at(c,.02,o)]
 function candles(b:Body,s:Stage,p:P3,low:boolean){
  const G=paint('zinc',0xb08a4a),n=low?3:6;b.pipe(G,[[p[0],p[1]+1.4,p[2]],[p[0],p[1]-.3,p[2]]],.015,3);b.turn(G,p[0],p[2],[[0,p[1]-.5],[.09,p[1]-.4],[.03,p[1]-.2],[.05,p[1]],[0,p[1]+.1]],6)
@@ -252,7 +249,7 @@ function* whole(s:Stage){
  const end=yard(s,4,open);house(end.k,s);jury(end.k,s,lens);lookout(end.k);end.end();yield
  const gate=yard(s,5,open);pavilion(gate.k,s);corner(gate.k,lens);gate.end();yield
  const high=yard(s,6,open);deckOver(high.k);patrons(high.k,s,lens);cornerStand(high.k);for(const [x,z,c,d] of [[24.4,-20.5,0x5f6b70,0x2c4a44],[27.6,-21.6,0x9aa2a5,0x9aa2a5],[31,-22.6,0xe4e5e2,0x27364f]] as const)lorry(high.k,x,up,z,-.30,c,d);high.end();yield
- const far=yard(s,7);bend(far.k,s);pontoons(far.k);const ride=schooling(far.k,{x0:44,x1:62,z0:88,z1:132,y:up,sand:0xcdbf9f,edge:'white',poles:[[0x20407a,0xf0efe8],[0xb01c26,0xf0efe8]],seed:5});far.end();herd(s.root,ride);yield
+ const far=yard(s,7);bend(far.k,s);pontoons(far.k);palace(far.k);if(s.night)palaceLit(s);const ride=schooling(far.k,{x0:44,x1:62,z0:88,z1:132,y:up,sand:0xcdbf9f,edge:'white',poles:[[0x20407a,0xf0efe8],[0xb01c26,0xf0efe8]],seed:5});far.end();herd(s.root,ride);yield
  boats(s,fleet(),sea,{far:80});lenses(s,lens);yield
  const b=yard(s,8),f=s.floor,a=along(f,1.5,60),c=along(f,-24.2,-8),e=along(f,-1.5,-17),g=along(f,26.8,60);ribbon(s,b.k.b,f,{panels:marks(s),glow:s.night?1.5:s.evening?.75:.35,runs:[{from:a,to:c,show:[0,1,2,1]},{from:c,to:e,show:[2,0,1],start:0},{from:e,to:g,show:[4,3,5,3]},{from:g+6.0,to:g+26,show:[0,1,2]}]});b.end()
  return {screens:[at],seldom:(t:number)=>wind(t/60)}
@@ -264,6 +261,6 @@ function corner(k:Work,lens:Lens[]){for(const [x,z,yaw,seed] of [[1.4,61.6,2.5,1
 function deckOver(k:Work){slabs(k.b,asphalt(),[...wall.map(([x,z])=>[x+4.6,z] as const),[70,92],[70,-32],[20,-32]],up+.010,{w:3.4,d:9,yaw:.26,tone:(i,j,x,z)=>grey(1.02+.10*lot([i,3,1])+.05*sin(z*.17+i)+(lot([i,j,5])<.09?-.2:0))});slabs(k.b,paint('precast',0xb9aea0),[...wall.map(([x,z])=>[x+.3,z] as const),...[...wall].reverse().map(([x,z])=>[x+4.75,z] as const)],up+.016,{w:1.5,d:1.5,yaw:.30,tone:(i,j)=>{const t=.86+.16*lot([i,j,8])-(lot([i,j,9])<.06?.14:0);return [t,t*.97,t*.93]}});const {f,L}=facing(k.b,[70,-32],[13,-18]);f.box(concrete(),0,L,0,up,-.5,0,'kb')}
 const poles=()=>{const list:{x:number,z:number,h:number,team:string}[]=[],put=(a:Corner,c:Corner,n:number,from:number)=>{for(let i=0;i<n;i++){const t=(i+.5)/n;list.push({x:a[0]+(c[0]-a[0])*t,z:a[1]+(c[1]-a[1])*t,h:8.2+.12*sin(i*4),team:row[(from+i)%row.length]})}};put([-7.3,58.4],[-14.2,34.4],14,0);put([-19.6,17.4],[-29.6,-6.6],5,14);return list}
 export const monaco:Setting={fair:null,whole,
- land:{shallow:0x12353a,keep:(x,z,h)=>!(h>0&&x>-40&&x<72&&z>-58&&z<134)&&!(x>-1&&x<72&&z>-34&&z<134),
+ land:{shallow:0x12353a,town,keep:(x,z,h)=>!(h>0&&x>-40&&x<72&&z>-58&&z<134)&&!(x>-1&&x<72&&z>-34&&z<134),
   plants:([[48,-20,9.6],[56,-3,10.4],[63,25,9.2],[65,49,10],[66,62,9.4],[67.5,75,10.2],[68.5,85,9],[69.5,95,9.8],[70,106,9.4],[70.5,118,10],[42,-61,9],[70,-61,10],[58,-44,9.4]] as const).map(([x,z,h],i)=>({kind:'pine' as const,name:i%3?'stone2':'stone3',x,y:up,z,h:h*1.06,w:h*(.78+.1*(i%2)),yaw:i*2.3,tint:.82+.05*(i%4)}))}
 }

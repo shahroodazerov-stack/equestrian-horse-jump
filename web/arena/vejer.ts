@@ -89,7 +89,7 @@ const hump=(x:number,z:number)=>{const e=(a:number,c:number,t:number)=>{const q=
 const wall={x:-37.6,z:0,w:8.0,h:4.5,v:2.5} as const
 function leftSide(k:Work,s:Stage){
  const {b,low}=k,f=new Face(b,wall.x,0,wall.z,PI/2),W=white(),w=wall.w/2
- mound(aside(s),turfed('gades',{bare:0x9a8a5e,wild:.10,lawn:0x7c9a47,field:0x8f9c55}),{x0:-40,x1:-31.6,z0:-10,z1:10,nx:low?8:18,nz:low?10:26,h:hump,name:'Bank under the screen'})
+ mound(aside(s),turfed('gades',{bare:0x9a8a5e,wild:.10,lawn:0x65803a,field:0x7a8748}),{x0:-40,x1:-31.6,z0:-10,z1:10,nx:low?8:18,nz:low?10:26,h:hump,name:'Bank under the screen'})
  // The screen between two white pillars with blue lettering, a lintel over it.
  f.box(paint('steel',0x15181b),-w-.05,w+.05,wall.v-.05,wall.v+wall.h+.05,-.30,-.02,'');for(const e of [-1,1]){f.box(cloth(),e<0?-w-1.35:w+.05,e<0?-w-.05:w+1.35,.2,wall.v+wall.h+.5,-.55,.10,'b');sign(k,f,'pillar of the screen',e<0?-w-1.30:w+.10,e<0?-w-.10:w+1.30,1.75,wall.v+wall.h+.2,.105,(c,W_,H)=>{fill(c,W_,H,'#f2f1ec');c.save();c.translate(W_/2,H/2);c.rotate(-PI/2);word(c,'MONTENMEDIO',0,0,W_*.56,navy,serif,'600',.06);c.restore()},60)}
  f.box(cloth(),-w-.05,w+.05,wall.v+wall.h+.05,wall.v+wall.h+.5,-.55,.02,'');f.box(cloth(),-w-.05,w+.05,.2,wall.v-.05,-.55,.04,'b');sign(k,f,'under the screen',-w,w,1.0,wall.v-.12,.05,(c,W_,H)=>{fill(c,W_,H,'#f2f1ec');word(c,'GRAN PREMIO',W_/2,H*.54,H*.62,navy,serif,'600',.12)},70)
@@ -144,7 +144,7 @@ function hedges(s:Stage){
 }
 // ---------------------------------------------------------------- the ground
 function ground(k:Work){
- const {b}=k,tar=paint('concrete',0xa09a90),dirt=paint('render',0xcdbf9f),sand=paint('render',0xd6c8ab),lawn=paint('render',0x66753f),t=(i:number,j:number)=>grey(.93+.12*lot([i,j,340]))
+ const {b}=k,tar=paint('render',0xa29b90),dirt=paint('render',0xcdbf9f),sand=paint('render',0xd6c8ab),lawn=paint('render',0x66753f),t=(i:number,j:number)=>grey(.93+.12*lot([i,j,340]))
  slabs(b,lawn,[[-44,-111],[-38.4,-109.5],[-38.4,8],[-36,12],[-35.6,38],[-19.6,60],[36,60.2],[36.6,93],[-44,93]],.008,{w:5,d:5,tone:(i,j)=>grey(.90+.18*lot([i,j,341]))});slabs(b,lawn,[[35.4,-92],[38.4,-90],[38.6,60],[35.8,60]],.008,{w:3,d:3,tone:(i,j)=>grey(.88+.18*lot([i,j,342]))})
  slabs(b,dirt,[[-46.6,-160],[-44,-160],[-44,170],[-46.6,170]],.014,{w:2.6,d:6,tone:t});slabs(b,tar,[[-60,-79],[-46.6,-79],[-46.6,170],[-50,170],[-50,-78]],.01,{w:5,d:6,tone:t});slabs(b,tar,[[-110,30],[-46.6,30],[-46.6,42.4],[-110,42.4]],.012,{w:6,d:6,tone:t})
  slabs(b,tar,[[-44,-111],[-15.5,-105.6],[36.8,-90.2],[47,-96],[88,-86],[88,-79],[53,-86],[47,-54],[38.6,-54],[38.6,62],[48.6,62],[48.6,-54],[53,-54],[53,-64],[84,-66],[84,-88],[46,-98],[5,-126],[-4,-168],[-44,-168]],.006,{w:6,d:6,yaw:.2,tone:t})

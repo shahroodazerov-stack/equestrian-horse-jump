@@ -20,6 +20,8 @@ from places import PLACES, SITES, LANDS
 # Places on the open sea: the arena draws that water itself, so the picture is clear where it lies.
 OPEN = ('monaco', 'ramatuelle')
 TONE = dict(athens=(.64, .76, .80), monaco=(.86, .93, .92), rome=(.9, .95, .9))
+# Above Monaco the limestone lies bare in cliffs and gullies between the scrub, and below them the hillside is built up to the last terrace.
+LIME = dict(monaco=1.)
 HALF, PAD, ROWS, SS = 6112, 16, 512, 2      # half a turn, its margins, height, samples
 CIRC = 40075016.7
 lin = lambda c: np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)
@@ -83,6 +85,20 @@ def pick(m, f, e, n): return look(m, f[0] + e * f[2], f[1] - n * f[2])
 
 
 @njit(inline='always')
+def dice(i, j, k):
+    v = math.sin(i * 12.9898 + j * 78.233 + k * 37.719) * 43758.5453
+    return v - math.floor(v)
+@njit(inline='always')
+def house(e, n, town):
+    """One house to a cell of the terraces, askew and never two alike: its height over the ground, 0 for the gaps."""
+    a = .42 + .25 * math.sin(e / 310.) + .2 * math.sin(n / 270.); u = (e * math.cos(a) + n * math.sin(a)) / 25.; v = (n * math.cos(a) - e * math.sin(a)) / 21.; i = math.floor(u); j = math.floor(v)
+    if dice(i, j, 1) > .80 * town: return 0.
+    x = abs(u - i - .5 - .22 * (dice(i, j, 2) - .5)); y = abs(v - j - .5 - .22 * (dice(i, j, 3) - .5))
+    if x > .24 + .20 * dice(i, j, 4) or y > .20 + .20 * dice(i, j, 5): return 0.
+    return 6.5 + 7. * dice(i, j, 6) + (13. * dice(i, j, 7) if dice(i, j, 8) < .34 else 0.)
+
+
+@njit(inline='always')
 def relief(e, n, d, wood, rock, scrub, G, C, B, tree):
     """What stands on the surveyed ground, in metres."""
     h = 0.
@@ -94,11 +110,11 @@ def relief(e, n, d, wood, rock, scrub, G, C, B, tree):
 
 
 @njit(parallel=True, fastmath=True)
-def march(bearing, columns, rows, e0, e1, eye, N, nf, F, ff, wood, rock, scrub, mf, wood2, rock2, scrub2, mf2, S0, s0, S1, s1, S2, s2, shade, G, C, B, T, tree, low, high, sea, snow0, snow1, clear):
+def march(bearing, columns, rows, e0, e1, eye, N, nf, F, ff, wood, rock, scrub, mf, wood2, rock2, scrub2, mf2, S0, s0, S1, s1, S2, s2, shade, G, C, B, T, tree, low, high, sea, snow0, snow1, clear, lime, built):
     A = np.zeros((rows, columns, 4), np.float32); M = np.zeros((rows, columns, 4), np.float32); de = (e1 - e0) / rows
     base = ground(0., 0., 0., N, nf, F, ff) + eye
     for c in prange(columns):
-        a = bearing - math.pi + (c + .5) / columns * 2 * math.pi; sa = math.sin(a); ca = math.cos(a); d = low; top = e0; row = 0; pr = 0.; pg = 0.; pb = 0.
+        a = bearing - math.pi + (c + .5) / columns * 2 * math.pi; sa = math.sin(a); ca = math.cos(a); d = low; top = e0; row = 0; g_ = 0.; p_ = 0.
         while d < high and row < rows:
             e = d * sa; n = d * ca; h0 = ground(e, n, d, N, nf, F, ff)
             # The landscape of the game lies here. Its own hills take over.
@@ -106,12 +122,19 @@ def march(bearing, columns, rows, e0, e1, eye, N, nf, F, ff, wood, rock, scrub, 
             near = max(abs(e), abs(n)) < 8600.
             if near: w = pick(wood, mf, e, n); r = pick(rock, mf, e, n); s = pick(scrub, mf, e, n)
             else: w = pick(wood2, mf2, e, n); r = pick(rock2, mf2, e, n); s = pick(scrub2, mf2, e, n)
-            h = h0 + relief(e, n, d, w, r, s, G, C, B, tree) - d * d / 14780000.
+            home = 0.; k = pick(built, mf, e, n) * smooth(400., 230., h0) if lime > 0. and near and d < 5200. else 0.
+            if k > .05 and h0 > 2.: home = house(e, n, k)
+            if home > 0.: w = 0.; r = 0.; s = 0.
+            h = h0 + home + relief(e, n, d, w, r, s, G, C, B, tree) - d * d / 14780000.
             t = math.atan2(h - base, d)
             if t > top:
                 q = max(2.2, d * .0006)
                 hx = ground(e + q, n, d, N, nf, F, ff) + relief(e + q, n, d, w, r, s, G, C, B, tree) - ground(e - q, n, d, N, nf, F, ff) - relief(e - q, n, d, w, r, s, G, C, B, tree)
                 hy = ground(e, n + q, d, N, nf, F, ff) + relief(e, n + q, d, w, r, s, G, C, B, tree) - ground(e, n - q, d, N, nf, F, ff) - relief(e, n - q, d, w, r, s, G, C, B, tree)
+                if home > 0.:
+                    hx += house(e + q, n, k) - house(e - q, n, k); hy += house(e, n + q, k) - house(e, n - q, k)
+                    # The wall that is seen looks at whoever sees it.
+                    if hx * hx + hy * hy < 4. and t < math.atan2(h0 + home - 1.4 - base, d): hx = 2 * q * 3. * sa; hy = 2 * q * 3. * ca
                 nx = -hx / (2 * q); ny = -hy / (2 * q); l = 1 / math.sqrt(1 + nx * nx + ny * ny); nx *= l; ny *= l; nz = l
                 if near: m = S0; f = s0
                 elif max(abs(e), abs(n)) < 30000.: m = S1; f = s1
@@ -126,12 +149,32 @@ def march(bearing, columns, rows, e0, e1, eye, N, nf, F, ff, wood, rock, scrub, 
                     spots = smooth(.05, .55, wrap(B, e / .55, n / .55) * .8 + wrap(B, n / .19, e / .19) * .5 + .35 * wrap(G, e / 11., n / 11.)); bush = wrap(C, e / .23, n / .23); x = .90 * s * (.25 + .75 * spots) * smooth(.12, .5, bush * (.55 + .75 * spots))
                     cr = (cr * (1 - .65 * w) + .65 * w * y * .80) * u * max(.3, v); cg = (cg * (1 - .65 * w) + .65 * w * y * 1.14) * u * max(.3, v); cb = (cb * (1 - .65 * w) + .65 * w * y * .44) * u * max(.3, v)
                     cr = cr * (1 + .30 * s * (1 - spots)) * (1 - x) + x * .046 * (.6 + .8 * bush); cg = cg * (1 + .30 * s * (1 - spots)) * (1 - x) + x * .050 * (.6 + .8 * bush); cb = cb * (1 + .30 * s * (1 - spots)) * (1 - x) + x * .024 * (.6 + .8 * bush)
+                if lime > 0. and h0 > .6:
+                    if home > 0.:
+                        g_ = dice(math.floor(home * 731.), 3, 11); p_ = dice(math.floor(home * 731.), 5, 12)
+                    else:
+                        lean = math.hypot(ground(e + 24., n, d, N, nf, F, ff) - ground(e - 24., n, d, N, nf, F, ff), ground(e, n + 24., d, N, nf, F, ff) - ground(e, n - 24., d, N, nf, F, ff)) / 48.
+                        g_ = lime * smooth(.70, 1.16, lean + .13 * wrap(G, e / 5.3, n / 5.3) + .22 * wrap(B, e / 1.3, n / 1.3) + .34 * wrap(B, n / .5, e / .5)) * smooth(140., 330., h0 + 60. * wrap(G, e / 14., n / 14.)); p_ = 1.0 + .20 * wrap(G, (e + n) / 9., h0 / .9) + .34 * wrap(B, e / .7, h / .7) + .22 * wrap(B, n / .31, e / .31) - .22 * smooth(.2, 1.2, wrap(G, (e - n) / 2.6, h0 / 22.))
+                        # Scrub and holm oak are nearly black against the stone.
+                        y = .3 * cr + .6 * cg + .1 * cb; f_ = (1 - g_) * .72; cr = cr * (1 - f_) + f_ * y * .74; cg = cg * (1 - f_) + f_ * y * .84; cb = cb * (1 - f_) + f_ * y * .46
+                        p_ = max(.35, p_); cr = cr * (1 - g_) + g_ * .180 * p_; cg = cg * (1 - g_) + g_ * .176 * p_; cb = cb * (1 - g_) + g_ * .158 * p_
+                    if home > 0.:
+                        cr, cg, cb = (.33, .18, .11) if home < 11. else (.30, .29, .27); k = 1.
                 if h0 > snow0 - 300. and snow0 > 0.:
                     # Snow keeps off the steep faces and runs far down the gullies.
                     lie = smooth(snow0, snow1, h0 + 210. * wrap(G, e / 9., n / 9.) + 120. * wrap(B, e / 2.1, n / 2.1) - 260. * w) * smooth(.40, .66, nz + .10 * wrap(G, n / 2.6, e / 2.6) + .05 * wrap(B, e / .8, n / .8))
                     cr = cr * (1 - lie) + .575 * lie; cg = cg * (1 - lie) + .590 * lie; cb = cb * (1 - lie) + .615 * lie
                 k = min(1.15, max(.35, k)); ld = math.log(d / 200.) / math.log(500.)
                 while row < rows and e0 + (row + .5) * de <= t:
+                    if home > 0. and lime > 0.:
+                        # Below the eave the wall: floors, windows, a paint for each house.
+                        up = base + d * math.tan(e0 + (row + .5) * de) + d * d / 14780000. - h0; roof = up > home - 1.; wide = d * de
+                        y = 1. if roof else 1. - .62 * (1. if up % 3.1 > 1.15 and up % 3.1 < 2.7 else 0.) * (1. if (e * ca - n * sa) % 3.4 < 1.9 else .35) * smooth(3.2, 1.1, wide) - .24 * smooth(1.1, 3.2, wide)
+                        if roof: cr, cg, cb = (.33, .18, .11) if home < 11. else (.30, .29, .27)
+                        elif g_ < .45: cr, cg, cb = .47 * y, .42 * y, .335 * y
+                        elif g_ < .68: cr, cg, cb = .46 * y, .35 * y, .24 * y
+                        else: cr, cg, cb = .50 * y, .49 * y, .46 * y
+                        k = .82 + .3 * p_
                     j = rows - 1 - row; A[j, c, 0] = cr * k; A[j, c, 1] = cg * k; A[j, c, 2] = cb * k; A[j, c, 3] = 0. if h0 < .6 and sea else 1.; M[j, c, 0] = nx; M[j, c, 1] = ny; M[j, c, 2] = nz; M[j, c, 3] = ld; row += 1
                 top = t
             d += max(1.6, d * .00055)
@@ -173,10 +216,13 @@ def render(tiles, out, name):
     if lakes: m0 = [(m * (1 - k)).astype('f4') for m in m0]
     m1 = masks(S1, s[1][1], F, ff, tall, dict(monaco=.62).get(name, 1.))
     shade = 1 - np.clip((gaussian_filter(N, 7) - N) / 60, -.12, .5); shade = shade.astype('f4')
+    lime = LIME.get(name, 0.)
+    # Whatever is pale or red from above and not too steep has a roof on it.
+    st = lambda a, b, v: (lambda t: t * t * (3 - 2 * t))(np.clip((v - a) / (b - a), 0, 1)); built = gaussian_filter(np.maximum(st(.10, .20, S0.mean(0)), st(.02, .10, S0[0] - S0[1])) * (1 - m0[0]) * (1 - m0[1]), 2.2).astype('f4') if lime else np.zeros((2, 2), 'f4'); built = np.clip(built * 1.7, 0, 1).astype('f4')
     G = tileable(2048, 1, 6, 8, True, .55); B = tileable(1024, 2, 24, 5, False, .6); C, T = crowns(1024, 3, 5200)
     tree = dict(calgary=15., athens=7., monaco=8.).get(name, 12.); arg = (N, nf, F, ff, *m0, s[0][1], *m1, s[1][1], S0, s[0][1], S1, s[1][1], S2, s[2][1], shade, G, C, B, T, tree)
-    A, M = march(math.radians(north), 1440, 720, math.radians(-2), math.radians(30), eye, *arg, start, 78000., sea, *map(float, snow), float(site.get('clear', 0))); high = 32 * (1 - np.argmax(A[..., 3].any(1)) / 720) - 2
-    e0, e1 = -1.2, high * 1.04 + .4; A, M = march(math.radians(north), HALF * 2 * SS, ROWS * SS, math.radians(e0), math.radians(e1), eye, *arg, start, 78000., sea, *map(float, snow), float(site.get('clear', 0)))
+    A, M = march(math.radians(north), 1440, 720, math.radians(-2), math.radians(30), eye, *arg, start, 78000., sea, *map(float, snow), float(site.get('clear', 0)), lime, built); high = 32 * (1 - np.argmax(A[..., 3].any(1)) / 720) - 2
+    e0, e1 = -1.2, high * 1.04 + .4; A, M = march(math.radians(north), HALF * 2 * SS, ROWS * SS, math.radians(e0), math.radians(e1), eye, *arg, start, 78000., sea, *map(float, snow), float(site.get('clear', 0)), lime, built)
     k = lambda a: a.reshape(ROWS, SS, HALF * 2, SS, 4).mean((1, 3)); cover = k(A)[..., 3]; A = k(np.dstack([A[..., :3] * A[..., 3:], A[..., 3]])); M = k(M * A.repeat(SS, 0).repeat(SS, 1)[..., 3:] ** 0 * 1.)
     w = np.maximum(cover, 1e-3)[..., None]; rgb = A[..., :3] / w; form = M / w
     # Let colour and distance run on past the skyline, for clean filtering.

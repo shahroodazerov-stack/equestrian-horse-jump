@@ -10,10 +10,12 @@ Pictures: 206 (`real/barcelona/sources.tsv`), the aerial picture of the Institut
 - Right: the grandstand of the club under one roof of glued spruce, 120 m long, 11.5 m high at the ring, thin white posts, three floors of chairs, cream wall with the name of the show.
 - Gate end: white canopies in waves over the stand, the gate under the big screen in the corner beside them.
 - Left: two hired stands with blue shells, poplars and stone pines behind, tennis courts.
+- In the ring, as at the final of 2025: two old wagonettes with trays of flowers, one near the clubhouse and one near the canopies, somebody of the crew on a green garden chair beside each; two islands of shrubs behind clipped hedge; two white towers; the letters BCN with shrubs on a strip of green mat, on the side of the poplars just behind the gate. The horses keep clear of all of it (`keep` in `content/small.ts`).
+- Along the poplars: hedge of two metres, behind it a white wall with a band of open brick and the name of the club.
 - Far end: two floors with tables behind curtains, a long balcony.
 - Fences: twelve of the show, among them the watch of the timekeeper, yellow cubes, towers of plywood, the crest of the club, broken tiles. Long green trays with one kind of flower each stand at their feet.
 
 ## Not certain
 
 - In some pictures the horses come in on the middle of the left side. Our simulation has the gate on the near end, so it is under the screen.
-- The canopies are those of 2024. We saw no picture of 2025 from the same side.
+- The canopies are those of 2024. In 2025 the same side is only seen from behind the riders.
