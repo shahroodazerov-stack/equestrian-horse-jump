@@ -4,6 +4,7 @@
 // one above the other, scree below the crags and molehills in kept parkland.
 // Low sun rakes over all of it, so each of them has height and throws a shade.
 import * as T from 'three'
+import {kept} from '../engine/kept'
 import {rand,clip} from '../mesh'
 
 let made:T.DataTexture|undefined
@@ -11,7 +12,11 @@ let made:T.DataTexture|undefined
 // in blue, and in alpha how much of the tussock is last year's straw.
 export function tussocks(){
  if(made)return made
- const n=512,m=n-1,q=rand(9137),h=new Float32Array(n*n),straw=new Float32Array(n*n).fill(.35)
+ const n=512,t=new T.DataTexture(kept('tussocks',()=>mops(n)),n,n,T.RGBAFormat);t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true
+ return made=t
+}
+function mops(n:number){
+ const m=n-1,q=rand(9137),h=new Float32Array(n*n),straw=new Float32Array(n*n).fill(.35)
  // Low waves underneath, so that no two tussocks stand at one height.
  for(let o=0,cells=5,w=.16;o<3;o++,cells*=2,w*=.5){const v=Array.from({length:cells*cells},q);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const X=x/n*cells,Y=y/n*cells,a=Math.floor(X),b=Math.floor(Y),f=(X-a)*(X-a)*(3-2*(X-a)),g=(Y-b)*(Y-b)*(3-2*(Y-b)),c=(a+1)%cells,e=(b+1)%cells;h[y*n+x]+=w*((v[b*cells+a]*(1-f)+v[b*cells+c]*f)*(1-g)+(v[e*cells+a]*(1-f)+v[e*cells+c]*f)*g)}}
  // Each tussock is a mop: blades rise from the root, part, and hang over. The
@@ -27,8 +32,7 @@ export function tussocks(){
  for(let i=0;i<n*n;i++)h[i]+=.035*(q()+q()-1)
  const out=new Uint8Array(4*n*n)
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x,dx=h[y*n+(x+1&m)]-h[y*n+(x-1&m)],dy=h[(y+1&m)*n+x]-h[(y-1&m)*n+x];out[4*i]=clip(.5+dx*2.2)*255+.5;out[4*i+1]=clip(.5+dy*2.2)*255+.5;out[4*i+2]=clip(h[i]*1.2)*255;out[4*i+3]=straw[i]*255}
- const t=new T.DataTexture(out,n,n,T.RGBAFormat);t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true
- return made=t
+ return out
 }
 // How each landscape is grazed: height of the tussocks, sheep paths, bracken
 // (and its colour), scree, molehills, and banks where grass, stones and sage hang down the slope.

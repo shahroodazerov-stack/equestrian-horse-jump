@@ -2,6 +2,7 @@ import {tr} from '../../content/text'
 import {schooling} from '../../content/courses'
 import {recall,rides} from '../disk'
 import {loadEngine} from '../engine/engine'
+import {closeShelf,shelf} from '../engine/kept'
 import {liveCore,openCores} from '../riding-core'
 import {Run} from '../run'
 import {aloneWhile} from '../home/at-work'
@@ -27,7 +28,7 @@ async function init(){
   hang(app.disk.yard)
   settings()
   el('stage').textContent=tr`Loading horses`
-  await Promise.all([openCores(),loadEngine()])
+  await Promise.all([openCores(),loadEngine(),shelf('start')])
   saddled.horse=()=>app.horse
   app.view=await gameView(canvas,true,lookOf(app.horse).who)
   settings();quality();el('stage').textContent=tr`Loading arena`
@@ -37,6 +38,8 @@ async function init(){
   goHome();if(!first.on){if(app.view.software)drawIdle(1);el('load').remove()}
   if(damaged)toast(tr`Part of the save could not be read. A copy of it is kept.`)
   requestAnimationFrame(loop)
+  // By then the first pages have taken what they need.
+  setTimeout(()=>closeShelf('start'),12e4)
  }catch(error){
   el('stage').textContent=tr`The game could not start. It needs a browser with WebGL 2. ${(error as Error).message}`
   el('load').insertAdjacentHTML('beforeend',btn('reload',tr`Retry`)+filesLink());console.error(error)

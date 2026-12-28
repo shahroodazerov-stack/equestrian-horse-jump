@@ -1,3 +1,4 @@
+#include "core/math.h"
 #include "core/random.h"
 #include "core/test.h"
 #include "stream/vault.h"
@@ -110,5 +111,38 @@ EQ_TEST(vault_refuses_what_is_cut_off_or_changed) {
   bad[usize(row.at) + row.packed / 2] ^= 0x55;
   std::string back(row.whole, ' ');
   EXPECT(!v.read(row, back.data()));
+}
+EQ_TEST(numbers_come_back_from_their_planes) {
+  Random r(11);
+  VaultMaker m;
+  std::vector<std::vector<u8>> all;
+  for (u32 n = 0; n < 41; n++) {
+    std::vector<u8> one(n);
+    for (u8& b : one) b = u8(r.next());
+    all.push_back(one);
+  }
+  std::vector<f32> wave(20000);
+  for (u32 i = 0; i < wave.size(); i++) wave[i] = sin(f32(i) * .01f);
+  const u8* w = reinterpret_cast<const u8*>(wave.data());
+  all.emplace_back(w, w + 80000);
+  for (u32 i = 0; i < all.size(); i++) EXPECT(m.add(question(i), all[i].data(), all[i].size(), Form::Numbers));
+  usize size = 0;
+  const u8* p = m.finish(size);
+  Vault v;
+  EXPECT(v.open(p, size));
+  for (u32 i = 0; i < all.size(); i++) {
+    const VaultRow* row = v.find(question(i));
+    std::vector<u8> back(all[i].size() + 1, 0xAA);
+    EXPECT(row && row->whole == all[i].size() && v.read(*row, back.data()) && back.back() == 0xAA);
+    back.pop_back();
+    EXPECT(back == all[i]);
+  }
+  EXPECT(v.find(question(41))->packed < 72000);
+  for (u32 stride : {1u, 2u, 3u, 7u}) {
+    std::vector<u8> planes(40), back(40);
+    lay(all[40].data(), 40, stride, planes.data());
+    unlay(planes.data(), 40, stride, back.data());
+    EXPECT(back == all[40]);
+  }
 }
 }  // namespace eq

@@ -34,7 +34,9 @@ Memory that both sides use is a `Block`: `const b=engine()!.alloc(4096,'anim'); 
 
 ## Loading and files (`stream`)
 
-`lz.h` packs bytes: small, and unpacked at some hundred megabytes a second in script's WebAssembly, faster outside it. `vault.h` is one file with many things in it, each found by the 128 bits of its key (`key.h`) in a sorted table, so a file of any size opens at once. Its first use is `windows/`: a library in the place of Windows' shader compiler that answers from `shaders.vault` ([how to make it](steam.md#finished-shaders-for-windows)). Whatever else is made from the same input at every start belongs into a vault too.
+`lz.h` packs bytes: small, and unpacked at some hundred megabytes a second in script's WebAssembly, faster outside it. `vault.h` is one file with many things in it, each found by the 128 bits of its key (`key.h`) in a sorted table, so a file of any size opens at once. Its first use is `windows/`: a library in the place of Windows' shader compiler that answers from `shaders.vault` ([how to make it](steam.md#finished-shaders-for-windows)). 
+
+**What comes out the same at every start goes through `kept`** (`web/engine/kept.ts`), if it takes more than some 30 ms: `kept('tussocks',()=>numbers)`, `keptShape(name,()=>geometry)`, or `keptOn(name,geometries,()=>{...})` for work that bends shapes that are there. `npm run keep` after `npm run build` plays the build once and packs what was worked out into `kept/*.vault`, and the game unpacks it on another core while it loads. The name has to say everything that the answer depends on, such as place and hour, but not the code: the files are made from the build that they lie in. Nothing that decides a ride may come from there. Without the files all of it is worked out, as before.
 
 ## Rules
 

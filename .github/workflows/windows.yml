@@ -15,7 +15,7 @@ jobs:
     runs-on: windows-latest
     # Here and not above, so that a later push without the word does not stop it.
     concurrency: {group: 'windows-${{ github.ref }}', cancel-in-progress: true}
-    timeout-minutes: 30
+    timeout-minutes: 45
     defaults: {run: {shell: bash}}
     steps:
       - uses: actions/checkout@v5
@@ -32,7 +32,10 @@ jobs:
       - name: Take down and compile the shaders of the first minutes
         run: npx tsx tools/windows/finished-shaders.mjs electron store --card=any --quality=3 --only=first,home,lesson,paris-day-0
       - name: How long a player waits, before and after
-        run: npx tsx tools/windows/first-minute.mjs electron --store=store --sandbox | tee store/waits.txt
+        run: |
+          npx tsx tools/windows/first-minute.mjs electron --store=store | tee store/waits.txt
+          echo 'In the sandbox, as a player has it' | tee -a store/waits.txt
+          npx tsx tools/windows/first-minute.mjs electron --store=store --sandbox --only=after | tee -a store/waits.txt
       - uses: actions/upload-artifact@v6
         if: always()
         with:

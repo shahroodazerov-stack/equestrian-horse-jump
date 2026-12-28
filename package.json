@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "vite",
     "sim": "bash tools/compile.sh",
+    "keep": "tsx tools/keep.mjs && node tools/pack.mjs",
     "build": "tsc && vite build --base=./ && node tools/pack.mjs",
     "test": "node tools/tests.mjs",
     "serve": "vite preview --port 3000 --host 0.0.0.0"

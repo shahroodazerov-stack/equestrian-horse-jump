@@ -10,7 +10,7 @@
 //
 // The answer is a new copy each time and belongs to whoever asked.
 import * as T from 'three'
-import {engine,type Block,type Engine} from './engine'
+import type {Engine} from './engine'
 declare module './engine'{interface Exports{
  eq_vault_open(file:number,size:number):number
  eq_vault_close(vault:number):void
@@ -47,39 +47,41 @@ export function read(b:Uint8Array<ArrayBuffer>):unknown{
  return JSON.parse(text,(_,v)=>v&&typeof v==='object'&&typeof v['#']==='number'?arrays[v['#']]:v)
 }
 
-// One packed file in the memory of the engine.
-class Shelf{
- private constructor(private e:Engine,private file:Block,private at:number){}
- static open(e:Engine,bytes:Uint8Array){
-  const file=e.alloc(bytes.length,'stream');file.u8.set(bytes);const at=e.run(x=>x.eq_vault_open(file.at,bytes.length))
-  if(at)return new Shelf(e,file,at)
-  file.free()
+type Things=Map<string,Uint8Array<ArrayBuffer>>
+// Everything out of a packed file. Under the empty name lies the list of the others.
+export function unpacked(e:Engine,bytes:Uint8Array):Things|undefined{
+ const all:Things=new Map(),file=e.alloc(bytes.length,'stream');file.u8.set(bytes)
+ const at=e.run(x=>x.eq_vault_open(file.at,bytes.length))
+ const get=(name:string)=>{
+  const word=new TextEncoder().encode(name),w=e.alloc(word.length+1,'stream');w.u8.set(word)
+  const row=e.run(x=>x.eq_vault_find(at,w.at,word.length));w.free();if(!row)return
+  const size=e.x.eq_vault_whole(row),to=e.alloc(size+1,'stream')
+  try{return e.run(x=>x.eq_vault_read(at,row,to.at))?to.u8.slice(0,size) as Uint8Array<ArrayBuffer>:undefined}finally{to.free()}
  }
- find(name:string){
-  const word=new TextEncoder().encode(name),w=this.e.alloc(word.length+1,'stream');w.u8.set(word)
-  const row=this.e.run(x=>x.eq_vault_find(this.at,w.at,word.length));w.free();if(!row)return
-  const size=this.e.x.eq_vault_whole(row),to=this.e.alloc(size+1,'stream')
-  try{return this.e.run(x=>x.eq_vault_read(this.at,row,to.at))?to.u8.slice(0,size) as Uint8Array<ArrayBuffer>:undefined}finally{to.free()}
- }
- close(){this.e.run(x=>x.eq_vault_close(this.at));this.file.free()}
+ try{
+  const list=at&&get('');if(!list)return
+  for(const name of JSON.parse(new TextDecoder().decode(list)) as string[]){const b=get(name);if(b)all.set(name,b)}
+  return all
+ }finally{if(at)e.run(x=>x.eq_vault_close(at));file.free()}
 }
-const open=new Map<string,Shelf|undefined>()
-// Opens kept/NAME.vault, or does nothing if there is none. The engine has to be there.
-export async function shelf(name:string,bytes?:Promise<ArrayBuffer|undefined>){
- if(open.has(name))return
- open.set(name,undefined)
- const file=await (bytes??fetchShelf(name)),e=engine()
- if(file&&e&&open.has(name))open.set(name,Shelf.open(e,new Uint8Array(file)))
+const open=new Map<string,Things>()
+// Opens kept/NAME.vault, or does nothing if there is none. All of it happens on another core, with an engine of its own whose
+// memory goes with it, and what comes over is not copied.
+export async function shelf(name:string){
+ if(typeof Worker==='undefined'||open.has(name))return
+ open.set(name,new Map())
+ const w=new Worker(new URL('./kept-worker.ts',import.meta.url),{type:'module',name:'kept'})
+ try{put(name,await new Promise<Things|undefined>((go,bad)=>{w.onmessage=e=>go(e.data);w.onerror=e=>bad(e);w.postMessage(new URL(`./kept/${name}.vault`,location.href).href)}))}catch(e){console.warn('kept/'+name+': ',e)}finally{w.terminate()}
 }
-export const fetchShelf=(name:string)=>fetch(`./kept/${name}.vault`).then(async r=>r.ok?r.arrayBuffer():undefined).catch(()=>undefined)
+export function put(name:string,things:Things|undefined){if(things)open.set(name,things)}
 // When its place stands. The memory goes back.
-export function closeShelf(name:string){open.get(name)?.close();open.delete(name)}
+export const closeShelf=(name:string)=>{open.delete(name)}
 export const counted={found:0,made:0,ms:0}
 type Keeping=(name:string,bytes:Uint8Array,ms:number)=>void
 export function kept<X>(name:string,make:()=>X):X{
- for(const s of open.values()){const b=s?.find(name);if(b){counted.found++;return read(b) as X}}
+ for(const s of open.values()){const b=s.get(name);if(b){counted.found++;return read(b.slice()) as X}}
  const from=performance.now(),x=make(),ms=performance.now()-from;counted.made++;counted.ms+=ms
- ;(globalThis as {keeping?:Keeping}).keeping?.(name,written(x),ms)
+ keeping()?.(name,written(x),ms)
  return x
 }
 // The same for work that changes arrays in their place: `arrays` hold the answer afterwards.
@@ -101,11 +103,37 @@ export function keptShape(name:string,make:()=>T.BufferGeometry){
  if(s.index)g.setIndex(new T.BufferAttribute(s.index,1));for(const q of s.groups)g.addGroup(q.start,q.count,q.materialIndex);g.userData=s.about
  return g
 }
+// For work that bends shapes that came from a file: what it changed of them is kept.
+export function keptOn(name:string,shapes:readonly T.BufferGeometry[],work:()=>void){
+ let done=false
+ const all=kept<[shape:number,attribute:string,array:Numbers,size:number,normalized:boolean][]>(name,()=>{
+  done=true;if(!keeping()){work();return []}
+  const now=()=>shapes.map(g=>new Map<string,[Numbers,number,boolean]>([...Object.entries(g.attributes),...g.index?[['#',g.index] as const]:[]].map(([k,a])=>[k,[numbersOf(a),a.itemSize,a.normalized]])))
+  const was=now();for(const m of was)for(const q of m.values())q[0]=q[0].slice();work()
+  return now().flatMap((m,i)=>[...m].filter(([k,[a]])=>{const b=was[i].get(k)?.[0];return !b||b.length!==a.length||b.constructor!==a.constructor||b.some((v,n)=>!Object.is(v,a[n]))}).map(([k,q])=>[i,k,...q] as [number,string,Numbers,number,boolean]))
+ })
+ if(!done)for(const [i,k,array,size,normalized] of all){
+  // '#' is the list of triangles.
+  const g=shapes[i],a=(k==='#'?g.index:g.attributes[k]) as Attribute|null|undefined,had=a&&numbersOf(a)
+  if(a&&had?.length===array.length&&had.constructor===array.constructor)putIn(a,array)
+  else{const b=new T.BufferAttribute(array,size,normalized);if(k==='#')g.setIndex(b);else g.setAttribute(k,b)}
+ }
+}
+// The bare numbers of an attribute. A file may lay several of them between each other.
+type Attribute=T.BufferAttribute|T.InterleavedBufferAttribute
+const between=(a:Attribute,each:(all:number,own:number)=>void)=>{const {stride}=(a as T.InterleavedBufferAttribute).data;for(let i=0;i<a.count;i++)for(let k=0;k<a.itemSize;k++)each(i*stride+(a as T.InterleavedBufferAttribute).offset+k,i*a.itemSize+k)}
+function numbersOf(a:Attribute):Numbers{
+ if(a instanceof T.BufferAttribute)return a.array as Numbers
+ const all=a.data.array as Numbers,own=new (all.constructor as new(n:number)=>Numbers)(a.count*a.itemSize);between(a,(i,k)=>{own[k]=all[i]});return own
+}
+function putIn(a:Attribute,own:Numbers){if(a instanceof T.BufferAttribute)(a.array as Numbers).set(own as never);else{const all=a.data.array as Numbers;between(a,(i,k)=>{all[i]=own[k]})}a.needsUpdate=true}
+const keeping=()=>(globalThis as {keeping?:Keeping}).keeping
 // For tools/keep.mjs: a packed file with all of these in it.
 export function packed(e:Engine,all:Iterable<readonly [name:string,bytes:Uint8Array]>){
  const maker=e.run(x=>x.eq_vault_make()),size=e.alloc(4,'stream')
  try{
-  for(const [name,bytes] of all){
+  const list=[...all]
+  for(const [name,bytes] of [...list,['',new TextEncoder().encode(JSON.stringify(list.map(([n])=>n)))] as const]){
    const word=new TextEncoder().encode(name),w=e.alloc(word.length+1,'stream'),b=e.alloc(bytes.length+1,'stream');w.u8.set(word);b.u8.set(bytes)
    const good=e.run(x=>x.eq_vault_add(maker,w.at,word.length,b.at,bytes.length));w.free();b.free();if(!good)throw Error('No room for '+name)
   }

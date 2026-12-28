@@ -6,7 +6,7 @@
 // There is no graphics card here, so the calls that draw are taken out of the page: what is left is
 // files, script and shaders, which is what loading is made of. A player's processor is faster than ours,
 // and the driver of a real card has some work of its own that does not show here.
-import {cpSync,readFileSync,renameSync,rmSync,writeFileSync} from 'node:fs'
+import {cpSync,existsSync,readFileSync,renameSync,rmSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join,resolve} from 'node:path'
 import {chromium} from 'playwright'
@@ -45,13 +45,14 @@ async function measure(which){
   await page.waitForSelector('#preparing');await until(()=>!document.getElementById('preparing')&&!/Loading/.test(document.body.innerText));await told('from Ride to the picture of ring '+place,ring)
   await browser.close().catch(()=>{})
  }finally{child.kill();await end(home)}
- const all=readFileSync(log,'utf8').split(/\r?\n/).map(l=>l.split(' ')).filter(l=>l.length>4),sum=what=>[all.filter(l=>l[0]===what).length,all.filter(l=>l[0]===what).reduce((n,l)=>n+ +l[4],0)/1000]
+ // In the sandbox of a player it cannot write its log. Then only the times count.
+ const all=(existsSync(log)?readFileSync(log,'utf8'):'').split(/\r?\n/).map(l=>l.split(' ')).filter(l=>l.length>4),sum=what=>[all.filter(l=>l[0]===what).length,all.filter(l=>l[0]===what).reduce((n,l)=>n+ +l[4],0)/1000]
  return {times,found:sum('found'),built:sum('built')}
 }
 const both={};for(const which of named('only')?[named('only')]:['before','after'])both[which]=await measure(which)
 const first=both.before??both.after;console.log('seconds'.padEnd(36)+Object.keys(both).map(k=>k.padStart(9)).join(''))
 for(const [i,[what]] of first.times.entries())console.log(what.padEnd(36)+Object.values(both).map(m=>m.times[i][1].toFixed(1).padStart(9)).join(''))
-for(const [k,m] of Object.entries(both))console.log(`${k}: ${m.built[0]} shaders compiled in ${m.built[1].toFixed(0)} s of one core, ${m.found[0]} found finished in ${m.found[1].toFixed(2)} s`)
+for(const [k,m] of Object.entries(both))console.log(m.built[0]+m.found[0]===0?k+': no count of the shaders from inside the sandbox':`${k}: ${m.built[0]} shaders compiled in ${m.built[1].toFixed(0)} s of one core, ${m.found[0]} found finished in ${m.found[1].toFixed(2)} s`)
 // Somebody who changes the game and forgets the shaders hears of it here.
 if(both.after&&both.after.built[0]>both.after.found[0]*.05){console.log('Too many were not in the vault');process.exit(1)}
 process.exit(0)

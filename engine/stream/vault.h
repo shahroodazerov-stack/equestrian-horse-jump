@@ -25,9 +25,15 @@ struct VaultRow {
   Key key;
   u64 at;               // from the start of the file
   u32 packed, whole;    // equal: the block lies there as it is
-  u32 check, reserved;  // the first bits of the key of the unpacked block
+  u32 check;            // the first bits of the key of the unpacked block
+  u32 stride;           // above 1: the block was laid out in planes before it was packed, see lay()
 };
 static_assert(sizeof(VaultHead) == 64 && sizeof(VaultRow) == 40);
+// Numbers of four bytes hardly ever repeat as a whole, but their first bytes do, and their last ones are all
+// noise. Laid out in planes, first all first bytes, then all second ones, they become a quarter to a third smaller.
+enum class Form : u32 { Bytes = 1, Numbers = 4 };
+void lay(const u8* from, usize size, u32 stride, u8* to);    // into planes
+void unlay(const u8* from, usize size, u32 stride, u8* to);  // and back
 class Vault {
  public:
   // `data` stays where it is as long as the vault is asked. False if it is no whole vault.
@@ -53,7 +59,7 @@ class VaultMaker {
   VaultMaker& operator=(const VaultMaker&) = delete;
   ~VaultMaker();
   // The bytes are copied. The first answer to a key stays. False if there is no memory.
-  bool add(const Key&, const void* data, usize size);
+  bool add(const Key&, const void* data, usize size, Form form = Form::Bytes);
   u32 count() const { return rows; }
   // The finished file; it belongs to the maker until the next call. The same content gives the same
   // file, in whatever order it was added. Nothing if there is no memory.
@@ -64,6 +70,7 @@ class VaultMaker {
     Key key;
     u8* data;
     u32 size;
+    Form form;
   };
   Item* items = nullptr;
   u32 rows = 0, room = 0;

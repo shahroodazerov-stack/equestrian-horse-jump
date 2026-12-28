@@ -27,6 +27,7 @@ on Linux, `~/Library/Application Support/Showjumper` on macOS.
 
 ```sh
 npm ci && npm run build          # the game, into dist/
+npm run keep                     # for players: work that is done beforehand, needs Chromium
 cd desktop && npm install        # fetches Electron from its release page
 npm start                        # run from the repository
 npm run build -- win32 linux     # packages in desktop/out/

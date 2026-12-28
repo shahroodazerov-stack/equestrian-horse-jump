@@ -10,6 +10,7 @@
 // The lay turns over the whole body and a picture that is turned a little everywhere is torn. So there are 24
 // fixed directions, and between two of them hairs of both lie crosswise, as they do.
 import * as T from 'three'
+import {kept} from '../engine/kept'
 import {rand} from '../mesh'
 
 const N=512,cell=.00013,turns=24
@@ -17,6 +18,11 @@ const N=512,cell=.00013,turns=24
 let made:T.DataTexture|undefined
 export function shortHair(){
  if(made)return made
+ const t=made=new T.DataTexture(kept('short hair',hairs),N,N,T.RGFormat);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter
+ t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true
+ return t
+}
+function hairs(){
  const r=rand(5381),tone=new Float32Array(N*N).fill(-1),data=new Uint8Array(2*N*N).fill(128)
  for(let k=0;k<30000;k++){
   const thick=r(),long=30+38*r(),half=.42+.30*thick+.45*thick**12,x0=N*r(),y0=N*r(),lean=.17*(r()+r()-1),bow=.0018*(r()+r()-1),id=Math.floor(256*r())
@@ -33,9 +39,7 @@ export function shortHair(){
  }
  let mean=0,all=0;for(const v of tone)mean+=v;mean/=N*N;for(const v of tone)all+=(v-mean)**2;const k=.36/Math.sqrt(all/N/N)
  for(let i=0;i<N*N;i++)data[2*i]=Math.max(0,Math.min(255,Math.round(128+100*k*(tone[i]-mean))))
- const t=made=new T.DataTexture(data,N,N,T.RGFormat);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter
- t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true
- return t
+ return data
 }
 // Single hairs, seen from ahead (0), above (1) or the side (2). x how light a hair is against the others, y where
 // it glints, z which one it is from 0 to 1. A hair is drawn as wide as the lens can just tell apart: size_ counts how

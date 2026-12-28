@@ -7,13 +7,18 @@
 // lace: a net of foam (red), light gathered on the bed under such waves (green),
 // soft clouds (blue) and grain (alpha).
 import * as T from 'three'
+import {kept} from '../engine/kept'
 import {rand,clip} from '../mesh'
 
 let made:{waves:T.DataTexture,lace:T.DataTexture}|undefined
 const finish=(data:Uint8Array,n:number)=>{const t=new T.DataTexture(data as Uint8Array<ArrayBuffer>,n,n,T.RGBAFormat);t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;return t}
 export function waterSheets(){
  if(made)return made
- const n=512,m=n-1,q=rand(90210),h=new Float32Array(n*n),tau=2*Math.PI
+ const n=512,{wave,lace}=kept('water sheets',()=>sheets(n))
+ return made={waves:finish(wave,n),lace:finish(lace,n)}
+}
+function sheets(n:number){
+ const m=n-1,q=rand(90210),h=new Float32Array(n*n),tau=2*Math.PI
  // Waves with whole numbers of crests across the sheet, so that it tiles. They
  // run along x, most of them within forty degrees of it.
  for(let i=0;i<190;i++){
@@ -47,7 +52,7 @@ export function waterSheets(){
  }
  for(let o=0,cells=4,w=.5;o<5;o++,cells*=2,w*=.55){const v=new Float32Array(cells*cells);for(let i=0;i<v.length;i++)v[i]=q();for(let y=0;y<n;y++)for(let x=0;x<n;x++){const X=x/n*cells,Y=y/n*cells,a=Math.floor(X),b=Math.floor(Y),f=X-a,g=Y-b,u=f*f*(3-2*f),t=g*g*(3-2*g),c=(b+1)%cells*cells,d=(a+1)%cells;soft[y*n+x]+=w*((v[b*cells+a]*(1-u)+v[b*cells+d]*u)*(1-t)+(v[c+a]*(1-u)+v[c+d]*u)*t)}}
  const lace=new Uint8Array(4*n*n);for(let i=0;i<n*n;i++){lace[4*i]=clip(net[i])*255;lace[4*i+1]=clip(light[i]/4*.25)*255;lace[4*i+2]=clip((soft[i]-.28)/.5)*255;lace[4*i+3]=q()*255}
- return made={waves:finish(wave,n),lace:finish(lace,n)}
+ return {wave,lace}
 }
 // `sea(q,t,amp)` adds three sizes of waves that run with the wind. amp holds the
 // slope of the swell, the wavelets and the fine ripples. It returns the slope

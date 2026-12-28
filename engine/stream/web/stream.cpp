@@ -21,7 +21,7 @@ EQ_EXPORT u32 eq_vault_read(const Vault* v, const VaultRow* row, u8* to) { retur
 
 EQ_EXPORT VaultMaker* eq_vault_make() { return new (heap().alloc(sizeof(VaultMaker), 16)) VaultMaker; }
 EQ_EXPORT u32 eq_vault_add(VaultMaker* m, const char* name, u32 length, const u8* data, u32 size) {
-  return m->add(keyOf(name, length), data, size);
+  return m->add(keyOf(name, length), data, size, Form::Numbers);
 }
 // Where the file lies, and its size in `size`. It is there until the maker goes.
 EQ_EXPORT const u8* eq_vault_finish(VaultMaker* m, u32* size) {
