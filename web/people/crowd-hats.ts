@@ -9,6 +9,7 @@ import {cardRise,frontRow} from './crowd-acting'
 import {ringLight} from './crowd-light'
 import {neckAt} from './crowd-necks'
 import {pairFrom,type Guest} from './crowd-parties'
+import {crownOf} from './crowd-scans'
 import {myLike,restCode,restGL,seatFirst} from './crowd-rest'
 import {coolness,indoors,placeOf,type Hat,type HatKind} from './crowd-wardrobe'
 
@@ -85,12 +86,12 @@ export function hatsOf(list:Guest[],c?:Course):{kinds:HatKind[],worn:Worn[]}{
  // Against the sun nobody needs one after dark, and a cap comes off in a hall.
  const share=(h:Hat)=>h.share*(h.kind==='visor'?night||roof?0:1:h.kind==='boater'?night?.35:1:flat(h.kind)?(roof?.45:night?.75:1):1)*(h.kind==='visor'&&coolness(c)>1.6?.3:1)
  for(const g of list){
-  if(g.job||g.gear||g.under||g.who===undefined||!bare[g.sheet].includes(g.who)||g.sheet==='rail'&&g.who>=pairFrom)continue
-  let r=own(g,1);const child=small[g.sheet].includes(g.who)
+  if(g.scan?g.job||g.gear||g.wears?.includes('cap'):g.job||g.gear||g.under||g.who===undefined||!bare[g.sheet].includes(g.who)||g.sheet==='rail'&&g.who>=pairFrom)continue
+  let r=own(g,1);const child=!g.scan&&small[g.sheet].includes(g.who!)
   for(const [k,h] of hats.entries()){
-   const w=share(h)*(child?flat(h.kind)?1.3:.55:1)*(formal[g.sheet].includes(g.who)&&flat(h.kind)?0:1)/.62// six in ten come without a hat of their own
+   const w=share(h)*(child?flat(h.kind)?1.3:.55:1)*(!g.scan&&formal[g.sheet].includes(g.who!)&&flat(h.kind)?0:1)/(g.scan?1:.62)// six in ten come without a hat of their own
    if(r>=w){r-=w;continue}
-   const [a,b]=h.dye[floor(h.dye.length*own(g,2))];worn.push({guest:g,kind:k,a,b});break
+   const [a,b]=h.dye[floor(h.dye.length*own(g,2))];worn.push({guest:g,kind:k,a,b});g.hatted=h.kind!=='visor';break
   }
  }
  return {kinds,worn}
@@ -107,10 +108,10 @@ export function hats(sc:T.Object3D,all:Guest[],course:Course|undefined,low:boole
  const of=new Int32Array(all.length).fill(-1),order=new Map(all.map((g,i)=>[g,i]))
  worn.forEach(({guest:p,kind,a,b},i)=>{
   const seated=p.sheet==='seated',v=(.80+.22*part(p.phase*5.3))*p.shade
-  place.set([p.x,p.y,p.z,p.yaw],i*4);trait.set([p.who!,p.phase,(p.mirror?-1:1)*p.size,p.follow??1],i*4)
+  place.set([p.x,p.y,p.z,p.yaw],i*4);trait.set([p.who??0,p.phase,(p.mirror?-1:1)*p.size,p.follow??1],i*4)
   cell.set([neckAt[p.sheet],seated?128/118:128/131,seated?176/118:256/131,seated?1:0],i*4)
   tone.setHex(a);dyeA.set([tone.r*v,tone.g*v,tone.b*v,flat(kinds[kind])?1:0],i*4);tone.setHex(b);dyeB.set([tone.r*v,tone.g*v,tone.b*v,p.phase],i*4)
-  hold.set([kind,size[p.sheet][p.who!],p.tilt,(p.near?1:0)+(p.behind?2:0)+restCode(p)],i*4);box.expandByPoint(at_.set(p.x,p.y,p.z));of[order.get(p)!]=i
+  hold.set([kind,p.scan?crownOf(p.scan):size[p.sheet][p.who!],p.tilt,(p.near?1:0)+(p.behind?2:0)+restCode(p)],i*4);box.expandByPoint(at_.set(p.x,p.y,p.z));of[order.get(p)!]=i
  })
  const common=`
  attribute vec4 dyeA,dyeB,hold;attribute vec3 shapeB,turnA,turnB;attribute vec2 zone;attribute float slot;varying vec3 slope_,on_;varying vec4 dyeA_,dyeB_;`

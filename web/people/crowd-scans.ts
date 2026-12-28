@@ -1,0 +1,211 @@
+// People who were scanned: eight men and women from life, with the folds of their own clothes and their own faces.
+// They work in the ring and sit where a rider comes past close by. They have the skeleton of the public
+// (crowd-pack.ts), so they take their bearing, their acting and their row of the stage from there. Only the skin is
+// another one, and that is one more draw for all of them together. Models: docs/assets.md. Made by
+// tools/assets/people/scans.py and scans.mjs.
+import * as T from 'three'
+import {picture} from '../view/textures'
+import {Company,order} from './crowd-company'
+import {at as hatAt,line} from './crowd-hats'
+import {crowdLight,crowdLit} from './crowd-light'
+import {bones,carrier} from './crowd-pack'
+
+const {max,min,hypot,abs,sin,cos,PI}=Math
+export const scanNames=['eric','carla','claudia','sophia','nathan','manuel','kana','shorts'] as const
+export type ScanName=(typeof scanNames)[number]
+// What they can have on or in the hand. Each is made to the measure of whoever wears it.
+export const wearable=['cap','glasses','headset','badge','radio','phone','cup'] as const
+export type Wear=(typeof wearable)[number]
+type V3=[number,number,number]
+type Row={name:ScanName,light:[number,number,number],joints:number[],crown:[number,number,number,number],eyes:[number,number,number,number],nod:number,tall:number,corners:number,shape:[number,number][],levels:[number,number][]}
+type Scan=Row&{layer:number,position:Int16Array,slope:Int8Array,uv:Uint16Array,limb:Uint8Array,pull:Uint8Array,index:Uint16Array[]}
+// The bearing of somebody of the public on the body of a scan. `bind` is where the joints lie in the scan as it was
+// taken, `fit` turns each part of it to where it lies on ours at rest, `joints` are the places it has then.
+export type ScanFrame={joints:Float32Array,bind:Float32Array,fit:Float32Array,turns:Float32Array,poses:Int16Array,floor:number,scan:number}
+let unit=20000,pictures:T.Texture[]=[]
+const scans:Scan[]=[]
+export const scanOf=(key:string)=>{const m=/^scan-([a-z]+)/.exec(key);return m?scans.findIndex(s=>s.name===m[1]):-1}
+// How large a hat has to be.
+export const crownOf=(n:ScanName)=>scans.find(s=>s.name===n)?.crown[3]??1
+export async function loadScans(){
+ if(scans.length)return
+ const [file,tiles,worn]=await Promise.all([fetch('./crowd/scans.bin'),picture('crowd/scans',{srgb:true,layers:scanNames.length,anisotropy:8,share:true}),picture('crowd/scans-worn',{layers:scanNames.length,anisotropy:4,share:true})]);if(!file.ok)throw Error('no scans')
+ const b=await file.arrayBuffer(),n=new DataView(b).getUint32(0,true),head=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))) as {unit:number,people:Row[]},from=4+n;unit=head.unit;pictures=[tiles,worn]
+ head.people.forEach((r,layer)=>{const [p,s,u,j,k]=r.shape;scans.push({...r,layer,position:new Int16Array(b,from+p[0],p[1]),slope:new Int8Array(b,from+s[0],s[1]),uv:new Uint16Array(b,from+u[0],u[1]),limb:new Uint8Array(b,from+j[0],j[1]),pull:new Uint8Array(b,from+k[0],k[1]),index:r.levels.map(l=>new Uint16Array(b,from+l[0],l[1]))})})
+}
+
+// ---------------------------------------------------------------- the skeleton
+const sub=(a:V3,b:V3):V3=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],cross=(a:V3,b:V3):V3=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a:V3,b:V3)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],unit_=(a:V3):V3=>{const l=hypot(...a)||1;return [a[0]/l,a[1]/l,a[2]/l]},plus=(a:V3,b:V3,k=1):V3=>[a[0]+k*b[0],a[1]+k*b[1],a[2]+k*b[2]]
+const turn=(q:T.Quaternion,v:V3):V3=>{const p=new T.Vector3(...v).applyQuaternion(q);return [p.x,p.y,p.z]}
+const swing=(a:V3,b:V3)=>new T.Quaternion().setFromUnitVectors(new T.Vector3(...unit_(a)),new T.Vector3(...unit_(b)))
+const joint=(J:ArrayLike<number>,b:number):V3=>[J[b*3],J[b*3+1],J[b*3+2]]
+const B=Object.fromEntries(bones.map((b,i)=>[b,i]))
+// A hand: along the fingers, out of the palm, and to the side of the thumb.
+export function handOf(J:ArrayLike<number>,side:0|1){
+ const h=joint(J,B.hand_l+side),x=unit_(sub(joint(J,B.fingers_l+side),h)),t=sub(joint(J,B.thumb_l+side),h),z=unit_(plus(t,x,-dot(t,x))),y=side?cross(z,x):cross(x,z)
+ return {at:h,x,y,z}
+}
+type Donor={joints:Float32Array,turns:Float32Array,poses:Int16Array}
+// Several of the public lend their poses: the first who knows one gives it.
+export function frameOf(scan:number,donors:Donor[],names:number):ScanFrame{
+ const s=scans[scan],bind=Float32Array.from(s.joints),D=donors[0].joints,C=bones.map(()=>new T.Quaternion()),to=(J:ArrayLike<number>,a:number,b:number)=>sub(joint(J,b),joint(J,a))
+ for(const e of [0,1] as const){
+  const [up,low,hand,fingers,tips,thumb,thigh,calf]=['upperarm','lowerarm','hand','fingers','tips','thumb','thigh','calf'].map(n=>B[n+'_l']+e)
+  C[up]=swing(to(bind,up,low),to(D,up,low));C[low]=swing(turn(C[up],to(bind,low,hand)),to(D,low,hand)).multiply(C[up])
+  const a=handOf(bind,e),b=handOf(D,e),m=(h:typeof a)=>new T.Matrix4().makeBasis(new T.Vector3(...h.x),new T.Vector3(...h.y).multiplyScalar(e?1:-1),new T.Vector3(...h.z))
+  C[hand]=new T.Quaternion().setFromRotationMatrix(m(b)).multiply(new T.Quaternion().setFromRotationMatrix(m(a)).invert());C[fingers]=C[tips]=C[thumb]=C[hand]
+  C[thigh]=swing(to(bind,thigh,calf),to(D,thigh,calf));C[calf]=swing(turn(C[thigh],to(bind,calf,calf+2)),to(D,calf,calf+2)).multiply(C[thigh])
+ }
+ C[B.head].setFromAxisAngle(new T.Vector3(0,0,1),s.nod)
+ const joints=new Float32Array(78),fit=new Float32Array(104);joints.set(joint(D,0))
+ bones.forEach((_,b)=>{const u=carrier[b];if(u>=0)joints.set(plus(joint(joints,u),turn(C[u],to(bind,u,b))),b*3);C[b].toArray(fit,b*4)})
+ let floor=0;for(let i=0;i<s.corners;i++){const b=s.limb[i*4];if(b!==B.foot_l&&b!==B.foot_r)continue;floor=min(floor,joints[b*3+1]+s.position[i*4+1]/unit-bind[b*3+1])}
+ const poses=new Int16Array(names).fill(-1),turns:number[]=[]
+ for(let k=0;k<names;k++)for(const d of donors)if(d.poses[k]>=0){poses[k]=turns.length/104;turns.push(...d.turns.subarray(d.poses[k]*104,d.poses[k]*104+104));break}
+ return {joints,bind,fit,turns:Float32Array.from(turns),poses,floor,scan}
+}
+
+// ---------------------------------------------------------------- what they have on
+type Piece={position:number[],slope:number[],tone:number[],limb:number[],index:number[]}
+const [plain,glossy,first,second]=[1,2,3,4]
+// A picture has no part in these: each corner has a colour, and `code` says whether it is that of the thing or the one a person has chosen.
+function piecesOf(s:Scan):Record<Wear,Piece>{
+ const J=s.joints,[fx,fy,fz,size]=s.crown
+ const add=(o:Piece,g:T.BufferGeometry,bone:number,colour:number|((p:V3,uv:T.Vector2)=>[number,number]),code=plain)=>{
+  if(!g.attributes.normal)g.computeVertexNormals();const base=o.position.length/3,p=g.attributes.position,n=g.attributes.normal,u=g.attributes.uv,uv=new T.Vector2()
+  for(let i=0;i<p.count;i++){const at:V3=[p.getX(i),p.getY(i),p.getZ(i)];o.position.push(...at);o.slope.push(n.getX(i),n.getY(i),n.getZ(i));if(u)uv.set(u.getX(i),u.getY(i));const [c,k]=typeof colour==='number'?[colour,code]:colour(at,uv);o.tone.push(c>>16&255,c>>8&255,c&255,k*50);o.limb.push(bone)}
+  const x=g.index;for(let i=0;i<(x?x.count:p.count);i++)o.index.push(base+(x?x.getX(i):i))
+  // The scan holds its head as it did on that day.
+  if(bone===B.head&&s.nod){const [hx,hy]=joint(J,B.head),c=cos(s.nod),d=-sin(s.nod);for(let i=base;i<o.position.length/3;i++)for(const [l,ox,oy] of [[o.position,hx,hy],[o.slope,0,0]] as const){const u=l[i*3]-ox,v=l[i*3+1]-oy;l[i*3]=ox+u*c-v*d;l[i*3+1]=oy+u*d+v*c}}
+ }
+ const piece=():Piece=>({position:[],slope:[],tone:[],limb:[],index:[]}),out=Object.fromEntries(wearable.map(w=>[w,piece()])) as Record<Wear,Piece>
+ const basis=(x:V3,y:V3,z:V3,at:V3)=>new T.Matrix4().makeBasis(new T.Vector3(...x),new T.Vector3(...y),new T.Vector3(...z)).setPosition(...at)
+ const pipe=(way:V3[],r:number,n=6,seg=2*way.length)=>new T.TubeGeometry(new T.CatmullRomCurve3(way.map(p=>new T.Vector3(...p))),seg,r,n)
+ // How far the body comes out at a height and a side: forward, or to the right.
+ const at=(i:number):V3=>[s.position[i*4]/unit,s.position[i*4+1]/unit,s.position[i*4+2]/unit],trunk=new Set([B.pelvis,B.spine_01,B.spine_02,B.spine_03,B.clavicle_l,B.clavicle_r,B.neck_01]),faces:[V3,V3,V3][]=[],l=s.index[1]
+ for(let i=0;i<l.length;i+=3)if([0,1,2].every(k=>trunk.has(s.limb[l[i+k]*4])))faces.push([at(l[i]),at(l[i+1]),at(l[i+2])])
+ const reach=(y:number,c:number,way:0|2,side=1)=>{const o=way?0:2;let far=0;for(const [a,b,d] of faces){const x1=b[1]-a[1],y1=b[o]-a[o],x2=d[1]-a[1],y2=d[o]-a[o],n=x1*y2-x2*y1;if(abs(n)<1e-9)continue;const u=((y-a[1])*y2-(c-a[o])*x2)/n,v=((c-a[o])*x1-(y-a[1])*y1)/n;if(u>=-.01&&v>=-.01&&u+v<=1.01)far=max(far,side*(a[way]+u*(b[way]-a[way])+v*(d[way]-a[way])))}return far}
+ // The cap: the same shape as on the heads of the public.
+ {const rings=[0,.14,.27,.34,.42,.55,.60,line,.67,.78,.90,1],n=22,g=new T.BufferGeometry(),p:number[]=[],uv:number[]=[],index:number[]=[]
+  rings.forEach((t,i)=>{for(let j=0;j<=n;j++){const q=j/n*2*PI,[x,y,z]=hatAt('cap',t,q);p.push(fx+x*size,fy+y*size,fz+z*size);uv.push(t,cos(q));if(i&&j<n){const a=(i-1)*(n+1)+j,b=a+1,c=a+n+1;index.push(a,b,c,b,c+1,c)}}})
+  g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(index);add(out.cap,g,B.head,(_,u)=>[0xffffff,u.x>line?second:first])
+  const knob=new T.SphereGeometry(.007,8,5,0,2*PI,0,PI/2);knob.scale(1,.6,1);knob.translate(fx+hatAt('cap',0,0)[0]*size,fy+hatAt('cap',0,0)[1]*size-.001,fz);add(out.cap,knob,B.head,0xffffff,second)}
+ // Dark glasses. They follow the brow, a finger before the eyes.
+ {const [ex,y,ez,apart]=s.eyes,rim=0x16171a,bow=(c:number)=>ex+.013-.055*(c/.060)**2*.45
+  for(const e of [-1,1]){
+   const g=new T.BufferGeometry(),p:number[]=[],index:number[]=[],n=18;p.push(bow(apart),y,ez+e*apart)
+   for(const r of [.55,1])for(let j=0;j<n;j++){const q=j/n*2*PI,u=cos(q),v=sin(q),k=r/(abs(u)**3.2+abs(v)**3.2)**(1/3.2),a=u*k*.0245,b=v*k*(.0195+.0025*u*e*-1);p.push(bow(apart+a*1)-.006*(v*k)**2,y-.001+b,ez+e*(apart+a))}
+   for(let j=0;j<n;j++){const a=1+j,b=1+(j+1)%n;index.push(0,a,b,a,a+n,b,b,a+n,b+n)}if(e<0)for(let i=0;i<index.length;i+=3)[index[i],index[i+1]]=[index[i+1],index[i]]
+   g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(index);g.computeVertexNormals();add(out.glasses,g,B.head,0x0b0c0e,glossy)
+   const edge=apart+.0245,outer:V3=[bow(edge),y+.007,ez+e*edge],ear:V3=[fx-.010,y+.004,fz+e*.079*size];add(out.glasses,pipe([outer,[(outer[0]*2+ear[0])/3,y+.007,(outer[2]+2*ear[2])/3],ear,[ear[0]-.022,y-.014,ear[2]*.98]],.0021,5,8),B.head,rim)
+  }
+  add(out.glasses,pipe([[bow(apart-.0245),y+.006,ez-apart+.0245],[bow(0)+.001,y+.009,ez],[bow(apart-.0245),y+.006,ez+apart-.0245]],.0022,5,5),B.head,rim)}
+ // A headset for whoever talks to the control van: one ear covered, one ear free, the microphone at the corner of the mouth.
+ {const y=s.eyes[1]-.012,half=.088*size,top=fy+.176*size,g=pipe([[fx-.012,y+.02,fz+half],[fx-.012,y+.085*size,fz+half*.93],[fx-.010,top,fz],[fx-.012,y+.085*size,fz-half*.93],[fx-.012,y+.02,fz-half]],.0055,6,18);add(out.headset,g,B.head,0x17181b)
+  for(const e of [-1,1]){const c=new T.CylinderGeometry(e>0?.034:.018,e>0?.036:.020,.020,14);c.rotateX(PI/2);c.translate(fx-.014,y,fz+e*(half+.002));add(out.headset,c,B.head,e>0?0x1d1f22:0x2a2c30)}
+  const mouth=s.eyes[1]-.072;add(out.headset,pipe([[fx-.004,y-.02,fz+half+.006],[fx+.050,mouth+.012,fz+half*.84],[fx+.086*size,mouth,fz+.030]],.0021,5,10),B.head,0x17181b);const m=new T.SphereGeometry(.009,8,6);m.translate(fx+.088*size,mouth,fz+.028);add(out.headset,m,B.head,0x0e0f10)}
+ // A pass on a ribbon. It hangs on the chest and swings with it.
+ {const neck=joint(J,B.neck_01),low=joint(J,B.spine_03)[1]+.03,on=(y:number,z:number)=>max(reach(y,z,0),reach(y,z+.008,0),reach(y,z-.008,0))+.0045,n=9
+  for(const e of [-1,1]){const g=new T.BufferGeometry(),p:number[]=[],index:number[]=[];for(let i=0;i<n;i++){const t=i/(n-1),y=neck[1]-.035+(low-neck[1]+.035)*t,z=e*(.066*(1-t)**.8+.005),x=on(y,z);p.push(x,y,z-.0065,x,y,z+.0065);if(i){const a=2*i-2;index.push(a,a+2,a+1,a+1,a+2,a+3)}}
+   for(let i=2;i<n-1;i++){const k=i*6,x=max(p[k],(p[k-6]+p[k+6])/2);p[k]=p[k+3]=x}g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(index);add(out.badge,g,B.spine_03,0xffffff,second)}
+  const x=max(on(low-.01,0),on(low-.06,.02),on(low-.06,-.02),on(low-.11,0)),card=new T.BoxGeometry(.003,.118,.082),head=new T.BoxGeometry(.004,.034,.0825);card.translate(x+.002,low-.060,0);head.translate(x+.002,low-.020,0);add(out.badge,card,B.spine_03,0xe9e8e3);add(out.badge,head,B.spine_03,0x2c3440)}
+ // A radio on the belt behind the right hip, where the arm does not meet it.
+ {const y=joint(J,B.pelvis)[1]+.09,z=.095,x=min(-.06,-reach(y,z,0,-1),-reach(y-.05,z,0,-1)),g=new T.BoxGeometry(.034,.115,.056);g.translate(x-.017,y-.015,z);add(out.radio,g,B.pelvis,0x191b1e);const a=new T.CylinderGeometry(.004,.0055,.11,6);a.translate(x-.017,y+.095,z+.018);add(out.radio,a,B.pelvis,0x101113)}
+ {const h=handOf(J,1),g=new T.BoxGeometry(.150,.0085,.073),m=basis(h.x,h.y,h.z,plus(plus(h.at,h.x,.088),h.y,.022));g.applyMatrix4(m);add(out.phone,g,B.hand_r,0x121316,glossy)
+  const c=new T.CylinderGeometry(.041,.030,.112,14,1,true),lid=new T.CylinderGeometry(.043,.043,.010,14);lid.translate(0,.058,0);const grip=basis(h.x,h.z,cross(h.x,h.z),plus(plus(h.at,h.x,.085),h.y,.046));for(const [q,k] of [[c,0xf2f0ea],[lid,0x2a2522]] as const){q.applyMatrix4(grip);add(out.cup,q,B.hand_r,k)}}
+ return out
+}
+
+// ---------------------------------------------------------------- the draw
+const posed=`
+ uniform highp sampler2D stage;
+ #define SLOT(i) texelFetch(stage,ivec2(i,slot_),0)
+ attribute vec4 limb,pull,tone;
+ varying vec3 at_,rest_,slope_;varying vec2 on_;varying vec4 around,tone_;flat varying int slot_;flat varying float layer_;
+ vec3 posed(){
+  slot_=int(getIndirectIndex(gl_DrawID));vec4 set_=SLOT(54);on_=uv;tone_=vec4(tone.rgb,floor(tone.a*255./50.+.5));
+  rest_=position*UNIT;vec4 q=vec4(0.),d=vec4(0.),lead=SLOT(int(limb.x+.5)*2);vec3 mean_=vec3(0.);
+  for(int i=0;i<4;i++){float w=pull[i];if(w<=0.)continue;int b=int(limb[i]+.5);b=b>25?68+2*(b-26):2*b;vec4 a=SLOT(b),e=SLOT(b+1);float s=dot(a,lead)<0.?-w:w;q+=a*s;d+=e*s;mean_+=w*(rest_+2.*cross(a.xyz,cross(a.xyz,rest_)+a.w*rest_)+2.*(a.w*e.xyz-e.w*a.xyz+cross(a.xyz,e.xyz)));}
+  float l=1./length(q);q*=l;d*=l;vec3 p=rest_+2.*cross(q.xyz,cross(q.xyz,rest_)+q.w*rest_)+2.*(q.w*d.xyz-d.w*q.xyz+cross(q.xyz,d.xyz));
+  // A common screw keeps a limb thick and blows up the joint, the mean of the bones does the opposite. Cloth lies between.
+  p=mix(p,mean_,.55);vec3 n=normal+2.*cross(q.xyz,cross(q.xyz,normal)+q.w*normal);
+  at_=p;vec4 place=SLOT(52);float s=sin(place.w),c=cos(place.w),size=SLOT(53).w;p.xz*=SLOT(58).w;
+  slope_=vec3(s,0.,c)*n.x+vec3(0.,n.y,0.)+vec3(-c,0.,s)*n.z*sign(size);layer_=set_.x;
+  around=vec4(set_.z,set_.w,p.y,distance(cameraPosition,place.xyz));
+  return place.xyz+abs(size)*(vec3(s,0.,c)*p.x+vec3(0.,p.y,0.))+size*vec3(-c,0.,s)*p.z;
+ }`
+const vertex=(s:T.WebGLProgramParametersWithUniforms,stage:{value:T.DataTexture})=>{
+ s.uniforms.stage=stage
+ s.vertexShader=s.vertexShader.replace('#include <batching_pars_vertex>','#include <batching_pars_vertex>\n'+posed.replace('UNIT',(32767/unit).toFixed(7)))
+  .replace('#include <batching_vertex>','mat4 batchingMatrix=mat4(1.);').replace('#include <begin_vertex>','vec3 transformed=posed();').replace('#include <beginnormal_vertex>','vec3 objectNormal=vec3(0.,1.,0.);')
+  .replace('#include <shadowmap_vertex>','#ifdef USE_SHADOWMAP\nworldPosition.xyz+=.018*normalize(slope_);\n#endif\n#include <shadowmap_vertex>')
+}
+export type Scanned=ReturnType<typeof scanned>
+// `present` are the scans that come, each by its number.
+export function scanned(present:number[],stage:{value:T.DataTexture},slots:number,live:Record<string,{value:unknown}>,wet:boolean){
+ const team=present.map(i=>scans[i]),things=team.map(piecesOf),corners=team.reduce((n,s,i)=>n+s.corners+wearable.reduce((m,w)=>m+things[i][w].limb.length,0),0)
+ const position=new Int16Array(corners*4),slope=new Int8Array(corners*4),uv=new Uint16Array(corners*2),limb=new Uint8Array(corners*4),pull=new Uint8Array(corners*4),tone=new Uint8Array(corners*4),index:number[]=[],runs:{levels:[number,number][],things:Partial<Record<Wear,[number,number]>>}[]=[];let v=0
+ for(const [i,s] of team.entries()){
+  position.set(s.position,v*4);slope.set(s.slope,v*4);uv.set(s.uv,v*2);limb.set(s.limb,v*4);pull.set(s.pull,v*4)
+  const run:(typeof runs)[number]={levels:s.index.map(l=>{const from=index.length;for(const k of l)index.push(k+v);return [from*4,l.length]}),things:{}};v+=s.corners
+  for(const w of wearable){const o=things[i][w],n=o.limb.length,from=index.length;for(let k=0;k<n;k++){for(let e=0;e<3;e++){position[(v+k)*4+e]=Math.round(o.position[k*3+e]*unit);slope[(v+k)*4+e]=Math.round(o.slope[k*3+e]*127)}limb[(v+k)*4]=o.limb[k];pull[(v+k)*4]=255}tone.set(o.tone,v*4);for(const k of o.index)index.push(k+v);run.things[w]=[from*4,o.index.length];v+=n}
+  runs.push(run)
+ }
+ const g=new T.BufferGeometry(),one=(a:T.TypedArray,step:number,items:number,normal:boolean)=>new T.InterleavedBufferAttribute(new T.InterleavedBuffer(a,step),items,0,normal)
+ g.setAttribute('position',one(position,4,3,true));g.setAttribute('normal',one(slope,4,3,true));g.setAttribute('uv',new T.BufferAttribute(uv,2,true));g.setAttribute('limb',new T.BufferAttribute(limb,4));g.setAttribute('pull',new T.BufferAttribute(pull,4,true));g.setAttribute('tone',new T.BufferAttribute(tone,4,true));g.setIndex(new T.BufferAttribute(new Uint32Array(index),1))
+ g.boundingSphere=new T.Sphere(new T.Vector3(),1e4);g.boundingBox=new T.Box3(new T.Vector3(-1e4,-1e4,-1e4),new T.Vector3(1e4,1e4,1e4))
+ const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.85,side:T.DoubleSide}),means=team.map(s=>s.light.map(l=>{const y=(l+16)/116;return max(.012,l>8?y**3:l/903.3)}))
+ const mean=new Float32Array(scanNames.length*3).fill(.2);team.forEach((s,i)=>mean.set(means[i],s.layer*3));const crowns=scanNames.map(()=>new T.Vector4()),polls=scanNames.map(()=>new T.Vector3());team.forEach(s=>{crowns[s.layer].set(...s.crown);polls[s.layer].set(s.joints[15],s.joints[16],s.nod)})
+ m.onBeforeCompile=s=>{
+  vertex(s,stage);Object.assign(s.uniforms,live,{tiles:{value:pictures[0]},worn:{value:pictures[1]},mean:{value:mean},crown:{value:crowns},poll:{value:polls}})
+  s.fragmentShader=`
+ #define SLOT(i) texelFetch(stage,ivec2(i,slot_),0)
+ uniform highp sampler2D stage;uniform mediump sampler2DArray tiles,worn;uniform float grain,mean[${scanNames.length*3}];uniform vec4 crown[${scanNames.length}];uniform vec3 poll[${scanNames.length}];
+ varying vec3 at_,rest_,slope_;varying vec2 on_;varying vec4 tone_;flat varying int slot_;flat varying float layer_;float skin_,gloss_,shut_;
+ float grit(vec2 p){return fract(52.9829189*fract(dot(p+grain,vec2(.06711056,.00583715))));}
+${crowdLight}
+ float hides(vec3 p,vec3 n,vec3 a,vec3 b,float r){vec3 k=b-a,d=a+k*clamp(dot(p-a,k)/max(1e-5,dot(k,k)),0.,1.)-p;float l=length(d);return max(0.,dot(n,d)/l)*min(1.,r/l)*smoothstep(r*1.02,r*1.45,l)*smoothstep(.42,.10,l);}
+`+s.fragmentShader.replace('#include <map_fragment>',`
+  vec4 how=SLOT(55),own=SLOT(64);if(how.x<1.&&grit(gl_FragCoord.xy)>=how.x)discard;
+  int me=int(layer_+.5);vec3 c_=texture(tiles,vec3(on_,layer_)).rgb,cloth=texture(worn,vec3(on_,layer_)).rgb;float code=tone_.w;skin_=0.;gloss_=0.;
+  if(code<.5){
+   // Under a cap there is no hair, or it would come through.
+   if(SLOT(66).w>.5){vec3 o=poll[me];vec2 h=rest_.xy-o.xy;float c=cos(o.z),d=sin(o.z);if(o.y+h.x*d+h.y*c>crown[me].y+.0835*crown[me].w)discard;}
+   float l=dot(c_,vec3(.2126,.7152,.0722)),top_=mod(floor(own.w/2.),2.),low_=mod(own.w,2.);
+   // Another colour of the same cloth. The folds and the wear of the picture stay, a dark cloth shows them less.
+   c_=mix(c_,SLOT(53).rgb*clamp(l/mean[me*3],.15,2.4),cloth.r*top_);c_=mix(c_,own.rgb*clamp(l/mean[me*3+1],.15,2.4),cloth.g*low_);
+   // And another colour of hair, for whoever has a double farther along the row.
+   vec4 mane=SLOT(65);c_=mix(c_,mane.rgb*clamp(l/mean[me*3+2],.25,2.6),cloth.b*mane.a);
+   float covered=max(cloth.r,max(cloth.g,cloth.b));skin_=(1.-covered)*smoothstep(1.25,1.7,c_.r/max(c_.b,.01));gloss_=(1.-covered)*.35;
+  }else if(code<1.5)c_=tone_.rgb*tone_.rgb;
+  else if(code<2.5){c_=tone_.rgb*tone_.rgb;gloss_=1.;}
+  else c_=code<3.5?SLOT(66).rgb:SLOT(67).rgb;
+  diffuseColor.rgb=mix(c_,vec3(dot(c_,vec3(.2126,.7152,.0722))),.08*smoothstep(18.,75.,around.w))*SLOT(54).y;
+  vec3 lean_=normalize(slope_);{vec4 pl=SLOT(52);float s=sin(pl.w),c=cos(pl.w),f=sign(SLOT(53).w);vec3 n=vec3(lean_.x*s+lean_.z*c,lean_.y,f*(-lean_.x*c+lean_.z*s));
+   vec4 e0=SLOT(58),w0=SLOT(59),e1=SLOT(60),w1=SLOT(61),h0=SLOT(62);shut_=(1.-.75*hides(at_,n,e0.xyz,w0.xyz,.046))*(1.-.75*hides(at_,n,e1.xyz,w1.xyz,.046))*(1.-.5*hides(at_,n,h0.xyz,h0.xyz+vec3(0.,.02,0.),.105)*step(at_.y,h0.y-.06));}
+  ahead_=smoothstep(.14,.34,at_.x)*smoothstep(-.02,.12,at_.y);`)
+   .replace('#include <roughnessmap_fragment>',`float roughnessFactor=gloss_>.9?.16:mix(.88,.56,max(skin_,gloss_));${wet?'{float w_=SLOT(56).w*(.36+.64*clamp(lean_.y*1.4+.25,0.,1.));diffuseColor.rgb*=1.-.45*w_*(1.-.6*skin_);roughnessFactor*=1.-.4*w_;}':''}`)
+   .replace('#include <normal_fragment_maps>','normal=normalize((viewMatrix*vec4(lean_,0.)).xyz);if(tone_.w>.5&&dot(normal,vViewPosition)<0.)normal=-normal;')
+   .replace('#include <aomap_fragment>',`#include <aomap_fragment>
+  ${crowdLit}
+  #if NUM_DIR_LIGHTS>0
+  reflectedLight.directDiffuse*=vec3(1.)+vec3(.34,.07,-.02)*skin_*exp(-5.*max(0.,dot(normal,directionalLights[0].direction)));
+  #endif
+  reflectedLight.indirectDiffuse*=shut_;reflectedLight.indirectSpecular*=shut_;`)
+ }
+ m.customProgramCacheKey=()=>'crowd-scan'+wet
+ const most=slots*(1+wearable.length),mesh=new Company(g,m,most);mesh.name='Scanned people';mesh.frustumCulled=false;mesh.matrixAutoUpdate=false;mesh.receiveShadow=mesh.castShadow=true;mesh.visible=false
+ const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});depth.onBeforeCompile=s=>vertex(s,stage);depth.customProgramCacheKey=()=>'crowd-scan-shadow';mesh.customDepthMaterial=depth
+ const ids=[mesh._indirectTexture,order(most)],starts=[mesh._multiDrawStarts,new Int32Array(most)],counts=[mesh._multiDrawCounts,new Int32Array(most)],shown=[0,0]
+ const use=(pass:0|1)=>{mesh._multiDrawStarts=starts[pass];mesh._multiDrawCounts=counts[pass];mesh._multiDrawCount=shown[pass];mesh._indirectTexture=ids[pass]}
+ mesh.onBeforeRender=()=>use(0);g.addEventListener('dispose',()=>{for(const t of [...ids,mesh._matricesTexture])t.dispose();depth.dispose()})
+ return {mesh,layer:(i:number)=>team[i].layer,crown:(i:number)=>team[i].crown,use,
+  begin(pass:0|1){shown[pass]=0},
+  // Whoever is beside the lens has every triangle. The things are small and go with the first two levels.
+  draw(pass:0|1,row:number,i:number,level:0|1|2,has:readonly Wear[]){
+   let tri=0;const r=runs[i],one=([from,n]:[number,number])=>{const k=shown[pass];if(k>=most)return;(ids[pass].image.data as unknown as Uint32Array)[k]=row;starts[pass][k]=from;counts[pass][k]=n;shown[pass]++;tri+=n/3}
+   one(r.levels[level]);for(const w of has)if(level<2||w==='cap')one(r.things[w]!);return tri
+  },
+  end(pass:0|1){ids[pass].needsUpdate=true;if(!pass)mesh.visible=shown[0]>0;return shown[pass]},
+  fill(r:T.WebGLRenderer){for(const t of pictures)r.initTexture(t)}}
+}
