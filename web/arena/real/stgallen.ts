@@ -250,8 +250,8 @@ function beyond(s:Stage){
   for(let i=0;i+1<edge.length;i++){const e=edge[i],g=edge[i+1];b.quad(dark,at(e,22.2,.5),at(g,22.2,.5),at(g,23.6,.7),at(e,23.6,.7));b.quad(paint('sheet',0x8d9396),at(e,23.6,.7),at(g,23.6,.7),f.at(g[0]*.8,25.2,g[1]-20),f.at(e[0]*.8,25.2,e[1]-20))}
   if(!low)for(let i=0;i<26;i++){const u=-half+8+i*4.6;b.pipe(P.zinc(),[f.at(u,23.4,4.4),f.at(u,25.6+.8*lot([i,1,1],2),4.4)],.06,4)}
   // On the edge of its roof the name, in thin silver letters as high as a man can reach twice, set so wide apart that one reads it letter by letter.
-  if(!low){print.cut=true;const n=print.face('stadium',1024,60,(c,w_,h)=>{c.clearRect(0,0,w_,h);c.fillStyle='#c9ced2';c.textAlign='center';c.textBaseline='alphabetic';c.font=`italic 500 ${h*.92}px "Archivo Variable",Archivo,sans-serif`;[...'gründenmoos'].forEach((q,i)=>c.fillText(q,w_*(i+.5)/11,h*.74))}),u0=-w*.72,u1=w*.70;
-   print.quad(f.at(u0,22.0,o+.3),f.at(u1,22.0,o+.3),f.at(u1,25.2,o+.3),f.at(u0,25.2,o+.3),n);for(let i=0;i<11;i++){const u=u0+(u1-u0)*(i+.5)/11;b.pipe(rib,[f.at(u,22.1,o),f.at(u,24.0,o+.1)],.05,4)}}
+  if(!low){print.cut=true;const n=print.face('stadium',1024,88,(c,w_,h)=>{c.clearRect(0,0,w_,h);c.fillStyle='#c9ced2';c.textAlign='center';c.textBaseline='alphabetic';c.font=`italic 500 ${h*.92}px "Archivo Variable",Archivo,sans-serif`;[...'gründenmoos'].forEach((q,i)=>c.fillText(q,w_*(i+.5)/11,h*.74))}),u0=-w*.72,u1=w*.70;
+   print.quad(f.at(u0,22.6,o+.5),f.at(u1,22.6,o+.5),f.at(u1,27.8,o+.5),f.at(u0,27.8,o+.5),n);for(let i=0;i<11;i++){const u=u0+(u1-u0)*(i+.5)/11;b.pipe(rib,[f.at(u,22.1,o),f.at(u,25.2,o+.3)],.06,4)}}
   // The arcade under it, far longer than the house, with a dark opening in every bay.
   f.box(stone,-104,half+26,-1,5.3,-30,1.6,'b');for(let i=0,n=low?20:46;i<n;i++){const u=-102+i*(half+126)/n;f.box(hole,u+.7,u+(half+126)/n-.9,.2,4.1,1.55,1.66,'k')}f.box(grey,-104.2,half+26.2,5.1,5.6,-30,2.2,'')
   // To the left of it the large hall in blue, a plain box on the same base.
