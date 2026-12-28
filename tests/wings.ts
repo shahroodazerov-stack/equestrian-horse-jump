@@ -10,13 +10,15 @@ import {intro,gate} from '../content/courses'
 import {bake,group,withDetail} from '../web/mesh'
 import {design,placeFiller,placeWing} from '../web/arena/fences'
 import {designOf,wingStyle} from '../web/arena/fence-style'
-import {lorries} from '../web/arena/real/lorries'
+import {lorries as pieces} from '../web/arena/real/lorries'
 import {identities,identity} from '../web/arena/identity'
 import {borders} from '../web/borders'
-import {lorries} from '../web/arena/real/lots'
+import {lorries as lots} from '../web/arena/real/lots'
 import {marker} from '../web/wings'
 import {fall,polePose} from '../web/impacts'
 await backlot()
+// The fences of the real shows, from both files that hold them.
+const lorries:Record<number,unknown>={...pieces,...lots}
 
 const seen=new Set<string>(),kinds=new Set<string>()
 let wings=0,panels=0
@@ -81,7 +83,7 @@ for(const [site,stop] of stops.entries())for(const track of coursesAt(site))for(
  assert.equal(JSON.stringify(c),source)
 }
 // Three designs in each ring that has no real set yet, all of them its own. Where a real show is, its own fences stand (arena/real/lots.ts).
-for(const [site,[i,{fence}] of identities.entries())if(!lorries[site])if(i&&!lorries[i])for(const v of ['','-1','-2'])assert.ok(kinds.has(fence+v),fence+v)
+for(const [i,{fence}] of identities.entries())if(i&&!lorries[i])for(const v of ['','-1','-2'])assert.ok(kinds.has(fence+v),fence+v)
 assert.ok(![...kinds].some(k=>stops.some((s,i)=>i&&s.scene===k)))
 console.log(kinds.size,'designs,',wings,'wing meshes and',panels,'lower panels checked on both detail settings')
 
