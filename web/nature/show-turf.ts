@@ -68,7 +68,32 @@ export const swardFrom=(of:(name:typeof swardTiles[number])=>T.Texture|undefined
 // What the ground does with it: one leaf beside the other. `low` leaves out the depth.
 export const leafShader=(low:boolean)=>`
  // tone and openness around 1, hue around 0, xy which way the leaf on top leans, high how near the tips.
- float leafTone=1.,leafOpen=1.,leafHue=0.,leafHigh=.55,leafDead=0.;vec2 leafLean=vec2(0.);
+ float across_=.004;float leafTone=1.,leafOpen=1.,leafHue=0.,leafHigh=.55,leafDead=0.;vec2 leafLean=vec2(0.);
+ ${low?'':`// From the saddle nobody looks down on a lawn: ten metres on one sees leaves from the side, one bunch before the other, light at the
+ // tip and dark at the foot. The line of sight passes through upright sheets of them, two centimetres behind each other, that stand
+ // still in the world. Farther off a pixel is wider than a leaf, and the bunches grow with it. One on average.
+ float stroke(vec2 q,vec2 way,float k_){
+  bool ax=abs(way.x)>abs(way.y);vec2 a=ax?q:q.yx,w=ax?way:way.yx;float wide=exp2(k_),gap=.024*wide,high=.038*exp2(.2*k_),leaf=.0088*wide;
+  // The sheets are no rows of beans: each wanders to and fro by more than its distance from the next.
+  float dir=sign(w.x),run=max(abs(w.x),.3);a.x+=wide*.11*clamp(1.9-.4*run,.08,1.)*(textureLod(swardWide,vec2(a.y*1.9,a.x*.21)/wide,1.).r-.5);
+  float k=floor(a.x*dir/gap)+1.,to=k*gap-a.x*dir,sum=0.,left=1.,soft_=clamp(across_/leaf,.12,.9);
+  for(int n=0;n<7;n++){
+   float d=to+float(n)*gap,v=1.-d/(run*high);if(v<0.)break;
+   float id=(k+float(n))*dir+(ax?0.:371.),u=(a.y+w.y/run*d)/leaf+fract(sin(id*12.9898)*43758.5453)*41.,i=floor(u);
+   vec3 h=fract(sin(vec3(i*127.1+id*311.7,i*269.5+id*183.3,i*419.2+id*371.9))*43758.5453);
+   float tall_=.42+.58*h.x,f=abs(u-i-.5+(h.y-.5)*.8*v),in_=smoothstep(soft_,-soft_,(f-.66*(1.-v/tall_))*2.)*step(v,tall_);
+   // Its own tone, and that of the tuft it stands in.
+   vec2 c_=vec2(a.x+d*dir,a.y+w.y/run*d);float own_=(.56+.88*h.z)*(.74+.52*clamp((textureLod(swardWide,c_*2.3/wide+.17,2.).r-.5)*2.2+.5,0.,1.));
+   sum+=left*in_*(.56+.66*v)*own_;left*=1.-in_;if(left<.06)break;
+  }
+  return (sum+left*.38)*1.30;
+ }
+ float strokes(vec2 q,vec3 eye,float shares){
+  float w=shares*smoothstep(.62,.38,eye.z);if(w<.01)return 1.;
+  vec2 way=-eye.xy/max(eye.z,.03);float l=log2(max(max(across_/.0042,length(way)/3.6),1.)),k=floor(l),f=smoothstep(.25,.75,l-k),far=1.-.55*smoothstep(1.,3.6,l);if(l>4.4)return 1.;
+  float s=stroke(q,way,k);if(f>.01)s=mix(s,stroke(q+7.3,way,k+1.),f);
+  return mix(1.,s,w*far*smoothstep(4.4,3.4,l));
+ }`}
  void leafAt(vec2 q,vec3 eye,float px,float tall){
   float mound_=.5;
   ${low?'':`// A mown lawn is no floor: it stands in tufts as large as a fist, and at a shallow angle one sees their tops and, between
@@ -164,7 +189,7 @@ export const turfShader=`
  // The colour of the sward. ring is the map of the ring over its paint: how light
  // it is there, shadows and all, and how far horses have turned it from green.
  vec3 swardAt(vec2 q,vec3 ring){
-  vec3 w1=wideAt(q*.01953).rgb,w2=wideAt(vec2(q.x*.8+q.y*.6,q.y*.8-q.x*.6)*.0713+.37).rgb;
+  vec3 w1=wideAt(q*.02453).rgb,w2=wideAt(vec2(q.x*.8+q.y*.6,q.y*.8-q.x*.6)*.0713+.37).rgb;
   float broad=(w1.r-.5)*.66+(w2.r-.5)*.34,thirst=clamp(w1.g*.80+w2.g*.28,0.,1.),tired=smoothstep(1.08,1.75,ring.r/max(ring.g,.01));
   vec3 c=mix(turfGreen,turfPale,clamp(turfWay.w*(.55*thirst+1.1*broad)+.8*broad*(.4+turfWay.z)+.16,0.,1.));
   c*=1.+(.36+.5*turfWay.z)*broad;
