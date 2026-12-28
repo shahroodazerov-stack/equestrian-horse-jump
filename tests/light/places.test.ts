@@ -44,8 +44,8 @@ assert.ok(pairs.size>60)
 {
  const days=stops.map((_,i)=>i).filter(i=>!ride(i).night&&stops[i].scene!=='glass').map(i=>{const r=rigFor(ride(i)),p=illumination(ride(i)).sun.clone().normalize();return {city:stops[i].city,plate:plateFor(ride(i)),r,high:Math.asin(p.y)*180/Math.PI,side:Math.atan2(p.x,-p.z)*180/Math.PI,red:r.tint[0]/r.tint[2]}})
  const warm=days.filter(d=>d.r.sun>2&&(d.high<25&&d.red>1.25||d.red>1.35)),clear=days.filter(d=>d.r.sun>4.5&&d.red<=1.35&&!warm.includes(d)),cloudy=days.filter(d=>d.r.sun<=4.5&&d.r.sky>=1.4)
- // An evening of its own is for a place whose day already lies in a low sun, or that lives from its last light.
- assert.ok(Object.keys(evenings).length<=11,'evenings '+Object.keys(evenings).length)
+ // An evening of its own is for a place whose day already lies in a low sun, or that lives from its last light. Saint-Tropez and Cascais ride theirs under lamps, as the real shows do.
+ assert.ok(Object.keys(evenings).length<=12,'evenings '+Object.keys(evenings).length)
  // Where the day is told in the afternoon, the evening class comes after it: the plain row once put the sun up again.
  for(const place of ['calgary','stockholm','falsterbo','barcelona','vejer','sydney']){const [day,after]=[spots[place].sun![1],eveningSpot(stops.findIndex(s=>s.place===place))!.sun![1]];assert.ok(after<=day-5,`${place}: the sun stands at ${day} by day and at ${after} in the evening`)}
  assert.ok(warm.length<=10,'warm: '+warm.map(d=>d.city).join(', '))
