@@ -150,7 +150,7 @@ function gate(k:Work){
    sign(k,f,'WELCOME',u-.26*q,u+.26*q,.42*q,H-.72*q,.012,(c,w,h)=>{fill(c,w,h,'#efeee8');'WELCOME'.split('').forEach((l,i)=>word(c,l,w/2,h*(.07+.143*i),h*.125,'#23252b',serif,'500',0))},110)
    sign(k,f,'shoe',u-.21*q,u+.21*q,H-.62*q,H-.14*q,.012,(c,w,h)=>{fill(c,w,h,'#efeee8');c.strokeStyle='#2b3550';c.lineWidth=w*.12;c.beginPath();c.moveTo(w*.30,h*.84);c.bezierCurveTo(w*.02,h*.10,w*.98,h*.10,w*.70,h*.84);c.stroke();c.fillStyle='#efeee8';for(let i=0;i<7;i++){const a=-2.6+i*.73;c.beginPath();c.arc(w*(.5+.31*cos(a)),h*(.52+.32*sin(a)),w*.018,0,7);c.fill()}},110)}
   for(let i=0;i<m;i++){const a=PI*i/m,c=PI*(i+1)/m;k.print.quad(at(a,r,-.12),at(a,R,-.12),at(c,R,-.12),at(c,r,-.12),k.print.face('bow',16,16,(p,w,h)=>fill(p,w,h,'#f3f2ed')));b.quad(W,at(c,r,-.12-.5*q),at(c,R,-.12-.5*q),at(a,R,-.12-.5*q),at(a,r,-.12-.5*q));b.quad(W,at(a,R,-.12),at(a,R,-.12-.5*q),at(c,R,-.12-.5*q),at(c,R,-.12));b.quad(W,at(a,r,-.12-.5*q),at(a,r,-.12),at(c,r,-.12),at(c,r,-.12-.5*q))}
-  const text='FALSTERBO HORSE SHOW',e=(r+R)/2;for(let i=0;i<text.length;i++){if(text[i]===' ')continue;const a=PI*(.085+.83*i/(text.length-1)),s_=.31*q,c=at(a,e,-.105),x=(u:number,v:number):P3=>{const du=-cos(a),dv=sin(a),p=f.way(dv*u+du*v,-du*u+dv*v,0);return [c[0]+p[0],c[1]+p[1],c[2]+p[2]]};k.print.quad(x(-s_,-s_),x(s_,-s_),x(s_,s_),x(-s_,s_),k.print.face('bow '+text[i],96,96,(p,w,h)=>{fill(p,w,h,'#f3f2ed');word(p,text[i],w/2,h*.55,h*.98,'#18233f',serif,'600',0)}))}
+  const text='FALSTERBO HORSE SHOW',e=(r+R)/2;for(let i=0;i<text.length;i++){if(text[i]===' ')continue;const a=PI*(.085+.83*i/(text.length-1)),s_=.31*q,s0=min(s_,.5*PI*.83/(text.length-1)*e*.99),c=at(a,e,-.105),x=(u:number,v:number):P3=>{const du=-cos(a),dv=sin(a),p=f.way(dv*u+du*v,-du*u+dv*v,0);return [c[0]+p[0],c[1]+p[1],c[2]+p[2]]};k.print.quad(x(-s0,-s_),x(s0,-s_),x(s0,s_),x(-s0,s_),k.print.face('bow '+text[i],round(128*s0/s_),128,(p,w,h)=>{fill(p,w,h,'#f3f2ed');word(p,text[i],w/2,h*.55,h*.98,'#18233f',serif,'600',0)}))}
  }
  // White rails lead from the ring where they warm up to the arch, and the groom stands where they end.
  timberRail(k,[[-39.6,61.3],[-42.6,66],[-45.0,72.6],[-46.2,80]],2.1,[.55,1.10],1.2);timberRail(k,[[-32.2,63.0],[-35.8,68.8],[-38.4,75],[-39.6,81.6]],2.1,[.55,1.10],1.2)
@@ -262,10 +262,12 @@ function growth():Plant[]{
  // oaks behind them, and Scots pines that look over all of it.
  const wall=(x0:number,x1:number,z:number,way:number,by:number)=>{
   const row=(gap:number,seed:number,put_:(x:number,i:number)=>void)=>{for(let i=0,x=x0;x<x1;i++,x+=gap*(.7+.6*r(i,seed)))put_(x,i)}
-  row(3.6,by+1,(x,i)=>put('scrub',x,z-way*(1.5-2.4*r(i,by+2)),2.6+2.6*r(i,by+3),i+by,1.25,i%3?'hazel0':'hazel1'))
+  row(3.0,by+1,(x,i)=>put('scrub',x,z-way*(1.5-2.8*r(i,by+2)),3.4+3.4*r(i,by+3),i+by,1.20,i%3?'hazel0':'hazel1'))
+  row(4.2,by+13,(x,i)=>put('olive',x,z+way*(4+3*r(i,by+14)),5.6+3*r(i,by+15),i+by+800,.95,i%2?'oak2+':'maple2+'))
   row(4.4,by+4,(x,i)=>put('olive',x,z+way*(2+5*r(i,by+5)),9.5+5.5*r(i,by+6),i+by+200,.62,i%4?'birch1+':'birch2+'))
   row(5.2,by+7,(x,i)=>put('olive',x,z+way*(10+7*r(i,by+8)),15+5*r(i,by+9),i+by+400,i%5<2?.80:.60,['oak1+','birch2+','birch1+','oak2+','birch1+'][i%5]))
-  row(8.4,by+10,(x,i)=>put('pine',x,z+way*(20+9*r(i,by+11)),18+4.5*r(i,by+12),i+by+600,.70,'pine'+[3,2,4][i%3]))}
+  row(13,by+10,(x,i)=>put('pine',x,z+way*(20+9*r(i,by+11)),17+3.5*r(i,by+12),i+by+600,i%3===1?.60:.72,'pine'+[2,3,2,4][i%4]))
+  row(7,by+16,(x,i)=>put('olive',x,z+way*(19+8*r(i,by+17)),16.5+4.5*r(i,by+18),i+by+1000,.86,['oak1+','maple1+','oak2+'][i%3]))}
  wall(-172,122,172,1,20);wall(-78,96,-138,-1,60)
  // Beyond the fields where they park, and beyond the lawns behind the guests, other pieces of the same wood.
  for(let i=0;i<30;i++)put(i%4===2?'pine':'olive',-152-34*r(i,7),-128+2.9*i,13+6*r(i,8),i+990,.66);for(let i=0;i<26;i++)put(i%3?'olive':'pine',-232-10*r(i,14),-40+6.6*i,13+6*r(i,15),i+1030,.70)

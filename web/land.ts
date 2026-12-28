@@ -43,6 +43,8 @@ export const airShader=`vec3 decode(vec3 x){x=min(pow(x,vec3(2.2)),.9975);return
 const HALF=6112,PAD=16
 // How light the ground of a place is against what the satellite says: over the Riviera at noon in July it says bare chalk.
 const tone:Record<string,number>={monaco:.60}
+// Air that carries dust and salt from the strait is grey and a little yellow, not blue: how much of the blue is left in it.
+const dusty:Record<string,number>={vejer:.28}
 export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:boolean){
  const site=c.circuit?.site??0,open=c.land?biomes[c.land]:undefined,found=land.get(open?open.horizon??'':stops[site].place??'')
  if(!found)return false
@@ -78,7 +80,7 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
     vec3 lit=albedo*.3183*(key*(face*.94+.02)+fill*vec3(.86,1.,1.22)*(.62+.38*N.y)+(key*sun.y+fill)*vec3(.050,.048,.036)*(1.-N.y));
     vec3 through=exp(-far_*vec3(1.55,2.15,3.6)*1e-5*murk);
     ${open?'// Mist lies at the foot of the hills.\n    through*=mix(.22,1.,smoothstep(-.004,.030,atan(ray.y/flat_)+.006*sin(turn*61.)+.004*sin(turn*173.+2.)));':''}
-    vec2 d=ray.xz/flat_;vec2 s_=vec2(-d.y,d.x);vec3 veil=(air(normalize(d+.16*s_),.07)+air(normalize(d-.16*s_),.07)+air(normalize(d+.06*s_),.10)+air(normalize(d-.06*s_),.10)+air(normalize(d+.30*s_),.085)+air(normalize(d-.30*s_),.085))*.15;${open?'veil=mix(vec3(dot(veil,vec3(.3,.6,.1))),veil,.66)*vec3(1.05,1.,.95);':''}
+    vec2 d=ray.xz/flat_;vec2 s_=vec2(-d.y,d.x);vec3 veil=(air(normalize(d+.16*s_),.07)+air(normalize(d-.16*s_),.07)+air(normalize(d+.06*s_),.10)+air(normalize(d-.06*s_),.10)+air(normalize(d+.30*s_),.085)+air(normalize(d-.30*s_),.085))*.15;${open?'veil=mix(vec3(dot(veil,vec3(.3,.6,.1))),veil,.66)*vec3(1.05,1.,.95);':dusty[stops[site].place??'']&&c.circuit?.hour!=='evening'?`veil=mix(vec3(dot(veil,vec3(.3,.6,.1))),veil,${dusty[stops[site].place!].toFixed(2)})*vec3(.97,.92,.83);`:''}
     // Looking towards the sun, the near air is brighter than the sky behind.
     veil*=1.+.35*pow(max(0.,dot(normalize(ray),sun)),6.);
     vec3 towns=vec3(0.);

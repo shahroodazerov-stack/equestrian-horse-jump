@@ -3,6 +3,7 @@
 // the air; docs/venues/saint-tropez.md has the sizes. -z runs to the beach, the road lies on the left (x -28),
 // the reeds on the right.
 import type {Corner} from '../../content/small'
+import {clock} from './real/craft'
 import {barrier,leafy,lorry} from './real/bits'
 import {boats,type Berth} from './real/boats'
 import {cars,lane} from './real/cars'
@@ -143,9 +144,9 @@ function terraces(k:Work,s:Stage){
  // A block in navy closes each end: the bar behind it.
  for(const [u0,u1] of [[-15.7,-12.4],[15.5,18.6]] as const){f.box(blue(),u0,u1,0,3.35,-5.2,.02,'b');const face=k.print.face('end block '+u0,420,420,(c,w,h)=>{c.fillStyle='#1a2747';c.fillRect(0,0,w,h);letter(c,houseOf(s.site),w,h*.5,.5,.9);c.fillStyle='#eae7de';c.textAlign='center';c.font='400 30px "Barlow Condensed",sans-serif';c.letterSpacing='4px';c.fillText('PAMPELONNE',w/2,h*.66)});k.print.quad(f.at(u0+.1,.2,.03),f.at(u1-.1,.2,.03),f.at(u1-.1,3.25,.03),f.at(u0+.1,3.25,.03),face)}
  // Peaks behind the terraces: shops, the bar, the office of the show.
- const g=new Face(b,0,0,-28.6,0);for(let i=0;i<7;i++){const u=-13.2+i*4.95;if(i===3)continue;pagoda(k,g,{u,s:4.7,h:2.7,rise:2.7,v:.1,hem:.10,walls:'klr'});g.box(blue(),u-2.35,u+2.35,2.5,2.98,.03,.09,'');g.box(paint('timber',0xc6b79c),u-1.8,u+1.8,.1,1.12,-1.3,-.7,'b')}
+ const g=new Face(b,0,0,-28.6,0);for(let i=0;i<7;i++){const u=-13.2+i*4.95;if(i===3)continue;pagoda(k,g,{u,s:4.7,h:2.7,rise:3.35+.12*lot([i,1,96]),v:.1,hem:.10,walls:'klr'});g.box(blue(),u-2.35,u+2.35,2.5,2.98,.03,.09,'');g.box(paint('timber',0xc6b79c),u-1.8,u+1.8,.1,1.12,-1.3,-.7,'b')}
  // Seven in a row along the road, from the stand to the way out.
- const r=new Face(b,-18.9,0,-17.2,PI/2);for(let i=0;i<6;i++){const u=2.6+i*5.0;pagoda(k,r,{u,s:4.8,h:2.7,rise:2.75,v:.1,hem:.10,walls:'klr'});r.box(blue(),u-2.4,u+2.4,2.5,2.98,.03,.09,'');r.box(paint('timber',i%2?0xd9d2c2:0x3a4a63),u-1.7,u+1.7,.1,1.05,-1.2,-.6,'b')}
+ const r=new Face(b,-18.9,0,-17.2,PI/2);for(let i=0;i<6;i++){const u=2.6+i*5.0;pagoda(k,r,{u,s:4.8,h:2.7,rise:3.4+.12*lot([i,2,96]),v:.1,hem:.10,walls:'klr'});r.box(blue(),u-2.4,u+2.4,2.5,2.98,.03,.09,'');r.box(paint('timber',i%2?0xd9d2c2:0x3a4a63),u-1.7,u+1.7,.1,1.05,-1.2,-.6,'b')}
  pagoda(k,new Face(b,-20.6,0,-13.6,PI/2),{u:0,s:3.6,h:2.5,rise:2.3,hem:.24,walls:'k'})
  for(let i=0;i<70;i++){const q=(j:number)=>lot([i,j,95]);if(k.low&&i%3)continue;const at=q(1)<.6;k.person(at?-13+34*q(2):-17.9+1.8*q(3),.06,at?-27.9-.0-6*q(3)*0:-18-32*q(2),false,q(4)*6.3)}
 }
@@ -197,9 +198,12 @@ function atWork(k:Work,s:Stage,G:Put[]){
  const e=edge(s.floor),at=(x:number,z:number,by:number,turn=0)=>e.at(along(s.floor,x,z),by,turn),W=.07
  tv(k,G,-18.75,25.4,PI/2+.12,3,{kind:'tripod',y:W});tv(k,G,-18.9,46.8,PI/2+.5,14,{kind:'tripod',y:W,alone:true});tv(k,G,-18.6,4.4,PI/2-.2,8,{kind:'camera',y:W,shade:true});crane(k,G,-17.5,-15.5,.74,5,{y:.05,long:6.0,lift:.27})
  for(const [x,z] of [[-16,52],[-16,31],[-16,12],[-16,-3],[16,-5],[16,17],[16,41],[4.6,60]] as const)mike(k,...at(x,z,-.5));for(const [x,z] of [[-16,20],[16,8],[16,33],[-8.4,-15]] as const)remote(k,...at(x,z,.12),1.02,x+z)
- press(k,G,14.0,-13.2,-.42,3,4);press(k,G,-14.5,-13.3,.55,2,9);steward(k,G,-18.6,58.4,2.3,7,{y:W})
+ press(k,G,14.0,-13.2,-.42,3,4);press(k,G,13.2,55.6,-2.3,2,9);steward(k,G,-18.6,58.4,2.3,7,{y:W})
  crewCorner(k,G,-18.75,-7.8,PI/2+.06,6,{y:W,people:4,barrow:false});speaker(k,G,-16.95,-14.4,.9,2.3,.05);speaker(k,G,17.0,-14.6,-.8,2.3,.02);tap(G,-17.3,-16.8,.4,.05)
  cable(k,[[-19.4,25.8],[-19.7,14],[-19.5,-2],[-19.2,-13.6]],{y:W,r:.012,seed:3});cable(k,[[-17.2,-16.4],[-15.6,-15.5],[-12.4,-15.45],[-3.3,-15.5]],{y:.02,r:.012,seed:8})
+ // In the corner by the sea the clock on its cart, and those who rake between two rounds sit beside it on four chairs, out of the sun as far as
+ // it goes.
+ clock(k,-10.9,-14.1,.10);for(let i=0;i<4;i++){const x=-13.55+.66*i,z=-14.35+.12*lot([i,3,96]),yaw=.18*(lot([i,4,96])-.5);G.push({kind:'chair',x,z,yaw});if(i!==2)k.person(x,.0,z,true,yaw,'crew')}G.push({kind:'cooler',x:-14.3,z:-14.5,yaw:.4},{kind:'broom',x:-11.9,z:-14.75,yaw:.2})
  // The quad with the harrow and what the men of the ground have put down behind the tent of the riders.
  G.push({kind:'quad',x:-22.3,z:74.6,yaw:2.7},{kind:'barrow',x:-23.8,z:71.8,yaw:.7},{kind:'broom',x:-23.4,z:70.4,yaw:1.1},{kind:'golf',x:21.8,z:75.4,yaw:-1.3},{kind:'cone',x:-9.4,z:77.8,yaw:1},{kind:'cone',x:-16.9,z:77.9,yaw:2})
 }
@@ -216,7 +220,7 @@ function* whole(s:Stage){
  const b=yard(s,10),f=s.floor,p=(x:number,z:number)=>along(f,x,z),x=f.half+1,n=-f.north-1
  ribbon(s,b.k.b,f,{panels:marks(s),glow:s.night?1.4:s.evening?.7:.32,runs:[
   {from:p(-x,60)+.6,to:p(-x,n),show:[2,3,2,2]},{from:p(-x,n),to:p(-3.4,n),show:[4,5,6]},{from:p(6.4,n),to:p(x,n),show:[4,6]},{from:p(x,n),to:p(x,60),show:[0,1,0,1,6]},{from:p(x,60),to:p(way[1]+.4,60),show:[0,1]}]});b.end()
- return {screens:[at],things:[{x:14.0,z:-13.2,r:1.2,h:1.7},{x:-14.5,z:-13.3,r:.9,h:1.7}]}
+ return {screens:[at],things:[{x:14.0,z:-13.2,r:1.2,h:1.7},{x:13.2,z:55.6,r:.9,h:1.7},{x:-12.5,z:-14.3,r:1.5,h:2.6}]}
 }
 // ---------------------------------------------------------------- what grows
 // Fan palms on slim stems at the clubs on both sides of the road, reeds on the wet field, oleander along the car park. The ring was

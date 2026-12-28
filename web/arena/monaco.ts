@@ -89,7 +89,7 @@ function shut({b,low}:Work,x:number,y:number,z:number,h:number,cloth:number){
 // What grows at the foot of the wall, in the boxes of the restaurants and between them: bamboo, privet that nobody cuts, a few high ones.
 const atWall=():Plant[]=>{
  const out:Plant[]=[];for(let i=2;i<wall.length;i++){const [a,c]=[wall[i-1],wall[i]],L=hypot(c[0]-a[0],c[1]-a[1]),dx=(c[0]-a[0])/L,dz=(c[1]-a[1])/L
-  for(let u=.6;u<L;u+=1.15){const r=(n:number)=>lot([i,round(u*9),n]);if(r(71)<.42)continue;const o=3.75+.35*r(72),high=r(73)<.24,h=high?2.1+.7*r(74):.95+.6*r(74),x=a[0]+dx*u-dz*o,z=a[1]+dz*u+dx*o;out.push({kind:'scrub',name:high?'bamboo0':r(75)<.55?'hazel1':'briar0+',x,y:high?0:.28,z,h,w:h*(high?.42:.62+.2*r(76)),yaw:r(77)*6.3,tint:.50+.35*r(78)})}}
+  for(let u=.6;u<L;u+=1.15){const r=(n:number)=>lot([i,round(u*9),n]);if(r(71)<.42)continue;const o=3.75+.35*r(72),high=r(73)<.24,h=high?2.1+.7*r(74):.95+.6*r(74),x=a[0]+dx*u-dz*o,z=a[1]+dz*u+dx*o;out.push({kind:'scrub',name:high?(r(79)<.45?'banana0':'bamboo0'):r(75)<.55?'hazel1':'briar0+',x,y:high?0:.28,z,h,w:h*(high?(r(79)<.45?.85:.42):.62+.2*r(76)),yaw:r(77)*6.3,tint:.50+.35*r(78)})}}
  return out}
 // Restaurant terraces under the wall: planters, parasols, tables, and what climbs over the wall.
 function terraces(k:Work){
@@ -98,6 +98,8 @@ function terraces(k:Work){
   for(let j=0;j<n;j++){const u=L*(j+.5)/n;parasol(k,...f.at(u,0,o),1.62,2.72,0xf3f2ec,i*9+j)}
   // The second restaurant has black ones, and by the time of the Grand Prix half of them are shut again.
   for(let j=0;j<=n;j++){if(lot([i,j,61])<.35)continue;const [x,y,z]=f.at(min(L-.3,max(.3,L*j/n+.5*(lot([i,j,62])-.5))),0,o+.9+.5*lot([i,j,63]));if(lot([i,j,64])<.28)parasol(k,x,y,z,1.45,2.6,0x24262a,i*31+j);else shut(k,x,y,z,2.75,lot([i,j,65])<.7?0x232528:0xe4e0d4)}
+  // Round ones of brown reed over the low tables at the road, each bleached another way.
+  for(let j=0;j<n+1;j++){if(lot([i,j,66])<.25)continue;const [x,y,z]=f.at(min(L-.6,max(.6,L*(j+.2)/(n+1)+.8*(lot([i,j,67])-.5))),0,o+1.05+.35*lot([i,j,68]));parasol(k,x,y,z,1.15+.2*lot([i,j,69]),2.35,[0x9c8b70,0x8a7a63,0xab9a7f][floor(3*lot([i,j,70]))],i*41+j)}
   dining(k,f,{u0:.6,u1:L-.4,o0:3.1,o1:.9,rows:1,w:1.1,gap:.9,full:.8,seed:i*17,stand:.05,cloth:0xe9e6de,sides:'fk'})
   // Boxes with green in front of it, not one of them full in the same way.
   for(let u=.3;u<L-1.2;u+=1.5){if(lot([i,u,1])<.2)continue;f.box(paint('timber',0x4d4a45),u,u+1.35,0,.5,3.5,3.92,'b');for(let e=0;e<(low?2:5);e++)leafy(b,f.at(u+.15+1.05*(e+.5)/(low?2:5),.5,3.72),.26+.14*lot([u,e,i]),.35+.5*lot([e,u,i]),[i,e,u],low)}}

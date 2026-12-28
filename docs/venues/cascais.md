@@ -2,7 +2,7 @@
 
 The show is the five star CSI in June. It is ridden on grass, in the evening under lamps on the Saturday.
 
-Pictures: 142 (`real/cascais/sources.tsv`) and the aerial picture of the Direcao-Geral do Territorio (Ortos 2018), which was flown while the show was standing.
+Pictures: 149 (`real/cascais/sources.tsv`) and the aerial picture of the Direcao-Geral do Territorio (Ortos 2018), which was flown while the show was standing.
 
 ## Measured
 
