@@ -11,6 +11,7 @@ import type {Work} from './parts'
 import type {Setting} from './places'
 import {barrier,facing,leafy,lorry} from './real/bits'
 import {cars,lane} from './real/cars'
+import {derbyLawn} from './real/derby-lawn'
 import {fill,sign,slope,word} from './real/craft'
 import {curtain,deck,dining,hall,handrail,pagoda,parasol,stairs} from './real/marquee'
 import {along,ribbon,type Panel} from './real/ribbon'
@@ -44,7 +45,7 @@ function benches(k:Work,f:Face,p:Bench){
 }
 // ---------------------------------------------------------------- the ground
 function ground(k:Work,s:Stage){
- const {b}=k,tar=paint('concrete',0x66625e),sand=paint('render',0xc4ae8c)
+ const {b}=k,tar=paint('render',0x69655f),sand=paint('render',0xc4ae8c)
  // The road behind the clock house bends to the tents, and one goes past the bleachers in the south.
  slabs(b,tar,[[-46,78],[34,77],[48,71],[56,63],[60,64],[50,77],[36,82.5],[-46,84]],.022,{w:6,d:4,yaw:.03,tone:(i,j)=>grey(.90+.18*lot([i,j,2]))})
  slabs(b,tar,[[-44,-84],[-10,-93],[24,-97],[42,-104],[56,-100],[54,-88],[62,-60],[64,30],[58,63],[54,62],[59.5,28],[59.5,-55],[50,-86],[46,-94],[26,-91.5],[-8,-87.5],[-44,-79]],.024,{w:7,d:5,tone:(i,j)=>grey(.88+.2*lot([i,j,3]))})
@@ -134,6 +135,8 @@ function clockHouse(k:Work,s:Stage){
  const g=new Face(b,-27.6,0,62.6,PI),w=4.2;g.boards(W,-w,w,4.9,8.0,-1.8,low?1:.17);g.box(paint('glass',0x2f3a3f),-1.9,1.9,4.95,7.2,-1.79,-1.75,'b');for(const u of [-1.9,0,1.9])g.box(W,u-.05,u+.05,4.95,7.2,-1.76,-1.70,'b');g.box(worn(),-w,w,3.45,3.62,-2.4,.55,'');for(let v_=3.62;v_<4.5;v_+=.24)g.box(worn(),-w,w,v_+.02,v_+.23,.50,.55,'');g.box(paint('glass',0x7c8d90),-w,w,4.55,5.0,.50,.53,'b');g.box(green(),-w-.05,w+.05,3.05,3.46,.40,.58,'');for(const u of [-w+.1,-1.4,1.4,w-.1])g.box(W,u-.09,u+.09,0,3.1,.32,.50,'b')
  g.box(paint('timber',0x25282a),-w,w,0,3.1,-3.0,-2.9,'b');g.box(paint('timber',0x4a3527),-w+.4,w-.8,0,1.12,-1.9,-1.4,'b');g.box(paint('timber',0xd9d3c4),-w+.3,w-.7,1.12,1.17,-2.0,-1.3,'');sign(k,g,'bar at the gate',-1.6,1.6,2.45,2.9,-1.2,(c,W_,H)=>{fill(c,W_,H,'#20382b');word(c,'RYTTARBAREN',W_/2,H*.55,H*.62,'#d8c99a',serif,'500',.08)},70);for(const e of [-1,1])g.box(W,e*w-.08,e*w+.08,0,8.0,-5,.3,'b');b.quad(felt,g.at(-w-.3,8.0,-1.3),g.at(w+.3,8.0,-1.3),g.at(w+.3,8.9,-5),g.at(-w-.3,8.9,-5));void dark
  for(let i=0;i<(low?5:12);i++){const q=(j:number)=>lot([i,j,192]);k.person(...g.at(-w+.5+(2*w-1)*q(1),3.64,-.1-1.2*q(2)),q(3)<.3,PI+1.2*(q(4)-.5),'loge')}for(let i=0;i<4;i++)k.person(...g.at(-w+1+2*i,.05,-2.3),false,PI,'waiter')
+ // Whoever has a drink stands at the rail with it, two and three deep, as near to the arch as the stewards let them.
+ for(let i=0;i<(low?18:44);i++){const q=(j:number)=>lot([i,j,198]),u=-w+.2+(2*w-.4)*q(1),d=q(2)*q(2);k.person(...g.at(u,.03,1.55-2.2*d),false,PI+(q(3)<.24?1.7*(q(4)-.5):.55*(q(4)-.5)))}
 }
 // ---------------------------------------------------------------- the gate
 // Two white posts of lapped board and a sawn bow over them. Everybody who has won here has been photographed under it.
@@ -145,8 +148,8 @@ function gate(k:Work){
   for(const e of [-1,1]){const u=e*(r+.45*q);for(let i=0;i<(low?1:15);i++){const h=low?H:H/15;washed(b,grey(.92+.12*lot([i,e,n+61])),()=>f.box(W,u-.55*q,u+.55*q,i*h+.004,(i+1)*h-(low?0:.006),-t,0,'b'))}f.box(W,u-.60*q,u+.60*q,H-.02,H+.10,-t-.05,.05,'')
    sign(k,f,'WELCOME',u-.26*q,u+.26*q,.42*q,H-.72*q,.012,(c,w,h)=>{fill(c,w,h,'#efeee8');'WELCOME'.split('').forEach((l,i)=>word(c,l,w/2,h*(.07+.143*i),h*.125,'#23252b',serif,'500',0))},110)
    sign(k,f,'shoe',u-.21*q,u+.21*q,H-.62*q,H-.14*q,.012,(c,w,h)=>{fill(c,w,h,'#efeee8');c.strokeStyle='#2b3550';c.lineWidth=w*.12;c.beginPath();c.moveTo(w*.30,h*.84);c.bezierCurveTo(w*.02,h*.10,w*.98,h*.10,w*.70,h*.84);c.stroke();c.fillStyle='#efeee8';for(let i=0;i<7;i++){const a=-2.6+i*.73;c.beginPath();c.arc(w*(.5+.31*cos(a)),h*(.52+.32*sin(a)),w*.018,0,7);c.fill()}},110)}
-  for(let i=0;i<m;i++){const a=PI*i/m,c=PI*(i+1)/m;b.quad(W,at(a,r,-.12),at(a,R,-.12),at(c,R,-.12),at(c,r,-.12));b.quad(W,at(c,r,-.12-.5*q),at(c,R,-.12-.5*q),at(a,R,-.12-.5*q),at(a,r,-.12-.5*q));b.quad(W,at(a,R,-.12),at(a,R,-.12-.5*q),at(c,R,-.12-.5*q),at(c,R,-.12));b.quad(W,at(a,r,-.12-.5*q),at(a,r,-.12),at(c,r,-.12),at(c,r,-.12-.5*q))}
-  const text='FALSTERBO HORSE SHOW',e=(r+R)/2;for(let i=0;i<text.length;i++){if(text[i]===' ')continue;const a=PI*(.085+.83*i/(text.length-1)),s_=.27*q,c=at(a,e,-.105),x=(u:number,v:number):P3=>{const du=-cos(a),dv=sin(a),p=f.way(dv*u+du*v,-du*u+dv*v,0);return [c[0]+p[0],c[1]+p[1],c[2]+p[2]]};k.print.quad(x(-s_,-s_),x(s_,-s_),x(s_,s_),x(-s_,s_),k.print.face('bow '+text[i],64,64,(p,w,h)=>{fill(p,w,h,'#efeee8');word(p,text[i],w/2,h*.55,h*.92,'#23252b',serif,'500',0)}))}
+  for(let i=0;i<m;i++){const a=PI*i/m,c=PI*(i+1)/m;k.print.quad(at(a,r,-.12),at(a,R,-.12),at(c,R,-.12),at(c,r,-.12),k.print.face('bow',16,16,(p,w,h)=>fill(p,w,h,'#f3f2ed')));b.quad(W,at(c,r,-.12-.5*q),at(c,R,-.12-.5*q),at(a,R,-.12-.5*q),at(a,r,-.12-.5*q));b.quad(W,at(a,R,-.12),at(a,R,-.12-.5*q),at(c,R,-.12-.5*q),at(c,R,-.12));b.quad(W,at(a,r,-.12-.5*q),at(a,r,-.12),at(c,r,-.12),at(c,r,-.12-.5*q))}
+  const text='FALSTERBO HORSE SHOW',e=(r+R)/2;for(let i=0;i<text.length;i++){if(text[i]===' ')continue;const a=PI*(.085+.83*i/(text.length-1)),s_=.31*q,c=at(a,e,-.105),x=(u:number,v:number):P3=>{const du=-cos(a),dv=sin(a),p=f.way(dv*u+du*v,-du*u+dv*v,0);return [c[0]+p[0],c[1]+p[1],c[2]+p[2]]};k.print.quad(x(-s_,-s_),x(s_,-s_),x(s_,s_),x(-s_,s_),k.print.face('bow '+text[i],96,96,(p,w,h)=>{fill(p,w,h,'#f3f2ed');word(p,text[i],w/2,h*.55,h*.98,'#18233f',serif,'600',0)}))}
  }
  // White rails lead from the ring where they warm up to the arch, and the groom stands where they end.
  timberRail(k,[[-39.6,61.3],[-42.6,66],[-45.0,72.6],[-46.2,80]],2.1,[.55,1.10],1.2);timberRail(k,[[-32.2,63.0],[-35.8,68.8],[-38.4,75],[-39.6,81.6]],2.1,[.55,1.10],1.2)
@@ -230,7 +233,7 @@ function* whole(s:Stage){
  const by=yard(s,187,open);gateStand(by.k,s);by.end();yield
  for(const i of [0,1]){const v=yard(s,188+i,open);village(v.k,i);if(!i)for(const [x,z,yaw,c,q] of [[-68,18,.2,0xe7e6e0,0x1c2b45],[-98,42,.0,0x2b2f36,0x2b2f36]] as const)lorry(v.k,x,0,z,yaw,c,q);v.end();yield}
  cars(s,[{x:-35.6,z:-71.4,yaw:.3,kind:2,tone:0xe9e9e5},...lane([-9,-92],[22,-95],1,.9),...lane([96,-84],[128,-96],2,.9),...lane([90,-58],[122,-60],3,.85),...lane([-112,60],[-112,130],4,.8)],.02)
- cars(s,[{x:26.5,z:-27.4,yaw:PI/2+.04,kind:1,tone:0x15181c}],.02);yield
+ const lawn=yard(s,192,open);derbyLawn(lawn.k,s);lawn.end();yield
  const b=yard(s,190),p=(x:number,z:number)=>along(f,x,z)
  ribbon(s,b.k.b,f,{panels:marks(s),foot:.26,h:.78,out:.12,glow:0,back:0xd8d6cd,cap:0xe6e4dc,runs:[
   {from:p(-39.6,46),to:p(-41.4,8),show:[1,2,1,0,1,2]},{from:p(-41.4,7),to:p(-41.4,-44),show:[4,5,8,7,2,9,6,0]},{from:p(-41.4,-45),to:p(-41.4,-64),show:[8,5,7,2]},

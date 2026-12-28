@@ -22,9 +22,12 @@ const epi:Floor={...drawn(-13,[[-16,60],[-16,-15],[16,-15],[16,60]]),tight:true}
 // Cascais: the grass of the Hipodromo Manuel Possolo, 112 m by 68 with round ends, as it is fenced in for the show.
 const possolo:Floor=drawn(15,[[-7,60],[-16.5,57],[-25,49.5],[-30.5,41.5],[-33,30],[-33.6,5],[-34,-20],[-33,-30],[-29,-38.5],[-21.5,-46],[-10,-51],[1,-52.3],[13,-49.5],[25,-41],[31,-33],[33,-22],[34,10],[34.6,30],[34,43],[30,53],[22,60]])
 // Falsterbo: the grass of the Hopparena, 128 m by 87, cut off at two corners and bowed out towards the long stand.
-const heath:Floor=drawn(-35.7,[[-39.7,60],[-39.5,45],[-41.5,7],[-41.5,-68.5],[33,-68.5],[40,-62],[43,-42],[45.3,-25],[45.3,-1],[44.3,18],[41.5,37],[37,52],[32,60]])
+const heath:Floor={...drawn(-35.7,[[-39.7,60],[-39.5,45],[-41.5,7],[-41.5,-68.5],[33,-68.5],[40,-62],[43,-42],[45.3,-25],[45.3,-1],[44.3,18],[41.5,37],[37,52],[32,60]]),
+ keep:[[-31.9,6.6,1.3],[-29.6,6.6,1.3],[-27.3,6.6,1.3],[25,-27.4,2.4],[27.8,-27.4,2.1],[30.6,-27.4,2.4],[1.2,11.8,1.4],[2.8,13.4,1.5],[4.4,15,1.4],[4.2,-59.5,1.1],[4.2,-57.2,1.3],[4.2,-54.9,1.1],...[-10,-6.7,-3.4,0,3.4,6.7,10].map(x=>[13.3+x,44.2,3.6] as const)]}
 // Barcelona: the Olympic ring of the Real Club de Polo, 119 m by 72, a little askew between its hedges.
-const olimpica:Floor=drawn(-31.6,[[-35.4,60],[-36,46],[-33,6],[-30,-52],[-27,-58],[-22,-59.5],[37,-56.5],[33.6,24],[30.8,60]])
+// Two carriages with flowers, two islands of shrubs and a pair of white towers stand in this ring: web/arena/real/olimpica.ts.
+const olimpica:Floor={...drawn(-31.6,[[-35.4,60],[-36,46],[-33,6],[-30,-52],[-27,-58],[-22,-59.5],[37,-56.5],[33.6,24],[30.8,60]]),
+ keep:[[8.5,16.5,2.7],[-6,39,2.5],[-1.6,-32,3.6],[18.5,49,3.2],[16.5,-39.5,1.7]]}
 // The long grass field of the Dehesa de Montenmedio, on the aerial picture of the PNOA: 75 m wide, 165 long. The gate is a gap in the white
 // fence at its northern end. Two ditches between clipped hedges, three palms and
 // two cypresses stand in it for good, and the bank under the screen cuts into its left side.

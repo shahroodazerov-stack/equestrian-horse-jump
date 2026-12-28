@@ -2,7 +2,7 @@
 // national class and a five-star Grand Prix can share a ground plan: the
 // builder raises the cups and shortens the time allowed.
 import {arc,gate,line,length,type Course,type Gate,type P} from './courses'
-import {barsUp,planned} from './small'
+import {barsUp,drawnFor,planned} from './small'
 import {respaced} from './distances'
 import {cut,cutBefore,shortened} from './jumpoff'
 import {hasSunday,sunday,sundayBefore} from './sunday'
@@ -26,7 +26,9 @@ export function raised(c:Course,tall:number,turned=false):Course{
  if(found)return found
  const made=lift(old.has(c.id)?respaced(c):c,id,tall,turned);built.set(id,made);return made
 }
-function lift(c:Course,id:string,tall:number,turned:boolean):Course{
+function lift(c:Course,id:string,tall:number,other:boolean):Course{
+ // A real ring has corners and hedges of its own: mirrored, a fence would stand among the guests.
+ const turned=other&&!drawnFor(c.id)?.outline
  const top=Math.max(...c.g.filter(g=>g.k===1).map(g=>g.h)),wide=Math.min(1.1,.74+Math.max(0,tall-110)*.0074)
  const g=c.g.map((q):Gate=>{
   const p=turned?flip(q.p):q.p,d=turned?flip(q.d):q.d
