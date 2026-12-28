@@ -11,6 +11,7 @@ import type {Work} from './parts'
 import type {Setting} from './places'
 import {barrier,facing,leafy,lorry} from './real/bits'
 import {cars,lane} from './real/cars'
+import {fill,sign,slope,word} from './real/craft'
 import {curtain,deck,dining,hall,handrail,pagoda,parasol,stairs} from './real/marquee'
 import {along,ribbon,type Panel} from './real/ribbon'
 import type {Stage} from './real/stage'
@@ -26,17 +27,6 @@ const green=()=>paint('timber',0x39543a),worn=()=>paint('timber',0x938e84),board
 const grey=(t:number):P3=>[t,t,t]
 type Pen=CanvasRenderingContext2D
 const serif='"EB Garamond",serif',sans='"Barlow Condensed",sans-serif'
-const word=(c:Pen,t:string,x:number,y:number,big:number,fill:string,font=serif,face='500',air=.03)=>{c.fillStyle=fill;c.textAlign='center';c.textBaseline='middle';c.font=`${face} ${big}px ${font}`;c.letterSpacing=big*air+'px';c.fillText(t,x,y);c.letterSpacing='0px'}
-const fill=(c:Pen,w:number,h:number,p:string)=>{c.fillStyle=p;c.fillRect(0,0,w,h)}
-// A sign on a front: two corners, and what is painted on it.
-const sign=(k:Work,f:Face,name:string,u0:number,u1:number,v0:number,v1:number,o:number,draw:(c:Pen,w:number,h:number)=>void,dots=90)=>{const w=round((u1-u0)*dots),h=round((v1-v0)*dots);k.print.quad(f.at(u0,v0,o),f.at(u1,v0,o),f.at(u1,v1,o),f.at(u0,v1,o),k.print.face(name,w,h,draw))}
-// A roof of one slope between its lower and its upper edge, with ribs of sheet above and rafters below.
-function slope(k:Work,f:Face,u0:number,u1:number,[o0,v0]:readonly [number,number],[o1,v1]:readonly [number,number],top:ReturnType<typeof paint>,below:ReturnType<typeof paint>,o:{rib?:number,edge?:ReturnType<typeof paint>}={}){
- const {b,low}=k,t=.16,E=o.edge??below,n=low?1:max(1,round((u1-u0)/7));for(let i=0;i<n;i++){const a=u0+(u1-u0)*i/n,c=u0+(u1-u0)*(i+1)/n;washed(b,grey(.90+.16*lot([i,round(f.x),31])),()=>b.quad(top,f.at(a,v0,o0),f.at(c,v0,o0),f.at(c,v1,o1),f.at(a,v1,o1)))}
- b.quad(below,f.at(u0,v1-t,o1),f.at(u1,v1-t,o1),f.at(u1,v0-t,o0),f.at(u0,v0-t,o0));b.quad(E,f.at(u0,v0-t-.05,o0+.01),f.at(u1,v0-t-.05,o0+.01),f.at(u1,v0+.02,o0+.01),f.at(u0,v0+.02,o0+.01));b.quad(E,f.at(u1,v1-t-.05,o1-.01),f.at(u0,v1-t-.05,o1-.01),f.at(u0,v1+.02,o1-.01),f.at(u1,v1+.02,o1-.01))
- b.quad(E,f.at(u1,v0-t-.05,o0),f.at(u1,v1-t-.05,o1),f.at(u1,v1+.02,o1),f.at(u1,v0+.02,o0));b.quad(E,f.at(u0,v1-t-.05,o1),f.at(u0,v0-t-.05,o0),f.at(u0,v0+.02,o0),f.at(u0,v1+.02,o1))
- if(!low)for(let u=u0+.3;u<u1;u+=o.rib??.9)b.bar(top,f.at(u,v0+.02,o0),f.at(u,v1+.02,o1),.05,.045,false)
-}
 // ---------------------------------------------------------------- rows of planks
 // Built by the club itself, in timber that has turned grey: treads, a dark board under each, a plank to sit on. Green boards
 // close the front and the ends. Nobody has a number, so people move up where friends came.
@@ -82,7 +72,7 @@ function longStand(k:Work,s:Stage){
  for(let i=0;i<=6;i++){const u=u0+.15+(u1-u0-.3)*i/6;f.box(P,u-.11,u+.11,0,7.2,-1.15,-.90,'b');f.box(P,u-.10,u+.10,0,6.7,back+.05,back+.27,'b');b.bar(P,f.at(u,7.26,1.7),f.at(u,6.48,back-.8),.14,.26);b.bar(P,f.at(u,5.5,-1.0),f.at(u,6.98,.9),.10,.12)}
  f.box(P,u0,u1,6.05,6.30,-1.12,-.94,'')
  // White boards hang between the posts and say where one is.
- const text=['FALSTERBO','LÅNGA LÄKTAREN','FALSTERBO','HORSE SHOW','LÅNGA LÄKTAREN','FALSTERBO'];for(let i=0;i<6;i++){const a=u0+.35+(u1-u0-.3)*i/6,c=a+(u1-u0-.3)/6-.42;f.box(board(),a,c,6.02,7.05,-.92,-.86,'');sign(k,f,'long stand '+text[i],a+.05,c-.05,6.06,7.01,-.85,(q,w,h)=>{fill(q,w,h,'#efeee8');q.strokeStyle='rgba(60,62,70,.35)';q.lineWidth=2;q.strokeRect(4,4,w-8,h-8);word(q,text[i],w/2,h*.54,h*(text[i].length>10?.56:.62),i%2?'#23252b':navy)},64)}
+ const text=['FALSTERBO','LÅNGA LÄKTAREN','FALSTERBO','HORSE SHOW','LÅNGA LÄKTAREN','FALSTERBO'];for(let i=0;i<6;i++){const a=u0+.35+(u1-u0-.3)*i/6,c=a+(u1-u0-.3)/6-.42;f.box(board(),a,c,6.02,7.05,-.92,-.86,'');sign(k,f,'long stand '+text[i],a+.05,c-.05,6.06,7.01,-.85,(q,w,h)=>{fill(q,w,h,'#efeee8');q.strokeStyle='rgba(60,62,70,.35)';q.lineWidth=2;q.strokeRect(4,4,w-8,h-8);word(q,text[i],w/2,h*.54,h*(text[i].length>10?.82:.94),text[i].length>10?'#23252b':navy)},64)}
  if(!low)for(let i=0;i<12;i++)lamp(s.root,...f.at(u0+2.1+i*4.16,6.1,-5.4),1.2,.05,.12)
  // Its wings lie under the open sky and turn with the rail.
  const a=facing(b,[46.7,18.7],[42.9,38.9]),c=facing(b,[44.5,-52.2],[46.9,-32]);for(const [q,n] of [[a,0],[c,1]] as const){const g=new Face(b,...q.f.at(q.L/2,0,0),q.yaw);benches(k,g,{w:q.L,rows:10,first:1.12,up:.37,full:.93,seed:182+n,aisles:n?[3.4]:[-3.6],ends:n?'l':'r'})}
@@ -133,7 +123,7 @@ function clockHouse(k:Work,s:Stage){
  const h=new Face(b,1.4,0,house.z,PI),L=29.6,v=4.1;h.boards(W,-L,L,v-.1,v+.75,0,low?.9:.17);h.box(paint('timber',0x2c2f2e),-L+.2,L-.2,v+.75,v+2.35,-3.3,-3.2,'kb');h.box(W,-L,L,v+2.35,v+2.5,-3.3,.05,'');h.boards(W,-L,L,v+2.5,v+3.55,.0,low?1.05:.17);h.box(W,-L,L,0,v,-7.4,-7.2,'');h.box(W,-L,-L+.2,v,v+3.5,-7.2,0,'b');h.box(W,L-.2,L,v,v+3.5,-7.2,0,'b')
  for(let i=0,u=-L+.1;u<L-.6;i++){const wide=[2.2,2.2,.42,3.4,2.2,2.2,.42][i%7],c=min(L,u+wide);if(wide<1)h.boards(W,u,c,v+.75,v+2.35,0,low?1.6:.17);else{h.sheet(G,u+.06,v+.80,c-.06,v+2.32,-.05);h.box(W,u-.04,u+.05,v+.75,v+2.35,-.04,.04,'bt');if(!low&&wide>3)h.box(W,(u+c)/2-.03,(u+c)/2+.03,v+.75,v+2.35,-.04,.03,'bt')}if(i%3===1)k.person(...h.at((u+c)/2,v+.05,-1.1),true,PI,'loge');u=c}
  h.box(paint('timber',0xe9e4d6),-L+.2,L-.2,v-.02,v+.02,-7,-.1,'b');if(!low)for(let u=-L+3;u<L;u+=5.9)lamp(s.root,...h.at(u,v+2.3,-2.2),1.2,.05,.14)
- sign(k,h,'name of the show',-13.4,13.4,v+2.58,v+3.46,.03,(c,w,H)=>{fill(c,w,H,'#efeee8');word(c,'WELCOME TO FALSTERBO HORSE SHOW',w/2,H*.55,H*.86,'#23252b',serif,'500',.045)},62)
+ sign(k,h,'name of the show',-13.4,13.4,v+2.58,v+3.46,.03,(c,w,H)=>{fill(c,w,H,'#efeee8');word(c,'WELCOME TO FALSTERBO HORSE SHOW',w/2,H*.55,H*1.02,'#23252b',serif,'500',.10)},62)
  // A low roof of felt, and geraniums in boxes along the middle.
  b.quad(felt,h.at(-L-.3,v+3.55,.35),h.at(L+.3,v+3.55,.35),h.at(L+.3,v+4.45,-4),h.at(-L-.3,v+4.45,-4));b.quad(felt,h.at(L+.3,v+3.6,-7.7),h.at(-L-.3,v+3.6,-7.7),h.at(-L-.3,v+4.45,-4),h.at(L+.3,v+4.45,-4));h.box(paint('zinc',0x9aa0a2),-L-.3,L+.3,v+3.47,v+3.60,.30,.44,'')
  for(let i=0;i<(low?5:15);i++){const u=-6.8+i*(low?2.9:.95);h.box(paint('timber',0x5b4a3a),u-.42,u+.42,v+.44,v+.62,.06,.26,'b');for(let j=0;j<(low?2:6);j++){const a=lot([i,j,191]),p=h.at(u-.36+.72*(j+.5)/(low?2:6),v+.66+.10*a,.18);leafy(b,p,.09,.14,[i,j,191],true);b.slab(paint('canvas',a<.8?0xb3241f:0xd9d5cc),p[0],p[1]+.13,p[2],.11,.07,.11,'b')}}
@@ -253,10 +243,10 @@ function growth():Plant[]{
  const out:Plant[]=[],r=(i:number,j:number)=>lot([i,j,18]),put=(kind:Plant['kind'],x:number,z:number,h:number,i:number,wide=.72)=>out.push({kind,x,y:0,z,w:h*(wide+.12*(r(i,1)-.5)),h,yaw:r(i,2)*6.3,tint:.82+.26*r(i,3)})
  ;[[-38,-94,12.5],[-68,-90,11],[-100,-68,12],[44.6,62.5,7.6],[54,61,8.2],[70,58,9.4],[94,30,8.8],[90,-94,12.6],[63,-104,10],[-86,-98,11],[-104,20,9],[-92,52,8]].forEach(([x,z,h],i)=>put(i%4===1?'pine':'olive',x,z,h,i))
  // The wood begins behind the ring where they warm up: birch and alder in front, pines over them.
- for(let i=0;i<64;i++){const x=-150+4.7*i+3*r(i,4),h=12+5*r(i,5);put(i%5===2?'pine':'olive',x,146+10*r(i,6)+(x>0?8:0)+(x<-90?-34:0),h,i+20,i%5===2?.5:.66)}
+ for(let i=0;i<64;i++){const x=-150+4.7*i+3*r(i,4),h=14+7*r(i,5);put(i%5===2?'pine':'olive',x,132+20*r(i,6)+(x>0?8:0)+(x<-90?-34:0),h,i+20,i%5===2?.5:.66)}
  for(let i=0;i<26;i++)put(i%3?'olive':'pine',-124-14*r(i,7),-70+7.4*i,11+5*r(i,8),i+90,.62)
  // Birches over the road in the south, behind the last row.
- for(let i=0;i<30;i++)put(i%4===3?'pine':'olive',-64+4.6*i+2*r(i,9),-112-9*r(i,10),12+5*r(i,11),i+120,.62)
+ for(let i=0;i<30;i++)put(i%4===3?'pine':'olive',-64+4.6*i+2*r(i,9),-108-12*r(i,10),13.5+6.5*r(i,11),i+120,.62)
  return out
 }
 export const falsterbo:Setting={fair:null,whole,land:{keep:(x,z)=>!(x>-108&&x<132&&z>-108&&z<100),plants:growth()}}

@@ -8,18 +8,10 @@ import {arc,cos,CX,PI,sin,steel,type Job} from '../fences-parts'
 import {pic} from '../fences-paint'
 import type {Design} from '../fence-style'
 import type {Tones} from '../fence-posts'
+import {B,curve,faces,G,look,N,net,O,plate,print,R,rounded,rubber,sole,V,W,white,whole,Y,Z,K,type Fill,type Look,type Wing} from './jump-kit'
+import {watch} from './jumps-polo'
+import {pinar} from './jumps-vejer'
 
-type R4=readonly [number,number,number,number]
-const whole:R4=[0,0,1,1]
-const print=(site:number,name:string,mir:boolean,part:R4=whole,rough=.42):Mat=>{const [a,b,c,d]=pic(site,name,part);return M('paint',0xffffff,{art:mir?[c,b,a,d]:[a,b,c,d],rough,wear:.12})}
-// The same picture on the front and on the back of a board `d` thick.
-const faces=(k:Craft,m:Mat,x:number,y:number,w:number,h:number,d:number)=>{k.face(m,x,y,d/2+.0015,w,h);k.in(0,0,0,()=>k.face(m,-x,y,d/2+.0015,w,h),{ry:PI})}
-const white=painted(0xf4f4f0,{wear:.35,rough:.38}),rubber=M('rust',0x1b1a19,{rough:.95,wear:.2}),plate=M('zinc',0xa9afb2,{rough:.45,metal:.6,wear:.45})
-// Flat steel under a board, with the bolt heads that hold it.
-const sole=(k:Craft,x0:number,x1:number,m:Mat=white)=>{for(const x of [x0+.10,x1-.10]){k.box(m,x,.030,0,.075,.055,.74,{b:.010});for(const e of [-1,1]){k.box(rubber,x,.006,e*.31,.09,.012,.10,{b:0});k.box(plate,x,.10,e*.075,.055,.12,.006,{b:0})}}}
-const rounded=(x0:number,x1:number,y0:number,y1:number,r:number,corners=[true,true,true,true]):P2[]=>[...(corners[0]?arc(x0+r,y0+r,r,r,PI,PI*1.5,5):[[x0,y0] as P2]),...(corners[1]?arc(x1-r,y0+r,r,r,PI*1.5,PI*2,5):[[x1,y0] as P2]),...(corners[2]?arc(x1-r,y1-r,r,r,0,PI/2,5):[[x1,y1] as P2]),...(corners[3]?arc(x0+r,y1-r,r,r,PI/2,PI,5):[[x0,y1] as P2])]
-
-type Wing=(j:Job,mir:boolean,site:number)=>void
 // A slab as thick as a hand with a dial on it: hands and hours on one wing, the mark of the firm on the other.
 const dial=(paint:number):Wing=>({k,H},mir,site)=>{
  const top=H-.02,m=painted(paint,{rough:.30,wear:.3}),x0=.27,x1=1.23,cx=(x0+x1)/2,r=.40,y=.62;sole(k,x0,x1,m);k.cut(m,rounded(x0,x1,.055,top,.11,[false,false,true,true]),0,.13,{b:.012})
@@ -79,8 +71,6 @@ const hoops=(list:readonly number[]):Wing=>({k,H})=>{
 // Laths across laths, stapled and painted in one go.
 const laths=(c:number):Wing=>({k,H})=>{const m=painted(c,{rough:.45,wear:.55}),x0=.28,x1=1.14,h=H-.06;sole(k,x0,x1,m);for(const x of [x0+.03,x1-.03])k.box(m,x,(h+.05)/2,0,.06,h-.05,.055,{b:.006});for(const y of [.10,h*.5,h-.03])k.box(m,(x0+x1)/2,y,0,x1-x0-.12,.055,.05,{b:.006});for(const [a,b] of [[.13,h*.47],[h*.53,h-.06]] as const)for(const s of [-1,1])for(let i=-1;i<3;i++){const w=x1-x0-.12,l=b-a,q=i*w/2,p=(t:number):P2=>[x0+.06+(s>0?q+w*t:w-q-w*t),a+l*t],t0=Math.max(0,-q/w),t1=Math.min(1,(w-q)/w);if(t1>t0+.05)k.beam(m,p(t0),p(t1),s*.012,.036,.012,0)}}
 
-// A closed curve through a list of points, for what is sawn after a drawing.
-const curve=(p:readonly P2[],n=5):P2[]=>p.flatMap((_,i)=>{const q=(j:number)=>p[(i+j+p.length)%p.length],[a,b,c,d]=[q(-1),q(0),q(1),q(2)];return Array.from({length:n},(_v,j)=>{const t=j/n,f=(x:0|1)=>.5*(2*b[x]+(c[x]-a[x])*t+(2*a[x]-5*b[x]+4*c[x]-d[x])*t*t+(3*b[x]-a[x]-3*c[x]+d[x])*t**3);return [f(0),f(1)] as P2})})
 // A frame with a branch sawn out of its board: a stem, and leaves on both sides that grow smaller towards the top.
 const branch=(c:number):Wing=>({k,H})=>{
  const m=painted(c,{rough:.38,wear:.45}),x0=.27,x1=1.17,h=H-.05,cx=(x0+x1)/2,holes:P2[][]=[],n=k.low?4:6,leaf=(x:number,y:number,a:number,l:number,w:number)=>holes.push(Array.from({length:10},(_,i)=>{const t=i<5?i/5:1-(i-5)/5,o=(i<5?1:-1)*w*sin(PI*t)**.8,u=l*t;return [x+u*cos(a)-o*sin(a),y+u*sin(a)+o*cos(a)] as P2}))
@@ -129,10 +119,6 @@ const rings=(c:number,deep=.20):Wing=>({k,H})=>{
 // White pillars with a grey foot and a grey cap, the town's name up the front.
 const pillar:Wing=({k,H},mir,site)=>{
  const g=painted(0x6f757b,{rough:.5,wear:.35}),x0=.27,x1=.80,h=H+.05,cx=(x0+x1)/2,w=x1-x0;k.box(white,cx,(h+.02)/2,0,w,h-.02,.32,{b:.006});k.box(g,cx,.115,0,w+.03,.23,.35,{b:.006});k.box(g,cx,h-.015,0,w+.05,.05,.38,{b:.008});faces(k,print(site,'up',mir),cx,(h+.22)/2,w-.12,h-.34,.32);for(const e of [-1,1])k.box(rubber,cx,.005,e*.12,w,.012,.06,{b:0})
-}
-// Laths across laths in a field of its own, cut off at its edges. `top` bends the upper edge.
-const net=(k:Craft,m:Mat,x0:number,x1:number,y0:number,y1:number,z:number,pitch:number,w:number,top?:(x:number)=>number)=>{
- const p=k.low?pitch*1.6:pitch,d=w*(k.low?1.5:1),W=x1-x0,L=y1-y0;for(const s of [-1,1])for(let c=-W+p*.5;c<L;c+=p){let u0=Math.max(0,-c),u1=Math.min(W,L-c);const X=(u:number)=>s>0?x0+u:x1-u;if(top)for(let i=0;i<5&&u1>u0;i++)u1=Math.min(u1,top(X(u1))-y0-c);if(u1-u0>.03)k.beam(m,[X(u0),y0+c+u0],[X(u1),y0+c+u1],z+s*.004,d,.008,0)}
 }
 // Garden trellis: two square towers with a pot on the outer one, a gate that swings down from the inner to the outer.
 const trellis:Wing=({k,H})=>{
@@ -205,7 +191,6 @@ const lattice_:Wing=({k,H})=>{
 }
 
 // ---- what stands under the poles ----
-type Fill=(j:Job,d:Design)=>void
 // The aqueduct: great openings below, a row of small ones over them when the wall is high enough.
 const arches:Fill=({k,w,F,site})=>{
  const g=painted(0x6f757b,{rough:.5,wear:.3}),t=.24,two=F>.80,n=w>1.9?4:3,low=two?F*.52:F-.12,W=2*w/n,R=Math.min(W*.36,low-.10),holes:P2[][]=[];for(let i=0;i<n;i++){const x=-w+W*(i+.5),y=low-R*.98-.04;holes.push([[x-R,.045],[x+R,.045],...arc(x,y,R,R*.96,0,PI,k.low?8:14)])}
@@ -231,10 +216,6 @@ const waves:Fill=({k,w,F})=>{
 const trough:Fill=({k,w,F,site})=>{const h=Math.min(F,.56);k.in(0,0,.02,()=>{k.box(white,0,h/2+.004,-.10,2*w-.04,h,.20,{b:.008});k.face(print(site,'town',false),0,h*.52,.0015,Math.min(1.9,2*w*.72),Math.min(1.9,2*w*.72)*h*.92/2.0)},{rx:-.04})}
 
 // ---- which show wears what ----
-// `band` gives the nine fields of a pole from end to end.
-type Look={wing:Wing,band:readonly number[],tones:readonly [number,number,number],fill?:Fill}
-const W=0xf6f5f0,N=0x18284a,B=0x1f4fa3,R=0xc9241c,O=0xd9412a,Y=0xf0b51d,G=0x4fae3a,V=0xb01e6b,K=0x3a2a20,Z=0xb99a62
-const look=(wing:Wing,band:string,tones:Look['tones'],fill?:Fill):Look=>({wing,fill,band:[...band].map(c=>({w:W,n:N,b:B,r:R,o:O,y:Y,g:G,v:V,k:K,z:Z,t:0x2f9fd0,m:0xe8792a,a:0x9fd3b4,q:0x9aa2a9,s:0xc3c8cb,c:0x141519,e:0x1f4a34} as Record<string,number>)[c]),tones})
 const tourLooks:readonly Look[]=[
  look(letters,'wowowowow',[O,W,W]),look(dial(N),'wwnwwwnww',[N,W,W]),look(slant(R),'wrwwrwwrw',[R,W,W]),look(board('cross',.27,1.21),'bwwwwwwwb',[B,W,W]),look(palms(0x74bf3f,0x3b8a2c),'gwybwmwtg',[G,W,Y]),
  look(shield,'rwwrwrwwr',[R,W,W]),look(board('firm',.27,1.19),'ywbywybwy',[Y,W,B]),look(arcade(V),'wvwwvwwvw',[V,W,W]),look(forks(0xc8b184),'zrzzrzzrz',[Z,R,W]),look(hoops([R,Y,0x2f9fd0,G,V]),'rwywtwgwv',[0x2f9fd0,W,Y]),
@@ -259,7 +240,7 @@ const heathLooks:readonly Look[]=[
  look(flask,'cwwcwcwwc',[0x17191b,W,0x9dbcae]),look(lances,'rwbwrwbwr',[R,B,W]),look(dial(N),'wnwwwwwnw',[N,W,W]),look(slots(0xd2301f),'rwwrwrwwr',[R,W,W]),look(buttress(0x1f5138),'ewwewewwe',[0x1f5138,W,W]),look(lattice_,'wwewwweww',[W,0x3d7d62,W])
 ]
 export type Show={looks:readonly Look[]}
-export const shows:Partial<Record<number,Show>>={6:{looks:tourLooks},28:{looks:epiLooks},29:{looks:possoloLooks},18:{looks:heathLooks}}
+export const shows:Partial<Record<number,Show>>={6:{looks:tourLooks},28:{looks:epiLooks},29:{looks:possoloLooks},18:{looks:heathLooks},31:{looks:watch(dial)},30:{looks:pinar(dial)}}
 export const lookOf=(d:Pick<Design,'site'|'make'>):Look|undefined=>{const s=shows[d.site];return s?.looks[((d.make%s.looks.length)+s.looks.length)%s.looks.length]}
 export const showTones=(d:Design):Tones|undefined=>lookOf(d)?.tones as Tones|undefined
 // Low printed boards that lean on a back foot: what stands under the poles where nothing grows.

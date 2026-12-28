@@ -13,6 +13,7 @@ const strokes:Record<string,P2[][]>={
  F:[[[0,0],[0,1],[1,1]],[[0,.53],[.82,.53]]],I:[[[.5,0],[.5,1]]],N:[[[0,0],[0,1],[1,0],[1,1]]],H:[[[0,0],[0,1]],[[1,0],[1,1]],[[0,.52],[1,.52]]],
  D:[[[0,0],[0,1],[.62,1],[1,.74],[1,.26],[.62,0],[0,0]]],E:[[[1,0],[0,0],[0,1],[1,1]],[[0,.53],[.80,.53]]],P:[[[0,0],[0,1],[.74,1],[1,.86],[1,.62],[.74,.48],[0,.48]]],V:[[[0,1],[.5,0],[1,1]]],L:[[[0,1],[0,0],[1,0]]],O:[[[.26,0],[0,.22],[0,.78],[.26,1],[.74,1],[1,.78],[1,.22],[.74,0],[.26,0]]],
  M:[[[0,0],[0,1],[.5,.42],[1,1],[1,0]]],Z:[[[0,1],[1,1],[0,0],[1,0]]],G:[[[1,.82],[.76,1],[.24,1],[0,.80],[0,.20],[.24,0],[.76,0],[1,.20],[1,.46],[.58,.46]]],C:[[[1,.82],[.76,1],[.24,1],[0,.80],[0,.20],[.24,0],[.76,0],[1,.18]]],B:[[[0,0],[0,1],[.70,1],[.95,.87],[.95,.65],[.70,.52],[0,.52]],[[.70,.52],[1,.38],[1,.14],[.74,0],[0,0]]],
+ J:[[[.86,.84],[.86,.20],[.66,0],[.26,0],[.06,.20]]],
  'É':[[[1,0],[0,0],[0,.84],[1,.84]],[[0,.45],[.80,.45]],[[.42,.97],[.74,1.12]]],'Å':[[[0,0],[.5,.84],[1,0]],[[.2,.30],[.8,.30]],[[.38,.94],[.5,1.10],[.62,.94],[.38,.94]]],
 }
 function word(k:Craft,text:string,mat:Mat,x:number,y:number,z:number,w:number,h:number,down=false){
@@ -62,9 +63,9 @@ const makes:Record<string,(q:Ask)=>void>={
  coral(q){const {k}=q;pier(k,M('coral',0xe8d7ba,{wear:.3}),M('coral',0xf6ecd8,{wear:.2}),1.62,.46);for(const s of [-1,1])k.in(0,0,s*.27,()=>sign(q,1.20,.94,.34))}
 }
 const stones:Record<number,Mat>={0x0f63a8:M('marble',0xf4f1ea,{wear:.25}),0xcdbb97:M('travertine',0xf0dfbf,{wear:.3}),0xb9643c:M('sandstone',0xe0a878,{wear:.3}),0x0f6a52:M('stone',0xb9a78e,{wear:.3})}
-const towns:Record<number,string>={6:'MONACO',28:'PAMPELONNE',29:'CASCAIS'}
+const towns:Record<number,string>={6:'MONACO',28:'PAMPELONNE',29:'CASCAIS',18:'FALSTERBO',31:'BARCELONA',30:'VEJER'}
 // By the row of the arena.
-const kinds='stele column timber lantern stele column block lantern pylon column brick column column mast brick pylon timber mast mast coral pylon pylon stele coral lantern pylon timber stele block block lime pylon'.split(' ')
+const kinds='stele column timber lantern stele column block lantern pylon column brick column column mast brick pylon timber mast block coral pylon pylon stele coral lantern pylon timber stele block block block block'.split(' ')
 // What crowns the post of a flag, and its paint: white, or the paint of the show.
 const crowns='ball ball cone spear ball ball disc spear disc spear disc ball ball ball disc disc cone ball cone ball disc disc cone ball spear disc cone cone disc disc ball ball'.split(' ')
 const outfit=(root:T.Object3D,low:boolean,seed:number,at:T.Matrix4,make:(k:Craft)=>void)=>{

@@ -132,4 +132,93 @@ export const realCourses:Record<number,Design[]>={6:[
   [up(10,3,{part:1}),ox(12,.95,3,{strides:2,part:2})],
   [up(4,5)],
   [ox(3,1.04,4)]]}
+],30:[
+ // The Sunshine Tour on its great lawn. The field is as long as a street: whole lines at a gallop, then a turn round the ditches.
+ {id:'masters330',question:'A hundred and sixty metres of lawn. Gallop where it is empty, and be back in your canter five strides before the next line.',name:'Gran Premio de Montenmedio',lines:[
+  [up(15,1)],
+  [ox(8,.95,5),up(8,3,{strides:6})],
+  [ox(5,1.04,4)],
+  [up(9,2,{part:1}),ox(11,.95,2,{strides:2,part:2})],
+  [ox(3,1.04,6),up(2,1,{strides:5})],
+  [ox(1,1.1,4)],
+  [up(9,0,{part:1}),ox(11,.95,0,{strides:1,part:2}),up(11,0,{strides:2,part:3})],
+  [up(1,3),ox(0,1.1,5,{strides:6})]]},
+ {id:'gp330s',question:'One long line of seven. In six he is faster, and flat at the double that follows.',name:'Velocidad del Pinar',mode:3,lines:[
+  [ox(12,.95,3)],
+  [up(6,1),ox(6,1,5,{strides:7})],
+  [up(8,2,{part:1}),ox(12,.95,2,{strides:1,part:2})],
+  [up(3,0)],
+  [ox(4,1.04,6),up(3,4,{strides:5})],
+  [ox(3,1.04,3)]]},
+ {id:'gp330m',question:'Two related distances, five strides and six. Walk both of them twice.',name:'Copa Barbate',lines:[
+  [up(12,2)],
+  [ox(8,.95,1),up(5,4,{strides:6})],
+  [up(9,3,{part:1}),ox(12,.95,3,{strides:2,part:2})],
+  [ox(4,1.04,5)],
+  [up(9,6,{part:1}),ox(12,.95,6,{strides:2,part:2})],
+  [up(2,1),ox(3,1.04,2,{strides:5})],
+  [up(1,4)]]},
+ {id:'challenge330',question:'Sixteen efforts once round the whole field. He needs his breath at the last three.',name:'Derby de la Dehesa Grande',lines:[
+  [ox(16,.9,1)],
+  [up(8,3),ox(6,1,5,{strides:6})],
+  [up(9,2,{part:1}),ox(11,1,2,{strides:2,part:2})],
+  [ox(4,1.04,4)],
+  [up(3,1),up(3,0,{strides:5})],
+  [ox(9,.95,6,{part:1}),up(11,6,{strides:1,part:2,more:.35})],
+  [ox(3,1.04,3)],
+  [up(9,2,{part:1}),up(11,2,{strides:1,part:2}),ox(11,.95,2,{strides:2,part:3})],
+  [up(2,1),ox(0,1.1,4,{strides:6})]]},
+ {id:'masters330s',question:'Two lines of six strides. The lawn makes them look like five.',name:'Sunshine Medal, lawn',lines:[
+  [up(14,4)],
+  [ox(9,.9,3)],
+  [ox(8,.9,1),up(6,2,{strides:6})],
+  [up(10,3,{part:1}),ox(12,.95,3,{strides:2,part:2})],
+  [ox(5,1,0)],
+  [up(4,1),ox(4,1.04,6,{strides:6})],
+  [up(3,5)]]}
+],31:[
+ // The Olympic ring of the Real Club de Polo, 119 m by 72 of pale sand with a hedge round it. Here the Nations Cups of a
+ // whole year are decided. After each wide fence stands a high one: he has to open up and to close again, over and over.
+ {id:'masters331',question:'Open and close. Three oxers have an upright four strides behind them. Land, sit up, and be shorter before he has noticed.',name:'Copa Ciutat de Barcelona',lines:[
+  [ox(14,.95,1),up(9,4,{strides:4})],
+  [ox(5,1.04,5)],
+  [ox(9,.95,3,{part:1}),up(11,3,{strides:1,part:2,more:.35})],
+  [ox(1,1.1,6),up(1,1,{strides:4})],
+  [up(9,2,{part:1}),up(11,2,{strides:1,part:2}),ox(11,.95,2,{strides:2,part:3})],
+  [up(1,3)],
+  [ox(1,1.1,5),up(0,4,{strides:4})],
+  [ox(0,1.1,0)]]},
+ {id:'gp331s',question:'Oxer, four strides, upright. Twice. In three strides nobody is short enough for the second.',name:'Diagonal sprint',mode:3,lines:[
+  [up(12,3)],
+  [ox(6,1,5),up(5,1,{strides:4})],
+  [up(3,0)],
+  [ox(8,.95,2,{part:1}),up(11,2,{strides:1,part:2,more:.35})],
+  [ox(4,1.04,6),up(3,4,{strides:4})],
+  [ox(3,1.04,3)]]},
+ {id:'gp331m',question:'Wide and then high, three times. The first double turns it round: there it is high and then wide.',name:'Trofeu Pedralbes',lines:[
+  [up(12,2)],
+  [ox(8,.95,1),up(5,4,{strides:4})],
+  [up(9,3,{part:1}),ox(12,.95,3,{strides:2,part:2})],
+  [ox(3,1.04,0),up(3,5,{strides:4})],
+  [ox(4,1.04,6)],
+  [ox(10,.95,2,{part:1}),up(11,2,{strides:1,part:2,more:.35})],
+  [up(3,3)]]},
+ {id:'challenge331',question:'Eight oxers, and behind almost every one of them something high. It is won by the rider who can shorten him on the last line too.',name:'Gran Derbi de Barcelona',lines:[
+  [ox(16,.9,1)],
+  [ox(7,1,5),up(7,3,{strides:4})],
+  [up(9,2,{part:1}),ox(11,1,2,{strides:2,part:2})],
+  [ox(3,1.04,4),up(3,0,{strides:5})],
+  [ox(9,.95,6,{part:1}),up(11,6,{strides:1,part:2,more:.35})],
+  [ox(2,1.08,3)],
+  [up(9,5,{part:1}),up(11,5,{strides:1,part:2}),ox(11,.95,5,{strides:2,part:3})],
+  [up(2,1)],
+  [ox(1,1.1,2),up(1,4,{strides:4})]]},
+ {id:'masters331s',question:'After each oxer five quiet strides. Use the first two of them to sit up.',name:'Polo Medal',lines:[
+  [up(14,4)],
+  [ox(9,.9,3)],
+  [ox(8,.9,1),up(6,2,{strides:5})],
+  [ox(6,1,0)],
+  [up(10,3,{part:1}),ox(12,.95,3,{strides:2,part:2})],
+  [ox(4,1.04,6),up(4,5,{strides:5})],
+  [ox(3,1.04,1)]]}
 ]}

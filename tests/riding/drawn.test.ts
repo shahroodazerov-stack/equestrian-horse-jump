@@ -13,7 +13,7 @@ import {cut,shortened,shortWays} from '../../content/jumpoff'
 import {homeCourse} from '../../content/exercises'
 import {atHome} from '../../content/home'
 import {homeDash} from '../../content/home-dash'
-import {inside as within,planned} from '../../content/small'
+import {barsUp,inside as within,planned} from '../../content/small'
 import {sunday,sundayOf} from '../../content/sunday'
 import {goldTime} from '../../content/pace'
 import {Run} from '../../web/run'
@@ -67,7 +67,7 @@ for(const [site,quick] of [...Object.keys(designs).map(k=>[+k,dash(+k)] as const
  assert.ok(!coursesAt(5).includes(c)&&c.len<300)
 }
 // The six bars stand inside a small ring too, with room to pull up behind the last.
-for(const north of [undefined,...new Set(Object.values(planned).map(q=>q.north))]){
+for(const north of [undefined,...new Set(Object.values(planned).map(barsUp))]){
  const c=sixbars(165,north),last=c.g.at(-2)!.p[1]
  assert.equal(courseAt(5,c.id),c)
  if(north!==undefined)assert.ok(last<=north-14&&c.route.at(-1)![1]<=north-7&&c.spawn[1]>-59,c.id)

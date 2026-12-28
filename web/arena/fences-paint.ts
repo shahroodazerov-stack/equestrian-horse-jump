@@ -4,6 +4,8 @@ import type * as T from 'three'
 import {canvasTexture,rand} from '../mesh'
 import {azulejo} from './azulejo'
 import {coast,heath,tour} from './real/jump-art'
+import {polo} from './real/jump-art-polo'
+import {pinar} from './real/jump-art-vejer'
 type Pen=CanvasRenderingContext2D
 type P=[number,number]
 const {PI,sin,cos,floor,min}=Math
@@ -21,7 +23,7 @@ const fired=(c:Pen,r:()=>number,joint='#b9b1a0')=>{
  c.strokeStyle=joint;c.lineWidth=.022;c.strokeRect(0,0,1,1)
 }
 // Broken plate set in lime: shards round points that keep their distance.
-const shards=(c:Pen,r:()=>number,n:number,ink:(x:number,y:number)=>string,lime='#ddd5c2',w=1,h=1)=>{
+export const shards=(c:Pen,r:()=>number,n:number,ink:(x:number,y:number)=>string,lime='#ddd5c2',w=1,h=1)=>{
  c.fillStyle=lime;c.fillRect(0,0,w,h)
  const s=1/n
  for(let j=-1;j<=n*h;j++)for(let i=-1;i<=n*w;i++){
@@ -134,12 +136,8 @@ const sheets:Record<number,Record<string,Cell>>={
   white:[4,0,2,2,(c,r)=>{c.fillStyle='#6b655a';c.fillRect(0,0,1,1);const n=17;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=(i+.5)/n,y=(j+.5)/n,k=r()*30|0,q=.46/n;fill(c,`rgb(${212+k},${206+k},${190+k})`,[[x-q,y-q*(.7+.4*r())],[x+q*(.7+.4*r()),y-q],[x+q,y+q*(.7+.4*r())],[x-q*(.7+.4*r()),y+q]])}}]},
  18:heath({town:'FALSTERBO',firm:'STRANDGÅRDEN',paint:'#1b2c58',second:'#2350a0',name:'STRANDGÅRDEN',accent:'#b3222a',saddler:'NÄSET SMIDE',feed:'BENGTSSONS'}),
  29:coast({town:'CASCAIS',firm:'AZEVEDO',paint:'#18284a',second:'#1d3f8a',name:'AZEVEDO',accent:'#c8242b'}),
- 31:{
-  shards:[0,0,4,4,(c,r)=>{const k=['#1f7fa8','#36a6a0','#f0b63c','#d9502f','#f4ecd9','#2a559c','#7fb56a','#ffffff','#e8902f'];shards(c,r,17,(x,y)=>{const h=.5+.5*sin(x*7+y*5+1.4*sin(y*9));return k[min(8,floor(h*6)+(r()<.3?floor(r()*3):0))]})}],
-  blue:[4,0,2,2,(c,r)=>shards(c,r,11,()=>['#174f86','#1f6a9c','#123c6e','#2a7fae','#1a5a8f'][floor(r()*5)],'#c9c0ac')],
-  sun:[6,0,2,2,(c,r)=>shards(c,r,11,()=>['#f0b63c','#e8902f','#f6cf6a','#d9702f','#fff3d6'][floor(r()*5)])],
-  scale:[4,2,2,2,(c,r)=>{c.fillStyle='#ded6c4';c.fillRect(0,0,1,1);for(let j=6;j>=-1;j--)for(let i=-1;i<6;i++){const x=(i+(j&1)*.5+.5)/5,y=(j+.3)/6,k=['#2f9c8f','#1f7f95','#58b7a0','#2d6d9c','#8fcf9a'][floor(r()*5)];disc(c,'#ded6c4',x,y,.108,.128);disc(c,k,x,y,.098,.118);c.globalAlpha=.35;disc(c,'#ffffff',x-.02,y+.04,.05,.03,.3);c.globalAlpha=1}}],
-  white:[6,2,2,2,(c,r)=>shards(c,r,10,()=>['#fbf8ef','#efe9da','#ffffff','#e4ddcb'][floor(r()*4)],'#c2b9a4')]},
+ 30:pinar({town:'VEJER',firm:'CORCHO ALCORNOCAL',paint:'#18284a',second:'#244a8f',name:'VEJER',accent:'#244a8f'}),
+ 31:polo({town:'BARCELONA',firm:'PUIGDOMÀ',paint:'#18284a',second:'#2350a0',name:'PUIGDOMÀ',accent:'#c9241c'},shards)
 }
 const S=1024
 export const hasArt=(site:number)=>!!sheets[site]
@@ -147,7 +145,7 @@ export const hasArt=(site:number)=>!!sheets[site]
 const standing=new Map<string,T.CanvasTexture>()
 export function artwork(site:number,low=false){
  const key=site+(low?' low':''),had=standing.get(key);if(had)return had
- const px=low?512:site===5||site===2||site===6||site===28||site===29||site===18?2*S:S
+ const px=low?512:site===5||site===2||site===6||site===28||site===29||site===18||site===31||site===30?2*S:S
  const t=canvasTexture(px,px,c=>{
   for(const [i,[x,y,w,h,paint]] of Object.values(sheets[site]).entries()){
    c.save();c.setTransform(px/8*w,0,0,-px/8*w,px/8*x,px-px/8*y);c.beginPath();c.rect(0,0,1,h/w);c.clip()

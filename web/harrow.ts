@@ -57,6 +57,7 @@ export const dyed=(site:number)=>undo[stops[site].place??stops[site].scene] as n
 export const soil:Record<string,number[]>={
  monaco:[206,199,186],
  ramatuelle:[211,201,188],
+ barcelona:[214,203,184],
  vejer:[227,186,120],
  tokyo:[199,172,145],
  london:[223,180,151],

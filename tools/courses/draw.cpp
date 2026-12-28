@@ -13,9 +13,9 @@ static double half_,north,target,startX;static uint32_t seed;
 double over(double);
 // A ring that is no rectangle comes with the corners of its rail. How far a point lies inside of it
 // is worked out once for every half metre. In such a ring a horse comes nearer to the rail and turns shorter.
-static vector<double> field_;static constexpr int fw=280,fh=320;static bool drawn_=false;static double least_=10,leave_=7,meet_=11,more_=13.5,out_=4.5,in_=6,half_wing=3.1,once_=4.7,apart_=7.6,clear_=1.9;static vector<double> middle_;
+static vector<double> field_;static constexpr int fw=280,fh=400;static bool drawn_=false;static double least_=10,leave_=7,meet_=11,more_=13.5,out_=4.5,in_=6,half_wing=3.1,once_=4.7,apart_=7.6,clear_=1.9;static vector<double> middle_;
 static double room(double x,double y){double u=(x+70)*2,v=(y+80)*2;int i=max(0,min(fw-2,(int)u)),j=max(0,min(fh-2,(int)v));double a=u-i,b=v-j;const double*q=&field_[j*fw+i];return (q[0]*(1-a)+q[1]*a)*(1-b)+(q[fw]*(1-a)+q[fw+1]*a)*b;}
-static void measure(const vector<double>&c){int n=c.size()/2;field_.resize(fw*fh);for(int j=0;j<fh;j++)for(int i=0;i<fw;i++){double x=i*.5-70,y=j*.5-80,d=1e9;bool in=false;for(int k=0,m=n-1;k<n;m=k++){double ax=c[2*m],ay=c[2*m+1],bx=c[2*k],by=c[2*k+1],ex=bx-ax,ey=by-ay,t=max(0.,min(1.,((x-ax)*ex+(y-ay)*ey)/(ex*ex+ey*ey)));d=min(d,hypot(x-ax-t*ex,y-ay-t*ey));if((ay>y)!=(by>y)&&x<ax+ex*(y-ay)/ey)in=!in;}field_[j*fw+i]=in?d:-d;}
+static void measure(const vector<double>&c,const vector<double>&keep){int n=c.size()/2;field_.resize(fw*fh);for(int j=0;j<fh;j++)for(int i=0;i<fw;i++){double x=i*.5-70,y=j*.5-80,d=1e9;bool in=false;for(int k=0,m=n-1;k<n;m=k++){double ax=c[2*m],ay=c[2*m+1],bx=c[2*k],by=c[2*k+1],ex=bx-ax,ey=by-ay,t=max(0.,min(1.,((x-ax)*ex+(y-ay)*ey)/(ex*ex+ey*ey)));d=min(d,hypot(x-ax-t*ex,y-ay-t*ey));if((ay>y)!=(by>y)&&x<ax+ex*(y-ay)/ey)in=!in;}d=in?d:-d;for(size_t k=0;k+2<keep.size();k+=3)d=min(d,hypot(x-keep[k],y-keep[k+1])-keep[k+2]);field_[j*fw+i]=d;}
  for(int j=0;j<fh;j++){double lo=0,hi=0;bool any=false;for(int i=0;i<fw;i++)if(field_[j*fw+i]>0){double x=i*.5-70;if(!any)lo=x;hi=x;any=true;}middle_.push_back((lo+hi)/2);}}
 static double beyond(double x,double y,double m,double south){return drawn_?over(m+(m>2?.2:1)-room(x,y)):over(fabs(x)-(half_-m))+over(y-(north-m))+over(-south-y);}
 static double centre(double y){return drawn_?middle_[max(0,min(fh-1,(int)((y+80)*2)))]:0;}
@@ -81,7 +81,7 @@ static void follow(vector<Line>&l,int i){if(!i||rows[i].bend)return;const Row&o=
  t.x=b.x+out*cos(b.a)+t.r*h*(sin(t.a)-sin(b.a))+go*cos(t.a);t.y=b.y+out*sin(b.a)-t.r*h*(cos(t.a)-cos(b.a))+go*sin(t.a);hands(l,i);}
 int main(int c,char**v){
  int n;seed=atoi(v[1])*7919+17;int width=atoi(v[2]),tries=atoi(v[3]);if(scanf("%lf%lf%lf%lf%d",&half_,&north,&target,&startX,&n)!=5)return 1;rows.resize(n);
- {int k;if(scanf("%d",&k)!=1)return 1;if(k){vector<double> c_(2*k);for(double&q:c_)if(scanf("%lf",&q)!=1)return 1;measure(c_);drawn_=true;}int f;if(scanf("%d",&f)!=1)return 1;if(f){least_=9.2;leave_=4.4;meet_=7.6;more_=9;out_=3.6;in_=5;half_wing=2.7;once_=2.6;apart_=6.2;clear_=1.3;}}
+ {int k;if(scanf("%d",&k)!=1)return 1;if(k){vector<double> c_(2*k);for(double&q:c_)if(scanf("%lf",&q)!=1)return 1;int h;if(scanf("%d",&h)!=1)return 1;vector<double> k_(3*h);for(double&q:k_)if(scanf("%lf",&q)!=1)return 1;measure(c_,k_);drawn_=true;}int f;if(scanf("%d",&f)!=1)return 1;if(f){least_=9.2;leave_=4.4;meet_=7.6;more_=9;out_=3.6;in_=5;half_wing=2.7;once_=2.6;apart_=6.2;clear_=1.3;}}
  for(auto&q:rows){if(scanf("%d%d%d%lf%lf%lf",&q.n,&q.bend,&q.part,&q.arc,&q.least,&q.most)!=6)return 1;for(int k=0;k<q.n;k++)if(scanf("%lf%lf%d",&q.along[k],&q.deep[k],&q.num[k])!=3)return 1;}
  struct Try{vector<Line> l;Way w;double c,z;};vector<Try> row(1);row[0].c=0;row[0].l.assign(n,{0,0,0,12,1,1});
  for(int i=0;i<n;i++){vector<Try> next;next.reserve(width*3);double bar=1e18;

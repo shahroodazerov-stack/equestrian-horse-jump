@@ -34,7 +34,7 @@ export const identities:Identity[]=[
  row([0x1f4f91,0xf3c63c,0x7b4638],'brick-tower','granite','enamel','none',['white','white'],['violet','violet']),
  row([0x9b3029,0xc79a62,0x4d7a3f],'chalet','log','bell','none',['violet','white'],['white','violet'],['white','white']),
  row([0x1f4e9c,0xfbfaf4,0xef7d22],'windmill','delft','delft-tile','pennant',['orange','apricot'],['white','white']),
- row([0xc8352e,0xfaf8f0,0x2d74a6],'lighthouse','driftwood','net-float','none',['pink','white'],['white','pink']),
+ row([0x18284a,0xf6f5f1,0x2350a0],'lighthouse','cube','folding-board','none',['pink','white'],['white','pink']),
  row([0xf4f1e8,0x1f6a4d,0xe8a83c],'arcade','coral','coral-tablet','white',['white','white'],['orange','apricot']),
  row([0xf2a7a0,0x7fd0cb,0xfbf7ee],'neon','pastel-cube','surfboard','none',['pink','rose'],['pink','pink']),
  row([0x7a4433,0x1c2f4a,0xd6d2c6],'brownstone','zinc','roundel','pylon',['white','white'],['violet','lilac']),
@@ -46,7 +46,7 @@ export const identities:Identity[]=[
  row([0xb9643c,0xe8cfa3,0x5d2e20],'tomb','boulders','sandstone','none',['apricot','white'],['apricot','apricot']),
  row([0x1f74a8,0xfaf6ec,0x1a2747],'lateen','white-jar','folding-board','none',['white','pink'],['lilac','violet']),
  row([0x18284a,0xf6f5f1,0x6f757b],'tile-ship','cube','folding-board','none',['orange','white'],['white','lilac']),
- row([0xfaf7ee,0x2a63a3,0xc4532c],'white-arch','pot-wall','white-pier','none',['red','pink'],['rose','red']),
- row([0x1f7f95,0xe9b53a,0xc9432f],'tile-serpent','broken-tile','medallion','iron-lamp',['yellow','orange'],['violet','lilac'])
+ row([0x1b2c58,0xf6f5f1,0x244a8f],'white-arch','cube','folding-board','none',['red','pink'],['rose','white']),
+ row([0x18284a,0xf6f5f1,0xc9432f],'tile-serpent','cube','folding-board','none',['red','red'],['white','lilac'])
 ]
 export const identity=(site:number)=>identities[site]??identities[0]

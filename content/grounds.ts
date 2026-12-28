@@ -49,8 +49,8 @@ export const grounds:Entry[]=[
   seat:0xf4efe4,trim:0x1c6e9e,gold:0xf0c672,light:'Riviera morning',sand:true},
  {city:'Cascais',name:'Hipódromo Manuel Possolo',scene:'survey',place:'cascais',real:true,screen:{x:-57,y:-.2,z:-67.5},like:4,region:'estoril',flag:'pt',sky:19,murk:1.4,sides:[open,{roof:'canvas'},{},open],
   seat:0x31657f,trim:0x1f4e6a,gold:0xefb84f,light:'Atlantic morning',sand:false},
- {city:'Vejer',name:'Dehesa Montenmedio',scene:'survey',place:'vejer',screen:{x:-47,y:-.2,z:-68.6},footing:[220,194,154],like:4,region:'gades',flag:'es',sky:18,murk:1.5,sides:[open,{roof:'canvas'},{},open],
-  seat:0xe9dfc8,trim:0x8a3a22,gold:0xe7b04e,light:'Andalusian sun',sand:true},
- {city:'Barcelona',name:'Real Club de Polo',scene:'survey',place:'barcelona',screen:{x:-41,y:-.2,z:-66.6},like:4,region:'pedralbes',flag:'es',sky:1,murk:1.9,sides:[open,{roof:'canopy'},{},{roof:'canopy'}],
-  seat:0xa23d3a,trim:0x7a1f2b,gold:0xecc15c,light:'Catalan summer',sand:false}
+ {city:'Vejer',name:'Dehesa Montenmedio',scene:'survey',place:'vejer',real:true,screen:{x:-60,y:-.2,z:-120},like:4,region:'gades',flag:'es',sky:18,murk:1.5,sides:[open,{roof:'canvas'},{},open],
+  seat:0xeceae2,trim:0x1f3f7e,gold:0xe7b04e,light:'Andalusian sun',sand:false},
+ {city:'Barcelona',name:'Real Club de Polo',scene:'survey',place:'barcelona',real:true,footing:[226,215,196],screen:{x:-57,y:-.2,z:-67.5},like:6,region:'pedralbes',flag:'es',sky:1,murk:1.9,sides:[open,{roof:'canopy'},{},{roof:'canopy'}],
+  seat:0x2347a0,trim:0x18284a,gold:0xecc15c,light:'Catalan summer',sand:true}
 ]

@@ -14,6 +14,7 @@ import type {Work} from './parts'
 import type {Setting} from './places'
 import {barrier,leafy,lorry} from './real/bits'
 import {cars,lane} from './real/cars'
+import {clock} from './real/craft'
 import {curtain,deck,dining,hall,handrail,pagoda,parasol,stairs} from './real/marquee'
 import {along,ribbon,type Panel} from './real/ribbon'
 import type {Stage} from './real/stage'
@@ -149,15 +150,6 @@ function cabin(k:Work,f:Face,w:number,d:number,c:number,i:number){
  if(!k.low)for(let u=-w+.3;u<w-.2;u+=.31)f.box(S,u,u+.09,.24,h-.14,-.005,.022,'b')
  for(const u of i%2?[-1.6,1.2]:[-.9]){f.box(E,u-.62,u+.62,.98,2.02,.0,.04,'b');f.sheet(paint('glass',0x4b5a60),u-.55,1.05,u+.55,1.05+.90,.045);f.box(S,u-.55,u+.55,1.62+.1*(i%2),1.95,.03,.055,'b')}f.box(E,1.9-3.4*(i%2),2.7-3.4*(i%2),.22,2.24,.0,.035,'b');f.box(paint('sheet',0xf2f1ec),1.96-3.4*(i%2),2.64-3.4*(i%2),.26,2.18,.02,.05,'b')
  f.box(paint('sheet',0xeceae4),-w+.5,-w+1.35,h+.08,h+.70,-1.2,-.5,'b')
-}
-// The clock of the show on its cart: a silver watch as tall as a man on a pyramid of navy cloth with four castors.
-function clock(k:Work,x:number,z:number,yaw:number){
- const {b,low}=k,f=new Face(b,x,0,z,yaw),N=paint('canvas',0x1c2d55),a=.72,t=.20,h=1.25;for(let i=0;i<4;i++){const q=f.turned(0,0,0,i*PI/2);b.quad(N,q.at(-a,.24,a),q.at(a,.24,a),q.at(t,h,t),q.at(-t,h,t))}
- f.box(steel(),-a,a,.16,.24,-a,a,'');for(const u of [-a+.08,a-.08])for(const o of [-a+.08,a-.08])b.slab(paint('fibre',0x17181a),...f.at(u,.08,o),.07,.16,.16,'');f.box(paint('sheet',0x1c2d55),-.44,.44,h,h+.62,-.13,.13,'')
- const face=k.print.face('clock of the show',256,256,(c,w)=>{c.fillStyle='#c3c8cb';c.fillRect(0,0,w,w);const m=w/2;c.fillStyle='#eceeec';c.beginPath();c.arc(m,m,w*.45,0,2*PI);c.fill();c.strokeStyle='#1b2434';for(let i=0;i<60;i++){const A=i*PI/30;c.lineWidth=i%5?1.4:4;c.beginPath();c.moveTo(m+w*.43*sin(A),m-w*.43*cos(A));c.lineTo(m+w*(i%5?.405:.385)*sin(A),m-w*(i%5?.405:.385)*cos(A));c.stroke()}for(let i=1;i<=12;i++)word(c,String(i),m+w*.31*sin(i*PI/6),m-w*.31*cos(i*PI/6),w*.10,'#1b2434','600',0);c.strokeStyle='#22315a';c.lineCap='round';for(const [A,l,q] of [[-PI*.31,.19,8],[PI*.18,.29,5]] as const){c.lineWidth=q;c.beginPath();c.moveTo(m,m);c.lineTo(m+w*l*sin(A),m-w*l*cos(A));c.stroke()}})
- const y=h+.62+.66,R=.64,n=low?14:30,rim=paint('zinc',0xc6cbce);for(const e of [1,-1])for(let i=0;i<n;i++){const p=(j:number,r:number,o:number)=>f.at(e*r*cos(j/n*2*PI),y+r*sin(j/n*2*PI),e*o);b.quad(rim,p(i,R,.06),p(i+1,R,.06),p(i+1,R*.90,.12),p(i,R*.90,.12));b.quad(rim,p(i,R,-.001),p(i+1,R,-.001),p(i+1,R,.06),p(i,R,.06))}
- for(const e of [0,1]){const q=f.turned(0,0,0,e*PI),r=R*.90;k.print.quad(q.at(-r*.72,y-r*.72,.105),q.at(r*.72,y-r*.72,.105),q.at(r*.72,y+r*.72,.105),q.at(-r*.72,y+r*.72,.105),face)}
- f.box(rim,-.30,.30,y-R-.12,y-R+.10,-.07,.07,'');f.box(rim,-.26,.26,y+R-.10,y+R+.10,-.07,.07,'');f.box(rim,R-.02,R+.10,y-.07,y+.07,-.05,.05,'')
 }
 // The wall along the avenue: ochre render on stone, a coping of slabs, and over it the dark printed cloth that keeps the street out.
 function avenue(k:Work){

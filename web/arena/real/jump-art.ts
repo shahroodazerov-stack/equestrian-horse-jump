@@ -1,18 +1,18 @@
 // What is printed on the wings of a touring show: dials, letters one above the other, the marks of the firms that
 // pay for a fence. All of them are marks of this game (sponsors.ts), in the places and colours of the real ones.
 // Cells of an eighth of the sheet, y upwards; a tall cell runs from 0 to its height in widths.
-type Pen=CanvasRenderingContext2D
+export type Pen=CanvasRenderingContext2D
 type P=readonly [number,number]
 export type Cell=[x:number,y:number,w:number,h:number,paint:(c:Pen,r:()=>number,w:number,h:number)=>void]
 const {PI,sin,cos}=Math
-const poly=(c:Pen,k:string,p:readonly P[])=>{c.fillStyle=k;c.beginPath();for(const [x,y] of p)c.lineTo(x,y);c.closePath();c.fill()}
-const disc=(c:Pen,k:string,x:number,y:number,a:number,b=a)=>{c.fillStyle=k;c.beginPath();c.ellipse(x,y,a,b,0,0,2*PI);c.fill()}
-const ring=(c:Pen,k:string,w:number,x:number,y:number,r:number)=>{c.strokeStyle=k;c.lineWidth=w;c.beginPath();c.arc(x,y,r,0,2*PI);c.stroke()}
-const say=(c:Pen,t:string,x:number,y:number,s:number,ink:string,font:string,w=9,flat=1)=>{c.save();c.translate(x,y);c.scale(.01*flat,-.01);c.font=font.replace('SIZE',s*100+'px');c.textAlign='center';c.textBaseline='middle';c.fillStyle=ink;const m=c.measureText(t).width*.01*flat;if(m>w)c.scale(w/m,1);c.fillText(t,0,0);c.restore()}
-const sans='760 SIZE "Archivo Variable",Archivo,sans-serif',serif='640 SIZE Besley,Georgia,serif'
+export const poly=(c:Pen,k:string,p:readonly P[])=>{c.fillStyle=k;c.beginPath();for(const [x,y] of p)c.lineTo(x,y);c.closePath();c.fill()}
+export const disc=(c:Pen,k:string,x:number,y:number,a:number,b=a)=>{c.fillStyle=k;c.beginPath();c.ellipse(x,y,a,b,0,0,2*PI);c.fill()}
+export const ring=(c:Pen,k:string,w:number,x:number,y:number,r:number)=>{c.strokeStyle=k;c.lineWidth=w;c.beginPath();c.arc(x,y,r,0,2*PI);c.stroke()}
+export const say=(c:Pen,t:string,x:number,y:number,s:number,ink:string,font:string,w=9,flat=1)=>{c.save();c.translate(x,y);c.scale(.01*flat,-.01);c.font=font.replace('SIZE',s*100+'px');c.textAlign='center';c.textBaseline='middle';c.fillStyle=ink;const m=c.measureText(t).width*.01*flat;if(m>w)c.scale(w/m,1);c.fillText(t,0,0);c.restore()}
+export const sans='760 SIZE "Archivo Variable",Archivo,sans-serif',serif='640 SIZE Besley,Georgia,serif'
 // A pennant on its staff, the mark of the yard in the harbour.
 const pennant=(c:Pen,k:string,x:number,y:number,s:number)=>{poly(c,k,[[x-.62*s,y+.42*s],[x+.70*s,y+.10*s],[x-.62*s,y-.22*s]]);c.fillRect(x-.76*s,y-.62*s,.09*s,1.10*s)}
-const horse=(c:Pen,k:string,x:number,y:number,s:number)=>{for(const [a,b,w] of [[0,0,.16],[.20,-.16,.13],[.42,-.30,.10]] as const){c.strokeStyle=k;c.lineWidth=w*s;c.lineCap='butt';c.beginPath();c.moveTo(x-.62*s+a*s,y+.44*s+b*.4*s);c.quadraticCurveTo(x-.1*s+a*s*.6,y+.30*s+b*s*.7,x+.66*s,y+(.34+b*1.5)*s);c.stroke()}}
+export const horse=(c:Pen,k:string,x:number,y:number,s:number)=>{for(const [a,b,w] of [[0,0,.16],[.20,-.16,.13],[.42,-.30,.10]] as const){c.strokeStyle=k;c.lineWidth=w*s;c.lineCap='butt';c.beginPath();c.moveTo(x-.62*s+a*s,y+.44*s+b*.4*s);c.quadraticCurveTo(x-.1*s+a*s*.6,y+.30*s+b*s*.7,x+.66*s,y+(.34+b*1.5)*s);c.stroke()}}
 export type Firm={town:string,firm:string,paint:string,second:string,name:string,accent:string}
 export function tour(o:Firm):Record<string,Cell>{
  const {town,firm,paint,second,name,accent}=o

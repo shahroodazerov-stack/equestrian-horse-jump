@@ -27,9 +27,9 @@ export const arenas:Record<string,readonly Known[]>={
   {what:'the pines and the clock house',at:[8,12,-80],tall:25,half:20},
   {what:'the city of domes',at:[287,60,-420],tall:150,half:140}],
  Monaco:[
-  {what:'the palace on the rock',at:[0,93,-344],tall:80,half:134},
-  {what:'the great yachts',at:[-60,18,-90],tall:45,half:60},
-  {what:'the casino',at:[-18,22,165],tall:47,half:32}],
+  {what:'the stand of glass boxes under the boulevard',at:[33,7,17],tall:14,half:29},
+  {what:'the yachts at the quay',at:[-74,13,-30],tall:34,half:60},
+  {what:'the houses over the harbour',at:[120,48,60],tall:90,half:90}],
  Doha:[
   {what:'the star lattice',at:[0,22,-92],tall:28,half:37},
   {what:'the fort',at:[2,18,165],tall:36,half:80}],
@@ -72,9 +72,9 @@ export const arenas:Record<string,readonly Known[]>={
   {what:'the mill by the lake',at:[82,20,-84],tall:42,half:18},
   {what:'the bridge with the bent mast',at:[380,95,-530],tall:160,half:106}],
  Falsterbo:[
-  {what:'the lighthouse',at:[-7,28,-97],tall:49,half:17},
-  {what:'the bathing huts',at:[18,24,-65],tall:46,half:50},
-  {what:'the long bridge',at:[312,66,-745],tall:140,half:210}],
+  {what:'the long green stand',at:[47,5,-6],tall:11,half:30},
+  {what:'the clock house over the gate',at:[3,6,70.6],tall:13,half:16},
+  {what:'the stand of the derby',at:[-1.6,3.4,-69.6],tall:8,half:25}],
  Wellington:[
   {what:'the clubhouse',at:[-19,28,-110],tall:60,half:68},
   {what:'the grand hotel',at:[25,27,200],tall:62,half:78}],
@@ -110,19 +110,19 @@ export const arenas:Record<string,readonly Known[]>={
   {what:'the elephant of rock',at:[-12,35,207],tall:78,half:65},
   {what:'the old town',at:[-46,16,-128],tall:35,half:40}],
  'Saint-Tropez':[
-  {what:'the harbour front and the bell tower',at:[-19,28,-124],tall:56,half:60},
-  {what:'the citadel',at:[92,30,-194],tall:52,half:45},
-  {what:'the old racers',at:[250,18,-215],tall:37,half:177}],
+  {what:'the white tent of the guests',at:[17.4,4.4,14.6],tall:9,half:46},
+  {what:'the terrace over the gate',at:[-4,4.4,61],tall:9,half:25},
+  {what:'the stand at the road',at:[-20.4,2.6,6],tall:7,half:40}],
  Cascais:[
-  {what:'the rose palace',at:[-14,22,-133],tall:49,half:33},
-  {what:'the lighthouse and the fort',at:[63,22,-117],tall:49,half:29},
-  {what:'the barque under sail',at:[216,29,-160],tall:50,half:46}],
+  {what:'the white tent along the ring',at:[34.8,5,8.6],tall:11,half:34},
+  {what:'the stand of the town',at:[-36.3,3,10],tall:8,half:36},
+  {what:'the box of the judges at the road',at:[-3.2,5,61.4],tall:11,half:12}],
  Vejer:[
-  {what:'the white village',at:[34,70,-294],tall:129,half:146},
-  {what:'the mills behind the gate',at:[8,24,201],tall:48,half:70},
-  {what:'the old mill',at:[-144,22,-285],tall:38,half:12}],
+  {what:'the white hall beside the lawn',at:[36.1,4.4,12],tall:10,half:26},
+  {what:'the screen and the flags before the cypresses',at:[-37.6,4.6,0],tall:10,half:14},
+  {what:'the tents at the end of the lawn',at:[-1.5,3,-101],tall:8,half:30}],
  Barcelona:[
-  {what:'the pavilions of tile',at:[0,20,-86],tall:44,half:64},
-  {what:'the winding bench',at:[0,8,-78],tall:20,half:55},
-  {what:'the church on the hill',at:[31,135,-558],tall:110,half:68}]
+  {what:'the new grandstand under its roof of timber',at:[41,6.6,2],tall:15,half:60},
+  {what:'the white canopies beside the gate',at:[-.6,6,62.6],tall:13,half:22},
+  {what:'the blue stands before the poplars',at:[-41,4,-28],tall:9,half:30}]
 }

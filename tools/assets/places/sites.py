@@ -33,8 +33,15 @@ SITES = dict(
     cascais=dict(at=(38.693700, -9.424882, 173.5), rail=[(-7, 60), (-16.5, 57), (-25, 49.5), (-30.5, 41.5), (-33, 30), (-33.6, 5), (-34, -20), (-33, -30), (-29, -38.5), (-21.5, -46), (-10, -51), (1, -52.3), (13, -49.5), (25, -41), (31, -33), (33, -22), (34, 10), (34.6, 30), (34, 43), (30, 53), (22, 60)],
         taken=[[(-53, -37), (-53, 50), (-30, 50), (-30, -37)], [(32, -40), (32, 44), (55, 44), (55, -40)], [(8, 58), (8, 69), (58, 69), (58, 51), (34, 47)], [(-20, 56), (-20, 63.5), (9, 63.5), (9, 58)], [(-32, -36), (-31, -46), (-23, -52), (-10, -57), (3, -58), (16, -56), (32, -43), (34, -30)]], graded=(40, 160),
         tree=11, coast=True, sun=(262, 38), crowns=420., trees=5200, street=(14, 1), chapels=True),
-    vejer=dict(at=(36.23992, -5.91583, 98), tree=7, base=(0, 90, 165), sun=(203, 30), scatter=[(900, 0, 2, 620), (260, 1, 3, 420), (900, 3, 4, 420)], vines=True),
-    barcelona=dict(at=(41.38290, 2.11131, 135), tree=11, flatroofs=True, sun=(240, 29), street=(11, 0), scatter=[(160, 2, 2, 380), (200, 1, 3, 420)]),
+    # The long grass field of the Dehesa de Montenmedio on which the Grand Prix is ridden, measured on the aerial picture of the PNOA:
+    # the gate in the white fence at its northern end, stands and houses on the right, the tall hedge and the stables on the left.
+    vejer=dict(at=(36.246874, -5.918793, 204.5), rail=[(-19.5, 60), (-28, 49), (-35.8, 38), (-36.5, 12), (-38.5, 7), (-38.5, -109), (-15.5, -104.5), (12.5, -96), (36, -89.5), (37.5, -74), (36.6, -20), (35.6, -14), (35.6, 38), (36.3, 48), (36, 60)],
+        taken=[[(35, -92), (35, 92), (53, 92), (53, -92)], [(-42, -120), (-42, -92), (38, -84), (38, -120)], [(-120, -80), (-120, 95), (-38, 95), (-38, -100), (-50, -100)], [(-40, 58), (-40, 93), (37, 93), (37, 58)]],
+        graded=(60, 190), tree=6, base=(0, 90, 165), sun=(236, 37), scatter=[(900, 0, 2, 620), (260, 1, 3, 420), (900, 3, 4, 420)], vines=True),
+    # The Olympic ring of the Real Club de Polo, measured on the aerial picture of the Institut Cartografic, seen from the passage of
+    # the riders: the new grandstand on the right, tennis courts and the old stand on the left, the stone pines of the entrance ahead.
+    barcelona=dict(at=(41.382742, 2.111337, 131.5), rail=[(-35.4, 60), (-36, 46), (-33, 6), (-30, -52), (-27, -58), (-22, -59.5), (37, -56), (33.6, 24), (30.8, 60)],
+        taken=[[(36, -62), (36, 66), (72, 66), (72, -62)], [(-52, -60), (-52, 16), (-34, 16), (-34, -60)], [(-32, 58), (-32, 82), (29, 82), (29, 58)], [(-32, -59), (-32, -76), (37, -76), (37, -59)]], graded=(45, 150), tree=11, flatroofs=True, sun=(240, 29), street=(11, 0), scatter=[(160, 2, 2, 380), (200, 1, 3, 420)]),
     # The first ten. Their own stands and landmarks are built by hand; the survey supplies what lies around them.
     athens=dict(at=(37.879927, 23.963893, 155), tree=6, sun=(204.9, 51.3), drop=[(97, 0, 40)], scatter=[(520, 0, 5, 420), (260, 3, 3, 430), (110, 1, 6, 420)],
         rows=[(-76, -78, -76, 44, 5, 9, 15), (-84, -80, -84, 56, 0, 8, 6), (-97, -80, -97, 66, 1, 11, 15.5), (-58, -88, 60, -88, 0, 8.5, 6.5), (-66, -96, -20, -96, 5, 8, 16.5), (18, -96, 70, -96, 5, 8, 16.5), (-60, -112, 84, -112, 1, 10, 16.5),

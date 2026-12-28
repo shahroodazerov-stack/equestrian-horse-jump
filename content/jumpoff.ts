@@ -7,7 +7,7 @@
 // every jump-off before it accepts it, and is kept in jumpoffs.json.
 import {plainId} from './opening'
 import {gate,length,len,type Course,type Gate,type P} from './courses'
-import {drawnFor,inside} from './small'
+import {drawnFor,inside,open} from './small'
 import plans from './jumpoffs.json'
 
 const pi=Math.PI,round2=2*pi,turnIn=(a:number)=>(a%round2+round2)%round2
@@ -41,7 +41,7 @@ const leave=8.5,wing=3.7
 // In a ring that has a size of its own the turns are shorter and the fences narrower.
 const floorIn=(c:Pick<Course,'id'>)=>drawnFor(c.id)
 const tightIn=(c:Pick<Course,'id'>)=>!!drawnFor(c.id)?.tight
-const fits=(way:readonly P[],c:Course)=>{const f=floorIn(c);return f?.tight?way.every(([x,y])=>inside(f,x,-y)>3.1&&y>-56):f?way.every(([x,y])=>Math.abs(x)<f.half-3.2&&y<f.north-3.2&&y>-56):way.every(([x,y])=>Math.abs(x)<41&&Math.abs(y)<54)}
+const fits=(way:readonly P[],c:Course)=>{const f=floorIn(c);return f?.tight?way.every(([x,y])=>inside(f,x,-y)>3.1&&y>-56):f?way.every(([x,y])=>Math.abs(x)<f.half-3.2&&y<f.north-3.2&&y>-56&&(!f.keep||open(f,x,-y)>2.6)):way.every(([x,y])=>Math.abs(x)<41&&Math.abs(y)<54)}
 // Nothing that still stands is ridden into on the way.
 const free=(way:readonly P[],gates:readonly Gate[],small=false,room=1.7)=>gates.every(g=>way.every(p=>small?beside(p,g,room<1.5?.9:1.3)>room:len(p,g.p)>g.w/2+wing))
 // Metres from the uprights of a fence, or from its poles.

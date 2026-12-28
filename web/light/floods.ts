@@ -17,8 +17,12 @@ export const floods:Record<string,Floods>={
   mast(31,75.5,27,12,30,.9,5200),mast(-24,77,27,-14,32,.9),mast(-69,37.2,27,-16,18,1.05,5500),mast(-70.5,-13,27,-15,-10,1.05,5800)]},
  // The four masts of the town's own ground, 24.5 m, three rows of five on each. The Grand Prix is ridden under them at nine
  // in the evening: grass bright green, and behind the stand nothing but the flags.
- cascais:{key:0,rim:2,strength:[2.9,2.0],ground:1.55,beam:46,field:88,list:[
-  mast(-40.4,-28.6,24,-4,-16,1.5,5300),mast(-39.6,51.4,24,-4,22,1.5,5500),mast(44.6,-31.6,24,6,-16,1.5,5200),mast(47.4,57.2,24,6,24,1.45,5600)]},
+ cascais:{key:0,rim:2,strength:[2.9,2.0],ground:1.85,beam:50,field:94,list:[
+  mast(-40.4,-28.6,24,-4,-16,1.5,5300),mast(-39.6,51.4,24,-6,34,1.5,5500),mast(44.6,-31.6,24,6,-16,1.5,5200),mast(47.4,57.2,24,10,38,1.45,5600)]},
+ // Six pairs of leaning poles between the hedge and the stands, 22 m high, twelve lamps on each. The Grand Prix of the city begins
+ // at eight in the evening: sand nearly yellow under them, the hedge bright, black behind the roofs.
+ barcelona:{key:1,rim:4,strength:[2.9,2.0],ground:1.9,beam:50,field:94,list:[
+  mast(37.4,-36,22,8,-26,1.2,4900),mast(36,-4,22,8,-2,1.2,5000),mast(33.9,45,22,8,32,1.2,4800),mast(-32.7,-56.6,22,-8,-30,1.2,4900),mast(-36.6,6,22,-8,4,1.2,5100),mast(-38.4,50.5,22,-10,34,1.2,4900)]},
  // Port Hercule: no masts, only what hangs on truss for the week, eleven metres up. Five short towers on the wall in front of
  // the guests, the beam over the big screen, two towers at the harbour end, one behind the pagodas and a bar over the judges.
  monaco:{key:2,rim:6,strength:[2.7,1.9],ground:3.3,beam:66,field:118,list:[
