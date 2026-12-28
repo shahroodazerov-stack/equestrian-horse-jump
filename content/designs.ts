@@ -141,6 +141,80 @@ export const designs:Record<number,Design[]>={5:[
   [up(6,0),ox(6,1,3,{strides:5})],
   [ox(5,1,1),ox(4,1,6,{strides:6})],
   [up(2,3)]]}],8:[
+ // Geneva in the ring it really has, 55 by 95 m with the pond in it. Every course here was built in December
+ // 2026 by Gérard Lachat and Gregory Bodo, and stands where their plans have it (tools/courses/measured.ts).
+ // The Grand Prix of 13 December: fourteen fences, eighteen jumps, 490 m.
+ {id:'masters308',question:'The fourteen fences of the Grand Prix of 13 December 2026. Two of them lie over the water beside the bridge, at 9. The narrow one at 4 comes three strides after an oxer, and the treble at 11 is still ahead of you then.',name:'Grand Prix de Genève',home:7,wide:3.5,lines:[
+  [ox(9,1,1)],
+  [up(4,0)],
+  // Round the far end: an oxer and three strides to a fence that is no wider than a gate.
+  [ox(4,1.04,6),up(5,2,{strides:3,wide:2.6})],
+  // Two oxers with one stride between them, then on a slight curve to the pots.
+  [ox(8,.95,5,{part:1}),ox(8,.95,5,{strides:1,part:2})],
+  [up(2,2,{bend:7})],
+  // The wall, five strides across the ring, and a curve down to the water.
+  [up(1,3),ox(4,1.04,1,{strides:5})],
+  [up(5,4,{bend:6,part:1}),up(4,4,{strides:2,part:2})],
+  [ox(3,1.04,6)],
+  // The treble slants towards the corner where the gate is.
+  [up(8,1,{part:1}),ox(8,1,1,{strides:1,part:2}),up(6,1,{strides:2,part:3})],
+  [up(1,5)],
+  // Home along the stand: six strides from oxer to oxer.
+  [ox(3,1.04,0),ox(0,1.1,6,{strides:6})]]},
+ // 11 December, the riders under 25 against the clock.
+ {id:'gp308s',question:'A double in two strides at 4, the water at 6, then up along the stand in six to the double at 9. The way round the pond to 10 costs the most time.',name:'Coupe des moins de 25 ans',mode:3,home:8,wide:3.5,lines:[
+  [up(12,0)],
+  [ox(10,.95,1)],
+  [up(8,2)],
+  [ox(10,.95,5,{part:1}),up(8,5,{strides:2,part:2})],
+  [ox(6,1,6,{bend:7})],
+  [up(4,4)],
+  [ox(6,1,1)],
+  [up(4,0),up(8,2,{strides:6,part:1}),ox(8,1,2,{strides:1,part:2})],
+  [up(2,5)],
+  [ox(4,1.04,6)],
+  [up(0,0)]]},
+ // 10 December, thirteen fences at 1.60.
+ {id:'gp308m',question:'The treble at 6 opens with one stride and goes on with two. After it the pots, four strides, and round the pond to the water at 9.',name:'Trophée de Genève',home:7,wide:3.5,lines:[
+  [ox(12,1,1)],
+  [up(9,0)],
+  [ox(8,1,6),up(4,5,{strides:5})],
+  [ox(6,1,2)],
+  [up(10,1,{part:1}),ox(10,1,1,{strides:1,part:2}),ox(8,1,1,{strides:2,part:3})],
+  [up(4,2),ox(4,1.04,0,{strides:4})],
+  [up(3,4)],
+  [ox(7,1,5,{part:1}),up(6,5,{strides:1,part:2})],
+  [ox(2,1.04,6)],
+  [up(2,0),ox(0,1.1,4,{strides:7})]]},
+ // 11 December, first round of the final of the ten best riders of the world.
+ {id:'challenge308',question:'Three combinations of three kinds: a wide one and two strides at 3, the wall and five strides at 5, and the treble at 10 with one stride and one.',name:'Finale du Top 10',home:7,wide:3.5,lines:[
+  [ox(12,1,1)],
+  [up(8,0)],
+  [ox(8,1.04,6,{part:1}),up(6,6,{strides:2,part:2})],
+  [ox(4,1.04,2)],
+  [up(2,3),ox(4,1.04,1,{strides:5})],
+  [ox(3,1.04,6)],
+  [up(4,5,{bend:7}),ox(2,1.04,0,{strides:4})],
+  [up(9,1,{part:1}),up(8,1,{strides:1,part:2}),ox(7,1,1,{strides:1,part:3})],
+  [ox(2,1.04,4)],
+  [up(0,0,{bend:6})]]},
+ // 11 December, the class for teams.
+ {id:'masters308s',question:'Nine fences with room between them. Behind the pond waits the double at 5, and from there eight strides up the long side to 6.',name:'Prix des familles',home:8,wide:3.5,lines:[
+  [up(14,0)],
+  [ox(8,1,1)],
+  [up(6,2)],
+  [ox(4,1,6)],
+  [ox(8,1,0,{part:1}),up(6,0,{strides:2,part:2}),ox(3,1.04,5,{strides:7,more:3.65})],
+  [up(3,5)],
+  [ox(2,1.04,4)],
+  [up(0,2)]]},
+ // 10 December, the second phase.
+ {id:'dash308',question:'Six jumps. Seven strides across the whole ring to the double, and after it the turn at the far end decides.',name:'Prix des deux phases',mode:3,home:8,wide:3.5,lines:[
+  [up(10,0)],
+  [ox(8,1,1),ox(8,1,6,{strides:7,part:1}),up(6,6,{strides:1,part:2})],
+  [up(4,5)],
+  [ox(0,1.04,2)]]},
+ // What was ridden here before the ring had its real size.
  {id:'masters108',question:'Planks after the first turn, and the treble already at 4. Then a short four and a long five on one line.',name:'Alpine Medal',lines:[
   [ox(12,.95,4)],
   // The careful fence comes early here: planks off the first turn, then six strides to a wide one.

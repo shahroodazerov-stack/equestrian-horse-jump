@@ -30,7 +30,7 @@ export const ways:readonly (readonly Stand[])[]=[
  [{job:'hanneke',x:-3.70,z:.66,yaw:.18,rail:true},{job:'tomek',x:3.40,z:.62,yaw:.14},{job:'vet',x:2.42,z:5.3,yaw:.24}]
 ]
 // By number of the stop.
-export const wayOf='303414124141412010323202423024100'
+export const wayOf='303414124141412010323202423024103'
 // Where something of the arena or one of its people stands in that place already: how far
 // from the middle of the lane and from the end of the ring they stand there. Measured
 // against the scenes at the gates, which tests/people/cast-gate.test.ts does again.

@@ -14,6 +14,8 @@ import plans from './drawn-plans.json'
 export type Fence={drop:number,l?:number,style:number,strides?:number,more?:number,part?:number,
  // On the first fence of a line: so many strides on a curve from the line before.
  bend?:number,
+ // Its poles are not as long as those of the others.
+ wide?:number,
  // Open water: `l` is its width, and there is no rail to fall.
  water?:true}
 // One line: the middle of its first fence, the way it points in degrees from up
@@ -72,7 +74,7 @@ export function draw(d:Design,p:Drawn,every?:number):Course|undefined{
   if(i){const w=joined(d,p,i,lines,undefined,every);if(!w)return;route.push(...straight(end,w.from,off,every),w.from,...w.way,...straight(w.near,first,way,every))}
   else route.push(...straight(end,first,off,every))
   const last=ahead(first,way,at.at(-1)!);route.push(first);if(row.length>1)route.push(...straight(first,last,way,every),last)
-  row.forEach((f,k)=>{if(!f.part||f.part===1)num++;g.push(f.water?gate(ahead(first,way,at[k]),way,num,.12,f.l,6,0,2,4.8):gate(ahead(first,way,at[k]),way,num,(top*100-f.drop)/100,f.l??0,f.style,f.part??0,1,wide))})
+  row.forEach((f,k)=>{if(!f.part||f.part===1)num++;g.push(f.water?gate(ahead(first,way,at[k]),way,num,.12,f.l,6,0,2,4.8):gate(ahead(first,way,at[k]),way,num,(top*100-f.drop)/100,f.l??0,f.style,f.part??0,1,f.wide??wide))})
   end=last;off=way
  }
  const finish=ahead(end,off,d.home??run);route.push(...straight(end,finish,off,every),finish);g.push(gate(finish,off,num+1))

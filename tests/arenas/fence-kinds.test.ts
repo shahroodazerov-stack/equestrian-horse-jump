@@ -24,6 +24,8 @@ for(const site of stops.keys())if(site)for(const track of coursesAt(site)){
  own.forEach((d,i)=>assert(d,where+' '+i))
  // One number is one question: its parts belong together, the numbers do not.
  const first=fs.map((g,i)=>i).filter(i=>!i||fs[i].num!==fs[i-1].num).map(i=>own[i]),kinds=new Set(first.map(d=>d.kind))
+ // The fences of a real show are the ones that stood there, see arena/real/gears.ts.
+ if(first[0].gear){fs.forEach((g,i)=>assert(own[i].gear&&own[i].rails>=1&&own[i].rails<=5,where+' '+g.num));continue}
  assert.equal(first[0].kind,'sign',where)
  first.forEach((d,i)=>{if(!i)return;assert.notEqual(d.kind,first[i-1].kind,where+' number '+(i+1));assert.notEqual(d.wing,first[i-1].wing,where+' wing '+(i+1))})
  if(first.length>=12){courses++;least=Math.min(least,kinds.size);assert(kinds.size>=7,where+': '+[...kinds]);assert(new Set(first.map(makeOf)).size>=3,where+' uprights');assert(first.filter(d=>d.kind==='sign').length<=3,where)}

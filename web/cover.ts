@@ -1,6 +1,7 @@
 import {fenceLight} from './fence-light'
 import {mastShade} from './mast'
 import * as T from 'three'
+import {stops} from '../content/circuit'
 import {arenaLight,projectedRoof} from './arena-light'
 import {clip} from './mesh'
 
@@ -23,7 +24,7 @@ export const tipLight=[.49,.285,.069] as const
 // presses the blades back below this band while bearing weight.
 export const exposedLeaf=[.0015,.018] as const
 export function backlitGrass(site:number,night:boolean){
- return !night&&site!==5&&site!==7&&site!==8
+ return !night&&!['glass','hall','crescent'].includes(stops[site]?.scene)
 }
 
 // Measure the light on the floor once. Every point above it looks up the

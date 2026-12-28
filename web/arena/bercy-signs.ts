@@ -2,6 +2,7 @@
 // have the same sizes and colours: orange panels cut like an arrow, white letters on nearly black. The name of the
 // hall is its real one.
 import {pair} from './bercy-pair'
+import {field,page,strip,type Cell} from './real/sheet'
 type C=CanvasRenderingContext2D
 const night='#15161b',orange='#f0401f',red='#e23122',ink='#f4f3ef',wide="'Saira Variable','Barlow Condensed',Arial,sans-serif"
 const say=(c:C,s:string,x:number,y:number,size:number,o:{weight?:number,colour?:string,align?:CanvasTextAlign,gap?:number,max?:number,stretch?:CanvasFontStretch}={})=>{
@@ -67,11 +68,7 @@ export const cloth=(c:C,w:number,h:number)=>{
 export const crest=(c:C,w:number,h:number)=>{
  const m=Math.min(w*.56,h*.42),y=h*.5-m*.72;mark(c,(w-m*.80)/2,y,m);say(c,'GP PARIS',w/2,y+m*1.34,w*.150,{weight:800,align:'center',max:w*.86});say(c,'ACCOR ARENA',w/2,y+m*1.34+w*.10,w*.068,{weight:600,align:'center',gap:1.5,max:w*.86})
 }
-// ---- The sheet of the fences (bercy-gear.ts), in eighths of its side, y upwards as web/arena/fences-paint.ts has it.
-// Every picture is painted in pixels from its upper left corner.
-type Cell=[number,number,number,number,(c:C,r:()=>number,w:number,h:number)=>void]
-const page=(x:number,y:number,w:number,h:number,H:number,fn:(c:C,W:number,H:number)=>void):Cell=>[x,y,w,h,c=>{const W=H*w/h;c.transform(1/W,0,0,-(h<w?1:h/w)/H,0,h<w?1:h/w);fn(c,W,H)}]
-const field=(c:C,w:number,h:number,k:string)=>{c.fillStyle=k;c.fillRect(-1,-1,w+2,h+2)}
+// ---- The sheet of the fences (bercy-gear.ts)
 // The foot of every panel names the show.
 const foot=(c:C,w:number,h:number,k:string,line=true)=>{if(line){c.fillStyle=k;c.fillRect(0,h*.895,w,h*.012)}say(c,'GP PARIS',w/2,h*.955,h*.044,{weight:800,align:'center',colour:k,max:w*.8})}
 // The name along the edge that looks away from the poles, read from below.
@@ -86,8 +83,7 @@ export const bercySheet:Record<string,Cell>={
  white:page(6,0,1.5,3.5,700,(c,w,h)=>{field(c,w,h,jet);say(c,'BERCY',w/2,h*.235,h*.075,{weight:800,align:'center',max:w*.8});foot(c,w,h,flame)}),
  start:page(7.5,0,.5,1.1,440,(c,w,h)=>{field(c,w,h,'#131417');say(c,'START',w/2,h*.17,h*.105,{weight:800,align:'center',max:w*.86});c.fillStyle=flame;c.fillRect(0,h*.23,w,h*.02);mark(c,w*.22,h*.42,w*.56,flame)}),
  finish:page(7.5,1.1,.5,1.1,440,(c,w,h)=>{field(c,w,h,'#131417');say(c,'FINISH',w/2,h*.17,h*.105,{weight:800,align:'center',max:w*.86,stretch:'normal'});c.fillStyle=flame;c.fillRect(0,h*.23,w,h*.02);mark(c,w*.22,h*.42,w*.56,flame)}),
- // The strip for the cups: a hole every five centimetres.
- strip:page(7.5,2.2,.1,3.4,1700,(c,w,h)=>{field(c,w,h,'#eeece5');c.fillStyle='#26282b';for(let y=24;y<h;y+=50){c.beginPath();c.arc(w/2,y,w*.22,0,7);c.fill()}}),
+ strip:strip(7.5,2.2),
  red:page(0,3.5,1.5,3.5,700,(c,w,h)=>{field(c,w,h,'#c4231b');mark(c,w*.24,h*.15,w*.52,'#f6f3ec');c.fillStyle=jet;c.fillRect(0,h*.875,w,h*.13);foot(c,w,h,flame,false)}),
  town:page(1.5,3.5,1.5,3.5,700,(c,w,h)=>{field(c,w,h,'#c4231b');say(c,'PARIS',w/2,h*.20,h*.082,{weight:800,align:'center',colour:'#f6f3ec',max:w*.84});c.fillStyle=jet;c.fillRect(0,h*.875,w,h*.13);foot(c,w,h,flame,false)}),
  // The pillars of the wall: dark red, with the name of the show running up the black edge.

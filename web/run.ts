@@ -10,6 +10,7 @@ import type {Impression} from './footing'
 import {Course,suggested,type P} from '../content/courses'
 import {Happens,packAssists,unpackAssists,St} from '../content/ride-events'
 import {neutral,type Mount} from '../content/horse'
+import {asLaid,drawnFor} from '../content/small'
 import {builtOf,floorsOf} from './physics/over'
 import {Core,coreVersion,ownBody,plainTack,solidGround,type Tack,type Things} from './ride/core'
 import {court,followTest} from './ride/court'
@@ -66,6 +67,8 @@ export class Run{
  // The turns are asked of him while the line is lent to him.
  shares?:SharedTurn
  readonly version:number;attempt=0
+ // The boards, where the ring is as small as the real one.
+ private get hall(){const {id}=this.course;return asLaid(id)?drawnFor(id):undefined}
  constructor(wasm:WebAssembly.Module,public course:Course,horse:number,help:number,fatigue=0,start=0,ride?:Ride,day:Day={}){
   this.version=ride?.version??day.version??ratedVersion
   const mount=ride?ride.mount:day.mount??neutral,ground=ride?ride.ground:day.ground??{grip:1,deep:0,seed:seedOf(course,this.version)},things=ride?ride.things:day.things
@@ -190,7 +193,7 @@ export class Run{
   const at=this.course.g[this.stood],ahead=(at.p[0]-s[1])*at.d[0]+(at.p[1]-s[2])*at.d[1],beside=Math.abs((at.p[0]-s[1])*at.d[1]-(at.p[1]-s[2])*at.d[0]),far=this.stood!==this.fence?Math.abs(ahead):ahead<0&&beside<3?roomToTurn:ahead
   if(far<roomToTurn&&s[0]-this.back<480){cmd[1]=cmd[2]=cmd[8]=cmd[9]=0;cmd[5]=cmd[5]&~1|64;return}
   const field=this.course.mode===2?this.course.g:undefined
-  this.back=-1;cmd[5]|=1;this.round=this.stood===this.fence?roundAgain([s[1],s[2]],g,field,false,undefined,undefined,8,false,field?undefined:this.course.g):wheelAway([s[1],s[2]],s[3],at,g,field,this.course.g);this.j=0
+  this.back=-1;cmd[5]|=1;this.round=this.stood===this.fence?roundAgain([s[1],s[2]],g,field,false,undefined,undefined,8,false,field?undefined:this.course.g,this.hall):wheelAway([s[1],s[2]],s[3],at,g,field,this.course.g,this.hall);this.j=0
  }
  private tours:number[]=[] // ways back that the lent line has shown him, for each fence
  // Whoever rode past his fence, or over another one, is shown the way back to it at
@@ -217,8 +220,8 @@ export class Run{
    this.tours[at]=(this.tours[at]??0)+1
    if(this.tours[at]!>2)return
   }
-  this.fence=at;this.back=-1;const way=roundAgain([s[1],s[2]],g,field?this.course.g:undefined,true,s[3],this.course.g,s[4]>5.8?11:8)
-  this.round=field?way:skirt(way,g,this.course.g);this.j=0
+  this.fence=at;this.back=-1;const way=roundAgain([s[1],s[2]],g,field?this.course.g:undefined,true,s[3],this.course.g,s[4]>5.8&&!this.hall?11:8,false,this.hall?this.course.g:undefined,this.hall)
+  this.round=field||this.hall?way:skirt(way,g,this.course.g);this.j=0
  }
  private rejoin(){
   this.round=undefined
@@ -322,7 +325,7 @@ export class Run{
    if(e.type===7)this.sliding=!judge&&!e.side&&this.version>=landings&&this.course.mode!==2?{tick:e.tick,x:s[1],v:s[2],dir:s[3],from:s[4],far:s[21]}:undefined
    if(!this.replaying&&e.type!==1){
     if(e.type===3||e.type===7)this.attempt++
-    if(e.type===7&&!e.side&&this.guided&&s[29]===0){const g=this.course.g,next=Math.round(s[24]);this.stood=e.index;this.fence=this.version<30||g[e.index].num===g[next]?.num?e.index:next;this.back=0;this.round=roundAgain([s[1],s[2]],g[this.fence],this.course.mode===2?this.course.g:undefined);this.j=0}
+    if(e.type===7&&!e.side&&this.guided&&s[29]===0){const g=this.course.g,next=Math.round(s[24]);this.stood=e.index;this.fence=this.version<30||g[e.index].num===g[next]?.num?e.index:next;this.back=0;this.round=roundAgain([s[1],s[2]],g[this.fence],this.course.mode===2?this.course.g:undefined,false,undefined,undefined,8,false,this.hall?this.course.g:undefined,this.hall);this.j=0}
     if(!this.round&&(e.type===15||e.type===7&&e.side&&this.course.mode===2))this.rodePast(true)
     e.id=eventKey(e);e.attempt=this.attempt
     if([9,11].includes(e.type)){e.elapsed=s[26];e.status=s[29]}

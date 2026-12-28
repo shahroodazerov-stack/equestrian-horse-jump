@@ -23,6 +23,7 @@ const yard=[29,64,118,205] as const
 // Halls as they really are. Bercy is a bowl of concrete under a grid of steel, with cloth on the
 // seats and twelve thousand people on them, built for concerts: it is dry for its size.
 const bowls:Record<string,{ring:readonly [number,number,number,number,number,number],decay:number}>={
+ palexpo:{ring:[9,27,46,58,.80,2000],decay:1.6},
  bercy:{ring:[7,19,37,64,.84,2200],decay:1.7}
 }
 export function acoustic(c:Course){

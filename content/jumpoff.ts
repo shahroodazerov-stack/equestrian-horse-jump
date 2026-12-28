@@ -58,16 +58,17 @@ function find(c:Course,all:readonly Group[],i:number,j:number):P[][]{
  if(j===i+1)return [c.route.slice(all[i].to+1,all[j].from)]
  const double=all[j].g.length>1
  // A combination wants a longer straight in front of it than a single fence.
- if(asLaid(c.id))return turnsBetween(c,all,i,j,[10,9.2,8.5],double?[12,10]:[11,9,7.5])
+ // In a hall as it really was, the way of the plan leaves a horse the room of the first round wherever it can.
+ if(asLaid(c.id))return turnsBetween(c,all,i,j,[10.5,10,9.2,8.5],double?[12,10.5]:[11.5,10,9,7.5],(r,meet)=>16*Math.max(0,10-r)+7*Math.max(0,10-meet))
  return floorIn(c)?turnsBetween(c,all,i,j,[13,11.5,10.5],double?[16,13.5]:[14,11]):turnsBetween(c,all,i,j,[16,13,11.5,10],double?[21,17]:[17,13])
 }
-function turnsBetween(c:Course,all:readonly Group[],i:number,j:number,radii:readonly number[],meets:readonly number[]):P[][]{
- const a=all[i].g.at(-1)!,b=all[j].g[0],from:Pose={p:ahead(a.p,a.d,asLaid(c.id)?4.2+a.l:floorIn(c)?7+a.l:leave),a:Math.atan2(a.d[1],a.d[0])},list:P[][]=[]
+function turnsBetween(c:Course,all:readonly Group[],i:number,j:number,radii:readonly number[],meets:readonly number[],price?:(r:number,meet:number)=>number):P[][]{
+ const a=all[i].g.at(-1)!,b=all[j].g[0],from:Pose={p:ahead(a.p,a.d,asLaid(c.id)?4.2+a.l:floorIn(c)?7+a.l:leave),a:Math.atan2(a.d[1],a.d[0])},list:{w:P[],dear:number}[]=[]
  for(const meet of meets){
   const to:Pose={p:ahead(b.p,b.d,-meet),a:Math.atan2(b.d[1],b.d[0])}
-  for(const r of radii)for(const s of [1,-1] as const)for(const e of [1,-1] as const){const w=between(from,to,r,s,e);if(w&&fits(w,c))list.push([...straight(a.p,from.p,a.d),from.p,...w,...straight(to.p,b.p,b.d)])}
+  for(const r of radii)for(const s of [1,-1] as const)for(const e of [1,-1] as const){const w=between(from,to,r,s,e);if(w&&fits(w,c)){const q=[...straight(a.p,from.p,a.d),from.p,...w,...straight(to.p,b.p,b.d)];list.push({w:q,dear:length(q)+(price?.(r,meet)??0)})}}
  }
- return list.sort((p,q)=>length(p)-length(q))
+ return list.sort((p,q)=>p.dear-q.dear).map(q=>q.w)
 }
 // Every fence is passed once, by its middle, and so are the start and the finish.
 export const once=(route:readonly P[],gates:readonly Gate[],room=3.6)=>gates.every(g=>{let n=0,inside=false;for(const p of route){const near=len(p,g.p)<g.w/2+room;if(near&&!inside)n++;inside=near}return n===1})

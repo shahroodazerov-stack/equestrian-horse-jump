@@ -2,7 +2,7 @@
 // both sides, and no bend that a horse at his pace could not take. Pure geometry,
 // without a picture: the planting asks here too what it has to leave free.
 import type {Course,P} from '../../content/courses'
-import {floorAt,floorOf} from '../../content/small'
+import {floorAt,floorOf,inside} from '../../content/small'
 import {borderSpots} from '../arena/border-spots'
 const {sin,cos,min,max,abs,hypot,round,floor,ceil,PI}=Math
 
@@ -13,7 +13,7 @@ export type Free=(x:number,y:number)=>number
 const W=179,H=239,most=4
 export function chart(c:Course,things:readonly {x:number,z:number,r:number}[]=[]):Free{
  const m=new Float32Array(W*H),f=floorOf(c)
- for(let j=0;j<H;j++)for(let i=0;i<W;i++)m[j*W+i]=min(most,f.half-.3-abs(i/2-44.5),j/2-59.5+f.south-.4,f.north-.4-(j/2-59.5))
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++)m[j*W+i]=f.outline?min(most,inside(f,i/2-44.5,59.5-j/2)-1.3):min(most,f.half-.3-abs(i/2-44.5),j/2-59.5+f.south-.4,f.north-.4-(j/2-59.5))
  const put=(x:number,y:number,reach:number,from:(x:number,y:number)=>number)=>{
   for(let j=max(0,ceil((y-reach+59.5)*2));j<H&&j/2-59.5<=y+reach;j++)for(let i=max(0,ceil((x-reach+44.5)*2));i<W&&i/2-44.5<=x+reach;i++){const d=from(i/2-44.5,j/2-59.5);if(d<m[j*W+i])m[j*W+i]=d}
  }

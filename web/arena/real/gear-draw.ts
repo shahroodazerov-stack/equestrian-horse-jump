@@ -4,26 +4,22 @@ import * as T from 'three'
 import type {Course} from '../../../content/courses'
 import {floorOf,inside} from '../../../content/small'
 import type {Design} from '../fence-style'
-import {planOf} from '../isle'
+import {planOf} from '../ring-plan'
 import {Craft,M,painted,type Mat,type P2} from '../fences-craft'
-import {pic} from '../fences-paint'
+import {palexpoForms} from '../palexpo-forms'
 import {figure} from '../numbers'
 import {ringLot} from '../planters-lot'
 import {Leaves} from '../planters-leaves'
+import {plate,print,type Forms} from './forms'
 import type {Gear,Piece} from './gear'
+
+const drawn:Record<number,Forms>={8:palexpoForms}
 
 const {PI,cos,sin,max,min}=Math
 const steel=painted(0x1b1c1e,{rough:.55,wear:.05}),white=0xf4f2ec
 // The panel: how wide, how high, how thick, and how far off the poles it begins.
 const W=.76,D=.10,gap=.022,round=.52
 type Sketch={k:Craft,l:Leaves}
-const print=(site:number,name:string,part?:readonly [number,number,number,number]):Mat=>M('paint',undefined,{art:pic(site,name,part),rough:.46,wear:0})
-// A picture on a board of any outline, looking to +z or away from the rider. It reads the right way from both.
-function plate(k:Craft,m:Mat,o:readonly P2[],z:number,back:boolean){
- const xs=o.map(p=>p[0]),ys=o.map(p=>p[1]),x0=Math.min(...xs),x1=max(...xs),y0=Math.min(...ys),y1=max(...ys),[a,b,c,d]=m.art!,idx:number[]=[]
- for(let i=1;i<o.length-1;i++)back?idx.push(0,i+1,i):idx.push(0,i,i+1)
- k.raw(m,o.flatMap(([x,y])=>[x,y,z]),o.flatMap(()=>[0,0,back?-1:1]),idx,o.flatMap(([x,y])=>{const t=(x-x0)/(x1-x0);return [a+(c-a)*(back?1-t:t),b+(d-b)*(y-y0)/(y1-y0)]}))
-}
 // One wing. `side` 1 is on the right of the rider, x runs along the poles from the middle of the fence.
 function wing(k:Craft,site:number,p:Piece,side:number,w:number,z:number,H:number,low:boolean){
  const at=w+gap,o=(u:number)=>side*(at+u),y0=.055,D_=p.block??D
@@ -111,12 +107,22 @@ export function gearNumber(k:Craft,g:Gear,label:string,x:number,z:number,ry=0){
  },{ry})
 }
 export type Part={s:Sketch,which?:number,side:number}
+// What fills it below its poles.
+export function gearFill(d:Design,w:number,low:boolean):Sketch{
+ const p=d.gear!,seed=d.make*3+1,k=new Craft(low,seed+50,low?.5:.75),l=new Leaves(low,seed+60),fill=p.filler?drawn[d.site]?.fills[p.filler]:undefined
+ if(d.room)fill?fill(k,d.site,w,d.room,l):filling(k,d.site,p,w,d.room);return {k,l}
+}
 // All that stands still at one fence, in the parts that fences.ts sets down.
 export function gearParts(d:Design,g:{w:number,l:number},low:boolean):Part[]{
  const {gear:p,set,site}=d,w=g.w/2;if(!p||!set)return []
  const H=max(1.76,d.level+(g.l?.11:0)+.14),seed=d.make*3+1,parts:Part[]=[]
  for(const side of [-1,1]){
-  const front={k:new Craft(low,seed+side,low?.5:.75),l:new Leaves(low,seed*5+side)};wing(front.k,site,p,side,w,0,H,low)
+  const front={k:new Craft(low,seed+side,low?.5:.75),l:new Leaves(low,seed*5+side)},own=p.form?drawn[site]?.wings[p.form]:undefined
+  own?own({...front,side,w,z:0,H,site,low,back:false}):wing(front.k,site,p,side,w,0,H,low)
+  if(set.firs&&!d.bare){
+   // More on one side than on the other, and not at every fence.
+   const r=front.l.r,much=side*(d.make%2?1:-1)>0,n=much?3:r()<.5?2:r()<.6?1:0;if(n)drawn[site]?.foot?.(front.k,front.l,side*(w+(p.form==='moon'?1.35:1.22)+.12*r()),.02+(r()-.5)*.24-(g.l?g.l*.35:0),n,side,seed+(side>0?1:0))
+  }
   if(set.green&&!d.bare){
    // At the outer foot, a little before or behind it, never where he takes off.
    const r=front.l.r,u=w+W+.30,z=(r()-.5)*.24-(g.l?g.l*.4:0),rich_=side*(d.make%2?1:-1)>0,n=rich_?3:r()<.55?2:1
@@ -126,11 +132,11 @@ export function gearParts(d:Design,g:{w:number,l:number},low:boolean):Part[]{
    if(r()<.42)tripod(front.k,side*(u+.12),z-.05,.86+.16*r(),r()*6.3)
   }
   parts.push({s:front,side,which:side>0?1:0})
-  if(g.l){const k=new Craft(low,seed+side+90,low?.5:.75);wing(k,site,p,side,w,-g.l,H,low);parts.push({s:{k,l:new Leaves(low,1)},side,which:side>0?3:2})}
+  if(g.l){const k=new Craft(low,seed+side+90,low?.5:.75),l=new Leaves(low,1);own?own({k,l,side,w,z:-g.l,H,site,low,back:true}):wing(k,site,p,side,w,-g.l,H,low);parts.push({s:{k,l},side,which:side>0?3:2})}
  }
- const k=new Craft(low,seed+50,low?.5:.75);if(d.room)filling(k,site,p,w,d.room);if(p.tray)tray(k,w,p.tray)
+ const {k,l}=gearFill(d,w,low);if(p.tray)tray(k,w,p.tray)
  if(d.label)gearNumber(k,set,d.label,w+.20+.12*((d.num??1)%3),.36,-.08+.05*((d.num??1)%4))
- parts.push({s:{k,l:new Leaves(low,1)},side:0});return parts
+ parts.push({s:{k,l},side:0});return parts
 }
 // Where the time begins and ends: a bed of leaves at each end of the line, a dark box with the word, and the cell.
 export function gearLine(local:T.Object3D,site:number,set:Gear,x:number,side:number,end:boolean,low:boolean){
@@ -139,6 +145,7 @@ export function gearLine(local:T.Object3D,site:number,set:Gear,x:number,side:num
  k.box(ink,x+side*.05,.34,0,.30,.68,.13,{b:.006});for(const b of [1,-1])k.in(x+side*.05,.34,b*.0665,()=>k.face(print(site,end?'finish':'start'),0,0,0,.296,.672),{ry:b<0?PI:0})
  k.rod(steel,[x-side*.02,.66,0],[x-side*.02,1.06,0],.014,.012,6);k.box(steel,x-side*.02,1.08,0,.10,.13,.08);k.rod(steel,[x-side*.07,1.09,0],[x-side*.12,1.09,0],.026,.03,8)
  const f=painted(side>0?0xd0201c:white,{wear:.1});k.rod(steel,[x-side*.02,1.14,0],[x-side*.02,1.42,0],.005,.005,5);for(const b of [0,PI])k.in(x-side*.02,1.35,0,()=>k.face(f,.09,0,.002,.18,.14),{ry:b+(b?PI:0)*(side>0?0:0)+(side>0?0:PI)})
+ if(set.firs)drawn[site]?.foot?.(k,l,X+side*.25,-.05,2,side,end?6:3)
  if(set.green){clump(k,l,X+side*.02,.26,1,5);clump(k,l,X+side*.10,-.28,.95,0);clump(k,l,X+side*.52,.02,.9,3);tripod(k,X+side*.30,-.02,.95,1.2*side)}
  local.updateWorldMatrix(true,false);lot.craft.take(k,local.matrixWorld);lot.leaves.take(l,local.matrixWorld);return true
 }
@@ -151,9 +158,14 @@ const waits=(c:Course,x:number,z:number,ry:number,w:number):[number,number,numbe
 }
 // The beds along the boards. One that would stand in the way of this class is left out.
 export function gearBeds(sc:T.Object3D,c:Course,set:Gear,low:boolean){
- const lot=ringLot(sc);if(!lot||!set.beds)return
+ const lot=ringLot(sc),own=drawn[c.circuit?.site??0];if(!lot||!set.beds)return
  const plan=planOf(c),k=new Craft(low,41,low?.5:.75),l=new Leaves(low,43)
- for(const [x,z,n] of set.beds){if(plan.free({x,z,r:.8,h:1})<0)continue;for(let i=0;i<n;i++){const a=i*2.3+x,q=i?.34+.13*Math.floor(i/3):0;clump(k,l,x+q*cos(a),z+q*sin(a),.9+.2*l.r(),i%3===0?5:0)}}
+ // Things by themselves come first, for they need the most room; one that has none here steps aside a little or stays away.
+ for(const [what,x,z] of set.stand??[]){
+  const R=own?.room[what]??1;let at:[number,number]|undefined;for(let i=0;i<40&&!at;i++){const a=i*2.39996,q=.55*Math.sqrt(i),X=x+q*cos(a),Z=z+q*sin(a);if(plan.free({x:X,z:Z,r:R,h:1.2})>=0)at=[X,Z]}
+  if(at){const p=new Craft(low,x*3+z,low?.5:.75),q=new Leaves(low,z+7);own?.set[what]?.(p,q,c.circuit?.site??0,low);const m=new T.Matrix4().makeRotationY(Math.atan2(-at[0],-at[1]-6)).setPosition(at[0],0,at[1]);k.take(p,m);l.take(q,m)}
+ }
+ for(const [i,[x,z,n]] of set.beds.entries()){if(plan.free({x,z,r:.8,h:1})<0)continue;if(own?.foot){own.foot(k,l,x,z,n,x>0?1:-1,i*5+3);continue}for(let i=0;i<n;i++){const a=i*2.3+x,q=i?.34+.13*Math.floor(i/3):0;clump(k,l,x+q*cos(a),z+q*sin(a),.9+.2*l.r(),i%3===0?5:0)}}
  for(const [n,x,z,ry] of set.aside??[]){
   const p=set.pieces[n],w=1.5,at=waits(c,x,z,ry,w);if(!p||!at)continue
   k.in(at[0],0,at[1],()=>{for(const s of [-1,1])wing(k,(c.circuit?.site??0),p,s,w,0,1.76,low);filling(k,(c.circuit?.site??0),p,w,p.high??1)

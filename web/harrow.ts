@@ -38,7 +38,7 @@ const undo:Record<string,number[]>={
  doha:[0.69,0.83,1.31],
  hall:[1.42,1.83,2.79],
  // The lamps over these rings are white.
- bercy:[1,1,1],
+ bercy:[1,1,1],palexpo:[1,1,1],
  london:[0.84,0.87,1.06],
  versailles:[0.97,1.00,1.15],
  wellington:[1.07,1.11,1.26],

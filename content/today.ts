@@ -33,7 +33,9 @@ function siteOf(n:number){
 // never the same. Within six days each of the six comes once, unless the arena
 // cannot give it: under a roof it never rains.
 const even:Ask[]=['clock','lines','rain'],odd:Ask[]=['horse','oxers','light']
-const roofed=(site:number)=>!stops[site].place
+// In the desert it can go a whole year without.
+const rains=(n:number,site:number)=>!roofed(site)&&!!sky(visit(coursesAt(site)[0],site,0,stops[site].sand),n,true)
+const roofed=(site:number)=>!stops[site].place||!!stops[site].hall
 export const oxers=(c:Course)=>c.g.filter(g=>g.k===1&&g.l>0&&!g.alt)
 // Of the two long courses of an arena the one with more oxers.
 const widest=(site:number)=>{const all=coursesAt(site);return oxers(all[0]).length>=oxers(all[2]).length?0:2}
@@ -43,7 +45,7 @@ function askOf(n:number,site:number):Ask{
  const list=shuffled(n%2?odd:even,seed(Math.floor(n/6),n%2?3:5)),at=Math.floor(n%6/2)
  for(let i=0;i<3;i++){
   const a=list[(at+i)%3]
-  if(a==='rain'&&roofed(site)||a==='light'&&!hours(site).some(h=>h!=='day')||a==='oxers'&&oxers(coursesAt(site)[widest(site)]).length<3)continue
+  if(a==='rain'&&!rains(n,site)||a==='light'&&!hours(site).some(h=>h!=='day')||a==='oxers'&&oxers(coursesAt(site)[widest(site)]).length<3)continue
   return a
  }
  return n%2?'horse':'lines'

@@ -4,6 +4,7 @@ import type * as T from 'three'
 import {canvasTexture,rand} from '../mesh'
 import {azulejo} from './azulejo'
 import {bercySheet} from './bercy-signs'
+import {palexpoSheet} from './palexpo-sheet'
 type Pen=CanvasRenderingContext2D
 type P=[number,number]
 const {PI,sin,cos,floor,min}=Math
@@ -152,6 +153,7 @@ const sheets:Record<number,Record<string,Cell>>={
   sun:[6,0,2,2,(c,r)=>shards(c,r,11,()=>['#f0b63c','#e8902f','#f6cf6a','#d9702f','#fff3d6'][floor(r()*5)])],
   scale:[4,2,2,2,(c,r)=>{c.fillStyle='#ded6c4';c.fillRect(0,0,1,1);for(let j=6;j>=-1;j--)for(let i=-1;i<6;i++){const x=(i+(j&1)*.5+.5)/5,y=(j+.3)/6,k=['#2f9c8f','#1f7f95','#58b7a0','#2d6d9c','#8fcf9a'][floor(r()*5)];disc(c,'#ded6c4',x,y,.108,.128);disc(c,k,x,y,.098,.118);c.globalAlpha=.35;disc(c,'#ffffff',x-.02,y+.04,.05,.03,.3);c.globalAlpha=1}}],
   white:[6,2,2,2,(c,r)=>shards(c,r,10,()=>['#fbf8ef','#efe9da','#ffffff','#e4ddcb'][floor(r()*4)],'#c2b9a4')]},
+ 8:palexpoSheet,
  32:bercySheet
 }
 const S=1024
@@ -160,7 +162,7 @@ export const hasArt=(site:number)=>!!sheets[site]
 const standing=new Map<string,T.CanvasTexture>()
 export function artwork(site:number,low=false){
  const key=site+(low?' low':''),had=standing.get(key);if(had)return had
- const px=low?512:site===5||site===2||site===32?2*S:S
+ const px=low?512:site===5||site===2||site===8||site===32?2*S:S
  const t=canvasTexture(px,px,c=>{
   for(const [i,[x,y,w,h,paint]] of Object.values(sheets[site]).entries()){
    c.save();c.setTransform(px/8*w,0,0,-px/8*w,px/8*x,px-px/8*y);c.beginPath();c.rect(0,0,1,h/w);c.clip()

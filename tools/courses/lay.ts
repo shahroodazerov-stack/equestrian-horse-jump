@@ -7,6 +7,7 @@
 import {len,length,type Course,type P} from '../../content/courses'
 import {designs} from '../../content/designs'
 import {draw,stations,type Design,type Drawn} from '../../content/drawn'
+import {whole} from '../../content/distances'
 import {drawnFor,inside} from '../../content/small'
 import plans from '../../content/drawn-plans.json'
 import {measured} from './measured'
@@ -21,7 +22,7 @@ export function judge(c:Course,d:Design,p:Drawn){
  // How far each fence stands from where it stood, and how much it is turned.
  const jumps=c.g.slice(1,-1);if(m.at.length)jumps.forEach((g,i)=>{const at=m.at[i],q:P=[g.p[0]+g.d[0]*g.l/2,g.p[1]+g.d[1]*g.l/2],off=len(q,[at[0],-at[1]]);add('place',.4*max(0,off-.5)**2+.4*off);const a=Math.atan2(g.d[0],g.d[1])*180/PI,t=abs(((a-at[2])%360+540)%360-180);add('angle',.02*max(0,t-4)**2)})
  const route=c.route,step=.45,at=indexOf(c)
- for(const [x,y] of route){const free=inside(ring,x,-y);add('rail',40*step*max(0,m.rail-free))}
+ for(const [x,y] of route){const free=inside(ring,x,-y);add('rail',40*step*max(0,m.rail-free));for(const [a,b,r] of ring.stands??[])add('stands',40*step*max(0,1.5+r-hypot(x-a,-y-b)))}
  jumps.forEach((g,i)=>{
   const own=at[i+1],reach=5.5/step
   for(const s of [-1,1]){const e:P=[g.p[0]+s*(foot-.05)*g.d[1],g.p[1]-s*(foot-.05)*g.d[0]];add('wing',60*max(0,.12-inside(ring,e[0],-e[1])))}
@@ -59,14 +60,14 @@ export function solve(id:string,seed:number,tries=30000,from?:Drawn){
  const score=(p:Drawn)=>{const c=draw(d,p,.9);return c?judge(c,d,p).cost:1e9}
  // Which hands: line by line the pair that costs least, then everything at once.
  const hands=()=>{for(let i=1;i<d.lines.length;i++){if(d.lines[i][0].bend){let b=1e12,h:1|-1=1;for(const s of [1,-1] as const){first.turns[i]=[25,s,s];const v=score(first);if(v<b){b=v;h=s}}first.turns[i]=[25,h,h];continue}
-  let b=1e12,h:[1|-1,1|-1]=[1,1];for(const s of [1,-1] as const)for(const e of [1,-1] as const){first.turns[i]=[8,s,e];const v=score(first);if(v<b){b=v;h=[s,e]}}first.turns[i]=[8,...h]}};if(!from){hands();hands()}
+  let b=1e12,h:[1|-1,1|-1]=[1,1];for(const s of [1,-1] as const)for(const e of [1,-1] as const){first.turns[i]=[8,s,e];const v=score(first);if(v<b){b=v;h=[s,e]}}first.turns[i]=[8,...h]}};if(m.hands)[...m.hands].forEach((q,i)=>{const h=q==='L'?1:-1,n=d.lines[i+1][0].bend,by=abs((first.at[i+1][2]-first.at[i][2]+540)%360-180)*PI/180;first.turns[i+1]=[n?min(78,max(10,(whole[n-1]-10.5)/max(.05,by))):11,h,h]});else if(!from){hands();hands()}
  let best=structuredClone(from??first),low=score(best),now=structuredClone(best),cost=low
  for(let t=0;t<tries;t++){
   const heat=(from?.6:wild?40:6)*(1-t/tries)**2+.02,q=structuredClone(now),i=Math.floor(r()*d.lines.length),a=r(),z=(from?.3:wild?3:1)*(.05+.95*(1-t/tries)**1.5)
   if(a<.5)q.at[i]=[q.at[i][0]+n()*z,q.at[i][1]+n()*z,q.at[i][2]+n()*6*z]
   else if(a<.72&&i)q.turns[i]=[min(80,max(5.5,q.turns[i][0]*exp(n()*.5*z))),q.turns[i][1],q.turns[i][2]]
   else if(a<.92&&i)q.room![i]=[min(9,max(3.2,q.room![i][0]+n()*1.5*z)),min(14,max(7,q.room![i][1]+n()*2*z))]
-  else if(i&&!from)q.turns[i]=[q.turns[i][0],r()<.5?1:-1,r()<.5?1:-1]
+  else if(i&&!from&&!m.hands)q.turns[i]=[q.turns[i][0],r()<.5?1:-1,r()<.5?1:-1]
   const v=score(q);if(v<cost||r()<exp((cost-v)/heat)){now=q;cost=v;if(v<low){low=v;best=structuredClone(q)}}
  }
  const f=(x:number,m=100)=>round(x*m)/m,plan:Drawn={at:best.at.map(([x,y,a])=>[f(x),f(y),f(((a%360)+360)%360,1000)]),turns:best.turns.map(([q,s,e])=>[f(q),s,e]),begin:m.begin,room:best.room!.map(([a,b])=>[f(a),f(b)])}

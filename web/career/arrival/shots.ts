@@ -49,6 +49,7 @@ const views:Record<string,View[]>={
  // the roof, from low down as whoever stands there sees it, and once from the gallery,
  // with the shadow of its ribs on the sand.
  // The cube over the ring from low down in the sand, and the whole bowl from the seats beside the gate.
+ palexpo:[[[-15,1.8,47],[8,9,10],60],[[-24,7.6,44],[8,3,4],60],[[24,6.2,-24],[-8,4,34],58]],
  bercy:[[[12.5,1.8,46],[-1,11,14],62],[[-19.5,8.6,48],[4,3.5,10],60],[[17.5,6.2,-9],[-6,5,40],58]],
  paris:[[[17.5,1.9,-37.5],[0,8.5,-52],62],[[-8,3.4,55],[2,26,-24],64],[[-17,15,56],[7,5,-15],56]]
 }

@@ -12,11 +12,15 @@ export type Piece={
  // The faces of its two wings on the sheet of the show, left and right of the rider who comes. `round` cuts their
  // outer upper corner, `block` makes a deep pillar of them, `ink` is their body.
  wing:readonly [left:string,right:string],round?:boolean,block?:number,ink:number
+ // A wing that is no panel, drawn for its show (forms.ts), and the same for what fills the fence.
+ form?:string,filler?:string
  // Nine fields of a pole, 0 to 8.
  poles:Tone
  // What fills it and how high at most, from the ground: `arcs` a low board, `wall` up to the last pole, `letters`
  // cut out one by one, `plank` one long board under the poles, `boards` planks in cups.
  fill?:'arcs'|'wall'|'letters'|'plank'|'boards',face?:string,high?:number
+ // The colours of its boards: the field, the ends, and the line between them.
+ board?:readonly [number,number,number]
  // A tray of blue water under it.
  tray?:number
  // Only for a fence of one plane, or only for a spread.
@@ -30,6 +34,10 @@ export type Gear={
  number:{block:number,ink:number}
  // Where the plants stand: long leaves in a pot, white flowers among them.
  green?:boolean
+ // Or firs, green ones and white ones, with what flowers in December at their feet.
+ firs?:boolean
+ // What stands in the ring by itself where no way of the class goes: what, x and z.
+ stand?:readonly (readonly [what:string,x:number,z:number])[]
  // Beds that stand by themselves, at the boards and at the gate: x, z and how many pots.
  beds?:readonly (readonly [x:number,z:number,pots:number])[]
  // Fences that belong to another round and stand between the lines meanwhile: piece, x, z and which way they look.

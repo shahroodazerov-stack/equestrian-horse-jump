@@ -32,6 +32,7 @@ const moves:Record<string,Move>={
  ramatuelle:[[-35,1.7,50],[-31,6.4,44],[40,7,-44],52],
  cascais:[[-35,1.7,50],[-31,6.4,44],[12,8,-70],52],
  // Down from the first rows beside the gate, along the sand to the screens over the far end.
+ palexpo:[[-12,2.6,54],[14,5.8,48],[-15,6.2,-22],56],
  bercy:[[-13.5,1.7,52],[-10.5,5.6,45],[5,6.5,-12],54],
  barcelona:[[-35,1.7,50],[-31,6.4,44],[40,11,-44],52]
 }

@@ -28,7 +28,7 @@ import {numberMarker} from './numbers'
 import {planter} from './planters'
 import {Leaves,loadGreens} from './planters-leaves'
 import {ringLot} from './planters-lot'
-import {gearParts} from './real/gear-draw'
+import {gearFill,gearParts} from './real/gear-draw'
 
 export const poleColour=(site:number,a:number)=>{const [m,b,e]=poles[site]??poles[0],d=Math.abs(a-4);return d%2?b:d>=4&&e!==undefined?e:m}
 export {design,designOf,space,type Design} from './fence-style'
@@ -47,7 +47,7 @@ export function poleTone(d:Design,a:number){
 // Of the poles that lie on the ground or are crossed there: the fields of the other part.
 export const floorTone=(d:Design,a:number)=>poleTone({...d,part:(d.part??0)===2?0:2},a)
 // Body, light and accent of one fence.
-export function tonesOf(d:Design):Tones{if(d.gear)return [0x24262a,0xf4f2ec,0xd6331f];const {m,b,e}=hues(d);return [b,m,e]}
+export function tonesOf(d:Design):Tones{if(d.gear)return [...d.gear.board??[0x24262a,0xf4f2ec,0xd6331f]];const {m,b,e}=hues(d);return [b,m,e]}
 const lamps=['hall','athens']
 // Where the shade of each fence is worked out for every lamp, and none of it may go into the mesh of the ring.
 export const apart=(site:number)=>lamps.includes(stops[site]?.scene)&&!stops[site]?.hall
@@ -112,7 +112,7 @@ export function placeWing(to:T.Group,d:Design,side:number,w:number,height:number
 }
 export function placeFiller(to:T.Group,d:Design,width:number,low:boolean){
  if(!d.room)return []
- const {k,l}=done(drawFloor(d,width,0,low,0));return lay(to,d.site,k,l,low)
+ const {k,l}=done(d.gear?gearFill(d,width/2,low):drawFloor(d,width,0,low,0));return lay(to,d.site,k,l,low)
 }
 // All that stands still at one fence: two wings with their uprights, the uprights of the
 // back plane, and what lies between. Where the ring has a lot it goes there, wing by wing,

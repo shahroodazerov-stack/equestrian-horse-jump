@@ -51,6 +51,7 @@ export const worlds:Record<string,World>={
 export const halls:Record<string,World>={
  Paris:{greet:'wings',beds:[['nave',-58]],events:[['wings',43,.35],['bells',137,-.5]]},
  // No birds and no bells: a closed box in the middle of the city.
+ palexpo:{beds:[['nave',-61]]},
  bercy:{beds:[['nave',-61]]},
  Geneva:{greet:'plane',beds:[['nave',-60]],events:[['plane',73,.4]]}
 }

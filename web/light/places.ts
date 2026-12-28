@@ -87,6 +87,7 @@ export const spots:Record<string,Spot>={
  // Halls that are built as they really are have their own lamps and the paint of their own sand, both measured from
  // photographs of the evening through the plain film: nothing goes over them (web/arena/real/rig.ts).
  bercy:{plate:5,sand:[1,1,1]},
+ palexpo:{plate:5,sand:[1,1,1]},
  // Ten minutes after the rain. A lid of slate stands behind the dome, and below its edge the low
  // sun breaks in from the right behind him: brick burns, columns and gables are white against
  // the dark, and everything has one bright side and a long shadow on wet sand. The lamps are still lit.

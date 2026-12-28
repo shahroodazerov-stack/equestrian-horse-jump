@@ -102,7 +102,8 @@ for(const [i,c] of challenges.entries()){
  }
  console.log(stops[i].city,Math.round(c.len),c.g.length-2,c.limit,times.map(t=>t.toFixed(2)).join('/'))
 }
-assert.equal(routes.size,stops.length)
+// Bercy keeps the derby that Paris had in the Grand Palais.
+assert.equal(routes.size,stops.filter(s=>s.was===undefined).length)
 
 // Each delay applies to both the pace and effort commands. Use the
 // Club prompt threshold and the same airborne suppression as the HUD.

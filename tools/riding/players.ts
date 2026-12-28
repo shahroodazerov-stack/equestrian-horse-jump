@@ -4,7 +4,7 @@
 // doubt, no spread that the horse will add. What they read is listed in `seen`.
 import {dice,type Dice} from '../../content/people'
 import {St,packAssists,presets,type Assists} from '../../content/ride-events'
-import {asLaid} from '../../content/small'
+import {asLaid,drawnFor} from '../../content/small'
 import {empty,followLine,nearest,ahead,angle,type Controls} from '../../web/sim'
 import {len,type Course,type P} from '../../content/courses'
 import {approach} from '../../web/stride'
@@ -147,7 +147,7 @@ export class Rider{
   return clip(v*bend+1.5*wrong-.30*v/5*clip(beside,-1.6,1.6),-1.1,1.1)
  }
  ride(s:Float32Array):Controls{
-  const {skill,walk:w,c}=this,m=empty(),tick=s[0]
+  const {skill,walk:w,c}=this,m=empty(),tick=s[0],hall=this.tight?drawnFor(c.id):undefined
   // From version 25 on leg, hand and seat are his own.
   this.pushed=s[St.Aids]>1
   if(this.pushed&&skill.body&&!this.man){this.man=new Horseman(skill.help,skill.body,()=>bell(this.own));if(skill.body.keys)this.fingers=new Keys(skill.help);else if(skill.body.stick)this.fingers=new Thumbs(skill.help,()=>bell(this.own))}
@@ -173,11 +173,11 @@ export class Rider{
    const {p,d}=q.g
    if(c.mode===2&&tick-this.back<70)return m
    if(((p[0]-s[1])*d[0]+(p[1]-s[2])*d[1]<roomToTurn||c.mode===2&&s[21]<roomToTurn)&&tick-this.back<600&&!(c.mode===2&&s[4]>1.5)){if(tick-this.back>120)m[5]=64;return m}
-   this.back=-1;this.way={path:roundAgain([s[1],s[2]],q.g,c.mode===2?c.g:undefined,s[4]>2.5),j:0}
+   this.back=-1;this.way={path:roundAgain([s[1],s[2]],q.g,c.mode===2?c.g:undefined,s[4]>2.5,undefined,undefined,8,false,hall?c.g:undefined,hall),j:0}
   }
   // Across the country nobody rings a bell: who sees that he went past it turns round by himself. In a
   // full hall he has to as well, or the next fence on his way is the wrong one.
-  if(!this.way&&(c.mode===2||this.tight)&&!this.air&&q.i<w.stops.length-1&&(s[1]-q.g.p[0])*q.g.d[0]+(s[2]-q.g.p[1])*q.g.d[1]>5&&this.j>q.j+6)this.way={path:roundAgain([s[1],s[2]],q.g,c.g,s[4]>2.5,s[3]),j:0}
+  if(!this.way&&(c.mode===2||this.tight)&&!this.air&&q.i<w.stops.length-1&&(s[1]-q.g.p[0])*q.g.d[0]+(s[2]-q.g.p[1])*q.g.d[1]>5&&this.j>q.j+6)this.way={path:roundAgain([s[1],s[2]],q.g,c.g,s[4]>2.5,s[3],hall?c.g:undefined,8,false,hall?c.g:undefined,hall),j:0}
   const free=!this.way
   // In a full hall the way crosses itself every few metres. He knows which part of the course he is on.
   this.j=this.tight?this.along(w.path,s,this.j,free?16:0):nearest(w.path,s[1],s[2],this.j,free?54:0)
