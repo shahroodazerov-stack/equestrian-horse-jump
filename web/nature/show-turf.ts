@@ -40,7 +40,7 @@ const plots:Record<string,Turf>={
  hamburg:   row([.102,.175,.048],[.143,.190,.052],.16,.16,.22,.34,.12,.70),
  stgallen:  row([.100,.198,.057],[.136,.216,.063],.12,.14,.16,.36,.10,.65),
  rotterdam: row([.081,.148,.065],[.123,.170,.077],.10,.17,.30,.24,.10,.55),
- falsterbo: row([.172,.238,.062],[.248,.262,.099],.28,.11,.12,.18,.06,.52),
+ falsterbo: row([.172,.238,.062],[.248,.262,.099],.33,.10,.12,.22,.06,.95),
  cascais:   row([.112,.168,.050],[.168,.198,.080],.20,.15,.22,.14,.12,.14),
  vejer:     row([.091,.143,.024],[.152,.170,.042],.13,.11,.18,.22,.08,.36),
  // Watered every night and cut every morning: a light, yellow green, and the only ring where one counts the stripes from the saddle.

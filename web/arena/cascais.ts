@@ -269,4 +269,5 @@ function growth():Plant[]{
  return out
 }
 export const cascais:Setting={fair:null,whole,
- land:{keep:(x,z,h)=>!(x>-66&&x<59&&z>-59&&z<70&&(abs(x)<57||h<14)),plants:growth(),lawn:0x4f6a34,field:0x68703f,soil:0x9b8868}}
+ // The white tower at the marina is white. The roofs on the ridge are old tiles under pines: one sees a gable here and there, no row of them.
+ land:{town:b=>{const x=b.p[0],z=b.p[1],D=hypot(x,z);if(b.n==='Edificio Onda Branca')return {...b,h:46,own:{kind:2,walls:[[2,0xe9e8e2] as const],trim:[0xf4f3ee],storey:3.0,deck:[9,0xc9c5bb] as const}};return D>250&&b.h<18&&b.k<3?{...b,h:b.h*(.52+.22*lot([round(x),round(z),7])),own:{...b.own,roofs:[[7,0x8d6350] as const,[7,0x7d5a49] as const,[7,0x9b7560] as const]}}:b},keep:(x,z,h)=>!(x>-66&&x<59&&z>-59&&z<70&&(abs(x)<57||h<14)),plants:growth(),lawn:0x4f6a34,field:0x68703f,soil:0x9b8868}}

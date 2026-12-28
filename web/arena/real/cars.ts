@@ -22,7 +22,7 @@ export function cars(s:Stage,list:readonly Parked[],y=0){
  for(const [i,q] of list.entries()){
   const kind=q.kind??[0,1,1,0,1,2,0,1][floor(lot([i,q.x,3])*8)],ribs=shapes[kind],a=q.yaw+.05*(lot([i,1,1])-.5),sa=sin(a),ca=cos(a),long=.94+.12*lot([i,2,2]),pick=lot([i,q.z,5]),ink=q.tone??(kind===2&&pick<.7?0xd9dad8:coats[share.findIndex(v=>pick<v)]),Y=q.y??y
   const at=(x:number,h:number,w:number):[number,number,number]=>[q.x+x*long*sa+w*ca,Y+h,q.z+x*long*ca-w*sa]
-  const quad=(p:[number,number,number][],colour:number,rough:number,t=1)=>{const n=P.length/3;hue.set(colour);for(const v of p){P.push(...v);C.push(hue.r*t,hue.g*t,hue.b*t);R.push(rough)}I.push(n,n+1,n+2,n,n+2,n+3)}
+  const quad=(p:[number,number,number][],colour:number,rough:number,t=1)=>{const n=P.length/3;hue.set(colour);for(const v of p){P.push(...v);C.push(hue.r*t,hue.g*t,hue.b*t);R.push(rough)}I.push(n,n+2,n+1,n,n+3,n+2)}
   const glass=0x10161a,rubber=0x0e0f10
   for(let j=0;j+1<ribs.length;j++){const [x0,f0,b0,t0,w0,r0]=ribs[j],[x1,f1,b1,t1,w1,r1]=ribs[j+1],roofed=t0-b0>.25&&t1-b1>.25,pane=t0-b0>.25||t1-b1>.25
    for(const e of [-1,1] as const){const side=(A:[number,number,number][],m:number,rough:number,t=1)=>quad(e>0?A:[...A].reverse(),m,rough,t)
@@ -34,8 +34,8 @@ export function cars(s:Stage,list:readonly Parked[],y=0){
   const tail=ribs[0],nose=ribs[ribs.length-1]
   quad([at(tail[0],tail[1],tail[4]),at(tail[0],tail[1],-tail[4]),at(tail[0],tail[3],-tail[5]),at(tail[0],tail[3],tail[5])].reverse() as [number,number,number][],ink,.35);quad([at(nose[0],nose[1],-nose[4]),at(nose[0],nose[1],nose[4]),at(nose[0],nose[3],nose[5]),at(nose[0],nose[3],-nose[5])].reverse() as [number,number,number][],0x1b1d1f,.5)
   // Lamps and the plate at both ends.
-  for(const e of [-1,1] as const){const w=nose[4],n=nose[0]+.012,t=tail[0]-.012;quad([at(n-.10,nose[3]-.02,e*w*1.08+.14),at(n-.10,nose[3]-.02,e*w*1.08-.14),at(n-.02,nose[3]-.14,e*w*1.02-.14),at(n-.02,nose[3]-.14,e*w*1.02+.14)],0xc9ced0,.15);quad([at(t,tail[2]-.26,e*tail[4]*.86-.12),at(t,tail[2]-.26,e*tail[4]*.86+.12),at(t,tail[2]-.04,e*tail[4]*.86+.12),at(t,tail[2]-.04,e*tail[4]*.86-.12)].reverse() as [number,number,number][],0x6c0f12,.2)}
-  quad([at(tail[0]-.014,.52,-.26),at(tail[0]-.014,.52,.26),at(tail[0]-.014,.63,.26),at(tail[0]-.014,.63,-.26)].reverse() as [number,number,number][],0xd6d6d0,.5)
+  for(const e of [-1,1] as const){const w=nose[4],n=nose[0]+.012,t=tail[0]-.012;quad([at(n-.10,nose[3]-.02,e*w*1.08+.14),at(n-.10,nose[3]-.02,e*w*1.08-.14),at(n-.02,nose[3]-.14,e*w*1.02-.14),at(n-.02,nose[3]-.14,e*w*1.02+.14)].reverse() as [number,number,number][],0xc9ced0,.15);quad([at(t,tail[2]-.26,e*tail[4]*.86-.12),at(t,tail[2]-.26,e*tail[4]*.86+.12),at(t,tail[2]-.04,e*tail[4]*.86+.12),at(t,tail[2]-.04,e*tail[4]*.86-.12)],0x6c0f12,.2)}
+  quad([at(tail[0]-.014,.52,-.26),at(tail[0]-.014,.52,.26),at(tail[0]-.014,.63,.26),at(tail[0]-.014,.63,-.26)],0xd6d6d0,.5)
   const n=s.low?6:10,r=kind?.36:.31
   for(const x of [ribs[1][0]+.62,ribs[ribs.length-2][0]-.52])for(const e of [-1,1] as const){const w=ribs[3][4]*1.035
    for(let k=0;k<n;k++){const a0=k*2*PI/n,a1=(k+1)*2*PI/n,v=(t:number,k_:number,o:number)=>at(x+k_*sin(t),r+k_*cos(t),e*o);const f=[v(a0,r,w),v(a1,r,w),v(a1,r*.62,w+.004),v(a0,r*.62,w+.004)],h=[v(a0,r*.62,w+.002),v(a1,r*.62,w+.002),at(x,r,e*(w-.03)),at(x,r,e*(w-.03))];quad(e>0?f.reverse():f,rubber,.9);quad(e>0?h.reverse():h,0x7c8184,.4);const g=[v(a0,r,w),v(a0,r,w-.2),v(a1,r,w-.2),v(a1,r,w)];if(!s.low)quad(e>0?g.reverse():g,rubber,.95)}}
