@@ -569,7 +569,7 @@ export const realCourses:Record<number,Design[]>={0:[
 6:[
  // Port Hercule: 77 m along the water, and nowhere wider than 32. A ring that is all corners. A long canter
  // is no use here, a short one that stays alive wins.
- {id:'masters306',home:8,short:true,question:'Seventy-seven metres, and the water on one side. From 1 to 2 you are on a curve already, and there is no long line to breathe on. Keep the canter short and alive.',name:'Grand Prix de Monaco',lines:[
+ {id:'masters306',home:9,short:true,question:'Seventy-seven metres, and the water on one side. From 1 to 2 you are on a curve already, and there is no long line to breathe on. Keep the canter short and alive.',name:'Grand Prix de Monaco',lines:[
   [up(16,1)],[ox(8,.95,5,{bend:5})],
   [up(3,1),ox(4,1.04,2,{strides:4})],
   [ox(9,.95,3,{part:1}),up(10,3,{strides:1,part:2,more:.35})],
