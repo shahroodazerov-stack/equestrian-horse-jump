@@ -77,7 +77,7 @@ export const spots:Record<string,Spot>={
  glass:{plate:5,sun:[50,46],row:'midday',sand:[.690,.680,.685],clouds:false,rig:{sun:5.4,tint:[1.05,1,.95],sky:2.8,pale:.60},mood:{fill:.54,open:.87,toe:2.3}},
  // Ten in the morning in June, beside the water. The sun comes from the left over the harbour and makes the hulls
  // almost too white, and the face of the Rock stands in clean blue shade. His shadow is longer than he is high.
- monaco:{plate:12,turn:0,sun:[-42,55],sand:[.50,.512,.56],rig:day(5.2,[1.05,1,.93],1.4,1.32,.00045,{relief:.40,pale:.4}),clouds:false,mood:{film:[.15,.85,.055,.80],sky:1.04,contrast:1.06,fill:.70,open:1.14}},
+ monaco:{plate:12,turn:0,sun:[-42,55],sand:[.50,.512,.56],rig:day(5.2,[1.05,1,.93],1.4,1.32,.00045,{relief:.40,pale:.4}),clouds:false,mood:{film:[.15,.85,.055,.87],sky:1.04,contrast:1.06,fill:.70,open:1.14}},
  // Half an hour after sunset: the sky is a deep blue, and the ring is the brightest thing under it
  // (mood.sky, so that the lamps have it and not the sky). web/light/nightfall.ts lights the ring. The paint of its sand was
  // mustard under white lamps, twice as yellow as that of any other ring.
@@ -154,10 +154,10 @@ export const spots:Record<string,Spot>={
  alula:{plate:7,sun:[104,16],rig:day(5.4,[1.28,.97,.60],1.0,1.62,.0004,{pale:-1}),clouds:false,round:[.46,.26,.14],row:'late',sand:[.685,.785,.875],mood:{calm:0,cool:.04,balance:[1,1,1]}},
  // The mistral has swept the gulf. The sky is deep, the hills are close, and a sun half way down from the side
  // stands in every sail and draws each hoofprint.
- ramatuelle:{plate:16,turn:0,sun:[146,52],sand:[.635,.625,.61],rig:day(5.8,[1.05,1,.94],1.15,1.32,.00035,{relief:.7}),clouds:false,mood:{film:[.15,.85,.055,.80],contrast:1.12,fill:.62,open:1.14,sky:.96,canopy:[1.5,.50,1.5,.003],sap:[1.08,1,2.0]}},
+ ramatuelle:{plate:16,turn:0,sun:[146,52],sand:[.635,.625,.61],rig:day(5.8,[1.05,1,.94],1.15,1.32,.00035,{relief:.7}),clouds:false,mood:{film:[.15,.85,.055,.89],contrast:1.12,fill:.62,open:1.14,sky:.96,canopy:[1.5,.50,1.5,.003],sap:[1.08,1,2.0]}},
  // October, the north wind has blown the sky clean and the sun is over the white tent: the grass lies in it, the
  // guests under the canvas look out of the shade.
- cascais:{plate:16,turn:0,sun:[92,44],sand:[.65,.65,.67],rig:day(5.8,[1.05,1,.94],1.15,1.32,.0004,{relief:.7}),clouds:false,mood:{film:[.15,.85,.055,.80],contrast:1.12,fill:.62,open:1.20,sky:1.0,canopy:[1.35,.45,1.4,.002],sap:[1.12,1,1.9]}},
+ cascais:{plate:16,turn:0,sun:[92,44],sand:[.65,.65,.67],rig:day(5.8,[1.05,1,.94],1.15,1.32,.0004,{relief:.7}),clouds:false,mood:{film:[.15,.85,.055,.88],contrast:1.12,fill:.62,open:1.20,sky:1.0,canopy:[1.35,.45,1.4,.002],sap:[1.12,1,1.9]}},
  // Two hours before sunset in March, the wind off the strait. It has swept the sky: a plain blue that is pale over the
  // hill, and the white village before it is the brightest thing far and wide. It throws the sun back into the ring.
  // The thin cloud of plate 35, seen away from its sun, was slate and brown and looked like the smoke of a fire.

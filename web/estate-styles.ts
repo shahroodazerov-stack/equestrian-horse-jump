@@ -13,13 +13,15 @@ import type {Plan as CityPlan} from './skyline/city'
 export type Skin=readonly [number,number]
 export type Style={kind:number,walls:readonly Skin[],roofs:readonly Skin[],deck:Skin,trim:readonly number[],storey:number,pitch:number,parapet:number,chimneys?:number}
 export type Region={grand?:number,house:Partial<Style>,block:Partial<Style>,office?:Partial<Style>,hall?:Partial<Style>,barn?:Partial<Style>,church?:Partial<Style>,palace?:Partial<Style>,hut?:Partial<Style>,stand?:Partial<Style>,
- shutter?:number,balconies?:number,fronts?:boolean,spires?:number,woods:string,lawn:number,field:number,earth:number,soil?:number,paving:number,stripes?:boolean,crag?:number,cliffs?:boolean,fair?:Fair|null,beach?:boolean,parasols?:number[],hut_?:number,surf?:number,chop?:number,fall?:number,deep?:number,shallow?:number,
+ shutter?:number,balconies?:number,fronts?:boolean,spires?:number,woods:string,lawn:number,field:number,earth:number,soil?:number,paving:number,stripes?:boolean,crag?:number,cliffs?:boolean,fair?:Fair|null,beach?:boolean,parasols?:number[],hut_?:number,surf?:number,chop?:number,open?:number,fall?:number,deep?:number,shallow?:number,
  // The water half a kilometre out, where the bank ends and it turns blue. Without it the deep colour runs to the horizon.
  offing?:number,scans:{turf?:T.Texture,relief?:T.Texture},
  // `earth` is the sand of a beach. `soil`: the bare ground away from the water, where that is another colour.
  // What a place of its own clears away, and the trees it plants instead. See arena/places.ts.
  // Ground steeper than `steep` inside the box [x0,z0,x1,z1] is overgrown, a plant every `gap` metres.
- thickets?:{box:readonly [number,number,number,number],gap:number,steep:number,over?:number}[],
+ thickets?:{box:readonly [number,number,number,number],gap:number,steep:number,over?:number,spires?:number}[],
+ // How high a crown may reach above zero at a place, for walls that in fact stand free over the wood at their foot.
+ crown?:(x:number,z:number)=>number|undefined,
  keep?:(x:number,z:number,h:number)=>boolean,plants?:(Omit<Plant,'y'>&{up?:number,at?:number})[],town?:(b:Building,far:boolean)=>Building|Building[]|undefined,built?:Building[],mark?:(m:Mark)=>Mark|undefined,quay?:number,
  // A town of its own architecture, see web/skyline/city.ts. The water shows it.
  city?:CityPlan}
