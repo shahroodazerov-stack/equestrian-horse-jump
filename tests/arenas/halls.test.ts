@@ -1,3 +1,4 @@
+// Whoever sits next to the horse is drawn apart and not counted here.
 // The two halls that are built as they stand for the show: a full house, nothing hanging in the
 // way of a rider over the highest fence, nothing standing on the way round, and no broken corner.
 import assert from 'node:assert/strict'

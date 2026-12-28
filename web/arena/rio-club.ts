@@ -114,26 +114,48 @@ export function clubhouse(k:Works,g:Garden,dine:Dine,night:boolean){
  for(let i=0;i<13;i++){const a=-27.6+i*4.6;sash(k,B,a,4.0,1.25,1.7);if(!low||i%2)B.box(paint('glass',0x2c3438),a-1.0,a+1.0,.7,2.9,0,.03,'k')}for(const a of [-17,1,18]){const q=B.turned(a,0,-5.6,0);q.box(W,-1.1,1.1,8.6,10.0,-2.6,0,'bt');R.hip(q,{u0:-1.5,u1:1.5,o0:-3,o1:.4,v:10,rise:.9,trim:fascia});sash(k,q,0,8.85,1.1,.95)}
  R.end('Tiles of the clubhouse')
 }
+// At night the straw itself is what one sees of a lamp: bright where the bulb hangs, amber towards the crown, a dark line between two rounds of the braid.
+function straw(at:readonly P3[],low:boolean){
+ const m=low?5:13,n=low?7:14,p:number[]=[],c:number[]=[],id:number[]=[],bell=(t:number)=>.035+.205*Math.pow(1-t,.42)*(1-.10*max(0,.18-t)/.18)
+ for(let j=0;j<=m*2;j++){const t=j/(m*2),r=bell(t)+(j%2?.010:-.004),near=Math.exp(-(((t-.22)/.30)**2)),k=(.55+6.2*near)*(j%2?1:.55);for(let i=0;i<=n;i++){const a=2*PI*i/n,e=k*(.86+.28*lot(i%n,j,3));p.push(r*cos(a),.43*t,r*sin(a));c.push(e,e*(.50+.20*near),e*(.13+.24*near))}}
+ for(let j=0;j<m*2;j++)for(let i=0;i<n;i++){const a=j*(n+1)+i;id.push(a,a+n+1,a+1,a+1,a+n+1,a+n+2)}
+ // From below one looks past the rim at the bulb.
+ const o=p.length/3;p.push(0,.09,0);c.push(6,4.6,3.0);for(let i=0;i<=n;i++){const a=2*PI*i/n;p.push(bell(0)*.96*cos(a),.012,bell(0)*.96*sin(a));c.push(1.9,1.1,.48)}for(let i=0;i<n;i++)id.push(o,o+1+i,o+2+i)
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(id);g.computeVertexNormals()
+ const w=new T.InstancedMesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}),at.length),q=new T.Object3D(),h=new T.Color();at.forEach(([x,y,z],i)=>{q.position.set(x,y,z);q.rotation.set(.05*(lot(i,1)-.5),6.3*lot(i,2),.05*(lot(i,3)-.5));q.scale.setScalar(.94+.12*lot(i,4));q.updateMatrix();w.setMatrixAt(i,q.matrix);const e=.82+.34*lot(i,5);w.setColorAt(i,h.setRGB(e,e*(.94+.08*lot(i,6)),e*(.88+.16*lot(i,7))))})
+ w.name='Straw lamps';w.computeBoundingSphere();return w
+}
 // ---------------------------------------------------------------- the sheets for a show
 // Along the whole front a frame of square tube, left standing all year. For the show it carries white sheets, laced on: the front
-// one falls to the ring, a second one lies over its upper edge and reaches back to the house at both ends. Lamps of plaited straw hang under it.
-export const awning={front:-34.4,z0:4.4,z1:45.8,mid:-40.4}
+// one falls to the ring by a metre and a half, so that one sees its face from the sand, a second one lies over its upper edge and
+// reaches back to the house at both ends. Lamps of plaited straw hang under it.
+export const awning={front:-34.4,z0:4.4,z1:45.8,mid:-40.4,low:3.58,high:5.0}
+const slope=(x:number)=>awning.low+(awning.front-x)*(awning.high-awning.low)/(awning.front-awning.mid)
 export function sheets(k:Works,dine:Dine,night:boolean){
- const {b,low}=k,A=awning,Y=terrace,M=paint('steel',navy),C=paint('canvas',0xeceeec),D=paint('canvas',0xd9dcdb),n=10,L=A.z1-A.z0,Z=(t:number)=>A.z0+L*t
- // Between two frames the sheet hangs through, and it is never pulled equally tight.
- const sag=(t:number,v:number,w:number)=>{const q=t*w,i=floor(min(q,w-1e-6)),e=q-i;return (low?0:.10+.09*lot(i,w))*sin(PI*e)*(.35+.65*sin(PI*v))+(low?0:.02*sin(q*23+v*5))}
- const lay=(z0:number,z1:number,x0:number,x1:number,y0:number,y1:number,w:number)=>{const P=(d:number)=>(t:number,v:number):P3=>[x0+(x1-x0)*v,y0+(y1-y0)*v-sag(t,v,w)-d,z1+(z0-z1)*t];membrane(b,C,P(0),low?w:w*5,low?1:5,false);membrane(b,D,(t,v)=>P(.012)(t,1-v),low?w:w*5,low?1:5,false);for(const v of [0,1])b.pipe(M,[P(-.02)(0,v),P(-.02)(1,v)].map(p=>[p[0],v?y1+.02:y0+.02,p[2]] as P3),.035,low?4:6)}
- lay(A.z0,A.z1,A.front,A.mid,3.58,4.42,n);lay(A.z0,A.z1,A.mid+.7,A.mid-1.5,4.58,4.80,n);for(const [z0,z1,w] of [[A.z0,16.4,3],[34.6,A.z1,3]] as const)lay(z0,z1,A.mid-1.5,-47,4.80,z0<20?4.86:5.2,w)
- for(let i=0;i<=n;i++){const z=Z(i/n);for(const [x,y] of [[A.front+.12,3.56],[A.mid,4.45]] as const)b.bar(M,[x,Y,z],[x,y,z],.09,.09,false);b.bar(M,[A.front+.12,3.54,z],[A.mid,4.36,z],.07,.10,false);b.bar(M,[A.mid,3.9,z],[A.mid-1.5,4.7,z],.05,.05,false)
+ const {b,low}=k,A=awning,Y=terrace,M=paint('steel',navy),C=paint('canvas',0xe4e3dc),D=paint('canvas',0xcfd0cb),rope=paint('timber',0x6f675a),n=10,L=A.z1-A.z0,Z=(t:number)=>A.z0+L*t
+ // Between two frames the sheet hangs through, and it is never pulled equally tight. Every length has been washed as often as it has.
+ const lay=(z0:number,z1:number,x0:number,x1:number,y0:number,y1:number,w:number)=>{for(let i=0;i<w;i++){const a=z0+(z1-z0)*i/w,c=z0+(z1-z0)*(i+1)/w,d=low?0:.09+.10*lot(i,w,round(x0)),g=.90+.13*lot(i,w,3),P=(o:number)=>(t:number,v:number):P3=>[x0+(x1-x0)*v,y0+(y1-y0)*v-d*sin(PI*t)*(.30+.70*sin(PI*v))-(low?0:.05*sin(PI*t)*(1-v)**4+.014*sin(t*19+v*5+i))-o,c+(a-c)*t]
+   b.hue=[g,g*(.985+.02*lot(i,w,4)),g*(.95+.05*lot(i,w,5))];membrane(b,C,P(0),low?1:6,low?1:5,false);membrane(b,D,(t,v)=>P(.012)(t,1-v),low?1:6,low?1:5,false);b.hue=undefined
+   // Two lengths are laced to each other over the frame, with rope through eyelets.
+   if(i&&!low){const at=(v:number,o:number):P3=>[x0+(x1-x0)*v,y0+(y1-y0)*v+.03,a+o];b.pipe(rope,[at(0,0),at(.5,.01),at(1,0)],.013,4);for(let q=0;q<12;q++)b.bar(rope,at((q+.2)/12,-.06),at((q+.7)/12,.06),.012,.012,false)}}
+  for(const z of [z0,z1])b.pipe(M,[[x0,y0+.02,z],[x1,y1+.02,z]],.035,low?4:6)}
+ lay(A.z0,A.z1,A.front,A.mid,A.low,A.high,n);lay(A.z0,A.z1,A.mid+.7,A.mid-1.5,A.high+.24,A.high+.72,n);for(const [z0,z1,w] of [[A.z0,16.4,3],[34.6,A.z1,3]] as const)lay(z0,z1,A.mid-1.5,-47,A.high+.72,z0<20?6.3:6.7,w)
+ for(let i=0;i<=n;i++){const z=Z(i/n);for(const [x,y] of [[A.front+.12,A.low-.02],[A.mid,A.high+.03]] as const)b.bar(M,[x,Y,z],[x,y,z],.09,.09,false);b.bar(M,[A.front+.12,A.low-.10,z],[A.mid,A.high-.10,z],.07,.10,false);b.bar(M,[A.mid,A.high-.5,z],[A.mid-1.5,A.high+.62,z],.05,.05,false)
   // Braces lean out of the back row to the ground, as they always did.
   if(i%2===0)b.bar(M,[A.mid,3.7,z],[A.front-.5,Y+.05,z+4.0],.05,.05,false)}
+ // Two big fans on a post, for the evenings without wind.
+ for(const [x,z,yaw] of low?[]:[[-42.6,14.6,PI/2+.5],[-42.9,30.2,PI/2-.35]]as const){const f=new Face(b,x,Y+2.05,z,yaw),I=paint('steel',0x27344f),G=paint('steel',0x3a4150),R=.46,on=(r:number,o:number)=>Array.from({length:21},(_,i)=>f.at(r*cos(i*PI/10),r*sin(i*PI/10),o))
+  b.pipe(I,[f.at(0,-2.05,-.12),f.at(0,-.05,-.12)],.035,8);b.slab(I,x,Y+.04,z,.62,.07,.62,'b');f.box(I,-.11,.11,-.11,.11,-.30,-.04,'');for(const [r,o,w] of [[R,-.02,.022],[R,.12,.022],[.32,.16,.006],[.18,.18,.006],[.07,.19,.02]])b.pipe(I,on(r,o),w,w>.01?6:3)
+  for(let i=0;i<20;i++){const a=i*PI/10;b.pipe(I,[f.at(.05*cos(a),.05*sin(a),.19),f.at(.32*cos(a),.32*sin(a),.16),f.at(R*cos(a),R*sin(a),.12)],.004,3)}for(let i=0;i<3;i++){const a=i*2.094+x,p=(r:number,t:number,o:number)=>f.at(r*cos(a+t),r*sin(a+t),o);b.quad(G,p(.06,-.3,.03),p(.42,-.22,.02),p(.42,.24,.09),p(.06,.3,.06));b.quad(G,p(.06,.3,.059),p(.42,.24,.089),p(.42,-.22,.019),p(.06,-.3,.029))}}
  // A navy rail for the elbows of the front row.
  for(const v of [.5,.95])b.bar(M,[A.front+.1,Y+v,A.z0],[A.front+.1,Y+v,A.z1],.05,.07,false)
  // ---- tables under it, the lamps over them in twos ----
- const S=paint('timber',night?0xf0b64c:0xb7935a),gap=low?5.4:2.75;for(let i=0,z=A.z0+1.6;z<A.z1-1;z+=gap,i++)for(const [j,x] of [-36.1,-38.5,-41].entries())if(lot(i,j,3)<.93)dine(x+.3*lot(i,j),z+.7*lot(j,i),Y+.02,j===0?5:6,[.95,.82,.62][j])
- for(let i=0,z=A.z0+2;z<A.z1-1;z+=low?5.2:2.6,i++)for(const [j,x] of [-35.9,-38.9].entries()){const X=x+.35*lot(i,j,1),q=z+.5*lot(i,j,2),y=2.80+.12*lot(i,j,4);b.pipe(paint('steel',0x1c1d1f),[[X,y+.36,q],[X,3.72+.14*(A.front-X),q]],.006,3);/* Plaited straw: one thick braid laid round and round, the lower ones frayed by the wind. */if(low)b.turn(S,X,q,[[.17,y],[.20,y+.05],[.185,y+.2],[.10,y+.34],[.03,y+.37],[0,y+.37]],6);else{const bell=(t:number)=>[.03+.172*Math.pow(1-t,.42)*(1-.10*Math.max(0,.18-t)/.18),y+.37*t],m=11;for(let e=0;e<m;e++){const [r0,h0]=bell(e/m),[r1,h1]=bell((e+1)/m),g=(e%2?.86:1.04)+.12*lot(i*7+e,j,8);b.hue=[g,g*.985,g*.95];b.turn(S,X,q,[[r0-.004,h0],[(r0+r1)/2+.008,(h0+h1)/2],[r1-.004,h1]],11)}b.hue=undefined}
+ const S=paint('timber',0xb7935a),glow:P3[]=[],gap=low?5.4:2.75;for(let i=0,z=A.z0+1.6;z<A.z1-1;z+=gap,i++)for(const [j,x] of [-36.1,-38.5,-41].entries())if(lot(i,j,3)<.93)dine(x+.3*lot(i,j),z+.7*lot(j,i),Y+.02,j===0?5:6,[.95,.82,.62][j])
+ for(let i=0,z=A.z0+2;z<A.z1-1;z+=low?5.2:2.6,i++)for(const [j,x] of [-35.9,-38.9].entries()){const X=x+.35*lot(i,j,1),q=z+.5*lot(i,j,2),y=2.80+.12*lot(i,j,4);b.pipe(paint('steel',0x1c1d1f),[[X,y+.36,q],[X,slope(X)-.06,q]],.006,3);if(night){glow.push([X,y,q]);continue}/* Plaited straw: one thick braid laid round and round, the lower ones frayed by the wind. */if(low)b.turn(S,X,q,[[.17,y],[.20,y+.05],[.185,y+.2],[.10,y+.34],[.03,y+.37],[0,y+.37]],6);else{const bell=(t:number)=>[.03+.172*Math.pow(1-t,.42)*(1-.10*Math.max(0,.18-t)/.18),y+.37*t],m=11;for(let e=0;e<m;e++){const [r0,h0]=bell(e/m),[r1,h1]=bell((e+1)/m),g=(e%2?.86:1.04)+.12*lot(i*7+e,j,8);b.hue=[g,g*.985,g*.95];b.turn(S,X,q,[[r0-.004,h0],[(r0+r1)/2+.008,(h0+h1)/2],[r1-.004,h1]],11)}b.hue=undefined}
   b.turn(S,X,q,[[.09,y+.33],[.175,y+.2],[.19,y+.05],[.16,y]],low?6:10);lamp(k.stage.root,X,y+.14,q,.10,.14,.10)}
- k.shades.push((x,y,z,ny)=>x<A.front&&x>-47&&z>A.z0&&z<A.z1&&y<4.4?(ny<-.3?night?.34:.75:(night?.2:.42)+.3*max(0,1-(A.front-x)/2.4)):undefined)
+ if(glow.length)k.stage.root.add(straw(glow,low))
+ // Under the sheets, but not on them: what looks up from below has less, what looks out has more.
+ k.shades.push((x,y,z,ny)=>x<A.front&&x>-47&&z>A.z0&&z<A.z1&&y<min(slope(x),5.6)+(ny<-.3?.2:-.32)?(ny<-.3?night?.34:.75:(night?.2:.42)+.3*max(0,1-(A.front-x)/2.4)):undefined)
 }
 // ---------------------------------------------------------------- the other ring
 // A hall of brown steel, 68 by 39 m: sand below, a gallery with glass along the front, a band of slats round the roof, and

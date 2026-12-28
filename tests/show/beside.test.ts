@@ -6,8 +6,11 @@ import {field} from '../../web/show'
 import {Beside} from '../../web/show/beside'
 import {Booth} from '../../web/show/booth'
 import {fromSingle} from '../../web/show/from-single'
+import type {Gate} from '../../content/courses'
 import {again,klass} from './rides'
 
+// He stays where he is for that half a minute, so it has to be a place with some way to go: in front of a fence they are quiet.
+const apart=(a:Gate,b:Gate)=>Math.hypot(a.p[0]-b.p[0],a.p[1]-b.p[1])>24
 let heard=0,rides=0,found=0
 for(const site of [0,8])for(const r of klass(site,1,2,site+3)){
  rides++
@@ -29,7 +32,7 @@ for(const site of [0,8])for(const r of klass(site,1,2,site+3)){
  assert.ok(booth.said.filter(q=>q.group==='lost').length<=1);assert.ok(said.every(q=>['lost','still','rail','rub','recap','later','wet','foot','deep','long','look','slip','stumble','spook','cost','rule'].includes(q.group)),said.map(q=>q.group+' '+q.text).join(' / '))
  // Whoever is lost for half a minute hears from them again, after ten seconds at the earliest, and nothing twice.
  {const booth=new Booth(r.c,sit,`gone${site}${rides}`),run=again(r),s=run.s;let since=0,alone=0
-  while(!run.finished&&s[0]<r.ticks&&(!since||s[0]<since)){run.step(empty(),e=>{booth.event(e,s);if(e.type===4&&++alone===2)since=s[0]+60});booth.step(s)}
+  while(!run.finished&&s[0]<r.ticks&&(!since||s[0]<since)){run.step(empty(),e=>{booth.event(e,s);if(e.type===4&&++alone>=2&&!since&&apart(r.c.g[e.index],r.c.g[e.index+1]))since=s[0]+60});booth.step(s)}
   const at=s.slice();for(;at[0]<since+36*120;at[0]++)booth.step(at,undefined,at[0]>since)
   const said=booth.said.filter(q=>q.at>since),still=said.filter(q=>q.group==='still');found+=+(still.length>0)
   assert.equal(new Set(said.map(q=>q.text)).size,said.length);for(const q of still)assert.ok(q.at-since>10*120,`${q.text} after ${(q.at-since)/120} s`)
