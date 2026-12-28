@@ -19,4 +19,4 @@ function* whole(s:Stage):Generator<undefined,Built,undefined>{
  return {screens,things:atWork(s)}
 }
 const render=2,gravel=9
-export const alula:Setting={fair:null,whole,land:{house:{kind:0,walls:[[render,0xc9a57c]],roofs:[[gravel,0xc4a077]],trim:[0xd9bb92],storey:3.2,pitch:.02}}}
+export const alula:Setting={fair:null,whole,land:{earth:0xc8a57f,field:0xbb9468,house:{kind:0,walls:[[render,0xc9a57c]],roofs:[[gravel,0xc4a077]],trim:[0xd9bb92],storey:3.2,pitch:.02}}}
