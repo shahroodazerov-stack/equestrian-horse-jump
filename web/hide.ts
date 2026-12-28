@@ -959,7 +959,11 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
      vec3 lamps_=reflectedLight.directDiffuse/max(material.diffuseColor,vec3(.004)),from_=radiance+.26*lamps_;float lit_=dot(from_,vec3(.3,.6,.1));vec3 come_=mix(from_,lit_*mix(vec3(1.02,1.,.97),vec3(.95,1.,1.09),black_),.70),through_=mix(sqrt(hideDye/most_),vec3(1.),black_);lit_*=satin_.x+satin_.y;
      reflectedLight.indirectSpecular+=come_*(satin_.x*mix(vec3(1.),through_,.8)+satin_.y*mix(vec3(1.),through_,.45+.20*close_h+.45*smoothstep(.03,.08,dot(hideDye,vec3(.3,.6,.1)))*(1.-pale_)))/(1.+lit_/max(1e-4,dot((irradiance+iblIrradiance)*RECIPROCAL_PI+lamps_,vec3(.3,.6,.1))));
      // The sky lies on his back and he stands in his own shade: towards the belly and between the legs a dark horse falls almost to black.
-     hideDay=mix(1.,mix(.32,1.4,smoothstep(-.7,1.,dot(relief_,up2_))),furry*(1.-.6*pale_));reflectedLight.indirectDiffuse*=hideDay;reflectedLight.directDiffuse*=mix(1.,min(hideDay,1.1),.6);}
+     // Over the white sand of a lit hall it is the other way round, and HIDE_BELOW is a number of the place (web/light/coat.ts).
+     #ifndef HIDE_BELOW
+      #define HIDE_BELOW .32
+     #endif
+     hideDay=mix(1.,mix(HIDE_BELOW,1.4,smoothstep(-.7,1.,dot(relief_,up2_))),furry*(1.-.6*pale_));reflectedLight.indirectDiffuse*=hideDay;reflectedLight.directDiffuse*=mix(1.,min(hideDay,1.1),.6);}
     // The down on the muzzle stands off the skin and catches light at its edge, like a peach.
     {float edge_=1.-saturate(dot(normal,normalize(vViewPosition)));reflectedLight.indirectDiffuse+=irradiance*RECIPROCAL_PI*vec3(.095,.088,.084)*edge_*edge_*hideVelvet*(1.-hideHorn)*smoothstep(1.30,1.40,restAt.x)*step(1.35,restAt.y);}
     // Tears stand on the edge of the lower lid as a bright line.
