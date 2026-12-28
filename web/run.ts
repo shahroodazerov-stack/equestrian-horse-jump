@@ -223,6 +223,15 @@ export class Run{
   this.fence=at;this.back=-1;const way=roundAgain([s[1],s[2]],g,field?this.course.g:undefined,true,s[3],this.course.g,s[4]>5.8&&!this.hall?11:8,false,this.hall?this.course.g:undefined,this.hall)
   this.round=field||this.hall?way:skirt(way,g,this.course.g);this.j=0
  }
+ // Of a hundred poles that somebody new has down, ninety-nine lie on spreads that he met half a metre too close, in a canter
+ // too slow to reach over them. An upright forgives both. So the same help lets him come to a spread a little
+ // more forward, and in the strides that are left it asks for longer or shorter ones, as far as they can still change anything.
+ private fits(cmd:Controls){
+  const s=this.s,g=this.course.g[Math.round(s[24])];if(!g||!(g.l>.3))return
+  let pace=cmd[1]+.5*clip((6.6-s[4])/.5,-1,1);const left=s[St.Left]
+  if(left>.6&&left<8){const t=.4*left,reach=.7*left*(1-(1-Math.exp(-t))/t);pace+=.4*(s[St.Miss]-.12)/Math.max(.25,reach)}
+  cmd[1]=Math.round(clip(pace,-1,1)*64)/64
+ }
  private rejoin(){
   this.round=undefined
   const g=this.course.g[Math.max(0,Math.round(this.s[24]))]
@@ -289,6 +298,7 @@ export class Run{
    // With all the help on somebody new holds on to the reins until he is over the fence, and that costs
    // him a pole. The help gives them for him in the last strides. What he meant with it was said before.
    if(this.gives&&this.version>=30&&this.course.mode!==1&&this.course.mode!==2&&(s[19]>=0||s[St.Left]>=0&&s[St.Left]<4))cmd[3]=0
+   if(this.gives&&this.version>=30&&this.course.mode!==1&&this.course.mode!==2&&s[19]<0&&s[6]>=3)this.fits(cmd)
    const prev=rec.steps.at(-1)
    if(!prev||cmd.some((v,j)=>v!==prev.input[j]))rec.steps.push({tick:s[0]+1,input:[...cmd]})
    if(this.follow)rec.follow=true
