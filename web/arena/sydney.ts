@@ -25,8 +25,8 @@ const render=2,brick=0,sheet=6,clay=7
 // deep, tallest where the hill is highest; the survey has every second one.
 const lot=(i:number,k:number)=>{const v=Math.sin(i*127.1+k*311.7)*43758.5453;return v-Math.floor(v)}
 // How wide each of the three grows for its height.
-const wide={gum2:.81,gum3:.59,gum4:1.0}
-const belt=Array.from({length:190},(_,i)=>{const u=lot(i,1),deep=lot(i,2),far=i<132,x=far?-132+262*u:-98-34*deep,z=far?-117-34*deep-9*Math.sin(u*7):-112+150*u,young=i%4===3,h=young?4.5+4.5*lot(i,3):(10.5+7.5*lot(i,3)**1.4)*(.86+.2*deep),name=young?'gum4' as const:(['gum2','gum3','gum2','gum4'] as const)[Math.floor(lot(i,4)*3.99)];
+const wide={gum2:.64,gum3:.61,gum4:.90}
+const belt=Array.from({length:226},(_,i)=>{const u=lot(i,1),deep=lot(i,2),far=i<158,x=far?-132+262*u:-98-34*deep,z=far?-117-34*deep-9*Math.sin(u*7):-112+150*u,young=i%4===3,h=young?4.5+4.5*lot(i,3):(11+9*lot(i,3)**1.5)*(.86+.2*deep),name=young?'gum4' as const:(['gum2','gum3','gum2','gum4'] as const)[Math.floor(lot(i,4)*3.99)];
  return {kind:'olive' as const,name,x,z,h,w:h*wide[name]*(.92+.2*lot(i,5)),yaw:6.3*lot(i,6),tint:.78+.34*lot(i,7)}})
 const brush=Array.from({length:110},(_,i)=>{const u=lot(i,11),h=1.3+2.2*lot(i,12);return {kind:'scrub' as const,x:-130+258*u,z:-119-26*lot(i,13)-9*Math.sin(u*7),h,w:h*1.2,yaw:6.3*lot(i,14),tint:.6+.35*lot(i,15)}})
 export const sydney:Setting={fair:null,whole,land:{pit:[56,74],plants:[...belt,...brush],

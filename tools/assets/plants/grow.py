@@ -478,6 +478,12 @@ class Grown:
         # Boughs share out the outline of the crown between them.
         c = np.array([lean[0], g['low'] + (H - g['low']) * g['belly'], lean[1]]); q = ball(g['boughs'], r, g['skirt']); q /= (np.abs(np.stack([np.hypot(q[:, 0], q[:, 2]), q[:, 1]], 1)) ** g['square']).sum(1, keepdims=True) ** (1 / g['square']); el = q[:, 1]; size = g['bough'] * r.uniform(.78, 1.25, len(q)); edge = size * .8 + g['clump'] * .9 + .7; side = np.maximum(W / 2 * (1 - g['taper'] * np.clip(el, 0, 1)) - edge, .5); reach_ = np.stack([side, np.where(el > 0, H - c[1] - edge * .85, c[1] - g['low'] - .4 * size), side], 1)
         P = c + q * reach_ * r.uniform(1 - g['ragged'], 1.02, (len(q), 1)); P[:, 1] = np.maximum(P[:, 1], g['low'] + .4 * size); order = np.argsort(np.linalg.norm(P - X[foot], axis=1)); P, size = P[order], size[order]
+        if 'storeys' in g:                                                           # a gum: each bough carries a cushion of its own, and one sees through between them
+            P, size, a = [], [], r.random() * 6
+            for h, out_, m, k in g['storeys']:
+                for i in range(m): a += 2 * np.pi / m * r.uniform(.70, 1.30); s_ = g['bough'] * k * r.uniform(.72, 1.28); l = max(.2, W / 2 * out_ * r.uniform(.68, 1.08) - s_ * .8); y = min(H * h + r.normal() * H * .035, H - s_ * .7); P.append([lean[0] * y / H + np.cos(a) * l, y, lean[1] * y / H + np.sin(a) * l]); size.append(s_)
+                a += 1.1
+            P, size = np.array(P), np.array(size); order = np.argsort(P[:, 1]); P, size = P[order], size[order]
         if g.get('heart'): e = ball(g['heart'], r, -.2) * [W * .22, H * .16, W * .22] + c; P = np.r_[P, e]; size = np.r_[size, np.full(len(e), g['bough'] * .8)]
         n, _ = reach(X, par, D, L, shut, n, P, .25, g['crook'], g['way'], np.radians(g['rise']), g['firm'], .35, seed + 1)
         # Clumps sit on the outside of a bough, twigs in the clumps. What lies between stays open.
@@ -761,7 +767,7 @@ def olive_leaves(season):
 
 def gum_leaves(season):
     """Dull olive with a grey bloom on both sides. The young ones at the outside of the crown are bronze."""
-    return [[lance(900 + k * 40 + i, np.array(c) * f, .165, .72, .30, gloss=.14) for i, f in enumerate((1, .8, 1.18, .92, 1.06, .86, 1.12, .97))] for k, c in enumerate(([.046, .066, .033], [.058, .079, .038], [.074, .094, .043], [.108, .100, .046]))]
+    return [[lance(900 + k * 40 + i, np.array(c) * f, .165, .72, .30, gloss=.14) for i, f in enumerate((1, .8, 1.18, .92, 1.06, .86, 1.12, .97))] for k, c in enumerate(([.058, .068, .036], [.076, .084, .042], [.098, .102, .050], [.142, .112, .054]))]
 
 
 def cypress_leaves(season):
@@ -903,7 +909,7 @@ cypress = dict(shoot=cypress_shoot, leaves=cypress_leaves, cell=384, bark='spruc
 stone = dict(shoot=pine_shoot, leaves=stone_leaves, bark='pine_bark', wood=(.150, .104, .076), twig=(.095, .066, .046), tile=1.3, size=.78, sprays=3000, tilt=(.85, .35), light=.34, even=(.92, .92), crook=.060, way=.24, rise=36, firm=.45, flare=.24, belly=.12, skirt=-.10, square=2.4, taper=.0, ragged=.20, bough=1.62, clumps=12, clump=.44, twigs=6.0, holes=.05, flat=.46, turn=.52)
 giant = dict(shoot=giant_shoot, leaves=giant_leaves, bark='beech', wood=(.132, .122, .098), twig=(.10, .085, .060), tile=2.4, size=1.30, sprays=3900, tilt=(.80, .45), light=.44, even=(.90, .90), crook=.10, way=.24, rise=26, firm=.50, flare=.10, foot='buttress', belly=.34, skirt=-.42, square=2.2, taper=.10, ragged=.26, bough=2.3, clumps=9, clump=.95, twigs=7.5, holes=.12, flat=.42, turn=.46, limbs=8200, lianas=9, guests=((bromeliad_shoot, bromeliad_leaves, 34, 'bough', (.7, 1.15)), (climber_shoot, climber_leaves, 60, 'trunk', (1.1, 1.45))))
 # Grey box, the tree of the Cumberland plain west of Sydney: rough and grey as far as a ladder reaches, smooth and pale above, the crown in separate heads.
-gum = dict(shoot=gum_shoot, leaves=gum_leaves, cell=384, bark='olive', wood=(.088, .080, .069), twig=(.110, .080, .058), tile=.9, size=.98, sprays=3300, fray=1, tilt=(.45, .75), light=.42, even=(.92, .92), crook=.12, way=.30, rise=52, firm=.45, flare=.30, belly=.50, skirt=-.42, square=2.2, taper=.08, ragged=.34, bough=1.55, clumps=8, clump=.62, twigs=6.5, holes=.20, flat=.66, weep=.70, outward=.35, turn=.44, limbs=7000)
+gum = dict(shoot=gum_shoot, leaves=gum_leaves, boughs=14, cell=384, bark='olive', wood=(.088, .080, .069), twig=(.110, .080, .058), tile=.9, size=.98, sprays=3300, fray=1, tilt=(.45, .75), light=.42, even=(.92, .92), crook=.12, way=.30, rise=52, firm=.45, flare=.30, belly=.50, skirt=-.42, square=2.2, taper=.08, ragged=.34, bough=1.85, clumps=17, clump=.60, twigs=6.5, holes=.10, flat=.60, weep=.70, outward=.35, turn=.44, limbs=7000)
 # A shrub: many stems from one root, each with a course of its own, twigs along their whole length and leaves down to the grass.
 shrub = dict(shoot=hazel_shoot, leaves=hazel_leaves, bark='beech', wood=(.110, .094, .076), twig=(.090, .066, .044), tile=.5, size=.62, sprays=1500, tilt=(.55, .60), light=.36, even=(.92, .92), crook=.10, way=.30, rise=48, firm=.40, flare=.15, foot='', bole=.12, low=.22, lead=0, belly=.45, ragged=.14, clumps=2, clump=.30, twigs=4.2, holes=.27, gap=.50, fan=.62, dip=.22, flat=.80, weep=.10, turn=.50, limbs=1500)
 # The lesser trees of the forest at Rio that one knows from afar: silver hands on a pale candelabrum, purple in Lent, gold in the dry season.
@@ -924,9 +930,9 @@ SPECIES = {
     'olive3': dict(olive, height=5.4, width=5.6, bole=1.15, low=1.4, lead=.40, trunk=.26, boughs=18, heart=2, lean=(-.5, .3), seed=223, sprays=2500, turn=.60),
     # For a tub in an arena, seen from three metres: true leaves on small sprays. Not in public/trees until somebody plants it.
     'olive9': dict(olive, height=2.05, width=1.25, bole=1.02, low=1.02, lead=.62, trunk=.034, foot='', flare=.10, boughs=15, heart=3, lean=(.03, .02), seed=271, bough=.16, clump=.10, clumps=8, twigs=5.5, size=.30, sprays=1500, ragged=.10, holes=.04, crook=.12, square=2.0, skirt=-.8, limbs=2600),
-    'gum2': dict(gum, height=18.5, width=13.0, bole=5.4, low=5.6, lead=.74, trunk=.25, boughs=25, heart=4, lean=(.9, -.4), seed=601, over=(7.4, 'beech', (.230, .212, .178))),
-    'gum3': dict(gum, height=16.5, width=9.4, bole=4.8, low=4.9, lead=.86, trunk=.18, boughs=21, heart=3, lean=(-.7, .5), seed=607, sprays=2600, ragged=.40, holes=.26, over=(6.4, 'beech', (.205, .188, .155))),
-    'gum4': dict(gum, height=12.0, width=10.6, bole=1.6, low=1.3, lead=.66, trunk=.18, boughs=27, heart=4, lean=(.5, .8), seed=613, skirt=-.70, sprays=3300, turn=.56, over=(4.2, 'beech', (.215, .200, .165))),
+    'gum2': dict(gum, height=21.0, width=12.0, bole=6.8, low=6.2, lead=.78, trunk=.24, storeys=((.44, .80, 3, .80), (.58, 1.0, 4, 1.0), (.74, .92, 4, 1.05), (.90, .46, 3, .95)), lean=(.9, -.4), seed=601, over=(9.4, 'beech', (.132, .124, .108))),
+    'gum3': dict(gum, height=19.0, width=8.4, bole=5.8, low=5.0, lead=.86, trunk=.18, storeys=((.40, .84, 2, .76), (.54, 1.0, 3, .90), (.70, .96, 3, 1.0), (.87, .56, 3, .90)), lean=(-.7, .5), seed=607, over=(8.4, 'beech', (.122, .114, .098))),
+    'gum4': dict(gum, height=12.0, width=7.8, bole=1.9, low=1.5, lead=.70, trunk=.15, bough=1.35, storeys=((.28, .84, 3, .85), (.46, 1.0, 4, 1.0), (.66, .92, 4, 1.0), (.86, .45, 3, .85)), lean=(.5, .8), seed=613, sprays=2900, over=(5.2, 'beech', (.128, .120, .102))),
     'cypress2': dict(cypress, height=14.5, width=2.3, bole=.4, low=.10, lead=.985, trunk=.20, boughs=135, lean=(.10, .05), seed=227),
     'cypress3': dict(cypress, height=11.0, width=2.2, bole=.4, low=.08, lead=.985, trunk=.15, boughs=100, lean=(-.15, .10), seed=229, ragged=.42, sprays=2500, turn=.58),
     'stone2': dict(stone, height=14.2, width=16.0, bole=8.4, low=10.7, lead=.70, trunk=.36, boughs=22, heart=2, lean=(1.0, -.5), seed=233),
