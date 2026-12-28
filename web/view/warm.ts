@@ -122,7 +122,7 @@ export function* warm(r:T.WebGLRenderer,sc:T.Scene,camera:T.Camera):Parts<()=>vo
   yield;into(()=>r.compile(sc,camera))
  }
  yield
- const seen=new Set<T.Texture>(),late=new Set<T.Texture>(),known=(t:T.Texture)=>!!(r.properties.get(t) as {__webglInit?:boolean}).__webglInit,show=(v:unknown)=>{
+ const seen=new Set<T.Texture>(),late=new Set<T.Texture>(),known=(t:T.Texture)=>onCard(r,t),show=(v:unknown)=>{
   if(Array.isArray(v)){if((v[0] as T.Texture|undefined)?.isTexture)v.forEach(show);return}
   const t=v as T.Texture|undefined
   if(!t?.isTexture||t.isRenderTargetTexture||seen.has(t))return
@@ -157,7 +157,13 @@ export function* warm(r:T.WebGLRenderer,sc:T.Scene,camera:T.Camera):Parts<()=>vo
  try{into(()=>r.render(sc,camera))}finally{sc.remove(row);for(const o of row.children)if(o instanceof T.InstancedMesh)o.dispose();for(const o of held)o.frustumCulled=true;for(const o of hidden)o.visible=false;for(const o of flat)o.castShadow=false;r.shadowMap.autoUpdate=autoUpdate;r.shadowMap.needsUpdate=true}
  close(r,sc)
  yield* sendShapes(r,sc)
- return ()=>{for(const t of late){if(known(t)){late.delete(t);continue}if(t.version>0&&t.image){late.delete(t);r.initTexture(t);return}}}
+ return rest(r,late)
+}
+// One picture that was still on its way when the place was built, each time. In a function of its own: one written inside
+// warm() would keep every list that warm() made as long as the place stands, with all shapes that have left it since.
+const onCard=(r:T.WebGLRenderer,t:T.Texture)=>!!(r.properties.get(t) as {__webglInit?:boolean}).__webglInit
+function rest(r:T.WebGLRenderer,late:Set<T.Texture>){
+ return ()=>{for(const t of late){if(onCard(r,t)){late.delete(t);continue}if(t.version>0&&t.image){late.delete(t);r.initTexture(t);return}}}
 }
 // A driver may still be at work on a shader long after it was asked for, and the
 // first picture that needs it waits. Ask each for its list of values here: that
