@@ -69,7 +69,8 @@ function lattice(b:Body,at:(x:number,y:number,z:number)=>P3,y0:number,y1:number,
   for(let k=0;k<n;k++){const a=y0+(y1-y0)*k/n,c=y0+(y1-y0)*(k+1)/n;b.pipe(m,k%2?[p(i,a),p(i+1,c)]:[p(i+1,a),p(i,c)],.03,low?3:5);if(k%2===0)b.pipe(m,[p(i,a),p(i+1,a)],.03,low?3:5)}
  }
 }
-export function buildMast(b:Body,g:Lens,k:MastPlan,low:boolean){
+// `up` is the body of the head, `b` that of the pole and of everything if there is only one.
+export function buildMast(b:Body,g:Lens,k:MastPlan,low:boolean,up=b){
  const [ax,az]=k.aim??[0,0],yaw=atan2(ax-k.x,az-k.z),s=sin(yaw),c=cos(yaw),G=k.ground??0,at=(x:number,y:number,z:number):P3=>[k.x+x*c+z*s,G+y,k.z-x*s+z*c]
  const {cols,rows,form='round',size=form==='led'?.62:.56,staggered=false}=k.lamps,gx=k.lamps.gap?.[0]??size*1.22,gy=k.lamps.gap?.[1]??size*1.3
  const H=k.h-G,W=(cols-1)*gx/2+size*.62,V=(rows-1)*gy/2+size*.3,neckY=H+(k.pole==='lattice'?-V-.3:V*.72),foot=k.foot??.42+H*.013,neck=k.neck??foot*.5,skin=paint('steel',k.colour??0xa9b0b3),n=low?8:18
@@ -93,6 +94,7 @@ export function buildMast(b:Body,g:Lens,k:MastPlan,low:boolean){
   }
  }
  }
+ b=up
  // The head leans towards the sand, but never so far that a lamp could blind the far stand.
  const run=hypot(ax-k.x,az-k.z),lean=min(.62,.5*atan2(H,run)),ca=cos(lean),sa=sin(lean),off=.36+neck/2,face=(u:number,v:number,d=0):P3=>at(u,H+v*ca-d*sa,off+v*sa+d*ca),N:P3=[s*ca,-sa,c*ca]
  const steel=skin
@@ -142,8 +144,10 @@ function glare(list:readonly MastPlan[],level:number){
  const o=new T.Mesh(g,m);o.name='Glare of the banks';o.frustumCulled=false;o.renderOrder=7;o.userData.noShadow=true;return o
 }
 export function masts(parent:T.Object3D,list:readonly MastPlan[],{lit=false,low=false,level=1}:{lit?:boolean,low?:boolean,level?:number}={}){
- const b=new Body(),g=new Lens(),hold=group(parent);hold.name='Floodlight masts';for(const k of list)buildMast(b,g,k,low)
+ const b=new Body(),up=new Body(),g=new Lens(),hold=group(parent),heads=group(hold);hold.name='Floodlight masts';for(const k of list)buildMast(b,g,k,low,up)
  b.into(hold);settle(hold)
+ // Forty metres up the sun is wider than a lamp: on the sand lies the shadow of the pole, and of the head hardly more than a haze.
+ up.into(heads);settle(heads);heads.traverse(o=>{o.castShadow=false;o.userData.noShadow=true})
  const f=new T.BufferGeometry();f.setAttribute('position',new T.Float32BufferAttribute(g.p,3));f.setAttribute('normal',new T.Float32BufferAttribute(g.n,3));f.setAttribute('heart',new T.Float32BufferAttribute(g.c,3))
  const lamps=new T.Mesh(f,glass(lit,level));lamps.name='Floodlights';lamps.castShadow=lamps.receiveShadow=false;hold.add(lamps)
  if(lit)hold.add(glare(list,level))
