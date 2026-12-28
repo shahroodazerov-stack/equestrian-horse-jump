@@ -135,7 +135,7 @@ void Yard::leg(World&w,i32 i,V3 foot,V3 up,f32 kg,bool on){
  const V3 p=foot+V3{0,hoofRound,0};
  if(l.body==none){
   l.body=w.add({.at={p,along(up)},.fall=0,.sleeps=false,.owner=i});
-  l.part=w.attach(l.body,capsule(.5f*cannon,hoofRound),{.stuff={.rub=.45f,.bounce=.1f,.name=5},.kind=IsLeg,.meets=IsRail|IsStand|IsBlock,.at={{.5f*cannon,0,0},still},.owner=i});l.fresh=true;
+  l.part=w.attach(l.body,capsule(.5f*cannon,hoofRound),{.stuff={.rub=.35f,.bounce=.1f,.name=5},.kind=IsLeg,.meets=IsRail|IsStand|IsBlock,.at={{.5f*cannon,0,0},still},.owner=i});l.fresh=true;
  }
  // It turns as the horse turns it. Only where it is can be changed by a pole.
  if(l.fresh||l.kg!=kg)w.weigh(l.body,Mass{kg,{0,0,0},{1e12f,1e12f,1e12f},still});
@@ -186,12 +186,14 @@ void Yard::step(World&w,f32 dt){
  for(i32 k=0;k<n;k++){
   for(i32 i=0;i<h->room.legs;i++)if(legs[i].on){
    // As long as nothing has met it, it is where the horse puts it. After a blow the horse brings it back with what
-   // strength it has: muscle, not a crane. And it catches up as a leg does, 4 m/s faster than it would have gone. One
+   // strength it has: muscle, not a crane. And it catches up as a leg does, 3 m/s faster than it would have gone. One
    // that was simply put back where it belonged once drove a pole into the ground at 170 m/s.
+   // Forwards the whole horse is behind it. Upwards it is only the fold of the leg, which is half as strong: with all of it a
+   // pole that lay across both forearms was thrown to three metres.
    Leg&l=legs[i];Body&b=w.body[l.body];const f32 left=(f32)(n-k)*s;
    const V3 way=l.to-b.at.p,lag=way-l.go*left;if(l.since>6&&size2(lag)<square(.02f))l.late=false;
    if(!l.late){b.v=way*(1/left);continue;}
-   const f32 far=size(lag);const V3 lack=l.go+lag*least(1/.012f,far>0?4/far:0)-b.v;const f32 a=size(lack),cap=h->muscle/l.kg*s;b.v+=lack*(a>cap?cap/a:1);
+   const f32 far=size(lag);const V3 lack=l.go+lag*least(1/.012f,far>0?3/far:0)-b.v;const f32 a=size(lack),cap=h->muscle/l.kg*s;V3 give=lack*(a>cap?cap/a:1);give.y=least(give.y,.5f*cap);b.v+=give;
   }
   w.step(s);strain(w,s);listen(w,s);
   for(i32 i=0;i<w.h->pairTop;i++){
@@ -219,7 +221,8 @@ bool Yard::down(const World&w,i32 f,i32 plane)const{
  if(top<0)return false;const Rail&r=rail[top];const Pose&at=w.body[r.body].at;if(r.plan.held==Held_::Clips)return r.left!=0;
  const f32 half=.5f*size(r.plan.b-r.plan.a);const bool rests=w.asleep(r.body);
  for(i32 e=0;e<2;e++){
-  if(r.cup[e]==none)continue;V3 o;f32 x;const V3 seat=seatOf(w,top,e);if(!passes(at,seat,o,x)||o.y<-.06f||at.p.y<r.home.y-.3f)return true;
+  // A foot beside its cups it is still in the air, but there is nothing left that it could fall back into.
+  if(r.cup[e]==none)continue;V3 o;f32 x;const V3 seat=seatOf(w,top,e);if(!passes(at,seat,o,x)||o.y<-.06f||at.p.y<r.home.y-.3f||o.x*o.x+o.z*o.z>.0625f)return true;
   // It has come to rest, but one end no longer lies on what carried it. On the rim of its cup it still does, and the rider is lucky.
   if(rests&&(o.y>.08f||root(o.x*o.x+o.z*o.z)>.075f||positive(x)>half+.5f*cupWide))return true;
  }
