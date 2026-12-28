@@ -30,6 +30,8 @@ const {PI,abs,round}=Math
 // The lawn is open towards the water behind the gate. The map has a row of young planes there which stands beside this view, not in it.
 const harbour=(x:number,z:number)=>{const l=Math.hypot(spot.x,spot.z-32),u=spot.x/l,v=(spot.z-32)/l,along=x*u+(z-32)*v;return along>20&&abs(x*v-(z-32)*u)<17+.012*along}
 export const newyork:Setting={fair:null,land:{city,town:b=>b.n==='Liggett Hall'||b.h>10&&abs(b.p[1]+330)<45&&b.p[0]>-120&&b.p[0]<215?undefined:b.h>10&&b.p[0]<-110&&b.p[1]<-240?/* Its trees hide it from the ring. */{...b,h:b.h*.6}:b.k===0&&b.p[0]<-50?{...b,h:3.1,c:'#e9e9e4',rc:'#eeeeea',r:0}:b,
+ // The lawn runs up to Liggett Hall between trees that are lower than its roof: one sees slate, two stacks and the cupola over them.
+ crown:(x,z)=>{const t=(60-z)/391;return z<-70&&t<1&&abs(x-35*t)<14+52*t?3+12.5*t:undefined},
  keep:(x,z,h)=>h>0||!(x>-62&&x<54&&z>-64&&z<116||harbour(x,z)),earth:0x8d8468},whole:function*(s:Stage){
  const {low,floor:f}=s,{k,end}=works(s,21),{b}=k,g=garden(s,21),t=tour(s,k,21,'NEW YORK','GOVERNORS ISLAND',g),{names,dine}=t
  // ---- the ground: the lawn is worn to earth where the trucks went, mats and green carpet lie where the public walks ----

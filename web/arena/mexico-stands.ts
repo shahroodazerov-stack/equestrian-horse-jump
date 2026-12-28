@@ -73,8 +73,11 @@ export function gallery(k:Works,p:Gallery,dine:Dine,sail:ReturnType<typeof sailc
   for(let i=0;i<=n;i++){const u=-L+i*bay;f.box(M,u-.09,u+.09,0,sh,sd-.18,sd,'b');b.bar(M,f.at(u,p.eave-.2,0),f.at(u,sh-.06,sd-.1),.07,.12,false);if(!low){for(const t of [.34,.67])if(i)b.pipe(M,[f.at(u-bay,p.eave-.36+(sh-p.eave)*t,sd*t),f.at(u,p.eave-.36+(sh-p.eave)*t,sd*t)],.025,4);if(i%2===0)f.box(paint('fibre',0x1b1d20),u-.14,u+.14,sh-.95,sh-.7,.02+sd,.26+sd,'')}}
   b.bar(M,f.at(-L,sh-.04,sd-.09),f.at(L,sh-.04,sd-.09),.1,.12,false)}
  // ---- the floor: a wall of navy boards, the band of cut paper as its rail, and steps of decking with tables ----
- const o0=sd?sd-.45:-.28,W=paint('timber',navy),T=(p.deep+o0-.5)/p.tiers,h=(i:number)=>1.24+.44*i,band=lace(k),wide=3.2,m=round(long/wide)
- f.box(W,-L,L,0,1.72,o0-.08,o0,'b');for(let i=0;i<m;i++){const a=-L+i*long/m,c=a+long/m,v0=1.72,v1=2.32;f.box(W,a,c,v0,v1,o0-.06,o0-.02,'b');k.print.quad(f.at(a,v0,o0),f.at(c,v0,o0),f.at(c,v1,o0),f.at(a,v1,o0),band)}
+ const o0=sd?sd-.45:-.28,W=paint('fibre',navy),T=(p.deep+o0-.5)/p.tiers,h=(i:number)=>1.24+.44*i,band=lace(k),wide=3.2,m=round(long/wide)
+ f.box(W,-L,L,0,1.72,o0-.08,o0,'b')
+ // The sheets of the wall meet every eight feet, and no two are quite in line.
+ if(!low){const gap=paint('fibre',0x0a101f);for(let u=-L+.4+2*lot(p.z,3);u<L;u+=2.44)f.box(gap,u-.005,u+.004+.004*lot(u,p.z),.9,1.72,o0-.01,o0+.002,'bk')}
+ for(let i=0;i<m;i++){const a=-L+i*long/m,c=a+long/m,v0=1.72,v1=2.32;f.box(W,a,c,v0,v1,o0-.06,o0-.02,'b');k.print.quad(f.at(a,v0,o0),f.at(c,v0,o0),f.at(c,v1,o0),f.at(a,v1,o0),band)}
  // The ledge: a grey plank on edge and one laid flat, broad enough for boxes of flowers and an elbow.
  f.box(paint('timber',0x66727d),-L,L,2.32,2.46,o0-.05,o0+.03,'b');f.box(paint('timber',0x5c6873),-L,L,2.46,2.49,o0-.30,o0+.05,'')
  // White felt under the edge of the net, or under the bow of the cloth where there is none. It was put up bay by bay, and never quite level.
@@ -126,7 +129,7 @@ export function redRoof(k:Works,p:{x:number,z0:number,z1:number,flags:readonly s
 // The box in the corner: navy boards five metres high with a tunnel through them, and on it a terrace under a pergola of brown
 // steel. It looks across the ring, but the tunnel runs straight, because that is how one rides in.
 export function gate(k:Works,p:{x:number,z:number,turn:number,u0:number,u1:number,deep:number,lane:number},pics:{board:(u0:number,u1:number,v0:number,v1:number,f:Face)=>void}){
- const {b,low}=k,f=new Face(b,p.x,0,p.z,PI+p.turn),W=paint('timber',navy),H=4.9,ct=cos(p.turn),half=p.lane/ct,spring=1.75,rise=2.05,n=low?6:14,B=paint('timber',0x6b4a35),dark=paint('render',0x2a2c33)
+ const {b,low}=k,f=new Face(b,p.x,0,p.z,PI+p.turn),W=paint('fibre',navy),H=4.9,ct=cos(p.turn),half=p.lane/ct,spring=1.75,rise=2.05,n=low?6:14,B=paint('timber',0x6b4a35),dark=paint('render',0x2a2c33)
  // A point of the tunnel: across it and up in the plane of the front, and how far along the way in.
  const at=(u:number,v:number,d:number):P3=>{const q=f.at(u,v,0);return [q[0],q[1],q[2]+d/ct]},arch=Array.from({length:n+1},(_,i)=>{const a=PI*i/n;return [-half*cos(a),spring+rise*sin(a)] as const})
  // The front, pieced together round the opening.

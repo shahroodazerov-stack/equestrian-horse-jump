@@ -99,7 +99,9 @@ const bush6=(i:number)=>(g:Parameters<ReturnType<typeof palms>>[0])=>{bush(g,[0,
 // round it stands in real/pots.ts.
 export function gazebo(k:Works,x:number,z:number,turn:number){
  const {b,low}=k,W=paint('timber',0xcfccc2),n=8,R=2.05,P=(r:number,i:number,v:number):P3=>[x+r*sin(turn+i*2*PI/n),v,z+r*cos(turn+i*2*PI/n)]
- b.turn(paint('timber',0xbdbaae),x,z,[[R+.18,0],[R+.18,.34],[R+.24,.36],[R+.24,.42],[0,.42]],n,[1,0,0],undefined,turn,turn+2*PI)
+ b.turn(paint('timber',0xbdbaae),x,z,[[R+.18,0],[R+.18,.34],[R+.24,.36],[R+.24,.42],[R+.12,.42]],n,[1,0,0],undefined,turn,turn+2*PI)
+ // Its floor is trodden and full of sand, and darker than the rail that is painted every autumn.
+ b.turn(paint('timber',0x85807a),x,z,[[R+.12,.421],[0,.421]],n,[1,0,0],undefined,turn,turn+2*PI)
  for(let i=0;i<n;i++){
   b.pipe(W,[P(R,i,.4),P(R,i,2.62)],.052,low?5:8);if(!low){b.turn(W,P(R,i,0)[0],P(R,i,0)[2],[[.10,.42],[.10,.56],[.055,.60]],8);b.bar(W,P(R,i,2.3),P(R*.86,i,2.62),.03,.05)}
   // A low rail with crossed laths, open on one side.
