@@ -540,14 +540,25 @@ u32 fenceDepth(const Shape& s, const f32* normals, f32* colours, f32* feet, u32 
   });
   u32 found = 0;
   const i32 low = min(H, up(o[1] + .26 * scale));
-  for (i32 z = 0; z < D; z++)
-    for (i32 i = 0; i < W; i++)
-      for (i32 y = 0; y < low; y++)
-        if (cells[i + usize(W) * y + plane * z]) {
-          if (found < room) feet[3 * found] = f32((i + .5 - o[0]) / scale), feet[3 * found + 1] = f32(max(0.0, (y - o[1]) / scale)), feet[3 * found + 2] = f32((z + .5 - o[2]) / scale);
-          found++;
-          break;
-        }
+  // The lowest in each column, looked for along the rows as they lie in memory.
+  Room<i16> lowest{usize(W)};
+  for (i32 z = 0; z < D; z++) {
+    for (i32 i = 0; i < W; i++) lowest[i] = -1;
+    bool any = false;
+    for (i32 y = low - 1; y >= 0; y--) {
+      const u8* c = cells() + usize(W) * y + plane * z;
+      if (!std::memchr(c, 1, usize(W))) continue;
+      any = true;
+      for (i32 i = 0; i < W; i++)
+        if (c[i]) lowest[i] = i16(y);
+    }
+    if (!any) continue;
+    for (i32 i = 0; i < W; i++) {
+      if (lowest[i] < 0) continue;
+      if (found < room) feet[3 * found] = f32((i + .5 - o[0]) / scale), feet[3 * found + 1] = f32(max(0.0, (lowest[i] - o[1]) / scale)), feet[3 * found + 2] = f32((z + .5 - o[2]) / scale);
+      found++;
+    }
+  }
   const f64 ring = std::sqrt(3.0) * .5, cs[6] = {1, .5, -.5, -1, -.5, .5}, sn[6] = {0, ring, ring, 0, -ring, -ring};
   const auto blocked = [&](f64 u, f64 v, f64 w) { return u >= 0 && v >= 0 && w >= 0 && u < W && v < H && w < D && cells[usize(i32(u)) + usize(W) * i32(v) + plane * i32(w)]; };
   jobs::parallelFor(s.count, 2048, [&](u32 from, u32 to, u32) {
