@@ -269,7 +269,7 @@ function lights(){
  // The rows next to the ring are the only ones the white light reaches. Up to the seventh row faces have their own colour there.
  for(const W of [-24,-14.5,-5,5,14,23.5])lamps.push({at:up(12.4,21,W),aim:up(25.6,3,W+1.5),power:W<0?2.8:.9,beam:22,field:46,spill:.004,kelvin:5000,size:.4})
  // Two follow spots that wait, and the work light of the tower.
- burning.push({at:up(axis-2,20.2,57),aim:up(0,0,0),size:.2,colour:[1,1,1],halo:9,power:2.6},{at:up(47,18.4,-32),aim:up(0,1,0),size:.15,colour:[.85,.92,1],halo:8,power:1.6})
+ burning.push({at:up(axis-2,20.2,57),aim:up(0,0,0),size:.24,colour:[1,1,1],halo:2.4,power:1.9,glare:8},{at:up(47,18.4,-32),aim:up(0,1,0),size:.18,colour:[.85,.92,1],halo:2.4,power:1.4,glare:7})
  // What the boards throw on the sand before them.
  for(const [X,W,l] of [[18.2,12,16],[18.2,-14,12],[0,37.1,9]] as const)lamps.push({at:up(X,.6,W),tube:X>1?[0,0,l]:[l,0,0],power:.012,tint:[1,.35,.25],reach:9,soft:true})
  return {burning,lamps}
