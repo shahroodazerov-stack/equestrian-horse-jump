@@ -25,20 +25,21 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run build
       - name: Electron for Windows
+        env: {GH_TOKEN: '${{ github.token }}'}
         run: |
           v=$(node -p "require('./desktop/package.json').devDependencies.electron")
-          curl -fsSL -o electron.zip "https://github.com/electron/electron/releases/download/v$v/electron-v$v-win32-x64.zip"
-          mkdir ../electron && unzip -q electron.zip -d ../electron
+          gh release download "v$v" --repo electron/electron --pattern "electron-v$v-win32-x64.zip" --output electron.zip
+          mkdir electron && unzip -q electron.zip -d electron
       - name: Take down and compile the shaders of the first minutes
-        run: npx tsx tools/windows/finished-shaders.mjs ../electron ../store --card=any --quality=3 --only=first,home,lesson,paris-day-0
+        run: npx tsx tools/windows/finished-shaders.mjs electron store --card=any --quality=3 --only=first,home,lesson,paris-day-0
       - name: How long a player waits, before and after
-        run: npx tsx tools/windows/first-minute.mjs ../electron --store=../store --sandbox | tee ../store/waits.txt
+        run: npx tsx tools/windows/first-minute.mjs electron --store=store --sandbox | tee store/waits.txt
       - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: shaders-of-windows
           path: |
-            ../store/taken
-            ../store/ready
-            ../store/*.txt
+            store/taken
+            store/ready
+            store/*.txt
           retention-days: 7
