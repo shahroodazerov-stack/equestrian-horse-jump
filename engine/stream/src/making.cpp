@@ -498,6 +498,50 @@ void air(const Sunward& s, const u16* depth, const f64 sun[3], Span<const Crown>
 }
 
 // --- The feet of a fence --------------------------------------------------------------
+namespace {
+// Which cells of a box are filled. Only the blocks of 8 x 8 x 8 that something stands in take memory: a yard with four
+// fences is 60 metres long and nearly all air, and as one box of cells it took 700 MB.
+class Filled {
+ public:
+  Filled(i32 w, i32 h, i32 d) : W(w), H(h), D(d), across_(usize(w + 7) >> 3), plane_(across_ * (usize(h + 7) >> 3)), of_(plane_ * (usize(d + 7) >> 3)) {}
+  ~Filled() {
+    if (cells_) heap().free(cells_, bytes_);
+  }
+  Filled(const Filled&) = delete;
+  Filled& operator=(const Filled&) = delete;
+  // First every place is named, by any core, then there is room, and then they are named again and filled.
+  void name(i32 x, i32 y, i32 z) {
+    u32& b = of_[block(x, y, z)];
+    if (!std::atomic_ref<u32>(b).load(std::memory_order_relaxed)) std::atomic_ref<u32>(b).store(1, std::memory_order_relaxed);
+  }
+  void room() {
+    u32 n = 0;
+    for (usize i = 0; i < of_.all.count; i++)
+      if (of_[i]) of_[i] = ++n;
+    bytes_ = usize(n) * 512;
+    if (!n) return;
+    cells_ = static_cast<u8*>(heap().alloc(bytes_, 16));
+    std::memset(cells_, 0, bytes_);
+  }
+  void fill(i32 x, i32 y, i32 z) { std::atomic_ref<u8>(row(x, y, z)[x & 7]).store(1, std::memory_order_relaxed); }
+  // The eight cells beginning at x & ~7, or nothing.
+  u8* row(i32 x, i32 y, i32 z) const {
+    const u32 b = of_[block(x, y, z)];
+    return b ? cells_ + (usize(b) - 1) * 512 + (z & 7) * 64 + (y & 7) * 8 : nullptr;
+  }
+  bool operator()(i32 x, i32 y, i32 z) const {
+    const u8* r = row(x, y, z);
+    return r && r[x & 7];
+  }
+  const i32 W, H, D;
+
+ private:
+  usize block(i32 x, i32 y, i32 z) const { return usize(x >> 3) + across_ * usize(y >> 3) + plane_ * usize(z >> 3); }
+  usize across_, plane_, bytes_ = 0;
+  Room<u32> of_;
+  u8* cells_ = nullptr;
+};
+}  // namespace
 u32 fenceDepth(const Shape& s, const f32* normals, f32* colours, f32* feet, u32 room) {
   EQ_PROFILE("Fence: corners in the shade");
   constexpr f64 scale = 32;
@@ -506,10 +550,11 @@ u32 fenceDepth(const Shape& s, const f32* normals, f32* colours, f32* feet, u32 
   f64 least[3] = {x[0], x[1], x[2]}, most[3] = {x[0], x[1], x[2]};
   for (u32 i = 0; i < 3 * s.count; i++) least[i % 3] = min(least[i % 3], f64(x[i])), most[i % 3] = max(most[i % 3], f64(x[i]));
   const i32 W = up((most[0] - least[0]) * scale) + 2, H = up((most[1] - least[1]) * scale) + 2, D = up((most[2] - least[2]) * scale) + 2;
-  const usize plane = usize(W) * H;
-  Room<u8> cells(plane * D);
+  Filled cells(W, H, D);
   const f64 o[3] = {1 - least[0] * scale, 1 - least[1] * scale, 1 - least[2] * scale};
-  jobs::parallelFor(s.many / 3, 512, [&](u32 from, u32 to, u32) {
+  for (u32 pass = 0; pass < 2; pass++) {
+   if (pass) cells.room();
+   jobs::parallelFor(s.many / 3, 512, [&](u32 from, u32 to, u32) {
     for (u32 t = from; t < to; t++) {
       // In rows from the corner that lies opposite the longest side, so narrow triangles have few.
       u32 a = 3 * s.corners[3 * t], b = 3 * s.corners[3 * t + 1], d = 3 * s.corners[3 * t + 2];
@@ -533,24 +578,30 @@ u32 fenceDepth(const Shape& s, const f32* normals, f32* colours, f32* feet, u32 
         for (i32 k = 0; k <= cols; k++) {
           const f64 f = k * g / cols;
           const i32 cx = down(px + f * vx), cy = down(py + f * vy), cz = down(pz + f * vz);
-          if (cx >= 0 && cy >= 0 && cz >= 0 && cx < W && cy < H && cz < D) std::atomic_ref<u8>(cells[cx + usize(W) * cy + plane * cz]).store(1, std::memory_order_relaxed);
+          if (cx < 0 || cy < 0 || cz < 0 || cx >= W || cy >= H || cz >= D) continue;
+          pass ? cells.fill(cx, cy, cz) : cells.name(cx, cy, cz);
         }
       }
     }
-  });
+   });
+  }
   u32 found = 0;
   const i32 low = min(H, up(o[1] + .26 * scale));
   // The lowest in each column, looked for along the rows as they lie in memory.
-  Room<i16> lowest{usize(W)};
+  Room<i16> lowest{usize(W + 7)};
   for (i32 z = 0; z < D; z++) {
     for (i32 i = 0; i < W; i++) lowest[i] = -1;
     bool any = false;
     for (i32 y = low - 1; y >= 0; y--) {
-      const u8* c = cells() + usize(W) * y + plane * z;
-      if (!std::memchr(c, 1, usize(W))) continue;
-      any = true;
-      for (i32 i = 0; i < W; i++)
-        if (c[i]) lowest[i] = i16(y);
+      for (i32 i = 0; i < W; i += 8) {
+        const u8* c = cells.row(i, y, z);
+        u64 eight = 0;
+        if (c) std::memcpy(&eight, c, 8);
+        if (!eight) continue;
+        any = true;
+        for (i32 k = 0; k < 8; k++)
+          if (c[k]) lowest[i + k] = i16(y);
+      }
     }
     if (!any) continue;
     for (i32 i = 0; i < W; i++) {
@@ -560,7 +611,7 @@ u32 fenceDepth(const Shape& s, const f32* normals, f32* colours, f32* feet, u32 
     }
   }
   const f64 ring = std::sqrt(3.0) * .5, cs[6] = {1, .5, -.5, -1, -.5, .5}, sn[6] = {0, ring, ring, 0, -ring, -ring};
-  const auto blocked = [&](f64 u, f64 v, f64 w) { return u >= 0 && v >= 0 && w >= 0 && u < W && v < H && w < D && cells[usize(i32(u)) + usize(W) * i32(v) + plane * i32(w)]; };
+  const auto blocked = [&](f64 u, f64 v, f64 w) { return u >= 0 && v >= 0 && w >= 0 && u < W && v < H && w < D && cells(i32(u), i32(v), i32(w)); };
   jobs::parallelFor(s.count, 2048, [&](u32 from, u32 to, u32) {
     for (u32 i = 3 * from; i < 3 * to; i += 3) {
       const f64 px = o[0] + x[i] * scale, py = o[1] + x[i + 1] * scale, pz = o[2] + x[i + 2] * scale, nx = normals[i], ny = normals[i + 1], nz = normals[i + 2];

@@ -104,6 +104,21 @@ EQ_TEST(making_a_fence_is_dark_at_its_feet) {
   for (u32 i = 0; i < n; i++) EXPECT(feet[3 * i + 1] < .27f && eq::abs(feet[3 * i]) < 1.06f);
   EXPECT(fenceDepth(m.shape(), m.normals.data(), m.colours.data(), feet.data(), 7) == 7);
 }
+EQ_TEST(making_the_shade_of_a_whole_yard_takes_no_room_for_its_air) {
+  // Two boards as above, seventy metres apart: the same answer for each as alone, and a few megabytes.
+  Mesh one, two;
+  for (f32 z : {0.f, .0625f}) one.face({0, .5f, z}, {1, 0, 0}, {0, .5f, 0}, {0, 0, z > 0 ? -1.f : 1.f});
+  for (f32 at : {0.f, 64.f})
+    for (f32 z : {0.f, .0625f}) two.face({at, .5f, at + z}, {1, 0, 0}, {0, .5f, 0}, {0, 0, z > 0 ? -1.f : 1.f});
+  std::vector<f32> feet(3 * 1000);
+  const usize before = memory::used(MemTag::Stream).now;
+  const u32 n = fenceDepth(one.shape(), one.normals.data(), one.colours.data(), feet.data(), 1000);
+  // The second board lies elsewhere in its cells, so it may stand in a row of them more or less.
+  const u32 both = fenceDepth(two.shape(), two.normals.data(), two.colours.data(), feet.data(), 1000);
+  EXPECT(n > 0 && both >= 2 * n - n / 4 && both <= 2 * n + n);
+  EXPECT(memory::used(MemTag::Stream).now - before < 8u << 20);
+  for (usize i = 0; i < one.colours.size(); i++) EXPECT(two.colours[i] == one.colours[i]);
+}
 EQ_TEST(making_a_post_beside_the_way_is_seen_and_gone_round) {
   std::vector<u32> bits(360 * 480);
   std::vector<f64> line;
