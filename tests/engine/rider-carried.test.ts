@@ -9,12 +9,13 @@ import {follow} from '../../web/horse/life'
 import {pair} from '../../web/pair'
 import {Engine,setEngine} from '../../web/engine/engine'
 import {setWorld} from '../../web/physics/module'
+import {aFall} from '../a-fall'
 import {ridden} from '../../tools/shoot/scripted'
 import type {Way} from '../../web/horse/reactions'
 setWorld(new WebAssembly.Module(readFileSync('public/world.wasm')));setEngine(new Engine(new WebAssembly.Module(readFileSync('public/engine.wasm'))))
 const model=await mare(false),version=37
-for(const {name,type,...ask} of [{name:'stumble',type:H.Stumble,land:203,seed:1,horse:3},{name:'slip',type:H.Slip,land:202,seed:5,horse:4},{name:'fall',type:H.Stumble,land:200,seed:8,horse:2,rails:1.5}]){
- const run=ridden({rider:'good',version,...ask}),e=run.rec.events.findLast(e=>e.type===type)!,p=pair(model,0,run.course.mode,true,run.course),way=p.way as Way
+for(const {name,type,...ask} of [{name:'stumble',type:H.Stumble,land:203,seed:1,horse:3},{name:'slip',type:H.Slip,land:202,seed:5,horse:4},{name:'fall',type:H.Stumble}]){
+ const run=name==='fall'?aFall(version).run:ridden({rider:'good',version,...ask}),e=run.rec.events.findLast(e=>e.type===type)!,p=pair(model,0,run.course.mode,true,run.course),way=p.way as Way
  const to=name==='fall'?run.rec.ticks+24:e.tick+300
  const film=(from=e.tick-30)=>{
   const at:Vector3[]=[],seat:Vector3[]=[],body:number[]=[],fell:boolean[]=[]

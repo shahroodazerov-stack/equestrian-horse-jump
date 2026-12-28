@@ -17,6 +17,7 @@ struct Blow{
  float dives,tips;                  // rad/s: his nose down, his right side down
  float slides;                      // s that the hoof finds no hold
  int gait,lead,leg;                 // of the ride; left hind, left fore, right hind, right fore
+ float tired;                       // 0 fresh to 1 with nothing left
 };
 // Who sits on him: how well, 0 to 1; how far he stands in the stirrups, 0 to 1; how far he leans ahead (rad), and how far his seat
 // goes back (m); N on each rein; and the stirrups he has lost, 1 left, 2 right.

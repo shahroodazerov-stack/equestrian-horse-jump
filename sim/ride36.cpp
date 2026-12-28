@@ -570,7 +570,7 @@ static saves::Sits astride(){
 }
 void trips(int limb,float back,float dives,float slides){
  if(s.down>0||s.status||s.speed<2.5f||saves::open())return;
- saves::trips({s.speed,s.turn,slope(),s.phase,int(s.surface),w.wet,hard[2]*settings[35],back,dives,0,slides,int(s.gait),int(s.lead),limb},astride());
+ saves::trips({s.speed,s.turn,slope(),s.phase,int(s.surface),w.wet,hard[2]*settings[35],back,dives,0,slides,int(s.gait),int(s.lead),limb,sq(1-s.tank)},astride());
 }
 #endif
 void stumble(float how,int limb,int cause){

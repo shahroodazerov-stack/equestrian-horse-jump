@@ -23,7 +23,7 @@ void saves_trips(const saves::Blow*b,const saves::Sits*r){
  // In the order of going::Surface.
  constexpr phys::Footing ground[8]={phys::Footing::Turf,phys::Footing::Track,phys::Footing::Sand,phys::Footing::Fibre,phys::Footing::Strand,phys::Footing::Gravel,phys::Footing::Water,phys::Footing::Mud};
  x.on=ground[b->surface<0||b->surface>7?0:b->surface];
- x.leg=u32(b->leg)%kLegs,x.back=b->back,x.dives=b->dives,x.tips=b->tips;
+ x.leg=u32(b->leg)%kLegs,x.back=b->back,x.dives=b->dives,x.tips=b->tips,x.tired=b->tired;
  Sits y;
  y.there=true,y.well=r->well,y.seat=seatOf(*r),y.foot[0]=!(r->lost&1),y.foot[1]=!(r->lost&2);
  eq::horse::trips(room,kept,warmblood(),x,y);
