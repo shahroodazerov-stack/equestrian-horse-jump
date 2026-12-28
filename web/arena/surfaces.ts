@@ -35,10 +35,12 @@ const looks={
  stone:{tile:2,deep:1,metal:0,lie:'upright',rain:.7,tread:.6},
  render:{tile:2,deep:1,metal:0,lie:'upright',rain:.75,tread:.4},
  fibre:{tile:2,deep:1,metal:0,lie:'along',rain:.2,tread:.25},
- glass:{tile:2,deep:1,metal:0,lie:'upright',rain:.3,tread:.2}
+ glass:{tile:2,deep:1,metal:0,lie:'upright',rain:.3,tread:.2},
+ // Roofing slate has no layer of its own: the shader lays it over the grain of the precast.
+ slate:{tile:1,deep:.7,metal:0,lie:'upright',rain:.4,tread:.2}
 } as const satisfies Record<string,Look>
 export type Finish=keyof typeof looks
-const names=Object.keys(looks) as Finish[],rows=names.map(n=>looks[n] as Look)
+const names=Object.keys(looks) as Finish[],rows=names.map(n=>looks[n] as Look),LAYERS=names.length-1
 
 // How a place is lived in. lived.ts sets it when a venue is built: age from 0
 // (opened yesterday) to 1, how far old roofs have settled in metres, and how
@@ -53,14 +55,14 @@ export const ageing=(h:Habit)=>{Object.assign(habit,h);worn.value=h.age;body.val
 // ---------------------------------------------------------------- the array
 // Until the pictures are here every layer is flat, as bright as the mean of the pictures.
 function layers(flat=128){
- const t=new T.DataArrayTexture(new Uint8Array(4*names.length).fill(flat),1,1,names.length)
+ const t=new T.DataArrayTexture(new Uint8Array(4*LAYERS).fill(flat),1,1,LAYERS)
  t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true
  return t
 }
 const tone={value:null as T.DataArrayTexture|null},relief={value:null as T.DataArrayTexture|null}
 let waiting:Promise<void>|undefined
 export function loadSurfaces(){
- return waiting??=typeof Image==='undefined'?Promise.resolve():Promise.all(['places/finishes','places/finishes-n'].map(n=>picture(n,{layers:names.length,repeat:true}) as Promise<T.DataArrayTexture>))
+ return waiting??=typeof Image==='undefined'?Promise.resolve():Promise.all(['places/finishes','places/finishes-n'].map(n=>picture(n,{layers:LAYERS,repeat:true}) as Promise<T.DataArrayTexture>))
   .then(([a,b])=>{tone.value=a;relief.value=b},e=>{waiting=undefined;throw e})
 }
 
@@ -111,7 +113,7 @@ function made(low:boolean){
      U=na>max(n1,n2)?b1:a;V=na>max(n1,n2)?b2:n2>n1?b1:b2;
      if(${rows.map((r,i)=>r.lie==='across'?'kind_=='+i:'').filter(Boolean).join('||')}){vec3 t=U;U=V;V=t;}
     }
-    float k=1./tile_[kind_],l=float(kind_);vec3 px=dFdx(at_),py=dFdy(at_);
+    float k=1./tile_[kind_],l=kind_==${names.indexOf('slate')}?${names.indexOf('precast')}.:float(kind_);vec3 px=dFdx(at_),py=dFdy(at_);
     vec2 uv=vec2(dot(at_,U),dot(at_,V))*k;gx_=vec2(dot(px,U),dot(px,V))*k;gy_=vec2(dot(py,U),dot(py,V))*k;
     vec3 c=textureGrad(finishA,vec3(uv,l),gx_,gy_).rgb,q=textureGrad(finishN,vec3(uv,l),gx_,gy_).rgb;
     diffuseColor.rgb*=2.*c*c;slope_=(q.rg*2.-1.)*deep_[kind_];rough_=q.b;met_=metal_[kind_];
@@ -165,6 +167,23 @@ function made(low:boolean){
       vec2 in_=fract(vec2(way+.5*mod(row,2.),at_.y*2.)),dw_=max(fwidth(vec2(way,at_.y*2.)),1e-4);slope_+=body_*seen_*(vec2(one,ha_(vec2(row,col+9.)))-.5)*.16;
       diffuseColor.rgb*=1.-body_*seen_*.34*max(1.-smoothstep(.0,.045+dw_.y,in_.y),.8*(1.-smoothstep(.0,.022+dw_.x,in_.x)))*(.45+.55*one);
      }
+    }
+    if(kind_==${names.indexOf('slate')}&&abs(up)<.97){
+     // Slates of a hand and a half by a hand, nailed row over row, each in the half of the one below. No two were split from
+     // the same stone, those of the last storm are blue, and every one lies at its own angle, so the sky flickers over them.
+     vec3 h_=normalize(vec3(n.z+1e-5,0.,-n.x)),s_=cross(h_,n);s_*=s_.y<0.?-1.:1.;
+     vec2 to_=vec2(1./.21,1./.115),p=vec2(dot(at_,h_),dot(at_,s_))*to_,dw_=vec2(max(abs(dot(px,h_)),abs(dot(py,h_))),max(abs(dot(px,s_)),abs(dot(py,s_))))*to_;
+     float row=floor(p.y);p.x+=.5*mod(row,2.)+.16*ha_(vec2(row,3.));vec2 id=vec2(floor(p.x),row),in_=fract(p);float one=ha_(id),two=ha_(id.yx+7.),near_=1.-smoothstep(.35,1.3,max(dw_.x,dw_.y)),mid_=1.-smoothstep(1.2,5.,dw_.y);
+     float bed=va_(p*vec2(.11,.09)),patch_=va_(p*vec2(.045,.06)+31.),few=va_(p*vec2(.43,.55)+5.);
+     diffuseColor.rgb*=1.+near_*(.30*(one-.5)+.16*step(.95,two)-.20*step(two,.05))+mid_*.24*(few-.5)+.34*(bed-.5);
+     diffuseColor.rgb*=mix(vec3(1.),two<.5?vec3(.97,1.,1.06):vec3(1.05,1.,.95),near_*.7)*mix(vec3(1.),vec3(.86,.94,1.10),smoothstep(.68,.74,patch_)*.8);
+     // The tail of each row lies a finger proud: a dark line under it, and a pale one where the edge was cut.
+     float tail=1.-smoothstep(.05,.10+dw_.y,in_.y),head=(1.-smoothstep(.02,.05+dw_.y,abs(in_.y-.17)))*step(.12,in_.y),side=1.-smoothstep(.015,.035+dw_.x,min(in_.x,1.-in_.x));
+     diffuseColor.rgb*=(1.-.40*near_*tail)*(1.+.10*near_*head)*(1.-.20*near_*side);
+     slope_+=near_*(vec2(one,ha_(id+19.))-.5)*vec2(.13,.17);rough_=mix(.62,.50+.22*two,near_);
+     // Grey lichen in rounds, and soot that rain has drawn down in lines.
+     float li=va_(p*vec2(.9,.5)+3.)*.6+va_(p*vec2(2.6,1.5))*.4;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.26,.27,.24),smoothstep(.70,.80,li)*.45*old_);
+     diffuseColor.rgb*=1.-.24*smoothstep(.52,.9,va_(vec2(p.x*.31,p.y*.02)))*old_;
     }
     // Roofs: each tile its own tone, moss and lichen where the sun does not dry them.
     if(slope_up>.01&&(kind_==${names.indexOf('brick')}||kind_==${names.indexOf('stone')}||kind_==${names.indexOf('timber')}||kind_==${names.indexOf('fibre')}||kind_==${names.indexOf('sheet')})){
