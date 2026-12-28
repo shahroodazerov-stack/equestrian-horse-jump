@@ -51,7 +51,7 @@ if(EQ_SANITIZE)
 endif()
 
 enable_testing()
-include(cmake/module.cmake)
+include(cmake/functions.cmake)
 
 # Every folder with a module.cmake is a module. Nobody keeps a list.
 file(GLOB found CONFIGURE_DEPENDS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} */module.cmake)
