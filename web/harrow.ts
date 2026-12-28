@@ -60,7 +60,7 @@ export const soil:Record<string,number[]>={
  monaco:[241,231,205],
  ramatuelle:[231,219,203],
  barcelona:[216,201,170],
- doha:[227,214,189],
+ doha:[216,199,170],
  vejer:[227,186,120],
  tokyo:[199,172,145],
  london:[223,180,151],
