@@ -164,7 +164,7 @@ export const standing:Record<number,readonly (readonly [x:number,z:number,r:numb
 // A hall that has become smaller has no room for the rounds that were ridden in it before.
 // They are shown in the open air, in a ring of the size they had: the same ride with the
 // same result, and another view behind it. The lawn of Falsterbo has its corners cut off: the courses of today stay clear of them, the first ones did not.
-const elsewhere:Record<number,number>={0:12,24:12,25:12,26:12,27:12,17:12,2:1,3:1,4:1,10:1,11:1,13:1,14:1,16:1,18:26,29:26,30:26,31:26,5:12,7:15,6:26,8:15,32:5,28:26,19:12,20:12,21:12,22:12,23:12},moved=new WeakMap<Course,Course>()
+const elsewhere:Record<number,number>={9:15,0:12,24:12,25:12,26:12,27:12,17:12,2:1,3:1,4:1,10:1,11:1,13:1,14:1,16:1,18:26,29:26,30:26,31:26,5:12,7:15,6:26,8:15,32:5,28:26,19:12,20:12,21:12,22:12,23:12},moved=new WeakMap<Course,Course>()
 export function shownIn(c:Course):Course{
  const at=c.circuit,to=at&&!c.home&&floors[at.site]&&!own(c.id,at.site)&&!(at.site===18&&/^[a-z]+1\d\d(?!\d)/.test(c.id))?elsewhere[at.site]:undefined
  if(!at||to===undefined)return c
