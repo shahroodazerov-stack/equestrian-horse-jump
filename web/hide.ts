@@ -134,7 +134,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
    // _deep: how little open air a point of the head sees, and whether it lies on an edge
    // (tools/assets/horse/deep.py). A body without it, the light one, reads nought.
    shader.vertexShader=(built?'attribute vec3 rest;':'')+'attribute vec2 _deep;varying vec2 deepAt;varying vec3 restAt,restLay;varying float rainOn,tense_;varying vec2 rainNow;uniform vec4 soakNow;uniform float jawBone;'+haunchPars+swell+web+foldsOut+'uniform vec3 cloudOwn;'+facePars+narrowPars+earPars+rim+'\n'+shader.vertexShader
-    .replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>\n swell(${place},objectNormal);objectNormal=flexN;tense_=flexAt;vec3 hind_=hindShare(position.z);objectNormal=hindLean(hind_,objectNormal,tangent);vec3 ear_=position;earFold(ear_,objectNormal,objectTangent);`)
+    .replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>\n swell(${place},objectNormal);objectNormal=flexN;tense_=flexAt;vec3 hind_=hindShare(position);objectNormal=hindLean(hind_,objectNormal,tangent);vec3 ear_=position;earFold(ear_,objectNormal,objectTangent);`)
     .replace('#include <begin_vertex>',`#include <begin_vertex>\n transformed+=ear_-position+hindMove(hind_)+flexMove+objectNormal*(webbed(${place})+foldOut(${place},cloudOwn))+faced(${place},objectNormal,jawOf(jawBone))+rimmed_(${place},objectNormal);rainOn=smoothstep(.12,.55,soakNow.x);rainNow=vec2(soakNow.y,mod(soakNow.z,512.));restAt=vec3(${place}.xy,${place}.z/narrow_(${place}.xy));restLay=tangent.xyz;deepAt=_deep;`)
    const {soil,grass,rain,plain}=kind(),dappled=plain?'false':'reachOf.w>0.'
    shader.fragmentShader=`
@@ -975,7 +975,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     reflectedLight.indirectDiffuse*=mix(vec3(1.),sqrt(hue),.16*furry)*(1.+furry*(.38+.32*hideForm*(1.-smoothstep(.08,.42,dot(hideDye,vec3(.3,.6,.1)))))*(1.-.7*hideWhite));
    `)
   }
-  material.customProgramCacheKey=()=>'hide-71'+(low?'-low':'')+(built?'-built':'')+called()
+  material.customProgramCacheKey=()=>'hide-72'+(low?'-low':'')+(built?'-built':'')+called()
   // The joints stand as they will be drawn when the coat is.
   const read:T.Material['onBeforeRender']=(_r,_s,_c,_g,o)=>{const k=(o as unknown as T.SkinnedMesh).skeleton;if(k){fold(k,bend);const g_=(o as T.Mesh).geometry;haunch(k,g_,film.hind);sizes(g_,film.hindSize);if(o.castShadow&&!(o as T.SkinnedMesh).customDepthMaterial)haunchShadow(o as T.SkinnedMesh);film.gape.value=gape(k);film.ears.set(earsOf(k));if(joint.value<0){joint.value=k.bones.findIndex(b=>b.name==='Jaw');earJoint.value=k.bones.findIndex(b=>b.name==='LEar')}}feel(o as T.Object3D,film.face)}
   material.onBeforeRender=read
@@ -986,7 +986,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
    // two materials later, and the tufts must not get the coat's share as well.
    const paint=material.onBeforeCompile
    hair.onBeforeCompile=(shader,r)=>{paint.call(material,shader,r);shader.uniforms.eye=eye;tuft(shader)}
-   hair.customProgramCacheKey=()=>'hide-71-fur'+(built?'-built':'')+called()
+   hair.customProgramCacheKey=()=>'hide-72-fur'+(built?'-built':'')+called()
    hair.onBeforeRender=read;furs.set(material,{material:hair,eye})
   }
  }
