@@ -1,4 +1,5 @@
 import {Rails} from './rail-motion'
+import {stuckAt} from './interface/idle-hand'
 import {Ground as Footing} from './physics/ground'
 import {Water} from './physics/water'
 import {Brush} from './physics/brush'
@@ -227,6 +228,14 @@ export class Run{
   this.fence=at;this.back=-1;const way=roundAgain([s[1],s[2]],g,field?this.course.g:undefined,true,s[3],this.course.g,s[4]>5.8?11:8)
   this.round=field?way:skirt(way,g,this.course.g);this.j=0
  }
+ // The line goes over the fence, and he stands before it with his nose at the wing: he stepped back himself and went on
+ // straight at it. The lent line would push him into it until the time is up, so it begins once more like after a stop.
+ private pushes(){
+  const s=this.s,at=Math.round(s[24]),g=this.course.g[at]
+  if(!this.follow||!this.guided||this.version<30||this.round||!stuckAt(s,g)){this.nose=0;return}
+  if(++this.nose<120)return
+  this.nose=0;this.stood=this.fence=at;this.back=0;this.round=roundAgain([s[1],s[2]],g,this.course.mode===2?this.course.g:undefined);this.j=0
+ }
  private rejoin(){
   this.round=undefined
   const g=this.course.g[Math.max(0,Math.round(this.s[24]))]
@@ -262,7 +271,7 @@ export class Run{
    this.hand=cmd[0] // what the rider steers himself, before any help adds to it
    // The way back to a fence crosses itself, and where he drifts wide its beginning can lie nearer than its end.
   if(!judge)this.j=nearest(this.path,s[1],s[2],this.j,54,this.round?4:54)
-   if(this.round)this.comeAgain(cmd);else this.rodePast()
+   if(this.round)this.comeAgain(cmd);else{this.rodePast();this.pushes()}
    if(this.follow&&this.shares&&!judge&&!this.round&&this.path.length>1&&(s[19]<0||Math.abs(cmd[0])<.05)){
     cmd[0]=Math.round((s[19]<0?this.shares.hand(cmd[0],followLine(s,this.path,this.j),this.j):followLine(s,this.path,this.j))*1000)/1000
     const helps=unpackAssists(cmd[6]);if(!helps.turn)cmd[6]=packAssists({...helps,turn:true},this.version)
