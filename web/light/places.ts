@@ -49,7 +49,7 @@ const day:typeof s=(sun,tint,sky,...rest)=>s(sun,tint,+(sky*lessSky).toFixed(3),
 export const spots:Record<string,Spot>={
  // Half past ten in July, before the wind gets up: not a cloud over Attica. The sun stands ahead on the left and
  // reaches under the long roof as far as the walk, so the lower rows are bright and the upper ones lie in an open shade.
- athens:{plate:20,turn:0,sun:[-45,46],rig:day(5.8,[1.05,1,.93],1.45,1.10,.0006,{polar:.6}),clouds:false,mood:{fill:.54,contrast:1.10,sky:.80,open:.91}},
+ athens:{plate:20,turn:0,sun:[-45,46],rig:day(5.8,[1.05,1,.93],1.45,1.10,.0006,{polar:.6}),clouds:false,mood:{contrast:1.10,sky:.80,open:.91,film:[.15,.85,.055,.84]}},
  // Five in the afternoon in July. Fair-weather clouds over the Soers. The sun comes from the right, so far down that it reaches under the long roof:
  // the people there sat in the shade before, one brown mass, and half of the ring with them.
  aachen:{plate:18,turn:0,sun:[98,31],rig:day(5.6,[1.04,1,.93],1.20,1.40,.0006,{relief:1.05}),clouds:[.30,.62],mood:{fill:.46,sky:1.45,film:[.15,.85,.055,.80],canopy:[1.9,1.3,1.9,.012],sap:[.78,.96,.96]}},
@@ -138,16 +138,16 @@ export const spots:Record<string,Spot>={
  // Half past ten on a morning in May, thin white cloud on a pale sky. The sun comes over the roof of the long side, whose shade
  // lies on the first fifteen metres of the sand; under the roofs it is grey and even.
  shanghai:{plate:35,turn:0,sun:[-128,55],rig:day(2.6,[1.01,1,.99],4.3,1.30,.0011,{pale:.85,polar:-.30,white:.8}),clouds:false,veil:.4,mood:{sky:.92,film:[.05,.85,.05,.85],under:.9,canopy:[.8,1.7,1.4,.002]}},
- // Three on an afternoon at the beginning of August: a high white sun from the left behind him, so the whole east stand
- // lies in the light, and heaped summer cloud all round the horizon.
- tokyo:{plate:14,turn:100,sun:[156,60],rig:day(4.1,[1.03,1,.96],3.7,1.18,.0008,{pale:.4,white:.95}),clouds:[.16,.60],mood:{fill:.75,sky:1.3}},
+ // Noon at the end of July: the sun is almost overhead, a little behind the left shoulder, so the great stand on the right lies
+ // in the light and everything stands on its own short shadow. Heaped summer cloud all round the horizon.
+ tokyo:{plate:14,turn:24,sun:[-128,70],rig:day(4.1,[1.03,1,.96],3.7,1.18,.0008,{pale:.4,white:.95}),clouds:[.16,.60],mood:{sky:1.3,film:[.30,.85,.055,.86]}},
  // Two in the afternoon in October, dry and clear, a white sun half way up on the right. What lies far off beyond the paddocks is a
  // little paler with dust.
- sydney:{plate:44,turn:0,sun:[122,56],rig:day(4.5,[1.05,1,.92],1.65,1.22,.0004,{polar:.10}),clouds:false,mood:{fill:.55,contrast:1.12,sky:1.02,canopy:[1.0,1.9,2.4,.003],sap:[.68,.60,.80]}},
+ sydney:{plate:44,turn:0,sun:[122,56],rig:day(4.5,[1.05,1,.92],1.65,1.22,.0004,{polar:0,pale:.18}),clouds:false,mood:{film:[.20,.85,.055,.84],contrast:1.12,sky:1.18,canopy:[1.0,1.9,2.4,.003],sap:[.68,.60,.80]}},
  // The last minutes of sun on the rock. The sky over the desert is violet by then, and so is the
  // shade in the ring: nothing of its colour is lost on the way down. The rock throws the sun back
  // into it, warm, and the bowls of fire (nightfall.ts) light the sand round them.
- alula:{plate:26,turn:0,sun:[-61,33],rig:day(5.4,[1.06,1,.91],1.75,1.20,.0003,{polar:.55}),clouds:false,round:[.36,.28,.19],mood:{fill:.55,contrast:1.12,sky:.38,canopy:[1.0,1.5,1.4,.003],sap:[.82,.74,.72]}},
+ alula:{plate:26,turn:0,sun:[-61,33],rig:day(5.4,[1.06,1,.91],1.75,1.20,.0003,{polar:.55}),clouds:false,round:[.36,.28,.19],mood:{film:[.15,.85,.055,.79],contrast:1.12,sky:.38,canopy:[1.0,1.5,1.4,.003],sap:[.82,.74,.72]}},
  // The mistral has swept the gulf. The sky is deep, the hills are close, and a sun half way down from the side
  // stands in every sail and draws each hoofprint.
  ramatuelle:{plate:26,turn:180,sun:[-100,33],rig:day(6.1,[1.05,1,.92],.95,1.30,.00012,{polar:.7}),clouds:false,mood:{contrast:1.24,fill:.46,sky:.95}},

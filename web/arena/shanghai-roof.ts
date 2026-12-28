@@ -40,7 +40,7 @@ function canopy(b:Body,list:readonly Rib[],o:{low:boolean,up:boolean,fold:number
  const lamps=o.feet.map(([x,z])=>w.find(x,z))
  // ---- the band along the edge, in sheets that are folded across: every second triangle takes the light differently
  {const n=round(w.long/(low?3.2:1.55));let a=w.on(0).edge
-  for(let i=0;i<n;i++){const s=w.long*(i+.5)/n,c=w.on(w.long*(i+1)/n).edge;if(!gaps.some(g=>Math.abs(g-s)<1.7)){const A=lower(a,band),C=lower(c,band),k=.9+.16*hash(i,3),q=.8+.12*hash(i,8);b.hue=[k,k,k];i%2?b.tri(bronze(),A,C,c,[1,0,0]):b.tri(bronze(),A,C,a,[1,0,0]);b.hue=[q,q,q];i%2?b.tri(bronze(),A,c,a,[1,0,0]):b.tri(bronze(),C,c,a,[1,0,0]);b.hue=undefined
+  for(let i=0;i<n;i++){const s=w.long*(i+.5)/n,c=w.on(w.long*(i+1)/n).edge;if(!gaps.some(g=>Math.abs(g-s)<1.7)){const A=lower(a,band),C=lower(c,band),k=.94+.12*hash(i,3),q=.87+.12*hash(i,8);b.hue=[k,k,k];i%2?b.tri(bronze(),A,C,c,[1,0,0]):b.tri(bronze(),A,C,a,[1,0,0]);b.hue=[q,q,q];i%2?b.tri(bronze(),A,c,a,[1,0,0]):b.tri(bronze(),C,c,a,[1,0,0]);b.hue=undefined;if(!low)b.bar(joint(),A,a,.022,.022,false)
    // Back of the band and the lip under it.
    const B=along(A,w.on(s).back,.028),D=along(C,w.on(s).back,.028);b.quad(lid(),C,A,B,D,[1,0,0])}a=c}}
  // ---- the skin on top: silver, with standing seams

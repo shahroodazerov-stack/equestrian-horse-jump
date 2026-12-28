@@ -39,6 +39,8 @@ const dresses:Record<string,Dress>={
  latin:{most:[denim,navy,chalk,ink,sky,stone,denim],some:[chalk,cream,powder,sand,peach,olive,aqua,lemon],rare:[red,coral,bottle,sun,teal,fuchsia],share:[.48,.455,.065],white:.30},
  // Black hair over black, navy and charcoal jackets, a white shirt or a beige coat here and there (photo 422 of Shanghai).
  shanghai:{most:[ink,navy,ink,coal,ink,navy,grey],some:[chalk,ash,steel,sand,blush,powder,linen],rare:[red,sun,teal,lavender],share:[.66,.30,.04],white:.20},
+ // July in Attica: white, light blue, red shirts, few dark ones (photos 167 and 165).
+ hellas:{most:[chalk,chalk,sky,navy,linen,denim,chalk],some:[powder,tomato,royal,aqua,straw,stone,chalk],rare:[lemon,coral,teal,fuchsia],share:[.50,.42,.08],white:.42},
  asia:{most:[ink,navy,stone,ash,coal,steel],some:[chalk,ash,powder,linen,steel,sand,blush],rare:[red,lavender,teal,lemon],share:[.52,.44,.04],white:.27}
 }
 // Four real shows as their photographs have them, counted seat by seat: white shirts first, then black and navy, light blue, a few pastels, and
@@ -110,7 +112,7 @@ const scarves={france:scarf(.17,0x24427f,0xc9c6bd,0xa3262d),hellas:scarf(.14,0x1
  union:scarf(.12,0x1c2f5e,0xc9c6bd,0xa3262d),german:scarf(.16,0x17181b,0xa3262d,0xcf9d2c),sverige:scarf(.18,0x20569a,0xd8ae33,0x20569a),oranje:scarf(.20,0xe0701f,0xe0701f,0xc9c6bd),states:scarf(.10,0x1c2f5e,0xc9c6bd,0xa3262d),canada:scarf(.13,0xa8232b,0xc9c6bd,0xa8232b),
  mexico:scarf(.18,0x1f6b45,0xc9c6bd,0xa3262d),brasil:scarf(.20,0xd3b02b,0x1d7a49,0xd3b02b),nippon:scarf(.10,0xc9c6bd,0xa8232b,0xc9c6bd),china:scarf(.12,0xa8232b,0xcf9d2c,0xa8232b),gold:scarf(.13,0x1f5b3a,0xcfa02e,0x1f5b3a),catalunya:scarf(.12,0xcf9d2c,0xa3262d,0xcf9d2c),portugal:scarf(.12,0x1f6b45,0xa3262d,0xa3262d)}
 const places:Record<string,Place>={
- athens:{dress:'south',clubs:0,lid:.36,dark:.82,scarf:scarves.hellas,cool:.1,draw:.96,brim:.5},cable:{dress:'soers',smart:.35,cool:.62,brim:.6,draw:1,flags:.3,heart:1.12,linen:.8},alpine:{dress:'stampede',scarf:scarves.canada,cool:1.2,draw:.98,brim:.6,flags:.6,heart:1.12},iron:{dress:'isles',scarf:scarves.eire,cool:1.6,draw:.97,flags:.4,heart:1.06},
+ athens:{dress:'hellas',clubs:0,lid:.36,dark:.82,scarf:scarves.hellas,cool:.1,draw:.96,brim:.5},cable:{dress:'soers',smart:.35,cool:.62,brim:.6,draw:1,flags:.3,heart:1.12,linen:.8},alpine:{dress:'stampede',scarf:scarves.canada,cool:1.2,draw:.98,brim:.6,flags:.6,heart:1.12},iron:{dress:'isles',scarf:scarves.eire,cool:1.6,draw:.97,flags:.4,heart:1.06},
  villa:{dress:'south',scarf:scarves.italia,cool:.75,draw:.95},glass:{dress:'gala',smart:1,scarf:scarves.france,cool:2.1,draw:1},harbour:{dress:'riviera',scarf:scarves.monaco,cool:.15,draw:.94,brim:.3},crescent:{dress:'gulf',cool:1,draw:.82,who:{g:.60,a:.08,b:.08},flags:.5,heart:.80},
  hall:{dress:'gala',smart:.7,scarf:scarves.swiss,cool:2.7,draw:1,flags:.4,heart:1.06},royal:{dress:'isles',scarf:scarves.union,cool:1.15,draw:.93,heart:.82},
  hickstead:{dress:'isles',cool:1.2,draw:.93,flags:.3,heart:.92},versailles:{dress:'france',scarf:scarves.france,cool:.9,draw:.80},chantilly:{dress:'france',cool:.9,draw:.86,brim:.3,heart:.84},labaule:{dress:'france',scarf:scarves.france,cool:1.1,draw:.95},hamburg:{dress:'north',scarf:scarves.german,cool:1.6,draw:.96},

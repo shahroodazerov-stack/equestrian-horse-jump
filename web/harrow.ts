@@ -48,7 +48,7 @@ const undo:Record<string,number[]>={
  rio:[1.05,1.07,1.19],
  shanghai:[.92,.90,.90],
  tokyo:[.90,.92,.97],
- sydney:[1.00,0.92,1.04],
+ sydney:[.93,.855,1.10],
  ramatuelle:[1.21,1.28,1.59],
  vejer:[1.11,1.14,1.39],
  alula:[.90,.95,1.00]
