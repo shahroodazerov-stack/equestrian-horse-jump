@@ -21,6 +21,7 @@ import {asks,tests} from '../riding/asking'
 import {act,type Moment} from './moments'
 import {presets} from '../../web/view/presets'
 import {rug} from '../../web/show/honour/rug'
+import {rosette} from '../../web/show/honour/rosette'
 // from: a tick, or near=[jump, metres]. every: ticks between two pictures of the
 // sheet, step: ticks between two drawn frames. lead: frames drawn before the first.
 // between: how far into the last tick each picture is drawn, .3 for instance, as a screen does it. Without it on whole ticks.
@@ -34,7 +35,7 @@ import {rug} from '../../web/show/honour/rug'
 // track: one of the courses of that town, by its number, as a player meets it there.
 export type Reel={site:number,cam:number,track?:number,from?:number,near?:number[],between?:number,n?:number,every?:number,step?:number,lead?:number,cols?:number,wide?:number,mount?:number,calm?:boolean,weather?:number[],evening?:boolean,night?:boolean,dist?:number,fov?:number,shake?:number,low?:boolean,note?:string,open?:number,rider?:string,act?:Moment,tall?:number,off?:number[],side?:number[],face?:number[],rug?:boolean}
 export async function open(canvas:HTMLCanvasElement){
- const worn=(a:ReturnType<typeof import('../../web/pair').pair>)=>{const r=rug(a.horse,'Grand Prix','La Baule');if(r){a.root.add(r.root);a.hangs.push(r.fly)}return r}
+ const worn=(a:ReturnType<typeof import('../../web/pair').pair>)=>{const r=rug(a.horse,'Grand Prix','La Baule');if(r){a.root.add(r.root);a.hangs.push(r.fly,rosette(a,1).hang)}return r}
  const {view}=await studio(canvas),schooling=tracks.find(t=>t.id===source.id)!,runs:Record<string,Run>={},acts:Partial<Record<Moment,ReturnType<typeof act>>>={}
  // The dice are the same as in scripted.ts, so that a tick found there is the same moment here.
  const ride=async(c:Course,mount:number,name:string)=>{

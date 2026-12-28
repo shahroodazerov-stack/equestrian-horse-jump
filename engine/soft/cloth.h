@@ -34,7 +34,8 @@ struct Around {
   Vec3 up{0, 1, 0}; // the ground is where dot(up, place) is that much
   // For cloth that is worn: what is under each corner, and which way it looks there. Where it was at the beginning of the step as well. Or empty.
   Span<const Vec3> skin, skinBefore, out;
-  Vec3 goes;       // how fast that goes which it hangs on. What cloth loses of its movement in its own threads, it loses against this
+  Vec3 goes; // how fast that goes which it hangs on. What cloth loses of its movement in its own threads, it loses against this, and the ground goes
+             // with it
   f32 fastest = 0; // metres a second against it, for cloth that somebody looks at from near: the hem of a stiff sheet cracks like a whip. 0: no limit
 };
 class Cloth {

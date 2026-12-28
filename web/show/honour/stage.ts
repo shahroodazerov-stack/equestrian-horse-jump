@@ -175,7 +175,7 @@ function close(){
  drop(w);lift();announcer.stop();delete app.view.actor.root.userData.mien
  app.view.lend();app.view.reset();app.view.land.clear();app.audio.endRide()
 }
-function drop(w:Show){w.soft.off();w.hands?.drop();w.people?.drop();moment(app.view.actor);app.view.actor.way.row=undefined;if(app.lap&&w.ones.some(o=>o.run?.run===app.lap)){app.lap=undefined;input.clear()}for(const f of w.loose)f();for(const o of w.ones){o.ribbon?.drop();if(o.rug){const {hangs}=o.friend?.actor??app.view.actor;hangs.splice(hangs.indexOf(o.rug.fly),1);o.rug.drop()}o.cup?.drop();o.friend?.drop()}}
+function drop(w:Show){w.soft.off();w.hands?.drop();w.people?.drop();moment(app.view.actor);app.view.actor.way.row=undefined;if(app.lap&&w.ones.some(o=>o.run?.run===app.lap)){app.lap=undefined;input.clear()}for(const f of w.loose)f();for(const o of w.ones){const {hangs}=o.friend?.actor??app.view.actor;for(const f of [o.ribbon?.hang,o.rug?.fly])if(f)hangs.splice(hangs.indexOf(f),1);o.ribbon?.drop();o.rug?.drop();o.cup?.drop();o.friend?.drop()}}
 // One piece for each picture of the display, behind the bars: first the pairs, then
 // the lap. The place in the list decides the rank, your own pair is the one of the scene.
 function build(w:Show){
@@ -206,7 +206,7 @@ function join(w:Show,k:number){
   seen(o,w===show)
  }
  const actor=o.friend?.actor??view.actor
- if(!h.alone)o.ribbon=rosette(actor,o.who.place)
+ if(!h.alone){o.ribbon=rosette(actor,o.who.place);actor.hangs.push(o.ribbon.hang)}
  if(o.who.place===1){o.rug=rug(actor.horse,h.class,h.city,c.circuit?.site??0);if(o.rug){actor.root.add(o.rug.root);actor.hangs.push(o.rug.fly)}if(w.cuts.some(q=>cupped(q.shot))){o.cup=cup(actor,worn);o.cup.root.visible=false}}
 }
 // Whoever is made ahead of time is not in the picture yet.
@@ -477,7 +477,7 @@ function draw(w:Show,now:number,dt:number){
   if(all_)honours(w,o,all,t,named_)
   const a=o.friend?.actor,r=moving?o.run!.run:undefined;if(!a)continue
   a.pose(o.s,clock+o.seed*1.7,salute,Infinity,false,1,r?.leanAt(o.s)??0,r?.lookAt(o.s)??{head:0,eye:0},version,r?.shoesAt(o.s))
-  o.shade?.(o.s,r?.shoesAt(o.s));a.root.updateMatrixWorld(true);o.ribbon?.hang(w.drawn?dt:0)
+  o.shade?.(o.s,r?.shoesAt(o.s));a.root.updateMatrixWorld(true)
  }
  for(const q of w.waiting)if(t>=q.at)q.el.classList.add('called')
  w.waiting=w.waiting.filter(q=>t<q.at)
@@ -494,8 +494,6 @@ function draw(w:Show,now:number,dt:number){
  if(w.people&&moving){w.hands?.drop();w.hands=undefined;w.people.drop();w.people=undefined}
  w.people?.pose(w.at,w.eye.position,!w.hands);holding(w,mine);if(all_)honours(w,mine,app.view.actor,t,named_)
  app.view.draw(s,dt,clock,ride&&app.cam!==w.cam?app.cam:5,!ride||app.cfg.reduced,app.cfg.dist,app.cfg.fov,salute,0,cheer,false,false,1,r?.leanAt(s)??0,r?.lookAt(s)??{head:0,eye:0},version,r?.travelAt(s)??0,r?.shoesAt(s))
- // Yours is posed inside the picture, so its ribbon is one picture late. Nobody can see that.
- mine.ribbon?.hang(w.drawn?dt:0)
  s[0]=kept[0];s[24]=kept[1];w.drawn=true;app.lastView=now
  if(app.view.software)app.pendingDraw=firstView(app.view.r)
  app.audio.loop(false,s,false,w.course)

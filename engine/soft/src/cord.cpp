@@ -36,12 +36,20 @@ void Cord::go(Span<const Vec3> speed) {
   EQ_CHECK(int(speed.size()) == count_, "a speed for every place");
   for (int i = 0; i < count_; i++) v_[i] = speed[usize(i)];
 }
+void Cord::shift(Vec3 by) {
+  for (int i = 0; i < count_; i++) p_[i] += by, was_[i] += by;
+  for (Vec3& a : aim_) a += by;
+}
 void Cord::collide(const Around& around, f32 h, f32 from, f32 to) {
   // What already lay in something when it was let go, a hand's rein in the pommel, comes out at a walk and has no speed from that: pushed
   // out at once it flew over the rider's head.
   const F4 thick(made_.thick), one(1.f), nought = F4::zero(), comes(.8f * h);
   const usize rounds = around.rounds.size();
   const bool moves = around.before.size() == rounds;
+  // The ground is told as it is at the end of the step.
+  const Vec3 ride = around.goes * h;
+  const V3x4 rides = spread(ride);
+  const f32 level = around.ground - dot(around.up, ride) * ((1 - to) / (to - from));
   for (int i = 0; i < count_; i += 4) {
     const auto four = [&](const Vec3* q) {
       return V3x4{F4(q[i].x, q[i + 1].x, q[i + 2].x, q[i + 3].x), F4(q[i].y, q[i + 1].y, q[i + 2].y, q[i + 3].y),
@@ -76,7 +84,7 @@ void Cord::collide(const Around& around, f32 h, f32 from, f32 to) {
       push(deep, away * (one / max(l, F4(1e-9f))), spread(da) + spread(db - da) * t, made_.rub);
     }
     const V3x4 up = spread(around.up);
-    push(F4(around.ground) + thick - dot(p, up), up, V3x4::zero(), made_.clings);
+    push(F4(level) + thick - dot(p, up), up, rides, made_.clings);
     for (int k = 0; k < 4 && i + k < count_; k++)
       p_[i + k] = {p.x[k], p.y[k], p.z[k]}, was_[i + k] = {was.x[k], was.y[k], was.z[k]}, lies_[i + k] = {lies.x[k], lies.y[k], lies.z[k]};
   }
@@ -110,14 +118,21 @@ void Cord::step(f32 dt, int steps, const Around& around) {
     p_[i] += by * easy_[i], p_[i + 1] -= by * easy_[i + 1];
   };
   const Vec3 air = around.wind.way * around.wind.speed;
+  const bool whirls = around.wind.seconds > 0;
   for (int n = 0; n < steps; n++) {
     const f32 to = f32(n + 1) / f32(steps);
+    Wind w = around.wind;
+    w.seconds += f64(h) * n;
+    const Air torn(w);
     for (int i = 0; i < count_; i++) {
       was_[i] = p_[i];
       if (easy_[i] == 0) continue;
-      // The air on a strap two centimetres broad.
-      const Vec3 u = air - v_[i];
-      v_[i] += around.gravity * h + u * min(1.f, .012f * length(u) / made_.weight * h);
+      Vec3 u = (whirls ? torn.at(p_[i]) : air) - v_[i];
+      if (made_.slips < 1) {
+        const Vec3 way = normalize(p_[min(i + 1, last)] - p_[max(i - 1, 0)], {1, 0, 0});
+        u -= way * (dot(u, way) * (1 - made_.slips));
+      }
+      v_[i] += around.gravity * h + u * min(1.f, .6f * made_.broad * length(u) / made_.weight * h);
       p_[i] += v_[i] * h;
     }
     if (held_[0]) p_[0] = lerp(start_[0], aim_[0], to);
@@ -146,7 +161,7 @@ void Cord::step(f32 dt, int steps, const Around& around) {
     }
     collide(around, h, f32(n) / f32(steps), to);
     for (int i = 0; i < count_; i++) {
-      v_[i] = (p_[i] - was_[i]) * (keeps / h);
+      v_[i] = ((p_[i] - was_[i]) / h - around.goes) * keeps + around.goes;
       // Nothing about a horse is faster than that, and a loop that has caught on something has to come free without a shot.
       const f32 fast = lengthSquared(v_[i]);
       if (fast > 900) v_[i] *= 30 / sqrt(fast);

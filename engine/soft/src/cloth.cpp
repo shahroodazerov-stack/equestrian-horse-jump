@@ -224,6 +224,10 @@ void Cloth::collide(const Around& around, f32 from, f32 to, f32 h) {
   const F4 thick(fabric_.thick), one(1.f), nought = F4::zero();
   const usize rounds = around.rounds.size();
   const bool moves = around.before.size() == rounds, worn = !around.skin.empty();
+  // The ground is told as it is at the end of the step.
+  const Vec3 ride = around.goes * h;
+  const V3x4 rides = spread(ride);
+  const f32 level = around.ground - dot(around.up, ride) * ((1 - to) / (to - from));
   EQ_ASSERT(!worn || (int(around.skin.size()) >= count_ && around.skinBefore.size() == around.skin.size() && around.out.size() == around.skin.size()),
             "skin for every corner");
   for (int i = 0; i < count_; i += 4) {
@@ -264,7 +268,7 @@ void Cloth::collide(const Around& around, f32 from, f32 to, f32 h) {
       const V3x4 before = four(around.skinBefore), goes = four(around.skin) - before, n = four(around.out);
       push(dot(before + goes * F4(to) - p, n) + thick, n, goes * F4(to - from));
     }
-    push(F4(around.ground) + thick - dot(p, spread(around.up)), spread(around.up), V3x4::zero());
+    push(F4(level) + thick - dot(p, spread(around.up)), spread(around.up), rides);
     a = p.x, b = p.y, c = p.z;
     transpose(a, b, c, w);
     p_[i] = a, p_[i + 1] = b, p_[i + 2] = c, p_[i + 3] = w;
