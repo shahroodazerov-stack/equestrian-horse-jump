@@ -40,19 +40,25 @@ Ridden ridden(const f32*s){
  return r;
 }
 usize Course::bytes(){return sizeof(Head)+(usize)most_*slotBytes()+256;}
-usize Course::scratch(){return World::scratch(worldSize())+128;}
+usize Course::scratch(){return World::scratch(worldSize())+slotBytes()+256;}
 bool Course::make(Block&b,Block&t){
- *this={};h=b.many<Head>(1);for(u8*&r:room)r=(u8*)b.take(slotBytes());shared=(u8*)t.take(World::scratch(worldSize())+64);if(b.failed||t.failed)return false;*h={};
+ *this={};h=b.many<Head>(1);for(u8*&r:room)r=(u8*)b.take(slotBytes());shared=(u8*)t.take(World::scratch(worldSize())+64);blank=(u8*)t.take(slotBytes());if(b.failed||t.failed)return false;*h={};
  // Once with nothing in it, so that all pointers are right whatever snapshot is copied in later.
- const Gate none_{};for(i32 k=0;k<most_;k++)begin(k,none_,nullptr);return true;
+ const Gate none_{};for(i32 k=0;k<most_;k++)begin(k,none_,nullptr);std::memcpy(blank,room[0],slotBytes());return true;
 }
 void Course::clear(){*h={};}
-// A place that is not in use is wiped before the next fence is put there, so nothing of it has to be kept.
+// A place that is not in use is wiped before the next fence is put there, so nothing of it has to be kept. Of the others most
+// is as it is in an empty one. So for each piece there is a bit, whether it differs, and then only those that do.
+constexpr usize piece=64;
+usize Course::keepMost(){return sizeof(Head)+(usize)most_*(slotBytes()+slotBytes()/piece/8+1);}
 usize Course::keep(void*out)const{
- u8*p=(u8*)out;std::memcpy(p,h,sizeof(Head));usize n=sizeof(Head);for(i32 k=0;k<most_;k++)if(h->one[k].gate){std::memcpy(p+n,room[k],slotBytes());n+=slotBytes();}return n;
+ u8*p=(u8*)out;std::memcpy(p,h,sizeof(Head));p+=sizeof(Head);const usize n=slotBytes()/piece;
+ for(i32 k=0;k<most_;k++)if(h->one[k].gate){u8*bits=p;p+=n/8+1;std::memset(bits,0,n/8+1);for(usize i=0;i<n;i++){const u8*q=room[k]+i*piece;if(std::memcmp(q,blank+i*piece,piece)){bits[i>>3]|=(u8)(1<<(i&7));std::memcpy(p,q,piece);p+=piece;}}}
+ return (usize)(p-(u8*)out);
 }
 void Course::back(const void*from){
- const u8*p=(const u8*)from;std::memcpy(h,p,sizeof(Head));p+=sizeof(Head);for(i32 k=0;k<most_;k++)if(h->one[k].gate){std::memcpy(room[k],p,slotBytes());p+=slotBytes();}
+ const u8*p=(const u8*)from;std::memcpy(h,p,sizeof(Head));p+=sizeof(Head);const usize n=slotBytes()/piece;
+ for(i32 k=0;k<most_;k++)if(h->one[k].gate){const u8*bits=p;p+=n/8+1;for(usize i=0;i<n;i++){const bool own=bits[i>>3]>>(i&7)&1;std::memcpy(room[k]+i*piece,own?p:blank+i*piece,piece);if(own)p+=piece;}}
 }
 void Course::mend(i32 i){h->fallen[i>>5]&=~(1<<(i&31));for(One&o:h->one)if(o.gate==i+1)o={};}
 void Course::begin(i32 k,const Gate&g,const Solid*solid){

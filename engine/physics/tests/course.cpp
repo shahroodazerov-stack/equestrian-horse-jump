@@ -36,7 +36,7 @@ TEST("course: a log of the country stops a leg that is too low, and lets one ove
 TEST("course: a snapshot goes on as it did, and all builds agree"){
  const auto g=gates();Own o;std::vector<u8> kept;u64 first=0;
  for(i32 again=0;again<2;again++){u64 s=7;if(again)o.c.back(kept.data());
-  for(i32 i=again?250:0;i<900;i++){if(!again&&i==250){kept.resize(Course::bytes());IS(o.c.keep(kept.data())<Course::bytes());}const Told t=o.c.step(g.data(),5,rider(i,1.29f,g));if(i>=250){s=hash64(&t,sizeof t,s);for(const World&w:o.c.w)s=hash64(&w.h->tick,4,s)^w.sum();}}
+  for(i32 i=again?250:0;i<900;i++){if(!again&&i==250){kept.resize(Course::keepMost());const usize n=o.c.keep(kept.data());IS(n>1000);IS(n<64000);}const Told t=o.c.step(g.data(),5,rider(i,1.29f,g));if(i>=250){s=hash64(&t,sizeof t,s);for(const World&w:o.c.w)s=hash64(&w.h->tick,4,s)^w.sum();}}
   if(again)IS(s==first);else first=s;}
  SAME_BITS("physics course",first);
 }

@@ -5,7 +5,7 @@
 //   Course c;c.make(state,scratch);
 //   Told t=c.step(gates,n,ridden(s));      // once a tick
 //   if(t.down)...                          // gate t.gate has lost a rail
-//   n=c.keep(out);c.back(out);             // a snapshot, 24 bytes wherever no fence is near, and 100 KB at one
+//   n=c.keep(out);c.back(out);             // a snapshot, 36 bytes wherever no fence is near, 20 to 50 KB at one
 //
 // Only the fence that he is at is worked out, and the one before it as long as something of it still rolls. Each begins
 // anew from its gate, so what happens at a fence hangs on nothing that was ridden before it.
@@ -40,11 +40,11 @@ struct Course{
  static constexpr i32 most_=2;            // poles of A may still roll when he comes to B
  struct One{i32 gate,down,ticks;};        // gate from 1, 0 for none
  struct Head{One one[most_];i32 fallen[3];}*h=nullptr;
- World w[most_];Yard y[most_];u8*room[most_]={};u8*shared=nullptr;
+ World w[most_];Yard y[most_];u8*room[most_]={};u8*shared=nullptr,*blank=nullptr;// blank: a place without a fence. A snapshot holds only what differs from it
  static usize bytes(),scratch();
  bool make(Block&state,Block&scratch);
  void clear();
- usize keep(void*out)const;void back(const void*from);// at most bytes()
+ usize keep(void*out)const;void back(const void*from);static usize keepMost();// keep() writes no more than keepMost()
  Told step(const Gate*g,i32 n,const Ridden&r,const Solid*solid=nullptr);
  bool whole(i32 i)const{return !(h->fallen[i>>5]>>(i&31)&1);}
  void mend(i32 i);                        // the builders have put it up again
