@@ -51,6 +51,14 @@ Work that comes seldom but in the picture where something happens belongs here t
 
 **What comes out the same at every start goes through `kept`** (`web/engine/kept.ts`), if it takes more than some 30 ms: `kept('tussocks',()=>numbers)`, `keptShape(name,()=>geometry)`, or `keptOn(name,geometries,()=>{...})` for work that bends shapes that are there. `npm run keep` after `npm run build` plays the build once and packs what was worked out into `kept/*.vault`, and the game unpacks it on another core while it loads. The name has to say everything that the answer depends on, such as place and hour, but not the code: the files are made from the build that they lie in. Nothing that decides a ride may come from there. Without the files all of it is worked out, as before.
 
+`derived(kind,of,make)` is the same where the answer depends on numbers and not on a name: its key is made from everything in `of`. What this player's own yard, horse or ring asked for and no file had goes to the disk of that player and is read the next time.
+
+**Which core does what.** Before a page is there the engine and the first packed file are on their way (`web/app/early.ts`). Heavy work on numbers is C++ and runs on every core (`making.h`: shade, folds, skins). What only exists in script, or paints on a canvas, goes to one of two other cores (`web/view/second.ts`, the jobs are in `second-core.ts`): `later('fence',numbers)` begins it, and whoever needs the answer takes it with `.or(work)`, which does it here if no other core is there.
+
+**Pictures on the card.** File pictures that come as WebP or JPEG and everything painted on a canvas are compressed to BC7 while the place is built (`pictures.h`, `web/view/squeeze.ts`): `squeeze(texture)`, or `coming(image,url)` as soon as the file is asked for. A picture that would lose anything to the eye (under 42 dB) stays as it is. For that a canvas has to be at least 256 by 256, and **its width and height have to be multiples of 4**. `needsUpdate` brings the plain picture back for good, so what is painted again and again should not come here. `npx tsx tools/keep.mjs --rings=athens-day --quality=3 --card` lists what a ring has on the card, and `--plain` goes without the compression.
+
+**Pictures in the page's memory.** Half a minute after a place stands, what the card has is let go in the page (`letGoOfNumbers` in `web/view/textures.ts`). If it is needed again, the file is read again. Clone such a texture before that or not at all.
+
 ## Rules
 
 1. No exceptions, no RTTI. In code that runs in a step or a picture nothing of the standard library that takes memory.
