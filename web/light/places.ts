@@ -106,7 +106,7 @@ export const spots:Record<string,Spot>={
  chantilly:{plate:47,crowd:1.5,turn:65,sun:[129,59],rig:day(5.4,[1.04,1,.95],2.0,1.28,.00024,{relief:1.35,glare:1.1}),clouds:[.14,.70],row:'midday',mood:{most:.90,nook:.55,film:[.65,.85,.030,.86],contrast:1.15,leaf:.12,blue:172,canopy:[.80,2.6,3.4,.003],gaps:[1.6,1.6],sap:[.95,1,1.1],bed:[2,1.6,1.3]}},
  // A fresh morning by the sea. The sun comes from behind on the left and stands on the hotel: each balcony has
  // its shade, the white is white, and the long clouds of the Atlantic are a tone darker than the walls.
- labaule:{plate:51,crowd:1.0,turn:60,sun:[136,62],rig:day(5.9,[1.05,1,.94],2.35,1.72,.0006,{pale:.55}),clouds:[.12,.74],row:'midday',mood:{most:.90,contrast:1.20,leaf:.12,blue:200,fill:.92}},
+ labaule:{plate:51,crowd:1.0,turn:60,sun:[136,62],rig:day(5.9,[1.05,1,.94],2.35,1.42,.0006,{pale:.55,relief:1.35,glare:1.1}),clouds:[.12,.74],row:'midday',mood:{most:.90,film:[.65,.85,.030,.86],contrast:1.12,leaf:.12,blue:172,fill:.92}},
  // Three in the afternoon in the middle of May, when the Grand Prix is ridden. The rider sets out to the north, so the sun stands behind him
  // on the left, over the stand. A thin haze in it: the shade is light, and the crowns round the ring glow.
  hamburg:{plate:14,turn:-138,sun:[-138,50],rig:day(5.2,[1.05,1,.94],2.4,2.02,.0004,{relief:1,glare:1.1,even:.5,round:1.15,wooded:1}),clouds:[.26,.72,64],mood:{most:.90,nook:.55,fill:.54,leaf:.30,film:[.66,.85,.021,.86],blue:138}},
