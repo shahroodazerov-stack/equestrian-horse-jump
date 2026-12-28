@@ -134,11 +134,14 @@ function piecesOf(s:Scan):Record<Wear,Piece>{
 }
 
 // ---------------------------------------------------------------- the draw
+// The way out of the head from any place on it, level where hair hangs down on a back.
+const outward='vec3 outward_(){vec3 o=at_-SLOT(62).xyz-vec3(0.,.05,0.);o.y=max(o.y,0.);vec4 pl=SLOT(52);float s=sin(pl.w),c=cos(pl.w);return normalize(vec3(s,0.,c)*o.x+vec3(0.,o.y+.004,0.)+vec3(-c,0.,s)*o.z*sign(SLOT(53).w));}'
 const posed=`
  uniform highp sampler2D stage;
  #define SLOT(i) texelFetch(stage,ivec2(i,slot_),0)
  attribute vec4 limb,pull,tone;
  varying vec3 at_,rest_,slope_;varying vec2 on_;varying vec4 around,tone_;flat varying int slot_;flat varying float layer_;
+ ${outward}
  vec3 posed(){
   slot_=int(getIndirectIndex(gl_DrawID));vec4 set_=SLOT(54);on_=uv;tone_=vec4(tone.rgb,floor(tone.a*255./50.+.5));
   rest_=position*UNIT;vec4 q=vec4(0.),d=vec4(0.),lead=SLOT(int(limb.x+.5)*2);vec3 mean_=vec3(0.);
@@ -155,7 +158,14 @@ const vertex=(s:T.WebGLProgramParametersWithUniforms,stage:{value:T.DataTexture}
  s.uniforms.stage=stage
  s.vertexShader=s.vertexShader.replace('#include <batching_pars_vertex>','#include <batching_pars_vertex>\n'+posed.replace('UNIT',(32767/unit).toFixed(7)))
   .replace('#include <batching_vertex>','mat4 batchingMatrix=mat4(1.);').replace('#include <begin_vertex>','vec3 transformed=posed();').replace('#include <beginnormal_vertex>','vec3 objectNormal=vec3(0.,1.,0.);')
-  .replace('#include <shadowmap_vertex>','#ifdef USE_SHADOWMAP\nworldPosition.xyz+=.018*normalize(slope_);\n#endif\n#include <shadowmap_vertex>')
+  // Hair is a pile of thin sheets, half of them look inwards, and each threw its shadow onto the next: heads in the sun had black
+  // shards on them. Above and behind the face the shadow is looked up outside of the head, where a hat or a neighbour throws it.
+  .replace('#include <shadowmap_vertex>',`
+  #ifdef USE_SHADOWMAP
+  {vec3 h_=rest_-SLOT(63).xyz;float far_=length(at_-SLOT(62).xyz),k_=smoothstep(.34,.24,far_)*max(smoothstep(.05,.0,h_.x),smoothstep(.03,.07,h_.y))*step(tone_.w,.5);
+   worldPosition.xyz+=mix(.018*normalize(slope_),.055*outward_(),k_);}
+  #endif
+  #include <shadowmap_vertex>`)
 }
 export type Scanned=ReturnType<typeof scanned>
 // `present` are the scans that come, each by its number. Each book has its own mesh.
@@ -193,6 +203,7 @@ function company(book:0|1,present:number[],stage:{value:T.DataTexture},slots:num
  #define SLOT(i) texelFetch(stage,ivec2(i,slot_),0)
  uniform highp sampler2D stage;uniform mediump sampler2DArray tiles,worn;uniform float grain;uniform vec4 mean[${layers}];uniform vec4 brim[${layers}];
  varying vec3 at_,rest_,slope_;varying vec2 on_;varying vec4 tone_;flat varying int slot_;flat varying float layer_;float skin_,gloss_,shut_,lines_;
+ ${outward}
  float hash_(float n){return fract(sin(n*12.9898)*43758.5453);}float lane_(float x){float i=floor(x),f=x-i;return mix(hash_(i),hash_(i+1.),f*f*(3.-2.*f));}
  float grit(vec2 p){return fract(52.9829189*fract(dot(p+grain,vec2(.06711056,.00583715))));}
 ${crowdLight}
@@ -224,7 +235,10 @@ ${crowdLight}
   else if(code<2.5){c_=tone_.rgb*tone_.rgb;gloss_=1.;}
   else c_=code<3.5?SLOT(66).rgb:SLOT(67).rgb;
   diffuseColor.rgb=mix(c_,vec3(dot(c_,vec3(.2126,.7152,.0722))),.08*smoothstep(18.,75.,around.w))*SLOT(54).y;
-  vec3 lean_=normalize(slope_);{vec4 pl=SLOT(52);float s=sin(pl.w),c=cos(pl.w),f=sign(SLOT(53).w);vec3 n=vec3(lean_.x*s+lean_.z*c,lean_.y,f*(-lean_.x*c+lean_.z*s));
+  vec3 lean_=normalize(slope_);
+  // A sheet of hair that looks inwards is lit as the one above it.
+  if(code<.5&&cloth.b>.01){vec3 o=outward_();if(dot(lean_,o)<0.)lean_=-lean_;lean_=normalize(mix(lean_,o,.5*cloth.b));}
+  {vec4 pl=SLOT(52);float s=sin(pl.w),c=cos(pl.w),f=sign(SLOT(53).w);vec3 n=vec3(lean_.x*s+lean_.z*c,lean_.y,f*(-lean_.x*c+lean_.z*s));
    vec4 e0=SLOT(58),w0=SLOT(59),e1=SLOT(60),w1=SLOT(61),h0=SLOT(62);shut_=(1.-.75*hides(at_,n,e0.xyz,w0.xyz,.046))*(1.-.75*hides(at_,n,e1.xyz,w1.xyz,.046))*(1.-.5*hides(at_,n,h0.xyz,h0.xyz+vec3(0.,.02,0.),.105)*step(at_.y,h0.y-.06));}
   ahead_=smoothstep(.14,.34,at_.x)*smoothstep(-.02,.12,at_.y);`)
    .replace('#include <roughnessmap_fragment>',`float roughnessFactor=gloss_>.9?.16:mix(.88,.56,max(skin_,gloss_));${wet?'{float w_=SLOT(56).w*(.36+.64*clamp(lean_.y*1.4+.25,0.,1.));diffuseColor.rgb*=1.-.45*w_*(1.-.6*skin_);roughnessFactor*=1.-.4*w_;}':''}`)
