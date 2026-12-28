@@ -45,20 +45,66 @@ export function trees(){
  }
  return list
 }
-// Where the survey ends the canal goes on for another kilometre, a wall of old trees on either side of it.
-export const canal=[-31,32,-1640] as const
-export function avenue(){
- const r=rand(1668),list:(Omit<Plant,'y'>&{up?:number,on?:number})[]=[]
- for(let z=-708;z>canal[2]-40;z-=8.5+5*r())for(const s of [-1,1])for(const d of [58,71]){
-  if(r()<.06)continue
-  const h=17+7*r();list.push({kind:'olive',name:['beech1','oak2+','maple1+'][Math.floor(3*r())],x:s*(d+5*r()),z:z-6*r(),h,w:h*(.34+.08*r()),yaw:6.283*r(),tint:.78+.3*r()})
+// ---- what lies behind the survey, 700 to 2,900 metres ahead: the long canal with the basin where its arms cross it, the basin at
+// its far end, the green carpet between the groves and the garden front of the palace. OpenStreetMap (ODbL) has every edge
+// and every row of trees; how high things stand was read from a telephoto taken over the ring in the summer of 2024.
+// Behind 1,100 metres ours has only sky. So whatever is further than 760 is drawn nearer and smaller in one: from the ring it looks the same.
+const EYE=[0,6,20] as const
+export function seen(x:number,y:number,z:number):[number,number,number,number]{
+ const a=x-EYE[0],c=z-EYE[2],d=hypot(a,c),g=d<760?d:760+330*(1-Math.exp(-(d-760)/820)),k=g/d
+ return [EYE[0]+a*k,EYE[1]+(y-EYE[1])*k,EYE[2]+c*k,k]
+}
+const level=-6.6
+const along=(z:number,l:readonly (readonly [number,number])[])=>{let i=1;while(i<l.length-1&&z<l[i][0])i++;const [a,p]=l[i-1],[b,q]=l[i];return p+(q-p)*max(0,min(1,(z-a)/(b-a)))}
+const axis=(z:number)=>along(z,[[-632,5],[-1816,10.3],[-2300,11.9],[-2812,16]])
+// From here to there the water has these two edges, and at the end of the piece the other two if they differ.
+const reaches:readonly (readonly [number,number,number,number,number?,number?])[]=[[-553,-574,-73.5,82.5],[-574,-632,-73.7,82.8,-45.9,55.3],[-632,-700,-26,36],[-700,-1124,-25,37],[-1124,-1158,-53.6,67.9],[-1158,-1183,-80,94],[-1183,-1261,-466,604],[-1261,-1287,-80,94],[-1287,-1319,-53.3,68.4],[-1319,-1816,-22,40],[-1816,-1922,-47,69],[-1922,-1938,-20,42]]
+const climb=(z:number)=>along(z,[[-700,-5.9],[-1950,-5.9],[-2020,-4],[-2131,-2.7],[-2460,8.9],[-2560,15.4],[-2640,21],[-2700,25.5],[-2900,26]])
+export function canal(){
+ const v:number[]=[],i:number[]=[]
+ for(const [z0,z1,l,r] of reaches.slice(3)){const n=max(1,round((z0-z1)/45)),m=max(2,round((r-l)/60)),o=v.length/3
+  for(let j=0;j<=n;j++)for(let k=0;k<=m;k++){const [x,y,z]=seen(l+(r-l)*k/m,level,z0+(z1-z0)*j/n);v.push(x,y,z);if(j&&k){const a=o+j*(m+1)+k;i.push(a-m-2,a-1,a,a-m-2,a,a-m-1)}}}
+ return {v,i,free:[-150,162,-553] as [number,number,number],walls:[-54,65,-618,18] as [number,number,number,number]}
+}
+// The land beside and behind it: a kerb of stone, a lawn, the sanded walk, and then the floor of the woods.
+export function park(){
+ const p:number[]=[],c:number[]=[],i:number[]=[],stone=[.40,.38,.33],grass=[.155,.235,.055],sand=[.50,.43,.32],wood=[.045,.050,.026]
+ const strip=(z0:number,z1:number,edges:(z:number)=>readonly (readonly [number,readonly number[]])[],step=45)=>{
+  const n=max(1,round((z0-z1)/step))
+  for(let j=0;j<n;j++){const a=z0+(z1-z0)*j/n,b=z0+(z1-z0)*(j+1)/n,A=edges(a),B=edges(b)
+   for(let k=1;k<A.length;k++){const o=p.length/3,q=A[k][1];for(const [x,z] of [[A[k-1][0],a],[A[k][0],a],[B[k][0],b],[B[k-1][0],b]]){const [X,Y,Z]=seen(x,climb(z),z);p.push(X,Y,Z);c.push(...q)}i.push(o,o+1,o+2,o,o+2,o+3)}}
  }
-// The woods of the gardens on both sides of the lawn that climbs to the palace.
- // Whatever is further than 960 metres stands as large as it looks from here, at that distance (landmarks.ts).
- const k=960/2820
- for(let j=0;j<8;j++)for(let i=0;i<11;i++)for(const s of [-1,1]){
-  const h=26+8*r(),x=8+s*(60+i*21+11*r()),z=-2634+j*62+24*r(),y=24.5-j*3.1
-  list.push({kind:'olive',name:['beech1','oak2+','maple1+'][Math.floor(3*r())],x:x*k,z:z*k,on:1.7+(y-1.7)*k,h:h*k,w:h*k*(.44+.12*r()),yaw:6.283*r(),tint:.70+.28*r()})
+ for(const [z0,z1,l,r,l1=l,r1=r] of reaches){
+  const narrow=r-l<64,own=(s:1|-1)=>(z:number)=>{const t=(z-z0)/(z1-z0),e=s<0?l+(l1-l)*t:r+(r1-r)*t,w=z0>-600?[.7,19,22,60,200]:narrow?[.7,20,24.5,46,200]:[.7,5,9,40,200]
+   const row:(readonly [number,readonly number[]])[]=[[e,stone],[e+s*w[0],stone],[e+s*w[1],grass],[e+s*w[2],sand],[e+s*w[3],wood],[e+s*w[4],wood],[s*760,wood]]
+   return s<0?row.map((q,k)=>[row[row.length-1-k][0],k?row[row.length-k][1]:wood] as const):row}
+  strip(z0,z1,own(-1));strip(z0,z1,own(1))
+ }
+ const open=(l:[number,readonly number[]][])=>(z:number)=>l.map(([x,q])=>[x+axis(z),q] as const)
+ strip(-1938,-2020,open([[-740,wood],[-90,wood],[-70,sand],[70,grass],[90,sand],[740,wood]]));strip(-2020,-2131,open([[-740,wood],[-70,wood],[-34,grass],[34,sand],[70,grass],[740,wood]]))
+ strip(-2131,-2460,open([[-740,wood],[-27,wood],[-13.8,sand],[13.8,grass],[27,sand],[740,wood]]));strip(-2460,-2700,open([[-740,wood],[-60,grass],[-34,wood],[34,sand],[60,wood],[740,grass]]))
+ return {p,c,i}
+}
+export const gone=(x:number,z:number)=>z<-553&&abs(x-5)<152
+// Limes and planes, clipped to a wall seventeen metres high where they face the water, and grown woods behind them. A clipped
+// tree has leaves down to the grass, so its stem stands in the ground here.
+export function avenue(){
+ const r=rand(1668),list:(Omit<Plant,'y'>&{up?:number,on?:number})[]=[],names=['beech1','oak2+','maple1+','beech1']
+ const tree=(x:number,z:number,h:number,sunk:number,w:number,tint=.70+.24*r())=>{
+  const g=climb(z),[X,Y,Z,k]=seen(x,g-sunk,z),d=hypot(x,z),p={kind:'olive' as const,name:names[Math.floor(4*r())],x:X,z:Z,h:h*k,w:h*w*k,yaw:6.283*r(),tint,fade:1-Math.exp(-d*2.15e-5*3)}
+  list.push({...p,on:Y})}
+ const row=(l:readonly number[],step:number,h:number,sunk:number,w=.50)=>{for(let q=2;q<l.length;q+=2){const a=l[q-2],b=l[q-1],e=l[q]-a,f=l[q+1]-b,n=hypot(e,f);for(let s=step*r();s<n;s+=step*(.9+.2*r()))if(r()>.025)tree(a+e*s/n+.8*(r()-.5),b+f*s/n+.8*(r()-.5),h*(.94+.12*r()),sunk,w*(.92+.16*r()))}}
+ const fill=(x0:number,z0:number,x1:number,z1:number,n:number,h:number)=>{for(let q=0;q<n;q++)tree(x0+(x1-x0)*r(),z0+(z1-z0)*(q+r())/n,h*(.86+.28*r()),1.5,.46+.12*r(),.62+.26*r())}
+ for(const s of [-1,1]){const m=(...l:number[])=>l.map((v,q)=>q%2?v:s<0?v:10.6-v)
+  // Before the arms cross.
+  row(m(-49.8,-651,-48.7,-1099),6.2,21,3.6);row(m(-61.7,-664,-60.2,-1088),7.4,23,3);row(m(-132.4,-586.7,-99.6,-587.2,-61.5,-651),6.2,21,3.6);row(m(-143.3,-598.6,-106.4,-600,-71,-663),7.4,23,3)
+  const f=(a:number,b:number,c:number,d:number,n:number,h:number)=>fill(s<0?a:10.6-a,b,s<0?c:10.6-c,d,n,h)
+  f(-76,-672,-145,-752,26,27);f(-68,-770,-102,-1085,44,27);row(m(-76,-1099,-76.4,-1131,-103,-1158),7,20,3)
+  // Behind them, as far as the last basin.
+  row(m(-102,-1283,-75.7,-1309,-76.3,-1341,-47.7,-1342,-44.3,-1777),6.6,21,3.6);row(m(-58.5,-1356,-57.1,-1760),8,23,3);f(-66,-1360,-104,-1770,40,27)
+  f(-72,-1800,-128,-2040,30,24);f(-40,-2045,-105,-2125,14,21)
+  // The green carpet between its groves, and the woods below the terrace.
+  row(m(-20.5,-2131,-19.5,-2465),9,19,1);f(-28,-2135,-120,-2460,40,25);f(-38,-2470,-190,-2650,26,17)
  }
  return list
 }

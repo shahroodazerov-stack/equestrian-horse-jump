@@ -60,7 +60,7 @@ export const soil:Record<string,number[]>={
  vejer:[227,186,120],
  tokyo:[199,172,145],
  london:[223,180,151],
- versailles:[169,166,164],
+ versailles:[197,197,197],
  chantilly:[218,183,136],
  shanghai:[186,166,147],
  rio:[239,207,166],

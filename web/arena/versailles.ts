@@ -11,13 +11,14 @@ import {live} from './lived'
 import {pool} from './masonry'
 import {Print} from './parts'
 import type {Setting} from './places'
+import {hazed,type Mark} from '../landmarks'
 import type {Built,Stage} from './real/stage'
 import {flagpoles} from './real/poles'
 import {walk} from './real/terrace'
 import {Tiers,alu,black,galv,night} from './real/tiers'
 import {paint,settle} from './surfaces'
 import {Cloths} from './versailles-cloth'
-import {avenue,box,canal,deck,edge,far,ground,half,near,rise,screens,trees} from './versailles-plan'
+import {avenue,box,canal,deck,edge,far,gone,ground,half,near,park,rise,screens,seen,trees} from './versailles-plan'
 
 const {PI,abs,floor,hypot,max,min,round,sin,cos}=Math
 const NAVY=0x2b4a7c
@@ -122,7 +123,7 @@ function* whole({sc,root,site,floor:ring,low,guests}:Stage,stage:Stage):Generato
   // In the gap at the top the places of the reporters, under a roof of the same cloth.
   const Y=y[43]+.1,o=z[43];t.b.quad(paint('timber',0x4a4744),[1.6,Y,o],[11.2,Y,o],[11.2,Y,Z(49)],[1.6,Y,Z(49)]);for(const x of [1.8,6.4,11])for(const q of [o-.2,Z(49)+.2])t.b.pipe(galv(),[[x,Y,q],[x,Y+2.5,q]],.035,4);t.b.slab(paint('canvas',0x1b7f8e),6.4,Y+2.6,(o+Z(49))/2,9.9,.16,6.2)
   t.b.slab(paint('fibre',0x20262b),6.4,Y+.75,o-.9,9,.06,.7);for(let i=0;i<9;i++){t.b.slab(black(),2.4+i*1,Y+.98,o-.85,.5,.34,.05);t.person(2.4+i,Y,o-1.7,true)}
-  flagpoles(b,print,Array.from({length:34},(_,i)=>t.world([i<17?-35.8+i*2.28:12+(i-17)*1.62,y[49],Z(49)-.1])),{r,low})
+  flagpoles(b,print,Array.from({length:34},(_,i)=>t.world([i<17?-35.8+i*2.28:12+(i-17)*1.62,y[49],Z(49)-.1])),{r,low,h:6.6,w:1.7,limp:.85})
  }
  yield
  for(const s of [left,right,t]){s.end();yield}
@@ -168,10 +169,18 @@ function* whole({sc,root,site,floor:ring,low,guests}:Stage,stage:Stage):Generato
   const pale=paint('timber',0x9a7d55),line:[number,number][]=[[-58,-94],[-44,-97],[44,-99],[58,-94]];for(let i=1;i<line.length;i++){const [a,c]=line[i-1],[e,g]=line[i],l=hypot(e-a,g-c),n=round(l/(low?.7:.17));for(let k=0;k<n;k++){const x=a+(e-a)*k/n,z=c+(g-c)*k/n,y=rise(x,z),h=1.05+.12*r();b.bar(pale,[x,y,z],[x+.03*(r()-.5),y+h,z],low?.09:.05,.02,false)}}
  }
  yield
+ behind(sc)
  const frame=group(root);b.into(frame);settle(frame,{cell:70})
  cloth.into(group(sc));print.into(group(sc),'Flags of the nations')
  return built
 }
 const lawn_=-1.45
+// The land along the canal as far as the palace, in one piece.
+function behind(sc:T.Object3D){
+ const {p,c,i}=park(),g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(i);g.computeVertexNormals()
+ const m=hazed(new T.MeshStandardMaterial({vertexColors:true,roughness:1,side:T.DoubleSide}),7,.75),o=new T.Mesh(g,m);o.name='Park along the canal';o.frustumCulled=false;sc.add(o)
+}
 const inner=(x:number,z:number)=>x>box[0]&&x<box[2]&&z>box[1]&&z<box[3]
-export const versailles:Setting={fair:null,whole:s=>whole(s,s),land:{canal,plants:[...trees().map(p=>({...p,up:rise(p.x,p.z)})),...avenue()],keep:(x,z,h)=>h>0?hypot(x,z)<520:!inner(x,z)}}
+// The garden front, 2,870 metres from the ring, on its terrace over the park.
+const palace=(m:Mark):Mark=>{const x=16,y=23,z=-2812,[X,Y,Z,k]=seen(x,y,z);return {...m,x:X,y:Y,z:Z,s:1,k_:k,murk:5}}
+export const versailles:Setting={fair:null,whole:s=>whole(s,s),land:{canal:canal(),mark:m=>m.k==='chateau'?palace(m):m,plants:[...trees().map(p=>({...p,up:rise(p.x,p.z)})),...avenue()],keep:(x,z,h)=>h>0?hypot(x,z)<440:!inner(x,z)&&!gone(x,z)}}

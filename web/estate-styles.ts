@@ -16,8 +16,9 @@ export type Region={grand?:number,house:Partial<Style>,block:Partial<Style>,offi
  shutter?:number,spires?:number,woods:string,lawn:number,field:number,earth:number,paving:number,stripes?:boolean,tufts?:boolean,crag?:number,cliffs?:boolean,fair?:Fair|null,beach?:boolean,parasols?:number[],hut_?:number,surf?:number,chop?:number,fall?:number,deep?:number,shallow?:number,scans:{turf?:T.Texture,relief?:T.Texture},
  // What a place of its own clears away, and the trees it plants instead. See arena/places.ts.
  keep?:(x:number,z:number,h:number)=>boolean,plants?:(Omit<Plant,'y'>&{up?:number,on?:number})[],town?:(b:Building,far:boolean)=>Building|undefined,built?:Building[],mark?:(m:Mark)=>Mark|undefined,quay?:number,
- // Water that leaves the survey ahead goes on as one straight piece, from x to x as far as z. Beyond the other edges is land.
- canal?:readonly [number,number,number],
+ // Water that leaves the survey ahead goes on in these triangles, and the place brings the land beside it, `free` from x to x beyond z. walls: the trees that
+ // the water shows, left and right of it, where they begin and how high they stand over it. Beyond the other edges is land.
+ canal?:{v:number[],i:number[],free:[number,number,number],walls:[number,number,number,number]},
  // A town of its own architecture, see web/skyline/city.ts. The water shows it.
  city?:CityPlan}
 const brick=0,stock=1,render=2,ashlar=3,concrete=4,boards=5,sheet=6,clay=7,slate=8,gravel=9,limestone=10
