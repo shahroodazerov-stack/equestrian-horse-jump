@@ -95,7 +95,7 @@ export function loadPlate(id:number){
  if(plates.has(id)||typeof Image==='undefined')return Promise.resolve()
  return new Promise<void>(done=>{
   const img=new Image()
-  img.onload=()=>{if(img.naturalWidth===plateWidth&&img.naturalHeight===plateHeight){plates.set(+id,img);coming(img,img.src,{levels:false})}done()}
+  img.onload=()=>{if(img.naturalWidth===plateWidth&&img.naturalHeight===plateHeight)plates.set(+id,img);done()}
   img.onerror=()=>done()
   img.src='./sky/'+id+'.webp'
  })
@@ -232,7 +232,7 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
 const shown=new WeakMap<HTMLImageElement,T.Texture>()
 export const plateMap=(p:Plate)=>{
  const was=shown.get(p.image),url='./sky/'+p.id+'.webp',ready=(t:T.Texture)=>squeezes()?squeeze(t):decoded(t,url);if(was)return ready(was)
- const map=new T.Texture(p.image);shown.set(p.image,map)
+ const map=new T.Texture(p.image);shown.set(p.image,map);coming(p.image,url,{levels:false})
  map.colorSpace=T.NoColorSpace;map.wrapS=T.RepeatWrapping;map.wrapT=T.ClampToEdgeWrapping
  map.minFilter=T.LinearFilter;map.magFilter=T.LinearFilter;map.generateMipmaps=false;map.needsUpdate=true
  return ready(map)
