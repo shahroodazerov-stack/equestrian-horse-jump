@@ -17,12 +17,14 @@ const shapes:readonly Rib[][]=[
 // What stands on a field in the south of France, by share: white, black, the greys, then blue, red, green and sand.
 const coats=[0xd9dad8,0x14161a,0x4b5055,0x8b9092,0xb9bcba,0x1c2b45,0x6e1a1c,0x23352b,0xa99a80,0x2f3338]
 const share=[.20,.38,.55,.68,.78,.86,.90,.93,.96,1]
+// Where a bonnet runs out into nothing or a hub is a point, a panel has a corner twice: such a triangle is left out.
+const area=(a:readonly number[],b:readonly number[],c:readonly number[])=>{const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];return (u[1]*v[2]-u[2]*v[1])**2+(u[2]*v[0]-u[0]*v[2])**2+(u[0]*v[1]-u[1]*v[0])**2}
 export function cars(s:Stage,list:readonly Parked[],y=0){
  const P:number[]=[],C:number[]=[],R:number[]=[],I:number[]=[],hue=new T.Color()
  for(const [i,q] of list.entries()){
   const kind=q.kind??[0,1,1,0,1,2,0,1][floor(lot([i,q.x,3])*8)],ribs=shapes[kind],a=q.yaw+.05*(lot([i,1,1])-.5),sa=sin(a),ca=cos(a),long=.94+.12*lot([i,2,2]),pick=lot([i,q.z,5]),ink=q.tone??(kind===2&&pick<.7?0xd9dad8:coats[share.findIndex(v=>pick<v)]),Y=q.y??y
   const at=(x:number,h:number,w:number):[number,number,number]=>[q.x+x*long*sa+w*ca,Y+h,q.z+x*long*ca-w*sa]
-  const quad=(p:[number,number,number][],colour:number,rough:number,t=1)=>{const n=P.length/3;hue.set(colour);for(const v of p){P.push(...v);C.push(hue.r*t,hue.g*t,hue.b*t);R.push(rough)}I.push(n,n+2,n+1,n,n+3,n+2)}
+  const quad=(p:[number,number,number][],colour:number,rough:number,t=1)=>{const n=P.length/3;hue.set(colour);for(const v of p){P.push(...v);C.push(hue.r*t,hue.g*t,hue.b*t);R.push(rough)}for(const [a,b,c] of [[0,2,1],[0,3,2]])if(area(p[a],p[b],p[c])>1e-9)I.push(n+a,n+b,n+c)}
   const glass=0x10161a,rubber=0x0e0f10
   for(let j=0;j+1<ribs.length;j++){const [x0,f0,b0,t0,w0,r0]=ribs[j],[x1,f1,b1,t1,w1,r1]=ribs[j+1],roofed=t0-b0>.25&&t1-b1>.25,pane=t0-b0>.25||t1-b1>.25
    for(const e of [-1,1] as const){const side=(A:[number,number,number][],m:number,rough:number,t=1)=>quad(e>0?A:[...A].reverse(),m,rough,t)

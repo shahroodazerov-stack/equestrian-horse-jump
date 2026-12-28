@@ -15,6 +15,7 @@ import {gears} from '../web/arena/real/gears'
 import {lorries} from '../web/arena/real/lots'
 import {decorateWing,filler,marker,wingStyle} from '../web/wings'
 import {aqueductPanel,coping} from '../web/aqueduct'
+import {flagUp,shows} from '../web/arena/real/jumps'
 import {fall,polePose} from '../web/impacts'
 await backlot()
 // Athens has a design of its own for almost every fence. They were made for the courses it had
@@ -43,7 +44,7 @@ const check=(root:T.Group,fn:(x:number,y:number,z:number)=>void)=>{
 }
 assert.equal(wingStyle(intro,gate([0,0],[0,1])),'')
 assert.equal(wingStyle({...intro,mode:2},intro.g[1]),'')
-// The wings of the real shows are pictures, some of them a metre and a half wide.
+// The wings of the real shows are pictures, some of them a metre and a half wide, and so are those built after photographs of one show.
 for(const [site,stop] of stops.entries())for(const track of coursesAt(site))for(const sand of [false,true]){
  const c=visit(track,site,0,sand),source=JSON.stringify(c)
  const first=c.g.find(g=>g.k===1)!
@@ -67,8 +68,8 @@ for(const [site,stop] of stops.entries())for(const track of coursesAt(site))for(
     bake(p,true)
     const n=check(local,(x,y)=>{
      const outside=x*side-g.w/2
-     assert.ok(outside>.022&&outside<(lorries[site]?1.52:own?1.265:1.2),key+' wing horizontal '+outside)
-     assert.ok(y>=-.001&&y<h+(own&&outside>.57?.75:.045),key+' wing vertical '+y+' at '+outside)
+     assert.ok(outside>.022&&outside<(shows[site]?1.6:lorries[site]?1.52:own?1.265:1.2),key+' wing horizontal '+outside)
+     assert.ok(y>=-.001&&y<h+(own&&outside>.57?.75:.045+(own?flagUp(own):0)),key+' wing vertical '+y+' at '+outside)
     })
     assert.ok(n>50,key+' missing wing')
     wings++
