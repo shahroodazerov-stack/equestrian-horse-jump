@@ -47,8 +47,9 @@ export type Guest=Person&{sheet:'seated'|'standing'|'rail',cloth:number,mirror:b
  weave?:number,alt?:number,
  // On the way to a seat (crowd-ways.ts): how far they sit already, how much they duck past knees, and who sits with the back to them.
  sits?:number,ducks?:number,leads?:boolean,
- // What they are busy with, both hands on it (crowd-tasks.ts).
- does?:Does}
+ // What they are busy with, both hands on it (crowd-tasks.ts). For those who lift a pole: seconds since they
+ // stood before it, how high the cup is and how high the pole lay.
+ does?:Does,doing?:number,high?:number,lies?:number}
 // The seats that nobody has taken, for those who come late and for what lies on them.
 export const emptySeats=new WeakMap<Guest[],Person[]>()
 const place=(p:Person)=>(Math.imul(round(p.x*20),73856093)^Math.imul(round(p.y*20),19349663)^Math.imul(round(p.z*20),83492791))|0

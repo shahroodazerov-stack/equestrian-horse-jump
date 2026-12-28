@@ -366,7 +366,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
  const task=doing(),builds=frames.map(f=>buildOf(f.joints,(f as Frame).floor))
  // How far to the right of him the horse is, as one with a lens follows it. Once it is behind his back he lets it go.
  const follows=(p:Guest)=>{const a=atan2(sin(p.yaw)*(state.z-p.z)-cos(p.yaw)*(state.x-p.x),(state.x-p.x)*sin(p.yaw)+(state.z-p.z)*cos(p.yaw)),k=min(1,max(0,(PI-abs(a))/.9));return a*k*k*(3-2*k)}
- const busy_=(i:number,now:number,mirror:boolean)=>does(crew[i].does!,now,crew[i].phase,builds[own[i]],task,follows(crew[i]),mirror)
+ const busy_=(i:number,now:number,mirror:boolean)=>does(crew[i].does!,now,crew[i].phase,builds[own[i]],task,follows(crew[i]),mirror,crew[i].doing,crew[i].high,crew[i].lies)
  const pose=(slot:number,i:number,far:number,k:number,edge:number,band:number)=>{
   const n=nature[i],p=crew[i],q=frames[own[i]],scan_=(q as ScanFrame).fit?q as ScanFrame:undefined,rises=(q as Frame).rises,flip=p.mirror?-1:1,free=Math.min(1,max(0,(edge-band-far)/3)),m_=state.mood!,now=state.now
   o.forth=o.parted=o.shout=o.dip=o.air=o.heel=o.shift=o.rock=0;const goes=p.walk?p.going??0:0;const L_=q.joints,long=goes>0?(hypot(L_[66]-L_[60],L_[67]-L_[61],L_[68]-L_[62])+hypot(L_[72]-L_[66],L_[73]-L_[67],L_[74]-L_[68]))/legsOf:1;if(goes>0){if(p.climb)climb(gait,p.step!,p.phase,p.climb.rise,p.climb.row/long/p.size);else if(p.two){
@@ -424,6 +424,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
   f[e+ask.arm]=arm(0);f[e+ask.arm+1]=arm(1);f[e+ask.close]=near_(-flip>0?n.room[1]:n.room[0]);f[e+ask.close+1]=near_(flip>0?n.room[1]:n.room[0])
   f[e+ask.aim]=aim-held(.75*real[4],.65)*at_ease*flip;f[e+ask.pull]=min(1,reach)*(1-own__);f[e+ask.eager]=min(1,1.7*reach)*(1-own__);f[e+ask.look]=o.look;f[e+ask.looks]=o.yaw*flip+turned
   f[e+ask.tied]=tied;f[e+ask.still]=1-.85*max(tied,min(1,paper));f[e+ask.gap]=gap;f[e+ask.y]=p.y;f[e+ask.size]=p.size;f[e+ask.free]=free;f[e+ask.pitch]=o.pitch+held(.55*real[5],.24)*at_ease;f[e+ask.tip]=held(.6*real[6],.16)*at_ease*flip+(hands?hands.tip:0)
+  if(hands)f[e+ask.swing]+=hands.swing
   f[e+ask.wrapped]=wrapped[i]?1:0;f[e+ask.low]=(.10+.14*(p.phase*8.17%1))*slack;f[e+ask.sunk]=1-(.10+.10*(p.phase*2.39%1))*slack
   f[e+ask.goes]=goes>0?goes*(1-.35*(p.ducks??0)):0
   if(goes>0){const arms=swings||p.sheet==='seated'&&p.sits!==undefined?1:0;for(let k=0;k<10;k++)f[e+ask.walk+k]=gait[k]*(k%5<3?1:arms);f[e+ask.swing]-=.6*gait[10]*goes;f[e+ask.shoulders]-=(gait[11]-.6*gait[10])*goes}
