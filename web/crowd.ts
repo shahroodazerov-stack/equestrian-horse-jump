@@ -367,7 +367,7 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  const placed=new Set(people.filter(p=>p.stand&&p.who!==undefined).map(p=>p.x+','+p.z)),shower=showerOf(course),asked=invite(people,course,shower?shower.during?.45:.95:0);let list=[...asked,...passing(course,shower?.during?.3:1),...galleryPeople(course,asked,low)];const field=course?.mode===2?fieldPeople(course,list,low,solid):undefined;if(field){list.push(...field.people);if(!low)jobs.push(...field.walkers.filter(hasFigure));if(field.things.length)sc.add(fieldThings(field.things,(x,z)=>heightOn(course!,x,-z)))}
  // Whoever comes late, fetches something to drink or takes a child by the hand, and what lies on the empty seats.
  const come=comers(people.filter(p=>!p.stand),list,course);list=come.list;const goers=low?[]:come.walkers.filter(hasFigure)
- const tools=kit(jobs,course,shower?[]:leftOnSeats(emptySeats.get(asked)??[],list,course));if(tools)sc.add(tools)
+ const about_=kit(jobs,course,shower?[]:leftOnSeats(emptySeats.get(asked)??[],list,course));if(about_)sc.add(about_)
  const live=calm(),fixed=!!sc.getObjectByName('Distant shadow'),seat=stops[course?.circuit?.site??0].seat,tint=new T.Color(seat)
  // For the photographer of the career, who does not want them before his lens.
  const afoot=[...jobs,...list].filter(p=>p.y<.4&&p.y>-5),within=(p:Person)=>inside(floorOf(course),p.x,p.z)>-1
@@ -404,11 +404,12 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  if(!low){const parked=prams(list);if(parked)sc.add(parked)}
  const soul=feel(course),worn:{seat(lines:number,who:(row:number)=>number):void}[]=wet?[wet]:[],close=figures(sc,list,live,low?0:near.most,wet,jobs,indoors(course),worn)
  if(close)seen.stage=close.stage
+ const holding=close&&tools(jobs,close.toolOf);if(holding)sc.add(holding.mesh)
  const hatted=low?undefined:hats(sc,[...list,...jobs],course,low,live,acting,neckTable,seen);if(hatted)worn.push(hatted)
  const farewell=linen(sc,[...list,...jobs],course,low,live,acting,seen);if(farewell)worn.push(farewell)
  // `guests` are those who really came.
  return Object.assign((s:Float32Array,touchdown=Infinity)=>{
-  const m=soul.read(s,touchdown),done=!!course&&s[19]<0&&s[24]===course.g.length-1&&Number.isFinite(touchdown);round.over=done?touchdown-1.4:-1;round.down=i=>!!s[64+i];farewell?.wave(m.time);close?.feel(s,m);wet?.read(s)
+  const m=soul.read(s,touchdown),done=!!course&&s[19]<0&&s[24]===course.g.length-1&&Number.isFinite(touchdown);round.over=done?touchdown-1.4:-1;round.down=i=>!!s[64+i];farewell?.wave(m.time);close?.feel(s,m);holding?.move();wet?.read(s)
   round.pair=-s[2];live.ride.value.set(m.eyes[0],s[0]/120,m.eyes[1],Math.min(99,m.sees));live.waves.value.set(m.waves.x,m.waves.z,Math.min(99,m.waves.age),m.waves.power);live.wide.value=m.gasp.reach;live.ola.value=m.ola;live.goes.value.set(m.waves.dx,m.waves.dz,m.sits)
   live.mood.value.set(m.hush,m.breath,m.roar,m.polite);live.given.value.set(m.claps,m.stands,m.rose,m.time);live.cares.value.set(m.stake,m.share,m.spread,m.lead);live.board.value.set(m.board.x,m.board.z,m.board.age,m.board.power)
   live.stir.value.set(m.stir.x,m.stir.z,m.stir.age,answerOf(m));live.ebbing.value=m.stir.left
