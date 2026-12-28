@@ -57,9 +57,9 @@ const tone:Record<string,number>={monaco:.60}
 // behind the town is 100, 121, 153 in the light and 65, 86, 116 in the shade (0179 of the show's gallery).
 const summer:Record<string,number>={monaco:4}
 // Air that carries dust and salt from the strait is grey and a little yellow, not blue: how much of the blue is left in it.
-const dusty:Record<string,number>={vejer:.28,athens:.45}
+const dusty:Record<string,number>={vejer:.28,athens:.6}
 // Hills under low scrub have no bare ribs: how much of the measured slope counts for the light on them, and what they are dyed with.
-const scrubby:Record<string,readonly [slope:number,r:number,g:number,b:number]>={athens:[.42,1.16,1.02,.80]}
+const scrubby:Record<string,readonly [slope:number,r:number,g:number,b:number]>={athens:[.42,1.14,1.12,.98]}
 export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:boolean){
  const site=c.circuit?.site??0,open=c.land?biomes[c.land]:undefined,free=open?undefined:views[stops[site].place??''],found=land.get(open?open.horizon??'':stops[site].place??''),shrub=open?undefined:scrubby[stops[site].place??'']
  if(!found)return false
@@ -103,6 +103,10 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
     vec3 f=textureGrad(slope,at,dx${open?'*1.7':''},dy${open?'*1.7':''}).rgb;
     vec3 albedo=pow(c.rgb,vec3(2.2))*${((open?1:tone[stops[site].place??'']??1)/1.6).toFixed(4)}${open?.dye?`*vec3(${open.dye.map(v=>v.toFixed(2)).join(',')})`:shrub?`*vec3(${shrub.slice(1).map(v=>v.toFixed(2)).join()})`:''},N=vec3(f.x*2.-1.,0.,f.y*2.-1.)${open?'*.8':shrub?'*'+shrub[0].toFixed(2):''};N.y=sqrt(max(.02,1.-dot(N.xz,N.xz)));
     float far_=200.*pow(500.,f.z);
+    ${shrub?`// Bushes, each by itself on the pale ground, thicker in the hollows. Two or three dots wide at the distance of the nearest slope.
+    {vec2 q=vec2(turn*6.2831853,atan(ray.y/flat_)*1.5)*mat2(.87,.5,-.5,.87)*250.;float w=fwidth(q.y),thick=.62-.35*smoothstep(.02,.20,dot(albedo,vec3(.3,.6,.1)))+.16*sin(q.x*.13)*sin(q.y*.17+q.x*.05);
+     for(int k=0;k<2;k++){vec2 i=floor(q),h=fract(sin(vec2(dot(i,vec2(127.1,311.7)),dot(i,vec2(269.5,183.3))))*43758.5453),o=fract(q)-.5-.5*(h-.5);
+      albedo*=mix(vec3(1.),vec3(.52,.60,.48),smoothstep(.40,.16,length(o))*step(1.-thick,fract(h.x*7.3+h.y*3.1))*clamp(1.6-w*1.4,.25,1.));q=q*1.73+17.;}}`:''}
     // The mean of a lit and a shaded half never falls quite to nothing.
     float face=dot(N,sun);face=face>0.?face:0.;
     ${open?'':'face=mix(face,clamp(.25+.75*face+2.1*(clump-.5),0.,1.)*(.35+.65*smoothstep(-.1,.5,face+.3)),grown);albedo*=mix(1.,.52+.96*clump,grown);'}
@@ -125,7 +129,7 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
      float crowd=.5+.5*sin(a*.21+1.)*sin(a*.083+2.);crowd*=.5+.5*sin(a*1.7+3.*sin(a*.6));float p=${c.circuit?.site===6?'/* Monaco climbs its mountain: rows of lamps up to the last terrace. */.62*mix(crowd,1.,.35)*exp(-max(0.,el-4.)*.34)*smoothstep(420.,900.,far_)':'.34*crowd*exp(-max(0.,el-.4)*.42)*smoothstep(700.,1500.,far_)'}*smoothstep(-.5,-.1,el);
      vec2 at_=(o-vec2(r2-.5,fract(r1*7.)-.5)*.6)*vec2(.11,.09);float px=length(vec2(length(gx),length(gy)))/flat_*57.3;float s=max(.006,px*.55);
      towns=step(1.-p,r1)*exp(-dot(at_,at_)/(s*s))*mix(vec3(1.5,.86,.36),vec3(1.1,1.1,1.),step(.8,r2))*(.4+.9*r2)*min(1.,.011/s)${last?'*.4':''};}`:''}
-    vec3 sum_=lit*through+veil*(1.-through)+towns;${rig.dusk?'// Under a mauve sky the far slopes are slate, not blue.\n    sum_=mix(sum_,dot(sum_,vec3(.2126,.7152,.0722))*vec3(1.06,.97,1.10),.62)*.80;':''}
+    vec3 sum_=lit*through+veil*(1.-through)+towns;${rig.dusk?`// Under a mauve sky the far slopes are slate, not blue.\n    sum_=mix(sum_,dot(sum_,vec3(.2126,.7152,.0722))*vec3(1.06,.97,1.10),${shrub?.18:.62})*.80;`:''}
     gl_FragColor=vec4(sum_,c.a);
     #include <colorspace_fragment>
    }`})
