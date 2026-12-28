@@ -1,7 +1,8 @@
 // HOW LONG A PLAYER WAITS ON WINDOWS, from the start of the program to the first ride, to the first page
 // and into a ring. The same build, once with Microsoft's compiler alone and once with the shaders finished.
 //   npx tsx tools/windows/first-minute.mjs PROGRAM --store=STORE [--place=5] [--sandbox] [--only=before|after]
-// PROGRAM is Electron for Windows, unpacked, STORE what finished-shaders.mjs made. On Linux it runs in Wine.
+// PROGRAM is Electron for Windows, unpacked, STORE what finished-shaders.mjs made. A shader that was missing is
+// put with the others there, and is finished the next time. On Linux it runs in Wine.
 // There is no graphics card here, so the calls that draw are taken out of the page: what is left is
 // files, script and shaders, which is what loading is made of. A player's processor is faster than ours,
 // and the driver of a real card has some work of its own that does not show here.
@@ -19,23 +20,27 @@ async function measure(which){
  // Both go through our file, so that both are counted. Without a vault it only hands on.
  renameSync(join(at,'d3dcompiler_47.dll'),join(at,'d3dcompiler_ms.dll'));cpSync(join(named('store'),'ready/d3dcompiler_47.dll'),join(at,'d3dcompiler_47.dll'))
  if(which==='after')cpSync(join(named('store'),'ready/shaders.vault'),join(at,'shaders.vault'))
- const child=start(join(at,'electron.exe'),[...words.includes('--sandbox')?[]:['--no-sandbox'],...process.platform==='win32'?[]:['--disable-gpu-compositing'],'--remote-debugging-port='+port,z(join(root,'desktop')),'--game='+z(named('game',join(root,'dist')))],{env:{...env(home),STRIDE_DATA:z(data),WINEDLLOVERRIDES:'d3dcompiler_47=n;mscoree,mshtml=',SHOWJUMPER_SHADER_LOG:z(log)},stdio:'ignore'})
+ const child=start(join(at,'electron.exe'),[...words.includes('--sandbox')?[]:['--no-sandbox'],...process.platform==='win32'?[]:['--disable-gpu-compositing'],'--remote-debugging-port='+port,z(join(root,'desktop')),'--game='+z(named('game',join(root,'dist')))],{env:{...env(home),STRIDE_DATA:z(data),WINEDLLOVERRIDES:'d3dcompiler_47=n;mscoree,mshtml=',SHOWJUMPER_SHADER_LOG:z(log),...which==='after'?{SHOWJUMPER_SHADER_TAKE:z(resolve(named('store'),'taken'))}:{}},stdio:'ignore'})
  const times=[]
  try{
   let browser;for(let i=0;!browser&&i<300;i++){await wait(200);browser=await chromium.connectOverCDP('http://127.0.0.1:'+port).catch(()=>undefined)}
   if(!browser)throw Error('The program did not start')
   const context=browser.contexts()[0],page=context.pages()[0]??await context.waitForEvent('page');page.setDefaultTimeout(1200000)
-  await context.addInitScript(()=>{const G=WebGL2RenderingContext.prototype,ask=G.getParameter;for(const n of ['drawArrays','drawElements','drawRangeElements','drawArraysInstanced','drawElementsInstanced'])G[n]=()=>{};G.getParameter=function(n){return n===37446?'ANGLE (NVIDIA GeForce RTX 3060 Direct3D11)':ask.call(this,n)}})
+  await context.addInitScript(()=>{const made=window.madeContexts=[],get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(...a){const c=get.apply(this,a);if(c instanceof WebGL2RenderingContext&&!made.includes(c))made.push(c);return c};const G=WebGL2RenderingContext.prototype,ask=G.getParameter;for(const n of ['drawArrays','drawElements','drawRangeElements','drawArraysInstanced','drawElementsInstanced'])G[n]=()=>{};G.getParameter=function(n){return n===37446?'ANGLE (NVIDIA GeForce RTX 3060 Direct3D11)':ask.call(this,n)}})
   const from=Date.now();await page.reload()
-  const told=(what,since)=>times.push([what,(Date.now()-since)/1000]),until=f=>page.waitForFunction(f,undefined,{polling:100})
-  await until(()=>{const t=document.body?.innerText??'';return /Start riding/.test(t)&&!/Loading/.test(t)});told('to the first ride',from)
+  // The page is ahead of the graphics: it says that it is ready while the shaders still wait their turn. One pixel
+  // read back comes only when all before it is done, and somebody sees a picture when that takes no time any more.
+  const seen=async()=>{for(let calm=0;calm<4;){const took=await page.evaluate(async()=>{const from=performance.now();for(const g of window.madeContexts)if(!g.isContextLost())g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,new Uint8Array(4));await new Promise(go=>requestAnimationFrame(()=>requestAnimationFrame(go)));return performance.now()-from});calm=took<400?calm+1:0;await wait(150)}}
+  const told=async(what,since)=>{await seen();times.push([what,(Date.now()-since)/1000])},until=f=>page.waitForFunction(f,undefined,{polling:100})
+  await until(()=>{const t=document.body?.innerText??'';return /Start riding/.test(t)&&!/Loading/.test(t)});await told('to the first ride',from)
   await page.evaluate(()=>localStorage.setItem('last-stride-first','1'));const again=Date.now();await page.reload()
-  await page.waitForSelector('.home');await until(()=>!/Loading/.test(document.body.innerText));told('to the first page, started again',again)
+  await page.waitForSelector('.home');await until(()=>!/Loading/.test(document.body.innerText));await told('to the first page, started again',again)
   const press=async act=>{await page.evaluate(a=>{const b=document.createElement('button');b.dataset.act=a;b.hidden=true;document.getElementById('ui').append(b);b.click();b.remove()},act);await wait(300)}
   await press('circuit');await press('city'+place);const ring=Date.now();await press('enterGP')
   // Somebody who wants to ride presses as soon as the page is there, and once more if nothing happens.
   for(let i=0;i<20&&!await page.evaluate(()=>!!document.getElementById('hud')||/Loading/.test(document.body.innerText));i++){await press('before-ride');await wait(700)}
-  await until(()=>!!document.getElementById('hud')&&!document.getElementById('preparing')&&!/Loading/.test(document.body.innerText));told('from Ride to riding in ring '+place,ring)
+  // The frame of the page is there long before the ring. The film of the round begins with its name and height.
+  await until(()=>/\d\.\d\d m\b|\bFaults\b/.test(document.body.innerText)&&!document.getElementById('preparing')&&!/Loading/.test(document.body.innerText));await told('from Ride to riding in ring '+place,ring)
   await browser.close().catch(()=>{})
  }finally{child.kill();await end(home)}
  const all=readFileSync(log,'utf8').split(/\r?\n/).map(l=>l.split(' ')).filter(l=>l.length>4),sum=what=>[all.filter(l=>l[0]===what).length,all.filter(l=>l[0]===what).reduce((n,l)=>n+ +l[4],0)/1000]

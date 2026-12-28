@@ -1,5 +1,5 @@
 // WALKS THE REAL WINDOWS PROGRAM THROUGH THE WHOLE GAME AND TAKES DOWN EVERY SHADER IT ASKS FOR.
-//   npx tsx tools/windows/shader-tour.mjs PROGRAM TAKEN [--quality=3,2,1] [--card=nvidia,amd,intel] [--only=paris,yard]
+//   npx tsx tools/windows/shader-tour.mjs PROGRAM TAKEN [--quality=3,2,1] [--card=nvidia,amd,intel] [--only=paris,yard] [--part=2/8]
 // PROGRAM is Electron for Windows, unpacked, TAKEN the folder for the texts (tools/windows/finished-shaders.mjs
 // does all of it in one go). The game is the one in dist/. It runs in Wine, on the same Direct3D road as on
 // a player's machine, with engine/stream/windows/recorder.cpp in the place of Microsoft's compiler.
@@ -20,8 +20,11 @@ if(!program||!taken)throw Error('npx tsx tools/windows/shader-tour.mjs PROGRAM T
 const root=resolve(import.meta.dirname,'../..'),out=resolve(taken),many=()=>readdirSync(out).filter(f=>f.endsWith('.hlsl')).length
 mkdirSync(out,{recursive:true})
 const only=named('only'),wants=name=>!only||only.some(o=>name.toLowerCase().replaceAll(' ','-').includes(o)),qualities=(named('quality')??['3','2','1']).map(Number),port=+(named('port')?.[0]??9410)
+// `--part=2/8` takes every eighth stop, beginning with the second, so that eight machines share the walk.
+const [part,parts]=(named('part')?.[0]??'1/1').split('/').map(Number);let place=0
 const pause=ms=>new Promise(go=>setTimeout(go,ms))
 async function walk(card,quality){
+ place=0
  const home=join(tmpdir(),`shader-tour-${port}`),data=join(home,'data');rmSync(data,{recursive:true,force:true})
  await begin(home,cards[card]??[0x1414,0x8c])
  const child=start(join(program,'electron.exe'),['--no-sandbox','--disable-gpu-compositing','--remote-debugging-port='+port,z(join(root,'desktop')),'--game='+z(join(root,'dist'))],{env:{...env(home),STRIDE_DATA:z(data),SHOWJUMPER_SHADER_TAKE:z(out),WINEDLLOVERRIDES:'d3dcompiler_47=n;mscoree,mshtml='},stdio:process.env.SAY?'inherit':'ignore'});child.on('exit',code=>console.log('  the program ended, '+code))
@@ -36,7 +39,7 @@ async function walk(card,quality){
   const press=async act=>{await page.evaluate(a=>{const b=document.createElement('button');b.dataset.act=a;b.hidden=true;document.getElementById('ui').append(b);b.click();b.remove()},act);await pause(350)}
   const tell=(what,from,n)=>console.log(`${card} ${quality} ${what.padEnd(24)} ${String(many()-n).padStart(4)} new, ${many()} in all, ${((Date.now()-from)/1000).toFixed(0)} s`)
   const stop=async(name,f)=>{
-   if(!wants(name))return
+   if(!wants(name)||place++%parts!==part-1)return
    const from=Date.now(),n=many()
    try{await f();await settle()}catch(e){console.log('  '+name+': '+e.message.split('\n')[0])}
    tell(name,from,n)

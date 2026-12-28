@@ -42,6 +42,10 @@ async function start(){
  // times that, and what did not fit was built again at every start, minutes of it with the compiler of Windows.
  app.commandLine.appendSwitch('gpu-program-cache-size-kb',String(256*1024))
  app.commandLine.appendSwitch('gpu-disk-cache-size-kb',String(256*1024))
+ // Only on NVIDIA the first number of a shader is left empty, to go round a fault of old drivers, and that writes
+ // every one of them differently. Left empty everywhere, one set of finished shaders fits every card
+ // (tools/windows/finished-shaders.mjs).
+ app.commandLine.appendSwitch('enable-angle-features','skipVSConstantRegisterZero')
  const store=saves(join(data,'saves'))
  let window,leaving=false,awake=-1,crashes=0
  app.on('second-instance',()=>{if(window){if(window.isMinimized())window.restore();window.focus()}})

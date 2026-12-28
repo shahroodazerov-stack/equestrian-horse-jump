@@ -12,8 +12,7 @@
 #include <windows.h>
 #include <d3dcompiler.h>
 #include "stream/vault.h"
-#include "shader-key.h"
-#include <cstdio>
+#include "take.h"
 using namespace eq;
 using namespace eq::stream;
 extern "C" __declspec(dllimport) HRESULT WINAPI MsCompile(LPCVOID, SIZE_T, LPCSTR, const D3D_SHADER_MACRO*, ID3DInclude*, LPCSTR, LPCSTR,
@@ -24,7 +23,9 @@ Vault vault;
 bool ready = false;
 // With SHOWJUMPER_SHADER_LOG=FILE each question is written down: found or not, and how long it took.
 // Only for our own runs. The sandbox of a player would not let it write.
+// With SHOWJUMPER_SHADER_TAKE=FOLDER the text of each one that was missing is kept, and is finished the next time.
 HANDLE book = INVALID_HANDLE_VALUE;
+wchar_t folder[700];
 double now() {
   LARGE_INTEGER t, s;
   QueryPerformanceCounter(&t);
@@ -56,6 +57,7 @@ void openAll(HMODULE self) {
       CloseHandle(file);
     }
   }
+  if (!GetEnvironmentVariableW(L"SHOWJUMPER_SHADER_TAKE", folder, 690)) folder[0] = 0;
   if (GetEnvironmentVariableW(L"SHOWJUMPER_SHADER_LOG", path, 1000))
     book = CreateFileW(path, FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_ALWAYS, 0, nullptr);
   if (book != INVALID_HANDLE_VALUE) {
@@ -85,6 +87,7 @@ extern "C" HRESULT WINAPI OurCompile(LPCVOID text, SIZE_T size, LPCSTR name, con
       }
     }
   }
+  if (folder[0] && ready && text && !include) take(folder, k, text, size, entry, target, flags, effect, macros);
   const HRESULT h = MsCompile(text, size, name, macros, include, entry, target, flags, effect, code, said);
   note(SUCCEEDED(h) ? "built" : "wrong", k, target, size, from);
   return h;

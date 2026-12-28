@@ -1,0 +1,21 @@
+# Wine, MinGW and Electron for Windows on a Linux machine: what tools/windows/ needs. Electron lies in electron/.
+name: Windows in Wine
+description: Runs the program for Windows on Linux
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v5
+      with: {node-version: 24, cache: npm}
+    - shell: bash
+      env: {GH_TOKEN: '${{ github.token }}'}
+      run: |
+        npm ci --no-audit --no-fund &
+        sudo dpkg --add-architecture i386
+        sudo curl -fsSL --retry 5 -o /etc/apt/keyrings/winehq.asc https://dl.winehq.org/wine-builds/winehq.key
+        echo "deb [arch=amd64,i386 signed-by=/etc/apt/keyrings/winehq.asc] https://dl.winehq.org/wine-builds/ubuntu/ noble main" | sudo tee /etc/apt/sources.list.d/winehq.list
+        sudo apt-get update -q
+        sudo apt-get install -qy --install-recommends winehq-devel g++-mingw-w64-x86-64 xvfb > /dev/null
+        v=$(node -p "require('./desktop/package.json').devDependencies.electron")
+        gh release download "v$v" --repo electron/electron --pattern "electron-v$v-win32-x64.zip" --output electron.zip
+        mkdir electron && unzip -q electron.zip -d electron && rm electron.zip
+        wait %1

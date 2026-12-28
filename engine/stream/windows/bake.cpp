@@ -1,15 +1,18 @@
 // Gives every text that the recorder took to Microsoft's compiler, on all cores.
-//   bake.exe TAKEN DONE [THREADS]
+//   bake.exe TAKEN DONE [SLICE]
+// SLICE names first digits of keys, such as 01a, for one of several machines.
 // TAKEN\KEY.hlsl becomes DONE\KEY.dxbc. What is already there is not made again, so a walk through a
 // new version of the game costs only the shaders that changed. One line for each: key, milliseconds, bytes.
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <d3dcompiler.h>
 #include "stream/bytes.h"
+#include <algorithm>
 #include <atomic>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <cwchar>
 #include <string>
 #include <vector>
 using namespace eq;
@@ -93,7 +96,7 @@ DWORD WINAPI work(LPVOID) {
 }  // namespace
 int wmain(int n, wchar_t** v) {
   if (n < 3) {
-    std::fprintf(stderr, "bake.exe TAKEN DONE [THREADS]\n");
+    std::fprintf(stderr, "bake.exe TAKEN DONE [SLICE]\n");
     return 2;
   }
   from = v[1];
@@ -105,18 +108,17 @@ int wmain(int n, wchar_t** v) {
     do {
       std::wstring k = f.cFileName;
       k.resize(k.size() - 5);
+      if (n > 3 && !wcschr(v[3], k[0])) continue;
       if (GetFileAttributesW((to + L"\\" + k + L".dxbc").c_str()) == INVALID_FILE_ATTRIBUTES)
         jobs.push_back({k, u64(f.nFileSizeHigh) << 32 | f.nFileSizeLow});
     } while (FindNextFileW(all, &f));
     FindClose(all);
   }
   // The longest texts first, so that no core sits alone over a large one at the end.
-  for (usize i = 1; i < jobs.size(); i++)
-    for (usize k = i; k && jobs[k].size > jobs[k - 1].size; k--) std::swap(jobs[k], jobs[k - 1]);
+  std::sort(jobs.begin(), jobs.end(), [](const Job& a, const Job& b) { return a.size != b.size ? a.size > b.size : a.key < b.key; });
   SYSTEM_INFO about;
   GetSystemInfo(&about);
-  u32 many = n > 3 ? u32(_wtoi(v[3])) : about.dwNumberOfProcessors;
-  if (!many || many > 64) many = 1;
+  const u32 many = about.dwNumberOfProcessors < 64 ? u32(about.dwNumberOfProcessors) : 64;
   std::vector<HANDLE> hands;
   for (u32 i = 0; i < many; i++)
     if (const HANDLE t = CreateThread(nullptr, 16u << 20, work, nullptr, 0, nullptr)) hands.push_back(t);

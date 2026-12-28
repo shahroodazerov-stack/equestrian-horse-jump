@@ -12,8 +12,7 @@
 #include <windows.h>
 #include <d3d11.h>
 #include <d3dcompiler.h>
-#include "shader-key.h"
-#include <cstdio>
+#include "take.h"
 #include <cstdlib>
 using namespace eq;
 using namespace eq::stream;
@@ -54,39 +53,12 @@ BOOL CALLBACK still(PINIT_ONCE, PVOID, PVOID*) {
   device->Release();
   return TRUE;
 }
-void take(const Key& k, const void* text, SIZE_T size, LPCSTR entry, LPCSTR target, UINT flags, UINT effect,
-          const D3D_SHADER_MACRO* macros) {
-  wchar_t path[800], part[820];
-  swprintf(path, 800, L"%ls\\%016llx%016llx.hlsl", folder, (unsigned long long)k.a, (unsigned long long)k.b);
-  if (GetFileAttributesW(path) != INVALID_FILE_ATTRIBUTES) return;
-  swprintf(part, 820, L"%ls.%lu", path, GetCurrentThreadId());
-  const HANDLE f = CreateFileW(part, GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, 0, nullptr);
-  if (f == INVALID_HANDLE_VALUE) return;
-  char head[1000];
-  DWORD done;
-  int n = std::snprintf(head, 300, "//%s %s %u %u", target, entry, flags, effect);
-  // ANGLE sets one name, and only to 1. A longer list would not fit and is not taken.
-  if (macros)
-    for (; macros->Name; macros++) {
-      n += std::snprintf(head + n, sizeof head - usize(n), " %s=%s", macros->Name, macros->Definition ? macros->Definition : "");
-      if (n >= int(sizeof head) - 2) {
-        CloseHandle(f);
-        DeleteFileW(part);
-        return;
-      }
-    }
-  head[n++] = '\n';
-  WriteFile(f, head, DWORD(n), &done, nullptr);
-  WriteFile(f, text, DWORD(size), &done, nullptr);
-  CloseHandle(f);
-  MoveFileExW(part, path, MOVEFILE_REPLACE_EXISTING);
-}
 }  // namespace
 extern "C" HRESULT WINAPI OurCompile(LPCVOID text, SIZE_T size, LPCSTR name, const D3D_SHADER_MACRO* macros, ID3DInclude* include,
                                      LPCSTR entry, LPCSTR target, UINT flags, UINT effect, ID3DBlob** code, ID3DBlob** said) {
   if (folder[0] && !include) {
     InitOnceExecuteOnce(&once, still, nullptr, nullptr);
-    take(shaderKey(text, size, macros, entry, target, flags, effect), text, size, entry, target, flags, effect, macros);
+    take(folder, shaderKey(text, size, macros, entry, target, flags, effect), text, size, entry, target, flags, effect, macros);
     static const char any[] = "float4 main():SV_Target{return 1;}";
     if (target && target[0] == 'p')
       return MsCompile(any, sizeof any - 1, nullptr, nullptr, nullptr, "main", target, flags, effect, code, said);

@@ -3,6 +3,8 @@
 //   npx tsx tools/windows/finished-shaders.mjs PROGRAM STORE            everything
 //   npx tsx tools/windows/finished-shaders.mjs PROGRAM STORE --only=paris --card=nvidia --quality=3
 //   npx tsx tools/windows/finished-shaders.mjs PROGRAM STORE --no-tour  only what was taken down already
+// Several machines share the work (.github/workflows/shaders.yml): --part=2/8 --no-bake walks an eighth of it, and
+// --no-tour --slice=01 finishes the texts whose keys begin with 0 or 1.
 // PROGRAM is Electron for Windows, unpacked. STORE keeps every text and every answer under its key,
 // so after a change to the game only the shaders that changed are compiled. At the end it holds
 //   ready/d3dcompiler_47.dll, ready/shaders.vault
@@ -22,11 +24,15 @@ if(!words.includes('--no-tour')){
  const recording=join(tmpdir(),'recording-'+process.pid);cpSync(program,recording,{recursive:true})
  cpSync(ms,join(recording,'d3dcompiler_ms.dll'));cpSync(join(bin,'recorder.dll'),join(recording,'d3dcompiler_47.dll'));rmSync(join(recording,'shaders.vault'),{force:true})
  const code=await ends(spawn(process.execPath,[...process.execArgv,join(here,'shader-tour.mjs'),recording,taken,...words.filter(w=>w.startsWith('--'))],{stdio:'inherit',cwd:root}))
- rmSync(recording,{recursive:true,force:true});if(code)throw Error('The tour did not come to its end')
+ // Windows holds a file for a moment after its program has ended. It is only a copy, so it may also stay.
+ try{rmSync(recording,{recursive:true,force:true,maxRetries:20,retryDelay:300})}catch{}
+ if(code)throw Error('The tour did not come to its end')
 }
+if(words.includes('--no-bake'))process.exit(0)
+const slice=words.find(w=>w.startsWith('--slice='))?.slice(8)
 const home=join(tmpdir(),'baking-'+process.pid);await begin(home)
-const baker=start(join(bin,'bake.exe'),[z(taken),z(done)],{env:{...env(home),WINEDLLOVERRIDES:'mscoree,mshtml='},stdio:['ignore','pipe','ignore']});let said='';baker.stdout.on('data',d=>{said+=d})
-const code=await ends(baker);await end(home);rmSync(home,{recursive:true,force:true})
+const baker=start(join(bin,'bake.exe'),[z(taken),z(done),...slice?[slice]:[]],{env:{...env(home),WINEDLLOVERRIDES:'mscoree,mshtml='},stdio:['ignore','pipe','ignore']});let said='';baker.stdout.on('data',d=>{said+=d})
+const code=await ends(baker);await end(home);try{rmSync(home,{recursive:true,force:true,maxRetries:20,retryDelay:300})}catch{}
 const rows=said.split(/\r?\n/).filter(Boolean).map(l=>l.split(' ')),refused=rows.filter(r=>r[3]==='REFUSED')
 if(code)throw Error('Some shaders could not be written:\n'+rows.filter(r=>!/^ps|^vs|REFUSED/.test(r[3])).map(r=>r.join(' ')).join('\n'))
 console.log(`${rows.length} compiled now, ${(rows.reduce((n,r)=>n+ +r[1],0)/1000).toFixed(0)} s of one core that no player waits for${refused.length?`. ${refused.length} refused, as they would be on a player's machine`:''}`)
