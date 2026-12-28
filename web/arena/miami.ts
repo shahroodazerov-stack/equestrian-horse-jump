@@ -61,7 +61,8 @@ export const miami:Setting={fair:null,land:{city,town:()=>undefined,keep:(x,z,h)
  // ---- the sea side: two towers of navy cloth with the screen between them, and four deep at the board ----
  const A=alloy();t.shroud({x:25,z:51.2,w:3.2,d:2.8,h:8.7});t.shroud({x:25,z:59.1,w:3.2,d:2.8,h:8.7,seed:2})
  const S=new Face(b,23.9,0,55.15,-PI/2),wide=4.9,high=2.9,y0=5.2;S.box(paint('steel',0x1b1d20),-wide/2-.08,wide/2+.08,y0-high/2-.08,y0+high/2+.08,-.35,-.02,'');for(const u of [-2.4,0,2.4])b.pipe(A,[S.at(u,0,-.6),S.at(u,8.9,-.6)],.03,5);for(const v of [1.2,2.6,3.6,7.2,8.8])b.pipe(A,[S.at(-2.5,v,-.6),S.at(2.5,v,-.6)],.024,4);const m=S.at(0,y0,0),screens=[{x:m[0],y:y0,z:m[2],yaw:-PI/2,w:wide,h:high}]
- for(let i=0,n=low?80:460;i<n;i++){const row=Math.floor(4*lot(i,1)**1.35),z=-22.5+80*((i+.8*lot(i,2))/n);if(z>48.6||lot(Math.floor(z/3.1),5)<.10*row)continue;k.person(20.98+row*.66+.26*lot(i,3),0,z,false,-PI/2+.7*(lot(i,4)-.5))}
+ // The first row has no gap that somebody could still squeeze into, and each row behind it stands looser and looks between the heads.
+ for(const [row,gap] of [[0,.5],[1,.56],[2,.74],[3,1.15]] as const)for(let i=0,z=-22.4+.2*row;z<48.6;i++){const q=row*977+i;z+=gap*(low?5:1)*(.72+.56*lot(q,2));if(lot(Math.floor(z/3.1),5)<.09*row||lot(q,6)<.04)continue;k.person(20.98+row*.6+.2*lot(q,3),0,z,false,-PI/2+.8*(lot(q,4)-.5))}
  brollies(s,[[25.0,-14.5,0],[25.6,-9.8,3],[24.7,-2.2,1],[26.4,1.5,0],[25.1,6.9,2],[24.9,13.4,0],[26.2,17.2,4],[25.2,24.6,1],[24.8,31.0,3],[26.0,35.8,0],[25.0,41.4,2],[29.4,22.5,3],[31.2,8.8,1],[30.2,-6.2,4],[32.5,33.4,2],[33.6,-15.6,0]])
  for(let i=0;i<(low?8:30);i++)k.person(26+13*lot(i,31),0,-34+130*lot(i,32),false,6.28*lot(i,33));yield
  // ---- behind the house: the schooling ring at the water, boards in navy and red round it ----
