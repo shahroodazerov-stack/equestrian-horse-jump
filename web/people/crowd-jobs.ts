@@ -69,8 +69,9 @@ export function atWork(c:Course|undefined,things:readonly Disc[]=[]):Guest[]{
   if(spot){out.push(worker(spot[0],spot[1],spot[2],'kneels','standing'+cast.lens[sent],cast.lens[sent],3.7+sent*1.9,{follow:1.2,...(site!==undefined&&stops[site]?.hall?{cloth:sent?0x23262b:0x17181a}:{})}));sent++}
  }
  // The course builder where most of the course can be seen, on open ground.
+ // A real hall is full of fences: there it is the best of what is left.
  let view=-1,place:number[]|undefined
- for(let x=8-f.half;x<=f.half-8;x+=3)for(let z=13-f.north;z<=f.south-13;z+=3){const room=free(x,z,.9);if(room<4.6||beside(x,z,9))continue;const score=min(room,7)-.05*hypot(x,z)-.03*abs(z-18);if(score>view){view=score;place=[x,z]}}
+ for(const least of [4.6,3.2]){if(place)break;for(let x=8-f.half;x<=f.half-8;x+=least>4?3:1.5)for(let z=13-f.north;z<=f.south-13;z+=least>4?3:1.5){const room=free(x,z,.9);if(room<least||beside(x,z,least>4?9:6))continue;const score=min(room,7)-.05*hypot(x,z)-.03*abs(z-18);if(score>view){view=score;place=[x,z]}}}
  if(place)out.push(worker(place[0],place[1],atan2(-place[0],-place[1]+4),'builder','job1',cast.official[0],5.2,{cloth:0x4a4f38}))
  // At a Grand Prix the crew stands ready at more than one fence, in twos and threes, and nearly every picture on
  // television has some of them in it: one looks along the fence, one has the hands behind the back, two talk.

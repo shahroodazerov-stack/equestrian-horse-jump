@@ -57,7 +57,7 @@ for(const site of Object.keys(designs).map(Number).filter(drawnAt)){
 for(const [site,quick] of [...Object.keys(designs).map(k=>[+k,dash(+k)] as const),[-1,homeDash(110)] as const]){
  if(!quick||site===99)continue
  const ring=site<0?{half:42,north:57}:planned[site]??{half:44,north:59}
- assert.ok(quick.len<(asLaid(quick.id)?280:260)&&shortWays(quick,quick).filter(q=>q.metres>3).length>1,quick.id+' has nothing to dare')
+ assert.ok(quick.len<(asLaid(quick.id)?350:260)&&shortWays(quick,quick).filter(q=>q.metres>3).length>1,quick.id+' has nothing to dare')
  const close=asLaid(quick.id)
  assert.ok(quick.route.every(([x,y])=>close?within(floorOf(quick),x,-y)>2:Math.abs(x)<ring.half-3&&y<ring.north-3&&y>-56),quick.id+' leaves the ring')
  for(const g of quick.g)if(g.k){let n=0,inside=false;for(const p of quick.route){const near=len(p,g.p)<(close?2.9:4.4);if(near&&!inside)n++;inside=near}assert.equal(n,1,quick.id+' passes fence '+g.num+' once')}

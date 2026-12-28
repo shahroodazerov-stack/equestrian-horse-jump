@@ -78,7 +78,9 @@ const houses=[
  // Whitewash, and nothing louder than olive green on it.
  'YEGUADA ALMARCHA||f1ecdf|3d4a2a|1|wall',
  // Old shutters of the Eixample, tobacco brown.
- 'CASA FONTSERÈ||57472f|efe3c6|3|paint'
+ 'CASA FONTSERÈ||57472f|efe3c6|3|paint',
+ // The name of the show itself, as on the boards of the hall (bercy-signs.ts).
+ 'GP PARIS|Accor Arena|131417|f4f3ef|1|paint'
 ].map((s):House=>{const [name,line,paper,ink,face,skin]=s.split('|');return {name,...(line?{line}:{}),paper:'#'+paper,ink:'#'+ink,face:+face as 0|1|2|3,skin:skin as Skin}})
 export const houseOf=(site:number)=>houses[site]??houses[10]
 // name | small line | hand | figure
@@ -114,7 +116,8 @@ const local:Record<number,string>={
  28:'CANOTS PELISSERO||0|1;Domaine des Figuières|rosé|1;Glaces Minouche||3;Tuiles Audiffret||2',
  29:'MERCEARIA DO GUINCHO||3;Selaria Falcão||1;PASTELARIA ALVORADA||0;Viveiros da Serra||2|7',
  30:'VENTA PINTO|lomo en manteca|0;Guarnicionería Rendón||1;Corcho Alcornocal||2;PIENSOS BARBATE||0|3',
- 31:'FORN DE PA VALLVERDÚ||3;Guarnicioneria Puigdomà||1;Ceràmica Sagrera||2|3;VINS CASTELLÓ-ROIG||0'
+ 31:'FORN DE PA VALLVERDÚ||3;Guarnicioneria Puigdomà||1;Ceràmica Sagrera||2|3;VINS CASTELLÓ-ROIG||0',
+ 32:'TRANSPORTS GUIGNARD||2;Boulangerie Lacombe|rue Marbeuf|3;Haras du Vieux Pont||0|4;CLINIQUE DES MOULINETS||0|5'
 }
 const read=(s:string,{paper,ink}:House):Sponsor=>{const [name,line,face,mark]=s.split('|');return {name,...(line?{line}:{}),paper,ink,face:(+face||0) as 0|1|2|3,...(mark?{mark:+mark}:{})}}
 // The house of the show, and after it the firms of the town.

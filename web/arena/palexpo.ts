@@ -124,9 +124,10 @@ function gateway(b:Body){
  b.slab(m,(x0+x1)/2,h-.48,z+.55,x1-x0,1,1.06)
  // The curtain: gathered at the posts, a pelmet of it over the opening.
  for(const k of [0,1]){const n=9;for(let i=0;i<n;i++){const t=(q:number)=>k?x1-w-.012-q*.105:x0+w+.012+q*.105,f=(q:number)=>.16+.09*(q%2);b.leaf(cloth,[t(i),.03,z+.3+f(i)],[t(i+1),.03,z+.3+f(i+1)],[t(i+1),h-1,z+.3+f(i+1)*.8],[t(i),h-1,z+.3+f(i)*.8])}}
- for(const x of [x0+w,x1-w])b.leaf(dark,[x,0,z+1],[x,0,z+17],[x,4,z+17],[x,4,z+1])
- b.leaf(dark,[x0+w,4,z+1],[x1-w,4,z+1],[x1-w,4,z+17],[x0+w,4,z+17]);b.leaf(paint('render',0x040405),[x0+w,0,z+17],[x1-w,0,z+17],[x1-w,4,z+17],[x0+w,4,z+17])
- b.quad(sand,[x0+w,.012,z+17],[x1-w,.012,z+17],[x1-w,.012,z-.1],[x0+w,.012,z-.1])
+ // Behind the portal the way is as wide as the portal is outside, so that a groom has room beside a horse.
+ const back=z+1.08;for(const x of [x0,x1])b.leaf(dark,[x,0,back],[x,0,z+17],[x,4,z+17],[x,4,back])
+ b.leaf(dark,[x0,4,z+1],[x1,4,z+1],[x1,4,z+17],[x0,4,z+17]);b.leaf(paint('render',0x040405),[x0,0,z+17],[x1,0,z+17],[x1,4,z+17],[x0,4,z+17])
+ b.quad(sand,[x0,.012,z+17],[x1,.012,z+17],[x1,.012,back],[x0,.012,back]);b.quad(sand,[x0+w,.012,back],[x1-w,.012,back],[x1-w,.012,z-.1],[x0+w,.012,z-.1])
  // The wings of the portal up to the stand and to the box beside it.
  b.leaf(m,[x1,0,z+.3],[29.2,0,z-1.5],[29.2,3.1,z-1.5],[x1,3.1,z+.3]);return {x0,x1,h,z}
 }

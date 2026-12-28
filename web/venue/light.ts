@@ -13,7 +13,8 @@ import {lampRig} from '../engine/render/lamps'
 import {hallLight} from '../hall-light'
 import {bank,nightfall} from '../light/nightfall'
 import {veilOf} from '../light/places'
-import {highFrom,softRadius} from '../sun-shadow'
+import {nearAir} from '../light/air'
+import {highFrom,shareSun,softRadius} from '../sun-shadow'
 import {followSun} from '../sun'
 import {illumination} from './illumination'
 type Measured=ReturnType<typeof lightVenue>|undefined
@@ -65,6 +66,8 @@ export function venueLight(sc:T.Scene,c:Course,o:{measured:Measured,light:Return
 }
 // A hall in a show: as many lamps as hang there, and one shadow for all of them that ends with the ring.
 function showLight(sc:T.Scene,show:Show,o:{low:boolean,rich:boolean,finish?:()=>void}){
+ // The card keeps the shaders of this evening for the next place, so they are those of a day from the start.
+ shareSun();nearAir()
  const {key,fill}=show,from=new T.Vector3(...key.from).normalize(),main=new T.DirectionalLight(key.colour??0xffffff,key.power)
  const ring=show.ring??[18,37],rig=lampRig(sc,show.lamps,{ground:show.ground,ring})
  if(key.ring)rig?.within(...key.ring)

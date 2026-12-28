@@ -39,6 +39,8 @@ export function judge(c:Course,d:Design,p:Drawn){
   add('first',3*max(0,len(c.g[0].p,jumps[0].p)-24))
  }
  for(const [x,y] of [c.spawn])add('halt',30*max(0,2.2-inside(ring,x,-y)))
+ // Nobody rides a whole circle to come to the next fence. Two turns that no longer fit side by side would.
+ at.forEach((k,i)=>{if(i)add('round',1.5*max(0,length(route.slice(at[i-1],k+1))-82))})
  add('long',.05*c.len)
  return {cost:Object.values(why).reduce((a,b)=>a+b,0),why}
 }

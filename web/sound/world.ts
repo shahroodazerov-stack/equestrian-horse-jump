@@ -51,8 +51,9 @@ export const worlds:Record<string,World>={
 export const halls:Record<string,World>={
  Paris:{greet:'wings',beds:[['nave',-58]],events:[['wings',43,.35],['bells',137,-.5]]},
  // No birds and no bells: a closed box in the middle of the city.
- palexpo:{beds:[['nave',-61]]},
  bercy:{beds:[['nave',-61]]},
+ // The runway of the airport is on the other side of the road.
+ palexpo:{greet:'plane',beds:[['nave',-61]],events:[['plane',163,-.5]]},
  Geneva:{greet:'plane',beds:[['nave',-60]],events:[['plane',73,.4]]}
 }
 // Far from any town. What is there of people is far away too.
@@ -69,7 +70,7 @@ export const lands:Record<string,World>={
 export function worldOf(c:Course):World|undefined{
  if(atHome(c)||c.mode===1)return
  const land=landOf(c)?.id;if(land)return lands[land]
- const stop=stops[c.circuit?.site??0];return stop.sides?worlds[stop.place??'']:halls[stop.hall??stop.city]
+ const stop=stops[c.circuit?.site??0];return worlds[stop.place??'']??halls[stop.hall??stop.city]
 }
 export const isEvent=(k:string):k is Event=>k in loudness
 export function aroundOf(c:Course,small=0,rain=0):Layer[]{
