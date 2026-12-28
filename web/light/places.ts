@@ -139,13 +139,13 @@ export const spots:Record<string,Spot>={
  rio:{plate:10,turn:-120,sun:[30,38],rig:day(5.8,[1.05,1,.93],1.2,1.40,.0008,{polar:.6,relief:1.05}),clouds:false,damp:.12,sand:[.79,.87,1.12],low:[.0005,30],mood:{fill:.60,contrast:1.10,blue:150,open:1.07,bed:[1.25,1.1,1.15],canopy:[2.0,1.5,2.1,.010],sap:[.74,.84,.80]}},
  // Five in the afternoon in October. The sun comes over the stand on the left onto the whole ring, the lanterns are
  // lit, and the red of pavilion, roofs and lanterns stands before pale sand and a light sky.
- shanghai:{plate:35,turn:0,sun:[-128,55],rig:day(2.6,[1.01,1,.99],4.3,1.30,.0011,{pale:.85,polar:-.30,white:.8,clear:.1}),clouds:false,veil:.4,mood:{blue:236,film:[.05,.85,.05,.85],under:.9,bed:[1.35,1.1,1.15],canopy:[.8,1.7,1.4,.002]}},
+ shanghai:{plate:51,turn:0,sun:[-128,55],rig:day(2.6,[1.01,1,.99],4.3,1.30,.0011,{pale:.85,milk:.42,white:.8,clear:.1}),clouds:false,veil:.4,mood:{blue:224,film:[.05,.85,.05,.85],under:.9,nook:.62,bed:[1.35,1.1,1.15],canopy:[.8,1.7,1.4,.002]}},
  // Noon at the end of July: the sun is almost overhead, a little behind the left shoulder, so the great stand on the right lies
  // in the light and everything stands on its own short shadow. Heaped summer cloud all round the horizon.
  tokyo:{plate:14,turn:24,sun:[-128,70],rig:day(4.1,[1.03,1,.96],3.7,1.18,.0008,{pale:.4,white:.95,polar:-.22,clear:.4}),clouds:[.16,.60],mood:{blue:206,film:[.30,.85,.055,.86]}},
  // Two in the afternoon in October, dry and clear, a white sun half way up on the right. What lies far off beyond the paddocks is a
  // little paler with dust.
- sydney:{plate:44,turn:0,sun:[122,56],rig:day(4.5,[1.05,1,.92],1.65,1.14,.0004,{polar:-.10,pale:.30,clear:.5}),clouds:false,mood:{film:[.30,.85,.050,.85],contrast:1.06,blue:176,canopy:[1.0,1.9,2.4,.003],sap:[.68,.60,.80]}},
+ sydney:{plate:44,turn:0,sun:[122,56],rig:day(4.5,[1.05,1,.92],1.65,1.14,.0004,{polar:-.10,pale:.30,clear:.5}),clouds:false,mood:{film:[.30,.85,.050,.85],contrast:1.06,blue:166,canopy:[1.0,2.5,2.4,.004],sap:[.63,.64,.80]}},
  // The last minutes of sun on the rock. The sky over the desert is violet by then, and so is the
  // shade in the ring: nothing of its colour is lost on the way down. The rock throws the sun back
  // into it, warm, and the bowls of fire (nightfall.ts) light the sand round them.
@@ -212,7 +212,7 @@ export const evenings:Record<string,Spot>={
  tokyo:{plate:41,sun:[-62,12],rig:s(4.4,[1.20,.99,.74],1.18,1.52,.0008,{pale:-1}),clouds:false,row:'late',lamps:true,mood:{bed:[1.5,1.15,1.2],open:1.10,cool:.05,sky:.86}},
  // Half past six on the same day in May. The haze has eaten the sun but for a warm light from the right, the flaps in the edge of
  // the roof are open, and the boxes with the floods stand in the gaps before the towers.
- shanghai:{plate:38,sun:[72,12],rig:s(3.0,[1.13,1,.86],2.6,1.46,.0012,{pale:.35}),clouds:false,row:'late',lamps:true,mood:{bed:[1.5,1.15,1.2],open:1.08,cool:.04,sky:.92}},
+ shanghai:{sand:[.76,.67,.62],plate:38,sun:[72,12],rig:s(3.0,[1.13,1,.86],2.6,1.46,.0012,{pale:.35}),clouds:false,row:'late',lamps:true,mood:{bed:[1.5,1.15,1.2],open:1.08,cool:.04,sky:.92}},
  // The end of the day at the sea. The sun lies on the horizon to the right, the green lawn is striped with long
  // shade, and behind the lighthouse stand mauve cloud and a green blue.
  falsterbo:{plate:38,sun:[70,9],rig:s(4.4,[1.27,.98,.64],1.22,1.58,.0004,{pale:-1}),clouds:false,row:'late',lamps:true,mood:{open:1.12,cool:.04,sky:.92,contrast:1.16,balance:[.985,1.02,.995]}},
@@ -244,7 +244,7 @@ export const nights:Record<string,Spot>=Object.fromEntries(lit.map(p=>[p,{plate:
 nights.tokyo.sand=[.76,.80,.80]
 // Behind the lamps of the finals the sky is black to the roofs, without the glow of the town.
 nights.tokyo.rig={...nights.tokyo.rig,sky:.0035}
-nights.shanghai.sand=[.79,.745,.65]
+nights.shanghai.sand=[.77,.745,.665]
 // Lamps on posts along the road light the middle and leave the banks to themselves.
 nights.sydney.sand=[.66,.60,.49]
 // White lamps on the sand of Barcelona: 201, 196, 161 in the middle of 26 pictures of the final, by day 218, 202, 176.
