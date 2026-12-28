@@ -11,6 +11,7 @@ import {sitsUp,type Mood} from './crowd-mood'
 import {rows,type Guest} from './crowd-parties'
 import {colourFor,coolness,dressOf,pale} from './crowd-wardrobe'
 import {lay,poseOf,restMix} from './crowd-rest'
+import {twoSteps} from './crowd-walk'
 
 const {abs,atan2,cos,floor,hypot,max,min,round,sin,PI}=Math
 const clip=(x:number)=>x<=0?0:x>=1?1:x,ease=(x:number)=>{const k=clip(x);return k*k*(3-2*k)}
@@ -64,7 +65,7 @@ export function comers(seated:Person[],list:Guest[],c:Course|undefined):{list:Gu
    const next=p.legs[(i+1)%p.legs.length],last=p.legs[(i+p.legs.length-1)%p.legs.length],turn=(a:number,b:number,w:number)=>a+atan2(sin(b-a),cos(b-a))*w
    let yaw=turn(faces(last),q.yaw,.5+.5*ease(s/.55));if(q.t1-t<.55)yaw=turn(yaw,q.yaw+.5*atan2(sin(next.yaw-q.yaw),cos(next.yaw-q.yaw)),ease(1-(q.t1-t)/.55))
    g.x=q.a.x+(q.b.x-q.a.x)*k-cos(yaw)*beside;g.z=q.a.z+(q.b.z-q.a.z)*k+sin(yaw)*beside;g.y=q.a.y+(q.b.y-q.a.y)*k;g.yaw=yaw
-   g.going=moves?ease(s/.45)*ease((q.t1-t)/.45):0;g.step=(q.from+d)/(1.22*g.size)*2*PI+(beside?0:g.phase)
+   g.going=moves?ease(s/.45)*ease((q.t1-t)/.45):0;g.step=(q.from+d)/(twoSteps(g.phase)*g.size)*2*PI+(beside?0:g.phase)
    g.sits=q.sit?ease(s/q.sit[0])*ease((q.t1-t)/q.sit[1]):0;g.ducks=q.row?ease(s/.8)*ease((q.t1-t)/.8):0;g.follow=moves?.22:q.sit?1:.55
    if(passer){passer.x=g.x;passer.y=g.y;passer.z=g.z;passer.w=q.row?1:q.sit?0:0}
   };g.walk(0);walkers.push(g)

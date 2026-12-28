@@ -27,7 +27,7 @@ export type Guest=Person&{sheet:'seated'|'standing'|'rail',cloth:number,mirror:b
  // `has`: sits on her case, keeps a cooler ready, or talks to the one beside.
  job?:string,figure?:string,rail?:number,has?:'case'|'cooler'|'talk',
  // On the way somewhere: sets the place for a time, how far through the step, and how much of a walk it is.
- walk?:(now:number,home?:number)=>void,step?:number,going?:number,
+ walk?:(now:number,home?:number)=>void,step?:number,going?:number,brisk?:boolean,
  // How far one of the ring crew bends down for a rail (crowd-crew.ts).
  bends?:number,
  // How far somebody in the lane has seen who comes, and claps once he is by (crowd-way-in.ts).

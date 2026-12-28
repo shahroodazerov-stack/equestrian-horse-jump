@@ -42,11 +42,13 @@ EQ_TEST(a_head_follows_the_horse_and_no_neck_breaks) {
 }
 EQ_TEST(everybody_keeps_bones_as_long_as_they_are) {
   Standing s;
-  s.of.goes = 1, s.of.arms = 1, s.of.lean = .2f, s.of.shoulders = .5f, s.of.arm[0] = .3f, s.of.close[1] = .5f, s.of.over = .02f, s.of.legs = 1,
-  s.of.bend = .2f;
+  s.of.goes = 1, s.of.lean = .2f, s.of.shoulders = .5f, s.of.arm[0] = .3f, s.of.close[1] = .5f, s.of.over = .02f, s.of.legs = 1, s.of.bend = .2f;
   u64 all = 0;
   for (int i = 0; i < 20; i++) {
-    s.of.step = f32(i) * .3f;
+    for (int k = 0; k < 2; k++) {
+      const f32 at = f32(i) * .3f + f32(k) * kPi;
+      s.of.walk[k] = {.42f * eq::cos(at), .5f - .4f * eq::sin(at), .3f * eq::cos(at), -.34f * eq::cos(at), .2f};
+    }
     s.go();
     const Vec3 hip{s.where[60], s.where[61], s.where[62]}, knee{s.where[66], s.where[67], s.where[68]};
     const Vec3 a{s.joint[60], s.joint[61], s.joint[62]}, b{s.joint[66], s.joint[67], s.joint[68]};
