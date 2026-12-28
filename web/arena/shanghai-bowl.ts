@@ -109,8 +109,11 @@ export function tables(t:Tiers,q:Boards,x0:number,x1:number,stairs:readonly numb
     // Cloth to the floor, with folds at its corners; the board before it carries a wave of blue.
     b.slab(cloth,m,y+H/2,z-.62,w-.62,H,.72,'b');if(own<.8)q.wave(t,m-w/2+.06,m+w/2-.06,y+.02,y+.62,z-.05,j*7+k);else b.quad(cloth,[m-w/2+.06,y,z-.06],[m+w/2-.06,y,z-.06],[m+w/2-.06,y+.6,z-.06],[m-w/2+.06,y+.6,z-.06])
     if(!low&&own<.55){b.slab(paint('render',0xf0f0ee),m+(own-.3)*w*.5,y+.7,z-.16,.62,.17,.18,'b');for(let f=0;f<5;f++)b.turn(paint('fibre',f%2?0x5b7a3f:0x466a35),m+(own-.3)*w*.5-.24+f*.12,z-.16,[[.07,y+.76],[.1,y+.86+.06*hash(f,m)],[0,y+.98+.08*hash(m,f)]],5)}
+    // Laid for eight: folded white napkins and plates, a cooler, a bottle, a bag somebody put down.
+    if(!low){const ware=paint('render',0xf4f4f1);for(let g=0;g<5;g++){const X=m-w*.36+g*w*.18+.06*(hash(g,m,j)-.5);b.slab(ware,X,y+H+.012,z-.42+.05*hash(m,g),.24,.024,.24,'b');if(hash(m,g,3)<.6)b.turn(ware,X,z-.42,[[.055,y+H+.02],[.035,y+H+.09],[0,y+H+.17]],4)}
+     if(hash(own,3)<.5)b.turn(paint('zinc',0xc8cdd0),m+.32*w*(own-.5),z-.76,[[.07,y+H],[.10,y+H+.22],[.09,y+H+.23],[0,y+H+.2]],6);b.turn(paint('fibre',own<.5?0x1d2b22:0x2b1a18),m-.3*w*(own-.5),z-.7,[[.035,y+H],[.035,y+H+.2],[.013,y+H+.26],[.013,y+H+.31]],5)}
     if(!low)for(let g=0;g<3;g++)b.slab(paint('glass',0xc9d2d6),m-.6+g*.5+.2*hash(g,m),y+H+.09,z-.6+.2*(hash(m,g)-.5),.05,.17,.05,'b')
-    for(let c=0;c<3;c++){const x=m+(c-1)*.66+(hash(c,m,j)-.5)*.16,busy=r()<.56;b.slab(chair,x,y+.46,z-1.16,.43,.05,.42,'');b.slab(chair,x,y+.74,z-1.37,.41,.5,.05,'');if(!low)for(const [u,v] of [[-.18,-.18],[.18,-.18],[-.18,.18],[.18,.18]])b.bar(chair,[x+u,y,z-1.16+v],[x+u,y+.46,z-1.16+v],.03,.03,false)
+    for(let c=0;c<3;c++){const x=m+(c-1)*.66+(hash(c,m,j)-.5)*.16,busy=r()<.80;b.slab(chair,x,y+.46,z-1.16,.43,.05,.42,'');b.slab(chair,x,y+.74,z-1.37,.41,.5,.05,'');if(!low)for(const [u,v] of [[-.18,-.18],[.18,-.18],[-.18,.18],[.18,.18]])b.bar(chair,[x+u,y,z-1.16+v],[x+u,y+.46,z-1.16+v],.03,.03,false)
      if(busy)t.person(x,y,z-1.12,true)}
    }
    if(hash(l,j,5)<.35)t.person(l+.4,y,z-1.35,false,PI/2,'waiter')}

@@ -39,7 +39,7 @@ export function houseLights(){
  #if defined(USE_FOG)&&defined(FOG_EXP2)&&(defined(STANDARD)||defined(LAMBERT)||defined(PHONG))
   if(fogDensity>7.5){
    vec3 at=cameraPosition-vViewPosition*mat3(viewMatrix);float out_=length(max(abs(at.xz)-vec2(43.5,58.5),0.));
-   gl_FragColor.rgb=totalEmissiveRadiance+max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*mix(1.,.82,smoothstep(6.,24.,at.y)*smoothstep(0.,7.,out_))*mix(1.,.22,smoothstep(0.,34.,out_));
+   gl_FragColor.rgb=totalEmissiveRadiance+max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*mix(1.,.82,smoothstep(6.,24.,at.y)*smoothstep(0.,7.,out_))*mix(1.,.20,smoothstep(-3.,30.,out_));
   }
  #endif`
  const chunk=T.ShaderChunk.fog_fragment,start='#ifdef USE_FOG'

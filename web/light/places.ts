@@ -137,7 +137,7 @@ export const spots:Record<string,Spot>={
  rio:{veil:.02,plate:32,turn:-158,sun:[-112,27],rig:day(6.2,[1.12,1,.83],1.05,1.42,.0006),clouds:[.18,.60],damp:.22,sand:[.66,.65,.64],low:[.0008,30],row:'broken',mood:{sky:.86,contrast:1.20,open:1.12}},
  // Half past ten on a morning in May, thin white cloud on a pale sky. The sun comes over the roof of the long side, whose shade
  // lies on the first fifteen metres of the sand; under the roofs it is grey and even.
- shanghai:{plate:6,turn:40,sun:[-128,55],rig:day(2.6,[1.01,1,.99],4.3,1.30,.0011,{pale:.85,polar:0,white:.8}),clouds:false,veil:.4,mood:{fill:.95,sky:.92}},
+ shanghai:{plate:35,turn:0,sun:[-128,55],rig:day(2.6,[1.01,1,.99],4.3,1.30,.0011,{pale:.85,polar:-.30,white:.8}),clouds:false,veil:.4,mood:{fill:.95,sky:.92}},
  // Three on an afternoon at the beginning of August: a high white sun from the left behind him, so the whole east stand
  // lies in the light, and heaped summer cloud all round the horizon.
  tokyo:{plate:14,turn:100,sun:[156,60],rig:day(4.1,[1.03,1,.96],3.7,1.18,.0008,{pale:.4,white:.95}),clouds:[.16,.60],mood:{fill:.75,sky:1.3}},
@@ -180,7 +180,7 @@ export const evenings:Record<string,Spot>={
  // Athens: the classes of July go on after eight, when it is cool, and the prizes are given when the sun has just gone. Pictures of 2019
  // and 2021 show a mauve sky, the hills dark under it, and the lawn even and green under the four masts. The one on the left behind the
  // gate throws the shadows. The glow lies where the sun went down, over the horse box park.
- athens:{plate:33,turn:-69,sun:[-146,38],rig:{dusk:true,sun:2.3,tint:[1,.99,.95],sky:.42,exposure:1.7,haze:.0009,disc:false,polar:-.55,pale:.5},clouds:false,row:'late',lamps:true,mood:{open:1,cool:.05,sky:.78}},
+ athens:{plate:33,turn:-69,sun:[-146,38],rig:{dusk:true,sun:2.3,tint:[1,.99,.95],sky:.42,exposure:1.7,haze:.0004,disc:false,polar:-.55,pale:.5},clouds:false,row:'late',lamps:true,mood:{open:1,cool:.05,sky:.78}},
  rome:{plate:24,sun:[128,17],rig:s(4.8,[1.22,.98,.70],.95,1.60,.0003),clouds:false,row:'late',lamps:true},
  alula:{plate:37,sun:[-38,12],rig:s(4.4,[1.22,.98,.72],1.15,1.50,.0006,{pale:-1}),clouds:false,row:'late',lamps:true,mood:{open:1.08,cool:.05,sky:.88}},
  ramatuelle:{plate:25,sun:[72,13],rig:s(5.2,[1.28,1,.58],.85,1.62,.0002),clouds:false,row:'late',lamps:true},

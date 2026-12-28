@@ -6,6 +6,7 @@ import type {Course} from '../../../content/courses'
 import {floorOf} from '../../../content/small'
 import type {Foot,Plant,Role} from '../fence-feet'
 import {lot} from '../lived'
+import {bedding} from '../shanghai-sand'
 import {edge} from './ringside'
 import {realCourse} from './stage'
 type Row=readonly [role:Role,x:number,z:number,size:number,by?:number]
@@ -21,8 +22,9 @@ const rows:Record<number,readonly Row[]>={
 }
 // As one foot more for setOut in fence-plants.ts.
 export function pots(c:Course):Foot[]{
- const site=c.circuit?.site??-1,list=realCourse(c)?rows[site]:undefined;if(!list)return []
+ // Shanghai: the bed round the car and the foot of the clock, which stand where the course lets them.
+ const site=c.circuit?.site??-1,list=realCourse(c)?site===24?bedding(c):rows[site]:undefined;if(!list)return []
  const e=edge(floorOf(c)),near=(x:number,z:number)=>{let best=0,d=1e9;for(let t=0;t<e.long;t+=.5){const [a,b]=e.at(t,0),q=Math.hypot(a-x,b-z);if(q<d){d=q;best=t}}return best}
- const plants=list.map(([role,x,z,size,by],i):Plant=>{const [X,Z,yaw]=by===undefined?[x,z,lot([i,site,71])*6.28]:e.at(near(x,z),-by),turn=role==='mass'?0:lot([i,site,72])*6.28;return {g:c.g[0],side:1,role,x:X,v:-Z,yaw:yaw+turn,size:size*(.96+.08*lot([i,site,73])),tone:lot([i,site,74]),out:0,z:0}})
+ const plants=(list as readonly Row[]).map(([role,x,z,size,by],i):Plant=>{const [X,Z,yaw]=by===undefined?[x,z,lot([i,site,71])*6.28]:e.at(near(x,z),-by),turn=role==='mass'?0:lot([i,site,72])*6.28;return {g:c.g[0],side:1,role,x:X,v:-Z,yaw:yaw+turn,size:size*(.96+.08*lot([i,site,73])),tone:lot([i,site,74]),out:0,z:0}})
  return [{g:c.g[0],side:1,x:0,v:0,plants}]
 }

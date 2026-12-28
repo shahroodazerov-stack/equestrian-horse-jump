@@ -173,7 +173,9 @@ export function yard(s:Stage,q:Signs){
   if(!low){const l=(t:number,u:number,o:number):P3=>[A[0]+(C[0]-A[0])*t+u*sz*.7-o*sx*.7,A[1]+(C[1]-A[1])*t,A[2]+(C[2]-A[2])*t-u*sx*.7*-1-o*sz*.7];for(const u of [-.2,.2])b.pipe(zinc(),[l(.05,u,.85),l(.96,u,.68)],.022,4);for(let j=0;j<46;j++)b.bar(zinc(),l(.06+j*.0195,-.2,.85),l(.06+j*.0195,.2,.85),.03,.03,false)}
   return {x:x+sx*k*(H-y),z:z+sz*k*(H-y),h:H,pole:'none' as const,colour:0xaeb4b6,neck:.9,lamps:{cols:6,rows:9,gap:[.84,1.2] as const,size:.74},aim:[-sx*-14,-sz*-20] as const,dead:i===1?[17,33]:i===3?[8]:[],plain:true}})
  b.into(root);settle(root,{cell:70})
- masts(s.root,list,{lit,low,level:s.night?1:.4})
+ const shafts=masts(s.root,list,{lit,low,level:s.night?1:.4})
+ // Once their own lamps are the light, they throw no shade across the lawn.
+ if(s.evening||s.night)shafts.traverse(o=>{o.castShadow=false})
  // ---- who works here: stewards at the way in, grooms at the rail, a photographer on a box, builders in the shade under the screen
  for(const [x,z,yaw,y] of [[34.4,62.4,2.6,0],[35.9,63,3.4,0],[36.6,62.1,2.9,0],[29.2,63.4,3.3,0],[27.8,64.8,.6,0],[17.8,68.4,2.8,0],[10.6,74.8,.4,0],[-17.2,66.7,2.9,0],[-19.7,67.2,3.6,0],[-34.8,62.2,3,0],[-36.1,62.4,2.5,0],[-47.6,14,1.6,0],[-47.3,15.1,1.3,0],[-46.9,-27.6,1.9,0],[-41.8,49.8,2,0],[-59.4,24,1.7,4.8],[-59.9,-8,1.5,4.8],[-59.6,-9.2,1.9,4.8]] as const)s.guests.push({x,y,z,yaw,size:.93+.12*hash(x,z),width:.9+.15*hash(z,x),kind:floor(hash(x,1)*8),shirt:floor(hash(z,1)*3),phase:hash(x,2)*6.28,lean:0,shade:.97,row:0,seated:false})
  // On the path before the stand they come together: two and two at the rail, a few round somebody who has just ridden, a table in the shade.

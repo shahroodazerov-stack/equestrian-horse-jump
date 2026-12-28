@@ -153,8 +153,8 @@ const fragment=`
     float raw=what==0&&k5.x<2.5&&h2(vec2(cy,seed*59.))<.028?1.:0.,firms=2.+floor(5.*h2(vec2(cy,seed*33.)));
     for(int i=0;i<2;i++){
      float cx=x0+float(i),b0=cx*w,gu=cover(ua,ua+Pu,b0+lo,b0+hi)/Pu;if(cx<0.||cx>=cols)continue;
-     // Behind some bays run the lifts and the chimneys: brick from the street to the roof.
-     if(form<.5&&cols>5.&&!shop&&h2(vec2(cx,seed*83.))<.075)continue;
+     // Behind some bays run the lifts and the chimneys: brick from the street to the roof. A new tower hides them.
+     if(form<.5&&age_>.04&&cols>5.&&!shop&&h2(vec2(cx,seed*83.))<.075)continue;
      float su=cover(ua,ua+Pu,b0+lo+max(0.,-sx),b0+hi-max(0.,sx))/Pu,g=gu*gv*(1.-plant);
      if(j==0)strip+=gu;glass+=g;sunny+=su*gl*(1.-plant);ledge+=gu*gs;upper+=gu*here*plant;
      float drawn;vec3 h=home_(vec2(cx,cy),cols,k5,seed+(shop?.37:0.),drawn);

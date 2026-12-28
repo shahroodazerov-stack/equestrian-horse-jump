@@ -42,8 +42,8 @@ const led=(k:number,blue:boolean):Draw=>(c,w,h)=>{
 // Ink that runs over grey: hills, one behind the other, each dark at its crest.
 const hills=(k:number,paper:string,inks:readonly string[]):Draw=>(c,w,h)=>{
  c.fillStyle=paper;c.fillRect(0,0,w,h)
- for(let i=0;i<4;i++){const x=w*(hash(k,i)*1.1-.15),l=w*(.42+.4*hash(k,i+9)),y=h*(.18+.5*hash(k,i+20)),g=c.createLinearGradient(0,y,0,h);g.addColorStop(0,inks[i%inks.length]);g.addColorStop(.75,paper+'00');c.fillStyle=g;c.beginPath();c.moveTo(x,h);c.bezierCurveTo(x+l*.22,h*.95,x+l*.3,y,x+l*.52,y);c.bezierCurveTo(x+l*.7,y,x+l*.8,h*.8,x+l,h);c.fill()
-  c.strokeStyle='rgba(255,255,255,.16)';c.lineWidth=1;for(let q=1;q<5;q++){c.beginPath();c.moveTo(x+l*.1,h);c.bezierCurveTo(x+l*.26,h,x+l*.32,y+q*h*.12,x+l*.52,y+q*h*.12);c.bezierCurveTo(x+l*.68,y+q*h*.12,x+l*.8,h*.9,x+l*.96,h);c.stroke()}}
+ for(let i=0;i<5;i++){const x=w*(hash(k,i)*1.1-.2),l=w*(.44+.46*hash(k,i+9)),y=h*(.05+.10*i+.24*hash(k,i+20)),g=c.createLinearGradient(0,y,0,h);g.addColorStop(0,inks[i%inks.length]);g.addColorStop(.35,inks[i%inks.length]+'b0');g.addColorStop(.92,paper+'00');c.fillStyle=g;c.beginPath();c.moveTo(x,h);c.bezierCurveTo(x+l*.22,h*.95,x+l*.3,y,x+l*.52,y);c.bezierCurveTo(x+l*.7,y,x+l*.8,h*.8,x+l,h);c.fill()
+  c.strokeStyle='rgba(255,255,255,.05)';c.lineWidth=1;for(let q=1;q<5;q++){c.beginPath();c.moveTo(x+l*.1,h);c.bezierCurveTo(x+l*.26,h,x+l*.32,y+q*h*.12,x+l*.52,y+q*h*.12);c.bezierCurveTo(x+l*.68,y+q*h*.12,x+l*.8,h*.9,x+l*.96,h);c.stroke()}}
 }
 // A tall cloth beside the glass: a horse and rider as a flat shape on evening blue, the year, the name.
 const tall=(k:number):Draw=>(c,w,h)=>{
@@ -62,8 +62,8 @@ export const podium:Draw=(c,w,h)=>{
 export class Boards{
  readonly print=new Print(2048,2048)
  led(k:number,blue=false){return this.print.face('led'+k+blue,508,70,led(k,blue))}
- hill(k:number){return this.print.face('hill'+k%4,508,64,hills(k%4+3,'#a9b2c2',['#5a6f9b','#8494b5','#3f5687']))}
- skirt(k:number){return this.print.face('skirt'+k%6,250,64,hills(k%6+11,['#e6eaf0','#dfe5ee','#c3cfe0'][k%3],['#2f5b95','#6f93bd','#1f4277']))}
+ hill(k:number){return this.print.face('hill'+k%4,508,64,hills(k%4+3,'#b9bfc9',['#22386f','#5f76a6','#2c4a86']))}
+ skirt(k:number){return this.print.face('skirt'+k%6,250,64,hills(k%6+11,['#e2e8f0','#cfdae8','#a9bcd6'][k%3],['#17356e','#4d78ad','#12295a']))}
  cloth(k:number,wide:boolean){return this.print.face('cloth'+k+wide,wide?600:300,wide?250:300,tall(k))}
  tag(n:number){return this.print.face('tag'+n,76,34,(c,w,h)=>{c.fillStyle='#e4e6e6';c.fillRect(0,0,w,h);type(c,String(n).padStart(2,'0'),w/2,h*.54,h*.8,'#2a2e33',.04,700)})}
  one(key:string,w:number,h:number,draw:Draw){return this.print.face(key,w,h,draw)}

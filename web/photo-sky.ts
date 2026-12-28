@@ -226,8 +226,8 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
     // Round the mean of a plate, one over pi: the ground gets the same light.
     c*=gain*shaped(c,relief);
     // A filter on the lens takes the glare out of clear blue air.
-    // Below nought: dust over dry land at dusk, which takes the blue out of the sky and leaves it mauve.
-    if(polar<0.)c=mix(c,dot(c,vec3(.2126,.7152,.0722))*vec3(1.10,.95,1.12),-polar);else
+    // Below nought: haze that takes the blue out of the sky, and leaves it mauve over dry land at dusk.
+    if(polar<0.)c=mix(c,dot(c,vec3(.2126,.7152,.0722))*${rig.dusk?'vec3(1.10,.95,1.12)':'vec3(1.)'},-polar);else
     c*=mix(vec3(1.),vec3(.46,.76,1.02),polar*clamp((c.b-c.r)/max(c.b,1e-4)*1.15,0.,1.));
     // And nothing of the sky is lighter than white cloth in the sun.
     {float y_=dot(c,vec3(.2126,.7152,.0722))/most;c/=sqrt(1.+y_*y_);}

@@ -11,12 +11,13 @@ import {Boards} from './shanghai-boards'
 import {bank,face,middle,seats,tables,terrace,top,walk} from './shanghai-bowl'
 import {corners} from './shanghai-corners'
 import {roof} from './shanghai-roof'
+import {onSand} from './shanghai-sand'
 import {built,plan} from '../skyline/shanghai'
 
 const {PI,sin,floor}=Math
 const hash=(a:number,b=0)=>{const s=sin(a*12.9898+b*78.233)*43758.5453;return s-floor(s)}
 // Fuller in the middle and low down; one block is always late back from the bar.
-const full=(seed:number,late:number)=>(x:number,j:number)=>.86-.012*j+(hash(floor(x/7.7),seed)-.5)*.22-(Math.abs(x-late)<4.5?.34:0)
+const full=(seed:number,late:number)=>(x:number,j:number)=>.95-.008*j+(hash(floor(x/7.7),seed)-.5)*.22-(Math.abs(x-late)<4.5?.34:0)
 function* whole(s:Stage):Generator<undefined,Built,undefined>{
  const q=new Boards(),list:Place[]=[],{root,sc,low,night}=s,panes=group(root),rooms=group(root)
  // The long side on the left: five ways out, and glass, piers and cloths on the walk behind it.
@@ -37,7 +38,7 @@ function* whole(s:Stage):Generator<undefined,Built,undefined>{
  roof(s);yield
  const screens=corners(s,q,panes,rooms);yield
  glazing(sc,root,night,false,'Glass of the walks',true,.10,{line:.165,through:.42,far:[.26,.29,.31]});for(const g of [panes,rooms])g.removeFromParent()
- foldedSeats(root,list,low);q.print.into(root,'Boards and cloths')
- return {screens,things:atWork(s)}
+ foldedSeats(root,list,low);const sand=onSand(s,q);q.print.into(root,'Boards and cloths')
+ return {screens,things:[...sand,...atWork(s)]}
 }
 export const shanghai:Setting={fair:null,whole,land:{city:plan,town:b=>{const n=b.p.length/2;let x=0,z=0;for(let i=0;i<n;i++){x+=b.p[2*i]/n;z+=b.p[2*i+1]/n}return built.some(([a,c,r])=>Math.hypot(x-a,z-c)<r)?undefined:b}}}
