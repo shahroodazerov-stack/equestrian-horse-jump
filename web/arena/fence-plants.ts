@@ -421,7 +421,7 @@ const grass:Record<'flat'|'cushion'|'fir'|'pan'|'saucer'|'rattan'|'bank'|'nurser
  },
  // Hickstead: young firs out of the wood behind the house, as they come, and clipped hedge in lengths. Hardly a flower.
  fir(g,role,f,first){
-  const one=(x:number,z:number,h:number)=>lay(g,x,z,g.r()*6,1,u=>{spruce(u,0,-.03,0,h,C(1.55,1.62,1.12));foliage(u.l,[0,.02,0],[.12,.05,.12],8,.10,{name:'ivy',from:-.2,wide:1.1,droop:.5})})
+  const one=(x:number,z:number,h:number)=>lay(g,x,z,g.r()*6,1,u=>{spruce(u,0,-.03,0,h);foliage(u.l,[0,.02,0],[.12,.05,.12],8,.10,{name:'ivy',from:-.2,wide:1.1,droop:.5})})
   if(role==='tall')one(0,0,1.72);else if(role==='bush'){one(-.17,.03,1.16);one(.21,-.09,.88);one(.09,.21,.62)}else if(role==='shrub')one(0,0,1.28);else if(role==='stems')one(0,0,.96);else if(role==='low')one(0,0,.40)
   else if(role==='mass'||role==='spill'){g.k.box(inside,0,.20,0,.84,.40,.28,{b:.03});const {l,r}=g;for(let i=0;i<150;i++){const u=2*((i*.618034+.05*r())%1)-1,v=(i*.7549+.05*r())%1,top=i%3===0,s=i%2?1:-1,x=u*.46,y=top?.44:.03+.40*v,z=top?(2*v-1)*.17:s*.185,n:P3=top?[u*.2,1,(2*v-1)*.3]:[u*.3,.35,s];l.face('box',x,y,z,[n[0]+(r()-.5)*.7,n[1]+(r()-.5)*.6,n[2]+(r()-.5)*.7],.15+.05*r(),r()*6.3,{ao:.55+.45*(top?1:v),sway:.06,n,tint:green[i%3]})}if(role==='spill')for(let i=0;i<12;i++)l.face('petunias',(2*((i*.618)%1)-1)*.44,.47,(2*((i*.31)%1)-1)*.15,[r()-.5,1,r()-.3],.10,r()*6.3,{bloom:true,tint:first[i%2].clone(),ao:1,sway:.1})}
   else if(role==='ball')ball(g,0,.27,0,.28);else fillers.sedge(g)
