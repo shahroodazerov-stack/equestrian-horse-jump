@@ -30,7 +30,7 @@ export const stops:Stop[]=[
  // Built from surveys of the real places. See tools/assets/places.
  ...grounds,
  // The hall in Bercy as it is set up for the Horse Grand Prix of Paris. It took the place of the Grand Palais.
- {city:'Paris',name:'Accor Arena',scene:'hall',hall:'bercy',real:true,was:5,like:5,seat:0x33363b,trim:0x121315,gold:0xc8371f,light:'Indoor final',sand:true,footing:[208,193,166],grit:.8}
+ {city:'Paris',name:'Accor Arena',scene:'hall',hall:'bercy',real:true,was:5,like:5,seat:0x33363b,trim:0x121315,gold:0xc8371f,light:'Indoor final',sand:true,footing:[190,190,180],grit:.8}
 ]
 // Footing, turf and acoustics of a newer venue follow one of the first ten.
 export const like=(site:number)=>stops[site].like??site
