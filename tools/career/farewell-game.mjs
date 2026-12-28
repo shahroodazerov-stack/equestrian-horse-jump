@@ -12,7 +12,7 @@ try{
  const p=await (await b.newContext({viewport:{width:W,height:H},reducedMotion:calm?'reduce':'no-preference'})).newPage(),t0=Date.now(),say=(...t)=>console.log(((Date.now()-t0)/1000).toFixed(1),...t);p.setDefaultTimeout(900000)
  p.on('pageerror',e=>say('PAGE',e.stack?.slice(0,700)));p.on('console',m=>{if(m.type()==='error')say('ERR',m.text().slice(0,300))});await p.routeWebSocket(/./,()=>{})
  await p.addInitScript(q=>{localStorage.setItem('last-stride-first','1');localStorage.setItem('athens-04',JSON.stringify(q))},{quality:Number(process.env.Q||1),...(calm?{reduced:true}:{})})
- await p.goto((process.env.BASE||'http://127.0.0.1:5197/')+'?graphics=gl');await p.waitForSelector('.home');say('the game is open')
+ await p.goto((process.env.BASE||'http://127.0.0.1:5197/')+'?graphics=gl');await p.waitForSelector('body:not(.coming) .home');say('the game is open')
  await p.evaluate(async c=>{
   const own=f=>performance.getEntriesByType('resource').map(e=>e.name).find(u=>u.split('?')[0].endsWith(f))??f
   window.app=(await import(own('/web/app/state.ts'))).app;window.trial=(await import(own('/web/career/last/play.ts'))).trial;trial.hold(true);app.disk.career=c

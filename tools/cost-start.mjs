@@ -25,7 +25,7 @@ try{
   console.log(`\n${title}: ${(took/1000).toFixed(1)} s, of it ${(busy/1000).toFixed(1)} s of script, ${files.length} files, ${mb.toFixed(1)} MB\n${[...by].sort((a,b)=>b[1]-a[1]).slice(0,14).map(([d,n])=>d+' '+n.toFixed(1)).join(', ')}\nOwn time\n${list(own,most)}\nWith all it calls\n${list(new Map([...all].filter(([w])=>/web\/|content\//.test(w))),most*2)}`)
   return files
  }
- const toMenu=await tell('To the menu',async()=>{await p.goto(base+'index.html?graphics=gl&menu');await p.waitForSelector('.home')})
+ const toMenu=await tell('To the menu',async()=>{await p.goto(base+'index.html?graphics=gl&menu');await p.waitForSelector('body:not(.coming) .home')})
  await p.waitForTimeout(3000)
  // The riders and the guests come behind the menu (web/view/ring-files.ts), so not all of these were waited for.
  const [menu,came]=await p.evaluate(()=>[menu_,performance.getEntriesByType('resource').filter(e=>e.responseEnd<menu_).map(e=>new URL(e.name).pathname.slice(1))]),had=new Set(came),waited=toMenu.filter(([f])=>had.has(f))

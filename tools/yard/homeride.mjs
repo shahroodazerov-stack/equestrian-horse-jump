@@ -19,8 +19,8 @@ try{
   performance.now=()=>held?mine:clock();window.requestAnimationFrame=f=>{if(!held)return real(f);queue.push(f);return queue.length}
   window.hold=()=>{mine=clock();held=true};window.tick=ms=>{mine+=ms;const q=queue;queue=[];for(const f of q)f(mine)}
  },[Number(process.env.Q||3),Number(process.env.HELP??-1)])
- await p.goto(base);await p.waitForSelector('.home')
- if(process.env.SAVE){await p.evaluate(disk=>new Promise((done,no)=>{const q=indexedDB.open('stride_athens');q.onerror=no;q.onsuccess=()=>{const tx=q.result.transaction('progress','readwrite'),s=tx.objectStore('progress');s.clear();s.put(disk,'now');tx.oncomplete=()=>{q.result.close();done()};tx.onerror=no}}),JSON.parse(readFileSync(process.env.SAVE,'utf8')));await p.reload();await p.waitForSelector('.home')}
+ await p.goto(base);await p.waitForSelector('body:not(.coming) .home')
+ if(process.env.SAVE){await p.evaluate(disk=>new Promise((done,no)=>{const q=indexedDB.open('stride_athens');q.onerror=no;q.onsuccess=()=>{const tx=q.result.transaction('progress','readwrite'),s=tx.objectStore('progress');s.clear();s.put(disk,'now');tx.oncomplete=()=>{q.result.close();done()};tx.onerror=no}}),JSON.parse(readFileSync(process.env.SAVE,'utf8')));await p.reload();await p.waitForSelector('body:not(.coming) .home')}
  await p.evaluate(async()=>{performance.setResourceTimingBufferSize?.(6000);const own=f=>performance.getEntriesByType('resource').map(e=>e.name).find(u=>u.split('?')[0].endsWith(f))??f;window.s=(await import(own('/web/app/state.ts'))).app;window.R=await import(own('/web/yard/record.ts'));window.L=await import(own('/web/yard/life.ts'));window.Y=await import(own('/web/yard/pages/yard.ts'));window.F=await import(own('/web/yard/pages/home-ride.ts'))})
  const act=a=>p.evaluate(a=>{let b=document.querySelector(`[data-act="${a}"]`);if(!b){b=document.createElement('button');b.dataset.act=a;document.querySelector('#ui').firstElementChild.append(b)}b.click()},a)
  if(!process.env.PLAIN&&!process.env.SAVE){

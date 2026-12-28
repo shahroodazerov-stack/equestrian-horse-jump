@@ -33,7 +33,7 @@ try{
  await p.goto(process.env.BASE||'http://localhost:5330/?graphics=gl')
  // A new player has only "Ride" on the first page. The line for the career comes
  // after the first round, so here the test hangs it up.
- await p.waitForSelector('.home')
+ await p.waitForSelector('body:not(.coming) .home')
  await p.evaluate(()=>{const b=document.createElement('button');b.dataset.act='career';b.textContent='Start a career';document.querySelector('.home nav').append(b)})
  await act('career')
  // Three presses from "Career" to the ring: this one, the class, and the ride. The
@@ -62,7 +62,7 @@ try{
  await p.keyboard.press('Escape');await p.waitForSelector('.before')
  // With the second row open the first press closes that.
  await p.keyboard.press('Escape');if(await p.locator('.before').count()){assert.match(await shown('.primary'),/^Ride$/i);await p.keyboard.press('Escape')}
- await p.waitForSelector('.home')
+ await p.waitForSelector('body:not(.coming) .home')
  await p.evaluate(()=>{const b=document.createElement('button');b.dataset.act='career';b.textContent='Career';document.querySelector('.home nav').append(b)})
  await act('career');assert.match(await shown('.primary'),/^Ride$/i)
  await list();await act('c-scratch');await act('c-scratch')

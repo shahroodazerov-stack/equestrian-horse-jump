@@ -17,6 +17,7 @@ import {tell} from './ride/listen'
 import {saveClip,seek} from './ride/replay'
 import {stopPulse} from './ride/ride'
 import {screenOf} from './screens'
+import {later} from './first-page'
 import {app,canvas} from './state'
 // A page that was opened from the page of all rides leads back there.
 const chosen=['cities','circuit','today','comp','train','archive']
@@ -49,6 +50,7 @@ function go(name:string){
 // After a change of page the cursor of a keyboard or controller waits on the
 // line the player is most likely to want.
 export function action(a:string){
+ if(later(a))return
  const from=app.screen
  perform(a)
  if(app.screen!==from||a.startsWith('tab')&&!a.startsWith('tab-')){

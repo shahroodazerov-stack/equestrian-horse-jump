@@ -17,7 +17,7 @@ try{
   performance.now=()=>held?mine:clock();window.requestAnimationFrame=f=>{if(!held)return real(f);queue.push(f);return queue.length}
   window.hold=()=>{mine=clock();held=true};window.tick=ms=>{mine+=ms;const q=queue;queue=[];for(const f of q)f(mine)}
  },Number(process.env.Q||3))
- await p.goto(base);await p.waitForSelector('.home')
+ await p.goto(base);await p.waitForSelector('body:not(.coming) .home')
  await p.evaluate(async()=>{const own=f=>performance.getEntriesByType('resource').map(e=>e.name).find(u=>u.split('?')[0].endsWith(f))??f;window.s=(await import(own('/web/app/state.ts'))).app;window.K=await import(own('/web/career.ts'));window.P=await import(own('/content/season-plan.ts'));window.R=await import(own('/web/yard/record.ts'));window.L=await import(own('/web/yard/life.ts'));window.y=await import(own('/web/yard/pages/yard.ts'));window.X=await import(own('/web/yard/won.ts'))})
  const act=a=>p.evaluate(a=>{let b=document.querySelector(`[data-act="${a}"]`);if(!b){b=document.createElement('button');b.dataset.act=a;document.querySelector('#ui').firstElementChild.append(b)}b.click()},a)
  await act('career');await p.locator('#horsename').fill('Bright Harbour');await act('c-look'+(process.env.LOOK||3));await act('c-found')

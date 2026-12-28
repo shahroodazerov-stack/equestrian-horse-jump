@@ -26,7 +26,7 @@ try{
  p.on('pageerror',e=>trouble.add('PAGE '+e.message));p.on('console',m=>{if(m.type()==='error')trouble.add(m.text().slice(0,300))})
  await p.addInitScript(quiet)
  await p.routeWebSocket(/./,()=>{})
- await p.goto(base+'index.html?graphics=gl&menu'+(value('query','')&&'&'+value('query','')));await p.waitForSelector('.home')
+ await p.goto(base+'index.html?graphics=gl&menu'+(value('query','')&&'&'+value('query','')));await p.waitForSelector('body:not(.coming) .home')
  const city=await p.evaluate(ride,[place,quality])
  const c=await p.context().newCDPSession(p);await c.send('Profiler.enable');await c.send('Profiler.setSamplingInterval',{interval:250})
  // Setting off. Guided, he needs one word and then goes by himself.

@@ -12,7 +12,7 @@ const browser=await chromium.launch({executablePath:process.env.CHROME||'/opt/pw
 try{
  const p=await browser.newPage({viewport:{width:W,height:H}});p.setDefaultTimeout(900000);p.on('pageerror',e=>console.log('PAGE',e.stack?.slice(0,600)));p.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,600))});await p.routeWebSocket(/./,()=>{})
  await p.addInitScript(q=>{localStorage.setItem('athens-04',JSON.stringify({quality:q}));const real=requestAnimationFrame.bind(window);let held=false;window.requestAnimationFrame=f=>held?0:real(f);window.hold=()=>{held=true}},Number(process.env.Q||3))
- const t0=Date.now();await p.goto(base);await p.waitForSelector('.home')
+ const t0=Date.now();await p.goto(base);await p.waitForSelector('body:not(.coming) .home')
  for(const look of looks)for(const name of hours){
   const t=Date.now(),[at,wet]=all[name]
   const said=await p.evaluate(async([look,at,wet,sec,door,extra,pin,eye])=>{

@@ -27,7 +27,7 @@ async function open(size={width:1280,height:720},more={},cfg={}){
   window.pad={id:'Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e)',index:0,connected:false,mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))}
   navigator.getGamepads=()=>window.pad.connected?[window.pad]:[]
  })
- await p.goto(base);await p.waitForSelector('.home')
+ await p.goto(base);await p.waitForSelector('body:not(.coming) .home')
  await p.evaluate(async([rides,cfg])=>{
   const {app}=await import('/web/app/state.ts');window.app=app;Object.assign(app.cfg,cfg);app.disk.rides=rides;window.seek=(await import('/web/app/ride/replay.ts')).seek
  },[rides,cfg])

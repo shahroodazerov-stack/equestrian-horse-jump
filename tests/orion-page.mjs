@@ -14,7 +14,7 @@ try{
   await p.waitForFunction(()=>document.querySelector('#pack')?.textContent.includes('verified')&&!!navigator.serviceWorker.controller)
   assert.ok(await p.evaluate(async()=>!!await caches.match('./orion.json')))
   await p.context().setOffline(true);await p.reload()
-  await p.waitForSelector('.home')
+  await p.waitForSelector('body:not(.coming) .home')
   console.log('Offline pack contains Orion. Reloaded with networking disabled.')
  }
  await click('archive');await p.locator('summary').click();await click('orion')

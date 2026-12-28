@@ -21,7 +21,7 @@ try{
  p.setDefaultTimeout(+process.env.TIMEOUT||30000)
  const click=id=>p.locator('[data-act="'+id+'"]').first().click({force:true})
  await p.goto(process.env.BASE||'http://localhost:4173/')
- await p.waitForSelector('.home')
+ await p.waitForSelector('body:not(.coming) .home')
  await click('ride');await click('help0');await click('start')
  await p.waitForSelector('#hud')
  for(let i=0;i<3;i++)await p.keyboard.press('w')

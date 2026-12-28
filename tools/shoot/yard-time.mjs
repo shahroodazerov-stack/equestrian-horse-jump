@@ -12,7 +12,7 @@ try{
  let began=Date.now();const got=[];p.on('requestfinished',r=>{const u=r.url().split('?')[0];if(/\/stable\/[^/]+$/.test(u))got.push(u.split('/').pop()+' '+((Date.now()-began)/1000).toFixed(1))})
  await p.routeWebSocket(/./,()=>{})
  await p.addInitScript(([q,save])=>{localStorage.setItem('athens-04',JSON.stringify({quality:q}));if(save)Object.defineProperty(navigator,'connection',{value:{saveData:true,effectiveType:'3g'}})},[Number(process.env.Q||1),!!process.env.SAVEDATA])
- await p.goto(base);await p.waitForSelector('.home');began=Date.now();await p.waitForTimeout(rest*1000)
+ await p.goto(base);await p.waitForSelector('body:not(.coming) .home');began=Date.now();await p.waitForTimeout(rest*1000)
  // `built`: the barn and its horse are put together. `ready`: the graphics card knows them.
  await p.evaluate(async()=>{const own=f=>performance.getEntriesByType('resource').map(e=>e.name).find(u=>u.split('?')[0].endsWith(f))??f;window.y=await import(own('/web/yard/pages/yard.ts'))})
  for(const visit of ['first','second']){
@@ -26,6 +26,6 @@ try{
     if(!document.body.classList.contains('yard-dark')&&document.body.classList.contains('in-yard')){out.horse=t;done(out);return}
     if(t>90000){out.late=true;done(out);return}setTimeout(look,8)};look()
   }))),rest?'already loaded: '+files.join(', '):'')
-  await p.waitForTimeout(400);await p.evaluate(()=>document.querySelector('[data-act=back]').click());await p.waitForSelector('.home');await p.waitForTimeout(500)
+  await p.waitForTimeout(400);await p.evaluate(()=>document.querySelector('[data-act=back]').click());await p.waitForSelector('body:not(.coming) .home');await p.waitForTimeout(500)
  }
 }finally{await browser.close()}

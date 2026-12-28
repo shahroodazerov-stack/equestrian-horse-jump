@@ -77,7 +77,7 @@ const see=async quality=>page.evaluate(quality=>{localStorage.setItem('last-stri
 try{
  // The first minute of a new player, then the first page of one who knows the game.
  await measured('first',async()=>{await page.goto(home);await page.waitForFunction(()=>/Start riding/.test(document.body.innerText),undefined,{polling:200});await quiet();await fetchAll()})
- await see(3);await measured('home',async()=>{await page.reload();await page.waitForSelector('.home',{state:'attached'});await quiet();await page.waitForTimeout(6000);await quiet()})
+ await see(3);await measured('home',async()=>{await page.reload();await page.waitForSelector('body:not(.coming) .home',{state:'attached'});await quiet();await page.waitForTimeout(6000);await quiet()})
  if(words.includes('--card')){const {list,...sum}=await page.evaluate(()=>window.onCard());console.log('   on the card: '+Object.entries(sum).map(([k,v])=>`${k} ${(v/1e6).toFixed(0)} MB`).join(', '))}
  await file('start')
  // What more than one ring asks for goes into a second file. The rest belongs to one place at one hour: there are too many of
@@ -88,7 +88,7 @@ try{
   for(const [site,s] of stops.entries())for(const [h,hour] of hours(site).entries()){
    const name=`${s.city} ${hour} ${quality}`.toLowerCase().replaceAll(' ','-');if(!rings.some(o=>name.includes(o)))continue
    // Each from a fresh page, or the second would find in memory what the first has made.
-   await see(quality);await page.reload();await page.waitForSelector('.home',{state:'attached'});await page.waitForSelector('#load',{state:'detached'});await quiet();await fetchAll();const before=new Set(all.keys());again.clear()
+   await see(quality);await page.reload();await page.waitForSelector('body:not(.coming) .home',{state:'attached'});await page.waitForSelector('#load',{state:'detached'});await quiet();await fetchAll();const before=new Set(all.keys());again.clear()
    await measured(name,async()=>{
     for(const a of ['circuit','city'+site,'lights'+h,'enterGP'])await press(a)
     for(let i=0;i<60&&!await page.evaluate(()=>!!document.getElementById('hud')||!!document.getElementById('preparing')||/Loading/.test(document.body.innerText));i++)await press('before-ride')

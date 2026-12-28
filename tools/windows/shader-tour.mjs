@@ -69,7 +69,7 @@ async function walk(card,quality){
    const s=JSON.parse(localStorage.getItem('athens-04')??'{}');localStorage.setItem('athens-04',JSON.stringify({...s,quality,mute:true}))
   },[`ANGLE (${(cards[card]??cards.nvidia)[2]} Direct3D11)`,quality])
   // The first minute, as a new player gets it, asks for its own.
-  const again=async first=>{await page.evaluate(first=>{localStorage.setItem('last-stride-first',first?'0':'1')},first);await page.reload();if(first)await until('Start riding');else await page.waitForSelector('.home');await settle()}
+  const again=async first=>{await page.evaluate(first=>{localStorage.setItem('last-stride-first',first?'0':'1')},first);await page.reload();if(first)await until('Start riding');else await page.waitForSelector('body:not(.coming) .home');await settle()}
   await stop('first minute',async()=>{await again(true);await page.keyboard.press('KeyW')})
   await again(false)
   // Behind the first page more is made ready while nobody presses anything.

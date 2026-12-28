@@ -25,7 +25,7 @@ try{
  await p.routeWebSocket(/./,()=>{})
  await p.addInitScript(q=>{localStorage.setItem('last-stride-first','1');localStorage.setItem('athens-04',JSON.stringify({quality:q}))},+(process.env.Q??3))
  const t0=Date.now(),lap=(t:string)=>console.log(((Date.now()-t0)/1000).toFixed(1).padStart(6),t),text=()=>p.evaluate(()=>document.getElementById('ui')!.innerText.replace(/\s+/g,' ').slice(0,300))
- await p.goto((process.env.BASE||'http://127.0.0.1:5411/')+'?graphics=gl');await p.waitForSelector('.home',{state:'attached'});lap('the game is open')
+ await p.goto((process.env.BASE||'http://127.0.0.1:5411/')+'?graphics=gl');await p.waitForSelector('body:not(.coming) .home',{state:'attached'});lap('the game is open')
  const press=(a:string)=>p.evaluate(a=>{const b=document.createElement('button');b.dataset.act=a;document.getElementById('ui')!.append(b);b.click();b.remove()},a),screen=()=>p.evaluate('app.screen') as Promise<string>
  await p.evaluate(`(async()=>{window.app=(await import('/web/app/state.ts')).app;window.D=await import('/web/career/photos/desk.ts');window.S=await import('/web/career/photos/store.ts');D.trial.always=true;${o.blind?'app.view.draw=()=>{const g=app.view.r.getContext();g.bindFramebuffer(g.FRAMEBUFFER,null);g.clearColor(.45,.5,.55,1);g.clear(g.COLOR_BUFFER_BIT);window.drawn=(window.drawn??0)+1};':''}app.disk.career=${saved}})()`)
  await press('career');await p.waitForSelector('[data-act=c-ride]');lap('the page before the start')

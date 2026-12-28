@@ -26,7 +26,7 @@ if(process.env.WRITE){
 }
 const lost:string[]=[];let n=0
 for(const [key,hashes] of Object.entries(known)){
- const [where,id]=key.split(' '),now=where==='trail'?[...trails,...trailsBefore].filter(c=>c.id===id):[courseAt(+where,id),courseBefore(+where,id)]
+ const [where,id]=key.split(' '),now=where==='trail'?[...trails,...trailsBefore()].filter(c=>c.id===id):[courseAt(+where,id),courseBefore(+where,id)]
  for(const h of hashes){n++;if(!now.some(c=>c&&hash(c)===h))lost.push(key)}
 }
 assert.deepEqual(lost,[],'Saved rides on these courses are lost')

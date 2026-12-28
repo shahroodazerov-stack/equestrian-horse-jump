@@ -46,7 +46,8 @@ async function measure(which){
   const told=async(what,since)=>{await seen();times.push([what,(Date.now()-since)/1000]);if(probe){const {profile}=await probe.send('Profiler.stop');writeFileSync(join(named('profile'),`${which} ${times.length}.cpuprofile`),JSON.stringify(profile));await probe.send('Profiler.start')}},until=f=>page.waitForFunction(f,undefined,{polling:100})
   await until(()=>{const t=document.body?.innerText??'';return /Start riding/.test(t)&&!/Loading/.test(t)});await told('to the first ride',from)
   await page.evaluate(()=>localStorage.setItem('last-stride-first','1'));const again=Date.now();await page.reload()
-  await page.waitForSelector('.home');await until(()=>!/Loading/.test(document.body.innerText));await told('to the first page, started again',again)
+  await page.waitForSelector('.home');times.push(['to the first page, started again',(Date.now()-again)/1000])
+  await page.waitForSelector('body:not(.coming) .home');await until(()=>!/Loading/.test(document.body.innerText));await told('until horse and ground are there behind it',again)
   const press=async act=>{await page.evaluate(a=>{const b=document.createElement('button');b.dataset.act=a;b.hidden=true;document.getElementById('ui').append(b);b.click();b.remove()},act);await wait(300)}
   // --trace=DIR writes what all processes of the program did on the way into the ring, the graphics among them, for ui.perfetto.dev
   const all=named('trace')&&await browser.newBrowserCDPSession(),events=[]
@@ -64,7 +65,7 @@ async function measure(which){
   if(words.includes('--again')){
    const kept=()=>page.evaluate(async()=>{const out=[],walk=async(d,at)=>{for await(const [n,h] of d.entries())if(h.kind==='file')out.push(at+n+' '+((await h.getFile()).size/1e6).toFixed(1)+' MB');else await walk(h,at+n+'/')};await walk(await navigator.storage.getDirectory(),'');return out})
    for(let i=0,n=0;i<30&&n<2;i++){await wait(5000);n=(await kept()).length};console.log('on the disk: '+(await kept()).join(', '))
-   await page.reload();await page.waitForSelector('.home');await until(()=>!/Loading/.test(document.body.innerText));await seen();await ringIn('the same ring another day')
+   await page.reload();await page.waitForSelector('body:not(.coming) .home');await until(()=>!/Loading/.test(document.body.innerText));await seen();await ringIn('the same ring another day')
   }
   await browser.close().catch(()=>{})
  }finally{child.kill();await end(home)}

@@ -39,7 +39,7 @@ let lines=0,questions=0
 for(const c of trails){
  const land=c.land!,jumps=c.g.filter(g=>g.k)
  assert.equal(c.g.at(-1)!.num-1,numbers[land],land+' keeps its number of fences');assert.ok(c.g.length<=64,land+' fits into the riding')
- assert.ok(!trailsBefore.some(o=>o.id===c.id)&&trailsBefore.some(o=>o.land===land),land+': best times of the old course stay its own')
+ assert.ok(!trailsBefore().some(o=>o.id===c.id)&&trailsBefore().some(o=>o.land===land),land+': best times of the old course stay its own')
  assert.equal(suggested(c,true).length,c.route.length,'point by point')
  // The rules of the sport for a course of five stars, and nothing above what a good horse does here.
  for(const g of jumps){
@@ -104,7 +104,7 @@ assert.equal(wrong.length,0,'see above')
 for(const c of trails){const was=trailOf(c.land!)!;assert.ok(!was.steps&&was.g.every(g=>g.k<7&&!g.corner)&&was.id==='track-'+c.land,c.land+': the career would meet a step')}
 // A save holds rides and best times of the courses before and of these: nothing of it is lost.
 const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm')),stepping=new WebAssembly.Module(readFileSync('public/ride25.wasm'))
-for(const c of [...trailsBefore,...trails]){
+for(const c of [...trailsBefore(),...trails]){
  const run=c.steps?new Run(stepping,c,0,0,0,0,undefined,{version:25}):new Run(wasm,c,0,0);for(let k=0;k<240&&!run.finished;k++){const m=empty();if(k<4)m[5]=1;run.step(m)}
  const r=run.finish(6),kept=checked(JSON.parse(JSON.stringify({version:2,rides:[r],best:{[bestKey(r)]:3500000}})))
  assert.equal(kept.rides[0].c.id,c.id);assert.equal(kept.best[bestKey(r)],3500000)
