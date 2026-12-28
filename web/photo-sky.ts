@@ -49,7 +49,7 @@ export type Rig={dusk?:boolean,sun:number,tint:[number,number,number],sky:number
  // The same for the light all round alone, `even` where it is left out. A sky with thin cloud wants little of the first, or its blue is one flat
  // colour with cut edges, and all of the second.
  round?:number,
- // How light the middle of its clouds lies against white cloth in the sun, 1 in photographs of a fair day. The light that makes the blue
+ // How light the middle of its clouds lies against the open blue beside it: 1.3 to 1.6 times in photographs of a fair day.
  // as pale as in a photograph lifted every cloud above white, and with nothing left of its grey belly it looked cut out of paper.
  body?:number,
  // Woods stand on the hills all round, 0 to 1: their outline is one of trees, and by day they are a greyed green and never navy.
@@ -250,7 +250,7 @@ function cloudLevel(p:Plate,relief:number){
  const v=own.length<.03*s.width*s.height*31/90?0:own.sort((a,b)=>a-b)[own.length>>1]
  bellies.set(key,v);return v
 }
-const bodyOf=(p:Plate,sun:T.Vector3,rig:Rig)=>{const v=rig.body?skyLevel(p,sun,rig)*cloudLevel(p,rig.relief??1)/(brightest(sun,rig)*(rig.glare??1)):0;return v?clip(rig.body!/v,.25,1):1}
+const bodyOf=(p:Plate,sun:T.Vector3,rig:Rig)=>{const v=rig.body?skyLevel(p,sun,rig)*cloudLevel(p,rig.relief??1):0;return v?clip(rig.body!*.60*openTo(sun,rig)/v,.25,1):1}
 
 // How light open blue is towards each of 64 points of the compass, against its middle: round the sun ten times as light as opposite
 // it. The fourth part of the veil below says what takes `even` of that away. Clouds go with it: with the sun in one's back they are white.

@@ -37,7 +37,7 @@ export const bercy={fair:null,whole:function*(asked:Stage):Generator<undefined,B
  hall.name='Hall in Bercy'
  // ---- The stands
  // Nine seats in ten are taken, as in the photographs from the ring: friends beside friends, and gaps in the last rows.
- const clear=(t:number,row:number)=>{const q=sin(t*61+row*.71)*sin(t*23-row*.53+1.7);return (q>-.35?.93:.42)-(row>18?.22:0)-.30*max(0,(.22-t)/.22)}
+ const clear=(t:number,row:number)=>{const q=sin(t*61+row*.71)*sin(t*23-row*.53+1.7);return (q>-.6?.98:.74)-(row>19?.12:0)-.42*max(0,(.20-t)/.20)}
  const corner=(fx:P2,fy:P2,bx:P2,by:P2,rows:number,o:Partial<Block>={}):Block=>({front:[fx,fy],back:[bx,by],y:landing-rows*.37,rows,rise:.37,stairs:[.06,.36,.64,.94],full:(t,row)=>(row>rows-3?.72:.94)*(sin(t*17+row*.9)>-.8?1:.62),wall:drape,rail:'bars',shade:.62,...o})
  const L=last.map(([X,W])=>at(X,W))
  const blocks:Block[]=[
@@ -53,7 +53,7 @@ export const bercy={fair:null,whole:function*(asked:Stage):Generator<undefined,B
   {front:[at(-6.2,-42.9),at(15.2,-42.9)],back:[L[6],L[7]],y:4.7,rows:12,cheeks:[true,true],rise:.43,stairs:[.03,.31,.69,.97],full:.93,shade:.6},
   corner(at(-18.6,-25.7),at(-5.6,-40.6),L[5],L[6],23,{y:.42,rise:.375,wall:undefined,rail:false,full:.86}),
   // The near side: nine rows right behind the rail, and the boxes over them.
-  {front:[at(-19.3,31.6),at(-18.9,-25.6)],back:[at(-28.8,33.6),at(-28.8,-31.6)],y:.62,rows:11,rise:.37,stairs:[.05,.18,.32,.45,.58,.71,.84,.95],full:.97,shade:.95}
+  {front:[at(-19.3,31.6),at(-18.9,-25.6)],back:[at(-28.8,33.6),at(-28.8,-31.6)],y:.62,rows:11,rise:.37,stairs:[.05,.18,.32,.45,.58,.71,.84,.95],full:.97,shade:.62}
  ]
  tribune(s,b,blocks,{seat:0x17181b,step:0x141416,riser:0x101012,stair:0x1b1818,nose:0x3a3535,cheek:0x08080a})
  yield
@@ -138,7 +138,7 @@ export const bercy={fair:null,whole:function*(asked:Stage):Generator<undefined,B
   step:q=>led.tick(q[0]/120),
   show:{
    lamps,ground:1.25,ring:[17,36],
-   key:{from:[7,40,9],power:2.9,colour:0xfff2e2,shadow:.92,ring:[17.6,14.4,59.4]},
+   key:{from:[7,40,9],power:3.45,colour:0xfff5e6,shadow:.92,ring:[17.6,14.4,59.4]},
    fill:{sky:0x3e5068,ground:0x6f6a66,power:.34},mirror:.07,exposure:1.22,fog:{colour:0x141b28,density:.0075},black:.012
   }
  }
@@ -260,17 +260,17 @@ function lights(){
   const over=abs(X)<24&&abs(W)<40,aim=up(2+X*.58,0,2+W*.62)
   if(over||r()<.45)burning.push({at:up(X,21.6,W),aim:up(X*.8+9*(r()-.5),0,W*.85+9*(r()-.5)),size:(over?.24:.10)*(.7+.6*r()),colour:r()<.8?[.86,.95,1]:[1,.93,.80],halo:over?.9:.6,power:(over?1.1:.5)*(.35+.9*r()),bars:true})
   // The middle of the ring is brightest. It falls off to the long side of the camera and to the near end.
-  if(over)lamps.push({at:up(X,21.6,W),aim,power:.98*Math.exp(-.5*((X-3)/12)**2-.5*((W-6)/22)**2),beam:42,field:64,spill:.006,kelvin:5300,size:.6})
+  if(over)lamps.push({at:up(X,21.6,W),aim,power:1.18*Math.exp(-.5*((X-3)/12)**2-.5*((W-6)/22)**2),beam:42,field:64,spill:.006,kelvin:5300,size:.6})
  }
  // Over the ring, and turned away from it: what makes the public red.
- const pink:[number,number,number]=[1,.085,.095]
+ const pink:[number,number,number]=[1,.13,.14]
  const wash=(X:number,W:number,tx:number,tw:number,power:number)=>{burning.push({at:up(X,16.2,W),aim:up(tx,5,tw),size:.17,colour:[1,.02,.03],halo:6.2,power:1.35});lamps.push({at:up(X,16.2,W),aim:up(tx,5,tw),power:power*.33,beam:34,field:64,spill:.006,tint:pink,size:.3})}
  // They hang where the photo of the evening has them, five to nine metres apart, and one end of the bridge stays dark.
- for(const W of [-35.4,-26.3,-17.2,-8.8,.4,9.2,18.1,27])wash(-11.3,W,-29,W+3,3)
- for(const W of [-33,-23.6,-14.8,-5.9,3.2,12,21,29.6])wash(11.3,W,33,W+3,W<-20?3.2:6.4)
- for(const X of [-1.4,4.6,10.5,16.3,22.2,27.3]){wash(X,-29.8,X*1.05,-50,.8);wash(5-X,29.8,5-X*1.05,50,1.7)}
- // The rows next to the ring are the only ones the white light reaches. Up to the seventh row faces have their own colour there.
- for(const W of [-24,-14.5,-5,5,14,23.5])lamps.push({at:up(12.4,21,W),aim:up(25.6,3,W+1.5),power:W<0?2.8:.9,beam:22,field:46,spill:.004,kelvin:5000,size:.4})
+ for(const W of [-35.4,-26.3,-17.2,-8.8,.4,9.2,18.1,27])wash(-11.3,W,-29,W+3,3.6)
+ for(const W of [-33,-23.6,-14.8,-5.9,3.2,12,21,29.6])wash(11.3,W,30.6,W+3,W<-30?1.8:W<-20?5.6:7)
+ for(const X of [-1.4,4.6,10.5,16.3,22.2,27.3]){wash(X,-29.8,X*1.05,-50,1.2);wash(5-X,29.8,5-X*1.05,50,2)}
+ // The rows next to the ring are the only ones the white light reaches. It is a pale rose there, not white: the red of the bridge lies in it as well.
+ for(const W of [-24,-14.5,-5,5,14,23.5])lamps.push({at:up(12.4,21,W),aim:up(25.6,3,W+1.5),power:W<-20?.35:W<0?1.6:.9,beam:22,field:46,spill:.004,tint:[1,.62,.56],size:.4})
  // Two follow spots that wait, and the work light of the tower.
  burning.push({at:up(axis-2,20.2,57),aim:up(0,0,0),size:.24,colour:[1,1,1],halo:2.4,power:1.9,glare:8},{at:up(47,18.4,-32),aim:up(0,1,0),size:.18,colour:[.85,.92,1],halo:2.4,power:1.4,glare:7})
  // What the boards throw on the sand before them.
