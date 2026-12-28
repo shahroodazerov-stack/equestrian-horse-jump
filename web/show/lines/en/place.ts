@@ -75,7 +75,7 @@ export const place=[
   c3:['That’s the judges’ tower, at the Soers.',{city:'Aachen'},'view!'],
   c5:['There’s the clock tower.',{city:'Calgary'},'view!'],
   c6:['You can see the Rockies from the top of the stand.',{city:'Calgary',sky:['dry','heat','wind']},'view2!'],
-  c7:['The old grandstand in Dublin, brick streets behind it.',{city:'Dublin'},'view!'],
+  c7:['They’ve finished the new stand in Dublin, then. All concrete and navy seats.',{city:'Dublin'},'view!'],
   c8:['Those are the umbrella pines in the Villa Borghese.',{city:'Rome'},'view!'],
   c9:['They’re sitting on stone steps here, so bring a cushion.',{city:'Rome'},'view2!'],
   c10:['All glass and green steel, the roof here.',{city:'Paris'},'view!'],

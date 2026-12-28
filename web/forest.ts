@@ -34,6 +34,8 @@ Object.assign(regions,{
  // Old parks: oaks of three ages with a maple here and there, in summer leaf. The three nameless broad trees (leaf0 to leaf2) with their round
  // tufts only stand in where none of these is at hand: close by they look like cotton wool.
  avenue:{palm:[],olive:['oak0+','oak1+','maple1+','oak2+','oak1+','oak0+','maple2+','oak2+'],pine:['maple2+','oak2+','pine0'],cypress:['fir1'],scrub:['bush0','bush2','small0','bush0']},
+ // Sussex: hedgerow oaks and field maples, and the birches that hang over the ditches at Hickstead.
+ weald:{palm:[],olive:['oak0+','oak1+','maple1+','oak2+','maple2+','oak1+','birch1+'],pine:['maple2+','oak2+','pine0'],cypress:['fir1'],scrub:['bush0','bush2','small0','bush0']},
  september:{palm:[],olive:['oak1+','maple1+','oak0+','oak2+','maple2+','oak1+','oak0+','maple0','oak2+'],pine:['maple2+','pine0'],cypress:['fir1'],scrub:['bush0','bush2','small0']}
 })
 for(const r of [south,parkland,alps,...Object.values(regions)])r.palm=['tropics','gums'].some(k=>regions[k]===r)?palm:['palm2','palm1']

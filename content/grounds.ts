@@ -9,7 +9,7 @@ export const surveyed=(place:string)=>(survey as unknown as Record<string,Survey
 const open={open:true}
 type Entry=Ground&{city:string,name:string,scene:string,seat:number,trim:number,gold:number,light:string,sand:boolean}
 export const grounds:Entry[]=[
- {city:'Hickstead',name:'The International Arena',scene:'survey',place:'hickstead',screen:{x:-34.5,y:-.35,z:-69},like:3,region:'weald',flag:'gb',sky:1,murk:2.0,sides:[open,{roof:'canopy'},{},open],
+ {city:'Hickstead',name:'The International Arena',scene:'survey',place:'hickstead',real:true,screen:{x:-52.2,y:5.2,z:-13.6},like:3,region:'weald',flag:'gb',sky:1,murk:2.0,sides:[open,{roof:'canopy'},{},open],
   seat:0x24456b,trim:0x173a63,gold:0xe3c26b,light:'Sussex summer',sand:false},
  {city:'Versailles',name:'Étoile Royale',scene:'survey',place:'versailles',screen:{x:-37,y:.2,z:-67},footing:[221,197,157],like:5,region:'ile',flag:'fr',sky:18,murk:1.7,sides:[open,{roof:'canvas'},{},{roof:'canvas'}],
   seat:0xe6e2d8,trim:0x21407a,gold:0xd8b45c,light:'Summer morning',sand:true},
@@ -17,7 +17,7 @@ export const grounds:Entry[]=[
   seat:0xece6d6,trim:0x6b2436,gold:0xd9b663,light:'June light',sand:true},
  {city:'La Baule',name:'Stade François André',scene:'survey',place:'labaule',screen:{x:-55,y:-.2,z:-67.5},like:1,region:'atlantic',flag:'fr',sky:26,murk:1.6,sides:[open,{roof:'canvas'},{},open],
   seat:0x2f6d9b,trim:0x1c5a86,gold:0xf0c969,light:'Atlantic afternoon',sand:false},
- {city:'Hamburg',name:'Derby Park Klein Flottbek',scene:'survey',place:'hamburg',screen:{x:69,y:.2,z:-70},like:1,region:'elbe',flag:'de',sky:18,murk:2.0,sides:[open,{roof:'canopy'},{},open],
+ {city:'Hamburg',name:'Derby Park Klein Flottbek',scene:'survey',place:'hamburg',real:true,screen:{x:-44.6,y:6.3,z:68.6},like:1,region:'elbe',flag:'de',sky:18,murk:2.0,sides:[open,{roof:'canopy'},{},open],
   seat:0xb9302f,trim:0x8c1f27,gold:0xe9c776,light:'Summer morning',sand:false},
  {city:'Stockholm',name:'Olympic Stadium',scene:'survey',place:'stockholm',screen:{x:0,y:12.6,z:-82.2},footing:[207,180,141],like:9,region:'stockholm',flag:'se',sky:9,murk:1.6,sides:[{},{roof:'timber'},{},{roof:'timber'}],
   seat:0x2f5f96,trim:0x1d4680,gold:0xf2c640,light:'Northern morning',sand:true},

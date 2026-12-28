@@ -116,7 +116,25 @@ const asked:Record<string,Asked>={
  gp302s:{door:-12,first:[22,34],ways:{1:[30,48]}},
  gp302m:{door:-10,first:[24,36],ways:{1:[26,32],5:[56,70]}},
  challenge302:{door:-14,first:[24,36],ways:{4:[54,70]}},
- masters302s:{door:-12,first:[22,34]}
+ masters302s:{door:-12,first:[22,34]},
+ // Dublin: beside the clock tower, with the old bank on their left.
+ masters303:{door:24,first:[24,38],ways:{1:[28,44],8:[56,72]}},
+ gp303s:{door:25,first:[22,36],ways:{1:[30,48]}},
+ gp303m:{door:24,first:[24,38],ways:{1:[26,34],6:[56,72]}},
+ challenge303:{door:25,first:[24,38],ways:{4:[54,72]}},
+ masters303s:{door:24,first:[22,36]},
+ // Hickstead: the long way goes round the island with the pond, and never near the bank.
+ masters310:{door:8,first:[24,38],ways:{1:[26,40],7:[54,70]}},
+ gp310s:{door:8,first:[22,36],ways:{1:[28,46]}},
+ gp310m:{door:8,first:[24,38],ways:{1:[26,36],5:[54,70]}},
+ challenge310:{door:8,first:[24,38],ways:{4:[54,72]}},
+ masters310s:{door:8,first:[22,36]},
+ // Hamburg: out of the arch into the open middle, down the side of the stand and back between the wall and the planks.
+ masters314:{door:-7,first:[24,38],ways:{1:[26,40],7:[54,70]}},
+ gp314s:{door:-7,first:[22,36],ways:{1:[28,46]}},
+ gp314m:{door:-7,first:[24,38],ways:{1:[26,36],5:[54,70]}},
+ challenge314:{door:-7,first:[24,38],ways:{4:[54,72]}},
+ masters314s:{door:-7,first:[22,36]}
 }
 const doorOf=(d:Design,site:number)=>asked[d.id]?.door??doors[site],firstOf=(d:Design)=>asked[d.id]?.first??[17,26]
 const wing=3.1 // half a fence with its uprights

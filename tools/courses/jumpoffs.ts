@@ -42,9 +42,10 @@ export function ridden(plan:Course):{calm:number,quick:number,time:number}{
 // Nothing for a ground plan that leaves no good way round: the sprint of the
 // venue takes its place.
 export function choose(c:Course):number[]|undefined{
- const all=groups(c),n=all.length,list:{z:number,keep:number[]}[]=[]
+ // The small course of a Sunday may keep five fences: in a ring of its real size the ways between them are long.
+ const small=/^masters3\d\ds/.test(c.id)?1:0,all=groups(c),n=all.length,list:{z:number,keep:number[]}[]=[]
  const look=(keep:number[],efforts:number)=>{
-  if(efforts>=6&&keep.length>4){
+  if(efforts>=6-small&&keep.length>4-small){
    const gates=keep.flatMap(i=>all[i].g),turns=keep.filter((k,i)=>i&&k>keep[i-1]+1).length,linked=gates.filter(g=>g.part===1).length,last=gates.at(-1)!
    list.push({keep,z:-Math.abs(efforts-7)*1.1+Math.min(turns,3)*1.6+(linked===1?2.2:linked===2?.6:0)+(keep.at(-1)===n-1?1:0)+(last.l&&last.k===1?.7:0)-(gates.some(g=>g.k===2)?.8:0)})
   }

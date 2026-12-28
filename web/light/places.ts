@@ -55,10 +55,9 @@ export const spots:Record<string,Spot>={
  // Three on a Sunday in September, when the Grand Prix is ridden. The far end looks south, so the sun stands ahead on
  // the right, over the roof of the grandstand: it lights the lawn, the white stand and the cottonwoods from the side.
  calgary:{plate:26,turn:0,sun:[56,34],rig:day(5.8,[1.07,1,.91],1.02,1.40,.0004,{polar:.6}),clouds:false,mood:{fill:.46,sky:.72}},
- // A shower has just gone over: black cloud stands above the town, and from behind on the right the sun
- // comes in under it, on the wet grass, on the gables and on the people under the long roof. From the left
- // that roof laid its shade over half of the ring.
- dublin:{plate:30,turn:-18,sun:[108,31],rig:day(5.4,[1.10,1,.84],1.10,1.40,.0005,{disc:false,relief:1.6}),clouds:[.26,.66],damp:.35,row:'broken',mood:{contrast:1.20}},
+ // Three on the Sunday of the Horse Show in August, when the Grand Prix is ridden. The sun stands over the white cloth of
+ // the Grandstand, which lays its shade on the edge of the lawn, and the whole new stand across from it is in the light.
+ dublin:{plate:19,turn:-40,sun:[-74,44],rig:day(5.4,[1.05,1,.93],1.40,1.36,.0006,{relief:.9}),clouds:[.30,.66],mood:{fill:.54,sky:1.0}},
  // Six in the evening in May. The light comes through the pines on the left low, and only edges, crowns and coats are gold: the lawn stays deep and cool. Their shade lies
  // over half of the ring, and the public opposite sits in the sun.
  rome:{plate:23,turn:0,sun:[-104,21],rig:day(5.4,[1.10,1,.86],1.15,1.40,.0006),clouds:false,row:'late',lamps:true,mood:{open:.94,leaf:.85,balance:[.93,1.01,1.06]}},
@@ -88,10 +87,9 @@ export const spots:Record<string,Spot>={
  // the dark, and everything has one bright side and a long shadow on wet sand. The lamps are still lit.
  // Before this it was the grey hour, and brick under a lid has no colour.
  london:{plate:31,turn:0,sun:[112,17],rig:day(5.8,[1.16,1,.80],1.0,1.44,.0006,{disc:false,relief:2.1}),clouds:false,damp:.72,lamps:true,sand:[.71,.71,.77],row:'broken',mood:{open:1.0,sky:.55,fill:.50}},
- // Half past ten in the morning in July. Great clouds with dark feet travel over the Downs, and their shadows
- // with them over the hill and the lawn. The sun comes from the left between them, low enough that a fence and
- // a horse have a shadow as long as they are high.
- hickstead:{plate:22,sun:[-104,38],rig:day(4.6,[1.05,1,.93],1.45,1.34,.0004,{disc:false,relief:1.3}),clouds:[.46,.72],row:'broken',mood:{leaf:.34,sky:.92,open:1.05}},
+ // Three in the afternoon on the last Sunday of July. The ring looks east, so the sun stands over the bent stand behind
+ // whoever starts: the houses, the bank and the open stand have it in the face. Great clouds travel over the Downs.
+ hickstead:{plate:12,turn:150,sun:[150,42],rig:day(5.7,[1.05,1,.93],1.30,1.42,.0004,{relief:1}),clouds:[.24,.70],mood:{leaf:.24,sky:.96,fill:.54}},
  // Half past six in the evening in June, as the king had it built: the sun stands behind the start on the left and lies on
  // the whole front of the palace, on the gilding of the roofs, on the gate and on the water. A thin cloud with long hair
  // over it. Before this it was a morning in the haze, and that took the splendour out of the richest place of
@@ -106,7 +104,7 @@ export const spots:Record<string,Spot>={
  labaule:{veil:.03,plate:10,turn:-62,sun:[-118,34],rig:day(5.7,[1.05,1,.92],1.15,1.34,.0003),clouds:false,mood:{sky:1,contrast:1.2}},
  // April by the harbour: white cloud on the left, a dark one on the right behind the cranes, and their
  // shadows go over the lawn quickly. The sun comes from the left, a third of the way up.
- hamburg:{plate:22,turn:-121,sun:[-64,33],rig:day(5.0,[1.05,1,.92],1.25,1.38,.0006,{disc:false,relief:1.3}),clouds:[.44,.74],row:'broken',mood:{sky:.84}},
+ hamburg:{plate:22,turn:-121,sun:[-116,39],rig:day(5.5,[1.05,1,.93],1.35,1.42,.0005,{relief:1.1}),clouds:[.30,.72],mood:{sky:.95,fill:.54,leaf:.24}},
  // Eight in the evening in June, high thin cloud. The sun comes from behind on the left: the brick of both
  // towers glows, and long shadows run ahead over the ring. The paint of its sand is pink.
  stockholm:{plate:35,turn:42,sun:[-118,20],rig:day(5.4,[1.19,1,.74],1.0,1.48,.0005,{pale:-1}),clouds:false,row:'late',sand:[.675,.71,.705],mood:{open:1.08,sky:.90}},

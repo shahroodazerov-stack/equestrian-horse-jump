@@ -20,9 +20,9 @@ export const arenas:Record<string,readonly Known[]>={
   {what:'the half-timbered clubhouses',at:[44,8,26],tall:15,half:34},
   {what:'the long stand with the green fascia',at:[-63,5,-52],tall:9,half:34}],
  Dublin:[
-  {what:'red brick streets behind the far stand',at:[24,20,-110],tall:44,half:50},
-  {what:'the twin chimneys',at:[345,100,-860],tall:209,half:35},
-  {what:'the copper dome',at:[8,30,280],tall:64,half:60}],
+  {what:'the new stand across the lawn',at:[52,9,-49],tall:19,half:67},
+  {what:'the white cloth over the Grandstand',at:[-46,11,-42],tall:18,half:60},
+  {what:'the clock tower by the gate',at:[23.6,6,69],tall:12,half:4}],
  Rome:[
   {what:'the pines and the clock house',at:[8,12,-80],tall:25,half:20},
   {what:'the city of domes',at:[287,60,-420],tall:150,half:140}],
@@ -41,9 +41,9 @@ export const arenas:Record<string,readonly Known[]>={
   {what:'the bridge of lamps',at:[-14,18,196],tall:44,half:150},
   {what:'the dome',at:[185,52,-300],tall:106,half:40}],
  Hickstead:[
-  {what:'the great bank',at:[20,5,-86],tall:10,half:48},
-  {what:'the manor house',at:[6,17,185],tall:36,half:98},
-  {what:'the chalk horse',at:[356,70,-706],tall:77,half:93}],
+  {what:'the Derby Bank',at:[-43,2,-93],tall:9,half:13},
+  {what:'the houses along the lawn',at:[71,6,1],tall:15,half:25},
+  {what:'the judges’ house beside the arch',at:[-4.4,6,64],tall:13,half:8}],
  Versailles:[
   {what:'the palace',at:[0,30,-205],tall:65,half:157},
   {what:'the fountains',at:[0,12,-112],tall:24,half:41},
@@ -56,9 +56,9 @@ export const arenas:Record<string,readonly Known[]>={
   {what:'the villas on the dune',at:[17,26,220],tall:52,half:92},
   {what:'the regatta',at:[220,9,-240],tall:19,half:158}],
  Hamburg:[
-  {what:'the great bank',at:[35,5,-85],tall:11,half:30},
-  {what:'the ship on the river',at:[22,32,235],tall:64,half:159},
-  {what:'the harbour cranes',at:[112,65,-285],tall:133,half:78}],
+  {what:'the Derby wall',at:[28,2,-44],tall:7,half:10},
+  {what:'the old stand with its blue seats',at:[-72,8,-17],tall:17,half:57},
+  {what:'the gatehouse',at:[-5.7,4,70],tall:10,half:13}],
  Stockholm:[
   {what:'the towers and walls of the stadium',at:[0,27,-87],tall:54,half:62},
   {what:'the white ship',at:[-8,40,245],tall:80,half:76},

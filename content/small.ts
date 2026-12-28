@@ -23,7 +23,20 @@ const hauptstadion=drawn(51,[[-61,60],[-61,-42],[-58,-51],[-53,-58.5],[-46,-64.5
 // in two groups, the gazebo of the judges, and two old runs of split rail.
 const spruceMeadows=drawn(-22.5,[[-27,60],[-48,45],[-55.4,-17.9],[-57,-21.1],[-46.9,-84.4],[-43.9,-94.6],[-10.4,-109.6],[37.5,-109.6],[53.3,-96],[53.3,-7.2],[50,3.4],[41.6,21.5],[22.4,47.1],[11.7,60]],
  [[-24.6,-35.4,7],[-25.2,-15.2,6.8],[3.2,-25,5.2],[14.6,28.2,7],[20.4,28,7],[17.2,22.4,6]])
-export const floors:Record<number,Floor>={1:hauptstadion,2:spruceMeadows,5:{half:22,north:41,south:59,gate:-13},8:{half:25,north:31,south:59,gate:-16}}
+// The Main Arena in Dublin with the way in beside the clock tower: two hundred metres long, all four corners round.
+// In it the bed with the flags before the box of honour, and near the gate the old bank between its hedges.
+const ballsbridge=drawn(30,[[-1,60],[-10,56.5],[-20,49.5],[-29,41],[-36,31.5],[-36,-127],[-33.5,-134],[-28,-139.5],[-10,-144.5],[5,-148],[17,-146.5],[26,-142.5],[33.5,-136],[38,-130],[40.5,-121],[40.5,30],[38.5,45],[35,60]],
+ [[-13,-46,4.6],[-13,-38,4.6],[-11.8,-32.6,2.4],[-8,43,4.8],[0,43,4.8],[8,43,4.8]])
+// The International Arena at Hickstead: a field of eleven corners between the bent stand at the gate and two more stands at
+// the far end. What is built in it stays there all year: the island with its pond, the hedges, the water, a clump of
+// trees, the birches with their ditches, and the Derby Bank.
+const allEngland=drawn(10,[[2,60],[-3,58.5],[-14,55.5],[-27,41.5],[-41.5,20],[-43.5,10],[-46,-8],[-50,-32.5],[-53,-52.5],[-56,-72.5],[-58,-88],[-57,-99],[-52,-104.5],[-42,-106],[-15,-106.5],[33,-106.5],[39,-109],[65.5,-87],[68.5,-84],[68.5,-38],[64,-27],[61,-15],[60,5],[60,22],[56,33],[49,53],[46,55.8],[30,57],[25,60],[18,60]],
+ [[12,-61,6.5],[17,-55,6.5],[20,-49,4.5],[-31.5,-37,5.6],[-31.5,-31.5,5.6],[-31.5,-27,5.6],[34,.5,3.6],[41,.5,3.4],[48,.5,3.6],[-10,18,3],[-14.5,21.5,3],[-31,29,7.5],[-20,36,3],[17,-99,5.5],[19,-91,5.5],[23.5,-85.5,3.6],[-47.5,-64,5],[-44,-92,11.5],[-33,-97,7.5],[-49,-83,6]])
+// The derby ring at Klein Flottbek: a rectangle with its corners cut round, between the stand and the slope of the public.
+// The Derby wall and the hollow beside it never move, nor do the hedges, the water and the planks.
+const kleinFlottbek=drawn(-5.5,[[-11,60.5],[-25,61],[-38,60.5],[-47,56],[-51,47],[-53,38],[-53,-72],[-50,-80],[-45,-81],[15,-82.5],[25,-81],[34,-77],[40,-70],[43,-60],[42.5,40],[41,50],[36,58],[28,61],[-1,60.5]],
+ [[28,-49.8,8.6],[28,-41,8.6],[15,-49.5,5.2],[15,-44,5.2],[15,-38.5,5.2],[-42.4,-44.6,2.4],[-39,-44.6,2.4],[-35.6,-44.6,2.4],[-43.6,7,2.4],[-40.2,7,2.4],[-36.8,7,2.4],[-43.4,19.4,2.4],[-40,19.4,2.4],[-36.6,19.4,2.4],[-33.5,-1.2,2.5],[-29.5,-1.2,2.5],[-25.5,-1.2,2.5],[21.0,10.6,2.3],[25.6,10.6,2.3],[30.2,10.6,2.3]])
+export const floors:Record<number,Floor>={1:hauptstadion,2:spruceMeadows,3:ballsbridge,5:{half:22,north:41,south:59,gate:-13},8:{half:25,north:31,south:59,gate:-16},10:allEngland,14:kleinFlottbek}
 // A hall whose courses are drawn before it is as narrow stands only here.
 export const planned:Record<number,Floor>={...floors}
 export const floorAt=(site?:number):Floor=>site===undefined?field:floors[site]??field
@@ -47,7 +60,7 @@ export const floorOf=(c?:Pick<Course,'id'|'circuit'|'home'>):Floor=>{const at=c&
 // A hall that has become smaller has no room for the rounds that were ridden in it before.
 // They are shown in the open air, in a ring of the size they had: the same ride with the
 // same result, and another view behind it.
-const elsewhere:Record<number,number>={2:1,5:12,8:15},moved=new WeakMap<Course,Course>()
+const elsewhere:Record<number,number>={2:1,3:1,5:12,8:15,10:1,14:1},moved=new WeakMap<Course,Course>()
 export function shownIn(c:Course):Course{
  const at=c.circuit,to=at&&!c.home&&floors[at.site]&&!own(c.id,at.site)?elsewhere[at.site]:undefined
  if(!at||to===undefined)return c
