@@ -1,5 +1,5 @@
 // The two stands of La Baule. The big one on the south side is of white concrete with fifteen rows, and over it lies a
-// roof that looks up at the sky: seventeen beams of glued timber, laths across them and a skin the daylight comes
+// roof that looks up at the sky: nineteen beams of glued timber, laths across them and a skin the daylight comes
 // through. The far one stands on the ground floor of a flat house, with planks along its back and white tents on its roof.
 import type {Body,P3} from './body'
 import type {Cloths} from './labaule-cloth'
@@ -15,82 +15,111 @@ import {paint} from './surfaces'
 const {PI,abs,floor,max,min,round,sin}=Math
 const WHITE=0xf6f5f0,GREY=0x8b9196,BEAM=0x8d5e38,LATH=0xa57a4c
 const white=()=>paint('fibre',WHITE),tube=()=>paint('fibre',0xf0f0ec)
-// Where people come up into the rows, along the stand from its middle. The platforms jut out in front of them.
-export const ways=[-38.4,-22.2,-6,10.2,26.4] as const
+// Where things stand along the big stand, in metres from its left end as the lawn sees it. The rows are walked up on broad
+// flights of steps. High mouths open half way up between two white walls, each with a landing in front of it, and low ones
+// at the foot of the rows beside a tall wall; `side` says on which hand the wall or the flight of steps lies. Left and
+// right of the press box all of it is turned about.
+const flights=[16.75,33.3,40.2,49.95,66.15,82.55] as const
+const high=[[2.9,-1],[19.1,-1],[37.8,1],[47.6,1],[63.8,1],[80.2,1],[96.7,1]] as const
+const low_=[[15.1,-1],[30.9,-1],[51.9,1],[67.5,1],[84.2,1]] as const
 export function big(stage:Stage,cloth:Cloths){
  const mid=(stand.z0+stand.z1)/2,half=(stand.z1-stand.z0)/2,t=new Tiers(stage,{x:stand.x,z:mid,yaw:-PI/2},17),{b,low,r}=t,{rows,tread,rise,y:Y}=stand
- const top=Y+rise*(rows-1),back=-rows*tread,UP=7,w=white(),floor_=paint('concrete',0xa9a59b),tint=(k:number)=>{k*=1.32;b.hue=[k,k*.998,k*.985]}
- const edges=[-half,...ways,38.2,half],cuts=ways.flatMap(x=>[{x0:x-1.25,x1:x+1.25,from:0,to:UP-1}])
- t.rows({edges,aisle:1.15,gap:low?1.06:.52,tier:{z:0,y:Y,rows,tread,rise},cuts,colour:(x,j)=>(floor(x*2.1)*7+j*13)%17===0?0x9aa0a3:GREY,full:(x,j)=>j>12&&abs(x+14)<7?.5:.955,hoops:0,ends:true,deck:0xbab6ad})
+ const X=(u:number)=>u-half,at=(j:number)=>Y+rise*j,top=at(rows-1),back=-rows*tread,w=white(),floor_=paint('concrete',0xb9b5ab),grey=paint('concrete',0xc9c7c1),deep=paint('render',0x191a1b),tint=(k:number)=>{k*=1.32;b.hue=[k,k*.998,k*.985]}
+ const edges=[-half,...flights.map(X),half],cuts=[...high.map(([u])=>({x0:X(u)-1.35,x1:X(u)+1.35,from:2,to:8})),...low_.flatMap(([u,s])=>{const q=[X(u)+s*.3,X(u)+s*2.3].sort((a,c)=>a-c),e=[X(u)-s*2.2,X(u)+s*.3].sort((a,c)=>a-c);return [{x0:q[0],x1:q[1],from:0,to:4},{x0:e[0],x1:e[1],from:2,to:4}]})]
+ t.rows({edges,aisle:1.5,gap:low?1.02:.485,steps:0xd2cfc7,tier:{z:0,y:Y,rows,tread,rise},cuts,colour:(x,j)=>(floor(x*2.1)*7+j*13)%17===0?0x9aa0a3:GREY,full:(x,j)=>j>12&&abs(x-X(36))<7?.80:.99,hoops:0,ends:true,deck:0xbab6ad})
+ // A white wall that lies across the stand, z along it: its two faces, its coping and its front edge.
+ const across=(x:number,thick:number,line:[number,number][],foot:number)=>{
+  const u=x-thick/2,v=x+thick/2;for(let i=1;i<line.length;i++){const [z0,y0]=line[i-1],[z1,y1]=line[i];tint(.92+.10*r());b.quad(w,[v,foot,z0],[v,foot,z1],[v,y1,z1],[v,y0,z0]);b.quad(w,[u,foot,z1],[u,foot,z0],[u,y0,z0],[u,y1,z1]);tint(1.02);b.quad(w,[u,y0,z0],[v,y0,z0],[v,y1,z1],[u,y1,z1])}
+  const [z,y]=line[0];b.quad(w,[u,foot,z],[v,foot,z],[v,y,z],[u,y,z]);const [q,h]=line[line.length-1];b.quad(w,[v,foot,q],[u,foot,q],[u,h,q],[v,h,q]);b.hue=undefined}
+ // Rails of white tube, three or four of them, with a post every two metres.
+ const rails=(p:P3,q:P3,h=1.0,n=3)=>{for(let k=0;k<n;k++){const y=h*(k+1)/n;if(low&&k%2!==(n-1)%2)continue;b.pipe(tube(),[[p[0],p[1]+y,p[2]],[q[0],q[1]+y,q[2]]],k===n-1?.026:.017,low?3:5)}const m=max(1,round(Math.hypot(q[0]-p[0],q[1]-p[1],q[2]-p[2])/2));for(let i=0;i<=m;i++){const o:P3=[p[0]+(q[0]-p[0])*i/m,p[1]+(q[1]-p[1])*i/m,p[2]+(q[2]-p[2])*i/m];b.pipe(tube(),[o,[o[0],o[1]+h,o[2]]],.024,low?3:5)}}
  // In front of the rows: a white wall a man high with a rail on it, and at its foot three steps of concrete where one may stand.
- const parts:[number,number][]=[];{let a=-half;for(const x of ways){parts.push([a,x-2.55]);a=x+2.55}parts.push([a,half])}
+ // The wall is open where a low mouth lets people in, and steps forward beside it, with a blue arrow for wheels and prams.
+ const parts:[number,number][]=[];{let a=-half;for(const [u,s] of low_){const q=[X(u)+s*.3,X(u)+s*2.2].sort((p,c)=>p-c);parts.push([a,q[0]]);a=q[1]}parts.push([a,half])}
  for(const [p,q] of parts){
-  const n=max(1,round((q-p)/4.05));for(let i=0;i<n;i++){const u=p+(q-p)*i/n,v=p+(q-p)*(i+1)/n;tint(.93+.09*r());b.quad(w,[u,.2,.16],[v,.2,.16],[v,Y+.06,.16],[u,Y+.06,.16],[1,0,0])}b.hue=undefined
-  b.quad(w,[p,Y+.06,.16],[q,Y+.06,.16],[q,Y+.06,-.06],[p,Y+.06,-.06],[1,0,0])
-  for(const h of low?[1.0]:[.36,.68,1.0])b.pipe(tube(),[[p,Y+h,.05],[q,Y+h,.05]],h>.9?.026:.016,low?3:5);for(let i=0,k=round((q-p)/2);i<=k;i++)b.pipe(tube(),[[p+(q-p)*i/k,Y+.05,.05],[p+(q-p)*i/k,Y+1,.05]],.024,low?3:5)
+  const n=max(1,round((q-p)/4.05));for(let i=0;i<n;i++){const u=p+(q-p)*i/n,v=p+(q-p)*(i+1)/n;tint(.93+.09*r());b.quad(w,[u,.2,.16],[v,.2,.16],[v,Y+.10,.16],[u,Y+.10,.16],[1,0,0])}b.hue=undefined
+  b.quad(w,[p,Y+.10,.16],[q,Y+.10,.16],[q,Y+.10,-.06],[p,Y+.10,-.06],[1,0,0]);rails([p,Y+.08,.05],[q,Y+.08,.05],.95)
  }
- for(let j=0;j<3;j++){const z=3.05-j*.92,y=.14+j*.27;for(const [p,q] of parts){tint(.94+.06*r());b.quad(floor_,[p,y,z],[q,y,z],[q,y,z-.92],[p,y,z-.92],[1,0,0]);b.quad(floor_,[p,y-.27,z],[q,y-.27,z],[q,y,z],[p,y,z],[1,0,0]);b.hue=undefined
-  for(let x=p+.4;x<q-.3;x+=(low?1.25:.56)*(.85+.4*r()))if(r()<(j?.9:.8))t.person(x,y,z-.45,r()<(j===2?.5:.72))}}
- // The platforms: five metres of white parapet, someone always leans on it. Cloth in the colours of the house hangs on two of them.
- for(const [i,x] of ways.entries()){
-  const a=x-2.5,c=x+2.5,F=1.72,p=2.5;b.quad(floor_,[a,p,F],[c,p,F],[c,p,-.05],[a,p,-.05],[1,0,0]);tint(.95+.05*r())
-  b.slab(w,x,p/2+.55,F-.09,5,p+1.0,.18,'b');for(const s of [-1,1])b.slab(w,x+s*2.41,p/2+.55,F/2-.02,.18,p+1.0,F-.2,'bf');b.hue=undefined
-  b.pipe(tube(),[[a,p+1.24,0],[a,p+1.24,F-.1],[c,p+1.24,F-.1],[c,p+1.24,0]],.024,low?3:5)
-  for(let k=0;k<(low?2:5);k++)t.person(x-1.9+3.8*r(),p,F-.45-.3*r(),false)
-  if(i%2)continue;const g=(u:number,v:number):P3=>t.world([x+u,v,F+.02]);cloth.quad(g(-1.7,p-.35),g(1.7,p-.35),g(1.7,p+.75),g(-1.7,p+.75),'letters')
+ for(let j=0;j<3;j++){const z=3.05-j*.92,y=.06+j*.16;for(const [p,q] of parts){tint(.94+.06*r());b.quad(floor_,[p,y,z],[q,y,z],[q,y,z-.92],[p,y,z-.92],[1,0,0]);b.quad(floor_,[p,y-.16,z],[q,y-.16,z],[q,y,z],[p,y,z],[1,0,0]);b.hue=undefined
+  for(let x=p+.4;x<q-.3;x+=(low?1.25:.53)*(.85+.4*r()))if(r()<(j?.93:.86))t.person(x,y,z-.45,r()<(j===2?.72:.94))}}
+ for(const [k,[u,s]] of low_.entries()){
+  const g=X(u)+s*.3,e=X(u)+s*2.3,f=X(u)-s*2.2,z=-5*tread,l=min(g,e),m=max(g,e),y5=at(5),wall=(a:number,c:number,v0:number,v1:number,q:number,mat=w)=>b.quad(mat,[min(a,c),v0,q],[max(a,c),v0,q],[max(a,c),v1,q],[min(a,c),v1,q],[1,0,0])
+  // The way in at the level of the ground, the tall wall that climbs beside it, and the back with the passage under the rows.
+  b.quad(grey,[l,.05,.2],[m,.05,.2],[m,.05,z],[l,.05,z],[1,0,0]);across(e,.22,[[.18,Y+.95],[z,y5+.95]],.05);across(g,.18,[[.1,Y+.1],[-2*tread,at(2)+.1],[z,at(2)+.1]],.05)
+  tint(.94);wall(g,e,2.25,y5+.06,z);wall(g,g+s*.35,.05,2.25,z);wall(e-s*.3,e,.05,2.25,z);b.hue=undefined;wall(g,e,.05,2.3,z-1.6,deep);for(let i=0;i<2;i++)t.person(g+s*(.6+.9*r()),.05,-1-2.4*r(),false)
+  // The landing on the other side of it, a white wall behind it with a rail where the rows go on.
+  b.quad(grey,[min(g,f),at(2)+.01,-2*tread],[max(g,f),at(2)+.01,-2*tread],[max(g,f),at(2)+.01,z],[min(g,f),at(2)+.01,z],[1,0,0]);tint(.96+.05*r());wall(g,f,at(2),y5+.06,z+.02);b.hue=undefined;rails([min(e,f),y5+.04,z-.05],[max(e,f),y5+.04,z-.05]);across(f,.14,[[-2*tread,at(2)+.9],[z,y5+.75]],at(2))
+  for(let i=0;i<(low?2:6);i++)t.person(f+s*(.5+1.8*r()),at(2)+.01,-1.9-1.8*r(),r()<.3)
+  // The piece of wall that steps forward.
+  const a=g-s*5.2,F=1.0,H=Y+.42;tint(.98+.05*r());b.slab(w,(a+g)/2,H/2,F-.09,abs(g-a),H,.18,'b');for(const o of [a+s*.09,g-s*.09])b.slab(w,o,H/2,F/2,.18,H,F-.2,'b');b.hue=undefined;b.quad(floor_,[min(a,g),Y-.1,F],[max(a,g),Y-.1,F],[max(a,g),Y-.1,0],[min(a,g),Y-.1,0],[1,0,0]);rails([min(a,g),H,F-.09],[max(a,g),H,F-.09],.62,2)
+  const p=(q:number,v:number)=>t.world([q,v,F+.012]),c=g-s*.75;cloth.quad(p(c-.34,1.62),p(c+.34,1.62),p(c+.34,2.18),p(c-.34,2.18),'ramp');for(let i=0;i<(low?2:6);i++)t.person(min(a,g)+.5+(abs(g-a)-1)*r(),Y-.1,.45,false);void k
  }
- // The stairs sink into the rows between two walls that fall with them.
- for(const x of ways){
-  const z1=-UP*tread,y1=Y+rise*UP,n=low?8:18;for(let i=0;i<n;i++){const y=2.5+(y1-2.5)*(i+1)/n,z=z1*(i+.5)/n;b.quad(alu(),[x-.62,y,z-z1/n/2],[x+.62,y,z-z1/n/2],[x+.62,y,z+z1/n/2],[x-.62,y,z+z1/n/2],[1,0,0]);b.quad(paint('concrete',0x8e8a82),[x-1.1,y-(y1-2.5)/n,z-z1/n/2],[x+1.1,y-(y1-2.5)/n,z-z1/n/2],[x+1.1,y,z-z1/n/2],[x-1.1,y,z-z1/n/2],[1,0,0]);b.quad(paint('concrete',0x9c988f),[x-1.1,y-.004,z-z1/n/2],[x+1.1,y-.004,z-z1/n/2],[x+1.1,y-.004,z+z1/n/2],[x-1.1,y-.004,z+z1/n/2],[1,0,0])}
-  for(const s of [-1,1]){
-   const u=x+s*1.16,v=x+s*1.34,A:P3[]=[[u,2.4,.1],[u,Y+1.02,.1],[u,y1+.98,z1-.1],[u,y1-.4,z1-.1]],B=A.map(p=>[v,p[1],p[2]] as P3),k=.93+.08*r();tint(k)
-   s>0?b.quad(w,A[3],A[0],A[1],A[2]):b.quad(w,A[0],A[3],A[2],A[1]);s>0?b.quad(w,B[0],B[3],B[2],B[1]):b.quad(w,B[3],B[0],B[1],B[2]);s>0?b.quad(w,A[1],B[1],B[2],A[2]):b.quad(w,B[1],A[1],A[2],B[2]);b.quad(w,s>0?A[0]:B[0],s>0?B[0]:A[0],s>0?B[1]:A[1],s>0?A[1]:B[1]);b.hue=undefined
-   if(!low)b.pipe(tube(),[[x+s*1.04,3.5,0],[x+s*1.04,y1+.95,z1]],.02,4)
-  }
-  if(!low)for(let j=UP;j<rows-1;j+=1)t.hoop(x+.5,Y+j*rise,-j*tread-.12,Y+(j+1)*rise,-(j+1)*tread-.08)
+ for(const [k,[u,s]] of high.entries()){
+  // Landing, two walls that climb with the rows, the door at the end between them, and over it the rail of the row above.
+  const x=X(u),F=at(2)+.01,z0=-2*tread,z1=-3.9*tread,z2=-9*tread,l=x-1.35,e=x+1.35;b.quad(grey,[l,F,z0],[e,F,z0],[e,F,z2],[l,F,z2],[1,0,0]);tint(.9);b.quad(w,[l,at(1),z0],[e,at(1),z0],[e,F,z0],[l,F,z0],[1,0,0]);b.hue=undefined
+  for(const q of [l,e])across(q,.20,[[z1,at(3.9)+.95],[(z1+z2)/2,at(6.45)+.95],[z2,at(9)+.95]],F-.3);tint(.93);b.quad(w,[l,F+2.05,z2+.03],[e,F+2.05,z2+.03],[e,at(9)+.1,z2+.03],[l,at(9)+.1,z2+.03],[1,0,0]);b.quad(w,[l,F,z2+.03],[l+.55,F,z2+.03],[l+.55,F+2.05,z2+.03],[l,F+2.05,z2+.03],[1,0,0]);b.quad(w,[e-.55,F,z2+.03],[e,F,z2+.03],[e,F+2.05,z2+.03],[e-.55,F+2.05,z2+.03],[1,0,0]);b.hue=undefined
+  b.quad(deep,[l+.5,F,z2-.5],[e-.5,F,z2-.5],[e-.5,F+2.1,z2-.5],[l+.5,F+2.1,z2-.5],[1,0,0]);rails([l,at(9)+.08,z2],[e,at(9)+.08,z2]);rails([l,F,z0-.03],[e,F,z0-.03],1.05)
+  if(k!==2){const g=(q:number,v:number):P3=>t.world([x+q,v,z0+.03]);cloth.quad(g(-1.42,F+.10),g(1.42,F+.10),g(1.42,F+.90),g(-1.42,F+.90),'sign')}
+  for(let i=0;i<(low?2:5);i++)t.person(l+.4+(e-l-.8)*r(),F,z0-.4-1.0*r(),false);if(r()<.7)t.person(x+s*.3,F,-5.4,false,r()*2)
  }
- // The walk along the top, white wall behind it, and over that the pale sheets between the feet of the roof.
- const W0=back,W1=back-2.5,step=2*half/16;b.quad(floor_,[-half,top,W0],[half,top,W0],[half,top,W1],[-half,top,W1],[1,0,0])
- b.quad(w,[-half,top,W1],[half,top,W1],[half,top+1.02,W1],[-half,top+1.02,W1],[1,0,0])
- for(let i=0;i<16;i++){const a=-half+i*step+.2,c=a+step-.4,n=low?1:5;for(let j=0;j<n;j++){tint(.90+.12*r());b.quad(paint('canvas',0xd5d3c8),[a+(c-a)*j/n+.03,top+1.05,W1-.12],[a+(c-a)*(j+1)/n-.03,top+1.05,W1-.12],[a+(c-a)*(j+1)/n-.03,top+2.75,W1-.12],[a+(c-a)*j/n+.03,top+2.75,W1-.12],[0,1,0])}b.hue=undefined
-  b.slab(paint('timber',LATH),(a+c)/2,top+1.95,W1-.2,c-a+.3,.09,.07,'lr')}
- for(let i=0;i<(low?14:52);i++)t.person(-half+1+(2*half-2)*r(),top,W0-.5-1.4*r(),r()<.2)
- // The roof. Each beam rests on a foot of timber behind the walk, is held once more by a strut from the edge of the
- // walk, and runs out over the first row, thinner as it goes.
- const lean=(z:number)=>top+3.1+(15.05-top-3.1)*((-W1+2.4+z)/(-W1+2.4)),z0=W1-2.4,front=.15,N=16
+ // Before the middle the wall comes forward as a block, a head higher, for those who are announced.
+ {const a=X(36.6),e=X(44.6),F=1.25,H=Y+1.02;for(let i=0;i<2;i++){tint(.97+.06*r());b.slab(w,a+(e-a)*(i+.5)/2,H/2,F-.09,(e-a)/2-.012,H,.18,'b')}tint(.95);for(const o of [a+.09,e-.09])b.slab(w,o,H/2,F/2,.18,H,F-.2,'b');b.hue=undefined;b.quad(floor_,[a,Y,F],[e,Y,F],[e,Y,0],[a,Y,0],[1,0,0]);rails([a,H,F-.09],[e,H,F-.09],.35,1);for(let i=0;i<(low?4:13);i++)t.person(a+.5+(e-a-1)*r(),Y,.3+.5*r(),false)}
+ // The walk along the top lies a metre over the last row, behind a white wall with a rail. Where the steps end, five more lead up.
+ const WALK=top+.95,W0=back,W1=back-2.6,N=18,step=2*half/N;b.quad(floor_,[-half,WALK,W0],[half,WALK,W0],[half,WALK,W1],[-half,WALK,W1],[1,0,0])
+ {let a=-half+1.5;for(const x of [...edges.slice(1,-1),half-.75]){const q=x-.8;if(q-a>.4){const n=max(1,round((q-a)/4));for(let i=0;i<n;i++){tint(.94+.08*r());b.quad(w,[a+(q-a)*i/n,top,W0+.02],[a+(q-a)*(i+1)/n,top,W0+.02],[a+(q-a)*(i+1)/n,WALK+.06,W0+.02],[a+(q-a)*i/n,WALK+.06,W0+.02],[1,0,0])}b.hue=undefined;rails([a,WALK,W0-.05],[q,WALK,W0-.05],1.05,4)}a=x+.8
+   for(let i=0;i<5;i++)b.slab(grey,x,top+.95*(i+.5)/5,W0-.12-.28*i,1.5,.95/5+.01,.30,'b')}}
+ // The wall at the back, bay after bay: cloth against the wind with a clear pane in it, a black rail, and over that ribbed
+ // sheets that let the daylight through.
+ const rib=paint('canvas',0xb4bdc6),net=paint('canvas',0xb9b8b0),iron=paint('steel',0x33373a);b.quad(w,[-half,WALK,W1],[half,WALK,W1],[half,WALK+.5,W1],[-half,WALK+.5,W1],[1,0,0])
+ for(let i=0;i<N;i++){
+  const a=-half+i*step+.34,c=a+step-.68,k=r();tint(.72+.1*r());const cloth_=(p:number,q:number,v0:number,v1:number)=>b.quad(net,[p,WALK+v0,W1-.03],[q,WALK+v0,W1-.03],[q,WALK+v1,W1-.03],[p,WALK+v1,W1-.03],[1,0,0])
+  // One sees the sky and the pines through the pane, so it is a hole in the cloth.
+  if(k<.8){const l=a+(c-a)*(k<.4?.06:.30),e=l+(c-a)*(k<.4?.58:.62);cloth_(a,l,.5,2.3);cloth_(e,c,.5,2.3);cloth_(l,e,.5,.95);cloth_(l,e,2.12,2.3)}else cloth_(a,c,.5,2.3)
+  b.hue=undefined
+  b.slab(iron,(a+c)/2,WALK+2.36,W1-.02,c-a,.13,.10,'lr')
+  const n=low?2:8;for(let j=0;j<n;j++){const p=a+(c-a)*j/n,q=a+(c-a)*(j+1)/n;tint(.86+.10*r());b.quad(rib,[p,WALK+2.42,W1-.06],[q,WALK+2.42,W1-.06],[q,WALK+3.85,W1-.06],[p,WALK+3.85,W1-.06],[0,1,0]);b.hue=undefined;if(j&&!low)b.quad(iron,[p-.025,WALK+2.42,W1-.045],[p+.025,WALK+2.42,W1-.045],[p+.025,WALK+3.85,W1-.045],[p-.025,WALK+3.85,W1-.045],[0,1,0])}
+ }
+ for(let i=0;i<(low?16:58);i++)t.person(-half+1.6+(2*half-3.2)*r(),WALK,W0-.4-1.5*r()*r(),r()<.12)
+ // The roof. Nineteen beams of glued timber: each stands on a post behind the walk, is held once more by a strut from the
+ // edge of the walk, and runs out over the first row, thinner as it goes.
+ const z0=W1-.75,front=.35,lean=(z:number)=>WALK+4.35+(15.75-WALK-4.35)*(z-z0)/(front-z0),BEAM_=paint('timber',BEAM),lath=paint('timber',LATH)
  for(let i=0;i<=N;i++){
-  const x=-half+.12+(2*half-.24)*i/N,k=.86+.24*r(),m=paint('timber',BEAM);b.hue=[k,k*.985,k*.96]
-  const cut=low?[0,1]:[0,.3,.62,.84,1],deep=(q:number)=>.98-.56*max(0,(q-.35)/.65)**1.3;for(let j=1;j<cut.length;j++){const q0=cut[j-1],q1=cut[j],P=(q:number,d:number,s:number):P3=>{const z=z0+(front-z0)*q;return [x+s*.11,lean(z)-d,z]};for(const s of [-1,1]){const g:[P3,P3,P3,P3]=[P(q0,deep(q0),s),P(q1,deep(q1),s),P(q1,0,s),P(q0,0,s)];s<0?b.quad(m,g[0],g[1],g[2],g[3]):b.quad(m,g[1],g[0],g[3],g[2])}b.quad(m,P(q0,deep(q0),-1),P(q0,deep(q0),1),P(q1,deep(q1),1),P(q1,deep(q1),-1))}
-  b.slab(m,x,lean(front)-.21,front,.22,.42,.02,'k')
-  b.bar(m,[x,top-.1,W1-.62],[x,lean(W1-.9)-.5,W1-.9],.24,.86,false);b.bar(m,[x,top+.02,W0-.14],[x,lean(-7.6)-.72,-7.6],.15,.20,false);b.hue=undefined
-  if(!low){b.slab(galv(),x,top+.12,W0-.16,.26,.26,.3,'b');b.slab(paint('steel',0x3a3d40),x,lean(-7.6)-.74,-7.6,.28,.34,.4,'t')}
+  const x=-half+.12+(2*half-.24)*i/N,k=.84+.22*r(),dark=[k*.62,k*.60,k*.58] as P3;b.hue=[k,k*.985,k*.96]
+  const cut=low?[0,.5,1]:[0,.3,.62,.84,1],deep_=(q:number)=>1.30-.80*max(0,(q-.12)/.88)**1.15;for(let j=1;j<cut.length;j++){const q0=cut[j-1],q1=cut[j],P=(q:number,d:number,s:number):P3=>{const z=z0+(front-z0)*q;return [x+s*.12,lean(z)-d,z]};for(const s of [-1,1]){const g:[P3,P3,P3,P3]=[P(q0,deep_(q0),s),P(q1,deep_(q1),s),P(q1,.05,s),P(q0,.05,s)];s<0?b.quad(BEAM_,g[0],g[1],g[2],g[3]):b.quad(BEAM_,g[1],g[0],g[3],g[2])}b.quad(BEAM_,P(q0,deep_(q0),-1),P(q0,deep_(q0),1),P(q1,deep_(q1),1),P(q1,deep_(q1),-1))}
+  // The post, broad where it takes the beam.
+  const K=(s:number,l:[number,number][]):P3[]=>l.map(([y,z])=>[x+s*.13,y,z]),l:[number,number][]=[[WALK-.05,W1-.62],[WALK-.05,W1+.10],[lean(W1)-2.0,W1+.10],[lean(W1+1.5)-1.18,W1+1.5],[lean(W1-.62)-.9,W1-.62]],p=K(-1,l),q=K(1,l);for(let j=2;j<5;j++){b.tri(BEAM_,p[0],p[j-1],p[j]);b.tri(BEAM_,q[0],q[j],q[j-1])}for(let j=1;j<3;j++)b.quad(BEAM_,p[j],q[j],q[j+1],p[j+1])
+  b.hue=dark;b.bar(BEAM_,[x,WALK+.02,W0-.16],[x,lean(-7.9)-.85,-7.9],.17,.19,false);b.hue=undefined
+  if(!low){b.slab(galv(),x,WALK+.12,W0-.18,.26,.26,.3,'b');b.bar(iron,[x,lean(-7.75)-1.28,-8.12],[x,lean(-7.9)-.62,-7.72],.05,.30,false);b.slab(galv(),x,lean(front)-.33,front+.02,.28,.46,.05,'k')}
  }
- const purlins=low?8:15;for(let j=0;j<=purlins;j++){const z=z0+.15+(front-.2-z0)*j/purlins,n=low?1:8;for(let i=0;i<n;i++){const k=.86+.24*r();b.hue=[k,k*.985,k*.96];b.slab(paint('timber',LATH),-half+2*half*(i+.5)/n,lean(z)+.10,z,2*half/n,.40,.10,'tlr',[1,0,0])}b.hue=undefined}
+ // Eleven laths on edge over the beams, and one light bar down the middle of every bay.
+ const purlins=11;for(let j=0;j<=purlins;j++){const z=z0+.75+(front-.45-z0-.75)*j/purlins,n=low?3:N;for(let i=0;i<n;i++){const k=.84+.26*r();b.hue=[k,k*.985,k*.96];b.slab(lath,-half+2*half*(i+.5)/n,lean(z)-.03-(j?0:.10),z,2*half/n,j?.27:.46,.12,'tlr',[1,0,0])}b.hue=undefined}
+ if(!low)for(let i=0;i<N;i++){const x=-half+step*(i+.5)+.1*(r()-.5);b.bar(lath,[x,lean(z0+1)-.02,z0+1],[x,lean(front-.5)-.02,front-.5],.07,.10)}
  // The skin in sheets, some of them greener than others after ten winters under the cypresses.
- const skin=paint('canvas',0xdfe1d6);for(let i=0;i<(low?8:34);i++){const n=low?8:34,a=-half-.35+(2*half+.7)*i/n,c=a+(2*half+.7)/n,k=.90+.12*r();b.hue=[k*.985,k,k*.95];b.leaf(skin,[a+.02,lean(front+.35)+.24,front+.35],[c-.02,lean(front+.35)+.24,front+.35],[c-.02,lean(z0-.5)+.24,z0-.5],[a+.02,lean(z0-.5)+.24,z0-.5],[0,0,1])}b.hue=undefined
- b.slab(tube(),0,lean(front)+.12,front+.38,2*half+.7,.34,.05,'k',[1,0,0]);for(const s of [-1,1])b.bar(tube(),[s*(half+.36),lean(front+.38)+.12,front+.38],[s*(half+.36),lean(z0-.5)+.12,z0-.5],.05,.34)
- // Both ends: white slabs in steps, with their joints, and a sheet of the same skin high up under the last beam.
+ const skin=paint('canvas',0xa9b0b8);for(let i=0;i<(low?9:54);i++){const n=low?9:54,a=-half-.35+(2*half+.7)*i/n,c=a+(2*half+.7)/n,k=.92+.12*r();b.hue=[k*.99,k,k*.96];b.leaf(skin,[a+.015,lean(front+.35)+.15,front+.35],[c-.015,lean(front+.35)+.15,front+.35],[c-.015,lean(z0-.5)+.15,z0-.5],[a+.015,lean(z0-.5)+.15,z0-.5],[0,0,1])}b.hue=undefined
+ // A gutter of grey sheet along the front edge, and the same at both ends.
+ const gutter=paint('zinc',0x9fabb1);b.slab(gutter,0,lean(front)+.05,front+.42,2*half+.8,.36,.16,'',[1,0,0]);for(const s of [-1,1])b.bar(gutter,[s*(half+.38),lean(front+.4)+.05,front+.4],[s*(half+.38),lean(z0-.5)+.05,z0-.5],.07,.34)
+ // Both ends: a white wall that falls with the rows, with its coping, and a sheet of pale cloth between the last post and its strut.
  for(const s of [-1,1]){
-  const x=s*(half+.02),X=s*(half+.26),e=(p:P3[],q:P3[])=>s>0?b.quad(w,p[0],p[1],p[2],p[3]):b.quad(w,q[0],q[1],q[2],q[3]),slab=(za:number,zb:number,ya:number,yb:number)=>{tint(.92+.09*r());const O=[[X,ya,za],[X,ya,zb],[X,yb,zb],[X,yb,za]] as P3[];e(O,[O[1],O[0],O[3],O[2]]);const I=O.map(p=>[x,p[1],p[2]] as P3);e([I[1],I[0],I[3],I[2]],I);b.quad(w,s>0?[x,yb,za]:[X,yb,za],s>0?[X,yb,za]:[x,yb,za],s>0?[X,yb,zb]:[x,yb,zb],s>0?[x,yb,zb]:[X,yb,zb]);b.quad(w,s>0?[x,ya,za]:[X,ya,za],s>0?[X,ya,za]:[x,ya,za],s>0?[X,yb,za]:[x,yb,za],s>0?[x,yb,za]:[X,yb,za]);b.hue=undefined}
-  const n=9,run=(-W1+1.2)/n;for(let i=0;i<n;i++){const za=.18-run*i,zb=za-run,yb=Y+rise*max(0,min(rows,-zb/tread))+1.0,h=min(yb,top+1.05);for(let y=0;y<h-.05;){const d=min(h,y+1.55);slab(za,zb+.012,y,d-.012);y=d}}
-  b.leaf(skin,[X-s*.1,top+1.1,W1+.4],[X-s*.1,top+1.1,W1-.7],[X-s*.1,lean(W1-.7)-.1,W1-.7],[X-s*.1,lean(W1+2.6)-.1,W1+2.6])
-  // A window with a small balcony, and glass doors below it.
-  const p=t.world([X,0,-7.4]),f=new Face(b,p[0],0,p[2],s>0?0:PI),dark=paint('glass',0x3b474c);f.box(dark,-1.6,.5,3.1,5.1,.01,.06,'k');f.box(paint('steel',0x8d9294),-.58,-.52,3.1,5.1,.05,.09,'k')
-  void f
+  const x=s*(half+.16),n=low?3:9,e:[number,number][]=[[.4,Y+.35]];for(let i=0;i<=n;i++){const z=-1.2+(back+.6)*i/n;e.push([z,at(-z/tread)+1.0])}e.push([W1,WALK+1.05]);across(x,.34,e,0)
+  const o=s*(half-.05),f=(y:number,z:number):P3=>[o,y,z];b.leaf(net,f(WALK+1.0,W0-.1),f(WALK+.5,W1),f(lean(W1)-1.3,W1),f(lean(-8.4)-1.0,-8.4))
  }
- // The press sits in a white box with a front of glass that hangs under the roof over the last rows.
+ // The press sits in a white box that hangs under three bays of the roof over the last rows: a sill, a front of glass with the name of the show on it, and a white band up to the laths.
  {
-  const c=-13.3,a=c-8.1,e=c+8.1,z=-4.6,zb=-12.4,y=9.55,h=3.05;tint(1);b.slab(w,c,y+.09,(z+zb)/2,16.2,.24,z-zb,'');for(const s of [-1,1])b.slab(w,c+s*8.0,y+h/2,(z+zb)/2,.2,h,z-zb,'');b.quad(paint('render',0x55595a),[a,y+.2,zb+.1],[e,y+.2,zb+.1],[e,y+h,zb+.1],[a,y+h,zb+.1])
-  const n=low?4:9;for(let i=0;i<n;i++){const u=a+.15+(16-.1)*i/n,v=u+15.9/n;tint(.9+.2*r());b.quad(paint('fibre',0xaec8d4),[u+.04,y+1.12,z+.02],[v-.04,y+1.12,z+.02],[v-.04,y+h-.1,z+.10],[u+.04,y+h-.1,z+.10],[0,1,0])}b.hue=undefined
-  tint(1);b.slab(w,c,y+h,(z+zb)/2+.1,16.4,.16,z-zb+.3,'');b.hue=undefined;cloth.quad(t.world([a,y+.02,z+.06]),t.world([e,y+.02,z+.06]),t.world([e,y+1.1,z+.06]),t.world([a,y+1.1,z+.06]),'name')
-  for(const s of [-1,1]){b.bar(galv(),[c+s*7.9,top+.1,-10.6],[c+s*7.9,y,-10.6],.2,.2,false);b.bar(galv(),[c+s*7.9,Y+rise*7,-5.8],[c+s*7.9,y,-5.8],.2,.2,false)}
-  t.stair([e+1.3,top,W0-1.4],[e+1.3,y+.2,W0+1.4],1.0);if(!low){b.slab(paint('zinc',0xb9bdbc),c+3,15.9,-10.6,4.4,1.5,2.6,'b');b.slab(paint('steel',0x6c7174),c+3,15.9,-9.27,3.8,1.0,.04,'k')}
+  const c=-half+6.5*step,a=c-1.5*step+.1,e=c+1.5*step-.1,z=-4.7,zb=W1+.1,y=WALK+1.55,g0=y+.46,g1=g0+2.25,h=lean(z)-.55;tint(1)
+  for(let i=0;i<3;i++){const p=a+(e-a)*i/3+.006,q=a+(e-a)*(i+1)/3-.006;tint(.97+.05*r());b.quad(w,[p,y,z],[q,y,z],[q,g0,z],[p,g0,z],[1,0,0]);b.quad(w,[p,g1,z+.10],[q,g1,z+.10],[q,h,z+.10],[p,h,z+.10],[1,0,0])}
+  tint(.92);b.quad(w,[a,y,zb],[e,y,zb],[e,y,z],[a,y,z],[1,0,0]);b.quad(w,[a,g1,z+.1],[a,g1,z],[e,g1,z],[e,g1,z+.1],[1,0,0]);b.quad(w,[a,g0,z],[e,g0,z],[e,g0,z-.1],[a,g0,z-.1],[1,0,0]);for(const s of [-1,1]){const o=s<0?a:e;s<0?b.quad(w,[o,y,zb],[o,y,z],[o,h,z],[o,h,zb]):b.quad(w,[o,y,z],[o,y,zb],[o,h,zb],[o,h,z])}b.hue=undefined
+  cloth.quad(t.world([a+.02,g0,z-.06]),t.world([e-.02,g0,z-.06]),t.world([e-.02,g1,z-.06]),t.world([a+.02,g1,z-.06]),'booth')
+  // What carries it, the steps up to its door, three pipes beside it, and the wall with the doors under it.
+  for(let i=0;i<4;i++){const x=a+.4+(e-a-.8)*i/3;b.bar(iron,[x,WALK-.3,W0-.1],[x,y,-7.6],.2,.22,false)}
+  t.stair([a-4.1,WALK,W0-1.0],[a-.2,y+.1,W0-1.0],1.0);b.slab(galv(),a-.55,y+.06,W0-1.0,1.1,.08,1.3,'');for(let i=0;i<3;i++)b.pipe(paint('zinc',0xd9dad6),[[e+.55+.62*i,WALK,W1+.6],[e+.55+.62*i,lean(W1)-.5,W1+.6]],.17,low?6:10)
+  tint(.95);b.slab(w,a+4.9,WALK+(y-WALK)/2,W1+1.0,3.4,y-WALK,.2,'tb');b.hue=undefined;for(let i=0;i<(low?4:12);i++)t.person(a+1+(e-a-2)*r(),WALK,W0-.5-.8*r(),r()<.3)
+  b.slab(paint('fibre',0xe4e6e5),c+1.8,WALK+.95,W0-.5,5.4,.06,.7,'');for(let i=0;i<5;i++)b.slab(black(),c-.4+1.1*i,WALK+1.18,W0-.55,.5,.34,.05,'')
  }
  // Loudspeakers and lamps hang under every second beam.
- for(let i=1;i<N;i+=2){const x=-half+.12+(2*half-.24)*i/N;b.slab(black(),x+.9,lean(-3.2)-1.15,-3.2,.36,.7,.4,'');b.pipe(black(),[[x+.9,lean(-3.2)-.8,-3.2],[x+.9,lean(-3.2)-.1,-3.2]],.014,3);b.slab(paint('fibre',0xdfe2e0),x-.9,lean(-1.2)-.42,-1.2,.42,.10,.34,'')}
+ for(let i=1;i<N;i+=2){const x=-half+.12+(2*half-.24)*i/N;b.slab(black(),x+.9,lean(-3.2)-.95,-3.2,.36,.7,.4,'');b.pipe(black(),[[x+.9,lean(-3.2)-.6,-3.2],[x+.9,lean(-3.2)-.1,-3.2]],.014,3);b.slab(paint('fibre',0xdfe2e0),x-.9,lean(-1.2)-.36,-1.2,.42,.10,.34,'')}
  // Under the stand its back is a wall with doors, which nobody of the ring ever sees whole.
- b.quad(w,[half,0,W1-.02],[-half,0,W1-.02],[-half,top+1.02,W1-.02],[half,top+1.02,W1-.02],[0,1,0])
- t.end((x,y,z,_nx,ny)=>{void ny;const inside=z<-.2&&z>W1-.1&&y>Y-.5;return inside?min(1,.46+.5*max(0,1+z/12)+(y>11?.25:0)):y<Y&&z<.3?.7:1})
+ b.quad(w,[half,0,W1-.04],[-half,0,W1-.04],[-half,WALK+.5,W1-.04],[half,WALK+.5,W1-.04],[0,1,0])
+ t.end((x,y,z,_nx,ny)=>{void ny;void x;const inside=z<-.2&&z>W1-.1&&y>Y-.5;return y>WALK+3.9?.9:inside?min(1,.80+.26*max(0,1+z/12)):y<Y&&z<.3?.94:1})
 }
 // The far stand, its planks, the band over them and the tents on the roof.
 export function far(stage:Stage,cloth:Cloths,print:Print,world:Body){

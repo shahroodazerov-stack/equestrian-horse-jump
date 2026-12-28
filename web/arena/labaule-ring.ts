@@ -73,20 +73,23 @@ export function*ring(k:Kit,work:Work,cloth:Cloths,site:number,root:T.Object3D,c:
  {
   const v=pond.map(p=>new T.Vector2(p[0],p[1])),fill=(m:T.Material,y:number,s=1)=>{const c0=[1.3,-14.6],P=v.map(p=>new T.Vector2(c0[0]+(p.x-c0[0])*s,c0[1]+(p.y-c0[1])*s));for(const t of T.ShapeUtils.triangulateShape(P,[])){const [a,e,d]=t.map(i=>[P[i].x,y,P[i].y] as P3),up=(e[0]-a[0])*(d[2]-a[2])-(e[2]-a[2])*(d[0]-a[0])<0;b.tri(m,a,up?e:d,up?d:e,[1,0,0])}}
   fill(paint('concrete',0x8c8068),.030,1.05)
-  const water=new T.Mesh(new T.ShapeGeometry(new T.Shape(v.map(p=>new T.Vector2(p.x,-p.y)))).rotateX(-PI/2),milk.material);water.position.y=.050;water.name='Water of the pond';water.receiveShadow=true;root.add(water)
+  const water=new T.Mesh(new T.ShapeGeometry(new T.Shape(v.map(p=>new T.Vector2(p.x,-p.y)))).rotateX(-PI/2),milk.material);water.position.y=.050;water.name='Water of the pond';water.receiveShadow=true;root.add(water);if(!low)milk.reflect(water,[1.3,.42,-14.6],7.5)
   for(let i=0;i<pond.length;i++){const p=pond[i],q=pond[(i+1)%pond.length],L=hypot(q[0]-p[0],q[1]-p[1]),n=max(1,round(L/(low?1.2:.52))),yaw=atan2(-(q[1]-p[1]),q[0]-p[0]);for(let j=0;j<n;j++){const t=(j+.5)/n,k_=.72+.5*r(),f=new Face(b,p[0]+(q[0]-p[0])*t,0,p[1]+(q[1]-p[1])*t,yaw+.1*(r()-.5));b.hue=[k_,k_*.97,k_*.90];f.box(drystone(),-L/n/2+.015,L/n/2-.015,.0,.035+.025*r(),-.15,.15,'b')}}b.hue=undefined
-  // A mound is an oval of heads, highest along its middle. `mix` gives the colour from one end (0) to the other (1).
-  const mound=(x:number,z:number,yaw:number,a:number,e:number,h:number,mix:(t:number,s:number)=>T.Color)=>{const gap=low?.62:.30,c_=cos(yaw),s_=sin(yaw);for(let u=-a;u<=a;u+=gap)for(let w=-e;w<=e;w+=gap){const U=u+(r()-.5)*gap*.8,V=w+(r()-.5)*gap*.8,q=(U/a)**2+(V/e)**2;if(q>1)continue;const y=.16+h*Math.sqrt(1-q)*(.86+.28*r()),X=x+U*c_+V*s_,Z=z-U*s_+V*c_,t=.5+.5*U/a,n:[number,number,number]=[(U/a*c_+V/e*s_)*.75,1,(-U/a*s_+V/e*c_)*.75];l.knob('hydrangeas',X,y,Z,(low?.30:.165)*(.82+.36*r()),n,{tint:mix(t,V/e),ao:.72+.28*(1-q)})
-     if(r()<(low?.5:.6))l.card('broad',X,y-.10,Z,.34,.34,{yaw:6.3*r(),pitch:-.9,sway:.12,ao:.55})}
-   l.dome('geranium',[x,.10,z],[max(a*abs(c_),e*abs(s_),.5)*.98,h*.8,max(a*abs(s_),e*abs(c_),.5)*.98],low?10:40,.34,{from:-.05,shade:.35})}
-  const {blue,violet,pink,deep,white,yellow}=petals,any=(...q:T.Color[])=>q[floor(r()*q.length)]
-  mound(-4.0,-14.4,PI/2+.06,3.1,1.05,.58,(t,s)=>s>.72?white:t>.80?any(yellow,yellow,white):t>.42?any(blue,blue,violet):any(pink,pink,deep));mound(6.2,-18.6,PI/2-.72,3.5,1.25,.66,(t,s)=>s>.78?any(white,yellow):t<.22?any(white,white,blue):t<.52?any(violet,blue,blue):s>.35&&t<.8?yellow:any(pink,pink,deep))
-  mound(4.9,-7.2,.5,1.5,.62,.42,()=>any(white,white,yellow));things.push({x:1.9,z:-11.4,r:4.4,h:.4},{x:.9,z:-16.2,r:3.7,h:.4},{x:-1.3,z:-20.8,r:2.1,h:.4},{x:-4,z:-13,r:1.3,h:.9},{x:-4,z:-15.8,r:1.3,h:.9},{x:5.4,z:-19.5,r:1.4,h:1},{x:7,z:-17.6,r:1.4,h:1})
+  // A bed is an oval of heads that touch each other, flat on top and steep at its sides, where they hang down to the
+  // grass and hardly a leaf shows. `mix` gives the colour from one end (0) to the other (1).
+  const mound=(x:number,z:number,yaw:number,a:number,e:number,h:number,mix:(t:number,s:number)=>T.Color)=>{const gap=low?.42:.178,R=low?.23:.112,c_=cos(yaw),s_=sin(yaw),head=(U:number,V:number,y:number,n:P3,ao:number)=>l.knob('hydrangeas',x+U*c_+V*s_,y,z-U*s_+V*c_,R*(.80+.40*r()),[n[0]*c_+n[2]*s_,n[1],-n[0]*s_+n[2]*c_],{tint:mix(.5+.5*U/a,V/e),ao})
+   for(let u=-a;u<=a;u+=gap)for(let w=-e;w<=e;w+=gap){const U=u+(r()-.5)*gap*.7,V=w+(r()-.5)*gap*.7,q=(U/a)**2+(V/e)**2;if(q>.92)continue;head(U,V,.10+h*(1-q**2.4*.55)*(.88+.24*r()),[U/a*q*.9,1,V/e*q*.9],.80+.20*(1-q))}
+   const n=round(PI*(3*(a+e)-Math.sqrt((3*a+e)*(a+3*e)))/(gap*1.06));for(const t of low?[.4]:[.16,.52,.86])for(let i=0;i<n;i++){const o=(i+t+.5*r())*2*PI/n,f=1.02-.10*t+.06*(r()-.5);head(a*f*cos(o),e*f*sin(o),.05+h*.62*t+.04*r(),[cos(o)*1.1/Math.max(.6,a*.4),.45+.5*t,sin(o)*1.1],.55+.35*t);if(r()<.10&&!low)l.card('broad',x+(a*f+.05)*cos(o)*c_+(e*f+.05)*sin(o)*s_,.10+.2*r(),z-(a*f+.05)*cos(o)*s_+(e*f+.05)*sin(o)*c_,.22,.22,{yaw:6.3*r(),pitch:-.5,sway:.12,ao:.6})}
+   l.dome('broad',[x,.02,z],[max(a*abs(c_),e*abs(s_),.5)*.93,h*.86,max(a*abs(s_),e*abs(c_),.5)*.93],low?12:40,.30,{from:-.05,shade:.42})}
+  const {deep,white,yellow}=petals,lilac=new T.Color(.60,.48,.98),mauve=new T.Color(.74,.52,.92),rose=new T.Color(.86,.27,.52),any=(...q:T.Color[])=>q[floor(r()*q.length)]
+  // The colours lie in blocks, planted pot by pot, with a crooked line where one meets the next.
+  mound(-4.0,-14.4,PI/2+.06,3.1,1.05,.52,(t,s)=>{t+=.10*sin(s*5+1)+.05*(r()-.5);return s>.66&&t>.5?yellow:t>.60?any(lilac,lilac,mauve):any(rose,rose,rose,deep)});mound(6.2,-18.6,PI/2-.72,3.5,1.25,.58,(t,s)=>{t+=.08*sin(s*4)+.05*(r()-.5);return t<.42?white:t<.96?any(lilac,lilac,lilac,mauve):any(rose,deep)})
+  mound(4.9,-7.2,.5,1.5,.62,.40,()=>any(white,white,white,yellow));things.push({x:1.9,z:-11.4,r:4.4,h:.4},{x:.9,z:-16.2,r:3.7,h:.4},{x:-1.3,z:-20.8,r:2.1,h:.4},{x:-4,z:-13,r:1.3,h:.9},{x:-4,z:-15.8,r:1.3,h:.9},{x:5.4,z:-19.5,r:1.4,h:1},{x:7,z:-17.6,r:1.4,h:1})
  }
  yield
  // ---- the kiosk: eight posts, yellow boards with a green cross below, a green tin roof and on top of it a clock with two faces
  {
-  const [x,z]=kiosk,N=8,R=1.36,green=paint('timber',0x0f7a58),deep=paint('timber',0x0b5f45),yellow=paint('timber',0xe5b52c),roof=paint('zinc',0x17936c),P=(i:number,q=R):Q=>[x+q*cos((i+.5)*PI/4),z+q*sin((i+.5)*PI/4)]
+  const [x,z]=kiosk,N=8,R=1.36,green=paint('timber',0x0f7a58),deep=paint('timber',0x0b5f45),yellow=paint('timber',0xe5b52c),roof=paint('steel',0x17a179),P=(i:number,q=R):Q=>[x+q*cos((i+.5)*PI/4),z+q*sin((i+.5)*PI/4)]
   b.turn(paint('timber',0x7f6a4c),x,z,[[R+.05,0],[R+.05,.12],[0,.13]],N)
   for(let i=0;i<N;i++){const p=P(i),q=P(i+1),f=new Face(b,(p[0]+q[0])/2,0,(p[1]+q[1])/2,atan2((p[0]+q[0])/2-x,(p[1]+q[1])/2-z)),w=hypot(q[0]-p[0],q[1]-p[1])/2;b.pipe(green,[[p[0],0,p[1]],[p[0],2.62,p[1]]],.055,low?4:6)
    if(i!==5){f.box(yellow,-w,w,.16,1.0,-.04,0,'');for(const s of [-1,1])b.bar(green,f.at(-s*w*.92,.2,.02),f.at(s*w*.92,.96,.02),.05,.075,false);f.box(green,-w,w,.95,1.05,-.05,.05,'');f.box(green,-w,w,.10,.2,-.05,.04,'');f.box(green,-.025,.025,.2,1.0,.0,.03,'ktb')}

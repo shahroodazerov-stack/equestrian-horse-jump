@@ -23,7 +23,9 @@ export type Cut={x0:number,x1:number,from:number,to:number,deck?:boolean}
 export type Rows={edges:readonly number[],aisle:number,gap:number,tier:Tier,cuts?:readonly Cut[],
  colour:(x:number,row:number)=>number,full:number|((x:number,row:number)=>number),
  // On which side of the steps the tubes stand, and whether the outer ends have half a stair.
- hoops?:-1|1|0,ends?:boolean,deck?:number}
+ hoops?:-1|1|0,ends?:boolean,deck?:number,
+ // Steps cast in concrete of this colour. Without it they are ribbed aluminium.
+ steps?:number}
 const hash=(a:number,b=0,c=0)=>{const s=sin(a*12.9898+b*78.233+c*37.719)*43758.5453;return s-floor(s)}
 export const galv=()=>paint('zinc',0xb4babc),alu=()=>paint('zinc',0xd3d5d4),night=()=>paint('render',0x15161a),black=()=>paint('steel',0x1b1d20)
 
@@ -75,7 +77,7 @@ export class Tiers{
  seat(x:number,y:number,z:number,colour:number,open=1,turn=0){const [X,,Z]=this.world([x,y,z]);this.seats.push([X,y,Z,this.at.yaw+turn,colour,open])}
  rows(o:Rows){
   const {b,low,r}=this,{tier:t,edges,aisle,gap}=o,cuts=o.cuts??[],blocks=edges.length-1,x0=edges[0],x1=edges[blocks],ply=o.deck??0x5a5450,full=typeof o.full==='number'?()=>o.full as number:o.full
-  const hold=o.hoops??1
+  const hold=o.hoops??1,plank=()=>o.steps?paint('concrete',o.steps):alu(),nose=()=>o.steps?paint('concrete',o.steps):paint('zinc',0xa2a5a6)
   for(let j=0;j<t.rows;j++){
    const Y=t.y+j*t.rise,Z=t.z-j*t.tread;let part:[number,number][]=[[x0,x1]]
    for(const c of cuts)if(!c.deck&&j>=c.from&&j<=c.to)part=part.flatMap(([p,q])=>c.x1<=p||c.x0>=q?[[p,q]]:[[p,c.x0],[c.x1,q]].filter(([m,k])=>k-m>.05) as [number,number][])
@@ -107,11 +109,11 @@ export class Tiers{
    const x=edges[i]+(i?i===blocks?-aisle/2:0:aisle/2)
    for(let j=0;j<t.rows;j++){
     const Y=t.y+j*t.rise,Z=t.z-j*t.tread;if(cuts.some(q=>!q.deck&&j>=q.from&&j<=q.to&&x>q.x0-.1&&x<q.x1+.1))continue
-    b.slab(alu(),x,Y+.012,Z-t.tread*.25,aisle-.04,.03,t.tread*.52,'bk',[1,0,0])
-    if(j<t.rows-1)b.slab(alu(),x,Y+t.rise/2,Z-t.tread*.75,aisle-.04,.035,t.tread*.52,low?'bk':'k',[1,0,0])
+    b.slab(plank(),x,Y+.012,Z-t.tread*.25,aisle-.04,.03,t.tread*.52,'bk',[1,0,0])
+    if(j<t.rows-1)b.slab(plank(),x,Y+t.rise/2,Z-t.tread*.75,aisle-.04,.035,t.tread*.52,low?'bk':'k',[1,0,0])
     // Pale sheets close the front of each step.
-    for(const [y,z] of j<t.rows-1?[[Y,Z-.005],[Y+t.rise/2,Z-t.tread*.5]]:[[Y,Z-.005]])b.quad(paint('zinc',0xa2a5a6),[x-aisle/2+.02,y-t.rise/2,z],[x+aisle/2-.02,y-t.rise/2,z],[x+aisle/2-.02,y,z],[x-aisle/2+.02,y,z],[1,0,0])
-    if(!low){b.quad(black(),[x-aisle*.42,Y+.029,Z-.012],[x+aisle*.42,Y+.029,Z-.012],[x+aisle*.42,Y+.029,Z-.05],[x-aisle*.42,Y+.029,Z-.05],[1,0,0])}
+    for(const [y,z] of j<t.rows-1?[[Y,Z-.005],[Y+t.rise/2,Z-t.tread*.5]]:[[Y,Z-.005]])b.quad(nose(),[x-aisle/2+.02,y-t.rise/2,z],[x+aisle/2-.02,y-t.rise/2,z],[x+aisle/2-.02,y,z],[x-aisle/2+.02,y,z],[1,0,0])
+    if(!low&&!o.steps){b.quad(black(),[x-aisle*.42,Y+.029,Z-.012],[x+aisle*.42,Y+.029,Z-.012],[x+aisle*.42,Y+.029,Z-.05],[x-aisle*.42,Y+.029,Z-.05],[1,0,0])}
     // The tube starts on one row and ends on the next.
     if(hold&&j<t.rows-1&&(!low||j%2===0))this.hoop(x+hold*(aisle/2-.07),Y,Z-.12,Y+t.rise,Z-t.tread-.08)
    }

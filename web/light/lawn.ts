@@ -26,7 +26,7 @@ const row=(sun:number,shade=1.1):Lawn=>({toward:[.50*sun,.50*sun,.60*sun],away:[
 export const lawns:Record<string,Lawn>={
  aachen:row(.95),
  hamburg:row(1.10,1.5),
- labaule:{...row(1.12,1.12),dry:[[1.42,1.12,1.3],.20]},
+ labaule:{...row(1.0,1.10),dry:[[1.42,1.12,1.75],.34]},
  dublin:row(1.17,1.15),
  hickstead:row(1.13),
  falsterbo:row(1),

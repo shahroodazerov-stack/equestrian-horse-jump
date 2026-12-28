@@ -11,7 +11,7 @@ export const colours={green:'#0b5a3c',blue:'#1c3c86',night:'#14213c',white:'#f2f
 const W=4096,H=1024
 const at:Record<string,readonly [number,number,number,number,number]>={
  stand:[0,0,4096,104,38],far:[0,106,4096,104,38],north:[0,212,4096,104,38],west:[0,318,4096,104,38],band:[0,424,4096,120,42],
- green:[0,548,1024,60,12],name:[1030,548,1500,112,0],press:[0,614,1000,380,8],arch:[1030,666,1100,330,0],crest:[2140,666,300,350,0],cube:[2450,666,250,250,0],tall:[2710,548,250,470,0],letters:[2970,548,1120,230,0]}
+ green:[0,548,1024,60,12],name:[1030,548,1500,112,0],press:[0,614,1000,380,8],arch:[1030,666,1100,330,0],crest:[2140,666,300,350,0],cube:[2450,666,250,250,0],tall:[2710,548,250,470,0],letters:[2970,548,1120,230,0],booth:[2970,784,1120,150,0],sign:[2970,938,480,84,0],ramp:[3456,938,84,84,0]}
 const box=(c:Pen,x:number,y:number,w:number,h:number,ink:string)=>{c.fillStyle=ink;c.fillRect(x,y,w,h)}
 // Five stars in a row: the rank of the show.
 export function stars(c:Pen,x:number,y:number,r:number,ink:string,n=5,gap=2.9){c.fillStyle=ink;for(let k=0;k<n;k++){c.beginPath();for(let i=0;i<10;i++){const a=-PI/2+i*PI/5,q=i%2?r*.42:r;c.lineTo(x+k*r*gap+q*cos(a),y+q*sin(a))}c.fill()}}
@@ -58,6 +58,16 @@ const art:Record<string,(c:Pen,w:number,h:number)=>void>={
  crest:(c,w,h)=>{box(c,0,0,w,h,'#0b7c5a');shield(c,w/2,h*.45,h*.72,white,green);word(c,'LA BAULE',w/2,h*.955,h*.075,white,.12,'center')},
  cube:(c,w,h)=>{box(c,0,0,w,h,night);helm(c,w/2,h*.30,h*.13,white);word(c,boardsAt(13)[0].name,w/2,h*.62,h*.10,white,.06,'center','700');box(c,w*.2,h*.70,w*.6,2,white);word(c,'DÉPART',w/2,h*.84,h*.075,white,.2,'center')},
  tall:(c,w,h)=>{box(c,0,0,w,h,white);box(c,0,0,w,h*.10,blue);box(c,0,h*.94,w,h*.06,blue);c.save();c.translate(w*.64,h*.90);c.rotate(-PI/2);town(c,h*.07,-w*.06,w*.215,blue,.17);c.restore();stars(c,w*.27,h*.055,w*.035,white,5,3.4)},
+ // The glass of the press box: the cypresses over the canal stand in its upper half, desks and screens behind it, and along its foot runs the pale band with the name.
+ booth:(c,w,h)=>{
+  const r=rand(77),g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#b3cbd8');g.addColorStop(.5,'#a3bdcb');g.addColorStop(1,'#93adba');c.fillStyle=g;c.fillRect(0,0,w,h)
+  for(let k=0;k<420;k++){const x=w*(.13+.60*r()),y=h*(.02+.42*r()*r());c.fillStyle=`rgba(${20+18*r()},${32+22*r()},${34+16*r()},${.18+.3*r()})`;c.fillRect(x,y,3+14*r(),2+6*r())}
+  for(let k=0;k<26;k++){const x=w*(.03+.94*r()),y=h*(.38+.08*r());box(c,x,y,8+22*r(),h*.60-y,r()<.5?'rgba(214,220,220,.55)':'rgba(24,30,34,.6)')}
+  for(let k=0;k<11;k++){const x=w*(.06+.9*r());c.fillStyle='rgba(26,30,36,.75)';c.beginPath();c.arc(x,h*.37,h*.035,0,7);c.fill();box(c,x-h*.05,h*.40,h*.10,h*.2,'rgba(34,40,52,.7)')}
+  box(c,w*.045,h*.60,w*.915,h*.335,'#e2f0f2');word(c,'JUMPING INTERNATIONAL DE LA BAULE',w*.503,h*.865,h*.245,'#48607a',.12,'center','600')
+  for(let i=0;i<=10;i++)box(c,min(w-2,w*i/10),0,2,h,'rgba(28,36,42,.85)');const f=c.createLinearGradient(0,0,w,h*2);f.addColorStop(0,'rgba(255,255,255,.18)');f.addColorStop(.4,'rgba(255,255,255,0)');f.addColorStop(.7,'rgba(255,255,255,.14)');f.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=f;c.fillRect(0,0,w,h)},
+ sign:(c,w,h)=>{box(c,0,0,w,h,green);const f=boardsAt(13)[0];helm(c,w/2,h*.30,h*.20,gold);word(c,f.name,w/2,h*.86,h*.30,gold,.10,'center','700');box(c,0,h*.96,w,h*.04,'rgba(0,0,0,.3)')},
+ ramp:(c,w,h)=>{box(c,0,0,w,h,'#eef0f0');box(c,w*.08,h*.08,w*.84,h*.84,'#2a5c9e');c.fillStyle='#f2f4f4';c.beginPath();c.moveTo(w*.2,h*.74);c.lineTo(w*.8,h*.74);c.lineTo(w*.8,h*.34);c.closePath();c.fill()},
  letters:(c,w,h)=>{box(c,0,0,w,h,'#f7f7f4');town(c,w*.20,h*.70,h*.24,blue,.18);stars(c,w*.40,h*.86,h*.045,blue,5,4)}
 }
 void floor;void max;void min

@@ -12,7 +12,7 @@ const {abs,floor,hypot,max,min}=Math
 // The survey leaves this box to us (`own` in tools/assets/places/sites.py).
 export const box=[-62,-108,62,150] as const
 // The big stand on the right: where its first tread lies, its ends, and the way it goes up.
-export const stand={x:42.5,z0:-46,z1:53.8,y:2.62,rows:15,tread:.8,rise:.42} as const
+export const stand={x:42.5,z0:-46,z1:53.8,y:2.62,rows:15,tread:.8,rise:.36} as const
 // The stand at the far end stands on the ground floor of a long flat building.
 export const east={x0:-43.4,x1:14.6,z:-71.6,rows:10,tread:.77,rise:.36,y:.62} as const
 export const pond:readonly Spot[]=[[1.2,-7.7],[-1.3,-9.2],[-1.8,-12.2],[-1.3,-16.8],[-2.8,-20.3],[-2.8,-22.4],[-1.3,-22.9],[2.2,-19.3],[4.8,-16.8],[6.1,-14.7],[5.5,-12.2],[3.2,-8.7]]
