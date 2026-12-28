@@ -7,6 +7,8 @@ export const up=(drop:number,style:number,more:Partial<Fence>={}):Fence=>({drop,
 export const ox=(drop:number,l:number,style:number,more:Partial<Fence>={}):Fence=>({drop,l,style,...more})
 // Venues that ask in the real ring what they asked in the field.
 export const relaid:readonly number[]=[1,2,3,10,14,16]
+// The boards of the real ring stand nearer behind the last fence of these, so the finish does too: he has to pull up in front of them.
+export const nearer:Readonly<Record<string,number>>={masters303:8,gp314s:8,gp314m:6,gp316m:8}
 const water=(more:Partial<Fence>={}):Fence=>({drop:0,l:2.75,style:6,water:true,...more})
 // The Grand Prix itself is the one that was ridden there: fence after fence as the builder had it on his plan
 // (tools/courses/measured-grass.ts), with the strides that the distances on the plan come to.
@@ -36,7 +38,7 @@ export const official:readonly Design[]=[
   [ox(4,1.1,6)],
   [ox(9,1,5,{part:1}),up(8,0,{strides:2,part:2}),ox(8,1,5,{strides:1,part:3})],
   [up(0,3)]]},
- {id:'masters314',name:'Großer Preis von Hamburg',home:8,question:'The fourteen fences of 16 May 2026. A long curve from the wall to 2, back through the middle to the double at 4, and over the water at 7. The treble at 11 runs on to 12 in six.',lines:[
+ {id:'masters314',name:'Großer Preis von Hamburg',home:6,question:'The fourteen fences of 16 May 2026. A long curve from the wall to 2, back through the middle to the double at 4, and over the water at 7. The treble at 11 runs on to 12 in six.',lines:[
   [ox(16,.95,1)],
   [up(7,5)],
   [ox(7,1.04,2)],
@@ -1032,7 +1034,7 @@ export const realCourses:Record<number,Design[]>={0:[
 ],23:[
  // The eastern ring at the lagoon, 102 by 66 metres, narrow and round at the far end. Its gate is in the corner by the avenue, where the
  // pair comes over from the other ring, and the clubhouse with everybody at their tables is on the left the whole way.
- {id:'masters323',question:'Six strides from 2 to 3 straight at the tables, and a horse looks at them instead of the fence. The treble comes back towards the gate, so he draws on, and 8 needs him back at once.',name:'Grande Prêmio Cidade do Rio de Janeiro',home:12,lines:[
+ {id:'masters323',question:'Six strides from 2 to 3 straight at the tables, and a horse looks at them instead of the fence. The treble comes back towards the gate, so he draws on, and 8 needs him back at once.',name:'Grande Prêmio Cidade do Rio de Janeiro',home:8,lines:[
   [ox(14,.9,4)],
   [up(6,2),ox(7,1,5,{strides:6})],
   [up(9,1,{part:1}),ox(11,.95,1,{strides:2,part:2})],

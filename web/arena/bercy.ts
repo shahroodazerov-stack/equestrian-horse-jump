@@ -36,9 +36,9 @@ export const bercy={fair:null,whole:function*(asked:Stage):Generator<undefined,B
  const {root,low,rich}=s,b=new Body(),hall=group(root),r=rand(7121)
  hall.name='Hall in Bercy'
  // ---- The stands
- // Three seats in four are taken, friends beside friends, and whole groups stay empty where one sees the ring least.
+ // Nine seats in ten are taken, as in the photographs from the ring: friends beside friends, and gaps in the last rows.
  const clear=(t:number,row:number)=>{const q=sin(t*61+row*.71)*sin(t*23-row*.53+1.7);return (q>-.35?.93:.42)-(row>18?.22:0)-.30*max(0,(.22-t)/.22)}
- const corner=(fx:P2,fy:P2,bx:P2,by:P2,rows:number,o:Partial<Block>={}):Block=>({front:[fx,fy],back:[bx,by],y:landing-rows*.37,rows,rise:.37,stairs:[.06,.36,.64,.94],full:(t,row)=>(row>rows-3?.45:.80)*(sin(t*17+row*.9)>-.5?1:.55),wall:drape,rail:'bars',shade:.62,...o})
+ const corner=(fx:P2,fy:P2,bx:P2,by:P2,rows:number,o:Partial<Block>={}):Block=>({front:[fx,fy],back:[bx,by],y:landing-rows*.37,rows,rise:.37,stairs:[.06,.36,.64,.94],full:(t,row)=>(row>rows-3?.72:.94)*(sin(t*17+row*.9)>-.8?1:.62),wall:drape,rail:'bars',shade:.62,...o})
  const L=last.map(([X,W])=>at(X,W))
  const blocks:Block[]=[
   // The long side opposite the camera of the photo: 22 rows from the boards to the passage.
@@ -47,7 +47,7 @@ export const bercy={fair:null,whole:function*(asked:Stage):Generator<undefined,B
   corner(at(21.4,35.1),at(16,40.5),L[1],L[2],15,{holes:[{from:.40,to:.60,row:8,last:12}]}),
   corner(at(16.4,-42.2),at(21.4,-35.1),L[7],L[0],14,{holes:[{from:.40,to:.60,row:8,last:12}],y:3.9,rise:.44,wall:drape,full:.62,shade:.4,cheeks:[true,true]}),
   // The end with the stage for the prizes.
-  {front:[at(16,40.5),at(-13,40.5)],back:[L[2],L[3]],y:landing-15*.37,rows:15,rise:.37,stairs:[.03,.31,.69,.97],full:(t,row)=>(row>12?.5:.86)*(sin(t*41+row*.7)>-.6?1:.55),wall:drape,rail:'bars',shade:.66},
+  {front:[at(16,40.5),at(-13,40.5)],back:[L[2],L[3]],y:landing-15*.37,rows:15,rise:.37,stairs:[.03,.31,.69,.97],full:(t,row)=>(row>12?.74:.95)*(sin(t*41+row*.7)>-.85?1:.62),wall:drape,rail:'bars',shade:.66},
   corner(at(-13,40.5),at(-21.3,32.2),L[3],L[4],14,{holes:[{from:.42,to:.58,row:7,last:11}]}),
   // The end of the camera: its first rows are let down to the ring.
   {front:[at(-6.2,-42.9),at(15.2,-42.9)],back:[L[6],L[7]],y:4.7,rows:12,cheeks:[true,true],rise:.43,stairs:[.03,.31,.69,.97],full:.93,shade:.6},

@@ -37,8 +37,9 @@ export function place(c:Course,l:Lane,n:number):Spot|undefined{
 }
 const first=late+follows*2+1,end=(l:Lane)=>l.way.length*stride-needs-ahead-3,spot=(l:Lane,d:number,k:number):P=>{const {p,yaw}=along(l.way,d);return [p[0]-k*cos(yaw),p[1]+k*sin(yaw)]}
 // In a bend the one outside would have to run, and the one inside to stand. Only the last metres may begin to turn,
-// where the lens is already: many a real ring has no more than fifty metres that are straight.
-const level=(l:Lane,from:number)=>{const yaw=along(l.way,from).yaw;for(let d=from;d<=from+needs+ahead;d+=3)if(abs(sin(along(l.way,d).yaw-yaw))>(d<from+needs-4?.12:.34))return false;return true}
+// where the lens is already: many a real ring has no more than fifty metres that are straight. A slant round a fence, twelve degrees over
+// all of the picture, nobody sees from in front of them.
+const level=(l:Lane,from:number)=>{const yaw=along(l.way,from).yaw;for(let d=from;d<=from+needs+ahead;d+=3)if(abs(sin(along(l.way,d).yaw-yaw))>(d<from+needs-4?.22:.40))return false;return true}
 const fits=(c:Course,l:Lane,n:number,from:number,inside:number)=>{
  if(!level(l,from))return false
  for(let d=from-late;d<=from+needs+2;d+=1)for(let k=1;k<n;k++){const p=spot(l,d,k*apart);if(free(c,p[0],p[1])<wants)return false}

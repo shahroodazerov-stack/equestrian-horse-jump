@@ -44,7 +44,7 @@ export const newyork:Setting={fair:null,land:{city,town:b=>b.n==='Liggett Hall'|
  pickets(k,[-21.4,-25.6],[-21.4,58.6]);pickets(k,[-21.4,58.6],[-20.3,59.6]);for(const x of [-6,2,10])boards(k,f,{from:at(x+3.9,59),to:at(x-3.9,59),h:.98,wide:3.9,out:.06,face:i=>blue(i+round(x)+20),back:navy});yield
  // ---- left: six blocks of planks, three and three, under a net against the sun, but for the one next to the gate ----
  // Tip-up seats of grey plastic, of two deliveries, some gone pale in the sun.
- const seat=(u:number,row:number)=>[0x7d8084,0x74777b,0x868a8c,0x7d8084,0x8f918f][Math.floor(5*lot(round(u*7),row,61))],full=.68;for(const [z,long] of [[-17.6,15.8],[-1.4,15.8],[10.6,7.6]])t.stand({side:-1,at:24.9,z,long,seat,full});yield;for(const [z,long,bare] of [[25.6,9,false],[38.2,15.6,false],[51,9.4,true]] as const)t.stand({side:-1,at:24.9,z,long,bare,seat,full:bare?.9:full+.06});yield
+ const seat=(u:number,row:number)=>[0x7d8084,0x74777b,0x868a8c,0x7d8084,0x8f918f][Math.floor(5*lot(round(u*7),row,61))],full=.86;for(const [z,long] of [[-17.6,15.8],[-1.4,15.8],[10.6,7.6]])t.stand({side:-1,at:24.9,z,long,seat,full});yield;for(const [z,long,bare] of [[25.6,9,false],[38.2,15.6,false],[51,9.4,true]] as const)t.stand({side:-1,at:24.9,z,long,bare,seat,full:bare?.9:full+.06});yield
  // The way through between the two rows, and what one sells beside it.
  deck(k,new Face(b,-25.4,0,17.7,PI/2),{u0:-3.6,u1:3.6,o0:-5.2,o1:0,h:.42,wall:0x8d8a83,floor:0x9b968c});steps(k,new Face(b,-25.4,0,17.7,PI/2),0,2.4,.42,0)
  const crew=[[-.5,.2,0],[.6,-.3,.4]] as const;t.gauze({x:-24.5,z:63.4,yaw:PI,w:5.1,d:2.6,h:3.3});tower(k,{x:-25.6,z:-29.6,yaw:PI*.3,w:3,d:2.4,decks:[2.6],skirt:navy,crew});tower(k,{x:18.6,z:-26.6,yaw:-PI*.12,w:3.2,d:2.8,decks:[3.6],skirt:navy,crew})

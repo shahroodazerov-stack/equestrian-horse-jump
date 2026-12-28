@@ -98,11 +98,16 @@ function corner(s:Stage){
 }
 // ---- between that and the bank: an open stand of scaffold and planks, flags along its top ----
 function open_(s:Stage){
- const {k,end}=works(s,139,[512,256]),{b,low}=k,x=.6,z=-108.6,rows=21
- const made=bleacher(k,{x,z,yaw:0,long:35,rows,first:.9,up:.37,back:.78,blocks:5,aisle:1.5,seat:()=>0x11694c,pitch:.52,full:.95,front:0x2a3b36,sides:0x1c2a26,rail:0xe9ebe8,stair:0xd7dad6,frontRail:true})
+ const {k,end}=works(s,139,[512,256]),{b,low,print,r}=k,x=3.4,z=-108.2,rows=21
+ const made=bleacher(k,{x,z,yaw:0,long:37,rows,first:.9,up:.35,back:.72,blocks:5,aisle:1.5,seat:()=>0x11694c,pitch:.52,full:.95,front:0x2a3b36,sides:0x1c2a26,rail:0xc6cbcd,stair:0xd0d3d0,frontRail:true})
  // White railings of the stairs stand up out of the crowd: the picture everybody has of this place.
  for(const u of [-7.6,7.6]){for(const e of [-1.7,1.7])for(let i=0;i<(low?4:9);i++)b.pipe(P.white(),[[x+u+e,3.4,z-5.6-i*.32],[x+u+e,4.5,z-5.6-i*.32]],.02,4);for(const e of [-1.7,1.7])b.pipe(P.white(),[[x+u+e,4.5,z-5.6],[x+u+e,4.5,z-8.4]],.03,5);b.slab(paint('render',0x23292a),x+u,3.9,z-8.5,3.2,1.4,.1,'')}
- for(let i=0;i<9;i++)flying(k,teams[i%teams.length],x-16.6+i*4.15,made.top,z-made.deep-.1,5.2,[.86,-.5],1.7)
+ // Along the top tall black banners of the house of the week, tied to their poles. They fill towards the wood, no two alike.
+ const tall=print.face('tall',72,250,(c,w,h)=>{c.fillStyle='#17191c';c.fillRect(0,0,w,h);c.fillStyle='#9c2b2f';c.fillRect(0,h-15,w,5);c.fillStyle='#e9e4d6';c.fillRect(0,h-10,w,5);c.fillStyle='#b9995a';c.fillRect(0,h-5,w,5);c.translate(w/2,h*.47);c.rotate(-PI/2);c.fillStyle='#e6dfcf';c.font='640 25px Besley,Georgia,serif';c.textAlign='center';c.textBaseline='middle';c.fillText('MARLOWE & FINCH',0,2,h*.84)})
+ for(const [i,u] of [-17.2,-12.9,-8.8,-4.4,2.7,7.2,11.4,15.9].entries()){const X=x+u,Z=z-made.deep-.1,h=made.top+6.1+.15*r(),swing=.62+.5*r(),n=low?3:6,w=.86;b.pipe(P.white(),[[X,made.top-.8,Z],[X,h+.1,Z]],.034,low?4:6,.022)
+  const q=(t:number,o:number):P3=>{const e=o*w*(1-.10*t*t),a=-swing-.34*sin(t*3.4+i*1.7)*o;return [X+.03+e*cos(a),h-t*2.95-.10*o*o*(1-t),Z+e*sin(a)]}
+  for(let j=0;j<n;j++)for(let o=0;o<2;o++){const a=j/n,c=(j+1)/n,o0=o/2,o1=(o+1)/2,uv=[tall[0]+(tall[2]-tall[0])*o0,tall[1]+(tall[3]-tall[1])*(1-c),tall[0]+(tall[2]-tall[0])*o1,tall[1]+(tall[3]-tall[1])*(1-a)];print.quad(q(c,o0),q(c,o1),q(a,o1),q(a,o0),uv)
+   const back=[uv[2],uv[1],uv[0],uv[3]];print.quad(q(c,o1),q(c,o0),q(a,o0),q(a,o1),back)}}
  end('Open stand')
 }
 // ---- the judges' house: stock brick, a balcony of black timber round the first floor, windows under a bell of tiles ----
