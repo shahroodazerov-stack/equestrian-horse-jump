@@ -362,7 +362,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
   if(p.job&&!p.walk&&!isStar(p.job))o.shift=.8*restless(now,p.phase)
   // What real people do with their weight, their backs and their heads while nothing happens. Less of it when it gets
   // exciting, and nobody who walks or lies on a rail.
-  const at_ease=p.walk||p.sits!==undefined?0:(n.act==='rail'?.45:.85)*(1-.6*m_.hush)*(1-.7*min(1,o.tied))*free;recorded(real,now,p.phase,n.seated)
+  const at_ease=p.walk||p.sits!==undefined?0:(n.act==='rail'?.45:.85)*(1-.6*m_.hush)*(1-.7*min(1,o.tied));recorded(real,now,p.phase,n.seated)
   if(at_ease){o.shift=held(.6*o.shift+real[0]*22*at_ease,1.7);o.lean-=held(.7*real[1],.10)*at_ease;o.sway+=held(real[2],.09)*at_ease*flip}
   let count=0,sum=0,rx=0,ry=0,phone=0,cup=0,paper=0,beats=0,reaches=0,tall=0
   for(let j=0;j<o.count;j++){
