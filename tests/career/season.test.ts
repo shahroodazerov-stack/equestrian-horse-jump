@@ -26,7 +26,7 @@ const began=performance.now(),said=(what:string)=>console.log(what+' ('+Math.rou
 const cls=(kind:Class['kind'],stages=1,more:Partial<Class>={}):Class=>({kind,name:kind,day:4,tall:130,purse:10000,fee:0,points:10,need:130,stages,...more})
 const where={at:60,place:'rome',level:2,cls:cls('grandprix',2),stage:0,h:3,fresh:88}
 {
- const show=calendar(1).find(s=>s.id==='19calgary')!,k=classes(show).find(q=>q.kind==='grandprix')!,plain=courseOf(show,1,k)
+ const show=calendar(1).find(s=>s.id==='20labaule')!,k=classes(show).find(q=>q.kind==='grandprix')!,plain=courseOf(show,1,k)
  ok.ok(plain.g.some(g=>g.k===2),'This track has open water')
  // Everything low except one fence that no horse can jump clean: the rail has
  // to come from there, whatever the notice says.
