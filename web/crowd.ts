@@ -9,16 +9,20 @@ import {floorOf,inside} from '../content/small'
 import {prams} from './people/crowd-pram'
 import {girthGL,trousersGL,trousersOf} from './people/crowd-bodies'
 import {crowdLight,crowdLit,openness,shadeOf,shadowOf,ringLight,toneOf} from './people/crowd-light'
-import {figures,hasFigure,loadFigures} from './people/crowd-figures'
+import {figures,hasFigure,loadFigures,pairOf} from './people/crowd-figures'
 import {feel,gather,sitsUp} from './people/crowd-mood'
 import {fieldPeople,offTheTrack} from './people/crowd-field'
 import {galleryPeople} from './people/crowd-gallery'
 import {fieldThings} from './people/crowd-things'
+import {posted} from './people/crowd-posts'
+import {tools} from './people/crowd-tools'
+import type {Does} from './people/crowd-tasks'
 import {onTheirFeet,solids} from './people/crowd-ground'
 import {heightOn} from './wild-relief'
 import {answerOf,cardRise,frontRow,headsHeld,headsNear,lastsFor,risen,standsUp,staysUp,stayUp} from './people/crowd-acting'
 import {near} from './people/crowd-near'
 import {neckAt,necks} from './people/crowd-necks'
+import {fidgetGL,fidgets} from './people/crowd-restless'
 import {alike,myLike,restCode,restGL,seatFirst} from './people/crowd-rest'
 import {picture} from './view/textures'
 import {atTheOwnersRail,atWork,kit,promoted} from './people/crowd-jobs'
@@ -37,6 +41,7 @@ import {hats} from './people/crowd-hats'
 import type {ScanName,Wear} from './people/crowd-scans'
 import {linen} from './people/crowd-linen'
 import {recast} from './people/crowd-faces'
+import {seatPublic} from './people/crowd-public'
 import {crush,emptySeats,invite,pairFrom,type Guest} from './people/crowd-parties'
 import {comers,leftOnSeats} from './people/crowd-ways'
 
@@ -49,7 +54,7 @@ export type Person={x:number,y:number,z:number,yaw:number,size:number,phase:numb
  role?:Role,
  // Somebody who was scanned from life (web/people/crowd-scans.ts), by name: what they do, wear and carry, the colour
  // of the shirt and of the trousers, and those of a cap. Without a colour the clothes are their own.
- scan?:ScanName,job?:string,wears?:Wear[],hat?:[number,number],top?:number,legs?:number}
+ scan?:ScanName,does?:Does,job?:string,wears?:Wear[],hat?:[number,number],top?:number,legs?:number}
 export type Role='loge'|'waiter'|'crew'|'lens'|'staff'|'tv'
 // Everyone placed while a venue is being built.
 export const roster:Person[]=[]
@@ -96,7 +101,7 @@ const shapes={
 const onFeet={cell:[64/2048,88/2048],columns:32,metres:[64/40.5,88/40.5],of:{standing:(who:string)=>`(${who}<15.5?${who}+32.:-1.)`,rail:(who:string)=>who}}
 // Waving arms and two people in one cell were pictured from further away.
 const scaleOf=(p:Guest)=>p.size*(p.sheet==='standing'&&p.who!>=16&&p.who!<21||p.sheet==='rail'&&p.who!>=pairFrom?131/112:1)
-const calm=()=>({ride:{value:new T.Vector4(0,0,0,99)},waves:{value:new T.Vector4()},mood:{value:new T.Vector4()},gasp:{value:new T.Vector4(0,0,-1,0)},groan:{value:new T.Vector4(0,0,-1,0)},relief:{value:new T.Vector4(0,0,-1,0)},stir:{value:new T.Vector4(0,0,-1,0)},clap:{value:new T.Vector4(0,0,-1,0)},fall:{value:new T.Vector4(0,0,-1,0)},wide:{value:1},ola:{value:-1},ebbing:{value:1},turns:{value:0},browns:{value:0},goes:{value:new T.Vector3(0,0,-1)},given:{value:new T.Vector4()},cares:{value:new T.Vector4(.2,.78,gather,0)},board:{value:new T.Vector4()},seatGlow:{value:new T.Vector3()},ringGlow:{value:new T.Vector3()},beamed:{value:1},ringed:{value:1},opened:{value:0},nearTo:{value:new T.Vector4(0,1e9,0,1)},nearEdge:{value:new T.Vector2(0,1)},grain:{value:0}})
+const calm=()=>({fidgets:{value:fidgets()},ride:{value:new T.Vector4(0,0,0,99)},waves:{value:new T.Vector4()},mood:{value:new T.Vector4()},gasp:{value:new T.Vector4(0,0,-1,0)},groan:{value:new T.Vector4(0,0,-1,0)},relief:{value:new T.Vector4(0,0,-1,0)},stir:{value:new T.Vector4(0,0,-1,0)},clap:{value:new T.Vector4(0,0,-1,0)},fall:{value:new T.Vector4(0,0,-1,0)},wide:{value:1},ola:{value:-1},ebbing:{value:1},turns:{value:0},browns:{value:0},goes:{value:new T.Vector3(0,0,-1)},given:{value:new T.Vector4()},cares:{value:new T.Vector4(.2,.78,gather,0)},board:{value:new T.Vector4()},seatGlow:{value:new T.Vector3()},ringGlow:{value:new T.Vector3()},beamed:{value:1},ringed:{value:1},opened:{value:0},lidded:{value:0},nearTo:{value:new T.Vector4(0,1e9,0,1)},nearEdge:{value:new T.Vector2(0,1)},grain:{value:0}})
 export type Live=ReturnType<typeof calm>
 const common=(kind:Kind)=>`
  attribute vec4 place;  // where, and which way they face
@@ -124,7 +129,7 @@ const acting=`
  // Who has the hands together on their feet, from the picture of somebody like them (alike in crowd-rest.ts).
  float likeOf(float who){return ${Object.entries(alike).map(([a,b])=>`who==${a}.?${b}.:`).join('')}who;}
  // They get up for the winner, and raise their arms at the name: getsUp and hurrah in crowd-acting.ts.
- float getsUp(float b){return step(b,given.y)*smoothstep(0.,.8,given.z+cares.w-cares.z*sqrt(b));}
+ float getsUp(float b){return step(b,given.y)*smoothstep(0.,1.1,given.z+cares.w-cares.z*sqrt(b));}
  float hurrah(){float u=given.z-.15-.7*fract(trait.y*2.93);return given.y>0.&&given.x>.01?smoothstep(0.,.35,u)*(1.-smoothstep(0.,.6,u-1.1-1.5*fract(trait.y*7.13))):0.;}
  float act(float front,out float up,out float rise){
   float a=fract(trait.y*7.13),b=fract(trait.y*5.31),c=fract(trait.y*2.93),beat=1.+step(.5,given.w>1.+2.*c?fract(given.w-.35+.09*(b-.5)):fract(ride.y*(2.7+1.3*b)+trait.y)),pose=0.,keeps=1.;up=rise=0.;
@@ -139,7 +144,7 @@ const acting=`
   float t=since(relief,.4);if(t>0.&&t<.7+.9*b&&a<.30*close_(relief,17.))pose=beat;
   if(stir.w>0.){t=since(stir,.35)-.15;if(t>.08&&t<1.0+1.3*b&&a+.035<stir.w&&ebbing>.36)pose=beat;
    // Those beside it spring up: springs and sprung in crowd-acting.ts.
-   if(b<min(.7,2.2*close_(stir,22.))){float v=keeps*smoothstep(0.,.77,ebbing)*smoothstep(0.,.50,t-.05-.30*c)*(1.-smoothstep(0.,.75,t-1.30-.80*c));if(v>.01){pose=5.;hands_=0.;up=v*(1.+.05*abs(sin(t*6.)));}}} // a fence that counts has stayed up, and w is how many clap for it
+   if(b<min(.7,2.2*close_(stir,22.))){float v=keeps*smoothstep(0.,.77,ebbing)*smoothstep(0.,.65,t-.05-.30*c)*(1.-smoothstep(0.,.75,t-1.30-.80*c));if(v>.01){pose=5.;hands_=0.;up=v*(1.+.05*abs(sin(t*6.)));}}} // a fence that counts has stayed up, and w is how many clap for it
   t=clap.z-.30-distance(clap.xy,place.xz)*.022-.8*c;if(clap.z>0.&&t>0.&&t<1.5+2.2*b&&a<.86*min(1.,1.6*close_(clap,26.)))pose=beat;
   float lag=clamp(.5+(place.x-.7*place.z)/150.,0.,1.);
   t=since(gasp,.18);if(t>0.&&t<.5+.8*b&&c<.36*close_(gasp,24.*wide))pose=3.;
@@ -147,7 +152,7 @@ const acting=`
   t=mood.w-.45-.7*c-1.1*lag;if(mood.w>0.&&t>0.&&t<2.6+2.2*b&&a<cares.y)pose=beat;
   // Some get up late and some stay up: lateBy and lingers in crowd-acting.ts.
   float slow=fract(trait.y*8.3)<.13?1.3+2.6*fract(trait.y*6.37):0.,stay=fract(trait.y*4.57)<.02+.14*cares.x?4.5+5.5*fract(trait.y*9.73):0.,sits=both?${staysUp(0).toFixed(2)}+${(staysUp(1)-staysUp(0)).toFixed(2)}*cares.x+5.2*c-3.4*clamp(.5*(place.y-1.)/7.+.5*(length(place.xz)-26.)/42.,0.,1.):2.2+2.4*fract(trait.y*4.1);
-  t=mood.z-.12-1.0*c*c-.45*lag;if(mood.z>0.&&t>0.&&t<max(sits+stay,${lastsFor(0).toFixed(2)}+${(lastsFor(1)-lastsFor(0)).toFixed(2)}*cares.x+3.*b)){pose=a<.93?beat:0.;if(b<${risen(0).toFixed(2)}+${(risen(1)-risen(0)).toFixed(2)}*cares.x&&t<sits+stay&&t>slow){pose=4.;hands_=both&&!odd?step(1.8+2.6*fract(trait.y*4.1),t-slow):0.;up=smoothstep(0.,.40,t-slow)*(1.+.045*abs(sin(t*(6.+2.*a)))*step(c,.5));}}
+  t=mood.z-.12-1.0*c*c-.45*lag;if(mood.z>0.&&t>0.&&t<max(sits+stay,${lastsFor(0).toFixed(2)}+${(lastsFor(1)-lastsFor(0)).toFixed(2)}*cares.x+3.*b)){pose=a<.93?beat:0.;if(b<${risen(0).toFixed(2)}+${(risen(1)-risen(0)).toFixed(2)}*cares.x&&t<sits+stay&&t>slow){pose=4.;hands_=both&&!odd?step(1.8+2.6*fract(trait.y*4.1),t-slow):0.;up=smoothstep(0.,.60,t-slow)*(1.+.045*abs(sin(t*(6.+2.*a)))*step(c,.5));}}
   // The rider has fallen: hands to the head, then applause when they sit up. See crowd-acting.ts.
   t=since(fall,.22);if(fall.w>0.&&t>0.){
    float after=fall.z-${sitsUp.toFixed(2)}-.12-.45*fract(trait.y*3.3),on=after-.12-.55*c;pose=after<.28&&c<.30+.38*close_(fall,60.)?3.:0.;if(a<.92&&on>.08&&on<4.4+2.*b)pose=beat;
@@ -182,7 +187,7 @@ function cards(kind:Kind,list:Guest[],live:Live,low:boolean,throws=true,shower?:
  m.side=T.DoubleSide
  m.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,live,{people:{value:sheet.colour},relief_:{value:sheet.relief},neckTable:{value:neckTable()},...seated?{}:{clapping:{value:sheets.get('upright')!.colour},clapping_:{value:sheets.get('upright')!.relief}}})
-  shader.vertexShader=common(kind)+acting+restGL+'attribute vec4 cloth;uniform sampler2D neckTable;uniform vec4 nearTo;uniform vec2 nearEdge;varying float gone,crew_,claps_,mane_;varying vec2 on_;varying vec4 body_,head_,shift_;varying vec3 wash,across,ahead;varying vec4 swap;varying vec3 nape;varying vec4 around;float pose_,up_,rise_,arms_;\nvec3 neckOf(float k){int i=int(k+.5)+'+neckAt[kind]+';return texelFetch(neckTable,ivec2(i%64,i/64),0).xyz;}\n'+shader.vertexShader
+  shader.vertexShader=common(kind)+'float pose_;'+acting+restGL+fidgetGL+'attribute vec4 cloth;uniform sampler2D neckTable;uniform vec4 nearTo;uniform vec2 nearEdge;varying float gone,crew_,claps_,mane_;varying vec2 on_;varying vec4 body_,head_,shift_;varying vec3 wash,across,ahead;varying vec4 swap;varying vec3 nape;varying vec4 around;float up_,rise_,arms_;\nvec3 neckOf(float k){int i=int(k+.5)+'+neckAt[kind]+';return texelFetch(neckTable,ivec2(i%64,i/64),0).xyz;}\n'+shader.vertexShader
    .replace('#include <beginnormal_vertex>',`
     vec3 facing=vec3(sin(place.w),0.,cos(place.w)),right=vec3(-facing.z,0.,facing.x);
     vec3 eye=cameraPosition-place.xyz;eye.y=0.;eye=normalize(eye);
@@ -196,9 +201,11 @@ function cards(kind:Kind,list:Guest[],live:Live,low:boolean,throws=true,shower?:
     float hand_=mod(cloth.w,4.),back_=step(1.5,hand_);pose_=act(${seated?`${frontRow.toFixed(2)}*(1.-back_)`:'0.'},up_,rise_);rise_*=back_;arms_=step(4.5,pose_)*min(1.,up_);${seated?'pose_=min(pose_,4.);if(trait.x>27.5&&trait.x<30.5)pose_=0.;float rest_k=cloth.w>3.5?restAt(cloth.w,trait.y):0.;'+myLike:''}float first=${seated?seatFirst('rest_k'):'trait.x*8.'};
     // The shoulders give way a little and the head does the rest. Where a hand or
     // a veil joins the two, the whole person turns.
-    vec3 n0=neckOf(first);float whole=step(1.5,n0.y),reach=trait.w*keen*smoothstep(150.,35.,gap)${seated?'*(rest_k>2.5&&pose_<.5?.22:1.)':''},idle=.055*(1.-mood.x)*sin(ride.y*.7+trait.y*9.);reach*=notices();
-    float aim=clamp(seen,-1.3,1.3),turned=aim*mix(.24,${seated?'.66':'.80'},whole)*reach+idle,view=atan(dot(eye,right),dot(eye,facing));
-    float rest_=-n0.z*flip,gaze=turned+clamp(mix(rest_,aim-turned,min(1.,reach)),-1.02,1.02);
+    vec3 n0=neckOf(first);float whole=step(1.5,n0.y),reach=trait.w*keen*smoothstep(150.,35.,gap)${seated?'*(rest_k>2.5&&pose_<.5?.22:1.)':''};reach*=notices();
+    // Nobody sits still for a minute and a half: see crowd-restless.ts.
+    vec4 own_=fidget(${seated?'1.':'0.'},easy(${kind==='rail'?'.45':'.85'}),flip);
+    float aim=clamp(seen,-1.3,1.3),turned=aim*mix(.24,${seated?'.66':'.80'},whole)*reach+own_.z,view=atan(dot(eye,right),dot(eye,facing));
+    float rest_=-n0.z*flip,gaze=turned+clamp(mix(rest_,aim-turned,min(1.,reach))+own_.w,-1.02,1.02);
     float a=(mod(view-turned+3.14159265,6.2831853)-3.14159265)*flip,h=(mod(view-gaze+3.14159265,6.2831853)-3.14159265)*flip-n0.z;
     across=normalize(cross(vec3(0.,1.,0.),eye));ahead=eye;
     ${seated?`float turn=clamp(a/.50615+2.,0.,4.),i0=min(3.,floor(turn)),i1=i0+1.,w=turn-i0,turnH=clamp(h/.50615+2.,0.,4.),j0=min(3.,floor(turnH)),j1=j0+1.,wH=turnH-j0;`
@@ -230,7 +237,7 @@ function cards(kind:Kind,list:Guest[],live:Live,low:boolean,throws=true,shower?:
     float upper=smoothstep(.42,1.,position.y),high_=position.y*metres.y-${shape.foot.toFixed(3)};
     float bad=step(2.5,pose_)*step(pose_,3.5),jolt=close_(gasp,30.*wide)*step(0.,since(gasp,.2))*smoothstep(1.6,.1,since(gasp,.2)),bow=.05*mood.x+.07*mood.y+.16*jolt+.05*bad;
     ${seated?'':'high_+=.05*abs(sin(ride.y*(5.+2.*fract(trait.y*2.3))+trait.y*5.))*step(fract(trait.y*4.7),.5)*step(.3,mood.z)*(1.-smoothstep(4.,6.,mood.z));'}
-    vec3 transformed=place.xyz+eye*${shape.push.toFixed(3)}+facing*(stands*.16+upper*bow)+right*(lit.w*max(0.,high_))+across*(position.x*metres.x*size*${girthGL('trait.y')}+upper*(.006*breath+.05*arms_*sin(ride.y*4.+trait.y*9.)))
+    vec3 transformed=place.xyz+eye*${shape.push.toFixed(3)}+facing*(stands*.16+upper*bow+own_.x*max(0.,high_))+right*((lit.w+own_.y)*max(0.,high_))+across*(position.x*metres.x*size*${girthGL('trait.y')}+upper*(.006*breath+.05*arms_*sin(ride.y*4.+trait.y*9.)))
      +vec3(0.,high_*size+upper*(.004*breath-.035*bad+.02*mood.y)-stands*(1.-min(1.,up_))*.42+max(0.,up_-1.)${seated?`+${cardRise.toFixed(2)}*rise_`:''},0.);
     crew_=${kind==='standing'?`step(${cast.crew[0]-.5},trait.x)*step(trait.x,${cast.crew[1]+.5})`:'0.'};if(crew_<.5${kind==='standing'?`&&trait.x<${cast.lens[0]-.5}`:''})crew_=-${trousersOf('trait.y')};${seated?'claps_=stands;':''}mane_=${maneOf('trait.y')};around=vec4(lit.y,lit.z,high_,distance(cameraPosition,place.xyz));
     vec2 on=vec2(flip<0.?1.-uv.x:uv.x,1.-uv.y);on_=on;`)
@@ -358,7 +365,7 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  // And whoever works round the ring (web/people/crowd-ringside.ts).
  jobs.push(...people.filter(isAtWork).map((p,i)=>ringsideOf(p,course?.circuit?.site,i)));people=people.filter(p=>!isAtWork(p))
  // The ring crew, who go in when the round is over. Where nobody could be loaded, web/answer.ts sends cards.
- const round:Round={over:-1,down:()=>false,pair:0};if(!low&&hasFigure({figure:'standing'+crewWho[0]} as Guest)){const about=(sc.userData.ringThings as {things:{x:number,z:number,r:number}[]}|undefined)?.things;jobs.push(...ringCrew(course,round,about),...inTheWay(course,round,about).filter(hasFigure),...backs(course).filter(hasFigure))}
+ const round:Round={over:-1,down:()=>false,pair:0};if(!low&&hasFigure({figure:'standing'+crewWho[0]} as Guest)){const about=(sc.userData.ringThings as {things:{x:number,z:number,r:number}[]}|undefined)?.things;jobs.push(...ringCrew(course,round,about),...posted(course,jobs,about),...inTheWay(course,round,about).filter(hasFigure),...backs(course).filter(hasFigure))}
  if(uniformed(course?.circuit?.site))for(const [i,j] of jobs.entries())if(j.job==='hand'&&j.figure?.startsWith('standing'))Object.assign(j,uniform(course?.circuit?.site,i))
  // In the ring at home Hanneke stands on the sand in person, wherever she could be loaded.
  if(!low&&course?.home&&hasFigure({job:'hanneke'} as Guest))for(const j of jobs)if(j.job==='trainer')Object.assign(j,{job:'hanneke',figure:'hanneke',who:0,phase:.61,cloth:0xcfccc3})
@@ -367,7 +374,7 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  const placed=new Set(people.filter(p=>p.stand&&p.who!==undefined).map(p=>p.x+','+p.z)),shower=showerOf(course),asked=invite(people,course,shower?shower.during?.45:.95:0);let list=[...asked,...passing(course,shower?.during?.3:1),...galleryPeople(course,asked,low)];const field=course?.mode===2?fieldPeople(course,list,low,solid):undefined;if(field){list.push(...field.people);if(!low)jobs.push(...field.walkers.filter(hasFigure));if(field.things.length)sc.add(fieldThings(field.things,(x,z)=>heightOn(course!,x,-z)))}
  // Whoever comes late, fetches something to drink or takes a child by the hand, and what lies on the empty seats.
  const come=comers(people.filter(p=>!p.stand),list,course);list=come.list;const goers=low?[]:come.walkers.filter(hasFigure)
- const tools=kit(jobs,course,shower?[]:leftOnSeats(emptySeats.get(asked)??[],list,course));if(tools)sc.add(tools)
+ const about_=kit(jobs,course,shower?[]:leftOnSeats(emptySeats.get(asked)??[],list,course));if(about_)sc.add(about_)
  const live=calm(),fixed=!!sc.getObjectByName('Distant shadow'),seat=stops[course?.circuit?.site??0].seat,tint=new T.Color(seat)
  // For the photographer of the career, who does not want them before his lens.
  const afoot=[...jobs,...list].filter(p=>p.y<.4&&p.y>-5),within=(p:Person)=>inside(floorOf(course),p.x,p.z)>-1
@@ -387,13 +394,14 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  if(!low)weave([...list,...jobs],dressOf(course))
  // Where the horses come past close by real people take over from the drawn ones.
  if(!low&&!shower)list=recast(course,list,jobs,hasFigure)
+ if(!low)seatPublic(course,list,goers,hasFigure,pairOf)
  // Light bounced off the floodlit ring reaches faces the masts miss.
  if(course?.night)for(const p of list)p.shade*=stops[course.circuit?.site??0].scene==='crescent'?1.25:.92
  // In a hall the lamps hang over the ring, and the broadcast sets its lens for the rider: the public behind him is darker than he is.
  const dimmed=!indoors(course)?1:stops[course?.circuit?.site??0].scene==='glass'?.74:.88;for(const p of list)p.shade*=dimmed
  for(const p of [...list,...jobs]){p.shade*=shadeOf(p.phase);p.near=!low&&hasFigure(p)}
  const seen:{stage?:{value:T.DataTexture}}={},wet=shower&&rain(sc,[...list,...jobs],shower,course,low,live,actsWet('hold.w'),neckTable,seen)
- live.seatGlow.value.set(tint.r,tint.g,tint.b);live.ringGlow.value.copy(ringLight(!!stops[course?.circuit?.site??0].sand,!!sun,!!course?.night));live.beamed.value=fixed?0:1;live.ringed.value=course?.mode===2?0:1;live.browns.value=course?.mode===2?.30:.30+.38*(placeOf(course).smart??0);live.turns.value=course?.mode===2&&!shower?1:0;live.opened.value=(indoors(course)?.45:shower?.62:sun&&!course?.night?stops[course?.circuit?.site??0].scene==='cable'&&course?.mode!==2?.16:.55:1)*(low?.65:1)
+ live.seatGlow.value.set(tint.r,tint.g,tint.b);live.ringGlow.value.copy(ringLight(!!stops[course?.circuit?.site??0].sand,!!sun,!!course?.night));live.beamed.value=fixed?0:1;live.ringed.value=course?.mode===2?0:1;live.browns.value=course?.mode===2?.30:.30+.38*(placeOf(course).smart??0);live.turns.value=course?.mode===2&&!shower?1:0;live.lidded.value=sun&&!shower&&!course?.night?1-(placeOf(course).lid??1):0;live.opened.value=(1-live.lidded.value)*(indoors(course)?.45:shower?.62:sun&&!course?.night?stops[course?.circuit?.site??0].scene==='cable'&&course?.mode!==2?.16:.55:1)*(low?.65:1)
  for(const kind of ['seated','standing','rail'] as const){
   const some=list.filter(p=>p.sheet===kind);if(!some.length)continue
   const mesh=cards(kind,some,live,low,true,wet?.shower);mesh.userData.above=above;sc.add(mesh)
@@ -404,11 +412,12 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  if(!low){const parked=prams(list);if(parked)sc.add(parked)}
  const soul=feel(course),worn:{seat(lines:number,who:(row:number)=>number):void}[]=wet?[wet]:[],close=figures(sc,list,live,low?0:near.most,wet,jobs,indoors(course),worn)
  if(close)seen.stage=close.stage
+ const holding=close&&tools(jobs,close.toolOf);if(holding)sc.add(holding.mesh)
  const hatted=low?undefined:hats(sc,[...list,...jobs],course,low,live,acting,neckTable,seen);if(hatted)worn.push(hatted)
  const farewell=linen(sc,[...list,...jobs],course,low,live,acting,seen);if(farewell)worn.push(farewell)
  // `guests` are those who really came.
  return Object.assign((s:Float32Array,touchdown=Infinity)=>{
-  const m=soul.read(s,touchdown),done=!!course&&s[19]<0&&s[24]===course.g.length-1&&Number.isFinite(touchdown);round.over=done?touchdown-1.4:-1;round.down=i=>!!s[64+i];farewell?.wave(m.time);close?.feel(s,m);wet?.read(s)
+  const m=soul.read(s,touchdown),done=!!course&&s[19]<0&&s[24]===course.g.length-1&&Number.isFinite(touchdown);round.over=done?touchdown-1.4:-1;round.down=i=>!!s[64+i];farewell?.wave(m.time);close?.feel(s,m);holding?.move();wet?.read(s)
   round.pair=-s[2];live.ride.value.set(m.eyes[0],s[0]/120,m.eyes[1],Math.min(99,m.sees));live.waves.value.set(m.waves.x,m.waves.z,Math.min(99,m.waves.age),m.waves.power);live.wide.value=m.gasp.reach;live.ola.value=m.ola;live.goes.value.set(m.waves.dx,m.waves.dz,m.sits)
   live.mood.value.set(m.hush,m.breath,m.roar,m.polite);live.given.value.set(m.claps,m.stands,m.rose,m.time);live.cares.value.set(m.stake,m.share,m.spread,m.lead);live.board.value.set(m.board.x,m.board.z,m.board.age,m.board.power)
   live.stir.value.set(m.stir.x,m.stir.z,m.stir.age,answerOf(m));live.ebbing.value=m.stir.left
