@@ -113,11 +113,13 @@ const asked:Record<string,Asked>={
  gp301m:{door:44,ways:{1:[26,32],5:[56,70]}},
  challenge301:{door:38,first:[26,36],ways:{4:[54,70]}},
  masters301s:{door:40},
+ dash301:{door:40,first:[20,32]},
  masters302:{door:7,first:[24,36],ways:{1:[54,68],6:[26,32]}},
  gp302s:{door:12,first:[22,34],ways:{1:[30,48]}},
  gp302m:{door:-3,first:[24,36],ways:{1:[26,32],5:[56,70]}},
  challenge302:{door:9,first:[24,36],ways:{4:[54,70]}},
  masters302s:{door:11,first:[22,34]},
+ dash302:{door:7,first:[20,32]},
  // Dublin: beside the clock tower, with the old bank on their left.
  masters303:{door:24,first:[24,38],ways:{1:[28,44],8:[56,72]}},
  gp303s:{door:25,first:[22,36],ways:{1:[30,48]}},
@@ -174,7 +176,7 @@ const indexOf=(c:Course)=>{let k=0;return c.g.map((g,i)=>{if(!i)return 0;let bes
 // How the way turns: radians to the right and to the left.
 export function hands(c:Course){let right=0,left=0;for(let i=2;i<c.route.length;i++){const [a,b,d]=[c.route[i-2],c.route[i-1],c.route[i]],t=(b[0]-a[0])*(d[1]-b[1])-(b[1]-a[1])*(d[0]-b[0]),m=t/max(1e-9,len(a,b)*len(b,d));if(m>0)left+=m;else right-=m}return {right,left}}
 export function judge(c:Course,d:Design,p:Drawn,site:number,target:number,every=.45,begun=false):Look{
- const {north,outline}=ringOf(d.id),free=!!outline,why:Record<string,number>={},{wing,once,clear,apart,slim}=closeness(d),bow=roomOf(d).curve[0]+roomOf(d).curve[1],add=(k:string,v:number)=>{if(v>0)why[k]=(why[k]??0)+v}
+ const ring=drawnFor(d.id),{north,outline}=ringOf(d.id),free=!!outline,why:Record<string,number>={},{wing,once,clear,apart,slim}=closeness(d),bow=roomOf(d).curve[0]+roomOf(d).curve[1],add=(k:string,v:number)=>{if(v>0)why[k]=(why[k]??0)+v}
  const route=c.route,count=route.length,X=new Float64Array(count),Y=new Float64Array(count);let rail=0
  for(let i=0;i<count;i++){const x=X[i]=route[i][0],y=Y[i]=route[i][1];rail+=beyond(d.id,x,y,3.4,55)}
  add('rail',60*every*rail)

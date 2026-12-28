@@ -36,7 +36,7 @@ export function judge(c:Course,d:Design,p:Drawn){
  })
  d.lines.forEach((row,i)=>{if(!i)return;const [r]=p.turns[i];if(row[0].bend)add('sharp',6*max(0,12-r));else{add('tight',14*max(0,turn-r)**1.4);const [a,b]=p.room![i];add('late',4*max(0,(row[0].part?see+1.5:see)-b)+3*max(0,4.4-a))}})
  // Straight on is straight on, and not once round first.
- if(m.hands){let k=0;const told=m.hands.split(' ');d.lines.forEach((row,i)=>{if(i&&told[i-1]==='-'){const a=at[k],b=at[k+1];add('detour',max(0,length(route.slice(a,b+1))-1.12*len(route[a],route[b])))}k+=row.length})}
+ if(m.hands?.includes(' ')){let k=0;const told=m.hands.split(' ');d.lines.forEach((row,i)=>{if(i&&told[i-1]==='-'){const a=at[k],b=at[k+1];add('detour',max(0,length(route.slice(a,b+1))-1.12*len(route[a],route[b])))}k+=row.length})}
  if(m.at.some(q=>!q)||!m.at.length){
   jumps.forEach((g,i)=>{for(let j=i+1;j<jumps.length;j++)if(!(jumps[j].part>1&&jumps[j].num===g.num))add('close',9*max(0,6.2-len(g.p,jumps[j].p)))})
   const o=ring.outline!,z=o.map(p=>-p[1]),low=min(...z),tall=max(...z)-low,cells=Array(6).fill(0);for(const g of jumps)cells[(g.p[0]>0?3:0)+min(2,max(0,Math.floor((g.p[1]-low)/tall*3)))]++;for(const n of cells)add('empty',5*max(0,2-n)+3*max(0,n-jumps.length/6-1.5))
@@ -73,7 +73,8 @@ export function solve(id:string,seed:number,tries=30000,from?:Drawn){
  }
  const score=(p:Drawn)=>{const c=draw(d,p,.9);return c?judge(c,d,p).cost:1e9}
  // Which hands: line by line the pair that costs least, then everything at once.
- const known=m.hands?.split(' ').map(q=>q==='-'?undefined:[...q].map(s=>s==='L'?1:-1) as [1|-1,1|-1])
+ // A pair for each line says how he leaves the fence and how he comes to the next, a dash that he goes straight on. One letter is both.
+ const known=(m.hands?.includes(' ')?m.hands.split(' '):m.hands?.split('').map(q=>q+q))?.map(q=>q==='-'?undefined:[...q].map(s=>s==='L'?1:-1) as [1|-1,1|-1])
  const hands=()=>{for(let i=1;i<d.lines.length;i++){const told=known?.[i-1];if(told){first.turns[i]=[first.turns[i][0],...told];continue}
   if(d.lines[i][0].bend){let b=1e12,h:1|-1=1;const r_=first.turns[i][0];for(const s of [1,-1] as const){first.turns[i]=[r_,s,s];const v=score(first);if(v<b){b=v;h=s}}first.turns[i]=[r_,h,h];continue}
   let b=1e12,h:[1|-1,1|-1]=[1,1];for(const s of [1,-1] as const)for(const e of [1,-1] as const){const r_=first.turns[i][0];first.turns[i]=[r_,s,e];const v=score(first);if(v<b){b=v;h=[s,e]}}first.turns[i]=[first.turns[i][0],...h]}};if(!from){hands();hands()}
