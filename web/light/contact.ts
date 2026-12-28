@@ -110,6 +110,14 @@ export function lastLight(m:T.Material,name:string,declare:string,line:string,un
  m.needsUpdate=true
 }
 // Across the country nothing hangs low over the ground, no picture of it was ever made, and its shader has better use for the place.
+// On a slow machine the ground reads the picture from above alone. He has his soft dark from web/venue/shade.ts there.
+const thingsShader='uniform vec4 openBox;uniform float overLamps;uniform sampler2D openSky;\n'+shadeShader.slice(shadeShader.indexOf('float underThings'),shadeShader.indexOf('// The seam right at a hoof'))
+export function groundedThings(m:T.Material){
+ if(worked.has(m)||!(m instanceof T.MeshStandardMaterial||m instanceof T.MeshLambertMaterial))return
+ worked.add(m)
+ lastLight(m,'-things',thingsShader,`{float t_=underThings(cameraPosition-vViewPosition*mat3(viewMatrix)),d_=(1.-overLamps*(1.-t_))*(1.-${foot.dark.toFixed(2)}*smoothstep(${foot.from.toFixed(2)},${foot.to.toFixed(2)},1.-t_));
+  reflectedLight.indirectDiffuse*=t_;reflectedLight.directDiffuse*=d_;reflectedLight.directSpecular*=d_;}`,{openBox:shade.openBox,openSky:shade.openSky,overLamps:shade.overLamps})
+}
 const openShader=shadeShader.replace('uniform sampler2D openSky;','').replace('texture2D(openSky,at).r','1.')
 export function grounded(m:T.Material,open=false){
  if(worked.has(m)||!(m instanceof T.MeshStandardMaterial||m instanceof T.MeshLambertMaterial))return
@@ -175,8 +183,8 @@ export function follow(list:readonly Limb[],zenith:number){
 // From above, once: how high the highest thing stands over each point of the
 // ring, and how low the lowest. Then the open sky over the ground.
 const tall=3.2
-export function fromAbove(r:T.WebGLRenderer,sc:T.Scene,box:{x:number,z:number,w:number,l:number},hidden:T.Object3D[],zenith:number){
- const size=1024,rows=Math.round(size*box.l/box.w)
+export function fromAbove(r:T.WebGLRenderer,sc:T.Scene,box:{x:number,z:number,w:number,l:number},hidden:T.Object3D[],zenith:number,size=1024){
+ const rows=Math.round(size*box.l/box.w)
  const heights=new T.WebGLRenderTarget(size,rows,{type:T.HalfFloatType,format:T.RGBAFormat,minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthBuffer:false})
  const eye=new T.OrthographicCamera(-box.w/2,box.w/2,box.l/2,-box.l/2,.01,6.01)
  eye.position.set(box.x+box.w/2,6,box.z+box.l/2);eye.up.set(0,0,-1);eye.lookAt(eye.position.x,0,eye.position.z);eye.updateMatrixWorld()
@@ -270,14 +278,13 @@ onVenue('contact',({scene,course,low})=>{
  // Grass gives back a third of what sand does, so the lens is further open on a lawn, and there he needs less.
  const lawn=course.circuit&&!course.circuit.sand&&!course.home?.46:1
  const lens=()=>{hair.lens.value=(inDaylight.aim[0]/((scene.userData.mood as Mood|undefined)?.aim??aim)[0])**1.21*lawn};lens()
- // On a slow machine he has no soft dark under him, but he has his coat.
- if(low){let him:T.Object3D|undefined;return {update(){lens();if(!him?.parent&&(him=pairIn(scene)))him.traverse(offHim)}}}
- footIn(course)
+ // On a slow machine he has the soft dark of web/venue/shade.ts under him, and what stands still has its own from here.
+ if(!low)footIn(course)
  const indoor=scene.userData.exposure===1.75,glass=course.mode!==1&&course.mode!==2&&!course.land&&stops[course.circuit?.site??0].scene==='glass',zenith=glass?4:indoor?3:2,box=course.mode===2?undefined:course.mode===1?{x:-20,z:-72,w:40,l:84}:{x:-48,z:-64,w:96,l:128}
  let pair:T.Object3D|undefined,list:Limb[]=[],picture:T.WebGLRenderTarget|undefined,stale=!!box
  paints(scene,'shade',()=>{stale=!!box})
  // The picture of the soft dark that lay under him until now, see web/venue/shade.ts.
- scene.userData.contact=true
+ if(!low)scene.userData.contact=true
  const before=scene.onBeforeRender
  scene.onBeforeRender=(...all)=>{
   before.apply(scene,all);lens();const [r,,eye]=all
@@ -285,6 +292,10 @@ onVenue('contact',({scene,course,low})=>{
   if(busy||(eye as T.PerspectiveCamera).far<=1)return
   if(!pair?.parent){
    pair=pairIn(scene);if(!pair)return
+   if(low){
+    pair.traverse(offHim)
+    if(box)scene.traverse(o=>{if(o instanceof T.Mesh&&floors.test(o.name))for(const m of [o.material].flat())groundedThings(m)})
+   }else{
    const body=pair.getObjectByName('Thalia') as T.SkinnedMesh,suit=pair.getObjectByName('Rider suit') as T.SkinnedMesh|undefined
    // The horse, the short hair at its outline and its shoes. The rider never gets that low.
    pair.traverse(o=>{if(o instanceof T.Mesh&&(o===body||o.geometry.userData.part==='fur'||lowest(o)))for(const m of [o.material].flat())footed(m)})
@@ -292,13 +303,14 @@ onVenue('contact',({scene,course,low})=>{
    pair.traverse(offHim)
    list=[...limbs(body,horse),...suit?limbs(suit,rider):[]]
    scene.traverse(o=>{if(o instanceof T.Mesh&&(floors.test(o.name)||course.mode===2&&o.userData.groundGrid))for(const m of [o.material].flat())grounded(m,course.mode===2)})
+   }
   }
   if(stale&&box){
    stale=false;busy=true
-   try{picture?.dispose();picture=fromAbove(r,scene,box,scene.children.filter(o=>o===pair||!!o.getObjectByName('Thalia')),zenith);shade.openSky.value=picture.texture;shade.openBox.value.set(box.x,box.z,box.w,box.l)}
+   try{picture?.dispose();picture=fromAbove(r,scene,box,scene.children.filter(o=>o===pair||!!o.getObjectByName('Thalia')),zenith,low?768:1024);shade.openSky.value=picture.texture;shade.openBox.value.set(box.x,box.z,box.w,box.l)}
    finally{busy=false}
   }
-  follow(list,zenith)
+  if(!low)follow(list,zenith)
  }
- return {update:s=>treadAt(course,s),change(){stale=!!box},dispose(){scene.onBeforeRender=before;if(roof)shade.overLamps.value=0;picture?.dispose();if(shade.openSky.value===picture?.texture){shade.openSky.value=null;shade.openBox.value.set(0,0,0,0)}}}
+ return {update:s=>{if(!low)treadAt(course,s)},change(){stale=!!box},dispose(){scene.onBeforeRender=before;if(roof)shade.overLamps.value=0;picture?.dispose();if(shade.openSky.value===picture?.texture){shade.openSky.value=null;shade.openBox.value.set(0,0,0,0)}}}
 })
