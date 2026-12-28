@@ -2,6 +2,7 @@
 // hundred photographs. A horseshoe of lawn. On the closed end twenty rows bend round it under twelve
 // barrel vaults of ribbed sheet, on the gate side the main stand with its flat roof on slim columns,
 // on the left the stand with navy girders, on the right the white one behind a lane of asphalt.
+import {gear,press,type Put} from './ringside'
 import type {Corner} from '../../../content/small'
 import {floorAt} from '../../../content/small'
 import {drawn} from '../../flags'
@@ -283,7 +284,8 @@ function gardens(s:Stage,wet:ReturnType<typeof waters>):NonNullable<Built['thing
  {const at=([[16,-14],[-4,2],[24,8],[4,22],[-12,-20],[36,-30],[20,34],[42,10]] as Corner[]).find(q=>free([q,[q[0]-4,q[1]],[q[0]+4,q[1]]],4.6));if(at){
   const [x,z]=at,m=paint('timber',0x1c5a3c),w=5,d=2.1,rim:[Corner,Corner][]=[[[x-w,z+d],[x+w,z+d]],[[x+w,z+d],[x+w,z-d]],[[x+w,z-d],[x-w,z-d]],[[x-w,z-d],[x-w,z+d]]]
   for(const [a,c] of rim){const l=hypot(c[0]-a[0],c[1]-a[1]),n=round(l/(low?.5:.17));for(const y of [.22,.62])b.bar(m,[a[0],y,a[1]],[c[0],y,c[1]],.03,.07);for(let i=0;i<=n;i++){const u=a[0]+(c[0]-a[0])*i/n,v=a[1]+(c[1]-a[1])*i/n,h=.80+.03*sin(i*2.3+u);b.bar(m,[u,.03,v],[u,h,v],.09,.022)}}
-  for(let i=0;i<15;i++)k.person(x-w+.6+(i*.67)%(2*w-1.2)+.2*sin(i*5),.0,z-d+.6+(i%3)*1.3+.2*sin(i*3),i%5===2,(i*2.4)%6.28)
+  // Two and three together where the light is good, back to back, with their cases behind them and one end of the pen nearly empty.
+  const G:Put[]=[];press(k,G,x-2.9,z+1.25,.15,4,31);press(k,G,x-1.6,z-1.2,PI-.3,3,53);press(k,G,x+2.3,z+1.1,-.35,2,17);press(k,G,x+3.9,z-.5,PI/2+.2,2,71);press(k,G,x+.6,z-1.3,PI+.4,1,29);k.person(x+.9,0,z+.4,false,2.2,'staff');gear(s,G)
   stand([[x-3.4,z],[x,z],[x+3.4,z]],2.3,1.7)}}
  // Two clocks on green posts at the edge, for the riders.
  for(const [x,z,yaw] of [[-49,-50,.75],[24,-70,-.2]] as const)if(free([[x,z]],2.4)){

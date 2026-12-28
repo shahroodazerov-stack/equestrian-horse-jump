@@ -15,7 +15,7 @@ import {downpipe,lot,motor} from '../lived'
 import type {Setting} from '../places'
 import {bank,fence,flight,P,speakers,words} from '../parts'
 import type {Sponsor} from '../sponsors'
-import {bareAt,drift,ease,mound,turfed} from '../sward'
+import {bareAt,drift,ease,lines,mound,turfed} from '../sward'
 import {growStems,type Spot} from '../../nature/stems'
 import {paint,type Open} from '../surfaces'
 import {atWork} from './at-work'
@@ -134,21 +134,30 @@ const descent=(z:number)=>{const t=min(1,max(0,(z+39.3)/2.9));return 1-.72*t-.28
 const slope=(z:number)=>3.05*ease(-57.4,-49.6,z)*descent(z)
 // The strip that is torn open: two horses wide, not the whole slope. Grass stands on both sides of it to the hedges.
 const torn=[28.1,-37.9,2.9,3.4] as const
+// What the hooves break out of the slope: clods as large as a fist, a few as a head, thickest at the foot of the strip.
+function clods(root:T.Object3D,m:T.Material,h:(x:number,z:number)=>number,r:()=>number){
+ const p:number[]=[],index:number[]=[],ball=new T.IcosahedronGeometry(1,1),v=ball.getAttribute('position'),n=v.count,turn=new T.Matrix4(),at=new T.Vector3()
+ for(let i=0,q=0;i<900&&q<260;i++){
+  const x=torn[0]+(r()-.5)*5.6,z=-40+4.7*r()**.7;if(bareAt(torn,x,z)<.12)continue
+  const s=.022+.075*r()**3,seed=q++*7.3,y=h(x,z)+s*.25,o=p.length/3;turn.makeRotationFromEuler(new T.Euler(r()*6,r()*6,r()*6))
+  for(let k=0;k<n;k++){at.fromBufferAttribute(v,k);const d=.72+.62*drift(at.x*1.7+seed,at.y*1.7+at.z*1.3+seed);at.multiplyScalar(s*d).applyMatrix4(turn);at.y*=.72;p.push(x+at.x*1.15,y+at.y,z+at.z);index.push(o+k)}
+ }
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(index);g.computeVertexNormals()
+ const e=new T.Mesh(g,m);e.name='Clods on the wall';e.castShadow=e.receiveShadow=true;root.add(e)
+}
 function meadow(s:Stage,wet:ReturnType<typeof waters>):NonNullable<Built['things']>{
  const things:NonNullable<Built['things']>=[],{k,end}=works(s,229,[512,256]),{b,low,r}=k,g=garden(s.site,low,37),near=track(s.c),W=P.white(),lawn=turfed('elbe',{as:'hamburg',wild:.26,mown:0,bare:0x6c634c,long:.9,scar:torn}),box=(x:number,z:number,w:number,d:number,h:number)=>g.hedge([x,z-d/2],[x,z+d/2],w,h,{piece:low?6:2.2,tint:0x7f9a70})
  // The wall: a back of grass one climbs, a flat top, and three metres of bare earth to slide down towards the start.
  {const h=(x:number,z:number)=>{const u=abs(x-28),side=1-ease(5.6,8.2,u),face=z>-40.4&&z<-35.6?min(1,(z+40.4)/.8,(-35.6-z)/.5):0,open_=face>0?ease(-.02,.30,bareAt(torn,x,z)):0;
    // Without its turf the slope lies a hand lower, trodden into steps and hollows.
-   return slope(z)*side-.05+(slope(z)>.2&&u<5?.025*sin(x*2.3+z*1.7):0)-face*open_*(.09+.22*(drift(x*1.9+3,z*2.9)-.35)+.16*(drift(x*4.6,z*5.6+8)-.5))},hill=mound(s.root,lawn,{x0:18.6,x1:37.4,z0:-58,z1:-32.6,nx:low?20:94,nz:low?32:150,h,name:'Derby wall'})
-  // Long grass that nobody can mow at that angle, thickest along the torn edge, where it hangs over the earth.
-  // Pale and soft where it stands by itself, straw where it has been torn and lies over the edge.
-  // Horses keep it short where they land: ankle deep on the slope, lower and thinner the nearer the torn strip, and what is
-  // left in the strip lies flat.
-  const long_:Spot[]=[],up:[number,number,number]=[0,.80,.60],dye=new T.Color();for(let i=0;i<(low?900:11000);i++){
-   const x=22.2+11.6*r(),z=-40.6+5.3*r(),t=bareAt(torn,x,z),worn=ease(-.45,.22,t);if(t>.02&&r()>(t<.16?.05:.008))continue
-   const edge=1-min(1,abs(t)/.22),straw=t>.02||r()<.10+.66*worn,k=(.80+.42*r())*(.86+.3*drift(x*.9,z*1.1));dye.setRGB(straw?1.95*k:1.40*k,straw?1.50*k:1.30*k,straw?1.30*k:.98*k)
-   // Sunk to half its height: only the tips stand out of the turf, and a tip is fine where a whole small tuft is a lump.
-   const lone=t>.02,s_=(lone?.15+.10*r():.24+.13*r())*(z>-35.9?.7:1),tall=s_*(lone?.8:.72+.5*r()),y=h(x,z)-.02;if(low||i%13){g.l.tuft('grass',x,y-(lone?0:tall*(.40+.16*worn)),z,s_*1.2,tall,low?2:3,{tint:dye,ao:.95,sway:.3,n:up,dull:straw?.5:.12});continue}
+   return slope(z)*side-.05+(slope(z)>.2&&u<5?.025*sin(x*2.3+z*1.7):0)-face*open_*(.09+.20*(drift(x*1.9+3,z*2.9)-.35)+.13*(drift(x*4.6,z*5.6+8)-.5)+(low?0:.11*(drift(x*4.4+1,z*.9)-.5)+.085*(drift(x*10.5,z*9.4+3)-.5)+.045*(drift(x*21,z*19+5)-.5)))},net=low?undefined:{xs:lines(18.6,37.4,24.6,31.6,.34,.058),zs:lines(-58,-32.6,-40.4,-35.4,.30,.062)},hill=mound(s.root,lawn,{x0:18.6,x1:37.4,z0:-58,z1:-32.6,nx:20,nz:32,...net,h,name:'Derby wall'})
+  if(!low)clods(s.root,lawn,h,r)
+  // Grass that nobody can mow at that angle. It is fine and falls over by itself, all of it downhill: what stands up is a hand high,
+  // the rest lies on what is below. Along the torn edge it hangs over the earth, dry and the colour of straw.
+  const long_:Spot[]=[],up:[number,number,number]=[0,.80,.60],dye=new T.Color();for(let i=0;i<(low?700:7400);i++){
+   const x=22.2+11.6*r(),z=-40.6+5.3*r(),t=bareAt(torn,x,z),worn=ease(-.45,.22,t);if(t>.05&&r()>(t<.22?.22:.05))continue
+   const lone=t>.05,edge=1-min(1,abs(t)/.25),straw=lone?r()<.75:r()<.08+.55*worn,k=(.80+.42*r())*(.86+.3*drift(x*.9,z*1.1));dye.setRGB(...(straw?[4.3*k,2.5*k,2.9*k]:[2.9*k,2.05*k,2.1*k]) as [number,number,number])
+   const w=(lone?.17+.15*r():.30+.20*r())*(z>-35.9?.7:1),tall=w*(.62+.3*r()),y=h(x,z)-.03;if(low||i%17){for(let q=0,n=lone||low?1:2;q<n;q++)g.l.card('sedge',x+(r()-.5)*.1,y,z+(r()-.5)*.08,w*(.9+.3*r()),tall*(.85+.3*r()),{yaw:(r()-.5)*1.5+(q?PI:0),pitch:(q?-1:1)*((lone?.95:.42)+.45*r()+.3*edge),tint:dye,ao:.95,sway:.3,n:up,dull:straw?.5:.12});continue}
    long_.push({x,y,z,s:.13+.11*r()+.06*edge,tone:1.7+.6*r(),hue:straw?[1.3,1.15,.80]:[1.0,1.28,.62]})}
   const near_=new T.Group();near_.name='Long grass';s.root.add(near_);growStems(near_,'marram',long_,{value:0},low,'Long grass on the wall',.7)
   // Which of its shapes a tuft takes is settled by the lens that sees the wall. A lens of the sun has no say.
