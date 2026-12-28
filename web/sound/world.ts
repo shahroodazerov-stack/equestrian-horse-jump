@@ -14,7 +14,7 @@ export type Event='ferry'|'ship'|'copter'|'siren'|'bells'|'train'|'plane'|'wings
 const loudness:Record<Event,number>={ferry:-37,ship:-38,copter:-42,siren:-45,bells:-41,train:-40,plane:-43,wings:-39,buoy:-43}
 // `greet` is what one hears first of a place, every time one arrives. An event comes round
 // after about so many seconds, always from the same side: the harbour does not move.
-export type World={greet:Event|Bird,beds?:readonly [Bed,number,number?][],events?:readonly [Event,number,number][]}
+export type World={greet?:Event|Bird,beds?:readonly [Bed,number,number?][],events?:readonly [Event,number,number][]}
 export const worlds:Record<string,World>={
  athens:{greet:'plane',events:[['plane',88,-.4]]},
  aachen:{greet:'bells',events:[['bells',97,.6]]},
@@ -50,6 +50,8 @@ export const worlds:Record<string,World>={
 // Under a roof one hears the town through the glass, and what has flown in.
 export const halls:Record<string,World>={
  Paris:{greet:'wings',beds:[['nave',-58]],events:[['wings',43,.35],['bells',137,-.5]]},
+ // No birds and no bells: a closed box in the middle of the city.
+ bercy:{beds:[['nave',-61]]},
  Geneva:{greet:'plane',beds:[['nave',-60]],events:[['plane',73,.4]]}
 }
 // Far from any town. What is there of people is far away too.
@@ -66,7 +68,7 @@ export const lands:Record<string,World>={
 export function worldOf(c:Course):World|undefined{
  if(atHome(c)||c.mode===1)return
  const land=landOf(c)?.id;if(land)return lands[land]
- const stop=stops[c.circuit?.site??0];return stop.sides?worlds[stop.place??'']:halls[stop.city]
+ const stop=stops[c.circuit?.site??0];return stop.sides?worlds[stop.place??'']:halls[stop.hall??stop.city]
 }
 export const isEvent=(k:string):k is Event=>k in loudness
 export function aroundOf(c:Course,small=0,rain=0):Layer[]{
@@ -79,7 +81,7 @@ export type Sound={at:number,sound:string,take:number,db:number,pan:number,near:
  // It is in the hall with him, and the hall answers.
  inside:boolean}
 export function greeting(c:Course):Sound|undefined{
- const w=worldOf(c);if(!w)return
+ const w=worldOf(c);if(!w?.greet)return
  const {hall}=placeOf(c),event=isEvent(w.greet),night=c.night&&!event
  // The birds of the place sleep by then. Its crickets do not.
  if(night)return

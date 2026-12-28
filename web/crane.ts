@@ -31,11 +31,13 @@ const moves:Record<string,Move>={
  alula:[[35,1.7,50],[31,6.4,44],[-34,14,-70],52],
  ramatuelle:[[-35,1.7,50],[-31,6.4,44],[40,7,-44],52],
  cascais:[[-35,1.7,50],[-31,6.4,44],[12,8,-70],52],
+ // Down from the first rows beside the gate, along the sand to the screens over the far end.
+ bercy:[[-13.5,1.7,52],[-10.5,5.6,45],[5,6.5,-12],54],
  barcelona:[[-35,1.7,50],[-31,6.4,44],[40,11,-44],52]
 }
 const usual:Move=[[-35,1.7,51],[-31,6.4,44],[14,7,-70],50],ease=(t:number)=>t*t*(3-2*t),lasts=4.4
 export function crane(site:number,time:number,aspect:number){
- const [from,to,look,fov]=moves[stops[site].place??(site===5?'paris':site===8?'geneva':'')]??usual,t=ease(Math.min(1,Math.max(0,time/lasts)))
+ const [from,to,look,fov]=moves[stops[site].hall??stops[site].place??(site===5?'paris':site===8?'geneva':'')]??usual,t=ease(Math.min(1,Math.max(0,time/lasts)))
  // A tall screen keeps the height of the view and gives up its width.
  return {at:from.map((v,i)=>v+(to[i]-v)*t),to:look.map((v,i)=>i===1?v*(.55+.45*t):v),fov:aspect<1.1?Math.min(68,fov*1.25):fov}
 }

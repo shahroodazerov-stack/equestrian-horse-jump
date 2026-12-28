@@ -175,8 +175,9 @@ export class Rider{
    if(((p[0]-s[1])*d[0]+(p[1]-s[2])*d[1]<roomToTurn||c.mode===2&&s[21]<roomToTurn)&&tick-this.back<600&&!(c.mode===2&&s[4]>1.5)){if(tick-this.back>120)m[5]=64;return m}
    this.back=-1;this.way={path:roundAgain([s[1],s[2]],q.g,c.mode===2?c.g:undefined,s[4]>2.5),j:0}
   }
-  // Across the country nobody rings a bell: who sees that he went past it turns round by himself.
-  if(!this.way&&c.mode===2&&!this.air&&q.i<w.stops.length-1&&(s[1]-q.g.p[0])*q.g.d[0]+(s[2]-q.g.p[1])*q.g.d[1]>5&&this.j>q.j+6)this.way={path:roundAgain([s[1],s[2]],q.g,c.g,s[4]>2.5,s[3]),j:0}
+  // Across the country nobody rings a bell: who sees that he went past it turns round by himself. In a
+  // full hall he has to as well, or the next fence on his way is the wrong one.
+  if(!this.way&&(c.mode===2||this.tight)&&!this.air&&q.i<w.stops.length-1&&(s[1]-q.g.p[0])*q.g.d[0]+(s[2]-q.g.p[1])*q.g.d[1]>5&&this.j>q.j+6)this.way={path:roundAgain([s[1],s[2]],q.g,c.g,s[4]>2.5,s[3]),j:0}
   const free=!this.way
   // In a full hall the way crosses itself every few metres. He knows which part of the course he is on.
   this.j=this.tight?this.along(w.path,s,this.j,free?16:0):nearest(w.path,s[1],s[2],this.j,free?54:0)
@@ -245,7 +246,7 @@ export class Rider{
   let speed=near?want.speed+quick:cruise,gather=near?want.fill*.9:.5
   if(bend>.08)speed=Math.min(speed,6+(Math.max(0,.5*this.fast)))
   // In a hall one turns on eight metres and less. Nobody canters round there at six metres a second.
-  if(!skill.dull&&c.mode!==2){const k=Math.max(...[0,4,9,14,20,26].map(n=>Math.abs(w.turn[Math.min(this.j+n,w.turn.length-1)]||0)));if(k>.095){speed=Math.min(speed,Math.max(4.6,.56/k-.2));gather=Math.max(gather,.72)}}
+  if(this.tight&&!skill.dull){const k=Math.max(...[0,4,9,14,20,26].map(n=>Math.abs(w.turn[Math.min(this.j+n,w.turn.length-1)]||0)));if(k>.095){speed=Math.min(speed,Math.max(4.6,.56/k-.2));gather=Math.max(gather,.72)}}
   if(near&&this.skip==='fill')gather=.2
   // What he saw is a moment old, and he knows it.
   const strides=o[St.Left]<0?-1:Math.max(0,o[St.Left]-skill.react*o[10])

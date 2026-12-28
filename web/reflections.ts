@@ -1,5 +1,5 @@
 import type {Course} from '../content/courses'
-import {like} from '../content/circuit'
+import {like,stops} from '../content/circuit'
 import {atHome} from '../content/home'
 
 // Approximate excess path lengths in metres from the boards, nearest
@@ -20,11 +20,16 @@ const rings=[
 // The ring at home has a rail and no boards. What little comes back is from the long side
 // of the barn and from the edge of the wood.
 const yard=[29,64,118,205] as const
+// Halls as they really are. Bercy is a bowl of concrete under a grid of steel, with cloth on the
+// seats and twelve thousand people on them, built for concerts: it is dry for its size.
+const bowls:Record<string,{ring:readonly [number,number,number,number,number,number],decay:number}>={
+ bercy:{ring:[7,19,37,64,.84,2200],decay:1.7}
+}
 export function acoustic(c:Course){
  if(atHome(c))return {taps:yard.map((metres,i)=>({time:metres/343,level:[.030,.034,.020,.010][i],pan:[-.55,-.3,.4,.1][i],cut:2100/(1+metres*.008)})),decay:0}
  const site=c.circuit?.site??0
- const enclosed=site===5||site===8
- const [a,b,d,e,wet,cut]=rings[like(site)]
+ const hall=stops[site].hall?bowls[stops[site].hall!]:undefined,enclosed=!!hall||site===5||site===8
+ const [a,b,d,e,wet,cut]=hall?.ring??rings[like(site)]
  const gain=c.mode===2?.042:c.mode===1?.48:wet
  const paths=[a,b,d,e]
  const early=enclosed?[.142,.127,.098,.069]:[.101,.079,.049,.029]
@@ -34,7 +39,7 @@ export function acoustic(c:Course){
  }))
  // Glass, iron and stone let a sound go round for seconds. Paris is a nave of glass, 45 m
  // to the top of its dome. The hall of Geneva is as wide, but low and full of cloth.
- const decay=enclosed?(site===5?4.2:2.3):0
+ const decay=hall?.decay??(enclosed?(site===5?4.2:2.3):0)
  return {taps,decay}
 }
 

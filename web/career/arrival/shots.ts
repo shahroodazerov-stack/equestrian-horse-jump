@@ -48,9 +48,11 @@ const views:Record<string,View[]>={
  // The great stair and its clock, from the sand: they say at once which hall this is. Then
  // the roof, from low down as whoever stands there sees it, and once from the gallery,
  // with the shadow of its ribs on the sand.
+ // The cube over the ring from low down in the sand, and the whole bowl from the seats beside the gate.
+ bercy:[[[12.5,1.8,46],[-1,11,14],62],[[-19.5,8.6,48],[4,3.5,10],60],[[17.5,6.2,-9],[-6,5,40],58]],
  paris:[[[17.5,1.9,-37.5],[0,8.5,-52],62],[[-8,3.4,55],[2,26,-24],64],[[-17,15,56],[7,5,-15],56]]
 }
-const nameOf=(c:Course)=>{const site=c.circuit?.site??0;return stops[site].place??(site===5?'paris':site===8?'geneva':'')}
+const nameOf=(c:Course)=>{const site=c.circuit?.site??0;return stops[site].hall??stops[site].place??(site===5?'paris':site===8?'geneva':'')}
 export function viewsOf(c:Course):View[]{
  if(wild(c)){
   const d:P=[sin(c.yaw),cos(c.yaw)],at=(ahead:number,side:number,up:number):At=>{const x=c.spawn[0]+ahead*d[0]+side*d[1],v=c.spawn[1]+ahead*d[1]-side*d[0];return [x,ground(c,x,-v)+up,-v]}

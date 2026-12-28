@@ -68,6 +68,17 @@ function within(o:readonly Corner[],x:number,z:number){
  }
  return odd?Math.sqrt(near):-Math.sqrt(near)
 }
+// The ride knows a ring by its box alone, which is 40 m wide at least, and by round things that stand in it. Where the rail of a hall runs inside
+// that box it is a row of such things, [x, v, radius], close enough together that nothing gets through.
+export function rimOf(f:Floor):[number,number,number][]{
+ const o=f.close&&f.outline;if(!o)return []
+ const out:[number,number,number][]=[],half=Math.max(20,f.half),north=Math.max(20,f.north)
+ for(let i=1;i<o.length;i++){
+  const [a,b]=o[i-1],[c,d]=o[i],l=Math.hypot(c-a,d-b),n=Math.ceil(l/1.3)
+  for(let k=i>1?1:0;k<=n;k++){const t=k/n,x=a+(c-a)*t,z=b+(d-b)*t;if(Math.min(half+1-Math.abs(x),z+north+1)>.3)out.push([x+.55*(d-b)/l,-(z-.55*(c-a)/l),1])}
+ }
+ return out
+}
 // The walk along the rail: `at` metres from the first corner, with the way out of the ring there.
 export type Step={x:number,z:number,out:Corner,along:Corner}
 export function round(f:Floor){

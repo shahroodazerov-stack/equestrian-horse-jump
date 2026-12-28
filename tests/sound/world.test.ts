@@ -12,7 +12,7 @@ import {openness} from '../../web/impacts'
 import {aroundOf,eventsOf,greeting,halls,holds,isEvent,lands,worldOf,worlds} from '../../web/sound/world'
 const has=(p:string)=>Object.keys((JSON.parse(readFileSync(`public/sound/${p}.json`,'utf8')) as {takes:object}).takes).map(k=>k.replace(/-\d+$/,'')),pack=has('world'),all=new Set([...pack,...has('nature')])
 for(const [id,w] of [...Object.entries(worlds),...Object.entries(halls),...Object.entries(lands)]){
- assert.ok(all.has(w.greet),`${id}: ${w.greet}`);for(const [b] of w.beds??[])assert.equal([...pack,...has('nature')].filter(x=>x===b).length,2,`${id}: ${b}`)
+ assert.ok(!w.greet||all.has(w.greet),`${id}: ${w.greet}`);for(const [b] of w.beds??[])assert.equal([...pack,...has('nature')].filter(x=>x===b).length,2,`${id}: ${b}`)
  // One event of a kind lasts up to twenty seconds. They must not follow each other all day.
  for(const [e,every,pan] of w.events??[])assert.ok(pack.includes(e)&&every>40&&Math.abs(pan)<=.8,`${id}: ${e}`)
 }
@@ -20,7 +20,7 @@ const seen=new Map<string,string>()
 for(const [site,stop] of stops.entries()){
  const c=visit(coursesAt(site)[0],site,0,stop.sand),w=worldOf(c);assert.ok(w,stop.city+' sounds like nowhere')
  const own=JSON.stringify(w);assert.ok(!seen.has(own),`${stop.city} sounds like ${seen.get(own)}`);seen.set(own,stop.city)
- assert.ok(c.night||greeting(c),stop.city);for(const l of aroundOf(c))assert.ok(l.db<=-50,`${stop.city}: ${l.bed} is louder than the people`)
+ assert.ok(c.night||stop.hall||greeting(c),stop.city);for(const l of aroundOf(c))assert.ok(l.db<=-50,`${stop.city}: ${l.bed} is louder than the people`)
  // The same five minutes in one piece and picture by picture.
  const once=eventsOf(c,0,300),bit=[...Array(3000).keys()].flatMap(k=>eventsOf(c,k/10,(k+1)/10)),key=(x:{at:number,sound:string})=>x.at.toFixed(4)+x.sound
  assert.deepEqual(bit.map(key).sort(),once.map(key).sort());assert.ok(once.length<26,stop.city+' '+once.length);assert.ok(once.every(x=>x.at>14&&x.db<=-37&&Math.abs(x.pan)<=.9))

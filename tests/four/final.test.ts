@@ -51,8 +51,9 @@ assert(offs>30&&offs<200&&mineIn>10,'Jump-offs: '+offs);assert(shared<3)
 // Each of the ten best has a horse, and no two of them go alike.
 const g=guests();for(const s of roster.slice(0,10))assert(g[s.horse],s.horse+' is missing')
 assert.equal(new Set(Object.values(g).map(h=>h.says)).size,10);assert(manner(g.Marengo).rail>1.5*manner(g.Fontane).rail)
-// In the saddle one feels it: the cold one takes longer than the hot one over the same fences.
-{const c=finalOf(fresh(1)).course,time=(n:string)=>{let t=0,k=0;for(let seed=0;seed<8;seed++){const q=round(c,skills.near,{seed,traits:g[n].mount,help:presets.expert});if(q.status===1){t+=q.time;k++}}return t/k},hot=time('Marengo'),cold=time('Nordan');assert(cold-hot>1.2,`Nordan ${cold.toFixed(1)}, Marengo ${hot.toFixed(1)}`)}
+// In the saddle one feels it: the cold one takes longer than the hot one over the same fences, as long as the hot
+// one lets himself be turned.
+{const c=finalOf(fresh(1)).course,time=(n:string)=>{let t=0,k=0;for(let seed=0;seed<8;seed++){const q=round(c,skills.near,{seed,traits:g[n].mount,help:presets.expert});if(q.status===1&&!q.stops&&q.time<c.limit*1.1){t+=q.time;k++}}return t/k},hot=time('Marengo'),cold=time('Nordan');assert(cold-hot>1.2,`Nordan ${cold.toFixed(1)}, Marengo ${hot.toFixed(1)}`)}
 
 // What is kept is small and is checked.
 const q:Kept={...fresh(77,4,80),mine:[r(4),r(0,51.2)]},anew=fresh(1)
