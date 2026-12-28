@@ -25,6 +25,8 @@ export type Mood={
  // How the leaves take the light: what the sun side gives back, what the shade keeps, what shines through, and the
  // share of plain white sky that lies on every leaf. Then the colour of the sap beside the scan of the plant.
  canopy?:[number,number,number,number]
+ // How much light reaches the stems of a wood, see web/near-trees.ts. 1 without it.
+ bole?:number
  // Beds and pots by day: leaves in the shade, light that comes through them, petals in the shade. 4, 3, 1.8 if nothing is set, 2.2, 1.7, 1.4 where the
  // place has a canopy of its own, 1.5, 1.4, 1.3 on a film fitted to photographs.
  bed?:[number,number,number]
