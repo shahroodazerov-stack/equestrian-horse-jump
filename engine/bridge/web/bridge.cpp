@@ -1,5 +1,6 @@
 // What the script side needs of every module: memory to write into, and to see
 // what everything costs. The other side is web/engine/engine.ts.
+#include <cstring>
 #include "core/jobs.h"
 #include "core/log.h"
 #include "core/memory.h"
@@ -19,9 +20,13 @@ using namespace eq;
 
 EQ_EXPORT u32 eq_version() { return kVersion; }
 EQ_EXPORT void eq_start(u32 workers) { jobs::init(workers); }
+// Everything is nought at first. Script lends this memory to shapes and pictures that are looked at before anything was
+// written, and what the last owner left there would be a corner that is no number.
 EQ_EXPORT void* eq_alloc(u32 bytes, u32 tag) {
   EQ_CHECK(tag < u32(MemTag::Count), "no such part of the engine");
-  return memory::heap(MemTag(tag)).alloc(bytes, 16);
+  void* p = memory::heap(MemTag(tag)).alloc(bytes, 16);
+  std::memset(p, 0, bytes);
+  return p;
 }
 EQ_EXPORT void eq_free(void* p, u32 bytes, u32 tag) {
   EQ_CHECK(tag < u32(MemTag::Count), "no such part of the engine");

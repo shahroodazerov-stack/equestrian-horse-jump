@@ -5,6 +5,7 @@
 //   node tools/cost-memory.mjs Burghley --most=40
 //   node tools/cost-memory.mjs menu               the first page
 //   node tools/cost-memory.mjs Paris Burghley --short    numbers only, one place after the other in the same page
+//   node tools/cost-memory.mjs Burghley --script     what script itself holds, objects and lists without the arrays, by who leads to them
 //   node tools/cost-memory.mjs Paris Burghley --last     holders only after the last: what is there of Paris is a leak
 import {createWriteStream,readFileSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
@@ -31,12 +32,13 @@ try{
   }
   await c.send('HeapProfiler.collectGarbage');const m=await c.send('Runtime.getHeapUsage'),card=await p.evaluate(()=>window.card_.shapes)
   console.log(MB(m.usedSize)+' script\n'+MB(m.backingStorageSize??0)+' arrays\n'+MB(card)+' shapes on the card')
-  const gone=await p.evaluate(async()=>{const {count}=await import('/web/view/let-go.ts').catch(()=>({}));return count&&{bytes:count.bytes,back:count.back,names:[...count.names]}})
-  if(gone){console.log(MB(gone.bytes)+' of them held by the card alone, '+(gone.back/1e6).toFixed(1)+' MB read back since the page began');for(const n of gone.names.slice(0,40))console.log('        read back: '+n)}
+  const gone=await p.evaluate(async()=>{const {count}=await import('/web/view/let-go.ts').catch(()=>({}));return count&&{bytes:count.bytes,back:count.back,names:count.names.splice(0)}})
+  if(gone){console.log(MB(gone.bytes)+' of them held by the card alone, '+(gone.back/1e6).toFixed(1)+' MB read back since the page began');const who=new Map();for(const n of gone.names.splice(0)){const [what,by]=n.split('  by ');(who.get(by)??who.set(by,[]).get(by)).push(what.trim())}for(const [by,list] of who)console.log('        read back by '+by+': '+list.length+', '+[...new Set(list)].slice(0,6).join(', '))}
   if(short||args.includes('--last')&&place!==given.at(-1))continue
   const out=createWriteStream(file),put=({chunk})=>out.write(chunk);c.on('HeapProfiler.addHeapSnapshotChunk',put);await c.send('HeapProfiler.takeHeapSnapshot',{reportProgress:false});await new Promise(r=>out.end(r));c.off('HeapProfiler.addHeapSnapshotChunk',put)
-  const {all,rows,scenes}=holders(JSON.parse(readFileSync(file,'latin1')));console.log('\nArrays of more than 100 KB: '+MB(all).trim()+'. How many, and the way to them:')
+  const {all,rows,scenes,tree}=holders(JSON.parse(readFileSync(file,'latin1')));console.log('\nArrays of more than 100 KB: '+MB(all).trim()+'. How many, and the way to them:')
   for(const [way,[size,n]] of rows.slice(0,most))console.log((size/1e6).toFixed(1).padStart(7)+' MB'+String(n).padStart(5)+'  '+way)
+  if(tree.length)console.log('\nWhat script holds without the arrays:');for(const [size,n,way] of tree.slice(0,most))console.log((size/1e6).toFixed(1).padStart(7)+' MB'+String(n).padStart(8)+'  '+way.slice(0,400))
   console.log('\nScenes, and what holds each:');for(const w of scenes)console.log('  '+w)
  }
 }catch(e){console.error(e.message);process.exitCode=1}
@@ -58,5 +60,13 @@ function holders({snapshot:{meta:M},nodes:N,edges:E,strings:S}){
   all+=s;const way=[];for(let j=i,k=0;j&&k++<30;j=from[j]){const e=by[j],kind=kinds[E[e]],what=S[N[from[j]*nf+name]];if(/^(system|blink|\(|<$|native)/.test(what)&&!/Context/.test(what))continue;if(kind!=='element'&&kind!=='hidden')way.push(S[E[e+1]]+(/Context|^Object$|^Array$/.test(what)?'':' of '+what.slice(0,26)));else way.push('[]')}
   const key=way.slice(2,24).join(' < ').replace(/\d+/g,'#'),r=rows.get(key);if(r){r[0]+=s;r[1]++}else rows.set(key,[s,1])
  }
- return {all,scenes,rows:[...rows].sort((a,b)=>b[1][0]-a[1][0])}
+ // What script holds itself. Each thing counts for the one that first leads to it, and that one for the one before. A line is
+ // where a large part stops to be mostly one thing's.
+ const tree=[];if(args.includes('--script')){
+  const sum=new Float64Array(n),best=new Float64Array(n),many=new Uint32Array(n);for(let i=0;i<n;i++)if(from[i]>=0||!i){const what=S[N[i*nf+name]];sum[i]=/ArrayBufferData/.test(what)?0:N[i*nf+size];many[i]=1}
+  for(let k=t-1;k>0;k--){const i=line[k],u=from[i];sum[u]+=sum[i];many[u]+=many[i];if(sum[i]>best[u])best[u]=sum[i]}
+  for(let k=1;k<t;k++){const i=line[k];if(sum[i]>1e6&&best[i]<.7*sum[i])tree.push([sum[i],many[i],S[N[i*nf+name]].slice(0,50)+' < '+road(i)])}
+  tree.sort((a,b)=>b[0]-a[0])
+ }
+ return {all,scenes,tree,rows:[...rows].sort((a,b)=>b[1][0]-a[1][0])}
 }

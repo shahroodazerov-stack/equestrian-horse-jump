@@ -105,6 +105,8 @@ export function* letGoPlace(root:T.Object3D):Generator<undefined,void,undefined>
  const all=new Map<T.BufferGeometry,[string,boolean]>();root.traverse(o=>{
   const g=(o as T.Mesh).geometry;if(!g||all.has(g)||(o as T.SkinnedMesh).isSkinnedMesh||g.morphAttributes.position)return
   let name='',list=true;for(let q:T.Object3D|null=o;q; q=q.parent){name||=q.name;if(!(o instanceof T.BatchedMesh)&&picked.some(k=>q!.userData[k]))list=false}
+  // Flags that wave are drawn from the whole list as well.
+  if(g.userData.flagRuns||g.userData.motionRuns)list=false
   all.set(g,[name,list])
  })
  while([...readers].some(f=>f()))yield

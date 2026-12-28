@@ -137,8 +137,10 @@ struct Heap::Block {
   static Block* of(void* p) { return reinterpret_cast<Block*>(static_cast<u8*>(p) - 16); }
 };
 struct Heap::Piece {
-  Piece* next;
-  usize bytes;
+  Piece *next, *before;
+  usize bytes, unused;
+  Block* first() { return reinterpret_cast<Block*>(reinterpret_cast<u8*>(this) + sizeof(Piece)); }
+  static Piece* of(Block* first) { return reinterpret_cast<Piece*>(reinterpret_cast<u8*>(first) - sizeof(Piece)); }
 };
 static constexpr usize kHead = 16, kLeast = 32;
 
@@ -185,7 +187,7 @@ Heap::Block* Heap::find(usize size) {
   }
   return free_[i][lowestBit(row)];
 }
-void Heap::init(MemTag tag, usize piece) { tag_ = tag, piece_ = max<usize>(piece, 4096); }
+void Heap::init(MemTag tag, usize piece) { tag_ = tag, piece_ = alignUp(max<usize>(piece, 4096), os::pageSize()); }
 void Heap::grow(usize size) {
   // Room for the head of the piece, one block and what find() rounds up.
   const usize bytes = alignUp(max(piece_, size + size / 16 + 256), os::pageSize());
@@ -194,11 +196,28 @@ void Heap::grow(usize size) {
   memory::add(tag_, bytes);
   taken_ += bytes;
   Piece* p = reinterpret_cast<Piece*>(at);
-  *p = {pieces_, bytes};
+  *p = {pieces_, nullptr, bytes, 0};
+  if (pieces_) pieces_->before = p;
   pieces_ = p;
-  Block* b = reinterpret_cast<Block*>(at + 16);
-  b->before = nullptr, b->size = (bytes - 16 - kHead) | Block::kLast;
+  Block* b = p->first();
+  b->before = nullptr, b->size = (bytes - sizeof(Piece) - kHead) | Block::kLast;
   link(b);
+}
+// Nothing lies in this piece any more. One of the usual size stays, for whoever asks next. All others go back to the
+// system: what a place needed while it was built would otherwise stay with this part of the engine for good, and no other
+// part could have it.
+void Heap::empty(Piece* p) {
+  if (p->bytes == piece_ && (!spare_ || spare_ == p)) {
+    spare_ = p;
+    return;
+  }
+  unlink(p->first());
+  (p->before ? p->before->next : pieces_) = p->next;
+  if (p->next) p->next->before = p->before;
+  const usize bytes = p->bytes;
+  taken_ -= bytes;
+  memory::take(tag_, bytes);
+  os::release(p, bytes);
 }
 void Heap::shutdown() {
   while (pieces_) {
@@ -208,6 +227,7 @@ void Heap::shutdown() {
     const usize bytes = p->bytes;
     os::release(p, bytes);
   }
+  spare_ = nullptr;
   used_ = taken_ = 0, coarse_ = 0;
   std::memset(fine_, 0, sizeof fine_), std::memset(free_, 0, sizeof free_);
 }
@@ -221,6 +241,7 @@ void* Heap::alloc(usize bytes, usize align) {
   if (!b) grow(want), b = find(want);
   EQ_CHECK(b, "the heap did not grow");
   unlink(b);
+  if (spare_ && spare_->first() == b) spare_ = nullptr;
   if (align > 16) {
     const usize data = reinterpret_cast<usize>(b->data());
     usize to = alignUp(data, align);
@@ -265,12 +286,13 @@ void Heap::free(void* p, usize bytes) {
     b = q;
   }
   link(b);
+  if (!b->before && b->isLast()) empty(Piece::of(b));
 }
 bool Heap::check() const {
   usize used = 0, freeBlocks = 0, linked = 0;
   for (Piece* p = pieces_; p; p = p->next) {
-    Block *b = reinterpret_cast<Block*>(reinterpret_cast<u8*>(p) + 16), *before = nullptr;
-    usize sum = 16;
+    Block *b = p->first(), *before = nullptr;
+    usize sum = sizeof(Piece);
     for (; b; before = b, b = b->after()) {
       if (b->before != before) return false;
       if (before && before->isFree() && b->isFree()) return false; // should have been joined
