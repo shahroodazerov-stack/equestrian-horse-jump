@@ -16,7 +16,8 @@ test('numbers of every kind come back',()=>{
  assert.throws(()=>written(new Map([[1,2]])));assert.notEqual(keyOf(e,new Uint32Array([5,6]).buffer),keyOf(e,new Uint32Array([5,7]).buffer))
 })
 test('what was kept is found and not worked out again',()=>{
- e.reserve(1<<20);e.alloc(1<<20,'stream').free();const before=memory(),taken=new Map<string,Uint8Array>();(globalThis as {keeping?:unknown}).keeping=(n:string,b:Uint8Array)=>taken.set(n,b)
+ // The engine keeps one empty piece of memory for whoever asks next, and it is there from the first time on.
+ e.reserve(1<<20);e.alloc(1<<10,'stream').free();const before=memory(),taken=new Map<string,Uint8Array>();(globalThis as {keeping?:unknown}).keeping=(n:string,b:Uint8Array)=>taken.set(n,b)
  const sheet=()=>Float32Array.from({length:9000},(_,i)=>Math.sin(i*.01)),ball=()=>new T.SphereGeometry(1,40,30),first=kept('sheet 9000',sheet),round=keptShape('ball 40',ball)
  const bent=new Float32Array(50),bend=()=>{for(let i=0;i<50;i++)bent[i]=i*i};keptIn('bent 50',[bent],bend)
  delete (globalThis as {keeping?:unknown}).keeping;assert.equal(taken.size,3)
