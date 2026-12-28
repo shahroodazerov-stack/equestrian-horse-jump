@@ -96,7 +96,7 @@ export const spots:Record<string,Spot>={
  versailles:{plate:16,crowd:2.1,turn:0,sun:[32,53],rig:day(5.9,[1.04,1,.95],1.15,1.34,.0006),clouds:false,row:'midday',mood:{leaf:.12,blue:185,canopy:[2.0,1.4,2.4,.012]}},
  // Three in the afternoon in the middle of July: the sun stands high behind him on the right, over the stand, and full on the
  // front of the stables. Small fair-weather clouds, and grass that has not seen rain for two weeks.
- chantilly:{plate:22,crowd:1.5,turn:0,sun:[129,59],rig:day(5.2,[1.04,1,.95],1.70,1.25,.0009),veil:.08,clouds:[.14,.70],row:'midday',mood:{contrast:1.20,leaf:.12,blue:205}},
+ chantilly:{plate:10,crowd:1.5,turn:0,sun:[129,59],rig:day(5.4,[1.04,1,.95],1.55,1.25,.0004),clouds:[.14,.70],row:'midday',mood:{contrast:1.20,leaf:.12,blue:205}},
  // A fresh morning by the sea. The sun comes from behind on the left and stands on the hotel: each balcony has
  // its shade, the white is white, and the long clouds of the Atlantic are a tone darker than the walls.
  labaule:{plate:44,crowd:1.4,turn:0,sun:[136,62],rig:day(5.9,[1.05,1,.94],1.30,1.25,.0006),clouds:[.12,.74],row:'midday',mood:{contrast:1.20,leaf:.12,blue:208}},

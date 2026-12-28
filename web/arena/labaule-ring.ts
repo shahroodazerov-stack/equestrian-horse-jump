@@ -67,7 +67,7 @@ export function*ring(k:Kit,work:Work,cloth:Cloths,site:number,root:T.Object3D,c:
  // White poles with the colours of the town and of the show, and behind it all the high dark hedge of the canal.
  for(let i=0;i<9;i++){const z=12.6-5.35*i+.4*(r()-.5),x=-37.4+(z<-4?.6:-1.6)+.3*r(),y0=z<-4&&z>-31?.9:0,H=7.6,turn=.35+.5*r(),dx=sin(turn)*.35-cos(turn),dz=sin(turn),n=low?2:5,w=1.55,h=1.05,sag=.25+.4*r();b.pipe(paint('fibre',0xeeeeea),[[x,y0-.4,z],[x+.05*(r()-.5),y0+H,z]],.055,low?4:7,.032);b.turn(paint('fibre',0xeeeeea),x,z,[[.05,y0+H],[.06,y0+H+.06],[0,y0+H+.1]],6)
   const P=(u:number,v:number):P3=>[x+dx*w*u,y0+H-.12-(1-v)*h-sag*w*u*u,z+dz*w*u+.09*sin(u*6+i)*u],what=['letters','crest','letters','north'][i%4];for(let j=0;j<n;j++){const a=j/n,e=(j+1)/n,t=(q:number)=>what==='north'?.194+.089*q:q;cloth.slice(P(a,0),P(e,0),P(e,1),P(a,1),what,t(a),t(e));cloth.slice(P(e,0),P(a,0),P(a,1),P(e,1),what,t(1-e),t(1-a))}}
- for(let z=10;z>-66;z-=low?12:6.4){const x=-41.4-(z<-40?(-40-z)*.16:0);g.hedge([x,z],[x-(z<-40?1:0),z-(low?12:6.4)+.02],1.15,2.25+.15*r(),{tint:0x8d9a72,heart:0x26331a,piece:low?14:7})}
+ for(let z=10;z>-66;z-=low?12:6.4){const x=-41.4-(z<-40?(-40-z)*.16:0);g.hedge([x,z],[x-(z<-40?1:0),z-(low?12:6.4)+.02],1.5,3.35+.3*r(),{tint:0x66734e,heart:0x182210,piece:low?14:7})}
  yield
  // ---- the pond: pale water a hand deep, a rim of flat stones, hydrangeas in blue and pink on both its long sides
  {

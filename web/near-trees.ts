@@ -68,11 +68,14 @@ const stage=rocked+`
   across=(viewMatrix*vec4(turned(vec3(1.,0.,0.)),0.)).xyz;above=(viewMatrix*vec4(0.,1.,0.,0.)).xyz;ahead=(viewMatrix*vec4(turned(vec3(0.,0.,1.)),0.)).xyz;}
 `
 // What comes through a leaf is yellow-green, through a petal it stays nearly white. Petals also hand light on to each other.
-export const canopy={value:new T.Vector4(1,1,1,0)},sap={value:new T.Vector3(1,1,1)}
+export const canopy={value:new T.Vector4(1,1,1,0)},sap={value:new T.Vector3(1,1,1)},
+ // How deep the holes in a crown are: 1 as the light was reckoned, more where what sees half of the light keeps it and what sees
+ // less loses more. x for the sun, y for the sky.
+ gaps={value:new T.Vector2(1,1)}
 const light=(leaf:boolean,through:string,stem=false,petal=through.startsWith('vec3'))=>`
- uniform vec4 canopy;flat varying float shown;varying vec4 g0;varying vec2 g1;varying vec3 dye,across,above,ahead,nrm,own_;float deep_=1.;vec3 sheen_=vec3(0.);
+ uniform vec4 canopy;uniform vec2 gaps;flat varying float shown;varying vec4 g0;varying vec2 g1;varying vec3 dye,across,above,ahead,nrm,own_;float deep_=1.;vec3 sheen_=vec3(0.);
  void RE_Near(const in IncidentLight directLight,const in vec3 geometryPosition,const in vec3 geometryNormal,const in vec3 geometryViewDir,const in vec3 geometryClearcoatNormal,const in LambertMaterial material,inout ReflectedLight reflectedLight){
-  vec3 l=directLight.direction,d=vec3(dot(l,across),dot(l,above),dot(l,ahead)),w=d*d;float c=dot(geometryNormal,l),pass=w.x*(d.x>0.?g0.x:g0.y)+w.y*(d.y>0.?g0.z:0.)+w.z*(d.z>0.?g0.w:g1.x);
+  vec3 l=directLight.direction,d=vec3(dot(l,across),dot(l,above),dot(l,ahead)),w=d*d;float c=dot(geometryNormal,l),pass=w.x*(d.x>0.?g0.x:g0.y)+w.y*(d.y>0.?g0.z:0.)+w.z*(d.z>0.?g0.w:g1.x);${leaf?'pass*=pow(2.*pass+1e-4,gaps.x-1.);':''}
   ${leaf?stem?`// Leaf by leaf: each turns its own way, shades the ones behind it, and shines a little.
   vec3 face=canopy.x*vec3(${petal?'.26+.80*max(c,0.)':'.12+1.16*max(0.,c*.82+.18)'})+canopy.z*max(-c,0.)*${petal?through:`vec3(1.05,1.08,.42)*${through}`};face*=mix(${petal?'.58':'.26'},1.08,deep_);sheen_+=directLight.color*pass*deep_*(${petal?'.004':'.016'}*pow(max(0.,dot(geometryNormal,normalize(l+geometryViewDir))),18.));`:`vec3 face=canopy.x*vec3(.20+.80*max(c,0.))+canopy.z*max(-c,0.)*vec3(.80,.86,.38)*${through};face*=mix(.42,1.,deep_);`:'vec3 face=vec3(max(0.,.12+.88*c));'}
   reflectedLight.directDiffuse+=directLight.color*pass*face*1.32*BRDF_Lambert(material.diffuseColor);
@@ -84,7 +87,7 @@ const light=(leaf:boolean,through:string,stem=false,petal=through.startsWith('ve
 // this a stem in the shade takes the blue of the open sky and turns violet when the sun is low. A stem looks out
 // sideways into the wood and over the grass, so it counts a third of the sky that a leaf at its place would.
 export const filtered=(open:string)=>`mix(vec3(1.26,1.05,.60),vec3(1.),smoothstep(.10,.85,${open}))`
-const shade=`reflectedLight.indirectDiffuse*=canopy.y*min(1.,(g1.y*1.18+.02)*1.15+.03)*mix(.55,1.,deep_)*${filtered('g1.y')};`
+const shade=`reflectedLight.indirectDiffuse*=canopy.y*min(1.,(g1.y*1.18+.02)*1.15+.03)*pow(g1.y*2.9+.03,gaps.y-1.)*mix(.55,1.,deep_)*${filtered('g1.y')};`
 // White petals throw the light on, so that the inside of a cherry is never dark.
 const glow='reflectedLight.indirectDiffuse*=(min(1.,g1.y*1.05)+.24)*vec3(1.14,.95,.89)*mix(.78,1.,deep_);'
 // How much moss has climbed a stem from the ground, by how wet its wood is.
@@ -115,7 +118,7 @@ function timber(m:Model,u:Record<string,T.IUniform>,moss:number,name:string){
  const over=m.info.over,shed=over?sheds(over,name.startsWith('maple')):''
  const mat=new T.MeshLambertMaterial({name:'Bark'})
  mat.onBeforeCompile=s=>{
-  Object.assign(s.uniforms,u,{canopy,bark:{value:m.bark},tints:{value:m.tints},moss:{value:moss}})
+  Object.assign(s.uniforms,u,{canopy,gaps,bark:{value:m.bark},tints:{value:m.tints},moss:{value:moss}})
   s.vertexShader=stage+'varying vec3 bark_;\n'+s.vertexShader.replace('#include <beginnormal_vertex>','vec3 k_;vec3 spot_=stood(k_);common_();bark_=vec3(uv,kind);nrm=(viewMatrix*vec4(normalize(turned(normal/k_)),0.)).xyz;vec3 objectNormal=normal;').replace('#include <begin_vertex>','vec3 transformed=spot_;')
   s.fragmentShader='uniform float moss;uniform highp sampler2DArray bark;uniform vec3 tints['+m.tints.length+'];varying vec3 bark_;\n'+(shed?pieces:'')+s.fragmentShader.replace('#include <lights_lambert_pars_fragment>','#include <lights_lambert_pars_fragment>\n'+light(false,'0.'))
    .replace('#include <map_fragment>','if(shown<.3){vec3 q_=own_*9.;if(.5+.25*(sin(q_.x+2.*sin(q_.y*.7))+sin(q_.z*1.3+q_.y*.9+1.7*sin(q_.x*.6)))>=shown/.3)discard;}int layer_=int(bark_.z+.5);vec3 b_=texture(bark,vec3(bark_.xy,float(layer_))).rgb;'+(shed?'b_=texture(bark,vec3(bark_.xy,0.)).rgb;vec3 raw_=b_;'+shed+'diffuseColor.rgb=b_*dot(dye,vec3(.3,.6,.1));b_=raw_;':'diffuseColor.rgb=b_*tints[layer_]*dot(dye,vec3(.3,.6,.1));')+foot)
@@ -134,7 +137,7 @@ function timber(m:Model,u:Record<string,T.IUniform>,moss:number,name:string){
 function leaves(m:Model,u:Record<string,T.IUniform>,through:string,silver=false){
  const stem=m.info.stem,mat=new T.MeshLambertMaterial({name:'Leaves',side:T.DoubleSide})
  mat.onBeforeCompile=s=>{
-  Object.assign(s.uniforms,u,{canopy,sap,crisp,spray:{value:m.spray},relief:{value:m.relief},size:{value:m.info.size}})
+  Object.assign(s.uniforms,u,{canopy,sap,gaps,crisp,spray:{value:m.spray},relief:{value:m.relief},size:{value:m.info.size}})
   s.vertexShader=stage+'attribute vec4 tone'+(stem?',axis':'')+';uniform float size;varying vec2 at_;varying vec3 sx,sy,sz;'+(silver?'varying float pale_;':'')+'\n'+s.vertexShader.replace('#include <beginnormal_vertex>',`vec3 k_;vec3 spot_=stood(k_);common_();dye*=tone.rgb*1.5;
    vec2 corner=vec2(float(gl_VertexID&1),float((gl_VertexID>>1)&1))*2.-1.;vec3 out_=normalize(turned(normal)),v_=normalize(cameraPosition-spot_)${stem?',face_=out_-v_*min(0.,2.*dot(out_,v_))':''},D=normalize(${stem?'face_*.75':'out_*.5'}+v_); // Leaves that look away are seen from behind.
    float own=fract(position.x*913.7+position.z*571.3)*6.28;

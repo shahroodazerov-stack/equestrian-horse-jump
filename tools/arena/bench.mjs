@@ -31,6 +31,8 @@ if(mode==='shot'){
   await page?.close()
   const p=await browser.newPage({viewport:{width:960,height:540}});p.setDefaultTimeout(600000)
   p.on('pageerror',e=>log.push('page: '+e.message))
+  // The server answers with the front page where a file is missing.
+  p.on('response',r=>{if(/\.(webp|ktx2|bin|glb|json)(\?|$)/.test(r.url())&&(r.status()>399||(r.headers()['content-type']??'').includes('text/html')))log.unshift('missing file: '+r.url())})
   p.on('console',m=>{if((m.type()==='error'||m.type()==='warning')&&!m.text().includes('GPU stall'))log.push(m.text().slice(0,600))})
   await p.route('**/ride.html*',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><link rel="icon" href="data:,"><link rel="stylesheet" href="/node_modules/@fontsource/barlow-condensed/latin-600.css"><link rel="stylesheet" href="/node_modules/@fontsource/barlow-condensed/latin-700.css"><body style="margin:0"><canvas></canvas>'}))
   await p.goto((process.env.BASE||'http://127.0.0.1:5173/')+'ride.html?graphics=gl')

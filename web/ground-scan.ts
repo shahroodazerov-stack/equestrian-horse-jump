@@ -3,23 +3,23 @@
 // and mowing. Two differently turned samples hide the repeat.
 import * as T from 'three'
 import {picture} from './view/textures'
-import {turfShader,turfUniforms,type Turf} from './nature/show-turf'
+import {leafShader,swardFrom,swardTiles,turfShader,turfUniforms,type Turf} from './nature/show-turf'
 import {arenaSand} from './nature/arena-sand'
 
-const files=['turf','turf-n','sand','sand-groomed','sand-ridden','meadow','meadow-n','dry','dry-n','trail','trail-n','sand-bed','sand-prints','sand-crumb'] as const
+const files=['turf','turf-n','sand','sand-groomed','sand-ridden','meadow','meadow-n','dry','dry-n','trail','trail-n','sand-bed','sand-prints','sand-crumb',...swardTiles] as const
 export type Scan=typeof files[number]
 const images=new Map<Scan,HTMLImageElement>(),textures=new Map<Scan,T.Texture>()
 let pending:Promise<void>|undefined
 export function loadGround(){
  return pending??=Promise.all(files.map(async name=>{
   try{
-   textures.set(name,await picture('footing/'+name,{srgb:!/-(n|groomed|ridden|bed|prints|crumb)$/.test(name),up:!/-(bed|prints|crumb)$/.test(name),repeat:true,anisotropy:12}))
+   textures.set(name,await picture('footing/'+name,{srgb:!/-(n|groomed|ridden|bed|prints|crumb)$|^sward/.test(name),up:!/-(bed|prints|crumb)$/.test(name),repeat:true,anisotropy:12}))
    // Heights only: one number to a point is a quarter of the memory.
    if(name==='sand-bed'){const t=textures.get(name)!;t.format=T.RGFormat;t.needsUpdate=true}
    // The floor of the big screen is painted from these two.
    if(name==='turf'||name==='sand'){const img=new Image();img.src='./footing/'+name+'.webp';await img.decode();images.set(name,img)}
   }catch{/* Flat colour remains usable. */}
- })).then(()=>{})
+ })).then(()=>swardFrom(scan))
 }
 export const groundImage=(name:Scan)=>images.get(name)
 // Shared by every venue for the life of the page.
@@ -39,6 +39,7 @@ export type Ground={
  mower?:T.Vector4                        // direction, rate, phase of the rollers
  sward?:Turf,sun?:T.Vector3               // what grows here, and where the sun stands
  harrow?:T.Vector2
+ low?:boolean                             // no depth between the leaves
  lamps?:boolean                           // the four floodlight masts are on
 }
 // uv.y of the ring map runs towards negative z.
@@ -71,7 +72,7 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
     vec4 h=fract(sin(vec4(dot(i,vec2(127.1,311.7)),dot(i+vec2(1.,0.),vec2(127.1,311.7)),dot(i+vec2(0.,1.),vec2(127.1,311.7)),dot(i+1.,vec2(127.1,311.7))))*43758.5453);
     return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);
    }
-   ${g.sand?'':turfShader}
+   ${g.sand?'':turfShader+leafShader(!!g.low)}
   `+shader.fragmentShader.replace('#include <map_fragment>',`
    vec2 q=vec2(groundAt.x,-groundAt.y);
    float reach=length(vViewPosition);
@@ -121,41 +122,31 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
     sheen_=damp_;}
    groundCavity=mix(groundCavity,1.,.35);
    `:`
-   vec2 q2=turn(q,vec2(.777,.629));
-   float pick=smoothstep(.35,.65,groundNoise(q*.55)*.6+groundNoise(q*1.9)*.4);
-   // Read each photograph only where it shows. The places are worked out
-   // beforehand, so that neighbouring pixels agree on the level of detail.
-   vec2 at1=q*.74,at2=q2*.67+.31,soil1=q*.41,soil2=q2*.33+.2;
-   vec3 c1=vec3(0.),c2=vec3(0.),n1=vec3(.5),n2=vec3(.5);
-   if(pick<1.){c1=texture2D(groundColour,at1).rgb;n1=texture2D(groundRelief,at1).xyz;}
-   if(pick>0.){c2=texture2D(groundColour,at2).rgb;n2=texture2D(groundRelief,at2).xyz;}
-   // The leaves of the photograph over their own mean. The place gives the colour.
-   vec3 leaves=mix(c1,c2,pick)/vec3(${turfMean});
-   leaves=mix(vec3(dot(leaves,vec3(.3,.6,.1))),leaves,.55);
-   groundSlope=mix(n1.xy*2.-1.,back(n2.xy*2.-1.,vec2(.777,.629)),pick)*.9;
-   groundCavity=mix(n1.z,n2.z,pick);
-   leaves*=.50+.82*groundCavity;
-   vec3 paint=ring*turfPaint;float px=sqrt(length(dFdx(q))*length(dFdy(q))),fine_=1.-smoothstep(.10,.42,px);
-   vec3 sward=leaves*swardAt(q,paint);
-   // Tussocks of an old pasture have a lit and a shaded side.
-   {float e=.22,h0=groundNoise(q*1.7)+.5*groundNoise(q*4.3);vec2 up=vec2(groundNoise((q+vec2(e,0.))*1.7)+.5*groundNoise((q+vec2(e,0.))*4.3)-h0,groundNoise((q+vec2(0.,e))*1.7)+.5*groundNoise((q+vec2(0.,e))*4.3)-h0);
-    groundSlope-=up*(.10+.95*turfWay.z)*(1.-smoothstep(.10,.55,px));sward*=1.+(h0-.75)*(.05+.34*turfWay.z);}
-   // Past the standing blades every pixel still holds a few tufts, some lit
-   // and some in the shade of the next. Keep that grain at any distance.
-   {float level=log2(max(px*2.4,.03)),whole=floor(level),part=level-whole;
-    float tuft=mix(groundNoise(q*exp2(-whole)),groundNoise(q*exp2(-whole-1.)),part)*.62+mix(groundNoise(q*exp2(-whole-2.)+9.),groundNoise(q*exp2(-whole-3.)+9.),part)*.38;
-    sward*=1.+(tuft-.5)*(.24+.26*turfWay.z)*smoothstep(3.,12.,reach);}
-   vec3 eye=normalize(vec3(cameraPosition.xz-groundAt,max(.2,cameraPosition.y)));
+   vec3 paint=ring*turfPaint;float px=sqrt(length(dFdx(q))*length(dFdy(q))),wide_=length(dFdx(q)),fine_=1.-smoothstep(.10,.42,px);
+   vec3 eye=normalize(vec3(cameraPosition.xz-groundAt,max(.2,cameraPosition.y)));vec2 q2=turn(q,vec2(.777,.629)),soil1=q*.41,soil2=q2*.33+.2;
+   vec4 tread=treadAt(groundAt);float pick=smoothstep(.40,.60,wideAt(q*.09).r);
+   leafAt(q,vec3(eye.x,-eye.y,eye.z),min(px,wide_*1.6),1.-.55*tread.x-.35*tread.w);
+   // From above one sees between the leaves, at a shallow angle only their tips; against the sun every gap is black
+   // beside a leaf that glows, with the sun in one's back the gaps are hidden.
+   float along_=dot(normalize(eye.xy+1e-4),turfSun.xy),low_=1.-eye.z,gaps=clamp(.80-.28*low_-.25*along_*low_,.25,1.);
+   // What a pixel mixes loses its grain. A lawn keeps some of it as far as one can see, so it is given back.
+   float grain_=mix(1.,leafTone,.95)*mix(1.,leafOpen,gaps);grain_=max(.12,1.+(grain_-1.)*(1.38+1.3*smoothstep(.003,.028,px)-1.75*smoothstep(.030,.110,px)));
+   vec3 sward=swardAt(q,paint)*grain_;
+   sward*=vec3(1.)+leafHue*vec3(.62,.16,-.62);
+   sward=mix(sward,dot(sward,vec3(.3,.6,.1))*vec3(1.75,1.42,.70),leafDead*.75);
+   // A leaf that leans away shows its pale back, one that leans towards the eye the shade behind it.
+   {float side=-dot(leafLean,vec2(eye.x,-eye.y));sward*=1.+side*vec3(.24,.23,.30)*(.5+.5*low_);}
    sward*=napTint(groundAt,eye,fine_);
+   groundSlope=leafLean*.42;groundCavity=clamp(leafOpen*.70,0.,1.);
    // Where hooves have cut through, the map turns from green to brown. Turf
    // breaks up in clods: between the cuts the grass goes on standing.
    float bare=smoothstep(1.45,3.1,paint.r/max(paint.g,.001));
    if(bare>0.)bare=smoothstep(.60,.76,bare*.36+.30*groundNoise(q*5.3)+.27*groundNoise(q*17.)+.16*(1.-groundCavity));
    // The prints of everybody who has been round before, one by one as long as a pixel can hold them.
-   vec4 tread=treadAt(groundAt);float one_=1.-smoothstep(.030,.060,px);vec4 hoof=vec4(0.);
+   float one_=1.-smoothstep(.030,.060,px);vec4 hoof=vec4(0.);
    if(one_>0.)hoof=hoofAt(groundAt,tread,px)*one_;
    // Where all of them come down on the same few steps, no sod holds: earth, and tufts that are still standing in it.
-   hoof.x=max(max(hoof.x,(1.-one_)*(tread.x*.09+tread.w*.26)),smoothstep(.62,.80,tread.w*.62+.34*groundNoise(q*3.7+3.)+.22*groundNoise(q*13.)+.12*groundNoise(q*47.)-.10));bare=max(bare,hoof.x);
+   hoof.x=max(max(hoof.x,(1.-one_)*(tread.x*.02+tread.w*.20)),smoothstep(.62,.80,tread.w*.62+.34*groundNoise(q*3.7+3.)+.22*groundNoise(q*13.)+.12*groundNoise(q*47.)-.10));bare=max(bare,hoof.x);
    sward*=1.-.42*hoof.y;sward=mix(sward,vec3(.27,.245,.11)*(.6+.8*groundNoise(q*70.)),hoof.z*.75);
    groundSlope+=vec2(hoofLean.x,-hoofLean.y)*one_*.9;groundCavity*=1.-.40*max(hoof.x,hoof.y*.4);
    vec3 dirt=vec3(0.);
@@ -168,11 +159,12 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
     dirt*=(.50+.62*ez)*(.72+.56*clod)*mix(.62,1.,smoothstep(.35,1.,bare));
     // Fresh earth from under the sod is damp, dark and full of roots.
     vec3 loam=mix(vec3(.062,.047,.031),vec3(.150,.100,.058),clamp(turfWay.w*2.1,0.,1.));float crumb=groundNoise(q*62.);
-    dirt=mix(dirt,loam*(.42+1.0*clod)*(.62+.85*crumb*crumb+.35*groundNoise(q*150.)),hoof.x*.88);
+    dirt=mix(dirt,loam*(.42+1.0*clod)*(.62+.85*crumb*crumb+.35*groundNoise(q*150.)),hoof.x*.88)*turfEarth;
     groundSlope=mix(groundSlope,es+vec2(hoofLean.x,-hoofLean.y)*1.4,bare);groundCavity=mix(groundCavity,ez*(.7+.3*clod),bare);
    }
    sward*=1.-.45*hoof.w;dirt*=1.-.62*hoof.w;
-   diffuseColor.rgb*=mix(sward,dirt,max(bare*.80,hoof.x*.96));
+   // Roots, torn leaves and the grass around hang into every hole.
+   dirt=mix(dirt,sward*.55,.30+.25*groundNoise(q*90.));diffuseColor.rgb*=mix(sward,dirt,max(bare*.72,hoof.x*.86));
    `}
   `).replace('#include <normal_fragment_maps>',`
    {
@@ -186,9 +178,8 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
    ${g.sand?'material.specularColor*=.55;material.specularF90=.45;':'material.specularColor*=.42;material.specularF90=.12;'}
   `).replace('#include <aomap_fragment>',`
    ${g.sand||!g.sward?'':`{// Against the sun light comes through every leaf, and here and there one flashes. With the sun behind one the lawn is dull.
-    float along_=dot(normalize(eye.xy+1e-4),turfSun.xy),graze_=1.-eye.z*eye.z,against=max(0.,-along_)*graze_;
-    float g_=log2(max(px*2.6,.012)),i_=floor(g_),glint=mix(groundNoise(q*exp2(-i_)+31.),groundNoise(q*exp2(-i_-1.)+31.),g_-i_);
-    reflectedLight.directDiffuse*=1.+(1.-bare)*(against*(vec3(.34,.33,.02)+vec3(1.9,1.8,1.2)*smoothstep(.74,.96,glint))-.09*max(0.,along_)*graze_);}`}
+    float graze_=1.-eye.z*eye.z,against=max(0.,-along_)*graze_,tip_=smoothstep(.95,1.5,leafTone*leafOpen);
+    reflectedLight.directDiffuse*=1.+(1.-bare)*(against*(vec3(.20,.20,.02)+vec3(1.15,1.10,.62)*tip_)-.09*max(0.,along_)*graze_);}`}
    ${g.lamps&&standard?`{// Each mast draws a long, faint streak of light on the damp lanes towards the lens.
     vec3 v_=normalize(vec3(cameraPosition.x-groundAt.x,cameraPosition.y,cameraPosition.z-groundAt.y)),n_=normalize(vec3(groundSlope.x*.10,1.,-groundSlope.y*.10));float wet=${g.sand?'.06+.50*sheen_':'.5'};vec3 streak=vec3(0.);
     for(int i=0;i<4;i++){vec3 l_=vec3(i%2==0?-50.:50.,21.,i<2?-57.:57.)-vec3(groundAt.x,0.,groundAt.y);float d_=length(l_);l_/=d_;vec3 h_=normalize(l_+v_);float nh=max(0.,dot(n_,h_)),f_=.035+.965*pow(1.-max(0.,dot(v_,h_)),5.);
@@ -200,7 +191,7 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
    #endif
   `)
  }
- mat.customProgramCacheKey=()=>'scanned-ground-'+(g.sand?'sand':'turf')+(g.history?'-worn':'')+(standard?'':'-flat')+(g.lamps?'-lamps':'')
+ mat.customProgramCacheKey=()=>'scanned-ground-'+(g.sand?'sand':'turf')+(g.history?'-worn':'')+(standard?'':'-flat')+(g.lamps?'-lamps':'')+(g.low?'-low':'')
  mat.needsUpdate=true
  return true
 }

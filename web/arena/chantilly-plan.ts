@@ -36,7 +36,7 @@ export function trees(){
  // Right of it the same, and further round the edge of the forest.
  wood([[26,-398],[70,-372],[120,-346],[170,-318],[222,-270],[262,-200]],46,74,19,28,['oak2+','beech1','maple1+','maple2+'])
  // The edge of the forest along the south side of the racecourse, one dark wall over the stand and the tents.
- wood([[262,-215],[268,-120],[270,-20],[272,80],[270,180],[262,280]],30,96,23,30,['oak2+','beech1','oak2+','maple1+'])
+ wood([[262,-215],[268,-120],[270,-20],[272,80],[270,180],[262,280]],34,132,28,35,['oak2+','beech1','oak2+','maple1+'])
  return list
 }
 export function ground(sc:Parameters<typeof lie>[0],rail:Walk,low:boolean){

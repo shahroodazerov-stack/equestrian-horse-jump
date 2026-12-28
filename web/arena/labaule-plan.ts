@@ -28,7 +28,7 @@ export function rise(x:number,z:number){
 // The old cypresses of Monterey along the canal, one row that nobody planted straight, and lower ones and pines round them.
 export function trees(){
  const r=rand(1926),list:(Omit<Plant,'y'>&{up?:number})[]=[],put=(x:number,z:number,h:number,name:string,wide=.62,kind:Plant['kind']='pine')=>list.push({kind,name,x,z,h,w:h*wide*(.92+.16*r()),yaw:6.283*r(),tint:.74+.26*r()})
- for(const [x,z,h] of [[-46.5,.5,14.5],[-47.6,-9.4,16.5],[-46.2,-17.2,17.5],[-49.5,-24.5,15],[-46.8,-31.5,17],[-48.4,-40.5,16],[-50.4,-49.6,17.5],[-49.2,-58.8,15.5],[-51.8,-68.5,16.5],[-50.6,-77.2,15]] as const){const k=z>-5||z<-70?2:x>-48.5?0:1;put(x,z,h,'monterey'+k,[.46,.28,.42][k])}
+ for(const [x,z,h] of [[-46.5,.5,14.5],[-47.6,-9.4,16.5],[-46.2,-17.2,17.5],[-49.5,-24.5,15],[-46.8,-31.5,17],[-48.4,-40.5,16],[-50.4,-49.6,17.5],[-49.2,-58.8,15.5],[-51.8,-68.5,16.5],[-50.6,-77.2,15]] as const){const k=z>-5||z<-70?2:x>-48.5?0:1;put(x,z,h*1.16,'monterey'+k,[.54,.36,.50][k])}
  for(const [x,z,h] of [[-55.5,-5,10],[-54.8,-20,11],[-56.6,-35,12],[-56,-54,11.5],[-57.5,-72,12],[-54,-88,13],[-46,-92,14]] as const)put(x,z,h,r()<.6?'monterey1':'pine1',.27)
  // Between them the young ones, pointed and close together, green down to the grass: from the ring the row is one dark mass
  // with many points, and only at the big stems does one see through to the wall of the canal.

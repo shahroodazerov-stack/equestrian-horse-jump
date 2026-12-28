@@ -24,6 +24,8 @@ import {paint,settle} from './surfaces'
 import * as T from 'three'
 
 const {PI,abs,atan2,ceil,cos,floor,hypot,max,min,round,sin}=Math
+// It comes over the racecourse from the west, and every flag of the ring says so.
+const WIND=-PI/2-.5
 const GATE=40,BOARD=1.04,CREAM=0xd9cdb0,WINE=0x5a1631
 type Q=readonly [number,number]
 // The rails of the racecourse: a white tube on posts that lean in from outside, so that no jockey hits one.
@@ -55,7 +57,7 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  for(const [p,q] of [[[36.6,63],[36.6,84]],[[43.4,63],[43.4,88]],[[43.4,88],[70,92]],[[36.6,84],[30,96]],[[30,96],[64,118]],[[-57.5,57],[-57.5,-66]],[[-57.5,-66],[-55,-88]]] as [Q,Q][])planks(p,q)
  yield
  // ---- north: the flags of the nations along the boards, then both tracks and the stables
- {const at:P3[]=[];for(let z=54,i=0;z>-88;z-=6.05+.3*(r()-.5),i++)at.push([-53.6+.25*(r()-.5),rise(-53.6,z),z]);flagpoles(b,print,at,{...look,h:6.7,w:1.65,turn:PI/2+.25,first:3})}
+ {const at:P3[]=[];for(let z=54,i=0;z>-88;z-=6.05+.3*(r()-.5),i++)at.push([-53.6+.25*(r()-.5),rise(-53.6,z),z]);flagpoles(b,print,at,{...look,h:6.7,w:1.65,turn:WIND,first:3})}
  course(b,sandIn,{low,out:1,posts:0xe9eae4});course(b,sandOut,{low,out:-1,posts:0x2f6a45,double:true});course(b,turfOut,{low,out:-1,posts:0xe9eae4})
  yield
  ecuries(b,print,low,.75);yield
@@ -108,7 +110,7 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
   for(let i=0;i<(low?16:60);i++)t.person(x0+53*r()-1,0,.15-.0-.05*r()>9?0:-.02,false)
   t.end()
   // White poles behind the last row, a flag on each, and the same on the ground before the big tent.
-  const at:P3[]=[];for(let x=x1-1;x>x0;x-=3.9+.3*(r()-.5)){const p=t.world([x,0,back-.45]);at.push([p[0],0,p[2]])}flagpoles(b,print,at,{...look,h:10.6,w:2.7,turn:PI/2+.35,first:9,foot:.3})
+  const at:P3[]=[];for(let x=x1-1;x>x0;x-=3.9+.3*(r()-.5)){const p=t.world([x,0,back-.45]);at.push([p[0],0,p[2]])}flagpoles(b,print,at,{...look,h:10.8,w:4.1,turn:WIND,first:9,foot:.3})
  }
  yield
  // ---- both ends of the stand: a big tent with a drawn-up roof, by the gate for the riders who wait, by the castle for a bar
@@ -132,8 +134,8 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  yield
  // ---- east: people at the boards, the flags, the judges on their platform, the open tent, a screen at the corner
  {
-  const at:P3[]=[];for(let x=-47;x<56;x+=4.3+.3*(r()-.5))if(abs(x-20)>4.6)at.push([x,rise(x,far-3.4),far-3.4]);flagpoles(b,print,at,{...look,h:6.5,w:1.7,turn:.25,first:15})
-  for(let i=0;i<(low?36:150);i++){const x=-44+93*r();if(abs(x-20)<4.8)continue;const z=far-1.3-1.9*r()*r()-(i%7?0:4*r());person(x,rise(x,z),z,false,(r()-.5)*.8)}
+  const at:P3[]=[];for(let x=-47;x<56;x+=4.3+.3*(r()-.5))if(abs(x-20)>4.6)at.push([x,rise(x,far-3.4),far-3.4]);flagpoles(b,print,at,{...look,h:6.5,w:1.7,turn:WIND,first:15})
+  for(let i=0;i<(low?48:300);i++){const x=-45+99*r()**(i%3?1:.8);if(abs(x-20)<4.8)continue;const z=far-1.15-2.3*r()*r()-(i%7?0:4*r());person(x,rise(x,z),z,false,(r()-.5)*.8)}
   // The judges sit on scaffolding under two white peaks of four metres, white boards round their feet.
   const J=20,f=new Face(b,J,0,far-2.2,0),Y=1.9,white=paint('fibre',0xf1f1ee),skirt=paint('canvas',0xe9e9e5);f.box(paint('timber',0x8f7a5c),-4.15,4.15,Y-.14,Y,-4.5,0,'');f.box(skirt,-4.2,4.2,.02,Y-.02,-4.5,.03,'kb')
   for(const s of [-1,1])pagoda(b,J+s*2.05,Y,far-4.35,0,4.05,{...look,walls:'k',h:2.3,peak:.80,curtains:true});f.box(paint('glass',0xc9d6d6),-3.95,3.95,Y+.08,Y+.9,-.25,-.22,'b');f.box(white,-4.0,4.0,Y+.9,Y+.95,-.28,-.18,'');f.box(white,-3.7,3.7,Y+.70,Y+.74,-1.5,-.75,'')
