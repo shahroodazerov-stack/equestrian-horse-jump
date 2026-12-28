@@ -9,6 +9,7 @@ import {floorOf} from '../../content/small'
 import {calls,causes,stateSize,type Jump} from '../../content/ride-events'
 import {floorsOf,gatesOf,gateWords} from '../physics/over'
 import type {Knock} from '../physics/world'
+import {potMost,potsOf,potWords} from '../arena/fence-pots'
 import {neutral,type Traits,type Training} from '../../content/horse'
 
 // The first version that this wrapper rides. The module says itself which one it is.
@@ -33,7 +34,7 @@ export type Things=[number,number,number,...number[]][]
 // sharp, the leathers from -1 long to 1 short, spurs and studs from 0 to 2.
 export type Tack={bit:number,leathers:number,spurs:number,studs:number}
 export const plainTack:Tack={bit:0,leathers:0,spurs:0,studs:1}
-export type Setup={traits?:Ridden,fatigue?:number,start?:number,ground?:Ground,seed?:number,things?:Things,tack?:Tack,built?:number[][],floor?:number[][],nature?:number,taught?:number[],known?:number[]}
+export type Setup={traits?:Ridden,fatigue?:number,start?:number,ground?:Ground,seed?:number,things?:Things,tack?:Tack,built?:number[][],floor?:number[][],nature?:number,taught?:number[],known?:number[],pots?:number[][]}
 export type Knob={name:string,unit:string,feel:string,value:number}
 // Values that only the scripts need, behind those of events.ts.
 export const Dev={
@@ -71,7 +72,7 @@ export function felt(h:Ridden){
 const wordsPerEvent=12
 // A fence that he is at, as the engine has it after a tick: `Shown` in engine/physics/fence/course.h. x to the right of the
 // jump, y up, z the way he goes. `frames` seven numbers for each rail, `wings` seven for each: how far
-// its foot has slid, and how it is turned from standing.
+// its foot has slid, and how it is turned from standing. The pots beside the fence follow the four wings.
 export type Shown={gate:number,ticks:number,moves:boolean,frames:Float32Array,wings:Float32Array,knocks:Knock[]}
 const shownRails=12,shownWings=4,places=2
 const reader=new TextDecoder()
@@ -179,6 +180,11 @@ export class Core{
   }
   if(this.version>=ownBody)new Uint8Array(this.mem).set(new Uint8Array(this.version>=solidGround?gatesOf(c,o.built,o.floor??floorsOf(c),gateWords):gatesOf(c,o.built)),this.a.sim_posts())
   if(!this.a.sim_load_course(c.g.length,this.version))throw Error('Invalid course data')
+  // The pots and boxes of the florist: what falls comes to lie on them.
+  if(this.version>=engineFences&&c.mode!==1)(o.pots??potsOf(c)).forEach((row,i)=>{
+   if(!row.length)return
+   new Int16Array(this.mem,this.a.sim_pots(),potMost*potWords).set(row);this.a.sim_set_pots(i,row.length/potWords)
+  })
  }
  // A fence was built in another way while the ride goes on, see setFence in run.ts. The
  // course is read again and the horse put back into the same instant: he has not moved.
@@ -202,9 +208,9 @@ export class Core{
   if(this.version<engineFences)return
   const all:Shown[]=[],f=new Float32Array(this.mem),n=new Int32Array(this.mem)
   for(let k=0;k<places;k++){
-   const a=this.a.sim_shown(k)/4,[gate,ticks,rails,moves,knocks]=n.subarray(a,a+5);if(gate<0)continue
-   const w=a+5+7*shownRails,m=w+7*shownWings
-   all.push({gate,ticks,moves:!!moves,frames:f.slice(a+5,a+5+7*rails),wings:f.slice(w,m),
+   const a=this.a.sim_shown(k)/4,[gate,ticks,rails,moves,knocks,pots]=n.subarray(a,a+6);if(gate<0)continue
+   const w=a+6+7*shownRails,m=w+7*(shownWings+potMost)
+   all.push({gate,ticks,moves:!!moves,frames:f.slice(a+6,a+6+7*rails),wings:f.slice(w,w+7*(shownWings+pots)),
     knocks:Array.from({length:knocks},(_,i)=>{const b=m+6*i;return {x:f[b],z:f[b+1],speed:f[b+2],mass:f[b+3],what:n[b+4],with:n[b+5]}})})
   }
   return all

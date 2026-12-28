@@ -80,4 +80,9 @@ TEST("closest: a pole that turns through a thin rail is found on the way"){
  const Sweep c{{{1,.6f,0},about({0,0,1},.9f)},{{1,.2f,0},about({0,0,1},-.9f)},{0,0,0}};const Impact j=impact(rail,a,p,c,.005f,.002f);
  IS(j.hit);IS(j.t>0&&j.t<1);IS(closest(rail,p,c.at(j.t)).gap<.008f);
 }
+TEST("what lies right against a thing is let go, but not into it and not through it"){
+ const Shape block=box({.5f,.5f,.5f},0),pole=capsule(1,.02f);const V3 o{0,0,0};const Pose at{{0,0,0},still};const Sweep a{at,at,o};
+ const auto go=[&](f32 y){return impact(block,a,pole,Sweep{{{0,.5215f,0},still},{{0,y,0},still},o},.001f,.001f);};
+ IS(!go(.56f).hit);IS(!go(.5215f).hit);IS(go(.5f).hit);IS(go(.5f).t==0);IS(go(-.7f).hit);IS(go(-.7f).t==0);
+}
 }

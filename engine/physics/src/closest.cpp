@@ -268,7 +268,14 @@ Impact impact(const Shape&a,const Sweep&sa,const Shape&b,const Sweep&sb,f32 targ
  Hint h;f32 t=0;
  for(i32 i=0;i<32;i++){
   const Pose pa=sa.at(t),pb=sb.at(t);const Closest c=closest(a,b,inside(pa,pb),&h);
-  if(c.gap<target+slack)return {t,c.gap>0||i>0};
+  if(c.gap<target+slack){
+   // What begins right at the other one and ends further off on the same side is on its way out: let it go.
+   if(i==0&&c.gap>0){
+    const Pose ea=sa.at(most_),eb=sb.at(most_);const Closest e=closest(a,b,inside(ea,eb));
+    if(e.gap>=c.gap&&dot(turn(ea.q,e.n),turn(pa.q,c.n))>0)return {1,false};
+   }
+   return {t,c.gap>0||i>0};
+  }
   const f32 speed=wild-dot(turn(pa.q,c.n),move);if(speed<=1e-9f)return {1,false};
   t+=(c.gap-target)/speed;if(!(t<most_))return {1,false};
  }

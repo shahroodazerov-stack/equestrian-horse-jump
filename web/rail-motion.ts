@@ -57,7 +57,7 @@ export class Rails{
  private by=new Set<number>() // the fences he is close to
  private called=new Map<number,number>()
  private feet:Feet
- constructor(private c:Course,readonly free=false,private built?:number[][],private floor?:number[][]){this.feet=new Feet(c)}
+ constructor(private c:Course,readonly free=false,private built?:number[][],private floor?:number[][],readonly pots?:number[][]){this.feet=new Feet(c)}
  private plan(i:number){let p=this.plans.get(i);if(!p){p=planOf(this.c,this.c.g[i],this.built?polesOf(this.built[i]):undefined,this.floor?.[i]);this.plans.set(i,p)}return p}
  private begin(){const w=new World(worldModule()!);if(this.free)w.gates(this.c,this.built,this.floor);return w}
  // A fence as it was built.
@@ -150,7 +150,9 @@ export class Rails{
     this.called.set(i,sign);const p=begin();p.down=sign;p.rail=this.plan(i).rails.findIndex(r=>r.plane===(sign>0?1:0))
    }
    if(!q.moves){if(part)part.still=true;this.busy.delete(i);continue}
-   part=begin();this.busy.add(i);part.frames.push(q.frames);part.wings.push(q.wings);this.listen(i,all,part,q.knocks,tick)
+   part=begin();this.busy.add(i);part.frames.push(q.frames);
+   // Most of the time no wing and no pot has moved. Then one list serves for all these ticks.
+   const last=part.wings.at(-1);part.wings.push(last&&q.wings.every((v,k)=>v===last[k])?last:q.wings);this.listen(i,all,part,q.knocks,tick)
   }
  }
  // Where a pole of fence i is at a tick, also between two of them. Undefined: where it
@@ -197,12 +199,12 @@ export class Rails{
   return list
  }
  // From riding 36 on: how far wing `which` has slid from where it was put, and how it is turned from standing. Seven numbers,
- // or none where it was never touched.
+ // or none where it was never touched. From 4 on they are the pots beside the fence, in the order of arena/fence-pots.ts.
  stand(i:number,which:number,tick:number):number[]|undefined{
   const parts=this.written?this.told.get(i):undefined;if(!parts)return
   let j=parts.length-1;while(j>=0&&parts[j].start>tick+1e-6)j--
   const w=parts[j]?.wings;if(!w?.length)return
-  const t=max(0,tick-parts[j].start),n=min(Math.floor(t),w.length-1),a=w[n],b=w[min(n+1,w.length-1)],k=min(1,t-n),o=7*which
+  const t=max(0,tick-parts[j].start),n=min(Math.floor(t),w.length-1),a=w[n],b=w[min(n+1,w.length-1)],k=min(1,t-n),o=7*which;if(o>=a.length)return
   return Array.from({length:7},(_,m)=>a[o+m]+(b[o+m]-a[o+m])*k)
  }
  // How far a wing leans the way the horse goes, radians. 0 left and 1 right of the front,

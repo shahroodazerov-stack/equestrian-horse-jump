@@ -4,19 +4,21 @@
 //
 //   doors::clear();                        // a course begins
 //   doors::solid(i,rows,blocks);           // a fence of the country, five numbers for each block (content/fence-blocks.json)
+//   doors::beside(i,pots,n);               // the pots beside a fence, six numbers for each (web/arena/fence-pots.ts)
 //   over::Told t=doors::step(posts,n,s);
 //   doors::mend(i);
 //   n=doors::keep(to);doors::back(from);   // a snapshot: 36 bytes away from all fences, 20 to 50 KB at one, never more than doors::most()
 #pragma once
 #include "over.h"
 extern "C"{
-void door_clear();void door_mend(int gate);void door_solid(int gate,const short*blocks,int n);void door_step(const over::Gate*g,int n,const float*s,over::Told*t);
+void door_clear();void door_mend(int gate);void door_solid(int gate,const short*blocks,int n);void door_beside(int gate,const short*pots,int n);void door_step(const over::Gate*g,int n,const float*s,over::Told*t);
 int door_keep(void*to);void door_back(const void*from);int door_most();const void*door_shown(int place);
 }
 namespace doors{
 inline void clear(){door_clear();}
 inline void mend(int i){door_mend(i);}
 inline void solid(int i,const short*blocks,int n){door_solid(i,blocks,n);}
+inline void beside(int i,const short*pots,int n){door_beside(i,pots,n);}
 inline over::Told step(const over::Gate*g,int n,const float*s){over::Told t;door_step(g,n,s,&t);return t;}
 inline int keep(void*to){return door_keep(to);}
 inline void back(const void*from){door_back(from);}

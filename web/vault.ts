@@ -27,9 +27,10 @@ import {RideEvent,Step,hash} from './sim'
 import {court} from './ride/court'
 import {supported} from './riding-core'
 import {checkedRounds,type Past} from './ride/better'
-import {solidGround,type Tack,type Things} from './ride/core'
+import {potMost,potWords} from './arena/fence-pots'
+import {engineFences,solidGround,type Tack,type Things} from './ride/core'
 import {checkedEvening,type Evening} from './evening'
-export type Ride={id:string,c:Course,horse:number,help:number,fatigue:number,start:number,version:number,hash:number,steps:Step[],events:RideEvent[],marks:Mark[],time:number,result:Result,ticks:number,follow:boolean,wide?:boolean,choreography?:number,mount?:Mount,ground?:Ground,things?:Things,tack?:Tack,built?:number[][],floor?:number[][],nature?:0|1,taught?:number[],known?:number[]}
+export type Ride={id:string,c:Course,horse:number,help:number,fatigue:number,start:number,version:number,hash:number,steps:Step[],events:RideEvent[],marks:Mark[],time:number,result:Result,ticks:number,follow:boolean,wide?:boolean,choreography?:number,mount?:Mount,ground?:Ground,things?:Things,tack?:Tack,built?:number[][],floor?:number[][],nature?:0|1,taught?:number[],known?:number[],pots?:number[][]}
 // The day of the ride, for revisions that ask: how the ground is, by number of
 // the riding, and the seed of its chances.
 export type Ground={grip:number,deep:number,seed:number}
@@ -135,6 +136,8 @@ function validateRide(r:Ride){
   const b=r.floor![i];return Array.isArray(b)&&(g.k===1?b.length>=3&&b.length<=21&&b.length%6===3&&b.every(x=>finite(x,-60,60))&&b[1]>=0&&b[2]>=0&&
    Array.from({length:(b.length-3)/6},(_,j)=>b[3+6*j]-b[6+6*j]).every(l=>Math.abs(l)>.5):!b.length)
  }),'Invalid ground lines')
+ assert(r.version<engineFences||c.mode===1?r.pots===undefined:Array.isArray(r.pots)&&r.pots.length===c.g.length&&r.pots.every(b=>Array.isArray(b)&&b.length<=potMost*potWords&&b.length%potWords===0&&
+  b.every((v,k)=>k%potWords<2?int(v,-1500,1500):k%potWords<5?int(v,2,200):int(v,-315,315))),'Invalid pots')
  assert(r.choreography===undefined||int(r.choreography,1,newestJudging),'Unsupported movement sheet')
  const movements=c.mode===1?test(c.id,r.choreography??1):[]
  assert(r.marks.length<=movements.length,'Invalid marks')

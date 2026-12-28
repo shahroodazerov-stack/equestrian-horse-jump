@@ -33,6 +33,23 @@ TEST("course: a log of the country stops a leg that is too low, and lets one ove
   for(i32 i=0;i<300;i++){Ridden r{};r.v=-5+.05f*(f32)i;for(i32 k=0;k<4;k++)r.foot[k]={{k<2?-.2f:.2f,high,-(r.v+(k&1?.5f:-.6f))},{0,1,0},2.8f};const Told t=o.c.step(g.data(),1,r,&s);IS(!t.down);if(t.gate==0){touched|=t.touched;ticks++;back+=t.blow;}}
   if(high>1.1f)IS(!touched);else{IS(touched==15);IS(back.z<-40);std::printf("       %.0f Ns against him in %d ticks\n",-back.z,ticks);}}
 }
+TEST("course: a pole that comes down on a flower box does not go through it, and a kick moves a pot"){
+ std::vector<Gate> g(1);g[0]={};g[0].dv=1;g[0].width=3.5f;g[0].height=1.2f;g[0].front=1;
+ // A long box behind the fence, wherever the pole may fall, a pot under the feet of the horse, and one that nobody comes near.
+ i32 lay=0;for(f32 z=-.4f;z>-2.4f;z-=.2f){const Pot own[3]={{.9f,z,.46f,.16f,.235f,.05f},{-.25f,-2.9f,.19f,.19f,.36f,0},{2.6f,.8f,.19f,.19f,.25f,.3f}};const Pots pots{own,3};
+ Own o;i32 on=0,down=0;f32 tipped=1,slid=0,sunk=0,far=0;Shown s{};
+ for(i32 i=0;i<700;i++){
+  Ridden r{};r.v=-5+.025f*(f32)i;for(i32 k=0;k<4;k++){const f32 v=r.v+(k&1?.5f:-.6f);r.foot[k]={{k<2?-.2f:.2f,v>.7f?.2f:k?1.4f:1.18f,-v},{0,1,0},2.8f};}
+  down|=o.c.step(g.data(),1,r,nullptr,&pots).down;IS(o.c.lost()==0);const Shown n=o.c.shown(0);if(n.gate<0)continue;s=n;IS(s.pot==3);
+  // The pole and the box as they lie: how deep is any point of the one in the other?
+  const V3 a=turn(s.pose[0].q,{1,0,0});const Quat q=s.pots[0].q;for(f32 u=-1.8f;u<1.81f;u+=.05f){
+   const V3 p=s.pose[0].p+a*u,home{own[0].x,0,-own[0].z};V3 b=unturn(q,p-home-s.pots[0].by);b=unturn(about({0,1,0},-own[0].turn),b);
+   const V3 out{most(positive(b.x)-own[0].wide,0.f),most(positive(b.y-.5f*own[0].high)-.5f*own[0].high,0.f),most(positive(b.z)-own[0].deep,0.f)};const f32 gap=size(out);if(gap<poleRound+.004f)on++;sunk=most(sunk,poleRound-gap);}
+  tipped=least(tipped,turn(s.pots[1].q,{0,1,0}).y);slid=most(slid,size(s.pots[1].by));far=most(far,size(s.pots[2].by));
+ }
+ std::printf("       box at %.1f: touched %d times and %.0f mm into it, a pot kicked %.2f m, up %.2f\n",-z,on,1000*sunk,slid,tipped);IS(down==1);lay+=on>20;IS(sunk<.02f);IS(slid>.15f);IS(far<.002f);IS(!s.moves||s.ticks<300);
+ }IS(lay>2);
+}
 TEST("course: a snapshot goes on as it did, and all builds agree"){
  const auto g=gates();Own o;std::vector<u8> kept;u64 first=0;
  for(i32 again=0;again<2;again++){u64 s=7;if(again)o.c.back(kept.data());

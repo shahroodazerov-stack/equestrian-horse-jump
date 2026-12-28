@@ -26,6 +26,13 @@ FencePlan planOf(const Gate&g);           // the fence that stands there, x to t
 struct Solid{const Fitted*of;i32 n;};
 constexpr i32 solidMost=12;
 
+// The pots and boxes that the florist has set down beside a fence. They have the weight of their earth: a pole that comes down on
+// one lies on it or tips it over, and so does a hoof. x to the right, z towards him who comes, half its sizes, its height and its turn.
+struct Pot{f32 x,z,wide,deep,high,turn;};
+struct Pots{const Pot*of;i32 n;};
+constexpr i32 potMost=12;
+constexpr f32 earth=900;                  // kg for a cubic metre of it with what grows there and air between. Judgement
+
 struct Ridden{f32 x,v,yaw,land;struct Foot{V3 at,up;f32 kg;}foot[4];};// at: x to the right of the plan, height over the ground under him, -v. up: the way up the bone
 Ridden ridden(const f32*s);               // from what the ridings write down in every tick
 struct Told{
@@ -39,9 +46,9 @@ struct Told{
 // What a picture and an ear need of a fence, in the space of the fence with z the way he jumps, which is how the page counts.
 struct Shown{
  static constexpr i32 rails=FencePlan::rails,wings=4,knocks=32;
- i32 gate,ticks,rail,moves,knock;         // gate -1: nobody is at a fence here. ticks: since it was begun, 1 in the first one. moves: 1 as long as a pole, a wing or a block is not at rest
+ i32 gate,ticks,rail,moves,knock,pot;         // gate -1: nobody is at a fence here. ticks: since it was begun, 1 in the first one. moves: 1 as long as a pole, a wing or a block is not at rest
  struct{V3 p;Quat q;}pose[rails];         // where its middle is, and how it is turned from lying along x
- struct{V3 by;Quat q;}wing[wings];        // left and right of the front, then of the back: how far its foot has slid from where it was put, and how it is turned from standing
+ struct{V3 by;Quat q;}wing[wings],pots[potMost];// left and right of the front, then of the back: how far its foot has slid from where it was put, and how it is turned from standing. Pots the same, in their order
  struct{f32 x,z,speed,kg;i32 what,with;}met[knocks];// with: another rail, 20 the ground, 21 a cup, 22 a wing, 23 a wall, from 30 on a leg
 };
 struct Course{
@@ -53,13 +60,13 @@ struct Course{
  bool make(Block&state,Block&scratch);
  void clear();
  usize keep(void*out)const;void back(const void*from);static usize keepMost();// keep() writes no more than keepMost()
- Told step(const Gate*g,i32 n,const Ridden&r,const Solid*solid=nullptr);
+ Told step(const Gate*g,i32 n,const Ridden&r,const Solid*solid=nullptr,const Pots*pots=nullptr);
  bool whole(i32 i)const{return !(h->fallen[i>>5]>>(i&31)&1);}
  void mend(i32 i);                        // the builders have put it up again
  i32 lost()const{i32 n=0;for(const World&W:w)n+=W.h->count.lost;return n;}// something had no room
  Shown shown(i32 k)const;                 // of place k, right after step()
  i32 slot(i32 gate)const{for(i32 k=0;k<most_;k++)if(h->one[k].gate==gate+1)return k;return none;}
 private:
- void begin(i32 k,const Gate&g,const Solid*solid);
+ void begin(i32 k,const Gate&g,const Solid*solid,const Pots*pots);
 };
 }
