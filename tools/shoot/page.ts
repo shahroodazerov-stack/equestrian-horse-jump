@@ -218,7 +218,7 @@ export async function open(canvas:HTMLCanvasElement){
   const light=view.scene.userData,lit=look?.[2]??1
   if(lit!==(light.rated??1)){light.exposure*=lit/(light.rated??1);light.rated=lit}
   // The horse carries itself as in this ride, where it knows how to.
-  const own=(view.actor as any).way;if(own&&!ask.feel)own.ride=run.rec
+  const own=(view.actor as any).way;if(own&&!ask.feel){own.ride=run.rec;run.seek(s[0]);own.footed=run.footing;own.crash=run.crash}
   // The face of the prize-giving: place, and seconds since the name fell. Place 0 is the winner in the hymn.
   if(ask.prize)view.actor.root.userData.mien=ask.prize[0]?prizeFace(ask.prize[1]+3,ask.prize[1],ask.prize[0],run.course.entry?.name??''):hymnFace(ask.prize[1],run.course.entry?.name??'');else delete view.actor.root.userData.mien
   // A still, however few frames it gathers.

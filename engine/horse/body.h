@@ -122,6 +122,7 @@ struct Body {
   f32 want[kMaxDofs] = {}, goes[kMaxDofs] = {};   // the joints as he wants them, and how fast they get there
   f32 tone = 1;                // 1 awake and strong, 0 limp
   f32 x = 0, z = 0;            // the way he follows
+  f32 yaw = 0, turns = 0;      // where that goes, and the turn he is in, rad/s: he comes into one more slowly than he is asked to
   f32 lags = 0;                // and how much slower than he means to
   f32 pace = 0;                // how fast he has gone of late, m/s along his way
   f32 dips = 0, rolls = 0;     // how far his nose and his right side have hung lower than they should, of late. He sets his feet there

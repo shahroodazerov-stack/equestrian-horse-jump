@@ -1,4 +1,4 @@
-// A real stumble and a real slip of riding 37. The rider goes with his weight, and not by leaps: his head, the farthest from what holds
+// A real stumble, a real slip and a real fall of riding 37. The rider goes with his weight, and not by leaps: his head, the farthest from what holds
 // him, is never braked as only a drawing can be. He stays with the horse, and the same ride shows him the same again.
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -13,9 +13,9 @@ import {ridden} from '../../tools/shoot/scripted'
 import type {Way} from '../../web/horse/reactions'
 setWorld(new WebAssembly.Module(readFileSync('public/world.wasm')));setEngine(new Engine(new WebAssembly.Module(readFileSync('public/engine.wasm'))))
 const model=await mare(false),version=37
-for(const {name,type,...ask} of [{name:'stumble',type:H.Stumble,land:203,seed:1,horse:3},{name:'slip',type:H.Slip,land:202,seed:5,horse:4}]){
- const run=ridden({rider:'good',version,...ask}),e=run.rec.events.find(e=>e.type===type)!,p=pair(model,0,run.course.mode,true,run.course),way=p.way as Way
- const to=type===H.Stumble?e.tick+300:run.rec.ticks+24
+for(const {name,type,...ask} of [{name:'stumble',type:H.Stumble,land:203,seed:1,horse:3},{name:'slip',type:H.Slip,land:202,seed:5,horse:4},{name:'fall',type:H.Stumble,land:205,seed:63,horse:3}]){
+ const run=ridden({rider:'good',version,...ask}),e=run.rec.events.findLast(e=>e.type===type)!,p=pair(model,0,run.course.mode,true,run.course),way=p.way as Way
+ const to=name==='fall'?run.rec.ticks+24:e.tick+300
  const film=(from=e.tick-30)=>{
   const at:Vector3[]=[],seat:Vector3[]=[],body:number[]=[],fell:boolean[]=[]
   for(let t=from;t<=to;t+=2){
@@ -35,7 +35,7 @@ for(const {name,type,...ask} of [{name:'stumble',type:H.Stumble,land:203,seed:1,
  assert.equal(most(one.body,()=>true),1);for(const part of [(b:number)=>b===1,(b:number)=>b>0&&b<1])assert.ok(most(head,part)<2*most(seat,part)+2)
  // The ride ends in the tick in which this one goes down, and after that only the clock goes on.
  // Does the horse go down from there, he goes on as he was, and does not sit up first. Two pictures before it and three after.
- if(type===H.Slip){const last=one.fell.indexOf(true);assert.ok(last>0&&last<one.fell.length-5,'this one ends in a fall');const [there,under]=[head,seat].map(l=>Math.max(...l.slice(last-3,last+3)));console.log(`into the fall: ${there.toFixed(1)} g, the saddle ${under.toFixed(1)}`);assert.ok(there<under+2)}
+ if(name==='fall'){const last=one.fell.indexOf(true);assert.ok(last>0&&last<one.fell.length-5,'this one ends in a fall');const [there,under]=[head,seat].map(l=>Math.max(...l.slice(last-3,last+3)));console.log(`into the fall: ${there.toFixed(1)} g, the saddle ${under.toFixed(1)}`);assert.ok(there<under+2)}
  // He stays in the saddle, and no farther off it than his legs let him. Also when somebody jumps to the middle of it.
  for(const {at,seat,fell} of [one,film(e.tick+90)])at.forEach((v,i)=>{const l=v.distanceTo(seat[i]);assert.ok(fell[i]||l>.3&&l<1.25,`his head is ${l.toFixed(2)} m from the saddle`)})
 }

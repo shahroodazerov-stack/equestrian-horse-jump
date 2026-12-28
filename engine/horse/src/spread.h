@@ -12,6 +12,7 @@ struct Bearer {
   Vec3 gives;                  // out
 };
 inline constexpr u32 kMostBearers = 16;
+inline constexpr u32 kAgrees = 12;  // times that they come to terms
 // `all` is the wanted force (v) and moment (w). Gives what is missing in the end.
-Spatial spread(Bearer* feet, u32 count, const Spatial& all, f32 weight, f32 tall, f32 softPush = 1, f32 softTurn = 1);
+Spatial spread(Bearer* on, u32 count, const Spatial& all, f32 weight, f32 tall, f32 softPush = 1, f32 softTurn = 1, u32 rounds = kAgrees);
 }  // namespace eq::horse

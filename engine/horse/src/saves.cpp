@@ -19,7 +19,7 @@ Order orderOf(Gait gait, f32 speed, f32 turn, f32 slope, f32 phase, i32 lead) {
 }
 }  // namespace
 
-void trips(Room& room, Save& s, const Anatomy& a, const Blow& blow) {
+void trips(Room& room, Save& s, const Anatomy& a, const Blow& blow, const Sits& sits) {
   s = {};
   s.treads.lies(blow.on, blow.wet), s.treads.studs = blow.studs, s.treads.slick[blow.leg] = blow.slides, s.slope = blow.slope, s.back = blow.back, s.leg = blow.leg, s.lead = blow.lead, s.ends = Ends::Open;
   enter(room, s.body, a, orderOf(blow.gait, blow.speed, blow.turn, blow.slope, blow.phase, blow.lead), 0, 0, s.treads.under({plane, &s, {}}));
@@ -27,6 +27,15 @@ void trips(Room& room, Save& s, const Anatomy& a, const Blow& blow) {
   const Vec3 spin = rotate(is.q, Vec3{1, 0, 0} * -blow.dives + Vec3{0, 0, -1} * blow.tips);
   for (int k = 0; k < 3; k++) is.speed[3 + k] += spin[k];
   s.pace = blow.speed;
+  // He sat there before the blow came: with the speed that the horse then had.
+  if (sits.there) {
+    s.rides = true, s.seat = sits.seat;
+    State before = is;
+    for (int k = 0; k < 3; k++) before.speed[3 + k] -= spin[k];
+    mount(s.rider, usualRider(), a, before, s.seat);
+    s.rider.tone = .35f + .65f * clamp(sits.well, 0.f, 1.f);
+    for (u32 k = 0; k < 2; k++) s.rider.foot[k] = sits.foot[k];
+  }
 }
 
 Ends saves(Room& room, Save& s, const Anatomy& a, const Goes& goes, f32 dt) {
@@ -37,7 +46,11 @@ Ends saves(Room& room, Save& s, const Anatomy& a, const Goes& goes, f32 dt) {
   o.yaw = s.yaw += o.turn * dt;
   const Hoof& h = b.hoof[s.leg];
   if (s.back > 0 && !h.down && h.since > .04f) o.knock[s.leg] = facing(s.yaw).on * -s.back, s.back = 0;
-  step(room, b, a, o, s.treads.under({plane, &s, {}}), dt);
+  if (goes.seat) s.seat = *goes.seat;
+  Up who{s.rider, usualRider(), s.seat};
+  const bool sat = s.rides && s.rider.on;
+  step(room, b, a, o, s.treads.under({plane, &s, {}}), dt, nullptr, sat ? &who : nullptr);
+  if (sat && !s.rider.on) s.off = dot(s.rider.state.p - b.state.p, rotate(b.state.q, {1, 0, 0})) < 0 ? -1.f : 1.f;
   if (h.down) s.treads.slick[s.leg] = max(s.treads.slick[s.leg] - dt, 0.f);
   const State& is = b.state;
   const Vec3 up = rotate(is.q, {0, 1, 0}), on = rotate(is.q, {0, 0, -1});

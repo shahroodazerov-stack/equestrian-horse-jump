@@ -50,10 +50,10 @@ function film(run:Ride,from:number,to:number){
  console.log(`stumble: his own body for ${(body.filter(b=>b>0).length/120).toFixed(2)} s, his nose goes ${(100*far).toFixed(1)} cm in a tick at the most`)
  assert.ok(far<.16)
 }
-// A hind foot slides away in a turn and this one is not saved: he goes down away from every fence. The ride is at its end, he is not.
+// He catches a toe and this one is not saved: he goes down away from every fence. The ride is at its end, he is not.
 {
- const run=ridden({rider:'good',seed:5,land:202,horse:4,version}),e=at(run,H.Solid);assert.equal(run.rec.result!.status,Ends.Unsafe);assert.equal(e.index,-1)
- const slip=at(run,H.Slip);assert.ok(e.tick>slip.tick&&e.tick<slip.tick+360);film(run,slip.tick-2,e.tick)
+ const run=ridden({rider:'good',seed:63,land:205,horse:3,version}),e=at(run,H.Solid);assert.equal(run.rec.result!.status,Ends.Unsafe);assert.equal(e.index,-1)
+ const blow=run.rec.events.findLast(q=>q.type===H.Stumble)!;assert.ok(e.tick>blow.tick&&e.tick<blow.tick+360);film(run,blow.tick-2,e.tick)
  run.seek(run.rec.ticks)
  const p=pair(model,0,run.course.mode,true,run.course),way=p.root.userData.way as Way,was=new Vector3(),v=new Vector3(),skin=skinOf(p,run);let deep=9,flat=9,far=0,up=0
  const end=run.rec.ticks
@@ -63,7 +63,7 @@ function film(run:Ride,from:number,to:number){
   if(t%10===0){const {low,high}=skin.reach();deep=Math.min(deep,low);flat=Math.min(flat,high)}
   if(way.falling&&way.falling.down===0&&t>end+240)up||=(t-end)/120
  }
- console.log(`fall: ${((e.tick-slip.tick)/120).toFixed(2)} s after the slip, lying his highest point is ${flat.toFixed(2)} m up and his lowest ${deep.toFixed(2)} m, his nose goes ${(100*far).toFixed(1)} cm in a tick, he stands after ${up?up.toFixed(1)+' s':'nothing'}`)
+ console.log(`fall: ${((e.tick-blow.tick)/120).toFixed(2)} s after the stumble, lying his highest point is ${flat.toFixed(2)} m up and his lowest ${deep.toFixed(2)} m, his nose goes ${(100*far).toFixed(1)} cm in a tick, he stands after ${up?up.toFixed(1)+' s':'nothing'}`)
  assert.ok(flat<1.1&&deep>-.25&&far<.2);assert.ok(up>0,'he stands again')
  // The falling rider asks where the horse was in every tick on the way down.
  const f=new Falls(run.course),h=new Horse(engine()!),root=new Object3D(),q={trunk:new Matrix4(),neck:new Matrix4(),head:new Matrix4(),hips:new Matrix4(),limbs:h.limbs.map(l=>l.map(()=>new Matrix4())),shoulders:h.shoulders.map(()=>new Vector3())}

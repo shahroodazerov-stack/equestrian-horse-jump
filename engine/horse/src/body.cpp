@@ -18,7 +18,7 @@ void place(Body& b, const Anatomy& a, f32 x, f32 z, f32 yaw, const Ground& g) {
   b.state = standing(a);
   const Turf t = g.at(x, z);
   b.state.p = {x, t.height + a.height, z};
-  b.state.q = Quat::around({0, 1, 0}, -yaw);
+  b.state.q = Quat::around({0, 1, 0}, -yaw), b.yaw = yaw;
   b.x = x, b.z = z;
   Work w{};
   place(a.model, b.state, w);
@@ -39,6 +39,8 @@ constexpr f32 kHurry = 1.1f;     // strides a second when he has to catch himsel
 constexpr f32 kRisen = .42f;       // m that his hind legs have lifted him when the last of them leaves the ground
 constexpr f32 kLandSees = .4f;     // over a fence he trusts the look ahead this much
 constexpr f32 kLandHurries = 1.3f; // and his hind legs come to the ground this much sooner
+constexpr f32 kLeansIn = 3.f;        // m/s3: how fast the pull of a turn grows on him, and
+constexpr f32 kCatchesUp = 2.6f;     // m/s2: how hard he turns at least to come round to where he should already look
 constexpr f32 kAnswers = .2f;  // how much of the difference his stride takes over when a foot lands at another time
 constexpr f32 kStep = .40f;  // seconds that a foot is in the air for a step at the halt
 static Pace change(Body& b, const Pace& to, Gait gait, f32 half, f32 dt, bool drawn) {
@@ -253,11 +255,17 @@ static void tick(Mind& mind, Body& b, const Anatomy& a, const Order& given, cons
 
   // 1. The gait, and where in its stride he is.
   Order o = given;
-  if (!drawn) {
+  if (drawn) b.yaw = o.yaw, b.turns = o.turn;
+  else {
     // Where he looks he comes to by turning, step by step. Nobody faces about on the spot.
     const Vec3 on = rotate(s.q, {0, 0, -1});
-    const f32 is = atan2(on.x, -on.z), most = o.wish.gait == Gait::Halt ? .22f : .7f, by = o.yaw - is, round = by - 2 * kPi * floor(by / (2 * kPi) + .5f);
-    if (abs(round) > most) o.yaw = is + clamp(round, -most, most);
+    const auto round = [](f32 by) { return by - 2 * kPi * floor(by / (2 * kPi) + .5f); };
+    const f32 is = atan2(on.x, -on.z), most = o.wish.gait == Gait::Halt ? .22f : .7f;
+    // Nor does anybody lie in a turn at once. He leans into it over a stride or two, is late in it, and then makes up for that.
+    const f32 fast = max(b.pace, 1.7f), tight = max(abs(o.turn), kCatchesUp / fast), wants = clamp(o.turn + 1.5f * round(o.yaw - b.yaw), -tight, tight);
+    b.turns += clamp(wants - b.turns, -kLeansIn / fast * dt, kLeansIn / fast * dt), b.yaw += b.turns * dt;
+    b.yaw = is + clamp(round(b.yaw - is), -most, most);
+    o.yaw = b.yaw, o.turn = b.turns;
     // Whoever only wants to stand feels himself how the hill goes.
     if (o.wish.gait == Gait::Halt && o.slope == 0) {
       const Turf t = g.at(s.p.x, s.p.z);
@@ -282,13 +290,13 @@ static void tick(Mind& mind, Body& b, const Anatomy& a, const Order& given, cons
     o.wish.gait = Gait::Canter, o.wish.lead = leap.lead, o.wish.speed = leap.speed, o.turn *= .3f;
     leap.t += dt;
   }
-  Pace to = paceOf(o.wish);
+  Pace asked = paceOf(o.wish);
   if (!drawn && !leaps && given.wish.gait == Gait::Halt && o.wish.gait != Gait::Halt) {
     // Whoever is pushed about where he would stand has no time for a slow walk: the next foot has to be there before he has fallen past it.
     const Vec3 slips{s.speed[0], 0, s.speed[2]};
-    to.rate = max(to.rate, lerp(to.rate, kHurry, clamp((length(slips) - .15f) / .45f, 0.f, 1.f)));
+    asked.rate = max(asked.rate, lerp(asked.rate, kHurry, clamp((length(slips) - .15f) / .45f, 0.f, 1.f)));
   }
-  pace = change(b, to, o.wish.gait, habit.change, dt, drawn);
+  pace = change(b, asked, o.wish.gait, habit.change, dt, drawn);
   for (u32 k = 0; k < kLegs; k++) pace.lift[k] *= habit.lift;
   const f32 tall = a.height + a.centre.y, v = abs(o.wish.speed);
   mind.orbit.work(pace, m.mass, a.inertia[0], tall, habit.inward);
@@ -316,7 +324,7 @@ static void tick(Mind& mind, Body& b, const Anatomy& a, const Order& given, cons
   mind.hand = {};
   place(m, s, w);
   // He knows what he carried a moment ago, and holds against it.
-  if (who) w.pushed[kChest] = who->rider.bears, w.pushed[kHead] = who->rider.reins, ready(mind.astride, who->rider, who->anatomy, a, s, w, who->seat, dt);
+  if (who) w.pushed[kChest] = who->rider.bears, w.pushed[kHead] = who->rider.reins, ready(mind.astride, who->rider, who->anatomy, a, s, w, who->seat, b.leap.part == Air::Push || b.leap.part == Air::Fly, dt);
   const Vec3 goes = speedAt(w, kChest, w.p[0]);
   if (!drawn) {
     b.lags = settle(b.lags, clamp(dot(flow - goes, face.on), -1.5f, 1.5f), habit.lagHalf, dt);
@@ -580,8 +588,8 @@ static void tick(Mind& mind, Body& b, const Anatomy& a, const Order& given, cons
   }
   // What his legs swing about in the air is in the first of the two, and what the whole of him needs over the stride in the other.
   if (bore) {
-    const Vec3 more = sum.v - all_.v, turn = sum.w - all_.w, nods = face.right * dot(turn, face.right), aside = face.right * dot(more, face.right);
-    all_.v += (more - aside) * trust + aside * leansOn, all_.w += nods * trust + (turn - nods) * leansOn;
+    const Vec3 more = sum.v - all_.v, turn = sum.w - all_.w, nods = face.right * dot(turn, face.right), sways = face.right * dot(more, face.right);
+    all_.v += (more - sways) * trust + sways * leansOn, all_.w += nods * trust + (turn - nods) * leansOn;
   }
   Spatial left = spread(bears, kLegs, all_, weight, tall, habit.softPush, habit.softTurn);
   left.v += Vec3{torque[0], torque[1], torque[2]} - all_.v, left.w += Vec3{torque[3], torque[4], torque[5]} - all_.w;
@@ -656,7 +664,7 @@ void take(Body& b, const Anatomy& a, const State& now, f32 tips) {
   b.state = now;
   b.gait = Gait::Canter, b.square = false;
   const Vec3 on = rotate(now.q, {0, 0, -1}), goes{now.speed[0], now.speed[1], now.speed[2]};
-  b.x = now.p.x, b.z = now.p.z, b.pace = on.x * goes.x + on.z * goes.z;
+  b.x = now.p.x, b.z = now.p.z, b.yaw = atan2(on.x, -on.z), b.pace = on.x * goes.x + on.z * goes.z;
   for (u32 d = 6; d < a.model.dofs; d++) b.want[d] = now.angle[d];
   for (u32 i = 1; i < a.model.links; i++) {
     if (a.model.link[i].joint != Joint::Ball) continue;

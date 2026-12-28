@@ -13,7 +13,7 @@ struct Astride {
   Spatial took, tookHead;      // on the chest and on the head of the horse, about the root of his trunk
   u32 n = 0;
 };
-void ready(Astride& w, Rider& r, const RiderAnatomy& a, const Anatomy& horse, const State& h, const Work& on, const Seat& seat, f32 dt);
+void ready(Astride& w, Rider& r, const RiderAnatomy& a, const Anatomy& horse, const State& h, const Work& on, const Seat& seat, bool leaps, f32 dt);
 void bind(Astride& w, Rider& r, const RiderAnatomy& a, const Anatomy& horse, Solver& s, u32 tree, const Work& on);
 void after(Astride& w, Rider& r, const RiderAnatomy& a, const Solver& s, const Work& on, f32 share);
 }  // namespace eq::horse
