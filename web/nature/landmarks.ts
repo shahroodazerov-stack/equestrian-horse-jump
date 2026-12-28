@@ -11,7 +11,7 @@ import {sow,type Kind} from '../flora'
 import {cast,roster,type Person} from '../crowd'
 import {plainShape,shapeFrom,type Shape} from '../engine/kept'
 import {fencesOf} from './drafts'
-import {welded} from '../engine/weld'
+import {joinCorners} from '../view/corners'
 import {Kit,L,type C} from '../wild-houses'
 import {crafted,solidOf,withSolid} from './crafted'
 import {relief,type Relief} from '../wild-relief'
@@ -115,7 +115,7 @@ export function landmarks(root:T.Group,r:Relief,low:boolean){
 export const fencesThere=({c,low,props}:{c:Course,low:boolean,props?:Told})=>{tellProps(props);return drafted(relief(c)!,low)}
 function drafted(r:Relief,low:boolean):FenceDraft{
  const {c}=r,colours=beds[c.land!]??beds.autumn,banners:Banner[]=[],out:FenceDraft={bodies:[],props:[],beds:[],people:[],desks:[],banners},{bodies,props,beds:sown,people:here}=out
- const body=(name:string,k:Kit,far:number,lit=true):Body=>({name,shape:plainShape(welded(withSolid(k))),far,lit})
+ const body=(name:string,k:Kit,far:number,lit=true):Body=>{const g=withSolid(k);joinCorners(g);return {name,shape:plainShape(g),far,lit}}
  for(const g of c.g){
   // One landmark for a question. Its other elements and the longer way get a frame each, in the same mesh.
   const idea=ideaOf(c,g);if(!idea||g===c.g.at(-1)||g.alt||g.part>1)continue

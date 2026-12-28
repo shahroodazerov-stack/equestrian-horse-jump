@@ -7,6 +7,7 @@
 // cells in view are listed, each no longer than its distance asks: a tenth of
 // what a whole ring would draw. The colour is worked out with the same noise as
 // the ground below, see wild-ground.ts, so that blades and ground agree.
+import {firstRows} from '../view/first-rows'
 import * as T from 'three'
 import {rand} from '../mesh'
 import {bendAt} from '../turf'
@@ -326,7 +327,7 @@ reflectedLight.indirectDiffuse*=mix(vec3(1.),vec3(1.42,1.,.46),clamp((1.-air_.y)
    const target=gl.getRenderTarget(),tall=target?target.height:gl.domElement.height;pix.value=2/(c.projectionMatrix.elements[5]*Math.max(tall,1))
    see.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse);if(full&&was.equals(see))return
    was.copy(see);const n=inSight(ring,cells,r,see,c.matrixWorld.elements[12],c.matrixWorld.elements[14],data,quick)
-   geo.instanceCount=n;full=1;roots.clearUpdateRanges();for(let i=0;i<n;i+=wide_)roots.addUpdateRange(4*i,4*Math.min(wide_,n-i));roots.needsUpdate=n>0
+   geo.instanceCount=n;full=1;if(n)firstRows(gl,roots,Math.ceil(n/wide_),most/wide_)
   }
   mat.addEventListener('dispose',()=>{roots.dispose();quick?.free();quick=undefined})
   sc.add(m);meshes.push(m)

@@ -3,6 +3,7 @@
 // about to fall and those that have, and over the edge, never in one line, the grass and the ferns that no longer have any
 // ground. It is drawn in lengths of eight metres, each in three forms (batch.ts), all of a land in one call.
 import * as T from 'three'
+import {shadowOnly} from '../view/shadow-only'
 import {Kit,L,houseMaterial,type C,type P} from '../wild-houses'
 import {noise,relief,smooth,type Relief} from '../wild-relief'
 import type {Course} from '../../content/courses'
@@ -17,7 +18,7 @@ import {growStems,type Spot} from './stems'
 import {clearOf,roomsOf,sidesOf,type Room} from './rooms'
 import {shadeFirst} from '../cells'
 import {plainShape,shapeFrom,type Shape} from '../engine/kept'
-import {welded} from '../engine/weld'
+import {joinCorners} from '../view/corners'
 import {bankOf} from './drafts'
 
 const {abs,sin,cos,min,max,hypot,floor,exp,round}=Math
@@ -51,7 +52,7 @@ const throws=6
 export function bank(root:T.Object3D,r:Relief,o:Room,no:number,clear:(x:number,v:number)=>number,clock:T.IUniform<number>,low:boolean,pieces:Pieces){
  const d=bankOf(r.c,low,no)??drafted(r,o,no,clear,low),yard=yardOf(r,low)
  for(const f of d.faces)pieces.put(pieces.shape(f.forms.map(({shape,to})=>({g:shapeFrom(shape),to}))),new T.Matrix4().setPosition(...f.at))
- for(const s of d.shades){const e=new T.InstancedMesh(shapeFrom(s),shade(),1);e.setMatrixAt(0,new T.Matrix4());e.name='Bank '+no+' · shade';e.castShadow=true;e.userData.castFar=true;e.computeBoundingSphere();e.onBeforeRender=()=>{e.count=0};e.onBeforeShadow=()=>{e.count=1};shadeFirst(e);root.add(e)}
+ for(const s of d.shades){const e=new T.InstancedMesh(shapeFrom(s),shade(),1);e.setMatrixAt(0,new T.Matrix4());e.name='Bank '+no+' · shade';e.castShadow=true;e.userData.castFar=true;e.computeBoundingSphere();e.onBeforeRender=()=>{e.count=0};shadowOnly(e);e.onBeforeShadow=()=>{e.count=1};shadeFirst(e);root.add(e)}
  for(const [x,y,z,size,dice,dye,flat] of d.stones){let i=0;yard.loose(x,y,z,size,()=>{if(i===throws)throw Error('A stone throws more often than it did');return dice[i++]},dye,flat)}
  if(d.roots){const g=shapeFrom(d.roots);g.computeBoundingSphere();const e=new T.Mesh(g,houseMaterial(0));e.name='Roots in the bank '+no;e.receiveShadow=true;e.castShadow=false;e.userData.far=low?40:80;root.add(e)}
  if(d.lip.length)growStems(root,'lip',d.lip,clock,low,'Turf over the bank')
@@ -135,7 +136,8 @@ function drafted(r:Relief,o:Room,no:number,clear:(x:number,v:number)=>number,low
    one(m,7.7,(.011+.026*q()*q())*(o.roots&&!sandy?1.35:1),sandy?1.0+1.4*q():3+4*q(),(q()-.5)*(sandy?.6:1.9),sandy?1:2)}
   if(!low)for(let m=m0+4;m<m1-4;m+=.16*(.3+1.4*q())){const H=tall(m);if(H<.5||noise(m*.55,side*9+no)<(sandy?.38:.42)||fallAt(m)>.4)continue;const a=point(m,7.75),l=min(H*.55,(.12+.50*q()*q())*(sandy?1.5:1)),w=(q()-.5)*.10,z=(q()-.5)*.10;limb(k,[a,[a[0]+w*.4,a[1]-l*.45,a[2]+z*.4],[a[0]+w,a[1]-l,a[2]+z]],.0045+.004*q(),.0015,3,mix3(bark,deep,q()),0,L.plain)}
  }
- return {faces,shades,stones,lip,ferns,tufts,...k.p.length?{roots:plainShape(welded(k.geometry()))}:{}}
+ if(!k.p.length)return {faces,shades,stones,lip,ferns,tufts}
+ const roots=k.geometry();joinCorners(roots);return {faces,shades,stones,lip,ferns,tufts,roots:plainShape(roots)}
 }
 let dark:T.Material|undefined
 const shade=()=>dark??=new T.MeshLambertMaterial({side:T.DoubleSide,name:'Shade'})

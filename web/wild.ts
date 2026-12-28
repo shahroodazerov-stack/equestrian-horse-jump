@@ -22,6 +22,7 @@ import {rigFor,loadPlate,plate as skyPlate} from './photo-sky'
 import {loadPeaks,peaks,ranged} from './wild-peaks'
 import {sight} from './cells'
 import {gatherPlaces} from './venue/gather'
+import {joinPlace} from './view/corners'
 import {roster} from './crowd'
 import {runner} from './view/passing'
 import {fromTable,ofLand,tableOf} from './nature/of-land'
@@ -546,7 +547,7 @@ export function* wildLand(sc:T.Scene,c:Course,low:boolean){
  yield
  const flushed=resting(root,r,clock,low,[...homes.keep,...meadows.map(m=>({x:m.x,v:m.v,r:15}))],near.perches),herd=mares(root,r,stud,clock,low);yield;const moment=own?.raise({root,r,way:wayOf(r),sun,key,sky:rig.sky,clock,low});const others=also.map(o=>o.raise({root,r,way:wayOf(r),sun,key,sky:rig.sky,clock,low}));root.userData.moment=moment??herd?.moment;root.userData.band=herd?.moment;life.roam(V(c.spawn[0],2,-c.spawn[1]));herd?.roam(V(c.spawn[0],2,-c.spawn[1]))
  const litter=({autumn:'leaves',blossom:'petals',jungle:'litter',heather:'litter'} as const)[c.land as 'autumn'],kick=litter&&kickUp(root,litter,(x,v)=>r.height(x,v),sun,key,rig.sky,clock,low)
- yield;tiles.join()
+ yield;tiles.join();yield* joinPlace(root)
  // While each thing is still a mesh of its own: where the lens beside him has to go round it (web/view/passing.ts).
  // The plants beside the way (nature/company.ts) lie in one batch, so their places are told: each one mass, as a shrub is.
  runner(root,c,[...plan,...beside(r,low)],roster)
