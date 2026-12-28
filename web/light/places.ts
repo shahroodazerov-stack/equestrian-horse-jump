@@ -91,7 +91,8 @@ export const spots:Record<string,Spot>={
  // Halls that are built as they really are have their own lamps and the paint of their own sand, both measured from
  // photographs of the evening through the plain film: nothing goes over them (web/arena/real/rig.ts).
  bercy:{plate:5,sand:[1,1,1]},
- palexpo:{plate:5,sand:[1,1,1]},
+ // (Palexpo: the sand is as light as on 0014 and 0024, a third darker than a white fence.)
+ palexpo:{plate:5,sand:[.80,.80,.785]},
  // Half past four on a Saturday in August, in the fourth dry week, when the Grand Prix is ridden. There is no cloud, but no blue
  // either: the sky over Chelsea is white with haze down to the roofs. The sun stands ahead on the right over the river, so the
  // fronts of the hospital lie in open shade and one long side of its court is lit.
