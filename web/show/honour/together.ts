@@ -1,9 +1,10 @@
 // The end of the lap. Whoever is in front has waited, the others come up beside him, and they
 // greet the stand together: that is the last picture of the evening. It begins with a cut, so they
 // are where the ring has room for it. Pure geometry, tried on every course.
-import type {Course} from '../../../content/courses'
+import type {Course,P} from '../../../content/courses'
 import {free,open} from '../ground'
 import type {At} from '../replay/stock'
+import {straightened,type Emptied} from './crew'
 import {along,stride,type Lane} from './place'
 const {sin,cos,tan,min,max,abs,hypot,atan,atan2,PI}=Math
 // Metres from one horse to the one beside him, and how much free ground there has to be round each.
@@ -32,15 +33,22 @@ export const company=(mine:number,all:number):number[]=>all<2?[]:mine===0?[1,0]:
 // ring is narrow it has to stay nearer.
 export type Spot={at:number,inside:number}
 export function place(c:Course,l:Lane,n:number):Spot|undefined{
- const last=l.way.length*stride-needs-ahead-3,spot=(d:number,k:number)=>{const {p,yaw}=along(l.way,d);return [p[0]-k*cos(yaw),p[1]+k*sin(yaw)] as const}
- const fits=(from:number,inside:number)=>{
-  // In a bend the one outside would have to run, and the one inside to stand.
-  const yaw=along(l.way,from).yaw;for(let d=from;d<=from+needs+ahead;d+=3)if(abs(sin(along(l.way,d).yaw-yaw))>.12)return false
-  for(let d=from-late;d<=from+needs+2;d+=1)for(let k=1;k<n;k++){const p=spot(d,k*apart);if(free(c,p[0],p[1])<wants)return false}
-  for(let d=from-1;d<=from+needs+1;d+=.5){const [x,v]=spot(d+ahead,(n-1)*apart+inside),p=spot(d,(n-1)*apart/2);if(free(c,x,v)<.55||!(open(c,[x,tall,-v],[p[0],1.9,-p[1]])>.05))return false}
-  return true
- }
- for(const inside of [1.8,.9])for(let at=late+follows*2+1;at<last;at+=2)if(fits(at,inside))return {at,inside}
+ const last=end(l);for(const inside of [1.8,.9])for(let at=first;at<last;at+=2)if(fits(c,l,n,at,inside))return {at,inside}
+}
+const first=late+follows*2+1,end=(l:Lane)=>l.way.length*stride-needs-ahead-3,spot=(l:Lane,d:number,k:number):P=>{const {p,yaw}=along(l.way,d);return [p[0]-k*cos(yaw),p[1]+k*sin(yaw)]}
+// In a bend the one outside would have to run, and the one inside to stand. Only the last metres may begin to turn,
+// where the lens is already: many a real ring has no more than fifty metres that are straight.
+const level=(l:Lane,from:number)=>{const yaw=along(l.way,from).yaw;for(let d=from;d<=from+needs+ahead;d+=3)if(abs(sin(along(l.way,d).yaw-yaw))>(d<from+needs-4?.12:.34))return false;return true}
+const fits=(c:Course,l:Lane,n:number,from:number,inside:number)=>{
+ if(!level(l,from))return false
+ for(let d=from-late;d<=from+needs+2;d+=1)for(let k=1;k<n;k++){const p=spot(l,d,k*apart);if(free(c,p[0],p[1])<wants)return false}
+ for(let d=from-1;d<=from+needs+1;d+=.5){const [x,v]=spot(l,d+ahead,(n-1)*apart+inside),p=spot(l,d,(n-1)*apart/2);if(free(c,x,v)<.55||!(open(c,[x,tall,-v],[p[0],1.9,-p[1]])>.05))return false}
+ return true
+}
+// The same where the fences of the class stand in the way: the crew takes away as few of them as it can.
+export function made(c:Course,e:Emptied,l:Lane,n:number):{crew:Emptied,spot:Spot}|undefined{
+ const all:{at:number,all:P[]}[]=[];for(let at=first;at<end(l);at+=4)if(level(l,at)){const q:P[]=[];for(let d=at-late;d<=at+needs+2;d+=2)for(let k=0;k<n;k++)q.push(spot(l,d,k*apart));for(let d=at-1;d<=at+needs+1;d+=2)q.push(spot(l,d+ahead,(n-1)*apart+.9));all.push({at,all:q})}
+ return straightened(c,e,all,(course,at)=>[1.8,.9].map(inside=>fits(course,l,n,at,inside)?{at,inside}:undefined).find(q=>q))
 }
 // The lens goes along before them, so many metres ahead and up.
 const ahead=7.4,tall=1.8
