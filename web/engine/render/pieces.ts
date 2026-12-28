@@ -94,6 +94,8 @@ const row=(a:T.BufferAttribute|T.InterleavedBufferAttribute):Row=>{
  const i=a as T.InterleavedBufferAttribute,own=!i.isInterleavedBufferAttribute
  return {array:(own?(a as T.BufferAttribute).array:i.data.array) as Row['array'],size:Math.min(4,a.itemSize),from:own?0:i.offset,step:own?a.itemSize:i.data.stride,scale:a.normalized?1/largest(own?(a as T.BufferAttribute).array:i.data.array):1}
 }
+// A view into the file that a place came in would take the whole file along to the other core.
+const alone=(r:Row):Row=>r.array.byteLength<r.array.buffer.byteLength*.9?{...r,array:r.array.slice()}:r
 // Leaves move in the wind and may not vanish one by one, or a hedge gets thin with distance.
 const leafy=(g:T.BufferGeometry,m:T.Material)=>'leaf' in g.attributes||m.alphaTest>0||m.alphaToCoverage||m.alphaHash
 // What of the list is drawn. Behind it may lie another one for the shadows (web/arena/glance.ts), which has its own ways.
@@ -114,12 +116,14 @@ let core:Worker|undefined|null,number=0,pause:ReturnType<typeof setTimeout>|unde
 // Its memory has grown to what the heaviest mesh took. Nobody needs it during a ride.
 const rest=()=>{clearTimeout(pause);pause=setTimeout(()=>{if(core&&!waiting.size){core.terminate();core=undefined}},4000)}
 const waiting=new Map<number,(f:never)=>void>(),known=new WeakMap<T.BufferGeometry,Pieces|'coming'>(),users=new WeakMap<T.BufferGeometry,Set<T.Mesh>>()
-const close=()=>{core?.terminate();core=null;waiting.clear()}
+// One at a time: what is sent is a copy, and copies of a whole countryside at once are more than a small computer has.
+const next:(()=>void)[]=[]
+const close=()=>{core?.terminate();core=null;waiting.clear();next.length=0}
 function worker(){
  if(core!==undefined)return core??undefined
  try{
   core=new Worker(new URL('./pieces-core.ts',import.meta.url),{type:'module'})
-  core.onmessage=({data}:MessageEvent<Fine|Shaded>)=>{const f=waiting.get(data.id);waiting.delete(data.id);f?.(data as never);if(!waiting.size)rest()}
+  core.onmessage=({data}:MessageEvent<Fine|Shaded>)=>{const f=waiting.get(data.id);waiting.delete(data.id);f?.(data as never);if(next.length)next.shift()!();else if(!waiting.size)rest()}
   core.onerror=e=>{e.preventDefault();console.warn('Detail: '+e.message);close()}
   core.postMessage(new URL('./engine.wasm',document.baseURI).href)
  }catch{core=null}
@@ -129,7 +133,7 @@ const ready:(()=>void)[]=[]
 // The card gets the new index of one mesh with each picture, so none of them has to wait for all.
 export function settle(){ready.shift()?.()}
 // All of it at once and here: for a photograph, where nobody rides.
-export async function settled(){while(waiting.size&&core)await new Promise(r=>setTimeout(r,50));while(ready.length)settle()}
+export async function settled(){while((waiting.size||next.length)&&core)await new Promise(r=>setTimeout(r,50));while(ready.length)settle()}
 export const report={meshes:0,waiting:0,triangles:0,ms:0,failed:0}
 // What stands in the way of the lamps of a place (web/engine/render/lamps.ts). `then` is called between two pictures, or never.
 export function shadeLamps(job:Omit<Shade,'id'>,then:(rows:Float32Array,open:number)=>void){
@@ -146,28 +150,32 @@ export function refine(root:T.Object3D){
   const g=o.geometry as T.BufferGeometry,m=o.material as T.Material,had=known.get(g)
   if(had instanceof Pieces){o.pieces=had;continue}
   let all=users.get(g);if(!all)users.set(g,all=new Set());all.add(o);if(had)continue
-  const to=worker();if(!to)return
+  if(!worker())return
   const bends=o instanceof T.SkinnedMesh
   const {position,normal,uv,skinIndex:_,...others}=g.attributes as Record<string,T.BufferAttribute|T.InterleavedBufferAttribute>,more:Row[]=[]
   // How a corner bends stays its own whatever is drawn of the mesh, and between two corners it hardly changes.
   let room=15;for(const [k,a] of Object.entries(others)){if(bends&&/^(_|rest$|tangent$|skinWeight$)/.test(k))continue;const r=row(a);if(r.size>room)continue;room-=r.size;more.push(r)}
   // A normal may bring a fourth number of its own.
   if(normal?.itemSize===4&&room){const r=row(normal);r.from+=3;r.size=1;more.push(r)}
-  const leaves=leafy(g,m),id=++number,was=versions(g),job:Heavy={id,count:position.count,position:{...row(position),size:3},normal:normal&&{...row(normal),size:3},uv:uv&&{...row(uv),size:2},more,index:g.index?(g.index.array as Uint32Array).slice(...drawnOf(g)):undefined,prune:!leaves}
   known.set(g,'coming');report.waiting++
   let dropped=false;const gone=()=>{dropped=true;const p=known.get(g);if(p instanceof Pieces)p.free();known.delete(g)}
   g.addEventListener('dispose',gone)
-  waiting.set(id,(f:Fine)=>{
-   report.waiting--
-   if(dropped)return
-   if(f.failed!==undefined){report.failed++;console.warn(`Detail of ${o.name||'a mesh'}: ${f.failed}`);return}
-   const now=versions(g);if(now.index!==was.index||!(o instanceof T.SkinnedMesh)&&now.position!==was.position)return
-   ready.push(()=>{
+  const send=()=>{
+   if(dropped){report.waiting--;if(next.length)next.shift()!();else if(!waiting.size)rest();return}
+   const leaves=leafy(g,m),id=++number,was=versions(g),job:Heavy={id,count:position.count,position:{...alone(row(position)),size:3},normal:normal&&{...alone(row(normal)),size:3},uv:uv&&{...alone(row(uv)),size:2},more:more.map(alone),index:g.index?(g.index.array as Uint32Array).slice(...drawnOf(g)):undefined,prune:!leaves}
+   waiting.set(id,(f:Fine)=>{
+    report.waiting--
     if(dropped)return
-    const pieces=new Pieces(g,f,leaves?.25:0);if(o instanceof T.SkinnedMesh)pieces.measure(o);known.set(g,pieces);for(const q of all)q.pieces=pieces
-    report.meshes++;report.triangles+=f.report.triangles;report.ms+=f.report.ms
+    if(f.failed!==undefined){report.failed++;console.warn(`Detail of ${o.name||'a mesh'}: ${f.failed}`);return}
+    const now=versions(g);if(now.index!==was.index||!(o instanceof T.SkinnedMesh)&&now.position!==was.position)return
+    ready.push(()=>{
+     if(dropped)return
+     const pieces=new Pieces(g,f,leaves?.25:0);if(o instanceof T.SkinnedMesh)pieces.measure(o);known.set(g,pieces);for(const q of all)q.pieces=pieces
+     report.meshes++;report.triangles+=f.report.triangles;report.ms+=f.report.ms
+    })
    })
-  })
-  to.postMessage(job)
+   core?.postMessage(job,job.index?[job.index.buffer as ArrayBuffer]:[])
+  }
+  if(waiting.size)next.push(send);else send()
  }
 }
