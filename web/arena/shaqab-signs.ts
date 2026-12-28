@@ -61,7 +61,8 @@ const pieces=(c:C,w:number,h:number)=>{
  {const X=10.6,Y=2.6,R=1.25;rect(c,'#0d1018',9.2,1.2,2.8,2.8);c.fillStyle='#f4f3ee';c.beginPath();c.arc(X,Y,R,0,7);c.fill();c.strokeStyle='#17191f';for(let i=0;i<12;i++){const a=i*Math.PI/6;c.lineWidth=i%3?.05:.11;c.beginPath();c.moveTo(X+R*.80*Math.sin(a),Y-R*.80*Math.cos(a));c.lineTo(X+R*.93*Math.sin(a),Y-R*.93*Math.cos(a));c.stroke()}for(const [t,l,b] of [[9.25/12,.52,.11],[.25,.78,.075]]){c.lineWidth=b;c.beginPath();c.moveTo(X,Y);c.lineTo(X+R*l*Math.sin(t*2*Math.PI),Y-R*l*Math.cos(t*2*Math.PI));c.stroke()}}
  // The front of the boxes: violet with the word in it, small.
  rect(c,'#4b2a86',14,0,10,1.0);say(c,'AL SHAQAB',16.2,.62,.34,{weight:650,gap:.04});say(c,'الشقب',21.4,.66,.42,{face:arabic,weight:600})
- rect(c,'#e9e7e1',14,1.1,10,1.4);say(c,'AL SHAQAB',19.3,2.02,.62,{weight:650,gap:.09,colour:'#4a3b32'});mark(c,16.1,2.10,.95,'#7a1537')
+ // Letters and mark fixed straight on the white front: nothing between them, so one sees the wall there.
+ c.clearRect(14,1.1,10,1.4);say(c,'AL SHAQAB',19.6,2.02,.60,{weight:650,gap:.09,colour:'#4a3b32'});mark(c,16.1,2.10,1.15,'#7a1537')
  // The white wall between the tables and the walk: stars cut out of it, with the light behind them.
  rect(c,'#dcd9d2',14,2.6,10,1.4);{c.fillStyle='#8d8579';for(let i=0;i<13;i++)for(let j=0;j<2;j++){const t=Math.abs(i-6)/6,s=.23*(1-.55*t);if((i*3+j*5)%7===2)continue;const x=14.55+i*.74+(j?.37:0),y=3.0+j*.52;for(const q of [0,Math.PI/4]){c.save();c.translate(x,y);c.rotate(q);c.fillRect(-s/2,-s/2,s,s);c.restore()}}}
  // A cold case of cakes, and what is written up over the bar.
@@ -80,5 +81,5 @@ export function pictures(list:readonly Sign[]){
   for(const [i,j] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){p.push(a[0]+(q[0]-a[0])*i,y+h*j,a[1]+(q[1]-a[1])*i);uv.push(u0+(u1-u0)*i,v0+(v1-v0)*j);c.push(gain,gain,gain)}}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('color',new T.Float32BufferAttribute(c,3))
  const map=canvasTexture(2048,256,x=>pieces(x,2048,256));map.anisotropy=8
- const m=new T.Mesh(g,new T.MeshBasicMaterial({map,vertexColors:true,side:T.DoubleSide,fog:false}));m.name='Signs';m.material.userData.emitter=true;m.userData.whole=true;return m
+ const m=new T.Mesh(g,new T.MeshBasicMaterial({map,vertexColors:true,side:T.DoubleSide,fog:false,alphaTest:.45}));m.name='Signs';m.material.userData.emitter=true;m.userData.whole=true;return m
 }

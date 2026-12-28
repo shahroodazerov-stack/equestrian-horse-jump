@@ -1,6 +1,6 @@
 // The right side of the ring at Al Shaqab, where the lounges are: a walk of grey pavers behind the boards with a low
 // white terrace on it, full of tables; ten rows and more of seats; and over the last of them three white frames like
-// screens of old television sets, each two floors of glass high. And the long house at the far end.
+// screens of old television sets, each two floors of glass high. The house at the far end is in shaqab-long.ts.
 // Everything was measured on photographs: arenas/real/doha/venue.md.
 import * as T from 'three'
 import {rand} from '../mesh'
@@ -86,8 +86,18 @@ export function lounges(s:Stage,b:Body,g:Glow){
  for(const [z0,z1] of [[-49,-21],[10,38.6]] as const)g.quad([[W+3.9,foot-.95,z0],[W+3.9,foot-.95,z1],[W+3.9,foot-.12,z1],[W+3.9,foot-.12,z0]],[[1.05,.42,.09],[1.05,.42,.09],[.42,.15,.03],[.42,.15,.03]])
  if(!low)for(let z=-52;z<43;z+=3.4)g.quad([[front+2.2,foot-.07,z],[front+2.42,foot-.07,z],[front+2.42,foot-.07,z+.22],[front+2.2,foot-.07,z+.22]],[[1.6,1.1,.6]])
  for(const z of [-48.6,-17.9,-6,7.6,38.2])b.pipe(shell,[[front+3.4,0,z],[front+3.4,foot,z]],.62,low?8:14)
- // At both ends of the house a net of glass and dark steel slopes down to the ground.
- for(const [z,s] of [[-56.4,-1],[46,1]] as const){const p=(x:number,t:number):P3=>[x,21.5*(1-t)+.2,z+s*(1+11.2*t)],st=paint('steel',0xc3c7c8),n=low?5:11;b.leaf(paint('glass',0x56646a),p(54.6,0),p(74,0),p(74,1),p(54.6,1));for(let i=0;i<=n;i++)b.bar(st,[p(54.5,i/n)[0],p(54.5,i/n)[1],p(54.5,i/n)[2]],p(74,i/n),.09,.14,false);for(let i=0;i<(low?4:9);i++)b.bar(st,p(54.5+i*2.4,0),p(54.5+i*2.4,1),.09,.14,false);b.leaf(paint('stone',0xc6b394),[52,0,z+s*1],[52,4.2,z+s*1],[52,4.2,z+s*9],[52,0,z+s*9]);b.leaf(paint('stone',0xc6b394),[52,4.2,z+s*1],[60,4.2,z+s*1],[60,4.2,z+s*9],[52,4.2,z+s*9])}
+ // At both ends of the house a net of steel tubes slopes down to the ground, glass behind it. A stair is lit behind the
+ // glass (0546): warm low down, grey-green further up, and dark where a landing crosses.
+ for(const [z,s] of [[-56.4,-1],[46,1]] as const){
+  const p=(x:number,t:number,o=0):P3=>[x,21.5*(1-t)+.2-o*.46,z+s*(1+11.2*t)-s*o*.89],st=paint('steel',0xa7acab),n=low?5:11,X0=54.6,X1=74,w=low?6:12
+  const light=(x:number,t:number):P3=>{const h=21.5*(1-t),storey=h/4.3-Math.floor(h/4.3),u=(x-X0)/(X1-X0),k=(.16+.84*Math.exp(-((u-.42)**2)/.06))*(storey<.16?.25:.55+.45*storey)*(.35+.65*t);return [.115*k+.004,.098*k+.006,.062*k+.006]}
+  for(let i=0;i<w;i++)for(let j=0;j<(low?10:30);j++){const m=low?10:30,a=X0+(X1-X0)*i/w,c=X0+(X1-X0)*(i+1)/w,t=j/m,q=(j+1)/m;g.quad([p(a,t,-.5),p(c,t,-.5),p(c,q,-.5),p(a,q,-.5)],[light(a,t),light(c,t),light(c,q),light(a,q)])}
+  for(let i=0;i<=n;i++)b.bar(st,p(X0-.1,i/n),p(X1,i/n),.08,.12,false)
+  for(let i=0;i<(low?5:9);i++){const x=X0-.1+i*(low?4.85:2.42);b.bar(st,p(x,0),p(x,1),.08,.12,false)}
+  // The tubes that carry it cross each other behind the glazing bars.
+  if(!low)for(let i=-3;i<8;i++)for(const e of [0,1]){const k=(t:number)=>X0+(X1-X0)*(i+(e?1-t:t)*3.4)/7.4,cut:number[]=[];for(let q=0;q<=20;q++){const t=q/20;if(k(t)>=X0&&k(t)<=X1)cut.push(t)}if(cut.length>1)b.bar(st,p(k(cut[0]),cut[0],-.22),p(k(cut.at(-1)!),cut.at(-1)!,-.22),.13,.13,false)}
+  b.leaf(paint('stone',0xc6b394),[52,0,z+s*1],[52,4.2,z+s*1],[52,4.2,z+s*9],[52,0,z+s*9]);b.leaf(paint('stone',0xc6b394),[52,4.2,z+s*1],[60,4.2,z+s*1],[60,4.2,z+s*9],[52,4.2,z+s*9])
+ }
  return {lamps,panes}
 }
 // The glass itself, one draw: thin, a little green, with the lamps of the other side in it.
@@ -168,21 +178,4 @@ export function walk(s:Stage,b:Body,g:Glow,put:Put){
  // At the rail beyond the terrace they stand two deep.
  for(let i=0;i<34;i++){const z=i<14?-47.5-8.5*r():44+12*r();guest(40.75+.8*r(),.012,z,-PI/2+.4*(r()-.5),1.04,false)}
  return steel
-}
-// ---- The long house at the far end: a flat white roof on clay-red posts, warm light, a terrace with sofas
-export function longhouse(s:Stage,b:Body,g:Glow,put:Put){
- const {low}=s,{r,guest}=guests(s,2207),x0=-19,x1=37,z0=-83,z1=-67.8,y=.75,clay=paint('render',0xa4532f),white=paint('render',0xdcd9d1),floor=paint('timber',0x9c8a72),dark=paint('render',0x1c1a1b),sofa=paint('canvas',0xe6dfd2),glass=paint('glass',0x5e7478)
- b.slab(floor,(x0+x1)/2,y/2,(z0+z1)/2,x1-x0,y,z1-z0,'b',[1,0,0]);b.slab(dark,(x0+x1)/2,y*.5,z1+.02,x1-x0,y*.8,.04)
- // The roof: a deep front that steps down twice towards the seats, and a ceiling of cloth in the light of the lamps.
- for(const [a,c,h] of [[x0,-2,6.9],[-2,17,7.25],[17,x1,6.95]] as const){b.slab(white,(a+c)/2,h-.85,z1-.1,c-a,1.7,.5);b.slab(white,(a+c)/2,h-.1,(z0+z1)/2,c-a,.2,z1-z0,'b')}
- g.quad([[x0,5.3,z1-.4],[x1,5.3,z1-.4],[x1,5.3,z0],[x0,5.3,z0]],[[.30,.20,.12],[.30,.20,.12],[.62,.38,.20],[.62,.38,.20]])
- for(let i=0,n=9;i<n;i++){const a=x0+(x1-x0)*i/n,c=x0+(x1-x0)*(i+1)/n,v=.5+.5*r();g.quad([[a,y,z0+.1],[c,y,z0+.1],[c,5.3,z0+.1],[a,5.3,z0+.1]],[[.20*v,.10*v,.05*v],[.20*v,.10*v,.05*v],[.78*v,.44*v,.20*v],[.78*v,.44*v,.20*v]]);if(!low){b.slab(dark,(a+c)/2,y+1.3,z0+.5,(c-a)*.5,2.6,.5,'b');g.quad([[a+1.8,y+1.5,z0+.8],[c-1.8,y+1.5,z0+.8],[c-1.8,y+2.3,z0+.8],[a+1.8,y+2.3,z0+.8]],[[.9*v,.62*v,.30*v]])}}
- for(let i=0;i<=8;i++){const x=x0+.5+(x1-x0-1)*i/8;for(const z of low?[z1-.6]:[z1-.6,z1-6.8])b.slab(clay,x,(y+5.3)/2,z,.62,5.3-y,.62,'bt')}
- // A pane of glass before the first tables; sofas, low tables, and people who eat.
- b.leaf(glass,[x0,y,z1-.1],[x1,y,z1-.1],[x1,y+.95,z1-.1],[x0,y+.95,z1-.1]);b.bar(paint('zinc',0xa9abad),[x0,y+.97,z1-.1],[x1,y+.97,z1-.1],.05,.04,false)
- for(let x=x0+1.6;x<x1-1;x+=2.7)for(const [k,z] of [[0,z1-1.7],[1,z1-4.8],[2,z1-8.6]] as const){if(r()<.14)continue;const X=x+.6*(r()-.5);if(k){b.turn(white,X,z,[[.5,y+.2],[.52,y+.74],[0,y+.74]],low?6:11)}else{b.slab(sofa,X,y+.24,z-.7,1.7,.42,.75,'b');b.slab(sofa,X,y+.62,z-1.02,1.7,.45,.2,'b');b.slab(dark,X,y+.2,z+.25,.9,.36,.5,'b')}for(const o of k?[-.85,.85]:[-.4,.42])if(r()<.82)guest(X+o,y,k?z:z-.62,k?(o<0?PI/2:-PI/2)*.6:.3*(r()-.5),.85,true)}
- for(let i=0;i<26;i++)guest(x0+1+(x1-x0-2)*r(),y,z1-.6-5.6*r(),.6*(r()-.5),.9,false)
- put([[3,z1+.17],[13,z1+.17]],5.62,1.35,'letters',.75)
- // The glass box beside it, where one goes in.
- {const X=41.2;b.slab(white,X,7.2,-73,7.6,1.7,10);b.leaf(glass,[X-3.7,0,z1-.2],[X+3.7,0,z1-.2],[X+3.7,6.4,z1-.2],[X-3.7,6.4,z1-.2]);g.quad([[X-3.6,.1,z1-3],[X+3.6,.1,z1-3],[X+3.6,6.3,z1-3],[X-3.6,6.3,z1-3]],[[.32,.26,.20]]);put([[X-1.2,z1+.05],[X+1.2,z1+.05]],6.6,1.1,'mark',.8)}
 }
