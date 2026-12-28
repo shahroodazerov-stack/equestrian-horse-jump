@@ -42,6 +42,7 @@ export const airShader=`vec3 decode(vec3 x){x=min(pow(x,vec3(2.2)),.9975);return
 const HALF=6112,PAD=16
 // Where a place has built its own far view, the hills leave it free: degrees right of ahead and half its width.
 const views:Record<string,readonly [number,number]>={versailles:[.4,7.2]}
+const behind=new Set(['chantilly'])
 export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:boolean){
  const site=c.circuit?.site??0,open=c.land?biomes[c.land]:undefined,free=open?undefined:views[stops[site].place??''],found=land.get(open?open.horizon??'':stops[site].place??'')
  if(!found)return false
@@ -58,7 +59,8 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
  const m=new T.ShaderMaterial({side:T.DoubleSide,transparent:true,depthWrite:false,fog:false,
   uniforms:{map:{value:map},slope:{value:slope},plate:{value:plate},azimuth:{value:p.azimuth},bias:{value:p.bias},gain:{value:skyLevel(p,sun,rig)},span:{value:new T.Vector2(e0*rad,e1*rad)},
    sun:{value:sun.clone().normalize()},key:{value:c.night?new T.Vector3(.20,.27,.42):new T.Vector3(...rig.tint).multiplyScalar(rig.sun)},fill:{value:rig.sky},murk:{value:open?open.murk??1:(stops[site].murk??1)*(c.circuit?.hour==='evening'?1.4:1)}},
-  vertexShader:'varying vec3 ray;void main(){ray=mat3(modelMatrix)*position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  // Where a park is drawn farther out than this ring of hills, the hills stay behind it.
+  vertexShader:`varying vec3 ray;void main(){ray=mat3(modelMatrix)*position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);${free||behind.has(stops[site].place??'')?'gl_Position.z=gl_Position.w*.99998;':''}}`,
   fragmentShader:`varying vec3 ray;uniform sampler2D map,slope,plate;uniform float azimuth,bias,gain,fill,murk;uniform vec2 span;uniform vec3 sun,key;
    ${airShader}
    void main(){
