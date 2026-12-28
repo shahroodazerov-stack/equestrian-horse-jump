@@ -149,7 +149,7 @@ export function masts(parent:T.Object3D,list:readonly MastPlan[],{lit=false,low=
  // Forty metres up the sun is wider than a lamp: on the sand lies the shadow of the pole, and of the head hardly more than a haze.
  const heads=group(hold);up.into(heads);settle(heads);heads.traverse(o=>{o.castShadow=false;o.userData.noShadow=true})
  const f=new T.BufferGeometry();f.setAttribute('position',new T.Float32BufferAttribute(g.p,3));f.setAttribute('normal',new T.Float32BufferAttribute(g.n,3));f.setAttribute('heart',new T.Float32BufferAttribute(g.c,3))
- const lamps=new T.Mesh(f,glass(lit,level));lamps.name='Floodlights';lamps.castShadow=lamps.receiveShadow=false;hold.add(lamps)
+ const lamps=new T.Mesh(f,glass(lit,level));lamps.name='Floodlights';lamps.castShadow=lamps.receiveShadow=false;lamps.userData.noShadow=true;hold.add(lamps)
  if(lit)hold.add(glare(list,level))
  return hold
 }
