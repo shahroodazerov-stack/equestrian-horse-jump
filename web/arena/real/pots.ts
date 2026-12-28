@@ -162,7 +162,7 @@ const heaps:Record<number,readonly Heaps[]>={
  // Wellington: the two gazebos, and ferns that hide the cubes of the palms.
  19:[gazebo(.7,-13,.2,3),gazebo(.7,25,.55,17),{at:cubes.map(([x,z])=>[x,z] as const),n:2,pots:[...around(14,1.10,['filler'],31,{load:0,size:[1.0,1.35]}),...around(12,1.36,['low','filler','low','shrub'],32,{load:3,size:[.92,1.14]})]}],
  // New York: the apple lies in nothing but ferns.
- 21:[{at:apples,n:1,clear:2.1,pots:[...around(8,.90,['filler'],41,{size:[.8,1.02]}),...around(12,1.24,['filler'],42,{size:[.95,1.22]}),...around(14,1.60,['filler'],43,{size:[.8,1.1]})]}],
+ 21:[{at:apples,n:1,clear:2.1,pots:[...around(8,.64,['filler'],44,{size:[.80,.98]}),...around(9,.96,['filler'],41,{size:[.85,1.08]}),...around(12,1.24,['filler'],42,{size:[.95,1.22]}),...around(14,1.60,['filler'],43,{size:[.8,1.1]})]}],
  // Rio: areca, red ti and ferns.
  23:[{at:[[-24,22],[24,30],[-14,-26],[14,-16],[-8,46],[8,8],[-22,-8],[20,8],[0,-32],[-26,40]],n:4,pots:[['tall',.05,-.1,1.2],['tall',.72,.28,.92],['shrub',-.55,.34,1.08],['shrub',.24,-.74,.96],['filler',.98,-.42,1.12],['filler',-.92,-.30,1.18],['filler',-.38,-.94,1.04],['filler',.40,.90,1.14],['filler',-.62,1.02,.98],['low',1.30,.62,1.2],['filler',-1.34,.42,.92]]}],
  // Mexico City: chrysanthemums by the lorry load, yellow, red and orange, ferns to hide the clay and a cypress in the middle. The
