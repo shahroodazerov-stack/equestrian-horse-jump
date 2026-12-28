@@ -15,7 +15,9 @@ const ease=(a:number,b:number,x:number)=>{const t=min(1,max(0,(x-a)/(b-a)));retu
 export const soles={
  soleAt:{value:Array.from({length:4},()=>new T.Vector4(0,-99,0,0))},
  // How tall the grass is, how high the sand comes, in metres. Nought where there is none.
- soleIn:{value:new T.Vector2()}
+ soleIn:{value:new T.Vector2()},
+ // Which way his shadow falls on the level ground, as long as one where one sun makes it. Nought under many lamps.
+ soleSun:{value:new T.Vector2()}
 }
 // Metres. The ring is mown to about four centimetres and gives way under the hoof.
 export const covers={ring:.050,land:.042,sand:.030} as const
