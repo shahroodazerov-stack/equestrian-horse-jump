@@ -31,7 +31,7 @@ const dim=(c:number)=>.3*(c>>16&255)+.59*(c>>8&255)+.11*(c&255)<74
 const holds:Record<Guest['sheet'],number[]>={seated:[28,29,30],standing:[16,17],rail:[]}
 // Hair in daylight. Four in ten keep their own.
 const [black,dark,brown,chestnut,fair,blond,grey,white]=[0x1a1412,0x2c1f18,0x46301f,0x6a4526,0x8d6a42,0xa8875a,0x7d7a76,0xaaa69e]
-const manes=[dark,brown,brown,chestnut,fair,blond,dark,black],darks=[black,black,dark,dark,brown],greys=[grey,grey,white]
+const manes=[dark,brown,brown,chestnut,fair,blond,dark,black],darks=[black,black,dark,dark,brown],greys=[grey,grey,white],northern=[brown,chestnut,fair,brown,dark,blond,fair,chestnut]
 export function seatPublic(course:Course|undefined,list:Guest[],walkers:Guest[],has:(g:Guest)=>boolean,pairOf:(who:number)=>readonly number[]|undefined,workers:Guest[]=[]){
  const names=publicNames().filter(n=>folk[n]);if(!names.length)return
  const cool=coolness(course),dress=dressOf(course),place=placeOf(course),roof=indoors(course),sun=!roof&&!course?.night,smart=place.smart??0,deep=place.dark??.3,site=course?.circuit?.site??0,gulf=stops[site].scene==='crescent'
@@ -46,8 +46,8 @@ export function seatPublic(course:Course|undefined,list:Guest[],walkers:Guest[],
   // Her plait keeps the colour it was photographed in, so the rest of her does as well.
   if(n==='g01')return undefined
   if(face==='a')return p<.2?grey:undefined;if(face==='b'||n==='f06')return undefined
-  const native=v<deep,fair=hair>24;if(p<(same>6.5?.46:.24)&&!(native&&fair))return undefined
-  return of!=='k'&&p>(deep>.5?.90:.83)?greys[floor(q*3)]:native?darks[floor(q*5)]:manes[floor(q*manes.length)]
+  const native=v<deep,fair=hair>24,north=deep<.2;if(p<(same>6.5?.46:.24)*(north&&!fair?.4:1)&&!(native&&fair))return undefined
+  return of!=='k'&&p>(deep>.5?.90:.83)?greys[floor(q*3)]:native?darks[floor(q*5)]:(north?northern:manes)[floor(q*8)]
  }
  const cast=(g:Guest,x:number,z:number,of:One['of'],face:string,seed:number,fine=0,busy=false):{scan:ScanName,dressed:NonNullable<Guest['dressed']>,mane?:number}=>{
   const own=part(sin(seed*37.7+x*3.1+z*1.7)*24634.6345),r=(k:number)=>part(own*(17.3+k*9.7)+k*.37),near=new Map<ScanName,number>();let same=0

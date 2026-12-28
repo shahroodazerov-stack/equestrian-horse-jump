@@ -96,11 +96,11 @@ export function hatsOf(list:Guest[],c?:Course):{kinds:HatKind[],worn:Worn[]}{
  const dark=!!c?.night,night=dark||c?.circuit?.hour==='evening',roof=indoors(c),own=(g:Guest,n:number)=>part(sin(g.phase*(23.9+n*6.7)+g.x*2.9+g.z*4.7+n*3.1)*31758.5453)
  // An hour before the sun is down most still have it on. Against the sun nobody needs one after dark, and a cap comes off in a hall.
  const share=(h:Hat)=>h.share*(h.kind==='visor'?night||roof?0:1:h.kind==='boater'||h.kind==='panama'?dark?.35:night?.75:1:flat(h.kind)?(roof?.45:dark?.75:night?.9:1):1)*(h.kind==='visor'&&coolness(c)>1.6?.3:1)
- const sun=!dark&&!roof
+ const sun=!dark&&!roof,pick=(g:Guest)=>{let r=own(g,5)*hats.reduce((n,h)=>n+(h.kind==='visor'?0:h.share),0);return hats.findIndex(h=>h.kind!=='visor'&&(r-=h.share)<=0)}
  for(const g of list){
   if(g.bareheaded||(g.scan?g.job||g.gear||g.wears?.includes('cap'):g.job||g.gear||g.under||g.who===undefined||!bare[g.sheet].includes(g.who)||g.sheet==='rail'&&g.who>=pairFrom))continue
   // A visor is open at the top, so it is no help to them.
-  const covers=sun&&(g.scan?sparse.has(g.scan):thin[g.sheet].includes(g.who!))?hats.findIndex(h=>h.kind!=='visor'):-1
+  const covers=sun&&(g.scan?sparse.has(g.scan):thin[g.sheet].includes(g.who!))?pick(g):-1
   if(covers>=0){const h=hats[covers],[a,b]=h.dye[floor(h.dye.length*own(g,2))];worn.push({guest:g,kind:covers,a,b});g.hatted=true;continue}
   let r=own(g,1);const child=!g.scan&&small[g.sheet].includes(g.who!)
   for(const [k,h] of hats.entries()){
@@ -125,11 +125,14 @@ export function hats(sc:T.Object3D,all:Guest[],course:Course|undefined,low:boole
   const seated=p.sheet==='seated',v=(.80+.22*part(p.phase*5.3))*p.shade
   place.set([p.x,p.y,p.z,p.yaw],i*4);trait.set([p.who??0,p.phase,(p.mirror?-1:1)*p.size,p.follow??1],i*4)
   cell.set([neckAt[p.sheet],seated?128/118:128/131,seated?176/118:256/131,seated?1:0],i*4)
-  tone.setHex(a);dyeA.set([tone.r*v,tone.g*v,tone.b*v,flat(kinds[kind])?1:0],i*4);tone.setHex(b);dyeB.set([tone.r*v,tone.g*v,tone.b*v,p.phase],i*4)
+  tone.setHex(a);dyeA.set([tone.r*v,tone.g*v,tone.b*v,flat(kinds[kind])?1:kinds[kind]==='panama'||kinds[kind]==='boater'?0:-.5],i*4);tone.setHex(b);dyeB.set([tone.r*v,tone.g*v,tone.b*v,p.phase],i*4)
   hold.set([kind,p.scan?crownOf(p.scan):size[p.sheet][p.who!],p.tilt,(p.near?1:0)+(p.behind?2:0)+restCode(p)],i*4);box.expandByPoint(at_.set(p.x,p.y,p.z));of[order.get(p)!]=i
  })
  const common=`
- attribute vec4 dyeA,dyeB,hold;attribute vec3 shapeB,turnA,turnB;attribute vec2 zone;attribute float slot;varying vec3 slope_,on_;varying vec4 dyeA_,dyeB_;`
+ attribute vec4 dyeA,dyeB,hold;attribute vec3 shapeB,turnA,turnB;attribute vec2 zone;attribute float slot;varying vec3 slope_,on_;varying vec4 dyeA_,dyeB_;
+ // No two brims are alike after some summers: one is narrow, one shades the shoulders, and each hangs in its own way.
+ vec3 bent(vec3 p){if(dyeA.w>.5)return p;float a=fract(dyeB.w*7.31),b=fract(dyeB.w*3.77),v=max(0.,(zone.x-${line})/${(1-line).toFixed(2)}),k=1.+dyeA.w;
+  p.xz*=1.+v*k*(.40*a*a-.10);if(zone.x<${line})p.y=${band}+(p.y-${band})*(1.+k*(.22*b-.13));p.y+=k*v*v*(.013*sin(zone.y*2.+a*19.)+.009*sin(zone.y*3.+b*23.)-.024*a*b);return p;}`
  const paint=`slope_=turned_;on_=vec3(zone,hold.x);dyeA_=dyeA;dyeB_=dyeB;`
  const make=(vertex:string,main:string,key:string)=>{
   const m=low?new T.MeshLambertMaterial():new T.MeshStandardMaterial({roughness:.82});m.side=T.DoubleSide
@@ -145,6 +148,8 @@ export function hats(sc:T.Object3D,all:Guest[],course:Course|undefined,low:boole
    diffuseColor.rgb=mix(dyeA_.rgb,dyeB_.rgb,dyeA_.w>.5?max(peak*smoothstep(.30,.46,cos(q_)),mark):ribbon);
    // Six panels with a seam between them, which only somebody near can see.
    float seam=abs(fract(q_*.9549297+.5)-.5),wide_=fwidth(q_*.9549297);if(dyeA_.w>.5&&peak<.5)diffuseColor.rgb*=1.-.30*smoothstep(max(.035,wide_),0.,seam)*min(1.,.04/max(wide_,.001))*smoothstep(.05,.2,t_);
+   // Straw is plaited in a strip and the strip is sewn round and round. Where the forehead was it has darkened, and the brim is bleached.
+   if(abs(dyeA_.w)<.1){float s_=t_*mix(40.,26.,step(${line},t_)),d_=fwidth(s_),b_=abs(fract(s_)-.5)*2.,n_1=sin(q_*9.+dyeB_.w*40.)*sin(q_*23.+t_*31.);diffuseColor.rgb*=(1.-.30*(1.-ribbon)*smoothstep(.62,1.,b_)*smoothstep(.55,.15,d_))*(1.+.022*n_1)*mix(vec3(1.),vec3(.80,.74,.66),smoothstep(.42,.555,t_)*(1.-peak)*(1.-ribbon)*(.35+.65*fract(dyeB_.w*5.9)));}
    // The middle of a crown lies in no shade, the angle between crown and brim does.
    diffuseColor.rgb*=(under?.42:1.)*mix(1.,.70,exp(-pow((t_-${line})/.05,2.))*(dyeA_.w>.5?.5:1.));`)
    .replace('#include <normal_fragment_maps>','normal=normalize((viewMatrix*vec4(n_,0.)).xyz);')
@@ -176,7 +181,7 @@ export function hats(sc:T.Object3D,all:Guest[],course:Course|undefined,low:boole
   vec3 across=normalize(cross(vec3(0.,1.,0.),eye));float high_=stem.y*cell.z-mix(.02,0.,seated)+.40*stands,cs=cos(gaze),sn=sin(gaze);vec3 f_=facing*cs+right*sn,r_=right*cs-facing*sn;
   vec3 joint=place.xyz+eye*mix(.05,.24,seated)+facing*(stands*.16+.05*mood.x+.07*mood.y+.05*bad+own_.x*high_)+right*(hold.z+own_.y)*high_+across*((stem.x-.5)*flip*cell.y*size)
    +vec3(0.,(high_+.035)*size-.035*bad+.02*mood.y-stands*(1.-min(1.,up_))*.42+max(0.,up_-1.)+${cardRise.toFixed(2)}*rise_,0.)-f_*.01;
-  vec3 local=(hold.x>.5?shapeB:position)*hold.y,turn=hold.x>.5?turnB:turnA;
+  vec3 local=bent(hold.x>.5?shapeB:position)*hold.y,turn=hold.x>.5?turnB:turnA;
   vec3 transformed=joint+size*(f_*local.x+vec3(0.,local.y,0.)+r_*local.z*flip),turned_=f_*turn.x+vec3(0.,turn.y,0.)+r_*turn.z*flip;if(slot>-.5)transformed=place.xyz;`,'far'),'Hats')
  // On the figures: the joint of the head, as the stage has it in this picture.
  const most=600,near=figures?body(kinds,[0,.14,.27,.34,.42,.55,.60,line,.67,.78,.90,1],18):undefined,own={slot:new Float32Array(most),dyeA:new Float32Array(most*4),dyeB:new Float32Array(most*4),hold:new Float32Array(most*4)}
@@ -189,7 +194,7 @@ export function hats(sc:T.Object3D,all:Guest[],course:Course|undefined,low:boole
  #define SLOT(i) texelFetch(stage,ivec2(i,int(slot+.5)),0)
  vec3 moved(vec4 q,vec4 d,vec3 p){p+=2.*cross(q.xyz,cross(q.xyz,p)+q.w*p);return p+2.*(q.w*d.xyz-d.w*q.xyz+cross(q.xyz,d.xyz));}
  vec3 spun(vec4 q,vec3 p){return p+2.*cross(q.xyz,cross(q.xyz,p)+q.w*p);}`,`
-  vec4 pl=SLOT(52),q=SLOT(10);float s=sin(pl.w),c=cos(pl.w),z=SLOT(53).w;vec3 local=(hold.x>.5?shapeB:position)*hold.y,p=moved(q,SLOT(11),SLOT(63).xyz+local),m=spun(q,hold.x>.5?turnB:turnA);
+  vec4 pl=SLOT(52),q=SLOT(10);float s=sin(pl.w),c=cos(pl.w),z=SLOT(53).w;vec3 local=bent(hold.x>.5?shapeB:position)*hold.y,p=moved(q,SLOT(11),SLOT(63).xyz+local),m=spun(q,hold.x>.5?turnB:turnA);
   vec3 transformed=pl.xyz+abs(z)*(vec3(s,0.,c)*p.x+vec3(0.,p.y,0.))+z*vec3(-c,0.,s)*p.z,turned_=vec3(s,0.,c)*m.x+vec3(0.,m.y,0.)+vec3(-c,0.,s)*m.z*sign(z);if(SLOT(55).x<=0.)transformed=pl.xyz;`,'near'),'Hats of the figures')
  }
  return {cards,figures:worn_,count:n,
