@@ -10,6 +10,9 @@
 import * as T from 'three'
 import type {Course,Gate} from '../../content/courses'
 import {floorOf,inside,sheet} from '../../content/small'
+import {engine} from '../engine/engine'
+import {besideTheWay} from '../engine/making'
+import {plain} from '../engine/shapes'
 import {clip} from '../mesh'
 import {Spring} from '../pursuit'
 import {angle} from '../sim'
@@ -60,25 +63,32 @@ let built:{of:string,map:Float32Array,bits:Uint32Array}={of:'',map:none,bits:not
 // The same with a bit for each quarter of a metre above the ground: under a crown there is room.
 const fill=(m:Uint32Array,x:number,z:number,from:number,to:number)=>{const i=Math.floor((x+sheet.x)*fine),j=Math.floor((z+sheet.z)*fine);if(i>=0&&j>=0&&i<W&&j<H)for(let k=max(0,Math.floor(from*4));k<=min(31,Math.floor(to*4));k++)m[j*W+i]|=1<<k}
 const put=(m:Float32Array,x:number,z:number,h:number)=>{const i=Math.floor((x+sheet.x)*fine),j=Math.floor((z+sheet.z)*fine);if(i>=0&&j>=0&&i<W&&j<H&&m[j*W+i]<h)m[j*W+i]=h}
-const a=new T.Vector3(),b=new T.Vector3()
 type Points=T.BufferAttribute|T.InterleavedBufferAttribute
+// Every corner of a shape once, as bare numbers: as it was made, and where it stands.
+const corners=(p:Points,at:T.Matrix4)=>{
+ const n=p.count,own=new Float64Array(3*n),out=new Float64Array(3*n),[a0,a1,a2,,b0,b1,b2,,c0,c1,c2,,d0,d1,d2]=at.elements,bare=plain(p)
+ if(bare)own.set(bare.subarray(0,3*n));else for(let i=0;i<n;i++){own[3*i]=p.getX(i);own[3*i+1]=p.getY(i);own[3*i+2]=p.getZ(i)}
+ for(let i=0;i<3*n;i+=3){const x=own[i],y=own[i+1],z=own[i+2];out[i]=a0*x+b0*y+c0*z+d0;out[i+1]=a1*x+b1*y+c1*z+d1;out[i+2]=a2*x+b2*y+c2*z+d2}
+ return {n,own,out}
+}
 // What is planted is made of thousands of small leaves, so its corners are enough.
-const plants=(map:Float32Array,bits:Uint32Array,p:Points,index:T.BufferAttribute|null,at:T.Matrix4)=>{
- for(let i=0;i<p.count;i++){a.fromBufferAttribute(p,i).applyMatrix4(at);if(a.y>.4){put(map,a.x,a.z,a.y);fill(bits,a.x,a.z,a.y,a.y)}}
+const plants=(map:Float32Array,bits:Uint32Array,p:Points,index:ArrayLike<number>|undefined,at:T.Matrix4)=>{
+ const {n:all,own,out}=corners(p,at)
+ for(let i=0;i<3*all;i+=3)if(out[i+1]>.4){put(map,out[i],out[i+2],out[i+1]);fill(bits,out[i],out[i+2],out[i+1],out[i+1])}
  // Trunks and boxes are larger than that.
- const n=index?.count??p.count
+ const n=index?.length??all
  for(let i=0;i<n;i+=3)for(let k=0;k<3;k++){
-  a.fromBufferAttribute(p,index?index.getX(i+k):i+k);b.fromBufferAttribute(p,index?index.getX(i+(k+1)%3):i+(k+1)%3);if(a.distanceToSquared(b)<.09)continue
-  a.applyMatrix4(at);b.applyMatrix4(at);const parts=Math.ceil(a.distanceTo(b)*5);for(let q=1;q<parts;q++){const t=q/parts,y=a.y+(b.y-a.y)*t;if(y>.2)fill(bits,a.x+(b.x-a.x)*t,a.z+(b.z-a.z)*t,y,y)}
+  const a=3*(index?index[i+k]:i+k),b=3*(index?index[i+(k+1)%3]:i+(k+1)%3),u=own[a]-own[b],v=own[a+1]-own[b+1],w=own[a+2]-own[b+2];if(u*u+v*v+w*w<.09)continue
+  const x=out[a],y=out[a+1],z=out[a+2],dx=out[b]-x,dy=out[b+1]-y,dz=out[b+2]-z,parts=Math.ceil(Math.sqrt(dx*dx+dy*dy+dz*dz)*5);for(let q=1;q<parts;q++){const t=q/parts,h=y+dy*t;if(h>.2)fill(bits,x+dx*t,z+dz*t,h,h)}
  }
 }
-const timber=(map:Float32Array,bits:Uint32Array,p:Points,index:T.BufferAttribute|null,at:T.Matrix4)=>{
- const n=index?.count??p.count
+const timber=(map:Float32Array,bits:Uint32Array,p:Points,index:ArrayLike<number>|undefined,at:T.Matrix4)=>{
+ const {n:all,out}=corners(p,at),n=index?.length??all
  for(let i=0;i<n;i+=3)for(let k=0;k<3;k++){
-  a.fromBufferAttribute(p,index?index.getX(i+k):i+k).applyMatrix4(at);b.fromBufferAttribute(p,index?index.getX(i+(k+1)%3):i+(k+1)%3).applyMatrix4(at)
-  if(max(a.y,b.y)<.4)continue
-  const parts=Math.ceil(hypot(a.x-b.x,a.z-b.z)*fine)||1
-  for(let q=0;q<parts;q++){const x=a.x+(b.x-a.x)*q/parts,z=a.z+(b.z-a.z)*q/parts,y=a.y+(b.y-a.y)*q/parts;put(map,x,z,y);if(y>.4)fill(bits,x,z,0,y)}
+  const a=3*(index?index[i+k]:i+k),b=3*(index?index[i+(k+1)%3]:i+(k+1)%3),x=out[a],y=out[a+1],z=out[a+2],dx=out[b]-x,dy=out[b+1]-y,dz=out[b+2]-z
+  if(max(y,y+dy)<.4)continue
+  const parts=Math.ceil(Math.sqrt(dx*dx+dz*dz)*fine)||1
+  for(let q=0;q<parts;q++){const X=x+dx*q/parts,Z=z+dz*q/parts,Y=y+dy*q/parts;put(map,X,Z,Y);if(Y>.4)fill(bits,X,Z,0,Y)}
  }
 }
 // The fences as they are built, without the poles that he jumps, and the flowers and trees.
@@ -88,7 +98,7 @@ export function build(scene:T.Object3D,course:Course){
   o.updateMatrixWorld(true)
   for(const part of o.children)if(!part.userData.jumpingPole)part.traverse(m=>{
    if(!(m instanceof T.Mesh)||m instanceof T.InstancedMesh)return
-   const {position}=((m.userData.stand??m.geometry) as T.BufferGeometry).attributes;if(o.userData.fence)timber(map,bits,position,m.geometry.index,m.matrixWorld);else plants(map,bits,position,m.geometry.index,m.matrixWorld)
+   const {position}=((m.userData.stand??m.geometry) as T.BufferGeometry).attributes;if(o.userData.fence)timber(map,bits,position,m.geometry.index?.array,m.matrixWorld);else plants(map,bits,position,m.geometry.index?.array,m.matrixWorld)
   })
  }
  built={of:name(course),map,bits}
@@ -218,12 +228,13 @@ export function wayPast(c:Course):Way|undefined{
    }
    return out/past.beside.length
   }
-  const plain=line.map((_,i)=>look(i,0)),sum=new Float32Array(m*n),from=new Uint8Array(m*n)
+  const e=engine(),{half,north,south}=f,all=e&&besideTheWay(e,bits,line.map((p,i)=>[p[0],p[1],yaw[i],does[i].lift,does[i].lead,does[i].round]),K,{ahead:on,high,half,north,south,skin:past.skin,room:flank.room,clear:past.clear,beside:past.beside})
+  const alone=line.map((_,i)=>all?all[i*n]:look(i,0)),sum=new Float32Array(m*n),from=new Uint8Array(m*n)
   for(let i=0;i<m;i++){
    // Nobody has to look further where nothing is in the way for some strides.
-   let near=false;for(let j=max(0,i-14);j<=min(m-1,i+14)&&!near;j++)near=plain[j]>.05
+   let near=false;for(let j=max(0,i-14);j<=min(m-1,i+14)&&!near;j++)near=alone[j]>.05
    for(let k=0;k<n;k++){
-    const [away,up,lead]=K[k];sum[i*n+k]=past.nearer*(past.away[0]-away)+past.higher*abs(up)+past.ahead*abs(lead)+(k?near?look(i,k):0:plain[i])
+    const [away,up,lead]=K[k];sum[i*n+k]=past.nearer*(past.away[0]-away)+past.higher*abs(up)+past.ahead*abs(lead)+(k?near?all?all[i*n+k]:look(i,k):0:alone[i])
     if(!i)continue
     let least=1e9;for(let o=0;o<n;o++){const v=sum[(i-1)*n+o]+step[o][k];if(v<least){least=v;from[i*n+k]=o}}
     sum[i*n+k]+=least

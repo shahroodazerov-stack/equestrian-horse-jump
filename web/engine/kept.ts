@@ -8,19 +8,29 @@
 // of code can never meet old numbers. The only rule for whoever uses this: **the name says everything
 // that the answer depends on**, except the code. `kept('stand '+site+' '+rows, ...)`, not `kept('stand', ...)`.
 //
-// The answer is a new copy each time and belongs to whoever asked.
+// Where that is hard to say, in a stand that was put together from two hundred parts, the name is what went into it:
+// derived('sky over the seats',[corners,places],()=>...) takes a key of 128 bits of all these numbers. That
+// takes a thousandth of a second for each four megabytes, and it can never be wrong.
+//
+// What no packed file has, such as a course that was drawn for this career, is worked out here, and stays on the
+// player's disk for the next time (kept-worker.ts).
+//
+// The answer is a new copy each time and belongs to whoever asked. Numbers that stand outside of an array have to be finite.
 import * as T from 'three'
-import type {Engine} from './engine'
+import {engine,type Engine} from './engine'
 declare module './engine'{interface Exports{
  eq_vault_open(file:number,size:number):number
  eq_vault_close(vault:number):void
  eq_vault_find(vault:number,name:number,length:number):number
  eq_vault_whole(row:number):number
  eq_vault_read(vault:number,row:number,to:number):number
- eq_vault_make():number
+ eq_vault_make(effort:number):number
  eq_vault_add(maker:number,name:number,length:number,data:number,size:number):number
  eq_vault_finish(maker:number,size:number):number
  eq_vault_drop(maker:number):void
+ eq_keyer():number
+ eq_keyer_add(keyer:number,data:number,size:number):void
+ eq_keyer_end(keyer:number,to:number):void
 }}
 const kinds={Float32Array,Float64Array,Uint8Array,Uint8ClampedArray,Uint16Array,Uint32Array,Int8Array,Int16Array,Int32Array}
 type Kind=keyof typeof kinds
@@ -65,24 +75,55 @@ export function unpacked(e:Engine,bytes:Uint8Array):Things|undefined{
  }finally{if(at)e.run(x=>x.eq_vault_close(at));file.free()}
 }
 const open=new Map<string,Things>()
-// Opens kept/NAME.vault, or does nothing if there is none. All of it happens on another core, with an engine of its own whose
-// memory goes with it, and what comes over is not copied.
-export async function shelf(name:string){
- if(typeof Worker==='undefined'||open.has(name))return
- open.set(name,new Map())
- const w=new Worker(new URL('./kept-worker.ts',import.meta.url),{type:'module',name:'kept'})
- try{put(name,await new Promise<Things|undefined>((go,bad)=>{w.onmessage=e=>go(e.data);w.onerror=e=>bad(e);w.postMessage(new URL(`./kept/${name}.vault`,location.href).href)}))}catch(e){console.warn('kept/'+name+': ',e)}finally{w.terminate()}
+// Which build this is: the name of its first script holds a key of all the code. A server for developing has none, and
+// there nothing is put on the disk, because the code changes while the names stay.
+const build=()=>typeof document==='undefined'?'':/assets\/[\w-]*?-([\w-]{8})\.js/.exec(document.querySelector<HTMLScriptElement>('script[type=module][src]')?.src??'')?.[1]??''
+export type Order={at:string,name:string,build:string,put?:[name:string,bytes:Uint8Array<ArrayBuffer>][]}
+const own=new Map<string,{made:[name:string,bytes:Uint8Array<ArrayBuffer>][],ms:number}>()
+// Another core for a moment, with an engine of its own, whose memory goes with it. What comes over is not copied.
+const beside=(o:Order)=>new Promise<Things|undefined>((go,bad)=>{
+ const w=new Worker(new URL('./kept-worker.ts',import.meta.url),{type:'module',name:'kept'}),end=(f:()=>void)=>{w.terminate();f()}
+ w.onmessage=e=>end(()=>go(e.data));w.onerror=e=>end(()=>bad(Error(e.message||'did not start')));w.postMessage(o,(o.put??[]).map(([,b])=>b.buffer))
+})
+const coming=new Map<string,Promise<void>>()
+// Opens kept/NAME.vault and what this machine has worked out for it before.
+export function shelf(name:string):Promise<void>{
+ if(typeof Worker==='undefined')return Promise.resolve()
+ let c=coming.get(name)
+ if(!c){
+  own.set(name,{made:[],ms:0});open.set(name,new Map())
+  coming.set(name,c=beside({at:location.href,name,build:build()}).then(all=>{if(all&&coming.has(name))put(name,all)}).catch(e=>console.warn('kept/'+name+': ',e)))
+ }
+ return c
 }
 export function put(name:string,things:Things|undefined){if(things)open.set(name,things)}
-// When its place stands. The memory goes back.
-export const closeShelf=(name:string)=>{open.delete(name)}
+// When its place stands. The memory goes back, and what was missing goes to the disk.
+export function closeShelf(name:string){
+ const o=own.get(name);open.delete(name);own.delete(name);coming.delete(name)
+ // For less than a fifth of a second nobody has to write.
+ if(o&&o.ms>200&&build())beside({at:location.href,name,build:build(),put:o.made}).catch(()=>{})
+}
 export const counted={found:0,made:0,ms:0}
 type Keeping=(name:string,bytes:Uint8Array,ms:number)=>void
 export function kept<X>(name:string,make:()=>X):X{
  for(const s of open.values()){const b=s.get(name);if(b){counted.found++;return read(b.slice()) as X}}
  const from=performance.now(),x=make(),ms=performance.now()-from;counted.made++;counted.ms+=ms
- keeping()?.(name,written(x),ms)
+ const last=[...own.values()].at(-1),tell=keeping()
+ if(tell||last&&ms>10&&build()){const b=written(x);tell?.(name,b,ms);if(last){last.made.push([name,b]);last.ms+=ms}}
  return x
+}
+// The same with the key of `of` for a name: all that the work reads.
+export const derived=<X>(kind:string,of:Plain,make:()=>X):X=>{
+ // Nobody has it and nobody wants it.
+ const e=(open.size||keeping())&&engine();return e?kept(kind+' '+keyOf(e,of),make):make()
+}
+const piece=1<<20
+export function keyOf(e:Engine,of:Plain){
+ const arrays:Numbers[]=[],text=JSON.stringify(of,(_,v)=>ArrayBuffer.isView(v)?{'#':arrays.push(v as Numbers),k:v.constructor.name,n:(v as Numbers).length}:v)??''
+ const b=e.alloc(piece,'stream'),k=e.run(x=>x.eq_keyer())
+ const add=(a:ArrayBufferView)=>{for(let i=0;i<a.byteLength;i+=piece){const p=new Uint8Array(a.buffer,a.byteOffset+i,Math.min(piece,a.byteLength-i));b.u8.set(p);e.x.eq_keyer_add(k,b.at,p.length)}}
+ add(new TextEncoder().encode(text));for(const a of arrays)add(a)
+ e.x.eq_keyer_end(k,b.at);const key=[...b.u32.subarray(0,4)].map(n=>n.toString(16).padStart(8,'0')).join('');b.free();return key
 }
 // The same for work that changes arrays in their place: `arrays` hold the answer afterwards.
 export function keptIn(name:string,arrays:readonly Numbers[],work:()=>void){
@@ -129,8 +170,9 @@ function numbersOf(a:Attribute):Numbers{
 function putIn(a:Attribute,own:Numbers){if(a instanceof T.BufferAttribute)(a.array as Numbers).set(own as never);else{const all=a.data.array as Numbers;between(a,(i,k)=>{all[i]=own[k]})}a.needsUpdate=true}
 const keeping=()=>(globalThis as {keeping?:Keeping}).keeping
 // For tools/keep.mjs: a packed file with all of these in it.
-export function packed(e:Engine,all:Iterable<readonly [name:string,bytes:Uint8Array]>){
- const maker=e.run(x=>x.eq_vault_make()),size=e.alloc(4,'stream')
+// Little `effort` for what a player waits beside.
+export function packed(e:Engine,all:Iterable<readonly [name:string,bytes:Uint8Array]>,effort=96){
+ const maker=e.run(x=>x.eq_vault_make(effort)),size=e.alloc(4,'stream')
  try{
   const list=[...all]
   for(const [name,bytes] of [...list,['',new TextEncoder().encode(JSON.stringify(list.map(([n])=>n)))] as const]){

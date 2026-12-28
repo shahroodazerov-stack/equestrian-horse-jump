@@ -7,6 +7,9 @@ import {emitters,hung,lightLevel} from './palexpo'
 import type {Plant} from './groves'
 import {crownsAlong} from './park-light'
 import {ramp} from './grip'
+import {engine} from './engine/engine'
+import {beams} from './engine/making'
+import type {Visibility} from './gallery-bounce'
 
 export const airSteps=24
 const width=160,height=36,depth=192
@@ -17,10 +20,9 @@ export type Airlight={
  diffuse:T.Vector3
  extinction:number
 }&({sun:T.Vector3,towers?:never}|{origin:T.Vector3,towers:T.Vector3})
-type Cover=(x:number,y:number,z:number)=>number
 type Sky={sun:T.Vector3,soft:boolean,late:boolean,key:number,sky:number,dust?:number}
 
-export function airlight(light:Sky,cover:Cover,trees:Plant[]=[],evening=false):Airlight{
+function beamsHere(sun:T.Vector3,cover:Visibility,trees:Plant[]){
  const data=new Uint8Array(width*height*depth*2)
  const edgeX=Array.from({length:width},(_,i)=>1-ramp(Math.abs(i+.5-width*.5),width*.5-12,width*.5-.5))
  const falloff=Array.from({length:height},(_,i)=>
@@ -40,7 +42,6 @@ export function airlight(light:Sky,cover:Cover,trees:Plant[]=[],evening=false):A
    }
   }
  }
- const sun=light.sun.clone().normalize()
  // Project each porous crown onto horizontal slices. A slice needs
  // only the cells inside the projected bounds. Integrate the part
  // of each ray in front of the sample, including points inside a tree.
@@ -64,6 +65,10 @@ export function airlight(light:Sky,cover:Cover,trees:Plant[]=[],evening=false):A
    }
   }
  }
+ return data
+}
+export function airlight(light:Sky,cover:Visibility,trees:Plant[]=[],evening=false):Airlight{
+ const sun=light.sun.clone().normalize(),e=engine(),data=e&&cover.from?beams(e,cover.from,sun,sun.y>0?crownsAlong(trees,sun):[]):beamsHere(sun,cover,trees)
  const field=new T.Data3DTexture(data,width,height,depth)
  field.name='Daylight in the arena'
  field.format=T.RGFormat

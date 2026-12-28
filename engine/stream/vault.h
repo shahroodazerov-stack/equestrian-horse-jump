@@ -54,7 +54,8 @@ class Vault {
 // Puts a vault together. For our own tools, not for the game.
 class VaultMaker {
  public:
-  VaultMaker() = default;
+  // How hard to look for repetitions, see lz(). 2 for what the player's own machine puts away.
+  explicit VaultMaker(u32 effort = 96) : effort(effort) {}
   VaultMaker(const VaultMaker&) = delete;
   VaultMaker& operator=(const VaultMaker&) = delete;
   ~VaultMaker();
@@ -72,6 +73,7 @@ class VaultMaker {
     u32 size;
     Form form;
   };
+  u32 effort;
   Item* items = nullptr;
   u32 rows = 0, room = 0;
   u8* made = nullptr;

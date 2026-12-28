@@ -3,6 +3,7 @@ import {schooling} from '../../content/courses'
 import {recall,rides} from '../disk'
 import {loadEngine} from '../engine/engine'
 import {closeShelf,shelf} from '../engine/kept'
+import {quickShapes} from '../engine/shapes'
 import {liveCore,openCores} from '../riding-core'
 import {Run} from '../run'
 import {aloneWhile} from '../home/at-work'
@@ -28,6 +29,7 @@ async function init(){
   hang(app.disk.yard)
   settings()
   el('stage').textContent=tr`Loading horses`
+  quickShapes()
   await Promise.all([openCores(),loadEngine(),shelf('start')])
   saddled.horse=()=>app.horse
   app.view=await gameView(canvas,true,lookOf(app.horse).who)

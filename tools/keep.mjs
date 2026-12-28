@@ -10,6 +10,7 @@ import {extname,join} from 'node:path'
 import {chromium} from 'playwright'
 import {Engine} from '../web/engine/engine.ts'
 import {packed} from '../web/engine/kept.ts'
+import {hours,stops} from '../content/circuit.ts'
 const game=process.env.GAME||'dist',out=join(game,'kept'),kinds={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.wasm':'application/wasm','.webp':'image/webp','.woff2':'font/woff2'}
 rmSync(out,{recursive:true,force:true});mkdirSync(out,{recursive:true})
 const server=createServer(async(q,r)=>{
@@ -47,11 +48,36 @@ const file=async name=>{
  console.log(`${name}: ${own.length} things, ${(own.reduce((n,[,b])=>n+b.length,0)/1e6).toFixed(1)} MB in ${(bytes.length/1e6).toFixed(1)}, ${(own.reduce((n,[k])=>n+times.get(k),0)/1000).toFixed(1)} s of work`)
  for(const [n,b] of own.sort((a,b)=>times.get(b[0])-times.get(a[0])))console.log(`   ${String(times.get(n)|0).padStart(5)} ms ${(b.length/1e6).toFixed(2).padStart(6)} MB  ${n}`)
 }
-const words=process.argv.slice(2)
+const words=process.argv.slice(2),named=k=>words.find(w=>w.startsWith('--'+k+'='))?.split('=')[1]
+// `--profile=DIR` writes down where the time goes in each place, to be opened in the developer tools of a browser.
+const cdp=await page.context().newCDPSession(page),profile=named('profile')
+const measured=async(name,f)=>{
+ if(profile){await cdp.send('Profiler.enable');await cdp.send('Profiler.setSamplingInterval',{interval:500});await cdp.send('Profiler.start')}
+ const from=Date.now();await f()
+ if(profile){const {profile:p}=await cdp.send('Profiler.stop');mkdirSync(profile,{recursive:true});writeFileSync(join(profile,name+'.cpuprofile'),JSON.stringify(p))}
+ console.log(`${name}: ${((Date.now()-from)/1000).toFixed(1)} s`)
+}
+const press=async act=>{await page.evaluate(a=>{const b=document.createElement('button');b.dataset.act=a;b.hidden=true;document.getElementById('ui').append(b);b.click();b.remove()},act);await page.waitForTimeout(350)}
+const only=named('only')?.split(',')
+const see=async quality=>page.evaluate(quality=>{localStorage.setItem('last-stride-first','1');localStorage.setItem('athens-04',JSON.stringify({...JSON.parse(localStorage.getItem('athens-04')??'{}'),quality,mute:true}))},quality)
 try{
  // The first minute of a new player, then the first page of one who knows the game.
- await page.goto(home);await page.waitForFunction(()=>/Start riding/.test(document.body.innerText),undefined,{polling:200});await quiet();await fetchAll()
- await page.evaluate(()=>localStorage.setItem('last-stride-first','1'));await page.reload();await page.waitForSelector('.home',{state:'attached'});await quiet();await page.waitForTimeout(6000);await quiet()
+ await measured('first',async()=>{await page.goto(home);await page.waitForFunction(()=>/Start riding/.test(document.body.innerText),undefined,{polling:200});await quiet();await fetchAll()})
+ await see(3);await measured('home',async()=>{await page.reload();await page.waitForSelector('.home',{state:'attached'});await quiet();await page.waitForTimeout(6000);await quiet()})
  await file('start')
+ // Each place at each of its hours, in the full picture and in that of Performance. Balanced builds the same as Cinematic.
+ for(const quality of [3,1]){
+  await see(quality);await page.reload();await page.waitForSelector('.home',{state:'attached'});await quiet()
+  for(const [site,s] of stops.entries())for(const [h,hour] of hours(site).entries()){
+   const name=`${s.city} ${hour} ${quality}`.toLowerCase().replaceAll(' ','-');if(only&&!only.some(o=>name.includes(o)))continue
+   await measured(name,async()=>{
+    for(const a of ['circuit','city'+site,'lights'+h,'enterGP'])await press(a)
+    for(let i=0;i<60&&!await page.evaluate(()=>!!document.getElementById('hud')||!!document.getElementById('preparing')||/Loading/.test(document.body.innerText));i++)await press('before-ride')
+    await page.waitForFunction(()=>/\d\.\d\d m\b|\bFaults\b/.test(document.body.innerText)&&!/Loading/.test(document.body.innerText)&&!document.getElementById('preparing'),undefined,{polling:200})
+   })
+   await page.keyboard.press('Escape');await page.waitForTimeout(400);await press('home');await page.waitForTimeout(400)
+   await file(name)
+  }
+ }
 }finally{await browser.close();server.close()}
 process.exit(0)

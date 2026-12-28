@@ -107,11 +107,11 @@ const u8* VaultMaker::finish(usize& size) {
   for (u32 i = 0; i < rows; i++) {
     const Item& it = items[i];
     usize n = 0;
-    if (it.form == Form::Bytes) n = lz(it.data, it.size, made + at);
+    if (it.form == Form::Bytes) n = lz(it.data, it.size, made + at, effort);
     else if (u8* planes = static_cast<u8*>(std::malloc(it.size ? it.size : 1))) {
       // Looking longer finds next to nothing more in planes.
       lay(it.data, it.size, u32(it.form), planes);
-      n = lz(planes, it.size, made + at, 12);
+      n = lz(planes, it.size, made + at, effort < 12 ? effort : 12);
       std::free(planes);
     }
     // What gets no smaller lies there as it is.
