@@ -68,11 +68,11 @@ try{
  // Whatever interrupts the page falls on everything alike, in step with how long it usually takes. What takes far more of a
  // slow picture than its share is the cause of slow pictures.
  const slow=beats.filter(b=>b.ms>1.45*mid),share=(m,k)=>[...m].map(([w,t])=>[w,t/k]),late=new Map();for(const b of slow)for(const [w,t] of b.each??[])add(late,w,t)
- const rate=slow.reduce((m,b)=>m+b.ms,0)/Math.max(1,slow.length)/mid,causes=share(late,Math.max(1,slow.length)).map(([w,t])=>[w,t-rate*(all.get(w)??0)/usual,t,(all.get(w)??0)/usual]).filter(c=>c[1]>.05).sort((a,b)=>b[1]-a[1]).slice(0,most).map(c=>[c[0],...c.slice(1).map(x=>+x.toFixed(3))])
+ const rate=slow.reduce((m,b)=>m+b.ms,0)/Math.max(1,slow.length)/mid,causes=share(late,Math.max(1,slow.length)).map(([w,t])=>[w,t-rate*(all.get(w)??0)/usual,t,(all.get(w)??0)/usual]).filter(c=>c[1]>.05).sort((a,b)=>b[1]-a[1]).slice(0,14).map(c=>[c[0],...c.slice(1).map(x=>+x.toFixed(3))])
  Object.assign(sum,{slow:slow.length,causes,usual,files:top(files),own:top(own),all:top(all,most*2),stops})
  console.log(`${city}, ${sum.preset}: ${n} pictures in ${seconds} s, ${sum.ridden} s ridden, at fence ${jumps}, page ${screen}\nScript for one picture: middle ${sum.ms.middle} ms, 95 of 100 under ${sum.ms.slow}, 99 under ${sum.ms.slowest}, worst ${sum.ms.worst}. ${sum.over} over 8 ms.`)
  for(const b of stops)console.log('  stop of '+b.ms+' ms after '+b.after+' s: '+b.in.join(', '))
- if(value('stops')){console.log(`\nWhat ${sum.slow} slow pictures have more than their share of: beyond the share, there, usually, ms`);for(const c of sum.causes)console.log(c.slice(1).map(x=>x.toFixed(2).padStart(7)).join('')+'  '+c[0])}
+ {console.log(`\nWhat ${sum.slow} slow pictures have more than their share of: beyond the share, there, usually, ms`);for(const c of sum.causes)console.log(c.slice(1).map(x=>x.toFixed(2).padStart(7)).join('')+'  '+c[0])}
  for(const [w,m] of callers){console.log('\nWho calls '+w+', ms in a usual picture');for(const [l,t] of top(m,10))console.log('  '+t.toFixed(3).padStart(7)+'  '+l)}
  for(const [title,list] of [['By file, own time',sum.files],['By function, own time',sum.own],['With all it calls',sum.all]]){console.log('\n'+title+', ms in a usual picture');for(const [w,t] of list)console.log('  '+t.toFixed(3).padStart(7)+'  '+w)}
  if(value('json'))writeFileSync(value('json'),JSON.stringify(sum,null,1))

@@ -200,21 +200,22 @@ export function flora(sc:T.Scene,low:boolean,wind:boolean){
   // their full shape further out than their size alone asks for (a bed of .6 m to 14 m instead of 10): the plain shape has its
   // blossoms elsewhere, and beside a fence that was a change to be seen.
   const wide=all.map(p=>{const w=Math.min(1.15,Math.hypot(p.at.elements[0],p.at.elements[2]));return land?Math.sqrt(w*1.15):w})
-  return [{all,wide,pair,near:new Uint8Array(all.length).fill(9),reach:kind.startsWith('bed')?1.2:kind==='date'?4.5:kind==='cane'?1.6:kind==='patch'?.6:kind==='brush'?.8:rural(kind)?.55:.35}]
+  return [{all,wide,pair,at:Float32Array.from(all.flatMap(p=>[p.x,p.z,land?p.at.elements[13]:0])),near:new Uint8Array(all.length).fill(9),reach:kind.startsWith('bed')?1.2:kind==='date'?4.5:kind==='cane'?1.6:kind==='patch'?.6:kind==='brush'?.8:rural(kind)?.55:.35}]
  })
  return {
   select(camera:T.PerspectiveCamera,height:number){
    camera.updateMatrixWorld()
    const focal=height*.5*camera.projectionMatrix.elements[5],m=camera.matrixWorld.elements
-   for(const {all,wide,pair,near,reach} of beds){
+   const {x,y,z}=camera.position
+   for(const {all,wide,pair,at,near,reach} of beds){
     let moved=false;const bed=reach===1.2,sharp=low?.012:bed?land?.0155:.0185:.026
     // A plant a few pixels wide, or well behind the lens, is not drawn at all.
     const sight=Math.max(low?70:110,focal*reach*(low?.15:.27))
-    all.forEach((p,i)=>{
-     const d=Math.hypot(p.x-camera.position.x,p.z-camera.position.z,camera.position.y-(land?p.at.elements[13]:0))-reach,limit=focal*reach*(bed?wide[i]:1)*sharp*(near[i]===1?1.06:1)
-     const gone=d>sight*(near[i]===2?.95:1)||d>34&&-(p.x-camera.position.x)*m[8]-(p.z-camera.position.z)*m[10]<-(near[i]===2?.12:.25)*d
+    for(let i=0;i<near.length;i++){
+     const a=at[3*i]-x,b=at[3*i+1]-z,c=y-at[3*i+2],d=Math.sqrt(a*a+b*b+c*c)-reach,limit=focal*reach*(bed?wide[i]:1)*sharp*(near[i]===1?1.06:1)
+     const gone=d>sight*(near[i]===2?.95:1)||d>34&&-a*m[8]-b*m[10]<-(near[i]===2?.12:.25)*d
      const v=gone?2:Number(d<limit);if(v!==near[i]){near[i]=v;moved=true}
-    })
+    }
     if(!moved)continue
     pair.forEach(({m,main,other},k)=>{
      let n=0
