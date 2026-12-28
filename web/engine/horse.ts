@@ -21,7 +21,7 @@ export const Down={On:0,Falls:1,Lies:2,Rolls:3,Rises:4} as const
 // Asked in engine/horse/web/horse.cpp.
 const asked=['gait','speed','lead','run','spring','yaw','turn','drift','lean','slope','phase','bend','frame','led','x','z','high','ahead','seat','fold','floor','east','south','grip','soil','wet'] as const
 export type Asked={[k in typeof asked[number]]:number}
-const knocks=asked.length,tells=knocks+15,hooves=tells+10,rig=hooves+20,bones=24,shoulders=rig+16*bones,where=shoulders+12,before=where+4,handed=2*before-rig
+const knocks=asked.length,tells=knocks+15,hooves=tells+10,hide=hooves+20,rig=hide+4,bones=24,shoulders=rig+16*bones,where=shoulders+12,before=where+4,handed=2*before-rig
 // The kinds of ground, for `soil`: Footing in engine/physics/ground/soil.h, one more. `surface` is that of a ride, content/going.ts.
 export const soils={turf:1,sand:2,fibre:3,strand:4,track:5,gravel:6,mud:7,water:8} as const
 export const soilOf=(surface:number)=>[1,5,2,3,4,6,8,7][surface]??soils.turf
@@ -77,5 +77,7 @@ export class Horse implements Bones{
   return {centre:[f[q],f[q+1],f[q+2]],goes:[f[q+3],f[q+4],f[q+5]],off:f[q+6],strain:f[q+7],down:f[q+8],phase:f[q+9],
    hoof:Array.from({length:legs},(_,k)=>{const h=hooves+5*k;return {x:f[h],y:f[h+1],z:f[h+2],load:f[h+3],slides:f[h+4]}})}
  }
+ // What the ground does to him where he has no hoof: newtons, the middle of it, and how all of him goes over it.
+ get hide(){const f=this.f;return {vx:f[tells+3],vz:f[tells+5],x:f[hide],y:f[hide+1],z:f[hide+2],load:f[hide+3]}}
  free(){this.e.run(q=>q.eq_horse_free(this.at))}
 }

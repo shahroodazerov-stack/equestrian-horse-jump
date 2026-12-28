@@ -383,5 +383,9 @@ onScreen('bow',{frame(now,dt){
   const t=app.run.s[0]
   app.view.draw(app.run.s,dt,t/120+elapsed,app.cam,true,app.cfg.dist,app.cfg.fov,fell?0:saluteAt(t+elapsed*120,t),0,app.run.sinceTouchdown(),false,false,app.run.prepared,app.run.leanAt(),app.run.lookAt(),app.run.rec.version,app.run.travelAt(),app.run.shoesAt(),app.run.rails)
   app.lastView=now
+  // He comes down after the ride is over: what the picture has just shown is heard now.
+  const lies=app.view.actor.way.falling
+  if(lies){app.audio.impacts.listen(app.view.listener());app.audio.impacts.lands(app.run.s,app.course,lies.blows)}
+  if(fell)app.audio.flush(t,app.course)
  }
 }})

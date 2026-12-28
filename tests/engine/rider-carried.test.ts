@@ -32,6 +32,8 @@ for(const {name,type,...ask} of [{name:'stumble',type:H.Stumble,land:203,seed:1,
  const g=(l:Vector3[])=>l.slice(2).map((q,i)=>q.clone().addScaledVector(l[i+1],-2).add(l[i]).length()*3600/9.81),head=g(one.at),seat=g(one.seat),most=(l:number[],own:(b:number)=>boolean)=>Math.max(0,...l.filter((_,i)=>own(one.body[i+1])&&(!one.body[i+1]||one.body[i]>0)&&!one.fell[i+2]))
  console.log(`${name}: on a horse who looks for his feet his head is braked with ${most(head,b=>b===1).toFixed(1)} g at the most, the saddle with ${most(seat,b=>b===1).toFixed(1)}. On the way there ${most(head,b=>b>0&&b<1).toFixed(1)} and ${most(seat,b=>b>0&&b<1).toFixed(1)}, before it ${most(head,b=>!b).toFixed(1)}`)
  // How hard the horse hits the ground to stay on his feet is his affair: the rider's head gets what the saddle gets, and not much more.
+ // Before that, in the tick in which he slips, the pair stays where the ride has it, and the rider does not leap to one side.
+ assert.ok(most(head,b=>!b)<2*most(seat,b=>!b)+2);
  assert.equal(most(one.body,()=>true),1);for(const part of [(b:number)=>b===1,(b:number)=>b>0&&b<1])assert.ok(most(head,part)<2*most(seat,part)+2)
  // The ride ends in the tick in which this one goes down, and after that only the clock goes on.
  // Does the horse go down from there, he goes on as he was, and does not sit up first. Two pictures before it and three after.

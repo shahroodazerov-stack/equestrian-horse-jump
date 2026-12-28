@@ -21,6 +21,7 @@ struct Asked {
 struct Tells {
   f32 centre[3], goes[3], off, strain, fallen, phase;
   f32 hoof[kLegs][5];             // where it is in the picture, N that it carries, m/s that it slides
+  f32 hide[4];                    // where the ground presses on the rest of him, the middle of it, and N
 };
 struct Here {
   Asked asked;
@@ -114,7 +115,8 @@ EQ_EXPORT void eq_horse_fall(Here* h) {
   h->body.fall.part = Feet::Falls, h->body.fall.side = rotate(now.q, {1, 0, 0}).y < 0 ? 1.f : -1.f, h->body.fall.rests = 1.2f;
   h->rider.on = false, h->was = was;
 }
-EQ_EXPORT void eq_horse_clear(Here* h) { h->blocks = 0; }
+// Another place, or once more from the beginning: nobody has trodden the ground there yet.
+EQ_EXPORT void eq_horse_clear(Here* h) { h->blocks = 0, h->treads = {}, h->soil = 0; }
 EQ_EXPORT void eq_horse_block(Here* h, f32 x, f32 y, f32 z, f32 yaw, f32 across, f32 up, f32 along) {
   if (h->blocks < 8) h->block[h->blocks++] = {{x, y, z}, yaw, {across, up, along}};
 }
@@ -130,6 +132,15 @@ EQ_EXPORT void eq_horse_step(Here* h, f32 dt) {
   if (h->body.fall.part != Feet::On) h->asked.yaw = h->body.fall.part == Feet::Rises ? h->body.fall.yaw : yawOf(h->body.state);
   Tells& o = h->tells;
   for (u32 k = 0; k < kLegs; k++) o.hoof[k][3] = h->body.hoof[k].load, o.hoof[k][4] = h->body.hoof[k].slides;
+  Vec3 at;
+  f32 all = 0;
+  const Anatomy& a = warmblood();
+  for (u32 i = 0; i < a.spots; i++) all += h->body.pressed[i];
+  if (all > 0) {
+    place(a.model, h->body.state, h->work);
+    for (u32 i = 0; i < a.spots; i++) at += pointOn(h->work, a.spot[i].link, a.spot[i].at) * (h->body.pressed[i] / all);
+  }
+  o.hide[0] = at.x, o.hide[1] = at.y, o.hide[2] = at.z, o.hide[3] = all;
   o.off = t.off, o.strain = t.strain, o.fallen = f32(h->body.fall.part), o.phase = h->body.phase;
   for (u32 i = 0; i < 3; i++) o.centre[i] = t.centre[int(i)], o.goes[i] = t.goes[int(i)];
 }

@@ -1,5 +1,7 @@
 import {carried} from './wild-relief'
 import * as T from 'three'
+import {flops} from './horse/falls'
+import type {Thud} from './thrown'
 import './view/plain'
 import './view/batch-lists'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
@@ -244,7 +246,11 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
   works.finish()
   if(course.land)s=carried(course,s)
   actor.root.userData.eyes=cam===2&&(comfort?2:1)
-  actor.pose(s,time,salute,touchdown,earlierSeat,prepared,turn,look,revision,shoes);land.update(s,cam,touchdown,shoes,rails)
+  actor.pose(s,time,salute,touchdown,earlierSeat,prepared,turn,look,revision,shoes);
+  // The ride has stopped at the fence, the horse has not, and what he throws up flies on.
+  const lies=actor.way.falling,late=lies?Math.max(0,time*120-s[0]):0
+  if(lies){const throws=actor.root.parent?.getObjectByName('Thrown footing')?.userData.thud as ((q:Thud)=>void)|undefined;if(throws)for(const q of flops(lies))throws(q)}
+  land.update(s,cam,touchdown,shoes,rails,late)
   syncInstances(s[0])
   const {pos,target,home,narrow,cut,h,x,z,lens,rest,near:close,armless,fov:angle_}=crew.frame(course,actor,{s,dt,time,cam,comfort,dist,fov,bottomInset,touchdown,hindLens,turn,look,rails})
   fov=angle_

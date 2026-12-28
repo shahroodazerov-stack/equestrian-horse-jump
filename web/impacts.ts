@@ -69,7 +69,7 @@ export type Hit={tick:number,kind:Timbre,level:number,sample:number,pan:number,l
 // his hand on the rein. And the long breath of a horse who is pleased.
 // Of a pole that really moves: the leg that hits it, each time it drops back into its cups,
 // the slip over their edge, and what it strikes on its way down.
-export type How='snort'|'draw'|'strain'|'grunt'|'huff'|'heave'|'swing'|'scrape'|'skid'|'stagger'|'push'|'land'|'body'|'rap'|'tap'|'lift'|'leg'|'rein'|'caught'|'sit'|'blow'|'air'|'loose'|'plough'|'brace'|'plunge'|'hit'|'seat'|'over'|'clack'|'cluck'|'pat'|'slap'
+export type How='snort'|'draw'|'strain'|'grunt'|'huff'|'heave'|'swing'|'scrape'|'skid'|'stagger'|'push'|'land'|'body'|'fell'|'struck'|'rap'|'tap'|'lift'|'leg'|'rein'|'caught'|'sit'|'blow'|'air'|'loose'|'plough'|'brace'|'plunge'|'hit'|'seat'|'over'|'clack'|'cluck'|'pat'|'slap'
 type Listener={u:number,v:number,rightX:number,rightV:number}
 export function space(l:Listener,x:number,v:number,near:boolean){
  const dx=x-l.u,dv=v-l.v,d=Math.hypot(dx,dv)
@@ -89,6 +89,10 @@ const strength={
  lost:[.075,0],found:[.03,0],
  unseated:{heave:[.035,.085],swing:[.022,.045]},
  fall:{heave:[.12,0],swing:[.08,0],body:[.21,0]},
+ // A horse who goes down: his weight on the ground, and the breath that it presses out of him.
+ down:{ground:[.10,.26],grunt:[.05,.05]},
+ // The whole horse against a fence that does not give.
+ struck:[.30,0],
  buck:{grunt:[.03,.045],heave:[.04,.065],ring:[.004,.006]},
  cluck:[.016,.022],pat:[.030,.040],lift:[.004,.022],leg:[.03,.05],rein:[.012,.03],
  strain:[.007,.048],air:[.012,.03],shaken:[.02,.05],
@@ -169,7 +173,7 @@ export class Impacts{
  readonly beats=new Beats()
  private get lesson(){return this.teaches?.()?this.beats.need:0}
  listen(l?:Listener){this.listener=l}
- clear(){this.puffed=-Infinity;this.open=this.heave=0;this.high=0;this.clapped=-Infinity;this.stirs=60;this.spoke=-Infinity;this.poles=undefined;this.brushed=[];this.answers.clear();this.ear.clear();this.leap=undefined;this.says=false;this.after=[];this.blew=this.nosed=-Infinity;this.puffs=0;this.feet=[];this.hits.length=0;this.last.clear();this.collection=false;this.swing=[];this.struck={index:-1,plane:-1,tick:-Infinity};this.air=0;this.touch=this.sat=this.lastBreath=-Infinity}
+ clear(){this.puffed=-Infinity;this.blown=0;this.open=this.heave=0;this.high=0;this.clapped=-Infinity;this.stirs=60;this.spoke=-Infinity;this.poles=undefined;this.brushed=[];this.answers.clear();this.ear.clear();this.leap=undefined;this.says=false;this.after=[];this.blew=this.nosed=-Infinity;this.puffs=0;this.feet=[];this.hits.length=0;this.last.clear();this.collection=false;this.swing=[];this.struck={index:-1,plane:-1,tick:-Infinity};this.air=0;this.touch=this.sat=this.lastBreath=-Infinity}
  private add(kind:Timbre,s:Float32Array,x:number,v:number,level:number,limb=-1,speed=1,turf=false,more?:Partial<Hit>){
   const tick=s[0],hash=(Math.imul(tick+limb*13+17,2654435761)>>>0)
   const light=s[4]<3.85
@@ -343,7 +347,8 @@ export class Impacts{
    if(land>=0)this.hits.splice(land,1)
    this.say('scuff','stagger',s,f.stagger,e.value,at,{on});this.say('scuff','scrape',s,f.scrape,e.value,at,{on})
    this.say('breath','grunt',s,f.grunt,e.value);this.say('leather','swing',s,f.swing,e.value,at)
-  }else if(e.type===H.Slip)this.say('scuff','skid',s,strength.slip,e.value,side,{on})
+  }else if(e.type===H.Solid&&c.g[e.index])this.say('scuff','struck',s,strength.struck,0,0,{on,met:c.g[e.index].k===3||!c.g[e.index].k,flat:c.g[e.index].k===5})
+  else if(e.type===H.Slip)this.say('scuff','skid',s,strength.slip,e.value,side,{on})
   else if(e.type===H.StirrupLost)this.say('leather','swing',s,strength.lost,0,side)
   // The foot is home: leather, and nothing rings any more.
   else if(e.type===H.StirrupFound){if(!this.loose(s))this.swing=[];this.say('leather','heave',s,strength.found,0,side)}
@@ -453,6 +458,16 @@ export class Impacts{
   return openness((s[0]-this.touch)/120,Math.max(0,Math.hypot(g.p[0]-s[1],g.p[1]-s[2])-2)/Math.max(3,s[4]))
  }
  private ground(s:Float32Array,c:Course,late=0){this.say('scuff','body',s,strength.fall.body,0,.6*Math.sign(s[St.DownSide]),{on:sandy(c)?'sand':'grass',late})}
+ // Blow after blow, as his body comes down (horse/falls.ts), each when the picture shows it. Of the first hard one he groans.
+ private blown=0
+ lands(s:Float32Array,c:Course,blows:readonly {hard:number}[]){
+  if(blows.length<this.blown)this.blown=0
+  for(;this.blown<blows.length;this.blown++){
+   const i=this.blown,{hard}=blows[i]
+   this.say('scuff','fell',s,strength.down.ground,hard,0,{on:sandy(c)?'sand':'grass',force:hard,limb:i&3,back:!!(i&4)})
+   if(hard>.45&&blows.findIndex(b=>b.hard>.45)===i)this.say('breath','grunt',s,strength.down.grunt,hard,0,{late:.05})
+  }
+ }
  // An iron without a foot in it, and both of them without a rider.
  private loose(s:Float32Array){return s[St.Down]>0?3:s[St.Irons]|0}
  // A sound from the nostrils, 1.3 m ahead of the saddle.

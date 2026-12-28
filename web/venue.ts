@@ -201,7 +201,7 @@ export function* venueInParts(sc:T.Scene,asked:Course,performanceMode=false,cine
    impacts.push({x,y:field(c,x,-v)+(c.mode===2?.066:.02),z:-v,t:tick,vx:(r()-.5)*amp-sin(dir)*r(),vy:.55+1.52*r()*amp,vz:(r()-.5)*amp+cos(dir)*r()})
   }
   footing?.stepAt(mark||{x,v,dir,tick,limb,speed})
- },update:(s:Float32Array,cam=0,touchdown=Infinity,shoes?:number[],rails?:Rails)=>{
+ },update:(s:Float32Array,cam=0,touchdown=Infinity,shoes?:number[],rails?:Rails,late=0)=>{
   old.drawn()
   beds.step(s[0]);turfLayer?.update(s)
   enter(s);updateGround(s);waves?.update(s[0])
@@ -214,7 +214,7 @@ export function* venueInParts(sc:T.Scene,asked:Course,performanceMode=false,cine
   }
   const x=s[1],z=-s[2]
   let n=0
-  flung.draw(s[0])
+  flung.draw(s[0]+late)
   impacts=impacts.filter(o=>{
    let t=(s[0]-o.t)/120,h=o.vy*t-4.905*t*t
    if(h<0||n>=360||t<0)return false
@@ -236,7 +236,7 @@ export function* venueInParts(sc:T.Scene,asked:Course,performanceMode=false,cine
   for(const o of others)o.local.visible=Math.hypot(x-o.local.position.x,z-o.local.position.z)<235
   obs.forEach(o=>{o.local.visible=c.mode!==2||Math.hypot(x-o.local.position.x,z-o.local.position.z)<235;if(o.local.visible)o.update(s,cam,rails)})
   shade(s,shoes)
-  for(const p of added)p.update?.(s,cam,rails)
+  for(const p of added)p.update?.(s,cam,rails,late)
   if(border){if(!flowers?.parent)flowers=sc.children.find(o=>o.userData.knocked);flowers?.userData.knocked(rails,s[0])}
  }}
 }

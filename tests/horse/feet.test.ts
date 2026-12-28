@@ -6,7 +6,10 @@ import {Matrix4,Object3D,Vector3,type SkinnedMesh} from 'three'
 import {Ends,Happens as H} from '../../content/ride-events'
 import {Engine,engine,setEngine} from '../../web/engine/engine'
 import {Horse} from '../../web/engine/horse'
-import {Falls} from '../../web/horse/falls'
+import {Falls,flops} from '../../web/horse/falls'
+import {Impacts} from '../../web/impacts'
+import {layers} from '../../web/sound/layers'
+import {Takes} from '../../web/sound/takes'
 import {pair} from '../../web/pair'
 import {setWorld} from '../../web/physics/module'
 import {ridden} from '../../tools/shoot/scripted'
@@ -72,4 +75,16 @@ function film(run:Ride,from:number,to:number){
  assert.equal(f.was(241,then),false);root.updateMatrix()
  const a=wither(0),b=wither(240);assert.ok(a.y-b.y>.5);assert.ok(b.distanceTo(new Vector3(.26,1.63,0).applyMatrix4(q.trunk).applyMatrix4(root.matrix))<1e-3)
  for(let t=1;t<=240;t++)assert.ok(wither(t).distanceTo(wither(t-1))<.15);h.free()
+ // Each time his weight comes down on the ground it is heard and throws up earth, once, and the same whether one watched him fall or came later.
+ const lies=(to:number,by:number)=>{const f=new Falls(run.course);let last;for(let t=by;t<=to;t+=by)last=f.pose(run.s,(end+t)/120,run.rec.events as never,run.footing,q,root);return last!}
+ const seen=lies(960,2),later=lies(960,960);assert.deepEqual(seen.blows,later.blows);assert.deepEqual(seen.slides,later.slides)
+ // He ploughs on, slower and slower, and lies.
+ assert.ok(seen.slides.length>3&&seen.slides[0].fast>seen.slides.at(-1)!.fast&&seen.slides.at(-1)!.tick<900)
+ const {blows}=seen,fx=new Impacts();assert.ok(blows.length>1&&blows.length<16&&blows.some(b=>b.hard>.4),'he comes down hard');assert.ok(blows.every((b,i)=>b.hard<=1&&Math.hypot(b.x-run.s[1],b.v-run.s[2])<8&&(!i||b.tick-blows[i-1].tick>=16)))
+ // The page empties the list with every picture.
+ const all=[...Array(2*blows.length+2).keys()].flatMap(n=>{fx.lands(run.s,run.course,blows.slice(0,n>>1));return fx.hits.splice(0)})
+ const heard=all.filter(h=>h.how==='fell');assert.equal(heard.length,blows.length);assert.equal(all.filter(h=>h.how==='grunt').length,1)
+ assert.ok(heard.every(h=>layers(h,new Takes()).every(l=>Number.isFinite(l.level)&&Number.isFinite(l.take)&&l.rate>.5)))
+ const thrown=flops(seen);assert.equal(new Set(thrown.map(t=>t.tick*256+t.limb)).size,thrown.length);assert.ok(thrown.every(t=>Math.abs(Math.hypot(t.dx,t.dv)-1)<1e-6))
+ console.log(`blows: ${blows.map(b=>`${(b.tick/120).toFixed(2)} s ${b.hard.toFixed(2)}`).join(', ')}`)
 }
