@@ -69,14 +69,29 @@ u32 growGrass(Span<const GrassSquare> squares, Span<const f32> pattern, const Wa
     EQ_CHECK(4 * usize(s.from + s.count) <= pattern.count);
     const f32* root = pattern.data + 4 * usize(s.from);
     const F4 at(s.x, s.z, 0, s.own), one(0, 0, 0, 1);
-    for (u32 i = 0; i < s.count && root[4 * i + 2] < s.keep && n < most; i++) {
-      F4 r = F4::load(root + 4 * i) + at;
-      // The lot goes round from 1 to 0.
-      r = r - select(r >= one, one, F4::zero());
-      if (s.trodden) {
-        const f32 dx = r[0] - eyeX, dz = r[1] - eyeZ;
-        if (dx * dx + dz * dz > kTroddenBeyond * kTroddenBeyond && metresToWay(way, r[0], r[1]) < kTroddenWithin) continue;
+    // They lie in the order of their turns: how many stand is found first, and then they are only copied.
+    u32 stand = 0;
+    for (u32 left = s.count; left;) {
+      const u32 step = (left + 1) / 2;
+      if (root[4 * (stand + step) - 2] < s.keep) stand += step, left -= step;
+      else left = step - 1;
+    }
+    f32* to = out.data + 4 * usize(n);
+    if (!s.trodden) {
+      stand = min(stand, most - n);
+      for (u32 i = 0; i < stand; i++) {
+        const F4 r = F4::load(root + 4 * i) + at;
+        // The lot goes round from 1 to 0.
+        (r - select(r >= one, one, F4::zero())).store(to + 4 * i);
       }
+      n += stand;
+      continue;
+    }
+    for (u32 i = 0; i < stand && n < most; i++) {
+      F4 r = F4::load(root + 4 * i) + at;
+      r = r - select(r >= one, one, F4::zero());
+      const f32 dx = r[0] - eyeX, dz = r[1] - eyeZ;
+      if (dx * dx + dz * dz > kTroddenBeyond * kTroddenBeyond && metresToWay(way, r[0], r[1]) < kTroddenWithin) continue;
       r.store(&out[4 * n++]);
     }
   }
