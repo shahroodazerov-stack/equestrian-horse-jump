@@ -35,7 +35,7 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  far(stage,cloth,work.print,b);yield
  yield*boxes(kit,cloth,low)
  houses(b,low,rand(1974));yield
- const milk=milkWater([.245,.21,.158],[.30,.32,.13,.10],[[-1.9,-9.4,1.35,3.1,1],[-4,-14.4,2.3,.75,0],[6.2,-18.6,2.6,.8,0]]),things=yield*lawn(kit,work,cloth,site,root,stage.c,low,milk);yield
+ const milk=milkWater([.37,.335,.27],[.30,.32,.13,.10],[[-1.9,-9.4,1.35,3.1,1],[-4,-14.4,2.3,.75,0],[6.2,-18.6,2.6,.8,0]]),things=yield*lawn(kit,work,cloth,site,root,stage.c,low,milk);yield
  // Five masts of the town, tall and thin, that light the lawn in winter for the football.
  masts(root,([[-45,-12.7],[-48.9,-48.2],[-44.3,19.7],[-64.6,46],[-25,64.6]] as const).map(([x,z],i)=>({x,z,h:21.5+.4*i,pole:'tube' as const,foot:.40,neck:.20,colour:0xaeb4b2,aim:[4,-6] as const,lamps:{cols:3,rows:2,gap:[.62,.62] as const},plain:true})),{lit:false,low})
  // The score board at the corner of the canal, a van beside it, and what the crew leaves about.

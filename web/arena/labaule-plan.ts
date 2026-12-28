@@ -30,8 +30,11 @@ export function trees(){
  const r=rand(1926),list:(Omit<Plant,'y'>&{up?:number})[]=[],put=(x:number,z:number,h:number,name:string,wide=.62,kind:Plant['kind']='pine')=>list.push({kind,name,x,z,h,w:h*wide*(.92+.16*r()),yaw:6.283*r(),tint:.74+.26*r()})
  for(const [x,z,h] of [[-46.5,.5,14.5],[-47.6,-9.4,16.5],[-46.2,-17.2,17.5],[-49.5,-24.5,15],[-46.8,-31.5,17],[-48.4,-40.5,16],[-50.4,-49.6,17.5],[-49.2,-58.8,15.5],[-51.8,-68.5,16.5],[-50.6,-77.2,15]] as const){const k=z>-5||z<-70?2:x>-48.5?0:1;put(x,z,h,'monterey'+k,[.46,.28,.42][k])}
  for(const [x,z,h] of [[-55.5,-5,10],[-54.8,-20,11],[-56.6,-35,12],[-56,-54,11.5],[-57.5,-72,12],[-54,-88,13],[-46,-92,14]] as const)put(x,z,h,r()<.6?'monterey1':'pine1',.27)
+ // Between them the young ones, pointed and close together, green down to the grass: from the ring the row is one dark mass
+ // with many points, and only at the big stems does one see through to the wall of the canal.
+ for(const [x,z,h] of [[-52.2,-5.6,9],[-51.4,-13.6,12.5],[-53.4,-20.4,11],[-52.6,-29,13.5],[-54,-32.6,10],[-52.2,-37,14.2],[-53.6,-44.6,12.6],[-51.4,-46.4,9.4],[-54.6,-49,14.6],[-52.8,-54,13],[-54.2,-60.8,14.4],[-51.6,-63.4,11.6],[-55.4,-65.4,12.8],[-54.4,-71.4,14],[-52.6,-73.4,10.2],[-55.6,-78.4,13.4],[-51.4,-82.4,12],[-49.4,-87.6,13.2],[-52,-93.4,11.4],[-45,-97.6,12.6]] as const)put(x+.8*(r()-.5),z+1.2*(r()-.5),h*(.94+.12*r()),'monterey1',.36+.12*r())
  // The round bush of a tree at the corner of the terrace, and what grows between the big ones.
- put(-49.4,11.2,8.2,'oak0+',.5,'olive');for(const [x,z,h] of [[-43.2,-3,3.4],[-43.6,-20.6,3.8],[-44.2,-35.5,3.2],[-46,-45,3.8],[-47.4,-55,3.6],[-48.2,-64,4]] as const)put(x,z,h,'bush'+Math.floor(3*r()),.6,'scrub')
+ put(-49.4,11.2,8.2,'oak0+',.5,'olive');for(const [x,z,h] of [[-43.2,-3,3.4],[-43.6,-20.6,3.8],[-44.2,-35.5,3.2],[-46,-45,3.8],[-47.4,-55,3.6],[-48.2,-64,4],[-50.4,-8,3],[-51.2,-26.6,3.6],[-50.6,-34.4,3],[-51.2,-41.8,3.4],[-52.4,-57.4,3.8],[-52.6,-68.2,3.4],[-50.2,-79.6,3.8]] as const)put(x,z,h,'bush'+Math.floor(3*r()),.6,'scrub')
  // Behind the club house, and in the yards round the stables.
  for(const [x,z,h] of [[-53.5,84,12],[-49.5,93,13],[-56,96,11]] as const)put(x,z,h,r()<.5?'monterey2':'pine1',.3)
  // Behind the far stand: tall pines of the gardens there.

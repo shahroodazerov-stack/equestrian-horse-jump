@@ -40,7 +40,7 @@ export const pictures:Record<string,Cell>={coin:[0,6,2,2,coin],chest:[2,7,2,1,ch
  'line La Baule':[4,2,4,1,line],'mark La Baule':[4.7,0,2,1.5,plinth]}
 
 // ---- the wings, each drawn as the right one, outwards from the post
-export type Baulois='hut'|'boat'|'trestles'|'fin'|'louvre'|'beacon'|'disc'|'plinth'|'lozenge'|'loops'|'blade'|'stake'|'wicket'|'sailcloth'|'dial'
+export type Baulois='hut'|'boat'|'trestles'|'fin'|'louvre'|'beacon'|'roundel'|'plinth'|'lozenge'|'loops'|'blade'|'stake'|'wicket'|'sailcloth'|'dial'
 const white=()=>coat(0xf5f5f1,.12),pine=()=>coat(0x1d4b3b,.28),bark=()=>M('wood',0x5a3a28,{rough:.9,wear:.45}),old=()=>M('wood',0x9a948a,{rough:.92,wear:.6}),sack=()=>M('iron',0x24282b,{rough:.8,wear:.3})
 // What a man leaves on the foot of a wing so that the wind does not take it.
 const bag=(k:Craft,x:number,z:number)=>{if(!k.low)k.ball(M('stone',0xa79b84,{rough:.95,wear:.2}),x,.05,z,[.15,.055,.10],8)}
@@ -95,7 +95,7 @@ export const labaule:Record<Baulois,Wing>={
   k.box(aqua,.31,H/2,0,.07,H-.03,.07,{b:.006});k.box(aqua,.76,.035,0,1.0,.06,.44,{b:.010});k.rod(aqua,[.80,.05,-.10],[.80,H-.05,-.10],.022,.022,k.low?5:9)
  },
  // A square white post with gold stars on it and at its foot a disc on a chest.
- disc({k,H},seed,pic){
+ roundel({k,H},seed,pic){
   const m=white(),n=k.low?14:34,R=.315,y=.24+R;for(const [x,z,h] of [[.36,-.06,H],[1.02,-.14,H-.10]] as const){k.box(m,x,h/2,z,.17,h,.17,{b:.008});if(k.low)continue;for(const s of [1,-1])k.in(x,h/2+.03,z+s*.0858,()=>k.face(art(pic('stars')),0,0,0,.13,h-.14,{}),{ry:s<0?PI:0})}
   k.cut(m,ellipse(.70,y,R,R,n),.09,.060,{b:.008});both(k,art(pic('coin'),.35),.70,y,.1215,.44,.44);k.skin(art(pic('coin'),.35),n,k.low?1:2,(u,v)=>{const t=2*PI*u;return [.70+R*.97*v*cos(t),y+R*.97*v*sin(t),.1213]},{back:false,uv:(u,v)=>[.5+.5*v*cos(2*PI*u)*(turned(k)?-1:1),.5+.5*v*sin(2*PI*u)]})
   k.box(m,.70,.115,.06,.88,.23,.30,{b:.012});both(k,art(pic('chest')),.70,.118,.2115,.42,.20);void seed
@@ -146,6 +146,6 @@ export function floor(form:Baulois,{k,w,F}:Job,pic:Pic):boolean{
  if(form==='boat'||form==='plinth'||form==='lozenge'||form==='dial')return board('line',coat(0x1b3f8f),min(h,.50),4)
  if(form==='sailcloth')return board('yardLine',coat(0xa8202b),min(h,.46),4)
  if(form==='trestles'||form==='hut'){const m=form==='hut'?bark():pine(),H1=min(h,.60),n=max(2,round(W/.72));for(const y of [.07,H1-.04])k.box(m,0,y,.02,W,.08,.06,{b:.005});for(let i=0;i<=n;i++)k.box(m,-W/2+.04+(W-.08)*i/n,H1/2,.02,.08,H1-.04,.066,{b:.005});for(let i=0;i<n;i++){const a=-W/2+.08+(W-.08)*i/n,b=a+(W-.08)/n-.08;k.beam(m,[a,.11],[b,H1-.08],.032,.05,.026,.003);k.beam(m,[b,.11],[a,H1-.08],.004,.05,.026,.003)}return true}
- const [a,b]=({fin:[0x2a86c8,0xf2c935],louvre:[0xf5f5f1,0x1d2c57],beacon:[0x35c3c0,0x1c3f66],disc:[0xf5f5f1,0xb08d45],loops:[0xf5f5f1,0x6b35b5],blade:[0xc8202a,0xf5f5f1],stake:[0x7a3a2b,0xe9e0d0]} as Record<string,[number,number]>)[form],H1=min(h,.50),n=max(1,round(H1/.17))
+ const [a,b]=({fin:[0x2a86c8,0xf2c935],louvre:[0xf5f5f1,0x1d2c57],beacon:[0x35c3c0,0x1c3f66],roundel:[0xf5f5f1,0xb08d45],loops:[0xf5f5f1,0x6b35b5],blade:[0xc8202a,0xf5f5f1],stake:[0x7a3a2b,0xe9e0d0]} as Record<string,[number,number]>)[form],H1=min(h,.50),n=max(1,round(H1/.17))
  for(let i=0;i<n;i++)k.box(coat(i%2?b:a),0,.03+(H1-.03)*(i+.5)/n,.01+.012*(i%2),W-.03*(i%2),(H1-.03)/n-.024,.028,{b:.004});for(const x of [-w*.62,w*.58])k.box(M('wood',0x7b6852,{rough:.85,wear:.6}),x,H1/2,-.018,.06,H1-.02,.03,{b:.003});return true
 }

@@ -30,7 +30,7 @@ const lane=on(1024,128,c=>{fill(c,1024,128,PAPER);words(c,'CSIO ROTTERDAM',512,8
 export const pictures:Record<string,Cell>={round_:[0,6,2,2,round_],pale:[2,6,2,2,pale],plate:[4,7,2,1,plate],head:[4,6,4,1,head],dark:[4,5,4,1,dark],watch:[0,4,2,2,watch],wings:[2,5,2,1,wings],orange:[2,3,2,1.5,orange],orangeLine:[4,4.5,4,.5,orangeLine],upright:[0,.6,.6,3.2,upright],cell:[.8,2.6,1.9,1.3,cell],port:[4,3.7,4,.75,port],town:[.8,.4,2,2,town],gate:[4,1.6,4,2,gate],stone:[3,.4,.9,1.35,stone],
  lane:[4,1,4,.5,lane],'line Rotterdam':[4,.4,4,.5,lane],'mark Rotterdam':[6.2,7,1.8,1,plate]}
 
-export type Maas='pales'|'watch'|'hoop'|'bracket'|'column'|'comb'|'tulip'|'boxes'|'pylon'|'poster'|'sluice'|'dialboard'
+export type Maas='pales'|'watch'|'hoop'|'bracket'|'column'|'comb'|'tulip'|'boxes'|'pylon'|'placard'|'sluice'|'dialboard'
 const white=()=>coat(0xf5f5f1,.12),navy=()=>coat(0x142a4a,.10),green=()=>coat(0x1f4a42,.18),lead=()=>M('iron',0x24282b,{rough:.8,wear:.3})
 const plug=(k:Craft,x:number,z:number)=>{if(!k.low)k.turn(M('zinc',0xa9afb2,{rough:.4,metal:.7}),[[.018,0],[.018,.01],[0,.014]],x,.09,z,{n:6})}
 // A dial or a sign that is round: the picture is cut to a circle by the ring it sits in.
@@ -94,7 +94,7 @@ export const maas:Record<Maas,Wing>={
   k.box(w,.30,H/2,0,.065,H-.02,.065,{b:.005});k.box(w,.72,.045,0,.98,.09,.52,{b:.012})
  },
  // Orange above and navy below, two boards of different height.
- poster({k,H},seed,pic){
+ placard({k,H},seed,pic){
   const o=coat(0xee7a22,.08),n=navy(),h=H-.02;k.box(n,.70,(h+.06)/2,0,.80,h-.06,.13,{b:.010});k.box(o,.70,h-.33,0,.806,.62,.136,{b:.008});both(k,art(pic('town')),.70,h-.42,.0695,.78,.78);k.box(seed%2?o:n,1.155,(h-.34)/2+.04,-.05,.07,h-.38,.20,{b:.008});for(const x of [.40,1.0])k.box(n,x,.04,0,.12,.08,.64,{b:.012})
  },
  // A white arch over blue water, the name on a board above it.
@@ -121,6 +121,6 @@ export function quay(form:Maas,{k,w,F}:Job,pic:Pic):boolean{
  if(form==='watch'||form==='dialboard'||form==='hoop')return board('dark',0x142a4a,min(h,.34),4,.8)
  if(form==='comb')return board('cell',0xc4202b,min(h,.40),1.47)
  if(form==='sluice'){const H1=min(h,.50),b=coat(0x21409a,.08),n=k.low?10:34;for(let j=0;j<3;j++){const y=.07+(H1-.12)*j/2,o:P2[]=[];for(let i=0;i<=n;i++)o.push([-W/2+W*i/n,y+.035*sin(i/n*PI*7+j*1.3)]);k.bar(j===1?white():b,o,.02,.075,.030+.004*j,false)}foot();for(const x of [-w*.55,w*.5])k.box(M('wood',0x7b6852,{rough:.85,wear:.6}),x,H1/2,-.012,.06,H1-.02,.03,{b:.003});return true}
- const [a,b]=({column:[0x0d6a4a,0xe9d83a],tulip:[0xf5f5f1,0xe9a22b],pylon:[0xf4f5f3,0x4e86a8],poster:[0xee7a22,0x142a4a]} as Record<string,[number,number]>)[form],H1=min(h,.46),n=max(1,round(H1/.17))
+ const [a,b]=({column:[0x0d6a4a,0xe9d83a],tulip:[0xf5f5f1,0xe9a22b],pylon:[0xf4f5f3,0x4e86a8],placard:[0xee7a22,0x142a4a]} as Record<string,[number,number]>)[form],H1=min(h,.46),n=max(1,round(H1/.17))
  for(let i=0;i<n;i++)k.box(coat(i%2?b:a),0,.03+(H1-.03)*(i+.5)/n,.01+.012*(i%2),W-.03*(i%2),(H1-.03)/n-.024,.028,{b:.004});for(const x of [-w*.62,w*.58])k.box(M('wood',0x7b6852,{rough:.85,wear:.6}),x,H1/2,-.018,.06,H1-.02,.03,{b:.003});return true
 }
