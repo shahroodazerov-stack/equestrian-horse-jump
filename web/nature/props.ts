@@ -6,6 +6,7 @@
 //   placeProp(root,'cask',X,y,Z,turn,more)                anywhere else in the world
 import * as T from 'three'
 import {picture} from '../view/textures'
+import {due} from '../cells'
 import {noiseShader} from '../wild-ground'
 
 type Part=[corner:number,corners:number,index:number,indices:number]
@@ -75,13 +76,14 @@ export function drawProps(root:T.Object3D,low:boolean,held=false){
  const tints=(o as unknown as {_colorsTexture:T.DataTexture})._colorsTexture;list.forEach((p,i)=>{(tints.image.data as Float32Array)[pieces[i].id*4+3]=p.name==='rug'?.4:p.up});tints.needsUpdate=true
  o.name='Props';o.castShadow=o.receiveShadow=true;o.frustumCulled=held;o.sortObjects=false
  if(held){o.computeBoundingSphere();root.add(o);return o}
- const last=new T.Vector3(1e9,0,0)
+ const last=new T.Vector3(1e9,0,0),shown:typeof pieces=[]
  // Near form where its edges can be told apart, nothing at all where it would be two pixels wide. All that is drawn from
  // one place stays under `most` triangles, twice that with its shadow: the nearest things get the fine form first.
- o.userData.select=(from:T.Vector3)=>{
-  if(last.distanceToSquared(from)<.16)return
-  last.copy(from);let left=most;for(const p of pieces){p.d=Math.hypot(p.x-from.x,p.y-from.y,p.z-from.z);const on=p.d<Math.min(low?90:170,p.r*(low?170:300)*(p.on?1.05:1));if(on!==p.on)o.setVisibleAt(p.id,p.on=on);if(on)left-=p.f.few}
-  pieces.sort((a,b)=>a.d-b.d);for(const p of pieces){const near=!low&&p.on&&p.d<Math.min(24,5+p.r*24)*(p.near?1.08:1)&&left>=p.f.more;if(near)left-=p.f.more;if(near!==p.near)o.setGeometryIdAt(p.id,(p.near=near)?p.f.near:p.f.far)}
+ o.userData.select=(from:T.Vector3,busy=false)=>{
+  if(!due(last,from,.4,busy))return false
+  last.copy(from);let left=most;shown.length=0;for(const p of pieces){p.d=Math.sqrt((p.x-from.x)**2+(p.y-from.y)**2+(p.z-from.z)**2);const on=p.d<Math.min(low?90:170,p.r*(low?170:300)*(p.on?1.05:1));if(on!==p.on)o.setVisibleAt(p.id,p.on=on);if(on){left-=p.f.few;shown.push(p)}else if(p.near)o.setGeometryIdAt(p.id,(p.near=false,p.f.far))}
+  if(!low)shown.sort((a,b)=>a.d-b.d);for(const p of shown){const near=!low&&p.d<Math.min(24,5+p.r*24)*(p.near?1.08:1)&&left>=p.f.more;if(near)left-=p.f.more;if(near!==p.near)o.setGeometryIdAt(p.id,(p.near=near)?p.f.near:p.f.far)}
+  return true
  }
  root.add(o);return o
 }

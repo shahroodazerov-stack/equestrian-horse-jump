@@ -7,6 +7,7 @@
 import * as T from 'three'
 import {shadowOnly} from '../view/shadow-only'
 import {picture} from '../view/textures'
+import {due} from '../cells'
 import {sheet as twigSheet} from '../near-trees'
 import {herbSheets} from '../flora'
 import {rand} from '../mesh'
@@ -241,7 +242,7 @@ function cast(root:T.Object3D,list:readonly Friend[],low:boolean,over:boolean){
  o.name='Company · shade'+(over?' of boughs':'');o.castShadow=true;o.frustumCulled=false;o.userData.castFar=true;o.instanceMatrix.setUsage(T.DynamicDrawUsage);o.count=0
  // Tufts only in the map that lies close round him; boughs in the wide one as well.
  o.onBeforeRender=()=>{o.count=0};shadowOnly(o);o.onBeforeShadow=(_r,_o,_e,map)=>{const b=map as T.OrthographicCamera;o.count=b.right-b.left<40?close:over?n:0}
- o.userData.select=(eye:T.Vector3)=>{if(Math.hypot(eye.x-last.x,eye.z-last.z)<1.5)return;last.copy(eye);n=0;for(const inner of [true,false]){for(let i=0;i<all.length&&n<most_;i++){const e=all[i].elements,d=Math.hypot(e[12]-eye.x,e[14]-eye.z);if(d>reach||d<24!==inner)continue;o.setMatrixAt(n++,all[i])}if(inner)close=n}o.instanceMatrix.clearUpdateRanges();o.instanceMatrix.addUpdateRange(0,16*n);o.instanceMatrix.needsUpdate=true}
+ o.userData.select=(eye:T.Vector3,busy=false)=>{if(!due(last,eye,1.5,busy))return false;last.copy(eye);n=0;for(const inner of [true,false]){for(let i=0;i<all.length&&n<most_;i++){const e=all[i].elements,d=Math.sqrt((e[12]-eye.x)**2+(e[14]-eye.z)**2);if(d>reach||d<24!==inner)continue;o.setMatrixAt(n++,all[i])}if(inner)close=n}o.instanceMatrix.clearUpdateRanges();o.instanceMatrix.addUpdateRange(0,16*n);o.instanceMatrix.needsUpdate=true;return true}
  root.add(o)
 }
 // What an old tree lets fall. Needles are too fine to be seen.
