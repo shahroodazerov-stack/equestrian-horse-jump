@@ -30,8 +30,8 @@ class Game(http.server.SimpleHTTPRequestHandler):
         self.send_header('Content-Length', str(len(name)))
         self.end_headers()
         self.wfile.write(name.encode())
-        print('\nDone. The report is', os.path.join(out, name))
-        print('Please send that file to the project.')
+        print('\nDone. The result is in the browser window.')
+        print('Every detail is also in', os.path.join(out, name))
         done.set()
 
     def log_message(self, *_):

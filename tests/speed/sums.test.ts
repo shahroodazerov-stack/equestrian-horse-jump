@@ -1,6 +1,6 @@
 // The figures of the speed report, from frames whose result is known.
 import assert from 'node:assert/strict'
-import {figures,plain,share,summary,verdict,type Cell} from '../../web/speed/sums'
+import {figures,glance,plain,share,summary,verdict,type Cell} from '../../web/speed/sums'
 const cell=(intervals:number[]):Cell=>({place:'<Rome>',preset:'Balanced',load:3,intervals,cpu:[4,5,6],held:0,calls:900,triangles:2e6,textures:80,geometries:200,width:1920,height:1080})
 assert.equal(share([3,1,2],.5),2);assert.equal(share([1,2,3,4],.95),4);assert(Number.isNaN(share([],.5)))
 const even=cell(Array(200).fill(10)),f=figures(even)
@@ -24,4 +24,5 @@ const told=(cpu:number,card:number)=>plain(m,[{...at('Rome, x','Cinematic',50,cp
 assert(/The processor/.test(told(20,12))&&/The graphics card is/.test(told(8,45)))
 const full=summary(m,[{...even,card:7.25,steps:[['screen',.2],['1498 × 842',6.1]]}],[],false).text;assert(/Card ms/.test(full)&&/7\.[23]/.test(full)&&/1498 × 842 6\.10, screen 0\.20/.test(full))
 const own=summary({...m,engine:'on, 6 threads'},[{...even,engine:[['sand',.05],['flags',.21]]}],[],false).text;assert(/Our engine     on, 6 threads/.test(own)&&/flags 0\.21, sand 0\.05/.test(own)&&!full.includes('What the engine'))
+const seen=glance([at('Paris, x','Cinematic',10,5),at('Oslo, y','Cinematic',20,5),at('Rome, z','Cinematic',12.5,5),{...cell([]),preset:'Balanced'}]);assert.deepEqual(seen,[{preset:'Cinematic',rate:80,low:50,where:'Oslo',late:0}]);assert(/<strong>100</.test(r.big))
 console.log('Speed report: figures, verdicts and data agree')
