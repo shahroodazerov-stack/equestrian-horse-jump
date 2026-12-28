@@ -26,7 +26,7 @@ if(!words.includes('--no-tour')){
  const code=await ends(spawn(process.execPath,[...process.execArgv,join(here,'shader-tour.mjs'),recording,taken,...words.filter(w=>w.startsWith('--'))],{stdio:'inherit',cwd:root}))
  // Windows holds a file for a moment after its program has ended. It is only a copy, so it may also stay.
  try{rmSync(recording,{recursive:true,force:true,maxRetries:20,retryDelay:300})}catch{}
- if(code)throw Error('The tour did not come to its end')
+ if(code)throw Error('The tour did not come to its end. What it took is kept: --no-tour goes on with that')
 }
 if(words.includes('--no-bake'))process.exit(0)
 const slice=words.find(w=>w.startsWith('--slice='))?.slice(8)

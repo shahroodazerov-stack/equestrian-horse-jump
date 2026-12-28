@@ -23,6 +23,8 @@ const only=named('only'),wants=name=>!only||only.some(o=>name.toLowerCase().repl
 // `--part=2/8` takes every eighth stop, beginning with the second, so that eight machines share the walk.
 const [part,parts]=(named('part')?.[0]??'1/1').split('/').map(Number);let place=0
 const pause=ms=>new Promise(go=>setTimeout(go,ms))
+// Stops that did not come to their end. The walk goes on, and says so when it is over.
+const missed=[]
 async function walk(card,quality){
  place=0
  const home=join(tmpdir(),`shader-tour-${port}`),data=join(home,'data');rmSync(data,{recursive:true,force:true})
@@ -41,9 +43,11 @@ async function walk(card,quality){
   const stop=async(name,f)=>{
    if(!wants(name)||place++%parts!==part-1)return
    const from=Date.now(),n=many()
-   try{await f();await settle()}catch(e){console.log('  '+name+': '+e.message.split('\n')[0])}
+   try{await f();await settle()}catch(e){missed.push(`${card} ${quality} ${name}`);console.log('  '+name+': '+e.message.split('\n')[0]+' | '+await said().catch(()=>''))}
    tell(name,from,n)
   }
+  // A page that has not begun to load looks just like one that is ready, so each stop knows a word that only stands there at its end.
+  const until=word=>page.waitForFunction(w=>{const t=document.body.innerText;return new RegExp(w).test(t)&&!/Loading/.test(t)&&!document.getElementById('preparing')},word,{polling:200}),inRing='\\d\\.\\d\\d m\\b|\\bFaults\\b'
   // Out of whatever it is, back to the first page.
   const leave=async()=>{await page.keyboard.press('Escape');await pause(400);await press('home');await pause(600)}
   await page.waitForSelector('#ui',{state:'attached'});await pause(1500)
@@ -54,9 +58,9 @@ async function walk(card,quality){
    const s=JSON.parse(localStorage.getItem('athens-04')??'{}');localStorage.setItem('athens-04',JSON.stringify({...s,quality,mute:true}))
   },[`ANGLE (${(cards[card]??cards.nvidia)[2]} Direct3D11)`,quality])
   // The first minute, as a new player gets it, asks for its own.
-  const again=async first=>{await page.evaluate(first=>{if(first)localStorage.removeItem('last-stride-first');else localStorage.setItem('last-stride-first','1')},first);await page.reload();await page.waitForSelector('#ui',{state:'attached'});await settle()}
+  const again=async first=>{await page.evaluate(first=>{if(first)localStorage.removeItem('last-stride-first');else localStorage.setItem('last-stride-first','1')},first);await page.reload();if(first)await until('Start riding');else await page.waitForSelector('.home');await settle()}
   await stop('first minute',async()=>{await again(true);await page.keyboard.press('KeyW')})
-  await again(false);await page.waitForSelector('.home')
+  await again(false)
   await stop('home',async()=>{})
   await stop('lesson',async()=>{await press('lesson3');await settle();await leave()})
   await stop('stable',async()=>{for(let i=0;i<6;i++){await press('circuit');await press('mount'+i);await press('stable');await settle(4)}await press('home')})
@@ -65,11 +69,12 @@ async function walk(card,quality){
   let turn=0
   for(const [site,s] of stops.entries())for(const [h] of hours(site).entries())for(const sky of [0,2,3])await stop(`${s.city} ${hours(site)[h]} ${sky}`,async()=>{
    await press('circuit');await press('city'+site);await press('mount'+turn++%6);await press('lights'+h);await press('weather'+sky);await press('enterGP');await settle(4)
-   await press('before-ride');await settle();await leave()
+   await press('before-ride');await until(inRing);await settle();await leave()
   })
   for(const [i,t] of trails.entries())await stop('land '+(t.id??i),async()=>{await press('trails');await press('land'+i);await press('mount'+turn++%6);await press('enterLand');await settle(4);await press('before-ride');await settle();await leave()})
   await browser.close().catch(()=>{})
  }finally{child.kill();await end(home)}
 }
 for(const card of named('card')??Object.keys(cards))for(const quality of qualities)await walk(card,quality)
-process.exit(0)
+if(missed.length)console.log('NOT REACHED: '+missed.join(', '))
+process.exit(missed.length?1:0)

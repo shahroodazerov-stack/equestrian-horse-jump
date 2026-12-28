@@ -42,11 +42,15 @@ jobs:
         with: {name: dist}
       - run: tar xf dist.tar && rm dist.tar
       - run: npx tsx tools/windows/finished-shaders.mjs electron store --no-bake --quality=${{ matrix.quality }} --part=${{ matrix.part }}/6 ${{ inputs.only && format('--only={0}', inputs.only) || '' }}
-      - run: tar czf taken.tar.gz -C store taken
+      # A stop that was not reached stops nothing: its shaders are only built on the player's machine, as before.
+      - if: ${{ !cancelled() }}
+        run: tar czf taken.tar.gz -C store taken
       - uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() }}
         with: {name: 'taken-${{ matrix.quality }}-${{ matrix.part }}', path: taken.tar.gz, retention-days: 7, compression-level: 0}
   bake:
     needs: take
+    if: ${{ !cancelled() && needs.take.result != 'skipped' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     strategy:
@@ -74,6 +78,7 @@ jobs:
         with: {name: 'done-${{ matrix.slice }}', path: done.tar.gz, retention-days: 7, compression-level: 0}
   pack:
     needs: bake
+    if: ${{ !cancelled() && needs.bake.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
