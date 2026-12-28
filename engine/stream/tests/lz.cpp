@@ -17,7 +17,7 @@ bool comesBack(const Bytes& from, u32 effort = 96) {
   const Bytes small = packed(from, effort);
   Bytes back(from.size() + 1, 0xAA);
   return !small.empty() && small.size() <= lzRoom(from.size()) && unlz(small.data(), small.size(), back.data(), from.size()) &&
-         std::memcmp(back.data(), from.data(), from.size()) == 0 && back[from.size()] == 0xAA;
+         (from.empty() || std::memcmp(back.data(), from.data(), from.size()) == 0) && back[from.size()] == 0xAA;
 }
 // Words out of a small book, so that there is something to find near and far.
 Bytes prose(u32 size, u64 seed) {

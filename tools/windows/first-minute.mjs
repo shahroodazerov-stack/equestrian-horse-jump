@@ -16,7 +16,7 @@ if(!program||!named('store'))throw Error('npx tsx tools/windows/first-minute.mjs
 const port=+named('port',9430),place=named('place','5'),root=resolve(import.meta.dirname,'../..'),top=join(tmpdir(),'first-minute-'+port),wait=ms=>new Promise(go=>setTimeout(go,ms))
 async function measure(which){
  const home=join(top,which),data=join(home,'data'),at=join(home,'program'),log=join(home,'shaders.txt');rmSync(data,{recursive:true,force:true});rmSync(at,{recursive:true,force:true});rmSync(log,{force:true})
- await begin(home,[0x10de,0x2503]);cpSync(program,at,{recursive:true})
+ await begin(home,[0x10de,0x1c03]);cpSync(program,at,{recursive:true})
  // Both go through our file, so that both are counted. Without a vault it only hands on.
  renameSync(join(at,'d3dcompiler_47.dll'),join(at,'d3dcompiler_ms.dll'));cpSync(join(named('store'),'ready/d3dcompiler_47.dll'),join(at,'d3dcompiler_47.dll'))
  if(which==='after')cpSync(join(named('store'),'ready/shaders.vault'),join(at,'shaders.vault'))

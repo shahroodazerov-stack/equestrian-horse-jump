@@ -15,7 +15,8 @@ import {chromium} from 'playwright'
 import {stops,hours} from '../../content/circuit.ts'
 import {trails} from '../../content/country.ts'
 import {begin,end,env,start,z} from './wine.mjs'
-export const cards={nvidia:[0x10de,0x2503,'NVIDIA GeForce RTX 3060'],amd:[0x1002,0x73ff,'AMD Radeon RX 6600 XT'],intel:[0x8086,0x46a6,'Intel(R) Iris(R) Xe Graphics']}
+// Maker and model for Wine, which must know the model, or it plays an NVIDIA without a word, and the name that the game reads.
+export const cards={nvidia:[0x10de,0x1c03,'NVIDIA GeForce RTX 3060'],amd:[0x1002,0x67df,'AMD Radeon RX 6600 XT'],intel:[0x8086,0x5916,'Intel(R) Iris(R) Xe Graphics']}
 // `any` takes the machine as it is, in Wine as a Windows without a card. One without a card is told that it has one, or the game asks for the simple picture.
 const words=process.argv.slice(2),named=k=>words.find(w=>w.startsWith('--'+k+'='))?.split('=')[1].split(','),[program,taken]=words.filter(w=>!w.startsWith('--'))
 if(!program||!taken)throw Error('npx tsx tools/windows/shader-tour.mjs PROGRAM TAKEN')

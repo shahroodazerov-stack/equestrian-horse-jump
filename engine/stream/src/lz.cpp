@@ -41,7 +41,7 @@ usize lz(const u8* from, usize size, u8* to, u32 effort) {
     const u32 c = copied ? copied - least : 0;
     *out++ = u8((many < 15 ? many : 15) << 4 | (c < 15 ? c : 15));
     if (many >= 15) length(many - 15);
-    std::memcpy(out, letters, many);
+    if (many) std::memcpy(out, letters, many);
     out += many;
     if (!copied) return;
     if (back <= near) {
