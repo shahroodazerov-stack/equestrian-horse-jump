@@ -6,25 +6,25 @@
 //
 // The text of a shader depends on the place, its hour, the weather, the quality, the horse, and on who made
 // the graphics card, because ANGLE goes round the faults of each. It never depends on what a player does.
-import {spawn} from 'node:child_process'
 import {mkdirSync,readdirSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join,resolve} from 'node:path'
 import {chromium} from 'playwright'
 import {stops,hours} from '../../content/circuit.ts'
 import {trails} from '../../content/country.ts'
-import {begin,end,env,wine} from './wine.mjs'
+import {begin,end,env,start,z} from './wine.mjs'
 export const cards={nvidia:[0x10de,0x2503,'NVIDIA GeForce RTX 3060'],amd:[0x1002,0x73ff,'AMD Radeon RX 6600 XT'],intel:[0x8086,0x46a6,'Intel(R) Iris(R) Xe Graphics']}
+// `any` takes the machine as it is. One without a card is told that it has one, or the game asks for the simple picture.
 const words=process.argv.slice(2),named=k=>words.find(w=>w.startsWith('--'+k+'='))?.split('=')[1].split(','),[program,taken]=words.filter(w=>!w.startsWith('--'))
 if(!program||!taken)throw Error('npx tsx tools/windows/shader-tour.mjs PROGRAM TAKEN')
-const root=resolve(import.meta.dirname,'../..'),out=resolve(taken),z=p=>'Z:'+resolve(p).replaceAll('/','\\'),many=()=>readdirSync(out).filter(f=>f.endsWith('.hlsl')).length
+const root=resolve(import.meta.dirname,'../..'),out=resolve(taken),many=()=>readdirSync(out).filter(f=>f.endsWith('.hlsl')).length
 mkdirSync(out,{recursive:true})
-const only=named('only'),wants=name=>!only||only.some(o=>name.toLowerCase().includes(o)),qualities=(named('quality')??['3','2','1']).map(Number),port=+(named('port')?.[0]??9410)
+const only=named('only'),wants=name=>!only||only.some(o=>name.toLowerCase().replaceAll(' ','-').includes(o)),qualities=(named('quality')??['3','2','1']).map(Number),port=+(named('port')?.[0]??9410)
 const pause=ms=>new Promise(go=>setTimeout(go,ms))
 async function walk(card,quality){
  const home=join(tmpdir(),`shader-tour-${port}`),data=join(home,'data');rmSync(data,{recursive:true,force:true})
  await begin(home,cards[card])
- const child=spawn(wine,[join(program,'electron.exe'),'--no-sandbox','--disable-gpu-compositing','--remote-debugging-port='+port,z(join(root,'desktop')),'--game='+z(join(root,'dist'))],{env:{...env(home),STRIDE_DATA:z(data),SHOWJUMPER_SHADER_TAKE:z(out),WINEDLLOVERRIDES:'d3dcompiler_47=n;mscoree,mshtml='},stdio:'ignore'})
+ const child=start(join(program,'electron.exe'),['--no-sandbox','--disable-gpu-compositing','--remote-debugging-port='+port,z(join(root,'desktop')),'--game='+z(join(root,'dist'))],{env:{...env(home),STRIDE_DATA:z(data),SHOWJUMPER_SHADER_TAKE:z(out),WINEDLLOVERRIDES:'d3dcompiler_47=n;mscoree,mshtml='},stdio:'ignore'})
  try{
   let browser;for(let i=0;!browser&&i<60;i++){await pause(1000);browser=await chromium.connectOverCDP('http://127.0.0.1:'+port).catch(()=>undefined)}
   if(!browser)throw Error('The program did not start')
@@ -43,7 +43,8 @@ async function walk(card,quality){
    tell(name,from,n)
   }
   // Out of whatever it is, back to the first page.
-  const leave=async()=>{await page.keyboard.press('Escape');await pause(400);await press('quit');await press('home');await pause(600)}
+  const leave=async()=>{await page.keyboard.press('Escape');await pause(400);await press('home');await pause(600)}
+  if(card==='any'){await browser.contexts()[0].addInitScript(name=>{const ask=WebGL2RenderingContext.prototype.getParameter;WebGL2RenderingContext.prototype.getParameter=function(n){return n===37446?name:ask.call(this,n)}},`ANGLE (${cards.nvidia[2]} Direct3D11)`);await page.reload()}
   await page.waitForSelector('#ui',{state:'attached'});await settle()
   if(wants('first')&&quality===3){const n=many(),from=Date.now();await page.keyboard.press('KeyW');await settle();tell('first minute',from,n)}
   await page.evaluate(q=>{localStorage.setItem('last-stride-first','1');const s=JSON.parse(localStorage.getItem('athens-04')??'{}');localStorage.setItem('athens-04',JSON.stringify({...s,quality:q,mute:true}))},quality)

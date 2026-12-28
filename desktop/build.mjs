@@ -4,9 +4,10 @@
 //   STEAM_APP=480 npm run build       with the achievements of that Steam app
 //   SPLIT=1 npm run build -- win32   in two parts, for places that take no file of the whole size
 //   GAME=/path/to/build npm run build with a build from somewhere else
+//   SHADERS=/path/to/store npm run build -- win32   with the shaders compiled beforehand, see tools/windows/finished-shaders.mjs
 import {createHash} from 'node:crypto'
 import {inSecond,secondName} from './files.mjs'
-import {cp,mkdir,readFile,rm,writeFile} from 'node:fs/promises'
+import {cp,mkdir,readFile,rename,rm,writeFile} from 'node:fs/promises'
 import {existsSync} from 'node:fs'
 import {dirname,join} from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -50,6 +51,15 @@ for(const platform of asked.length?asked:[process.platform]){
  // Windows draws through Direct3D, whose compiler can take minutes on some machines. This starts the
  // same game with the OpenGL of the card.
  if(platform==='win32')await writeFile(join(folder,'Showjumper with OpenGL.bat'),'@echo off\r\nstart "" "%~dp0Showjumper.exe" --use-angle=gl\r\n')
+ // Without them the player's machine compiles every shader itself, and he waits for minutes.
+ if(platform==='win32'){
+  const ready=process.env.SHADERS&&join(process.env.SHADERS,'ready')
+  if(!ready)console.warn('WITHOUT FINISHED SHADERS: this package loads very slowly on a new machine. Name them with SHADERS=')
+  else{
+   await rename(join(folder,'d3dcompiler_47.dll'),join(folder,'d3dcompiler_ms.dll'))
+   for(const f of ['d3dcompiler_47.dll','shaders.vault'])await cp(join(ready,f),join(folder,f))
+  }
+ }
  if(split){
   const other=join(out,secondName,'game');await rm(join(out,secondName),{recursive:true,force:true})
   const one=join(folder,'resources/game'),mark=createHash('sha256').update(JSON.stringify(files)).digest('hex').slice(0,12)

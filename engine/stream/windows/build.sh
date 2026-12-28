@@ -9,5 +9,8 @@ $m-dlltool -d $w/ms.def -l "$work/libms.a"
 flags=(-std=c++20 -O2 -Wall -Wextra -fno-exceptions -fno-rtti -ffp-contract=off -DUNICODE -D_WIN32_WINNT=0x0A00 -I. -static -s)
 $m-g++ "${flags[@]}" -shared -o "$out/d3dcompiler_47.dll" $w/compiler.cpp stream/src/{lz,vault}.cpp $w/compiler.def "$work/libms.a" &
 $m-g++ "${flags[@]}" -shared -o "$out/recorder.dll" $w/recorder.cpp $w/compiler.def "$work/libms.a" &
-[ ! -e $w/bake.cpp ] || $m-g++ "${flags[@]}" -municode -o "$out/bake.exe" $w/bake.cpp stream/src/{lz,vault}.cpp "$work/libms.a" &
+$m-g++ "${flags[@]}" -municode -o "$out/bake.exe" $w/bake.cpp stream/src/{lz,vault}.cpp "$work/libms.a" &
+# The one that makes the vault runs on this machine, whichever that is.
+case "$(uname -s)" in MINGW*|MSYS*) $m-g++ "${flags[@]}" -o "$out/vault.exe" stream/tools/vault.cpp stream/src/{lz,vault}.cpp & ;;
+*) "${CXX:-c++}" -std=c++20 -O2 -I. -o "$out/vault" stream/tools/vault.cpp stream/src/{lz,vault}.cpp & ;; esac
 for j in $(jobs -p); do wait "$j"; done

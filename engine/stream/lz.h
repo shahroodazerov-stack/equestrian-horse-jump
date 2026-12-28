@@ -12,15 +12,15 @@
 // The last step has only new letters and ends the block. The size of the whole is not in it: the
 // pack that holds the block knows it, and says so to unlz.
 #pragma once
-#include "types.h"
+#include "stream/bytes.h"
 namespace eq::stream {
 // What a block can become at most.
-constexpr usize lzRoom(usize size){return size+size/255+16;}
+constexpr usize lzRoom(usize size) { return size + size / 255 + 16; }
 // Writes into `to`, which has lzRoom(size) bytes, and returns how many it took. `effort` is how
 // many earlier places are looked at for each letter. Same input, same bytes, on every machine.
 // 0 if there was no memory to work in.
-usize lz(const u8*from,usize size,u8*to,u32 effort=96);
+usize lz(const u8* from, usize size, u8* to, u32 effort = 96);
 // Unpacks exactly `whole` bytes. False if the block is damaged. It never reads or writes past its ends,
 // whatever is in the block.
-bool unlz(const u8*from,usize size,u8*to,usize whole);
-}
+bool unlz(const u8* from, usize size, u8* to, usize whole);
+}  // namespace eq::stream

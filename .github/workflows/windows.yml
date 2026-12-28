@@ -1,0 +1,44 @@
+# The program on a real Windows, with its own Direct3D and its own sandbox: are the finished shaders
+# found there? A minute of Windows costs twice one of Linux, so this only runs when it is asked for, by hand
+# or with [windows] in the message of the last commit.
+name: Windows
+on:
+  push:
+    branches: ['claude/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  shaders:
+    name: Finished shaders are found on Windows
+    if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[windows]') }}
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults: {run: {shell: bash}}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: {node-version: 24, cache: npm}
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - name: Electron for Windows
+        run: |
+          v=$(node -p "require('./desktop/package.json').devDependencies.electron")
+          curl -fsSL -o electron.zip "https://github.com/electron/electron/releases/download/v$v/electron-v$v-win32-x64.zip"
+          mkdir ../electron && unzip -q electron.zip -d ../electron
+      - name: Take down and compile the shaders of the first minutes
+        run: npx tsx tools/windows/finished-shaders.mjs ../electron ../store --card=any --quality=3 --only=first,home,lesson,paris-day-0
+      - name: How long a player waits, before and after
+        run: npx tsx tools/windows/first-minute.mjs ../electron --store=../store --sandbox | tee ../store/waits.txt
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: shaders-of-windows
+          path: |
+            ../store/taken
+            ../store/ready
+            ../store/*.txt
+          retention-days: 7

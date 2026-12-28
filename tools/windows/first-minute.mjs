@@ -1,0 +1,48 @@
+// HOW LONG A PLAYER WAITS ON WINDOWS, from the start of the program to the first ride, to the first page
+// and into a ring. The same build, once with Microsoft's compiler alone and once with the shaders finished.
+//   npx tsx tools/windows/first-minute.mjs PROGRAM --store=STORE [--place=5] [--sandbox] [--only=before|after]
+// PROGRAM is Electron for Windows, unpacked, STORE what finished-shaders.mjs made. On Linux it runs in Wine.
+// There is no graphics card here, so the calls that draw are taken out of the page: what is left is
+// files, script and shaders, which is what loading is made of. A player's processor is faster than ours,
+// and the driver of a real card has some work of its own that does not show here.
+import {cpSync,readFileSync,renameSync,rmSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join,resolve} from 'node:path'
+import {chromium} from 'playwright'
+import {begin,end,env,start,z} from './wine.mjs'
+const words=process.argv.slice(2),program=words.find(w=>!w.startsWith('--')),named=(k,d)=>words.find(w=>w.startsWith('--'+k+'='))?.split('=')[1]??d
+if(!program||!named('store'))throw Error('npx tsx tools/windows/first-minute.mjs PROGRAM --store=STORE')
+const port=+named('port',9430),place=named('place','5'),root=resolve(import.meta.dirname,'../..'),top=join(tmpdir(),'first-minute-'+port),wait=ms=>new Promise(go=>setTimeout(go,ms))
+async function measure(which){
+ const home=join(top,which),data=join(home,'data'),at=join(home,'program'),log=join(home,'shaders.txt');rmSync(data,{recursive:true,force:true});rmSync(at,{recursive:true,force:true});rmSync(log,{force:true})
+ await begin(home,[0x10de,0x2503]);cpSync(program,at,{recursive:true})
+ // Both go through our file, so that both are counted. Without a vault it only hands on.
+ renameSync(join(at,'d3dcompiler_47.dll'),join(at,'d3dcompiler_ms.dll'));cpSync(join(named('store'),'ready/d3dcompiler_47.dll'),join(at,'d3dcompiler_47.dll'))
+ if(which==='after')cpSync(join(named('store'),'ready/shaders.vault'),join(at,'shaders.vault'))
+ const child=start(join(at,'electron.exe'),[...words.includes('--sandbox')?[]:['--no-sandbox'],...process.platform==='win32'?[]:['--disable-gpu-compositing'],'--remote-debugging-port='+port,z(join(root,'desktop')),'--game='+z(named('game',join(root,'dist')))],{env:{...env(home),STRIDE_DATA:z(data),WINEDLLOVERRIDES:'d3dcompiler_47=n;mscoree,mshtml=',SHOWJUMPER_SHADER_LOG:z(log)},stdio:'ignore'})
+ const times=[]
+ try{
+  let browser;for(let i=0;!browser&&i<300;i++){await wait(200);browser=await chromium.connectOverCDP('http://127.0.0.1:'+port).catch(()=>undefined)}
+  if(!browser)throw Error('The program did not start')
+  const context=browser.contexts()[0],page=context.pages()[0]??await context.waitForEvent('page');page.setDefaultTimeout(1200000)
+  await context.addInitScript(()=>{const G=WebGL2RenderingContext.prototype,ask=G.getParameter;for(const n of ['drawArrays','drawElements','drawRangeElements','drawArraysInstanced','drawElementsInstanced'])G[n]=()=>{};G.getParameter=function(n){return n===37446?'ANGLE (NVIDIA GeForce RTX 3060 Direct3D11)':ask.call(this,n)}})
+  const from=Date.now();await page.reload()
+  const told=(what,since)=>times.push([what,(Date.now()-since)/1000]),until=f=>page.waitForFunction(f,undefined,{polling:100})
+  await until(()=>{const t=document.body?.innerText??'';return /Start riding/.test(t)&&!/Loading/.test(t)});told('to the first ride',from)
+  await page.evaluate(()=>localStorage.setItem('last-stride-first','1'));const again=Date.now();await page.reload()
+  await page.waitForSelector('.home');await until(()=>!/Loading/.test(document.body.innerText));told('to the first page, started again',again)
+  const press=async act=>{await page.evaluate(a=>{const b=document.createElement('button');b.dataset.act=a;b.hidden=true;document.getElementById('ui').append(b);b.click();b.remove()},act);await wait(300)}
+  await press('circuit');await press('city'+place);const ring=Date.now();await press('enterGP');await press('before-ride')
+  await until(()=>!!document.getElementById('hud')&&!document.getElementById('preparing')&&!/Loading/.test(document.body.innerText));told('from Ride to riding in ring '+place,ring)
+  await browser.close().catch(()=>{})
+ }finally{child.kill();await end(home)}
+ const all=readFileSync(log,'utf8').split(/\r?\n/).map(l=>l.split(' ')).filter(l=>l.length>4),sum=what=>[all.filter(l=>l[0]===what).length,all.filter(l=>l[0]===what).reduce((n,l)=>n+ +l[4],0)/1000]
+ return {times,found:sum('found'),built:sum('built')}
+}
+const both={};for(const which of named('only')?[named('only')]:['before','after'])both[which]=await measure(which)
+const first=both.before??both.after;console.log('seconds'.padEnd(36)+Object.keys(both).map(k=>k.padStart(9)).join(''))
+for(const [i,[what]] of first.times.entries())console.log(what.padEnd(36)+Object.values(both).map(m=>m.times[i][1].toFixed(1).padStart(9)).join(''))
+for(const [k,m] of Object.entries(both))console.log(`${k}: ${m.built[0]} shaders compiled in ${m.built[1].toFixed(0)} s of one core, ${m.found[0]} found finished in ${m.found[1].toFixed(2)} s`)
+// Somebody who changes the game and forgets the shaders hears of it here.
+if(both.after&&both.after.built[0]>both.after.found[0]*.05){console.log('Too many were not in the vault');process.exit(1)}
+process.exit(0)
