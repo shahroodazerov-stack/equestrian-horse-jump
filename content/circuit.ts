@@ -87,7 +87,8 @@ export const hours=(site:number):Hour[]=>stops[site].scene==='crescent'?['night'
 const byEvening=['ramatuelle']
 // The Grand Prix of Cascais begins at nine in the evening, that of Monaco a little before, when the lamps are lit and the sky is still blue.
 // In Tokyo the finals of 2021 began at seven, and in August that is after dark.
-const byNight=['cascais','barcelona','monaco','tokyo']
+// The Grand Prix of Wellington has its name from Saturday night.
+const byNight=['cascais','barcelona','monaco','tokyo','wellington']
 export const firstHour=(site:number):Hour=>byNight.includes(stops[site]?.place??'')?'night':byEvening.includes(stops[site]?.place??'')?'evening':hours(site)[0]
 // Any course of a venue by its name, whether as planned or built to the
 // height of a career class.
