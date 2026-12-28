@@ -13,6 +13,10 @@ Pictures: 366 (`real/vejer/sources.tsv`), the aerial picture of the PNOA (IGN Sp
 - Far end: four white tents on a slant, a bar between them, stone pines and the cork oaks of the estate behind.
 - Gate: a white portal of 7 by 5.5 m in a white fence, navy beach flags.
 
+## Light
+
+- February and March, clear and a little hazy: 141, 181, 220 in the middle of 33 photos.
+
 ## What is not as in the real place
 
 - The tour writes its own name with a clover on the portal and the letters. We write the name of the estate, with a mark of our own.

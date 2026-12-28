@@ -30,6 +30,10 @@ In the game most fences stand within 2 m of their place on the plan; the one fur
 
 What stands in the grass all week is on every plan and on the aerial picture (`web/arena/real/derby-lawn.ts`): the stone wall, the covered ditch in front of the long stand, the slanting ditch in the middle, the one at the far end, and the hollow with its own ditch before the clock house. At each end two clipped thujas.
 
+## Light
+
+- July on the Sound: blue between white summer clouds. 158, 186, 219 in the middle of 37 photos with open sky, and a lawn of 172, 178, 90 in the sun (91 photos).
+
 ## What is not as in the real place
 
 - Names are our own. The lighthouse stands some kilometres away behind woods and cannot be seen from the ring. It is only on a wing of the first fence, as in the show itself.

@@ -13,6 +13,11 @@ Pictures: 149 (`real/cascais/sources.tsv`) and the aerial picture of the Direcao
 - Park end: a terrace, smaller tents, the trees of the Parque Marechal Carmona.
 - Lamps: masts of 18 to 20 m at the corners.
 
+## Light
+
+- Clear sky, 110, 150, 204 in the middle of 54 photos.
+- The Saturday ends under four lamp masts at the corners. Their light is even over the lawn to about a half either way.
+
 ## What is not as in the real place
 
 - Names are our own. The sea is about half a kilometre away behind houses and cannot be seen, so it is not in the picture.
