@@ -3,7 +3,7 @@ import {world} from './world'
 import {finals} from './masters'
 import {variant} from './classes'
 import {tour} from './tour'
-import {dashesAt,drawnAt,drawnLists,nightsAt} from './drawn'
+import {dashes,drawnAt,drawnForField,nightsAt} from './drawn'
 import {opened} from './opening'
 import {Course,ring,schooling} from './courses'
 import {grounds,type Ground} from './grounds'
@@ -64,8 +64,8 @@ const later=[0,2,3,4,6,7,9,10,11,12,13,14,15,16,17,18,19,20,22,23,24,25,26,27,28
 // All that a venue has offered, one after the other: the last list is that of today. A career keeps what it
 // has ridden (web/career/laid.ts), so a list that was once in the game stays here.
 export function groundsAt(site:number):Course[][]{
- const was=stops[site]?.was;if(was!==undefined)return [...groundsAt(was),...drawnLists(site)]
- const first=formerly(site),list=[first,...(later.includes(site)?[kinder(site)]:[]),...drawnLists(site)]
+ const was=stops[site]?.was;if(was!==undefined)return [...groundsAt(was),coursesAt(site)]
+ const first=formerly(site),now=coursesAt(site),field=drawnForField(site),list=[first,...(later.includes(site)?[kinder(site)]:[]),...(field?[field]:[]),now]
  return list.filter((l,k)=>!k||l.some((c,i)=>c!==list[k-1][i]))
 }
 // What a venue offered before its own courses were drawn or began more kindly. In a ring that has become
@@ -88,7 +88,7 @@ export const firstHour=(site:number):Hour=>byEvening.includes(stops[site]?.place
 // Any course of a venue by its name, whether as planned or built to the
 // height of a career class.
 const named=(id:string,list:readonly Course[])=>list.find(c=>c.id===id)??variant(id,list)
-export const courseAt=(site:number,id:string):Course|undefined=>named(id,coursesAt(site))??named(id,[...dashesAt(site),...nightsAt(site),...drawnLists(site).flat()])??(stops[site]?.was!==undefined?courseAt(stops[site].was!,id):named(id,formerly(site))??(later.includes(site)?named(id,kinder(site)):undefined))
+export const courseAt=(site:number,id:string):Course|undefined=>named(id,coursesAt(site))??named(id,[...dashes(site),...nightsAt(site),...drawnForField(site)??[]])??(stops[site]?.was!==undefined?courseAt(stops[site].was!,id):named(id,formerly(site))??(later.includes(site)?named(id,kinder(site)):undefined))
 // What the time of a ride is. Doha was a night class before there was a choice, so there the night is
 // what an old ride has without a word, and everywhere else the day.
 const plain=(site:number):Hour=>stops[site].scene==='crescent'?'night':'day'

@@ -1,5 +1,6 @@
 // What the courses of the Grand Palais ask, line by line. See drawn.ts for the words.
 import type {Design,Fence} from './drawn'
+import {realCourses} from './real-courses'
 const up=(drop:number,style:number,more:Partial<Fence>={}):Fence=>({drop,style,...more})
 const ox=(drop:number,l:number,style:number,more:Partial<Fence>={}):Fence=>({drop,l,style,...more})
 const water=(more:Partial<Fence>={}):Fence=>({drop:0,l:2.75,style:6,water:true,...more})
@@ -78,7 +79,7 @@ export const designs:Record<number,Design[]>={5:[
   [ox(3,1.04,6)]]}],32:[
  // Paris since it moved to Bercy. The Grand Prix of 2 December 2026 had thirteen fences with seventeen jumps
  // on 37 by 75 m, and most of its lines ran up and down the hall.
- {id:'masters132',question:'Thirteen fences on 37 by 75 m. The treble comes at 8, and the double at 12 is three strides from the end.',name:'Grand Prix de Paris',home:12,lines:[
+ {id:'masters332',question:'Thirteen fences on 37 by 75 m. The treble comes at 8, and the double at 12 is three strides from the end.',name:'Grand Prix de Paris',home:12,lines:[
   [up(15,5)],
   [ox(10,.95,2)],
   [ox(8,1,1,{part:1}),up(8,3,{strides:1,part:2})],
@@ -91,7 +92,7 @@ export const designs:Record<number,Design[]>={5:[
   [ox(2,1.04,2)],
   [up(0,0)],
   [ox(5,1,1,{part:1}),up(5,4,{strides:1,part:2}),ox(0,1.1,6,{strides:5})]]},
- {id:'gp132s',question:'Two short turns, after 3 and after 7. Whoever keeps the canter through them wins.',name:'Prix de Bercy',mode:3,lines:[
+ {id:'gp332s',question:'Two short turns, after 3 and after 7. Whoever keeps the canter through them wins.',name:'Prix de Bercy',mode:3,lines:[
   [ox(12,.95,3)],
   [up(6,1),ox(5,1,5,{strides:4})],
   [up(2,0)],
@@ -100,7 +101,7 @@ export const designs:Record<number,Design[]>={5:[
   [ox(4,1,2)],
   [up(0,3)],
   [ox(3,1.04,1)]]},
- {id:'gp132m',question:'An even track. Ride forward to the double at 7, and be patient on the four strides at the end.',name:'Prix du Quai',lines:[
+ {id:'gp332m',question:'An even track. Ride forward to the double at 7, and be patient on the four strides at the end.',name:'Prix du Quai',lines:[
   [up(12,2)],
   [ox(8,.95,5),up(4,1,{strides:5})],
   [ox(10,.95,3,{part:1}),up(12,3,{strides:1,part:2,more:.35})],
@@ -109,7 +110,7 @@ export const designs:Record<number,Design[]>={5:[
   [up(8,2,{part:1}),ox(11,1,2,{strides:2,part:2})],
   [ox(0,1.08,1)],
   [up(0,5),ox(4,1.04,0,{strides:4})]]},
- {id:'challenge132',question:'Three combinations and a steady four from 6 to 7. Save something for the wide oxer at the end.',name:'Prix de la Seine',home:9,lines:[
+ {id:'challenge332',question:'Three combinations and a steady four from 6 to 7. Save something for the wide oxer at the end.',name:'Prix de la Seine',home:9,lines:[
   [up(12,0),ox(8,1,3,{strides:6})],
   [up(8,5,{part:1}),ox(10,1,5,{strides:2,part:2})],
   [up(3,1)],
@@ -118,7 +119,7 @@ export const designs:Record<number,Design[]>={5:[
   [up(8,1,{part:1}),ox(12,1,1,{strides:1,part:2})],
   [ox(3,1.04,5)],
   [ox(1,1.1,6)]]},
- {id:'masters132s',question:'Every distance is even. Keep the canter, and look for the next fence before you land.',name:'Grand Prix de Paris',lines:[
+ {id:'masters332s',question:'Every distance is even. Keep the canter, and look for the next fence before you land.',name:'Grand Prix de Paris',lines:[
   [up(14,3)],
   [ox(8,.95,1),up(5,4,{strides:5})],
   [up(6,0)],
@@ -126,13 +127,13 @@ export const designs:Record<number,Design[]>={5:[
   [ox(12,.95,2,{part:1}),up(12,2,{strides:1,part:2})],
   [up(3,1),ox(4,1.04,4,{strides:4})],
   [ox(3,1.04,3)]]},
- {id:'night132',question:'Eight fences. Three of them stand in one line up the hall, and the widest comes last.',name:'First night',home:12,lines:[
+ {id:'night332',question:'Eight fences. Three of them stand in one line up the hall, and the widest comes last.',name:'First night',home:12,lines:[
   [ox(25,.75,1)],
   [up(16,4),ox(14,.85,2,{strides:5})],
   [up(12,0),ox(10,.9,5,{strides:4,more:.5}),up(8,6,{strides:4,more:-.5})],
   [up(8,3)],
   [ox(0,.95,1)]]},
- {id:'dash132',question:'Six fences, two turns with a way inside: from 1 to 2 and from 3 to 4. Dare both and you win two seconds.',name:'Bercy dash',mode:3,home:10,lines:[
+ {id:'dash332',question:'Six fences, two turns with a way inside: from 1 to 2 and from 3 to 4. Dare both and you win two seconds.',name:'Bercy dash',mode:3,home:10,lines:[
   [ox(12,.95,1)],
   [up(6,4),ox(6,1,6,{strides:4})],
   [ox(5,1,5),up(2,1,{strides:5})],
@@ -1695,3 +1696,5 @@ export const designs:Record<number,Design[]>={5:[
   [up(4,1),ox(4,1.04,6,{strides:5})],
   [up(3,5)]]}
 ]}
+// Where the ring has its real size, its own courses come first.
+for(const [site,list] of Object.entries(realCourses))designs[+site]=[...list,...designs[+site]??[]]
