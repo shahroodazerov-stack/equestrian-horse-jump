@@ -225,7 +225,9 @@ function edge(s:Stage,line:Line){
  side(17,-60,false,.95,.9,.78);side(-61,-116,false,.95,.9,.78);on(N(40.5,17),N(40.5,-20),[black,health,rds,black,health]);on(N(40.5,-21),N(40.5,-78),[health,health,health,rds,black,health,house],3.6);on(N(40.5,-79),N(40.5,-116),[black,feed,green,health,vets])
  for(let i=0;i<(low?5:14);i++){const z=12-i*(low?26:9.2),p=line.at(N(40.5,z),1.75);g.bed([[p[0]-.32,p[2]-2.2],[p[0]+.32,p[2]-2.2],[p[0]+.32,p[2]+2.2],[p[0]-.32,p[2]+2.2]],{leaf:'geranium',flower:i%3?'marigolds':'petunias',tints:i%3?[0xe3b832,0xeac64a]:[0xd8556a,0xe9e6da],h:.55,s:.3,gap:.32})}
  // Before the pavilion green and gold with flowers behind, from the clock tower on dark green, white and green again.
- on(N(40.4,18),N(40.2,27),[black]);on(N(40.0,27.5),N(35.4,56),[house],2.75);const n1=line.length,b0=N(26.4,60);void n1;on(b0,N(16,60),[sales],5.1);on(N(15.5,60),N(9,60),[house],3.1);on(N(8.5,60),N(-1,60),[green],3.1);on(N(-2.5,59.5),N(-27,43),[house],2.75);on(N(-28,42),N(-35.6,31),[rds,box,feed])
+ // The side of the gate is no part of the line round the ring: it has one of its own, from the way in to the bar.
+ const front=lineOf([[26.4,60],[-1,60]],true);for(const [from,to,who,each] of [[0,10.4,sales,5.1],[10.9,17.4,house,3.1],[17.9,27.4,green,3.1]] as const)hoarding(k,front,{from,to,d:.30,y:.12,h:.86,each,list:[who],scale:.95,key:'e'})
+ on(N(40.4,18),N(40.2,27),[black]);on(N(40.0,27.5),N(35.4,56),[house],2.75);on(N(-2.5,59.5),N(-27,43),[house],2.75);on(N(-28,42),N(-35.6,31),[rds,box,feed])
  on(N(-35.8,-127),N(-10,-144),[feed,farm,health,rds]);on(N(-9,-144.4),N(18,-146),[house],2.75);on(N(19,-145.8),N(39.5,-125),[green,vets,teal,lodge,box])
  for(const [x,z,c] of [[25.6,61.8,1],[24.4,62.1,2],[34.6,61.9,1],[35.6,60.6,0],[36.6,58.4,2]] as const){g.dome(x,z,.5+.12*c,.9+.2*c,{tint:c===1?0xffffff:0xd9e2b0});g.bed([[x-.7,z-1.3],[x+.7,z-1.3],[x+.7,z-.6],[x-.7,z-.6]],{leaf:'geranium',flower:['petunias','marigolds'],tints:[0xe6dfc0,0xe2b52f],h:.5,s:.3,gap:.3})}
  // High clipped hedges at the far end, beside the screen.
