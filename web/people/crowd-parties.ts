@@ -3,6 +3,7 @@
 // stay away together, sit turned towards each other, and dress alike a little.
 // Everything follows from where the seats are, so a replay fills the same ones.
 import type {Does} from './crowd-tasks'
+import type {Pace} from './crowd-walk'
 import type {Course} from '../../content/courses'
 import {floorOf,sideOf,type Floor} from '../../content/small'
 import type {Person} from '../crowd'
@@ -27,8 +28,9 @@ export type Guest=Person&{sheet:'seated'|'standing'|'rail',cloth:number,mirror:b
  // People with a job (crowd-jobs.ts): which, the figure that plays them, and where a spare rail lies.
  // `has`: sits on her case, keeps a cooler ready, or talks to the one beside.
  job?:string,figure?:string,rail?:number,has?:'case'|'cooler'|'talk',
+ // `two` where somebody else says how many metres two steps of his are (crowd-course-walk.ts): then `step` is for his own legs.
  // On the way somewhere: sets the place for a time, how far through the step, and how much of a walk it is.
- walk?:(now:number,home?:number)=>void,step?:number,going?:number,brisk?:boolean,climb?:{rise:number,row:number},
+ walk?:(now:number,home?:number)=>void,step?:number,two?:number,going?:number,brisk?:Pace,climb?:{rise:number,row:number},
  // How far one of the ring crew bends down for a rail (crowd-crew.ts).
  bends?:number,
  // How far somebody in the lane has seen who comes, and claps once he is by (crowd-way-in.ts).

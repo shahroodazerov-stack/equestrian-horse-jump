@@ -5,15 +5,19 @@ import {readFileSync,writeFileSync} from 'node:fs'
 import {deflateSync} from 'node:zlib'
 import {ask,ASKS,HOLD,LAID,scripted,STEP} from '../../web/people/crowd-body'
 import {buildOf,does,doing,type Does} from '../../web/people/crowd-tasks'
+import {joints,walk} from '../../web/people/crowd-walk'
 import {unpack} from '../../web/people/crowd-pack'
 const [out='workers.png',more='{}']=process.argv.slice(2),o=JSON.parse(more),W=o.W??300,H=o.H??420,raw=readFileSync('public/crowd/near.bin'),pack=await unpack(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.length) as ArrayBuffer)
 const views:Record<string,number>={front:.25,side:PI2(),behind:Math.PI+.35,left:-PI2(),quarter:.8,top:9};function PI2(){return Math.PI/2}
 const rows:{does:string,who:string,phase:number,t:number,view:string}[]=[];for(const d of o.does??['leans'])for(const who of o.who??['job0'])for(const phase of o.phases??[.3])for(const t of o.times??[0])for(const view of o.views??['front','side','behind'])rows.push({does:d,who,phase,t,view})
-const cols=o.cols??Math.min(rows.length,(o.views?.length??3)*Math.max(1,Math.floor(6/(o.views?.length??3)))),lines=Math.ceil(rows.length/cols),picture=new Uint8Array(cols*W*lines*H*3).fill(205),body=scripted(1),D=doing()
+const cols=o.cols??Math.min(rows.length,(o.views?.length??3)*Math.max(1,Math.floor(6/(o.views?.length??3)))),lines=Math.ceil(rows.length/cols),picture=new Uint8Array(cols*W*lines*H*3).fill(205),body=scripted(1),D=doing(),gait=new Float32Array(joints)
 rows.forEach((q,n)=>{
  const folk=pack.people.get(q.who)!,s=folk.shape,J=s.joints,base=s.poses[pack.poses.indexOf(o.base??'stand')],b=buildOf(J,s.floor),r=new Float32Array(ASKS)
  does(q.does as Does,q.t,q.phase,b,D,o.aim??0,!!o.mirror)
+ // `times` are then parts of two steps.
+ if(o.walk){walk(gait,q.t*2*Math.PI,q.phase,o.walk);D.sinks=-gait[joints-1]*.79}
  r[ask.weight]=1;r[ask.up]=-s.floor-D.sinks;r[ask.forth]=D.forth;r[ask.over]=D.over;r[ask.lean]=D.lean;r[ask.sway]=D.sway;r[ask.legs]=1;r[ask.leg]=.75;r[ask.idles]=.2;r[ask.shoulders]=r[ask.turned]=D.twist;r[ask.look]=1;r[ask.looks]=D.yaw;r[ask.pitch]=D.pitch;r[ask.tip]=D.tip;r[ask.free]=1;r[ask.still]=1;r[ask.gap]=20;r[ask.size]=1;r[ask.low]=.12;r[ask.sunk]=.9
+ if(o.walk){r[ask.goes]=1;r[ask.legs]=0;gait.subarray(0,10).forEach((v,k)=>r[ask.walk+k]=v);r[ask.swing]=-.6*gait[10];r[ask.shoulders]-=gait[11]-.6*gait[10];r[ask.lean]-=.045}
  D.hands.forEach((g,k)=>r.set([...g.at,g.with,...g.along,g.curl,...g.elbow,...g.fingers],ask.hold+k*HOLD));D.feet.forEach((f,k)=>r.set([...f.at,f.with,f.yaw,f.pitch,f.knee],ask.step+k*STEP))
  body.poses(0,J,[s.turns],[Math.max(0,base)*104],1);body.rows.set(r.subarray(ask.weight),ask.weight);body.lay(1);const L=body.laid
  // Vertices by three bones, as the shader does it.

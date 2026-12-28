@@ -5,7 +5,7 @@
 // the same colour, the same bearing at the distance where one becomes the other.
 import * as T from 'three'
 import {recorded,signals} from './crowd-restless'
-import {climb,joints,legs as legsOf,walk} from './crowd-walk'
+import {climb,joints,legs as legsOf,twoSteps,walk} from './crowd-walk'
 import {actor,bearing,natures,restless,swings as comesRound,tie,toBoard,type Nature,notices} from './crowd-acting'
 import {ASKS,ask,compiled,HOLD,STEP,LAID,MOST,scripted,WHERE,type Bodies} from './crowd-body'
 import {buildOf,does,doing,type Tool} from './crowd-tasks'
@@ -356,7 +356,10 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
  const busy_=(i:number,now:number,mirror:boolean)=>does(crew[i].does!,now,crew[i].phase,builds[own[i]],task,follows(crew[i]),mirror)
  const pose=(slot:number,i:number,far:number,k:number,edge:number,band:number)=>{
   const n=nature[i],p=crew[i],q=frames[own[i]],rises=(q as Frame).rises,flip=p.mirror?-1:1,free=Math.min(1,max(0,(edge-band-far)/3)),m_=state.mood!,now=state.now
-  o.forth=o.parted=o.shout=o.dip=o.air=o.heel=o.shift=o.rock=0;const goes=p.walk?p.going??0:0;const L_=q.joints,long=goes>0?(hypot(L_[66]-L_[60],L_[67]-L_[61],L_[68]-L_[62])+hypot(L_[72]-L_[66],L_[73]-L_[67],L_[74]-L_[68]))/legsOf:1;if(goes>0){if(p.climb)climb(gait,p.step!,p.phase,p.climb.rise,p.climb.row/long/p.size);else walk(gait,p.step!/long,p.phase,p.brisk)}const sinks=gait[joints-1]*long*goes,swings=goes>0&&(n.a<.62||p.job==='hand'||p.job==='lane')&&p.sits===undefined
+  o.forth=o.parted=o.shout=o.dip=o.air=o.heel=o.shift=o.rock=0;const goes=p.walk?p.going??0:0;const L_=q.joints,long=goes>0?(hypot(L_[66]-L_[60],L_[67]-L_[61],L_[68]-L_[62])+hypot(L_[72]-L_[66],L_[73]-L_[67],L_[74]-L_[68]))/legsOf:1;if(goes>0){if(p.climb)climb(gait,p.step!,p.phase,p.climb.rise,p.climb.row/long/p.size);else if(p.two){
+   // Told how far his steps have to be, he takes them as long as that from the hips.
+   walk(gait,p.step!,p.phase,p.brisk);const r=held((p.two/(twoSteps(p.phase,p.brisk)*long*p.size)-1),.25)+1,down=.5*legsOf*(r*r-1);gait[joints-1]-=down*min(gait[0]**2,gait[5]**2);gait[0]*=r;gait[5]*=r
+  }else walk(gait,p.step!/long,p.phase,p.brisk)}const sinks=gait[joints-1]*long*goes,swings=goes>0&&(n.a<.62||p.job==='hand'||p.job==='lane')&&p.sits===undefined
   if(p.sits!==undefined)goes_(n,now,m_,o);if(p.walk&&p.sits!==undefined)o.bounce=sinks
   else if(p.walk&&(p.job==='hand'||p.job==='lane')){
    // The ring crew does its job, and walks when it has to. So do those in the lane.
@@ -410,10 +413,10 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
   if(goes>0){const arms=swings||p.sheet==='seated'&&p.sits!==undefined?1:0;for(let k=0;k<10;k++)f[e+ask.walk+k]=gait[k]*(k%5<3?1:arms);f[e+ask.swing]-=.6*gait[10]*goes;f[e+ask.shoulders]-=(gait[11]-.6*gait[10])*goes}
   if(hands){
    // Broad people have their bones drawn apart by as much as they are broad: their hands are told so.
-   const g=girth(p.phase),ox=hands.rides?rx:0,oz=hands.rides?over:0
+   const g=girth(p.phase),ox=hands.rides?rx:0,oy=hands.rides?ry+(q as Frame).floor:0,oz=hands.rides?over:0
    for(let k=0;k<2;k++){
     const h=hands.hands[k],t=hands.feet[k],a=e+ask.hold+k*HOLD,b=e+ask.step+k*STEP
-    f[a]=h.at[0]/g+ox;f[a+1]=h.at[1];f[a+2]=h.at[2]/g+oz;f[a+3]=h.with;for(let c=0;c<3;c++){f[a+4+c]=h.along[c];f[a+8+c]=h.elbow[c];f[a+11+c]=h.fingers[c]}f[a+7]=h.curl
+    f[a]=h.at[0]/g+ox;f[a+1]=h.at[1]+oy;f[a+2]=h.at[2]/g+oz;f[a+3]=h.with;for(let c=0;c<3;c++){f[a+4+c]=h.along[c];f[a+8+c]=h.elbow[c];f[a+11+c]=h.fingers[c]}f[a+7]=h.curl
     f[b]=t.at[0];f[b+1]=t.at[1];f[b+2]=t.at[2];f[b+3]=t.with*(1-goes);f[b+4]=t.yaw;f[b+5]=t.pitch;f[b+6]=t.knee
    }
   }else f.fill(0,e+ask.hold,e+ASKS)
