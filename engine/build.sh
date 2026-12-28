@@ -29,6 +29,7 @@ build() { # name, run prefix, cmake arguments
   mkdir -p "$dir"
   "${CONF[@]}" cmake -S . -B "$dir" -G Ninja "$@" >"$dir.log" 2>&1 || { cat "$dir.log"; exit 1; }
   local target=(all); [ -z "${ONLY:-}" ] || target=("eq_test_$ONLY")
+  [ "${ONLY:-}" != none ] || target=(engine) # only the module for the game
   ninja ${JOBS:+-j$JOBS} -C "$dir" "${target[@]}" | grep -v '^\[\|^ninja: Entering\|no work to do' || [ "${PIPESTATUS[0]}" = 0 ]
   : >"$dir/same.txt"
   [ "$run" = none ] && return
@@ -52,9 +53,9 @@ one() {
     wasm) sdk; CONF=(emcmake); build wasm node .js -DEQ_THREADS=OFF;;
     threads) sdk; CONF=(emcmake); build threads node .js -DEQ_THREADS=ON;;
     windows)
-      # Wine wants a folder of its own and none of our variables: some of them make it fall over.
+      # Wine wants a folder of its own, outside of the repository because it links to the whole disk, and none of our variables: some of them make it fall over.
       local wine=none
-      if command -v wine >/dev/null; then mkdir -p "$out/wine"; wine="env -i PATH=/usr/bin:/bin HOME=$out/wine WINEPREFIX=$out/wine/c WINEDEBUG=-all wine"; fi
+      if command -v wine >/dev/null; then local home=${TMPDIR:-/tmp}/eq-wine; mkdir -p "$home"; wine="env -i PATH=/usr/bin:/bin HOME=$home WINEPREFIX=$home/c WINEDEBUG=-all wine"; fi
       build windows "$wine" .exe -DCMAKE_TOOLCHAIN_FILE="$PWD/cmake/windows.cmake";;
     *) echo "Unknown target $1" >&2; exit 1;;
   esac
