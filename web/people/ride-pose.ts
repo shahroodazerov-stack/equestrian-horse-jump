@@ -138,7 +138,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   // The irons stay with the horse.
   settle(b,irons.map(hung=>hung&&home.clone().multiply(hung)))
   if(t>rises)person.finger(start.side===1?0:1,PATS,ramp(t-rises,2.1,2.8))
-  way.fallen={at:b.hip.clone().lerp(b.head,.45),since:t}
+  way.fallen={at:b.hip.clone().lerp(b.head,.45),since:t,now:way.falling&&tick/120+t}
   // Where the horse is, as his head sees it.
   return world(V(.8,1.7,0)).sub(b.head).applyQuaternion(b.face.clone().invert())
  }
@@ -207,7 +207,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   // Seconds since the last landing. A prepared take-off in a short combination has ended the recovery.
   const since=air?touchdown<.58?mix(touchdown,.58,ramp(prepared,.30,.99)):touchdown:resume
   // What the horse has just done to him: ride-jolt.ts. Undefined when nothing is the matter.
-  const way=root.userData.way as Way|undefined,told=way?.told,fall=told&&told.version>=22&&s[St.Down]>0?fallOf(told.events,s[0],s,s[St.Down],s[St.DownSide]):undefined,stands=root.userData.afoot as Stands|undefined,letGo=fall?ramp(fall.t,0,.20):stands?1:0,goneFor=fall?.t??99
+  const way=root.userData.way as Way|undefined,told=way?.told,fall=told&&told.version>=22&&s[St.Down]>0?fallOf(told.events,s[0],s,s[St.Down],s[St.DownSide]):way?.falling?.thrown,stands=root.userData.afoot as Stands|undefined,letGo=fall?ramp(fall.t,0,.20):stands?1:0,goneFor=fall?.t??99
   const j_=told&&!dress?joltAt(told.events,s[0],s,told.version):undefined,free=told?ironsAt(told.events,s[0],s,told.version):undefined
   // What his face does: ride-face.ts, or what a ceremony wants of it: web/faces/prize.ts.
   const given=root.userData.mien as ReturnType<typeof unmoved>|undefined,mien=given?{...given}:(told?faceAt(told,s[0],s,who,t):unmoved())

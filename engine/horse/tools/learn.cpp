@@ -175,6 +175,19 @@ Mark run(const Lesson& l, const Anatomy& a, const RiderAnatomy& ra, bool say) {
 
 // From his side on to his breast. He has fallen once, and lies as he then lay.
 bool wild = false;                       // other lessons in every round
+constexpr int kLies = 132, kSomersaults = 72;  // from there on he has gone over a fixed fence
+struct Hill { float grip = .9f, east = 0, south = 0; };
+void slippery(const void* self, f32 x, f32 z, Turf& t) {
+  const Hill& h = *static_cast<const Hill*>(self);
+  t.grip = h.grip, t.height = h.east * x + h.south * z, t.normal = normalize(Vec3{-h.east, 1, -h.south});
+}
+Hill hillOf(int which) {
+  std::mt19937 dice(unsigned(which) + 900);
+  const auto any = [&](float a, float b) { return std::uniform_real_distribution<float>(a, b)(dice); };
+  if (which < 8) return {};
+  const float s = which % 3 ? .1f : 0;
+  return {any(.6f, .9f), any(-s, s), any(-s, s)};
+}
 Mark rolls(const Anatomy& a, float side, bool all, bool say) {
   static thread_local Room room;
   // As he comes to lie after eight falls, four to each side, and after more by chance.
@@ -189,39 +202,68 @@ Mark rolls(const Anatomy& a, float side, bool all, bool say) {
     const int g = which % 4;
     const Was x = which < 8 ? kFalls[which] : Was{gaits_[g], speeds[g] * any(.9f, 1.1f), (which / 4 % 2 ? 1.f : -1.f) * any(2.4f, 4.2f), int(any(30, 100))};
     const Anatomy& a = warmblood();
+    const Hill hill = hillOf(which);
     Body b;
     Order o;
+    if (which >= kSomersaults) {
+      const float high = any(.8f, 1.2f);
+      o.wish.gait = Gait::Canter, o.wish.speed = any(5, 7), o.wish.lead = which % 2 ? 1 : -1;
+      enter(room, b, a, o, 0, 0, {});
+      const int from = int(any(60, 140)), late = int(any(4, 26));
+      int flies = 0;
+      for (int i = 0; i < 600 && flies < late; i++) {
+        o.fence = i > from && b.leap.part == Air::None ? Fence{high, .01f} : Fence{};
+        step(room, b, a, o, {}, kTick);
+        if (b.leap.part == Air::Fly) flies++;
+      }
+      State now = b.state;
+      now.speed[2] *= any(.8f, .95f);
+      take(b, a, now, (which / 2 % 2 ? 1.f : -1.f) * any(.8f, 2));
+      now.p.y += hill.east * now.p.x + hill.south * now.p.z;
+      const Block block[1] = {{{now.p.x, high * .5f + hill.east * now.p.x + hill.south * now.p.z, now.p.z - any(.7f, 1.2f)}, 0, {1.8f, high * .5f, any(.15f, .6f)}}};
+      const Ground ground{slippery, &hill, block};
+      for (int i = 0; i < 840; i++) o = {}, b.fall.rests = 99, step(room, b, a, o, ground, kTick);
+      return b;
+    }
     o.wish.gait = x.gait, o.wish.speed = x.speed;
-    if (x.gait == Gait::Halt) place(b, a, 0, 0, 0, {});
-    else enter(room, b, a, o, 0, 0, {});
+    const Ground ground{slippery, &hill, {}};
+    if (x.gait == Gait::Halt) place(b, a, 0, 0, 0, ground);
+    else enter(room, b, a, o, 0, 0, ground);
     for (int i = 0; i < 700; i++) {
       if (i == x.at) b.state.speed[0] += x.shove, b.state.speed[5] -= .8f * x.shove;
       if (b.fall.part != Feet::On) o.wish = {}, b.fall.rests = 99;
-      step(room, b, a, o, {}, kTick);
+      step(room, b, a, o, ground, kTick);
     }
     return b;
   };
   static_assert(offsetof(Anatomy, rising) == offsetof(Anatomy, rolling) + sizeof(Rolling));
   static const std::vector<Body> lies = [&] {
     std::vector<Body> all_;
-    for (int k = 0; k < (wild ? 72 : 8); k++) all_.push_back(lying(k));
+    for (int k = 0; k < (wild ? kLies : 8); k++) all_.push_back(lying(k));
     return all_;
   }();
   Body b = lies[size_t(side)];
   Mark m;
   Order o;
+  const Hill hill = hillOf(int(side));
+  const Ground ground{slippery, &hill, {}};
   b.fall.rests = all ? 0.f : -1.f, b.fall.quiet = 1;
   double cost = 0;
   float up = 0, spin = 0;
   if (all) {
     int stood = 0;
+    char way[80] = "";
+    int at = std::snprintf(way, sizeof way, "%.1f ", double(rotate(b.state.q, {0, 1, 0}).y));
+    Feet was = Feet::On;
     float most = 0, top = 0;
     for (int i = 0; i < 720; i++) {
       Told t;
-      step(room, b, a, o, {}, kTick, &t);
+      if (b.fall.part == Feet::Rises) o.yaw = b.fall.yaw;
+      step(room, b, a, o, ground, kTick, &t);
       const float y = std::min(t.centre.y, 1.15f), u = rotate(b.state.q, {0, 1, 0}).y;
       if (i > 60) cost += (1.6 * std::pow(1.15 - y, 1.2) + .5 * (1 - u) * (b.fall.part == Feet::Rises ? 2 : 1) + (b.fall.part == Feet::On ? 0 : .3)) * kTick;
       cost += .1 * t.strain * kTick;
+      if (b.fall.part != was && at < 60) was = b.fall.part, at += std::snprintf(way + at, sizeof way - size_t(at), "%c%.1f ", "OFLRU"[int(was)], i * double(kTick));
       stood = b.fall.part == Feet::On ? stood + 1 : 0, top = std::max(top, t.centre.y);
       for (const Hoof& h : b.hoof) most = std::max(most, h.load);
       if (i > 200 && (b.fall.part == Feet::Falls || b.fall.part == Feet::Lies)) {
@@ -230,12 +272,12 @@ Mark rolls(const Anatomy& a, float side, bool all, bool say) {
       }
     }
     m.cost = cost + most / 60000;
-    if (say) std::snprintf(m.words, sizeof m.words, "%s, middle at most at %.2f, on his feet for %.1f s, a hoof gave %.0f N", stood ? "up" : "DOWN", double(top), stood * double(kTick), double(most));
+    if (say) std::snprintf(m.words, sizeof m.words, "%s, middle at most at %.2f, on his feet for %.1f s, a hoof gave %.0f N, grip %.2f%s. %s", stood ? "up" : "DOWN", double(top), stood * double(kTick), double(most), double(hill.grip), side < kSomersaults ? "" : ", over a fence", way);
     return m;
   }
   for (int i = 0; i < 145; i++) {
     Told t;
-    step(room, b, a, o, {}, kTick, &t);
+    step(room, b, a, o, ground, kTick, &t);
     up = rotate(b.state.q, {0, 1, 0}).y, spin = length(Vec3{b.state.speed[3], b.state.speed[4], b.state.speed[5]});
     if (i > 105) cost += 3 * ((1 - up) * (1 - up) * 4 + .15 * std::min(spin, 3.f) + std::pow(rotate(b.state.q, {0, 0, -1}).y, 2)) * kTick;
     cost += .1 * t.strain * kTick;
@@ -248,7 +290,7 @@ Mark rolls(const Anatomy& a, float side, bool all, bool say) {
 // A lesson like this one, but never the same twice.
 Lesson another(Lesson l, const std::string& what, std::mt19937& dice) {
   const auto any = [&](float a, float b) { return std::uniform_real_distribution<float>(a, b)(dice); };
-  if (what == "roll" || what == "rise") l.at = std::floor(any(8, 71.9f));
+  if (what == "roll" || what == "rise") l.at = std::floor(any(8, kLies - .1f));
   else if (l.fence > 0) {
     l.fence = any(.6f, 1.5f), l.at = any(1.1f, 2), l.secs = l.at + 3.6f;
     l.way[0].speed = any(4.7f, 6.6f), l.way[0].turn = any(-.2f, .2f);

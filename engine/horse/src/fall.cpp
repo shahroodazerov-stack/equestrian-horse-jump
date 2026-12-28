@@ -11,6 +11,7 @@ namespace eq::horse {
 namespace {
 // Blade and hip outwards, then down the leg.
 constexpr f32 kBraceFore[kMostJoints] = {0, .15f, .10f, .55f, -.85f, -.10f, 0}, kBraceHind[kMostJoints] = {0, .25f, -.45f, .55f, -.20f, -.10f, 0};
+constexpr f32 kReach[kMostJoints] = {0, .20f, .50f, .20f, -.05f, .15f, 0};
 constexpr f32 kFoldFore[kMostJoints] = {0, .20f, .25f, .95f, -2.25f, -.60f, -.20f}, kFoldHind[kMostJoints] = {0, .62f, -1.20f, 1.25f, -.60f, -.30f, 0};
 
 // All joints go to a pose, no faster than a horse moves them who is not in a hurry.
@@ -36,13 +37,13 @@ void roll(const Anatomy& a, const f32* p, f32 side, f32* want) {
   }
 }
 // Up from his breast. True: he stands.
-bool rises(Mind& mind, Body& b, const Anatomy& a, const Turf* turf, const Vec3* sole, f32* torque, f32 dt) {
+bool rises(Mind& mind, Body& b, const Anatomy& a, const Turf& under, const Turf* turf, const Vec3* sole, f32* torque, f32 dt) {
   Fall& f = b.fall;
   State& s = b.state;
   const Model& m = a.model;
   const Rising& way = a.rising;
   Work& w = mind.work;
-  const f32 weight = m.mass * kGravity, floor = turf[0].height;
+  const f32 weight = m.mass * kGravity, floor = under.height;
   const Frame face = facing(f.yaw);
   b.tone = 1;
   // Where his trunk belongs now.
@@ -53,7 +54,9 @@ bool rises(Mind& mind, Body& b, const Anatomy& a, const Turf* turf, const Vec3* 
   const f32 part = smoothstep(0.f, way.when[i], t), rate = 1.5f / way.when[i];
   const f32 high = lerp(highs[i], highs[i + 1], part), nose = lerp(noses[i], noses[i + 1], part);
   const f32 all = way.when[0] + way.when[1] + way.when[2] + way.when[3], gone = clamp(f.t / all, 0.f, 1.f);
-  const Quat aims = Quat::around({0, 1, 0}, -f.yaw) * Quat::around({1, 0, 0}, nose) * Quat::around({0, 0, 1}, f.lean * (1 - smoothstep(0.f, way.level, f.t)) + (i < 3 ? f.side * way.leans[i] : 0.f));
+  // He stands along a hill, not level on it. Across it he keeps upright.
+  const f32 climbs_ = -.8f * dot(under.normal, face.on) / max(under.normal.y, .5f);
+  const Quat aims = Quat::around({0, 1, 0}, -f.yaw) * Quat::around({1, 0, 0}, nose + atan2(climbs_, 1)) * Quat::around({0, 0, 1}, f.lean * (1 - smoothstep(0.f, way.level, f.t)) + (i < 3 ? f.side * way.leans[i] : 0.f));
   const f32 upY = rotate(s.q, {0, 1, 0}).y;
   if (s.p.y - floor > .86f * a.height && upY > .92f && abs(rotate(s.q, {0, 0, -1}).y) < .3f) return true;
   if (f.t > all + 2.5f || upY < .25f) { f.part = Feet::Falls, f.t = 0, f.quiet = 0; return false; }
@@ -77,7 +80,7 @@ bool rises(Mind& mind, Body& b, const Anatomy& a, const Turf* turf, const Vec3* 
     const Vec3 at = root + face.on * step[2] + face.right * (sideOf(k) * step[3]);
     const f32 q = clamp((f.t - begins) / lands, 0.f, 1.f);
     Vec3 to = lerp(f.planted[k], at, q * q * (3 - 2 * q));
-    to.y = turf[k].height + .16f * 4 * q * (1 - q) - (q >= 1 ? .01f : 0.f);
+    to.y = under.height - (under.normal.x * (to.x - s.p.x) + under.normal.z * (to.z - s.p.z)) / max(under.normal.y, .5f) + .16f * 4 * q * (1 - q) - (q >= 1 ? .01f : 0.f);
     const f32 above = min(pointOn(w, foot(l), l.toe).y, pointOn(w, foot(l), l.heel).y) - turf[k].height;
     if (q > .8f && above < .01f && !h.bears) h.bears = true, h.at = sole[k], h.since = 0;
     if (h.bears) to = {h.at.x, turf[k].height - .01f, h.at.z};
@@ -105,7 +108,7 @@ bool rises(Mind& mind, Body& b, const Anatomy& a, const Turf* turf, const Vec3* 
     const Spot& x = a.spot[n];
     Bearer& e = bears[count];
     links[count++] = x.link;
-    e.arm = pointOn(w, x.link, x.at) - Vec3{0, x.round, 0} - w.p[0], e.normal = {0, 1, 0}, e.grip = .4f, e.most = 1.5f * weight, e.asks = {0, .5f * min(b.pressed[n], weight), 0}, e.ready = .5f;
+    e.arm = pointOn(w, x.link, x.at) - Vec3{0, x.round, 0} - w.p[0], e.normal = under.normal, e.grip = .4f, e.most = 1.5f * weight, e.asks = {0, .5f * min(b.pressed[n], weight), 0}, e.ready = .5f;
   }
   goTo(b, a, want, 11, dt);
   const Vec3 is{s.speed[0], s.speed[1], s.speed[2]}, spin{s.speed[3], s.speed[4], s.speed[5]}, off = aim - s.p;
@@ -116,7 +119,9 @@ bool rises(Mind& mind, Body& b, const Anatomy& a, const Turf* turf, const Vec3* 
   f32 accel[kMaxDofs] = {};
   for (u32 k = 0; k < 3; k++) accel[k] = lift[int(k)], accel[k + 3] = turn[int(k)];
   wants(m, s, w, {accel, m.dofs}, {torque, m.dofs});
-  const Spatial left = spread(bears, count, {{torque[3], torque[4], torque[5]}, {torque[0], torque[1], torque[2]}}, weight, a.height, 1, 1);
+  Spatial left = spread(bears, count, {{torque[3], torque[4], torque[5]}, {torque[0], torque[1], torque[2]}}, weight, a.height, 1, 1);
+  mind.hand = handOf(left, weight, 1);
+  left.v -= mind.hand.v, left.w -= mind.hand.w;
   lift -= left.v / m.mass;
   const Vec3 l_ = rotateBack(s.q, left.w);
   turn -= rotate(s.q, {l_.x / a.inertia[0], l_.y / a.inertia[1], l_.z / a.inertia[2]});
@@ -135,13 +140,19 @@ bool rises(Mind& mind, Body& b, const Anatomy& a, const Turf* turf, const Vec3* 
 }
 }  // namespace
 
+Spatial handOf(const Spatial& left, f32 weight, f32 share) {
+  const f32 most = .3f * weight * share;
+  return {left.w * min(1.f, most / max(length(left.w), 1.f)), left.v * min(1.f, most / max(length(left.v), 1.f))};
+}
+
 bool down(Mind& mind, Body& b, const Anatomy& a, const Order& o, const Ground& g, f32 dt, Told* told, Up* who) {
   Fall& f = b.fall;
   State& s = b.state;
   const Model& m = a.model;
   Work& w = mind.work;
   const Vec3 up = rotate(s.q, {0, 1, 0}), on = rotate(s.q, {0, 0, -1}), right = rotate(s.q, {1, 0, 0});
-  const f32 floor = g.at(s.p.x, s.p.z).height, high = s.p.y - floor;
+  const Turf under = g.at(s.p.x, s.p.z);
+  const f32 floor = under.height, high = s.p.y - floor;
   if (f.part == Feet::On) {
     // Lost: tipped over, on his nose, or on his knees and still going down.
     const bool lost = up.y < .3f || abs(right.y) > .60f || on.y > .85f || on.y < -.72f || high < .60f * a.height;
@@ -152,6 +163,7 @@ bool down(Mind& mind, Body& b, const Anatomy& a, const Order& o, const Ground& g
   }
   f.t += dt;
   for (Spatial& p : w.pushed) p = {};
+  mind.hand = {};
   place(m, s, w);
   if (who) w.pushed[kChest] = who->rider.bears, w.pushed[kHead] = who->rider.reins, ready(mind.astride, who->rider, who->anatomy, a, s, w, who->seat, dt);
   Turf turf[kLegs];
@@ -168,10 +180,19 @@ bool down(Mind& mind, Body& b, const Anatomy& a, const Order& o, const Ground& g
   f32 want[kMaxDofs] = {}, torque[kMaxDofs] = {};
   if (f.part == Feet::Falls) {
     // He holds his head away from the ground, and his legs half drawn up between him and it.
-    b.tone = max(b.tone - (f.t > 1 ? .4f : 2.f) * dt, f.t > 1 ? .2f : .45f);
+    bool down = b.hoof[kLeftFore].load + b.hoof[kRightFore].load > 1500;
+    for (u32 n = 0; n < a.spots; n++) if (b.pressed[n] > 1500 && f.t > .25f) down = true;
+    if (f.flies == 0 || down) f.flies = max(f.flies - 6 * dt, 0.f);
+    if (f.flies < 1) b.tone = max(b.tone - (f.t > 1 ? .4f : 2.f) * dt, f.t > 1 ? .2f : .45f);
     for (u32 k = 0; k < kLegs; k++) legs(a, want, k, isFore(k) ? kBraceFore : kBraceHind, .05f);
-    want[9] = .25f, want[10] = .35f * f.side, want[12] = .10f, want[8] = -.05f * f.side;
-    goTo(b, a, want, 7, dt);
+    // As long as he flies he reaches for the ground with one foreleg. The other is the one that was caught: over that shoulder he goes down.
+    for (u32 k = 0; k < kLegs && f.flies > 0; k++) {
+      if (!isFore(k) || sideOf(k) == f.side) continue;
+      f32* joint = want + a.leg[k].dof;
+      for (u32 i = 0; i < kForeJoints; i++) joint[i] = lerp(joint[i], kReach[i], f.flies);
+    }
+    want[9] = .25f + .25f * f.flies, want[10] = .35f * f.side, want[12] = .10f, want[8] = -.05f * f.side;
+    goTo(b, a, want, 7 + 7 * f.flies, dt);
     if (f.quiet > .4f) f.part = Feet::Lies, f.t = 0;
   } else if (f.part == Feet::Lies) {
     b.tone = max(b.tone - 1.5f * dt, .18f);
@@ -193,9 +214,9 @@ bool down(Mind& mind, Body& b, const Anatomy& a, const Order& o, const Ground& g
     }
     // It did not come to that. Once more, from how he lies now.
     else if (f.t > 4) f.part = Feet::Lies, f.t = f.rests, f.quiet = 0;
-  } else if (rises(mind, b, a, turf, sole, torque, dt)) {
+  } else if (rises(mind, b, a, under, turf, sole, torque, dt)) {
     // On his feet. From here on he stands like anybody.
-    f = {}, b.tone = 1, b.gait = Gait::Halt, b.square = false, b.steps = -1, b.lifts = false, b.x = s.p.x, b.z = s.p.z, b.pace = 0, b.lags = b.dips = b.rolls = 0;
+    f = {}, f.helps = kHelps, b.tone = 1, b.gait = Gait::Halt, b.stride = paceOf(Wish{}), b.square = false, b.steps = -1, b.lifts = false, b.x = s.p.x, b.z = s.p.z, b.pace = 0, b.lags = b.dips = b.rolls = 0;
     for (u32 k = 0; k < kLegs; k++) b.hoof[k].bears = true, b.hoof[k].early = false, b.hoof[k].at = sole[k], b.hoof[k].since = 0;
     return false;
   }

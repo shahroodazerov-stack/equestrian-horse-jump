@@ -67,18 +67,18 @@ struct Rolling {
 };
 // And from his breast on to his feet: forelegs out in front, up with the front end, and then the hind legs push.
 struct Rising {
-  f32 when[4] = {0.196961f, 0.539625f, 0.109124f, 0.719556f};        // s: until the forelegs are out, the front is up, the hind end is half up, he stands
-  f32 high[3] = {0.187778f, 1.29006f, 0.845648f};              // m of his trunk over the ground at the end of the first three
-  f32 nose[3] = {0.135641f, 0.943869f, 0.214674f};                // rad
+  f32 when[4] = {0.215876f, 0.354964f, 0.066992f, 0.293758f};        // s: until the forelegs are out, the front is up, the hind end is half up, he stands
+  f32 high[3] = {0.16989f, 1.77228f, 0.738455f};              // m of his trunk over the ground at the end of the first three
+  f32 nose[3] = {0.129849f, 1.23003f, 0.126428f};                // rad
   // When each hoof goes, how long that takes, and where to, ahead of his middle and out to its side. First the two of the side
   // he lay on, fore and hind, and then the other two.
-  f32 step[4][4] = {{-0.156189f, 0.461944f, 0.827067f, 0.664322f}, {2.14878f, 0.130047f, -0.0608847f, 0.589446f}, {0.168635f, 3.97035f, 1.70298f, 0.128426f}, {0.476938f, 0.685881f, -0.382938f, 0.0950936f}};
-  f32 neck[3] = {0.0868789f, 0.0913924f, -0.129525f};               // up at first, then thrown up, then down as the hind end comes
-  f32 goes = 0.137303f;                                // m that he comes forward by it
-  f32 upFirm = 31.8081f, upStop = 15.6988f, turnFirm = 27.9978f, turnStop = 23.148f, goFirm = 17.0885f, goStop = 6.62147f;
-  f32 ready = 0.554437f;                                // how much each foot may give beside its share
-  f32 level = 1.50518f, aside[4] = {-0.296652f, 0.138376f, 0.249701f, -0.0131115f}; // s until he is level, and his neck to the side he lay on
-  f32 leans[3] = {0.100408f, -0.192254f, -0.0883083f};            // rad, towards that side
+  f32 step[4][4] = {{-0.196364f, 0.523477f, 0.546494f, 0.59684f}, {2.85302f, 0.258429f, -0.0879335f, 0.728773f}, {0.206075f, 6.91739f, 2.56604f, 0.0604394f}, {0.288117f, 0.378468f, -0.296566f, -0.0751176f}};
+  f32 neck[3] = {0.306846f, 0.0784565f, -0.15897f};               // up at first, then thrown up, then down as the hind end comes
+  f32 goes = 0.103165f;                                // m that he comes forward by it
+  f32 upFirm = 52.988f, upStop = 11.2395f, turnFirm = 56.3604f, turnStop = 7.23847f, goFirm = 6.03484f, goStop = 4.31608f;
+  f32 ready = 0.50752f;                                // how much each foot may give beside its share
+  f32 level = 0.557468f, aside[4] = {-0.181657f, 0.269911f, 0.17946f, 0.17649f}; // s until he is level, and his neck to the side he lay on
+  f32 leans[3] = {0.0747883f, -0.249782f, -0.182418f};            // rad, towards that side
 };
 struct Sitting {
   f32 firm = 1.3196f;                                 // how much his legs bring his hips back

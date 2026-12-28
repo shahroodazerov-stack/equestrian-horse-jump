@@ -38,6 +38,7 @@ export function parse(v){
   else if(q.startsWith('flock='))o.flock=list(q).map(Number)
   else if(q.startsWith('herd='))o.herd=list(q).map(Number)
   else if(q.startsWith('home='))o.home=list(q).map(Number)
+  else if(q.startsWith('falls='))o.falls=Number(q.slice(6))
   else if(q.startsWith('done='))o.done=Number(q.slice(5))
   else if(q.startsWith('ring='))o.ring=Number(q.slice(5))
   else if(q.startsWith('gate='))o.eye={gate:true,v:list(q).map(Number)}

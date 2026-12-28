@@ -7,17 +7,21 @@ declare module './engine'{interface Exports{
  eq_horse_free(horse:number):void
  eq_horse_enter(horse:number,x:number,z:number):void
  eq_horse_step(horse:number,seconds:number):void
+ eq_horse_take(horse:number,seconds:number,x:number,y:number,z:number,tips:number):void
+ eq_horse_clear(horse:number):void
+ eq_horse_block(horse:number,x:number,y:number,z:number,yaw:number,across:number,up:number,along:number):void
  eq_horse_show(horse:number,share:number):void
 }}
 export const Gaits={Halt:0,Walk:1,Trot:2,Canter:3,Gallop:4,Back:5} as const
 export const Down={On:0,Falls:1,Lies:2,Rolls:3,Rises:4} as const
 // Asked in engine/horse/web/horse.cpp.
-const asked=['gait','speed','lead','run','spring','yaw','turn','drift','lean','slope','phase','bend','frame','led','x','z','high','ahead','seat','fold','floor','grip'] as const
+const asked=['gait','speed','lead','run','spring','yaw','turn','drift','lean','slope','phase','bend','frame','led','x','z','high','ahead','seat','fold','floor','east','south','grip'] as const
 export type Asked={[k in typeof asked[number]]:number}
-const knocks=asked.length,tells=knocks+15,hooves=tells+10,rig=hooves+20,bones=24,shoulders=rig+16*bones,where=shoulders+12
+const knocks=asked.length,tells=knocks+15,hooves=tells+10,rig=hooves+20,bones=24,shoulders=rig+16*bones,where=shoulders+12,before=where+4
 export const legs=4
 
-export class Horse{
+export type Bones={readonly trunk:Matrix4,readonly hips:Matrix4,readonly neck:Matrix4,readonly head:Matrix4,readonly limbs:readonly (readonly Matrix4[])[],readonly shoulders:readonly Vector3[],x:number,y:number,z:number,yaw:number}
+export class Horse implements Bones{
  private readonly at:number
  // As articulate() in web/anatomy.ts takes them.
  readonly trunk=new Matrix4();readonly hips=new Matrix4();readonly neck=new Matrix4();readonly head=new Matrix4()
@@ -26,11 +30,23 @@ export class Horse{
  x=0;y=0;z=0;yaw=0
  constructor(private readonly e:Engine){this.at=e.run(x=>x.eq_horse_make())}
  // The memory of the engine may move, so these are asked for each time.
- private get f(){return this.e.f32(this.at,where+4)}
+ private get f(){return this.e.f32(this.at,2*before-rig)}
  ask(q:Partial<Asked>){const f=this.f;for(const k in q)f[asked.indexOf(k as keyof Asked)]=q[k as keyof Asked]!}
  // N s that a hoof, or with leg 4 the trunk, gets in the next tick.
  knock(leg:number,x:number,y:number,z:number){const f=this.f,i=knocks+3*leg;f[i]+=x;f[i+1]+=y;f[i+2]+=z}
  enter(x:number,z:number){this.e.run(q=>q.eq_horse_enter(this.at,x,z))}
+ // The drawn horse, now or a moment ago (then), in the same bones and with its place in the world.
+ draw(q:Bones,then=false){
+  const f=this.f,o=then?before-rig:0;[q.trunk,q.hips,q.neck,q.head].forEach((m,i)=>m.toArray(f,o+rig+16*i))
+  q.limbs.forEach((l,k)=>l.forEach((m,i)=>m.toArray(f,o+rig+16*(4+5*k+i))));q.shoulders.forEach((p,k)=>p.toArray(f,o+shoulders+3*k))
+  f.set([q.x,q.y,q.z,q.yaw],o+where)
+ }
+ // From there on he goes by his own weight. seconds: how long ago `then` was, nought for a pose that nothing is known before.
+ // tips: he falls, over his right shoulder above nought, over his left below. rad/s.
+ take(seconds:number,x:number,y:number,z:number,tips=0){this.e.run(q=>q.eq_horse_take(this.at,seconds,x,y,z,tips))}
+ clear(){this.e.run(q=>q.eq_horse_clear(this.at))}
+ // Half its size across, up and along.
+ block(x:number,y:number,z:number,yaw:number,across:number,up:number,along:number){this.e.run(q=>q.eq_horse_block(this.at,x,y,z,yaw,across,up,along))}
  step(seconds=1/120){this.e.run(q=>q.eq_horse_step(this.at,seconds))}
  // share: 0 is the tick before the last, 1 the last.
  show(share=1){

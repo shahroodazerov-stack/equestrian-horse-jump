@@ -34,6 +34,7 @@ void place(Body& b, const Anatomy& a, f32 x, f32 z, f32 yaw, const Ground& g) {
 constexpr f32 kStretched = .09f;
 constexpr f32 kForeTuck[kMostJoints] = {0, .46f, .10f, 1.22f, -2.20f, -.80f, -.30f}, kHindTuck[kMostJoints] = {0, .10f, -1.00f, 1.15f, -.70f, -.40f, 0};
 constexpr f32 kLongest = 1.04f;  // of a leg, in heights at which it stands. Quite straight it has 1.11
+constexpr f32 kHurry = 1.1f;     // strides a second when he has to catch himself
 constexpr f32 kStep = .40f;  // seconds that a foot is in the air for a step at the halt
 static Pace change(Body& b, const Pace& to, Gait gait, f32 half, f32 dt, bool drawn) {
   const auto near = [](f32 x) { return x - floor(x + .5f); };
@@ -194,6 +195,17 @@ static void tick(Mind& mind, Body& b, const Anatomy& a, const Order& given, cons
 
   // 1. The gait, and where in its stride he is.
   Order o = given;
+  if (!drawn) {
+    // Where he looks he comes to by turning, step by step. Nobody faces about on the spot.
+    const Vec3 on = rotate(s.q, {0, 0, -1});
+    const f32 is = atan2(on.x, -on.z), most = o.wish.gait == Gait::Halt ? .22f : .7f, by = o.yaw - is, round = by - 2 * kPi * floor(by / (2 * kPi) + .5f);
+    if (abs(round) > most) o.yaw = is + clamp(round, -most, most);
+    // Whoever only wants to stand feels himself how the hill goes.
+    if (o.wish.gait == Gait::Halt && o.slope == 0) {
+      const Turf t = g.at(s.p.x, s.p.z);
+      o.slope = -.8f * (t.normal.x * on.x + t.normal.z * on.z) / max(t.normal.y, .5f);
+    }
+  }
   if (!drawn && (o.wish.gait != Gait::Halt || b.gait != Gait::Halt)) {
     // He plans the stride that he can do now, and only a little faster or slower than he goes.
     const Frame ahead = facing(o.yaw);
@@ -211,7 +223,13 @@ static void tick(Mind& mind, Body& b, const Anatomy& a, const Order& given, cons
     o.wish.gait = Gait::Canter, o.wish.lead = leap.lead, o.wish.speed = leap.speed, o.turn *= .3f;
     leap.t += dt;
   }
-  pace = change(b, paceOf(o.wish), o.wish.gait, habit.change, dt, drawn);
+  Pace to = paceOf(o.wish);
+  if (!drawn && !leaps && given.wish.gait == Gait::Halt && o.wish.gait != Gait::Halt) {
+    // Whoever is pushed about where he would stand has no time for a slow walk: the next foot has to be there before he has fallen past it.
+    const Vec3 slips{s.speed[0], 0, s.speed[2]};
+    to.rate = max(to.rate, lerp(to.rate, kHurry, clamp((length(slips) - .15f) / .45f, 0.f, 1.f)));
+  }
+  pace = change(b, to, o.wish.gait, habit.change, dt, drawn);
   for (u32 k = 0; k < kLegs; k++) pace.lift[k] *= habit.lift;
   if (o.phase >= 0) b.phase = o.phase;
   else b.phase = fract(b.phase + pace.rate * dt);
@@ -236,6 +254,7 @@ static void tick(Mind& mind, Body& b, const Anatomy& a, const Order& given, cons
   }
   const Leaper flat{weight, m.mass, a.inertia[0], tall, habit.inward};
   for (Spatial& p : w.pushed) p = {};
+  mind.hand = {};
   place(m, s, w);
   // He knows what he carried a moment ago, and holds against it.
   if (who) w.pushed[kChest] = who->rider.bears, w.pushed[kHead] = who->rider.reins, ready(mind.astride, who->rider, who->anatomy, a, s, w, who->seat, dt);
@@ -414,13 +433,13 @@ static void tick(Mind& mind, Body& b, const Anatomy& a, const Order& given, cons
   if (pace.gait == Gait::Halt && !drawn && all && b.rests > .12f && worst > (b.rests > .8f ? .07f : .13f)) b.steps = which, b.lifts = false, b.rests = 0;
   if (pace.gait == Gait::Halt && !drawn && !o.led && stood > 0) {
     // At the halt his weight belongs over the middle of his feet, and off the one that is about to step.
-    Vec3 to = middle / stood;
+    Vec3 over = middle / stood;
     if (b.steps >= 0) {
       const u32 k = u32(b.steps);
-      to -= face.right * (sideOf(k) * habit.aside) + face.on * ((isFore(k) ? 1.f : -1.f) * habit.ahead);
-      if (!b.lifts && b.rests > .22f && (length(Vec3{to.x, 0, to.z}) < .02f || b.rests > .5f)) b.lifts = true;
+      over -= face.right * (sideOf(k) * habit.aside) + face.on * ((isFore(k) ? 1.f : -1.f) * habit.ahead);
+      if (!b.lifts && b.rests > .22f && (length(Vec3{over.x, 0, over.z}) < .02f || b.rests > .5f)) b.lifts = true;
     }
-    b.x = s.p.x + clamp(to.x, -.1f, .1f), b.z = s.p.z + clamp(to.z, -.1f, .1f);
+    b.x = s.p.x + clamp(over.x, -.1f, .1f), b.z = s.p.z + clamp(over.z, -.1f, .1f);
   }
   floor_ /= floors;
 
@@ -477,6 +496,10 @@ static void tick(Mind& mind, Body& b, const Anatomy& a, const Order& given, cons
   Spatial left = spread(bears, kLegs, all_, weight, tall, habit.softPush, habit.softTurn);
   left.v += Vec3{torque[0], torque[1], torque[2]} - all_.v, left.w += Vec3{torque[3], torque[4], torque[5]} - all_.w;
   // What the feet cannot give he does not get: his trunk goes otherwise, and the joints have to know.
+  if (b.fall.helps > 0) {
+    mind.hand = handOf(left, weight, min(1.f, 2 * b.fall.helps / kHelps)), left.v -= mind.hand.v, left.w -= mind.hand.w;
+    b.fall.helps = max(b.fall.helps - dt, 0.f);
+  }
   lift -= left.v / m.mass;
   const Quat own = s.q;
   const Vec3 l_ = rotateBack(own, left.w);
@@ -523,5 +546,24 @@ void enter(Room& room, Body& b, const Anatomy& a, const Order& o, f32 x, f32 z, 
     was.yaw = o.yaw - o.turn * f32(ticks - 1 - i) * dt;
     tick(mindIn(room), b, a, was, g, dt, nullptr, true);
   }
+}
+
+void take(Body& b, const Anatomy& a, const State& now, f32 tips) {
+  b = {};
+  b.state = now;
+  b.gait = Gait::Canter, b.square = false;
+  const Vec3 on = rotate(now.q, {0, 0, -1}), goes{now.speed[0], now.speed[1], now.speed[2]};
+  b.x = now.p.x, b.z = now.p.z, b.pace = on.x * goes.x + on.z * goes.z;
+  for (u32 d = 6; d < a.model.dofs; d++) b.want[d] = now.angle[d];
+  for (u32 i = 1; i < a.model.links; i++) {
+    if (a.model.link[i].joint != Joint::Ball) continue;
+    const Vec3 is = toRotation(now.turn[i]);
+    for (u32 j = 0; j < 3; j++) b.want[a.model.link[i].dof + j] = is[int(j)];
+  }
+  for (Hoof& h : b.hoof) h.since = .2f;
+  if (tips == 0) return;
+  const Vec3 rolls = on * tips - Vec3{0, 1, 0} * (.4f * tips);
+  for (u32 k = 0; k < 3; k++) b.state.speed[3 + k] += rolls[int(k)];
+  b.fall.part = Feet::Falls, b.fall.side = tips < 0 ? -1.f : 1.f, b.fall.rests = 1.2f, b.fall.flies = 1;
 }
 }  // namespace eq::horse

@@ -31,4 +31,9 @@ for(let i=0;i<360;i++){
 assert.ok(he.z<-14,`he went ${-he.z} m ahead`)
 assert.ok(up>.5,`all four hooves were ${up} m up over the fence`);assert.ok(least>-.06&&most>1.9&&most<2.9)
 times.sort((a,b)=>a-b);console.log(`horse and rider: ${times[180].toFixed(3)} ms a step in WebAssembly, ${times[342].toFixed(3)} at the 95th of a hundred`)
+// He is caught at a log: his body takes over from the drawn picture, comes down beside the log and never in it, and he gets up.
+{const f=new Horse(e);f.ask({gait:Gaits.Canter,speed:6,seat:-1,lead:1});f.enter(0,0);for(let i=0;i<150;i++)f.step()
+ f.show(0);f.draw(f,true);f.show(1);f.draw(f);f.block(f.x,.5,f.z-1.3,0,1.8,.5,.2);f.ask({gait:Gaits.Halt,speed:0});f.take(1/120,0,1,-5.4,1.1)
+ let i=0,low=9;for(;i<1900;i++){f.step();f.show();low=Math.min(low,v.set(0,1.3,-.1).applyMatrix4(f.trunk).y+f.y);if(i>240&&f.tells.down===0)break}
+ assert.ok(low>.1&&low<.7,`his trunk came down to ${low} m`);assert.ok(i<1900,"he stands again");f.free()}
 const has=()=>e.report().memory.find(m=>m[0]==='horse')![1],before=has();he.free();const again=new Horse(e);assert.equal(has(),before,'his memory is free again');again.free()

@@ -20,6 +20,7 @@ struct Mind {
   Solver solver;
   Drive drive[kMaxDofs];
   Astride astride;
+  Spatial hand;                // a hand on his trunk while he gets up, about its middle
 };
 
 static_assert(sizeof(Mind) <= sizeof(Room));
@@ -30,6 +31,10 @@ void muscles(Mind& mind, const Body& b, const Anatomy& a, const f32* torque);
 // What becomes of it: weight, muscle, ground and rider for one tick, in kSteps steps. `held` is what the pushes ask of each
 // joint. Gives the share of the joints that had to give all they have.
 f32 moves(Mind& mind, Body& b, const Anatomy& a, const Ground& g, const Turf* turf, const f32* held, const Order& o, f32 dt, Up* who);
+// Getting up is the one thing he does not do by his own balance alone: what his feet cannot give, a hand under his trunk gives,
+// up to three tenths of his weight, and with a moment of as much a metre out. Once he stands it lets go within kHelps seconds.
+constexpr f32 kHelps = 1.5f;
+Spatial handOf(const Spatial& left, f32 weight, f32 share);
 // He lies, falls or gets up. False: he is on his feet, and the gaits go on.
 bool down(Mind& mind, Body& b, const Anatomy& a, const Order& o, const Ground& g, f32 dt, Told* told, Up* who);
 }  // namespace eq::horse

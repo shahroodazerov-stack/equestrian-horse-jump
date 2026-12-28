@@ -19,9 +19,17 @@ struct Turf {
   f32 grip = .9f;              // friction
   f32 stiff = 6e5f, damp = 9e3f; // N/m and N s/m under one end of a hoof
 };
+// Something that stands in his way and does not give: a log, a table, a wall.
+struct Block {
+  Vec3 at;                     // its middle
+  f32 yaw = 0;                 // the way through it, right is more
+  Vec3 half;                   // m: across, up, and along that way
+  f32 grip = .5f;
+};
 struct Ground {
   void (*look)(const void* self, f32 x, f32 z, Turf& out) = nullptr;  // nought: level turf at height nought
   const void* self = nullptr;
+  Span<const Block> blocks;
   Turf at(f32 x, f32 z) const {
     Turf t;
     if (look) look(self, x, z, t);
@@ -74,7 +82,8 @@ struct Fall {
   f32 quiet = 0;               // s that he has lain still
   f32 side = 1;                // on which he lies: 1 the right
   f32 rests = 1.5f;            // s that he stays down
-  f32 up = 0;                  // how far he has got up, 0 to 1
+  f32 flies = 0;               // he falls out of a jump and has not come down yet: how much of him still reaches for the ground, 1 to 0
+  f32 helps = 0;               // s for which he is still helped to stand, once he is up
   f32 yaw = 0, lean = 0;       // how he lay when he began to get up
   Vec3 from, planted[kLegs];   // where his trunk was then, and where each hoof goes from
 };
@@ -107,6 +116,10 @@ struct Told {
   f32 strain = 0;              // share of the joints that gave all they have
   u32 rounds = 0;
 };
+
+// He takes over from the drawing: the body as posed() in rig.h made it, with its speed, in the air or on the ground.
+// tips: nought and he goes on, or he has lost and falls, over his right shoulder above nought and over his left below. In rad/s.
+void take(Body& b, const Anatomy& a, const State& now, f32 tips);
 
 // Room to work in, one for each thread that moves horses. Nothing in it lasts from one tick to the next.
 struct alignas(16) Room { u8 bytes[80 << 10]; };

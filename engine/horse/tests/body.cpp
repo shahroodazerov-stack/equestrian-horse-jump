@@ -170,6 +170,38 @@ EQ_TEST(he_jumps_and_canters_on) {
   EXPECT(well >= 3);  // one may be a pole
 }
 
+// The drawing gives him to his own weight high over a log. He goes over it and down, never into it or into the ground, and gets up.
+EQ_TEST(he_falls_over_a_log_and_gets_up) {
+  static Ride r;
+  r = {};
+  r.begin(Gait::Canter, 6);
+  State s = r.b.state;
+  s.p.y += .75f, s.speed[1] = .6f;
+  const Block log[1] = {{{s.p.x, .5f, s.p.z - .9f}, 0, {1.8f, .5f, .2f}}};
+  Ground g;
+  g.blocks = log;
+  take(r.b, warmblood(), s, 1.1f);
+  EXPECT(r.b.fall.part == Feet::Falls);
+  static Work w;
+  f32 deep = 0;
+  bool up = false;
+  for (u32 i = 0; i < 1920 && !up; i++) {
+    Order o;
+    o.yaw = r.b.fall.yaw;
+    step(room, r.b, warmblood(), o, g, kTick);
+    place(warmblood().model, r.b.state, w);
+    for (u32 k = 0; k < warmblood().spots; k++) {
+      const Spot& x = warmblood().spot[k];
+      const Vec3 c = pointOn(w, x.link, x.at), in = c - log[0].at;
+      deep = min(deep, c.y - x.round);
+      if (i > 30 && abs(in.x) < 1.8f) deep = min(deep, max(max(abs(in.y) - .5f, abs(in.z) - .2f) - x.round, -1.f));
+    }
+    up = i > 240 && r.b.fall.part == Feet::On;
+  }
+  EXPECT(deep > -.12f);
+  EXPECT(up);
+}
+
 // Everything at once, down to the last bit: gaits, a fence, a rider, a fall and getting up.
 EQ_TEST(the_same_on_every_machine) {
   static Body b;

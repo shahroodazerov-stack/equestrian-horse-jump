@@ -1,6 +1,7 @@
 // The horse of engine/horse with the skin of the game on, as a clay model and without a browser. For looking at how he goes.
 //   npx tsx tools/shoot/body.ts OUT.png '{"way":[[0,"Canter",5.6,0]],"times":[2,2.1,2.2],"from":"side"}'
 // way: from which second on which gait, how fast, and how much he turns. fences: [second, metres]. knock: [second, leg, x, y, z] in N s.
+// block: [second, metres in front of him, high, deep]: a fixed fence that he hits there, and from then on he falls.
 // from: side, behind, quarter, front. every: with `at` and `many` instead of times. wasm: another engine.
 import {readFileSync,writeFileSync} from 'node:fs'
 import {deflateSync} from 'node:zlib'
@@ -14,7 +15,7 @@ import {supple} from '../../web/horse/rig-bend'
 import {elbows} from '../../web/jump/elbow'
 const [out='body.png',more='{}']=process.argv.slice(2)
 const o={way:[[0,'Canter',5.6,0]],from:'side',at:2,every:.05,many:12,W:360,H:260,cols:4,...JSON.parse(more)} as {
- way:[number,keyof typeof Gaits,number,number][],from:string,at:number,every:number,many:number,times?:number[],W:number,H:number,cols:number,fences?:[number,number][],knock?:number[][],wasm?:string,seat?:number,says?:boolean}
+ way:[number,keyof typeof Gaits,number,number][],from:string,at:number,every:number,many:number,times?:number[],W:number,H:number,cols:number,fences?:[number,number][],knock?:number[][],tips?:number,block?:[number,number,number,number],wasm?:string,seat?:number,says?:boolean}
 const times=o.times??Array.from({length:o.many},(_,i)=>o.at+i*o.every)
 const model=await mare(false),skin=model.getObjectByName('Thalia') as T.SkinnedMesh,flesh=articulate(skin.skeleton,fit)
 supple(skin);elbows(skin)
@@ -35,9 +36,17 @@ else{cam.position.set(4.9,2.2,4.5);cam.lookAt(.05,1.2,0)}
 cam.updateMatrixWorld();cam.updateProjectionMatrix()
 const g=skin.geometry,n=g.attributes.position.count,index=g.index!.array,end=Math.min(index.length,g.drawRange.count)
 const at=new Float32Array(n*3),seen=new Float32Array(n*3),up=new Float32Array(n*3),v=new T.Vector3(),a=v.clone(),b=v.clone(),c=v.clone(),sun=new T.Vector3(.25,.75,.6).normalize()
-let tick=0
+let tick=0,start:[number,number]|undefined
+const far0=(far:number)=>far+(start![0]-he.x)*Math.sin(he.yaw)-(start![1]-he.z)*Math.cos(he.yaw)
 times.forEach((t,k)=>{
- for(;tick<Math.round(t*120);tick++){ask(tick/120);he.step()}
+ for(;tick<Math.round(t*120);tick++){
+  ask(tick/120)
+  if(o.block&&tick===Math.round(o.block[0]*120)){
+   const [,far,high,deep]=o.block,q=he.tells;he.show(0);he.draw(he,true);he.show(1);he.draw(he);start=[he.x,he.z]
+   he.block(he.x+Math.sin(he.yaw)*far,high/2,he.z-Math.cos(he.yaw)*far,he.yaw,1.8,high/2,deep/2);he.take(1/120,q.goes[0],q.goes[1],q.goes[2],o.tips??1.2)
+  }
+  he.step()
+ }
  he.show()
  if(o.says){const q=he.tells;console.log(t.toFixed(2),'v',Math.hypot(q.goes[0],q.goes[2]).toFixed(1),'down',q.down,'off',q.off.toFixed(2),q.hoof.map(h=>h.y.toFixed(2)+':'+h.load.toFixed(0)).join(' '))}
  flesh(he.trunk,he.hips,he.neck,he.head,he.limbs,he.shoulders,{breath:0,jaw:.02,flare:0,blink:0,ears:[new T.Euler(),new T.Euler()]})
@@ -59,6 +68,7 @@ times.forEach((t,k)=>{
    dot(x,y,w0*seen[p+2]+w1*seen[q+2]+w2*seen[r+2],[235*l,190*l,150*l])
   }
  }
+ if(o.block&&t>=o.block[0]){const [,far,high,deep]=o.block;for(let u=-.5;u<=.5;u+=.01)for(const [x,y] of [[far0(far)+u*deep,high],[far0(far)-deep/2,(u+.5)*high],[far0(far)+deep/2,(u+.5)*high]]){v.set(x,y,0).project(cam);dot(Math.round((v.x+1)/2*W),Math.round((1-v.y)/2*H),o.from==='side'?0:50,[70,55,40])}}
  // The ground, with a mark every metre of the world, so that a hoof that slides shows.
  for(let x=-3;x<3;x+=.01){
   v.set(x,0,0).project(cam);const px=Math.round((v.x+1)/2*W),py=Math.round((1-v.y)/2*H);dot(px,py,50,[60,90,50])

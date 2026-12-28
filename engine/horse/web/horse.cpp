@@ -12,7 +12,7 @@ struct Asked {
   f32 high, ahead;                // the next fence
   f32 seat;                       // how far the rider stands in the stirrups, below nought: nobody rides
   f32 fold;                       // and how far he leans forward, radians
-  f32 floor, grip;                // the ground where nothing else is known
+  f32 floor, east, south, grip;   // the ground: how high it is at nought, and how it rises
   f32 knock[kLegs][3], shove[3];  // N s in the next tick only
 };
 // And what it reads after one.
@@ -23,7 +23,7 @@ struct Tells {
 struct Here {
   Asked asked;
   Tells tells;
-  Rigged rig;
+  Rigged rig, before;             // `before`: the drawn horse a moment earlier, for eq_horse_take
   // From here on script knows nothing.
   Body body;
   State was, shown;
@@ -31,10 +31,13 @@ struct Here {
   Seat seat;
   Work work;
   Room room;
+  Block block[8];
+  u32 blocks;
 };
-void turf(const void* self, f32, f32, Turf& t) {
+f32 highOf(const Asked& a, f32 x, f32 z) { return a.floor + a.east * x + a.south * z; }
+void turf(const void* self, f32 x, f32 z, Turf& t) {
   const Asked& a = static_cast<const Here*>(self)->asked;
-  t.height = a.floor, t.grip = a.grip;
+  t.height = highOf(a, x, z), t.grip = a.grip, t.normal = normalize(Vec3{-a.east, 1, -a.south});
 }
 Order orderOf(const Asked& a) {
   Order o;
@@ -45,7 +48,8 @@ Order orderOf(const Asked& a) {
   o.shove = {a.shove[0], a.shove[1], a.shove[2]};
   return o;
 }
-Ground groundOf(const Here& h) { return {turf, &h}; }
+f32 yawOf(const State& s) { const Vec3 on = rotate(s.q, {0, 0, -1}); return eq::atan2(on.x, -on.z); }
+Ground groundOf(const Here& h) { return {turf, &h, {h.block, h.blocks}}; }
 }  // namespace
 
 EQ_EXPORT Here* eq_horse_make() {
@@ -64,6 +68,20 @@ EQ_EXPORT void eq_horse_enter(Here* h, f32 x, f32 z) {
   if (h->asked.seat >= 0) h->seat.rises = h->asked.seat, h->seat.lean = h->asked.fold, mount(h->rider, usualRider(), a, h->body.state, h->seat);
   h->was = h->body.state;
 }
+// He takes over from the drawn horse: rig as it is, before as it was `seconds` ago. v: where all of him goes. tips: rad/s to the right with which he falls, or nought.
+EQ_EXPORT void eq_horse_take(Here* h, f32 seconds, f32 vx, f32 vy, f32 vz, f32 tips) {
+  const Anatomy& a = warmblood();
+  State now;
+  posed(h->rig, a, now);
+  if (seconds > 0) posed(h->before, a, h->was), hurries(a.model, h->was, now, seconds);
+  now.speed[0] = vx, now.speed[1] = vy, now.speed[2] = vz;
+  take(h->body, a, now, tips);
+  h->rider.on = false, h->was = now;
+}
+EQ_EXPORT void eq_horse_clear(Here* h) { h->blocks = 0; }
+EQ_EXPORT void eq_horse_block(Here* h, f32 x, f32 y, f32 z, f32 yaw, f32 across, f32 up, f32 along) {
+  if (h->blocks < 8) h->block[h->blocks++] = {{x, y, z}, yaw, {across, up, along}};
+}
 EQ_EXPORT void eq_horse_step(Here* h, f32 dt) {
   Told t;
   h->was = h->body.state;
@@ -72,6 +90,8 @@ EQ_EXPORT void eq_horse_step(Here* h, f32 dt) {
   step(h->room, h->body, warmblood(), orderOf(h->asked), groundOf(*h), dt, &t, h->rider.on ? &up : nullptr);
   for (auto& k : h->asked.knock) k[0] = k[1] = k[2] = 0;
   for (f32& x : h->asked.shove) x = 0;
+  // Who gets up stands as he stands, and does not turn at once to where he once was going.
+  if (h->body.fall.part != Feet::On) h->asked.yaw = h->body.fall.part == Feet::Rises ? h->body.fall.yaw : yawOf(h->body.state);
   Tells& o = h->tells;
   for (u32 k = 0; k < kLegs; k++) o.hoof[k][3] = h->body.hoof[k].load, o.hoof[k][4] = h->body.hoof[k].slides;
   o.off = t.off, o.strain = t.strain, o.fallen = f32(h->body.fall.part), o.phase = h->body.phase;
@@ -81,7 +101,7 @@ EQ_EXPORT void eq_horse_step(Here* h, f32 dt) {
 EQ_EXPORT void eq_horse_show(Here* h, f32 share) {
   const Anatomy& a = warmblood();
   between(a.model, h->was, h->body.state, share, h->shown);
-  rigged(h->shown, a, h->work, h->asked.floor, h->rig);
+  rigged(h->shown, a, h->work, highOf(h->asked, h->shown.p.x, h->shown.p.z), h->rig);
   for (u32 k = 0; k < kLegs; k++) {
     const Limb& l = a.leg[k];
     const Vec3 p = pointOn(h->work, l.first + l.count - 1u, (l.toe + l.heel) * .5f);
