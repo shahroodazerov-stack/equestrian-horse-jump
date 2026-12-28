@@ -149,10 +149,11 @@ function fronds(){
    .replace('#include <color_fragment>','diffuseColor.rgb*=vColor.rgb;open_=vFree;')
    // Both faces keep the same way up.
    .replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize(vNormal);')
+   // Against a lamp the wax of the leaves shines, but they do not turn white.
    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularF90=.35;')
-   .replace('#include <aomap_fragment>','reflectedLight.indirectSpecular*=.35;')
+   .replace('#include <aomap_fragment>','reflectedLight.indirectSpecular*=.35;reflectedLight.directSpecular*=.38;')
  }
- m.customProgramCacheKey=()=>'real-palms'
+ m.customProgramCacheKey=()=>'real-palms-2'
  m.addEventListener('dispose',()=>{if(cloth===m)cloth=undefined})
  return m
 }
