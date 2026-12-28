@@ -40,9 +40,10 @@ export function clears(list:readonly (readonly [number,number,number])[],a:At,b:
  return out
 }
 type Found={at:At,room:number}
-// `see` has to be free. What lies around it, `near`, only makes a place better or worse.
+// `see` has to be free. What lies around it, `near`, only makes a place better or worse. In a narrow ring no
+// place at all may lie inside the rail: then there is no room, and they look elsewhere.
 function best(c:Course,list:[At,number][],see:At[],need=.35,near:At[]=[]):Found{
- const thin=posts(c),solid=boards(c),to=see[see.length>>1];let out:Found={at:list[0][0],room:-9},least=Infinity
+ const thin=posts(c),solid=boards(c),to=see[see.length>>1];let out:Found={at:list[0]?.[0]??to,room:-9},least=Infinity
  for(const [at,price] of list){if(price>=least)continue;const r=min(room(c,[at[0],-at[2]])-.55,...see.map(q=>min(sight(c,at,q),clears(solid,at,q)))),around=near.length?min(...near.map(q=>sight(c,at,q))):need;const cost=price+30*max(0,need-r)+3*max(0,min(1.5,need-around))+poles(thin,at,to)+30*max(0,NEAR-min(...solid.map(([u,v])=>hypot(u-at[0],v+at[2]))));if(cost<least){least=cost;out={at,room:r}}}
  return out
 }
