@@ -3,7 +3,7 @@
 namespace eq::soft {
 namespace {
 constexpr f32 G = 9.81f, light = .14f, heavy = .42f; // kilograms at the eye, with its share of the leather, and at the tread
-constexpr f32 step = 1 / 480.f;
+constexpr f32 step = 1 / 480.f, roof = 1.1f, ridge = .02f;
 Transform poseOf(const Stirrup::Frame& f) { return {{f.p[0], f.p[1], f.p[2]}, {f.q[0], f.q[1], f.q[2], f.q[3]}, 1}; }
 Vec3 vec(const f32* p) { return {p[0], p[1], p[2]}; }
 // The side of the horse there, and which way it looks. z is counted outwards.
@@ -18,6 +18,12 @@ Hide hide(const Stirrup::Made& m, f32 x, f32 y) {
   const f32 a = u - f32(i), b = v - f32(j), *p = m.side + j * Stirrup::wide + i, *q = p + Stirrup::wide;
   const f32 below = p[0] + (p[1] - p[0]) * a, above = q[0] + (q[1] - q[0]) * a;
   const f32 dx = ((p[1] - p[0]) * (1 - b) + (q[1] - q[0]) * b) / Stirrup::apart, dy = (above - below) / Stirrup::apart;
+  // Over the top of the table his back is a roof. An iron that was thrown up there slides down again, and on its own side.
+  const f32 over = y - m.low - (Stirrup::high - 1) * Stirrup::apart;
+  if (over > 0) {
+    const f32 z = above - roof * over;
+    return z > ridge ? Hide{z, normalize(Vec3{-dx, roof, 1}, {0, 0, 1})} : Hide{ridge, {0, 0, 1}};
+  }
   return {below + (above - below) * b, normalize(Vec3{-dx, -dy, 1}, {0, 0, 1})};
 }
 } // namespace
@@ -29,6 +35,12 @@ void stirrupBegin(Stirrup& s, f32 dt, f32 kick) {
   s.eye = apply(was, eye), s.tread = apply(was, tread);
   s.eyeGoes = dt > 0 ? (apply(at, eye) - s.eye) / dt : Vec3{};
   s.treadGoes = (dt > 0 ? (apply(at, tread) - s.tread) / dt : Vec3{}) + rotate(was.q, {kick, 0, 0});
+  // The boot need not have held it where the leather and the horse allow. That is made good in a tenth of a second and not at once, or it
+  // would be a blow.
+  s.over = max(0.f, length(s.eye - apply(was, vec(s.made.bar))) - s.made.leather);
+  const f32 side = s.made.bar[2] < 0 ? -1.f : 1.f;
+  const Hide ate = hide(s.made, eye.x, eye.y), atTread = hide(s.made, tread.x, tread.y);
+  s.sunk[0] = max(0.f, ate.z + .012f - eye.z * side), s.sunk[1] = max(0.f, atTread.z + .068f - tread.z * side);
   // How far it is turned from lying flat, around its length.
   const Quat flat = Quat::between({0, 1, 0}, normalize(eye - tread, {0, 1, 0})) * Quat::around({0, 1, 0}, s.made.lies);
   const Quat rest = conjugate(flat) * q;
@@ -52,6 +64,8 @@ void stirrupStep(Stirrup& s, f32 dt) {
     // Turned across, its corners stand farther out than its middle.
     const f32 thick[2] = {.012f, .018f + .050f * abs(sin(s.twist))};
     Vec3 out[2];
+    for (f32* late : {&s.over, &s.sunk[0], &s.sunk[1]}) *late *= 1 - h / .06f;
+    const f32 leather = m.leather + s.over;
     f32 deep[2] = {}, hard[2] = {};
     bool lies[2] = {};
     for (int turn = 0; turn < 4; turn++) {
@@ -63,11 +77,11 @@ void stirrupStep(Stirrup& s, f32 dt) {
       }
       const Vec3 hang = p[0] - bar;
       const f32 far = length(hang);
-      if (far > m.leather) p[0] -= hang * ((far - m.leather) / far);
+      if (far > leather) p[0] -= hang * ((far - leather) / far);
       for (int i = 0; i < 2; i++) {
         const Vec3 q = applyBack(now, p[i]);
         const Hide at = hide(m, q.x, q.y);
-        const f32 in = (at.z + thick[i] - q.z * side) * at.out.z;
+        const f32 in = (at.z + thick[i] - s.sunk[i] - q.z * side) * at.out.z;
         if (in > 0) out[i] = rotate(now.q, {at.out.x, at.out.y, at.out.z * side}), p[i] += out[i] * in, deep[i] += in;
         const f32 under = ground + .012f - p[i].y;
         if (under > 0) p[i].y += under, lies[i] = true;
