@@ -158,7 +158,9 @@ export function easeTerminator(){
 // How far from the centre of a surveyed ring things throw a real shadow.
 export const shadeReach={x:104,z:114}
 // A place to draw a shadow into that holds depth and no colour.
-export const depthSheet=(side:number)=>Object.assign(new T.WebGLRenderTarget(side,side,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthTexture:new T.DepthTexture(side,side,T.UnsignedIntType)}),{depthOnly:true})
+// Sixteen bits are enough: over the 460 metres of the widest sun one step is 7 mm, and a shadow stands 90 mm off what throws it. In the
+// near one, 98 metres deep, a step is 1.5 mm of 18. It is half the memory, and half of what every look at a shadow fetches.
+export const depthSheet=(side:number)=>Object.assign(new T.WebGLRenderTarget(side,side,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthTexture:new T.DepthTexture(side,side,T.UnsignedShortType)}),{depthOnly:true})
 const away=new T.PerspectiveCamera(1,1,.1,1),blind=new T.WebGLRenderTarget(1,1)
 away.position.set(0,6000,0);away.lookAt(0,7000,1);away.updateMatrixWorld()
 // Aiming at the sky leaves out what three.js culls, and not what is never culled: the grass, the crowd and the clouds of a
