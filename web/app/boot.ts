@@ -1,6 +1,7 @@
 import {tr} from '../../content/text'
 import {schooling} from '../../content/courses'
 import {recall,rides} from '../disk'
+import {loadEngine} from '../engine/engine'
 import {liveCore,openCores} from '../riding-core'
 import {Run} from '../run'
 import {aloneWhile} from '../home/at-work'
@@ -26,7 +27,7 @@ async function init(){
   hang(app.disk.yard)
   settings()
   el('stage').textContent=tr`Loading horses`
-  await openCores()
+  await Promise.all([openCores(),loadEngine()])
   saddled.horse=()=>app.horse
   app.view=await gameView(canvas,true,lookOf(app.horse).who)
   settings();quality();el('stage').textContent=tr`Loading arena`
