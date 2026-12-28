@@ -16,7 +16,7 @@ import {spotFor} from './light/places'
 import {driftShader} from './light/drift'
 import {skyKind,closed,weatherLight,weatherPlate,weatherTurn} from './light/skies'
 
-const {PI,sin,cos,atan2,sqrt,min,max}=Math
+const {PI,sin,cos,atan2,sqrt,min,max,floor,abs}=Math
 export const plateWidth=4096,plateHeight=1024
 // Elevation of the sun in each source photograph, in degrees.
 const newer=skies as unknown as Record<string,{elevation:number,rig:Rig}>
@@ -35,7 +35,10 @@ export type Rig={sun:number,tint:[number,number,number],sky:number,exposure:numb
  // How light the brightest cloud may come out, in times of what brightest() allows. A day of thin high cloud is a light sky.
  glare?:number,
  // How light open blue comes out in the picture, 0 to 255 of its blue. See skyLevel.
- blue?:number}
+ blue?:number,
+ // How much of the haze over the horizon is taken out of the plate, 0 to 1. Plates are made on hot days in the plain, and their lowest fifteen degrees,
+ // all that a rider sees over the trees, were one mauve veil. In photographs of shows clouds are white down to the woods and the air between them is pale blue.
+ clear?:number}
 const noon=[1.05,1,.9] as [number,number,number]
 const rigs:Record<number,Rig>={
  0:{sun:5.4,tint:[1.06,1,.89],sky:1.02,exposure:1.37,haze:.0021,disc:true},
@@ -67,7 +70,7 @@ export function plateFor(c:Course){
 export function rigFor(c:Course):Rig{
  const rig=weatherLight(c,clearRig(c),rigs),mood=moodFor(c),polar=rig.polar??0
  // Over an open ring by day the sky is as light as in photographs of the place.
- if(mood?.blue&&!closed(skyKind(c)))return {...rig,blue:mood.blue,relief:rig.relief??(cloudless.has(plateFor(c))?1:.6),glare:rig.glare??2}
+ if(mood?.blue&&!closed(skyKind(c)))return {...rig,blue:mood.blue,relief:rig.relief??(cloudless.has(plateFor(c))?1:.6),glare:rig.glare??2,clear:rig.clear??.85}
  // A clear blue sky is dark enough behind its polarizing filter.
  const filter=mood?1-(1-mood.sky)*(1-.75*polar):1
  return filter===1?rig:{...rig,filter}
@@ -217,15 +220,26 @@ export function skyLevel(p:Plate,sun:T.Vector3,rig:Rig){
  return .56*ground*(rig.blue!/198)**2.2/blue
 }
 
+// The colour of the haze all round, 64 pictures wide: what the lowest two degrees of the plate have in common.
+function veilOf(p:Plate){
+ const s=pixels(p),n=64,raw=new Float32Array(3*n),out=new Float32Array(4*n),count=new Float32Array(n)
+ for(let j=0;j<s.height;j++){
+  const t=1-(j+.5)/s.height;if(t>.05)continue
+  for(let i=0;i<s.width;i++){const k=4*(j*s.width+i),b=floor(i*n/s.width);for(let q=0;q<3;q++)raw[3*b+q]+=linear[s.data[k+q]];count[b]++}
+ }
+ for(let i=0;i<n;i++){let w=0;for(let d=-4;d<=4;d++){const j=(i+d+n)%n,k=5-abs(d);w+=k;for(let q=0;q<3;q++)out[4*i+q]+=k*raw[3*j+q]/max(1,count[j])}for(let q=0;q<3;q++)out[4*i+q]/=w;out[4*i+3]=1}
+ const t=new T.DataTexture(out,n,1,T.RGBAFormat,T.FloatType);t.wrapS=T.RepeatWrapping;t.minFilter=t.magFilter=T.NearestFilter;t.needsUpdate=true;return t
+}
+
 export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
- const map=plateMap(p)
+ const map=plateMap(p),veil=rig.clear?veilOf(p):null
  const mat=new T.ShaderMaterial({
   side:T.BackSide,depthWrite:false,fog:false,
   uniforms:{plate:{value:map},azimuth:{value:p.azimuth},bias:{value:p.bias},gain:{value:skyLevel(p,sun,rig)},relief:{value:rig.relief??1},
-   sun:{value:sun.clone().normalize()},disc:{value:rig.disc?rig.sun:0},most:{value:brightest(sun,rig)*(rig.glare??1)},polar:{value:rig.blue?0:rig.polar??0},tint:{value:new T.Vector3(...rig.tint)},gone:{value:new T.Vector4()},over:{value:0}},
+   sun:{value:sun.clone().normalize()},disc:{value:rig.disc?rig.sun:0},most:{value:brightest(sun,rig)*(rig.glare??1)},polar:{value:rig.blue?0:rig.polar??0},tint:{value:new T.Vector3(...rig.tint)},gone:{value:new T.Vector4()},over:{value:0},veil:{value:veil},clear:{value:rig.clear??0}},
   vertexShader:`varying vec3 ray;
    void main(){ray=mat3(modelMatrix)*position;vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=p.xyww;gl_Position.z*=.99999;}`,
-  fragmentShader:`varying vec3 ray;uniform sampler2D plate;uniform float azimuth,bias,gain,relief,disc,polar,most;uniform vec3 sun,tint;
+  fragmentShader:`varying vec3 ray;uniform sampler2D plate;uniform float azimuth,bias,gain,relief,disc,polar,most;uniform vec3 sun,tint;uniform highp sampler2D veil;uniform float clear;
    vec3 decode(vec3 x){x=min(pow(x,vec3(2.2)),.9975);return x/(1.-x);}
    float shaped(vec3 c,float relief){return pow(clamp(dot(c,vec3(.2126,.7152,.0722))*3.14159,.05,60.),relief-1.);}
    #ifdef MISTY
@@ -253,6 +267,14 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
     vec3 d=normalize(ray),s=drifted(d,sun,gone.xy);
     vec3 c=skyAt(s);
     if(over>0.)c=mix(c,skyAt(drifted(d,sun,gone.zw)),over);
+    if(clear>0.){
+     // What the haze has added is taken away again, and what stays of it over the woods is the pale blue of clean air.
+     float up_=asin(clamp(d.y,0.,1.))*57.29578,x_=fract((atan(d.z,d.x)-azimuth)/6.2831853)*64.-.5,k_=clear*.92*exp(-up_/11.);
+     vec3 V=mix(texture2D(veil,vec2((floor(x_)+.5)/64.,.5)).rgb,texture2D(veil,vec2((floor(x_)+1.5)/64.,.5)).rgb,fract(x_)),q=max((c-V*k_)/(1.-k_),c*.6);
+     // Light that came through so much air is yellow and rose in the plate. A cloud over the woods is white and grey.
+     float g_=dot(q,vec3(.2126,.7152,.0722)),blue_=smoothstep(1.15,1.6,q.b/max(q.r,.001));q=mix(q,vec3(.94,1.,1.125)*g_,(1.-blue_)*clear*.85*exp(-up_/16.));
+     c=mix(q,vec3(.97,1.,1.12)*dot(V,vec3(.2126,.7152,.0722))*1.22,clear*.9*(1.-smoothstep(0.,10.,up_)));
+    }
     // Round the mean of a plate, one over pi: the ground gets the same light.
     c*=gain*shaped(c,relief);
     // A filter on the lens takes the glare out of clear blue air.

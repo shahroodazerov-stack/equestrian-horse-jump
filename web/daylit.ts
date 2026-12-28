@@ -58,6 +58,8 @@ export function lightVenue(sc:T.Scene,c:Course,{plate:p,rig}:Photo,low:boolean,r
  if(!low&&stops[c.circuit?.site??0].scene==='glass'){const s=distant.light.shadow;s.radius=highFrom+.17*s.mapSize.x/(s.camera.right-s.camera.left)}
  // Far things fade into the sky that the picture shows, so the air is as light as that.
  const air=rig.blue?horizonColour(p,skyLevel(p,axis,rig),rig.relief):horizonColour(p,rig.sky)
+ // Where the haze is taken out of the sky (web/photo-sky.ts), it is not left in the air before the woods either.
+ if(rig.clear){const L=.2126*air.r+.7152*air.g+.0722*air.b;air.lerp(new T.Color(.97*L*1.22,L*1.22,1.12*L*1.22),rig.clear*.9)}
  sc.userData.exposure=rig.exposure
  // Beams between trees and stands need a low sun and moist air. Without both there are none.
  if(rig.disc&&rig.sun>2&&axis.y<.42&&rig.haze>.0004)sc.userData.shafts={sun:axis,key:new T.Vector3(...rig.tint).multiplyScalar(rig.sun*(.006+.012*Math.max(0,1-axis.y*1.6))*Math.min(1.5,.55+rig.haze*320))}
