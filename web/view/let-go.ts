@@ -4,6 +4,7 @@
 // and otherwise it is read back from the card. Such a shape is then left alone for good, because that takes a moment.
 //
 // Only shapes that stand still are let go: nothing that was sent a second time, no rows of instances.
+import {lighter} from '../app/tidy'
 import * as T from 'three'
 
 type Holder=(T.BufferAttribute|T.InterleavedBuffer)&{array:T.TypedArray}
@@ -70,6 +71,7 @@ export function letGoShape(g:T.BufferGeometry,name='',list=true){
   const h=(a as T.InterleavedBufferAttribute).data??a;if(!(h as {isInstancedInterleavedBuffer?:boolean}).isInstancedInterleavedBuffer)letGo(h as Holder,name+' '+k)
  }
 }
+const ofFence=(o:T.Object3D)=>{if((o as T.BatchedMesh).isBatchedMesh||(o as T.InstancedMesh).isInstancedMesh)return false;for(let q:T.Object3D|null=o;q;q=q.parent)if(q.userData.fence)return true;return false}
 // Who still wants to read shapes of the place that stands, on another core for example. As long as one says so, nothing goes.
 export const readers=new Set<()=>boolean>()
 // What web/surface-view.ts draws in part: it picks its triangles from the whole list in every picture.
@@ -106,6 +108,10 @@ export function* letGoPlace(root:T.Object3D):Generator<undefined,void,undefined>
  const all=new Map<T.BufferGeometry,[string,boolean]>();root.traverse(o=>{
   const g=(o as T.Mesh).geometry;if(!g||all.has(g)||(o as T.SkinnedMesh).isSkinnedMesh||g.morphAttributes.position)return
   let name='',list=true;for(let q:T.Object3D|null=o;q; q=q.parent){name||=q.name;if(!(o instanceof T.BatchedMesh)&&picked.some(k=>q!.userData[k]))list=false}
+  // A wing that is hit is looked up in its shape and copied (venue/rocking.ts, arena/fence-rock.ts). To read that back from the
+  // card would hold the picture of the knock.
+  if(ofFence(o)){g.userData.held=true;return}
+  if(o.userData.wings)asked.add(g.attributes.position as Holder)
   // Flags that wave are drawn from the whole list as well.
   if(g.userData.flagRuns||g.userData.motionRuns)list=false
   all.set(g,[name,list])
@@ -113,7 +119,7 @@ export function* letGoPlace(root:T.Object3D):Generator<undefined,void,undefined>
  while([...readers].some(f=>f()))yield
  yield* measure(root)
  let n=0;for(const [g,[name,list]] of all){letGoShape(g,name,list);if(++n%8===0)yield}
- yield;yield* moveOut(root)
+ yield;yield* moveOut(root);lighter()
 }
 // A finished place comes as one large file, and each of its lists is a window into it. The small ones that stay here would keep
 // all of it, sixty million bytes for less than ten. They get a home of their own, and the file goes. Only lists that
