@@ -154,8 +154,9 @@ bool down(Mind& mind, Body& b, const Anatomy& a, const Order& o, const Ground& g
   const Turf under = g.at(s.p.x, s.p.z);
   const f32 floor = under.height, high = s.p.y - floor;
   if (f.part == Feet::On) {
-    // Lost: tipped over, on his nose, or on his knees and still going down.
-    const bool lost = up.y < .3f || abs(right.y) > .60f || on.y > .85f || on.y < -.72f || high < .60f * a.height;
+    // Lost: tipped over, on his nose, or on his knees and still going down. In a turn he leans, and what counts is how much more.
+    const f32 leans = -sin(atan2(b.pace * o.turn, kGravity));
+    const bool lost = up.y < .3f || abs(right.y - leans) > .60f || abs(right.y) > .80f || on.y > .85f || on.y < -.72f || high < .60f * a.height;
     if (!lost) return false;
     f = {}, f.part = Feet::Falls, f.side = right.y < 0 ? 1.f : -1.f, f.rests = 1.2f;
     b.leap = {}, b.steps = -1, b.lifts = false;

@@ -18,10 +18,12 @@ struct Blow {
   f32 dives = 0, tips = 0;     // rad/s: his nose down, his right side down
 };
 enum class Ends : u8 { Open, Saved, Fell };
+inline constexpr f32 kEbbs = .3f;
 struct Save {
   Body body;
   Turf turf;
   f32 slope = 0, t = 0, yaw = 0, calm = 0;
+  f32 ebbs = 0;                // s since he has himself again. For kEbbs more the picture goes over into that of the riding
   f32 back = 0;                // N s that are still to come
   u32 leg = 0;
   i32 lead = 1;
@@ -29,6 +31,8 @@ struct Save {
   f32 pace = 0;                // m/s that he goes now
 };
 void trips(Room& room, Save& s, const Anatomy& a, const Blow& blow);
+// How much of him is to be seen: nought before the blow, one soon after it, nought again at the end.
+f32 seen(const Save& s);
 // `goes`: what the riding asks of him in this tick. Nothing happens once it is decided. He keeps his own time: the stride of
 // the riding is no longer his.
 struct Goes { f32 speed, turn; };

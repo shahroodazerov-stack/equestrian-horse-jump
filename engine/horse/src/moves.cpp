@@ -4,11 +4,13 @@ namespace eq::horse {
 namespace {
 constexpr f32 kOpens = 3.0f;
 // What a muscle still has at this speed. Hill: it is weaker the faster it shortens, and
-// holds half as much again when it is drawn out.
+// holds half as much again when it is drawn out. In a leg a long tendon stretches and springs back in line with it, so the
+// muscle itself goes slower than the joint (Biewener 1998, Wilson et al. 2003). That is why the curve sags less than a bare
+// muscle's would.
 EQ_INLINE f32 hill(f32 v, f32 fast) {
   const f32 u = v / fast;
   if (u <= 0) return 1.5f - .5f * (1 + u) / (1 - 7 * u) ;
-  return u >= 1 ? 0.f : (1 - u) / (1 + 4 * u);
+  return u >= 1 ? 0.f : (1 - u) / (1 + 2 * u);
 }
 
 }  // namespace
@@ -137,7 +139,7 @@ f32 moves(Mind& mind, Body& b, const Anatomy& a, const Ground& g, const Turf* tu
       const Turf t = g.at(c.x, c.z);
       const Vec3 p = c - t.normal * x.round;
       const f32 gap = dot(p - Vec3{p.x, t.height, p.z}, t.normal);
-      if (gap < .03f) lies[i] = solve.point(tree, x.link, p, t.normal, {.gap = gap, .stiff = 9e4f, .damp = gap > 0 ? 0.f : 4e3f, .rub = min(t.grip, .6f)});
+      if (gap < .03f) lies[i] = solve.point(tree, x.link, p, t.normal, {.gap = gap, .stiff = 4e5f, .damp = gap > 0 ? 0.f : 9e3f, .rub = min(t.grip, .6f)});
     }
     i32 hits[kMostHits];
     u32 hit = 0, whose[kMostHits];

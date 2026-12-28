@@ -225,10 +225,10 @@ export async function open(canvas:HTMLCanvasElement){
   view.optics.still=true
   view.reset();view.land.clear();run.restoreFooting(view.land.footing!.stepAt)
   view.land.board(s[26].toFixed(2),String(run.score),'GRE  124  ELENA VARDIS',run===court?'HALT AT X':'NEXT   '+s[24])
-  // He falls here, whatever this ride says. What went before is drawn first, so that he falls with the speed of his legs.
+  // He falls here, whatever this ride says. At the end of a ride that he has lost by a slip or a stumble it is that fall. What went before is drawn first, so that he falls with the speed of his legs.
   if(ask.falls!==undefined&&own){
    const at=s[0],index=s[24];for(const t of [at-2,at-1]){run.seek(t);view.actor.pose(run.s,t/120,0,Infinity,false,run.prepared,run.leanAt(run.s),run.lookAt(),run.rec.version,run.shoesAt())}
-   run.seek(at);s=run.s.slice();own.ride={...run.rec,events:[...run.rec.events.filter(e=>e.tick<=at),{type:14,tick:at,index,limb:3,value:0}]};s[29]=5
+   run.seek(at);s=run.s.slice();if(s[29]!==5)own.ride={...run.rec,events:[...run.rec.events.filter(e=>e.tick<=at),{type:14,tick:at,index,limb:3,value:0}]};s[29]=5
   }
   const go=()=>view.draw(s,1/120,s[0]/120+(ask.falls??0),cam,!!calm,6.1,47,0,0,done??run.landingAt(s),false,false,run.prepared,run.leanAt(s),run.lookAt(),run.rec.version,run.travelAt(),run.shoesAt(),run.rails)
   if(eye?.gate){

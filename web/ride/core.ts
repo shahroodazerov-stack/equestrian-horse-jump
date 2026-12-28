@@ -11,6 +11,7 @@ import {floorsOf,gatesOf,gateWords} from '../physics/over'
 import type {Knock} from '../physics/world'
 import {potMost,potsOf,potWords} from '../arena/fence-pots'
 import {hangsOf} from '../nature/fence-names'
+import {stateWords,type Footing} from './footing'
 import {neutral,type Traits,type Training} from '../../content/horse'
 
 // The first version that this wrapper rides. The module says itself which one it is.
@@ -18,6 +19,7 @@ export const coreVersion=22
 export const realAids=25 // leg, two reins and weight are in the player's hands
 export const ownBody=26  // and push on a horse of 590 kg, sim/world/horse.h: two legs, and reins and seat set while riding
 export const solidGround=30 // and a fence whose casks, boxes, crossed poles and ground lines stop a hoof
+export const ownFeet=37 // and a horse who finds his feet after a stumble, or does not
 export const engineFences=36 // and fences from engine/physics, which he and the page have in common
 // 0 to 1: hold of the ground, and how deep it is, the same all the way round.
 // With `wet` (0 dry, 1 can take no more) or `passes` (horses that went round
@@ -216,6 +218,12 @@ export class Core{
     knocks:Array.from({length:knocks},(_,i)=>{const b=m+6*i;return {x:f[b],z:f[b+1],speed:f[b+2],mass:f[b+3],what:n[b+4],with:n[b+5]}})})
   }
   return all
+ }
+ // The horse who looks for his feet just now, `Shown` in sim/world/saves.h. Undefined as long as nothing is the matter.
+ footing():Footing|undefined{
+  if(this.version<ownFeet)return
+  const a=this.a.sim_footing();if(!a)return
+  const f=new Float32Array(this.mem,a,4+stateWords);return {seen:f[0],fell:f[1]>0,yaw:f[2],floor:f[3],state:f.slice(4)}
  }
  // Another one in the same instant, for its fences alone: ride/crash.ts.
  twin(){const t=new Core(this.wasm,this.course,this.setup);t.restore(this.snapshot());return t}

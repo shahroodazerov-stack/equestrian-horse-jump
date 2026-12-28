@@ -24,6 +24,7 @@ struct Here {
   Asked asked;
   Tells tells;
   Rigged rig, before;             // `before`: the drawn horse a moment earlier, for eq_horse_take
+  State handed;                   // and one from the riding: sim/world/saves.h, for eq_horse_hand
   // From here on script knows nothing.
   Body body;
   State was, shown;
@@ -77,6 +78,31 @@ EQ_EXPORT void eq_horse_take(Here* h, f32 seconds, f32 vx, f32 vy, f32 vz, f32 t
   now.speed[0] = vx, now.speed[1] = vy, now.speed[2] = vz;
   take(h->body, a, now, tips);
   h->rider.on = false, h->was = now;
+}
+// `handed` is how the riding has him now, there beginning at nought. Here he is at x, y, z and turned by yaw more.
+EQ_EXPORT void eq_horse_hand(Here* h, f32 x, f32 y, f32 z, f32 yaw) {
+  State& to = h->body.state;
+  h->was = to, to = h->handed;
+  const Quat turn = Quat::around({0, 1, 0}, -yaw);
+  to.p = {x, y + h->handed.p.y, z}, to.q = turn * h->handed.q;
+  const Vec3 goes = rotate(turn, Vec3{to.speed[0], to.speed[1], to.speed[2]}), spins = rotate(turn, Vec3{to.speed[3], to.speed[4], to.speed[5]});
+  for (u32 i = 0; i < 3; i++) to.speed[i] = goes[int(i)], to.speed[i + 3] = spins[int(i)];
+}
+// Between the last two that were handed over, and then `body` of that and the rest of the drawn horse in rig: 0 only the drawn one.
+EQ_EXPORT void eq_horse_mix(Here* h, f32 share, f32 body) {
+  const Anatomy& a = warmblood();
+  State drawn, his;
+  posed(h->rig, a, drawn);
+  between(a.model, h->was, h->body.state, share, his);
+  between(a.model, drawn, his, body, h->shown);
+  rigged(h->shown, a, h->work, h->rig.y, h->rig);
+}
+// He has lost, and falls from where he was handed over.
+EQ_EXPORT void eq_horse_fall(Here* h) {
+  const State now = h->body.state, was = h->was;
+  take(h->body, warmblood(), now, 0);
+  h->body.fall.part = Feet::Falls, h->body.fall.side = rotate(now.q, {1, 0, 0}).y < 0 ? 1.f : -1.f, h->body.fall.rests = 1.2f;
+  h->rider.on = false, h->was = was;
 }
 EQ_EXPORT void eq_horse_clear(Here* h) { h->blocks = 0; }
 EQ_EXPORT void eq_horse_block(Here* h, f32 x, f32 y, f32 z, f32 yaw, f32 across, f32 up, f32 along) {

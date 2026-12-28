@@ -14,10 +14,9 @@ It needs CMake, Ninja and Clang, for the web Emscripten 4.0.15 (`../emsdk`), for
 | --- | --- |
 | `anim/` | Hair and cloth of the horse and the rider: `tail` with its ropes and locks, `neck` with the reins that lie on it, `coat` moves the skirts and shoulders of the rider's coat, `crowd` poses the people near the camera |
 | `soft/` | Cloth that hangs, folds and flutters by itself (`cloth`), and the air it does so in (`wind`). `tools/film.cpp` films flags in five winds: `node engine/out/wasm/eq_soft_film.js public/cloth/flags.bin`, and `web/flag-film.ts` plays them on the graphics card |
-| `horse/` | Bodies that hang together at joints (`tree`), and the horse made of one |
 | `fall/` | A rider who comes off: fifteen pieces with muscles (`person`). `web/people/ride-fall-weight.ts` says what he tries to do on his way down |
 | `stage/` | What moves around the ring and is not the pair: waving flags, prints in the sand, the light around the rider, wings of a fence that rock after a blow |
-| `horse/` | A horse with weight, muscles and balance, and a rider in the saddle: gaits, fences, stumbles, falls and getting up. `horse/tools/learn.cpp` finds the numbers of `habits.h` |
+| `horse/` | A horse with weight, muscles and balance, hung together at joints (`tree`), and a rider in the saddle: gaits, fences, falls and getting up. `saves` is what the riding asks after a stumble or a slip: does he find his feet? `horse/tools/learn.cpp` finds the numbers of `habits.h` |
 | `bridge/` | What script needs of every module: memory, profiler, report |
 | `world/` | Entities and their components, in blocks by kind |
 | `frame/` | Fixed steps, who may work at the same time, snapshots, going back, the journal of a ride |

@@ -1,6 +1,7 @@
 // The horse as a body: weight, muscles, ground and a rider in the saddle, engine/horse in C++. Script says what is asked of
 // him and reads where every bone is. Metres, seconds, newtons; x to the right, y up, -z north, yaw to the right.
 import {Matrix4,Vector3} from 'three'
+import {stateWords} from '../ride/footing'
 import type {Engine} from './engine'
 declare module './engine'{interface Exports{
  eq_horse_make():number
@@ -9,6 +10,9 @@ declare module './engine'{interface Exports{
  eq_horse_step(horse:number,seconds:number):void
  eq_horse_take(horse:number,seconds:number,x:number,y:number,z:number,tips:number):void
  eq_horse_clear(horse:number):void
+ eq_horse_hand(horse:number,x:number,y:number,z:number,yaw:number):void
+ eq_horse_mix(horse:number,share:number,body:number):void
+ eq_horse_fall(horse:number):void
  eq_horse_block(horse:number,x:number,y:number,z:number,yaw:number,across:number,up:number,along:number):void
  eq_horse_show(horse:number,share:number):void
 }}
@@ -17,7 +21,7 @@ export const Down={On:0,Falls:1,Lies:2,Rolls:3,Rises:4} as const
 // Asked in engine/horse/web/horse.cpp.
 const asked=['gait','speed','lead','run','spring','yaw','turn','drift','lean','slope','phase','bend','frame','led','x','z','high','ahead','seat','fold','floor','east','south','grip'] as const
 export type Asked={[k in typeof asked[number]]:number}
-const knocks=asked.length,tells=knocks+15,hooves=tells+10,rig=hooves+20,bones=24,shoulders=rig+16*bones,where=shoulders+12,before=where+4
+const knocks=asked.length,tells=knocks+15,hooves=tells+10,rig=hooves+20,bones=24,shoulders=rig+16*bones,where=shoulders+12,before=where+4,handed=2*before-rig
 export const legs=4
 
 export type Bones={readonly trunk:Matrix4,readonly hips:Matrix4,readonly neck:Matrix4,readonly head:Matrix4,readonly limbs:readonly (readonly Matrix4[])[],readonly shoulders:readonly Vector3[],x:number,y:number,z:number,yaw:number}
@@ -30,7 +34,7 @@ export class Horse implements Bones{
  x=0;y=0;z=0;yaw=0
  constructor(private readonly e:Engine){this.at=e.run(x=>x.eq_horse_make())}
  // The memory of the engine may move, so these are asked for each time.
- private get f(){return this.e.f32(this.at,2*before-rig)}
+ private get f(){return this.e.f32(this.at,handed+stateWords)}
  ask(q:Partial<Asked>){const f=this.f;for(const k in q)f[asked.indexOf(k as keyof Asked)]=q[k as keyof Asked]!}
  // N s that a hoof, or with leg 4 the trunk, gets in the next tick.
  knock(leg:number,x:number,y:number,z:number){const f=this.f,i=knocks+3*leg;f[i]+=x;f[i+1]+=y;f[i+2]+=z}
@@ -44,13 +48,22 @@ export class Horse implements Bones{
  // From there on he goes by his own weight. seconds: how long ago `then` was, nought for a pose that nothing is known before.
  // tips: he falls, over his right shoulder above nought, over his left below. rad/s.
  take(seconds:number,x:number,y:number,z:number,tips=0){this.e.run(q=>q.eq_horse_take(this.at,seconds,x,y,z,tips))}
+ // The riding has him: how he is after this tick, in the way of the riding, put to x, y, z and turned by yaw.
+ hand(state:Float32Array,x:number,y:number,z:number,yaw:number){this.f.set(state,handed);this.e.run(q=>q.eq_horse_hand(this.at,x,y,z,yaw))}
+ // Between the last two of these, and between the drawn horse (draw) and him: body 0 only the drawn one. Then the bones are as with show().
+ mix(share:number,body:number){this.e.run(q=>q.eq_horse_mix(this.at,share,body));this.read()}
+ // He could not save himself. From how he was handed over last he falls and lies.
+ fall(){this.e.run(q=>q.eq_horse_fall(this.at))}
  clear(){this.e.run(q=>q.eq_horse_clear(this.at))}
  // Half its size across, up and along.
  block(x:number,y:number,z:number,yaw:number,across:number,up:number,along:number){this.e.run(q=>q.eq_horse_block(this.at,x,y,z,yaw,across,up,along))}
  step(seconds=1/120){this.e.run(q=>q.eq_horse_step(this.at,seconds))}
  // share: 0 is the tick before the last, 1 the last.
  show(share=1){
-  this.e.run(q=>q.eq_horse_show(this.at,share));const f=this.f
+  this.e.run(q=>q.eq_horse_show(this.at,share));this.read()
+ }
+ private read(){
+  const f=this.f
   ;[this.trunk,this.hips,this.neck,this.head].forEach((m,i)=>m.fromArray(f,rig+16*i))
   this.limbs.forEach((l,k)=>l.forEach((m,i)=>m.fromArray(f,rig+16*(4+5*k+i))))
   this.shoulders.forEach((p,k)=>p.fromArray(f,shoulders+3*k))

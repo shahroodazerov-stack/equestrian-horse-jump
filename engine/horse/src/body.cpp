@@ -323,7 +323,7 @@ static void tick(Mind& mind, Body& b, const Anatomy& a, const Order& given, cons
       // A foot that stands for long has to stand where he will be by then, or he falls away from it.
       const f32 stays = mine ? lasts : pace.stays[k] * T, under = mine ? leap.stands[k] : pace.under[k];
       const f32 long_ = halts ? .3f : pace.gait == Gait::Walk || pace.gait == Gait::Back ? .5f * pace.stays[k] * T : 0.f;
-      Vec3 at = w.centre + goes * left + then.on * under + then.right * (sideOf(k) * pace.track - tan(tip) * tall) + flow * (halts ? 0.f : .5f * stays) + face.on * (max(habit.catches, habit.catchesSlow * long_) * dot(off, face.on)) + face.right * (max(habit.catchesAside, 1.1f * long_) * dot(off, face.right)) + face.on * (habit.dipFoot * b.dips - habit.lagFoot * b.lags) - face.right * (habit.rollFoot * b.rolls);
+      Vec3 at = w.centre + goes * left + then.on * under + then.right * (sideOf(k) * pace.track - habit.outside * tan(tip) * tall) + flow * (halts ? 0.f : .5f * stays) + face.on * (max(habit.catches, habit.catchesSlow * long_) * dot(off, face.on)) + face.right * (max(habit.catchesAside, 1.1f * long_) * dot(off, face.right)) + face.on * (habit.dipFoot * b.dips - habit.lagFoot * b.lags) - face.right * (habit.rollFoot * b.rolls);
       if (mine) at = w.centre + goes * left + face.on * (under + .5f * stays * dot(goes, face.on)) + face.right * (sideOf(k) * pace.track + (.5f * stays + .05f * jump.aside) * dot(goes, face.right));
       at.y = g.at(at.x, at.z).height;
       if (!mine && !halts) {
@@ -462,7 +462,9 @@ static void tick(Mind& mind, Body& b, const Anatomy& a, const Order& given, cons
   f32 accel[kMaxDofs];
   const f32 firm = pace.gait == Gait::Halt ? 9.f : habit.goFirm, stops = pace.gait == Gait::Halt ? 6.f : habit.goStop;
   Vec3 lift = {firm * (b.x - s.p.x) + stops * (flow.x - goes.x), habit.upFirm * (height - s.p.y) + habit.upStop * (swing.climbs + slope * o.wish.speed - goes.y) + swing.rises, firm * (b.z - s.p.z) + stops * (flow.z - goes.z)};
-  lift += face.right * (o.wish.speed * o.turn) + face.on * (swing.ahead + habit.lagPush * b.lags);
+  // In a turn the push leans in with him: sideways he goes in and out as he goes up and down, and in the air nothing holds him.
+  const f32 aslant = tan(tip);
+  lift += face.right * (aslant * (kGravity + swing.rises + stops * swing.climbs + firm * swing.up)) + face.on * (swing.ahead + habit.lagPush * b.lags);
   Vec3 roll = habit.turnFirm * wrong + habit.turnStop * (turns - spin) + face.right * swing.spins;
   for (u32 d = 6; d < m.dofs; d++) {
     const f32 fast = d < a.leg[0].dof ? clamp((want[d] - b.want[d]) / dt, -28.f, 28.f) : speeds[d];
