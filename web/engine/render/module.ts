@@ -11,12 +11,11 @@ declare module '../engine'{interface Exports{
  render_lamps_move(place:number,slot:number,on:number):void
  render_lamps_free(place:number):void
  render_lamps_irradiance(place:number,x:number,y:number,z:number,nx:number,ny:number,nz:number):number
- render_surround_room():number
- render_surround(ex:number,ey:number,ez:number,hx:number,hy:number,hz:number,px:number,py:number,pz:number):number
  render_pieces_build(position:number,normal:number,uv:number,more:number,weight:number,extras:number,vertices:number,index:number,count:number,prune:number):number
  render_lens():number
  render_lens_set():void
  render_pieces_choose(pieces:number,fours:number,world:number,backs:number,margin:number,bytes:number,starts:number,counts:number):number
+ render_pieces_level(pieces:number,fours:number,metres:number,bytes:number,starts:number,counts:number):number
 }}
 export type Render=Exports
 export const engine=():Render|undefined=>whole()?.x

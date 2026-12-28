@@ -9,6 +9,7 @@ u64 now();
 u32 coreCount(); // as many as the program may use, at least 1
 u32 threadId();  // small numbers, 0 is the first thread that asked
 void nameThread(const char* name);
+bool failed();   // some thread ended in fail()
 void write(const char* text, usize bytes, bool error); // to the console
 
 // Room in the address space that costs nothing until it is taken into use. In

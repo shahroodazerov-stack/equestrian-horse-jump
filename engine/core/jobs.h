@@ -40,6 +40,29 @@ using Fn = void (*)(void* data);
 void run(Counter& c, Fn fn, void* data, Priority p = Priority::Now);
 void wait(Counter& c);
 
+// Work that is begun now and asked for later in the same picture, so that the
+// thread that begins it can go on. What it needs is copied here. One at a time:
+// a second begin() waits for the first.
+class Errand {
+ public:
+  static constexpr usize kRoom = 176;
+  ~Errand() { end(); }
+  template <class F> void begin(F&& f) {
+    using G = std::remove_cvref_t<F>;
+    static_assert(Plain<G> && sizeof(G) <= kRoom && alignof(G) <= 16);
+    end();
+    new (room_) G(f);
+    call_ = [](void* w) { (*static_cast<G*>(w))(); };
+    run(counter_, [](void* w) { static_cast<Errand*>(w)->call_(static_cast<Errand*>(w)->room_); }, this);
+  }
+  void end() { wait(counter_); }
+
+ private:
+  Counter counter_;
+  void (*call_)(void*) = nullptr;
+  alignas(16) u8 room_[kRoom];
+};
+
 namespace detail {
 struct Loop {
   void (*body)(void* what, u32 begin, u32 end, u32 chunk);

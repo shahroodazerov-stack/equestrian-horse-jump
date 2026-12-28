@@ -20,8 +20,10 @@
 
 namespace eq {
 static FailHandler failHandler = nullptr;
+static std::atomic<bool> stopped{false};
 void setFailHandler(FailHandler h) { failHandler = h; }
 void fail(const char* file, int line, const char* what) {
+  stopped.store(true, std::memory_order_release);
   if (failHandler) failHandler(file, line, what);
   char text[1024];
   const int n = std::snprintf(text, sizeof text, "%s:%d: %s\n", file, line, what);
@@ -30,6 +32,7 @@ void fail(const char* file, int line, const char* what) {
 }
 
 namespace os {
+bool failed() { return stopped.load(std::memory_order_acquire); }
 static std::atomic<u32> threadsSeen{0};
 u32 threadId() {
   thread_local const u32 id = threadsSeen.fetch_add(1, std::memory_order_relaxed);

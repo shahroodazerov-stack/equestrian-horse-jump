@@ -38,4 +38,4 @@ Every lit material of the place takes them by itself: sand, turf, fences, stands
 - A place with lamps has its own version of every lit shader. Nothing is added to a place without them, but the horse is compiled once more for the first place that has some.
 - The fitting that one sees is not part of it. Draw it, and make it shine.
 
-How it works: `engine/render/lamps.h`. `node tests/render/lamps.test.mjs` compares the card with the C++, `node tests/render/engine.test.mjs` the C++ with asking every lamp.
+How it works: `engine/render/lamps.h`. `node tests/render/lamps.test.mjs` compares the card with the C++, `ONLY=render bash engine/build.sh` the C++ with asking every lamp.

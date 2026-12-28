@@ -34,7 +34,7 @@ let manifest=files.map(id=>{
  if(id==='sound/stride.wav')return {id,author:'craigsmith, gbnelso, Garuda1982 and mrrap4food',source:'Freesound CC0 recordings via tools/field_audio.py, see docs/field-audio.md',rights:'CC0 1.0',status:'runtime',bytes:buf.length,gzip:gzipSync(buf).length,sha256:hash(buf),modification:'Forty trimmed, filtered and faded mono cues at 24 kHz',clips:[{duration:10.72}],estimatedResident:buf.length}
  if(id.startsWith('sound/'))throw Error('Missing credit '+id)
  const author=id.includes('barlow')||id.includes('Barlow')?'Barlow Project Authors':id.includes('archivo')||id.includes('Archivo')?'Archivo Project Authors':id.includes('saira')||id.includes('Saira')?'Saira Project Authors':id.includes('Three')?'Three.js authors':'Showjumper'
- const source=id==='extension.json'?'tests/studies/extension.ts':id==='thalia.json'?'tests/push-off.ts':id==='orion.json'?'tests/orion.ts':id==='engine.wasm'?'engine/':id.endsWith('wasm')?'sim/'+id.slice(0,-5)+'.cpp':id.includes('woff')?'npm / Fontsource':'Vite / web and content'
+ const source=id==='extension.json'?'tests/studies/extension.ts':id==='thalia.json'?'tests/push-off.ts':id==='orion.json'?'tests/orion.ts':/^engine(-threads)?\.(wasm|js)$/.test(id)?'engine/':id.endsWith('wasm')?'sim/'+id.slice(0,-5)+'.cpp':id.includes('woff')?'npm / Fontsource':'Vite / web and content'
  const rights=author.includes('Project')?'OFL 1.1':author.includes('Three')?'MIT':'Original work with bundled dependencies credited in licenses'
  return {id,author,source,rights,status:'runtime',bytes:buf.length,gzip:gzipSync(buf).length,sha256:hash(buf),modification:'See build recipe',estimatedResident:buf.length}
 })

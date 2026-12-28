@@ -57,3 +57,11 @@ EQ_EXPORT const Cut* render_pieces_choose(const Four* pieces, u32 fours, const M
   last = choose({pieces, fours}, l, bytes, starts, counts);
   return &last;
 }
+// A mesh that bends, a horse or a rider: where a piece of it is just now only the card knows. All of it, as
+// coarse as an error of so many metres allows.
+EQ_EXPORT const Cut* render_pieces_level(const Four* pieces, u32 fours, f32 metres, u32 bytes, i32* starts, i32* counts) {
+  Look l;
+  l.planeCount = 0, l.fine = metres, l.parallel = true, l.backs = true;
+  last = choose({pieces, fours}, l, bytes, starts, counts);
+  return &last;
+}

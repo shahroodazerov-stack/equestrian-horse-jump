@@ -6,10 +6,10 @@ import type {} from './module'
 export type Row={array:Float32Array|Uint8Array|Int8Array|Uint16Array|Int16Array|Uint32Array|Int32Array,size:number,from:number,step:number,scale:number}
 export type Heavy={id:number,count:number,position:Row,normal?:Row,uv?:Row,more:Row[],index?:Uint16Array|Uint32Array,prune:boolean}
 export type Fine={id:number,pieces:ArrayBuffer,index:Uint16Array|Uint32Array,report:{pieces:number,levels:number,triangles:number,coarsest:number,ms:number},failed?:undefined}|{id:number,failed:string}
-const page=self as unknown as {onmessage:((e:MessageEvent<Heavy|WebAssembly.Module>)=>void)|null,postMessage(m:Fine,give?:Transferable[]):void}
-let engine:Engine|undefined
+const page=globalThis as unknown as {onmessage:((e:MessageEvent<Heavy|string>)=>void)|null,postMessage(m:Fine,give?:Transferable[]):void}
+let engine:Promise<Engine>|undefined
 const put=(to:Float32Array,r:Row,count:number,size:number,at=0,width=size)=>{for(let i=0;i<count;i++)for(let k=0;k<size;k++)to[i*width+at+k]=r.array[r.from+i*r.step+k]*r.scale}
-function fine(e:Engine,h:Heavy):[Fine,Transferable[]]{
+export function fine(e:Engine,h:Heavy):[Fine,Transferable[]]{
  const from=performance.now(),n=h.count,extras=h.more.reduce((s,r)=>s+r.size,0),triangles=h.index?.length??n
  const blocks=[n*12,h.normal?n*12:0,h.uv?n*8:0,extras*n*4,64,triangles*4].map(b=>b?e.alloc(b,'tools'):undefined),[position,normal,uv,more,weight,index]=blocks
  try{
@@ -27,5 +27,8 @@ function fine(e:Engine,h:Heavy):[Fine,Transferable[]]{
   return [{id:h.id,pieces:rows,index:own,report:{pieces:a,levels,triangles:tris,coarsest,ms:performance.now()-from}},[rows,own.buffer]]
  }finally{for(const b of blocks)b?.free()}
 }
-// The page sends the compiled engine first.
-page.onmessage=({data})=>{if(data instanceof WebAssembly.Module){engine=new Engine(data);return}try{page.postMessage(...fine(engine!,data))}catch(e){page.postMessage({id:data.id,failed:(e as Error).message})}}
+// The page says first where the engine lies.
+page.onmessage=async({data})=>{
+ if(typeof data==='string'){engine=fetch(data).then(async r=>new Engine(await WebAssembly.compile(await r.arrayBuffer())));return}
+ try{page.postMessage(...fine(await engine!,data))}catch(e){page.postMessage({id:data.id,failed:(e as Error).message})}
+}

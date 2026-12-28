@@ -161,9 +161,12 @@ PieceReport makePieces(const MeshView& mesh, const std::vector<u32>& indices, co
       const f32 more = before < 8 ? 0 : simplifier.run(made, before / 2, max(0.f, o.most - error), locked);
       if (made.size() / 3 > before * 5 / 6) { for (u32 q : group) next.push_back(level[q]); continue; } // hardly anything went. Perhaps with other neighbours, one level up
       any = true;
-      for (u32 q : group) { Piece& p = pieces[level[q]]; p.up = ball, p.upError = error + more; }
-      report.worst = max(report.worst, error + more);
-      cutter.run(made, o.triangles, all, [&](u32 f, u32 c) { const u32 i = add(f, c); pieces[i].own = ball, pieces[i].error = error + more; next.push_back(i); });
+      // The errors of the levels point every way and do not simply add up. Measured on a ball, the root of the
+      // squares is what the worst place of the surface really is off, within a third.
+      const f32 sum = sqrt(error * error + more * more);
+      for (u32 q : group) { Piece& p = pieces[level[q]]; p.up = ball, p.upError = sum; }
+      report.worst = max(report.worst, sum);
+      cutter.run(made, o.triangles, all, [&](u32 f, u32 c) { const u32 i = add(f, c); pieces[i].own = ball, pieces[i].error = sum; next.push_back(i); });
     }
     if (!any) break;
     report.levels++; level.swap(next);

@@ -199,10 +199,20 @@ void run(Counter& c, Fn fn, void* data, Priority p) {
 }
 void wait(Counter& c) {
   Job j;
+  u64 since = 0;
   for (u32 idle = 0; !c.done();) {
-    if (sys && take(j, false)) execute(j), idle = 0;
+    if (sys && take(j, false)) execute(j), idle = 0, since = 0;
     else if (++idle < 2000) os::pause();
-    else os::yield();
+    else {
+      os::yield();
+      if (idle % 4096) continue;
+      // If a thread stopped inside of a job, nobody would ever say so here.
+      EQ_CHECK(!os::failed(), "another thread has stopped, see above");
+      if (!since) since = os::now();
+#if EQ_WEB
+      EQ_CHECK(os::now() - since < 20'000'000'000ull, "a job does not come to its end");
+#endif
+    }
   }
 }
 namespace detail {

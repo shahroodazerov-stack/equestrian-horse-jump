@@ -14,6 +14,8 @@
 // Everything here follows from the place and the moment, never from the pictures
 // that were drawn before. Only by day: at night and in the hall lamps do the
 // work, and there the old light stays.
+import {engine} from '../engine/engine'
+import {lightAround} from '../engine/stage'
 import * as T from 'three'
 import {stops} from '../../content/circuit'
 import {turf} from '../daylit'
@@ -22,7 +24,6 @@ import {equirect} from '../photo-sky'
 import {pieces} from '../people/suit'
 import {onVenue} from '../venue/parts'
 import {Block} from '../engine/render/block'
-import {engine,floats} from '../engine/render/module'
 import {hair,offTheHair} from './coat'
 import {most,pairIn,shade} from './contact'
 import {openAt} from './nooks'
@@ -283,7 +284,7 @@ onVenue('bounce',({scene,course,low,sun})=>{
  // Lamps in a hall are too small for the cube. palace.ts brings a picture of them that has the right strength.
  const lamps=()=>{const t=scene.userData.hall as T.DataTexture|undefined;return t&&t.image.width===wide?t.image.data as unknown as Uint16Array:undefined}
  let stale=true,busy=false,relit=scene.userData.relit as number|undefined,ground:T.WebGLRenderTarget|undefined,mirror:T.WebGLRenderTarget|undefined,look:Look|undefined,pair:T.Object3D|undefined,coat:T.Material[]=[]
- let base=1
+ let base=1,inside:ReturnType<typeof lightAround>|undefined
  const beam=new T.Vector3(),up=new T.Vector3(),cloudy=!!(scene.getObjectByName('Distant shadow') as T.DirectionalLight|undefined)
  // The sky over open ground now, against the one of the pictures.
  const sky=()=>scene.userData.ambient as number??1
@@ -323,6 +324,7 @@ onVenue('bounce',({scene,course,low,sun})=>{
     room[k+3]=1-open;all[k+3]=1
    }}
    look={rays:raysOf(),room:coarse(room,w,h),sky:coarse(skies,w,h)}
+   const core=engine();if(core){inside?.free();inside=lightAround(core,look)}
    const tex=equirect(all,w,h,'The place around the ring'),maker=new T.PMREMGenerator(r);mirror?.dispose();mirror=maker.fromEquirectangular(tex);maker.dispose();tex.dispose()
    for(const m of coat)if(m instanceof T.MeshStandardMaterial)m.envMap=mirror.texture
    base=sky()
@@ -335,13 +337,6 @@ onVenue('bounce',({scene,course,low,sun})=>{
    for(const o of hidden)o.visible=true
    skyOnly.dispose();both.dispose();r.shadowMap.autoUpdate=automatic;r.setClearColor(clear,alpha);r.setRenderTarget(target)
   }
- }
- // The same sum in C++ (engine/render/surround.h), with the two pictures of this place in its memory.
- let there:Look|undefined
- const around=(l:Look)=>{
-  const e=engine(),h=place.roomHalf.value,p=underAt.value;if(!e){harmonics(l,h,eye,p,place.around.value);return}
-  if(there!==l){there=l;const to=floats(e,e.render_surround_room(),2*l.room.length);to.set(l.room);to.set(l.sky,l.room.length)}
-  const c=floats(e,e.render_surround(eye.x,eye.y,eye.z,h.x,h.y,h.z,p.x,p.y,p.z),27);place.around.value.forEach((v,i)=>v.fromArray(c,3*i))
  }
  const lit=(root:T.Object3D,list:T.Material[])=>root.traverse(o=>{if(o instanceof T.Mesh)for(const m of [o.material,o.userData.faint??[]].flat())if(!list.includes(m)&&!(m instanceof T.ShaderMaterial)){list.push(m);litByPlace(m,mirror!.texture,cloudy)}})
  // The second and the third come in for the prize-giving (web/show/honour/company.ts). They
@@ -384,7 +379,8 @@ onVenue('bounce',({scene,course,low,sun})=>{
   const p=sun.position,t=sun.target.position,sx=p.x-t.x,sy=max(1,p.y-t.y),sz=p.z-t.z,a=shade.bodyA.value[0],b=shade.bodyB.value[0],dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz)||1,hx=sx/sy,hz=sz/sy
   place.shadowTurn.value.set(dx/l,dz/l)
   place.shadowAt.value.set(at.x-hx*(at.y+.15),at.z-hz*(at.y+.15),1.05+.5*abs(hx*dx/l+hz*dz/l),.33+.62*abs(-hx*dz/l+hz*dx/l))
-  around(look!);for(const v of place.around.value)v.multiplyScalar(now*kept)
+  if(inside)inside.read(place.roomHalf.value,eye,underAt.value,place.around.value);else harmonics(look!,place.roomHalf.value,eye,underAt.value,place.around.value)
+  for(const v of place.around.value)v.multiplyScalar(now*kept)
   hair.open.value=dress?1:smooth(.10,.80,openAt(at.x,at.y+.6,at.z))
   place.faceGleam.value=scene.userData.gleam as number??1
   const {x:ax,y:ay,z:az}=sun.position,{x:bx,y:by,z:bz}=sun.target.position,above=lum(up)*now,ahead=lum(beam)*max(0,ay-by)/(Math.hypot(ax-bx,ay-by,az-bz)||1)
@@ -393,5 +389,5 @@ onVenue('bounce',({scene,course,low,sun})=>{
   for(const m of coat)if(m instanceof T.MeshStandardMaterial){m.userData.mirror??=m.envMapIntensity;m.envMapIntensity=m.userData.mirror*now*kept}
   shared.send(r)
  }
- return {change(){stale=true},dispose(){scene.onBeforeRender=before;ground?.dispose();mirror?.dispose();if(place.groundLight.value===ground?.texture)place.groundLight.value=null;hair.open.value=1}}
+ return {change(){stale=true},dispose(){scene.onBeforeRender=before;ground?.dispose();mirror?.dispose();inside?.free();if(place.groundLight.value===ground?.texture)place.groundLight.value=null;hair.open.value=1}}
 })
