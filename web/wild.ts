@@ -6,6 +6,7 @@ import {V,rand,clip} from './mesh'
 import type {Course} from '../content/courses'
 import {riverOf,trailOf} from '../content/country'
 import {biomes,type Biome} from './wild-lands'
+import {standingIn} from './ride/standing'
 import {relief,survey,smooth,hills,noise,step,type Relief} from './wild-relief'
 import {groundMaterial,groundTiles,loadWildGround,noiseShader} from './wild-ground'
 import {wildWater} from './wild-water'
@@ -530,6 +531,7 @@ export function* wildLand(sc:T.Scene,c:Course,low:boolean){
  // While each thing is still a mesh of its own: where the lens beside him has to go round it (web/view/passing.ts).
  // The plants beside the way (nature/company.ts) lie in one batch, so their places are told: each one mass, as a shrub is.
  survey_(c,solids(root,c,[...plan,...beside(r,low)],roster))
+ yield;sc.userData.landThings=yield* standingIn(root,c,plan,roster);yield
  const see=sight(root),drawn=gatherPlaces(root),eye=leafEye(sc,r)
  return {root,blades,wild:plants&&{select:(camera:T.PerspectiveCamera)=>{see(camera.position,camera.projectionMatrix.elements[5]);eye(camera);plants.select(camera);relics?.select(camera);tiles(camera.position.x,camera.position.z);life.roam(camera.position);herd?.roam(camera.position);moment?.roam?.(camera.position);for(const o of others)o?.roam?.(camera.position);drawn()}},
   // Water and air want the fog and sky, which are set up after the ground.

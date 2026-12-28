@@ -39,7 +39,7 @@ export function again(wasm:WebAssembly.Module,ride:Ride,tick:number,ring?:Things
  // The ride kept only the things that he minded. All the others are put back,
  // unless the ring is dressed in another way now and it would have gone otherwise.
  if(ring?.length){
-  const own=ride.things??[],all=[...own,...ring.filter(t=>!own.some(o=>o.every((n,i)=>n===t[i])))]
+  const own=ride.things??[],same=new Set(own.map(o=>o.slice(0,3).join())),all=[...own.map(o=>o.slice(0,3) as Things[number]),...ring.filter(t=>!same.has(t.join()))]
   const full=upTo(wasm,ride,tick,all),plain=upTo(wasm,ride,tick,own)
   return full.s.every((n,i)=>Object.is(n,plain.s[i]))?full:plain
  }

@@ -26,7 +26,7 @@ export const surfaces=['turf','track','sand','fibre','strand','gravel','water','
 export type Ridden=Traits&{trust:number}&Partial<Training>
 // What stands in the ring beside the fences, from version 24 on: across, up the
 // ring and the reach in metres. The horse goes round it.
-export type Things=[number,number,number][]
+export type Things=[number,number,number,...number[]][]
 // What the rider has chosen before he mounts, from version 26 on: the bit from -1 mild to 1
 // sharp, the leathers from -1 long to 1 short, spurs and studs from 0 to 2.
 export type Tack={bit:number,leathers:number,spurs:number,studs:number}
@@ -68,6 +68,41 @@ export function felt(h:Ridden){
 }
 const wordsPerEvent=12
 const reader=new TextDecoder()
+// The part of a long list of things that he has before him, in the memory of the ride. Which ones these are hangs on nothing
+// but the square of ground that he is on and the way he looks. So it is the same after a jump in time, and the same in a
+// replay. Recorded rides rest on every number here: another choice needs another version of the riding.
+class Surroundings{
+ static readonly cell=8;static readonly square=1.5;static readonly reach=18 // metres. He looks at most 16 ahead
+ static readonly most=32 // the ride looks at no more at a time
+ private cells=new Map<number,number[]>();private held:number[]=[];private at_=-1;private been=new Set<number>();private minded=new Set<number>()
+ constructor(private things:Things,private room:Float32Array){
+  things.forEach(([x,v],i)=>{const k=this.key(Math.floor(x/8),Math.floor(v/8)),l=this.cells.get(k);l?l.push(i):this.cells.set(k,[i])})
+ }
+ private key(i:number,j:number){return (i+2048)*4096+j+2048}
+ private note(){this.held.forEach((i,k)=>{if(this.room[4*k+3])this.minded.add(i)})}
+ // Everything within reach of a square, what matters most to him first. `left` are the ones that found no room.
+ private from(place:number){
+  const {square,cell,reach,most}=Surroundings,look=place%8,v=(Math.floor(place/8)%8192-4095.5)*square,u=(Math.floor(place/65536)-4095.5)*square
+  const du=[0,.7071,1,.7071,0,-.7071,-1,-.7071][look],dv=[1,.7071,0,-.7071,-1,-.7071,0,.7071][look],all:[number,number][]=[],t=this.things
+  for(let i=Math.floor((u-reach-1)/cell);i<=Math.floor((u+reach+1)/cell);i++)for(let j=Math.floor((v-reach-1)/cell);j<=Math.floor((v+reach+1)/cell);j++)for(const k of this.cells.get(this.key(i,j))??[]){
+   const x=t[k][0]-u,y=t[k][1]-v,d=Math.sqrt(x*x+y*y)-t[k][2];if(d<reach&&t[k].indexOf(place,3)<0)all.push([k,d-.5*(x*du+y*dv)])
+  }
+  const order=(a:number,b:number)=>t[a][0]-t[b][0]||t[a][1]-t[b][1]||t[a][2]-t[b][2]
+  all.sort((a,b)=>a[1]-b[1]||order(a[0],b[0]));const list=all.map(a=>a[0]);return {held:list.slice(0,most).sort(order),left:list.slice(most)}
+ }
+ at(u:number,v:number,yaw:number){
+  const q=Surroundings.square,place=((Math.floor(u/q)+4096)*8192+Math.floor(v/q)+4096)*8+((Math.round(yaw/(Math.PI/4))%8)+8)%8
+  if(place===this.at_)return
+  this.note();this.at_=place;this.been.add(place);this.held=this.from(place).held
+  for(let i=0;i<Surroundings.most;i++){const t=this.held[i]===undefined?undefined:this.things[this.held[i]];this.room[4*i]=t?t[0]:1e5;this.room[4*i+1]=t?t[1]:1e5;this.room[4*i+2]=t?t[2]:.1;this.room[4*i+3]=0}
+ }
+ // The ones that he minded. Behind the three numbers stand the places where there was no room for it.
+ all():Things{
+  this.note();const left=new Map<number,number[]>()
+  for(const place of this.been)for(const k of this.from(place).left)if(this.minded.has(k)){const l=left.get(k);l?l.push(place):left.set(k,[place])}
+  return this.things.filter((_,i)=>this.minded.has(i)).map(t=>{const own=left.get(this.things.indexOf(t));return own?[...t,...own] as Things[number]:t})
+ }
+}
 export class Core{
  version:number
  state:Float32Array
@@ -116,9 +151,15 @@ export class Core{
    const f=floorOf(c);if(c.g.every(g=>Math.abs(g.p[0])<f.half&&g.p[1]<f.north&&g.p[1]>-f.south))settings.set([f.half,f.north],30)
   }
   const things=this.version>=24?o.things??[]:[]
-  if(things.length){
+  this.around=undefined
+  if(things.length&&c.mode===2){
+   // A country has thousands of them, and the ride has room for some hundred. It gets those around him, always in the
+   // order of the whole list: then a ride that knows only the ones he minded comes out the same.
+   settings[29]=Surroundings.most;this.around=new Surroundings(things,new Float32Array(this.mem,this.a.sim_things(),Surroundings.most*4))
+   this.around.at(c.spawn[0],c.spawn[1],c.yaw)
+  }else if(things.length){
    const room=this.a.sim_things_room();if(things.length>room)throw Error('Too much stands in the ring')
-   new Float32Array(this.mem,this.a.sim_things(),things.length*4).set(things.flatMap(t=>[...t,0]));settings[29]=things.length
+   new Float32Array(this.mem,this.a.sim_things(),things.length*4).set(things.flatMap(t=>[t[0],t[1],t[2],0]));settings[29]=things.length
   }
   new Float32Array(this.mem,this.a.sim_course(),c.g.length*12).set(c.g.flatMap(g=>[...g.p,...g.d,g.w,g.h,g.l,g.k,g.num,g.part,g.alt,g.style]))
   if(this.version>=24)new Float32Array(this.mem,this.a.sim_corners(),64).fill(0).set(c.g.map(g=>g.corner??0))
@@ -135,7 +176,9 @@ export class Core{
  // A fence was built in another way while the ride goes on, see setFence in run.ts. The
  // course is read again and the horse put back into the same instant: he has not moved.
  rebuilt(built?:number[][]){const at=this.snapshot();if(built)this.setup={...this.setup,built};this.load();this.restore(at)}
+ private around?:Surroundings
  step(c:Controls,cb:(e:RideEvent)=>void){
+  this.around?.at(this.state[1],this.state[2],this.state[3])
   this.input[0]=this.state[0]+1;for(let i=1;i<this.input.length;i++)this.input[i]=c[i-1]??0;this.buttons[6]=c[5];this.buttons[7]=c[6]
   const n=this.a.sim_step(),e=this.events
   if(n<0)throw Error('Invalid input sequence')
@@ -159,6 +202,7 @@ export class Core{
  // The things that he minded so far. With these alone the same ride comes out again.
  get minded():Things{
   const all=this.setup.things??[];if(this.version<24||!all.length)return []
+  if(this.around)return this.around.all()
   const f=new Float32Array(this.mem,this.a.sim_things(),all.length*4);return all.filter((_,i)=>f[i*4+3])
  }
  snapshot(){const n=this.a.sim_snapshot();return new Uint8Array(this.mem,this.a.sim_buffer(),n).slice()}
