@@ -48,6 +48,18 @@ def block(y0,y1,x0,x1,cut=.24):
     a,b=x1-x0,y1-y0;c=lambda:cut*(.5+r_.random());return [(x0+a*c(),y0),(x1-a*c(),y0+.06*b*r_.random()),(x1,y0+b*c()),(x1-.05*a*r_.random(),y1-b*c()),(x1-a*c(),y1),(x0+a*c(),y1-.05*b*r_.random()),(x0,y1-b*c()),(x0+.05*a,y0+b*c())]
 Tw=lambda y0,y1,x0,x1,h,t0,lean,gap=.9,cut=.24:(block(y0,y1,x0,x1,cut),h,t0,lean,gap)
 SOUTH=[Tw(-109,-44,-278,-226,66,8,15,1.),Tw(-56,-1,-248,-199,33,10,9,1.2),Tw(-45,-27,-236,-210,53,30,3.5,1.),Tw(-50,-3,-250,-203,84.5,6,18,1.2),Tw(-91,-71,-266,-236,99.5,66,5,.8),Tw(-78,-47,-270,-231,101,58,7.5,1.1),Tw(16.5,27.5,-514,-502,50,20,3.5,.5)]
+ROCK=dict(of='hollow',span=(-.42,.655),foot=((-.35,-1.2),(.65,.75)),keep=lambda P:(P[:,0]>-.62)&(P[:,0]<.72)&(P[:,1]>-1.42)&(P[:,1]<.92))
+ramp=lambda v,a,b:(lambda t:t*t*(3-2*t))(np.clip((v-a)/(b-a),0,1))
+def two(P):
+    # the smaller of the two heads is as high as its neighbour here
+    g=(P[:,2]>.24)&(P[:,0]>-.085)&(P[:,0]<-.03);P[:,2]+=.09*ramp(P[:,0],-.03,-.085)*ramp(P[:,2],.05,.42);P[g,2]=-9;return P
+def one_head(P):
+    # and there it is no more than a shoulder
+    P[:,2]-=.24*ramp(P[:,0],.10,-.06)*ramp(P[:,2],.0,.45);return P
+OVER=[dict(ROCK,at=(-228,-26,-1),yaw=np.pi/2,size=(47,25,78),high=83,bend=((0,.5,1),(1.05,.88,.86)),flip=-1,shape=one_head,clefts=[(((-29.5,74),(-31,52),(-32.5,30)),(.5,.2),4.),(((-22.5,70),(-26,46)),(.3,.1),2.5)]),
+ dict(ROCK,at=(-252,-63,-1),yaw=np.pi/2,size=(54,24,95),high=101,bend=((0,.5,1),(1.,1.02,1.1)),shape=two,clefts=[(((-72.5,104),(-71,88),(-67,62),(-62,38)),(1.1,.6),6.),(((-52,74),(-50,46)),(.3,.1),2.5)]),
+ dict(ROCK,at=(-219,-28,-1),yaw=np.pi/2,size=(52,16,34),high=33,flip=-1),
+ dict(ROCK,at=(-258,-97,-1),yaw=np.pi,size=(36,40,62),high=64)]
 FIST=[Tw(58,124,-198,-149,4.6,1,3,.1,.3),Tw(64,121,-194,-153,7.4,3,2.5,.1,.3),Tw(81.5,111,-191,-157,30,13,4.8,.5,.2),Tw(84.6,93.2,-185,-164,45.2,34,1.9,.5,.2),Tw(90.8,99.8,-187,-163,48.6,37,2.1,.5,.2),Tw(97.4,106.8,-185,-163,46.2,35,2.,.5,.2),Tw(113.5,126,-192,-177,20.5,9,4.6,.4,.3),Tw(108,130,-198,-172,9,3,3.5,.2,.3)]
 TWO=[Tw(172,202,-106,-79,5,1,3,.2),Tw(147,176,-127,-100,4.2,1,2.5,.2),Tw(177.5,190,-102,-82,22,8,4.2,.8),Tw(189,199,-101,-84,20.5,8,4,.8),Tw(150,172,-123,-103,17,6,4.5,.6)]
 def near(M):
@@ -58,7 +70,9 @@ def near(M):
     return o
 TONGUE=[(176,-284,7),(158,-296,20),(147,-303,44),(136,-310,55),(110,-326,71),(78,-342,79),(66,-350,87),(56,-358,80),(28,-385,75),(0,-408,89),(-40,-440,90),(-80,-480,84),(-120,-540,80),(-200,-600,66)]
 BEAK=[(176,-372,40),(196,-374,46),(230,-368,43),(262,-352,54),(300,-350,50),(345,-352,42),(400,-352,26)]
-PARTS=[('A',(-618,-170,-575,62),1.75,3,dict(cell=(40,26),small=(13,9),crown=.68,back=9,apart=.14,towers=SOUTH,top=near,vary=.09,least=58),(76000,17000)),
+PARTS=[('A',(-618,-170,-575,62),1.75,3,dict(cell=(40,26),small=(13,9),crown=.68,back=9,apart=.14,towers=SOUTH[6:],away=SOUTH[:6],top=near,vary=.09,least=58),(66000,14000)),
+ # The three that stand over the ring are one real rock of the same stone, seen from its two ends, pulled to their height and width.
+ ('T',(-304,-184,-124,46),.7,3,dict(own=False,scans=OVER,talus=1.,relief=.22),(74000,12500)),
  ('B',(-618,-300,88,392),1.75,7,dict(cell=(26,13.5),small=(9,7),crown=.74,back=7,vary=.10,gap=1.6,apart=.22,least=62),(26000,7000)),
  # Heights of the back of both from two photographs whose cameras were solved: a tongue that rises from its tip to a head of 86 m, and
  # a long low one behind it that ends in a beak.
@@ -73,8 +87,8 @@ def seen(P,N):
     for e in ((-20,-58,3),(20,58,3),(-20,58,3),(24,-50,6),(24,20,6),(0,0,14)):
         v=np.array(e)-P;r=np.linalg.norm(v,axis=1);w=np.maximum(w,np.clip((v*N).sum(1)/r+.25,0,1)*np.clip(300/r,.25,1.5))
     return w
-def one(p):
-    n,box,step,seed,o,want=p;t=time.time();P,Q,N,roof=(dome if 'ridge' in o else solid)(*box,step,seed,**o)
+def one(i):
+    n,box,step,seed,o,want=PARTS[i];t=time.time();P,Q,N,roof=(dome if 'ridge' in o else solid)(*box,step,seed,**o)
     x0,x1,y0,y1=box
     T=np.r_[Q[:,[0,1,2]],Q[:,[0,2,3]]];b=np.empty(len(P));
     # nothing that lies under the sand
@@ -86,12 +100,12 @@ def one(p):
         ms.meshing_remove_unreferenced_vertices();ms.meshing_decimation_quadric_edge_collapse(targetfacenum=k,qualityweight=True,preservenormal=True,optimalplacement=True,planarquadric=True,preserveboundary=True)
         m=ms.current_mesh();V=m.vertex_matrix();F=m.face_matrix()
         from scipy.spatial import cKDTree
-        n_=N[cKDTree(P).query(V,k=3)[1]].mean(1);fn=np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]);vn=np.zeros_like(V);[np.add.at(vn,F[:,i],fn) for i in range(3)];vn/=np.linalg.norm(vn,axis=1,keepdims=True)+1e-9;n_=n_*.35+vn*.65;n_/=np.linalg.norm(n_,axis=1,keepdims=True)+1e-9
+        n_=N[cKDTree(P).query(V,k=3)[1]].mean(1);fn=np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]);vn=np.zeros_like(V);[np.add.at(vn,F[:,i],fn) for i in range(3)];vn/=np.linalg.norm(vn,axis=1,keepdims=True)+1e-9;n_=n_*.7+vn*.3;n_/=np.linalg.norm(n_,axis=1,keepdims=True)+1e-9
         out.append((V.astype('f4'),F.astype('i4'),n_.astype('f4')))
     print(n,len(T),[len(o[1]) for o in out],round(time.time()-t,1),flush=True);return out,roof
 if __name__=='__main__':
     t=time.time()
-    with Pool(4) as p:R=p.map(one,PARTS,chunksize=1)
+    with Pool(4) as p:R=p.map(one,range(len(PARTS)),chunksize=1)
     full[:]=G
     FT=np.full_like(full,-99)
     for _,q_ in R:

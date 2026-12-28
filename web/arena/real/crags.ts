@@ -41,7 +41,9 @@ function stone(o:Look){
     // Fresh pale scars stand out far more on the wall of the photograph than on these rocks.
     rock*=pow(max(dot(rock,vec3(.21,.72,.07)),.05)/.20,-.42);
     lean_=mix(t2*f2.x+up*f2.y,t1*f1.x+up*f1.y,k)*1.25;
-    vec3 w=texture2D(worn_,at_.xz/19.).rgb,w2=texture2D(worn_,(k>.5?at_.zy:at_.xy)/11.).rgb,r=texture2D(rubble_,at_.xz/9.).rgb;
+    vec3 w=texture2D(worn_,at_.xz/19.).rgb,w2=texture2D(worn_,(k>.5?at_.zy:at_.xy)/11.).rgb,r=texture2D(rubble_,at_.xz/9.).rgb,r2=texture2D(rubble_,mat2(.819,.574,-.574,.819)*at_.xz/26.).rgb,wide_=texture2D(worn_,at_.xz/71.).rgb;
+    // One tile of nine metres shows as a pattern from afar: a second of another size, turned, breaks it up.
+    r=mix(r,r2,.30+.50*smoothstep(.45,.85,wide_.b));
     float flat_=smoothstep(.52,.80,n.y+.22*(w.b-.67)),foot=smoothstep(.30,.75,rise_.y+.5*(r.b-.6));
     rock*=mix(1.,w2.b*w2.b*2.15,.45);lean_+=(k>.5?t1:t2)*(w2.g*2.-1.)*.30+up*(w2.r*2.-1.)*.30;
     // Beds: thin dark lines that run round the head of a rock. Under them the rain has drawn furrows down the face.

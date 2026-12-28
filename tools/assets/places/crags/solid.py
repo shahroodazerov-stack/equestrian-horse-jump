@@ -6,6 +6,7 @@ from scipy import ndimage as nd
 from scipy.spatial import cKDTree
 from shapely.geometry import Polygon,LineString
 from sculpt import X0,Y0,d
+from scan import field
 from mesh import nets,noise
 Z=np.load(WORK+'h.npz');G,rock,PL,lab=(Z[k] for k in ('G','rock','PL','lab'))
 WALL=np.load(WORK+'wall-r.npy')
@@ -29,7 +30,7 @@ def cells(X,Y,cx,cy,ang,seed,j=.62):
     r=np.random.default_rng(seed);c,s=np.cos(ang),np.sin(ang);u=(X*c+Y*s)/cx;v=(-X*s+Y*c)/cy;a,b=np.meshgrid(np.arange(np.floor(u.min())-2,u.max()+3),np.arange(np.floor(v.min())-2,v.max()+3),indexing='ij')
     b=b+.5*(np.round(a)%2);S=np.stack([a.ravel(),b.ravel()],-1)+(r.random((a.size,2))-.5)*j;k=cKDTree(S);P=np.stack([u.ravel(),v.ravel()],-1);D,I=k.query(P,k=7);n=S[I[:,1:]]-S[I[:,:1]];l=np.linalg.norm(n,axis=-1)
     e=((D[:,1:]**2-D[:,:1]**2)/(2*l)*np.hypot(n[...,0]*cy,n[...,1]*cx)/l).min(1);M=S*[cx,cy];return I[:,0].reshape(X.shape),e.reshape(X.shape).astype('f4'),np.stack([M[:,0]*c-M[:,1]*s,M[:,0]*s+M[:,1]*c],-1)
-def solid(x0,x1,y0,y1,step,seed,cell=(34,22),small=(12,8),ang=1.08,crown=.62,back=10.,drop=(),tol=3.2,towers=(),vary=.12,talus=1.,gap=1.6,apart=.4,relief=1.,blocks=(),top=None,least=0,own=True,low=-3.):
+def solid(x0,x1,y0,y1,step,seed,cell=(34,22),small=(12,8),ang=1.08,crown=.62,back=10.,drop=(),tol=3.2,towers=(),vary=.12,talus=1.,gap=1.6,apart=.4,relief=1.,blocks=(),top=None,least=0,own=True,low=-3.,away=(),scans=()):
     """crown: from which part of its height a pillar weathers back; back: by how many metres. towers: polygon, height, height where it starts to lean, metres it leans in, gap."""
     r=np.random.default_rng(seed);xs=np.arange(x0,x1+.01,step);ys=np.arange(y0,y1+.01,step);X,Y=np.meshgrid(xs,ys,indexing='ij');S0=X.shape;f2=lambda a,o=1:nd.map_coordinates(a,[(X-X0)/d,(Y-Y0)/d],order=o,mode='nearest')
     n2=lambda w,s:noise((S0[0],S0[1],1),step,(w,w,1),s)[...,0]
@@ -40,7 +41,7 @@ def solid(x0,x1,y0,y1,step,seed,cell=(34,22),small=(12,8),ang=1.08,crown=.62,bac
     if top:H=np.minimum(H,top(M)+8*(r.random(len(M))-.5))
     H=H+0;h=H[I];h2=(r.random(len(M2))-.5)[J]
     # how thick the beds are, and which of them stand out
-    zs=np.arange(low,max(h[sd>0].max() if (sd>0).any() else 0,max([t[1] for t in towers],default=0),max([t[1] for t in blocks],default=0))+4,step);zz=zs[None,None,:]
+    zs=np.arange(low,max(h[sd>0].max() if (sd>0).any() else 0,max([t[1] for t in towers],default=0),max([t[1] for t in blocks],default=0),max([t['high'] for t in scans],default=0))+4,step);zz=zs[None,None,:]
     b=[];z_=-6.
     while z_<140:b.append((z_,r.random()));z_+=r.choice([2.2,3.1,4.4,6.5,9.],p=[.25,.27,.23,.15,.1])
     b=np.array(b);dip=(.018*X+.03*Y)*0+1.6*n2(120,seed+6);q=zz+dip[...,None];bi=np.clip(np.searchsorted(b[:,0],q.ravel())-1,0,len(b)-1);bed=(b[bi,1]-.5).reshape(q.shape).astype('f4')
@@ -51,25 +52,59 @@ def solid(x0,x1,y0,y1,step,seed,cell=(34,22),small=(12,8),ang=1.08,crown=.62,bac
     g=np.minimum(sd[...,None]-A,e[...,None]*1.-gap*.5*np.clip(zz/h[...,None]*1.5-.25,-.6,1)-.55*np.maximum(A-.022*zz,0)*0-back*apart*fr(zz,h[...,None])**2.6-bed*1.3*fr(zz,h[...,None])*min(1,apart*3))
     g=np.minimum(g,(h[...,None]+2.2*h2[...,None]+1.2*n2(7,seed+7)[...,None]-zz))
     # what stands alone, and the towers: each of one piece, or split once
-    for poly,ht,t0,ln,gp in towers:
+    # Room for towers that are made finer, in a part of their own.
+    for poly,ht,*_ in away:s=sd_poly([np.array(poly,'f8')],xs,ys);g=np.where((s[...,None]>-1.5)&(zz>3),np.minimum(g,-1.5-s[...,None]),g)
+    # Each tower is a bundle of pillars. Low down they are one body with dark clefts in it, near the top every pillar has a round head of
+    # its own, and no two heads are equally high. The rock breaks along its joints and its beds, so the face stands out and back in
+    # blocks: every bed of every pillar has lost a little more or a little less.
+    n3=lambda w,h_,k:noise((S0[0],S0[1],len(zs)),step,(w,w,h_),seed+k);chance=r.random((997,len(b)+1)).astype('f4')-.5;layer=bi.reshape(q.shape)
+    if towers:
+        rough=.9*n3(11,8,21)+.55*n3(4.2,2.6,22)+.35*n3(2.,1.6,23);scar=np.clip((n3(15,17,24)-.09)*9,0,1)*1.5+np.clip((n3(7,8,25)-.12)*9,0,1)*.8
+        slab=np.mod(q+.6*n2(23,seed+26)[...,None],1.9)/1.9;ledge=.42*np.clip(1-np.abs(slab-.5)/.16,0,1)*np.clip(n3(19,5,27)*3+.5,0,1)      # thin beds, seen here and there
+    for m,(poly,ht,t0,ln,gp) in enumerate(towers):
         s=sd_poly([np.array(poly,'f8')],xs,ys);s=s+1.1*n2(8,seed+8)*min(1.,s.max()/11);
         if s.max()<0:continue
         t=np.clip((zz-t0)/(ht-t0),0,1.2);w=np.clip((s+3)/3,0,1)[...,None]
-        th=min(1.,s.max()/11);a=ln*(.62*t+.38*t**5)+bed*(1.2+1.4*t)*th;q_=np.minimum(s[...,None]-a,ht+1.6*h2[...,None]+1.2*n2(7,seed+7)[...,None]-zz)
+        th=min(1.,s.max()/11);wide=2*s.max();cw=np.clip(wide*.46,6.5,20);I3,e3,M3=cells(wx,wy,cw,cw*.8,ang+.5*m,seed+70+m,.7);I4,e4,_=cells(wx,wy,cw*.44,cw*.36,ang+.5*m,seed+90+m,.7)
+        mid=np.hypot(M3[:,0]-np.mean([q[0] for q in poly]),M3[:,1]-np.mean([q[1] for q in poly]));own_=r.random(len(M3))**1.4;hp=(t0+(ht-t0)*np.where(mid<=mid.min()+.1,1.03,1-.12*own_-.05))[I3][...,None]
+        # A slim one stands on a broad foot, a stout one goes straight up and draws in at the head.
+        slim=np.clip((ln/s.max()-.45)/.3,0,1);k_=[0,.15,.3,.5,.7,.85,.95,1.,1.2];pro=lambda t:slim*np.interp(t,k_,[0,.14,.34,.46,.57,.73,.88,1.,1.3])+(1-slim)*np.interp(t,k_,[0,.05,.12,.19,.28,.42,.68,1.,1.6])
+        R=np.clip(cw*.42,2.5,7.);cap=np.clip((zz-(hp-R))/R,0,1);round_=R*(1-np.sqrt(np.maximum(1-cap**2,0)))
+        block=chance[(I4*31)[...,None]%997,layer]*(.7+1.1*t)+chance[(I3*57+5)[...,None]%997,layer]*.9
+        a=ln*pro(t)+bed*(.9+1.3*t)*th+round_*.6-(block-scar-ledge)*th*np.clip(1.2-cap,0,1)
+        cleft=e3[...,None]*1.3-(.55+1.*t)*th-round_*.5;deep=2.6+(2.4+20*np.clip(t-.80,0,1)**1.4)*th      # how far a cleft goes in
+        q_=np.minimum(s[...,None]-a,np.maximum(cleft,s[...,None]-a-deep));q_=np.minimum(q_,np.maximum(e4[...,None]*1.3-.3,s[...,None]-a-1.1*th));q_=np.minimum(q_,hp+1.*n2(7,seed+7)[...,None]-zz)
+        q_=q_+rough*th*w
         g=np.maximum(np.where((s[...,None]>-gp)&(zz>t0*.35),np.minimum(g,q_+(0)),g),q_)
+    # Rocks that stand alone are real ones.
+    lie=[]
+    for o in scans:
+        q_=field(o['of'],xs,ys,zs,o['at'],o['yaw'],o['size'],o['span'],o['foot'],o.get('flip',1),o.get('keep'),o.get('bend'),o.get('shape'))
+        for line,wide,deep in o.get('clefts',()):      # y and z down the crack, how wide it gapes at its top and foot, how far it goes in
+            ln_=np.array(line,'f8');y_=np.interp(zs,ln_[::-1,1],ln_[::-1,0])+.6*np.interp(zs,np.arange(-4,140,3.1),r.random(47)-.5)*2;f_=np.interp(zs,[ln_[-1,1]-3,ln_[-1,1],ln_[0,1]],[-2,wide[1],wide[0]]);q_=np.minimum(q_,np.maximum(np.abs(Y[...,None]+.35*n2(6,seed+31)[...,None]-y_)*.95-f_,q_-deep))
+        g=np.maximum(g,q_);lie.append((nd.binary_fill_holes(q_[...,int((9-low)/step)]>-1.5),o['high']))
     # joints within a pillar are grooves
-    depth=2.6*np.clip(1-e2/.9,0,1)[...,None]*(.4+.6*np.clip(zz/40,0,1))
+    depth=(0 if scans else 2.6)*np.clip(1-e2/.9,0,1)[...,None]*(.4+.6*np.clip(zz/40,0,1))
     # the relief of the real wall, laid on just as the game lays its picture on
     HL=np.where(sd>-2,h,0).astype('f4')
     for poly,ht,*_ in towers:s=sd_poly([np.array(poly,'f8')],xs,ys);HL=np.where(s>-2,ht,HL)
+    for m_,h_ in lie:HL=np.where(m_,np.maximum(HL,h_),HL)
     HL=nd.gaussian_filter(nd.grey_dilation(HL,size=(2*int(6/step)+1,)*2),4/step);n0,n1=WALL.shape;tv=np.clip((zz-g2[...,None])/np.maximum(HL-g2,8)[...,None],0,1)
     gs=nd.gaussian_filter(np.where(g[...,::4]>0,1.,0).mean(2),1.5/step*1.);gx,gy=np.gradient(gs);k=gx**2/(gx**2+gy**2+1e-9);k=np.clip((k-.5)*4+.5,0,1)[...,None]
     side=lambda s:nd.map_coordinates(WALL,np.broadcast_arrays((1-tv)*(n0-1),(s[...,None]/533*n1)%n1),order=1,mode='wrap')
     g=g-depth+relief*.62*(side(Y+.25*X)*k+side(X+.25*Y)*(1-k))*np.clip(tv*8,0,1)*np.clip((1-tv)*6,.3,1)
     g=g.astype('f4')
     # broken rock at the foot
-    so=np.where(g[...,int((12-low)/step)]>0,1.,0);out=nd.distance_transform_edt(so<.5)*step;n1_=n2(30,seed+10)+.5;n3=n2(7,seed+12);n4=n2(3.2,seed+13)
-    ap=talus*(2.+13*np.clip(n1_,0,1)**1.4);foot=g2-.6+np.clip(ap-.58*out+(1.5*n3+1.1*n4)*(ap>1),-6,40);foot=np.where(out>ap/.58+5,g2-2.6,foot);g=np.maximum(g,foot[...,None]-zz)
+    so=np.where(g[...,int((12-low)/step)]>0,1.,0);out=nd.distance_transform_edt(so<.5)*step;n1_=n2(30,seed+10)+.5;n7=n2(7,seed+12);n4=n2(3.2,seed+13)
+    # Broken blocks lie on it, the large ones low down, where they have rolled to.
+    stones=np.zeros(S0,'f4')
+    for _ in range(int((x1-x0)*(y1-y0)/70)):
+        cx,cy,rr=r.uniform(x0,x1),r.uniform(y0,y1),.8+2.6*r.random()**5;i0,i1=int((cx-rr-x0)/step),int((cx+rr-x0)/step)+2;j0,j1=int((cy-rr-y0)/step),int((cy+rr-y0)/step)+2;i0,j0=max(i0,0),max(j0,0)
+        if i1<=i0 or j1<=j0:continue
+        u,v=(X[i0:i1,j0:j1]-cx)/rr,(Y[i0:i1,j0:j1]-cy)/rr;q=np.full(u.shape,9.)
+        for w_ in r.random()*6.3+np.arange(5)*1.257+r.random(5)*.7:q=np.minimum(q,(r.uniform(.55,.95)-u*np.cos(w_)-v*np.sin(w_))*r.uniform(1.2,3.))      # sides that lean, each its own way
+        w_=r.random()*6.3;stones[i0:i1,j0:j1]=np.maximum(stones[i0:i1,j0:j1],rr*np.clip(np.minimum(q,r.uniform(.6,.95)+.35*(u*np.cos(w_)+v*np.sin(w_))),0,2))
+    ap=talus*(2.+13*np.clip(n1_,0,1)**1.4);foot=g2-.6+np.clip(ap-.58*out+(1.5*n7+1.1*n4+stones*np.clip(1.15-.05*np.maximum(ap-.58*out,0),.3,1))*(ap>1),-6,40);foot=np.where(out>ap/.58+5,g2-2.6,foot);g=np.maximum(g,foot[...,None]-zz)
     V,Q=nets(np.ascontiguousarray(g.astype('f4')));V=np.array(V,'f4');Q=np.array(Q,'i4');Q=Q[(Q>=0).all(1)]
     grad=np.stack(np.gradient(g,step),-1);nm=-np.stack([nd.map_coordinates(grad[...,k],V.T,order=1) for k in range(3)],-1);nm/=np.linalg.norm(nm,axis=1,keepdims=True)+1e-6
     return V*step+np.array([x0,y0,low]),Q,nm,dict(at=(x0,y0,step),roof=np.where(g>0,zz,-99).max(2).astype('f4'),foot=foot.astype('f4'),high=HL)
