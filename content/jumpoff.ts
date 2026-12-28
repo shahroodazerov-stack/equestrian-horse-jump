@@ -40,7 +40,7 @@ export function groups(c:Course):Group[]{
 const leave=8.5,wing=3.7
 // In a ring that has a size of its own the turns are shorter and the fences narrower. A flower bed may be passed closer than the rail.
 const floorIn=(c:Pick<Course,'id'>)=>drawnFor(c.id),narrow=(c:Pick<Course,'id'>)=>{const f=floorIn(c);return !!f&&(f.half<36||!!f.tight)}
-const fits=(way:readonly P[],c:Course)=>{const f=floorIn(c);return f?way.every(([x,y])=>Math.abs(x)<f.half-3.2&&y<f.north-3.2&&y>-57&&(!f.outline||inside(f,x,-y)>3.2&&roomAt(f,x,-y)>2.4)):way.every(([x,y])=>Math.abs(x)<41&&Math.abs(y)<54)}
+const fits=(way:readonly P[],c:Course)=>{const f=floorIn(c),m=f?.tight?2.6:3.2;return f?way.every(([x,y])=>Math.abs(x)<f.half-m&&y<f.north-m&&y>-57&&(!f.outline||inside(f,x,-y)>m&&roomAt(f,x,-y)>m-.8)):way.every(([x,y])=>Math.abs(x)<41&&Math.abs(y)<54)}
 // Nothing that still stands is ridden into on the way.
 const free=(way:readonly P[],gates:readonly Gate[],small=false)=>gates.every(g=>way.every(p=>small?beside(p,g)>1.7:len(p,g.p)>g.w/2+wing))
 // Metres from the uprights of a fence, or from its poles.

@@ -220,4 +220,61 @@ export const realCourses:Record<number,Design[]>={
   [up(10,2,{part:1}),ox(12,.95,2,{strides:2,part:2})],
   [ox(5,1,4),up(5,0,{strides:6})],
   [ox(3,1,3)]]}
+],
+17:[
+ // Rotterdam. The Grand Prix is that of 25 June 2023, thirteen fences and sixteen jumps by Quintin Maertens and Louis Konickx, the Nations Cup that
+ // of 20 June 2025 by Bart Vonck, both off the plans of the builders. Where they stood is written in tools/courses/measured.ts.
+ {id:'masters317',question:'The treble at 6 runs along the tent with nobody behind you, and then the ring is suddenly full. From 7 to 9 you turn twice under the big stand, and only the horse who waits for you there jumps 12 without a rub.',name:'Grand Prix of Rotterdam',home:11,lines:[
+  [up(12,1)],
+  [ox(9,1.1,0)],
+  [ox(5,1.15,2)],
+  [up(6,5),ox(5,1.1,3,{strides:4})],
+  [up(9,4,{part:1}),up(8,4,{strides:2,part:2}),ox(8,1.05,4,{strides:1,part:3})],
+  [up(3,6)],
+  [ox(4,1.15,7),up(4,0,{strides:6})],
+  [ox(4,1.15,5)],
+  [up(3,3),ox(9,1.1,6,{strides:6,part:1}),up(6,6,{strides:1,part:2,more:.3})],
+  [ox(1,1.15,1)]]},
+ {id:'gp317s',question:'Everything turns left until the double, and then the clock wants a turn to the right in front of the island. The brave cut it, and the island is closer than it looks.',name:'Speed class',mode:3,lines:[
+  [ox(12,.95,2)],
+  [up(6,1)],
+  [up(7,3),ox(6,1,3,{strides:5})],
+  [up(9,4,{part:1}),ox(12,.95,4,{strides:2,part:2})],
+  [up(4,6)],
+  [ox(4,1.04,0)],
+  [up(4,5)],
+  [ox(2,1.04,1)]]},
+ {id:'gp317m',question:'Seven strides from 3 to 4 across the middle, then a wide turn to the water. The treble at 11 comes last but one, along the tent, when he is tired and the poles are light.',name:'Nations Cup',lines:[
+  [ox(12,1.0,3)],
+  [up(6,1)],
+  [up(6,5),ox(5,1.1,7,{strides:7})],
+  [{drop:0,l:3.8,style:0,water:true}],
+  [up(4,6)],
+  [ox(4,1.15,0)],
+  [ox(8,1.05,2,{part:1}),ox(8,1.1,2,{strides:2,part:2,more:.3})],
+  [up(3,3)],
+  [ox(4,1.15,6)],
+  [up(8,4,{part:1}),ox(8,1.05,4,{strides:1,part:2,more:.3}),up(7,4,{strides:1,part:3,more:.3})],
+  [ox(2,1.15,1)]]},
+ {id:'challenge317',question:'Twelve fences in a ring with five corners. There is less room than it seems from the saddle, and each corner is a different one.',name:'Grand Prix qualifier',lines:[
+  [ox(15,.9,0)],
+  [up(8,1)],
+  [ox(6,1,1)],
+  [up(4,3)],
+  [up(9,5,{part:1}),ox(12,.95,5,{strides:2,part:2})],
+  [ox(3,1.04,6)],
+  [up(5,7),ox(4,1.04,2,{strides:5})],
+  [ox(9,.95,4,{part:1}),up(10,4,{strides:1,part:2,more:.35})],
+  [up(3,6)],
+  [ox(2,1.08,3)],
+  [up(1,0)]]},
+ {id:'masters317s',question:'Five strides from 4 to 5 under the big stand. The row of heads above the rail moves, and he sees it.',name:'Small Grand Prix',lines:[
+  [up(14,1)],
+  [ox(9,.9,3)],
+  [up(6,5)],
+  [up(8,6),ox(7,.95,6,{strides:5})],
+  [up(10,2,{part:1}),ox(12,.95,2,{strides:2,part:2})],
+  [ox(5,1,4)],
+  [up(5,0)],
+  [ox(3,1,3)]]}
 ]}

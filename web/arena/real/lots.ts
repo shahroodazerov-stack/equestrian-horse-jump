@@ -9,12 +9,14 @@ import type {Design} from '../fence-style'
 import type {French} from '../versailles-fences'
 import type {Domaine} from '../chantilly-fences'
 import type {Baulois} from '../labaule-fences'
+import type {Maas} from '../rotterdam-fences'
 import {grass,type Grass} from './lots-grass'
 export type Form=
  Grass|     // the ones of the six grass shows, drawn in wings-grass.ts
  French|    // the ones of Versailles, drawn in versailles-fences.ts
  Domaine|   // the ones of Chantilly, drawn in chantilly-fences.ts
  Baulois|   // the ones of La Baule, drawn in labaule-fences.ts
+ Maas|      // the ones of Rotterdam, drawn in rotterdam-fences.ts
  'tomb'|    // two boards with round heads, one behind the other, an edge in the second colour
  'panel'|   // one square board in a frame
  'gable'|   // a board with a pointed head, the name written up its edge
@@ -95,7 +97,23 @@ export const lorries:Record<number,readonly Lot[]>={...grass,
   {wing:'beacon',body:0x1c3f66,edge:0x35c3c0,name:'La Baule',poles:[0x35c3c0,0xf5f5f1,0x1c3f66],lay:109},
   {wing:'dial',body:0x12161f,edge:0xf5f5f1,name:'La Baule',poles:[0xf5f5f1,0x12161f,0xf2c935],lay:113},
   {wing:'sailcloth',body:0xa8202b,edge:0xf4f2ee,name:'La Baule',poles:[0xa8202b,0xf4f2ee],lay:109},
-  {wing:'stake',body:0x7a3a2b,edge:0xe9e0d0,name:'La Baule',poles:[0x7a3a2b,0xe9e0d0],lay:107}]
+  {wing:'stake',body:0x7a3a2b,edge:0xe9e0d0,name:'La Baule',poles:[0x7a3a2b,0xe9e0d0],lay:107}],
+ // Rotterdam, 2019 to 2026. The green pales of the show open and close the course, the timekeeper has a third of the rest.
+ 17:[
+  {wing:'pales',body:0x1f4a42,edge:0xf3f4f2,name:'Rotterdam',poles:[0x1f4a42,0xf1f0dc],lay:103},
+  {wing:'tulip',body:0xf5f5f1,edge:0xe9a22b,name:'Rotterdam',poles:[0xe8c53a,0xb05a9a,0xe8c53a,0xe07f2a],lay:105},
+  {wing:'bracket',body:0xee7a22,edge:0xf5f5f1,name:'Rotterdam',poles:[0xee7a22,0xf5f5f1],lay:205},
+  {wing:'boxes',body:0x14233f,edge:0xf5f5f1,name:'Rotterdam',poles:[0xf5f5f1,0x1b1d20],lay:203},
+  {wing:'watch',body:0x142a4a,edge:0xf3f4f2,name:'Rotterdam',poles:[0xf5f5f1,0x142a4a],lay:207},
+  {wing:'column',body:0x0d6a4a,edge:0xe9d83a,name:'Rotterdam',poles:[0xf3f4ee,0x0d6a4a,0xe9d83a],lay:213},
+  {wing:'comb',body:0xc4202b,edge:0xf5f5f1,name:'Rotterdam',poles:[0xf5f5f1,0xf5f5f1,0xc4202b],lay:203},
+  {wing:'pylon',body:0xf4f5f3,edge:0x4e86a8,name:'Rotterdam',poles:[0x4e9ac8,0xf4f5f3],lay:109},
+  {wing:'dialboard',body:0x142a4a,edge:0xf3f4f2,name:'Rotterdam',poles:[0x142a4a,0xf5f5f1],lay:209},
+  {wing:'poster',body:0xee7a22,edge:0x142a4a,name:'Rotterdam',poles:[0xee7a22,0x142a4a],lay:111},
+  {wing:'sluice',body:0x21409a,edge:0xf5f5f1,name:'Rotterdam',poles:[0x21409a,0xf5f5f1],lay:109},
+  {wing:'hoop',body:0x47566a,edge:0xf5f5f1,name:'Rotterdam',poles:[0x142a4a,0xf5f5f1],lay:205},
+  {wing:'pales',body:0x1f4a42,edge:0xf3f4f2,name:'Rotterdam',poles:[0x1f4a42,0x1f4a42,0xf1f0dc],lay:203},
+  {wing:'dialboard',body:0x142a4a,edge:0xf3f4f2,name:'Rotterdam',poles:[0x142a4a,0xf5f5f1],lay:207}]
 }
 export const lotOf=(d:Design):Lot|undefined=>{const l=lorries[d.site];return l?.[(d.num??1)-1<0?0:((d.num??1)-1)%l.length]}
 // How its poles are divided, for pole() in web/poles.ts.

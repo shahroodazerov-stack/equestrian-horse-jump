@@ -31,7 +31,7 @@ export const worlds:Record<string,World>={
  hamburg:{greet:'ship',events:[['ship',76,-.7]]},
  stockholm:{greet:'ship',beds:[['city',-58]],events:[['ship',95,.7],['bells',127,-.5]]},
  stgallen:{greet:'cuckoo',beds:[['cowbells',-52,.6]],events:[['bells',89,-.6]]},
- rotterdam:{greet:'ship',beds:[['city',-58]],events:[['ship',69,.6]]},
+ rotterdam:{greet:'blackbird',beds:[['city',-60]],events:[['plane',97,.5]]},
  falsterbo:{greet:'buoy',beds:[['surf',-55,.6]],events:[['buoy',53,.7],['ship',131,.5]]},
  wellington:{greet:'plane',events:[['plane',91,-.2]]},
  miami:{greet:'ship',beds:[['surf',-50,.6]],events:[['copter',83,.4],['siren',119,-.7],['ship',149,.7]]},

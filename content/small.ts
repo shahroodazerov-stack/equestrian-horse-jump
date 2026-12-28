@@ -58,7 +58,11 @@ const francoisAndre=drawn(-25,[[-28.4,60],[-28.4,50],[-38,49.2],[-38.2,4],[-32.5
 // Gründenmoos in St. Gallen: nearly square, cut off at the far right by the bank on which the public sits. The way in is
 // at the right end of the gate side, under the oaks. Nothing stands on the grass that is not carried in for the week.
 const gruendenmoos=drawn(49,[[46,60],[-62,60],[-64,58],[-64,-50],[-60,-54],[19,-54],[24,-50],[31.5,-42],[41.5,-32],[51,-19.5],[56.5,-7],[58.5,3],[59.4,20],[58.6,34],[55.6,45],[53,56],[52,60]])
-export const floors:Record<number,Floor>={1:hauptstadion,2:spruceMeadows,3:ballsbridge,4:siena,5:{half:22,north:41,south:59,gate:-13},8:{half:25,north:31,south:59,gate:-16},10:allEngland,11:etoile,12:ecuries,13:francoisAndre,14:kleinFlottbek,16:gruendenmoos}
+// The ring of the CHIO in the wood at Kralingen, sand, five corners: 82 m along the grandstand, 90 along the car park, 53 at the west and 40 at the
+// east end, and one cut off where the riders come in beside the stand. Three small trees on an island before the gate stay there all year.
+const kralingseBos:Floor={...drawn(31.3,[[28.5,60],[22,57],[-43.8,54.4],[-50,50.8],[-50.2,10.2],[37.3,-10.4],[50.2,41.3],[34.1,60]],
+ [[32.8,44.8,5.4]]),tight:true}
+export const floors:Record<number,Floor>={1:hauptstadion,2:spruceMeadows,3:ballsbridge,4:siena,5:{half:22,north:41,south:59,gate:-13},8:{half:25,north:31,south:59,gate:-16},10:allEngland,11:etoile,12:ecuries,13:francoisAndre,14:kleinFlottbek,16:gruendenmoos,17:kralingseBos}
 // A hall whose courses are drawn before it is as narrow stands only here.
 export const planned:Record<number,Floor>={...floors}
 export const floorAt=(site?:number):Floor=>site===undefined?field:floors[site]??field
@@ -133,7 +137,7 @@ export function corners(f:Floor):[number,number,number][]{
  for(let s=0;s<way.length;s+=2.4){
   const {x,z,out:[a,b]}=way.at(s),X=x+a*(r-.6),Z=z+b*(r-.6)
   // Along the sides of the box the box itself is the limit.
-  if(Math.abs(x)>f.half-.2||z<-f.north+.2||z>f.south-.2)continue
+  if(Math.abs(x)>f.half-.2||z<-Math.max(20,f.north)+.2||z>f.south-.2)continue
   list.push([X,-Z,r])
  }
  return list

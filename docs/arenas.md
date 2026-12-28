@@ -50,6 +50,24 @@ Real: a sand ring of 110 by 76 metres at the western end of the Grand Canal, bui
 
 Now: all of that at its size and place, read from an aerial picture of that summer, OpenStreetMap and 581 photographs. The palace is drawn as wide as it is (600 metres), the canal runs up to it, and no fountains play, because none did. The boards have the colours of 2024 with figures and a name of our own. Our riders come in at the middle of the west end, the real ones came in at its corner.
 
+## Chantilly · The Great Stables
+
+Real: a lawn of 100 by 150 metres in the middle of the racecourse, pale after the hay of July. The Great Stables, 186 metres of cream stone with a dome 28 metres high, stand along the north side behind the flags and the two race tracks. One long open stand on the south side, a white tent for the guests at the west end, a podium for the judges and the castle at the east end. (Photographs of the Chantilly Classic, 2023 to 2026, aerial pictures of 2014 to 2026, OpenStreetMap)
+
+Now: all of it at its size and place, with the fences of the show and its large white tubs. The Stables are built from their plan and their photographs. 1,178 photographs were looked at. Our riders come in at the south-west corner, as there.
+
+## La Baule · Stade François André
+
+Real: a lawn of 128 by 76 metres among villas and pines, two streets from the sea, which nobody in the ring can see. A concrete stand 85 metres long under a roof of glued timber leans over the south side, white boxes with flower baskets and the club house stand at the west end, scaffold with larch boards at the east end. On the north side a bank with dry stone and old rails, nine flags, old Monterey cypresses and Breton houses. The pond, the green kiosk with its clock and the Derby banks stay in the lawn all year. (Photographs of the official show, 2024 to 2026, OpenStreetMap)
+
+Now: that ring, with the pond, the kiosk, the banks and the yellow flower balls where they are, and courses laid from the course map of June 2024. 620 photographs were looked at.
+
+## Rotterdam · Kralingse Bos
+
+Real: sand with five corners in the wood of Kralingen, about 100 by 72 metres at its widest. The grandstand of the riding school, three levels of dark steel and white render under a roof of timber, stands along one side. White tents on two floors with a veranda below them stand along two others, a row of peaked tents and the wood close the rest. The name of the town stands in the sand in violet petunias beside a planter of clipped balls of box. (Photographs of the CHIO, 2022 to 2026, OpenStreetMap)
+
+Now: that ring in its own shape, ridden on courses laid from its real plans. 491 photographs were looked at. There are no windmills and no harbour behind it, because none can be seen from there.
+
 ## Paris · Grand Palais
 
 Real: a nave 189 by 44 metres under glass, 42 metres high, with a dome of about 50 metres over the crossing. Since the restoration the steel has its first colour again, a pale grey-green. ([building](https://artsandculture.google.com/story/eQWhX_cZRM1qIg), [restoration](https://www.dezeen.com/?p=2076888), [history](https://archeyes.com/grand-palais-henri-deglane/), [the show](https://www.parisselectbook.com/en/2026/02/26/saut-hermes-2026-equestrian-excellence-under-the-glass-roof-of-the-grand-palais/))

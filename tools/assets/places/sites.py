@@ -17,7 +17,7 @@ SITES = dict(
     stgallen=dict(at=(47.41030, 9.30468, 134), tree=15, sun=(239, 28), scatter=[(260, 0, 3, 500)]),
     # The stadium of the CHIO on the Kralingseweg, at the south edge of the wood: the middle of the picture lies between the grandstand
     # and the car park, the gate at the west end of the stand. Half past two on a Sunday in the second half of June.
-    rotterdam=dict(at=(51.927122, 4.524577, 206.6), tree=17, level=.4, flat=True, sun=(205, 60), own=(-62, -44, 64, 84), trees=4600, extra=[]),
+    rotterdam=dict(at=(51.927122, 4.524577, 206.6), tree=17, level=.4, flat=True, sun=(222, 56), own=(-94, -42, 84, 104), trees=4600, extra=[]),
     falsterbo=dict(at=(55.39948, 12.85517, 35), tree=8, coast=True, level=.5, flat=True, sun=(140, 28), scatter=[(260, 1, 5, 420), (400, 3, 5, 360)]),
     wellington=dict(at=(26.63365, -80.27310, 317), tree=9, level=.2, flat=True, base=(0, 255, 0), sun=(95, 25), scatter=[(700, 2, 3, 520), (400, 0, 4, 520)], street=(13, 2)),
     miami=dict(at=(25.7970, -80.1262, 0), tree=8, flatroofs=True, coast=True, level=.12, flat=True, apron=(0, 0, 255), base=(0, 0, 255), sun=(105, 30), scatter=[(220, 2, 2, 420)], street=(12, 2)),

@@ -109,9 +109,9 @@ export const spots:Record<string,Spot>={
  // Alpine air after a night of rain: nothing between the ring and the rock, cumulus with dark feet over the
  // ridge, and the sun from the right across the face of the mountains, so that every gully has its shade.
  stgallen:{plate:1,turn:60,sun:[-38,44],rig:day(5.7,[1.05,1,.93],1.30,1.40,.0004,{relief:1}),clouds:[.24,.62],mood:{leaf:.26,sky:.97,fill:.54}},
- // The sky of the old Dutch painters: a grey lid that ends over the horizon in a bright band, the mills
- // before it, and the sun in from the right on wet grass.
- rotterdam:{plate:39,turn:116,sun:[74,27],rig:day(5.0,[1.06,1,.90],1.20,1.40,.0007,{disc:false,relief:.95}),clouds:[.40,.72],damp:.22,row:'broken',mood:{sky:.84}},
+ // Sunday at three in June, the hour of the Grand Prix: a high sun on the seats of the grandstand, fair clouds, the wood in
+ // full leaf and sand so pale that it lights the horses from below.
+ rotterdam:{plate:12,crowd:1.5,turn:0,sun:[15,56],rig:day(5.7,[1.05,1,.94],1.35,1.25,.0008,{polar:.45,glare:1.6}),clouds:[.12,.80],row:'midday',mood:{contrast:1.20,leaf:.26,sky:3.0}},
  // Four in the afternoon in July, wind off the sea: a clear pale sky with a few wisps on the side of the sun, which stands
  // half way down on the right. It was eight in the evening here under pink and mauve, and the lawn was a grey field.
  falsterbo:{plate:15,turn:0,sun:[78,28],rig:day(5.6,[1.06,1,.91],1.10,1.38,.0006),clouds:false,mood:{contrast:1.18}},
