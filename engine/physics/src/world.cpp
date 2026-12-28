@@ -74,13 +74,16 @@ void World::lead(i32 i,const Pose&to,f32 dt){
  Body&b=body[i];if(b.role!=Role::Led)return;const Quat q=unit(to.q);b.v=((Pose{to.p,q}*b.middle)-b.c)*(1/dt);b.w=asVector(q*back(b.at.q))*(1/dt);b.led=true;if(size2(b.v)+size2(b.w)>1e-10f)wake(i);
 }
 void World::wake(i32 i){
- Body&b=body[i];b.still=0;if(b.nest==none)return;const i32 n=b.nest;
+ Body&b=body[i];b.still=0;if(b.nest==none)return;const i32 n=b.nest;woke=true;
  for(i32 k=0;k<h->bodyTop;k++)if(body[k].used&&body[k].nest==n){body[k].nest=none;body[k].still=0;}
 }
 void World::sleep(i32 i){Body&b=body[i];if(b.role==Role::Fixed)return;b.nest=i;b.v=b.w={0,0,0};}
 void World::push(i32 i,V3 p,V3 j){Body&b=body[i];if(b.role!=Role::Free)return;wake(i);b.v+=j*b.im;const Quat q=b.at.q*b.axes;b.w+=turn(q,mul(unturn(q,cross(p-b.c,j)),b.ii));}
 void World::pushOn(i32 i,V3 p,V3 f){Body&b=body[i];if(b.role!=Role::Free)return;wake(i);b.push+=f;b.turn+=cross(p-b.c,f);}
 V3 World::speedAt(i32 i,V3 p)const{return body[i].v+cross(body[i].w,p-body[i].c);}
+V3 World::given(i32 k,i32 by)const{
+ V3 all{0,0,0};for(i32 i=0;i<h->pairTop;i++){const Pair&p=pair[i];if(!p.used||!p.on||p.feels||(p.a!=k&&p.b!=k)||(by!=none&&p.a!=by&&p.b!=by))continue;for(i32 t=p.first;t!=none;t=touch[t].next)all+=touch[t].given*(p.b==k?1.f:-1.f);}return all;
+}
 f32 World::energy()const{
  f32 e=0;for(i32 i=0;i<h->bodyTop;i++){const Body&b=body[i];if(!b.used||b.role!=Role::Free||b.im<=0)continue;const V3 w=unturn(b.at.q*b.axes,b.w);e+=.5f*(size2(b.v)+(w.x*w.x/b.ii.x+w.y*w.y/b.ii.y+w.z*w.z/b.ii.z)*b.im)/b.im-dot(h->rules.gravity,b.c)*b.fall/b.im;}return e;
 }
@@ -128,7 +131,7 @@ void World::dropPair(i32 i){
 i32 World::freshTouch(){const i32 k=h->touchFree;if(k<0){h->count.lost++;return none;}h->touchFree=touch[k].next;touch[k]={};touch[k].used=true;touch[k].next=none;return k;}
 void World::neighbours(){
  moves=0;
- for(i32 i=0;i<h->bodyTop;i++){Body&b=body[i];if(!b.used||b.nest!=none)continue;if(b.role==Role::Fixed){if(b.swept){b.swept=false;boxes(i,{0,0,0},false);
+ for(i32 i=0;i<h->bodyTop;i++){Body&b=body[i];if(!b.used||(b.nest!=none&&!b.swept))continue;if(b.role==Role::Fixed){if(b.swept){b.swept=false;boxes(i,{0,0,0},false);
    // Something fixed is new here: it asks once, for the sleepers around it do not.
    for(i32 k=b.parts;k!=none;k=part[k].next)h->moving.overlap(h->fixed.boxAt(part[k].leaf),part[k].meets,[&](i32 o){addPair(k,o);return true;});}continue;}
   const bool f=b.swept;b.swept=false;boxes(i,b.v*(2*span),f);}
@@ -174,20 +177,25 @@ void World::ask(i32 i){
  p.on=p.first!=none;(void)deepest;
 }
 void World::meet(){
- i32 live_=0;
+ // Whoever wakes up needs all of his touches in this very step, also those that have already been passed over: a pole
+ // that is struck out of its sleep must feel its cups. So it goes round until nobody new wakes.
+ do{woke=false;
  for(i32 i=0;i<h->pairTop;i++){
-  Pair&p=pair[i];if(!p.used)continue;live_++;const Part&a=part[p.a];const Part&b=part[p.b];const Body&A=body[a.body];const Body&B=body[b.body];
+  Pair&p=pair[i];if(!p.used||p.asked==h->tick+1)continue;const Part&a=part[p.a];const Part&b=part[p.b];const Body&A=body[a.body];const Body&B=body[b.body];
   const bool qa=A.role==Role::Fixed||A.nest!=none,qb=B.role==Role::Fixed||B.nest!=none;if(qa&&qb)continue;
   const Box3&x=(A.role==Role::Fixed?h->fixed:h->moving).boxAt(a.leaf);const Box3&y=(B.role==Role::Fixed?h->fixed:h->moving).boxAt(b.leaf);
   if(!eq::phys::meet(x,y)){dropPair(i);continue;}
-  ask(i);
+  ask(i);p.asked=h->tick+1;
   if(p.on&&!p.feels){
    // Whoever is touched wakes up. What only comes near does not wake anybody.
-   bool real=false;for(i32 k=p.first;k!=none&&!real;k=touch[k].next)for(i32 m=0;m<touch[k].count;m++)real|=touch[k].at[m].gap<.004f;
+   bool real=false;for(i32 k=p.first;k!=none&&!real;k=touch[k].next)for(i32 m=0;m<touch[k].count;m++){
+     // Whoever arrives within this step counts as well. Otherwise he would be stopped in front of a sleeper as if that were a rock.
+     const Held&o=touch[k].at[m];const f32 nears=dot(B.v+cross(B.w,o.b)-A.v-cross(A.w,o.a),touch[k].n);real|=o.gap+least(0.f,nears)*span<.004f;}
    if(real){if(A.nest!=none&&(size2(B.v)+size2(B.w)>1e-4f||B.role==Role::Free))wake(a.body);if(B.nest!=none&&(size2(A.v)+size2(A.w)>1e-4f||A.role==Role::Free))wake(b.body);}
   }
  }
- h->count.pairs=live_;
+ }while(woke);
+ i32 all=0;for(i32 i=0;i<h->pairTop;i++)all+=pair[i].used;h->count.pairs=all;
 }
 // ---- Islands ------------------------------------------------------------------------------------
 void World::islands(){
@@ -251,9 +259,9 @@ void World::tell(){
  for(i32 i=0;i<h->pairTop;i++){
   Pair&p=pair[i];if(!p.used)continue;if(p.on!=p.was&&h->nows<h->room.events){now[h->nows++]={p.a,p.b,p.on,p.feels};}p.was=p.on;
   if(!p.on||p.feels)continue;
-  Met m{p.a,p.b,{0,0,0},{0,1,0},0,0};f32 load=0;
-  for(i32 k=p.first;k!=none;k=touch[k].next)for(i32 e=0;e<touch[k].count;e++){Held&q=touch[k].at[e];load+=q.top;if(q.struck>m.speed){m.speed=q.struck;m.n=touch[k].n;const Body&A=body[part[p.a].body];const Quat d=above[part[p.a].body]>0?live[above[part[p.a].body]].dq:still;m.p=A.c+turn(d,q.a);}q.struck=0;}
-  if(m.speed>h->rules.strikes&&h->mets<h->room.events){m.force=load*(f32)h->rules.slices;met[h->mets++]=m;}
+  Met m{p.a,p.b,{0,0,0},{0,1,0},0,0};V3 load{0,0,0};
+  for(i32 k=p.first;k!=none;k=touch[k].next){load+=touch[k].given;for(i32 e=0;e<touch[k].count;e++){Held&q=touch[k].at[e];if(q.struck>m.speed){m.speed=q.struck;m.n=touch[k].n;const Body&A=body[part[p.a].body];const Quat d=above[part[p.a].body]>0?live[above[part[p.a].body]].dq:still;m.p=A.c+turn(d,q.a);}q.struck=0;}}
+  if(m.speed>h->rules.strikes&&h->mets<h->room.events){m.force=size(load);met[h->mets++]=m;}
  }
 }
 void World::step(f32 dt){

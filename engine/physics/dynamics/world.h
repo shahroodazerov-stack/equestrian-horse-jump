@@ -57,12 +57,13 @@ struct Part{
 };
 struct Held{V3 a,b,on;f32 gap,ra,rb;f32 jn,top,struck;};// a and b: the place from both middles of mass, in the world; on: in the space of part a. ra, rb: how round each is there. jn: newton seconds of one slice. top: the largest push of the step. struck: m/s, in the step in which they met
 struct Touching{
- V3 n;Held at[4];i32 count,part;f32 rub,bounce,roll,twist,soft;V3 drift;V3 rubbing,rolling;f32 twisting;i32 pair,next;bool used,fresh;
+ V3 n;Held at[4];i32 count,part;f32 rub,bounce,roll,twist,soft;V3 drift;V3 rubbing,rolling;f32 twisting;V3 given;i32 pair,next;bool used,fresh;
 };
+// given: newton seconds that b got from a in the whole step, rubbing included.
 constexpr i32 patches=4;
-struct Pair{i32 a,b,next;i32 first;Hint hint;bool used,on,feels,hollow,was;};// a<b by part. on: they touch
+struct Pair{i32 a,b,next;i32 first;Hint hint;bool used,on,feels,hollow,was;u32 asked;};// a<b by part. on: they touch
 
-struct Met{i32 a,b;V3 p,n;f32 speed;f32 force;};  // parts. speed towards each other, force: the largest push of the step in newton seconds
+struct Met{i32 a,b;V3 p,n;f32 speed;f32 force;};  // parts. speed towards each other, force: newton seconds that they gave each other in the step
 struct Now{i32 a,b;bool begins,feels;};
 struct Broke{i32 joint;};
 
@@ -103,6 +104,7 @@ struct World{
  void push(i32 body,V3 p,V3 impulse);        // newton seconds, at once
  void pushOn(i32 body,V3 p,V3 force);        // newtons, during the next step
  V3 speedAt(i32 body,V3 p)const;
+ V3 given(i32 part,i32 by=none)const;        // newton seconds that a part got in the last step, from all or from one other part
  bool asleep(i32 b)const{return body[b].nest!=none;}
  f32 energy()const;u64 sum()const;           // of everything that moves
 
@@ -119,6 +121,7 @@ private:
  void neighbours();void meet();void islands();void solve(f32 dt);void sweep();void tell();void settle(f32 dt);
  i32 findPair(i32 a,i32 b)const;void addPair(i32 a,i32 b);void dropPair(i32 p);void dropTouches(Pair&p);i32 freshTouch();
  bool mayMeet(const Part&a,const Part&b)const;void place(Body&b);void boxes(i32 body,V3 ahead,bool force);void ask(i32 p);
+ bool woke=false;// only within a step
  friend struct Solver;
 };
 }

@@ -11,7 +11,7 @@ static M3 pointMass(const Live&a,V3 ra,const Live&b,V3 rb){
 }
 static void frames(const Joint&j,JointRow&r,const Live&a,const Live&b){
  const V3 ra=turn(a.dq,r.ra);r.rb1=turn(b.dq,r.rb);const Quat qa=a.dq*r.qa,qb=b.dq*r.qb;const M3 m=matrix(qa);r.x[0]=m.a;r.x[1]=m.b;r.x[2]=m.c;
- const V3 d=(b.c-a.c)+(b.dp-a.dp)+r.rb1-ra;r.off=under(m,d);
+ const V3 d=r.way+(b.dp-a.dp)+r.rb1-ra;r.off=under(m,d);
  // Both are pushed in one place, as nature does, so that nothing turns by itself. A pair that was put together far apart
  // is the exception: there the place would be nowhere near the first one.
  r.arm=ra+atMost(d,.05f+(j.along[0]==Way::Held&&j.along[1]==Way::Held&&j.along[2]==Way::Held?0.f:1e9f));
@@ -36,7 +36,7 @@ static void weights(const Joint&j,JointRow&r,const Live&a,const Live&b){
 void ready(Joint&j,const World&w,JointRow&r,Live*live,f32 h){
  const Body&A=w.body[j.a];const Body&B=w.body[j.b];const Live&a=live[r.a];const Live&b=live[r.b];
  r.ra=turn(A.at.q,j.onA.p-A.middle);r.rb=turn(B.at.q,j.onB.p-B.middle);r.qa=A.at.q*j.onA.q;r.qb=B.at.q*j.onB.q;
- const Rules&u=w.h->rules;r.pace=u.jointFastest;r.hard=j.hertz>0?softOf(j.hertz,j.damping,h):softOf(least(u.jointHertz,.25f/h),u.jointDamping,h);
+ const Rules&u=w.h->rules;r.pace=j.hertz>0?u.topSpeed:u.jointFastest;r.way=B.c-A.c;r.hard=j.hertz>0?softOf(j.hertz,j.damping,h):softOf(least(u.jointHertz,.25f/h),u.jointDamping,h);
  frames(j,r,a,b);
  weights(j,r,a,b);
 }
@@ -49,6 +49,8 @@ void warm(Joint&j,JointRow&r,Live*live){
  kickBoth(r,a,b,p);turnBoth(a,b,t);
 }
 void solve(Joint&j,JointRow&r,Live*live,f32 h,bool pushes){
+ // A joint that is meant to give is a spring, and its push is no error that would have to be taken out again.
+ if(!pushes&&j.hertz>0)return;
  Live&a=live[r.a];Live&b=live[r.b];if(pushes){frames(j,r,a,b);weights(j,r,a,b);}
  const Soft s=pushes?r.hard:Soft{0,1,0};const f32 rate=1/h,pace=r.pace,whirl=2*r.pace;
  const auto along=[&](V3 u){return dot(speed(b,r.rb1)-speed(a,r.arm),u);};
@@ -124,7 +126,7 @@ static void begin(Row&r,const Touching&t,const Live*live,const Rules&u,f32 h){
  for(i32 i=0;i<t.count;i++)r.at[i].arm=apart(r.at[i].a,r.ma);
  {const f32 x=yields(a,r.ma,r.t)+yields(b,r.mb,r.t),y=yields(a,r.ma,r.s)+yields(b,r.mb,r.s);r.mt=x>0?1/x:0;r.ms=y>0?1/y:0;}
  r.jt=dot(t.rubbing,r.t);r.js=dot(t.rubbing,r.s);
- r.rolling=t.rolling;r.twisting=t.twisting;
+ r.rolling=t.rolling;r.twisting=t.twisting;r.given={0,0,0};
  {const M3 ii=(a.im>0?a.ii:M3{})+(b.im>0?b.ii:M3{});if(r.roll>0)r.mRoll=inverse(ii);const f32 k=dot(r.n,ii*r.n);r.mTwist=k>0?1/k:0;}
 }
 static void warm(Row&r,Live*live){
@@ -162,7 +164,7 @@ static void rebound(Row&r,Live*live,f32 from){
  if(r.bounce<=0)return;Live&a=live[r.a];Live&b=live[r.b];
  for(i32 i=0;i<r.count;i++){
   Row::One&o=r.at[i];if(o.came>-from||o.top==0)continue;
-  const f32 v=dot(speed(b,o.b)-speed(a,o.a),r.n),had=o.jn;o.jn=most(0.f,had-o.mn*(v+r.bounce*o.came));const V3 p=r.n*(o.jn-had);kick(a,o.a,-p);kick(b,o.b,p);o.top=most(o.top,o.jn);
+  const f32 v=dot(speed(b,o.b)-speed(a,o.a),r.n),had=o.jn;o.jn=most(0.f,had-o.mn*(v+r.bounce*o.came));const V3 p=r.n*(o.jn-had);kick(a,o.a,-p);kick(b,o.b,p);o.top=most(o.top,o.jn);r.given+=p;
  }
 }
 static void force(Live&b,V3 gravity,f32 h,f32 top,f32 topSpin){
@@ -209,6 +211,7 @@ void World::solve(f32 dt){
   for(i32 i=1;i<n;i++)moveOn(live[i],s);
   for(i32 i=0;i<joints;i++){JointRow&r=jr[turned?i:joints-1-i];eq::phys::solve(joint[r.joint],r,live,s,false);}
   for(i32 i=0;i<rows;i++)eq::phys::solve(row[turned?i:rows-1-i],live,rate,false,u);
+  for(i32 i=0;i<rows;i++){Row&r=row[i];f32 load=0;for(i32 e=0;e<r.count;e++)load+=r.at[e].jn;r.given+=r.n*load+r.t*r.jt+r.s*r.js;}
   for(i32 i=0;i<joints;i++){Joint&j=joint[jr[i].joint];
    const f32 f=(size(j.jAlong+j.jMove+j.jLowA-j.jHighA)+positive(j.jLine-j.jLineHigh))*rate,t=size(j.jAbout+j.jTurn+j.jLowB-j.jHighB)*rate;j.pull=most(j.pull,f);j.twist=most(j.twist,t);
    if(f>j.breaks||t>j.breaksTurn)j.broken=true;
@@ -216,7 +219,7 @@ void World::solve(f32 dt){
  }
  for(i32 i=0;i<rows;i++)rebound(row[i],live,u.springs);
  for(i32 i=0;i<rows;i++){
-  const Row&r=row[i];Touching&t=touch[r.touch];t.rubbing=r.t*r.jt+r.s*r.js;t.rolling=r.rolling;t.twisting=r.twisting;
+  const Row&r=row[i];Touching&t=touch[r.touch];t.rubbing=r.t*r.jt+r.s*r.js;t.rolling=r.rolling;t.twisting=r.twisting;t.given=r.given;
   for(i32 k=0;k<r.count;k++){Held&p=t.at[k];const Row::One&o=r.at[k];p.jn=o.jn;p.struck=p.top==0&&o.top>0?-o.came:0;p.top=o.top;}
  }
  for(i32 i=0;i<h->bodyTop;i++)if(above[i]>0){

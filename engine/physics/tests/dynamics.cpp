@@ -76,7 +76,7 @@ TEST("joints: a gate on hinges keeps its ends, a rope its length, a slider its l
  const i32 k=r.thing(box({.1f,.1f,.1f}),{5,0,0});r.w.join(slider(a,k,{{5,0,0},up},{{0,0,0},up},-2,1));r.run(2);NEAR(r[k].at.p.y,-2,.01);NEAR(r[k].at.p.x,5,.002);NEAR(positive(r[k].at.q.w),1,1e-3);
 }
 TEST("joints: a weld breaks at its load and not before"){
- for(f32 load:{90.f,130.f}){Room r;const i32 a=r.w.add({.role=Role::Fixed}),b=r.thing(box({.1f,.1f,.1f}),{0,-1,0});r.w.weigh(b,{load/9.81f,{0,0,0},{.1f,.1f,.1f},still});Joint j=weld(a,b,home,{{0,1,0},still});j.breaks=110;j.breaksTurn=1000;r.w.join(j);i32 broke=0;for(i32 i=0;i<120;i++){r.w.step(1.f/120);broke+=r.w.h->brokes;}IS(broke==(load>110));IS((r[b].at.p.y<-2)==(load>110));}
+ for(f32 load:{90.f,130.f}){Room r;const i32 a=r.w.add({.role=Role::Fixed,.at={{3,2,1},still}}),b=r.thing(box({.1f,.1f,.1f}),{3,1,1});r.w.weigh(b,{load/9.81f,{0,0,0},{.1f,.1f,.1f},still});Joint j=weld(a,b,home,{{0,1,0},still});j.breaks=110;j.breaksTurn=1000;r.w.join(j);i32 broke=0;for(i32 i=0;i<120;i++){r.w.step(1.f/120);broke+=r.w.h->brokes;}IS(broke==(load>110));IS((r[b].at.p.y<0)==(load>110));NEAR(r[b].at.p.x,3,.01);}
 }
 TEST("joints: a muscle brings a thing to its place, but not against more than it can"){
  Room r;const i32 a=r.w.add({.role=Role::Led}),b=r.thing(box({.1f,.1f,.1f}),{0,0,0},still,{.density=1000});r.w.join(muscle(a,b,home,home,6,200,50));

@@ -10,7 +10,7 @@ struct Live{
  V3 force,turn;f32 drag,spinDrag,fall;bool free;
 };
 struct Row{
- i32 a,b,touch,count;V3 n,t,s;f32 rub,bounce,roll,twist,bias,scale,ease;V3 drift,rolling;f32 twisting,mTwist;M3 mRoll;
+ i32 a,b,touch,count;V3 n,t,s;f32 rub,bounce,roll,twist,bias,scale,ease;V3 drift,rolling,given;f32 twisting,mTwist;M3 mRoll;
  V3 ma,mb;f32 mt,ms,jt,js;             // rubbing acts in one place, the middle of the load. In each place by itself the
                                        // pushes could pull against each other for ever and hold nothing
  struct One{V3 a,b,ca,cb;f32 gap,mn,jn,came,top,arm;}at[4];
@@ -27,7 +27,7 @@ void ready(Joint&j,const World&w,JointRow&r,Live*live,f32 h);
 void solve(Joint&j,JointRow&r,Live*live,f32 h,bool pushes);
 void warm(Joint&j,JointRow&r,Live*live);
 struct JointRow{
- i32 joint,a,b;V3 ra,rb;Quat qa,qb;Soft hard;// ra, rb: to the frames from both middles. qa, qb: turns of the frames at the start
+ i32 joint,a,b;V3 ra,rb,way;Quat qa,qb;Soft hard;// ra, rb: to the frames from both middles. way: from one middle to the other, for what is fixed has no place of its own in Live. qa, qb: turns of the frames at the start
  // As they are in this slice.
  V3 x[3],arm,rb1;V3 off,angle;M3 mPoint,mTurn;V3 mAlong,mAbout;V3 line;f32 far,mLine,pace;V3 twistAxis;
 };
