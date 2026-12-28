@@ -7,6 +7,7 @@ import * as T from 'three'
 import {rand} from '../mesh'
 import {Face} from './joinery'
 import type {Setting} from './places'
+import {lamp} from '../bulbs'
 import {floods} from '../light/floods'
 import {hedge,palms as potted} from './ring-props'
 import {bleacher,deck,tower} from './real/bleacher'
@@ -31,6 +32,13 @@ import {beyond,board,gazebo,lane,terraces,way} from './wellington-gate'
 const {PI,abs,max,min,round,floor}=Math
 type P2=readonly [number,number]
 const asphalt=()=>paint('concrete',0x55534f),slab=()=>paint('concrete',0xb9b4a8),turf=()=>turfed('florida',{wild:.12,mown:1.6}),navy=(u:number,j:number)=>[0x22355c,0x243962,0x1f3156,0x27406c][floor(lot(round(u*2),j)*4)]
+// The name on the gable of the first club: one large W written with a broad pen, the rest of the word beside its foot. Our own hand.
+const clubName=(c:CanvasRenderingContext2D,w:number,h:number)=>{
+ c.fillStyle='#efefeb';c.fillRect(0,0,w,h);c.fillStyle='#3a3d42'
+ const pen=(q:readonly number[],thin:number,wide:number)=>{for(let i=0;i<=160;i++){const t=i/160,u=1-t,X=u*u*u*q[0]+3*u*u*t*q[2]+3*u*t*t*q[4]+t*t*t*q[6],Y=u*u*u*q[1]+3*u*u*t*q[3]+3*u*t*t*q[5]+t*t*t*q[7];c.beginPath();c.ellipse(w*X,h*Y,h*(thin+(wide-thin)*Math.sin(PI*t)**1.4),h*(thin*.8+(wide-thin)*.45*Math.sin(PI*t)**1.4),-.5,0,7);c.fill()}}
+ pen([.045,.36,-.03,.10,.09,.03,.155,.10],.006,.011);pen([.155,.10,.20,.30,.17,.62,.205,.90],.007,.026);pen([.205,.90,.27,.74,.32,.46,.315,.16],.006,.008);pen([.315,.16,.345,.36,.315,.66,.35,.90],.007,.027);pen([.35,.90,.44,.72,.50,.40,.475,.13],.006,.009);pen([.475,.13,.46,.03,.40,.05,.415,.13],.005,.008)
+ c.textAlign='left';c.textBaseline='alphabetic';c.font=`500 ${round(h*.17)}px Besley,Georgia,serif`;c.fillText('THE',w*.56,h*.36);c.font=`500 ${round(h*.335)}px Besley,Georgia,serif`;c.fillText('ellington',w*.425,h*.70,w*.56);c.textAlign='right';c.font=`500 ${round(h*.15)}px Besley,Georgia,serif`;c.fillText('CLUB',w*.985,h*.92)
+}
 const house=(k:ReturnType<typeof works>['k'],o:{x:number,z:number,yaw:number,w:number,d:number,h:number,rise:number,roof:number,wall:number,tile?:boolean,doors?:readonly number[],front?:'open'})=>{
  const {b,low}=k,f=new Face(b,o.x,0,o.z,o.yaw),W=paint('render',o.wall),R=paint(o.tile?'brick':'sheet',o.roof),u=o.w/2,q=o.d/2,e=.9,trim=paint('timber',0xe9e4d6),top=o.h+o.rise
  f.box(W,-u,u,0,o.h,-q,o.front==='open'?q-3.4:q,'bt');if(o.front==='open')for(let i=0,n=round(o.w/3.6);i<=n;i++)f.box(trim,-u+o.w*i/n-.11,-u+o.w*i/n+.11,0,o.h,q-.3,q-.08,'b')
@@ -73,17 +81,19 @@ export const wellington:Setting={fair:null,land:{plants:[
  boards(k,f,{from:.6,to:A,h:.76,wide:3.05,face:show(0)});
  // Diodes on the other three sides, each side its own picture: slate green before the clubs, a lighter green for the public.
  const words=(paper:string,list:readonly [string,number,string][])=>(c:CanvasRenderingContext2D,w:number,h:number)=>{c.fillStyle=paper;c.fillRect(0,0,w,h);c.fillStyle='#eef3ee';c.textBaseline='middle';c.textAlign='center';for(const [t,x,font] of list){c.font=font.replace('H',`${round(h*.54)}px`);c.fillText(t,w*x,h*.53)}},wide='600 H "Archivo Variable",Archivo,sans-serif',book='640 H Besley,Georgia,serif',thin='500 H "Barlow Condensed",sans-serif'
- band(k,f,{from:A,to:B,h:.86,span:27,gain:night?2.6:1,draw:words('#16352c',[['SANDRIDGE HAY CO.',.10,wide],['Winter Circuit',.29,book],['PIERSON & LYLE',.47,thin],['Dr. Ruth Feldman, Equine Dentist',.68,book],['Sunny’s Diner',.90,wide]])})
- band(k,f,{from:B,to:D,h:.86,span:22,gain:night?2.7:1.1,draw:words('#0c5f3f',[['Sunny’s Diner',.10,wide],['Wellington International',.34,book],['SANDRIDGE HAY CO.',.62,thin],['Pierson & Lyle',.86,book]])})
+ // On a Saturday night all three belong to whoever gives the prize money, and nothing in the picture is brighter but the masts.
+ const giver=(list:readonly [string,number,string][])=>words('#0a9fb2',list)
+ band(k,f,{from:A,to:B,h:.86,span:27,gain:night?2.5:1,draw:night?giver([['LOXLEY & WEIR',.14,wide],['LOXLEY & WEIR',.47,wide],['Winter Circuit',.80,book]]):words('#16352c',[['SANDRIDGE HAY CO.',.10,wide],['Winter Circuit',.29,book],['PIERSON & LYLE',.47,thin],['Dr. Ruth Feldman, Equine Dentist',.68,book],['Sunny’s Diner',.90,wide]])})
+ band(k,f,{from:B,to:D,h:.86,span:22,gain:night?2.5:1.1,draw:night?giver([['Wellington International',.24,book],['LOXLEY & WEIR',.72,wide]]):words('#0c5f3f',[['Sunny’s Diner',.10,wide],['Wellington International',.34,book],['SANDRIDGE HAY CO.',.62,thin],['Pierson & Lyle',.86,book]])})
  // On the right the one for the television, all the way down the lawn.
- band(k,f,{from:D,to:E,h:.92,behind:i=>pic(i%3===1?1:i%names.length,...plain[(i*3)%4]),span:24,gain:night?3.0:1.25,draw:(c,w,h)=>{c.fillStyle='#0fa89a';c.fillRect(0,0,w,h);c.fillStyle='#f4fbf8';c.textBaseline='middle';c.textAlign='center';c.font=`600 ${round(h*.52)}px "Archivo Variable",Archivo,sans-serif`;for(const [t,x] of [['Wellington International',.2],['LOXLEY & WEIR',.52],['Winter Circuit',.80]] as const)c.fillText(t,w*x,h*.54)}})
+ band(k,f,{from:D,to:E,h:.92,behind:i=>pic(i%3===1?1:i%names.length,...plain[(i*3)%4]),span:24,gain:night?2.6:1.25,draw:(c,w,h)=>{c.fillStyle=night?'#0a9fb2':'#0fa89a';c.fillRect(0,0,w,h);c.fillStyle='#f4fbf8';c.textBaseline='middle';c.textAlign='center';c.font=`600 ${round(h*.52)}px "Archivo Variable",Archivo,sans-serif`;for(const [t,x] of [['Wellington International',.2],['LOXLEY & WEIR',.52],['Winter Circuit',.80]] as const)c.fillText(t,w*x,h*.54)}})
  along(f,{from:.4,to:G},.62,(p,q)=>paddock(k,p,q,{h:1.22}));paddock(k,[lane.x+lane.half+4.4,60.6],[lane.x+lane.half,60.6],{h:1.22});paddock(k,[lane.x-lane.half,60.6],[lane.x-lane.half-4.4,60.6],{h:1.22});yield
  // ---- left: five rows of tip-up seats and the clubs over them ----
  bleacher(k,{x:-50.6,z:-4.5,yaw:PI/2,long:83,rows:5,first:.5,up:.3,back:.72,blocks:5,aisle:1.45,seat:navy,stair:0xe6e4dc,rail:0x202325,front:0xdad5c6})
  const H=1.75;level(k,asphalt(),[[-54.4,-46],[-54.2,-46],[-54.2,37],[-54.4,37]],.05)
  deck(k,new Face(b,-54.35,0,-4.5,PI/2),{u0:-41.5,u1:41.5,o0:-3.2,o1:-.1,h:H,wall:0xe3dfd3,floor:0x8b8479,wallAs:'timber',rail:'f'})
  const club={rise:4.1,eave:3.55,ground:0,floor:H,deck:0x8b8479}
- pavilion(k,{...club,x:-66,z:-26.6,yaw:0,long:17,wide:31.4,shape:'arch',rise:4.35,sides:['white','room','window','white'],doors:3,sign:[{end:1,text:'The Wellington Club',h:1.75,wide:10.4,face:'italic 560',ink:'#5d6670'}]})
+ pavilion(k,{...club,x:-66,z:-26.6,yaw:0,long:17,wide:31.4,shape:'arch',rise:4.35,sides:['white','room','window','white'],doors:3,sign:[{end:1,text:'The Wellington Club',h:3.1,wide:6.8,up:.47,face:'',ink:'',draw:clubName}]})
  pavilion(k,{...club,x:-69,z:-2,yaw:0,long:23,wide:15.6,shape:'arch',eave:4.9,rise:3.6,sides:['white','open','white','white'],sign:[{end:1,text:'CENTRAL PARK',h:1.45,wide:8.2,face:'600',ink:'#1f2224'}]})
  pavilion(k,{...club,x:-65.6,z:21.4,yaw:0,long:16,wide:31.6,shape:'arch',rise:4.6,sides:['white','room','white','window'],doors:4,sign:[{end:1,text:'THE GALLERY',h:1.5,wide:8,face:'600',ink:'#2a2d30'}]})
  for(const z of [-44,-36.4,-28,-19.6,-11.8,-3.6,4.4,12.6,20.2])peaks(k,{x:-83.6+.5*lot(z,1),z,yaw:PI/2+.03*lot(z,2),long:5.6,wide:5.6,eave:2.4,rise:2.35,n:1,guys:false});yield
@@ -130,7 +140,12 @@ export const wellington:Setting={fair:null,land:{plants:[
  for(const [x,z,q] of [[-46.5,-49,5.4],[-41.2,-46.2,4.2],[24.4,-54.6,5.2],[41.5,-44.5,4.6],[-42.6,38.4,4.4],[37.5,63.8,0]] as const)if(q)g.put(potted([0,0,q],[1.1,.7,q*.72]),x,z,lot(x,z)*6)
  for(let z=-46;z<36;z+=6.6)if(abs((z+4.5)%16.6)>1.5)g.row([-49.9,z],[-49.9,z+4.6],{leaf:'croton',h:.6,wide:.35,thick:2.4})
  const boxed=roomFor(s.c,cubes,2);for(const [x,z] of boxed)box_(k,x,z)
- const wind=palms(s,[...royals.map(([x,z,h])=>({kind:'royal' as const,x,z,h})),...sabals.map(([x,z,h])=>({kind:'sabal' as const,x,z,h})),...dates.map(([x,z,h],i)=>({kind:'date' as const,x,z,h,size:1.08+.2*lot(i,5)})),...cocos.map(([x,z,h],i)=>({kind:'coconut' as const,x,z,h,size:.84+.12*lot(i,8),lean:[.9*(lot(i,x)-.5),.9*(lot(z,i)-.5)] as const})),...boxed.map(([x,z,h],i)=>({kind:'groomed' as const,x,z,h:h+1.1,y:.6,size:.92+.14*lot(i,6),/* No leaf shades another under lamps from eight sides. */dark:night?.52:0,tint:night?[.42,1.15,1.2] as const:undefined}))]);yield
+ // At night strings of small warm lamps go round three stems beyond the club, and out along the leaves of the nearest.
+ if(night&&!low)for(const [n,[x,z,h]] of royals.filter(q=>q[0]>-62&&q[0]<-47).entries()){
+  for(let i=0,y=.4;y<h*.62;i++,y+=.052+.02*lot(i,n)){const a=i*.86+n;lamp(s.root,x+.30*Math.cos(a),y,z+.30*Math.sin(a),.06,.06,.06)}
+  if(!n)for(let j=0;j<13;j++)for(let i=2;i<15;i++){const t=i/14,a=j*.4833+.3*lot(j,3),R=(2.1+.9*lot(j,4))*t;lamp(s.root,x+R*Math.cos(a),h+.4+1.5*Math.sin(1.95*t)-.5*t*t*lot(j,5),z+R*Math.sin(a),.07,.07,.07)}
+ }
+ const wind=palms(s,[...royals.map(([x,z,h])=>({kind:'royal' as const,x,z,h})),...sabals.map(([x,z,h])=>({kind:'sabal' as const,x,z,h})),...dates.map(([x,z,h],i)=>({kind:'date' as const,x,z,h,size:1.08+.2*lot(i,5)})),...cocos.map(([x,z,h],i)=>({kind:'coconut' as const,x,z,h,size:.84+.12*lot(i,8),lean:[.9*(lot(i,x)-.5),.9*(lot(z,i)-.5)] as const})),...boxed.map(([x,z,h],i)=>({kind:'groomed' as const,x,z,h:h+1.1,y:.6,size:.92+.14*lot(i,6),/* No leaf shades another under lamps from eight sides. */dark:night?.52:0,tint:night?[.62,.86,.42] as const:undefined}))]);yield
  // Nations fly along the hall and on both sides of the gate.
  const teams=['USA','CAN','MEX','IRL','GBR','BRA','GER','FRA','SUI','BEL','NED','SWE','ITA','ESP','COL','AUS'].filter((_,i)=>i!==2&&i!==14),flags=standards(k,[...Array.from({length:15},(_,i)=>({x:49.6,z:-38.4+i*6.72,h:7.4,team:teams[i%teams.length],wide:1.75})),...[-26,-17.5,-9,11.6,19.4,27.2,35].map((x,i)=>({x,z:62.9,h:6.6,ground:1.25,team:teams[(i*3+1)%teams.length],wide:1.6}))])
  tower(k,{x:-45,z:-40.6,yaw:PI/2,w:2.2,d:2.2,decks:[2.6],roof:0xefefe9,skirt:0x1d2b4d,crew:[[.3,.2,0],[-.6,-.4,.5]]})
@@ -138,7 +153,8 @@ export const wellington:Setting={fair:null,land:{plants:[
  // up rails sits on a barrow at the boards until one falls.
  const kit:Put[]=[],e=edge(f),by=(x:number,z:number,d:number,turn=0)=>e.at(at(x,z),d,turn);crane(k,kit,...by(-37.6,-45,1.3,-.4),6,{long:7.4,lift:.38,y:0});tv(k,kit,...by(39.6,-20,-1.5,.2),3,{kind:'tripod',shade:true});tv(k,kit,...by(-39.3,30,-1.6,-.2),7,{kind:'tripod',alone:true});crewCorner(k,kit,...by(-39.3,2,-1.5,.1),5,{people:4,poles:[0xf4f4f1,0x0f6a4d],barrow:true});crewCorner(k,kit,...by(38.9,-37,-1.6,-.3),9,{people:3,barrow:false});press(k,kit,...by(37.6,57,-1.2,.2),4,3);press(k,kit,...by(-34.6,-49.4,-1.1,-.1),3,8);steward(k,kit,...by(13.2,60,1.1,.3),4,{shade:0x0f6a4d})
  for(const [x,z] of [[-39.3,18],[-39.3,-14],[40,4],[40.4,34],[8,-50.2],[-24,60]] as const)mike(k,...by(x,z,-.5));for(const [x,z] of [[40.2,16],[-39.3,-36],[-6,60]] as const)remote(k,...by(x,z,.14),1.0,x);for(const [x,z,yaw] of [[-37.6,63.4,2.4],[37.9,-46.6,-.8],[.4,62.2,PI]] as const)speaker(k,kit,x,z,yaw);cable(k,[[-41.4,-46],[-41.6,-30],[-41.3,-6]],{seed:6});tap(kit,40.9,45,-1.3);gear(s,kit);salon.end();const inside=(x:number,z:number,d:number,r:number,h:number)=>{const [a,c]=by(x,z,d);return {x:a,z:c,r,h}}
- end('Wellington');g.end();stamp(s,'Tables',table,tables,{open:k.under});stamp(s,'Chairs',low?plainChairs:chairs,seats,{open:k.under})
+ // The clubs dine in violet light: the lining of their roofs is lit from below, and through the front one sees little more than that.
+ end('Wellington',true,[.50,.40,.98]);g.end();stamp(s,'Tables',table,tables,{open:k.under});stamp(s,'Chairs',low?plainChairs:chairs,seats,{open:k.under})
  // Two masts stand behind the hall, and its roof keeps their light from the walk and from half of the lawn.
  if(night)s.sc.add(roofShade())
  masts(s.sc,floods.wellington.list.map(({x,z,h,aim,kelvin})=>({x,z,h,aim,white:kelvin,uneven:.5,foot:.74,neck:.34,colour:0xb0a794,ladder:false,lamps:{cols:6,rows:3,gap:[1.05,1.02],size:.70}})),{lit:night,low})

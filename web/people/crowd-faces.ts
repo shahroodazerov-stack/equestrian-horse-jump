@@ -47,7 +47,7 @@ export function recast(c:Course|undefined,list:Guest[],jobs:Guest[],has:(g:Guest
    const {scan:s,far}=ask(g,cool>1.6||own>.16?afoot.filter(s=>s!=='sophia'&&(cool<=1.6||s!=='shorts')):afoot,own)
    // Four men wait in one corner and there are only three of these: the fourth is somebody else in the same shirt (crowd-public.ts).
    if(far<14&&!g.has){g.twin=true;g.cloth=crew?.top??g.cloth;g.legs=crew?.legs;return}
-   if(g.job==='hand')g.does??=([undefined,'behind','pockets','pocket','hips','behind',undefined] as const)[floor(part(own*47.3)*7)]
+   if(g.job==='hand')g.does??=([undefined,'behind','pockets','pocket','hips','behind','pockets'] as const)[floor(part(own*47.3)*7)]
    take(g,s,{cloth:crew?.top??g.cloth,alt:s==='shorts'?crew?.legs:crew?.legs??[denim,khaki,ink,denim,stone][floor(q*5)],wears,mane:maneOf(s,part(own*23.3)),hat:crew?.cap??[g.cloth,g.cloth]})
   }else if(g.job==='groom'&&g.has!=='case')take(g,ask(g,cool>1.6?['manuel','sophia']:['sophia','nathan'],own).scan,{cloth:[navy,olive,0x7a2f34,0x39465a][floor(q*4)],wears:own<.4&&!roof?['cap']:[],hat:[navy,navy]})
   else if(g.job==='builder')take(g,roof?'eric':'manuel',{cloth:roof?0xcfccc3:chalk,alt:roof?undefined:khaki,wears:sun?['cap','glasses','radio']:['radio'],hat:[stone,stone]})

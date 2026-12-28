@@ -182,7 +182,7 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
     float graze_=1.-eye.z*eye.z,against=max(0.,-along_)*graze_,tip_=smoothstep(.95,1.5,leafTone*leafOpen);
     reflectedLight.directDiffuse*=1.+(1.-bare)*(against*(vec3(.20,.20,.02)+vec3(1.15,1.10,.62)*tip_)-.09*max(0.,along_)*graze_);}`}
    ${g.lamps&&standard?`{// Each mast draws a long, faint streak of light on the damp lanes towards the lens.
-    vec3 v_=normalize(vec3(cameraPosition.x-groundAt.x,cameraPosition.y,cameraPosition.z-groundAt.y)),n_=normalize(vec3(groundSlope.x*.10,1.,-groundSlope.y*.10));float wet=${g.sand?'.06+.50*sheen_':'.5'};vec3 streak=vec3(0.);
+    vec3 v_=normalize(vec3(cameraPosition.x-groundAt.x,cameraPosition.y,cameraPosition.z-groundAt.y)),n_=normalize(vec3(groundSlope.x*.10,1.,-groundSlope.y*.10));float wet=${g.sand?'.06+.50*sheen_':'.10'};vec3 streak=vec3(0.);
     for(int i=0;i<4;i++){vec3 l_=vec3(i%2==0?-50.:50.,21.,i<2?-57.:57.)-vec3(groundAt.x,0.,groundAt.y);float d_=length(l_);l_/=d_;vec3 h_=normalize(l_+v_);float nh=max(0.,dot(n_,h_)),f_=.035+.965*pow(1.-max(0.,dot(v_,h_)),5.);
      streak+=(i%2==0?vec3(1.,.90,.74):vec3(.82,.93,1.))*f_*(pow(nh,${g.sand?'18.':'34.'})*${g.sand?'.42':'.55'}+pow(nh,${g.sand?'110.':'240.'})*${g.sand?'.55':'1.5'})*smoothstep(.0,.05,l_.y)*3600./(d_*d_+700.);}
     reflectedLight.directSpecular+=streak*wet*groundCavity*${g.sand?'2.6':'1.5'};}`:''}
