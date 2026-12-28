@@ -15,8 +15,8 @@ import {bezel,digit,head,leg,stage as front_,tower as cloth_,wall} from './londo
 import {paint} from './surfaces'
 
 const {PI,max,round,sin,cos,floor}=Math
-export const navy=0x202f56,teal=0x1f6d8f
-const N=()=>paint('canvas',navy),black=()=>paint('fibre',0x16171a),white=()=>paint('render',0xecebe6),alu=()=>paint('zinc',0xb9bec0)
+export const navy=0x1a2748,teal=0x1f6d8f
+const N=()=>paint('canvas',navy),black=()=>paint('fibre',0x16171a),white=()=>paint('render',0xecebe6),alu=()=>paint('steel',0xc4c8ca)
 // ---- What the guests sit on and at
 const chair=(b:Body)=>{const m=paint('zinc',0x9fa3a5),c=paint('canvas',0xffffff);for(const x of [-.19,.19]){b.bar(m,[x,0,.2],[x*.95,.44,.17],.022,.022,false);b.bar(m,[x,0,-.26],[x*.95,.44,-.17],.022,.022,false)}b.slab(c,0,.46,0,.45,.075,.45);b.quad(c,[-.22,.48,-.16],[.22,.48,-.16],[.215,.95,-.27],[-.215,.95,-.27]);b.quad(c,[.22,.48,-.215],[-.22,.48,-.215],[-.215,.95,-.325],[.215,.95,-.325]);for(const e of [-1,1])b.leaf(c,[e*.22,.48,-.16],[e*.22,.48,-.215],[e*.215,.95,-.325],[e*.215,.95,-.27]);b.quad(c,[-.215,.95,-.27],[.215,.95,-.27],[.215,.95,-.325],[-.215,.95,-.325])}
 const round_=(b:Body)=>{const w=paint('render',0xefeeea),m=paint('zinc',0xa4a8aa);b.turn(m,0,0,[[.24,0],[.22,.02],[.035,.04],[.03,.70],[.2,.715]],10);b.turn(w,0,0,[[.40,.715],[.41,.73],[.40,.745],[0,.745]],18);b.turn(paint('glass',0x8d9a9e),.12,.1,[[.032,.745],[.036,.87],[0,.87]],6);b.turn(paint('glass',0x8d9a9e),-.17,.02,[[.03,.75],[.034,.86],[0,.86]],6);b.turn(paint('glass',0x2f4a35),-.05,-.14,[[.038,.745],[.038,.93],[.014,.98],[.014,1.04],[0,1.04]],7);b.slab(paint('render',0xd9dce0),.16,.75,-.14,.2,.012,.28)}
@@ -63,7 +63,7 @@ export function terrace(k:Works,s:Stage,seats:Seating){
 // ---------------------------------------------------------------- the public at the far end
 export function farEnd(k:Works,s:Stage){
  const {b,low}=k,x=-.3,z0=-20.9;pavilion(k,{x,z:z0-11.75,yaw:0,long:50,wide:23.5,eave:4.75,rise:4.5,bay:5,sides:['open','white','white','white'],gable:['white','white'],roof:0xf4f4f0})
- const f=new Face(b,x,0,z0,0);for(let i=0;i<=10;i++)f.box(N(),-25+i*5-.19,-25+i*5+.19,0,4.6,-.33,.05,'b')
+ const f=new Face(b,x,0,z0,0);for(let i=0;i<=10;i++)f.box(paint('canvas',0x1c1e2b),-25+i*5-.19,-25+i*5+.19,0,4.6,-.33,.05,'b')
  for(let i=0;i<=10;i++)box(k,f,-25+i*5+.5,4.1,-.5)
  bleacher(k,{x,z:z0-1.9,yaw:0,long:48.4,rows:4,first:.34,up:.27,back:.78,blocks:5,full:.93})
  bleacher(k,{x,z:z0-6.2,yaw:0,long:48.4,rows:low?9:12,first:1.72,up:.36,back:.80,blocks:5,full:.96,seat:(_,j)=>j%5===3?0x26437c:0x223b6e,rail:0xb7bcbe,front:navy,frontRail:true})

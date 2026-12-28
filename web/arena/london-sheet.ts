@@ -72,17 +72,42 @@ const sky=(c:C,w:number,h:number)=>{
  c.save();for(let i=0;i<8;i++){c.globalAlpha=.10;c.fillStyle='#fff3c8';path(c,[[w*(r()),0],[w*r(),0],[w*r(),h],[w*r(),h]]);c.fill()}c.restore()
  line(h*.72,'rgba(20,60,72,.75)',9,.16);c.fillStyle='rgba(16,40,56,.9)';path(c,[[w*.62,h*.80],[w*.63,h*.34],[w*.69,h*.30],[w*.70,h*.24],[w*.71,h*.30],[w*.77,h*.34],[w*.78,h*.80]]);c.fill();line(h*.88,'#0d2b3c',7,.14);c.fillStyle='#0a1b28';c.fillRect(0,h*.90,w,h*.1);used(c,79,w,h,.8)
 }
-// Honey-coloured Gothic: five tall panels between buttresses on every storey.
+// The tower as it is photographed and printed on board: weathered limestone, two buttresses at the corners, three bays of paired
+// lights between them, a frieze of quatrefoils under every storey, soot below each ledge.
+const stone_=(c:C,w:number,h:number,seed:number)=>{
+ field(c,w,h,'#b6a88a');const r=roll(seed);for(let y=0;y<h;y+=7)for(let x=-(y/7%2)*8;x<w;x+=16){c.globalAlpha=.05+.13*r();c.fillStyle=r()<.5?'#6f6148':'#dccfb0';c.fillRect(x,y,15,6)}c.globalAlpha=1
+}
+const light=(c:C,x:number,y:number,b:number,H:number)=>{const g=c.createLinearGradient(x,0,x+b,0);g.addColorStop(0,'#2d261b');g.addColorStop(.5,'#5a4d37');g.addColorStop(1,'#8d7d5f');c.fillStyle=g;path(c,[[x,y+H],[x,y+b*.8],[x+b*.06,y+b*.25,x+b/2,y],[x+b*.94,y+b*.25,x+b,y+b*.8],[x+b,y+H]]);c.fill();c.strokeStyle='#ddd1b2';c.lineWidth=b*.10;c.beginPath();c.moveTo(x+b,y+H);c.lineTo(x+b,y+b*.8);c.quadraticCurveTo(x+b*.94,y+b*.25,x+b/2,y);c.stroke()}
+const four=(c:C,x:number,y:number,q:number,k:string)=>{for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]])disc(c,x+a*q*.45,y+b*q*.45,q*.46,k)}
+const grime=(c:C,w:number,h:number,seed:number,n:number)=>{const r=roll(seed);for(let i=0;i<n;i++){const x=w*r(),y=h*r(),l=h*(.04+.12*r()),g=c.createLinearGradient(0,y,0,y+l);g.addColorStop(0,'rgba(38,32,22,.24)');g.addColorStop(1,'rgba(38,32,22,0)');c.fillStyle=g;c.fillRect(x,y,2+w*.03*r(),l)}}
 const shaft=(c:C,w:number,h:number)=>{
- field(c,w,h,'#c7a974');const r=roll(21);for(let i=0;i<260;i++){c.globalAlpha=.05+.09*r();c.fillStyle=r()<.5?'#7f6231':'#ecd6a6';c.fillRect(w*r(),h*r(),w*.05*r()+3,h*.02*r()+2)}c.globalAlpha=1
- for(const [y0,y1] of [[.015,.20],[.215,.42],[.435,.64],[.655,.90]] as const){for(let i=0;i<5;i++){const a=w*(.11+i*.158),b=w*.130,Y=h*y0,H=h*(y1-y0);c.fillStyle='rgba(70,48,20,.62)';path(c,[[a,Y+H],[a,Y+b*.7],[a,Y,a+b/2,Y],[a+b,Y,a+b,Y+b*.7],[a+b,Y+H]]);c.fill();c.fillStyle='#d8bd88';c.fillRect(a+b*.44,Y+b*.3,b*.12,H);for(const t of [.33,.66])c.fillRect(a,Y+H*t,b,b*.12)}c.fillStyle='#e3cc9c';c.fillRect(0,h*y1,w,h*.008);c.fillStyle='rgba(60,40,16,.55)';c.fillRect(0,h*(y1+.008),w,h*.005)}
- for(const x of [0,.92]){const g=c.createLinearGradient(w*x,0,w*(x+.08),0);g.addColorStop(0,'#a4854f');g.addColorStop(.4,'#e6d0a0');g.addColorStop(1,'#8f7240');c.fillStyle=g;c.fillRect(w*x,0,w*.08,h)}c.fillStyle='#b99a63';c.fillRect(0,h*.915,w,h*.085)
+ stone_(c,w,h,21);const S=5,top=h*.012,foot=h*.93,H=(foot-top)/S,e=w*.105,W=(w-2*e)/3
+ for(let i=0;i<S;i++){const y=top+i*H;for(let j=0;j<3;j++){const x=e+j*W;for(let q=0;q<2;q++)light(c,x+W*(.13+.40*q),y+H*.07,W*.33,H*.60);c.fillStyle='#cfc2a2';c.fillRect(x+W*.10,y+H*.42,W*.80,H*.035)
+   c.fillStyle='rgba(60,50,34,.55)';c.fillRect(x+W*.10,y+H*.70,W*.80,H*.19);for(let q=0;q<4;q++)four(c,x+W*(.20+.20*q),y+H*.795,W*.075,'#cabd9d')
+   const g=c.createLinearGradient(x-W*.06,0,x+W*.09,0);g.addColorStop(0,'#8c7d60');g.addColorStop(.45,'#e2d7ba');g.addColorStop(1,'#5f523a');c.fillStyle=g;c.fillRect(x-W*.06,y,W*.14,H)}
+  c.fillStyle='#ccbf9f';c.fillRect(0,y+H*.925,w,H*.032);c.fillStyle='rgba(34,28,18,.5)';c.fillRect(0,y+H*.957,w,H*.026)}
+ for(const x of [0,w-e])for(let q=0;q<3;q++){const u=x+e*q/3,g=c.createLinearGradient(u,0,u+e/3,0);g.addColorStop(0,'#7c6e52');g.addColorStop(.4,'#e0d5b8');g.addColorStop(1,'#665940');c.fillStyle=g;c.fillRect(u,0,e/3+1,foot)}
+ for(let i=0;i<S;i++)for(const x of [0,w-e]){c.fillStyle='#cfc3a4';c.fillRect(x-2,top+i*H+H*.90,e+4,H*.055);c.fillStyle='rgba(34,28,18,.5)';c.fillRect(x,top+i*H+H*.955,e,H*.03)}
+ c.fillStyle='#a5977a';c.fillRect(0,foot,w,h-foot);c.fillStyle='#d8ccae';c.fillRect(0,foot,w,h*.010);grime(c,w,h,23,60)
 }
+// The dial: opal glass in a net of iron, a black ring for the hours, gilt in the corners.
 const dial=(c:C,w:number,h:number)=>{
- field(c,w,h,'#c8aa72');const x=w/2,R=w*.44;c.strokeStyle='#7b6032';c.lineWidth=w*.02;c.strokeRect(w*.02,w*.02,w*.96,w*.96);for(const [a,b] of [[.09,.09],[.91,.09],[.09,.91],[.91,.91]])disc(c,w*a,h*b,w*.05,'#caa032');disc(c,x,x,R*1.06,'#b48d2e');disc(c,x,x,R,'#f4f2e8')
- c.strokeStyle='#20242c';c.lineWidth=R*.02;for(const q of [.98,.76,.36]){c.beginPath();c.arc(x,x,R*q,0,7);c.stroke()}const N=['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];for(let i=0;i<12;i++){c.save();c.translate(x,x);c.rotate(i*PI/6);say(c,N[i],0,-R*.80,R*.16,{weight:700,face:book,colour:'#20242c'});c.beginPath();c.moveTo(0,-R*.36);c.lineTo(0,-R*.74);c.lineWidth=R*.012;c.stroke();c.restore()}
- c.lineCap='round';for(const [a,l,k] of [[1.62*PI/6,.48,.075],[37*PI/30,.80,.045]] as const){c.strokeStyle='#141822';c.lineWidth=R*k;c.beginPath();c.moveTo(x-R*.14*sin(a),x+R*.14*cos(a));c.lineTo(x+R*l*sin(a),x-R*l*cos(a));c.stroke()}
+ stone_(c,w,h,27);const x=w/2,R=w*.405;c.fillStyle='#4a4030';c.fillRect(w*.045,w*.045,w*.91,w*.91);c.strokeStyle='#d0a640';c.lineWidth=w*.010;c.strokeRect(w*.062,w*.062,w*.876,w*.876);c.strokeRect(w*.085,w*.085,w*.83,w*.83)
+ for(const [a,b] of [[.135,.135],[.865,.135],[.135,.865],[.865,.865]]){four(c,w*a,w*b,w*.036,'#caa03a');disc(c,w*a,w*b,w*.012,'#4a4030');for(const t of [-1,1]){disc(c,w*(a+(a<.5?.085:-.085)*(t<0?1:0)),w*(b+(b<.5?.085:-.085)*(t>0?1:0)),w*.014,'#b88e30')}}
+ disc(c,x,x,R*1.085,'#c39a35');disc(c,x,x,R*1.05,'#2a251c');disc(c,x,x,R*1.015,'#cda545');const g=c.createRadialGradient(x,x,R*.1,x,x,R);g.addColorStop(0,'#efece0');g.addColorStop(1,'#ddd8c6');disc(c,x,x,R*.995,'#fff');c.fillStyle=g;c.beginPath();c.arc(x,x,R*.995,0,7);c.fill()
+ c.strokeStyle='rgba(38,40,46,.55)';c.lineWidth=R*.007;for(let i=0;i<60;i++){const a=i*PI/30;c.beginPath();c.moveTo(x+R*(i%5?.30:.10)*sin(a),x-R*(i%5?.30:.10)*cos(a));c.lineTo(x+R*.60*sin(a),x-R*.60*cos(a));c.stroke()}
+ c.strokeStyle='#23262d';for(const [q,l] of [[.985,.022],[.90,.012],[.62,.018],[.30,.012],[.10,.03]] as const){c.lineWidth=R*l;c.beginPath();c.arc(x,x,R*q,0,7);c.stroke()}for(let i=0;i<60;i++){const a=i*PI/30;c.lineWidth=R*(i%5?.012:.03);c.beginPath();c.moveTo(x+R*.90*sin(a),x-R*.90*cos(a));c.lineTo(x+R*.985*sin(a),x-R*.985*cos(a));c.stroke()}
+ const N=['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];for(let i=0;i<12;i++){c.save();c.translate(x,x);c.rotate(i*PI/6);say(c,N[i],0,-R*.665,R*.235,{weight:700,face:book,colour:'#1d2027',max:R*.34});c.restore()}
+ c.lineCap='round';for(const [a,l,k] of [[1.62*PI/6,.50,.085],[37*PI/30,.86,.048]] as const){c.strokeStyle='#161a26';c.lineWidth=R*k;c.beginPath();c.moveTo(x-R*.16*sin(a),x+R*.16*cos(a));c.lineTo(x+R*l*sin(a),x-R*l*cos(a));c.stroke()}disc(c,x,x,R*.06,'#161a26');grime(c,w,h,29,16)
 }
+// Cast iron tiles, blue-grey, with the little gilded windows in rows.
+const tiles=(c:C,w:number,h:number)=>{
+ field(c,w,h,'#5b5f61');const r=roll(41);for(let y=0;y<h;y+=9)for(let x=-(y/9%2)*7;x<w;x+=14){c.globalAlpha=.12+.25*r();c.fillStyle=r()<.55?'#3c4144':'#85898a';c.fillRect(x,y,13,7.5)}c.globalAlpha=1
+ for(const [y,n] of [[.10,5],[.42,6],[.72,7]] as const)for(let i=0;i<n;i++){const X=w*(i+.5)/n,Y=h*y,b=w*.034,H=h*.21;c.fillStyle='#a08d5c';path(c,[[X-b,Y+H],[X-b,Y+H*.35],[X,Y],[X+b,Y+H*.35],[X+b,Y+H]]);c.fill();c.fillStyle='#20262d';path(c,[[X-b*.55,Y+H*.94],[X-b*.55,Y+H*.45],[X,Y+H*.22],[X+b*.55,Y+H*.45],[X+b*.55,Y+H*.94]]);c.fill();c.fillStyle='rgba(16,20,26,.45)';c.fillRect(X+b,Y+H*.3,b*.5,H*.7)}
+ c.fillStyle='#93835a';c.fillRect(0,0,w,h*.03);c.fillRect(0,h*.965,w,h*.035)
+}
+// The open storey under the roof, dark between its little columns.
+const louvre=(c:C,w:number,h:number)=>{stone_(c,w,h,45);for(let i=0;i<9;i++)light(c,w*(.03+i*.106),h*.16,w*.085,h*.66);c.fillStyle='#ddd1b3';c.fillRect(0,0,w,h*.09);c.fillRect(0,h*.86,w,h*.14)}
 // Marbled by hand: orange, yellow, turquoise and violet that ran into each other.
 const marble=(c:C,w:number,h:number)=>{
  field(c,w,h,'#e98a2b');const r=roll(5),dyes=['#e2701f','#f2b23c','#d9482a','#3fa7a3','#7a5fb0','#f3d9a2','#c23a55','#e98a2b','#f0a040'];for(let i=0;i<70;i++){const y=h*r(),a=h*(.03+.10*r()),b=6.3*r();c.strokeStyle=dyes[(r()*dyes.length)|0];c.lineWidth=h*(.012+.05*r());c.globalAlpha=.75;c.beginPath();for(let k=0;k<=16;k++){const t=k/16;c.lineTo(w*t,y+a*sin(t*5+b)+a*.5*sin(t*11+b*2))}c.stroke()}c.globalAlpha=1
@@ -117,5 +142,7 @@ export const londonSheet:Record<string,Cell>={
  tel:page(3.25,5.65,1.6,.3,150,(c,w,h)=>{field(c,w,h,'#f0ede2');say(c,'TELEPHONE',w/2,h*.76,h*.70,{face:book,weight:600,colour:'#22201e',gap:4,max:w*.88})}),
  start:page(6.6,5.1,.5,1.1,440,(c,w,h)=>{field(c,w,h,navy);say(c,'START',w/2,h*.14,h*.11,{weight:700,max:w*.80});lantern(c,w/2,h*.78,h*.46,white)}),
  finish:page(7.15,5.1,.5,1.1,440,(c,w,h)=>{field(c,w,h,navy);say(c,'FINISH',w/2,h*.14,h*.11,{weight:700,max:w*.80});lantern(c,w/2,h*.78,h*.46,white)}),
+ tiles:page(4.9,5.65,1.05,.55,230,tiles),
+ louvre:page(6.0,5.65,.55,.17,80,louvre),
  strip:strip(7.9,0)
 }
