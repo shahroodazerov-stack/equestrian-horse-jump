@@ -1,4 +1,6 @@
 import {reshade} from './view/normals'
+import {engine} from './engine/engine'
+import {hanging} from './engine/stage'
 import {entryOf} from './arena/entry'
 import {dates} from './dates'
 import {salons} from './salon'
@@ -208,7 +210,7 @@ export function hangingFold(u:number,v:number,phase:number,time:number){
  return {y:2.546-v*fall+.012*v*pleat+.026*curl,
   z:-3.189+v*(.032+.019*pleat)+.068*curl}
 }
-function railFlags(sc:T.Scene,atlas:T.Texture,night:boolean,low:boolean,sun:T.Vector3){
+export function railFlags(sc:T.Scene,atlas:T.Texture,night:boolean,low:boolean,sun:T.Vector3){
  const cols=low?12:24,rows=low?3:6
  const g=new T.BufferGeometry(),tri:number[]=[],uv:number[]=[],tint:number[]=[]
  const p=new T.BufferAttribute(new Float32Array(railParties.length*(cols+1)*(rows+3)*3),3)
@@ -227,7 +229,10 @@ function railFlags(sc:T.Scene,atlas:T.Texture,night:boolean,low:boolean,sun:T.Ve
  g.setAttribute('color',new T.Float32BufferAttribute(tint,3))
  const m=mesh(sc,g,new T.MeshLambertMaterial({map:atlas,vertexColors:true,side:T.DoubleSide}))
  m.name='Rail flags';m.castShadow=m.receiveShadow=false
+ reshade(g);const e=engine(),core=e&&hanging(e,railParties.map(([side,x,,width])=>({x,y:0,z:0,s:side===1?1:-1,c:0,width,phase:x*2.42,kind:'rail' as const})),cols,rows+2,p,g.attributes.normal as T.BufferAttribute)
+ if(core)g.addEventListener('dispose',()=>core.free())
  const pose=(time:number)=>{
+  if(core){core.move(time);p.needsUpdate=g.attributes.normal.needsUpdate=true;return}
   let k=0
   for(const [side,x,,width] of railParties){
    const sign=side===1?1:-1
@@ -245,7 +250,7 @@ function railFlags(sc:T.Scene,atlas:T.Texture,night:boolean,low:boolean,sun:T.Ve
 const flat={sag:0,z:0}
 // `use` and `lot`: what the wind, the sun and the crew have done to this one, 0 to 1.
 type Piece={x:number,y:number,z:number,turn:number,band:number,width:number,phase:number,use?:number,lot?:number}
-function fabric(sc:T.Scene,course:Course,panels:Piece[],flags:boolean,low:boolean,atlas?:T.MeshLambertMaterial){
+export function fabric(sc:T.Scene,course:Course,panels:Piece[],flags:boolean,low:boolean,atlas?:T.MeshLambertMaterial){
  const cols=flags?low?6:10:low?9:21,rows=flags?(course.circuit?.site?low?3:7:low?6:12):low?2:4
  const g=new T.BufferGeometry(),idx:number[]=[],uv:number[]=[]
  const per=(cols+1)*(rows+1)
@@ -271,8 +276,12 @@ function fabric(sc:T.Scene,course:Course,panels:Piece[],flags:boolean,low:boolea
   m.material.vertexColors=true
  }
  let posed=false
+ const e=stiff?undefined:engine();if(e)reshade(g)
+ const core=e&&hanging(e,panels.map(a=>({x:a.x,y:a.y,z:a.z,s:sin(a.turn),c:cos(a.turn),width:a.width,phase:a.phase,use:a.use,lot:a.lot,kind:!flags?'tied' as const:a.band<16?'pennant' as const:'standard' as const})),cols,rows,p,g.attributes.normal as T.BufferAttribute,tint,sun)
+ if(core)g.addEventListener('dispose',()=>core.free())
  function pose(time:number){
   if(stiff&&posed)return
+  if(core){core.move(time);p.needsUpdate=g.attributes.normal.needsUpdate=true;if(tint)tint.needsUpdate=true;return}
   let t=0;posed=true
   for(const a of panels){
    const c=cos(a.turn),s=sin(a.turn)

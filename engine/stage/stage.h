@@ -30,6 +30,22 @@ constexpr u32 kMostColumns = 63, kMostRows = 35;
 // `still` from 0 to 1: a rider lies on the ground and nobody waves.
 void wave(Span<const Flag> flags, Span<const Banner> banners, f64 seconds, f32 still, Span<f32> positions, Span<f32> normals);
 
+// Cloths that hang around the ring and move in one breeze, all of one mesh with as many squares each: flags on their
+// staffs, banners from a spar, panels tied to a fence, and what small parties lay over the front rail.
+enum class ClothKind : u32 { Pennant, Standard, Tied, Rail };
+struct Cloth {
+  f32 at[3];
+  f32 sin, cos;       // which way a tied panel looks. A rail: 1 or -1 for the side in sin, and where along it in at[0]
+  f32 width, phase;
+  f32 use, lot;       // what the wind, the sun and the crew have done to a tied panel, 0 to 1
+  ClothKind kind;
+};
+static_assert(sizeof(Cloth) == 40);
+constexpr u32 kMostClothColumns = 24, kMostClothRows = 12;
+constexpr f32 kFlyLength = 2.44f, kHoist = 1.49f, kStripHeight = 1.46f;
+// (columns + 1) * (rows + 1) corners for each, row by row. tint: how much light comes through a banner with the sun behind it, or nothing.
+void hang(Span<const Cloth> cloths, u32 columns, u32 rows, f64 seconds, const f32 sun[3], Span<f32> positions, Span<f32> normals, Span<f32> tint);
+
 // The print of one shoe, with how far it has pressed itself in by now.
 struct Print {
   f32 x, v, sin, cos;
