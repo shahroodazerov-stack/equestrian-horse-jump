@@ -122,7 +122,7 @@ export const spots:Record<string,Spot>={
  rotterdam:{plate:13,crowd:1.5,turn:0,sun:[15,56],rig:day(3.6,[1.03,1,.97],2.60,1.25,.0008),veil:.30,clouds:false,row:'midday',mood:{contrast:1.16,leaf:.12,blue:208,canopy:[1.0,5.0,4.5,.012],sap:[1.03,1.12,2.2],nook:.58,bed:[1.8,1.5,1.12]}},
  // Four in the afternoon in July, wind off the sea: thin high cloud drawn out over pale blue, thickest towards the sun half way down on
  // the right (0018, 0172, 0260). Fat white cumulus stood here, evened out until they had cut edges, and no photograph has them.
- falsterbo:{plate:52,turn:0,sun:[41,37],sand:[.62,.62,.62],rig:day(5.8,[1.045,1,.94],1.19,1.72,.0004,{relief:1,glare:1.1,even:.35,round:1.3,wooded:1}),clouds:false,mood:{most:.90,nook:.55,blue:182,film:[.15,.85,.055,.85],contrast:1.08,open:1.30,fill:.80,sky:.94,canopy:[1.55,.70,1.6,.004],sap:[1.04,1,1.2]}},
+ falsterbo:{plate:52,turn:0,sun:[41,37],sand:[.62,.62,.62],rig:day(5.8,[1.045,1,.94],1.19,1.52,.0004,{relief:1,glare:1.1,even:.35,round:1.3,wooded:1}),clouds:false,mood:{most:.90,nook:.55,blue:182,film:[.15,.85,.055,.87],contrast:1.08,open:1.30,fill:.80,sky:.94,canopy:[1.55,.70,1.6,.004],sap:[1.04,1,1.2]}},
  // Half past one in March, as in the photographs of its Grand Prix days: small white cumulus to the horizon, a sky that is paler
  // than one remembers, and the sun high in the south over the long roof. It has the clubs full in the face and grazes the gate.
  wellington:{plate:14,turn:-80,sun:[69,55],rig:day(5.9,[1.045,1,.935],1.35,1.46,.0008,{relief:.9,polar:0}),clouds:false,sand:[.67,.62,.68],mood:{most:.90,bed:[1.25,1.1,1.15],fill:.70,contrast:1.08,blue:155,open:1.02}},
@@ -156,12 +156,12 @@ export const spots:Record<string,Spot>={
  ramatuelle:{plate:16,turn:0,sun:[146,52],sand:[.635,.625,.61],rig:day(5.8,[1.05,1,.94],1.5,1.50,.00035,{relief:1,glare:1.1,even:.5,round:1.1}),clouds:false,mood:{most:.90,nook:.55,blue:168,film:[.15,.85,.055,.89],contrast:1.12,fill:.62,open:1.14,sky:.96,canopy:[1.5,.50,1.5,.003],sap:[1.08,1,2.0]}},
  // October, the north wind has blown the sky clean and the sun is over the white tent: the grass lies in it, the
  // guests under the canvas look out of the shade.
- cascais:{plate:16,turn:0,sun:[92,44],sand:[.65,.65,.67],rig:day(5.8,[1.05,1,.94],1.15,1.78,.0004,{relief:1,glare:1.1,even:.5,round:1.1}),clouds:false,mood:{most:.90,nook:.55,blue:150,film:[.15,.85,.055,.88],contrast:1.12,fill:.62,open:1.20,sky:1.0,canopy:[1.35,.45,1.4,.002],sap:[1.12,1,1.9]}},
+ cascais:{plate:16,turn:0,sun:[92,44],sand:[.65,.65,.67],rig:day(5.8,[1.05,1,.94],1.15,1.66,.0004,{relief:1,glare:1.1,even:.5,round:1.1}),clouds:false,mood:{most:.90,nook:.55,blue:150,film:[.15,.85,.055,.88],contrast:1.12,fill:.62,open:1.20,sky:1.0,canopy:[1.35,.45,1.4,.002],sap:[1.12,1,1.9]}},
  // Two hours before sunset in March, the wind off the strait: pale blue with a few small clouds low over the wood, as on nine of
  // its photographs (0204, 0207, 0304). The thin cloud of plate 35, seen away from its sun, was slate and brown and looked like smoke.
- vejer:{plate:51,turn:0,sun:[33,38],rig:day(5.8,[1.06,1,.92],1.15,1.80,.0004,{relief:1,glare:1.1,even:.6,round:1.05}),clouds:false,mood:{most:.90,nook:.55,blue:176,film:[.15,.85,.055,.87],contrast:1.12,open:1.22,fill:.66,sky:.96,canopy:[1.45,.48,1.5,.003],sap:[1.12,1,1.9]}},
+ vejer:{plate:51,turn:0,sun:[33,38],rig:day(5.8,[1.06,1,.92],1.15,1.68,.0004,{relief:1,glare:1.1,even:.6,round:1.05}),clouds:false,mood:{most:.90,nook:.55,blue:176,film:[.15,.85,.055,.87],contrast:1.12,open:1.22,fill:.66,sky:.96,canopy:[1.45,.48,1.5,.003],sap:[1.12,1,1.9]}},
  // Three in the afternoon in the first week of October: the sun stands over the grandstand, no cloud, pale sand and a dark hedge.
- barcelona:{plate:16,turn:0,sun:[72,39],sand:[.56,.55,.555],rig:day(5.8,[1.06,1,.92],1.5,1.75,.0004,{relief:1,glare:1.1,even:.5,round:1.1}),clouds:false,mood:{most:.90,nook:.55,blue:144,film:[.15,.85,.055,.82],contrast:1.08,fill:.76,open:1.22,sky:1.0,canopy:[1.45,1.1,2.4,.003],sap:[1.10,1,1.9]}},
+ barcelona:{plate:16,turn:0,sun:[72,39],sand:[.56,.55,.555],rig:day(5.8,[1.06,1,.92],1.5,1.70,.0004,{relief:1,glare:1.1,even:.5,round:1.1}),clouds:false,mood:{most:.90,nook:.55,blue:144,film:[.15,.85,.055,.86],contrast:1.08,fill:.76,open:1.22,sky:1.0,canopy:[1.45,1.1,2.4,.003],sap:[1.10,1,1.9]}},
 }
 // An evening class starts at five or six. In summer the sun is then still thirty
 // degrees high, and only the shadows are longer. That is the row for everybody
