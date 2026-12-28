@@ -293,7 +293,7 @@ void yawAt
 // The trees along the road beyond the bow and the grown hedges round the pitch of the railwaymen's club, from the
 // aerial picture: the map has none of them.
 const tree=(x:number,z:number,h:number,i:number):Plant=>({kind:'olive',x,y:0,z,w:h*(.52+.16*sin(i*2.7)),h,yaw:i*2.4,tint:.82+.2*abs(sin(i*4.1))}),road=(x:number)=>-130+.137*x
-const trees:Plant[]=[...Array.from({length:15},(_,i)=>-66+i*12.6+3*sin(i*4.3)).map((x,i)=>tree(x,road(x)-7.4-abs(sin(i*2.1))*2,6.2+2.2*abs(sin(i*3.3)),i)),...[[104,-133,17],[111,-138,19],[118,-131,18],[127,-136,16],[134,-128,17],[12,-122.5,10],[49,-118,11],[69,-116,12],[62,-114,9]].map(([x,z,h],i)=>tree(x,z,h,i+20)),
+const trees:Plant[]=[...Array.from({length:15},(_,i)=>-66+i*12.6+3*sin(i*4.3)).map((x,i)=>tree(x,road(x)-7.4-abs(sin(i*2.1))*2,6.2+2.2*abs(sin(i*3.3)),i)),...[[104,-133,17],[111,-138,19],[118,-131,18],[127,-136,16],[134,-128,17],[19.5,-127.5,10],[49,-118,11],[69,-116,12],[62,-114,9]].map(([x,z,h],i)=>tree(x,z,h,i+20)),
  ...Array.from({length:15},(_,i)=>tree(-94.5+1.6*sin(i*3.7),-146+i*6.9,7.5+3.4*abs(sin(i*2.3)),i+40)),...Array.from({length:9},(_,i)=>tree(-101-i*7.2,-47.5+1.5*sin(i*2.9),6.5+3*abs(sin(i*1.9)),i+60)),...[[52,103,12],[50,112,14],[53,121,13],[4,113,1.2]].filter(q=>q[2]>2).map(([x,z,h],i)=>tree(x,z,h,i+80))]
 // The club house across the road is two floors of white plaster, not a tenement.
 type Land=NonNullable<import('../places').Setting['land']>

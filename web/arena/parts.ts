@@ -26,12 +26,14 @@ export class Print{
  private c:CanvasRenderingContext2D|null=null;private x=0;private y=0;private tall=0
  private faces=new Map<string,number[]>();private p:number[]=[];private n:number[]=[];private uv:number[]=[]
  private jobs:((c:CanvasRenderingContext2D)=>void)[]=[]
+ // What found no room any more. Such a sign hangs there as a grey card, so tests/arenas/real.test.ts wants this empty.
+ static lost:string[]=[]
  constructor(readonly w=2048,readonly h=2048){}
  // Room for a picture of w by h dots. Asked for twice it is drawn once.
  face(key:string,w:number,h:number,draw:(c:CanvasRenderingContext2D,w:number,h:number)=>void){
   const old=this.faces.get(key);if(old)return old
   if(this.x+w+4>this.w){this.x=0;this.y+=this.tall+4;this.tall=0}
-  if(this.y+h>this.h)return [0,0,.001,.001]
+  if(this.y+h>this.h){Print.lost.push(`${key} (${w} x ${h} on ${this.w} x ${this.h})`);return [0,0,.001,.001]}
   const x=this.x,y=this.y;this.x+=w+4;this.tall=max(this.tall,h)
   this.jobs.push(c=>{c.save();c.translate(x,y);c.beginPath();c.rect(0,0,w,h);c.clip();draw(c,w,h);c.restore()})
   const f=[(x+.5)/this.w,1-(y+h-.5)/this.h,(x+w-.5)/this.w,1-(y+.5)/this.h];this.faces.set(key,f);return f

@@ -18,14 +18,14 @@ export type Lawn={
  tips:number                       // how much of the sun the upper half of a blade keeps
 }
 const row=(sun:number,shade=1.1):Lawn=>({toward:[.50*sun,.50*sun,.60*sun],away:[1.42*sun,1.36*sun,1.36*sun],shade,tips:.70})
-// Aachen and Hamburg are seen against the sun from the side, and Dublin and Hickstead lie under bright stands and cloud, for
-// which the lens closes.
+// Aachen is seen against the sun from the side; Dublin, Hickstead and Hamburg lie under bright stands and cloud, for which
+// the lens closes a little.
 export const lawns:Record<string,Lawn>={
  aachen:row(.95),
- hamburg:row(.77),
+ hamburg:row(1.10,1.5),
  labaule:row(1),
- dublin:row(1.30,1.2),
- hickstead:row(1.25),
+ dublin:row(1.17,1.15),
+ hickstead:row(1.13),
  falsterbo:row(1)
 }
 export const between=(a:number)=>{const t=Math.min(1,Math.max(0,(a+.9)/1.6));return t*t*(3-2*t)}

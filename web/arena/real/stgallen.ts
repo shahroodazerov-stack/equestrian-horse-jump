@@ -10,7 +10,7 @@ import {drawn} from '../../flags'
 import type {Building} from '../../estate'
 import type {Plant} from '../../groves'
 import type {P3} from '../body'
-import {dial,Face} from '../joinery'
+import {dial,Face,gable} from '../joinery'
 import {bin,lot,motor} from '../lived'
 import type {Setting} from '../places'
 import {bank,flight,heads,P,screen,speakers,words} from '../parts'
@@ -23,7 +23,7 @@ import {hoarding,paling,pavement} from './edge'
 import {garden} from './hedge'
 import {pavilion,peaks,railing} from './pavilion'
 import {shells} from './seats'
-import {deep as rise,spot} from './spot'
+import {deep as rise,spot,track} from './spot'
 import type {Built,Stage} from './stage'
 import {works,type At} from './works'
 const {sin,cos,PI,min,max,round,abs,hypot,atan2,floor}=Math
@@ -76,6 +76,21 @@ function flowers(s:Stage){
  // Marigolds round the foot of the arch, box along the path on the bank, white bowls by the way in.
  const G=floorOf(s.c).gate;for(const e of [-1,1])g.bed([[G+e*2.6,62.3],[G+e*4.4,62.0],[G+e*4.6,63.6],[G+e*2.7,64.0]] as Corner[],{leaf:'geranium',flower:'geraniums',tints:[0xd9541e,0xe07a22,0xc93d1c],h:.42,s:.36})
  return g
+}
+// ---- what stands on the grass for the Grand Prix, where the plan of the builders has it: two groups of shrubs that one turns
+// round, and a hut of planks between bushes in the middle ----
+function dress(s:Stage):NonNullable<Built['things']>{
+ const things:NonNullable<Built['things']>=[],near=track(s.c),{k,end}=works(s,331,[64,64]),{b,low}=k,g=garden(s.site,low,47)
+ for(const [i,[x,z]] of ([[37.7,-8.8],[20,-34.7]] as Corner[]).entries()){if(near(x,z)<4.2)continue
+  for(let j=0;j<(low?5:9);j++){const t=lot([i,j,5],3),a=j*2.4+i,q=.22+.44*Math.sqrt(j)*(.8+.4*t),d=.42+.30*t;g.dome(x+q*cos(a),z+q*sin(a),d,j<3?1.5+.5*t:.7+.5*t,{tint:j%4===3?0xd8c89a:undefined})}
+  g.bed(Array.from({length:9},(_,j):Corner=>{const a=j*2*PI/9,q=1.75+.22*sin(j*2.7+i);return [x+q*cos(a),z+q*sin(a)]}),{leaf:'geranium',flower:'geraniums',tints:i?[0xf0edf0,0xd9541e]:[0xd9541e,0xe9c03a],h:.42,s:.36})
+  things.push({x,z,r:1.9,h:2})}
+ const [x,z]=[5.1,19.6];if(near(x,z)>4.4){const f=new Face(b,x,0,z,-.18),wood=[0x6e5640,0x7a604a,0x655039].map(c=>paint('timber',c)),hw=1.3,D=1.9,v=1.72,W=wood[0]
+  for(const [q,l,deep] of [[f,hw,0],[f.turned(hw,0,-D/2,PI/2),D/2,0],[f.turned(-hw,0,-D/2,-PI/2),D/2,0],[f.turned(0,0,-D,PI),hw,0]] as const){void deep;q.boards(W,-l,l,.08,v,0,low?.5:.17);for(const e of [-1,1])q.box(wood[2],e*l-.07,e*l+.07,0,v,-.02,.06,'b')}
+  f.box(wood[2],-.4,.4,.12,1.5,.0,.03,'k');f.box(paint('timber',0xdedbd0),.55,1.0,.85,1.3,.0,.03,'k');gable(f,{u0:-hw,u1:hw,v,rise:.82,deep:D,over:.3,tiles:[0x6b4a38,0x74523f,0x5f4334].map(c=>paint('sheet',c)),trim:wood[1],wall:W,step:low?.6:.22})
+  for(let j=0;j<(low?6:12);j++){const t=lot([j,7,2],3),a=PI*.5+(j-5.5)*.42+(j>5?.5:-.5),q=2.0+.3*t;g.dome(x+q*sin(a),z-.95-q*.86*cos(a),.40+.28*t,.6+.55*t)}
+  things.push({x,z:z-.95,r:2.3,h:2.6})}
+ g.end(s.root);end('Ring dress');return things
 }
 // ---- the bank of the public ----
 const foot:readonly Corner[]=[[-70,-77],[-58,-81],[-46,-85],[-20,-81.5],[0,-82.5],[13,-77],[21,-69],[24.5,-58],[28,-49.5],[35.5,-41],[45.5,-31],[55.5,-18.5],[61.2,-6],[63.4,4],[64.4,20],[63.6,32],[62.4,42],[68,54]]
@@ -158,7 +173,7 @@ function edge(s:Stage,line:Line,screens:NonNullable<Built['screens']>){
  const on=(p:Corner,q:Corner,list:readonly Sponsor[],each=4.6,o:Record<string,unknown>={})=>{const a=N(...p),c=N(...q);hoarding(k,line,{from:min(a,c),to:max(a,c),d:.10,y:.08,h:.90,each,list,scale:.9,key:'e',...o})}
  on([44,60],[-62,60],[own,black,plum,own,mill],5.0);on([-64,58],[-64,20],[pale,own,red],4.8);on([-64,19],[-64,-45],[own,plum,own,pale,own],5.2);on([-60,-53.6],[18,-54],[own,green,own,mill,plum],5.0);on([21,-53],[41,-32],[lilac,lilac,plum],5.2);on([42,-31],[57,-7],[lilac],5.2);on([57.4,-6],[58.6,36],[lilac,plum,lilac,lilac],5.2);on([58,38],[54.2,58],[plum,own],4.6)
  // On top a round white bar on white posts; the backs of the boards are bare and dark.
- const gap=[N(G-3.1,60),N(G+3.1,60)].sort((a,c)=>a-c) as [number,number];paling(k,line,{h:1.12,rails:1,every:low?6:2.5,colour:0xe9eae5,finish:'steel',wear:.6,gaps:[gap]})
+ paling(k,line,{h:1.12,rails:1,every:low?6:2.5,colour:0xe9eae5,finish:'steel',wear:.6})
  // Plates of grey plastic round the outside, where the judges' cart drives and the public stands.
  {const m=paint('fibre',0x7f8486),n2=paint('fibre',0x878c8d),L=line.length,st=low?6:2.4,A=N(-62,-52),Z=N(56.6,46);for(let t=min(A,Z);t<max(A,Z);t+=st){const a=line.at(t,.95),c=line.at(min(L,t+st),.95),d=line.at(min(L,t+st),3.0),e=line.at(t,3.0);b.quad(round(t/st)%3?m:n2,[c[0],.035,c[2]],[d[0],.035,d[2]],[e[0],.035,e[2]],[a[0],.035,a[2]],[0,0,1])}}
  pavement(k,[[-65.6,60],[-65.6,-58],[-71.2,-58],[-71.2,60]],'concrete',0xaeaba2,.055);pavement(k,[[-66,60],[-108,60],[-108,41],[-71,41]],'render',0xb4afa3,.05);pavement(k,[[-66,-58],[-66,-80],[-108,-84],[-108,-53],[-71,-53]],'render',0xb4afa3,.05)
@@ -225,13 +240,15 @@ function* build(s:Stage):Generator<undefined,Built,undefined>{
  tents(s);yield
  hill(s,screens);yield
  beyond(s);yield
- return {screens}
+ const things=dress(s);yield
+ return {screens,things}
 }
 type Land=NonNullable<Setting['land']>
 const tree=(x:number,z:number,h:number,i:number,w=.76,name?:string,y=0):Plant=>({kind:'olive',x,y,z,w:h*(w+.08*sin(i*2.7)),h,yaw:i*2.4,tint:1.0+.24*abs(sin(i*4.1)),name:name??['oak1+','maple1+','oak2+','maple2+','oak0+','maple1+'][(i*7)%6]})
 const fir=(x:number,z:number,h:number,i:number):Plant=>({kind:'pine',x,y:0,z,w:h*(.38+.05*sin(i*1.9)),h,yaw:i*2.1,tint:.92+.2*abs(sin(i*3.3)),name:i%3?'spruce0':'spruce1'})
-// Poplars, kept slim, that were planted when the motorway was built.
-const poplar=(x:number,z:number,h:number,i:number):Plant=>({kind:'cypress',x,y:max(0,bankH(x,z))-.1,z,w:h*(.30+.03*sin(i*2.3)),h,yaw:i*1.7,tint:2.1+.5*abs(sin(i*2.9)),name:i%2?'cypress2':'cypress3'})
+// Lombardy poplars, planted when the motorway was built and never cut: narrow, open enough to see the hall through them, and
+// pale at noon because their leaves turn. No tree of ours grows like that; young birches of the same height, a third as wide, come closest.
+const poplar=(x:number,z:number,h:number,i:number):Plant=>({kind:'olive',x,y:max(0,bankH(x,z))-.1,z,w:h*(.20+.03*sin(i*2.3)),h:h*(1.04+.07*sin(i*3.7)),yaw:i*1.7,tint:1.0+.16*abs(sin(i*2.9)),name:['birch1+','birch2+','birch1+'][i%3]})
 const row=(n:number,f:(i:number)=>[number,number,number])=>Array.from({length:n},(_,i)=>f(i))
 const trees:Plant[]=[
  // Oaks and maples at the way in: the branches of the first hang over the arch and the end of the bank.
@@ -239,7 +256,7 @@ const trees:Plant[]=[
  // Behind the yard at the end of the stand.
  ...row(7,i=>[-104+i*5.6,68.5+1.5*sin(i*2.3),8.4+1.8*abs(sin(i*1.7))]).map(([x,z,h],i)=>tree(x,z,h,i+20,.8)),...([[-73,-103,13],[-70,-112,12],[-79,-124,13],[-66,-126,11],[-86,-132,12],[-52,-112,6],[-104,-101,9]] as const).map(([x,z,h],i)=>tree(x,z,h,i+30,.76)),
  // The two rows of poplars along the path behind the far end.
- ...row(17,i=>[-37+i*3.9+.5*sin(i*2.1),-105.6+i*1.22+.4*sin(i*3.1),11.6+2.6*abs(sin(i*1.9))]).map(([x,z,h],i)=>poplar(x,z,h,i)),...row(8,i=>[27.5+i*1.95+.4*sin(i*2.6),-84.6+i*2.5,12.4+2.8*abs(sin(i*1.3))]).map(([x,z,h],i)=>poplar(x,z,h,i+40)),
+ ...row(17,i=>[-37+i*3.9+.5*sin(i*2.1),-105.6+i*1.22+.4*sin(i*3.1),11.6+2.6*abs(sin(i*1.9))]).map(([x,z,h],i)=>poplar(x,z,h,i)),...row(6,i=>[27.9+i*2.7+.4*sin(i*2.6),-84.2+i*3.4,12.4+2.8*abs(sin(i*1.3))]).map(([x,z,h],i)=>poplar(x,z,h,i+40)),
  // The wood on the other side of the road behind the long tent, spruce among the leaves.
  ...row(26,i=>[-128+i*10+3*sin(i*2.4),108+4*sin(i*1.7)+(i%2)*5,19+6*abs(sin(i*2.2))]).map(([x,z,h],i)=>i%4===2?fir(x,z,h+3,i):tree(x,z,h,i+60,.7)),...row(26,i=>[-132+i*10.4+3*sin(i*1.4),124+4*sin(i*2.7)+(i%2)*4,22+7*abs(sin(i*1.6))]).map(([x,z,h],i)=>i%3===1?fir(x,z,h+3,i+30):tree(x,z,h,i+90,.7)),
  // Single trees along the motorway and on the slope under the stadium.

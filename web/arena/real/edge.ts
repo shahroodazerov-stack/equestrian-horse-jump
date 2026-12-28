@@ -16,7 +16,7 @@ export type Paling={h?:number,rails?:number,every?:number,colour?:number,finish?
 // Post and rail along a line. The posts are square with a cut top, the rails sit in front of them.
 export function paling(k:Work,l:Line,o:Paling={}){
  const {b,low}=k,h=o.h??1.32,rails=o.rails??3,every=o.every??2.7,colour=o.colour??0x71695d,m=paint(o.finish??'timber',colour),wear=o.wear??1,stops:[number,number][]=[]
- const holes=[...(o.gates??[]).map(g=>[g.from,g.to] as [number,number]),...(o.gaps??[])].sort((a,c)=>a[0]-c[0]);let at=0;for(const [a,c] of holes){if(a>at)stops.push([at,a]);at=c}if(at<l.length)stops.push([at,l.length])
+ const holes=[...(o.gates??[]).map(g=>[g.from,g.to] as [number,number]),...(o.gaps??[])].sort((a,c)=>a[0]-c[0]);let at=0;for(const [a,c] of holes){if(a>at)stops.push([at,a]);at=max(at,c)}if(at<l.length)stops.push([at,l.length])
  const tone=(p:P3,i:number)=>{const t=1+wear*.34*(lot(p,i)-.5);b.hue=[t,t*(1-.02*wear*lot(p,i+7)),t*(1-.05*wear*lot(p,i+7))]}
  const post=(p:P3,yaw:number,w:number,H:number)=>{
   tone(p,3);const c=Math.cos(yaw),s=Math.sin(yaw),q=(i:number,j:number,y:number):P3=>[p[0]+(i*c+j*s)*w/2,y,p[2]+(-i*s+j*c)*w/2],C=[[-1,1],[1,1],[1,-1],[-1,-1]]

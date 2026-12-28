@@ -161,7 +161,7 @@ function gateside(s:Stage,screens:NonNullable<Built['screens']>){
 }
 // ---- left of the gate: nations, the bank where people stand, the wall of the road ----
 function terrace(s:Stage,line:Line){
- const {k,end}=works(s,107,[512,256]),{b,low,print,r}=k,from=nearest(line,-3,61),to=nearest(line,-36.5,28),dir=to>from?1:-1,L=abs(to-from),at=(t:number,d:number)=>line.at(from+dir*t,d),stone=paint('stone',granite),cap=paint('precast',0xa39e91)
+ const {k,end}=works(s,107,[512,512]),{b,low,print,r}=k,from=nearest(line,-3,61),to=nearest(line,-36.5,28),dir=to>from?1:-1,L=abs(to-from),at=(t:number,d:number)=>line.at(from+dir*t,d),stone=paint('stone',granite),cap=paint('precast',0xa39e91)
  // Twelve poles, one for every team of the week.
  for(let i=0;i<12;i++){const p=at(2+i*(L-6)/11,2.5);flying(k,teams[i%teams.length],p[0],0,p[2],8.6,[.80,-.6],1.9)}
  // Tarmac in two steps for whoever has a ticket without a seat, a rail before them, the wall of rubble behind.
@@ -239,7 +239,7 @@ function edge(s:Stage,line:Line){
 }
 // ---- what stands on the lawn: the bed with the flags and the two wooden horses, the old bank with its hedges ----
 function lawn(s:Stage):NonNullable<Built['things']>{
- const things:NonNullable<Built['things']>=[],near=track(s.c),free=(x:number,z:number,r:number)=>near(x,z)>r,{k,end}=works(s,119,[512,256]),{b,low,print,r}=k,g=garden(s.site,low,9)
+ const things:NonNullable<Built['things']>=[],near=track(s.c),free=(x:number,z:number,r:number)=>near(x,z)>r,{k,end}=works(s,119,[512,512]),{b,low,print,r}=k,g=garden(s.site,low,9)
  {const x=-13,z=-42,oval=(R:number,q:number,n=low?14:26):Corner[]=>Array.from({length:n},(_,i)=>{const a=i*2*PI/n;return [x+q*cos(a)*(1+.06*sin(a*3)),z+R*sin(a)*(1+.05*cos(a*2))]})
   const rim=oval(6.8,2.5),stone=paint('stone',0x7d6a58);rim.forEach((p,i)=>{const q=rim[(i+1)%rim.length];b.bar(stone,[p[0],.16,p[1]],[q[0],.16,q[1]],.34,.4+.06*sin(i*5),false)});g.bed(oval(6.5,2.2),{leaf:'geranium',flower:'geraniums',tints:[0x7a2436,0x5c2a3c,0xa8322e,0x6d3b52,0xc9a04a],h:.78,s:.36,gap:low?.6:.36,y:.12})
   for(const [u,v,R,h] of [[-4.6,.4,.7,1.15],[-2.2,-.7,.6,.95],[1.6,.6,.8,1.25],[4.2,-.4,.65,1.05],[.1,-.9,.5,.8]] as const)g.dome(x+v,z+u,R,h)

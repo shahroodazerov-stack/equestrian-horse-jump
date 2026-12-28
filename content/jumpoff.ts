@@ -77,11 +77,13 @@ export function build(c:Course,keep:readonly number[],all=groups(c)):Course|unde
   const w=ways(c,all,i,j).find(w=>free(w,gates.filter(g=>g!==a&&g!==b),small)&&free(w.filter(p=>len(p,a.p)>12&&len(p,b.p)>12),[a,b]));if(!w)return
   route.push(...w,...c.route.slice(all[j].from,all[j].to+1))
  }
- const at=keep.at(-1)!,end=gates.at(-1)!;route.push(...at===all.length-1?c.route.slice(all[at].to+1):[...straight(end.p,ahead(end.p,end.d,16),end.d),ahead(end.p,end.d,16)])
+ const at=keep.at(-1)!,end=gates.at(-1)!,out=at===all.length-1?[]:[...straight(end.p,ahead(end.p,end.d,16),end.d),ahead(end.p,end.d,16)];route.push(...out.length?out:c.route.slice(all[at].to+1))
  // Where two pieces meet at a fence, no step may go back.
  for(let i=2;i<route.length;i++){const [p,q,r]=[route[i-2],route[i-1],route[i]];if((q[0]-p[0])*(r[0]-q[0])+(q[1]-p[1])*(r[1]-q[1])<=0)route.splice(--i,1)}
  const last=route.at(-1)!,[x,y]=route.at(-2)!,m=len([x,y],last),g=[c.g[0],...gates,gate(last,[(last[0]-x)/m,(last[1]-y)/m],end.num+1)]
- if(!fits(route,c)||!once(route,g,small?2.7:3.6))return
+ // In a ring drawn after a real one the first round passes hedges and fences as close as the plan says. Those pieces are
+ // good as they are, and what is new was looked at on its own.
+ const real=!!floorIn(c)?.outline;if(!fits(real?out:route,c)||!once(route,g,real?1.2:small?2.7:3.6))return
  const metres=length(route)
  return {...c,id:c.id+'j',mode:3,g,route,len:metres,limit:Math.ceil(metres*c.limit/c.len),question:small?choice(c,{g,route}):tip(c,gates,route)}
 }

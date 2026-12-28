@@ -7,7 +7,7 @@ import {borderSpots} from '../../arena/border-spots'
 import {free,things,without} from '../ground'
 import type {Lane,Side} from '../plan'
 import type {Stand} from './place'
-import {circle,narrow,plain} from './round'
+import {circle,narrow,rail} from './round'
 const {hypot,max,abs}=Math
 // Metres from the way to the wings of a fence and to flowers that may stay, and how round the
 // corners are: a wider one passes a garden that the first one meets. Six fences may go, or half
@@ -19,7 +19,7 @@ const from=(g:Gate,p:P)=>{const x=p[0]-g.p[0]-g.d[0]*g.l/2,y=p[1]-g.p[1]-g.d[1]*
 const gap=(a:Disc,b:Disc)=>hypot(a.x-b.x,a.z-b.z)-a.r-b.r
 let kept:{c:Course,of:Map<Side,Emptied|undefined>}|undefined
 function open(c:Course,side:Side,corner:number):Emptied|undefined{
- const most=max(few,c.g.filter(g=>g.k).length/2),base=plain((x,y)=>free(c,x,y),side,corner),spots=borderSpots(c),loose=things(c).filter(t=>t.r<garden)
+ const most=max(few,c.g.filter(g=>g.k).length/2),base=rail(c,(x,y)=>free(c,x,y),side,corner),spots=borderSpots(c),loose=things(c).filter(t=>t.r<garden)
  let way=Array.from({length:Math.ceil(base.whole)},(_,d)=>base.at(d).p),gone:Gate[]=[],stuff:Disc[]=[]
  // Whatever still pushes three horses off this track goes as well.
  for(let n=0;n<4;n++){
@@ -27,7 +27,7 @@ function open(c:Course,side:Side,corner:number):Emptied|undefined{
   stuff=loose.filter(t=>stuff.includes(t)||spots.some(b=>gone.includes(b.g)&&hypot(t.x-b.x,t.z+b.v)<1.6)||way.some(p=>hypot(p[0]-t.x,p[1]+t.z)-t.r<pots))
   // What stands together was set down together.
   for(let k=0;k<stuff.length;k++)for(const t of loose)if(!stuff.includes(t)&&gap(t,stuff[k])<.3)stuff.push(t)
-  const course=without(c,gone,stuff),lane=circle((x,y)=>free(course,x,y),side,corner);way=narrow(course,lane.way)
+  const course=without(c,gone,stuff),lane=circle(course,(x,y)=>free(course,x,y),side,corner);way=narrow(course,lane.way)
   if(!way.length)return {course,lane,gone,stuff}
  }
 }

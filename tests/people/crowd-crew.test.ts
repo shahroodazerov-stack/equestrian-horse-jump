@@ -3,19 +3,19 @@
 // where the ride says, forwards and backwards.
 import assert from 'node:assert/strict'
 import {coursesAt,stops,visit} from '../../content/circuit'
-import {floorAt} from '../../content/small'
+import {floorAt,inside} from '../../content/small'
 import {ringCrew,type Round} from '../../web/people/crowd-crew'
 
 let furthest=0,through=0
 for(let site=0;site<stops.length;site++)for(const base of new Set([coursesAt(site)[0],coursesAt(site).at(-1)!])){
- const c=visit(base,site,0,stops[site].sand),fences=c.g.flatMap((g,i)=>g.k?[i]:[]),round:Round={over:-1,down:i=>i===fences[1]||i===fences.at(-1)},crew=ringCrew(c,round),name=stops[site].name
+ const c=visit(base,site,0,stops[site].sand),fences=c.g.flatMap((g,i)=>g.k?[i]:[]),round:Round={over:-1,down:i=>i===fences[1]||i===fences.at(-1)},crew=ringCrew(c,round),name=stops[site].name,f=floorAt(site)
  assert(crew.length>=4,name)
  const at=(t:number)=>{round.over=t;return crew.map(g=>{g.walk!(0);return {x:g.x,z:g.z,yaw:g.yaw,going:g.going!,bends:g.bends!}})},home=at(-1)
  // Off the route, inside the rail, still for as long as somebody rides.
- for(const p of home)assert(Math.abs(p.x)>floorAt(site).half&&p.going===0&&p.bends===0)
+ for(const p of home)assert((f.outline?inside(f,p.x,p.z)>.2&&inside(f,p.x,p.z)<1.6:Math.abs(p.x)>f.half)&&p.going===0&&p.bends===0)
  assert.deepEqual(at(.2),home)
  let last=at(0),stood=0
- for(let t=.1;t<60;t+=.1){
+ for(let t=.1;t<(f.outline?110:60);t+=.1){
   const now=at(t);now.forEach((p,i)=>{
    const q=last[i],d=Math.hypot(p.x-q.x,p.z-q.z);assert(d<.22,`${name}: ${d.toFixed(2)} m in a tenth of a second`)
    assert(Math.abs(Math.atan2(Math.sin(p.yaw-q.yaw),Math.cos(p.yaw-q.yaw)))<.9,name+': somebody spins')

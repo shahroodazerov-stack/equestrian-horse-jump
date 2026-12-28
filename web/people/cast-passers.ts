@@ -40,8 +40,8 @@ const jumper=0x2a4258,breeches=0x72675a,blazer=0x14412f,chinos=0x8d806a,suit=0x2
 export const rings:Record<number,Ring>={
  // Paris
  5:{groom:[-24.2,-1],steward:[-13.2,1],president:[-8.9,-1],under:foldingChair,hand:'phone',rail:{x:-5.4,z:-3.74},wears:{groom:[],steward:[],president:[]},rain:[0,0,0]},
- // Aachen: a wide green ring, a narrow way in between two rails.
- 1:{groom:[-23.2,1],steward:[-14.4,-1],president:[-9.6,1],under:plank,hand:'list',bucket:0x1d4f91,open:true,rail:{x:-20.4,z:-2.90,tight:true,own:.48},wears:{groom:[[jumper,0x70222c],[breeches,0x55585c]],steward:[[blazer,0x1d2b4c],[chinos,0x8f8f8c]],president:[[suit,0x4a4034]]},dye:[[.20,.035,.040],[.050,.075,.045],[.055,.150,.300]],rain:[0x2f4a63,0x37402f,0x1d2f28]},
+ // Aachen: the way along the judges' tower, with a wall on the left and open ground on the right, where all of them make room.
+ 1:{groom:[-23.2,1],steward:[-14.4,1],president:[-9.6,1],under:plank,hand:'list',bucket:0x1d4f91,open:true,rail:{x:-20.4,z:-2.66,tight:true},wears:{groom:[[jumper,0x70222c],[breeches,0x55585c]],steward:[[blazer,0x1d2b4c],[chinos,0x8f8f8c]],president:[[suit,0x4a4034]]},dye:[[.20,.035,.040],[.050,.075,.045],[.055,.150,.300]],rain:[0x2f4a63,0x37402f,0x1d2f28]},
  // Calgary
  2:{groom:[-22.9,1],steward:[-15.0,-1],president:[-10.9,1],under:ladder,hand:'list',bucket:0x9a2a20,open:true,rail:{x:-19.8,z:-2.90,tight:true,own:.48},wears:{groom:[[jumper,0xa8742a],[breeches,0x35445a]],steward:[[blazer,0x5b3f2a],[chinos,0x3c4b60]],president:[[suit,0x474d3f]]},dye:[[.36,.17,.045],[.045,.060,.115],[.33,.060,.045]],rain:[0x8a6a1e,0x2b2f36,0x5a1d1f]},
  // Rome

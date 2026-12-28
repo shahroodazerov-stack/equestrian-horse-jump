@@ -7,7 +7,7 @@ import * as T from 'three'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import type {Course} from '../../content/courses'
 import {stops} from '../../content/circuit'
-import {floorAt,floorOf,inside} from '../../content/small'
+import {floorAt,floorOf,inside,roomAt} from '../../content/small'
 import {cast,type Person} from '../crowd'
 import {peopleAtHome} from '../home/people'
 import {entryOf} from '../arena/entry'
@@ -30,7 +30,7 @@ export function freeGround(c:Course,things:readonly Disc[]=[]){
  const line=(x:number,z:number,a:readonly number[],b:readonly number[])=>{const dx=b[0]-a[0],dz=-b[1]+a[1],t=clip(((x-a[0])*dx+(z+a[1])*dz)/(dx*dx+dz*dz||1));return hypot(x-a[0]-t*dx,z+a[1]-t*dz)}
  const f=floorOf(c)
  return (x:number,z:number,room=.45)=>{
-  if(abs(x)>f.half-.4||z>f.south-.6||z<.6-f.north)return -1
+  if(abs(x)>f.half-.4||z>f.south-.6||z<.6-f.north||f.outline&&roomAt(f,x,z)<1.4)return -1
   let way=99;for(let i=1;i<c.route.length;i++)way=min(way,line(x,z,c.route[i-1],c.route[i]))
   for(const g of c.g){
    const dx=x-g.p[0],dv=-z-g.p[1],along=dx*g.d[0]+dv*g.d[1],across=abs(dx*g.d[1]-dv*g.d[0])

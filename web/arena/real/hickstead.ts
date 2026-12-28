@@ -120,7 +120,7 @@ function judges(s:Stage){
 }
 // ---- the way in: two piers of stock brick, wrought iron between them, a ring of canvas round whoever comes through ----
 function gate(s:Stage){
- const {k,end}=works(s,151,[1024,512]),{b,low,print,r}=k,g=floorOf(s.c).gate,z=60.7,B=paint('brick',stock),cap=paint('stone',0xb5a888),I=paint('steel',0x17191b),w=3.55
+ const {k,end}=works(s,151,[1024,1024]),{b,low,print,r}=k,g=floorOf(s.c).gate,z=60.7,B=paint('brick',stock),cap=paint('stone',0xb5a888),I=paint('steel',0x17191b),w=3.55
  for(const e of [-1,1]){const x=g+e*w;b.slab(B,x,2.35,z,1.05,4.7,1.05,'b');b.slab(cap,x,.25,z,1.2,.5,1.2,'b');b.slab(cap,x,4.8,z,1.34,.22,1.34,'');b.slab(cap,x,4.98,z,1.12,.16,1.12,'');b.turn(cap,x,z,[[.16,5.06],[.34,5.2],[.40,5.5],[.30,5.85],[.12,6.1],[0,6.2]],low?8:14)
   // Tall plates with the small names, as on every gate of this kind.
   const f=print.face('pier',96,340,(c,W,H)=>{c.fillStyle='#f3f3ef';c.fillRect(0,0,W,H);for(const [i,n] of mixed.slice(0,6).entries()){c.fillStyle=n.paper==='#f0f1ec'||n.paper==='#eef0ea'||n.paper==='#f0f1ee'?n.ink:n.paper;c.font='600 13px Archivo Variable,Archivo,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(n.name.split(/[ ,&]/)[0],W/2,30+i*54,W-10);c.fillRect(18,50+i*54,W-36,1)}});print.quad([x+.42,1.0,z-.55],[x-.42,1.0,z-.55],[x-.42,3.9,z-.55],[x+.42,3.9,z-.55],f)}
@@ -176,11 +176,12 @@ function houses(s:Stage,line:Line){
 }
 // ---- the rail all round, boards on it, poles, cars that watch from the grass, the road and the trade stands ----
 function edge(s:Stage,line:Line){
- const {k,end}=works(s,163,[2048,1024]),{b,low,r}=k,g=garden(s.site,low,11),N=(x:number,z:number)=>nearest(line,x,z),on=(p:readonly [number,number],q:readonly [number,number],list:readonly Sponsor[],each=3.4,o:Record<string,unknown>={})=>{const a=N(...p),c=N(...q);hoarding(k,line,{from:min(a,c),to:max(a,c),d:.06,y:.16,h:.80,each,list,scale:.92,key:'e',...o})}
+ const {k,end}=works(s,163,[2048,1536]),{b,low,r}=k,g=garden(s.site,low,11),N=(x:number,z:number)=>nearest(line,x,z),on=(p:readonly [number,number],q:readonly [number,number],list:readonly Sponsor[],each=3.4,o:Record<string,unknown>={})=>{const a=N(...p),c=N(...q);hoarding(k,line,{from:min(a,c),to:max(a,c),d:.06,y:.16,h:.80,each,list,scale:.92,key:'e',...o})}
+ // The line begins on the left of the gate and ends on its right, so the way in needs no gap of its own.
  // Left of the gate a wall of brick with boards on it; then a white rail as far as the bank.
- const gate_=[N(6.6,60),N(13.4,60)] as const,far=[N(-17,-106.5),N(19,-106.5)] as const,sw=[N(37,-108),N(66,-86)] as const,L=line.length,t0=N(-3,58.5)
+ const far=[N(-17,-106.5),N(19,-106.5)] as const,sw=[N(37,-108),N(66,-86)] as const,L=line.length,t0=N(-3,58.5)
  on([2,60],[-13.5,55.7],[dark,dark,own,insurer],3.6);on([-15.2,54.6],[-26.6,42],[insurer,feed,own],3.8);on([-28,40],[-41,21],[own,vet,dark,box,farm],3.7)
- paling(k,line,{h:1.12,rails:3,every:low?6:2.5,colour:0xe6e5dd,finish:'timber',wear:.8,gaps:[[min(...gate_),max(...gate_)],[min(N(60.4,25),N(64,-26)),max(N(60.4,25),N(64,-26))],[min(...far),max(...far)],[min(...sw),max(...sw)],[min(N(56.5,33),N(27,58.6)),max(N(56.5,33),N(27,58.6))]].map(([a,c])=>[a,c] as [number,number]).sort((p,q)=>p[0]-q[0])})
+ paling(k,line,{h:1.12,rails:3,every:low?6:2.5,colour:0xe6e5dd,finish:'timber',wear:.8,gaps:[[min(N(60.4,25),N(64,-26)),max(N(60.4,25),N(64,-26))],[min(...far),max(...far)],[min(...sw),max(...sw)],[min(N(56.5,33),N(27,58.6)),max(N(56.5,33),N(27,58.6))]].map(([a,c])=>[a,c] as [number,number]).sort((p,q)=>p[0]-q[0])})
  on([-43.6,8],[-46.6,-12],[dark,feed,own,box],3.9);on([-48,-20],[-52.4,-49],[farm,insurer,own,vet,wax],4.4);on([-55.6,-70],[-57.8,-86],[bank_,dark,own],4.6);on([-46,-105.4],[-19,-106.4],[dark,own,dark],4.4)
  on([-16.4,-106.5],[18.4,-106.5],[own,dark,insurer,feed],4.3);on([37.6,-107.6],[65,-87.6],[dark,own,box],4.1);on([68.5,-83],[68.5,-76],[farm,vet],3.4);on([68.5,-73],[68.5,-38],[dark,own,insurer,own,feed],3.45);on([67.6,-35],[64.6,-28],[wax,own],3.4);void t0;void L
  // Roses, hydrangeas and lavender at the foot of the wall before the houses.

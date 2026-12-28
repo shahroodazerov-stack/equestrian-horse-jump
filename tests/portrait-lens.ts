@@ -3,7 +3,8 @@ import {boom,portraitFocus,lensHeight,portraitAngle,waterLift} from '../web/port
 import {Vector3,PerspectiveCamera} from 'three'
 import {Run} from '../web/run'
 import {empty,angle} from '../web/sim'
-import {visit,coursesAt,stops} from '../content/circuit'
+import {visit,stops} from '../content/circuit'
+import {fieldCourses} from './field-courses'
 import {paceSections,Pace} from '../content/pace'
 import {readFileSync} from 'node:fs'
 const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm'))
@@ -13,7 +14,7 @@ const eyes=[[3.82,1.56,3.9],[boom.ahead,0,-boom.side]]
 const screens=[[16/9,0],[9/16,0],[1,.24],[16/9,.42],[375/790,.52]].map(([aspect,inset])=>({aspect,inset,x:0,y:0}))
 const out=eyes.map(([d,h,w])=>({d,h,w,head:0,chest:0,rider:0,any:0,both:0,near:0,last:0,delta:0}))
 for(let site=0;site<stops.length;site++){
- const c=visit(coursesAt(site)[3],site,site%6,!!(site%2))
+ const c=visit(fieldCourses(site)[3],site,site%6,!!(site%2))
  const ride=new Run(wasm,c,site%3,0),zones=paceSections(c),s=ride.s
  for(const item of out)item.last=0
  let yaw=s[3]
