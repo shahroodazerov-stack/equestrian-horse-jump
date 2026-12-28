@@ -30,8 +30,10 @@ for(const [id,s] of Object.entries(newer))photographed[+id]=s.elevation
 // last minutes of sun, when the shade is as blue as the sky. relief: how much of
 // the shape of its clouds the picture shows, 1 as the plate has it. A plate of a closed
 // sky is softer than a photograph of one, and thin cloud round the sun is so bright that
-// half of the picture would be white: there it is less than 1.
-export type Rig={sun:number,tint:[number,number,number],sky:number,exposure:number,haze:number,disc:boolean,polar?:number,mist?:number,filter?:number,pale?:number,relief?:number,
+// half of the picture would be white: there it is less than 1. white: how light the brightest cloud may be, .38 as light as
+// a white rail in the sun. Photographs exposed for the shade of a stand have their summer clouds at .7 to .9.
+// `dusk`: the sun is down and what `sun` says comes from the masts. It lies on the ring and the stands; the country behind them has the sky alone.
+export type Rig={dusk?:boolean,sun:number,tint:[number,number,number],sky:number,exposure:number,haze:number,disc:boolean,polar?:number,mist?:number,filter?:number,pale?:number,relief?:number,white?:number,
  // How light the brightest cloud may come out, in times of what brightest() allows. A day of thin high cloud is a light sky.
  glare?:number,
  // How light open blue comes out in the picture, 0 to 255 of its blue. See skyLevel.
@@ -116,7 +118,7 @@ export function loadPlate(id:number){
 // The lowest third of some skies once more, twice as sharp (tools/assets/places/fine.py). A plate has eleven columns to a
 // degree and a lens of 40 degrees asks for forty, so a bank of cumulus over the trees was a smear. For the dome only: light
 // and reflections come from the plate. A minus is a mirrored one, like in skies.json.
-const fineOf:Record<number,string>={1:'kloofendal_48d_partly_cloudy',12:'kloofendal_48d_partly_cloudy',14:'-kloofendal_48d_partly_cloudy',5:'sunflowers',18:'-sunflowers',13:'kloppenheim_03',22:'farm_field',44:'kloppenheim_05',10:'kloofendal_38d_partly_cloudy',19:'-kloofendal_38d_partly_cloudy',45:'rosendal_plains_2',46:'clarens_midday'}
+const fineOf:Record<number,string>={1:'kloofendal_48d_partly_cloudy',12:'kloofendal_48d_partly_cloudy',14:'-kloofendal_48d_partly_cloudy',5:'sunflowers',18:'-sunflowers',13:'kloppenheim_03',22:'farm_field',44:'kloppenheim_05',10:'kloofendal_38d_partly_cloudy',19:'-kloofendal_38d_partly_cloudy',45:'rosendal_plains_2',46:'clarens_midday',47:'pansy_shell_bank',52:'autumn_field_high_cloud',49:'hay_bales',51:'horn-koppe_spring'}
 const fineTop=33.75/90,fines=new Map<string,Promise<HTMLImageElement|undefined>>()
 export function loadFine(id:number){
  const name=fineOf[id]?.replace('-','');if(!name||typeof Image==='undefined')return Promise.resolve(undefined)
@@ -125,6 +127,7 @@ export function loadFine(id:number){
 }
 // The full dome of a strong machine. It opens with the plate and takes the sharp picture when that is there.
 export function sharpen(mat:T.ShaderMaterial,p:Plate){
+ mat.defines={...mat.defines,MILD:''}
  if(!fineOf[p.id])return
  const blank=new T.DataTexture(new Uint8Array(4),1,1);blank.needsUpdate=true
  mat.defines={...mat.defines,FINE:''};const u=Object.assign(mat.uniforms,{fine:{value:blank as T.Texture},fineOn:{value:0},fineTurn:{value:fineOf[p.id][0]==='-'?-1:1}});let gone=false
@@ -141,7 +144,7 @@ export function sharpen(mat:T.ShaderMaterial,p:Plate){
 // zenith fixed with a continuous slope between them. Clear air can be pulled as far as it
 // takes. Clouds can not: under a sun at 74 degrees those of Mexico stood four times as high
 // over the horizon as in the photograph, and the sky was a curtain of smears.
-const cloudless=new Set([0,2,6,7,11,15,16,20,25,26,33,34,37]),pulled=1.6
+const cloudless=new Set([0,2,6,7,11,15,16,20,25,26,33,34,37,52]),pulled=1.6
 export function elevationBias(id:number,sun:T.Vector3){
  const a=Math.asin(clip(sun.clone().normalize().y,.02,.999))/(PI/2),b=(photographed[id]??45)/90,bias=(a/b-1)/(1-a)
  return cloudless.has(id)?bias:clip(bias,1/pulled-1,pulled-1)
@@ -198,7 +201,7 @@ export function horizonColour(p:Plate,gain:number,relief=1){
 // that is open for the ring made one white sheet of it, .99 of 1 over a third of the picture. A man at a camera has a
 // grey filter for that. The brightest cloud comes out as light as a white rail in the sun, and what is darker keeps its
 // form. Without a sun the sky itself is what lights the ring, and there it stays as it is.
-export const brightest=(sun:T.Vector3,rig:Rig)=>rig.sun<2?1e4:.38*(rig.sun*max(.25,sun.clone().normalize().y)+rig.sky)/PI
+export const brightest=(sun:T.Vector3,rig:Rig)=>rig.sun<2?1e4:(rig.white??.38)*(rig.sun*max(.25,sun.clone().normalize().y)+rig.sky)/PI
 
 // How many times the light of its plate a sky gets in the picture. In 1,632 photographs with open sky from five shows its
 // blue lies between 190 and 225 of 255, whether the air is pale or as deep as at noon in Rome, and clouds are white. A
@@ -269,14 +272,26 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
    uniform sampler2D fine;uniform float fineOn,fineTurn;
    #endif
    ${driftShader}
+   // Open blue changes so slowly that one step of eight bits is a stripe as wide as a hand in the picture. Where the sky round a
+   // point is all but the same it is the mean of four places nearby, each pixel with others of its own; clouds stay as they are.
+   #ifdef MILD
+   vec3 taken(sampler2D s,vec2 at){
+    vec3 a=texture2D(s,at).rgb;float n=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),w=6.2831853*n;
+    vec2 px=1./vec2(textureSize(s,0)),d=vec2(cos(w),sin(w))*(9.+17.*fract(n*7.3)),q=vec2(-d.y,d.x);d*=px;q*=px;
+    vec3 m=.25*(texture2D(s,at+d).rgb+texture2D(s,at-d).rgb+texture2D(s,at+q).rgb+texture2D(s,at-q).rgb),o=abs(m-a);
+    return mix(m,a,smoothstep(.007,.018,max(o.r,max(o.g,o.b))));
+   }
+   #else
+   vec3 taken(sampler2D s,vec2 at){return texture2D(s,at).rgb;}
+   #endif
    vec3 skyAt(vec3 d){
     float t=clamp(asin(clamp(d.y,0.,1.))/1.5707963,0.,1.);
     float e=t/(bias*(1.-t)+1.);
     float u=fract((atan(d.z,d.x)-azimuth)/6.2831853);
-    vec3 c=decode(texture2D(plate,vec2(u,max(.0008,e))).rgb);
+    vec3 c=decode(taken(plate,vec2(u,max(.0008,e))));
     #ifdef FINE
     float v=e*${(1/fineTop).toFixed(5)},near=fineOn*smoothstep(1.,.86,v);
-    if(near>0.)c=mix(c,decode(texture2D(fine,vec2(u*fineTurn,max(.0007,v))).rgb),near);
+    if(near>0.)c=mix(c,decode(taken(fine,vec2(u*fineTurn,max(.0007,v)))),near);
     #endif
     return c;
    }
@@ -289,8 +304,11 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
      float up_=asin(clamp(d.y,0.,1.))*57.29578,x_=fract((atan(d.z,d.x)-azimuth)/6.2831853)*64.-.5,k_=clear*.92*exp(-up_/11.);
      vec3 V=mix(texture2D(veil,vec2((floor(x_)+.5)/64.,.5)).rgb,texture2D(veil,vec2((floor(x_)+1.5)/64.,.5)).rgb,fract(x_)),q=max((c-V*k_)/(1.-k_),c*.6);
      // Light that came through so much air is yellow and rose in the plate. A cloud over the woods is white and grey.
-     float g_=dot(q,vec3(.2126,.7152,.0722)),blue_=smoothstep(1.15,1.6,q.b/max(q.r,.001));q=mix(q,vec3(.94,1.,1.125)*g_,(1.-blue_)*clear*.85*exp(-up_/16.));
-     c=mix(q,(even>0.?vec3(.885,1.,1.15):vec3(.97,1.,1.12))*dot(V,vec3(.2126,.7152,.0722))*1.22,clear*.9*(1.-smoothstep(0.,10.,up_)));
+     float g_=dot(q,vec3(.2126,.7152,.0722)),blue_=smoothstep(1.15,1.6,q.b/max(q.r,.001));q=mix(q,vec3(.93,1.,1.14)*g_,(1.-blue_)*clear*.85*exp(-up_/30.));
+     // The cloud banks far off keep their light and their shade: only what lies between them changes.
+     vec3 pale_=(even>0.?vec3(.885,1.,1.15):vec3(.88,1.,1.19))*dot(V,vec3(.2126,.7152,.0722))*1.22;c=mix(q,max(pale_+(q-V)*.62*smoothstep(0.,2.5,up_),pale_*.45),clear*.9*(1.-smoothstep(0.,10.,up_)));
+     // The plates were taken in dry mountain air. Over 282 rings the open sky has six to seven tenths as much red as blue, seldom less than half.
+     float y0=dot(c,vec3(.2126,.7152,.0722));c.g=max(c.g,mix(c.g,.5*(c.r+c.b),smoothstep(.62,.84,c.r/max(1e-5,c.b))));c.rg=max(c.rg,mix(c.rg,vec2(.30,.55)*c.b,.75));c*=y0/max(1e-5,dot(c,vec3(.2126,.7152,.0722)));
     }
     // Round the mean of a plate, one over pi: the ground gets the same light.
     c*=gain*shaped(c,relief);
@@ -298,6 +316,8 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
      // The blue of a film is milder than that of a plate: 47, 61 and 76 of a hundred in the middle of all photographs.
      c=mix(c,c.b*vec3(.36,.62,1.),.75*even*k_);}
     // A filter on the lens takes the glare out of clear blue air.
+    // Below nought: haze that takes the blue out of the sky, and leaves it mauve over dry land at dusk.
+    if(polar<0.)c=mix(c,dot(c,vec3(.2126,.7152,.0722))*${rig.dusk?'vec3(1.10,.95,1.12)':'vec3(1.)'},-polar);else
     c*=mix(vec3(1.),vec3(.46,.76,1.02),polar*clamp((c.b-c.r)/max(c.b,1e-4)*1.15,0.,1.));
     // And nothing of the sky is lighter than white cloth in the sun.
     {float y_=dot(c,vec3(.2126,.7152,.0722))/most;c/=sqrt(1.+y_*y_);}

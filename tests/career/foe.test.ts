@@ -10,7 +10,7 @@ import {rival} from '../../web/career/rival'
 import {calendar} from '../../content/season-plan'
 
 const said=new Map<string,number>();let gates=0,nods=0,nights=0,quiet=0,twice=0
-for(let seed=1;seed<=24;seed++){
+for(let seed=1;seed<=40;seed++){
  const c=K.found({name:'Robin Sample',team:'BEL',rider:1,look:2,horse:'Paperboat',hard:1,seed},60000,[],{}),m=blank();join(c,m)
  const d=desk(c,m),y=c.state!;let before=''
  for(const show of calendar(c.season)){

@@ -4,22 +4,6 @@ import {clip} from './mesh'
 import {spill} from './floodlights'
 import {castsLight,daylightAxis,mastShade} from './mast'
 
-// East stand in Athens, in metres. The fascia runs along world Z.
-// The sloping roof continues behind it beyond the playing surface.
-export const pressLip={centre:3,setback:9.14,height:17.24,span:61.09,rise:.255,depth:.26} as const
-function projectPavilion(){
- const sun=daylightAxis(0),dx=-sun.x/sun.y,dz=-sun.z/sun.y
- const {centre,setback,height,span,rise,depth}=pressLip
- const front=45+setback-depth/2+(height+rise/2)*dx
- const mid=centre+height*dz,half=(span+rise*Math.abs(dz))/2
- // The lookup controls both direct sun and diffuse fill. Use an
- // effective 1.2 degree half-angle for the combined transition, then
- // project its radius onto each axis of the horizontal field.
- const radius=height*sun.length()/sun.y*Math.tan(1.2*Math.PI/180)
- return {front,start:mid-half,end:mid+half,across:radius*Math.hypot(1,dx),along:radius*Math.hypot(1,dz)}
-}
-export const pavilionShadow=projectPavilion()
-
 // Diffuse light on the riding surface. Use world x,z throughout, with the
 // entrance at positive z. Athens, Aachen and Paris share each roof projection on
 // both the footing and the moving pair. Other venues keep vertex light.
@@ -39,13 +23,6 @@ export function arenaLight(site:number,night:boolean){
  if(scene==='glass')return palaceLight()
  if(night)return (x:number,z:number)=>spill(x,z)
  switch(scene){
-  case 'athens':{
-   const {front,start,end,across,along}=pavilionShadow
-   return (x:number,z:number)=>{
-    if(x<=front-across||z<=start-along||z>=end+along)return 1
-    return 1-.51*edge(.5+(x-front)/(2*across))*edge(.5+Math.min(z-start,end-z)/(2*along))
-   }
-  }
   case 'iron':return (x:number,z:number)=>1-.17*edge((-x-39.7)*.36)*edge((56-abs(z))/7)
   case 'villa':return (x:number,z:number)=>{
    const u=z+.33*(x+45)
@@ -64,21 +41,14 @@ export function arenaLight(site:number,night:boolean){
 // Use a soft edge so seat backs and heads straddling it stay coherent.
 export function seatLight(style:string,side:number,x:number,row:number,sun:{x:number,y:number,z:number},night:boolean){
  if(night||castsLight())return 1
- const long=side%2===1,press=style==='athens'&&side===3
- const roof=press?16.63:long&&style==='iron'?14.1:0
+ const roof=side%2===1&&style==='iron'?14.1:0
  if(!roof)return 1
  const height=2.52+.386*row
  const sign=side===3?1:-1
  const t=(roof-height)/sun.y
  const u=x+t*sign*sun.z,depth=4+.84*row+t*sign*sun.x
- const half=press?30.5:60,centre=press?pressLip.centre:0
- const edge=clip((half-Math.abs(u-centre)+.95)/1.9)
- const front=press?9.1:1.5
- const back=press?26.7:20.5
- const cover=edge*clip((depth-front+1.2)/2.4)*clip((back-depth+1.2)/2.4)
- // The glazing and solid wall also shelter rows behind the roof lip.
- const wall=press?clip((depth-back+1.2)/2.4)*edge:0
- return 1-(style==='iron'?.39:.62)*Math.min(1,cover+wall)
+ const edge=clip((60-Math.abs(u)+.95)/1.9)
+ return 1-.39*edge*clip((depth-.3)/2.4)*clip((21.7-depth)/2.4)
 }
 
 // Irradiance on the two Athens long stands. x runs along a stand, in

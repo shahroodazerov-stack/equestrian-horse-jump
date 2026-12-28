@@ -77,10 +77,6 @@ npx --no-install tsx tests/fence-contact.ts
 npx --no-install tsx tests/floodlights.ts
 npx --no-install tsx tests/crosslight.ts
 npx --no-install tsx tests/wings.ts
-npx --no-install tsx tests/ground-line.ts
-npx --no-install tsx tests/hunt-gate.ts
-npx --no-install tsx tests/laurel.ts
-npx --no-install tsx tests/aegean.ts
 npx --no-install tsx tests/daylight.ts
 npx --no-install tsx tests/gallery-shade.ts
 npx --no-install tsx tests/airlight.ts
@@ -143,7 +139,7 @@ npx --no-install tsx tests/combination-pose.ts
 npx --no-install tsx tests/tail-challenge.ts
 npx --no-install tsx tests/tail-flight.ts
 npx --no-install tsx tests/fore-change.ts
-npx --no-install tsx tests/athens-soil.ts
+npx --no-install tsx tests/bank-grass.ts
 npx --no-install tsx tests/hock-profile.ts
 npx --no-install tsx tests/hock-room.ts
 npx --no-install tsx tests/pelvis.ts

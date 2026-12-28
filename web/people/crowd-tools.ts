@@ -73,7 +73,7 @@ function shapes():Record<Kind,T.BufferGeometry>{
  return {rake:rake(ash,.76,16,steel),rake2:rake(steel,.62,13,0x31564a),short:short(),long:long(),legs:legs(),camera:camera(),shoulder:shoulder(),radio:radio()}
 }
 // Which of them somebody holds. A thing that lies across the hands stands on its own along the first axis.
-const heldBy=(g:Guest):Kind|undefined=>{const q=g.phase*6.17%1;switch(g.does){case 'leans':return q<.6?'rake':'rake2';case 'snaps':return q<.45?'long':'short';case 'low':return q<.75?'long':'short';case 'tripod':return 'camera';case 'shoulder':return 'shoulder';case 'radio':return 'radio'}}
+const heldBy=(g:Guest):Kind|undefined=>{const q=g.phase*6.17%1;switch(g.does){case 'leans':case 'rakes':return q<.6?'rake':'rake2';case 'snaps':return q<.45?'long':'short';case 'low':return q<.75?'long':'short';case 'tripod':return 'camera';case 'shoulder':return 'shoulder';case 'radio':return 'radio'}}
 export function tools(crew:readonly Guest[],of:(g:Guest,to:Tool)=>boolean){
  const hold=crew.map(g=>({g,kind:heldBy(g)})).filter((h):h is {g:Guest,kind:Kind}=>!!h.kind);if(!hold.length)return
  const all=shapes(),used=kinds.filter(k=>hold.some(h=>h.kind===k||k==='legs'&&h.kind==='camera')),count=hold.length+hold.filter(h=>h.kind==='camera').length

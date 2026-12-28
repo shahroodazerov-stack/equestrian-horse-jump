@@ -4,7 +4,8 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import * as T from 'three'
-import {visit,coursesAt} from '../content/circuit'
+import {visit} from '../content/circuit'
+import {fieldCourses} from './field-courses'
 import {xc} from '../content/courses'
 import {Run} from '../web/run'
 import {empty} from '../web/sim'
@@ -44,7 +45,7 @@ const field=!!Number(process.env.FIELD)
 const course=field?{...JSON.parse(readFileSync('tests/traces/xc.json','utf8')),c:xc,version:21}:undefined
 const scene=await mare(low)
 for(const m of (process.env.MOUNTS||(field?'0':'0,1')).split(',').map(Number)){
- const c=field?xc:visit(coursesAt(0)[3],0,m,false)
+ const c=field?xc:visit(fieldCourses(0)[3],0,m,false)
  let run=new Run(wasm,c,0,course?.help??0,0,0,course)
  const actor=pair(scene,m%3,c.mode,low,c)
  const {points,strip}=actor.spare!,p=strip.geometry.attributes.position

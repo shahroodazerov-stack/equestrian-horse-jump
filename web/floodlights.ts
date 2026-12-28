@@ -106,33 +106,3 @@ export function lightBank(scene:T.Scene,tower:T.Object3D,x:number,z:number,level
  flare.position.copy(frame.localToWorld(V(0,0,1.49)))
  scene.add(flare)
 }
-
-// A turned silver face, gilt lip and a pressed olive sprig. The curved
-// surfaces of the leaves catch glints separately from the satin field. Duplicate the face on the landing side for reverse views.
-export function relief(local:T.Object3D,x:number,low:boolean,bronze=false){
- const plate=group(local,x,.9,.1)
- plate.name='Olive relief'
- const gilt=new T.MeshStandardMaterial({color:bronze?0xffe294:0xf7bf58,roughness:.31,metalness:.51})
- const silver=new T.MeshStandardMaterial({color:bronze?0xd7a248:0xdde4eb,roughness:.36,metalness:.53})
- const n=low?24:56
- const turn=(profile:number[][],mat:T.Material)=>{
-  const geo=new T.LatheGeometry(profile.map(([r,h])=>new T.Vector2(r,h)),n)
-  mesh(plate,geo,mat).rotation.x=Math.PI/2
- }
- turn([[.317,-.087],[.337,-.109],[.38,-.11],[.402,-.102],[.421,-.083],[.421,.026],[.412,.045],[.39,.061],[.34,.061],[.318,.039]],gilt)
- for(const sign of [-1,1]){
-  const face=group(plate,0,0,-.024)
-  face.rotation.y=sign<0?Math.PI:0
-  mesh(face,new T.LatheGeometry([[.34,.052],[.313,.078],[.275,.079],[.19,.088],[.075,.105],[0,.106]].map(([r,h])=>new T.Vector2(r,h)),n),silver).rotation.x=Math.PI/2
-  mesh(face,new T.TorusGeometry(.367,.011,low?4:7,n),silver,0,0,.088)
-  const stem=[[-.149,-.227,.09],[-.049,-.136,.107],[-.007,-.028,.113],[.012,.092,.109],[.062,.19,.098]]
-  mesh(face,new T.TubeGeometry(new T.CatmullRomCurve3(stem.map(v=>V(...v))),12,.012,5),gilt)
-  for(const [a,b,c,d] of [[-.098,-.174,-.238,-.094],[-.066,-.147,.122,-.173],[-.03,-.08,-.207,.044],[-.014,-.036,.211,-.058],[.005,.042,-.112,.194],[.018,.088,.202,.089],[.032,.131,.104,.254]]){
-   const angle=Math.atan2(d-b,c-a),len=Math.hypot(c-a,d-b)
-   const leaf=mesh(face,new T.SphereGeometry(1,low?6:10,low?4:6),gilt,(a+c)/2,(b+d)/2,.113)
-   leaf.scale.set(len*.563,.042,.026);leaf.rotation.set(0,.12,angle,'ZYX')
-  }
- }
- bake(plate)
- return plate
-}

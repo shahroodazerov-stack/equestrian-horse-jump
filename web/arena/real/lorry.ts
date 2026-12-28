@@ -3,6 +3,10 @@ import {M,painted,type Craft,type P2} from '../fences-craft'
 import {arc,baluster,cos,feet,max,min,PI,round,sin,type Job} from '../fences-parts'
 import {badge,letter,type Sponsor} from '../sponsors'
 import {west} from './lorry-west'
+import {floor,french,pictures,type French} from '../versailles-fences'
+import {chantilly,floor as ground,pictures as drawn,type Domaine} from '../chantilly-fences'
+import {floor as shore,labaule,pictures as painted_,type Baulois} from '../labaule-fences'
+import {maas,pictures as harbour,quay,type Maas} from '../rotterdam-fences'
 import {lorries,type Form,type Lot} from './lots'
 import {grassForms} from './wings-grass'
 
@@ -11,7 +15,7 @@ type Pen=CanvasRenderingContext2D
 // ---- the sheet of names: a square one with the figure over the name and a long one for each lot, as the painter
 // of signs has them. Cells in eighths, for artwork() in fences-paint.ts.
 export function lettering(site:number):Record<string,[number,number,number,number,(c:Pen,r:()=>number,w:number,h:number)=>void]>|undefined{
- const list=lorries[site];if(!list)return
+ const list=lorries[site];if(!list)return;if(site===11)return pictures;if(site===12)return drawn;if(site===13)return painted_;if(site===17)return harbour
  const done=new Map<string,number>(),out:ReturnType<typeof lettering>={}
  for(const l of list){
   if(done.has(l.name))continue
@@ -32,6 +36,7 @@ const turned=(k:Craft)=>k.m.determinant()<0
 const sign=(k:Craft,pic:Pic,l:Lot,x:number,y:number,z:number,s:number,part?:readonly [number,number,number,number],w=s,h=s)=>{const m=M('paint',0xffffff,{art:pic('mark '+l.name,part) as [number,number,number,number],rough:.4,wear:.05});for(const q of [z,-z])k.in(x,y,q,()=>k.face(m,0,0,0,w,h),{ry:q<0?PI:0,flip:turned(k)})}
 const round_=(x0:number,x1:number,y0:number,top:number,n:number):P2[]=>{const r=(x1-x0)/2;return [[x0,y0],[x1,y0],...arc((x0+x1)/2,top-r,r,r,0,PI,n)]}
 export const forms:Record<Form,Wing>={...grassForms,...west,
+ ...Object.fromEntries(Object.entries({...french,...chantilly,...labaule,...maas}).map(([n,f])=>[n,((j,_,seed,pic)=>f(j,seed,pic)) as Wing])) as Record<French|Domaine|Baulois|Maas,Wing>,
  tomb({k,H},l,seed,pic){
   const n=k.low?8:18,W=.43,e=coat(l.edge),b=coat(l.body)
   for(const [x,z,h] of [[.27,.03,H-.03],[.725,-.05,H-.05-.02*(seed%2)]] as const){
@@ -92,6 +97,7 @@ const strokes:Record<string,P2[][]>={V:[[[0,1],[.5,0],[1,1]]],I:[[[.5,0],[.5,1]]
 export function board(j:Job,l:Lot,pic:Pic){
  const {k,w,F}=j,h=min(F,.62),b=coat(l.paper??l.body),e=coat(l.edge),z=.03
  if(l.wing==='arch'){aqueduct(j,l,F);return}
+ if(l.wing in french&&floor(l.wing as French,j,pic)||l.wing in chantilly&&ground(l.wing as Domaine,j,pic)||l.wing in labaule&&shore(l.wing as Baulois,j,pic)||l.wing in maas&&quay(l.wing as Maas,j,pic))return
  k.box(b,0,.03+(h-.03)/2,z,2*w-.02,h-.03,.05,{b:.004});for(const y of [.045,h-.014])k.box(e,0,y,z,2*w-.02,.028,.062,{b:.003});for(const x of [-w+.45,w-.45])k.box(wood(),x,.02,z,.07,.04,.46,{b:.006})
  if(h>.2){const H=min(h-.09,.30),m=M('paint',0xffffff,{art:pic('line '+l.name) as [number,number,number,number],rough:.4,wear:.05});for(const s of [1,-1])k.face(m,0,(h+.03)/2,z+s*.0262,H*4,H,s<0?{ry:PI}:{})}
 }

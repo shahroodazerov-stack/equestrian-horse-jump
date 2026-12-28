@@ -44,7 +44,9 @@ export function recast(c:Course|undefined,list:Guest[],jobs:Guest[],has:(g:Guest
   if(g.does==='radio'){take(g,ask(g,smart,own).scan,{wears:sun?['glasses','badge']:['badge'],mane:maneOf('eric',part(own*23.3))});return}
   if(g.job==='hand'||g.job==='crew'){
    if(own<(crew?.caps??.62)&&!roof)wears.push('cap');if(sun&&q<.55)wears.push('glasses');if(part(own*5.7)<.45)wears.push('radio');if(part(own*3.1)<(crew?.passes??.2))wears.push('badge');if(part(own*9.7)<.12)wears.push('headset')
-   const s=ask(g,cool>1.6||own>.16?afoot.filter(s=>s!=='sophia'&&(cool<=1.6||s!=='shorts')):afoot,own).scan
+   const {scan:s,far}=ask(g,cool>1.6||own>.16?afoot.filter(s=>s!=='sophia'&&(cool<=1.6||s!=='shorts')):afoot,own)
+   // Four men wait in one corner and there are only three of these: the fourth is somebody else in the same shirt (crowd-public.ts).
+   if(far<14&&!g.has){g.twin=true;g.cloth=crew?.top??g.cloth;g.legs=crew?.legs;return}
    if(g.job==='hand')g.does??=([undefined,'behind','pockets','pocket','hips','behind',undefined] as const)[floor(part(own*47.3)*7)]
    take(g,s,{cloth:crew?.top??g.cloth,alt:s==='shorts'?crew?.legs:crew?.legs??[denim,khaki,ink,denim,stone][floor(q*5)],wears,mane:maneOf(s,part(own*23.3)),hat:crew?.cap??[g.cloth,g.cloth]})
   }else if(g.job==='groom'&&g.has!=='case')take(g,ask(g,cool>1.6?['manuel','sophia']:['sophia','nathan'],own).scan,{cloth:[navy,olive,0x7a2f34,0x39465a][floor(q*4)],wears:own<.4&&!roof?['cap']:[],hat:[navy,navy]})

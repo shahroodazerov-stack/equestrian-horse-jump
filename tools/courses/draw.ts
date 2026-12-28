@@ -94,6 +94,23 @@ const asked:Record<string,Asked>={
  masters125:{door:18,ways:{1:[26,30],7:[56,62]}},
  gp125m:{door:-10,ways:{1:[26,30],4:[56,62]}},
  challenge125:{door:6,ways:{1:[26,30],8:[56,62]}},
+ masters324:{door:16,first:[18,26],ways:{4:[26,31]}},
+ gp324m:{door:-8},
+ challenge324:{door:6},
+ masters300:{door:12,first:[20,30],ways:{3:[26,31],6:[56,64]}},
+ gp300m:{door:-12,ways:{1:[26,31],3:[56,64]}},
+ challenge300:{door:2,ways:{4:[26,31],7:[56,64]}},
+ masters326:{door:18,first:[20,30],ways:{4:[26,31],6:[56,64]}},
+ gp326m:{door:-10,ways:{1:[26,31],5:[56,64]}},
+ challenge326:{door:4,ways:{2:[26,31],7:[54,64]}},
+ masters325:{door:20,first:[18,26],ways:{1:[26,30],7:[56,64]}},
+ gp325m:{door:-8,ways:{1:[26,30],4:[56,62]}},
+ challenge325:{door:4,ways:{1:[26,30],8:[56,62]}},
+ masters327:{door:12,first:[18,30],ways:{4:[26,31]}},
+ gp327m:{door:-12,first:[18,30]},
+ gp327s:{door:-12},
+ masters327s:{door:-12},
+ challenge327:{door:4,first:[18,30]},
  masters126:{door:-22,ways:{1:[56,62],2:[26,30],4:[56,62],6:[56,62]}},
  gp126m:{door:8,ways:{2:[56,62],3:[26,30],5:[56,62]}},
  challenge126:{door:22,ways:{2:[56,62],4:[26,30],5:[56,62],7:[56,62]}},
@@ -178,7 +195,7 @@ export function hands(c:Course){let right=0,left=0;for(let i=2;i<c.route.length;
 export function judge(c:Course,d:Design,p:Drawn,site:number,target:number,every=.45,begun=false):Look{
  const ring=drawnFor(d.id),{north,outline}=ringOf(d.id),free=!!outline,why:Record<string,number>={},{wing,once,clear,apart,slim}=closeness(d),bow=roomOf(d).curve[0]+roomOf(d).curve[1],add=(k:string,v:number)=>{if(v>0)why[k]=(why[k]??0)+v}
  const route=c.route,count=route.length,X=new Float64Array(count),Y=new Float64Array(count);let rail=0
- for(let i=0;i<count;i++){const x=X[i]=route[i][0],y=Y[i]=route[i][1];rail+=beyond(d.id,x,y,3.4,55)+(ring?.outline?max(0,4.4-roomAt(ring,x,-y)):0)}
+ for(let i=0;i<count;i++){const x=X[i]=route[i][0],y=Y[i]=route[i][1];rail+=beyond(d.id,x,y,3.4,55)}
  add('rail',60*every*rail)
  const at=indexOf(c),f=c.g.slice(1,-1)
  f.forEach((g,i)=>{

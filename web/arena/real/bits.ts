@@ -1,15 +1,16 @@
-// Small parts that more than one of the real rings needs.
-import type {Corner} from '../../../content/small'
-import {lamp} from '../../bulbs'
+// Small things that stand round every ring: lamps, chairs, parasols, lettering, a front between two points, green in tubs,
+// steel barriers, lorries.
 import type {Body,P3} from '../body'
-import {Face} from '../joinery'
-import {lot,washed} from '../lived'
-import {P,type Work} from '../parts'
-import {paint} from '../surfaces'
-import {nation} from './hung'
+import type {Corner} from '../../../content/small'
 import type {Stage} from './stage'
+import {Face} from '../joinery'
+import {P,type Work} from '../parts'
+import {lamp} from '../../bulbs'
+import {lot,washed} from '../lived'
+import {nation} from './hung'
+import {paint} from '../surfaces'
 import {stamp,type At} from './works'
-const {sin,cos,PI,hypot,atan2,max,round,floor}=Math
+const {PI,atan2,cos,floor,hypot,max,round,sin}=Math
 // A lamp under a roof: it burns in the evening and is a grey box by day.
 export const glow=(s:Stage,k:Work,x:number,y:number,z:number,w:number,h:number,d:number)=>{s.night||s.evening?lamp(k.glass,x,y,z,w,h,d):k.b.slab(paint('fibre',0xdfe2df),x,y,z,w,h,d,'t')}
 // A cloth on a pole, blown out to one side.
@@ -35,7 +36,8 @@ const glyphs:Record<string,string>={
 }
 export const lettered=(c:string,u:number,v:number)=>{if(u<0||u>=1||v<0||v>=1)return false;return glyphs[c].split(' ')[Math.floor((1-v)*11.999)][Math.floor(u*8)]==='1'}
 export type {Body}
-// Small things that stand round every ring: a front between two points, green in tubs, steel barriers, lorries.
+
+
 const steel=()=>paint('zinc',0xaeb4b6),dark=()=>paint('steel',0x1b1d20)
 // A front from a to c, with the ring on its side `o`: left end first, as seen from the ring's side.
 export const facing=(b:Body,a:Corner,c:Corner,y=0,back=0)=>{const yaw=atan2(-(c[1]-a[1]),c[0]-a[0]);return {f:new Face(b,a[0]-back*sin(yaw),y,a[1]-back*cos(yaw),yaw),L:hypot(c[0]-a[0],c[1]-a[1]),yaw}}

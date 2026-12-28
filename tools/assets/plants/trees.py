@@ -303,16 +303,6 @@ def palm(k):
     return t
 
 
-def gum(k):
-    """Eucalyptus: pale, smooth limbs with open, drooping olive-grey leaves."""
-    r = rng(170 + k); t = Tree(); frame = Scan('jacaranda_tree')['']; size, squash = [(.78, (.80, 1.42, .80)), (.70, (1.0, 1.22, .95))][k]; pale = [dict(p, tex=np.dstack([np.clip(p['tex'][..., :3].mean(2, keepdims=True) * 2.6 * np.array([1.06, 1, .88]), 0, .72), p['tex'][..., 3:]]).astype('f4')) for p in frame if not p['leaf']]; t.add(pale, size=size, squash=squash)
-    twigs = max(pale, key=lambda p: len(p['f']))['v'] * size * np.array(squash); twigs = twigs[twigs[:, 1] > 5.4]; at = [twigs[r.integers(len(twigs))]]
-    while len(at) < 40: c = twigs[r.integers(len(twigs), size=60)]; at.append(c[np.linalg.norm(c[:, None] - np.array(at)[None], axis=2).min(1).argmax()])
-    leafy = [[p for p in Scan(n)[''] if p['leaf']] for n in ('island_tree_01', 'island_tree_02')]
-    for i, c in enumerate(at): t.add(leafy[i % 2], c - [0, 1.7, 0], .50 + .22 * r.random(), turn(r.random() * 6.28, (r.random() - .5) * .9, (r.random() - .5) * .9), np.array([.88, .86, 1.22]) * (.85 + .3 * r.random()), squash=(.9, 1.1, .9))
-    return t
-
-
 def birch(k):
     """A slender crown on a white stem."""
     r = rng(190 + k); t = Tree(); white = np.ones((256, 128, 4), 'f4'); n = r.random((256, 1)) < .10; marks = np.where(n & (r.random((256, 128)) < .6), .07, .56 + .06 * r.normal(size=(256, 128))); white[..., :3] = np.clip(marks, .03, .75)[..., None] * [1, .98, .93]; H = 12.5
@@ -412,7 +402,7 @@ SPECIMENS = {
     'macro0': lambda: macrocarpa(0), 'macro1': lambda: macrocarpa(1), 'macro2': lambda: macrocarpa(2), 'norfolk0': lambda: norfolk(0), 'norfolk1': lambda: norfolk(1),
     'fir0': lambda: whole('fir_tree_01', 'a', (.85, .95, .85)).centre(), 'fir1': lambda: whole('fir_tree_01', 'b', (.85, .95, .85)).centre(), 'pine0': lambda: whole('pine_tree_01', 'a').centre(),
     'bush0': lambda: whole('didelta_spinosa', 'large', (.55, .72, .7)).centre(), 'bush1': lambda: whole('searsia_lucida', 'a').centre(), 'bush2': lambda: whole('searsia_burchellii', 'medium').centre(), 'small0': lambda: whole('tree_small_02'),
-    'palm0': lambda: palm(0), 'palm1': lambda: palm(1), 'palm2': lambda: palm(2), 'gum0': lambda: gum(0), 'gum1': lambda: gum(1), 'birch0': lambda: birch(0),
+    'palm0': lambda: palm(0), 'palm1': lambda: palm(1), 'palm2': lambda: palm(2), 'birch0': lambda: birch(0),
     'blossom0': lambda: seasonal(0, 300, (pink, shell, pink), .62, (1.12, .92, 1.12), 72, .62, .05, (.62, .55, .55)), 'blossom1': lambda: seasonal(1, 301, (shell, pink, rose), .52, (1., 1.05, 1.), 60, .56, .05, (.62, .55, .55)),
     'maple0': lambda: seasonal(0, 310, (scarlet, amber, rust), .56, (1., 1.05, 1.), 62), 'beech0': lambda: seasonal(0, 311, (gold, amber, gold), .70, (.95, 1.12, .95), 72), 'beech1': lambda: seasonal(1, 312, (rust, amber, moss), .74, (1.05, .98, 1.05), 72), 'oak0': lambda: seasonal(2, 313, (moss, gold, moss), .72, (1.1, .9, 1.1), 72),
     'giant0': lambda: giant(0), 'giant1': lambda: giant(1), 'thicket0': lambda: thicket(0), 'thicket1': lambda: thicket(1), 'banana0': lambda: banana(0), 'banana1': lambda: banana(1), 'treefern0': lambda: treefern(0), 'bamboo0': lambda: bamboo(0)}

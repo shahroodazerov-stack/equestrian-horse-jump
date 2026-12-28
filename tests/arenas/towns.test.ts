@@ -1,16 +1,15 @@
-// The towns behind the rings of Sydney and Doha: numbers, places, prices. A tower
-// stands on land and in nobody else's, a ferry keeps to the water, and it is the same town each time.
+// The town behind the ring of Doha: numbers, places, prices. A tower stands
+// in nobody else's, and it is the same town each time.
 import assert from 'node:assert/strict'
 import {settings} from '../../web/arena/places'
 import {ways} from '../../web/skyline/facade'
 import type {Kit} from '../../web/skyline/kit'
 import {plan as doha} from '../../web/skyline/doha'
-import * as sydney from '../../web/skyline/sydney'
 type XZ=[number,number]
 const {hypot,max,min,atan2,PI}=Math
 const apart=(a:XZ[],b:XZ[],by:number)=>[a,b].some(q=>q.some((p,i)=>{const t=q[(i+1)%q.length],nx=t[1]-p[1],nz=p[0]-t[0],l=hypot(nx,nz),on=(o:XZ[])=>o.map(v=>(v[0]*nx+v[1]*nz)/l),[u,v]=[on(a),on(b)];return max(...u)<min(...v)+by||max(...v)<min(...u)+by}))
 // The most triangles on Cinematic and on Performance, the fewest houses, how near the first may stand.
-const towns:[string,(low:boolean)=>Kit,number,number,number,number][]=[['sydney',sydney.plan,40000,9000,45,280],['doha',doha,30000,8000,35,700]]
+const towns:[string,(low:boolean)=>Kit,number,number,number,number][]=[['doha',doha,30000,8000,35,700]]
 for(const [name,plan,most,least,houses,near] of towns){
  assert.equal(settings[name].land?.city,plan,`${name} has its town`)
  for(const low of [false,true]){
@@ -24,12 +23,8 @@ for(const [name,plan,most,least,houses,near] of towns){
  for(const f of k.feet)for(const [x,z] of f.c)assert(hypot(x,z)>near,`${f.name} in ${name} is ${hypot(x,z).toFixed()} m from the ring`)
  for(const [i,f] of k.feet.entries())for(const g of k.feet.slice(0,i))assert(apart(f.c,g.c,.3),`${f.name} stands in ${g.name} in ${name}`)
 }
-// The harbour: only the sheds on their piles stand in the water, and no boat leaves it.
-{const k=sydney.plan(false)
- for(const f of k.feet)if(!f.name.startsWith('wharf'))for(const [x,z] of f.c)assert(sydney.dry(x,z),`${f.name} stands in the harbour at ${x.toFixed()}, ${z.toFixed()}`)
- for(const [x,y,z,,dx,,dz] of k.movers)if(y<20)for(let u=0;u<=1;u+=.02){const p=[x+dx*u,z+dz*u];assert(!sydney.dry(p[0],p[1]),`a boat runs ashore at ${p[0].toFixed()}, ${p[1].toFixed()}`);assert(hypot(p[0],p[1])>230,'a boat in the ring')}}
 // On dry land the hills of the place stay. No two of the tall ones in Doha stand next to each other in one height.
-assert(doha(true).plain&&!sydney.plan(true).plain)
+assert(doha(true).plain)
 {const top=Array(70).fill(0);for(const s of doha(false).solids)for(const p of s.c){const d=Math.round(atan2(p[0],-p[2])*180/PI)+25;if(d>=0&&d<70)top[d]=max(top[d],atan2(s.y1,hypot(p[0],p[2]))*180/PI)}
  const peaks=top.filter((v,i)=>i&&i<69&&v>=top[i-1]&&v>=top[i+1]&&v>9).length;assert(peaks>=5,`${peaks} peaks over the roof in Doha`)}
 console.log('towns ok: '+towns.map(([n,p])=>`${n} ${Math.round(p(false).i.length/3000)} k and ${Math.round(p(true).i.length/3000)} k`).join(', '))

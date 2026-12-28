@@ -2,7 +2,7 @@
 // scale. Bars are fences, two bars an oxer, with the red flag on the right.
 // Over it lies the line that was ridden, in three inks for the pace.
 import type {Course,Gate} from '../../content/courses'
-import {floorOf} from '../../content/small'
+import {drawnFor,floorOf} from '../../content/small'
 import {inkOf,nameOf,type Ink} from './account'
 import type {Point} from './trace'
 import {tr} from '../../content/text'
@@ -10,9 +10,10 @@ export type Fell='down'|'stop'|'shook'
 export type Label={index:number,text:string,x:number,y:number,w:number,h:number}
 type Box={px:(x:number)=>number,py:(y:number)=>number,scale:number,w:number,h:number,arena:boolean}
 // The frame of an arena is the arena itself, 90 by 120 metres. A smaller one lies in
-// the middle of a frame of the same shape. Open country fits its own loop.
+// the middle of a frame of the same shape. A plan that is looked at before anyone went there knows its
+// ring by its name. Open country fits its own loop.
 export function frame(c:Course,width:number):Box{
- if(c.mode!==2){const f=floorOf(c),long=(f.north+f.south)/2+1,a=Math.max(f.half+1,.75*long),b=Math.max(long,(f.half+1)/.75),scale=width/(2*a);return {scale,w:width,h:2*b*scale,arena:true,px:x=>(x+a)*scale,py:y=>((f.north-f.south)/2+b-y)*scale}}
+ if(c.mode!==2){const f=!c.circuit&&drawnFor(c.id)||floorOf(c),long=(f.north+f.south)/2+1,a=Math.max(f.half+1,.75*long),b=Math.max(long,(f.half+1)/.75),scale=width/(2*a);return {scale,w:width,h:2*b*scale,arena:true,px:x=>(x+a)*scale,py:y=>((f.north-f.south)/2+b-y)*scale}}
  const xs=[...c.route.map(p=>p[0]),...c.g.map(g=>g.p[0])],ys=[...c.route.map(p=>p[1]),...c.g.map(g=>g.p[1])]
  const l=Math.min(...xs),b=Math.min(...ys),across=Math.max(...xs)-l,up=Math.max(...ys)-b,m=.06*Math.max(across,up),scale=width/(across+2*m)
  return {scale,w:width,h:(up+2*m)*scale,arena:false,px:x=>(x-l+m)*scale,py:y=>(b+up+m-y)*scale}

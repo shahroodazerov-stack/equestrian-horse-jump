@@ -2,7 +2,7 @@
 // national class and a five-star Grand Prix can share a ground plan: the
 // builder raises the cups and shortens the time allowed.
 import {arc,gate,line,length,type Course,type Gate,type P} from './courses'
-import {asLaid,laneOf,barsUp,drawnFor,planned} from './small'
+import {asLaid,laneOf,drawnFor} from './small'
 import {respaced,whole} from './distances'
 import {cut,cutBefore,shortened} from './jumpoff'
 import {hasSunday,sunday,sundayBefore} from './sunday'

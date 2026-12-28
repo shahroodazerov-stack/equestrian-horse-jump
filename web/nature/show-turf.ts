@@ -28,7 +28,7 @@ export type Turf={green:[number,number,number],pale:[number,number,number],dry:n
 const row=(green:[number,number,number],pale:[number,number,number],dry:number,nap:number,gang:number,lumps:number,cross:number,worn:number):Turf=>({green,pale,dry,nap,gang,lumps,cross,worn})
 const plots:Record<string,Turf>={
  //              green              pale              dry  nap  gang lump cross worn
- athens:    row([.114,.173,.060],[.192,.200,.094],.36,.17,.20,.34,.10,.70),
+ athens:    row([.106,.172,.046],[.140,.188,.060],.06,.05,.09,.045,.025,.16),
  aachen:    row([.088,.156,.045],[.136,.182,.062],.16,.20,.50,.14,.12,.60),
  calgary:   row([.078,.150,.050],[.116,.176,.064],.07,.29,.34,.18,.16,.55),
  dublin:    row([.078,.150,.041],[.114,.174,.052],.05,.19,.30,.19,.16,.55),
@@ -187,6 +187,7 @@ export const turfShader=`
   // yellow-green; with the sun in one's back it is flat and greyer.
   float against=clamp(-1.25*dot(eye.xy,turfSun.xy),-1.,1.);
   if(turfHalf.w>1.5)side-=.115*ringsAt(at);
+  if(turfHalf.w>1.5)side-=.19*ringsAt(at);
   return (vec3(1.)-side*vec3(1.12,.94,.98))*mix(vec3(1.),vec3(1.10,.96,.72),.55*layTurn)*mix(vec3(1.),against>0.?vec3(1.34,1.22,.78):vec3(.95,.96,1.05),abs(against));
  }
  // The colour of the sward. ring is the map of the ring over its paint: how light

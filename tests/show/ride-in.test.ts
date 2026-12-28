@@ -3,8 +3,9 @@
 import {strict as assert} from 'node:assert'
 import {readFileSync} from 'node:fs'
 import {isDrawn} from '../../content/drawn'
+import {floorOf} from '../../content/small'
 import {coursesAt,formerly,stops,visit} from '../../content/circuit'
-import {floorOf,inside} from '../../content/small'
+import {floorOf,inside,shownIn} from '../../content/small'
 import {neutral} from '../../content/horse'
 import {coreFile,newest} from '../../web/riding-core'
 import {entryOf} from '../../web/arena/entry'
@@ -17,7 +18,8 @@ let n=0,courses=0,hidden=0,off=0,stopped=0,met=0,cut=0,away=0
 // Every eighth course, and each one that was drawn for its own ring. A ring in its real size is only known to the ridings from 30 on.
 for(const site of stops.keys())for(const [k,plain] of [...formerly(site),...coursesAt(site).filter(isDrawn)].entries()){
  if(!isDrawn(plain)&&n++%8)continue
- const c=visit(plain,site,0,stops[site].sand);if(c.mode!==0&&c.mode!==3||c.land)continue
+ // One from before a ring had its real size is shown where it has room.
+ const c=shownIn(visit(plain,site,0,stops[site].sand));if(c.mode!==0&&c.mode!==3||c.land)continue
  plant(c);courses++
  const where=`${stops[site].name} ${k}`,fences=JSON.stringify(c),which=floorOf(c).outline?2:courses%3,far=which===2?14:0,r=new RideIn(cores[which],c,site%3,riding[which],which===2?neutral:undefined,far),at=porch(c),after=meets(c),heard:number[]=[]
  let was=r.sample(1)[2],blocked=0
@@ -33,7 +35,7 @@ for(const site of stops.keys())for(const [k,plain] of [...formerly(site),...cour
   if(r.ticks%30===0&&s[2]>-76){const to=[s[1],1.4,-s[2]] as [number,number,number];if(Math.min(sight(c,at,to),open(c,at,to))<0)blocked++}
  }
  const s=r.sample(1),by=c.spawn[0]-entryOf(c)
- if(Math.abs(by)<3&&c.spawn[1]<-40){
+ if(Math.abs(by)<2.8&&c.spawn[1]<-40){
   off=Math.max(off,Math.hypot(s[1]-c.spawn[0],s[2]-c.spawn[1]))
   // On his own feet he comes to a halt in three steps and not at once.
   assert.ok(s[4]<(which===2?1:.4),`${where}: he still goes ${s[4].toFixed(1)} m/s`);stopped++

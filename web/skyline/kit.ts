@@ -30,6 +30,8 @@ export class Kit{
  ahead?:number
  // A town on dry land that is only a part of the view: the hills and the sky of the place stay as they are.
  plain=false
+ // By day: how far haze makes one white lamp of the sky, 0 to 1.
+ mist=0
  // It stands behind the beach and not beyond the water, so the water does not show it, and out there is nothing but the water.
  dry=false
  // How much of the usual haze lies before it: 1 as at sea, less on a clear day.

@@ -33,6 +33,8 @@ export type Guest=Person&{sheet:'seated'|'standing'|'rail',cloth:number,mirror:b
  scan?:ScanName,wears?:Wear[],hat?:[number,number],hatted?:boolean,mane?:number,has?:'case'|'cooler'|'talk'|'seat',
  // One of the public near by (crowd-public.ts): what is dyed of the clothes they were photographed in, and the colour that is
  // seen from afar. `pair` are the two of a card for two.
+ // `twin`: at work beside somebody with the same face, so one of the public takes the place, in the shirt and trousers of the crew.
+ twin?:boolean,legs?:number,
  dressed?:{top?:number,legs?:number,cloth:number},pair?:{scan:ScanName,dressed:NonNullable<Guest['dressed']>,mane?:number}[],bareheaded?:boolean,
  // `two` where somebody else says how many metres two steps of his are (crowd-course-walk.ts): then `step` is for his own legs.
  // On the way somewhere: sets the place for a time, how far through the step, and how much of a walk it is.

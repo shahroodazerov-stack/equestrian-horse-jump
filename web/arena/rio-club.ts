@@ -130,8 +130,9 @@ export function sheets(k:Works,dine:Dine,night:boolean){
  // A navy rail for the elbows of the front row.
  for(const v of [.5,.95])b.bar(M,[A.front+.1,Y+v,A.z0],[A.front+.1,Y+v,A.z1],.05,.07,false)
  // ---- tables under it, the lamps over them in twos ----
- const S=paint('fibre',night?0xf0b64c:0xb98d4a),gap=low?5.4:2.75;for(let i=0,z=A.z0+1.6;z<A.z1-1;z+=gap,i++)for(const [j,x] of [-36.1,-38.5,-41].entries())if(lot(i,j,3)<.93)dine(x+.3*lot(i,j),z+.7*lot(j,i),Y+.02,j===0?5:6,[.95,.82,.62][j])
- for(let i=0,z=A.z0+2;z<A.z1-1;z+=low?5.2:2.6,i++)for(const [j,x] of [-35.9,-38.9].entries()){const X=x+.35*lot(i,j,1),q=z+.5*lot(i,j,2),y=2.80+.12*lot(i,j,4);b.pipe(paint('steel',0x1c1d1f),[[X,y+.36,q],[X,3.72+.14*(A.front-X),q]],.006,3);b.turn(S,X,q,[[.17,y],[.20,y+.05],[.185,y+.2],[.10,y+.34],[.03,y+.37],[0,y+.37]],low?6:10);b.turn(S,X,q,[[.09,y+.33],[.175,y+.2],[.19,y+.05],[.16,y]],low?6:10);lamp(k.stage.root,X,y+.14,q,.10,.14,.10)}
+ const S=paint('timber',night?0xf0b64c:0xb7935a),gap=low?5.4:2.75;for(let i=0,z=A.z0+1.6;z<A.z1-1;z+=gap,i++)for(const [j,x] of [-36.1,-38.5,-41].entries())if(lot(i,j,3)<.93)dine(x+.3*lot(i,j),z+.7*lot(j,i),Y+.02,j===0?5:6,[.95,.82,.62][j])
+ for(let i=0,z=A.z0+2;z<A.z1-1;z+=low?5.2:2.6,i++)for(const [j,x] of [-35.9,-38.9].entries()){const X=x+.35*lot(i,j,1),q=z+.5*lot(i,j,2),y=2.80+.12*lot(i,j,4);b.pipe(paint('steel',0x1c1d1f),[[X,y+.36,q],[X,3.72+.14*(A.front-X),q]],.006,3);/* Plaited straw: one thick braid laid round and round, the lower ones frayed by the wind. */if(low)b.turn(S,X,q,[[.17,y],[.20,y+.05],[.185,y+.2],[.10,y+.34],[.03,y+.37],[0,y+.37]],6);else{const bell=(t:number)=>[.03+.172*Math.pow(1-t,.42)*(1-.10*Math.max(0,.18-t)/.18),y+.37*t],m=11;for(let e=0;e<m;e++){const [r0,h0]=bell(e/m),[r1,h1]=bell((e+1)/m),g=(e%2?.86:1.04)+.12*lot(i*7+e,j,8);b.hue=[g,g*.985,g*.95];b.turn(S,X,q,[[r0-.004,h0],[(r0+r1)/2+.008,(h0+h1)/2],[r1-.004,h1]],11)}b.hue=undefined}
+  b.turn(S,X,q,[[.09,y+.33],[.175,y+.2],[.19,y+.05],[.16,y]],low?6:10);lamp(k.stage.root,X,y+.14,q,.10,.14,.10)}
  k.shades.push((x,y,z,ny)=>x<A.front&&x>-47&&z>A.z0&&z<A.z1&&y<4.4?(ny<-.3?night?.34:.75:(night?.2:.42)+.3*max(0,1-(A.front-x)/2.4)):undefined)
 }
 // ---------------------------------------------------------------- the other ring

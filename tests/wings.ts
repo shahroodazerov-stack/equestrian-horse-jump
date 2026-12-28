@@ -1,26 +1,26 @@
 import {backlot} from './rig-canvas'
-import {standard,wingBoard,tieHeights} from '../web/standard'
+import {standard} from '../web/standard'
 import {fenceDepth} from '../web/fence-depth'
 import {railFinish} from '../web/rail-finish'
 import {cup,pole} from "../web/poles"
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {coursesAt,groundsAt,stops,tracks,visit} from '../content/circuit'
+import {coursesAt,stops,tracks,visit} from '../content/circuit'
 import {intro,gate} from '../content/courses'
 import {bake,group,withDetail} from '../web/mesh'
-import {design,placeFiller} from '../web/arena/fences'
+import {design,placeFiller,placeWing} from '../web/arena/fences'
+import {designOf,wingStyle} from '../web/arena/fence-style'
+import {lorries as pieces} from '../web/arena/real/lorries'
 import {identities,identity} from '../web/arena/identity'
 import {borders} from '../web/borders'
 import {gears} from '../web/arena/real/gears'
-import {lorries} from '../web/arena/real/lots'
-import {decorateWing,filler,marker,wingStyle} from '../web/wings'
-import {aqueductPanel,coping} from '../web/aqueduct'
 import {flagUp,shows} from '../web/arena/real/jumps'
+import {lorries as lots} from '../web/arena/real/lots'
+import {marker} from '../web/wings'
 import {fall,polePose} from '../web/impacts'
 await backlot()
-// Athens has a design of its own for almost every fence. They were made for the courses it had
-// before its present ones, and who opens a ride on those still sees them: both are looked at.
-const offered=(site:number)=>site?coursesAt(site):[...new Set([...groundsAt(0).at(-2)!,...coursesAt(0)])]
+// The fences of the real shows, from both files that hold them.
+const lorries:Record<number,unknown>={...pieces,...lots}
 
 const seen=new Set<string>(),kinds=new Set<string>()
 let wings=0,panels=0
@@ -46,144 +46,47 @@ assert.equal(wingStyle(intro,gate([0,0],[0,1])),'')
 assert.equal(wingStyle({...intro,mode:2},intro.g[1]),'')
 // The wings of the real shows are pictures, some of them a metre and a half wide, and so are those built after photographs of one show.
 for(const [site,stop] of stops.entries())for(const track of coursesAt(site))for(const sand of [false,true]){
- const c=visit(track,site,0,sand),source=JSON.stringify(c)
+ const c=visit(track,site,0,sand),source=JSON.stringify(c),set=lorries[site]
  const first=c.g.find(g=>g.k===1)!
- gears[site]?assert.match(wingStyle(c,first),new RegExp(`^gear-${site}-`)):assert.equal(wingStyle(c,first),identity(site).fence,stop.city)
+ if(gears[site])assert.match(wingStyle(c,first),new RegExp(`^gear-${site}-`));else if(!set)assert.equal(wingStyle(c,first),identity(site).fence,stop.city)
  for(const g of c.g){
-  const style=wingStyle(c,g)
-  if(g.k!==1)assert.equal(style,'')
-  if(!style)continue
+  const style=wingStyle(c,g),own=design(c,g)!
+  if(g.k!==1){assert.equal(style,'');continue}
   kinds.add(style)
-  // Repeated gates sharing identical parameters need only one geometry check.
   // The designs of a place change with their height alone. They may rise
-  // behind the flag, never in front of it.
-  const own=design(c,g),key=own?[site,style,Math.round(g.h*8)/8].join('/'):[site,style,g.h,g.l,g.w].join('/')
+  // behind the flag, never in front of it. The wings of a real show stand as
+  // high as in its photographs, and their flags are on sticks in front of them.
+  const key=[site,set?'piece-'+own.own:style,Math.round(g.h*8)/8].join('/')
   if(seen.has(key))continue
   seen.add(key)
   for(const low of [true,false])withDetail(low,()=>{
    const h=Math.max(1.55,g.h+.44)
    for(const side of [-1,1]){
-    const local=new T.Group(),p=group(local)
-    decorateWing(local,p,c,g,side,h,low)
-    bake(p,true)
+    const local=new T.Group()
+    placeWing(local,own,side,g.w/2,h,low)
     const n=check(local,(x,y)=>{
      const outside=x*side-g.w/2
-     assert.ok(outside>.022&&outside<(shows[site]?1.6:lorries[site]?1.52:own?1.265:1.2),key+' wing horizontal '+outside)
-     assert.ok(y>=-.001&&y<h+(own&&outside>.57?.75:.045+(own?flagUp(own):0)),key+' wing vertical '+y+' at '+outside)
+     assert.ok(outside>.022&&outside<(shows[site]?1.6:lorries[site]?1.52:1.265),key+' wing horizontal '+outside)
+     assert.ok(y>=-.001&&y<h+(outside>.57?.75:set?.36:.045+flagUp(own)),key+' wing vertical '+y+' at '+outside)
     })
     assert.ok(n>50,key+' missing wing')
     wings++
    }
-   const bar=new T.Group()
-   if(own?.gear)placeFiller(bar,own,g.w,low);else filler(bar,g,style,low)
+   const bar=new T.Group(),lies=set||own.gear?own:designOf(style,g)!
+   placeFiller(bar,lies,g.w,low)
    const top=g.h-(g.l?.11:0)
    const n=check(bar,(x,y)=>{
-    assert.ok(Math.abs(x)<g.w/2+(style==='ionic'?.109:.066)&&y>0&&y<(own?.gear?own.room+.012:top-(style==='courtyard'?.09:style==='caique'?.20:.4)),key+' rail clearance '+[x-g.w/2,y,top])
+    assert.ok(Math.abs(x)<g.w/2+.066&&y>0&&y<(own.gear?own.room+.012:top-.4),key+' rail clearance '+[x-g.w/2,y,top])
    })
-   if(own)assert.equal(n>0,own.room>0,key+' filler')
-   else assert.equal(n>0,style==='caique'||style==='courtyard'||style==='meander'||style==='lattice'||((style==='athens'||style==='ionic')&&top>.9))
+   assert.equal(n>0,lies.room>0,key+' filler')
    if(n)panels++
   })
  }
  assert.equal(JSON.stringify(c),source)
 }
-// Three designs in each ring, all of them its own. Where a real show is, its own fences stand (arena/real/gears.ts, lots.ts).
+// Three designs in each ring that has no real set yet, all of them its own. Where a real show is, its own fences stand (arena/real/gears.ts, lots.ts).
 for(const [i,{fence}] of identities.entries())if(i&&!gears[i]&&!lorries[i])for(const v of ['','-1','-2'])assert.ok(kinds.has(fence+v),fence+v)
-assert.ok(kinds.has('aegean')&&![...kinds].some(k=>stops.some((s,i)=>i&&s.scene===k)))
-const islands:string[]=[]
-for(const [site] of stops.entries())for(const course of offered(site)){
- const c=visit(course,site,0,false)
- const village=c.g.filter(g=>wingStyle(c,g)==='island')
- assert(village.length<=(site?0:1))
- for(const g of village){
-  assert(!g.part&&!g.l&&g.h>=1.1)
-  islands.push(course.id+'/'+g.num)
-  for(const low of [true,false])withDetail(low,()=>{
-   const houses=new T.Group(),h=g.h+.44
-   for(const side of [-1,1])decorateWing(houses,houses,c,g,side,h,low)
-   bake(houses,true)
-   let edge=Infinity
-   check(houses,x=>{edge=Math.min(edge,Math.abs(x))})
-   // Include the end cap and the horizontal component of the tilted pole.
-   for(let i=0;i<=240;i++){
-    const {tilt}=polePose(fall(g,0),i/240)
-    assert(Math.cos(tilt)*(g.w/2+.081)+.051*Math.abs(Math.sin(tilt))<edge)
-   }
-   for(const face of [-1,1])for(const side of [-1,1]){
-    let depth=Infinity
-    for(const [x,y] of [[.912,.31],[.682,h*.56],[.684,h-.112]]){
-     const ray=new T.Raycaster(new T.Vector3(side*(g.w/2+x),y,face),new T.Vector3(0,0,-face))
-     const hit=ray.intersectObject(houses,true)[0]
-     assert(hit&&hit.point.z*face>.08&&hit.point.z*face<depth)
-     depth=hit.point.z*face
-    }
-   }
-  })
- }
-}
-assert.deepEqual(islands,['masters200/2','gp0s/3','gp200m/2','challenge200/12','a/2','b/8','c/10','d/2','e/12','masters100/6','gp100s/2','gp100m/5','challenge100/10'])
-console.log('Village verticals',islands)
-const boats=[]
-for(const [site] of stops.entries())for(const course of offered(site)){
- const c=visit(course,site,0,false)
- const found=c.g.filter(g=>wingStyle(c,g)==='caique')
- assert(found.length<=(site?0:1))
- for(const g of found){
-  assert(!g.part&&!g.l&&g.h>=1.1)
-  boats.push([course.id,g.num])
-  const panel=new T.Group()
-  filler(panel,g,'caique')
-  const bounds=new T.Box3().setFromObject(panel)
-  for(let i=0;i<=240;i++){
-   const {y,tilt,slide}=polePose(fall(g,0),i/240)
-   const end=y-Math.abs(Math.sin(tilt))*(g.w+.162)/2
-   assert(end-.051>bounds.max.y||.051-slide<bounds.min.z)
-  }
-  for(const low of [true,false])withDetail(low,()=>{
-   const hulls=new T.Group()
-   for(const side of [-1,1])decorateWing(hulls,hulls,c,g,side,g.h+.44,low)
-   bake(hulls,true)
-   check(hulls,x=>assert(Math.abs(x)>g.w/2+.14))
-   for(const side of [-1,1])for(const z of [-1,1]){
-    const r=new T.Raycaster(new T.Vector3(side*(g.w/2+.64),.72*g.h,z),new T.Vector3(0,0,-z))
-    const hit=r.intersectObject(hulls,true)[0]
-    assert(hit&&hit.point.z*z>.1)
-   }
-  })
-  check(panel,(x,y,z)=>{
-   if(Math.abs(x)<=g.w/2)assert(z>.083)
-  })
- }
-}
-console.log('Boat verticals',boats)
-assert(boats.length>=4)
-for(const [site] of stops.entries())for(const track of offered(site)){
- const c=visit(track,site,0,false)
- const found=c.g.filter(g=>wingStyle(c,g)==='span')
- assert(found.length<=(site?0:1))
- for(const g of found){
-  assert(g.l>=1&&!g.part)
-  for(const low of [false,true])for(const side of [-1,1]){
-   const local=new T.Group(),p=group(local)
-   decorateWing(local,p,c,g,side,g.h+.44,low)
-   // The two wings must agree in travel coordinates even though
-   // their local origins are related by a half turn.
-   const b=new T.Box3().setFromObject(p)
-   assert(Math.abs(b.max.z+b.min.z+g.l)<.002)
-   check(p,(x,_,z)=>{
-    assert(x*side>g.w/2+.1,'Brace inside the moving rail')
-    assert(z>=-g.l-.55&&z<=.55)
-   })
-  }
- }
- if(!site&&c.id==='challenge200')assert.deepEqual(found.map(g=>g.num),[7])
-}
-for(const c of offered(0)){
- const found=c.g.filter(g=>wingStyle(c,g)==="pegasus")
- assert(found.length<=1)
- for(const g of found)assert.equal(wingStyle(c,{...g}),"pegasus")
- if(c.id==="challenge200")assert.deepEqual(found.map(g=>g.num),[5])
-}
+assert.ok(![...kinds].some(k=>stops.some((s,i)=>i&&s.scene===k)))
 console.log(kinds.size,'designs,',wings,'wing meshes and',panels,'lower panels checked on both detail settings')
 
 for(const low of [true,false])withDetail(low,()=>{
@@ -229,145 +132,6 @@ for(const c of tracks){
  }
 }
 console.log('Direction flags visible from both sides. Flower beds clear the riding line on all seven courses.')
-
-// A combination should read as a single question even where the rail
-// colours from the course generator would otherwise change at each part.
-for(const course of offered(0)){
- const first=course.g.find(g=>g.k===1&&g.part===1&&g.num>1)
- const scrolls=course.g.filter(g=>wingStyle(course,g)==='ionic')
- if(course.id==='school'||!first)assert.equal(scrolls.length,0)
- else{
-  assert(scrolls.length>=2)
-  assert.deepEqual(scrolls,course.g.filter(g=>g.num===first.num&&g.k===1))
- }
-}
-for(let site=1;site<10;site++){
- for(const c of offered(site)){
-  const event=visit(c,site,0,false)
-  assert(!event.g.some(g=>wingStyle(event,g)==='ionic'))
- }
-}
-
-// The suspended frieze reaches the posts at both ends. The foot of
-// the separate wave panel sits on the ground. Check the moving pole
-// against each outline through impact, bounce and reset.
-let waves=0
-for(const course of offered(0))for(const g of course.g){
- if(wingStyle(course,g)!=='ionic'||g.part>2)continue
- for(const low of [true,false]){
-  const piece=new T.Group()
-  filler(piece,g,'ionic',low)
-  // A spread hangs its front poles lower, and the frieze with them.
-  const first=g.part===1,level=g.h-(g.l?.11:0)
-  assert(piece.getObjectByName(first?'Hanging wave':'Ground wave'))
-  const bounds=new T.Box3().setFromObject(piece,true)
-  if(first){
-   assert(bounds.min.y>level-.74)
-   for(const side of [-1,1]){
-    const postX=(g.w/2+.098)*side
-    const bracket=new T.Vector3(postX,level-.497,.065)
-    assert(piece.children[0].children.some(m=>new T.Box3().setFromObject(m,true).containsPoint(bracket)))
-   }
-  }else assert(bounds.min.y>0&&bounds.min.y<.002)
-  assert(bounds.max.y<level-.4)
-  const motion=fall(g,0)
-  for(let tick=0;tick<=240;tick++){
-   const {y,slide,tilt}=polePose(motion,tick/240)
-   const end=y-Math.abs(Math.sin(tilt))*(g.w+.162)/2
-   assert(end-.051>bounds.max.y||.051-slide<bounds.min.z)
-  }
-  waves++
- }
-}
-assert(waves>0)
-console.log(waves,'Athens wave panels clear the released rail')
-
-// The plaster wing has a through window on each side. A loose rail
-// must pass behind the fixed blue gate, even at maximum tilt.
-let courtyards=0
-for(const [site] of stops.entries())for(const track of offered(site)){
- const c=visit(track,site,0,false)
- for(const g of c.g){
-  if(wingStyle(c,g)!=='courtyard')continue
-  assert.equal(site,0)
-  assert.equal(g.num,11)
-  assert.equal(g.l+g.part,0)
-  courtyards++
-  for(const low of [true,false])withDetail(low,()=>{
-   const walls=new T.Group(),gate=new T.Group(),poleGroup=new T.Group()
-   const h=g.h+.44
-   for(const side of [-1,1])decorateWing(walls,walls,c,g,side,h,low)
-   filler(gate,g,'courtyard')
-   pole(poleGroup,g.w+.162,0,0,g.style,low,()=>0x1357b8)
-   bake(walls,true);bake(gate,true);bake(poleGroup,true)
-   walls.updateMatrixWorld()
-   const tris=(walls.children[0] as T.Mesh).geometry.index!.count/3
-   assert(tris<(low?4500:16500))
-   check(walls,(x,_,z)=>{
-    assert(Math.abs(x)>g.w/2+.16&&Math.abs(z)<.60)
-   })
-   for(const side of [-1,1])for(const face of [-1,1]){
-    const hits=(height:number)=>new T.Raycaster(new T.Vector3(side*(g.w/2+.563),height,face),new T.Vector3(0,0,-face)).intersectObject(walls,true).length
-    assert(hits(.28*h)>0&&hits(.575*h)===0&&hits(.85*h)>0)
-   }
-   const bounds=new T.Box3().setFromObject(gate)
-   assert(bounds.min.z>.04&&bounds.max.y<g.h-.09)
-   const f=fall(g,0)
-   for(let t=0;t<f.end+.04;t+=1/240){
-    const {y,tilt,slide}=polePose(f,t)
-    poleGroup.position.set(0,y,-slide)
-    poleGroup.rotation.z=tilt
-    check(poleGroup,(x,height,z)=>{
-     assert(Math.abs(x)<g.w/2+.09)
-     assert(z<bounds.min.z||height>bounds.max.y)
-    })
-   }
-  })
- }
-}
-assert.equal(courtyards,5)
-console.log(courtyards,'open courtyard gates checked through the rebound at 240 Hz')
-
-let bridges=0
-for(const [site] of stops.entries())for(const track of offered(site)){
- const c=visit(track,site,0,false)
- for(const g of c.g){
-  if(wingStyle(c,g)!=='aqueduct')continue
-  assert.equal(site,0)
-  assert.equal(g.num,8)
-  assert.equal(g.part+g.l,0)
-  bridges++
-  for(const low of [true,false]){
-   const panel=new T.Group(),top=new T.Group()
-   aqueductPanel(panel,g.w,g.h,low)
-   coping(top,g.w+.162)
-   bake(panel,true);bake(top,true)
-   check(panel,(x,y,z)=>{
-    assert(Math.abs(x)<=g.w/2+.001&&y>=-.001&&y<g.h-.085&&z>0)
-   })
-   panel.updateMatrixWorld()
-   for(const side of [-1,1]){
-    const ray=(x:number,y:number)=>new T.Raycaster(new T.Vector3(x,y,side),new T.Vector3(0,0,-side)).intersectObject(panel,true).length
-    assert(ray(0,.55)>0)
-    for(const i of [-1,1]){
-     assert(ray(i*g.w*.25,.47)===0)
-     assert(ray(i*g.w*.25,g.h-.17)>0)
-    }
-   }
-   const f=fall(g,0)
-   for(let t=0;t<f.end+.04;t+=1/240){
-    const {y,tilt,slide}=polePose(f,t)
-    top.position.set(0,y,-slide);top.rotation.z=tilt
-    check(top,(_,height,z)=>{
-     assert(height>0)
-     assert(z<0||height>g.h-.087)
-    })
-   }
-  }
- }
-}
-assert.equal(bridges,3)
-console.log(bridges,'Athens aqueducts clear the falling coping on both details')
 
 // Check the paint fields and the whole cup surface as the end of the
 // longest pole tilts away. The segment test is conservative at the cap.
@@ -441,138 +205,6 @@ for(const low of [true,false])withDetail(low,()=>{
  console.log(low?'Performance':'Full','minimum release clearance in mm',(min-r)*1000)
  assert.ok(min>r)
 })
-
-// The side frames link two standards. The coloured foliage must stay
-// clear of both pole ends even as the rail tilts on the way down.
-const runs:string[]=[]
-for(const [site] of stops.entries())for(const course of offered(site)){
- const c=visit(course,site,0,false)
- for(const g of c.g.filter(g=>wingStyle(c,g)==='pergola')){
-  runs.push(c.id+'/'+g.num)
-  assert(!site&&!g.part&&g.l>=1)
-  for(const low of [true,false])withDetail(low,()=>{
-   const p=new T.Group(),h=Math.max(1.55,g.h+.44)
-   for(const side of [-1,1])decorateWing(p,p,c,g,side,h,low)
-   bake(p,true)
-   assert.equal(p.children.length,1)
-   const geo=(p.children[0] as T.Mesh).geometry
-   assert(geo.index!.count/3<(low?8100:13000))
-   assert(geo.attributes.color.array.every(Number.isFinite))
-   let edge=Infinity
-   check(p,x=>{edge=Math.min(edge,Math.abs(x))})
-   for(const j of [0,1]){
-    const f=fall(g,j)
-    for(let i=0;i<=240;i++){
-     const {tilt}=polePose(f,i/240)
-     assert(Math.cos(tilt)*(g.w/2+.081)+.051*Math.abs(Math.sin(tilt))<edge)
-    }
-    for(const s of [-1,1]){
-     const ray=new T.Raycaster(new T.Vector3(s*(g.w/2+.949),.64,.9),new T.Vector3(0,0,-1))
-     assert(ray.intersectObject(p,true).some(hit=>Math.abs(hit.point.z+j*g.l)<.07))
-    }
-   }
-  })
- }
-}
-assert.deepEqual(runs,['masters200/12','gp0s/6','challenge200/2','a/3','b/2','off/2','gp100s/3','gp100m/4','challenge100/3','challenge100/5'])
-console.log('Timber oxers',runs)
-// The small spiral has an opening in its centre and a return across
-// the lower half. Probe both faces after the supports have been baked.
-for(const low of [false,true])for(const side of [-1,1]){
- const c=offered(0)[3],g=c.g.find(g=>wingStyle(c,g)==='ionic')!
- const root=new T.Group(),h=g.h+.44
- decorateWing(root,root,c,g,side,h,low)
- bake(root,true)
- root.updateMatrixWorld()
- const piece=root.children[0] as T.Mesh
- const shoot=(x:number,y:number,z:number)=>{
-  const origin=new T.Vector3(side*(g.w/2+x),.109+(h-.135)*y/1.81,z)
-  return new T.Raycaster(origin,new T.Vector3(0,0,-z)).intersectObject(piece)
- }
- for(const z of [-1,1]){
-  assert.equal(shoot(.373,.338,z).length,0)
-  for(const [x,y] of [[.117,.338],[.373,.555],[.373,.199],[.551,.338]]){
-   const [hit]=shoot(x,y,z)
-   assert.ok(hit&&hit.point.z*z>.107,'Missing inlay at '+[x,y,z,side,low])
-  }
- }
-}
-
-// Both fan standards must clear the entire tilted pole, including its
-// end grain. Check for relief on both sides of each plane after baking.
-for(const low of [true,false])withDetail(low,()=>{
- const course=offered(0).find(c=>c.id==='school')!
- const g=course.g[2]
- assert.equal(wingStyle(course,g),'anthemion')
- assert.equal(wingStyle(visit(course,0,0,true,true),g),'anthemion')
- const p=new T.Group()
- for(const side of [-1,1])decorateWing(p,p,course,g,side,1.55,low)
- bake(p,true)
- const geo=(p.children[0] as T.Mesh).geometry
- const triangles=geo.index!.count/3
- assert(triangles<(low?4700:18000))
- let edge=Infinity
- check(p,x=>{edge=Math.min(edge,Math.abs(x)-g.w/2)})
- let gap=Infinity
- for(const j of [0,1]){
-  const f=fall(g,j)
-  for(let i=0;i<=240;i++){
-   const {tilt}=polePose(f,i/240)
-   gap=Math.min(gap,edge+g.w/2-Math.cos(tilt)*(g.w/2+.081)-.051*Math.abs(Math.sin(tilt)))
-  }
-  for(const face of [-1,1])for(const side of [-1,1]){
-   const ray=new T.Raycaster(new T.Vector3(side*(g.w/2+.48),.89,-j*g.l+.28*face),new T.Vector3(0,0,-face))
-   const [hit]=ray.intersectObject(p,true)
-   assert(hit&&(hit.point.z+j*g.l)*face>.04)
-  }
- }
- console.log({low,triangles,fanClearance:gap})
- assert(gap>.04)
-})
-
-// The planed boards fit their original boxes. In both directions the
-// two dark shoulders of each joint stay level with the horizontal tie.
-for(const side of [-1,1]){
- const p=new T.Group(),t=1.84,x=side*2.655
- const board=(...args:Parameters<typeof wingBoard>)=>{
-  wingBoard(...args)
-  const [,,,cx,cy,cz,w,h,d,angle=0]=args
-  const ab=Math.abs(Math.sin(angle)),ac=Math.cos(angle)
-  const expected=new T.Vector3(ac*w+ab*h,ac*h+ab*w,d)
-  const bounds=new T.Box3().setFromObject(p.children.at(-1)!,true)
-  assert(bounds.getCenter(new T.Vector3()).distanceTo(new T.Vector3(cx,cy,cz))<1e-6)
-  assert(bounds.getSize(new T.Vector3()).distanceTo(expected)<1e-6)
- }
- board(p,'post',0xfffbeb,x+.307*side,t*.432,0,.104,t*.86,.106)
- board(p,'shoe',0xae4528,x+.307*side,.069,0,.193,.138,.77)
- for(let j=0;j<5;j++)board(p,'picket',0xae4528,x+(j-2)*.114,.686,0,.105,1.17+.12*Math.sin(j*.93),.16,side*.12)
- for(const y of tieHeights)board(p,'tie',0xae4528,x,y,.08,.665,.086,.086)
- bake(p,true)
- assert.equal(p.children.length,1)
- const g=(p.children[0] as T.Mesh).geometry,{position,normal,color}=g.attributes
- assert(g.index!.count/3<=360)
- const a=new T.Vector3(),b=a.clone(),c=a.clone()
- for(let j=0;j<g.index!.count;j+=3){
-  const i=g.index!.getX(j)
-  a.fromBufferAttribute(position,i)
-  b.fromBufferAttribute(position,g.index!.getX(j+1)).sub(a)
-  c.fromBufferAttribute(position,g.index!.getX(j+2)).sub(a)
-  assert(b.cross(c).dot(a.fromBufferAttribute(normal,i))>0)
- }
- fenceDepth(g)
- for(const h of tieHeights){
-  const band=(dy:number)=>{
-   let red=0,count=0
-   for(let i=0;i<position.count;i++)if(Math.abs(position.getZ(i)-.08)<1e-6&&Math.abs(position.getY(i)-h-dy)<1e-6){
-    red+=color.getX(i);count++
-   }
-   assert.equal(count,10)
-   return red/count
-  }
-  assert(band(-.044)<band(-.093)*.86)
-  assert(band(.044)<band(.082)*.95)
- }
-}
 
 // Test both orientations after the static merge. The support, cap,
 // shoe and height channel must all clear every tilted rail end.

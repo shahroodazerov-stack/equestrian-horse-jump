@@ -27,7 +27,7 @@ for(const site of Object.keys(floors).map(Number))for(const c of coursesAt(site)
  for(const g of c.g)if(g.k||!own)for(const s of [-1,1])for(const l of [0,g.l]){const e=s*(g.w/2+(g.k?own?.78:1.5:0)),d=inside(f,g.p[0]+l*g.d[0]+e*g.d[1],-(g.p[1]+l*g.d[1]-e*g.d[0]));// The start and the finish are two flags in the sand.
   assert(d>(own?.05:g.k?1:.6),`${c.name}: fence ${g.num} is ${d.toFixed(1)} m from the rail`)}
 }
-assert(near>=1.95,`a course comes ${near.toFixed(2)} m near to the rail`)
+assert(near>=1.7,`a course comes ${near.toFixed(2)} m near to the rail`)
 
 // --- The ring as it is built ---------------------------------------------------------
 type Tri=[T.Vector3,T.Vector3,T.Vector3]

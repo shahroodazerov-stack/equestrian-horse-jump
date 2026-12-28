@@ -72,15 +72,16 @@ export class Face{
 }
 // A pitched roof in courses that overlap. Corners: eave left and right as seen
 // from outside, then ridge right and left.
-export function courses(b:Body,paints:T.Material|readonly T.Material[],a:P3,c:P3,d:P3,e:P3,step=.34,under?:T.Material,thick=.045){
+export function courses(b:Body,paints:T.Material|readonly T.Material[],a:P3,c:P3,d:P3,e:P3,step=.34,under?:T.Material,thick=.045,
+ /* what rain and moss have made of the colour at a place of the roof */stain?:(p:P3)=>P3){
  const n=max(1,round(hypot(e[0]-a[0],e[1]-a[1],e[2]-a[2])/step)),u:P3=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],v:P3=[e[0]-a[0],e[1]-a[1],e[2]-a[2]]
  let N:P3=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];const q=hypot(...N)||1;N=[N[0]/q,N[1]/q,N[2]/q]
  const up=(p:P3,k:number):P3=>[p[0]+N[0]*k,p[1]+N[1]*k,p[2]+N[2]*k],w=hypot(...u)||1,lay:P3=[u[0]/w,u[1]/w,u[2]/w]
  // Fired by hand, no two baths of tiles came out alike: a course changes colour as it runs.
  const all=Array.isArray(paints)?paints as readonly T.Material[]:[paints as T.Material],old=habit.low?0:habit.age
- for(let i=0;i<n;i++){const s=i/n,t=(i+1)/n,l=along(a,e,s),r=along(c,d,s),R=along(c,d,t),L=along(a,e,t),k=all.length>1?max(1,round(w/3.2)):habit.sag&&w>9?round(w/6):1
+ for(let i=0;i<n;i++){const s=i/n,t=(i+1)/n,l=along(a,e,s),r=along(c,d,s),R=along(c,d,t),L=along(a,e,t),k=stain?max(1,round(w/1.5)):all.length>1?max(1,round(w/3.2)):habit.sag&&w>9?round(w/6):1
   for(let j=0;j<k;j++){const m=all[Math.floor(Math.abs(sin(i*12.9+j*78.2+w)*437.5)%1*all.length)],A=settled(along(l,r,j/k)),B=settled(along(l,r,(j+1)/k)),C=settled(along(L,R,(j+1)/k)),D=settled(along(L,R,j/k));
-   if(old){const t=1+old*(.24*lot(A,1)-.14);b.hue=[t,t,t]}
+   if(old){const t=1+old*(.24*lot(A,1)-.14);b.hue=[t,t,t]}if(stain)b.hue=stain(A)
    b.quad(m,up(A,.01),up(B,.01),up(B,thick+.01),up(A,thick+.01),lay);b.quad(m,up(A,thick+.01),up(B,thick+.01),up(C,.012),up(D,.012),lay)
    // A few tiles that slipped in some storm and were replaced from another bath.
    if(old&&w>2.5&&lot(A,2)<.17*old){const e=lot(A,3),x=.06+.6*e,y=min(.97,x+(.4+1.1*lot(A,5))*k/w);b.hue=e<.55?[1.22,1.12,1.03]:[.68,.69,.72];b.quad(m,up(along(A,B,x),thick+.017),up(along(A,B,y),thick+.017),up(along(D,C,y),.02),up(along(D,C,x),.02),lay)}}}
@@ -129,7 +130,7 @@ export const yawTo=(x:number,z:number,u:number,v:number)=>atan2(u-x,v-z)
 // runs right and v runs up is the one that is seen; both draws the other too.
 export function membrane(b:Body,m:T.Material|((u:number,v:number)=>T.Material),P:(u:number,v:number)=>P3,nu:number,nv:number,both=false,lay:'u'|'v'='u'){
  const e=.002,N=(u:number,v:number):P3=>{const a=P(max(0,u-e),v),c=P(min(1,u+e),v),d=P(u,max(0,v-e)),q=P(u,min(1,v+e)),x=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],y=[q[0]-d[0],q[1]-d[1],q[2]-d[2]],n=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]],l=hypot(...n)||1;return [n[0]/l,n[1]/l,n[2]/l]}
- const p:P3[]=[],n:P3[]=[];for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){p.push(P(i/nu,j/nv));n.push(N(i/nu,j/nv))}
+ const p:P3[]=[],n:P3[]=[];for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){p.push(P(i/nu,j/nv));n.push(N(i/nu,max(.015,min(.985,j/nv))))}
  const back=(q:P3):P3=>[-q[0],-q[1],-q[2]]
  for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*(nu+1)+i,c=a+1,d=a+nu+2,q=a+nu+1,k=typeof m==='function'?m((i+.5)/nu,(j+.5)/nv):m,[s,t]=lay==='u'?[a,c]:[a,q],w=hypot(p[t][0]-p[s][0],p[t][1]-p[s][1],p[t][2]-p[s][2])||1,l:P3=[(p[t][0]-p[s][0])/w,(p[t][1]-p[s][1])/w,(p[t][2]-p[s][2])/w]
   b.tri(k,p[a],p[c],p[d],l,n[a],n[c],n[d]);b.tri(k,p[a],p[d],p[q],l,n[a],n[d],n[q])

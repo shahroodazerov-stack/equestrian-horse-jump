@@ -5,13 +5,14 @@ import {V,bake,box,group,mesh,rand,rod} from './mesh'
 import {moorings} from './fleet'
 import {battersea,chateau,clockTower,hospital,shells} from './monuments'
 
-export type Mark={k:string,x:number,y:number,z:number,yaw?:number,s?:number}
+// k_: a place that draws its own far land has set the mark into it already, this much smaller. murk: haze of its own.
+export type Mark={k:string,x:number,y:number,z:number,yaw?:number,s?:number,k_?:number,murk?:number}
 type Air={sun:T.Vector3,murk:number}
 const {sin,cos,PI,hypot,pow,min,max,abs,floor}=Math
-// Distance haze like that of the buildings, for something scaled by k.
+// Distance haze like that of the buildings, for something scaled by k. Thick summer haze is grey, thin clear air is blue.
 export function hazed(m:T.MeshStandardMaterial,murk:number,k:number,rock=false){
  const before=m.onBeforeCompile
- m.onBeforeCompile=(s,r)=>{before.call(m,s,r);s.fragmentShader=s.fragmentShader.replace('#include <fog_fragment>',`float far_=vFogDepth*${(1/k).toFixed(4)};vec3 through=exp(-far_*vec3(1.55,2.15,3.6)*1e-5*${murk.toFixed(2)});gl_FragColor.rgb=gl_FragColor.rgb*through+fogColor*.92*(1.-through);`)}
+ m.onBeforeCompile=(s,r)=>{before.call(m,s,r);s.fragmentShader=s.fragmentShader.replace('#include <fog_fragment>',`float far_=vFogDepth*${(1/k).toFixed(4)};vec3 through=exp(-far_*vec3(${murk>3?'1.9,2.1,2.4':'1.55,2.15,3.6'})*1e-5*${murk.toFixed(2)});gl_FragColor.rgb=gl_FragColor.rgb*through+fogColor*.92*(1.-through);`)}
  m.customProgramCacheKey=()=>'mark'+murk+k.toFixed(4)+rock
  return m
 }
@@ -139,12 +140,12 @@ export function landmarks(root:T.Object3D,marks:Mark[],air:Air,sheet:[T.DataArra
  for(const m of marks){
   if(m.k==='butte'){rocks.push([m.x,m.y,m.z,m.s??20,(m.yaw??30),1+abs(m.x*.013+m.z*.0071)]);continue}
   if(m.k==='rock')continue
-  const d=hypot(m.x,m.z),k=min(1,960/max(d,1)),g=group(root,m.x*k,1.7+(m.y-1.7)*k,m.z*k);g.scale.setScalar(k*(m.s??1));g.rotation.y=m.yaw??0;g.name='Landmark '+m.k
+  const d=hypot(m.x,m.z),k=m.k_??min(1,960/max(d,1)),g=m.k_?group(root,m.x,m.y,m.z):group(root,m.x*k,1.7+(m.y-1.7)*k,m.z*k);g.scale.setScalar(k*(m.s??1));g.rotation.y=m.yaw??0;g.name='Landmark '+m.k
   if(m.k==='pavilion')pavilion(g,air,k)
   else if(m.k==='standard')steps.push(standard(g,air,k))
   else if(m.k==='clock')clockTower(g,night)
   else if(m.k==='hospital')hospital(g,p=>hazed(p,air.murk,k))
-  else if(m.k==='chateau')chateau(g,p=>hazed(p,air.murk,k))
+  else if(m.k==='chateau')chateau(g,p=>hazed(p,m.murk??air.murk,k))
   else if(m.k==='battersea')battersea(g,p=>hazed(p,air.murk,k))
   else if(m.k==='moorings')moorings(g,low)
   else if(m.k==='shell')shells(g,night,low)

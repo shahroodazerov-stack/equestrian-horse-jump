@@ -9,10 +9,8 @@ import type {Course} from '../../content/courses'
 import {floorOf} from '../../content/small'
 import type {Plant} from '../groves'
 import {isles as first} from './isles-a'
-import {isles as second} from './isles-b'
 import {isles as third} from './isles-c'
 import {isles as fourth} from './isles-d'
-import {isles as fifth} from './isles-e'
 import {isles as sixth} from './isles-f'
 import {beside,berth,planOf,room,turned,type Disc,type Room} from './ring-plan'
 import type {Body} from './body'
@@ -33,7 +31,7 @@ export const garden:Isle={name:'The planted bed',feet:[[-1.75,0,1.75,3],[0,.1,1.
  for(const [i,[x,z,ry,s]] of ([[-1.15,-.35,.4,1.32],[.75,-.55,2.1,1.08],[1.75,.05,4.0,.84]] as const).entries())if(!g.k.low||i<2)put(g,trees[i%trees.length],x,z,ry,s)
  for(const [i,[x,z,ry,s]] of ([[-1.55,.75,.15,1.12],[.55,.70,-.12,1.05],[-2.35,-.55,1.5,.9],[1.95,-.55,-.5,.86]] as const).entries())if(!g.k.low||i<3)put(g,low[i%low.length],x,z,ry,s)
 }}
-export const isles:Record<number,readonly Isle[]>={...first,...second,...third,...fourth,...fifth,...sixth}
+export const isles:Record<number,readonly Isle[]>={...first,...third,...fourth,...sixth}
 // Nearer than this he passes a piece close, from his line to its foot; what stands behind the
 // boards may be a little further off, but then it is not the one that he passes.
 export const passing=9,reach=24
