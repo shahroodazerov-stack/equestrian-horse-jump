@@ -162,7 +162,9 @@ export function figures(sc:T.Scene,list:Guest[],live:{nearTo:{value:T.Vector4},n
  const present=[...new Set(crew.map(keyOf))].sort((a,b)=>+a.startsWith('scan-')-+b.startsWith('scan-')),drawn=present.filter(k=>!k.startsWith('scan-')),taken=present.slice(drawn.length).map(k=>frameFor(k)!),known=new Map(present.map((k,i)=>[k,i])),stars=jobs.filter(g=>isStar(g.job)&&hasFigure(g)),own=[...crew.map(q=>known.get(keyOf(q))!),...stars.map((_,i)=>present.length+i)]
  if(!stars.length&&(!present.length||most<=0))return undefined
  crew.push(...stars)
- const slots=most+90+crew.length-hired,team=drawn.map(k=>members.get(k)!),frames:(Shape|Frame|ScanFrame)[]=[...team.map(m=>m.shape),...taken,...stars.map(g=>packOf(g.job!)!.frame)]
+ // Those who stand still at their work, a line of the stage for each below all the others: see `stand`.
+ const posts=crew.map((_,i)=>i).filter(i=>i>=hired&&(!crew[i].walk||crew[i].job==='hand')&&!isStar(crew[i].job)).slice(0,120)
+ const slots=most+90+crew.length-hired,lines_all=slots+posts.length,team=drawn.map(k=>members.get(k)!),frames:(Shape|Frame|ScanFrame)[]=[...team.map(m=>m.shape),...taken,...stars.map(g=>packOf(g.job!)!.frame)]
  // Everybody who may come, one after the other in the same buffers.
  const rounds=most>0&&near.finest()>0?team.map(m=>smooth(m.shape)):[],verts=team.reduce((n,m,i)=>n+m.shape.n+m.shape.far.n+(rounds[i]?.n??0),0),index=new Uint32Array(team.reduce((n,m,i)=>n+m.shape.full.length+m.shape.lite.length+m.shape.far.index.length+(rounds[i]?.index.length??0),0)),position=new Int16Array(verts*4),uv=new Int16Array(verts*2),skin=new Uint8Array(verts*8),face=new Int8Array(verts*8),runs:number[][]=[]
  let v=0,k=0
@@ -183,7 +185,7 @@ export function figures(sc:T.Scene,list:Guest[],live:{nearTo:{value:T.Vector4},n
  g.setAttribute('position',new T.InterleavedBufferAttribute(p4,3,0));g.setAttribute('tilt',new T.InterleavedBufferAttribute(p4,1,3));g.setAttribute('uv',new T.BufferAttribute(uv,2))
  g.setAttribute('limb',new T.InterleavedBufferAttribute(s,4,0));g.setAttribute('pull',new T.InterleavedBufferAttribute(s,4,4,true));g.setAttribute('faceA',new T.InterleavedBufferAttribute(f,4,0));g.setAttribute('faceB',new T.InterleavedBufferAttribute(f,4,4))
  g.setIndex(new T.BufferAttribute(index,1));g.boundingSphere=new T.Sphere(new T.Vector3(),1e4);g.boundingBox=new T.Box3(new T.Vector3(-1e4,-1e4,-1e4),new T.Vector3(1e4,1e4,1e4))
- const data=new Float32Array(wide*slots*4),stage={value:new T.DataTexture(data,wide,slots,T.RGBAFormat,T.FloatType)};stage.value.needsUpdate=true
+ const data=new Float32Array(wide*lines_all*4),stage={value:new T.DataTexture(data,wide,lines_all,T.RGBAFormat,T.FloatType)};stage.value.needsUpdate=true
  const [tiles,slopes,smalls,faces,faceSlopes]=pictures;let filled=false;const crease=creases()
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.9});m.side=T.DoubleSide
  const dress=dressing(m,stage)
@@ -340,7 +342,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
  const mesh=new Company(g,m,slots*2);mesh.name='Near public';mesh.frustumCulled=false;mesh.matrixAutoUpdate=false;mesh.receiveShadow=mesh.castShadow=true
  const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});depth.onBeforeCompile=dressing(depth,stage);depth.customProgramCacheKey=()=>'crowd-figure-shadow';mesh.customDepthMaterial=depth
  // The same people once more for the field of movement, with this pose and the last.
- const then_=new Float32Array(data.length),thenStage={value:new T.DataTexture(then_,wide,slots,T.RGBAFormat,T.FloatType)},clipNow={value:new T.Matrix4()},clipThen={value:new T.Matrix4()};let still=0,since_=-1
+ const then_=new Float32Array(data.length),thenStage={value:new T.DataTexture(then_,wide,lines_all,T.RGBAFormat,T.FloatType)},clipNow={value:new T.Matrix4()},clipThen={value:new T.Matrix4()};let still=0,since_=-1
  const stir=new Company(g,new T.ShaderMaterial({side:T.DoubleSide,uniforms:{stage,stageThen:thenStage,clipNow,clipThen},
   vertexShader:`#include <common>\n#include <batching_pars_vertex>\n${bind}\n${bindBefore}\nuniform mat4 clipNow,clipThen;varying vec4 here,there;
    void main(){vec3 w=posed();here=clipNow*vec4(w,1.);there=clipThen*vec4(before_(),1.);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
@@ -357,7 +359,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
  list.forEach((g,i)=>guestOf.fill(i,firstOf[i],firstOf[i+1]))
  if(rain)crew.forEach((g,i)=>{const n=nature[i],second=i>firstOf[guestOf[i]];if(g.gear||g.under)n.b=.9;if(g.gear===Gear.umbrella&&!second){n.a=n.c=.99;n.holds=rain.open(g)}if(g.gear===Gear.paper)n.covers=rain.open(g)})
  const has=(n:string)=>poses.indexOf(n),phones=new Set([has('phone'),has('sphone'),has('text')]),cups=new Set([has('cup'),has('drink'),has('sdrink')]),papers=new Set([has('read')]),trays=has('tray'),applause=new Set(['clapA','clapB','sclapA','sclapB'].map(has)),aloft=new Set(['raise_','pump','one','wave','shead'].map(has)),upright=new Set(['up','stand','sclapA','sclapB','highA','highB','raise_','pump','one','shout','shead','smouth','sphone','hug','wave','sfold','stalk','spoint','sdrink','lead','led','tray'].map(has)),risen=has('rise'),standing=has('stand'),hugs=has('hug'),stool=has('stool'),kneel=has('kneel'),ready_=has('ready')
- const W=new Float32Array(MOST),R=new Int32Array(MOST),S:Float32Array[]=[],bodies_:Bodies=compiled(slots)??scripted(slots),slotOf=new Int32Array(slots),after=new Float32Array(slots*5),copies=new Uint8Array(slots),dressed=new Int32Array(slots).fill(-1);let asked=0
+ const W=new Float32Array(MOST),R=new Int32Array(MOST),S:Float32Array[]=[],bodies_:Bodies=compiled(slots)??scripted(slots),slotOf=new Int32Array(slots),after=new Float32Array(slots*5),copies=new Uint8Array(slots),dressed=new Int32Array(lines_all).fill(-1);let asked=0
  const lens:Lens={x:0,y:1e9,z:0,zoom:1,planes:new Float32Array(16)},clipM=new T.Matrix4(),state={now:0,x:0,z:0,mood:undefined as Mood|undefined},cost={ms:0,figures:0,triangles:0,shadow:0,moving:0}
  // What this one does now. The bones follow for all of a picture at once, see crowd-body.ts, and what hangs on them in settle.
  // Nobody stops dead at the end of what his neck does.
@@ -493,11 +495,25 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
  // empty: a body without a size, of which nothing can be seen.
  const first=bodies[0]?.mesh,shade_=first?.onBeforeShadow;let primes=first?8:0
  if(first)first.onBeforeShadow=(...a)=>{primes=0;first.onBeforeShadow=shade_!;shade_!.apply(first,a)}
+ // The distant map of the sun is drawn once, with a lens that looks at the empty sky (web/sun-shadow.ts). The figures are
+ // chosen for a lens, so nobody was on it, and whoever stood in the ring more than a few metres from the pair threw no
+ // shadow, beside a fence that did. Those who stay where they are go onto it as they stand at that moment. The crew stands until
+ // the round is over. When the first of them sets out for a fence the map is drawn once more, without the crew.
+ let still_=false,left=false,leftAt=0
+ const leaves=(on:boolean)=>{left=on;leftAt=state.now;const sun=sc.getObjectByName('Distant shadow') as T.DirectionalLight|undefined;if(sun)sun.shadow.needsUpdate=true}
+ const stand=()=>{
+  if(!posts.length)return
+  posts.forEach((i,k)=>{
+   if(left&&crew[i].walk)return
+   const w=slots+k,at=w*wide*4;copies[asked]=0;pose(w,i,30,1,1e6,1);data[at+55*4]=1;data[at+55*4+3]%=2;if(scanAt(i)<0)data[at+63*4+3]=1
+  });settle();stage.value.needsUpdate=true;still_=mesh.visible=true;if(folk)for(const b of folk.books)b.mesh.visible=true
+ }
  eachPicture(sc,(r,eye)=>{
   if(first)first.frustumCulled=true
   shown[0]=shown[1]=cost.moving=0;folk?.begin(0);folk?.hide();stir.visible=false;live.nearEdge.value.set(0,1);mesh.visible=false;for(const b of bodies)b.mesh.visible=false
+  still_=false
   if(!nearFigures.on||!state.mood||!(eye instanceof T.PerspectiveCamera))return
-  const e=eye.matrixWorld.elements;if(e[13]>400)return
+  const e=eye.matrixWorld.elements;if(e[13]>400){stand();return}
   const t0=performance.now()
   lens.x=e[12];lens.y=e[13];lens.z=e[14];lens.zoom=2.7475/eye.projectionMatrix.elements[5]
   const m_=clipM.multiplyMatrices(eye.projectionMatrix,eye.matrixWorldInverse).elements,L=lens.planes
@@ -514,7 +530,9 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
   const guests_=n
   // Before the last fence whoever is on the stairs stops there.
   const halt=state.mood.halt,on=Math.min(state.now,halt)
-  for(let i=hired;i<crew.length;i++){const p=crew[i];if(!p.walk)continue;if(p.sits===undefined)p.walk(state.now,state.mood.home);else{p.walk(on);if(state.now>halt){p.going!*=1-min(1,(state.now-halt)/.5);p.follow=1}}}
+  for(let i=hired;i<crew.length;i++){const p=crew[i];if(!p.walk)continue;if(p.sits===undefined){p.walk(state.now,state.mood.home);if(!left&&p.job==='hand'&&p.going!>.05)leaves(true)}else{p.walk(on);if(state.now>halt){p.going!*=1-min(1,(state.now-halt)/.5);p.follow=1}}}
+  // Ridden again from the start, they are back where they were.
+  if(left&&state.now<leftAt)leaves(false)
   // People at work, as far as one can see what they do.
   for(let i=hired;i<crew.length&&n<slots;i++){
    const p=crew[i],px=p.x,py=p.y+.9,pz=p.z,d=hypot(px-lens.x,py-lens.y,pz-lens.z)*lens.zoom;let hid=d>125;for(let k=0;k<16;k+=4)if(L[k]*px+L[k+1]*py+L[k+2]*pz+L[k+3]<-1.4){hid=true;break}
@@ -559,11 +577,12 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
  // Only those in the small picture of the sun that follows the pair throw a shadow of their own.
  mesh.onBeforeShadow=(_r,_o,_eye,sun)=>{
   let n=0,tri=0;const ids=cast.image.data as unknown as Uint32Array;clipM.multiplyMatrices(sun.projectionMatrix,sun.matrixWorldInverse)
-  for(let j=0;j<many;j++){if(who[j]>=storied)continue;const p=crew[who[j]];if(!inSun(p)||scanAt(who[j])>=0)continue;const run=runs[own[who[j]]],w=lineOf[who[j]],l=data[w*wide*4+63*4+3]>.5?4:2;ids[n]=w;starts[1][n]=run[l]*4;counts[1][n]=run[l+1];tri+=run[l+1]/3;n++}
+  if(still_)posts.forEach((i,k)=>{if(scanAt(i)>=0||left&&crew[i].walk||!inSun(crew[i]))return;const run=runs[own[i]];ids[n]=slots+k;starts[1][n]=run[4]*4;counts[1][n]=run[5];tri+=run[5]/3;n++})
+  else for(let j=0;j<many;j++){if(who[j]>=storied)continue;const p=crew[who[j]];if(!inSun(p)||scanAt(who[j])>=0)continue;const run=runs[own[who[j]]],w=lineOf[who[j]],l=data[w*wide*4+63*4+3]>.5?4:2;ids[n]=w;starts[1][n]=run[l]*4;counts[1][n]=run[l+1];tri+=run[l+1]/3;n++}
   shown[1]=n;cast.needsUpdate=true;cost.shadow=tri;use(1)
  }
  if(folk){
-  for(const b of folk.books)b.mesh.onBeforeShadow=(_r,_o,_eye,sun)=>{clipM.multiplyMatrices(sun.projectionMatrix,sun.matrixWorldInverse);folk.shade(b,add=>{for(let j=0;j<many;j++){const f=who[j]<storied?scanAt(who[j]):-1;if(f>=0&&inSun(crew[who[j]]))add(lineOf[who[j]],f)}})}
+  for(const b of folk.books)b.mesh.onBeforeShadow=(_r,_o,_eye,sun)=>{clipM.multiplyMatrices(sun.projectionMatrix,sun.matrixWorldInverse);folk.shade(b,add=>{if(still_)posts.forEach((i,k)=>{const f=scanAt(i);if(f>=0&&!(left&&crew[i].walk)&&inSun(crew[i]))add(slots+k,f)});else for(let j=0;j<many;j++){const f=who[j]<storied?scanAt(who[j]):-1;if(f>=0&&inSun(crew[who[j]]))add(lineOf[who[j]],f)}})}
  }
  // Where the people of the story are, for a camera that wants to cut to them.
  const q_=bearing(),gone=stars.map((g,k)=>{
@@ -576,7 +595,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
   })
  });g.addEventListener('dispose',()=>{for(const f of gone)f()})
  if(folk)for(const b of folk.books)sc.add(b.mesh)
- sc.add(mesh);mesh.userData.cost=cost;mesh.userData.stars=bodies;mesh.visible=false
+ sc.add(mesh);mesh.userData.posts=()=>posts.map(i=>[crew[i].job,scanAt(i),crew[i].x,crew[i].z,!!crew[i].walk]);mesh.userData.cost=cost;mesh.userData.stars=bodies;mesh.visible=false
  // The thing in somebody's hands, at the moment of the last picture, in the world: where it is held, which way it lies and what is its upper side.
  const lines_=new Map(crew.map((g,i)=>[g,i]))
  const toolOf=(g:Guest,to:Tool):boolean=>{

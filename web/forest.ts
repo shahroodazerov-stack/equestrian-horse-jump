@@ -168,7 +168,7 @@ const cast=(plan:readonly Plant[],site:number|string,field:boolean)=>{
 function stand(s:Stand,trees:readonly Plant[],look:Look){
  const c=new T.Color(),{e,place,shape,dye}=s,P=place.array as Float32Array,Q=shape.array as Float32Array,D=dye.array as Float32Array,n=Math.min(trees.length,place.count),warm=book?.[s.name]===e&&s.name!==plain(s.name)?worn[s.name]??[1,1,1]:season[s.name]??[1,1,1]
  for(let i=0;i<n;i++){
-  const p=trees[i],cap=tallest[s.name],h=cap&&p.h>cap?cap*(.72+.28*Math.abs(Math.sin(p.yaw*7))):p.h,k=h/e.top,ratio=/^(hazel|briar|azalea)/.test(s.name)?2*p.w/p.h:2*p.w*h/p.h/(e.metres[0]*k),width=e.metres[0]*k*Math.min(p.kind==='scrub'?1.8:1.42,Math.max(.72,.42+.58*ratio))
+  const p=trees[i],cap=p.grown?0:tallest[s.name],h=cap&&p.h>cap?cap*(.72+.28*Math.abs(Math.sin(p.yaw*7))):p.h,k=h/e.top,ratio=/^(hazel|briar|azalea)/.test(s.name)?2*p.w/p.h:2*p.w*h/p.h/(e.metres[0]*k),width=e.metres[0]*k*Math.min(p.kind==='scrub'?1.8:1.42,Math.max(.72,.42+.58*ratio))
   const yaw=(p.yaw%6.283+6.283)%6.283;P.set([p.x,p.y,p.z,p.lean?Math.min(6.26,Math.max(.02,yaw))-6.2831853*p.lean:yaw+6.2831853*(p.away?32+Math.round(8*Math.min(5,Math.max(1,p.away))-8):Math.round(16*(p.fade??0)))],4*i);Q.set([h,width,p.yaw/6.283,e.span*k*width/(e.metres[0]*k)],4*i)
   c.setScalar(Math.min(1.2,.72+.33*p.tint));if(look.tint)c.multiply(look.tint(p));if(p.dye){c.r*=p.dye[0];c.g*=p.dye[1];c.b*=p.dye[2]};D.set([c.r*warm[0],c.g*warm[1],c.b*warm[2]],3*i)
  }

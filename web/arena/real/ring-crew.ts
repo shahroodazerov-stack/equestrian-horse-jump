@@ -48,7 +48,7 @@ export function atWork(s:Stage,b:Body,r:()=>number):Things{
   for(const d of [246,270,293,316])box(d,-.60);for(const d of [92,160,204,372])lens(d,1.05);for(const d of [48,84,134,176,214,258,306,360,396])fur(d);along(229,343,-.18)
  }else if(s.site===17){
   // Rotterdam: the corners of the sand belong to the crew and to television, the boards carry small cameras.
-  inside(5,-2.4,2.7,(x,z,yaw)=>crewCorner(k,G,x,z,yaw,19,{poles:[0xe8701c,0xf4f2ec],people:4,barrow:true}));inside(208,-2.6,1.9,(x,z,yaw)=>tv(k,G,x,z,yaw,41,{kind:'camera'}));inside(285,-2.6,1.9,(x,z,yaw)=>tv(k,G,x,z,yaw,44,{kind:'tripod'}));inside(214.5,-1.8,1.4,(x,z,yaw)=>press(k,G,x,z,yaw,3,27));inside(12,-1.6,1.1,(x,z,yaw)=>steward(k,G,x,z,yaw,12))
+  inside(24,-2.4,2.7,(x,z,yaw)=>crewCorner(k,G,x,z,yaw,19,{poles:[0xe8701c,0xf4f2ec],people:4,barrow:true}));inside(208,-2.6,1.9,(x,z,yaw)=>tv(k,G,x,z,yaw,41,{kind:'camera'}));inside(285,-2.6,1.9,(x,z,yaw)=>tv(k,G,x,z,yaw,44,{kind:'tripod'}));inside(214.5,-1.8,1.4,(x,z,yaw)=>press(k,G,x,z,yaw,3,27));inside(12,-1.6,1.1,(x,z,yaw)=>steward(k,G,x,z,yaw,12))
   for(const d of [38,64,90,164,240,268])lens(d,1.02);for(const d of [30,50,78,104,150,180,226,254,276])fur(d);along(208,285,-.16)
  }
  gear(s,G);return things

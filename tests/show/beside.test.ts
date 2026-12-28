@@ -12,7 +12,7 @@ import {again,klass} from './rides'
 // He stays where he is for that half a minute, so it has to be a place with some way to go: in front of a fence they are quiet.
 const apart=(a:Gate,b:Gate)=>Math.hypot(a.p[0]-b.p[0],a.p[1]-b.p[1])>24
 let heard=0,rides=0,found=0
-for(const site of [0,8])for(const r of klass(site,1,2,site+3)){
+for(const site of [0,1])for(const r of klass(site,1,2,site+3)){
  rides++
  const sit=fromSingle(r.c,0,{name:'Elena Vardis',team:'GRE',horse:'Thalia'},field(r.c,0,1),'first')!
  const run=again(r),booth=new Booth(r.c,sit,`beside${site}${rides}`),beside=new Beside(),away=new Beside(),s=run.s

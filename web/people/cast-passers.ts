@@ -45,7 +45,7 @@ export const rings:Record<number,Ring>={
  // Calgary
  2:{groom:[-22.9,1],steward:[-15.0,-1],president:[-10.9,1],under:ladder,hand:'list',bucket:0x9a2a20,open:true,rail:{x:-19.8,z:-2.90,tight:true,own:.48},wears:{groom:[[jumper,0xa8742a],[breeches,0x35445a]],steward:[[blazer,0x5b3f2a],[chinos,0x3c4b60]],president:[[suit,0x474d3f]]},dye:[[.36,.17,.045],[.045,.060,.115],[.33,.060,.045]],rain:[0x8a6a1e,0x2b2f36,0x5a1d1f]},
  // Rome
- 4:{groom:[-24.0,1],steward:[-9.4,1],president:[-14.6,-1],under:()=>foldingChair(0x3a3430,0xa85a3a),hand:'phone',open:true,rail:{x:-12.6,z:-4.05},wears:{groom:[[jumper,0x66734f],[breeches,0xa59a84]],steward:[[blazer,0x566b80],[chinos,0xb0a48c]],president:[[suit,0x8c7d61]]},dye:[[.42,.36,.26],[.100,.140,.190],[.36,.080,.050]],rain:[0x4d5c43,0x22314a,0x20242c]},
+ 4:{groom:[-24.0,1],steward:[-9.4,1],president:[-14.6,-1],under:()=>foldingChair(0x3a3430,0xa85a3a),hand:'phone',open:true,rail:{x:-12.6,z:-4.05,own:.48},wears:{groom:[[jumper,0x66734f],[breeches,0xa59a84]],steward:[[blazer,0x566b80],[chinos,0xb0a48c]],president:[[suit,0x8c7d61]]},dye:[[.42,.36,.26],[.100,.140,.190],[.36,.080,.050]],rain:[0x4d5c43,0x22314a,0x20242c]},
  // Geneva: the way in from the warm-up is a black passage of fifteen metres. Nobody carries a chair through it,
  // and the family sits in the stand: there is no rail to lean on.
  8:{long:20,groom:[-10.6,-1],president:[-6.6,1],under:board,hand:'cup',wears:{groom:[[jumper,0x8e2a26],[breeches,0x33363c]],steward:[[blazer,0x4c1a26],[chinos,0x4b4e55]],president:[[suit,0x5a5d63]]},dye:[[.060,.055,.060],[.34,.27,.17],[.045,.180,.120]],rain:[0,0,0]},
