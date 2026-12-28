@@ -90,11 +90,10 @@ export const spots:Record<string,Spot>={
  // photographs of the evening through the plain film: nothing goes over them (web/arena/real/rig.ts).
  bercy:{plate:5,sand:[1,1,1]},
  palexpo:{plate:5,sand:[1,1,1]},
- // Ten minutes after the rain. A lid of slate stands behind the dome, and below its edge the low
- // sun breaks in from the right behind him: brick burns, columns and gables are white against
- // the dark, and everything has one bright side and a long shadow on wet sand. The lamps are still lit.
- // Before this it was the grey hour, and brick under a lid has no colour.
- london:{plate:31,turn:0,sun:[112,17],rig:day(5.8,[1.16,1,.80],1.0,1.44,.0006,{disc:false,relief:2.1}),clouds:false,damp:.72,lamps:true,sand:[.71,.71,.77],row:'broken',mood:{open:1.0,sky:.55,fill:.50}},
+ // Half past four on a Saturday in August, in the fourth dry week, when the Grand Prix is ridden. There is no cloud, but no blue
+ // either: the sky over Chelsea is white with haze down to the roofs. The sun stands ahead on the right over the river, so the
+ // fronts of the hospital lie in open shade and one long side of its court is lit.
+ london:{plate:34,turn:0,sun:[21,34],rig:day(5.6,[1.0,1,.985],2.2,1.95,.0011,{relief:.35,pale:.62,white:.8}),clouds:false,damp:.25,mood:{film:[.15,.85,.055,.88],contrast:1.06,sky:.80,fill:.84,open:1.16,balance:[.985,1,1.045]}},
  // Three in the afternoon on the last Sunday of July. The ring looks east, so the sun stands over the bent stand behind
  // whoever starts: the houses, the bank and the open stand have it in the face. Great clouds travel over the Downs.
  hickstead:{plate:46,turn:0,sun:[150,42],rig:day(5.7,[1.05,1,.93],1.30,1.27,.0004,{relief:1,glare:1.1,even:.94,wooded:1}),clouds:[.24,.70,64],mood:{leaf:.24,balance:[1.012,1,1],fill:.54,film:[.45,.85,.028,.80],blue:142}},

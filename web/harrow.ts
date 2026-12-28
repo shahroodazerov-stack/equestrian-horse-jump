@@ -38,7 +38,7 @@ const undo:Record<string,number[]>={
  hall:[1.42,1.83,2.79],
  // The lamps over these rings are white.
  bercy:[1,1,1],palexpo:[1,1,1],
- london:[0.84,0.87,1.06],
+ london:[1,1,1],
  versailles:[0.97,1.00,1.15],
  wellington:[1.07,1.11,1.26],
  miami:[1.20,1.36,1.74],
@@ -63,7 +63,7 @@ export const soil:Record<string,number[]>={
  doha:[216,199,170],
  vejer:[227,186,120],
  tokyo:[217,208,193],
- london:[223,180,151],
+ london:[226,206,168],
  versailles:[233,214,206],
  rotterdam:[222,203,180],
  chantilly:[218,183,136],
@@ -82,7 +82,7 @@ export const soil:Record<string,number[]>={
 // `shade`: the colour that open shade gives back. The owner of a place sets its numbers beside the photograph.
 export type Lie={loose?:number,crumbs?:number,damp?:number,comb?:number,swept?:number,clod?:number,lump?:readonly [number,number,number],shade?:readonly [number,number,number]}
 const lies:Record<string,Lie>={
- bercy:{loose:1,crumbs:1},palexpo:{loose:.55,crumbs:.6},doha:{loose:.85,crumbs:.4,damp:.7,comb:.4,swept:.72},london:{loose:1,crumbs:.15},stockholm:{loose:.6,crumbs:.35},
+ bercy:{loose:1,crumbs:1},palexpo:{loose:.55,crumbs:.6},doha:{loose:.85,crumbs:.4,damp:.7,comb:.4,swept:.72},london:{loose:.9,crumbs:.10,damp:.35,comb:.55},stockholm:{loose:.6,crumbs:.35},
  monaco:{loose:1,crumbs:.05,damp:.2},ramatuelle:{loose:.95,crumbs:.1,comb:.25,damp:.35},barcelona:{loose:.8,crumbs:.15,comb:.2},vejer:{loose:.9,crumbs:.15,comb:.3},cascais:{loose:.8,crumbs:.1},
  shanghai:{comb:.38,loose:.62,crumbs:.35,shade:[1.02,1,.97]},tokyo:{comb:.5,loose:.8,crumbs:.35,shade:[1.04,1,.94]},sydney:{comb:.34,loose:.9,crumbs:.42},alula:{comb:.12,loose:1,crumbs:.12},
  // Fine, rolled and watered between two horses; the ring of the Kralingse Bos is trodden and has bits of bark in it.

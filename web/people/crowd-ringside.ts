@@ -4,11 +4,13 @@ import {cast,type Person,type Role} from '../crowd'
 import type {Guest} from './crowd-parties'
 import {uniform} from './crowd-lane'
 
-const {floor}=Math
-const works=new Set<Role>(['crew','lens','staff','tv'])
+const {floor}=Math,old=['b07','m02','m05','b05'] as const
+const works=new Set<Role>(['crew','lens','staff','tv','veteran'])
 export const isAtWork=(p:Person)=>!!p.role&&works.has(p.role)
 export function ringsideOf(p:Person,site:number|undefined,i:number):Guest{
  const k=floor(p.phase*97)+i,sit=!p.stand,base={...p,sheet:'standing' as const,stand:true,mirror:k%2===1,tilt:0,packed:0,sky:1,follow:.55+.5*(p.phase*3.7%1)}
+ // Six in ten of them are over eighty: white hair under a peaked cap, scarlet above and black below, whoever it is.
+ if(p.role==='veteran')return {...base,who:cast.official[k%3],scan:old[k%old.length],cloth:0xa3222a,dressed:{top:0xa3222a,legs:0x17181b,cloth:0xa3222a},mane:k%4?0xb9b6b0:0x8d8a85,wears:k%3?['cap','badge']:['cap','glasses'],hat:[0x15171d,0x15171d],follow:.6}
  // Whoever sits has a chair of the arena under them and gets up when a rail falls.
  if(p.role==='crew')return {...base,who:cast.crew[k%2],...uniform(site,k),job:sit?'crew':'hand',has:'seat'}
  // Television wears black.
