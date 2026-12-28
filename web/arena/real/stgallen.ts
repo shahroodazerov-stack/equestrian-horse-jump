@@ -23,7 +23,7 @@ import {atWork} from './at-work'
 import {chair,flying,glow,parasol,table} from './bits'
 import {pickets} from './boards'
 import {lineOf,nearest,yawAt,type Line} from './bowl'
-import {hoarding,laid,paling,pavement} from './edge'
+import {hoarding,laid,legend,paling,pavement} from './edge'
 import {garden} from './hedge'
 import {pavilion,peaks,railing} from './pavilion'
 import {shells} from './seats'
@@ -33,7 +33,7 @@ import {works,type At} from './works'
 const {sin,cos,PI,min,max,round,abs,hypot,atan2,floor}=Math
 const S=(name:string,paper:string,ink:string,face:0|1|2|3=0,line?:string):Sponsor=>({name,paper,ink,face,...(line?{line}:{})})
 // Who has taken the boards of the week. Invented, all but the name of the place.
-const own=S('GRÜNDENMOOS','#14234a','#f4f4f0',2,'ST. GALLEN'),lilac=S('Loher Logistik','#e9e4f0','#4a1f6b',0),plum=S('Steinachbank','#3a1a5a','#f2eef6',1),black=S('Brägger Holzbau','#1b1c1e','#f0f0ec',2),pale=S('stallundweide','#eef1f3','#2a5d8f',0),red=S('Rotachbräu','#b8242c','#ffffff',1),mill=S('Mühlegg Textil','#f1efe8','#1f2a3a',2),green=S('Gemüse Eugster','#eef0e8','#2f6b3a',1),bold=S('STEINACHBANK','#f6f6f2','#121316',0),landegg=S('LANDEGG','#121315','#f6f6f3',0)
+const own=S('GRÜNDENMOOS','#14234a','#f4f4f0',2,'ST. GALLEN'),lilac=S('Loher Logistik','#e9e4f0','#4a1f6b',0),plum=S('Steinachbank','#3a1a5a','#f2eef6',1),black=S('Brägger Holzbau','#1b1c1e','#f0f0ec',2),pale=S('stallundweide','#eef1f3','#2a5d8f',0),red=S('Rotachbräu','#b8242c','#ffffff',1),mill=S('Mühlegg Textil','#f1efe8','#1f2a3a',2),green=S('Gemüse Eugster','#eef0e8','#2f6b3a',1),bold=S('STEINACHBANK','#f6f6f2','#121316',0)
 const crimson=0xb7262c,coal=0x2c2d30,white=0xf0f0ec,navy=0x16244a
 const teams=['SUI','GER','FRA','ITA','GBR','NED','BEL','SWE','BRA','IRL','USA','DEN','AUT','NOR','ESP','POL'].filter(drawn)
 // ---- on the left: fifteen rows of red seats under a roof of brown timber, with frames of steel on its ridge ----
@@ -162,7 +162,7 @@ function tents(s:Stage,screens:NonNullable<Built['screens']>){
   const tall=(name:string,ground:string,ink_:string,t:string)=>print.face('stand-up'+name,72,176,(c,w,h)=>{c.fillStyle=ground;c.fillRect(0,0,w,h);c.fillStyle=ink_;c.textAlign='center';c.textBaseline='middle';c.save();c.translate(w*.5,h*.52);c.rotate(-PI/2);c.font=`700 ${w*.40}px "Archivo Variable",Archivo,sans-serif`;c.fillText(t,0,0,h*.80);c.restore();c.fillRect(w*.12,h*.05,w*.76,h*.012)})
   const cloth=[tall('a','#14234a','#f4f4f0','GRÜNDENMOOS'),tall('b','#e9e4f0','#4a1f6b','LOHER'),tall('c','#b8242c','#ffffff','ROTACHBRÄU'),tall('d','#121315','#f6f6f3','LANDEGG')]
   let u=-41.6,i=0;while(u<41){const kind=lot([i,9,2],7),w=2.2+2.2*lot([i,1,8],3);i++
-   if(kind<.24){f.box(ink,u,u+w,0,2.55,-.1,-.05,'b');f.box(frame,u,u+w,2.55,2.6,-.12,-.03,'b')}
+   if(kind<.24){/* Molton, hung in folds. */const m=[0x34363a,0x2a2c30,0x3b3d42].map(c=>paint('canvas',c)),n=low?3:round(w/.17);for(let q=0;q<n;q++)b.quad(m[floor(3*lot([i,q,4],2))],...([[q/n,0],[(q+1)/n,0],[(q+1)/n,2.5],[q/n,2.5]] as const).map(([t,v])=>f.at(u+w*t,v,-.08+(round(t*n)%2?.07:0))) as [P3,P3,P3,P3]);f.box(frame,u,u+w,2.5,2.55,-.12,-.03,'b')}
    else if(kind<.50){f.box(oak,u,u+w,0,1.12,.55,1.15,'b');f.box(shelf,u-.05,u+w+.05,1.12,1.17,.5,1.22);f.box(ink,u,u+w,0,2.35,-.12,-.06,'b');for(const v of [1.35,1.78]){f.box(shelf,u+.1,u+w-.1,v-.03,v,-.06,.14);if(!low)for(let q=u+.2;q<u+w-.2;q+=.11+.09*r()){const t=.22+.10*r(),d=.034;if(r()<.8)f.box(drink[floor(r()*6)],q-d,q+d,v,v+t,0,.06,'b')}}
     for(let q=u+.7;q<u+w-.2;q+=1.25){const p=f.at(q,2.42+.06*r(),.85);if(k.glass)lamp(k.glass,p[0],p[1],p[2],.17,.12,.17);b.pipe(frame,[[p[0],p[1]+.06,p[2]],[p[0],3.3,p[2]]],.008,3)}
     if(!low)for(let q=u+.5;q<u+w;q+=.9){const p=f.at(q,0,.30);k.person(p[0],.24,p[2],false,PI+(r()-.5))}}
@@ -196,7 +196,7 @@ function tents(s:Stage,screens:NonNullable<Built['screens']>){
 function edge(s:Stage,line:Line,screens:NonNullable<Built['screens']>){
  const {k,end}=works(s,317,[2048,1024]),{b,low,r,print}=k,G=floorAt(s.site).gate,N=(x:number,z:number)=>nearest(line,x,z)
  const on=(p:Corner,q:Corner,list:readonly Sponsor[],each=4.6,o:Record<string,unknown>={})=>{const a=N(...p),c=N(...q);hoarding(k,line,{from:min(a,c),to:max(a,c),d:-.11,y:.08,h:.90,each,list,scale:.9,key:'e',...o})}
- pickets(k,[-61.5,61.1],[43.6,61.1],{h:1.32,gap:.17});on([44,60],[27.4,60],[bold,own,bold],5.0);on([27,60],[-27.6,60],[landegg],7.7);on([-28,60],[-62,60],[bold,bold,own,bold,bold,bold,own],5.0);on([-64,58],[-64,20],[pale,own,red],4.8);on([-64,19],[-64,-45],[own,plum,own,pale,own],5.2);on([-60,-53.6],[18,-54],[own,green,own,mill,plum],5.0);on([21,-53],[41,-32],[lilac,lilac,plum],5.2);on([42,-31],[57,-7],[lilac],5.2);on([57.4,-6],[58.6,36],[lilac,plum,lilac,lilac],5.2);on([58,38],[54.2,58],[plum,own],4.6)
+ pickets(k,[-61.5,61.1],[43.6,61.1],{h:1.32,gap:.17});on([44,60],[27.4,60],[bold,own,bold],5.0);{const a=min(N(27,60),N(-27.6,60)),c=max(N(27,60),N(-27.6,60));for(let i=0;i<3;i++)legend(k,line,{from:a+(c-a)*i/3+.03,to:a+(c-a)*(i+1)/3-.03,d:-.11,y:.08,h:.92,text:'LANDEGG   LANDEGG',paper:'#121315',ink:'#f6f6f3',font:'800 #px "Archivo Variable",Archivo,sans-serif',fill:.80,each:3.05})}on([-28,60],[-62,60],[bold,bold,own,bold,bold,bold,own],5.0);on([-64,58],[-64,20],[pale,own,red],4.8);on([-64,19],[-64,-45],[own,plum,own,pale,own],5.2);on([-60,-53.6],[18,-54],[own,green,own,mill,plum],5.0);on([21,-53],[41,-32],[lilac,lilac,plum],5.2);on([42,-31],[57,-7],[lilac],5.2);on([57.4,-6],[58.6,36],[lilac,plum,lilac,lilac],5.2);on([58,38],[54.2,58],[plum,own],4.6)
  // On top a round white bar on white posts; the backs of the boards are bare and dark.
  paling(k,line,{h:1.12,rails:1,every:low?6:2.5,colour:0xe9eae5,finish:'steel',wear:.6})
  // Plates of grey plastic round the outside, where the judges' cart drives and the public stands.
