@@ -126,7 +126,7 @@ export const spots:Record<string,Spot>={
  wellington:{plate:14,turn:-80,sun:[69,55],rig:day(5.9,[1.045,1,.935],1.35,1.46,.0008,{relief:.9,polar:0}),clouds:false,sand:[.80,.80,.86],mood:{fill:.74,contrast:1.06,sky:1.75,open:1.05}},
  // Half past three on a Saturday in April, when most of the photographs were taken: the sun is still high over the town, every
  // fence stands on a short hard shadow, the sand of crushed shell is nearly white and the water turquoise to where the bank ends.
- miami:{plate:12,turn:70,sand:[.70,.84,1.11],sun:[-131,53],rig:day(6.1,[1.035,1,.95],1.15,1.34,.0004,{relief:1,polar:0}),clouds:false,mood:{fill:.66,contrast:1.06,sky:1.45}},
+ miami:{plate:12,turn:70,sand:[.655,.80,1.02],sun:[-131,53],rig:day(6.1,[1.035,1,.95],1.15,1.34,.0004,{relief:1,polar:0}),clouds:false,mood:{fill:.66,contrast:1.06,sky:1.45}},
  // One o'clock in September on the harbour: the sun is high behind the long tent and lays its shadow along the rail, streaks
  // of ice cloud stand over the harbour, the towers have one bright side. The sand is crushed stone, warm and pale like oats.
  newyork:{plate:16,turn:0,sun:[131,49],rig:day(5.8,[1.05,1,.93],2.3,1.25,.0004,{relief:1.0,polar:1}),clouds:false,sand:[.73,.695,.70],mood:{fill:.66,contrast:1.06,sky:-1.2,canopy:[1.5,1.05,1.5,.010],sap:[.66,.62,.66]}},
@@ -135,7 +135,7 @@ export const spots:Record<string,Spot>={
  mexico:{plate:1,turn:0,sun:[-108,54],rig:day(5.8,[1.05,1,.93],1.5,1.33,.0008,{polar:-.15,relief:1.05}),clouds:false,mood:{fill:.52,contrast:1.10,sky:1.25,canopy:[1.4,1.15,1.5,.010],sap:[.88,.82,.72]}},
  // Half past eight in the morning in November: small white cloud in rows is breaking up over the mountains, the wall of Corcovado has the sun from the
  // left and the haze of the forest before it. The sand is pale when it is dry, as in the club's own photographs.
- rio:{plate:10,turn:-120,sun:[30,38],rig:day(5.8,[1.05,1,.93],1.2,1.40,.0008,{polar:0,relief:1.05}),clouds:false,damp:.12,sand:[.83,.92,1.20],low:[.0006,30],mood:{fill:.60,contrast:1.08,sky:1.9,open:1.05,canopy:[2.0,1.5,2.1,.010],sap:[.74,.84,.80]}},
+ rio:{plate:10,turn:-120,sun:[30,38],rig:day(5.8,[1.05,1,.93],1.2,1.40,.0008,{polar:.6,relief:1.05}),clouds:false,damp:.12,sand:[.83,.92,1.20],low:[.0005,30],mood:{fill:.60,contrast:1.10,sky:2.35,open:1.17,canopy:[2.0,1.5,2.1,.010],sap:[.74,.84,.80]}},
  // Five in the afternoon in October. The sun comes over the stand on the left onto the whole ring, the lanterns are
  // lit, and the red of pavilion, roofs and lanterns stands before pale sand and a light sky.
  shanghai:{plate:28,turn:0,sun:[-104,24],rig:day(5.4,[1.09,1,.88],1.20,1.44,.0009,{pale:-1}),clouds:false,row:'late',lamps:true,damp:.10,sand:[.80,.85,1.02],mood:{contrast:1.16,sky:.78,balance:[.97,1,1.04]}},
@@ -222,7 +222,7 @@ export const lateUnderGlass=(c:Course)=>c.mode!==2&&!c.land&&stops[c.circuit?.si
 export const blueFrom=17.5,duskFrom=19
 // A night class under four banks of lamps, web/light/nightfall.ts. A camera that
 // shows white rails as white shows the sky black.
-export const nights:Record<string,Spot>=Object.fromEntries(['athens','wellington','calgary','mexico','rio','sydney','rome','cascais'].map(p=>[p,{plate:11,/* Where the lamps are as bright as in life the lens is shut so far that no star is left. */rig:{sun:0,sky:floods[p]?.009:.03,haze:.0003,disc:false,polar:0},row:'lamps',/* White lamps take the yellow out by themselves. */sand:floods[p]?.sand??sandTone,...(floods[p]?{floods:floods[p]}:{}),...(floods[p]?.aim?{mood:{aim:floods[p].aim,open:floods[p].open}}:{})} satisfies Spot]))
+export const nights:Record<string,Spot>=Object.fromEntries(['athens','wellington','calgary','mexico','rio','sydney','rome','cascais'].map(p=>[p,{plate:11,/* Where the lamps are as bright as in life the lens is shut so far that no star is left. */rig:{sun:0,sky:floods[p]?.009:.03,haze:.0003,disc:false,polar:0},row:'lamps',/* White lamps take the yellow out by themselves. */sand:floods[p]?.sand??sandTone,...(floods[p]?{floods:floods[p]}:{}),...(floods[p]?.aim?{mood:{aim:floods[p].aim,open:floods[p].open,...(floods[p].white?{white:floods[p].white}:{})}}:{})} satisfies Spot]))
 // Monaco rides its Grand Prix when the sun is behind the Tete de Chien: the sky still blue over the harbour, the lamps already lit.
 nights.barcelona={plate:33,sand:[.90,.87,.75],rig:{sun:0,sky:.22,haze:.0004,disc:false,polar:0},row:'blue',mood:{open:.94,fill:.26,contrast:1.12,sky:.16},floods:floods.barcelona}
 nights.monaco={plate:33,sand:[.93,.85,.62],rig:{sun:0,sky:.15,haze:.0004,disc:false,polar:0},row:'blue',mood:{open:.94,fill:.24,contrast:1.12,sky:.20},floods:floods.monaco}

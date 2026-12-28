@@ -15,7 +15,7 @@ import {ringOnly} from './nightfall'
 export const limits=[.10,.42] as const
 // White cloth lets an eighth of the sun through, and what the lit sand throws up against
 // it comes back down, warm. Iron and tiles let nothing through.
-export const through:Record<string,number>={miami:.20,mexico:.26,rio:.14}
+export const through:Record<string,number>={miami:.20,mexico:.18,rio:.14}
 const clothOf=(c:Course)=>c.mode===1||c.mode===2||c.land?0:through[stops[c.circuit?.site??0].place??'']??0
 export function shadeOf(c:Course){
  const rig=rigFor(c),axis=illumination(c).sun,sun=rig.sun*axis.y/axis.length(),cloth=clothOf(c)
