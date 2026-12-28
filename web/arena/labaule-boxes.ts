@@ -90,19 +90,23 @@ export function*boxes(k:Kit,cloth:Cloths,low:boolean){
    const at=(i:number,j:number):[number,number]=>[X+s*(half+(i?.86:0)),Z+(j?.42:-.42)];for(const i of [0,1])for(const j of [0,1]){const [x,z]=at(i,j);b.pipe(m,[[x,0,z],[x,H+.6,z]],.038,low?4:6)}
    for(let y=0;y<H;y+=.94)for(const [p,q] of [[at(0,0),at(1,0)],[at(0,1),at(1,1)],[at(0,0),at(0,1)],[at(1,0),at(1,1)]]){b.bar(m,[p[0],y+.05,p[1]],[q[0],y+.9,q[1]],.035,.035,false);if(!low)b.bar(m,[p[0],y+.94,p[1]],[q[0],y+.94,q[1]],.03,.03,false)}
    // Ferns in pots on the shelves of the lattice, ivy and jasmine that somebody has tied to it.
-   for(let y=.5;y<H+.6;y+=low?1.1:.42)for(let i=0;i<(low?1:2);i++){const x=X+s*(half+.43)+(r()-.5)*.5,z=Z+(r()-.5)*.7;r()<.6?l.tuft('fern',x,y,z,.8+.4*r(),.55+.35*r(),low?2:4):l.dome('box',[x,y+.2,z],[.36,.34,.40],low?4:9,.26,{from:-.6})}
+   for(let y=.5;y<H+.6;y+=low?1.1:.36)for(let i=0;i<(low?1:2);i++){const x=X+s*(half+.43)+(r()-.5)*.6,z=Z+(r()-.5)*.8,q=r();if(q<.34)l.tuft('fern',x,y,z,.55+.3*r(),.36+.24*r(),low?2:4);else l.dome('box',[x,y+.2,z],[.24+.16*r(),.30+.16*r(),.28+.16*r()],low?4:10,.15,{from:-.8});
+    // Jasmine in flower, tied in here and there.
+    if(!low&&q>.55)for(let j=0;j<5;j++)l.knob('hydrangeas',x+(r()-.5)*.6,y+.1+.5*r(),z+(r()<.5?-1:1)*(.30+.12*r()),.055+.03*r(),[0,.3,1],{tint:petals.white})}
    for(let i=0;i<(low?4:10);i++){const x=X+s*(half+1.0+.5*r()),z=Z-3.4+7.4*r();l.tuft('fern',x,0,z,.9+.4*r(),.65+.35*r(),low?2:4);if(r()<.4)l.dome('box',[x,.35,z],[.42,.40,.42],low?5:10,.28,{from:-.5})}
   }
   for(const z of [-.42,.42])for(const d of [0,.62]){const p:P3[]=[];for(let i=0;i<=cs;i++){const q=arc(i/cs,d);p.push([q[0],q[1],Z+z])}b.pipe(m,p,.036,low?4:6)}
   for(let i=0;i<(low?8:22);i++){const t=i/(low?8:22),u=(i+1)/(low?8:22);for(const z of [-.42,.42]){const p=arc(t,i%2?0:.62),q=arc(u,i%2?.62:0);b.bar(m,[p[0],p[1],Z+z],[q[0],q[1],Z+z],.028,.028,false)}
-   const e=abs(t-.5);if(e>.24){const p=arc(t,.3);for(let j=0;j<(low?1:2);j++)r()<.55?l.tuft('fern',p[0]+(r()-.5)*.3,p[1]-.1+.3*r(),Z+(r()-.5)*.8,.8,.5+.3*r(),low?2:3):l.dome('box',[p[0],p[1]+.1,Z+(r()-.5)*.5],[.42,.30,.42],low?4:9,.24,{from:-.7})}}
+   const e=abs(t-.5);if(e>.24){const p=arc(t,.3);for(let j=0;j<(low?1:2);j++)r()<.45?l.tuft('fern',p[0]+(r()-.5)*.3,p[1]-.25+.4*r(),Z+(r()-.5)*.9,.55,.36+.24*r(),low?2:3):l.dome('box',[p[0],p[1]+.35*r()-.15,Z+(r()-.5)*.7],[.26+.18*r(),.20+.16*r(),.36],low?4:10,.15,{from:-.9})}}
   // The pale sign bends with the arch, on both its sides.
   const n=low?3:7;for(const s of [-1,1])for(let i=0;i<n;i++){const t=(q:number)=>.27+.46*q,a=t(i/n),c=t((i+1)/n),z=Z+s*.47,p=arc(s>0?a:1-a,-.12),q=arc(s>0?c:1-c,-.12),W=(half+.42)*2*.46,at:(v:P3,up:number)=>P3=(v,up)=>[v[0],v[1]+up,z];void W
    arcSheet(cloth,at(p,0),at(q,0),at(q,1.02),at(p,1.02),'arch',i/n,(i+1)/n)}
   // Printed walls on either hand, green cloth at their feet, a loudspeaker, and the leaves of the gate folded back.
   for(const [x,yaw,z0,z1] of [[-29.0,PI/2,61.5,76],[-21.6,-PI/2,61.5,75]] as const)for(let z=z0,i=0;z<z1-.1;z+=2.42,i++){const f=new Face(b,x+.03*(r()-.5),0,z+1.2,yaw),g=(u:number,v:number)=>f.at(u,v,.03);f.box(paint('timber',0xd8d3c4),-1.2,1.2,0,2.5,-.06,0,'fb');cloth.quad(g(-1.2,.62),g(1.2,.62),g(1.2,2.5),g(-1.2,2.5),'press',i*2.4);cloth.quad(g(-1.2,.02),g(1.2,.02),g(1.2,.62),g(-1.2,.62),'green',i*2.4)}
-  const olive=paint('fibre',0x7f8456);for(const [x,z,yaw] of [[-28.55,59.6,-.95],[-22.35,59.6,PI+1.05]] as const){const f=new Face(b,x,0,z,yaw);f.box(olive,0,2.9,.12,1.42,-.05,.05,'');f.box(paint('fibre',0x6b7048),.12,2.78,.24,1.30,.05,.06,'k');for(const u of [.05,2.85])f.box(paint('steel',0x5c5a45),u-.04,u+.04,0,1.6,-.06,.06,'b')}
+  const olive=paint('fibre',0xd2c592);for(const [x,z,yaw] of [[-28.55,59.6,-.95],[-22.35,59.6,PI+1.05]] as const){const f=new Face(b,x,0,z,yaw);f.box(olive,0,2.9,.12,1.42,-.05,.05,'');f.box(paint('fibre',0xdccf9e),.12,1.42,.20,1.34,.05,.062,'k');f.box(paint('fibre',0xd6c998),1.48,2.78,.20,1.34,.05,.062,'k');f.box(paint('steel',0x8b8052),0,2.9,1.42,1.47,-.06,.07,'b');for(const u of [.05,2.85])f.box(paint('steel',0x8b8052),u-.03,u+.03,0,1.5,-.06,.07,'b')}
   for(const x of [-28.3,-22.5]){b.pipe(black(),[[x,0,61.9],[x,2.3,61.9]],.025,4);b.slab(black(),x,2.55,61.9,.38,.72,.36);for(let i=0;i<3;i++)b.pipe(black(),[[x+.5*cos(i*2.1),0,61.9+.5*sin(i*2.1)],[x,1.0,61.9]],.016,3)}
+  // Two lamps of the car park, each with a pair of heads, stand in the gap (0169).
+  for(const [x,z,h] of [[-30.2,82.6,8.6],[-31.4,104,8.6]] as const){const g=paint('zinc',0xa8adae);b.pipe(g,[[x,0,z],[x,h,z]],.075,low?4:7);for(const s of [-1,1]){b.pipe(g,[[x,h-.05,z],[x+s*.75,h+.22,z+.1*s]],.03,4);b.slab(paint('zinc',0x7d8486),x+s*.98,h+.24,z+.13*s,.62,.13,.26,'')}}
   for(let i=0;i<(low?10:34);i++){const side=r()<.6?-1:1,x=X+side*(2.0+1.1*r()),z=62.4+12.5*r();person(x,0,z,false,side>0?-PI/2+(r()-.5):PI/2+(r()-.5))}
  }
  yield
