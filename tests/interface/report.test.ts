@@ -18,7 +18,7 @@ import type {Ride} from '../../web/vault'
 import {ride,wasm,type Style} from './rider'
 const near=(a:number|undefined,b:number,by:number,what:string)=>assert.ok(a!==undefined&&Math.abs(a-b)<=by,`${what}: ${a} is not ${b}`)
 const r=rand(5),gp=(site:number,track:number)=>visit(coursesAt(site)[track],site,site%6,false)
-const courses=[lessons[1],schooling,gp(1,0),gp(3,3),gp(6,1),gp(9,2),trails[1]]
+const courses=[lessons[1],schooling,gp(15,0),gp(19,3),gp(6,1),gp(9,2),trails[1]]
 const faulty=():Style=>{const at=new Map<number,number>();return {early:f=>{if(!at.has(f))at.set(f,r()<.3?.55+.8*r():.25);return at.get(f)!}}}
 const styles:Style[]=[{},faulty(),faulty(),{fatigue:.85},{aids:c=>{c[2]=1}},{steer:(v,s)=>s[21]>7&&s[21]<16&&s[20]%2?v+.55:v}]
 const rides:Ride[]=courses.flatMap(c=>styles.map(q=>ride(c,(c.circuit?.mount??1)%3,q)))
@@ -95,7 +95,7 @@ console.log(`${rides.length} rounds, ${jumps} rows and ${numbers} numbers of the
 // One mistake at every other fence is one matter, and she names it as a pattern: first what
 // fell, and then where the same was wrong and nothing fell.
 {
- const c=gp(1,0),q=ride(c,1,{early:f=>f%4===1?1.2:.25}),a=account(q,[],wasm),top=weigh(a)[0]
+ const c=gp(15,0),q=ride(c,1,{early:f=>f%4===1?1.2:.25}),a=account(q,[],wasm),top=weigh(a)[0]
  assert.equal(top.matter,'early');assert.ok(new Set(top.jumps.map(j=>j.index)).size>1)
  const down=a.jumps.filter(j=>j.faults).length,said=speak(a,scene(q))!;assert.match(said.id,down>1?/^many-early/:/^one-early/);assert.match(said.text,/The same at .+ where nothing fell\.$/)
  for(const j of top.jumps)assert.ok(said.text.includes(j.fence),`${j.fence} is missing: ${said.text}`)
@@ -111,7 +111,7 @@ console.log(`${rides.length} rounds, ${jumps} rows and ${numbers} numbers of the
 }
 // The report of revision 22 is read as it stands, back and front apart.
 {
- const c=gp(1,1),q=ride(c,1),up=q.events.filter(e=>e.type===Happens.TakeOff)[3],jump:Told={index:up.index,call:'long',off:.41,cause:'distance',forward:6.2,up:3.1,takeOff:2.6,landing:2.2,peak:.5,top:-.2,fore:.17,hind:.04,impulsion:.7,balance:.66,landed:.6,aid:.1,strides:5,saved:true}
+ const c=gp(15,1),q=ride(c,1),up=q.events.filter(e=>e.type===Happens.TakeOff)[3],jump:Told={index:up.index,call:'long',off:.41,cause:'distance',forward:6.2,up:3.1,takeOff:2.6,landing:2.2,peak:.5,top:-.2,fore:.17,hind:.04,impulsion:.7,balance:.66,landed:.6,aid:.1,strides:5,saved:true}
  q.version=22 as typeof q.version;q.events.splice(q.events.indexOf(up)+2,0,{...up,type:Happens.Jumped,tick:up.tick+110,value:.4,jump})
  const old=account(Object.assign({...q},{version:21}),[],wasm),j=old.jumps.find(k=>k.index===up.index)!
  assert.deepEqual([j.off,j.fore,j.hind,j.pace,j.strides,j.why,j.word],[.41,.17,.04,6.2,5,'long','lucky'])
