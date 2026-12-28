@@ -57,18 +57,13 @@ namespace {
 struct Four {
   F4 x, y, z, at;
 };
-EQ_INLINE Four blend(const Four* bone, const Corner& c) {
-  Four m{F4::zero(), F4::zero(), F4::zero(), F4::zero()};
-  for (int k = 0; k < 4; k++) {
-    if (!c.pull[k]) continue;
-    const F4 f = F4((f32)c.pull[k] * (1 / 255.f));
-    const Four& b = bone[c.bone[k]];
-    m.x += b.x * f;
-    m.y += b.y * f;
-    m.z += b.z * f;
-    m.at += b.at * f;
-  }
-  return m;
+// All four bones, also those with no pull: to ask would take longer than to add nothing.
+EQ_INLINE Four blend(const Four* bone, const Corner& o) {
+  const F4 all = F4((f32)o.pull[0], (f32)o.pull[1], (f32)o.pull[2], (f32)o.pull[3]) * (1 / 255.f);
+  const F4 e = lane<0>(all), f = lane<1>(all), g = lane<2>(all), h = lane<3>(all);
+  const Four &a = bone[o.bone[0]], &b = bone[o.bone[1]], &c = bone[o.bone[2]], &d = bone[o.bone[3]];
+  return {a.x * e + b.x * f + c.x * g + d.x * h, a.y * e + b.y * f + c.y * g + d.y * h, a.z * e + b.z * f + c.z * g + d.z * h,
+          a.at * e + b.at * f + c.at * g + d.at * h};
 }
 EQ_INLINE F4 place(const Four& m, const f32* p) { return m.x * F4(p[0]) + m.y * F4(p[1]) + m.z * F4(p[2]) + m.at; }
 EQ_INLINE Four wide(const Frame& f) {
