@@ -36,6 +36,10 @@ void Cord::go(Span<const Vec3> speed) {
   EQ_CHECK(int(speed.size()) == count_, "a speed for every place");
   for (int i = 0; i < count_; i++) v_[i] = speed[usize(i)];
 }
+void Cord::lengthen(f32 all) {
+  const f32 by = max(1e-3f, all) / run_[count_ - 1];
+  for (int i = 0; i < count_; i++) run_[i] *= by, mass_[i] *= by;
+}
 void Cord::shift(Vec3 by) {
   for (int i = 0; i < count_; i++) p_[i] += by, was_[i] += by;
   for (Vec3& a : aim_) a += by;

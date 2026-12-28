@@ -67,7 +67,7 @@ export function deed(set:Stage,b:Box,l:Loose,o:{spot:T.SpotLight,aisle:T.PointLi
   ground.set(x+(minds?1.18:likes?.62:.80),0,z-.66);wants.set(x+1.28,mix(1.06,ring.y-.30,.5),z-.30);lag.lerp(wants,lag.lengthSq()?min(1,dt*14):1)
   tomek!.face(likes?.8:.25,s.t);tomek!.step(ground,2*PI*run/gait.stride+.6,lag,minds?.75:.30+.12*sin(s.t*.9),lens.from.distanceTo(ground))
   const hand=tomek!.hand,pull=out.subVectors(hand,ring).normalize().multiplyScalar(.5).add(V(0,-.8,0)).normalize();snap.matrix.compose(V().copy(ring).addScaledVector(pull,.014),new T.Quaternion().setFromUnitVectors(V(0,-1,0),pull),V(1,1,1));snap.matrixWorldNeedsUpdate=true
-  const end=V().copy(ring).addScaledVector(pull,.10);rope.set(end,hand.clone().add(V(.01,.045,.01)),hand.clone().add(V(-.01,-.045,0)),end.distanceTo(hand)*1.10,V(-.05,0,.02*sin(s.t*3.6)))
+  const end=V().copy(ring).addScaledVector(pull,.10);rope.set(end,hand.clone().add(V(.01,.045,.01)),hand.clone().add(V(-.01,-.045,0)),end.distanceTo(hand)*1.10,V(-.05,0,.02*sin(s.t*3.6)),undefined,s.t)
  }
  function steams(dt:number,pose:ReturnType<Loose['pose']>){
    // Out through the nose every other step, and it stands in the cold air for a moment.
@@ -139,7 +139,7 @@ export function deed(set:Stage,b:Box,l:Loose,o:{spot:T.SpotLight,aisle:T.PointLi
     basis.makeBasis(fingers,thumb,V().crossVectors(fingers,thumb));fist.matrix.copy(basis).setPosition(lag);const at_=(x:number,y:number,z:number)=>V(x,y,z).applyMatrix4(fist.matrix)
     arm.lay({at:at_(-.013,0,.007),to:fingers,out:V().crossVectors(fingers,thumb),shoulder:V(x+1.86,1.40,z-.80),body:V(x+2.10,1.45,z-1.05),shapes:{rope:{by:1,round:.009}},press:.6,seconds:s.t})
     const pull=out.subVectors(lag,ring).normalize().multiplyScalar(.45).add(V(0,-.8,0)).normalize();snap.matrix.compose(V().copy(ring).addScaledVector(pull,.014),new T.Quaternion().setFromUnitVectors(V(0,-1,0),pull),V(1,1,1));snap.matrixWorldNeedsUpdate=true
-    const end=V().copy(ring).addScaledVector(pull,.10);rope.set(end,at_(.004,.056,-.006),at_(.004,-.030,-.006),end.distanceTo(lag)*1.08,V(.03,0,.02*sin(s.t*3.6)))
+    const end=V().copy(ring).addScaledVector(pull,.10);rope.set(end,at_(.004,.056,-.006),at_(.004,-.030,-.006),end.distanceTo(lag)*1.08,V(.03,0,.02*sin(s.t*3.6)),undefined,s.t)
    }
    steams(dt,pose)
   },

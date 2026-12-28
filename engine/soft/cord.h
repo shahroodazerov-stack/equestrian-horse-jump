@@ -36,6 +36,8 @@ class Cord {
   // All of it as fast as this, before the first step. None is at rest.
   void go(Span<const Vec3> speed);
   void step(f32 dt, int steps, const Around& around);
+  // From here on this long, all of it alike: somebody lets rope run through the hand.
+  void lengthen(f32 all);
   // The same cord counted from another place, for one that travels far.
   void shift(Vec3 by);
 
