@@ -75,8 +75,8 @@ function floods():LampOf[]{
  // The seats on both sides, from the banks beside the blades and from the frames.
  for(let i=0;i<5;i++){const z=mid+(i-2)*step;l.push({at:[-50,ceiling(-50,z)-1.4,z],aim:[-50,3,z],power:.10,beam:84,field:130,spill:.01,kelvin:cold,size:1});l.push({at:[43,ceiling(43,z)-2,z],aim:[55,4,z],power:.13,beam:80,field:120,spill:.01,kelvin:cold,size:1.4})}
  // What the pale sand throws back up to the ceilings, and the violet behind the pillars.
- for(const [x,ps] of [[-32,.66],[32,.76]] as const)for(let i=0;i<5;i++)l.push({at:[x,.25,mid-42+21*i],aim:[x*1.5,26,mid-42+21*i],beam:120,field:178,spill:0,power:ps,tint:[.93,.94,1.18],size:14,reach:52,soft:true})
- for(let i=0;i<4;i++){const z=mid+(i-1.5)*22;l.push({at:[-68,6,z],aim:[-84,18,z],power:9,beam:96,field:150,spill:.01,tint:[.40,.24,1],size:2,reach:46,soft:true})}
+ for(const [x,ps,to,far] of [[-32,.86,1.2,36],[32,.76,1.5,52]] as const)for(let i=0;i<5;i++)l.push({at:[x,.25,mid-42+21*i],aim:[x*to,26,mid-42+21*i],beam:120,field:178,spill:0,power:ps,tint:[.93,.94,1.18],size:14,reach:far,soft:true})
+ for(let i=0;i<6;i++){const z=mid+(i-2.5)*16.5;l.push({at:[-66-3*(i%2),6,z],aim:[-78,20,z+4*(i%2?1:-1)],power:26,beam:58,field:104,spill:.01,tint:[.22,.075,1],size:1.4,reach:44,soft:true})}
  return l
 }
 // The lamps of the streets and of the other rings behind the ends, far away in the dark.

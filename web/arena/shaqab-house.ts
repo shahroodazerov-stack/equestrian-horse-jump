@@ -8,11 +8,11 @@ import type {Body,P3} from './body'
 import {along} from './body'
 import type {Stage} from './real/stage'
 import {tribune,type Block} from './real/tribune'
-import {Glow,see} from './shaqab-roof'
+import {Glow,ceiling,see} from './shaqab-roof'
 import type {Put} from './shaqab-signs'
 import {paint} from './surfaces'
 
-const {PI,sin,cos,round,abs,max,hypot}=Math
+const {PI,sin,cos,round,abs,max,min,hypot}=Math
 type Guest=(x:number,y:number,z:number,yaw:number,shade:number,seated?:boolean)=>void
 export const guests=(s:Stage,seed:number)=>{const r=rand(seed);return {r,guest:((x,y,z,yaw,shade,seated=true)=>s.guests.push({x,y,z,yaw,size:1,width:1,kind:0,shirt:0,phase:r()*6.28,lean:0,shade,row:0,seated} as Stage['guests'][number])) as Guest}}
 // A rail of brushed steel with a thick oak hand rail, as it runs all over the ground.
@@ -23,7 +23,7 @@ export function handrail(b:Body,p:P3,q:P3,low:boolean,h=1.05){
 // ---- The three frames: where each begins and ends along the ring
 const frames=[[-55.4,-18.5],[-17.4,6.8],[8.3,45]] as const,front=53.2,foot=9.6,head=22.45
 export function lounges(s:Stage,b:Body,g:Glow){
- const {low}=s,{r,guest}=guests(s,7117),shell=paint('render',0xdedcd6),pale=paint('stone',0xb9b1a2),dark=paint('render',0x15151a),floor=paint('stone',0x6d655c),jade=paint('sheet',0xa9c0b7),mullion=paint('steel',0x8f9694),hide=paint('canvas',0x9c8d68)
+ const {low}=s,{r,guest}=guests(s,7117),shell=paint('render',0xdedcd6),pale=paint('stone',0xb9b1a2),dark=paint('render',0x15151a),floor=paint('stone',0x6d655c),jade=paint('sheet',0xa9c0b7),mullion=paint('steel',0x8f9694),hide=paint('canvas',0x6a5f49)
  const lamps:{at:P3,aim:P3}[]=[],panes:P3[][]=[]
  for(const [f,[z0,z1]] of frames.entries()){
   // The frame: a rounded band of white, a metre wide, that stands out from the wall behind it.
@@ -42,12 +42,12 @@ export function lounges(s:Stage,b:Body,g:Glow){
    b.leaf(jade,[x0-.12,top,a],[x0-.12,top,c],[x0-.12,y+H,c],[x0-.12,y+H,a]);if(!low)for(let z=a+1.9;z<c;z+=1.9)b.bar(mullion,[x0-.16,y,z],[x0-.16,y+H,z],.05,.09,false)
    // Its back wall. For the week of the show a row of lamps under the ceiling washes most of it with magenta, brightest at the
    // top; below stand sofas and high tables in the dark. Some rooms keep their own light: pale walls, oak, a bar.
-   const k=round((c-a)/4.4),band=top-1.15,rooms=[.14,.62,.10][f];let own=0,kept=false
+   const k=round((c-a)/4.4),band=top-1.15,rooms=[[.10,.06],[.12,.94],[.05,.05]][f][level];let own=0,kept=false
    for(let i=0;i<k;i++){
     const p=a+(c-a)*i/k,q=a+(c-a)*(i+1)/k;if(own--<=0){kept=f===2&&i>k*.60?r()<.92:r()<rooms;own=1+Math.floor(r()*2)}
-    const v=.82+.3*r(),oak=kept&&r()<.45,far=x1-(kept?1.2*r():.6*r()),lit_=(y0:number,y1:number,lo:P3,hi:P3)=>g.quad([[far,y0,p],[far,y0,q],[far,y1,q],[far,y1,p]],[lo,lo,hi,hi]),m=(c_:P3,w=v):P3=>[c_[0]*w,c_[1]*w,c_[2]*w]
+    const v=.92+.2*r(),oak=kept&&r()<(f===1&&level?.10:.45),far=x1-(kept?1.2*r():.6*r()),lit_=(y0:number,y1:number,lo:P3,hi:P3)=>g.quad([[far,y0,p],[far,y0,q],[far,y1,q],[far,y1,p]],[lo,lo,hi,hi]),m=(c_:P3,w=v):P3=>[c_[0]*w,c_[1]*w,c_[2]*w]
     if(kept){lit_(Y,band,m(oak?[.07,.045,.028]:[.11,.12,.11]),m(oak?[.16,.105,.065]:[.22,.235,.22]));lit_(band,top,m(oak?[.16,.105,.065]:[.22,.235,.22]),m(oak?[.34,.24,.14]:[.46,.50,.46]))}
-    else{lit_(Y,band,m([.030,.014,.040]),m([.13,.024,.17]));lit_(band,top-.35,m([.15,.026,.20]),m([.62,.066,.80]));lit_(top-.35,top,m([.62,.066,.80]),m([1.4,.19,1.65]))
+    else{lit_(Y,band,m([.060,.020,.080]),m([.30,.045,.38]));lit_(band,top-.35,m([.34,.05,.43]),m([.78,.095,1.0]));lit_(top-.35,top,m([.62,.066,.80]),m([1.4,.19,1.65]))
      // It runs out over the ceiling as well, down to nothing at the glass.
      g.quad([[far,top-.015,p],[far,top-.015,q],[x0+1.2,top-.015,q],[x0+1.2,top-.015,p]],[m([.52,.062,.66]),m([.52,.062,.66]),m([.06,.022,.08]),m([.06,.022,.08])])}
     // Lamps of pleated paper on the low tables and over the bar.
@@ -58,7 +58,7 @@ export function lounges(s:Stage,b:Body,g:Glow){
     for(let z=p+.2;z<q-.8;){const w=.7+1.5*r(),h=.42+.5*r();b.slab(paint('canvas',r()<.6?0x4a4650:0x8d8878),far-1.2-1.6*r(),Y+h/2,z+w/2,.8,h,w,'b');z+=w+.2+.9*r()}
     for(let e=0;e<2;e++){const z=p+(q-p)*(e+.3+.4*r())/2;g.quad([[x0+1.6+e,top-.02,z-.09],[x0+1.8+e,top-.02,z-.09],[x0+1.8+e,top-.02,z+.09],[x0+1.6+e,top-.02,z+.09]],[[1.7,1.45,1.05]])}
     // A pillar every second room, and televisions under the ceiling, seen from behind.
-    if(i%2)b.slab(paint('render',0xc9cac6),x0+3.4,(Y+top)/2,p,.42,top-Y,.42,'kfb')
+    if(i%2)b.slab(paint('render',0x8f9094),x0+3.4,(Y+top)/2,p,.42,top-Y,.42,'kfb')
     if(r()<.5)b.slab(dark,x0+.5,top-.50,p+(q-p)*(.3+.4*r()),.12,.78,1.36)
    }
    // Chairs of pale hide in rows at the glass, each row a step up, a gap for the way every few metres. The public sits in
@@ -66,8 +66,8 @@ export function lounges(s:Stage,b:Body,g:Glow){
    for(let d=0;d<(level?2:3);d++){const x=x0+1.0+1.05*d,Y0=y+.25+.30*d;b.slab(floor,x+.1,Y0-.17,(a+c)/2,1.06,.34,c-a-.6,'b')
     for(let z=a+.8,n=0;z<c-.8;z+=.70,n++){if(n%11===10){z+=.5;continue}
      const crowd=.5+.5*sin(z*.41+f*2.1+level*2.6)*cos(z*.17+level*1.3+f),q=r();if(!low){b.slab(hide,x+.05,Y0+.25,z,.56,.42,.54,'b');b.slab(hide,x+.32,Y0+.58,z,.13,.56,.55,'b')}
-     if(q<(level?.75*crowd*crowd:.10+.95*crowd*crowd))guest(x,Y0+.02,z,-PI/2+.35*(r()-.5),.62)}}
-   for(let i=0;i<(level?7:12);i++)guest(x0+4.4+2.4*r(),Y,a+1+(c-a-2)*r(),r()<.5?-PI/2+.8*(r()-.5):r()*6.28,.40,false)
+     if(q<(level?.12+.72*crowd*crowd:.34+.62*crowd))guest(x,Y0+.02,z,-PI/2+.35*(r()-.5),.36)}}
+   for(let i=0;i<(level?7:12);i++)guest(x0+4.4+2.4*r(),Y,a+1+(c-a-2)*r(),r()<.5?-PI/2+.8*(r()-.5):r()*6.28,.26,false)
    panes.push([[x0-.05,y,a],[x0-.05,y,c],[x0-.05,top,c],[x0-.05,top,a]])
   }
  }
@@ -75,6 +75,11 @@ export function lounges(s:Stage,b:Body,g:Glow){
  const W=front+4.7
  for(const [y0,y1,z0,z1,x] of [[foot-1.6,foot+.4,-52,42,W+4],[head-.4,27.2,-49.2,38.6,W]] as const){const n=low?6:20;for(let i=0;i<n;i++){const a=z0+(z1-z0)*i/n,c=z0+(z1-z0)*(i+1)/n,q=1-.05*((i*3)%4)/3;b.hue=[q,q,q];see(b,pale,[x,y0,a+.01],[x,y0,c-.01],[x,y1,c-.01],[x,y1,a+.01],[0,y0,0]);b.hue=undefined}}
  see(b,pale,[W,27.2,-49.2],[W+6,27.2,-49.2],[W+6,27.2,38.6],[W,27.2,38.6],[0,90,0]);see(b,dark,[W-.02,24.4,-30],[W-.02,24.4,19],[W-.02,25.6,19],[W-.02,25.6,-30],[0,20,0])
+ // Behind the arch of steel the house goes on: a wall of dull sheets up to the roof, posts before it, two walks for whoever
+ // looks after the lamps. No sky shows there on any photograph.
+ {const X=W+5.4,wall=paint('sheet',0x8a8a99),line=paint('steel',0xb7b9bc),n=low?8:22,h=(z:number)=>ceiling(X,z)-.05
+  for(let i=0;i<n;i++){const a=-56+102*i/n,c=-56+102*(i+1)/n,q=.80+.16*(((i*7)%5)/4);b.hue=[q,q,q];see(b,wall,[X,26,a],[X,26,c],[X,h(c),c],[X,h(a),a],[0,30,0]);b.hue=undefined;if(!low)b.bar(line,[X-.2,27,a],[X-.2,h(a),a],.14,.14,false)}
+  if(!low)for(const y of [28.7,30.1])for(let i=0;i<n;i++){const a=-56+102*i/n,c=-56+102*(i+1)/n;if(min(h(a),h(c))>y+.3){b.bar(line,[X-.5,y,a],[X-.5,y,c],.07,.12,false);b.bar(line,[X-.5,y+.9,a],[X-.5,y+.9,c],.05,.05,false)}}}
  for(const z of [-18,7.5])b.slab(pale,front+2.4,(foot+head)/2,z,3.6,head-foot-.4,z<-10?1.3:1.7,'kf')
  // Below the frames: the ceiling with its small lamps, a strip of amber light, round columns.
  see(b,shell,[front+.6,foot-.05,-54],[W+4,foot-.05,-54],[W+4,foot-.05,43.4],[front+.6,foot-.05,43.4],[0,-40,0])
@@ -82,7 +87,7 @@ export function lounges(s:Stage,b:Body,g:Glow){
  if(!low)for(let z=-52;z<43;z+=3.4)g.quad([[front+2.2,foot-.07,z],[front+2.42,foot-.07,z],[front+2.42,foot-.07,z+.22],[front+2.2,foot-.07,z+.22]],[[1.6,1.1,.6]])
  for(const z of [-48.6,-17.9,-6,7.6,38.2])b.pipe(shell,[[front+3.4,0,z],[front+3.4,foot,z]],.62,low?8:14)
  // At both ends of the house a net of glass and dark steel slopes down to the ground.
- for(const [z,s] of [[-56.4,-1],[46,1]] as const){const p=(x:number,t:number):P3=>[x,21.5*(1-t)+.2,z+s*(1+11.2*t)],st=paint('steel',0x8d9296),n=low?5:11;b.leaf(paint('glass',0x2b343b),p(54.6,0),p(74,0),p(74,1),p(54.6,1));for(let i=0;i<=n;i++)b.bar(st,[p(54.5,i/n)[0],p(54.5,i/n)[1],p(54.5,i/n)[2]],p(74,i/n),.09,.14,false);for(let i=0;i<(low?4:9);i++)b.bar(st,p(54.5+i*2.4,0),p(54.5+i*2.4,1),.09,.14,false);b.leaf(paint('stone',0xc6b394),[52,0,z+s*1],[52,4.2,z+s*1],[52,4.2,z+s*9],[52,0,z+s*9]);b.leaf(paint('stone',0xc6b394),[52,4.2,z+s*1],[60,4.2,z+s*1],[60,4.2,z+s*9],[52,4.2,z+s*9])}
+ for(const [z,s] of [[-56.4,-1],[46,1]] as const){const p=(x:number,t:number):P3=>[x,21.5*(1-t)+.2,z+s*(1+11.2*t)],st=paint('steel',0xc3c7c8),n=low?5:11;b.leaf(paint('glass',0x56646a),p(54.6,0),p(74,0),p(74,1),p(54.6,1));for(let i=0;i<=n;i++)b.bar(st,[p(54.5,i/n)[0],p(54.5,i/n)[1],p(54.5,i/n)[2]],p(74,i/n),.09,.14,false);for(let i=0;i<(low?4:9);i++)b.bar(st,p(54.5+i*2.4,0),p(54.5+i*2.4,1),.09,.14,false);b.leaf(paint('stone',0xc6b394),[52,0,z+s*1],[52,4.2,z+s*1],[52,4.2,z+s*9],[52,0,z+s*9]);b.leaf(paint('stone',0xc6b394),[52,4.2,z+s*1],[60,4.2,z+s*1],[60,4.2,z+s*9],[52,4.2,z+s*9])}
  return {lamps,panes}
 }
 // The glass itself, one draw: thin, a little green, with the lamps of the other side in it.
@@ -97,10 +102,10 @@ const holed=(k:number,t:number)=>Math.abs(t-(k?.735:.33))<.1
 export function seats(s:Stage,b:Body){
  const way=(k:number,rows:readonly [number,number])=>({from:k-.016,to:k+.016,row:rows[0],last:rows[1]}),blocks:Block[]=[
   // Right: thirteen rows on both sides of the box in the middle.
-  {front:[[row,-54.4],[row,-13.8]],back:[[row+10.4,-54.4],[row+10.4,-13.8]],y:2.1,rows:13,rise:.5,stairs:[.015,.215,.43,.64,.85,.985],holes:[way(.33,[8,12])],full:(_t,q)=>q>11?.86:.955,shade:(_t,q)=>1-.018*q,cheeks:[true,true]},
-  {front:[[row,2.4],[row,44.6]],back:[[row+10.4,2.4],[row+10.4,44.6]],y:2.1,rows:13,rise:.5,stairs:[.015,.21,.42,.63,.84,.985],holes:[way(.735,[8,12])],full:(_t,q)=>q>11?.84:.95,shade:(_t,q)=>1-.018*q,cheeks:[true,true]},
+  {front:[[row,-54.4],[row,-13.8]],back:[[row+10.4,-54.4],[row+10.4,-13.8]],y:2.1,rows:13,rise:.5,stairs:[.015,.215,.43,.64,.85,.985],holes:[way(.33,[8,12])],full:(_t,q)=>q>11?.86:.955,shade:(_t,q)=>.56-.012*q,cheeks:[true,true]},
+  {front:[[row,2.4],[row,44.6]],back:[[row+10.4,2.4],[row+10.4,44.6]],y:2.1,rows:13,rise:.5,stairs:[.015,.21,.42,.63,.84,.985],holes:[way(.735,[8,12])],full:(_t,q)=>q>11?.84:.95,shade:(_t,q)=>.56-.012*q,cheeks:[true,true]},
   // The box: four rows of wide chairs over a pale wall, and behind them a floor on which people stand.
-  {front:[[row+.9,-12.7],[row+.9,1.3]],back:[[row+4.1,-12.7],[row+4.1,1.3]],y:3.3,rows:4,rise:.42,stairs:[.5],pitch:.62,full:.92,shade:.96},
+  {front:[[row+.9,-12.7],[row+.9,1.3]],back:[[row+4.1,-12.7],[row+4.1,1.3]],y:3.3,rows:4,rise:.42,stairs:[.5],pitch:.62,full:.92,shade:.62},
   // Left: eight rows under the shell, on both sides of the stand of the jury. Towards the gate the boxes take their place.
   {front:[[-44.4,-9.8],[-44.4,-50.4]],back:[[-51,-9.8],[-51,-50.4]],y:2.5,rows:8,rise:.38,stairs:[.012,.20,.39,.58,.77,.985],full:(t,q)=>t>.8?.62:q>6?.74:.9,shade:.98,cheeks:[true,true]},
   {front:[[-44.4,12.6],[-44.4,-1.4]],back:[[-51,12.6],[-51,-1.4]],y:2.5,rows:8,rise:.38,stairs:[.03,.5,.965],full:.88,shade:.98,cheeks:[true,true]},
@@ -109,7 +114,7 @@ export function seats(s:Stage,b:Body){
  ]
  // Every fourth row has a rail of oak on glass before it.
  for(const k of [0,1]){const q=blocks[k],z0=q.front[0][1],z1=q.front[1][1],cut=q.stairs as readonly number[];for(const i of [4,8])for(let j=1;j<cut.length;j++){const x=row+.8*i+.03,y=2.1+.5*i,a=z0+(z1-z0)*(cut[j-1]+.018),c=z0+(z1-z0)*(cut[j]-.018);if(i===8&&holed(k,(cut[j-1]+cut[j])/2))continue;handrail(b,[x,y,a],[x,y,c],s.low,.62)}}
- tribune(s,b,blocks,{seat:0x7f8a80,step:0x8c8c88,riser:0x7b7c79,stair:0xa8a7a2,nose:0xc9c8c2,cheek:0xc9c4ba,rail:0x9da0a2})
+ tribune(s,b,blocks,{seat:0x5b655c,step:0x5f605e,riser:0x545553,stair:0x84847f,nose:0xb0afa9,cheek:0xc9c4ba,rail:0x9da0a2})
 }
 // ---- The walk behind the boards, with the terrace of tables on it
 export function walk(s:Stage,b:Body,g:Glow,put:Put){

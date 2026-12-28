@@ -34,31 +34,60 @@ export function tower(k:Work,x:number,y:number,z:number,h:number,o:{s?:number,ba
  return [x,y+h,z]
 }
 // The lit glass of floodlights: what one sees of them. Gathered while a yard is built.
-export type Lens={at:P3,to:P3,size:number}
+export type Lens={at:P3,to:P3,size:number,wide?:number}
 // A bar with floodlights that all look at one place. Every lamp is turned a little for itself.
 export function lampBar(k:Work,lens:Lens[],x:number,y:number,z:number,o:{yaw:number,w:number,n:number,rows?:number,aim:P3,size?:number,seed:number}){
- const {b,low}=k,{yaw,w,n,rows=1,aim,size=.42,seed}=o,f=new Face(b,x,y,z,yaw),m=alu(),B=black()
+ const {b,low}=k,{yaw,w,n,rows=1,aim,size=.42,seed}=o,f=new Face(b,x,y,z,yaw),m=alu(),B=paint('zinc',0x64696c)
  for(let j=0;j<rows;j++){const v=j*.62;f.box(m,-w/2,w/2,v-.03,v+.03,-.03,.03,'')
   for(let i=0;i<n;i++){
    const u=-w/2+w*(i+.5)/n,p=f.at(u,v+(j%2||rows===1?.30:-.30),.05),r=(q:number)=>lot([seed+i,j,q])-.5,t:P3=[aim[0]+r(1)*9,aim[1],aim[2]+r(2)*12],d=[t[0]-p[0],t[1]-p[1],t[2]-p[2]],l=hypot(...d),D=d.map(q=>q/l) as unknown as P3
    const F=new Face(b,...p,Math.atan2(D[0],D[2])),dip=-Math.asin(D[1]),c=cos(dip),s=sin(dip),q=(a:number,e:number,g:number):P3=>F.at(a,e*c-g*s,g*c+e*s),S=size/2
-   // The housing narrows to its back. A hood stands over the glass.
-   const front:P3[]=[q(-S,-S,.12),q(S,-S,.12),q(S,S,.12),q(-S,S,.12)],back:P3[]=[q(-S*.6,-S*.5,-.22),q(S*.6,-S*.5,-.22),q(S*.6,S*.6,-.22),q(-S*.6,S*.6,-.22)]
-   for(let e=0;e<4;e++){const g=(e+1)%4;b.quad(B,back[e],back[g],front[g],front[e])}b.quad(B,back[3],back[2],back[1],back[0])
-   if(!low){b.quad(B,q(-S,S,.12),q(S,S,.12),q(S,S*1.02,.34),q(-S,S*1.02,.34));b.quad(B,q(-S,S*1.02,.34),q(S,S*1.02,.34),q(S,S,.12),q(-S,S,.12));b.bar(m,F.at(-S-.03,0,0),F.at(-S-.03,j%2||rows===1?-.28:.28,0),.02,.04,false);b.bar(m,F.at(S+.03,0,0),F.at(S+.03,j%2||rows===1?-.28:.28,0),.02,.04,false)}
-   lens.push({at:q(0,0,.13),to:D,size:size*.88})
+   // A flat board of a flood in cast aluminium, wider than high: the glass in its rim, ribs on the back that take the heat, the box
+   // with the gear between them. It hangs in a fork that stands on the bar.
+   const W=min(size*1.42,w/n*.88)/2,ring=(g:number,x:number,y:number):P3[]=>[q(-x,-y,g),q(x,-y,g),q(x,y,g),q(-x,y,g)],rings=[ring(.12,W,S),ring(.05,W,S),ring(-.03,W*.90,S*.86)]
+   for(let r=0;r<2;r++)for(let e=0;e<4;e++){const g=(e+1)%4;b.quad(B,rings[r+1][e],rings[r+1][g],rings[r][g],rings[r][e])}const back=rings[2];b.quad(B,back[1],back[0],back[3],back[2])
+   if(!low){
+    for(let e=0;e<9;e++){const x=W*.84*(e/4-1),t=.007,y=S*(e>2&&e<6?.30:.80),o=S*(e>2&&e<6?.50:0);b.quad(B,q(x+t,-y+o,-.10),q(x-t,-y+o,-.10),q(x-t,y+o*.6,-.10),q(x+t,y+o*.6,-.10));b.quad(B,q(x-t,-y+o,-.10),q(x-t,-y+o,-.03),q(x-t,y+o*.6,-.03),q(x-t,y+o*.6,-.10));b.quad(B,q(x+t,-y+o,-.03),q(x+t,-y+o,-.10),q(x+t,y+o*.6,-.10),q(x+t,y+o*.6,-.03))}
+    const c0=ring(-.03,W*.40,S*.42).map((_,e)=>q(W*.40*(e===0||e===3?-1:1),-S*.42+S*.42*(e<2?-1:1),-.03)),c1=c0.map((_,e)=>q(W*.36*(e===0||e===3?-1:1),-S*.42+S*.38*(e<2?-1:1),-.15));for(let e=0;e<4;e++){const g=(e+1)%4;b.quad(m,c1[e],c1[g],c0[g],c0[e])}b.quad(m,c1[1],c1[0],c1[3],c1[2])
+    b.quad(B,q(-W,S,.12),q(W,S,.12),q(W,S*1.02,.22),q(-W,S*1.02,.22));b.quad(B,q(-W,S*1.02,.22),q(W,S*1.02,.22),q(W,S,.12),q(-W,S,.12))
+    const foot=j%2||rows===1?-.28:.28;for(const e of [-1,1])b.bar(m,F.at(e*(W+.02),0,0),F.at(e*(W+.02),foot,0),.012,.045,false);b.bar(m,F.at(-W-.02,foot,0),F.at(W+.02,foot,0),.045,.012,false)
+   }
+   lens.push({at:q(0,0,.115),to:D,size:size*.86,wide:W/S})
   }}
 }
 // The glass itself, as one mesh. By day a grey pane, at night it burns out as it does before a camera.
 export function lenses(s:Stage,list:readonly Lens[],o:{on?:number,name?:string}={}){
  if(!list.length)return
  const p:number[]=[],c:number[]=[],q:number[]=[]
- for(const {at,to,size} of list){const h=hypot(to[0],to[2])||1,r=[to[2]/h,0,-to[0]/h],u=[-to[0]*to[1]/h,h,-to[2]*to[1]/h],S=size/2
-  const v=(i:number,j:number)=>{p.push(at[0]+(r[0]*i+u[0]*j)*S,at[1]+u[1]*j*S,at[2]+(r[2]*i+u[2]*j)*S);q.push(i,j)}
+ for(const {at,to,size,wide=1} of list){const h=hypot(to[0],to[2])||1,r=[to[2]/h,0,-to[0]/h],u=[-to[0]*to[1]/h,h,-to[2]*to[1]/h],S=size/2
+  const v=(i:number,j:number)=>{p.push(at[0]+(r[0]*i*wide+u[0]*j)*S,at[1]+u[1]*j*S,at[2]+(r[2]*i*wide+u[2]*j)*S);q.push(i,j)}
   v(-1,-1);v(1,-1);v(1,1);v(-1,-1);v(1,1);v(-1,1);const t=.86+.28*lot([at[0],at[1],at[2]]);for(let i=0;i<6;i++)c.push(t,t,t*(.97+.05*t))}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setAttribute('uv',new T.Float32BufferAttribute(q,2));g.computeBoundingSphere()
  const on=o.on??(s.night?14:s.evening?6:0),m=new T.MeshBasicMaterial({vertexColors:true,color:on?new T.Color(on,on*.98,on*.94):new T.Color(.42,.45,.47)})
- const e=new T.Mesh(g,m);e.name=o.name??'Floodlights';e.userData.noShadow=true;aside(s).add(e);return e
+ const e=new T.Mesh(g,m);e.name=o.name??'Floodlights';e.userData.noShadow=true;if(on)e.add(halo(list,on/14));aside(s).add(e);return e
+}
+// A lamp that looks into the lens is no white square: the glass runs over its own rim into a round patch, with a short cold halo.
+// Each lamp keeps its own, so a bar of six stays a bar of six. One that shines past the camera keeps the shape of its glass.
+function halo(list:readonly Lens[],level:number){
+ const n=list.length,g=new T.InstancedBufferGeometry(),at=new Float32Array(n*4),way=new Float32Array(n*4)
+ g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3));g.setIndex([0,1,2,0,2,3]);g.instanceCount=n
+ list.forEach((l,i)=>{at.set([...l.at,l.size*(.5+.5*(l.wide??1))],i*4);way.set([...l.to,lot(l.at)],i*4)})
+ g.setAttribute('lamp',new T.InstancedBufferAttribute(at,4));g.setAttribute('way',new T.InstancedBufferAttribute(way,4))
+ const m=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false,uniforms:{level:{value:level}},
+  vertexShader:`attribute vec4 lamp,way;varying vec2 q_;varying vec4 k_;
+  void main(){
+   vec3 to=cameraPosition-lamp.xyz;float far=length(to);to/=far;float into=max(0.,dot(to,way.xyz));
+   q_=position.xy;k_=vec4(into*into*(.35+.65*into),.9+.2*way.w,way.w*6.283,0.);
+   // The halo is made in the lens: from far away it grows beside the glass.
+   float r=lamp.w*(2.2+2.2*into)+far*.008;k_.w=(lamp.w*.56+far*.0006)/r;
+   vec4 c=viewMatrix*vec4(lamp.xyz+to*.45,1.);c.xy+=position.xy*r;gl_Position=projectionMatrix*c;
+  }`,
+  fragmentShader:`uniform float level;varying vec2 q_;varying vec4 k_;
+  void main(){
+   float r=length(q_);if(r>1.)discard;float a=atan(q_.y,q_.x),e=1.-r;
+   float b=length(q_*vec2(.84,1.10))/k_.w,heart=exp(-pow(b*.92,2.6))*(1.+.10*cos(a*3.+k_.z)),veil=e*e/(1.+pow(b*.72,2.2)),rays=e*e*e*(.5+.5*cos(a*6.+k_.z))*(.5+.5*cos(a*10.-k_.z*2.));
+   gl_FragColor=vec4(level*k_.y*(k_.x*3.6*heart*vec3(1.,.985,.95)+(.05+.95*k_.x)*(1.05*veil*vec3(.86,.94,1.10)+.5*rays*vec3(.90,.96,1.06))),1.);}`})
+ m.name='Halo of the lamps';m.userData.emitter=true;const o=new T.Mesh(g,m);o.name='Halo of the lamps';o.frustumCulled=false;o.renderOrder=41;o.castShadow=o.receiveShadow=false;o.userData.noShadow=true;return o
 }
 // ---------------------------------------------------------------- scaffold with seats
 export type Rows={x:number,z:number,y?:number,yaw:number,w:number,rows:number,up?:number,back?:number,first?:number,
