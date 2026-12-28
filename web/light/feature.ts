@@ -1,6 +1,7 @@
 // The weather of a ride in a venue: which surfaces get wet, and how wet they
 // are at this moment. A dry ride builds and changes nothing here.
 import type * as T from 'three'
+import {canopy,sap} from '../near-trees'
 import {weather as trodden} from '../nature/track'
 import {onVenue} from '../venue/parts'
 import './contact'
@@ -21,7 +22,7 @@ import {driftClouds,turnLight} from './turn'
 import {soak,soakFor,soakWith,sunOnWet,wetBy,type Kind} from './soak'
 
 onVenue('mood',({scene,course})=>{
- scene.userData.mood=moodFor(course)
+ const mood=scene.userData.mood=moodFor(course);canopy.value.fromArray(mood?.canopy??[1,1,1,0]);sap.value.fromArray(mood?.sap??[1,1,1])
  const floor=(scene.getObjectByName('Competition surface') as T.Mesh|undefined)?.material as T.MeshStandardMaterial|undefined
  if(floor&&(course.circuit?.sand||course.mode===1))floor.color.setRGB(...sandAt(course))
  else if(floor&&(course.mode===0||course.mode===3)&&!course.land)floor.color.setRGB(...turfTone)
