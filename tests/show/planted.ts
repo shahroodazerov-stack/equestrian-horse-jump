@@ -15,7 +15,7 @@ for(const kind of [Craft,Leaves] as {prototype:{take:unknown}}[])kind.prototype.
 const stood=new Map<string,unknown[]>()
 function thingsOf(c:Course){
  const site=c.circuit!.site,key=site+' '+c.id+' '+!!c.night,had=stood.get(key);if(had)return had
- const root=new T.Group(),stop=stops[site],work=settings[stop.place??stop.scene]!.whole!({sc:new T.Scene(),root,c,site,floor:floorOf(c),low:true,rich:false,night:!!c.night,evening:false,sun:new T.Vector3(.4,.7,.5).normalize(),guests:[],chairs:[],bays:[]})
+ const root=new T.Group(),stop=stops[site],work=settings[stop.place??stop.hall??stop.scene]!.whole!({sc:new T.Scene(),root,c,site,floor:floorOf(c),low:true,rich:false,night:!!c.night,evening:false,sun:new T.Vector3(.4,.7,.5).normalize(),guests:[],chairs:[],bays:[]})
  let built=work;if(work&&'next' in work)for(;;){const step=work.next();if(step.done){built=step.value;break}}
  const list=built&&'things' in built?built.things??[]:[];stood.set(key,list);return list
 }

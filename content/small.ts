@@ -62,9 +62,9 @@ const mexico:Floor={half:40,north:56,south:59,gate:35.5}
 // The eastern ring of the Sociedade Hípica Brasileira, measured from the air: straight along the clubhouse and along the gate,
 // a long bow round the trees at the far end. The gate is in the corner by the avenue.
 const rio=drawn(23,[[-27,60],[-31,56],[-32.4,50],[-32.2,5],[-31.4,-10.6],[-29.4,-24.8],[-25.4,-33.3],[-19.4,-38.8],[-12.3,-41.6],[-2.8,-41.8],[7.3,-38],[17.2,-29.1],[24.2,-18],[28,-4.9],[31.7,13.6],[34.3,38],[34.5,51],[31,57.5],[28,60]])
-export const floors:Record<number,Floor>={32:bercy,18:heath,30:montenmedio,29:possolo,31:olimpica,6:quay,28:epi,5:{half:22,north:41,south:59,gate:-13},8:palexpo,7:alshaqab}
+export const floors:Record<number,Floor>={32:bercy,18:heath,30:montenmedio,29:possolo,31:olimpica,6:quay,28:epi,5:{half:22,north:41,south:59,gate:-13},8:palexpo,7:alshaqab,19:wellington,20:miami,21:newyork,22:mexico,23:rio}
 // The ring that courses with the number of a hall plus 100 were drawn for, where it has got its real size since.
-const before:Record<number,Floor>={8:{half:25,north:31,south:59,gate:-16},19:wellington,20:miami,21:newyork,22:mexico,23:rio}
+const before:Record<number,Floor>={8:{half:25,north:31,south:59,gate:-16}}
 // Of a line of six bars that ends so far up a ring: where it stands across it, or nothing if no ring was ever as long.
 export const laneOf=(north:number)=>{const f=[...Object.values(planned),...Object.values(before)].find(q=>Math.floor(q.north)===north);return f&&(f.lane??0)}
 // A hall whose courses are drawn before it is as narrow stands only here.
