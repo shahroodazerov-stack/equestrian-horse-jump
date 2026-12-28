@@ -6,6 +6,7 @@ import {Engine} from '../../web/engine/engine'
 import {stale} from '../../tools/built.mjs'
 assert.deepEqual(stale().filter((l:string)=>l.startsWith('engine')),[])
 const said:string[]=[],e=new Engine(new WebAssembly.Module(readFileSync('public/engine.wasm')),t=>said.push(t))
+{const old=e.alloc(70000,'anim');old.u8.fill(255);old.free();const next=e.alloc(70000,'anim');assert.equal(next.at,old.at);assert.ok(next.u8.every(v=>v===0));next.free()}
 const a=e.alloc(4096,'anim');a.f32.fill(1.5)
 const old=a.f32,before=e.bytes
 const big=e.alloc(before,'tools')
