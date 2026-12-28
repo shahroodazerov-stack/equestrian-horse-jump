@@ -80,8 +80,8 @@ function freedom(root:T.Object3D,air:Air,k:number){
 }
 // The great flag of the riding field: a hundred metre staff.
 function standard(root:T.Object3D,air:Air,k:number){
- const white=hazed(new T.MeshStandardMaterial({color:0xe9e8e2,roughness:.4}),air.murk,k)
- const pole=new T.Mesh(new T.CylinderGeometry(.45,1.15,100,16),white);pole.position.y=50;pole.castShadow=true;root.add(pole)
+ const white=hazed(new T.MeshStandardMaterial({color:0xa9b0b5,roughness:.45}),air.murk,k)
+ const pole=new T.Mesh(new T.CylinderGeometry(.38,.86,100,16),white);pole.position.y=50;pole.castShadow=true;root.add(pole)
  const base=new T.Mesh(new T.CylinderGeometry(5,6,1.2,24),white);base.position.y=.6;root.add(base)
  const c=document.createElement('canvas');c.width=1024;c.height=584;const x=c.getContext('2d')!
  x.fillStyle='#00614a';x.fillRect(0,0,342,584);x.fillStyle='#f4f2ea';x.fillRect(342,0,342,584);x.fillStyle='#c21f30';x.fillRect(684,0,340,584)

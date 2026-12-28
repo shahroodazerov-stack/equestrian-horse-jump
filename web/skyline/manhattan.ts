@@ -25,7 +25,7 @@ function bridge(k:Kit,a:XZ,b:XZ,o:{tower:number,deck:number,wide:number,stone:bo
  for(const e of [-1,1])for(const w of [-h,h])s.strut([e*L/2,o.tower-2,w],[e*L*1.03,o.deck,w],.6,W,0x8d8878)
 }
 export const plan:Plan=low=>{
- const k=new Kit(low);k.plain=true;k.clear=.34;k.tone=.80;k.shade=1.5;const rows=plan_ as Row[],stone=k.skin({form:4,wall:0x7f7a70,storey:3,bay:6,wide:3,tall:2,aged:1})
+ const k=new Kit(low);k.plain=true;k.clear=.34;k.tone=.80;k.shade=1.5;k.afar=1;const rows=plan_ as Row[],stone=k.skin({form:4,wall:0x7f7a70,storey:3,bay:6,wide:3,tall:2,aged:1})
  // The land under it all, a wall of stone at the water and the trees of the promenades before the first houses.
  for(const p of Object.values(shores)){const n=p.length;let cx=0,cz=0;for(const [x,z] of p){cx+=x/n;cz+=z/n}for(let i=0;i<n;i++){const a=p[i],b=p[(i+1)%n];for(const [q,r] of [[a,b],[b,a]]){k.wall([[q[0],-3,q[1]],[r[0],-3,r[1]],[r[0],2.6,r[1]],[q[0],2.6,q[1]]],stone);k.wall([[q[0],2.6,q[1]],[r[0],2.6,r[1]],[cx,2.6,cz]],stone,part.plain,0x6b6a60)}}}
  const wood=new Site(k,0,0,0),green=[0x3d4a2b,0x4b5630,0x57603a,0x465234]

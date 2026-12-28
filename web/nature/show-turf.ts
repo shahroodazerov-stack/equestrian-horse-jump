@@ -36,6 +36,8 @@ const plots:Record<string,Turf>={
  rotterdam: row([.081,.148,.052],[.123,.170,.062],.10,.17,.30,.24,.10,.55),
  falsterbo: row([.101,.146,.063],[.167,.174,.090],.36,.14,.14,.48,.08,.65),
  cascais:   row([.106,.154,.049],[.174,.180,.078],.36,.17,.24,.24,.14,.50),
+ // Watered every night and cut every morning: a light, yellow green, and the only ring where one counts the stripes from the saddle.
+ mexico:    row([.112,.172,.042],[.150,.192,.058],.10,.32,.22,.12,.02,.50),
  barcelona: row([.099,.154,.049],[.161,.178,.071],.28,.18,.34,.18,.12,.55),
 }
 // Seen in daylight the greens were a shade too emerald: photographs of show rings are more olive.

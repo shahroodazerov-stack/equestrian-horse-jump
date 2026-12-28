@@ -82,7 +82,18 @@ export const lorries:Record<number,readonly Lot[]>={
   {wing:'fret',body:0x33b3ae,edge:0x33b3ae,ink:0xf6f7f4,name:'Marisol Café',poles:[0xf4f4f0,0x33b3ae],lay:113},
   {wing:'slats',body:0x24262b,edge:0xaab0b4,name:'Hialeah Feed',poles:[0x24262b,0xc9cdcf],lay:107},
   {wing:'knight',body:0xf4f5f3,edge:0x1f3f86,ink:0x1f3f86,name:'MIAMI BEACH',face:0,poles:[0xf4f4f1,0x1f3f86],lay:209},
-  {wing:'lattice',body:0xd8318f,edge:0xd8318f,ink:0xf7f3ee,name:'Marisol Café',poles:[0xf5f4f0,0xd8318f],lay:113}]
+  {wing:'lattice',body:0xd8318f,edge:0xd8318f,ink:0xf7f3ee,name:'Marisol Café',poles:[0xf5f4f0,0xd8318f],lay:113}],
+ // Mexico City, April 2026: navy posts with a name board on each, black squares with a disc, blue and white leaves of agave, a sawn
+ // board in turquoise and one in yellow, the red box of the bakery, laths in green, a dark box in a frame of raw timber.
+ 22:[
+  {wing:'head',body:0x1c2f7a,edge:0xf4f5f4,ink:0xf4f5f4,name:'CASA VILLASEÑOR',face:1,poles:[0xf4f4f1,0x1c2f7a],lay:211},
+  {wing:'disc',body:0x17181b,edge:0xe9eae8,ink:0xf1efe9,name:'Talabartería Ordóñez',face:0,poles:[0x17181b,0xe9e9e4],lay:113},
+  {wing:'agave',body:0x2a7fc0,edge:0xf2f4f3,name:'Forrajes del Ajusco',poles:[0xf4f4f0,0x2a7fc0],lay:109},
+  {wing:'panel',body:0xcf2433,edge:0xf6f3ee,ink:0xf8f4ee,name:'La Esperanza',face:3,poles:[0xcf2433,0xf6f4ef],lay:117},
+  {wing:'fret',body:0x25a9a4,edge:0x25a9a4,ink:0xf6f7f4,name:'Forrajes del Ajusco',poles:[0xf4f4f0,0x25a9a4],lay:113},
+  {wing:'dial',body:0xf0bf1f,edge:0x17181b,ink:0x17181b,name:'Barragán',mark:5,face:1,poles:[0xf0bf1f,0x17181b],lay:209},
+  {wing:'slats',body:0x1f6b46,edge:0xf3f3f0,name:'Forrajes del Ajusco',poles:[0x1f6b46,0xf3f3f0],lay:111},
+  {wing:'plank',body:0x1b1c20,edge:0xa8733f,ink:0xe9c46b,name:'TALABARTERÍA ORDÓÑEZ',face:0,poles:[0x1b1c20,0xd9b25f],lay:107}]
 }
 export const lotOf=(d:Design):Lot|undefined=>{const l=lorries[d.site];return l?.[(d.num??1)-1<0?0:((d.num??1)-1)%l.length]}
 // How its poles are divided, for pole() in web/poles.ts.

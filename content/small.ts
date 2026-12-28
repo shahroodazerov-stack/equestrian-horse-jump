@@ -18,7 +18,9 @@ const wellington=drawn(5.5,[[-31,60],[-36,56],[-38.3,50],[-39.3,38],[-39.3,-43],
 const newyork:Floor={half:19,north:22,south:59,gate:-16}
 // The sand between 21st and 22nd Street in Miami Beach: the same ring, with the gate on the side of the water.
 const miami:Floor={half:19,north:22,south:59,gate:14}
-export const floors:Record<number,Floor>={5:{half:22,north:41,south:59,gate:-13},8:{half:25,north:31,south:59,gate:-16},19:wellington,20:miami,21:newyork}
+// Campo Marte in April 2026, measured from the photos and the satellite: 82 by 117 m of grass, the gate in the corner under the steel pergola.
+const mexico:Floor={half:40,north:56,south:59,gate:35.5}
+export const floors:Record<number,Floor>={5:{half:22,north:41,south:59,gate:-13},8:{half:25,north:31,south:59,gate:-16},19:wellington,20:miami,21:newyork,22:mexico}
 // A hall whose courses are drawn before it is as narrow stands only here.
 export const planned:Record<number,Floor>={...floors}
 export const floorAt=(site?:number):Floor=>site===undefined?field:floors[site]??field
@@ -40,8 +42,8 @@ export const floorOf=(c?:Pick<Course,'id'|'circuit'|'home'>):Floor=>{const at=c&
 // They are shown in the open air, in a ring of the size they had: the same ride with the
 // same result, and another view behind it.
 // What stands in a real ring all year and is never carried out for a course: x, z and radius with its planting.
-export const standing:Record<number,readonly (readonly [x:number,z:number,r:number])[]>={19:[[.7,-13,3.5],[.7,25,3.5]]}
-const elsewhere:Record<number,number>={5:12,8:15,19:12,20:12,21:12},moved=new WeakMap<Course,Course>()
+export const standing:Record<number,readonly (readonly [x:number,z:number,r:number])[]>={19:[[.7,-13,3.5],[.7,25,3.5]],22:[[2,-1.5,3.4]]}
+const elsewhere:Record<number,number>={5:12,8:15,19:12,20:12,21:12,22:12},moved=new WeakMap<Course,Course>()
 export function shownIn(c:Course):Course{
  const at=c.circuit,to=at&&!c.home&&floors[at.site]&&!own(c.id,at.site)?elsewhere[at.site]:undefined
  if(!at||to===undefined)return c

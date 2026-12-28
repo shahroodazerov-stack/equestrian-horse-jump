@@ -131,9 +131,9 @@ export const spots:Record<string,Spot>={
  // One o'clock in September on the harbour: the sun is high behind the long tent and lays its shadow along the rail, the
  // sky is clean, the towers have one bright side. The sand is crushed stone, pale grey, and in the photographs almost white.
  newyork:{plate:26,turn:0,sun:[126,43],rig:day(5.8,[1.05,1,.93],1.05,1.36,.0005,{relief:1.0,polar:.3}),clouds:false,sand:[.722,.766,.915],mood:{fill:.46,contrast:1.14,sky:1}},
- // Four in the afternoon, two and a half kilometres up: a hard sun from the left, a dark blue sky,
- // and white cloud that builds behind the volcano. His shadow runs ahead of him over the sand.
- mexico:{plate:1,turn:-138,sun:[-62,36],rig:day(6.0,[1.04,1,.94],.95,1.28,.0004,{polar:.8,relief:1.15}),clouds:[.26,.74],sand:[.84,.84,.83],mood:{fill:.32,contrast:1.20}},
+ // Half past three on a Saturday in April, 2,250 m up: white cumulus over the whole valley with deep blue between, a hard sun from
+ // the left over the red roofs, and the fronts of the hotels in it. The grass is watered and bright.
+ mexico:{plate:14,turn:-150,sun:[-101,46],rig:day(5.8,[1.04,1,.95],1.0,1.36,.0004,{polar:.5,relief:1.1}),clouds:[.26,.72],mood:{fill:.42,contrast:1.14,sky:1}},
  // The rain has gone out to sea an hour ago. Dark blue cloud hangs behind the mountains, vapour lies
  // at their feet, and the sun has broken through on the left and lies on the whole ring: gold on sand that is nearly dry.
  rio:{veil:.02,plate:32,turn:-158,sun:[-112,27],rig:day(6.2,[1.12,1,.83],1.05,1.42,.0006),clouds:[.18,.60],damp:.22,sand:[.66,.65,.64],low:[.0008,30],row:'broken',mood:{sky:.86,contrast:1.20,open:1.12}},

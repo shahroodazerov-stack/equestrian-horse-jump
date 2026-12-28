@@ -13,7 +13,7 @@ type XZ=[number,number]
 // Slabs of balconies along a front, a rail before them, and here and there somebody's awning or plants.
 const decks=(s:Site,u0:number,u1:number,w:number,out:number,y0:number,y1:number,step:number,skin:number,slab:number,rail:number,low:boolean)=>{for(let y=y0,i=0;y<y1;y+=step,i++){s.lump(u0,u1,w-.1,w+out,y-.28,y,skin,slab);if(!low){s.box(u0+.06,u1-.06,w,w+out-.06,y,y+.95,skin,part.plain,rail);if(luck(i,u0)<.22){const u=u0+(u1-u0)*luck(i,2);s.lump(u,min(u+2.4,u1-.2),w+.1,w+out-.2,y+.95,y+1.5+.5*luck(i,3),skin,stained(0x5d6b45,.8+.3*luck(i,4)))}}}}
 export const plan:Plan=low=>{
- const k=new Kit(low);k.plain=true;k.ahead=-112;k.back=[-112,-112];k.clear=.9;k.tone=1;k.shade=1.35
+ const k=new Kit(low);k.plain=true;k.ahead=-112;k.back=[-112,-112];k.clear=.9;k.tone=.86;k.shade=1.35
  raised(k,plan_ as Row[],low)
  const bare=k.skin({form:4,wall:0xb8b2a6,storey:3.2,bay:5,wide:3,tall:2,aged:.5})
  // Flats in grey concrete, twenty-seven floors on a lot of sixteen metres: fins and ledges to the west, balconies over the whole
@@ -24,8 +24,8 @@ export const plan:Plan=low=>{
   for(let i=3;i<=6;i++){s.lump(8,8.6,-37.4+i*6.2-.22,-37.4+i*6.2+.22,H-8,H+6,w,0xa8a69f);s.lump(-9,8.6,-37.4+i*6.2-.22,-37.4+i*6.2+.22,H+5.5,H+6,w,c)}
   s.lump(-9,-8.6,-19,.2,H+5.5,H+6,w,0xbcbab3);s.lump(8.2,8.6,-19,.2,H+5.5,H+6,w,c);s.lump(-9,8.6,-.2,.2,H+2.6,H+3,w,c);s.lump(-5,5,-34,-16,H,H+3.4,w,0x8f8d87)}
  // Its neighbour in orange plaster with a hood of red tiles.
- {const s=new Site(k,118,-210.9,.224,'Orange house'),H=62,w=k.skin({form:0,wall:0xcf9063,trim:0xd9a478,glass:0x3a3431,storey:3.45,bay:4.4,wide:3.3,tall:1.35,sill:1,reveal:.35,foot:7,use:1,lit:.25,blinds:.4,aged:.35})
-  s.box(-8.8,8.8,-27,0,0,H,w);const q=(e:number):XZ[]=>[[-8.8-e,e],[8.8+e,e],[8.8+e,-27-e],[-8.8-e,-27-e]];s.tube(q(.7),q(-3),H,H+3.4,w,part.plain,0xa84a34);s.lump(-4,3,-20,-12,H+3,H+6,w,0xc88a60);for(let y=8;y<H;y+=6.9)s.lump(-9,9,-.2,.35,y,y+.3,w,0xb9794f)}
+ {const s=new Site(k,118,-210.9,.224,'Orange house'),H=62,w=k.skin({form:0,wall:0xa3856c,trim:0xb39a82,glass:0x3a3431,storey:3.45,bay:4.4,wide:3.3,tall:1.35,sill:1,reveal:.35,foot:7,use:1,lit:.25,blinds:.4,aged:.35})
+  s.box(-8.8,8.8,-27,0,0,H,w);const q=(e:number):XZ[]=>[[-8.8-e,e],[8.8+e,e],[8.8+e,-27-e],[-8.8-e,-27-e]];s.tube(q(.7),q(-3),H,H+3.4,w,part.plain,0xa84a34);s.lump(-4,3,-20,-12,H+3,H+6,w,0xa88a70);for(let y=8;y<H;y+=6.9)s.lump(-9,9,-.2,.35,y,y+.3,w,0x9c7a62)}
  // Behind it green glass with a round top, and a beige tower that carries a pyramid of slate.
  {const s=new Site(k,144.4,-216.6,.217,'Green glass'),w=k.skin({form:3,wall:0x3f8f82,trim:0x67b3a4,glass:0x3f8c81,shine:.13,storey:3.5,bay:1.9,wide:1.8,tall:3.1,sill:.2,reveal:.05,foot:5,lit:.3,aged:.1}),H=60.5
   s.box(-7.4,7.4,-9,0,0,H,w);const n=low?5:10,A=(i:number,w_:number):[number,number,number]=>s.at(-7.4*cos(PI*i/n),H+6.8*sin(PI*i/n),w_);for(let i=0;i<n;i++){k.wall([A(i,.05),A(i+1,.05),A(i+1,-9),A(i,-9)],w,part.plain,0x5aa596,0,0,undefined,true);k.wall([s.at(-7.4*cos(PI*i/n),H-.1,.05),s.at(-7.4*cos(PI*(i+1)/n),H-.1,.05),A(i+1,.05),A(i,.05)],w,part.plain,stained(0x4f9c8d,.9+.2*luck(i)))}

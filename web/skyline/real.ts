@@ -9,11 +9,14 @@ import {stained,tall} from './towers'
 export type Row=readonly number[]
 const {max,min,hypot,floor}=Math,forms=[0,1,2,3,4] as const
 const mixed=(a:number,b:number,t:number)=>[16,8,0].reduce((v,q)=>v|Math.round((a>>q&255)*(1-t)+t*(b>>q&255))<<q,0)
-// Two miles of air take the warmth out of brick and limestone. `pale`: a town that is painted white every other year, and its roofs with it.
+// Two miles of air take the warmth out of brick and limestone, but a black tower stays black beside a white one: the grey
+// blue of the harbour as light as the wall itself.
+const aired=(c:number)=>{const l=.3*(c>>16&255)+.59*(c>>8&255)+.11*(c&255),q=(f:number)=>min(255,Math.round(l*f));return mixed(c,q(.93)<<16|q(1.01)<<8|q(1.15),(c>>16&255)>(c&255)?.72:.3)}
+// `pale`: a town that is painted white every other year, and its roofs with it.
 export function raised(k:Kit,rows:readonly Row[],low:boolean,pale=false){
  const skins=new Map<string,number>()
  for(const [kind,paint_,top,foot,roof,d,own,...xz] of rows){
-  const colour=pale?mixed(paint_,0xf6f4ef,.45):d>1500?mixed(paint_,0x7f93ad,.70):paint_,form=forms[kind%10],shape=floor(kind/10),y0=foot/2,y1=roof/2,h=y1-y0,r=(n:number)=>luck(own,n)
+  const colour=pale?mixed(paint_,0xf6f4ef,.45):d>1500?aired(paint_):paint_,form=forms[kind%10],shape=floor(kind/10),y0=foot/2,y1=roof/2,h=y1-y0,r=(n:number)=>luck(own,n)
   if(low&&(d>3400||h<24&&d>1900))continue
   const all:[number,number][]=[];for(let i=0;i<xz.length;i+=2)all.push([xz[i]/2,xz[i+1]/2])
   const [cx,cz]=all.reduce((a,b)=>[a[0]+b[0]/all.length,a[1]+b[1]/all.length],[0,0]),p=all.map(([x,z]):[number,number]=>[x-cx,z-cz]),span=max(...p.map(q=>hypot(...q))),old=form<2,site=new Site(k,cx,cz,0,'map '+own)

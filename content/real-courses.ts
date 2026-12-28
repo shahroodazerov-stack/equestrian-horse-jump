@@ -145,4 +145,53 @@ export const realCourses:Record<number,Design[]>={19:[
   [ox(9,.95,5)],
   [up(6,3),ox(6,1,2,{strides:4})],
   [up(3,0)]]}
+],22:[
+ // The grass of Campo Marte, 82 by 117 metres. The timber kiosk with its flower beds stands where a builder would like to have his
+ // middle, so the lines go round it; the gate lies in the corner behind the last fence, and horses draw towards it.
+ {id:'masters322',question:'Five strides from 2 to 3 on the kiosk side, six from 9 to 10 under the tents. The treble comes off a long gallop and the grass there runs a little downhill.',name:'Gran Premio de la Ciudad de México',home:12,lines:[
+  [ox(15,.9,3)],
+  [up(7,1),ox(7,1,5,{strides:5,more:.3})],
+  [up(8,4,{part:1}),ox(11,.95,4,{strides:2,part:2})],
+  [up(2,0)],
+  [ox(3,1.06,2)],
+  [ox(9,.95,6,{part:1}),up(9,6,{strides:1,part:2}),up(10,6,{strides:2,part:3})],
+  [ox(2,1.08,5)],
+  [up(1,3),ox(1,1.04,1,{strides:6})],
+  [up(0,4)]]},
+ {id:'gp322s',question:'After 4 there are two ways to the double, round the kiosk or in front of it. In front saves a second and costs the straight approach.',name:'Speed Class 1.45 m',mode:3,home:12,lines:[
+  [up(12,2)],
+  [ox(8,.95,5)],
+  [up(5,1),ox(6,1,3,{strides:6})],
+  [up(9,4,{part:1}),ox(11,.95,4,{strides:1,part:2,more:.3})],
+  [up(3,0)],
+  [ox(4,1.04,6)],
+  [up(2,5)]]},
+ {id:'gp322m',question:'Two doubles from opposite reins and seven strides at the end. Count them on the course walk, on grass they ride short.',name:'Two Phases 1.45 m',home:12,lines:[
+  [ox(13,.95,1)],
+  [up(8,3,{part:1}),ox(11,.95,3,{strides:2,part:2})],
+  [up(4,0),ox(5,1,5,{strides:5})],
+  [ox(3,1.04,2)],
+  [ox(10,.95,6,{part:1}),up(8,6,{strides:1,part:2})],
+  [up(2,4)],
+  [up(1,1),ox(0,1.08,5,{strides:7})]]},
+ {id:'challenge322',question:'The air is thin at 2,200 metres. Whoever rides the first half slowly has a horse for the second.',name:'Campo Marte Derby',home:12,lines:[
+  [ox(16,.9,1)],
+  [up(9,3)],
+  [ox(7,1,5),up(6,5,{strides:6})],
+  [up(9,2,{part:1}),ox(11,1,2,{strides:2,part:2})],
+  [ox(4,1.04,4)],
+  [up(3,0)],
+  [up(9,6,{part:1}),up(11,6,{strides:1,part:2}),ox(11,.95,6,{strides:2,part:3})],
+  [ox(3,1.06,1)],
+  [up(2,3),ox(2,1,5,{strides:5})],
+  [ox(0,1.1,4)]]},
+ {id:'masters322s',question:'A course for a young horse that has never seen a kiosk. The only double is wide and everything after it is single.',name:'Small Grand Prix',home:12,lines:[
+  [up(14,4)],
+  [ox(9,.9,1)],
+  [up(7,2),ox(8,.95,5,{strides:6})],
+  [up(10,3,{part:1}),ox(12,.95,3,{strides:2,part:2})],
+  [ox(5,1,0)],
+  [up(4,6)],
+  [ox(3,1.04,1)],
+  [up(3,5)]]}
 ]}
