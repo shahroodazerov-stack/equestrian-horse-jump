@@ -8,11 +8,13 @@
 import type {Design} from '../fence-style'
 import type {French} from '../versailles-fences'
 import type {Domaine} from '../chantilly-fences'
+import type {Baulois} from '../labaule-fences'
 import {grass,type Grass} from './lots-grass'
 export type Form=
  Grass|     // the ones of the six grass shows, drawn in wings-grass.ts
  French|    // the ones of Versailles, drawn in versailles-fences.ts
  Domaine|   // the ones of Chantilly, drawn in chantilly-fences.ts
+ Baulois|   // the ones of La Baule, drawn in labaule-fences.ts
  'tomb'|    // two boards with round heads, one behind the other, an edge in the second colour
  'panel'|   // one square board in a frame
  'gable'|   // a board with a pointed head, the name written up its edge
@@ -75,7 +77,25 @@ export const lorries:Record<number,readonly Lot[]>={...grass,
   {wing:'head',body:0xf5f5f2,edge:0xc22430,name:'Chantilly',poles:[0xf5f5f2,0xc22430],lay:111},
   {wing:'monogram',body:0x5b3a24,edge:0xe9dcc4,name:'Chantilly',poles:[0xe9dcc4,0x5b3a24],lay:209},
   {wing:'discs',body:0xf5f5f2,edge:0x5d6467,name:'Chantilly',poles:[0xf5f5f2,0x5d6467],lay:109},
-  {wing:'medal',body:0x18284e,edge:0xdcc9a2,name:'Chantilly',poles:[0xf3efe4,0x18284e],lay:109}]
+  {wing:'medal',body:0x18284e,edge:0xdcc9a2,name:'Chantilly',poles:[0xf3efe4,0x18284e],lay:109}],
+ // La Baule, 2022 to 2026, after the photographs of the show. The three parts of the treble are the green boards.
+ 13:[
+  {wing:'wicket',body:0xf5f5f1,edge:0xc22c33,name:'La Baule',poles:[0xc22c33,0xf5f5f1],lay:109},
+  {wing:'blade',body:0xf5f5f1,edge:0xc8202a,name:'La Baule',poles:[0xc8202a,0xf5f5f1,0x17191d],lay:209},
+  {wing:'disc',body:0xf5f5f1,edge:0xb08d45,name:'La Baule',poles:[0xf5f5f1,0xb08d45],lay:213},
+  {wing:'trestles',body:0x1d4b3b,edge:0x1d4b3b,name:'La Baule',poles:[0x1d4b3b,0xe8e4d6],lay:107},
+  {wing:'plinth',body:0xc6cac9,edge:0x24509a,name:'La Baule',poles:[0xf5f5f1,0xc22c33,0xf5f5f1,0x24509a],lay:111},
+  {wing:'boat',body:0xf0c02a,edge:0x1f62b8,name:'La Baule',poles:[0x1f62b8,0xf0c02a,0xf5f5f1,0xd6332b],lay:109},
+  {wing:'fin',body:0xf5f5f1,edge:0x2a86c8,name:'La Baule',poles:[0x2a86c8,0xf5f5f1,0xf2c935],lay:109},
+  {wing:'loops',body:0xf5f5f1,edge:0x6b35b5,name:'La Baule',poles:[0x6b35b5,0xf5f5f1],lay:211},
+  {wing:'louvre',body:0xf5f5f1,edge:0x1d2c57,name:'La Baule',poles:[0xf5f5f1,0x24509a],lay:209},
+  {wing:'lozenge',body:0x16233f,edge:0xf4f4f0,name:'La Baule',poles:[0x16233f,0xf4f4f0],lay:109},
+  {wing:'hut',body:0x5a3a28,edge:0x1d4b3b,name:'La Baule',poles:[0x6b4630,0x6b4630,0xb9a98c],lay:205},
+  {wing:'fin',body:0xf5f5f1,edge:0x2c9f86,name:'La Baule',poles:[0x2c9f86,0xf2c935],lay:107},
+  {wing:'beacon',body:0x1c3f66,edge:0x35c3c0,name:'La Baule',poles:[0x35c3c0,0xf5f5f1,0x1c3f66],lay:109},
+  {wing:'dial',body:0x12161f,edge:0xf5f5f1,name:'La Baule',poles:[0xf5f5f1,0x12161f,0xf2c935],lay:113},
+  {wing:'sailcloth',body:0xa8202b,edge:0xf4f2ee,name:'La Baule',poles:[0xa8202b,0xf4f2ee],lay:109},
+  {wing:'stake',body:0x7a3a2b,edge:0xe9e0d0,name:'La Baule',poles:[0x7a3a2b,0xe9e0d0],lay:107}]
 }
 export const lotOf=(d:Design):Lot|undefined=>{const l=lorries[d.site];return l?.[(d.num??1)-1<0?0:((d.num??1)-1)%l.length]}
 // How its poles are divided, for pole() in web/poles.ts.

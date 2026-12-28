@@ -22,7 +22,9 @@ export type Turf={green:[number,number,number],pale:[number,number,number],dry:n
  // A lawn with round ends, mown round and round along its edge: its half width and where the middle line of it ends, far and near.
  round?:readonly [number,number,number],
  // Where forty horses have gone before this one, see treads.ts.
- tread?:T.Texture}
+ tread?:T.Texture,
+ // The ground under the roots where it is no brown garden soil: how much more red, green and blue it gives back.
+ earth?:readonly [number,number,number]}
 const row=(green:[number,number,number],pale:[number,number,number],dry:number,nap:number,gang:number,lumps:number,cross:number,worn:number):Turf=>({green,pale,dry,nap,gang,lumps,cross,worn})
 const plots:Record<string,Turf>={
  //              green              pale              dry  nap  gang lump cross worn
@@ -31,8 +33,10 @@ const plots:Record<string,Turf>={
  calgary:   row([.078,.150,.043],[.116,.176,.055],.07,.21,.34,.18,.16,.55),
  dublin:    row([.078,.150,.041],[.114,.174,.052],.05,.19,.30,.24,.16,.55),
  hickstead: row([.094,.178,.036],[.132,.204,.050],.10,.17,.22,.28,.10,.50),
- rome:      {...row([.066,.146,.034],[.096,.166,.047],.08,.30,.16,.20,.10,.36),round:[33,-71,27.98]},
- labaule:   row([.095,.148,.052],[.155,.172,.074],.26,.16,.20,.26,.18,.60),
+ rome:      {...row([.0765,.146,.0395],[.098,.166,.047],.08,.30,.16,.20,.10,.36),round:[33,-71,27.98]},
+ // Old turf of a racecourse on chalk. What is worn goes to straw and white dust, not to mud (light/lawn.ts dyes it dry).
+ chantilly: {...row([.088,.156,.045],[.136,.182,.062],.16,.12,.24,.30,.08,.46),earth:[1.05,1.85,1.35]},
+ labaule:  {...row([.088,.184,.026],[.150,.222,.040],.12,.12,.20,.26,.06,.24),earth:[1.02,1.75,1.10]},
  hamburg:   row([.146,.250,.046],[.204,.272,.060],.16,.16,.22,.34,.12,.70),
  stgallen:  row([.140,.226,.038],[.198,.246,.052],.18,.14,.16,.36,.10,.65),
  rotterdam: row([.081,.148,.052],[.123,.170,.062],.10,.17,.30,.24,.10,.55),
@@ -48,7 +52,7 @@ export const turfAt=(place?:string):Turf=>plots[place??'']??plots.aachen
 // Two numbers that everybody who draws the sward needs, besides the mower.
 export const turfUniforms=(t:Turf,mower:T.Vector4,sun:T.Vector3)=>({
  turfTread:{value:t.tread??null}, mower:{value:mower},turfHalf:{value:t.round?new T.Vector4(...t.round,2):new T.Vector4(...(t.half??[0,0]),t.mid??0,t.open?0:1)},turfGreen:{value:new T.Vector3(...t.green)},turfPale:{value:new T.Vector3(...t.pale)},
- turfWay:{value:new T.Vector4(t.nap,t.gang,t.lumps,t.dry)},turfSun:{value:new T.Vector3(sun.x,sun.z,t.cross).multiply(new T.Vector3(1/sun.length(),1/sun.length(),1))}
+ turfWay:{value:new T.Vector4(t.nap,t.gang,t.lumps,t.dry)},turfEarth:{value:new T.Vector3(...(t.earth??[1,1,1]))},turfSun:{value:new T.Vector3(sun.x,sun.z,t.cross).multiply(new T.Vector3(1/sun.length(),1/sun.length(),1))}
 })
 // Needs `groundNoise`. at is x and z of the world, q the same with z turned round.
 // The ground alone. Under the blades it lies in their shade; between them are
@@ -69,7 +73,7 @@ const grain=`
   }
   #endif`
 export const turfShader=`
- uniform vec4 mower,turfWay;uniform vec3 turfGreen,turfPale,turfSun;uniform vec4 turfHalf;
+ uniform vec4 mower,turfWay;uniform vec3 turfGreen,turfPale,turfSun,turfEarth;uniform vec4 turfHalf;
  vec2 layDir=vec2(1.,0.);float layTurn=0.;
  ${treadShader}
  float laneOf(float k){return fract(sin(k*91.7+2.)*437.5);}

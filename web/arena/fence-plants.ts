@@ -20,7 +20,7 @@ type Tall='cypress'|'olive'|'bay'|'cone'|'spruce'|'cloud'|'palm'|'birch'|'bamboo
 type Bloom='cyclamen'|'petunia'|'daisy'|'geranium'|'mum'|'hydrangea'|'lavender'|'salvia'|'heather'|'rose'|'azalea'|'dahlia'|'cornflower'|'edelweiss'|'gentian'|'thrift'|'lantana'|'hibiscus'
 type Shrub=Bloom|'laurel'|'oleander'|'bougainvillea'|'agapanthus'|'paws'|'grass'
 type Filler='fern'|'hosta'|'sedge'|'ivy'|'thistle'|'agave'|'santolina'|'croton'|'strap'|'moss'
-type Pot='box'|'stone'|'clay'|'basket'|'sack'|'cask'|'zinc'|'glaze'|'crate'|'plaster'|'bed'|'tub'
+type Pot='box'|'stone'|'clay'|'basket'|'sack'|'cask'|'zinc'|'glaze'|'crate'|'plaster'|'bed'|'tub'|'staves'
 export type Florist={tall:Tall,shrub:Shrub,mass:Bloom,low:Bloom,filler:Filler,pot:Pot,paint:number,colours:[Colour]|[Colour,Colour],greens:[number,number],
  // How much of it is in flower, 1 where nothing is said.
  bloom?:number}
@@ -40,7 +40,7 @@ export const florists:Florist[]=[
  row('lime','laurel','daisy','salvia','sedge','sack',0xa08b66,['white','violet'],.84,1.18),         // Hickstead: what grows in a Sussex meadow, roots still in sacking
  row('cone','hydrangea','hydrangea','lavender','fern','bed',0x6d5a40,['white','lilac'],.86,1.22),   // Versailles: no pot anywhere. Heavy heads of green-white hydrangea, ferns, small cones of yew and lavender grow out of the sand itself, as in the summer of 2024
  row('cypress','petunia','geranium','geranium','fern','tub',0xf3f2ee,['pink','red'],.88,1.22),        // Chantilly: large white tubs of plastic from the hire firm, in every one a single thing: pink petunias, red geraniums, a ball of box or a young thuja
- row('cloud','hydrangea','hydrangea','thrift','strap','basket',0xe9e2d0,['lilac','white'],.82,1.16),// La Baule: pines of the bay, hydrangeas of every villa behind it
+ row('bamboo','hydrangea','hydrangea','petunia','strap','staves',0xc48a4a,['pink','white'],.84,1.16), // La Baule: tubs of fresh orange-brown board, in them flax, pampas, hydrangeas and what the town's own gardeners have in June
  row('holly','azalea','azalea','heather','fern','clay',0x7b4031,['violet','pink'],.76,1.08),        // Hamburg: rhododendrons from the nurseries down the road
  row('birch','laurel','daisy','cornflower','sedge','stone',0xb4afa6,['white','blue'],.86,1.2),      // Stockholm: midsummer, birch and what is picked for a wreath
  row('spruce','heather','gentian','edelweiss','fern','crate',0xa5835a,['violet','white'],.82,1.12), // St. Gallen: carried down from the alp
@@ -69,6 +69,7 @@ export const loads:Record<number,readonly Florist[]>={
  2:[load(.55,'spruce','laurel','daisy','mum','sedge','cask',0x7d5636,['yellow','white'],.84,1.12),load(.35,'plume','geranium','geranium','petunia','sedge','cask',0x7d5636,['red','white'],.84,1.12),load(.45,'spruce','dahlia','dahlia','mum','fern','crate',0xa07c50,['orange','yellow'],.84,1.12)],
  3:[load(.25,'holly','geranium','geranium','petunia','fern','clay',0xb0623c,['red','white'],.78,1.10),load(.25,'cone','laurel','petunia','daisy','fern','clay',0xb0623c,['rose','white'],.78,1.10),load(.30,'holly','laurel','mum','daisy','fern','stone',0xa8a294,['yellow','white'],.78,1.10)],
  10:[load(.06,'spruce','laurel','daisy','daisy','sedge','sack',0xa08b66,['white'],.80,1.12),load(.16,'spruce','laurel','salvia','lavender','fern','sack',0x937d58,['violet','lilac'],.80,1.12)],
+ 13:[load(.62,'cypress','hydrangea','hydrangea','petunia','strap','staves',0xc48a4a,['pink','white'],.84,1.16),load(.50,'bay','hydrangea','hydrangea','mum','strap','staves',0xc48a4a,['violet','white'],.92,1.30),load(.45,'bamboo','laurel','mum','petunia','strap','staves',0xc48a4a,['yellow','white'],.84,1.16)],
  14:[load(.35,'olive','laurel','daisy','mum','sedge','clay',0xb8714c,['yellow','white'],.80,1.14),load(.20,'cone','azalea','azalea','petunia','fern','clay',0x9a5a3e,['pink','white'],.80,1.14),load(.25,'bamboo','laurel','petunia','daisy','sedge','basket',0x7b5f42,['white','violet'],.80,1.14)],
  16:[load(.25,'olive','geranium','geranium','petunia','hosta','plaster',0xcfccc4,['red','white'],.82,1.14),load(.15,'cypress','laurel','daisy','daisy','santolina','plaster',0x8b8f93,['white'],.82,1.14),load(.25,'bay','laurel','petunia','mum','ivy','plaster',0x3c4247,['rose','yellow'],.82,1.14)]
 }
@@ -98,6 +99,12 @@ function vessel(k:Craft,pot:Pot,paint:number,shape:Shape){
  if(pot==='stone'&&(long||shape==='deep')){const m=M('stone',paint,{wear:.6,rough:.92}),{w,d}=boards(m,.055,{flare:long?.04:.10});if(!k.low&&long)k.box(M('moss',0x66763a),w*.22,.035,d/2-.004,w*.34,.05,.014);return top}
  if(pot==='plaster'&&(long||shape==='deep')){boards(M('plaster',paint,{wear:.45,rough:.86}),.035,{flare:.10});return top}
  if(pot==='zinc'&&(long||shape==='deep')){const m=M('zinc',paint,{rough:.5,metal:.6,wear:.7}),{w,d}=boards(m,.010,{flare:.10});for(const s of [-1,1]){k.rod(m,[-w/2,h,s*d/2],[w/2,h,s*d/2],.011,.011,6);k.rod(m,[s*w/2,h,-d/2],[s*w/2,h,d/2],.011,.011,6)}return top}
+ // Boards on end round an oval, sawn off level, no hoop to be seen; the sun has turned some of them.
+ if(pot==='staves'){
+  const n=k.low?9:long?26:18,R=1.12,H=h*(long?1.18:1.05),X=(a:number,q=1)=>q*(long||r*R)*Math.sign(cos(a))*abs(cos(a))**(long?.72:1),Z=(a:number,q=1)=>q*r*(long?1.18:R)*sin(a)
+  for(let i=0;i<n;i++){const a=2*PI*i/n,b=2*PI*(i+1)/n,x0=X(a),z0=Z(a),x1=X(b),z1=Z(b),f=.80+.36*r_(),m=M('wood',tone.set(paint).multiplyScalar(f).getHex(),{rough:.66,wear:.18});k.box(m,(x0+x1)/2,(H-sunk)/2,(z0+z1)/2,hypot(x1-x0,z1-z0)-.004,H+sunk,.024,{ry:-Math.atan2(z1-z0,x1-x0),b:.003})}
+  k.turn(soil,[[1,0],[0,.02]],0,H-.05,0,{n:k.low?9:18,s:[(long||r*R)*.96,1,r*(long?1.18:R)*.95]});return H-.04
+ }
  if(pot==='cask'){
   const m=M('oak',paint,{rough:.74,wear:.5}),hoop=iron(0x37322d,{wear:.7})
   if(long){boards(m,.028,{rows:2,flare:.06});for(const s of [-.62,.62])k.box(hoop,s*long,h*.45,0,.028,h*.92,r*1.86+.008);return top}

@@ -15,7 +15,7 @@ export const grounds:Entry[]=[
   seat:0x2b4a7c,trim:0x0d5876,gold:0x7ccfd4,light:'Summer afternoon',sand:true},
  {city:'Chantilly',name:'The Great Stables',scene:'survey',place:'chantilly',like:4,region:'oise',flag:'fr',sky:14,murk:1.8,real:true,sides:[{},{},{},{}],
   seat:0xd9cdb0,trim:0x6b1a3a,gold:0xe9e4da,light:'July afternoon',sand:false},
- {city:'La Baule',name:'Stade François André',scene:'survey',place:'labaule',screen:{x:-55,y:-.2,z:-67.5},like:1,region:'atlantic',flag:'fr',sky:26,murk:1.6,sides:[open,{roof:'canvas'},{},open],
+ {city:'La Baule',name:'Stade François André',scene:'survey',place:'labaule',like:1,region:'atlantic',flag:'fr',sky:26,murk:1.6,real:true,sides:[{},{},{},{}],
   seat:0x2f6d9b,trim:0x1c5a86,gold:0xf0c969,light:'Atlantic afternoon',sand:false},
  {city:'Hamburg',name:'Derby Park Klein Flottbek',scene:'survey',place:'hamburg',real:true,screen:{x:-44.6,y:6.3,z:68.6},like:1,region:'elbe',flag:'de',sky:18,murk:2.0,sides:[open,{roof:'canopy'},{},open],
   seat:0xb9302f,trim:0x8c1f27,gold:0xe9c776,light:'Summer morning',sand:false},

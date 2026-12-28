@@ -314,9 +314,9 @@ def survey(src, tiles, out, name, plan):
                 if r.random() < p: wanted.append((dist * (1 + depth * .02), a_, b_, 3 if n == 'scrub' and r.random() < .7 else 1 if r.random() < s.get('fir', .1) else 0, n == 'scrub'))
     for q in gardens:         # gardens between the houses
         x0, y0, x1, y1 = q.bounds; pq = prep(q)
-        for _ in range(int(min(2600, q.area / s.get('garden', 420)))):
+        for _ in range(int(min(s.get('most', 2600), q.area / s.get('garden', 420)))):
             a_, b_ = r.uniform(x0, x1), r.uniform(y0, y1)
-            if pq.contains(Point(a_, b_)) and not road.contains(Point(a_, b_)): wanted.append((math.hypot(a_, b_) * 1.15, a_, b_, 0, True))
+            if pq.contains(Point(a_, b_)) and not road.contains(Point(a_, b_)): tall_ = r.random() < s.get('pines', 0); wanted.append((math.hypot(a_, b_) * 1.15, a_, b_, int(tall_), not tall_))      # a town in a wood keeps its old pines
     if s.get('street'):        # rows along the streets
         gap_, k_ = s['street']
         for l, t in lines:

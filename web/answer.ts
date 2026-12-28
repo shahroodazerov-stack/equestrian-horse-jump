@@ -4,7 +4,7 @@
 // reads the ride. Nothing is written back.
 import * as T from 'three'
 import type {Course} from '../content/courses'
-import {floorOf} from '../content/small'
+import {floorOf,floors,roomAt} from '../content/small'
 import {stops} from '../content/circuit'
 import {gardens} from './corners'
 import {applaud,cast,standees,walkers} from './crowd'
@@ -41,7 +41,7 @@ function flashes(sc:T.Scene,places:Spot[],crowd:Spot[],night:boolean){
 // Where a flock would sit: on open footing off the line, yet near enough to be put up.
 export function perches(c:Course){
  const out:{x:number,z:number}[]=[]
- const beds=gardens(c),free=(x:number,z:number)=>min(...beds.map(b=>hypot(x-b.x,z-b.z)-2),...c.g.map(g=>hypot(x-g.p[0],z+g.p[1])),...c.g.slice(1).map((g,i)=>{const a=c.g[i].p,b=g.p,dx=b[0]-a[0],dy=b[1]-a[1],t=max(0,min(1,((x-a[0])*dx+(-z-a[1])*dy)/(dx*dx+dy*dy||1)));return hypot(x-a[0]-t*dx,-z-a[1]-t*dy)}))
+ const beds=gardens(c),own=floors[c.circuit?.site??-1],free=(x:number,z:number)=>min(own?roomAt(own,x,z)+3:99,...beds.map(b=>hypot(x-b.x,z-b.z)-2),...c.g.map(g=>hypot(x-g.p[0],z+g.p[1])),...c.g.slice(1).map((g,i)=>{const a=c.g[i].p,b=g.p,dx=b[0]-a[0],dy=b[1]-a[1],t=max(0,min(1,((x-a[0])*dx+(-z-a[1])*dy)/(dx*dx+dy*dy||1)));return hypot(x-a[0]-t*dx,-z-a[1]-t*dy)}))
  for(let k=0;k<3;k++){
   let best=0,at={x:0,z:0}
   for(let x=-37;x<=37;x+=3.7)for(let z=-52;z<=46;z+=4.9){

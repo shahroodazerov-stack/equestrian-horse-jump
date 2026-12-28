@@ -25,6 +25,11 @@ export class Cloths{
   const dl=Math.hypot(d[0]-a[0],d[2]-a[2]),cl=Math.hypot(c[0]-a[0],c[2]-a[2]),A:[P3,number,number]=[a,u(0),v(a,false)],B:[P3,number,number]=[b,u(l),v(b,false)],C:[P3,number,number]=[c,u(run?l:Math.min(l,cl)),v(c,true)],D:[P3,number,number]=[d,u(run?0:dl),v(d,true)]
   for(const [p,s,t] of [A,B,C,A,C,D]){this.p.push(...p);this.uv.push(s,t);this.n.push(n[0]/k,n[1]/k,n[2]/k)}
  }
+ // A quad that takes only the part of a picture from s0 to s1 across it: a sign that bends, a flag in the wind.
+ slice(a:P3,b:P3,c:P3,d:P3,what:string,s0:number,s1:number){
+  const {wide:W,high:H,at}=this.sheets,[x,y,w,h]=at[what],u=(t:number)=>(x+1+(w-2)*t)/W,e=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],f=[d[0]-a[0],d[1]-a[1],d[2]-a[2]],n=[e[1]*f[2]-e[2]*f[1],e[2]*f[0]-e[0]*f[2],e[0]*f[1]-e[1]*f[0]],k=Math.hypot(...n)||1
+  for(const [p,s,t] of [[a,s0,0],[b,s1,0],[c,s1,1],[a,s0,0],[c,s1,1],[d,s0,1]] as [P3,number,number][]){this.p.push(...p);this.uv.push(u(s),1-(y+h-1-(h-2)*t)/H);this.n.push(n[0]/k,n[1]/k,n[2]/k)}
+ }
  // A picture w by h metres on a wall, cut to an outline given in metres from its lower left corner. way is its right.
  plane(o:P3,way:readonly [number,number],w:number,h:number,what:string,line:readonly (readonly [number,number])[]){
   const {wide:W,high:H,at}=this.sheets,[x,y,a,b]=at[what],P=([u,v]:readonly [number,number]):P3=>[o[0]+way[0]*u,o[1]+v,o[2]+way[1]*u]

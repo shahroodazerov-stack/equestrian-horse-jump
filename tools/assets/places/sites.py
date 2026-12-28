@@ -11,11 +11,13 @@ SITES = dict(
     chantilly=dict(at=(49.192315, 2.478685, 81.1), tree=16, sun=(210, 59), own=(-140, -252, 190, 165), extra=[]),
     # The lawn of the Stade Francois Andre, 125 by 76 m between its hedges, its long axis along the great stand, which has
     # the sun behind it. Three in the afternoon in the middle of June.
-    labaule=dict(at=(47.283804, -2.413793, 70.9), tree=13, fir=.5, sun=(207, 63), own=(-62, -108, 62, 150), extra=[]),
+    labaule=dict(at=(47.283804, -2.413793, 70.9), tree=13, fir=.6, garden=110, most=9000, pines=.62, trees=3800, known=[(302, -357, 30, 'block', 21, 'flat')], drop=[(117, -229, 24)], sun=(207, 63), own=(-62, -108, 62, 150), extra=[]),
     hamburg=dict(at=(53.55616, 9.86266, 13), tree=17, sun=(118, 30)),
     stockholm=dict(at=(59.3452, 18.0790, 35), tree=14, sun=(140, 29), street=(11, 0), extra=[(-64.6, 0, 1.6, 142, 11.5, 10, 0, 0, ''), (64.6, 0, 1.6, 142, 11.5, 10, 0, 0, ''), (-52, -79.6, 26, 1.6, 11.5, 10, 0, 0, ''), (52, -79.6, 26, 1.6, 11.5, 10, 0, 0, ''), (-34, -84, 9, 9, 32, 10, 3, 0, 'Clock tower'), (34, -84, 9, 9, 32, 10, 3, 0, 'Tower'), (0, -88, 58, 9, 14, 10, 1, 0, 'Gate')]),
     stgallen=dict(at=(47.41030, 9.30468, 134), tree=15, sun=(239, 28), scatter=[(260, 0, 3, 500)]),
-    rotterdam=dict(at=(51.9380, 4.5250, 20), tree=16, level=.4, flat=True, sun=(125, 30)),
+    # The stadium of the CHIO on the Kralingseweg, at the south edge of the wood: the middle of the picture lies between the grandstand
+    # and the car park, the gate at the west end of the stand. Half past two on a Sunday in the second half of June.
+    rotterdam=dict(at=(51.927122, 4.524577, 206.6), tree=17, level=.4, flat=True, sun=(205, 60), own=(-62, -44, 64, 84), trees=4600, extra=[]),
     falsterbo=dict(at=(55.39948, 12.85517, 35), tree=8, coast=True, level=.5, flat=True, sun=(140, 28), scatter=[(260, 1, 5, 420), (400, 3, 5, 360)]),
     wellington=dict(at=(26.63365, -80.27310, 317), tree=9, level=.2, flat=True, base=(0, 255, 0), sun=(95, 25), scatter=[(700, 2, 3, 520), (400, 0, 4, 520)], street=(13, 2)),
     miami=dict(at=(25.7970, -80.1262, 0), tree=8, flatroofs=True, coast=True, level=.12, flat=True, apron=(0, 0, 255), base=(0, 0, 255), sun=(105, 30), scatter=[(220, 2, 2, 420)], street=(12, 2)),

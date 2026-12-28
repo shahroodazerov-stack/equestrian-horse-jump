@@ -168,7 +168,7 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
     dirt*=(.50+.62*ez)*(.72+.56*clod)*mix(.62,1.,smoothstep(.35,1.,bare));
     // Fresh earth from under the sod is damp, dark and full of roots.
     vec3 loam=mix(vec3(.062,.047,.031),vec3(.150,.100,.058),clamp(turfWay.w*2.1,0.,1.));float crumb=groundNoise(q*62.);
-    dirt=mix(dirt,loam*(.42+1.0*clod)*(.62+.85*crumb*crumb+.35*groundNoise(q*150.)),hoof.x*.88);
+    dirt=mix(dirt,loam*(.42+1.0*clod)*(.62+.85*crumb*crumb+.35*groundNoise(q*150.)),hoof.x*.88)*turfEarth;
     groundSlope=mix(groundSlope,es+vec2(hoofLean.x,-hoofLean.y)*1.4,bare);groundCavity=mix(groundCavity,ez*(.7+.3*clod),bare);
    }
    sward*=1.-.45*hoof.w;dirt*=1.-.62*hoof.w;

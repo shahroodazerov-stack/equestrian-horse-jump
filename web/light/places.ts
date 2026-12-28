@@ -99,7 +99,7 @@ export const spots:Record<string,Spot>={
  chantilly:{plate:14,crowd:1.5,turn:0,sun:[129,59],rig:day(5.9,[1.05,1,.94],1.30,1.25,.0006,{polar:.55,glare:2}),clouds:[.14,.80],row:'midday',mood:{contrast:1.24,leaf:.24,sky:3.0}},
  // A fresh morning by the sea. The sun comes from behind on the left and stands on the hotel: each balcony has
  // its shade, the white is white, and the long clouds of the Atlantic are a tone darker than the walls.
- labaule:{veil:.03,plate:10,turn:-62,sun:[-118,34],rig:day(5.7,[1.05,1,.92],1.15,1.34,.0003),clouds:false,mood:{sky:1,contrast:1.2}},
+ labaule:{plate:0,crowd:1.4,turn:0,sun:[136,62],rig:day(5.9,[1.05,1,.94],1.30,1.25,.0005,{polar:.55,glare:2}),clouds:[.10,.80],row:'midday',mood:{contrast:1.20,leaf:.24,sky:2.8}},
  // April by the harbour: white cloud on the left, a dark one on the right behind the cranes, and their
  // shadows go over the lawn quickly. The sun comes from the left, a third of the way up.
  hamburg:{plate:14,turn:-116,sun:[-116,52],rig:day(5.6,[1.05,1,.93],1.35,1.42,.0004,{relief:1}),clouds:[.26,.72],mood:{sky:.96,fill:.54,leaf:.30}},

@@ -7,7 +7,7 @@
 // every jump-off before it accepts it, and is kept in jumpoffs.json.
 import {plainId} from './opening'
 import {gate,length,len,type Course,type Gate,type P} from './courses'
-import {drawnFor,roomAt} from './small'
+import {drawnFor,inside,roomAt} from './small'
 import plans from './jumpoffs.json'
 
 const pi=Math.PI,round2=2*pi,turnIn=(a:number)=>(a%round2+round2)%round2
@@ -38,9 +38,9 @@ export function groups(c:Course):Group[]{
  return out
 }
 const leave=8.5,wing=3.7
-// In a ring that has a size of its own the turns are shorter and the fences narrower.
-const floorIn=(c:Pick<Course,'id'>)=>drawnFor(c.id),narrow=(c:Pick<Course,'id'>)=>(floorIn(c)?.half??99)<36
-const fits=(way:readonly P[],c:Course)=>{const f=floorIn(c);return f?way.every(([x,y])=>Math.abs(x)<f.half-3.2&&y<f.north-3.2&&y>-56&&(!f.outline||roomAt(f,x,-y)>3.2)):way.every(([x,y])=>Math.abs(x)<41&&Math.abs(y)<54)}
+// In a ring that has a size of its own the turns are shorter and the fences narrower. A flower bed may be passed closer than the rail.
+const floorIn=(c:Pick<Course,'id'>)=>drawnFor(c.id),narrow=(c:Pick<Course,'id'>)=>{const f=floorIn(c);return !!f&&(f.half<36||!!f.tight)}
+const fits=(way:readonly P[],c:Course)=>{const f=floorIn(c);return f?way.every(([x,y])=>Math.abs(x)<f.half-3.2&&y<f.north-3.2&&y>-57&&(!f.outline||inside(f,x,-y)>3.2&&roomAt(f,x,-y)>2.4)):way.every(([x,y])=>Math.abs(x)<41&&Math.abs(y)<54)}
 // Nothing that still stands is ridden into on the way.
 const free=(way:readonly P[],gates:readonly Gate[],small=false)=>gates.every(g=>way.every(p=>small?beside(p,g)>1.7:len(p,g.p)>g.w/2+wing))
 // Metres from the uprights of a fence, or from its poles.
@@ -81,7 +81,8 @@ export function build(c:Course,keep:readonly number[],all=groups(c)):Course|unde
  // Where two pieces meet at a fence, no step may go back.
  for(let i=2;i<route.length;i++){const [p,q,r]=[route[i-2],route[i-1],route[i]];if((q[0]-p[0])*(r[0]-q[0])+(q[1]-p[1])*(r[1]-q[1])<=0)route.splice(--i,1)}
  const last=route.at(-1)!,[x,y]=route.at(-2)!,m=len([x,y],last),g=[c.g[0],...gates,gate(last,[(last[0]-x)/m,(last[1]-y)/m],end.num+1)]
- if(!fits(route,c)||!once(route,g,small?2.7:3.6))return
+ // The line of the start may be crossed again, as on many a real course. Its two posts step aside (web/venue/line-place.ts).
+ if(!fits(route,c)||!once(route,floorIn(c)?g.slice(1):g,small?2.7:3.6))return
  const metres=length(route)
  return {...c,id:c.id+'j',mode:3,g,route,len:metres,limit:Math.ceil(metres*c.limit/c.len),question:small?choice(c,{g,route}):tip(c,gates,route)}
 }

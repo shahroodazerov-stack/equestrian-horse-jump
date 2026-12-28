@@ -162,4 +162,62 @@ export const realCourses:Record<number,Design[]>={
   [up(6,6)],
   [up(6,5),ox(5,1,5,{strides:5})],
   [ox(3,1,1)]]}
+],
+13:[
+ // La Baule. The Grand Prix is the one of 9 June 2024, fence by fence from the map that Grégory Bodo hung out: fourteen
+ // fences and seventeen jumps, with the wall at 3, the treble at 6 and the water at 9 beside the pond. Where they stood is
+ // written in tools/courses/measured.ts. The Nations Cup has the water where it always lies.
+ {id:'masters313',question:'The water at 9 comes after a turn and an upright, so he sees it late. From 11 to 12 he has four strides to close again after the widest fence, and 12 is narrow.',name:'Grand Prix of La Baule',home:12,lines:[
+  [ox(12,1.1,0)],
+  [up(5,3)],
+  [up(6,5)],
+  [ox(4,1.1,1)],
+  [ox(5,1.15,2)],
+  [up(9,4,{bend:7,part:1,more:-.5}),up(9,4,{strides:1,part:2}),ox(10,1,4,{strides:1,part:3})],
+  [up(2,6)],
+  [up(1,7)],
+  [{drop:0,l:3.8,style:0,water:true}],
+  [ox(3,1.15,5)],
+  [ox(4,1.3,3),up(6,1,{strides:4,more:.3})],
+  [ox(6,1.1,0,{part:1}),ox(8,1,0,{strides:1,part:2}),ox(2,1.15,6,{strides:5,more:.4})]]},
+ {id:'gp313s',question:'3 and 4 run down the big stand, away from the gate, and he gets long there. The turn to the double at 5 is where the second is won or lost.',name:'Speed class',mode:3,lines:[
+  [ox(12,.95,2)],
+  [up(6,1)],
+  [up(7,3),ox(6,1,3,{strides:5})],
+  [up(9,4,{part:1}),ox(12,.95,4,{strides:2,part:2})],
+  [up(4,6)],
+  [ox(4,1.04,0),up(5,5,{strides:6})],
+  [ox(2,1.04,1)]]},
+ {id:'gp313m',question:'Behind the upright at 3 lies the water, and he lands from it galloping. Get him back before 5: from there you turn to the double under the big stand.',name:'Nations Cup',lines:[
+  [ox(13,.95,3)],
+  [up(7,1)],
+  [up(5,7)],
+  [{drop:0,l:3.8,style:0,water:true}],
+  [ox(6,1.04,5)],
+  [up(9,2,{part:1}),ox(12,.95,2,{strides:1,part:2,more:.3}),ox(4,1.04,0,{strides:5,more:.4})],
+  [up(4,6)],
+  [up(5,5)],
+  [ox(4,1.04,1)],
+  [up(10,4,{part:1}),up(9,4,{strides:1,part:2}),ox(12,.95,4,{strides:1,part:3})],
+  [up(1,6)]]},
+ {id:'challenge313',question:'Thirteen fences round the pond. After the treble at 8 the way is long enough to breathe once, and then 9 and 10 want him awake.',name:'Grand Prix qualifier',lines:[
+  [ox(15,.9,0)],
+  [up(8,1),ox(6,1,1,{strides:6})],
+  [up(4,3)],
+  [up(9,5,{part:1}),ox(12,.95,5,{strides:2,part:2})],
+  [ox(3,1.04,6)],
+  [up(5,7)],
+  [ox(9,.95,4,{part:1}),up(10,4,{strides:1,part:2,more:.35}),ox(12,.95,4,{strides:2,part:3})],
+  [up(5,2),ox(4,1.04,2,{strides:5})],
+  [up(3,6)],
+  [ox(2,1.08,3)],
+  [up(1,0)]]},
+ {id:'masters313s',question:'Five strides from 4 to 5 in front of the boxes, six from 7 to 8 under the big stand. Horses look up at both.',name:'Small Grand Prix',lines:[
+  [up(14,1)],
+  [ox(9,.9,3)],
+  [up(6,5)],
+  [up(8,6),ox(7,.95,6,{strides:5})],
+  [up(10,2,{part:1}),ox(12,.95,2,{strides:2,part:2})],
+  [ox(5,1,4),up(5,0,{strides:6})],
+  [ox(3,1,3)]]}
 ]}

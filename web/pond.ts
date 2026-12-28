@@ -106,3 +106,41 @@ export function poolWater(half:readonly [number,number]){
  m.customProgramCacheKey=()=>'pool'+half.join()
  return {material:m,set(tick:number){clock.value=tick/120}}
 }
+
+// The ornamental water of a show ground: a hand deep over pale clay, stirred up by the first horses of
+// the morning and never clear again. It is nearly as light as the sky, and one knows it for water by what lies
+// upside down in it. That is worked out from a few shapes and not drawn a second time: `round` are mounds of
+// flowers and huts beside it (x, z, radius, height, and what: 0 flowers, 1 a hut of green boards with yellow panels), `crowns` how
+// high trees and stands rise around, as the sine of the angle, towards −x, +x, −z and +z.
+export function milkWater(colour:readonly [number,number,number],crowns:readonly [number,number,number,number],round:readonly (readonly [number,number,number,number,0|1])[]){
+ const clock={value:0}
+ const m=new T.MeshStandardMaterial({name:'Milky water',color:new T.Color(...colour),roughness:.05,metalness:0,envMapIntensity:1})
+ m.onBeforeCompile=s=>{
+  s.uniforms.clock=clock
+  s.vertexShader='varying vec3 milkAt,milkEye;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n milkAt=(modelMatrix*vec4(transformed,1.)).xyz;milkEye=cameraPosition-milkAt;')
+  const f=(v:number)=>v.toFixed(3)
+  s.fragmentShader=`uniform float clock;varying vec3 milkAt,milkEye;
+   float ph(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+   vec3 pn(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*f*(f*(f*6.-15.)+10.),d=30.*f*f*(f*(f-2.)+1.);float a=ph(i),b=ph(i+vec2(1,0)),c=ph(i+vec2(0,1)),e=ph(i+1.);
+    return vec3(a+(b-a)*u.x+(c-a)*u.y+(a-b-c+e)*u.x*u.y,d*(vec2(b-a,c-a)+(a-b-c+e)*u.yx));}
+   vec2 milkWave;
+   // How high over the water a flat ray passes the round thing at c, and how near to its middle: x height, y share of the radius.
+   vec2 passes(vec2 d,float rise,vec3 c){vec2 q=c.xy-milkAt.xz;float t=dot(q,d),e=length(q-d*t);if(t<0.||e>c.z)return vec2(1e3,1.);return vec2(max(t-sqrt(c.z*c.z-e*e),0.)*rise,e/c.z);}
+  `+s.fragmentShader.replace('#include <color_fragment>',`
+   {vec2 p=milkAt.xz;float silt=pn(p*.42+vec2(.012,.02)*clock).x*.62+pn(p*1.35-vec2(.02,.01)*clock).x*.38;diffuseColor.rgb*=mix(vec3(.88,.885,.88),vec3(1.05,1.045,1.03),smoothstep(.25,.78,silt));}
+  `).replace('#include <normal_fragment_maps>',`
+   {vec2 p=milkAt.xz;float calm=1./(1.+length(vViewPosition)*.05),gust=.35+.9*pn(p*.21+vec2(.10,.05)*clock).x;
+    vec2 g=pn(p*1.6+vec2(.36,.14)*clock).yz*.030+pn(vec2(p.x*.8-p.y*.6,p.x*.6+p.y*.8)*4.3-vec2(.3,.55)*clock).yz*.030+pn(p*11.+vec2(-.7,.9)*clock).yz*.022*calm;milkWave=g*gust;
+    normal=normalize(normal-mat3(viewMatrix)*vec3(g.x,0.,g.y)*gust);}
+  `).replace('#include <aomap_fragment>',`#include <aomap_fragment>
+  {vec3 V=normalize(milkEye),R=vec3(-V.x,V.y,-V.z);R.xz-=milkWave*.55;R.y+=(milkWave.x+milkWave.y)*.16;vec2 d=normalize(R.xz);float up=max(R.y,.004)/length(R.xz),turn=atan(d.y,d.x);
+   vec2 w=d*d;float edge=w.x*(d.x<0.?${f(crowns[0])}:${f(crowns[1])})+w.y*(d.y<0.?${f(crowns[2])}:${f(crowns[3])});edge*=.72+.42*pn(vec2(turn*4.1,4.)).x+.22*pn(vec2(turn*17.,9.)).x;
+   vec3 sun_=(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)/max(diffuseColor.rgb,.05),sky_=reflectedLight.indirectSpecular;float F=.02+.98*pow(1.-clamp(V.y,0.,1.),5.);
+   vec3 lies=mix(vec3(.030,.040,.020)*sun_*F,sky_,smoothstep(edge-.035,edge+.035,up));vec2 h;float over;
+   ${round.map(([x,z,r,H,what])=>`h=passes(d,up,vec3(${f(x)},${f(z)},${f(r)}));over=smoothstep(1.,.86,h.y)*smoothstep(${f(H*1.08)},${f(H*.9)},h.x${what?`+${f(H)}*max(h.y-.15,0.)*step(${f(H*.66)},h.x)`:`+${f(H)}*(1.-sqrt(max(1.-h.y*h.y,0.)))`});
+   lies=mix(lies,${what?`mix(mix(vec3(.16,.17,.03),vec3(.035,.06,.035),smoothstep(${f(H*.26)},${f(H*.32)},h.x)),vec3(.012,.16,.075),smoothstep(${f(H*.60)},${f(H*.66)},h.x))`:`mix(vec3(.04,.07,.025),mix(vec3(.20,.09,.14),vec3(.13,.15,.27),smoothstep(.35,.65,pn(vec2(turn*7.,2.)).x)),smoothstep(0.,${f(H*.5)},h.x))`}*sun_*F,over);`).join('\n   ')}
+   reflectedLight.indirectSpecular=lies;}`)
+ }
+ m.customProgramCacheKey=()=>'milk'+colour.join()+crowns.join()+round.join()
+ return {material:m,set(tick:number){clock.value=tick/120}}
+}
