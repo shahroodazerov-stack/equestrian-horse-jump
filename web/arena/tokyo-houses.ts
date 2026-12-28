@@ -61,8 +61,8 @@ export function office(s:Stage){
  for(let x=-34.8;x<w;x+=5.8)b.slab(pale(),x,6.95,.22,.55,3.5,.45,'tbk')
  balcony(k,-40,40.3,8.62,9.4,0,3.1);glassRail(k,-40,40.3,9.4,3.02)
  front(k,-w,w,9.4,12.1,-1.5,1.019,11.55,i=>i===43||i===67);b.slab(frame(),0,12.32,-.7,2*w,.5,1.7,'')
- // The upper floor has grey screens down behind its glass: one even slate, two panes left open.
- front(k,-w,w,12.55,15.12,0,1.019,undefined,i=>i===3||i===28,k.dim)
+ // The upper floor has grey screens down behind its glass: one even slate.
+ front(k,-w,w,12.55,15.12,0,1.019,undefined,()=>false,k.dim)
  eave(k,-41.6,42.2,[[3.4,16.35],[-3,17],[-12,17.35],[-22,17.1],[-27.5,16.2]],.05,15.12,Array.from({length:25},(_,i)=>-w+.7+i*3.057),w)
  for(const q of [-1,1]){const Y=q*PI/2,x=q*w;const Q:P3[]=[[x,0,0],[x,0,back],[x,16.4,back],[x,15.4,0]];q>0?b.quad(wall(),Q[0],Q[1],Q[2],Q[3]):b.quad(wall(),Q[1],Q[0],Q[3],Q[2]);for(const [z,n] of [[-10.9,5.2],[-16.3,5.2],[-21.6,4.6]])louvre(k,Y,[x,5.4,z],n,9.6);b.slab(frame(),x+q*.05,10.2,-2.2,.1,9.6,1.6,'')}
  // On the roof one short brown vent. The head of the lift stays under the ridge, no photograph from the ring shows it.

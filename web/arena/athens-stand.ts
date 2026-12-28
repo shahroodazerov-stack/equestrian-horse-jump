@@ -133,7 +133,7 @@ function public_(s:Stage){
    for(let i=1;i<marks.length;i++){const p=marks[i-1]+(i>1?degrees(.75,R):0),q=marks[i]-(i<marks.length-1?degrees(.75,R):0),n=floor((q-p)/gap+.05);let left=0,here=false
     for(let k=0;k<n;k++){const a=(p+q)/2+(k-(n-1)/2)*gap;if(t===upper&&(j<deep&&doors.some(d=>abs(a-d)<degrees(half+.25,R))||R>house.r-1.2&&a>house.a0-.3&&a<house.a1+.3))continue
      // They sit where the shade and the middle are, in twos and threes, and leave the ends to nobody.
-     const off=abs(a-middle)/13.8,full=t===lower?.66*(1-off*off*.8)-.05*abs(j-4)*.4:max(0,.5-.62*off)*(j>deep?1:.7)*(1-.35*j/t.rows);if(--left<0){left=floor(r()*3.6);here=r()<full}
+     const off=abs(a-middle)/13.8,full=t===lower?.90*(1-off*off*.45)-.012*abs(j-4):max(0,.86-.50*off)*(j>deep?1:.8)*(1-.22*j/t.rows);if(--left<0){left=floor(r()*3.6);here=r()<full}
      const [x,,z]=bent(a,y,R),turn=facing(a),vip=t===upper&&j>6&&a>-3.3&&a<6.35,c=(vip?oranges:t===lower?blues:deepBlues)[floor(r()*4)]
      if(here)s.guests.push({x,y,z,yaw:turn+(r()-.5)*.3-(a-middle)*.012,size:.92+.14*r(),width:.86+.2*r(),kind:floor(r()*8),shirt:floor(r()*3),phase:r()*6.283,lean:0,shade:(t===upper&&j>5?.9:1.02)-.2*r(),row:0,seated:true})
      if(!here||!low)list.push([x+cos(a*PI/180)*.12,y,z+sin(a*PI/180)*.12,turn,c,here?.5:t===upper?.8:.95])}}}}

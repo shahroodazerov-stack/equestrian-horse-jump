@@ -27,7 +27,7 @@ const regions:Record<string,Record<Species,string[]>>={
  nordic:{palm:[],olive:['oak0+','birch1+','maple0+','birch2+','oak2+'],pine:['pine0','fir0','fir1'],cypress:['fir1'],scrub:['bush0','small0']},
  coastal:{palm:[],olive:['oak2+','birch1+','maple2+','birch2+'],pine:['pine0','small0'],cypress:['pine0'],scrub:['bush1','bush2']},
  tropics:{palm:[],olive:['palm0','leaf1','palm1','leaf2','palm0'],pine:['leaf1','palm1'],cypress:['palm1'],scrub:['bush0','bush2']},
- gums:{palm:[],olive:['gum0','gum1','gum0','small0'],pine:['gum0','gum1'],cypress:['gum0'],scrub:['bush1','bush2']},
+ gums:{palm:[],olive:['gum2','gum4','gum3','small0'],pine:['gum3','gum2'],cypress:['gum3'],scrub:['bush1','bush2']},
  desert:{palm:[],olive:['palm2','small0','palm2'],pine:['palm2'],cypress:['palm2'],scrub:['bush1','bush2']}
 }
 Object.assign(regions,{
