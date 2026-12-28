@@ -54,7 +54,7 @@ const reads=(m:T.Material,lib:string)=>{
  m.onBeforeCompile(shader as never,undefined as never)
  assert.ok(!/undefined|NaN/.test(shader.fragmentShader),'A hole in the shader')
  for(const hook of ['#include <lights_physical_fragment>','#include <opaque_fragment>'])if(lib==='standard')assert.ok(shader.fragmentShader.includes(hook),hook)
- return shader.fragmentShader.split('texture2D(').length-1
+ return shader.fragmentShader.match(/texture(2D|Grad|Lod)\(/g)!.length
 }
 // A fence that is carried out takes the torn ground before and behind it along, and brings it back.
 {
@@ -67,12 +67,16 @@ const reads=(m:T.Material,lib:string)=>{
 }
 const near=reads(rich,'standard'),low=reads(plain,'lambert')
 console.log('Reads of a texture',{near,low})
-assert.ok(near<=10&&low<=6)
-// Under a low sun the slopes of the prints are drawn softer, at noon and under lamps as they are. And the
-// shader of one hour is not the shader of another.
-{const slope=(sun:T.Vector3,lamps=false)=>{const m=new T.MeshStandardMaterial(),s=T.ShaderLib.standard,shader={uniforms:{},vertexShader:s.vertexShader,fragmentShader:s.fragmentShader};layFor(m,c);arenaSand(m,{...bed,sun,lamps},sheets);m.onBeforeCompile(shader as never,undefined as never);const k=Number(shader.fragmentShader.match(/groundSlope\.y\)\*([\d.]+)\)\);/)![1]);m.dispose();return [k,m.customProgramCacheKey()] as const}
- const [flat,one]=slope(new T.Vector3(1,.55,0)),[noon,two]=slope(new T.Vector3(0,1,.3)),[night]=slope(new T.Vector3(1,.55,0),true)
- assert.ok(flat>.6&&flat<.8,`a low sun ${flat}`);assert.equal(noon,1);assert.equal(night,1);assert.notEqual(one,two)}
+assert.ok(near<=11&&low<=5)
+// One of them is asked again and again, along the look down into the relief: only beside the lens, and never more than nine times.
+{const s=T.ShaderLib.standard,shader={uniforms:{},vertexShader:s.vertexShader,fragmentShader:s.fragmentShader};rich.onBeforeCompile(shader as never,undefined as never)
+ const [,n]=shader.fragmentShader.match(/if\(stand_>0\.[\s\S]*?for\(int i=0;i<(\d+);/)!;assert.ok(+n<=9,`${n} steps`)}
+// The sun of the hour is drawn into the tile and not into the shader, so two hours share one. Under lamps it is another
+// one, and whoever has the same key has the same shader.
+{const made=(sun:T.Vector3,lamps=false)=>{const m=new T.MeshStandardMaterial(),s=T.ShaderLib.standard,shader={uniforms:{},vertexShader:s.vertexShader,fragmentShader:s.fragmentShader};layFor(m,c);arenaSand(m,{...bed,sun,lamps},sheets);m.onBeforeCompile(shader as never,undefined as never);const key=m.customProgramCacheKey();m.dispose();return {code:shader.fragmentShader,key}}
+ const all=[made(new T.Vector3(1,.55,0)),made(new T.Vector3(0,1,.3)),made(new T.Vector3(1,.55,0),true)]
+ for(const a of all)for(const b of all)assert.equal(a.key===b.key,a.code===b.code,'One key, two shaders')
+ assert.equal(all[0].code,all[1].code);assert.notEqual(all[0].code,all[2].code)}
 // A print is taken, and a new round starts without it.
 const sand=sandOf(rich)!
 sand.press(0,0,0,-1,.7,.03,false);sand.clear()
