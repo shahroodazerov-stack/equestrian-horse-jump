@@ -92,6 +92,8 @@ function leafage(low:boolean){
     // From afar the picture beside its own would bleed into the rim.
     if(twig){vec2 in_=fract(vMapUv*vec2(4.,10.));in_=min(in_,1.-in_);solid*=step(exp2(level)*.7/512.,min(in_.x,in_.y))*smoothstep(.05,.30,abs(dot(normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition))),normalize(vViewPosition))));}
     float dither=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+    // Between the leaflets of a fern white sand shone through dot by dot.
+    if(thin_)dither=mix(.5,dither,.35);
     if((solid-.42)/max(fwidth(solid),.1)+.5<.25+.5*dither)discard;
     // Petals are grey on the sheet: only what has no colour takes the dye.
     float hi=max(c.r,max(c.g,c.b)),lo=min(c.r,min(c.g,c.b)),petal=vLeaf.z*mix(1.-smoothstep(.22,.42,(hi-lo)/max(hi,.02)),1.,clamp((level-1.8)/2.6,0.,1.));

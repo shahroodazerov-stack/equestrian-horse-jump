@@ -78,19 +78,20 @@ export const soil:Record<string,number[]>={
 // between the prints, 1 sand that is crumbled all over like a ploughed bed. `crumbs`: how many dark bits lie in it, 0 to 1.
 // `damp`: how plainly watered ground shows. `comb`: how plainly the lines of the drag stand in it (web/nature/comb.ts).
 // `lump`: what a lump takes from the light of the sand it lies on, warmer where bark or clay is in it.
+// `bands`: where the drag has left lines, how much lighter or darker one of its passes is than the next, seen from the stands.
 // `clod`: how dark a lump that has been thrown up is under many lamps, 1 the wet sand of a hall, .3 dry shell sand out of doors.
 // `pits`: how dark it is at the foot of a crumb in daylight. Under a high white sky, on pale sand, hardly.
 // `shade`: the colour that open shade gives back. The owner of a place sets its numbers beside the photograph.
-export type Lie={loose?:number,crumbs?:number,damp?:number,comb?:number,swept?:number,clod?:number,pits?:number,lump?:readonly [number,number,number],shade?:readonly [number,number,number]}
+export type Lie={bands?:number,loose?:number,crumbs?:number,damp?:number,comb?:number,swept?:number,clod?:number,pits?:number,lump?:readonly [number,number,number],shade?:readonly [number,number,number]}
 const lies:Record<string,Lie>={
  bercy:{loose:1,crumbs:1},palexpo:{loose:.55,crumbs:.6},doha:{loose:1,crumbs:.75,damp:.7,comb:.5,swept:.3},london:{loose:1,crumbs:.12,damp:.2,comb:1,pits:.8},stockholm:{loose:1,crumbs:.25,damp:.35,comb:.4,swept:.12,pits:1},
  monaco:{loose:1,crumbs:.05,damp:.2},ramatuelle:{loose:.95,crumbs:.1,comb:.25,damp:.35},barcelona:{loose:.8,crumbs:.15,comb:.2},vejer:{loose:.9,crumbs:.15,comb:.3},cascais:{loose:.8,crumbs:.1},
  shanghai:{comb:.38,loose:.62,crumbs:.35,shade:[1.02,1,.97]},tokyo:{comb:.5,loose:.8,crumbs:.35,shade:[1.04,1,.94]},sydney:{comb:.34,loose:.9,crumbs:.42},alula:{comb:.12,loose:1,crumbs:.12},
  // Fine, rolled and watered between two horses; the ring of the Kralingse Bos is trodden and has bits of bark in it.
  versailles:{loose:.55,crumbs:.06,damp:.16},rotterdam:{loose:.86,crumbs:.42,damp:.30,lump:[.47,.345,.26]},
- newyork:{loose:.88,crumbs:.2,damp:.12,comb:.5,shade:[.90,1,1.12],clod:.35},wellington:{loose:.5,crumbs:.08,damp:.06,comb:.35,clod:.2},miami:{loose:.45,crumbs:.08,damp:.25,comb:.75,clod:.2},rio:{loose:.8,crumbs:.2,damp:.3,comb:.3,clod:.4}
+ newyork:{bands:.15,loose:.88,crumbs:.2,damp:.12,comb:.5,shade:[.90,1,1.12],clod:.35},wellington:{bands:.09,loose:.5,crumbs:.08,damp:.06,comb:.35,clod:.2},miami:{bands:.16,loose:.45,crumbs:.08,damp:.25,comb:.75,clod:.2},rio:{bands:.11,loose:.8,crumbs:.2,damp:.3,comb:.3,clod:.4}
 }
-const usual={loose:.8,crumbs:.3,damp:.3,comb:0,swept:0,clod:1,pits:1,lump:[.27,.225,.175] as readonly [number,number,number],shade:[1.10,1.01,.83] as readonly [number,number,number]}
+const usual={bands:0,loose:.8,crumbs:.3,damp:.3,comb:0,swept:0,clod:1,pits:1,lump:[.27,.225,.175] as readonly [number,number,number],shade:[1.10,1.01,.83] as readonly [number,number,number]}
 // The surveyed colour of a place keeps its lightness and most of its hue. Seen
 // from the ring sand is far greyer than on a sunny photograph of it.
 function quartz(c:number[],site:number){

@@ -165,7 +165,7 @@ const green=[C(.96,.90,.76),C(.74,.76,.72),C(.56,.64,.66)],tone=new T.Color(),bu
 // How each flower grows: its picture, whether it stands on a stalk or looks out of the leaves, how large,
 // how many to a square metre, and the leaf under it with its size.
 // `head`: its flowers stand one by one, this wide from the middle, `n` of them to a square metre and up to `rise` above the leaves.
-type Habit={f:Sprig,up?:number,head?:number,rise?:number,s:number,n:number,leaf:Sprig,ls:number,ln?:number,stand?:boolean,full?:boolean,tint?:T.Color}
+type Habit={f:Sprig,up?:number,head?:number,rise?:number,s:number,n:number,leaf:Sprig,ls:number,ln?:number,stand?:boolean,full?:boolean,hang?:boolean,tint?:T.Color}
 const habits:Record<Exclude<Bloom,'hydrangea'>,Habit>={
  cyclamen:{f:'cyclamen',up:.25,s:.21,n:120,leaf:'ivy',ls:.13,ln:230,tint:C(.82,.92,.98)},petunia:{f:'petunias',s:.135,n:190,leaf:'broad',ls:.13},daisy:{f:'daisies',up:.25,s:.24,n:100,leaf:'feather',ls:.19,ln:170},
  geranium:{f:'geraniums',s:.165,n:104,head:.043,rise:.040,leaf:'geranium',ls:.145,ln:230,tint:C(.78,.84,.66)},mum:{f:'marigolds',s:.135,n:215,head:.034,rise:.012,leaf:'feather',ls:.115,ln:190},lavender:{f:'lavenders',up:.33,s:.25,n:105,leaf:'lavender',ls:.20,ln:130,stand:true,tint:C(1.2,1.18,1.2)},
@@ -177,16 +177,17 @@ const habits:Record<Exclude<Bloom,'hydrangea'>,Habit>={
 // like tiles from the earth up, the lowest hang over the rim. Flowers come in drifts: here
 // they stand shoulder to shoulder, there one sees into the dark.
 function mound({k,l,r}:G,y:number,a:number,h:number,b:number,long:boolean,q:Habit,dye:readonly T.Color[]){
- k.ball(inside,0,y,0,[a*.86,h*.70,b*.78],9)
+ // What grows in a pot hangs over its rim all round. From the side one looked at the bare ball inside.
+ const rim=q.hang?-.66:-.06,core=q.hang?.76:1;k.ball(inside,0,y,0,[a*.86*core,h*.70*core,b*.78*core],9)
  const area=(long?4*a*b*1.35:PI*a*b*2)+.02,seed=r()*9
  const on=(i:number,n:number,from:number):{p:P3,n:P3,up:number}=>{
   const t=(i+.5)/n,w=(i*.618034+.13*r())%1
   if(long){const u=(2*t-1),e=sqrt(max(0,1-abs(u)**5)),g=PI*(from+(1-2*from)*w),c=cos(g),s=sin(g),end=abs(u)>.86?(abs(u)-.86)*5*Math.sign(u):0;return {p:[a*u*1.02,y+h*s*e,b*1.02*c*(.55+.45*e)],n:[end,s+.15,c],up:s}}
   const s=from+(1-from)*(1-t),c=sqrt(max(0,1-s*s)),g=i*2.39996+.7*r();return {p:[a*c*cos(g),y+h*s,b*c*sin(g)],n:[c*cos(g),s+.1,c*sin(g)],up:s}
  }
- const leaves=round(area*(q.ln??190)*2.1),flowers=round(area*q.n*2.1)
+ const leaves=round(area*(q.ln??190)*2.1*(q.hang?1.45:1)),flowers=round(area*q.n*2.1)
  for(let i=0;i<leaves;i++){
-  const {p,n,up}=on(i,leaves,-.06),d=.76+.28*r(),deep=(d-.76)/.28,s=q.ls*(.80+.42*r()),x=p[0]*d,z=p[2]*d,Y=y+(p[1]-y)*d
+  const {p,n,up}=on(i,leaves,rim),d=.76+.28*r(),deep=(d-.76)/.28,s=q.ls*(.80+.42*r()),x=p[0]*d,z=p[2]*d,Y=y+(p[1]-y)*d
   tone.copy(green[floor(r()*3)]).multiplyScalar(.84+.30*r());if(q.tint)tone.multiply(q.tint)
   const ao=min(1,.34+.40*max(0,up)+.34*deep)
   if(q.stand)l.card(q.leaf,x,max(y-.02,Y-s*.55),z,s*1.1,s,{yaw:Math.atan2(n[0],n[2])+(r()-.5)*1.4,pitch:.30+.5*(1-up)*r(),tint:tone.clone(),ao,sway:.3,n:[n[0]*.6,.6,n[2]*.6]})
@@ -196,9 +197,9 @@ function mound({k,l,r}:G,y:number,a:number,h:number,b:number,long:boolean,q:Habi
   // They stand in clusters, some deep in the leaves, one or two on a shoot above the rest.
   const set:[P3,number][]=[],R=q.head*(l.fine<.5?1.12:1)
   for(let i=0;i<flowers*7&&set.length<flowers;i++){
-   const {p,n,up}=on((i*37)%(flowers*7),flowers*7,.0),drift=.5+.5*sin(p[0]*11+seed)*cos(p[2]*12+p[1]*8+seed*2);if(!q.full&&r()>.30+.90*drift)continue
+   const {p,n,up}=on((i*37)%(flowers*7),flowers*7,q.hang?-.34:0),drift=.5+.5*sin(p[0]*11+seed)*cos(p[2]*12+p[1]*8+seed*2);if(!q.full&&r()>.30+.90*drift)continue
    const s=R*(.80+.38*r()),shoot=r(),lift=(q.rise??0)*(shoot>.86?1:.45*shoot)*(.35+.65*max(0,up)),d=.98+.05*r(),x=p[0]*d+n[0]*lift*.4,z=p[2]*d+n[2]*lift*.4,Y=y+(p[1]-y)*d+lift+.010
-   if(set.some(([e,o])=>hypot(e[0]-x,e[1]-Y,e[2]-z)<(s+o)*.82))continue
+   if(set.some(([e,o])=>hypot(e[0]-x,e[1]-Y,e[2]-z)<(s+o)*(q.full?.60:.82)))continue
    set.push([[x,Y,z],s]);const old=r();tone.copy(dye[r()<.72?0:1]).multiplyScalar(.84+.26*r());old>.98?tone.lerp(over,.45):0
    const lean:P3=[n[0]*.8+.55*(r()-.5),n[1]*.8+.35+.4*(r()-.5),n[2]*.8+.55*(r()-.5)],o={tint:tone.clone(),ao:min(1,.60+.42*max(0,up)),sway:.30}
    if(q.f==='roses')l.rose(x,Y,z,s,lean,r()<.20?.3:.6+.4*r(),o,l.fine>.75?2:1);else if(q.f==='geraniums')l.pelargonium(x,Y,z,s,lean,o);else l.bloom(q.f,x,Y,z,s,lean,{...o,cup:q.f==='dahlias'?.24:.56})
@@ -207,7 +208,7 @@ function mound({k,l,r}:G,y:number,a:number,h:number,b:number,long:boolean,q:Habi
   return
  }
  for(let i=0,k_=0;i<flowers*1.5&&k_<flowers;i++){
-  const {p,n,up}=on(i,round(flowers*1.5),.02),drift=.5+.5*sin(p[0]*9+seed)*cos(p[2]*11+p[1]*7+seed*2)
+  const {p,n,up}=on(i,round(flowers*1.5),q.hang?-.30:.02),drift=.5+.5*sin(p[0]*9+seed)*cos(p[2]*11+p[1]*7+seed*2)
   if(r()>.42+.75*drift)continue
   k_++;const old=r(),s=q.s*(.78+.40*r()),d=.97+.12*r();tone.copy(dye[r()<.70?0:1]);old<.06?tone.lerp(bud,.8):old>.95?tone.lerp(over,.65):0;tone.multiplyScalar(.90+.16*r())
   const ao=min(1,.62+.40*max(0,up))
@@ -489,8 +490,8 @@ const grass:Record<'flat'|'cushion'|'fir'|'pan'|'saucer'|'rattan'|'bank'|'nurser
  // and a head of hydrangeas or chrysanthemums set down in the middle of it. Now and then a square planter as high as the knee.
  nursery(g,role,f,first,second){
   // Chrysanthemums come from the grower as a cushion, more flower than leaf.
-  const cushion:Habit={...habits.mum,head:.036,n:190,rise:.011,ln:90,ls:.12,full:true},black=plastic(0x17191a),square=M('plaster',f.paint,{rough:.78,wear:.28}),of=(what:Florist['mass'],d:readonly T.Color[])=>(u:G,y:number,R:number)=>{if(what==='geranium'){u.k.ball(inside,0,y+.03,0,[R*.60,R*.40,R*.60],8);hortensia(u,[0,y-.05,0],[R*1.02,R*(.78+.22*u.r()),R*.98],d,{heads:max(8,round(270*R*R)),size:.78,age:-.32,leaves:2.4})}
-   else if(what==='hydrangea'){u.k.ball(inside,0,y+.05,0,[R*.66,R*.46,R*.66],8);hortensia(u,[0,y-.05,0],[R,R*.80,R],d,{heads:max(6,round(215*R*R)),size:.94,age:.22,leaves:1.7})}else mound(u,y-.03,R,R*.66,R,false,what==='mum'?cushion:carpet(habits[what],1.6,.86),d)},one=of(f.mass,first),two=of(f.low,second)
+  const cushion:Habit={...habits.mum,head:.039,n:285,rise:.011,ln:90,ls:.12,full:true,hang:true},black=plastic(0x17191a),square=M('plaster',f.paint,{rough:.78,wear:.28}),of=(what:Florist['mass'],d:readonly T.Color[])=>(u:G,y:number,R:number)=>{if(what==='geranium'){u.k.ball(inside,0,y+.03,0,[R*.60,R*.40,R*.60],8);hortensia(u,[0,y-.05,0],[R*1.02,R*(.78+.22*u.r()),R*.98],d,{heads:max(8,round(270*R*R)),size:.78,age:.42,spread:.34,leaves:2.4})}
+   else if(what==='hydrangea'){u.k.ball(inside,0,y+.05,0,[R*.66,R*.46,R*.66],8);hortensia(u,[0,y-.05,0],[R,R*.80,R],d,{heads:max(6,round(215*R*R)),size:.94,age:d[0].g>1.1?.52:.36,spread:.6,leaves:1.7})}else mound(u,y-.03,R,R*.66,R,false,what==='mum'?cushion:{...carpet(habits[what],1.6,.86),hang:true},d)},one=of(f.mass,first),two=of(f.low,second)
   // Fronds stand in the middle and lean out to the rim, the tips nod. `hole` leaves room for the pot of flowers.
   const sword=(x:number,z:number,R:number,hole=0,h=.20)=>lay(g,x,z,g.r()*6,1,u=>{
    const {l,r,k}=u,y=tub_(u,black,.085+.17*R,h),n=round(74+220*R);k.ball(inside,0,y+.16*R,0,[R*.50,R*.38,R*.50],8)
@@ -538,7 +539,7 @@ const l_=(g:G)=>g.l.low
 function tubs(g:G,role:Role,f:Florist,first:readonly T.Color[],second:readonly T.Color[]){
  const {k,r}=g,own=(x:number,z:number,size:number,what:'mass'|'white'|'ball'|'tall')=>at_(g,x,z,size,q=>{
   const y=vessel(k,f.pot,f.paint,what==='tall'?'deep':'round');if(what==='tall'){talls[f.tall](q,y);return}if(what==='ball'){ball(q,0,y+.20,0,.24);return}
-  if(what==='white'&&f.low==='hydrangea'||f.mass==='hydrangea'&&what==='mass'){k.ball(inside,0,y,0,[.17,.13,.17],8);hortensia(q,[0,y-.03,0],[.27,.27,.27],what==='mass'?first:second,{heads:15,size:.98,age:.24,leaves:1.7})}
+  if(what==='white'&&f.low==='hydrangea'||f.mass==='hydrangea'&&what==='mass'){k.ball(inside,0,y,0,[.17,.13,.17],8);hortensia(q,[0,y-.03,0],[.27,.27,.27],what==='mass'?first:second,{heads:15,size:.98,age:.40,spread:.6,leaves:1.7})}
   else mound(q,y,.27+.03*r(),.24,.27,false,habits[(what==='mass'?f.mass:f.low) as Exclude<Bloom,'hydrangea'>],what==='mass'?first:second)
  })
  if(f.pot==='cube'){
