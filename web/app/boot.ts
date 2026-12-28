@@ -6,7 +6,8 @@ import {shelf} from '../engine/kept'
 import {quickShapes} from '../engine/shapes'
 import {liveCore,openCores} from '../riding-core'
 import {Run} from '../run'
-import {packsAway} from '../travel'
+import {standing} from '../travel'
+import {packsAway} from '../engine/packs'
 import {aloneWhile} from '../home/at-work'
 import {first,firstTime} from '../interface/first'
 import {readSettings} from '../interface/kept-settings'
@@ -34,6 +35,7 @@ async function init(){
   el('stage').textContent=tr`Loading horses`
   quickShapes()
   saddled.horse=()=>app.horse
+  standing.here=(c,horse=app.horse)=>!!app.view?.stands(c,horse)
   const page=!firstTime();if(page){early(true);goHome();el('load').remove()}
   await Promise.all([openCores(),loadEngine(),shelf('start')])
   app.view=await gameView(canvas,true,lookOf(app.horse).who)

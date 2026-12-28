@@ -1,7 +1,7 @@
 // Fetch what a surveyed venue needs before its scene can be built: the map of
 // the place, its horizon and its sky. The two halls arrive with the game.
 import type {Course} from '../content/courses'
-import {closeShelf,shelf} from './engine/kept'
+import {openPacks,packsOpen} from './engine/packs'
 import {stops} from '../content/circuit'
 import {atHome} from '../content/home'
 import {loadPlace,placeOf} from './estate'
@@ -29,20 +29,18 @@ const sits=(c:Course,horse:number)=>c.entry?.rider??lookOf(c.entry?.mount??c.cir
 // What the ring itself needs, before anything of the place.
 export const ringFor=(c:Course,horse=saddled.horse())=>ringHere(atHome(c),sits(c,horse))
 export const fetchRing=(c:Course,horse=saddled.horse())=>loadRing(atHome(c),sits(c,horse))
-export const arrived=(c:Course,horse?:number)=>ringFor(c,horse)&&surveyed(c)
+// Whether a place stands already, so that nobody has to open a pack for it. The game says so (app/boot.ts).
+export const standing={here:(_c:Course,_horse?:number)=>false}
+export const arrived=(c:Course,horse?:number)=>ringFor(c,horse)&&surveyed(c)&&(atHome(c)||packsOpen(packsOf(c))||standing.here(c,horse))
 const surveyed=(c:Course)=>{if(atHome(c))return homeReady(c);if(c.land)return landReady(c.land)&&platesFor(c).every(plateReady);const place=placeFor(c);return c.mode===1||c.mode===2||(!place||!!placeOf(place)&&horizonReady(place))&&there.has(key(c))}
 // Packed work: what every ring asks for (kept/rings.vault) and what this machine has worked out for this one before.
 // What the start had open (kept/start.vault) is asked for again by whoever rides with another rider or over water.
-// They stay open until the last of it is taken, some seconds after the start, and then the memory goes back.
-let closing:ReturnType<typeof setTimeout>|undefined,opened:string[]=['start']
-export function packsAway(){clearTimeout(closing);closing=setTimeout(()=>{for(const n of opened)closeShelf(n);opened=[]},9e4)}
-function packs(c:Course){
- if(atHome(c))return Promise.resolve()
- const own='ring '+(c.land??c.circuit?.site??'')+' '+[c.mode,...platesFor(c)].join(' '),names=['start',...c.land?['country','land-'+c.land]:['rings'],own.replaceAll(/[^\w-]+/g,'-').toLowerCase()]
- for(const n of opened)if(!names.includes(n))closeShelf(n)
- opened=names;packsAway()
- return Promise.all(names.map(shelf)).then(()=>{})
+// They stay open until the last of it is taken, some seconds after the start, and then the memory goes back (engine/packs.ts).
+function packsOf(c:Course){
+ const own='ring '+(c.land??c.circuit?.site??'')+' '+[c.mode,...platesFor(c)].join(' ')
+ return ['start',...c.land?['country','land-'+c.land]:['rings'],own.replaceAll(/[^\w-]+/g,'-').toLowerCase()]
 }
+const packs=(c:Course)=>atHome(c)?Promise.resolve():openPacks(packsOf(c))
 export const travel=(c:Course,horse?:number)=>Promise.all([fetchRing(c,horse),survey(c),packs(c)]).then(()=>{})
 function survey(c:Course){
  if(atHome(c))return loadHome(c)

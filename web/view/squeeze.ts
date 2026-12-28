@@ -11,6 +11,7 @@
 import * as T from 'three'
 import {setBetween} from './between'
 import type {Parts} from './parts'
+import coarse from './coarse.json'
 import {later,second,type Later} from './second'
 import type {Squeezed} from './squeeze-there'
 
@@ -42,7 +43,10 @@ function workFor(source:object,a:Asked){
   const x=new OffscreenCanvas(a.wide,a.high).getContext('2d',{willReadFrequently:true})!;x.drawImage(source as CanvasImageSource,0,0)
   const data=x.getImageData(0,0,a.wide,a.high).data;return later('squeeze',{...a,data,painted:true},[data.buffer])
  }}
- all.set(key,w);waiting.push(w);return w
+ all.set(key,w)
+ // Known to lose too much (tools/assets/coarse.ts): nobody has to press it to find that out.
+ if(url&&url.replace('./','') in coarse){w.got=null;squeezed.refused.push(w.name)}else waiting.push(w)
+ return w
 }
 // Nobody gets more than he can do soon, or what the builder waits for would stand behind it.
 function pass(){

@@ -26,6 +26,8 @@ type Waits={give(answer:unknown,done:boolean):void,shared?:SharedArrayBuffer,at:
 const open=new Map<number,Waits>()
 // The head of the shared memory: what goes on there, and how many bytes the answer has.
 export const state={asked:0,begun:1,done:2,failed:3} as const,head=16
+// Which of the jobs that wait goes next: the oldest, but a picture only when there is nothing else.
+export const firstOf=(jobs:readonly {job:string}[])=>Math.max(0,jobs.findIndex(j=>j.job!=='squeeze'))
 const most=1<<27
 const share=()=>{try{return typeof SharedArrayBuffer==='undefined'?undefined:new (SharedArrayBuffer as unknown as new(n:number,o:{maxByteLength:number})=>SharedArrayBuffer)(head,{maxByteLength:most})}catch{return}}
 const from=(s:SharedArrayBuffer)=>read(new Uint8Array(s,head,new Int32Array(s,0,2)[1]).slice() as Uint8Array<ArrayBuffer>)

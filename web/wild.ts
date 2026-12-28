@@ -57,6 +57,7 @@ import {beachHuts,claimHuts} from './nature/beach-huts'
 import {wayOf} from './nature/progress'
 import {dryFeet} from './nature/rooms-things'
 import {startBox} from './nature/start-box'
+import {setWind} from './nature/wind'
 import {clearOf,growRooms,hangs,inRoom,narrow,shaftsOf,sown} from './nature/rooms'
 import {roomsInParts} from './nature/rooms-build'
 import {loadBark} from './nature/roots'
@@ -570,6 +571,9 @@ export function* wildLand(sc:T.Scene,c:Course,low:boolean){
  draftsAhead(c,low)
  const r=relief(c)!,{b}=r,root=new T.Group(),sun=landSun(c.land!).normalize(),rig=rigFor(c),key=V(...rig.tint).multiplyScalar(rig.sun),clock={value:0},focus={value:V()};root.name='Countryside';sc.add(root)
  // People first, then the woods around them.
+ // What is left clear for a balloon or for smoke lies down the wind of this land and not of the last one. Otherwise it would
+ // fly over trees, and no wood that was planned ahead (nature/of-land.ts) would fit.
+ setWind(c.land)
  const homes=settle(root,r,sun,low),own=planOf(c.land),also=alsoOf(c.land),before=homes.keep.length;for(const o of [own,...also])o?.claim?.(r,homes.keep,homes.trees,low);claimHuts(r,homes.keep);yield;const grown=growRooms(r,[...homes.solid.map(o=>({x:o.x,v:-o.z,r:o.w+1})),...homes.keep.slice(before),...homes.keep.filter(k=>(k as Spot).field)],homes.keep,low)
  yield
  const fields=[...widened(r,homes.fields,homes.keep),...through(r,sown[c.land!]??[],wayOf(r).point,homes.keep)],yard=plantVines(r,[...homes.solid.map(o=>({x:o.x,v:-o.z,r:o.w+1})),...homes.keep.slice(before),...[...grown.plants,...grown.reach].filter(p=>p.kind!=='scrub').map(p=>({x:p.x,v:-p.z,r:1.5}))],homes.keep,fields),meadows=pastures(r,homes.keep),stud=c.land==='bluegrass'||c.land==='alps'?paddocks(r,homes.keep):[]

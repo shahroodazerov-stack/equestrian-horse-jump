@@ -23,23 +23,35 @@ const image=async(url:string)=>{const i=new Image();i.src=url;await drawable(i);
 const sheets=new Map<string,Promise<T.Texture>>()
 // The twigs of a kind, with their relief (`-n`): boughs beside the way are hung with the same ones (web/nature/company.ts).
 export const sheet=(name:string,colour:boolean)=>{if(!sheets.has(name))sheets.set(name,picture('trees/near/'+name,{srgb:colour,up:false,anisotropy:4}));return sheets.get(name)!}
-async function barks(names:readonly string[]){
+// Trees of a kind wear the same bark, so they share it.
+const skins=new Map<string,Promise<T.DataArrayTexture>>()
+const barks=(names:readonly string[])=>{const k=names.join();if(!skins.has(k))skins.set(k,layered(names).catch(e=>{skins.delete(k);throw e}));return skins.get(k)!}
+// A scanned birch names its two barks forty-seven times, once for each piece of its wood. Each lies on the card once:
+// which ones, and where each piece finds its own.
+export function once(told:Info['barks']):{barks:Info['barks'],of:number[]}{
+ const barks:Info['barks']=[],keys:string[]=[],of=told.map(b=>{const k=b.join();let i=keys.indexOf(k);if(i<0){i=keys.push(k)-1;barks.push(b)}return i})
+ return {barks,of}
+}
+async function layered(names:readonly string[]){
  const n=512,data=new Uint8Array(n*n*4*names.length),c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d',{willReadFrequently:true})!
  for(const [i,name] of names.entries()){x.drawImage(await image(root+name+'.webp'),0,0,n,n);data.set(x.getImageData(0,0,n,n).data,i*n*n*4)}
  const t=new T.DataArrayTexture(data,n,n,names.length);t.format=T.RGBAFormat;t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;return t
 }
 async function read(name:string):Promise<Model|undefined>{
  list??=fetch(root+'near.json').then(async r=>(r.ok?await r.json():{}) as Record<string,Info>,()=>({} as Record<string,Info>))
- const info=(await list)[name];if(!info)return
+ const told=(await list)[name];if(!told)return
+ // One with two barks knows them by their places.
+ const {barks:worn,of}=told.over===undefined?once(told.barks):{barks:told.barks,of:told.barks.map((_,i)=>i)},info:Info={...told,barks:worn}
  const [raw,spray,relief,bark]=await Promise.all([fetch(root+(info.file??name)+'.bin').then(r=>r.arrayBuffer()),sheet(info.sheet??name,true),sheet((info.sheet??name)+'-n',false),barks(info.barks.map(b=>b[0]))]),{at,wood:n,sprays:m}=info
  const spots=(a:Uint16Array)=>{const b=new T.InterleavedBuffer(a,4);return {position:new T.InterleavedBufferAttribute(b,3,0,true),kind:new T.InterleavedBufferAttribute(b,1,3,false)}}
+ const places=new Uint16Array(raw,at[0],4*n);if(worn.length<of.length)for(let i=3;i<places.length;i+=4)places[i]=of[places[i]]??0
  // Four corners share the numbers of their spray.
  const four=<A extends Uint8Array|Int8Array|Uint16Array>(a:A)=>{const o=new (a.constructor as new(n:number)=>A)(a.length*4);for(let i=0;i<m;i++)for(let j=0;j<4;j++)for(let k=0;k<4;k++)o[16*i+4*j+k]=a[4*i+k];return o}
  // The light at the foot of a spray and at its end. Corners 0 and 1 lie at the foot.
  const ends=(foot:number,end:number,last:number)=>{const o=four(bytes(foot));if(info.stem!==undefined){const e=bytes(end);for(let i=0;i<m;i++)for(let j=2;j<4;j++)for(let k=0;k<last;k++)o[16*i+4*j+k]=e[4*i+k]}return new T.BufferAttribute(o,4,true)}
  const bytes=(i:number,k=m)=>new Uint8Array(raw,at[i],4*k),quads=new Uint32Array(6*m);for(let i=0;i<m;i++)quads.set([4*i,4*i+1,4*i+2,4*i+1,4*i+3,4*i+2],6*i)
  return {info,
-  wood:{...spots(new Uint16Array(raw,at[0],4*n)),normal:new T.BufferAttribute(new Int8Array(raw,at[1],4*n),4,true),glow0:new T.BufferAttribute(bytes(2,n),4,true),glow1:new T.BufferAttribute(bytes(3,n),4,true),uv:new T.BufferAttribute(new Float32Array(raw,at[4],2*n),2)},
+  wood:{...spots(places),normal:new T.BufferAttribute(new Int8Array(raw,at[1],4*n),4,true),glow0:new T.BufferAttribute(bytes(2,n),4,true),glow1:new T.BufferAttribute(bytes(3,n),4,true),uv:new T.BufferAttribute(new Float32Array(raw,at[4],2*n),2)},
   index:new T.BufferAttribute(info.wide?new Uint32Array(raw,at[5],3*info.faces):new Uint16Array(raw,at[5],3*info.faces),1),
   crown:{...spots(four(new Uint16Array(raw,at[6],4*m))),normal:new T.BufferAttribute(four(new Int8Array(raw,at[7],4*m)),4,true),glow0:ends(8,12,4),glow1:ends(9,13,2),tone:new T.BufferAttribute(four(bytes(10)),4,true),...(info.stem===undefined?{}:{axis:new T.BufferAttribute(four(new Int8Array(raw,at[11],4*m)),4,true)})},
   quads:new T.BufferAttribute(quads,1),bark,tints:info.barks.map(b=>new T.Vector3(b[1],b[2],b[3])),spray,relief}

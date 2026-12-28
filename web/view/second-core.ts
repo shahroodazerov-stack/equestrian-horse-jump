@@ -11,9 +11,10 @@ import {walkThere} from './flank'
 import {squeezeThere} from './squeeze-there'
 import {fencesThere} from '../nature/landmarks'
 import {banksThere} from '../nature/bank'
-import {head,state} from './second'
+import {packThere} from '../sound/packing'
+import {firstOf,head,state} from './second'
 quickShapes()
-const jobs={ground:paintThere,hair:combed,fence:drawFence,sand:layoutOf,flank:walkThere,squeeze:squeezeThere,fences:fencesThere,banks:banksThere}
+const jobs={ground:paintThere,hair:combed,fence:drawFence,sand:layoutOf,flank:walkThere,squeeze:squeezeThere,fences:fencesThere,banks:banksThere,sounds:packThere}
 export type Jobs=typeof jobs
 type Asked={id:number,job:keyof Jobs,with:never,shared?:SharedArrayBuffer&{grow(n:number):void}}
 // Large rows of numbers are handed over and not copied.
@@ -26,7 +27,14 @@ const page=self as unknown as {onmessage:((e:MessageEvent<Asked|{at:string}>)=>v
 let ready:Promise<unknown>=Promise.resolve()
 page.onmessage=({data})=>{
  if('at' in data)ready=fetch(new URL('./engine.wasm',data.at)).then(async r=>{if(r.ok)setEngine(new Engine(await WebAssembly.compile(await r.arrayBuffer())))}).catch(()=>{})
- else ready=ready.then(()=>work(data))
+ else{waiting.push(data);ready=ready.then(next)}
+}
+// Pictures are only wanted at the end of a build, and one takes up to a second and a half. What the builder may stand and wait for goes first.
+// Before each job there is a moment for what has been asked meanwhile, or nobody here would hear of it.
+const waiting:Asked[]=[]
+async function next(){
+ const moment=new MessageChannel();await new Promise<unknown>(r=>{moment.port1.onmessage=r;moment.port2.postMessage(0)});moment.port1.close()
+ return work(waiting.splice(firstOf(waiting),1)[0])
 }
 async function work({id,job,with:asked,shared}:Asked){
  const at=shared&&new Int32Array(shared,0,2)

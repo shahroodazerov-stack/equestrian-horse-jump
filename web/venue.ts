@@ -63,7 +63,7 @@ export function* venueInParts(sc:T.Scene,asked:Course,performanceMode=false,cine
  roster.length=0;sown.length=0
  const photo=photographed(c),lit=!!photo&&!c.night
  castLight(lit)
- const home=c.home?homeland(sc,c,performanceMode,photo):undefined
+ const home=c.home?yield* homeland(sc,c,performanceMode,photo):undefined
  const light=illumination(c)
  // The ground of the ring is painted by the second core while this one builds everything else.
  const jumped=c.mode===0||c.mode===3,ask=jumped&&(home||!c.land)?groundOf(ring,performanceMode,light.sun):undefined,ground=ask&&later('ground',ask)

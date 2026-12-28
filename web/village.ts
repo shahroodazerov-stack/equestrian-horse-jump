@@ -255,7 +255,10 @@ function warmUp(b:Bench,s:Spot,w:number,deep:number,sand:number,site=0){
  // The way in lies where the lane from the gate ends, if it ends at this side.
  const gate=V(b.gate??1e6,0,s.z).applyMatrix4(root.matrixWorld.clone().invert()).x,lx=abs(sin(s.yaw))<.1&&abs(gate)<w/2-2.8?gate:0
  const M=root.matrixWorld,P=(x:number,y:number,z:number)=>V(x,y,z).applyMatrix4(M),tone=(c:number,k:number)=>new T.Color(c).multiplyScalar(k).getHex()
- const map=canvasTexture(1024,4*Math.round(256*deep/w),x=>{const W=x.canvas.width,H=x.canvas.height;x.fillStyle='#fff';x.fillRect(0,0,W,H);const q=x.getImageData(0,0,W,H),a=q.data;for(let i=0;i<a.length;i+=4){const X=i/4%W,Y=floor(i/4/W),v=turf?214+(floor(X/93)%2?14:-10)+(r()-.5)*62:228+18*sin(Y*.9+3*sin(X*.01))+(r()-.5)*34-26*(sin(X*.013+Y*.02)*sin(Y*.017-X*.006)>.55?1:0);a[i]=a[i+1]=a[i+2]=v}x.putImageData(q,0,0)
+ // As high as four divides it, or it cannot be compressed. What stands behind it is rolled with the same dice, so as many are
+ // thrown as for the height it would have.
+ const due=1024*Math.round(1024*deep/w);let thrown=0;const own=rand(4711),speck=()=>thrown++<due?r():own()
+ const map=canvasTexture(1024,4*Math.round(256*deep/w),x=>{const W=x.canvas.width,H=x.canvas.height;x.fillStyle='#fff';x.fillRect(0,0,W,H);const q=x.getImageData(0,0,W,H),a=q.data;for(let i=0;i<a.length;i+=4){const X=i/4%W,Y=floor(i/4/W),v=turf?214+(floor(X/93)%2?14:-10)+(speck()-.5)*62:228+18*sin(Y*.9+3*sin(X*.01))+(speck()-.5)*34-26*(sin(X*.013+Y*.02)*sin(Y*.017-X*.006)>.55?1:0);a[i]=a[i+1]=a[i+2]=v}while(thrown<due)speck();x.putImageData(q,0,0)
   // Hooves wear a track along the rail and before the fences.
   x.globalAlpha=turf?.20:.11;x.fillStyle=turf?'#c9a878':'#2c2115';for(let i=0;i<5200;i++){const t=r()*6.283,k=.74+.2*(r()+r()-1);x.beginPath();x.ellipse(W/2+W*.47*k*cos(t),H/2+H*.47*k*sin(t),4+3*r(),3+2*r(),t,0,7);x.fill()}})
  const soil=turf?0x5d7a34:sand,bed=box(root,soil,0,-s.drop/2+.03,0,w,s.drop+.06,deep);bed.castShadow=false

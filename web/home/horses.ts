@@ -39,7 +39,7 @@ function inDoor(m:T.Material){
  m.customProgramCacheKey=()=>key+'-door';m.needsUpdate=true
 }
 type Seat={horse:Loose,x:number,z:number,sill:number,seed:number,keen:number}
-export function doorHorses(root:T.Object3D,low:boolean){
+export function* doorHorses(root:T.Object3D,low:boolean){
  const seats:Seat[]=[]
  // At the distance of a ring four heads say as much as five, on a small machine two.
  const guests=model?stabled().map((who,i)=>({who,i})).filter(q=>q.who).slice(0,low?2:5):[]
@@ -55,7 +55,7 @@ export function doorHorses(root:T.Object3D,low:boolean){
   const shaded=new Set<T.Material>();horse.root.traverse(q=>{if(q instanceof T.Mesh)for(const m of [q.material].flat())shaded.add(m)})
   for(const m of shaded)if((m as T.MeshStandardMaterial).isMeshStandardMaterial)inDoor(m)
   horse.root.name='Horse at the door';root.add(horse.root)
-  seats.push({horse,x:o.x,z:o.z,sill:o.sill,seed,keen:.3+.7*chance(i,8)})
+  seats.push({horse,x:o.x,z:o.z,sill:o.sill,seed,keen:.3+.7*chance(i,8)});yield
  }
  const you=V(),look=V(),reach=V(),place=V()
  function pose(q:Seat,t:number){
