@@ -8,14 +8,13 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-concurrency:
-  group: windows-${{ github.ref }}
-  cancel-in-progress: true
 jobs:
   shaders:
     name: Finished shaders are found on Windows
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[windows]') }}
     runs-on: windows-latest
+    # Here and not above, so that a later push without the word does not stop it.
+    concurrency: {group: 'windows-${{ github.ref }}', cancel-in-progress: true}
     timeout-minutes: 30
     defaults: {run: {shell: bash}}
     steps:

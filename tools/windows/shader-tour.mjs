@@ -14,7 +14,7 @@ import {stops,hours} from '../../content/circuit.ts'
 import {trails} from '../../content/country.ts'
 import {begin,end,env,start,z} from './wine.mjs'
 export const cards={nvidia:[0x10de,0x2503,'NVIDIA GeForce RTX 3060'],amd:[0x1002,0x73ff,'AMD Radeon RX 6600 XT'],intel:[0x8086,0x46a6,'Intel(R) Iris(R) Xe Graphics']}
-// `any` takes the machine as it is. One without a card is told that it has one, or the game asks for the simple picture.
+// `any` takes the machine as it is, in Wine as a Windows without a card. One without a card is told that it has one, or the game asks for the simple picture.
 const words=process.argv.slice(2),named=k=>words.find(w=>w.startsWith('--'+k+'='))?.split('=')[1].split(','),[program,taken]=words.filter(w=>!w.startsWith('--'))
 if(!program||!taken)throw Error('npx tsx tools/windows/shader-tour.mjs PROGRAM TAKEN')
 const root=resolve(import.meta.dirname,'../..'),out=resolve(taken),many=()=>readdirSync(out).filter(f=>f.endsWith('.hlsl')).length
@@ -23,14 +23,13 @@ const only=named('only'),wants=name=>!only||only.some(o=>name.toLowerCase().repl
 const pause=ms=>new Promise(go=>setTimeout(go,ms))
 async function walk(card,quality){
  const home=join(tmpdir(),`shader-tour-${port}`),data=join(home,'data');rmSync(data,{recursive:true,force:true})
- await begin(home,cards[card])
- const child=start(join(program,'electron.exe'),['--no-sandbox','--disable-gpu-compositing','--remote-debugging-port='+port,z(join(root,'desktop')),'--game='+z(join(root,'dist'))],{env:{...env(home),STRIDE_DATA:z(data),SHOWJUMPER_SHADER_TAKE:z(out),WINEDLLOVERRIDES:'d3dcompiler_47=n;mscoree,mshtml='},stdio:'ignore'})
+ await begin(home,cards[card]??[0x1414,0x8c])
+ const child=start(join(program,'electron.exe'),['--no-sandbox','--disable-gpu-compositing','--remote-debugging-port='+port,z(join(root,'desktop')),'--game='+z(join(root,'dist'))],{env:{...env(home),STRIDE_DATA:z(data),SHOWJUMPER_SHADER_TAKE:z(out),WINEDLLOVERRIDES:'d3dcompiler_47=n;mscoree,mshtml='},stdio:process.env.SAY?'inherit':'ignore'});child.on('exit',code=>console.log('  the program ended, '+code))
  try{
   let browser;for(let i=0;!browser&&i<60;i++){await pause(1000);browser=await chromium.connectOverCDP('http://127.0.0.1:'+port).catch(()=>undefined)}
   if(!browser)throw Error('The program did not start')
   const page=browser.contexts()[0].pages()[0]??await browser.contexts()[0].waitForEvent('page');page.setDefaultTimeout(180000)
   page.on('pageerror',e=>console.log('  page: '+e.message.slice(0,200)))
-  // The first minute, as a new player gets it, asks for its own.
   const said=()=>page.evaluate(()=>document.body.innerText.replace(/\s+/g,' ').slice(0,400))
   // Over when nothing is loading and no new text has come for a while.
   const settle=async(calm=6,most=150)=>{for(let i=0,same=0,n=-1;i<most&&same<calm;i++){const now=many(),busy=/Loading/.test(await said());same=now===n&&!busy?same+1:0;n=now;await pause(700)}}
@@ -44,11 +43,17 @@ async function walk(card,quality){
   }
   // Out of whatever it is, back to the first page.
   const leave=async()=>{await page.keyboard.press('Escape');await pause(400);await press('home');await pause(600)}
-  if(card==='any'){await browser.contexts()[0].addInitScript(name=>{const ask=WebGL2RenderingContext.prototype.getParameter;WebGL2RenderingContext.prototype.getParameter=function(n){return n===37446?name:ask.call(this,n)}},`ANGLE (${cards.nvidia[2]} Direct3D11)`);await page.reload()}
-  await page.waitForSelector('#ui',{state:'attached'});await settle()
-  if(wants('first')&&quality===3){const n=many(),from=Date.now();await page.keyboard.press('KeyW');await settle();tell('first minute',from,n)}
-  await page.evaluate(q=>{localStorage.setItem('last-stride-first','1');const s=JSON.parse(localStorage.getItem('athens-04')??'{}');localStorage.setItem('athens-04',JSON.stringify({...s,quality:q,mute:true}))},quality)
-  await page.reload();await page.waitForSelector('.home');await settle();
+  await page.waitForSelector('#ui',{state:'attached'});await pause(1500)
+  // The name of the card decides what Auto begins with, and Wine has a name of its own. The quality is set before anything
+  // is built, so that every page is taken down in it.
+  await browser.contexts()[0].addInitScript(([name,quality])=>{
+   const ask=WebGL2RenderingContext.prototype.getParameter;WebGL2RenderingContext.prototype.getParameter=function(n){return n===37446?name:ask.call(this,n)}
+   const s=JSON.parse(localStorage.getItem('athens-04')??'{}');localStorage.setItem('athens-04',JSON.stringify({...s,quality,mute:true}))
+  },[`ANGLE (${(cards[card]??cards.nvidia)[2]} Direct3D11)`,quality])
+  // The first minute, as a new player gets it, asks for its own.
+  const again=async first=>{await page.evaluate(first=>{if(first)localStorage.removeItem('last-stride-first');else localStorage.setItem('last-stride-first','1')},first);await page.reload();await page.waitForSelector('#ui',{state:'attached'});await settle()}
+  await stop('first minute',async()=>{await again(true);await page.keyboard.press('KeyW')})
+  await again(false);await page.waitForSelector('.home')
   await stop('home',async()=>{})
   await stop('lesson',async()=>{await press('lesson3');await settle();await leave()})
   await stop('stable',async()=>{for(let i=0;i<6;i++){await press('circuit');await press('mount'+i);await press('stable');await settle(4)}await press('home')})

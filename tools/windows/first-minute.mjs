@@ -32,7 +32,9 @@ async function measure(which){
   await page.evaluate(()=>localStorage.setItem('last-stride-first','1'));const again=Date.now();await page.reload()
   await page.waitForSelector('.home');await until(()=>!/Loading/.test(document.body.innerText));told('to the first page, started again',again)
   const press=async act=>{await page.evaluate(a=>{const b=document.createElement('button');b.dataset.act=a;b.hidden=true;document.getElementById('ui').append(b);b.click();b.remove()},act);await wait(300)}
-  await press('circuit');await press('city'+place);const ring=Date.now();await press('enterGP');await press('before-ride')
+  await press('circuit');await press('city'+place);const ring=Date.now();await press('enterGP')
+  // Somebody who wants to ride presses as soon as the page is there, and once more if nothing happens.
+  for(let i=0;i<20&&!await page.evaluate(()=>!!document.getElementById('hud')||/Loading/.test(document.body.innerText));i++){await press('before-ride');await wait(700)}
   await until(()=>!!document.getElementById('hud')&&!document.getElementById('preparing')&&!/Loading/.test(document.body.innerText));told('from Ride to riding in ring '+place,ring)
   await browser.close().catch(()=>{})
  }finally{child.kill();await end(home)}
