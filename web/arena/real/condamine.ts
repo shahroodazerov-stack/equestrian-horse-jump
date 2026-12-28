@@ -62,6 +62,9 @@ export function town(b:Building,far:boolean):Building|Building[]|undefined{
  if(!far&&b.y>50&&hypot(x-201.5,z+75.2)<2)return undefined
  if(!far&&b.y>50&&hypot(x-214.5,z+90.3)<2)return {...b,y:52,h:8.4,own:{kind:2,walls:plaster(0xeadcb8),trim:[0xf6efdb],storey:4.2,deck:[gravel,0xb9ae98]}}
  if(!far&&b.y>50&&b.k===1&&abs(area(b.p))>140){const n=b.p.length/2,mx=b.p.reduce((t,v,i)=>i%2?t:t+v,0)/n,mz=b.p.reduce((t,v,i)=>i%2?t+v:t,0)/n;if(mz<-140&&mx<190)return rampart(b,round(x+z))}
+ // Over the roof of the red stand look three blocks of the eighties: sand-coloured, flat, with square windows between broad frames.
+ const late=far||b.k!==1?-1:([[168,7],[204,10],[170,-19]] as const).findIndex(([u,v])=>{const n=b.p.length/2;return hypot(b.p.reduce((t,w,i)=>i%2?t:t+w,0)/n-u,b.p.reduce((t,w,i)=>i%2?t+w:t,0)/n-v)<3})
+ if(late>=0)return {...b,r:0,h:b.h*[.92,1,.86][late],own:flat(front.frame,undefined,[0xcbbda5,0xd6cab4,0xc4b8a2][late],0xe3dccd)}
  const size=abs(area(b.p)),h=b.h
  // Below the station the old houses of the Condamine keep their tiles. OpenStreetMap gives nearly all of them the same height.
  if(b.k<2&&h<21&&b.y<34&&x>60&&z<230&&!far)return {...b,h:h*(.84+.46*q(1)),r:size<1400?2:0,own:old()}
