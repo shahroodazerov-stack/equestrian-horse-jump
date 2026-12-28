@@ -264,7 +264,9 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
   if(masked!==mask)headless(actor.rider,(masked=mask)>0,mask>1)
   // His neck opens towards him, for this picture alone.
   if(saddle)draws(actor.horse.skeleton,actor.head)
-  camera.near=cam===6?Math.min(2.76,.38+2.17*aspect):cam===2?close:.04
+  // The further he films from the horse, the further off may the picture begin. That leaves more steps of depth for the stands
+  // behind, so that a board at the far end of a show ground doesn't sink into its wall in places.
+  camera.near=cam===6?Math.min(2.76,.38+2.17*aspect):cam===2?close:Math.min(.22,Math.max(.04,.05*pos.distanceTo(target)))
   camera.fov=fov;camera.position.copy(pos);camera.lookAt(target);if(!home&&lens.roll)camera.rotateZ(lens.roll)
   if(optics.side&&!narrow)camera.setViewOffset(innerWidth,innerHeight,-innerWidth*optics.side,0,innerWidth,innerHeight)
   camera.updateProjectionMatrix()
