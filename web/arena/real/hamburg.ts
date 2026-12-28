@@ -133,15 +133,20 @@ function tent(s:Stage){
 const descent=(z:number)=>{const t=min(1,max(0,(z+39.3)/2.9));return 1-.72*t-.28*t*t*(3-2*t)}
 const slope=(z:number)=>3.05*ease(-57.4,-49.6,z)*descent(z)
 // The strip that is torn open: two horses wide, not the whole slope. Grass stands on both sides of it to the hedges.
-const torn=[28.1,-37.7,2.35,2.9] as const
+const torn=[28.1,-37.7,2.1,2.9] as const
 function meadow(s:Stage,wet:ReturnType<typeof waters>):NonNullable<Built['things']>{
- const things:NonNullable<Built['things']>=[],{k,end}=works(s,229,[512,256]),{b,low,r}=k,g=garden(s.site,low,37),near=track(s.c),W=P.white(),lawn=turfed('elbe',{as:'hamburg',wild:.26,mown:0,bare:0x6b5b46,long:.9,scar:torn}),box=(x:number,z:number,w:number,d:number,h:number)=>g.hedge([x,z-d/2],[x,z+d/2],w,h,{piece:low?6:2.2,tint:0x7f9a70})
+ const things:NonNullable<Built['things']>=[],{k,end}=works(s,229,[512,256]),{b,low,r}=k,g=garden(s.site,low,37),near=track(s.c),W=P.white(),lawn=turfed('elbe',{as:'hamburg',wild:.26,mown:0,bare:0x6c634c,long:.9,scar:torn}),box=(x:number,z:number,w:number,d:number,h:number)=>g.hedge([x,z-d/2],[x,z+d/2],w,h,{piece:low?6:2.2,tint:0x7f9a70})
  // The wall: a back of grass one climbs, a flat top, and three metres of bare earth to slide down towards the start.
  {const h=(x:number,z:number)=>{const u=abs(x-28),side=1-ease(5.6,8.2,u),face=z>-40.4&&z<-35.6?min(1,(z+40.4)/.8,(-35.6-z)/.5):0,open_=face>0?ease(-.02,.30,bareAt(torn,x,z)):0;
    // Without its turf the slope lies a hand lower, trodden into steps and hollows.
    return slope(z)*side-.05+(slope(z)>.2&&u<5?.025*sin(x*2.3+z*1.7):0)-face*open_*(.09+.22*(drift(x*1.9+3,z*2.9)-.35)+.16*(drift(x*4.6,z*5.6+8)-.5))},hill=mound(s.root,lawn,{x0:18.6,x1:37.4,z0:-58,z1:-32.6,nx:low?20:94,nz:low?32:150,h,name:'Derby wall'})
   // Long grass that nobody can mow at that angle, thickest along the torn edge, where it hangs over the earth.
-  const long_:Spot[]=[];for(let i=0;i<(low?320:2600);i++){const x=22.4+11.2*r(),z=-40.3+5.2*r(),t=bareAt(torn,x,z);if(t>.10&&r()>.16||t<-.30&&r()>.62)continue;const e=1-min(1,abs(t)/.25),dry=t>-.15&&r()<.55;long_.push({x,y:h(x,z)-.03,z,s:.20+.17*r()+.12*e,tone:.9+.35*r(),hue:dry?[1.12,1.12,.74]:[.80,1.24,.60]})}
+  // Pale and soft where it stands by itself, straw where it has been torn and lies over the edge.
+  const long_:Spot[]=[],up:[number,number,number]=[0,.80,.60],dye=new T.Color();for(let i=0;i<(low?700:6200);i++){
+   const x=22.2+11.6*r(),z=-40.6+5.5*r(),t=bareAt(torn,x,z);if(t>.12&&r()>.13)continue
+   const edge=1-min(1,abs(t)/.22),straw=t>-.18&&r()<.62,k=(.80+.42*r())*(.86+.3*drift(x*.9,z*1.1));dye.setRGB(straw?2.0*k:1.62*k,straw?1.62*k:1.56*k,straw?.92*k:.66*k)
+   const y=h(x,z)-.03,s_=.26+.16*r();if(low||i%9){g.l.tuft('grass',x,y,z,s_*1.25,s_*(.72+.5*r()),low?2:3,{tint:dye,ao:.95,sway:.3,n:up,dull:straw?.5:0});continue}
+   long_.push({x,y,z,s:.20+.15*r()+.10*edge,tone:1.7+.6*r(),hue:straw?[1.3,1.15,.80]:[1.0,1.28,.62]})}
   const near_=new T.Group();near_.name='Long grass';s.root.add(near_);growStems(near_,'marram',long_,{value:0},low,'Long grass on the wall',.7)
   // Which of its shapes a tuft takes is settled by the lens that sees the wall. A lens of the sun has no say.
   const pick=near_.children.flatMap(o=>o.userData.select?[o.userData.select as (eye:T.Vector3)=>void]:[]),eye=new T.Vector3();hill.onBeforeRender=(_r,_s,lens)=>{if((lens as T.PerspectiveCamera).isPerspectiveCamera)for(const f of pick)f(eye.setFromMatrixPosition(lens.matrixWorld))}
