@@ -6,12 +6,12 @@ import type {Gaits} from '../horse/gait-trunk'
 import {still} from '../horse/tail-ropes'
 import {engine,type Engine,type Errand,type Exports} from './engine'
 interface Tails{
- tail_make(count:number,joints:number,wisps:number,which:number,low:number,level:number,ropes:number,full:number):number
- tail_free(t:number):void
- tail_part(t:number,part:number):number
- tail_ready(t:number):void
- tail_begin(t:number):number
- tail_lay(t:number,errand:number):void
+ eq_tail_make(count:number,joints:number,wisps:number,which:number,low:number,level:number,ropes:number,full:number):number
+ eq_tail_free(t:number):void
+ eq_tail_part(t:number,part:number):number
+ eq_tail_ready(t:number):void
+ eq_tail_begin(t:number):number
+ eq_tail_lay(t:number,errand:number):void
 }
 type Air=(seconds:number)=>readonly [x:number,v:number]
 type Floats=Float32Array<ArrayBuffer>
@@ -37,19 +37,19 @@ export class EngineTail{
  moved=()=>{}
  private wide!:Float64Array;private now!:Float32Array;private x:Exports&Tails
  constructor(private e:Engine,private t:number,private g:Given,readonly errand:Errand){this.x=e.x as Exports&Tails;this.corners=2*g.count*((g.joints>>1)+1)}
- private at(i:number,n:number){return this.e.f32(this.x.tail_part(this.t,i),n) as Floats}
+ private at(i:number,n:number){return this.e.f32(this.x.eq_tail_part(this.t,i),n) as Floats}
  look(){
-  const {count,joints}=this.g,shorts=(i:number)=>new Int16Array(this.x.memory.buffer as ArrayBuffer,this.x.tail_part(this.t,i),4*this.corners)
+  const {count,joints}=this.g,shorts=(i:number)=>new Int16Array(this.x.memory.buffer as ArrayBuffer,this.x.eq_tail_part(this.t,i),4*this.corners)
   this.position=this.at(10,3*this.corners);this.normal=shorts(11);this.flow=shorts(12);this.curves=this.at(13,8*count*joints);this.ends=this.at(14,3*count)
-  this.wide=new Float64Array(this.x.memory.buffer,this.x.tail_part(this.t,8),33);this.now=this.at(9,SIZE);this.moved()
+  this.wide=new Float64Array(this.x.memory.buffer,this.x.eq_tail_part(this.t,8),33);this.now=this.at(9,SIZE);this.moved()
  }
  ready(){
   const {g,x,t}=this
-  this.at(0,g.places.length).set(g.places);new Int32Array(x.memory.buffer,x.tail_part(t,1),g.steps.length).set(g.steps)
+  this.at(0,g.places.length).set(g.places);new Int32Array(x.memory.buffer,x.eq_tail_part(t,1),g.steps.length).set(g.steps)
   const own=this.at(2,6*g.count),wisps=this.at(3,9*g.wisps.length);g.locks.forEach((l,i)=>own.set(l,6*i));g.wisps.forEach((w,i)=>wisps.set(w,9*i))
   this.at(4,16).set(g.reach);this.at(5,2).set(g.root);g.rest.toArray(this.at(6,3))
   if(g.flesh){const f=this.at(7,35);g.flesh.forEach(({a,b,half},i)=>f.set([...a,...b,half],7*i))}
-  x.tail_ready(t)
+  x.eq_tail_ready(t)
  }
  // hocks: the left one, then the right one. bars: what the hair goes round between the hind legs.
  lay(clock:number,n:Now,gait:Gaits,hocks:readonly {x:number,y:number}[],bars:readonly Bar[]){
@@ -68,13 +68,13 @@ export class EngineTail{
    horse.updateWorldMatrix(true,false);dock.updateWorldMatrix(true,false)
    wide.set(horse.matrixWorld.elements,1);wide.set(dock.matrixWorld.elements,17)
   }
-  const anew=this.x.tail_begin(this.t);if(flesh)for(let k=0;k<(anew?WINDS:1);k++){const w=(g.air??still)(clock-WAY*k);f[WIND+2*k]=w[0];f[WIND+2*k+1]=w[1]}
-  this.x.tail_lay(this.t,this.errand.at);this.errand.begun()
+  const anew=this.x.eq_tail_begin(this.t);if(flesh)for(let k=0;k<(anew?WINDS:1);k++){const w=(g.air??still)(clock-WAY*k);f[WIND+2*k]=w[0];f[WIND+2*k+1]=w[1]}
+  this.x.eq_tail_lay(this.t,this.errand.at);this.errand.begun()
  }
 }
 export function engineTail(g:Given){
  const e=engine();if(!e)return
- const t=e.run(x=>(x as Exports&Tails).tail_make(g.count,g.joints,g.wisps.length,g.which,+g.low,+g.level,+!!g.flesh,g.full)),errand=e.errand()
- const o=e.keep(new EngineTail(e,t,g,errand),x=>(x as Exports&Tails).tail_free(t),errand)
+ const t=e.run(x=>(x as Exports&Tails).eq_tail_make(g.count,g.joints,g.wisps.length,g.which,+g.low,+g.level,+!!g.flesh,g.full)),errand=e.errand()
+ const o=e.keep(new EngineTail(e,t,g,errand),x=>(x as Exports&Tails).eq_tail_free(t),errand)
  o.ready();return o
 }
