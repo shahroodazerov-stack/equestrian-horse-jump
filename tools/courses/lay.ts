@@ -15,7 +15,7 @@ import {measured} from './measured'
 const {abs,max,min,hypot,PI,exp,round}=Math
 // How short one may turn and how many metres one has to see a fence, before it costs. A horse goes clear out of
 // eight metres. Out of six he does as well, with a rider who has done it before.
-const turn=10,see=10
+const turn=+(process.env.TURN??10),see=+(process.env.SEE??10)
 const indexOf=(c:Course)=>{let k=0;return c.g.map((g,i)=>{if(!i)return 0;let best=k,least=Infinity;for(let j=k;j<c.route.length;j++){const d=len(c.route[j],g.p);if(d<least-1e-9){least=d;best=j}if(least<.01&&d>3)break}return k=best})}
 export function judge(c:Course,d:Design,p:Drawn){
  const m=measured[d.id]??free,ring=drawnFor(d.id)!,why:Record<string,number>={},add=(k:string,v:number)=>{if(v>0)why[k]=(why[k]??0)+v},wide=(d.wide??3.6)/2,foot=wide+.8

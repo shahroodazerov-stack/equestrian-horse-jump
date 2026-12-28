@@ -3,6 +3,7 @@
 // the light, on every computer alike and without asking anybody. This file
 // knows nothing of the player and draws nothing.
 import {coursesAt,hours,stops,visit} from './circuit'
+import {floorAt} from './small'
 import {raised} from './classes'
 import {label,type Course} from './courses'
 import {forecast,type Conditions} from '../web/light/conditions'
@@ -58,11 +59,13 @@ function sky(c:Course,n:number,wet:boolean):Conditions|undefined{
   if(wet?w.rain>=.15&&w.rain<=.7&&!w.change&&w.mist<.3:!w.rain&&!w.wet&&!w.change?.rain&&w.mist<.2)return w
  }
 }
+// In a hall that is under forty metres wide only the ones that turn on a coin get to the end.
+const handy=[0,1,3],narrow=(site:number)=>!!floorAt(site).close&&floorAt(site).half<20
 const built=new Map<number,Day>()
 export function today(n:number):Day{
  const had=built.get(n);if(had)return had
  const site=siteOf(n),ask=askOf(n,site),r=seed(n,4),all=coursesAt(site),big=!weekday(n)||ask==='light'||ask==='lines'&&r()<.5
- const tall=heights[weekday(n)],turned=r()<.5,plan=ask==='clock'?1:ask==='oxers'?widest(site):big?0:2,mount=Math.floor(r()*6),sand=stops[site].sand,when=hours(site)
+ const tall=heights[weekday(n)],turned=r()<.5,plan=ask==='clock'?1:ask==='oxers'?widest(site):big?0:2,drawn=Math.floor(r()*6),mount=narrow(site)?handy[drawn%3]:drawn,sand=stops[site].sand,when=hours(site)
  const dark=ask==='light'&&when.includes('night')&&site===0,late=ask==='light'&&!dark&&when.includes('evening')
  const make=(i:number,wet?:Conditions)=>visit(raised(all[i],tall,turned),site,mount,sand,dark,late,wet)
  const w=sky(make(plan),n,ask==='rain'),course=make(plan,w)
