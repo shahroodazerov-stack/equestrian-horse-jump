@@ -51,7 +51,7 @@ const common=`
 // Distance-weighted air between the lens and anything beyond the stands.
 // At the blue hour of a harbour (fogDensity over 7.5, see light/air.ts) the lamps of the ring do not reach the town: it has the sky, and its windows.
 // Above Port Hercule the last class ends long after sunset, and what no street lamp reaches is nearly black.
-const veil=(murk:number,late=false)=>`if(fogDensity>7.5)gl_FragColor.rgb=totalEmissiveRadiance+max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*vec3(${late?'.085,.105,.125':'.17,.30,.44'});float far_=vFogDepth*spread;vec3 through=exp(-far_*vec3(1.55,2.15,3.6)*1e-5*${murk.toFixed(2)});gl_FragColor.rgb=gl_FragColor.rgb*through+fogColor*.92*(1.-through);`
+const veil=(murk:number,late=false)=>`if(fogDensity>7.5)gl_FragColor.rgb=totalEmissiveRadiance+max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*(fogDensity>8.5&&fogDensity<9.5?vec3(1.05,1.,.92):vec3(${late?'.085,.105,.125':'.17,.30,.44'}));float far_=vFogDepth*spread*(fogDensity>8.5&&fogDensity<9.5?.3:1.);vec3 through=exp(-far_*vec3(1.55,2.15,3.6)*1e-5*${murk.toFixed(2)});gl_FragColor.rgb=gl_FragColor.rgb*through+fogColor*.92*(1.-through);`
 
 // ---------------------------------------------------------------- buildings
 type Buffers={p:number[],n:number[],at:number[],kind:number[],tint:number[],trim:number[],far:number[],i:number[]}
@@ -420,7 +420,7 @@ export function* estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:
   mat.customProgramCacheKey=()=>'estate-ground2'+murk+(region.fronts?'f':'')+evening+low+(region.beach?'b':'')+(region.soil===undefined?'':'e')+(region.stripes?'s':'')+(region.tufts?'t':'')
   const m=new T.Mesh(g,mat);m.name='Surrounding ground';m.receiveShadow=true;m.frustumCulled=false;root.add(m)
  }
- const lamps=night?1:evening?1.15:0
+ const lamps=night?region.dusk?.42:1:evening?1.15:0
  const keep=region.keep??(()=>true),own=(l:Building[],far:boolean)=>region.town?l.flatMap(b=>region.town!(b,far)??[]):l,stands=own(d.buildings,false).filter(b=>keep(b.p[0],b.p[1],b.h)),near=stands.filter(b=>Math.hypot(b.p[0],b.p[1])<130),rest=stands.filter(b=>!near.includes(b))
  buildings(root,near,region,axis,murk,lamps,'Near buildings')
  yield
@@ -460,6 +460,8 @@ export function* estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:
    const x=u+gap*r()*1.1,z=v+gap*r()*1.1,y=lie(x,z),fall=Math.hypot(lie(x+3,z)-y,lie(x,z+3)-y)/3
    if(fall<g.steep*(.8+.5*r())||fall>1.2||y<(g.over??2)||pave(x,z)>.3&&fall<.38||shore(x,z)>-4||!free(x,z)||taken.some(b=>within(b.p,x,z)))continue
    const k=r(),h=low_(x,z,y,k<.34?1.6+2.6*r():4.2+5.2*r()),bush=k<.34||h<3.6,spire=k>=.44&&k<.44+(g.spires??.06);if(h<1)continue
+   // Holm oak and mastic that wind and shears keep low are crowns without a trunk: the tree stands in the ground up to its lowest leaves.
+   if(bush&&g.low){const H=1.9*h+1.2;plan.push({kind:'olive',name:g.low[Math.floor(r()*g.low.length)],x,y:y-H*.46,z,w:H*(.78+.30*r()),h:H,yaw:r()*6.283,tint:.52+r()*.42});continue}
    plan.push({kind:bush?'scrub':k<.44?'pine':spire?'cypress':'olive',x,y:y-.4,z,w:h*(bush?1.1:k<.44?.8:spire?.24:.66+.3*r()),h:spire?h*1.3:h,yaw:r()*6.283,tint:.62+r()*.5})
   }
  }

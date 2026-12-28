@@ -101,8 +101,8 @@ export function*tents(k:Kit,cloth:Cloths,stage:Stage,low:boolean){
 // A flag that hangs along its pole from an arm, a little twisted by the wind.
 export function hangs(b:Body,cloth:Cloths,x:number,z:number,h:number,yaw:number,what:string,low:boolean){
  b.pipe(paint('fibre',0xe9eae8),[[x,0,z],[x+.05,h,z]],.042,low?4:7,.028);const f=new Face(b,x,0,z,yaw),w=.95,L=3.1,n=low?1:3,P=(u:number,s:number):P3=>f.at(.07+w*u,h-.12-L*(1-s),.13*sin(3.1*(1-s)+.6)*u*(1.2-s)+.05*sin(6*s)*u);b.pipe(paint('fibre',0xe9eae8),[f.at(0,h-.08,0),f.at(.07+w,h-.08,0)],.016,3)
- for(let j=0;j<n;j++){const s=j/n,t=(j+1)/n;b.leaf(paint('fibre',{flagN:0x142a4a,flagG:0x1f3d3a,flagO:0xee7a22,flagW:0xe8e9e6,flagD:0x0d6a4a}[what]??WHITE),P(0,s),P(1,s),P(1,t),P(0,t))}
- cloth.quad(...([[0,0],[1,0],[1,1],[0,1]] as const).map(([u,s])=>{const p=P(u,s),e=f.way(0,0,.025);return [p[0]+e[0],p[1],p[2]+e[2]] as P3}) as [P3,P3,P3,P3],what);cloth.quad(...([[1,0],[0,0],[0,1],[1,1]] as const).map(([u,s])=>{const p=P(u,s),e=f.way(0,0,-.025);return [p[0]+e[0],p[1],p[2]+e[2]] as P3}) as [P3,P3,P3,P3],what)
+ // The print follows the folds, on both sides of the cloth: a flat picture before a bent flag would sink into it.
+ for(let j=0;j<n;j++){const s=j/n,t=(j+1)/n;for(const [p,q,e] of [[0,1,.006],[1,0,-.006]] as const){const o=f.way(0,0,e),R=(u:number,v:number):P3=>{const w=P(u,v);return [w[0]+o[0],w[1],w[2]+o[2]]};cloth.slice(R(p,s),R(q,s),R(q,t),R(p,t),what,0,1,s,t)}}
 }
 export const screenAt={u:32.2,o:-6.2,y:5.05,w:7.3,h:4.05} as const
 // The west side, from the corner by the veranda to the gate: traders, the screen, the stand without a roof, more white cloth.

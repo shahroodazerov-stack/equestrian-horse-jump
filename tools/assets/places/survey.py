@@ -137,7 +137,7 @@ def land(tiles, lat, lon, bearing, smooth, own=None, sink=0., reach=HALF * 1.8):
     return lambda x, zz: map_coordinates(D, [(Y - y0) * 256 - .5 - (-(x * s) - zz * c) / g, (X - x0) * 256 - .5 + (x * c - zz * s) / g], order=1)
 
 
-def heights(tiles, lat, lon, bearing, smooth, rail=None, graded=(34, 150)):
+def heights(tiles, lat, lon, bearing, smooth, own=None, sink=0., rail=None, graded=(34, 150)):
     """Lie of the land on a square grid, level under the ring."""
     q = np.linspace(-HALF, HALF, GRID); x, zz = np.meshgrid(q, q); H = land(tiles, lat, lon, bearing, smooth)(x, zz); near = np.hypot(x, zz) < 95 if rail is None else np.array([[rail.buffer(12).contains(Point(u, v)) for u in q] for v in q]); H -= np.median(H[near]) + sink      # a ring on a platform stands higher than the land
     if own: near = (x > own[0]) & (x < own[2]) & (zz > own[1]) & (zz < own[3]); return np.where(near, np.minimum(H, 0) - .6, H)      # the place builds its own ground on top

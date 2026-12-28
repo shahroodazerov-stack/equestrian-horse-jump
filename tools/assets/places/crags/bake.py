@@ -87,8 +87,8 @@ PARTS=[('A',(-618,-170,-575,62),1.75,3,dict(beds=.5,heads=9.,cell=(40,26),small=
  ('C',(-262,190,-702,-262),1.6,9,dict(ridge=TONGUE),(24000,6500)),
  ('D',(168,420,-480,-308),1.5,11,dict(ridge=BEAK,back=13,shelf=.55,drop=((178,-392,30),(170,-352,24))),(9000,2600)),
  ('S1',(-206,-140,50,138),.6,5,dict(own=False,towers=FIST,hands=HAND,talus=.22,relief=.25,small=(16,12)),(26000,5200)),
- ('r1',(-134,-70,140,210),.8,13,dict(own=False,towers=TWO,hands=PAIR,talus=.2,relief=.25,small=(12,9)),(11000,2600)),
- ('W',(-618,-140,540,898),2.6,15,dict(beds=.6,heads=9.,cell=(60,38),small=(16,11),crown=.58,back=15,vary=.09,gap=1.2,apart=.06,least=66),(12000,4000))]
+ ('r1',(-134,-70,140,210),.65,13,dict(own=False,towers=TWO,hands=PAIR,talus=.2,relief=.25,small=(12,9)),(16000,3200)),
+ ('W',(-618,-140,540,898),1.8,15,dict(beds=1.3,heads=5.5,cell=(31,19),small=(11,7.5),crown=.70,back=12,vary=.13,gap=2.,apart=.24,least=62,relief=1.6),(25000,6000))]
 def seen(P,N):
     # how much of the ring sees a face: towards any of these places, near counts more
     w=np.zeros(len(P))

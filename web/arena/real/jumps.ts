@@ -38,17 +38,23 @@ const shield:Wing=({k,H},mir,site)=>{
  const cx=.76,r=.49,y=H*.60;sole(k,.32,1.20);k.cut(white,[[cx-.40,.05],[cx+.40,.05],[cx+.36,y-r*.72],...arc(cx,y,r,r,-.62,PI+.62,26),[cx-.36,y-r*.72]],0,.06,{b:.006});faces(k,print(site,'crest',mir),cx,y-.02,.70,1.05,.06)
  const au=gilt({wear:.2}),t=y+r-.02;k.cut(au,[[cx-.15,t],[cx+.15,t],[cx+.20,t+.15],[cx+.09,t+.09],[cx,t+.19],[cx-.09,t+.09],[cx-.20,t+.15]],0,.05,{b:.004});for(const [u,v] of [[-.20,.165],[0,.205],[.20,.165]] as const)k.ball(au,cx+u,t+v,0,.018,8)
 }
-// Two palms from sheet, painted by hand on both sides, on a white post.
+// Two palms sawn from white sheet and painted by hand on both sides. A finger of white is left round every frond, one half of it is
+// lighter than the other, and on the post beside them a few fronds are painted as well.
 const palms=(leaf:number,rib:number):Wing=>({k,H},mir)=>{
- const g=painted(leaf,{rough:.45,wear:.4}),d=painted(rib,{rough:.45,wear:.4});sole(k,.27,1.20);k.box(white,.31,(H+.05)/2,0,.075,H-.05,.075,{b:.008})
- for(const [x,h,s,z] of mir?[[.60,H-.42,1,.02],[1.00,H-.80,.82,-.03]] as const:[[.66,H-.62,.9,.02],[1.02,H-.38,1,-.03]] as const){
-  k.cut(white,[[x-.075,.05],[x+.075,.05],[x+.020,h*.55],[x+.032,h],[x-.032,h],[x-.034,h*.55]],z,.026,{b:.003});for(let i=0;i<5;i++)k.box(g,x-.004*i,.16+h*.17*i,z,.12-.016*i,.024,.032,{b:0,rz:.10})
-  for(const [a,l] of [[.15,.44],[.75,.42],[1.45,.36],[2.2,.40],[2.95,.44],[-.55,.38],[3.75,.38]] as const){
-   const L=l*s,W=.085*s,at=(t:number,o:number):P2=>{const u=L*t,q=-.34*L*t*t+o;return [x+u*cos(a)-q*sin(a)*(cos(a)<0?-1:1),h+u*sin(a)+q*Math.abs(cos(a))]},n=7,up:P2[]=[],lo:P2[]=[]
-   for(let i=0;i<=n;i++){const t=i/n,b=W*sin(PI*Math.min(1,.12+.88*t))**.7;up.push(at(t,b*.6+(i%2?.014:0)));lo.push(at(t,-b*.8-(i%2?0:.022)))}
-   const o=[...up,...lo.reverse()];k.cut(g,cos(a)<0?[...o].reverse():o,z,.018,{b:.002});k.bar(d,[at(.03,0),at(.35,0),at(.7,0),at(.96,0)],z+.012,.012,.006)
-  }
+ const g=painted(leaf,{rough:.45,wear:.3}),d=painted(rib,{rough:.45,wear:.3}),pale=painted(0xdfeec2,{rough:.5,wear:.2}),bark=painted(0xa9803a,{rough:.5,wear:.3});sole(k,.27,1.20);k.box(white,.37,(H+.05)/2,0,.20,H-.05,.05,{b:.008});k.box(white,.76,.115,0,.62,.12,.035,{b:.006})
+ // A frond from its root at x, y: the way it points, how long and how wide it is, and how far it hangs.
+ const frond=(x:number,y:number,a:number,L:number,W:number,z:number,edge:boolean)=>{
+  const s=cos(a)<0?-1:1,at=(t:number,o:number):P2=>{const u=L*t,q=-.40*L*t*t*Math.abs(cos(a))+o;return [x+u*cos(a)-q*sin(a)*s,y+u*sin(a)+q*Math.abs(cos(a))]},wide=(t:number)=>W*sin(PI*Math.min(1,.10+.90*t))**.62
+  const side=(o:number,m:number,cut:number,n=k.low?4:8):P2[]=>Array.from({length:n+1},(_,i)=>{const t=Math.min(1,i/n);return at(t,o*(wide(t)*m-(i%2&&i<n?cut:0)))})
+  const put=(m:Mat,p:P2[],w:number)=>k.cut(m,s<0?p.reverse():p,z,w,{b:0})
+  if(edge)put(white,[...side(-1,1,0).map(([u,v],i,l):P2=>i?[u+(i===l.length-1?.022*cos(a):0),v-.018]:[u,v-.012]),...side(1,1,0).reverse().map(([u,v]):P2=>[u,v+.018])],.018)
+  put(g,[at(0,0),...side(1,1,.010).slice(1),at(1,0)],.024);put(d,[...side(-1,1,.012),at(1,0),at(0,0)],.024);k.bar(pale,[at(.05,0),at(.4,0),at(.75,0),at(.97,0)],z,.008,.030)
  }
+ const stem=(x0:number,x1:number,h:number,z:number)=>{const p=Array.from({length:7},(_,i):P2=>{const t=i/6;return [x0+(x1-x0)*t*t,.05+(h-.05)*t]});k.bar(white,p,z,.074,.018);k.bar(bark,p,z,.040,.024);for(let i=1;i<9;i++){const t=i/9;k.box(d,x0+(x1-x0)*t*t,.05+(h-.05)*t,z,.036,.007,.026,{b:0})}}
+ for(const [x0,x,h,s,z] of mir?[[.72,.66,H-.36,1,.018],[.84,.97,H-.74,.92,-.014]] as const:[[.66,.62,H-.62,.94,-.014],[.80,.93,H-.34,1,.018]] as const){
+  stem(x0,x,h,z-.004);for(const [a,l,w] of [[-1.02,.44,.066],[4.10,.42,.064],[-.38,.40,.072],[3.50,.42,.070],[.22,.38,.078],[2.86,.40,.078],[.86,.40,.076],[2.24,.38,.074],[1.54,.40,.070]] as const)frond(x,h,a,l*s,w*s,z,true)
+ }
+ for(const [y,a,l] of [[.24,1.25,.26],[.42,1.9,.24],[.60,1.2,.22],[.30,2.2,.18]] as const)frond(.385,y,a,l,.034,.0135,false)
 }
 // Rows of small arches, sawn from one board.
 const arcade=(c:number):Wing=>({k,H})=>{
@@ -217,14 +223,14 @@ const trough=(name='town'):Fill=>({k,w,F,site})=>{const h=Math.min(F,.56);k.in(0
 
 // ---- which show wears what ----
 const tourLooks:readonly Look[]=[
- look(letters,'wowowowow',[O,W,W]),look(dial(N),'wwnwwwnww',[N,W,W]),look(slant(R),'wrwwrwwrw',[R,W,W]),look(board('cross',.27,1.21),'bwwwwwwwb',[B,W,W]),look(palms(0x74bf3f,0x3b8a2c),'gwybwmwtg',[G,W,Y]),
+ look(letters,'wowowowow',[O,W,W]),look(dial(N),'wwnwwwnww',[N,W,W]),look(slant(R),'wrwwrwwrw',[R,W,W]),look(board('cross',.27,1.21),'bwwwwwwwb',[B,W,W]),look(palms(0x86bb4c,0x44812f),'wgwotywgw',[G,W,Y]),
  look(shield,'rwwrwrwwr',[R,W,W]),look(board('firm',.27,1.19),'ywbywybwy',[Y,W,B]),look(arcade(V),'wvwwvwwvw',[V,W,W]),look(forks(0xc8b184),'zrzzrzzrz',[Z,R,W]),look(hoops([R,Y,0x2f9fd0,G,V]),'rwywtwgwv',[0x2f9fd0,W,Y]),
  look(board('poster',.27,1.10),'kkwkkkwkk',[K,W,W]),look(laths(0x57b43c),'gwwgwgwwg',[G,W,W])
 ]
 // Pampelonne: sea colours, much white, one black and one in brass.
 const epiLooks:readonly Look[]=[
  look(branch(0x2358a8),'bwbbwbbwb',[B,W,W]),look(waist(N),'wnwwwwwnw',[N,W,W]),look(board('poster',.27,1.10),'kkwkkkwkk',[K,W,W]),look(branch(0x9fd3b4),'awwawawwa',[0x9fd3b4,W,W]),look(horses,'wwnwwwnww',[W,N,W]),
- look(dial(N),'wnwwnwwnw',[N,W,W]),look(slant(R),'rwrwwwrwr',[R,W,W]),look(branch(0xe2b23a),'ywwywywwy',[Y,W,W]),look(palms(0x4fae5a,0x2e7d3c),'gwtwmwtwg',[G,W,0x2f9fd0]),look(seahorse,'ywbwbwbwy',[Y,W,B]),
+ look(dial(N),'wnwwnwwnw',[N,W,W]),look(slant(R),'rwrwwwrwr',[R,W,W]),look(branch(0xe2b23a),'ywwywywwy',[Y,W,W]),look(palms(0x6fae62,0x356f3c),'gwtwmwtwg',[G,W,0x2f9fd0]),look(seahorse,'ywbwbwbwy',[Y,W,B]),
  look(arcade(0xf4f3ee),'wmwwvwwmw',[W,0xe8792a,V]),look(laths(0x7fc3e0),'twwtwtwwt',[0x2f9fd0,W,W])
 ]
 // Cascais: white and navy, one in the grey of a car maker, the aqueduct of the town, and between them the club's own
