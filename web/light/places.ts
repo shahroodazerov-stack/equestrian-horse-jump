@@ -135,7 +135,7 @@ export const spots:Record<string,Spot>={
  rio:{plate:14,turn:0,sun:[30,38],rig:day(5.8,[1.06,1,.92],1.05,1.38,.0005,{polar:.4,relief:1.05}),clouds:[.24,.70],damp:.22,sand:[.735,.725,.76],low:[.0006,30],mood:{fill:.46,contrast:1.14,sky:1,open:1.05}},
  // Half past ten on a morning in May, thin white cloud on a pale sky. The sun comes over the roof of the long side, whose shade
  // lies on the first fifteen metres of the sand; under the roofs it is grey and even.
- shanghai:{plate:35,turn:0,sun:[-128,55],rig:day(2.6,[1.01,1,.99],4.3,1.30,.0011,{pale:.85,polar:-.30,white:.8,clear:.1}),clouds:false,veil:.4,mood:{blue:236,film:[.05,.85,.05,.85],under:.9,canopy:[.8,1.7,1.4,.002]}},
+ shanghai:{plate:35,turn:0,sun:[-128,55],rig:day(2.6,[1.01,1,.99],4.3,1.30,.0011,{pale:.85,polar:-.30,white:.8,clear:.1}),clouds:false,veil:.4,mood:{blue:236,film:[.05,.85,.05,.85],under:.9,bed:[1.35,1.1,1.15],canopy:[.8,1.7,1.4,.002]}},
  // Noon at the end of July: the sun is almost overhead, a little behind the left shoulder, so the great stand on the right lies
  // in the light and everything stands on its own short shadow. Heaped summer cloud all round the horizon.
  tokyo:{plate:14,turn:24,sun:[-128,70],rig:day(4.1,[1.03,1,.96],3.7,1.18,.0008,{pale:.4,white:.95,polar:-.22,clear:.4}),clouds:[.16,.60],mood:{blue:206,film:[.30,.85,.055,.86]}},
@@ -145,7 +145,7 @@ export const spots:Record<string,Spot>={
  // The last minutes of sun on the rock. The sky over the desert is violet by then, and so is the
  // shade in the ring: nothing of its colour is lost on the way down. The rock throws the sun back
  // into it, warm, and the bowls of fire (nightfall.ts) light the sand round them.
- alula:{plate:35,turn:78,sun:[-61,33],rig:day(5.4,[1.06,1,.91],1.75,1.20,.0003,{polar:.22,clear:.3}),clouds:false,round:[.36,.28,.19],mood:{film:[.15,.85,.055,.79],contrast:1.08,blue:192,canopy:[1.0,1.5,1.4,.003],sap:[.82,.74,.72]}},
+ alula:{plate:52,turn:0,sun:[-61,33],rig:day(5.4,[1.06,1,.91],1.75,1.20,.0003,{polar:.22,clear:.3}),clouds:false,round:[.36,.28,.19],mood:{film:[.15,.85,.055,.79],contrast:1.08,blue:192,canopy:[1.0,1.5,1.4,.003],sap:[.82,.74,.72]}},
  // The mistral has swept the gulf. The sky is deep, the hills are close, and a sun half way down from the side
  // stands in every sail and draws each hoofprint.
  ramatuelle:{plate:26,turn:180,sun:[-100,33],rig:day(6.1,[1.05,1,.92],.95,1.30,.00012,{polar:.7}),clouds:false,mood:{contrast:1.24,fill:.46,sky:.95}},

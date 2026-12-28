@@ -106,7 +106,7 @@ const stretches=(j:number)=>{const cut=[...stairs_.flatMap(x=>[x-.95,x+.95]),...
 // White boxes with flowers hang on the rail of the glass, by twos and threes and not before every table: x, z in the world, height.
 export function boxes(){
  const out:(readonly [number,number,number])[]=[],put=(x:number,y:number,z:number)=>out.push([30-z,middle+x,y])
- for(let j=1;j<terrace.rows;j++)for(const [l,e] of stretches(j)){const y=terrace.foot+j*terrace.rise+.70,z=-.34-j*terrace.tread+.10;for(let x=l+1.2+3*hash(j,l);x<e-2.6;x+=4.6+5*hash(x,j)){const n=1+floor(hash(j,x)*2.99);for(let i=0;i<n;i++)if(x+i*1.02<e-.5)put(x+i*1.02,y+.012*(hash(x,i)-.5),z)}}
+ for(let j=1;j<terrace.rows;j++)for(const [l,e] of stretches(j)){const y=terrace.foot+j*terrace.rise+.70,z=-.34-j*terrace.tread+.10;for(let x=l+1.2+3*hash(j,l);x<e-2.6;x+=6.2+8*hash(x,j)){const n=1+floor(hash(j,x)*2.4);for(let i=0;i<n;i++)if(x+i*1.02<e-.5)put(x+i*1.02,y+.012*(hash(x,i)-.5),z)}}
  return out
 }
 // A chair under a white cover that hangs to the floor: a round back, a seat. side 1 looks at the ring, -1 stands with its back to it.
