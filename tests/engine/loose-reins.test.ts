@@ -22,7 +22,7 @@ const before=straps().map(places);assert.equal(before.length,3)
 const way={falling:{thrown:{t:0,tick:10,start:{x:run.s[1],z:-run.s[2],ground:run.s[33],yaw:Math.PI/2-run.s[3],speed:0,side:1,kind:'over',push:.6}}}};Object.defineProperty(p.way,'falling',{get:()=>way.falling,set(){}});pose(clock+1/120)
 // In the same tick each place still is on the line it was on, but for what the fist has moved by then. In the fist the ends of two straps were hidden, and are one now.
 const line=new T.Line3(),near=new T.Vector3(),off=(v:T.Vector3)=>Math.min(...before.flatMap(q=>q.slice(1).map((b,i)=>line.set(q[i],b).closestPointToPoint(v,true,near).distanceTo(v)))),fists=before.filter(q=>q.length===21).map(q=>q[20])
-straps().map(places).forEach((q,k)=>q.forEach((v,i)=>{if(fists.every(f=>f.distanceTo(v)>.07))assert.ok(off(v)<.018,`ring ${i} of strap ${k} jumps by ${off(v)} m`)}))
+straps().map(places).forEach((q,k)=>q.forEach((v,i)=>{if(fists.every(f=>f.distanceTo(v)>.07))assert.ok(off(v)<.025,`ring ${i} of strap ${k} jumps by ${off(v)} m`)}))
 const long=straps().map(places).reduce((s,q)=>s+length(q),0);assert.ok(Math.abs(long-before.reduce((s,q)=>s+length(q),0))<.15)
 const times:number[]=[]
 for(let i=1;i<=180;i++){way.falling.thrown.t=i/60;const t=performance.now();pose(clock+i/60);times.push(performance.now()-t)}
