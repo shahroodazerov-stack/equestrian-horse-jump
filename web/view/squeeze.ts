@@ -48,11 +48,12 @@ function pass(){
  const most=2*(second()?.length??0)
  while(waiting.length&&going.length<most){const w=waiting.shift()!;w.going=w.ask()??null;if(w.going)going.push(w)}
 }
-export function coming(image:HTMLImageElement,url:string,o:{light?:boolean,turn?:boolean}={}){
+export function coming(image:HTMLImageElement,url:string,o:{light?:boolean,turn?:boolean,levels?:boolean}={}){
  files.set(image,url);if(off())return
- const {width,height}=sizeOf(image);if(fits(width,height))workFor(image,{wide:width,high:height,layers:0,light:!!o.light,turn:o.turn!==false,levels:true});pass()
+ const {width,height}=sizeOf(image);if(fits(width,height))workFor(image,{wide:width,high:height,layers:0,light:!!o.light,turn:o.turn!==false,levels:o.levels!==false});pass()
 }
 const fits=(w:number,h:number)=>w%4===0&&h%4===0&&w*h>=least
+export const squeezes=()=>!off()
 export function squeeze<X extends T.Texture>(t:X):X{if(!off())fresh.push(t);return t}
 // Between two parts of the build: what the last one painted is finished now.
 function given(){

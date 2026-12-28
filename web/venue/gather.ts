@@ -2,6 +2,7 @@
 // skins, and each of them was asked for once more by every shadow map: ninety calls for eight materials. Here one batch
 // to a material holds them all. Each fence is still hidden, refined and culled by itself, and one plain batch without
 // colours throws the shadow of everything.
+import {squeeze} from '../view/squeeze'
 import * as T from 'three'
 import {shadowOnly} from '../view/shadow-only'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
@@ -107,7 +108,7 @@ function numbers(sc:T.Object3D,boards:readonly T.Mesh[]){
   const g=o.geometry.clone().applyMatrix4(o.matrixWorld),uv=g.getAttribute('uv'),i=skins.indexOf(o.material as T.MeshStandardMaterial)
   for(let j=0;j<uv.count;j++)uv.setXY(j,(i%cols+uv.getX(j))/cols,1-((i/cols|0)+1-uv.getY(j))/lines);return g
  }))
- const map=new T.CanvasTexture(sheet);map.colorSpace=first.colorSpace;map.anisotropy=first.anisotropy
+ const map=new T.CanvasTexture(sheet);map.colorSpace=first.colorSpace;map.anisotropy=first.anisotropy;squeeze(map)
  const o=new T.Mesh(geometry,new T.MeshStandardMaterial({map}));o.name='Numbers of the fences';o.receiveShadow=true;o.userData.noShadow=true;geometry.computeBoundingSphere();sc.add(o)
  for(const b of boards)drop(b)
  for(const m of skins){m.map!.dispose();m.dispose()}
