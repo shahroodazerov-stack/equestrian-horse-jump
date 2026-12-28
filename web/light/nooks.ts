@@ -52,8 +52,9 @@ export const eased=open.nookEase
 export const nookShader='#define NOOKED_\n'+bouncedShader+`
  uniform sampler2D openSky;uniform vec4 openBox;uniform float nookEase,nookUnder;
  vec3 nookOpen(vec3 p,vec3 n){
-  // Read a step in front of the surface: the points behind it know another room.
-  vec3 k=bouncedShare(p+n*1.2,n);k*=pow(clamp(dot(k,vec3(.2126,.7152,.0722)),.02,1.),nookUnder);if(nookEase<1.)k=pow(max(k,vec3(.004)),vec3(nookEase));
+  // Read a step in front of the surface: the points behind it know another room. A wall is read a little higher too: the boards before
+  // the rows of a stand are lower than the points are apart, and had a bright round spot wherever one of them looked over the edge.
+  vec3 k=bouncedShare(p+n*1.2+vec3(0.,.9*(1.-abs(n.y)),0.),n);k*=pow(clamp(dot(k,vec3(.2126,.7152,.0722)),.02,1.),nookUnder);if(nookEase<1.)k=pow(max(k,vec3(.004)),vec3(nookEase));
   // The foot of what stands in the ring.
   if(openBox.z>0.&&p.y<.8&&n.y<.7){
    vec2 a=(p.xz+n.xz*.10-openBox.xy)/openBox.zw;
