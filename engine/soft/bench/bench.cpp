@@ -1,6 +1,7 @@
 // What cloth costs, and how well it holds together. ninja -C engine/out/wasm eq_soft_bench
 #include "core/test.h"
 #include "soft/cloth.h"
+#include "soft/cord.h"
 #include <cstdio>
 namespace eq::soft {
 static int bench() {
@@ -29,6 +30,19 @@ static int bench() {
                 f64(sum) / 3);
     anim::destroy(heap, c);
   }
+  Heap heap(MemTag::Soft, 1 << 20);
+  Vec3 at[57];
+  for (int i = 0; i < 57; i++) at[i] = {.04f * f32(i), 1.5f, 0};
+  Cord* reins = Cord::make(heap, {at, 57}, {});
+  Round bars[27];
+  for (int i = 0; i < 27; i++) bars[i] = {{.1f * f32(i), 1, -.2f}, {.1f * f32(i), 1, .2f}, .1f, .12f};
+  Around a;
+  a.rounds = {bars, 27}, a.before = {bars, 27}, a.ground = 0;
+  const f64 ms = test::measure([&] {
+    for (int i = 0; i < 20; i++) reins->step(1 / 60.f, 16, a);
+  });
+  std::printf("reins of 57 places on 27 bars, 16 steps: %6.1f us a picture\n", ms * 1e3 / 20);
+  anim::destroy(heap, reins);
   return 0;
 }
 } // namespace eq::soft

@@ -330,10 +330,10 @@ void Mane::move(f32 dt) {
     for (int j = 0; j <= n; j++) {
       const int k = i * w + j;
       goalWas_[k] = mulPoint(back, goalWas_[k]), p[k] = mulPoint(back, p[k]);
-      const Vec3 pace = (goal_[k] - goalWas_[k]) / dt, was = fresh_ ? pace : mulDirection(back, pace_[k]);
-      pace_[k] = pace;
+      const Vec3 goes = (goal_[k] - goalWas_[k]) / dt, was = fresh_ ? goes : mulDirection(back, pace_[k]);
+      pace_[k] = goes;
       // A blow harder than eight times its weight tells the hair no more.
-      const Vec3 more = pace - was;
+      const Vec3 more = goes - was;
       push_[k] = more * (min(1.f, 80 * dt / max(1e-6f, length(more))) / (9.81f * f32(steps)));
       speed_[k] = fresh_ ? Vec3() : mulDirection(back, speed_[k]);
       if (j) dirs_[k] = fresh_ ? (p[k] - p[k - 1]) / step[i] : mulDirection(back, dirs_[k]);
@@ -375,6 +375,18 @@ void Mane::move(f32 dt) {
         v = (d - was) / h;
         // It claps on the neck and does not spring off it, and there it slides less gladly.
         if (deep < 0) v = turns + (v - turns) * exp(-20 * h);
+        // On the ground it stays where it came down, until he drags it along.
+        if (grounded_) {
+          const f32 under = dot(ground_, x) - rests(i);
+          if (under < 0) {
+            d = x - ground_ * under - held;
+            d *= 1 / max(1e-6f, length(d));
+            d = normalize(lerp(d, was, .5f));
+            x = held + d * L;
+            x += ground_ * max(0.f, rests(i) - dot(ground_, x));
+            v = (d - was) / h * .5f;
+          }
+        }
         speed_[k] = v, dirs_[k] = d, p[k] = x;
         beside[j] = d - want, above = goal, aboveWas = goalWas_[k], held = x;
       }
@@ -384,11 +396,39 @@ void Mane::move(f32 dt) {
     for (int i = 0; i < crest; i++)
       for (int j = 2; j <= n; j++) p[i * w + j] = aside(int(own[4 * i + 3]), p[i * w + j]);
 }
+// He has fallen, and there is ground under the hair. Seen from above a lock lies on the grass on the hair that was there before it,
+// so that they do not all share one height.
+void Mane::lands() {
+  const f32* f = now->floor;
+  grounded_ = f[0] != 0 || f[1] != 0 || f[2] != 0;
+  if (!grounded_) return;
+  const Vec3 up(f[0], f[1], f[2]);
+  const Mat4& w = *world;
+  ground_ = Vec3(dot(w.c[0].xyz(), up), dot(w.c[1].xyz(), up), dot(w.c[2].xyz(), up));
+  low_ = up.y * f[3];
+}
+f32 Mane::rests(int lock) const { return low_ + .004f + .0025f * f32(lock * 5 % 7); }
+void Mane::rest(Vec3* to) const {
+  if (!grounded_) return;
+  for (int i = 0; i < rows; i++) {
+    const f32 least = rests(i);
+    Vec3* q = to + i * (n + 1);
+    for (int j = 1; j <= n; j++) {
+      const f32 deep = dot(ground_, q[j]) - least;
+      if (deep >= 0) continue;
+      // It keeps its length and goes along the ground instead of into it.
+      const Vec3 d = q[j] - ground_ * deep - q[j - 1];
+      const Vec3 moved = q[j - 1] + d * (step[i] / max(1e-5f, length(d))) - q[j];
+      for (int k = j; k <= n; k++) q[k] += moved;
+      q[j] += ground_ * max(0.f, least - dot(ground_, q[j]));
+    }
+  }
+}
 void Mane::lay() {
   EQ_PROFILE("soft: mane");
   const f64 t = *seconds, dt = t - was_;
   const int w = n + 1, k = knots();
-  carry();
+  carry(), lands();
   const bool goes = now->free != 0 && dt > 0 && dt < .12;
   // The clock runs for hours and the sines want less.
   const f32 clock = f32(t);
@@ -413,6 +453,7 @@ void Mane::lay() {
     }
   }
   worldWas_ = *world, was_ = t;
+  rest(p);
   for (int i = 0; i < rows; i++)
     for (int j = 0; j <= n; j++) {
       const int q = i * w + j;

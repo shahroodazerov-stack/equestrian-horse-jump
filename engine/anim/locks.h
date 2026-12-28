@@ -24,6 +24,10 @@ struct LocksIn {
   f32 sits[17];                  // how far back the quarters reach, every 5 cm from .85 m on
   Bar bar[bars];
   i32 ropes; // whether the lines come from ropes
+  // The ground, for hair that lies on it: where dot(ground, place) is low.
+  Vec3 ground;
+  f32 low;
+  i32 grounded;
 };
 struct Locks {
   explicit Locks(Allocator& from) : keep(from) {}

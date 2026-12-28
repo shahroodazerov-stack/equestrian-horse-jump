@@ -176,6 +176,15 @@ void layAll(Locks& l) {
       const B4 loose = k[H] >= F4(.06f);
       if (any(loose)) cz[j] = select(loose, pass(bar, cx[j], cy[j], cz[j], k[R]), cz[j]);
     }
+    // On the ground the locks lie one on the other.
+    if (in.grounded) {
+      const F4 low = F4(in.low) + F4(.011f) + F4(.007f) * own[AIR_C];
+      const V3x4 up = spread(in.ground);
+      for (int j = 1; j <= n; j++) {
+        const V3x4 m = up * max(nought, low - dot(up, V3x4{cx[j], cy[j], cz[j]}));
+        cx[j] = cx[j] + m.x, cy[j] = cy[j] + m.y, cz[j] = cz[j] + m.z;
+      }
+    }
     for (int j = 0; j <= n; j++, K += each) {
       const V3x4 u = l.u[j], v = l.v[j], p{cx[j], cy[j], cz[j]};
       const F4 r = K[R];

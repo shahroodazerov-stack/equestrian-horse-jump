@@ -34,6 +34,10 @@ struct TailNow {
   f32 trunk[16], group[16], joints[5][16]; // the back and the tail's group in it. Thighs, shanks and pelvis
   Bar bar[bars];
   f32 wind[Hanging::steps + 1][2];
+  // Off his feet: which way the ground looks where he lies, in the world, and how far over the place of the horse it is.
+  // Nought as long as he stands.
+  f32 floor[4];
+  f32 lets; // how far the muscles of the tail have let go since then, 0 to 1
 };
 struct Tail {
   static constexpr int maxFine = 96, bundles = 7;
