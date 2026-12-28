@@ -15,7 +15,7 @@ const {walk:W,first:Y0,rise,tread,rows,terrace:F,balcony:U,eave:R}=levels
 const bay=7.04,half=38.7,back=-20.7
 export function grandstand(stage:Stage,cloth:Cloths){
  const L=hypot(stand.x0-stand.x1,stand.z0-stand.z1),t=new Tiers(stage,{x:(stand.x0+stand.x1)/2,z:(stand.z0+stand.z1)/2,yaw:PI-asin((stand.z0-stand.z1)/L)},17),{b,low,r}=t
- const white=paint('render',BRICK),joint=paint('render',0xcfcbc1),dark=paint('steel',NIGHT),boards=paint('timber',0x2a3033),concrete=paint('concrete',0xbdb9af),soffit=paint('sheet',0x1d2327),tint=(k:number)=>{b.hue=[k,k*.995,k*.98]},hang=(p:P3,q:P3,h:number,what:string,u0=0)=>{const a=t.world(p),e=t.world(q);cloth.quad(a,e,[e[0],e[1]+h,e[2]],[a[0],a[1]+h,a[2]],what,u0)}
+ const white=paint('render',BRICK),joint=paint('render',0xcfcbc1),dark=paint('steel',NIGHT),boards=paint('timber',0x2a3033),concrete=paint('concrete',0xbdb9af),soffit=paint('sheet',0x4b5054),tint=(k:number)=>{b.hue=[k,k*.995,k*.98]},hang=(p:P3,q:P3,h:number,what:string,u0=0)=>{const a=t.world(p),e=t.world(q);cloth.quad(a,e,[e[0],e[1]+h,e[2]],[a[0],a[1]+h,a[2]],what,u0)}
  const X0=-33.4,X1=31.8,aisles=[-20.5,-4.25,4.25,20.5] as const,Z=(j:number)=>-1.55-j*tread,Zb=Z(rows)
  // ---- the wall at the foot, laid in courses and painted every other spring, and the walk on top of it
  for(let x=X0;x<X1-.1;){const w=min(X1-x,low?22:5.4),k=.95+.07*r();tint(k);b.quad(white,[x,0,0],[x+w,0,0],[x+w,W,0],[x,W,0],[1,0,0]);x+=w}
@@ -53,6 +53,8 @@ export function grandstand(stage:Stage,cloth:Cloths){
  const N=round(2*half/bay),X=(i:number)=>-bay*N/2+bay*i
  for(let i=0;i<=N;i++){b.pipe(dark,[[X(i),F,-10.5],[X(i),U-.7,-10.5]],.15,low?6:12);b.pipe(dark,[[X(i),U,-10.9],[X(i),R+.2,-10.9]],.12,low?5:10)}
  b.quad(soffit,[-half,U-.72,-12.6],[half,U-.72,-12.6],[half,U-.72,-8.7],[-half,U-.72,-8.7],[1,0,0]);if(!low)for(let z=-12.4;z<-8.8;z+=.32)b.slab(soffit,0,U-.74,z,2*half,.045,.10,'tlr',[1,0,0])
+ // Small round lamps between the slats, one in twelve of them out.
+ if(!low){for(let x=-half+1.1;x<half-.6;x+=2.35)for(const z of [-9.4,-11.1]){const out_=r()<.08,X=x+(z<-10?1.1:0);b.hue=out_?[.35,.35,.36]:[11,9.6,7.4];b.turn(white,X,z,[[0,U-.775],[.085,U-.772],[.095,U-.75]],10);b.hue=undefined}}
  b.quad(paint('zinc',0x9aa1a5),[-half,U-.74,-8.68],[half,U-.74,-8.68],[half,U-.20,-8.68],[-half,U-.20,-8.68],[1,0,0]);b.slab(dark,0,U-.10,-8.72,2*half,.22,.14,'k',[1,0,0]);b.quad(paint('timber',0x5b5650),[-half,U,-8.7],[half,U,-8.7],[half,U,-11.4],[-half,U,-11.4],[1,0,0])
  rail([-half+.05,U,-8.72],[half-.05,U,-8.72],1.16,.105);for(const s of [-1,1])rail([s*(half-.04),U,-8.76],[s*(half-.04),U,-11.3],1.16)
  // One looks between the bars at those who sit up there. Only the first bay on the left has the name of the house on it.
