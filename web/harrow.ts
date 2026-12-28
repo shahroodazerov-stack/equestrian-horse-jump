@@ -34,7 +34,7 @@ const rings=[
 // a value a tenth larger makes the patch about five steps of 255 darker.
 const undo:Record<string,number[]>={
  glass:[1.13,1.09,1.02],
- doha:[0.69,0.83,1.31],
+ doha:[1,1,1],
  hall:[1.42,1.83,2.79],
  // The lamps over these rings are white.
  bercy:[1,1,1],palexpo:[1,1,1],
@@ -60,6 +60,7 @@ export const soil:Record<string,number[]>={
  monaco:[241,231,205],
  ramatuelle:[231,219,203],
  barcelona:[216,201,170],
+ doha:[227,214,189],
  vejer:[227,186,120],
  tokyo:[199,172,145],
  london:[223,180,151],
@@ -78,7 +79,7 @@ export const soil:Record<string,number[]>={
 // `shade`: the colour that open shade gives back. The owner of a place sets its numbers beside the photograph.
 export type Lie={loose?:number,crumbs?:number,damp?:number,comb?:number,shade?:readonly [number,number,number]}
 const lies:Record<string,Lie>={
- bercy:{loose:1,crumbs:1},palexpo:{loose:.55,crumbs:.6},doha:{loose:.62,crumbs:.4},london:{loose:1,crumbs:.15},stockholm:{loose:.6,crumbs:.35},
+ bercy:{loose:1,crumbs:1},palexpo:{loose:.55,crumbs:.6},doha:{loose:.30,crumbs:.9,damp:.6},london:{loose:1,crumbs:.15},stockholm:{loose:.6,crumbs:.35},
  monaco:{loose:1,crumbs:.05,damp:.2},ramatuelle:{loose:.95,crumbs:.1,comb:.25,damp:.35},barcelona:{loose:.8,crumbs:.15,comb:.2},vejer:{loose:.9,crumbs:.15,comb:.3},cascais:{loose:.8,crumbs:.1},
  shanghai:{comb:1,loose:.75,shade:[1.02,1,.97]},tokyo:{comb:.9,loose:.8,shade:[1.04,1,.94]},sydney:{comb:.85},alula:{comb:.45,loose:1},
  newyork:{loose:.85,crumbs:.12,damp:.12,comb:.25,shade:[.90,1,1.12]},wellington:{loose:.62,crumbs:.4,damp:.25},miami:{loose:.9,crumbs:.18,damp:.2,comb:.15},rio:{loose:.8,crumbs:.2,damp:.3,comb:.3}

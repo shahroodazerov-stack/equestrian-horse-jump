@@ -78,10 +78,9 @@ export const spots:Record<string,Spot>={
  // Ten in the morning in June, beside the water. The sun comes from the left over the harbour and makes the hulls
  // almost too white, and the face of the Rock stands in clean blue shade. His shadow is longer than he is high.
  monaco:{plate:12,turn:0,sun:[-42,47],sand:[.57,.582,.637],rig:day(5.2,[1.05,1,.93],1.4,1.32,.00045,{relief:.40,pale:.4}),clouds:false,mood:{sky:1.04,contrast:1.06,fill:.70,open:1.14}},
- // Half an hour after sunset: the sky is a deep blue, and the ring is the brightest thing under it
- // (mood.sky, so that the lamps have it and not the sky). web/light/nightfall.ts lights the ring. The paint of its sand was
- // mustard under white lamps, twice as yellow as that of any other ring.
- doha:{plate:11,sand:[.86,.95,1.20],rig:{sun:0,sky:.055,haze:.0004,disc:false,polar:0},row:'lamps',mood:{open:.80,fill:.30,contrast:1.10,sky:.42}},
+ // A February night. The lamps and what they do to the sand are in web/arena/shaqab.ts: here is only the sky over the hole
+ // in the roof, navy with a little of the light of the town in it. The lens stands as fixed as in a hall.
+ doha:{plate:11,rig:{sun:0,sky:.013,haze:.0004,disc:false,polar:0}},
  // web/light/nightfall.ts lights the hall. The paint of its sand is a deep yellow, made
  // for bluer lamps. In the photographs of the show it is grey, and darker than one thinks:
  // the public sits in the dark, and at .70 the sand was as light as at noon.

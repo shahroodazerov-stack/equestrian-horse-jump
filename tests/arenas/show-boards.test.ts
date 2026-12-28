@@ -8,7 +8,6 @@ import {calendar,places} from '../../content/season-plan'
 import {floorAt} from '../../content/small'
 import {enclosure} from '../../web/perimeter'
 import {bandOf} from '../../web/arena/show-boards'
-import {gears} from '../../web/arena/real/gears'
 import {boardsAt,houseOf} from '../../web/arena/sponsors'
 import {hedged,stock} from '../../web/arena/ring-boards'
 const lum=(c:string)=>{const q=new T.Color(c);return .2126*q.r+.7152*q.g+.0722*q.b},lab=(c:string)=>{const q=new T.Color(c),f=(v:number)=>Math.cbrt(v),[l,m,s]=[f(.4122*q.r+.5363*q.g+.0514*q.b),f(.2119*q.r+.6807*q.g+.1074*q.b),f(.0883*q.r+.2817*q.g+.6300*q.b)];return [.2105*l+.7936*m-.0041*s,1.9780*l-2.4286*m+.4506*s,.0259*l+.7828*m-.8087*s]}
@@ -23,7 +22,7 @@ for(const site of stops.keys()){
  if(!seen.some(c=>apart(c,h.paper)<.05))seen.push(h.paper)
  // The town stands in one place. Everywhere else is the name of the house. A ring that is built after its photographs hangs its own boards
  // (web/arena/real/ribbon.ts), in the order in which they hang there.
- if(gears[site])continue
+ if(stops[site].real)continue
  const f=floorAt(site),town:string[]=[]
  for(let side=0;side<4;side++)for(const {count} of enclosure(side,f.gate,f))for(let j=0;j<count;j++)if(!hedged(stock(site),j,count)&&bandOf(site,side,j,count)>3)town.push(side+' '+j)
  assert(town.length>1&&town.length<5&&town.every(t=>t[0]==='0'),at+': the firms of the town stand at '+town)

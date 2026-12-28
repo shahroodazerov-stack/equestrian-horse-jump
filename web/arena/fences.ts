@@ -42,7 +42,8 @@ const hues=(d:Design)=>{const [m]=poles[d.site]??poles[0],all=palette(d.site),n=
 // One field in two is always light, or a rider would lose the pole before the crowd. The
 // second part of a combination turns the fields round.
 export function poleTone(d:Design,a:number){
- if(d.gear)return d.gear.poles(a)
+ // A pole of eleven fields has one more at each end: it takes the colour of the last.
+ if(d.gear)return d.gear.poles(Math.max(0,Math.min(8,a)))
  {const own=lookOf(d);if(own)return own.band[Math.max(0,Math.min(8,d.part===2?8-a:a))]}
  const lot=lotOf(d);if(lot)return lotPole(lot,a,d.part===2)
  if(d.wing==='S'&&d.part!==2)return poleColour(d.site,a)

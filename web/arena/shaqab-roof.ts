@@ -58,7 +58,8 @@ export function roof(b:Body,g:Glow,low:boolean){
     // Six strips of glass over the seats, each 2.4 m wide between two girders.
     const k=(z-mid)/step,glass=a<left-15&&a>left-66&&abs(k)<3&&abs(abs(k%1)-.5)<.1
     if(low){see(b,panel,at(a,p),at(c,p),at(c,q),at(a,q),below,[1,0,0]);continue}
-    const e=.055,o=.05,t=.94+.06*sin(i*7.3+j*3.1)+(((i*5+j*11)%13)<1?-.05:0),deep=c<left-14?.72:1;b.hue=[t*deep,t*deep,t*deep]
+    // Sheets as long as the roof is deep: one sees where two lie beside each other, hardly where one ends.
+    const e=.055,o=.007,t=.94+.06*sin(i*7.3+j*3.1)+(((i*5+j*11)%13)<1?-.05:0),deep=c<left-14?.72:1;b.hue=[t*deep,t*deep,t*deep]
     see(b,joint,at(a,p,.10),at(c,p,.10),at(c,q,.10),at(a,q,.10),below)
     if(!glass)see(b,panel,at(a+o,p+e),at(c-o,p+e),at(c-o,q-e),at(a+o,q-e),below,[1,0,0]);b.hue=undefined
    }
@@ -70,12 +71,15 @@ export function roof(b:Body,g:Glow,low:boolean){
   for(const [x0,x1,z0,z1] of [[left,right,-68.5,mid-half],[left,right,mid+half,59.8]] as const)for(let i=0;i<8;i++){const a=x0+(x1-x0)*i/8,c=x0+(x1-x0)*(i+1)/8;see(b,skin,at(a,z0,lip+.1),at(c,z0,lip+.1),at(c,z1,lip+.1),at(a,z1,lip+.1),[0,90,0])}
   for(let i=1;i<xs.length;i++){const a=xs[i-1],c=xs[i];if(a>=left&&c<=right+.1)continue;const n=8,A=reach(a),B=reach(c);for(let j=0;j<n;j++){const p=(x:number,w:number,t:number):P3=>at(x,centre-w+2*w*t,x>left-30?lip+.1:.6);see(b,skin,p(a,A,j/n),p(c,B,j/n),p(c,B,(j+1)/n),p(a,A,(j+1)/n),[0,120,0])}}
  }
+ // Each bank has its own piece of the sand, across the ring or near by, as it was set with a man standing there.
+ const lot=(i:number)=>{const q=sin(i*127.1)*43758.5453;return q-Math.floor(q)};let banks=0
+ const patch=(v:P3,n:P3):P3=>{const i=round(banks++/4.4)*7,far=18+52*lot(i+1);return [max(-38,min(38,v[0]+n[0]*far+(n[0]?0:34*(lot(i+2)-.5)))),0,max(-56,min(56,v[2]+n[2]*far+(n[2]?0:44*(lot(i+3)-.5))))]}
  // ---- The edge round the hole: grey plates, rounded towards the ring, with long slots in which the lamps sit
  {
   const plate=(p:P3,q:P3,n:P3,slot:number)=>{
    const h=lip,l=(a:P3,y:number,o:number):P3=>[a[0]+n[0]*o,a[1]+y,a[2]+n[2]*o],eye:P3=[0,0,mid]
    see(b,band,l(p,-h,0),l(q,-h,0),l(q,-.62,.16),l(p,-.62,.16),eye);see(b,band,l(p,-.62,.16),l(q,-.62,.16),l(q,-.1,0),l(p,-.1,0),eye);see(b,band,l(p,-.1,0),l(q,-.1,0),l(q,.1,-.6),l(p,.1,-.6),[eye[0],99,eye[2]])
-   if(slot){const a=along(p,q,.09),c=along(p,q,.91),d=hypot(c[0]-a[0],c[2]-a[2]);see(b,dark,l(a,-.92,.175),l(c,-.92,.175),l(c,-.40,.135),l(a,-.40,.135),eye);const k=round(d/.62);for(let i=0;i<slot&&i<k;i++){const v=l(along(a,c,(i+.5)/k),-.66,.24);lamps.push({at:v,aim:[v[0]*.25+n[0]*18,0,mid+(v[2]-mid)*.35+n[2]*18],size:.17,power:1})}}
+   if(slot){const a=along(p,q,.09),c=along(p,q,.91),d=hypot(c[0]-a[0],c[2]-a[2]);see(b,dark,l(a,-.92,.175),l(c,-.92,.175),l(c,-.40,.135),l(a,-.40,.135),eye);const k=round(d/.62);for(let i=0;i<slot&&i<k;i++){const v=l(along(a,c,(i+.5)/k),-.66,.24);lamps.push({at:v,aim:patch(v,n),size:.17,power:1})}}
   }
   const side=(from:P3,to:P3,parts:number,n:P3,lampsOf:(i:number)=>number)=>{for(let i=0;i<parts;i++){const t=(k:number):P3=>{const q=along(from,to,k/parts);return [q[0],edge(q[0],q[2]),q[2]]},g_=.004;const a=t(i),c=t(i+1);plate(along(a,c,g_),along(a,c,1-g_),n,lampsOf(i))}}
   const N=low?14:28,M=low?12:24
@@ -155,4 +159,4 @@ export function roof(b:Body,g:Glow,low:boolean){
  }
  return lamps
 }
-export const burning=(l:readonly Light[]):Burning[]=>l.map(q=>({at:q.at,aim:q.aim,size:q.size*1.35,colour:[.93,.97,1],halo:3.8,power:q.power*1.25}))
+export const burning=(l:readonly Light[]):Burning[]=>l.map(q=>({at:q.at,aim:q.aim,size:q.size*1.35,colour:[.90,.95,1],halo:3,power:q.power*1.5,glare:5}))

@@ -5,6 +5,7 @@ import {canvasTexture,rand} from '../mesh'
 import {azulejo} from './azulejo'
 import {bercySheet} from './bercy-signs'
 import {palexpoSheet} from './palexpo-sheet'
+import {shaqabSheet} from './shaqab-sheet'
 import {coast,heath,tour} from './real/jump-art'
 import {polo} from './real/jump-art-polo'
 import {pinar} from './real/jump-art-vejer'
@@ -142,6 +143,7 @@ const sheets:Record<number,Record<string,Cell>>={
  29:coast({town:'CASCAIS',firm:'AZEVEDO',paint:'#18284a',second:'#1d3f8a',name:'AZEVEDO',accent:'#c8242b'}),
  30:pinar({town:'VEJER',firm:'CORCHO ALCORNOCAL',paint:'#18284a',second:'#244a8f',name:'VEJER',accent:'#244a8f'}),
  31:polo({town:'BARCELONA',firm:'PUIGDOMÀ',paint:'#18284a',second:'#2350a0',name:'PUIGDOMÀ',accent:'#c9241c'},shards),
+ 7:shaqabSheet,
  8:palexpoSheet,
  32:bercySheet
 }

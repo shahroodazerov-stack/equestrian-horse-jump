@@ -8,13 +8,14 @@ import type {Design} from '../fence-style'
 import {planOf} from '../ring-plan'
 import {Craft,M,painted,type Mat,type P2} from '../fences-craft'
 import {palexpoForms} from '../palexpo-forms'
+import {shaqabForms} from '../shaqab-forms'
 import {figure} from '../numbers'
 import {ringLot} from '../planters-lot'
 import {Leaves} from '../planters-leaves'
 import {plate,print,type Forms} from './forms'
 import type {Gear,Piece} from './show-fences'
 
-const drawn:Record<number,Forms>={8:palexpoForms}
+const drawn:Record<number,Forms>={7:shaqabForms,8:palexpoForms}
 
 const {PI,cos,sin,max,min}=Math
 const steel=painted(0x1b1c1e,{rough:.55,wear:.05}),white=0xf4f2ec
@@ -71,7 +72,7 @@ function filling(k:Craft,site:number,p:Piece,w:number,F:number){
 // Blue canvas over a low frame, with water in it that a horse sees and does not touch.
 function tray(k:Craft,w:number,deep:number){
  const b=painted(0x1552c8,{wear:.2,rough:.5}),x=w-.02,z=.10+deep/2
- k.box(b,0,.012,z,2*x,.024,deep,{b:0});k.raw(M('glaze',0x2f86ee,{rough:.10,wear:0}),[-x+.05,.034,z+deep/2-.05,x-.05,.034,z+deep/2-.05,x-.05,.034,z-deep/2+.05,-x+.05,.034,z-deep/2+.05],[0,1,0,0,1,0,0,1,0,0,1,0],[0,1,2,0,2,3])
+ k.box(b,0,.012,z,2*x,.024,deep,{b:0});k.raw(painted(0x2f86ee,{rough:.08,wear:0}),[-x+.05,.034,z+deep/2-.05,x-.05,.034,z+deep/2-.05,x-.05,.034,z-deep/2+.05,-x+.05,.034,z-deep/2+.05],[0,1,0,0,1,0,0,1,0,0,1,0],[0,1,2,0,2,3])
  for(const s of [-1,1]){k.box(b,0,.03,z+s*(deep/2-.025),2*x,.06,.05);k.box(b,s*(x-.025),.03,z,.05,.06,deep-.1)}
 }
 // House ferns in black pots, as the florist lends them out by the hundred. Two pots grow into each other, and nobody
