@@ -35,7 +35,9 @@ const plots:Record<string,Turf>={
  rome:      {...row([.090,.148,.050],[.116,.170,.060],.08,.20,.16,.20,.10,.36),round:[33,-71,27.98]},
  hickstead: row([.094,.178,.049],[.132,.204,.056],.10,.17,.22,.22,.10,.50),
  // Old turf of a racecourse on chalk. What is worn goes to straw and white dust, not to mud (light/lawn.ts dyes it dry).
- chantilly: {...row([.088,.156,.056],[.136,.182,.077],.16,.12,.24,.30,.08,.46),earth:[1.05,1.85,1.35]},
+ // It is ridden on in the middle of July: in the median of 117 photographs red stands level with green (0.98),
+ // straw with green in the hollows.
+ chantilly: {...row([.122,.166,.070],[.218,.212,.122],.44,.10,.20,.36,.06,.46),earth:[1.05,1.85,1.35]},
  labaule:   {...row([.088,.184,.032],[.150,.222,.050],.12,.12,.20,.26,.06,.24),earth:[1.02,1.75,1.10]},
  hamburg:   row([.102,.175,.048],[.143,.190,.052],.16,.16,.22,.27,.12,.70),
  stgallen:  row([.100,.198,.057],[.136,.216,.063],.12,.14,.16,.28,.10,.65),
