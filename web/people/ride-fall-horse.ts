@@ -7,7 +7,10 @@ export type Bones={trunk:Matrix4,neck:Matrix4,head:Matrix4}
 // Where it was so many ticks after the blow, in the world, for a point of the standing horse. False for a tick that has not come yet.
 export type Mount={was(tick:number,to:Bones):boolean}
 // Of the body, in the world. goes and turns: what one tick does to a place and to a turn.
-export type Sits={body:Body,goes:(p:Vector3)=>Vector3,turns:Quaternion}
+// own: does his horse slide away and meet nothing, then he is where he was and each piece of him goes on as it went, whatever the back does. push: the speed at which he then gets away from it.
+export type Sits={body:Body,goes:(p:Vector3)=>Vector3,turns:Quaternion,own?:readonly Goes[],push?:Vector3}
+// Of one piece of him, metres and radians a second.
+export type Goes={goes:Vector3,turns:Vector3}
 // The blow takes a seventh of the horse's speed (falls.ts) and none of his, and he throws himself to the side on which it does not come down.
 const kept=.16,aside=.9
 // So many metres further from it does he roll while it turns over, from one second after the blow to the other.
@@ -18,12 +21,12 @@ const solid:readonly (readonly [keyof Bones,P,P,number])[]=[['trunk',[-.50,1.22,
 const bones=():Bones=>({trunk:new Matrix4(),neck:new Matrix4(),head:new Matrix4()}),now=bones(),next=bones(),TICK=1/120
 // back: the back that he sits on in this picture, in the world. half: of the way between his hips.
 // start: how fast it went, where to, and to which side he falls.
-export function satOn(horse:Mount,from:Seated,back:Matrix4,half:number,start:{speed:number,yaw:number,side:number}):Sits|undefined{
+export function satOn(horse:Mount,from:Seated,back:Matrix4,half:number,start:{speed:number,yaw:number,side:number},own?:readonly Goes[]):Sits|undefined{
  if(!horse.was(0,now)||!horse.was(1,next))return
- const to=now.trunk.clone().multiply(back.clone().invert()),q=new Quaternion().setFromRotationMatrix(to),on=next.trunk.clone().multiply(now.trunk.clone().invert())
+ const to=own?new Matrix4():now.trunk.clone().multiply(back.clone().invert()),q=new Quaternion().setFromRotationMatrix(to),on=next.trunk.clone().multiply(now.trunk.clone().invert())
  const p=(v:Vector3)=>v.clone().applyMatrix4(to),r=(o:Quaternion)=>q.clone().multiply(o),turn=r(from.turn),hip=p(from.hip)
- const more=new Vector3(kept*start.speed,0,aside*start.side).applyAxisAngle(new Vector3(0,1,0),start.yaw).multiplyScalar(TICK)
- return {goes:v=>v.clone().applyMatrix4(on).add(more),turns:new Quaternion().setFromRotationMatrix(on),
+ const more=new Vector3(own?0:kept*start.speed,0,aside*start.side).applyAxisAngle(new Vector3(0,1,0),start.yaw)
+ return {own,push:own&&more,goes:v=>v.clone().applyMatrix4(on).addScaledVector(more,TICK),turns:new Quaternion().setFromRotationMatrix(on),
   body:{hip,turn,chest:from.chest,face:r(from.face),head:p(from.head),shoulders:from.shoulders.map(p),elbows:from.elbows.map(p),wrists:from.wrists.map(p),hands:from.hands.map(r),
    hips:[-1,1].map(o=>new Vector3(0,0,half*o).applyQuaternion(turn).add(hip)),knees:from.knees.map(p),ankles:from.ankles.map(p),feet:from.feet.map(r)}}
 }

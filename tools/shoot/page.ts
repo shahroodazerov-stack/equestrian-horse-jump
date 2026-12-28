@@ -13,6 +13,7 @@ import {hang} from '../../web/wardrobe'
 import {nearSettled} from '../../web/near-trees'
 import {prizeFace} from '../../web/faces/prize'
 import {hymnFace} from '../../web/faces/close-up'
+import {loadEngine} from '../../web/engine/engine'
 import {loadRider} from '../../web/rider'
 import {kitOf} from '../../web/people/ride-rivals'
 import {castFor} from '../../web/faces/rival'
@@ -41,7 +42,7 @@ import {tellOf} from '../../web/people/feature'
 const countryOf=(site:number)=>site>=300?stretches[site-300]:trails[site-200]
 
 type Eye={v:number[],world?:boolean,gate?:boolean,title?:boolean}
-export type Ask={scene?:string[],prize?:number[],who?:number,rival?:string[],course?:string,hour?:number[],round?:boolean,calm?:boolean,weather?:number[],turn?:number[],feel?:number[],saved?:any,rider?:string[],site:number,tick:number,cam:number,night:boolean,evening:boolean,mount:number,eye?:Eye,near?:number[],ring?:number,title?:boolean,before?:boolean,at?:number[],home?:number[],herd?:number[],flock?:number[],done?:number,crop?:string|number[]}
+export type Ask={falls?:number,scene?:string[],prize?:number[],who?:number,rival?:string[],course?:string,hour?:number[],round?:boolean,calm?:boolean,weather?:number[],turn?:number[],feel?:number[],saved?:any,rider?:string[],site:number,tick:number,cam:number,night:boolean,evening:boolean,mount:number,eye?:Eye,near?:number[],ring?:number,title?:boolean,before?:boolean,at?:number[],home?:number[],herd?:number[],flock?:number[],done?:number,crop?:string|number[]}
 export type Way={preset?:keyof typeof presets,frames:number,pace:number,low:boolean,rich:boolean,draft?:boolean,fresh?:boolean,look?:number[],yard?:unknown,crop?:string|number[],times?:number}
 
 // Later versions of the game keep one simulation for each age of a ride.
@@ -69,6 +70,8 @@ function slowest(r:any,settle:()=>void){
 
 export async function open(canvas:HTMLCanvasElement){
  // Lettering on boards waits for its typeface, or the first picture differs.
+ // The engine as the game has it.
+ await loadEngine()
  await Promise.all([600,700].map(w=>document.fonts.load(w+' 20px "Barlow Condensed"').catch(()=>[])))
  for(const [file,load] of Object.entries(added))try{await load()}catch(e){console.error(file.slice(6)+' is missing in this picture: '+(e as Error).message)}
  await loadEngine() // as the game does before it builds anything
@@ -222,7 +225,12 @@ export async function open(canvas:HTMLCanvasElement){
   view.optics.still=true
   view.reset();view.land.clear();run.restoreFooting(view.land.footing!.stepAt)
   view.land.board(s[26].toFixed(2),String(run.score),'GRE  124  ELENA VARDIS',run===court?'HALT AT X':'NEXT   '+s[24])
-  const go=()=>view.draw(s,1/120,s[0]/120,cam,!!calm,6.1,47,0,0,done??run.landingAt(s),false,false,run.prepared,run.leanAt(s),run.lookAt(),run.rec.version,run.travelAt(),run.shoesAt(),run.rails)
+  // He falls here, whatever this ride says. At the end of a ride that he has lost by a slip or a stumble it is that fall. What went before is drawn first, so that he falls with the speed of his legs.
+  if(ask.falls!==undefined&&own){
+   const at=s[0],index=s[24];for(const t of [at-2,at-1]){run.seek(t);view.actor.pose(run.s,t/120,0,Infinity,false,run.prepared,run.leanAt(run.s),run.lookAt(),run.rec.version,run.shoesAt())}
+   run.seek(at);s=run.s.slice();if(s[29]!==5)own.ride={...run.rec,events:[...run.rec.events.filter(e=>e.tick<=at),{type:14,tick:at,index,limb:3,value:0}]};s[29]=5
+  }
+  const go=()=>view.draw(s,1/120,s[0]/120+(ask.falls??0),cam,!!calm,6.1,47,0,0,done??run.landingAt(s),false,false,run.prepared,run.leanAt(s),run.lookAt(),run.rec.version,run.travelAt(),run.shoesAt(),run.rails)
   if(eye?.gate){
    const [n,ahead,up,side,fov,aim=.6]=eye.v,g=run.course.g[n%run.course.g.length],[u,v]=g.d
    const y=run===field?terrain(g.p[0],g.p[1]):run.course.mode===2?relief(run.course).height(g.p[0],g.p[1]):0
@@ -239,7 +247,7 @@ export async function open(canvas:HTMLCanvasElement){
   }
   const lens=eye&&new T.PerspectiveCamera(eye.v[6],innerWidth/innerHeight,.03,1800)
   if(eye?.title)lens!.setViewOffset(innerWidth,innerHeight,-innerWidth*(tall?.117:.191),tall?innerHeight*.248:0,innerWidth,innerHeight)
-  const end=run.s[0],still=at_||title
+  const end=run.s[0],still=at_||title||ask.falls!==undefined
   const aim=()=>{
    if(!eye||!lens)return
    const e=eye.v,o=(ask.saved||ask.feel?.[0]===30)&&from||s,fx=Math.sin(o[3]),fz=-Math.cos(o[3])

@@ -17,6 +17,13 @@
 #include "world/horse.h"
 #include "world/doors.h"
 #include "world/rider.h"
+// sim/ride37.cpp is this file with RIDE 37. What it does otherwise stands between #if RIDE>36.
+#ifndef RIDE
+#define RIDE 36
+#endif
+#if RIDE>36
+#include "world/saves.h"
+#endif
 #ifdef __EMSCRIPTEN__
 #define ABI extern "C" __attribute__((used,visibility("default")))
 #else
@@ -551,12 +558,25 @@ float firm(){return (.45f+.55f*ease(.05f,.65f,s.seat))*(s.irons==3?.75f:s.irons>
 // more spring in the canter, more room in the turns, more courage and a little more
 // height. One bad fence takes most of it away. Nothing shows it but the horse.
 void upset(float keeps){s.flow*=keeps;}
+#if RIDE>36
+// Whether he finds his feet is up to them: world/saves.h. How hard a stumble of the hardest kind is there: newton seconds
+// against the leg, and how fast his nose goes down; and what studs add to the friction.
+static float hard[3]={56,1.8f,.1f};
+float slope();
+void trips(int limb,float back,float dives,float slides){
+ if(s.down>0||s.status||s.speed<2.5f||saves::open())return;
+ saves::trips({s.speed,s.turn,slope(),s.phase,int(s.surface),w.wet,hard[2]*settings[35],back,dives,0,slides,int(s.gait),int(s.lead),limb});
+}
+#endif
 void stumble(float how,int limb,int cause){
  upset(.35f);
  emit(Stumble,-1,how,limb,-1,0,0,cause);
  s.balance=max(.12f,s.balance-.35f*how);s.imp*=1-.35f*how;w.turned=how; // see ride() for the pace it costs
  bump(-.15f*how,-.19f*how,0,.34f+.5f*how);
  shake(tune.seatTrip*how,cause,0);
+#if RIDE>36
+ trips(limb,hard[0]*how,hard[1]*how,0);
+#endif
 }
 
 void tell();
@@ -997,6 +1017,9 @@ void slip(int i){
  s.balance=max(.12f,s.balance-.22f*how);w.turned=max(w.turned,.35f*how);s.imp*=1-.2f*how;
  bump(-.02f-.07f*how,.02f+.06f*how,(.03f+.11f*how)*w.slipSide,.42f);
  shake(tune.seatTrip*.6f*how,Ground,w.slipSide);
+#if RIDE>36
+ trips(i,0,0,.12f+.08f*how); // as long as in slither()
+#endif
 }
 void slither(float dx,float dz){
  s.slid=0;s.slider=-1;
@@ -1326,7 +1349,7 @@ Bob bob(float phase){
 }
 
 // ---- Calls from the page -------------------------------------------------
-ABI int sim_create(){return 36;}
+ABI int sim_create(){return RIDE;}
 ABI void sim_destroy(){world={};n=0;}
 ABI float* sim_config(){return settings;}
 ABI Gate* sim_course(){return loadbuf;}
@@ -1366,7 +1389,22 @@ ABI short* sim_hangs(){return hangs[0];}
 ABI int sim_rises_room(){return sizeof rises/sizeof*rises;}
 ABI Thing* sim_things(){return things;}
 ABI int sim_things_room(){return sizeof things/sizeof*things;}
+#if RIDE>36
+// Behind the fences lies he who looks for his feet, and last of all how long that is.
+ABI int sim_snapshot(){
+ (World&)copybuf=world;unsigned char*at=copybuf.fences+doors::keep(copybuf.fences);
+ const int k=saves::keep(at);memcpy(at+k,&k,4);return int(at+k+4-(unsigned char*)&copybuf);
+}
+static bool finds(int bytes){
+ const unsigned char*from=(const unsigned char*)&copybuf+bytes;int k;memcpy(&k,from-4,4);
+ if(k<4||k>saves::most()||from-4-k<copybuf.fences)return false;
+ saves::back(from-4-k);return true;
+}
+ABI float* sim_hard(){return hard;} // for the scripts that weigh it
+ABI const void* sim_footing(){return saves::shown();} // `Shown` in world/saves.h
+#else
 ABI int sim_snapshot(){(World&)copybuf=world;return int(copybuf.fences-(unsigned char*)&copybuf)+doors::keep(copybuf.fences);}
+#endif
 // What the page draws of the fence at place 0 or 1, right after a step. See `Shown` in engine/physics/fence/course.h.
 ABI const void* sim_shown(int place){return doors::shown(place);}
 // Once the rider is off, the page keeps a second ride beside this one, in which he falls onto the fences with his weight. Nothing of
@@ -1383,17 +1421,20 @@ ABI int sim_restore(int bytes){
  if(bytes<copybuf.fences-(unsigned char*)&copybuf||copybuf.hash!=settings[8]||copybuf.active>=n||copybuf.active< -1||copybuf.slot<0||copybuf.slot>1||
   !(c.next<=n&&c.next>=1&&c.gait>=0&&c.gait<=4)||(c.air>=0&&copybuf.active<0))return 0;
  for(int i=0;i<192;i++)if(!std::isfinite(((float*)&c)[i]))return 0;
+#if RIDE>36
+ if(!finds(bytes))return 0;
+#endif
  world=copybuf;doors::back(copybuf.fences);count=0;for(int i=0;i<n;i++)gates[i].depth=spreads[i];if(w.active>=0)gates[w.active].depth=w.cut;return 1;
 }
 ABI int sim_load_course(int len,int version){
- if(len<2||len>64||version!=36)return 0;
+ if(len<2||len>64||version!=RIDE)return 0;
  for(int i=0;i<len;i++){
   const Gate&g=loadbuf[i];
   for(int j=0;j<12;j++)if(!std::isfinite(((float*)&g)[j]))return 0;
   if(fabsf(g.dx*g.dx+g.dv*g.dv-1)>.003||g.width<=0||g.h<0||g.h>2.4f||g.kind<0||g.kind>7)return 0;
  }
  for(float x:settings)if(!std::isfinite(x))return 0;
- if(settings[9]!=36)return 0;
+ if(settings[9]!=RIDE)return 0;
  if(settings[3]<0||settings[3]>4||!(settings[4]==0||settings[4]==2||settings[4]==3))return 0;
  for(int i=10;i<20;i++)if(settings[i]<0||settings[i]>1)return 0;
  const bool placed=settings[27]>0||settings[28]>0;
@@ -1406,6 +1447,10 @@ ABI int sim_load_course(int len,int version){
  for(int i=0;i<stood;i++){Thing&o=things[i];if(!std::isfinite(o.u+o.v+o.r)||o.r<=0||o.r>8)return 0;o.met=0;}
  for(int i=0;i<len;i++)if(!(fabsf(corners[i])<=1&&fabsf(known[i])<=1))return 0;
  n=len;memcpy(gates,loadbuf,len*sizeof(Gate));world={};input={};count=0;memset(hangs,0,sizeof hangs);doors::clear();if(doors::most()>(int)sizeof copybuf.fences)return 0;
+#if RIDE>36
+ saves::clear();if(doors::most()+saves::most()+4>(int)sizeof copybuf.fences)return 0;
+#endif
+
  memcpy(&w.t,settings+10,sizeof(Traits));
  w.hash=settings[8];w.grip=settings[18];w.deep=settings[19];w.seed=settings[20];
  s.u=settings[0];s.v=settings[1];s.yaw=settings[2];s.gait=s.target=settings[3];s.before=min(3.f,s.gait);s.changed=9;s.mode=settings[4];s.limit=settings[5];
@@ -2502,6 +2547,15 @@ ABI int sim_step(){
 
 s.reach=s.air<0?0:wave(s.air);
  feet();
+#if RIDE>36
+ // The horse who has only his legs to stand on. What he loses of his pace the ride loses with him, and if he goes down, that is it.
+ if((s.air>=0||s.down>0)&&!s.status)saves::clear();
+ if(saves::open()&&!s.status){
+  const saves::Goes g=saves::step(s.speed,s.turn);
+  if(g.ends==saves::Fell){emit(HorseFall,-1);end(5,s.tick);}
+  else if(g.pace+.1f<s.speed){s.speed=max(1.5f,follow(s.speed,g.pace+.1f,7));if(w.carried)w.body.speed=min(w.body.speed,s.speed);}
+ }
+#endif
  // Feet are measured in the air, and after a landing on top of the fence
  // until the hind feet have passed it too.
  if((s.air>=0||w.jumped)&&!s.status){

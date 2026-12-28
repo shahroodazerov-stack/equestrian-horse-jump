@@ -237,6 +237,21 @@ void Person::step() {
       const f32 l = length(to);
       w.pushed[i].w += l > help_[i].most ? to * (help_[i].most / l) : to;
     }
+    for (int k = 0; k < grips; k++) {
+      const Grip& g = grip[k];
+      const u32 link = u32(g.part);
+      const Vec3 p = pointOn(w, link, g.on + middle_[g.part]), off = g.to + g.goes * (h * f32(n)) - p, slow = g.goes - speedAt(w, link, p);
+      Vec3 f = off * g.stiff + slow * g.damp;
+      if (g.rope > 0) {
+        const f32 l = length(off);
+        if (l <= g.rope) continue;
+        const Vec3 way = off / l;
+        f = way * max(0.f, (l - g.rope) * g.stiff + dot(slow, way) * g.damp);
+      }
+      if (const f32 down = dot(f, up); down < 0) f -= up * (down * (1 - g.lifts));
+      const f32 l = length(f);
+      push(w, link, p, l > g.most ? f * (g.most / l) : f);
+    }
     if (brace_ > 0) {
       const Vec3 v = w.moves[0].v, on = (v - up * dot(v, up)) * -900.f;
       const f32 l = length(on);
@@ -310,7 +325,8 @@ void Person::step() {
     }
     for (int k = 0; k < bars; k++) bar[k].go(h);
   }
-  for (int k = 0; k < bars; k++) if (weight[k] > 0) bar[k].where = bar[k].where / weight[k];
+  for (int k = 0; k < bars; k++)
+    if (weight[k] > 0) bar[k].where = bar[k].where / weight[k];
   // Trunk and head feel a blow, a hand doesn't knock the wind out of anybody.
   f32 hard = 0;
   for (int i = 0; i <= kHead; i++) hard = max(hard, blow[i] - .35f);

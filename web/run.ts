@@ -15,6 +15,7 @@ import {builtOf,floorsOf} from './physics/over'
 import {potsOf} from './arena/fence-pots'
 import {hangsOf} from './nature/fence-names'
 import {Crash} from './ride/crash'
+import type {Footed} from './ride/footing'
 import {Core,coreVersion,ownBody,plainTack,solidGround,engineFences,type Tack,type Things} from './ride/core'
 import {court,followTest} from './ride/court'
 import {LATER} from './jump/landing'
@@ -103,6 +104,13 @@ export class Run{
  readonly rails:Rails
  // How he comes down in a fence.
  crash?:Crash
+ // He has stumbled or slipped and looks for his feet: horse/falls.ts draws it.
+ private footed?:Footed
+ get footing():Footed|undefined{
+  const s=this.s;if(this.footed?.tick===s[0])return this.footed
+  const now=this.sim instanceof Core?this.sim.footing():undefined
+  return this.footed=now&&{tick:s[0],now,was:this.footed?.tick===s[0]-1?this.footed.now:undefined,x:s[1],y:s[33],v:s[2],yaw:s[3]}
+ }
  // What the hoofs have done to the ground so far, see physics/ground.ts.
  readonly ground:Footing
  // The water around the horse, see physics/water.ts.
@@ -365,6 +373,7 @@ export class Run{
    if(!this.crash?.holds(s))this.crash=new Crash(this.sim,this.rails,this.course,s,(x,v)=>this.course.mode===2?terrain(x,v):0)
    this.crash.note(s)
   }else this.crash=this.crash&&s[0]<this.crash.tick?this.crash:undefined
+  void this.footing
   if(!this.crash?.leads||s[0]<this.crash.tick)this.rails.step(s,this.sim instanceof Core?this.sim.shown():undefined)
   this.ground.step(s);this.water.step(s);this.brush.step(s)
   plantStep(this.plant,mask,s[15],s[3]-heading,s)

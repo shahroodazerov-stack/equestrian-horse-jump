@@ -3,12 +3,14 @@ import {logCosts} from '../../nature/fence-names'
 import {atHome} from '../../../content/home'
 import {schoolmaster,traitsOf} from '../../../content/horses'
 import {neutral} from '../../../content/horse'
-import {Happens,St,unpackAssists} from '../../../content/ride-events'
+import {Ends,Happens,St,unpackAssists} from '../../../content/ride-events'
 import {between} from '../pace'
 import {bestKey,type Ride} from '../../vault'
 import {segment} from '../../../content/field'
 import {challenge} from '../../../content/pace'
 import {label,type Course} from '../../../content/courses'
+import {engine} from '../../engine/engine'
+import {standing,watched} from '../../horse/falls'
 import {heaveOf,palmOf,puffOf} from '../../horse/reactions'
 import {won} from '../../ride/brave'
 import {award,type Award} from '../../awards'
@@ -270,6 +272,11 @@ export function endRide(retired=false){
   page('bow','results')
   ui.innerHTML=`<div class="bow">${btn('sheet',tr`View marks`)}</div>`
   app.bowStart=performance.now();app.lastView=0
+ }else if(!retired&&r.status===Ends.Unsafe&&engine()&&!app.cfg.reduced){
+  // He has gone over a fixed fence. The ride is at its end, he is not: horse/falls.ts.
+  page('bow','results')
+  ui.innerHTML=`<div class="bow">${btn('sheet',tr`Continue`)}</div>`
+  app.bowStart=performance.now();app.lastView=0
  }else if(!retired&&rideAway())verdict()
  else if(!retired&&televised())finish()
  else results()
@@ -366,12 +373,15 @@ on('line',()=>{app.run.follow=!app.run.follow;if(app.screen==='pause')resume();n
 on('omit',()=>{resume();input.queue|=128})
 onScreen('riding',{open:resume})
 onScreen('pause',{open:()=>pause()})
+let upSince=0
 onScreen('bow',{frame(now,dt){
- const elapsed=(now-app.bowStart)*.001
- if(elapsed>=1.65)results()
+ const elapsed=(now-app.bowStart)*.001,fell=app.run.s[29]===Ends.Unsafe
+ // Until he stands, and a breath longer.
+ if(fell&&standing(app.view.actor.way.falling))upSince||=now;else upSince=0
+ if(elapsed>=(fell?watched:1.65)||upSince&&now-upSince>1400)results()
  else if(!app.lastView||now-app.lastView>(app.view.software?110:16)){
   const t=app.run.s[0]
-  app.view.draw(app.run.s,dt,t/120+elapsed,app.cam,true,app.cfg.dist,app.cfg.fov,saluteAt(t+elapsed*120,t),0,app.run.sinceTouchdown(),false,false,app.run.prepared,app.run.leanAt(),app.run.lookAt(),app.run.rec.version,app.run.travelAt(),app.run.shoesAt(),app.run.rails)
+  app.view.draw(app.run.s,dt,t/120+elapsed,app.cam,true,app.cfg.dist,app.cfg.fov,fell?0:saluteAt(t+elapsed*120,t),0,app.run.sinceTouchdown(),false,false,app.run.prepared,app.run.leanAt(),app.run.lookAt(),app.run.rec.version,app.run.travelAt(),app.run.shoesAt(),app.run.rails)
   app.lastView=now
  }
 }})

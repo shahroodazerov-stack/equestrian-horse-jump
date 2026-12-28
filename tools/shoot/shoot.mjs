@@ -48,6 +48,7 @@
 //                    the prize-giving, and after another comma the seconds since the winner waved to the stand on the lap of honour
 //                    (99: not yet), then the seconds at which the winner is called and the name is out, then hymn or lap where it is that
 //   ring=n   the nth championship course  title  the picture of the home screen
+//   falls=n  he falls at this moment over the fence that he is at, seen n seconds later (web/horse/falls.ts)
 //   done=n   the crowd n seconds after a clear round, or after the one of ride= with its rails
 //   ride=FILE   a saved ride in a file of its own, as it lies in a save. After a fall eye= is
 //                  counted from where the horse was when the rider came off

@@ -11,6 +11,7 @@ const root=join(dirname(fileURLToPath(import.meta.url)),'..'),notes=join(root,'s
 export const engines={
  ride31:['sim/ride31.cpp','tools/compile-ride31.sh'],
  ride36:['sim/ride36.cpp','tools/compile-ride36.sh'],
+ ride37:['sim/ride37.cpp','tools/compile-ride37.sh'],
  world:['sim/world/world.cpp','tools/compile-world.sh'],
  engine:['engine/','tools/compile-engine.sh']
 }
@@ -18,6 +19,8 @@ export const engines={
 const inEngine=(at='engine')=>readdirSync(join(root,at),{withFileTypes:true}).flatMap(f=>f.isDirectory()?/^(out|tests|bench|tools)$/.test(f.name)?[]:inEngine(at+'/'+f.name):/\.(h|inl|cpp|cmake)$|^CMakeLists\.txt$/.test(f.name)?[at+'/'+f.name]:[])
 // What a riding with the engine's fences is linked with, as in tools/compile-doors.sh.
 export const doors=['sim/world/doors.cpp',...['core/src/scalar','core/src/hash',...['course','fence','world','solver','closest','manifold','hollow','shape','tree','still'].map(f=>'physics/src/'+f)].map(f=>`engine/${f}.cpp`)]
+// And from riding 37 on with the horse of the engine, as in tools/compile-saves.sh.
+export const saves=['sim/world/saves.cpp',...['core/src/math',...['anatomy','body','fall','gait','leap','moves','reach','rider','rig','saves','spread','treads','tree'].map(f=>'horse/src/'+f),...['bed','hoof','soil','sole'].map(f=>'physics/src/'+f)].map(f=>`engine/${f}.cpp`)]
 // The file and everything that it includes from the repository, each one once.
 export function sourcesOf(file,all=new Set()){
  if(all.has(file))return all
@@ -34,7 +37,7 @@ const sum=bytes=>createHash('sha256').update(bytes).digest('hex').slice(0,16)
 const outOf=name=>name==='engine'?['engine.wasm','engine-threads.wasm','engine-threads.js']:[name+'.wasm']
 export function stateOf(name){
  const [source,script]=engines[name],h=createHash('sha256')
- for(const file of [...new Set([...source==='engine/'?inEngine():sourcesOf(source),...name==='ride36'?['tools/compile-doors.sh',...doors.flatMap(f=>[...sourcesOf(f)])]:[],script])].sort())h.update(file+'\0').update(readFileSync(join(root,file))).update('\0')
+ for(const file of [...new Set([...source==='engine/'?inEngine():sourcesOf(source),...name==='ride36'||name==='ride37'?['tools/compile-doors.sh',...doors.flatMap(f=>[...sourcesOf(f)])]:[],...name==='ride37'?['tools/compile-saves.sh',...saves.flatMap(f=>[...sourcesOf(f)])]:[],script])].sort())h.update(file+'\0').update(readFileSync(join(root,file))).update('\0')
  return {from:h.digest('hex').slice(0,16),wasm:sum(Buffer.concat(outOf(name).map(f=>readFileSync(join(root,'public',f)))))}
 }
 export function stale(){

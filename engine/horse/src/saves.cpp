@@ -1,0 +1,58 @@
+#include "horse/saves.h"
+#include "mind.h"
+
+namespace eq::horse {
+namespace {
+constexpr f32 kLeans = .25f;    // of his weight to a side at the most: nobody can keep his feet in a tighter turn, so he goes wide
+constexpr f32 kLeast = .7f, kLongest = 3, kCalm = .35f;   // s: before that nobody can tell, after that he has it, and so long he has to go well
+void plane(const void* self, f32, f32 z, Turf& t) {
+  const Save& s = *static_cast<const Save*>(self);
+  t.height = -s.slope * z, t.normal = normalize(Vec3{0, 1, s.slope});
+}
+Order orderOf(Gait gait, f32 speed, f32 turn, f32 slope, f32 phase, i32 lead) {
+  Order o;
+  const f32 most = kLeans * kGravity / max(speed, 1.f);
+  turn = clamp(turn, -most, most);
+  o.wish.gait = gait, o.wish.speed = speed, o.wish.lead = lead, o.turn = turn, o.slope = slope, o.phase = phase;
+  o.wish.run = gait == Gait::Gallop ? clamp((speed - 7) / 6, 0.f, 1.f) : 0.f;
+  return o;
+}
+}  // namespace
+
+void trips(Room& room, Save& s, const Anatomy& a, const Blow& blow) {
+  s = {};
+  s.treads.lies(blow.on, blow.wet), s.treads.studs = blow.studs, s.treads.slick[blow.leg] = blow.slides, s.slope = blow.slope, s.back = blow.back, s.leg = blow.leg, s.lead = blow.lead, s.ends = Ends::Open;
+  enter(room, s.body, a, orderOf(blow.gait, blow.speed, blow.turn, blow.slope, blow.phase, blow.lead), 0, 0, s.treads.under({plane, &s, {}}));
+  State& is = s.body.state;
+  const Vec3 spin = rotate(is.q, Vec3{1, 0, 0} * -blow.dives + Vec3{0, 0, -1} * blow.tips);
+  for (int k = 0; k < 3; k++) is.speed[3 + k] += spin[k];
+  s.pace = blow.speed;
+}
+
+Ends saves(Room& room, Save& s, const Anatomy& a, const Goes& goes, f32 dt) {
+  if (s.ends != Ends::Open) return s.ends;
+  Body& b = s.body;
+  s.t += dt;
+  Order o = orderOf(b.gait, goes.speed, goes.turn, s.slope * cos(s.yaw), -1, s.lead);
+  o.yaw = s.yaw += o.turn * dt;
+  const Hoof& h = b.hoof[s.leg];
+  if (s.back > 0 && !h.down && h.since > .04f) o.knock[s.leg] = facing(s.yaw).on * -s.back, s.back = 0;
+  step(room, b, a, o, s.treads.under({plane, &s, {}}), dt);
+  if (h.down) s.treads.slick[s.leg] = max(s.treads.slick[s.leg] - dt, 0.f);
+  const State& is = b.state;
+  const Vec3 up = rotate(is.q, {0, 1, 0}), on = rotate(is.q, {0, 0, -1});
+  s.pace = lerp(s.pace, length(Vec3{is.speed[0], 0, is.speed[2]}), min(1.f, 6 * dt));
+  if (b.fall.part != Feet::On) return s.ends = Ends::Fell;
+  const bool well = up.y > .95f && abs(on.y - s.slope) < .24f && is.p.y + s.slope * is.p.z > .84f * a.height && s.back <= 0;
+  s.calm = well ? s.calm + dt : 0;
+  if (s.ebbs > 0 || (s.t > kLeast && s.calm > kCalm) || s.t > kLongest) s.ebbs += dt;
+  if (s.ebbs > kEbbs) s.ends = Ends::Saved;
+  return s.ends;
+}
+f32 seen(const Save& s) {
+  if (s.ends != Ends::Open) return s.ends == Ends::Fell ? 1.f : 0.f;
+  // Over a quarter of a second, and with no jerk at either end: what lies between the two is thrown across in that time.
+  const f32 u = clamp(s.t / .36f, 0.f, 1.f);
+  return u * u * u * (10 - u * (15 - 6 * u)) * (1 - smoothstep(0.f, kEbbs, s.ebbs));
+}
+}  // namespace eq::horse

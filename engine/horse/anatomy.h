@@ -10,6 +10,7 @@
 // compliance in the forelimb of the horse", J. Exp. Biol. 206 (2003). Only the summaries were at
 // hand, so single values are estimates within them. Lengths are measured from side views.
 #pragma once
+#include "horse/habits.h"
 #include "horse/tree.h"
 
 namespace eq::horse {
@@ -36,12 +37,27 @@ struct Limb {
   Vec3 toe, heel;              // of the sole, seen from the coffin joint
   f32 stands;                  // height of the hip or blade above the ground when he stands
 };
+// Where his hide comes to the ground when he is not on his feet: a ball under the skin.
+struct Spot {
+  Vec3 at;                     // on its link
+  f32 round;                   // m
+  u8 link;
+};
+inline constexpr u32 kSpots = 32;
 struct Anatomy {
   Model model;
+  Habits habits;
+  Galloping gallop;
+  Jumping jumping;
+  Rolling rolling;
+  Rising rising;
   Limb leg[kLegs];
+  Spot spot[kSpots];
+  u32 spots = 0;
   Range range[kMaxDofs];
   f32 fetlock[2][3];           // N m, N m/rad, N m/rad2 of the long sinews: hind, fore
   f32 height;                  // of the root above the ground when he stands
+  Vec3 bind[kMaxLinks];        // where each link begins as he stands, from the ground under his middle
   Vec3 centre;                 // of all the weight, from the root, standing
   Vec3 saddle;                 // the deepest point of the seat, on the chest
   Vec3 mouth;                  // where the bit lies, on the head

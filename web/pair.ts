@@ -67,6 +67,7 @@ import {plume} from './tail'
 import {ownTail} from './horse/tail-strands'
 import {balance} from './equitation'
 import {placeLeg,yieldPastern,arrivalSpeed,receivingAngle} from './limb'
+import {Falls} from './horse/falls'
 import {groundAt,terrain,type Course} from '../content/courses'
 import {standOn} from './wild-relief'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
@@ -158,6 +159,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  // knows the ride and the horse and fills it in before every pose. Left alone it is a
  // good jump of one of the six, with nothing on its mind.
  const way:Way={form:good,manner:styles[mount]??plain,mood:calm,back:{rise:0,push:0,roll:0,side:0,turn:0,across:0,tilt:0}}
+ const falls=field&&mode!==1?new Falls(field):undefined
  root.userData.way=way;root.userData.build=build_;meet(way,field)
  function pose(s:Float32Array,clock=s[0]/120,salute=0,touchdown=Infinity,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0},revision=currentRevision,shoes?:Shoes){
   way.follow?.(s,revision,clock)
@@ -603,7 +605,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    if(!fore&&held){const h=tucks(held,toe.x,side*s[8]>0);flex=Math.min(flex,9*Math.max(0,toe.y));toe.x+=h.ahead;toe.y+=h.up-toe.y*h.share;flex=flex*(1-h.share)+2.6*h.up}
    flex*=1+mood.curl[i]
    // Thrown out behind him in a buck: up as the quarters go up, and back only once it is clear of the ground.
-   if(!fore&&revision>=34&&mood.kick[i/2]>0){const k=mood.kick[i/2];toe.y+=.60*k;toe.x+=(-1.36-toe.x)*.85*k*k;flex+=.55*k*(1-.6*k)}
+   if(!fore&&revision>=34&&mood.kick[i/2]>0){const k=mood.kick[i/2];if(revision<37){toe.y+=.60*k;toe.x+=(-1.36-toe.x)*.85*k*k;flex+=.55*k*(1-.6*k)}else{const far=k*k*(3-2*k);toe.y+=(1.02-toe.y)*far;toe.x+=(-1.78-toe.x)*far;flex=flex*(1-far)+1.1*k*(1-far)}}
    // Standing at ease a hind foot is put down on its toe, a little forward (life.ts).
    const rest=fore?0:mood.rest[i/2]*(1-active)
    if(rest){flex+=.62*rest;toe.x+=.055*rest;toe.y+=.075*sin(flex)+.12*rest*(1-rest)}
@@ -690,6 +692,10 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   }
   const exerts:Effort={phase:s[7],rate:s[10],speed,lead:changeOf(s,revision).led??s[8],gaits:stride,changed:way.changed??Infinity,on:active*astride,since:air?fly*s[43]:s[43]+landing,until:air?(1-fly)*s[43]:-landing,
    push:shove,size:(s[43]-.45)/.4,ready:Math.min(s[36],prepared),grade,brake:clip(heldBack(speed,s[5])+.35*col),turn,held:mood.neck,rein:revision<25?undefined:[s[157],s[158]]}
+  // Over a fixed fence he falls by his own weight: horse/falls.ts.
+  const falling=way.falling=falls?.pose(s,t,way.told?.events??[],way.footed,{trunk:spine,hips:hind,neck:neckM,head:headM,limbs:limbsNow,shoulders},root)
+  way.body=falling?1:falls?.finds??0;way.fell=falling&&falls
+  if(falling||falls?.finds){chest.copy(spine);move(body,spine);move(head,headM);feet.forEach((f,i)=>move(f,limbsNow[i][3]))}
   flesh(spine,hind,neckM,headM,limbsNow,shoulders,{breath:breath*(1+(revision<26?.55:.95)*mood.heave)-.7*mood.puff-1.1*mood.twitch,jaw:.02+.05*lipMotion+.13*mood.jaw,flare,blink:clip(focus.close+mood.lid,-.25),ears,
    work:[0,2].map(i=>active*pushing(s[48+4*i],s[49+4*i],speed))},chest,form.arch,mood.crest,neckOf(exerts,necks))
   // How hard each muscle works and what shakes with the blows (muscles.ts), for the coat.
