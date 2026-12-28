@@ -44,7 +44,7 @@ export const florists:Florist[]=[
  row('spruce','heather','gentian','edelweiss','fern','crate',0xa5835a,['violet','white'],.82,1.12), // St. Gallen: carried down from the alp
  row('lime','hydrangea','mum','petunia','hosta','glaze',0x27509a,['orange','white'],.84,1.2),       // Rotterdam: orange, of course, in delft blue
  row('plume','rose','heather','thrift','thistle','crate',0xbcb4a6,['pink','white'],.90,1.14),       // Falsterbo: beach roses, sea holly, boards that came ashore
- row('holly','azalea','petunia','mum','fern','glaze',0x6d6257,['rose','yellow'],.84,1.18),            // Wellington: big ferns that never see frost, magenta azaleas, yellow at the last fence
+ row('cypress','laurel','hydrangea','mum','fern','glaze',0x2b2e2c,['white','yellow'],.84,1.18),      // Wellington: big ferns that never see frost, small junipers, white hydrangeas and yellow chrysanthemums in black pots
  row('holly','hydrangea','geranium','geranium','fern','glaze',0x23272b,['blue','pink'],.84,1.20),         // Miami Beach: round pots of sword fern, and between them blue hydrangeas and pink geraniums, as the tour buys them in April
  row('cypress','hydrangea','mum','mum','fern','glaze',0x2a2d2b,['rose','yellow'],.80,1.14),              // New York: pots of chrysanthemums in magenta and yellow, small cones and ferns, as the tour buys them in September
  row('cypress','geranium','mum','mum','fern','crate',0x3a322b,['yellow','red'],.84,1.16),            // Mexico City: small cypresses, sword fern, sunflower yellow and red begonias in crates, as on the tour's fences in April

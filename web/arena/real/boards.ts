@@ -30,13 +30,15 @@ export function boards(k:Works,f:Floor,p:Boards){
  }
 }
 // A band of diodes along the rail: cabinets of a metre, one picture that repeats every `span` metres.
-export function band(k:Works,f:Floor,p:Run&{h:number,y?:number,out?:number,span:number,gain?:number,draw:(c:CanvasRenderingContext2D,w:number,h:number)=>void}){
+// `behind` is what is printed for the people who walk along outside, on panels that hang on the fence there.
+export function band(k:Works,f:Floor,p:Run&{h:number,y?:number,out?:number,span:number,gain?:number,behind?:(i:number)=>number[],draw:(c:CanvasRenderingContext2D,w:number,h:number)=>void}){
  const {b,low,stage:{root}}=k,y=p.y??.05,out=p.out??.12,P:number[]=[],N:number[]=[],U:number[]=[],dark=paint('fibre',0x17191b);let run=0
  for(const {a,b:c,long} of pieces(f,p)){
   const nx=a.out[0],nz=a.out[1],at=(t:number,v:number,o:number):P3=>[a.x+(c.x-a.x)*t+nx*o,y+v,a.z+(c.z-a.z)*t+nz*o],n=low?1:max(1,round(long))
   const A=at(0,0,out),B=at(1,0,out),C=at(1,p.h,out),D=at(0,p.h,out),u0=run/p.span,u1=(run+long)/p.span;for(const [q,u,v] of [[A,u0,0],[B,u1,0],[C,u1,1],[A,u0,0],[C,u1,1],[D,u0,1]] as const){P.push(...q);N.push(-nx,0,-nz);U.push(u,v)}run+=long
   b.quad(dark,at(1,0,out+.12),at(0,0,out+.12),at(0,p.h+.02,out+.12),at(1,p.h+.02,out+.12));b.quad(dark,at(0,p.h+.02,out-.015),at(1,p.h+.02,out-.015),at(1,p.h+.02,out+.12),at(0,p.h+.02,out+.12));b.quad(dark,at(0,-.05,out-.012),at(1,-.05,out-.012),at(1,.012,out-.012),at(0,.012,out-.012))
-  if(!low)for(let i=0;i<n;i++){const t=(i+.5)/n;b.bar(paint('zinc',0x9aa0a3),at(t,p.h*.75,out+.12),at(t,-.03,out+.6),.035,.035);b.bar(dark,at(i/n,0,out+.121),at(i/n,p.h,out+.121),.02,.01,false)}
+  if(p.behind){const m=max(1,round(long/3.05)),o=out+.58;for(let i=0;i<m;i++){const e=.02/long;k.print.quad(at((i+1)/m-e,.03,o),at(i/m+e,.03,o),at(i/m+e,p.h,o),at((i+1)/m-e,p.h,o),p.behind(i));b.quad(dark,at(i/m+e,.03,o-.01),at((i+1)/m-e,.03,o-.01),at((i+1)/m-e,p.h,o-.01),at(i/m+e,p.h,o-.01))}}
+  else if(!low)for(let i=0;i<n;i++){const t=(i+.5)/n;b.bar(paint('zinc',0x9aa0a3),at(t,p.h*.75,out+.12),at(t,-.03,out+.6),.035,.035);b.bar(dark,at(i/n,0,out+.121),at(i/n,p.h,out+.121),.02,.01,false)}
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2))
  const H=low?64:128,W=max(256,round(p.span/p.h*H/64)*64),map=canvasTexture(W,H,c=>p.draw(c,W,H));map.wrapS=T.RepeatWrapping;map.anisotropy=8

@@ -1,5 +1,6 @@
 // Palms, each one grown for its own place: the royal palms and sabals of Florida, the date palms that are lifted into
-// a ring in boxes, coconuts by the sea, the thick Canary palms of old avenues. A crown is built frond by frond in
+// a ring in boxes, coconuts by the sea, the thick Canary palms of old avenues, the fishtails that stand as a thicket in
+// the gardens of Rio, and with them the Norfolk Island pine, which is no palm but grows by rule as they do. A crown is built frond by frond in
 // the order in which a palm makes them, golden angle after golden angle: the youngest stand up in the middle, the
 // old ones hang and go brown. A leaflet is two triangles with an edge of its own, so nothing is cut out of a picture
 // and nothing has to be sorted. What stands further from the rider has fewer and wider leaflets.
@@ -15,8 +16,8 @@ import type {Stage} from './stage'
 
 const {PI,sin,cos,min,max,hypot,round,abs,sqrt,floor}=Math
 type V=[number,number,number]
-export type PalmKind='royal'|'date'|'canary'|'sabal'|'coconut'|'washington'
-export type Palm={kind:PalmKind,x:number,z:number,h:number,y?:number,size?:number,lean?:readonly [number,number],seed?:number,dark?:number}
+export type PalmKind='royal'|'date'|'canary'|'sabal'|'coconut'|'washington'|'fishtail'
+export type Palm={kind:PalmKind|'norfolk',x:number,z:number,h:number,y?:number,size?:number,lean?:readonly [number,number],seed?:number,dark?:number}
 type Kind={
  stem:readonly [number,number][],stemHue:readonly [number,number],scales?:number,ringed?:number
  shaft?:readonly [number,number,number],                       // length, radius and colour of the green sheath under a royal crown
@@ -25,13 +26,15 @@ type Kind={
  pairs:number,leaf:number,wide:number,ahead:number             // leaflets on a side, their length and width, and how far they lean to the tip, in degrees
  vee:number,loose:number,sag:number                            // how they stand to the rib, how much that differs, and how their tips hang
  hue:readonly [number,number],old:number,dead:number,rib:number,fan?:readonly [number,number,number],fruit?:readonly [number,number]
+ twice?:readonly [number,number,number]                        // a leaf of leaves: branches on a side, their length, and how much of the stem wears fronds
 }
 const kinds:Record<PalmKind,Kind>={
  royal:{stem:[[.40,0],[.31,.06],[.27,.25],[.30,.52],[.25,.80],[.19,1]],stemHue:[0xaaa69b,0x8d8a7e],ringed:.16,shaft:[1.75,.17,0x6f9540],n:[15,18],long:4.0,bare:.13,up:[84,-34],bend:[.55,1.35],pairs:64,leaf:.92,wide:.050,ahead:52,vee:8,loose:42,sag:.34,hue:[0x3f6a2a,0x57803a],old:0x7d7f45,dead:.02,rib:0x7f9a55},
- date:{stem:[[.36,0],[.28,.05],[.25,.4],[.26,.9],[.31,1]],stemHue:[0x84725c,0x5f5141],scales:1,n:[52,68],long:3.9,bare:.16,up:[84,-52],bend:[.22,.62],pairs:52,leaf:.46,wide:.032,ahead:38,vee:32,loose:10,sag:.05,hue:[0x5a7354,0x718a63],old:0x8d8a5b,dead:.09,rib:0x9aa06b,fruit:[0xb8803a,6]},
+ date:{stem:[[.36,0],[.28,.05],[.25,.4],[.26,.9],[.31,1]],stemHue:[0x84725c,0x5f5141],scales:1,n:[38,50],long:3.7,bare:.16,up:[84,-44],bend:[.45,1.12],pairs:54,leaf:.46,wide:.036,ahead:38,vee:30,loose:13,sag:.14,hue:[0x48633c,0x60794a],old:0x86824f,dead:.07,rib:0x8d9660,fruit:[0xb8803a,6]},
  canary:{stem:[[.56,0],[.44,.08],[.40,.5],[.42,.86],[.58,1]],stemHue:[0x7b6b57,0x55493b],scales:1.35,n:[84,104],long:4.9,bare:.10,up:[86,-58],bend:[.30,.95],pairs:64,leaf:.48,wide:.030,ahead:42,vee:22,loose:14,sag:.12,hue:[0x41642e,0x58803c],old:0x8a8548,dead:.05,rib:0x93a05a,fruit:[0xc8922f,5]},
- coconut:{stem:[[.27,0],[.19,.05],[.155,.4],[.14,.85],[.16,1]],stemHue:[0x9b9385,0x766d60],ringed:.10,n:[20,27],long:4.9,bare:.17,up:[80,-40],bend:[.75,1.45],pairs:60,leaf:.88,wide:.052,ahead:46,vee:-26,loose:9,sag:.42,hue:[0x5b7f2d,0x7c9a3f],old:0xa39a4a,dead:.05,rib:0xb7a94f,fruit:[0x8a8b45,9]},
+ coconut:{stem:[[.27,0],[.19,.05],[.155,.4],[.14,.85],[.16,1]],stemHue:[0x9b9385,0x766d60],ringed:.10,n:[27,33],long:4.9,bare:.17,up:[80,-48],bend:[.70,1.45],pairs:60,leaf:1.02,wide:.052,ahead:46,vee:-30,loose:13,sag:.52,hue:[0x50732b,0x6f8d3b],old:0xa39a4a,dead:.05,rib:0xb7a94f,fruit:[0x8a8b45,9]},
  sabal:{stem:[[.25,0],[.20,.04],[.19,.5],[.20,.94],[.24,1]],stemHue:[0x8f887b,0x6a6357],ringed:.2,n:[26,34],long:1.55,bare:1,up:[82,-62],bend:[.25,.75],pairs:0,leaf:1.15,wide:.062,ahead:0,vee:0,loose:0,sag:.30,hue:[0x547538,0x6f8d4c],old:0x9b8f58,dead:.10,rib:0x8ea35c,fan:[34,2.55,.42]},
+ fishtail:{stem:[[.21,0],[.165,.05],[.14,.5],[.125,.9],[.08,1]],stemHue:[0x8a8878,0x66655a],ringed:.24,n:[19,25],long:4.1,bare:.16,up:[74,-30],bend:[.85,1.55],pairs:8,leaf:.34,wide:.19,ahead:58,vee:-18,loose:30,sag:.9,hue:[0x33461f,0x4f632f],old:0x746c36,dead:.10,rib:0x55642f,twice:[9,1.35,.42]},
  washington:{stem:[[.46,0],[.30,.05],[.24,.4],[.19,.92],[.22,1]],stemHue:[0x8c7c68,0x6d5e4d],ringed:.12,n:[30,38],long:1.35,bare:1,up:[84,-40],bend:[.10,.42],pairs:0,leaf:.98,wide:.058,ahead:0,vee:0,loose:0,sag:.22,hue:[0x5a7f3a,0x769a4e],old:0xa08f62,dead:.16,rib:0xa39a5a,fan:[36,3.3,.10]},
 }
 const rand=(seed:number)=>{let a=seed|0||1;return ()=>{a=Math.imul(a^a>>>15,1|a);a=a+Math.imul(a^a>>>7,61|a)^a;return ((a^a>>>14)>>>0)/4294967296}}
@@ -57,6 +60,7 @@ class Green{
 
 // fine is the share of the leaflets that is left: 1 beside the ring, a tenth across the lake.
 function grow(g:Green,o:Palm,fine:number){
+ if(o.kind==='norfolk')return pine(g,o,fine)
  const q=kinds[o.kind],r=rand(round(o.x*31+o.z*57)+(o.seed??0)*7+11),size=(o.size??1)*(.93+.14*r()),y0=o.y??0,H=o.h,lx=o.lean?.[0]??(r()-.5)*.05*H,lz=o.lean?.[1]??(r()-.5)*.05*H
  const spine=(t:number):V=>[o.x+lx*t*t,y0+H*t,o.z+lz*t*t],hue=new T.Color(q.hue[0]).lerp(new T.Color(q.hue[1]),r()).multiplyScalar(1-(o.dark??0)),stem=new T.Color(q.stemHue[0]).lerp(new T.Color(q.stemHue[1]),r()*.7),c=new T.Color(),wideK=fine>=1?1:fine**-.72
  // ---- the stem
@@ -71,7 +75,7 @@ function grow(g:Green,o:Palm,fine:number){
  const n=round(q.n[0]+(q.n[1]-q.n[0])*r()),turn0=r()*6.28
  for(let i=0;i<n;i++){
   const age=(i+.5)/n,last=age>1-q.dead,yaw=turn0+i*2.39996+(r()-.5)*.25,rise=(q.up[0]+(q.up[1]-q.up[0])*age**.82+(r()-.5)*13)*PI/180,bend=(q.bend[0]+(q.bend[1]-q.bend[0])*age)*(.8+.4*r())+(last?.35:0),long=q.long*size*(age<.06?.62+4*age:1)*(.88+.2*r()),roll=(r()-.5)*(q.fan?.7:.9)*(.3+age)
-  const side0:V=[cos(yaw),0,-sin(yaw)],tint=.86+.28*r(),foot=add(add(top,aim,-.22*size*age),[sin(yaw),0,cos(yaw)],radius(1)*(q.shaft?.3:.62));c.copy(hue);if(age>.72)c.lerp(new T.Color(q.old),(age-.72)*(1.4+r()));if(last)c.set(q.old).lerp(new T.Color(0x8a7350),.75)
+  const side0:V=[cos(yaw),0,-sin(yaw)],tint=.86+.28*r(),seat=1-(q.twice?.[2]??0)*age**1.7,foot=q.twice?add(spine(seat),[sin(yaw),0,cos(yaw)],radius(seat)*.8):add(add(top,aim,-.22*size*age),[sin(yaw),0,cos(yaw)],radius(1)*(q.shaft?.3:.62));c.copy(hue);if(age>.72)c.lerp(new T.Color(q.old),(age-.72)*(1.4+r()));if(last)c.set(q.old).lerp(new T.Color(0x8a7350),.75)
   const angle=(t:number)=>rise-bend*t**1.25,steps=fine>=.7?10:fine>.3?6:4,line:V[]=[foot],ways:V[]=[];for(let j=0;j<=steps;j++){const a=angle(j/steps);ways.push([sin(yaw)*cos(a),sin(a),cos(yaw)*cos(a)]);if(j<steps)line.push(add(line[j],ways[j],long/steps))}
   const on=(t:number)=>{const f=min(steps-.001,t*steps),j=floor(f),u=f-j;return {p:add([line[j][0]*(1-u),line[j][1]*(1-u),line[j][2]*(1-u)],line[j+1],u),w:unit(add([ways[j][0]*(1-u),ways[j][1]*(1-u),ways[j][2]*(1-u)],ways[j+1],u))}}
   const rib=new T.Color(q.rib).multiplyScalar(tint*(last?.7:1)),thick=(q.fan?.017:.030)*size*(q.shaft?1.1:1)
@@ -88,6 +92,14 @@ function grow(g:Green,o:Palm,fine:number){
    for(let j=0;j<m;j++){const u=((j+.5)/m-.5)*2,a=u*arc,way=unit(add(add([w[0]*cos(a),w[1]*cos(a),w[2]*cos(a)],S,sin(a)),U,-fold*abs(u)-.15)),L=q.leaf*size*(1-.24*u*u)*(.92+.16*r());leaf(p,way,unit(cross(U,way)),L,q.wide*size*2.1,.7+.3*r())}
    continue
   }
+  if(q.twice){
+   // The branches hang from the rib like wet washing, and their leaflets are torn off at the end as a fish has its tail.
+   const [branches,span]=q.twice,B=max(4,round(branches*(fine>=.3?1:.6))),m=max(2,round(q.pairs*(fine>=1?1:.35+.6*fine)));for(let j=0;j<B;j++)for(const e of [-1,1]){
+    const u=(j+.25+.5*r())/B,t=q.bare+(1-q.bare)*u,{p,w}=on(t),a=(q.ahead-16*u+(r()-.5)*24)*PI/180,L=span*size*min(1,.55+1.6*u)*(1-.62*max(0,u-.5)*1.6)*(.8+.4*r()),up=unit(cross(w,side0)),A=unit([w[0]*cos(a)+side0[0]*e*sin(a),w[1]*cos(a)+.10-.2*r(),w[2]*cos(a)+side0[2]*e*sin(a)]),hang=.55+.5*r();let at:V=p,way:V=A
+    for(let i=0;i<m;i++){const v=(i+1)/m;way=unit([A[0],A[1]-hang*v*1.5,A[2]]);const next=add(at,way,L/m),over=unit(cross(way,[0,1,0]));if(fine>.3){const n1=up,x=g.at(add(at,over,.012*size),n1,rib,.8,.2*t),y=g.at(add(at,over,-.012*size),n1,rib,.8,.2*t),z=g.at(next,n1,rib,.8,.25*t);g.tri(x,y,z)}
+     for(const f of i===m-1?[-1,0,1]:[-1,1]){const l=q.leaf*size*(.75+.5*r())*(1-.25*v)*(fine>=1?1:fine**-.3),W=q.wide*size*(.75+.5*r())*wideK,d=unit([way[0]*.62+over[0]*f*.7,way[1]*.62-.34-q.sag*r()*.6,way[2]*.62+over[2]*f*.7]),s1=unit(cross(d,[over[0]*.4,1,over[2]*.4])),out=unit([next[0]-o.x-lx,(next[1]-top[1])*.3+1.2,next[2]-o.z-lz]),k=tint*(.62+.55*r())*(age>.55?.86:1),c0=g.at(next,out,c,k*.62,.2*t),l1=g.at(add(add(next,d,l*(.7+.3*r())),s1,W*.5),out,c,k,.3*t+.1),r1=g.at(add(add(next,d,l*(.7+.3*r())),s1,-W*.5),out,c,k*.94,.3*t+.1),e1=g.at(add(next,d,l*(.86+.3*r())),out,c,k*1.05,.3*t+.12);g.tri(c0,r1,e1);g.tri(c0,e1,l1)}at=next}}
+   continue
+  }
   const m=max(5,round(q.pairs*fine*(age<.06?.6:1)))
   for(let j=0;j<m;j++)for(const s of [-1,1]){
    const t=q.bare+(1-q.bare)*(j+.2+.6*r())/m,{p,w}=on(t),e=(t-q.bare)/(1-q.bare),ro=roll*t,up=unit(cross(w,side0)),S=unit(add([side0[0]*cos(ro),side0[1]*cos(ro),side0[2]*cos(ro)],up,sin(ro))),U=unit(cross(w,S))
@@ -98,6 +110,18 @@ function grow(g:Green,o:Palm,fine:number){
  // Nuts, or the orange stalks of the dates, under the oldest green ones.
  if(q.fruit&&fine>.3&&r()<.7){const [colour,m]=q.fruit;c.set(colour);for(let i=0;i<m;i++){const a=turn0+i*2.4,d:V=[sin(a),0,cos(a)];if(o.kind==='coconut'){const p=add(add(top,d,.24*size),[0,1,0],-.35*size-.12*r());g.rod([-1,-.5,.3,1].map(t=>({p:add(p,[0,1,0],t*.13),r:.105*sqrt(max(.02,1-t*t)),k:.7+.2*t,free:0})),7,c)}
   else for(let j=0;j<(fine>=.7?16:7);j++){const b=a+(r()-.5)*.7,L=(.55+.4*r())*size,p=add(add(top,[sin(b),0,cos(b)],.28*size),[0,1,0],-.1);g.blade(p,unit([sin(b)*.8,.12-r()*.5,cos(b)*.8]),[cos(b),0,-sin(b)],L,.05*size,.75,[sin(b)*.6,.7,cos(b)*.6],c,.7+.5*r(),.04)}}}
+}
+// The branches come out of the stem in wheels, one above the other, and rise to their ends like the ribs of an umbrella that the wind
+// has turned. What they carry is no needles but ropes, two rows of them, each as long as an arm. Old wheels have lost some.
+function pine(g:Green,o:Palm,fine:number){
+ const r=rand(round(o.x*31+o.z*57)+(o.seed??0)*7+5),H=o.h,size=o.size??1,y0=o.y??0,B=new T.Color(0x4c4136),hue=new T.Color(0x35482a).lerp(new T.Color(0x465a30),r()).multiplyScalar(1-(o.dark??0)),dead=new T.Color(0x5d5236),c=new T.Color(),lx=o.lean?.[0]??.2,lz=o.lean?.[1]??.1,spine=(t:number):V=>[o.x+lx*t*t,y0+H*t,o.z+lz*t*t]
+ g.rod(Array.from({length:9},(_,i)=>({p:spine(i/8),r:(.27*(1-i/8)**.8+.015)*size,k:.75+.2*(i%2),free:0})),fine>.5?9:5,B)
+ const n=round(H/(fine>.5?.56:.95));for(let i=1;i<=n;i++){
+  const t=.09+.91*i/(n+1),R=(.45+2.75*(1-t)**.72*(.9+.1*min(1,(t-.05)*8)))*size*(.84+.3*r()),m=5+floor(r()*2.4),turn=i*.61+r();for(let j=0;j<m;j++){
+   if(t<.5&&r()<.10)continue;const yaw=turn+j*2*PI/m+(r()-.5)*.35,L=R*(.74+.42*r()),d:V=[sin(yaw),0,cos(yaw)],e:V=[d[2],0,-d[0]],from=spine(t+(r()-.5)*.012),low=.10+.10*(1-t),tip=.28+.22*t,at=(u:number):V=>[from[0]+d[0]*L*u,from[1]+L*(-low*sin(PI*min(1,u*1.25))+tip*u*u),from[2]+d[2]*L*u];c.copy(hue).lerp(dead,t<.35?.35*r():.08*r());const light=.72+.5*r()
+   if(fine>.3){const s:V[]=[at(0),at(.35),at(.7),at(1)];for(let k=0;k<3;k++){const w0=.035*size*(1-k/3.4),w1=.035*size*(1-(k+1)/3.4),n1:V=[0,1,0],q=[g.at(add(s[k],e,w0),n1,B,.8,0),g.at(add(s[k],e,-w0),n1,B,.8,0),g.at(add(s[k+1],e,w1),n1,B,.8,.03),g.at(add(s[k+1],e,-w1),n1,B,.8,.03)];g.tri(q[0],q[2],q[1]);g.tri(q[1],q[2],q[3])}}
+   const ropes=max(3,round(L*(fine>.5?5.2:2.2)));for(let k=0;k<ropes;k++)for(const f of [-1,1]){const u=.16+.84*(k+r()*.8)/ropes,p=at(min(1,u)),l=(.30+.42*sin(PI*min(1,u*.86+.1)))*size*(.75+.45*r())*min(1,.5+L/3),w=.075*size*(fine>.5?1:1.9)*(.8+.4*r()),way=unit([d[0]*.72+e[0]*f*.62,.16+.36*r()-.1*(1-t),d[2]*.72+e[2]*f*.62]),over=unit(cross(way,[0,1,0])),up=unit([d[0]*.35,.9,d[2]*.35]),K=light*(.8+.35*r())*(.55+.45*u);g.blade(p,way,over,l,w,-.22,up,c,K,.05*u);if(fine>.5)g.blade(p,way,unit([over[0]*.2,1,over[2]*.2]),l,w*.9,-.22,unit([d[0]*.8+e[0]*f*.3,.5,d[2]*.8+e[2]*f*.3]),c,K*.86,.05*u)}
+  }}
 }
 const air={value:0}
 let cloth:T.MeshStandardMaterial|undefined

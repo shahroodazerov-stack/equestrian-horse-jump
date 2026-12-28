@@ -7,6 +7,7 @@
 // unlit materials and keep their brightness.
 import * as T from 'three'
 import type {Course} from '../../content/courses'
+import {floorOf} from '../../content/small'
 import {bowls} from '../arena/alula'
 import {stops} from '../../content/circuit'
 import {photographed} from '../daylit'
@@ -18,6 +19,8 @@ import {houseLights,nearAir} from './air'
 import {conditionsOf} from './conditions'
 import {pairIn} from './contact'
 import {floodAxis,lampsOf} from './floods'
+import {glare} from './glare'
+import {mastFall} from './mastfall'
 import {keyAxis,lampAxis,spotFor} from './places'
 
 houseLights()
@@ -66,9 +69,9 @@ export function ringOnly(sc:T.Scene){
  })
 }
 // The same for the shadow that is drawn once. The masts shine over the houses from close behind them, but a light without a
-// place knows only their direction, and would lay the shadow of a hall over half of the ring.
+// place knows only their direction, and would lay the shadow of a hall over half of the ring. A place that knows of a roof whose shade is seen says so with `castFar`.
 function lowOnly(sc:T.Scene){
- const box=new T.Box3();sc.traverse(o=>{if(!(o instanceof T.Mesh))return;box.setFromObject(o);if(/^Trees · (?!bush|banana|treefern)/.test(o.name)||!box.isEmpty()&&(box.max.y>7||box.min.x>46||box.max.x<-46||box.min.z>61||box.max.z<-61))o.userData.noShadow=true})
+ const box=new T.Box3();sc.traverse(o=>{if(!(o instanceof T.Mesh)||o.userData.castFar)return;box.setFromObject(o);if(/^Trees · (?!bush|banana|treefern)/.test(o.name)||!box.isEmpty()&&(box.max.y>7||box.min.x>46||box.max.x<-46||box.min.z>61||box.max.z<-61))o.userData.noShadow=true})
 }
 // Geneva. Two groups of lamps on the bridges reach him wherever he is, one from the right and
 // one from the left. The bridges span the ring forty metres apart, and he rides from one to the
@@ -152,7 +155,7 @@ export function nightfall(sc:T.Scene,c:Course,key:T.DirectionalLight,rim:T.Direc
    lampRig(sc,lampsOf(own),{ground:own.ground,box:[[-60,0,-70],[60,16,76]]})
    // The two maps go along with the horse, and every fence farther off than twenty metres stood on the sand as if it hung there.
    // So the whole ring has the shadow of the key as well, drawn once, like that of the sun by day. It has to be the second light of the place.
-   const far=distantSun(sc,keyAxis(c),rich?4096:2048,{x:46,z:64,mid:0,moving:false});far.light.shadow.intensity=.6;sc.userData.lampDistant=far;sc.remove(rim);sc.add(rim)
+   const far=distantSun(sc,keyAxis(c),rich?4096:2048,{x:46,z:64,mid:0,moving:false});far.light.shadow.intensity=.6;const f=floorOf(c),edge=f.outline??[[-f.half,-f.north],[f.half,f.south]],span=(i:0|1)=>{const v=edge.map(p=>p[i]);return [Math.min(...v),Math.max(...v)] as const};mastFall(far.light,span(0),span(1),12);sc.userData.lampDistant=far;sc.remove(rim);sc.add(rim,glare(own,6))
   }else for(let i=0;i<2;i++){const l=new T.DirectionalLight();l.name='Bank of lamps';sc.add(l,l.target);all.push(l)}
   // The key follows the horse already, see web/venue/light.ts.
   if(!own)for(const [i,[side,end]] of ([[1,-1],[-1,1],[-1,-1],[1,1]] as const).entries()){

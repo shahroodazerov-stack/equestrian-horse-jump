@@ -77,7 +77,7 @@ export function redRoof(k:Works,p:{x:number,z0:number,z1:number,flags:readonly s
  // The wall at the back is open under the roof, so the trees are seen through it.
  const D=1.25+rows*back,top=first+up*(rows-1);f.box(paint('render',0x9fa39b),-L,L,0,top+.95,-D-.3,-D-.12,'b')
  // Front edge, ridge, back edge.
- const e0=.55,y0=5.85,r=-4.1,yr=7.15,e1=-D-1.5,y1=5.35,hip=2.1,at=(u:number,t:number,s:number,d=0):P3=>s>0?f.at(u*(1-t)+(abs(u)>L-.01?Math.sign(u)*(L+.8-hip):u)*t,y0+(yr-y0)*t+d,e0+(r-e0)*t):f.at(u*(1-t)+(abs(u)>L-.01?Math.sign(u)*(L+.8-hip):u)*t,y1+(yr-y1)*t+d,e1+(r-e1)*t),E=L+.8
+ const e0=.55,y0=5.85,r=-4.1,yr=7.15,e1=-D-1.5,y1=5.35,hip=2.1,E=L+.8
  const m=low?n:round(2*E/1.05);for(let i=0;i<m;i++){const a=-E+2*E*i/m,c=-E+2*E*(i+1)/m,X=(u:number)=>max(-E+hip,min(E-hip,u)),q=S[floor(3*lot(i,p.seed))];const F0=(u:number,d=0)=>f.at(u,y0+d,e0),F1=(u:number,d=0)=>f.at(X(u),yr+d,r),B0=(u:number,d=0)=>f.at(u,y1+d,e1)
   b.hue=[.92+.16*lot(i,p.seed,1),.92+.14*lot(i,p.seed,2),.92+.14*lot(i,p.seed,3)];b.leaf(q,F0(a),F0(c),F1(c),F1(a),[0,1,0]);b.leaf(q,F1(a),F1(c),B0(c),B0(a),[0,1,0])
   // The waves of the sheet, five to a metre and drawn as three.

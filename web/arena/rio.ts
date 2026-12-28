@@ -24,7 +24,7 @@ import type {Stage} from './real/stage'
 import {standards} from './real/standards'
 import {tour} from './real/tour'
 import {level,sheet,works,type Works} from './real/works'
-import {bent,clippedHedge,clubhouse,hall,navy,norfolk,rail,sheets,slatted,terrace,Tiled,toldo,wicket} from './rio-club'
+import {bent,clippedHedge,clubhouse,hall,navy,rail,sheets,slatted,terrace,Tiled,toldo,wicket} from './rio-club'
 import {distant,turfed} from './sward'
 import {hedge} from './ring-props'
 import {paint,settle} from './surfaces'
@@ -48,7 +48,10 @@ const trees=[[-29.4,-37.4,13,16.4],[-21.6,-43.4,12,15.6],[-36.8,-19.4,8,9],[-45.
 const belt=[[[62,-62],[66,92],15,10],[[78,-60],[84,100],17,11],[[-62,176],[34,180],10,12],[[-128,150],[-104,186],6,15]] as const
 const stems:readonly Palm[]=[
  // Royal palms before the left wing and at the corner of the garden, coconuts and queens between the rings, a thicket of fishtails behind the house.
- {kind:'royal',x:-38.6,z:52.7,h:13.2,size:.78,lean:[-.5,-.4]},{kind:'royal',x:-45.4,z:64.8,h:12.2},{kind:'royal',x:-56,z:62,h:14.2},{kind:'royal',x:-42,z:-22.8,h:12.6},{kind:'royal',x:-70.4,z:-12.6,h:15},{kind:'coconut',x:-43.8,z:-9,h:20.4,size:1.15,lean:[1.3,.3]},{kind:'coconut',x:-39.6,z:-13.8,h:9.2,lean:[-.6,1]},{kind:'date',x:-50.4,z:-8.4,h:19.4,size:1.1},{kind:'date',x:-54.4,z:-4.8,h:17.6},{kind:'date',x:-58.4,z:-3.6,h:16.4,size:1.1},{kind:'date',x:-47.2,z:-10.4,h:16.8},{kind:'date',x:-52.2,z:-10.8,h:15},{kind:'date',x:-55.8,z:-7.4,h:12.4,size:1.2},{kind:'date',x:-49,z:-6.6,h:13.2,size:1.15},{kind:'date',x:-53,z:-7.6,h:15.8,size:1.2},{kind:'royal',x:-90.4,z:18.4,h:17.6,size:.7},{kind:'royal',x:-92.6,z:21.4,h:16.4,size:.7},{kind:'coconut',x:-66.4,z:41,h:13.4},
+ {kind:'royal',x:-38.6,z:52.7,h:13.2,size:.78,lean:[-.5,-.4]},{kind:'royal',x:-45.4,z:64.8,h:12.2},{kind:'royal',x:-56,z:62,h:14.2},{kind:'royal',x:-42,z:-22.8,h:12.6},{kind:'royal',x:-70.4,z:-12.6,h:15},{kind:'coconut',x:-43.8,z:-9,h:20.4,size:1.15,lean:[1.3,.3]},{kind:'coconut',x:-39.6,z:-13.8,h:9.2,lean:[-.6,1]},
+ // The thicket behind the north wing: one root, and fifteen stems of every age out of it.
+ {kind:'fishtail',x:-50.4,z:-8.2,h:20.6,size:1.15,lean:[0.8,-0.4]},{kind:'fishtail',x:-53,z:-6.2,h:21.2,size:1.15,lean:[-0.2,0.6]},{kind:'fishtail',x:-55.8,z:-5.4,h:20,size:1.1,lean:[-0.8,0.8]},{kind:'fishtail',x:-58.4,z:-6.6,h:18.6,size:1.15,lean:[-1.4,0.2]},{kind:'fishtail',x:-48.4,z:-9.8,h:18,size:1.05,lean:[1.2,-0.8]},{kind:'fishtail',x:-51.8,z:-10.4,h:19.4,size:1.1,lean:[0.2,-1]},{kind:'fishtail',x:-56.6,z:-9.2,h:17.6,size:1.2,lean:[-1,-0.6]},{kind:'fishtail',x:-60.2,z:-8.8,h:16.4,size:1.1,lean:[-1.2,-0.2]},{kind:'fishtail',x:-49.6,z:-5.8,h:16.2,size:1.1,lean:[1.3,0.8]},{kind:'fishtail',x:-54.2,z:-8.2,h:15.4,size:1.2,lean:[0,0]},{kind:'fishtail',x:-51.4,z:-7.2,h:12.8,size:1.1,lean:[0.9,0.6]},{kind:'fishtail',x:-58,z:-8.2,h:13.2,size:1.15,lean:[-0.6,-0.9]},{kind:'fishtail',x:-47.6,z:-7.6,h:10.6,size:1.05,lean:[0.8,0.2]},{kind:'fishtail',x:-55.4,z:-6.8,h:10.2,size:1.1,lean:[-0.3,0.7]},{kind:'fishtail',x:-60.6,z:-6,h:9,size:1,lean:[-1,0.5]},{kind:'norfolk',x:-34.2,z:-24.6,h:20.6},
+ {kind:'royal',x:-90.4,z:18.4,h:17.6,size:.7},{kind:'royal',x:-92.6,z:21.4,h:16.4,size:.7},{kind:'coconut',x:-66.4,z:41,h:13.4},
  {kind:'coconut',x:-11.6,z:67.8,h:5.4,size:.8},{kind:'coconut',x:6.4,z:68,h:5.8,size:.75,lean:[-.3,.2]},{kind:'coconut',x:29.4,z:66.4,h:5.2,size:.8},{kind:'coconut',x:-32.8,z:68.4,h:7.6,lean:[-.4,-.6],size:.85},
  {kind:'royal',x:-73,z:3.6,h:13},{kind:'royal',x:-75.4,z:49.4,h:14.4},{kind:'royal',x:-77.4,z:12,h:12.8},{kind:'coconut',x:-61,z:-6.4,h:10.6,lean:[.8,0]},{kind:'coconut',x:-55.6,z:-9.8,h:12.4,lean:[.2,1.1]},{kind:'coconut',x:-51.4,z:-13.4,h:10.2,lean:[1.1,.2]},
  {kind:'royal',x:12.4,z:-47.8,h:9.6},{kind:'coconut',x:-7.4,z:-46.4,h:6.4,lean:[-.6,.4]},{kind:'coconut',x:20.6,z:-37.6,h:7.4,lean:[-.8,.6]},{kind:'royal',x:-48,z:104,h:12.4},{kind:'royal',x:-46,z:90.6,h:11.2},{kind:'coconut',x:37.8,z:52,h:7.6,lean:[-.4,.5],size:.85}]
@@ -109,7 +112,7 @@ export const rio:Setting={fair:null,land:{earth:0xb08a68,plants:[
  clubhouse(k,g,dine,night);yield;sheets(k,dine,night);yield
  const poles=Array.from({length:18},(_,i)=>({x:-33.95+.05*(lot(i,31)-.5),z:52.1-3.18*i,h:7.6+.1*lot(i,32),team:i===5||i===12?'BRA':'club',wide:1.3,pole:0xe8e8e3})),flags=standards(k,poles,.62,{club})
  for(const [x,z,a] of [[-43.9,48.4,.06],[-41.7,48.2,-.04],[-39.5,48.3,.05],[-37.4,48.1,-.03],[-42.9,47.0,.02],[-40.8,46.9,.08],[-38.5,46.8,-.05],[-36.4,46.9,.03]] as const)slatted(k,x,z,a,1.95,Y);for(const [o,w] of [[-.95,1.3],[-.5,2.1],[0,2.5],[.5,2.2],[.98,1.25]] as const)g.put(hedge(w,.98+.05*lot(w,2)),-42.5+o*.12,52.1+o,.12,1.1,Y);for(let i=0;i<14;i++){const p=(q:number):P2=>[-42.5+1.95*cos(q*6.2832/14),52.1+1.8*sin(q*6.2832/14)];g.row(p(i),p(i+1),{leaf:'fern',h:.24,wide:.5,thick:4,cards:7})}for(let i=0;i<9;i++)g.row([-46+10*lot(i,33),50.4+4*lot(i,34)],[-45.6+10*lot(i,33),50.7+4*lot(i,34)],{leaf:i%2?'croton':'strap',h:.45,wide:.6,thick:6,y:Y})
- for(let i=0;i<(low?12:34);i++){const z=-2+58*lot(i,35),x=z>47?-45+10*lot(i,36):-34.0-.3*lot(i,36);k.person(x,Y+.02,z,false,PI/2+(lot(i,37)-.5)*(z>47?4:.9))}norfolk(k,-34.2,-24.6,20.6);yield
+ for(let i=0;i<(low?12:34);i++){const z=-2+58*lot(i,35),x=z>47?-45+10*lot(i,36):-34.0-.3*lot(i,36);k.person(x,Y+.02,z,false,PI/2+(lot(i,37)-.5)*(z>47?4:.9))}yield
  // ---- between the rings: the awnings of the stables, the wall of diodes, the portal of the gate ----
  for(const [x,z,w,c,a] of [[-15.6,64.2,4.4,0x27357e,.06],[-6.6,64.5,4.5,0x2b3a86,-.05],[1.8,64.3,4.8,0x2f62a4,.03],[10.6,64.8,4.7,0x2a86ae,-.04],[15.9,68.0,4.2,0x2c4f9c,.1],[-52,66.6,4.6,0x26418f,.5]] as const)toldo(k,x,z,a,w,c,dine)
  const wall=screen(k,{x:-21.4,z:63.6,yaw:PI-.12,w:5.6,h:3.2,y:3.5,side:.25,over:.3,under:.4,cloth:0x1a1c1f});portal(k,23.2,60.9,0,5.6,4.4)
@@ -126,7 +129,7 @@ export const rio:Setting={fair:null,land:{earth:0xb08a68,plants:[
  for(const [x,z,l,c] of [[53.6,88.6,9.4,0xd9d7cf],[52.0,77.6,8.6,0x3e5f8a],[50.6,66.8,9.8,0xe2e0d8]] as const)truck(k,x,z,-.13+PI,l,c);for(let i=0;i<(low?6:17);i++)if(lot(i,74)<.86)car(k,56.4+(-i*.62)+.1*lot(i,75),84-i*5.7,PI-.12,[0xe4e4e1,0x2b2d30,0x9a9ea1,0x7c1f22,0xd0d2d2,0x24344c][Math.floor(lot(i,76)*6)],lot(i,77)<.35)
  // ---- in the ring: tubs with ferns and red ti where the course of the day leaves room ----
  const spots=roomFor(s.c,[[-24,22],[24,30],[-14,-26],[14,-16],[-8,46],[8,8],[-22,-8],[20,8],[0,-32],[-26,40]] as const,low?2:4,3.6);spots.forEach(([x,z],i)=>{for(let j=0;j<6;j++){const a=j*PI/3,p=(q:number,r:number):P2=>[x+r*cos(q),z+r*sin(q)];g.row(p(a,.62),p(a+PI/3,.62),{leaf:j%3===1?'croton':'fern',h:.7,wide:.4,thick:4,cards:7});g.row(p(a,1.0),p(a+PI/3,1.0),{leaf:'fern',h:.5,wide:.4,thick:3.4,cards:6})}g.row([x-.2,z],[x+.2,z],{leaf:i%2?'croton':'strap',h:1.3,wide:.3,thick:8,cards:6})})
- const sway=palms(s,stems.map(q=>({...q,dark:q.kind==='coconut'?.34:.24})));masts(sc,floods.rio.list.map(({x,z,h,aim,kelvin})=>({x,z,h,aim,white:kelvin,uneven:.9,pole:'lattice' as const,foot:.46,neck:.36,colour:0xc6cacb,lamps:{cols:6,rows:4,gap:[1.06,.94] as const,size:.66},dead:x<0?[9]:[20]})),{lit:night,low});yield
+ const sway=palms(s,stems.map(q=>({...q,dark:q.kind==='coconut'?.26:q.kind==='royal'?.24:0})));masts(sc,floods.rio.list.map(({x,z,h,aim,kelvin})=>({x,z,h,aim,white:kelvin,uneven:.9,pole:'lattice' as const,foot:.46,neck:.36,colour:0xc6cacb,lamps:{cols:6,rows:4,gap:[1.06,.94] as const,size:.66},dead:x<0?[9]:[20]})),{lit:night,low});yield
  end('Sociedade Hípica');g.end();t.end()
  return {screens:[wall],step:q=>sway?.(q[0]/120),seldom:(tick:number)=>flags(tick),things:spots.map(([x,z])=>({x,z,r:1.4,h:1.2}))}
 }}

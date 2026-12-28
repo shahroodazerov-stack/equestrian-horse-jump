@@ -24,7 +24,7 @@ import {level,sheet,works,type Works} from './real/works'
 import {cypresses} from './ring-props'
 import {paint} from './surfaces'
 
-const {PI,sin,cos,round,max}=Math
+const {PI,sin,cos,round}=Math
 type Garden=ReturnType<typeof garden>
 // The kiosk in the ring: eight posts, a counter of boards, a low roof of planks and a cap on it, all of the same oiled pine.
 function kiosk(k:Works,g:Garden,x:number,z:number){

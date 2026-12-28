@@ -134,14 +134,6 @@ export function sheets(k:Works,dine:Dine,night:boolean){
  for(let i=0,z=A.z0+2;z<A.z1-1;z+=low?5.2:2.6,i++)for(const [j,x] of [-35.9,-38.9].entries()){const X=x+.35*lot(i,j,1),q=z+.5*lot(i,j,2),y=2.80+.12*lot(i,j,4);b.pipe(paint('steel',0x1c1d1f),[[X,y+.36,q],[X,3.72+.14*(A.front-X),q]],.006,3);b.turn(S,X,q,[[.17,y],[.20,y+.05],[.185,y+.2],[.10,y+.34],[.03,y+.37],[0,y+.37]],low?6:10);b.turn(S,X,q,[[.09,y+.33],[.175,y+.2],[.19,y+.05],[.16,y]],low?6:10);lamp(k.stage.root,X,y+.14,q,.10,.14,.10)}
  k.shades.push((x,y,z,ny)=>x<A.front&&x>-47&&z>A.z0&&z<A.z1&&y<4.4?(ny<-.3?night?.34:.75:(night?.2:.42)+.3*max(0,1-(A.front-x)/2.4)):undefined)
 }
-// A Norfolk Island pine: the branches come out of the stem in wheels, one above the other, and bend up at their ends like the
-// ribs of an umbrella. There is one in every old garden of the city.
-export function norfolk(k:Works,x:number,z:number,h:number){
- const {b,low}=k,B=paint('timber',0x54483c),G=[0x2a3a24,0x33452a,0x24331f].map(c=>paint('canvas',c)),n=low?13:round(h/.62);b.pipe(B,[[x,0,z],[x+.15,h*.5,z],[x+.05,h,z]],.22,low?5:8,.03)
- for(let i=1;i<n;i++){const t=i/n,y=h*(.12+.87*t),R=(.6+2.7*(1-t)**.8)*(.86+.28*lot(i,h|0)),m=5+(i%2);for(let j=0;j<m;j++){const a=2*PI*j/m+i*.7+.3*lot(i,j),r=R*(.8+.35*lot(j,i,2)),c=cos(a),s=sin(a),p=(q:number,w:number):P3=>[x+c*r*q-s*w,y-.16*r*sin(PI*q*.8)+.20*r*q*q,z+s*r*q+c*w],g=G[(i+j)%3];b.hue=[.8+.5*lot(i,j,4),.8+.5*lot(i,j,4),.8+.4*lot(i,j,4)]
-   for(const [q0,q1,w0,w1] of low?[[.05,1,.3,.12]]:[[.05,.5,.16,.42],[.5,1,.42,.08]]){const W0=w0*(.5+r*.28),W1=w1*(.5+r*.28);for(const e of [1,-1]){const A=p(q0,0),C=p(q1,0),D_=p(q1,e*W1),E_=p(q0,e*W0),D:P3=[D_[0],D_[1]-.45*W1,D_[2]],E:P3=[E_[0],E_[1]-.45*W0,E_[2]];b.leaf(g,A,C,D,E);b.leaf(g,E,D,C,A)}}}}
- b.hue=undefined
-}
 // ---------------------------------------------------------------- the other ring
 // A hall of brown steel, 68 by 39 m: sand below, a gallery with glass along the front, a band of slats round the roof, and
 // panels of the same slats on rollers. Its front looks to the western ring.

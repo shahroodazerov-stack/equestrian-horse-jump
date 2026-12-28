@@ -4,6 +4,7 @@
 import {dial,Face} from './joinery'
 import type {P3} from './body'
 import {bush,palms} from './ring-props'
+import {cypress} from './planters-trees'
 import {deck,steps} from './real/bleacher'
 import {paddock} from './real/boards'
 import type {garden} from './real/garden'
@@ -31,6 +32,8 @@ export function board(k:Works){
  const time=k.print.face('timekeeper',360,150,(c,w,h)=>{c.fillStyle='#127556';c.fillRect(0,0,w,h);c.fillStyle='#e9c93e';c.textAlign='center';c.textBaseline='middle';c.font='italic 600 62px "Lora Variable",Lora,Georgia,serif';c.fillText('Loxley',w/2,h*.34);c.font='600 30px "Archivo Variable",Archivo,sans-serif';c.letterSpacing='9px';c.fillText('& WEIR',w/2+4,h*.74)});for(const u of [-7.75,7.75])k.print.quad(f.at(u-1.02,v0+.62,.006),f.at(u+1.02,v0+.62,.006),f.at(u+1.02,v0+1.47,.006),f.at(u-1.02,v0+1.47,.006),time)
  for(const s of [-1,1])globe(k,f,s*(half+.55),v0+1.15,.45,.98,s)
  dial(k,f,0,v1+.62,.78,low,paint('zinc',0xc9a55a),'#1d2a26','#f6f4ec');
+ // Whoever comes from the stables reads the name and the hour as well.
+ const w=new Face(b,4,0,72.34,0);dial(k,w,0,v1+.62,.78,low,paint('zinc',0xc9a55a),'#1d2a26','#f6f4ec');k.print.quad(w.at(-a,v0+.14,.006),w.at(a,v0+.14,.006),w.at(a,v0+.14+h,.006),w.at(-a,v0+.14+h,.006),name)
  // Behind it a truss bridge for whoever crosses from one terrace to the other, black, with lamps under it.
  const T=black(),y0=3.62,D=2.6;for(const o of [-.4,-.4-D]){f.box(T,-half,half,y0,y0+.16,o-.08,o+.08);f.box(T,-half,half,y0+.95,y0+1.05,o-.05,o+.05);for(let i=0,m=low?8:16;i<m;i++){const u0=-half+2*half*i/m,u1=-half+2*half*(i+1)/m;b.bar(T,f.at(i%2?u0:u1,y0+.12,o),f.at(i%2?u1:u0,y0+1,o),.05,.05,false)}}
  for(let i=0,m=low?9:24;i<=m;i++){const u=-half+2*half*i/m;f.box(T,u-.04,u+.04,y0+.02,y0+.14,-.4-D,-.4)}
@@ -80,7 +83,8 @@ export function gazebo(k:Works,g:Garden,x:number,z:number,turn:number){
  const shingle=paint('brick',0x5b5a58),rows=low?3:9;for(let i=0;i<n;i++)for(let j=0;j<rows;j++){const t0=j/rows,t1=(j+1)/rows,r=(t:number)=>(R+.48)*(1-t)+.12*t,v=(t:number)=>2.58+1.42*t**.93;b.quad(shingle,P(r(t0),i,v(t0)+.035),P(r(t0),i+1,v(t0)+.035),P(r(t1),i+1,v(t1)),P(r(t1),i,v(t1)),[cos(turn+(i+.5)*2*PI/n),0,-sin(turn+(i+.5)*2*PI/n)]);b.quad(shingle,P(r(t0),i,v(t0)),P(r(t0),i+1,v(t0)),P(r(t0),i+1,v(t0)+.035),P(r(t0),i,v(t0)+.035));if(!j)b.quad(W,P(r(0),i+1,2.56),P(r(0),i,2.56),P(.1,i,2.72),P(.1,i+1,2.72))}
  b.turn(paint('zinc',0x8b8f90),x,z,[[.16,3.98],[.12,4.06],[.05,4.12],[.09,4.24],[0,4.42]],low?6:10)
  k.shades.push((X,Y,Z,ny)=>Math.hypot(X-x,Z-z)<R+.3&&Y<2.7&&Y>.4?ny<-.1?.28:.45:undefined)
- // What grows round it.
+ // What grows round it: podocarpus as tall as the eaves at every other post, and ferns, lilies and crotons at their feet.
+ for(let i=0;i<n;i++)if(i!==5&&i!==2){const a=turn+(i+.2*sin(i*4.1+x))*2*PI/n,r=R+.62;g.put(G=>cypress(G,0,0,1.35+.8*abs(sin(i*2.7+x+z))),x+r*sin(a),z+r*cos(a),i,1.25)}
  const m=low?9:20;for(let i=0;i<m;i++){const a=turn+i*2*PI/m,r=R+.95+.22*sin(i*2.4),X=x+r*sin(a),Z=z+r*cos(a),X2=x+r*sin(a+2*PI/m),Z2=z+r*cos(a+2*PI/m);g.row([X,Z],[X2,Z2],{leaf:'fern',h:.72,wide:.7,thick:3.4,cards:7,tint:0xdfeccb});if(i%2)g.row([X*.6+x*.4,Z*.6+z*.4],[X2*.6+x*.4,Z2*.6+z*.4],{leaf:'croton',h:.92,wide:.3,thick:2.4,tint:0xffffff});else g.row([X*.82+x*.18,Z*.82+z*.18],[X2*.82+x*.18,Z2*.82+z*.18],{leaf:'strap',h:.8,wide:.3,thick:3,flower:i%4?'agapanthus':'geraniums',every:2,dye:i%4?[0x6f86e0,0x8fa4f0]:[0xf3f1ec,0xe9586e]})}
 }
 // The lane: sand between two black fences, out under the bridge to the schooling ring.
