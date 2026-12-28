@@ -224,9 +224,14 @@ export function dining(k:Work,f:Face,o:{u0:number,u1:number,o0:number,o1:number,
  const n=round((o.stand??.12)*(u1-u0)*(o0-o1)*(k.low?.5:1));for(let i=0;i<n;i++)k.person(...f.at(u0+.4+(u1-u0-.8)*r(i,61),v,o1+(o0-o1)*r(i,62)),false,f.yaw+(r(i,63)<.55?(r(i,64)-.5):r(i,64)*6.3),'loge')
  for(let i=0;i<(o.waiters??0);i++)k.person(...f.at(u0+(u1-u0)*(i+.3+.4*r(i,71))/(o.waiters??1),v,o1+(o0-o1)*r(i,72)),false,f.yaw+r(i,73)*6.3,'waiter')
 }
-// A white parasol with its base, eight ribs.
+// A parasol with its base. The cloth is drawn tight over eight ribs: between two of them its edge runs in and hangs a little, a
+// narrow border below it. It stands in a sleeve with some play, so none is quite upright.
 export function parasol(k:Work,x:number,y:number,z:number,R:number,h:number,cloth=0xf3f2ec,seed=1){
- const {b,low}=k,C=paint('canvas',cloth),D=paint('canvas',0xd9d6cc),n=8,a0=lot([seed,x,z])*2,q=(i:number,t:number,y0:number):P3=>{const a=a0+i*2*PI/n;return [x+R*t*sin(a),y+y0,z+R*t*cos(a)]}
- b.pipe(paint('timber',0xd8cbb0),[[x,y,z],[x,y+h+.12,z]],.028,low?4:6);b.slab(paint('concrete',0x8c8a84),x,y+.05,z,.6,.1,.6,'b')
- for(let i=0;i<n;i++){tinted(k,grey(.93+.07*lot([seed,i,x])),()=>{const p:P3=[x,y+h,z],e=h-.62;b.tri(C,p,q(i,1,e),q(i+1,1,e));if(!low)b.tri(D,p,q(i+1,1,e),q(i,1,e));b.leaf(C,q(i,1,e-.18),q(i+1,1,e-.18),q(i+1,1,e),q(i,1,e))});if(!low)b.bar(paint('timber',0xcbbd9f),[x,y+h-.03,z],q(i,.98,h-.66),.018,.018,false)}
+ const {b,low}=k,C=paint('canvas',cloth),D=paint('canvas',cloth===0xf3f2ec?0xd9d6cc:cloth),n=8,a0=lot([seed,x,z])*2,rib=paint('timber',cloth===0xf3f2ec?0xcbbd9f:0x3a3b3d),lean=.02+.05*lot([seed,z,x]),to=6.3*lot([z,seed,x]),lx=lean*sin(to),lz=lean*cos(to)
+ // t runs down a rib, u from one rib to the next.
+ const on=(i:number,t:number,u:number,drop=0):P3=>{const a=a0+(i+u)*2*PI/n,c=1/max(.92,cos((u-.5)*2*PI/n)/cos(PI/n)),f=4*u*(1-u),r=R*t*(1-.035*f*t)*c*(1-.02*f),Y=h-.60*t**1.22-.05*f*sin(2.4*t)*R*.5-drop,X=r*sin(a),Z=r*cos(a);return [x+X+lx*Y,y+Y-lx*X-lz*Z,z+Z+lz*Y]}
+ b.pipe(paint('timber',cloth===0xf3f2ec?0xd8cbb0:0x55575a),[[x,y,z],[x+lx*(h+.1),y+h+.1,z+lz*(h+.1)]],.024,low?4:7);b.slab(paint('concrete',0x8c8a84),x,y+.05,z,.6,.1,.6,'b')
+ const U=low?1:4,V=low?1:4;for(let i=0;i<n;i++){tinted(k,grey(.93+.07*lot([seed,i,x])),()=>{for(let p=0;p<U;p++){const u0=p/U,u1=(p+1)/U;for(let q=0;q<V;q++){const t0=q/V,t1=(q+1)/V;if(q)b.quad(C,on(i,t0,u0),on(i,t1,u0),on(i,t1,u1),on(i,t0,u1));else b.tri(C,on(i,0,0),on(i,t1,u0),on(i,t1,u1));if(!low){if(q)b.quad(D,on(i,t0,u1),on(i,t1,u1),on(i,t1,u0),on(i,t0,u0));else b.tri(D,on(i,0,0),on(i,t1,u1),on(i,t1,u0))}}
+   const d=.085+.012*sin(i*2.1+seed);b.leaf(C,on(i,1,u0,d-(p?0:.02)),on(i,1,u1,d-(p===U-1?.02:0)),on(i,1,u1),on(i,1,u0))}})
+  if(!low){b.bar(rib,on(i,.02,0,.03),on(i,.5,0,.035),.014,.014,false);b.bar(rib,on(i,.5,0,.035),on(i,.99,0,.02),.014,.014,false);b.bar(rib,[x+lx*(h-.75),y+h-.75,z+lz*(h-.75)],on(i,.52,0,.03),.012,.012,false)}}
 }
