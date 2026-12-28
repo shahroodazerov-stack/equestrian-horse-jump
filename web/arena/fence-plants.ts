@@ -21,7 +21,7 @@ type Tall='cypress'|'olive'|'bay'|'cone'|'spruce'|'cloud'|'palm'|'birch'|'bamboo
 type Bloom='cyclamen'|'petunia'|'daisy'|'geranium'|'mum'|'hydrangea'|'lavender'|'salvia'|'heather'|'rose'|'azalea'|'dahlia'|'cornflower'|'edelweiss'|'gentian'|'thrift'|'lantana'|'hibiscus'
 type Shrub=Bloom|'laurel'|'oleander'|'bougainvillea'|'agapanthus'|'paws'|'grass'|'ball'|'ti'
 type Filler='fern'|'hosta'|'sedge'|'ivy'|'thistle'|'agave'|'santolina'|'croton'|'strap'|'moss'
-type Pot='box'|'stone'|'clay'|'basket'|'sack'|'cask'|'zinc'|'glaze'|'crate'|'plaster'|'bed'|'pail'|'staves'|'wicker'|'terracotta'|'tub'|'cube'|'tray'|'flat'|'cushion'|'fir'|'pan'|'saucer'|'rattan'
+type Pot='box'|'stone'|'clay'|'basket'|'sack'|'cask'|'zinc'|'glaze'|'crate'|'plaster'|'bed'|'bank'|'pail'|'staves'|'wicker'|'terracotta'|'tub'|'cube'|'tray'|'flat'|'cushion'|'fir'|'pan'|'saucer'|'rattan'
 export type Florist={tall:Tall,shrub:Shrub,mass:Bloom,low:Bloom,filler:Filler,pot:Pot,paint:number,colours:[Colour]|[Colour,Colour],greens:[number,number],
  // How much of it is in flower, 1 where nothing is said.
  bloom?:number
@@ -70,6 +70,8 @@ const load=(bloom:number,...a:Parameters<typeof row>):Florist=>({...row(...a),bl
 export const loads:Record<number,readonly Florist[]>={
  // Rome: marguerites, white in one pan and yellow in the next, clipped laurel and a small olive. Nothing else stands at a fence there.
  4:[load(1,'olive','daisy','daisy','daisy','sedge','wicker',0xb79a72,['white','yellow'],.80,1.16),load(1,'globe','daisy','daisy','daisy','sedge','wicker',0xb08e66,['yellow','white'],.80,1.16),load(1,'olive','mum','mum','daisy','sedge','wicker',0xbba27c,['yellow','yellow'],.80,1.16)],
+ // Versailles, 2024: banks without a pot. Bright sword fern all round, lime-white heads of panicle hydrangea over it, a ball of box or two, and in each bank one thing in colour.
+ 11:[load(1,'globe','hydrangea','hydrangea','mum','fern','bank',0x6d5a40,['white','yellow'],.86,1.22),load(1,'globe','hydrangea','hydrangea','thrift','fern','bank',0x6d5a40,['white','pink'],.86,1.22),load(1,'globe','hydrangea','hydrangea','lavender','fern','bank',0x6d5a40,['white','blue'],.86,1.22)],
  1:[load(1,'topiary','laurel','mum','mum','sedge','flat',0x141a16,['yellow','yellow'],.80,1.36),load(1,'topiary','laurel','geranium','petunia','hosta','flat',0x141a16,['white','white'],.80,1.14),load(1,'topiary','laurel','petunia','petunia','fern','flat',0x141a16,['rose','white'],.80,1.14),load(1,'topiary','laurel','mum','geranium','sedge','flat',0x141a16,['orange','yellow'],.80,1.36)],
  2:[load(1,'spruce','geranium','mum','mum','sedge','cushion',0x1d2320,['yellow','orange'],.84,1.12),load(1,'spruce','geranium','mum','mum','sedge','cushion',0x1d2320,['yellow','yellow'],.84,1.12),load(1,'spruce','geranium','mum','mum','sedge','cushion',0x1d2320,['orange','wine'],.84,1.12)],
  3:[load(1,'holly','geranium','geranium','petunia','fern','pan',0xa85a38,['red','white'],.78,1.10),load(1,'cone','laurel','petunia','daisy','fern','pan',0xa85a38,['rose','white'],.78,1.10),load(1,'holly','laurel','mum','daisy','hosta','pan',0xa85a38,['white','violet'],.78,1.10)],
@@ -323,9 +325,31 @@ const standard=({k,l,r}:G,x:number,z:number,h:number,R:number,y=.24)=>{
 }
 // Cone flowers and what else stands on long stalks over its leaves.
 const tallMix=(g:G,y:number,a:number,b:number,h:number,dye:readonly T.Color[],n:number)=>{const {k,l,r}=g;for(let i=0;i<n;i++){const u=(2*((i*.618034+.1*r())%1)-1)*a,w=(2*((i*.7549+.1*r())%1)-1)*b,H=h*(.62+.46*r()),e:P3=[u*1.15+.05*(r()-.5),y+H,w*1.15+.05*(r()-.5)];k.rod(stalk,[u*.7,y,w*.7],e,.0042,.0032,4);head(g,e,[u,.8,w],'daisy',dye,.52);l.twig('bayT',u*.85,y+H*.45,w*.85,[u*2+(r()-.5),.6,w*2+(r()-.5)],.26,r()*3,{ao:.75,sway:.4,tint:green[i%3]})}for(let i=0;i<26;i++)l.tuft('broad',(2*((i*.618)%1)-1)*a,y-.02,(2*((i*.7549)%1)-1)*b,.18,h*.40,1,{tint:green[i%3]})}
+// Sword fern as it leaves a glasshouse in July: yellow-green, upright in the middle, the outer fronds over the sand. `s` is half its width.
+const sword=(l:Leaves,r:()=>number,x:number,y:number,z:number,s:number,n:number)=>{for(let i=0;i<n;i++){
+ const t=(i+.5)/n,a=i*2.39996+.7*r(),q=.02+.10*t*r(),long=s*(.86+.44*r())*(1.10-.10*t),f=(.78+.46*r())*(1.08-.30*t),old=r()
+ l.frond('fern',x+q*sin(a),y,z+q*cos(a),long*1.12,long*(.20+.06*r()),a+.4*(r()-.5),1.46-1.16*t+.2*(r()-.5),1.15+.5*r(),{ao:.62+.38*(1-t)*(.7+.3*r()),sway:.35,tint:old>.95?C(1.7*f,1.45*f,.62*f):C(1.62*f,1.72*f,.78*f)})}}
+// The heads of a panicle hydrangea stand up on their stems: lime where they are young, white below.
+const lime=[C(1.05,1.10,.62),C(1.12,1.12,.80),C(.92,1.04,.50)]
 const snow=[C(1.20,1.18,1.08),C(1.08,1.08,.94)],plum=[C(.30,.035,.13),C(.42,.06,.20)]
 // What each show does with a role. Nothing here is wider than `reach` and `half` say.
-const grass:Record<'flat'|'cushion'|'fir'|'pan'|'saucer'|'rattan',(g:G,role:Role,f:Florist,first:readonly T.Color[],second:readonly T.Color[])=>void>={
+const grass:Record<'flat'|'cushion'|'fir'|'pan'|'saucer'|'rattan'|'bank',(g:G,role:Role,f:Florist,first:readonly T.Color[],second:readonly T.Color[])=>void>={
+ // Versailles: everything stands in the sand itself and grows into its neighbour, so a bank is one hill of green with the white on top.
+ bank(g,role,f,first,second){
+  const {k,l,r}=g,few=k.low?.5:1,leafy=(x:number,z:number,s:number,n:number,y=.02)=>sword(l,r,x,y,z,s,round(n*few)),heads=(x:number,z:number,h:number,R:number,n:number)=>lay(g,x,z,r()*6,1,u=>{u.k.ball(inside,0,h*.42,0,[R*.70,h*.46,R*.70],8);foliage(u.l,[0,.06,0],[R*.92,h*.66,R*.92],round(46*few),.13,{from:-.2,droop:.8,tint:C(1.35,1.35,.80)});hortensia(u,[0,h*.42,0],[R,h*.56,R],lime,{heads:n,size:1.02,age:.06,leaves:.5})})
+  // What has colour: marigolds and coneflowers, stonecrop in rose, or a blue one between the green.
+  const spot=(x:number,z:number,R:number,y:number)=>lay(g,x,z,r()*6,1,u=>mound(u,y,R,.15,R,false,f.colours[1]==='blue'?{...habits.lavender,s:.24,n:90,tint:C(1.3,1.35,1.0)}:{...carpet(habits.mum,1.3,.62),tint:C(1.4,1.45,.8)},second))
+  if(role==='filler')leafy(0,0,.40,46)
+  else if(role==='low')leafy(0,0,.27,30)
+  else if(role==='shrub'){leafy(.02,.10,.34,26);heads(0,-.04,.80,.27,11)}
+  else if(role==='bush'){heads(-.18,-.06,.84,.27,11);heads(.22,.02,.72,.25,10);for(let i=0;i<4;i++)leafy(.36*cos(i*1.57+.5),.36*sin(i*1.57+.5),.36,24)}
+  else if(role==='stems'){leafy(0,-.06,.36,30);spot(.02,.06,.22,.24)}
+  else if(role==='tall'){talls.globe(g,.02);leafy(0,0,.34,26);if(f.colours[1]!=='pink')ball(g,.24,.24,.10,.22)}
+  else if(role==='ball')clipped(g,.25,.27,k.low?70:300)
+  // A bed of geraniums in the colours of the flag: this one red, this one white.
+  else{const red=role==='spill';mound(g,.03,.50,.30,.25,true,{...carpet(habits.geranium,1.6,.96),ls:.12,tint:C(1.2,1.25,.9)},red?[C(.86,.020,.022),C(.96,.05,.04)]:[C(1.16,1.16,1.12),C(1.04,1.06,1.06)])}
+  void first
+ },
  // Aachen: trays pushed together till no lawn shows between them, the same flower in all of them, spotted laurel behind.
  flat(g,role,f,first,second){
   const m=plastic(f.paint),bloom=habits[f.mass as Exclude<Bloom,'hydrangea'>],side=habits[f.low as Exclude<Bloom,'hydrangea'>],pair=(q:Habit,d:readonly T.Color[],h:number)=>{for(const s of [-1,1])lay(g,s*.235,.012*s,.05*s,1,u=>mound(u,flat(u,m,.228,.185)-.02,.262,h,.225,false,carpet(q),d))}
@@ -442,7 +466,7 @@ function model(g:G,role:Role,f:Florist){
   return
  }
  if(f.pot==='tray'){trays(g,role,f);return}
- if(f.pot==='flat'||f.pot==='cushion'||f.pot==='fir'||f.pot==='pan'||f.pot==='saucer'||f.pot==='rattan'){grass[f.pot](g,role,f,main,second);return}
+ if(f.pot==='flat'||f.pot==='cushion'||f.pot==='fir'||f.pot==='pan'||f.pot==='saucer'||f.pot==='rattan'||f.pot==='bank'){grass[f.pot](g,role,f,main,second);return}
  if(f.pot==='tub'||f.pot==='terracotta'||f.pot==='cube'){tubs(g,role,f,main,second);return}
  if(role==='tall'){talls[f.tall](g,vessel(k,f.pot,f.paint,'deep'));return}
  if(role==='shrub'){const y=vessel(k,f.pot,f.paint,'round'),own=shrubs[f.shrub];own?own(g,y,main):mound(g,y,.29,.33,.29,false,rare(habits[f.shrub as Exclude<Bloom,'hydrangea'>]),main);return}

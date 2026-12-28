@@ -10,13 +10,14 @@ import {realCourse} from './stage'
 
 const {abs,cos,hypot,max,min,PI,sin,sqrt}=Math
 // Half its length and half its depth in metres, and what it is made of from the middle outwards.
-type Bed={l:number,d:number,heart:readonly Role[],rim:readonly Role[]}
-const green:readonly Role[]=['filler','filler','shrub','filler','filler','low'],mixed:readonly Role[]=['filler','stems','filler','spill','filler','shrub','low']
+type Bed={l:number,d:number,heart:readonly Role[],rim:readonly Role[],flag?:boolean}
+const fern:readonly Role[]=['filler','filler','filler','stems','filler','filler','low']
 const beds:Partial<Record<number,{many:number,list:readonly Bed[]}>>={
- // Versailles, 2024: islands of ferns and hostas with heavy white heads of hydrangea, some with a dark clipped bush.
+ // Versailles, 2024: hills of bright fern with the lime-white heads of hydrangeas on top, a ball of box here and there, one
+ // colour in each; and three beds of geraniums in red and white with green behind them.
  11:{many:15,list:[
-  {l:2.7,d:1.25,heart:['bush','shrub','tall','bush'],rim:mixed},{l:1.5,d:1.0,heart:['tall','shrub'],rim:green},{l:2.1,d:1.0,heart:['stems','bush'],rim:green},
-  {l:3.3,d:1.5,heart:['bush','tall','shrub','bush','stems'],rim:mixed},{l:1.7,d:.85,heart:['filler','stems'],rim:green},{l:1.3,d:1.1,heart:['ball','tall','shrub'],rim:mixed},{l:2.4,d:.95,heart:['shrub','filler','bush'],rim:mixed}]},
+  {l:2.5,d:1.15,heart:['bush','shrub','bush'],rim:fern},{l:1.5,d:1.0,heart:['tall','shrub'],rim:fern},{l:2.5,d:1.35,heart:['bush','ball','shrub'],rim:fern,flag:true},{l:2.0,d:1.0,heart:['shrub','bush'],rim:fern},
+  {l:3.0,d:1.35,heart:['bush','tall','shrub','bush'],rim:fern},{l:1.5,d:.95,heart:['ball','stems'],rim:fern},{l:1.3,d:1.1,heart:['ball','tall','shrub'],rim:fern},{l:2.2,d:.95,heart:['shrub','ball','bush'],rim:fern}]},
  // Chantilly: white tubs pushed together to a clump, a young tree in the middle, geraniums round it.
  12:{many:7,list:[
   {l:1.7,d:1.15,heart:['tall','shrub','stems','tall'],rim:['shrub','ball','stems','shrub']},{l:1.2,d:.9,heart:['shrub','ball'],rim:['stems','shrub','ball']},
@@ -40,16 +41,16 @@ export function islandsOf(c:Course):readonly Island[]{
   if(!spot)continue
   const {x,z,ry}=spot,a=cos(ry),b=sin(ry),v=-z,g={p:[x,v],d:[-sin(ry),cos(ry)],w:0,l:0,k:0,num:0,part:0} as unknown as Gate,plants:Plant[]=[],wave=r()*6
   // From the middle outwards: whatever comes later fills what is still bare.
-  const put=(role:Role,u:number,w:number,size:number)=>{
+  const put=(role:Role,u:number,w:number,size:number,along=false)=>{
    const R=reach[role]*size*.62,H=half[role]*size*.8;if(plants.some(p=>hypot(p.out-u,p.z-w)<(reach[p.role]*p.size*.62+R)+.25*(H+half[p.role]*p.size)))return false
-   plants.push({g,side:1,role,x:x+u*a+w*b,v:-(z-u*b+w*a),yaw:H?ry+(r()-.5)*.7:r()*6.283,size,tone:r(),out:u,z:w});return true
+   plants.push({g,side:1,role,x:x+u*a+w*b,v:-(z-u*b+w*a),yaw:H?ry+(r()-.5)*(along?.24:.7):r()*6.283,size,tone:r(),out:u,z:w});return true
   }
   // Its edge is no ellipse: it bulges and draws in.
   const edge=(t:number)=>.86+.16*sin(2*t+wave)+.08*sin(5*t+2*wave)
   bed.heart.forEach((role,i)=>{const t=(i+.5)/bed.heart.length*2-1;for(let q=0;q<6;q++)if(put(role,(t*.62+(r()-.5)*.3)*bed.l,(r()-.5)*.55*bed.d,1.02+.34*r()))break})
   for(let i=0,left=Math.round(PI*bed.l*bed.d*5.2);i<left;i++){
-   const t=6.283*r(),q=sqrt(.12+.88*r()),e=edge(t),u=bed.l*q*e*cos(t),w=bed.d*q*e*sin(t),role=bed.rim[Math.floor(r()*bed.rim.length)]
-   put(q>.8&&role==='stems'?'filler':role,u,w,(role==='low'?1:1.04)+.26*r()*smooth(1-q*.6))
+   const t=6.283*r(),q=sqrt(.12+.88*r()),e=edge(t),u=bed.l*q*e*cos(t),w=bed.d*q*e*sin(t),role=bed.flag?w>.05*bed.d?'spill':w>-.42*bed.d?'mass':'filler':bed.rim[Math.floor(r()*bed.rim.length)]
+   put(q>.8&&role==='stems'?'filler':role,u,w,(role==='low'?1:1.04)+.26*r()*smooth(1-q*.6),bed.flag&&role!=='filler')
   }
   out.push({x,z,ry,bed,foot:{g,side:1,x,v,plants}})
  }

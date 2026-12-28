@@ -70,7 +70,13 @@ const firs:Slot[][]=[
  [['tall',.62,-.18,1.04],['stems',.56,.70,1.02],['shrub',1.26,.44,1.10],['low',-.18,.66,.94],['bush',1.24,-.62,.98],['spill',1.70,.92,1,.20],['filler',.44,-.66,1]],
  [['shrub',.56,.64,1.06],['bush',1.30,.30,1.04],['low',-.19,.60,1.0],['tall',.66,-.70,1.06],['stems',1.50,-.62,1.10],['mass',1.10,1.0,1.0,.10],['filler',1.92,.10,.9]]
 ]
-const grounds:Partial<Record<number,Slot[][]>>={1:banks,2:banks,3:bowls,4:pans,10:firs,12:tubs,14:banks,16:bowls}
+// At Versailles a bank of fern lies before and behind every wing and grows into it, the white behind the green.
+const banked:Slot[][]=[
+ [['bush',.70,.44,1.10],['filler',.46,.92,1.04],['filler',1.12,.86,1.10],['stems',1.34,.36,1.02],['filler',.52,-.62,1.02],['filler',1.66,.70,1.0],['tall',1.62,-.06,1.0],['shrub',1.14,-.58,1.0],['low',-.20,.66,1.0]],
+ [['shrub',.52,.50,1.08],['stems',.94,.84,1.04],['filler',.44,.94,1.02],['filler',1.48,.60,1.10],['filler',1.0,.30,1.06],['bush',.90,-.66,1.0],['ball',1.52,.10,.92],['filler',1.86,.26,.96],['low',-.21,.64,1.0]],
+ [['bush',.98,.40,1.12],['filler',.44,.70,1.08],['filler',.98,1.0,1.04],['filler',1.60,.72,1.04],['shrub',.54,-.64,1.0],['stems',.60,.98,.94],['tall',1.70,.02,1.02],['filler',1.20,-.60,1.0],['low',-.19,.66,.96]]
+]
+const grounds:Partial<Record<number,Slot[][]>>={11:banked,1:banks,2:banks,3:bowls,4:pans,10:firs,12:tubs,14:banks,16:bowls}
 // Before a pool there are no poles to look at, so the front corners carry it all.
 const water:Slot[]=[['spill',.62,.42,1,.10],['filler',.42,-.10,.94],['tall',1.06,-.34,.86],['stems',.62,-.74,.90],['filler',1.26,.34,.84],['filler',.46,-1.24,.92],['shrub',.96,-1.24,.72]]
 const dice=(a:number,b:number,c:number)=>{const q=sin(a*12.9898+b*78.233+c*37.719)*43758.5453;return q-Math.floor(q)}
