@@ -509,7 +509,7 @@ function sea(sc:T.Scene,root:T.Group,d:Place,shade:T.Texture,region:Region,murk:
      sky_=mix(sky_*(1.-c_.a)+c_.rgb*(key*.45+fill)*.75,sky_+night_*broken+vec3(.030,.018,.011)*exp(-e0*9.),dark);}
     #endif
     // What stands on the bank is seen again in the water below it.
-    {vec2 dir=normalize(r.xz);float slope=max(.004,r.y/length(r.xz)),step_=3.2,hit=0.,hh=0.,far=.06;vec2 a=q;
+    {vec2 dir=normalize(r.xz);float slope=max(.004,r.y/length(r.xz)),step_=3.2,hit=0.,hh=0.,far=${region.quay===undefined?'.06':'.15'};vec2 a=q;
      for(int i=0;i<26;i++){a+=dir*step_;float up=length(a-q)*slope;vec2 w=a/(2.*half_)+.5;if(w.x<0.||w.y<0.||w.x>1.||w.y>1.)break;float t=textureLod(shade,w,0.).g;t=t*t*90.${region.quay===undefined?'':`*step(${region.quay.toFixed(2)},a.y)`};if(t>up+.3){hit=smoothstep(0.,2.5,t-up);hh=up/t;break;}step_*=1.13;}
      ${region.canal?`// The clipped walls along the canal: first the one that looks over the basin, then those beside the water.
      if(hit<.5&&dir.y<0.){vec4 w_=vec4(${region.canal.walls.map(v=>v.toFixed(1)).join(',')});float t=(q.y-w_.z)/-dir.y,x_=q.x+dir.x*max(t,0.);if(t<0.||x_>w_.x&&x_<w_.y)t=((dir.x<0.?w_.x:w_.y)-q.x)/(abs(dir.x)<1e-4?1e-4:dir.x);float up=t*max(.004,slope-all_*1.05),top=w_.w*(.93+.14*noise(vec2(x_*.13,t*.05)));if(t>0.){hit=.74*smoothstep(-top*.25,top*.95,top-up)*(.72+.5*ripple);hh=up/top;a=q+dir*t;far=.16+.84*(1.-exp(-t*.0016));}}`:''}

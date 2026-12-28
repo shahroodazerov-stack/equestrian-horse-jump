@@ -72,15 +72,15 @@ export function chateau(root:T.Object3D,paint:Paint){
  }
  front(0,0,104,23);front(-126,-82,148,33);front(126,-82,148,33)
  // Behind the north wing stands the chapel. Its roof of slate bends in towards the ridge, and the gilding on it is long grey.
- {const X=-78,Z=-58,w=15,d=42,roof=0x9a9a98;box(g,stone,X,15.5,Z,w,31,d);box(g,pale,X,31.2,Z,w+.9,1.1,d+.9);for(let i=0;i<4;i++)for(const s of [-1,1])box(g,glass,X+s*w/4,20,Z+d/2+.5,2.2,8,1.4)
-  const rows=[[0,1],[2.6,.90],[5.4,.74],[7.8,.55],[9.6,.36],[10.8,.22]] as const
+ {const X=-78,Z=-58,w=15,d=42,roof=0x969089;box(g,stone,X,15.5,Z,w,31,d);box(g,pale,X,31.2,Z,w+.9,1.1,d+.9);for(let i=0;i<4;i++)for(const s of [-1,1])box(g,glass,X+s*w/4,20,Z+d/2+.5,2.2,8,1.4)
+  const rows=[[0,1],[1.6,.84],[3.8,.66],[6.4,.46],[8.6,.29],[9.9,.18]] as const
   for(let i=1;i<rows.length;i++){const [y0,a]=rows[i-1],[y1,c]=rows[i],P=[[-1,1],[1,1],[1,-1],[-1,-1]],l=(k:number,y:number)=>P.map(([u,v])=>[X+u*w/2*k,31.7+y,Z+v*(d/2-(1-k)*w/2)] as [number,number,number])
    g.add(shape([...l(a,y0),...l(c,y1)],[[0,1,5],[0,5,4],[1,2,6],[1,6,5],[2,3,7],[2,7,6],[3,0,4],[3,4,7],[4,5,6],[4,6,7]],new T.MeshStandardMaterial({color:roof,roughness:.8,side:T.DoubleSide})))}
-  box(g,roof,X,43.4,Z,1.6,2.6,5);rod(g,0x9a9176,V(X,44.6,Z),V(X,48,Z),.5,.15,6)}
+  box(g,roof,X,42.2,Z,1.7,1.8,3.4);rod(g,0x9a9176,V(X,42.8,Z),V(X,46.6,Z),.45,.12,6)}
  // Porches of columns break the long line, each with statues above.
  for(const x of [-35,0,35]){box(g,stone,x,4.4,2.4,15.6,8.8,4.8);box(g,pale,x,20.6,2.5,16.2,1.4,5.2);for(let i=0;i<6;i++){const u=x-6.6+i*2.64;rod(g,pale,V(u,8.9,4.1),V(u,20,4.1),.62,.52,8);box(g,pale,u,22.6,4,.9,2.7,.9)}for(const u of [-4.4,0,4.4])box(g,glass,x+u,4.2,5.2,2,5.2,1.6)}
  // The terrace, and the flights of steps round the pool of Latona below it.
- box(g,0xc9b98f,0,-1.1,40,300,2,90);for(const [y,z,w,c] of [[-2.6,86,132,0xa79c86],[-5.4,96,118,0x7f8a5c]] as const)box(g,c,0,y,z,w,2.2,6)
+ box(g,0xc9b98f,0,-1.1,40,300,2,90);for(const [y,z,w,c] of [[-2.6,86,46,0xb3a994],[-5.4,96,40,0x7f8a5c]] as const)box(g,c,0,y,z,w,2.2,6)
  bake(g,true);g.traverse(o=>{if(o instanceof T.Mesh){const m=(o.material as T.MeshStandardMaterial).clone();m.onBeforeCompile=(o.material as T.MeshStandardMaterial).onBeforeCompile;o.material=paint(m);o.castShadow=o.receiveShadow=false}})
 }
 // Chelsea. The Doric portico of the Royal Hospital, the colonnade on either

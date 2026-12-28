@@ -200,7 +200,7 @@ const shaggy=(g:G,y:number,kind:'bay'|'lime',tint?:T.Color)=>{at(g,y,q=>grow(q,[
 // Laurel cut to a column as high as the upright beside it. The top is never level.
 const column=({k,l,r}:G,y:number,h:number,R:number)=>{k.turn(inside,[[0,0],[R*.84,.03],[R*.84,h*.93],[0,h*.95]],0,y,0,{n:k.low?7:12});const n=k.low?150:430;for(let i=0;i<n;i++){const v=(i+.5)/n,a=i*2.39996+.4*r(),top=v>.93,q=top?R*sqrt(r()):R*(.93+.10*r()),Y=y+(top?h*(.97+.05*r()):h*v/.93),f=.80+.44*r(),d:P3=top?[.4*(r()-.5),1,.4*(r()-.5)]:[cos(a)+(r()-.5)*.6,.30+(r()-.5)*.6,sin(a)+(r()-.5)*.6];l.twig('boxT',q*cos(a),Y,q*sin(a),d,.40+.16*r(),r()*PI,{ao:min(1,.50+.5*v),sway:.06,n:top?[0,1,0]:[cos(a),.25,sin(a)],tint:C(f*.80,f*.90,f*.70)})}}
 // Box, clipped to a ball with shears twice a summer: short twigs that all point outwards, so close that nothing shows between them.
-const clipped=({k,l,r}:G,y:number,R:number,n:number)=>{k.ball(inside,0,y,0,[R*.84,R*.84,R*.84],k.low?7:12);for(let i=0;i<n;i++){const s=1-2*(i+.5)/n,c=sqrt(max(0,1-s*s)),a=i*2.39996+.3*r(),q=R*(.90+.06*r()),f=.86+.34*r();l.twig('boxT',q*c*cos(a),y+q*s,q*c*sin(a),[c*cos(a)+(r()-.5)*.7,s+.25+(r()-.5)*.5,c*sin(a)+(r()-.5)*.7],.40+.14*r(),r()*PI,{ao:min(1,.62+.38*(s*.5+.5)),sway:.05,n:[c*cos(a),s*.9+.15,c*sin(a)],tint:C(f*.98,f,f*.80)})}}
+const clipped=({k,l,r}:G,y:number,R:number,n:number,heart=inside)=>{k.ball(heart,0,y,0,[R*.84,R*.84,R*.84],k.low?7:12);for(let i=0;i<n;i++){const s=1-2*(i+.5)/n,c=sqrt(max(0,1-s*s)),a=i*2.39996+.3*r(),q=R*(.90+.06*r()),f=.86+.34*r();l.twig('boxT',q*c*cos(a),y+q*s,q*c*sin(a),[c*cos(a)+(r()-.5)*.7,s+.25+(r()-.5)*.5,c*sin(a)+(r()-.5)*.7],.40+.14*r(),r()*PI,{ao:min(1,.62+.38*(s*.5+.5)),sway:.05,n:[c*cos(a),s*.9+.15,c*sin(a)],tint:C(f*.98,f,f*.80)})}}
 const skirt=(g:G,y:number,r_:number,n=18)=>foliage(g.l,[0,y,0],[r_,.09,r_],n,.10,{name:'ivy',from:-.3,wide:1.1,droop:.6})
 const talls:Record<Tall,(g:G,y:number)=>void>={
  cypress:(g,y)=>{at(g,y,q=>cypress(q,0,0,1.42));skirt(g,y,.17)},
@@ -325,27 +325,36 @@ const standard=({k,l,r}:G,x:number,z:number,h:number,R:number,y=.24)=>{
 }
 // Cone flowers and what else stands on long stalks over its leaves.
 const tallMix=(g:G,y:number,a:number,b:number,h:number,dye:readonly T.Color[],n:number)=>{const {k,l,r}=g;for(let i=0;i<n;i++){const u=(2*((i*.618034+.1*r())%1)-1)*a,w=(2*((i*.7549+.1*r())%1)-1)*b,H=h*(.62+.46*r()),e:P3=[u*1.15+.05*(r()-.5),y+H,w*1.15+.05*(r()-.5)];k.rod(stalk,[u*.7,y,w*.7],e,.0042,.0032,4);head(g,e,[u,.8,w],'daisy',dye,.52);l.twig('bayT',u*.85,y+H*.45,w*.85,[u*2+(r()-.5),.6,w*2+(r()-.5)],.26,r()*3,{ao:.75,sway:.4,tint:green[i%3]})}for(let i=0;i<26;i++)l.tuft('broad',(2*((i*.618)%1)-1)*a,y-.02,(2*((i*.7549)%1)-1)*b,.18,h*.40,1,{tint:green[i%3]})}
-// Sword fern as it leaves a glasshouse in July: yellow-green, upright in the middle, the outer fronds over the sand. `s` is half its width.
+// Sword fern as it leaves a glasshouse in July: a hill of narrow fronds an arm long, upright in the middle, the outer ones with their tips on the sand. `s` is half its width.
+const under=painted(0x5c7a34,{rough:1,wear:0})
 const sword=(l:Leaves,r:()=>number,x:number,y:number,z:number,s:number,n:number)=>{for(let i=0;i<n;i++){
- const t=(i+.5)/n,a=i*2.39996+.7*r(),q=.02+.10*t*r(),long=s*(.86+.44*r())*(1.10-.10*t),f=(.78+.46*r())*(1.08-.30*t),old=r()
- l.frond('fern',x+q*sin(a),y,z+q*cos(a),long*1.12,long*(.20+.06*r()),a+.4*(r()-.5),1.46-1.16*t+.2*(r()-.5),1.15+.5*r(),{ao:.62+.38*(1-t)*(.7+.3*r()),sway:.35,tint:old>.95?C(1.7*f,1.45*f,.62*f):C(1.62*f,1.72*f,.78*f)})}}
-// The heads of a panicle hydrangea stand up on their stems: lime where they are young, white below.
-const lime=[C(1.05,1.10,.62),C(1.12,1.12,.80),C(.92,1.04,.50)]
+ const t=(i+.5)/n,a=i*2.39996+.8*r(),q=.03+.16*sqrt(t)*r(),long=s*(1.04+.34*r()),f=(.80+.40*r())*(1.10-.26*t),old=r()
+ l.frond('fern',x+q*sin(a),y+.05*(1-t),z+q*cos(a),long,long*(.135+.05*r()),a+.5*(r()-.5),1.44-.92*t+.24*(r()-.5),1.35+.7*r(),{ao:.66+.34*(1-t)*(.7+.3*r()),sway:.3,tint:old>.96?C(1.7*f,1.45*f,.62*f):C(1.55*f,1.66*f,.72*f)})}}
+// The heads of a panicle hydrangea stand up on their stems like cones of ice, a hand long: lime where they are young, cream below.
+const lime=[C(1.04,1.10,.40),C(1.12,1.12,.52)],cream=[C(1.18,1.13,.60),C(1.02,1.06,.38)]
+const panicle=(l:Leaves,r:()=>number,x:number,y:number,z:number,lean:number,yaw:number,size:number)=>{
+ const a=lean*sin(yaw),b=lean*cos(yaw),dye=r()<.6?lime:cream
+ for(const [t,q] of l.low||l.fine<.3?[[0,.092],[.070,.060]]:[[0,.088],[.055,.070],[.104,.046]])l.mophead(x+a*t*size,y+t*size,z+b*t*size,q*size,[a+.5*(r()-.5),.7,b+.5*(r()-.5)],dye,.24+.12*r())}
 const snow=[C(1.20,1.18,1.08),C(1.08,1.08,.94)],plum=[C(.30,.035,.13),C(.42,.06,.20)]
 // What each show does with a role. Nothing here is wider than `reach` and `half` say.
 const grass:Record<'flat'|'cushion'|'fir'|'pan'|'saucer'|'rattan'|'bank',(g:G,role:Role,f:Florist,first:readonly T.Color[],second:readonly T.Color[])=>void>={
- // Versailles: everything stands in the sand itself and grows into its neighbour, so a bank is one hill of green with the white on top.
+ // Versailles: everything stands in the sand itself and grows into its neighbour, so a bank is one hill of fern with the white on top.
  bank(g,role,f,first,second){
-  const {k,l,r}=g,few=k.low?.5:1,leafy=(x:number,z:number,s:number,n:number,y=.02)=>sword(l,r,x,y,z,s,round(n*few)),heads=(x:number,z:number,h:number,R:number,n:number)=>lay(g,x,z,r()*6,1,u=>{u.k.ball(inside,0,h*.42,0,[R*.70,h*.46,R*.70],8);foliage(u.l,[0,.06,0],[R*.92,h*.66,R*.92],round(46*few),.13,{from:-.2,droop:.8,tint:C(1.35,1.35,.80)});hortensia(u,[0,h*.42,0],[R,h*.56,R],lime,{heads:n,size:1.02,age:.06,leaves:.5})})
-  // What has colour: marigolds and coneflowers, stonecrop in rose, or a blue one between the green.
-  const spot=(x:number,z:number,R:number,y:number)=>lay(g,x,z,r()*6,1,u=>mound(u,y,R,.15,R,false,f.colours[1]==='blue'?{...habits.lavender,s:.24,n:90,tint:C(1.3,1.35,1.0)}:{...carpet(habits.mum,1.3,.62),tint:C(1.4,1.45,.8)},second))
-  if(role==='filler')leafy(0,0,.40,46)
-  else if(role==='low')leafy(0,0,.27,30)
-  else if(role==='shrub'){leafy(.02,.10,.34,26);heads(0,-.04,.80,.27,11)}
-  else if(role==='bush'){heads(-.18,-.06,.84,.27,11);heads(.22,.02,.72,.25,10);for(let i=0;i<4;i++)leafy(.36*cos(i*1.57+.5),.36*sin(i*1.57+.5),.36,24)}
-  else if(role==='stems'){leafy(0,-.06,.36,30);spot(.02,.06,.22,.24)}
-  else if(role==='tall'){talls.globe(g,.02);leafy(0,0,.34,26);if(f.colours[1]!=='pink')ball(g,.24,.24,.10,.22)}
-  else if(role==='ball')clipped(g,.25,.27,k.low?70:300)
+  const {k,l,r}=g,few=k.low?.5:l.fine<.3?.6:1,blue=f.colours[1]==='blue',rose=f.colours[1]==='pink'
+  const leafy=(x:number,z:number,s:number,n:number)=>{k.ball(under,x,s*.10,z,[s*.50,s*.42,s*.50],k.low?6:9);sword(l,r,x,.02,z,s,round(n*few))}
+  // Leaves up to the heads, and the heads side by side on top, the outer ones lower and leaning out.
+  const white=(x:number,z:number,h:number,R:number,n:number)=>{k.ball(under,x,h*.30,z,[R*.34,h*.34,R*.34],k.low?6:9);sword(l,r,x,h*.24,z,R*1.30,round(56*few));foliage(l,[x,.12,z],[R*.92,h*.80,R*.92],round(150*few),.150,{from:-.2,droop:.7,tint:C(1.45,1.5,.85)})
+   for(let i=0;i<n;i++){const t=(i+.5)/n,a=i*2.39996+.5*r(),q=R*.98*sqrt(t);panicle(l,r,x+q*sin(a),h*(1-.30*t*t)-.05+.09*(r()-.5),z+q*cos(a),.10+.38*t,a,.90+.34*r())}}
+  // What has colour: coneflowers in yellow and orange, stonecrop in rose, or a blue one, between the green and the white.
+  const spot=(x:number,z:number,R:number,y:number)=>lay(g,x,z,r()*6,1,u=>mound(u,y,R,.14,R*.8,false,blue?{...habits.lavender,s:.22,n:80,tint:C(1.3,1.35,1.0)}:{...carpet(rose?habits.lantana:habits.mum,rose?1.2:.8,rose?1.1:.70),tint:C(1.5,1.55,.8)},rose?[C(1.0,.52,.62),C(1.08,.72,.76)]:blue?second:[C(1.10,.66,.03),C(1.08,.42,.02)]))
+  const globe=(x:number,z:number,h:number,R:number)=>{k.rod(M('bark',0x9a8060,{wear:.05}),[x,.1,z],[x+.02,h,z],.011,.009,k.low?4:6);lay(g,x+.02,z,0,1,u=>clipped(u,h+R*.8,R,k.low?50:190,under))}
+  if(role==='filler')leafy(0,0,.42,104)
+  else if(role==='low')leafy(0,0,.30,60)
+  else if(role==='shrub'){white(0,-.02,.80,.31,k.low?9:15);for(let i=0;i<3;i++)leafy(.24*cos(i*2.1+.4),.24*sin(i*2.1+.4),.34,34)}
+  else if(role==='bush'){white(-.20,-.04,.84,.30,k.low?8:14);white(.27,.02,.74,.27,k.low?7:11);lay(g,.02,.30,0,1,u=>clipped(u,.36,.19,k.low?40:210,under));for(let i=0;i<4;i++)leafy(.40*cos(i*1.57+.5),.38*sin(i*1.57+.5),.38,36)}
+  else if(role==='stems'){leafy(-.12,-.05,.38,44);leafy(.16,.04,.36,36);spot(.02,.03,.24,.30)}
+  else if(role==='tall'){white(-.16,-.08,.72,.22,k.low?5:8);globe(.10,.06,.94+.12*r(),.135);leafy(.08,.12,.38,50);leafy(-.18,-.02,.36,40)}
+  else if(role==='ball'){lay(g,0,0,0,1,u=>clipped(u,.33,.24,k.low?70:300,under));for(let i=0;i<3;i++)leafy(.20*cos(i*2.1),.20*sin(i*2.1),.32,30)}
   // A bed of geraniums in the colours of the flag: this one red, this one white.
   else{const red=role==='spill';mound(g,.03,.50,.30,.25,true,{...carpet(habits.geranium,1.6,.96),ls:.12,tint:C(1.2,1.25,.9)},red?[C(.86,.020,.022),C(.96,.05,.04)]:[C(1.16,1.16,1.12),C(1.04,1.06,1.06)])}
   void first

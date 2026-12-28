@@ -22,7 +22,7 @@ export type Mood={
  // How the leaves take the light: what the sun side gives back, what the shade keeps, what shines through, and the
  // share of plain white sky that lies on every leaf. Then the colour of the sap beside the scan of the plant.
  canopy?:[number,number,number,number]
- // Beds and pots by day: leaves in the shade, light that comes through them, petals in the shade. 2.4, 2.2, 1.8 if nothing is set.
+ // Beds and pots by day: leaves in the shade, light that comes through them, petals in the shade. 4, 3, 1.8 if nothing is set.
  bed?:[number,number,number]
  // How dark it is under roofs, 1 as counted, less for a day on which the sand lights them (web/light/nooks.ts).
  nook?:number

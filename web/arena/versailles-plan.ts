@@ -43,6 +43,8 @@ export function trees(){
    if(taken.some(([q,w,e,t])=>x>q&&x<e&&z>w&&z<t)||tracks.some(([t,w])=>off(t,x,z)<w/2+1.2)||r()<.03)continue
    const far=z<-62||abs(x)>112,h=(far?10.5:8.2)+2.2*r();list.push({kind:'olive',name:names[Math.floor(r()*(far?4:2))],x,z,h,w:h*(.29+.05*r()),yaw:r()*6.283,tint:.82+.34*r(),up:0})}left=s-l}
  }
+ // Three shrubs on the lawn before the water, never clipped.
+ for(const [x,z,h] of [[-.6,-190,2.2],[2.4,-188,1.3],[10.6,-191,2.4]])list.push({kind:'olive',name:'maple1+',x,z,h,w:h*.62,yaw:x*2,tint:.9,up:0})
  return list
 }
 // ---- what lies behind the survey, 700 to 2,900 metres ahead: the long canal with the basin where its arms cross it, the basin at
@@ -88,6 +90,18 @@ export function park(){
   const e=k?reaches[k-1]:undefined,n=reaches[k+1];if(z0<-600){wall(l,z0,l1,z1);wall(r,z0,r1,z1)}
   if(e&&z0<-600){const [,,a,b,a1=a,b1=b]=e;if(abs(a1-l)>1)wall(a1,z0,l,z0);if(abs(b1-r)>1)wall(b1,z0,r,z0)}
   if(!n)wall(l1,z1,r1,z1)})
+ // What stood on the banks that summer: a white tent and a fence of printed cloth on the right, a dark float moored on the left, a
+ // mast of lattice where the arms cross, laths along the water, and the marbles round the last basin.
+ const face=(q:readonly (readonly [number,number,number])[],tone:readonly number[])=>{const o=p.length/3;for(const [x,y,z] of q){p.push(...seen(x,y,z).slice(0,3));c.push(...tone)}i.push(o,o+1,o+2);if(q.length>3)i.push(o,o+2,o+3)}
+ const stand=(x0:number,z0:number,x1:number,z1:number,h:number,tone:readonly number[],y=climb(z0))=>face([[x0,y,z0],[x1,y,z1],[x1,y+h,z1],[x0,y+h,z0]],tone)
+ const block=(x:number,z:number,w:number,d:number,h:number,tone:readonly number[],y=climb(z))=>{const a=x-w/2,b=x+w/2,n=z+d/2,f=z-d/2,dim=tone.map(v=>v*.62);stand(a,n,b,n,h,dim,y);stand(a,f,a,n,h,dim,y);stand(b,n,b,f,h,tone,y);face([[a,y+h,n],[b,y+h,n],[b,y+h,f],[a,y+h,f]],tone)}
+ {const x=56,z=-730,y=climb(z),w=3.3,white=[1.05,1.06,1.03];block(x,z,2*w,2*w,2.5,white,y);const ring=(h:number,k:number)=>[[x-w*k,y+h,z+w*k],[x+w*k,y+h,z+w*k],[x+w*k,y+h,z-w*k],[x-w*k,y+h,z-w*k]] as [number,number,number][]
+  for(const [a,b] of [[ring(2.4,1.08),ring(3.5,.52)],[ring(3.5,.52),ring(5.3,.04)]])for(let k=0;k<4;k++)face([a[k],a[(k+1)%4],b[(k+1)%4],b[k]],white.map(v=>v*[.74,1.1,1,.86][k]));stand(x-1.4,z+w+.1,x+1.2,z+w+.1,2.1,[.10,.11,.11],y)}
+ {const tones=[[.07,.42,.48],[.66,.40,.68],[.85,.92,.96],[.05,.09,.22],[.26,.66,.73],[.07,.42,.48],[.86,.64,.88]];for(let k=0;k<16;k++){const a=k/16,b=(k+1)/16,q=tones[(k*5+(k>>2))%7];stand(34+22*a,-716-44*a,34+22*b,-716-44*b,2.7,q)}}
+ block(-35,-870,6,4,1.4,[.030,.034,.032]);block(-33.4,-868,1.6,1.6,2.2,[.05,.06,.05])
+ {const x=58,z=-1230,y=climb(z),m=[.40,.42,.43];for(const e of [-.9,.9])stand(x+e-.10,z,x+e+.10,z,31,m,y);for(let k=0;k<16;k++){const a=k%2?-.9:.9,Y=y+k*1.94;face([[x-a,Y,z],[x+a,Y+1.8,z],[x+a,Y+2.02,z],[x-a,Y+.22,z]],m)}block(x-3,z+3,13,7,2.6,[.12,.13,.13],y)}
+ for(const [a,b,e,f] of [[38.5,-634,38.8,-700],[-27.5,-655,-60,-690]])for(let k=0;k<60;k++)stand(a+(e-a)*k/60,b+(f-b)*k/60,a+(e-a)*(k+.45)/60,b+(f-b)*(k+.45)/60,.95,[.36,.29,.19])
+ for(let k=-4;k<=4;k++)if(k)block(axis(-2012)+k*13.5+(k>0?6:-6),-2012+abs(k)*1.5,1.3,1.3,4.1,[1.35,1.32,1.24])
  const open=(l:[number,readonly number[]][])=>(z:number)=>l.map(([x,q])=>[x+axis(z),q] as const)
  strip(-1938,-2020,open([[-740,wood],[-90,wood],[-70,sand],[70,grass],[90,sand],[740,wood]]));strip(-2020,-2131,open([[-740,wood],[-70,wood],[-34,grass],[34,sand],[70,grass],[740,wood]]))
  strip(-2131,-2460,open([[-740,wood],[-27,wood],[-13.8,sand],[13.8,grass],[27,sand],[740,wood]]));strip(-2460,-2700,open([[-740,wood],[-60,grass],[-34,wood],[34,sand],[60,wood],[740,grass]]))

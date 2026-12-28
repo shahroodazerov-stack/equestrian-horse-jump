@@ -16,8 +16,8 @@ const beds:Partial<Record<number,{many:number,list:readonly Bed[]}>>={
  // Versailles, 2024: hills of bright fern with the lime-white heads of hydrangeas on top, a ball of box here and there, one
  // colour in each; and three beds of geraniums in red and white with green behind them.
  11:{many:15,list:[
-  {l:2.5,d:1.15,heart:['bush','shrub','bush'],rim:fern},{l:1.5,d:1.0,heart:['tall','shrub'],rim:fern},{l:2.5,d:1.35,heart:['bush','ball','shrub'],rim:fern,flag:true},{l:2.0,d:1.0,heart:['shrub','bush'],rim:fern},
-  {l:3.0,d:1.35,heart:['bush','tall','shrub','bush'],rim:fern},{l:1.5,d:.95,heart:['ball','stems'],rim:fern},{l:1.3,d:1.1,heart:['ball','tall','shrub'],rim:fern},{l:2.2,d:.95,heart:['shrub','ball','bush'],rim:fern}]},
+  {l:1.6,d:.85,heart:['bush','shrub'],rim:fern},{l:1.2,d:.8,heart:['tall','shrub'],rim:fern},{l:2.3,d:1.35,heart:['bush','ball','shrub'],rim:fern,flag:true},{l:1.5,d:.8,heart:['shrub','stems'],rim:fern},
+  {l:2.1,d:1.0,heart:['bush','tall','shrub'],rim:fern},{l:1.2,d:.75,heart:['ball','stems'],rim:fern},{l:1.3,d:.9,heart:['tall','bush'],rim:fern},{l:1.8,d:.8,heart:['shrub','ball','bush'],rim:fern}]},
  // Chantilly: white tubs pushed together to a clump, a young tree in the middle, geraniums round it.
  12:{many:7,list:[
   {l:1.7,d:1.15,heart:['tall','shrub','stems','tall'],rim:['shrub','ball','stems','shrub']},{l:1.2,d:.9,heart:['shrub','ball'],rim:['stems','shrub','ball']},
