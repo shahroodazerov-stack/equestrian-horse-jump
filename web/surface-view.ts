@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {floorOf} from './engine/render/floor'
 
 // Narrow the submitted index range without changing the ground used by
 // the riding model, survey cameras or ray tests. Ground meshes are direct
@@ -104,7 +105,7 @@ export function surfaceView(){
   const source=mesh.geometry as T.BufferGeometry
   if(!source.index||source.drawRange.start)return
   let select=cache.get(source)
-  if(!select){select=strips(source,mesh.userData.groundGrid==='court',step);cache.set(source,select)}
+  if(!select){const court=mesh.userData.groundGrid==='court';select=court&&floorOf(source)||strips(source,court,step);cache.set(source,select)}
   const active=select(matrix,frustum,sun)
   undo.push({mesh,source})
   if(active)mesh.geometry=active
