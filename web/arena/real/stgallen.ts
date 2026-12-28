@@ -151,7 +151,7 @@ function hill(s:Stage,screens:NonNullable<Built['screens']>){
 }
 // ---- the two long tents, the peaked ones between them and the stand ----
 function tents(s:Stage){
- const {k,end}=works(s,313,[1024,512]),{b,low,r,print}=k,A:At[]=[],C:At[]=[],cloths=[0xc6c8c8,0xbdc0c1,0xc9cbca,0xb3b7b9,0xc2c4c4]
+ const {k,end}=works(s,313,[1024,512]),{b,low,r,print}=k,A:At[]=[],C:At[]=[],cloths=[0xbcbfbf,0xa3a8aa,0xc1c3c2,0x979c9f,0xb1b4b5]
  const inside=(x0:number,x1:number,z:number,turn:number,y:number,rows:number,dz:number)=>{for(let j=0;j<rows;j++)for(let i=0,n=round((x1-x0)/(low?6.4:2.5));i<n;i++){const X=x0+(x1-x0)*(i+.5)/n+.3*(j%2),Z=z+dz*j;A.push([X,y,Z,0,1.05]);for(let q=0;q<5;q++){const w=q*2*PI/5+i,px=X+.95*cos(w),pz=Z+.95*sin(w);C.push([px,y,pz,atan2(X-px,Z-pz)]);if(r()<.86)k.person(px,y,pz,true,turn+(atan2(X-px,Z-pz)-turn)*.25+(r()-.5)*.7)}}}
  // Behind the start: open towards the ring for its whole length, set tables under the cloth, a black board for a rail.
  pavilion(k,{x:-2,z:69,yaw:PI,long:86,wide:12,eave:3.2,rise:2.9,bay:5,ground:.22,floor:.22,sides:['open','white','white','white'],over:.1,gable:['white','white'],tones:cloths,tied:true});inside(-43.6,39.6,64.9,PI,.24,2,3.0)

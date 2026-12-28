@@ -128,7 +128,7 @@ export function loadPlate(id:number){
 const fineOf:Record<number,string>={1:'kloofendal_48d_partly_cloudy',12:'kloofendal_48d_partly_cloudy',14:'-kloofendal_48d_partly_cloudy',5:'sunflowers',18:'-sunflowers',13:'kloppenheim_03',22:'farm_field',44:'kloppenheim_05',10:'kloofendal_38d_partly_cloudy',19:'-kloofendal_38d_partly_cloudy',45:'rosendal_plains_2',46:'clarens_midday',47:'pansy_shell_bank',52:'autumn_field_high_cloud',49:'hay_bales',51:'horn-koppe_spring'}
 const fineTop=33.75/90,fines=new Map<string,Promise<HTMLImageElement|undefined>>()
 export function loadFine(id:number){
- const name=fineOf[id]?.replace('-','');if(!name||typeof Image==='undefined')return Promise.resolve(undefined)
+ const name=fineOf[id]?.replace(/^-/,'');if(!name||typeof Image==='undefined')return Promise.resolve(undefined)
  if(!fines.has(name))fines.set(name,new Promise(done=>{const img=new Image();img.onload=()=>void img.decode().then(()=>done(img),()=>done(undefined));img.onerror=()=>done(undefined);img.src='./sky/fine/'+name+'.webp'}))
  return fines.get(name)!
 }
@@ -328,8 +328,9 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
      // The blue of a film is milder than that of a plate: 47, 61 and 76 of a hundred in the middle of all photographs.
      c=mix(c,c.b*vec3(.36,.62,1.),.75*even*k_);}
     // A filter on the lens takes the glare out of clear blue air.
-    // Below nought: haze that takes the blue out of the sky, and leaves it mauve over dry land at dusk.
-    if(polar<0.)c=mix(c,dot(c,vec3(.2126,.7152,.0722))*${rig.dusk?'vec3(1.10,.95,1.12)':'vec3(1.)'},-polar);else
+    // Below nought: haze that takes the blue out of the sky, and leaves it mauve over dry land at dusk. By day what is left is the
+    // pale blue of 490 photographs, 66 and 85 of a hundred beside the blue: haze without a colour of its own turned the sky violet.
+    if(polar<0.)c=mix(c,dot(c,vec3(.2126,.7152,.0722))*${rig.dusk?'vec3(1.10,.95,1.12)':'vec3(.90,1.01,1.16)'},-polar);else
     c*=mix(vec3(1.),vec3(.46,.76,1.02),polar*clamp((c.b-c.r)/max(c.b,1e-4)*1.15,0.,1.));
     // And nothing of the sky is lighter than white cloth in the sun.
     {float y_=dot(c,vec3(.2126,.7152,.0722))/most;c/=sqrt(1.+y_*y_);}
