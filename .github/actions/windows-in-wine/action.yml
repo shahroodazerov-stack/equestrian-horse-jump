@@ -6,6 +6,10 @@ runs:
   steps:
     - uses: actions/setup-node@v5
       with: {node-version: 24, cache: npm}
+    # What apt fetches is kept for a week, or every walk of the shaders fetches half a gigabyte again.
+    - {id: week, shell: bash, run: 'date +at=%G-%V >> "$GITHUB_OUTPUT"'}
+    - uses: actions/cache@v4
+      with: {path: ~/wine-debs, key: 'wine-noble-${{ steps.week.outputs.at }}'}
     - shell: bash
       env: {GH_TOKEN: '${{ github.token }}'}
       run: |
@@ -13,8 +17,20 @@ runs:
         sudo dpkg --add-architecture i386
         sudo curl -fsSL --retry 5 -o /etc/apt/keyrings/winehq.asc https://dl.winehq.org/wine-builds/winehq.key
         echo "deb [arch=amd64,i386 signed-by=/etc/apt/keyrings/winehq.asc] https://dl.winehq.org/wine-builds/ubuntu/ noble main" | sudo tee /etc/apt/sources.list.d/winehq.list
-        sudo apt-get update -q
-        sudo apt-get install -qy --install-recommends winehq-devel g++-mingw-w64-x86-64 xvfb > /dev/null
+        what="winehq-devel g++-mingw-w64-x86-64 xvfb" kept=~/wine-debs
+        if [ -d $kept/lists ]; then
+          sudo cp -r $kept/lists/. /var/lib/apt/lists/ && sudo cp $kept/archives/*.deb /var/cache/apt/archives/
+        else
+          # A mirror that crawls is left after some minutes, and the last try goes past the one of the cloud. What has come stays.
+          for try in 1 2 3; do
+            [ $try = 3 ] && sudo sed -i '/azure/d' /etc/apt/apt-mirrors.txt
+            sudo timeout 240 apt-get update -q -o Acquire::Retries=3 -o Acquire::http::Timeout=20 && sudo timeout 480 apt-get install -qy --install-recommends --download-only -o Acquire::Retries=3 -o Acquire::http::Timeout=20 $what > /dev/null && break
+          done
+          mkdir -p $kept/lists $kept/archives
+          sudo cp -r /var/lib/apt/lists/. $kept/lists/ && sudo cp /var/cache/apt/archives/*.deb $kept/archives/
+          sudo rm -rf $kept/lists/partial $kept/lists/lock && sudo chown -R "$USER" $kept
+        fi
+        sudo apt-get install -qy --install-recommends $what > /dev/null
         v=$(node -p "require('./desktop/package.json').devDependencies.electron")
         gh release download "v$v" --repo electron/electron --pattern "electron-v$v-win32-x64.zip" --output electron.zip
         mkdir electron && unzip -q electron.zip -d electron && rm electron.zip
