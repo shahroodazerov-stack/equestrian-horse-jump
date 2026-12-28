@@ -19,7 +19,7 @@ const kept=new Map<string,T.MeshStandardMaterial>()
 const three=(v:number)=>'vec3('+new T.Color(v).toArray().map(x=>x.toFixed(4)).join(',')+')',n=(v:number)=>v.toFixed(3)
 export function paving(o:Paving){
  const id=JSON.stringify(o),was=kept.get(id);if(was)return was
- const m=new T.MeshStandardMaterial({roughness:.95}),{kind,low=false}=o,tar=kind==='asphalt',lane=o.lane??3.4,[a,c]=o.along==='x'?['z','x']:['x','z'];m.name=tar?'Asphalt':'Gravel'
+ const m=new T.MeshStandardMaterial({roughness:.95}),{kind,low=false}=o,tar=kind==='asphalt',lane=o.lane??3.4,[a,c]=o.along==='x'?['y','x']:['x','y'];m.name=tar?'Asphalt':'Gravel'
  m.userData.gives=new T.Color(o.tone).multiplyScalar(.92).toArray();m.userData.kept=true
  m.onBeforeCompile=s=>{
   const [walls,lean]=wallSheets()??[];Object.assign(s.uniforms,{walls:{value:walls??null},wallsN:{value:lean??null}})
