@@ -46,14 +46,20 @@ export type Wish={
  // How much tighter than the bends above all of them are.
  sharp?:number,
  // How much worse than the best a way may be and still be followed: less is quicker.
- within?:number}
-// The best ways, of which no two end near each other.
-export function ways(free:Free,x:number,y:number,a:number,w:Wish,many=1):Way[]{
- let list:State[]=[{x,y,a,k:4,cost:0}];const much=w.sharp??1
+ within?:number,
+ // In how many headings a full turn is divided. Of two ways in one place, one heading and one bend the cheaper stays, and that is
+ // always the one that has turned less: with too few headings a wide circle is never found.
+ headings?:number,
+ // How many of the bends he may change by in a metre and a half: a body does not go from one circle to the other at once.
+ change?:number}
+// The best ways, of which no two end near each other. `bent` is one over the radius of the circle he is on as he comes.
+export function ways(free:Free,x:number,y:number,a:number,w:Wish,many=1,bent=0):Way[]{
+ const much=w.sharp??1,all=w.headings??16,change=w.change??2
+ let list:State[]=[{x,y,a,k:bends.reduce((best,b,k)=>abs(b*much-bent)<abs(bends[best]*much-bent)?k:best,4),cost:0}]
  const layers=round(w.long/step/piece)
  for(let n=0;n<layers;n++){
   const next=new Map<number,State>(),sharp=w.tight(n*piece*step)*1.001
-  for(const s of list)for(let k=max(0,s.k-2);k<=min(8,s.k+2);k++){
+  for(const s of list)for(let k=max(0,s.k-change);k<=min(8,s.k+change);k++){
    const bend=bends[k]*much;if(abs(bend)>sharp&&abs(k-4)>=abs(s.k-4))continue
    let {x,y,a,cost}=s
    cost+=.05*abs(k-s.k)+26*bend*bend
@@ -62,7 +68,7 @@ export function ways(free:Free,x:number,y:number,a:number,w:Wish,many=1):Way[]{
     const space=free(x,y)
     cost+=space<w.least?40*(w.least-space)+4:space<w.like?2*(w.like-space)**2:0
    }
-   const turn=((round(a*8/PI)%16)+16)%16,key=(((floor(x)+64)*128+floor(y)+64)*16+turn)*9+k,was=next.get(key)
+   const turn=((round(a*all/2/PI)%all)+all)%all,key=(((floor(x)+64)*128+floor(y)+64)*all+turn)*9+k,was=next.get(key)
    if(!was||was.cost>cost)next.set(key,{x,y,a,k,cost,from:s})
   }
   list=[...next.values()]
@@ -89,11 +95,16 @@ export const home:Wish={long:42,tight:d=>d<1?1/15:d<2.5?1/10:1/7.4,like:2.4,leas
 const short:Wish={...home,tight:d=>d<1?1/12:d<2?1/8:1/5.8,like:2,sharp:7.4/5.8}
 // Where even that ends at the boards, as on the quay at Monaco, he turns once more as soon as he trots, after ten metres.
 const snug:Wish={...short,tight:d=>d<1?1/12:d<2?1/8:d<10?1/5.8:1/4.4,like:1.8,sharp:7.4/4.4}
+// From version 30 on he has a body that has to be turned: at the canter and the trot his smallest circle has a radius of eight and a half
+// metres, whatever the rein asks for, and at the walk one of six and a half. Taken back at once he walks after twelve metres
+// and comes round in six. `sharp` puts one of the bends on the eight and a half.
+const heavy:Wish={...home,long:36,tight:()=>1/8.5,sharp:10/8.5,headings:48,change:1}
+const taken:Wish={...home,long:27,tight:d=>d<11?1/8.5:1/6.2,like:2,sharp:10/8.5,headings:48,change:1}
 // `wide` is what he may leave the way by, and `tight` says that it is the short one.
-export function after(free:Free,x:number,y:number,a:number,many=1,wide=0):{list:Way[],tight:boolean}{
- const near=(x:number,y:number)=>free(x,y)-wide,list=ways(near,x,y,a,home,many);if(list[0].room+wide>home.least)return {list,tight:false}
- const other=ways(near,x,y,a,short,many),tight=other[0].room>list[0].room,best=tight?other:list;if(best[0].room+wide>1.4)return {list:best,tight}
- const last=ways(near,x,y,a,snug,many);return last[0].room>best[0].room?{list:last,tight:true}:{list:best,tight}
+export function after(free:Free,x:number,y:number,a:number,many=1,wide=0,body=false,bent=0):{list:Way[],tight:boolean}{
+ const near=(x:number,y:number)=>free(x,y)-wide,list=ways(near,x,y,a,body?heavy:home,many,bent);if(list[0].room+wide>(body?home.least+wide:home.least))return {list,tight:false}
+ const other=ways(near,x,y,a,body?taken:short,many,bent),tight=other[0].room>list[0].room+(body&&list[0].room>.6?1:0),best=tight?other:list;if(body||best[0].room+wide>1.4)return {list:best,tight}
+ const last=ways(near,x,y,a,snug,many,bent);return last[0].room>best[0].room?{list:last,tight:true}:{list:best,tight}
 }
 
 // --- The lane --------------------------------------------------------------------
