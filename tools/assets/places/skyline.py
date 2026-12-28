@@ -27,7 +27,7 @@ KNOWN = {
 AREA = [('70 Pine', 'w2860327'), ('40 Wall', 'w28605'), ('40 Wall', 'w27755517')]
 SKIP = ('2 World Trade Center',)
 # From where to where the city of a place is taken, and the least height. `left` leaves out what the sea or the trees have in front of them.
-REACH = dict(newyork=dict(near=1100, far=3900, least=9), miami=dict(near=100, far=1420, least=8, storey=3.15, east=-58))
+REACH = dict(newyork=dict(near=1100, far=3900, least=9), miami=dict(near=100, far=1420, least=8, storey=3.15, east=-58), mexico=dict(near=330, far=1500, least=24, storey=3.6))
 # Houses of Miami Beach whose height nobody has written into the map, by where they stand from the middle of the ring: x, z,
 # height, wall, colour. Storeys were counted, and the heights follow from the horizon and the known width of the ring.
 COUNTED = dict(miami=[
@@ -36,7 +36,9 @@ COUNTED = dict(miami=[
     (-246, 407, 34, 'stone', 0xefe9da), (-337, 433, 16, 'stone', 0xf1eee6), (-235, 436, 15, 'stone', 0xe6e2d6), (-222, 467, 37, 'stone', 0xf0ede6), (-333, 469, 14, 'stone', 0xe2d6bf), (-137, 494, 8.5, 'stone', 0xe5e0d3), (-329, 501, 12, 'stone', 0xeee6d4),
     (-247, 533, 9, 'stone', 0xf2f0ea), (-244, 532, 47, 'stone', 0xf4f2ec), (-336, 550, 24, 'stone', 0xd9cfbc), (-214, 551, 42, 'stone', 0xefe9d9), (-334, 574, 12, 'stone', 0xe9dfca), (-203, 583, 22, 'bands', 0xf0eee7), (-311, 586, 12, 'stone', 0xe3d8c2),
     (-189, 634, 43, 'stone', 0xe9e1cf), (-187, 709, 19, 'stone', 0xe0d9ca), (-189, 713, 24, 'stone', 0xe4ddcd), (-155, 806, 57, 'bands', 0xe6dcc6), (-169, 825, 18, 'stone', 0xe6dcc6), (-199, 844, 30, 'stone', 0xe4d5ba), (-164, 893, 34, 'stone', 0xeadfc8),
-    (-177, 935, 50, 'bands', 0xeeebe2), (-304, 950, 13, 'stone', 0xe9e2d1), (-194, -102, 70.4, 'bands', 0xe7e6e0), (-287, -125, 27.9, 'stone', 0xd8cdb8), (-244, -144, 17, 'stone', 0xe5dfd1), (-185, -267, 58, 'bands', 0xe9e6dc), (-308, -259, 20, 'stone', 0xd9d0bd), (-51, -1007, 48, 'bands', 0xefeade)])
+    (-177, 935, 50, 'bands', 0xeeebe2), (-304, 950, 13, 'stone', 0xe9e2d1), (-194, -102, 70.4, 'bands', 0xe7e6e0), (-287, -125, 27.9, 'stone', 0xd8cdb8), (-244, -144, 17, 'stone', 0xe5dfd1), (-185, -267, 58, 'bands', 0xe9e6dc), (-308, -259, 20, 'stone', 0xd9d0bd), (-51, -1007, 48, 'bands', 0xefeade)],
+    # The seven towers of Campos Elíseos are built by hand (web/skyline/polanco.ts), and so is the concert hall.
+    mexico=[(182, -269, 0, '', 0), (226, -289, 0, '', 0), (366, -320, 0, '', 0), (363, -305, 0, '', 0), (361, -326, 0, '', 0), (448, -335, 0, '', 0), (449, -358, 0, '', 0), (277, -277, 0, '', 0), (272, 3, 0, '', 0), (279, -40, 0, '', 0), (-326, -368, 86, 'bands', 0xb9b6ac), (497, -405, 92, 'glass', 0x7d9097)])
 
 
 def polygons(files, frame, storey=3.7, told=()):

@@ -21,15 +21,15 @@ function setai(k:Kit){
   const o=grown(q,()=>.07);if(!low)for(let y=14;y<H-1;y+=S)s.tube(o,o,y-.42,y-.04,skin,part.plain,stained(skin===glass?0x8fa3a7:0xe3e4df,.95))
  }
  // The balconies: slabs with a rail of clear glass, which from here is a paler strip. u runs along the front to the sea, w into the house.
- const f=new Site(k,-180.7,131.4,-.13,'Setai balconies'),e=stained(0xb4c0c1,.92),r=stained(0x7f979c,.95),n=Math.floor((115.4-14)/S),deck=(u0:number,u1:number,w0:number,w1:number,y:number)=>{f.lump(u0,u1,w0,w1,y-.26,y,glass,e);if(!low)f.box(u0+.05,u1-.05,w0+.05,w1-.02,y,y+.98,glass,part.plain,r)}
+ const f=new Site(k,-180.7,131.4,-.13,'Setai balconies'),e=stained(0xd3dad8,.92),r=stained(0x8fa5a8,.95),n=Math.floor((115.4-14)/S),deck=(u0:number,u1:number,w0:number,w1:number,y:number)=>{f.lump(u0,u1,w0,w1,y-.26,y,glass,e);if(!low)f.box(u0+.05,u1-.05,w0+.05,w1-.02,y,y+.98,glass,part.plain,r)}
  for(let i=0;i<n;i++){const y=14+i*S,z=.12*luck(i,5);deck(-12.2-z,2.1,-1.9,0,y);if(!low||i%2)deck(-24.6,-17.4+z,-3.7,-1.9,y);if(y<107)deck(-35.8,-28.2,-2.5,-.7,y);if(y<99)deck(-65.4,-50.6+z,-4.6,-2.6,y);if(!low){deck(0,1.7,17.6,22.6,y);if(i%2===0)deck(0,1.1,8,10.4,y)}}
  // The white shaft between the halves, the walls beside the last flats, and what stands on the roofs behind its screens of green glass.
  f.lump(-28.2,-26.6,-2.2,2,12.5,112.6,pale,0xe7e8e4);f.lump(-38.2,-36.2,-1.2,2,12.5,111.4,pale,0xe7e8e4);f.lump(-50.4,-48.6,-3.4,1,12.5,103.6,pale,0xe7e8e4);f.lump(-46,-30,3,15,109.6,114,pale,0xdfe0db);f.lump(-20,-6,5,17,115.4,117.6,glass,0x9fb0b2)
- const crown=(q:XZ[],y:number,h:number)=>{const o=grown(q,()=>.05);s.tube(o,o,y,y+h,glass,part.plain,stained(0x63a09c,1));if(!low)s.tube(grown(q,()=>.14),grown(q,()=>.14),y+h-.22,y+h,glass,part.plain,stained(0xb9cfcb,1))};crown(A,115.4,2.9);crown(C,101,2.2)
+ const crown=(q:XZ[],y:number,h:number)=>{const o=grown(q,()=>.05);s.tube(o,o,y,y+h,glass,part.plain,stained(0x7fc0bb,1));if(!low)s.tube(grown(q,()=>.14),grown(q,()=>.14),y+h-.22,y+h,glass,part.plain,stained(0xb9cfcb,1))};crown(A,115.4,2.9);crown(C,101,2.2)
  s.strut([-191,118,140],[-191,126,140],.12,glass,0xd8d8d4);s.lamp(-191,126.4,140,0xff2a14,2.4,1,.8);s.lamp(-212,115,132,0xff2a14,2,1,.7)
 }
 export const plan:Plan=low=>{
- const k=new Kit(low);k.plain=true;k.back=[-104,262];k.clear=.5;k.tone=1.45;k.dry=true;const rows=plan_ as Row[]
+ const k=new Kit(low);k.plain=true;k.back=[-104,262];k.clear=.5;k.tone=1.05;k.shade=2.3;k.dry=true;const rows=plan_ as Row[]
  // The slabs of the balconies stand out from the bands of glass on whatever is near enough to show it.
  if(!low)for(const [kind,colour,,foot,roof,d,own,...xz] of rows){if(kind!==2||d>720||roof<40)continue;const q:XZ[]=[];for(let i=0;i<xz.length;i+=2)q.push([xz[i]*.5,xz[i+1]*.5]);const s=new Site(k,0,0,0,'balconies '+own),f=k.skin({form:4,wall:colour,storey:3,bay:5,wide:3,tall:2,aged:.3}),o=grown(q,()=>1.1);for(let y=foot*.5+6.6;y<roof*.5-1;y+=3.8){s.tube(o,o,y-.26,y,f,part.plain,stained(colour,1.02));s.tube(o,o,y,y+1,f,part.plain,stained(0xaebabb,.96))}}
  raised(k,rows,low,true);setai(k)

@@ -24,7 +24,7 @@ function geometry(k:Kit,keep:(z:number)=>boolean){
  g.setAttribute('at_',new T.BufferAttribute(pull(new Float32Array(4*n),k.at,4),4));g.setAttribute('dye',new T.BufferAttribute(pull(new Uint8Array(4*n),k.tint,4),4));g.setAttribute('kind',new T.BufferAttribute(pull(new Uint16Array(2*n),k.kind,2),2));g.setIndex(i);g.computeBoundingSphere();return g
 }
 export function raise(root:T.Object3D,plan:Plan,at:Light):City{
- const l=at.night?at:aside(at),k=plan(l.low),m:T.ShaderMaterial[]=[]
+ const k=plan(at.low),l=at.night?at:k.ahead===undefined?aside(at):round(at,k.ahead),m:T.ShaderMaterial[]=[]
  for(const [name,side,sun] of [['Skyline ahead',(z:number)=>z<0,l],['Skyline behind',(z:number)=>z>=0,!at.night&&k.back?round(at,k.back[at.evening?1:0]):l]] as const){
   const g=geometry(k,side);if(!g.index?.count)continue
   const q=sun===l&&m[0]?m[0]:facade(k,sun,l.night?undefined:sunMap(k.back?k.solids.filter(o=>side(o.c[0][2])):k.solids,sun.sun,l.low?512:1024));m.push(q)

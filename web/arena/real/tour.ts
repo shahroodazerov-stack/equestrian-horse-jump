@@ -36,11 +36,11 @@ export function tour(s:Stage,k:Works,site:number,town:string,ground:string){
   stand(o:{side:1|-1,at:number,z:number,long:number,rows?:number,first?:number,up?:number,net?:boolean,rail?:boolean,yaw?:number,full?:number,free?:readonly (readonly [number,number,number])[]}){
    const rows=o.rows??8,first=o.first??.42,up=o.up??.3,back=.78,yaw=o.yaw??-o.side*PI/2,x=o.yaw===undefined?o.side*o.at:o.at;bleacher(k,{x,z:o.z,yaw,long:o.long,rows,first,up,back,blocks:2,aisle:1.2,full:o.full??.93,rail:0xa7adb0,free:o.free??[],frontRail:o.rail??first>.8})
    const q=new Face(b,x,0,o.z,yaw),top=first+up*(rows-1),deep=-rows*back,L=o.long/2,n=round(o.long/3.95),net=paint('canvas',0x9a9b96)
-   for(let i=0;i<n;i++){const u0=-L+i*o.long/n,u1=u0+o.long/n,j=i*2+round(o.z)+70;q.box(paint('canvas',cloth(j)),u0+.02,u1-.02,top+.12,top+1.42,deep-.06,deep-.03,'');show(q,u0+.02,u1-.02,top+.12,top+1.42,deep-.02,names(j%7))}
+   for(let i=0;i<n;i++){const u0=-L+i*o.long/n,u1=u0+o.long/n,j=i*2+round(o.z)+70;q.box(paint('canvas',cloth(j)),u0+.02,u1-.02,top+.62,top+2.12,deep-.06,deep-.03,'');show(q,u0+.02,u1-.02,top+.62,top+2.12,deep-.02,names(j%7))}
    if(o.net===false){for(let i=0;i<=n;i++)b.pipe(A,[q.at(-L+.05+(o.long-.1)*i/n,0,deep-.12),q.at(-L+.05+(o.long-.1)*i/n,top+1.5,deep-.12)],.03,low?4:6);return}
    for(let i=0;i<=n;i++){const u=-L+.05+(o.long-.1)*i/n;b.pipe(A,[q.at(u,0,deep-.12),q.at(u,top+2.7,deep-.12)],.04,low?4:6);b.pipe(A,[q.at(u,top+2.7,deep-.12),q.at(u,top+2.25,deep+3.9)],.035,low?4:6);b.pipe(A,[q.at(u,top+1.5,deep-.12),q.at(u,top+2.48,deep+1.9)],.022,4);if(i<n)for(const [e,v] of [[deep-.12,2.72],[deep+3.9,2.27]] as const)b.pipe(A,[q.at(u,top+v,e),q.at(u+o.long/n,top+v,e)],.03,4)
     if(i<n){const m=low?1:4,Y=(t:number,e:number)=>top+2.72-.45*t-(.16*sin(PI*e)*sin(PI*t));for(let j=0;j<m;j++)for(let e=0;e<m;e++){const V=(t:number,d:number)=>q.at(u+d*o.long/n,Y(t,d),deep-.12+4.02*t);b.leaf(net,V((j+1)/m,e/m),V((j+1)/m,(e+1)/m),V(j/m,(e+1)/m),V(j/m,e/m),[0,1,0])}}}
-   if(o.yaw===undefined)k.shades.push((X,y,Z)=>{const d=X*o.side-o.at;return d>-deep-4.2&&d<-deep+.3&&abs(Z-o.z)<L&&y>top-1&&y<top+2.2?.55:undefined})
+   if(o.yaw===undefined)k.shades.push((X,y,Z)=>{const d=X*o.side-o.at;return d>-deep-4.2&&d<-deep+.3&&abs(Z-o.z)<L&&y>top-1&&y<top+2.2?.85:undefined})
   },
   // The long tent. The guests sit two steps over the sand and look at it from the shade, over a board and a row of green.
   tent(o:{side:1|-1,front:number,wide:number,long:number,mid:number,eave?:number,rise?:number,floor?:number,closed:readonly [number,number],text?:string,signs?:readonly (readonly [number,number])[],bars?:readonly (readonly [number,number])[],aisle?:number}){

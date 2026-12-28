@@ -22,7 +22,7 @@ import {boardsAt,letter} from './sponsors'
 import {paint} from './surfaces'
 
 const {PI,abs,round}=Math
-export const newyork:Setting={fair:null,land:{city,town:b=>b.n==='Liggett Hall'||b.h>10&&abs(b.p[1]+330)<45&&b.p[0]>-120&&b.p[0]<215?undefined:b,
+export const newyork:Setting={fair:null,land:{city,town:b=>b.n==='Liggett Hall'||b.h>10&&abs(b.p[1]+330)<45&&b.p[0]>-120&&b.p[0]<215?undefined:b.k===0&&b.p[0]<-50?{...b,h:3.1,c:'#e9e9e4',rc:'#eeeeea',r:0}:b,
  keep:(x,z,h)=>h>0||!(x>-62&&x<54&&z>-64&&z<116),earth:0x8d8468},whole:function*(s:Stage){
  const {low,floor:f}=s,{k,end}=works(s,21),{b}=k,g=garden(s,21),t=tour(s,k,21,'NEW YORK','GOVERNORS ISLAND'),{names,dine}=t
  // ---- the ground: the lawn is worn to earth where the trucks went, mats and green carpet lie where the public walks ----
@@ -41,7 +41,7 @@ export const newyork:Setting={fair:null,land:{city,town:b=>b.n==='Liggett Hall'|
  deck(k,new Face(b,-25.4,0,26.6,PI/2),{u0:-3.6,u1:3.6,o0:-5.2,o1:0,h:.42,wall:0x8d8a83,floor:0x9b968c});steps(k,new Face(b,-25.4,0,26.6,PI/2),0,2.4,.42,0)
  const crew=[[-.5,.2,0],[.6,-.3,.4]] as const;tower(k,{x:-26.4,z:65.4,yaw:PI*.75,w:3.4,d:3.0,decks:[4.6],skirt:navy,crew});tower(k,{x:-25.6,z:-29.6,yaw:PI*.3,w:3,d:2.4,decks:[2.6],skirt:navy,crew});tower(k,{x:18.6,z:-26.6,yaw:-PI*.12,w:3.2,d:2.8,decks:[3.6],skirt:navy,crew})
  // ---- right: a hundred and twenty metres of white tent. The guests sit two steps over the sand, behind a row of green ----
- const T0=21.9,L=122,mid=14;t.tent({side:1,front:T0,wide:13.6,long:L,mid,closed:[5,10],text:'GOVERNORS ISLAND   NEW YORK',signs:[[-50,1],[-45.4,3],[-40.8,5],[34,1],[38.6,6],[43.2,5]],bars:[[-30,-22],[8,18]]})
+ const T0=21.9,L=122,mid=14;t.tent({side:1,front:T0,wide:13.6,long:L,mid,rise:.95,closed:[5,10],text:'GOVERNORS ISLAND   NEW YORK',signs:[[-50,1],[-45.4,3],[-40.8,5],[34,1],[38.6,6],[43.2,5]],bars:[[-30,-22],[8,18]]})
  for(let z=mid-L/2+10.4;z<mid+L/2-6;z+=4.6)g.row([T0-.2,z],[T0-.2,z+4.3],{leaf:lot(z,1)<.5?'citrus':'croton',h:.55,wide:.3,thick:3.6,y:.55,tint:0xb7c79c});yield
  // The kitchen tent behind it, generators, a cold store, and the bins that nobody was to see.
  pavilion(k,{x:44,z:-6,yaw:-PI/2,long:14,wide:10,eave:3.4,rise:2.4,sides:['white','white','window','white']});for(const [x,z,w,d,h,c] of [[38.4,16,2.4,6.1,2.6,0xe6e7e3],[38.6,25,2.4,6.1,2.6,0x4b7a63],[39,34.6,1.6,3.2,1.9,0xd9b53a],[39,40.4,1.6,3.2,1.9,0xd8d9d6],[38.4,50,2.4,6.1,2.6,0xe9e9e5]] as const){b.slab(paint('sheet',c),x,h/2+.16,z,w,h,d,'b');b.slab(paint('steel',0x2c2f31),x,.08,z,w*.9,.16,d*.94,'b')}

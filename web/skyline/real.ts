@@ -8,11 +8,12 @@ import {stained,tall} from './towers'
 
 export type Row=readonly number[]
 const {max,min,hypot,floor}=Math,forms=[0,1,2,3,4] as const
-// `pale`: a town that is painted white every other year, and its roofs with it.
+const mixed=(a:number,b:number,t:number)=>[16,8,0].reduce((v,q)=>v|Math.round((a>>q&255)*(1-t)+t*(b>>q&255))<<q,0)
+// Two miles of air take the warmth out of brick and limestone. `pale`: a town that is painted white every other year, and its roofs with it.
 export function raised(k:Kit,rows:readonly Row[],low:boolean,pale=false){
  const skins=new Map<string,number>()
  for(const [kind,paint_,top,foot,roof,d,own,...xz] of rows){
-  const colour=pale?[16,8,0].reduce((a,q)=>a|Math.round((paint_>>q&255)*.55+.45*[246,244,239][2-q/8])<<q,0):paint_,form=forms[kind%10],shape=floor(kind/10),y0=foot/2,y1=roof/2,h=y1-y0,r=(n:number)=>luck(own,n)
+  const colour=pale?mixed(paint_,0xf6f4ef,.45):d>1500?mixed(paint_,0x7f93ad,.70):paint_,form=forms[kind%10],shape=floor(kind/10),y0=foot/2,y1=roof/2,h=y1-y0,r=(n:number)=>luck(own,n)
   if(low&&(d>3400||h<24&&d>1900))continue
   const all:[number,number][]=[];for(let i=0;i<xz.length;i+=2)all.push([xz[i]/2,xz[i+1]/2])
   const [cx,cz]=all.reduce((a,b)=>[a[0]+b[0]/all.length,a[1]+b[1]/all.length],[0,0]),p=all.map(([x,z]):[number,number]=>[x-cx,z-cz]),span=max(...p.map(q=>hypot(...q))),old=form<2,site=new Site(k,cx,cz,0,'map '+own)
@@ -40,7 +41,7 @@ export function raised(k:Kit,rows:readonly Row[],low:boolean,pale=false){
 }
 // One World Trade Center, whose walls no footprint tells: a square of 62 m that turns into a square on its corner,
 // 417 m to the roof, and on it a ring of aerials and a mast to 541.
-export function freedom(k:Kit,x:number,z:number,yaw:number,low:boolean){tall(new Site(k,x,z,yaw,'One World Trade Center'),{W:62.5,D:112,H:417,seed:3,low,glass:0x4f7596,shine:.13})}
+export function freedom(k:Kit,x:number,z:number,yaw:number,low:boolean){tall(new Site(k,x,z,yaw,'One World Trade Center'),{W:62.5,D:112,H:417,seed:3,low,glass:0x3d6c9a,shine:.12})}
 // The whole town as seen from `eye`, a man in the ring, whose feet stand `ground` over the water.
 export function shrunk(k:Kit,s:number,eye:number,ground:number){
  const Y=(y:number)=>eye+(y-ground-eye)*s

@@ -60,7 +60,7 @@ const vertex=`
  void main(){vAt=at_;vDye=vec4(dye.rgb*dye.rgb/65025.,dye.a/51.);vKind=vec2(kind.x,mod(kind.y,16.));vP=(modelMatrix*vec4(position,1.)).xyz;int own=int(kind.y/16.);if(own>0)vP+=carried(own-1,time);vN=normal;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`
 const fragment=`
  varying vec4 vAt,vDye;varying vec3 vP,vN;flat varying vec2 vKind;
- uniform highp sampler2D rows,shadow;uniform sampler2D plate;uniform float azimuth,bias,gain,fill,night,lamps,time,damp,casts,dusk,tone_;uniform vec3 sun,key,gild,air,ax,ay;uniform vec4 frame;
+ uniform highp sampler2D rows,shadow;uniform sampler2D plate;uniform float azimuth,bias,gain,fill,night,lamps,time,damp,casts,dusk,tone_,shade_;uniform vec3 sun,key,gild,air,ax,ay;uniform vec4 frame;
  #define KEY (key*gild)
  ${dice}${heavens}${halo}${veil}
  float cover(float a,float b,float lo,float hi){return max(0.,min(b,hi)-max(a,lo));}
@@ -110,7 +110,7 @@ const fragment=`
   float seed=k4.w,ndl=dot(n,sun),lit=ndl>0.?shaded(vP+n*1.5):0.;
   vec3 skylight=fill*mix(mix(vec3(.80,.96,1.24),vec3(.66,.90,1.42),dusk),vec3(.99,1.,1.02),night)*mix(mix(.385,.74,dusk),.84,night)*(.52+.48*n.y)*mix(.42,1.,max(step(dist,560.),smoothstep(0.,70.,vP.y)))+(KEY*max(0.,sun.y)+fill)*vec3(.060,.056,.048)*(1.-n.y);
   // Beside the sun the sky is brighter than opposite to it.
-  skylight*=1.+.28*dot(n.xz,normalize(sun.xz+1e-4));
+  skylight*=shade_*(1.+.28*dot(n.xz,normalize(sun.xz+1e-4)));
   // After dark: lamps in the street, the sky over the town, and a trace of whoever lives across.
   // Some streets are avenues with theatres, and the light of those climbs up the walls.
   float avenue=smoothstep(.52,.80,ns(vP.xz*.0105+4.));k5.w*=mix(1.,.50+.95*h1(k4.w*77.),night);
@@ -242,6 +242,6 @@ export function borrowed(l:Light,k?:Kit){
 export type Shadow={map:T.Texture,ax:T.Vector3,ay:T.Vector3,frame:T.Vector4}|undefined
 export function facade(k:Kit,l:Light,shadow:Shadow){
  const b=borrowed(l,k),m=new T.ShaderMaterial({name:'Skyline',side:T.DoubleSide,defines:b.defines,vertexShader:vertex,fragmentShader:fragment,
-  uniforms:{...b.uniforms,rows:{value:skins(k)},shadow:{value:shadow?.map??null},casts:{value:shadow?1:0},tone_:{value:k.tone},ax:{value:shadow?.ax??new T.Vector3()},ay:{value:shadow?.ay??new T.Vector3()},frame:{value:shadow?.frame??new T.Vector4()}}})
+  uniforms:{...b.uniforms,rows:{value:skins(k)},shadow:{value:shadow?.map??null},casts:{value:shadow?1:0},tone_:{value:k.tone},shade_:{value:k.shade},ax:{value:shadow?.ax??new T.Vector3()},ay:{value:shadow?.ay??new T.Vector3()},frame:{value:shadow?.frame??new T.Vector4()}}})
  m.userData.emitter=true;m.addEventListener('dispose',()=>{m.uniforms.rows.value.dispose();shadow?.map.dispose()});return m
 }
