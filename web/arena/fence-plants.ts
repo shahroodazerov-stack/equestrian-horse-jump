@@ -20,7 +20,7 @@ const petals={white:[C(1.26,1.22,1.10),C(1.14,1.12,.94)],pink:[C(.80,.30,.44),C(
  // Hydrangeas as the florist forces them for a show in spring: the blue of a washed shirt, green in the youngest.
  powder:[C(.31,.44,.80),C(.52,.63,.90)]}
 export type Colour=keyof typeof petals
-type Tall='cypress'|'olive'|'bay'|'cone'|'spruce'|'cloud'|'palm'|'birch'|'bamboo'|'plume'|'lime'|'citrus'|'holly'|'banana'|'grasstree'|'privet'|'trained'|'globe'|'topiary'
+type Tall='cypress'|'olive'|'bay'|'cone'|'spruce'|'cloud'|'palm'|'birch'|'bamboo'|'plume'|'lime'|'citrus'|'holly'|'banana'|'grasstree'|'privet'|'trained'|'globe'|'topiary'|'cherry'
 type Bloom='cyclamen'|'petunia'|'daisy'|'geranium'|'mum'|'hydrangea'|'lavender'|'salvia'|'heather'|'rose'|'azalea'|'dahlia'|'cornflower'|'edelweiss'|'gentian'|'thrift'|'lantana'|'hibiscus'
 type Shrub=Bloom|'laurel'|'oleander'|'bougainvillea'|'agapanthus'|'paws'|'grass'|'ball'|'ti'
 type Filler='fern'|'hosta'|'sedge'|'ivy'|'thistle'|'agave'|'santolina'|'croton'|'strap'|'moss'|'cushion'
@@ -89,6 +89,12 @@ export const loads:Record<number,readonly Florist[]>={
  20:[load(1,'palm','hydrangea','hydrangea','geranium','fern','nursery',0x868c8c,['powder','pink'],.90,1.20),load(.8,'palm','hydrangea','hydrangea','mum','fern','nursery',0x868c8c,['lilac','white'],.90,1.20),load(.8,'palm','hydrangea','hydrangea','hydrangea','fern','nursery',0x868c8c,['pink','white'],.90,1.20)],
  21:[load(1,'plume','hydrangea','hydrangea','hydrangea','fern','nursery',0xdfe0dc,['powder','white'],.9,1.22),load(.9,'cypress','hydrangea','hydrangea','hydrangea','fern','nursery',0xdfe0dc,['white','powder'],.86,1.16),load(.8,'plume','hydrangea','hydrangea','mum','fern','nursery',0xdfe0dc,['lilac','yellow'],.86,1.2),load(.8,'cypress','mum','mum','mum','fern','nursery',0xdfe0dc,['orange','rose'],.84,1.14)],
  22:[load(1,'cypress','mum','mum','mum','fern','nursery',0x7a4a35,['yellow','red'],.86,1.16),load(.8,'cypress','mum','mum','mum','fern','nursery',0x7a4a35,['red','orange'],.86,1.16),load(.8,'plume','hydrangea','hydrangea','mum','fern','nursery',0x7a4a35,['powder','yellow'],.86,1.16)],
+ // Tokyo, August 2021: no two fences alike. Conifers with red and violet in white troughs at one, at the next cherry in blossom over broad
+ // grass, then a pine cut into clouds with moss at its foot and yellow and red heads, then bamboo with lavender and blue.
+ 25:[load(1,'cypress','laurel','geranium','petunia','hosta','plaster',0xe9e8e2,['red','violet'],.74,1.06),load(1,'cherry','grass','azalea','petunia','strap','none',0x3a2c20,['pink','white'],.62,.92),load(1,'cloud','laurel','mum','geranium','moss','plaster',0xe9e8e2,['yellow','red'],.62,.92),load(1,'bamboo','grass','lavender','cornflower','sedge','plaster',0xe9e8e2,['violet','blue'],.74,1.04)],
+ // Shanghai, 2024 and 2025: a loose glossy shrub with violet petunias at its foot at one fence, at the red house ferns and red ti in the dark
+ // pots of the nursery, by the blue boards white boxes with white petunias and black pots with pale blue hydrangeas, at the white wings small brown pots.
+ 24:[load(1,'bay','laurel','petunia','petunia','fern','none',0x3a2c20,['violet','violet'],.72,1.04),load(1,'privet','ti','petunia','petunia','fern','grower',0x33383d,['white','white'],.84,1.20),load(1,'bay','hydrangea','hydrangea','petunia','fern','nursery',0xe9e8e3,['powder','white'],.86,1.18),load(1,'cypress','petunia','petunia','petunia','fern','grower',0x7e3b2a,['white','white'],.76,1.10)],
  23:[load(1,'palm','ti','mum','mum','fern','canes',0x7d4a32,['wine','rose'],.92,1.30),load(1,'palm','ti','mum','mum','fern','canes',0x7d4a32,['yellow','orange'],.92,1.30),load(1,'palm','ti','mum','mum','fern','canes',0x7d4a32,['rose','white'],.92,1.30)],
 }
 export const loadsOf=(site:number):readonly Florist[]=>loads[site]??[florists[site]??florists[0]]
@@ -249,6 +255,12 @@ const talls:Record<Tall,(g:G,y:number)=>void>={
  plume:({l,r},y)=>{for(let i=0;i<18;i++)l.tuft(i%3===1?'sedge':'feathergrass',.10*cos(i*2.4)*(i/18+.2),y-.01,.10*sin(i*2.4)*(i/18+.2),.60+.2*r(),(i%3===1?.62:1.12)*(.78+.34*r()),3,{pitch:.06+.012*i,tint:[C(1,.96,.86),C(.86,.88,.74),C(1.06,1,.88)][i%3]})},
  grasstree:({k,l,r},y)=>{k.turn(M('bark',0x2c2420,{wear:0}),[[.085,0],[.10,.10],[.09,.30],[.05,.34]],0,y,0,{n:9});for(let i=0;i<34;i++)l.frond('grass',0,y+.32,0,.52+.12*r(),.16,i*2.4,1.45-1.75*i/34,1.0,{tint:C(.86,.95,.72),ao:1-.5*i/34});k.rod(M('bark',0x5a4430),[0,y+.35,0],[.03,y+1.22,.02],.013,.019,6)},
  banana:({k,l,r},y)=>{for(let i=0;i<11;i++){const b=i*2.4+r()*.5,q=i/11,h=.62-.42*q,e:P3=[.05*sin(b),y+h*.55,.05*cos(b)];k.rod(M('glaze',0x6f8a42,{rough:.6,wear:0}),[.03*sin(b),y,.03*cos(b)],e,.013,.009,5);l.folded('jungle',e[0],e[1],e[2],b,1.35-.95*q,.74-.22*q,.27-.05*q,1.25,.34,{ao:.55+.45*(1-q),tint:C(.86+.2*r(),.94+.1*r(),.74),sway:.7})}},
+ // A cherry as the florist brings it for one evening: dark thin branches, blossom in bunches along them and hardly a leaf.
+ cherry:(g,y)=>{const {k,l,r}=g,m=M('bark',0x4b3a34,{wear:.1}),pale=C(1.12,.84,.90),deep=C(1.02,.62,.72);limb(k,m,[[0,y-.02,0],[.04,y+.34,.01],[-.02,y+.72,.03],[.03,y+1.05,-.02]],.030,.012,6,{roots:.5})
+  for(let i=0;i<8;i++){const a=i*2.4+.5*r(),R=.30+.30*r(),from=y+.34+.085*i,e:P3=[R*cos(a),from+.34+.34*r(),R*sin(a)],mid:P3=[e[0]*.5,(from+e[1])/2+.05,e[2]*.5];limb(k,m,[[.02,from,.01],mid,e],.012,.004,4)
+   for(let j=0;j<5;j++){const t=.38+.16*j,x=e[0]*t,z=e[2]*t,Y=from+(e[1]-from)*t+.03*sin(3.1*t);for(let q=0;q<13;q++){const u=r()*6.283,v=2*r()-1,c=sqrt(1-v*v),d=.05+.095*r();tone.copy(r()<.68?pale:deep).multiplyScalar(.86+.24*r());l.face('rhodos',x+d*c*cos(u),Y+d*v,z+d*c*sin(u),[c*cos(u),v+.3,c*sin(u)],.085+.045*r(),r()*6.3,{bloom:true,tint:tone.clone(),ao:.80+.2*(v*.5+.5),sway:.35,n:[c*cos(u)*.6,.6+.4*v,c*sin(u)*.6]})}
+    if(j===4)l.twig('birchS',e[0],e[1],e[2],[cos(a),.8,sin(a)],.16,r()*PI,{ao:.9,sway:.4,tint:C(1.1,.86,.62)})}}
+  skirt(g,y,.18,12)},
  cloud:(g,y)=>{const {k}=g,m=M('bark',0x6a4c38,{wear:.05}),p:P3[]=[[0,y-.02,0],[.07,y+.22,.02],[-.06,y+.48,-.03],[.05,y+.74,.02],[.01,y+.98,0]];limb(k,m,p,.036,.012,7,{roots:.5});for(const [u,v,w,q] of [[.22,.36,.06,.19],[-.24,.52,-.04,.21],[.18,.74,-.07,.17],[-.13,.86,.09,.15],[.02,1.05,0,.17]] as const){limb(k,m,[[u*.15,y+v-.12,w*.2],[u*.7,y+v-.05,w*.7],[u,y+v,w]],.014,.007,5);pad(g,u,y+v,w,q,q*.42,q*.88)}}
 }
 const shrubs:Partial<Record<Shrub,(g:G,y:number,d:readonly T.Color[])=>void>>={

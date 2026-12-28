@@ -5,7 +5,7 @@ import {along,Body,type P3} from './body'
 import {clear} from './parts'
 import type {Stage,Wall} from './real/stage'
 import {black} from './real/tiers'
-import {middle,cheek,clay,dark,deck,dim,pale,rail,wall} from './shanghai-bowl'
+import {bank,middle,cheek,clay,dark,deck,dim,pale,rail,wall} from './shanghai-bowl'
 import {podium,strip,type Boards} from './shanghai-boards'
 import {paint,settle} from './surfaces'
 
@@ -51,7 +51,26 @@ export function corners(s:Stage,q:Boards,panes:Glass,rooms:Glass):Wall[]{
     const [bx,bz]=chord((i)/n),[ex,ez]=chord((i+1)/n);b.quad(paint('timber',0x6a5b4c),[ax,y+.12,az],[cx,y+.12,cz],[ex,y+.12,ez],[bx,y+.12,bz]);b.quad(paint('render',0x6f6b66),[cx,y+h-.2,cz],[ax,y+h-.2,az],[bx,y+h-.2,bz],[ex,y+h-.2,ez]);b.quad(paint('render',i%4===1?0x303235:i%4===2?0x5d5a56:0x494b4e),[bx,y,bz],[ex,y,ez],[ex,y+h,ez],[bx,y+h,bz]);if(!low&&i%3===1){const [qx,qz]=p(m,r*.62);b.slab(paint('render',0x9a948a),qx,y+.55,qz,.7,.8,.7,'b');b.slab(paint('fibre',0x3a3f47),qx+.9,y+.6,qz+.2,.5,.95,.5,'b')}y+=h}
    b.quad(paint('render',0x55595d),[ax,y-.2,az],[cx,y-.2,cz],[cx,y+.7,cz],[ax,y+.7,az])}
  }
- tower(30,-58.5,4.7,5.3,[3.9,5.2],-1.9,1.15);tower(-38.6,43.4,8.4,.35,[4.6,4.4,4.1],1.05,3.5);void rooms
+ // The far one, after photo 605: an open terrace with the glass set back behind it, over it a broad band of pale panels, then one high
+ // storey of glass up to the roof.
+ {const x=30,z=-58.5,from=-1.9,to=1.15,n=low?6:9,p=(a:number,k:number,y:number):P3=>[x+k*sin(a),y,z+k*cos(a)],y0=5.3,y1=8.75,y2=10.1,y3=14.2,t=bank(s,0,middle,0,31,'Terrace of the glass tower')
+  const ring=(m:Parameters<Body['quad']>[0],k:number,l:number,a:number,c:number,y:number,h:number)=>b.quad(m,p(a,k,y),p(c,k,y),p(c,l,h),p(a,l,h))
+  for(let i=0;i<n;i++){const a=from+(to-from)*i/n,c=from+(to-from)*(i+1)/n,m=(a+c)/2,w=(k:number)=>2*k*sin((c-a)/2),g=(k:number)=>k*cos((c-a)/2),h=.93+.10*((i*5)%7)/7
+   b.quad(deck(),p(a,4.9,y0+.02),p(c,4.9,y0+.02),p(c,1,y0+.02),p(a,1,y0+.02));b.quad(paint('render',0xb3aea5),p(c,4.7,y1),p(a,4.7,y1),p(a,1,y1),p(c,1,y1));if(i%2)b.pipe(paint('concrete',0x9aa0a4),[p(a,4.3,0),p(a,4.3,y0)],.22,low?6:10)
+   // The band in panels as broad as the panes, no two of quite the same grey, a dark joint between them.
+   b.hue=[h,h,h];ring(paint('render',0xb4bdbe),4.72,4.72,a,c,y1-.05,y2);b.hue=undefined;ring(pale(),4.72,4.5,a,c,y2,y2+.01);b.bar(rail(),p(a,4.74,y1),p(a,4.74,y2),.03,.02,false);ring(paint('render',0xd8d6cf),4.74,4.74,a,c,y1-.17,y1-.05)
+   for(const [k,u,v] of [[3.6,y0,y1],[4.55,y2,y3]]){const [q,,o]=p(m,g(k),0);clear(panes,q,(u+v)/2,o+middle,w(k)-.05,v-u-.08,m);b.bar(rail(),p(a,k,u),p(a,k,v),.06,.12,false);if(!low)b.bar(rail(),p(a,k,v-(k>4?1.1:.7)),p(c,k,v-(k>4?1.1:.7)),.05,.08,false)}
+   // Rail of the terrace.
+   for(const v of [.55,1.05])b.pipe(rail(),[p(a,4.82,y0+v),p(c,4.82,y0+v)],.018,3);b.pipe(rail(),[p(a,4.82,y0),p(a,4.82,y0+1.05)],.018,3)
+   // Inside, above: a pale room with doors, a dark opening and a lamp or two.
+   b.quad(paint('timber',0x7a6b5a),p(a,4.5,y2+.05),p(c,4.5,y2+.05),p(c,.6,y2+.05),p(a,.6,y2+.05));b.quad(paint('render',0xc9c5bc),p(c,4.6,y3-.1),p(a,4.6,y3-.1),p(a,.6,y3-.1),p(c,.6,y3-.1))
+   for(const [k,u,v] of [[1.1,y0,y1],[1.5,y2,y3]])ring(paint('render',[0xcfccc4,0x3a3c3f,0xb7b2a8,0x55524d,0xc6c2b8][(i*3+(k>1.2?1:0))%5]),k,k,a,c,u,v)
+   if(!low&&i%2)b.bar(paint('fibre',0xf4f1e6),p(m,2.6,y1-.06),p(m,3.4,y1-.06),.5,.05)
+   if(i%4!==3){const f=p(m+.08*(i%3-1),4.45-.4*((i*7)%5)/5,y0);t.person(f[0],y0,f[2],false)}}
+  // The room behind the terrace is dark by day: a bar along its back, bottles, a door.
+  const K=corner(30,-60.1,-.38);plane(paint('render',0x3a3c3e),K,-4.3,4.3,y0,y1);plane(paint('timber',0x54402e),K,-2.6,.9,y0,y0+1.1,.5);plane(paint('render',0x8d877c),K,-2.8,1.1,y0+1.75,y0+2.5,.06);plane(dark(),K,2,3,y0,y0+2.2,.03)
+  t.end()}
+ tower(-38.6,43.4,8.4,.35,[4.6,4.4,4.1],1.05,3.5);void rooms
  // Left of the far one the glass of the walk goes on to it, a clay red band below.
  {const G=corner(22.8,-60.3,0),n=low?2:5;plane(wall(),G,-3.4,3.2,0,7.5);plane(clay(),G,-3.4,3.2,7.5,8.4,.02);plane(paint('render',0x5c5752),G,-3.4,3.2,8.4,14.4,-3);b.quad(paint('render',0x9a948b),G(3.2,14.3,0),G(-3.4,14.3,0),G(-3.4,14.3,-3),G(3.2,14.3,-3));for(let i=0;i<=n;i++)b.bar(rail(),G(-3.4+6.6*i/n,8.4,.05),G(-3.4+6.6*i/n,14.3,.05),.06,.12,false);b.bar(rail(),G(-3.4,12.2,.05),G(3.2,12.2,.05),.06,.1,false);clear(panes,22.7,11.35,-60.3+middle,6.6,5.9)}
  // Right of it a bare wall goes up behind the end of the terraces: a door on their level, two lamps.
@@ -61,7 +80,9 @@ export function corners(s:Stage,q:Boards,panes:Glass,rooms:Glass):Wall[]{
  // Between the far seats and the terraces a passage out to the yard: a slab on its way to the drum with a blue strip on it, a lean
  // wall of ribbed sheet on the right, and in the days of the show a low grey screen with a gate in it (photo 605).
  {const C=corner(25.6,-50.3,-.4),h=4.4;ledge(C,-4.4,4.35,5.3,.5);plane(wall(),C,-4.4,4.35,h,5.3,.5);b.quad(pale(),C(-4.4,5.3,.52),C(4.35,5.3,.52),C(4.35,5.3,.3),C(-4.4,5.3,.3));paper(C,-4.1,3.9,4.05,5.17,.56,q.one('strip1',700,98,strip(1)))
-  b.quad(dim(),C(4.35,h,.5),C(-4.4,h,.5),C(-4.4,h,-8),C(4.35,h,-8));b.quad(deck(),C(-4.4,.03,4),C(4.6,.03,3),C(4.35,.03,-14),C(-4.4,.03,-14));b.quad(wall(),C(-4.4,0,-9),C(-4.4,0,.4),C(-4.4,h,.4),C(-4.4,h,-9));plane(dark(),C,-4.4,-1.3,0,h,-3);plane(dark(),C,2,4.35,0,h,-8);plane(paint('render',0xd3d1c9),C,-1.4,2.1,0,h,-7);for(const [u,y,w,k] of [[-.7,1.35,.5,0x2c3440],[.15,1.3,.42,0x8d2f2a],[.7,1.4,.46,0x20242b],[1.35,1.3,.5,0xe4e2dc]] as const)b.bar(paint('canvas',k),C(u,y-.5,-6.8),C(u,y+.5,-6.8),w,.25)
+  b.quad(dim(),C(4.35,h,.5),C(-4.4,h,.5),C(-4.4,h,-8),C(4.35,h,-8));b.quad(deck(),C(-4.4,.03,4),C(4.6,.03,3),C(4.35,.03,-14),C(-4.4,.03,-14));b.quad(wall(),C(-4.4,0,-9),C(-4.4,0,.4),C(-4.4,h,.4),C(-4.4,h,-9));plane(dark(),C,-4.4,-1.3,0,h,-3);// At its end one sees out into the day between posts.
+  b.quad(deck(),C(-4.4,.02,-14),C(4.35,.02,-14),C(4.35,.02,-30),C(-4.4,.02,-30));for(const u of [-1.3,.4,2.1,4.2])b.bar(rail(),C(u,0,-8),C(u,h,-8),.12,.12);b.bar(rail(),C(-1.3,2.5,-8),C(4.2,2.5,-8),.07,.12);
+  for(const [u,y,w,k] of [[-.95,1.3,.5,0x2c3440],[-.6,1.35,.42,0x8d2f2a]] as const)b.bar(paint('canvas',k),C(u,y-.5,-6.8),C(u,y+.5,-6.8),w,.25)
   const rib=paint('sheet',0x9da3a8),n=low?3:14;for(let i=0;i<n;i++){const a=i/n,c=(i+1)/n,P=(t:number,y:number)=>C(1.6+2.6*t,y,-5.5+5.6*t+(low?0:.05*(round(t*n)%2)));b.quad(rib,P(a,0),P(c,0),P(c,h),P(a,h))}
   const S=corner(24.4,-46.3,-.12),grey=paint('render',0x8a9096);plane(grey,S,-2.95,2.95,.02,1.72);plane(grey,corner(24.4,-46.42,Math.PI-.12),-2.95,2.95,.02,1.72);b.quad(pale(),S(-2.95,1.72,0),S(2.95,1.72,0),S(2.95,1.72,-.12),S(-2.95,1.72,-.12));for(const u of [-1.95,-.95,.1,1.35,2.2])plane(dim(),S,u,u+.025,.02,1.72,.012);for(const u of [.1,1.35])b.bar(rail(),S(u,.02,.05),S(u,1.95,.05),.07,.07)}
  // ---- the way in: a low broad opening under the upper seats of the gate end, a beam over it with a line of clay under it

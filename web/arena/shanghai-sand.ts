@@ -30,7 +30,7 @@ export function bedding(c:Course){
  if(car)for(const [u,v,l,across] of troughs)for(let k=0,n=across?5:7;k<n;k++){const t=(k+.5)/n*2-1,a=across?u:u+t*l*.94,b=across?v+t*l*.94:v,s=sin(a*7.3+b*3.1);out.push([k%4===1&&s>.3?'filler':'low',...placed(car,a+.03*s,b-.03*s),1.12+.2*s] as const)}
  if(clock)for(let k=0;k<8;k++){const a=k*PI/4+.3,r=.98+.05*sin(k*5);out.push([k%2?'low':'filler',clock.x+r*cos(a),clock.z+r*sin(a),.80+.12*sin(k*3)] as const)}
  // The boxes on the rails of the guests' side: height and which way they lie.
- for(const [x,z,y,yaw] of boxes())out.push(['mass',x,z,1,undefined,y+.12,yaw] as const)
+ boxes().forEach(([x,z,y,yaw],i)=>{if(i*7%10<4)out.push(['mass',x,z,.62,undefined,y+.10,yaw] as const)})
  // Green in tubs beside the steps of the terraces.
  for(const [x,j] of [[.76,3],[.72,4],[-13.2,2],[-1.56,5],[17.75,4],[-17.7,5]] as const)out.push(['shrub',30.34+1.7*j+.75,middle+x,1.25+.2*sin(j*3.1),undefined,1.42+.93*j] as const)
  return out
