@@ -122,7 +122,7 @@ export const spots:Record<string,Spot>={
  rotterdam:{plate:13,crowd:1.5,turn:0,sun:[15,56],rig:day(3.6,[1.03,1,.97],2.60,1.14,.0008),veil:.30,clouds:false,row:'midday',mood:{film:[.65,.85,.030,.86],contrast:1.12,leaf:.12,blue:208,canopy:[1.0,5.0,4.5,.006],gaps:[1.4,1.5],sap:[1.08,1.10,2.0],nook:.42,bed:[1.8,1.5,1.12]}},
  // Four in the afternoon in July, wind off the sea: thin high cloud drawn out over pale blue, thickest towards the sun half way down on
  // the right (0018, 0172, 0260). Fat white cumulus stood here, evened out until they had cut edges, and no photograph has them.
- falsterbo:{plate:52,turn:0,sun:[41,37],sand:[.62,.62,.62],rig:day(5.8,[1.045,1,.94],1.19,1.52,.0004,{relief:1,glare:1.1,even:.35,round:1.3,milk:.62,wooded:1}),clouds:false,mood:{most:.90,nook:.42,blue:218,film:[.50,.85,.036,.87],contrast:1.08,open:1.30,fill:.80,sky:.94,canopy:[.72,1.9,1.4,.003],bole:.62,sap:[1.02,1,.95]}},
+ falsterbo:{plate:52,turn:0,sun:[41,37],sand:[.62,.62,.62],rig:day(5.8,[1.045,1,.94],1.19,1.52,.0004,{relief:1,glare:1.1,even:.35,round:1.3,milk:.62,wooded:1}),clouds:false,mood:{most:.90,nook:.42,blue:218,film:[.50,.85,.036,.87],contrast:1.08,open:1.30,fill:.80,sky:.94,canopy:[.62,1.8,1.3,.003],bole:.62,sap:[1.02,1,.95]}},
  // Half past one in March, as in the photographs of its Grand Prix days: small white cumulus to the horizon, a sky that is paler
  // than one remembers, and the sun high in the south over the long roof. It has the clubs full in the face and grazes the gate.
  wellington:{plate:14,turn:-80,sun:[69,55],rig:day(5.9,[1.045,1,.935],1.35,1.46,.0008,{relief:.9,polar:0,milk:.35}),clouds:false,sand:[.70,.632,.625],mood:{most:.90,bed:[1.25,1.1,1.15],nook:.75,film:[.55,.88,.034,.87],contrast:1.08,blue:170,open:1.02}},
