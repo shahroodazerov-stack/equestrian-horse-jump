@@ -54,8 +54,8 @@ function stone(o:Look){
     vec3 k3=texture2D(worn_,(k>.5?at_.zy:at_.xy)*mat2(.921,.389,-.389,.921)/4.3).rgb;float pit_=smoothstep(.25,.75,wide_.b*.6+w2.g*.4);
     rock*=mix(1.,k3.b*k3.b*2.2,.35+.45*pit_);lean_+=((k>.5?t1:t2)*(k3.g*2.-1.)+up*(k3.r*2.-1.))*(.30+.45*pit_);
     // Where water has run for ages the wall is nearly black, where a slab came off it is orange. The stains hang down from the ledges.
-    float old_=texture2D(worn_,vec2(along_/57.+.13*wide_.g,at_.y/210.+.31)).b*.62+texture2D(worn_,vec2(along_/19.,at_.y/88.)).b*.38;
-    rock*=mix(vec3(.60,.565,.585),vec3(1.30,1.16,.95),smoothstep(.462,.530,old_));
+    float old_=texture2D(worn_,vec2(along_/170.+.13*wide_.g,at_.y/460.+.31)).b*.65+texture2D(worn_,vec2(along_/47.,at_.y/190.)).b*.35;
+    rock*=mix(vec3(.76,.735,.76),vec3(1.20,1.13,1.03),smoothstep(.445,.545,old_));
     vec3 head=${v3(o.top??[.42,.30,.19])}*w.b*w.b*2.2,loose=${v3(o.scree??[.40,.27,.165])}*r.b*r.b*2.2;
     vec3 flatN=vec3(w.g*2.-1.,0.,-(w.r*2.-1.)),looseN=vec3(r.g*2.-1.,0.,-(r.r*2.-1.));
     rock=mix(rock,head,flat_*.85);lean_=mix(lean_,flatN*.8,flat_);rock=mix(rock,loose,foot);lean_=mix(lean_,looseN*1.1,foot);
