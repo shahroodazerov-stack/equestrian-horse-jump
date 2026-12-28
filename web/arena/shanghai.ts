@@ -34,7 +34,7 @@ function* whole(s:Stage):Generator<undefined,Built,undefined>{
   walk(t,q,-20,27,[{x0:-20,x1:-1,kind:'pier'},{x0:-1,x1:9,kind:'glass'},{x0:9,x1:15,kind:'cloth'},{x0:15,x1:27,kind:'glass'}]);t.end();list.push(...t.seats);yield}
  // The guests on the right, under the lens.
  {const t=bank(s,30,middle,-PI/2,14,'Guest terraces'),h=terrace.foot+terrace.rows*terrace.rise,z=-.34-terrace.rows*terrace.tread;face(t,q,-38,39,{side:3,rail:false,wave:true})
-  tables(t,q,-37.6,38.6,[-31.4,-16.5,1.6,25,34],[-10.8,15.4]);walk(t,q,-40,41,[{x0:-40,x1:-20,kind:'glass'},{x0:-20,x1:-18,kind:'pier'},{x0:-18,x1:-12,kind:'cloth'},{x0:-12,x1:12,kind:'glass'},{x0:12,x1:24,kind:'cloth'},{x0:24,x1:41,kind:'glass'}],{y:h,z,h:.75,head:12.9,deep:.4});t.end();yield}
+  tables(t,q);walk(t,q,-40,41,[{x0:-40,x1:-20,kind:'glass'},{x0:-20,x1:-18,kind:'pier'},{x0:-18,x1:-12,kind:'cloth'},{x0:-12,x1:12,kind:'glass'},{x0:12,x1:24,kind:'cloth'},{x0:24,x1:41,kind:'glass'}],{y:h,z,h:.75,head:12.9,deep:.4});t.end();yield}
  roof(s);yield
  const screens=corners(s,q,panes,rooms);yield
  glazing(sc,root,night,false,'Glass of the walks',true,.10,{line:.165,through:.42,far:[.26,.29,.31]});for(const g of [panes,rooms])g.removeFromParent()

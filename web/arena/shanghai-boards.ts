@@ -4,7 +4,7 @@ import type {P3} from './body'
 import {Print} from './parts'
 import type {Tiers} from './real/tiers'
 
-const {PI,floor,sin,min}=Math
+const {PI,floor,max,sin,min}=Math
 type Draw=(c:CanvasRenderingContext2D,w:number,h:number)=>void
 // The name of the centre in Chinese. Outlines of Noto Sans SC Bold (docs/assets.md), on a square of 1000.
 const centre=[
@@ -42,8 +42,32 @@ const led=(k:number,blue:boolean):Draw=>(c,w,h)=>{
 // Ink that runs over grey: hills, one behind the other, each dark at its crest.
 const hills=(k:number,paper:string,inks:readonly string[]):Draw=>(c,w,h)=>{
  c.fillStyle=paper;c.fillRect(0,0,w,h)
- for(let i=0;i<5;i++){const x=w*(hash(k,i)*1.1-.2),l=w*(.44+.46*hash(k,i+9)),y=h*(.05+.10*i+.24*hash(k,i+20)),g=c.createLinearGradient(0,y,0,h);g.addColorStop(0,inks[i%inks.length]);g.addColorStop(.35,inks[i%inks.length]+'b0');g.addColorStop(.92,paper+'00');c.fillStyle=g;c.beginPath();c.moveTo(x,h);c.bezierCurveTo(x+l*.22,h*.95,x+l*.3,y,x+l*.52,y);c.bezierCurveTo(x+l*.7,y,x+l*.8,h*.8,x+l,h);c.fill()
-  c.strokeStyle='rgba(255,255,255,.05)';c.lineWidth=1;for(let q=1;q<5;q++){c.beginPath();c.moveTo(x+l*.1,h);c.bezierCurveTo(x+l*.26,h,x+l*.32,y+q*h*.12,x+l*.52,y+q*h*.12);c.bezierCurveTo(x+l*.68,y+q*h*.12,x+l*.8,h*.9,x+l*.96,h);c.stroke()}}
+ for(let i=0;i<5;i++){const x=w*(hash(k,i)*1.1-.2),l=w*(.44+.46*hash(k,i+9)),y=h*(.05+.10*i+.24*hash(k,i+20)),g=c.createLinearGradient(0,y,0,h);g.addColorStop(0,inks[i%inks.length]);g.addColorStop(.35,inks[i%inks.length]+'b0');g.addColorStop(.92,paper+'00');c.fillStyle=g;c.beginPath();c.moveTo(x,h);c.bezierCurveTo(x+l*.22,h*.95,x+l*.3,y,x+l*.52,y);c.bezierCurveTo(x+l*.7,y,x+l*.8,h*.8,x+l,h);c.fill()}
+}
+// The long waves of the show, metre by metre as they run along the guests' side: from, to, where the crest is, how high, whether
+// the wave stands on the lower edge or hangs from the upper one, and which end is the dark one. After 33 metres they begin again.
+export const run=33
+const waves:readonly (readonly [number,number,number,number,1|-1,1|-1])[]=[
+ [-1.9,1.5,.2,.44,1,1],[1.2,4.6,2.7,.80,1,1],[4.2,7.4,5.2,.50,-1,1],[7.1,10.4,8.6,.50,1,-1],[10.5,15.6,12.4,.62,-1,-1],[13.2,17.4,15.6,.70,1,1],[16.6,19.0,17.6,.38,-1,1],[18.6,24.2,20.6,.84,1,-1],[23.0,27.6,25.8,.55,-1,1],[26.4,30.2,28.7,.72,1,1],[29.8,33.2,31.2,.46,-1,-1],[31.1,34.5,33.2,.44,1,1]]
+const swell=(paper:string,ink:string,lilac:string,deep:number):Draw=>(c,w,h)=>{
+ const X=(m:number)=>m*w/run,edge=(d:number)=>d>0?h*.97:h*.03
+ for(const [a,b,m,y,d,e] of waves){
+  const base=edge(d),top=base-d*y*h*.93,line=(o:number)=>{c.moveTo(X(a),base+o);c.bezierCurveTo(X(a+(m-a)*.45),base-d*h*.03+o,X(a+(m-a)*.55),top+o,X(m),top+o);c.bezierCurveTo(X(m+(b-m)*.38),top+o,X(m+(b-m)*.62),base-d*h*.16+o,X(b),base+o)}
+  const g=c.createLinearGradient(X(a),0,X(b),0),at=(t:number)=>e>0?t:1-t;g.addColorStop(at(0),lilac+'00');g.addColorStop(at(.30),lilac+'66');g.addColorStop(at(.62),ink+(deep>.9?'c8':'98'));g.addColorStop(at(1),ink+(deep>.9?'f6':'d0'))
+  c.save();c.beginPath();line(0);c.closePath();c.fillStyle=g;c.fill();c.clip()
+  // Fine lines follow the crest and lose themselves in the paper.
+  c.strokeStyle=paper;c.lineWidth=max(1,h*.012);for(let q=1;q<13;q++){c.globalAlpha=.40*(1-q/14);c.beginPath();line(d*q*h*.058);c.stroke()}
+  c.restore()
+ }
+}
+const band:Draw=(c,w,h)=>{c.fillStyle='#b3b8c1';c.fillRect(0,0,w,h);swell('#b3b8c1','#26397f','#8d86b2',1)(c,w,h);c.fillStyle='rgba(40,46,60,.34)';for(let i=1;i<13;i++)c.fillRect(floor(i*w/13),0,1,h)}
+// The same waves as a film on the glass before every terrace. White covers of chairs shine through it, pale and without an edge.
+const film:Draw=(c,w,h)=>{
+ const m=w/run;c.fillStyle='#87909b';c.fillRect(0,0,w,h)
+ for(let i=0;i<46;i++){const x=(i*.72+.5*hash(i,3))*m,k=hash(i,8);if(k<.34)continue;const g=c.createRadialGradient(x,h*.52,0,x,h*.52,m*.34);g.addColorStop(0,`rgba(214,220,230,${(.20+.5*k*k).toFixed(2)})`);g.addColorStop(.62,`rgba(206,213,224,${(.13+.3*k*k).toFixed(2)})`);g.addColorStop(1,'rgba(200,208,220,0)');c.save();c.translate(0,h*.52);c.scale(1,1.5);c.translate(0,-h*.52);c.fillStyle=g;c.fillRect(x-m*.4,0,m*.8,h);c.restore()}
+ swell('#87909b','#2c4079','#6d7aa6',.7)(c,w,h)
+ for(let i=0;i<22;i++){c.fillStyle='rgba(24,30,42,.55)';c.fillRect(floor(i*w/22),0,1,h);c.fillStyle='rgba(222,230,238,.35)';c.fillRect(floor(i*w/22)+1,0,1,h)}
+ c.fillStyle='rgba(225,232,238,.5)';c.fillRect(0,0,w,1)
 }
 // A tall cloth beside the glass: a horse and rider as a flat shape on evening blue, the year, the name.
 const tall=(k:number):Draw=>(c,w,h)=>{
@@ -62,19 +86,17 @@ export const podium:Draw=(c,w,h)=>{
 export class Boards{
  readonly print=new Print(2048,2048)
  led(k:number,blue=false){return this.print.face('led'+k+blue,508,70,led(k,blue))}
- hill(k:number){return this.print.face('hill'+k%4,508,64,hills(k%4+3,'#b9bfc9',['#22386f','#5f76a6','#2c4a86']))}
- skirt(k:number){return this.print.face('skirt'+k%6,250,64,hills(k%6+11,['#e2e8f0','#cfdae8','#a9bcd6'][k%3],['#17356e','#4d78ad','#12295a']))}
+ band(){return this.print.face('band',2040,62,band)}
+ film(){return this.print.face('film',2040,64,film)}
  cloth(k:number,wide:boolean){return this.print.face('cloth'+k+wide,wide?600:300,wide?250:300,tall(k))}
  tag(n:number){return this.print.face('tag'+n,76,34,(c,w,h)=>{c.fillStyle='#e4e6e6';c.fillRect(0,0,w,h);type(c,String(n).padStart(2,'0'),w/2,h*.54,h*.8,'#2a2e33',.04,700)})}
  one(key:string,w:number,h:number,draw:Draw){return this.print.face(key,w,h,draw)}
- // A printed skirt before a table.
- wave(t:Tiers,x0:number,x1:number,y0:number,y1:number,z:number,k:number){this.print.quad(...four(t,x0,x1,y0,y1,z),this.skirt(floor(hash(k,2)*6)))}
 }
 export const four=(t:Tiers,x0:number,x1:number,y0:number,y1:number,z:number)=>([[x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z]] as P3[]).map(p=>t.world(p)) as [P3,P3,P3,P3]
 // Lit boards stand on the sand along the whole front. On the guest side a printed wave hides the wall above them.
 export function front(t:Tiers,q:Boards,x0:number,x1:number,side:number,wave:boolean){
  const span=8.2,h=1.08,n=Math.max(1,Math.round((x1-x0)/span)),w=(x1-x0)/n
- for(let i=0;i<n;i++){const a=x0+i*w,e=a+w,k=(i*3+side)%4;q.print.quad(...four(t,a,e,.06,h,.2),q.led(k,(i+side)%5===2));if(wave)q.print.quad(...four(t,a,e,h+.03,2.06,.12),q.hill(i+side))}
+ for(let i=0;i<n;i++){const a=x0+i*w,e=a+w,k=(i*3+side)%4;q.print.quad(...four(t,a,e,.06,h,.2),q.led(k,(i+side)%5===2));if(wave){const u=((a-x0)%run)/run,v=u+w/run;if(v<=1)q.print.quad(...four(t,a,e,h+.03,2.06,.12),q.band(),[u,v]);else{const m=a+(1-u)*run;q.print.quad(...four(t,a,m,h+.03,2.06,.12),q.band(),[u,1]);q.print.quad(...four(t,m,e,h+.03,2.06,.12),q.band(),[0,v-1])}}}
 }
 export function rear(t:Tiers,q:Boards,x0:number,x1:number,y0:number,y1:number,z:number){
  const w=x1-x0,h=y1-y0,wide=w>h*1.6,n=wide?1:Math.max(1,Math.round(w/3.4));for(let i=0;i<n;i++)q.print.quad(...four(t,x0+w*i/n+(n>1?.06:0),x0+w*(i+1)/n-(n>1?.06:0),y0,y1,z),q.cloth((i+Math.round(Math.abs(x0)))%3,wide))

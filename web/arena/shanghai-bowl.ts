@@ -5,7 +5,7 @@ import {along,type P3} from './body'
 import {clear} from './parts'
 import type {Stage} from './real/stage'
 import {Tiers} from './real/tiers'
-import {front,rear,type Boards} from './shanghai-boards'
+import {four,front,rear,run,type Boards} from './shanghai-boards'
 import {paint} from './surfaces'
 
 const {PI,sin,floor,max,min,round}=Math
@@ -94,30 +94,53 @@ export function walk(t:Tiers,q:Boards,x0:number,x1:number,bays:readonly Bay[],o:
  for(let i=0;i<(x1-x0)/4.5;i++){const x=x0+1+(x1-x0-2)*hash(i,x0,3);if(hash(i,x1)<.6)t.person(x,y,z+.5+max(0,deep-1.2)*hash(i,7),false)}
  return {glass,panes}
 }
-// The guest side: eight broad terraces, on each a row of laid tables behind a low printed board, white chairs, plants.
+// The guest side: eight broad terraces. Before each a pane of glass with a printed film, white covers over the backs of the chairs
+// behind it, a row of laid tables, guests on the far side of them (photo 416).
 export const terrace={tread:1.7,rise:.93,rows:8,foot:1.42}
-export function tables(t:Tiers,q:Boards,x0:number,x1:number,stairs:readonly number[],slots:readonly number[]){
- const {b,low,r}=t,{tread:T,rise:R,rows:N,foot:F}=terrace,cloth=paint('canvas',0xbfc5cc),chair=paint('fibre',0xc6c9cb)
+const stairs_=[-31.4,-16.5,1.6,25,34],slots_=[-10.8,15.4],x0_=-37.6,x1_=38.6
+// The stretches between steps and ways in, row by row.
+const stretches=(j:number)=>{const cut=[...stairs_.flatMap(x=>[x-.95,x+.95]),...(j<4?slots_.flatMap(x=>[x-1.75,x+1.75]):[]),x0_+.4,x1_-.4].sort((a,c)=>a-c),out:[number,number][]=[];for(let i=1;i<cut.length;i++){const l=cut[i-1],e=cut[i];if(e-l<2.2||stairs_.some(x=>x>l&&x<e)||j<4&&slots_.some(x=>x>l&&x<e))continue;out.push([l,e])}return out}
+// White boxes with flowers hang on the rail of the glass, by twos and threes and not before every table: x, z in the world, height.
+export function boxes(){
+ const out:(readonly [number,number,number])[]=[],put=(x:number,y:number,z:number)=>out.push([30-z,middle+x,y])
+ for(let j=1;j<terrace.rows;j++)for(const [l,e] of stretches(j)){const y=terrace.foot+j*terrace.rise+.70,z=-.34-j*terrace.tread+.10;for(let x=l+1.2+3*hash(j,l);x<e-2.6;x+=4.6+5*hash(x,j)){const n=1+floor(hash(j,x)*2.99);for(let i=0;i<n;i++)if(x+i*1.02<e-.5)put(x+i*1.02,y+.012*(hash(x,i)-.5),z)}}
+ return out
+}
+// A chair under a white cover that hangs to the floor: a round back, a seat. side 1 looks at the ring, -1 stands with its back to it.
+function covered(b:Tiers['b'],m:ReturnType<typeof paint>,x:number,y:number,z:number,side:1|-1,low:boolean){
+ const w=.215,h=y+.80,k=.93+.12*hash(x,z),P=(u:number,v:number,o:number):P3=>[x+u,v,z+side*o];b.hue=[k,k,k*1.01]
+ const arc:readonly (readonly [number,number])[]=low?[[w,h+.06],[0,h+.22],[-w,h+.06]]:[[w,h],[w*.86,h+.13],[w*.48,h+.205],[0,h+.225],[-w*.48,h+.205],[-w*.86,h+.13],[-w,h]]
+ for(const [o,f] of [[.03,1],[-.03,-1]] as const){const q=f*side>0;q?b.quad(m,P(-w*1.08,y,o),P(w*1.08,y,o),P(w,h,o),P(-w,h,o)):b.quad(m,P(w*1.08,y,o),P(-w*1.08,y,o),P(-w,h,o),P(w,h,o));for(let i=0;i<arc.length-1;i+=2){const [c,d,e]=[arc[i],arc[i+1],arc[i+2]??arc[i+1]],mid=P(0,h,o);q?b.quad(m,mid,P(...c,o),P(...d,o),P(...e,o)):b.quad(m,mid,P(...e,o),P(...d,o),P(...c,o))}}
+ for(let i=1;i<arc.length;i++){const [c,d]=[arc[i-1],arc[i]];side>0?b.quad(m,P(...c,.03),P(...c,-.03),P(...d,-.03),P(...d,.03)):b.quad(m,P(...c,-.03),P(...c,.03),P(...d,.03),P(...d,-.03))}
+ for(const e of [-1,1]){const r=(e*side>0);r?b.quad(m,P(e*w*1.04,y,.03),P(e*w*1.04,y,-.03),P(e*w,h,-.03),P(e*w,h,.03)):b.quad(m,P(e*w*1.04,y,-.03),P(e*w*1.04,y,.03),P(e*w,h,.03),P(e*w,h,-.03))}
+ b.slab(m,x,y+.24,z+side*.22,.42,.48,.38,'b');b.hue=undefined
+}
+export function tables(t:Tiers,q:Boards){
+ const {b,low,r}=t,{tread:T,rise:R,rows:N,foot:F}=terrace,cover=paint('canvas',0xd3d6da),cloths=[paint('canvas',0x4c5f8e),paint('canvas',0xc4cad2),paint('canvas',0x8d9cb8)],ware=paint('render',0xe6e7e6),steel=rail(),x0=x0_,x1=x1_,stairs=stairs_,slots=slots_
  for(let j=0;j<N;j++){
-  const y=F+j*R,z=-.34-j*T;let part:[number,number][]=[[x0+(j<2?0:-.0),x1]];if(j<4)for(const s of slots)part=part.flatMap(([p,e])=>s+1.5<=p||s-1.5>=e?[[p,e]]:[[p,s-1.5],[s+1.5,e]] as [number,number][])
-  for(const [p,e] of part){b.quad(deck(),[p,y,z],[e,y,z],[e,y,z-T],[p,y,z-T],[1,0,0]);b.quad(riser(),[p,y-R,z],[e,y-R,z],[e,y,z],[p,y,z],[1,0,0])}
+  const y=F+j*R,z=-.34-j*T;let part:[number,number][]=[[x0,x1]];if(j<4)for(const s of slots)part=part.flatMap(([p,e])=>s+1.5<=p||s-1.5>=e?[[p,e]]:[[p,s-1.5],[s+1.5,e]] as [number,number][])
+  // Cast in lengths of six metres, no two of the same grey, a run of rain below every second joint.
+  for(const [p,e] of part){const m=low?1:max(1,round((e-p)/6));for(let i=0;i<m;i++){const a=p+(e-p)*i/m,c=p+(e-p)*(i+1)/m,k=.88+.2*hash(a,j);if(!low)b.hue=[k,k,k*1.01];b.quad(deck(),[a,y,z],[c,y,z],[c,y,z-T],[a,y,z-T],[1,0,0]);b.quad(riser(),[a,y-R,z],[c,y-R,z],[c,y,z],[a,y,z],[1,0,0]);if(!low&&i){b.hue=undefined;b.quad(dark(),[a-.006,y-R,z+.003],[a+.006,y-R,z+.003],[a+.006,y,z+.003],[a-.006,y,z+.003])}}b.hue=undefined}
   for(const x of stairs)for(let i=0;i<3;i++)b.slab(pale(),x,y+R*(i+.5)/3,z-T+.28*(3-i)-.14,1.5,R*(i+1)/3-(i?R*i/3-.02:0),.3,'bk',[1,0,0])
-  const cut=[...stairs.flatMap(x=>[x-.95,x+.95]),...(j<4?slots.flatMap(x=>[x-1.75,x+1.75]):[]),x0+.4,x1-.4].sort((a,c)=>a-c)
-  for(let i=1;i<cut.length;i++){const l=cut[i-1],e=cut[i];if(e-l<2.2||stairs.some(x=>x>l&&x<e)||j<4&&slots.some(x=>x>l&&x<e))continue
+  for(const [l,e] of stretches(j)){
+   // The glass stands a hand's breadth behind the edge, in panes of a metre and a half, a dark tube along its head.
+   if(j){const g=z-.07,h=y+.94;for(let a=l;a<e-.01;){const u=((a-l)%run)/run,c=min(e,a+(1-u)*run);q.print.quad(...four(t,a,c,y+.03,h,g),q.film(),[u,u+(c-a)/run]);a=c}
+    b.pipe(steel,[[l,h+.02,g],[e,h+.02,g]],.019,low?3:5);for(let i=0,n=round((e-l)/(low?3:1.5));i<=n;i++)b.bar(steel,[l+(e-l)*i/n,y,g-.03],[l+(e-l)*i/n,h,g-.03],.03,.012,false)
+    for(const x of [l,e]){b.pipe(steel,[[x,h+.02,g],[x,h+.02,g-T+.5]],.017,3);b.pipe(steel,[[x,y,g-T*.45],[x,h,g-T*.45]],.017,3)}}
    const n=max(1,floor((e-l)/2.55)),w=(e-l)/n
-   for(let k=0;k<n;k++){const m=l+(k+.5)*w,H=.76,own=hash(m,j)
-    // Cloth to the floor, with folds at its corners; the board before it carries a wave of blue.
-    b.slab(cloth,m,y+H/2,z-.62,w-.62,H,.72,'b');if(own<.8)q.wave(t,m-w/2+.06,m+w/2-.06,y+.02,y+.62,z-.05,j*7+k);else b.quad(cloth,[m-w/2+.06,y,z-.06],[m+w/2-.06,y,z-.06],[m+w/2-.06,y+.6,z-.06],[m-w/2+.06,y+.6,z-.06])
-    if(!low&&own<.55){b.slab(paint('render',0xf0f0ee),m+(own-.3)*w*.5,y+.7,z-.16,.62,.17,.18,'b');for(let f=0;f<5;f++)b.turn(paint('fibre',f%2?0x5b7a3f:0x466a35),m+(own-.3)*w*.5-.24+f*.12,z-.16,[[.07,y+.76],[.1,y+.86+.06*hash(f,m)],[0,y+.98+.08*hash(m,f)]],5)}
-    // Laid for eight: folded white napkins and plates, a cooler, a bottle, a bag somebody put down.
-    if(!low){const ware=paint('render',0xf4f4f1);for(let g=0;g<5;g++){const X=m-w*.36+g*w*.18+.06*(hash(g,m,j)-.5);b.slab(ware,X,y+H+.012,z-.42+.05*hash(m,g),.24,.024,.24,'b');if(hash(m,g,3)<.6)b.turn(ware,X,z-.42,[[.055,y+H+.02],[.035,y+H+.09],[0,y+H+.17]],4)}
-     if(hash(own,3)<.5)b.turn(paint('zinc',0xc8cdd0),m+.32*w*(own-.5),z-.76,[[.07,y+H],[.10,y+H+.22],[.09,y+H+.23],[0,y+H+.2]],6);b.turn(paint('fibre',own<.5?0x1d2b22:0x2b1a18),m-.3*w*(own-.5),z-.7,[[.035,y+H],[.035,y+H+.2],[.013,y+H+.26],[.013,y+H+.31]],5)}
-    if(!low)for(let g=0;g<3;g++)b.slab(paint('glass',0xc9d2d6),m-.6+g*.5+.2*hash(g,m),y+H+.09,z-.6+.2*(hash(m,g)-.5),.05,.17,.05,'b')
-    for(let c=0;c<3;c++){const x=m+(c-1)*.66+(hash(c,m,j)-.5)*.16,busy=r()<.80;b.slab(chair,x,y+.46,z-1.16,.43,.05,.42,'');b.slab(chair,x,y+.74,z-1.37,.41,.5,.05,'');if(!low)for(const [u,v] of [[-.18,-.18],[.18,-.18],[-.18,.18],[.18,.18]])b.bar(chair,[x+u,y,z-1.16+v],[x+u,y+.46,z-1.16+v],.03,.03,false)
-     if(busy)t.person(x,y,z-1.12,true)}
+   for(let k=0;k<n;k++){const m=l+(k+.5)*w,H=.75,own=hash(m,j),Z=z-.79,cl=cloths[floor(hash(m,j,2)*2.99)]
+    b.slab(cl,m,y+H/2,Z,w-.74,H,.50,'');
+    if(!low){
+     // Laid for six and half eaten: plates, glasses, a cooler, a bottle, a folded programme.
+     for(let g=0;g<4;g++){const X=m-w*.32+g*w*.21+.06*(hash(g,m,j)-.5);b.slab(ware,X,y+H+.012,Z-.10+.05*hash(m,g),.23,.02,.22,'b');b.turn(paint('glass',0xc9d2d6),X+.16,Z+.02+.08*hash(g,j,m),[[.032,y+H],[.008,y+H+.02],[.008,y+H+.09],[.036,y+H+.13],[.034,y+H+.20]],5)}
+     if(own<.5)b.turn(paint('zinc',0xb4bac0),m+.3*w*(own-.3),Z+.08,[[.07,y+H],[.10,y+H+.21],[.092,y+H+.21],[.06,y+H+.05]],7);if(own>.3)b.turn(paint('fibre',own<.6?0x1d2b22:0x2b1a18),m-.3*w*(own-.5),Z+.12,[[.036,y+H],[.036,y+H+.19],[.013,y+H+.26],[.013,y+H+.31]],6)}
+    for(let c=0;c<3;c++){const x=m+(c-1)*.70+(hash(c,m,j)-.5)*.18
+     if(hash(m,c,j+9)<.62)covered(b,cover,x+.16*(hash(c,j,m)-.5),y,z-.20,-1,low)
+     covered(b,cover,x,y,z-1.52,1,low);if(r()<.80)t.person(x,y,z-1.27,true)}
    }
    if(hash(l,j,5)<.35)t.person(l+.4,y,z-1.35,false,PI/2,'waiter')}
  }
+ const box=paint('fibre',0xe3e4e2);for(const [X,Z,Y] of boxes())b.slab(box,Z-middle,Y+.085,30-X,.94,.17,.20,'',[1,0,0])
  // Dark ways in between tall cheeks, a rail beside every stair.
  for(const s of slots){const l=s-1.5,e=s+1.5,y=.35,z1=-.34-4*T,H=F+4*R+.7;b.quad(dim(),[l,y,-.1],[e,y,-.1],[e,y,z1],[l,y,z1],[1,0,0]);b.quad(dark(),[l,y,z1],[e,y,z1],[e,H-.6,z1],[l,H-.6,z1]);b.quad(paint('render',0x18294f),[l,H-1.9,z1+.03],[e,H-1.9,z1+.03],[e,H,z1+.03],[l,H,z1+.03])
   for(const q of [-1,1]){const x=q<0?l:e,Q:P3[]=[[x,y,.0],[x,y,z1],[x,H,z1],[x,F+.95,.0]],w=q*.2;q<0?b.quad(paint('render',0x1b2746),...shift(Q,0)):b.quad(paint('render',0x1b2746),...flip(shift(Q,0)));q<0?b.quad(cheek(),...flip(shift(Q,w))):b.quad(cheek(),...shift(Q,w));b.quad(pale(),...(q>0?[[x,F+.95,0],[x+w,F+.95,0],[x+w,H,z1],[x,H,z1]]:[[x+w,F+.95,0],[x,F+.95,0],[x,H,z1],[x+w,H,z1]]) as [P3,P3,P3,P3])}}
