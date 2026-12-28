@@ -29,6 +29,7 @@ export const worlds:Record<string,World>={
  chantilly:{greet:'bells',events:[['bells',103,.7]]},
  labaule:{greet:'buoy',beds:[['surf',-57,-.6]],events:[['buoy',61,-.6]]},
  hamburg:{greet:'ship',events:[['ship',76,-.7]]},
+ stgallen:{greet:'bells',beds:[['city',-57]],events:[['bells',109,-.6],['plane',141,.4]]},
  stockholm:{greet:'ship',beds:[['city',-58]],events:[['ship',95,.7],['bells',127,-.5]]},
  rotterdam:{greet:'ship',beds:[['city',-58]],events:[['ship',69,.6]]},
  falsterbo:{greet:'buoy',beds:[['surf',-55,.6]],events:[['buoy',53,.7],['ship',131,.5]]},
