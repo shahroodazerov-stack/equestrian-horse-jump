@@ -3,6 +3,7 @@ import {entryOf} from './arena/entry'
 import {dates} from './dates'
 import {salons} from './salon'
 import {standards} from './standards'
+import {flagsOn,streaming,type Flown} from './flag-film'
 import {parade,printFlag} from './home-colours'
 import {arenaLight,pavilionShadow,seatLight,terraceLight} from './arena-light'
 import {daylightAxis} from './mast'
@@ -56,33 +57,7 @@ export function cloth(u:number,v:number,phase:number,time:number){
  return {sag:bow+weight*.013*sin(time*2.35+u*8+phase),
   z:weight*(.043+.024*sin(10*u-time*2.35+phase)+fold)+.015*across}
 }
-// One prevailing breeze across the open stands. A slower gust changes the
-// direction of the whole row. The trailing corners twist out of phase.
-// Integrate along the weave so the changing ripples take up length.
 export const flyLength=2.44,hoist=1.49
-function ripple(u:number,v:number,phase:number,time:number,emit?:(x:number,y:number,z:number)=>void){
-
- const gust=.15*sin(1.51*time)+.067*cos(2.3*time+.4*sin(phase))
- const strength=.5+.5*sin(1.92*time+.73*sin(phase))
- let x=0,y=hoist*v,z=0
- emit?.(x,y,z)
- for(let i=0;i<10&&i<u*10;i++){
-  // Sample the same tangent across a whole integration step. A
-  // six-column flag can end partway through the tenth-width strip.
-  const h=Math.min(.1,u-i*.1),t=i*.1+.05
-  const roll=7.46*t-5.9*time+phase+.56*v+.26*sin(3.1*time+phase)
-  const yaw=1.01+gust+(.19+.36*t)*sin(roll)+.16*t*sin(roll*2.14+v)
-  const pitch=-.045-(.4-.25*strength)*t+.11*t*cos(roll-1.6*v)
-  const step=h*flyLength,run=step*cos(pitch)
-  x+=run*cos(yaw);y+=step*sin(pitch);z+=run*sin(yaw)
-  emit?.(x,y,z)
- }
- return {x,y,z}
-}
-
-export function pennant(u:number,v:number,phase:number,time:number){
- return ripple(u,v,phase,time)
-}
 
 // Original mesh strips for national colours on the promenade. Stripes
 // are painted into a single atlas so hue stays constant with distance.
@@ -159,33 +134,6 @@ function colours(room='athens'){
  return new T.MeshLambertMaterial({map:tex,side:T.DoubleSide})
 }
 
-// Work down a vertical strip from the fixed spar. Integrating a unit
-// tangent keeps the hem from stretching as the wind lifts the corners.
-// One gust travels along the ridge, then breaks into shorter waves.
-export function standard(u:number,phase:number,time:number,rows:number,emit:(x:number,y:number,z:number)=>void){
- const gust=.5+.5*sin(time*1.73-.24*phase)
- const wave=time*3.7-.42*phase
- const step=4.72/rows
- let x=0,y=0,z=0
- emit(x,y,z)
- for(let j=0;j<rows;j++){
-  const f=(j+.5)/rows
-  const a=6.9*f-wave+.37*sin(phase)
-  const pitch=.046+.108*gust+(.038+.094*f)*sin(a)
-  const curl=(.085+.38*f)*cos(a+.47*u)+.085*sin(11*f-1.48*wave+2.4*u)
-  const down=step*cos(pitch)
-  x+=step*sin(pitch);y-=down*cos(curl);z+=down*sin(curl)
-  emit(x,y,z)
- }
-}
-
-// The sun is behind the timing end. A pale woven panel transmits
-// some of that light through to the face seen from the arena.
-export function backlight(incidence:number){
- const through=Math.max(0,-incidence)
- return 1+1.86*through/(.36+through)
-}
-
 // Small parties tie their colours over the front rail, below the hand flags.
 // Along each bank the aisles fall at odd multiples of 5.25 m.
 export const railParties=[
@@ -245,97 +193,63 @@ function railFlags(sc:T.Scene,atlas:T.Texture,night:boolean,low:boolean,sun:T.Ve
 const flat={sag:0,z:0}
 // `use` and `lot`: what the wind, the sun and the crew have done to this one, 0 to 1.
 type Piece={x:number,y:number,z:number,turn:number,band:number,width:number,phase:number,use?:number,lot?:number}
-function fabric(sc:T.Scene,course:Course,panels:Piece[],flags:boolean,low:boolean,atlas?:T.MeshLambertMaterial){
- const cols=flags?low?6:10:low?9:21,rows=flags?(course.circuit?.site?low?3:7:low?6:12):low?2:4
+function fabric(sc:T.Scene,course:Course,panels:Piece[],low:boolean){
+ const cols=low?9:21,rows=low?2:4
  const g=new T.BufferGeometry(),idx:number[]=[],uv:number[]=[]
  const per=(cols+1)*(rows+1)
  const p=new T.BufferAttribute(new Float32Array(panels.length*per*3),3)
  g.setAttribute('position',p.setUsage(T.DynamicDrawUsage))
  for(const [k,a] of panels.entries())for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
-  if(flags)uv.push(...flagUV(a.band,i/cols,j/rows))
-  else uv.push(.003+.994*(a.width<6?.5:1)*i/cols,1-(a.band+.03+.94*(1-j/rows))/bands)
+  uv.push(.003+.994*(a.width<6?.5:1)*i/cols,1-(a.band+.03+.94*(1-j/rows))/bands)
   const t=k*per+j*(cols+1)+i
   if(i&&j)idx.push(t-cols-2,t-cols-1,t,t,t-1,t-cols-2)
  }
  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx)
- const m=mesh(sc,g,atlas??boardCoat(sc,course.circuit?.site??0,low))
- m.name=flags?'Crest flags':'Tied perimeter panels';m.castShadow=m.receiveShadow=false
+ const m=mesh(sc,g,boardCoat(sc,course.circuit?.site??0,low))
+ m.name='Tied perimeter panels';m.castShadow=m.receiveShadow=false
  m.userData.pieces=panels.length
  // Planks and walls stand still.
- const stiff=!flags&&stock(course.circuit?.site??0).kind!=='cloth'
- const transmit=flags&&!course.night&&panels.some(a=>a.band>=16)
- const sun=daylightAxis(0).normalize()
- const tint=transmit?new T.BufferAttribute(new Float32Array(p.count*3).fill(1),3):null
- if(tint){
-  g.setAttribute('color',tint.setUsage(T.DynamicDrawUsage))
-  m.material.vertexColors=true
- }
+ const stiff=stock(course.circuit?.site??0).kind!=='cloth'
  let posed=false
  function pose(time:number){
   if(stiff&&posed)return
   let t=0;posed=true
   for(const a of panels){
    const c=cos(a.turn),s=sin(a.turn)
-   if(flags&&a.band<16&&cols===10){
-    const scale=a.width/flyLength
-    const sample=(x:number,y:number,z:number)=>p.setXYZ(t++,a.x+x*scale,a.y+y*scale,a.z+z*scale)
-    for(let j=0;j<=rows;j++)ripple(1,j/rows,a.phase,time,sample)
-    continue
-   }
-   if(flags&&a.band>=16){
-    for(let i=0;i<=cols;i++){
-     const u=i/cols
-     let k=t+rows*(cols+1)+i
-     standard(u,a.phase,time,rows,(x,y,z)=>{
-      p.setXYZ(k,a.x+u*a.width+x,a.y+y,a.z+z)
-      k-=cols+1
-     })
-    }
-    t+=per
-    continue
-   }
    for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
     const u=i/cols,v=j/rows
-    if(flags){
-     const f=pennant(u,v,a.phase,time)
-     const scale=a.width/flyLength
-     p.setXYZ(t++,a.x+f.x*scale,a.y+f.y*scale,a.z+f.z*scale)
-    }else{
-     const f=stiff?flat:cloth(u,v,a.phase,time),{use=.5,lot=.5}=a
-     // One hangs a hand lower where a tie has gone, one has lost its corner, one was hit by a hoof.
-     const down=use<.13?.045*(lot<.5?u:1-u):use>.93?.022:0,fold=!stiff&&use>.13&&use<.21&&v===1&&u===(lot<.5?0:1)?1:0,hit=lot>.86?.055*Math.exp(-(((u-use)*a.width/.42)**2)-((v-.45)/.28)**2):0,Z=f.z-hit+.10*fold
-     p.setXYZ(t++,a.x+a.width*(u+(fold?(.5-u)*.05:0))*c+s*Z,a.y+stripHeight*v-f.sag-down-.17*fold,a.z+c*Z-a.width*(u+(fold?(.5-u)*.05:0))*s)
-    }
+    const f=stiff?flat:cloth(u,v,a.phase,time),{use=.5,lot=.5}=a
+    // One hangs a hand lower where a tie has gone, one has lost its corner, one was hit by a hoof.
+    const down=use<.13?.045*(lot<.5?u:1-u):use>.93?.022:0,fold=!stiff&&use>.13&&use<.21&&v===1&&u===(lot<.5?0:1)?1:0,hit=lot>.86?.055*Math.exp(-(((u-use)*a.width/.42)**2)-((v-.45)/.28)**2):0,Z=f.z-hit+.10*fold
+    p.setXYZ(t++,a.x+a.width*(u+(fold?(.5-u)*.05:0))*c+s*Z,a.y+stripHeight*v-f.sag-down-.17*fold,a.z+c*Z-a.width*(u+(fold?(.5-u)*.05:0))*s)
    }
   }
   p.needsUpdate=true;reshade(g)
-  if(tint){
-   const n=g.attributes.normal
-   for(let i=0;i<panels.length;i++)if(panels[i].band>=16)for(let j=i*per;j<(i+1)*per;j++){
-    const gain=backlight(sun.x*n.getX(j)+sun.y*n.getY(j)+sun.z*n.getZ(j))-1
-    tint.setXYZ(j,1+1.23*gain,1+gain,1+.77*gain)
-   }
-   tint.needsUpdate=true
-  }
  }
  pose(0)
- if(!flags){
-  // The sun takes the colour from one end first, where the roof of the stand stops.
-  const tone=new Float32Array(p.count*3);let t=0
-  for(const {use=.5,lot=.5} of panels)for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){const u=i/cols,k=lot<.45?.93+.16*Math.max(0,1-(use<.5?u:1-u)*2.4):.95+.06*use;tone.set([k,k*(1-.012*lot),k*(1-.03*lot)],3*t++)}
-  g.setAttribute('color',new T.BufferAttribute(tone,3));m.material.vertexColors=true
-  // The tied panels move only a few centimetres between their pins.
-  if(!course.circuit?.site&&!course.night)shadeBoundary(g)
- }
+ // The sun takes the colour from one end first, where the roof of the stand stops.
+ const tone=new Float32Array(p.count*3);let t=0
+ for(const {use=.5,lot=.5} of panels)for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){const u=i/cols,k=lot<.45?.93+.16*Math.max(0,1-(use<.5?u:1-u)*2.4):.95+.06*use;tone.set([k,k*(1-.012*lot),k*(1-.03*lot)],3*t++)}
+ g.setAttribute('color',new T.BufferAttribute(tone,3));m.material.vertexColors=true
+ // The tied panels move only a few centimetres between their pins.
+ if(!course.circuit?.site&&!course.night)shadeBoundary(g)
  g.computeBoundingSphere();g.boundingSphere!.radius+=.6
  return pose
+}
+
+// The flags on the masts, and the long banners of Athens on their crossbars, are filmed cloth in the wind of the day.
+function crest(sc:T.Scene,course:Course,list:Piece[],low:boolean,atlas:T.Texture){
+ const {turn,wind}=streaming(course)
+ const flown=list.map(({x,y,z,phase,width,band}):Flown=>{const [u,v]=flagUV(band,0,0),[a,b]=flagUV(band,1,1),long=band>=16;return {x,y,z,phase,width,turn:long?0:turn,height:long?4.72:width/flyLength*hoist,cell:[u,v,a-u,b-v],drop:long}})
+ const m=flagsOn(sc,flown,{map:atlas,wind,low});m.name='Crest flags';m.userData.pieces=list.length
+ return m.fly
 }
 
 // Smaller 1.6 m flags, all on the same breeze, including those
 // mounted along the two short sides of the dressage rectangle.
 export function courtFlags(sc:T.Scene,course:Course,low:boolean,posts:T.Vector3[]){
  const pieces=posts.map(({x,y,z})=>({x,y,z,turn:0,phase:.17*x-.29*z,band:14,width:1.6}))
- const pose=fabric(sc,course,pieces,true,low,colours())
+ const pose=crest(sc,course,pieces,low,colours().map!)
  return (tick:number)=>pose(tick/120)
 }
 
@@ -620,7 +534,7 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
  for(const o of solid.children)if(o instanceof T.Mesh){o.castShadow=false;o.receiveShadow=false}
  const atlas=indoor?undefined:colours(stops[course.circuit?.site??0].flag??room)
  const rail=athens&&atlas?railFlags(sc,atlas.map!,course.night,low,sun):undefined
- const fly=atlas?fabric(sc,course,flags,true,low,atlas):undefined,drape=fabric(sc,course,cloths,false,low)
+ const fly=atlas?crest(sc,course,flags,low,atlas.map!):undefined,drape=fabric(sc,course,cloths,low)
  // The straps move just a few centimetres. Sample them at 24 Hz even
  // on faster machines, using the absolute tick so a seek restores the pose.
  let frame=-1

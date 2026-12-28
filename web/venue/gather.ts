@@ -5,12 +5,14 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {lodNear} from '../country-fence'
+import {joinAlike,joinCorners} from '../view/corners'
 type Held={local:T.Object3D}
 // Form 0 is met from the saddle, 1 stands across the park, 2 is the same from everywhere.
 type Part={at:number,form:number,o:T.Mesh}
 const same=(g:T.BufferGeometry)=>Object.keys(g.attributes).sort().join()+!!g.index
 const drop=(o:T.Mesh)=>{o.removeFromParent();o.geometry.dispose()}
 function batch(list:readonly T.BufferGeometry[],skin:T.Material){
+ joinAlike(list)
  const sum=(f:(g:T.BufferGeometry)=>number)=>list.reduce((a,g)=>a+f(g),0)
  const o=new T.BatchedMesh(list.length,sum(g=>g.getAttribute('position').count),sum(g=>g.index?.count??0),skin)
  o.sortObjects=false;return o
@@ -51,6 +53,7 @@ export function gather(sc:T.Object3D,held:readonly Held[]){
   }
   walk(local,2)
  })
+ for(const g of new Set(parts.map(p=>p.o.geometry as T.BufferGeometry)))joinCorners(g,true)
  // What a single fence has of its own stays with it.
  const taken=parts.filter(({o:{material:m}})=>used.get(m as T.Material)!.size>1||(m as T.Material).name.startsWith('Country ')),sets=new Map<string,Part[]>()
  for(const p of taken){const k=(p.o.material as T.Material).uuid+same(p.o.geometry);(sets.get(k)??sets.set(k,[]).get(k)!).push(p)}
@@ -68,6 +71,7 @@ export function gather(sc:T.Object3D,held:readonly Held[]){
   const list=taken.filter(p=>p.at===at&&p.form===form&&p.o.castShadow);if(!list.length)continue
   bare.push([mergeGeometries(list.map(({o})=>{const g=new T.BufferGeometry(),p=o.geometry.getAttribute('position');g.setAttribute('position',p.clone());g.setIndex(o.geometry.index?.clone()??Array.from({length:p.count},(_,i)=>i));return g.applyMatrix4(o.matrixWorld)})),at,form])
  }})
+ for(const [g] of bare)joinCorners(g,true,true)
  if(bare.length){
   const skin=taken.find(p=>(p.o.material as T.Material).side===T.DoubleSide)?.o.material as T.Material??taken[0].o.material,o=batch(bare.map(b=>b[0]),skin)
   for(const [g,at,form] of bare){place(o,g,one,at,form);g.dispose()}
@@ -118,12 +122,13 @@ function bunting(sc:T.Object3D,flags:readonly T.Mesh[]){
  return ()=>{let moved=false;for(const q of into)if(q.new){q.new=false;moved=true}if(moved)pos.needsUpdate=nor.needsUpdate=true}
 }
 // The piece that a batch was fed with reads its corners in the batch from then on, and its own copy goes: everything
-// stood twice in memory. The corners lie there in the same order, so whoever looks for a wall finds it where it was.
+// stood twice in memory. The corners lie there in the same order, so whoever looks for a wall finds it where it was. It asks
+// the batch each time and holds nothing itself, because the batch may leave its corners to the card (view/let-go.ts).
 function share(o:T.BatchedMesh,id:number,g:T.BufferGeometry){
  const {vertexStart:from,vertexCount:n}=o.getGeometryRangeAt(id)!
  for(const [name,a] of Object.entries(g.attributes)){
   const all=o.geometry.getAttribute(name) as T.BufferAttribute;if(!(a instanceof T.BufferAttribute)||a.array.constructor!==all.array.constructor||a.count!==n)continue
-  const k=a.itemSize;a.array=(all.array as Float32Array).subarray(from*k,(from+n)*k)
+  const k=a.itemSize;Object.defineProperty(a,'array',{enumerable:true,configurable:true,get:()=>(all.array as Float32Array).subarray(from*k,(from+n)*k)})
  }
 }
 // Landmarks, stalls and the buildings of the park are cut from two or three materials that are alike. Each piece keeps its
@@ -134,6 +139,7 @@ export function gatherPlaces(root:T.Object3D){
  for(const o of root.children){
   if(!(o instanceof T.Mesh)||o instanceof T.InstancedMesh||o instanceof T.BatchedMesh||o.children.length||o.customDepthMaterial||!o.castShadow||o.userData.noShadow||!/^(Landmark|Great|Fence dressing|Park ·|Stall|Longer way)/.test(o.name))continue
   const m=o.material as T.MeshStandardMaterial;if(m.transparent||!m.isMeshStandardMaterial)continue
+  joinCorners(o.geometry,true)
   const k=[m.customProgramCacheKey(),m.side,m.roughness,m.metalness,m.color.getHex(),same(o.geometry)].join('|');(sets.get(k)??sets.set(k,[]).get(k)!).push(o)
  }
  const rows:{o:T.Mesh,on:boolean,batch:T.BatchedMesh,id:number}[]=[]

@@ -3,8 +3,9 @@ import {clip} from './mesh'
 
 // The loose locks run between the two hind legs. Build the clearance
 // envelope in the moving back frame, the same space as the tail buffer.
+export type Bar={a:Vector3,delta:Vector3,inverse:number,radius:number,taper:number,side:number}
 export function hindClearance(){
- const parts=Array.from({length:6},()=>({
+ const parts=Array.from({length:6},():Bar=>({
   a:new Vector3(),delta:new Vector3(),inverse:0,radius:0,taper:0,side:1
  }))
  const start=[.105,.071,.056],end=[.079,.047,.087]
@@ -40,5 +41,5 @@ export function hindClearance(){
   }
   return z
  }
- return {leg,constrain}
+ return {leg,constrain,parts}
 }

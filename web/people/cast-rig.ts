@@ -9,6 +9,7 @@
 import * as T from 'three'
 import {body,packOf,lit} from './cast-body'
 import {bones,carrier} from './crowd-pack'
+import {recorded,signals} from './crowd-restless'
 
 const {PI,sin,cos,min,max,abs,sqrt,hypot,floor,exp}=Math,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),tau=2*PI
 export const clip=(x:number,a=0,b=1)=>x<a?a:x>b?b:x,mix=(a:number,b:number,k:number)=>a+(b-a)*k,ease=(x:number)=>{const k=clip(x);return k*k*(3-2*k)}
@@ -131,6 +132,7 @@ export function rig(world:T.Object3D,me:Person,low:boolean){
  const sole=J[leg[0].f].y-frame.floor
  // Two bones from `a` towards `b`, bent to the side of `pole`. Gives the joint between and moves an end that is too far.
  const between=(a:T.Vector3,b:T.Vector3,u:number,l:number,pole:T.Vector3)=>{const d=b.clone().sub(a),far=min(d.length(),(u+l)*.992),n=d.normalize();b.copy(a).addScaledVector(n,far);const x=(u*u-l*l+far*far)/(2*far),h=sqrt(max(0,u*u-x*x)),out=pole.clone().addScaledVector(n,-pole.dot(n)).normalize();return {joint:a.clone().addScaledVector(n,x).addScaledVector(out,h),out,n}}
+ const real=new Float32Array(signals)
  const self={
   who:me.who,mesh:him.mesh,wears:him.wears,dyes:him.dyes,face:him.face,high,person:me,stage:data,body:him,
   // Of the last pose, in the frame of the world: where the hands, the eyes and a place on the trunk are.
@@ -159,11 +161,13 @@ export function rig(world:T.Object3D,me:Person,low:boolean){
    const feet=d.steps.map(l=>footAt(l,t)),lie=(me.heel??0);self.feet=feet
    // ---- The hips: over the feet, towards the one that carries, as high as the straighter leg allows.
    const mine=feet.map(f=>self.own(V(f.x,0,f.z))),c0=feet[0].held+.02,c1=feet[1].held+.02,over=(c1-c0)/(c0+c1),walking=clip(hypot(d.path(t+.15).x-d.path(t-.15).x,d.path(t+.15).z-d.path(t-.15).z)/.3)
-   const slow=sin(t*.37+beat*5)+.5*sin(t*.61+beat*9),shift=mix((d.side??0)+.012*slow*(d.sway??1),.024*over,walking),mid=(mine[0].x+mine[1].x)/2,hip=V(mix(mid*.75,.012,walking),0,mix((mine[0].z+mine[1].z)/2+shift,shift,walking))
+   // What a real one does while he stands there, as in the stands, but these know that they are looked at.
+   recorded(real,t,beat,false);const free_=(1-walking)*(d.sway??1),own_=(k:number,much:number,most:number)=>most*Math.tanh(much*real[k]/most)*free_
+   const slow=sin(t*.37+beat*5)+.5*sin(t*.61+beat*9),shift=mix((d.side??0)+.006*slow*(d.sway??1)+own_(0,.6,.022),.024*over,walking),mid=(mine[0].x+mine[1].x)/2,hip=V(mix(mid*.75,.012,walking),0,mix((mine[0].z+mine[1].z)/2+shift,shift,walking))
    const swing=(feet[0].x-feet[1].x)*cos(p.turn)-(feet[0].z-feet[1].z)*sin(p.turn),stride=clip(swing/.62,-1,1)
    // A body has weight. Whoever sets off falls forward into the first step, whoever stops sits back, and in a bend one leans in.
    const h_=.2,was_=d.path(t-h_),will=d.path(t+h_),ax=(was_.x+will.x-2*p.x)/h_/h_,az=(was_.z+will.z-2*p.z)/h_/h_,ct=cos(p.turn),st=sin(p.turn),gives=(a:number,most:number)=>most*Math.tanh(.75*a/9.81/most)
-   const lean=(d.lean??0)+gives(ct*ax-st*az,.12),tip=-1.35*shift*(1-.4*walking),bends=gives(st*ax+ct*az,.07)
+   const lean=(d.lean??0)+own_(1,.4,.03)+gives(ct*ax-st*az,.12),tip=-1.35*shift*(1-.4*walking),bends=gives(st*ax+ct*az,.07)
    // The hips go with the feet. The shoulders come a little after them, then the arms, and the hands last of all.
    const later=(late:number)=>{const [l,r]=d.steps.map(q=>footAt(q,t-late));return {swing:clip(((l.x-r.x)*ct-(l.z-r.z)*st)/.62,-1,1),lands:l.lands+r.lands}},shoulders=later(.05),arms_=later(.08),hands_=later(.15)
    const breath=sin(t*(1.25+.3*sin(beat*7))+beat*7)
@@ -181,13 +185,13 @@ export function rig(world:T.Object3D,me:Person,low:boolean){
     Q[l.u].copy(framed(joint.clone().sub(hips[j]),side)).multiply(l.Ru.clone().invert());Q[l.l].copy(framed(g.at.clone().sub(joint),side)).multiply(l.Rl.clone().invert());Q[l.f].setFromAxisAngle(Y,g.turn).multiply(q.setFromAxisAngle(V(0,0,1),-g.roll));A[l.u].copy(hips[j]);A[l.l].copy(joint);A[l.f].copy(g.at)
    }
    // ---- The trunk. The shoulders go against the hips, and a little after the head.
-   const goal=self.goal(t,d.looks,.0),slowly=self.goal(t-.10,d.looks,.55),/* What is straight behind turns nobody's head. */eye0=V(hip.x+.05,high+eyes.y-(d.low??0),hip.z),aim=(g:T.Vector3)=>{const v=self.own(g).sub(eye0);const y=Math.atan2(-v.z,v.x),behind=ease((PI-abs(y))/1.1);return [y*behind,Math.atan2(v.y,hypot(v.x,v.z))*behind]},[ya,pi]=aim(slowly),turned=.95*Math.tanh(ya/1.25),twist=(d.twist??0)+.30*turned+.16*shoulders.swing*walking
+   const goal=self.goal(t,d.looks,.0),slowly=self.goal(t-.10,d.looks,.55),/* What is straight behind turns nobody's head. */eye0=V(hip.x+.05,high+eyes.y-(d.low??0),hip.z),aim=(g:T.Vector3)=>{const v=self.own(g).sub(eye0);const y=Math.atan2(-v.z,v.x),behind=ease((PI-abs(y))/1.1);return [y*behind,Math.atan2(v.y,hypot(v.x,v.z))*behind]},[ya,pi]=aim(slowly),turned=.95*Math.tanh(ya/1.25),twist=(d.twist??0)+own_(3,.4,.07)+.30*turned+.16*shoulders.swing*walking
    for(const b of [1,2,3]){
     const u=carrier[b],k=[0,.30,.35,.35][b];Q[b].copy(Q[u]).multiply(q.setFromAxisAngle(Y,k*twist+(b===1?.10*shoulders.swing*walking:0))).multiply(q.setFromAxisAngle(V(1,0,0),-[0,.5,.55,.5][b]*tip*.95+.25*bends)).multiply(q.setFromAxisAngle(V(0,0,1),-[0,.25,.40,.35][b]*lean-[0,.45,.45,.10][b]*(me.tuck??0)+(b===3?.010*breath:0)));A[b].subVectors(J[b],J[u]).applyQuaternion(Q[u]).add(A[u])
    }
    // ---- The head: a third in the neck.
-   const chest=Math.atan2(-V(1).applyQuaternion(Q[3]).z,V(1).applyQuaternion(Q[3]).x),yaw=chest+1.10*Math.tanh((near(ya)-chest)/1.15)+.020*sin(t*.9+beat*3)+.012*sin(t*2.1+beat),pitch=.62*Math.tanh(pi/.66)*.86+(d.chin??0)+(d.nod??0)+.010*sin(t*1.3+beat*4)-.022*shoulders.lands
-   const head=new T.Quaternion().setFromAxisAngle(Y,yaw).multiply(q.setFromAxisAngle(V(0,0,1),pitch)).multiply(q.setFromAxisAngle(V(1,0,0),(d.tilt??0)+.012*sin(t*.7+beat*2)))
+   const chest=Math.atan2(-V(1).applyQuaternion(Q[3]).z,V(1).applyQuaternion(Q[3]).x),yaw=chest+1.10*Math.tanh((near(ya)-chest)/1.15)+own_(4,.10,.07),pitch=.62*Math.tanh(pi/.66)*.86+(d.chin??0)+(d.nod??0)+own_(5,.16,.04)-.022*shoulders.lands
+   const head=new T.Quaternion().setFromAxisAngle(Y,yaw).multiply(q.setFromAxisAngle(V(0,0,1),pitch)).multiply(q.setFromAxisAngle(V(1,0,0),(d.tilt??0)+own_(6,.35,.06)))
    Q[4].copy(Q[3]).slerp(head,.42);A[4].subVectors(J[4],J[3]).applyQuaternion(Q[3]).add(A[3]);Q[5].copy(head);A[5].subVectors(J[5],J[4]).applyQuaternion(Q[4]).add(A[4])
    self.eye.copy(self.out(eyes.clone().sub(J[5]).applyQuaternion(Q[5]).add(A[5])))
    // ---- Arms and hands.

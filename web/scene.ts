@@ -39,8 +39,11 @@ import {sideBySide,type Half} from './view/side-by-side'
 import {presetFor,type Preset} from './view/presets'
 import {meet} from './view/auto'
 import {loadModels} from './view/load'
+import {nearSettled} from './near-trees'
+import {allThere} from './view/awaited'
 import {alike,bench,detailed,type Parts} from './view/parts'
 import {early,hold,letGo,linked,naming,picturesOf,settled,share,unpack,warm} from './view/warm'
+import {clean,letGoPlace,watch} from './view/let-go'
 import {picturesFor,pictureSize} from './view/textures'
 import {fitting,lookOf} from './wardrobe'
 import {waterMirror} from './water-mirror'
@@ -50,7 +53,7 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
  picturesFor(r)
  // How long the card works on a picture, where the browser says so.
  const card=new CardClock(r.getContext() as WebGL2RenderingContext)
- const smooth=software
+ const smooth=software;watch(r)
  // The camera that takes the picture. One is kept per quality tier.
  let picture:ReturnType<typeof broadcast>|undefined
  tagSubject()
@@ -89,6 +92,8 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
  let mark:ReturnType<typeof spot>|undefined
  let sight:ReturnType<typeof onlySeen>|undefined
  let scale=1,trickle:(()=>void)|undefined
+ // The shapes of a place leave their numbers to the card some seconds after it stands (view/let-go.ts).
+ let light_:ReturnType<typeof letGoPlace>|undefined,stood=0
  // How the player likes the picture: length of the exposure, sway of the
  // camera, how far it opens with the pace, and the blur of near and far.
  // side moves the subject out from behind the text of a page, as a part of the width.
@@ -160,6 +165,8 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
     if(o instanceof T.Sprite){o.material.map?.dispose();o.material.dispose()}
    })
    mats.forEach(m=>{for(const one of [m].flat())letGo(r,one);if(m instanceof T.MeshStandardMaterial||m instanceof T.MeshBasicMaterial||m instanceof T.MeshLambertMaterial)m.map?.dispose();if(m instanceof T.MeshPhysicalMaterial)m.bumpMap?.dispose();if(m instanceof T.ShaderMaterial)last!.spare(m);else m.dispose()});geos.forEach(g=>g.dispose())
+   // Whatever remembers one mesh of the place that goes, remembers that mesh and not all that stood around it.
+   sc.clear()
   }
   rival.gone();coats=[];ahead.drop();ready.drop();two?.dispose();two=undefined
   yield
@@ -168,7 +175,7 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
  }
  function* making(c:Course,h:number,perf:boolean,rich:boolean,light:boolean,preset:Preset):Parts<void>{
   groundDetail(perf);pictureSize(preset.pictures)
-  trickle=undefined;sc=new T.Scene();compactVenue=light;cinematic=rich;tier=preset;fresh=true;named=false;unpacked=false;shaded=0;low=perf;course=c;horse=h;fitted=fitting()
+  trickle=undefined;light_=undefined;stood=0;sc=new T.Scene();compactVenue=light;cinematic=rich;tier=preset;fresh=true;named=false;unpacked=false;shaded=0;low=perf;course=c;horse=h;fitted=fitting()
   // Keep the full horse and rider in close views even on software GL.
   land=yield* detailed(light,venueInParts(sc,c,light,cinematic))
   yield
@@ -206,17 +213,22 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
    subject(actor.root)
    exposeUnlit(sc)
    sight=onlySeen(sc,land.key,tier.leafShade)
+   // Asks for the built trees of the place. They came with the first of them that he rode past, and their shaders with them.
+   // The same goes for everybody else who is on the way (view/awaited.ts).
+   const mine=sc;grown=performance.now()+4000;land.beds.near(camera);void Promise.all([nearSettled(),allThere()]).then(()=>{if(sc===mine)grown=0})
   })
  }
+ // Until when the shaders wait for them. A tree that is not there then is a picture until it is.
+ let grown=0
  // Names the shaders of the new place to the driver, once.
- function shaders(){works.finish();if(fresh&&!named&&!software){named=true;early(r,sc,camera,actor.root)}}
+ function shaders(){works.finish();if(performance.now()<grown&&!software)return;if(fresh&&!named&&!software){named=true;early(r,sc,camera,actor.root)}}
  // Before the first picture: true as long as there is more of it.
- function lay(){if(!named)return false;if(!unpacked){unpacked=true;ahead.begin(unpack(r,sc,camera,actor.root))}ahead.step();return ahead.open}
+ function lay(){if(!named){shaders();return named||performance.now()<grown&&!software}if(!unpacked){unpacked=true;ahead.begin(unpack(r,sc,camera,actor.root))}ahead.step();return ahead.open}
  function* readying():Parts<void>{
   if(second&&!rival.root){prepareGhost(second.who,second.taken);yield}
   trickle=yield* warm(r,sc,camera)
   yield;picture!.warm()
-  yield;reflection?.warm(r)
+  yield;reflection?.warm(r);land.relay?.warm(r,actor!.root,actor!.rider)
   while(optics.patient&&!linked(r))yield
   settled(r)
  }
@@ -257,6 +269,7 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
   land.selectSockets(guest?.eye??camera,lines())
   sight?.arrange(guest?.eye??camera)
   trickle?.()
+  if(!fresh&&!ready.open){const now=performance.now();stood||=now;if(now-stood>8000){(light_??=letGoPlace(sc)).next();clean(now)}}
   if(!home)shaders()
   if(!home||!saved)land.relay?.update(r,actor.root,actor.rider,s[0],h,camera,travel)
   if(!home)reflection?.update(r,guest?.eye??camera)

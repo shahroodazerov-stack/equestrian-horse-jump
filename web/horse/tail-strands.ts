@@ -8,6 +8,7 @@
 // Until slice 18 the strands were left out from about nine metres on, and wherever economy() was on: the player rode behind
 // a tail of smooth grey bands and saw it turn into hair after each landing. How many are drawn follows from one number
 // alone now, how much of the tail a point of the picture covers, and the last of them grow thin before they go.
+import {lateOf,type Errand} from '../engine/engine'
 import * as T from 'three'
 import {hairMaterial,strandDepth} from '../hair'
 import {clip,rand} from '../mesh'
@@ -20,15 +21,15 @@ import type {Marks} from './marks'
 // lie outside and cross the others.
 const DENSE=7.5,MOST=4100,MORE=.55
 export const enough=(point:number)=>Math.max(160,Math.min(MOST,DENSE/point))
-type Locks={low?:boolean,locks:readonly {dist:number,long:number,wide:number,sections:readonly {h:number}[]}[],full:boolean,count:number,n:number,colors:number[],gloss:number,level:boolean,heart:number,combed?:number}
+type Locks={low?:boolean,lines?:Float32Array,locks:readonly {dist:number,long:number,wide:number,sections:readonly {h:number}[]}[],full:boolean,count:number,n:number,colors:number[],gloss:number,level:boolean,heart:number,combed?:number}
 // Where a strand has its joints, in shares of 21: close up, from a horse's length behind him on, across the ring, as the rider's
 // camera sees him, and on a small machine. BLOCKS: up to so many metres in a point of the picture. What the next list
 // leaves out of the waves of a lock is less than such a point.
 const joints=[[0,1.1,2.4,3.9,5.6,7.5,9.6,11.8,14,16.3,18.6,21],[0,1.4,3.2,5.6,8.5,11.6,14.7,17.8,21],[0,2.2,5.5,10,15.5,21],[0,3.5,9.5,21]],fine_=[[0,1.8,4,6.5,9,11.5,14,16.5,19,21],[0,2.4,5.4,8.6,11.8,15,18,21],[0,3.5,7.8,12.2,16.6,21],[0,5,10.5,16,21]],plain=[[0,3,8.5,14.5,21]],BLOCKS=[.0018,.0032,.0050],TUFTS=.18
 const fract_=(x:number)=>x-Math.floor(x)
-export function strands(parent:T.Object3D,{count,n,colors,gloss,level,heart,combed=0,locks,full,low=false}:Locks){
+export function strands(parent:T.Object3D,{count,n,colors,gloss,level,heart,combed=0,locks,full,low=false,lines}:Locks){
  const most=low?930:MOST
- const wide=2*(n+1),data=new Float32Array(4*wide*count),curves=new T.DataTexture(data,wide,count,T.RGBAFormat,T.FloatType)
+ const wide=2*(n+1),data=lines as Float32Array<ArrayBuffer>|undefined??new Float32Array(4*wide*count),curves=new T.DataTexture(data,wide,count,T.RGBAFormat,T.FloatType)
  curves.name='Tail curves'
  const r=rand(9117),bands=(lists:readonly (readonly number[])[])=>{
   const g=new T.InstancedBufferGeometry(),strip:number[]=[],faces:number[]=[],blocks=lists.map(steps=>{const from=faces.length;steps.forEach((j,i)=>{
@@ -81,7 +82,7 @@ export function strands(parent:T.Object3D,{count,n,colors,gloss,level,heart,comb
   g.instanceCount=Math.ceil(n_);g.setDrawRange(...blocks[Math.min(blocks.length-1,list)]);ends?.(n_/most,list)
   at.applyMatrix4(back.copy(o.matrixWorld).invert());eye.value.set(at.x,at.y,at.z,half*Math.max(1,(all/n_)**.8))
  }
- return {data,done(){curves.needsUpdate=true}}
+ return {data,done(){curves.needsUpdate=true},late(errand:Errand){lateOf(curves.image as {data:Float32Array},'data',errand)},moved(to:Float32Array<ArrayBuffer>){curves.image.data=o.userData.curves=this.data=to}}
 }
 type Veil={g:T.InstancedBufferGeometry,all_:number,most:number,lists:Record<string,Float32Array>,made:{g:T.InstancedBufferGeometry,blocks:(readonly [number,number])[]},material:T.Material,depth:T.Material}
 function veil(o:T.Mesh,{g,all_,most,lists,made:{g:own,blocks},material,depth}:Veil){

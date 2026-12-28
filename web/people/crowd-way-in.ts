@@ -8,6 +8,7 @@ import type {Course} from '../../content/courses'
 import {stature} from './crowd-bodies'
 import type {Round} from './crowd-crew'
 import type {Guest} from './crowd-parties'
+import {twoSteps} from './crowd-walk'
 
 const {atan2,cos,hypot,max,min,sin,PI}=Math
 const clip=(x:number)=>x<=0?0:x>=1?1:x,ease=(x:number)=>{const k=clip(x);return k*k*(3-2*k)}
@@ -19,7 +20,7 @@ export const lane={at:70.9,talks:[.42,-.40],apart:[-.38,.40],aside:2.2}
 // an official in a suit or in a field coat, and somebody in boots who rides later.
 const official=[{figure:'job1',who:2},{figure:'standing2',who:2}],rides=[{figure:'standing13',who:13},{figure:'rail0',who:7}]
 // Metres before the horse at which they look up, at which they go, and at which they stand at the side.
-const looks=[11.2,9.4],goes=[8.9,4.1],stepLong=1.15
+const looks=[11.2,9.4],goes=[8.9,4.1]
 export function inTheWay(c:Course|undefined,round:Round,things:readonly Disc[]=[]):Guest[]{
  if(!c?.circuit||c.home||c.mode!==0&&c.mode!==3||!c.route.length)return []
  const site=c.circuit.site,gate=entryOf(c),free=(x:number,z:number)=>!things.some(o=>hypot(o.x-x,o.z-z)<o.r+.4),odd=site%2?-1:1
@@ -32,7 +33,7 @@ export function inTheWay(c:Course|undefined,round:Round,things:readonly Disc[]=[
    // Metres that he still has to come. In the ring they are fewer than none.
    const left=round.pair-at-.25*e,u=clip((goes[0]-.7*e-left)/(goes[0]-goes[1])),k=u*u*(3-2*u)*.5+u*.5
    g.sees=1-clip((left-looks[1])/(looks[0]-looks[1]));g.sees=ease(g.sees)
-   g.x=a.x+(b.x-a.x)*k;g.z=a.z+(b.z-a.z)*k;g.going=u<=0||u>=1?0:ease(u/.18)*ease((1-u)/.18);g.step=far*k/stepLong*2*PI+e*PI
+   g.x=a.x+(b.x-a.x)*k;g.z=a.z+(b.z-a.z)*k;g.going=u<=0||u>=1?0:ease(u/.18)*ease((1-u)/.18);g.step=far*k/(twoSteps(g.phase)*g.size)*2*PI+e*PI
    // First towards the side, then round to him, and a little after him as he goes by.
    const across=side>0?-PI/2:PI/2,him=atan2(gate-b.x,round.pair-b.z),off=atan2(sin(him-across),cos(him-across)),ends=across+max(-.6,min(.6,off)),turn=(p:number,q:number,w:number)=>p+atan2(sin(q-p),cos(q-p))*w
    g.yaw=turn(turn(talks,to,.72*ease(u/.35)),ends,ease((u-.55)/.45))

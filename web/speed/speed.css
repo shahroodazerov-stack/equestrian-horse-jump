@@ -5,5 +5,11 @@
 #speed p{margin:4px 0}
 #speed table{border-collapse:collapse;margin:8px 0;font-variant-numeric:tabular-nums}
 #speed th,#speed td{padding:3px 12px 3px 0;text-align:left;border-bottom:1px solid #fff3}
-#speed a{justify-self:start;padding:10px 18px;background:#fff;color:#0b1118;font-weight:700;text-decoration:none}
+#speed a{color:inherit}
 #speed p b{font-size:15px;font-weight:600}
+#speed div{display:flex;gap:7vw;margin:10px 0 18px}
+#speed section{display:grid;gap:2px}
+#speed section b{font-size:24px}
+#speed section strong{font-size:120px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+#speed section span{font-size:20px}
+#speed-live{position:fixed;z-index:199;left:8px;top:8px;margin:0;padding:6px 9px;background:#000b;color:#fff;font:13px/1.45 'Saira Variable',sans-serif;font-variant-numeric:tabular-nums;pointer-events:none;white-space:pre}

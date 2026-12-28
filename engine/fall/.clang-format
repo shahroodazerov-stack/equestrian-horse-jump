@@ -1,0 +1,10 @@
+BasedOnStyle: Google
+ColumnLimit: 150
+AllowShortFunctionsOnASingleLine: All
+AllowShortLoopsOnASingleLine: true
+AllowShortIfStatementsOnASingleLine: AllIfsAndElse
+AllowShortBlocksOnASingleLine: Empty
+DerivePointerAlignment: false
+SortIncludes: false
+SpacesBeforeTrailingComments: 1
+AllowShortEnumsOnASingleLine: true
