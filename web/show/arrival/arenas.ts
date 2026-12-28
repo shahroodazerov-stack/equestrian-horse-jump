@@ -48,8 +48,8 @@ export const arenas:Record<string,readonly Known[]>={
   {what:'the palace at the end of the canal',at:[8,56,-2820],tall:60,half:300,from:[4,13,62],fov:15},
   {what:'the public on the great stand',at:[0,11,84],tall:24,half:46}],
  Chantilly:[
-  {what:'the castle in the lake',at:[12,24,-140],tall:48,half:68},
-  {what:'the great stables',at:[80,25,-50],tall:53,half:60}],
+  {what:'the great stables',at:[-124,14,-43],tall:44,half:98},
+  {what:'the castle behind the race track',at:[-92,8,-512],tall:52,half:66,from:[6,7,40],fov:17}],
  'La Baule':[
   {what:'the grand hotel over its tents',at:[52,20,-60],tall:42,half:112},
   {what:'the villas on the dune',at:[17,26,220],tall:52,half:92},

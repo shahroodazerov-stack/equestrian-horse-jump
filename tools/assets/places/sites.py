@@ -9,7 +9,9 @@ SITES = dict(
         marks=[dict(k='chateau', x=8, z=-2820, up=38, turn=0, s=1.5)]),
     # The grass ring before the Great Stables on the racecourse, its long axis towards the castle. Three in the afternoon in the middle of July.
     chantilly=dict(at=(49.192315, 2.478685, 81.1), tree=16, sun=(210, 59), own=(-140, -252, 190, 165), extra=[]),
-    labaule=dict(at=(47.2893, -2.3995, 159), tree=14, fir=.6, sun=(264, 29), scatter=[(300, 1, 4, 420)], street=(14, 1)),
+    # The lawn of the Stade Francois Andre, 125 by 76 m between its hedges, its long axis along the great stand, which has
+    # the sun behind it. Three in the afternoon in the middle of June.
+    labaule=dict(at=(47.283804, -2.413793, 70.9), tree=13, fir=.5, sun=(207, 63), own=(-62, -108, 62, 150), extra=[]),
     hamburg=dict(at=(53.55616, 9.86266, 13), tree=17, sun=(118, 30)),
     stockholm=dict(at=(59.3452, 18.0790, 35), tree=14, sun=(140, 29), street=(11, 0), extra=[(-64.6, 0, 1.6, 142, 11.5, 10, 0, 0, ''), (64.6, 0, 1.6, 142, 11.5, 10, 0, 0, ''), (-52, -79.6, 26, 1.6, 11.5, 10, 0, 0, ''), (52, -79.6, 26, 1.6, 11.5, 10, 0, 0, ''), (-34, -84, 9, 9, 32, 10, 3, 0, 'Clock tower'), (34, -84, 9, 9, 32, 10, 3, 0, 'Tower'), (0, -88, 58, 9, 14, 10, 1, 0, 'Gate')]),
     stgallen=dict(at=(47.41030, 9.30468, 134), tree=15, sun=(239, 28), scatter=[(260, 0, 3, 500)]),

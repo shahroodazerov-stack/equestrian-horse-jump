@@ -7,6 +7,7 @@
 // No drawing here, so that the physics of the poles can ask as well. The wings are drawn in lorry.ts.
 import type {Design} from '../fence-style'
 import type {French} from '../versailles-fences'
+import type {Domaine} from '../chantilly-fences'
 export type Form=
  'tomb'|    // two boards with round heads, one behind the other, an edge in the second colour
  'panel'|   // one square board in a frame
@@ -16,7 +17,8 @@ export type Form=
  'curve'|   // a board that swings out to a broad foot
  'arch'|    // a pier of brick with an opening, as it stands beside a wall of arches
  'slats'|   // upright slats, the lowest outside
- French     // the ones of Versailles, drawn in versailles-fences.ts
+ French|    // the ones of Versailles, drawn in versailles-fences.ts
+ Domaine    // the ones of Chantilly, drawn in chantilly-fences.ts
 export type Lot={wing:Form,body:number,edge:number,ink?:number,name:string,mark?:number,face?:0|1|2|3,
  // Colours of the poles from the middle outwards in turn, and how they are divided: 100 and the number of
  // equal fields, or 200 and the number of broad fields with a narrow ring between two of them.
@@ -51,7 +53,24 @@ export const lorries:Record<number,readonly Lot[]>={
   {wing:'balloon',body:0x2f78b4,edge:0xe6b63a,name:'Versailles',poles:[0xe6b63a,0x2f78b4],lay:107},
   {wing:'sweets',body:0xe8579a,edge:0xf3b6cf,name:'Versailles',poles:[0xe8579a,0xf8d5e2],lay:109},
   {wing:'oval',body:0xf5f4ef,edge:0x1c3f94,name:'Versailles',poles:[0x1c3f94,0xe6c869,0xf5f4ef],lay:213},
-  {wing:'cards',body:0xc4211d,edge:0x16181b,name:'Versailles',poles:[0xc4211d,0xf5f3ec],lay:109}]
+  {wing:'cards',body:0xc4211d,edge:0x16181b,name:'Versailles',poles:[0xc4211d,0xf5f3ec],lay:109}],
+ // Chantilly, 2022 to 2026, after the photographs of the show. The three parts of the treble are the timber frames.
+ 12:[
+  {wing:'post',body:0xb01f2e,edge:0xf5f5f2,name:'Chantilly',poles:[0xf5f5f2,0xb01f2e],lay:109},
+  {wing:'discs',body:0xf5f5f2,edge:0x5d6467,name:'Chantilly',poles:[0x5d6467,0xf5f5f2],lay:107},
+  {wing:'medal',body:0x18284e,edge:0xdcc9a2,name:'Chantilly',poles:[0x18284e,0xf3efe4],lay:211},
+  {wing:'surf',body:0x1c78ae,edge:0xee7a26,name:'Chantilly',poles:[0x3f9fd0,0xf3efe4],lay:109},
+  {wing:'ladder',body:0xd08a35,edge:0xf3ead6,name:'Chantilly',poles:[0xd8923c,0xf5f1e6],lay:107},
+  {wing:'pillar',body:0x17181c,edge:0x9ad7d0,name:'Chantilly',poles:[0x7fccc4,0xf5f5f2],lay:111},
+  {wing:'ecurie',body:0x46618a,edge:0xd9c69c,name:'Chantilly',poles:[0x46618a,0xe9dcba],lay:109},
+  {wing:'glow',body:0xd9541c,edge:0xf39a34,name:'Chantilly',poles:[0xe06a1e,0x3a4148],lay:205},
+  {wing:'dancers',body:0x1f5fa8,edge:0xf2f1ec,name:'Chantilly',poles:[0x1f5fa8,0xf5f5f2],lay:113},
+  {wing:'planks',body:0x8a4a2a,edge:0xefe2c8,name:'Chantilly',poles:[0x8a4a2a,0xefe2c8],lay:107},
+  {wing:'carved',body:0x14382c,edge:0x35a79c,name:'Chantilly',poles:[0x14382c,0x8fcfc4],lay:209},
+  {wing:'head',body:0xf5f5f2,edge:0xc22430,name:'Chantilly',poles:[0xf5f5f2,0xc22430],lay:111},
+  {wing:'monogram',body:0x5b3a24,edge:0xe9dcc4,name:'Chantilly',poles:[0xe9dcc4,0x5b3a24],lay:209},
+  {wing:'discs',body:0xf5f5f2,edge:0x5d6467,name:'Chantilly',poles:[0xf5f5f2,0x5d6467],lay:109},
+  {wing:'medal',body:0x18284e,edge:0xdcc9a2,name:'Chantilly',poles:[0xf3efe4,0x18284e],lay:109}]
 }
 export const lotOf=(d:Design):Lot|undefined=>{const l=lorries[d.site];return l?.[(d.num??1)-1<0?0:((d.num??1)-1)%l.length]}
 // How its poles are divided, for pole() in web/poles.ts.

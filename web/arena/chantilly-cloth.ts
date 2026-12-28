@@ -8,9 +8,9 @@ import {boardsAt} from './sponsors'
 const wine='#6b1a3a',deep='#561430',white='#f3eeee'
 const W=4096,H=1024
 const at:Record<string,readonly [number,number,number,number,number]>={ring:[0,0,4096,128,33],far:[0,130,4096,128,33],plain:[0,260,4096,64,33],gable:[0,330,1560,600,0],name:[1570,330,640,200,0],lily:[1570,540,190,250,0],door:[1770,540,430,250,0],banner:[2220,330,180,560,0]}
-type Dots=readonly (readonly [number,number])[]
+export type Dots=readonly (readonly [number,number])[]
 // One stroke of a brush: thin where it starts, full where it is pressed.
-function stroke(c:Pen,p:Dots,w:number,ink:string,taper=.75){
+export function stroke(c:Pen,p:Dots,w:number,ink:string,taper=.75){
  const q:[number,number][]=[];for(let i=0;i<p.length-1;i++){const [a,b,d,e]=[p[Math.max(0,i-1)],p[i],p[i+1],p[Math.min(p.length-1,i+2)]];for(let t=0;t<1;t+=.05){const s=t*t,u=s*t,f=(k:0|1)=>.5*(2*b[k]+(d[k]-a[k])*t+(2*a[k]-5*b[k]+4*d[k]-e[k])*s+(3*b[k]-a[k]-3*d[k]+e[k])*u);q.push([f(0),f(1)])}}q.push([...p[p.length-1]])
  c.fillStyle=ink;q.forEach(([x,y],i)=>{const t=i/q.length,k=w*(1-taper+taper*Math.sin(Math.PI*Math.min(1,.12+t*.95)))/2;c.beginPath();c.arc(x,y,k,0,7);c.fill()})
 }
@@ -25,7 +25,7 @@ const letters:readonly (readonly Dots[])[]=[
  [[[7.1,-2.35],[6.95,-1.2],[6.88,-.1],[7.05,0]]],
  [[[7.75,-2.4],[7.55,-1.2],[7.45,-.1],[7.65,0]]],
  [[[8.05,-.98],[8.1,-.35],[8.45,-.2],[8.8,-1.0]],[[8.82,-1.05],[8.6,-.1],[8.25,.8],[7.7,1.05],[7.5,.7]]]]
-const script=(c:Pen,x:number,y:number,s:number,ink:string,w=.17)=>{for(const l of letters)for(const p of l)stroke(c,p.map(([a,b])=>[x+(a-b*.16)*s,y+b*s] as const),w*s,ink,.55)}
+export const script=(c:Pen,x:number,y:number,s:number,ink:string,w=.17)=>{for(const l of letters)for(const p of l)stroke(c,p.map(([a,b])=>[x+(a-b*.16)*s,y+b*s] as const),w*s,ink,.55)}
 // A horse over a fence and who rides it, quickly, from life.
 function sketch(c:Pen,x:number,y:number,s:number){
  const P=(l:Dots)=>l.map(([a,b])=>[x+a*s/100,y+b*s/100] as const),ink='#23222a'

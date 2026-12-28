@@ -14,7 +14,7 @@ type Q=readonly [number,number]
 const FOOT=-8.6
 const mix=(p:Q,q:Q,t:number):Q=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t]
 export function castle(b:Body,low:boolean){
- const stone=paint('stone',0xd6c5a0),trim=paint('stone',0xe3d6b6),worn=paint('stone',0x8d8a83),slate=paint('stone',0x5b606b),lead=paint('zinc',0x7b7c78),glass=paint('glass',0x2b3034),r=rand(1484)
+ const stone=paint('precast',0xbfa984),trim=paint('precast',0xcdbb98),worn=paint('stone',0x8d8a83),slate=paint('stone',0x5b606b),lead=paint('zinc',0x7b7c78),glass=paint('glass',0x2b3034),r=rand(1484)
  const spike=(x:number,y:number,z:number,h:number,w=.13)=>b.pipe(lead,[[x,y,z],[x,y+h,z]],w,3,.03)
  // Walls round a plan, each with its rows of windows. `n` windows to a wall, as many as fit when it says nothing.
  const walls=(P:readonly Q[],top:number,rows:readonly (readonly [number,number])[],o:{gap?:number,w?:number,foot?:number}={})=>{

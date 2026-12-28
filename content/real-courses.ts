@@ -80,7 +80,7 @@ export const realCourses:Record<number,Design[]>={
   [up(8,2,{part:1}),ox(12,.95,2,{strides:1,part:2})],
   [ox(4,1.04,6),up(3,4,{strides:4})],
   [ox(3,1.04,3)]]},
- {id:'gp311m',question:'Six strides from 2 to 3 and five from 5 to 6, both towards the great stand. He looks up at it, and forgets the pole in front of him.',name:'Nations Cup',lines:[
+ {id:'gp311m',question:'Six strides from 2 to 3 and five from 5 to 6, both towards the big stand. Horses look up at the crowd there and touch the pole in front.',name:'Nations Cup',lines:[
   [up(12,2)],
   [ox(8,.95,1),up(5,4,{strides:6})],
   [up(9,3,{part:1}),ox(12,.95,3,{strides:2,part:2})],
@@ -106,4 +106,58 @@ export const realCourses:Record<number,Design[]>={
   [ox(5,1,0)],
   [up(4,1),ox(4,1.04,6,{strides:5})],
   [up(3,5)]]}
+],
+12:[
+ // Chantilly, in July. A hundred metres by a hundred and fifty of old turf before the Great Stables: the long
+ // side pulls him along, the ground is hard, and the triple of timber stands across the middle.
+ {id:'masters312',question:'Six strides from 3 to 4 along the stables, and at the end of them the triple. He comes to it long and fast, and the last part is an upright.',name:'Grand Prix of Chantilly',lines:[
+  [up(14,3)],
+  [ox(8,.95,0)],
+  [up(5,1),ox(4,1.04,2,{strides:6})],
+  [ox(8,.95,4,{part:1}),ox(9,.95,4,{strides:2,part:2}),up(10,4,{strides:1,part:3,more:.35})],
+  [up(4,6)],
+  [ox(4,1.04,5),up(3,7,{strides:5})],
+  [ox(2,1.1,1)],
+  [up(7,2,{part:1}),ox(11,.95,2,{strides:1,part:2})],
+  [up(3,3)],
+  [up(2,0),ox(0,1.1,0,{strides:6})]]},
+ {id:'gp312s',question:'From 6 to 7 one can gallop the whole length of the stables. Turn inside the flower bed after 7 and you have won.',name:'Speed class',mode:3,lines:[
+  [ox(12,.95,1)],
+  [up(6,3)],
+  [up(7,0),ox(6,1,5,{strides:5})],
+  [up(8,2,{part:1}),ox(12,.95,2,{strides:1,part:2})],
+  [up(4,6)],
+  [ox(4,1,1)],
+  [up(6,7),ox(5,1.04,3,{strides:6})],
+  [ox(3,1.04,0)]]},
+ {id:'gp312m',question:'The open water lies on the diagonal, and four strides behind it stands a white upright on thin cups.',name:'Prix of the Domaine',lines:[
+  [ox(12,.9,0)],
+  [up(6,1),ox(6,1,3,{strides:6})],
+  [up(7,5)],
+  [{drop:0,l:3.8,style:0,water:true}],
+  [ox(10,.95,2,{part:1}),up(11,2,{strides:2,part:2})],
+  [ox(4,1.04,6)],
+  [up(6,7),ox(5,1,7,{strides:5})],
+  [up(9,4,{part:1}),up(10,4,{strides:1,part:2,more:.35})],
+  [ox(1,1.08,0)]]},
+ {id:'challenge312',question:'Thirteen fences. The five strides from 8 to 9 lead away from the gate, and he would rather go the other way.',name:'Grand Prix qualifier',lines:[
+  [ox(14,.9,1)],
+  [up(7,0)],
+  [ox(6,1,3),up(5,3,{strides:5})],
+  [up(9,2,{part:1}),ox(12,.95,2,{strides:2,part:2})],
+  [ox(4,1.04,5)],
+  [up(5,6)],
+  [ox(4,1.04,1),up(4,7,{strides:5})],
+  [ox(10,.9,4,{part:1}),up(11,4,{strides:1,part:2}),ox(12,.9,4,{strides:2,part:3,more:-.25})],
+  [up(3,3)],
+  [ox(0,1.1,0)]]},
+ {id:'masters312s',question:'Six strides from 3 to 4 and five from 7 to 8, both down the long side. The grass is dry, so keep him together in the last turn.',name:'Small Grand Prix',lines:[
+  [up(13,1)],
+  [ox(9,.9,3)],
+  [up(7,2),ox(7,.95,2,{strides:6})],
+  [up(9,4,{part:1}),ox(12,.95,4,{strides:1,part:2})],
+  [ox(5,1,0)],
+  [up(6,6)],
+  [up(6,5),ox(5,1,5,{strides:5})],
+  [ox(3,1,1)]]}
 ]}

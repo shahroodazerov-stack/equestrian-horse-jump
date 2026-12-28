@@ -155,8 +155,8 @@ export const french:Record<French,Wing>={
   const c=.685,w=.57,h=1.02,t=coat(0xcdb98a),o:P2[]=[[c-w,.07],[c+w,.07],[c+w,h-.20],[c+w-.05,h-.10],[c+w*.40,h-.10],[c+w*.33,h-.16],[c+w*.28,h],[c-w*.28,h],[c-w*.33,h-.16],[c-w*.40,h-.10],[c-w+.05,h-.10],[c-w,h-.20]];k.cut(t,o,0,.045,{b:.003})
   const N=k.low?5:12;for(let i=0;i<N;i++){const a=i/N,b=(i+1)/N,m=(a+b)/2,e=Math.abs(m-.5)*2,top=e<.30?h-.01:h-.115-(e>.9?.05:0),H1=top-.08;for(const s of [1,-1])k.in(c-w+2*w*m,.08+H1/2,.0240*s,()=>k.face(art(pic('palace',[turned(k)!==(s<0)?1-b:a,0,1/N,H1/(h-.09)])),0,0,0,2*w/N,H1),{ry:s<0?PI:0,flip:turned(k)})}
   feet(k,coat(0xd8c9a0),[c-w+.10,c+w-.10],.70,.07,.07)
-  if(!turned(k)){const y=H+.33,R=.40,n=k.low?10:26,q=c+.06;for(const s of [-1,1])k.rod(M('wood',0x8a6a44,{wear:.4}),[q+s*.10,.10,-.05],[q+s*.10,y-.2,-.05],.014,.014,6);k.cut(coat(0x2767a4),ellipse(q,y,R,R*1.04,n),0,.05,{b:.006});const a=art(pic('balloon',[.03,.03,.94,.94]));for(const s of [1,-1])k.skin(a,k.low?8:16,k.low?3:6,(u,v)=>{const g=2*PI*u*s,e=v*.985;return [q+R*e*cos(g),y+R*1.04*e*sin(g),s*(.026+.09*Math.sqrt(max(0,1-e*e)))]},{back:false})
-   for(const s of [-1,1])k.rod(coat(0xcaa04a),[q+s*.22,y-.36,0],[q+s*.09,y-.62,0],.006,.006,4);k.box(coat(0xb8342a),q,y-.68,0,.24,.13,.10,{b:.01});k.box(coat(0xe6b63a),q,y-.62,0,.27,.025,.13,{b:.006})}
+  if(!turned(k)){const y=H+.36,R=.335,n=k.low?10:26,q=.915;for(const s of [-1,1])k.rod(M('wood',0x8a6a44,{wear:.4}),[q+s*.10,.10,-.05],[q+s*.10,y-.2,-.05],.014,.014,6);k.cut(coat(0x2767a4),ellipse(q,y,R,R*1.04,n),0,.05,{b:.006});const a=art(pic('balloon',[.03,.03,.94,.94]));for(const s of [1,-1])k.skin(a,k.low?8:16,k.low?3:6,(u,v)=>{const g=2*PI*u*s,e=v*.985;return [q+R*e*cos(g),y+R*1.04*e*sin(g),s*(.026+.09*Math.sqrt(max(0,1-e*e)))]},{back:false})
+   for(const s of [-1,1])k.rod(coat(0xcaa04a),[q+s*.19,y-.30,0],[q+s*.09,y-.56,0],.006,.006,4);k.box(coat(0xb8342a),q,y-.62,0,.24,.13,.10,{b:.01});k.box(coat(0xe6b63a),q,y-.56,0,.27,.025,.13,{b:.006})}
   void seed
  },
  torch({k,H},seed){
@@ -169,7 +169,7 @@ export const french:Record<French,Wing>={
  },
  baroque({k,H},seed){
   const m=M('plaster',0xe9e1cd,{wear:.4,rough:.6}),g=M('brass',0xc89a3c,{rough:.38,metal:.8,wear:.3}),n=k.low?8:16,h=H-.02
-  for(const [x,q] of [[.40,h],[.98,h-.30]] as const){
+  for(const [x,q] of [[.40,h-.06],[.98,h-.30]] as const){
    k.box(m,x,.10,0,.36,.20,.36,{b:.014});k.box(g,x,.215,0,.33,.022,.33,{b:.004});k.cut(m,[[x-.15,.23],[x+.15,.23],[x+.115,.60],[x+.135,q-.24],[x-.135,q-.24],[x-.115,.60]],0,.27,{b:.012});k.box(m,x,q-.20,0,.34,.06,.34,{b:.014});k.box(g,x,q-.16,0,.36,.022,.36,{b:.004});k.turn(m,[[.12,q-.15],[.13,q-.12],[.07,q-.09],[.10,q-.04],[.12,q+.01],[.09,q+.06],[.03,q+.09],[0,q+.12]],x,0,0,{n})
    // Leaves, shells and scrolls, half of their gold rubbed off.
    for(const z of [.138,-.138])for(const s of [-1,1]){k.bar(g,scroll(x+s*.055,q-.42,.052,1.3,s>0?PI:0,s,k.low?7:16),z,.012,.014);k.bar(g,scroll(x+s*.045,.42,.045,1.2,s>0?-.4:PI+.4,-s,k.low?7:16),z,.011,.014);if(!k.low)for(let i=0;i<5;i++)k.in(x+s*(.02+.012*i),.56+.085*i,z,()=>k.ball(g,0,0,0,[.012,.040,.010],6),{rz:-s*.55});k.ball(g,x,q-.33,z,[.034,.045,.018],k.low?6:10)}

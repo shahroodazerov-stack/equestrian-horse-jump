@@ -63,7 +63,7 @@ export const spots:Record<string,Spot>={
  dublin:{plate:30,turn:-18,sun:[108,31],rig:day(5.4,[1.10,1,.84],1.10,1.40,.0005,{disc:false,relief:1.6}),clouds:[.26,.66],damp:.35,row:'broken',mood:{contrast:1.20}},
  // Five in the afternoon at the end of May, when the Grand Prix is ridden. The sun stands behind him on the right, over the road, high enough
  // to light the whole lawn, and only the cypresses on that side lay their shade across it. A clear, deep sky with a rim of haze over the pines.
- rome:{plate:26,turn:0,sun:[134,37],rig:day(5.9,[1.06,1,.92],1.02,1.38,.0005,{polar:.5}),clouds:false,mood:{fill:.92,cool:.05,contrast:1.12,sky:.90,toe:1.35}},
+ rome:{plate:26,turn:0,sun:[134,37],rig:day(5.9,[1.06,1,.92],1.02,1.16,.0005,{polar:.5}),clouds:false,mood:{fill:.92,cool:.05,contrast:1.17,sky:.90,toe:1.35}},
  // Three in the afternoon in March, under the glass roof, from the right and a little ahead:
  // the pair comes out of the lane into it, his shadow comes towards the lens and grazing light
  // gives the sand its shape. From sixty degrees a helmet put every face in the dark. The sun lies on the sand in
@@ -99,7 +99,7 @@ export const spots:Record<string,Spot>={
  versailles:{plate:14,crowd:2.1,turn:0,sun:[32,53],rig:day(5.9,[1.04,1,.95],1.15,1.34,.0004,{polar:.5}),clouds:false,row:'midday',mood:{leaf:.24,sky:.80}},
  // Three in the afternoon in the middle of July: the sun stands high behind him on the right, over the stand, and full on the
  // front of the stables. Small fair-weather clouds, and grass that has not seen rain for two weeks.
- chantilly:{plate:14,crowd:1.8,turn:0,sun:[129,59],rig:day(5.9,[1.05,1,.94],1.12,1.34,.0004,{polar:.5}),clouds:[.14,.80],row:'midday',mood:{leaf:.24,sky:.84}},
+ chantilly:{plate:14,crowd:1.5,turn:0,sun:[129,59],rig:day(5.9,[1.05,1,.94],1.30,1.25,.0006,{polar:.55,glare:2}),clouds:[.14,.80],row:'midday',mood:{contrast:1.24,leaf:.24,sky:3.0}},
  // A fresh morning by the sea. The sun comes from behind on the left and stands on the hotel: each balcony has
  // its shade, the white is white, and the long clouds of the Atlantic are a tone darker than the walls.
  labaule:{veil:.03,plate:10,turn:-62,sun:[-118,34],rig:day(5.7,[1.05,1,.92],1.15,1.34,.0003),clouds:false,mood:{sky:1,contrast:1.2}},
@@ -176,7 +176,7 @@ const plain:Spot[]=[]
 // These evenings go on until the sun is low. The first three are the orange ones. Where the day itself lies in a
 // low sun, the evening has to be later than that: the plain row put the sun higher again.
 export const evenings:Record<string,Spot>={
- rome:{plate:24,sun:[153,17],rig:s(4.8,[1.22,.98,.70],.95,1.60,.0003),clouds:false,row:'late',lamps:true},
+ rome:{plate:24,sun:[149,17],rig:s(4.8,[1.22,.98,.70],.95,1.60,.0003),clouds:false,row:'late',lamps:true},
  alula:{plate:27,sun:[104,10],rig:s(4.8,[1.38,.95,.50],.80,1.78,.0004),clouds:false,row:'late',lamps:true,mood:{cool:.08}},
  ramatuelle:{plate:25,sun:[72,13],rig:s(5.2,[1.28,1,.58],.85,1.62,.0002),clouds:false,row:'late',lamps:true},
  // Ahead on the left over the river, as at half past five in September: one side of each tower lies

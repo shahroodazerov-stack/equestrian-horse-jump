@@ -368,7 +368,7 @@ export class Craft{
   this.raw(mat,pos,nor,idx,uv,undefined,cast)
  }
  // Cloth, sails, sheet metal: a surface over (u, v) with a back of its own.
- skin(mat:Mat,nu:number,nv:number,at:(u:number,v:number)=>P3,o:{back?:boolean|Mat,t?:number,scale?:P2,shade?:(u:number,v:number)=>number}={}){
+ skin(mat:Mat,nu:number,nv:number,at:(u:number,v:number)=>P3,o:{back?:boolean|Mat,t?:number,scale?:P2,shade?:(u:number,v:number)=>number,uv?:(u:number,v:number)=>P2}={}){
   if(this.fine<1){const f=.2+.8*this.fine;nu=max(2,round(nu*f));nv=max(1,round(nv*f))}
   const e=1e-3,grid=(s:number)=>{
    const pos:number[]=[],nor:number[]=[],idx:number[]=[],uv:number[]=[],sh:number[]=[],k=1/(mat.size??surfaces[mat.s][0])
@@ -376,7 +376,7 @@ export class Craft{
     const u=i/nu,w=j/nv,p=at(u,w),a=at(min(1,u+e),w),b=at(max(0,u-e),w),c=at(u,min(1,w+e)),d=at(u,max(0,w-e))
     const x=[a[0]-b[0],a[1]-b[1],a[2]-b[2]],y=[c[0]-d[0],c[1]-d[1],c[2]-d[2]],q=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]],l=hypot(...q)||1
     nor.push(s*q[0]/l,s*q[1]/l,s*q[2]/l||(l<1e-9?1:0));const t=(o.t??.003)*s/2;pos.push(p[0]+q[0]/l*t,p[1]+q[1]/l*t,p[2]+q[2]/l*t)
-    if(mat.art){const [A,B,C,D]=mat.art;uv.push(A+(C-A)*u,B+(D-B)*w)}else{const [f,g]=o.scale??[1,1];uv.push(u*f*k,w*g*k)}
+    if(mat.art){const [A,B,C,D]=mat.art,[f,g]=o.uv?.(u,w)??[u,w];uv.push(A+(C-A)*f,B+(D-B)*g)}else{const [f,g]=o.scale??[1,1];uv.push(u*f*k,w*g*k)}
     sh.push(o.shade?.(u,w)??1)
    }
    const lay=(to:number[],a:number,b:number)=>{for(let j=0;j<nv;j+=b)for(let i=0;i<nu;i+=a){const p=j*(nu+1)+i,q=p+b*(nu+1);s>0?to.push(p,p+a,q,q,p+a,q+a):to.push(p,q,p+a,q,q+a,p+a)}return to}

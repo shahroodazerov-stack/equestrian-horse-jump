@@ -16,7 +16,11 @@ const beds:Partial<Record<number,{many:number,list:readonly Bed[]}>>={
  // Versailles, 2024: islands of ferns and hostas with heavy white heads of hydrangea, some with a dark clipped bush.
  11:{many:15,list:[
   {l:2.7,d:1.25,heart:['bush','shrub','tall','bush'],rim:mixed},{l:1.5,d:1.0,heart:['tall','shrub'],rim:green},{l:2.1,d:1.0,heart:['stems','bush'],rim:green},
-  {l:3.3,d:1.5,heart:['bush','tall','shrub','bush','stems'],rim:mixed},{l:1.7,d:.85,heart:['filler','stems'],rim:green},{l:1.3,d:1.1,heart:['ball','tall','shrub'],rim:mixed},{l:2.4,d:.95,heart:['shrub','filler','bush'],rim:mixed}]}
+  {l:3.3,d:1.5,heart:['bush','tall','shrub','bush','stems'],rim:mixed},{l:1.7,d:.85,heart:['filler','stems'],rim:green},{l:1.3,d:1.1,heart:['ball','tall','shrub'],rim:mixed},{l:2.4,d:.95,heart:['shrub','filler','bush'],rim:mixed}]},
+ // Chantilly: white tubs pushed together to a clump, a young tree in the middle, geraniums round it.
+ 12:{many:7,list:[
+  {l:1.7,d:1.15,heart:['tall','shrub','stems','tall'],rim:['shrub','ball','stems','shrub']},{l:1.2,d:.9,heart:['shrub','ball'],rim:['stems','shrub','ball']},
+  {l:2.3,d:1.1,heart:['tall','ball','shrub','stems'],rim:['stems','shrub','stems','ball']},{l:1.4,d:1.0,heart:['tall','stems'],rim:['shrub','shrub','ball']}]}
 }
 export type Island={x:number,z:number,ry:number,bed:Bed,foot:Foot}
 const known=new WeakMap<Course,readonly Island[]>()
