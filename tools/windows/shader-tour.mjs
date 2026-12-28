@@ -50,6 +50,8 @@ async function walk(card,quality){
   }
   // A page that has not begun to load looks just like one that is ready, so each stop knows a word that only stands there at its end.
   const until=word=>page.waitForFunction(w=>{const t=document.body.innerText;return new RegExp(w).test(t)&&!/Loading/.test(t)&&!document.getElementById('preparing')},word,{polling:200}),inRing='\\d\\.\\d\\d m\\b|\\bFaults\\b'
+  // The button to ride is there a moment before it works, so it is pressed until something happens.
+  const ride=async()=>{for(let i=0;i<40&&!await page.evaluate(()=>!!document.getElementById('hud')||!!document.getElementById('preparing')||/Loading/.test(document.body.innerText));i++){await press('before-ride');await pause(700)}}
   // Out of whatever it is, back to the first page.
   const leave=async()=>{await page.keyboard.press('Escape');await pause(400);await press('home');await pause(600)}
   await page.waitForSelector('#ui',{state:'attached'});await pause(1500)
@@ -71,9 +73,9 @@ async function walk(card,quality){
   let turn=0
   for(const [site,s] of stops.entries())for(const [h] of hours(site).entries())for(const sky of [0,2,3])await stop(`${s.city} ${hours(site)[h]} ${sky}`,async()=>{
    await press('circuit');await press('city'+site);await press('mount'+turn++%6);await press('lights'+h);await press('weather'+sky);await press('enterGP');await settle(4)
-   await press('before-ride');await until(inRing);await settle();await leave()
+   await ride();await until(inRing);await settle();await leave()
   })
-  for(const [i,t] of trails.entries())await stop('land '+(t.id??i),async()=>{await press('trails');await press('land'+i);await press('mount'+turn++%6);await press('enterLand');await settle(4);await press('before-ride');await settle();await leave()})
+  for(const [i,t] of trails.entries())await stop('land '+(t.id??i),async()=>{await press('trails');await press('land'+i);await press('mount'+turn++%6);await press('enterLand');await settle(4);await ride();await settle();await leave()})
   await browser.close().catch(()=>{})
  }finally{child.kill();await end(home)}
 }

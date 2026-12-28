@@ -1,12 +1,12 @@
 // HOW LONG A PLAYER WAITS ON WINDOWS, from the start of the program to the first ride, to the first page
 // and into a ring. The same build, once with Microsoft's compiler alone and once with the shaders finished.
-//   npx tsx tools/windows/first-minute.mjs PROGRAM --store=STORE [--place=5] [--sandbox] [--only=before|after]
+//   npx tsx tools/windows/first-minute.mjs PROGRAM --store=STORE [--place=5] [--sandbox] [--only=before|after] [--profile=DIR] [--game=DIR]
 // PROGRAM is Electron for Windows, unpacked, STORE what finished-shaders.mjs made. A shader that was missing is
 // put with the others there, and is finished the next time. On Linux it runs in Wine.
 // There is no graphics card here, so the calls that draw are taken out of the page: what is left is
 // files, script and shaders, which is what loading is made of. A player's processor is faster than ours,
 // and the driver of a real card has some work of its own that does not show here.
-import {cpSync,readFileSync,renameSync,rmSync} from 'node:fs'
+import {cpSync,readFileSync,renameSync,rmSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join,resolve} from 'node:path'
 import {chromium} from 'playwright'
@@ -27,11 +27,13 @@ async function measure(which){
   if(!browser)throw Error('The program did not start')
   const context=browser.contexts()[0],page=context.pages()[0]??await context.waitForEvent('page');page.setDefaultTimeout(1200000)
   await context.addInitScript(()=>{const made=window.madeContexts=[],get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(...a){const c=get.apply(this,a);if(c instanceof WebGL2RenderingContext&&!made.includes(c))made.push(c);return c};const G=WebGL2RenderingContext.prototype,ask=G.getParameter;for(const n of ['drawArrays','drawElements','drawRangeElements','drawArraysInstanced','drawElementsInstanced'])G[n]=()=>{};G.getParameter=function(n){return n===37446?'ANGLE (NVIDIA GeForce RTX 3060 Direct3D11)':ask.call(this,n)}})
+  // --profile=DIR writes what the script did in each stretch, for the page Performance of Chrome.
+  const probe=named('profile')&&await context.newCDPSession(page);if(probe){await probe.send('Profiler.enable');await probe.send('Profiler.setSamplingInterval',{interval:1000});await probe.send('Profiler.start')}
   const from=Date.now();await page.reload()
   // The page is ahead of the graphics: it says that it is ready while the shaders still wait their turn. One pixel
   // read back comes only when all before it is done, and somebody sees a picture when that takes no time any more.
   const seen=async()=>{for(let calm=0;calm<4;){const took=await page.evaluate(async()=>{const from=performance.now();for(const g of window.madeContexts)if(!g.isContextLost())g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,new Uint8Array(4));await new Promise(go=>requestAnimationFrame(()=>requestAnimationFrame(go)));return performance.now()-from});calm=took<400?calm+1:0;await wait(150)}}
-  const told=async(what,since)=>{await seen();times.push([what,(Date.now()-since)/1000])},until=f=>page.waitForFunction(f,undefined,{polling:100})
+  const told=async(what,since)=>{await seen();times.push([what,(Date.now()-since)/1000]);if(probe){const {profile}=await probe.send('Profiler.stop');writeFileSync(join(named('profile'),`${which} ${times.length}.cpuprofile`),JSON.stringify(profile));await probe.send('Profiler.start')}},until=f=>page.waitForFunction(f,undefined,{polling:100})
   await until(()=>{const t=document.body?.innerText??'';return /Start riding/.test(t)&&!/Loading/.test(t)});await told('to the first ride',from)
   await page.evaluate(()=>localStorage.setItem('last-stride-first','1'));const again=Date.now();await page.reload()
   await page.waitForSelector('.home');await until(()=>!/Loading/.test(document.body.innerText));await told('to the first page, started again',again)
@@ -39,8 +41,8 @@ async function measure(which){
   await press('circuit');await press('city'+place);const ring=Date.now();await press('enterGP')
   // Somebody who wants to ride presses as soon as the page is there, and once more if nothing happens.
   for(let i=0;i<20&&!await page.evaluate(()=>!!document.getElementById('hud')||/Loading/.test(document.body.innerText));i++){await press('before-ride');await wait(700)}
-  // The frame of the page is there long before the ring. The film of the round begins with its name and height.
-  await until(()=>/\d\.\d\d m\b|\bFaults\b/.test(document.body.innerText)&&!document.getElementById('preparing')&&!/Loading/.test(document.body.innerText));await told('from Ride to riding in ring '+place,ring)
+  // The frame of the page is there long before the ring, and the sign that something is loading comes and goes in it.
+  await page.waitForSelector('#preparing');await until(()=>!document.getElementById('preparing')&&!/Loading/.test(document.body.innerText));await told('from Ride to the picture of ring '+place,ring)
   await browser.close().catch(()=>{})
  }finally{child.kill();await end(home)}
  const all=readFileSync(log,'utf8').split(/\r?\n/).map(l=>l.split(' ')).filter(l=>l.length>4),sum=what=>[all.filter(l=>l[0]===what).length,all.filter(l=>l[0]===what).reduce((n,l)=>n+ +l[4],0)/1000]

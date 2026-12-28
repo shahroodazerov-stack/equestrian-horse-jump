@@ -32,6 +32,10 @@ What takes more than a tenth of a millisecond should not hold up script. A funct
 
 Memory that both sides use is a `Block`: `const b=engine()!.alloc(4096,'anim'); b.f32[0]=1`. Ask for `b.f32` each time, because the array dies when the memory grows. `?engine=off` in the address keeps the older ways, so `engine()` may be nothing, and whoever calls it needs the older way as well until that is taken out.
 
+## Loading and files (`stream`)
+
+`lz.h` packs bytes: small, and unpacked at some hundred megabytes a second in script's WebAssembly, faster outside it. `vault.h` is one file with many things in it, each found by the 128 bits of its key (`key.h`) in a sorted table, so a file of any size opens at once. Its first use is `windows/`: a library in the place of Windows' shader compiler that answers from `shaders.vault` ([how to make it](steam.md#finished-shaders-for-windows)). Whatever else is made from the same input at every start belongs into a vault too.
+
 ## Rules
 
 1. No exceptions, no RTTI. In code that runs in a step or a picture nothing of the standard library that takes memory.

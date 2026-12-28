@@ -35,6 +35,30 @@ npm run build -- win32 linux     # packages in desktop/out/
 `build.mjs` compares every file with `dist/manifest.json` before it packs, so
 a changed or missing file stops the build.
 
+### Finished shaders for Windows
+
+On Windows every shader goes from text through Microsoft's compiler, up to half
+a minute for the largest and minutes for a new ring. A package that players get
+has to bring them finished, or its first starts stand at "99 %":
+
+```sh
+npx tsx tools/windows/finished-shaders.mjs ELECTRON STORE   # after npm run build
+cd desktop && SHADERS=STORE npm run build -- win32
+```
+
+`ELECTRON` is Electron for Windows, unpacked. The first line walks the real
+Windows program through every place, hour, sky and quality, in Wine on Linux or
+on Windows itself, and compiles what it asked for. `STORE` keeps all of it, so
+the next time only what changed is made. The whole game takes one machine most
+of a day. The workflow Shaders shares it among many (by hand, or with
+`[shaders]` in a commit message) and leaves the folder as `finished-shaders`.
+**Do it last, after the game and Electron no longer change:** a changed line in
+a shader makes that shader a missing one. A missing one is no error. It is
+compiled on the player's machine, as before.
+
+`tools/windows/first-minute.mjs` times a new start with and without them and
+fails when more than one in twenty is missing.
+
 With Steam: `npm install steamworks.js@0.4.0` in `desktop/`, then
 `STEAM_APP=<number> npm run build`. The number is written into the package.
 The library is MIT licensed and brings Valve's redistributable, which is
