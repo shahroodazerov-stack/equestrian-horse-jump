@@ -26,7 +26,7 @@ export const heavens=`
  }`
 // What the city gives back to the air above it, by height over the horizon.
 export const halo=`
- vec3 halo(float el){el=max(el,0.);return vec3(.235,.128,.066)*exp(-el*14.)+vec3(.044,.032,.043)*exp(-el*5.)+vec3(.0052,.0066,.0145)*exp(-el*1.2);}`
+ vec3 halo(float el){el=max(el,0.);return TOWN_*(vec3(.235,.128,.066)*exp(-el*14.)+vec3(.044,.032,.043)*exp(-el*5.)+vec3(.0052,.0066,.0145)*exp(-el*1.2));}`
 export const veil=`
  // The haze of the harbour. It is thickest over the water and the streets and has their light in
  // it, and the roofs stand clear of it. Towards the sun it is white, away from him blue.
@@ -240,8 +240,8 @@ const fragment=`
 // The uniforms of sky and air are those of the dome itself, so that the city follows the weather.
 export function borrowed(l:Light,k?:Kit){
  const of=(n:string)=>(l.sc.getObjectByName(n) as T.Mesh<T.BufferGeometry,T.ShaderMaterial>|undefined)?.material.uniforms,sky=of('Cloud layer'),hills=of('Surveyed horizon'),fog=l.sc.fog as T.FogExp2|null
- const haze=Math.abs(fog?.density??0)%1
- return {defines:{...(sky?.plate?{SKY:''}:{}),...(l.low?{LOW:''}:{})} as Record<string,string>,uniforms:{plate:sky?.plate??{value:null},azimuth:sky?.azimuth??{value:0},bias:sky?.bias??{value:1},gain:sky?.gain??{value:1},
+ const code=Math.abs(fog?.density??0)%1,haze=code>.25&&code<.35?code-.3:code
+ return {defines:{...(sky?.plate?{SKY:''}:{}),...(l.low?{LOW:''}:{}),TOWN_:(k?.town??1).toFixed(3)} as Record<string,string>,uniforms:{plate:sky?.plate??{value:null},azimuth:sky?.azimuth??{value:0},bias:sky?.bias??{value:1},gain:sky?.gain??{value:1},
   key:l.night?{value:new T.Vector3()}:hills?.key??{value:new T.Vector3(3,3,3)},fill:l.night?{value:.012}:hills?.fill??{value:1},air:{value:fog?.color??new T.Color(.6,.7,.8)},
   night:{value:l.night?1:0},from_:{value:Array.from({length:ways},(_,i)=>new T.Vector4(...(k?.movers[i]?.slice(0,4)??[0,0,0,0])))},by_:{value:Array.from({length:ways},(_,i)=>new T.Vector4(...(k?.movers[i]?.slice(4)??[0,0,0,1])))},lamps:{value:l.night?1:l.evening?.6:k?.mist||k?.afar||k?.dry?.05:.22},mist:{value:k?.mist??0},damp:{value:(1+Math.min(7,Math.max(0,haze-.0005)*2600))*(l.evening?.9:1)*(k?.clear??1)},time:{value:0},sun:{value:l.sun},
    // Late in the day the light that reaches the towers has come through all the air of the river: gold on one side, blue on the other.
@@ -250,6 +250,6 @@ export function borrowed(l:Light,k?:Kit){
 export type Shadow={map:T.Texture,ax:T.Vector3,ay:T.Vector3,frame:T.Vector4}|undefined
 export function facade(k:Kit,l:Light,shadow:Shadow){
  const b=borrowed(l,k),m=new T.ShaderMaterial({name:'Skyline',side:T.DoubleSide,defines:b.defines,vertexShader:vertex,fragmentShader:fragment,
-  uniforms:{...b.uniforms,rows:{value:skins(k)},shadow:{value:shadow?.map??null},casts:{value:shadow?1:0},tone_:{value:k.tone},shade_:{value:k.shade},afar:{value:k.afar},shore:{value:Number(k.dry)},ax:{value:shadow?.ax??new T.Vector3()},ay:{value:shadow?.ay??new T.Vector3()},frame:{value:shadow?.frame??new T.Vector4()}}})
+  uniforms:{...b.uniforms,rows:{value:skins(k)},shadow:{value:shadow?.map??null},casts:{value:shadow?1:0},tone_:{value:k.tone*(l.night?(.3+.7*k.town):1)},shade_:{value:k.shade},afar:{value:k.afar},shore:{value:Number(k.dry)},ax:{value:shadow?.ax??new T.Vector3()},ay:{value:shadow?.ay??new T.Vector3()},frame:{value:shadow?.frame??new T.Vector4()}}})
  m.userData.emitter=true;m.addEventListener('dispose',()=>{m.uniforms.rows.value.dispose();shadow?.map.dispose()});return m
 }
