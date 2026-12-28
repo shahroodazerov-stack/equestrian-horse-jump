@@ -26,8 +26,8 @@ for(const site of stops.keys())for(const own of new Set([...coursesAt(site),...f
  assert.equal(giantOf({...c,g:c.g.map(q=>q===jumps[1]?{...q,giant:true}:q)},q=>design(c,q))?.num,jumps[1].num,where+': a course may name its own')
  if(coursesAt(site).includes(own))lines.push(where+': '+g.num)
 }
-// Doha has the gates of the real show, larger and finer.
-for(const site of Object.keys(giants).map(Number).filter(s=>!lorries[s]&&s!==7)){
+// Doha and Geneva have the gates of the real shows, larger and finer.
+for(const site of Object.keys(giants).map(Number).filter(s=>!lorries[s]&&s!==7&&s!==8)){
  // The lowest and the highest fence it is ever put on.
  const all=coursesAt(site).map(t=>visit(t,site,0,stops[site].sand)).map(c=>({c,g:c.g.find(g=>design(c,g)?.giant)!})).sort((a,b)=>a.g.h-b.g.h)
  for(const {c,g} of new Set([all[0],all[all.length-1],...all.filter(({c,g})=>design(c,g)!.room)]))for(const low of [true,false])withDetail(low,()=>{
@@ -44,5 +44,5 @@ for(const site of Object.keys(giants).map(Number).filter(s=>!lorries[s]&&s!==7))
  })
 }
 // The florist stands his boxes round it and not into it.
-for(const site of Object.keys(giants).map(Number).filter(s=>!lorries[s]&&s!==7)){const c=visit(coursesAt(site)[0],site,0,stops[site].sand),g=c.g.find(g=>design(c,g)?.giant)!;for(const f of feetOf(c))if(f.g===g)for(const p of f.plants)if(p.out<1.2&&p.out>.2&&p.z>-g.l)assert(Math.abs(p.z)-reach[p.role]*p.size>.36,stops[site].city+': '+p.role+' stands in the figure '+p.z)}
+for(const site of Object.keys(giants).map(Number).filter(s=>!lorries[s]&&s!==7&&s!==8)){const c=visit(coursesAt(site)[0],site,0,stops[site].sand),g=c.g.find(g=>design(c,g)?.giant)!;for(const f of feetOf(c))if(f.g===g)for(const p of f.plants)if(p.out<1.2&&p.out>.2&&p.z>-g.l)assert(Math.abs(p.z)-reach[p.role]*p.size>.36,stops[site].city+': '+p.role+' stands in the figure '+p.z)}
 void half;console.log(lines.join('\n'))
