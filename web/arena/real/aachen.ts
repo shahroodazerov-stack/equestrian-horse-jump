@@ -22,6 +22,7 @@ import {works} from './works'
 import type {Plant} from '../../groves'
 import {shells} from './seats'
 import {deep as rise,spot,track} from './spot'
+import {waters} from './water'
 import {stadiumRoof,vault} from './stadium-roof'
 import type {Stage,Built} from './stage'
 const glow=(s:Stage,k:Work,x:number,y:number,z:number,w:number,h:number,d:number)=>{s.night||s.evening?lamp(k.glass,x,y,z,w,h,d):k.b.slab(paint('fibre',0xdfe2df),x,y,z,w,h,d,'t')}
@@ -114,7 +115,7 @@ function right(s:Stage){
  for(let i=0;i<10;i+=1){const x=-half+(i+.5)*10.8+(i%3-1)*.7,n=8;if(i%5===4)continue;for(let j=0;j<n;j++)b.slab(wall,x,(j+1)*(y/n)/2,2.6-j*.3,1.9,(j+1)*(y/n),.31,'bk');for(const e of [-1,1]){b.quad(wall,[x+e*1.05,0,2.9],[x+e*1.05,0,.1],[x+e*1.05,y+.2,.1],[x+e*1.05,.25,2.9]);b.quad(wall,[x+e*1.05,0,.1],[x+e*1.05,0,2.9],[x+e*1.05,.25,2.9],[x+e*1.05,y+.2,.1])}b.pipe(P.zinc(),[[x+1.05,.9,2.8],[x+1.05,y+.95,.1]],.024,6)}
  b.slab(paint('precast',0xa9a599),0,top-.12,rear-1.6,2*half,.24,3.2)
  {const m=paint('render',0xdfe0dc),g=paint('glass',0x31414b);b.quad(m,[half,0,rear-3.2],[-half,0,rear-3.2],[-half,top-.1,rear-3.2],[half,top-.1,rear-3.2]);b.wall(m,PI,[half,0,rear-3.2],[-half,0,rear-3.2],0,top-.1,[1,0,0]);for(let i=0;i<24;i++)for(const v of [2.6,6.2])b.slab(g,-half+(i+.5)*4.5,v,rear-3.24,1.5,1.2,.08,'f')}
- const roof=stadiumRoof(k,{x0:-half-1.6,x1:half+1.6,line,girders:24,depth:t=>.24+.55*sin(PI*min(1,.08+t*1.02)),tip:2.2,steel:0x23272e,top:0xeef0ee,under:0xc6c1b1,trim:0xe6e8e7,columns:[{z:-9.2,floor:y+10*up,every:13.9,r:.17,head:'fork'},{z:rear-2.6,floor:top,every:9.27,r:.15,head:'plain'}],lattice:{z:-9.2,h:1.3},purlins:13,lamps:3,lit:s.night||s.evening})
+ const roof=stadiumRoof(k,{x0:-half-1.6,x1:half+1.6,line,girders:24,depth:t=>.24+.55*sin(PI*min(1,.08+t*1.02)),tip:2.2,steel:0x23272e,top:0xd6d9d9,under:0xc6c1b1,trim:0xe6e8e7,columns:[{z:-9.2,floor:y+10*up,every:13.9,r:.17,head:'fork'},{z:rear-2.6,floor:top,every:9.27,r:.15,head:'plain'}],lattice:{z:-9.2,h:1.3},purlins:13,lamps:3,lit:s.night||s.evening})
  const foot=(z:number)=>z<rear-.3?top+.1:y+.5+(-.6-z)/back*up
  for(const e of [-1,1]){
   screen(k,e*(half+.5),foot,z=>head(z)-.85,-9.4,rear-6.2);flank(b,e*half,e,[[.0,y+.5],[-.5,y+.5],[rear,top+.55],[rear-.02,top+.1]],rear-3.2,wall)
@@ -236,7 +237,7 @@ function village(s:Stage,line:Line){
  end('Show village')
 }
 // ---- hedges, the pond, the star of box: what the gardeners keep inside the ring ----
-function gardens(s:Stage):NonNullable<Built['things']>{
+function gardens(s:Stage,wet:ReturnType<typeof waters>):NonNullable<Built['things']>{
  const g=garden(s.site,s.low),near=track(s.c),things:NonNullable<Built['things']>=[],{k,end}=begin(spot(s,0,0,0),()=>1,3),{b,low}=k,wall=paint('stone',0x8b8a80),brickwork=paint('brick',0x8a4d3b)
  // A horse needs its line. Where a course leads through, that piece is not planted this year.
  const free=(p:readonly Corner[],r=3.1)=>p.every(q=>near(q[0],q[1])>r),row=(a:Corner,c:Corner,n=8)=>Array.from({length:n+1},(_,i)=>[a[0]+(c[0]-a[0])*i/n,a[1]+(c[1]-a[1])*i/n] as Corner)
@@ -247,7 +248,7 @@ function gardens(s:Stage):NonNullable<Built['things']>{
  // The pond: pale sand under a hand of water, a low wall of broken stone round its far side, a hedge outside the wall.
  {const pond:Corner[]=[[-39.5,-37.6],[-37.6,-43],[-32.4,-45],[-26,-44.6],[-22.9,-40.8],[-22.5,-33.4],[-24.6,-22.7],[-26.7,-16.4],[-28.2,-10.4],[-34,-10],[-38,-12.4],[-38.9,-20.6],[-39.5,-29.1]],mid=(p:Corner,a:number,c:number):Corner=>[-31+(p[0]+31)*a,-28+(p[1]+28)*c]
   if(free(pond,1.6)&&free([[-31,-28],[-31,-37],[-31,-18]],6)){
-   pavement(k,pond,'render',0xcbbd9e,.03);pavement(k,pond.map(p=>mid(p,.74,.82)),'glass',0x8a8a72,.045);pavement(k,pond.map(p=>mid(p,.86,.9)),'render',0xa89a7c,.036)
+   pavement(k,pond,'render',0xcbbd9e,.03);wet.lay(pond.map(p=>mid(p,.84,.88)),{bed:'sand',depth:.42,slope:2.6,y:.045,near:11});pavement(k,pond.map(p=>mid(p,.90,.93)),'render',0xa1937a,.036)
    const L=lineOf([pond[10],pond[11],pond[12],pond[0],pond[1],pond[2],pond[3],pond[4],pond[5]],true);for(let t=0;t<L.length-.9;t+=.95){const A=L.at(t),C=L.at(t+.93),h=.5+.05*sin(t*5);const o=L.out(t+.4);b.hue=[.86+.24*abs(sin(t*3.1)),.86+.24*abs(sin(t*3.1)),.84+.24*abs(sin(t*3.3))];for(const e of [1,-1]){const q=(p:P3,y:number):P3=>[p[0]+o[0]*e*.22,y,p[2]+o[1]*e*.22];e<0?b.quad(wall,q(A,0),q(C,0),q(C,h),q(A,h)):b.quad(wall,q(C,0),q(A,0),q(A,h),q(C,h))}b.quad(wall,[A[0]-o[0]*.24,h,A[2]-o[1]*.24],[C[0]-o[0]*.24,h,C[2]-o[1]*.24],[C[0]+o[0]*.24,h,C[2]+o[1]*.24],[A[0]+o[0]*.24,h,A[2]+o[1]*.24])}b.hue=undefined
    for(let t=.6;t<L.length-3;t+=3.2){const A=L.at(t,.75),C=L.at(min(L.length,t+3.2),.75);g.hedge([A[0],A[2]],[C[0],C[2]],.9,1.12+.08*sin(t))}
    for(const [x,z,yaw] of [[-30.4,-12.6,.2],[-31.6,-11.4,.31]] as const)b.pipe(paint('timber',0x7b6a53),[[x-3.0*cos(yaw),.32,z+3.0*sin(yaw)],[x+3.0*cos(yaw),.3,z-3.0*sin(yaw)]],.25,low?7:12,.23,true)
@@ -257,7 +258,7 @@ function gardens(s:Stage):NonNullable<Built['things']>{
  // every year, whether the course of the day jumps them or not.
  {const [x,z]=[-12.5,45] as Corner,r=(a:number,c:number):Corner[]=>[[x-a,z-c],[x+a,z-c],[x+a,z+c],[x-a,z+c]]
   if(free(r(2.2,4.4),2.8)){
-   pavement(k,r(1.62,2.35),'render',0xd9d8ce,.028);pavement(k,r(1.45,2.18),'render',0x3f7fae,.036);pavement(k,r(1.45,2.18),'glass',0x5b93b4,.052);b.slab(paint('timber',0xe9e8e2),x-1.78,.05,z,.12,.10,4.5);b.slab(paint('timber',0xe9e8e2),x+1.78,.04,z,.10,.08,4.5)
+   pavement(k,r(1.62,2.35),'render',0xd9d8ce,.028);wet.lay(r(1.45,2.18),{bed:'blue',depth:.16,slope:.12,y:.045,near:7});b.slab(paint('timber',0xe9e8e2),x-1.78,.05,z,.12,.10,4.5);b.slab(paint('timber',0xe9e8e2),x+1.78,.04,z,.10,.08,4.5)
    for(const e of [-1,1])for(const [dx,dz,q,h,t] of [[-1.25,3.1,.72,1.25,0],[-.1,3.35,.86,1.5,0],[1.15,3.05,.66,1.1,1],[-.75,4.05,.55,.85,1],[.65,4.1,.6,.95,0]] as const)g.dome(x+dx*(e>0?1:-1)+.1*e,z+e*dz,q,h,{tint:t?0xc98a6e:undefined})
    stand([[x,z-3.4],[x,z+3.4],[x,z-1.2],[x,z+1.2]],1.9,1.4)}
   const [u,v]=[3,50.5],bricks=paint('render',0xa8322b),cap=paint('timber',0xe6e2d8)
@@ -299,9 +300,9 @@ export function* build(s:Stage):Generator<undefined,Built,undefined>{
  tower(s);gantry(s,-60,72,PI*.78,screens);gantry(s,66.5,-61,-PI*.22,screens);board(s,line,screens);yield
  village(s,line);yield
  masts(s.root,[[-76,-66],[78,-49],[-66,83],[91,80]].map(([x,z],i)=>({x,z,h:39,pole:'tube' as const,foot:1.25,neck:.72,colour:0xe3e8ea,aim:[x>0?14:-14,z>0?16:-18] as [number,number],lamps:{cols:6,rows:7,gap:[.72,.78] as [number,number],size:.52},dead:i===2?[17]:[],uneven:.4})),{lit:s.night,low:s.low});yield
- const things=gardens(s);yield
+ const wet=waters(s),things=gardens(s,wet);yield
  things.push(...atWork(s,things));yield
- return {screens,things}
+ return {screens,things,step:wet.step}
 }
 void yawAt
 // The trees along the road beyond the bow and the grown hedges round the pitch of the railwaymen's club, from the

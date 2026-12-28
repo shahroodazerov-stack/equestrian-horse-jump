@@ -25,6 +25,7 @@ import {garden} from './hedge'
 import {pavilion,peaks,railing} from './pavilion'
 import {shells} from './seats'
 import {deep as rise,spot,track} from './spot'
+import {waters} from './water'
 import type {Built,Stage} from './stage'
 import {works,type At,type Works} from './works'
 const {sin,cos,PI,min,max,round,abs,hypot,atan2,floor}=Math
@@ -128,7 +129,7 @@ function tent(s:Stage){
 }
 // ---- what stands on the meadow all year: the Derby wall, the ditch beside it, hedges, the water, the planks ----
 const slope=(z:number)=>3.05*ease(-57.4,-49.6,z)*(1-ease(-39.2,-33.4,z))
-function meadow(s:Stage):NonNullable<Built['things']>{
+function meadow(s:Stage,wet:ReturnType<typeof waters>):NonNullable<Built['things']>{
  const things:NonNullable<Built['things']>=[],{k,end}=works(s,229,[512,256]),{b,low,r}=k,g=garden(s.site,low,37),near=track(s.c),W=P.white(),lawn=turfed('elbe',{as:'hamburg',wild:.26,mown:0,bare:0x86705a,long:.9,scar:[28.1,-36.1,2.7,4.3]}),box=(x:number,z:number,w:number,d:number,h:number)=>g.hedge([x,z-d/2],[x,z+d/2],w,h,{piece:low?6:2.2})
  // The wall: a back of grass one climbs, a flat top, and three metres of bare earth to slide down towards the start.
  {const h=(x:number,z:number)=>{const u=abs(x-28),side=1-ease(5.6,8.2,u);return slope(z)*side-.05+(slope(z)>.2&&u<5?.025*sin(x*2.3+z*1.7):0)};mound(s.root,lawn,{x0:18.6,x1:37.4,z0:-58,z1:-32.6,nx:low?20:46,nz:low?24:64,h,name:'Derby wall'})
@@ -137,14 +138,14 @@ function meadow(s:Stage):NonNullable<Built['things']>{
   const f=new Face(b,28,3.0,-48.6,0);for(const u of [-4.2,-1.4,1.4,4.2])f.box(W,u-.07,u+.07,-.2,1.05,-.07,.07,'b');for(const v of [.42,.9])f.box(W,-4.3,4.3,v,v+.12,.05,.11,'');for(const [e,c] of [[-1,0xc4262e],[1,0xf2f1ec]] as const){const x=28+e*3.6;b.pipe(W,[[x,2.9,-39.3],[x+e*.25,5.2,-39.2]],.03,5);b.leaf(paint('canvas',c),[x+e*.2,4.7,-39.2],[x+e*.75,4.78,-39.2],[x+e*.8,5.16,-39.2],[x+e*.25,5.12,-39.2])}
   things.push({x:28,z:-50,r:8.6,h:3.6},{x:28,z:-41,r:8.6,h:3.6})}
  // The hollow beside it: a long rail on each side, a ditch between two low ones in the middle, box at the corners.
- {for(const x of [11,19.2])paling(k,lineOf([[x,-34.6],[x,-53.8]],true),{h:1.05,rails:2,every:low?6:3.2,colour:0xf0efe9,finish:'timber',wear:.6});pavement(k,[[11.4,-44.8],[18.8,-44.8],[18.8,-42.9],[11.4,-42.9]],'render',0x4d3f2e,.024);pavement(k,[[11.8,-44.5],[18.4,-44.5],[18.4,-43.2],[11.8,-43.2]],'glass',0x4a5a55,.05);for(const z of [-45.1,-42.6]){const f=new Face(b,15.1,0,z);for(const u of [-3.6,0,3.6])f.box(W,u-.06,u+.06,0,.62,-.05,.05,'b');f.box(W,-3.7,3.7,.46,.58,.05,.1,'')}for(const z of [-55,-33.6])for(const x of [11,19])g.dome(x,z,.8,1.35);things.push({x:15,z:-49.5,r:5.4,h:1.3},{x:15,z:-44,r:5.2,h:1},{x:15,z:-38.5,r:5.4,h:1.3})}
+ {for(const x of [11,19.2])paling(k,lineOf([[x,-34.6],[x,-53.8]],true),{h:1.05,rails:2,every:low?6:3.2,colour:0xf0efe9,finish:'timber',wear:.6});pavement(k,[[11.4,-44.8],[18.8,-44.8],[18.8,-42.9],[11.4,-42.9]],'render',0x4d3f2e,.024);wet.lay([[11.8,-44.5],[18.4,-44.5],[18.4,-43.2],[11.8,-43.2]],{bed:'earth',depth:.3,slope:.35,wind:.5});for(const z of [-45.1,-42.6]){const f=new Face(b,15.1,0,z);for(const u of [-3.6,0,3.6])f.box(W,u-.06,u+.06,0,.62,-.05,.05,'b');f.box(W,-3.7,3.7,.46,.58,.05,.1,'')}for(const z of [-55,-33.6])for(const x of [11,19])g.dome(x,z,.8,1.35);things.push({x:15,z:-49.5,r:5.4,h:1.3},{x:15,z:-44,r:5.2,h:1},{x:15,z:-38.5,r:5.4,h:1.3})}
  // Three fences on the stand side, each between two blocks of clipped yew: field stones, a brush, a double rail of white.
  for(const [i,[x,z]] of ([[-39,-44],[-40.2,7.6],[-40,20]] as Corner[]).entries()){for(const e of [-1,1])box(x+e*4.6,z-.6,1.65,3.0,1.72);const f=new Face(b,x,0,z);if(i===0){const st=paint('stone',0x8d8b84);for(let q=0,m=low?4:9;q<m;q++)for(let j=0;j<3;j++){const t=.84+.3*lot([q,j,3],2);b.hue=[t,t,t*.98];const w=7.2/m;f.box(st,-3.6+q*w+(j%2)*.12+.02,-3.6+(q+1)*w+(j%2)*.12-.02,j*.36,j*.36+.34,-.28+.03*lot([q,j,5],2),.28+.05*lot([q,j,7],2),'b')}b.hue=undefined;f.box(paint('timber',0xdfe7ea),-3.7,3.7,1.1,1.34,-.22,.22,'')}
   else if(i===1){g.hedge([x-3.6,z],[x+3.6,z],.9,1.12,{piece:2.4});g.hedge([x-3.6,z-1.5],[x+3.6,z-1.5],.8,.8,{piece:2.4,tint:0xc9d08a})}else for(const o of [-.9,.9]){for(const u of [-3.5,0,3.5])f.box(W,u-.08,u+.08,0,1.42,o-.07,o+.07,'b');for(const v of [.5,.92,1.28])f.box(W,-3.6,3.6,v,v+.12,o+.05,o+.11,'')}
   things.push({x:x-3.2,z:z-.5,r:3.4,h:1.9},{x:x+3.2,z:z-.5,r:3.4,h:1.9})}
  // The water, ten metres by three, with a hedge before it; the planks in the red of the park. When the course goes over the water,
  // the fence is built with the course.
- if(!s.c.g.some(g=>g.k===2&&hypot(g.p[0]+29.5,g.p[1]-1.2)<8)){pavement(k,[[-34.8,-3.3],[-24.2,-3.3],[-24.2,.5],[-34.8,.5]],'render',0xe4e6e2,.02);pavement(k,[[-34.4,-2.9],[-24.6,-2.9],[-24.6,.1],[-34.4,.1]],'render',0x2c6db0,.034);pavement(k,[[-34.4,-2.9],[-24.6,-2.9],[-24.6,.1],[-34.4,.1]],'glass',0x4a90c8,.055);g.hedge([-34.4,.85],[-24.6,.85],.6,.55,{piece:2.4});for(const x of [-35.8,-23.2])g.dome(x,-1.2,.9,1.5);things.push({x:-32.4,z:-1.2,r:3.6,h:1.5},{x:-26.6,z:-1.2,r:3.6,h:1.5})}
+ if(!s.c.g.some(g=>g.k===2&&hypot(g.p[0]+29.5,g.p[1]-1.2)<8)){pavement(k,[[-34.8,-3.3],[-24.2,-3.3],[-24.2,.5],[-34.8,.5]],'render',0xe4e6e2,.02);wet.lay([[-34.4,-2.9],[-24.6,-2.9],[-24.6,.1],[-34.4,.1]],{bed:'blue',depth:.17,slope:.15,near:8});g.hedge([-34.4,.85],[-24.6,.85],.6,.55,{piece:2.4});for(const x of [-35.8,-23.2])g.dome(x,-1.2,.9,1.5);things.push({x:-32.4,z:-1.2,r:3.6,h:1.5},{x:-26.6,z:-1.2,r:3.6,h:1.5})}
  {const f=new Face(b,25.6,0,10.6),m=paint('timber',rust);for(const u of [-5.5,-1.85,1.85,5.5])f.box(m,u-.11,u+.11,0,1.5,-.11,.11,'b');for(const v of [.42,.88,1.3])f.box(m,-5.6,5.6,v,v+.15,.1,.18,'');for(const u of [-6.5,6.5]){g.dome(25.6+u,10.5,.62,1.35,{y:.5});b.turn(paint('timber',0xa8895e),25.6+u,10.5,[[.42,0],[.5,.62],[.44,.62]],low?7:12)}things.push({x:22.6,z:10.6,r:3.6,h:1.6},{x:28.6,z:10.6,r:3.6,h:1.6})}
  for(const q of [[-6,34],[6,-20],[-18,-62],[2,-66],[-12,8]] as Corner[])if(near(q[0],q[1])>2.6){k.person(q[0],0,q[1],false,r()*6);k.person(q[0]+.8,0,q[1]+.5,false,r()*6)}
  for(let i=0;i<9;i++)g.dome(-53+2.4*((i*.618)%1),-83.4+1.5*((i*.7549)%1),.34+.2*sin(i*2.1)**2,.32+.2*sin(i*1.3)**2,{y:-.06,tint:[0xd9a0a8,0xc9d08a,0xe0b48c][i%3]})
@@ -204,9 +205,9 @@ function* build(s:Stage):Generator<undefined,Built,undefined>{
  stand(s);yield
  gatehouse(s);yield
  tent(s);yield
- const things=meadow(s);yield
+ const wet=waters(s),things=meadow(s,wet);yield
  things.push(...atWork(s,things));yield
- return {screens,things}
+ return {screens,things,step:wet.step}
 }
 type Land=NonNullable<Setting['land']>
 const tree=(x:number,z:number,h:number,i:number,w=.72,name?:string):Plant=>({kind:'olive',x,y:0,z,w:h*(w+.08*sin(i*2.7)),h,yaw:i*2.4,tint:1.22+.34*abs(sin(i*4.1)),name:name??['oak1+','maple1+','oak2+','maple2+','oak0+','maple1+'][(i*7)%6]})

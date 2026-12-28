@@ -132,7 +132,7 @@ function hill(s:Stage,screens:NonNullable<Built['screens']>){
   // A second row, over the low bank behind the long tent on the other side.
   for(let i=0;i<12;i++){const x=-44+i*7.4,z=88.5+.8*sin(i),h=8;if(i%3===1)flying(k,teams[(i+5)%teams.length],x,.3,z,h,[.86,-.5],2.4);else{b.pipe(P.zinc(),[[x,0,z],[x,h,z]],.035,low?4:6,.022);cloth(x+.05,h-.08,z,i%2?0xc0272d:navy,2.3,1.6)}}}
  // Behind the edge: eight peaked tents in a row, the hall with clear walls, a deck on scaffold, stalls, vans.
- const face=-.927;peaks(k,{x:66.6,z:-54.2,yaw:face,long:40,wide:5,eave:2.6,rise:2.5,n:8,ground:5,guys:false,steep:1.55,sides:true,colour:0xf4f4f0})
+ const face=-.927;peaks(k,{x:66.6,z:-54.2,yaw:face,long:40,wide:5,eave:2.6,rise:2.5,n:8,ground:5,guys:false,steep:1.55,sides:true,colour:0xcccdca})
  pavilion(k,{x:89.6,z:-20.5,yaw:-1.16,long:20,wide:10,eave:3.4,rise:2.3,bay:5,ground:5.1,sides:['glass','white','white','glass'],over:.2,gable:['glass','glass']})
  for(let i=0;i<(low?12:80);i++){const u=-19+38*r(),o=4.0+2.2*r(),f=new Face(b,66.6,5,-54.2,face),p=f.at(u,0,o);k.person(p[0],5,p[2],false,face+(r()-.5)*2.4)}
  {const f=new Face(b,80.4,5,-37,-1.0),U:At[]=[],A:At[]=[],C:At[]=[];f.box(paint('timber',0x8d857a),-6,6,.9,1.0,-7,0,'');for(const u of [-5.9,-2,2,5.9])for(const o of [-6.9,-.1]){f.box(P.zinc(),u-.06,u+.06,0,4.6,o-.06,o+.06,'b')}for(const o of [-6.9,-3.5,-.1])f.box(P.zinc(),-6,6,4.45,4.65,o-.09,o+.09,'');for(const u of [-5.9,-2,2,5.9])f.box(P.zinc(),u-.09,u+.09,4.45,4.65,-7,0,'');f.box(paint('canvas',white),-6,6,.05,.9,-.06,0,'b');railing(k,f,-5.9,5.9,1.0,-.06,0xdfe1df)
@@ -146,7 +146,7 @@ function hill(s:Stage,screens:NonNullable<Built['screens']>){
 }
 // ---- the two long tents, the peaked ones between them and the stand ----
 function tents(s:Stage){
- const {k,end}=works(s,313,[1024,512]),{b,low,r,print}=k,A:At[]=[],C:At[]=[],cloths=[0xdfdfdb,0xd5d6d3,0xe0e0dc,0xcbccca,0xdbdcd8]
+ const {k,end}=works(s,313,[1024,512]),{b,low,r,print}=k,A:At[]=[],C:At[]=[],cloths=[0xc6c8c8,0xbdc0c1,0xc9cbca,0xb3b7b9,0xc2c4c4]
  const inside=(x0:number,x1:number,z:number,turn:number,y:number,rows:number,dz:number)=>{for(let j=0;j<rows;j++)for(let i=0,n=round((x1-x0)/(low?6.4:2.5));i<n;i++){const X=x0+(x1-x0)*(i+.5)/n+.3*(j%2),Z=z+dz*j;A.push([X,y,Z,0,1.05]);for(let q=0;q<5;q++){const w=q*2*PI/5+i,px=X+.95*cos(w),pz=Z+.95*sin(w);C.push([px,y,pz,atan2(X-px,Z-pz)]);if(r()<.86)k.person(px,y,pz,true,turn+(atan2(X-px,Z-pz)-turn)*.25+(r()-.5)*.7)}}}
  // Behind the start: open towards the ring for its whole length, set tables under the cloth, a black board for a rail.
  pavilion(k,{x:-2,z:69,yaw:PI,long:86,wide:12,eave:3.2,rise:2.9,bay:5,ground:.22,floor:.22,sides:['open','white','white','white'],over:.1,gable:['white','white'],tones:cloths,tied:true});inside(-43.6,39.6,64.9,PI,.24,2,3.0)
@@ -158,7 +158,7 @@ function tents(s:Stage){
  pavilion(k,{x:-1,z:-64.2,yaw:0,long:42,wide:12,eave:3.2,rise:2.5,bay:5,ground:.22,floor:.22,sides:['open','white','window','white'],over:.1,gable:['white','white'],tones:cloths,tied:true});inside(-20.6,18.4,-60.2,0,.24,2,-3)
  {const f=new Face(b,-1,0,-58.05,0);f.box(paint('timber',0xf0f0ea),-21,21,0,1.1,-.05,.03,'b');f.box(paint('timber',navy),-21,21,.12,.98,.03,.05,'k');for(let i=0;i<(low?6:34);i++)k.person(...f.at(-20+40*r(),.24,-.4-.5*r()),false,(r()-.5)*.8)}
  // Four peaks over a green carpet, and before the end of the stand a lower one, open to the front.
- peaks(k,{x:-33.2,z:-63.4,yaw:0,long:22,wide:6.4,eave:2.7,rise:3.0,n:4,ground:.0,guys:!low,steep:1.55,sides:true,colour:0xf4f4f0});pavement(k,[[-44.6,-60],[-22,-60],[-22,-56.8],[-44.6,-56.8]],'canvas',0x3c7a45,.05)
+ peaks(k,{x:-33.2,z:-63.4,yaw:0,long:22,wide:6.4,eave:2.7,rise:3.0,n:4,ground:.0,guys:!low,steep:1.55,sides:true,colour:0xcccdca});pavement(k,[[-44.6,-60],[-22,-60],[-22,-56.8],[-44.6,-56.8]],'canvas',0x3c7a45,.05)
  for(let i=0;i<(low?8:52);i++)k.person(-44+21.4*r(),.05,-57.2-2.6*r(),false,(r()-.5)*1.1)
  {const U:At[]=[],D:At[]=[],Q:At[]=[];for(let i=0;i<7;i++){const x=-43.2+i*3.2,z=-58.6-.5*(i%2);D.push([x,.05,z]);if(i%3!==1)U.push([x,.05,z-.1,0,1.1,0xf3f3ef]);for(let q=0;q<4;q++){const w=q*PI/2+i*.7,X=x+.85*cos(w),Z=z+.85*sin(w);Q.push([X,.05,Z,atan2(x-X,z-Z)]);if(r()<.8)k.person(X,.05,Z,true,(r()-.5)*1.6)}}table(s,D);chair(s,Q,0xe4e3dd);parasol(s,U,1.35,8)}
  pavilion(k,{x:-53,z:-63,yaw:.02,long:14.4,wide:8,eave:2.7,rise:1.5,bay:4.8,ground:.1,sides:['open','white','white','white'],over:.1,gable:['white','white'],tones:cloths});for(let i=0;i<(low?6:34);i++)k.person(-59.6+13*r(),.12,-59.4-3.6*r(),false,(r()-.5)*1.4)
@@ -168,7 +168,7 @@ function tents(s:Stage){
  for(const [x,z,t,l] of [[-88,51.5,.35,9.4],[-96.5,48,.35,8.2]] as const){const f=new Face(b,x,0,z,t);f.box(paint('sheet',0xe3e4e1),-l/2,l/2-2.2,1.05,3.9,-2.5,0,'');f.box(paint('steel',0xd9dbd8),l/2-2,l/2,.6,3.1,-2.4,-.1,'');f.box(paint('glass',0x2b363c),l/2-.9,l/2+.02,1.75,2.7,-2.42,-.08,'');f.box(paint('sheet',0x5b6164),-l/2,l/2-.4,.55,1.05,-2.3,-.2,'');for(const u of [-l/2+1.2,-l/2+2.4,l/2-1.2])for(const o of [-2.2,-.3])f.box(paint('fibre',0x17181a),u-.45,u+.45,0,.9,o-.15,o+.15,'')}
  table(s,A);chair(s,C,0x2b2d30)
  // By the stand at the end of the start: two small tents, yellow parasols of the brewery, crates, bins.
- for(const [x,z,c,w] of [[-78,49,0xf3f3ee,5],[-84,50.4,0xf3f3ee,5],[-64.5,-62,0xf3f3ee,4.6],[-70,-61.4,0xf0efe8,4.6]] as const)peaks(k,{x,z,yaw:PI/2,long:w,wide:w,eave:2.6,rise:2.5,n:1,ground:0,guys:!low,steep:1.5,colour:c})
+ for(const [x,z,c,w] of [[-78,49,0xcbccc9,5],[-84,50.4,0xc6c7c4,5],[-64.5,-62,0xcbccc9,4.6],[-70,-61.4,0xc4c4bf,4.6]] as const)peaks(k,{x,z,yaw:PI/2,long:w,wide:w,eave:2.6,rise:2.5,n:1,ground:0,guys:!low,steep:1.5,colour:c})
  {const U:At[]=[],D:At[]=[];for(let i=0;i<9;i++){const x=-70.4-3.6*(i%3)+.4*sin(i*2),z=47.2+3.7*floor(i/3)+.3*sin(i);U.push([x,0,z,i,1.28,i===4?0xc9501f:0xe8b41e]);D.push([x+.5,0,z+.4]);for(let q=0;q<3;q++)if(r()<.8)k.person(x+.5+.8*cos(q*2+i),0,z+.4+.8*sin(q*2+i),false,atan2(-cos(q*2+i),-sin(q*2+i))+(r()-.5))}parasol(s,U,1.45,8);table(s,D,0xb48b52);for(const [x,z] of [[-66.6,57.5],[-67.3,45.5],[-65.6,-55.4]])bin(b,x,0,z,0x3f4a45);const m=paint('timber',0xa98b5e);for(let i=0;i<7;i++)b.slab(m,-82.4+.05*sin(i*3),.08+i*.15,57.2,1.2,.13,.8,'')}
  end('Tents')
 }
