@@ -2,6 +2,7 @@
 // drawn as fine as they have to be (engine/render/pieces.h), and finds what stands in the way of the lamps
 // (engine/render/rays.h). It has an engine of its own and knows nothing of the page.
 import {Engine} from '../engine'
+import {keyOf,open,written} from './disk'
 import {floats} from './module'
 // One row of numbers for each corner, as three.js keeps it. `scale` turns whole numbers into those the shader sees.
 export type Row={array:Float32Array|Uint8Array|Int8Array|Uint16Array|Int16Array|Uint32Array|Int32Array,size:number,from:number,step:number,scale:number}
@@ -59,7 +60,20 @@ export function fine(e:Engine,h:Heavy):[Fine,Transferable[]]{
  }finally{for(const b of blocks)b?.free()}
 }
 // The page says first where the engine lies.
+let disk:Promise<Awaited<ReturnType<typeof open>>>|undefined,name=''
+const transfers=(o:object):Transferable[]=>Object.values(o).flatMap(v=>v instanceof ArrayBuffer?[v]:ArrayBuffer.isView(v)?[v.buffer as ArrayBuffer]:[])
 page.onmessage=async({data})=>{
- if(typeof data==='string'){engine=fetch(data).then(async r=>new Engine(await WebAssembly.compile(await r.arrayBuffer())));return}
- try{const e=await engine!,[answer,give]='corners' in data?gathered(e,data):'things' in data?shaded(e,data):fine(e,data);page.postMessage(answer,give)}catch(e){page.postMessage({id:data.id,failed:(e as Error).message})}
+ if(typeof data==='string'){
+  const bytes=fetch(data).then(r=>r.arrayBuffer());engine=bytes.then(async b=>new Engine(await WebAssembly.compile(b)))
+  disk=bytes.then(b=>keyOf({engine:b},'')).then(k=>open(name=k)).catch(()=>undefined);return
+ }
+ try{
+  const {id,...question}=data,store=await disk,key=store&&await keyOf(question,name),had=key&&await store.get(key) as Fine|Shaded|Gathered|undefined
+  // As long as it took back then says nothing about today.
+  if(had){page.postMessage({...had,id} as Fine,transfers(had));return}
+  const e=await engine!,from=performance.now(),[answer,give]='corners' in data?gathered(e,data):'things' in data?shaded(e,data):fine(e,data)
+  // What takes less than a picture is not worth a file. Written down before it is handed over, because then it is gone from here.
+  const file=key&&answer.failed===undefined&&performance.now()-from>15?await written(answer):undefined
+  page.postMessage(answer,give);if(file)await store!.put(key!,file)
+ }catch(e){page.postMessage({id:data.id,failed:(e as Error).message})}
 }

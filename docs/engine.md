@@ -36,6 +36,19 @@ Work that comes seldom but in the picture where something happens belongs here t
 
 **Looking while it runs.** F3 shows in a corner how fast the pictures come, what script and the graphics card take, and the parts of the engine by their `EQ_PROFILE` names. The speed test (`?speed`, one click with `tools/speed/`) puts the same into its report.
 
+**Nothing for the first time during a ride.** A shader, a sound or a table that is made when it is first wanted holds the picture just when something happens. What a place needs is made behind the loading screen. Whoever fetches people or things that come later in the ride tells `awaited(promise)` (`web/view/awaited.ts`), and the shaders of the place are made when they are there. Two programs look for what was forgotten:
+
+    node tools/cost-late.mjs Burghley          rides, and names every shader that came after the first stride
+    node tools/cost-script.mjs Burghley        which functions the slow pictures have more than their share of
+    node tools/cost-ab.mjs ../before . Paris      two copies of the game in turns, because a machine changes its pace
+
+### Memory of a place
+
+- **What stands still is on the card alone.** Eight seconds after a place stands, its shapes let go of their numbers (`web/view/let-go.ts`), a few in each picture. Whoever asks for them later still gets them: they are read back from the card, which takes a moment, and that shape then keeps them. A shape that will be read during a ride says so with `geometry.userData.held=true`. Work on another core that still reads shapes adds itself to `readers`.
+- **Equal corners are held once.** What is carved in script writes three corners for every triangle. `joinPlace` and `joinAlike` (`web/view/corners.ts`) make a list of triangles out of that before it goes to the card. The picture is the same to the bit. They only touch shapes with `matter` that nobody writes to again: a shape that is written again asks for `T.DynamicDrawUsage`.
+- **The place that is left goes.** A function given to something that outlives the place (the horse's shape, the sound, a list of a module) is written in a module function of its own. Written in the middle of the place's own code it remembers all of that code's variables, and the whole place with them. A list of a module that has to know a place knows it through a `WeakRef`.
+- **`node tools/cost-memory.mjs Burghley Paris --last`** rides both and says who holds what is left. Whatever belongs to Burghley then is a leak. `--short` gives the totals for each place in turn; `held by the card alone` and `read back` tell whether the first rule holds.
+
 ## When two branches meet
 `public/engine*.wasm`, `public/engine-threads.js` and `sim/built.json` are made from the sources. If they clash in a merge, take either side and run `bash tools/compile-engine.sh`.
 
