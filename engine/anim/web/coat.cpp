@@ -20,15 +20,23 @@ EQ_EXPORT void* eq_skirts_part(Skirts* s, int i) {
   void* const p[] = {s->to, s->loose, s->cloth, s->leg, s->corner};
   return p[i];
 }
-// had: nought when script has put the cloth back since the last picture. The places and slopes are ready when the errand is.
-EQ_EXPORT void eq_skirts_lay(Coat* c, Skirts* s, int pelvis, int had, jobs::Errand* errand) {
-  if (!had) s->had = 0;
-  errand->begin([=] { skirtsLay(*c, *s, c->bone[pelvis]); });
-}
 // 0 corners at the places, 1 much, 2 first, 3 bone, 4 part, 5 away, 6 face, 7 corner, 8 place, 9 sign, 10 look
 EQ_EXPORT void* eq_sleeve_part(Sleeve* s, int i) {
   void* const p[] = {s->at, s->much, s->first, s->bone, s->part, s->away, s->face, s->corner, s->place, s->sign, s->look};
   return p[i];
 }
-EQ_EXPORT void eq_sleeve_lay(Coat* c, Sleeve* s, f32 much) { sleeveLay(*c, *s, much); }
+// A shoulder is only noted here. It is laid with the skirts, when all the bones of this picture are known.
+EQ_EXPORT void eq_sleeve_lay(Coat* c, Sleeve* s, f32 much) {
+  if (c->joints < 2) c->raised[c->joints++] = {s, much};
+}
+// skirts: nothing if they hang as they were sewn. had: nought when script has put them back since the last picture.
+// The places and slopes are ready when the errand is.
+EQ_EXPORT void eq_coat_lay(Coat* c, Skirts* skirts, int pelvis, int had, jobs::Errand* errand) {
+  if (skirts && !had) skirts->had = 0;
+  errand->begin([=] {
+    for (int i = 0; i < c->joints; i++) sleeveLay(*c, *c->raised[i].joint, c->raised[i].much);
+    c->joints = 0;
+    if (skirts) skirtsLay(*c, *skirts, c->bone[pelvis]);
+  });
+}
 EQ_EXPORT void eq_coat_free(Coat* c) { destroy(memory::heap(MemTag::Anim), c); }
