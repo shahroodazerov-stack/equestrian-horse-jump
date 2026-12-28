@@ -145,7 +145,9 @@ const opens=[26,56] as const
 function made(honour:Honour):Show{
  const {course:ring}=app,seats=app.view.scene.getObjectByName('Seated public') as Mesh|undefined
  const best=seats?fullest((seats.geometry.getAttribute('place') as InstancedBufferAttribute).array,floorOf(ring)):1
- let way=lane(ring,best);if(way.room<1.4){const other=lane(ring,best===1?-1:1);if(other.room>way.room)way=other}
+ let way=lane(ring,best);
+ // The lap takes a hundred and fifteen metres. A side that is cut short by a pond or a bank gives way to the other one.
+ if(way.room<1.4||way.way.length*stride<115){const other=lane(ring,best===1?-1:1);if(way.room<1.4?other.room>way.room:other.room>=1.4&&other.way.length>way.way.length)way=other}
  // Once round the whole ring, wherever a horse gets through. Otherwise the long side has to
  // do. Without a free lane nobody canters, and without a free view the tripod stays at home.
  const slow=app.cfg.reduced||app.view.software&&!held,round=slow?undefined:about(ring,best)??about(ring,best===1?-1:1),track=slow||round?undefined:emptied(ring,best),whole=round??track?.lane;if(whole)way=whole
