@@ -51,7 +51,7 @@ function surface(p:readonly Corner[],o:Basin,clock:T.IUniform<number>,mirror:T.I
     {vec2 c=floor(q*7.),o_=fract(q*7.)-.25-.5*vec2(ph(c+1.),ph(c+5.));float r_=.10+.20*ph(c+2.);bed=mix(bed,bed*mix(vec3(.45,.46,.44),vec3(1.35,1.3,1.2),ph(c+7.)),step(.66,ph(c))*smoothstep(r_,r_*.6,length(o_)));
      bed=mix(bed,vec3(.050,.062,.022)*(.6+.8*fine),.62*smoothstep(.55,.80,pn(q*.83+17.).x*.7+pn(q*3.1).x*.3));}`}
     bed=mix(bed,vec3(.10,.075,.035),step(.955,ph(floor(q*13.)+3.))*smoothstep(.42,.2,length((fract(q*13.)-.5)*vec2(1.,1.9)))*.8);
-    bed*=(.66+.85*light)*exp(-${v3(b.lost)}*path*1.5);
+    bed*=${o.bed==='blue'?'(.84+.50*light)':'(.66+.85*light)'}*exp(-${v3(b.lost)}*path*1.5);
     bed=mix(bed,${v3(b.milk)}*(.85+.3*broad),1.-exp(-path*${f(b.thick)}));
     // Bits of straw and dust lie on the lee side.
     float raft=smoothstep(.70,.86,pn(p*vec2(2.1,3.7)+vec2(.02,.01)*clock).x*.40+pn(p*23.).x*.42+.34*exp(-shore*3.));bed=mix(bed,vec3(.24,.20,.12),raft*.34);

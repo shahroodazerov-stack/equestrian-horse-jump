@@ -103,9 +103,9 @@ export function cloudsOf(c:Course):Clouds|undefined{
  if(c.night||c.circuit?.hour==='evening'||c.mode===1||closed(kind))return
  const w=conditionsOf(c),id=c.circuit?.site??0,spot=spotFor(c),own=spot?.clouds
  if(own===false&&w.cloud<.25)return
- const [some,depth]=kind?torn:own||(skies[plateFor(c)]??fair),cover=max(some,.1+.7*w.cloud)
+ const [some,depth,wide=c.mode===2?62:34]=(kind?torn:own||(skies[plateFor(c)]??fair)) as [number,number,number?],cover=max(some,.1+.7*w.cloud)
  const r=chance(c)
- const k:Clouds={cover,depth,size:c.mode===2?62:34,drift:windAloft(c),from:[8192+700*r(78.23),8192+700*r(37.72)]}
+ const k:Clouds={cover,depth,size:wide,drift:windAloft(c),from:[8192+700*r(78.23),8192+700*r(37.72)]}
  // A landscape is too wide to choose, the lens sees another part of it every minute.
  if(c.mode===2)return k
  const key=[id,c.id,w.seed,cover,depth,...k.drift].join()
