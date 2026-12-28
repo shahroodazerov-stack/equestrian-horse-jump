@@ -66,7 +66,11 @@ function terrace(k:Work){
  // Two flights cut through the steps, and a dark way under them.
  for(const z of [-6.4])for(const e of [-1,1])b.slab(C,x0-3.6,2.4,z+e*2.4,7.2,4.8,.25,'b');b.slab(paint('concrete',0x5b5852),x0-6.8,1.5,-6.4,.3,3,4.6,'b')
  const X=x0-rows*back-1.6,top=v0+(rows-1)*up,ashlar=paint('stone',0xc3a67c);b.slab(C,X+.8,top-.1,(z0+z1)/2,1.7,.2,z1-z0,'b');const wall=new Face(b,X-.1,0,(z0+z1)/2,PI/2),W=(z1-z0)/2
- for(let u=-W;u<W-.1;u+=4.4){const t=.90+.12*lot([round(u*3),7,29]);washed(b,[t,t*.99,t*.955],()=>wall.box(ashlar,u,min(W,u+4.4),0,top+2.35,-.35,0,''))}
+ for(let u=-W;u<W-.1;u+=4.4){const t=.90+.12*lot([round(u*3),7,29]);washed(b,[t,t*.99,t*.955],()=>wall.box(ashlar,u,min(W,u+4.4),0,top+2.35,-.35,0,''))
+  // Thin buff stones laid dry in courses of a hand's breadth, no two bays alike, and in front of them dark slats that rule their shadows across.
+  const n=round((u+W)/4.4),e=min(W,u+4.4),face=k.print.face('dry stones '+n%4,440,235,(c,w,h)=>{c.fillStyle='#54432f';c.fillRect(0,0,w,h);let y=0,r=0;while(y<h){const d=5+5*lot([n%4,r,61]);let q=-14*lot([n%4,r,62]),i=0;while(q<w){const l=12+44*lot([n%4,r*41+i,63])**1.6,v=lot([n%4,r*41+i,64]),g=lot([n%4,r*41+i,65]);c.fillStyle=`rgb(${168+62*v|0},${141+58*v-8*g|0},${98+50*v-22*g|0})`;c.fillRect(q,y,l-1.1,d-1.1);c.fillStyle='rgba(255,244,214,.16)';c.fillRect(q,y,l-1.1,1);q+=l;i++}y+=d;r++}})
+  k.print.quad(wall.at(u,top,.012),wall.at(e,top,.012),wall.at(e,top+2.35,.012),wall.at(u,top+2.35,.012),face)
+  if(!low){for(let j=0;j<6;j++)wall.box(paint('timber',0x4b3a2c),u+.16,e-.16,top+.24+j*.36,top+.285+j*.36,.10,.19,'btlr');for(const x of [u+.07,u+.30])wall.box(paint('sheet',0xc9c8c2),x-.05,x+.05,top,top+2.34,.03,.10,'blr')}}
  // A thin roof of dark slabs lies on the wall and shades whoever stands on the last step.
  wall.box(paint('concrete',0x6b625a),-W-.2,W+.2,top+2.35,top+2.52,-.9,1.35,'');for(let u=-W+1.1;u<W;u+=4.4)wall.box(paint('steel',0x6f6a62),u-.05,u+.05,top,top+2.35,1.05,1.15,'b')
  handrail(k,[[x0+.1,v0,z0],[x0+.1,v0,-9]],1.05,paint('steel',0x4d5a66),2.2);handrail(k,[[x0+.1,v0,-3.6],[x0+.1,v0,z1]],1.05,paint('steel',0x4d5a66),2.2)
@@ -78,7 +82,7 @@ const cloths=(site:number):Record<string,(c:CanvasRenderingContext2D)=>void>=>{c
 function planter(k:Work,f:Stage['floor']){
  // A low hedge in long troughs follows the boards all along the stand: whoever delivered it brought three kinds.
  const {b,low}=k,o=outlineOf(f,.62),pts=[2,3,4,5,6,7].map(i=>o[i]);let n=0
- for(let i=0;i<pts.length-1;i++){const p=pts[i],q=pts[i+1],l=hypot(q[0]-p[0],q[1]-p[1]),m=round(l/(low?1.5:.78));for(let j=0;j<m;j++,n++){const t=(j+.5)/m,x=p[0]+(q[0]-p[0])*t,z=p[1]+(q[1]-p[1])*t;if(lot([n,3,29])<.05)continue;leafy(b,[x,.62,z],.40+.10*lot([n,1,29]),.64+.22*lot([n,2,29]),[n,29,floor(n/7)],low)}
+ for(let i=0;i<pts.length-1;i++){const p=pts[i],q=pts[i+1],l=hypot(q[0]-p[0],q[1]-p[1]),m=round(l/(low?1.2:.52));for(let j=0;j<m;j++,n++){const t=(j+.5+.3*(lot([n,4,29])-.5))/m,x=p[0]+(q[0]-p[0])*t,z=p[1]+(q[1]-p[1])*t;if(lot([n,3,29])<.02)continue;leafy(b,[x,.68+.06*lot([n,5,29]),z],.38+.12*lot([n,1,29]),(low?1.0:.74)+.20*lot([n,2,29]),[n,29,floor(n/7)],low)}
   for(let j=0;j<round(l/2);j++){const a=j/round(l/2),c=(j+.985)/round(l/2),P=(t:number,y:number):P3=>[p[0]+(q[0]-p[0])*t,y,p[1]+(q[1]-p[1])*t];b.bar(paint('fibre',0x2c3036),P(a,.50),P(c,.50),.52,.34,false)}}
 }
 // ---------------------------------------------------------------- the white tent

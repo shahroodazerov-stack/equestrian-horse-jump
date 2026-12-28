@@ -28,9 +28,12 @@ const dresses:Record<string,Dress>={
  // The Soers in July, sold out to the last seat: white shirts and linen, pale blue and rose, and the navy blazer over the arm.
  soers:{most:[chalk,navy,linen,denim,sky,chalk,stone,ink],some:[chalk,powder,blush,cream,sand,steel,lavender,linen],rare:[red,coral,bottle,royal,straw],share:[.50,.46,.04],white:.40,calm:.7},
  // Skanör in July: white tops and bare arms, black and pale blue between them, pink in every row.
- skane:{most:[chalk,navy,ink,sky,denim,linen,stone,chalk],some:[blush,chalk,powder,linen,lavender,sand,cream,aqua],rare:[red,coral,fuchsia,teal,mustard,pistachio],share:[.46,.47,.07],white:.36},
+ skane:{most:[chalk,navy,sky,chalk,denim,linen,ink,powder],some:[blush,chalk,powder,coral,lavender,sand,cream,aqua,royal],rare:[red,fuchsia,sun,teal,mustard,pistachio],share:[.46,.45,.09],white:.44},
  south:{most:[denim,stone,navy,chalk,sky,ink,linen,navy],some:[chalk,linen,powder,cream,blush,olive,straw,aqua],rare:[coral,tomato,teal,lemon,royal],share:[.495,.455,.05],white:.33},
- riviera:{most:[chalk,navy,powder,chalk,linen,ink,denim,navy],some:[chalk,blush,straw,aqua,chalk,sky,peach,lavender],rare:[tomato,lemon,coral,royal,pistachio],share:[.465,.48,.055],white:.36},
+ // Pampelonne and Port Hercule in June and July: white linen in every second seat, salmon, sky blue and straw between, navy seldom.
+ riviera:{most:[chalk,chalk,powder,linen,sky,chalk,blush,navy],some:[chalk,coral,aqua,peach,chalk,royal,lavender,straw,blush],rare:[tomato,lemon,fuchsia,red,teal,pistachio],share:[.50,.42,.08],white:.48},
+ // Barcelona and Cascais under an autumn sun: shirts and thin knitwear, half of it light, and red, coral and mustard in every row.
+ costa:{most:[chalk,denim,navy,powder,stone,linen,sky,ink],some:[chalk,coral,blush,cream,olive,royal,straw,wine,aqua],rare:[red,tomato,mustard,fuchsia,teal,lemon],share:[.46,.43,.11],white:.36},
  alps:{most:[navy,ink,coal,olive,denim,bark,grey],some:[chalk,wine,bottle,sand,steel,stone,cream],rare:[red,mustard,sun,teal,fuchsia],share:[.635,.32,.045],white:.10},
  gulf:{most:[ink,stone,navy,sand,linen],some:[chalk,linen,chalk,sand,steel,cream],rare:[teal,rust,mustard],share:[.52,.44,.04],white:.26},
  prairie:{most:[denim,steel,navy,stone,grey,denim,bark],some:[chalk,sand,sky,red,straw,powder,olive],rare:[red,rust,sun,royal,aqua],share:[.54,.40,.06],white:.22},
@@ -100,7 +103,7 @@ const places:Record<string,Place>={
  stockholm:{dress:'sverige',scarf:scarves.sverige,cool:1.4,draw:.90,flags:.7},stgallen:{dress:'alps',scarf:scarves.swiss,cool:1.3,draw:.92,flags:.6},rotterdam:{dress:'oranje',scarf:scarves.oranje,cool:1.3,draw:.93,flags:.7,heart:1.1},falsterbo:{dress:'skane',cool:.35,draw:.94,flags:1},
  wellington:{dress:'florida',cool:.9,draw:.74,flags:.4,heart:.9},miami:{dress:'florida',cool:.15,draw:.80,brim:.2},newyork:{dress:'city',scarf:scarves.states,cool:1.9,draw:.90,who:{b:.16,a:.12},flags:.6,heart:1.14},mexico:{dress:'mexicana',scarf:scarves.mexico,cool:.7,draw:.92,brim:.6,flags:.8,heart:1.2,ola:true},rio:{dress:'carioca',scarf:scarves.brasil,cool:.2,draw:.78,who:{b:.34},flags:.8,heart:1.2,ola:true},
  shanghai:{dress:'asia',scarf:scarves.china,cool:1.3,draw:.88,who:{a:.86,b:.01},flags:.6,heart:.86},tokyo:{dress:'asia',scarf:scarves.nippon,cool:2.5,draw:.86,who:{a:.92,b:.01},flags:.4,heart:.74},sydney:{dress:'harbourside',scarf:scarves.gold,cool:.9,draw:.82,brim:.5,flags:.5,heart:1.05},alula:{dress:'gulf',cool:1.5,draw:.74,who:{g:.58,b:.10},flags:.5,heart:.78},
- ramatuelle:{dress:'riviera',flags:0,cool:.1,draw:.82,brim:.4},cascais:{dress:'south',flags:0,scarf:scarves.portugal,cool:.7,draw:.97},vejer:{dress:'south',cool:.8,draw:.62,brim:.3},barcelona:{dress:'south',scarf:scarves.catalunya,cool:.9,draw:.95}
+ ramatuelle:{dress:'riviera',flags:0,cool:.1,draw:.82,brim:.4},cascais:{dress:'costa',flags:0,scarf:scarves.portugal,cool:.7,draw:.97},vejer:{dress:'costa',cool:.8,draw:.80,brim:.3},barcelona:{dress:'costa',scarf:scarves.catalunya,cool:.9,draw:.95}
 }
 // The countryside: rain jackets and tweed in Burghley in October, shirts under the pines of Lazio.
 const fields:Record<string,Place>={

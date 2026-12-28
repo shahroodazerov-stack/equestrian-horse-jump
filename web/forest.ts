@@ -58,7 +58,7 @@ export function palette(site:number|string,field:boolean){
 // a maple or an oak in autumn.
 const plain=(n:string)=>n.replace(/[+!]$/,'')
 // What a setting asks for by name (Plant.name) and no species of its country stands for.
-const besides:Record<string,string[]>={pinede:['bamboo0'],dehesa:['macro0','macro1','macro2'],collserola:['birch1+','birch2+'],estuary:['macro0','macro1','macro2','norfolk0','norfolk1']}
+const besides:Record<string,string[]>={pinede:['bamboo0'],dehesa:['macro0','macro1','macro2'],estuary:['macro0','macro1','macro2','norfolk0','norfolk1']}
 export const borrowed=(site:string)=>[...besides[site]??[],...new Set(Object.values(regions[site]??parkland).flat().filter(n=>n.endsWith('+')||/^(maple|oak|spruce|birch[12]|stone[23]|grove)/.test(n)))]
 // Large crowns never come from a small, ancient olive.
 function specimen(p:Plant,i:number,site:number|string,field:boolean){
@@ -191,10 +191,10 @@ export function forest(sc:T.Scene,plan:readonly Plant[],site:number|string,field
  return made.wave
 }
 // Species that have a built form for the lens. Shrubs and palms keep their pictures.
-const built=/^(leaf|beech|maple|oak|cherry|spruce|blossom|stone|pine|fir|birch|olive|small|gum|giant|thicket|hazel|briar|azalea|cypress[23]|palm3)/
+const built=/^(leaf|beech|maple|oak|cherry|spruce|blossom|stone|pine|fir|birch|poplar|olive|small|gum|giant|thicket|hazel|briar|azalea|cypress[23]|palm3)/
 // Broad trees in every dress: a leaf has two or three times as much green as blue, bark has not, so it keeps its own
 // colour. A dye that makes orange leaves green made their stems violet.
-const twoTone=(name:string)=>/^(maple|oak|beech|birch)/.test(name)
+const twoTone=(name:string)=>/^(maple|oak|beech|birch|poplar)/.test(name)
 const petals=(name:string)=>name.startsWith('cherry')
 const lit=(name:string)=>name.startsWith('spruce4')?'.80':name.startsWith('spruce')?'.44':petals(name)?'vec3(.98,.86,.90)':/^(stone|fir|pine|spruce|cypress)/.test(name)?'.32':/^olive[23]/.test(name)?'.38':/^(giant[2-7]|palm3)/.test(name)?'1.15':/^(blossom|maple|beech|oak)/.test(name)?'1.25':'.85'
 // Bark is brown and dark, or pale and almost without colour as on a palm or a birch. A bright leaf in autumn has colour, and

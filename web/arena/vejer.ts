@@ -202,7 +202,9 @@ function growth():Plant[]{
  ;[[14,-131,12.5],[41,-116.5,14],[51.5,-110,10.5],[65,-103,13],[96,-101,11],[-4,-178,12],[24,-186,13],[60,-150,12],[-60,-100,11],[-68,-92,12],[-76,-68,11],[-92,-66,12],[-58,-128,10],[112,-70,12],[118,10,11],[120,48,12]].forEach(([x,z,h],i)=>put('pine',x,z,h,i+30,1.02,'grove'+i%3));[[28,-116.5,6],[27,-130.5,4.6],[41,-126,5],[73,-103,3.6],[-54,-104,7.5],[-66,-78,7]].forEach(([x,z,h],i)=>put('olive',x,z,h,i+50,.95))
  // The wall of cypresses: planted two strides apart, they have grown into each other, and none is as high as the next. Here and there one died,
  // and the gap was filled with a younger one.
- for(let i=0;i<94;i++){const z=-102.5+2.1*i+.8*r(i,4),young=r(i,14)<.12;if(z>-94.6&&z<-75||z>29&&z<34.4)continue;const h=young?4.4+r(i,6):5.7+2.3*r(i,6)+.8*sin(z*.13);out.push({kind:'pine',name:'macro'+floor(3*r(i,15)),x:-42.7+(i%2?1.1:0)+.7*r(i,5),y:0,z,w:young?3.6:5.0+1.3*r(i,16),h,yaw:r(i,2)*6.3,tint:.80+.22*r(i,3)})}
+ for(let i=0;i<138;i++){const z=-102.5+1.44*i+.6*r(i,4),young=r(i,14)<.10;if(z>-94.6&&z<-75||z>29&&z<34.4)continue;const h=young?4.0+r(i,6):5.6+1.5*r(i,6)+.7*sin(z*.13)+.5*sin(z*.41+2);out.push({kind:'pine',name:'macro'+floor(3*r(i,15)),x:-42.9+(i%2?1.2:0)+.6*r(i,5),y:0,z,w:young?3.6:5.6+1.4*r(i,16),h,yaw:r(i,2)*6.3,tint:.46+.20*r(i,3)})}
+ // Their lowest boughs hang down to the grass and close what is open between the stems.
+ for(let i=0;i<104;i++){const z=-101+1.86*i+.8*r(i,17);if(z>-94.6&&z<-75||z>29&&z<34.4)continue;const h=2.6+1.5*r(i,18);out.push({kind:'pine',name:'macro'+floor(3*r(i,19)),x:-41.1+.5*r(i,20),y:-.3,z,w:h*1.1,h,yaw:r(i,21)*6.3,tint:.40+.18*r(i,22)})}
  // The woods of the estate behind the stables and beyond the other rings: pine over cork oak.
  for(let i=0;i<70;i++){const a=i/70,x=-150+320*a+5*r(i,7),z=-196-26*r(i,8);put(i%3?'pine':'olive',x,z,8.5+4*r(i,9),i+150,i%3?.95:.9,i%3?'grove'+i%3:undefined)}for(let i=0;i<40;i++)put(i%2?'pine':'olive',-128-20*r(i,10),-150+8*i,8+4*r(i,11),i+230,.95,i%2?'grove'+i%3:undefined);for(let i=0;i<34;i++)put(i%3?'pine':'olive',-120+8*i,158+18*r(i,12),8+4*r(i,13),i+280,.95,i%3?'grove'+i%3:undefined)
  return out

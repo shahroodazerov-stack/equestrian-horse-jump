@@ -267,7 +267,9 @@ function growth():Plant[]{
  // Stone pines over the drive and the car park, as wide as they are high.
  for(const [x,z,h] of [[15,-83,14.5],[6.5,-96,16],[-4.5,-75.5,11.5],[-28,-85,15.5],[-20,-99,14.5],[-59,-52,13.5],[-43,-51,11.5],[28,-92,12.5],[-40,-92,13],[37,-104,15]] as const)out.push({kind:'pine',name:'grove'+floor(3*r(x,1)),x,y:0,z,w:h*(1.02+.16*r(x,2)),h,yaw:x*1.3,tint:.92+.2*r(x,3)})
  // Poplars in one row along the lane, old ones and a few that were put in later.
- for(let i=0;i<13;i++){const x=-39.4+.7*(r(i,4)-.5),z=17.5+3.05*i+.8*(r(i,5)-.5),h=11.5+4.8*r(i,6);out.push({kind:'olive',name:i%3?'birch1+':'birch2+',x,y:0,z,w:h*(.30+.08*r(i,7)),h,yaw:i*2.1,tint:.92+.22*r(i,8)})}
+ for(let i=0;i<13;i++){const x=-39.4+.7*(r(i,4)-.5),z=17.5+3.05*i+.8*(r(i,5)-.5),h=11.5+4.8*r(i,6);out.push({kind:'olive',name:'poplar'+[1,0,2,1,2][i%5]+'+',x,y:0,z,w:h*(.40+.10*r(i,7)),h,yaw:i*2.1,tint:.92+.22*r(i,8)})}
+ // Holm oaks along the Diagonal, between the houses of the guests and the covered stand: one sees the towers over them, not under them.
+ for(let i=0;i<11;i++){const h=9.5+4.5*r(i,20),u=i/10;out.push({kind:'olive',name:i%4?'oak'+(1+i%2)+'+':'maple1+',x:30+44*u+3*r(i,21),y:0,z:-112+20*u+5*r(i,22),w:h*(.72+.2*r(i,23)),h,yaw:i*2.7,tint:.66+.22*r(i,24)})}
  // Date palms at the pool and beside the gate.
  for(const [x,z,h] of [[56,-52,13],[72.5,-32,14],[74,-14,12.5],[70,-6,13.5],[73,-24,11.5],[64,32,12],[-42.5,1,12.5],[-41,-4,10.5],[60,-68,13]] as const)out.push({kind:'palm',name:'palm'+(floor(2*r(x,9))),x,y:0,z,w:h*.44,h,yaw:x,tint:.86+.2*r(x,10)})
  // The park beyond the grandstand, dark, with cypresses in it.
