@@ -41,7 +41,7 @@ function judges(s:Stage,b:Body,q:Signs){
  for(const [z,e] of [[65.75,66.95]] as const){b.quad(F,[x1+.012,2.2,e+.05],[x1+.012,2.2,z-.05],[x1+.012,3.2,z-.05],[x1+.012,3.2,e+.05]);for(const [u,v] of [[e,(z+e)/2+.03],[(z+e)/2-.03,z]] as const)b.quad(glass,[x1+.03,2.25,u],[x1+.03,2.25,v],[x1+.03,3.15,v],[x1+.03,3.15,u])}
  b.slab(paint('steel',0x3a4348),8.0,1.05+1.03,Z-.02,.92,2.05,.05,'k');for(const [x,y,z] of [[8,3.5,Z-.12],[6.9,3.35,Z-.12],[x1+.1,3.5,66.3]] as const)b.slab(paint('steel',0x2a2c2e),x,y,z,.16,.12,.2,'')
  b.quad(paint('concrete',0xd9d5c9),[x1,1.02,Z],[9.3,1.02,Z],[9.3,1.02,65.3],[x1,1.02,65.3]);b.quad(W,[9.3,-.05,65.3],[x1,-.05,65.3],[x1,1.02,65.3],[9.3,1.02,65.3]);b.quad(W,[9.3,-.05,Z],[9.3,-.05,65.3],[9.3,1.02,65.3],[9.3,1.02,Z]);b.quad(W,[X2,-.05,Z],[9.3,-.05,Z],[9.3,1.02,Z],[X2,1.02,Z])
- for(let i=0;i<6;i++)b.slab(paint('concrete',i%2?0xd3cfc2:0xdcd8cc),9.3+.15+.3*i,(1.02-.17*(i+1))/2,66.3,.3,1.02-.17*(i+1),1.9,'b')
+ for(let i=0;i<5;i++)b.slab(paint('concrete',i%2?0xd3cfc2:0xdcd8cc),9.3+.15+.3*i,(1.02-.17*(i+1))/2,66.3,.3,1.02-.17*(i+1),1.9,'b')
  const bars=(pts:readonly P3[],h=1)=>{for(const f of [1,.55]){b.pipe(rail,pts.map(p=>[p[0],p[1]+h*f,p[2]] as P3),.022,low?3:5)}for(const p of pts)b.pipe(rail,[p,[p[0],p[1]+h,p[2]]],.02,low?3:5)};bars([[x1+.1,1.02,65.36],[7.8,1.02,65.36],[9.25,1.02,65.36],[11.05,0,65.36]]);bars([[9.25,1.02,67.2],[11.05,0,67.2]])
  bars([[X3,4.62,Z+.06],[X2-.06,4.62,Z+.06],[X2-.06,4.62,ZB-.06],[X3,4.62,ZB-.06]])
  // ---- the bridge that brings the jury from the square to the upper floor

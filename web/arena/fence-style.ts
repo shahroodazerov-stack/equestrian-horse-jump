@@ -201,43 +201,13 @@ function designToday(c:Course,g:Gate):Design|undefined{
   const own=laid(c,site).get(g)??0,p=lorry[own],level=g.h-(g.l?.11:0)
   return {site,v:kinds.indexOf(p.kind),name:nameOf(site,p.kind),num:g.num,part:g.part,wing:'S',make:g.num+own,own,kind:p.kind,level,...hangReal(p,level)}
  }
- if(!site&&g!==c.g.find(a=>a.k===1))return
- if(!site)return {site,v:0,name:identity(0).fence,num:g.num,part:g.part,kind:'sign',wing:'S',make:0,...shape(0,'sign',g.h,g.l,1)}
  const first=c.g.find(a=>a.k===1)!,own=unload(c,site).get(g.num)??{kind:'poles' as Kind,wing:'o' as Wing,make:0,hue:0},level=g.h-(g.l?.11:0)
  let kind=own.kind;if(g.part===2&&!(g.num===first.num&&g.part===first.part)){const k=cousin[kind];if(k&&able(k,g.l,level))kind=k}
  if(!able(kind,g.l,level))kind='poles'
  return {site,v:kinds.indexOf(kind),name:nameOf(site,kind),num:g.num,part:g.part,wing:own.wing,make:own.make,hue:own.hue,kind,...shape(site,kind,g.h,g.l,g.num,g.part)}
 }
 export const space=(h:number,l:number,v:number)=>shape(0,kinds[v]??'sign',h,l)
-// Only Athens wears these: it was built first and has a design for almost every
-// fence. The other rings have three of their own each, see arena/fences.ts.
-function standard(c:Course,g:Gate){
- if(g.k!==1||c.mode===2||c.circuit?.site)return ''
- if(c.id==='school'&&g.num===2&&g.l)return 'anthemion'
- if(g.part&&g.num!==1&&c.id!=='school'&&g.num===c.g.find(a=>a.part===1&&a.num!==1&&a.k===1)?.num)return 'ionic'
- if(g.num===11&&!g.part&&!g.l&&g.h>=1.15)return 'courtyard'
- if(g.num===8&&!g.part&&!g.l&&g.h>=1.29&&g.style===3)return 'aqueduct'
- if(g.num===9&&!g.part&&g.h>=1.12)return 'meander'
- if(g.style===6&&!g.part&&g.num===c.g.find(a=>a.k===1&&a.style===6&&!a.part&&a.h>=1.1&&a.num>2&&a.num!==9)?.num)return 'pegasus'
- if(g.style===4&&g.l>=1&&!g.part&&g.num>=6&&
-    !c.g.some(a=>a.k===1&&a.style===4&&a.l>=1&&!a.part&&a.num>g.num))return 'span'
- if(g.style===5&&!g.part&&!g.l&&g.h>=1.1&&g.num>1&&
-    g.num===c.g.find(a=>a.k===1&&a.style===5&&!a.part&&!a.l&&a.h>=1.1&&a.num>1&&a.num!==9&&a.num!==11)?.num)return 'caique'
- if(g.style===0)return 'drachma'
- if(g.style===2)return 'lattice'
- return g.style===1?'athens':''
-}
-
-// Use the last undecorated tall vertical in these two colour families.
-// Keep original combination wings and the earlier named designs.
-export function wingStyle(c:Course,g:Gate){
- const own=design(c,g);if(own)return own.name
- const style=standard(c,g)
- if(style||c.mode===2||c.circuit?.site)return style
- if(g.k===1&&g.num>1&&!g.part&&g.l>=1&&g.h>=1.05)return 'pergola'
- const single=(a:Gate)=>a.k===1&&a.num>1&&!a.l&&!a.part&&a.h>=1.1&&(a.style===3||a.style===6)
- return single(g)&&!c.g.some(a=>a.num>g.num&&single(a)&&!standard(c,a))?'island':''
-}
+export const wingStyle=(c:Course,g:Gate)=>design(c,g)?.name??''
 
 // A plank or a gate that hangs in flat cups under the poles of the front plane and falls
 // like them. `y` is its middle; metres and kilograms. Oak of 25 mm and 20 cm height weighs
@@ -249,9 +219,5 @@ export type Poles={front:number,back:number,room:number,hung?:Hung[]}
 export function polesAt(c:Course,g:Gate):Poles{
  const row=stood.get(g);if(row)return polesOf(row)
  if(risingHere(c,g))return {...risingPoles(g.h),hung:[]}
- const own=design(c,g);if(own)return {front:own.rails,back:g.l?1:0,room:own.room,hung:own.hung}
- const style=wingStyle(c,g);if(style==='aqueduct')return {front:1,back:0,room:Math.max(0,g.h-.16)}
- const wave=(style==='athens'||style==='ionic')&&g.h-(g.l?.11:0)>.9
- const count=(j:number)=>[0,1,2].filter(b=>!(b&&(style==='anthemion'&&(j||b===2)||style==='courtyard'||style==='caique')||!j&&b===2&&(wave||style==='lattice'||style==='meander'))).length
- return {front:count(0),back:g.l?count(1):0,room:0}
+ const own=design(c,g);return own?{front:own.rails,back:g.l?1:0,room:own.room,hung:own.hung}:{front:3,back:g.l?3:0,room:0}
 }

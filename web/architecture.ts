@@ -1,4 +1,3 @@
-import {sow} from './flora'
 import {standardArms} from './standards'
 import {luminaires,hallRoof} from './palexpo'
 import {palaisGlass,vaultGlass} from './glass-roof'
@@ -6,154 +5,12 @@ import {cross,nave} from './arena/palais-form'
 import {forge,roofIron} from './arena/palais-iron'
 import {lunette,palaisArcade} from './grand-palais'
 import {passage,wayIn} from './passage'
-import {glazing,pane} from './glazing'
-import {pressLip} from './arena-light'
+import {glazing} from './glazing'
 import * as T from 'three'
 import {stops} from '../content/circuit'
-import {V,group,box,bake,rod,rand,mesh} from './mesh'
-const {sin,cos,PI,abs}=Math
-const ivory=0xede9d9,stone=0xc5bba3,ink=0x222e36,windowBlue=0x365161,pearl=0xf8f7ed
-
-// Spans use local x along the rail and negative z away from the track.
-function span(g:T.Object3D,col:number,x:number,y:number,u:number,v:number,z:number,t:number,depth:number){
- box(g,col,(x+u)/2,(y+v)/2,z,Math.hypot(u-x,v-y)+.03,t,depth).rotation.z=Math.atan2(v-y,u-x)
-}
-function palms(st:T.Group,w:number){
- for(const x of [-w+3,-w+6.2,w-3,w-6.2])sow(st,'cane',V(x,0,-.99),x,abs(x)>w-4?1.16:.98,['white','white'])
-}
-// Two occupied levels on top of the east bank. The first row of legs
-// starts behind the last row of seats at z=-15, then rakes over the crowd.
-// The open long side has two short tiers divided by a central stair.
-// The last riser meets the raised landing at the commentator's door.
-function commentary(st:T.Group,x:number,night:boolean){
- const g=group(st,x,0,0),blue=0x1466a4,light=0x499ac9,steel=0xbecad4
- const floor=1.59+10*.386
- for(let j=0;j<20;j++){
-  const y=1.59+j*.193,z=-3.79-j*.42
-  if(j%2)box(g,0xb7b5ab,0,y-.102,z,1.93,.204,.42)
-  box(g,0xd7d3c4,0,y+.012,z,1.93,.024,.42)
-  box(g,0x35454f,0,y+.027,z+.164,1.94,.009,.076)
- }
- for(const side of [-1,1]){
-  const u=.92*side
-  for(let i=0;i<=10;i+=2){
-   const y=1.59+i*.386,z=-3.69-i*.84
-   rod(g,steel,V(u,y-.14,z),V(u,y+.98,z),.036,.036,6)
-  }
-  rod(g,pearl,V(u,2.57,-3.69),V(u,floor+.98,-12.09),.043,.043,8)
- }
- // Solid core behind the stairs. Set the glazing back in the fascia.
- box(g,blue,0,floor/2,-13.64,10.46,floor,3.12)
- box(g,0x1d3957,0,floor-.09,-13.69,10.48,.19,3.42)
- box(g,ivory,0,floor,-12.032,10.46,.12,.126)
- box(g,blue,0,floor+1.72,-14.14,9.92,3.44,2.41)
- box(g,0x133253,0,floor+2.07,-12.93,9.7,1.99,.2)
- for(const d of [-1,1]){
-  pane(g,windowBlue,2.798*d,floor+2.02,-12.79,3.9,1.71,.114)
-  box(g,light,2.84*d,floor+.68,-12.84,4.11,.9,.31)
-  for(let i=0;i<4;i++){
-   const u=d*(.832+i*1.305)
-   box(g,steel,u,floor+2.02,-12.669,.061,1.814,.099)
-   box(g,pearl,u,floor+.53,-12.131,.052,.91,.061)
-  }
-  box(g,ivory,d*2.8,floor+.996,-12.131,4.006,.053,.071)
-  box(g,blue,d*4.91,floor+1.755,-12.95,.31,3.46,.94)
-  box(g,steel,d*.639,floor+1.16,-12.68,.069,2.29,.057)
- }
- box(g,ink,0,floor+1.19,-12.766,1.32,2.29,.13)
- pane(g,windowBlue,0,floor+1.62,-12.689,1.17,1.31,.076)
- box(g,steel,.418,floor+1.076,-12.599,.23,.047,.084)
- box(g,ink,0,floor+3.18,-13.65,10.09,.19,3.77)
- box(g,pearl,0,floor+3.33,-13.58,10.36,.18,3.98)
- box(g,blue,0,floor+3.431,-11.595,10.38,.35,.14)
- box(g,0x8ec8e0,0,floor+3.635,-11.595,10.39,.058,.146)
- for(const u of [-3.91,-1.86,1.86,3.91])
-  box(g,night?0xffce7b:0xaeb7b9,u,floor+3.066,-12.06,1.06,.053,.26)
-}
-
-// Draped over the upper rail. A few deep vertical folds interrupt
-// the straight balcony edge. The colours share the architecture batch.
-function drape(g:T.Group,x:number,y:number,stripes:number[],vertical=false){
- const points:number[]=[],indices:number[]=[],colors:number[]=[]
- const bands=stripes.length
- for(let b=0;b<bands;b++){
-  const cols=vertical?5:15,rows=vertical?5:2
-  const dye=new T.Color(stripes[b])
-  for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
-   const u=vertical?(i/cols+b)/bands:i/cols
-   const v=vertical?j/rows:(j/rows+b)/bands
-   const fold=sin(31*u+.7*v+x)+.6*cos(18*u-2*v)
-   const depth=.076*fold*(.21+v)
-   const k=points.length/3
-   points.push(x+2.84*(u-.5),y-1.72*v-.12*sin(PI*u)+.045*v*fold,-15.52+depth-.17*v)
-   dye.clone().multiplyScalar(.86+.089*fold).toArray(colors,colors.length)
-   if(j&&i)indices.push(k-cols-2,k-1,k,k,k-cols-1,k-cols-2)
-  }
- }
- const cloth=new T.BufferGeometry()
- cloth.setAttribute('position',new T.Float32BufferAttribute(points,3))
- cloth.setAttribute('color',new T.Float32BufferAttribute(colors,3))
- cloth.setIndex(indices);cloth.computeVertexNormals()
- cloth.userData.preserveTint=true
- mesh(g,cloth,pearl)
- for(const end of [-1,1])box(g,ink,x+end*1.35,y,-15.805,.065,.084,.63)
-}
-
-function pavilion(st:T.Group){
- const g=group(st,pressLip.centre,0,0)
- const w=28
- const guests=rand(97771)
- const blue=0x2662b1,red=0xd82f33
- drape(g,-26,12.25,[red,pearl,blue])
- drape(g,-18,12.25,[0x19975c,pearl,red],true)
- drape(g,14,12.25,[blue,pearl,red],true)
- drape(g,22,12.25,[ink,red,0xffc540])
- box(g,0x2b3a48,0,10.8,-24.8,2*w,8.6,6)
- for(const floor of [7.1,11.18]){
-  box(g,0x455768,0,floor-.17,-19.12,56.6,.36,6.29)
-  box(g,pearl,0,floor-.1,-15.96,56.68,.37,.19)
-  box(g,0x819aa9,0,floor+.43,-16.03,56.6,.93,.12)
-  box(g,pearl,0,floor+.96,-15.97,56.6,.081,.11)
-  box(g,ink,0,floor-.325,-15.92,56.63,.103,.27)
-  box(g,pearl,0,floor+.86,-15.85,56.6,.059,.15)
-  for(let i=-w;i<=w;i+=2)box(g,ivory,i,floor+.5,-15.91,.069,.96,.12)
-  for(let i=0;i<14;i++){
-   const x=-w+2+i*4
-   pane(g,i%3?0x557385:0x3d5261,x,floor+1.7,-21.69,3.85,3.12,.19)
-   box(g,ivory,x,floor+2.48,-21.52,3.85,.073,.11)
-   box(g,pearl,x,floor+1.69,-21.51,.082,3.14,.13)
-   box(g,ivory,x-1.95,floor+1.99,-17.97,.28,4,.39)
-   const panel=floor>9?i>2&&i<10:i%4===2
-   if(panel){
-    box(g,pearl,x,floor+.43,-15.87,3.96,1.34,.15)
-    box(g,0xb3ada2,x,floor-.137,-15.77,3.96,.055,.1)
-    for(const j of [-1,1])box(g,ivory,x+j*1.51,floor+.44,-15.76,.075,1.29,.16)
-   }
-   // The canopy shades the deeper end of the commentary booths.
-   box(g,0x707881,x,floor+3.47,-19.15,3.95,.22,5.12)
-   box(g,pearl,x,floor+3.46,-16.52,3.95,.22,.23)
-   if(i%3!==1)box(g,0xaca993,x,floor+2.86,-21.25,3.82,.43+guests()*.62,.15)
-   // Press desks with dark monitor backs and individual support feet.
-   box(g,0x786655,x,floor+.86,-17.16,3.56,.14,.83)
-   for(const j of [-1,1]){
-    if(guests()<.78){
-     const u=x+j*.84+.32*guests()-.16
-     const h=floor+1.05+guests()*.18
-     const jacket=[0x2c495a,0xd1d9d9,0x8e463c,0x506f9a,pearl][Math.floor(5*guests())]
-     const skin=[0xb57658,0xbd947a,0x84503d][Math.floor(3*guests())]
-     rod(g,jacket,V(u,floor+.56,-17.94),V(u,h,-17.75),.214,.261,6)
-     rod(g,skin,V(u,h+.022,-17.74),V(u,h+.319,-17.7),.098,.145,6)
-     rod(g,guests()<.67?ink:0x825d39,V(u,h+.247,-17.72),V(u,h+.356,-17.72),.153,.109,6)
-    }
-    box(g,ink,x+j*1.42,floor+.41,-17.15,.09,.82,.62)
-    box(g,0x283139,x+j*.87,floor+1.21,-17.13,.68,.5,.12).rotation.x=.16
-   }
-  }
- }
- // The roof above and its fins belong to the stand. See tribunes.ts.
- for(const x of [-28.2,28.2])box(g,pearl,x,11,-19.3,.34,8.1,6.2)
- box(g,pearl,0,14.95,-18.9,56.7,.3,6.6)
-}
+import {group,box,bake,mesh} from './mesh'
+const {sin,cos,PI}=Math
+const stone=0xc5bba3,ink=0x222e36
 
 function winterGarden(root:T.Group,glass:boolean,low:boolean){
  const panes=group(root)
@@ -190,13 +47,7 @@ export function architecture(sc:T.Scene,site:number,night:boolean,entry=-30,low=
   const long=!!(side%2),w=long?60:45,d=long?45:60,a=side*PI/2
   const g=group(root,-d*sin(a),0,-d*cos(a));g.rotation.y=a
   // In the open the forecourt of the place stands here: web/arena/forecourt.ts.
-  if(scene==='athens'){
-   if(side===3){
-    pavilion(g)
-    for(const x of [-42,42])commentary(g,x,night)
-   }
-   if(long)palms(g,w)
-  }else if(glass){
+  if(glass){
    palaisArcade(root,side,low)
   }else if(hall)standardArms(g,side)
   if(side===2)glass||hall?passage(g,entry,trim,gold,['iron','villa','royal','alpine'].includes(scene)):wayIn(g,entry,site)

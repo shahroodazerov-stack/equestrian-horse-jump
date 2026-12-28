@@ -4,7 +4,7 @@ import {dates} from './dates'
 import {salons} from './salon'
 import {standards} from './standards'
 import {parade,printFlag} from './home-colours'
-import {arenaLight,pavilionShadow,seatLight,terraceLight} from './arena-light'
+import {terraceLight} from './arena-light'
 import {daylightAxis} from './mast'
 import {courted} from './arena/forecourt'
 import {collectingRing} from './collecting-ring'
@@ -21,9 +21,8 @@ import {hedgerow} from './village'
 import {gated,gateway,poles as gatePoles} from './arena/gates'
 import {bandOf,bands,boardCoat} from './arena/show-boards'
 import {ageOf} from './arena/wear'
-import {stairCut,plantedSoil,thatch} from './bank'
+import {stairCut,thatch} from './bank'
 import {photographField} from './ground-scan'
-import {garden} from './park'
 import {walkway} from './walkway'
 import {noise} from './weather'
 import {scoreOffset} from './timing'
@@ -208,12 +207,12 @@ export function hangingFold(u:number,v:number,phase:number,time:number){
  return {y:2.546-v*fall+.012*v*pleat+.026*curl,
   z:-3.189+v*(.032+.019*pleat)+.068*curl}
 }
-function railFlags(sc:T.Scene,atlas:T.Texture,night:boolean,low:boolean,sun:T.Vector3){
+function railFlags(sc:T.Scene,atlas:T.Texture,night:boolean,low:boolean){
  const cols=low?12:24,rows=low?3:6
  const g=new T.BufferGeometry(),tri:number[]=[],uv:number[]=[],tint:number[]=[]
  const p=new T.BufferAttribute(new Float32Array(railParties.length*(cols+1)*(rows+3)*3),3)
  for(const [side,x,band] of railParties){
-  const light=night?terraceLight(side,x,0):seatLight('athens',side,x,0,sun,false)
+  const light=night?terraceLight(side,x,0):1
   for(let j=-2;j<=rows;j++)for(let i=0;i<=cols;i++){
    const k=uv.length/2
    uv.push(...flagUV(band,i/cols,j<0?1:.998*(1-j/rows)))
@@ -324,8 +323,6 @@ function fabric(sc:T.Scene,course:Course,panels:Piece[],flags:boolean,low:boolea
   const tone=new Float32Array(p.count*3);let t=0
   for(const {use=.5,lot=.5} of panels)for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){const u=i/cols,k=lot<.45?.93+.16*Math.max(0,1-(use<.5?u:1-u)*2.4):.95+.06*use;tone.set([k,k*(1-.012*lot),k*(1-.03*lot)],3*t++)}
   g.setAttribute('color',new T.BufferAttribute(tone,3));m.material.vertexColors=true
-  // The tied panels move only a few centimetres between their pins.
-  if(!course.circuit?.site&&!course.night)shadeBoundary(g)
  }
  g.computeBoundingSphere();g.boundingSphere!.radius+=.6
  return pose
@@ -341,7 +338,7 @@ export function courtFlags(sc:T.Scene,course:Course,low:boolean,posts:T.Vector3[
 
 // A low berm rises behind the open bleachers. Its return at each corner
 // hides the underside of the end bays. The northern mast sits on a plinth.
-export function earth(st:T.Group,a:number,b:number,cap:number,low:boolean,grass:T.Texture,steps=false,soil?:ReturnType<typeof plantedSoil>){
+export function earth(st:T.Group,a:number,b:number,cap:number,low:boolean,grass:T.Texture,steps=false){
  const r=rand(987+Math.round(b*10)),n=Math.ceil((b-a)/(low?1.55:.88))
  const cover=noise(7241+Math.round(b*10))
  const shape=[[2.9,-.025],[4,.43],[9,cap*.51],[15.7,cap],[20.5,cap],[27,-.05]]
@@ -368,42 +365,13 @@ export function earth(st:T.Group,a:number,b:number,cap:number,low:boolean,grass:
  geo.setAttribute('position',new T.Float32BufferAttribute(p,3));geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
  geo.setIndex(indices)
- if(soil)soil(st,geo)
- else geo.computeVertexNormals()
+ geo.computeVertexNormals()
  const m=mesh(st,geo,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,map:grass}))
  photographField(m.material as T.MeshLambertMaterial,false,true)
  m.castShadow=false;m.receiveShadow=true;m.name='Grass bank'
 }
 
-// The positive X rail in Athens crosses both ends of the canopy.
-// Insert sections only near its two edges. Shift each interior section
-// along the sun ray so the shade travels continuously over the top.
-const roof=arenaLight(0,false),ray=daylightAxis(0)
-export function railOcclusion(x:number,y:number,z:number){
- if(x<44.9||y>1.76||Math.abs(z)>51)return 0
- const light=roof(x-y*ray.x/ray.y,z-y*ray.z/ray.y)
- return (1-light)/.51
-}
-function roofCuts(span:number){
- const {start,end,along}=pavilionShadow
- return [-span/2,start-along,start,start+along,end-along,end,end+along,span/2]
-}
-function alignCuts(g:T.BufferGeometry,span:number,cuts:number[],level:number){
- const p=g.attributes.position
- for(let i=0;i<p.count;i++){
-  const j=Math.round((p.getX(i)/span+.5)*(cuts.length-1))
-  const y=p.getY(i)+level
-  p.setX(i,cuts[j]+(j>0&&j<cuts.length-1?y*ray.z/ray.y:0))
- }
- return g
-}
-export function railBoard(span:number,height:number,depth:number,level:number){
- const cuts=roofCuts(span)
- return alignCuts(new T.BoxGeometry(span,height,depth,cuts.length-1),span,cuts,level)
-}
-// Painted round tubes keep the three existing heights and the shadow
-// footprint. Split the canopy edge at the same light-space cuts as the
-// apron. A darker underside picks up less light from the court.
+// Painted round tubes. A darker underside picks up less light from the court.
 function enamel(g:T.BufferGeometry,tone:(y:number)=>number){
  const {position:p}=g.attributes,base=new T.Color(0xfffce9)
  const colour=new T.BufferAttribute(new Float32Array(3*p.count),3)
@@ -416,11 +384,9 @@ function enamel(g:T.BufferGeometry,tone:(y:number)=>number){
  g.userData.preserveTint=true
  return g
 }
-export function fieldTube(span:number,level:number,roofEdge:boolean,low:boolean){
- const cuts=roofEdge?roofCuts(span):[-span/2,span/2]
- const g=new T.CylinderGeometry(.047,.047,span,low?8:12,cuts.length-1)
+export function fieldTube(span:number,low:boolean){
+ const g=new T.CylinderGeometry(.047,.047,span,low?8:12)
  g.rotateZ(-PI/2);g.scale(1,1,.044/.047)
- alignCuts(g,span,cuts,level)
  return enamel(g,y=>.36+.29*y/.047+.34*(y/.047)**2)
 }
 // Two tubes, at the knee and at the breast of a horse.
@@ -435,14 +401,6 @@ export function fieldPost(low:boolean){
  const cap=enamel(new T.SphereGeometry(.101,n,low?5:7),y=>.69+2.7*y)
  return {shaft,lip,cap}
 }
-function shadeBoundary(g:T.BufferGeometry){
- const occlusion=railOcclusion
- const {position:p,color:c}=g.attributes
- for(let i=0;i<p.count;i++){
-  const k=occlusion(p.getX(i),p.getY(i),p.getZ(i))
-  if(k)c.setXYZ(i,c.getX(i)*(1-.68*k),c.getY(i)*(1-.586*k),c.getZ(i)*(1-.42*k))
- }
-}
 
 export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,guests:Patron[]=[],chairs:number[][]=[],bays?:Bay[]){
  const floor=floorOf(course)
@@ -453,7 +411,6 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
  const indoor=room==='hall'||room==='glass'
  const entry=entryOf(course),athens=!course.circuit?.site,made=stock(course.circuit?.site??0),skirt=course.circuit?.site===5?0x0d131b:0x485361,hedges:number[][]=[]
  if(indoor)salons(sc,enclosure(2,entry,floor),room==='glass',low,guests)
- const soil=athens?plantedSoil(garden(0)):undefined
  const grass=indoor?undefined:canvasTexture(256,256,ctx=>{
   if(athens){
    const image=ctx.createImageData(256,256)
@@ -479,8 +436,7 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
   for(const {start,finish,count,pitch,posts} of enclosure(side,entry,floor)){
    const span=finish-start,x=(start+finish)*.5
    const board=(color:number,y:number,z:number,h:number,t:number)=>{
-    if(athens&&side===3&&!course.night)mesh(root,railBoard(span,h,t,y),color,x,y,z)
-    else if(room==='cable'&&!course.night&&side!==3){
+    if(room==='cable'&&!course.night&&side!==3){
      // Short segments keep the cable bands from smearing over the
      // full span. Only the last 12 m of the end rails can be shaded.
      const cuts=side===1?span:side===0?Math.min(span,Math.max(0,-33-start)):Math.min(span,Math.max(0,finish-33))
@@ -501,7 +457,7 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
    if(!athens)board(0x626461,-.001,-.16,.024,.28)
    if(!low)laneThings((c_,x,y,z,w,h,d_,rz=0)=>{box(root,c_,x,y,z,w,h,d_).rotation.z=rz},course.circuit?.site??0,side,start,finish)
    // The rail of every other place is one mesh for the whole ring (web/arena/ringside.ts).
-   if(athens)for(const y of athensRail)mesh(root,fieldTube(span,y,side===3&&!course.night,low),white,x,y,-.1)
+   if(athens)for(const y of athensRail)mesh(root,fieldTube(span,low),white,x,y,-.1)
    if(post)for(let i=0;i<=posts;i++){
     const u=start+span*i/posts
     mesh(root,post.shaft,white,u,fitting.shaft,-.173)
@@ -543,15 +499,15 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
   const kit=built?flagFeet(built,side):own.place&&!athens?footing(own.sides?.[side].roof as Roof):undefined,crest=kit?.y??6.96,poleZ=kit?.z??-15.62
   if(!grass)continue
   if(athens&&side===0){
-   earth(green,-w-15.7,-40.3,crest,low,grass,false,soil)
-   earth(green,-33.7,w+15.7,crest,low,grass,true,soil)
+   earth(green,-w-15.7,-40.3,crest,low,grass)
+   earth(green,-33.7,w+15.7,crest,low,grass,true)
    box(root,shadow,-37,3.44,-13,6.71,6.93,6.7)
-  }else if(built==='iron')earth(green,-w-3,w+3,6.96,low,grass,false,soil)
+  }else if(built==='iron')earth(green,-w-3,w+3,6.96,low,grass)
   else if(built){
    const m={sc,at:root,w,side,low,night:!!course.night,trim:own.trim,gold:own.gold,seat:own.seat,site:course.circuit?.site??0,guests,chairs,bays}
    grandstand(built,m)
   }else if(own.place&&!athens)tribune(sc,root,w,own.sides?.[side].roof as Roof,own.trim,own.gold,low,(course.circuit?.site??0),guests)
-  else earth(green,-w-15.7,w+15.7,crest,low,grass,false,soil)
+  else earth(green,-w-15.7,w+15.7,crest,low,grass)
   if(takes.rows&&owns(own,side)){
    const m={sc,at:root,w,side,low,night:!!course.night,trim:own.trim,gold:own.gold,seat:own.seat,site:course.circuit?.site??0,guests,chairs,bays}
    lowerRows(m,built?canopies[built]?.(m,Math.floor(w/5.25)*5.25):cover(own.sides?.[side].roof as Roof,Math.floor(w/5.25)*5.25))
@@ -616,10 +572,9 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
  bake(solid,true,low?0:80)
  if(hedges.length)hedgerow(land,hedges,low)
  // The spatial batches share one set of vertex attributes.
- if(athens&&!course.night)shadeBoundary((solid.children[0] as T.Mesh).geometry)
  for(const o of solid.children)if(o instanceof T.Mesh){o.castShadow=false;o.receiveShadow=false}
  const atlas=indoor?undefined:colours(stops[course.circuit?.site??0].flag??room)
- const rail=athens&&atlas?railFlags(sc,atlas.map!,course.night,low,sun):undefined
+ const rail=athens&&atlas?railFlags(sc,atlas.map!,course.night,low):undefined
  const fly=atlas?fabric(sc,course,flags,true,low,atlas):undefined,drape=fabric(sc,course,cloths,false,low)
  // The straps move just a few centimetres. Sample them at 24 Hz even
  // on faster machines, using the absolute tick so a seek restores the pose.

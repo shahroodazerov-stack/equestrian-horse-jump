@@ -32,7 +32,7 @@ const cane=(k:Craft,x:number,y:number,z:number,r:number,m:Mat,n:Mat)=>{let h=.05
 const leaf=painted(0x2f8f3a,{rough:.34}),node=painted(0xb9d27a,{rough:.4}),deep=painted(0x1f6b2e)
 const bamboo=({k,H,left}:Side)=>{
  const h=left?[H+.10,H*.62,H*.47,H*.53,H*.30]:[H+.10,H*.72,H*.55,H*.40,H*.44]
- h.forEach((y,i)=>cane(k,.145+i*.115+(i>2?.02:0),y,i%2?-.045:.012,.047-.002*i,leaf,node));k.box(deep,.44,.035,0,.86,.05,.44,{b:.012});k.cut(leaf,[[.0,.0],[.88,0],[.80,.10],[.60,.075],[.44,.13],[.22,.085],[.05,.12]],.222,.018);k.cut(leaf,[[.0,.0],[.88,0],[.82,.09],[.52,.12],[.30,.08],[.05,.11]],-.222,.018)
+ h.forEach((y,i)=>cane(k,.145+i*.115+(i>2?.02:0),y,i%2?-.045:.012,.047-.002*i,leaf,node));k.box(deep,.455,.035,0,.83,.05,.44,{b:.012});k.cut(leaf,[[.035,.0],[.88,0],[.80,.10],[.60,.075],[.44,.13],[.22,.085],[.06,.12]],.222,.018);k.cut(leaf,[[.035,.0],[.88,0],[.82,.09],[.52,.12],[.30,.08],[.06,.11]],-.222,.018)
 }
 // A pier of the parapet and a lamp post of cast iron behind it, painted to look like bronze.
 const bronze=painted(0x6d8478,{rough:.5,wear:.6})
