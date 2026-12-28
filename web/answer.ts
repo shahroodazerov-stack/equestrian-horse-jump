@@ -66,7 +66,7 @@ function bird(){
 }
 // Gulls by the sea, swallows inland, turning high over the ring all day.
 function circling(sc:T.Scene,c:Course,low:boolean,light:number){
- const place=stops[c.circuit?.site??0].place??'',gulls=['monaco','miami','ramatuelle','cascais','falsterbo','labaule','sydney','newyork','rio','rotterdam'].includes(place),n=low?3:gulls?7:6,r=rand(9907),g=bird(),path=new Float32Array(4*n),own=new Float32Array(4*n)
+ const place=stops[c.circuit?.site??0].place??'',gulls=['monaco','miami','ramatuelle','cascais','falsterbo','labaule','newyork','rio','rotterdam'].includes(place),n=realCourse(c)?place==='alula'?2:gulls?4:6:low?6:gulls?13:18,r=rand(9907),g=bird(),path=new Float32Array(4*n),own=new Float32Array(4*n)
  for(let i=0;i<n;i++){path.set([-46+92*r(),-70+95*r(),gulls?11+20*r():7+17*r(),gulls?17+22*r():9+17*r()],4*i);own.set([r()*6.28,(r()<.3?-1:1)*(gulls?6.5+2*r():9+4*r()),r(),gulls?1.35+.35*r():.62+.12*r()],4*i)}
  g.setAttribute('path',new T.InstancedBufferAttribute(path,4));g.setAttribute('own',new T.InstancedBufferAttribute(own,4));g.instanceCount=n
  const time={value:0},m=new T.ShaderMaterial({name:'Circling birds',side:T.DoubleSide,uniforms:{time,light:{value:light}},vertexShader:`attribute float wing;attribute vec4 path,own;uniform float time;varying vec3 at_,tone_;

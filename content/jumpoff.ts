@@ -94,7 +94,7 @@ export function build(c:Course,keep:readonly number[],all=groups(c)):Course|unde
  // good as they are, and what is new was looked at on its own.
  // In forty metres the way has to come past the start and the finish again. They count only when it is their turn.
  const held=!!floorIn(c)?.outline&&!floorIn(c)?.keep&&!tight,hall=(floorIn(c)?.half??99)<20
- if(!fits(held?out:route,c)||!(small==='laid'?once(route,gates,1.4):once(route,hall&&!tight?gates:tight?g.filter(q=>q.k):held?g.slice(1):g,tight?.8:small||held?2.7:3.6)))return
+ if(!fits(held?out:route,c)||!(small==='laid'?once(route,gates,1.4):once(route,hall&&!tight?gates:tight?g.filter(q=>q.k):floorIn(c)?g.slice(1):g,tight?.8:small||held?2.7:3.6)))return
  const metres=length(route)
  return {...c,id:c.id+'j',mode:3,g,route,len:metres,limit:Math.ceil(metres*c.limit/c.len),question:small?choice(c,{g,route}):tip(c,gates,route)}
 }

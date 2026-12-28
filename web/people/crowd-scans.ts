@@ -178,6 +178,8 @@ function company(book:0|1,present:number[],stage:{value:T.DataTexture},slots:num
   for(const w of wearable){const o=things[i][w],n=o.limb.length,from=index.length;for(let k=0;k<n;k++){for(let e=0;e<3;e++){position[(v+k)*4+e]=Math.round(o.position[k*3+e]*unit);slope[(v+k)*4+e]=Math.round(o.slope[k*3+e]*127)}limb[(v+k)*4]=o.limb[k];pull[(v+k)*4]=255}tone.set(o.tone,v*4);for(const k of o.index)index.push(k+v);run.things[w]=[from*4,o.index.length];v+=n}
   runs.push(run)
  }
+ // Where a fold has come to a point the scan has no direction left. Such a corner looks up.
+ for(let k=0;k<v;k++)if(!slope[k*4]&&!slope[k*4+1]&&!slope[k*4+2])slope[k*4+1]=127
  const g=new T.BufferGeometry(),one=(a:T.TypedArray,step:number,items:number,normal:boolean)=>new T.InterleavedBufferAttribute(new T.InterleavedBuffer(a,step),items,0,normal)
  g.setAttribute('position',one(position,4,3,true));g.setAttribute('normal',one(slope,4,3,true));g.setAttribute('uv',new T.BufferAttribute(uv,2,true));g.setAttribute('limb',new T.BufferAttribute(limb,4));g.setAttribute('pull',new T.BufferAttribute(pull,4,true));g.setAttribute('tone',new T.BufferAttribute(tone,4,true));g.setIndex(new T.BufferAttribute(new Uint32Array(index),1))
  g.boundingSphere=new T.Sphere(new T.Vector3(),1e4);g.boundingBox=new T.Box3(new T.Vector3(-1e4,-1e4,-1e4),new T.Vector3(1e4,1e4,1e4))

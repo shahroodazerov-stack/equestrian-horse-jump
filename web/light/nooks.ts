@@ -12,6 +12,7 @@ import {openness} from '../people/crowd-light'
 import type {Guest} from '../people/crowd-parties'
 import {groundOf} from '../daylit'
 import {blockOf,bounced,bouncedShader,field,type Bounced} from '../engine/render/bounced'
+import {spotFor} from './places'
 import type {LampRig} from '../engine/render/lamps'
 import {onVenue} from '../venue/parts'
 import {lastLight,shade} from './contact'
@@ -31,7 +32,8 @@ const open={
  bouncedRing:{value:new T.Vector3()},  // from where the light over the ring comes, and how upright it is
  bouncedUp:{value:new T.Vector3()},bouncedTall:{value:new T.Vector3()}, // the same two for each colour
  nookEase:{value:1},                   // see `eased` below
- bouncedHigh:{value:0}                 // metres from the lowest layer to the highest. 0: nothing is known
+ bouncedHigh:{value:0},                // metres from the lowest layer to the highest. 0: nothing is known
+  nookUnder:{value:0}                   // how much deeper the shade under a roof is than the light alone says: `under` of the place (moods.ts)
 }
 const at=(i:number,n:number)=>(i-(n-1)/2)*step
 export function countSky(sc:T.Object3D){
@@ -48,10 +50,11 @@ export function countSky(sc:T.Object3D){
 // darkest most and leaves the open alone. web/light/feature.ts sets it from `mood.nook`.
 export const eased=open.nookEase
 export const nookShader='#define NOOKED_\n'+bouncedShader+`
- uniform sampler2D openSky;uniform vec4 openBox;uniform float nookEase;
+ uniform sampler2D openSky;uniform vec4 openBox;uniform float nookEase,nookUnder;
  vec3 nookOpen(vec3 p,vec3 n){
-  // Read a step in front of the surface: the points behind it know another room.
-  vec3 k=bouncedShare(p+n*1.2,n);if(nookEase<1.)k=pow(max(k,vec3(.004)),vec3(nookEase));
+  // Read a step in front of the surface: the points behind it know another room. A wall is read a little higher too: the boards before
+  // the rows of a stand are lower than the points are apart, and had a bright round spot wherever one of them looked over the edge.
+  vec3 k=bouncedShare(p+n*1.2+vec3(0.,.9*(1.-abs(n.y)),0.),n);k*=pow(clamp(dot(k,vec3(.2126,.7152,.0722)),.02,1.),nookUnder);if(nookEase<1.)k=pow(max(k,vec3(.004)),vec3(nookEase));
   // The foot of what stands in the ring.
   if(openBox.z>0.&&p.y<.8&&n.y<.7){
    vec2 a=(p.xz+n.xz*.10-openBox.xy)/openBox.zw;
@@ -61,7 +64,7 @@ export const nookShader='#define NOOKED_\n'+bouncedShader+`
   return k;
  }`
 const people=/public|Ring crew/i
-const never=/^(Competition surface|Pressed sand|Standing blades|Distant blades|Photographed sky)$/
+const never=/^(Competition surface|Run-off|Pressed sand|Standing blades|Distant blades|Photographed sky)$/
 const done=new WeakSet<T.Material>()
 export function nooked(m:T.Material,person:boolean){
  if(done.has(m)||!(m instanceof T.MeshStandardMaterial||m instanceof T.MeshLambertMaterial))return
@@ -85,8 +88,20 @@ function asCounted(data:Uint8Array):Bounced{
  for(let j=0;j<ny;j++){const y=Math.min(block.ny-1,Math.round((high*(j/(ny-1))**2+low-.4)/step));for(let i=0;i<nx*nz;i++){const k=4*(j*nx*nz+i);rows[k]=rows[k+1]=rows[k+2]=half[data[y*nx*nz+i]]}}
  return {map:blockOf(rows),high}
 }
+// The points are 2.4 metres apart, and the rows of a stand are closer together than that: a point between two rows is dark, the next one looks
+// over the edge and is light, so every board and every table had a chain of round spots. On the level each point takes a half of what
+// the eight round it have. Above and below it nothing changes: a roof keeps the sun out.
+function evened(map:T.Data3DTexture){
+ const d=map.image.data as unknown as Uint16Array,{nx,nz}=field,flat=T.DataUtils.fromHalfFloat,half=T.DataUtils.toHalfFloat,row=new Float32Array(4*nx*nz),mid=new Float32Array(4*nx*nz)
+ for(let j=0;j<map.image.depth;j++){
+  const o=4*nx*nz*j;for(let i=0;i<row.length;i++)row[i]=flat(d[o+i])
+  for(let k=0;k<nz;k++)for(let i=0;i<nx;i++)for(let q=0,a=4*(k*nx+i),l=i?4:0,r=i<nx-1?4:0;q<4;q++,a++)mid[a]=.25*row[a-l]+.5*row[a]+.25*row[a+r]
+  for(let k=0;k<nz;k++)for(let i=0;i<nx;i++)for(let q=0,a=4*(k*nx+i),l=k?4*nx:0,r=k<nz-1?4*nx:0;q<4;q++,a++)d[o+a]=half(.25*mid[a-l]+.5*mid[a]+.25*mid[a+r])
+ }
+ map.needsUpdate=true
+}
 onVenue('nooks',({scene,course,low,sun})=>{
- counted=undefined;open.bouncedHigh.value=0
+ counted=undefined;open.bouncedHigh.value=0;open.nookUnder.value=course.night?0:spotFor(course)?.mood?.under??0
  if(low||course.mode===2)return
  const data=countSky(scene)
  // The ring itself is the open field that the light was measured for. Under a closed
@@ -95,7 +110,7 @@ onVenue('nooks',({scene,course,low,sun})=>{
  const full=middle.sort((a,b)=>a-b)[middle.length>>1],closed=full<90
  if(!closed){for(let i=0;i<data.length;i++)data[i]=Math.min(255,Math.round(data[i]*255/full));counted=data}
  let now:Bounced|undefined,relit=scene.userData.relit as number|undefined,asked=0,gone=false
- const show=(b:Bounced)=>{now?.map.dispose();now=b;open.bouncedMap.value=b.map;open.bouncedHigh.value=b.high;const r=b.report,none=[0,0,0];open.bouncedRing.value.fromArray(r?.way??none);open.bouncedUp.value.fromArray(r?.up??none);open.bouncedTall.value.fromArray(r?.tall??none)}
+ const show=(b:Bounced)=>{now?.map.dispose();now=b;if(b.report)evened(b.map);open.bouncedMap.value=b.map;open.bouncedHigh.value=b.high;const r=b.report,none=[0,0,0];open.bouncedRing.value.fromArray(r?.way??none);open.bouncedUp.value.fromArray(r?.up??none);open.bouncedTall.value.fromArray(r?.tall??none)}
  const far=scene.getObjectByName('Distant shadow') as T.DirectionalLight|undefined,dress=course.mode===1
  // A roof that is a lamp lets the sun through in one place only, and spreads the rest of it (web/sun-shadow.ts).
  const share=(l:T.DirectionalLight)=>l===sun&&far&&far.color.g<-1&&far.color.g>-3?-2-far.color.g:1

@@ -5,6 +5,7 @@
 import type {Course,Gate} from '../../content/courses'
 import {asBuilt,design,type Design} from './fence-style'
 import type {P3} from './fences-craft'
+import {lorries} from './real/lorries'
 // Half of a pole. One that lies on the ground has its middle this high.
 const R=.051
 export type Floor={z:number,deep:number,hard:number,lines:[P3,P3][]}
@@ -15,6 +16,8 @@ export function floorOf(d:Design,width:number):Floor{
  const w=width/2-.012,F=d.room,seed=seedOf(d),e=seed%2?1:-1,site=d.site
  const none={z:0,deep:0,hard:0},lines:[P3,P3][]=[],line=(a:number,za:number,b:number,zb:number)=>lines.push([[-w+a,R,za],[w-b,R,zb]])
  let body=none
+ const piece=d.own===undefined?undefined:lorries[site]?.[d.own]
+ if(piece)return {...F>0?{z:d.kind==='flowers'?.18:0,deep:piece.deep??.10,hard:d.kind==='flowers'?.18:F}:none,lines}
  if(d.kind==='open')line(.10,.300+.02*e,.06,.325-.02*e)
  if(d.kind==='poles'&&d.rails<=3&&seed%2===0)line(.16,.215,.10,.235)
  if(d.kind==='planks'&&seed%3===0)line(.09,.260,.13,.245)

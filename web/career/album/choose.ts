@@ -108,7 +108,7 @@ export function farewell(m:Memory,h:number,prints:readonly Print[]):Leaf[]{
 const steps=5,pictured=24,wrongs=['cost','out','fell','hurt','sold']
 export function between(m:Memory,from:number,to:number,end:Omit<Leaf,'k'|'at'>,prints:readonly Print[]):Leaf[]{
  const start=rounds(m,{from,to}).find(r=>r.h>0&&horse(m,r.h)&&r.at<to);if(!start)return []
- const list=days(m,from,to-1).filter(d=>!['first','bought','came'].includes(d.key)&&!(d.at===start.at&&d.h===start.h)).map(d=>({...d,z:d.z+(prints.some(p=>p.at===d.at&&p.h===d.h)?pictured:0)})).sort((a,b)=>b.z-a.z||a.at-b.at),out:Day[]=[]
+ const list=days(m,start.at,to-1).filter(d=>!['first','bought','came'].includes(d.key)&&!(d.at===start.at&&d.h===start.h)).map(d=>({...d,z:d.z+(prints.some(p=>p.at===d.at&&p.h===d.h)?pictured:0)})).sort((a,b)=>b.z-a.z||a.at-b.at),out:Day[]=[]
  const free=(d:Day)=>!out.some(q=>q.at===d.at)&&out.filter(q=>q.key===d.key).length<(few[d.key]??1)
  const bad=list.find(d=>wrongs.includes(d.key));if(bad)out.push(bad)
  for(const d of list)if(out.length<steps&&free(d))out.push(d)

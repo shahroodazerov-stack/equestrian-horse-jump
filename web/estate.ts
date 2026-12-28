@@ -14,6 +14,8 @@ import {landmarks,beachClub,type Mark} from './landmarks'
 import {bays,fronts,streets} from './estate-fronts'
 import {raise as raiseCity,type City} from './skyline/city'
 import {across} from './skyline/shade'
+import {loadCrags} from './arena/real/crags'
+import {loadVehicles} from './arena/real/vehicles'
 import {loadVistas} from './arena/vista'
 
 export type Building={k:number,h:number,b:number,y:number,r:number,c:string,rc:string,m:string,n:string,p:number[],s?:number[],
@@ -30,7 +32,7 @@ export const loadWalls=()=>walling??=Promise.all(['places/walls','places/walls-n
 export async function loadPlace(name:string){
  if(places.has(name)||typeof Image==='undefined')return
  const base='./places/'+name
- const [data,cover,shade]=await Promise.all([fetch(base+'.json').then(r=>r.json() as Promise<Place>),picture(base+'.webp'),picture(base+'-shade.webp'),loadWalls(),loadVistas(name)])
+ const [data,cover,shade]=await Promise.all([fetch(base+'.json').then(r=>r.json() as Promise<Place>),picture(base+'.webp'),picture(base+'-shade.webp'),loadWalls(),loadVistas(name),loadCrags(name),loadVehicles(name)])
  // Two show grounds at a time are enough. The rest can be read again.
  while(places.size>1)places.delete(places.keys().next().value!)
  places.set(name,{data,cover,shade})
@@ -362,6 +364,7 @@ export function* estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:
   const at=(k:number)=>k===0?-1700:k===N-1?1700:-d.half+(k-1)*2*d.half/(n-1)
   const shore=beach(found.shade,d.half,region.quay),slope=region.surf?30:7
   for(let j=0;j<N;j++)for(let k=0;k<N;k++){const x=at(k),z=j||!region.canal?at(j):-d.half-.02;let y=lie(clip(x,-d.half,d.half),clip(z,-d.half,d.half))-.07
+   if(region.pit&&Math.abs(x)<region.pit[0]&&Math.abs(z)<region.pit[1])y=Math.min(y,-.14)
    // Behind the last ridge the ground drops away. The horizon stands there.
    if(!j&&!region.canal||!k||j===N-1||k===N-1)y=Math.min(y,1.4)
    // Fall away to the water, and pass under it a little before its edge.
@@ -437,7 +440,7 @@ export function* estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:
  const under=(x:number,z:number)=>region.fair?.under&&Math.hypot(x,z)<230?region.fair.under:1
  for(let i=0;i<count;i++){
   const [x,y0,z,H_,k]=t.slice(5*i,5*i+5),y=region.carve?region.carve(x,z,y0):y0,h=low_(x,z,y,H_);if(low&&Math.hypot(x,z)>260&&i%2||!free(x,z)||h<1.3)continue
-  plan.push({kind:k===3?'scrub':k===1||k===6?'pine':k===2?'palm' as Plant['kind']:k===5?'cypress':region.spires&&r()<region.spires?'cypress':'olive',x,y:y-.12,z,w:(k===1||k===6?h:h*under(x,z))*(k===1?.24:k===2?.3:k===3?.62:k===5?.21:k===6?region.woods==='pinede'?1.12:.92:.40)*(.85+.35*r()),h:k===1||k===6?h:h*under(x,z),yaw:r()*6.283,tint:.72+r()*.5})
+  plan.push({kind:k===3?'scrub':k===1||k===6?'pine':k===2?'palm' as Plant['kind']:k===5?'cypress':region.spires&&r()<region.spires?'cypress':'olive',x,y:y-.12,z,w:(k===1||k===6?h:h*under(x,z))*(k===1?.24:k===2?.3:k===3?.62:k===5?region.needles?.15:.21:k===6?region.woods==='pinede'?1.12:.92:.40)*(.85+.35*r()),h:k===1||k===6?h:h*under(x,z),yaw:r()*6.283,tint:.72+r()*.5})
   // Shrubs and saplings gather round the foot of the older trees.
   if(!low&&k<2&&Math.hypot(x,z)<210)for(let n=r()<.62?1+Math.floor(r()*2.6):0;n>0;n--){
    const a=r()*6.283,d=1+r()*2.6,X=x+d*Math.cos(a),Z=z+d*Math.sin(a),H=.6+1.7*r()*r()+.2*r();if(pave(X,Z)<.3&&shore(X,Z)<-3&&free(X,Z))plan.push({kind:'scrub',x:X,y:lie(X,Z)-.15,z:Z,w:H*(.55+.3*r()),h:H,yaw:r()*6.283,tint:.62+r()*.5})
@@ -464,7 +467,7 @@ export function* estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:
  if(d.marks?.some(m=>m.k==='rock'))theRock(root,sheet,low,night||evening,murk,plan,(x,z)=>lie(x,z))
  const stir=landmarks(root,region.mark?(d.marks??[]).flatMap(m=>region.mark!(m)??[]):d.marks??[],{sun:axis,murk},sheet,low,night||evening)
  if(region.surf&&region.parasols)beachClub(root,beach(found.shade,d.half,region.quay),low,region.parasols,region.hut_??0)
- const wave=forest(root as unknown as T.Scene,plan,region.woods,false,{name:'Trees'})
+ const wave=forest(root as unknown as T.Scene,plan,region.woods,false,{name:'Trees',tint:region.needles&&(p=>p.kind==='cypress'?new T.Color(...region.needles!):new T.Color(1,1,1))})
  const fete=fair?.finish()
  return {root,plan,step(s:Float32Array){wave(s[0]);stir(s[0]/120);fete?.(s[0]/120);water?.(s[0]/120);city?.step(s[0]/120)},dispose(){city?.mirror.dispose();cover.dispose();shade.dispose()}}
 }

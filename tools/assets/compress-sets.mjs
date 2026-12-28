@@ -63,8 +63,12 @@ export const sets={
  'trees/near/(?!bark|hedge).*':{srgb:1,loss:2},
  'props/sheet':{srgb:1,layers:8,how:'small'},
  'props/sheet-n':{layers:8,loss:1},
+ 'crags/wall':{srgb:1,up:1,repeat:1,how:'small'},
+ 'crags/wall-n|worn|rubble':{up:1,repeat:1,how:'small'},
+ 'cars/cars':{srgb:1,how:'small'},
  // What stands round a ring (tools/assets/gear).
  'gear/sheet':{srgb:1,how:'small'},
+ 'gear/sheet-n':{loss:1},
  'gear/sheet-n':{loss:1},
  'land/glacier':{srgb:1,how:'small'},
  'moments/plume':{}

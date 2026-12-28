@@ -41,14 +41,16 @@ const regions:Record<string,Record<Species,string[]>>={
  tropics:{palm:[],olive:['palm0','leaf1','palm1','leaf2','palm0'],pine:['leaf1','palm1'],cypress:['palm1'],scrub:['bush0','bush2']},
  // Rio between the wood and the lagoon: figs, mangoes and almond trees with closed, dark crowns, bananas and ferns under them. Palms only where one was planted.
  lagoon:{palm:[],olive:['oak1+','oak0+','maple1+','oak2+','oak1+','oak0+','leaf2'],pine:['oak2+','oak1+'],cypress:['palm0'],scrub:['bush0','banana0','bush2','bush1','treefern0']},
+ gums:{palm:[],olive:['gum2','gum4','gum3','gum4'],pine:['gum3','gum2'],cypress:['gum3'],scrub:['bush1','bush2']},
  // Mexico City, 2,250 m up: tall eucalyptus with thin crowns, ash trees and oaks between them, dark and dusty at the end of the dry months.
- altiplano:{palm:[],olive:['gum0','oak2+','gum1','oak1+','oak0+','gum0','maple1+','gum1'],pine:['gum1','gum0'],cypress:['cypress0'],scrub:['bush0','bush1','bush2']},
- gums:{palm:[],olive:['gum0','gum1','gum0','small0'],pine:['gum0','gum1'],cypress:['gum0'],scrub:['bush1','bush2']},
+ altiplano:{palm:[],olive:['gum2','oak2+','gum3','oak1+','oak0+','gum4','maple1+','gum3'],pine:['gum3','gum2'],cypress:['cypress0'],scrub:['bush0','bush1','bush2']},
  // The coast by La Baule: Monterey cypresses and sea pines over holm oaks, and what the gardens add.
  atlantic:{palm:[],olive:['oak1+','oak0+','monterey2','oak2+','maple1+','monterey0'],pine:['monterey0','stone2!','monterey1','pine1','monterey2'],cypress:['monterey1','cypress2'],scrub:['bush0','bush2']},
  desert:{palm:[],olive:['palm2','small0','palm2'],pine:['palm2'],cypress:['palm2'],scrub:['bush1','bush2']}
 }
 Object.assign(regions,{
+ // The plain east of Athens: old olives, cypresses that wind and drought have left ragged, stone pines along the roads.
+ mesogeia:{palm:[],olive:['olive3','olive2','olive3'],pine:['stone2','stone3'],cypress:['cypress5','cypress4','cypress6'],scrub:['bush1','bush2','bush1','hazel0']},
  villa:{palm:[],olive:['stone2!','maple1+','stone3!','oak1+'],pine:['stone3!','stone2!'],cypress:['cypress0','cypress1'],scrub:['bush0','bush1']},
  foothills:{palm:[],olive:['maple1+','birch1+','oak2+','maple2+','spruce0','maple1+','oak2+'],pine:['spruce0','spruce1','spruce0'],cypress:['spruce1'],scrub:['bush0','small0','bush0']},
  // Villa Borghese: tall umbrella pines over holm oaks, and planes along the roads.
@@ -77,7 +79,7 @@ export function palette(site:number|string,field:boolean){
 const plain=(n:string)=>n.replace(/[+!]$/,'')
 // What a setting asks for by name (Plant.name) and no species of its country stands for.
 const besides:Record<string,string[]>={ljung:['pine2','pine3','pine4','hazel0','hazel1'],pinede:['bamboo0'],dehesa:['macro0','macro1','macro2'],estuary:['macro0','macro1','macro2','norfolk0','norfolk1']}
-export const borrowed=(site:string)=>[...besides[site]??[],...new Set(Object.values(regions[site]??parkland).flat().filter(n=>n.endsWith('+')||/^(maple|oak|spruce|birch[12]|stone[23]|roman|monterey|abele|cypress[2-6]|grove|banana|treefern)/.test(n)))]
+export const borrowed=(site:string)=>[...besides[site]??[],...new Set(Object.values(regions[site]??parkland).flat().filter(n=>n.endsWith('+')||/^(maple|oak|spruce|birch[12]|stone[23]|roman|monterey|abele|cypress[2-6]|olive[23]|hazel0|grove|banana|treefern)/.test(n)))]
 // Large crowns never come from a small, ancient olive.
 function specimen(p:Plant,i:number,site:number|string,field:boolean){
  if(p.name&&(ready.has(p.name)||ready.has(plain(p.name))))return p.name
@@ -207,7 +209,9 @@ function onlyWhere(m:T.Mesh,{place,shape}:Stand,g:T.InstancedBufferGeometry){
  m.onBeforeShadow=(_r,_o,_camera,sun)=>ask(sun);m.onAfterShadow=back
 }
 // The same trees stand greener or browner in one country than in another: by the name of the planting and the kind.
-const greens:Record<string,Partial<Record<Species,readonly [number,number,number]>>>={borghese:{olive:[.60,.80,.90]}}
+const greens:Record<string,Partial<Record<Species,readonly [number,number,number]>>>={borghese:{olive:[.60,.80,.90]},
+ // Zelkova, camphor and oak in the wet heat of a Tokyo summer: a dull, dark green.
+ musashino:{olive:[.70,.70,.82],pine:[.7,.72,.85]}}
 export function forest(sc:T.Scene,plan:readonly Plant[],site:number|string,field:boolean,look:Look){
  grownBy(look.strand)
  // The pictures of shrubs take no cast shadow. Darken those that stand under a crown.

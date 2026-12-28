@@ -590,5 +590,21 @@
    "haze": 0.002,
    "disc": true
   }
+ },
+ "52": {
+  "name": "autumn_field",
+  "elevation": 29.1,
+  "rig": {
+   "sun": 5.0,
+   "tint": [
+    1.1,
+    1,
+    0.8
+   ],
+   "sky": 1.05,
+   "exposure": 1.55,
+   "haze": 0.002,
+   "disc": true
+  }
  }
 }

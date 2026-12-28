@@ -45,16 +45,16 @@ const undo:Record<string,number[]>={
  newyork:[1.10,1.12,1.34],
  mexico:[1.26,1.23,1.30],
  rio:[1.05,1.07,1.19],
- shanghai:[0.96,1.01,1.23],
- tokyo:[0.97,0.98,1.18],
- sydney:[1.00,0.93,0.95],
+ shanghai:[.92,.90,.90],
+ tokyo:[.90,.92,.97],
+ sydney:[.93,.855,1.10],
  vejer:[1.11,1.14,1.39],
- alula:[.90,1.05,1.40]
+ alula:[.90,.95,1.00]
 }
 // How much of the colour of the sand is the light of the place. Undefined where nothing is taken back.
 export const dyed=(site:number)=>undo[stops[site].place??stops[site].hall??stops[site].scene] as number[]|undefined
 // Where the earth of a country has a colour of its own, the ring has it too: the yellow
-// marl of Andalusian bullrings, dark volcanic sand round Tokyo, crushed brick, tezontle,
+// marl of Andalusian bullrings, crushed brick, tezontle,
 // honey-coloured sandstone. As it looks in the finished picture, in sRGB.
 export const soil:Record<string,number[]>={
  monaco:[241,231,205],
@@ -62,17 +62,17 @@ export const soil:Record<string,number[]>={
  barcelona:[216,201,170],
  doha:[227,214,189],
  vejer:[227,186,120],
- tokyo:[199,172,145],
+ tokyo:[217,208,193],
  london:[223,180,151],
  versailles:[233,214,206],
  rotterdam:[222,203,180],
  chantilly:[218,183,136],
- shanghai:[186,166,147],
+ shanghai:[222,197,167],
  rio:[239,207,166],
- sydney:[221,180,135],
+ sydney:[203,168,150],
  miami:[250,230,210],
  mexico:[227,180,148],
- alula:[222,160,116]
+ alula:[214,203,182]
 }
 // How the sand of a ring lies, as photographs of it show. `loose` 0 is the firm, combed felt of a hall with smooth places
 // between the prints, 1 sand that is crumbled all over like a ploughed bed. `crumbs`: how many dark bits lie in it, 0 to 1.
@@ -83,7 +83,7 @@ export type Lie={loose?:number,crumbs?:number,damp?:number,comb?:number,clod?:nu
 const lies:Record<string,Lie>={
  bercy:{loose:1,crumbs:1},palexpo:{loose:.55,crumbs:.6},doha:{loose:.30,crumbs:.9,damp:.6},london:{loose:1,crumbs:.15},stockholm:{loose:.6,crumbs:.35},
  monaco:{loose:1,crumbs:.05,damp:.2},ramatuelle:{loose:.95,crumbs:.1,comb:.25,damp:.35},barcelona:{loose:.8,crumbs:.15,comb:.2},vejer:{loose:.9,crumbs:.15,comb:.3},cascais:{loose:.8,crumbs:.1},
- shanghai:{comb:1,loose:.75,shade:[1.02,1,.97]},tokyo:{comb:.9,loose:.8,shade:[1.04,1,.94]},sydney:{comb:.85},alula:{comb:.45,loose:1},
+ shanghai:{comb:.38,loose:.62,crumbs:.35,shade:[1.02,1,.97]},tokyo:{comb:.5,loose:.8,crumbs:.35,shade:[1.04,1,.94]},sydney:{comb:.34,loose:.9,crumbs:.42},alula:{comb:.12,loose:1,crumbs:.12},
  newyork:{loose:.85,crumbs:.12,damp:.12,comb:.25,shade:[.90,1,1.12],clod:.5},wellington:{loose:.62,crumbs:.4,damp:.25,clod:.3},miami:{loose:.9,crumbs:.18,damp:.2,comb:.15},rio:{loose:.8,crumbs:.2,damp:.3,comb:.3,clod:.4},
  // Fine, rolled and watered between two horses; the ring of the Kralingse Bos is trodden and has bits of bark in it.
  versailles:{loose:.55,crumbs:.06,damp:.16},rotterdam:{loose:.72,crumbs:.24,damp:.30}

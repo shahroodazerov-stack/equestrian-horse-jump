@@ -34,6 +34,8 @@ const etoile:Floor={...drawn(33,[[-38,60],[-38,-50],[38,-50],[38,60]]),brisk:tru
 const ecuries:Floor={...drawn(40,[[-50,60],[-50,-90.7],[50,-90.7],[50,60]]),brisk:true}
 // A hall is as large as it is. In the great nave a horse has 44 by 100 m, a field
 // has 88 by 118. The gate end stays where every ring has it, the others come nearer.
+// Markopoulo: a barrel of grass between two rails that follow the bend of the stand, 77 m wide at the gate, 95 in the middle.
+const markopoulo=drawn(32,[[-37.2,60],[-40.9,45],[-43.5,30],[-45.1,15],[-45.7,0],[-45.3,-15],[-43.8,-30],[-41.3,-45],[-37.1,-62.4],[43.6,-62.4],[46.6,-45],[48.2,-30],[48.9,-15],[48.8,0],[47.9,15],[46.1,30],[43.4,45],[39.8,60]])
 // Traced from an aerial photograph that was turned until the gate side lay below. The far end is a bow.
 const hauptstadion=drawn(51,[[-61,60],[-61,-42],[-58,-51],[-53,-58.5],[-46,-64.5],[-37,-70],[-26,-75],[-14,-78],[-1,-79.2],[12,-78.6],[24,-76.2],[35,-72],[45,-65.5],[53,-57.5],[59.5,-48],[62,-41],[62,60]],
  // The pond, the leaves of box, the two long hedges before the bow.
@@ -111,7 +113,16 @@ const mexico:Floor={half:40,north:56,south:59,gate:35.5}
 // The eastern ring of the Sociedade Hípica Brasileira, measured from the air: straight along the clubhouse and along the gate,
 // a long bow round the trees at the far end. The gate is in the corner by the avenue.
 const rio=drawn(23,[[-27,60],[-31,56],[-32.4,50],[-32.2,5],[-31.4,-10.6],[-29.4,-24.8],[-25.4,-33.3],[-19.4,-38.8],[-12.3,-41.6],[-2.8,-41.8],[7.3,-38],[17.2,-29.1],[24.2,-18],[28,-4.9],[31.7,13.6],[34.3,38],[34.5,51],[31,57.5],[28,60]])
-export const floors:Record<number,Floor>={1:hauptstadion,2:spruceMeadows,3:ballsbridge,4:siena,10:allEngland,11:etoile,12:ecuries,13:francoisAndre,14:kleinFlottbek,16:gruendenmoos,17:kralingseBos,32:bercy,18:heath,30:montenmedio,29:possolo,31:olimpica,6:quay,28:epi,5:{half:22,north:41,south:59,gate:-13},8:palexpo,7:alshaqab,19:wellington,20:miami,21:newyork,22:mexico,23:rio}
+export const floors:Record<number,Floor>={0:markopoulo,
+ // Shanghai: 60 by 90 m between walls of concrete.
+ 24:{half:29,north:29,south:59,gate:-19},
+ // Baji Koen: 83 by 102 m between the rails.
+ 25:{half:40.5,north:41,south:59,gate:-30},
+ // Horsley Park: 80 by 120 m inside a low white board.
+ 26:{half:39,north:59,south:59,gate:-30},
+ // The village at AlUla: 45 by 120 m between boards as high as a rider's knee in the saddle. The horses come in from the wing on the left.
+ 27:{half:21.3,north:59,south:59,gate:-12},
+ 1:hauptstadion,2:spruceMeadows,3:ballsbridge,4:siena,10:allEngland,11:etoile,12:ecuries,13:francoisAndre,14:kleinFlottbek,16:gruendenmoos,17:kralingseBos,32:bercy,18:heath,30:montenmedio,29:possolo,31:olimpica,6:quay,28:epi,5:{half:22,north:41,south:59,gate:-13},8:palexpo,7:alshaqab,19:wellington,20:miami,21:newyork,22:mexico,23:rio}
 // The ring that courses with the number of a hall plus 100 were drawn for, where it has got its real size since.
 const before:Record<number,Floor>={8:{half:25,north:31,south:59,gate:-16}}
 // Of a line of six bars that ends so far up a ring: where it stands across it, or nothing if no ring was ever as long.
@@ -147,7 +158,7 @@ export const standing:Record<number,readonly (readonly [x:number,z:number,r:numb
 // A hall that has become smaller has no room for the rounds that were ridden in it before.
 // They are shown in the open air, in a ring of the size they had: the same ride with the
 // same result, and another view behind it. The lawn of Falsterbo has its corners cut off: the courses of today stay clear of them, the first ones did not.
-const elsewhere:Record<number,number>={17:12,2:1,3:1,4:1,10:1,11:1,13:1,14:1,16:1,18:26,29:26,30:26,31:26,5:12,7:15,6:26,8:15,32:5,28:26,19:12,20:12,21:12,22:12,23:12},moved=new WeakMap<Course,Course>()
+const elsewhere:Record<number,number>={0:12,24:12,25:12,26:12,27:12,17:12,2:1,3:1,4:1,10:1,11:1,13:1,14:1,16:1,18:26,29:26,30:26,31:26,5:12,7:15,6:26,8:15,32:5,28:26,19:12,20:12,21:12,22:12,23:12},moved=new WeakMap<Course,Course>()
 export function shownIn(c:Course):Course{
  const at=c.circuit,to=at&&!c.home&&floors[at.site]&&!own(c.id,at.site)&&!(at.site===18&&/^[a-z]+1\d\d(?!\d)/.test(c.id))?elsewhere[at.site]:undefined
  if(!at||to===undefined)return c

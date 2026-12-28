@@ -9,7 +9,7 @@ import {cup,pole} from '../poles'
 import {railFinish} from '../rail-finish'
 import {standard} from '../standard'
 import {fenceDepth} from '../fence-depth'
-import {Craft,craftMaterial,loadCraft,painted,type P3} from './fences-craft'
+import {Craft,craftMaterial,loadCraft,M,painted,type P3} from './fences-craft'
 import {wingsA} from './fences-a'
 import {wingsB} from './fences-b'
 import {wings as common} from './fence-wings'
@@ -31,6 +31,8 @@ import {numberMarker} from './numbers'
 import {planter} from './planters'
 import {Leaves,loadGreens} from './planters-leaves'
 import {ringLot} from './planters-lot'
+import {setOf} from './real/sets'
+import type {Layout} from '../poles'
 import {gearFill,gearParts} from './real/gear-draw'
 
 export const poleColour=(site:number,a:number)=>{const [m,b,e]=poles[site]??poles[0],d=Math.abs(a-4);return d%2?b:d>=4&&e!==undefined?e:m}
@@ -53,7 +55,9 @@ export function poleTone(d:Design,a:number){
 // Of the poles that lie on the ground or are crossed there: the fields of the other part.
 export const floorTone=(d:Design,a:number)=>poleTone({...d,part:(d.part??0)===2?0:2},a)
 // Body, light and accent of one fence.
-export function tonesOf(d:Design):Tones{if(d.gear)return [...d.gear.board??[0x24262a,0xf4f2ec,0xd6331f]];const own=showTones(d);if(own)return own;const lot=lotOf(d);if(lot)return lotTones(lot);const {m,b,e}=hues(d);return [b,m,e]}
+// How a pole of a real set is painted: `b` counts from the top, `j` is 1 for the far plane.
+export const layoutOf=(d:Design,b:number,j:number):Layout|undefined=>{const s=setOf(d);return s&&(j&&s.back||s.poles[Math.min(b,s.poles.length-1)])}
+export function tonesOf(d:Design):Tones{const real=setOf(d);if(real)return real.paint;if(d.gear)return [...d.gear.board??[0x24262a,0xf4f2ec,0xd6331f]];const own=showTones(d);if(own)return own;const lot=lotOf(d);if(lot)return lotTones(lot);const {m,b,e}=hues(d);return [b,m,e]}
 const lamps=['hall','athens']
 // Where the shade of each fence is worked out for every lamp, and none of it may go into the mesh of the ring.
 export const apart=(site:number)=>lamps.includes(stops[site]?.scene)&&!stops[site]?.hall
@@ -85,6 +89,7 @@ type Sketch={k:Craft,l:Leaves}
 function drawWing(d:Design,side:number,w:number,height:number,low:boolean):Sketch{
  const {site,wing}=d,tour=lookOf(d),giant=d.giant&&!tour?giants[site]:undefined,lot=lotOf(d),S=!tour&&!giant&&!lot&&wing==='S',seed=d.make*3+(side>0?1:0)+(d.part??0)*5,j=job(site,low,site*3+side+2+(S?0:d.make*7),w,height-(S?stoop[site]??0:0),0),mir=side<0
  const made=()=>{
+  const own=setOf(d);if(own){own.wing({...j,left:mir,seed,z:0});return}
   if(tour){tour.wing(j,mir,site);return}
   if(lot){forms[lot.wing](j,lot,seed,(n,p)=>pic(site,n,p));return}
   if(giant){giant[mir?'left':'right'](j);return}
@@ -99,15 +104,23 @@ function drawWing(d:Design,side:number,w:number,height:number,low:boolean):Sketc
  return {k:j.k,l}
 }
 function drawPost(k:Craft,d:Design,side:number,w:number,z:number,height:number,level:number,front:boolean){
+ if(d.own!==undefined){k.in(w*side,0,z,()=>plainPost(k,d,height,front),{flip:side<0});return}
  const make=makeOf(d),seed=d.make*5+(side>0?2:0)+(front?0:3)+(d.num??0);k.in(w*side,0,z,()=>upright({k,site:d.site},{make,H:height,level,front,tones:tonesOf(d),seed,pair:d.make+(d.num??0),bag:seed%7===3,strap:seed%9===4}),{flip:side<0})
+}
+// The upright of a real set: a square beam in white, a strip of steel, a flat foot that crosses it.
+function plainPost(k:Craft,d:Design,H:number,front:boolean){
+ const own=setOf(d)!,c=own.post,r=front?.34:.30;if(c===false&&front)return
+ const m=painted(c||0xf4f3ee,{wear:.5}),rubber=M('rust',0x1b1a19,{rough:.95,wear:.2});k.box(m,.146,(H+.05)/2,0,.096,H-.05,.096,{b:.006})
+ k.in(.146,0,0,()=>{k.cut(m,[[-r,.014],[r,.014],[r,.05],[r-.09,.088],[.09-r,.088],[-r,.05]],0,.105,{b:.005});for(const e of [-1,1])k.box(rubber,e*(r-.06),.008,0,.09,.016,.10,{b:0})},{ry:Math.PI/2})
 }
 // What stands and lies between the wings. `part` 0 is what the physics knows as the wall
 // under the poles, 1 the rest.
 function drawFloor(d:Design,width:number,spread:number,low:boolean,part:0|1):Sketch{
  const j=job(d.site,low,d.site*5+1+(d.kind==='sign'?0:(d.num??0)*3),width/2-.012,0,d.kind==='wall'?Math.min(d.room,d.level-.415):d.room),u:Under={...j,d,seed:seedOf(d),tones:tonesOf(d),spread}
- const show=!!shows[d.site],giant=d.giant&&!show?giants[d.site]:undefined,own=!!d.room&&giant?.filler
+ const real=setOf(d),show=!!shows[d.site],giant=d.giant&&!show?giants[d.site]:undefined,own=!!d.room&&giant?.filler
  if(show&&['sign','wall','brush','casks'].includes(d.kind)){if(!part&&d.room)leaning(j,d);return j}
- if(own){if(part)own({...j,F:d.room})}else if(part){ground[d.kind]?.(u);giant?.floor?.(j)}else if(d.room){const lot=lotOf(d);if(lot&&(d.kind==='sign'||d.kind==='wall'))board(j,lot,(n,p)=>pic(d.site,n,p));else if(d.kind==='sign')fills[d.site](j);else under[d.kind]!(u)
+ if(real){if(part)real.ground?.(u);else if(d.room)real.fill?.(u)}
+ else if(own){if(part)own({...j,F:d.room})}else if(part){ground[d.kind]?.(u);giant?.floor?.(j)}else if(d.room){const lot=lotOf(d);if(lot&&(d.kind==='sign'||d.kind==='wall'))board(j,lot,(n,p)=>pic(d.site,n,p));else if(d.kind==='sign')fills[d.site](j);else under[d.kind]!(u)
   // No leaf reaches the poles, and no board does.
   for(const p of [j.l.pos,j.k.pos]){let top=0;for(let i=1;i<p.length;i+=3)top=Math.max(top,p[i]);if(top>d.room)for(let i=1;i<p.length;i+=3)p[i]*=d.room/top}}
  // And none grows through an upright.

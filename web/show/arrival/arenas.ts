@@ -10,8 +10,7 @@ export const arenas:Record<string,readonly Known[]>={
   {what:'the golden staircase with the red carpet',at:[0,7,-floorAt(5).north-11.7],tall:14,half:15},
   {what:'the glass roof, and the clock below it',at:[0,15,-floorAt(5).north-13],tall:26,half:22,move:'tilt'}],
  Athens:[
-  {what:'the temple on its hill',at:[40,30,-140],tall:36,half:60},
-  {what:'the ring of standards',at:[60,13,0],tall:26,half:50}],
+  {what:'the long stand under its roof',at:[62,14,-4],tall:20,half:62}],
  Aachen:[
   {what:'the great covered stand',at:[72,15,0],tall:30,half:60},
   {what:'the open bow of the stadium',at:[0,11,-92],tall:22,half:55}],
@@ -94,21 +93,18 @@ export const arenas:Record<string,readonly Known[]>={
   {what:'the cable way',at:[291,115,-658],tall:202,half:119},
   {what:'the hill of houses',at:[310,34,-213],tall:72,half:150}],
  Shanghai:[
-  {what:'the red pavilion',at:[-7,34,-200],tall:68,half:76},
-  {what:'the dragon wall',at:[0,26,-98],tall:52,half:74},
-  {what:'the pagoda',at:[-13,33,178],tall:71,half:48}],
+  {what:'the edge of the roof over the stands',at:[44,19,8],tall:24,half:50},
+  {what:'the tables on the terraces, and the second roof over them',at:[0,14,-52],tall:22,half:40}],
  Tokyo:[
-  {what:'the tower of five roofs',at:[30,32,-122],tall:65,half:13},
-  {what:'the great gate',at:[-19,17,-92],tall:35,half:21},
-  {what:'the castle keep',at:[33,25,183],tall:55,half:81}],
+  {what:'the east stand under its screen',at:[60,14,3],tall:27,half:44},
+  {what:'the main office over the far end',at:[0,9,-70],tall:18,half:40}],
  Sydney:[
-  {what:'the white shells',at:[27,30,-366],tall:68,half:90},
-  {what:'the arch of steel',at:[243,60,-530],tall:127,half:297},
-  {what:'the wind pump',at:[70,15,-23],tall:25,half:8}],
+  {what:'the stand under its bowed roof',at:[60,6,1],tall:14,half:44},
+  {what:'the pavilions of the judges',at:[-20,3,29],tall:6,half:5,move:'slide'}],
  AlUla:[
-  {what:'the tombs in the cliff',at:[46,16,-90],tall:45,half:60},
-  {what:'the elephant of rock',at:[-12,35,207],tall:78,half:65},
-  {what:'the old town',at:[-46,16,-128],tall:35,half:40}],
+  {what:'the towers of sandstone behind the boards',at:[-215,44,15],tall:88,half:95},
+  {what:'the terrace under its sails',at:[30,5,0],tall:10,half:50},
+  {what:'the great cliff past the far end',at:[-80,45,-560],tall:95,half:190}],
  'Saint-Tropez':[
   {what:'the white tent of the guests',at:[17.4,4.4,14.6],tall:9,half:46},
   {what:'the terrace over the gate',at:[-4,4.4,61],tall:9,half:25},

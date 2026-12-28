@@ -18,6 +18,10 @@ export type Region={grand?:number,house:Partial<Style>,block:Partial<Style>,offi
  offing?:number,scans:{turf?:T.Texture,relief?:T.Texture},
  // `earth` is the sand of a beach. `soil`: the bare ground away from the water, where that is another colour.
  // What a place of its own clears away, and the trees it plants instead. See arena/places.ts.
+ // Half the width and half the length of what an arena has built its own floor over: the survey stays below it there, however its ground lies.
+ pit?:readonly [number,number],
+ // The green of its conifers beside the scans, which were made in autumn.
+ needles?:readonly [number,number,number],
  // Ground steeper than `steep` inside the box [x0,z0,x1,z1] is overgrown, a plant every `gap` metres.
  thickets?:{box:readonly [number,number,number,number],gap:number,steep:number,over?:number,spires?:number}[],
  // How high a crown may reach above zero at a place, for walls that in fact stand free over the wood at their foot.
@@ -59,7 +63,7 @@ export const regions:Record<string,Omit<Region,'scans'>>={
  // ---- the first ten
  attica:{house:{kind:1,walls:[[render,0xf3efe4],[render,0xeadfc8],[render,0xf0e2c6]],roofs:[[clay,0xa9603f],[gravel,0xd8d2c4]],trim:[0xf7f4ea],pitch:.38},block:{kind:5,walls:[[render,0xf1ede2],[render,0xe6dcc8]],roofs:[[gravel,0xc9c3b4]],trim:[0xf8f6ef],deck:[gravel,0xc9c3b4]},barn:{kind:6,walls:[[render,0xf0ebdd]],roofs:[[clay,0xa65c3d]],trim:[0xe8e2d2],storey:6,pitch:.34},
   hall:{kind:6,walls:[[render,0xeee9dc],[sheet,0xe4e4de]],roofs:[[sheet,0xc9cdcb],[clay,0xa65c3d]],trim:[0xf3f0e6],storey:7,pitch:.26},office:{kind:3,walls:[[render,0xeee9dc]],trim:[0xf5f2ea],storey:3.6},shutter:0x4d7c9c,spires:.05,
-  woods:'south',lawn:0x6f8640,field:0xbfa968,earth:0xcdb184,paving:0x86827a},
+  woods:'mesogeia',needles:[1.85,1.75,2.05],lawn:0x6f8640,field:0xbfa968,earth:0xcdb184,paving:0x86827a},
  soers:{house:{walls:[[brick,0x8f4b39],[render,0xe9e4d8],[brick,0xa0624a]],roofs:[[clay,0x6b3c30],[slate,0x4c5056]],trim:[0xf1efe8],pitch:.82,chimneys:0x7f4636},block:{walls:[[render,0xe7e2d5],[brick,0x995744]],roofs:[[slate,0x50555b],[clay,0x74402f]],trim:[0xefece4]},stand:{kind:3,walls:[[concrete,0xc2bfb6],[sheet,0xe2c33a]],roofs:[[sheet,0xc9cdcd]],trim:[0xe6e6e1],storey:4.4,pitch:.1,parapet:.3},
   woods:'avenue',lawn:0x5b7f36,field:0x74894a,earth:0xa9987a,paving:0x757470,stripes:true},
  foothills:{house:{kind:1,walls:[[render,0xe9dfc8],[boards,0x8a6a4a],[render,0xd6cbb4]],roofs:[[slate,0x5b5048],[slate,0x474b4e]],trim:[0xf1ece0],pitch:.6},block:{kind:1,walls:[[render,0xe6dac0],[boards,0x9a7a58]],roofs:[[slate,0x52493f]],trim:[0x5a3d28],pitch:.62},barn:{kind:6,walls:[[boards,0xe6dcc6],[boards,0x6a4a34]],roofs:[[sheet,0x35523f]],trim:[0x5a3d28],storey:7,pitch:.5},hall:{kind:6,walls:[[boards,0xe9e0cb],[sheet,0xdfd8c6]],roofs:[[sheet,0x35523f],[sheet,0x4a5f50]],trim:[0x5a3d28],storey:7.5,pitch:.34},
@@ -108,11 +112,11 @@ export const regions:Record<string,Omit<Region,'scans'>>={
  huangpu:{house:{walls:[[brick,0x7d4a3c],[render,0xd9d6cc]],roofs:[[clay,0x4b4645]],trim:[0xe5e2d8]},block:{kind:5,walls:[[render,0xdcd5c6],[render,0xc9b7a2],[render,0xe6e2d8]],trim:[0xeeece4]},palace:{kind:0,walls:[[sheet,0xa3201a]],roofs:[[sheet,0x9a1f1a]],trim:[0xb3261e],deck:[gravel,0x9d9a93]},
   woods:'parkland',lawn:0x638239,field:0x748649,earth:0xb0a083,paving:0x868580,deep:0x2c3a35,shallow:0x4a5345,chop:.5},
  setagaya:{house:{walls:[[render,0xe6e1d6],[render,0xcfc7b8],[sheet,0xb7b3a9],[render,0xf0eee8]],roofs:[[slate,0x4b5057],[slate,0x6a5b52],[sheet,0x5d6468]],trim:[0xefede6],pitch:.5},block:{kind:5,walls:[[render,0xd9d3c6],[brick,0xa8806a],[render,0xe9e6de]],trim:[0xefede7],deck:[gravel,0xa3a19a]},barn:{kind:6,walls:[[boards,0x6b4a33],[render,0xe6e0d2]],roofs:[[slate,0x4b4f55]],trim:[0xe5e2d8],storey:7,pitch:.5},
-  woods:'parkland',lawn:0x5b7f36,field:0x708749,earth:0xab9a7c,paving:0x7a7975},
+  woods:'musashino',lawn:0x5b7f36,field:0x708749,earth:0xab9a7c,paving:0x7a7975},
  cumberland:{house:{walls:[[brick,0xa4674c],[render,0xe5d9c1],[stock,0xb99f72]],roofs:[[clay,0x8c4a34],[sheet,0x8a9394],[clay,0x5b4c46]],trim:[0xf1efe7],pitch:.42},block:{walls:[[brick,0xa4674c]],roofs:[[clay,0x8c4a34]]},barn:{kind:6,walls:[[sheet,0xcfd0c8],[sheet,0x9fb0a4]],roofs:[[sheet,0xb6bcb9]],trim:[0xe9e8e1],storey:8,pitch:.3},
   woods:'gums',lawn:0x7b8a45,field:0xa89c62,earth:0xb08a62,paving:0x84827c,deep:0x2c3a30,shallow:0x4a5340},
  hejaz:{house:{kind:1,walls:[[render,0xc99b72],[render,0xb98a63]],roofs:[[gravel,0xb58f69]],trim:[0xd9b28a]},block:{kind:2,walls:[[render,0xc39570]],trim:[0xdcb68e],deck:[gravel,0xb58f69]},hall:{kind:0,walls:[[render,0xb98d68]],trim:[0xcfa680],deck:[gravel,0xa98662]},hut:{kind:0,walls:[[render,0xbf946d]],roofs:[[gravel,0xb58f69]],trim:[0xd6b08a]},
-  woods:'desert',crag:0xb5643c,lawn:0x6d8a44,field:0xb9966a,earth:0xd3a573,paving:0x8d8276,beach:true},
+  woods:'desert',crag:0xb5643c,lawn:0x6d8a44,field:0xd7b57e,earth:0xe6c790,paving:0x8d8276,beach:true},
  maures:{house:{kind:1,walls:[[render,0xe5c79c],[render,0xe0b088],[render,0xefe2c9],[limestone,0xc9b48f]],roofs:[[clay,0xb8724f],[clay,0xa96547]],trim:[0xf1e8d6],pitch:.36},block:{kind:1,walls:[[render,0xe6cba2],[render,0xe3b48d]],roofs:[[clay,0xb46f4e]],trim:[0xf1e8d6],pitch:.36},hut:{kind:0,walls:[[boards,0xb9a689],[boards,0xd9d2c2]],roofs:[[boards,0xcdbf9f]],trim:[0xf3efe6],storey:3,pitch:.3},shutter:0x7fa0a6,spires:.12,
   woods:'south',lawn:0x6d843e,field:0x8f8d56,earth:0xe9d8b4,paving:0x827f79,beach:true,surf:.7,parasols:[0xf3ead6,0xf3ead6,0x2d5f8a,0xc7a66b,0xf6f3ea],chop:.55,fall:.5,deep:0x06384f,shallow:0x4fb7ae},
  // Villas under the pines and the beach clubs on the sand, one storey of white boards.

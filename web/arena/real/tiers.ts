@@ -11,8 +11,8 @@ import type {Patron} from '../../terrace'
 import {Body,along,type P3} from '../body'
 import {paint,settle,structure} from '../surfaces'
 import type {Role} from '../../crowd'
-import {waving} from '../../people/crowd-wardrobe'
 import type {Stage} from './stage'
+import {waving} from '../../people/crowd-wardrobe'
 
 const {sin,cos,PI,hypot,abs,max,min,round,floor}=Math
 // Where the first tread begins and how high it lies, how many rows, how deep and how high each.
@@ -28,7 +28,8 @@ export type Rows={edges:readonly number[],aisle:number,gap:number,tier:Tier,cuts
  // Steps cast in concrete of this colour. Without it they are ribbed aluminium.
  steps?:number}
 const hash=(a:number,b=0,c=0)=>{const s=sin(a*12.9898+b*78.233+c*37.719)*43758.5453;return s-floor(s)}
-export const galv=()=>paint('zinc',0xb4babc),alu=()=>paint('zinc',0xd3d5d4),night=()=>paint('render',0x15161a),black=()=>paint('steel',0x1b1d20)
+// Tubes and treads fresh from the hire yard are nearly white in the sun: no share of metal, or they mirror the dark ground.
+export const galv=()=>paint('steel',0xccd1d2),alu=()=>paint('steel',0xdadcdb),night=()=>paint('render',0x15161a),black=()=>paint('steel',0x1b1d20)
 
 // A seat that has folded itself up: the pan stands in front of the back, both a little rounded.
 // 26 triangles, 12 from afar. Its origin is the tread under its front edge.
@@ -50,11 +51,34 @@ function folded(low:boolean){
  g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('ink',new T.BufferAttribute(ink,4,true));g.setAttribute('lay',new T.BufferAttribute(lay,4,true));g.computeBoundingSphere()
  return g
 }
+// A seat of one piece that does not fold: the pan runs up into a back with round shoulders, hollow like a hand. 34 triangles, 12 from
+// afar. Its origin is the tread under its front edge, as above.
+function moulded(low:boolean){
+ // Height, front face, half the width, how far the sides come forward.
+ const rows=low?[[.41,0,.20,0],[.42,-.36,.205,.03],[.80,-.47,.18,.05]]:[[.375,.012,.185,.0],[.425,-.03,.205,.012],[.415,-.335,.205,.045],[.62,-.415,.222,.075],[.77,-.455,.212,.07],[.825,-.475,.145,.035]]
+ const p:number[]=[],q:number[]=[],to=(r:readonly number[],t:number,back:number):P3=>[r[2]*t,r[0]+(r===rows[0]||r===rows[1]?.012*t*t:0),r[1]+r[3]*t*t-back],put=(a:P3,b:P3,c:P3,d:P3,s:number,flip:boolean)=>{for(const v of flip?[a,c,b,a,d,c]:[a,b,c,a,c,d]){p.push(...v);q.push(s)}}
+ const T_=low?[-1,1]:[-1,0,1]
+ for(let i=1;i<rows.length;i++)for(let k=1;k<T_.length;k++){const [r,u]=[rows[i-1],rows[i]],[a,b]=[T_[k-1],T_[k]],s=i===1?.9:i===2&&!low?.93:1
+  put(to(r,a,0),to(r,b,0),to(u,b,0),to(u,a,0),s,false)
+  if(i>(low?1:2))put(to(r,a,.022),to(r,b,.022),to(u,b,.022),to(u,a,.022),.78,true)}
+ // Under the pan it is dark, and one bracket carries it.
+ const lip=rows[low?0:1],heel=rows[low?1:2];put([-lip[2],lip[0]-.03,-.02],[lip[2],lip[0]-.03,-.02],[heel[2],heel[0]-.03,heel[1]],[-heel[2],heel[0]-.03,heel[1]],.12,true);if(!low)put([-.03,0,-.20],[.03,0,-.20],[.03,.40,-.17],[-.03,.40,-.17],.10,false)
+ const k=p.length/3,g=new T.BufferGeometry(),ink=new Uint8Array(4*k),lay=new Int8Array(4*k)
+ for(let i=0;i<k;i++){const v=min(255,round(235*Math.sqrt(q[i])));ink.set([v,v,v,10],4*i);lay.set([127,0,0,p[3*i+1]<.5?96:124],4*i)}
+ g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.computeVertexNormals();smooth(g);g.setAttribute('ink',new T.BufferAttribute(ink,4,true));g.setAttribute('lay',new T.BufferAttribute(lay,4,true));g.computeBoundingSphere()
+ return g
+}
+// One normal wherever faces of the same side meet at less than sixty degrees.
+function smooth(g:T.BufferGeometry){
+ const p=g.attributes.position,n=g.attributes.normal,own=Float32Array.from(n.array)
+ for(let i=0;i<p.count;i++){let x=0,y=0,z=0;for(let j=0;j<p.count;j++)if(hypot(p.getX(i)-p.getX(j),p.getY(i)-p.getY(j),p.getZ(i)-p.getZ(j))<1e-4){const d=own[3*i]*own[3*j]+own[3*i+1]*own[3*j+1]+own[3*i+2]*own[3*j+2];if(d>.5){x+=own[3*j];y+=own[3*j+1];z+=own[3*j+2]}}const l=hypot(x,y,z)||1;n.setXYZ(i,x/l,y/l,z/l)}
+}
+export const mouldedSeats=(root:T.Object3D,list:readonly Place[],low:boolean)=>foldedSeats(root,list,low,52,moulded(low))
 export type Place=readonly [x:number,y:number,z:number,turn:number,colour:number,open:number]
 // All seats of a ring in blocks of a few metres, so that what is behind the camera costs nothing.
-export function foldedSeats(root:T.Object3D,list:readonly Place[],low:boolean,span=52){
+export function foldedSeats(root:T.Object3D,list:readonly Place[],low:boolean,span=52,form:T.BufferGeometry=folded(low)){
  const blocks=new Map<string,Place[]>();for(const s of list){const k=floor(s[0]/span)+'/'+floor(s[2]/span);blocks.set(k,[...blocks.get(k)??[],s])}
- const form=folded(low),c=new T.Color(),to=new T.Matrix4()
+ const c=new T.Color(),to=new T.Matrix4()
  for(const part of blocks.values()){
   const g=form.clone(),m=new T.InstancedMesh(g,structure(low),part.length),dim=new Float32Array(part.length)
   part.forEach(([x,y,z,turn,colour,open],i)=>{m.setMatrixAt(i,to.makeRotationY(turn).setPosition(x,y,z));m.setColorAt(i,c.set(colour));dim[i]=1-open})
