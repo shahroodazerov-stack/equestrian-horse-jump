@@ -60,7 +60,7 @@ export const spots:Record<string,Spot>={
  aachen:{plate:45,turn:0,sun:[-62,54],rig:day(5.6,[1.04,1,.93],1.22,1.40,.0006,{relief:1,glare:1.05,even:.94,wooded:1}),clouds:[.30,.62,64],mood:{fill:.46,balance:[1.015,.985,1.085],film:[.25,.85,.043,.80],blue:140}},
  // Three on a Sunday in September, when the Grand Prix is ridden. The far end looks south, so the sun stands ahead on
  // the right, over the roof of the grandstand: it lights the lawn, the white stand and the cottonwoods from the side.
- calgary:{plate:45,turn:0,sun:[-124,34],rig:day(5.8,[1.07,1,.91],1.20,1.32,.0005,{relief:1,glare:1.1,even:.94}),clouds:false,mood:{fill:.46,film:[.28,.85,.040,.80],blue:152}},
+ calgary:{plate:45,turn:0,sun:[-124,34],rig:day(5.8,[1.07,1,.91],1.20,1.32,.0005,{relief:1,glare:1.1,even:.94}),clouds:false,mood:{fill:.46,film:[.28,.85,.040,.80],blue:152,sap:[1.16,1.04,1.30]}},
  // Three on the Sunday of the Horse Show in August, when the Grand Prix is ridden. The sun stands over the white cloth of
  // the Grandstand, which lays its shade on the edge of the lawn, and the whole new stand across from it is in the light.
  dublin:{plate:13,turn:-40,sun:[-74,44],rig:day(5.4,[1.05,1,.93],1.40,1.39,.0006,{relief:.9,glare:1.1,even:.94,wooded:.7}),clouds:[.30,.66,64],mood:{fill:.54,film:[.38,.85,.022,.80],blue:128}},
@@ -97,7 +97,7 @@ export const spots:Record<string,Spot>={
  london:{plate:16,turn:0,sun:[21,34],sand:[.765,.74,.69],rig:day(5.6,[1.03,1,.955],2.1,1.85,.0013,{relief:1,pale:.6,polar:0,clear:.15,even:.35,glare:1.1}),clouds:false,damp:.25,mood:{film:[.15,.85,.055,.88],contrast:1.04,sky:.88,fill:1.0,open:1.0,balance:[.99,1,1.02],blue:216}},
  // Three in the afternoon on the last Sunday of July. The ring looks east, so the sun stands over the bent stand behind
  // whoever starts: the houses, the bank and the open stand have it in the face. Great clouds travel over the Downs.
- hickstead:{plate:46,turn:0,sun:[150,42],rig:day(5.7,[1.05,1,.93],1.30,1.27,.0004,{relief:1,glare:1.1,even:.94,wooded:1}),clouds:[.24,.70,64],mood:{leaf:.24,balance:[1.012,1,1],fill:.54,film:[.45,.85,.028,.80],blue:156}},
+ hickstead:{plate:46,turn:0,sun:[150,42],rig:day(5.7,[1.05,1,.93],1.30,1.27,.0004,{relief:1,glare:1.1,even:.94,wooded:1}),clouds:[.24,.70,64],mood:{leaf:.24,balance:[1.012,1,1],fill:.54,sap:[1.20,1,2.1],film:[.45,.85,.028,.80],blue:156}},
  // Half past twelve on the sixth of August, when the medals of 2024 were ridden for: the sun stands high over the canal on the right, small white clouds
  // over the trees, and the sand is the pale grey of crushed quarry stone: nothing here is gold.
  versailles:{plate:16,crowd:2.0,turn:0,sun:[32,53],rig:day(5.9,[1.04,1,.95],1.60,1.28,.0008),clouds:false,row:'midday',mood:{leaf:.12,blue:185,bed:[2,1.6,1.3],canopy:[1.2,3.8,4.5,.022],sap:[1.40,1.30,2.55]}},

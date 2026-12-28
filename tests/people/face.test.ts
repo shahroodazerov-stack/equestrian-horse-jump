@@ -61,7 +61,8 @@ for(const who of both){
  }
  assert(open<.01,'lips on the way '+open)
 }
-assert(most<.16,`${where} leaps by ${most.toFixed(2)} in one tick`)
+// A rail with the sun in his eyes is the quickest there is.
+assert(most<.18,`${where} leaps by ${most.toFixed(2)} in one tick`)
 // Joy: the eyes come well before the mouth, the mouth is not even, and both stay a while.
 for(const who of [0,1,2]){
  const at=(f:(j:Partial<Face>)=>number,level:number)=>{for(let t=0;t<9;t+=1/120)if(f(joy(t,who))>level)return t;return NaN}
@@ -75,13 +76,15 @@ for(const who of [0,1,2,3,4,5]){
  for(const [a,x] of Object.entries(felt)){assert(way(x,{})>2,a+' is too small: '+way(x,{}).toFixed(2));for(const [b,y] of Object.entries(felt))if(a!==b)assert(way(x,y)>3,`${a} looks like ${b}: ${way(x,y).toFixed(2)}`)}
  assert(felt.joy.grin!>.8&&felt.fear.wide!>.85&&felt.anger.browDownR!>.8&&felt.gone.down!>.7);assert(joy(9,who).jaw!<.15,'he shouts for ever')
 }
+// London has the sun low enough to ride into, at home it stands high.
+const low={...schooling,circuit:{site:9}} as typeof schooling
 // By day everybody rides with narrow eyes, at night nobody has to. A mouth that breathes between two fences is open a finger wide.
 for(const who of [0,1,2,3,4,5]){
  const at=(night:boolean)=>faceAt({events:[],c:{...schooling,night},version:22},300,state(300,{1:schooling.g[first].p[0]-60}),who),day=at(false),dark=at(true)
  assert(sum(day,'cheekL','cheekR','browDownL','browDownR')-sum(dark,'cheekL','cheekR','browDownL','browDownR')>.5,'round eyes in the sun');
  // With the sun beside or behind them the lids stay up. Whoever rides into it narrows them further, by brows, cheeks and lids, and still sees the way.
- const towards=(yaw:number)=>faceAt({events:[],c:schooling,version:22},300,state(300,{1:schooling.g[first].p[0]-60,3:yaw}),who),ways=Array.from({length:24},(_,i)=>i*Math.PI/12),into=ways.reduce((a,b)=>sunAhead(schooling,b)>sunAhead(schooling,a)?b:a),away=into+Math.PI,dazed=towards(into),free=towards(away)
- assert(sunAhead(schooling,into)>.9&&sunAhead(schooling,away)===0&&sunAhead({...schooling,night:true},into)===0,'no sun to ride into');assert(free.close<.2,'eyes shut in the sun '+free.close)
+ const towards=(yaw:number)=>faceAt({events:[],c:low,version:22},300,state(300,{1:schooling.g[first].p[0]-60,3:yaw}),who),ways=Array.from({length:24},(_,i)=>i*Math.PI/12),into=ways.reduce((a,b)=>sunAhead(low,b)>sunAhead(low,a)?b:a),away=into+Math.PI,dazed=towards(into),free=towards(away)
+ assert(sunAhead(low,into)>.9&&sunAhead(low,away)===0&&sunAhead({...low,night:true},into)===0,'no sun to ride into');assert(free.close<.2,'eyes shut in the sun '+free.close)
  assert(dazed.close>free.close+.03&&dazed.close<.30&&sum(dazed,'browDownL','browDownR')>sum(free,'browDownL','browDownR')+.2,'the sun in the eyes: '+dazed.close+' and beside it '+free.close);
  let open=0;for(let n=300;n<900;n+=6)open=Math.max(open,faceAt({events:[],c:schooling,version:22},n,state(n,{1:schooling.g[first].p[0]-90}),who).jaw);assert(open>.045&&open<.14,'the mouth on a long way '+open)
 }

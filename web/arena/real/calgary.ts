@@ -81,23 +81,23 @@ function white(s:Stage){
  b.quad(paint('render',0xc9ccc6),[half,0,-12.75],[-half,0,-12.75],[-half,head(-12.7),-12.75],[half,head(-12.7),-12.75])
  for(let i=0;i<(low?14:40);i++){const x=-half+1.5+(2*half-3)*r(),z=z1-1.2-4.0*r();k.person(x,fl,z,r()<.5,(r()-.5)*1.6)}
  // Columns, the beam on them, purlins; the roof is a skin over light trusses with a flat ridge.
- const n=7;for(let i=0;i<=n;i++){const x=-half+.6+i*(2*half-1.2)/n;b.slab(W,x,head(.2)/2-.2,.2,.24,head(.2)-.4,.24,'tb');b.slab(paint('steel',0x6d7674),x,.12,.2,.4,.24,.4,'b');b.bar(W,[x,head(.2)-.35,.4],[x,head(-6)+.55,-6.2],.12,.2,false);b.bar(W,[x,head(-6)+.55,-6.2],[x,head(-12.6)-.3,-12.6],.12,.2,false);b.slab(W,x,(fl+head(-6))/2,-7.6,.14,head(-6)-fl+.4,.14,'tb');if(!low)b.bar(W,[x,head(0)-.4,.3],[x,head(-12.6)-.35,-12.5],.07,.1,false)}
- {const skin=paint('canvas',0xf3f4f2),in_=paint('canvas',0xb9bdb8),L=half+.7,R:readonly (readonly [number,number])[]=[[1.15,7.5],[-.2,7.72],[-6.2,8.55],[-12.9,7.55]];for(let i=0;i<3;i++){const [z0,y0]=R[i],[z2,y2]=R[i+1],m=low?7:21;for(let j=0;j<m;j++){const a=-L+2*L*j/m,c=-L+2*L*(j+1)/m;b.quad(skin,[a,y0,z0],[c,y0,z0],[c,y2,z2],[a,y2,z2]);b.quad(in_,[c,y0-.06,z0],[a,y0-.06,z0],[a,y2-.06,z2],[c,y2-.06,z2])}}
-  for(const e of [-1,1])b.leaf(paint('canvas',0xe9ebe8),[e*L,7.0,1.1],[e*L,7.0,-12.9],[e*L,8.5,-6.2],[e*L,8.5,-6.2])}
+ const n=7;for(let i=0;i<=n;i++){const x=-half+.6+i*(2*half-1.2)/n;b.slab(W,x,head(.2)/2-.2,.2,.24,head(.2)-.4,.24,'tb');b.slab(paint('steel',0x6d7674),x,.12,.2,.4,.24,.4,'b');b.bar(W,[x,head(.2)-.35,.4],[x,9.5,-6.2],.12,.2,false);b.bar(W,[x,9.5,-6.2],[x,head(-12.6)-.3,-12.6],.12,.2,false);b.slab(W,x,(fl+9.1)/2,-7.6,.14,9.1-fl,.14,'tb');if(!low)b.bar(W,[x,head(0)-.4,.3],[x,head(-12.6)-.35,-12.5],.07,.1,false)}
+ {const skin=paint('canvas',0xf3f4f2),in_=paint('canvas',0xb9bdb8),L=half+.7,R:readonly (readonly [number,number])[]=[[1.15,7.5],[-.2,7.95],[-6.2,9.85],[-12.9,7.55]];for(let i=0;i<3;i++){const [z0,y0]=R[i],[z2,y2]=R[i+1],m=low?7:21;for(let j=0;j<m;j++){const a=-L+2*L*j/m,c=-L+2*L*(j+1)/m;b.quad(skin,[a,y0,z0],[c,y0,z0],[c,y2,z2],[a,y2,z2]);b.quad(in_,[c,y0-.06,z0],[a,y0-.06,z0],[a,y2-.06,z2],[c,y2-.06,z2])}}
+  for(const e of [-1,1])b.leaf(paint('canvas',0xe9ebe8),[e*L,7.0,1.1],[e*L,7.0,-12.9],[e*L,9.8,-6.2],[e*L,9.8,-6.2])}
  // The band: name and horses by turns, a little open truss behind it.
- {const m=paint('steel',green),y0=5.35,y1=7.5,H=y1-y0,name=print.face('band-name',1024,190,western('SPRUCE MEADOWS','#0d4a36','#eef0ea',.80)),run=print.face('band-run',420,190,jumping('#0d4a36','#e8ebe4'));let x=-half-.5;const parts:[typeof name,number][]=[];for(let i=0;i<4;i++)parts.push([name,11.2],[run,4.6]);parts.push([name,2*half+1-4*15.8]);
+ {const m=paint('steel',green),y0=5.35,y1=7.5,H=y1-y0,name=print.face('band-name',1024,190,western('SPRUCE MEADOWS','#0d4a36','#bcc6c4',.80)),run=print.face('band-run',420,190,jumping('#0d4a36','#b8c2c0'));let x=-half-.5;const parts:[typeof name,number][]=[];for(let i=0;i<4;i++)parts.push([name,11.2],[run,4.6]);parts.push([name,2*half+1-4*15.8]);
   b.slab(m,0,(y0+y1)/2,1.18,2*half+1.2,H,.08,'f');b.slab(m,0,(y0+y1)/2,1.225,2*half+1.2,H,.004,'klrtb');parts.pop();const each=(2*half+1)/(4*15.8);for(const [f,w] of parts){print.board(x+w*each/2,(y0+y1)/2,1.24,w*each-.1,H-.08,f);x+=w*each}
   b.slab(paint('canvas',0xf3f4f2),0,y1+.04,1.2,2*half+1.4,.1,.2);for(const e of [-1,1]){b.wall(m,e*PI/2,e>0?[e*(half+.55),0,1.2]:[e*(half+.55),0,-3.4],e>0?[e*(half+.55),0,-3.4]:[e*(half+.55),0,1.2],y0,y1,[0,0,1])}}
  for(const e of [-1,1]){flank(b,e*half,e,[[-1.1,y+.4],[-1.7,y+.5],[z1,top+.9],[z1-.02,fl]],-12.7,wall)}
  // Lamps on tall posts at the back, flags between them: one row for the whole length of the roof.
- for(let i=0;i<9;i++){const x=-half+2+i*7.5;flying(k,teams[(i*5+3)%teams.length],x,8.35,-6.1,2.5,[.88,-.47])}
+ for(let i=0;i<9;i++){const x=-half+2+i*7.5;flying(k,teams[(i*5+3)%teams.length],x,9.7,-6.1,2.1,[.88,-.47])}
  for(const x of [-half+15,-half+33,-half+51])speakers(b,x,6.4,.5,4)
  shells(root,k.seats,low);end()
 }
 // ---- the far end, right of the tower: thirty-two metres under one red roof ----
 function far(s:Stage){
  const half=16.2,rows=14,up=.43,back=.86,y=2.75,top=y+(rows-1)*up,H=12.2,head=(z:number)=>H+2.75-.02*z
- const open=shelter([H,2.2],[1.4,1.6],-24,half,(_,z)=>head(z)-.6),{k,end,root}=rise(s,spot(s,20,-113.6,0),open,29,.5),{b,low,print}=k,steel=paint('steel',0xb9c0c2),wall=paint('brick',brick),deck_=paint('steel',0x1f3b32)
+ const open=shelter([H,2.2],[1.4,1.6],-24,half,(_,z)=>head(z)-.6),{k,end,root}=rise(s,spot(s,20,-113.6,0),open,29,.5),{b,low,print}=k,steel=paint('steel',0x56625c),wall=paint('brick',brick),deck_=paint('steel',0x1f3b32)
  bank(k,{x0:-half+.6,x1:half-.6,y,z:-.6,rows,up,back,blocks:4,pitch:.53,aisle:1.45,full:.96,seat:()=>0x1c2c29,wall:paint('render',0x2a3b36),step:paint('precast',0x8f958f)})
  // The brick wall at the lawn, two metres high, with a walk behind it.
  b.slab(wall,0,1.05,2.25,2*half+3,2.1,.4,'b');b.wall(wall,0,[-half-1.5,0,2.46],[half+1.5,0,2.46],0,2.1,[1,0,0]);b.slab(P.precast(),0,2.15,2.25,2*half+3.1,.12,.54);b.slab(P.concrete(),0,1.7,1.0,2*half+3,.3,2.2,'b');fence(b,[-half-1.4,2.2,2.1],[half+1.4,2.2,2.1],.6,'tube',low)
@@ -114,7 +114,7 @@ function far(s:Stage){
  for(let i=0;i<(low?5:11);i++){const z=1.4-i*(low?5:2.4);b.slab(steel,0,H+.1+.012*i,z,2*half,.18,.09,'')}
  // Roof: red sheet with a low ridge, a white fascia all round. On the front half a green board and half a white one.
  {const L=half+.55,T=[paint('sheet',0x9a5746),paint('sheet',0xa15e4b),paint('sheet',0x935140)],R:readonly (readonly [number,number])[]=[[2.1,H+3.0],[-11,H+3.75],[-24,H+2.7]];for(let i=0;i<2;i++){const [z0,y0]=R[i],[z2,y2]=R[i+1],n=low?6:14;for(let j=0;j<n;j++){const a=-L+2*L*j/n,c=-L+2*L*(j+1)/n;b.quad(T[(j*5+i)%3],[a,y0,z0],[c,y0,z0],[c,y2,z2],[a,y2,z2],[0,0,1])}}
-  b.quad(paint('sheet',0x9aa09c),[L,H+.28,2.1],[-L,H+.28,2.1],[-L,H+.5,-24],[L,H+.5,-24],[0,0,1]);const F=paint('steel',0xd5d8d5);b.slab(F,0,H+1.6,2.05,2*L,2.95,.12,'');b.slab(F,0,H+1.5,-24,2*L,2.5,.12,'');for(const e of [-1,1])b.slab(F,e*L,H+1.55,-11,.12,2.8,26.2,'')
+  b.quad(paint('sheet',0x66716b),[L,H+.28,2.1],[-L,H+.28,2.1],[-L,H+.5,-24],[L,H+.5,-24],[0,0,1]);const F=paint('steel',0xd5d8d5);b.slab(F,0,H+1.6,2.05,2*L,2.95,.12,'');b.slab(F,0,H+1.5,-24,2*L,2.5,.12,'');for(const e of [-1,1])b.slab(F,e*L,H+1.55,-11,.12,2.8,26.2,'')
   const g=print.face('fascia-h',1400,190,again('ARNSBECK',3,'#0f4a33','#dcc77e','640 @ Besley,Georgia,serif',.44)),w=print.face('fascia-r',1400,190,again('STRATHLINE',2,'#f3f3f0','#bf1f2b','700 @ "Archivo Variable",Archivo,sans-serif',.60))
   print.board(-L/2+.02,H+1.6,2.13,L-.1,2.7,g);print.board(L/2-.02,H+1.6,2.13,L-.1,2.7,w)}
  for(let i=0;i<9;i++)flying(k,teams[(i*3+1)%teams.length],-half+4.4+i*3.45,H+2.9,1.4,3.4,[.8,.6],1.7)
@@ -228,11 +228,15 @@ function slope(s:Stage){
  const X0=53.9,X1=65.3,Z0=-87.5,Z1=-8.5,H=(x:number,z:number)=>{const t=max(0,min(1,(x-X0)/(X1-X0-.6))),e=min(1,min(z-Z0,Z1-z)/2.2);return x<X0-.4||z<Z0-1||z>Z1+1?-.5:.35*max(0,e)+(walk-.41)*(t*(1.35-.35*t))*max(0,e)+.03}
  mound(s.root,turfed('foothills',{as:'calgary',wild:.15,mown:0,bare:0x7d7352}),{x0:X0-.8,x1:X1,z0:Z0-1.5,z1:Z1+1.5,nx:s.low?8:16,nz:s.low?30:70,h:H,name:'Bank with rugs'})
  const {k,end}=works(s,71,[256,256]),{b,low,r}=k,tints=[0x3a4d63,0x74423c,0x4c6049,0xa3976e,0x57505f,0xb5b0a0,0x35484b,0x8f6547,0x737c80]
- let last=-9;for(let i=0,n=low?46:150;i<n;i++){
-  const x=X0+1.4+(X1-X0-2.6)*((i*.755)%1)+.4*(r()-.5),z=Z0+3+(Z1-Z0-6)*((i*.5698)%1)+.6*(r()-.5);if(abs(z+50)<2.4||abs(z+38)<6&&x<58.6)continue;const v=H(x,z),e=H(x+.9,z),a=-PI/2+(r()-.5)*.5,w=.62+.2*r(),l=.8+.2*r(),tilt=(e-v)/.9;last=i
+ const taken:[number,number][]=[];for(let i=0,n=low?46:150;i<n;i++){
+  const x=X0+1.4+(X1-X0-2.6)*((i*.755)%1)+.4*(r()-.5),z=Z0+3+(Z1-Z0-6)*((i*.5698)%1)+.6*(r()-.5);if(abs(z+50)<2.4||abs(z+38)<6&&x<58.6)continue;const v=H(x,z),e=H(x+.9,z),a=-PI/2+(r()-.5)*.5,w=.62+.2*r(),l=.8+.2*r(),tilt=(e-v)/.9;taken.push([x,z])
   if(r()<.7){const q=(u:number,d:number):P3=>{const X=x+u*cos(a)+d*sin(a),Z=z-u*sin(a)+d*cos(a);return [X,v+(X-x)*tilt+.022,Z]};b.quad(paint('canvas',tints[floor(r()*tints.length)]),q(-w,l),q(w,l),q(w,-l),q(-w,-l));for(let j=0,m=1+floor(r()*2.6);j<m;j++){const u=(j-(m-1)/2)*.62,p=q(u,-.1);k.person(p[0],p[1]-.40,p[2],true,a+(r()-.5)*.6)}if(r()<.3){const p=q(w*.7,-l*.6);b.slab(paint('fibre',[0x3c5878,0x8f3f39,0xd6d5cc,0x6b6f6c][floor(r()*4)]),p[0],p[1]+.18,p[2],.44,.30,.30)}}
   else{const m=paint('canvas',tints[floor(r()*tints.length)]),q=(u:number,h:number,d:number):P3=>[x+u*cos(a)+d*sin(a),v+h,z-u*sin(a)+d*cos(a)];b.leaf(m,q(-.27,.30,.24),q(.27,.30,.24),q(.27,.28,-.2),q(-.27,.28,-.2));b.leaf(m,q(-.27,.28,-.2),q(.27,.28,-.2),q(.27,.85,-.34),q(-.27,.85,-.34));for(const u of [-.27,.27])b.pipe(P.zinc(),[q(u,0,.24),q(u,.5,-.24)],.012,4);k.person(x,v-.15,z,true,a)}}
- void last
+ // On the Sunday of the Masters nobody finds a rug's width of grass here: they sit knee to back from the boards to the walk,
+ // in rows that nobody drew, a little thinner towards the top.
+ for(let j=0,m=low?6:12;j<m;j++)for(let z=Z0+2.2+r()*.5;z<Z1-2;z+=(low?1.7:.60)+.22*r()){
+  const x=X0+1.05+(X1-X0-2.3)*(j+.5)/m+.34*sin(z*.31+j*2.3)+.3*(r()-.5);if(r()>.90-.16*j/m-.10*max(0,sin(z*.23+j*.4))||abs(z+50)<1.9||abs(z+38)<5.9&&x<58.4||taken.some(([X,Z])=>abs(X-x)<.75&&abs(Z-z)<.8))continue
+  k.person(x,H(x,z)-.40,z,true,-PI/2+(r()-.5)*.7)}
  // The path with its two flights, and a deck for the cameras half way up.
  {const m=paint('concrete',0xb3aea2);for(let i=0;i<12;i++){const x=X0+.3+i*(X1-X0-.5)/12,v=.3+(walk-.3)*(i+1)/12;b.slab(m,x+.45,v/2-.2,-50,(X1-X0)/12+.02,v+.4,2.6,'b')}for(const e of [-1.35,1.35])b.pipe(paint('steel',0x1a1f1e),[[X0+.3,.95,-50+e],[X1-.3,walk+.95,-50+e]],.026,6)}
  deck(k,new Face(b,56.3,0,-38,-PI/2),{u0:-5.2,u1:5.2,o0:-1.7,o1:1.7,h:1.55,wall:0x8a7b62,rail:'flbr',railColour:0x2b2a26});for(let i=0;i<4;i++)k.person(56.3-.4*(i%2),1.55,-41.5+i*2.4,false,-PI/2);for(const z of [-40.6,-36]){b.pipe(P.dark(),[[55.5,1.55,z],[55.5,2.7,z]],.05,6);b.slab(P.dark(),55.4,2.85,z,.75,.34,.3)}
@@ -319,7 +323,7 @@ function ground(s:Stage){
  wall(0,p5-1.4);wall(p8,last)
  const boards=(from:number,to:number,list:readonly Sponsor[],each=3.4,often=1)=>hoarding(k,line,{from,to,d:-.03,y:.13,h:.82,each,list,often,scale:.95,key:'wall'})
  // Along the left the band of the place itself: white horses on green, one to every two metres.
- {const f=k.print.face('wall-run',512,132,(g,W,H)=>{jumping('#0d4a36','#e8ebe4')(g,W,H*.62);g.fillStyle='#0d4a36';g.fillRect(0,H*.62,W,H*.38);g.fillStyle='#e8ebe4';g.font=`900 ${H*.17}px Besley,Georgia,serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('SPRUCE MEADOWS',W/2,H*.76)});for(let t=p3+.6;t+3.2<p4-1;t+=3.2){const q=(u:number,y:number):P3=>{const p=line.at(u,-.035);return [p[0],y,p[2]]};k.print.quad(q(t,.1),q(t+3.18,.1),q(t+3.18,.95),q(t,.95),f)}}
+ {const f=k.print.face('wall-run',512,132,(g,W,H)=>{jumping('#0d4a36','#b8c2c0')(g,W,H*.62);g.fillStyle='#0d4a36';g.fillRect(0,H*.62,W,H*.38);g.fillStyle='#b8c2c0';g.font=`900 ${H*.17}px Besley,Georgia,serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('SPRUCE MEADOWS',W/2,H*.76)});for(let t=p3+.6;t+3.2<p4-1;t+=3.2){const q=(u:number,y:number):P3=>{const p=line.at(u,-.035);return [p[0],y,p[2]]};k.print.quad(q(t,.1),q(t+3.18,.1),q(t+3.18,.95),q(t,.95),f)}}
  boards(1.2,corner[1]-1,[house,rail,gas,elk,drill,air,trust]);boards(corner[1]+1,p2-.5,[gas,gas,rail,rail,elk,drill,air,house,house,trust,feed,tools],3.6)
  {const [a,c]=[p8+.6,p9-.6],L=c-a;boards(a,a+L*.16,[house,house]);legend(k,line,{from:a+L*.16,to:a+L*.42,d:-.03,y:.13,h:.82,text:'STRATHLINE INTERNATIONAL   ·   MASTERS',paper:'#f2f2ef',ink:'#b51f2a'});boards(a+L*.42,c,mixed)}
  for(let i=9;i<corner.length-1;i++)boards(corner[i]+.6,corner[i+1]-.6,i%2?[tools,air,elk,gas,trust,rail]:[elk,air,feed,rail,gas,drill],3.3)
@@ -398,9 +402,9 @@ function* raise(s:Stage):Generator<undefined,{screens:NonNullable<Built['screens
 // The cottonwoods stand in two clumps where they stood when the ring was laid round them.
 const trunks:Corner[]=[[-27.6,-38.2],[-21.8,-37.4],[-24.4,-32.2],[-28.2,-17.2],[-23.0,-18.6],[-25.4,-11.8]]
 const tree=(x:number,z:number,h:number,i:number,w=.62,name?:string):Plant=>({kind:'olive',x,y:0,z,w:h*(w+.08*sin(i*2.7)),h,yaw:i*2.4,tint:.86+.16*abs(sin(i*4.1)),...(name??i%6?{name:name??['poplar0+','poplar2+','birch1+','poplar1+','maple2+'][i%5]}:{})})
-const trees:Plant[]=([...trunks.map(([x,z],i)=>tree(x,z,[15.6,16.4,14.2,15.8,14.6,13.6][i],i,.55,['poplar0+','poplar1+','poplar2+','poplar1+','poplar0+','poplar2+'][i])),
+const trees:Plant[]=([...trunks.map(([x,z],i)=>tree(x,z,[17.2,18.0,15.8,17.4,16.2,15.0][i],i,.72,['poplar0+','poplar1+','poplar2+','poplar1+','poplar0+','poplar2+'][i])),
  // Behind the grandstand and the clubhouses grows a belt of them, with spruces between.
- ...Array.from({length:22},(_,i)=>tree(97+6*sin(i*3.1)+(i%3)*5,-112+i*5.4,12+5*abs(sin(i*2.3)),i+10)),...Array.from({length:14},(_,i)=>tree(44+i*3.6+3*sin(i*2.2),-138+4*sin(i*1.7),11+5*abs(sin(i*1.9)),i+40)),...Array.from({length:26},(_,i)=>tree(22+i*2.6+2*sin(i*1.3),78+6*sin(i*2.9)-i*2.1+(i%2)*7,13+5*abs(sin(i*2.1)),i+60)),...Array.from({length:10},(_,i)=>tree(-24+i*4.4,84+6*sin(i*2.3),12+4*abs(sin(i*1.9)),i+100)),
+ ...Array.from({length:22},(_,i)=>tree(97+6*sin(i*3.1)+(i%3)*5,-112+i*5.4,17+5*abs(sin(i*2.3)),i+10)),...Array.from({length:14},(_,i)=>tree(44+i*3.6+3*sin(i*2.2),-138+4*sin(i*1.7),14+5*abs(sin(i*1.9)),i+40)),...Array.from({length:32},(_,i)=>tree(20+i*2.2+2*sin(i*1.3),80+6*sin(i*2.9)-i*1.75+(i%2)*7,18+6*abs(sin(i*2.1)),i+60)),...Array.from({length:17},(_,i)=>tree(-46+i*4.1,86+6*sin(i*2.3),17+6*abs(sin(i*1.9)),i+100)),
  ...Array.from({length:9},(_,i)=>tree(-15+i*2.4+2*sin(i*2),-146-5*abs(sin(i*2.4)),9+5*abs(sin(i*1.7)),i+80)),...[[-14,-128],[-9.5,-137],[2,-130],[1.6,-141]].map(([x,z],i):Plant=>({kind:'pine',x,y:0,z,w:4.2,h:8.5+2.4*sin(i*2),yaw:i,tint:.9}))] as Plant[]).map(p=>({...p,x:-p.x,z:across-p.z,yaw:(p.yaw??0)+PI}))
 type Land=NonNullable<Setting['land']>
 export const calgary={fair:null,whole:build,land:{plants:trees,mark:()=>undefined,town:b=>{const x=b.p.filter((_,i)=>i%2===0),z=b.p.filter((_,i)=>i%2),m=(a:number[])=>a.reduce((p,q)=>p+q,0)/a.length,[u,v]=[-m(x),across-m(z)];

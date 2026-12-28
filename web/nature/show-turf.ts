@@ -29,11 +29,11 @@ const row=(green:[number,number,number],pale:[number,number,number],dry:number,n
 const plots:Record<string,Turf>={
  //              green              pale              dry  nap  gang lump cross worn
  athens:    row([.106,.172,.046],[.140,.188,.060],.06,.05,.09,.045,.025,.16),
- aachen:    row([.088,.156,.045],[.136,.182,.062],.16,.20,.50,.14,.12,.60),
+ aachen:    row([.088,.156,.045],[.136,.182,.062],.16,.20,.34,.14,.12,.60),
  calgary:   row([.078,.150,.050],[.116,.176,.064],.07,.29,.34,.18,.16,.55),
  dublin:    row([.078,.150,.041],[.114,.174,.052],.05,.19,.30,.19,.16,.55),
  rome:      {...row([.103,.169,.057],[.132,.194,.068],.08,.20,.16,.20,.10,.36),round:[33,-71,27.98]},
- hickstead: row([.094,.178,.049],[.132,.204,.056],.10,.17,.22,.22,.10,.50),
+ hickstead: row([.094,.178,.049],[.128,.204,.056],.02,.17,.20,.13,.10,.18),
  // Old turf of a racecourse on chalk. What is worn goes to straw and white dust, not to mud (light/lawn.ts dyes it dry).
  // It is ridden on in the middle of July: in the median of 117 photographs red stands level with green (0.98),
  // straw with green in the hollows.
