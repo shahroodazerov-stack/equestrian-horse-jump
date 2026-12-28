@@ -3,6 +3,7 @@
 // the pool of the swimmers behind the far end, two screens on towers, and beyond them the lawn, the water and the
 // palace a long way off. All of it was taken down that autumn. Our own signs hang where those of the Games hung.
 // Measures and sources: arenas/real/versailles in the project files.
+import {floorAt} from '../../content/small'
 import {atWork} from './real/ring-crew'
 import * as T from 'three'
 import {group,rand} from '../mesh'
@@ -61,9 +62,10 @@ function rails(b:Body,p:readonly [number,number],q:readonly [number,number],low:
  for(let i=0;i<=n;i++){const u=l*i/n;f.box(w,u-.06,u+.06,0,1.32,-.06,.06,'b');if(!low){const t=f.at(u,1.32),s=.075;const a=[[-s,-s],[s,-s],[s,s],[-s,s]].map(([e,o]):P3=>f.at(u+e,1.32,o));for(let k=0;k<4;k++)b.tri(w,a[(k+1)%4],a[k],[t[0],t[1]+.07,t[2]])}}
  for(const v of [.42,.80,1.18])f.box(w,0,l,v-.065,v+.065,-.022,.022,low?'lrb':'lr')
 }
-function* whole({sc,root,site,floor:ring,low,guests}:Stage,stage:Stage):Generator<undefined,Built,undefined>{
+function* whole({sc,root,site,low,guests}:Stage,stage:Stage):Generator<undefined,Built,undefined>{
+ const ring=floorAt(site)
  live(site,low)
- const r=rand(2024),b=new Body(),print=new Print(1024,512),rail=walk(ring.outline!,true),cloth=new Cloths(low),built:Built={screens:[]}
+ const r=rand(2024),b=new Body(),print=new Print(1024,512),rail=walk(ring.outline!,true),cloth=new Cloths(low),built:Built={screens:[]},{flown}=stage
  const person=(x:number,y:number,z:number,sit:boolean,yaw:number)=>{guests.push({x,y,z,yaw,size:.93+.13*r(),width:.86+.2*r(),kind:floor(r()*8),shirt:floor(r()*3),phase:r()*6.283,lean:0,shade:1.12-.28*r(),row:0,seated:sit})}
  ground(sc,rail,low)
  yield
@@ -104,7 +106,7 @@ function* whole({sc,root,site,floor:ring,low,guests}:Stage,stage:Stage):Generato
   const guard=(p:P3,q:P3)=>t.guard(p,q,1.1,{bars:low?9:.3,every:2.2});guard([min(W,v),y[46],Z(46)],[max(W,v),y[46],Z(46)]);guard([min(v,u),y[39],Z(39)],[max(v,u),y[39],Z(39)]);guard([min(u,e),y[19],Z(19)],[max(u,e),y[19],Z(19)])
   for(const [x,j0,j1] of [[e,0,19],[u,20,39],[v,40,46],[W,8,46],[w,0,7]] as const)for(let j=j0;j<=j1;j+=8){const k=min(j1,j+7);guard([x,y[j],z[j]],[x,y[k],Z(k)])}
   // Flags of the riders' nations on the last row, and three poles with the lamps of the cameras.
-  flagpoles(b,print,Array.from({length:8},(_,i)=>t.world([X(-65.6+i*2.2),y[46],Z(46)-.1])),{r,low,first:s>0?6:14})
+  flagpoles(b,print,Array.from({length:8},(_,i)=>t.world([X(-65.6+i*2.2),y[46],Z(46)-.1])),{r,low,first:s>0?6:14,turn:.5,force:.45,flown})
   for(const a of [-62,-41,-19]){const [x,Y,z_]=t.world([X(a),y[46],Z(46)-.4]);b.pipe(galv(),[[x,Y-6,z_],[x,Y+5.2,z_]],.07,low?4:6);for(const k of [0,.5])b.slab(black(),x,Y+5.1-k,z_,.5,.34,.35)}
   // On the right the guests of the house have the last six rows for themselves: white boxes with sofas under small roofs.
   if(s>0)for(let i=0;i<6;i++){const c=X(-19+i*2.2),j=33,Y=y[j]+.35;for(const q of [c-1,c+1])for(const o of [Z(j),Z(j)-3])t.b.pipe(galv(),[[q,Y-.3,o],[q,Y+2.3,o]],.03,4);t.b.slab(paint('canvas',0xf4f3ee),c,Y+2.35,Z(j)-1.5,2.1,.1,3.2);t.b.slab(paint('canvas',0xf1efe9),c,Y+.35,Z(j)-1.2,1.8,.7,.8)}
@@ -125,7 +127,7 @@ function* whole({sc,root,site,floor:ring,low,guests}:Stage,stage:Stage):Generato
   // In the gap at the top the places of the reporters, under a roof of the same cloth.
   const Y=y[43]+.1,o=z[43];t.b.quad(paint('timber',0x4a4744),[1.6,Y,o],[11.2,Y,o],[11.2,Y,Z(49)],[1.6,Y,Z(49)]);for(const x of [1.8,6.4,11])for(const q of [o-.2,Z(49)+.2])t.b.pipe(galv(),[[x,Y,q],[x,Y+2.5,q]],.035,4);t.b.slab(paint('canvas',0x1b7f8e),6.4,Y+2.6,(o+Z(49))/2,9.9,.16,6.2)
   t.b.slab(paint('fibre',0x20262b),6.4,Y+.75,o-.9,9,.06,.7);for(let i=0;i<9;i++){t.b.slab(black(),2.4+i*1,Y+.98,o-.85,.5,.34,.05);t.person(2.4+i,Y,o-1.7,true)}
-  flagpoles(b,print,Array.from({length:34},(_,i)=>t.world([i<17?-35.8+i*2.28:12+(i-17)*1.62,y[49],Z(49)-.1])),{r,low,h:6.6,w:1.7,limp:.85})
+  flagpoles(b,print,Array.from({length:34},(_,i)=>t.world([i<17?-35.8+i*2.28:12+(i-17)*1.62,y[49],Z(49)-.1])),{r,low,h:6.6,w:1.7,turn:.5,force:.40,flown})
  }
  yield
  for(const s of [left,right,t]){s.end();yield}
@@ -173,7 +175,7 @@ function* whole({sc,root,site,floor:ring,low,guests}:Stage,stage:Stage):Generato
  behind(sc)
  built.things=[...(built.things??[]),...atWork(stage,b,r)]
  const frame=group(root);b.into(frame);settle(frame,{cell:70})
- cloth.into(group(sc));print.into(group(sc),'Flags of the nations')
+ cloth.into(group(sc));print.into(group(sc))
  return built
 }
 const lawn_=-1.45

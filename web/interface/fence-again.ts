@@ -34,7 +34,9 @@ export class FenceLoop{
  // `n` counts the jumps of the round as the report does. `live` is a round that
  // is only held and goes on afterwards.
  constructor(wasm:WebAssembly.Module,ride:Ride,n:number,private horse:string,readonly live=false,ring?:Things){
-  const all=round(ride),at=all[n]
+  // Who jumps a fence that lies behind him is out. What there is to ride again
+  // is the jump that counted.
+  const all=round(ride),at=all.find((j,i)=>i<n&&j.index===all[n].index&&j.lift&&j.word!=='stop')??all[n]
   this.first=at;this.index=at.index;this.fence=at.fence
   const goal=at.lift?.tick??at.tick
   this.run=takeUp(wasm,ride,Math.max(1,goal-3*second),ring)

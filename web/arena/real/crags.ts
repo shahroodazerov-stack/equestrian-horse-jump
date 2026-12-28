@@ -12,22 +12,22 @@ type Rock={small:ArrayBuffer,large:ArrayBuffer}
 const rocks=new Map<string,Rock>();let skin:Promise<T.Texture[]>|undefined,skins:T.Texture[]|undefined
 export async function loadCrags(place:string){
  if(!wanted.has(place)||typeof Image==='undefined')return
- skin??=Promise.all([picture('crags/wall',{srgb:true,repeat:true,up:true}),...['wall-n','worn','rubble'].map(n=>picture('crags/'+n,{repeat:true,up:true}))])
+ skin??=Promise.all([picture('crags/wall',{srgb:true,repeat:true,up:true}),...['wall-n','worn','rubble','flute','comb'].map(n=>picture('crags/'+n,{repeat:true,up:true}))])
  const [s,small,large]=await Promise.all([skin,...['-small',''].map(q=>rocks.get(place)?.[q?'small':'large']??fetch(`./crags/${place}${q}.bin`).then(r=>r.arrayBuffer()))] as const)
  skins=s;for(const t of s){t.wrapS=T.RepeatWrapping;t.wrapT=T.RepeatWrapping}
  rocks.set(place,{small,large})
 }
 // hue: the colour of the stone at a lightness of 1, and how far the scan gives way to it.
 // suns: where it stood for the first and for the second set of shadows, degrees right of straight ahead and up. murk is the air of the place.
-export type Look={low:boolean,murk:number,suns:[[number,number],[number,number]],tint?:[number,number,number],top?:[number,number,number],scree?:[number,number,number],hue?:[number,number,number,number]}
+export type Look={low:boolean,murk:number,suns:[[number,number],[number,number]],tint?:[number,number,number],top?:[number,number,number],scree?:[number,number,number],hue?:[number,number,number,number],bare?:[number,number,number]}
 const LONG=533
 function stone(o:Look){
- const m=new T.MeshStandardMaterial({roughness:1}),[wall,form,worn,rubble]=skins!,v3=(v:readonly number[])=>`vec3(${v.map(x=>x.toFixed(4)).join(',')})`
+ const m=new T.MeshStandardMaterial({roughness:1}),[wall,form,worn,rubble,flute,comb]=skins!,v3=(v:readonly number[])=>`vec3(${v.map(x=>x.toFixed(4)).join(',')})`
  const dir=([a,e]:[number,number])=>{a*=Math.PI/180;e*=Math.PI/180;return v3([Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e)])}
  m.onBeforeCompile=s=>{
-  Object.assign(s.uniforms,{wall_:{value:wall},form_:{value:form},worn_:{value:worn},rubble_:{value:rubble}})
-  s.vertexShader='attribute vec2 rise;attribute vec4 lit;varying vec3 at_,n_;varying vec2 rise_;varying vec3 lit_;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nat_=(modelMatrix*vec4(transformed,1.)).xyz;n_=normal;rise_=rise;lit_=lit.xyz;')
-  s.fragmentShader=`varying vec3 at_,n_;varying vec2 rise_;varying vec3 lit_;uniform sampler2D wall_,form_,worn_,rubble_;vec3 lean_;float sun_;float loose_;\n`+s.fragmentShader
+  Object.assign(s.uniforms,{wall_:{value:wall},form_:{value:form},worn_:{value:worn},rubble_:{value:rubble},flute_:{value:flute},comb_:{value:comb}})
+  s.vertexShader='attribute vec2 rise;attribute vec4 lit;varying vec3 at_,n_;varying vec2 rise_;varying vec4 lit_;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nat_=(modelMatrix*vec4(transformed,1.)).xyz;n_=normal;rise_=rise;lit_=lit;')
+  s.fragmentShader=`varying vec3 at_,n_;varying vec2 rise_;varying vec4 lit_;uniform sampler2D wall_,form_,worn_,rubble_,flute_,comb_;vec3 lean_;float sun_;float loose_;\n`+s.fragmentShader
    .replace('#include <map_fragment>',`{
     vec3 n=normalize(n_);float v=clamp(rise_.x,.012,.985),a=n.x*n.x/max(n.x*n.x+n.z*n.z,1e-4),k=smoothstep(.38,.62,a);
     // The wall hangs on two upright planes. The photograph never lies on a slope: there weathered stone shows, and scree at the foot.
@@ -48,20 +48,32 @@ function stone(o:Look){
     rock*=mix(1.,w2.b*w2.b*2.15,.45);lean_+=(k>.5?t1:t2)*(w2.g*2.-1.)*.30+up*(w2.r*2.-1.)*.30;
     // Beds: thin dark lines that run round the head of a rock. Under them the rain has drawn furrows down the face.
     float along_=k>.5?at_.z:at_.x,up_=smoothstep(.42,.72,v+.10*sin(along_/31.)+.06*sin(along_/13.7+2.));vec3 run_=k>.5?t1:t2;
-    vec3 be_=texture2D(worn_,vec2(along_/83.,(at_.y+.9*sin(along_/19.))/14.)).rgb,fl_=texture2D(worn_,vec2(along_/9.5,at_.y/120.)).rgb;
-    rock*=mix(1.,be_.b*be_.b*2.15,.85*up_)*mix(1.,fl_.b*fl_.b*2.15,.50*(1.-up_))*mix(1.05,.80,up_);lean_+=up*(be_.r*2.-1.)*.75*up_+run_*(fl_.g*2.-1.)*.55*(1.-up_);
+    // Two bare domes behind the gate have neither joints nor stains: an even honey-coloured wall up to a line, and over it a dark cap.
+    float bare_=step(.01,lit_.w);if(bare_>.5){up_=smoothstep(-1.5,2.5,at_.y-lit_.w*63.75+2.4*(wide_.b-.5)+1.2*sin(along_/17.));rock=mix(${v3(o.bare??[.240,.162,.091])},rock,.10);lean_*=.2;}
+    vec2 on_=vec2((k>.5?p.x:p.y)*${(LONG/48).toFixed(4)},(at_.y+1.1*sin(along_/23.)+.5*sin(along_/9.1))/48.);vec3 be_=texture2D(comb_,on_).rgb,fl_=texture2D(flute_,on_).rgb;
+    rock*=mix(1.,bare_>.5?pow(be_.b*2.,1.5):be_.b*2.,up_)*mix(1.,fl_.b*2.,1.-up_)*mix(1.05,.86,up_);lean_+=(up*(be_.g*2.-1.)+run_*(be_.r*2.-1.))*mix(1.15,1.5,bare_)*up_+(up*(fl_.g*2.-1.)+run_*(fl_.r*2.-1.))*1.25*(1.-up_);
+    // Close by it is knobbly and pitted, more in some places than in others, and the pits hold the dark crust of the desert.
+    vec3 k3=texture2D(worn_,(k>.5?at_.zy:at_.xy)*mat2(.921,.389,-.389,.921)/4.3).rgb;float pit_=smoothstep(.25,.75,wide_.b*.6+w2.g*.4);
+    rock*=mix(1.,k3.b*k3.b*2.2,.35+.45*pit_);lean_+=((k>.5?t1:t2)*(k3.g*2.-1.)+up*(k3.r*2.-1.))*(.30+.45*pit_);
+    // Where water has run for ages the wall is nearly black, where a slab came off it is orange. The stains hang down from the ledges.
+    float old_=texture2D(worn_,vec2(along_/170.+.13*wide_.g,at_.y/460.+.31)).b*.65+texture2D(worn_,vec2(along_/47.,at_.y/190.)).b*.35;
+    rock*=bare_>.5?mix(mix(vec3(.96,.93,.90),vec3(1.12,1.10,1.05),smoothstep(.44,.56,old_)),mix(vec3(.75,.605,.47),vec3(1.10,.965,.82),smoothstep(.42,.58,wide_.b*.6+old_*.4)),up_):mix(vec3(.76,.735,.76),vec3(1.20,1.13,1.03),smoothstep(.445,.545,old_));
     vec3 head=${v3(o.top??[.42,.30,.19])}*w.b*w.b*2.2,loose=${v3(o.scree??[.40,.27,.165])}*r.b*r.b*2.2;
+    if(bare_>.5)head*=vec3(.90,.80,.70)*mix(1.,r.b*r.b*2.2,.5);
     vec3 flatN=vec3(w.g*2.-1.,0.,-(w.r*2.-1.)),looseN=vec3(r.g*2.-1.,0.,-(r.r*2.-1.));
     rock=mix(rock,head,flat_*.85);lean_=mix(lean_,flatN*.8,flat_);rock=mix(rock,loose,foot);lean_=mix(lean_,looseN*1.1,foot);
     diffuseColor.rgb=rock;sun_=1.;loose_=foot;
     #if NUM_DIR_LIGHTS>0
     {vec3 d=directionalLights[0].direction;sun_=mix(1.,smoothstep(.15,.85,lit_.y),smoothstep(.90,.985,dot(d,mat3(viewMatrix)*${dir(o.suns[0])})));sun_*=mix(1.,smoothstep(.15,.85,lit_.z),smoothstep(.90,.985,dot(d,mat3(viewMatrix)*${dir(o.suns[1])})));}
     #endif
+    // The face of a dome is open to sun and sky: what is dark there is no wider than a crack.
+    if(bare_>.5)sun_=smoothstep(0.,.55,sun_);
    }`)
    .replace('#include <normal_fragment_maps>','normal=normalize(normal+mat3(viewMatrix)*lean_);')
    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=.3;material.specularF90=.08;')
-   // In the shade the rubble at the foot is lit by the sand before it, not by the blue above.
-   .replace('#include <aomap_fragment>','{float o=mix(mix(.12,1.,lit_.x*lit_.x*(1.5-.5*lit_.x)),mix(.26,1.,lit_.x),loose_)*(1.+3.*(1.-abs(normalize(n_).y)));reflectedLight.indirectDiffuse*=o*mix(vec3(1.06,.985,.99),vec3(1.26,1.,.70),loose_);reflectedLight.indirectSpecular*=o;reflectedLight.directDiffuse*=sun_;reflectedLight.directSpecular*=sun_;}')
+   // In the shade the rubble at the foot is lit by the sand before it, not by the blue above. A wall that looks out over the bright sand
+   // gets far more of that light than one in a cleft: in the photograph of the ring it is two and a half times as light.
+   .replace('#include <aomap_fragment>','{float o=mix(mix(lit_.w>.01?.30:.12,1.,lit_.x*lit_.x*(1.5-.5*lit_.x)),mix(.26,1.,lit_.x),loose_)*(1.+1.9*(1.-abs(normalize(n_).y)))*mix(1.,2.5,smoothstep(.22,.62,lit_.x)*(1.-loose_));reflectedLight.indirectDiffuse*=o*mix(vec3(1.06,.985,.99),vec3(1.26,1.,.70),loose_);reflectedLight.indirectSpecular*=o;reflectedLight.directDiffuse*=sun_;reflectedLight.directSpecular*=sun_;}')
  }
  m.customProgramCacheKey=()=>'crags'+JSON.stringify(o);return distant(m,o.murk,1)
 }

@@ -1,6 +1,7 @@
 // The houses round the ring of Baji Koen, finished in 2019: the main office behind the far end, the riding hall behind the
 // gate end, the operation centre at its side and the small house of the judges at the corner. Dark walls, long thin roofs on
 // black ribs, balconies of glass, louvres of cedar.
+import * as T from 'three'
 import {group} from '../mesh'
 import {pane} from '../glazing'
 import {Body,type P3} from './body'
@@ -26,6 +27,17 @@ function front(k:Yard,x0:number,x1:number,y0:number,y1:number,z:number,bay:numbe
  for(let i=0;i<n;i+=big){const e=min(n,i+big),a=x0+i*v,c=x0+e*v;if(dark(i))b.quad(deep(),[a,y0,z-.3],[c,y0,z-.3],[c,y1,z-.3],[a,y1,z-.3]);else pane(rooms,0x5d747c,(a+c)/2,(y0+y1)/2,z-.06,c-a,y1-y0,.05)}
  for(let i=0;i<=n;i++)b.slab(frame(),x0+i*v,(y0+y1)/2,z,.07,y1-y0,.14,'tbk')
  for(const y of bar?[y0+.06,bar,y1-.06]:[y0+.06,y1-.06])b.slab(frame(),(x0+x1)/2,y,z+.01,x1-x0,.1,.13,'lrk')
+}
+// After dark there is light behind the glass: small lamps under the ceiling in rows, some of them off, and here and there a room with
+// yellow light in it where the guests stand. `rows`: from, to, height of the ceiling, front of the glass, metres apart, share that burns.
+type Lamps=readonly (readonly [x0:number,x1:number,y:number,z:number,step:number,share:number])[]
+type Room=readonly (readonly [x0:number,x1:number,y0:number,y1:number,z:number,k:number])[]
+function behind(x:number,z:number,yaw:number,to:T.Object3D,rows:Lamps,lit:Room){
+ const p:number[]=[],c:number[]=[],quad=(x0:number,x1:number,y0:number,y1:number,z:number,low:P3,high:P3)=>{for(const [a,b] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){p.push(a?x1:x0,b?y1:y0,z);c.push(...(b?high:low))}}
+ for(const [x0,x1,y,z,step,share] of rows)for(let i=0;x0+i*step<x1;i++){const r=hash(i,y+z);if(r>share)continue;const w=.10+.07*hash(i,3),k=1.1+1.6*hash(i,7),X=x0+i*step+.2*hash(i,5);quad(X-w,X+w,y-.05,y+.03,z,[k,k*.80,k*.52],[k,k*.80,k*.52])}
+ for(const [x0,x1,y0,y1,z,k] of lit)for(let X=x0;X<x1-.1;X+=1.019){const q=k*(.55+.9*hash(X,y0));quad(X,min(x1,X+1.019),y0,y1,z,[.05*q,.028*q,.010*q],[.62*q,.37*q,.125*q])}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3))
+ const m=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));m.name='Light behind the glass';m.position.set(x,0,z);m.rotation.y=yaw;m.renderOrder=4;m.castShadow=false;m.userData.noShadow=true;m.userData.emitter=true;to.add(m)
 }
 // Upright slats of cedar on a dark wall.
 function louvre(k:Yard,yaw:number,o:P3,w:number,h:number,gap=.24){
@@ -65,6 +77,7 @@ export function office(s:Stage){
  front(k,-w,w,12.55,15.12,0,1.019,undefined,()=>false,k.dim)
  eave(k,-41.6,42.2,[[3.4,16.35],[-3,17],[-12,17.35],[-22,17.1],[-27.5,16.2]],.05,15.12,Array.from({length:25},(_,i)=>-w+.7+i*3.057),w)
  for(const q of [-1,1]){const Y=q*PI/2,x=q*w;const Q:P3[]=[[x,0,0],[x,0,back],[x,16.4,back],[x,15.4,0]];q>0?b.quad(wall(),Q[0],Q[1],Q[2],Q[3]):b.quad(wall(),Q[1],Q[0],Q[3],Q[2]);for(const [z,n] of [[-10.9,5.2],[-16.3,5.2],[-21.6,4.6]])louvre(k,Y,[x,5.4,z],n,9.6);b.slab(frame(),x+q*.05,10.2,-2.2,.1,9.6,1.6,'')}
+ if(s.night||s.evening)behind(0,-59.4,0,s.root,[[-w+.9,w,8.28,.10,3.06,.85],[-w+1.4,w,11.84,-1.40,2.04,.72],[-w+2,w,14.75,.10,4.08,.30]],[[-24.4,-9,5.4,8.4,.08,.9],[8.2,20.6,5.4,8.4,.08,1.1],[-6,3.2,9.6,11.9,-1.42,.55],[25.6,33,9.6,11.9,-1.42,.8]])
  // On the roof one short brown vent. The head of the lift stays under the ridge, no photograph from the ring shows it.
  b.slab(paint('render',0x8d7f74),22.4,17.9,-12,1.1,1.6,1.1,'b')
  k.end()

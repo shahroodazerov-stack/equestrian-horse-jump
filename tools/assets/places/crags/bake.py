@@ -76,16 +76,17 @@ def near(M):
     return o
 # The wall behind the hand comes down towards the gap, pillar by pillar.
 fall=lambda M:np.interp(M[:,1],[84,92,100,112,140,166,234,293,400],[14,18,33,40,61,78,87,97,99])-3
-TONGUE=[(176,-284,7),(158,-296,20),(147,-303,44),(136,-310,55),(110,-326,71),(78,-342,79),(66,-350,87),(56,-358,80),(28,-385,75),(0,-408,89),(-40,-440,90),(-80,-480,84),(-120,-540,80),(-200,-600,66)]
-BEAK=[(176,-372,40),(196,-374,46),(230,-368,43),(262,-352,54),(300,-350,50),(345,-352,42),(400,-352,26)]
+TONGUE=[(176,-284,6),(170,-288,11),(164,-292,14.5),(158,-296,17),(152,-300,21),(147,-303,26.5),(143,-305.5,33),(141,-307,47),(136,-310,57),(123,-318,60.4),(116,-322,65),(110,-326,67.5),(97,-332,68.5),(91,-336,70.5),(84,-339,76),(78,-342,78),(72,-346,78),(66,-350,76),(56,-358,75),(45,-369,75),(34,-380,79),(0,-408,89),(-40,-440,90),(-80,-480,84),(-120,-540,80),(-200,-600,66)]
+BEAK=[(198,-373,4),(218,-371,6),(226,-370,16),(229,-369,46),(236,-365,46),(249,-358,44.5),(262,-352,46),(277,-351,50),(290,-350,52),(297,-350,48),(308,-350,44.5),(330,-351,45),(341,-352,43),(347,-352,37),(356,-352,33),(369,-352,31),(392,-352,33),(410,-352,28)]
 PARTS=[('A',(-618,-170,-575,62),1.75,3,dict(beds=.5,heads=9.,cell=(40,26),small=(13,9),crown=.68,back=9,apart=.14,towers=SOUTH[6:],away=SOUTH[:6],top=near,vary=.09,least=58),(66000,14000)),
  # The three that stand over the ring are one real rock of the same stone, seen from its two ends, pulled to their height and width.
  ('T',(-304,-184,-124,46),.7,3,dict(own=False,scans=OVER,talus=1.,relief=.22),(74000,12500)),
  ('B',(-618,-300,88,392),1.75,7,dict(beds=.42,heads=8.,top=fall,cell=(26,13.5),small=(9,7),crown=.74,back=7,vary=.10,gap=1.6,apart=.22,least=62),(26000,7000)),
- # Heights of the back of both from two photographs whose cameras were solved: a tongue that rises from its tip to a head of 86 m, and
+ # Heights of the back of both from two photographs whose cameras were solved: a tongue that rises from its tip, first as a low bare back, then in one step of a cap that
+ # hangs over the wall, to a head of 78 m, and
  # a long low one behind it that ends in a beak.
- ('C',(-262,190,-702,-262),1.6,9,dict(ridge=TONGUE),(24000,6500)),
- ('D',(168,420,-480,-308),1.5,11,dict(ridge=BEAK,back=13,shelf=.55,drop=((178,-392,30),(170,-352,24))),(9000,2600)),
+ ('C',(-262,190,-702,-262),1.15,9,dict(ridge=TONGUE,foot_=.35,ledge=32.,jut=3.4,shelf=.5,back=22,step_=4.2,soft=1.6,lean=.12),(34000,7000)),
+ ('D',(168,420,-480,-308),1.15,11,dict(ridge=BEAK,back=13,ledge=24.,jut=1.6,shelf=.5,step_=4.2,soft=1.2,drop=((178,-392,30),(170,-352,24),(203,-372,22))),(12000,2800)),
  ('S1',(-206,-140,50,138),.6,5,dict(own=False,towers=FIST,hands=HAND,talus=.22,relief=.25,small=(16,12)),(26000,5200)),
  ('r1',(-134,-70,140,210),.65,13,dict(own=False,towers=TWO,hands=PAIR,talus=.2,relief=.25,small=(12,9)),(16000,3200)),
  ('W',(-618,-140,540,898),1.8,15,dict(beds=1.3,heads=5.5,cell=(31,19),small=(11,7.5),crown=.70,back=12,vary=.13,gap=2.,apart=.24,least=62,relief=1.6),(25000,6000))]
