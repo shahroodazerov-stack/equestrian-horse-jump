@@ -62,6 +62,8 @@ export function towers(k:Works,s:Stage):Wall[]{
  }
  {const f=new Face(b,0,G,bow(0)-.55,PI);f.box(B,-7.9,7.9,foot-.6,15.3,-5.5,0,'b');f.box(cap(),-8.0,8.0,15.3,15.46,-5.6,.10,'b');f.box(paint('steel',0x24302a),-5.65,5.65,8.3,14.35,0,.14,'k');const p=f.at(0,11.33,.18);out.push({x:p[0],y:p[1],z:p[2],yaw:PI,w:10.9,h:5.7})}
  // The two masts over the bow, as they stand on photographs 0061 and 0584.
- masts(s.root,[{x:-64.5,z:-22,h:41,ground:-1,pole:'lattice',foot:2.6,neck:1.3,colour:0xa9aeb0,lamps:{cols:6,rows:6,gap:[1.0,.95],size:.62},aim:[0,45],plain:true},{x:66,z:-20,h:41,ground:-1,pole:'lattice',foot:2.6,neck:1.3,colour:0xa9aeb0,lamps:{cols:6,rows:6,gap:[1.0,.95],size:.62},aim:[0,45],plain:true}],{low,lit:s.night||s.evening})
+ masts(s.root,[{x:-64.5,z:-22,h:41,ground:-1,pole:'lattice',bulk:1.7,foot:.80,neck:.52,colour:0xa9aeb0,lamps:{cols:6,rows:6,gap:[1.0,.95],size:.62},aim:[0,45],plain:true},{x:66,z:-20,h:41,ground:-1,pole:'lattice',bulk:1.7,foot:.80,neck:.52,colour:0xa9aeb0,lamps:{cols:6,rows:6,gap:[1.0,.95],size:.62},aim:[0,45],plain:true}],{low,lit:s.night||s.evening})
+ // Somebody rents them out to the telephone companies: white boxes at two heights, a cable tray between them.
+ for(const [x,z] of [[-64.5,-22],[66,-20]] as const){b.bar(paint('steel',0x55595c),[x+.5,0,z+1.0],[x+.5,27,z+1.0],.34,.10,false);for(let i=0;i<(low?5:13);i++){const q=lot([i,x,2]),a=i*2.4+q,r=1.25+.25*q,y=(i%5<3?25.2:18.6)+1.1*lot([i,x,3]);b.slab(paint('render',q<.7?0xdfe1e0:0xb9bdbe),x+r*cos(a),y,z+r*sin(a),.36,1.5+.9*lot([i,x,4]),.30,'b')}}
  return out
 }

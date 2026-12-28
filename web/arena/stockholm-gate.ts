@@ -58,16 +58,17 @@ export function battlements(k:Works){
  const {b,low}=k,B=brick(),f=new Face(b,0,0,-25.7,0),w=12.6,parts=[[-w,-7.9,12.5],[-7.9,-6.1,12.0],[-6.1,-2.2,12.3],[-2.2,4.6,11.9],[4.6,6.4,12.3],[6.4,w,12.6]] as const
  for(const [i,[u0,u1,y]] of parts.entries()){const t=.94+.1*lot([i,3,1]);b.hue=[t,t*.98,t*.96];f.box(B,u0,u1,9.2,y,-8.6,0,'b');b.hue=undefined;const n=Math.max(1,round((u1-u0)/(low?3.4:1.9)));for(let j=0;j<n;j++){const a=u0+(u1-u0)*j/n+.14,c=u0+(u1-u0)*(j+1)/n-.14;f.box(B,a,c,y,y+.62,-.46,0,'b');f.box(cap(),a-.05,c+.05,y+.62,y+.70,-.52,.05,'b')}}
  for(let i=0;i<(low?12:44);i++){const u=1.0+11.2*lot([i,1,5]),o=-.2-3.4*lot([i,2,5]);leafy(b,f.at(u,12.2+.55*lot([i,3,5]),o),.55+.5*lot([i,4,5]),.45+.4*lot([i,5,5]),[i,7,3],true)}
- const wind=[-.86,.51] as const;for(let i=0;i<9;i++)flying(k,'SWE',-15.4+i*3.85,0,-39.5+.5*sin(i*2.1),29.4+.5*sin(i*3.7),wind,3.1,[.004*(lot([i,1,1])-.5),.004*(lot([i,2,1])-.5)])
+ // The roof keeps the wind off them: on 0061 and 0834 most hang down along their masts and only two or three are half open.
+ for(let i=0;i<9;i++){const a=2.6+.7*(lot([i,4,1])-.5);flying(k,'SWE',-15.4+i*3.85,0,-39.5+.5*sin(i*2.1),29.4+.5*sin(i*3.7),[Math.cos(a),Math.sin(a)],3.1,[.004*(lot([i,1,1])-.5),.004*(lot([i,2,1])-.5)],.17+.36*lot([i,6,2])**2)}
 }
 // Two pictures of light panels stand in blue frames before the seats beside the gate, turned a little to the middle.
 export function pictures(k:Works):Wall[]{
- const {b,low}=k,out:Wall[]=[],w=4.2,h=2.05,y=6.15,N=paint('canvas',0x15296a),S=paint('steel',0x23272c)
+ const {b,low}=k,out:Wall[]=[],w=3.2,h=2.0,y=5.7,N=paint('canvas',0x15296a),S=paint('steel',0x23272c)
  for(const e of [-1,1]){const f=new Face(b,e*10.6,G,Z+1.5,-e*.17),v=y-G;f.box(S,-w-.05,w+.05,v-h-.05,v+h+.05,-.55,.02,'');for(const [v0,v1] of [[v+h+.05,v+h+.78],[v-h-.78,v-h-.05]] as const){f.box(N,-w-.42,w+.42,v0,v1,-.7,.10,'');k.print.quad(f.at(-w,v0+.04,.125),f.at(w,v0+.04,.125),f.at(w,v1-.04,.125),f.at(-w,v1-.04,.125),k.print.face('frame',low?420:840,low?34:68,frame))}
   for(const u of [-1,1])f.box(N,u>0?w+.05:-w-.42,u>0?w+.42:-w-.05,v-h-.78,v+h+.78,-.7,.10,'tb')
   // Its scaffold, and the bags of sand that hold it.
-  for(const u of [-3.7,-1.25,1.25,3.7]){for(const o of [-.75,-2.6])b.pipe(S,[f.at(u,0,o),f.at(u,o<-1?v:v+h,o)],.028,low?3:5);for(let i=0;i<(low?1:3);i++){b.pipe(S,[f.at(u,.3+i*1.5,-.75),f.at(u,1.8+i*1.5,-2.6)],.022,3);b.pipe(S,[f.at(u,1.8+i*1.5,-.75),f.at(u,1.8+i*1.5,-2.6)],.022,3)}}for(const g of [.25,1.75])b.pipe(S,[f.at(-3.8,g,-.75),f.at(3.8,g,-.75)],.024,3)
-  if(!low)for(let i=0;i<6;i++){const p=f.at(-3.7+i*1.45,.10,-2.3-.3*lot([i,e,1]));b.slab(paint('canvas',i%2?0xc4b48f:0x2b2d30),p[0],p[1],p[2],.55,.2,.36,'b')}
+  for(const u of [-2.8,-.95,.95,2.8]){for(const o of [-.75,-2.6])b.pipe(S,[f.at(u,0,o),f.at(u,o<-1?v:v+h,o)],.028,low?3:5);for(let i=0;i<(low?1:3);i++){b.pipe(S,[f.at(u,.3+i*1.5,-.75),f.at(u,1.8+i*1.5,-2.6)],.022,3);b.pipe(S,[f.at(u,1.8+i*1.5,-.75),f.at(u,1.8+i*1.5,-2.6)],.022,3)}}for(const g of [.25,1.75])b.pipe(S,[f.at(-2.9,g,-.75),f.at(2.9,g,-.75)],.024,3)
+  if(!low)for(let i=0;i<6;i++){const p=f.at(-2.8+i*1.12,.10,-2.3-.3*lot([i,e,1]));b.slab(paint('canvas',i%2?0xc4b48f:0x2b2d30),p[0],p[1],p[2],.55,.2,.36,'b')}
   const p=f.at(0,v,.05);out.push({x:p[0],y,z:p[2],yaw:f.yaw,w:w*2,h:h*2})}
  return out
 }
