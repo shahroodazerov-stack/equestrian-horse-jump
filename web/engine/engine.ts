@@ -73,7 +73,7 @@ export class Engine{
   let e:Engine|undefined;const before:string[]=[],say=(t:string,wrong:boolean)=>{if(e){e.said=t;e.write(t,wrong)}else before.push(t)}
   const m=await start({helpers,print:t=>say(t,false),printErr:t=>say(t,true)})
   // Emscripten calls eq_wave _eq_wave.
-  const x=Object.fromEntries(Object.entries(m).filter(([k])=>k.startsWith('_eq_')).map(([k,f])=>[k.slice(1),f]))
+  const x=Object.fromEntries(Object.entries(m).filter(([k,f])=>/^_[a-z]/.test(k)&&typeof f==='function').map(([k,f])=>[k.slice(1),f]))
   e=new Engine({...x,memory:m.wasmMemory} as unknown as Exports,undefined,helpers);for(const t of before)e.write(t,true)
   return e
  }

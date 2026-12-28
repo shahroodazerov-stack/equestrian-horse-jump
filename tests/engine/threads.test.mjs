@@ -29,14 +29,16 @@ try{
    // The memory grows while the work is on its way.
    w.wave(1,0);e.reserve(e.bytes);const after=Array.from(position.array.slice(0,9));w.wave(1,0);const again=Array.from(position.array.slice(0,9))
    const middle=a=>a.sort((x,y)=>x-y)[a.length>>1]
-   const r={workers:e.workers,isolated:crossOriginIsolated,sum,begin:middle(begin),whole:middle(whole),same:after.every((v,i)=>v===again[i])&&after[0]!==0}
+   // Whatever the engine for one core exports, this one has as well, however a module names it.
+   const all=WebAssembly.Module.exports(await WebAssembly.compile(await (await fetch('/engine.wasm')).arrayBuffer())).filter(q=>q.kind==='function'&&/^(?!emscripten_)[a-z]/.test(q.name)).map(q=>q.name)
+   const r={missing:all.filter(n=>typeof e.x[n]!=='function'),all:all.length,workers:e.workers,isolated:crossOriginIsolated,sum,begin:middle(begin),whole:middle(whole),same:after.every((v,i)=>v===again[i])&&after[0]!==0}
    w.free();return r
   })
   await p.close();return {...out,said}
  }
  const [several,one,shut]=[await look('engine-test.html'),await look('engine-test.html?engine=1'),await look('engine-test.html',false)]
  console.log('threads beside script',several.workers,`400 flags: script begins them in ${several.begin.toFixed(2)} ms and has them after ${several.whole.toFixed(2)} ms, on one core ${one.whole.toFixed(2)} ms`)
- for(const r of [several,one,shut]){assert.deepEqual(r.said.filter(t=>!/vite/.test(t)),[]);assert.ok(r.same);assert.equal(r.sum,one.sum,'the same bits')}
+ for(const r of [several,one,shut]){assert.deepEqual(r.said.filter(t=>!/vite/.test(t)),[]);assert.ok(r.same);assert.ok(r.all>10);assert.deepEqual(r.missing,[]);assert.equal(r.sum,one.sum,'the same bits')}
  assert.equal(several.workers,2);assert.equal(one.workers,0);assert.equal(shut.workers,0);assert.equal(shut.isolated,false)
  assert.ok(several.begin<several.whole)
 }finally{await browser.close();await vite.close()}
