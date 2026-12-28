@@ -112,7 +112,7 @@ const athens=guided(visit(tracks[3],0,0,false)),burghley=guided(trailOf('autumn'
 // A horse with a body of his own heaves himself up when he is wrong: a second in the air and a
 // metre higher where he needs two thirds of it. The lens goes up with him, faster and from closer,
 // and his rider cuts past other fences on the way, where the calm lens stays low.
-for(const [name,ride,force,clear,past] of [['Athens',athens,13,.5,1.8],['Athens, new riding',ridden(athens.course),13,.5,1.3],['Burghley',burghley,3.2,2.1,1.8],
+for(const [name,ride,force,clear,past] of [['Athens',athens,13,.5,1.8],['Athens, new riding',ridden(athens.course,34),13,.5,1.3],['Burghley',burghley,3.2,2.1,1.8],
  // With banks and drops: a log 1.05 m above the water, 1.40 m down from the bank in the Highlands. The lens fell with the horse at 7 m/s.
  ['Burghley, drops',drops('autumn'),3.2,2.1,1.5],['Highlands, drops',drops('heather'),3.2,2.1,1.7],
  // On riding 33 the same rider brings the lens to 1.77 m from the rail of fence 8, and the line of the lens there is still to be looked at.

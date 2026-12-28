@@ -7,8 +7,9 @@ import {ridden} from '../../tools/shoot/scripted'
 
 // The tail has the end of this test to itself: when he lashes out with it, it whips.
 const names=all.filter(k=>k!=='tail'),most:Record<What,number>={croup:1.6,withers:1.3,poll:2.1,neck:1.3,nose:2,trunk:1.3,tips:2.3,rolls:1.5,tail:4}
+// The moments below were found on riding 34, so it is ridden here. How he is drawn is the same for both.
 await Promise.all([{rider:'stop'},{rider:'good',site:5,seed:1,tall:160,drops:7}].map(async o=>{
- const run=ridden(o as never),{steps,stances}=await whole(run),flat=steps.filter(q=>q.air<0&&q.landed>.45),named=JSON.stringify(o)
+ const run=ridden({version:34,...o} as never),{steps,stances}=await whole(run),flat=steps.filter(q=>q.air<0&&q.landed>.45),named=JSON.stringify(o)
  for(const q of flat)for(const k of names)assert((q.by[k]??0)<most[k],`${k} makes a step of ${q.by[k]?.toFixed(2)} in tick ${q.tick} of ${named}`)
  // He slides when he digs his heels in, and at no other time: only the hoof of a canter or a gallop goes on into its print, for the six ticks after it touches, and then it stands. The first trot after a canter has some of it left.
  const no=(t:number)=>run.rec.events.some(e=>e.type===Happens.Refusal&&Math.abs(e.tick-t)<120),held=stances.filter(q=>!no(q.tick))
@@ -19,7 +20,7 @@ await Promise.all([{rider:'stop'},{rider:'good',site:5,seed:1,tall:160,drops:7}]
 // centimetres with it. And from Orion the core wants one more short stride at 6619, after his forehand had come up already.
 // On riding 26, which careers from before still ride: Vesper is tired at 10626 and trots, the leg wakes her up, and her head flew up by ten.
 await Promise.all([[4,7850,8000],[1,6560,6680],[5,10560,10700,26]].map(async ([horse,from,to,version])=>{
- const {steps}=await whole(ridden({rider:'good',site:5,seed:2,tall:160,drops:11,horse,...(version?{version}:{})}),{style:horse,from,to}),flat=steps.filter(q=>q.air<0&&q.landed>.45)
+ const {steps}=await whole(ridden({rider:'good',site:5,seed:2,tall:160,drops:11,horse,version:version??34}),{style:horse,from,to}),flat=steps.filter(q=>q.air<0&&q.landed>.45)
  for(const q of flat)for(const k of names)assert((q.by[k]??0)<most[k],`${k} makes a step of ${q.by[k]?.toFixed(2)} in tick ${q.tick} of horse ${horse}`)
  console.log(`horse ${horse}, ticks ${from} to ${to}: ${flat.length} small steps`)
 }))
@@ -27,7 +28,7 @@ await Promise.all([[4,7850,8000],[1,6560,6680],[5,10560,10700,26]].map(async ([h
 // Sienna carries her neck upright as it is: when she said no at 3438 it flew back past upright.
 // And Vesper sees the fence behind her for a moment at 6394 whenever she is sent on right in front of the wall: her neck went over by three degrees each time.
 await Promise.all([[5,1880,1960],[2,3420,3500],[5,6380,6470]].map(async ([horse,from,to])=>{
- const {steps}=await whole(ridden({rider:'stop',horse}),{style:horse,from,to})
+ const {steps}=await whole(ridden({rider:'stop',horse,version:34}),{style:horse,from,to})
  for(const q of steps)for(const k of names)assert((q.by[k]??0)<most[k],`${k} makes a step of ${q.by[k]?.toFixed(2)} in tick ${q.tick} of horse ${horse}, stopped again and again`)
  console.log(`horse ${horse}, ticks ${from} to ${to}, stopped and sent on: ${steps.length} small steps`)
 }))
