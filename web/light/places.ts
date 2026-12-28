@@ -137,9 +137,9 @@ export const spots:Record<string,Spot>={
  // The rain has gone out to sea an hour ago. Dark blue cloud hangs behind the mountains, vapour lies
  // at their feet, and the sun has broken through on the left and lies on the whole ring: gold on sand that is nearly dry.
  rio:{veil:.02,plate:32,turn:-158,sun:[-112,27],rig:day(6.2,[1.12,1,.83],1.05,1.42,.0006),clouds:[.18,.60],damp:.22,sand:[.66,.65,.64],low:[.0008,30],row:'broken',mood:{sky:.86,contrast:1.20,open:1.12}},
- // Five in the afternoon in October. The sun comes over the stand on the left onto the whole ring, the lanterns are
- // lit, and the red of pavilion, roofs and lanterns stands before pale sand and a light sky.
- shanghai:{plate:28,turn:0,sun:[-104,24],rig:day(5.4,[1.09,1,.88],1.20,1.44,.0009,{pale:-1}),clouds:false,row:'late',lamps:true,damp:.10,sand:[.80,.85,1.02],mood:{contrast:1.16,sky:.78,balance:[.97,1,1.04]}},
+ // Half past ten on a morning in May, thin white cloud on a pale sky. The sun comes over the roof of the long side, whose shade
+ // lies on the first fifteen metres of the sand; under the roofs it is grey and even.
+ shanghai:{plate:10,turn:150,sun:[-66,50],rig:day(2.9,[1.03,1,.95],5.2,1.16,.0011),clouds:false,veil:.05,mood:{fill:.9,sky:.92}},
  // Three on an afternoon at the beginning of August: a high white sun from the left behind him, so the whole east stand
  // lies in the light, and heaped summer cloud all round the horizon.
  tokyo:{plate:14,turn:140,sun:[-84,47],rig:day(4.6,[1.04,1,.94],2.05,1.25,.0008),clouds:[.16,.60],mood:{fill:.52,sky:.96}},

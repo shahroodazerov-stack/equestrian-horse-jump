@@ -12,7 +12,7 @@ export type MastPlan={
  x:number,z:number
  // Height of the middle of the lamps, and of the ground the mast stands on.
  h:number,ground?:number
- pole?:'tube'|'lattice'|'square'
+ pole?:'tube'|'lattice'|'square'|'none'
  // Diameter at the foot and under the head.
  foot?:number,neck?:number
  colour?:number
@@ -73,6 +73,7 @@ export function buildMast(b:Body,g:Lens,k:MastPlan,low:boolean){
  const [ax,az]=k.aim??[0,0],yaw=atan2(ax-k.x,az-k.z),s=sin(yaw),c=cos(yaw),G=k.ground??0,at=(x:number,y:number,z:number):P3=>[k.x+x*c+z*s,G+y,k.z-x*s+z*c]
  const {cols,rows,form='round',size=form==='led'?.62:.56,staggered=false}=k.lamps,gx=k.lamps.gap?.[0]??size*1.22,gy=k.lamps.gap?.[1]??size*1.3
  const H=k.h-G,W=(cols-1)*gx/2+size*.62,V=(rows-1)*gy/2+size*.3,neckY=H+(k.pole==='lattice'?-V-.3:V*.72),foot=k.foot??.42+H*.013,neck=k.neck??foot*.5,skin=paint('steel',k.colour??0xa9b0b3),n=low?8:18
+ if(k.pole!=='none'){
  // Footing: a round concrete collar that stands out of the paving, holding-down bolts, a base plate.
  b.turn(paint('concrete',0xb4b0a6),k.x,k.z,[[foot*1.25,G],[foot*1.25,G+.22],[foot*1.1,G+.26],[0,G+.26]],low?8:16)
  if(k.pole==='lattice')lattice(b,at,.2,neckY,foot*3.4,neck*3.2,low)
@@ -91,14 +92,15 @@ export function buildMast(b:Body,g:Lens,k:MastPlan,low:boolean){
    if(k.ladder!==false){const q=(x:number,y:number)=>at(x,y,-R(y)-.2);for(const x of [-.2,.2])b.pipe(zinc(),[q(x,3.2),q(x,neckY)],.02,4);for(let y=3.4;y<neckY;y+=.6)b.bar(zinc(),q(-.2,y),q(.2,y),.024,.024,false);for(let y=3.4;y<neckY;y+=2.4)b.bar(zinc(),at(0,y,-R(y)),q(0,y),.36,.05,false)}
   }
  }
+ }
  // The head leans towards the sand, but never so far that a lamp could blind the far stand.
  const run=hypot(ax-k.x,az-k.z),lean=min(.62,.5*atan2(H,run)),ca=cos(lean),sa=sin(lean),off=.36+neck/2,face=(u:number,v:number,d=0):P3=>at(u,H+v*ca-d*sa,off+v*sa+d*ca),N:P3=[s*ca,-sa,c*ca]
  const steel=skin
  for(let j=0;j<rows;j++){const v=(j-(rows-1)/2)*gy-size*.55;b.bar(steel,face(-W,v,-.12),face(W,v,-.12),.07,.07);if(!low)b.bar(steel,face(-W,v,-.42),face(W,v,-.42),.05,.05)}
  const posts=max(2,round(W/1.1)+1);for(let i=0;i<posts;i++){const u=-W+2*W*i/(posts-1);b.bar(steel,face(u,-V-size*.45,-.27),face(u,V,-.27),.08,.08)}
- for(const y of [-.45,.35])for(const q of [-1,1])b.bar(steel,at(q*neck*.3,H+V*y,neck*.2),face(q*W*.42,V*y,-.3),.09,.09)
+ if(k.pole!=='none')for(const y of [-.45,.35])for(const q of [-1,1])b.bar(steel,at(q*neck*.3,H+V*y,neck*.2),face(q*W*.42,V*y,-.3),.09,.09)
  if(k.deck){const y=-V-1.05,w=W*1.02;b.slab(zinc(),...at(0,H+y,off-.4),.01,.01,.01);const D=(x:number,z:number,h=0)=>at(x,H+y+h,off-.4+z);b.leaf(zinc(),D(-w,-.5),D(w,-.5),D(w,.5),D(-w,.5));for(const [x0,z0,x1,z1] of [[-w,-.5,w,-.5],[-w,.5,w,.5],[-w,-.5,-w,.5],[w,-.5,w,.5]]){b.bar(zinc(),D(x0,z0),D(x1,z1),.05,.12);if(!low){for(const h of [.55,1.08])b.pipe(zinc(),[D(x0,z0,h),D(x1,z1,h)],.02,4);const m=max(1,round(hypot(x1-x0,z1-z0)/1.3));for(let i=0;i<=m;i++){const x=x0+(x1-x0)*i/m,z=z0+(z1-z0)*i/m;b.pipe(zinc(),[D(x,z),D(x,z,1.08)],.02,4)}}}}
- if(k.rod!==0)b.pipe(zinc(),[at(0,neckY,0),at(0,neckY+(k.rod??2.6),0)],.03,low?3:5,.012)
+ if(k.rod!==0&&k.pole!=='none')b.pipe(zinc(),[at(0,neckY,0),at(0,neckY+(k.rod??2.6),0)],.03,low?3:5,.012)
  const r=size/2,white=k.white??5600,few=low||!!k.plain
  for(let j=0;j<rows;j++)for(let i=0;i<cols-(staggered&&j%2?1:0);i++){
   const u=(i-(cols-1)/2)*gx+(staggered&&j%2?gx/2:0),v=(j-(rows-1)/2)*gy,id=j*cols+i,own=hash(id+k.x*3.1,k.z)

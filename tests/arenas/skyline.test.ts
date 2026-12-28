@@ -8,7 +8,7 @@ import {part} from '../../web/skyline/kit'
 import {ways} from '../../web/skyline/facade'
 import {bridgeLine,dry,plan} from '../../web/skyline/newyork'
 import {avenue} from '../../web/skyline/newyork-south'
-import * as east from '../../web/skyline/shanghai'
+import {built,plan as raise} from '../../web/skyline/shanghai'
 type XZ=[number,number]
 const {hypot,max,min,PI}=Math
 const k=plan(false),small=plan(true),tris=k.i.length/3
@@ -54,21 +54,27 @@ for(const [i,s] of k.rows.entries())if(k.kind.some((v,j)=>j%2===0&&v===i&&k.kind
 // --- What moves ------------------------------------------------------------------
 // The graphics card knows eight ways, a boat that goes keeps to the water for the whole of its way,
 // and nothing that goes comes near the ring.
-const river=east.plan(false),smallRiver=east.plan(true)
-for(const c of [k,small,river,smallRiver]){
- assert(c.movers.length>0&&c.movers.length<=ways,`${c.movers.length} things move`)
+const south=raise(false),smallSouth=raise(true)
+for(const c of [k,small,south,smallSouth]){
+ // On dry land in Shanghai there is no boat.
+ assert((c.movers.length>0||c===south||c===smallSouth)&&c.movers.length<=ways,`${c.movers.length} things move`)
  assert.equal(c.kind.reduce((m,v,i)=>i%2?max(m,Math.floor(v/16)):m,0),c.movers.length,'each mover has its own shape')
  assert(c.movers.flat().every(Number.isFinite)&&c.steam.flat().every(Number.isFinite))
 }
-for(const [c,dry_] of [[k,dry],[river,east.dry]] as const)for(const [x,y,z,,dx,,dz] of c.movers)if(y<20)for(let u=0;u<=1;u+=.02){const p=[x+dx*u,z+dz*u];assert(!dry_(p[0],p[1]),`a boat runs ashore at ${p[0].toFixed()}, ${p[1].toFixed()}`);assert(hypot(p[0],p[1])>230,'a boat in the ring')}
+for(const [x,y,z,,dx,,dz] of k.movers)if(y<20)for(let u=0;u<=1;u+=.02){const p=[x+dx*u,z+dz*u];assert(!dry(p[0],p[1]),`a boat runs ashore at ${p[0].toFixed()}, ${p[1].toFixed()}`);assert(hypot(p[0],p[1])>230,'a boat in the ring')}
 
-// --- The river in Shanghai --------------------------------------------------------
-{const t=river.i.length/3;assert(t<200000,`${t} triangles in Shanghai`);assert(smallRiver.i.length/3<45000,`${smallRiver.i.length/3} in Shanghai on Performance`);assert(river.rows.length<=1024&&river.p.every(Number.isFinite)&&river.at.every(Number.isFinite)&&river.rows.flat().every(Number.isFinite))
- assert(river.feet.length>150,'thirty famous towers and nothing round them is not a city')
- for(const f of river.feet)for(const [x,z] of f.c){assert(east.dry(x,z),`${f.name} stands in the river at ${x.toFixed()}, ${z.toFixed()}`);assert(hypot(x,z)>270,`${f.name} is ${hypot(x,z).toFixed()} m from the ring`)}
- for(const [i,f] of river.feet.entries())for(const g of river.feet.slice(0,i))assert(apart(f.c,g.c,.3),`${f.name} stands in ${g.name}`)
- let far=0;for(let i=0;i<river.p.length;i+=3)far=max(far,hypot(river.p[i],river.p[i+2]));assert(far<1440,`${far.toFixed()} m`)
- const same=east.plan(false);for(const n of ['p','kind','i'] as const)assert.deepEqual(same[n],river[n],n);assert.deepEqual(same.lamps,river.lamps)}
+// --- What stands round the centre in Shanghai --------------------------------------
+// The flats, the offices and the white tower that photographs of the ring show, where the map has them.
+{const t=south.i.length/3;assert(t<60000,`${t} triangles in Shanghai`);assert(smallSouth.i.length/3<12000,`${smallSouth.i.length/3} in Shanghai on Performance`);assert(south.rows.length<=1024&&south.p.every(Number.isFinite)&&south.at.every(Number.isFinite)&&south.rows.flat().every(Number.isFinite))
+ assert(south.feet.length>=16,`${south.feet.length} buildings`)
+ for(const f of south.feet)for(const [x,z] of f.c)assert(hypot(x,z-15)>130,`${f.name} is ${hypot(x,z-15).toFixed()} m from the ring`)
+ for(const [i,f] of south.feet.entries())for(const g of south.feet.slice(0,i))assert(apart(f.c,g.c,3),`${f.name} stands in ${g.name}`)
+ // Seen from the seats at the gate end the round office is as high as in the photograph, the white tower twice as high as that.
+ const top=(name:string)=>{const f=south.feet.find(q=>q.name===name)!,x=f.c.reduce((a,q)=>a+q[0],0)/f.c.length,z=f.c.reduce((a,q)=>a+q[1],0)/f.c.length;let y=0;for(let i=0;i<south.p.length;i+=3)if(hypot(south.p[i]-x,south.p[i+2]-z)<34)y=max(y,south.p[i+1]);return y}
+ assert(Math.abs(top('round office')-131)<3&&Math.abs(top('white tower')-276)<3&&Math.abs(top('grey stone')-101)<4)
+ for(const [x,z] of built)assert(south.feet.some(f=>hypot(f.c[0][0]-x,f.c[0][1]-z)<60),'the survey leaves a hole')
+ let far=0;for(let i=0;i<south.p.length;i+=3)far=max(far,hypot(south.p[i],south.p[i+2]));assert(far<1440,`${far.toFixed()} m`)
+ const same=raise(false);for(const n of ['p','kind','i'] as const)assert.deepEqual(same[n],south[n],n)}
 
 // --- The same each time, and only here ----------------------------------------------
 const again=plan(false);for(const n of ['p','n','at','tint','kind','i'] as const)assert.deepEqual(again[n],k[n],n)
@@ -76,4 +82,4 @@ assert.deepEqual(again.lamps,k.lamps);assert.deepEqual(again.movers,k.movers);as
 assert.deepEqual(Object.keys(settings).filter(n=>settings[n].land?.city).sort(),['calgary','doha','miami','newyork','shanghai','sydney'])
 const far=(JSON.parse(readFileSync('public/places/newyork.json','utf8')) as {far:never[]}).far
 assert(far.every(b=>settings.newyork.land!.town!(b,true)===undefined),'the surveyed boxes are gone')
-console.log(`skyline ok: ${k.feet.length} buildings, ${Math.round(tris/1000)} k triangles, ${Math.round(small.i.length/3000)} k on Performance, ${k.lamps.length} lamps, ${peaks} peaks. Shanghai: ${river.feet.length}, ${Math.round(river.i.length/3000)} k and ${Math.round(smallRiver.i.length/3000)} k`)
+console.log(`skyline ok: ${k.feet.length} buildings, ${Math.round(tris/1000)} k triangles, ${Math.round(small.i.length/3000)} k on Performance, ${k.lamps.length} lamps, ${peaks} peaks. Shanghai: ${south.feet.length}, ${Math.round(south.i.length/3000)} k and ${Math.round(smallSouth.i.length/3000)} k`)

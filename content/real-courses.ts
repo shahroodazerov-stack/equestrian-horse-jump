@@ -5,7 +5,55 @@
 import type {Design,Fence} from './drawn'
 export const up=(drop:number,style:number,more:Partial<Fence>={}):Fence=>({drop,style,...more})
 export const ox=(drop:number,l:number,style:number,more:Partial<Fence>={}):Fence=>({drop,l,style,...more})
-export const realCourses:Record<number,Design[]>={25:[
+export const realCourses:Record<number,Design[]>={24:[
+ // The centre in the Expo Culture Park. Sixty metres are narrow for a field and wide for a hall: a line over the diagonal has room for
+ // six strides, and every other way ends in a turn before the boards.
+ {id:'masters324',question:'Six strides from 3 to 4, then a short turn left to the double. At 7 it is five, and the treble comes from the far corner with the tables on his right hand.',name:'Grand Prix of Shanghai',lines:[
+  [ox(14,.95,1)],
+  [up(6,4)],
+  [ox(6,1,2),up(4,2,{strides:6})],
+  [up(9,0,{part:1}),ox(12,.95,0,{strides:1,part:2})],
+  [ox(4,1.06,6)],
+  [up(5,3),ox(4,1.04,3,{strides:5})],
+  [ox(11,.9,5,{part:1}),up(11,5,{strides:2,part:2}),up(12,5,{strides:1,part:3})],
+  [up(2,1)],
+  [ox(0,1.1,4)]]},
+ {id:'gp324s',question:'Four strides from 3 to 4 and from 7 to 8. Leave one out in the first and there is a wall behind it.',name:'Speed class',mode:3,lines:[
+  [ox(12,.95,6)],
+  [up(6,3)],
+  [ox(6,1,1),up(5,1,{strides:4})],
+  [up(8,2,{part:1}),ox(12,.95,2,{strides:2,part:2})],
+  [up(4,5)],
+  [ox(5,1.04,0),up(4,0,{strides:4})],
+  [ox(3,1.06,4)]]},
+ {id:'gp324m',question:'Five strides to the double at 4 and six away from it to 5, all on one line. Nobody can fetch back there what he lost before.',name:'Team competition',lines:[
+  [up(12,4)],
+  [ox(8,.95,1)],
+  [up(6,3)],
+  [up(9,2,{part:1}),ox(12,.95,2,{strides:1,part:2})],
+  [ox(5,1.02,6),up(4,6,{strides:6})],
+  [ox(10,.95,5,{part:1}),up(11,5,{strides:2,part:2})],
+  [up(2,0)],
+  [ox(1,1.08,1)]]},
+ {id:'challenge324',question:'The treble stands at 5, much earlier than people like it. Who comes out of it with a quiet horse has seven fences to be glad about it.',name:'Championship of the centre',lines:[
+  [ox(16,.9,4)],
+  [up(7,1),ox(6,1,1,{strides:5})],
+  [up(4,3)],
+  [up(9,0,{part:1}),up(11,0,{strides:1,part:2}),ox(13,.9,0,{strides:2,part:3,more:-.25})],
+  [ox(5,1.02,6)],
+  [up(6,2),ox(5,1,2,{strides:6})],
+  [ox(10,.95,5,{part:1}),up(11,5,{strides:1,part:2,more:.35})],
+  [up(3,4)],
+  [ox(0,1.1,1)]]},
+ {id:'masters324s',question:'Five strides from 2 to 3, five from 6 to 7. The second line lies the other way round, and the big screen moves behind it.',name:'Small Grand Prix',lines:[
+  [up(14,3)],
+  [ox(8,.95,2),up(7,2,{strides:5})],
+  [ox(6,1,4)],
+  [up(10,5,{part:1}),ox(12,.95,5,{strides:2,part:2})],
+  [up(6,1),ox(5,1,1,{strides:5})],
+  [up(3,0)],
+  [ox(2,1.05,6)]]}
+],25:[
  // Baji Koen. The ring is nearly square, so two long lines never lie behind each other: it turns all the time.
  {id:'masters325',question:'One line, three times: five strides from 2 to 3, from 6 to 7 and from 10 to 11. A short turn leads to it, an ordinary one and a long gallop, and each time it has to feel the same.',name:'Individual final',lines:[
   [ox(14,.95,1)],

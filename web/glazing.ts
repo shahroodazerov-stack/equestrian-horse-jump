@@ -88,7 +88,12 @@ function glass(sky:Record<string,T.IUniform>|undefined,night:boolean,indoor:bool
     room=mix(room,cloth,blind*.94);room=mix(room,vec3(.42,.38,.33)*folds*(outside*.35+inside*.3)*.3183,cur*(1.-blind));
     #endif
     // Float glass is flat only on average.
-    vec3 bow=along*(h1(k+21.)-.5)*.030+vec3(0.,(h1(k+22.)-.5)*.026,0.)+along*.006*sin(pane.y*2.7+k)+vec3(0.,.006*sin(pane.x*2.1+k*1.7),0.);
+    vec3 bow=
+    #ifdef CLEAR
+    // A pane that one looks through is a new one and hangs straight.
+    .3*
+    #endif
+    (along*(h1(k+21.)-.5)*.030+vec3(0.,(h1(k+22.)-.5)*.026,0.)+along*.006*sin(pane.y*2.7+k)+vec3(0.,.006*sin(pane.x*2.1+k*1.7),0.));
     vec3 r=reflect(eye,normalize(n+bow));
     float f=.115+coat+(.885-coat)*pow(1.-front,5.);
     // Below the skyline stand the far side of the ring and the ground.

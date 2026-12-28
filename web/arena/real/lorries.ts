@@ -27,5 +27,20 @@ export const lorries:Partial<Record<number,readonly Piece[]>>={
   {kind:'sign',rails:3,room:.13,deep:.05},             // birch
   {kind:'poles',rails:3},                              // yellow bows over a blue sheet
   {kind:'flowers',rails:2,room:.40,deep:.40}           // white slats, a bed of blue flowers
+ ],
+ // The centre in Shanghai, May 2024 and 2025.
+ 24:[
+  {kind:'sign',rails:3,room:.42,deep:.04},             // luck in gold on red, the name of the city on a plank
+  {kind:'poles',rails:4},                              // dark horses with white manes
+  {kind:'poles',rails:4},                              // the skyline in white frames
+  {kind:'poles',rails:4},                              // the door of a lane house
+  {kind:'sign',rails:1,room:1.05,deep:.05,least:1.20}, // Pudong from pillar to pillar
+  {kind:'sign',rails:2,room:.66,deep:.03,least:1.05},  // a red disc, a plank that sags
+  {kind:'poles',rails:3},                              // a dial, a blue sheet on the ground
+  {kind:'sign',rails:3,room:.30,deep:.04},             // turned legs in red lacquer
+  {kind:'poles',rails:4},                              // orange
+  {kind:'sign',rails:3,room:.38,deep:.26},             // six green drums
+  {kind:'poles',rails:4},                              // grey windows in brown frames
+  {kind:'poles',rails:3}                               // black fretwork on ivory
  ]
 }

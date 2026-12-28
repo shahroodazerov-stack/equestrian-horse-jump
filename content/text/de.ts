@@ -159,7 +159,7 @@ export default {
  "Governors Island":"Governors Island",
  "Campo Marte":"Campo Marte",
  "Lagoa":"Lagoa",
- "Expo Park":"Expo Park",
+ "Expo Culture Park":"Expo Culture Park",
  "Baji Koen":"Baji Koen",
  "Horsley Park":"Horsley Park",
  "Winter Park":"Winter Park",

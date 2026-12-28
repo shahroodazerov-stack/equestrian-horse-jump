@@ -17,7 +17,7 @@ SITES = dict(
     newyork=dict(at=(40.6900, -74.0165, 25), tree=12, coast=True, level=.15, flat=True, flatroofs=True, sun=(130, 28), cut=[(-829, -2439, 45)], marks=[('liberty', 40.68925, -74.0445, 0, 140), dict(k='freedom', x=-829, z=-2439, up=0, turn=20)]),
     mexico=dict(at=(19.42458, -99.19735, 9), tree=14, flatroofs=True, sun=(114, 33), street=(11, 0), marks=[('standard', 19.42433, -99.19665, 0, 270)]),
     rio=dict(at=(-22.96313, -43.21415, 56), tree=13, near=240., lakes=[(-22.9722, -43.2085, 960), (-22.9660, -43.2080, 620)],  flatroofs=True, sun=(262, 31), trees=9500, scatter=[(260, 2, 3, 420), (500, 0, 4, 520), (26000, 0, 5, 640, .2), (1500, 2, 2, 640, .2)], street=(13, 0), marks=[dict(k='redeemer', x=-949, z=-894, up=654, turn=146)]),
-    shanghai=dict(at=(31.18455, 121.48995, 0), tree=9, level=.1, flat=True, flatroofs=True, sun=(105, 28), scatter=[(700, 0, 5, 500)], street=(9, 0), marks=[('pavilion', 31.18638, 121.48987, 0, 180)]),
+    shanghai=dict(at=(31.1763724, 121.4705589, 214), tree=8, level=.1, flat=True, flatroofs=True, sun=(128, 34), storeys=17, clear=[34, 36, 26, 46], apron=(255, 0, 0), thin=(520, 24)),
     tokyo=dict(at=(35.63777, 139.63365, 326), tree=12, level=.6, sun=(251, 28), street=(12, 0), clear=[8, 40, 16, 33], apron=(255, 0, 0), thin=(430, 9), drop=[(0, -71, 12), (0, 117, 14), (66, 119, 14), (-45, 64, 12), (85, 63, 8)],
         floor=[(-150, -96, 92, 78), (-150, 78, 92, 100)], rows=[(-36, -122, 40, -108, 0, 6, 9), (40, -108, 84, -88, 0, 6, 10), (80, -88, 94, -60, 0, 5, 11), (84, -60, 96, 20, 0, 5, 12), (90, -60, 99, 15, 0, 6, 12)]),
     sydney=dict(at=(-33.85077, 150.85437, 36), tree=14, sun=(256, 32), scatter=[(1500, 0, 5, 640), (500, 3, 5, 420)]),
