@@ -110,7 +110,7 @@ export class LampRig extends T.RectAreaLight{
   })
  }
  // What the rig was made of, for whoever else has to know where the light of a place comes from.
- get source(){return {lamps:this.given.slice(),small:card!.small,box:this.within,share:this.base*this.level_}}
+ get source(){return {lamps:this.given.slice(),small:card!.small,box:this.room,share:this.base*this.level_}}
  // The mean light on level ground now.
  onGround(ring:readonly [number,number]=[30,45]){let sum=0;const n=16;for(let i=0;i<n;i++)for(let j=0;j<n;j++)sum+=this.at([ring[0]*(2*(i+.5)/n-1),0,ring[1]*(2*(j+.5)/n-1)],[0,1,0]);return sum/n/n}
  // How much light a surface gets at a point, without anything in the way.

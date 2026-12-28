@@ -66,7 +66,7 @@ export function atWork(c:Course|undefined,things:readonly Disc[]=[]):Guest[]{
   if(sent>=2)break
   let top=-1,spot:number[]|undefined
   for(const u of [-1,1])for(const wide of [2.6,3.4,4.4])for(const v of [4.2,3,1.6,-2]){const [x,z]=at(g,u*(g.w/2+wide),g.l+v),room=free(x,z,.55);if(room<3.6||beside(x,z,12))continue;const score=min(room,6)-wide*.3+.3*v;if(score>top){top=score;spot=[x,z,atan2(g.p[0]-x,-g.p[1]-z)]}}
-  if(spot){out.push(worker(spot[0],spot[1],spot[2],'kneels','standing'+cast.lens[sent],cast.lens[sent],3.7+sent*1.9,{follow:1.2}));sent++}
+  if(spot){out.push(worker(spot[0],spot[1],spot[2],'kneels','standing'+cast.lens[sent],cast.lens[sent],3.7+sent*1.9,{follow:1.2,...(site!==undefined&&stops[site]?.hall?{cloth:sent?0x23262b:0x17181a}:{})}));sent++}
  }
  // The course builder where most of the course can be seen, on open ground.
  let view=-1,place:number[]|undefined

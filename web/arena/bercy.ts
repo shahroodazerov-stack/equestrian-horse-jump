@@ -127,8 +127,8 @@ export const bercy={fair:null,whole:function*(s:Stage):Generator<undefined,Built
   screens:cube(),board:hallScreen({aspect:2,side:.20,bright:2.3,dark:'#131728',colour:'#e8391f',title:'Grand Prix de Paris',crest}),
   step:q=>led.tick(q[0]/120),
   show:{
-   lamps,ground:1.7,ring:[17,36],
-   key:{from:[9,40,-6],power:1.0,colour:0xfffaf2,shadow:.62,ring:[17.6,14.4,59.4]},
+   lamps,ground:1.5,ring:[17,36],
+   key:{from:[13,40,15],power:3.3,colour:0xfffaf2,shadow:.92,ring:[17.6,14.4,59.4]},
    fill:{sky:0x3e5068,ground:0x6f6a66,power:.34},mirror:.07,exposure:1.15,fog:{colour:0x060507,density:.0016}
   }
  }
