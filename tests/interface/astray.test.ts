@@ -18,7 +18,7 @@ type How='never'|'told'|'good'
 function ride(c:Course,how:How,seconds:number){
  const v=newest(c.mode),good=how==='good',skill=good?skills.good:skills.pace,help=packAssists(good?skill.help:presets.guided,v),run=new Run(core(v),c,0,help,0,0,undefined,{version:v,mount:neutral,ground:{grip:1,deep:0,seed:7}}),rider=new Rider(c,skill,'astray '+c.id)
  run.follow=false
- const eye=new Astray(how!=='good');let first=0,told=0,jumped=0,asks:ReturnType<Astray['look']>,hand=0
+ const eye=new Astray(how!=='good');let first=0,told=0,jumped=0,stops=0,asks:ReturnType<Astray['look']>,hand=0
  for(let i=0;i<seconds*120&&!run.finished;i++){
   const s=run.s,m=rider.ride(s),g=c.g[s[25]<0?0:s[24]]
   if(how==='never')m[0]=0
@@ -26,16 +26,17 @@ function ride(c:Course,how:How,seconds:number){
   if(how==='told'){const e=g?angle(Math.atan2(g.p[0]-s[1],g.p[1]-s[2])-s[3]):9;m[0]=asks?asks.turn*.7:s[19]<0&&Math.abs(e)<.7?Math.max(-1,Math.min(1,e*2)):0}
 // He is pulled past the second fence, and from then on he does what the page says.
   hand=m[0]
-  run.step(m,e=>{if(e.type===Happens.Refusal&&e.side&&e.index===run.s[24]){eye.ranOut(e.side)}if(e.type===Happens.TakeOff){eye.jumped();jumped++}})
+  run.step(m,e=>{if(e.type===Happens.Refusal&&e.side&&e.index===run.s[24]){eye.ranOut(e.side)}if(e.type===Happens.Refusal)stops++;if(e.type===Happens.TakeOff){eye.jumped();jumped++}})
   if(i%15===0){asks=eye.look(s,hand,run.path,run.j,c.g[s[25]<0?0:s[24]],c.mode===2);if(asks){told+=.125;first||=s[0]/120}}
  }
- return {first,told,jumped,off:eye.off,time:run.s[0]/120,status:run.s[29],eye}
+ return {first,told,jumped,stops,off:eye.off,time:run.s[0]/120,status:run.s[29],eye}
 }
 const rings=[...stops.keys()].flatMap(site=>coursesAt(site).filter(c=>c.mode===0||c.mode===3).filter((_,k)=>k===(site*3)%7)),ring=rings.filter((_,i)=>i%6===0),land=trails.filter((_,i)=>i%4===0)
 let alarms=0,rode=0,came=0,latest=0
 for(const c of [...ring,...land]){
  const field=c.mode===2,lost=ride(c,'never',field?60:30)
- assert.ok(lost.first||lost.jumped>1,`${c.name}: beside the line for ${lost.off.toFixed(0)} s and no word`);latest=Math.max(latest,lost.first)
+ // Since riding 35 he goes straight on where nobody steers. Who comes to the first fence that way and is stopped there has not left the line.
+ assert.ok(lost.first||lost.jumped>1||lost.stops&&!lost.off,`${c.name}: beside the line for ${lost.off.toFixed(0)} s and no word`);latest=Math.max(latest,lost.first)
  const told=ride(c,'told',field?150:95);if(told.jumped>3)came++;
  const good=ride(c,'good',field?150:95);alarms+=good.told;rode+=good.time
  console.log(`${c.name.slice(0,24).padEnd(25)} silent: told after ${lost.first.toFixed(1)} s. obeying: ${told.jumped} of ${c.g.length} jumps, ends ${told.status}. well: ${good.told.toFixed(1)} s of words in ${good.time.toFixed(0)}, ${good.jumped} jumps`)

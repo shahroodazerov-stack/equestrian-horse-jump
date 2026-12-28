@@ -9,6 +9,7 @@ import {St} from '../../content/ride-events'
 import {Rider,skills} from '../../tools/riding/players'
 import {Impacts,type Hit} from '../../web/impacts'
 import {coreFile,newest} from '../../web/riding-core'
+import {doubtOf} from '../../web/ride/doubt'
 import {Run} from '../../web/run'
 import {layers} from '../../web/sound/layers'
 import {Takes} from '../../web/sound/takes'
@@ -51,13 +52,14 @@ const mean=(v:number[])=>v.reduce((a,b)=>a+b,0)/v.length,db=(v:number)=>20*Math.
 // there is time to hear it. Which round has such a refusal depends on the courses, so it looks for one.
 {
  const mount=Object.fromEntries(Object.entries(neutral).map(([k,v])=>[k,/courage|scope|trust|bold|care/i.test(k)?0:v])) as unknown as typeof neutral;let found=0,told=0,false_=0
- for(const site of [5,1,8,2])for(const seed of [2,3,1]){
+ for(const site of [5,1,8,2,0,3,4])for(const seed of [2,3,1]){
   if(found>1)break
   const c=visit(coursesAt(site)[0],site,0,stops[site].sand),run=new Run(core,c,0,0,0,0,undefined,{version,mount,ground:{grip:1,deep:0,seed}}),man=new Rider(c,skills.pace,seed),fx=new Impacts(),s=run.s;let from=-1,said=-1
   while(!run.finished&&s[0]<120*90){
    run.step(man.ride(s),e=>{fx.event(e,c,s);if(e.type===7&&from>=0&&s[0]-from>40){found++;assert.ok(said>=0&&said-from<=20,'he says it as soon as he thinks it');assert.ok(s[0]-said>30,'in time');console.log('A no at',(s[0]/120).toFixed(2),'was heard',((s[0]-said)/120).toFixed(2),'s before')}})
    fx.step(c,s,run.rails);const huff=fx.hits.splice(0).some(h=>h.how==='huff'&&h.level>.04)
-   if(s[St.Wavers]>.1&&s[19]<0){if(from<0)from=s[0];if(huff&&said<0){said=s[0];told++}}else if(s[St.Wavers]<.03){from=said=-1}
+   const no=doubtOf(s) // of the fence that is his turn, not of one that he only has in sight
+   if(no>.1&&s[19]<0){if(from<0)from=s[0];if(huff&&said<0){said=s[0];told++}}else if(no<.03){from=said=-1}
   }
  }
  assert.ok(found>0,'nobody refused')
