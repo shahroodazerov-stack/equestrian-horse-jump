@@ -112,6 +112,14 @@ function tent(b:Body,x:number,z:number,w:number,yaw:number,colour:number,low:boo
  const c=cos(yaw),n=sin(yaw),at=(u:number,y:number,v:number):P3=>[x+u*c+v*n,y,z-u*n+v*c],r=w/2,m=paint('canvas',colour),leg=zinc(),k=[[-r,r],[r,r],[r,-r],[-r,-r]] as const,peak=at(0,h+w*.23,0);for(let i=0;i<4;i++){const [a,d]=k[i],[e,f]=k[(i+1)%4];b.pipe(leg,[at(a,0,d),at(a,h,d)],.028,low?3:5);b.tri(m,at(a,h,d),at(e,h,f),peak);b.tri(m,at(e,h-.02,f),at(a,h-.02,d),[peak[0],peak[1]-.05,peak[2]]);b.leaf(m,at(a,h-.24,d),at(e,h-.24,f),at(e,h,f),at(a,h,d))}
  b.slab(paint('timber',0xe4e0d4),...at(0,.72,0),1.8,.04,.7,'');for(const u of [-.8,.8])b.bar(leg,at(u,0,0),at(u,.7,0),.05,.05,false)
 }
+// A round table of the bar with three chairs pushed back as people left them, and a parasol of cream canvas on a foot of concrete.
+function table(b:Body,x:number,z:number,k:number,low:boolean){
+ const top=paint('fibre',0xe8e6df),leg=paint('zinc',0xb9bdbd),cloth=paint('canvas',[0xe6dfcd,0xdcd5c4,0x2c4168][k]),h=2.42+.08*k,R=1.36,n=6,tilt=.05*(k-1),at=(i:number,r:number,y:number):P3=>[x+r*cos(i/n*2*PI+k),y+tilt*r*cos(i/n*2*PI),z+r*sin(i/n*2*PI+k)]
+ b.turn(top,x,z,[[.02,.70],[.42,.705],[.425,.73],[0,.735]],low?8:16);b.pipe(leg,[[x,.05,z],[x,h+.12,z]],.022,low?4:6);b.turn(paint('concrete',0xa9a79f),x,z,[[.25,0],[.25,.07],[.05,.10]],low?6:12)
+ for(let i=0;i<n;i++){b.leaf(cloth,at(i,0,h),at(i,R,h-.42),at(i+1,R,h-.42),at(i+1,0,h));b.leaf(cloth,at(i,R,h-.42),at(i,R*1.01,h-.60),at(i+1,R*1.01,h-.60),at(i+1,R,h-.42));if(!low)b.pipe(leg,[at(i,.03,h-.5),at(i,R*.62,h-.27)],.009,3)}
+ for(let i=0;i<3;i++){const t=i*2.1+k*1.3,d=.72+.25*hash(i,k),cx=x+d*cos(t),cz=z+d*sin(t),yaw=-t-PI/2+.7*(hash(k,i)-.5),c=cos(yaw),q=sin(yaw),v=(u:number,y:number,w:number):P3=>[cx+u*c+w*q,y,cz-u*q+w*c],m=paint('fibre',0xf0efea)
+  b.leaf(m,v(-.22,.44,.2),v(.22,.44,.2),v(.22,.45,-.22),v(-.22,.45,-.22));b.leaf(m,v(-.22,.45,-.22),v(.22,.45,-.22),v(.20,.86,-.32),v(-.20,.86,-.32));for(const u of [-.2,.2]){b.pipe(m,[v(u,0,.24),v(u,.45,.2)],.017,3);b.pipe(m,[v(u,0,-.28),v(u,.45,-.22)],.017,3)}}
+}
 // ---------------------------------------------------------------- what is seen over the walls
 // Seen from behind: the second stand, that looks away from us into a ring of sand.
 function second(b:Body,low:boolean){
@@ -153,6 +161,9 @@ export function yard(s:Stage,q:Signs){
  // Bins, a hose on its reel, a wheelbarrow of sand: the far end of the path.
  b.turn(paint('fibre',0x2f5a3c),41.5,-61.1,[[.27,0],[.31,.9],[.33,.92],[.3,.98],[0,1.02]],low?7:12);b.turn(paint('fibre',0x3b3f42),42.4,-61.3,[[.27,0],[.31,.9],[.33,.92],[.3,.98],[0,1.02]],low?7:12)
  {const m=paint('steel',0x2b6a8c),x=-46.7,z=-31;for(const e of [-1,1])b.pipe(m,[[x,.55,z+e*.34],[x,.55,z+e*.3]],.5,low?8:14,.5,true);b.pipe(paint('fibre',0x2f7a4f),[[x,.55,z-.3],[x,.55,z+.3]],.38,low?7:12,.38);b.bar(m,[x-.3,.06,z],[x+.3,.06,z],.9,.08)}
+ // Cloths on the wall of the stand, tied at their corners, and tables with a parasol on the path below them.
+ for(const [z,w,k] of [[-49,5.2,'navy'],[-36,6.4,'purple'],[-27.6,5,'teal'],[-6,6.4,'purple'],[3.4,5.2,'navy'],[12.6,5,'wine'],[26,5.2,'oil'],[36.4,6.4,'purple'],[50.2,5.2,'navy']] as const){const g=(u:number):P3=>{const a=Math.asin((z+u+9.2)/274.5);return [-217+274.44*cos(a),.62+.03*hash(z,u),-9.2+274.44*sin(a)]};q.one(g(-w/2),g(w/2),w*.17,k)}
+ for(const [z,r,k] of [[-18.6,272.1,0],[-15.4,271.6,1],[9.8,272,2],[29,271.9,0],[41.6,272.3,1],[44.8,271.7,2]] as const){const a=Math.asin((z+9.2)/r);table(b,-217+r*cos(a),-9.2+r*sin(a),k,low)}
  second(b,low);hall(b,low)
  // Where the horses wait on the way from the stables: a sheet roof on steel tubes, low, with a row of water tubs under it.
  {const m=paint('zinc',0x9aa3a6),y=4.7;b.slab(paint('sheet',0x8c9a9f),-32,y+3.5,-180,53,.22,25,'');b.slab(paint('sheet',0x5f6d74),-32,y+3.3,-167.4,53,.4,.12,'');for(let i=0;i<9;i++)for(const z of [-190,-168.4]){const x=-57+6.25*i;b.pipe(m,[[x,y-.3,z],[x,y+3.4,z]],.09,low?4:6)}for(let i=0;i<5;i++)b.slab(paint('fibre',0x3a5f8c),-52+9.4*i,y+.35,-172,1.6,.6,.7,'b')}
@@ -165,7 +176,10 @@ export function yard(s:Stage,q:Signs){
  masts(s.root,list,{lit,low,level:s.night?1:.4})
  // ---- who works here: stewards at the way in, grooms at the rail, a photographer on a box, builders in the shade under the screen
  for(const [x,z,yaw,y] of [[34.4,62.4,2.6,0],[35.9,63,3.4,0],[36.6,62.1,2.9,0],[29.2,63.4,3.3,0],[27.8,64.8,.6,0],[17.8,68.4,2.8,0],[10.6,74.8,.4,0],[-17.2,66.7,2.9,0],[-19.7,67.2,3.6,0],[-34.8,62.2,3,0],[-36.1,62.4,2.5,0],[-47.6,14,1.6,0],[-47.3,15.1,1.3,0],[-46.9,-27.6,1.9,0],[-41.8,49.8,2,0],[-59.4,24,1.7,4.8],[-59.9,-8,1.5,4.8],[-59.6,-9.2,1.9,4.8]] as const)s.guests.push({x,y,z,yaw,size:.93+.12*hash(x,z),width:.9+.15*hash(z,x),kind:floor(hash(x,1)*8),shirt:floor(hash(z,1)*3),phase:hash(x,2)*6.28,lean:0,shade:.97,row:0,seated:false})
- // On the path before the stand people stand at the rail with their arms on it.
- for(let i=0;i<26;i++){const z=-52+112*hash(i,21),a=Math.asin((z+9.2)/266),r=266.5+(i%4?0:2.4+3*hash(i,22));s.guests.push({x:-217+r*cos(a),y:.03,z:-9.2+r*sin(a),yaw:-PI/2-a+(i%4?.5:3)*(hash(i,23)-.5),size:.93+.13*hash(i,24),width:.92,kind:floor(hash(i,25)*8),shirt:floor(hash(i,26)*3),phase:hash(i,27)*6.28,lean:0,shade:1,row:0,seated:false})}
+ // On the path before the stand they come together: two and two at the rail, a few round somebody who has just ridden, a table in the shade.
+ const path=(z:number,r:number)=>{const a=Math.asin((z+9.2)/266);return {a,x:-217+r*cos(a),z:-9.2+r*sin(a)}}
+ for(const [z,r,n,kind] of [[-46.5,266.6,2,0],[-39,267.6,3,1],[-31.2,266.6,1,0],[-24,266.6,3,0],[-12.6,268.3,4,1],[-9.8,266.6,2,0],[2.2,266.6,1,0],[6.5,266.7,3,0],[15.4,267.8,3,1],[21,266.6,2,0],[31.8,266.6,4,0],[38.4,268.9,2,1],[47,266.6,2,0],[53.5,267.4,3,1]] as const)for(let i=0;i<n;i++){
+  const h=(k:number)=>hash(z+i*3.7,k),t=i/n*2*PI+h(1),q=kind?path(z+.62*cos(t),r+.62*sin(t)):path(z+.66*i+.16*h(2),r+.12*h(3))
+  s.guests.push({x:q.x,y:.03,z:q.z,yaw:kind?Math.atan2(-sin(t),-cos(t))+.5*(h(4)-.5):-PI/2-q.a+.7*(h(4)-.5),size:.93+.13*h(5),width:.92,kind:floor(h(6)*8),shirt:floor(h(7)*3),phase:h(8)*6.28,lean:0,shade:1,row:0,seated:false})}
  return wall
 }

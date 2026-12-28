@@ -178,9 +178,10 @@ const plain:Spot[]=[]
 // These evenings go on until the sun is low. The first three are the orange ones. Where the day itself lies in a
 // low sun, the evening has to be later than that: the plain row put the sun higher again.
 export const evenings:Record<string,Spot>={
- // Athens: the classes of July go on after eight, when it is cool. The sun is nearly down behind the parking, the sky is rose all round, and
- // the four masts are lit.
- athens:{plate:37,sun:[150,11],rig:s(4.2,[1.24,.98,.70],1.25,1.50,.0010,{pale:-1}),clouds:false,row:'late',lamps:true,mood:{open:1.10,cool:.05,sky:.88}},
+ // Athens: the classes of July go on after eight, when it is cool, and the prizes are given when the sun has just gone. Pictures of 2019
+ // and 2021 show a mauve sky, the hills dark under it, and the lawn even and green under the four masts. The one on the left behind the
+ // gate throws the shadows. The glow lies where the sun went down, over the horse box park.
+ athens:{plate:33,turn:-69,sun:[-146,38],rig:{sun:0,sky:.30,exposure:1.7,haze:.0009,disc:false,polar:0},clouds:false,row:'blue',lamps:true,mood:{open:.80,fill:.24,contrast:1.12,sky:.72}},
  rome:{plate:24,sun:[128,17],rig:s(4.8,[1.22,.98,.70],.95,1.60,.0003),clouds:false,row:'late',lamps:true},
  alula:{plate:37,sun:[-38,12],rig:s(4.4,[1.22,.98,.72],1.15,1.50,.0006,{pale:-1}),clouds:false,row:'late',lamps:true,mood:{open:1.08,cool:.05,sky:.88}},
  ramatuelle:{plate:25,sun:[72,13],rig:s(5.2,[1.28,1,.58],.85,1.62,.0002),clouds:false,row:'late',lamps:true},

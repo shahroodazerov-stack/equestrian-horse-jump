@@ -16,6 +16,8 @@ export type Region={grand?:number,house:Partial<Style>,block:Partial<Style>,offi
  shutter?:number,spires?:number,woods:string,lawn:number,field:number,earth:number,paving:number,stripes?:boolean,crag?:number,cliffs?:boolean,fair?:Fair|null,beach?:boolean,parasols?:number[],hut_?:number,surf?:number,chop?:number,fall?:number,deep?:number,shallow?:number,scans:{turf?:T.Texture,relief?:T.Texture},
  // What a place of its own clears away, and the trees it plants instead. See arena/places.ts.
  keep?:(x:number,z:number,h:number)=>boolean,plants?:(Omit<Plant,'y'>&{up?:number})[],town?:(b:Building,far:boolean)=>Building|undefined,built?:Building[],mark?:(m:Mark)=>Mark|undefined,quay?:number,
+ // The green of its conifers beside the scans, which were made in autumn.
+ needles?:readonly [number,number,number],
  // A town of its own architecture, see web/skyline/city.ts. The water shows it.
  city?:CityPlan}
 const brick=0,stock=1,render=2,ashlar=3,concrete=4,boards=5,sheet=6,clay=7,slate=8,gravel=9,limestone=10
@@ -47,7 +49,7 @@ export const regions:Record<string,Omit<Region,'scans'>>={
  // ---- the first ten
  attica:{house:{kind:1,walls:[[render,0xf3efe4],[render,0xeadfc8],[render,0xf0e2c6]],roofs:[[clay,0xa9603f],[gravel,0xd8d2c4]],trim:[0xf7f4ea],pitch:.38},block:{kind:5,walls:[[render,0xf1ede2],[render,0xe6dcc8]],roofs:[[gravel,0xc9c3b4]],trim:[0xf8f6ef],deck:[gravel,0xc9c3b4]},barn:{kind:6,walls:[[render,0xf0ebdd]],roofs:[[clay,0xa65c3d]],trim:[0xe8e2d2],storey:6,pitch:.34},
   hall:{kind:6,walls:[[render,0xeee9dc],[sheet,0xe4e4de]],roofs:[[sheet,0xc9cdcb],[clay,0xa65c3d]],trim:[0xf3f0e6],storey:7,pitch:.26},office:{kind:3,walls:[[render,0xeee9dc]],trim:[0xf5f2ea],storey:3.6},shutter:0x4d7c9c,spires:.05,
-  woods:'mesogeia',lawn:0x6f8640,field:0xbfa968,earth:0xcdb184,paving:0x86827a},
+  woods:'mesogeia',needles:[.58,.84,.62],lawn:0x6f8640,field:0xbfa968,earth:0xcdb184,paving:0x86827a},
  soers:{house:{walls:[[brick,0x8f4b39],[render,0xe9e4d8],[brick,0xa0624a]],roofs:[[clay,0x6b3c30],[slate,0x4c5056]],trim:[0xf1efe8],pitch:.82,chimneys:0x7f4636},block:{walls:[[render,0xe7e2d5],[brick,0x995744]],roofs:[[slate,0x50555b],[clay,0x74402f]],trim:[0xefece4]},stand:{kind:3,walls:[[concrete,0xc2bfb6],[sheet,0xe2c33a]],roofs:[[sheet,0xc9cdcd]],trim:[0xe6e6e1],storey:4.4,pitch:.1,parapet:.3},
   woods:'avenue',lawn:0x5b7f36,field:0x74894a,earth:0xa9987a,paving:0x757470,stripes:true},
  foothills:{house:{kind:1,walls:[[render,0xe9dfc8],[boards,0x8a6a4a],[render,0xd6cbb4]],roofs:[[slate,0x5b5048],[slate,0x474b4e]],trim:[0xf1ece0],pitch:.6},block:{kind:1,walls:[[render,0xe6dac0],[boards,0x9a7a58]],roofs:[[slate,0x52493f]],trim:[0x5a3d28],pitch:.62},barn:{kind:6,walls:[[boards,0xe6dcc6],[boards,0x6a4a34]],roofs:[[sheet,0x35523f]],trim:[0x5a3d28],storey:7,pitch:.5},hall:{kind:6,walls:[[boards,0xe9e0cb],[sheet,0xdfd8c6]],roofs:[[sheet,0x35523f],[sheet,0x4a5f50]],trim:[0x5a3d28],storey:7.5,pitch:.34},

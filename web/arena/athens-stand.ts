@@ -1,5 +1,7 @@
 // The stand of Markopoulo: thirty-two rows of concrete with shells of plastic in two blues, orange ones in the middle, a red house for
 // the judges and the press on top of them, and a roof on twenty-five trusses that stand on one line of columns and lean back on struts.
+import type * as T from 'three'
+import {glazing,pane} from '../glazing'
 import {group} from '../mesh'
 import {bent,degrees,ends,facing,front,hash} from './athens-plan'
 import {Body,type P3} from './body'
@@ -72,13 +74,13 @@ function guard(b:Body,a0:number,a1:number,r:number,y:number,h:number,low:boolean
  const m=paint('zinc',0xc3c7c7),n=max(1,round((a1-a0)/(e1-e0)*bays*(low?.5:1))),k=max(1,round((a1-a0)*PI/180*r/1.9)),p=(t:number,v:number)=>bent(a0+(a1-a0)*t,y+v,r)
  for(let j=0;j<rows;j++)b.pipe(m,Array.from({length:n+1},(_,i)=>p(i/n,h*(rows-j)/rows)),j?.016:.026,low?3:4);if(!low||k<9)for(let i=0;i<=k;i++)b.pipe(m,[p(i/k,0),p(i/k,h)],.022,low?3:4)
 }
-function judges(b:Body,low:boolean){
- const red=paint('render',0xb8432a),glass=paint('glass',0x2d3942),frame=paint('steel',0xdadcd8),dark=paint('render',0x27191a),{a0,a1,r,y0,y1}=house,n=low?6:14
+function judges(b:Body,low:boolean,rooms:T.Group){
+ const red=paint('render',0xbd5a40),frame=paint('steel',0xdadcd8),dark=paint('render',0x27191a),{a0,a1,r,y0,y1}=house,n=low?6:14
  const slot=[-1.75,4.75],w=degrees(.95,r),P=(a:number,y:number,o=0)=>bent(a,y,r-o)
  // The front, window band and all, in pieces between the two doors.
  const piece=(p:number,q:number,panes:number,g0:number,g1:number)=>{const k=max(1,round(n*(q-p)/(a1-a0)));for(let i=0;i<k;i++){const u=p+(q-p)*i/k,v=p+(q-p)*(i+1)/k,t=.95+.1*hash(i+p,3);b.hue=[t,t,t];b.quad(red,P(u,y0),P(v,y0),P(v,y1),P(u,y1),[0,0,1])}b.hue=undefined
-  b.quad(dark,P(g0,15.35,.02),P(g1,15.35,.02),P(g1,16.65,.02),P(g0,16.65,.02));for(let i=0;i<panes;i++){const u=g0+(g1-g0)*i/panes,v=g0+(g1-g0)*(i+1)/panes,e=degrees(.05,r),lit=.7+.8*hash(i,p);b.hue=[lit,lit,lit];b.quad(glass,P(u+e,15.42,.05),P(v-e,15.42,.05),P(v-e,16.58,.05),P(u+e,16.58,.05));b.hue=undefined;if(!low)b.bar(frame,P(v,15.35,.05),P(v,16.65,.05),.07,.06,false)}
-  for(const h of [15.36,16.64])b.bar(frame,P(g0,h,.05),P(g1,h,.05),.08,.07,false);b.bar(frame,P(g0,15.35,.05),P(g0,16.65,.05),.07,.06,false)}
+  for(let i=0;i<panes;i++){const u=g0+(g1-g0)*i/panes,v=g0+(g1-g0)*(i+1)/panes,e=degrees(.05,r),m=(u+v)/2,[gx,gy,gz]=P(m,16,.05);b.quad(dark,P(u,15.35,.02),P(v,15.35,.02),P(v,16.65,.02),P(u,16.65,.02));pane(rooms,[0x3d4a50,0x55646a,0x2f3a40,0x6a767a][floor(4*hash(i,p))],gx,gy,gz,(v-u-2*e)*PI/180*r,1.16,.02);rooms.children[rooms.children.length-1].rotation.y=facing(m)+(hash(i+p,9)-.5)*.02;if(!low)b.bar(frame,P(v,15.35,.05),P(v,16.65,.05),.07,.06,false)}
+  for(const h of [15.36,16.64])for(let i=0;i<panes;i+=3)b.bar(frame,P(g0+(g1-g0)*i/panes,h,.05),P(g0+(g1-g0)*min(panes,i+3)/panes,h,.05),.08,.07,false);b.bar(frame,P(g0,15.35,.05),P(g0,16.65,.05),.07,.06,false)}
  piece(a0,slot[0]-w,3,a0+.18,slot[0]-w-.02);piece(slot[0]+w,slot[1]-w,low?9:18,slot[0]+w+.06,slot[1]-w-.06);piece(slot[1]+w,a1,3,slot[1]+w+.02,a1-.18)
  for(const s of slot){b.quad(dark,P(s-w,y0,-1.6),P(s+w,y0,-1.6),P(s+w,16.9,-1.6),P(s-w,16.9,-1.6));b.quad(red,P(s-w,16.9),P(s+w,16.9),P(s+w,y1),P(s-w,y1),[0,0,1]);for(const [x,o] of [[s-w,1],[s+w,-1]] as const){const A=P(x,y0),B=P(x,y0,-1.6),C=P(x,16.9,-1.6),D=P(x,16.9);o>0?b.quad(red,B,A,D,C,[0,1,0]):b.quad(red,A,B,C,D,[0,1,0])}}
  // Its ends run back to the columns, and lean out a little more the higher they get.
@@ -87,7 +89,7 @@ function judges(b:Body,low:boolean){
 }
 // ---------------------------------------------------------------- the roof
 function roof(b:Body,low:boolean){
- const steel=paint('steel',0xcdc5b0),tip=paint('steel',0xf0efe8),sheet=paint('sheet',0xf1f2ef),under=paint('sheet',0xa79f92),grate=paint('zinc',0x7f8687),tail=319.3,node=18.95,n=low?3:5
+ const steel=paint('steel',0xcdc5b0),tip=paint('steel',0xf0efe8),sheet=paint('sheet',0xf1f2ef),under=paint('sheet',0xa09da6),grate=paint('zinc',0x7f8687),tail=319.3,node=18.95,n=low?3:5
  const top=(a:number,r:number)=>bent(a,roofLine(r),r),foot=(r:number)=>r<column?roofLine(271.8)-.3+(node-roofLine(271.8)+.3)*(r-271.8)/(column-271.8):node+(roofLine(tail)-node)*(r-column)/(tail-column)
  const low_=(a:number,r:number)=>bent(a,foot(r),r),lines=[276,281.6,287.2,292.8,298.4,column,309,314]
  const double=[5,10,14,19],list:number[]=[];for(let i=0;i<=bays;i++){const a=at(i);double.includes(i)?list.push(a-degrees(.42,300),a+degrees(.42,300)):list.push(a)}
@@ -108,6 +110,9 @@ function roof(b:Body,low:boolean){
   // Purlins: a deep one over every joint of the girders, lighter ones between, and a rod across every other field.
   for(const [j,r] of lines.entries()){b.bar(steel,top(p,r),top(q,r),.12,.26,false);if(!low&&j<lines.length-1){const h=(r+lines[j+1])/2;b.bar(steel,bent(p,roofLine(h)+.03,h),bent(q,roofLine(h)+.03,h),.08,.18,false)}}
   if(!low&&i%4<2)for(let j=0;j<5;j++)b.pipe(steel,[bent(j%2===i%2?p:q,roofLine(lines[j])-.12,lines[j]),bent(j%2===i%2?q:p,roofLine(lines[j+1])-.12,lines[j+1])],.028,3)
+  // Crosses stand upright between two girders, and a man can walk along under the sheet to the lamps.
+  if(!low){for(const [r,k] of [[281.6,1],[292.8,1],[298.4,i%3===0?1:0]] as const)if(k){b.pipe(steel,[bent(p,roofLine(r)-.4,r),low_(q,r)],.055,4);b.pipe(steel,[low_(p,r),bent(q,roofLine(r)-.4,r)],.055,4);b.pipe(steel,[low_(p,r),low_(q,r)],.07,4)}
+   const w=(r:number,y:number)=>[bent(p,roofLine(r)+y,r),bent(q,roofLine(r)+y,r)] as const,[A,B]=w(289.6,-1.5),[C,D]=w(290.5,-1.5);b.leaf(grate,A,B,D,C);for(const r of [289.6,290.5])for(const y of [-.55,-1])b.pipe(grate,[...w(r,y)],.02,3);for(const a of [p,m])for(const r of [289.6,290.5])b.pipe(grate,[bent(a,roofLine(r)-1.5,r),bent(a,roofLine(r)-.1,r)],.02,3)}
   // Sheet on top, its lining below, a gutter in front. The end field stands over by a metre.
   const a=i?p:p-degrees(1.1,290),c=i<bays-1?q:q+degrees(1.1,290),s=.96+.07*hash(i,4);b.hue=[s,s,s];b.quad(sheet,bent(a,roofLine(273)+.2,273),bent(c,roofLine(273)+.2,273),bent(c,roofLine(309.5)+.2,309.5),bent(a,roofLine(309.5)+.2,309.5),[cos(m*PI/180),0,sin(m*PI/180)]);const d=.9+.16*hash(i,8);b.hue=[d,d,d*.98];b.quad(under,bent(c,roofLine(273)+.14,273),bent(a,roofLine(273)+.14,273),bent(a,roofLine(309.5)+.14,309.5),bent(c,roofLine(309.5)+.14,309.5),[cos(m*PI/180),0,sin(m*PI/180)]);b.hue=undefined
   b.bar(paint('sheet',0xe5e4dc),bent(a,roofLine(273)+.12,272.95),bent(c,roofLine(273)+.12,272.95),.12,.3,false)
@@ -137,7 +142,9 @@ function public_(s:Stage){
 }
 export function stand(s:Stage){
  const {low}=s,b=new Body(),root=group(s.root);root.name='Stand of Markopoulo'
- concrete(b,low);judges(b,low);roof(b,low);public_(s)
+ const rooms=group(root)
+ concrete(b,low);judges(b,low,rooms);roof(b,low);public_(s)
+ glazing(s.sc,rooms,s.night,false,'Windows of the judges',false,.10,{line:.10,far:[.42,.40,.34]});rooms.removeFromParent()
  for(const [i,a] of [e0,...doors].entries()){const c=i<doors.length?doors[i]:e1,w=degrees(.75,front);guard(b,a+(i?w:.1),c-(i<doors.length?w:.1),front+.1,1.92,.95,low);guard(b,a+(i?w:.1),c-(i<doors.length?w:.1),edge(lower,8)-.05,walk,1.05,low)
   const o=degrees(half,upper.r);guard(b,a+(i?o:.1),c-(i<doors.length?o:.1),upper.r-.2,6.55,.5,low,2)}
  for(const [p,c] of [[e0,house.a0-.8],[house.a1+.8,e1]] as const)guard(b,p,c,back+.1,head+1.05,.35,low,1)
