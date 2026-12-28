@@ -89,7 +89,8 @@ export function tour(s:Stage,k:Works,site:number,town:string,ground:string,g:Ret
    {const [a,c]=span(.5,long-.5);inside.drape(U0,a,c,2.35,.02,0x2a2e36,4);inside.bar(U0,(a+c)/2-2.4,(a+c)/2+5,.2,{staff:3,guests:4});for(let i=0;i<5;i++){const p=U0.at(a+1.2+(c-a-2.4)*i/4,0,.9);if(abs(a+1.2+(c-a-2.4)*i/4-(a+c)/2-1.3)>4.6)inside.leafy(p[0],3.32,p[2],.8+.3*lot(i,5))}inside.tv(U0,a+4.2,1.85,1.1,1.4);inside.tv(U0,c-3.4,1.85,1.1,1.4)}
    // Panes stand in the white rail of the upper deck.
    for(let t=.05;t<long-sh-1;t+=1.85)clear(k.glass,X(t+.9),3.88,o.z-.02,1.74,.86,PI)
-   for(let i=0,n=Math.floor((long-sh-1)/(low?2.7:1.02));i<n;i++)k.person(X(1+i*(low?2.7:1.02)+lot(i,6)),3.32,o.z+.5,false,PI,'loge')
+   // They stand together in twos and threes at the parapet and talk half turned to each other, with gaps between.
+   for(let i=0,u=.8;u<long-sh-.4;i++){const n=1+Math.floor(3.4*lot(i,6)*lot(i,5)+.5);for(let j=0;j<n&&u<long-sh-.4;j++){k.person(X(u),3.32,o.z+.46+(j%2?.34:0)+.3*lot(i,j,3),false,PI+(n>1?(j-(n-1)/2)*(.5+.5*lot(i,j,9)):0)+.7*(lot(i,j,7)-.5),'loge');u+=.5+.22*lot(i,j)}u+=(low?2.6:.5)+1.7*lot(i,8)}
    // A stair of steel at the end by the gate, up to the second deck.
    const sx=X(-1.0),z1=Z+3.5,n=low?9:18,G=paint('zinc',0xa9afb2);for(let i=0;i<n;i++)b.slab(G,sx,3.3*(i+1)/n-.03,z1-.1-6.2*i/n-.17,1.5,.05,.34,'');for(const e of [-.76,.76]){b.bar(G,[sx+e,.05,z1],[sx+e,3.3,z1-6.3],.06,.24);b.pipe(G,[[sx+e,1.05,z1],[sx+e,4.3,z1-6.3]],.025,5);for(let i=0;i<=6;i++)b.pipe(G,[[sx+e,.05+3.25*i/6,z1-6.3*i/6],[sx+e,1.05+3.25*i/6,z1-6.3*i/6]],.02,4)}
   },
