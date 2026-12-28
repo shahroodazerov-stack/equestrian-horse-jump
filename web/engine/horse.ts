@@ -14,6 +14,8 @@ declare module './engine'{interface Exports{
  eq_horse_mix(horse:number,share:number,body:number):void
  eq_horse_fall(horse:number):void
  eq_horse_block(horse:number,x:number,y:number,z:number,yaw:number,across:number,up:number,along:number):void
+ eq_horse_brush(horse:number,x:number,y:number,z:number,yaw:number,wide:number,deep:number,high:number,firm:number):void
+ eq_horse_water(horse:number,x0:number,z0:number,x1:number,z1:number,y:number):void
  eq_horse_show(horse:number,share:number):void
 }}
 export const Gaits={Halt:0,Walk:1,Trot:2,Canter:3,Gallop:4,Back:5} as const
@@ -60,6 +62,9 @@ export class Horse implements Bones{
  clear(){this.e.run(q=>q.eq_horse_clear(this.at))}
  // Half its size across, up and along.
  block(x:number,y:number,z:number,yaw:number,across:number,up:number,along:number){this.e.run(q=>q.eq_horse_block(this.at,x,y,z,yaw,across,up,along))}
+ // Twigs that give way, from `firm` metres up to `high`. And still water between two corners, over the ground that he stands on.
+ brush(x:number,y:number,z:number,yaw:number,wide:number,deep:number,high:number,firm:number){this.e.run(q=>q.eq_horse_brush(this.at,x,y,z,yaw,wide,deep,high,firm))}
+ water(x0:number,z0:number,x1:number,z1:number,y:number){this.e.run(q=>q.eq_horse_water(this.at,x0,z0,x1,z1,y))}
  step(seconds=1/120){this.e.run(q=>q.eq_horse_step(this.at,seconds))}
  // share: 0 is the tick before the last, 1 the last.
  show(share=1){

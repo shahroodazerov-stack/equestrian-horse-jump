@@ -55,7 +55,7 @@ function film(run:Ride,from:number,to:number){
 }
 // He catches a toe and this one is not saved: he goes down away from every fence. The ride is at its end, he is not.
 {
- const run=ridden({rider:'good',seed:63,land:205,horse:3,version}),e=at(run,H.Solid);assert.equal(run.rec.result!.status,Ends.Unsafe);assert.equal(e.index,-1)
+ const run=ridden({rider:'good',rails:1.4,seed:2,land:201,horse:3,version}),e=at(run,H.Solid);assert.equal(run.rec.result!.status,Ends.Unsafe);assert.equal(e.index,-1)
  const blow=run.rec.events.findLast(q=>q.type===H.Stumble)!;assert.ok(e.tick>blow.tick&&e.tick<blow.tick+360);film(run,blow.tick-2,e.tick)
  run.seek(run.rec.ticks)
  const p=pair(model,0,run.course.mode,true,run.course),way=p.root.userData.way as Way,was=new Vector3(),v=new Vector3(),skin=skinOf(p,run);let deep=9,flat=9,far=0,up=0

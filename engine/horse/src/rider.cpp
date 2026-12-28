@@ -26,6 +26,8 @@ constexpr Range kSpine{rad(-40), rad(75), 260, 220, 9, 900, 55}, kSpineSide{rad(
 
 constexpr f32 kRubber = .55f, kGrips = .75f, kPalm = .8f;  // friction: breeches on leather, knee on the flap, a hand in the mane
 constexpr f32 kReinStiff = 900, kReinDamp = 14;  // leather and the fingers around it
+constexpr f32 kSteep = .5f, kRoll = .34f;  // the flaps under his knees stand steeper than the horse is round, and end in a roll so far ahead of the seat (m)
+constexpr f32 kReach = .45f, kTorn = 320, kHair = 6000, kHairDamp = 160;  // m to the mane, and N, N/m, N s/m of a fist in it
 constexpr f32 kFingers = 110;                    // N at which a rein slips through them
 // The barrel under the saddle, from the root of the horse's trunk: an egg along his spine.
 constexpr f32 kWide = .275f, kDeep = .40f, kBelly = -.02f;
@@ -66,10 +68,10 @@ Vec3 flap(Vec3 c) {
   const Vec3 out = normalize(Vec3{x / kWide, y / kDeep, 0}, {c.x < 0 ? -1.f : 1.f, 0, 0});
   return {(n - 1) * kWide, out.x, out.y};
 }
-struct Saddle { Vec3 seat, bar[2], withers[2]; };
+struct Saddle { Vec3 seat, bar[2], withers[2], crest[2]; };
 Saddle saddleOf(const Anatomy& h) {
   const Vec3 s = h.saddle;
-  return {s, {s + Vec3{-.24f, -.12f, -.13f}, s + Vec3{.24f, -.12f, -.13f}}, {s + Vec3{-.07f, .06f, -.36f}, s + Vec3{.07f, .06f, -.36f}}};
+  return {s, {s + Vec3{-.24f, -.12f, -.13f}, s + Vec3{.24f, -.12f, -.13f}}, {s + Vec3{-.07f, .06f, -.36f}, s + Vec3{.07f, .06f, -.36f}}, {s + Vec3{-.04f, .14f, -.46f}, s + Vec3{.04f, .14f, -.46f}}};
 }
 EQ_INLINE bool overWithers(Vec3 from) { return abs(from.x) < .12f && abs(from.z) < .20f && from.y < .03f && from.y > -.10f; }
 }  // namespace
@@ -146,7 +148,7 @@ static Posture postureOf(const Rider& r, const RiderAnatomy& a, const Anatomy& h
   p.hips = low + Vec3{0, .09f * seat.rises, 0} + level * (hold.at - seat.back) + right * seat.aside;
   for (u32 k = 0; k < 2; k++) {
     const Vec3 bar = pointOn(on, kChest, s.bar[k]), hangs = normalize(rotate(q, {k ? .16f : -.16f, -1, -hold.heel}) * .7f + Vec3{0, -.3f, 0});
-    p.foot[k] = bar + normalize(hangs + ahead * (hold.braces * dives)) * r.bars;
+    p.foot[k] = bar + normalize(hangs + ahead * (hold.braces * dives + hold.landBraces * r.lands)) * r.bars;
     // The hand carries the rein: on the line from his elbow to the mouth.
     const Vec3 mouth = pointOn(on, kHead, horse.mouth) + rotate(on.q[kHead], {k ? .06f : -.06f, 0, 0});
     const Vec3 elbow = p.hips + rotate(p.trunk, Vec3{k ? .20f : -.20f, .30f, -.10f});
@@ -233,13 +235,15 @@ void pieces(const Rider& r, const RiderAnatomy& a, Piece out[kPieces]) {
   }
 }
 
-void ready(Astride& w, Rider& r, const RiderAnatomy& a, const Anatomy& horse, const State& h, const Work& on, const Seat& given, bool leaps, f32 dt) {
+void ready(Astride& w, Rider& r, const RiderAnatomy& a, const Anatomy& horse, const State& h, const Work& on, const Seat& given, bool leaps, bool lands, f32 dt) {
   const Model& m = a.model;
   const Sitting& hold = a.hold;
   State& s = r.state;
   r.folds = settle(r.folds, leaps ? 1.f : 0.f, .09f, dt);
+  r.lands = settle(r.lands, lands ? 1.f : 0.f, .07f, dt);
   Seat seat = given;
   seat.rises = lerp(seat.rises, 1.f, r.folds), seat.lean += hold.foldLeans * r.folds, seat.back += hold.foldBack * r.folds;
+  seat.rises = lerp(seat.rises, clamp(seat.rises + hold.landRises, 0.f, 1.f), r.lands), seat.lean -= hold.landLeans * r.lands, seat.back += hold.landBack * r.lands;
   for (f32& by : seat.gives) by += hold.foldGives * r.folds;
   for (Spatial& p : w.work.pushed) p = {};
   place(m, s, w.work);
@@ -258,7 +262,15 @@ void ready(Astride& w, Rider& r, const RiderAnatomy& a, const Anatomy& horse, co
     const f32 tips = asin(clamp(dot(tall, level), -1.f, 1.f)) - seat.lean - .25f * dot(w.work.moves[kTrunk].w - on.moves[kChest].w, side);
     const f32 to = smoothstep(.10f, .40f, max(tips, max(2 * (-own.z - .04f), hold.fears * divesOf(on))));
     r.props = settle(r.props, to, to > r.props ? .05f : .25f, dt);
-  } else r.props = 0;
+    // Left behind, or about to be: he takes hold of the mane, and pulls no more than it takes to stay over his feet.
+    const f32 slips = dot(speedAt(on, kChest, s.p) - Vec3{s.speed[0], s.speed[1], s.speed[2]}, level);
+    r.pulls = clamp(hold.maneFirm * (own.z - hold.minds) + hold.maneStop * slips, 0.f, kTorn);
+    for (u32 k = 0; k < 2; k++) {
+      const f32 far = distance(pointOn(w.work, kLeftHand + k, a.palm[k]), pointOn(on, kChest, sad.crest[k]));
+      if (r.mane[k] == 0 && r.pulls > 60 && far < kReach) r.mane[k] = far;
+      else if (r.mane[k] > 0 && (r.pulls <= 0 || far > r.mane[k] + .2f)) r.mane[k] = 0;
+    }
+  } else r.props = 0, r.mane[0] = r.mane[1] = 0;
   Posture p = postureOf(r, a, horse, on, seat);
   if (r.on) {
     // Standing in the stirrups he has his middle over his feet: the more he leans, the farther back his hips.
@@ -310,9 +322,10 @@ void ready(Astride& w, Rider& r, const RiderAnatomy& a, const Anatomy& horse, co
     Spatial all{{w.torque[3], w.torque[4], w.torque[5]}, {w.torque[0], w.torque[1], w.torque[2]}};
     Vec3 pulls[2] = {}, hand[2] = {};
     for (u32 k = 0; k < 2; k++) {
-      if (!r.holds[k]) continue;
       hand[k] = pointOn(w.work, kLeftHand + k, a.palm[k]) - s.p;
+      if (!r.holds[k] && r.mane[k] == 0) continue;
       pulls[k] = normalize(pointOn(on, kHead, horse.mouth) - s.p - hand[k], up) * r.bit[k];
+      if (r.mane[k] > 0) pulls[k] += normalize(pointOn(on, kChest, sad.crest[k]) - s.p - hand[k], up) * r.pull[k];
       all.v -= pulls[k], all.w -= cross(hand[k], pulls[k]);
     }
     const Spatial left = spread(b, kHolds, all, weight, 1.f, hold.softPush, hold.softTurn);
@@ -358,7 +371,7 @@ void bind(Astride& w, Rider& r, const RiderAnatomy& a, const Anatomy& horse, Sol
   }
   w.tree = s.add(m, r.state, {now, m.dofs}, w.work);
   for (i32& i : w.id) i = -1;
-  w.rein[0] = w.rein[1] = -1;
+  w.rein[0] = w.rein[1] = w.mane[0] = w.mane[1] = w.roll[0] = w.roll[1] = -1;
   const Quat q = on.q[kChest];
   const Saddle sad = saddleOf(horse);
   for (u32 k = 0; k < 2; k++) {
@@ -371,8 +384,13 @@ void bind(Astride& w, Rider& r, const RiderAnatomy& a, const Anatomy& horse, Sol
     for (u32 j = 2; j < 8; j += 4) {
       const Vec3 skin = w.at[j + k] = pointOn(w.work, kLeftShank + k, j == 2 ? a.knee[k] : a.calf[k]), c = rotateBack(q, skin - on.p[kChest]), f = flap(c);
       if (f.x < .03f && f.x > -.14f && c.z > -.75f && c.z < .55f)
-        w.id[j + k] = s.point(w.tree, kLeftShank + k, skin, rotate(q, {f.y, f.z, 0}), {.gap = f.x, .stiff = 16000, .damp = f.x > 0 ? 0.f : 420.f, .rub = kGrips, .warm = r.warm[j + k].x, .warmRub = r.rub[j + k]}, tree, kChest);
+        w.id[j + k] = s.point(w.tree, kLeftShank + k, skin, rotate(q, normalize(Vec3{f.y, kSteep * f.z, 0})), {.gap = f.x, .stiff = 16000, .damp = f.x > 0 ? 0.f : 420.f, .rub = kGrips, .warm = r.warm[j + k].x, .warmRub = r.rub[j + k]}, tree, kChest);
     }
+    // The roll of the saddle: a knee that slides ahead comes up against it.
+    const Vec3 knee = w.at[kHolds + 4 + k] = w.at[2 + k], in = rotateBack(q, knee - on.p[kChest]);
+    const f32 room = in.z - sad.seat.z + kRoll;
+    if (room < .03f && room > -.10f && abs(in.x) < .36f && in.y - sad.seat.y > -.34f && in.y - sad.seat.y < -.02f)
+      w.roll[k] = s.point(w.tree, kLeftShank + k, knee, rotate(q, {0, 0, 1}), {.gap = room, .stiff = 20000, .damp = room > 0 ? 0.f : 500.f, .rub = .3f, .warm = r.warmRoll[k]}, tree, kChest);
     const Vec3 palm = w.at[8 + k] = pointOn(w.work, kLeftHand + k, a.palm[k]), over = rotateBack(q, palm - on.p[kChest]) - sad.withers[k];
     if (overWithers(over)) w.id[8 + k] = s.point(w.tree, kLeftHand + k, palm, rotate(q, {0, 1, 0}), {.gap = over.y, .stiff = 9000, .damp = over.y > 0 ? 0.f : 260.f, .rub = kPalm, .warm = r.warm[8 + k].x, .warmRub = r.rub[8 + k]}, tree, kChest);
     // The iron hangs on its leather: it only pulls.
@@ -382,6 +400,11 @@ void bind(Astride& w, Rider& r, const RiderAnatomy& a, const Anatomy& horse, Sol
       if (long_ > -.03f) w.id[4 + k] = s.line(w.tree, kLeftFoot + k, ball, tree, kChest, bar, {.gap = long_, .stiff = 60000, .damp = 900, .least = -9000, .most = 0, .warm = r.warm[4 + k].x});
       // Foot out of the iron: he has pulled it up and away.
       if (long_ < -.16f) r.foot[k] = false;
+    }
+    if (r.mane[k] > 0) {
+      const Vec3 fist = w.at[kHolds + 2 + k] = pointOn(w.work, kLeftHand + k, a.palm[k]), crest = pointOn(on, kChest, sad.crest[k]);
+      const f32 long_ = distance(fist, crest) - .06f;
+      if (r.pulls > 0) w.mane[k] = s.line(w.tree, kLeftHand + k, fist, tree, kChest, crest, {.gap = long_, .stiff = kHair, .damp = kHairDamp, .least = -r.pulls, .most = 0, .warm = r.warmMane[k]});
     }
     if (r.holds[k]) {
       const Vec3 hand = w.at[kHolds + k] = pointOn(w.work, kLeftHand + k, a.palm[k]), mouth = pointOn(on, kHead, horse.mouth) + rotate(on.q[kHead], {k ? .06f : -.06f, 0, 0});
@@ -396,7 +419,7 @@ void bind(Astride& w, Rider& r, const RiderAnatomy& a, const Anatomy& horse, Sol
 }
 
 void after(Astride& w, Rider& r, const RiderAnatomy&, const Solver& s, const Work& on, f32 share) {
-  if (w.n == 0) r.seat = 0, r.stirrup[0] = r.stirrup[1] = r.knee[0] = r.knee[1] = r.hand[0] = r.hand[1] = r.bit[0] = r.bit[1] = 0;
+  if (w.n == 0) r.seat = 0, r.stirrup[0] = r.stirrup[1] = r.knee[0] = r.knee[1] = r.hand[0] = r.hand[1] = r.bit[0] = r.bit[1] = r.pull[0] = r.pull[1] = 0;
   for (u32 i = 0; i < kHolds; i++) {
     if (w.id[i] < 0) { r.warm[i] = {}, r.rub[i] = {}; continue; }
     const Contact& c = s.at(w.id[i]);
@@ -406,6 +429,18 @@ void after(Astride& w, Rider& r, const RiderAnatomy&, const Solver& s, const Wor
     if (i < 2) r.seat += load;
     else if (i == 4 || i == 5) r.stirrup[i - 4] += load;
     else (i < 8 ? r.knee : r.hand)[i & 1] += load;
+  }
+  for (u32 k = 0; k < 2; k++) {
+    if (w.roll[k] < 0) { r.warmRoll[k] = 0; continue; }
+    const Contact& c = s.at(w.roll[k]);
+    r.warmRoll[k] = c.push, r.knee[k] += length(c.force) * share;
+    w.took.v -= c.force * share, w.took.w -= cross(w.at[kHolds + 4 + k] - on.p[0], c.force) * share;
+  }
+  for (u32 k = 0; k < 2; k++) {
+    if (w.mane[k] < 0) { r.warmMane[k] = 0; continue; }
+    const Contact& c = s.at(w.mane[k]);
+    r.warmMane[k] = c.push, r.pull[k] += length(c.force) * share;
+    w.took.v -= c.force * share, w.took.w -= cross(w.at[kHolds + 2 + k] - on.p[0], c.force) * share;
   }
   for (u32 k = 0; k < 2; k++) {
     if (w.rein[k] < 0) { r.warmRein[k] = 0; continue; }

@@ -41,6 +41,9 @@ struct Ground {
   // is what the hoof carried in the last step. Nought: all of it is as `look` says. treads.h has real ground.
   void (*tread)(void* soles, u32 leg, u32 end, Vec3 at, f32 load, Turf& t) = nullptr;
   void* soles = nullptr;
+  // Once a step: what stands or flows around him and is no hard thing pushes at his body, w as he is. through.h has water and brush.
+  void (*holds)(void* self, const Anatomy& a, Work& w, f32 dt) = nullptr;
+  void* around = nullptr;
   Turf at(f32 x, f32 z) const {
     Turf t;
     if (look) look(self, x, z, t);

@@ -48,6 +48,7 @@ function stands(h:Horse,c:Course,i:number,tall:(x:number,v:number)=>number){
  // Through brush a leg goes down to the frame.
  const high=Math.max(.3,g.h-(g.k===brush?.28:0)),deep=Math.max(g.l,g.k===timber?.35:.25),yaw=Math.atan2(g.d[0],g.d[1]),x=g.p[0]+g.d[0]*deep/2,v=g.p[1]+g.d[1]*deep/2
  h.block(x,tall(g.p[0],g.p[1])+high/2-.3,-v,yaw,g.w/2,high/2+.3,deep/2)
+ if(g.k===brush)h.brush(x,tall(g.p[0],g.p[1]),-v,yaw,g.w,deep,g.h,high)
 }
 const wears=(h:Horse,q:Drawn,root:Object3D)=>{
   q.trunk.copy(h.trunk);q.hips.copy(h.hips);q.neck.copy(h.neck);q.head.copy(h.head)

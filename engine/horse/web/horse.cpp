@@ -1,6 +1,7 @@
 // web/engine/horse.ts is the other side of this.
 #include "core/memory.h"
 #include "horse/rig.h"
+#include "horse/through.h"
 #include "horse/treads.h"
 using namespace eq;
 using namespace eq::horse;
@@ -37,6 +38,7 @@ struct Here {
   Room room;
   Treads treads;
   f32 soil, wet;                  // what the treads know of it
+  Through around;
   Block block[8];
   u32 blocks;
 };
@@ -56,7 +58,7 @@ Order orderOf(const Asked& a) {
 }
 f32 yawOf(const State& s) { const Vec3 on = rotate(s.q, {0, 0, -1}); return eq::atan2(on.x, -on.z); }
 Ground groundOf(Here& h) {
-  const Ground g{turf, &h, {h.block, h.blocks}};
+  const Ground g = h.around.under({turf, &h, {h.block, h.blocks}});
   const i32 kind = i32(h.asked.soil) - 1;
   if (kind < 0 || kind >= phys::footings) return g;
   if (h.soil != h.asked.soil || h.wet != h.asked.wet) h.treads.lies(phys::Footing(kind), h.asked.wet), h.soil = h.asked.soil, h.wet = h.asked.wet;
@@ -116,16 +118,24 @@ EQ_EXPORT void eq_horse_fall(Here* h) {
   h->rider.on = false, h->was = was;
 }
 // Another place, or once more from the beginning: nobody has trodden the ground there yet.
-EQ_EXPORT void eq_horse_clear(Here* h) { h->blocks = 0, h->treads = {}, h->soil = 0; }
+EQ_EXPORT void eq_horse_clear(Here* h) { h->blocks = 0, h->around.clear(), h->treads = {}, h->soil = 0; }
 EQ_EXPORT void eq_horse_block(Here* h, f32 x, f32 y, f32 z, f32 yaw, f32 across, f32 up, f32 along) {
   if (h->blocks < 8) h->block[h->blocks++] = {{x, y, z}, yaw, {across, up, along}};
 }
+// The twigs of a brush fence whose middle stands on x, y, z: they give way from `firm` up to `high`, metres.
+EQ_EXPORT void eq_horse_brush(Here* h, f32 x, f32 y, f32 z, f32 yaw, f32 wide, f32 deep, f32 high, f32 firm) {
+  const Quat q = Quat::around({0, 1, 0}, -yaw);
+  h->around.brush({.at = {{x, y, z}, {q.x, q.y, q.z, q.w}}, .wide = wide, .deep = deep, .high = high, .firm = firm});
+}
+// Still water between two corners, its surface at y. The ground goes on under it.
+EQ_EXPORT void eq_horse_water(Here* h, f32 x0, f32 z0, f32 x1, f32 z1, f32 y) { h->around.water({{{min(x0, x1), y - 9, min(z0, z1)}, {max(x0, x1), y, max(z0, z1)}}}); }
 EQ_EXPORT void eq_horse_step(Here* h, f32 dt) {
   Told t;
   h->was = h->body.state;
   h->seat.rises = max(h->asked.seat, 0.f), h->seat.lean = h->asked.fold;
   Up up{h->rider, usualRider(), h->seat};
   step(h->room, h->body, warmblood(), orderOf(h->asked), groundOf(*h), dt, &t, h->rider.on ? &up : nullptr);
+  h->around.after(dt);
   for (auto& k : h->asked.knock) k[0] = k[1] = k[2] = 0;
   for (f32& x : h->asked.shove) x = 0;
   // Who gets up stands as he stands, and does not turn at once to where he once was going.

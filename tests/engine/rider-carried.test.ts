@@ -13,7 +13,7 @@ import {ridden} from '../../tools/shoot/scripted'
 import type {Way} from '../../web/horse/reactions'
 setWorld(new WebAssembly.Module(readFileSync('public/world.wasm')));setEngine(new Engine(new WebAssembly.Module(readFileSync('public/engine.wasm'))))
 const model=await mare(false),version=37
-for(const {name,type,...ask} of [{name:'stumble',type:H.Stumble,land:203,seed:1,horse:3},{name:'slip',type:H.Slip,land:202,seed:5,horse:4},{name:'fall',type:H.Stumble,land:205,seed:63,horse:3}]){
+for(const {name,type,...ask} of [{name:'stumble',type:H.Stumble,land:203,seed:1,horse:3},{name:'slip',type:H.Slip,land:202,seed:5,horse:4},{name:'fall',type:H.Stumble,land:201,seed:2,horse:3,rails:1.4}]){
  const run=ridden({rider:'good',version,...ask}),e=run.rec.events.findLast(e=>e.type===type)!,p=pair(model,0,run.course.mode,true,run.course),way=p.way as Way
  const to=name==='fall'?run.rec.ticks+24:e.tick+300
  const film=(from=e.tick-30)=>{

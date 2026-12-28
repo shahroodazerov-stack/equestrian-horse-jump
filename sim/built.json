@@ -8,15 +8,15 @@
   "wasm": "b6004fbffde14557"
  },
  "ride37": {
-  "from": "e98a498b9f23989c",
-  "wasm": "6bd7d6381fb99da7"
+  "from": "6573b6f72f704812",
+  "wasm": "a38aee65cd413bad"
  },
  "world": {
   "from": "3040cb36e204c74d",
   "wasm": "12e762c38239923a"
  },
  "engine": {
-  "from": "66b49f3048626582",
-  "wasm": "3e012a7749f171fd"
+  "from": "e4f2e4c6567b14c0",
+  "wasm": "269ca0d18164bca8"
  }
 }

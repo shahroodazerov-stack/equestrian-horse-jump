@@ -44,12 +44,16 @@ struct Rider {
   bool holds[2] = {true, true}, foot[2] = {true, true}; // he has the rein, his foot is in the stirrup
   bool on = false;             // he sits on the horse
   f32 folds = 0;               // 1: his horse takes off or flies, and he folds over the withers and lets the reins go along
+  f32 lands = 0;               // 1: he comes down, and opens up again with his feet ahead
   f32 props = 0;               // 1: he tips forward, and his hands go to the withers to hold him up
+  f32 pulls = 0;               // N with which he pulls at the mane, with each hand
+  f32 mane[2] = {}, warmMane[2] = {}; // m from hand to crest where he took hold of the mane, nought: he has not
+  f32 warmRoll[2] = {};        // of the knees against the rolls of the saddle
   Vec3 warm[kHolds], rub[kHolds];  // of seat bones, knees, stirrups, calves and hands on the withers (N s along, and sideways)
   f32 warmRein[2] = {};
   // What he does to the horse, over the last tick: at the saddle, about the root of the trunk, and N on each side.
   Spatial bears, reins;
-  f32 seat = 0, stirrup[2] = {}, knee[2] = {}, hand[2] = {}, bit[2] = {};
+  f32 seat = 0, stirrup[2] = {}, knee[2] = {}, hand[2] = {}, bit[2] = {}, pull[2] = {}; // the last: at the mane
 };
 // Each piece by itself, as a loose body wants it (fall/person.h): hips, chest, head, then left and right
 // upper arm and forearm, thigh and shin, and at last both hands and both feet. x ahead, y up, z to the right.
