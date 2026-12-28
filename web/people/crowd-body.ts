@@ -5,8 +5,8 @@ import {engine,type Block,type Engine,type Exports,type Looks} from '../engine/e
 import {carrier} from './crowd-pack'
 const {sin,cos,atan2,sqrt,hypot,min,max,PI}=Math
 // What is asked, in the order in which it lies there. 12 and on from 0: where the joints and the poses are, for the engine alone.
-export const ask={weight:12,forth:22,up:23,over:24,swing:25,lean:26,sway:27,legs:28,bend:29,heel:30,rock:31,idles:32,leg:33,shoulders:34,turned:35,breath:36,lift:37,arm:38,close:40,aim:42,pull:43,eager:44,look:45,looks:46,tied:47,still:48,gap:49,y:50,size:51,free:52,pitch:53,wrapped:54,low:55,sunk:56,goes:57,step:58,arms:59} as const
-export const ASKS=60,MOST=10,LAID=26*8,WHERE=26*3 // numbers of one question, poses in one figure, then what comes back: two quaternions for each bone, and the place of each joint
+export const ask={weight:12,forth:22,up:23,over:24,swing:25,lean:26,sway:27,legs:28,bend:29,heel:30,rock:31,idles:32,leg:33,shoulders:34,turned:35,breath:36,lift:37,arm:38,close:40,aim:42,pull:43,eager:44,look:45,looks:46,tied:47,still:48,gap:49,y:50,size:51,free:52,pitch:53,wrapped:54,low:55,sunk:56,goes:57,step:58,arms:59,tip:60} as const
+export const ASKS=61,MOST=10,LAID=26*8,WHERE=26*3 // numbers of one question, poses in one figure, then what comes back: two quaternions for each bone, and the place of each joint
 export interface Bodies{
  rows:Float32Array // what is asked
  poses(i:number,joints:Float32Array,turns:readonly Float32Array[],from:ArrayLike<number>,count:number):void
@@ -88,7 +88,7 @@ export function scripted(most:number):Bodies{
     // The bodies stand like soldiers, with a long neck. Nobody sits like that: the neck goes forward and the head sinks between the shoulders,
     // with one more than with the other.
     twist(4,1,-turn*.4);twist(4,2,nod*.35-q[ask.low]);hang(5,4,q[ask.sunk])
-    twist(5,1,-turn);const g=atan2(2*(Q[20]*Q[22]-Q[23]*Q[21]),1-2*(Q[21]*Q[21]+Q[22]*Q[22])),h=nod/2,sh=sin(h),X0=-sin(g)*sh,Z0=cos(g)*sh,C=cos(h),x=Q[20],y=Q[21],z=Q[22],w=Q[23]
+    twist(5,0,q[ask.tip]);twist(5,1,-turn);const g=atan2(2*(Q[20]*Q[22]-Q[23]*Q[21]),1-2*(Q[21]*Q[21]+Q[22]*Q[22])),h=nod/2,sh=sin(h),X0=-sin(g)*sh,Z0=cos(g)*sh,C=cos(h),x=Q[20],y=Q[21],z=Q[22],w=Q[23]
     Q[20]=C*x+X0*w-Z0*y;Q[21]=C*y+Z0*x-X0*z;Q[22]=C*z+Z0*w+X0*y;Q[23]=C*w-X0*x-Z0*z
     write(4)
    }

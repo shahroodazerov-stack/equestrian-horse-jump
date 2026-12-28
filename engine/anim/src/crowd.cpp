@@ -115,6 +115,7 @@ void lay(const Bystander& of, f32* laid, f32* where) {
       // forward and the head sinks between the shoulders, with one more than with the other.
       twist<1>(q[kNeck], -turn * .4f), twist<2>(q[kNeck], nod * .35f - of.low);
       hang(kHead, kNeck, of.sunk);
+      if (of.tip != 0) twist<0>(q[kHead], of.tip);
       twist<1>(q[kHead], -turn);
       const SinCos g = sincos(heading(q[kHead])), h = sincos(nod * .5f);
       q[kHead] = times(F4(-g.sin * h.sin, 0, g.cos * h.sin, h.cos), q[kHead]);

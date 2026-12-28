@@ -18,7 +18,7 @@ for(let round=0;round<60;round++){
   s(ask.shoulders,between(-.8,.8));s(ask.turned,between(-.8,.8));s(ask.breath,between(-1,1));s(ask.lift,between(-1,1))
   for(const k of [0,1]){s(ask.arm+k,some(.4,()=>between(-.3,.4)));s(ask.close+k,some(.3,()=>r()))}
   s(ask.aim,between(-1.3,1.3));s(ask.pull,r());s(ask.eager,r());s(ask.look,some(.4,()=>r()));s(ask.looks,between(-1.2,1.2));s(ask.tied,some(.3,()=>r()));s(ask.still,between(.15,1));s(ask.gap,between(3,120));s(ask.y,between(0,12));s(ask.size,between(.9,1.1));s(ask.free,r());s(ask.pitch,between(-.4,.3))
-  s(ask.wrapped,+(r()<.2));s(ask.low,between(0,.24));s(ask.sunk,between(.8,1));s(ask.goes,some(.3,()=>r()));s(ask.step,between(0,6.28));s(ask.arms,+(r()<.5))
+  s(ask.wrapped,+(r()<.2));s(ask.low,between(0,.24));s(ask.sunk,between(.8,1));s(ask.goes,some(.3,()=>r()));s(ask.step,between(0,6.28));s(ask.arms,+(r()<.5));s(ask.tip,some(.5,()=>between(-.2,.2)))
   for(const to of [a,b]){to.poses(i,shape.joints,turns,from,count);to.rows.set(q.subarray(ask.weight),i*ASKS+ask.weight)}
  }
  let t=performance.now();a.lay(n);if(round>9)script+=performance.now()-t;t=performance.now();b.lay(n);if(round>9)strong+=performance.now()-t

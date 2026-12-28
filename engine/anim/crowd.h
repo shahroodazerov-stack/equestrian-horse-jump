@@ -22,6 +22,7 @@ struct Bystander {
   f32 tied, still, gap, y, size, free, pitch; // what holds the head, how far the horse is, where he stands
   f32 wrapped, low, sunk;                     // a thick scarf, and how the head sits on the neck
   f32 goes, step, arms;                       // a walk
+  f32 tip;                                    // the head to one side
 };
 // laid: for each bone the turn and the way as a dual quaternion against the standing body. where: its joint.
 void lay(const Bystander& of, f32* laid, f32* where);
