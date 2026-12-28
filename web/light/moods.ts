@@ -22,6 +22,8 @@ export type Mood={
  // How the leaves take the light: what the sun side gives back, what the shade keeps, what shines through, and the
  // share of plain white sky that lies on every leaf. Then the colour of the sap beside the scan of the plant.
  canopy?:[number,number,number,number]
+ // How deep the holes in a crown are, for the light of the sun and for that of the sky: one as the scan has them, more is darker between the boughs.
+ gaps?:[number,number]
  // How light the open blue of the sky comes out, 0 to 255 of its blue: `python3 tools/blues.py PHOTOS` measures it. Takes the place of `sky`.
  blue?:number
  sap?:[number,number,number]
@@ -90,7 +92,7 @@ const byDay=(c:Course,name:MoodName)=>!c.night&&!c.circuit?.floodlights&&!['blue
 // In 2,400 photographs of five shows the leaves of the trees have a lightness of 30 to 35 in the middle, 15 to 20 in the
 // darkest tenth and 50 to 53 in the lightest, and four parts of red and two of blue to five of green. Ours were as dark as
 // the shade in all of it, and a wood was one wall.
-export const summer={canopy:[2.6,1.8,2.6,.012] as [number,number,number,number],sap:[1,1,1] as [number,number,number],blue:198}
+export const summer={canopy:[1.1,3.6,4.5,.004] as [number,number,number,number],gaps:[1.7,1.7] as [number,number],sap:[.9,1,1.08] as [number,number,number],blue:198}
 const roofed=(c:Course)=>['hall','glass'].includes(stops[c.circuit?.site??0].scene)
 const underSky=(c:Course)=>!!c.circuit&&(c.mode===0||c.mode===3)&&!c.land&&!c.home&&!roofed(c)
 // The row of this ride, with what is different at its place.
@@ -100,7 +102,7 @@ export function moodFor(c:Course):Mood|undefined{
  // sun lay as pale as straw. A man at a camera looks at the white rails and stops down a little.
  if(mood&&(c.mode===0||c.mode===3)&&c.circuit&&!c.circuit.sand&&!c.home&&!c.land&&!c.night){mood.open*=onTurf.open;mood.punch=[mood.punch[0]*onTurf.curve,mood.punch[1]*onTurf.black];mood.fill+=onTurf.fill}
  if(mood&&byDay(c,name!)){mood.aim=[...inDaylight.aim];mood.fill*=inDaylight.fill;mood.toe=Math.max(mood.toe??0,inDaylight.toe);mood.contrast*=inDaylight.contrast;mood.white=inDaylight.white;mood.punch=[Math.min(1,mood.punch[0]*inDaylight.curve),mood.punch[1]*inDaylight.black]}
- if(mood&&byDay(c,name!)&&underSky(c)){mood.canopy??=[...summer.canopy];mood.sap??=[...summer.sap];if(c.circuit!.hour!=='evening')mood.blue??=summer.blue}
+ if(mood&&byDay(c,name!)&&underSky(c)){mood.canopy??=[...summer.canopy];mood.gaps??=[...summer.gaps];mood.sap??=[...summer.sap];if(c.circuit!.hour!=='evening')mood.blue??=summer.blue}
  // The clouds of a dry grey day are lighter than those of rain.
  if(mood&&name==='grey'&&skyKind(c)==='grey')mood.sky*=.68
  // Wet ground is dark, and the camera leaves it dark: it would open and make dry
