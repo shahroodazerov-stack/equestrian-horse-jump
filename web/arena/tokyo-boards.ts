@@ -15,7 +15,7 @@ export function name(c:CanvasRenderingContext2D,x:number,y:number,h:number,ink='
  c.save();c.fillStyle=ink;c.translate(x-h*2.08,y-h/2);c.scale(h/1000,h/1000);for(const d of koen){c.fill(new Path2D(d));c.translate(1050,0)}c.restore()
 }
 // Beside photograph 935: plum, wine and pink, with less blue in them than one remembers.
-const cloth=['#8a6aa0','#b6709f','#7c4868','#c289b0','#9273a4','#9c5b87','#74506a','#aa76a0'],pale=['#c3a5c8','#c98fb8','#a585bd']
+const cloth=['#86589a','#b84f90','#65304c','#c289b0','#834f8c','#a0407a','#5a2742','#b0609a'],pale=['#c9a3c2','#cf8fb6','#a97fb4']
 const hash=(a:number,b=0)=>{const s=Math.sin(a*12.9898+b*78.233)*43758.5453;return s-floor(s)}
 // One sheet of cloth, twelve and a half metres of it: flat shapes three to five metres wide whose edges stand upright, lean
 // or bend. They come from a small set, as printers do it.
@@ -38,11 +38,16 @@ export const sheet=(i:number,text:''|'latin'|'name'='',size=.4,light=false,parts
  if(text==='latin'){const g=c as unknown as {letterSpacing:string};c.fillStyle='#f3edf3';c.textAlign='center';c.textBaseline='middle';c.font=`600 ${h*size*1.36}px "Barlow Condensed",sans-serif`;g.letterSpacing=h*.035+'px';c.fillText('BAJI KOEN',w/2,h*.55);g.letterSpacing='0px'}
  if(text==='name')name(c,w/2,h*.52,h*size,'#f3edf3')
 }
-// The white cloth on the rails of the raised walks: the same shapes in grey, rose and white.
+// The cloth on the rails of the raised walks: white lengths with squares and wedges the colour of raw timber, lengths in plum with a
+// bow of magenta, and white ones with the name in grey, by turns.
 export const walk=(i:number,text:boolean):Draw=>(c,w,h)=>{
- const pick=(k:number)=>['#f1eef0','#cfc8cd','#e7dfe5','#b0457f','#7d2f74','#dcd6da','#a9a1a8'][floor(hash(i,k)*89)%7]
- c.fillStyle='#ece8ea';c.fillRect(0,0,w,h);for(let k=0;k<4;k++){const x=w*(k/4+.1*hash(i,k)),v=h*(.6+1.6*hash(i,k+5));c.fillStyle=pick(k+30);c.beginPath();c.moveTo(x,h);c.lineTo(x+v,0);c.lineTo(x+v+w*.18*hash(i,k+8),0);c.lineTo(x+w*.2,h);c.fill()}
- if(text){c.fillStyle='#efecee';c.fillRect(w*.22,0,w*.56,h);c.fillStyle='#8c8389';c.textAlign='center';c.textBaseline='middle';c.font=`600 ${h*.62}px "Barlow Condensed",sans-serif`;c.fillText('BAJI KOEN',w/2,h*.54)}
+ const v=(k:number)=>.05*hash(i,k)-.025,cuts=[0,.36+v(1),.68+v(2),1],kind=text?[1,2,0]:[0,1,0]
+ for(let k=0;k<3;k++){const a=w*cuts[k],l=w*(cuts[k+1]-cuts[k]);c.save();c.beginPath();c.rect(a,0,l+1,h);c.clip()
+  if(kind[k]===0){c.fillStyle=k?'#7d2f66':'#6b2b58';c.fillRect(a,0,l+1,h);c.fillStyle=k?'#5a2348':'#a6397c';c.beginPath();c.arc(a+l*(k?.12:.96),h*1.3,h*1.6,0,6.284);c.fill();c.fillStyle='rgba(255,245,250,.8)';c.fillRect(a+l*.38,h*.44,l*.26,h*.09)}
+  else{c.fillStyle=kind[k]===2?'#e9e6e4':'#f0eeec';c.fillRect(a,0,l+1,h)
+   if(kind[k]===2){c.fillStyle='#8c8786';c.textAlign='center';c.textBaseline='middle';c.font=`600 ${h*.66}px "Barlow Condensed",sans-serif`;c.fillText('BAJI KOEN',a+l/2,h*.54)}
+   else{const q=h*(1.05+.25*hash(i,k)),x=a+l*(.16+.12*hash(k,i));c.fillStyle='#9b7f5d';c.fillRect(x,h*.24,q,h);c.fillStyle='#7f6546';c.beginPath();c.moveTo(x+q,h*.24);c.lineTo(x+q+h*1.1,h*.62);c.lineTo(x+q+h*1.5,0);c.lineTo(x+q+h*.3,0);c.closePath();c.fill();c.fillStyle='#b79a76';c.beginPath();c.moveTo(a,h);c.lineTo(a+h*.7,h*.2);c.lineTo(a+h*.9,h);c.closePath();c.fill()}}
+  c.restore()}
 }
 // The board over a way out: cloth on a frame whose lower edge is a shallow bow, white below it.
 export const lintel=(i:number):Draw=>(c,w,h)=>{

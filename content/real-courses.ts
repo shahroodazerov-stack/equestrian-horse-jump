@@ -264,7 +264,7 @@ export const realCourses:Record<number,Design[]>={0:[
   [ox(11,.9,1,{part:1}),up(11,1,{strides:1,part:2}),up(12,1,{strides:2,part:3})],
   [up(3,5),ox(4,1.04,5,{strides:5})],
   [ox(0,1.1,4)]]},
- {id:'gp327s',question:'Seven strides from 2 to 3 and six from 6 to 7. Both can be ridden in one less, and in a ring this narrow nobody gets the time back in the turns.',name:'Speed class',mode:3,lines:[
+ {id:'gp327s',home:8,question:'Seven strides from 2 to 3 and six from 6 to 7. Both can be ridden in one less, and in a ring this narrow nobody gets the time back in the turns.',name:'Speed class',mode:3,lines:[
   [ox(12,.95,3)],
   [ox(8,.95,6),up(6,6,{strides:7})],
   [up(8,4,{part:1}),ox(12,.95,4,{strides:1,part:2})],
