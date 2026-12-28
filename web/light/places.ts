@@ -54,7 +54,7 @@ const day:typeof s=(sun,tint,sky,...rest)=>s(sun,tint,+(sky*lessSky).toFixed(3),
 export const spots:Record<string,Spot>={
  // Five to three in July, not a cloud over Attica. On the picture of 2021 from the end of the stand its roof throws a strip of
  // shade over the rail and a few metres of the lawn, so the sun stands behind the stand, on the right of whoever rides in.
- athens:{plate:20,turn:0,sun:[79,62],rig:day(5.4,[1.05,1,.93],2.2,1.10,.0007,{polar:-.20,pale:.4,milk:.24,clear:.85,even:.5,round:1.1}),clouds:false,mood:{contrast:1.0,blue:158,open:1.0,nook:.46,film:[.52,.85,.036,.86],bed:[2.2,1.7,1.4],canopy:[.95,2.0,1.2,.003],gaps:[1.5,1.5],sap:[.80,.82,.88]}},
+ athens:{plate:20,turn:0,sun:[79,62],rig:day(5.4,[1.05,1,.93],2.2,1.10,.0007,{polar:-.24,pale:.5,milk:.24,clear:.85,even:.6,round:1.1}),clouds:false,mood:{contrast:1.0,blue:150,open:1.0,nook:.46,film:[.52,.85,.036,.86],bed:[2.2,1.7,1.4],canopy:[.95,2.0,1.2,.003],gaps:[1.5,1.5],sap:[.80,.82,.88]}},
  // Half past three on a Sunday in July, when the Grand Prix is ridden. Fair-weather clouds over the Soers. The sun stands high on the left
  // over the vaults of that side, so the public under the long roof at the gate sits in deep shade behind a ring in the light.
  aachen:{plate:45,turn:0,sun:[-62,54],rig:day(5.6,[1.04,1,.93],2.3,1.58,.0006,{relief:1,glare:1.05,even:.5,round:1.15,milk:.55,body:1.4,wooded:1}),clouds:[.30,.62,64],mood:{most:.90,nook:.55,canopy:[1.15,5.2,4.5,.005],bole:.55,gaps:[1.4,1.3],fill:.46,balance:[1.015,.985,1.085],film:[.60,.85,.032,.86],blue:210}},
