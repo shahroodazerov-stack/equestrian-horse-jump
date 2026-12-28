@@ -70,7 +70,9 @@ export function ground(sc:Parameters<typeof lie>[0],rail:Walk,low:boolean){
  type Pen=CanvasRenderingContext2D
  const area=(c:Pen,p:Line)=>{c.beginPath();p.forEach(([x,z],i)=>i?c.lineTo(x,z):c.moveTo(x,z));c.closePath();c.fill()},stroke=(c:Pen,p:Line,w:number)=>{c.lineWidth=w;c.lineCap=c.lineJoin='round';c.beginPath();p.forEach(([x,z],i)=>i?c.lineTo(x,z):c.moveTo(x,z));c.stroke()},all=trees()
  const strip=(u0:number,u1:number,o0:number,o1:number):Line=>[south(u0,o0),south(u1,o0),south(u1,o1),south(u0,o1)]
- return lie(sc,{lines,box:[...box],rise,low,name:'Ground of the Kralingse Bos',tones:{grass:0x5d7a33,dry:0x857f4c,gravel:0xc4b192,paving:0x8f8b86,litter:0x5f4a34},
+ // The inner edge lies under the sand of the ring. At its own height the grass came through wherever a hoof had pressed the sand down.
+ const under=new Set(lines[0].map(([x,z])=>x+','+z))
+ return lie(sc,{lines,box:[...box],rise:(x,z)=>rise(x,z)-(under.has(x+','+z)?.07:0),low,name:'Ground of the Kralingse Bos',tones:{grass:0x5d7a33,dry:0x857f4c,gravel:0xc4b192,paving:0x8f8b86,litter:0x5f4a34},
   paint:c=>{
    for(const p of all)if(p.h>6){const q=p.w*.85,g=c.createRadialGradient(p.x,p.z,q*.1,p.x,p.z,q);g.addColorStop(0,'rgba(0,225,0,.85)');g.addColorStop(1,'rgba(0,150,0,0)');c.fillStyle=g;c.fillRect(p.x-q,p.z-q,2*q,2*q)}
    // The car park under the long tent and the yard before the stables: clinker, laid loose, with weeds in its joints.
