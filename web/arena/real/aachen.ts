@@ -108,8 +108,8 @@ function left(s:Stage){
 }
 // ---- the stand on the right: a white shell, glass at the ends, a lane for lorries in front ----
 function right(s:Stage){
- const half=54,rows=22,up=.37,back=.84,y=1.72,line=arch([12.4,2.6],[17.0,-13.4],[11.2,-27.6]),head=(z:number)=>line(max(0,min(1,(2.6-z)/30.2)))[0]
- const open=shelter([12.3,2.4],[1.6,0],-27.2,half,(_,z)=>head(z)),{k,end,root}=rise(s,spot(s,72.2,21,-PI/2),open,83,.45),{b,low,print}=k,wall=paint('render',0xe6e6e1),top=y+(rows-1)*up,rear=-.6-(rows-.5)*back
+ const half=54,rows=22,up=.37,back=.84,y=1.72,line=arch([12.9,2.6],[14.3,-11.8],[11.7,-27.6]),head=(z:number)=>line(max(0,min(1,(2.6-z)/30.2)))[0]
+ const open=shelter([12.8,2.4],[1.6,0],-27.2,half,(_,z)=>head(z)),{k,end,root}=rise(s,spot(s,72.2,21,-PI/2),open,83,.45),{b,low,print}=k,wall=paint('render',0xe6e6e1),top=y+(rows-1)*up,rear=-.6-(rows-.5)*back
  bank(k,{x0:-half,x1:half,y,z:-.6,rows,up,back,blocks:10,pitch:.52,aisle:1.25,full:.93,seat:()=>seat,wall,exits:[3,8].map((i,n)=>({x:-half+(i-.5)*10.8,w:2.3,from:4,to:7,name:'ST'[n],way:'Reihe 1–22'}))})
  // White stairs from the lane, one at every second block, with cheeks as thick as a step.
  for(let i=0;i<10;i+=1){const x=-half+(i+.5)*10.8+(i%3-1)*.7,n=8;if(i%5===4)continue;for(let j=0;j<n;j++)b.slab(wall,x,(j+1)*(y/n)/2,2.6-j*.3,1.9,(j+1)*(y/n),.31,'bk');for(const e of [-1,1]){b.quad(wall,[x+e*1.05,0,2.9],[x+e*1.05,0,.1],[x+e*1.05,y+.2,.1],[x+e*1.05,.25,2.9]);b.quad(wall,[x+e*1.05,0,.1],[x+e*1.05,0,2.9],[x+e*1.05,.25,2.9],[x+e*1.05,y+.2,.1])}b.pipe(P.zinc(),[[x+1.05,.9,2.8],[x+1.05,y+.95,.1]],.024,6)}
