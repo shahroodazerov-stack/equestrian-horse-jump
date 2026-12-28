@@ -116,8 +116,7 @@ async function test(){
  const report=summary(about,cells,failed,hidden)
  const kept=await fetch('./report',{method:'POST',headers:{'content-type':'text/plain;charset=utf-8'},body:report.text}).then(r=>r.ok?r.text():'').catch(()=>'')
  box.classList.add('done')
- say(`<b>The speed test is finished</b>${report.table}<p>${kept?'The report is saved. You can close this window.':'Save the report and send it to the project.'}</p>${kept?'':'<a>Save report</a>'}`)
- if(kept)box.lastElementChild!.append(document.createElement('br'),kept)
+ say(`<b>The speed test is finished</b>${report.big}${report.table}<p>You can close this window.${kept?'':' <a>Save as a file</a>'}</p>`)
  const link=box.querySelector('a')
  if(link){link.href=URL.createObjectURL(new Blob([report.text],{type:'text/plain'}));link.download='speed-report.txt'}
  document.documentElement.dataset.speed='done'
