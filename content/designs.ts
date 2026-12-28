@@ -113,7 +113,7 @@ export const designs:Record<number,Design[]>={5:[
   [ox(4,1,2)],
   [up(6,4)],
   [ox(4,1.04,1),ox(1,1.04,6,{strides:6})]]},
- {id:'challenge332',question:'Three combinations, and the treble comes late, at 9. After it there is still the double at 11.',name:'Prix de la Seine',home:12,wide:3,lines:[
+ {id:'challenge332',question:'Three combinations, and the treble comes late, at 9. After it there is still the double at 11.',name:'Prix de la Seine',home:9.5,wide:3,lines:[
   [up(12,5),ox(9,1,4,{strides:3})],
   [up(6,2,{bend:7})],
   [ox(9,1,6,{part:1}),up(9,0,{strides:1,part:2}),ox(4,1.04,3,{strides:5})],
@@ -162,7 +162,7 @@ export const designs:Record<number,Design[]>={5:[
   // Home along the stand: six strides from oxer to oxer.
   [ox(3,1.04,0),ox(0,1.1,6,{strides:6})]]},
  // 11 December, the riders under 25 against the clock.
- {id:'gp308s',question:'A double in two strides at 4, the water at 6, then up along the stand in six to the double at 9. The way round the pond to 10 costs the most time.',name:'Coupe des moins de 25 ans',mode:3,home:8,wide:3.5,lines:[
+ {id:'gp308s',question:'A double in two strides at 4, the water at 6, then up along the stand in six to the double at 9. The way round the pond to 10 costs the most time.',name:'Coupe des moins de 25 ans',mode:3,home:6,wide:3.5,lines:[
   [up(12,0)],
   [ox(10,.95,1)],
   [up(8,2)],
