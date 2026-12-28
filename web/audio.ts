@@ -241,6 +241,7 @@ export class ArenaAudio{
   for(let i=0;i<b.length;i++)b[i]=Math.random()*2-1
   let wind=a.createBufferSource(),filter=a.createBiquadFilter();wind.buffer=buf;wind.loop=true;filter.type='lowpass';filter.frequency.value=700;wind.connect(filter).connect(this.amb);wind.start()
   this.amb.gain.value=.02
+  if(this.coming)readyEcho(a,this.coming)
   return Promise.all([field,packs])
  }
  set(c:Settings){
@@ -330,7 +331,9 @@ export class ArenaAudio{
  // Somebody comes to this place: the one sound that it is known by, see web/sound/world.ts.
  arrive(c:Course){if(this.a?.state==='running'&&this.fx){this.enter(c);this.nature?.arrive(c)}}
  // Behind the loading screen: what the first hoof at this place needs.
- ready(c:Course){if(this.a)readyEcho(this.a,c)}
+ ready(c:Course){this.coming=c;if(this.a)readyEcho(this.a,c)}
+ // Whoever has not touched anything by then has no sound card yet.
+ private coming?:Course
  // The echo of this place.
  enter(c:Course){
   this.course=c
