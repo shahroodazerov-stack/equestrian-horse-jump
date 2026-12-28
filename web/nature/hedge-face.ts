@@ -33,15 +33,18 @@ export function hedgerow(root:T.Object3D,list:Hedge[],low:boolean){
    float n2(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+1.),f.x),f.y);}
   `+s.fragmentShader.replace('#include <map_fragment>',`{
     vec3 w=abs(n3);int side_=w.y>max(w.x,w.z)?1:w.x>w.z?0:2;vec2 q=side_==1?at3.xz:side_==0?at3.zy:at3.xy;
-    // Two readings of the tile, one of them turned, change places every half a metre: no pattern in fifty metres.
-    float swap=smoothstep(.40,.60,n2(q*2.3+5.)*.7+n2(q*9.)*.3);vec2 q1=q*${(1/face.size).toFixed(4)},q2=vec2(-q.y,q.x)*${(1/face.size/1.07).toFixed(4)}+.37;
+    // Two readings of the tile, one of them mirrored, change places every half a metre: no pattern in fifty metres. Neither is
+    // turned: the leaves hang one way, and on their side they caught the sun in patches like the cloth of a soldier.
+    float swap=smoothstep(.40,.60,n2(q*2.3+5.)*.7+n2(q*9.)*.3);vec2 q1=q*${(1/face.size).toFixed(4)},q2=vec2(-q.x,q.y)*${(1/face.size/1.17).toFixed(4)}+vec2(.37,.61);
     vec3 a=mix(texture(craftA,vec3(q1,${face.layer}.)).rgb,texture(craftA,vec3(q2,${face.layer}.)).rgb,swap);
-    vec2 b1=texture(craftB,vec3(q1,${face.layer}.)).xy*2.-1.,b2=texture(craftB,vec3(q2,${face.layer}.)).xy*2.-1.,b=mix(b1,vec2(b2.y,-b2.x),swap);
+    vec2 b1=texture(craftB,vec3(q1,${face.layer}.)).xy*2.-1.,b2=texture(craftB,vec3(q2,${face.layer}.)).xy*2.-1.,b=mix(b1,vec2(-b2.x,b2.y),swap);
     // Each plant in the row is a little different, and one in a while is a yellow one.
     float plant=floor((side_==0?at3.z:at3.x)/.8+.5*n2(q*3.)),own=h2(vec2(plant,3.)),grown=n2(q*.7+20.);
-    diffuseColor.rgb=a/vec3(${face.mean.join()})*mix(vec3(.050,.092,.014),vec3(.078,.128,.024),.55*own+.45*grown);
+    // Between the leaves one looks into the hedge, and there it is nearly black.
+    a/=vec3(${face.mean.join()});float lit=dot(a,vec3(.3,.6,.1));
+    diffuseColor.rgb=a*mix(.38,1.,smoothstep(.25,1.05,lit))*mix(vec3(.047,.077,.016),vec3(.066,.100,.024),.55*own+.45*grown);
     diffuseColor.rgb*=mix(vec3(1.),vec3(1.35,1.15,.8),step(.93,own)*.6);
-    lean_=(side_==1?vec3(b.x,0.,b.y):side_==0?vec3(0.,b.y,b.x):vec3(b.x,b.y,0.));deep_=min(1.,dot(a,vec3(3.4)));}`)
+    lean_=(side_==1?vec3(b.x,0.,b.y):side_==0?vec3(0.,b.y,b.x):vec3(b.x,b.y,0.));deep_=min(1.,.55*lit);}`)
    .replace('#include <normal_fragment_maps>','normal=normalize(normal+mat3(viewMatrix)*lean_*(gl_FrontFacing?1.:-1.));')
    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularF90=.18;material.specularColor*=.6;')
    .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=.55+.45*deep_;reflectedLight.indirectSpecular*=.3;')}
