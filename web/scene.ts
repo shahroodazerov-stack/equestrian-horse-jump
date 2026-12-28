@@ -39,6 +39,7 @@ import {sideBySide,type Half} from './view/side-by-side'
 import {presetFor,type Preset} from './view/presets'
 import {meet} from './view/auto'
 import {loadModels} from './view/load'
+import {nearSettled} from './near-trees'
 import {alike,bench,detailed,type Parts} from './view/parts'
 import {early,hold,letGo,linked,naming,picturesOf,settled,share,unpack,warm} from './view/warm'
 import {picturesFor,pictureSize} from './view/textures'
@@ -206,17 +207,21 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
    subject(actor.root)
    exposeUnlit(sc)
    sight=onlySeen(sc,land.key,tier.leafShade)
+   // Asks for the built trees of the place. They came with the first of them that he rode past, and their shaders with them.
+   const mine=sc;grown=performance.now()+4000;land.beds.near(camera);void nearSettled().then(()=>{if(sc===mine)grown=0})
   })
  }
+ // Until when the shaders wait for the trees. If they are not there then, he sees pictures of them until they are.
+ let grown=0
  // Names the shaders of the new place to the driver, once.
- function shaders(){works.finish();if(fresh&&!named&&!software){named=true;early(r,sc,camera,actor.root)}}
+ function shaders(){works.finish();if(performance.now()<grown&&!software)return;if(fresh&&!named&&!software){named=true;early(r,sc,camera,actor.root)}}
  // Before the first picture: true as long as there is more of it.
- function lay(){if(!named)return false;if(!unpacked){unpacked=true;ahead.begin(unpack(r,sc,camera,actor.root))}ahead.step();return ahead.open}
+ function lay(){if(!named){shaders();return named||performance.now()<grown&&!software}if(!unpacked){unpacked=true;ahead.begin(unpack(r,sc,camera,actor.root))}ahead.step();return ahead.open}
  function* readying():Parts<void>{
   if(second&&!rival.root){prepareGhost(second.who,second.taken);yield}
   trickle=yield* warm(r,sc,camera)
   yield;picture!.warm()
-  yield;reflection?.warm(r)
+  yield;reflection?.warm(r);land.relay?.warm(r,actor!.root,actor!.rider)
   while(optics.patient&&!linked(r))yield
   settled(r)
  }

@@ -55,13 +55,24 @@ try{
   const me=name(node.get(id)),stop=b.ms>2*mid,A=stop?b.all??=new Map():all
   if(!stop){add(own,me,t);add(files,me.split(' ')[0],t)}
   if(!stop&&asked.length){const line=[];for(let j=id;j;j=up.get(j))line.push(name(node.get(j)));for(const w of asked){const at=line.findLastIndex(l=>l.replace(/:\d+$/,'').endsWith(w));if(at>=0)add(callers.get(w),line.slice(at+1).filter(l=>l.startsWith('web/')).slice(0,3).join(' < ')||'three alone',t)}}
-  const seen=new Set();for(let j=id;j;j=up.get(j)){const w=name(node.get(j));if(!seen.has(w)){seen.add(w);add(A,w,t)}}})
+  const seen=new Set();let under;for(let j=id;j;j=up.get(j)){const w=name(node.get(j));if(!seen.has(w)){seen.add(w);add(A,w,t);if(b.ms>1.45*mid)add(b.each??=new Map(),w,t)}if(stop&&under)((b.calls??=new Map()).get(w)??b.calls.set(w,new Set()).get(w)).add(under);under=w}})
  const top=(m,k=most)=>[...m].sort((a,b)=>b[1]-a[1]).slice(0,k).map(([w,t])=>[w,+(t/usual).toFixed(3)])
- // Of a stop only what lies deep: a caller that is nearly all its callee says nothing.
- const stops=beats.filter(b=>b.all).sort((a,b)=>b.ms-a.ms).slice(0,Number(value('stops',6))).map(b=>({after:+((b.at-beats[0].at)/1000).toFixed(1),ms:Math.round(b.ms),in:[...b.all].filter(([w])=>!/^\(root|^ |loop\.ts/.test(w)).sort((a,b)=>b[1]-a[1]).slice(0,30).filter(([w])=>/web\/|^get|^tex|^buffer|^\(garb|Pixels/.test(w)).slice(0,9).map(([w,t])=>w+' '+Math.round(t))}))
- Object.assign(sum,{usual,files:top(files),own:top(own),all:top(all,most*2),stops})
+ // Of a stop only what took longer than it does in a usual picture, and of those only the deepest: a caller whose
+ // delay is nearly all one callee's says nothing.
+ const beyond=b=>{
+  const more=new Map([...b.all].map(([w,t])=>[w,t-(all.get(w)??0)/usual]).filter(([w,t])=>t>1&&!/^\(root|^ |loop\.ts/.test(w))),hides=new Set()
+  for(const [w,t] of more)for(const j of b.calls.get(w)??[])if(j!==w&&(more.get(j)??0)>.8*t)hides.add(w)
+  return [...more].filter(([w])=>!hides.has(w)).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([w,t])=>w+' '+t.toFixed(1))
+ }
+ const stops=beats.filter(b=>b.all).sort((a,b)=>b.ms-a.ms).slice(0,Number(value('stops',6))).map(b=>({after:+((b.at-beats[0].at)/1000).toFixed(1),ms:Math.round(b.ms),in:beyond(b)}))
+ // Whatever interrupts the page falls on everything alike, in step with how long it usually takes. What takes far more of a
+ // slow picture than its share is the cause of slow pictures.
+ const slow=beats.filter(b=>b.ms>1.45*mid),share=(m,k)=>[...m].map(([w,t])=>[w,t/k]),late=new Map();for(const b of slow)for(const [w,t] of b.each??[])add(late,w,t)
+ const rate=slow.reduce((m,b)=>m+b.ms,0)/Math.max(1,slow.length)/mid,causes=share(late,Math.max(1,slow.length)).map(([w,t])=>[w,t-rate*(all.get(w)??0)/usual,t,(all.get(w)??0)/usual]).filter(c=>c[1]>.05).sort((a,b)=>b[1]-a[1]).slice(0,most).map(c=>[c[0],...c.slice(1).map(x=>+x.toFixed(3))])
+ Object.assign(sum,{slow:slow.length,causes,usual,files:top(files),own:top(own),all:top(all,most*2),stops})
  console.log(`${city}, ${sum.preset}: ${n} pictures in ${seconds} s, ${sum.ridden} s ridden, at fence ${jumps}, page ${screen}\nScript for one picture: middle ${sum.ms.middle} ms, 95 of 100 under ${sum.ms.slow}, 99 under ${sum.ms.slowest}, worst ${sum.ms.worst}. ${sum.over} over 8 ms.`)
  for(const b of stops)console.log('  stop of '+b.ms+' ms after '+b.after+' s: '+b.in.join(', '))
+ if(value('stops')){console.log(`\nWhat ${sum.slow} slow pictures have more than their share of: beyond the share, there, usually, ms`);for(const c of sum.causes)console.log(c.slice(1).map(x=>x.toFixed(2).padStart(7)).join('')+'  '+c[0])}
  for(const [w,m] of callers){console.log('\nWho calls '+w+', ms in a usual picture');for(const [l,t] of top(m,10))console.log('  '+t.toFixed(3).padStart(7)+'  '+l)}
  for(const [title,list] of [['By file, own time',sum.files],['By function, own time',sum.own],['With all it calls',sum.all]]){console.log('\n'+title+', ms in a usual picture');for(const [w,t] of list)console.log('  '+t.toFixed(3).padStart(7)+'  '+w)}
  if(value('json'))writeFileSync(value('json'),JSON.stringify(sum,null,1))
