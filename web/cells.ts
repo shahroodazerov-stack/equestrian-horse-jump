@@ -1,6 +1,7 @@
 // Things that stand all over a landscape are drawn in squares, so that the
 // squares behind the lens and those too far off to matter cost nothing.
 import * as T from 'three'
+import {shadowOnly} from './view/shadow-only'
 const middle=new T.Vector3()
 export function inCells(at:readonly T.Matrix4[],size:number):number[][]{
  const cells=new Map<string,number[]>()
@@ -60,7 +61,7 @@ export function nearRows(root:T.Object3D,mat:T.Material,at:readonly T.Matrix4[],
  const sent=(o:T.InstancedMesh,n:number,eye:T.Vector3,to:number)=>{o.count=n;o.visible=n>0;o.boundingSphere!.set(eye,to+20);for(const l of [o.instanceMatrix,o.instanceColor])if(l&&n){l.clearUpdateRanges();l.addUpdateRange(0,n*l.itemSize);l.needsUpdate=true}}
  const shown=forms.map(f=>{const o=make(f.g,at.length);o.receiveShadow=true;o.userData.cell=o.userData.noShadow=true;return {o,f}}),cast=shade&&make(shade.g,at.length)
  let near=0,wide=0
- if(cast){cast.name+=' · shade';cast.castShadow=true;cast.userData.castFar=true;cast.onBeforeRender=()=>{cast.count=0};cast.onBeforeShadow=(_r,_o,_eye,map)=>{const box=map as T.OrthographicCamera;cast.count=box.right-box.left<40?near:wide}}
+ if(cast){cast.name+=' · shade';cast.castShadow=true;cast.userData.castFar=true;cast.onBeforeRender=()=>{cast.count=0};shadowOnly(cast);cast.onBeforeShadow=(_r,_o,_eye,map)=>{const box=map as T.OrthographicCamera;cast.count=box.right-box.left<40?near:wide}}
  const select=(eye:T.Vector3)=>{
   if(Math.hypot(eye.x-last.x,eye.z-last.z)<stride_)return
   last.copy(eye);for(const {o,f} of shown)sent(o,fill(o,f.from??-1,f.to+(f.to>200?edge:0),eye,0,plain),eye,f.to)
