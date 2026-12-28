@@ -89,10 +89,10 @@ function island(k:Work,l:Leaves,x:number,z:number,yaw:number,seed:number){
  const f=new Face(k.b,x,0,z,yaw),r=(i:number,j:number)=>lot([seed,i,j])
  // Behind the clipped piece stands what nobody clips: bushes of three ages grown into one another, yellow at the tips, geraniums where the row ends.
  for(let i=0;i<13;i++){const u=-2.75+5.4*((i+.7*r(i,3))/13),o=.25-1.35*r(i,4)**.8,big=.55+.95*r(i,5)**1.4,q=r(i,6),leaf=(q<.5?'boxT':q<.8?'limeT':'oleander') as Sprig,dye=r(i,7)<.68?fresh:mid,h=.42+.62*big*(.8+.4*r(i,8))
-  shrub(k,l,f.at(u,0,o),.7+big,h,.65+.8*big,leaf,dye,q<.5?.40:.46,round(26+30*big))
+  shrub(k,l,f.at(u,0,o),.7+big,h,.65+.8*big,leaf,dye,q<.5?.22:.25,round(84+96*big))
   // Shoots of this summer stand out of it on one side.
-  for(let j=0;j<3;j++)dome(l,leaf,f.at(u+(r(i,9+j)-.5)*big,h*(.80+.25*r(i,12+j)),o+(r(i,15+j)-.5)*big*.8),[.20+.12*r(i,18+j),.22,.20],7,.34,{from:-.2,tints:dye})}
- dome(l,'grass',f.at(1.1,.55,-.5),[.5,.5,.5],14,.42,{from:.0})
+  for(let j=0;j<3;j++)dome(l,leaf,f.at(u+(r(i,9+j)-.5)*big,h*(.80+.25*r(i,12+j)),o+(r(i,15+j)-.5)*big*.8),[.20+.12*r(i,18+j),.22,.20],16,.21,{from:-.2,tints:dye})}
+ dome(l,'grass',f.at(1.1,.55,-.5),[.5,.5,.5],26,.30,{from:.0})
  for(let i=0;i<8;i++){const a=f.at((i<5?3.0:-3.05)+.42*(r(i,7)-.5)*2,.10,-.7+1.5*((i%5)/4));dome(l,'geranium',[a[0],a[1],a[2]],[.24,.20,.24],7,.18);dome(l,'geraniums',[a[0],a[1]+.10,a[2]],[.24,.20,.24],9,.16,{bloom:true,from:.1,tints:red})}
 }
 // Green trays of the gardener under and beside the wheels.
@@ -114,13 +114,13 @@ export function inTheRing(k:Work,s:Stage){
  for(const [x,z,yaw,seed] of isles)island(k,l,x,z,yaw,seed);models(k,15.9,-39.4,.35)
  // To the right of the gate: low shrubs, the letters on green mat, and shrubs again.
  const g=new Face(b,-35.60,0,51.9,PI/2);b.quad(paint('canvas',0x2f8f3c),g.at(-3.0,.012,.42),g.at(3.05,.012,.42),g.at(3.05,.012,-.62),g.at(-3.0,.012,-.62));letters(k,g,[-2.75,-.72,1.35])
- for(let i=0;i<5;i++)shrub(k,l,g.at(-6.0+.72*i,0,-.35-.3*r(i,1)),.95,.62+.2*r(i,2),.8,'boxT',mid,.30,44);for(let i=0;i<4;i++)shrub(k,l,g.at(-6.2+.9*i,.25,-.85),1.0,1.25+.35*r(i,3),.8,i%2?'croton':'bigleaf',fresh,.30,44);for(let i=0;i<5;i++)shrub(k,l,g.at(3.6+.62*i,0,-.45),.85,.75+.3*r(i,4),.75,i%2?'oleander':'boxT',fresh,.32,40)
- for(let i=0;i<9;i++)dome(l,'oleander',g.at(-2.9+.72*i,.34,-.42),[.34,.34,.18],8,.30,{from:-.1,tints:fresh})
+ for(let i=0;i<5;i++)shrub(k,l,g.at(-6.0+.72*i,0,-.35-.3*r(i,1)),.95,.62+.2*r(i,2),.8,'boxT',mid,.19,104);for(let i=0;i<4;i++)shrub(k,l,g.at(-6.2+.9*i,.25,-.85),1.0,1.25+.35*r(i,3),.8,i%2?'oliveT':'boxT',fresh,.21,110);for(let i=0;i<5;i++)shrub(k,l,g.at(3.6+.62*i,0,-.45),.85,.75+.3*r(i,4),.75,i%2?'oleander':'boxT',fresh,.21,96)
+ for(let i=0;i<9;i++)dome(l,'oleander',g.at(-2.9+.72*i,.34,-.42),[.34,.34,.18],18,.20,{from:-.1,tints:fresh})
  aside(s).add(new T.Group().add(l.build()))
 }
 // Between the hedge and the ribbed wall of the clubhouse: oleanders, rosemary and grass that nobody has cut since July.
 export function planting(k:Work,s:Stage,f:Face,fields:readonly (readonly [number,number])[]){
  const l=new Leaves(k.low,3132,k.low?.5:.58),r=(i:number,j:number)=>lot([i,j,3109]);let i=0
- for(const [a,c] of fields)for(let u=a+.6;u<c-.4;u+=1.35+1.5*r(i,1),i++){const q=r(i,2),h=q<.45?1.15+.65*r(i,3):.7+.4*r(i,3);shrub(k,l,f.at(u,0,-2.55+.35*(r(i,4)-.5)),1.2+.6*r(i,5),h,.95,q<.45?'oleander':q<.72?'boxT':'oliveT',q<.45||q>.86?fresh:mid,q<.45?.36:.34,max(12,round(40*h)));if(q>.62)dome(l,'grass',f.at(u+.75,.40,-2.3),[.42,.42,.36],10,.55,{from:0})}
+ for(const [a,c] of fields)for(let u=a+.6;u<c-.4;u+=1.35+1.5*r(i,1),i++){const q=r(i,2),h=q<.45?1.15+.65*r(i,3):.7+.4*r(i,3);shrub(k,l,f.at(u,0,-2.55+.35*(r(i,4)-.5)),1.2+.6*r(i,5),h,.95,q<.45?'oleander':q<.72?'boxT':'oliveT',q<.45||q>.86?fresh:mid,q<.45?.23:.21,max(24,round(98*h)));if(q>.62)dome(l,'grass',f.at(u+.75,.40,-2.3),[.42,.42,.36],18,.40,{from:0})}
  aside(s).add(new T.Group().add(l.build()))
 }

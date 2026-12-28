@@ -56,7 +56,7 @@ export const dyed=(site:number)=>undo[stops[site].place??stops[site].scene] as n
 // honey-coloured sandstone. As it looks in the finished picture, in sRGB.
 export const soil:Record<string,number[]>={
  monaco:[241,231,205],
- ramatuelle:[211,201,188],
+ ramatuelle:[231,219,203],
  barcelona:[216,201,170],
  vejer:[227,186,120],
  tokyo:[199,172,145],

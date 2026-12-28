@@ -445,6 +445,16 @@ export function* estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:
    if(free(x,z)&&shore(x,z)<-4&&pave(x,z)<.7&&!near.some(b=>within(b.p,x,z)))plan.push({kind:row.kind,x,y:height(d,x,z)-.12,z,w:h*(row.kind==='pine'?.34:row.kind==='cypress'?.2:row.kind==='palm'?.3:.42),h,yaw:r()*6.283,tint:.74+r()*.42})
   }
  }
+ // What sows itself where it is too steep to build or to mow: closed macchia, low at the edge, with a tree every few steps.
+ for(const g of region.thickets??[]){
+  const taken=near.filter(b=>{const x=b.p.filter((_,i)=>!(i%2)),z=b.p.filter((_,i)=>i%2);return Math.min(...x)<g.box[2]&&Math.max(...x)>g.box[0]&&Math.min(...z)<g.box[3]&&Math.max(...z)>g.box[1]}),gap=g.gap*(low?1.5:1)
+  for(let u=g.box[0];u<g.box[2];u+=gap)for(let v=g.box[1];v<g.box[3];v+=gap){
+   const x=u+gap*r()*1.1,z=v+gap*r()*1.1,y=height(d,x,z),fall=Math.hypot(height(d,x+3,z)-y,height(d,x,z+3)-y)/3
+   if(fall<g.steep*(.8+.5*r())||y<(g.over??2)||pave(x,z)>.3||shore(x,z)>-4||!free(x,z)||taken.some(b=>within(b.p,x,z)))continue
+   const k=r(),bush=k<.34,h=bush?1.6+2.6*r():4.2+5.2*r()
+   plan.push({kind:bush?'scrub':k<.44?'pine':k<.50?'cypress':'olive',x,y:y-.4,z,w:h*(bush?1.1:k<.44?.8:k<.50?.24:.66+.3*r()),h:k>=.44&&k<.50?h*1.3:h,yaw:r()*6.283,tint:.62+r()*.5})
+  }
+ }
  for(const p of region.plants??[])if(!low||p.kind!=='scrub')plan.push({...p,y:p.at??height(d,p.x,p.z)+(p.up??0)-.12})
  if(d.marks?.some(m=>m.k==='rock'))theRock(root,sheet,low,night||evening,murk,plan,(x,z)=>height(d,x,z))
  const stir=landmarks(root,region.mark?(d.marks??[]).flatMap(m=>region.mark!(m)??[]):d.marks??[],{sun:axis,murk},sheet,low,night||evening)

@@ -154,10 +154,10 @@ def march(bearing, columns, rows, e0, e1, eye, N, nf, F, ff, wood, rock, scrub, 
                         g_ = dice(math.floor(home * 731.), 3, 11); p_ = dice(math.floor(home * 731.), 5, 12)
                     else:
                         lean = math.hypot(ground(e + 24., n, d, N, nf, F, ff) - ground(e - 24., n, d, N, nf, F, ff), ground(e, n + 24., d, N, nf, F, ff) - ground(e, n - 24., d, N, nf, F, ff)) / 48.
-                        g_ = lime * smooth(.70, 1.16, lean + .13 * wrap(G, e / 5.3, n / 5.3) + .22 * wrap(B, e / 1.3, n / 1.3) + .34 * wrap(B, n / .5, e / .5)) * smooth(140., 330., h0 + 60. * wrap(G, e / 14., n / 14.)); p_ = 1.0 + .20 * wrap(G, (e + n) / 9., h0 / .9) + .34 * wrap(B, e / .7, h / .7) + .22 * wrap(B, n / .31, e / .31) - .22 * smooth(.2, 1.2, wrap(G, (e - n) / 2.6, h0 / 22.))
+                        g_ = lime * smooth(.86, 1.02, lean + .13 * wrap(G, e / 5.3, n / 5.3) + .20 * wrap(B, (e + n) / 2.6, h0 / .55) + .30 * wrap(B, n / .5, e / .5) - .42 * smooth(.35, .8, wrap(C, e / .31, n / .31))) * smooth(140., 330., h0 + 60. * wrap(G, e / 14., n / 14.)); flute = wrap(B, (e - n) / .34, h0 / 3.4); bed = wrap(B, (e + n) / 5.2, h0 / .42); p_ = 1.12 + .20 * wrap(G, (e + n) / 9., h0 / .9) + .20 * bed + (.17 + .16 * smooth(1.2, 2.6, lean)) * flute + .16 * wrap(B, n / .2, e / .2) - .40 * smooth(.9, 1.9, flute) - .30 * smooth(1.0, 1.9, bed); rust = .55 * smooth(.35, 1.5, wrap(G, (e + n) / 3.4, h0 / 9.)) * smooth(1.1, 2.4, lean)
                         # Scrub and holm oak are nearly black against the stone.
-                        y = .3 * cr + .6 * cg + .1 * cb; f_ = (1 - g_) * .72; cr = cr * (1 - f_) + f_ * y * .74; cg = cg * (1 - f_) + f_ * y * .84; cb = cb * (1 - f_) + f_ * y * .46
-                        p_ = max(.35, p_); cr = cr * (1 - g_) + g_ * .180 * p_; cg = cg * (1 - g_) + g_ * .176 * p_; cb = cb * (1 - g_) + g_ * .158 * p_
+                        y = min(.085, .3 * cr + .6 * cg + .1 * cb) * (.34 + 1.10 * wrap(C, e / .31, n / .31)) * (1 + .20 * wrap(T, e / .31, n / .31)); f_ = (1 - g_) * .86; cr = cr * (1 - f_) + f_ * y * .80; cg = cg * (1 - f_) + f_ * y * .88; cb = cb * (1 - f_) + f_ * y * .50
+                        p_ = max(.35, p_); cr = cr * (1 - g_) + g_ * .205 * p_ * (1 + .10 * rust); cg = cg * (1 - g_) + g_ * .198 * p_ * (1 - .16 * rust); cb = cb * (1 - g_) + g_ * .178 * p_ * (1 - .42 * rust)
                     if home > 0.:
                         cr, cg, cb = (.33, .18, .11) if home < 11. else (.30, .29, .27); k = 1.
                 if h0 > snow0 - 300. and snow0 > 0.:
@@ -181,6 +181,16 @@ def march(bearing, columns, rows, e0, e1, eye, N, nf, F, ff, wood, rock, scrub, 
     return A, M
 
 
+def cliffs(H, hf, east, north, reach, bands, seed=7):
+    """The survey has a sample every fourteen metres and rounds a wall of rock into a slope. Between two heights the climb is
+    gathered into its middle third again; the foot of the wall wanders with the noise, as beds and gullies have it."""
+    y, x = np.mgrid[0:H.shape[0], 0:H.shape[1]].astype('f4'); e = (x - hf[0]) / hf[2]; n = -(y - hf[1]) / hf[2]; st = lambda a, b, v: (lambda t: t * t * (3 - 2 * t))(np.clip((v - a) / (b - a), 0, 1))
+    r = np.random.default_rng(seed); w = [gaussian_filter(r.normal(size=H.shape).astype('f4'), k) for k in (9, 3.2)]; w = [a / a.std() for a in w]; here = st(reach, reach * .72, np.hypot(e - east, (n - north) * .8)); out = H.copy()
+    for low, high, wander, much in bands:
+        a = low + wander * w[0] + .45 * wander * w[1]; b = a + (high - low); t = np.clip((out - a) / (b - a), 0, 1); out = out + here * much * (a + (b - a) * (.10 * t + .90 * st(.34, .60, t)) - out) * ((t > 0) & (t < 1))
+    return out.astype(H.dtype)
+
+
 def masks(sat, frame, H, hf, tall, bare=1.):
     """Woodland, bare rock and open scrub, told apart by colour and steepness."""
     y, x = np.mgrid[0:sat.shape[1], 0:sat.shape[2]].astype('f4'); e = (x - frame[0]) * frame[3]; n = -(y - frame[1]) * frame[3]; c = hf[0] + e * hf[2]; r = hf[1] - n * hf[2]
@@ -193,6 +203,8 @@ def masks(sat, frame, H, hf, tall, bare=1.):
 def render(tiles, out, name):
     lat, lon, eye, north = PLACES[name]; N, nf = mosaic(tiles, 'dem', 13, lat, lon, 13000); F, ff = mosaic(tiles, 'dem', 11, lat, lon, 75000)
     N = gaussian_filter(N, .9); F = gaussian_filter(F, .6); site = LANDS.get(name) or SITES.get(name, {}); snow = site.get('snow', (0., 0.)); sea = name in OPEN or site.get('coast', False); start = site.get('near', 690.) if site else 190.
+    # The Tete de Chien over Monaco, a wall of a hundred and fifty metres, and the lower beds below it.
+    if name == 'monaco': N = cliffs(N, nf, -1650., 150., 1500., ((382., 528., 17., .94), (215., 296., 22., .62)))
     if site.get('level'): # the survey from orbit measured the roofs of the town
         k = site['level']; base_ = float(np.median(N[int(nf[1]) - 20:int(nf[1]) + 20, int(nf[0]) - 20:int(nf[0]) + 20])); N = np.where(N < .6, N, base_ + (gaussian_filter(N, 6) - base_) * k).astype(N.dtype)
     # Lakes the radar could not read: latitude, longitude and radius in metres.
@@ -229,7 +241,7 @@ def render(tiles, out, name):
     solid = cover > .5; first = np.argmax(solid, 0); r = np.arange(ROWS)[:, None]; src = np.where(r < first, first, r); c = np.arange(HALF * 2)[None]; rgb = rgb[src, c]; form = form[src, c]
     print(name, 'rises to %.1f degrees' % high, 'mean', rgb[solid].mean(0).round(3), flush=True)
     def fold(a): a = np.concatenate([a[:, -PAD:], a, a[:, :PAD]], 1); return np.concatenate([a[:, :HALF + 2 * PAD], a[:, HALF:HALF * 2 + 2 * PAD]], 0)
-    pic = np.dstack([srgb(np.clip(rgb * 1.6, 0, 1)), cover]); Image.fromarray((fold(pic) * 255 + .5).astype('u1')).save(f'{out}/{name}.webp', quality=80, alpha_quality=90, method=6, exact=True)
+    pic = np.dstack([srgb(np.clip(rgb * 1.6, 0, 1)), cover]); Image.fromarray((fold(pic) * 255 + .5).astype('u1')).save(f'{out}/{name}.webp', quality=dict(monaco=88).get(name, 80), alpha_quality=90, method=6, exact=True)
     # The normal in the frame of the arena: x to the right of north, z towards the south.
     a = math.radians(north); x = form[..., 0] * math.cos(a) - form[..., 1] * math.sin(a); z = -(form[..., 0] * math.sin(a) + form[..., 1] * math.cos(a)); f = np.dstack([x * .5 + .5, z * .5 + .5, form[..., 3]]); f = f.reshape(ROWS // 2, 2, HALF, 2, 3).mean((1, 3))
     g = np.concatenate([f[:, -PAD // 2:], f, f[:, :PAD // 2]], 1); g = np.concatenate([g[:, :HALF // 2 + PAD], g[:, HALF // 2:HALF + PAD]], 0)
