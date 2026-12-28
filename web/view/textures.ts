@@ -5,6 +5,7 @@
 import * as T from 'three'
 import type {KTX2Loader} from 'three/addons/loaders/KTX2Loader.js'
 import {packed} from './packed'
+import {awaited} from './awaited'
 import {blocksLost,letGoOfBlocks} from './squeeze'
 
 export type Want={
@@ -13,6 +14,7 @@ export type Want={
  up?:boolean,        // false: drawn from the top down, as flipY=false
  layers?:number,     // a sheet of squares, four in a row, that becomes a texture array
  anisotropy?:number, // sharpness at a shallow angle, 8 if nothing is said
+ when?:boolean,      // read when a place asks for it with need(), not before
  near?:boolean,      // horse and rider: no preset makes it smaller
  side?:number,       // never larger than this, whatever the preset takes
  least?:number,      // and never smaller than this
@@ -45,7 +47,7 @@ function cut(img:HTMLImageElement,layers:number){
 // The one that unpacks pictures, for models that carry theirs inside (web/view/models.ts).
 export const pictureReader=()=>going??=reader()
 type Level={data:Uint8Array,width:number,height:number}
-type Row={t:T.Texture,name:string,full:Level[],w:Want,gone:boolean,away?:Promise<void>}
+type Row={t:T.Texture,name:string,full:Level[],w:Want,gone:boolean,fresh?:boolean,away?:Promise<void>}
 const large:Row[]=[]
 // ONCE A PICTURE LIES ON THE CARD, THE PAGE NEED NOT HOLD IT AS WELL. Together they took over half a gigabyte of the
 // player's memory. Some time after a place stands its numbers are let go. From then on:
@@ -55,11 +57,13 @@ const large:Row[]=[]
 //   needsUpdate, another preset, a lost card      the file is read again, and the picture follows
 const spare=160e6,resting:Row[]=[],proto=Object.getOwnPropertyDescriptor(T.Texture.prototype,'needsUpdate')!
 const bytes=(q:Row)=>(q.t.mipmaps as unknown as Level[]).reduce((n,l)=>n+Math.ceil(l.width/4)*Math.ceil(l.height/4)*16*Math.max(1,q.w.layers??1),0)
-const read=(q:Row)=>q.away??=(async()=>{
+const read=(q:Row,again=2):Promise<void>=>q.away??=(async()=>{
  try{
-  const t=await (await pictureReader()).loadAsync('./'+q.name+'.ktx2') as T.CompressedTexture;if(!q.gone)return
+  const file=async():Promise<T.CompressedTexture>=>{try{return await (await pictureReader()).loadAsync('./'+q.name+'.ktx2') as T.CompressedTexture}catch(e){if(!again--)throw e;await new Promise(go=>setTimeout(go,700));return file()}}
+  const t=await file();if(!q.gone)return
+  const {fresh}=q;q.fresh=false;q.t.format=t.format;q.t.type=t.type;(q.t as unknown as {isCompressedTexture:boolean}).isCompressedTexture=true
   back(q);q.full.splice(0,Infinity,...t.mipmaps as unknown as Level[]);const {width}=q.t.image as {width:number}
-  q.t.mipmaps=q.full.filter(l=>l.width<=width) as never;fit(q);q.t.needsUpdate=true
+  q.t.mipmaps=q.full.filter(l=>fresh||l.width<=width) as never;fit(q);q.t.needsUpdate=true
  }catch(e){console.warn(q.name+'.ktx2: '+(e instanceof Error?e.message:e))}finally{q.away=undefined}
 })()
 function back(q:Row){
@@ -82,7 +86,7 @@ export function letGoOfNumbers(after=3e4){
  clearTimeout(soon);soon=setTimeout(()=>{if(!known)return;for(const q of large)if(!q.gone&&!q.away&&there(q.t))rest(q);letGoOfBlocks(there)},after)
 }
 // A card that was lost comes back empty. A picture without a version is not sent until its file is there.
-const again=()=>{blocksLost();for(const q of large)if(q.gone){q.t.version=0;void read(q)}}
+const again=()=>{blocksLost();for(const q of large)if(q.gone&&!q.fresh){q.t.version=0;void read(q)}}
 function fit({t,full,w}:Row){
  if(w.near)return
  // Leave the largest levels out. The rest is the same picture, half as wide.
@@ -99,11 +103,22 @@ function fit({t,full,w}:Row){
 // on the card already are sent again, so this belongs where a venue is built.
 export function pictureSize(side:number){
  if(side===most)return
- most=side;for(const l of large)if(l.gone)void read(l);else fit(l)
+ most=side;for(const l of large)if(l.fresh)continue;else if(l.gone)void read(l);else fit(l)
+}
+// A place is about to stand that shows this picture. Its file is read now, and the first picture of the place waits for it
+// (awaited.ts, and firstView in present.ts for the pages that have no loading screen).
+let owed=0
+export const arriving=()=>owed>0
+export function need(t:T.Texture){
+ const q=large.find(q=>q.t===t);if(!q?.fresh||q.away)return
+ owed++;awaited(read(q).finally(()=>{owed--}))
 }
 async function compressed(name:string,w:Want){
- const [,,layers,up,srgb]=packed[name]
+ const [width,height,layers,up,srgb]=packed[name]
  if(!!up!==(w.up!==false&&!w.layers)||(w.layers??0)!==layers||!!srgb!==!!w.srgb)throw Error('public/'+name+'.ktx2 was made for another use. See tools/assets/compress-sets.mjs')
+ if(w.when&&!w.layers){
+  const t=new T.CompressedTexture([],width,height),q:Row={t,name,full:[],w,gone:false,fresh:true};large.push(q);rest(q);return t as T.Texture
+ }
  const t=await (await pictureReader()).loadAsync('./'+name+'.ktx2') as T.CompressedTexture
  const row:Row={t,name,full:(t.mipmaps as unknown as Level[]).slice(),w,gone:false};large.push(row);if(!w.near)fit(row)
  return t as T.Texture
@@ -127,6 +142,6 @@ export async function picture(name:string,w:Want={}):Promise<T.Texture>{
   t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true
  }
  t.name=name;t.colorSpace=w.srgb?T.SRGBColorSpace:T.NoColorSpace
- t.wrapS=t.wrapT=w.repeat?T.RepeatWrapping:T.ClampToEdgeWrapping;t.anisotropy=w.anisotropy??8;t.needsUpdate=true
+ t.wrapS=t.wrapT=w.repeat?T.RepeatWrapping:T.ClampToEdgeWrapping;t.anisotropy=w.anisotropy??8;if(!w.when||!small||img)t.needsUpdate=true
  return t
 }

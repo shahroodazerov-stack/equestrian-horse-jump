@@ -10,12 +10,13 @@ import {engine} from './engine/engine'
 import {rowsInSight} from './engine/stage'
 import type {Plant,Species} from './groves'
 import {stops} from '../content/circuit'
-import {picture} from './view/textures'
+import {need,picture} from './view/textures'
 
 type Entry={size:number[],cell:number[],roof:number,metres:number[],base:number,span:number,top:number,mean:number[],sides?:number,art?:string}
 let book:Record<string,Entry>|undefined
 const ready=new Map<string,[T.Texture,T.Texture]>()
-const pictures=(name:string):Promise<[T.Texture,T.Texture]>=>Promise.all([picture('trees/'+name,{srgb:true,anisotropy:4}),picture('trees/'+name+'-light',{anisotropy:4})])
+// The files themselves are read when a place plants such a tree.
+const pictures=(name:string):Promise<[T.Texture,T.Texture]>=>Promise.all([picture('trees/'+name,{srgb:true,anisotropy:4,when:true}),picture('trees/'+name+'-light',{anisotropy:4,when:true})])
 // Which specimens stand in for a species depends on the country.
 const south:Record<Species,string[]>={palm:[],olive:['olive0','olive1'],pine:['stone0','stone1'],cypress:['cypress0','cypress1'],scrub:['bush1','bush2','bush0']}
 const parkland:Record<Species,string[]>={palm:[],olive:['oak1+','oak0+','maple1+','oak2+'],pine:['oak2+','oak1+','pine0'],cypress:['fir1'],scrub:['bush0','bush2','small0']}
@@ -222,6 +223,7 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
  for(const [name,n] of counts){
   const e=book?.[name]??book?.[plain(name)],maps=ready.get(name)??ready.get(plain(name))
   if(!e||!maps)continue
+  if(n)maps.forEach(need)
   const [wood,sunlit]=maps,sides=e.sides??6
   const place=new T.InstancedBufferAttribute(new Float32Array(4*n),4),shape=new T.InstancedBufferAttribute(new Float32Array(4*n),4),dye=new T.InstancedBufferAttribute(new Float32Array(3*n),3)
   if(!shade)for(const a of [place,shape,dye])a.setUsage(T.DynamicDrawUsage)
