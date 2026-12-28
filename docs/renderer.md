@@ -98,3 +98,14 @@ Three things keep their place around it:
 
 Anything new that lies flat on the ground and is solid needs either `polygonOffset` or a little height, as before: it can no
 longer count on being drawn later.
+
+## Reading only what counts
+
+In open country the ground takes up to half of the time of the scene, and most of that is reading its scans: each read looks up
+to eight times along the slant (`anisotropy`), in colour and in slope. `turf` in `web/wild-ground.ts` lays two sizes of the scan
+over each other, but from about six metres on only the second counts, and right beside the lens only the first. The one that
+counts nothing is no longer read. In software that is 28% less for the ground in a meadow and about 10% less at a wood's edge,
+and of two million values in the picture two differ, by the last bit.
+
+`textureGrad` may stand inside an `if`, `texture` may not: outside of it the card no longer knows how large a point is.
+What was tried and left out: skipping patterns that are finer than a point of the picture. They cost next to nothing.
