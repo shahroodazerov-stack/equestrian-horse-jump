@@ -16,8 +16,14 @@ export type MastPlan={
  // Diameter at the foot and under the head.
  foot?:number,neck?:number
  colour?:number
+ // Colour of the frame that carries the lamps, if it is not that of the pole.
+ frame?:number
  // Lamps across and up. gap is the distance between them, size the width of one.
- lamps:{cols:number,rows:number,gap?:readonly [number,number],size?:number,form?:'round'|'led',staggered?:boolean}
+ lamps:{cols:number,rows:number,gap?:readonly [number,number],size?:number,form?:'round'|'led',staggered?:boolean,
+  // Lamps laid flat on the top rail, and lamps that hang under the frame at its two ends, on a fork.
+  top?:number,under?:number,
+  // Grey housings instead of black ones, as on cheap floods whose glass takes most of the face.
+  body?:number}
  // The point on the sand they look at, and lamps that look elsewhere: [column, row, x, z].
  aim?:readonly [number,number],toe?:number
  deck?:boolean,ladder?:boolean,rod?:number
@@ -73,7 +79,7 @@ function lattice(b:Body,at:(x:number,y:number,z:number)=>P3,y0:number,y1:number,
 export function buildMast(b:Body,g:Lens,k:MastPlan,low:boolean,up=b){
  const [ax,az]=k.aim??[0,0],yaw=atan2(ax-k.x,az-k.z),s=sin(yaw),c=cos(yaw),G=k.ground??0,at=(x:number,y:number,z:number):P3=>[k.x+x*c+z*s,G+y,k.z-x*s+z*c]
  const {cols,rows,form='round',size=form==='led'?.62:.56,staggered=false}=k.lamps,gx=k.lamps.gap?.[0]??size*1.22,gy=k.lamps.gap?.[1]??size*1.3
- const H=k.h-G,W=(cols-1)*gx/2+size*.62,V=(rows-1)*gy/2+size*.3,neckY=H+(k.pole==='lattice'?-V-.3:V*.72),foot=k.foot??.42+H*.013,neck=k.neck??foot*.5,skin=paint('steel',k.colour??0xa9b0b3),n=low?8:18
+ const H=k.h-G,W=(cols-1)*gx/2+size*.62,V=(rows-1)*gy/2+size*.3,neckY=H+(k.pole==='lattice'?-V-.3:k.lamps.under?-V-size*1.5:V*.72),foot=k.foot??.42+H*.013,neck=k.neck??foot*.5,skin=paint('steel',k.colour??0xa9b0b3),n=low?8:18
  if(k.pole!=='none'){
  // Footing: a round concrete collar that stands out of the paving, holding-down bolts, a base plate.
  b.turn(paint('concrete',0xb4b0a6),k.x,k.z,[[foot*1.25,G],[foot*1.25,G+.22],[foot*1.1,G+.26],[0,G+.26]],low?8:16)
@@ -97,10 +103,10 @@ export function buildMast(b:Body,g:Lens,k:MastPlan,low:boolean,up=b){
  b=up
  // The head leans towards the sand, but never so far that a lamp could blind the far stand.
  const run=hypot(ax-k.x,az-k.z),lean=min(.62,.5*atan2(H,run)),ca=cos(lean),sa=sin(lean),off=.36+neck/2,face=(u:number,v:number,d=0):P3=>at(u,H+v*ca-d*sa,off+v*sa+d*ca),N:P3=[s*ca,-sa,c*ca]
- const steel=skin
+ const steel=k.frame!==undefined?paint('steel',k.frame):skin,shell=k.lamps.body!==undefined?paint('steel',k.lamps.body):drum()
  for(let j=0;j<rows;j++){const v=(j-(rows-1)/2)*gy-size*.55;b.bar(steel,face(-W,v,-.12),face(W,v,-.12),.07,.07);if(!low)b.bar(steel,face(-W,v,-.42),face(W,v,-.42),.05,.05)}
  const posts=max(2,round(W/1.1)+1);for(let i=0;i<posts;i++){const u=-W+2*W*i/(posts-1);b.bar(steel,face(u,-V-size*.45,-.27),face(u,V,-.27),.08,.08)}
- if(k.pole!=='none')for(const y of [-.45,.35])for(const q of [-1,1])b.bar(steel,at(q*neck*.3,H+V*y,neck*.2),face(q*W*.42,V*y,-.3),.09,.09)
+ if(k.pole!=='none'&&!k.lamps.under)for(const y of [-.45,.35])for(const q of [-1,1])b.bar(steel,at(q*neck*.3,H+V*y,neck*.2),face(q*W*.42,V*y,-.3),.09,.09)
  if(k.deck){const y=-V-1.05,w=W*1.02;b.slab(zinc(),...at(0,H+y,off-.4),.01,.01,.01);const D=(x:number,z:number,h=0)=>at(x,H+y+h,off-.4+z);b.leaf(zinc(),D(-w,-.5),D(w,-.5),D(w,.5),D(-w,.5));for(const [x0,z0,x1,z1] of [[-w,-.5,w,-.5],[-w,.5,w,.5],[-w,-.5,-w,.5],[w,-.5,w,.5]]){b.bar(zinc(),D(x0,z0),D(x1,z1),.05,.12);if(!low){for(const h of [.55,1.08])b.pipe(zinc(),[D(x0,z0,h),D(x1,z1,h)],.02,4);const m=max(1,round(hypot(x1-x0,z1-z0)/1.3));for(let i=0;i<=m;i++){const x=x0+(x1-x0)*i/m,z=z0+(z1-z0)*i/m;b.pipe(zinc(),[D(x,z),D(x,z,1.08)],.02,4)}}}}
  if(k.rod!==0&&k.pole!=='none')b.pipe(zinc(),[at(0,neckY,0),at(0,neckY+(k.rod??2.6),0)],.03,low?3:5,.012)
  const r=size/2,white=k.white??5600,few=low||!!k.plain
@@ -110,8 +116,8 @@ export function buildMast(b:Body,g:Lens,k:MastPlan,low:boolean,up=b){
   const a=(k.toe??.05)*u*.16+(own-.5)*.06,e=(hash(id,k.x)-.5)*.07,lamp=(x:number,y:number,d=0):P3=>face(u+x*cos(a)+d*sin(a),v+y+d*e,d*cos(a)-x*sin(a))
   const tint=kelvin(white+(own-.5)*(k.uneven??(form==='led'?120:700))),off_=k.dead?.includes(id),q:P3=off_?[.03,.03,.03]:tint.map(t=>t*(.86+.2*hash(id,7+k.z))) as unknown as P3
   if(form==='led'){
-   b.bar(drum(),lamp(0,0,-.13),lamp(0,0,-.01),size,size*.9)
-   if(!few){for(let f=-3;f<4;f++)b.bar(drum(),lamp(f*size*.13,0,-.21),lamp(f*size*.13,0,-.13),.012,size*.8,false);b.bar(steel,lamp(-size*.54,-size*.55,-.1),lamp(-size*.54,.03,-.1),.05,.02);b.bar(steel,lamp(size*.54,-size*.55,-.1),lamp(size*.54,.03,-.1),.05,.02)}
+   b.bar(shell,lamp(0,0,-.13),lamp(0,0,-.01),size,size*.9)
+   if(!few){for(let f=-3;f<4;f++)b.bar(shell,lamp(f*size*.13,0,-.21),lamp(f*size*.13,0,-.13),.012,size*.8,false);b.bar(steel,lamp(-size*.54,-size*.55,-.1),lamp(-size*.54,.03,-.1),.05,.02);b.bar(steel,lamp(size*.54,-size*.55,-.1),lamp(size*.54,.03,-.1),.05,.02)}
   }else if(few)b.pipe(drum(),[lamp(0,0,-.34),lamp(0,0,0)],r*.45,6,r*1.03,true)
   else{
    // A spun aluminium bowl, its lamp housing behind, a yoke, the ballast box on the frame, a short hood.
@@ -121,6 +127,15 @@ export function buildMast(b:Body,g:Lens,k:MastPlan,low:boolean,up=b){
   }
   g.face((x,y,d=0)=>lamp(x-u,y-v,d),N,u,v,r,q,few?7:12,form,0)
  }
+ // Three more on the top rail that look steeply down, two under the frame on a fork.
+ const more=(u:number,y:number,z:number,t:number,id:number)=>{
+  const st=sin(t),ct=cos(t),on=(x:number,q:number,d=0):P3=>at(u+x,y+q*ct-d*st,z+q*st+d*ct),tint=kelvin(white).map(q=>q*(.86+.2*hash(id,k.z))) as unknown as P3
+  b.bar(shell,on(0,0,-.13),on(0,0,-.01),size,size*.9);g.face(on,[s*ct,-st,c*ct],0,0,r,tint,few?7:12,form,0)
+ }
+ const {top=0,under=0}=k.lamps
+ for(let i=0;i<top;i++){const u=(i-(top-1)/2)*gx;more(u,H+V*ca+size*.55,off+V*sa,1.12+.16*hash(i,k.x),30+i);b.bar(steel,face(u,V,-.27),at(u,H+V*ca+size*.5,off+V*sa),.05,.05)}
+ for(let i=0;i<under;i++){const u=(i-(under-1)/2)*(cols-1)*gx,y=H-V*ca-size*1.15;more(u,y,off-V*sa,.42+.12*hash(i,k.z),40+i);b.bar(steel,face(u,-V-size*.45,-.27),at(u,y,off-V*sa-.16),.05,.05)}
+ if(under)for(const q of [-1,1])b.bar(skin,at(0,neckY-.1,0),face(q*W*.62,-V-size*.45,-.27),.09,.09)
  return {top:H+V}
 }
 // A bank that looks into the lens is no picture of forty lamps any more: they run into one white block with a short halo, and
